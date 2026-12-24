@@ -1,7 +1,7 @@
 {
   "room": "copper",
   "web": true,
-  "samples": 24,
+  "samples": 25,
   "bake": {"samples": 16, "size": 1024},
   "captures": [{"file": "cap-1.npy", "at": [-14.6185, 3.0, 35.2922], "samples": 12, "wide": 2048}],
   "shots": [

@@ -200,9 +200,13 @@ def tell(folder, job=None):
         lists.append(f"{what} {sum(len(m[2]) for m in read(f)):,}" if f.exists() else f"{what} missing")
     out.append("lists by distance: " + ", ".join(lists))
     if job:
-        q = json.loads((folder.parents[1] / "shapes" / folder.name / "info.json").read_text(encoding="utf-8")) if (folder.parents[1] / "shapes" / folder.name / "info.json").exists() else {}
+        info = next((f for f in (folder.parent / "info.json", folder.parents[1] / "shapes" / folder.name / "info.json") if f.exists()), None)
+        centre = json.loads(info.read_text(encoding="utf-8")).get("centre") if info else None
         for v in job.get("shots", []):
-            n, d, k = view(meshes, q.get("centre", [0, 0]), v)
+            if "from" in v and centre is None:
+                out.append(f"view {v['name']}: not counted, no centre in info.json")
+                continue
+            n, d, k = view(meshes, centre, v)
             out.append(f"view {v['name']}: {n:,} triangles, {d} draws, {k / max(1, n):.0%} of them smaller than 4 points at 1080 lines (walls hide nothing in this count)")
     return out
 

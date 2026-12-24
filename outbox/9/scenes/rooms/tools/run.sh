@@ -38,11 +38,14 @@ which_rooms() {
 
 fetch() {
   [[ -x $B ]] || {
-    local d=$HOME/blender f=blender-$VERSION-linux-x64.tar.xz u=https://download.blender.org/release/Blender${VERSION%.*}
+    local d=$HOME/blender f=blender-$VERSION-linux-x64.tar.xz m got=
     mkdir -p "$d"
-    curl -fsSL --retry 3 -o "$d/$f" "$u/$f"
-    curl -fsSL --retry 3 -o "$d/sums" "$u/blender-$VERSION.sha256"
-    (cd "$d" && grep " $f\$" sums | sha256sum --check --strict)
+    for m in https://ftp.nluug.nl/pub/graphics/blender https://mirrors.ocf.berkeley.edu/blender; do
+      curl -fsSL --retry 2 --connect-timeout 20 --max-time 600 -o "$d/$f" "$m/release/Blender${VERSION%.*}/$f" && { got=$m; break; }
+    done
+    [[ -n $got ]] || { echo "no mirror gave $f"; exit 1; }
+    (cd "$d" && grep " $f\$" "$TOOLS/blender.sha256" | sha256sum --check --strict)
+    echo "Blender from $got"
     tar -xJf "$d/$f" -C "$d"
     rm "$d/$f"
   }

@@ -27,6 +27,8 @@ A new push stops your older run. A `job.json` that is the same as on `rooms/9` i
 
 A shot takes `eye` and `at`, or `eye` with `az` (0 north, 90 east) and `pitch`, or for bells `from: [bearing, metres from the middle]`. `size` 1280 by 720, `samples` 24 to 48, `seconds` 240 at most. Leave out `bake` and `captures` while only looking: much faster, and the check then says that they are missing. `"web": true` draws exactly the files of the web room.
 
+Blender 5.2.0 comes from two public mirrors, because download.blender.org answers GitHub's machines with 403. The file is checked against `blender.sha256`, which was read from download.blender.org itself. For another version change both that file and `BLENDER_VERSION` in the workflow.
+
 On a machine with a card: `BLENDER=<path> METAL_CARD=OPTIX ROOM=copper bash run.sh draw`.
 
 ## The count
