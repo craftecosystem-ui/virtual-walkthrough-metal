@@ -9,6 +9,7 @@ import numpy as np
 from scipy.ndimage import gaussian_filter, map_coordinates, maximum_filter
 
 import drawing
+import web
 from form import WORKS
 from hall import Hall
 from paint import V, Area, flat, mix, save, slope, smooth
@@ -110,7 +111,7 @@ def tiles(t):
     # pitch: black, poured, a little wavy, scratched where people walk
     A = Area(n, n, 3.6 / n)
     a, b = A.stain(3.6, 0, (.2, .1)), A.stain(1.2, 0, (.1, .8))
-    save(ME, "pitch", mix(V(.0085, .0088, .0105), V(.030, .031, .035), a[..., 1] * .7), .21 + .15 * smooth(.35, .9, a[..., 0]) + .05 * b[..., 0], 0, slope(.0011 * gaussian_filter(a[..., 1], 14, mode="wrap"), A.px, True) + A.slope("rub", 1.2, .8), (3.6, 3.6), t)
+    save(ME, "pitch", mix(V(.0085, .0088, .0105), V(.030, .031, .035), a[..., 1] * .7), .25 + .15 * smooth(.35, .9, a[..., 0]) + .05 * b[..., 0], 0, slope(.0011 * gaussian_filter(a[..., 1], 14, mode="wrap"), A.px, True) + A.slope("rub", 1.2, .8), (3.6, 3.6), t, f0=.025)
     A = Area(1024, 1024, 1 / 1024)
     a = A.stain(1.0, 0, (.2, .3))
     m = smooth(.45, .95, a[..., 1])
@@ -143,14 +144,14 @@ def fence(t):
     for y in (.016, Hh - .016):
         S.stem(np.array([(-.1, y), (.2, y), (.6, y)]), .030, .030, .006, .001)
     for n, (x, y) in enumerate(((.22, .232), (.22, .638))):
-        for i in range(8):
-            a = i * TAU / 8 + n * TAU / 16
-            S.leaf(x + .196 * math.cos(a), y + .196 * math.sin(a), a + math.pi + .14, .138, .008, .42, .3, 0, 3, fine=.0012)
-        S.ring(x, y, .190, .020, .008)
-        S.flower(x, y, .092, 8, .011, n * .2, 2, fine=.0011)
-    for y, up in ((.435, 1), (.435, -1), (.012, 1), (.858, -1)):
+        for i in range(4):
+            a = (i + .5) * TAU / 4
+            S.stem(np.array([(x + k * math.cos(a), y + k * math.sin(a)) for k in np.linspace(.04, .192, 12)]), .011, .017, .006, .001)
+        S.ring(x, y, .190, .018, .008)
+        S.flower(x, y, .078, 8, .011, n * .2, 2, fine=.0011)
+    for y, up in ((.012, 1), (.858, -1)):
         for x, e in ((.012, 1), (.428, -1)):
-            S.leaf(x, y, math.atan2(up * .9, e), .120, .008, .50, .25 * e * up, 0, 3, fine=.0012)
+            S.leaf(x, y, math.atan2(up, e), .088, .008, .50, .2 * e * up, 0, 3, fine=.0012)
     for x in (.030, .410):
         S.flower(x, .435, .036, 6, .009, 0, 1, fine=.001)
     S.ball(.22, .435, .024, .009)
@@ -203,8 +204,9 @@ def lift(which):
 
 def heights():
     lo, hi = SLIT["lo"], SLIT["hi"]
-    s = np.r_[0, .010, .035, .085, .17, .30, .43]
-    k = np.concatenate([lo + s * 2 * SLIT["eye"] * .97, hi - s * 2 * SLIT["eye"] * .8, np.linspace(lo + .9, hi - .75, 40), np.linspace(F.lip, lo, 8), np.linspace(hi, F.y1, 14)])
+    s = np.r_[0, .006, .025, .06, .115, .19, .29, .40, .5, .60, .71, .81, .87]
+    d, e = 2 * SLIT["eye"], 2 * .82 * SLIT["eye"]
+    k = np.concatenate([lo + s * d, hi - s * e, np.linspace(lo + d, hi - e, 32), np.linspace(F.lip, lo, 8), np.linspace(hi, F.y1, 14)])
     return np.unique(np.round(k, 5))
 
 
@@ -339,7 +341,7 @@ def lamps():
         a = k * TAU / 4
         # each blade passes the middle on the same hand, so the four turn round the fountain like a wheel
         s, d = H.at(a, 9.3), H.at(a + .215, 1.0) - np.array(C)
-        H.light("moon", "AREA", s + d * 6.3 + [0, 13.4, 0], 3000, moon, size=(.40, .55), to=s - d * 8.6 + [0, .1, 0], spread=52)
+        H.light("moon", "AREA", s + d * 6.3 + [0, 13.4, 0], 5200, moon, size=(.40, .55), to=s - d * 8.6 + [0, .1, 0], spread=52)
     for k in range(4):
         H.light("ball", "SPOT", H.at(k * TAU / 4 + .5, 3.4, 13.2), 520, (.90, .95, 1.0), size=.10, to=(C[0], BALL, C[2]), wide=34, blend=.7)
     for i in range(16):
@@ -389,7 +391,9 @@ def shapes():
     rail(q, F, O, F.floor_r - .20, "fence", "dark", "dark", 1.32, size=(.44, .87))
     spots = works(F, tops, turns={1: math.degrees(H.az)})
     extra = dict(tops=tops, captures=[{"file": "cap-1.npy", "at": [C[0] + 2.1, 3.0, C[2] + 1.2]}])
-    H.finish(spots, extra, NEAR, FAR, DENSE, skip=("cups", "lines", "arms", "boss", "channel"), export=True)
+    H.finish(spots, extra)
+    middle = [(k, max(.006, v * 2)) for k, v in NEAR]
+    web.export(ME, q, NEAR, FAR, DENSE, skip_far=("cups", "lines", "arms", "boss", "channel"), middle=middle)
 
 
 from form import BELLS  # noqa: E402
