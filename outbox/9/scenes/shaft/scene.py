@@ -280,7 +280,7 @@ def skin(kind):
         r = n.new("ShaderNodeValToRGB")
         n.link(t, r.inputs[0])
         e = r.color_ramp.elements
-        for p, c in ((0, (.03, .05, .25)), (.10, (.45, .16, .06)), (.26, (1, .50, .16)), (.52, (1, .66, .27)), (.78, (1, .52, .15)), (1, (.9, .26, .04))):
+        for p, c in ((0, (.004, .008, .045)), (.10, (.035, .022, .050)), (.22, (.30, .105, .022)), (.40, (.95, .50, .13)), (.62, (1, .60, .19)), (.84, (.80, .34, .07)), (1, (.40, .11, .015))):
             q = e.new(p) if p not in (0, 1) else e[0 if p == 0 else -1]
             q.color = (*c, 1)
         lp = n.new("ShaderNodeLightPath")
@@ -288,8 +288,14 @@ def skin(kind):
         em = n.new("ShaderNodeEmission")
         n.put(em.inputs[0], n.mix(see, FLAME, r.outputs[0]))
         k = n.split(n.new("ShaderNodeObjectInfo").outputs["Color"])[0]
-        n.put(em.inputs[1], n.mix(see, n.mul(k, ARG.get("flame", 1500.0)), ARG.get("flameSeen", 14.0), "FLOAT"))
-        n.link(em.outputs[0], n.out.inputs[0])
+        n.put(em.inputs[1], n.mix(see, n.mul(k, ARG.get("flame", 1500.0)), ARG.get("flameSeen", 5.0), "FLOAT"))
+        side = n.new("ShaderNodeLayerWeight")
+        side.inputs["Blend"].default_value = .5
+        thin = n.mul(see, n.math("MAXIMUM", n.ramp(side.outputs["Facing"], .45, .95), n.mul(n.ramp(t, .16, .02), .75)))
+        clear, two = n.new("ShaderNodeBsdfTransparent"), n.new("ShaderNodeMixShader")
+        n.put(two.inputs[0], thin)
+        n.link(em.outputs[0], two.inputs[1]); n.link(clear.outputs[0], two.inputs[2])
+        n.link(two.outputs[0], n.out.inputs[0])
     elif kind.startswith("glow-"):
         id_ = kind[5:]
         lev = PLAN["order"]
@@ -458,17 +464,47 @@ for q in ARG.get("areas", []):
         o.rotation_euler = (math.pi, 0, 0)
     o.visible_camera = False
     S.collection.objects.link(o)
+    if q.get("seen"):
+        m = bpy.data.materials.new("dusk sky")
+        m.use_nodes = True
+        k = m.node_tree
+        k.nodes.clear()
+        e, w = k.nodes.new("ShaderNodeEmission"), k.nodes.new("ShaderNodeOutputMaterial")
+        e.inputs["Color"].default_value = (*q.get("sky", q["colour"]), 1)
+        e.inputs["Strength"].default_value = q["seen"]
+        k.links.new(e.outputs[0], w.inputs["Surface"])
+        n = 96
+        r = q.get("wide", q["r"] + .3)
+        d = bpy.data.meshes.new("dusk sky")
+        d.from_pydata([(r * math.sin(i / n * 2 * math.pi), r * math.cos(i / n * 2 * math.pi), 0) for i in range(n)], [], [list(range(n))])
+        d.materials.append(m)
+        h = bpy.data.objects.new("dusk sky", d)
+        h.location = (q["at"][0], -q["at"][2], q["at"][1] + .05)
+        for v in ("visible_diffuse", "visible_glossy", "visible_shadow", "visible_transmission", "visible_volume_scatter"):
+            setattr(h, v, False)
+        S.collection.objects.link(h)
+for q in ARG.get("collars", []):
+    n = 96
+    P = [(q["r"] * math.sin(i / n * 2 * math.pi), q["r"] * math.cos(i / n * 2 * math.pi), y) for y in q["y"] for i in range(n)]
+    d = bpy.data.meshes.new("collar")
+    d.from_pydata(P, [], [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)])
+    m = bpy.data.materials.new("collar")
+    m.use_nodes = True
+    k = m.node_tree.nodes["Principled BSDF"].inputs
+    k["Base Color"].default_value, k["Metallic"].default_value, k["Roughness"].default_value = (*q["colour"], 1), 1, q["rough"]
+    d.materials.append(m)
+    S.collection.objects.link(bpy.data.objects.new("collar", d))
 for q in ARG.get("dusk", []):
     for i in range(q["n"]):
         b = (i + .5) / q["n"] * 2 * math.pi
         e = b + math.radians(q.get("turn", 130))
-        ARG.setdefault("spots", []).append({"from": [q["r"] * math.sin(b), q["y"], -q["r"] * math.cos(b)], "at": [10.5 * math.sin(e), q["to"], -10.5 * math.cos(e)], "E": q["E"], "wide": q["wide"], "size": .5, "colour": q["colour"]})
+        ARG.setdefault("spots", []).append({"from": [q["r"] * math.sin(b), q["y"], -q["r"] * math.cos(b)], "at": [10.5 * math.sin(e), q["to"], -10.5 * math.cos(e)], "E": q["E"], "wide": q["wide"], "size": q.get("size", .5), "blend": q.get("blend", .6), "colour": q["colour"]})
 for q in ARG.get("spots", []):
     at, src = np.array(q["at"], float), np.array(q["from"], float)
     d = at - src
     L = bpy.data.lights.new("spot", "SPOT")
     L.energy, L.shadow_soft_size, L.color = q["E"] * float(d @ d) * 4 * math.pi, q.get("size", .05), q.get("colour", (1, .80, .58))
-    L.spot_size, L.spot_blend = 2 * math.atan(q["wide"] / np.linalg.norm(d)), .6
+    L.spot_size, L.spot_blend = 2 * math.atan(q["wide"] / np.linalg.norm(d)), q.get("blend", .6)
     o = bpy.data.objects.new("spot", L)
     o.location = (src[0], -src[2], src[1])
     o.rotation_euler = Vector((d[0], -d[2], d[1])).to_track_quat("-Z", "Y").to_euler()
@@ -566,8 +602,31 @@ def drawn(room, name, q):
     return n.m
 
 
+DRAWN, FLAMES = {}, []
+
+
+def lit(room, y, power):
+    f = WEB / "rooms" / room / "flames.npy"
+    if not f.exists():
+        return
+    a = np.load(f)
+    g = HERE / f"web-{room}-power.npy"
+    pw = np.load(g) if g.exists() else np.full(len(a), .8)
+    if not FLAMES:
+        FLAMES.extend(mesh(f"webflame{i}", np.load(HERE / f"parts/flame{i}.npz"), "flame") for i in range(4))
+    rng = np.random.default_rng(len(a))
+    for i, ((x, z, s, h), p) in enumerate(zip(a, pw)):
+        k = h / .04
+        o = bpy.data.objects.new(f"webflame-{room}.{i}", FLAMES[rng.integers(4)])
+        o.matrix_world = Matrix.Translation((x, -s, z + y)) @ Matrix.Rotation(rng.random() * 6.28, 4, "Z") @ Matrix.Diagonal((k, k, k, 1))
+        o.color = (p * power,) * 3 + (1,)
+        S.collection.objects.link(o)
+
+
 def webroom(q):
     room, y = q["room"], q.get("y", 0.0)
+    if q.get("flames", 1):
+        lit(room, y, q.get("flames", 1))
     z = np.load(HERE / f"web-{room}.npz")
     info = json.loads((WEB / "rooms" / room / "room.json").read_text(encoding="utf-8"))
     for name, sk in zip(z["names"], z["skins"]):
@@ -585,7 +644,10 @@ def webroom(q):
         w.update()
         w.polygons.foreach_set("use_smooth", np.ones(len(I), bool))
         w.normals_split_custom_set_from_vertices(up(N).astype(np.float32))
-        w.materials.append(drawn(room, sk, info["skins"].get(sk) or json.loads((WEB / "skins" / sk / "skin.json").read_text(encoding="utf-8"))))
+        key = (room, sk) if info["skins"].get(sk) else ("", sk)
+        if key not in DRAWN or any(b["room"] == room for b in ARG.get("bake", [])):
+            DRAWN[key] = drawn(room, sk, info["skins"].get(sk) or json.loads((WEB / "skins" / sk / "skin.json").read_text(encoding="utf-8")))
+        w.materials.append(DRAWN[key])
         o = bpy.data.objects.new(f"web-{room}-{name}", w)
         o.location = (0, 0, y)
         S.collection.objects.link(o)
@@ -713,10 +775,25 @@ def calm(a, room):
 
 for q in ARG.get("web", []):
     webroom(q)
-if ARG.get("bake"):
-    t = time.time()
-    bake(ARG["bake"])
+for q in ARG.get("bake", []):
+    bake(q)
     print("PEAK", peak(), "GB", flush=True)
+if ARG.get("beams"):
+    rows = []
+    for o in S.collection.objects:
+        if o.type != "LIGHT":
+            continue
+        L, m = o.data, o.matrix_world if o.matrix_world != Matrix() else o.matrix_basis
+        at, to = m.translation, m @ Vector((0, 0, -1))
+        r = {"at": [at.x, at.z, -at.y], "to": [to.x, to.z, -to.y], "power": [L.energy * v for v in L.color]}
+        r |= {"size": [L.size, L.size], "spread": math.degrees(L.spread)} if L.type == "AREA" else {"cone": math.degrees(L.spot_size), "blend": L.spot_blend}
+        rows.append({k: [round(x, 3) for x in v] if isinstance(v, list) else round(v, 2) for k, v in r.items()})
+    for q in ARG["beams"]:
+        f = WEB / "rooms" / q["room"] / "room.json"
+        info = json.loads(f.read_text(encoding="utf-8"))
+        info["beams"] = [{**r, "at": [r["at"][0], round(r["at"][1] - q.get("y", 0), 3), r["at"][2]], "to": [r["to"][0], round(r["to"][1] - q.get("y", 0), 3), r["to"][2]]} for r in rows]
+        f.write_text(json.dumps(info, indent=1), encoding="utf-8")
+        print("BEAMS", q["room"], len(rows), flush=True)
 for q in ARG.get("captures", []):
     capture(q)
 for q in ARG.get("shots", []):

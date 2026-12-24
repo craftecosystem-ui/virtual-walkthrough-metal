@@ -648,10 +648,10 @@ def lattice(s, id_, X, Y, lo, hi):
                 m &= ~(e < p * .047)
                 m &= ~(rho < p * (.205 + .028 * np.cos(8 * th)))
                 m |= rho < p * .085
-                m |= (np.abs(u) < .006) & (rho < p * .22)
+                m |= (np.abs(u) < .008) & (rho < p * .28)
                 s.lit = ((rho < p * .12) | (rho > p * .235) & (rho < p * .425)) & (Y > lo)
             else:
-                m &= ~((rho < p * (.215 + .085 * np.cos(4 * th))) & (rho > p * .11))
+                m &= ~((rho < p * (.215 + .085 * np.cos(4 * th))) & (rho > p * .15))
         node = [(i * p, lo + (j + .5) * p) for i in range(-3, 4) for j in range(int((hi - lo) / p) + 1)]
         return m, node, .026
     if id_ == "sky":
@@ -667,7 +667,7 @@ def lattice(s, id_, X, Y, lo, hi):
         star = rho < p * (.40 - .235 * k ** .75)
         moon = (rho < p * .33) & (np.hypot(u - p * .10, v - p * .06) > p * .26)
         eight = rho < p * (.16 - .09 * (np.abs((th / (TAU / 8) + .5) % 1 - .5) * 2) ** .8)
-        m &= ~np.where(odd, star & (rho > p * .10), moon | (np.hypot(u - p * .12, v - p * .07) < p * .085) & (np.hypot(u - p * .12, v - p * .07) > 0))
+        m &= ~np.where(odd, star & (rho > p * .21), moon | (np.hypot(u - p * .12, v - p * .07) < p * .085) & (np.hypot(u - p * .12, v - p * .07) > 0))
         uu, vv = (X / p + .5) % 1 * p - p / 2, ((Y - lo) / p + .5) % 1 * p - p / 2
         r2, t2 = np.hypot(uu, vv), np.arctan2(uu, vv)
         m &= ~(r2 < p * (.12 - .062 * (np.abs((t2 / (TAU / 8) + .5) % 1 - .5) * 2) ** .8))
