@@ -17,7 +17,7 @@
 | 2.4 to 3.9 m | Dark hem with triangles of grains, in relief | about 20 % |
 | 3.95 m | A projecting rope; from it hang the drops, 0.45 to 1.05 m long, longest in the middle of each petal, never lower than 2.8 m | small parts |
 | 4.6 to 9 m | Every second petal a niche lined with red cloth, 26 cm deep, with a jewel; every other petal dark, only the outline of the niche in single rows of grains | under 10 % |
-| 9 to 16.6 m | Dark dome with falling rows of grains, five in each petal, of different length | under 10 % |
+| 9 to 16.6 m | Dark dome with falling rows of grains, five in each petal, of different length (`base.py` holds every measure, `elevation.svg` the section) | under 10 % |
 | 16.4 to 17 m | Lotus of 24 petals, the only wide surface of gold | all |
 
 24 ribs of twisted wire stand on the 24 inner edges of the petals and run from the lip to the lotus. They also hide every joint of the wall.
@@ -28,4 +28,8 @@ Gold may cover a fifth of the wall at most; `skins.py` prints the share of each 
 
 ## Trembling
 
-All drops are one mesh named `drops`, one draw. The shape alone tells the vertex program what to do: every string hangs from the same height, and its number follows from its angle round the axis. `tremble.glsl` holds the few lines, `room.json` names the part under `moves` as `"drops": "tremble"`, a word the engine passes over until it knows it. The drops are part of the light and of the capture at rest.
+All drops are one mesh named `drops`, one draw. The position of a point alone tells the vertex program what to do: every string hangs from 3.90 m, and its moment in the swing follows from its angle round the axis. No instance, no extra numbers in the file. `tremble.glsl` holds the function.
+
+What the engine must give: `uTime` in seconds, `uAxis` (14.6185, 0, 35.2922), `uVisitor` with the place of the visitor and, in `w`, 0 to 1 for how lately they moved (falling to 0 in about four seconds). Points are in the room's own metres. At most 2.6 cm at the end of the longest string; at `w` = 0 only 3 mm of air. With reduced motion set, leave the function out.
+
+`room.json` names the part under `moves` as `"drops": "tremble"`, a word the engine passes over until it knows it. The light is baked at rest.
