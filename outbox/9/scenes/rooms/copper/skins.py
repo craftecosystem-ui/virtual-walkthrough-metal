@@ -13,7 +13,7 @@ CAP = F.top - F.s1 + .05
 QUARTER = F.round * F.ref / 4
 V0, V1 = float(F.q(F.lip)) * F.ref, F.q1 * F.ref
 CENTRE = END - .62
-ROSE, SALMON, BROWN, DARK, VIOLET, GREEN = V(.93, .49, .36), V(.95, .60, .47), V(.50, .225, .115), V(.20, .085, .050), V(.36, .145, .24), V(.135, .36, .285)
+ROSE, SALMON, BROWN, DARK, VIOLET, GREEN = V(.90, .56, .45), V(.94, .66, .56), V(.50, .26, .165), V(.20, .10, .070), V(.37, .185, .27), V(.135, .36, .285)
 
 
 def dice(i, j, k):
