@@ -5,7 +5,9 @@ import sys
 
 import numpy as np
 
-from form import BELLS, Wall
+from pathlib import Path
+
+from form import Wall
 
 TAU = 2 * math.pi
 F = Wall("brass", cusps=range(0, 360, 30))
@@ -118,4 +120,4 @@ def sheet(path):
 
 
 if __name__ == "__main__":
-    sheet(sys.argv[1] if len(sys.argv) > 1 else BELLS / "shapes/brass/elevation.svg")
+    sheet(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().parent / "elevation.svg")

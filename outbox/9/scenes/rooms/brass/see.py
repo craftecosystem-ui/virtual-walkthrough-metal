@@ -1,4 +1,4 @@
-"""Two sheets of the painted skins under one plain lamp, to look at before anything is rendered: python brass_see.py <folder>"""
+"""Two sheets of the painted skins under one plain lamp, to look at before anything is rendered: python see.py <folder>"""
 import sys
 from pathlib import Path
 

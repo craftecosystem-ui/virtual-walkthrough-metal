@@ -1,10 +1,10 @@
-"""Shapes of the Brass Bell. `python brass.py web` also writes room.glb and far.glb."""
+"""Shapes of the Brass Bell. `python shapes.py web` also writes room.glb and far.glb."""
 import math
 import sys
 
 import numpy as np
 
-from brass_wall import LOW, ORDER
+from petals import LOW, ORDER
 from form import WORKS
 from hall import Hall
 from parts import TAU, arm, ball, bead, below, cup, curve, faces, high, loft, rail, soft, stand, top, torus, tube, turned, unit, works
@@ -199,7 +199,7 @@ def stands():
     return tops
 
 
-if __name__ == "__main__":
+def main(export=False):
     walls()
     low_dishes()
     ridges()
@@ -215,4 +215,8 @@ if __name__ == "__main__":
     near = [("wall", .010), ("cap", .010), ("edge2", .05), ("ridges", .009), ("dishes", .003), ("sprues", .003), ("boss", .004), ("ballring", .003), ("ballcap", .003), ("ball", .0022), ("rod", .003), ("hoop", .002), ("stays", .003), ("floor", .002), ("lines", .004), ("dais", .002), ("channel", .004), ("cups", .0025), ("rail", .002), ("stands", .0016), ("arms", .0016), ("brackets", .0016), ("lip", .003), ("outer", .02), ("edge", .01)]
     far = [("wall", .06), ("cap", .06), ("outer", .03), ("ridges", .03), ("ball", .010), ("hoop", .012), ("rail", .008), ("stands", .010), ("dais", .01), ("lip", .01), ("edge", .03)]
     dense = [("floor", 40), ("stands", 40), ("dais", 40), ("rail-panel", 18), ("rail", 20), ("lip", 20), ("wall", 21), ("cap", 16), ("ridges", 14), ("ball", 16), ("cups", 22), ("lines", 12), ("arms", 24), ("brackets", 24), ("dishes", 24), ("outer", 7), ("edge", 10), ("channel", 16)]
-    H.finish(spots, dict(tops=tops, captures=[{"file": "cap-1.npy", "at": [float(C[0]) + 1.9, 2.4, float(C[2]) + 1.9]}]), near, far, dense, skip=("cups", "lines", "arms", "brackets", "dishes", "sprues", "boss", "channel", "stays", "rod", "ballring", "ballcap"), export="web" in sys.argv)
+    H.finish(spots, dict(tops=tops, captures=[{"file": "cap-1.npy", "at": [float(C[0]) + 1.9, 2.4, float(C[2]) + 1.9]}]), near, far, dense, skip=("cups", "lines", "arms", "brackets", "dishes", "sprues", "boss", "channel", "stays", "rod", "ballring", "ballcap"), export=export)
+
+
+if __name__ == "__main__":
+    main("web" in sys.argv)

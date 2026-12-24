@@ -6,7 +6,7 @@ import time
 import numpy as np
 
 import paint
-from brass_wall import F, FLUTES, FOOT, H, LOW, MOULD, TAU, TIP, W, dishes, flute, half, low
+from petals import F, FLUTES, FOOT, H, LOW, MOULD, TAU, TIP, W, dishes, flute, half, low
 from paint import V, flat, mix, noise, smooth, table
 
 ME = "brass"
