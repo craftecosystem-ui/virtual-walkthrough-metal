@@ -10,6 +10,8 @@ from paint import F0, V, flat, mix, save, smooth
 from tiles import cloud, dents
 
 ME = "fire"
+# mean radiance (red) of the bed that sends as much through the pit's mouth as the hidden lamp of 2340 W did (reckon.py)
+BED_RED = 3.71
 lin = lambda *c: V(*[(v / 255 / 12.92) if v / 255 < .04045 else ((v / 255 + .055) / 1.055) ** 2.4 for v in c])
 wrap = lambda a, s: gaussian_filter(a, s, mode="wrap")
 
@@ -195,12 +197,15 @@ def ember(t, n=2048, tile=3.0, count=620):
     a = tag[i]
     lump = smooth(0, .055, gap)
     h = .034 * np.sqrt(np.clip(lump, 0, 1)) + .010 * a[..., 0] + .004 * (mid - .5) + .0012 * (fine - .5)
-    hot = smooth(.030, .004, gap + (mid - .5) * .012) * (.45 + .55 * smooth(.25, .75, big))
-    hot = np.maximum(hot, .42 * (a[..., 1] > .66) * smooth(.25, .7, mid) * (.4 + .6 * big))
-    hot = np.maximum(hot, .10 * smooth(.3, .8, big) * (.6 + .4 * fine))
-    ash = smooth(.45, .8, mid) * lump * (a[..., 2] > .3)
+    live = smooth(.30, .75, .5 * big + .5 * mid)
+    hot = smooth(.034, .002, gap + (mid - .5) * .030) * live * (.35 + .65 * fine)
+    body = smooth(.35, .95, a[..., 1]) * (.35 + .65 * big)
+    hot = np.maximum(hot, .62 * body * smooth(.20, .75, mid * .7 + fine * .3) * (1 - .35 * lump))
+    hot = np.maximum(hot, .07 * smooth(.3, .8, big) * (.6 + .4 * fine))
+    hot = np.clip(hot, 0, 1) ** 1.5
+    ash = smooth(.45, .8, mid) * lump * (a[..., 2] > .3) * (1 - smooth(.05, .3, hot))
     col = mix(V(.013, .012, .012), V(.30, .285, .27), ash * .75)
-    save(ME, "ember", col, .85, 0, slope(wrap(h, 1), px), tile, t, glow=(np.clip(hot, 0, 1) ** 1.6, V(1.0, .345, .080) * 26))
+    save(ME, "ember", col, .85, 0, slope(wrap(h, 1), px), tile, t, glow=(hot, V(1.0, .479, .175) * (BED_RED / float(hot.mean()))))
 
 
 def molten(t, n=1024, tile=1.2):

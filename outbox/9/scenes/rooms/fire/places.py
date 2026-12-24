@@ -788,9 +788,10 @@ def lantern(q, az, r, y, drop, lights, power=1.0):
         d = np.array([math.sin(a), 0, -math.cos(a)])
         rod(s, "lantern", "blackiron", d * .092 + [0, .03, 0], d * .092 + [0, .262, 0], .0045, 4)
     hoop(s, "lantern", "blackiron", (0, .13, 0), .094, .0045, 18, 4)
-    n = int(drop / .062)
-    for i in range(n):
-        hoop(s, "chain", "blackiron", (0, .40 + .062 * (i + .5), 0), .019, .0042, 6, 3, axis=(1, 0, 0) if i % 2 else (0, 0, 1), flat=1.0)
+    rod(s, "chain", "blackiron", (0, .62, 0), (0, .40 + drop - .20, 0), .007, 5)
+    for i in range(8):
+        y0 = .40 + .058 * (i + .5) if i < 4 else .40 + drop - .058 * (7.5 - i)
+        hoop(s, "chain", "blackiron", (0, y0, 0), .024, .006, 8, 4, axis=(1, 0, 0) if i % 2 else (0, 0, 1))
     to = place(q, s, az, r, y=y)
     lights.append(dict(name="lantern", kind="POINT", at=to((0, .135, 0)), power=46 * power, colour=(1, .72, .42), size=.07))
 

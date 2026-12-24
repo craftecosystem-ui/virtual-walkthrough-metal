@@ -180,15 +180,24 @@ def runner(q):
     bars.give(q, "grating", "blackiron")
 
 
+def lip(q, name, skin, prof, a, b, mid, **k):
+    """A band that wraps round a body: every strip looks away from the point `mid` inside it."""
+    for p, w in zip(prof[:-1], prof[1:]):
+        c = ((p[0] + w[0]) / 2, (p[1] + w[1]) / 2)
+        n = (w[1] - p[1], p[0] - w[0])
+        s = 1 if n[0] * (c[0] - mid[0]) + n[1] * (c[1] - mid[1]) > 0 else -1
+        band(q, name, skin, [p, w], a, b, (c[0] + s * n[0], c[1] + s * n[1]), **k)
+
+
 def pit(q):
     r, K = KERB["r0"], KERB
     edges = [(6.5, 173.5), (186.5, 353.5)]
     band(q, "pit", "firebrick", [(r, 0), (r, BED - .15)], 0, 360, (0, 0))
     for y in (-.08, -.95):
-        band(q, "pit", "blackiron", [(r + .01, y), (r - .035, y), (r - .035, y - .13), (r + .01, y - .13)], 0, 360, (r - .6, y - .065))
+        lip(q, "pit", "blackiron", [(r + .01, y), (r - .035, y), (r - .035, y - .13), (r + .01, y - .13)], 0, 360, (r + .005, y - .065))
     for a, b in edges:
         band(q, "kerb", "firebrick", [(r, 0), (r, K["high"] - .05)], a, b, (0, .2))
-        band(q, "kerb", "blackiron", [(r - .02, K["high"] - .06), (r - .02, K["high"]), (K["r1"] + .02, K["high"]), (K["r1"] + .02, K["high"] - .06)], a, b, (11.03, K["high"] + .4))
+        lip(q, "kerb", "blackiron", [(r - .02, K["high"] - .06), (r - .02, K["high"]), (K["r1"] + .02, K["high"]), (K["r1"] + .02, K["high"] - .06)], a, b, (11.03, K["high"] - .05))
         band(q, "kerb", "blackiron", [(r - .02, K["high"] - .06), (r + .01, K["high"] - .06)], a, b, (11, 0))
         band(q, "kerb", "firebrick", [(K["r1"], 0), (K["r1"], K["high"] - .05)], a, b, (13, .2))
         for e, s in ((a, -1), (b, 1)):
@@ -360,8 +369,8 @@ def girders(q):
     r = KERB["r0"] - .06
     band(q, "ringgirder", "ironweb", [(r, 7.22), (r, 8.24)], 0, 360, (0, 7.7), step=2.5)
     band(q, "ringgirder", "flange", [(r - .14, 7.22), (r + .20, 7.22)], 0, 360, (r, 5), step=2.5)
-    band(q, "ringgirder", "blackiron", [(r - .14, 7.22), (r - .14, 7.265), (r, 7.265)], 0, 360, (r - 1, 7.8), step=2.5)
-    band(q, "ringgirder", "blackiron", [(r, 8.06), (r - .10, 8.06), (r - .10, 8.02), (r, 8.02)], 0, 360, (r - 1, 8.04), step=2.5)
+    lip(q, "ringgirder", "blackiron", [(r - .14, 7.22), (r - .14, 7.265), (r, 7.265)], 0, 360, (r - .01, 7.23), step=2.5)
+    lip(q, "ringgirder", "blackiron", [(r, 8.06), (r - .10, 8.06), (r - .10, 8.02), (r, 8.02)], 0, 360, (r - .02, 8.04), step=2.5)
     band(q, "ringgirder", "ironweb", [(r + .20, 7.22), (r + .20, 8.0)], 0, 360, (30, 7.5), step=2.5)
 
 
