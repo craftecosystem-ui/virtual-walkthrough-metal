@@ -1,0 +1,11 @@
+{
+  "room": "copper",
+  "web": true,
+  "samples": 25,
+  "bake": {"samples": 16, "size": 1024},
+  "captures": [{"file": "cap-1.npy", "at": [-14.6185, 3.0, 35.2922], "samples": 12, "wide": 2048}],
+  "shots": [
+    {"name": "door", "from": [60, 9.6], "az": 244, "pitch": 16, "fov": 88},
+    {"name": "up", "from": [200, 5.0], "az": 20, "pitch": 58, "fov": 95}
+  ]
+}
