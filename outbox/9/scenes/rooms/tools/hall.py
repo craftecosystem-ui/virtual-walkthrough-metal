@@ -18,7 +18,7 @@ class Hall:
         self.C = (float(self.F.c[0]), 0.0, float(self.F.c[1]))
         self.lights, self.flames, self.lamps, self.ghosts, self.sight = [], [], [], [], []
         self.az = math.radians(self.F.az)
-        self.crown = None
+        self.crown, self.band = None, .03
 
     def at(self, a, r, y=0.0):
         t = a + self.az
@@ -78,7 +78,7 @@ class Hall:
         for k in range(4):
             y = np.linspace(F.y1 - .12, F.y1 + .12, 5)
             a = np.linspace(TAU / 4 * k - .01, TAU / 4 * (k + 1) + .01, 49)
-            A, Y, P = F.grid(a, y, np.full((5, 49), -.03))
+            A, Y, P = F.grid(a, y, np.full((5, 49), -self.band))
             q.add("lid", skin, P, self.inward(P), np.stack([(F.along(A) - F.along(np.array(a[0]))) * F.ref, F.q(Y) * F.ref], -1), faces(5, 49))
         if self.crown:
             self.crown()

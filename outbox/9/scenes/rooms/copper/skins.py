@@ -13,6 +13,10 @@ CAP = F.top - F.s1 + .05
 QUARTER = F.round * F.ref / 4
 V0, V1 = float(F.q(F.lip)) * F.ref, F.q1 * F.ref
 CENTRE = END - .62
+BELT = 1.72, 2.52
+MIDDLE = 2.12
+ROWS = (1.56, 1.63, 2.61, 2.68)
+QM = float(F.q(F.y_of_s(MIDDLE))) * F.ref
 ROSE, SALMON, BROWN, DARK, VIOLET, GREEN = V(.92, .62, .52), V(.95, .71, .62), V(.58, .33, .22), V(.24, .13, .095), V(.37, .185, .27), V(.135, .36, .285)
 
 
@@ -21,32 +25,38 @@ def dice(i, j, k):
     return (h - np.floor(h)).astype(np.float32)
 
 
-def blows(a, s, r):
-    i0, quarter = np.floor(s / ROW), TAU / 4
-    marks = []
+def dishes(a, s, r, pitch, rim, parts, seed, jig=.22, lines=False):
+    i0, piece = np.floor(s / pitch), TAU / parts
+    sa, sb, line, total = (np.zeros(a.shape, np.float32) for _ in range(4))
     for di in (-1, 0, 1):
         i = i0 + di
-        rr = np.maximum(np.interp((i + .5) * ROW, F.S, F.Rr), .05)
-        n = np.maximum(np.round(quarter * rr / WIDE), 1)
-        x = (a / quarter) * n - i * TURN / quarter * n
+        rr = np.maximum(np.interp((i + .5) * pitch, F.S, F.Rr), .05)
+        n = np.maximum(np.round(piece * rr / pitch), 1)
+        x = a / piece * n - (i * TURN * pitch / ROW / piece * n if lines else i * .5 + .3 * dice(i, i * 0, seed + 9))
         for dj in (-1, 0, 1):
             j = np.floor(x) + dj
             m = np.mod(j, n)
-            cx = j + .5 + (dice(i, m, 1) - .5) * .50 * (m > 0)
-            cy = i + .5 + (dice(i, m, 2) - .5) * .42 * (m > 0)
-            dx, dy = (x - cx) / n * quarter * np.maximum(r, .05), s - cy * ROW
-            deep = .75 + .55 * dice(i, m, 3)
-            sa = dx * deep * 1.35 + (dice(i, m, 4) - .5) * .036
-            sb = dy * deep * 1.35 + (dice(i, m, 5) - .5) * .036
-            marks.append([v.astype(np.float32) for v in (dx * dx + dy * dy - .0022 * dice(i, m, 7), sa, sb, dice(i, m, 6), (m == 0) * 1.0)])
-    low = np.minimum.reduce([q[0] for q in marks])
-    total, out = np.zeros(a.shape, np.float32), [np.zeros(a.shape, np.float32) for _ in range(4)]
-    for d, *v in marks:
-        w = np.exp(-(d - low) / .0016)
-        total += w
-        for o, k in zip(out, v):
-            o += w * k
-    return [o / total for o in out]
+            free = (m > 0) if lines else 1
+            dx = (x - j - .5 - (dice(i, m, seed + 1) - .5) * 2 * jig * free) / n * piece * np.maximum(r, .05)
+            dy = s - (i + .5 + (dice(i, m, seed + 2) - .5) * 2 * jig * free) * pitch
+            big = pitch * .80 * (1 + .12 * (dice(i, m, seed + 3) - .5))
+            d = np.hypot(dx, dy)
+            on = ((1 - smooth(big * .60, big, d)) * np.exp(8 * np.where((m == 0) & lines, 1.1, dice(i, m, seed + 7))) + 1e-6).astype(np.float32)
+            k = rim * (.80 + .40 * dice(i, m, seed + 4)) / big
+            sa += on * (dx * k + (dice(i, m, seed + 5) - .5) * rim * .25)
+            sb += on * (dy * k + (dice(i, m, seed + 6) - .5) * rim * .25)
+            line += on * (m == 0)
+            total += on
+    return sa / total, sb / total, line / total
+
+
+def dots(a, s, r, at, step=.050, size=.017):
+    k = np.round(TAU / 8 * float(np.interp(at, F.S, F.Rr)) / step)
+    x = np.mod(a / (TAU / 8) * k, 1) - .5
+    dx, dy = x / k * TAU / 8 * r, s - at
+    d = np.hypot(dx, dy)
+    on = 1 - smooth(size * .75, size, d)
+    return dx / size * .42 * on, dy / size * .42 * on, on
 
 
 def fold(a, s, seed):
@@ -56,26 +66,40 @@ def fold(a, s, seed):
 
 
 def sheet(a, s, r, m, f):
-    sa, sb, own, line = blows(a, s, r)
+    burnt = smooth(BELT[0] - .02, BELT[0] + .02, s) * (1 - smooth(BELT[1] - .02, BELT[1] + .02, s))
+    above = s > (BELT[0] + BELT[1]) / 2
+    if above.any():
+        wa, wb, line = dishes(a, s, r, ROW, .034, 4, 20, lines=True)
+        fa, fb, _ = dishes(a, s, r, .034, .050, 8, 40)
+    else:
+        wa, wb, line = dishes(a, s, r, .27, .018, 8, 60)
+        line = line * 0
+        fa, fb, _ = dishes(a, s, r, .046, .062, 8, 80)
     way = s / CENTRE + .035 * fold(a, s, 3) + .05 * (m[..., 1] - .5)
-    c = mix(ROSE, SALMON, smooth(.08, .26, way) * (1 - smooth(.30, .44, way)))
+    c = mix(ROSE, SALMON, smooth(.10, .26, way) * (1 - smooth(.30, .44, way)))
     c = mix(c, BROWN, smooth(.44, .64, way) * .85)
     c = mix(c, VIOLET, smooth(.62, .80, way) * .92)
     c = mix(c, DARK, smooth(.80, .97, way) * .70)
-    c = c * (.93 + .12 * own)[..., None]
-    old = smooth(.52, .98, m[..., 1] * .72 + f[..., 1] * .28)
-    c = mix(c, DARK, old * .45)
-    rough = .19 + .13 * own + .16 * old + .05 * f[..., 0]
+    old = smooth(.52, .98, m[..., 1] * .72 + f[..., 1] * .28) * (1 - burnt)
+    low = (1 - smooth(.0, BELT[0], s)) * .30
+    c = mix(c, DARK, np.maximum(old * .45, low))
+    rough = .20 + .16 * old + .06 * f[..., 0] + .06 * low
     first = smooth(CENTRE - .04, CENTRE + .02, s)
-    bright = np.maximum(smooth(.55, .80, line), first)
-    c = mix(c, V(.985, .70, .56), bright * .92)
-    rough = rough + (.105 - rough) * bright * .9
+    bright = np.maximum(smooth(.5, .9, line) * (s > BELT[1] + .1), first)
+    c = mix(c, V(.985, .74, .62), np.maximum(bright * .75, burnt * .85))
+    rough = rough + (.11 - rough) * np.maximum(bright * .85, burnt * .8)
+    soft_ = (1 - .93 * burnt) * (1 - first)
+    sa, sb = (wa + fa * (1 - .8 * bright)) * soft_, (wb + fb * (1 - .8 * bright)) * soft_
+    for at in ROWS:
+        da, db, on = dots(a, s, r, at)
+        sa, sb = sa * (1 - on) + da, sb * (1 - on) + db
+        c = mix(c, DARK, on * .25)
     runs = m[..., 2]
-    low = np.exp(-s / (.16 + 1.15 * runs))
-    wet = smooth(.40, .78, low * (.30 + .55 * f[..., 1] + .45 * f[..., 0])) * (.35 + .65 * f[..., 2]) * (1 - bright)
+    drop = np.exp(-s / (.16 + 1.15 * runs))
+    wet = smooth(.40, .78, drop * (.30 + .55 * f[..., 1] + .45 * f[..., 0])) * (.35 + .65 * f[..., 2]) * (1 - burnt)
     c = mix(c, mix(V(.075, .11, .080), V(.19, .37, .30), smooth(.25, .75, f[..., 0] * .5 + f[..., 2] * .5)), wet * .85)
     rough = rough + (.72 - rough) * wet
-    return c, rough, 1 - .85 * wet, np.stack([sa * (1 - first), sb * (1 - first)], -1)
+    return c, rough, 1 - .85 * wet, np.stack([sa, sb], -1).astype(np.float32)
 
 
 def spots(h, w, px, seed=1):
@@ -89,30 +113,28 @@ def spots(h, w, px, seed=1):
     return np.dstack([f(5, .3, 1.0, 0), f(QUARTER, .35, 1.25, 1), np.clip(drip[None] * (.55 + .9 * f(2, .12, .9, 3)), 0, 1)]).astype(np.float32)
 
 
-def wall(t, n=4096):
-    px = QUARTER / n
-    h = int(round((V1 - V0) / px))
+def wall(t, name, size, v0, v1, seed, n=4096):
+    px = size / n
+    h = int(round((v1 - v0) / px))
     A = Area(n, h, px)
     out = [np.empty((h, n, 3), np.float32), np.empty((h, n), np.float32), np.empty((h, n), np.float32), np.empty((h, n, 2), np.float32)]
-    m, f = spots(h, n, px), A.stain(QUARTER / 11, 0, (.3, .6), (0, 1, 2))
+    m, f = spots(h, n, px, seed), A.stain(QUARTER / 12, 0, (.3, .6), (0, 1, 2))
     a = F.angle((np.arange(n) + .5) * px / F.ref)
     for i in range(0, h, 256):
-        v = V0 + (np.arange(i, min(h, i + 256)) + .5) * px
+        v = v0 + (np.arange(i, min(h, i + 256)) + .5) * px
         y = F.y_of_q(v / F.ref)
         q = np.meshgrid(a, F.s(y))
         r = np.repeat(F.r(y)[:, None], n, 1)
         for o, k in zip(out, sheet(*q, r, m[i:i + 256], f[i:i + 256])):
             o[i:i + 256] = k
-    fine = A.slope("beat", QUARTER / 7, .22) + A.slope("rub", QUARTER / 12, .5)
-    save("copper", "wall", out[0], out[1], out[2], out[3] + fine, (QUARTER, h * px), t)
-    return h * px
+    save("copper", name, out[0], out[1], out[2], out[3] + A.slope("rub", QUARTER / 12, .8), (size, h * px), t)
 
 
 def cap(t, n=4096):
     size = 2 * CAP
     px = size / n
     A = Area(n, n, px)
-    m, f = spots(n, n, px, 11), A.stain(QUARTER / 11, 0, (.3, .6), (0, 1, 2))
+    m, f = spots(n, n, px, 11), A.stain(QUARTER / 12, 0, (.3, .6), (0, 1, 2))
     c, rough, metal, sl = np.empty((n, n, 3), np.float32), np.empty((n, n), np.float32), np.empty((n, n), np.float32), np.empty((n, n, 2), np.float32)
     x = (np.arange(n) + .5) * px - CAP
     for i in range(0, n, 256):
@@ -126,7 +148,7 @@ def cap(t, n=4096):
         ca, sa = np.cos(a), np.sin(a)
         ga, gs = k[3][..., 0], k[3][..., 1]
         sl[i:i + 256] = np.stack([-ga * ca + gs * sa, -ga * sa - gs * ca], -1)
-    save("copper", "cap", c, rough, metal, sl + A.slope("beat", QUARTER / 7, .22), (size, size), t)
+    save("copper", "cap", c, rough, metal, sl, (size, size), t)
 
 
 def floor(t, n=3072):
@@ -172,8 +194,8 @@ def small(t):
 
 def paint():
     t = {}
-    high = wall(t)
+    wall(t, "low", QUARTER / 2, V0, QM, 31)
+    wall(t, "wall", QUARTER, QM, V1, 1)
     cap(t)
     floor(t)
     small(t)
-    return high
