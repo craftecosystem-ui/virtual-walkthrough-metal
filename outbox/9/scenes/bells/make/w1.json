@@ -1,0 +1,6 @@
+{"bell": "bidri", "web": true, "sky": 1.0, "exposure": 0.5, "noise": 0.04, "works": false, "without": ["skirt", "lipwalk", "gold", "copper", "bronze", "brass"], "haze": 5200, "low": [0.1, 4.2],
+ "horizonNear": [1.0, 0.40, 0.09], "horizonFar": [0.80, 0.29, 0.075], "middleNear": [0.40, 0.15, 0.10], "middleFar": [0.23, 0.085, 0.10], "violet": [0.060, 0.045, 0.11], "blue": [0.014, 0.026, 0.075], "below": [0.12, 0.08, 0.10], "streakFar": [1.0, 0.42, 0.14], "streakNear": [1.3, 0.6, 0.2],
+ "lampColour": [1, 0.86, 0.70], "washColour": [1, 0.90, 0.78], "wash": 40, "cross": 44, "crossColour": [0.86, 0.92, 1.0], "lantern": 760, "lanternGlow": 9, "crown": 400, "sunPower": 2.0, "sunColour": [1, 0.45, 0.22], "flame": 95, "starGlow": 30, "starLimit": 3, "spotLight": 11, "silverRough": 0.28,
+ "bake": {"samples": 48}, "captures": [{"file": "cap-1.npy", "at": [35.2922, 3.0, -14.6185], "samples": 48, "wide": 4096, "noise": 0.05}],
+ "shots": [{"name": "w1-a", "eye": [0,0,0], "from": [270, 9.6], "az": 106, "pitch": 21.5, "fov": 104, "samples": 96, "size": [1280, 720]},
+           {"name": "w1-b", "eye": [0,0,0], "from": [330, 5.2], "az": 150, "pitch": -8, "fov": 80, "samples": 96, "size": [1280, 720]}]}

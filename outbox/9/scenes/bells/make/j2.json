@@ -1,0 +1,5 @@
+{"bell": "bidri", "sky": 0.8, "exposure": 0.35, "noise": 0.04, "works": false, "without": ["skirt", "lipwalk", "gold", "copper", "bronze", "brass"],
+ "horizonNear": [1.0, 0.46, 0.14], "horizonFar": [1.0, 0.42, 0.17], "middleNear": [0.55, 0.25, 0.17], "middleFar": [0.36, 0.17, 0.19], "violet": [0.075, 0.06, 0.13], "blue": [0.014, 0.026, 0.075], "below": [0.12, 0.08, 0.10],
+ "lampColour": [1, 0.86, 0.70], "washColour": [1, 0.90, 0.78], "wash": 34, "lantern": 700, "lanternGlow": 9, "crown": 320, "sunPower": 1.6, "flame": 120,
+ "shots": [{"name": "t2-a", "eye": [0,0,0], "from": [290, 10.2], "az": 112, "pitch": 19, "fov": 104, "samples": 96, "size": [960, 540]},
+           {"name": "t2-b", "eye": [0,0,0], "from": [262, 9.2], "az": 104, "pitch": 18, "fov": 102, "samples": 96, "size": [960, 540]}]}

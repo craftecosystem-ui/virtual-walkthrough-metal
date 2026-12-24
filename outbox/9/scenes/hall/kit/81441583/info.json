@@ -1,0 +1,38 @@
+{
+ "key": "81441583",
+ "from": "D:\\agent\\work\\metal\\models\\sketchfab\\8144158320254adf96afc644e740954a.gltf.zip",
+ "size": [
+  0.1291,
+  0.165,
+  0.1358
+ ],
+ "triangles": 126788,
+ "materials": [
+  {
+   "name": "83266_mek_Dabba_indyjska_menazka_final_Material_u1_v1",
+   "metal": 0.41634908536585363,
+   "rough": 1,
+   "sg": false,
+   "used": 126788,
+   "pics": {
+    "colour": [
+     4096,
+     4096
+    ],
+    "rough": [
+     4096,
+     4096
+    ],
+    "metal": [
+     4096,
+     4096
+    ],
+    "relief": [
+     4096,
+     4096
+    ]
+   },
+   "reliefScale": 1
+  }
+ ]
+}

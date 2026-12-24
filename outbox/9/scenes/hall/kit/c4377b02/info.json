@@ -1,0 +1,42 @@
+{
+ "key": "c4377b02",
+ "from": "D:\\agent\\work\\metal\\models\\sketchfab\\c4377b0209764be4a3baa10969d6cd01.gltf.zip",
+ "size": [
+  0.6703,
+  0.6104,
+  0.3388
+ ],
+ "triangles": 100000,
+ "materials": [
+  {
+   "name": "Mia_006224_Somaskanda_100k",
+   "metal": 0.0,
+   "rough": 1,
+   "sg": false,
+   "used": 100000,
+   "pics": {
+    "colour": [
+     4096,
+     4096
+    ],
+    "rough": [
+     4096,
+     4096
+    ],
+    "metal": [
+     4096,
+     4096
+    ],
+    "relief": [
+     4096,
+     4096
+    ],
+    "shade": [
+     4096,
+     4096
+    ]
+   },
+   "reliefScale": 1
+  }
+ ]
+}

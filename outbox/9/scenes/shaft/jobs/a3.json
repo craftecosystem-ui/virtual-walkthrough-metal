@@ -1,0 +1,8 @@
+{"parts": ["post*", "gong-top", "table*", "sand", "rail*", "band*", "rib-lamp", "panel-lamp", "gate-lamp", "vault", "bud", "side*", "endwall", "landing", "floor7", "bridge", "outer", "pier", "ledge", "lamp", "chain", "standlamp", "lid*", "rack.flames", "stand.flames", "lamp.flames", "ledge.flames", "outer.flames"],
+ "between": [55.5, 64.5],
+ "power": {"rack": 0.16, "stand": 0.6, "lamp": 1.6, "ledge": 1.0, "outer": 0.6},
+ "areas": [{"r": 4.3, "at": [0, 64.9, 0], "radiance": 3.0, "colour": [0.60, 0.76, 1.0]}],
+ "exposure": 0.75, "noise": 0.012, "clamp": 6,
+ "shots": [
+  {"name": "a3-a", "eye": [-4.9, 57.62, 5.3], "at": [0.9, 57.95, -10.5], "fov": 74, "samples": 256, "size": [2560, 1440]}
+ ]}

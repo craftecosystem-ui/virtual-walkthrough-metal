@@ -1,0 +1,38 @@
+{
+ "key": "dbdf5dff",
+ "from": "D:\\agent\\work\\metal\\models\\sketchfab\\dbdf5dff485f47e48ea89aa558e1f79b.gltf.zip",
+ "size": [
+  0.4018,
+  0.9732,
+  0.1738
+ ],
+ "triangles": 128862,
+ "materials": [
+  {
+   "name": "1966.30_Standing_Buddha",
+   "metal": 1,
+   "rough": 1,
+   "sg": false,
+   "used": 128862,
+   "pics": {
+    "colour": [
+     8192,
+     4096
+    ],
+    "rough": [
+     8192,
+     4096
+    ],
+    "metal": [
+     8192,
+     4096
+    ],
+    "relief": [
+     4096,
+     4096
+    ]
+   },
+   "reliefScale": 1
+  }
+ ]
+}

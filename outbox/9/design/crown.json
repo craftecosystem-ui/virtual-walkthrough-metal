@@ -1,0 +1,112 @@
+[
+ {
+  "key": "6862a3c6",
+  "x": 0,
+  "z": 0,
+  "r": 0.44,
+  "name": "Nataraja, Shiva as Lord of Dance",
+  "from": "Tamil Nadu, 1000s. Cleveland Museum of Art",
+  "image": true
+ },
+ {
+  "key": "ec12fc2c",
+  "x": -1.22,
+  "z": 5,
+  "r": 0.265,
+  "name": "Shiva as Lord of Music",
+  "from": "Tamil Nadu, about 1000. Cleveland Museum of Art",
+  "image": true
+ },
+ {
+  "key": "fc83df98",
+  "x": 1.22,
+  "z": 5,
+  "r": 0.2595,
+  "name": "Bo bell",
+  "from": "Henan, 5th century BC. British Museum"
+ },
+ {
+  "key": "dbdf5dff",
+  "x": 2.9358,
+  "z": -4.3524,
+  "r": 0.251,
+  "name": "Standing Buddha",
+  "from": "Kashmir, about 900. Cleveland Museum of Art",
+  "image": true
+ },
+ {
+  "key": "81441583",
+  "x": -4.3524,
+  "z": 2.9358,
+  "r": 0.118,
+  "name": "Tiffin carrier",
+  "from": "Mumbai, 19th or 20th century. Ethnographic Museum, Kraków"
+ },
+ {
+  "key": "7aae42d3",
+  "x": 6.3,
+  "z": 4.93,
+  "r": 0.112,
+  "name": "Silver bowl",
+  "from": "Världskulturmuseerna, Sweden. From India; its date is not in the museum's record. Museum of World Culture, Gothenburg, 1977.13.0005, 12 cm across"
+ },
+ {
+  "key": "596a42bd",
+  "x": -4.7187,
+  "z": -2.3014,
+  "r": 0.186,
+  "name": "Goddess Uma",
+  "from": "Nepal, 1000s. Cleveland Museum of Art",
+  "image": true
+ },
+ {
+  "key": "80446812",
+  "x": 4.3524,
+  "z": 2.9358,
+  "r": 0.1735,
+  "name": "Fangyi, vessel for ritual wine",
+  "from": "Luoyang, about 1050 to 975 BC. National Museum of Asian Art"
+ },
+ {
+  "key": "42bbd99b",
+  "x": 5.2372,
+  "z": 0.3662,
+  "r": 0.28,
+  "name": "Copper bowl",
+  "from": "Persia, about 1700. Wawel Royal Castle, Kraków"
+ },
+ {
+  "key": "de059263",
+  "x": -6.3041,
+  "z": -4.9253,
+  "r": 0.221,
+  "name": "Bidri basin",
+  "from": "Bidar, about 1650. Cleveland Museum of Art"
+ },
+ {
+  "key": "0f5e1ad4",
+  "x": 4.7187,
+  "z": -2.3014,
+  "r": 0.124,
+  "name": "Surya, the sun god",
+  "from": "Kashmir, early 700s. Cleveland Museum of Art",
+  "image": true
+ },
+ {
+  "key": "6a04aa6f",
+  "x": -5.2372,
+  "z": 0.3662,
+  "r": 0.1515,
+  "name": "Twelve-sided ewer",
+  "from": "Khurasan, 1300 to 1350. Cleveland Museum of Art"
+ },
+ {
+  "key": "c4377b02",
+  "x": -2.9358,
+  "z": -4.3524,
+  "r": 0.41,
+  "name": "Somaskanda",
+  "from": "India, 13th or 14th century. Minneapolis Institute of Art",
+  "image": true
+ }
+]

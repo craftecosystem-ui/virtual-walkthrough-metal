@@ -1,0 +1,179 @@
+{
+ "parts": [
+  "gate-lamp*",
+  "vault",
+  "bud",
+  "side*",
+  "endwall",
+  "landing",
+  "floor7",
+  "bridge",
+  "outer",
+  "pier",
+  "ledge",
+  "lamp",
+  "chain",
+  "standlamp",
+  "shrine",
+  "lotus-base",
+  "stand7",
+  "rack.flames",
+  "stand.flames",
+  "lamp.flames",
+  "ledge.flames",
+  "outer.flames",
+  "shrine.flames"
+ ],
+ "between": [
+  55.5,
+  64.5
+ ],
+ "power": {
+  "rack": 0.016,
+  "stand": 0.3,
+  "lamp": 1.7,
+  "ledge": 1.0,
+  "outer": 0.35,
+  "shrine": 3.0
+ },
+ "areas": [
+  {
+   "r": 4.3,
+   "at": [
+    0,
+    64.9,
+    0
+   ],
+   "radiance": 5.0,
+   "colour": [
+    0.45,
+    0.66,
+    1.0
+   ]
+  }
+ ],
+ "dusk": [
+  {
+   "n": 14,
+   "r": 3.4,
+   "y": 64.7,
+   "to": 62.0,
+   "E": 2.2,
+   "wide": 2.6,
+   "colour": [
+    0.34,
+    0.55,
+    1.0
+   ]
+  }
+ ],
+ "works": [
+  {
+   "id": "5bc151d9",
+   "at": [
+    0,
+    57.055,
+    -27.02
+   ],
+   "turn": 0
+  },
+  {
+   "id": "c6cbf2bb",
+   "at": [
+    2.56,
+    56.895,
+    -19.73
+   ],
+   "turn": 0
+  },
+  {
+   "id": "1034cd8e",
+   "at": [
+    8.69,
+    56.895,
+    -17.68
+   ],
+   "turn": -26
+  },
+  {
+   "id": "fcf2c297",
+   "at": [
+    -8.69,
+    56.895,
+    -17.68
+   ],
+   "turn": 26
+  }
+ ],
+ "exposure": 0.9,
+ "noise": 0.01,
+ "clamp": 6,
+ "white": [
+  0.95,
+  1.0,
+  1.12
+ ],
+ "shots": [
+  {
+   "name": "a8-c",
+   "eye": [
+    -0.9,
+    57.62,
+    -9.2
+   ],
+   "at": [
+    0.3,
+    58.0,
+    -20
+   ],
+   "fov": 74,
+   "samples": 400,
+   "size": [
+    1920,
+    1080
+   ]
+  }
+ ],
+ "spots": [
+  {
+   "from": [
+    0.25,
+    59.1,
+    -25.6
+   ],
+   "at": [
+    0,
+    57.45,
+    -27.02
+   ],
+   "E": 9,
+   "wide": 0.6,
+   "size": 0.06,
+   "colour": [
+    1,
+    0.84,
+    0.62
+   ]
+  },
+  {
+   "from": [
+    1.7,
+    59.35,
+    -18.3
+   ],
+   "at": [
+    2.56,
+    57.25,
+    -19.73
+   ],
+   "E": 6,
+   "wide": 0.55,
+   "size": 0.06,
+   "colour": [
+    1,
+    0.84,
+    0.62
+   ]
+  }
+ ]
+}

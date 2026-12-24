@@ -1,0 +1,25 @@
+{
+ "key": "fc83df98",
+ "from": "D:\\agent\\work\\metal\\models\\sketchfab\\fc83df984c3848d98138fd52fc368bc7.gltf.zip",
+ "size": [
+  0.4189,
+  0.55,
+  0.3477
+ ],
+ "triangles": 399044,
+ "materials": [
+  {
+   "name": "BMBronzeBoBell01_Model_4BMBronzeBoBell01_Model_4_u1_v1",
+   "metal": 0.4551720601971431,
+   "rough": 0.878843474561728,
+   "sg": false,
+   "used": 399044,
+   "pics": {
+    "colour": [
+     8192,
+     4096
+    ]
+   }
+  }
+ ]
+}

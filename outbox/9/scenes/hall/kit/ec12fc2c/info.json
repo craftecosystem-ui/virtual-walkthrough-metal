@@ -1,0 +1,38 @@
+{
+ "key": "ec12fc2c",
+ "from": "D:\\agent\\work\\metal\\models\\sketchfab\\ec12fc2ce4a04405895ced9e33861cc2.gltf.zip",
+ "size": [
+  0.4303,
+  0.7615,
+  0.2602
+ ],
+ "triangles": 142240,
+ "materials": [
+  {
+   "name": "1971.117_Shiva_as_Lord_of_Music",
+   "metal": 0.0,
+   "rough": 1,
+   "sg": false,
+   "used": 142240,
+   "pics": {
+    "colour": [
+     8192,
+     4096
+    ],
+    "rough": [
+     8192,
+     4096
+    ],
+    "metal": [
+     8192,
+     4096
+    ],
+    "relief": [
+     4096,
+     4096
+    ]
+   },
+   "reliefScale": 1
+  }
+ ]
+}

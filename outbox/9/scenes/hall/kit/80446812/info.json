@@ -1,0 +1,38 @@
+{
+ "key": "80446812",
+ "from": "D:\\agent\\work\\metal\\models\\sketchfab\\804468123a8849108b83944ee1008aa5.gltf.zip",
+ "size": [
+  0.2326,
+  0.3529,
+  0.2473
+ ],
+ "triangles": 300000,
+ "materials": [
+  {
+   "name": "material",
+   "metal": 0.0,
+   "rough": 1,
+   "sg": false,
+   "used": 150000,
+   "pics": {
+    "colour": [
+     4096,
+     4096
+    ]
+   }
+  },
+  {
+   "name": "ml.001",
+   "metal": 0.0,
+   "rough": 1,
+   "sg": false,
+   "used": 150000,
+   "pics": {
+    "colour": [
+     4096,
+     4096
+    ]
+   }
+  }
+ ]
+}

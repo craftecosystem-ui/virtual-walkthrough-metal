@@ -1,0 +1,197 @@
+{
+ "wall0": {
+  "metres": [
+   11.73279,
+   13.18248
+  ],
+  "colour": "wall0-colour.png",
+  "rough": "wall0-rough.png",
+  "normal": "wall0-normal.png",
+  "normalScale": 1.0207,
+  "metal": "wall0-metal.png"
+ },
+ "wall1": {
+  "metres": [
+   11.73279,
+   13.18248
+  ],
+  "colour": "wall1-colour.png",
+  "rough": "wall1-rough.png",
+  "normal": "wall1-normal.png",
+  "normalScale": 1.1178,
+  "metal": "wall1-metal.png"
+ },
+ "cap": {
+  "metres": [
+   14.18262,
+   11.05907
+  ],
+  "colour": "cap-colour.png",
+  "rough": "cap-rough.png",
+  "normal": "cap-normal.png",
+  "normalScale": 0.7675,
+  "metal": "cap-metal.png"
+ },
+ "floor": {
+  "metres": [
+   4.8,
+   4.8
+  ],
+  "colour": "floor-colour.png",
+  "rough": "floor-rough.png",
+  "normal": "floor-normal.png",
+  "normalScale": 0.7127,
+  "metal": 1
+ },
+ "cast": {
+  "metres": [
+   1.6,
+   1.6
+  ],
+  "colour": "cast-colour.png",
+  "rough": "cast-rough.png",
+  "normal": "cast-normal.png",
+  "normalScale": 0.0448,
+  "metal": "cast-metal.png"
+ },
+ "stand": {
+  "metres": [
+   1.2,
+   1.2
+  ],
+  "colour": "stand-colour.png",
+  "rough": "stand-rough.png",
+  "normal": "stand-normal.png",
+  "normalScale": 1.6,
+  "metal": "stand-metal.png"
+ },
+ "standb": {
+  "metres": [
+   1.2,
+   1.2
+  ],
+  "colour": "standb-colour.png",
+  "rough": "standb-rough.png",
+  "normal": "standb-normal.png",
+  "normalScale": 1.6,
+  "metal": "standb-metal.png"
+ },
+ "standc": {
+  "metres": [
+   1.2,
+   1.2
+  ],
+  "colour": "standc-colour.png",
+  "rough": "standc-rough.png",
+  "normal": "standc-normal.png",
+  "normalScale": 1.1029,
+  "metal": "standc-metal.png"
+ },
+ "fence": {
+  "metres": [
+   0.4,
+   0.87
+  ],
+  "colour": "fence-colour.png",
+  "rough": "fence-rough.png",
+  "normal": "fence-normal.png",
+  "normalScale": 1.6,
+  "metal": "fence-metal.png",
+  "cut": 0.5
+ },
+ "bright": {
+  "metres": [
+   1.0,
+   1.0
+  ],
+  "colour": "bright-colour.png",
+  "rough": "bright-rough.png",
+  "normal": "bright-normal.png",
+  "normalScale": 0.0047,
+  "metal": 1
+ },
+ "cutface": {
+  "metres": [
+   0.6,
+   0.6
+  ],
+  "colour": "cutface-colour.png",
+  "rough": "cutface-rough.png",
+  "normal": "cutface-normal.png",
+  "normalScale": 0.1082,
+  "metal": 1
+ },
+ "alabaster": {
+  "metres": [
+   1.2,
+   1.2
+  ],
+  "colour": "alabaster-colour.png",
+  "rough": "alabaster-rough.png",
+  "normal": "alabaster-normal.png",
+  "normalScale": 0.0643,
+  "metal": 0,
+  "glow": "alabaster-glow.png",
+  "glowColour": [
+   12.0,
+   9.2,
+   6.2
+  ]
+ },
+ "lampglow": {
+  "metres": [
+   1.0,
+   1.0
+  ],
+  "colour": "lampglow-colour.png",
+  "rough": "lampglow-rough.png",
+  "normal": "lampglow-normal.png",
+  "normalScale": 0.004,
+  "metal": 0,
+  "glow": "lampglow-glow.png",
+  "glowColour": [
+   34.0,
+   28.0,
+   20.0
+  ]
+ },
+ "channel": {
+  "metres": [
+   1.0,
+   1.0
+  ],
+  "colour": "channel-colour.png",
+  "rough": "channel-rough.png",
+  "normal": "channel-normal.png",
+  "normalScale": 0.004,
+  "metal": 0,
+  "glow": "channel-glow.png",
+  "glowColour": [
+   8.0,
+   6.4,
+   4.3
+  ]
+ },
+ "ring": {
+  "metres": [
+   0.5,
+   0.5
+  ],
+  "colour": "ring-colour.png",
+  "rough": "ring-rough.png",
+  "normal": "ring-normal.png",
+  "normalScale": 0.004,
+  "metal": 1
+ },
+ "inlay": {
+  "metres": [
+   1.0,
+   1.0
+  ],
+  "colour": "inlay-colour.png",
+  "rough": "inlay-rough.png",
+  "normal": "inlay-normal.png",
+  "normalScale": 0.0047,
+  "metal": 1
+ }
+}

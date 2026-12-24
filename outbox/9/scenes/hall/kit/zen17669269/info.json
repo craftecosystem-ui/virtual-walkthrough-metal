@@ -1,0 +1,25 @@
+{
+ "key": "zen17669269",
+ "from": "D:\\agent\\work\\metal\\models\\stores\\zen17669269\\zenodo.17669269.glb",
+ "size": [
+  0.1817,
+  0.3756,
+  0.1852
+ ],
+ "triangles": 400000,
+ "materials": [
+  {
+   "name": "material_0.006",
+   "metal": 0,
+   "rough": 0.800000011920929,
+   "sg": false,
+   "used": 400000,
+   "pics": {
+    "colour": [
+     16384,
+     4096
+    ]
+   }
+  }
+ ]
+}

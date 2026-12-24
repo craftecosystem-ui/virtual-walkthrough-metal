@@ -1,0 +1,42 @@
+{
+ "key": "6862a3c6",
+ "from": "D:\\agent\\work\\metal\\models\\sketchfab\\6862a3c673d4434a8dc39ced2a5b5720.gltf.zip",
+ "size": [
+  1.0059,
+  1.1223,
+  0.3579
+ ],
+ "triangles": 98795,
+ "materials": [
+  {
+   "name": "Nataraja_Mat",
+   "metal": 1,
+   "rough": 1,
+   "sg": false,
+   "used": 98795,
+   "pics": {
+    "colour": [
+     8192,
+     4096
+    ],
+    "rough": [
+     8192,
+     4096
+    ],
+    "metal": [
+     8192,
+     4096
+    ],
+    "relief": [
+     8192,
+     4096
+    ],
+    "shade": [
+     8192,
+     4096
+    ]
+   },
+   "reliefScale": 1
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+{
+ "key": "7aae42d3",
+ "from": "D:\\agent\\work\\metal\\models\\sketchfab\\7aae42d34c45432391eeae1a6b4069cb.gltf.zip",
+ "size": [
+  0.1235,
+  0.0795,
+  0.1242
+ ],
+ "triangles": 598576,
+ "materials": [
+  {
+   "name": "Material",
+   "metal": 0.4043396284,
+   "rough": 1,
+   "sg": false,
+   "used": 598576,
+   "pics": {
+    "colour": [
+     4096,
+     4096
+    ],
+    "rough": [
+     4096,
+     4096
+    ],
+    "metal": [
+     4096,
+     4096
+    ]
+   }
+  }
+ ]
+}

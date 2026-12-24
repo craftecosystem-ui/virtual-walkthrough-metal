@@ -1,0 +1,32 @@
+{
+ "world": 0.0,
+ "panes": 14,
+ "flame": 1500,
+ "lantern": 0,
+ "exposure": 0.55,
+ "bare": true,
+ "shapes": "shapes/steps",
+ "only": [],
+ "without": [
+  "abowl",
+  "bbowl",
+  "cbowl"
+ ],
+ "room": {
+  "out": "room-steps",
+  "caps": [
+   [
+    24.813,
+    -2.7,
+    0.0
+   ]
+  ],
+  "wide": 4096,
+  "capSamples": 384
+ },
+ "paneSeen": [
+  0.55,
+  0.72,
+  1.0
+ ]
+}

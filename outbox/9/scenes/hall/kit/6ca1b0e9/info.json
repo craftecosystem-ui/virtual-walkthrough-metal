@@ -1,0 +1,59 @@
+{
+ "key": "6ca1b0e9",
+ "from": "D:\\agent\\work\\metal\\models\\sketchfab\\6ca1b0e974fb45deb964ba10c240d67b.gltf.zip",
+ "size": [
+  0.1282,
+  0.2925,
+  0.1294
+ ],
+ "triangles": 154158,
+ "materials": [
+  {
+   "name": "Gems_Mats",
+   "metal": 0.0,
+   "rough": 1,
+   "sg": false,
+   "used": 1792,
+   "pics": {
+    "colour": [
+     8192,
+     4096
+    ],
+    "rough": [
+     8192,
+     4096
+    ],
+    "metal": [
+     8192,
+     4096
+    ]
+   }
+  },
+  {
+   "name": "Stupa_Mats",
+   "metal": 1,
+   "rough": 1,
+   "sg": false,
+   "used": 152366,
+   "pics": {
+    "colour": [
+     8192,
+     4096
+    ],
+    "rough": [
+     8192,
+     4096
+    ],
+    "metal": [
+     8192,
+     4096
+    ],
+    "relief": [
+     8192,
+     4096
+    ]
+   },
+   "reliefScale": 1
+  }
+ ]
+}

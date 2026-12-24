@@ -1,0 +1,1 @@
+{"moment": {"house": 58, "market": -76, "field": 36, "voice": -72, "body": 14, "sky": -68, "lamp": -8}, "veil": -26, "noise": 0.05, "shots": [{"name": "t1", "eye": [0, 1.62, 150], "pitch": 15, "wide": 84, "size": [960, 540], "samples": 64}, {"name": "t1-near", "eye": [0, 1.62, 80], "pitch": 24, "wide": 90, "size": [960, 540], "samples": 64}]}

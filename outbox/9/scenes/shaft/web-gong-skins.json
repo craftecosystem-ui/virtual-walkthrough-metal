@@ -1,0 +1,88 @@
+{
+ "deck": {
+  "metres": [
+   5.49779,
+   5.75
+  ],
+  "colour": "deck-colour.png",
+  "rough": "deck-rough.png",
+  "normal": "deck-normal.png",
+  "normalScale": 1.0,
+  "metal": "deck-metal.png",
+  "hollow": "deck-hollow.png"
+ },
+ "sand": {
+  "metres": [
+   8.84,
+   8.84
+  ],
+  "colour": "sand-colour.png",
+  "rough": "sand-rough.png",
+  "normal": "sand-normal.png",
+  "normalScale": 0.2771,
+  "metal": "sand-metal.png",
+  "hollow": "sand-hollow.png"
+ },
+ "side": {
+  "metres": [
+   3.45575,
+   1.05
+  ],
+  "colour": "side-colour.png",
+  "rough": "side-rough.png",
+  "normal": "side-normal.png",
+  "normalScale": 1.0,
+  "metal": "side-metal.png",
+  "hollow": "side-hollow.png"
+ },
+ "under": {
+  "metres": [
+   4.71239,
+   10.35386
+  ],
+  "colour": "under-colour.png",
+  "rough": "under-rough.png",
+  "normal": "under-normal.png",
+  "normalScale": 1.0,
+  "metal": "under-metal.png",
+  "hollow": "under-hollow.png"
+ },
+ "polish": {
+  "metres": [
+   1.6,
+   1.6
+  ],
+  "colour": "polish-colour.png",
+  "rough": "polish-rough.png",
+  "normal": "polish-normal.png",
+  "normalScale": 0.01,
+  "metal": "polish-metal.png",
+  "hollow": "polish-hollow.png"
+ },
+ "bars": {
+  "metres": [
+   0.38406,
+   0.855
+  ],
+  "colour": "bars-colour.png",
+  "rough": "bars-rough.png",
+  "normal": "bars-normal.png",
+  "normalScale": 1.0,
+  "metal": "bars-metal.png",
+  "hollow": "bars-hollow.png",
+  "cut": 0.5
+ },
+ "gate": {
+  "metres": [
+   2.4,
+   1.0
+  ],
+  "colour": "gate-colour.png",
+  "rough": "gate-rough.png",
+  "normal": "gate-normal.png",
+  "normalScale": 1.0,
+  "metal": "gate-metal.png",
+  "hollow": "gate-hollow.png",
+  "cut": 0.5
+ }
+}

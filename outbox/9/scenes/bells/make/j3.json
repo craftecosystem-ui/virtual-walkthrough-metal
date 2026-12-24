@@ -1,0 +1,4 @@
+{"bell": "bidri", "sky": 0.8, "exposure": 0.45, "noise": 0.03, "works": true, "without": ["skirt", "lipwalk", "gold", "copper", "bronze", "brass"], "haze": 5200,
+ "horizonNear": [1.0, 0.46, 0.14], "horizonFar": [1.0, 0.42, 0.17], "middleNear": [0.55, 0.25, 0.17], "middleFar": [0.36, 0.17, 0.19], "violet": [0.075, 0.06, 0.13], "blue": [0.014, 0.026, 0.075], "below": [0.12, 0.08, 0.10],
+ "lampColour": [1, 0.86, 0.70], "washColour": [1, 0.90, 0.78], "wash": 34, "cross": 60, "crossColour": [0.86, 0.92, 1.0], "lantern": 700, "lanternGlow": 9, "crown": 400, "sunPower": 2.2, "flame": 120, "starGlow": 90, "starLimit": 3,
+ "shots": [{"name": "t3-b", "eye": [0,0,0], "from": [268, 9.5], "az": 105, "pitch": 20.5, "fov": 103, "samples": 160, "size": [1600, 900]}]}

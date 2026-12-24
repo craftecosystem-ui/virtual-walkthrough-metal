@@ -1,0 +1,7 @@
+{"world": 4.0, "panes": 18, "flame": 1500, "lantern": 5200, "exposure": 0.55, "workSize": 2048,
+ "shots": [
+  {"name": "w2b-door", "eye": [0, 1.62, 9.8], "at": [0, 2.45, 0], "fov": 50, "size": [1600, 900], "samples": 500},
+  {"name": "w2b-dancer", "eye": [-0.9, 1.62, 3.4], "at": [0.1, 1.95, 0], "fov": 44, "size": [1280, 720], "samples": 400},
+  {"name": "w2b-foot", "eye": [6.6, 1.5, -5.2], "at": [8.6, 0.75, -7.2], "fov": 40, "size": [1280, 720], "samples": 300},
+  {"name": "w2b-vault", "eye": [-3.5, 1.62, 7.5], "at": [2.0, 9.0, -6.0], "fov": 60, "size": [1280, 720], "samples": 300}
+ ]}

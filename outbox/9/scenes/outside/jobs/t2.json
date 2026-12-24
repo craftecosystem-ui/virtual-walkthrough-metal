@@ -1,0 +1,7 @@
+{"moment": {"house": 4, "market": -76, "field": 70, "voice": -72, "body": -34, "sky": -68, "lamp": 18}, "noise": 0.05, "clouds": {"name": "dusk", "density": 0.1, "wide": 2, "deep": 4, "towers": []},
+"finish": {"exposure": 1.2, "bloom": [[2.0, 0.07], [8, 0.03], [36, 0.018], [150, 0.012]]},
+"shots": [
+{"name": "t2-a", "eye": [0, 1.62, 150], "pitch": 16, "wide": 82, "size": [960, 540], "samples": 48},
+{"name": "t2-b", "eye": [0, 1.62, 150], "pitch": 16, "wide": 82, "size": [960, 540], "samples": 48, "moment": {"house": -5, "field": -66, "body": 30, "lamp": -12, "market": -74, "voice": -64, "sky": -54}},
+{"name": "t2-c", "eye": [0, 1.62, 150], "pitch": 16, "wide": 82, "size": [960, 540], "samples": 48, "moment": {"house": 6, "field": 72, "body": 48, "lamp": 24, "market": -76, "voice": -72, "sky": -68}},
+{"name": "t2-d", "eye": [-3, 1.62, 152], "pitch": 16, "turn": 1.5, "wide": 82, "size": [960, 540], "samples": 48, "moment": {"house": -14, "field": -70, "body": 24, "lamp": 2, "market": -76, "voice": -70, "sky": -60}}]}

@@ -1,0 +1,4 @@
+{"noise": 0.05, "exposure": 0.2, "spots": 45, "world": 9, "panes": 9, "flame": 1400, "lantern": 900, "shots": [
+ {"name": "a2-hall", "eye": [0, 1.62, 8.6], "at": [0, 2.3, 0], "fov": 42, "samples": 64, "size": [1280, 720]},
+ {"name": "a2-near", "eye": [0.5, 1.62, 3.1], "at": [0, 1.85, 0], "fov": 42, "samples": 64, "size": [1280, 720]},
+ {"name": "a2-wall", "eye": [5.6, 1.62, -6.4], "at": [2.2, 2.0, -10.6], "fov": 50, "samples": 64, "size": [1280, 720]}]}

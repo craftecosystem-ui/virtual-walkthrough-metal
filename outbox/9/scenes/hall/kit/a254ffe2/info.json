@@ -1,0 +1,38 @@
+{
+ "key": "a254ffe2",
+ "from": "D:\\agent\\work\\metal\\models\\sketchfab\\a254ffe2ee5f4512a034e666b5eee4bd.gltf.zip",
+ "size": [
+  0.1623,
+  0.1616,
+  0.157
+ ],
+ "triangles": 74784,
+ "materials": [
+  {
+   "name": "Raft_Cup_Mats",
+   "metal": 1,
+   "rough": 1,
+   "sg": false,
+   "used": 74784,
+   "pics": {
+    "colour": [
+     8192,
+     4096
+    ],
+    "rough": [
+     8192,
+     4096
+    ],
+    "metal": [
+     8192,
+     4096
+    ],
+    "relief": [
+     8192,
+     4096
+    ]
+   },
+   "reliefScale": 1
+  }
+ ]
+}

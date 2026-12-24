@@ -1,0 +1,42 @@
+{
+ "key": "4d4dfba6",
+ "from": "D:\\agent\\work\\metal\\models\\sketchfab\\4d4dfba6506d40b09b7eb34c642afab7.gltf.zip",
+ "size": [
+  0.1611,
+  0.0993,
+  0.1604
+ ],
+ "triangles": 150000,
+ "materials": [
+  {
+   "name": "1944.485_100K",
+   "metal": 1,
+   "rough": 1,
+   "sg": false,
+   "used": 150000,
+   "pics": {
+    "colour": [
+     4096,
+     4096
+    ],
+    "rough": [
+     4096,
+     4096
+    ],
+    "metal": [
+     4096,
+     4096
+    ],
+    "relief": [
+     4096,
+     4096
+    ],
+    "shade": [
+     4096,
+     4096
+    ]
+   },
+   "reliefScale": 0.5
+  }
+ ]
+}

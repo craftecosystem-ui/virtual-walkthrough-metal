@@ -1,0 +1,52 @@
+{
+ "key": "596a42bd",
+ "from": "D:\\agent\\work\\metal\\models\\sketchfab\\596a42bd255340d5b61250c0cb873155.gltf.zip",
+ "size": [
+  0.2715,
+  0.3753,
+  0.2086
+ ],
+ "triangles": 150000,
+ "materials": [
+  {
+   "name": "1982.49_Goddess_Uma_Mats",
+   "metal": 1,
+   "rough": 1,
+   "sg": true,
+   "used": 150000,
+   "pics": {
+    "colour": [
+     8192,
+     4096
+    ],
+    "specular": [
+     8192,
+     4096
+    ],
+    "gloss": [
+     8192,
+     4096
+    ],
+    "relief": [
+     8192,
+     4096
+    ]
+   },
+   "sgFactors": {
+    "diffuseFactor": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "glossinessFactor": 1.0,
+    "specularFactor": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "reliefScale": 1
+  }
+ ]
+}

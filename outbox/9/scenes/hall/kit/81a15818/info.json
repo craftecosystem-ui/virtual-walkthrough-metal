@@ -1,0 +1,92 @@
+{
+ "key": "81a15818",
+ "from": "D:\\agent\\work\\metal\\models\\sketchfab\\81a1581843af42c193ae66eeb5830fc9.gltf.zip",
+ "size": [
+  0.1428,
+  0.1081,
+  0.1435
+ ],
+ "triangles": 127524,
+ "materials": [
+  {
+   "name": "2020.206.a_Bidri_Pandan_Mats",
+   "metal": 1,
+   "rough": 1,
+   "sg": true,
+   "used": 80030,
+   "pics": {
+    "colour": [
+     8192,
+     4096
+    ],
+    "specular": [
+     8192,
+     4096
+    ],
+    "gloss": [
+     8192,
+     4096
+    ],
+    "relief": [
+     8192,
+     4096
+    ]
+   },
+   "sgFactors": {
+    "diffuseFactor": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "glossinessFactor": 1.0,
+    "specularFactor": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "reliefScale": 1
+  },
+  {
+   "name": "2020.206.b_Bidri_Pandan_Lid_Mats",
+   "metal": 1,
+   "rough": 1,
+   "sg": true,
+   "used": 47494,
+   "pics": {
+    "colour": [
+     8192,
+     4096
+    ],
+    "specular": [
+     8192,
+     4096
+    ],
+    "gloss": [
+     8192,
+     4096
+    ],
+    "relief": [
+     8192,
+     4096
+    ]
+   },
+   "sgFactors": {
+    "diffuseFactor": [
+     0.38247735612146627,
+     0.38247735612146627,
+     0.38247735612146627,
+     1.0
+    ],
+    "glossinessFactor": 1.0,
+    "specularFactor": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "reliefScale": 1
+  }
+ ]
+}

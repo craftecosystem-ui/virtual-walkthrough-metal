@@ -1,0 +1,3 @@
+{"bell": "bidri", "sky": 1.0, "exposure": 0.3, "noise": 0.05, "works": false, "without": ["skirt", "lipwalk", "gold", "copper", "bronze", "brass"],
+ "shots": [{"name": "t1-a", "eye": [0,0,0], "from": [290, 10.2], "az": 112, "pitch": 20, "fov": 98, "samples": 64, "size": [640, 360]},
+           {"name": "t1-b", "eye": [0,0,0], "from": [262, 9.2], "az": 100, "pitch": 20, "fov": 98, "samples": 64, "size": [640, 360]}]}

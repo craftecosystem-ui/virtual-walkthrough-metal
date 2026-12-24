@@ -1,0 +1,60 @@
+{
+ "world": 0.0,
+ "panes": 14,
+ "flame": 1500,
+ "lantern": 0,
+ "exposure": 0.55,
+ "bare": true,
+ "shapes": "shapes/steps",
+ "only": [],
+ "without": [
+  "abowl",
+  "bbowl",
+  "cbowl"
+ ],
+ "shots": [
+  {
+   "name": "s5-door",
+   "eye": [
+    0,
+    1.62,
+    14.8
+   ],
+   "at": [
+    0,
+    1.35,
+    11.8
+   ],
+   "fov": 62,
+   "size": [
+    1600,
+    900
+   ],
+   "samples": 300
+  },
+  {
+   "name": "s5-side",
+   "eye": [
+    1.6,
+    1.62,
+    14.5
+   ],
+   "at": [
+    -0.3,
+    1.3,
+    11.8
+   ],
+   "fov": 50,
+   "size": [
+    1600,
+    900
+   ],
+   "samples": 300
+  }
+ ],
+ "paneSeen": [
+  0.55,
+  0.72,
+  1.0
+ ]
+}

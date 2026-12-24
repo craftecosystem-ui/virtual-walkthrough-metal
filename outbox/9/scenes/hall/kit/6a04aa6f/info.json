@@ -1,0 +1,38 @@
+{
+ "key": "6a04aa6f",
+ "from": "D:\\agent\\work\\metal\\models\\sketchfab\\6a04aa6ff4fd470681bbeddf7be42f93.gltf.zip",
+ "size": [
+  0.2034,
+  0.4427,
+  0.2019
+ ],
+ "triangles": 76856,
+ "materials": [
+  {
+   "name": "1945.27_Ewer_Mats",
+   "metal": 1,
+   "rough": 1,
+   "sg": false,
+   "used": 76856,
+   "pics": {
+    "colour": [
+     8192,
+     4096
+    ],
+    "rough": [
+     8192,
+     4096
+    ],
+    "metal": [
+     8192,
+     4096
+    ],
+    "relief": [
+     4096,
+     4096
+    ]
+   },
+   "reliefScale": 1
+  }
+ ]
+}

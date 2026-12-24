@@ -1,0 +1,52 @@
+{
+ "key": "de059263",
+ "from": "D:\\agent\\work\\metal\\models\\sketchfab\\de05926348ca4629bb5001b428df7bd7.gltf.zip",
+ "size": [
+  0.3422,
+  0.1765,
+  0.3419
+ ],
+ "triangles": 137370,
+ "materials": [
+  {
+   "name": "2020.205_Bidri_Basin_Mats",
+   "metal": 1,
+   "rough": 1,
+   "sg": true,
+   "used": 137370,
+   "pics": {
+    "colour": [
+     8192,
+     8192
+    ],
+    "specular": [
+     8192,
+     8192
+    ],
+    "gloss": [
+     8192,
+     8192
+    ],
+    "relief": [
+     8192,
+     8192
+    ]
+   },
+   "sgFactors": {
+    "diffuseFactor": [
+     0.8877099709961613,
+     0.8877099709961613,
+     0.8877099709961613,
+     1.0
+    ],
+    "glossinessFactor": 1.0,
+    "specularFactor": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "reliefScale": 1
+  }
+ ]
+}

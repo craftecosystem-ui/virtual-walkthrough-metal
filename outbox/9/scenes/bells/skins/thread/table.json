@@ -1,0 +1,93 @@
+{
+ "wound": {
+  "metres": [
+   0.56,
+   0.28
+  ],
+  "colour": "wound-colour.png",
+  "rough": "wound-rough.png",
+  "normal": "wound-normal.png",
+  "normalScale": 1.0,
+  "metal": 1
+ },
+ "bundle": {
+  "metres": [
+   0.56,
+   0.28
+  ],
+  "colour": "bundle-colour.png",
+  "rough": "bundle-rough.png",
+  "normal": "bundle-normal.png",
+  "normalScale": 1.0,
+  "metal": 1
+ },
+ "plait": {
+  "metres": [
+   0.48,
+   0.24
+  ],
+  "colour": "plait-colour.png",
+  "rough": "plait-rough.png",
+  "normal": "plait-normal.png",
+  "normalScale": 1.0,
+  "metal": 1
+ },
+ "coil": {
+  "metres": [
+   0.32,
+   0.32
+  ],
+  "colour": "coil-colour.png",
+  "rough": "coil-rough.png",
+  "normal": "coil-normal.png",
+  "normalScale": 1.0,
+  "metal": 1
+ },
+ "knot": {
+  "metres": [
+   0.64,
+   0.32
+  ],
+  "colour": "knot-colour.png",
+  "rough": "knot-rough.png",
+  "normal": "knot-normal.png",
+  "normalScale": 1.0,
+  "metal": 1
+ },
+ "figures": {
+  "metres": [
+   6.88,
+   4.08
+  ],
+  "colour": "figures-colour.png",
+  "rough": "figures-rough.png",
+  "normal": "figures-normal.png",
+  "normalScale": 1.0,
+  "metal": 1,
+  "cut": 0.5
+ },
+ "lace": {
+  "metres": [
+   5.76,
+   3.42
+  ],
+  "colour": "lace-colour.png",
+  "rough": "lace-rough.png",
+  "normal": "lace-normal.png",
+  "normalScale": 1.0,
+  "metal": 1,
+  "cut": 0.5
+ },
+ "band": {
+  "metres": [
+   1.55,
+   1.3
+  ],
+  "colour": "band-colour.png",
+  "rough": "band-rough.png",
+  "normal": "band-normal.png",
+  "normalScale": 1.0,
+  "metal": 1,
+  "cut": 0.5
+ }
+}
