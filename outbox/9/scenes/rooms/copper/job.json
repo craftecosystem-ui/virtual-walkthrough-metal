@@ -3,7 +3,7 @@
  "web": true,
  "samples": 32,
  "seconds": 200,
- "exposure": 0.6,
+ "exposure": 0.8,
  "shots": [
   {
    "name": "door",
@@ -48,6 +48,22 @@
     39.5505
    ],
    "fov": 60
+  }
+ ],
+ "bake": {
+  "samples": 24,
+  "size": 1024
+ },
+ "captures": [
+  {
+   "file": "cap-1.npy",
+   "at": [
+    -14.6185,
+    3.0,
+    35.2922
+   ],
+   "samples": 16,
+   "wide": 2048
   }
  ]
 }

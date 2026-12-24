@@ -99,7 +99,7 @@ class Hall:
             n.m[k] = [{**m, "only": "far"} for m in n.m[k]]
         self.q.merge(n)
 
-    def channel(self, r, skin, name="channel", w=.11, y=.002, n=None):
+    def channel(self, r, skin, name="channel", w=.11, y=.006, n=None):
         P = self.O.line(r)
         k = 0
         for a in self.O.sides:

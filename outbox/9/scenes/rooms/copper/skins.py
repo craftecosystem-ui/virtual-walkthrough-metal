@@ -69,7 +69,7 @@ def sheet(a, s, r, m, f):
     burnt = smooth(BELT[0] - .02, BELT[0] + .02, s) * (1 - smooth(BELT[1] - .02, BELT[1] + .02, s))
     above = s > (BELT[0] + BELT[1]) / 2
     if above.any():
-        wa, wb, line = dishes(a, s, r, ROW, .085, 4, 20, lines=True)
+        wa, wb, line = dishes(a, s, r, ROW, .095, 4, 20, .11, lines=True)
         fa, fb, _ = dishes(a, s, r, .034, .055, 8, 40)
     else:
         wa, wb, line = dishes(a, s, r, .13, .050, 8, 60)
@@ -95,7 +95,7 @@ def sheet(a, s, r, m, f):
         sa, sb = sa * (1 - on) + da, sb * (1 - on) + db
         c = mix(c, DARK, on * .25)
     runs = m[..., 2]
-    drop = np.exp(-s / (.07 + .55 * runs))
+    drop = np.exp(-s / (.07 + .55 * runs)) + .55 * np.exp(-np.maximum(CENTRE - s, 0) / .30) * (s < CENTRE)
     wet = smooth(.42, .85, drop * (.25 + .50 * f[..., 1] + .45 * f[..., 0])) * (.35 + .65 * f[..., 2]) * (1 - burnt)
     c = mix(c, mix(V(.050, .070, .050), V(.10, .235, .185), smooth(.25, .75, f[..., 0] * .5 + f[..., 2] * .5)), wet * .85)
     rough = rough + (.72 - rough) * wet
@@ -189,7 +189,20 @@ def small(t):
         c = mix(V(.62, .30, .20), V(.17, .075, .05), smooth(.25, .85, m[..., 1]))
         save("copper", name, c, .24 + .16 * m[..., 0], 1, A.slope("plan", 1.2, 1.1, 0, (.3 * k, 0)) + A.slope("rub", .6, .6), (1.2, 1.2), t)
     black("copper", t, "iron")
+    h, w = 1024, 512
+    px = .40 / w
+    A = Area(w, h, px)
+    X, Y = A.uv()
+    hole = np.full((h, w), 1e9, np.float32)
+    for i in range(-1, 17):
+        for j in range(-1, 9):
+            hole = np.minimum(hole, np.hypot(X - (j + .5 * (i % 2)) * .05, Y - (i + .5) * .05) - .0155)
+    rim = np.clip(hole / .006, 0, 1)
+    m = A.stain(.4, 0, (.1, .6))
+    edge = np.stack(np.gradient(np.minimum(hole, .006), px)[::-1], -1) * .5
+    save("copper", "fence", mix(V(.62, .32, .22), V(.18, .085, .06), smooth(.3, .9, m[..., 1])), .28 + .12 * m[..., 0], 1, edge + A.slope("rub", .4, .6), (.40, .80), t, cut=smooth(0, .0012, hole))
     flat("copper", "lampglow", (1, .7, .4), t, glow=(12, 8, 4.4))
+    flat("copper", "trough", (1, .8, .6), t, glow=(3.2, 2.2, 1.35))
 
 
 def paint():

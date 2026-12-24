@@ -5,7 +5,7 @@ import numpy as np
 
 from form import WORKS
 from hall import Hall
-from parts import TAU, arm, bead, cup, curve, faces, high, soft, stand, top, tube, turned, works
+from parts import TAU, arm, bead, cup, curve, faces, high, rail, soft, stand, top, tube, turned, works
 from skins import CAP, END, MIDDLE, ROW, paint
 from solid import normals
 
@@ -17,7 +17,7 @@ COURSE = ROW * 6
 def swell(s):
     p = np.asarray(s) / COURSE
     k = np.clip((np.asarray(s) - .5) / 1.2, 0, 1) * np.clip((END - .9 - np.asarray(s)) / 2, 0, 1)
-    return .030 * k * np.sin(np.pi * (p % 1)) ** .8
+    return .046 * k * np.sin(np.pi * (p % 1)) ** .8
 
 
 def walls():
@@ -72,9 +72,18 @@ def lamps():
         p = H.at(a, 10.72)
         turned(q, "bowls", "ring", curve([(.05, .0), (.13, .02), (.19, .075), (.205, .135), (.198, .137), (.18, .080), (.12, .032), (0, .024)], 3), p, 28)
         top(q, "bowls", "lampglow", .125, .040, p, n=20)
-        H.light("bowl", "SPOT", p + [0, .15, 0], 250, (1, .88, .76), size=.11, to=H.at(a, 8.4, 7.0), wide=104, blend=.9)
+        H.light("bowl", "SPOT", p + [0, .15, 0], 480, (1, .88, .76), size=.11, to=H.at(a, 8.4, 7.0), wide=104, blend=.9)
         if i % 2:
             H.flames.append(cup(q, *(H.at(a, 9.98)[[0]]), .003, H.at(a, 9.98)[2], "ring", 1.1))
+
+
+def foot():
+    r, n = 11.55, 44
+    H.channel(r, "trough")
+    for i in range(n):
+        a = (i + .5) * TAU / n
+        H.light("foot", "AREA", H.at(a, r, .02), 34, (1, .82, .64), size=(TAU * r / n * .9, .10), to=H.at(a, 11.15, 3.4), spread=80)
+    rail(q, F, O, F.floor_r - .16, "fence", "ring", "stand", 1.45, posts_n=10)
 
 
 def steps():
@@ -105,7 +114,7 @@ def steps():
             tube(q, "wires", "iron", np.array([np.array(at) + u * wide + [0, p[-1, 1], 0], np.array([C[0], over, C[2]]) + u * (.30 if k < 3 else .02)]), .005, 6)
         ball = np.array([(0, -.07), (.035, -.06), (.06, -.03), (.07, 0), (.06, .03), (.035, .06), (0, .07)])
         turned(q, "steps", "lampglow", ball, (C[0], h + p[-1, 1] + .10, C[2]), 20)
-        H.light("steps", "POINT", (C[0], h + p[-1, 1] + .10, C[2]), (70, 90, 120, 190)[k], (1, .84, .66), size=.07, dark=True)
+        H.light("steps", "POINT", (C[0], h + p[-1, 1] + .10, C[2]), (110, 150, 200, 320)[k], (1, .84, .66), size=.07, dark=True)
     for k in range(4):
         p = H.at(TAU * (k + .5) / 4, 1.22, .14)
         turned(q, "bowls", "ring", curve([(.03, 0), (.075, .015), (.10, .05), (.094, .052), (.07, .020), (0, .014)], 3), p, 24)
@@ -114,7 +123,7 @@ def steps():
     a, b = 10.6, F.lip + F.high - .48
     tube(q, "wires", "iron", np.array([[C[0], a, C[2]], [C[0], b, C[2]]]), .012, 8)
     H.light("under", "SPOT", (C[0], 4.95, C[2]), 420, (1, .88, .72), size=.10, to=(C[0], 1.2, C[2]), wide=46, blend=.8, dark=True)
-    H.light("crown", "SPOT", (C[0], 10.7, C[2]), 260, (.86, .91, 1.0), size=.30, to=(C[0], F.lip + F.high, C[2]), wide=125, blend=1.0)
+    H.light("crown", "SPOT", (C[0], 10.7, C[2]), 190, (.86, .91, 1.0), size=.30, to=(C[0], F.lip + F.high, C[2]), wide=125, blend=1.0)
 
 
 def stands():
@@ -137,14 +146,15 @@ if __name__ == "__main__":
     if "shapes" not in sys.argv:
         paint()
     walls()
-    H.crown, H.band = first, .075
+    H.crown, H.band = first, .095
     floors()
     H.lip("ring", "ring")
     lamps()
+    foot()
     steps()
     tops = stands()
-    near = [("wall", .003), ("low", .003), ("cap", .003), ("floor", .002), ("stands", .0016), ("steps", .002), ("first", .002), ("lid", .002), ("arms", .0016), ("wires", .002), ("lip", .003), ("outer", .02), ("bowls", .0035), ("cups", .003), ("dais", .002)]
-    far = [("wall", .05), ("low", .05), ("cap", .05), ("outer", .03), ("stands", .010), ("steps", .012), ("first", .01), ("lid", .01), ("lip", .01), ("bowls", .012), ("dais", .01)]
-    middle = [("wall", .012), ("low", .012), ("cap", .012), ("floor", .002), ("stands", .004), ("steps", .005), ("first", .005), ("lip", .005), ("outer", .02), ("bowls", .008), ("cups", .008), ("dais", .004), ("arms", .004), ("wires", .004)]
-    dense = [("floor", 40), ("stands", 40), ("dais", 40), ("wall", 21), ("low", 21), ("cap", 16), ("steps", 24), ("first", 24), ("arms", 24), ("bowls", 26), ("cups", 26), ("outer", 7), ("wires", 4)]
-    H.finish(works(F, tops), dict(tops=tops), near, far, dense, skip=("cups", "wires", "arms"), export=True, middle=middle)
+    near = [("rail", .003), ("channel", .004), ("wall", .003), ("low", .003), ("cap", .003), ("floor", .002), ("stands", .0016), ("steps", .002), ("first", .002), ("lid", .002), ("arms", .0016), ("wires", .002), ("lip", .003), ("outer", .02), ("bowls", .0035), ("cups", .003), ("dais", .002)]
+    far = [("rail", .012), ("wall", .05), ("low", .05), ("cap", .05), ("outer", .03), ("stands", .010), ("steps", .012), ("first", .01), ("lid", .01), ("lip", .01), ("bowls", .012), ("dais", .01)]
+    middle = [("rail", .008), ("channel", .008), ("wall", .012), ("low", .012), ("cap", .012), ("floor", .002), ("stands", .004), ("steps", .005), ("first", .005), ("lip", .005), ("outer", .02), ("bowls", .008), ("cups", .008), ("dais", .004), ("arms", .004), ("wires", .004)]
+    dense = [("rail-panel", 18), ("rail", 18), ("channel", 12), ("floor", 40), ("stands", 40), ("dais", 40), ("wall", 21), ("low", 21), ("cap", 16), ("steps", 24), ("first", 24), ("arms", 24), ("bowls", 26), ("cups", 26), ("outer", 7), ("wires", 4)]
+    H.finish(works(F, tops), dict(tops=tops), near, far, dense, skip=("channel", "cups", "wires", "arms"), export=True, middle=middle)
