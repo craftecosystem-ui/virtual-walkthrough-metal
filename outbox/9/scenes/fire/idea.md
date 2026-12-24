@@ -19,11 +19,11 @@
 | r 10.9 to 11.8 | kerb of the pit with the runner in it, from the furnace to the bell mould |
 | east, r 13.4 | six stands of making |
 | east, r 16 | the walk, iron plates |
-| east, r 18.6 | eight places of work: anvil, bell mould, raising stakes, pitch bowl, wax and clay core, bidri bench, draw bench, coin dies. Each has its hearth, hood, rack or trough on the wall behind |
+| east, r 18.6 | eight places of work: anvil, bell mould, raising stakes, pitch bowl, wax and clay core, bidri bench, draw bench, coin dies. The wall behind each shows its own hearth, shelf or rack, no two alike |
 | west, r 13.6 | the walk |
 | west, r 18.7 to 18.9 | eight machines |
 | west, 322 to 342 | the furnace in the wall, under the rising way |
-| west, 199 to 207, 4.8 to 7.5 m up | the slit of sky, above the vault of the way |
+| west, 198 to 202, 4.8 to 7.5 m up | the slit of sky, above the vault of the way |
 
 ## What is not claimed
 
