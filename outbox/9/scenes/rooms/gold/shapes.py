@@ -78,9 +78,8 @@ def rope(name, P, n, r, sides=8, close=False, half=False, only=None, skin="rope"
     g = np.linspace(-2.05, 2.05, sides + 1) if half else np.linspace(-PI, PI, sides + 1)
     M = np.cos(g)[None, :, None] * n[:, None] + np.sin(g)[None, :, None] * b[:, None]
     l = np.linalg.norm(np.diff(P, axis=0), axis=1)
-    k = .24 / (2 * PI)
+    k = .12 / (2 * PI) * max(1, round(r.mean() / (.12 / (2 * PI))))
     s = np.r_[0, np.cumsum(l * k / np.maximum(.5 * (r[1:] + r[:-1]), 1e-6))]
-    s = s * min(1.9, max(1, .55 * r.mean() / k + .45))
     if close:
         s *= max(1, round(s[-1] / .12)) * .12 / s[-1]
     real = np.r_[0, np.cumsum(l)]
@@ -94,7 +93,7 @@ def ribs():
         P = F.point(a, F.r(y), y)
         e = np.array([P[0, 0] - C[0], 0, P[0, 2] - C[2]])
         n = np.repeat(-unit(e)[None], len(y), 0)
-        r = np.interp(y, [2.2, 9, 14, HIGH], [.078, .062, .042, .024])
+        r = np.interp(y, [2.2, 9, 14, HIGH], [.078, .066, .054, .040])
         rope("ribs", P + n * .006, n, r, 5, half=True, only="near")
 
 
@@ -143,9 +142,9 @@ def hanging(p, l, r, name, skin="drops", n=6, far_=True):
     y = -l
     low = [(0, y), (r * .52, y + r * .16), (r * .93, y + r * .62), (r, y + r * 1.05), (r * .60, y + r * 2.05), (r * .10, y + r * 3.5)]
     q.only = "near" if far_ else None
-    turned(q, name, skin, low, p, n)
+    turned(q, name, skin, low, p, n, scale=.68 * r)
     b = y + r * 4.1
-    turned(q, name, skin, [(0, b - r * .52), (r * .52, b), (0, b + r * .52)], p, 6)
+    turned(q, name, skin, [(0, b - r * .52), (r * .52, b), (0, b + r * .52)], p, 6, scale=.45 * r)
     turned(q, name, skin, [(r * .11, b + r * .4), (r * .11, 0)], p, 3)
     if far_:
         q.only = "far"
@@ -213,7 +212,7 @@ def lotus():
     y = 17.0
     s = scallop(24, .10)
     for prof, skin in (([(2.50, -.56), (2.42, -.64), (2.10, -.66), (1.78, -.58), (1.62, -.50)], "gold"), ([(1.66, -.60), (1.58, -.76), (1.32, -.86), (1.04, -.80), (.94, -.70)], "gold"), ([(.98, -.74), (.92, -.94), (.72, -1.10), (.48, -1.12), (.30, -1.02), (.12, -.98)], "grains")):
-        loft(q, "lotus", skin, curve(prof[::-1], 2), (C[0], y, C[2]), s if skin == "gold" else None, H.az, 144 if skin == "gold" else 48)
+        loft(q, "lotus", skin, curve(prof[::-1], 2), (C[0], y, C[2]), s if skin == "gold" else None, H.az, 144 if skin == "gold" else 48, scale=None if skin == "gold" else .5)
     torus(q, "lotus", "rope", (C[0], y - .60, C[2]), 1.72, .045, 0, 72, 8)
     torus(q, "lotus", "rope", (C[0], y - .80, C[2]), .99, .035, 0, 60, 8)
 
@@ -235,7 +234,7 @@ def lamp():
         g = TAU * (i + .5) / 36
         hanging((C[0] + 1.655 * math.sin(g), 6.29, C[2] - 1.655 * math.cos(g)), .46 + .10 * (i % 2), .046, "lampdrops", "gold", 7, False)
     t = np.linspace(-PI / 2, PI / 2, 13)
-    turned(q, "pearl", "pearl", np.stack([.46 * np.cos(t), .46 * np.sin(t)], 1), (C[0], LAMP + .42, C[2]), 28)
+    turned(q, "pearl", "pearl", np.stack([.46 * np.cos(t), .46 * np.sin(t)], 1), (C[0], LAMP + .42, C[2]), 28, scale=.24)
     turned(q, "lamp", "gold", curve([(.0, .84), (.12, .84), (.30, .82), (.40, .70), (.42, .60)], 2), (C[0], LAMP, C[2]), 24)
     tube(q, "lamp", "gold", np.array([[C[0], LAMP + .80, C[2]], [C[0], 7.62, C[2]]]), .022, 6)
     H.ghosts += ["pearl"]
@@ -273,14 +272,14 @@ def floors():
     for k in range(N):
         a = float(F.angle(np.array((k + .5) * STEP)))
         c0, c1, s1 = H.at(a, 1.75), H.at(a, 8.35), H.at(a, 8.30)
-        H.strip("lines", "gold", np.array([[c0[0], c0[2]], [c1[0], c1[2]]]), .016, .002, .005)
+        H.strip("lines", "gold", np.array([[c0[0], c0[2]], [c1[0], c1[2]]]), .016, .002, .004)
         g = np.linspace(0, TAU, 25)
         w, v = drop(np.minimum(g, TAU - g), 0, 2.10, .50)
         w = np.where(g > PI, -1, 1) * w
         t = a + H.az
         rad, side = np.array([math.sin(t), -math.cos(t)]), np.array([math.cos(t), math.sin(t)])
         L = np.array([C[0], C[2]]) + rad * (10.43 - v)[:, None] + side * w[:, None]
-        H.strip("lines", "gold", L, .022, .002, .006)
+        H.strip("lines", "gold", L, .022, .002, .010)
         b = H.at(a, 9.90)
         spun(q, "studs", "gold", [(.052, 0), (.046, .007), (.026, .012), (0, .013)], b + [0, .001, 0], [0, 1.0, 0], 12, up=(1, 0, 0))
         f = H.at(a, 9.42)
@@ -288,7 +287,7 @@ def floors():
             H.flames.append(cup(q, f[0], .003, f[2], "gold", 1.15))
     for r in (1.66, 1.74, 8.12):
         g = np.linspace(0, TAU, 73)
-        H.strip("lines", "gold", np.stack([C[0] + r * np.sin(g), C[2] - r * np.cos(g)], 1), .016, .002, .005)
+        H.strip("lines", "gold", np.stack([C[0] + r * np.sin(g), C[2] - r * np.cos(g)], 1), .016, .002, .010)
     s = scallop(24, .035)
     for r, y0, y1 in ((1.30, 0, .15), (.92, .15, .30)):
         loft(q, "dais", "dark", [(r - .02, y0), (r - .02, y1 - .03), (r, y1 - .022)], (C[0], 0, C[2]), s, H.az, 96)
@@ -355,11 +354,32 @@ def fence():
     rail(q, F, O, F.floor_r - .20, "fence", "gold", "dark", 1.60, posts=posts, cap=cap, posts_n=8)
 
 
+def square():
+    for key, group in q.p.items():
+        for i, (P, N_, T, I) in enumerate(group):
+            n = np.bincount(I.ravel(), minlength=len(P))
+            d = np.stack([P[I[:, j]] - P[I[:, (j + 1) % 3]] for j in range(3)], 1)
+            _u, same, count = np.unique(np.round(P, 6), axis=0, return_inverse=True, return_counts=True)
+            pole = (count[same.ravel()] > 2) & (n == 1)
+            T = T.copy()
+            for j in range(3):
+                k = pole[I[:, j]]
+                a, b, c = I[k, j], I[k, (j + 1) % 3], I[k, (j + 2) % 3]
+                T[a, 0] = (T[b, 0] + T[c, 0]) / 2
+            if key[0] == "lines":
+                g = np.cross(P[I[:, 1]] - P[I[:, 0]], P[I[:, 2]] - P[I[:, 0]])
+                I = I[np.abs(g[:, 1]) > .97 * np.linalg.norm(g, axis=1)]
+            if key in (("lines", "gold"), ("lotus", "gold"), ("jewels", "dark")) or abs(N_[:, 1]).min() > .9:
+                T = P[:, [0, 2]].copy()
+            group[i] = (P, N_, T, I)
+
+
 def main():
     for f in (walls, ribs, lip, fringe, jewels, lotus, lamp, lights, floors):
         f()
     tops = stands()
     fence()
+    square()
     spots = works(F, tops)
     near = [("hem", .0001), ("night", .0001), ("dome", .0001), ("cloth", .0001), ("reveal", .0001), ("frame", .001), ("ribs", .0005), ("lipwire", .0005), ("fringerope", .0005), ("cove", .001), ("beads", .0001), ("drops", .0001), ("jewels", .005), ("lotus", .007), ("lampin", .004), ("lampdrops", .0005), ("lamp", .005), ("pearl", .002), ("chain", .004), ("floor", .002), ("lines", .003), ("dais", .0015), ("cups", .004), ("rail", .0035), ("stands", .0032), ("holder", .0008), ("arms", .003), ("lip", .003), ("outer", .02), ("edge", .01)]
     far = [("hem", .05), ("night", .06), ("dome", .05), ("cloth", .05), ("frame", .05), ("outer", .03), ("fringerope", .07), ("lipwire", .06), ("lotus", .05), ("lamp", .03), ("chain", .04), ("rail", .02), ("stands", .012), ("dais", .02), ("lip", .01), ("edge", .03), ("drops", .0001)]
