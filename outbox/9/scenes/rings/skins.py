@@ -276,6 +276,249 @@ def house_lattice(name):
     keep(name, (c.astype(np.float32), np.clip(r + k * .6, 0, .95), m * (1 - k), s, o), (w, h), glow=(g.astype(np.float32), (.075, .150, .290)))
 
 
+# Market
+
+def blued(C, H=None, W=None, seed=0, deep=1.0):
+    """Steel heated until it turns blue: violet and straw where the heat stopped short, grey where hands rub."""
+    c, q, m, s, hollow = metal(C, "iron", H, W)
+    big, mid, fine = C.read("stain", 2.2, (0, 1), (.1 + seed * .07, .6)), C.read("stain", .7, (0, 1), (.3, .2 + seed * .11)), C.read("stain", .2, (0, 1), (.7, .4))
+    t = big[..., 0] * .6 + mid[..., 1] * .4
+    blue = mix(ramp(t, .30, .62), V(.050, .085, .200), V(.105, .175, .330))
+    blue = mix(ramp(t, .72, .92) * .8, blue, V(.165, .095, .200))
+    blue = mix(ramp(t, .90, 1.02) * .7, blue, V(.36, .23, .10))
+    w = np.full(q.shape, .5, np.float32) if W is None else W
+    rub = np.clip(ramp(w, .66, .88) + ramp(fine[..., 0] * .5 + mid[..., 0] * .5, .80, .95) * .5, 0, 1)
+    c = mix(np.clip(1 - rub, 0, 1) * deep, V(.40, .41, .43), blue)
+    dust = ramp(mid[..., 0] * .5 + fine[..., 1] * .5, .62, .95) * .35
+    return mix(dust, c, V(.09, .075, .06)).astype(np.float32), np.clip(.20 + .20 * mid[..., 1] + .35 * dust, 0, 1), np.clip(m * (1 - dust), .2, 1), s, hollow
+
+
+@skin("market")
+def market_cream(name):
+    """Cream limewash in many coats, flaking a little, grey where shoulders pass."""
+    C = cloth(2.4, 2.4, .0015, 51)
+    c, q, H, (big, mid, fine, tiny) = earth(C, (.44, .375, .275), (.60, .53, .41), (.71, .65, .54), (.70, .92), wave=.004, seed=6)
+    flake = ramp(mid[..., 0] * .55 + fine[..., 1] * .45, .735, .755)
+    c = mix(flake * .75, c, V(.40, .31, .20))
+    brush = C.read("stain", .5, (0,), (.2, .9))[..., 0]
+    H = H - flake * .0009 + brush * .0006
+    keep(name, (c.astype(np.float32), q, None, C.grad(H), np.ones_like(q)), (2.4, 2.4))
+
+
+@skin("market")
+def market_blue(name):
+    C = cloth(1.6, 1.6, .0016, 53)
+    keep(name, blued(C, seed=1), (1.6, 1.6))
+
+
+@skin("market")
+def market_steel(name):
+    """Bare steel, filed and oiled, the marks of the file running one way."""
+    C = cloth(1.2, 1.2, .0014, 55)
+    c, q, m, s, hollow = metal(C, "steel")
+    s = s * .5 + C.slope("rub", .5, .08)[0]
+    keep(name, (c, np.clip(q * .9 + .03, .1, 1), m, s, hollow), (1.2, 1.2))
+
+
+@skin("market")
+def market_brass(name):
+    C = cloth(1.0, 1.0, .0014, 57)
+    keep(name, metal(C, "polish"), (1.0, 1.0))
+
+
+@skin("market")
+def market_plate(name):
+    """The awnings: sheet steel beaten out by hand, blued, with a seam along one edge."""
+    C = cloth(1.2, 1.2, .0015, 59)
+    X, Y = plane(C)
+    H = (.0022 * np.exp(-(((X / .6 + .5) % 1 - .5) * .6 / .005) ** 2)).astype(np.float32)
+    p = blued(C, H, worn(C, H), seed=3)
+    sb, _ = C.slope("beat", 2.4, .55)
+    keep(name, (p[0], p[1], p[2], p[3] + sb, p[4]), (1.2, 1.2))
+
+
+@skin("market")
+def market_day(name):
+    """Daylight behind rubbed glass."""
+    C = cloth(1.2, .40, .0040, 61)
+    mid = C.read("stain", 1.2, (0,), (.3, .3))[..., 0]
+    n = np.ones((C.H, C.W), np.float32)
+    keep(name, (np.broadcast_to(V(.60, .68, .75), n.shape + (3,)).astype(np.float32), n * .6, None, np.zeros(n.shape + (2,), np.float32), n), (1.2, .40), glow=((.82 + .18 * mid).astype(np.float32), (2.1, 2.9, 3.9)))
+
+
+@skin("market")
+def market_slats(name):
+    """A rolled shutter: slats 9 cm high, hooked into one another."""
+    C = cloth(1.44, .72, .0014, 63)
+    X, Y = plane(C)
+    v = (Y / .09) % 1
+    H = .010 * np.sqrt(np.maximum(0, 1 - ((v - .5) / .5) ** 2)) - .006 * np.exp(-((np.minimum(v, 1 - v)) * .09 / .0035) ** 2)
+    H = (H + .0015 * np.sin(np.floor(Y / .09) * 2.3)).astype(np.float32)
+    keep(name, blued(C, H, worn(C, H), seed=5), (1.44, .72))
+
+
+def panels(X, Y, w, h, gap=.012, up=.010):
+    """Drawer fronts: each a raised field in a frame. Gives height, edge distance and the number of the field."""
+    i, j = np.floor(X / w), np.floor(Y / h)
+    x, y = (X / w - i - .5) * w, (Y / h - j - .5) * h
+    e = np.minimum(w / 2 - np.abs(x), h / 2 - np.abs(y)) - gap / 2
+    H = np.where(e < 0, -.010, up * smooth(0, .003, e) - up * .6 * smooth(.016, .019, e) + up * .7 * smooth(.030, .040, e))
+    return H, e, x, y, i, j
+
+
+@skin("market")
+def market_drawers(name):
+    """Shallow drawers of blued steel with a brass knob and an empty label holder each. No words on them."""
+    w, h = .32, .1355
+    C = cloth(4 * w, 6 * h, .0013, 65)
+    X, Y = plane(C)
+    H, e, x, y, i, j = panels(X, Y, w, h)
+    H = H + .0022 * np.sin(i * 2.1 + j * 3.7) * (e > 0)
+    r = np.hypot(x, y + .010)
+    knob = np.sqrt(np.maximum(0, 1 - (r / .0145) ** 2)) * .020
+    lab = np.maximum(np.abs(x) - .036, np.abs(y - .034) - .013)
+    ring_ = np.exp(-(lab / .0018) ** 2) * .004
+    H = np.maximum(H, .006 + knob * (r < .0145)) * (r < .0145) + (H + ring_) * (r >= .0145)
+    H = H.astype(np.float32)
+    W = worn(C, H)
+    a = blued(C, H, W, seed=7)
+    b = metal(C, "polish", H, W)
+    k = ((r < .0150) | (np.abs(lab) < .0035)).astype(np.float32)
+    paper = (lab < -.003).astype(np.float32) * .9
+    c = mix(k, a[0], b[0])
+    c = mix(paper, c, V(.50, .43, .32))
+    dark = smooth(.001, -.003, e)
+    keep(name, ((c * (1 - .9 * dark)[..., None]).astype(np.float32), np.clip(mix(k, a[1], b[1]) + paper * .5, 0, 1), np.clip(a[2] * (1 - paper), 0, 1), a[3], a[4]), (4 * w, 6 * h))
+
+
+@skin("market")
+def market_holes(name):
+    """Pigeon holes with rolled and tied packets in some of them, all in shadow at the back."""
+    w, h = .24, .20
+    C = cloth(6 * w, 6 * h, .0014, 67)
+    X, Y = plane(C)
+    i, j = np.floor(X / w), np.floor(Y / h)
+    x, y = (X / w - i - .5) * w, (Y / h - j - .5) * h
+    e = np.minimum(w / 2 - np.abs(x), h / 2 - np.abs(y))
+    rim = smooth(.0095, .008, e)
+    rng = np.random.default_rng(9)
+    pick = rng.random((6, 6))[(j % 6).astype(int), (i % 6).astype(int)]
+    col = np.zeros(X.shape + (3,), np.float32) + V(.030, .030, .036)
+    fall = smooth(h / 2, -h / 2, y) * .8 + .2
+    col = col * (fall * smooth(.008, .05, e))[..., None]
+    H = np.zeros(X.shape)
+    M = np.zeros(X.shape, np.float32)
+    for n, (lo, hi) in enumerate(((.0, .22), (.22, .42), (.42, .60))):
+        on = (pick >= lo) & (pick < hi)
+        if n == 0:
+            for a, b in ((-.062, -.052), (0, -.052), (.062, -.052), (-.031, .001), (.031, .001)):
+                r = np.hypot(x - a, y - b)
+                k = on & (r < .029)
+                H = np.where(k, .02 + .012 * np.sqrt(np.maximum(0, 1 - (r / .030) ** 2)), H)
+                ringy = .6 + .4 * np.cos(r / .0045 * TAU)
+                col = np.where(k[..., None], (V(.44, .36, .24) * ringy[..., None]) * .8, col)
+        elif n == 1:
+            k = on & (np.abs(x) < .085) & (y < .012 + .02 * np.sin(i * 3)) & (e > .008)
+            t = (y / .022) % 1
+            H = np.where(k, .02 + .006 * np.sin(np.pi * t), H)
+            col = np.where(k[..., None], (V(.55, .40, .17) * (.55 + .45 * np.sin(np.pi * t))[..., None]), col)
+            M = np.where(k, 1, M)
+        else:
+            k = on & (np.abs(x) < .070) & (y < .040) & (e > .008)
+            tie = np.minimum(np.abs(x), np.abs(y + .03)) < .004
+            H = np.where(k, .025 + .004 * tie, H)
+            col = np.where(k[..., None], np.where(tie[..., None], V(.30, .10, .06), V(.34, .26, .17)), col)
+    H = np.where(rim > .5, .030, H).astype(np.float32)
+    a = blued(C, H, np.clip(worn(C, H), 0, .8), seed=8)
+    c = mix(rim, col, a[0])
+    keep(name, (c.astype(np.float32), np.clip(.8 - .5 * rim - .35 * M, .1, 1).astype(np.float32), np.maximum(rim * a[2], M).astype(np.float32), C.grad(gaussian_filter(H, 1.0)) * .6 + a[3] * .2, np.ones(X.shape, np.float32)), (6 * w, 6 * h))
+
+
+@skin("market")
+def market_leaf(name):
+    """The leaves of a closed shop: forged straps, rivets, plates lapped over one another."""
+    w, h = 1.18, .88
+    C = cloth(w, h, .0013, 69)
+    X, Y = plane(C)
+    x = (X / .295) % 1 - .5
+    y = (Y / .44) % 1 - .5
+    lap = .004 * ((X / .295) % 1)
+    strap = np.abs(y) * .44
+    up = np.abs(x) * .295
+    H = lap + .009 * smooth(.036, .031, strap) + .0045 * smooth(.022, .018, .1475 - up)
+    for dx in (-.105, 0, .105):
+        r = np.hypot((((X - dx) / .295) % 1 - .5) * .295, strap)
+        H = np.maximum(H, np.where(r < .017, .013 + .011 * np.sqrt(np.maximum(0, 1 - (r / .017) ** 2)), 0))
+    r = np.hypot((((X / .295) + .5) % 1 - .5) * .295, ((Y / .11 + .5) % 1 - .5) * .11)
+    H = np.maximum(H, np.where(r < .011, .006 + .007 * np.sqrt(np.maximum(0, 1 - (r / .011) ** 2)), 0)).astype(np.float32)
+    keep(name, blued(C, H, worn(C, H), seed=10), (w, h))
+
+
+@skin("market")
+def market_lattice(name):
+    """The rings and crosses of the shaft's own panel, tinned, and the light of the shaft behind."""
+    p = .28
+    w = 4 * p
+    C = cloth(w, w, .0013, 71)
+    X, Y = plane(C)
+    R = p / math.sqrt(2)
+    u, v = (X / p) % 1 * p - p / 2, (Y / p) % 1 * p - p / 2
+    d = np.full(X.shape, -1.0)
+    for a in (-1, 0, 1):
+        for b in (-1, 0, 1):
+            d = np.maximum(d, .014 - np.abs(np.hypot(u - a * p, v - b * p) - R))
+    rho = np.hypot(u, v)
+    d = np.maximum(d, np.minimum(p * .215 - rho, np.maximum(np.abs(u), np.abs(v)) - p * .060))
+    d = np.maximum(d, .007 - np.minimum(np.abs(u), np.abs(v)))
+    Z = np.maximum(dome(np.maximum(d, 0), .010, .007), 0).astype(np.float32)
+    c, r, m, s, o = metal(C, "pale", Z, worn(C, Z))
+    k = ramp(-d, -.0004, .0012)
+    c = mix(k, c, V(.014, .018, .026))
+    keep(name, (c.astype(np.float32), np.clip(r + k * .5, 0, .95), m * (1 - k), s, o), (w, w), glow=((k * (.5 + .5 * ramp(-d, 0, .012))).astype(np.float32), (.20, .27, .36)))
+
+
+@skin("market")
+def market_floor(name):
+    """Worn grey paving, no two stones alike, the joints full of dust and filings."""
+    w = 2.4
+    C = cloth(w, w, .0015, 73)
+    X, Y = plane(C)
+    rows = 6
+    j = np.floor(Y / (w / rows)).astype(int) % rows
+    rng = np.random.default_rng(14)
+    e, num = np.zeros(X.shape), np.zeros(X.shape)
+    for r in range(rows):
+        cut = np.sort((np.arange(4) + rng.uniform(-.17, .17, 4) + .5 * (r % 2)) / 4 * w)
+        on = j == r
+        x = (X[on] + w / 2) % w
+        k = np.searchsorted(cut, x)
+        lo, hi = np.where(k == 0, cut[-1] - w, cut[(k - 1) % 4]), np.where(k == 4, cut[0] + w, cut[k % 4])
+        y = (Y[on] / (w / rows)) % 1 * (w / rows)
+        e[on] = np.minimum(np.minimum(x - lo, hi - x), np.minimum(y, w / rows - y))
+        num[on] = r * 4 + k % 4
+    c, q, H, (big, mid, fine, tiny) = earth(C, (.150, .140, .130), (.250, .235, .215), (.360, .340, .305), (.28, .60), wave=.003, seed=8)
+    t = rng.uniform(.72, 1.18, 24)[num.astype(int)]
+    wob = (fine[..., 0] - .5) * .010
+    jn = smooth(.009, .004, e + wob)
+    H = H + .006 * smooth(.003, .035, e + wob) + rng.uniform(0, .0016, 24)[num.astype(int)]
+    c = mix(jn, c * t[..., None], V(.060, .052, .045))
+    keep(name, (c.astype(np.float32), np.clip(q + jn * .4, 0, 1), None, C.grad(gaussian_filter(H, .8)) * .8 + C.slope("rub", .5, .05)[0], np.ones_like(q)), (w, w))
+
+
+@skin("market")
+def market_gutter(name):
+    """A strip of steel let into the paving, chequered against slipping, worn bright."""
+    C = cloth(.88, .22, .0011, 75)
+    X, Y = plane(C)
+    a, b = (X + Y) / .044, (X - Y) / .044
+    i = np.floor(a).astype(int) + np.floor(b).astype(int)
+    u, v = (a % 1 - .5) * .031, (b % 1 - .5) * .031
+    k = np.where(i % 2 == 0, np.hypot(u / .012, v / .004), np.hypot(u / .004, v / .012))
+    H = (.0022 * smooth(1.1, .7, k) + .003 * smooth(.012, .010, np.minimum(Y, .22 - Y))).astype(np.float32)
+    c, q, m, s, o = metal(C, "steel", H, np.clip(worn(C, H) + .1, 0, 1))
+    keep(name, (c, q, m, s, o), (.88, .22))
+
+
 def draw(where, names=()):
     base.make()
     for n, f in SETS[where].items():
