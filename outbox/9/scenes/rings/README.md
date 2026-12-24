@@ -1,0 +1,29 @@
+# The three low rings: House, Market, Field
+
+Shapes, skins, light and pictures of three ring galleries, one room each (`house`, `market`, `field`); each room holds both halves and the two halls before the gong. All sizes come from `design/plan.json`.
+
+## Ideas
+
+**House, a home at evening.** Bronze that has gone green, rubbed bright where hands go, over ochre lime. Seven bays a side, each under half a beaten bowl whose scales are the fans of the shaft's own panel.
+At the door one sees the nearest hearth and its light on the underside of the bowls that hang from the ceiling; the wall bends, so the next bay shows only its glow.
+Held back: bay after bay, and in the middle one, exactly half way, the largest hearth.
+
+**Market, a lane of metal sellers.** Blued steel on cream. Seven open booths a side with a raised roller of steel slats, a counter and a steel awning; six closed shop fronts of locks and bolts stand between them. The lowest ceiling of the whole museum, broken by slits of daylight.
+At the door one sees awning behind awning, cut off by the bend.
+Held back: the round clearing in the middle, where the great balance hangs from the roof and is level.
+
+**Field, arms laid down.** Tin on red. Walls folded like a blade: eight folds a side, tall, quiet, matt red with tinned ridges. Nothing is crossed, raised or stacked; a blade lies, a helmet rests, and one cold line of light runs along each fold.
+At the door one sees one ridge of light after another, never the hall.
+Held back: the deepest fold, where red gives way to plain tin and there is only one thing to look at.
+
+## Joints
+
+| Where | What meets | How |
+|---|---|---|
+| r 11.08 to 11.30, az 0 and 180 | the shaft's gate | the arch of `forms.gate` (half angle 8.5 degrees, spring 2.65, apex 3.32, five lobes), carried 5 cm past the joint |
+| r 11.08 | the shaft's bridge | the floor starts under the bridge, 4 mm below it |
+| r 21.9 to 22.5 (Field 25.6 to 26.5) | the landing | a door 3 m wide, 3.1 m high, carried 5 cm past the joint |
+
+## Order
+
+`python build.py tiles`, `python build.py skins house`, `python build.py shape house`, then `scene.py` in Blender with a job, then `python build.py check house`. `sheets.py` draws the elevations.
