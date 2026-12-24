@@ -24,18 +24,22 @@ def main():
     to.mkdir(parents=True, exist_ok=True)
     for f in [*ready.glob("*.glb"), *ready.glob("*.npy")]:
         shutil.copyfile(f, to / f.name)
+    for f in to.glob("probe-*.npy"):
+        a = np.load(f).astype(float)
+        print(f.name, a.shape, "straight up or down:", a[0].mean(0).round(3), a[-1].mean(0).round(3))
+        f.unlink()
     info = json.loads((BELLS / "shapes" / ME / "info.json").read_text(encoding="utf-8"))
     table = json.loads((BELLS / "skins" / ME / "table.json").read_text(encoding="utf-8"))
     job = json.loads((layout.HERE / "job.json").read_text(encoding="utf-8"))
     names = {str(v) for v in np.load(BELLS / "shapes" / ME / "room.web")["names"]}
-    caps = [{"file": c["file"], "at": c["at"]} for c in job.get("captures", [])]
+    caps = [{"file": c["file"], "at": c["at"]} for c in job.get("captures", []) if not c["file"].startswith("probe")]
     lamps = [{"at": l["at"], "size": .13, "kind": "lantern"} for l in info["lights"] if l["name"] in ("lantern", "bench")]
     hull = {"axis": [0, 0], "profile": [[OUTER, F], [OUTER, F + 4.9], [OUTER, F + 7.8], [KERB["r0"], TOP]]}
     web.room(ME, {k: v for k, v in table.items() if k in names}, caps, hull, lamps,
              covers=["fire-hall-north", "fire-hall-south", "fire-east", "fire-west"],
              stands={k: {"top": round(v, 3)} for k, v in info["tops"].items()},
-             beams=beams(info["lights"]), open=True, known=NOTES)
-    print("room.json", len(lamps), "lamps", len(info["lights"]), "beams", sorted(names - set(table)), "without pictures")
+             beams=beams([l for l in info["lights"] if l["name"] != "probe"]), open=True, known=NOTES)
+    print("room.json", len(lamps), "lamps", len([l for l in info["lights"] if l["name"] != "probe"]), "beams", sorted(names - set(table)), "without pictures")
 
 
 if __name__ == "__main__":

@@ -22,7 +22,7 @@ SMALL = ("tools", "punch", "wire", "wax", "thread", "coin", "chain", "ware", "bi
 def cool(lights):
     from shape import polar
     s = SLIT
-    lights.append(dict(name="sky", kind="AREA", at=polar(s["az"], 23.2, 6.15).tolist(), to=polar(204, 16.8, 0).tolist(), power=9000, colour=(.62, .80, 1.0), size=(1.05, 1.9), spread=46))
+    lights.append(dict(name="sky", kind="AREA", at=polar(s["az"], 23.2, 6.15).tolist(), to=polar(204, 17.9, 0).tolist(), power=8000, colour=(.62, .80, 1.0), size=(1.05, 1.9), spread=34))
 
 
 def pit_lamp(lights):
@@ -33,6 +33,18 @@ def pit_lamp(lights):
     print("the lamp over the embers", watts.round(0), "W")
 
 
+PROBE = "probe" in (HERE / "job.json").read_text(encoding="utf-8")
+
+
+def probe(q, lights):
+    """Far away from everything: a lamp of 1000 W, 1 x 1 m, 1 m under a white plate, once wide open and once with a spread of 140. A capture beside it reads the plate."""
+    from shape import plane
+    for i, s in enumerate((180, 140)):
+        x = 60.0 * i
+        plane(q, "onlyprobe", "probe", (x - 3, 201, -3), (6, 0, 0), (0, 0, 6), only="fine")
+        lights.append(dict(name="probe", kind="AREA", at=[x, 200, 0], to=[x, 300, 0], power=1000, colour=(1, 1, 1), size=(1, 1), spread=s))
+
+
 def main(skins=True):
     t = time.time()
     q, lights = Parts(), []
@@ -41,6 +53,8 @@ def main(skins=True):
     machines.build(q)
     cool(lights)
     pit_lamp(lights)
+    if PROBE:
+        probe(q, lights)
     # every lamp as plain numbers
     clean = [{k: (np.asarray(v, float).round(4).tolist() if k in ("at", "to", "colour") else v) for k, v in l.items()} for l in lights]
     out = BELLS / "shapes" / ME
@@ -54,7 +68,9 @@ def main(skins=True):
     print(len(clean), "lamps", sum(l["power"] for l in clean), "W;", {k: len(v[5]) for k, v in done["room"].items()})
     if skins:
         import skins as s
-        s.all_skins()
+        t2 = s.all_skins()
+        if PROBE:
+            s.flat(ME, "probe", (.8, .8, .8), t2, rough=1.0)
     print("all in", round(time.time() - t, 1), "s")
 
 

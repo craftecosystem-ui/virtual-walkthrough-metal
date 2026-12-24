@@ -10,9 +10,9 @@ from paint import F0, V, flat, mix, save, smooth
 from tiles import cloud, dents
 
 ME = "fire"
-# The bed that one sees gives 12 % of the red light that goes up; the lamp over it gives the rest (reckon.py, build.pit_lamp)
-BED = (1.0, .36, .085)
-BED_RED = 3.704 * .12
+# The bed that one sees gives 10 % of the red light that goes up; the lamp over it gives the rest (reckon.py, build.pit_lamp)
+BED = (1.0, .235, .032)
+BED_RED = 3.704 * .10
 lin = lambda *c: V(*[(v / 255 / 12.92) if v / 255 < .04045 else ((v / 255 + .055) / 1.055) ** 2.4 for v in c])
 wrap = lambda a, s: gaussian_filter(a, s, mode="wrap")
 
@@ -159,7 +159,7 @@ def sand(t, n=2048, tile=2.5):
         w = .046 - .012 * np.exp(-((p + .02) / .04) ** 2)
         tread = np.maximum(tread, smooth(1.05, .80, np.sqrt((p / .135) ** 2 + (q / w) ** 2)))
     h = .010 * (mid - .5) + .0045 * rake * (1 - tread) + .0022 * (fine - .5) - .007 * tread + .012 * (big - .5)
-    col = mix(lin(116, 92, 64), lin(164, 134, 94), mid)
+    col = mix(lin(98, 82, 64), lin(142, 122, 95), mid)
     col = mix(col, lin(58, 47, 38), smooth(.35, .9, 1 - big) * .75)
     col = col * (.8 + .4 * fine)[..., None] * (1 - .25 * tread)[..., None]
     save(ME, "sand", col, .93 - .05 * fine, 0, slope(wrap(h, .8), px), tile, t)
@@ -189,23 +189,25 @@ def cells(n, tile, count, seed):
     return d.reshape(n, n, 2), i[:, 0].reshape(n, n), rng.random((count, 3))
 
 
-def ember(t, n=2048, tile=3.0, count=620):
-    """A bed of charcoal: grey ash on top, red between, yellow in the deepest gaps."""
+def ember(t, n=2048, tile=3.0):
+    """A bed of charcoal in lumps of all sizes. Heat lies in patches; a hot lump glows over its whole face, brightest at its edges, a cold one is black under grey ash."""
     px = tile / n
-    d, i, tag = cells(n, tile, count, 101)
-    gap = d[..., 1] - d[..., 0]
-    big, mid, fine = cloud(n, 1.5, 104), cloud(n, 1.1, 105, 10), cloud(n, .7, 106, 50)
-    a = tag[i]
-    lump = smooth(0, .055, gap)
-    h = .034 * np.sqrt(np.clip(lump, 0, 1)) + .010 * a[..., 0] + .004 * (mid - .5) + .0012 * (fine - .5)
-    live = smooth(.38, .80, .5 * big + .5 * mid)
-    hot = smooth(.034, .002, gap + (mid - .5) * .030) * live * (.35 + .65 * fine)
-    body = smooth(.35, .95, a[..., 1]) * (.35 + .65 * big)
-    hot = np.maximum(hot, .62 * body * smooth(.20, .75, mid * .7 + fine * .3) * (1 - .35 * lump))
-    hot = np.maximum(hot, .07 * smooth(.3, .8, big) * (.6 + .4 * fine))
-    hot = np.clip(hot, 0, 1) ** 1.5
-    ash = smooth(.45, .8, mid) * lump * (a[..., 2] > .3) * (1 - smooth(.05, .3, hot))
-    col = mix(V(.013, .012, .012), V(.30, .285, .27), ash * .75)
+    big, mid, fine = cloud(n, 1.5, 104, 1, 12), cloud(n, 1.1, 105, 10), cloud(n, .7, 106, 50)
+    da, ia, ta = cells(n, tile, 330, 101)
+    db, ib, tb = cells(n, tile, 1900, 107)
+    small = smooth(.44, .52, cloud(n, 1.3, 109, 4))
+    gap = np.where(small > .5, db[..., 1] - db[..., 0], da[..., 1] - da[..., 0])
+    wide = np.where(small > .5, .030, .075)
+    a = np.where((small > .5)[..., None], tb[ib], ta[ia])
+    lump = smooth(0, 1, gap / wide)
+    h = wide * .6 * np.sqrt(lump) + .012 * a[..., 0] + .004 * (mid - .5) + .0012 * (fine - .5)
+    heat = np.clip(.75 * smooth(.30, .85, big) + .55 * (a[..., 1] - .45), 0, 1)
+    face = heat ** 1.7 * (.40 + .60 * mid) * (1 - .45 * lump)
+    crack = smooth(.93, 1, 1 - np.abs(cloud(n, 1.0, 110, 12) - .5) * 2) * heat * lump * .5
+    deep = smooth(.25, 0, gap / wide) * smooth(.15, .6, heat) * .55 * mid
+    hot = np.clip(np.maximum(np.maximum(face, crack), deep), 0, 1) ** 1.35
+    ash = smooth(.35, .75, .6 * mid + .4 * a[..., 2]) * smooth(.1, .5, lump) * (1 - smooth(.10, .45, hot))
+    col = mix(V(.014, .013, .013), V(.27, .26, .25), ash * .8) * (.75 + .5 * fine)[..., None]
     save(ME, "ember", col, .85, 0, slope(wrap(h, 1), px), tile, t, glow=(hot, V(*BED) * (BED_RED / float(hot.mean()))))
 
 
@@ -219,7 +221,7 @@ def molten(t, n=1024, tile=1.2):
     g = .74 + .26 * mid - .10 * fine
     g = g * (1 - raft * (.72 + .2 * fine))
     h = .006 * raft + .002 * (mid - .5)
-    save(ME, "molten", mix(V(.30, .16, .07), V(.03, .026, .025), raft), .30 + .5 * raft, 0, slope(wrap(h, 1), px), tile, t, glow=(np.clip(g, 0, 1), V(1.0, .42, .10) * 14))
+    save(ME, "molten", mix(V(.30, .16, .07), V(.03, .026, .025), raft), .30 + .5 * raft, 0, slope(wrap(h, 1), px), tile, t, glow=(np.clip(g, 0, 1), V(1.0, .36, .065) * 8))
 
 
 def charcoal(t, n=512, tile=.6):
@@ -229,7 +231,7 @@ def charcoal(t, n=512, tile=.6):
     h = .003 * mid + .0008 * fine + .0008 * g
     ash = smooth(.55, .85, mid)
     glow = smooth(.80, .97, cloud(n, 1.3, 123, 3)) * (1 - ash) * .8
-    save(ME, "charcoal", mix(V(.012, .0115, .012), V(.22, .21, .20), ash * .7), .62 + .25 * ash, 0, slope(wrap(h, .7), px), tile, t, glow=(glow, V(1.0, .30, .06) * 7))
+    save(ME, "charcoal", mix(V(.012, .0115, .012), V(.22, .21, .20), ash * .7), .62 + .25 * ash, 0, slope(wrap(h, .7), px), tile, t, glow=(glow, V(1.0, .26, .04) * 4))
 
 
 def slag(t, n=512, tile=.8):
@@ -264,7 +266,7 @@ def wood(t, name, a, b, n=1024, tile=1.0, seed=141, burn=.3):
     col = mix(col, V(.012, .010, .009), np.clip(smooth(.55, .95, big) * burn * 2, 0, .9))
     col = col * (1 - .85 * gap)[..., None]
     h = .00035 * g + .0005 * g2 - .004 * gap
-    save(ME, name, col, np.clip(.62 + .08 * g - .1 * m, .3, .95), 0, slope(wrap(h, .7), px), tile, t)
+    save(ME, name, col, np.clip(.70 + .03 * g - .08 * m, .4, .95), 0, slope(wrap(h, 1.6), px), tile, t)
 
 
 def metalware(t, name, metal, old, rough=(.20, .24), blows=.6, tile=.6, n=1024, across=26, seed=161, age=(.45, .95)):
@@ -293,10 +295,10 @@ def cloth(t, n=512, tile=.5):
 
 def all_skins():
     t = {}
-    red = [(96, 44, 32), (128, 60, 40), (150, 76, 48), (112, 52, 38), (166, 92, 60), (84, 44, 38)]
-    bricks(t, "brick", tones=red, soot=.26, seed=1)
+    red = [(92, 50, 39), (116, 62, 46), (134, 78, 58), (102, 56, 45), (146, 94, 72), (78, 48, 43)]
+    bricks(t, "brick", tones=red, soot=.40, seed=1)
     bricks(t, "sootbrick", tones=[(92, 56, 44), (112, 68, 50), (80, 52, 44), (104, 66, 52)], mortar=(84, 76, 68), soot=.55, seed=11)
-    bricks(t, "firebrick", tones=[(150, 110, 78), (172, 130, 94), (134, 92, 64), (186, 146, 108), (120, 80, 58)], mortar=(110, 88, 68), soot=.20, seed=21, joint=.007)
+    bricks(t, "firebrick", tones=[(138, 108, 84), (156, 126, 100), (122, 92, 72), (168, 140, 114), (108, 80, 66)], mortar=(98, 84, 70), soot=.36, seed=21, joint=.007)
     bricks(t, "slagged", wide=1.0, n=1024, tones=[(92, 62, 48), (120, 74, 52), (70, 52, 46)], mortar=(56, 44, 38), soot=.35, seed=27, joint=.007, glaze=.9)
     plates(t)
     castplate(t)
@@ -324,8 +326,8 @@ def all_skins():
     plain(t, "leather", (92, 50, 28), .55, deep=.004)
     plain(t, "water", (10, 16, 18), .05, deep=.0012, seed=185)
     cloth(t)
-    flat(ME, "incandescent", (.3, .15, .05), t, glow=(15, 6.6, 1.7), rough=.8)
-    flat(ME, "lampglass", (.4, .3, .2), t, glow=(15, 9.3, 4.6), rough=.4)
+    flat(ME, "incandescent", (.3, .15, .05), t, glow=(6.5, 2.1, .36), rough=.8)
+    flat(ME, "lampglass", (.4, .3, .2), t, glow=(7, 4.7, 2.5), rough=.4)
     flat(ME, "skylight", (.02, .03, .04), t, glow=(9, 13, 19), rough=.9)
     return t
 

@@ -78,6 +78,8 @@ def block(q, name, skin, x, y, z, b=.008, turn=0.0, at=(0, 0, 0), under=False, u
     s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(loop(0, b, 1), axis=0), axis=1))]
     u0, v0 = uv if uv else (x[0], y[0])
     T = np.stack([np.repeat((u0 + s)[None], 3, 0), np.repeat(np.array([v0, v0 + H - b, v0 + H + .4 * b])[:, None], 9, 1)], -1)
+    if "wood" in skin and H > 2 * max(hx, hz):
+        T = T[..., ::-1]
     t = math.radians(turn)
     R = np.array([[math.cos(t), 0, math.sin(t)], [0, 1, 0], [-math.sin(t), 0, math.cos(t)]])
     move = lambda p: p @ R.T + np.array([cx, y[0], cz]) + np.asarray(at, float)

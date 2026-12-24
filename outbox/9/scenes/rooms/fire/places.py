@@ -44,7 +44,7 @@ def tongs(s, at, d, side, long=.55, skin="blackiron", open_=.10):
     spun(s, "tools", "handiron", [(0, -.016), (.013, -.014), (.013, .014), (0, .016)], at + d * long * .76, np.cross(d, side), 6)
 
 
-def hearth(s, w, d, h, z, hood=2.0, top=7.55, flue=.22, melt=False):
+def hearth(s, w, d, h, z, hood=2.16, top=7.55, flue=.22, melt=False):
     """Forge against the wall: brick box, sunk fire, iron hood and pipe."""
     x = w / 2
     f = .30
@@ -255,6 +255,8 @@ def pour(s, L):
             m = unit(np.cross(Q[0, 1] - Q[0, 0], Q[1, 0] - Q[0, 0]))
             l0, l1, v = np.linalg.norm(Q[0, 1] - Q[0, 0]) / 2, np.linalg.norm(Q[1, 1] - Q[1, 0]) / 2, math.dist(Q[0].mean(0), Q[1].mean(0))
             grid(s, "hood", "firebrick", Q, np.broadcast_to(m, Q.shape), np.array([[(-l0, y0), (l0, y0)], [(-l1, y0 + v), (l1, y0 + v)]]))
+            if y0 < 4:
+                grid(s, "hood", "sootbrick", Q - m * .10, np.broadcast_to(-m, Q.shape), np.array([[(-l0, y0), (l0, y0)], [(-l1, y0 + v), (l1, y0 + v)]]))
     block(s, "hood", "blackiron", (-1.52, 1.52), (1.93, 2.07), (z, z + 1.02), .01, under=True)
     for x in (-1.40, 1.40):
         block(s, "hood", "blackiron", (x - .05, x + .05), (.44, 1.94), (z + .88, z + .98), .008)
@@ -807,7 +809,7 @@ def lantern(q, az, r, y, drop, lights, power=1.0):
         y0 = .40 + .058 * (i + .5) if i < 4 else .40 + drop - .058 * (7.5 - i)
         hoop(s, "chain", "blackiron", (0, y0, 0), .024, .006, 8, 4, axis=(1, 0, 0) if i % 2 else (0, 0, 1))
     to = place(q, s, az, r, y=y)
-    lights.append(dict(name="lantern", kind="POINT", at=to((0, .135, 0)), power=300 * power, colour=(1, .80, .57), size=.07))
+    lights.append(dict(name="lantern", kind="POINT", at=to((0, .135, 0)), power=215 * power, colour=(1, .80, .57), size=.07))
     lights.append(dict(name="lanternup", kind="POINT", at=to((0, .47, 0)), power=90 * power, colour=(1, .80, .57), size=.10))
 
 
@@ -882,7 +884,7 @@ def build(q, lights):
             if kind == "lamp":
                 bench_lamp(q, to, p, lights)
             else:
-                lights.append(dict(name="hearth", kind="AREA", at=to(p), to=to(np.array(p) + [0, .55, 1.2]), power=230 * k, colour=(1, .56, .25), size=(.62, .5), spread=170))
+                lights.append(dict(name="hearth", kind="AREA", at=to(np.array(p) + [0, .22, .05]), to=to(np.array(p) + [0, .55, 1.4]), power=230 * k, colour=(1, .56, .25), size=(.62, .5), spread=170))
     for az, what in {**BETWEEN, **WEST}.items():
         between(q, az, what)
     lanterns(q, lights)
