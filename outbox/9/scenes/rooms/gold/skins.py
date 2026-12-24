@@ -1,0 +1,286 @@
+import math
+import os
+import sys
+
+import numpy as np
+from PIL import Image
+
+import paint
+from base import BAY, BAY2, DOME, HEM, LOW, NIGHT, TIP, WIDE, drop
+from lay import GOLD, OLD, Lay
+from paint import V, flat, mix, noise, save, slope, smooth
+from scipy.ndimage import gaussian_filter
+
+ME = "gold"
+FINE = float(os.environ.get("GOLD_COARSE", "1"))
+line = lambda *p: np.array(p, float)
+PI = math.pi
+
+
+def ring(x, y, r, n=60):
+    t = np.linspace(0, 2 * PI, n + 1)
+    return np.stack([x + r * np.sin(t), y + r * np.cos(t)], 1)
+
+
+def shape(x, y, high, wide, m=1.0, n=60, grow=0.0):
+    t = np.linspace(0, 2 * PI, n + 1)
+    a, b = drop(np.minimum(t, 2 * PI - t), y, y + high, wide, m)
+    return np.stack([x + np.where(t > PI, -1, 1) * a, b], 1)
+
+
+def rosette(s, x, y, r, n=8, g=.012, turn=0.0):
+    for i in range(n):
+        a = 2 * PI * i / n + turn
+        d = np.array([math.sin(a), math.cos(a)])
+        e = np.array([d[1], -d[0]])
+        t = np.linspace(0, 2 * PI, 25)
+        s.leaf(np.array([x, y]) + d * (r * .62) + (np.cos(t) * r * .36)[:, None] * d + (np.sin(t) * r * math.sin(PI / n) * .60)[:, None] * e, .006, r * .13)
+    s.row(ring(x, y, r * 1.12), g * .75, close=True)
+    s.grain(x, y, r * .20)
+    s.row(ring(x, y, r * .20 + g * .8), g * .55, close=True)
+
+
+def put(name, s, metres, t, **k):
+    c, r, m, sl, dirt = s.skin(**k)
+    save(ME, name, c, r, m, sl, metres, t)
+    print(f"  {name}: gold {s.share():.1%} of the picture, {s.grains_n} grains", flush=True)
+
+
+def hem(t):
+    W = 2 * BAY
+    s = Lay(W, HEM, .0017 * FINE, seed=3)
+    s.wire(line((0, .055), (W, .055)), .016, .05)
+    s.row(line((0, .105), (W - .03, .105)), .017, gap=2.1, close=True)
+    s.wire(line((0, .150), (W, .150)), .010, .03)
+    n = 16
+    for i in range(n):
+        x = (i + .5) * W / n
+        s.triangle(x, .180, W / n * (.88 if i % 2 else .62), .0108 if i % 2 else .0092)
+        if i % 2:
+            s.grain(x, .180 + W / n * .88 * .866 + .040, .017)
+            s.grain(x, .180 + W / n * .88 * .866 + .076, .010)
+    top = HEM - .06
+    s.wire(line((0, top), (W, top)), .012, .036)
+    s.row(line((0, top - .042), (W - .02, top - .042)), .012, close=True)
+    for i in range(n // 2):
+        x = (i + .5) * W / n * 2
+        s.row(shape(x, top - .30, .235, .060), .0072, close=True)
+        s.grain(x, top - .235, .021)
+    put("hem", s, (W, HEM), t)
+
+
+def night(t):
+    W = 2 * BAY
+    s = Lay(W, NIGHT, .0026 * FINE, seed=7)
+    x = BAY * .5
+    for g, r in ((.060, .0165), (-.060, .0105), (-.105, .0105)):
+        s.row(shape(x, LOW - g, TIP - LOW + 2.6 * g, WIDE + g), r, close=True)
+    rosette(s, x, LOW + 1.22, .235, 12, .017, PI / 12)
+    s.row(ring(x, LOW + 1.22, .335), .0095, close=True)
+    for i in range(12):
+        a = 2 * PI * i / 12
+        s.triangle(x + .385 * math.sin(a), LOW + 1.22 + .385 * math.cos(a) - .012, .055, .0085)
+    s.row(line((x, TIP - .42), (x, LOW + 1.72)), (.0075, .0170), gap=2.5)
+    s.row(shape(x, LOW + 1.68, .30, .085), .0085, close=True)
+    x = BAY * 1.5
+    s.row(shape(x, LOW - .125, TIP - LOW + .40, WIDE + .125), .0125, close=True)
+    for i in range(2):
+        s.wire(line((i * BAY + .115, 0), (i * BAY + .115, NIGHT)), .0065, .02)
+        s.wire(line((i * BAY + BAY - .115, 0), (i * BAY + BAY - .115, NIGHT)), .0065, .02)
+    ends = {0: (6.95, 5.95, 6.45, 5.65, 7.35), 1: (6.40, 7.45, 6.15, 6.95, 5.85)}
+    for b in (0, 1):
+        for i in range(5):
+            x = (b + (i + 1) / 6) * BAY
+            y = ends[b][i] + .35
+            k = 1.15 if i % 2 == 0 else .9
+            s.row(line((x, NIGHT + .02), (x, y + .30 * k)), (.0195, .0085), gap=2.9)
+            s.row(shape(x, y, .27 * k, .070 * k), .0078, close=True)
+            s.grain(x, y + .078 * k, .030 * k)
+            s.grain(x, y - .034, .0125)
+    put("night", s, (W, NIGHT), t, beat=.0020)
+
+
+def dome(t):
+    W = 2 * BAY2
+    s = Lay(W, DOME, .0016 * FINE, seed=9)
+    for b in (0, 1):
+        for i in range(5):
+            x = (b + (i + 1) / 6) * BAY2
+            s.row(line((x, -.01), (x, DOME)), (.0095, .0160), gap=2.5)
+        for e in (.052, BAY2 - .052):
+            s.wire(line((b * BAY2 + e, 0), (b * BAY2 + e, DOME)), .004, .012)
+    put("dome", s, (W, DOME), t, beat=.0012)
+
+
+def rope(t):
+    W, H = .48, .24
+    n, m = int(512 / FINE), int(256 / FINE)
+    x, y = np.meshgrid((np.arange(n) + .5) / n, (np.arange(m) + .5) / m)
+    f = (x * 4 + y * 2) % 1
+    d = np.abs(f - .5) * 2
+    h = np.sqrt(np.maximum(1 - d ** 2, 0)) * .024
+    a = noise(m, n, W / n, W, W / 12, 1.0, 4)
+    fine = noise(m, n, W / n, W / 8, W / 90, .7, 6)
+    dirt = np.clip(smooth(.72, .98, d) * .9 + .22 * smooth(.2, 2, a), 0, .92)
+    save(ME, "rope", mix(GOLD * .95, OLD, dirt), .20 + .26 * dirt + .02 * fine, 1, slope(h + fine * .00016, W / n, True), (W, H), t)
+
+
+def plain(t):
+    n, W = int(1024 / FINE), 1.0
+    a, b = noise(n, n, W / n, W, W / 8, 1.0, 11), noise(n, n, W / n, W / 6, W / 60, .8, 12)
+    rub = gaussian_filter(np.random.default_rng(3).standard_normal((n, n)), (.7, 18), mode="wrap")
+    dirt = np.clip(.40 * smooth(.3, 2.2, a) + .16 * smooth(0, 2.4, b), 0, .8)
+    save(ME, "gold", mix(GOLD * .96, OLD, dirt), .19 + .20 * dirt + .02 * b, 1, slope(b * .00055 + rub * .00020, W / n, True), (W, W), t)
+    s = Lay(.24, .24, .24 / 512 * FINE, (True, True), 13)
+    for j in range(8):
+        for i in range(8):
+            s.grain((i + (.5 if j % 2 else 0)) * .03, (j + .5) * .03, .0142 * (1 + s.rng.normal(0, .03)))
+    c, r, m, sl, _ = s.skin(dark=((.16, .07, .02), (.24, .11, .035)), cloud=.24, beat=0)
+    save(ME, "grains", c, np.clip(r, .2, .6), 1, sl, (.24, .24), t)
+    n, W = int(1024 / FINE), 2.0
+    a, b = noise(n, n, W / n, W, W / 10, 1.0, 21), noise(n, n, W / n, W / 8, W / 120, .8, 22)
+    save(ME, "dark", mix(V(.0125, .0090, .0085), V(.034, .023, .019), np.clip(.45 + .3 * a, 0, 1)), .38 + .05 * b + .04 * a, 0, slope(gaussian_filter(b, 1.5, mode="wrap") * .0008, W / n, True), (W, W), t)
+
+
+def cloth(t):
+    W = 1.2
+    n = int(2048 / FINE)
+    px = W / n
+    x, y = np.meshgrid((np.arange(n) + .5) * px, (np.arange(n) + .5) * px)
+    warp, weft = np.sin(2 * PI * x / W * 300), np.sin(2 * PI * y / W * 240)
+    weave = np.maximum(warp, weft * .9)
+    s = Lay(W, W, px, (True, True), 15)
+    for j in range(4):
+        for i in range(4):
+            u, v = (i + (.5 if j % 2 else 0) + .25) * W / 4, (j + .5) * W / 4 - .07
+            s.leaf(shape(u, v, .125, .036, 1.0, 40), 1, .004)
+            for e in (-1, 1):
+                k = np.linspace(0, 1, 14)
+                s.wire(np.stack([u + e * (.052 * np.sin(k * PI * .8)), v + .01 + .105 * k], 1), .0032)
+            s.grain(u, v - .014, .006)
+    fig = gaussian_filter(s.on, .8, mode="wrap")
+    a, b = noise(n, n, px, W, W / 6, 1.0, 31), noise(n, n, px, W / 12, W / 200, .6, 32)
+    red = mix(V(.105, .0060, .0085), V(.215, .0125, .0150), np.clip(.45 + .22 * a + .10 * b + .10 * weave, 0, 1))
+    red = red * (1 - .45 * fig)[..., None]
+    fold = noise(n, n, px, W, W / 5, 1.6, 33) * .0042
+    save(ME, "cloth", red, .74 - .24 * fig + .04 * b, 0, slope(fold + weave * .00010 + fig * .0006, px, True), (W, W), t)
+
+
+def lace(t):
+    W, h = 6.6, 2.75
+    s = Lay(W, h, .0024 * FINE, seed=17)
+    n = 12
+    for i in range(n):
+        x = (i + .5) * W / n
+        s.wire(shape(x, .30, 1.75, W / n * .40, .8), .0150, .045)
+        s.row(shape(x, .37, 1.52, W / n * .33, .8), .0085, close=True)
+        for e in (-1, 1):
+            for v, r, d in ((.68, .098, 1), (1.02, .072, -1), (1.30, .048, 1)):
+                k = np.linspace(0, 1, 46)
+                g = r * (1 - .80 * k)
+                s.wire(np.stack([x + e * (.010 + r) + e * g * np.cos(k * 4.4 * PI + PI), v + d * g * np.sin(k * 4.4 * PI + PI)], 1), .0078)
+                s.grain(x + e * (.010 + r), v, .014)
+        s.wire(line((x, .32), (x, 1.90)), .0085, .025)
+        rosette(s, x, .47, .070, 6, .008)
+        x = i * W / n
+        for v, r in ((1.62, .125), (2.05, .085), (.42, .055), (2.36, .055)):
+            s.wire(ring(x, v, r), .0095, .03)
+            for k in range(6):
+                a = k * PI / 3
+                s.wire(line((x, v), (x + r * math.sin(a), v + r * math.cos(a))), .0060)
+            s.grain(x, v, .020)
+        s.row(line((x, .52), (x, 1.44)), (.014, .008), gap=2.6)
+        for v, wide_ in ((2.60, 0),):
+            s.grain(x, v, .022)
+            s.grain(x + W / n / 2, v, .022)
+    for v, r in ((.05, .016), (.215, .012), (2.50, .012), (2.70, .014)):
+        s.wire(line((0, v), (W, v)), r, r * 3)
+    s.row(line((0, .13), (W - .03, .13)), .026, close=True)
+    c, r, m, sl, _ = s.skin(dark=((.05, .004, .004), (.09, .008, .006)), cloud=1.0, beat=0)
+    x, y = np.meshgrid((np.arange(s.w) + .5) * s.px, (np.arange(s.hh) + .5) * s.py)
+    near = gaussian_filter(s.on, .012 / s.px, mode="wrap")
+    open_ = (1 - s.on) * (1 - .75 * np.clip(near * 1.3, 0, 1)) * smooth(.24, .34, y) * (1 - smooth(2.3, 2.5, y)) * (.45 + .55 * np.exp(-((y - .7) / .95) ** 2))
+    save(ME, "lace", c, r, m, sl, (W, h), t, glow=(np.clip(open_, 0, 1), V(1.0, .16, .055) * 2.6))
+    print(f"  lace: gold {s.share():.1%}", flush=True)
+
+
+def stands(t):
+    W, h = .36, .48
+    px = .00036 * FINE
+    for name, kind in (("stand", 0), ("standb", 1), ("standc", 2)):
+        s = Lay(W, h, px, (True, True), 40 + kind)
+        if kind == 0:
+            for j in range(4):
+                for i in range(2):
+                    x, y = (i + (.5 if j % 2 else 0) + .25) * W / 2, (j + .2) * h / 4
+                    s.row(shape(x, y, .085, .025), .0019, close=True)
+                    s.grain(x, y + .024, .0066)
+                    s.grain(x, y - .008, .0028)
+        elif kind == 1:
+            for i in range(6):
+                x = (i + .5) * W / 6
+                s.row(line((x, 0), (x, h - .008)), .0036 if i % 2 else .0022, gap=2.4, close=True)
+                s.wire(line((x + W / 12, 0), (x + W / 12, h)), .0019, .006)
+        else:
+            for j in range(6):
+                y = j * h / 6
+                s.wire(line((0, y + .010), (W, y + .010)), .0021, .0066)
+                for i in range(6):
+                    s.triangle((i + .5 * (j % 2) + .25) * W / 6, y + .016, .036, .0019)
+        c, r, m, sl, _ = s.skin(cloud=.36, beat=.0002)
+        save(ME, name, c, r, m, sl, (W, h), t)
+        print(f"  {name}: gold {s.share():.1%}", flush=True)
+
+
+def floor(t):
+    n, W = int(2048 / FINE), 3.6
+    px = W / n
+    a, b, c = noise(n, n, px, W, W / 9, 1.1, 51), noise(n, n, px, W / 5, W / 150, .9, 52), noise(n, n, px, W / 60, W / 700, .3, 53)
+    vein = np.exp(-(noise(n, n, px, W, W / 40, 1.5, 54) / .030) ** 2)
+    base = mix(V(.0165, .0035, .0042), V(.060, .0085, .0095), np.clip(.40 + .20 * a + .16 * b + .07 * c, 0, 1))
+    base = mix(base, V(.13, .035, .028), .35 * vein * smooth(-.3, 1.2, a))
+    save(ME, "floor", base, .11 + .035 * smooth(0, 2, a) + .02 * smooth(0, 2, b), 0, slope(a * .0003, px, True), (W, W), t, f0=.05)
+
+
+def fence(t):
+    W, h = .40, .80
+    s = Lay(W, h, W / 512 * FINE, (True, True), 61)
+    for i in range(2):
+        x = (i + .5) * W / 2
+        s.wire(shape(x, .12, .56, .074, .8), .0072, .021)
+        s.wire(line((x, .66), (x, .80)), .0050)
+        s.wire(line((x, 0), (x, .13)), .0050)
+        s.wire(shape(x, .20, .27, .034), .0048)
+        s.grain(x, .255, .0150)
+        s.wire(line((x - W / 4, 0), (x - W / 4, h)), .0060, .018)
+        for v in (.30,):
+            for e in (-1, 1):
+                s.wire(line((x + e * .072, v), (x + e * W / 4, v)), .0045)
+        s.wire(ring(x, .73, .030), .0042)
+    a = noise(s.hh, s.w, s.px, W, W / 8, 1, 62)
+    bright = np.zeros_like(s.on)
+    y = (np.arange(s.hh) + .5)[:, None] * s.py
+    x = (np.arange(s.w) + .5)[None] * s.px
+    for i in range(2):
+        bright = np.maximum(bright, (np.hypot(x - (i + .5) * W / 2, y - .255) < .0155).astype(np.float32))
+    colour = mix(mix(V(.012, .009, .0085), V(.030, .021, .018), np.clip(.5 + .3 * a, 0, 1)), GOLD * .92, bright)
+    save(ME, "fence", colour, .34 - .12 * bright, bright, slope(s.h, s.px, True), (W, h), t, cut=s.on)
+
+
+def lights(t):
+    flat(ME, "pearl", (.86, .74, .58), t, glow=(7.0, 4.7, 2.7), rough=.35)
+    flat(ME, "lampglow", (1, .74, .44), t, glow=(12, 8.2, 4.6))
+    flat(ME, "channel", (.8, .5, .3), t, glow=(2.6, 1.55, .72))
+
+
+ALL = dict(hem=hem, night=night, dome=dome, rope=rope, plain=plain, cloth=cloth, lace=lace, stands=stands, floor=floor, fence=fence, lights=lights)
+
+
+def main(names=()):
+    t = paint.table(ME)
+    for k in names or ALL:
+        ALL[k](t)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
