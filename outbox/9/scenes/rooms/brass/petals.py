@@ -25,8 +25,12 @@ def half(v):
     return (W / 2 - .30) * np.minimum(1, (np.minimum(t / .10, 1) * (2 - np.minimum(t / .10, 1))) ** .5) * (1 - np.clip((t - .30) / .70, 0, 1) ** 1.9) ** .80
 
 
-def low(n=11):
-    return [((i + .5) / n * W - W / 2, LOW, .135, 1) for i in range(n)]
+LOWS = 10
+
+
+def low(n=LOWS):
+    """The row above the rim, clear of the ridges at both ends."""
+    return [((i / (n - 1) - .5) * (W - .82), LOW, .135, 1) for i in range(n)]
 
 
 def dishes(kind):

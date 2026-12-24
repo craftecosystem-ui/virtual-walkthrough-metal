@@ -4,7 +4,7 @@ import sys
 
 import numpy as np
 
-from petals import LOW, ORDER
+from petals import LOW, ORDER, W, low
 from form import WORKS
 from hall import Hall
 from parts import TAU, arm, ball, bead, below, cup, curve, faces, high, loft, rail, soft, stand, top, torus, tube, turned, unit, works
@@ -50,12 +50,11 @@ def dish(p, u, w, n, r, m=20, name="dishes", hollow=False):
 
 
 def low_dishes():
-    n = 11
     per = F.round / 12
     for k in range(12):
         l0 = float(F.along(np.array(k * STEP)))
-        for i in range(n):
-            a = float(F.angle(l0 + (i + .5) / n * per))
+        for x, *_ in low():
+            a = float(F.angle(l0 + (x / W + .5) * per))
             p, u, w, nn = spot(a, LOW, .004)
             dish(p, u, w, nn, .135 * float(F.r(F.lip + .3)) / F.ref, 20)
 
@@ -74,7 +73,7 @@ def ridges():
         size = np.interp(s, [0, 1.0, 8, s[-1]], [.105, .085, .056, .030]) * (1 + .05 * np.sin(s * (2.3 + .2 * k) + k) * np.exp(-s / 9))
         tube(q, "ridges", "bright", c, size, 12, up=side, flat=.80)
         for e in (-1, 1):
-            tube(q, "ridges", "filed", c + side * e * (size * 1.02)[:, None], size * .30, 5, up=side)
+            tube(q, "ridges", "cast", c + side * e * (size * 1.02)[:, None], size * .30, 5, up=side)
         # a turned drop closes the foot of the ridge
         p = c[0] + (np.array([C[0], c[0, 1], C[2]]) - c[0]) / 11 * .045
         turned(q, "drops", "bright", curve([(0, -.155), (.030, -.145), (.044, -.118), (.030, -.092), (.075, -.070), (.122, -.010), (.135, .050), (.118, .105), (.085, .130), (.112, .150), (.112, .178), (.070, .200)], 3), p, 20)
@@ -222,7 +221,7 @@ def main(export=False):
     rail(q, F, O, F.floor_r - .20, "fence", "bright", "bright", 1.30, posts_n=10)
     spots = works(F, tops)
     near = [("wall", .010), ("cap", .010), ("edge2", .05), ("drops", .006), ("ridges", .009), ("dishes", .003), ("sprues", .003), ("boss", .004), ("ballring", .003), ("ballcap", .003), ("ball", .0022), ("rod", .003), ("hoop", .002), ("stays", .003), ("floor", .002), ("lines", .004), ("dais", .002), ("channel", .004), ("cups", .004), ("rail", .004), ("stands", .003), ("arms", .003), ("brackets", .003), ("lip", .003), ("outer", .02), ("edge", .01)]
-    far = [("wall", .06), ("cap", .06), ("outer", .03), ("ridges", .03), ("ball", .010), ("hoop", .012), ("rail", .008), ("stands", .010), ("dais", .01), ("lip", .01), ("edge", .03)]
+    far = [("wall", .06), ("cap", .06), ("outer", .03), ("ridges", .03), ("ball", .010), ("hoop", .012), ("rail", .016), ("stands", .010), ("dais", .01), ("lip", .01), ("edge", .03)]
     dense = [("floor", 40), ("stands", 40), ("dais", 40), ("rail-panel", 18), ("rail", 20), ("lip", 20), ("wall", 21), ("cap", 16), ("ridges", 14), ("drops", 16), ("ball", 16), ("cups", 22), ("lines", 12), ("arms", 24), ("brackets", 24), ("dishes", 24), ("outer", 7), ("edge", 10), ("channel", 16)]
     H.finish(spots, dict(tops=tops, captures=[{"file": "cap-1.npy", "at": [float(C[0]) + 1.9, 2.4, float(C[2]) + 1.9]}]), near, far, dense, skip=("cups", "lines", "arms", "brackets", "dishes", "drops", "sprues", "boss", "channel", "stays", "rod", "ballring", "ballcap"), export=export)
 

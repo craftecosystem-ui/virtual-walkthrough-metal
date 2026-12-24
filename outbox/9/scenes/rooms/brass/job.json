@@ -2,6 +2,23 @@
  "room": "brass",
  "web": true,
  "samples": 32,
+ "sunPower": 1.0,
+ "bake": {
+  "samples": 16,
+  "size": 2048
+ },
+ "captures": [
+  {
+   "file": "cap-1.npy",
+   "at": [
+    -33.392,
+    2.4,
+    -12.719
+   ],
+   "samples": 8,
+   "wide": 4096
+  }
+ ],
  "shots": [
   {
    "name": "door",
@@ -54,6 +71,5 @@
    "pitch": 32,
    "fov": 60
   }
- ],
- "sunPower": 1.0
+ ]
 }
