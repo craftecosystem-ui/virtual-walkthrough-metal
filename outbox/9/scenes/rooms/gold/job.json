@@ -1,13 +1,67 @@
 {
-  "room": "gold",
-  "web": true,
-  "samples": 40,
-  "bake": {"samples": 24, "size": 2048},
-  "captures": [{"file": "cap-1.npy", "at": [14.6185, 3.0, 35.2922], "samples": 16, "wide": 2048}],
-  "shots": [
-    {"name": "door", "from": [223.4, 9.4], "az": 43.4, "pitch": 14, "fov": 88},
-    {"name": "up", "from": [200, 4.6], "az": 20, "pitch": 60, "fov": 92},
-    {"name": "niche", "from": [150, 6.4], "az": 165, "pitch": 32, "fov": 62},
-    {"name": "fringe", "from": [335, 9.2], "az": 350, "pitch": 24, "fov": 50}
-  ]
+ "room": "gold",
+ "web": true,
+ "samples": 48,
+ "shots": [
+  {
+   "name": "door",
+   "from": [
+    223.4,
+    9.4
+   ],
+   "az": 43.4,
+   "pitch": 14,
+   "fov": 88
+  },
+  {
+   "name": "up",
+   "from": [
+    200,
+    4.6
+   ],
+   "az": 20,
+   "pitch": 60,
+   "fov": 92
+  },
+  {
+   "name": "niche",
+   "from": [
+    172.5,
+    5.2
+   ],
+   "az": 172.5,
+   "pitch": 40,
+   "fov": 70
+  },
+  {
+   "name": "fringe",
+   "from": [
+    335,
+    8.6
+   ],
+   "az": 350,
+   "pitch": 26,
+   "fov": 62
+  },
+  {
+   "name": "across",
+   "from": [
+    60,
+    6.8
+   ],
+   "az": 262,
+   "pitch": 4,
+   "fov": 70
+  },
+  {
+   "name": "middle",
+   "from": [
+    180,
+    2.6
+   ],
+   "az": 0,
+   "pitch": -4,
+   "fov": 60
+  }
+ ]
 }

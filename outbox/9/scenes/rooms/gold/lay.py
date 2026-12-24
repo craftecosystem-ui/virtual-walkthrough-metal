@@ -111,7 +111,7 @@ class Lay:
     def share(self):
         return float(self.on.mean())
 
-    def skin(self, dark=((.0125, .0090, .0085), (.030, .021, .018)), rough=(.20, .17), ground=.44, warm=1.0, cloud=1.4, seed=5, beat=.0011):
+    def skin(self, dark=((.020, .0125, .0110), (.052, .030, .025)), rough=(.29, .14), ground=.44, warm=1.0, cloud=1.4, seed=5, beat=.0011):
         a = noise(self.hh, self.w, self.px, cloud, cloud / 12, 1.0, seed)
         b = noise(self.hh, self.w, self.px, cloud / 5, max(4 * self.px, cloud / 160), .9, seed + 1)
         wide = gaussian_filter(self.h, .007 / self.px, mode="wrap")

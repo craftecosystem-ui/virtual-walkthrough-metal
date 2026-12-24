@@ -50,8 +50,8 @@ def hem(t):
     W = 2 * BAY
     s = Lay(W, HEM, .0017 * FINE, seed=3)
     s.wire(line((-.06, .055), (W + .06, .055)), .016, .05)
-    s.row(line((0, .105), (W - .03, .105)), .017, gap=2.1, close=True)
-    s.wire(line((-.06, .150), (W + .06, .150)), .010, .03)
+    s.row(line((0, .108), (W - .04, .108)), .0235, gap=2.1, close=True)
+    s.wire(line((-.06, .158), (W + .06, .158)), .010, .03)
     n = 16
     for i in range(n):
         x = (i + .5) * W / n
@@ -73,17 +73,17 @@ def night(t):
     W = 2 * BAY
     s = Lay(W, NIGHT, .0026 * FINE, seed=7)
     x = BAY * .5
-    for g, r in ((.060, .0165), (-.060, .0105), (-.105, .0105)):
+    for g, r in ((.066, .0240), (-.064, .0150), (-.120, .0130)):
         s.row(shape(x, LOW - g, TIP - LOW + 2.6 * g, WIDE + g), r, close=True)
     rosette(s, x, LOW + 1.22, .235, 12, .017, PI / 12)
     s.row(ring(x, LOW + 1.22, .335), .0095, close=True)
     for i in range(12):
         a = 2 * PI * i / 12
         s.triangle(x + .385 * math.sin(a), LOW + 1.22 + .385 * math.cos(a) - .012, .055, .0085)
-    s.row(line((x, TIP - .42), (x, LOW + 1.72)), (.0075, .0170), gap=2.5)
+    s.row(line((x, TIP - .42), (x, LOW + 1.72)), (.0110, .0240), gap=2.5)
     s.row(shape(x, LOW + 1.68, .30, .085), .0085, close=True)
     x = BAY * 1.5
-    s.row(shape(x, LOW - .125, TIP - LOW + .40, WIDE + .125), .0125, close=True)
+    s.row(shape(x, LOW - .125, TIP - LOW + .40, WIDE + .125), .0160, close=True)
     for i in range(2):
         s.wire(line((i * BAY + .115, -.03), (i * BAY + .115, NIGHT + .03)), .0065, .02)
         s.wire(line((i * BAY + BAY - .115, -.03), (i * BAY + BAY - .115, NIGHT + .03)), .0065, .02)
@@ -93,10 +93,10 @@ def night(t):
             x = (b + (i + 1) / 6) * BAY
             y = ends[b][i] + .35
             k = 1.15 if i % 2 == 0 else .9
-            s.row(line((x, NIGHT + .02), (x, y + .30 * k)), (.0195, .0085), gap=2.9)
-            s.row(shape(x, y, .27 * k, .070 * k), .0078, close=True)
-            s.grain(x, y + .078 * k, .030 * k)
-            s.grain(x, y - .034, .0125)
+            s.row(line((x, NIGHT + .02), (x, y + .43 * k)), (.0290, .0135), gap=2.7)
+            s.row(shape(x, y, .40 * k, .105 * k), .0115, close=True)
+            s.grain(x, y + .115 * k, .046 * k)
+            s.grain(x, y - .044, .019)
     put("night", s, (W, NIGHT), t, beat=.0020)
 
 
@@ -106,7 +106,7 @@ def dome(t):
     for b in (0, 1):
         for i in range(5):
             x = (b + (i + 1) / 6) * BAY2
-            s.row(line((x, -.01), (x, DOME)), (.0095, .0160), gap=2.5)
+            s.row(line((x, -.01), (x, DOME)), (.0120, .0190), gap=2.5)
         for e in (.052, BAY2 - .052):
             s.wire(line((b * BAY2 + e, -.03), (b * BAY2 + e, DOME + .03)), .004, .012)
     put("dome", s, (W, DOME), t, beat=.0012)
@@ -116,13 +116,13 @@ def rope(t):
     W, H = .48, .24
     n, m = int(512 / FINE), int(256 / FINE)
     x, y = np.meshgrid((np.arange(n) + .5) / n, (np.arange(m) + .5) / m)
-    f = (x * 4 + y * 2) % 1
+    f = (x * 8 + y * 4) % 1
     d = np.abs(f - .5) * 2
-    h = np.sqrt(np.maximum(1 - d ** 2, 0)) * .024
+    h = np.sqrt(np.maximum(1 - d ** 2, 0)) * .011
     a = noise(m, n, W / n, W, W / 12, 1.0, 4)
     fine = noise(m, n, W / n, W / 8, W / 90, .7, 6)
     dirt = np.clip(smooth(.72, .98, d) * .9 + .22 * smooth(.2, 2, a), 0, .92)
-    save(ME, "rope", mix(GOLD * .95, OLD, dirt), .20 + .26 * dirt + .02 * fine, 1, slope(h + fine * .00016, W / n, True), (W, H), t)
+    save(ME, "rope", mix(GOLD * .95, OLD, dirt), .27 + .24 * dirt + .02 * fine, 1, slope(h + fine * .00005, W / n, True), (W, H), t)
 
 
 def plain(t):
@@ -130,17 +130,17 @@ def plain(t):
     a, b = noise(n, n, W / n, W, W / 8, 1.0, 11), noise(n, n, W / n, W / 6, W / 60, .8, 12)
     rub = gaussian_filter(np.random.default_rng(3).standard_normal((n, n)), (.7, 18), mode="wrap")
     dirt = np.clip(.40 * smooth(.3, 2.2, a) + .16 * smooth(0, 2.4, b), 0, .8)
-    for name, shine in (("gold", .19), ("drops", .13)):
+    for name, shine in (("gold", .25), ("drops", .30)):
         save(ME, name, mix(GOLD * .96, OLD, dirt), shine + .20 * dirt + .02 * b, 1, slope(b * .00055 + rub * .00020, W / n, True), (W, W), t)
     s = Lay(.24, .24, .24 / 512 * FINE, (True, True), 13)
     for j in range(8):
         for i in range(8):
             s.grain((i + (.5 if j % 2 else 0)) * .03, (j + .5) * .03, .0142 * (1 + s.rng.normal(0, .03)))
     c, r, m, sl, _ = s.skin(dark=((.16, .07, .02), (.24, .11, .035)), cloud=.24, beat=0)
-    save(ME, "grains", c, np.clip(r, .2, .6), 1, sl, (.24, .24), t)
+    save(ME, "grains", c, np.clip(r, .27, .6), 1, sl, (.24, .24), t)
     n, W = int(1024 / FINE), 2.0
     a, b = noise(n, n, W / n, W, W / 10, 1.0, 21), noise(n, n, W / n, W / 8, W / 120, .8, 22)
-    save(ME, "dark", mix(V(.0125, .0090, .0085), V(.034, .023, .019), np.clip(.45 + .3 * a, 0, 1)), .38 + .05 * b + .04 * a, 0, slope(gaussian_filter(b, 1.5, mode="wrap") * .0008, W / n, True), (W, W), t)
+    save(ME, "dark", mix(V(.020, .0125, .0110), V(.052, .030, .025), np.clip(.45 + .3 * a, 0, 1)), .52 + .05 * b + .04 * a, 0, slope(gaussian_filter(b, 1.5, mode="wrap") * .0002, W / n, True), (W, W), t)
 
 
 def cloth(t):
@@ -201,7 +201,7 @@ def lace(t):
     x, y = np.meshgrid((np.arange(s.w) + .5) * s.px, (np.arange(s.hh) + .5) * s.py)
     near = gaussian_filter(s.on, .012 / s.px, mode="wrap")
     open_ = (1 - s.on) * (1 - .75 * np.clip(near * 1.3, 0, 1)) * smooth(.24, .34, y) * (1 - smooth(2.3, 2.5, y)) * (.45 + .55 * np.exp(-((y - .7) / .95) ** 2))
-    save(ME, "lace", c, r, m, sl, (W, h), t, glow=(np.clip(open_, 0, 1), V(1.0, .16, .055) * 2.6))
+    save(ME, "lace", c, r, m, sl, (W, h), t, glow=(np.clip(open_, 0, 1), V(1.0, .13, .022) * 1.1))
     print(f"  lace: gold {s.share():.1%}", flush=True)
 
 
@@ -269,7 +269,7 @@ def fence(t):
 
 
 def lights(t):
-    flat(ME, "pearl", (.86, .74, .58), t, glow=(7.0, 4.7, 2.7), rough=.35)
+    flat(ME, "pearl", (.86, .74, .58), t, glow=(4.6, 2.9, 1.5), rough=.35)
     flat(ME, "lampglow", (1, .74, .44), t, glow=(12, 8.2, 4.6))
     flat(ME, "channel", (.8, .5, .3), t, glow=(2.6, 1.55, .72))
 

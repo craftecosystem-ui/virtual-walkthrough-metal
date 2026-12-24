@@ -106,18 +106,12 @@ def around(r, y, each):
 def lip():
     H.lip("dark", "gold")
     r = float(F.r(2.24))
-    for y, w in ((2.235, .034), (2.44, .024)):
+    for y, w in ((2.235, .034), (2.415, .022)):
         r = float(F.r(y)) - .008
         L = np.concatenate([O.line(r, y), O.line(r, y)[:1]])
         c = np.array(C) - L
         c[:, 1] = 0
         rope("lipwire", L, unit(c), w, 6, close=True)
-    P, _a = around(float(F.r(2.34)) - .012, 2.34, 12)
-    for i, p in enumerate(P):
-        to = np.array(C) - p
-        to[1] = 0
-        R = .060 * (1 + .05 * math.sin(i * 7.3))
-        spun(q, "beads", "gold", [(R, 0), (R * .78, R * .62), (0, R)], p, to, 7)
 
 
 def fringe():
@@ -127,8 +121,8 @@ def fringe():
     c[:, 1] = 0
     rope("fringerope", L, unit(c), .050, 7, close=True)
     r0 = float(F.r(FRINGE))
-    O.sweep(q, "cove", "dark", [(R + .02, FRINGE - .035), (R + .02, FRINGE + .035), (r0 + .03, FRINGE + .20)], inward=True)
-    O.sweep(q, "cove", "dark", [(r0 + .05, FRINGE - .13), (R + .02, FRINGE - .035)], inward=True)
+    O.sweep(q, "cove", "cloth", [(R + .02, FRINGE - .035), (R + .02, FRINGE + .035), (r0 + .03, FRINGE + .20)], inward=True)
+    O.sweep(q, "cove", "cloth", [(r0 + .05, FRINGE - .13), (R + .02, FRINGE - .035)], inward=True)
     P, a = around(R, HANG, 8)
     rng = np.random.default_rng(4)
     for i, p in enumerate(P):
@@ -137,7 +131,7 @@ def fringe():
         hanging(p, l, .062 + .016 * math.sin(PI * f), "drops")
 
 
-def hanging(p, l, r, name, skin="drops", n=6, far_=True):
+def hanging(p, l, r, name, skin="drops", n=7, far_=True):
     p = np.array(p, float)
     y = -l
     low = [(0, y), (r * .52, y + r * .16), (r * .93, y + r * .62), (r, y + r * 1.05), (r * .60, y + r * 2.05), (r * .10, y + r * 3.5)]
@@ -211,7 +205,7 @@ def jewels():
 def lotus():
     y = 17.0
     s = scallop(24, .10)
-    for prof, skin in (([(2.50, -.56), (2.42, -.64), (2.10, -.66), (1.78, -.58), (1.62, -.50)], "gold"), ([(1.66, -.60), (1.58, -.76), (1.32, -.86), (1.04, -.80), (.94, -.70)], "gold"), ([(.98, -.74), (.92, -.94), (.72, -1.10), (.48, -1.12), (.30, -1.02), (.12, -.98)], "grains")):
+    for prof, skin in (([(2.50, -.56), (2.42, -.64), (2.10, -.66), (1.78, -.58), (1.62, -.50)], "gold"), ([(1.66, -.60), (1.58, -.76), (1.32, -.86), (1.04, -.80), (.94, -.70)], "gold"), ([(.98, -.74), (.92, -.94), (.72, -1.10), (.48, -1.12), (.30, -1.02), (.12, -.98), (0, -.97)], "grains")):
         loft(q, "lotus", skin, curve(prof[::-1], 2), (C[0], y, C[2]), s if skin == "gold" else None, H.az, 144 if skin == "gold" else 48, scale=None if skin == "gold" else .5)
     torus(q, "lotus", "rope", (C[0], y - .60, C[2]), 1.72, .045, 0, 72, 8)
     torus(q, "lotus", "rope", (C[0], y - .80, C[2]), .99, .035, 0, 60, 8)
@@ -247,8 +241,8 @@ def lamp():
         g = np.linspace(0, TAU, 17)
         P = np.array([C[0], m, C[2]]) + np.sin(g)[:, None] * w * .085 + np.cos(g)[:, None] * np.array([0, l * .60, 0])
         tube(q, "chain", "gold", P, .020, 6, up=np.cross(w, [0, 1.0, 0]), closed=True)
-    H.light("lantern", "POINT", (C[0], LAMP + .42, C[2]), 620, (1, .83, .61), size=.42, dark=True)
-    H.light("crown", "AREA", (C[0], 9.55, C[2]), 210, (1, .86, .67), size=1.1, to=(C[0], 17, C[2]), spread=170)
+    H.light("lantern", "POINT", (C[0], LAMP + .42, C[2]), 900, (1, .83, .61), size=.42, dark=True)
+    H.light("crown", "AREA", (C[0], 9.55, C[2]), 900, (1, .86, .67), size=1.1, to=(C[0], 17, C[2]), spread=170)
     H.lamps.append(dict(at=[C[0], LAMP + .42, C[2]], size=.95, kind="lantern"))
 
 
@@ -257,13 +251,19 @@ def lights():
         a = float(F.angle(np.array((k + .5) * STEP)))
         f = float(F.factor(a))
         p = H.at(a, 10.95 * f, .035)
-        H.light("wash", "AREA", p, 26 if k % 2 else 12, (1, .82, .60), size=(1.7, .10), to=H.at(a, 9.9 * f, 7.0), spread=100)
+        H.light("wash", "AREA", p, 75 if k % 2 else 110, (1, .80, .56), size=(1.7, .10), to=H.at(a, 9.9 * f, 7.0), spread=100)
         if k % 2:
             s, _n = place(k, 0.0, LOW + .16, -DEEP + .085, REF, V0)
             e, _n = place(k, 0.0, LOW + 2.6, -DEEP * .55, REF, V0)
-            H.light("niche", "AREA", s, 17, (1, .78, .54), size=(.70, .05), to=e, spread=120)
+            H.light("niche", "AREA", s, 6, (1, .78, .54), size=(.70, .05), to=e, spread=120)
             y1 = 7.0
-            H.light("jewel", "SPOT", H.at(a, 6.2, 9.7), 150, (1, .88, .70), size=.05, to=H.at(a, f * 9.0, 6.95), wide=20, blend=.8)
+            H.light("jewel", "SPOT", H.at(a, 6.2, 9.7), 420, (1, .88, .70), size=.05, to=H.at(a, f * 9.0, 6.95), wide=20, blend=.8)
+
+
+def around_lamp():
+    for i in range(4):
+        a = TAU * (i + .5) / 4
+        H.light("lampwash", "SPOT", H.at(a, 7.6, 11.4), 420, (1, .86, .64), size=.06, to=(C[0], 7.9, C[2]), wide=26, blend=.9)
 
 
 def floors():
@@ -375,7 +375,7 @@ def square():
 
 
 def main():
-    for f in (walls, ribs, lip, fringe, jewels, lotus, lamp, lights, floors):
+    for f in (walls, ribs, lip, fringe, jewels, lotus, lamp, around_lamp, lights, floors):
         f()
     tops = stands()
     fence()
