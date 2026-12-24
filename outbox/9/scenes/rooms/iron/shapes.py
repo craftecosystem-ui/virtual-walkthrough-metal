@@ -8,7 +8,7 @@ from hall import Hall
 from parts import (TAU, arm, ball, below, box, curve, faces, high, loft, normals, rail, soft, square, top, torus, tube, turned, unit, works)
 from solid import Outline
 
-H = Hall("iron", cap=6.5, cusps=(0, 90, 180, 270), cuts=(0, 90, 180, 270), n=184)
+H = Hall("iron", cuts=(0, 90, 180, 270), n=184, **Y.WALL)
 F, O, q, C = H.F, H.O, H.q, H.C
 B = Y.course(F)
 CAP = (F.s1, 14.75, 17.35)
@@ -46,7 +46,7 @@ def edges(k, c):
         return Y.cuts(k, c)
     n = CAPFACE[c - len(Y.COURSE)]
     e = np.arange(n + 1) / n
-    e[1:-1] += Y.rng(12, k, c).uniform(-.08, .08, n - 1)
+    e[1:-1] += Y.rng(12, min(k, 2), c).uniform(-.08, .08, n - 1)
     return e
 
 
@@ -78,7 +78,7 @@ def plates():
                 if i < len(e) - 2:
                     f_[-1] = f1
                 x = x0 + f_ * wq
-                lo = Y.low_edge(F, k, c, x) if not cap else s0 - Y.LAP + Y.wave(300 + 10 * k + c, x * 6)
+                lo = Y.low_edge(F, k, c, x) if not cap else s0 - Y.LAP + Y.wave(300 + 10 * min(k, 2) + c, x * 6)
                 t = np.r_[0, .03, np.linspace(.12, 1, nv - 1)]
                 S = lo[None] + (s1 + .02 - lo[None]) * t[:, None]
                 side = Y.wave(900 + 100 * k + 10 * c + i, S[:, -1] * 2) / w * .8 if f1 < 1 else 0
@@ -185,7 +185,7 @@ def spout(p, n, aim, r, tall, flare=2.0, sides=8, shallow=False):
     q.add("holes", "worn", rim, np.broadcast_to(z, rim.shape), np.stack([np.stack([arc(r * 1.1), np.full(sides + 1, v)], 1) for v in (0, r * .16)]), faces(2, sides + 1), L=np.stack([polar(.038), polar(.033)]), chart="heads")
     back = .012 if shallow else .004
     inn = np.stack([ring(r, tall), ring(r, back)])
-    q.add("holes", "bore", inn, np.broadcast_to(-d, inn.shape), np.stack([np.stack([arc(r), np.full(sides + 1, v)], 1) for v in (0, tall)]), faces(2, sides + 1), L=np.stack([polar(.033), polar(.024)]), chart="heads")
+    q.add("holes", "scale", inn, np.broadcast_to(-d, inn.shape), np.stack([np.stack([arc(r), np.full(sides + 1, v)], 1) for v in (0, tall)]), faces(2, sides + 1), L=np.stack([polar(.033), polar(.024)]), chart="heads")
     disc = np.concatenate([[p + z * (back + .001)], ring(r, back + .001)[:-1]])
     flat = np.concatenate([[[0, 0]], np.stack([np.cos(a), np.sin(a)], 1)[:-1] * r])
     q.add("holes", "cold", disc, np.broadcast_to(z, disc.shape), flat + .2, np.array([[0, 1 + i, 1 + (i + 1) % sides] for i in range(sides)]), L=flat * .8 + L0, chart="heads")
@@ -335,7 +335,7 @@ def floors():
     for k in range(4):
         for m in (-1, 1):
             a0, a1 = sorted((math.radians(90 * k + m * 4), math.radians(90 * k + m * 25)))
-            long = slot("cold", "slot", a0, a1, 10.98, .075, .003, .035, 12)
+            long = slot("cold", "cold", a0, a1, 10.98, .075, .003, .035, 12)
             for e in (.25, .75):
                 a = a0 + (a1 - a0) * e
                 H.light("graze", "AREA", O.rim(10.98, np.array([a]), .03)[0], 88, (.68, .83, 1.0), size=(long * .46, .07), to=O.rim(10.35, np.array([a]), 6.2)[0], spread=118)
@@ -388,7 +388,7 @@ def pedestal(x, z, R, h, form, to, seed):
         P = np.stack([base - side * w, base - side * w + front * .012, base + side * w + front * .015, base + side * w], 1)
         for i, n in ((0, -side), (1, front), (2, side)):
             Q = P[:, i:i + 2]
-            q.add("stands", "layers" if i != 1 else "strapsmall", Q, np.broadcast_to(n, Q.shape), np.stack(np.broadcast_arrays(np.array([[0, .014 if i != 1 else 2 * w]]) + .05, (v * h)[:, None]), -1) if i == 1 else np.stack(np.broadcast_arrays((v * h)[:, None], np.array([[.066, .08]])), -1), faces(9, 2))
+            q.add("stands", "layers" if i != 1 else "strap", Q, np.broadcast_to(n, Q.shape), np.stack(np.broadcast_arrays(np.array([[0, .014 if i != 1 else 2 * w]]) + .05, (v * h)[:, None]), -1) if i == 1 else np.stack(np.broadcast_arrays((v * h)[:, None], np.array([[.066, .08]])), -1), faces(9, 2))
         for i in range(7):
             k = (i + .6) / 7.2
             p = np.array([np.interp(k, v, base[:, j]) for j in range(3)]) + front * .013 + side * w * (.42 if i % 2 else -.42)
@@ -459,7 +459,7 @@ def rivet_cut(p, to):
     turned(q, "making", "worn", soft(pr, .003, 3), tuple(c), 20, share=.5, a0=to - math.pi / 2 + math.pi)
     w = np.array(pr)
     P = np.stack([np.stack([c + s * e * max(r, 1e-4) + [0, y, 0] for r, y in w]) for e in (-1, 1)], 1)
-    q.add("making", "bright", P, np.broadcast_to(f, P.shape), np.stack([np.stack([-w[:, 0], w[:, 1]], 1), np.stack([w[:, 0], w[:, 1]], 1)], 1) + .2, faces(len(w), 2))
+    q.add("making", "worn", P, np.broadcast_to(f, P.shape), np.stack([np.stack([-w[:, 0], w[:, 1]], 1), np.stack([w[:, 0], w[:, 1]], 1)], 1) + .2, faces(len(w), 2))
     b = (np.array(p) + f * .13)[[0, 2]]
     box(q, "making", "layers", b - s[[0, 2]] * .13, b + s[[0, 2]] * .11, .042, .030, p[1], .003)
 

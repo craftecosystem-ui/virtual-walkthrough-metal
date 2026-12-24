@@ -1,1 +1,450 @@
+import math
+import sys
+import time
+
+import numpy as np
+from scipy.ndimage import gaussian_filter
+from scipy.spatial import cKDTree
+
+import layout as Y
+from form import Wall
+from paint import V, Area, Field, flat, mix, noise, save, slope, smooth
+
+ME, TAU = "iron", 2 * math.pi
 CAPW = 13.6
+F = Wall(ME, **Y.WALL)
+B = Y.course(F)
+SCALE, GREY, IRON, EDGE, RUST, SOOT = V(.078, .086, .101), V(.150, .158, .172), V(.300, .305, .312), V(.520, .520, .515), V(.150, .066, .032), V(.022, .022, .024)
+
+
+def wrap(n, tile, long, short, beta, seed, h=None):
+    return noise(h or n, n, tile / n, long, short, beta, seed)
+
+
+class Clouds:
+    def __init__(self, h, w, px, off, wrapped=False):
+        self.f = [Field(h, w, px, *q, off + i, wrapped) for i, q in enumerate(((3.2, .7, 1.5), (.95, .16, 1.5), (.24, .035, 1.25), (.055, max(.010, px * 2.2), .9)))]
+
+    def __call__(self, i, j):
+        return [f(i, j) for f in self.f]
+
+
+def forged(A, clouds, tone, low, up, right, left, hot, dome, worn, ring, streak, m, off):
+    """One forged and scaled sheet after another. Distances in metres; hot: metres from the heat over its reach."""
+    big, mid, fine, dust = clouds
+    flake = mid + .55 * fine + .30 * big + (tone[..., 0] - .5) * 1.3
+    bare = smooth(.55, .95, flake)
+    lip = smooth(.05, .62, flake) * (1 - bare)
+    rim = np.maximum(np.exp(-np.maximum(low, 0) / .011), np.exp(-np.maximum(right, 0) / .009))
+    rim = np.clip(rim * (.85 + .25 * mid), 0, 1)
+    near = np.maximum(np.exp(-np.maximum(up, 0) / .045), .8 * np.exp(-np.maximum(left, 0) / .035))
+    c = mix(SCALE, GREY, np.clip(.42 + .20 * big + .16 * mid + .10 * dust, 0, 1))
+    c = c * (.80 + .42 * tone[..., 1])[..., None]
+    c = mix(c, c * V(.80, .92, 1.22), np.clip(.5 + .5 * big, 0, 1) * tone[..., 2])
+    c = mix(c, GREY * 1.35, lip * .55)
+    c = mix(c, IRON * (1 + .10 * dust)[..., None], bare * .78)
+    metal = np.clip(.62 + .10 * mid + .30 * bare, 0, 1)
+    rough = .50 - .035 * mid - .13 * bare + .020 * dust - .05 * tone[..., 2]
+    clean = np.clip(1 - smooth(2.6, 3.5, hot), 0, 1)
+    if clean.any():
+        d = hot + .10 * mid + .035 * fine + .10 * big
+        t = Y.temper(np.maximum(d, 0)).astype(np.float32) * 1.30
+        t = t * (1 + .05 * dust + .05 * fine)[..., None]
+        left_ = smooth(1.15, 1.75, mid + .5 * fine) * .75
+        k = clean * (1 - left_)
+        c = mix(c, t, k)
+        metal = metal + (1 - metal) * k
+        rough = rough * (1 - k) + (.305 + .02 * mid + .012 * dust) * k
+    rusty = np.clip(smooth(.9, 2.1, -mid + .5 * fine + .4 * big) * .42 + near * .30 * smooth(-.4, 1.2, fine) + streak * (.75 + .15 * fine), 0, .85) * (1 - .8 * clean)
+    c = mix(c, RUST * (1 + .22 * dust)[..., None], rusty)
+    metal, rough = metal * (1 - .85 * rusty), rough + (.74 - rough) * rusty
+    dirt = np.clip(near * .62 + ring * .60, 0, .85)
+    c = mix(c, SOOT, dirt)
+    metal, rough = metal * (1 - .5 * dirt), rough + .10 * dirt
+    show = np.clip(np.maximum(rim * .80, worn), 0, 1)
+    c = mix(c, EDGE * (1 - .10 * np.abs(mid))[..., None], show * .86)
+    metal, rough = metal + (1 - metal) * show, rough + (.27 - rough) * show * .85
+    h = dome - .0009 * bare + .0004 * lip + .00030 * fine + .00008 * dust - .0022 * rim
+    s = slope(h, A.px) / m[..., None]
+    calm = (1 - .92 * np.clip(dome / .004, 0, 1))[..., None]
+    pick = (tone[..., 0] > .5)[..., None]
+    beat = np.where(pick, A.slope("beat", 2.4, .60, .4 + off, (.3, .2)), A.slope("beat", 3.1, .52, 1.3 + off, (.7, .5)))
+    s = s + (beat + A.slope("forge", 4.8, .34, .8 + off, (.1, .6))) * calm + A.slope("rub", 1.1, .55, off, (.4, .1)) * (.4 + .6 * show)[..., None]
+    return np.clip(c, 0, 1), np.clip(rough, .16, .86), np.clip(metal, 0, 1), s
+
+
+def tones(seed):
+    return Y.rng(51, seed).random(3)
+
+
+def stamp(items, h, w, at, per):
+    """Rivet heads, soot rings and streaks below the holes, drawn into whole pictures. at(item) -> pixel x, y; per -> pixels in a metre there."""
+    dome, worn, ring, streak = (np.zeros((h, w), np.float32) for _ in range(4))
+    for r in items:
+        x, y, p = at(r)
+        hole = r["hole"]
+        R = .060 if hole else r["r"]
+        k, down = int(R * 2.4 * p) + 2, int((.55 if hole else .10) * p) + 2
+        x0, x1, y0, y1 = max(0, int(x) - k), min(w, int(x) + k + 1), max(0, int(y) - down), min(h, int(y) + k + 1)
+        if x1 <= x0 or y1 <= y0:
+            continue
+        X, Z = np.meshgrid((np.arange(x0, x1) + .5 - x) / p, (np.arange(y0, y1) + .5 - y) / p)
+        g = np.arctan2(Z, X)
+        q = np.hypot(X, Z) / (R * (1 + .05 * np.sin(2 * g + r["turn"]) + .03 * np.sin(5 * g + r["turn"] * 3)))
+        b = np.s_[y0:y1, x0:x1]
+        if not hole:
+            d = R * .56 * np.sqrt(np.maximum(0, 1 - np.clip(q, 0, 1) ** 2.3)) + R * (r["lean"][0] * X + r["lean"][1] * Z) / R * (q < 1) * .5
+            dome[b] = np.maximum(dome[b], d)
+            worn[b] = np.maximum(worn[b], smooth(.92, .30, q) * (.35 + .55 * ((r["turn"] * 5) % 1)))
+        ring[b] = np.maximum(ring[b], smooth(1.75, 1.05, q) * (q > (.2 if hole else .96)))
+        n = 1 if hole else .35
+        run = np.exp(-(X / (R * .42)) ** 2) * smooth(-(.52 if hole else .09), -.02, Z) * (Z < 0) * (((r["turn"] * 11) % 1) * .8 + .2) * n
+        streak[b] = np.maximum(streak[b], run)
+    return dome, worn, ring, streak
+
+
+def paint(name, w, h, px, u0, v0, off, where, marks, metres, t, step=384, pad=3):
+    C = Clouds(h, w, px, off)
+    c, r, me, s = np.empty((h, w, 3), np.float32), np.empty((h, w), np.float32), np.empty((h, w), np.float32), np.empty((h, w, 2), np.float32)
+    for i in range(0, h, step):
+        j = min(h, i + step)
+        a, b = max(0, i - pad), min(h, j + pad)
+        A = Area(w, b - a, px, u0, v0 + a * px)
+        got = where(*A.uv())
+        for out, q in zip((c, r, me, s), forged(A, C(a, b), *got[:-1], *(q[a:b] for q in marks), got[-1], off * .37)):
+            out[i:j] = q[i - a:i - a + j - i]
+    save(ME, name, c, r, me, s, metres, t)
+
+
+def place(k, c_, f, s, low, wide, top):
+    """Which sheet lies on top, and how far its edges are."""
+    n = int(c_.max()) + 1
+    tone = np.zeros((*s.shape, 3), np.float32)
+    right, left = np.full(s.shape, 9., np.float32), np.full(s.shape, 9., np.float32)
+    for c in range(int(c_.min()), n):
+        on = c_ == c
+        if not on.any():
+            continue
+        e = edges(k, c)
+        ff, ww = f[on], wide[on]
+        i = np.zeros(ff.shape, int)
+        for m in range(1, len(e) - 1):
+            i += ff * ww > e[m] * ww + Y.SIDE
+        T = np.array([tones(1000 * k + 40 * c + m) for m in range(len(e) - 1)])
+        tone[on] = T[i]
+        right[on] = np.where(i < len(e) - 2, e[i + 1] * ww + Y.SIDE - ff * ww, 9)
+        left[on] = np.where(i > 0, ff * ww - e[i] * ww - Y.SIDE, 9)
+    return tone, right, left
+
+
+def edges(k, c):
+    if c < len(Y.COURSE):
+        return Y.cuts(k, c)
+    n = (3, 2)[min(1, c - len(Y.COURSE))]
+    e = np.arange(n + 1) / n
+    e[1:-1] += Y.rng(12, min(k, 2), c).uniform(-.08, .08, n - 1)
+    return e
+
+
+def wall(t, z, only=(0, 1, 2)):
+    q = F.round / 4
+    wide_, high = q * F.ref, F.q1 * F.ref
+    w = 4096 // z
+    h = int(round(w * high / wide_ / 4)) * 4
+    px = wide_ / w
+    X0 = [x for _, x, _ in Y.walls(F)]
+    for k in only:
+        def where(u, v):
+            y = F.y_of_q(v / F.ref)
+            s, m = F.s(y), F.r(y) / F.ref
+            f = u / wide_
+            x = X0[k] + f * q
+            c = np.zeros(s.shape, int)
+            low, up = s.copy(), np.full(s.shape, 9.)
+            for n in range(1, len(Y.COURSE)):
+                e = Y.low_edge(F, k, n, x)
+                on = s >= e
+                c += on
+                low = np.where(on, s - e, low)
+                up = np.where(~on & (up > 8), e - s, up)
+            up = np.where(up > 8, F.s1 - Y.LAP - s, up)
+            wd = q * F.ref * m
+            tone, right, left = place(k, c, f, s, low, wd, None)
+            hot = Y.heat(k, f) * wd / Y.reach(s, F.s1)
+            return [a.astype(np.float32) for a in (tone, low, up, right, left, hot, m)]
+
+        def at(r):
+            y = float(F.y_of_s(r["s"]))
+            return r["f"] * w, float(F.q(y)) * F.ref / px, F.ref / float(F.r(y)) / px
+
+        items = [r for r in Y.rows(F) if r["k"] == k and (r["c"] >= 2 or r.get("up"))]
+        paint(f"wall{k}", w, h, px, 0, 0, 100 + 20 * k, where, stamp(items, h, w, at, None), (wide_, h * px), t)
+
+
+def hem(t, z):
+    w, W = 4096 // z, 8.8
+    px = W / w
+    h = int(round(2.2 / px / 4)) * 4
+
+    def where(u, v):
+        i, j = np.clip((u / 2.2).astype(int), 0, 3), np.clip((v / 1.10).astype(int), 0, 1)
+        s = v - 1.10 * j
+        T = np.array([tones(9000 + m) for m in range(8)])
+        x = u - 2.2 * i
+        one = np.ones_like(s)
+        return [a.astype(np.float32) for a in (T[i + 4 * j], np.maximum(s, 0), 1.05 - Y.LAP - s, 9 * one, np.where(x > .10, x - Y.SIDE, 0) + .0, 9 * one, one)]
+
+    zero = [np.zeros((h, w), np.float32)] * 4
+    paint("hem", w, h, px, 0, 0, 200, where, zero, (W, h * px), t)
+
+
+def cap(t, z):
+    w = 3072 // z
+    px = CAPW / w
+    rows_ = []
+    marks = (F.s1, 14.75, 17.35)
+
+    def where(u, v):
+        x, y = CAPW / 2 - u, v - CAPW / 2
+        a = np.arctan2(x, y) % TAU
+        g = F.factor(a)
+        d = np.hypot(x, y) / g
+        s = np.clip(F.top - d, F.s1 - .4, F.S[-1])
+        k4 = ((a + math.pi / 4) / (math.pi / 2)) % 4
+        k = np.floor(k4).astype(int) % 4
+        f = np.empty(a.shape)
+        for n, (_, x0, q) in enumerate(Y.walls(F)):
+            on = k == n
+            f[on] = ((F.along(a[on]) - x0) % F.round) / q
+        wd = F.round / 4 * np.maximum(d, .3)
+        lo1 = np.empty(s.shape)
+        for n, (_, x0, q) in enumerate(Y.walls(F)):
+            on = k == n
+            lo1[on] = marks[1] - Y.LAP + Y.wave(300 + 10 * min(n, 2) + 8, (x0 + f[on] * q) * 6)
+        c = (s >= lo1).astype(int)
+        low = np.where(c, s - lo1, s - F.s1 + Y.LAP)
+        up = np.where(c, 9, lo1 - s)
+        tone, right, left = np.zeros((*s.shape, 3)), np.full(s.shape, 9.), np.full(s.shape, 9.)
+        for n in range(4):
+            on = k == n
+            if on.any():
+                tone[on], right[on], left[on] = place(n, c[on] + len(Y.COURSE), f[on], s[on], low[on], wd[on], None)
+        hot = np.where(k == 0, 1 - f, np.where(k == 1, f, 9)) * wd / Y.reach(s, F.s1)
+        return [q.astype(np.float32) for q in (tone, low, up, right, left, hot, np.ones(s.shape))]
+
+    for k, (_, x0, q) in enumerate(Y.walls(F)):
+        for s in (F.s1 - Y.LAP * .45, marks[1] - Y.LAP * .45):
+            wd = q * (F.top - s)
+            n = int((wd - .9) / .34)
+            for i in range(n):
+                f = (.45 + (i + .5) * (wd - .9) / n) / wd
+                rows_.append(dict(a=float(F.angle(x0 + f * q)), s=s, hole=False, r=.027, turn=i * 1.3 + k, lean=(.05 * math.sin(i), .05 * math.cos(3 * i))))
+
+    def at(r):
+        d = (F.top - r["s"]) * float(F.factor(r["a"]))
+        return (CAPW / 2 - d * math.sin(r["a"])) / px, (CAPW / 2 + d * math.cos(r["a"])) / px, 1 / px
+
+    paint("cap", w, w, px, 0, 0, 240, where, stamp(rows_, w, w, at, None), (CAPW, CAPW), t)
+
+
+def seam(t, z):
+    w, h = 512 // z, 8192 // z
+    px = 1.126 / w
+    A = Area(w, h, px)
+    u, s = A.uv()
+    C = Clouds(h, w, px, 260)(0, h)
+    big, mid, fine, dust = C
+    c = mix(V(.105, .118, .140), V(.215, .235, .270), np.clip(.5 + .22 * mid + .12 * fine, 0, 1))
+    warm = np.zeros((h, w), np.float32)
+    soot = np.zeros((h, w), np.float32)
+    for r in Y.seam(F):
+        if r["g"] != Y.HOT:
+            continue
+        half = float(np.interp(r["s"], [0, F.s1, 17.6], [1, 1, .52]))
+        x, y = .45 + r["side"] * .215 * half, r["s"]
+        i0, i1 = max(0, int((y - .3) / px)), min(h, int((y + .3) / px))
+        if i1 <= i0:
+            continue
+        d = np.hypot(u[i0:i1] - x, s[i0:i1] - y)
+        soot[i0:i1] = np.maximum(soot[i0:i1], smooth(.085, .042, d) * .8)
+        k = {"white": 1, "yellow": .85, "orange": .6, "red": .35, "dull": .15}.get(r["what"], 0)
+        warm[i0:i1] = np.maximum(warm[i0:i1], k * smooth(.15, .045, d))
+    d = np.minimum(np.abs(u - .454), np.minimum(np.abs(u - .04), np.abs(u - .86)))
+    line = np.exp(-d / .010) * np.clip(.75 + .3 * mid, 0, 1)
+    c = mix(c, V(.300, .135, .070), warm * .8)
+    c = mix(c, SOOT * 1.6, soot * (1 - warm * .6))
+    c = mix(c, EDGE, line * .8)
+    rough = .40 - .03 * mid + .02 * dust - .12 * line + .12 * soot
+    sl = slope(.0004 * fine + .0001 * dust, px) + A.slope("beat", 1.5, .55, .3) + A.slope("rub", 1.1, .6)
+    save(ME, "seam", c, rough, np.clip(.86 + .14 * line - .35 * soot, 0, 1), sl, (w * px, h * px), t)
+
+
+def sheets(t, z):
+    """The tiled skins: strap, scale, worn, bar, film."""
+    def tile(name, n, size, fn):
+        n //= z
+        A = Area(n, n, size / n)
+        f = [wrap(n, size, *q, i + 11 * len(name)) for i, q in enumerate(((size, size / 4, 1.5), (size / 2.5, size / 14, 1.5), (size / 9, size / 60, 1.25), (size / 40, max(size / 220, 2.2 * size / n), .9)))]
+        c, r, m, h, extra = fn(A, *f)
+        save(ME, name, np.clip(c, 0, 1), np.clip(r, .14, .9), m if np.ndim(m) == 0 else np.clip(m, 0, 1), slope(h, A.px, True) + extra, (size, size), t)
+
+    def scale(A, big, mid, fine, dust, tint=1.0, amp=.55):
+        bare = smooth(.8, 1.3, mid + .6 * fine + .2 * big)
+        c = mix(SCALE, GREY, np.clip(.45 + .2 * mid + .1 * dust, 0, 1)) * tint
+        c = mix(c, IRON, bare * .75)
+        rust = smooth(1.2, 2.4, -mid + .6 * fine) * .5
+        c = mix(c, RUST, rust)
+        return c, .48 - .13 * bare + .02 * dust + .2 * rust, np.clip(.62 + .36 * bare - .5 * rust, 0, 1), -.0007 * bare + .0002 * fine + .00007 * dust, A.slope("beat", 2.4 if A.w * A.px > 2 else 1.2, amp) + A.slope("rub", 1.2, .5)
+
+    tile("scale", 2048, 2.4, scale)
+    tile("strap", 1024, 1.2, lambda A, *f: scale(A, *f, tint=1.25, amp=.45))
+
+    def worn(A, big, mid, fine, dust):
+        old = np.clip(.40 + .24 * mid + .16 * fine, 0, 1)
+        return mix(V(.56, .555, .545), V(.205, .210, .222), old), .26 + .16 * old + .015 * dust, 1, .00012 * fine, A.slope("rub", .5, 1.3) + A.slope("beat", 1.0, .25)
+
+    tile("worn", 1024, 1.0, worn)
+
+    def bar(A, big, mid, fine, dust):
+        u, v = A.uv()
+        n = A.w
+        g = noise(n, n, A.px, .6, .010, .8, 77)
+        long = np.repeat(g[: n // 8], 8, 0)[:n]
+        dark = np.clip(.5 + .22 * long + .20 * mid, 0, 1)
+        return mix(V(.380, .385, .395), V(.105, .112, .128), dark), .30 + .16 * dark, .95, .00006 * long, A.slope("rub", .6, .9) + A.slope("beat", .6, .22)
+
+    tile("bar", 1024, .6, bar)
+
+    def film(A, big, mid, fine, dust):
+        c = mix(V(.150, .092, .058), V(.070, .056, .050), np.clip(.5 + .28 * mid + .10 * fine, 0, 1))
+        c = mix(c, V(.340, .270, .205), smooth(.7, 2.0, big + .4 * fine) * .65)
+        return c, .42 + .05 * mid + .02 * dust, np.clip(.72 - .12 * mid, 0, 1), .0004 * fine + .0001 * dust + .0012 * mid, A.slope("beat", 1.2, .60) + A.slope("rub", 1.2, .4)
+
+    tile("film", 1024, 1.2, film)
+
+
+def layers(t, z):
+    w, h, px = 1920 // z, 256 // z, .000625 * z
+    A = Area(w, h, px)
+    u, v = A.uv()
+    a, b = noise(h, w, px, .6, .06, 1.6, 301), noise(h, w, px, .10, .012, 1.3, 302)
+    y = v + .0030 * a + .0007 * b
+    k = np.round(y / .0052)
+    r = Y.rng(9).random(400)
+    deep = r[(k.astype(int) * 7) % 400]
+    q = np.abs(y / .0052 - k)
+    line = smooth(.30, .5, q) * (.25 + .75 * deep)
+    c = mix(V(.340, .342, .350), V(.120, .125, .138), np.clip(.35 + .5 * deep + .15 * a, 0, 1))
+    c = mix(c, SOOT, line * .8)
+    end = np.minimum(np.abs(v % .08 - .0), .08 - v % .08)
+    save(ME, "layers", c, .34 + .16 * line + .04 * b, 1 - .5 * line, slope(-.0009 * line + .0002 * b, px, True), (w * px, h * px), t)
+
+
+def floor(t, z):
+    n, tile, wd = 3072 // z, 3.6, .30
+    A = Area(n, n, tile / n)
+    u, v = A.uv()
+    row = (v / wd).astype(int) % 12
+    r = Y.rng(5).random((12, 6))
+    start = (r[row, 0] * tile + (row % 3) * .6)
+    x = (u - start) % tile
+    piece = (x > tile * (.42 + .16 * r[row, 1])).astype(int)
+    cut = np.minimum(np.minimum(x, tile - x), np.abs(x - tile * (.42 + .16 * r[row, 1])))
+    y = v - row * wd - wd / 2
+    seam_ = np.minimum(wd / 2 - np.abs(y), cut)
+    g = noise(n, n, A.px, 1.2, .10, 1.7, 401)
+    lng = gaussian_filter(np.repeat(noise(n, n // 6, A.px, .15, .02, 1.6, 402), 6, 1), (1, 3), mode="wrap")
+    kind = (r[row, 2 + piece] * 4).astype(int)
+    warp = .030 * g + .034 * lng
+    grain = np.sin(TAU * ((y + warp + .02 * r[row, 4]) / .0165 + piece * .4))
+    twist = np.sin(TAU * ((np.abs((y + .5 * wd) % .15 - .075) * .9 + x * .62 + .010 * g) / .026))
+    band = np.where(kind == 0, twist, grain)
+    fine = noise(n, n, A.px, .03, .004, .8, 404)
+    k = smooth(-.55, .55, band + .18 * fine)
+    tone = .82 + .36 * r[row, 3 + piece]
+    c = mix(V(.150, .156, .170), V(.430, .430, .432), k) * tone[..., None]
+    mist = noise(n, n, A.px, 1.8, .3, 1.5, 405)
+    c = mix(c, c * V(.80, .70, .58), smooth(.5, 2.0, mist) * .6)
+    joint = smooth(.0032, .0012, seam_)
+    edge = smooth(.011, .003, seam_) * (1 - joint)
+    c = mix(mix(c, V(.50, .50, .50), edge * .35), SOOT, joint * .9)
+    rough = .385 - .095 * k + .030 * mist + .5 * joint * .5
+    h = .00006 * k - .0022 * joint - .0008 * edge
+    s = slope(h, A.px, True) + A.slope("beat", 3.6, .07) + A.slope("rub", 1.2, .9)
+    s[..., 1] += (r[row, 5] - .5) * .010
+    save(ME, "floor", c, rough, 1 - .5 * joint, s, (tile, tile), t)
+    n = 512
+    A = Area(n, n, .92 / n)
+    m, f = noise(n, n, A.px, .5, .06, 1.5, 411), noise(n, n, A.px, .06, .008, 1.1, 412)
+    c = mix(V(.60, .595, .58), V(.30, .305, .315), np.clip(.4 + .2 * m + .1 * f, 0, 1))
+    save(ME, "spot", c, .24 + .05 * m, 1, A.slope("rub", .46, 1.2) + slope(.0001 * f, A.px), (.92, .92), t)
+
+
+def cells(w, h, px, n, seed):
+    p = Y.rng(seed).random((n, 2)) * [w * px, h * px]
+    x, y = np.meshgrid((np.arange(w) + .5) * px, (np.arange(h) + .5) * px)
+    d, i = cKDTree(p, boxsize=[w * px, h * px]).query(np.stack([x.ravel(), y.ravel()], 1), k=2)
+    return (d[:, 1] - d[:, 0]).reshape(h, w), d[:, 0].reshape(h, w), i[:, 0].reshape(h, w)
+
+
+def fires(t, z):
+    w, h, px = 1024, 512, .72 / 1024
+    gap, mid, i = cells(w, h, px, 170, 71)
+    a, b = noise(h, w, px, .3, .05, 1.4, 501), noise(h, w, px, .03, .004, 1.0, 502)
+    heat = Y.rng(72).random(170)[i]
+    ash = smooth(.004, .018, gap)
+    glow = (1 - ash) * .75 + ash * np.clip(.10 + .50 * heat ** 2 + .14 * a + .07 * b, 0, .7)
+    c = mix(V(.05, .03, .02), V(.32, .29, .27), ash * np.clip(.4 + .2 * a + .1 * b, 0, 1))
+    save(ME, "coals", c, .8, 0, slope(.012 * np.clip(gap, 0, .03) / .03 + .0004 * b, px, True), (.72, .36), t, glow=(np.clip(glow, 0, 1), V(16, 4.4, .95)))
+    n, px = 512, .8 / 512
+    gap, mid, i = cells(n, n, px, 46, 73)
+    a, b = noise(n, n, px, .5, .08, 1.4, 503), noise(n, n, px, .05, .008, 1.0, 504)
+    glow = np.clip(.62 + .16 * a + .06 * b - .30 * smooth(.012, .0, gap), .12, 1)
+    save(ME, "ember", mix(V(.5, .26, .12), V(.2, .09, .05), glow), .6, 0, slope(.0006 * b, px, True), (.8, .8), t, glow=(glow, V(13, 5.6, 1.75)))
+    for name, colour, levels in (("hotgold", V(22, 12.5, 4.2), (1, .62, .5, .4)), ("hotred", V(13, 3.1, .42), (1, .42, .12, .05))):
+        n = 64
+        a = noise(n, 4 * n, .1 / n, .06, .008, 1.2, len(name))
+        g = np.repeat(np.array(levels), n)[None] * (1 + .10 * a)
+        g = np.repeat(g[:n], 1, 0)
+        save(ME, name, np.broadcast_to(V(.12, .06, .045), (n, 4 * n, 3)), .6, .2, slope(.0003 * a, .1 / n, True), (.4, .1), t, glow=(np.clip(g, 0, 1), colour))
+    flat(ME, "cold", (.6, .7, .8), t, glow=(7.0, 9.6, 13.0))
+    flat(ME, "lampglow", (1, .8, .6), t, glow=(34, 26, 17))
+    flat(ME, "standin", (.20, .19, .18), t, metal=1, rough=.4)
+
+
+def fence(t, z):
+    w, h, px = 512, 1024, .4 / 512
+    A = Area(w, h, px)
+    u, v = A.uv()
+    f = noise(h, w, px, .2, .02, 1.3, 601)
+    P, wd = .2, .0135
+    d1 = np.abs(((u + v) / P + .5) % 1 - .5) * P / math.sqrt(2)
+    d2 = np.abs(((u - v) / P + .5) % 1 - .5) * P / math.sqrt(2)
+    a, b = d1 < wd, d2 < wd
+    over = np.where((np.floor((u + v) / P + .5) + np.floor((u - v) / P + .5)) % 2 < 1, a, ~b & a)
+    x, y = (u / P + .5) % 1 - .5, (v / P + .5) % 1 - .5
+    x2, y2 = (u / P) % 1 - .5, (v / P) % 1 - .5
+    r = np.minimum(np.hypot(x, y), np.hypot(x2, y2)) * P
+    dome = np.sqrt(np.maximum(0, 1 - (r / .0125) ** 2))
+    frame = (v < .03) | (v > .8 - .03)
+    e = np.where(over, wd - d1, np.where(b, wd - d2, 0))
+    edge = smooth(.0035, .0008, e) * (a | b)
+    hgt = np.where(over, .003, 0) + .0065 * dome + np.where(frame, .003, 0) - .0015 * edge
+    show = np.clip(np.maximum(dome * .8, edge * .7) + .08 * f, 0, 1)
+    c = mix(GREY * (1 + .15 * f)[..., None], EDGE, show)
+    save(ME, "fence", c, .44 - .15 * show, .75 + .25 * show, slope(hgt, px, True) + A.slope("rub", .4, .8), (.4, .8), t, cut=(a | b | frame).astype(np.float32))
+
+
+def everything(z=1, *what):
+    t = {}
+    if what:
+        from paint import table
+        t = table(ME)
+    for f in what or ("sheets", "layers", "floor", "fires", "fence", "seam", "hem", "cap", "wall"):
+        a = time.time()
+        globals()[f](t, z)
+        print(f, round(time.time() - a, 1), "s", flush=True)
+
+
+if __name__ == "__main__":
+    everything(int(sys.argv[1]) if len(sys.argv) > 1 else 1, *sys.argv[2:])

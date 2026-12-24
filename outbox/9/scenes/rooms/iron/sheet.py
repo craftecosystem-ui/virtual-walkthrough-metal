@@ -7,7 +7,7 @@ import numpy as np
 import layout as Y
 from form import Wall
 
-F = Wall("iron", cap=6.5)
+F = Wall("iron", **Y.WALL)
 K, HERE = 34.0, Path(__file__).resolve().parent
 W, H = 53.2 * K + 160, 1290
 g = []

@@ -1,12 +1,13 @@
 """Where every sheet, rivet and hole of the Iron Bell lies. Used by the drawing, the shapes and the skins, so that they cannot differ.
 
-x runs round the wall (F.along: metres at radius 1), s runs up the wall in metres from the lip, k counts the four walls.
+x runs round the wall (F.along: metres at radius 1), s runs up the wall in metres from the lip, k counts the four walls; walls 2 and 3, behind the visitor, are cut alike and share one picture.
 Wall 0 lies between the open seam (315 deg) and the hot seam (45 deg), wall 2 between the two doors (135, 225).
 """
 import math
 
 import numpy as np
 
+WALL = dict(cap=6.5, cusps=(0, 90, 180, 270))
 TAU = 2 * math.pi
 COURSE = (0.0, 1.05, 2.42, 3.95, 5.62, 7.42, 9.62)
 FACE = (8, 5, 5, 4, 4, 3, 3)
@@ -27,6 +28,7 @@ def course(F):
 
 def cuts(k, c):
     """Fractions of wall k where the sheets of course c meet; staggered, never quite even."""
+    k = min(k, 2)
     n = FACE[c]
     if c and (c + k) % 2:
         e = np.r_[0, (np.arange(n) + .5) / n, 1]
@@ -45,7 +47,7 @@ def wave(seed, t):
 def low_edge(F, k, c, x):
     """Height s of the lower edge of course c, as cut by hand."""
     b = course(F)[c]
-    return np.zeros_like(np.asarray(x, float)) if c == 0 else b - LAP + wave(10 * k + c, np.asarray(x) * F.ref)
+    return np.zeros_like(np.asarray(x, float)) if c == 0 else b - LAP + wave(10 * min(k, 2) + c, np.asarray(x) * F.ref)
 
 
 def walls(F):
@@ -84,21 +86,22 @@ def rows(F):
     out = []
     b = course(F)
     for k, (a0, x0, q) in enumerate(walls(F)):
+        same = min(k, 2)
         for c in range(0, len(COURSE)):
             s = .13 if c == 0 else b[c] - LAP * .45
             y = float(F.y_of_s(s))
             wide = q * float(F.r(y))
             pitch = (.235, .235, .27, .29, .31, .33, .36)[c]
             n = int(round((wide - 2 * BAND - .10) / pitch))
-            r = rng(41, k, c)
+            r = rng(41, same, c)
             for i in range(n):
                 m = BAND + .05 + (i + .5) * (wide - 2 * BAND - .10) / n + r.uniform(-.018, .018)
-                hole = c >= 2 and (i + 2 * c + k) % 5 == 2
+                hole = c >= 2 and (i + 2 * c + same) % 5 == 2
                 out.append(dict(k=k, c=c, f=m / wide, s=s + r.uniform(-.010, .010), hole=hole, r=float(r.uniform(.022, .028)), turn=float(r.uniform(0, TAU)), lean=r.uniform(-.12, .12, 2).tolist()))
         for c in range(1, len(COURSE)):
             for f in cuts(k, c)[1:-1]:
                 lo, hi = b[c] + .10, (b[c + 1] - LAP - .08)
-                r = rng(43, k, c, int(f * 1e4))
+                r = rng(43, same, c, int(f * 1e4))
                 n = max(2, int(round((hi - lo) / .30)))
                 for i in range(n):
                     s = lo + (i + .5) * (hi - lo) / n
