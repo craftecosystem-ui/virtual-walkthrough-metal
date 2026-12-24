@@ -1,5 +1,7 @@
 # The shared tools
 
+**The crown of a bell is shut by the tool.** `Hall.finish` closes the small opening the shell leaves at the top with a lid and hangs a plain boss under it; a hidden band behind the joint of wall and cap covers the hairlines there. Give `"lid"` the tolerance .002 in `near`. To hang your own, set `H.crown = my_function` before `H.finish`; it is called in place of the boss, and the lid stays. `room-check.mjs` looks at the whole shell from inside and turns red when the sky is seen through it anywhere; the run on GitHub turns red too, with its pictures kept. `shell_test.py` proves the check on one shut and one open bell.
+
 One copy for every room, kept by the maker of the Copper Bell. It comes from `scenes/bells2/make` (the present tool: lamps are data, not code) with the tile maker written anew, because the old tiles are not in git. All paths hang on one setting, `METAL_OUT`, the working folder (default `rooms/_work`, never in git). Places and sizes come only from `design/plan.json` and `design/works.json`.
 
 ## Your room
@@ -18,7 +20,7 @@ Commit a changed `job.json` in your room and push `rooms/9-<name>`. The workflow
     gh run list --branch rooms/9-<name> --limit 1
     gh run download <run> --dir <folder outside git>
 
-A new push stops your older run. A `job.json` that is the same as on `rooms/9` is left alone. An empty picture or a script that fails turns the run red; a check that does not hold is written down but does not stop the pictures.
+A new push stops your older run. A `job.json` that is the same as on `rooms/9` is left alone. An empty picture or a script that fails turns the run red; any other check that does not hold is written down but does not stop the pictures.
 
     {"room": "copper", "web": true, "samples": 24,
      "bake": {"samples": 16, "size": 1024},

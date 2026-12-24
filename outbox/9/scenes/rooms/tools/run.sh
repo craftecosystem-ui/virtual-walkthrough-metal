@@ -64,6 +64,7 @@ build() {
   python3 -m pip install -q -r "$TOOLS/requirements.txt"
   (cd "$TOOLS" && npm ci --ignore-scripts --no-audit --no-fund)
   python3 "$TOOLS/count.py"
+  (cd "$TOOLS" && python3 shell_test.py copper | tail -2)
   local r d ready=0
   for r in $ROOMS; do
     d=$OUT/$r
@@ -89,6 +90,10 @@ draw() {
   rm -f "$METAL_OUT"/renders/*.png
   METAL_DO=shots blend "$ROOM" 2>&1 | tee "$d/draw-${p%/*}.txt"
   cp "$METAL_OUT"/renders/*.png "$d/"
+  if grep "the sky is seen" "$METAL_OUT/rooms/$ROOM/check.txt"; then
+    echo "the pictures are kept, but the shell is open: red"
+    exit 1
+  fi
 }
 
 case "${1:-}" in
