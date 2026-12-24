@@ -77,7 +77,7 @@ class Hall:
         top(q, "lid", skin, end + .16, y, self.C, n=48, up=-1)
         for k in range(4):
             y = np.linspace(F.y1 - .12, F.y1 + .12, 5)
-            a = np.linspace(TAU / 4 * k - .01, TAU / 4 * (k + 1) + .01, 49)
+            a = np.linspace(TAU / 4 * k, TAU / 4 * (k + 1), 49)
             A, Y, P = F.grid(a, y, np.full((5, 49), -self.band))
             q.add("lid", skin, P, self.inward(P), np.stack([(F.along(A) - F.along(np.array(a[0]))) * F.ref, F.q(Y) * F.ref], -1), faces(5, 49))
         if self.crown:
