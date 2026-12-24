@@ -194,7 +194,7 @@ def spout(p, n, aim, r, tall, flare=2.0, sides=8, shallow=False):
     q.add("holes", "worn", out, H_normals(out, d), np.stack([np.stack([arc(r * 1.3), np.full(sides + 1, v)], 1) for v in np.r_[0, np.cumsum(np.linalg.norm(np.diff(out[:, 0], axis=0), axis=1))]]), faces(3, sides + 1), L=np.stack([polar(v) for v in (.050, .044, .038)]), chart="heads")
     rim = np.stack([out[2], ring(r, tall)])
     q.add("holes", "worn", rim, np.broadcast_to(z, rim.shape), np.stack([np.stack([arc(r * 1.1), np.full(sides + 1, v)], 1) for v in (0, r * .16)]), faces(2, sides + 1), L=np.stack([polar(.038), polar(.033)]), chart="heads")
-    back = .012 if shallow else .004
+    back = .017 if shallow else .004
     inn = np.stack([ring(r, tall), ring(r, back)])
     q.add("holes", "scale", inn, np.broadcast_to(-d, inn.shape), np.stack([np.stack([arc(r), np.full(sides + 1, v)], 1) for v in (0, tall)]), faces(2, sides + 1), L=np.stack([polar(.033), polar(.024)]), chart="heads")
     disc = np.concatenate([[p + z * (back + .001)], ring(r, back + .001)[:-1]])
