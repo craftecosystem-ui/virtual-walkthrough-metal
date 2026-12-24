@@ -59,6 +59,15 @@ class Market(Ring):
                 self.add("blue", swept(side, p, np.linspace(.1, side.L, 3)), "plinth", .6)
             for y in (1.62, 2.12):
                 self.add("blue", slab(side, .75, side.L - .1, y, y + .028, 0, .24, 2), "side shelves", .7)
+                # weights in a row, each half as heavy as the last
+                kind = (seven + (q > 0) + (y > 2)) % 3
+                x, z = .92, .060
+                for i in range(6 if kind < 2 else 0):
+                    p = side.put(np.array(x), y + .028, np.array(.12))
+                    w = [(z * .86, 0), (z, z * .25), (z * .92, z * 1.35), (z * .34, z * 1.62), (z * .34, z * 1.85), (z * .50, z * 2.05), (z * .30, z * 2.35), (0, z * 2.40)] if kind == 0 else [(z, 0), (z, z * .85), (0, z * .85)]
+                    self.add("brass" if kind == 0 else "steel", turned(w, 9, tuple(p), size=z), "weights", .5)
+                    x += z * 1.75 + .055
+                    z *= .82
         # counter with drawers
         x0, x1 = .14, L - .14
         self.add("drawers", swept(back, np.array([(.62, .10), (.62, .90)]), np.linspace(x0, x1, 7), v0=0), "drawers", 1)
@@ -194,7 +203,12 @@ class Market(Ring):
         light = np.array([(c - w / 2, 2.86), (c - w / 2, 3.52), (c + w / 2, 3.52), (c + w / 2, 2.86)])
         loop = np.array([(0, -.02), (c - w / 2, -.02), (c - w / 2, h), (c + w / 2, h), (c + w / 2, -.02), (L, -.02), (L, 4.55), (0, 4.55)])
         self.add("cream", flat(line, [loop, light], step=.4), "shop wall")
-        self.add("leaf", swept(line, np.array([(-.12, -.02), (-.12, h + .02)]), np.linspace(c - w / 2 - .01, c + w / 2 + .01, 7)), "shop door", 1)
+        kind = ("leaf", "slats", "leaf", "grille")[(k // 2 + (2 if s < 0 else 0)) % 4]
+        self.add({"grille": "lattice"}.get(kind, kind), swept(line, np.array([(-.12, -.02), (-.12, h + .02)]), np.linspace(c - w / 2 - .01, c + w / 2 + .01, 7)), "shop door", 1)
+        if kind != "leaf":
+            for x in (-w / 2 + .03, 0, w / 2 - .03):
+                self.add("blue", slab(line, c + x - .045, c + x + .045, -.02, h + .01, -.13, -.075, 2, ("front", "left", "right")), "door posts", .6)
+            self.add("steel", slab(line, c - w / 2, c + w / 2, .02, .14, -.13, -.07, 7, ("front", "top")), "door posts", .6)
         self.add("lattice", swept(line, np.array([(-.08, 2.84), (-.08, 3.54)]), np.linspace(c - w / 2 - .01, c + w / 2 + .01, 7)), "fan light", .8)
         for o in (door, light):
             self.add("blue", reveal(line, np.concatenate([o, o[:1]]) if o is light else o, .01, -.13), "reveal", .5)
