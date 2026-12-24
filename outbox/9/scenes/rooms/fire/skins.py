@@ -1,0 +1,328 @@
+"""The skins of the level. Every one is a tile in metres that closes on itself."""
+import math
+
+import numpy as np
+from scipy.ndimage import distance_transform_edt, gaussian_filter
+from scipy.spatial import cKDTree
+
+import layout  # noqa: F401
+from paint import F0, V, flat, mix, save, smooth
+from tiles import cloud, dents
+
+ME = "fire"
+lin = lambda *c: V(*[(v / 255 / 12.92) if v / 255 < .04045 else ((v / 255 + .055) / 1.055) ** 2.4 for v in c])
+wrap = lambda a, s: gaussian_filter(a, s, mode="wrap")
+
+
+def slope(h, px, py=None):
+    gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) / (2 * px)
+    gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) / (2 * (py or px))
+    return np.stack([gx, gy], -1).astype(np.float32)
+
+
+def bricks(t, name, wide=2.0, n=2048, long=.25, tall=.0833, joint=.010, tones=(), mortar=(120, 104, 88), soot=0.0, worn=.5, seed=1, glaze=0.0):
+    """Hand-made bricks in running bond with headers every fourth course: none like its neighbour."""
+    rng = np.random.default_rng(seed)
+    px = wide / n
+    rows, y = round(wide / tall), (np.arange(n) + .5) * px
+    x = (np.arange(n) + .5) * px
+    X, Y = np.meshgrid(x, y)
+    big, mid, fine = cloud(n, 1.6, seed + 1), cloud(n, 1.2, seed + 2, 6), cloud(n, .7, seed + 3, 30)
+    wob = (cloud(n, 1.5, seed + 4, 4) - .5) * .007
+    r = np.floor((Y + wob) / tall).astype(int) % rows
+    head = r % 4 == 3
+    L = np.where(head, long / 2, long)
+    k = X + wob + (r % 2) * long / 2 + np.where(head, long / 4, 0)
+    c = np.floor(k / L).astype(int) % np.where(head, round(2 * wide / long), round(wide / long))
+    u, v = (k / L % 1) * L, ((Y + wob) / tall % 1) * tall
+    ident = (r * 131 + c * 17 + head * 7) % 4096
+    a, b, tilt = rng.random(4096)[ident], rng.random(4096)[ident], rng.normal(0, .022, (4096, 2))[ident]
+    d = np.minimum(np.minimum(u, L - u), np.minimum(v, tall - v)) - joint / 2 - (mid - .5) * .004 - (b > .86) * np.maximum(0, (fine - .55)) * .05
+    face = smooth(0, .006, d)
+    h = face * (.007 + .003 * (a - .5)) + face * ((u - L / 2) * tilt[..., 0] + (v - tall / 2) * tilt[..., 1]) + .0012 * (fine - .5) + .0022 * (mid - .5)
+    pit = smooth(.80, .93, cloud(n, .9, seed + 5, 20, 220))
+    h -= pit * .0022 * face
+    T = np.array([lin(*q) for q in tones])
+    f = a * (len(T) - 1)
+    i = np.minimum(f.astype(int), len(T) - 2)
+    col = T[i] + (T[i + 1] - T[i]) * (f - i)[..., None]
+    col = col * (.78 + .44 * mid)[..., None] * (1 - .35 * pit)[..., None]
+    burnt = (b < .13)[..., None]
+    col = np.where(burnt, col * .45 + lin(46, 42, 48) * .35, col)
+    col = mix(lin(*mortar) * (.7 + .5 * fine)[..., None], col, face)
+    s = np.clip(soot + .55 * (big - .5) * (soot > 0), 0, .93)
+    col = mix(col, V(.012, .0105, .0095) * (.8 + .5 * mid)[..., None], s)
+    rough = np.clip(.86 - .10 * a * face + .06 * (fine - .5) - glaze * smooth(.5, .8, big) * .5 - .16 * s, .25, .97)
+    save(ME, name, col.astype(np.float32), rough, 0, slope(wrap(h, .7), px), wide, t)
+
+
+def plates(t, name="plate", n=2048, wide=2.68, tall=1.34):
+    """Two cast floor plates: raised lozenges worn flat in the middle, a chipped rim, scale and rust in the hollows."""
+    m = n // 2
+    px = wide / n
+    X, Y = np.meshgrid((np.arange(n) + .5) * px, (np.arange(m) + .5) * px)
+    N = lambda b, s, lo=1, hi=None: cloud(n, b, s, lo, hi)[:m]
+    # clouds close over n x n; the half closes only sideways, so mix it with itself turned over
+    ramp = np.clip((np.arange(m) + .5) / m * 4 - 0, 0, 1)[:, None]
+    C = lambda b, s, lo=1, hi=None: (lambda q: q[:m] * ramp + q[m:] * (1 - ramp))(cloud(n, b, s, lo, hi))
+    big, mid, fine = C(1.6, 31, 2), C(1.2, 32, 8), C(.8, 33, 40)
+    w = wide / 2
+    u, v, k = X % w, Y, (X // w).astype(int)
+    d = np.minimum(np.minimum(u, w - u), np.minimum(v, tall - v)) - .004 - np.maximum(0, mid - .72) * .02
+    edge = smooth(0, .005, d)
+    g = .067
+    i, j = np.floor(u / g), np.floor(v / g)
+    p, q = u / g - i - .5, v / g - j - .5
+    s = np.where((i + j) % 2 == 0, 1, -1)
+    a, b = (p + s * q) * .7071, (p - s * q) * .7071
+    loz = 1 - np.sqrt((a / .50) ** 2 + (b / .13) ** 2)
+    inner = smooth(.05, .07, d)
+    foot = np.clip(.30 + .9 * (1 - np.abs(v / tall - .5) * 2) * (.45 + .9 * big), 0, 1)
+    bump = smooth(0, .35, loz) * inner * (1 - .62 * foot)
+    bolt = np.minimum.reduce([np.hypot(u - x, v - y) for x in (.10, w - .10) for y in (.10, tall - .10)])
+    flatb = smooth(.034, .037, bolt)
+    h = edge * .005 + bump * .0034 * flatb + (1 - smooth(.021, .024, bolt)) * .0030 - (np.abs(bolt - .029) < .004) * .002 + .0007 * (fine - .5) + .0016 * (mid - .5)
+    polish = np.clip(foot * smooth(.2, .9, bump + .25 * inner) * .9 + (foot * .35), 0, 1) * edge
+    rust = smooth(.55, .85, mid * .6 + big * .4) * (1 - foot * .85)
+    col = mix(V(.052, .050, .050), V(.25, .245, .24), polish)
+    col = mix(col, lin(98, 58, 36), rust * .62)
+    col = col * (.86 + .22 * (k == 1) + .2 * (fine - .5))[..., None]
+    col = mix(lin(24, 20, 18), col, edge)
+    dust = smooth(.6, .9, big) * (1 - foot) * .35
+    col = mix(col, lin(120, 98, 72), dust)
+    save(ME, name, col, np.clip(.60 - .30 * polish + .22 * rust + .12 * dust + .10 * (fine - .5), .20, .95), np.clip(.92 - .75 * rust - .8 * dust, 0, 1) * edge, slope(wrap(h, .7), px), (wide, tall), t)
+
+
+def iron(t, name, tile=1.2, n=1024, base=(.050, .050, .054), light=(.13, .128, .126), rust=.25, rough=(.42, .20), rivets=None, seed=50, dent=.35, metal=.85, scale=1.0):
+    """Forged or rolled iron: scale in patches, blows, a breath of rust where water stood."""
+    px = tile / n
+    big, mid, fine = cloud(n, 1.5, seed), cloud(n, 1.1, seed + 1, 8), cloud(n, .7, seed + 2, 40)
+    sx, sy, hh = dents(n, 16, tile, .5, seed + 3)
+    flake = smooth(.52, .56, mid) * scale
+    h = flake * .0006 + .0005 * (fine - .5)
+    s = slope(wrap(h, .7), px) + np.stack([sx, sy], -1) * dent
+    r = smooth(.62, .92, big * .55 + mid * .45) * rust * 2
+    if rivets:
+        X, Y = np.meshgrid((np.arange(n) + .5) * px, (np.arange(n) + .5) * px)
+        step, lines, rad = rivets
+        q = np.full((n, n), 9.0)
+        for y in lines:
+            q = np.minimum(q, np.hypot((X + step / 2) % step - step / 2, (Y - y + tile / 2) % tile - tile / 2))
+        dome = np.sqrt(np.maximum(0, 1 - (q / rad) ** 2)) * rad * .62
+        s = s * (q > rad)[..., None] + slope(wrap(dome, .8), px)
+        r = np.maximum(r, smooth(rad * 1.7, rad, q) * (q > rad) * .5 * mid)
+    col = mix(V(*base), V(*light), np.clip(.25 * fine + .75 * (1 - flake) * mid, 0, 1))
+    col = mix(col, lin(104, 56, 32) * (.6 + .7 * fine)[..., None], np.clip(r, 0, .8))
+    save(ME, name, col, np.clip(rough[0] + rough[1] * mid + .25 * r, .12, .95), np.clip(metal - r, 0, 1), s, tile, t)
+
+
+def castplate(t, n=1024, tile=1.0):
+    """Cast wall plate with a sunk field, a bead and a bolt at every corner."""
+    px = tile / n
+    X, Y = np.meshgrid((np.arange(n) + .5) * px, (np.arange(n) + .5) * px)
+    d = np.minimum(np.minimum(X, tile - X), np.minimum(Y, tile - Y))
+    mid, fine, big = cloud(n, 1.2, 71, 6), cloud(n, .7, 72, 50), cloud(n, 1.6, 73)
+    h = smooth(.002, .006, d) * .008 - smooth(.085, .10, d) * .010 + np.sqrt(np.maximum(0, 1 - ((d - .125) / .010) ** 2)) * .008
+    b = np.minimum.reduce([np.hypot(X - x, Y - y) for x in (.045, tile - .045) for y in (.045, tile - .045, tile / 2)])
+    h += np.sqrt(np.maximum(0, 1 - (b / .017) ** 2)) * .011
+    c = np.hypot(X - tile / 2, Y - tile / 2)
+    for r in (.20, .235):
+        h += np.sqrt(np.maximum(0, 1 - ((c - r) / .009) ** 2)) * .006
+    th = np.arctan2(Y - tile / 2, X - tile / 2)
+    pet = .16 * np.abs(np.cos(3 * th)) ** .6
+    h += smooth(0, .03, pet - c) * .010 * (c > .03) + np.sqrt(np.maximum(0, 1 - (c / .034) ** 2)) * .016
+    h += .0008 * (fine - .5) + .0010 * (mid - .5)
+    r = smooth(.5, .85, .5 * mid + .5 * big)
+    hi = smooth(-.001, .010, h)
+    col = mix(V(.034, .033, .035), V(.115, .112, .110), hi * .8)
+    col = mix(col, lin(96, 55, 34), r * .42)
+    save(ME, "castplate", col, .56 - .16 * hi + .2 * r, np.clip(.85 - r * .7, 0, 1), slope(wrap(h, .8), px), tile, t)
+
+
+def sand(t, n=2048, tile=2.5):
+    """Moulding sand: tamped, raked in places, trodden, dark with burnt oil."""
+    px = tile / n
+    big, mid, fine = cloud(n, 1.6, 81), cloud(n, 1.2, 82, 6), cloud(n, .35, 83, 90)
+    x = np.arange(n) / n * 2 * np.pi
+    X, Y = np.meshgrid(x, x)
+    rake = np.sin(42 * X + 5 * np.sin(Y) + 3 * (mid - .5)) * smooth(.45, .75, big)
+    rng = np.random.default_rng(8)
+    tread = np.zeros((n, n), np.float32)
+    yy, xx = np.meshgrid(np.arange(n) * px, np.arange(n) * px, indexing="ij")
+    for i in range(9):
+        cx, cy, a = *rng.uniform(0, tile, 2), rng.uniform(0, 6.28)
+        dx, dy = (xx - cx + tile / 2) % tile - tile / 2, (yy - cy + tile / 2) % tile - tile / 2
+        p, q = dx * math.cos(a) + dy * math.sin(a), -dx * math.sin(a) + dy * math.cos(a)
+        w = .046 - .012 * np.exp(-((p + .02) / .04) ** 2)
+        tread = np.maximum(tread, smooth(1.05, .80, np.sqrt((p / .135) ** 2 + (q / w) ** 2)))
+    h = .010 * (mid - .5) + .0045 * rake * (1 - tread) + .0022 * (fine - .5) - .007 * tread + .012 * (big - .5)
+    col = mix(lin(116, 92, 64), lin(164, 134, 94), mid)
+    col = mix(col, lin(58, 47, 38), smooth(.35, .9, 1 - big) * .75)
+    col = col * (.8 + .4 * fine)[..., None] * (1 - .25 * tread)[..., None]
+    save(ME, "sand", col, .93 - .05 * fine, 0, slope(wrap(h, .8), px), tile, t)
+
+
+def loam(t, name="loam", n=1024, tile=1.0, a=(118, 82, 55), b=(168, 126, 86), seed=90, f=1.0):
+    px = tile / n
+    mid, fine, big = cloud(n, 1.2, seed, 4), cloud(n, .6, seed + 1, 40), cloud(n, 1.6, seed + 2)
+    q = np.random.default_rng(seed).random((70, 2)) * tile
+    X, Y = np.meshgrid((np.arange(n) + .5) * px, (np.arange(n) + .5) * px)
+    dd, _ = cKDTree(q, boxsize=tile).query(np.stack([X.ravel(), Y.ravel()], 1), k=2)
+    crack = (dd[:, 1] - dd[:, 0]).reshape(n, n) + (mid - .5) * .02
+    c = smooth(.0045, .001, crack) * smooth(.45, .6, big) * f
+    h = .006 * (mid - .5) + .0010 * (fine - .5) - .003 * c
+    col = mix(lin(*a), lin(*b), mid) * (.85 + .3 * fine)[..., None] * (1 - .7 * c)[..., None]
+    col = mix(col, V(.02, .017, .015), smooth(.6, 1, big) * .5)
+    save(ME, name, col, .90, 0, slope(wrap(h, .8), px), tile, t)
+
+
+def cells(n, tile, count, seed):
+    rng = np.random.default_rng(seed)
+    q = rng.random((count, 2)) * tile
+    x = (np.arange(n) + .5) / n * tile
+    X, Y = np.meshgrid(x, x)
+    wx, wy = (cloud(n, 1.4, seed + 1, 3) - .5) * .06 * tile / 3, (cloud(n, 1.4, seed + 2, 3) - .5) * .06 * tile / 3
+    d, i = cKDTree(q, boxsize=tile).query(np.stack([(X + wx).ravel() % tile, (Y + wy).ravel() % tile], 1), k=2)
+    return d.reshape(n, n, 2), i[:, 0].reshape(n, n), rng.random((count, 3))
+
+
+def ember(t, n=2048, tile=3.0, count=620):
+    """A bed of charcoal: grey ash on top, red between, yellow in the deepest gaps."""
+    px = tile / n
+    d, i, tag = cells(n, tile, count, 101)
+    gap = d[..., 1] - d[..., 0]
+    big, mid, fine = cloud(n, 1.5, 104), cloud(n, 1.1, 105, 10), cloud(n, .7, 106, 50)
+    a = tag[i]
+    lump = smooth(0, .055, gap)
+    h = .034 * np.sqrt(np.clip(lump, 0, 1)) + .010 * a[..., 0] + .004 * (mid - .5) + .0012 * (fine - .5)
+    hot = smooth(.030, .004, gap + (mid - .5) * .012) * (.45 + .55 * smooth(.25, .75, big))
+    hot = np.maximum(hot, .42 * (a[..., 1] > .66) * smooth(.25, .7, mid) * (.4 + .6 * big))
+    hot = np.maximum(hot, .10 * smooth(.3, .8, big) * (.6 + .4 * fine))
+    ash = smooth(.45, .8, mid) * lump * (a[..., 2] > .3)
+    col = mix(V(.013, .012, .012), V(.30, .285, .27), ash * .75)
+    save(ME, "ember", col, .85, 0, slope(wrap(h, 1), px), tile, t, glow=(np.clip(hot, 0, 1) ** 1.6, V(1.0, .345, .080) * 26))
+
+
+def molten(t, n=1024, tile=1.2):
+    """Metal in a runner: bright skin, darker rafts of dross drifting on it."""
+    px = tile / n
+    d, i, tag = cells(n, tile, 90, 111)
+    gap = d[..., 1] - d[..., 0]
+    mid, fine, big = cloud(n, 1.3, 112, 3), cloud(n, .9, 113, 25), cloud(n, 1.6, 114, 2)
+    raft = smooth(.008, .024, gap) * (tag[i][..., 0] > .52) * smooth(.3, .5, mid)
+    g = .74 + .26 * mid - .10 * fine
+    g = g * (1 - raft * (.72 + .2 * fine))
+    h = .006 * raft + .002 * (mid - .5)
+    save(ME, "molten", mix(V(.30, .16, .07), V(.03, .026, .025), raft), .30 + .5 * raft, 0, slope(wrap(h, 1), px), tile, t, glow=(np.clip(g, 0, 1), V(1.0, .47, .125) * 30))
+
+
+def charcoal(t, n=512, tile=.6):
+    px = tile / n
+    mid, fine = cloud(n, 1.1, 121, 3), cloud(n, .6, 122, 20)
+    g = np.abs(np.sin(np.arange(n) / n * 2 * np.pi * 34 + 0))[None] * .5
+    h = .003 * mid + .0008 * fine + .0008 * g
+    ash = smooth(.55, .85, mid)
+    glow = smooth(.80, .97, cloud(n, 1.3, 123, 3)) * (1 - ash) * .8
+    save(ME, "charcoal", mix(V(.012, .0115, .012), V(.22, .21, .20), ash * .7), .62 + .25 * ash, 0, slope(wrap(h, .7), px), tile, t, glow=(glow, V(1.0, .30, .06) * 7))
+
+
+def slag(t, n=512, tile=.8):
+    px = tile / n
+    d, i, tag = cells(n, tile, 60, 131)
+    mid, fine = cloud(n, 1.2, 132, 4), cloud(n, .7, 133, 30)
+    hole = smooth(.035, .015, d[..., 0]) * (tag[i][..., 0] > .55)
+    h = .006 * mid - .008 * hole + .0006 * fine
+    col = mix(V(.020, .021, .026), lin(74, 66, 62), mid) + (tag[i][..., 1:2] * V(.012, .018, .030))
+    save(ME, "slag", col * (1 - .6 * hole)[..., None], .22 + .45 * mid, .05, slope(wrap(h, .8), px), tile, t)
+
+
+def wood(t, name, a, b, n=1024, tile=1.0, seed=141, burn=.3):
+    """Planks along v... grain runs along u; joints every 14 cm."""
+    px = tile / n
+    rng = np.random.default_rng(seed)
+    y = (np.arange(n) + .5) * px
+    k = np.floor(y / (tile / 7)).astype(int)
+    off = rng.integers(0, n, 7)[k]
+    g = gaussian_filter(rng.standard_normal((n, n)), (1.0, 60), mode="wrap")
+    g2 = gaussian_filter(rng.standard_normal((n, n)), (6, 160), mode="wrap")
+    g, g2 = g / g.std(), g2 / g2.std()
+    r = np.arange(n)
+    take = lambda q: np.stack([np.roll(q[i], off[i]) for i in r])
+    g, g2 = take(g), take(g2)
+    v = y % (tile / 7)
+    gap = smooth(.0035, .001, np.minimum(v, tile / 7 - v))[:, None]
+    big = cloud(n, 1.5, seed + 3)
+    tone = rng.random(7)[k][:, None]
+    m = np.clip(.5 + .16 * g + .2 * g2 + .35 * (tone - .5), 0, 1)
+    col = mix(lin(*a), lin(*b), m)
+    col = mix(col, V(.012, .010, .009), np.clip(smooth(.55, .95, big) * burn * 2, 0, .9))
+    col = col * (1 - .85 * gap)[..., None]
+    h = .0011 * g + .0008 * g2 - .004 * gap
+    save(ME, name, col, np.clip(.62 + .08 * g - .1 * m, .3, .95), 0, slope(wrap(h, .7), px), tile, t)
+
+
+def metalware(t, name, metal, old, rough=(.20, .24), blows=.6, tile=.6, n=1024, across=26, seed=161, age=(.45, .95)):
+    px = tile / n
+    sx, sy, h = dents(n, across, tile, .30, seed)
+    mid, fine, big = cloud(n, 1.2, seed + 1, 3), cloud(n, .8, seed + 2, 30), cloud(n, 1.6, seed + 4)
+    m = smooth(*age, .6 * big + .4 * mid)
+    c = V(*(F0[metal] if isinstance(metal, str) else metal))
+    save(ME, name, mix(c * (.82 + .18 * fine)[..., None], V(*old), m), rough[0] + rough[1] * m + .06 * fine, 1 - .25 * m, np.stack([sx, sy], -1) * blows + slope(wrap(.00012 * fine, .7), px), tile, t)
+
+
+def plain(t, name, col, rough, n=512, tile=.6, seed=181, deep=.002, metal=0, dark=.5):
+    px = tile / n
+    mid, fine = cloud(n, 1.2, seed, 3), cloud(n, .7, seed + 1, 24)
+    save(ME, name, lin(*col) * (dark + (1.5 - dark) * (.7 * mid + .3 * fine))[..., None], np.clip(rough + .16 * (mid - .5), .05, .97), metal, slope(wrap(deep * (.7 * mid + .3 * fine), .8), px), tile, t)
+
+
+def cloth(t, n=512, tile=.5):
+    px = tile / n
+    x = np.arange(n) / n * 2 * np.pi * 110
+    weave = np.sin(x)[None] * np.sin(x)[:, None]
+    mid = cloud(n, 1.3, 191, 2)
+    burn = smooth(.72, .9, cloud(n, 1.0, 192, 5))
+    save(ME, "cloth", mix(lin(150, 132, 104) * (.6 + .5 * mid)[..., None], V(.02, .014, .010), burn * .8), .92, 0, slope(.0005 * weave + .006 * wrap(mid, 3), px), tile, t)
+
+
+def all_skins():
+    t = {}
+    red = [(96, 44, 32), (128, 60, 40), (150, 76, 48), (112, 52, 38), (166, 92, 60), (84, 44, 38)]
+    bricks(t, "brick", tones=red, soot=.26, seed=1)
+    bricks(t, "sootbrick", tones=[(92, 56, 44), (112, 68, 50), (80, 52, 44), (104, 66, 52)], mortar=(84, 76, 68), soot=.55, seed=11)
+    bricks(t, "firebrick", tones=[(150, 110, 78), (172, 130, 94), (134, 92, 64), (186, 146, 108), (120, 80, 58)], mortar=(110, 88, 68), soot=.20, seed=21, joint=.007)
+    bricks(t, "slagged", wide=1.0, n=1024, tones=[(92, 62, 48), (120, 74, 52), (70, 52, 46)], mortar=(56, 44, 38), soot=.35, seed=27, joint=.007, glaze=.9)
+    plates(t)
+    castplate(t)
+    iron(t, "blackiron", rust=.18)
+    iron(t, "ironweb", tile=1.2, rust=.30, rivets=(.12, (.06, 1.14), .013), seed=56, dent=.12)
+    iron(t, "flange", tile=.34, n=512, rust=.25, rivets=(.34 / 3, (.05, .29), .014), seed=60, dent=.10)
+    iron(t, "ironpipe", tile=1.2, rust=.55, seed=64, dent=.15)
+    iron(t, "handiron", tile=.8, base=(.17, .165, .16), light=(.40, .39, .375), rust=.05, rough=(.26, .18), seed=68, dent=.25, metal=.96, scale=.4)
+    metalware(t, "steel", "iron", (.20, .19, .18), rough=(.14, .20), blows=.10, seed=161)
+    metalware(t, "copper", "copper", (.22, .085, .05), seed=165)
+    metalware(t, "brass", "brass", (.24, .14, .05), rough=(.18, .24), blows=.25, seed=170)
+    metalware(t, "bronze", "bronze", (.16, .10, .05), rough=(.26, .22), blows=.12, seed=173)
+    metalware(t, "silver", "silver", (.40, .37, .33), rough=(.14, .2), blows=.15, seed=176)
+    metalware(t, "black", (.020, .019, .021), (.034, .031, .030), rough=(.34, .16), blows=.08, seed=179)
+    sand(t)
+    loam(t)
+    loam(t, "clay", a=(134, 72, 46), b=(176, 104, 68), seed=95, f=.3)
+    loam(t, "wax", a=(92, 46, 14), b=(128, 68, 24), seed=98, f=0)
+    ember(t)
+    molten(t)
+    charcoal(t)
+    slag(t)
+    wood(t, "wood", (104, 68, 40), (156, 110, 70), burn=.25)
+    wood(t, "darkwood", (50, 33, 22), (92, 62, 40), seed=151, burn=.45)
+    plain(t, "leather", (92, 50, 28), .55, deep=.004)
+    plain(t, "water", (10, 16, 18), .05, deep=.0012, seed=185)
+    cloth(t)
+    flat(ME, "incandescent", (.3, .15, .05), t, glow=(24, 12.5, 4.2), rough=.8)
+    flat(ME, "lampglass", (.4, .3, .2), t, glow=(15, 9.3, 4.6), rough=.4)
+    flat(ME, "skylight", (.02, .03, .04), t, glow=(5.2, 7.6, 11.5), rough=.9)
+    return t
+
+
+if __name__ == "__main__":
+    all_skins()
