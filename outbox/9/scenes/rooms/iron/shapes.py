@@ -10,11 +10,21 @@ from solid import Outline
 
 H = Hall("iron", cuts=(0, 90, 180, 270), n=184, **Y.WALL)
 F, O, q, C = H.F, H.O, H.q, H.C
+lay = q.add
+
+
+def add(name, skin, P, N, T, I, **k):
+    """Lamp mouths and the bell's underside lie almost level: their skin is laid down from above, so that nothing is pulled long."""
+    if skin == "lampglow" or name == "edge2":
+        T = np.asarray(P, float)[..., [0, 2]]
+    return lay(name, skin, P, N, T, I, **k)
+
+
+q.add = add
 B = Y.course(F)
 CAP = (F.s1, 14.75, 17.35)
 CAPFACE = (3, 2)
 LOW, HIGH, LEAN = .064, .010, .022
-STRAP = [(-.42, 0), (-.42, .082), (-.414, .088), (-.40, .091), (-.012, .093), (.004, .100), (.010, .118), (.020, .131), (.040, .137), (.395, .133), (.413, .129), (.42, .122), (.42, 0)]
 CELL = .115
 heads = dict(n=0)
 
@@ -119,7 +129,7 @@ def plates():
 
 
 def straps():
-    u, d = np.array(STRAP).T
+    u, d = np.array(Y.STRAP).T
     for g in Y.CORNER:
         s = np.r_[0, np.linspace(.25, F.s1, 34), np.linspace(F.s1 + .3, 17.6, 18)]
         half = np.interp(s, [0, F.s1, 17.6], [1, 1, .52])
@@ -130,7 +140,7 @@ def straps():
         A = math.radians(g) + off / (F.factor(math.radians(g)) * r)[:, None] * .985
         P, _ = on(A, np.repeat(s[:, None], len(u), 1), np.repeat(d[None], len(s), 0) - np.where((u == -.42) | (u == .42), .004, 0) * (d == 0))
         N = H.inward(P)
-        T = np.stack([off + .45, np.repeat(s[:, None], len(u), 1)], -1)
+        T = np.stack([np.stack([Y.across(k)[2] for k in half]), np.repeat(s[:, None], len(u), 1)], -1)
         q.add("strap", "seam" if g == Y.HOT else "strap", P, N, T + [0 if g == Y.HOT else .3 * (g // 90), 0], faces(len(s), len(u)), L=np.stack([np.repeat((np.r_[0, np.cumsum(np.hypot(np.diff(u), np.diff(d)))])[None], len(s), 0), T[..., 1]], -1), chart=f"strap{g}")
 
 
@@ -144,15 +154,16 @@ def head(p, n, r, turn, lean, skin, cell=0, big=1.0, name="heads"):
     a = turn + np.arange(m) * TAU / m
     j = 1 + Y.rng(71, heads["n"]).uniform(-.07, .07, m)
     R, Z, tilt = (1, .84, .44), (-.10, .40, .60), (.95, .72, .30)
+    way = (1.38, .90, .45)
     V = [p + r * z * .64]
     N = [z]
     T = [(0, 0)]
-    for rr, zz, tt in zip(R, Z, tilt):
+    for rr, zz, tt, ww in zip(R, Z, tilt, way):
         for b, o in zip(a, j):
             d = math.cos(b) * x + math.sin(b) * y
             V.append(p + r * (rr * o * d + zz * z))
             N.append(unit(d * tt + z * math.sqrt(1 - tt * tt)))
-            T.append((rr * r * math.cos(b) * 1.25, rr * r * math.sin(b) * 1.25))
+            T.append((ww * r * math.cos(b), ww * r * math.sin(b)))
     I = [[1 + 2 * m + i, 1 + 2 * m + (i + 1) % m, 0] for i in range(m)]
     for o in (1, 1 + m):
         for i in range(m):
@@ -180,7 +191,7 @@ def spout(p, n, aim, r, tall, flare=2.0, sides=8, shallow=False):
     L0 = np.array([CELL * (k % 40 + .5), CELL * (k // 40 + .5)])
     polar = lambda rr: np.stack([np.cos(a), np.sin(a)], 1) * rr + L0
     out = np.stack([ring(r * flare, -.03), ring(r * (1 + (flare - 1) * .38), tall * .45), ring(r * 1.16, tall)])
-    q.add("holes", "worn", out, H_normals(out, d), np.stack([np.stack([arc(r * 1.4), np.full(sides + 1, v)], 1) for v in (0, tall * .5, tall)]), faces(3, sides + 1), L=np.stack([polar(v) for v in (.050, .044, .038)]), chart="heads")
+    q.add("holes", "worn", out, H_normals(out, d), np.stack([np.stack([arc(r * 1.3), np.full(sides + 1, v)], 1) for v in np.r_[0, np.cumsum(np.linalg.norm(np.diff(out[:, 0], axis=0), axis=1))]]), faces(3, sides + 1), L=np.stack([polar(v) for v in (.050, .044, .038)]), chart="heads")
     rim = np.stack([out[2], ring(r, tall)])
     q.add("holes", "worn", rim, np.broadcast_to(z, rim.shape), np.stack([np.stack([arc(r * 1.1), np.full(sides + 1, v)], 1) for v in (0, r * .16)]), faces(2, sides + 1), L=np.stack([polar(.038), polar(.033)]), chart="heads")
     back = .012 if shallow else .004
@@ -206,7 +217,7 @@ def rivets():
         d = lift_at(r["k"], c, r["f"], (r["s"] - lo) / (B[c + 1] - lo))
         P, N = on(a, r["s"], d)
         if r["hole"]:
-            spout(P, N, unit(spot - P), .023, .105)
+            spout(P, N, unit(spot - P), .034, .145, 1.6)
             n[0] += 1
         elif c <= 1 and not r.get("up"):
             head(P, N, r["r"], r["turn"], r["lean"], "worn" if (r["turn"] * 7) % 1 < .30 else "scale")
@@ -218,7 +229,7 @@ def rivets():
         P, N = on(a, s, .134 if r["side"] > 0 else .090)
         w = r["what"]
         if w == "hole":
-            spout(P, N, N, .034, .022, 1.55, 10, True)
+            spout(P, N, N, .034, .022, 1.55, 8, True)
         elif w == "black":
             head(P, N, r["r"], r["turn"], r["lean"], "scale" if r["g"] != Y.HOT else "worn", big=1.2)
         else:
@@ -231,7 +242,7 @@ def rivets():
 def crown():
     a = np.radians(np.linspace(0, 360, 97))
     t = np.r_[.20, .45, .70, .90, 1.0]
-    rho = 1.95 / (np.abs(np.cos(a)) + np.abs(np.sin(a))) ** .92
+    rho = 2.45 / (np.abs(np.cos(a)) + np.abs(np.sin(a))) ** .70
     R = t[:, None] * rho[None] / F.factor(a)[None]
     s = np.interp(R, F.Rr[::-1], F.S[::-1])
     P, _ = on(np.repeat(a[None], len(t), 0), s, .165)
@@ -244,7 +255,7 @@ def crown():
     q.add("patch", "layers", E, np.broadcast_to(d, E.shape), np.stack(np.broadcast_arrays(l[None], np.array([[.08], [-.085]])), -1), faces(2, len(a)), out=d[None].repeat(2, 0))
     for i in range(28):
         b = (i + .5) * TAU / 28
-        rr = 1.95 / (abs(math.cos(b)) + abs(math.sin(b))) ** .92 * .90
+        rr = 2.45 / (abs(math.cos(b)) + abs(math.sin(b))) ** .70 * .90
         P, N = on(b, float(np.interp(rr / float(F.factor(b)), F.Rr[::-1], F.S[::-1])), .163)
         head(P, N, .034, i * 1.7, (.03, -.04), "worn")
     y = F.lip + F.high
@@ -269,7 +280,7 @@ def clapper():
     col = lambda yy, r, h: turned(q, "collar", "worn", soft([(r * .7, yy - h), (r, yy - h), (r * 1.04, yy), (r, yy + h), (r * .7, yy + h)], .012), C, 20)
     col(y0 - .02, .15, .11)
     col(y1 + .02, .15, .11)
-    turned(q, "clapper", "scale", curve([(0, 5.18), (.16, 5.21), (.31, 5.34), (.385, 5.55), (.37, 5.74), (.25, 5.93), (.115, 6.05), (.085, 6.16), (.10, 6.24)], 4), C, 22, lobes=11, depth=.035)
+    turned(q, "clapper", "bar", curve([(0, 5.18), (.16, 5.21), (.31, 5.34), (.385, 5.55), (.37, 5.74), (.25, 5.93), (.115, 6.05), (.085, 6.16), (.10, 6.24)], 4), C, 30, lobes=5, depth=.012)
     turned(q, "collar", "worn", soft([(.10, 6.03), (.135, 6.03), (.14, 6.06), (.135, 6.09), (.10, 6.09)], .008), C, 20)
     top_ = F.lip + F.high - .44
     a = y1 + .10
@@ -284,7 +295,7 @@ def clapper():
         tube(q, "chain", "scale", P, .034, 7, closed=True)
     H.ghosts += ["ember"]
     H.light("ember", "POINT", (C[0], LAMP, C[2]), 620, (1, .60, .30), size=.42, dark=True)
-    H.light("crown", "AREA", (C[0], y1 + .7, C[2]), 330, (.70, .84, 1.0), size=1.4, to=(C[0], 15, C[2]), spread=165)
+    H.light("crown", "AREA", (C[0], y1 + .7, C[2]), 260, (.70, .84, 1.0), size=1.4, to=(C[0], 15, C[2]), spread=165)
     H.lamps.append(dict(at=[C[0], LAMP, C[2]], size=1.0, kind="lantern"))
 
 
@@ -300,7 +311,7 @@ def slot(name, skin, a0, a1, r, w, y, kerb=.05, n=24):
         P = np.stack([O.rim(r + side * (w / 2 + kerb / 2 - .004) + d, a, y + h) for d, h in prof])
         N = normals(P)
         N = N * np.where(N[len(prof) // 2][:, 1].mean() < 0, -1, 1)
-        q.add(name + "kerb", "worn", P, N, np.stack(np.broadcast_arrays(l[None], (np.arange(len(prof)) * kerb / len(prof))[:, None]), -1), faces(len(prof), n + 1))
+        q.add(name + "kerb", "worn", P, N, np.stack(np.broadcast_arrays(l[None], np.r_[0, np.cumsum(np.hypot(*np.diff(prof, axis=0).T))][:, None]), -1), faces(len(prof), n + 1))
     for e in (0, n):
         i, o = O.rim(r - w / 2 - kerb, a[[e]], y)[0], O.rim(r + w / 2 + kerb, a[[e]], y)[0]
         box(q, name + "kerb", "worn", i[[0, 2]], o[[0, 2]], kerb, .018, y - .002, .004)
@@ -323,7 +334,7 @@ def floors():
     below(q, O, F, "scale", "layers")
     for g in (Y.HOT, Y.OPEN):
         a0, a1 = math.radians(g - 11.5), math.radians(g + 11.5)
-        long = slot("hearth", "coals", a0, a1, 10.62, .36, .003)
+        long = slot("hearth", "coals", a0, a1, 10.62, .36, .007)
         n = int(long / .098)
         for i in range(n):
             a = a0 + (a1 - a0) * (i + .5) / n
@@ -335,10 +346,10 @@ def floors():
     for k in range(4):
         for m in (-1, 1):
             a0, a1 = sorted((math.radians(90 * k + m * 4), math.radians(90 * k + m * 25)))
-            long = slot("cold", "cold", a0, a1, 10.98, .075, .003, .035, 12)
+            long = slot("cold", "cold", a0, a1, 10.98, .075, .007, .035, 12)
             for e in (.25, .75):
                 a = a0 + (a1 - a0) * e
-                H.light("graze", "AREA", O.rim(10.98, np.array([a]), .03)[0], 88, (.68, .83, 1.0), size=(long * .46, .07), to=O.rim(10.35, np.array([a]), 6.2)[0], spread=118)
+                H.light("graze", "AREA", O.rim(10.98, np.array([a]), .03)[0], 165, (.68, .83, 1.0), size=(long * .46, .07), to=O.rim(9.3, np.array([a]), 9.0)[0], spread=92)
     p = H.at(math.radians(Y.SPOT[0]), Y.SPOT[1])
     loft(q, "spot", "worn", soft([(.46, 0), (.46, .008), (.452, .011)], .003), p, square(8), H.az, 48)
     top(q, "spot", "spot", .452, .011, p, square(8), H.az, 48)
@@ -397,17 +408,17 @@ def pedestal(x, z, R, h, form, to, seed):
         n = max(5, int(round((h - .09) / .125)))
         y = .038
         for i in range(n):
-            t = (h - .083) / n * (1 + .16 * math.sin(i * 2.7 + seed)) / 1.0
+            t = (h - .083) / n * (1 + .42 * math.sin(i * 2.7 + seed)) / 1.0
             t = (h - .045 - y) if i == n - 1 else t
             k = R * (.86 + .07 * r.uniform(-1, 1) - .10 * math.sin(math.pi * (i + .5) / n))
             c = np.array(at) + np.array([r.uniform(-.012, .012), y, r.uniform(-.012, .012)])
-            f = np.linspace(-1, 1, 9)
+            f = np.linspace(-1, 1, 7)
             wob = r.uniform(0, TAU, 3)
-            prof = np.stack([k * (1 - .13 * np.abs(f) ** 2.6), t * (f + 1) / 2], 1)
-            loft(q, "stands", "film", prof, c, lambda a: 1 + .020 * np.sin(2 * a + wob[0]) + .014 * np.sin(3 * a + wob[1]) + .008 * np.sin(7 * a + wob[2]), g, 40, scale=k)
+            prof = np.stack([k * (1 - .055 * np.abs(f) ** 7), t * (f + 1) / 2], 1)
+            loft(q, "stands", "film", prof, c, lambda a: 1 + .020 * np.sin(2 * a + wob[0]) + .014 * np.sin(3 * a + wob[1]) + .008 * np.sin(7 * a + wob[2]), g, 28, scale=k)
             y += t
     else:
-        v = np.linspace(0, 1, 40)
+        v = np.linspace(0, 1, 31)
         a = np.linspace(0, TAU, 33)
         tw = 1.25 * math.pi * np.clip((v - .14) / .72, 0, 1)
         tw = tw - .06 * np.sin(4 * math.pi * np.clip((v - .14) / .72, 0, 1))
@@ -421,7 +432,7 @@ def pedestal(x, z, R, h, form, to, seed):
         o[..., 1] = 0
         N = N * np.where(np.einsum("ijk,ijk->ij", N, o) < 0, -1.0, 1.0)[..., None]
         l = np.r_[0, np.cumsum(np.hypot(np.diff(s * np.sin(a)), np.diff(s * np.cos(a))))] * R * .68
-        q.add("stands", "bar", P, N, np.stack(np.broadcast_arrays(l[None], (v * h)[:, None]), -1), faces(40, 33))
+        q.add("stands", "bar", P, N, np.stack(np.broadcast_arrays(l[None], (v * h)[:, None]), -1), faces(31, 33))
     loft(q, "stands", "layers", soft([(R - .016, h - .046), (R, h - .046), (R, h - .006), (R - .007, h)], .005), at, SQ, g, 48)
     top(q, "stands", "worn", R - .007, h, at, SQ, g, 48)
 

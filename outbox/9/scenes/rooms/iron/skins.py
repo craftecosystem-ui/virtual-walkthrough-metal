@@ -49,7 +49,7 @@ def forged(A, clouds, tone, low, up, right, left, hot, dome, worn, ring, streak,
     clean = np.clip(1 - smooth(2.6, 3.5, hot), 0, 1)
     if clean.any():
         d = hot + .10 * mid + .035 * fine + .10 * big
-        t = Y.temper(np.maximum(d, 0)).astype(np.float32) * 1.30
+        t = Y.temper(np.maximum(d, 0)).astype(np.float32) * 1.10
         t = t * (1 + .05 * dust + .05 * fine)[..., None]
         left_ = smooth(1.15, 1.75, mid + .5 * fine) * .75
         k = clean * (1 - left_)
@@ -84,7 +84,7 @@ def stamp(items, h, w, at, per):
     for r in items:
         x, y, p = at(r)
         hole = r["hole"]
-        R = .060 if hole else r["r"]
+        R = .066 if hole else r["r"]
         k, down = int(R * 2.4 * p) + 2, int((.55 if hole else .10) * p) + 2
         x0, x1, y0, y1 = max(0, int(x) - k), min(w, int(x) + k + 1), max(0, int(y) - down), min(h, int(y) + k + 1)
         if x1 <= x0 or y1 <= y0:
@@ -262,7 +262,8 @@ def seam(t, z):
         if r["g"] != Y.HOT:
             continue
         half = float(np.interp(r["s"], [0, F.s1, 17.6], [1, 1, .52]))
-        x, y = .45 + r["side"] * .215 * half, r["s"]
+        bent = Y.across(half)
+        x, y = float(np.interp(r["side"] * .215 * half, bent[0], bent[2])), r["s"]
         i0, i1 = max(0, int((y - .3) / px)), min(h, int((y + .3) / px))
         if i1 <= i0:
             continue
@@ -270,7 +271,8 @@ def seam(t, z):
         soot[i0:i1] = np.maximum(soot[i0:i1], smooth(.085, .042, d) * .8)
         k = {"white": 1, "yellow": .85, "orange": .6, "red": .35, "dull": .15}.get(r["what"], 0)
         warm[i0:i1] = np.maximum(warm[i0:i1], k * smooth(.15, .045, d))
-    d = np.minimum(np.abs(u - .454), np.minimum(np.abs(u - .04), np.abs(u - .86)))
+    bent = [np.interp(s, [0, F.s1, 17.6], [Y.across(1)[2][i], Y.across(1)[2][i], Y.across(.52)[2][i]]) for i in (2, 8, 11)]
+    d = np.min([np.abs(u - b) for b in bent], 0)
     line = np.exp(-d / .010) * np.clip(.75 + .3 * mid, 0, 1)
     c = mix(c, V(.300, .135, .070), warm * .8)
     c = mix(c, SOOT * 1.6, soot * (1 - warm * .6))
@@ -317,9 +319,9 @@ def sheets(t, z):
     tile("bar", 1024, .6, bar)
 
     def film(A, big, mid, fine, dust):
-        c = mix(V(.150, .092, .058), V(.070, .056, .050), np.clip(.5 + .28 * mid + .10 * fine, 0, 1))
+        c = mix(V(.175, .135, .108), V(.105, .092, .086), np.clip(.5 + .28 * mid + .10 * fine, 0, 1))
         c = mix(c, V(.340, .270, .205), smooth(.7, 2.0, big + .4 * fine) * .65)
-        return c, .42 + .05 * mid + .02 * dust, np.clip(.72 - .12 * mid, 0, 1), .0004 * fine + .0001 * dust + .0012 * mid, A.slope("beat", 1.2, .60) + A.slope("rub", 1.2, .4)
+        return c, .56 + .05 * mid + .02 * dust, np.clip(.38 - .10 * mid, 0, 1), .0004 * fine + .0001 * dust + .0012 * mid, A.slope("beat", 1.2, .60) + A.slope("rub", 1.2, .4)
 
     tile("film", 1024, 1.2, film)
 
@@ -363,7 +365,7 @@ def floor(t, z):
     fine = noise(n, n, A.px, .03, .004, .8, 404)
     k = smooth(-.55, .55, band + .10 * fine)
     tone = .82 + .36 * r[row, 3 + piece]
-    c = mix(V(.255, .260, .272), V(.385, .385, .386), k) * tone[..., None]
+    c = mix(V(.40, .402, .41), V(.58, .578, .57), k) * tone[..., None]
     mist = noise(n, n, A.px, 1.8, .3, 1.5, 405)
     c = mix(c, c * V(.80, .70, .58), smooth(.5, 2.0, mist) * .6)
     joint = smooth(.0032, .0012, seam_)
@@ -373,7 +375,7 @@ def floor(t, z):
     h = .00006 * k - .0022 * joint - .0008 * edge
     s = slope(h, A.px, True) + A.slope("beat", 3.6, .07) + A.slope("rub", 1.2, .9)
     s[..., 1] += (r[row, 5] - .5) * .010
-    save(ME, "floor", c, rough, 1 - .5 * joint, s, (tile, tile), t)
+    save(ME, "floor", c, rough + .05, .52 * (1 - joint), s, (tile, tile), t)
     n = 512
     A = Area(n, n, .92 / n)
     m, f = noise(n, n, A.px, .5, .06, 1.5, 411), noise(n, n, A.px, .06, .008, 1.1, 412)
@@ -402,11 +404,12 @@ def fires(t, z):
     a, b = noise(n, n, px, .5, .08, 1.4, 503), noise(n, n, px, .05, .008, 1.0, 504)
     glow = np.clip(.62 + .16 * a + .06 * b - .30 * smooth(.012, .0, gap), .12, 1)
     save(ME, "ember", mix(V(.5, .26, .12), V(.2, .09, .05), glow), .6, 0, slope(.0006 * b, px, True), (.8, .8), t, glow=(glow, V(13, 5.6, 1.75)))
-    for name, colour, levels in (("hotgold", V(22, 12.5, 4.2), (1, .62, .5, .4)), ("hotred", V(13, 3.1, .42), (1, .42, .12, .05))):
+    for name, colour, levels in (("hotgold", V(6.0, 3.5, 1.05), (1, .52, .4, .3)), ("hotred", V(3.4, .70, .075), (1, .42, .13, .05))):
         n = 64
         a = noise(n, 4 * n, .1 / n, .06, .008, 1.2, len(name))
         g = np.repeat(np.array(levels), n)[None] * (1 + .10 * a)
-        g = np.repeat(g[:n], 1, 0)
+        x, y = np.meshgrid((np.arange(4 * n) % n + .5) / n - .5, (np.arange(n) + .5) / n - .5)
+        g = g * (.30 + .70 * smooth(.46, .16, np.hypot(x, y))) * (1 - .55 * smooth(1.0, 2.2, a))
         save(ME, name, np.broadcast_to(V(.12, .06, .045), (n, 4 * n, 3)), .6, .2, slope(.0003 * a, .1 / n, True), (.4, .1), t, glow=(np.clip(g, 0, 1), colour))
     flat(ME, "cold", (.6, .7, .8), t, glow=(7.0, 9.6, 13.0))
     flat(ME, "lampglow", (1, .8, .6), t, glow=(34, 26, 17))

@@ -8,6 +8,7 @@ import math
 import numpy as np
 
 WALL = dict(cap=6.5, cusps=(0, 90, 180, 270))
+STRAP = [(-.42, 0), (-.42, .082), (-.414, .088), (-.40, .091), (-.012, .093), (.004, .100), (.010, .118), (.020, .131), (.040, .137), (.395, .133), (.413, .129), (.42, .122), (.42, 0)]
 TAU = 2 * math.pi
 COURSE = (0.0, 1.05, 2.42, 3.95, 5.62, 7.42, 9.62)
 FACE = (8, 5, 5, 4, 4, 3, 3)
@@ -82,7 +83,7 @@ def seam(F):
 
 
 def rows(F):
-    """The rivets along the laps: wall, fraction, height; every fifth hole of the upper laps stays open."""
+    """The rivets along the laps: wall, fraction, height; every third hole of the upper laps stays open."""
     out = []
     b = course(F)
     for k, (a0, x0, q) in enumerate(walls(F)):
@@ -96,7 +97,7 @@ def rows(F):
             r = rng(41, same, c)
             for i in range(n):
                 m = BAND + .05 + (i + .5) * (wide - 2 * BAND - .10) / n + r.uniform(-.018, .018)
-                hole = c >= 2 and (i + 2 * c + same) % 5 == 2
+                hole = c >= 2 and (i + 2 * c + same) % 3 == 2
                 out.append(dict(k=k, c=c, f=m / wide, s=s + r.uniform(-.010, .010), hole=hole, r=float(r.uniform(.022, .028)), turn=float(r.uniform(0, TAU)), lean=r.uniform(-.12, .12, 2).tolist()))
         for c in range(1, len(COURSE)):
             for f in cuts(k, c)[1:-1]:
@@ -116,10 +117,19 @@ TEMPER = ((0.0, (.150, .165, .185)), (.55, (.130, .185, .265)), (.95, (.070, .12
 def temper(d):
     """Colour of clean iron at d metres from the heat: grey-blue, blue, purple, brown, straw, then plain."""
     x = [p for p, _ in TEMPER]
-    return np.stack([np.interp(d, x, [c[i] for _, c in TEMPER]) for i in range(3)], -1)
+    t = np.stack([np.interp(d, x, [c[i] for _, c in TEMPER]) for i in range(3)], -1)
+    grey = t.mean(-1, keepdims=True)
+    return grey + (t - grey) * .72
 
 
 def reach(s, s1):
     """How far the heat went: widest where the seam is hottest, narrow where it has long been cold."""
     u = np.clip(s / s1, 0, 1.2)
     return .42 + .75 * np.exp(-((u - .70) / .26) ** 2) + .16 * u
+
+
+def across(half):
+    """The section of a corner strap: distance from the crease, height, and the way along the bent sheet, all in metres."""
+    u, d = np.array(STRAP).T
+    u = u * half
+    return u, d, np.r_[0, np.cumsum(np.hypot(np.diff(u), np.diff(d)))] + .02

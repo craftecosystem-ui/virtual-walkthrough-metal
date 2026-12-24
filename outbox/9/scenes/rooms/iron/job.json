@@ -11,6 +11,7 @@
     {"name": "spot", "from": [202.5, 3.0], "az": 22.5, "pitch": 38, "fov": 100},
     {"name": "crown", "from": [205, 5.0], "az": 25, "pitch": 66, "fov": 92},
     {"name": "seam-near", "from": [67.5, 6.4], "az": 67.5, "pitch": 44, "fov": 50},
-    {"name": "floor", "from": [110, 8.6], "az": 250, "pitch": -16, "fov": 75}
+    {"name": "floor", "from": [110, 8.6], "az": 250, "pitch": -16, "fov": 75},
+    {"name": "lap-near", "from": [22.5, 9.9], "az": 22.5, "pitch": 28, "fov": 60}
   ]
 }
