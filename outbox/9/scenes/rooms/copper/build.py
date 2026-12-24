@@ -133,7 +133,8 @@ if __name__ == "__main__":
     lamps()
     steps()
     tops = stands()
-    near = [("wall", .003), ("cap", .003), ("floor", .002), ("stands", .0016), ("steps", .002), ("first", .002), ("arms", .0016), ("wires", .002), ("lip", .003), ("outer", .02), ("bowls", .002), ("cups", .0022), ("dais", .002)]
+    near = [("wall", .003), ("cap", .003), ("floor", .002), ("stands", .0016), ("steps", .002), ("first", .002), ("arms", .0016), ("wires", .002), ("lip", .003), ("outer", .02), ("bowls", .0035), ("cups", .003), ("dais", .002)]
     far = [("wall", .05), ("cap", .05), ("outer", .03), ("stands", .010), ("steps", .012), ("first", .01), ("lip", .01), ("bowls", .012), ("dais", .01)]
+    middle = [("wall", .012), ("cap", .012), ("floor", .002), ("stands", .004), ("steps", .005), ("first", .005), ("lip", .005), ("outer", .02), ("bowls", .008), ("cups", .008), ("dais", .004), ("arms", .004), ("wires", .004)]
     dense = [("floor", 40), ("stands", 40), ("dais", 40), ("wall", 21), ("cap", 16), ("steps", 24), ("first", 24), ("arms", 24), ("bowls", 26), ("cups", 26), ("outer", 7), ("wires", 4)]
-    H.finish(works(F, tops), dict(tops=tops), near, far, dense, skip=("cups", "wires", "arms"), export=True)
+    H.finish(works(F, tops), dict(tops=tops), near, far, dense, skip=("cups", "wires", "arms"), export=True, middle=middle)

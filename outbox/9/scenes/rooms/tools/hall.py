@@ -123,7 +123,7 @@ class Hall:
             d = float(np.linalg.norm(np.array(aim) - p))
             self.light(name, "SPOT", p, power * d * d, colour, size=.045 * k, to=aim, wide=wide, blend=blend)
 
-    def finish(self, spots, extra=None, near=(), far=(), dense=(), skip=(), export=False, turn=26, only=()):
+    def finish(self, spots, extra=None, near=(), far=(), dense=(), skip=(), export=False, turn=26, only=(), middle=None):
         out = BELLS / "shapes" / self.me
         self.q.save(out)
         F = self.F
@@ -131,4 +131,4 @@ class Hall:
         (out / "info.json").write_text(json.dumps(info), encoding="utf-8")
         print(len(self.flames), "flames,", len(self.lights), "lights, works", [(w["spot"], w["id"], w["y"]) for w in spots])
         if export:
-            web.export(self.me, self.q, list(near), list(far), list(dense), skip_far=tuple(skip), turn=turn)
+            web.export(self.me, self.q, list(near), list(far), list(dense), skip_far=tuple(skip), turn=turn, middle=middle)
