@@ -1,10 +1,13 @@
 """Measures of The Fire and The Ironworks. Places come from design/plan.json; here is only what the plan leaves open."""
 import json
 import math
+import os
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-OUTBOX = HERE.parents[1]
+OUTBOX = HERE.parents[2]
+sys.path.insert(0, os.environ.get("METAL_TOOLS") or str(HERE.parent / "tools"))
 PLAN = json.loads((OUTBOX / "design/plan.json").read_text(encoding="utf-8"))
 F = PLAN["floors"]["fire"]
 TOP = F + 8.0
