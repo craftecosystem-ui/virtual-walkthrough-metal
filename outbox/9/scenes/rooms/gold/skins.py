@@ -49,9 +49,9 @@ def put(name, s, metres, t, **k):
 def hem(t):
     W = 2 * BAY
     s = Lay(W, HEM, .0017 * FINE, seed=3)
-    s.wire(line((0, .055), (W, .055)), .016, .05)
+    s.wire(line((-.06, .055), (W + .06, .055)), .016, .05)
     s.row(line((0, .105), (W - .03, .105)), .017, gap=2.1, close=True)
-    s.wire(line((0, .150), (W, .150)), .010, .03)
+    s.wire(line((-.06, .150), (W + .06, .150)), .010, .03)
     n = 16
     for i in range(n):
         x = (i + .5) * W / n
@@ -60,7 +60,7 @@ def hem(t):
             s.grain(x, .180 + W / n * .88 * .866 + .040, .017)
             s.grain(x, .180 + W / n * .88 * .866 + .076, .010)
     top = HEM - .06
-    s.wire(line((0, top), (W, top)), .012, .036)
+    s.wire(line((-.06, top), (W + .06, top)), .012, .036)
     s.row(line((0, top - .042), (W - .02, top - .042)), .012, close=True)
     for i in range(n // 2):
         x = (i + .5) * W / n * 2
@@ -194,7 +194,7 @@ def lace(t):
             s.grain(x, v, .022)
             s.grain(x + W / n / 2, v, .022)
     for v, r in ((.05, .016), (.215, .012), (2.50, .012), (2.70, .014)):
-        s.wire(line((0, v), (W, v)), r, r * 3)
+        s.wire(line((-.06, v), (W + .06, v)), r, r * 3)
     s.row(line((0, .13), (W - .03, .13)), .026, close=True)
     c, r, m, sl, _ = s.skin(dark=((.05, .004, .004), (.09, .008, .006)), cloud=1.0, beat=0)
     x, y = np.meshgrid((np.arange(s.w) + .5) * s.px, (np.arange(s.hh) + .5) * s.py)
@@ -224,7 +224,7 @@ def stands(t):
         else:
             for j in range(6):
                 y = j * h / 6
-                s.wire(line((0, y + .010), (W, y + .010)), .0021, .0066)
+                s.wire(line((-.06, y + .010), (W + .06, y + .010)), .0021, .0066)
                 for i in range(6):
                     s.triangle((i + .5 * (j % 2) + .25) * W / 6, y + .016, .036, .0019)
         c, r, m, sl, _ = s.skin(cloud=.36, beat=.0002)
