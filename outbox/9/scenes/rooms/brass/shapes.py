@@ -139,6 +139,9 @@ def ball_and_ring():
 def floors():
     H.floor("floor", 9)
     below(q, O, F, "cast", "bright")
+    # nobody inside sees the underside; the neighbours do
+    for k in [k for k in q.p if k[0] == "edge2"]:
+        q.m[k] = [{**m, "only": "far"} for m in q.m[k]]
     for r, y0, y1 in ((1.58, 0, .14), (1.16, .14, .28)):
         g = lambda a: flower(a) * 1.0
         loft(q, "dais", "stand", soft([(r, y0), (r, y1 - .020), (r - .015, y1)], .006), C, g, H.az, 144, np.radians(CUSP))
@@ -148,8 +151,8 @@ def floors():
     for i, (r, w) in enumerate(((2.35, .030), (4.05, .024), (6.75, .034), (9.35, .024), (11.55, .044))):
         a = np.linspace(0, TAU, 12 * 14 + 1) + (STEP / 2 if i % 2 else 0)
         f = .80 + .20 * np.abs(np.sin(6 * (a - (STEP / 2 if i % 2 else 0)))) ** .62 if i < 4 else flower(a)
-        H.strip("lines", "inlay", np.stack([C[0] + r * f * np.sin(a + H.az), C[2] - r * f * np.cos(a + H.az)], 1), w, .0008, .0022)
-    H.channel(10.75, "channel", w=.09)
+        H.strip("lines", "inlay", np.stack([C[0] + r * f * np.sin(a + H.az), C[2] - r * f * np.cos(a + H.az)], 1), w, -.004, .0098)
+    H.channel(10.75, "channel", w=.09, y=.0058)
     for k in [k for k in q.p if k[1] == "ring"]:
         q.p[(k[0], "bright")], q.m[(k[0], "bright")] = q.p.pop(k), q.m.pop(k)
     n = 24
@@ -212,7 +215,7 @@ def main(export=False):
     H.toward("globe", (62, 118), 2.75, (C[0], 1.5, C[2]), 60, 10, "bright")
     rail(q, F, O, F.floor_r - .20, "fence", "bright", "bright", 1.30, posts_n=10)
     spots = works(F, tops)
-    near = [("wall", .010), ("cap", .010), ("edge2", .05), ("ridges", .009), ("dishes", .003), ("sprues", .003), ("boss", .004), ("ballring", .003), ("ballcap", .003), ("ball", .0022), ("rod", .003), ("hoop", .002), ("stays", .003), ("floor", .002), ("lines", .004), ("dais", .002), ("channel", .004), ("cups", .0025), ("rail", .002), ("stands", .0016), ("arms", .0016), ("brackets", .0016), ("lip", .003), ("outer", .02), ("edge", .01)]
+    near = [("wall", .010), ("cap", .010), ("edge2", .05), ("ridges", .009), ("dishes", .003), ("sprues", .003), ("boss", .004), ("ballring", .003), ("ballcap", .003), ("ball", .0022), ("rod", .003), ("hoop", .002), ("stays", .003), ("floor", .002), ("lines", .010), ("dais", .002), ("channel", .004), ("cups", .004), ("rail", .004), ("stands", .003), ("arms", .0016), ("brackets", .0016), ("lip", .003), ("outer", .02), ("edge", .01)]
     far = [("wall", .06), ("cap", .06), ("outer", .03), ("ridges", .03), ("ball", .010), ("hoop", .012), ("rail", .008), ("stands", .010), ("dais", .01), ("lip", .01), ("edge", .03)]
     dense = [("floor", 40), ("stands", 40), ("dais", 40), ("rail-panel", 18), ("rail", 20), ("lip", 20), ("wall", 21), ("cap", 16), ("ridges", 14), ("ball", 16), ("cups", 22), ("lines", 12), ("arms", 24), ("brackets", 24), ("dishes", 24), ("outer", 7), ("edge", 10), ("channel", 16)]
     H.finish(spots, dict(tops=tops, captures=[{"file": "cap-1.npy", "at": [float(C[0]) + 1.9, 2.4, float(C[2]) + 1.9]}]), near, far, dense, skip=("cups", "lines", "arms", "brackets", "dishes", "sprues", "boss", "channel", "stays", "rod", "ballring", "ballcap"), export=export)
