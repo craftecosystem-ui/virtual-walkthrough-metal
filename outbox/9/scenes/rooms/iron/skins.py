@@ -32,17 +32,18 @@ class Clouds:
 def forged(A, clouds, tone, low, up, right, left, hot, dome, worn, ring, streak, m, off):
     """One forged and scaled sheet after another. Distances in metres; hot: metres from the heat over its reach."""
     big, mid, fine, dust = clouds
-    flake = mid + .55 * fine + .30 * big + (tone[..., 0] - .5) * 1.3
-    bare = smooth(.55, .95, flake)
-    lip = smooth(.05, .62, flake) * (1 - bare)
+    knock = 1.5 * np.exp(-np.maximum(low, 0) / .16) + 1.1 * np.exp(-np.maximum(right, 0) / .12) + 1.2 * ring
+    flake = .62 * mid + .62 * fine + .35 * big + .16 * dust + (tone[..., 0] - .5) * .7 + knock
+    bare = smooth(1.55, 2.35, flake)
+    lip = smooth(.55, 1.7, flake) * (1 - bare)
     rim = np.maximum(np.exp(-np.maximum(low, 0) / .011), np.exp(-np.maximum(right, 0) / .009))
     rim = np.clip(rim * (.85 + .25 * mid), 0, 1)
     near = np.maximum(np.exp(-np.maximum(up, 0) / .045), .8 * np.exp(-np.maximum(left, 0) / .035))
-    c = mix(SCALE, GREY, np.clip(.42 + .20 * big + .16 * mid + .10 * dust, 0, 1))
+    c = mix(SCALE, GREY, np.clip(.46 + .22 * big + .15 * mid + .13 * fine + .08 * dust, 0, 1))
     c = c * (.80 + .42 * tone[..., 1])[..., None]
     c = mix(c, c * V(.80, .92, 1.22), np.clip(.5 + .5 * big, 0, 1) * tone[..., 2])
-    c = mix(c, GREY * 1.35, lip * .55)
-    c = mix(c, IRON * (1 + .10 * dust)[..., None], bare * .78)
+    c = mix(c, GREY * 1.15, lip * .45)
+    c = mix(c, IRON * (1 + .10 * dust)[..., None], bare * .66)
     metal = np.clip(.62 + .10 * mid + .30 * bare, 0, 1)
     rough = .50 - .035 * mid - .13 * bare + .020 * dust - .05 * tone[..., 2]
     clean = np.clip(1 - smooth(2.6, 3.5, hot), 0, 1)
@@ -55,7 +56,7 @@ def forged(A, clouds, tone, low, up, right, left, hot, dome, worn, ring, streak,
         c = mix(c, t, k)
         metal = metal + (1 - metal) * k
         rough = rough * (1 - k) + (.305 + .02 * mid + .012 * dust) * k
-    rusty = np.clip(smooth(.9, 2.1, -mid + .5 * fine + .4 * big) * .42 + near * .30 * smooth(-.4, 1.2, fine) + streak * (.75 + .15 * fine), 0, .85) * (1 - .8 * clean)
+    rusty = np.clip(smooth(1.5, 3.0, -mid + .6 * fine + .4 * big) * .16 + near * .30 * smooth(-.4, 1.2, fine) + streak * (.75 + .15 * fine), 0, .85) * (1 - .8 * clean)
     c = mix(c, RUST * (1 + .22 * dust)[..., None], rusty)
     metal, rough = metal * (1 - .85 * rusty), rough + (.74 - rough) * rusty
     dirt = np.clip(near * .62 + ring * .60, 0, .85)
@@ -289,10 +290,10 @@ def sheets(t, z):
         save(ME, name, np.clip(c, 0, 1), np.clip(r, .14, .9), m if np.ndim(m) == 0 else np.clip(m, 0, 1), slope(h, A.px, True) + extra, (size, size), t)
 
     def scale(A, big, mid, fine, dust, tint=1.0, amp=.55):
-        bare = smooth(.8, 1.3, mid + .6 * fine + .2 * big)
-        c = mix(SCALE, GREY, np.clip(.45 + .2 * mid + .1 * dust, 0, 1)) * tint
-        c = mix(c, IRON, bare * .75)
-        rust = smooth(1.2, 2.4, -mid + .6 * fine) * .5
+        bare = smooth(1.2, 2.3, .8 * mid + .7 * fine + .2 * big + .15 * dust)
+        c = mix(SCALE, GREY, np.clip(.48 + .2 * mid + .14 * fine + .1 * dust, 0, 1)) * tint
+        c = mix(c, IRON, bare * .62)
+        rust = smooth(1.7, 3.2, -mid + .6 * fine) * .3
         c = mix(c, RUST, rust)
         return c, .48 - .13 * bare + .02 * dust + .2 * rust, np.clip(.62 + .36 * bare - .5 * rust, 0, 1), -.0007 * bare + .0002 * fine + .00007 * dust, A.slope("beat", 2.4 if A.w * A.px > 2 else 1.2, amp) + A.slope("rub", 1.2, .5)
 
@@ -353,14 +354,14 @@ def floor(t, z):
     y = v - row * wd - wd / 2
     seam_ = np.minimum(wd / 2 - np.abs(y), cut)
     g = noise(n, n, A.px, 1.2, .10, 1.7, 401)
-    lng = gaussian_filter(np.repeat(noise(n, n // 6, A.px, .15, .02, 1.6, 402), 6, 1), (1, 3), mode="wrap")
+    lng = gaussian_filter(np.repeat(noise(n, n // 6, A.px, .22, .055, 1.7, 402), 6, 1), (2, 4), mode="wrap")
     kind = (r[row, 2 + piece] * 4).astype(int)
-    warp = .030 * g + .034 * lng
+    warp = .009 * g + .0125 * lng
     grain = np.sin(TAU * ((y + warp + .02 * r[row, 4]) / .0165 + piece * .4))
-    twist = np.sin(TAU * ((np.abs((y + .5 * wd) % .15 - .075) * .9 + x * .62 + .010 * g) / .026))
+    twist = np.sin(TAU * ((np.abs((y + .5 * wd) % .15 - .075) * .9 + x * .62 + .004 * g) / .026))
     band = np.where(kind == 0, twist, grain)
     fine = noise(n, n, A.px, .03, .004, .8, 404)
-    k = smooth(-.55, .55, band + .18 * fine)
+    k = smooth(-.55, .55, band + .10 * fine)
     tone = .82 + .36 * r[row, 3 + piece]
     c = mix(V(.150, .156, .170), V(.430, .430, .432), k) * tone[..., None]
     mist = noise(n, n, A.px, 1.8, .3, 1.5, 405)
