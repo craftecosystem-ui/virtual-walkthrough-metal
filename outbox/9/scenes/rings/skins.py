@@ -283,9 +283,10 @@ def blued(C, H=None, W=None, seed=0, deep=1.0):
     c, q, m, s, hollow = metal(C, "iron", H, W)
     big, mid, fine = C.read("stain", 2.2, (0, 1), (.1 + seed * .07, .6)), C.read("stain", .7, (0, 1), (.3, .2 + seed * .11)), C.read("stain", .2, (0, 1), (.7, .4))
     t = big[..., 0] * .6 + mid[..., 1] * .4
-    blue = mix(ramp(t, .30, .62), V(.050, .085, .200), V(.105, .175, .330))
-    blue = mix(ramp(t, .72, .92) * .8, blue, V(.165, .095, .200))
-    blue = mix(ramp(t, .90, 1.02) * .7, blue, V(.36, .23, .10))
+    blue = mix(ramp(t, .12, .90), V(.030, .040, .066), V(.088, .122, .178))
+    blue = mix(ramp(big[..., 1], .35, .9) * .5, blue, V(.075, .080, .092))
+    blue = mix(ramp(t, .72, .92) * .6, blue, V(.110, .072, .098))
+    blue = mix(ramp(t, .90, 1.02) * .7, blue, V(.20, .135, .070))
     w = np.full(q.shape, .5, np.float32) if W is None else W
     rub = np.clip(ramp(w, .66, .88) + ramp(fine[..., 0] * .5 + mid[..., 0] * .5, .80, .95) * .5, 0, 1)
     c = mix(np.clip(1 - rub, 0, 1) * deep, V(.40, .41, .43), blue)
@@ -298,7 +299,7 @@ def market_cream(name):
     """Cream limewash in many coats, flaking a little, grey where shoulders pass."""
     C = cloth(2.4, 2.4, .0015, 51)
     c, q, H, (big, mid, fine, tiny) = earth(C, (.44, .375, .275), (.60, .53, .41), (.71, .65, .54), (.70, .92), wave=.004, seed=6)
-    flake = ramp(mid[..., 0] * .55 + fine[..., 1] * .45, .735, .755)
+    flake = ramp(mid[..., 0] * .30 + fine[..., 1] * .25 + big[..., 1] * .45, .700, .722)
     c = mix(flake * .75, c, V(.40, .31, .20))
     brush = C.read("stain", .5, (0,), (.2, .9))[..., 0]
     H = H - flake * .0009 + brush * .0006
@@ -323,7 +324,9 @@ def market_steel(name):
 @skin("market")
 def market_brass(name):
     C = cloth(1.0, 1.0, .0014, 57)
-    keep(name, metal(C, "polish"), (1.0, 1.0))
+    c, q, m, s, o = metal(C, "polish")
+    t = C.read("stain", 1.0, (0,), (.4, .2))[..., 0]
+    keep(name, ((c * mix(t, V(.62, .56, .44), V(.92, .86, .72))).astype(np.float32), np.clip(q + .12 * (1 - t), 0, 1), m, s, o), (1.0, 1.0))
 
 
 @skin("market")
@@ -385,8 +388,8 @@ def market_drawers(name):
     b = metal(C, "polish", H, W)
     k = ((r < .0150) | (np.abs(lab) < .0035)).astype(np.float32)
     paper = (lab < -.003).astype(np.float32) * .9
-    c = mix(k, a[0], b[0])
-    c = mix(paper, c, V(.50, .43, .32))
+    c = mix(k, a[0], b[0] * V(.66, .60, .48))
+    c = mix(paper, c, V(.30, .25, .18))
     dark = smooth(.001, -.003, e)
     keep(name, ((c * (1 - .9 * dark)[..., None]).astype(np.float32), np.clip(mix(k, a[1], b[1]) + paper * .5, 0, 1), np.clip(a[2] * (1 - paper), 0, 1), a[3], a[4]), (4 * w, 6 * h))
 
@@ -488,7 +491,7 @@ def market_floor(name):
     rng = np.random.default_rng(14)
     e, num = np.zeros(X.shape), np.zeros(X.shape)
     for r in range(rows):
-        cut = np.sort((np.arange(4) + rng.uniform(-.17, .17, 4) + .5 * (r % 2)) / 4 * w)
+        cut = np.sort(((np.arange(4) + rng.uniform(-.27, .27, 4) + .5 * (r % 2)) / 4 * w) % w)
         on = j == r
         x = (X[on] + w / 2) % w
         k = np.searchsorted(cut, x)
@@ -531,7 +534,7 @@ def field_red(name):
     X, Y = plane(C)
     row = (X / .06) % 1 - .5
     H = (-.0010 * (row * 2) ** 2 + .0006 * np.sin(Y / .042 * TAU + 3 * np.sin(np.floor(X / .06) * 2.2)) * (1 - (row * 2) ** 2)).astype(np.float32)
-    bare = ramp(mid[..., 0] * .45 + fine[..., 1] * .35 + tiny[..., 0] * .20, .70, .76)
+    bare = ramp(mid[..., 0] * .22 + fine[..., 1] * .22 + tiny[..., 0] * .14 + big[..., 2] * .42, .665, .74)
     c = mix(bare, c, V(.085, .078, .074))
     dust = ramp(big[..., 1] * .6 + tiny[..., 1] * .4, .5, 1.0) * .18
     c = mix(dust, c, V(.30, .17, .11))
@@ -577,7 +580,7 @@ def field_iron(name):
     """Black forged iron, waxed."""
     C = cloth(1.6, 1.6, .0016, 89)
     c, q, m, s, o = metal(C, "iron")
-    keep(name, ((c * .55).astype(np.float32), np.clip(q + .06, 0, 1), m, s, o), (1.6, 1.6))
+    keep(name, ((c * .16).astype(np.float32), np.clip(q + .10, 0, 1), m * .85, s, o), (1.6, 1.6))
 
 
 @skin("field")
@@ -589,7 +592,7 @@ def field_roof(name):
     H = (.004 * lap + .0020 * np.exp(-((lap - .5) * 1.2 / .012) ** 2)).astype(np.float32)
     c, q, m, s, o = metal(C, "iron", H)
     red = ramp(C.read("stain", 1.9, (0,), (.4, .4))[..., 0] * .7 + .3 * np.exp(-((np.minimum(lap, 1 - lap)) * 1.2 / .05) ** 2), .42, .80)
-    c = mix(red * .75, c * .7, V(.105, .024, .015))
+    c = mix(red * .75, c * .13, V(.075, .017, .011))
     keep(name, (c.astype(np.float32), np.clip(q + red * .25, 0, .95), m * (1 - red * .8), s, o), (2.4, 2.4))
 
 
