@@ -1,0 +1,172 @@
+import math
+
+import numpy as np
+
+from form import Wall
+from paint import V, Area, black, flat, mix, ring, save, smooth
+from parts import TAU
+
+F = Wall("copper", cap=6.5)
+ROW, WIDE, TURN = .150, .185, .034
+END = float(F.S[-1])
+CAP = F.top - F.s1 + .05
+QUARTER = F.round * F.ref / 4
+V0, V1 = float(F.q(F.lip)) * F.ref, F.q1 * F.ref
+CENTRE = END - .62
+ROSE, SALMON, BROWN, DARK, VIOLET, GREEN = V(.93, .49, .36), V(.95, .60, .47), V(.50, .225, .115), V(.20, .085, .050), V(.36, .145, .24), V(.135, .36, .285)
+
+
+def dice(i, j, k):
+    h = np.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453
+    return (h - np.floor(h)).astype(np.float32)
+
+
+def blows(a, s, r):
+    i0 = np.floor(s / ROW)
+    best, sa, sb, own, line = np.full(a.shape, 1e9, np.float32), np.zeros(a.shape, np.float32), np.zeros(a.shape, np.float32), np.zeros(a.shape, np.float32), np.zeros(a.shape, np.float32)
+    second = best.copy()
+    quarter = TAU / 4
+    for di in (-1, 0, 1):
+        i = i0 + di
+        rr = np.maximum(np.interp((i + .5) * ROW, F.S, F.Rr), .05)
+        n = np.maximum(np.round(quarter * rr / WIDE), 1)
+        x = (a / quarter) * n - i * TURN / quarter * n
+        for dj in (-1, 0, 1):
+            j = np.floor(x) + dj
+            m = np.mod(j, n)
+            cx = j + .5 + (dice(i, m, 1) - .5) * .42 * (m > 0)
+            cy = i + .5 + (dice(i, m, 2) - .5) * .30
+            dx, dy = (x - cx) / n * quarter * np.maximum(r, .05), s - cy * ROW
+            d = dx * dx + dy * dy
+            near = d < best
+            second = np.where(near, best, np.minimum(second, d))
+            bend = 1.15 + .9 * dice(i, m, 3)
+            sa = np.where(near, dx / bend + (dice(i, m, 4) - .5) * .085, sa)
+            sb = np.where(near, dy / bend + (dice(i, m, 5) - .5) * .085, sb)
+            own = np.where(near, dice(i, m, 6), own)
+            line = np.where(near, (m == 0) * 1.0, line)
+            best = np.minimum(best, d)
+    gap = np.sqrt(second) - np.sqrt(best)
+    return sa.astype(np.float32), sb.astype(np.float32), own, line, gap.astype(np.float32)
+
+
+def fold(a, s, seed):
+    p = np.random.default_rng(seed).uniform(0, TAU, 12)
+    out = sum(np.sin(4 * k * a + p[k] + .55 * k * np.sin(s * (.35 + .13 * k) + p[k + 5])) / k for k in range(1, 6))
+    return (out / 3.2).astype(np.float32)
+
+
+def sheet(a, s, r, m, f):
+    sa, sb, own, line, gap = blows(a, s, r)
+    way = s / CENTRE + .035 * fold(a, s, 3) + .05 * (m[..., 1] - .5)
+    c = mix(ROSE, SALMON, smooth(.08, .26, way) * (1 - smooth(.30, .44, way)))
+    c = mix(c, BROWN, smooth(.44, .64, way) * .85)
+    c = mix(c, VIOLET, smooth(.62, .80, way) * .92)
+    c = mix(c, DARK, smooth(.80, .97, way) * .70)
+    c = c * (.80 + .36 * own)[..., None]
+    old = smooth(.50, .95, m[..., 1] * .6 + f[..., 1] * .4)
+    c = mix(c, DARK, old * .62)
+    rough = .19 + .13 * own + .16 * old + .05 * f[..., 0]
+    seam = 1 - smooth(.004, .020, gap)
+    c = mix(c, DARK, seam * .55)
+    rough = rough + .14 * seam
+    first = smooth(CENTRE - .04, CENTRE + .02, s)
+    bright = np.maximum(line * smooth(.006, .024, gap), first)
+    c = mix(c, V(.985, .70, .56), bright * .92)
+    rough = rough + (.105 - rough) * bright * .9
+    runs = np.clip(fold(a * 3, s * .12, 8) * .9 + .35, 0, 1) ** 2
+    wet = np.maximum((1 - smooth(.05, .42, s - .25 * runs)), runs * (1 - smooth(.5, 2.3, s)) * .85)
+    wet = smooth(.42, .72, wet * (.55 + .6 * m[..., 1]) + .28 * seam * wet) * (1 - bright)
+    c = mix(c, GREEN * V(1, 1, 1), wet * .88)
+    rough = rough + (.72 - rough) * wet
+    return c, rough, 1 - .94 * wet, np.stack([sa * (1 - first), sb * (1 - first)], -1)
+
+
+def wall(t, n=4096):
+    px = QUARTER / n
+    h = int(round((V1 - V0) / px))
+    A = Area(n, h, px)
+    out = [np.empty((h, n, 3), np.float32), np.empty((h, n), np.float32), np.empty((h, n), np.float32), np.empty((h, n, 2), np.float32)]
+    tile = QUARTER / 3
+    m, f = A.stain(tile), A.stain(tile / 6, 0, (.3, .6))
+    a = F.angle((np.arange(n) + .5) * px / F.ref)
+    for i in range(0, h, 256):
+        v = V0 + (np.arange(i, min(h, i + 256)) + .5) * px
+        y = F.y_of_q(v / F.ref)
+        q = np.meshgrid(a, F.s(y))
+        r = np.repeat(F.r(y)[:, None], n, 1)
+        for o, k in zip(out, sheet(*q, r, m[i:i + 256], f[i:i + 256])):
+            o[i:i + 256] = k
+    fine = A.slope("beat", QUARTER / 7, .22) + A.slope("rub", QUARTER / 12, .5)
+    save("copper", "wall", out[0], out[1], out[2], out[3] + fine, (QUARTER, h * px), t)
+    return h * px
+
+
+def cap(t, n=4096):
+    size = 2 * CAP
+    px = size / n
+    A = Area(n, n, px)
+    m, f = A.stain(QUARTER / 3), A.stain(QUARTER / 18, 0, (.3, .6))
+    c, rough, metal, sl = np.empty((n, n, 3), np.float32), np.empty((n, n), np.float32), np.empty((n, n), np.float32), np.empty((n, n, 2), np.float32)
+    x = (np.arange(n) + .5) * px - CAP
+    for i in range(0, n, 256):
+        X, Y = np.meshgrid(x, x[i:i + 256])
+        q = np.hypot(X, Y)
+        a = np.arctan2(-X, Y) % TAU
+        s = np.minimum(F.top - q, END)
+        r = np.interp(s, F.S, F.Rr)
+        k = sheet(a, s, r, m[i:i + 256], f[i:i + 256])
+        c[i:i + 256], rough[i:i + 256], metal[i:i + 256] = k[:3]
+        ca, sa = np.cos(a), np.sin(a)
+        ga, gs = k[3][..., 0], k[3][..., 1]
+        sl[i:i + 256] = np.stack([-ga * ca + gs * sa, -ga * sa - gs * ca], -1)
+    save("copper", "cap", c, rough, metal, sl + A.slope("beat", QUARTER / 7, .22), (size, size), t)
+
+
+def floor(t, n=3072):
+    R = F.floor_r + .05
+    px = R / n
+    A = Area(n, n, px)
+    m, f = A.stain(4.2), A.stain(1.1, 0, (.3, .7))
+    X, Y = A.uv()
+    q, a = np.hypot(X, Y), np.arctan2(X, Y)
+    row = .16
+    i = np.floor(q / row)
+    k = np.maximum(np.round(TAU / 4 * (i + .5) * row / .185), 1)
+    x = a / (TAU / 4) * k
+    j = np.floor(x)
+    dx, dy = (x - j - .5) / k * TAU / 4 * q, q - (i + .5) * row
+    d = np.hypot(dx, dy)
+    dent = 1 - smooth(.045, .062, d)
+    turn = np.mod((i * .20 - j) , np.maximum(np.round(k / 3), 3))
+    line = (turn < 1) * (q > 1.7)
+    c = mix(V(.020, .015, .013), V(.050, .032, .025), m[..., 1])
+    c = mix(c, V(.115, .058, .040), dent * .55)
+    c = mix(c, V(.90, .50, .37), dent * line)
+    rough = .34 + .12 * f[..., 0] - .10 * dent
+    s = np.where(d < .055, d / .55, 0) * dent
+    u = np.maximum(d, 1e-6)
+    ga, gq = s * dx / u, s * dy / u
+    ca, sa = np.cos(a), np.sin(a)
+    save("copper", "floor", c, rough, .25 + .75 * dent * line, np.stack([ga * ca + gq * sa, -ga * sa + gq * ca], -1) + A.slope("beat", 2.4, .10), (R, R), t)
+
+
+def small(t):
+    ring("copper", t, "ring", (.955, .60, .47), (.26, .12, .08))
+    for name, k in (("stand", 1), ("standb", 2), ("standc", 3)):
+        n = 1024
+        A = Area(n, n, 1.2 / n)
+        m = A.stain(1.2, 0, (.2 * k, .3))
+        c = mix(V(.62, .30, .20), V(.17, .075, .05), smooth(.25, .85, m[..., 1]))
+        save("copper", name, c, .24 + .16 * m[..., 0], 1, A.slope("plan", 1.2, 1.1, 0, (.3 * k, 0)) + A.slope("rub", .6, .6), (1.2, 1.2), t)
+    black("copper", t, "iron")
+    flat("copper", "lampglow", (1, .7, .4), t, glow=(12, 8, 4.4))
+
+
+def paint():
+    t = {}
+    high = wall(t)
+    cap(t)
+    floor(t)
+    small(t)
+    return high

@@ -1,0 +1,5 @@
+# What the Copper Bell says, and where it comes from
+
+- The traditional brass and copper craft of utensil making among the Thatheras of Jandiala Guru, Punjab, India, stands since 2014 on UNESCO's Representative List of the Intangible Cultural Heritage of Humanity. Cooled cakes of metal are flattened into thin plates and hammered into curved shapes, small wood-fired stoves buried in the earth with hand-held bellows keep the heat, the finish is polished by hand with sand and tamarind juice, and ornament is rows of small dents hammered into the heated metal. Page opened 25 December 2026: https://ich.unesco.org/en/RL/traditional-brass-and-copper-craft-of-utensil-making-among-the-thatheras-of-jandiala-guru-punjab-india-00845
+- Works, sizes and licences: `design/works.json`. Places and sizes of the room: `design/plan.json`.
+- "Raised with the hammer from one sheet" is the plan's own name for this bell. The room is a picture of that craft at a giant's size. It does not claim that a vessel of this size was ever raised from one sheet.
