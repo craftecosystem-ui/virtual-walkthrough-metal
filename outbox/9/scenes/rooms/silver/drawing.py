@@ -94,7 +94,7 @@ def griffin(S, at, k, face=1):
             x, y = .235 + .030 * r + (j - 2) * .038, .06 + .054 * r - abs(j - 2) * .010
             B.leaf(x, y, -1.45 + .22 * (j - 2) - .10 * r, .075, .10, .62, 0, .16, 0, .82)
     # head of an eagle with ears and comb
-    B.limb([(.36, .40), (.42, .455), (.47, .445)], [.074, .070, .046], .95, .04, .08, .10)
+    B.limb([(.36, .40), (.42, .455), (.47, .445)], [.074, .066, .046], .62, .04, .10, .42, melt=True)
     beak = [(.475, .487), (.53, .480), (.572, .440), (.575, .395), (.548, .412), (.515, .418), (.478, .410)]
     S.pad(B.p(way(beak, 40, True)), B.h * .72, .04 * k, B.h * .22, .1)
     B.draw([(.485, .438), (.52, .443), (.555, .425)], .006, .22)
@@ -108,7 +108,7 @@ def griffin(S, at, k, face=1):
     for row, (n, L0, L1, w, hi, base) in enumerate(((11, .66, .34, .20, .40, .50), (10, .40, .22, .30, .36, .72), (8, .20, .13, .46, .30, .95))):
         for i in range(n):
             t = i / (n - 1)
-            a = 1.52 + 1.22 * t
+            a = 1.66 + 1.12 * t
             x, y = .20 - .16 * t, .10 + .02 * math.sin(t * 3)
             r = (.085, .06, .035)[row]
             B.leaf(x + r * math.cos(a), y + r * math.sin(a), a + .16, L0 + (L1 - L0) * t, hi, w, -.42, base - .012 * i, 9 if row == 0 else 4, .12, quill=True)
@@ -321,8 +321,9 @@ def draw(which, nx=2048):
             S.ball(c[0] + (R - .285) * math.cos(a), c[1] + (R - .285) * math.sin(a), .150, .085)
         griffin(S, c + [-.05, -.12], 3.15)
         for a, L in ((-2.35, .5), (-.8, .5), (-1.1, .42), (-2.05, .42), (-1.57, .5)):
-            p = c + (R - .60) * np.array([math.cos(a), math.sin(a)])
-            S.leaf(*p, a + math.pi + .5 * (1 if a < -1.57 else -1), L, .05, .45, .2, 3, 4)
+            p = c + (R - .545) * np.array([math.cos(a), math.sin(a)])
+            S.leaf(*p, a + math.pi + .5 * (1 if a < -1.57 else -1), L * 1.25, .06, .50, .2, 3, 4)
+            S.ball(*p, .085, .06)
     else:
         L, I = np.array([4.75, 3.55]), np.array([9.75, 5.35])
         ell = lambda x, y, e, a, b, t, r: ((((x - e[0]) * math.cos(t) + (y - e[1]) * math.sin(t)) / (a + r)) ** 2 + ((-(x - e[0]) * math.sin(t) + (y - e[1]) * math.cos(t)) / (b + r)) ** 2) < 1

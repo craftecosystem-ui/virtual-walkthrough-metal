@@ -25,12 +25,12 @@ F, O, q, C = H.F, H.O, H.q, H.C
 WIDE, HIGH = F.round / 4 * F.ref, F.q1 * F.ref
 assert abs(WIDE - drawing.WIDE) < .02 and abs(HIGH - drawing.HIGH) < .02, (WIDE, HIGH)
 
-WHITE, GREY = V(.945, .952, .958), V(.60, .615, .635)
+WHITE, GREY = V(.945, .952, .958), V(.70, .715, .735)
 BLACK = V(.022, .023, .027)
 YELLOW, VIOLET, BLUE = V(.90, .80, .53), V(.60, .42, .58), V(.30, .42, .66)
 # which drawing hangs on which lobe, and from which side one sees it (bearing in the bell of its middle)
 LOBES = [("A", 1), ("B", -1), ("A", -1), ("B", 1)]   # 45, 135, 225, 315
-SLIT = dict(lo=3.42, hi=11.25, half=.31, eye=.43)
+SLIT = dict(lo=3.42, hi=11.25, half=.29, eye=.50)
 
 
 # ---- skins ---------------------------------------------------------------
@@ -66,7 +66,7 @@ def wall_skins(t):
         A = Area(nx, ny, S.px)
         x, y = A.uv()
         cloud, fine = A.stain(3.1, .3, (.2, .6)), A.stain(.74, .1, (.5, .1))
-        bare = smooth(8.9, 11.2, y + .9 * (cloud[..., 1] - .5))          # towards the crown the ground stays white
+        bare = smooth(9.35, 10.35, y + .8 * (cloud[..., 1] - .5) + .9 * (fine[..., 1] - .5))          # towards the crown the ground stays white
         ground = smooth(.0, .010, d)
         near = h - gaussian_filter(h, .035 / S.px)
         ridge = smooth(-.002, .009, near)
@@ -93,7 +93,7 @@ def wall_skins(t):
         c = mix(c, V(.011, .0105, .012), left)
         r = .22 + .10 * tone + .10 * grim
         r = r + (.17 + .10 * fine[..., 0] - r) * left
-        s = -rest * (1 - .75 * left)[..., None] + beat * (.75 * (1 - left))[..., None] + rub * (1 - left)[..., None]
+        s = -rest * (1 - .55 * left)[..., None] + beat * (.75 * (1 - left))[..., None] + rub * (1 - left)[..., None]
         s = (s + slope(.0035 * smooth(.2, .8, left), S.px))[:, ::-1]
         s[..., 0] *= -1
         save(ME, f"back{which}", c[:, ::-1], r[:, ::-1], (1 - left)[:, ::-1], s, (WIDE, HIGH), t)
@@ -106,11 +106,11 @@ def tiles(t):
     # planished sheet of the crown and of the reveals
     A = Area(n, n, 2.4 / n)
     a, b = A.stain(2.4, 0, (.2, .1)), A.stain(.8, 0, (.6, .3))
-    save(ME, "sheet", mix(WHITE, GREY, np.clip(.10 + .34 * a[..., 1] * b[..., 0], 0, 1)), .17 + .10 * a[..., 0] + .04 * b[..., 0], 1, A.slope("beat", 2.4, .80) + A.slope("rub", .8, .5), (2.4, 2.4), t)
+    save(ME, "sheet", mix(WHITE, GREY, np.clip(.04 + .18 * a[..., 1] * b[..., 0], 0, 1)), .115 + .055 * a[..., 0] + .03 * b[..., 0], 1, A.slope("beat", 2.4, 1.05) + A.slope("rub", .8, .5), (2.4, 2.4), t)
     # pitch: black, poured, a little wavy, scratched where people walk
     A = Area(n, n, 3.6 / n)
     a, b = A.stain(3.6, 0, (.2, .1)), A.stain(1.2, 0, (.1, .8))
-    save(ME, "pitch", mix(V(.0085, .0088, .0105), V(.030, .031, .035), a[..., 1] * .7), .13 + .15 * smooth(.35, .9, a[..., 0]) + .05 * b[..., 0], 0, slope(.0011 * gaussian_filter(a[..., 1], 14, mode="wrap"), A.px, True) + A.slope("rub", 1.2, .8), (3.6, 3.6), t)
+    save(ME, "pitch", mix(V(.0085, .0088, .0105), V(.030, .031, .035), a[..., 1] * .7), .21 + .15 * smooth(.35, .9, a[..., 0]) + .05 * b[..., 0], 0, slope(.0011 * gaussian_filter(a[..., 1], 14, mode="wrap"), A.px, True) + A.slope("rub", 1.2, .8), (3.6, 3.6), t)
     A = Area(1024, 1024, 1 / 1024)
     a = A.stain(1.0, 0, (.2, .3))
     m = smooth(.45, .95, a[..., 1])
@@ -285,7 +285,7 @@ BALL = 8.55
 
 def pellet():
     R = .92
-    g = np.linspace(.012, math.pi - .012, 33)
+    g = np.linspace(.035, math.pi - .035, 33)
     turned(q, "pellet", "pellet", np.stack([R * np.sin(g), -R * np.cos(g)], 1), (C[0], BALL, C[2]), 64, scale=R)
     turned(q, "hang", "ring", curve([(.22, BALL + R - .035), (.20, BALL + R + .03), (.10, BALL + R + .08), (.055, BALL + R + .20), (.075, BALL + R + .26), (.03, BALL + R + .33)], 4), C, 28)
     turned(q, "hang", "ring", curve([(0, BALL - R - .10), (.035, BALL - R - .075), (.05, BALL - R - .035), (.03, BALL - R - .005), (.15, BALL - R + .022)], 4), C, 28)
@@ -313,15 +313,15 @@ def floors():
     for r, w in ((2.6, .030), (4.35, .022), (4.55, .050), (6.75, .022), (6.95, .050), (9.05, .022), (9.25, .050)):
         for a in O.sides:
             P = O.rim(r, np.linspace(a[0], a[-1], 41), 0.0)
-            H.strip("lines", "ring", P[:, [0, 2]], w, .0008, .0022)
+            H.strip("lines", "ring", P[:, [0, 2]], w, .0055, .0022)
     for i in range(4):
         a = i * TAU / 4
         for e in (-1, 1):
             r = np.linspace(2.75, 9.9 * float(F.factor(a)), 12)
             side = np.array([math.cos(a + H.az), 0, math.sin(a + H.az)])
             P = np.stack([H.at(a, x) for x in r]) + side * e * np.interp(r, [2.7, 9], [.10, .31])[:, None]
-            H.strip("lines", "ring", P[:, [0, 2]], .040, .0010, .0024)
-    H.channel(10.55, "milk", w=.10)
+            H.strip("lines", "ring", P[:, [0, 2]], .040, .0058, .0024)
+    H.channel(10.55, "milk", w=.10, y=.006)
 
 
 def lamps():
@@ -334,10 +334,12 @@ def lamps():
         at = lambda t: np.array([np.interp(t % s[-1], s, L[:, j]) for j in range(3)])
         p = at((i + .5) / n * s[-1])
         o = unit(p - np.array(C))
-        H.light("channel", "AREA", p + [0, .014, 0], 34, cool, size=(s[-1] / n * .9, .09), to=p + o * .42 + [0, 3.4, 0], spread=132)
+        H.light("channel", "AREA", p + [0, .020, 0], 62, cool, size=(s[-1] / n * .9, .09), to=p + o * .42 + [0, 3.4, 0], spread=132)
     for k in range(4):
         a = k * TAU / 4
-        H.light("moon", "AREA", H.at(a, 15.6, 13.6), 5200, moon, size=(1.1, 2.6), to=H.at(a, 0, .2), spread=46)
+        # each blade passes the middle on the same hand, so the four turn round the fountain like a wheel
+        s, d = H.at(a, 9.3), H.at(a + .215, 1.0) - np.array(C)
+        H.light("moon", "AREA", s + d * 6.3 + [0, 13.4, 0], 3000, moon, size=(.40, .55), to=s - d * 8.6 + [0, .1, 0], spread=52)
     for k in range(4):
         H.light("ball", "SPOT", H.at(k * TAU / 4 + .5, 3.4, 13.2), 520, (.90, .95, 1.0), size=.10, to=(C[0], BALL, C[2]), wide=34, blend=.7)
     for i in range(16):
@@ -358,7 +360,7 @@ def stands():
         if spot == 1:
             stand(q, s["x"], s["z"], .40, .72, 0, LEAF, (), H.az, "dark", "ring", "dark", 72, y0=.28)
             tops[1] = 1.0
-            H.light("work", "SPOT", H.at(.8, .55, BALL - .95), 260, (1, .95, .88), size=.05, to=(s["x"], 1.15, s["z"]), wide=13, blend=.6)
+            H.light("work", "SPOT", H.at(.8, .55, BALL - .95), 48, (1, .95, .88), size=.05, to=(s["x"], 1.15, s["z"]), wide=13, blend=.6)
             continue
         h = high(w) if w else 1.06
         R = min(.43, max(.205, .5 * math.hypot(w["width"], w["depth"]) * 1.08 + .05)) if w else .24

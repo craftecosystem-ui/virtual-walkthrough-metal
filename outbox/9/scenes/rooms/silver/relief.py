@@ -203,7 +203,7 @@ class Relief:
     def out(self):
         return edt(~self.on).astype(np.float32) * self.px
 
-    def finish(self, seed=1, groove=.007, mat=.0011, pitch=.026):
+    def finish(self, seed=1, groove=.007, mat=.0024, pitch=.026):
         d = self.out()
         H = gaussian_filter(self.H, .55)
         H -= groove * np.exp(-(d / .016) ** 2)

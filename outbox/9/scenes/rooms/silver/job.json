@@ -4,12 +4,66 @@
   "fine": 3072,
   "samples": 32,
   "exposure": 0.5,
-  "bake": {"samples": 16, "size": 1024},
-  "captures": [{"file": "cap-1.npy", "at": [37.3922, 3.0, 15.8185], "samples": 12, "wide": 2048}],
+  "bake": {
+    "samples": 24,
+    "size": 2048
+  },
+  "captures": [
+    {
+      "file": "cap-1.npy",
+      "at": [
+        37.3922,
+        3.0,
+        15.8185
+      ],
+      "samples": 12,
+      "wide": 2048
+    }
+  ],
   "shots": [
-    {"name": "silver-door", "from": [249, 10.6], "az": 72, "pitch": 17, "fov": 92},
-    {"name": "silver-back", "from": [112.5, 5.2], "az": 292.5, "pitch": 24, "fov": 98},
-    {"name": "silver-griffin", "from": [157.5, 3.6], "az": 157.5, "pitch": 38, "fov": 62},
-    {"name": "silver-up", "from": [20, 5.0], "az": 200, "pitch": 58, "fov": 95}
+    {
+      "name": "silver-door",
+      "from": [
+        249,
+        10.6
+      ],
+      "az": 72,
+      "pitch": 15,
+      "fov": 92,
+      "samples": 48
+    },
+    {
+      "name": "silver-back",
+      "from": [
+        112.5,
+        5.2
+      ],
+      "az": 292.5,
+      "pitch": 24,
+      "fov": 98,
+      "samples": 48
+    },
+    {
+      "name": "silver-blades",
+      "from": [
+        20,
+        9.4
+      ],
+      "az": 200,
+      "pitch": -9,
+      "fov": 88,
+      "samples": 48
+    },
+    {
+      "name": "silver-pitch",
+      "from": [
+        247.5,
+        5.6
+      ],
+      "az": 247.5,
+      "pitch": 42,
+      "fov": 50,
+      "samples": 48
+    }
   ]
 }
