@@ -11,7 +11,7 @@ TAU = 2 * math.pi
 F = Wall("brass", cusps=range(0, 360, 30))
 W, H = F.round / 12 * F.ref, (F.q1 - F.Q[0]) * F.ref
 ORDER = (0, 2, 1, 3, 0, 1, 2, 3, 1, 0, 2, 3)
-NAMES = ("a thousand dishes", "the turned sun", "flutes", "strings of dishes")
+NAMES = ("the sunflower", "the turned sun", "flutes", "strings of dishes")
 FOOT, TIP = .98, 11.6
 MOULD = ((.10, .055), (.235, .030), (.62, .030), (.755, .060), (.87, .022))
 LOW = .428
@@ -31,16 +31,17 @@ def dishes(kind):
     """x, y, radius, form: 1 stands out, -1 is hollow, 2 is the great disc."""
     out = []
     if kind == 0:
-        v, row = FOOT + .34, 0
-        while v < TIP - .3:
-            r = .168 - .100 * (v - FOOT) / (TIP - FOOT)
-            m, step = float(half(v)) - r - .05, r * 2.26
-            n = int(m // step)
-            if m > 0:
-                xs = np.arange(-n, n + 1) * step if row % 2 == 0 else (np.arange(-n - 1, n + 1) + .5) * step
-                out += [(float(x), v, r, -1 if (row + 2 * i) % 7 == 3 else 1) for i, x in enumerate(xs) if abs(x) <= m]
-            v += step * .872
-            row += 1
+        # a sunflower: every dish turned by the golden angle from the last, small in the middle
+        c, rho, n = 3.70, .12, 0
+        while rho < 8:
+            r0 = min(.036 + .066 * rho, .175)
+            a = n * math.pi * (3 - math.sqrt(5))
+            x, v = rho * math.sin(a), c + rho * math.cos(a)
+            r = r0 * (1 - .42 * max(0, v - c - 1) / (TIP - c))
+            if FOOT + r + .05 < v < TIP and float(half(v)) - abs(x) > r + .04:
+                out.append((x, v, r, -1 if n % 13 == 5 else 1))
+            rho += 4.55 * r0 * r0 / (TAU * rho)
+            n += 1
     elif kind == 1:
         c = 4.15
         out.append((0, c, 1.30, 2))
