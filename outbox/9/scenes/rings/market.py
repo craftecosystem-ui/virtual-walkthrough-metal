@@ -89,7 +89,7 @@ class Market(Ring):
             for y0, y1, d in ((1.28, 1.345, .24), (2.535, 2.61, .24)):
                 self.add("blue", slab(back, .34, L - .34, y0, y1, -.01, d, 7), "pigeon hole rims", .6)
             for x in (.34, L - .40):
-                self.add("blue", slab(back, x, x + .065, 1.30, 2.6, -.01, .235, 2, ("front", "left", "right")), "pigeon hole rims", .6)
+                self.add("blue", slab(back, x, x + .065, 1.30, 2.6, -.01, .228, 2, ("front", "left", "right")), "pigeon hole rims", .6)
         else:
             self.add("steel", self.rod(back, .5, L - .5, 2.52, .32, .016), "hook rail", .5)
             for x in np.linspace(.8, L - .8, 5):
@@ -134,7 +134,7 @@ class Market(Ring):
 
     def pan(self, p, r, m):
         t = np.linspace(0, TAU, 15)
-        k = np.array([1.0, .96, .80, .4, .02])
+        k = np.array([1.0, .96, .80, .35, 0])
         z = np.array([.035, .012, 0, .004, .006])
         x, y = r * k[:, None] * np.sin(t), r + r * k[:, None] * np.cos(t)
         P = np.stack([x * math.cos(m) + z[:, None] * math.sin(m), y, x * math.sin(m) - z[:, None] * math.cos(m)], -1)
@@ -163,7 +163,7 @@ class Market(Ring):
             E = np.stack([P[-1], P[-1] - np.stack([0 * lip, lip, 0 * lip], -1)])
             for q in (6.0, -6.0):
                 c = line.put(np.array((i + .5) * w), 2.6, np.array(.16 + tip + q))
-                f = line.face((i + .5) * w) * (.004 if q > 0 else -.004)
+                f = line.face((i + .5) * w) * ((.004 if q > 0 else -.004) + (.012 if i % 2 else 0))
                 self.add("plate", smooth_grid(E + [f[0], 0, f[1]], np.stack([np.stack([u, np.zeros(5)], -1), np.stack([u, lip], -1)]), c), "awning lip", .7)
         for x in (.12, line.L - .12):
             a, b = line.put(np.array(x), 2.35, np.array(.03)), line.put(np.array(x), low - .02, np.array(.05 + tip * .85))
@@ -219,14 +219,14 @@ class Market(Ring):
         if kind != "leaf":
             for x in (-w / 2 + .03, 0, w / 2 - .03):
                 self.add("blue", slab(line, c + x - .045, c + x + .045, -.02, h + .01, -.13, -.075, 2, ("front", "left", "right")), "door posts", .6)
-            self.add("steel", slab(line, c - w / 2, c + w / 2, .02, .14, -.13, -.07, 7, ("front", "top")), "door posts", .6)
+            self.add("steel", slab(line, c - w / 2, c + w / 2, .02, .14, -.13, -.060, 7, ("front", "top")), "door posts", .6)
         self.add("lattice", swept(line, np.array([(-.08, 2.84), (-.08, 3.54)]), np.linspace(c - w / 2 - .01, c + w / 2 + .01, 7)), "fan light", .8)
         for o in (door, light):
             self.add("blue", reveal(line, np.concatenate([o, o[:1]]) if o is light else o, .01, -.13), "reveal", .5)
             self.add("steel", frame(line, o, [(-.012, -.03), (-.012, .035), (.0, .05), (.075, .05), (.085, .04), (.085, -.03)], closed=o is light), "door frame", .6)
         self.add("steel", slab(line, c - w / 2 - .16, c + w / 2 + .16, 1.10, 1.19, -.10, .055, 7), "bar", .8)
         for x in (-w / 2 - .06, w / 2 + .06):
-            self.add("blue", slab(line, c + x - .07, c + x + .07, 1.02, 1.27, -.01, .085, 2), "bar holds", .5)
+            self.add("blue", slab(line, c + x - .07, c + x + .07, 1.02, 1.27, -.01, .100, 2), "bar holds", .5)
         p = line.put(np.array(c), .80, np.array(.09))
         m = math.atan2(line.face(c)[0], -line.face(c)[1])
         body = [(.095, 0), (.11, .02), (.11, .18), (.095, .20)]
@@ -300,7 +300,7 @@ class Market(Ring):
             self.add("lattice", m, "screens", .8)
         for a in ribs:
             x = U(np.clip(a, A0 + .4, A1 - .4))
-            self.add("blue", slab(line, x - .09, x + .09, 1.0, 3.24, -.06, .06, 2, ("front", "left", "right")), "inner posts", .6)
+            self.add("blue", slab(line, x - .09, x + .09, 1.0, 3.24, -.06, .045, 2, ("front", "left", "right")), "inner posts", .6)
 
     def floor(self, s):
         a = np.radians(np.linspace(A0, A1, 85))

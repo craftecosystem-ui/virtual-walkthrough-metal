@@ -142,12 +142,17 @@ def reveal(line, o, d0, d1, k=2):
     return rooms.grid(P, M, np.stack([np.repeat(s[None], k, 0), np.repeat(np.abs(D - d0), len(o), 1)], -1))
 
 
+def shut(o, n=5):
+    """An opening's outline with its sill cut in n, the same for the wall and for what stands in it."""
+    o = np.asarray(o, float)
+    return np.concatenate([o, o[-1] + (o[0] - o[-1]) * np.linspace(0, 1, n + 1)[1:-1, None]])
+
+
 def bowl(line, o, deep, rows=9, front=0.0):
     """A hollow behind an opening, deepest in the middle, as a beaten shell."""
     o = np.asarray(o, float)
     c = np.array([o[:, 0].mean(), o[:, 1].min() + .42 * np.ptp(o[:, 1])])
-    g = np.linspace(0, 1, 6)[1:, None]
-    o = np.concatenate([o, o[-1] + (o[0] - o[-1]) * g])
+    o = np.concatenate([shut(o), o[:1]])
     w = np.linspace(0, math.pi / 2, rows)
     k, z = np.cos(w), -deep * np.sin(w) ** .8 + front
     U, Y = c[0] + (o[None, :, 0] - c[0]) * k[:, None], c[1] + (o[None, :, 1] - c[1]) * k[:, None]
@@ -273,14 +278,14 @@ def door_loop(line, o, top, half):
     return np.concatenate([[[0, -.02], [c - half, -.02]], o, [[c + half, -.02], [line.L, -.02]], np.asarray(top, float)])
 
 
-DOOR = [(0, -.03), (0, .06), (.03, .095), (.08, .095), (.11, .055), (.15, .055), (.18, .02), (.18, -.03)]
+DOOR = [(-.010, -.03), (-.010, .06), (.03, .095), (.08, .095), (.11, .055), (.15, .055), (.18, .02), (.18, -.03)]
 
 
-def hall(R, south, vault, edge, out, look, plinth, spring=(2.55, 3.42), side=11.0):
+def hall(R, south, vault, edge, out, look, plinth, spring=(2.55, 3.42), side=11.0, cuts=(11.8, 14.0, 14.22, 18.45, 18.67)):
     """The room before the gong: floor, ceiling, the wall towards the shaft, the wall towards the landing, two sides with a door."""
     z = np.pi if south else 0.0
     a = np.linspace(-rad(A0), rad(A0), 17) + z
-    P, N, T = rooms.ring(np.stack([[JOIN, 14.0, 18.0, out + .05], np.zeros(4)], 1)[::-1], 16, a[0], a[-1], 16)
+    P, N, T = rooms.ring(np.stack([[JOIN, *cuts, out + .05], np.zeros(len(cuts) + 2)], 1)[::-1], 16, a[0], a[-1], 16)
     m = rooms.grid(P, np.abs(N) * [0, 1, 0], np.stack([P[..., 0], -P[..., 2]], -1))
     R.add(look["floor"], m, "floor", chart="plan", L=np.stack([m[0][:, 0], -m[0][:, 2]], 1))
     a = np.linspace(-rad(side + .3), rad(side + .3), 17) + z
