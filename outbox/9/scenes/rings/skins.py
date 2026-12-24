@@ -13,7 +13,6 @@ from relief import FLAME, PETAL, Sheet, dome, leaf, roll, smooth, tone
 import coat
 from coat import Cloth, V, coat as metal, four, mix, ramp, save, sheet
 
-SKINS = OUT / "skins"
 FINE = 2.0 if os.environ.get("SMALL") == "1" else 1.0
 SETS = {}
 
@@ -26,10 +25,12 @@ def skin(where):
 
 
 def keep(name, pics, metres, **more):
-    t = {}
-    d = SKINS / name
-    save(d, name, pics, metres, t, **more)
-    (d / "skin.json").write_text(json.dumps(t[name], indent=1), encoding="utf-8")
+    me = name.split("-")[0]
+    f = OUT / "skins" / me / "table.json"
+    f.parent.mkdir(parents=True, exist_ok=True)
+    t = json.loads(f.read_text()) if f.exists() else {}
+    save(OUT / "rooms" / me, name, pics, metres, t, **more)
+    f.write_text(json.dumps(t, indent=1), encoding="utf-8")
 
 
 def cloth(w, h, px, seed, wrap=(True, True)):
@@ -175,7 +176,7 @@ def house_pot(name):
     """The skin of a cooking pot: brass beaten in rings, dull, its green rubbed off by hands."""
     C = cloth(1.2, .60, .0012, 13)
     X, Y = plane(C)
-    H = (.0009 * np.cos(Y / .030 * TAU) + .0014 * np.exp(-((((Y / .30) % 1) - .5) * .30 / .004) ** 2)).astype(np.float32)
+    H = (.00022 * np.cos(Y / .030 * TAU) + .0014 * np.exp(-((((Y / .30) % 1) - .5) * .30 / .004) ** 2)).astype(np.float32)
     p, q = .036, .030
     row = np.floor(Y / q)
     u = ((X / p + .5 * (row % 2)) % 1 - .5) * p

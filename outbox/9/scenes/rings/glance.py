@@ -6,15 +6,15 @@ import sys
 import numpy as np
 from PIL import Image
 
-from lib import HERE, unit
+from lib import HERE, OUT, unit
 
 TONE = {"lime": (.62, .42, .20), "floor": (.33, .17, .09), "scale": (.20, .46, .40), "bronze": (.22, .17, .11), "mould": (.70, .50, .22), "pot": (.42, .30, .16), "ember": (1.0, .35, .08), "lattice": (.16, .28, .42), "shell": (.75, .52, .22), "hearth": (.16, .10, .07), "roof": (.36, .22, .12), "strip": (.75, .55, .25), "cream": (.78, .72, .60), "blue": (.16, .20, .30), "steel": (.40, .43, .47), "slat": (.22, .26, .36), "red": (.45, .10, .07), "tin": (.62, .63, .64), "line": (.8, .9, 1.0), "day": (.8, .88, 1.0)}
 
 
 def load(me):
-    z = np.load(HERE / f"web-{me}.npz")
+    z = np.load(OUT / "shapes" / me / "room.web")
     out = []
-    for n, s in zip(z["names"], z["skins"]):
+    for n, s in zip(z["names"], z["names"]):
         out.append((str(s), z[f"{n}/P"], z[f"{n}/N"], z[f"{n}/I"]))
     return out
 
@@ -38,7 +38,7 @@ def look(me, eye, at, fov=74, size=(960, 540), path=None, parts=None):
         rad = np.sqrt(area) * 1.5
         ok = (c @ f > -np.linalg.norm(v - v.mean(1, keepdims=True), axis=2).max(1)) & (np.linalg.norm(c, axis=1) < 40)
         dist = np.maximum(np.linalg.norm(v - eye, axis=2).min(1), .25)
-        n = np.ceil(np.minimum(area * k * k / dist ** 2 * 4.5 + 3, 400000) * ok).astype(int)
+        n = np.ceil(np.minimum(area * k * k / dist ** 2 * 1.8 + 2, 160000) * ok).astype(int)
         for part in np.array_split(np.arange(len(v)), max(1, int(n.sum() // 1500000) + 1)):
             if not n[part].sum():
                 continue

@@ -1,5 +1,6 @@
 import json
 import math
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -9,7 +10,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 SCENES = HERE.parent
 DESIGN = SCENES.parent / "design"
-OUT = HERE / "out"
+OUT = Path(os.environ.get("METAL_OUT") or SCENES / "rooms/_work").resolve()
 if not (SCENES / "plan.json").exists():
     shutil.copy(DESIGN / "plan.json", SCENES / "plan.json")
 for p in (SCENES / "bells/make", SCENES / "shaft"):
@@ -193,3 +194,69 @@ def gate_arch(k=1.0):
 def opening(w, spring, apex, lobes=5, sag=.36, tip=.34, sill=0.0, cx=0.0, tol=.004):
     o = arch(w, sill, spring, apex, lobes, sag, tip, cx)
     return cutdown(o, tol)
+
+
+class Ring:
+    """One storey: gathers shapes, flames and lamps with its floor at 0 and hands them over in the museum's place."""
+
+    def __init__(self, me):
+        self.me, self.Y = me, PLAN["floors"][me]
+        self.room = rooms.Room(me, 4096)
+        self.lights, self.tops, self.props = [], {}, []
+
+    def add(self, skin, M, name, dens=1.0, chart=None, L=None):
+        for m in M if isinstance(M, list) else [M]:
+            self.room.add(f"{self.me}-{skin}", f"{self.me}-{skin}", m, chart=chart, L=L, dens=dens, name=name)
+
+    def flame(self, p, k=1.0):
+        self.room.flames.append([[float(v) for v in p] + [k]])
+
+    def light(self, name, kind, at, power, colour, size=.1, to=None, spread=None, **k):
+        f = lambda p: [float(p[0]), float(p[1] + self.Y), float(p[2])]
+        q = dict(name=name, kind=kind, at=f(at), power=power, colour=list(colour), size=[float(v) for v in size] if hasattr(size, "__len__") else size, **k)
+        if to is not None:
+            q["to"] = f(to)
+        if spread:
+            q["spread"] = spread
+        self.lights.append(q)
+
+    def beams(self):
+        out = []
+        for q in self.lights:
+            r = lambda v: [round(float(x), 3) for x in v]
+            b = {"at": r(q["at"]), "to": r(q.get("to") or [q["at"][0], q["at"][1] - 1, q["at"][2]]), "power": [round(q["power"] * c, 2) for c in q["colour"]]}
+            if q["kind"] == "SPOT":
+                b |= {"cone": q["wide"], "blend": q.get("blend", .5)}
+            elif q["kind"] == "POINT":
+                b |= {"cone": 360, "blend": 0}
+            else:
+                b |= {"size": q["size"] if isinstance(q["size"], list) else [q["size"]] * 2, "spread": q.get("spread", 180)}
+            out.append(b)
+        return out
+
+    def finish(self, hull, captures, works=()):
+        r, me, Y = self.room, self.me, self.Y
+        r.rows = [(m, sk, c, P + [0, Y, 0], *rest) for m, sk, c, P, *rest in r.rows]
+        flames = np.concatenate([np.asarray(f, float).reshape(-1, 4) for f in r.flames]) + [0, Y, 0, 0] if r.flames else np.zeros((0, 4))
+        r.flames = []
+        f = OUT / "skins" / me / "table.json"
+        table = json.loads(f.read_text()) if f.exists() else {}
+        r.table.update(table)
+        halls = [v["id"] for v in PLAN["voids"] if v["level"] == me and not v.get("way")]
+        out = r.export(hull=hull, covers=halls, beams=self.beams(), stands=self.tops, captures=captures, lamps=[{"at": [round(float(v), 3) for v in q[:3]], "size": .04, "power": .5, "kind": "flame"} for q in flames])
+        d = OUT / "shapes" / me
+        d.mkdir(parents=True, exist_ok=True)
+        with open(d / "room.web", "wb") as g:
+            np.savez(g, names=list(out), **{f"{n}/{q}": a for n, v in out.items() for q, a in zip("PNTLI", v[1:])})
+        for n, sk, M in self.props:
+            np.savez(d / f"only-{n}.npz", skin=sk, P=M[0] + [0, Y, 0], N=M[1], T=M[2], I=rooms.right(*M)[3])
+        (d / "info.json").write_text(json.dumps(dict(centre=[0, 0], lamps=flames[:, :3].tolist(), works=[{**w, "y": w["y"] + Y} for w in works], lights=self.lights, floor=1, lip=0, high=1, entrances=[], ghosts=[], tops={})), encoding="utf-8")
+        return out
+
+
+def ending(me):
+    """Takes the baked light and the panoramas over into the room."""
+    d = OUT / "rooms" / me
+    for f in (OUT / "shapes" / me / "next").glob("*.npy"):
+        shutil.copyfile(f, d / f.name)
+    print(me, "handed over:", sorted(f.name for f in d.iterdir() if f.suffix != ".png"))

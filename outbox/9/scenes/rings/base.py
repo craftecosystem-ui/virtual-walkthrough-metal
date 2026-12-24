@@ -21,7 +21,7 @@ def make():
     for name, f in NEED.items():
         if (DIR / f"{name}.png").exists():
             continue
-        f(s, 1024 if SMALL else 4096 if name == "beat" else 2048)
+        f(s, 1024 if SMALL else 2048)
         if name == "stain":
             a = np.load(DIR / "stain.npy")[..., :3]
         else:
