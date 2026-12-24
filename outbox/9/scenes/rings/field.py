@@ -30,6 +30,16 @@ class Field(Ring):
         P, M, T = ring(np.stack([r, high(r)], 1)[::-1], len(a) - 1, a[0], a[-1], 18.0)
         M = np.where(M[..., 1:2] > 0, -M, M)
         self.add("roof", grid(P, M, T), "ceiling")
+        # a line of day along the crest, let into the roof between two edges of tin
+        for skin, q in (("line", [(18.56, 8.06), (18.34, 8.06)]), ("edge", [(18.72, 8.12), (18.70, 7.98), (18.60, 7.96), (18.56, 8.07)]), ("edge", [(18.34, 8.07), (18.30, 7.96), (18.20, 7.98), (18.18, 8.12)])):
+            P, M, T = ring(np.array(q), len(a) - 1, a[0], a[-1], 18.4)
+            for i in range(len(q) - 1):
+                rr = np.hypot(P[i:i + 2, :, 0], P[i:i + 2, :, 2])
+                u = np.stack([P[i:i + 2, :, 0], 0 * rr, P[i:i + 2, :, 2]], -1) / rr[..., None]
+                dr, dy = np.array(q[i + 1]) - np.array(q[i])
+                flat_ = abs(dr) > abs(dy)
+                n = (0, -1) if flat_ else (np.sign(q[i][0] + q[i + 1][0] - q[0][0] - q[-1][0]), 0)
+                self.add(skin, grid(P[i:i + 2], u * n[0] + np.array([0, n[1], 0]), T[i:i + 2]), "line of the crest", .5)
 
     def wall(self, s, k, half):
         """One side of a fold, a flat sheet from the ridge at r 19.6 to the hollow at r 25.4."""
@@ -80,7 +90,7 @@ class Field(Ring):
             self.add("iron", frame(l, o, [(-.01, -.03), (-.01, .05), (.10, .05), (.16, -.12)], closed=True), "slit frame", .5)
             t = polar(20.4, s * rad(A0 + (k + .5) * STEP))
             p = polar(R1 - .30, s * rad(A0 + (k + .5) * STEP))
-            self.light("hollow", "AREA", [p[0], 1.75, p[1]], 60 if not mid else 80, (.66, .82, 1.0), [.22, 2.0], [t[0], 1.3, t[1]], 150)
+            self.light("hollow", "AREA", [p[0], 1.75, p[1]], 20 if not mid else 24, (.78, .89, 1.0), [.22, 2.0], [t[0], 1.3, t[1]], 150)
 
     def ridge(self, s, k):
         """The edge between two folds: a blade of tin standing on the floor, light behind it on both sides."""
@@ -103,11 +113,11 @@ class Field(Ring):
             l = Line(np.stack([b, q]), c + side * x * 6 + out * -1)
             self.add("line", swept(l, np.array([(0, .30), (0, h - .5)]), l.s), "lines of light", .4)
             t = b + side * x * 2.2 + out * 1.6
-            self.light("ridges", "AREA", [b[0] + side[0] * x * .08, 3.2, b[1] + side[1] * x * .08], 34, (.66, .82, 1.0), [.06, 5.4], [t[0], 3.0, t[1]], 160)
+            self.light("ridges", "AREA", [b[0] + side[0] * x * .08, 3.2, b[1] + side[1] * x * .08], 44, (.78, .89, 1.0), [.06, 5.4], [t[0], 3.0, t[1]], 160)
         # tilt lamps, warm, high on the ridge, each on the work before it
         p = c - out * .62
         g = polar(17.6, a)
-        self.light("works", "SPOT", [p[0], 6.6, p[1]], 260, (1, .80, .58), .05, [g[0], .9, g[1]], wide=30, blend=.6)
+        self.light("works", "SPOT", [p[0], 6.6, p[1]], 1100, (1, .80, .58), .05, [g[0], .9, g[1]], wide=30, blend=.6)
 
     def inner(self, s):
         """The wall towards the shaft follows the plan's inner folds, low ones, with the shaft's screens on them."""
@@ -146,7 +156,7 @@ class Field(Ring):
                 for i in range(2):
                     xz = polar(r, np.full(15, a))
                     P = np.stack([np.stack([xz[:, 0] + side[0] * d[j, 0], vault(r) + d[j, 1], xz[:, 1] + side[1] * d[j, 0]], -1) for j in (i, i + 1)])
-                    T = np.stack([np.repeat(r[None], 2, 0), np.repeat([[0.0], [.15]], 15, 1)], -1)
+                    T = np.stack([np.repeat(np.r_[0, np.cumsum(np.hypot(np.diff(r), np.diff(vault(r))))][None], 2, 0), np.repeat([[0.0], [.15]], 15, 1)], -1)
                     c = P.mean((0, 1)) + np.array([side[0], 0, side[1]]) * (-4 if i == 0 else 4) + [0, -3, 0]
                     self.add("edge", smooth_grid(P, T, c), "seams of the roof", .5)
 
@@ -212,10 +222,12 @@ class Field(Ring):
             self.roof(s * np.radians(np.linspace(A0 - .3, A1 + .3, 97)), 11.24, R1 + .05, vault)
             for k in range(N):
                 p, g = polar(20.0, s * rad(A0 + (k + .5) * STEP)), polar(22.4, s * rad(A0 + (k + .5) * STEP))
-                self.light("works", "SPOT", [p[0], 6.9, p[1]], 230, (1, .80, .58), .05, [g[0], .8, g[1]], wide=26, blend=.6)
+                q = polar(18.45, s * rad(A0 + (k + .5) * STEP))
+                self.light("crest", "AREA", [q[0], 7.9, q[1]], 190, (.82, .91, 1.0), [.9, .9], [q[0], 0, q[1]], 175)
+                self.light("works", "SPOT", [p[0], 6.9, p[1]], 1000, (1, .80, .58), .05, [g[0], .8, g[1]], wide=26, blend=.6)
         for south in (0, 1):
-            hall(self, south, lifted, EDGE, 26.5, LOOK, PLINTH, spring=(2.60, 3.60))
-            for r, e in ((14.5, 240), (20.5, 300)):
+            hall(self, south, lifted, EDGE, 26.5, LOOK, PLINTH, spring=(2.60, 3.60), cuts=(*np.linspace(11.32, 16.0, 5), *np.linspace(16.09, 19.68, 5)))
+            for r, e in ((14.5, 700), (20.5, 900)):
                 p = polar(r, np.pi * south)
                 self.light("halls", "SPOT", [p[0], float(lifted(r)) - .15, p[1]], e, (1, .80, .58), .08, [p[0], 0, p[1]], wide=74, blend=.8)
         self.lay()

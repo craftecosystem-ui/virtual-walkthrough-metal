@@ -552,7 +552,7 @@ def field_red(name):
     C = cloth(2.4, 2.4, .0015, 81)
     big, mid, fine, tiny = C.read("stain", 2.4, (0, 1, 2), (.2, .4)), C.read("stain", .8, (0, 1, 2), (.6, .1)), C.read("stain", .24, (0, 1), (.3, .5)), C.read("stain", .08, (0, 1), (.1, .8))
     t = big[..., 0] * .5 + mid[..., 1] * .3 + fine[..., 0] * .2
-    c = mix(ramp(t, .25, .75), V(.105, .0155, .0105), V(.235, .036, .021))
+    c = mix(ramp(t, .25, .75), V(.150, .022, .014), V(.330, .052, .029))
     X, Y = plane(C)
     row = (X / .06) % 1 - .5
     H = (-.0010 * (row * 2) ** 2 + .0006 * np.sin(Y / .042 * TAU + 3 * np.sin(np.floor(X / .06) * 2.2)) * (1 - (row * 2) ** 2)).astype(np.float32)
@@ -568,10 +568,10 @@ def tinned(C, H=None, W=None, seed=0):
     """Tin wiped on by hand over hot iron: soft white grey, cloudy, with the drag of the cloth."""
     c, q, m, s, hollow = metal(C, "pale", H, W)
     big, mid, fine = C.read("stain", 2.0, (0, 1), (.5, .1 + seed * .1)), C.read("stain", .6, (0, 1), (.2, .3)), C.read("stain", .18, (0, 1), (.6, .6))
-    t = big[..., 0] * .45 + mid[..., 1] * .35 + fine[..., 0] * .20
+    t = big[..., 0] * .60 + mid[..., 1] * .32 + fine[..., 0] * .08
     tin = mix(ramp(t, .25, .80), V(.50, .505, .505), V(.68, .675, .655))
-    spot = ramp(mid[..., 0] * .5 + fine[..., 1] * .5, .74, .86) * .7
-    c = mix(spot, tin, V(.17, .155, .145)) * (.55 + .45 * np.clip(c[..., :1] / .9, 0, 1))
+    spot = ramp(mid[..., 0] * .5 + fine[..., 1] * .5, .74, .92) * .30
+    c = mix(spot, tin, V(.17, .155, .145)) * (.82 + .18 * np.clip(c[..., :1] / .9, 0, 1))
     return c.astype(np.float32), np.clip(.25 + .22 * mid[..., 1] + .2 * spot, 0, 1), np.clip(m * (1 - .4 * spot), 0, 1), s, hollow
 
 
@@ -624,7 +624,7 @@ def field_line(name):
     C = cloth(.6, 1.2, .0060, 93)
     n = np.ones((C.H, C.W), np.float32)
     mid = C.read("stain", 1.2, (0,), (.3, .7))[..., 0]
-    keep(name, (np.broadcast_to(V(.6, .68, .75), n.shape + (3,)).astype(np.float32), n * .6, None, np.zeros(n.shape + (2,), np.float32), n), (.6, 1.2), glow=((.85 + .15 * mid).astype(np.float32), (3.2, 4.4, 6.0)))
+    keep(name, (np.broadcast_to(V(.6, .68, .75), n.shape + (3,)).astype(np.float32), n * .6, None, np.zeros(n.shape + (2,), np.float32), n), (.6, 1.2), glow=((.85 + .15 * mid).astype(np.float32), (1.7, 2.05, 2.5)))
 
 
 @skin("field")
@@ -644,7 +644,7 @@ def field_floor(name):
     """Black stone, honed, never polished, with fine grey veins."""
     C = cloth(2.4, 2.4, .0016, 97)
     big, mid, fine, tiny = C.read("stain", 2.4, (0, 1, 2), (.1, .1)), C.read("stain", .8, (0, 1, 2), (.2, .5)), C.read("stain", .24, (0, 1), (.7, .2)), C.read("stain", .08, (0, 1), (.5, .3))
-    c = mix(big[..., 0] * .5 + fine[..., 1] * .5, V(.020, .019, .020), V(.052, .047, .046))
+    c = mix(big[..., 0] * .5 + fine[..., 1] * .5, V(.042, .038, .038), V(.100, .090, .086))
     vein = ramp(np.abs(big[..., 1] + (mid[..., 0] - .5) * .35 - .52), .012, 0) * ramp(mid[..., 2], .35, .8)
     c = mix(vein * .6, c, V(.20, .185, .175))
     c = mix(ramp(tiny[..., 0], .80, .95) * .35, c, V(.11, .095, .088))
