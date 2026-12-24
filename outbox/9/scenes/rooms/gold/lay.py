@@ -74,6 +74,9 @@ class Lay:
 
     def wire(self, P, r, twist=0.0, base=0.0):
         P = np.asarray(P, float)
+        cut = .4 * min([self.W] * self.wrap[0] + [self.H] * self.wrap[1] + [1e9])
+        k = [np.linspace(0, 1, int(np.linalg.norm(b - a) / cut) + 2)[1:, None] * (b - a) + a for a, b in zip(P[:-1], P[1:])]
+        P = np.concatenate([P[:1], *k])
         s, tag = 0.0, self.rng.random()
         for a, b in zip(P[:-1], P[1:]):
             L = float(np.linalg.norm(b - a))

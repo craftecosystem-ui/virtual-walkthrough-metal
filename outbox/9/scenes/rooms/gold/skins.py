@@ -85,8 +85,8 @@ def night(t):
     x = BAY * 1.5
     s.row(shape(x, LOW - .125, TIP - LOW + .40, WIDE + .125), .0125, close=True)
     for i in range(2):
-        s.wire(line((i * BAY + .115, 0), (i * BAY + .115, NIGHT)), .0065, .02)
-        s.wire(line((i * BAY + BAY - .115, 0), (i * BAY + BAY - .115, NIGHT)), .0065, .02)
+        s.wire(line((i * BAY + .115, -.03), (i * BAY + .115, NIGHT + .03)), .0065, .02)
+        s.wire(line((i * BAY + BAY - .115, -.03), (i * BAY + BAY - .115, NIGHT + .03)), .0065, .02)
     ends = {0: (6.95, 5.95, 6.45, 5.65, 7.35), 1: (6.40, 7.45, 6.15, 6.95, 5.85)}
     for b in (0, 1):
         for i in range(5):
@@ -108,7 +108,7 @@ def dome(t):
             x = (b + (i + 1) / 6) * BAY2
             s.row(line((x, -.01), (x, DOME)), (.0095, .0160), gap=2.5)
         for e in (.052, BAY2 - .052):
-            s.wire(line((b * BAY2 + e, 0), (b * BAY2 + e, DOME)), .004, .012)
+            s.wire(line((b * BAY2 + e, -.03), (b * BAY2 + e, DOME + .03)), .004, .012)
     put("dome", s, (W, DOME), t, beat=.0012)
 
 
@@ -221,7 +221,7 @@ def stands(t):
             for i in range(6):
                 x = (i + .5) * W / 6
                 s.row(line((x, 0), (x, h - .008)), .0036 if i % 2 else .0022, gap=2.4, close=True)
-                s.wire(line((x + W / 12, 0), (x + W / 12, h)), .0019, .006)
+                s.wire(line((x + W / 12, -.01), (x + W / 12, h + .01)), .0019, .006)
         else:
             for j in range(6):
                 y = j * h / 6
@@ -249,11 +249,11 @@ def fence(t):
     for i in range(2):
         x = (i + .5) * W / 2
         s.wire(shape(x, .12, .56, .074, .8), .0072, .021)
-        s.wire(line((x, .66), (x, .80)), .0050)
-        s.wire(line((x, 0), (x, .13)), .0050)
+        s.wire(line((x, .66), (x, .82)), .0050)
+        s.wire(line((x, -.02), (x, .13)), .0050)
         s.wire(shape(x, .20, .27, .034), .0048)
         s.grain(x, .255, .0150)
-        s.wire(line((x - W / 4, 0), (x - W / 4, h)), .0060, .018)
+        s.wire(line((x - W / 4, -.02), (x - W / 4, h + .02)), .0060, .018)
         for v in (.30,):
             for e in (-1, 1):
                 s.wire(line((x + e * .072, v), (x + e * W / 4, v)), .0045)
