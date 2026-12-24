@@ -77,7 +77,7 @@ class House(Ring):
                 self.add("bronze", swept(line, q, uu), "hearth lip", .8)
             p, f = line.at(c, .28), line.face(c)
             b = line.at(c, 2.2)
-            self.light("hearth", "AREA", [p[0], sill + .40, p[1]], 250 if great else 165, (1, .56, .25), [w * .8, .25], [b[0], 3.0, b[1]], 150)
+            self.light("hearth", "AREA", [p[0], sill + .40, p[1]], 250 if great else 165, (1, .56, .25), [w * .8, .25], [b[0], 3.4, b[1]], 130)
         for o in small:
             self.add("mould", frame(line, o, [(-.004, -.02), (-.004, .030), (.022, .044), (.050, .030), (.050, -.02)]), "small frame", .5)
             self.add("shell", bowl(line, o, .25, 5), "small shell", .7)
@@ -85,7 +85,7 @@ class House(Ring):
         else_ = kind == "shell"
         if else_:
             p, q = line.at(c, -.02), line.at(c, 2.4)
-            self.light("shells", "AREA", [p[0], sill + .16, p[1]], 60, (1, .70, .40), [1.3, .10], [q[0], 2.2, q[1]], 160)
+            self.light("shells", "AREA", [p[0], sill + .16, p[1]], 16, (1, .70, .40), [1.3, .10], [q[0], 2.2, q[1]], 160)
         # lamps laid in the hollow of the cornice, out of sight, upon the half bowl
         for x in (-.30, 0, .30):
             p, q = line.at(c + x * line.L, .15), line.at(c + x * line.L * .8, .75)
@@ -141,15 +141,15 @@ class House(Ring):
         """The pot over the fire, on its chain."""
         R = .30 if great else .24
         p = line.put(np.array(c), sill + .34, np.array(-.06))
-        q = cutdown(curve(np.array([(.01, 0), (R * .45, .02 * R), (R * .82, .22 * R), (R, .62 * R), (R * .97, 1.0 * R), (R * .86, 1.24 * R), (R * .84, 1.30 * R), (R * .96, 1.40 * R), (R * .97, 1.44 * R), (R * .86, 1.43 * R), (R * .78, 1.28 * R)]), 3), .004)
+        q = cutdown(curve(np.array([(0, 0), (R * .12, .002), (R * .45, .02 * R), (R * .82, .22 * R), (R, .62 * R), (R * .97, 1.0 * R), (R * .86, 1.24 * R), (R * .84, 1.30 * R), (R * .96, 1.40 * R), (R * .97, 1.44 * R), (R * .86, 1.43 * R), (R * .78, 1.28 * R)]), 3), .004)
         self.add("bronze", turned(q, 18, tuple(p), size=R * .8), "cauldrons", .8)
-        self.add("bronze", turned([(R * .80, 1.27 * R), (.004, 1.25 * R)], 18, tuple(p), size=R * .8), "cauldrons", .5)
+        self.add("bronze", turned([(R * .80, 1.27 * R), (0, 1.25 * R)], 18, tuple(p), size=R * .8), "cauldrons", .5)
         f = line.face(c)
         e = np.array([f[1], 0, -f[0]])
         t = np.linspace(0, np.pi, 9)
         arc = p + e * (R * .93 * np.cos(t))[:, None] + np.array([0, 1.0, 0]) * (1.38 * R + .95 * R * np.sin(t))[:, None]
         top = p + [0, 2.33 * R, 0]
-        for w, z in ((arc, .009), (np.array([top, (top + p + [0, apex - sill - .34, 0]) / 2, p + [0, apex - sill - .34, 0]]), .008)):
+        for w, z in ((arc, .011), (np.array([top, (top + p + [0, apex - sill - .34, 0]) / 2, p + [0, apex - sill - .34, 0]]), .012)):
             M = relief.tube(w, z, 5)
             self.add("bronze", (M[0], M[4], M[1], np.concatenate([M[3][:, [0, 1, 2]], M[3][:, [0, 2, 3]]])), "cauldrons", .3)
 
@@ -171,7 +171,7 @@ class House(Ring):
                 a += (.4 if k == 0 else -.4) / 18.9
             p = polar(18.86, s * a)
             m = math.atan2(-p[0], p[1])
-            self.add("pot", turned(lower, 14, (p[0], 0, p[1]), size=.38, a0=m - rad(118), a1=m + rad(118)), "pillars", .6)
+            self.add("pot", turned(lower, 14, (p[0], 0, p[1]), size=.31, a0=m - rad(118), a1=m + rad(118)), "pillars", .6)
 
     # the wall towards the shaft: the shaft's own screens with the dusk behind them
 
@@ -304,7 +304,10 @@ class House(Ring):
         self.add("roof", grid(P, -np.abs(N[..., 1:2]) * [0, 1, 0] + N * [1, 0, 1] * np.where(N[..., 1:2] > 0, -1, 1), T), "ceiling")
         for rr, x, R in ((13.0, -1.05, .44), (15.4, 1.15, .52), (17.6, -1.2, .40), (20.0, 1.0, .46)):
             c0 = polar(rr, z + x / rr)
-            self.hang(c0, rr, R, float(vault(rr)) - 1.35, True, 60)
+            self.hang(c0, rr, R, float(vault(rr)) - 1.35, True, 80)
+        for rr in (14.0, 17.6, 21.0):
+            c0 = polar(rr, z)
+            self.light("hall", "AREA", [c0[0], 3.75, c0[1]], 60, (1, .76, .50), [2.4, 1.6], [c0[0], 6, c0[1]], 170)
         # towards the shaft
         k = 45
         line = Line(polar(np.full(k, RI), np.linspace(-rad(11.2), rad(11.2), k) + z), polar(15, z))
@@ -334,7 +337,7 @@ class House(Ring):
             big = s["r"] > .45
             R, h = (.44, 1.0) if big else (.32, 1.05)
             q = [(R * .92, 0), (R * .96, .03), (R * .90, .07), (R * .70, .12), (R * .62, .20), (R * .66, h * .42), (R * .84, h * .66), (R * .98, h * .82), (R, h * .90), (R * .90, h * .955), (R * .93, h - .012), (R * .92, h), (0, h)]
-            self.add("pot", turned(q, 20 if big else 16, (s["x"], 0, s["z"]), size=R), "stands", 1.2)
+            self.add("stand", turned(q, 20 if big else 16, (s["x"], 0, s["z"]), size=R), "stands", 1.2)
             self.tops[s["id"]] = {"top": h}
             r, a = math.hypot(s["x"], s["z"]), math.atan2(s["x"], -s["z"])
             p = polar(r - 1.7 if r > 16 else r + 1.7, a)

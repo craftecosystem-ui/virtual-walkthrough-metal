@@ -78,7 +78,7 @@ def earth(C, dark, mid_, pale, rough, wave=.006, seed=0):
 def house_lime(name):
     """Ochre lime, laid by hand: the sweep of four fingers, fan by fan, half worn away."""
     C = cloth(2.4, 2.4, .0015, 3)
-    c, q, H, (big, mid, fine, tiny) = earth(C, (.30, .150, .050), (.47, .262, .098), (.62, .385, .165), (.62, .88), seed=1)
+    c, q, H, (big, mid, fine, tiny) = earth(C, (.31, .180, .080), (.49, .305, .145), (.65, .445, .235), (.62, .88), seed=1)
     X, Y = plane(C)
     p = .40
     S = np.zeros_like(H)
@@ -167,8 +167,9 @@ def house_scale(name):
 def house_bronze(name):
     """Dark hammered bronze with green in the hollows."""
     C = cloth(1.6, 1.6, .0016, 11)
-    a = metal(C, "post")
-    keep(name, patina(C, a, None, .34, seed=2), (1.6, 1.6))
+    c, q, m, s, o = metal(C, "post")
+    a = (c * V(1.05, .78, .56)).astype(np.float32), q, m, s, o
+    keep(name, patina(C, a, None, .28, seed=2), (1.6, 1.6))
 
 
 @skin("house")
@@ -183,7 +184,27 @@ def house_pot(name):
     v = ((Y / q) % 1 - .5) * q
     H -= (.0011 * np.exp(-(u ** 2 + v ** 2) / .011 ** 2)).astype(np.float32)
     a = metal(C, "brass", H)
-    keep(name, patina(C, a, None, .30, seed=5, green=(.075, .19, .14)), (1.2, .60))
+    c, q, m, s, o = patina(C, a, None, .34, seed=5, green=(.075, .19, .14))
+    keep(name, ((c * V(.60, .54, .50)).astype(np.float32), np.clip(q + .10, 0, 1), m, s, o), (1.2, .60))
+
+
+@skin("house")
+def house_stand(name):
+    """Old copper of the kitchen: brown with age, rubbed to rose where hands take hold."""
+    C = cloth(1.2, .60, .0012, 14)
+    X, Y = plane(C)
+    p, q = .030, .026
+    row = np.floor(Y / q)
+    u = ((X / p + .5 * (row % 2)) % 1 - .5) * p
+    v = ((Y / q) % 1 - .5) * q
+    H = (-.0008 * np.exp(-(u ** 2 + v ** 2) / .0095 ** 2)).astype(np.float32)
+    big, mid, fine = C.read("stain", 1.2, (0, 1), (.4, .7)), C.read("stain", .6, (0, 1), (.2, .5)), C.read("stain", .2, (0, 1), (.6, .1))
+    t = big[..., 0] * .4 + mid[..., 1] * .35 + fine[..., 0] * .25
+    c = mix(ramp(t, .2, .8), V(.085, .034, .021), V(.27, .115, .066))
+    rub = ramp(mid[..., 0] * .5 + fine[..., 1] * .5, .60, .85) * .55
+    c = mix(rub, c, V(.60, .31, .20))
+    _, _, m, s, o = metal(C, "brass", H)
+    keep(name, (c.astype(np.float32), np.clip(.46 - .16 * rub + .14 * mid[..., 1], 0, 1).astype(np.float32), np.clip(m * .96, 0, 1), s, o), (1.2, .60))
 
 
 @skin("house")
@@ -213,7 +234,8 @@ def house_strip(name):
 def house_shell(name):
     """The hollow of a niche: gilt bronze, polished by nobody, brown at the edges."""
     C = cloth(1.6, 1.6, .0020, 19)
-    keep(name, patina(C, metal(C, "sun"), None, .16, seed=9), (1.6, 1.6))
+    c, q, m, s, o = patina(C, metal(C, "sun"), None, .20, seed=9)
+    keep(name, ((c * V(.72, .66, .60)).astype(np.float32), np.clip(q + .22, .42, 1), m, s + C.slope("beat", 2.4, .35)[0], o), (1.6, 1.6))
 
 
 @skin("house")
@@ -246,9 +268,9 @@ def house_ember(name):
     H = (.022 * np.sqrt(np.clip(gap / .022, 0, 1)) + .010 * who).astype(np.float32)
     fine = C.read("stain", .2, (0, 1), (.3, .3))
     ash = ramp(H + fine[..., 0] * .012, .020, .036)
-    col = mix(ash, V(.020, .016, .014), V(.30, .27, .245))
+    col = mix(ash, V(.016, .012, .010), V(.105, .090, .080))
     hot = np.clip(smooth(.012, .001, gap) + .55 * (who > .62) * smooth(.018, .004, gap) + .10 * fine[..., 1], 0, 1)
-    keep(name, (col.astype(np.float32), np.full(X.shape, .92, np.float32), None, C.grad(gaussian_filter(H, 1.5)), np.ones(X.shape, np.float32)), (w, w), glow=(hot.astype(np.float32), (5.5, 1.25, .17)))
+    keep(name, (col.astype(np.float32), np.full(X.shape, .92, np.float32), None, C.grad(gaussian_filter(H, 1.5)), np.ones(X.shape, np.float32)), (w, w), glow=(hot.astype(np.float32), (3.6, .62, .05)))
 
 
 @skin("house")
@@ -283,9 +305,9 @@ def blued(C, H=None, W=None, seed=0, deep=1.0):
     c, q, m, s, hollow = metal(C, "iron", H, W)
     big, mid, fine = C.read("stain", 2.2, (0, 1), (.1 + seed * .07, .6)), C.read("stain", .7, (0, 1), (.3, .2 + seed * .11)), C.read("stain", .2, (0, 1), (.7, .4))
     t = big[..., 0] * .6 + mid[..., 1] * .4
-    blue = mix(ramp(t, .12, .90), V(.030, .040, .066), V(.088, .122, .178))
-    blue = mix(ramp(big[..., 1], .35, .9) * .5, blue, V(.075, .080, .092))
-    blue = mix(ramp(t, .72, .92) * .6, blue, V(.110, .072, .098))
+    blue = mix(ramp(t, .12, .90), V(.062, .092, .150), V(.170, .235, .335))
+    blue = mix(ramp(big[..., 1], .35, .9) * .5, blue, V(.150, .160, .180))
+    blue = mix(ramp(t, .72, .92) * .6, blue, V(.200, .130, .175))
     blue = mix(ramp(t, .90, 1.02) * .7, blue, V(.20, .135, .070))
     w = np.full(q.shape, .5, np.float32) if W is None else W
     rub = np.clip(ramp(w, .66, .88) + ramp(fine[..., 0] * .5 + mid[..., 0] * .5, .80, .95) * .5, 0, 1)
@@ -337,7 +359,7 @@ def market_plate(name):
     H = (.0022 * np.exp(-(((X / .6 + .5) % 1 - .5) * .6 / .005) ** 2)).astype(np.float32)
     p = blued(C, H, worn(C, H), seed=3)
     sb, _ = C.slope("beat", 2.4, .55)
-    keep(name, (p[0], p[1], p[2], p[3] + sb, p[4]), (1.2, 1.2))
+    keep(name, (np.clip(p[0] * 1.5 + .05, 0, .9), np.clip(p[1] + .08, 0, 1), p[2], p[3] + sb, p[4]), (1.2, 1.2))
 
 
 @skin("market")
@@ -346,7 +368,7 @@ def market_day(name):
     C = cloth(1.2, .40, .0040, 61)
     mid = C.read("stain", 1.2, (0,), (.3, .3))[..., 0]
     n = np.ones((C.H, C.W), np.float32)
-    keep(name, (np.broadcast_to(V(.60, .68, .75), n.shape + (3,)).astype(np.float32), n * .6, None, np.zeros(n.shape + (2,), np.float32), n), (1.2, .40), glow=((.82 + .18 * mid).astype(np.float32), (2.1, 2.9, 3.9)))
+    keep(name, (np.broadcast_to(V(.60, .68, .75), n.shape + (3,)).astype(np.float32), n * .6, None, np.zeros(n.shape + (2,), np.float32), n), (1.2, .40), glow=((.82 + .18 * mid).astype(np.float32), (1.15, 1.55, 2.0)))
 
 
 @skin("market")

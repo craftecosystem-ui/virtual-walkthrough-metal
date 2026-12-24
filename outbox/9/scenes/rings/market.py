@@ -59,6 +59,15 @@ class Market(Ring):
                 self.add("blue", swept(side, p, np.linspace(.1, side.L, 3)), "plinth", .6)
             for y in (1.62, 2.12):
                 self.add("blue", slab(side, .75, side.L - .1, y, y + .028, 0, .24, 2), "side shelves", .7)
+                if y > 2:
+                    # above them, pans on a rail, small to large
+                    self.add("steel", self.rod(side, .55, side.L - .15, 3.42, .10, .012, 3), "hook rail", .5)
+                    f = side.face(1.0)
+                    for i in range(5):
+                        h = .10 + .022 * i
+                        p = side.put(np.array(.75 + .44 * i), 3.40 - .12 - 2 * h, np.array(.10))
+                        self.add(("steel", "brass")[(seven + i) % 2 if q > 0 else 0], self.pan(p, h, math.atan2(f[0], -f[1])), "hung pans", .5)
+                        self.add("steel", turned([(.005, 2 * h - .01), (.005, 2 * h + .14)], 4, tuple(p)), "hooks", .3)
                 # weights in a row, each half as heavy as the last
                 kind = (seven + (q > 0) + (y > 2)) % 3
                 x, z = .92, .060
@@ -91,17 +100,19 @@ class Market(Ring):
                 self.add("steel", turned([(.005, 2 * h - .01), (.005, 2 * h + .22)], 4, tuple(p)), "hooks", .3)
         # daylight above, lamp under the shelf
         self.add("day", slab(back, .7, L - .7, 3.05, 3.30, -.01, .012, 5, ("front",)), "back window", .6)
+        for x in np.linspace(.7, L - .7, 9)[1:-1]:
+            self.add("steel", slab(back, x - .012, x + .012, 3.04, 3.31, 0, .035, 2, ("front", "left", "right")), "window frame", .4)
         self.add("steel", frame(back, [(.7, 3.05), (.7, 3.30), (L - .7, 3.30), (L - .7, 3.05)], [(-.005, -.02), (-.005, .05), (.05, .05), (.05, -.02)], closed=True), "window frame", .5)
         f = back.face(L / 2)
         p, q = back.at(L / 2, .30), back.at(L / 2, .45)
-        self.light("counter", "AREA", [p[0], 2.50, p[1]], 34 if not great else 60, (1, .72, .42), [L * .7, .06], [q[0], .9, q[1]], 140)
+        self.light("counter", "AREA", [p[0], 2.50, p[1]], 46 if not great else 80, (1, .72, .42), [L * .7, .06], [q[0], .9, q[1]], 140)
         # roller, slats and awning
         front = self.arc(s, FRONT, a0 + .25, a1 - .25, 7)
         u = np.linspace(0, front.L, 7)
         t = np.linspace(-np.pi * .5, np.pi * .75, 9)
         self.add("blue", swept(front, np.stack([.02 + .20 * np.cos(t), 3.62 + .20 * np.sin(t)], 1), u), "roller", .7)
         self.add("cream", swept(front, np.array([(0, 3.75), (0, 4.55)]), u), "over the booth")
-        down = (2.92, 2.70, 3.02, 2.80)[(k + (1 if s < 0 else 0)) % 4] if not great else 3.10
+        down = (2.92, 2.70, 3.02, 2.80)[(k + (1 if s < 0 else 0)) % 4] if not great else 3.40
         self.add("slats", swept(front, np.array([(-.06, down), (-.06, 3.55)]), u, v0=down), "slats", .8)
         self.add("slats", swept(self.arc(s, FRONT + .08, a0 + .25, a1 - .25, 7, 25), np.array([(0, down), (0, 3.55)]), u), "slats", .5)
         self.add("steel", slab(front, 0, front.L, down - .05, down + .02, -.10, 0.0, 7), "slats' foot", .5)
@@ -111,7 +122,7 @@ class Market(Ring):
         if s < 0 or great:
             c = polar(20.2 if great else 21.12, s * rad(mid))
             m = s * rad(mid)
-            self.balance((c[0], 0, c[1]), m, 1.0 if great else .42, 4.12 if great else 2.62, great)
+            self.balance((c[0], 0, c[1]), m, 1.0 if great else .42, 3.56 if great else 2.62, great)
 
     def rod(self, line, u0, u1, y, d, r, n=9):
         u = np.linspace(u0, u1, n)
@@ -175,18 +186,18 @@ class Market(Ring):
             self.add("steel", smooth_grid(P, np.stack([np.stack([x, -h], -1), np.stack([x, h], -1)]), c + n * 9 * s + [0, y, 0]), "balance", .6)
             P = np.stack([c + x[:, None] * e - n * d + [0, y, 0] + s * h[:, None] * [0, 1, 0], c + x[:, None] * e + n * d + [0, y, 0] + s * h[:, None] * [0, 1, 0]])
             self.add("steel", smooth_grid(P, np.stack([np.stack([x, 0 * x], -1), np.stack([x, 0 * x + .04], -1)]), c + [0, y + 9 * s, 0]), "balance", .4)
-        up = np.array([(.010 * k, y - .02), (.014 * k, y + .30 * k), (.034 * k, y + .33 * k), (.012 * k, y + .37 * k), (.010 * k, max(top, 4.12) if great else top)])
+        up = np.array([(.010 * k, y - .02), (.014 * k, y + .30 * k), (.034 * k, y + .33 * k), (.012 * k, y + .37 * k), (.010 * k, 4.52 if great else top)])
         self.add("steel", turned(up, 8, tuple(c)), "balance", .4)
         self.add("brass", moved(self.pan(np.zeros(3), .10 * k, m), tuple(c + n * (d + .006) + [0, y - .10 * k, 0])), "balance", .4)
         deep = (1.45 if great else 1.05 * k)
         R = .36 * k if great else .27 * k
         for s in (1, -1):
             p = c + e * half * s * .97
-            yy = y - deep if not great else 2.28
-            q = np.array([(R, .10 * R + .02), (R * 1.02, .14 * R + .02), (R * .97, .10 * R), (R * .80, -.06 * R), (R * .4, -.17 * R), (.004, -.20 * R)])[::-1]
-            self.add("brass", turned(q, 18, (p[0], yy, p[2]), size=R), "scale pans", .6)
-            q = np.array([(.004, -.18 * R), (R * .4, -.15 * R), (R * .79, -.04 * R), (R * .99, .12 * R)])[::-1]
-            self.add("brass", turned(q, 18, (p[0], yy, p[2]), size=R), "scale pans", .6)
+            yy = y - deep if not great else 2.12
+            q = np.array([(R, .10 * R + .02), (R * 1.02, .14 * R + .02), (R * .97, .10 * R), (R * .80, -.06 * R), (R * .4, -.17 * R), (R * .08, -.198 * R), (0, -.20 * R)])[::-1]
+            self.add("brass", turned(q, 18, (p[0], yy, p[2]), size=R * .6), "scale pans", .6)
+            q = np.array([(0, -.18 * R), (R * .08, -.178 * R), (R * .4, -.15 * R), (R * .79, -.04 * R), (R * .99, .12 * R)])[::-1]
+            self.add("brass", turned(q, 18, (p[0], yy, p[2]), size=R * .6), "scale pans", .6)
             for j in range(3):
                 a = TAU * j / 3 + m
                 b = np.array([p[0] + R * .98 * math.sin(a), yy + .13 * R, p[2] - R * .98 * math.cos(a)])
@@ -319,7 +330,7 @@ class Market(Ring):
             self.roof(s * np.radians(np.linspace(A0 - .3, A1 + .3, 53)), RI - .06, BACK + .06)
             for k in range(1, 12, 2):
                 a = s * rad(A0 + (k + .5) * STEP)
-                for r, q in ((17.0, 40), (14.6, 26)):
+                for r, q in ((17.0, 95), (14.6, 60)):
                     p, t = polar(r + .85, a), polar(r - 1.2, a)
                     self.light("slits", "AREA", [p[0], 4.30, p[1]], q, (.62, .80, 1.0), [3.2, .16], [t[0], 1.2, t[1]], 150)
         for south in (0, 1):
@@ -327,7 +338,7 @@ class Market(Ring):
             a = np.pi * south
             for r in (13.2, 19.6):
                 p = polar(r, a)
-                self.light("slits", "AREA", [p[0], 4.42, p[1]], 45, (.62, .80, 1.0), [3.4, .3], [p[0], 0, p[1]], 160)
+                self.light("slits", "AREA", [p[0], 4.42, p[1]], 90, (.62, .80, 1.0), [3.4, .3], [p[0], 0, p[1]], 160)
         self.stands_()
         hull = {"axis": [0, 0], "profile": [[21.8, 0], [21.8, 4.4], [11.9, 4.5]]}
         Y = self.Y
