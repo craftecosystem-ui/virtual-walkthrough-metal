@@ -646,19 +646,31 @@ def tools_on(s, seed):
                 hoop(s, "tools", "handiron", (x + .01, 1.40, z + .01), .05, .007, 10, 4, axis=(0, 0, 1))
 
 
-def apron(s, x, z, y=2.5):
-    """Leather apron, scorched, and a pair of gloves over it."""
-    u, v = np.meshgrid(np.linspace(-1, 1, 13), np.linspace(0, 1, 11))
-    w = .13 + .20 * np.clip((v - .12) / .22, 0, 1) ** .7
-    X = x + u * w
-    Y = y - v * 1.12
-    Z = z + .03 + .030 * np.sin(u * 7.0 + v * 1.5) * v ** .7 + .04 * (1 - u ** 2) * (1 - .4 * v)
-    P = np.stack([X, Y, Z], -1)
+def apron(s, x, z, y=2.5, seed=0):
+    """Leather apron on a peg: neck strap, bib, folds that fall from the shoulders, a pocket, a hem worn uneven."""
     from solid import normals
+    rng = np.random.default_rng(seed)
+    n, m = 19, 13
+    u, v = np.meshgrid(np.linspace(-1, 1, n), np.linspace(0, 1, m))
+    long = 1.05 + .022 * np.sin(u * 3 + seed) + .008 * np.sin(u * 9 + 2 * seed)
+    w = np.interp(v, [0, .06, .24, .34, .42, 1], [.115, .125, .135, .19, .26, .30])
+    sag = .05 * (1 - u ** 2) * np.exp(-v * 9)
+    X = x + u * w + .02 * v * math.sin(seed)
+    Y = y - .16 - v * long - sag
+    fold = np.sin(u * 8.5 + .8 * np.sin(v * 3) + seed)
+    Z = z + .035 + .028 * fold * np.clip(v * 1.6, 0, 1) + .05 * (1 - u ** 2) * (1 - .5 * v) + .01 * np.sin(v * 9 + seed)
+    P = np.stack([X, Y, Z], -1)
     N = normals(P)
     N *= np.sign(N[..., 2].mean())
-    grid(s, "worn", "leather", P, N, np.stack([u * w, -v * 1.12], -1))
-    hoop(s, "worn", "leather", (x, y + .02, z + .03), .10, .008, 12, 4, axis=(0, 0, 1), a=(0, 180))
+    grid(s, "worn", "leather", P, N, np.stack([u * w, -v * long], -1))
+    k = [4, 5, 8, 11, 13]
+    Q = P[5:9][:, 5:14] + [0, 0, .012]
+    grid(s, "worn", "leather", Q, N[5:9][:, 5:14], np.stack([(u * w)[5:9][:, 5:14] + .3, -(v * long)[5:9][:, 5:14] + .2], -1))
+    top = np.array([[x - .105, y - .17, z + .05], [x - .075, y - .06, z + .045], [x - .02, y + .012, z + .02], [x + .02, y + .012, z + .02], [x + .075, y - .06, z + .045], [x + .105, y - .17, z + .05]])
+    tube(s, "worn", "leather", top, np.full(6, .008), 4, up=(0, 0, 1))
+    for k in (-1, 1):
+        c = np.array([x + k * .26, y - .60, z + .05])
+        tube(s, "worn", "leather", np.array([c, c + [k * .02, -.18, .02], c + [k * .005, -.40, .015], c + [k * .03, -.56, .02]]), np.array([.006, .006, .005, .004]), 4, up=(0, 0, 1))
 
 
 def glove(s, at, side=1, k=1.0):
@@ -674,8 +686,8 @@ def glove(s, at, side=1, k=1.0):
 
 def worn(s):
     z = rack(s)
-    apron(s, -.72, z)
-    apron(s, .55, z)
+    apron(s, -.72, z, seed=1)
+    apron(s, .55, z, y=2.52, seed=4)
     for x, sd in ((-.17, -1), (-.02, 1), (1.02, 1)):
         rod(s, "rack", "blackiron", (x, 2.55, z - .03), (x, 2.575, z + .035), .006, 4)
         glove(s, (x, 2.48, z + .04), sd, 1.05)
