@@ -524,7 +524,7 @@ def build():
     H.toward("figure", (170, 235), 2.70, (C[0], 1.20, C[2]), 60, 9.0, "bar")
     rail(q, F, O, F.floor_r - .20, "fence", "worn", "bar", 1.32, posts=soft([(.055, 0), (.055, .02), (.034, .035), (.030, .48), (.036, .50), (.030, .52), (.030, .97), (.040, 1.0)], .006), cap=curve([(.040, 1.0), (.052, 1.03), (.050, 1.07), (.028, 1.10), (0, 1.11)], 3), posts_n=8)
     spots = works(F, tops)
-    standins(spots)
+    standins([w for w in spots if w["spot"] == 1])
     near = [("hem", .005), ("wall", .006), ("cap", .012), ("lap", .004), ("strap", .004), ("patch", .01), ("boss", .004), ("chain", .003), ("basket", .003), ("core", .004), ("collar", .003), ("clapper", .003), ("floor", .002), ("hearth", .004), ("cold", .004), ("grate", .002), ("dais", .002), ("spot", .001), ("stands", .0016), ("making", .0005), ("arms", .0016), ("brackets", .0016), ("rail", .002), ("lip", .003), ("outer", .02), ("edge", .01)]
     far = [("hem", .05), ("wall", .05), ("cap", .06), ("strap", .05), ("patch", .06), ("lap", .05), ("outer", .03), ("basket", .012), ("core", .03), ("clapper", .03), ("chain", .02), ("collar", .02), ("rail", .008), ("stands", .012), ("dais", .01), ("lip", .01), ("edge", .03)]
     dense = [("floor", 40), ("stands", 40), ("making", 60), ("dais", 40), ("spot", 40), ("rail-panel", 18), ("rail", 18), ("lip", 18), ("hem", 24), ("wall", 21), ("cap", 16), ("lap", 21), ("strap", 21), ("heads", 40), ("holes", 40), ("patch", 14), ("basket", 14), ("core", 10), ("chain", 8), ("arms", 24), ("brackets", 24), ("outer", 7), ("edge", 10), ("hearth", 16), ("cold", 12), ("grate", 14)]

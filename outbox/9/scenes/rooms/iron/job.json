@@ -1,0 +1,16 @@
+{
+  "room": "iron",
+  "web": true,
+  "samples": 40,
+  "skip": ["b18ec4cc"],
+  "bake": {"samples": 16, "size": 1024},
+  "captures": [{"file": "cap-1.npy", "at": [14.6185, 3.0, -35.2922], "samples": 12, "wide": 2048}],
+  "shots": [
+    {"name": "door-hot", "from": [246, 9.6], "az": 70, "pitch": 17, "fov": 92},
+    {"name": "door-open", "from": [159, 9.6], "az": 335, "pitch": 17, "fov": 92},
+    {"name": "spot", "from": [202.5, 3.0], "az": 22.5, "pitch": 38, "fov": 100},
+    {"name": "crown", "from": [205, 5.0], "az": 25, "pitch": 66, "fov": 92},
+    {"name": "seam-near", "from": [67.5, 6.4], "az": 67.5, "pitch": 44, "fov": 50},
+    {"name": "floor", "from": [110, 8.6], "az": 250, "pitch": -16, "fov": 75}
+  ]
+}
