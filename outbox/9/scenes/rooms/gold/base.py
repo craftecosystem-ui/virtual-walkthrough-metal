@@ -49,6 +49,10 @@ def place(k, u, v, lift=0.0, ref=REF, v0=0.0):
     return surf(a, F.y_of_q((np.asarray(v, float) + v0) / ref), lift)
 
 
+def length(i):
+    return .52 + .66 * math.sin(math.pi * (i % 8 + .5) / 8) ** .8
+
+
 if __name__ == "__main__":
     print("one petal", round(BAY, 3), "m at", round(REF, 2), "; hem", round(HEM, 3), "night", round(NIGHT, 3), "dome", round(BAY2, 3), round(DOME, 3), "at", round(REF2, 2))
     for y in (2.2, FRINGE, 5, 7, 9, 11, TOP, 16, HIGH):

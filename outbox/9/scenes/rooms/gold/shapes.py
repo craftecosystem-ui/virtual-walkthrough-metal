@@ -2,7 +2,7 @@ import math
 
 import numpy as np
 
-from base import BAY, BAY2, C, DOME, F, FRINGE, H, HEM, HIGH, LOW, N, NIGHT, O, REF, REF2, TIP, TOP, V0, drop, place, q, surf
+from base import BAY, BAY2, C, DOME, F, FRINGE, H, HEM, HIGH, LOW, N, NIGHT, O, REF, REF2, TIP, TOP, V0, drop, length, place, q, surf
 from form import WORKS
 from parts import TAU, arm, below, bead, cup, curve, faces, high, loft, normals, rail, scallop, soft, spun, stand, top, torus, tube, turned, unit, works
 from paint import V as _
@@ -134,7 +134,7 @@ def fringe():
     rng = np.random.default_rng(4)
     for i, p in enumerate(P):
         f = (i % 8 + .5) / 8
-        l = .52 + .66 * math.sin(PI * f) ** .8 + rng.normal(0, .012)
+        l = length(i) + rng.normal(0, .012)
         hanging(p, l, .062 + .016 * math.sin(PI * f), "drops")
 
 

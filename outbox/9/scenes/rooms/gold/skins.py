@@ -130,7 +130,8 @@ def plain(t):
     a, b = noise(n, n, W / n, W, W / 8, 1.0, 11), noise(n, n, W / n, W / 6, W / 60, .8, 12)
     rub = gaussian_filter(np.random.default_rng(3).standard_normal((n, n)), (.7, 18), mode="wrap")
     dirt = np.clip(.40 * smooth(.3, 2.2, a) + .16 * smooth(0, 2.4, b), 0, .8)
-    save(ME, "gold", mix(GOLD * .96, OLD, dirt), .19 + .20 * dirt + .02 * b, 1, slope(b * .00055 + rub * .00020, W / n, True), (W, W), t)
+    for name, shine in (("gold", .19), ("drops", .13)):
+        save(ME, name, mix(GOLD * .96, OLD, dirt), shine + .20 * dirt + .02 * b, 1, slope(b * .00055 + rub * .00020, W / n, True), (W, W), t)
     s = Lay(.24, .24, .24 / 512 * FINE, (True, True), 13)
     for j in range(8):
         for i in range(8):
