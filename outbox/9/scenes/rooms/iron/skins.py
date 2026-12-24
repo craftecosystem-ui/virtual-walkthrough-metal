@@ -14,7 +14,7 @@ ME, TAU = "iron", 2 * math.pi
 CAPW = 13.6
 F = Wall(ME, **Y.WALL)
 B = Y.course(F)
-SCALE, GREY, IRON, EDGE, RUST, SOOT = V(.078, .086, .101), V(.150, .158, .172), V(.300, .305, .312), V(.520, .520, .515), V(.150, .066, .032), V(.022, .022, .024)
+SCALE, GREY, IRON, EDGE, RUST, SOOT = V(.106, .115, .132), V(.172, .181, .197), V(.300, .305, .312), V(.520, .520, .515), V(.150, .066, .032), V(.022, .022, .024)
 
 
 def wrap(n, tile, long, short, beta, seed, h=None):
@@ -313,13 +313,13 @@ def sheets(t, z):
         n = A.w
         g = noise(n, n, A.px, .6, .010, .8, 77)
         long = np.repeat(g[: n // 8], 8, 0)[:n]
-        dark = np.clip(.5 + .22 * long + .20 * mid, 0, 1)
-        return mix(V(.380, .385, .395), V(.105, .112, .128), dark), .30 + .16 * dark, .95, .00006 * long, A.slope("rub", .6, .9) + A.slope("beat", .6, .22)
+        dark = np.clip(.5 + .20 * long + .09 * mid, 0, 1)
+        return mix(V(.395, .415, .445), V(.215, .232, .262), dark), .30 + .16 * dark, .95, .00006 * long, A.slope("rub", .6, .9) + A.slope("beat", .6, .22)
 
     tile("bar", 1024, .6, bar)
 
     def film(A, big, mid, fine, dust):
-        c = mix(V(.175, .135, .108), V(.105, .092, .086), np.clip(.5 + .28 * mid + .10 * fine, 0, 1))
+        c = mix(V(.160, .134, .118), V(.105, .100, .102), np.clip(.5 + .28 * mid + .10 * fine, 0, 1))
         c = mix(c, V(.340, .270, .205), smooth(.7, 2.0, big + .4 * fine) * .65)
         return c, .56 + .05 * mid + .02 * dust, np.clip(.38 - .10 * mid, 0, 1), .0004 * fine + .0001 * dust + .0012 * mid, A.slope("beat", 1.2, .60) + A.slope("rub", 1.2, .4)
 
@@ -337,45 +337,44 @@ def layers(t, z):
     deep = r[(k.astype(int) * 7) % 400]
     q = np.abs(y / .0052 - k)
     line = smooth(.30, .5, q) * (.25 + .75 * deep)
-    c = mix(V(.340, .342, .350), V(.120, .125, .138), np.clip(.35 + .5 * deep + .15 * a, 0, 1))
+    c = mix(V(.340, .356, .385), V(.150, .162, .186), np.clip(.35 + .5 * deep + .15 * a, 0, 1))
     c = mix(c, SOOT, line * .8)
     end = np.minimum(np.abs(v % .08 - .0), .08 - v % .08)
     save(ME, "layers", c, .34 + .16 * line + .04 * b, 1 - .5 * line, slope(-.0009 * line + .0002 * b, px, True), (w * px, h * px), t)
 
 
 def floor(t, z):
-    n, tile, wd = 3072 // z, 3.6, .30
+    """Beaten iron plates, no two of one tone, riveted flush along their short sides; bright where feet and hammer have been."""
+    n, tile = 3072 // z, 3.6
     A = Area(n, n, tile / n)
     u, v = A.uv()
-    row = (v / wd).astype(int) % 12
-    r = Y.rng(5).random((12, 6))
-    start = (r[row, 0] * tile + (row % 3) * .6)
-    x = (u - start) % tile
-    piece = (x > tile * (.42 + .16 * r[row, 1])).astype(int)
-    cut = np.minimum(np.minimum(x, tile - x), np.abs(x - tile * (.42 + .16 * r[row, 1])))
-    y = v - row * wd - wd / 2
-    seam_ = np.minimum(wd / 2 - np.abs(y), cut)
-    g = noise(n, n, A.px, 1.2, .10, 1.7, 401)
-    lng = gaussian_filter(np.repeat(noise(n, n // 6, A.px, .22, .055, 1.7, 402), 6, 1), (2, 4), mode="wrap")
-    kind = (r[row, 2 + piece] * 4).astype(int)
-    warp = .009 * g + .0125 * lng
-    grain = np.sin(TAU * ((y + warp + .02 * r[row, 4]) / .0165 + piece * .4))
-    twist = np.sin(TAU * ((np.abs((y + .5 * wd) % .15 - .075) * .9 + x * .62 + .004 * g) / .026))
-    band = np.where(kind == 0, twist, grain)
-    fine = noise(n, n, A.px, .03, .004, .8, 404)
-    k = smooth(-.55, .55, band + .10 * fine)
-    tone = .82 + .36 * r[row, 3 + piece]
-    c = mix(V(.40, .402, .41), V(.58, .578, .57), k) * tone[..., None]
-    mist = noise(n, n, A.px, 1.8, .3, 1.5, 405)
-    c = mix(c, c * V(.80, .70, .58), smooth(.5, 2.0, mist) * .6)
-    joint = smooth(.0032, .0012, seam_)
-    edge = smooth(.011, .003, seam_) * (1 - joint)
-    c = mix(mix(c, V(.50, .50, .50), edge * .35), SOOT, joint * .9)
-    rough = .360 - .050 * k + .030 * mist + .5 * joint * .5
-    h = .00006 * k - .0022 * joint - .0008 * edge
-    s = slope(h, A.px, True) + A.slope("beat", 3.6, .07) + A.slope("rub", 1.2, .9)
-    s[..., 1] += (r[row, 5] - .5) * .010
-    save(ME, "floor", c, rough + .05, .52 * (1 - joint), s, (tile, tile), t)
+    course = (v // 1.2).astype(int) % 3
+    x = (u - course * .6) % 1.8
+    plate = ((u - course * .6) // 1.8).astype(int) % 2 + 2 * course
+    end, side = np.minimum(x, 1.8 - x), v % 1.2
+    near = np.minimum(end, np.minimum(side, 1.2 - side))
+    gap, mid, i = cells(n, n, A.px, 2300, 81)
+    deep = Y.rng(82).uniform(.45, 1, 2300)[i]
+    blow = smooth(.0, .030, gap)
+    big, m = noise(n, n, A.px, 1.8, .3, 1.5, 401), noise(n, n, A.px, .5, .05, 1.4, 402)
+    fine = noise(n, n, A.px, .05, .005, .9, 404)
+    worn = np.clip(.46 + .16 * big + .10 * m + .07 * fine + .09 * (1 - blow), 0, 1)
+    tone = .86 + .28 * Y.rng(6).random(6)[plate]
+    c = mix(V(.250, .268, .298), V(.480, .497, .525), worn) * tone[..., None]
+    joint = smooth(.0042, .0018, near)
+    edge = smooth(.016, .004, near) * (1 - joint)
+    pin = np.hypot(np.abs(end - .055), np.abs((side - .06) % .216 - .0 - .216 * ((side - .06) % .216 > .108)))
+    head = smooth(.0175, .0160, pin)
+    ring = np.exp(-((pin - .0180) / .0013) ** 2)
+    c = mix(c, V(.48, .492, .51) * (1 + .05 * fine)[..., None], head * .8)
+    c = mix(mix(c, V(.58, .59, .60), edge * .55), SOOT, np.clip(joint * .92 + ring * .75, 0, 1))
+    rough = .47 - .10 * worn + .015 * fine - .03 * head + .3 * joint
+    flat_ = 1 - np.clip(smooth(.030, .018, pin) + joint, 0, 1)
+    h = .0011 * deep * blow * flat_ * -1 + .00005 * fine - .0024 * joint - .0009 * edge - .0009 * ring
+    s = slope(gaussian_filter(h, 1.2, mode="wrap"), A.px, True) + A.slope("forge", 3.6, .22) + A.slope("rub", 1.2, .8)
+    s[..., 0] += (Y.rng(7).random(6)[plate] - .5) * .014
+    s[..., 1] += (Y.rng(8).random(6)[plate] - .5) * .014
+    save(ME, "floor", c, rough, .72 * (1 - joint), s, (tile, tile), t)
     n = 512
     A = Area(n, n, .92 / n)
     m, f = noise(n, n, A.px, .5, .06, 1.5, 411), noise(n, n, A.px, .06, .008, 1.1, 412)
@@ -404,7 +403,7 @@ def fires(t, z):
     a, b = noise(n, n, px, .5, .08, 1.4, 503), noise(n, n, px, .05, .008, 1.0, 504)
     glow = np.clip(.62 + .16 * a + .06 * b - .30 * smooth(.012, .0, gap), .12, 1)
     save(ME, "ember", mix(V(.5, .26, .12), V(.2, .09, .05), glow), .6, 0, slope(.0006 * b, px, True), (.8, .8), t, glow=(glow, V(13, 5.6, 1.75)))
-    for name, colour, levels in (("hotgold", V(6.0, 3.5, 1.05), (1, .52, .4, .3)), ("hotred", V(3.4, .70, .075), (1, .42, .13, .05))):
+    for name, colour, levels in (("hotgold", V(2.9, 1.75, .56), (1, .42, .3, .2)), ("hotred", V(1.05, .17, .016), (1, .38, .11, .05)), ("evening", V(3.0, 4.0, 5.2), (1, .55, .28, .09))):
         n = 64
         a = noise(n, 4 * n, .1 / n, .06, .008, 1.2, len(name))
         g = np.repeat(np.array(levels), n)[None] * (1 + .10 * a)

@@ -16,7 +16,9 @@ lay = q.add
 def add(name, skin, P, N, T, I, **k):
     """Lamp mouths and the bell's underside lie almost level: their skin is laid down from above, so that nothing is pulled long."""
     if skin == "lampglow" or name == "edge2":
-        T = np.asarray(P, float)[..., [0, 2]]
+        p, n = np.asarray(P, float), unit(np.asarray(N, float).reshape(-1, 3).mean(0))
+        x = unit(np.cross(n, (0, 0, 1)))
+        T = np.stack([p @ x, p @ np.cross(n, x)], -1)
     return lay(name, skin, P, N, T, I, **k)
 
 
@@ -150,11 +152,11 @@ def head(p, n, r, turn, lean, skin, cell=0, big=1.0, name="heads"):
     x = unit(np.cross([0, 1, 0], z) if abs(z[1]) < .95 else np.cross([1, 0, 0], z))
     y = np.cross(z, x)
     z = unit(z + x * lean[0] + y * lean[1])
-    m = 8 if big > 1 else 7
+    m = 7
     a = turn + np.arange(m) * TAU / m
     j = 1 + Y.rng(71, heads["n"]).uniform(-.07, .07, m)
     R, Z, tilt = (1, .84, .44), (-.10, .40, .60), (.95, .72, .30)
-    way = (1.38, .90, .45)
+    way = np.array((1.38, .90, .45)) * (.80 if skin.startswith("hot") else 1)
     V = [p + r * z * .64]
     N = [z]
     T = [(0, 0)]
@@ -177,7 +179,7 @@ def head(p, n, r, turn, lean, skin, cell=0, big=1.0, name="heads"):
     q.add(name, skin, np.array(V), np.array(N), T + where, np.array(I), L=L, chart="heads")
 
 
-def spout(p, n, aim, r, tall, flare=2.0, sides=8, shallow=False):
+def spout(p, n, aim, r, tall, flare=2.0, sides=7, shallow=False, dim=0):
     """A punched hole: the burr stands into the room, and at its bottom lies the light from outside."""
     z = unit(np.asarray(aim, float))
     x = unit(np.cross([0, 1, 0], z) if abs(z[1]) < .95 else np.cross([1, 0, 0], z))
@@ -191,7 +193,7 @@ def spout(p, n, aim, r, tall, flare=2.0, sides=8, shallow=False):
     L0 = np.array([CELL * (k % 40 + .5), CELL * (k // 40 + .5)])
     polar = lambda rr: np.stack([np.cos(a), np.sin(a)], 1) * rr + L0
     out = np.stack([ring(r * flare, -.03), ring(r * (1 + (flare - 1) * .38), tall * .45), ring(r * 1.16, tall)])
-    q.add("holes", "worn", out, H_normals(out, d), np.stack([np.stack([arc(r * 1.3), np.full(sides + 1, v)], 1) for v in np.r_[0, np.cumsum(np.linalg.norm(np.diff(out[:, 0], axis=0), axis=1))]]), faces(3, sides + 1), L=np.stack([polar(v) for v in (.050, .044, .038)]), chart="heads")
+    q.add("holes", "scale", out, H_normals(out, d), np.stack([np.stack([arc(r * 1.3), np.full(sides + 1, v)], 1) for v in np.r_[0, np.cumsum(np.linalg.norm(np.diff(out[:, 0], axis=0), axis=1))]]), faces(3, sides + 1), L=np.stack([polar(v) for v in (.050, .044, .038)]), chart="heads")
     rim = np.stack([out[2], ring(r, tall)])
     q.add("holes", "worn", rim, np.broadcast_to(z, rim.shape), np.stack([np.stack([arc(r * 1.1), np.full(sides + 1, v)], 1) for v in (0, r * .16)]), faces(2, sides + 1), L=np.stack([polar(.038), polar(.033)]), chart="heads")
     back = .017 if shallow else .004
@@ -199,7 +201,7 @@ def spout(p, n, aim, r, tall, flare=2.0, sides=8, shallow=False):
     q.add("holes", "scale", inn, np.broadcast_to(-d, inn.shape), np.stack([np.stack([arc(r), np.full(sides + 1, v)], 1) for v in (0, tall)]), faces(2, sides + 1), L=np.stack([polar(.033), polar(.024)]), chart="heads")
     disc = np.concatenate([[p + z * (back + .001)], ring(r, back + .001)[:-1]])
     flat = np.concatenate([[[0, 0]], np.stack([np.cos(a), np.sin(a)], 1)[:-1] * r])
-    q.add("holes", "cold", disc, np.broadcast_to(z, disc.shape), flat + .2, np.array([[0, 1 + i, 1 + (i + 1) % sides] for i in range(sides)]), L=flat * .8 + L0, chart="heads")
+    q.add("holes", "evening", disc, np.broadcast_to(z, disc.shape), flat + [.10 * dim + .05, .05], np.array([[0, 1 + i, 1 + (i + 1) % sides] for i in range(sides)]), L=flat * .8 + L0, chart="heads")
 
 
 def H_normals(P, d):
@@ -217,7 +219,8 @@ def rivets():
         d = lift_at(r["k"], c, r["f"], (r["s"] - lo) / (B[c + 1] - lo))
         P, N = on(a, r["s"], d)
         if r["hole"]:
-            spout(P, N, unit(spot - P), .034, .145, 1.6)
+            v = Y.rng(47, n[0]).random(2)
+            spout(P, N, unit(spot - P), .028 + .011 * v[0], .145, 1.6, dim=int(np.searchsorted((.22, .55, .82), v[1])))
             n[0] += 1
         elif c <= 1 and not r.get("up"):
             head(P, N, r["r"], r["turn"], r["lean"], "worn" if (r["turn"] * 7) % 1 < .30 else "scale")
@@ -229,7 +232,8 @@ def rivets():
         P, N = on(a, s, .134 if r["side"] > 0 else .090)
         w = r["what"]
         if w == "hole":
-            spout(P, N, N, .034, .022, 1.55, 8, True)
+            v = Y.rng(48, n[2]).random(2)
+            spout(P, N, N, .030 + .007 * v[0], .022, 1.55, 8, True, dim=int(np.searchsorted((.22, .55, .82), v[1])))
         elif w == "black":
             head(P, N, r["r"], r["turn"], r["lean"], "scale" if r["g"] != Y.HOT else "worn", big=1.2)
         else:
@@ -345,11 +349,11 @@ def floors():
             H.light("hearth", "AREA", p, 150 if g == Y.HOT else 95, (1, .40, .13), size=(long * .46, .30), to=O.rim(10.9, np.array([math.radians(g)]), 6.0)[0], spread=150)
     for k in range(4):
         for m in (-1, 1):
-            a0, a1 = sorted((math.radians(90 * k + m * 4), math.radians(90 * k + m * 25)))
+            a0, a1 = sorted((math.radians(90 * k + m * 4), math.radians(90 * k + m * 33)))
             long = slot("cold", "cold", a0, a1, 10.98, .075, .007, .035, 12)
             for e in (.25, .75):
                 a = a0 + (a1 - a0) * e
-                H.light("graze", "AREA", O.rim(10.98, np.array([a]), .03)[0], 165, (.68, .83, 1.0), size=(long * .46, .07), to=O.rim(9.3, np.array([a]), 9.0)[0], spread=92)
+                H.light("graze", "AREA", O.rim(10.98, np.array([a]), .03)[0], 215, (.68, .83, 1.0), size=(long * .46, .07), to=O.rim(9.3, np.array([a]), 9.0)[0], spread=92)
     p = H.at(math.radians(Y.SPOT[0]), Y.SPOT[1])
     loft(q, "spot", "worn", soft([(.46, 0), (.46, .008), (.452, .011)], .003), p, square(8), H.az, 48)
     top(q, "spot", "spot", .452, .011, p, square(8), H.az, 48)

@@ -6,7 +6,7 @@
 
 ## What follows from it
 
-- **Metal and ground.** Forge scale, blue-black, worn to bare grey iron on edges and rivet heads. Temper colours only near heat: blue next to the seam, then purple, brown, straw, then plain iron. The floor is the light part: flat bars forged from many layers and etched, so that the layers show like the grain of wood, running along the four walls and mitred at the corners.
+- **Metal and ground.** Forge scale, blue-black, worn to bare grey iron on edges and rivet heads. Temper colours only near heat: blue next to the seam, then purple, brown, straw, then plain iron. The floor is the light part: beaten iron plates, grey and worn bright, riveted flush, running along the four walls and mitred at the corners.
 - **Light.** Cool, from steel slots in the floor along the four walls, grazing up over the laps. Warm, from two hearths under the two seams. In the middle hangs a clapper as a smith would make it: twelve bars untwisted into a basket, with an ember lamp inside.
 - **Rest.** The middle of each wall is quiet: large plates, only hammer and scale. Richness gathers at the seams, at the laps and in the crown.
 - **Stands.** Three kinds, never two alike side by side: a folded sheet with a riveted seam, a pile of flat pieces forged into one (the way the pillar of Delhi was built up) with its thin brown skin, and a square bar twisted while hot.

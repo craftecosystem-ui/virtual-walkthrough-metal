@@ -83,7 +83,7 @@ def seam(F):
 
 
 def rows(F):
-    """The rivets along the laps: wall, fraction, height; every third hole of the upper laps stays open."""
+    """The rivets along the laps: wall, fraction, height; in the upper laps about every third hole stays open, never in step."""
     out = []
     b = course(F)
     for k, (a0, x0, q) in enumerate(walls(F)):
@@ -95,9 +95,11 @@ def rows(F):
             pitch = (.235, .235, .27, .29, .31, .33, .36)[c]
             n = int(round((wide - 2 * BAND - .10) / pitch))
             r = rng(41, same, c)
+            gone = 2
             for i in range(n):
-                m = BAND + .05 + (i + .5) * (wide - 2 * BAND - .10) / n + r.uniform(-.018, .018)
-                hole = c >= 2 and (i + 2 * c + same) % 3 == 2
+                m = BAND + .05 + (i + .5) * (wide - 2 * BAND - .10) / n + r.uniform(-.055, .055)
+                hole = c >= 2 and r.random() < (.12 if gone < 1 else .42 if gone < 3 else .80)
+                gone = 0 if hole else gone + 1
                 out.append(dict(k=k, c=c, f=m / wide, s=s + r.uniform(-.010, .010), hole=hole, r=float(r.uniform(.022, .028)), turn=float(r.uniform(0, TAU)), lean=r.uniform(-.12, .12, 2).tolist()))
         for c in range(1, len(COURSE)):
             for f in cuts(k, c)[1:-1]:
