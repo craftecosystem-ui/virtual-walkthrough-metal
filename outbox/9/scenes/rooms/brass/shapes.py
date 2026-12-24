@@ -139,7 +139,7 @@ def ball_and_ring():
     # the light of the hoop's own flames: small, so that every dish shows it as sparks
     for i in range(12):
         a = (i + .5) * TAU / 12
-        H.light("hoop", "POINT", (C[0] + 1.72 * math.sin(a), RING + .13, C[2] - 1.72 * math.cos(a)), 150, (1, .86, .62), size=.05)
+        H.light("hoop", "POINT", (C[0] + 1.72 * math.sin(a), RING + .13, C[2] - 1.72 * math.cos(a)), 62, (1, .86, .62), size=.05)
 
 
 def floors():
@@ -166,7 +166,7 @@ def floors():
         a = (k + .5) * TAU / n
         p = H.at(a, 10.75 * float(F.factor(a)), .014)
         o = unit(p - np.array(C))
-        H.light("channel", "AREA", p, 95, (1, .90, .72), size=(2.6, .09), to=p + o * .75 + [0, 3.2, 0], spread=130)
+        H.light("channel", "AREA", p, 62, (1, .90, .72), size=(2.6, .09), to=p + o * .75 + [0, 3.2, 0], spread=130)
 
 
 def lamps():
@@ -221,7 +221,7 @@ def main(export=False):
     H.toward("globe", (62, 118), 2.75, (C[0], 1.5, C[2]), 60, 10, "bright")
     rail(q, F, O, F.floor_r - .20, "fence", "bright", "bright", 1.30, posts_n=10)
     spots = works(F, tops)
-    near = [("wall", .010), ("cap", .010), ("edge2", .05), ("drops", .006), ("ridges", .009), ("dishes", .003), ("sprues", .003), ("boss", .004), ("ballring", .003), ("ballcap", .003), ("ball", .0022), ("rod", .003), ("hoop", .002), ("stays", .003), ("floor", .002), ("lines", .010), ("dais", .002), ("channel", .004), ("cups", .004), ("rail", .004), ("stands", .003), ("arms", .0016), ("brackets", .0016), ("lip", .003), ("outer", .02), ("edge", .01)]
+    near = [("wall", .010), ("cap", .010), ("edge2", .05), ("drops", .006), ("ridges", .009), ("dishes", .003), ("sprues", .003), ("boss", .004), ("ballring", .003), ("ballcap", .003), ("ball", .0022), ("rod", .003), ("hoop", .002), ("stays", .003), ("floor", .002), ("lines", .004), ("dais", .002), ("channel", .004), ("cups", .004), ("rail", .004), ("stands", .003), ("arms", .003), ("brackets", .003), ("lip", .003), ("outer", .02), ("edge", .01)]
     far = [("wall", .06), ("cap", .06), ("outer", .03), ("ridges", .03), ("ball", .010), ("hoop", .012), ("rail", .008), ("stands", .010), ("dais", .01), ("lip", .01), ("edge", .03)]
     dense = [("floor", 40), ("stands", 40), ("dais", 40), ("rail-panel", 18), ("rail", 20), ("lip", 20), ("wall", 21), ("cap", 16), ("ridges", 14), ("drops", 16), ("ball", 16), ("cups", 22), ("lines", 12), ("arms", 24), ("brackets", 24), ("dishes", 24), ("outer", 7), ("edge", 10), ("channel", 16)]
     H.finish(spots, dict(tops=tops, captures=[{"file": "cap-1.npy", "at": [float(C[0]) + 1.9, 2.4, float(C[2]) + 1.9]}]), near, far, dense, skip=("cups", "lines", "arms", "brackets", "dishes", "drops", "sprues", "boss", "channel", "stays", "rod", "ballring", "ballcap"), export=export)

@@ -4,13 +4,15 @@ import sys
 import time
 
 import numpy as np
+from scipy.ndimage import zoom
+from scipy.spatial import cKDTree
 
 import paint
 from petals import F, FLUTES, FOOT, H, LOW, MOULD, TAU, TIP, W, dishes, flute, half, low
 from paint import V, flat, mix, noise, smooth, table
 
 ME = "brass"
-DARK, DULL, WARM, GOLD = V(.070, .052, .024), V(.330, .240, .098), V(.560, .425, .180), V(.91, .76, .415)
+DARK, DULL, WARM, GOLD = V(.046, .034, .017), V(.205, .146, .060), V(.470, .350, .148), V(.91, .76, .415)
 CAP = 14.1
 
 
@@ -56,21 +58,35 @@ def turned(d, r, s, seed, a=0.0):
     return (h * (x < .80) + rim + nip) * smooth(1.0, .97, x), p * smooth(1.0, .97, x)
 
 
+def border(w, h, px, k=4):
+    """True distance to the petal's inner outline, plus inside."""
+    e = np.linspace(0, 1, 9001)[1:-1]
+    q = FOOT + (TIP - FOOT) * (.5 - .5 * np.cos(np.pi * e))
+    a = half(q)
+    n = len(range(0, 400))
+    foot = np.linspace(-a[0], a[0], n)
+    P = np.r_[np.c_[a, q], np.c_[-a, q], np.c_[foot, np.full(n, FOOT)], [[0, TIP]]]
+    y, x = (np.arange(h // k) + .5) * k * px, (np.arange(w // k) + .5) * k * px - W / 2
+    G = np.stack(np.meshgrid(x, y), -1).reshape(-1, 2)
+    d = cKDTree(P).query(G)[0].reshape(h // k, w // k)
+    inside = (np.abs(x)[None] < half(y)[:, None]) & (y > FOOT)[:, None] & (y < TIP)[:, None]
+    return zoom(np.where(inside, d, -d).astype(np.float32), k, order=1, grid_mode=True, mode="nearest")
+
+
 def petal(t, kind, w=1536):
     px = W / w
     h = int(round(H / px / 4)) * 4
     x = (np.arange(w, dtype=np.float32) + .5) * px - W / 2
     v = (np.arange(h, dtype=np.float32) + .5) * px
     X, Y = np.meshgrid(x, v)
-    A = half(v)[:, None].astype(np.float32) - np.abs(X)
-    A = np.minimum(A, Y - FOOT)
+    A = border(w, h, px)
     big, cloud, mist = (noise(h, w, px, l, s, b, 10 * kind + i) for i, (l, s, b) in enumerate(((5, .8, 1.2), (1.1, .12, 1.5), (.16, .012, 1.0))))
     inside = smooth(-.01, .01, A)
     hand = smooth(2.2, .0, Y)
     z = .0032 * cloud * .5 + .00022 * mist + .010 * big * .3
     z = z - .014 * inside
-    p = .15 + .028 * cloud + .022 * mist + .03 * big + .22 * hand
-    dirt = .12 + .09 * smooth(.2, 2.2, -cloud) + .03 * mist + .08 * smooth(6, 11, Y)
+    p = .15 + .028 * cloud + .022 * mist + .03 * big + .10 * hand + .30 * hand * smooth(-.8, 2.4, big + .22 * cloud)
+    dirt = .12 + .09 * smooth(.2, 2.2, -cloud) + .03 * mist + .08 * smooth(6, 11, Y) + .16 * smooth(7, 12, Y)
     edge = np.exp(-(A / .030) ** 2)
     ends = smooth(TIP + .03, TIP - .05, Y)
     z += .013 * ends * np.exp(-((A + .012) / .024) ** 2)
@@ -127,7 +143,7 @@ def cap(t, n=2048):
     q = R / f
     big, cloud, mist = noise(n, n, px, 5, .8, 1.2, 71), noise(n, n, px, 1.1, .15, 1.5, 72), noise(n, n, px, .2, .02, 1, 73)
     z = .0016 * cloud + .003 * big
-    p, dirt = .15 + .03 * cloud + .02 * mist, .22 + .07 * smooth(.2, 2, -cloud)
+    p, dirt = .15 + .03 * cloud + .02 * mist, .34 + .07 * smooth(.2, 2, -cloud)
     for a, b, k in ((1.15, 2.30, 1), (3.18, 4.35, 1), (5.42, 5.95, .9)):
         on = smooth(a - .012, a + .012, q) * smooth(b + .012, b - .012, q)
         mid = (q - a) / (b - a)

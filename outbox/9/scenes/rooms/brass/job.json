@@ -43,6 +43,16 @@
    "az": 92,
    "pitch": 9,
    "fov": 80
+  },
+  {
+   "name": "ridge",
+   "from": [
+    322.5,
+    8.4
+   ],
+   "az": 322.5,
+   "pitch": 32,
+   "fov": 60
   }
  ],
  "sunPower": 1.0
