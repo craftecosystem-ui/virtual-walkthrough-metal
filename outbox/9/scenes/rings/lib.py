@@ -260,3 +260,99 @@ def ending(me):
     for f in (OUT / "shapes" / me / "next").glob("*.npy"):
         shutil.copyfile(f, d / f.name)
     print(me, "handed over:", sorted(f.name for f in d.iterdir() if f.suffix != ".png"))
+
+
+def door_loop(line, o, top, half):
+    """A wall with a doorway standing on the floor: o runs over the door, top is the wall's upper edge from right to left."""
+    c = (o[:, 0].min() + o[:, 0].max()) / 2
+    o = o if o[0, 0] < o[-1, 0] else o[::-1]
+    return np.concatenate([[[0, -.02], [c - half, -.02]], o, [[c + half, -.02], [line.L, -.02]], np.asarray(top, float)])
+
+
+DOOR = [(0, -.03), (0, .06), (.03, .095), (.08, .095), (.11, .055), (.15, .055), (.18, .02), (.18, -.03)]
+
+
+def hall(R, south, vault, edge, out, look, plinth, spring=(2.55, 3.42), side=11.0):
+    """The room before the gong: floor, ceiling, the wall towards the shaft, the wall towards the landing, two sides with a door."""
+    z = np.pi if south else 0.0
+    a = np.linspace(-rad(side + .3), rad(side + .3), 17) + z
+    P, N, T = rooms.ring(np.stack([[JOIN, 14.0, 18.0, out + .05], np.zeros(4)], 1)[::-1], 16, a[0], a[-1], 16)
+    m = rooms.grid(P, np.abs(N) * [0, 1, 0], np.stack([P[..., 0], -P[..., 2]], -1))
+    R.add(look["floor"], m, "floor", chart="plan", L=np.stack([m[0][:, 0], -m[0][:, 2]], 1))
+    R.roof(a, 11.24, edge + .06)
+    k = 45
+    b = np.linspace(-rad(side + .2), rad(side + .2), k) + z
+    for r, g, d in ((11.3, cutdown(gate_arch(11.3 / FACE), .004), JOIN - 11.35), (edge, opening(3.0, 2.30, 3.08, 5), edge - out - .05)):
+        line = Line(polar(np.full(k, r), b), polar(15 if r < 15 else r - 4, z))
+        g = g + [line.L / 2, 0]
+        top = float(vault(r)) + .06
+        R.add(look["wall"], flat(line, [door_loop(line, g, [[line.L, top], [0, top]], np.ptp(g[:, 0]) / 2)], step=.3), "hall wall")
+        R.add(look["reveal"], reveal(line, g, .02, d), "reveal")
+        R.add(look["trim"], frame(line, g, DOOR), "door frame", .8)
+        if r > 15:
+            for x in (-1, 1):
+                u = np.sort(line.L / 2 + x * np.linspace(1.72, line.L / 2, 6))
+                for q in runs(plinth):
+                    R.add(look["plinth"], swept(line, q, u), "plinth", .7)
+    for s in (1, -1):
+        f = lambda d: s * rad(180 - d if south else d)
+        p = next(d for d in PLAN["doors"] if d["a"] == f"{R.me}-hall-{'south' if south else 'north'}" and d["b"] == f"{R.me}-{'east' if s > 0 else 'west'}")
+        mid = float(np.hypot(*p["p"]))
+        for az, r1, name in ((A0, R.end + .06, "end wall"), (side, edge + .1, "hall side")):
+            rr = np.linspace(11.2, r1, 29)
+            line = Line(polar(rr, np.full(29, f(az))), polar(15, f(40 if az > 12 else 0)))
+            o = opening(3.0, *spring, 7, cx=mid - 11.2)
+            top = np.stack([(rr - 11.2)[::-1], np.maximum.accumulate(vault(rr))[::-1] * 0 + vault(np.maximum(rr, 11.3))[::-1] + .06], 1)
+            R.add(look["wall"], flat(line, [door_loop(line, o, top, 1.5)], step=.35), name)
+            R.add(look["trim"], frame(line, o, DOOR), "door frame", .8)
+            for x, y in ((0, mid - 11.2 - 1.68), (mid - 11.2 + 1.68, line.L)):
+                for q in runs(plinth):
+                    R.add(look["plinth"], swept(line, q, np.linspace(x, y, 5)), "plinth", .7)
+        q = opening(3.0, *spring, 7)
+        xz = lambda x, d: polar(mid + x, np.full(np.shape(x), f(d)))
+        A, B = xz(q[:, 0], A0 + .15), xz(q[:, 0], side - .15)
+        P = np.stack([np.stack([v[:, 0], q[:, 1], v[:, 1]], -1) for v in (A, B)])
+        P[:, [0, -1], 1] = -.02
+        c = xz(np.array([0.0]), 12.2)[0]
+        sl = np.r_[0, np.cumsum(np.hypot(*np.diff(q, axis=0).T))]
+        R.add(look["reveal"], smooth_grid(P, np.stack([np.repeat(sl[None], 2, 0), np.repeat([[0], [.7]], len(q), 1)], -1), np.array([c[0], 1.5, c[1]])), "door reveal")
+
+
+def slab(line, u0, u1, y0, y1, d0, d1, n=2, sides=("top", "front", "bottom", "left", "right")):
+    """A block on a wall: from u0 to u1 along it, y0 to y1 high, standing out from d0 to d1."""
+    out = []
+    u = np.linspace(u0, u1, n)
+    if "front" in sides:
+        out.append(swept(line, np.array([(d1, y0), (d1, y1)]), u, v0=y0))
+    if "top" in sides:
+        out.append(swept(line, np.array([(d1, y1), (d0, y1)]), u))
+    if "bottom" in sides:
+        out.append(swept(line, np.array([(d0, y0), (d1, y0)]), u))
+    for k, x, s in (("left", u0, -1), ("right", u1, 1)):
+        if k in sides:
+            U, Y = np.full((2, 2), float(x)), np.array([[y0, y0], [y1, y1]], float)
+            D = np.array([[d0, d1], [d0, d1]], float)
+            P = line.put(U, Y, D)
+            t = line.turn(U, float(s), np.zeros((2, 2)), np.zeros((2, 2)))
+            out.append(rooms.grid(P, t, np.stack([D, Y], -1)))
+    return out
+
+
+def box(c, size, turn=0.0):
+    """A plain block, c is the middle of its foot."""
+    w, h, d = (v / 2 for v in size)
+    out = []
+    for n, a, b in (((1, 0, 0), (0, 0, -1), (0, 1, 0)), ((-1, 0, 0), (0, 0, 1), (0, 1, 0)), ((0, 0, 1), (1, 0, 0), (0, 1, 0)), ((0, 0, -1), (-1, 0, 0), (0, 1, 0)), ((0, 1, 0), (1, 0, 0), (0, 0, -1)), ((0, -1, 0), (1, 0, 0), (0, 0, 1))):
+        n, a, b, k = np.array(n, float), np.array(a, float), np.array(b, float), np.array([w, h, d])
+        A, B = float(np.abs(a) @ k), float(np.abs(b) @ k)
+        P = np.array([[n * k - a * A - b * B, n * k + a * A - b * B], [n * k - a * A + b * B, n * k + a * A + b * B]]) + [0, h, 0]
+        T = np.array([[[-A, -B], [A, -B]], [[-A, B], [A, B]]])
+        out.append(rooms.moved(rooms.grid(P, np.broadcast_to(n, P.shape), T), c, turn))
+    return out
+
+
+def screens():
+    """Where the ribs of the shaft stand, in degrees from north, so that both sides of the wall keep one measure."""
+    z = sorted(math.degrees(math.atan2(q["x"], -q["z"])) for q in PLAN["stands"] if q["room"] == "lamp-east" and q.get("sacred"))
+    p = z[1] - z[0]
+    return [v - p / 2 for v in z] + [z[-1] + p / 2]
