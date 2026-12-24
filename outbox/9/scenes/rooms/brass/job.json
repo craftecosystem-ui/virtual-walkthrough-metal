@@ -1,13 +1,49 @@
 {
-  "room": "brass",
-  "web": true,
-  "samples": 32,
-  "bake": {"samples": 16, "size": 1024},
-  "captures": [{"file": "cap-1.npy", "at": [-33.392, 2.4, -12.719], "samples": 16, "wide": 2048}],
-  "shots": [
-    {"name": "door", "from": [137, 10.2], "az": 312, "pitch": 17, "fov": 92},
-    {"name": "near", "from": [292, 8.6], "az": 300, "pitch": 14, "fov": 62},
-    {"name": "up", "from": [200, 4.2], "az": 20, "pitch": 62, "fov": 96},
-    {"name": "stand", "eye": [-31.6, 1.55, -20.6], "at": [-34.2, 1.15, -18.6], "fov": 66}
-  ]
+ "room": "brass",
+ "web": true,
+ "samples": 32,
+ "shots": [
+  {
+   "name": "door",
+   "from": [
+    137,
+    10.2
+   ],
+   "az": 312,
+   "pitch": 17,
+   "fov": 92
+  },
+  {
+   "name": "near",
+   "from": [
+    300,
+    8.7
+   ],
+   "az": 309,
+   "pitch": 30,
+   "fov": 72
+  },
+  {
+   "name": "up",
+   "from": [
+    200,
+    4.2
+   ],
+   "az": 20,
+   "pitch": 62,
+   "fov": 96
+  },
+  {
+   "name": "globe",
+   "from": [
+    250,
+    5.2
+   ],
+   "high": 1.62,
+   "az": 92,
+   "pitch": 9,
+   "fov": 80
+  }
+ ],
+ "sunPower": 1.0
 }

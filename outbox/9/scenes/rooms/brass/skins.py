@@ -10,7 +10,7 @@ from petals import F, FLUTES, FOOT, H, LOW, MOULD, TAU, TIP, W, dishes, flute, h
 from paint import V, flat, mix, noise, smooth, table
 
 ME = "brass"
-DARK, DULL, WARM, GOLD = V(.052, .036, .018), V(.185, .118, .046), V(.44, .305, .125), V(.90, .735, .40)
+DARK, DULL, WARM, GOLD = V(.070, .052, .024), V(.330, .240, .098), V(.560, .425, .180), V(.91, .76, .415)
 CAP = 14.1
 
 
@@ -70,7 +70,7 @@ def petal(t, kind, w=1536):
     z = .0032 * cloud * .5 + .00022 * mist + .010 * big * .3
     z = z - .014 * inside
     p = .15 + .028 * cloud + .022 * mist + .03 * big + .22 * hand
-    dirt = .15 + .09 * smooth(.2, 2.2, -cloud) + .03 * mist + .20 * smooth(6, 11, Y)
+    dirt = .12 + .09 * smooth(.2, 2.2, -cloud) + .03 * mist + .08 * smooth(6, 11, Y)
     edge = np.exp(-(A / .030) ** 2)
     ends = smooth(TIP + .03, TIP - .05, Y)
     z += .013 * ends * np.exp(-((A + .012) / .024) ** 2)
@@ -86,7 +86,8 @@ def petal(t, kind, w=1536):
     p += side * far * (.20 + .10 * file)
     for y, r in MOULD:
         d = np.abs(Y - y) / r
-        z += r * .75 * np.sqrt(np.maximum(0, 1 - d * d)) + .00010 * np.sin(TAU * Y / .0125) * (d < 1)
+        z *= 1 - .85 * smooth(1.25, 1.0, d)
+        z += r * .75 * np.sqrt(np.maximum(0, 1 - d * d)) + .00005 * np.sin(TAU * Y / .0125) * (d < 1)
         p = np.where(d < 1, .92 - .42 * d ** 5 + .03 * cloud, p)
         dirt = np.where(d < 1, .10 * smooth(.8, 1, d), dirt + .5 * np.exp(-((d - 1.05) / .22) ** 2))
     if kind == 2:
@@ -126,7 +127,7 @@ def cap(t, n=2048):
     q = R / f
     big, cloud, mist = noise(n, n, px, 5, .8, 1.2, 71), noise(n, n, px, 1.1, .15, 1.5, 72), noise(n, n, px, .2, .02, 1, 73)
     z = .0016 * cloud + .003 * big
-    p, dirt = .15 + .03 * cloud + .02 * mist, .35 + .07 * smooth(.2, 2, -cloud)
+    p, dirt = .15 + .03 * cloud + .02 * mist, .22 + .07 * smooth(.2, 2, -cloud)
     for a, b, k in ((1.15, 2.30, 1), (3.18, 4.35, 1), (5.42, 5.95, .9)):
         on = smooth(a - .012, a + .012, q) * smooth(b + .012, b - .012, q)
         mid = (q - a) / (b - a)
@@ -169,8 +170,8 @@ def floor(t, n=2048, tile=4.8):
     e = np.minimum(a, b)
     joint = smooth(.0045, .0020, e)
     walk = np.clip(.42 + .24 * big + .14 * cloud, 0, 1)
-    c = mix(V(.022, .034, .025), V(.085, .088, .048), walk)
-    c = mix(c, V(.040, .072, .056), smooth(.5, 2, cloud - .4 * big) * .55) * (1 + .13 * G[j, i, 0])[..., None]
+    c = mix(V(.026, .050, .036), V(.082, .108, .058), walk)
+    c = mix(c, V(.040, .100, .074), smooth(.5, 2, cloud - .4 * big) * .55) * (1 + .13 * G[j, i, 0])[..., None]
     rivet = np.hypot(a - .055, b - .055)
     c = mix(c, WARM * .8, smooth(.0125, .0105, rivet)) * (1 - .8 * joint)[..., None]
     z = -.0026 * joint + .0014 * np.sqrt(np.maximum(0, 1 - (rivet / .0125) ** 2)) + .00030 * cloud + .000025 * mist
@@ -224,13 +225,13 @@ def fence(t, w=768):
     h = w * 2
     x = (np.arange(w, dtype=np.float32) + .5) * px
     X, Y = np.meshgrid(x, (np.arange(h, dtype=np.float32) + .5) * px)
-    c0, c1 = (X / .2) % 1 - .5, (Y / .2) % 1 - .5
-    d, a = np.hypot(c0, c1) * .2, np.arctan2(c0, c1)
+    c0, c1 = (X / .4) % 1 - .5, (Y / .4) % 1 - .5
+    d, a = np.hypot(c0, c1) * .4, np.arctan2(c0, c1)
     m = np.abs((a / TAU * 12) % 1 * 2 - 1)
-    leaf = .094 * (1 - .10 * m ** 2)
-    wall = np.minimum.reduce([d - .026, leaf - .011 - d, (1 - m) * TAU / 24 * d - .0040])
-    e0, e1 = .5 - np.abs(c0), .5 - np.abs(c1)
-    star = .043 - np.hypot(e0, e1) * .2
+    leaf = .188 * (1 - .10 * m ** 2)
+    wall = np.minimum.reduce([d - .056, leaf - .014 - d, (1 - m) * TAU / 24 * d - .0060])
+    wall = np.maximum(wall, .040 - np.abs(d) - .012)
+    star = .086 - np.hypot(.5 - np.abs(c0), .5 - np.abs(c1)) * .4
     hole = np.maximum(wall, star)
     edge = np.minimum.reduce([Y - .018, Hg - .018 - Y])
     hole = np.minimum(hole, edge)
@@ -240,7 +241,7 @@ def fence(t, w=768):
     c, r, k = metal(np.clip(.26 + .60 * near + .05 * mist, 0, 1), .22 * (1 - near))
     save(ME, "fence", c, r, k, slope(z, px), (Wd, Hg), t, cut=smooth(.0012, -.0012, hole))
     flat(ME, "lampglow", (1, .86, .66), t, glow=(34, 28, 20))
-    flat(ME, "channel", (1, .78, .50), t, glow=(6.4, 4.9, 3.0))
+    flat(ME, "channel", (1, .78, .50), t, glow=(2.6, 2.1, 1.4))
 
 
 if __name__ == "__main__":
