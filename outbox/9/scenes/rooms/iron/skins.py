@@ -363,13 +363,13 @@ def floor(t, z):
     fine = noise(n, n, A.px, .03, .004, .8, 404)
     k = smooth(-.55, .55, band + .10 * fine)
     tone = .82 + .36 * r[row, 3 + piece]
-    c = mix(V(.150, .156, .170), V(.430, .430, .432), k) * tone[..., None]
+    c = mix(V(.255, .260, .272), V(.385, .385, .386), k) * tone[..., None]
     mist = noise(n, n, A.px, 1.8, .3, 1.5, 405)
     c = mix(c, c * V(.80, .70, .58), smooth(.5, 2.0, mist) * .6)
     joint = smooth(.0032, .0012, seam_)
     edge = smooth(.011, .003, seam_) * (1 - joint)
     c = mix(mix(c, V(.50, .50, .50), edge * .35), SOOT, joint * .9)
-    rough = .385 - .095 * k + .030 * mist + .5 * joint * .5
+    rough = .360 - .050 * k + .030 * mist + .5 * joint * .5
     h = .00006 * k - .0022 * joint - .0008 * edge
     s = slope(h, A.px, True) + A.slope("beat", 3.6, .07) + A.slope("rub", 1.2, .9)
     s[..., 1] += (r[row, 5] - .5) * .010
