@@ -162,7 +162,7 @@ class House:
         ribs = [z - pitch / 2 for z in lamp] + [lamp[-1] + pitch / 2]
         high = float(vault(RI)) + .05
         n = 61
-        line = Line(polar(np.full(n, RI), s * np.radians(np.linspace(A0 - .3, A1 + .3, n))), polar(15, s * rad(90)))
+        line = Line(polar(np.full(n, RI), s * np.radians(np.linspace(A0 - .3, A1 + .3, n))), polar(np.full(n - 1, 15), s * np.radians(np.linspace(A0, A1, n - 1))))
         U = lambda a: rad(a - A0 + .3) * RI
         u = np.linspace(0, line.L, n)
         for q in runs([(.20, -.02), (.20, .06), (.175, .11), (.165, .40), (.20, .45), (.20, .52), (.0, .56)]):

@@ -102,7 +102,7 @@ def flat(line, loops, d=0.0, step=.35, more=None):
 
 
 def frame(line, o, q, sharp=35, closed=False):
-    """A profile (away from the opening, out of the wall) drawn round an outline in the wall."""
+    """A profile (away from the opening, out of the wall), from the opening outwards, drawn round an outline in the wall."""
     o = np.asarray(o, float)
     t = unit(np.gradient(o, axis=0))
     if closed:
@@ -116,8 +116,7 @@ def frame(line, o, q, sharp=35, closed=False):
     out = []
     for r in runs(q, sharp):
         N, v = profile(r)
-        if N[:, 1].mean() < 0 or (abs(N[:, 1].mean()) < 1e-6 and N[0, 0] < 0 and r[0, 0] > r[-1, 0]):
-            N = -N
+        N = -N
         U = o[None, :, 0] + n[None, :, 0] * r[:, :1]
         Y = o[None, :, 1] + n[None, :, 1] * r[:, :1]
         P = line.put(U, Y, np.repeat(r[:, 1:], len(o), 1))
@@ -146,6 +145,8 @@ def bowl(line, o, deep, rows=9, front=0.0):
     """A hollow behind an opening, deepest in the middle, as a beaten shell."""
     o = np.asarray(o, float)
     c = np.array([o[:, 0].mean(), o[:, 1].min() + .42 * np.ptp(o[:, 1])])
+    g = np.linspace(0, 1, 6)[1:, None]
+    o = np.concatenate([o, o[-1] + (o[0] - o[-1]) * g])
     w = np.linspace(0, math.pi / 2, rows)
     k, z = np.cos(w), -deep * np.sin(w) ** .8 + front
     U, Y = c[0] + (o[None, :, 0] - c[0]) * k[:, None], c[1] + (o[None, :, 1] - c[1]) * k[:, None]

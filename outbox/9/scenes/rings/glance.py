@@ -38,7 +38,7 @@ def look(me, eye, at, fov=74, size=(960, 540), path=None, parts=None):
         rad = np.sqrt(area) * 1.5
         ok = (c @ f > -np.linalg.norm(v - v.mean(1, keepdims=True), axis=2).max(1)) & (np.linalg.norm(c, axis=1) < 40)
         dist = np.maximum(np.linalg.norm(v - eye, axis=2).min(1), .25)
-        n = np.ceil(np.minimum(area * k * k / dist ** 2 * 2.2 + 2, 160000) * ok).astype(int)
+        n = np.ceil(np.minimum(area * k * k / dist ** 2 * 4.5 + 3, 400000) * ok).astype(int)
         for part in np.array_split(np.arange(len(v)), max(1, int(n.sum() // 1500000) + 1)):
             if not n[part].sum():
                 continue
