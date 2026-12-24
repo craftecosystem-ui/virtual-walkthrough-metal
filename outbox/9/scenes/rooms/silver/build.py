@@ -145,7 +145,7 @@ def fence(t):
     for n, (x, y) in enumerate(((.22, .232), (.22, .638))):
         for i in range(8):
             a = i * TAU / 8 + n * TAU / 16
-            S.leaf(x + .196 * math.cos(a), y + .196 * math.sin(a), a + math.pi + .32, .125, .008, .42, .3, 0, 3, fine=.0012)
+            S.leaf(x + .196 * math.cos(a), y + .196 * math.sin(a), a + math.pi + .14, .138, .008, .42, .3, 0, 3, fine=.0012)
         S.ring(x, y, .190, .020, .008)
         S.flower(x, y, .092, 8, .011, n * .2, 2, fine=.0011)
     for y, up in ((.435, 1), (.435, -1), (.012, 1), (.858, -1)):
@@ -153,6 +153,7 @@ def fence(t):
             S.leaf(x, y, math.atan2(up * .9, e), .120, .008, .50, .25 * e * up, 0, 3, fine=.0012)
     for x in (.030, .410):
         S.flower(x, .435, .036, 6, .009, 0, 1, fine=.001)
+    S.ball(.22, .435, .024, .009)
     on = gaussian_filter(S.on.astype(np.float32), .8)
     h = gaussian_filter(S.H, .8)
     r = smooth(.001, .006, h)
