@@ -1,0 +1,36 @@
+# The shared tools
+
+One copy for every room, kept by the maker of the Copper Bell. It comes from `scenes/bells2/make` (the present tool: lamps are data, not code) with the tile maker written anew, because the old tiles are not in git. All paths hang on one setting, `METAL_OUT`, the working folder (default `rooms/_work`, never in git). Places and sizes come only from `design/plan.json` and `design/works.json`.
+
+## Your room
+
+`rooms/<room>/build.py` draws the shapes and skins, `rooms/<room>/job.json` says what is baked and drawn. `rooms/copper/` is a small whole example. `room` in the job is the folder's name and the id of the room. Import from the tools by name (`from hall import Hall`).
+
+- `form.py` places from the plan, `solid.py`, `parts.py`, `hall.py` shapes (`Hall` is for bells), `kit.py` ornament as vectors, `paint.py` skins, `tiles.py` the common tiles (beat, forge, plan, rub, stain), `web.py` `room.glb`, `far.glb` and, with `middle=` rules, `middle.glb`.
+- `build.py` must leave `shapes/<room>/info.json` (centre, lights, lamps, works, tops), `room.web` and `next/*.glb` (all from `web.export`), `skins/<room>/table.json` and the pictures of the skins (from `paint.save`). `Hall.finish` writes the info.
+- `finish.py` is for bells. Any other room keeps its own `finish.py` in its folder, copying `next/` to `METAL_OUT/rooms/<room>/` and calling `web.room(...)`.
+- Works are drawn as plain stand-ins of true size.
+
+## Drawing on GitHub
+
+Commit a changed `job.json` in your room and push `rooms/9-<name>`. The workflow builds, bakes if asked, runs `room-check.mjs` and `count.py`, then draws the shots in two jobs. Pictures, `check.txt`, `count.txt` and logs lie there for 3 days:
+
+    gh run list --branch rooms/9-<name> --limit 1
+    gh run download <run> --dir <folder outside git>
+
+A new push stops your older run. A `job.json` that is the same as on `rooms/9` is left alone. An empty picture or a script that fails turns the run red; a check that does not hold is written down but does not stop the pictures.
+
+    {"room": "copper", "web": true, "samples": 24,
+     "bake": {"samples": 16, "size": 1024},
+     "captures": [{"file": "cap-1.npy", "at": [x, y, z], "samples": 12, "wide": 2048}],
+     "shots": [{"name": "door", "eye": [x, y, z], "at": [x, y, z], "fov": 88}]}
+
+A shot takes `eye` and `at`, or `eye` with `az` (0 north, 90 east) and `pitch`, or for bells `from: [bearing, metres from the middle]`. `size` 1280 by 720, `samples` 24 to 48, `seconds` 240 at most. Leave out `bake` and `captures` while only looking: much faster, and the check then says that they are missing. `"web": true` draws exactly the files of the web room.
+
+On a machine with a card: `BLENDER=<path> METAL_CARD=OPTIX ROOM=copper bash run.sh draw`.
+
+## The count
+
+`count.py <folder with room.glb> [job.json]`: T-joints, needle faces (lower than 2 mm), faces in one plane (closer than 5 mm), lists by distance, and for each shot triangles, draws and faces smaller than 4 points. It first proves itself on small broken shapes. Joints inside a wall or under a foot count too; judge by the places named.
+
+The traps are in `scenes/bells/make/README.md`.
