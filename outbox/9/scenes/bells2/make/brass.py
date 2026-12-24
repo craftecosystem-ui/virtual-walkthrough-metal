@@ -1,0 +1,218 @@
+"""Shapes of the Brass Bell. `python brass.py web` also writes room.glb and far.glb."""
+import math
+import sys
+
+import numpy as np
+
+from brass_wall import LOW, ORDER
+from form import WORKS
+from hall import Hall
+from parts import TAU, arm, ball, bead, below, cup, curve, faces, high, loft, rail, soft, stand, top, torus, tube, turned, unit, works
+from solid import normals
+
+CUSP = [k * 30 for k in range(12)]
+H = Hall("brass", cap=6.5, cusps=CUSP, cuts=CUSP, n=192)
+F, O, q, C = H.F, H.O, H.q, H.C
+STEP = TAU / 12
+BALL, RING = 8.9, 8.05
+flower = lambda a: F.factor(np.asarray(a, float))
+
+
+def walls():
+    for k in range(12):
+        n = ORDER[k]
+        H.wall("wall", f"petal{n}", k * STEP, (k + 1) * STEP, F.lip, F.y1, 16, 44, chart=f"wall{k}")
+        H.cap("cap", "cap", k * STEP, (k + 1) * STEP, F.y1, 10, 30, chart="cap", at=(7.05, 7.05))
+
+
+def spot(a, v, lift=0.0):
+    """Place on the wall at angle a and height v (metres of the skin), with its own right, up and inward."""
+    f = lambda a, v: H.at(a, float(F.factor(a)) * float(F.r(F.y_of_q(v / F.ref))), float(F.y_of_q(v / F.ref)))
+    e = 2e-3
+    p, u, w = f(a, v), unit(f(a + e, v) - f(a - e, v)), unit(f(a, v + e) - f(a, max(v - e, 0)))
+    n = unit(np.cross(u, w))
+    d = np.array(C) - p
+    d[1] = 0
+    n = n if n @ d > 0 else -n
+    return p + n * lift, u, w, n
+
+
+def dish(p, u, w, n, r, m=20, name="dishes", hollow=False):
+    """One turned dish that stands out from the wall."""
+    prof = np.array([(1.0, -.03), (.94, .17), (.82, .09), (.66, .27), (.36, .41), (0, .455)]) * r
+    a = np.linspace(0, TAU, m + 1)
+    P = p + prof[:, None, :1] * (np.cos(a)[None, :, None] * u + np.sin(a)[None, :, None] * w) + prof[:, None, 1:] * n
+    N = normals(P)
+    N *= np.where(np.einsum("ijk,k->ij", N, n) < 0, -1.0, 1.0)[..., None]
+    N[-1] = n
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(prof, axis=0), axis=1))]
+    q.add(name, "bright", P, N, np.stack([np.repeat((a * r * .6)[None], len(prof), 0), np.repeat(s[:, None], m + 1, 1)], -1), faces(*P.shape[:2]))
+
+
+def low_dishes():
+    n = 11
+    per = F.round / 12
+    for k in range(12):
+        l0 = float(F.along(np.array(k * STEP)))
+        for i in range(n):
+            a = float(F.angle(l0 + (i + .5) / n * per))
+            p, u, w, nn = spot(a, LOW, .004)
+            dish(p, u, w, nn, .135 * float(F.r(F.lip + .3)) / F.ref, 14)
+
+
+def ridges():
+    """The twelve ridges: cast, filed on both sides, rubbed bright on the back."""
+    s = np.linspace(0, float(F.S[-1]) - .75, 110)
+    y = F.y_of_s(s)
+    r = F.r(y)
+    for k in range(12):
+        a = k * STEP
+        c = np.stack([H.at(a, float(F.factor(a)) * x + .015, h) for x, h in zip(r, y)])
+        t = a + H.az
+        side = np.array([math.cos(t), 0, math.sin(t)])
+        rng = np.random.default_rng(k)
+        size = np.interp(s, [0, 1.0, 8, s[-1]], [.105, .085, .056, .030]) * (1 + .05 * np.sin(s * (2.3 + .2 * k) + k) * np.exp(-s / 9))
+        tube(q, "ridges", "bright", c, size, 12, up=side, flat=.80)
+        for e in (-1, 1):
+            tube(q, "ridges", "filed", c + side * e * (size * 1.02)[:, None], size * .30, 5, up=side)
+
+
+def sprues():
+    """Cut ends of the channels through which the metal ran in: two beside each ridge, high up, each cut differently."""
+    rng = np.random.default_rng(9)
+    for k in range(12):
+        for e, v in ((-1, 9.7), (1, 10.9), (1, 1.32) if k % 3 == 1 else (-1, 8.3)):
+            v += rng.uniform(-.25, .25)
+            a = k * STEP + e * STEP * (.055 if v > 5 else .040)
+            p, u, w, n = spot(a, v)
+            R, L = rng.uniform(.050, .075) * (1 if v > 5 else .8), rng.uniform(.035, .10)
+            lean = rng.uniform(-.25, .25, 2)
+            g = np.linspace(0, TAU, 17)
+            ring = np.cos(g)[:, None] * u + np.sin(g)[:, None] * w
+            prof = [(1.55, -.01), (1.18, .012), (1.04, .03), (1.0, L)]
+            P = np.stack([p + ring * R * f * (1 + .05 * np.sin(3 * g + k))[:, None] + n * h + (n * (ring @ u * lean[0] + ring @ w * lean[1])[:, None] * R if i == 3 else 0) for i, (f, h) in enumerate(prof)])
+            N = normals(P)
+            N *= np.where(np.einsum("ijk,jk->ij", N, ring) < 0, -1.0, 1.0)[..., None]
+            q.add("sprues", "cast", P, N, np.stack([np.repeat((g * R)[None], 4, 0), np.repeat(np.array([[0], [.03], [.05], [.05 + L]]), 17, 1)], -1), faces(4, 17))
+            mid = P[-1, :-1].mean(0)
+            E = np.stack([P[-1], P[-1] * 0 + mid])
+            m = unit(n - u * lean[0] - w * lean[1])
+            q.add("sprues", "filed", E, np.broadcast_to(m, E.shape), np.stack([(E - p) @ u, (E - p) @ w], -1) + 1, faces(2, 17), out=n)
+
+
+def crown():
+    y = F.lip + F.high
+    turned(q, "boss", "bright", curve([(.05, y - .92), (.16, y - .88), (.30, y - .74), (.24, y - .60), (.40, y - .52), (.52, y - .40), (.44, y - .30), (.80, y - .22), (1.06, y - .10), (1.14, y + .06)], 5), C, 64)
+    H.lip("cast", "bright")
+    # what hands reach: the rim, rubbed bright
+    r0 = float(F.rin[0])
+    O.sweep(q, "liproll", "bright", [(r0 + .035 - .042 * math.cos(g), F.lip - .012 + .042 * math.sin(g)) for g in np.radians(np.linspace(-95, 80, 9))], inward=True)
+
+
+def ball_and_ring():
+    """A turned ball that shows the whole room, and under it two rings with flames."""
+    R = .62
+    t = np.linspace(.09, math.pi - .09, 40)
+    turned(q, "ball", "bright", np.stack([R * np.sin(t), -R * np.cos(t)], 1), (C[0], BALL, C[2]), 72)
+    for h, r, w in ((0, R + .004, .020), (.052, R + .001, .009), (-.052, R + .001, .009)):
+        torus(q, "ballring", "cast" if h == 0 else "bright", (C[0], BALL + h, C[2]), r, w, 0, 72, 8)
+    turned(q, "ballcap", "bright", curve([(.075, BALL - .98), (.03, BALL - .94), (.085, BALL - .86), (.05, BALL - .78), (.13, BALL - .68), (.20, BALL - .575)], 5), C, 32)
+    turned(q, "ballcap", "bright", curve([(.20, BALL + .575), (.13, BALL + .66), (.07, BALL + .74), (.10, BALL + .80), (.045, BALL + .87), (.03, BALL + .98)], 5), C, 32)
+    a0, b0 = BALL + .96, F.lip + F.high - .90
+    turned(q, "rod", "cast", [(.018, a0), (.018, b0)], C, 10)
+    for i in range(int((b0 - a0) / .42)):
+        ball(q, "rod", "bright", (C[0], a0 + .30 + i * .42, C[2]), .040, 14, 9, )
+    for r, y, n in ((1.72, RING, 24), (1.12, RING - .46, 12)):
+        turned(q, "hoop", "bright", soft([(r - .030, y - .030), (r + .045, y - .030), (r + .055, y + .010), (r + .030, y + .032), (r - .030, y + .032), (r - .040, y), (r - .030, y - .030)], .008), C, 96)
+        for i in range(n):
+            a = (i + .5) * TAU / n
+            H.flames.append(cup(q, C[0] + r * math.sin(a), y + .030, C[2] - r * math.cos(a), "bright", .9))
+    for i in range(6):
+        a = i * TAU / 6
+        d = lambda r, y: np.array([C[0] + r * math.sin(a), y, C[2] - r * math.cos(a)])
+        for p, e in ((d(.10, BALL + .80), d(1.70, RING + .03)), (d(1.70, RING - .02), d(1.12, RING - .43))):
+            tube(q, "stays", "cast", np.array([p, (p + e) / 2 + [0, -.02, 0], e]), .0075, 6)
+    H.light("down", "SPOT", (C[0], RING - .75, C[2]), 900, (1, .85, .64), size=.12, to=(C[0], 1.3, C[2]), wide=44, blend=.9, dark=True)
+    H.light("ring", "POINT", (C[0], RING - .1, C[2]), 620, (1, .80, .54), size=.6, dark=True)
+
+
+def floors():
+    H.floor("floor", 9)
+    below(q, O, F, "cast", "bright")
+    for r, y0, y1 in ((1.58, 0, .14), (1.16, .14, .28)):
+        g = lambda a: flower(a) * 1.0
+        loft(q, "dais", "stand", soft([(r, y0), (r, y1 - .020), (r - .015, y1)], .006), C, g, H.az, 144, np.radians(CUSP))
+        loft(q, "dais", "bright", bead(y1 - .030, r - .004, .014), C, g, H.az, 144, np.radians(CUSP))
+        top(q, "dais", "floor", r - .015, y1, C, g, H.az, 144)
+    # petals let into the floor, one flower round the other, each turned by half a petal
+    for i, (r, w) in enumerate(((2.35, .030), (4.05, .024), (6.75, .034), (9.35, .024), (11.55, .044))):
+        a = np.linspace(0, TAU, 12 * 14 + 1) + (STEP / 2 if i % 2 else 0)
+        f = .80 + .20 * np.abs(np.sin(6 * (a - (STEP / 2 if i % 2 else 0)))) ** .62 if i < 4 else flower(a)
+        H.strip("lines", "inlay", np.stack([C[0] + r * f * np.sin(a + H.az), C[2] - r * f * np.cos(a + H.az)], 1), w, .0008, .0022)
+    H.channel(10.75, "channel", w=.09)
+    for k in [k for k in q.p if k[1] == "ring"]:
+        q.p[(k[0], "bright")], q.m[(k[0], "bright")] = q.p.pop(k), q.m.pop(k)
+    n = 24
+    for k in range(n):
+        a = (k + .5) * TAU / n
+        p = H.at(a, 10.75 * float(F.factor(a)), .014)
+        o = unit(p - np.array(C))
+        H.light("channel", "AREA", p, 40, (1, .80, .55), size=(2.6, .09), to=p + o * .75 + [0, 3.2, 0], spread=130)
+
+
+def lamps():
+    """Seventy-two flames on the points of the fourth flower, away from doors and stands."""
+    way = [math.radians(e) - H.az for e in F.entrances()]
+    for i in range(84):
+        a = i * TAU / 84
+        r = 9.85 * (.84 + .16 * abs(math.sin(6 * a)) ** .7)
+        p = H.at(a, r)
+        if any(math.hypot(p[0] - s["x"], p[2] - s["z"]) < .75 for s in F.stands) or any(abs(math.sin((a - w) / 2)) < .055 for w in way):
+            continue
+        H.flames.append(cup(q, p[0], .003, p[2], "bright", 1.0))
+    for i in range(12):
+        a = (i + .5) * STEP
+        p = H.at(a, 1.37)
+        H.flames.append(cup(q, p[0], .14, p[2], "bright", .8))
+
+
+FORMS = {2: 1, 3: 0, 4: 2, 5: 1, 6: 0, 7: 2, 8: 1, 9: 0, 10: 2, 11: 1}
+
+
+def stands():
+    tops = {}
+    for s in F.stands:
+        n = int(s["id"].split("-")[-1])
+        w = WORKS["brass"].get(n)
+        to = math.atan2(s["x"] - C[0], -(s["z"] - C[2])) if n > 1 else H.az
+        if n == 1:
+            stand(q, s["x"], s["z"], .47, .52, 0, None, (), H.az, "stand", "bright", "cast", 48, y0=.28)
+            tops[1] = .80
+            continue
+        h = high(w) if w else 1.06
+        R = min(.43, max(.205, .5 * math.hypot(w["width"], w["depth"]) * 1.08 + .05)) if w else .26
+        stand(q, s["x"], s["z"], R, h, FORMS[n], None, (), to, "stand", "bright", "cast", 30)
+        tops[n] = h
+        if w and w["height"] < .75:
+            p = arm(q, (s["x"], h, s["z"]), R * .86, to, w["height"] + .30, "bright", "lampglow")
+            H.light("work", "SPOT", p, 13 * (w["height"] + .30) ** 2 / .20, (1, .88, .72), size=.022, to=(s["x"], h, s["z"]), wide=78, blend=.7)
+    return tops
+
+
+if __name__ == "__main__":
+    walls()
+    low_dishes()
+    ridges()
+    sprues()
+    crown()
+    ball_and_ring()
+    floors()
+    lamps()
+    tops = stands()
+    H.toward("globe", (62, 118), 2.75, (C[0], 1.5, C[2]), 60, 10, "bright")
+    rail(q, F, O, F.floor_r - .20, "fence", "bright", "bright", 1.30, posts_n=10)
+    spots = works(F, tops)
+    near = [("wall", .010), ("cap", .010), ("edge2", .05), ("ridges", .009), ("dishes", .003), ("sprues", .003), ("boss", .004), ("ballring", .003), ("ballcap", .003), ("ball", .0022), ("rod", .003), ("hoop", .002), ("stays", .003), ("floor", .002), ("lines", .004), ("dais", .002), ("channel", .004), ("cups", .0025), ("rail", .002), ("stands", .0016), ("arms", .0016), ("brackets", .0016), ("lip", .003), ("outer", .02), ("edge", .01)]
+    far = [("wall", .06), ("cap", .06), ("outer", .03), ("ridges", .03), ("ball", .010), ("hoop", .012), ("rail", .008), ("stands", .010), ("dais", .01), ("lip", .01), ("edge", .03)]
+    dense = [("floor", 40), ("stands", 40), ("dais", 40), ("rail-panel", 18), ("rail", 20), ("lip", 20), ("wall", 21), ("cap", 16), ("ridges", 14), ("ball", 16), ("cups", 22), ("lines", 12), ("arms", 24), ("brackets", 24), ("dishes", 24), ("outer", 7), ("edge", 10), ("channel", 16)]
+    H.finish(spots, dict(tops=tops, captures=[{"file": "cap-1.npy", "at": [float(C[0]) + 1.9, 2.4, float(C[2]) + 1.9]}]), near, far, dense, skip=("cups", "lines", "arms", "brackets", "dishes", "sprues", "boss", "channel", "stays", "rod", "ballring", "ballcap"), export="web" in sys.argv)

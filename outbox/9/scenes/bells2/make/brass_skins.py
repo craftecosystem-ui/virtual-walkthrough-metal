@@ -1,0 +1,239 @@
+"""Paints the skins of the Brass Bell: four petals, the spun crown, the floor and the turned parts."""
+import math
+import sys
+import time
+
+import numpy as np
+
+import paint
+from brass_wall import F, FLUTES, FOOT, H, LOW, MOULD, TAU, TIP, W, dishes, flute, half, low
+from paint import V, Field, flat, mix, noise, save, slope, smooth, table
+
+ME = "brass"
+DARK, DULL, WARM, GOLD = V(.052, .036, .018), V(.185, .118, .046), V(.44, .305, .125), V(.90, .735, .40)
+CAP = 14.1
+
+
+def metal(p, dirt):
+    """Colour, roughness and metalness for a polish p (0 as cast, 1 mirror) and dirt."""
+    c = mix(mix(DULL, WARM, smooth(.05, .5, p)), GOLD, smooth(.38, .95, p))
+    c = mix(c, DARK, np.clip(dirt, 0, 1))
+    return c, np.clip(.50 - .385 * smooth(.0, .95, p) + .16 * dirt, .10, .62), np.clip(.80 + .25 * p - .30 * dirt, .35, 1)
+
+
+def turned(d, r, s, seed):
+    """Height and polish of one turned dish of radius r at distance d from its centre."""
+    x = d / r
+    if s == 2:
+        h = .030 * np.sqrt(np.maximum(0, 1 - (x / .30) ** 2)) * (x < .30)
+        h = h + .022 * np.exp(-((x - .36) / .022) ** 2) + .050 * smooth(.99, .86, x) * smooth(.40, .80, x)
+        h = h + .017 * np.exp(-((x - .95) / .020) ** 2) - .006 * np.exp(-((x - .80) / .010) ** 2) - .006 * np.exp(-((x - .60) / .008) ** 2)
+        line = .00016 * np.sin(TAU * d / .0125) * (x > .40)
+        p = .96 - .55 * np.exp(-((x - .40) / .025) ** 2) - .5 * np.exp(-((x - .80) / .013) ** 2) - .4 * np.exp(-((x - .60) / .012) ** 2)
+        return h + line, p * smooth(1.0, .985, x)
+    deep = r * .30
+    body = np.sqrt(np.maximum(0, 1.25 - (np.minimum(x, .80) / .80) ** 2)) - .5
+    h = deep * body * s if s > 0 else -deep * .9 * body
+    rim = r * .085 * np.exp(-((x - .90) / .062) ** 2)
+    nip = r * .035 * np.exp(-(x / .085) ** 2) * (seed % 3 == 0)
+    p = .97 - .75 * np.exp(-((x - .81) / .035) ** 2)
+    return (h * (x < .80) + rim + nip) * smooth(1.0, .97, x), p * smooth(1.0, .97, x)
+
+
+def petal(t, kind, w=1536):
+    px = W / w
+    h = int(round(H / px / 4)) * 4
+    x = (np.arange(w, dtype=np.float32) + .5) * px - W / 2
+    v = (np.arange(h, dtype=np.float32) + .5) * px
+    X, Y = np.meshgrid(x, v)
+    A = half(v)[:, None].astype(np.float32) - np.abs(X)
+    A = np.minimum(A, Y - FOOT)
+    big, cloud, mist = (noise(h, w, px, l, s, b, 10 * kind + i) for i, (l, s, b) in enumerate(((5, .8, 1.2), (1.1, .12, 1.5), (.16, .012, 1.0))))
+    inside = smooth(-.01, .01, A)
+    hand = smooth(2.2, .0, Y)
+    z = .0032 * cloud * .5 + .00022 * mist + .010 * big * .3
+    z = z - .014 * inside
+    p = .15 + .07 * cloud + .05 * big + .22 * hand
+    dirt = .16 + .18 * smooth(.2, 1.8, -cloud) + .20 * smooth(6, 11, Y)
+    edge = np.exp(-(A / .030) ** 2)
+    z += .013 * np.exp(-((A + .012) / .024) ** 2)
+    p = np.maximum(p, .82 * np.exp(-((A + .012) / .020) ** 2) + .05 * mist * edge)
+    dirt += .55 * np.exp(-((A - .035) / .030) ** 2)
+    side = smooth(.04, .10, -A) * smooth(.80, 1.0, Y)
+    a = noise(h, w, px, .5, .10, 1.0, 90 + kind)
+    lay = np.where(a > 0, X * .82 + Y * .57, X * .90 - Y * .44) + .004 * mist
+    phase = TAU * lay / .0135
+    file = np.sin(phase) * smooth(.0, .35, np.abs(a))
+    far = smooth(.5, 1.0, 1.35 + .35 * a - np.abs(np.abs(X) - W / 2) / .22)
+    z += .00042 * file * side * far
+    p += .30 * side * far * (.65 + .35 * np.sign(file))
+    for y, r in MOULD:
+        d = np.abs(Y - y) / r
+        z += r * .75 * np.sqrt(np.maximum(0, 1 - d * d)) + .00010 * np.sin(TAU * Y / .0125) * (d < 1)
+        p = np.where(d < 1, .92 - .42 * d ** 5 + .03 * cloud, p)
+        dirt = np.where(d < 1, .10 * smooth(.8, 1, d), dirt + .5 * np.exp(-((d - 1.05) / .22) ** 2))
+    if kind == 2:
+        q, on, up = flute(X, Y)
+        on = on & (A > .02)
+        wide = 2 * half(v)[:, None] / FLUTES
+        end = np.sqrt(np.maximum(0, 1 - np.clip(1 - up / np.maximum(wide * .5, .02), 0, 1) ** 2))
+        k = np.sqrt(np.maximum(0, 1 - (q / np.maximum(end, .02) / .96) ** 2)) * on
+        z += .15 * wide * k + .00012 * np.sin(TAU * X / .013) * on
+        p = np.where(on, .14 + .74 * smooth(.62, .98, k) * (1 - .45 * smooth(3, 10, Y)) + .06 * cloud, p)
+        dirt = np.where(on, dirt * .6 + .7 * smooth(.55, .0, k), dirt)
+    rng = np.random.default_rng(kind)
+    for i, (cx, cy, r, s) in enumerate(low() + dishes(kind)):
+        m = r * 1.35
+        a0, a1 = max(0, int((cx - m + W / 2) / px)), min(w, int((cx + m + W / 2) / px) + 2)
+        b0, b1 = max(0, int((cy - m) / px)), min(h, int((cy + m) / px) + 2)
+        c = np.s_[b0:b1, a0:a1]
+        tilt = rng.normal(0, .035, 2)
+        dx, dy = X[c] - cx, Y[c] - cy
+        d = np.hypot(dx, dy)
+        g, q = turned(d, r, s, i)
+        on = smooth(r * 1.005, r * .985, d)
+        tone = rng.normal(0, .05) - (.10 if rng.random() < .12 else 0)
+        z[c] = z[c] * (1 - on) + on * (z[c].mean() + .004 + g + (dx * tilt[0] + dy * tilt[1]) * (s != 2))
+        p[c] = p[c] * (1 - on) + on * np.clip(q + tone + .03 * cloud[c] - .10 * smooth(5, 11, cy), 0, 1)
+        dirt[c] = dirt[c] * (1 - on) + (1 - on) * .75 * np.exp(-((d - r) / (.10 * r + .006)) ** 2) + on * .55 * smooth(.55, .1, q)
+    c, r, m = metal(np.clip(p, 0, 1), np.clip(dirt, 0, .92))
+    save(ME, f"petal{kind}", c, r + .010 * mist, m, slope(z, px), (W, H), t)
+
+
+def cap(t, n=2048):
+    px = CAP / n
+    x = (np.arange(n, dtype=np.float32) + .5) * px - CAP / 2
+    X, Y = np.meshgrid(x, x)
+    R, A = np.hypot(X, Y), np.arctan2(-X, Y) % TAU
+    f = F.factor(A).astype(np.float32)
+    q = R / f
+    big, cloud, mist = noise(n, n, px, 5, .8, 1.2, 71), noise(n, n, px, 1.1, .15, 1.5, 72), noise(n, n, px, .2, .02, 1, 73)
+    z = .0016 * cloud + .003 * big
+    p, dirt = .16 + .06 * cloud, .34 + .10 * smooth(.2, 1.8, -cloud)
+    for a, b, k in ((1.15, 2.30, 1), (3.18, 4.35, 1), (5.42, 5.95, .9)):
+        on = smooth(a - .012, a + .012, q) * smooth(b + .012, b - .012, q)
+        mid = (q - a) / (b - a)
+        z = z * (1 - .75 * on) + on * (.085 * (b - a) * np.sqrt(np.maximum(0, 1 - (2 * mid - 1) ** 2 * .96)) + .00034 * np.sin(TAU * q / .036) + .00055 * np.sin(TAU * q / .117) + .0006 * np.sin(A * 48 + 9 * q) * smooth(.5, 1.4, big))
+        p = p * (1 - on) + on * (k * .93 + .03 * cloud - .30 * smooth(.92, .99, np.abs(2 * mid - 1)))
+        dirt = dirt * (1 - on) + .5 * np.exp(-((q - a) / .035) ** 2) + .5 * np.exp(-((q - b) / .035) ** 2)
+    for rad, r, k in ((2.74, .285, 24), (4.89, .345, 36), (6.33, .155, 72)):
+        w = TAU / k
+        l = ((A / w + .5) % 1 - .5) * w
+        d = np.hypot(rad * l, q - rad)
+        for s in (1,):
+            g, u = turned(d, r, s, 1)
+            on = smooth(r * 1.01, r * .97, d)
+            z = z * (1 - on) + on * (.004 + g)
+            p = p * (1 - on) + on * u
+            dirt = dirt * (1 - on) + (1 - on) * .6 * np.exp(-((d - r) / .03) ** 2)
+    c, r, m = metal(np.clip(p, 0, 1), np.clip(dirt, 0, .9))
+    save(ME, "cap", c, r + .012 * mist, m, slope(z, px), (CAP, CAP), t)
+
+
+def wrap(n, tile, a, b, k, seed):
+    return noise(n, n, tile / n, a, b, k, seed)
+
+
+def floor(t, n=2048, tile=4.8):
+    """Plates of brass, gone dark green brown, worn lighter where people walk."""
+    px = tile / n
+    x = (np.arange(n, dtype=np.float32) + .5) * px
+    X, Y = np.meshgrid(x, x)
+    big, cloud, mist = wrap(n, tile, 4.8, 1, 1.4, 1), wrap(n, tile, 1.6, .2, 1.6, 2), wrap(n, tile, .4, .02, 1.1, 3)
+    g = 1.2
+    row = (Y / g).astype(int)
+    U = X + (row % 2) * g / 2
+    i, j = (U / g).astype(int) % 4, row % 4
+    G = np.random.default_rng(5).standard_normal((4, 4, 3)).astype(np.float32)
+    a, b = np.abs((U / g + .5) % 1 - .5) * g, np.abs((Y / g + .5) % 1 - .5) * g
+    e = np.minimum(a, b)
+    joint = smooth(.0045, .0020, e)
+    walk = np.clip(.42 + .24 * big + .14 * cloud, 0, 1)
+    c = mix(V(.022, .034, .025), V(.085, .088, .048), walk)
+    c = mix(c, V(.040, .072, .056), smooth(.5, 2, cloud - .4 * big) * .55) * (1 + .13 * G[j, i, 0])[..., None]
+    rivet = np.hypot(a - .055, b - .055)
+    c = mix(c, WARM * .8, smooth(.0125, .0105, rivet)) * (1 - .8 * joint)[..., None]
+    z = -.0026 * joint + .0014 * np.sqrt(np.maximum(0, 1 - (rivet / .0125) ** 2)) + .00030 * cloud + .000025 * mist
+    s = slope(z, px, True)
+    s[..., 0] += G[j, i, 1] * .0018
+    s[..., 1] += G[j, i, 2] * .0018
+    save(ME, "floor", c, np.clip(.285 - .07 * walk + .025 * cloud + .015 * mist, .15, .5) + .35 * joint, 1, s, (tile, tile), t)
+
+
+def body(p, z, px, cloud, mist, dirt):
+    c, r, m = metal(np.clip(p, 0, 1), np.clip(dirt, 0, .9))
+    return c, r + .012 * mist, m, slope(z + .00005 * mist, px, True)
+
+
+def tiles(t):
+    n, S = 1024, 1.2
+    px = S / n
+    x = (np.arange(n, dtype=np.float32) + .5) * px
+    X, Y = np.meshgrid(x, x)
+    cloud, mist = wrap(n, S, 1.2, .2, 1.5, 21), wrap(n, S, .3, .02, 1.2, 22)
+    big = np.sqrt(np.maximum(0, 1 - (((Y / .15) % 1 * 2 - 1) / .55) ** 2))
+    z = .0050 * big + .00010 * np.sin(TAU * Y / .0075)
+    save(ME, "stand", *body(.30 + .55 * smooth(.3, .9, big) + .07 * cloud, z, px, cloud, mist, .15 + .4 * smooth(.25, 0, big)), (S, S), t)
+    k = .10
+    r_ = (Y / (k * .866)).astype(int)
+    m = round(S / (k * .866) / 2) * 2
+    v = (Y / S * m) % 1
+    r_ = (Y / S * m).astype(int)
+    u = (X / k + .5 * (r_ % 2)) % 1
+    d = np.hypot((u - .5) * k, (v - .5) * S / m)
+    g, p = turned(d, .041, 1, 1)
+    save(ME, "standb", *body(np.where(d < .041, p * .93, .18 + .06 * cloud), g, px, cloud, mist, np.where(d < .041, .05, .30 + .4 * np.exp(-((d - .043) / .005) ** 2))), (S, S), t)
+    q = np.abs((X / S * 24) % 1 * 2 - 1)
+    rib = np.sqrt(np.maximum(0, 1 - q ** 2))
+    save(ME, "standc", *body(.12 + .74 * smooth(.6, 1, rib) + .06 * cloud, .0105 * rib, px, cloud, mist, .10 + .7 * smooth(.6, .1, rib)), (S, S), t)
+    save(ME, "cast", *body(.13 + .07 * cloud + .05 * mist, .0007 * cloud + .00025 * mist, px, cloud, mist, .26 + .12 * smooth(0, 2, -cloud)), (S, S), t)
+    lay = np.where(wrap(n, S, .4, .1, 1, 25) > 0, X * 60 + Y * 40, X * 65 - Y * 45) / S * 1.2
+    save(ME, "filed", *body(.45 + .10 * np.sign(np.sin(TAU * lay)) + .08 * cloud, .00030 * np.sin(TAU * lay), px, cloud, mist, .10), (S, S), t)
+    n, S = 512, .6
+    px = S / n
+    cloud, mist = wrap(n, S, .6, .08, 1.4, 31), wrap(n, S, .1, .006, .8, 32)
+    Y = np.meshgrid(np.arange(n) * px, np.arange(n) * px)[1].astype(np.float32)
+    save(ME, "bright", *body(.90 + .05 * cloud - .25 * smooth(1.2, 2.2, -cloud), .000022 * np.sin(TAU * Y / .0050), px, cloud, mist * .6, .03 + .10 * smooth(1, 2, -cloud)), (S, S), t)
+    save(ME, "inlay", *body(.80 + .10 * cloud, .00002 * mist, px, cloud, mist, .05), (S, S), t)
+
+
+def fence(t, w=768):
+    """Twelve-petalled flowers cut through a plate; the edges of the petals are filed bright."""
+    Wd, Hg = .40, .80
+    px = Wd / w
+    h = w * 2
+    x = (np.arange(w, dtype=np.float32) + .5) * px
+    X, Y = np.meshgrid(x, (np.arange(h, dtype=np.float32) + .5) * px)
+    solid = np.full((h, w), -1.0, np.float32)
+    for cx in (0, .2, .4):
+        for cy in np.arange(-.1, 1, .2):
+            off = .0
+            d, a = np.hypot(X - cx - off, Y - cy), np.arctan2(X - cx - off, Y - cy)
+            solid = np.maximum(solid, 0 * d - 1)
+    c0, c1 = (X / .2) % 1 - .5, (Y / .2) % 1 - .5
+    d, a = np.hypot(c0, c1) * .2, np.arctan2(c0, c1)
+    m = np.abs((a / TAU * 12) % 1 * 2 - 1)
+    leaf = .094 * (1 - .10 * m ** 2)
+    spoke = (m * TAU / 24 * d)
+    wall = np.minimum.reduce([d - .024, leaf - .010 - d, TAU / 24 * d - spoke - .0042])
+    wall = np.where(m < 2, np.minimum.reduce([d - .026, leaf - .011 - d, (1 - m) * TAU / 24 * d - .0040]), wall)
+    e0, e1 = .5 - np.abs(c0), .5 - np.abs(c1)
+    star = .043 - np.hypot(e0, e1) * .2
+    hole = np.maximum(wall, star)
+    edge = np.minimum.reduce([Y - .018, Hg - .018 - Y])
+    hole = np.minimum(hole, edge)
+    mist = noise(h, w, px, .2, .01, 1, 61)
+    near = np.exp(-(hole / .0035) ** 2)
+    z = .0030 * smooth(0, -.0045, hole)
+    c, r, k = metal(np.clip(.26 + .60 * near + .05 * mist, 0, 1), .22 * (1 - near))
+    save(ME, "fence", c, r, k, slope(z, px), (Wd, Hg), t, cut=smooth(.0012, -.0012, hole))
+    flat(ME, "lampglow", (1, .86, .66), t, glow=(34, 28, 20))
+    flat(ME, "channel", (1, .78, .50), t, glow=(6.4, 4.9, 3.0))
+
+
+if __name__ == "__main__":
+    t = table(ME)
+    z = time.time()
+    for what in sys.argv[1:] or ["petal0", "petal1", "petal2", "petal3", "cap", "floor", "tiles", "fence"]:
+        petal(t, int(what[-1])) if what.startswith("petal") else globals()[what](t)
+    print(round(time.time() - z, 1), "s")
