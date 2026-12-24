@@ -37,12 +37,12 @@ def walls():
         h = np.linspace(-HEM, 0, 6)
         grid("hem", "hem", np.repeat(x[None], 6, 0), h[:, None], k, move=HEM, chart=f"hem{k}")
         y = np.linspace(0, DOME, 9)
-        grid("dome", "dome", np.repeat(np.linspace(-BAY2 / 2, BAY2 / 2, 5)[None], 9, 0), y[:, None], k, ref=REF2, v0=float(F.q(TOP)) * REF2, chart=f"dome{k}")
+        grid("dome", "dome", np.repeat(np.linspace(-BAY2 / 2, BAY2 / 2, 7)[None], 9, 0), y[:, None], k, ref=REF2, v0=float(F.q(TOP)) * REF2, chart=f"dome{k}")
         if k % 2 == 0:
             grid("night", "night", np.repeat(x[None], len(few), 0), few[:, None], k, chart=f"night{k}")
             continue
         for e in (-1, 1):
-            u = e * np.stack([np.linspace(w, BAY / 2, 5) for w in wide])
+            u = e * np.stack([np.linspace(w, BAY / 2, 4) for w in wide])
             grid("night", "night", u, rows[:, None], k, chart=f"night{k}{e}")
         P0, n0 = place(k, w_[:, None] * np.linspace(-1, 1, 7), v_[:, None], 0, REF, V0)
         s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P0[:, 3], axis=0), axis=1))]
@@ -104,7 +104,7 @@ def around(r, y, each):
 
 
 def lip():
-    H.lip("dark", "gold")
+    H.lip("deep", "gold")
     r = float(F.r(2.24))
     for y, w in ((2.235, .034), (2.415, .022)):
         r = float(F.r(y)) - .008
@@ -121,8 +121,8 @@ def fringe():
     c[:, 1] = 0
     rope("fringerope", L, unit(c), .050, 7, close=True)
     r0 = float(F.r(FRINGE))
-    O.sweep(q, "cove", "cloth", [(R + .02, FRINGE - .035), (R + .02, FRINGE + .035), (r0 + .03, FRINGE + .20)], inward=True)
-    O.sweep(q, "cove", "cloth", [(r0 + .05, FRINGE - .13), (R + .02, FRINGE - .035)], inward=True)
+    O.sweep(q, "cove", "deep", [(R + .02, FRINGE - .035), (R + .02, FRINGE + .035), (r0 + .03, FRINGE + .20)], inward=True)
+    O.sweep(q, "cove", "deep", [(r0 + .05, FRINGE - .13), (R + .02, FRINGE - .035)], inward=True)
     P, a = around(R, HANG, 8)
     rng = np.random.default_rng(4)
     for i, p in enumerate(P):
@@ -131,7 +131,7 @@ def fringe():
         hanging(p, l, .062 + .016 * math.sin(PI * f), "drops")
 
 
-def hanging(p, l, r, name, skin="drops", n=7, far_=True):
+def hanging(p, l, r, name, skin="drops", n=8, far_=True):
     p = np.array(p, float)
     y = -l
     low = [(0, y), (r * .52, y + r * .16), (r * .93, y + r * .62), (r, y + r * 1.05), (r * .60, y + r * 2.05), (r * .10, y + r * 3.5)]
@@ -169,7 +169,7 @@ def jewels():
             shell = curve([(.05, .06), (.13, .02), (.23, -.09), (.29, -.25), (.33, -.38), (.36, -.42)], 3)
             loft(q, "jewels", "grains", shell, at(0, c), scallop(12, .08), 0, 36)
             torus(q, "jewels", "gold", at(0, c - .42), .355, .022, 0, 30, 6)
-            loft(q, "jewels", "dark", [(.34, -.41), (0, -.36)], at(0, c), None, 0, 20, inside=True)
+            loft(q, "jewels", "deep", [(.34, -.41), (0, -.36)], at(0, c), None, 0, 20, inside=True)
             for i in range(12):
                 g = TAU * i / 12
                 hanging(at(.35 * math.sin(g), c - .43, .35 * math.cos(g)), .30, .032, "jewels", "gold", 5, False)
@@ -219,7 +219,7 @@ def lamp():
     s = scallop(12, .035)
     dome_ = curve([(.40, 9.00), (.80, 8.64), (1.10, 8.08), (1.30, 7.38), (1.44, 6.80), (1.66, 6.34)], 5)[::-1]
     loft(q, "lamp", "lace", dome_, at, s, 0, 96, scale=6.6 / TAU)
-    loft(q, "lampin", "cloth", [(1.60, 6.33), (1.38, 6.80), (1.10, 7.20), (.6, 7.5), (0, 7.6)], at, None, 0, 40, inside=True, only="near")
+    loft(q, "lampin", "liner", [(1.60, 6.33), (1.38, 6.80), (1.10, 7.20), (.6, 7.5), (0, 7.6)], at, None, 0, 40, inside=True, only="near")
     loft(q, "lamp", "gold", curve([(.07, 9.42), (.16, 9.36), (.20, 9.26), (.14, 9.16), (.30, 9.10), (.44, 9.02), (.40, 8.96)], 3)[::-1], at, None, 0, 40)
     torus(q, "lamp", "rope", (C[0], 6.33, C[2]), 1.655, .046, 0, 84, 8)
     torus(q, "lamp", "rope", (C[0], 6.46, C[2]), 1.60, .030, 0, 84, 6)
@@ -227,11 +227,19 @@ def lamp():
     for i in range(36):
         g = TAU * (i + .5) / 36
         hanging((C[0] + 1.655 * math.sin(g), 6.29, C[2] - 1.655 * math.cos(g)), .46 + .10 * (i % 2), .046, "lampdrops", "gold", 7, False)
-    t = np.linspace(-PI / 2, PI / 2, 13)
-    turned(q, "pearl", "pearl", np.stack([.46 * np.cos(t), .46 * np.sin(t)], 1), (C[0], LAMP + .42, C[2]), 28, scale=.24)
+    for t in (np.linspace(-PI / 2, 0, 7), np.linspace(0, PI / 2, 7)):
+        turned(q, "pearl", "pearl", np.stack([.46 * np.cos(t), .46 * np.sin(t)], 1), (C[0], LAMP + .42, C[2]), 28)
     turned(q, "lamp", "gold", curve([(.0, .84), (.12, .84), (.30, .82), (.40, .70), (.42, .60)], 2), (C[0], LAMP, C[2]), 24)
     tube(q, "lamp", "gold", np.array([[C[0], LAMP + .80, C[2]], [C[0], 7.62, C[2]]]), .022, 6)
     H.ghosts += ["pearl"]
+    q.only = "near"
+    for i in range(6):
+        g = PI * i / 6
+        u = np.array([math.sin(g), 0, math.cos(g)])
+        w = np.linspace(0, TAU, 25)
+        tube(q, "lamp", "gold", np.array([C[0], LAMP + .42, C[2]]) + np.sin(w)[:, None] * u * .485 + np.cos(w)[:, None] * np.array([0, .485, 0]), .010, 4, up=np.cross(u, [0, 1.0, 0]), closed=True)
+    torus(q, "lamp", "gold", (C[0], LAMP + .42, C[2]), .487, .014, 0, 36, 4)
+    q.only = None
     a, b = 9.40, 16.02
     n = 14
     l = (b - a) / n
@@ -242,7 +250,7 @@ def lamp():
         P = np.array([C[0], m, C[2]]) + np.sin(g)[:, None] * w * .085 + np.cos(g)[:, None] * np.array([0, l * .60, 0])
         tube(q, "chain", "gold", P, .020, 6, up=np.cross(w, [0, 1.0, 0]), closed=True)
     H.light("lantern", "POINT", (C[0], LAMP + .42, C[2]), 900, (1, .83, .61), size=.42, dark=True)
-    H.light("crown", "AREA", (C[0], 9.55, C[2]), 900, (1, .86, .67), size=1.1, to=(C[0], 17, C[2]), spread=170)
+    H.light("crown", "AREA", (C[0], 9.55, C[2]), 400, (1, .86, .67), size=1.1, to=(C[0], 17, C[2]), spread=170)
     H.lamps.append(dict(at=[C[0], LAMP + .42, C[2]], size=.95, kind="lantern"))
 
 
@@ -251,11 +259,11 @@ def lights():
         a = float(F.angle(np.array((k + .5) * STEP)))
         f = float(F.factor(a))
         p = H.at(a, 10.95 * f, .035)
-        H.light("wash", "AREA", p, 75 if k % 2 else 110, (1, .80, .56), size=(1.7, .10), to=H.at(a, 9.9 * f, 7.0), spread=100)
+        H.light("wash", "AREA", p, 60 if k % 2 else 75, (1, .80, .56), size=(1.7, .10), to=H.at(a, 9.9 * f, 7.0), spread=100)
         if k % 2:
             s, _n = place(k, 0.0, LOW + .16, -DEEP + .085, REF, V0)
             e, _n = place(k, 0.0, LOW + 2.6, -DEEP * .55, REF, V0)
-            H.light("niche", "AREA", s, 6, (1, .78, .54), size=(.70, .05), to=e, spread=120)
+            H.light("niche", "AREA", s, 2.0, (1, .78, .54), size=(.70, .05), to=e, spread=120)
             y1 = 7.0
             H.light("jewel", "SPOT", H.at(a, 6.2, 9.7), 420, (1, .88, .70), size=.05, to=H.at(a, f * 9.0, 6.95), wide=20, blend=.8)
 
@@ -366,11 +374,20 @@ def square():
                 k = pole[I[:, j]]
                 a, b, c = I[k, j], I[k, (j + 1) % 3], I[k, (j + 2) % 3]
                 T[a, 0] = (T[b, 0] + T[c, 0]) / 2
-            if key[0] == "lines":
-                g = np.cross(P[I[:, 1]] - P[I[:, 0]], P[I[:, 2]] - P[I[:, 0]])
-                I = I[np.abs(g[:, 1]) > .97 * np.linalg.norm(g, axis=1)]
-            if key in (("lines", "gold"), ("lotus", "gold"), ("jewels", "dark")) or abs(N_[:, 1]).min() > .9:
+            if key[0] != "lines" and abs(N_[:, 1]).min() > .9:
                 T = P[:, [0, 2]].copy()
+            size = q.m[key][i]["grid"]
+            if key[0] == "lines":
+                X = P.reshape(*size, 3)
+                T = T.copy()
+                T[:, 1] = np.concatenate([np.zeros((1, size[1])), np.cumsum(np.linalg.norm(np.diff(X, axis=0), axis=2), axis=0)]).ravel()
+            if key in (("lotus", "gold"), ("pearl", "pearl")):
+                X = P.reshape(*size, 3) - [C[0], 0, C[2]]
+                r = np.hypot(X[:, 0, 0], X[:, 0, 2])
+                s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(X[:, 0], axis=0), axis=1))]
+                s = r.min() + (s if r[0] < r[-1] else s[-1] - s)
+                e = X[int(np.argmax(r))][:, [0, 2]] / r.max()
+                T = (s[:, None, None] * e[None]).reshape(-1, 2)
             group[i] = (P, N_, T, I)
 
 

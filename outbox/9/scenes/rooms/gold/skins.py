@@ -66,7 +66,7 @@ def hem(t):
         x = (i + .5) * W / n * 2
         s.row(shape(x, top - .30, .235, .060), .0072, close=True)
         s.grain(x, top - .235, .021)
-    put("hem", s, (W, HEM), t)
+    put("hem", s, (W, HEM), t, beat=.0004, ground=.56)
 
 
 def night(t):
@@ -97,7 +97,7 @@ def night(t):
             s.row(shape(x, y, .40 * k, .105 * k), .0115, close=True)
             s.grain(x, y + .115 * k, .046 * k)
             s.grain(x, y - .044, .019)
-    put("night", s, (W, NIGHT), t, beat=.0020)
+    put("night", s, (W, NIGHT), t, beat=.0009, ground=.52)
 
 
 def dome(t):
@@ -109,7 +109,7 @@ def dome(t):
             s.row(line((x, -.01), (x, DOME)), (.0120, .0190), gap=2.5)
         for e in (.052, BAY2 - .052):
             s.wire(line((b * BAY2 + e, -.03), (b * BAY2 + e, DOME + .03)), .004, .012)
-    put("dome", s, (W, DOME), t, beat=.0012)
+    put("dome", s, (W, DOME), t, beat=.0005, ground=.56)
 
 
 def rope(t):
@@ -131,7 +131,7 @@ def plain(t):
     rub = gaussian_filter(np.random.default_rng(3).standard_normal((n, n)), (.7, 18), mode="wrap")
     dirt = np.clip(.40 * smooth(.3, 2.2, a) + .16 * smooth(0, 2.4, b), 0, .8)
     for name, shine in (("gold", .25), ("drops", .30)):
-        save(ME, name, mix(GOLD * .96, OLD, dirt), shine + .20 * dirt + .02 * b, 1, slope(b * .00055 + rub * .00020, W / n, True), (W, W), t)
+        save(ME, name, mix(GOLD * .96, OLD, dirt), shine + .20 * dirt + .02 * b, 1, slope((b * .00055 + rub * .00020) * (1 if name == "gold" else .25), W / n, True), (W, W), t)
     s = Lay(.24, .24, .24 / 512 * FINE, (True, True), 13)
     for j in range(8):
         for i in range(8):
@@ -201,7 +201,7 @@ def lace(t):
     x, y = np.meshgrid((np.arange(s.w) + .5) * s.px, (np.arange(s.hh) + .5) * s.py)
     near = gaussian_filter(s.on, .012 / s.px, mode="wrap")
     open_ = (1 - s.on) * (1 - .75 * np.clip(near * 1.3, 0, 1)) * smooth(.24, .34, y) * (1 - smooth(2.3, 2.5, y)) * (.45 + .55 * np.exp(-((y - .7) / .95) ** 2))
-    save(ME, "lace", c, r, m, sl, (W, h), t, glow=(np.clip(open_, 0, 1), V(1.0, .13, .022) * 1.1))
+    save(ME, "lace", c, r, m, sl, (W, h), t, glow=(np.clip(open_, 0, 1), V(1.0, .15, .018) * .42))
     print(f"  lace: gold {s.share():.1%}", flush=True)
 
 
@@ -269,7 +269,9 @@ def fence(t):
 
 
 def lights(t):
-    flat(ME, "pearl", (.86, .74, .58), t, glow=(4.6, 2.9, 1.5), rough=.35)
+    flat(ME, "deep", (.012, .0035, .0035), t, rough=.80)
+    flat(ME, "liner", (.040, .0030, .0035), t, rough=.70)
+    flat(ME, "pearl", (.86, .74, .58), t, glow=(2.3, 1.30, .55), rough=.35)
     flat(ME, "lampglow", (1, .74, .44), t, glow=(12, 8.2, 4.6))
     flat(ME, "channel", (.8, .5, .3), t, glow=(2.6, 1.55, .72))
 
