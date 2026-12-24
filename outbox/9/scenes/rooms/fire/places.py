@@ -207,12 +207,14 @@ def pour(s, L):
     d = np.array([math.sin(g), 0, -math.cos(g)])
     e = np.array([d[2], 0, -d[0]])
     inn = np.array([(r + .012, y) for r, y in pr[:-1]] + [(.12, 1.16)])
-    P = np.array([[np.array(C) + d * r + [0, y, 0] for r, y in inn], [np.array(C) + d * max(.80, r + .1) + [0, y, 0] for r, y in inn]])
+    P = np.array([[np.array(C) + d * r + [0, y, 0] for r, y in inn], [np.array(C) + d * (r + .15) + [0, y, 0] for r, y in inn]])
     for o in (.014, -.014):
-        grid(s, "strickle", "wood", P + e * o, np.broadcast_to(e * np.sign(o), P.shape), np.array([[(r, y) for r, y in inn], [(max(.80, r + .1), y) for r, y in inn]]))
-    for q0, q1 in ((P[1, 0], P[1, -1]),):
-        Q = np.array([[q0 - e * .014, q0 + e * .014], [q1 - e * .014, q1 + e * .014]])
-        grid(s, "strickle", "wood", Q, np.broadcast_to(d, Q.shape), np.array([[(0, 0), (.028, 0)], [(0, 1), (.028, 1)]]))
+        grid(s, "strickle", "wood", P + e * o, np.broadcast_to(e * np.sign(o), P.shape), np.array([[(r, y) for r, y in inn], [(r + .15, y) for r, y in inn]]))
+    for R in (P[0], P[1], P[:, -1], P[:, 0]):
+        Q = np.stack([R - e * .014, R + e * .014])
+        w = unit(np.cross(np.gradient(R, axis=0), e))
+        w *= np.sign((w * (R - P.mean((0, 1)))).sum(1).mean())
+        grid(s, "strickle", "wood", Q, np.stack([w, w]), np.stack([Q[..., 1], np.repeat(np.array([[0.], [.028]]), len(R), 1)], -1))
     for y in (1.10, .42):
         rod(s, "strickle", "handiron", np.array(C) + [0, y, 0] + d * .02, np.array(C) + [0, y, 0] + d * .82, .014, 6, ends=True)
     # the closed mould in the sand, metal standing in its cup
@@ -793,7 +795,8 @@ def lantern(q, az, r, y, drop, lights, power=1.0):
         y0 = .40 + .058 * (i + .5) if i < 4 else .40 + drop - .058 * (7.5 - i)
         hoop(s, "chain", "blackiron", (0, y0, 0), .024, .006, 8, 4, axis=(1, 0, 0) if i % 2 else (0, 0, 1))
     to = place(q, s, az, r, y=y)
-    lights.append(dict(name="lantern", kind="POINT", at=to((0, .135, 0)), power=46 * power, colour=(1, .72, .42), size=.07))
+    lights.append(dict(name="lantern", kind="POINT", at=to((0, .135, 0)), power=300 * power, colour=(1, .80, .57), size=.07))
+    lights.append(dict(name="lanternup", kind="POINT", at=to((0, .47, 0)), power=90 * power, colour=(1, .80, .57), size=.10))
 
 
 def lanterns(q, lights):
@@ -867,7 +870,7 @@ def build(q, lights):
             if kind == "lamp":
                 bench_lamp(q, to, p, lights)
             else:
-                lights.append(dict(name="hearth", kind="AREA", at=to(p), to=to(np.array(p) + [0, .55, 1.2]), power=62 * k, colour=(1, .50, .19), size=(.62, .5), spread=170))
+                lights.append(dict(name="hearth", kind="AREA", at=to(p), to=to(np.array(p) + [0, .55, 1.2]), power=230 * k, colour=(1, .56, .25), size=(.62, .5), spread=170))
     for az, what in {**BETWEEN, **WEST}.items():
         between(q, az, what)
     lanterns(q, lights)
@@ -892,4 +895,4 @@ def bench_lamp(q, to, p, lights):
         R = np.stack([r, [0, 1, 0], f], 1).astype(np.float32)
         q.p.setdefault((n, k), []).extend((P @ R.T + c.astype(np.float32), N @ R.T, T, I) for P, N, T, I in ps)
         q.m.setdefault((n, k), []).extend(s.m[(n, k)])
-    lights.append(dict(name="bench", kind="POINT", at=to(np.array(p) + [0, .06, 0]), power=20, colour=(1, .76, .47), size=.03))
+    lights.append(dict(name="bench", kind="POINT", at=to(np.array(p) + [0, .06, 0]), power=60, colour=(1, .80, .55), size=.03))

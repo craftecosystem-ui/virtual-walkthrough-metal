@@ -53,7 +53,7 @@ def reveal(q, name, skin, M, hole, sill, d0, d1, n=16, trim=None, floor=True, sp
     e = M(np.array([c[0]]), np.array([c[1]]), (d0 + d1) / 2)[0]
     N = unit(N)
     N = N * np.where(np.einsum("ijk,ijk->ij", N, e - P) < 0, -1, 1)[..., None]
-    grid(q, name, skin, P, N, np.stack([np.repeat(s[None], 2, 0), np.repeat(np.array([[0.], [abs(d1 - d0)]]), len(s), 1)], -1))
+    grid(q, name, skin, P, N, np.stack([np.repeat(np.array([[0.], [abs(d1 - d0)]]), len(s), 1), np.repeat(s[None], 2, 0)], -1))
     if floor and sill > .02:
         P = np.stack([M(np.array([xa, xb]), np.array([sill, sill]), d) for d in (d0, d1)])
         grid(q, name, skin, P, np.broadcast_to([0., 1, 0], P.shape), np.array([[(0, 0), (xb - xa, 0)], [(0, abs(d1 - d0)), (xb - xa, abs(d1 - d0))]], float))
@@ -62,12 +62,12 @@ def reveal(q, name, skin, M, hole, sill, d0, d1, n=16, trim=None, floor=True, sp
         O = np.concatenate([[(xa - wide, sill)], arch_line(xa - wide, xb + wide, spring, rise + wide, n), [(xb + wide, sill)]])
         face = np.stack([M(B[:, 0], B[:, 1], d0 - proud), M(O[:, 0], O[:, 1], d0 - proud)])
         nn = np.stack([M.n(B[:, 0], B[:, 1]), M.n(O[:, 0], O[:, 1])])
-        grid(q, name + "-ring", sk, face, nn, np.stack([np.repeat(s[None], 2, 0), np.repeat(np.array([[0.], [wide]]), len(s), 1)], -1))
+        grid(q, name + "-ring", sk, face, nn, np.stack([np.repeat(np.array([[0.], [wide]]), len(s), 1), np.repeat(s[None], 2, 0)], -1))
         for R, sg in ((O, 1), (B, -1)):
-            Q = np.stack([M(R[:, 0], R[:, 1], d0 - proud), M(R[:, 0], R[:, 1], d0 + .01)])
+            Q = np.stack([M(R[:, 0], R[:, 1], d0 - proud), M(R[:, 0], R[:, 1], d0 + (.01 if sg > 0 else 0))])
             m = unit(np.cross(np.gradient(Q, axis=1), np.broadcast_to(Q[1] - Q[0], Q.shape)))
             m = m * np.where(np.einsum("ijk,ijk->ij", m, e - Q) * sg > 0, -1, 1)[..., None]
-            grid(q, name + "-ring", sk, Q, m, np.stack([np.repeat(s[None], 2, 0), np.repeat(np.array([[0.], [proud + .01]]), len(s), 1)], -1))
+            grid(q, name + "-ring", sk, Q, m, np.stack([np.repeat(np.array([[0.], [proud + .01]]), len(s), 1), np.repeat(s[None], 2, 0)], -1))
 
 
 class Round:
@@ -310,7 +310,7 @@ def walls(q):
         e = polar((a0 + a1) / 2, 14, 1.5)
         N *= np.where(np.einsum("ijk,ijk->ij", N, e - P) < 0, -1, 1)[..., None]
         w = np.radians(a1 - a0) * A[:, 0]
-        grid(q, "doorway", "firebrick", P, N, np.stack([np.repeat(l[None], 2, 0), np.stack([0 * w, w])], -1))
+        grid(q, "doorway", "firebrick", P, N, np.stack([np.stack([0 * w, w]), np.repeat(l[None], 2, 0)], -1))
         for az, s in ((a0, -1), (a1, 1)):
             M = Radial(az, s)
             reveal(q, "doorway", "firebrick", M, hole, 0, 0, .02, n=20, trim=(.36, .05, "firebrick"), floor=False)
@@ -448,8 +448,8 @@ def furnace(q, glow):
     for i, (x, l) in enumerate(((2.55, 2.5), (2.72, 2.9), (2.9, 2.2))):
         rod(s, "furnacetools", "handiron", (x, .0, .55 + .05 * i), (x + .16, l, .10), .016, ends=True)
     to = place(q, s, mid, FURNACE["face"])
-    glow.append(dict(name="tap", kind="AREA", at=to((tap, .55, .10)), to=to((tap, .2, 4)), power=95, colour=(1, .50, .19), size=(1.0, .8), spread=150))
-    glow.append(dict(name="charge", kind="AREA", at=to((1.6, 2.45, .02)), to=to((1.6, 1.6, 4)), power=120, colour=(1, .52, .20), size=(1.0, .75), spread=160))
+    glow.append(dict(name="tap", kind="AREA", at=to((tap, .55, .10)), to=to((tap, .2, 4)), power=420, colour=(1, .56, .25), size=(1.0, .8), spread=150))
+    glow.append(dict(name="charge", kind="AREA", at=to((1.6, 2.45, .02)), to=to((1.6, 1.6, 4)), power=520, colour=(1, .58, .27), size=(1.0, .75), spread=160))
     # wind from the blowing engine
     y, r = 4.30, 21.42
     g = np.radians(np.linspace(280.5, 322.9, 23))

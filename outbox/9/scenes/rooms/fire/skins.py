@@ -10,8 +10,9 @@ from paint import F0, V, flat, mix, save, smooth
 from tiles import cloud, dents
 
 ME = "fire"
-# mean radiance (red) of the bed that sends as much through the pit's mouth as the hidden lamp of 2340 W did (reckon.py)
-BED_RED = 3.71
+# The bed that one sees gives 12 % of the red light that goes up; the lamp over it gives the rest (reckon.py, build.pit_lamp)
+BED = (1.0, .36, .085)
+BED_RED = 3.704 * .12
 lin = lambda *c: V(*[(v / 255 / 12.92) if v / 255 < .04045 else ((v / 255 + .055) / 1.055) ** 2.4 for v in c])
 wrap = lambda a, s: gaussian_filter(a, s, mode="wrap")
 
@@ -197,7 +198,7 @@ def ember(t, n=2048, tile=3.0, count=620):
     a = tag[i]
     lump = smooth(0, .055, gap)
     h = .034 * np.sqrt(np.clip(lump, 0, 1)) + .010 * a[..., 0] + .004 * (mid - .5) + .0012 * (fine - .5)
-    live = smooth(.30, .75, .5 * big + .5 * mid)
+    live = smooth(.38, .80, .5 * big + .5 * mid)
     hot = smooth(.034, .002, gap + (mid - .5) * .030) * live * (.35 + .65 * fine)
     body = smooth(.35, .95, a[..., 1]) * (.35 + .65 * big)
     hot = np.maximum(hot, .62 * body * smooth(.20, .75, mid * .7 + fine * .3) * (1 - .35 * lump))
@@ -205,7 +206,7 @@ def ember(t, n=2048, tile=3.0, count=620):
     hot = np.clip(hot, 0, 1) ** 1.5
     ash = smooth(.45, .8, mid) * lump * (a[..., 2] > .3) * (1 - smooth(.05, .3, hot))
     col = mix(V(.013, .012, .012), V(.30, .285, .27), ash * .75)
-    save(ME, "ember", col, .85, 0, slope(wrap(h, 1), px), tile, t, glow=(hot, V(1.0, .479, .175) * (BED_RED / float(hot.mean()))))
+    save(ME, "ember", col, .85, 0, slope(wrap(h, 1), px), tile, t, glow=(hot, V(*BED) * (BED_RED / float(hot.mean()))))
 
 
 def molten(t, n=1024, tile=1.2):
@@ -218,7 +219,7 @@ def molten(t, n=1024, tile=1.2):
     g = .74 + .26 * mid - .10 * fine
     g = g * (1 - raft * (.72 + .2 * fine))
     h = .006 * raft + .002 * (mid - .5)
-    save(ME, "molten", mix(V(.30, .16, .07), V(.03, .026, .025), raft), .30 + .5 * raft, 0, slope(wrap(h, 1), px), tile, t, glow=(np.clip(g, 0, 1), V(1.0, .47, .125) * 30))
+    save(ME, "molten", mix(V(.30, .16, .07), V(.03, .026, .025), raft), .30 + .5 * raft, 0, slope(wrap(h, 1), px), tile, t, glow=(np.clip(g, 0, 1), V(1.0, .42, .10) * 14))
 
 
 def charcoal(t, n=512, tile=.6):
@@ -248,7 +249,7 @@ def wood(t, name, a, b, n=1024, tile=1.0, seed=141, burn=.3):
     y = (np.arange(n) + .5) * px
     k = np.floor(y / (tile / 7)).astype(int)
     off = rng.integers(0, n, 7)[k]
-    g = gaussian_filter(rng.standard_normal((n, n)), (1.0, 60), mode="wrap")
+    g = gaussian_filter(rng.standard_normal((n, n)), (1.6, 90), mode="wrap")
     g2 = gaussian_filter(rng.standard_normal((n, n)), (6, 160), mode="wrap")
     g, g2 = g / g.std(), g2 / g2.std()
     r = np.arange(n)
@@ -258,11 +259,11 @@ def wood(t, name, a, b, n=1024, tile=1.0, seed=141, burn=.3):
     gap = smooth(.0035, .001, np.minimum(v, tile / 7 - v))[:, None]
     big = cloud(n, 1.5, seed + 3)
     tone = rng.random(7)[k][:, None]
-    m = np.clip(.5 + .16 * g + .2 * g2 + .35 * (tone - .5), 0, 1)
+    m = np.clip(.5 + .07 * g + .2 * g2 + .35 * (tone - .5), 0, 1)
     col = mix(lin(*a), lin(*b), m)
     col = mix(col, V(.012, .010, .009), np.clip(smooth(.55, .95, big) * burn * 2, 0, .9))
     col = col * (1 - .85 * gap)[..., None]
-    h = .0011 * g + .0008 * g2 - .004 * gap
+    h = .00035 * g + .0005 * g2 - .004 * gap
     save(ME, name, col, np.clip(.62 + .08 * g - .1 * m, .3, .95), 0, slope(wrap(h, .7), px), tile, t)
 
 
@@ -323,9 +324,9 @@ def all_skins():
     plain(t, "leather", (92, 50, 28), .55, deep=.004)
     plain(t, "water", (10, 16, 18), .05, deep=.0012, seed=185)
     cloth(t)
-    flat(ME, "incandescent", (.3, .15, .05), t, glow=(24, 12.5, 4.2), rough=.8)
+    flat(ME, "incandescent", (.3, .15, .05), t, glow=(15, 6.6, 1.7), rough=.8)
     flat(ME, "lampglass", (.4, .3, .2), t, glow=(15, 9.3, 4.6), rough=.4)
-    flat(ME, "skylight", (.02, .03, .04), t, glow=(5.2, 7.6, 11.5), rough=.9)
+    flat(ME, "skylight", (.02, .03, .04), t, glow=(9, 13, 19), rough=.9)
     return t
 
 

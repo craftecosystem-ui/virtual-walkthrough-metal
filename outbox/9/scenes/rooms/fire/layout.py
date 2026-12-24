@@ -23,8 +23,8 @@ DOOR = dict(r=(11.8, 16.2), spring=3.15, rise=1.15)
 GATE = PLAN["gong"]["gate"]
 GIRDERS = [5 + 10 * k for k in range(36)]
 BED = -1.78
-RUN = dict(r=11.42, half=.20, start=330.3, end=400.0, out=17.15, back=21.2)
-FURNACE = dict(a=322.6, b=341.0, face=21.25, high=5.7)
+RUN = dict(r=11.42, half=.20, start=330.3, end=400.0, out=17.15, back=20.75)
+FURNACE = dict(a=322.6, b=341.0, face=20.8, high=5.7)
 SLIT = dict(az=200.0, wide=1.25, y=(4.85, 7.45))
 KERB = dict(r0=10.92, r1=11.14, high=.46)
 WAY = lambda az: F + 9 * max(0, min(1, ((az % 180) / 180 - 1 / 30) / (28 / 30)))

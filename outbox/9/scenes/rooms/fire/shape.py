@@ -72,7 +72,7 @@ def block(q, name, skin, x, y, z, b=.008, turn=0.0, at=(0, 0, 0), under=False, u
         return np.array(p)
     n = np.array([(0, 1), (0, 1), (1, 0), (1, 0), (0, -1), (0, -1), (-1, 0), (-1, 0), (0, 1)], float)
     f = 1 - taper
-    rows = [(0, b, 1, 0), (0, b, 1 + (f - 1) * (H - b) / H, H - b), (b, .3 * b, f, H)]
+    rows = [(0, b, 1, 0), (0, b, 1 + (f - 1) * (H - b) / H, H - b), (b, 0, f, H)]
     P = np.stack([np.column_stack([loop(d, e, k)[:, 0], np.full(9, h), loop(d, e, k)[:, 1]]) for d, e, k, h in rows])
     N = np.stack([np.column_stack([n[:, 0], 0 * n[:, 0], n[:, 1]])] * 2 + [np.tile([0., 1, 0], (9, 1))])
     s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(loop(0, b, 1), axis=0), axis=1))]
