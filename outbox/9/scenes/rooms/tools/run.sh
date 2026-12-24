@@ -1,0 +1,99 @@
+#!/bin/bash
+set -euo pipefail
+TOOLS=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+ROOMS_AT=$(dirname "$TOOLS")
+NINE=$(cd "$TOOLS/../../.." && pwd)
+export METAL_OUT=${METAL_OUT:-$ROOMS_AT/_work} PYTHONPATH=$TOOLS PYTHONDONTWRITEBYTECODE=1
+VERSION=${BLENDER_VERSION:-5.2.0}
+B=${BLENDER:-$HOME/blender/blender-$VERSION-linux-x64/blender}
+OUT=$METAL_OUT/out
+mkdir -p "$OUT"
+
+which_rooms() {
+  local before=${BEFORE:-} after=${AFTER:-HEAD} base f r names=() parts=()
+  cd "$(git -C "$TOOLS" rev-parse --show-toplevel)"
+  if [[ $before =~ ^0*$ ]] || ! git cat-file -e "$before^{commit}" 2>/dev/null; then
+    base=$(git merge-base "$after" origin/rooms/9 2>/dev/null || true)
+    [[ -n $base && $base != $(git rev-parse "$after") ]] || base=$after~1
+  else
+    base=$before
+  fi
+  while IFS= read -r f; do
+    [[ -f $f && $f =~ ^outbox/9/scenes/rooms/([a-z0-9-]+)/job\.json$ ]] || continue
+    r=${BASH_REMATCH[1]}
+    if [[ $(git rev-parse "$after:$f") == $(git rev-parse -q --verify "origin/rooms/9:$f" || true) ]]; then
+      echo "$r: the same job.json as on rooms/9, left alone"
+      continue
+    fi
+    names+=("$r")
+    parts+=("{\"room\":\"$r\",\"part\":\"0/2\",\"name\":\"1\"}")
+    python3 -c "import json,sys; sys.exit(len(json.load(open(sys.argv[1]))['shots']) < 2)" "$f" && parts+=("{\"room\":\"$r\",\"part\":\"1/2\",\"name\":\"2\"}")
+  done < <(git diff --name-only "$base" "$after" -- 'outbox/9/scenes/rooms/*/job.json')
+  echo "rooms: ${names[*]:-none}"
+  if [[ -n ${GITHUB_OUTPUT:-} ]]; then
+    echo "rooms=${names[*]:-}" >> "$GITHUB_OUTPUT"
+    (IFS=,; echo "parts=[${parts[*]:-}]" >> "$GITHUB_OUTPUT")
+  fi
+}
+
+fetch() {
+  [[ -x $B ]] || {
+    local d=$HOME/blender f=blender-$VERSION-linux-x64.tar.xz m got=
+    mkdir -p "$d"
+    for m in https://ftp.nluug.nl/pub/graphics/blender https://mirrors.ocf.berkeley.edu/blender; do
+      curl -fsSL --retry 2 --connect-timeout 20 --max-time 600 -o "$d/$f" "$m/release/Blender${VERSION%.*}/$f" && { got=$m; break; }
+    done
+    [[ -n $got ]] || { echo "no mirror gave $f"; exit 1; }
+    (cd "$d" && grep " $f\$" "$TOOLS/blender.sha256" | sha256sum --check --strict)
+    echo "Blender from $got"
+    tar -xJf "$d/$f" -C "$d"
+    rm "$d/$f"
+  }
+  if [[ -n ${GITHUB_ACTIONS:-} ]]; then
+    sudo apt-get update -qq
+    sudo apt-get install -y -qq --no-install-recommends libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libgl1 libegl1 > /dev/null
+  fi
+  "$B" --version | head -1
+}
+
+blend() {
+  "$B" --background --factory-startup --python-exit-code 1 --python "$TOOLS/scene.py" -- "$ROOMS_AT/$1/job.json"
+}
+
+build() {
+  python3 -m pip install -q -r "$TOOLS/requirements.txt"
+  (cd "$TOOLS" && npm ci --ignore-scripts --no-audit --no-fund)
+  python3 "$TOOLS/count.py"
+  local r d ready=0
+  for r in $ROOMS; do
+    d=$OUT/$r
+    mkdir -p "$d"
+    (cd "$ROOMS_AT/$r" && time python3 build.py) 2>&1 | tee "$d/build.txt"
+    if python3 -c "import json,sys; q=json.load(open(sys.argv[1])); sys.exit(not (q.get('bake') or q.get('captures')))" "$ROOMS_AT/$r/job.json"; then
+      (( ready )) || { fetch; ready=1; }
+      METAL_DO=bake blend "$r" 2>&1 | tee "$d/bake.txt"
+    fi
+    (cd "$ROOMS_AT/$r" && if [[ -f finish.py ]]; then python3 finish.py; else python3 "$TOOLS/finish.py" "$r"; fi) 2>&1 | tee "$d/finish.txt"
+    python3 "$TOOLS/count.py" "$METAL_OUT/rooms/$r" "$ROOMS_AT/$r/job.json" 2>&1 | tee "$d/count.txt"
+    (cd "$TOOLS" && node "$NINE/design/room-check.mjs" "$METAL_OUT/rooms/$r") > "$d/check.txt" 2>&1 || echo "$r: the check does not hold yet"
+    cat "$d/check.txt"
+    cp "$METAL_OUT/rooms/$r/room.json" "$d/"
+    [[ -z ${GITHUB_STEP_SUMMARY:-} ]] || { echo "### $r"; echo '```'; cat "$d/check.txt" "$d/count.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+  done
+}
+
+draw() {
+  fetch
+  local d=$OUT/$ROOM p=${METAL_PART:-0/1}
+  mkdir -p "$d"
+  rm -f "$METAL_OUT"/renders/*.png
+  METAL_DO=shots blend "$ROOM" 2>&1 | tee "$d/draw-${p%/*}.txt"
+  cp "$METAL_OUT"/renders/*.png "$d/"
+}
+
+case "${1:-}" in
+  which) which_rooms ;;
+  build) build ;;
+  draw) draw ;;
+  *) echo "which, build (ROOMS=\"copper\"), or draw (ROOM=copper METAL_PART=0/1)"; exit 1 ;;
+esac
