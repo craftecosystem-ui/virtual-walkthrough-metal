@@ -86,7 +86,7 @@ def wall_skins(t):
         # back, seen mirrored: a pale sheet, the figures are hollows, pitch still lies in the deep ones
         top_ = maximum_filter(gaussian_filter(h, .03 / S.px)[::4, ::4], int(.42 / S.px / 4) | 1)
         top_ = map_coordinates(top_, [(np.arange(ny)[:, None] / 4).repeat(nx, 1).astype(np.float32), (np.arange(nx)[None] / 4).repeat(ny, 0).astype(np.float32)], order=1, mode="nearest")
-        left = smooth(.030, .055, top_) * smooth(.52, .68, h / np.maximum(top_, .02) + .30 * (cloud[..., 1] - .5) + .16 * (fine[..., 1] - .5))
+        left = smooth(.030, .055, top_) * smooth(.60, .76, h / np.maximum(top_, .02) + .30 * (cloud[..., 1] - .5) + .16 * (fine[..., 1] - .5))
         grim = np.clip(smooth(.008, .05, h) * .42 + .35 * np.exp(-(d / .02) ** 2) * (d > 0), 0, 1)
         c = mix(V(.86, .875, .89), GREY * .72, np.clip(grim + .25 * (tone - .4), 0, 1))
         c = film(c, edges(A, x, y, cloud[..., 1] * 2 - 1) * .9)
@@ -142,19 +142,17 @@ def fence(t):
         S.stem(np.array([(x, -.1), (x, .5), (x, 1.0)]), .030, .030, .006, .001)
     for y in (.016, Hh - .016):
         S.stem(np.array([(-.1, y), (.2, y), (.6, y)]), .030, .030, .006, .001)
-    for n, (c, s, a) in enumerate((((.155, .24), 1, -1.9), ((.285, .60), -1, 1.4))):
-        P, b = drawing.curl(np.array(c), .135, a, s)
-        for i in range(6):
-            k = 4 + i * 13
-            d = P[k + 1] - P[k]
-            g = math.atan2(d[1], d[0])
-            S.leaf(*P[k], g - s * .7, .13 - .010 * i, .007, .55, -s * .35, 0, 3, fine=.0012)
-        S.stem(P, .020, .012, .008, .001)
-        S.flower(*c, .064, 8, .010, .2, 2, fine=.0010)
-    for P in ([(.02, .04), (.12, .07), (.20, .115)], [(.42, .83), (.33, .79), (.235, .735)], [(.02, .42), (.13, .45), (.17, .40)], [(.42, .42), (.31, .39), (.26, .455)], [(.17, .40), (.22, .43), (.26, .455)], [(.42, .05), (.34, .15), (.28, .20)], [(.02, .82), (.10, .72), (.165, .665)]):
-        S.stem(drawing.way(P, 20), .016, .012, .007, .001)
-    for x, y, a in ((.34, .15, .9), (.10, .72, 2.4), (.33, .05, .2), (.10, .82, 3.0), (.38, .30, 1.9), (.06, .56, -1.2)):
-        S.leaf(x, y, a, .10, .007, .55, .2, 0, 3, fine=.0012)
+    for n, (x, y) in enumerate(((.22, .232), (.22, .638))):
+        for i in range(8):
+            a = i * TAU / 8 + n * TAU / 16
+            S.leaf(x + .196 * math.cos(a), y + .196 * math.sin(a), a + math.pi + .32, .125, .008, .42, .3, 0, 3, fine=.0012)
+        S.ring(x, y, .190, .020, .008)
+        S.flower(x, y, .092, 8, .011, n * .2, 2, fine=.0011)
+    for y, up in ((.435, 1), (.435, -1), (.012, 1), (.858, -1)):
+        for x, e in ((.012, 1), (.428, -1)):
+            S.leaf(x, y, math.atan2(up * .9, e), .120, .008, .50, .25 * e * up, 0, 3, fine=.0012)
+    for x in (.030, .410):
+        S.flower(x, .435, .036, 6, .009, 0, 1, fine=.001)
     on = gaussian_filter(S.on.astype(np.float32), .8)
     h = gaussian_filter(S.H, .8)
     r = smooth(.001, .006, h)
