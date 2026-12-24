@@ -9,29 +9,35 @@ from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinat
 HERE = Path(__file__).resolve().parent
 WEB = HERE.parents[2] / "web"
 Image.MAX_IMAGE_PIXELS = None
-F0 = {"copper": (.955, .638, .538), "brass": (.910, .720, .400), "bronze": (.820, .590, .350), "bell": (.850, .660, .400), "silver": (.930, .890, .820), "gold": (1.0, .740, .320), "steel": (.560, .565, .570)}
+F0 = {"copper": (.955, .638, .538), "brass": (.910, .720, .400), "bronze": (.820, .590, .350), "bell": (.850, .660, .400), "silver": (.955, .945, .925), "gold": (1.0, .740, .320), "steel": (.560, .565, .570)}
 V = lambda *c: np.array(c, np.float32)
 srgb = lambda a: np.where(a <= .0031308, a * 12.92, 1.055 * np.maximum(a, 1e-9) ** (1 / 2.4) - .055)
 four = lambda n: max(4, int(round(n / 4)) * 4)
 LOOK = {
-    "post": dict(base=(.36, .235, .150), old=(.085, .052, .034), dark=(.014, .010, .008), rough=(.21, .36, .50), beat=("beat", 1.6, .35), gild=(.36, .235, .15), age=(.30, .90), cave=(.26, .50)),
+    "post": dict(base=(.275, .255, .245), old=(.064, .060, .062), dark=(.011, .011, .012), rough=(.21, .36, .50), beat=("beat", 1.6, .35), gild=(.30, .275, .26), age=(.30, .90), cave=(.26, .50)),
     "polish": dict(base=F0["brass"], old=(.42, .26, .11), dark=(.045, .028, .016), rough=(.10, .26, .45), beat=("beat", 2.4, .06), age=(.55, 1.15), cave=(.0, .2), rub=.8),
-    "gong": dict(base=(.80, .665, .565), old=(.38, .285, .225), dark=(.050, .036, .028), rough=(.14, .30, .44), beat=("beat", 2.4, .62), age=(.40, 1.02), cave=(.18, .44), rub=1.6),
+    "gong": dict(base=(.88, .83, .79), old=(.64, .585, .55), dark=(.13, .118, .114), rough=(.19, .33, .46), beat=("beat", 2.4, .62), age=(.40, 1.02), cave=(.18, .44), rub=1.6),
     "sun": dict(base=F0["gold"], old=(.46, .27, .11), dark=(.050, .030, .016), rough=(.20, .36, .50), beat=("beat", 2.4, .22), age=(.50, 1.10), cave=(.26, .50)),
+    "shell": dict(base=F0["gold"], old=(.52, .32, .13), dark=(.040, .028, .020), rough=(.20, .34, .50), beat=("beat", 1.1, .34), age=(.46, 1.10), cave=(.04, .24)),
     "vault": dict(base=(.66, .36, .235), old=(.17, .075, .045), dark=(.020, .012, .009), rough=(.24, .42, .54), beat=("beat", 2.4, .45), age=(.26, .86), cave=(.28, .54), gild=(.5, .3, .2)),
     "rack": dict(base=(.30, .188, .098), old=(.068, .041, .025), dark=(.013, .009, .007), rough=(.30, .44, .56), beat=("beat", 2.4, .60), age=(.22, .84), cave=(.26, .52), gild=(.4, .25, .15)),
     "wallplain": dict(base=(.72, .48, .29), old=(.20, .105, .06), dark=(.030, .019, .013), rough=(.24, .46, .55), beat=("beat", 2.4, .70), age=(.25, .85), cave=(-.2, -.1), deep=.35),
     "brass": dict(base=F0["brass"], old=(.36, .21, .09)),
-    "pale": dict(base=F0["silver"], old=(.40, .33, .25), beat=("beat", 1.6, .35)),
+    "pale": dict(base=F0["silver"], old=(.46, .45, .45), beat=("beat", 1.6, .35)),
     "steel": dict(base=F0["steel"], old=(.16, .165, .185), beat=("forge", 2.4, .55), dark=(.016, .018, .024)),
     "gold": dict(base=F0["gold"], old=(.44, .26, .10), beat=("beat", 1.6, .40)),
     "copper": dict(base=F0["copper"], old=(.33, .13, .08), beat=("beat", 1.6, .55)),
     "night": dict(base=(.60, .60, .63), old=(.055, .060, .080), beat=("beat", 1.6, .35), dark=(.016, .018, .024), age=(.10, .55)),
-    "flamed": dict(base=(.66, .54, .40), old=(.074, .055, .042), beat=("beat", 1.6, .40), age=(-.35, .15), gild=(.105, .074, .052), worn=.86),
+    "flamed": dict(base=(.62, .58, .54), old=(.066, .061, .061), beat=("beat", 1.6, .40), age=(-.35, .15), gild=(.085, .078, .077), worn=.86),
     "coppered": dict(base=(.42, .280, .172), old=(.150, .094, .058), beat=("beat", 1.0, .16), rough=(.40, .50, .60), age=(.1, 1.3), cave=(-.10, .16)),
+    "bidri": dict(base=(.080, .081, .088), old=(.042, .043, .048), dark=(.009, .009, .011), rough=(.34, .46, .58), beat=("beat", 1.6, .12), age=(.30, 1.0)),
+    "blued": dict(base=(.150, .205, .350), old=(.060, .078, .130), dark=(.011, .013, .020), rough=(.15, .30, .46), beat=("forge", 2.4, .40), age=(.40, 1.05)),
+    "green": dict(base=(.74, .52, .30), old=(.40, .27, .15), dark=(.045, .070, .055), rough=(.26, .40, .78), beat=("beat", 1.6, .40), patina=((.255, .455, .365), (.120, .290, .245))),
+    "red": dict(base=(.955, .410, .255), old=(.62, .175, .100), dark=(.050, .020, .016), rough=(.13, .30, .46), beat=("beat", 1.6, .50), age=(.50, 1.15)),
+    "tin": dict(base=(.880, .890, .900), old=(.62, .63, .65), dark=(.120, .122, .130), rough=(.20, .34, .48), beat=("beat", 1.6, .40), age=(.45, 1.10)),
     "iron": dict(base=F0["steel"], old=(.13, .13, .145), beat=("forge", 2.4, .60), dark=(.016, .018, .024)),
 }
-PLAIN = dict(dark=(.026, .018, .014), rough=(.18, .38, .50), beat=("beat", 1.6, .45), age=(.42, 1.0), cave=(.22, .48), gild=(.20, .135, .095), worn=.72, rub=1.0, deep=0.0)
+PLAIN = dict(dark=(.018, .017, .018), rough=(.18, .38, .50), beat=("beat", 1.6, .45), age=(.42, 1.0), cave=(.22, .48), gild=(.165, .150, .145), worn=.72, rub=1.0, deep=0.0)
 RAW = {}
 
 
@@ -122,12 +128,18 @@ def coat(C, look, H=None, E=None, K=None, strength=1.0, fresh=0.0):
     c = mix(pit, c, V(*p["dark"]))
     q = q + (p["rough"][2] - q) * pit
     m = 1 - pit * .86
+    if p.get("patina"):
+        skin_ = (1 - ramp(w, .60, .78)) * (1 - .35 * ramp(fine[..., 0] * .5 + mid[..., 2] * .5, .62, .80))
+        c = mix(skin_, c, mix(ramp(mid[..., 1] * .6 + fine[..., 1] * .4, .32, .68), V(*p["patina"][0]), V(*p["patina"][1])))
+        c = mix(pit * .8, c, V(*p["dark"]))
+        q = q + (p["rough"][2] - q) * skin_
+        m = m * (1 - .92 * skin_)
     if K.any():
         sg, gh = C.slope("beat", 1.1, .38)
         go = ramp(mid[..., 1] * .7 + fine[..., 0] * .3 + (gh - .5) * .4, .42, 1.02) * (1 - ramp(w, .58, .74) * .8) * (1 - fresh)
         rim = (1 - ramp(w + grime * .6, .24, .46)) * .92
         g = p["gild"]
-        for k, (lit, dull, r0, r1) in enumerate((((.99, .73, .33), (.46, .27, .10), .17, .36), ((.93, .91, .87), (.34, .31, .28), .16, .38), ((.93, .52, .38), (.33, .12, .075), .19, .40), (g, tuple(v * .42 for v in g), .24, .44)), 1):
+        for k, (lit, dull, r0, r1) in enumerate((((.99, .73, .33), (.46, .27, .10), .17, .36), ((.955, .945, .93), (.50, .495, .50), .16, .36), ((.93, .52, .38), (.33, .12, .075), .19, .40), (g, tuple(v * .42 for v in g), .24, .44)), 1):
             on = K == k
             if not on.any():
                 continue
