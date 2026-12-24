@@ -106,7 +106,7 @@ class Relief:
         d = 1 - ((np.hypot(X - x, Y - y) - r) / (w / 2)) ** 2
         self.lay(s, d > 0, high * np.sqrt(np.maximum(d, 0)).astype(np.float32), base, keep)
 
-    def body(self, bones, high, soft=.05, full=.16, base=0.0, keep=.25):
+    def body(self, bones, high, soft=.05, full=.16, base=0.0, keep=.25, melt=False):
         """a swollen form out of bones (x0, y0, r0, x1, y1, r1), melted into each other over `soft`"""
         b = np.asarray(bones, float)
         lo = np.minimum(b[:, :2] - b[:, 2:3], b[:, 3:5] - b[:, 5:]).min(0)
@@ -122,14 +122,22 @@ class Relief:
             e += np.exp(np.clip((r0 + (r1 - r0) * t - np.hypot(X - x0 - t * dx, Y - y0 - t * dy)) / soft, -40, 40))
         d = soft * np.log(np.maximum(e, 1e-12))
         q = np.clip(d / full, 0, 1)
-        self.lay(s, d > 0, (high * np.sqrt(1 - (1 - q) ** 2)).astype(np.float32), base, keep)
+        h = (high * np.sqrt(1 - (1 - q) ** 2)).astype(np.float32)
+        if not melt:
+            return self.lay(s, d > 0, h, base, keep)
+        T, m, H = .10 * high, d > 0, self.H[s]
+        h = h + base * np.clip(d / (.35 * full), 0, 1) ** .5
+        H[m] = np.where(self.on[s], T * np.logaddexp(H / T, h / T) - T * .69 * np.exp(-np.abs(H - h) / T), h)[m].astype(np.float32)
+        self.on[s] |= m
 
     # leaves and flowers -------------------------------------------------
-    def leaf(self, x, y, a, L, high=.05, wide=.34, bend=.25, lobes=0, veins=5, base=0.0, keep=.3, fine=.006):
+    def leaf(self, x, y, a, L, high=.05, wide=.34, bend=.25, lobes=0, veins=5, base=0.0, keep=.3, fine=.006, quill=False):
         n = 46
         t = np.linspace(0, 1, n)
         c = np.stack([t * L, bend * L * t * t * .8], 1)
         w = wide * L * np.sin(np.pi * t ** .72) ** .85 * (1 - .15 * t)
+        if quill:
+            w = wide * L * (.45 + .55 * np.minimum(1, t * 2.2)) * np.sqrt(np.maximum(0, 1 - np.clip((t - .80) / .20, 0, 1) ** 2))
         if lobes:
             w = w * (.62 + .38 * np.abs(np.cos(np.pi * lobes * t ** .85)) ** .6)
         P = turn(ribbon(c, 2 * w * .5 + 1e-4), a, (x, y))

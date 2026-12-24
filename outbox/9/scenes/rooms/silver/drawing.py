@@ -17,17 +17,17 @@ class Beast:
         P = np.asarray(P, float).reshape(-1, 2) * [self.f, 1]
         return turn(P, self.t, self.at, self.k)
 
-    def limb(self, P, r, high=1.0, soft=.025, full=.10, base=0.0, n=10, keep=.3):
+    def limb(self, P, r, high=1.0, soft=.025, full=.10, base=0.0, n=10, keep=.3, melt=False):
         q = self.p(way(P, n) if len(P) > 2 else P)
         w = np.interp(np.linspace(0, 1, len(q)), np.linspace(0, 1, len(r)), r) * self.k
-        self.S.body([(*q[i], w[i], *q[i + 1], w[i + 1]) for i in range(len(q) - 1)], self.h * high, soft * self.k * .35, full * self.k, base * self.h, keep)
+        self.S.body([(*q[i], w[i], *q[i + 1], w[i + 1]) for i in range(len(q) - 1)], self.h * high, soft * self.k * .35, full * self.k, base * self.h, keep, melt)
 
     def draw(self, P, w=.007, deep=.12, n=16):
         self.S.cut(self.p(way(P, n) if len(P) > 2 else P), w * self.k * .5, self.h * deep)
 
-    def leaf(self, x, y, a, L, high=.4, wide=.36, bend=.2, base=.5, veins=0, keep=.2):
+    def leaf(self, x, y, a, L, high=.4, wide=.36, bend=.2, base=.5, veins=0, keep=.2, quill=False):
         a = a if self.f > 0 else math.pi - a
-        self.S.leaf(*self.p([(x, y)])[0], a + self.t, L * self.k, self.h * high, wide, bend * self.f, 0, veins, self.h * base, keep, .004 * self.k)
+        self.S.leaf(*self.p([(x, y)])[0], a + self.t, L * self.k, self.h * high, wide, bend * self.f, 0, veins, self.h * base, keep, .004 * self.k, quill)
 
     def eye(self, x, y, r=.012):
         q = self.p([(x, y)])[0]
@@ -38,6 +38,19 @@ class Beast:
         for i in range(4):
             b = a - .35 + i * .22
             self.limb([(x, y), (x + .055 * k * math.cos(b), y + .055 * k * math.sin(b))], [.016 * k, .015 * k], .55, .01, .025, .10)
+
+
+def fur(B, back, belly, n=150, seed=3):
+    """short hairs drawn from the front, lying along the body"""
+    rng = np.random.default_rng(seed)
+    a, b = way(back, 60), way(belly, 60)
+    for _ in range(n):
+        i, u = int(rng.integers(2, 56)), rng.random() ** .8
+        p = a[i] * (1 - u) + b[i] * u
+        d = (a[i + 1] - a[i - 1]) * (1 - u) + (b[i + 1] - b[i - 1]) * u
+        d = d / np.linalg.norm(d) * rng.uniform(.018, .034)
+        n_ = np.array([d[1], -d[0]]) * .35
+        B.draw([p, p - d * .5 + n_ * .3, p - d + n_], .0034, .045, 5)
 
 
 def quarters(B, lean=0.0):
@@ -66,11 +79,12 @@ def griffin(S, at, k, face=1):
     B.limb([(-.36, .02), (-.12, -.005), (.10, .00), (.28, .055)], [.135, .098, .112, .140], 1.0, .05, .13, 0, 14)
     B.limb([(.27, .08), (.35, .24), (.36, .38)], [.125, .082, .068], 1.0, .05, .11, .05)
     # near legs
-    B.limb([(-.35, .03), (-.29, -.13), (-.40, -.25), (-.37, -.41)], [.120, .062, .032, .027], .75, .03, .10, .22)
+    B.limb([(-.35, .03), (-.29, -.13), (-.40, -.25), (-.37, -.41)], [.120, .062, .032, .027], .75, .03, .10, .30, melt=True)
     B.paw(-.37, -.415)
-    B.limb([(.27, .04), (.23, -.14), (.245, -.27), (.23, -.41)], [.105, .050, .031, .026], .75, .03, .10, .22)
+    B.limb([(.27, .04), (.23, -.14), (.245, -.27), (.23, -.41)], [.105, .050, .031, .026], .75, .03, .10, .30, melt=True)
     B.paw(.23, -.415)
     quarters(B)
+    fur(B, [(-.44, .10), (-.30, .125), (-.10, .075), (.12, .09)], [(-.40, -.05), (-.28, -.07), (-.10, -.08), (.10, -.09)])
     for i in range(5):
         x = -.13 + i * .055
         B.draw([(x, .060), (x + .022, .0), (x + .005, -.062)], .005, .07)
@@ -91,13 +105,13 @@ def griffin(S, at, k, face=1):
     B.eye(.448, .468, .013)
     B.draw([(.415, .488), (.45, .497), (.478, .483)], .006, .16)
     # wing: three rows of feathers, sweeping up and back
-    for row, (n, L0, L1, w, hi, base) in enumerate(((9, .60, .30, .150, .42, .50), (8, .37, .20, .20, .36, .80), (7, .20, .12, .30, .30, 1.05))):
+    for row, (n, L0, L1, w, hi, base) in enumerate(((11, .66, .34, .20, .40, .50), (10, .40, .22, .30, .36, .72), (8, .20, .13, .46, .30, .95))):
         for i in range(n):
             t = i / (n - 1)
-            a = 1.20 + 1.38 * t
+            a = 1.52 + 1.22 * t
             x, y = .20 - .16 * t, .10 + .02 * math.sin(t * 3)
             r = (.085, .06, .035)[row]
-            B.leaf(x + r * math.cos(a), y + r * math.sin(a), a, L0 + (L1 - L0) * t, hi, w, .34, base - .012 * i, 5 if row == 0 else 2, .12)
+            B.leaf(x + r * math.cos(a), y + r * math.sin(a), a + .16, L0 + (L1 - L0) * t, hi, w, -.42, base - .012 * i, 9 if row == 0 else 4, .12, quill=True)
     B.limb([(.19, .06), (.215, .13), (.17, .19)], [.045, .055, .035], .45, .03, .05, 1.15, keep=.1)
     B.limb([(.215, .10), (.17, .12), (.165, .085), (.19, .08)], [.012, .010, .008], .12, .01, .012, .25, 12, 1)
     return B
@@ -111,11 +125,12 @@ def lion(S, at, k, face=1, tilt=.10):
     B.paw(.625, .02, .1)
     tail(B, [(-.44, .09), (-.60, .10), (-.70, .23), (-.62, .37), (-.72, .47)])
     B.limb([(-.36, .05), (-.12, .015), (.10, .035), (.30, .10)], [.128, .088, .108, .138], 1.0, .05, .13, 0, 14)
-    B.limb([(-.36, .05), (-.27, -.11), (-.40, -.20), (-.44, -.33)], [.118, .064, .033, .028], .75, .03, .10, .22)
+    B.limb([(-.36, .05), (-.27, -.11), (-.40, -.20), (-.44, -.33)], [.118, .064, .033, .028], .75, .03, .10, .30, melt=True)
     B.paw(-.44, -.335, -.6)
-    B.limb([(.29, .06), (.36, -.09), (.50, -.13), (.60, -.17)], [.105, .054, .033, .029], .75, .03, .10, .22)
+    B.limb([(.29, .06), (.36, -.09), (.50, -.13), (.60, -.17)], [.105, .054, .033, .029], .75, .03, .10, .30, melt=True)
     B.paw(.605, -.175, -.2)
     quarters(B)
+    fur(B, [(-.44, .12), (-.30, .15), (-.10, .09), (.14, .12)], [(-.42, -.02), (-.28, -.04), (-.10, -.055), (.14, -.055)], 190)
     for i in range(6):
         x = -.15 + i * .052
         B.draw([(x, .085 + .006 * i), (x + .024, .02), (x + .004, -.045)], .005, .08)
@@ -144,8 +159,8 @@ def ibex(S, at, k, face=1, tilt=.22):
     B.limb([(.25, .02), (.38, -.06), (.40, -.15), (.50, -.13)], [.050, .030, .017, .014], .45)
     B.leaf(-.40, .10, 2.5, .13, .4, .42, -.3, .2, 2)
     B.limb([(-.31, .04), (-.10, .015), (.10, .02), (.25, .06)], [.100, .080, .086, .100], 1.0, .05, .10, 0, 14)
-    B.limb([(-.31, .03), (-.33, -.12), (-.47, -.20), (-.54, -.33)], [.090, .042, .020, .015], .7, .03, .08, .22)
-    B.limb([(.25, .04), (.31, -.11), (.44, -.20), (.42, -.31)], [.080, .038, .019, .015], .7, .03, .08, .22)
+    B.limb([(-.31, .03), (-.33, -.12), (-.47, -.20), (-.54, -.33)], [.090, .042, .020, .015], .7, .03, .08, .30, melt=True)
+    B.limb([(.25, .04), (.31, -.11), (.44, -.20), (.42, -.31)], [.080, .038, .019, .015], .7, .03, .08, .30, melt=True)
     for x, y, a in ((-.545, -.335, -1.7), (.418, -.315, -1.4), (-.685, -.235, -2.0), (.505, -.128, -.1)):
         B.leaf(x, y, a, .055, .4, .5, 0, .2, 0)
     B.limb([(.25, .08), (.35, .22), (.40, .31)], [.085, .050, .044], .9, .04, .07, .10)
@@ -165,68 +180,72 @@ def ibex(S, at, k, face=1, tilt=.22):
     for i in range(4):
         B.draw([(-.10 + i * .05, .055), (-.085 + i * .05, .01), (-.10 + i * .05, -.04)], .004, .07)
     quarters(B)
+    fur(B, [(-.38, .10), (-.28, .12), (-.10, .08), (.20, .13)], [(-.36, -.03), (-.28, -.04), (-.10, -.05), (.20, -.02)], 130)
     return B
 
 
-def coil(S, c, R, a, side, kind, rng, w=.075):
-    """one turn of the vine: comes in at angle a on the rim, winds inward, ends in a flower or a fruit"""
+def curl(c, R, a, side):
+    """one turn and a bit, from the rim inward"""
     t = np.linspace(0, 1, 90)
-    r = R * (1 - .66 * t ** .9)
+    r = R * (1 - .64 * t ** .95)
     b = a + side * t * TAU * 1.12
-    P = np.stack([c[0] + r * np.cos(b), c[1] + r * np.sin(b)], 1)
-    S.stem(P, w, w * .45)
-    for i in range(6):
-        k = 6 + i * 13
+    return np.stack([c[0] + r * np.cos(b), c[1] + r * np.sin(b)], 1), b
+
+
+def coil(S, c, R, P, b, side, kind, rng, w):
+    for i in range(7):
+        k = 3 + i * 11
         d = P[k + 1] - P[k]
         g = math.atan2(d[1], d[0])
-        if i % 2 == 0 or R > .75:
-            S.leaf(*P[k], g - side * (.75 + .15 * rng.random()), R * (.46 - .035 * i), .045, .52, -side * .35, 3, 4)
+        S.leaf(*P[k], g - side * (.70 + .2 * rng.random()), R * (.66 - .045 * i), .055, .62, -side * .40, 3 if R > .55 else 0, 5)
         if i > 1:
-            S.leaf(*P[k], g + side * .8, R * .24, .035, .42, side * .4, 0, 2)
+            S.leaf(*P[k], g + side * .85, R * .34, .045, .60, side * .4, 0, 3)
+    S.stem(P, w, w * .5, .05)
     e = P[-1]
     if kind == 0:
-        S.flower(*c, R * .40, 8, .085, rng.random(), 2)
+        S.flower(*c, R * .46, 8, .10, rng.random(), 2)
     elif kind == 1:
-        S.fruit(*(c - np.array([math.cos(b[-1]), math.sin(b[-1])]) * -R * .30), b[-1] + math.pi, R * .62, .11)
+        u = np.array([math.cos(b[-1]), math.sin(b[-1])])
+        S.fruit(*(c + u * R * .30), b[-1] + math.pi, R * .70, .13)
     elif kind == 2:
-        S.grapes(*e, b[-1] + math.pi, R * .72, .055)
+        S.grapes(*e, b[-1] + math.pi, R * .84, .06)
     elif kind == 3:
-        S.flower(*c, R * .40, 5, .085, rng.random(), 2, 1.12)
+        S.flower(*c, R * .46, 5, .10, rng.random(), 2, 1.12)
     else:
-        S.flower(*c, R * .42, 13, .075, rng.random(), 3, 1.1)
-    return P
+        S.flower(*c, R * .46, 13, .085, rng.random(), 3, 1.1)
 
 
-def fill(S, rng, stop, low, high, most, least=.10):
+def fill(S, rng, stop, low, high, most, least=.085):
     """leaves of the size of the gap, wherever ground is still too wide; they thin out upwards"""
-    k = max(1, int(.03 / S.px))
-    for _ in range(9):
-        d = S.out()[::k, ::k]
+    k = max(1, int(.035 / S.px))
+    for _ in range(4):
+        d = S.out()[::k, ::k].copy()
         y, x = np.mgrid[0:d.shape[0], 0:d.shape[1]] * k * S.px
-        d = np.where((y > low) & (y < high) & (x > .5) & (x < S.wide - .5) & ~stop(x, y), d, 0)
-        thin = np.clip((high - y) / (high - 6.8), 0, 1)
-        d = np.where(d > least + .30 * (1 - thin), d, 0)
+        thin = np.clip((high - y) / (high - 7.6), 0, 1)
+        d[(y < low) | (y > high) | (x < .42) | (x > S.wide - .42) | stop(x, y) | (d < least + .34 * (1 - thin))] = 0
         got = 0
-        for i in np.argsort(-d.ravel())[:4000]:
-            j, m = np.unravel_index(i, d.shape)
-            r = d[j, m]
+        while got < 1500:
+            j, m = np.unravel_index(int(np.argmax(d)), d.shape)
+            r = float(d[j, m])
             if r <= 0:
                 break
+            got += 1
             c = np.array([x[j, m], y[j, m]])
-            q = min(r * .92, most)
+            f = .92 * (.22 + .78 * thin[j, m])
+            q = min(r * f, most)
             a = rng.uniform(0, TAU)
             kind = rng.random()
-            if kind < .22 and q > .14:
-                S.flower(*c, q * .95, int(rng.choice([5, 6, 8])), .05, a, 2)
-            elif kind < .32 and q < .2:
+            if kind < .16 and q > .15:
+                S.flower(*c, q * .95, int(rng.choice([5, 6, 8])), .06, a, 2)
+            elif kind < .30 and q < .2:
                 for e in range(3):
-                    S.ball(*(c + q * .45 * np.array([math.cos(a + e * TAU / 3), math.sin(a + e * TAU / 3)])), q * .32, .022)
+                    S.ball(*(c + q * .45 * np.array([math.cos(a + e * TAU / 3), math.sin(a + e * TAU / 3)])), q * .34, .025)
             else:
-                s = c - q * np.array([math.cos(a), math.sin(a)])
-                S.leaf(*s, a, q * 2, .042, .50, rng.uniform(-.3, .3), 3 if q > .16 else 0, 4 if q > .16 else 2)
-            near = (x - c[0]) ** 2 + (y - c[1]) ** 2 < (r * 1.9) ** 2
-            d[near] = 0
-            got += 1
+                L = q * 1.95
+                S.leaf(*(c - .5 * L * np.array([math.cos(a), math.sin(a)])), a, L, .048, .62, rng.uniform(-.25, .25), 3 if q > .20 else 0, 5 if q > .16 else 3)
+            z = r * (1.05 if thin[j, m] > .8 else 2.0) + q * .5
+            i0, i1, n0, n1 = (max(0, int(v)) for v in (j - z / k / S.px, j + z / k / S.px + 1, m - z / k / S.px, m + z / k / S.px + 1))
+            d[i0:i1, n0:n1] = np.where((x[i0:i1, n0:n1] - c[0]) ** 2 + (y[i0:i1, n0:n1] - c[1]) ** 2 < z * z, 0, d[i0:i1, n0:n1])
         if not got:
             break
 
@@ -253,21 +272,36 @@ def packing(rng, stop, wide, y0, y1, big, small, tries=9000):
 
 
 def vines(S, rng, C, root):
-    """every coil hangs on its nearest lower neighbour, so that all of it is one plant"""
+    """every coil grows out of its nearest lower neighbour, so that all of it is one plant"""
     C = sorted(C, key=lambda c: c[1])
-    side = {}
+    lines = []
     for i, (x, y, r) in enumerate(C):
-        low = [(np.hypot(x - q[0], y - q[1]) - r - q[2], j) for j, q in enumerate(C[:i])]
+        c = np.array([x, y])
+        low = [(np.hypot(*(c - q[:2])) - r - q[2], j) for j, q in enumerate(C[:i])]
         low += [(np.hypot(x - g[0], y - g[1]) - r, -1 - n) for n, g in enumerate(root)]
-        gap, j = min(low)
-        q = np.array(root[-1 - j] if j < 0 else C[j][:2], float)
-        side[i] = -side[j] if j >= 0 else (1 if x > q[0] else -1)
-        a = math.atan2(q[1] - y, q[0] - x)
-        p = np.array([x, y]) + r * np.array([math.cos(a), math.sin(a)])
-        t = np.array([-math.sin(a), math.cos(a)]) * side[i]
-        s = p - t * r * .55 + np.array([math.cos(a), math.sin(a)]) * (min(gap, .5) + r * .22)
-        S.stem(way([s, p - t * r * .22 + .04 * np.array([math.cos(a), math.sin(a)]), p], 20), .085, .075)
-        yield i, (x, y, r), a, side[i]
+        _, j = min(low)
+        if j < 0:
+            s, u = np.array(root[-1 - j], float), np.array([0, 1.0])
+        else:
+            P = lines[j][0][:58]
+            k = int(np.argmin(np.hypot(*(P - c).T)))
+            k = max(1, k - 6)
+            s, u = P[k], P[k + 1] - P[k - 1]
+            u = u / np.linalg.norm(u)
+        a = math.atan2(s[1] - y, s[0] - x)
+        t = np.array([-math.sin(a), math.cos(a)])
+        side = 1 if t @ u > 0 else -1
+        a += side * .55
+        p = c + r * .97 * np.array([math.cos(a), math.sin(a)])
+        t = np.array([-math.sin(a), math.cos(a)]) * side
+        L = np.hypot(*(p - s)) * .95
+        z = np.linspace(0, 1, 30)[:, None]
+        H = (2 * z ** 3 - 3 * z * z + 1) * s + (z ** 3 - 2 * z * z + z) * L * u + (3 * z * z - 2 * z ** 3) * p + (z ** 3 - z * z) * L * t
+        w = .055 + .045 * r
+        S.stem(H, w * 1.25, w, .05)
+        lines.append((*curl(c, r * .97, a, side), side, w))
+    for (x, y, r), (P, b, side, w) in zip(C, lines):
+        coil(S, np.array([x, y]), r * .97, P, b, side, int(rng.integers(5)), rng, w)
 
 
 def draw(which, nx=2048):
@@ -278,9 +312,8 @@ def draw(which, nx=2048):
         c, R = np.array([WIDE / 2, 4.55]), 2.72
         stop = lambda x, y, r=0.0: np.hypot(x - c[0], y - c[1]) < R + r + (.12 if np.isscalar(r) and r else .06)
         C = packing(rng, stop, WIDE, 1.0, 9.6, 1.12, .42)
-        for i, (x, y, r), a, s in vines(S, rng, C, [(c[0] - R, 1.4), (c[0] + R, 1.4)]):
-            coil(S, np.array([x, y]), r * .97, a, s, int(rng.integers(5)), rng, .05 + .035 * r)
-        fill(S, rng, stop, 1.05, 10.9, .30)
+        vines(S, rng, C, [(c[0] - R, 1.4), (c[0] + R, 1.4)])
+        fill(S, rng, stop, 1.12, 11.0, .42)
         S.ring(*c, R - .05, .10, .045)
         S.ring(*c, R - .52, .10, .045)
         for i in range(44):
@@ -292,13 +325,11 @@ def draw(which, nx=2048):
             S.leaf(*p, a + math.pi + .5 * (1 if a < -1.57 else -1), L, .05, .45, .2, 3, 4)
     else:
         L, I = np.array([4.75, 3.55]), np.array([9.75, 5.35])
-        import functools
         ell = lambda x, y, e, a, b, t, r: ((((x - e[0]) * math.cos(t) + (y - e[1]) * math.sin(t)) / (a + r)) ** 2 + ((-(x - e[0]) * math.sin(t) + (y - e[1]) * math.cos(t)) / (b + r)) ** 2) < 1
         stop = lambda x, y, r=0.0: ell(x, y, L + [0, .25], 3.05, 1.75, .12, r) | ell(x, y, I + [0, .30], 2.35, 1.62, .25, r)
         C = packing(rng, stop, WIDE, 1.0, 9.9, 1.05, .40)
-        for i, (x, y, r), a, s in vines(S, rng, C, [(1.2, 1.0), (7.2, 1.0), (12.4, 1.0)]):
-            coil(S, np.array([x, y]), r * .97, a, s, int(rng.integers(5)), rng, .05 + .035 * r)
-        fill(S, rng, stop, 1.05, 11.1, .30)
+        vines(S, rng, C, [(1.2, 1.0), (7.2, 1.0), (12.4, 1.0)])
+        fill(S, rng, stop, 1.12, 11.2, .42)
         lion(S, L, 3.9)
         ibex(S, I, 3.3)
         fill(S, rng, lambda x, y: ~stop(x, y), 1.05, 9, .16, .15)
