@@ -222,10 +222,10 @@ def house_hearth(name):
     C = cloth(1.6, 1.6, .0020, 21)
     c, q, m, s, hollow = metal(C, "iron")
     big, mid, fine = C.read("stain", 1.6, (0, 1), (.2, .5)), C.read("stain", .5, (0, 1), (.1, .3)), C.read("stain", .16, (0, 1), (.8, .3))
-    soot = ramp(big[..., 0] * .5 + mid[..., 1] * .5, .25, .65)
+    soot = .62 + .33 * ramp(big[..., 0] * .5 + mid[..., 1] * .5, .1, .9)
     c = mix(soot * .92, c, V(.012, .010, .009))
-    rust = ramp(mid[..., 0] * .6 + fine[..., 0] * .4, .60, .85) * .7
-    c = mix(rust, c, V(.13, .043, .017))
+    rust = ramp(mid[..., 0] * .4 + fine[..., 0] * .6, .45, .95) * .45
+    c = mix(rust, c, V(.075, .032, .017))
     keep(name, (c.astype(np.float32), np.clip(q + .35 * soot + .3 * rust, 0, .95), np.clip(m * (1 - soot * .85) * (1 - rust), 0, 1), s, hollow), (1.6, 1.6))
 
 
@@ -248,7 +248,7 @@ def house_ember(name):
     ash = ramp(H + fine[..., 0] * .012, .020, .036)
     col = mix(ash, V(.020, .016, .014), V(.30, .27, .245))
     hot = np.clip(smooth(.012, .001, gap) + .55 * (who > .62) * smooth(.018, .004, gap) + .10 * fine[..., 1], 0, 1)
-    keep(name, (col.astype(np.float32), np.full(X.shape, .92, np.float32), None, C.grad(gaussian_filter(H, 1.5)), np.ones(X.shape, np.float32)), (w, w), glow=(hot.astype(np.float32), (14.0, 3.6, .52)))
+    keep(name, (col.astype(np.float32), np.full(X.shape, .92, np.float32), None, C.grad(gaussian_filter(H, 1.5)), np.ones(X.shape, np.float32)), (w, w), glow=(hot.astype(np.float32), (5.5, 1.25, .17)))
 
 
 @skin("house")
@@ -273,7 +273,7 @@ def house_lattice(name):
     k = ramp(-d, -.0006, .0012)
     c = mix(k, c, V(.012, .016, .022))
     g = k * (.55 + .45 * ramp(-d, 0, .012))
-    keep(name, (c.astype(np.float32), np.clip(r + k * .6, 0, .95), m * (1 - k), s, o), (w, h), glow=(g.astype(np.float32), (.075, .150, .290)))
+    keep(name, (c.astype(np.float32), np.clip(r + k * .6, 0, .95), m * (1 - k), s, o), (w, h), glow=(g.astype(np.float32), (.115, .155, .225)))
 
 
 # Market

@@ -152,7 +152,11 @@ def bowl(line, o, deep, rows=9, front=0.0):
     k, z = np.cos(w), -deep * np.sin(w) ** .8 + front
     U, Y = c[0] + (o[None, :, 0] - c[0]) * k[:, None], c[1] + (o[None, :, 1] - c[1]) * k[:, None]
     P = line.put(U, Y, np.repeat(z[:, None], len(o), 1))
-    return smooth_grid(P, np.stack([U, Y], -1), line.put(c[0], c[1], np.array(2.5)))
+    step = np.linalg.norm(np.diff(P, axis=0), axis=-1)
+    left = np.concatenate([np.cumsum(step[::-1], 0)[::-1], np.zeros((1, len(o)))])
+    out = o - c
+    T = out[None] / np.maximum(np.linalg.norm(out, axis=1), 1e-6)[None, :, None] * left[..., None] * .94
+    return smooth_grid(P, T, line.put(c[0], c[1], np.array(2.5)))
 
 
 def smooth_grid(P, T, toward):
@@ -275,10 +279,11 @@ DOOR = [(0, -.03), (0, .06), (.03, .095), (.08, .095), (.11, .055), (.15, .055),
 def hall(R, south, vault, edge, out, look, plinth, spring=(2.55, 3.42), side=11.0):
     """The room before the gong: floor, ceiling, the wall towards the shaft, the wall towards the landing, two sides with a door."""
     z = np.pi if south else 0.0
-    a = np.linspace(-rad(side + .3), rad(side + .3), 17) + z
+    a = np.linspace(-rad(A0), rad(A0), 17) + z
     P, N, T = rooms.ring(np.stack([[JOIN, 14.0, 18.0, out + .05], np.zeros(4)], 1)[::-1], 16, a[0], a[-1], 16)
     m = rooms.grid(P, np.abs(N) * [0, 1, 0], np.stack([P[..., 0], -P[..., 2]], -1))
     R.add(look["floor"], m, "floor", chart="plan", L=np.stack([m[0][:, 0], -m[0][:, 2]], 1))
+    a = np.linspace(-rad(side + .3), rad(side + .3), 17) + z
     R.roof(a, 11.24, edge + .06)
     k = 45
     b = np.linspace(-rad(side + .2), rad(side + .2), k) + z

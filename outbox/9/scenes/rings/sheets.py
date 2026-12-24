@@ -1,5 +1,5 @@
 """Drawn elevations, taken from the shape itself: the ring's walls unrolled, seen from the middle of the walk.
-python sheets.py house        ->  sheets/house-outer.svg, house-inner.svg (three bays, true to scale) and house.jpg (the whole east side)"""
+python sheets.py house        ->  sheets/house-outer.svg, house-inner.svg (a few bays, true to scale) and house.jpg (the whole east side)"""
 import sys
 
 import numpy as np
@@ -9,8 +9,23 @@ from glance import TONE, load
 from lib import A0, A1, HERE, PLAN
 
 WALK = {"house": 16.2, "market": 16.4, "field": 17.2}
-PART = {"house": (A0 + 2 * (A1 - A0) / 7, A0 + 5 * (A1 - A0) / 7), "market": (A0 + 5 * (A1 - A0) / 13, A0 + 9 * (A1 - A0) / 13), "field": (A0 + 2 * (A1 - A0) / 8, A0 + 5 * (A1 - A0) / 8)}
+PART = {"house": (A0 + 3 * (A1 - A0) / 7, A0 + 4 * (A1 - A0) / 7), "market": (A0 + 5 * (A1 - A0) / 13, A0 + 9 * (A1 - A0) / 13), "field": (A0 + 2 * (A1 - A0) / 8, A0 + 3 * (A1 - A0) / 8)}
 SHAPE = {"house": lambda r: 5.9, "market": lambda r: 4.5, "field": lambda r: 8.1}
+
+
+def small(v, most=.55):
+    """Large faces cut in halves until each is small enough to be sorted by its distance."""
+    done = []
+    while len(v):
+        e = np.stack([np.linalg.norm(v[:, (i + 1) % 3] - v[:, i], axis=1) for i in range(3)], 1)
+        big = e.max(1) > most
+        done.append(v[~big])
+        v, k = v[big], e[big].argmax(1)
+        i = np.arange(len(v))
+        a, b, c = v[i, k], v[i, (k + 1) % 3], v[i, (k + 2) % 3]
+        m = (a + b) / 2
+        v = np.concatenate([np.stack([a, m, c], 1), np.stack([m, b, c], 1)])
+    return np.concatenate(done)
 
 
 def faces(me, side):
@@ -19,7 +34,7 @@ def faces(me, side):
     R = WALK[me]
     T, D, C = [], [], []
     for skin, P, N, I in load(me):
-        v = P[I].astype(float)
+        v = small(P[I].astype(float))
         if v[..., 1].min() > y0 - 1:
             v[..., 1] -= y0
         r = np.hypot(v[..., 0], v[..., 2])
@@ -47,7 +62,7 @@ def svg(me, side, T, C):
     x = T[..., 0]
     p, q = T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]
     area = np.abs(p[:, 0] * q[:, 1] - p[:, 1] * q[:, 0]) / 2
-    ok = (x.max(1) > a) & (x.min(1) < b) & (area > 1.5e-4)
+    ok = (x.max(1) > a) & (x.min(1) < b) & (area > (6e-4 if me != "market" else 1.5e-4))
     w = b - a
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w * k:.0f} {(h + .7) * k:.0f}" font-family="sans-serif" font-size="16"><title>{me}, {side} wall, unrolled at r {R} m; 100 units are 1 m</title><rect width="100%" height="100%" fill="#f4efe4"/>']
     last, run = None, []

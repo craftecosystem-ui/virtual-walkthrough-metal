@@ -278,7 +278,7 @@ class Market(Ring):
             self.add("blue", slab(line, x - .09, x + .09, 1.0, 3.24, -.06, .06, 2, ("front", "left", "right")), "inner posts", .6)
 
     def floor(self, s):
-        a = np.radians(np.linspace(A0 - .2, A1 + .2, 85))
+        a = np.radians(np.linspace(A0, A1, 85))
         for skin, r0, r1 in (("floor", RI - .1, 14.0), ("gutter", 14.0, 14.22), ("floor", 14.22, 18.45), ("gutter", 18.45, 18.67), ("floor", 18.67, BACK + .06)):
             P, M, T = ring([(r1, 0), (r0, 0)], 84, s * a[0], s * a[-1], (r0 + r1) / 2)
             m = grid(P, np.abs(M) * [0, 1, 0], T if skin == "gutter" else np.stack([P[..., 0], -P[..., 2]], -1))

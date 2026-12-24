@@ -26,4 +26,4 @@ Held back: the deepest fold, where red gives way to plain tin and there is only 
 
 ## Order
 
-`python build.py tiles`, `python build.py skins house`, `python build.py shape house`, then `scene.py` in Blender with a job, then `python build.py check house`. `sheets.py` draws the elevations.
+`rooms/house/build.py` makes skins and shape (`shape` alone skips the skins), `rooms/house/finish.py` closes the room; the same for `market` and `field`. The machines on GitHub run both and draw the pictures when `job.json` changes. Here: `python skins.py house` (set `SMALL=1` for half size), `python contact.py house`, `python glance.py house x y z tx ty tz`, `python sheets.py house` draws the elevations from the shape, `python proposals.py` lists works for the stands.
