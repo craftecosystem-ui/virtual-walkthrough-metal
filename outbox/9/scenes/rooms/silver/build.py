@@ -114,19 +114,23 @@ def tiles(t):
     A = Area(1024, 1024, 1 / 1024)
     a = A.stain(1.0, 0, (.2, .3))
     m = smooth(.45, .95, a[..., 1])
-    save(ME, "trim", mix(WHITE, V(.50, .52, .56), m * .8), .15 + .16 * m, 1, A.slope("rub", .5, .8) + A.slope("beat", 1.0, .10), (1, 1), t)
+    save(ME, "ring", mix(WHITE, V(.50, .52, .56), m * .8), .15 + .16 * m, 1, A.slope("rub", .5, .8) + A.slope("beat", 1.0, .10), (1, 1), t)
     # blackened silver with lines drawn round it, for stands and posts
     N = 1024
     A = Area(N, N, 1.2 / N)
     u, v = A.uv()
+    g = A.stain(1.2, 0, (.4, .4))
     p = np.abs((v / .10 + .5) % 1 - .5) * .10
     line = np.sqrt(np.maximum(0, 1 - (p / .0046) ** 2))
-    k = 1.2 / 24
-    w = np.sin(u / k * TAU) * .013 + .052
-    vine = np.exp(-((v % .10 - w) / .0030) ** 2)
-    g = A.stain(1.2, 0, (.4, .4))
-    on = np.clip(line + vine, 0, 1)
-    save(ME, "dark", mix(V(.040, .042, .048) * (1 + .6 * g[..., :1]), WHITE, on * .85), .42 - .22 * on + .06 * g[..., 0], 1, slope(.0030 * line + .0022 * vine, A.px, True) + A.slope("rub", .6, .7), (1.2, 1.2), t)
+    vine = np.exp(-((v % .10 - np.sin(u * 20 * TAU / 1.2) * .013 - .052) / .0030) ** 2)
+    # scales for the round bodies, reeds for the slender ones
+    x, y = (u / .10) % 1, (v / .05) % 2
+    row = np.floor(v / .05)
+    e = np.minimum(np.hypot(((u / .10 + .5 * (row % 2)) % 1 - .5) * .10, (v - row * .05)), 1)
+    scale_ = np.clip(1 - np.abs(e - .044) / .0045, 0, 1) + .8 * np.clip(1 - np.abs(e - .024) / .003, 0, 1)
+    reed = np.abs(np.cos(u * 24 * math.pi / 1.2)) ** .7
+    for name, h, on in (("dark", .0030 * line + .0022 * vine, np.clip(line + vine, 0, 1)), ("darkb", .0030 * scale_, np.clip(scale_, 0, 1)), ("darkc", .0055 * reed, smooth(.80, 1, reed))):
+        save(ME, name, mix(V(.040, .042, .048) * (1 + .6 * g[..., :1]), WHITE, on * .85), .42 - .22 * on + .06 * g[..., 0], 1, slope(h.astype(np.float32), A.px, True) + A.slope("rub", .6, .7), (1.2, 1.2), t)
     flat(ME, "lampglow", (1, .93, .84), t, glow=(24, 21.5, 18))
     flat(ME, "milk", (.8, .9, 1), t, glow=(3.2, 3.9, 4.8))
 
@@ -257,7 +261,7 @@ def slits():
         N = N * np.where(np.einsum("ijk,ijk->ij", N, to) < 0, -1.0, 1.0)[..., None]
         s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(inner, axis=0), axis=1))]
         q.add("reveal", "sheet", P, N, np.stack([np.repeat(s[None], 5, 0), np.repeat(deep[:, None] * thick, len(s), 1)], -1), faces(*P.shape[:2]))
-        tube(q, "slitrim", "trim", inner - axis * .018, .046, 8, up=axis, closed=True, flat=.8)
+        tube(q, "slitrim", "ring", inner - axis * .018, .046, 8, up=axis, closed=True, flat=.8)
 
 
 def seams():
@@ -269,12 +273,12 @@ def seams():
             y = F.y_of_s(y)
             c = np.stack([H.at(cusp, float(F.factor(cusp)) * float(F.r(v)) - .010, v) for v in y])
             t = cusp + H.az
-            tube(q, "seam", "trim", c, np.interp(y, [2, 12, 15.8], [.050, .042, .022]), 8, up=np.array([math.cos(t), 0, math.sin(t)]))
+            tube(q, "seam", "ring", c, np.interp(y, [2, 12, 15.8], [.050, .042, .022]), 8, up=np.array([math.cos(t), 0, math.sin(t)]))
     for y, r in ((F.y1, .045), (F.y1 + 1.15, .030)):
         a = np.concatenate([np.linspace(k * TAU / 4, (k + 1) * TAU / 4, 31)[:-1] for k in range(4)] + [[TAU]])
         c = F.point(a, F.r(y) - .006, y)
-        tube(q, "seam", "trim", c, r, 8, up=np.array([0, 1.0, 0]), closed=False)
-    turned(q, "boss", "trim", curve([(.06, 14.62), (.16, 14.66), (.24, 14.80), (.20, 14.96), (.34, 15.10), (.62, 15.26), (.86, 15.38), (.96, 15.52)], 5), C, 48)
+        tube(q, "seam", "ring", c, r, 8, up=np.array([0, 1.0, 0]), closed=False)
+    turned(q, "boss", "ring", curve([(.06, 14.62), (.16, 14.66), (.24, 14.80), (.20, 14.96), (.34, 15.10), (.62, 15.26), (.86, 15.38), (.96, 15.52)], 5), C, 48)
 
 
 BALL = 8.55
@@ -284,8 +288,8 @@ def pellet():
     R = .92
     g = np.linspace(.012, math.pi - .012, 33)
     turned(q, "pellet", "pellet", np.stack([R * np.sin(g), -R * np.cos(g)], 1), (C[0], BALL, C[2]), 64, scale=R)
-    turned(q, "hang", "trim", curve([(.22, BALL + R - .035), (.20, BALL + R + .03), (.10, BALL + R + .08), (.055, BALL + R + .20), (.075, BALL + R + .26), (.03, BALL + R + .33)], 4), C, 28)
-    turned(q, "hang", "trim", curve([(0, BALL - R - .10), (.035, BALL - R - .075), (.05, BALL - R - .035), (.03, BALL - R - .005), (.15, BALL - R + .022)], 4), C, 28)
+    turned(q, "hang", "ring", curve([(.22, BALL + R - .035), (.20, BALL + R + .03), (.10, BALL + R + .08), (.055, BALL + R + .20), (.075, BALL + R + .26), (.03, BALL + R + .33)], 4), C, 28)
+    turned(q, "hang", "ring", curve([(0, BALL - R - .10), (.035, BALL - R - .075), (.05, BALL - R - .035), (.03, BALL - R - .005), (.15, BALL - R + .022)], 4), C, 28)
     a, b = BALL + R + .30, 14.70
     n = 13
     for i in range(n):
@@ -293,7 +297,7 @@ def pellet():
         m = a + h * (i + .5)
         g = np.linspace(0, TAU, 17)
         w = np.array([math.cos(i % 2 * math.pi / 2), 0, math.sin(i % 2 * math.pi / 2)])
-        tube(q, "chain", "trim", np.array([C[0], m, C[2]]) + np.cos(g)[:, None] * w * .075 + np.sin(g)[:, None] * np.array([0, h * .58, 0]), .018, 6, closed=True)
+        tube(q, "chain", "ring", np.array([C[0], m, C[2]]) + np.cos(g)[:, None] * w * .075 + np.sin(g)[:, None] * np.array([0, h * .58, 0]), .018, 6, closed=True)
 
 
 LEAF = scallop(4, .13)
@@ -301,23 +305,23 @@ LEAF = scallop(4, .13)
 
 def floors():
     H.floor("pitch", 9)
-    below(q, O, F, "dark", "trim")
+    below(q, O, F, "dark", "ring")
     for r, y0, y1 in ((1.55, 0, .14), (1.14, .14, .28)):
         loft(q, "dais", "dark", soft([(r, y0), (r, y1 - .016), (r - .014, y1)], .007), C, LEAF, H.az, 96)
-        torus(q, "dais", "trim", (C[0], y1 - .012, C[2]), r - .002, .011, 0, 96, 8, shape=LEAF, turn=H.az)
+        torus(q, "dais", "ring", (C[0], y1 - .012, C[2]), r - .002, .011, 0, 96, 8, shape=LEAF, turn=H.az)
         top(q, "dais", "pitch", r - .014, y1, C, LEAF, H.az, 96)
     # the outline of the bell again and again, thin silver let into the pitch
     for r, w in ((2.6, .030), (4.35, .022), (4.55, .050), (6.75, .022), (6.95, .050), (9.05, .022), (9.25, .050)):
         for a in O.sides:
             P = O.rim(r, np.linspace(a[0], a[-1], 41), 0.0)
-            H.strip("lines", "trim", P[:, [0, 2]], w, .0008, .0022)
+            H.strip("lines", "ring", P[:, [0, 2]], w, .0008, .0022)
     for i in range(4):
         a = i * TAU / 4
         for e in (-1, 1):
             r = np.linspace(2.75, 9.9 * float(F.factor(a)), 12)
             side = np.array([math.cos(a + H.az), 0, math.sin(a + H.az)])
             P = np.stack([H.at(a, x) for x in r]) + side * e * np.interp(r, [2.7, 9], [.10, .31])[:, None]
-            H.strip("lines", "trim", P[:, [0, 2]], .040, .0010, .0024)
+            H.strip("lines", "ring", P[:, [0, 2]], .040, .0010, .0024)
     H.channel(10.55, "milk", w=.10)
 
 
@@ -340,7 +344,7 @@ def lamps():
     for i in range(16):
         a = (i + .5) * TAU / 16 + H.az
         r = 1.36 * float(LEAF(np.array(a - H.az)))
-        H.flames.append(cup(q, C[0] + r * math.sin(a), .14, C[2] - r * math.cos(a), "trim", .8))
+        H.flames.append(cup(q, C[0] + r * math.sin(a), .14, C[2] - r * math.cos(a), "ring", .8))
 
 
 FORMS = {2: 0, 3: 1, 4: 2, 5: 0, 6: 1, 7: 2, 8: 0, 9: 1, 10: 2, 11: 0}
@@ -353,16 +357,16 @@ def stands():
         w = WORKS[ME].get(spot)
         to = math.atan2(s["x"] - C[0], -(s["z"] - C[2])) if spot > 1 else H.az
         if spot == 1:
-            stand(q, s["x"], s["z"], .40, .72, 0, LEAF, (), H.az, "dark", "trim", "dark", 72, y0=.28)
+            stand(q, s["x"], s["z"], .40, .72, 0, LEAF, (), H.az, "dark", "ring", "dark", 72, y0=.28)
             tops[1] = 1.0
             H.light("work", "SPOT", H.at(.8, .55, BALL - .95), 260, (1, .95, .88), size=.05, to=(s["x"], 1.15, s["z"]), wide=13, blend=.6)
             continue
         h = high(w) if w else 1.06
         R = min(.43, max(.205, .5 * math.hypot(w["width"], w["depth"]) * 1.08 + .05)) if w else .24
-        stand(q, s["x"], s["z"], R, h, FORMS[spot], LEAF, (), to, "dark", "trim", "dark", 56)
+        stand(q, s["x"], s["z"], R, h, FORMS[spot], LEAF, (), to, "dark", "ring", "dark", 56)
         tops[spot] = h
         if w and w["height"] < .7:
-            p = arm(q, (s["x"], h, s["z"]), R * .84, to, w["height"] + .28, "trim", "lampglow")
+            p = arm(q, (s["x"], h, s["z"]), R * .84, to, w["height"] + .28, "ring", "lampglow")
             H.light("work", "SPOT", p, 13 * (w["height"] + .28) ** 2 / .20, (1, .93, .84), size=.022, to=(s["x"], h, s["z"]), wide=78, blend=.7)
     return tops
 
@@ -376,7 +380,7 @@ def shapes():
     lobes()
     slits()
     seams()
-    H.lip("sheet", "trim")
+    H.lip("sheet", "ring")
     pellet()
     floors()
     lamps()
