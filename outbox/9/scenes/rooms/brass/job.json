@@ -2,7 +2,7 @@
  "room": "brass",
  "web": true,
  "samples": 32,
- "sunPower": 1.0,
+ "sunPower": 0.5,
  "bake": {
   "samples": 16,
   "size": 2048
@@ -71,5 +71,6 @@
    "pitch": 32,
    "fov": 60
   }
- ]
+ ],
+ "sunSize": 3
 }
