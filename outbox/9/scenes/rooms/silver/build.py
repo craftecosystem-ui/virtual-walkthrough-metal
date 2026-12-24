@@ -1,0 +1,402 @@
+"""The Silver Bell: four lobes chased from both sides, four slits, a turning pellet. Shapes, skins, lamps."""
+import json
+import math
+import os
+import sys
+from pathlib import Path
+
+import numpy as np
+from scipy.ndimage import gaussian_filter, map_coordinates, maximum_filter
+
+import drawing
+from form import WORKS
+from hall import Hall
+from paint import V, Area, flat, mix, save, slope, smooth
+from parts import TAU, arm, below, cup, curve, faces, high, loft, rail, scallop, soft, stand, top, torus, tube, turned, unit, works
+from relief import Relief
+from solid import normals
+
+HERE = Path(__file__).resolve().parent
+JOB = json.loads((HERE / "job.json").read_text(encoding="utf-8")) if (HERE / "job.json").exists() else {}
+FINE = int(os.environ.get("SILVER_FINE") or JOB.get("fine", 3072))
+ME = "silver"
+H = Hall(ME, cap=6.5, cusps=(0, 90, 180, 270), cuts=(0, 90, 180, 270), n=168)
+F, O, q, C = H.F, H.O, H.q, H.C
+WIDE, HIGH = F.round / 4 * F.ref, F.q1 * F.ref
+assert abs(WIDE - drawing.WIDE) < .02 and abs(HIGH - drawing.HIGH) < .02, (WIDE, HIGH)
+
+WHITE, GREY = V(.945, .952, .958), V(.60, .615, .635)
+BLACK = V(.022, .023, .027)
+YELLOW, VIOLET, BLUE = V(.90, .80, .53), V(.60, .42, .58), V(.30, .42, .66)
+# which drawing hangs on which lobe, and from which side one sees it (bearing in the bell of its middle)
+LOBES = [("A", 1), ("B", -1), ("A", -1), ("B", 1)]   # 45, 135, 225, 315
+SLIT = dict(lo=3.42, hi=11.25, half=.31, eye=.43)
+
+
+# ---- skins ---------------------------------------------------------------
+
+def film(c, t):
+    """tarnish by its thickness 0..1: white, yellow, red violet, blue"""
+    t = np.clip(t, 0, 1)
+    k = [0, .30, .62, 1.0]
+    out = np.empty_like(c)
+    for i in range(3):
+        f = np.interp(t, k, [1, YELLOW[i], VIOLET[i], BLUE[i]])
+        out[..., i] = c[..., i] * f
+    return out
+
+
+def edges(A, x, y, cloud):
+    """air comes in at the slits and at the lip: only there the silver takes colour"""
+    side = np.minimum(x, WIDE - x)
+    e = np.exp(-np.maximum(side - .28, 0) / .30) * smooth(.9, 1.6, y) * smooth(8.9, 7.8, y)
+    low = np.exp(-y / .22)
+    return np.clip(np.maximum(e, low * .8) * (.62 + .34 * cloud), 0, .95)
+
+
+def wall_skins(t):
+    out = {}
+    for which in "AB":
+        S = drawing.draw(which, FINE)
+        h, d = S.finish(seed=ord(which))
+        h = h.astype(np.float32)
+        low = gaussian_filter(h, .11 / S.px).astype(np.float32)
+        out[which] = (low, S.px)
+        ny, nx = h.shape
+        A = Area(nx, ny, S.px)
+        x, y = A.uv()
+        cloud, fine = A.stain(3.1, .3, (.2, .6)), A.stain(.74, .1, (.5, .1))
+        bare = smooth(8.9, 11.2, y + .9 * (cloud[..., 1] - .5))          # towards the crown the ground stays white
+        ground = smooth(.0, .010, d)
+        near = h - gaussian_filter(h, .035 / S.px)
+        ridge = smooth(-.002, .009, near)
+        cre = smooth(.000, -.007, near)
+        beat = A.slope("beat", 2.4, .55)
+        rub = A.slope("rub", .9, .55, .4)
+        rest = slope(h - low, S.px)
+        tone = cloud[..., 0] * .5 + fine[..., 0] * .5
+        # front: bright ridges, black in the depths
+        dark = np.clip(np.maximum(ground * (1 - bare), cre * (1 - .75 * bare)), 0, 1)
+        c = mix(WHITE, GREY, np.clip(.50 * (1 - ridge) + .22 * (tone - .4), 0, 1))
+        c = film(c, edges(A, x, y, cloud[..., 1] * 2 - 1))
+        c = mix(c, BLACK * (1 + .5 * tone[..., None]), dark * (.94 - .10 * tone))
+        r = .15 + .10 * tone + .06 * (1 - ridge) + .30 * dark
+        s = rest + beat * (ground * bare * .8 + .16)[..., None] + rub * (1 - .5 * dark)[..., None]
+        save(ME, f"front{which}", c, r, 1, s, (WIDE, HIGH), t)
+        # back, seen mirrored: a pale sheet, the figures are hollows, pitch still lies in the deep ones
+        top_ = maximum_filter(gaussian_filter(h, .03 / S.px)[::4, ::4], int(.42 / S.px / 4) | 1)
+        top_ = map_coordinates(top_, [(np.arange(ny)[:, None] / 4).repeat(nx, 1).astype(np.float32), (np.arange(nx)[None] / 4).repeat(ny, 0).astype(np.float32)], order=1, mode="nearest")
+        left = smooth(.030, .055, top_) * smooth(.52, .68, h / np.maximum(top_, .02) + .30 * (cloud[..., 1] - .5) + .16 * (fine[..., 1] - .5))
+        grim = np.clip(smooth(.008, .05, h) * .42 + .35 * np.exp(-(d / .02) ** 2) * (d > 0), 0, 1)
+        c = mix(V(.86, .875, .89), GREY * .72, np.clip(grim + .25 * (tone - .4), 0, 1))
+        c = film(c, edges(A, x, y, cloud[..., 1] * 2 - 1) * .9)
+        c = mix(c, V(.011, .0105, .012), left)
+        r = .22 + .10 * tone + .10 * grim
+        r = r + (.17 + .10 * fine[..., 0] - r) * left
+        s = -rest * (1 - .75 * left)[..., None] + beat * (.75 * (1 - left))[..., None] + rub * (1 - left)[..., None]
+        s = (s + slope(.0035 * smooth(.2, .8, left), S.px))[:, ::-1]
+        s[..., 0] *= -1
+        save(ME, f"back{which}", c[:, ::-1], r[:, ::-1], (1 - left)[:, ::-1], s, (WIDE, HIGH), t)
+        np.savez(HERE_OUT / f"low{which}.npz", low=low[::4, ::4], px=S.px * 4)
+    return out
+
+
+def tiles(t):
+    n = 1024 if FINE < 2000 else 2048
+    # planished sheet of the crown and of the reveals
+    A = Area(n, n, 2.4 / n)
+    a, b = A.stain(2.4, 0, (.2, .1)), A.stain(.8, 0, (.6, .3))
+    save(ME, "sheet", mix(WHITE, GREY, np.clip(.10 + .34 * a[..., 1] * b[..., 0], 0, 1)), .17 + .10 * a[..., 0] + .04 * b[..., 0], 1, A.slope("beat", 2.4, .80) + A.slope("rub", .8, .5), (2.4, 2.4), t)
+    # pitch: black, poured, a little wavy, scratched where people walk
+    A = Area(n, n, 3.6 / n)
+    a, b = A.stain(3.6, 0, (.2, .1)), A.stain(1.2, 0, (.1, .8))
+    save(ME, "pitch", mix(V(.0085, .0088, .0105), V(.030, .031, .035), a[..., 1] * .7), .13 + .15 * smooth(.35, .9, a[..., 0]) + .05 * b[..., 0], 0, slope(.0011 * gaussian_filter(a[..., 1], 14, mode="wrap"), A.px, True) + A.slope("rub", 1.2, .8), (3.6, 3.6), t)
+    A = Area(1024, 1024, 1 / 1024)
+    a = A.stain(1.0, 0, (.2, .3))
+    m = smooth(.45, .95, a[..., 1])
+    save(ME, "trim", mix(WHITE, V(.50, .52, .56), m * .8), .15 + .16 * m, 1, A.slope("rub", .5, .8) + A.slope("beat", 1.0, .10), (1, 1), t)
+    # blackened silver with lines drawn round it, for stands and posts
+    N = 1024
+    A = Area(N, N, 1.2 / N)
+    u, v = A.uv()
+    p = np.abs((v / .10 + .5) % 1 - .5) * .10
+    line = np.sqrt(np.maximum(0, 1 - (p / .0046) ** 2))
+    k = 1.2 / 24
+    w = np.sin(u / k * TAU) * .013 + .052
+    vine = np.exp(-((v % .10 - w) / .0030) ** 2)
+    g = A.stain(1.2, 0, (.4, .4))
+    on = np.clip(line + vine, 0, 1)
+    save(ME, "dark", mix(V(.040, .042, .048) * (1 + .6 * g[..., :1]), WHITE, on * .85), .42 - .22 * on + .06 * g[..., 0], 1, slope(.0030 * line + .0022 * vine, A.px, True) + A.slope("rub", .6, .7), (1.2, 1.2), t)
+    flat(ME, "lampglow", (1, .93, .84), t, glow=(24, 21.5, 18))
+    flat(ME, "milk", (.8, .9, 1), t, glow=(3.2, 3.9, 4.8))
+
+
+def fence(t):
+    W, Hh = .44, .87
+    S = Relief(W, Hh, 640)
+    for x in (.012, W - .012):
+        S.stem(np.array([(x, -.1), (x, .5), (x, 1.0)]), .030, .030, .006, .001)
+    for y in (.016, Hh - .016):
+        S.stem(np.array([(-.1, y), (.2, y), (.6, y)]), .030, .030, .006, .001)
+    for n, (c, s, a) in enumerate((((.155, .24), 1, -1.9), ((.285, .60), -1, 1.4))):
+        P, b = drawing.curl(np.array(c), .135, a, s)
+        for i in range(6):
+            k = 4 + i * 13
+            d = P[k + 1] - P[k]
+            g = math.atan2(d[1], d[0])
+            S.leaf(*P[k], g - s * .7, .13 - .010 * i, .007, .55, -s * .35, 0, 3, fine=.0012)
+        S.stem(P, .020, .012, .008, .001)
+        S.flower(*c, .064, 8, .010, .2, 2, fine=.0010)
+    for P in ([(.02, .04), (.12, .07), (.20, .115)], [(.42, .83), (.33, .79), (.235, .735)], [(.02, .42), (.13, .45), (.17, .40)], [(.42, .42), (.31, .39), (.26, .455)], [(.17, .40), (.22, .43), (.26, .455)], [(.42, .05), (.34, .15), (.28, .20)], [(.02, .82), (.10, .72), (.165, .665)]):
+        S.stem(drawing.way(P, 20), .016, .012, .007, .001)
+    for x, y, a in ((.34, .15, .9), (.10, .72, 2.4), (.33, .05, .2), (.10, .82, 3.0), (.38, .30, 1.9), (.06, .56, -1.2)):
+        S.leaf(x, y, a, .10, .007, .55, .2, 0, 3, fine=.0012)
+    on = gaussian_filter(S.on.astype(np.float32), .8)
+    h = gaussian_filter(S.H, .8)
+    r = smooth(.001, .006, h)
+    save(ME, "fence", mix(V(.10, .105, .115), WHITE, r), .40 - .22 * r, 1, slope(h, S.px), (W, Hh), t, cut=on)
+
+
+def pellet_skin(t):
+    """the ball: rows of petals from pole to pole round a belt of eight flowers"""
+    R = .92
+    W, Hh = TAU * R, math.pi * R
+    S = Relief(W, Hh, max(1024, FINE // 2))
+    m = Hh / 2
+    for row, (y0, L, n, up) in enumerate(((.62, .52, 24, 1), (2 * m - .62, .52, 24, -1), (.36, .42, 12, 1), (2 * m - .36, .42, 12, -1))):
+        for i in range(-1, n + 1):
+            S.leaf((i + .5 * (row // 2)) * W / n, y0 - (.24 if row > 1 else 0) * up, up * math.pi / 2, L * .92, .034, .52 * 24 / n * .9 if n == 24 else .9, 0, 0, 3)
+    for y in (m - .30, m + .30):
+        S.stem(np.array([(-.1, y), (W / 2, y), (W + .1, y)]), .035, .035, .022, .001)
+    for i in range(9):
+        S.flower(i * W / 8, m, .235, 8, .05, 0, 2)
+        for e in (-1, 1):
+            S.leaf((i + .5) * W / 8, m, e * math.pi / 2, .25, .035, .6, 0, 0, 5)
+    h, d = S.finish()
+    near = h - gaussian_filter(h, .02 / S.px)
+    A = Area(S.nx, S.ny, S.px)
+    tone = A.stain(1.445, 0, (.2, .5))[..., 0]
+    dark = np.clip(np.maximum(smooth(0, .006, d), smooth(0, -.005, near)), 0, 1)
+    c = mix(mix(WHITE, GREY, .3 * tone), BLACK, dark * .92)
+    save(ME, "pellet", c, .14 + .08 * tone + .3 * dark, 1, slope(h, S.px) + A.slope("rub", .723, .4), (W, Hh), t)
+
+
+# ---- shapes --------------------------------------------------------------
+
+def half(y):
+    """half the width of the slit in metres at height y; round eyes at both ends, drilled so that the sheet does not tear"""
+    y = np.asarray(y, float)
+    lo, hi, w, e = SLIT["lo"], SLIT["hi"], SLIT["half"], SLIT["eye"]
+    mid = np.where((y > lo + e) & (y < hi - e), w * np.interp(y, [lo, hi], [1.12, .80]), 0)
+    eye = np.maximum(np.sqrt(np.maximum(e * e - (y - lo - e) ** 2, 0)), np.sqrt(np.maximum((e * .82) ** 2 - (y - hi + e * .82) ** 2, 0)))
+    return np.maximum(mid, eye)
+
+
+def lift(which):
+    z = np.load(HERE_OUT / f"low{which}.npz")
+    low, px = z["low"], float(z["px"])
+    return lambda u, v: map_coordinates(low, [np.clip(v / px - .5, 0, low.shape[0] - 1), np.clip(u / px - .5, 0, low.shape[1] - 1)], order=1, mode="nearest")
+
+
+def heights():
+    lo, hi = SLIT["lo"], SLIT["hi"]
+    s = np.r_[0, .010, .035, .085, .17, .30, .43]
+    k = np.concatenate([lo + s * 2 * SLIT["eye"] * .97, hi - s * 2 * SLIT["eye"] * .8, np.linspace(lo + .9, hi - .75, 40), np.linspace(F.lip, lo, 8), np.linspace(hi, F.y1, 14)])
+    return np.unique(np.round(k, 5))
+
+
+def rim_at(sign, cusp, y):
+    """the edge of the slit on the inner face"""
+    w = half(y)
+    a = np.zeros_like(y)
+    for _ in range(6):
+        a = np.arcsin(np.clip(w / (F.factor(a) * F.r(y)), 0, 1))
+    return cusp + sign * a
+
+
+def lobes():
+    y = heights()
+    for k, (which, side) in enumerate(LOBES):
+        a0, a1 = k * TAU / 4, (k + 1) * TAU / 4
+        lo, hi = rim_at(1, a0, y), rim_at(-1, a1, y)
+        e = np.linspace(0, 1, 73)
+        e = e + .055 * np.sin(TAU * e) * -1 * .6
+        A = lo[:, None] + (hi - lo)[:, None] * e[None]
+        Y = np.repeat(y[:, None], len(e), 1)
+        u, v = (F.along(A) - F.along(np.array(a0))) * F.ref, F.q(Y) * F.ref
+        get = lift(which)
+        z = get(u, v) if side > 0 else -get(WIDE - u, v)
+        z = z * smooth(0, .5, np.minimum(u, WIDE - u)) * smooth(0, .3, v) * smooth(HIGH, HIGH - .4, v)
+        P0 = F.point(A, F.r(Y), Y)
+        n = H.inward(P0)
+        P = P0 + n * z[..., None] * (F.r(Y) / F.ref)[..., None]
+        q.add("wall", ("front" if side > 0 else "back") + which, P, H.inward(P), np.stack([u, v], -1), faces(*P.shape[:2]), chart=f"wall{k}")
+        H.cap("cap", "sheet", a0, a1, F.y1, 20, 30, chart="cap", at=(8, 8))
+
+
+def slits():
+    lo, hi = SLIT["lo"], SLIT["hi"]
+    y = heights()
+    y = y[(y >= lo - 1e-6) & (y <= hi + 1e-6)]
+    for k in range(4):
+        cusp = k * TAU / 4
+        left, right = rim_at(-1, cusp, y), rim_at(1, cusp, y)
+        a = np.r_[left, right[::-1][1:-1]]
+        yy = np.r_[y, y[::-1][1:-1]]
+        a, yy = np.r_[a, a[:1]], np.r_[yy, yy[:1]]
+        inner = F.point(a, F.r(yy), yy)
+        axis = H.at(cusp, 1.0) - H.at(cusp, 0.0)
+        deep = np.linspace(-.012, 1, 5)
+        thick = float(F.r_out(7) - F.r(7)) + .16
+        P = np.stack([inner + axis * thick * d for d in deep])
+        mid = np.array([*(H.at(cusp, 9.0))])
+        N = normals(P)
+        to = np.stack([mid[0] - P[..., 0], 0 * P[..., 1], mid[2] - P[..., 2]], -1)
+        to[..., 1] = np.clip((lo + hi) / 2 - P[..., 1], -.4, .4)
+        to = to - axis * np.einsum("ijk,k->ij", to, axis)[..., None]
+        N = N * np.where(np.einsum("ijk,ijk->ij", N, to) < 0, -1.0, 1.0)[..., None]
+        s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(inner, axis=0), axis=1))]
+        q.add("reveal", "sheet", P, N, np.stack([np.repeat(s[None], 5, 0), np.repeat(deep[:, None] * thick, len(s), 1)], -1), faces(*P.shape[:2]))
+        tube(q, "slitrim", "trim", inner - axis * .018, .046, 8, up=axis, closed=True, flat=.8)
+
+
+def seams():
+    """the sheets are joined where the slits end: a rolled wire over every joint"""
+    for k in range(4):
+        cusp = k * TAU / 4
+        for a, b in ((F.lip, SLIT["lo"]), (SLIT["hi"], F.lip + F.high - .42)):
+            y = np.linspace(F.s(a), F.s(b), 26)
+            y = F.y_of_s(y)
+            c = np.stack([H.at(cusp, float(F.factor(cusp)) * float(F.r(v)) - .010, v) for v in y])
+            t = cusp + H.az
+            tube(q, "seam", "trim", c, np.interp(y, [2, 12, 15.8], [.050, .042, .022]), 8, up=np.array([math.cos(t), 0, math.sin(t)]))
+    for y, r in ((F.y1, .045), (F.y1 + 1.15, .030)):
+        a = np.concatenate([np.linspace(k * TAU / 4, (k + 1) * TAU / 4, 31)[:-1] for k in range(4)] + [[TAU]])
+        c = F.point(a, F.r(y) - .006, y)
+        tube(q, "seam", "trim", c, r, 8, up=np.array([0, 1.0, 0]), closed=False)
+    turned(q, "boss", "trim", curve([(.06, 14.62), (.16, 14.66), (.24, 14.80), (.20, 14.96), (.34, 15.10), (.62, 15.26), (.86, 15.38), (.96, 15.52)], 5), C, 48)
+
+
+BALL = 8.55
+
+
+def pellet():
+    R = .92
+    g = np.linspace(.012, math.pi - .012, 33)
+    turned(q, "pellet", "pellet", np.stack([R * np.sin(g), -R * np.cos(g)], 1), (C[0], BALL, C[2]), 64, scale=R)
+    turned(q, "hang", "trim", curve([(.22, BALL + R - .035), (.20, BALL + R + .03), (.10, BALL + R + .08), (.055, BALL + R + .20), (.075, BALL + R + .26), (.03, BALL + R + .33)], 4), C, 28)
+    turned(q, "hang", "trim", curve([(0, BALL - R - .10), (.035, BALL - R - .075), (.05, BALL - R - .035), (.03, BALL - R - .005), (.15, BALL - R + .022)], 4), C, 28)
+    a, b = BALL + R + .30, 14.70
+    n = 13
+    for i in range(n):
+        h = (b - a) / n
+        m = a + h * (i + .5)
+        g = np.linspace(0, TAU, 17)
+        w = np.array([math.cos(i % 2 * math.pi / 2), 0, math.sin(i % 2 * math.pi / 2)])
+        tube(q, "chain", "trim", np.array([C[0], m, C[2]]) + np.cos(g)[:, None] * w * .075 + np.sin(g)[:, None] * np.array([0, h * .58, 0]), .018, 6, closed=True)
+
+
+LEAF = scallop(4, .13)
+
+
+def floors():
+    H.floor("pitch", 9)
+    below(q, O, F, "dark", "trim")
+    for r, y0, y1 in ((1.55, 0, .14), (1.14, .14, .28)):
+        loft(q, "dais", "dark", soft([(r, y0), (r, y1 - .016), (r - .014, y1)], .007), C, LEAF, H.az, 96)
+        torus(q, "dais", "trim", (C[0], y1 - .012, C[2]), r - .002, .011, 0, 96, 8, shape=LEAF, turn=H.az)
+        top(q, "dais", "pitch", r - .014, y1, C, LEAF, H.az, 96)
+    # the outline of the bell again and again, thin silver let into the pitch
+    for r, w in ((2.6, .030), (4.35, .022), (4.55, .050), (6.75, .022), (6.95, .050), (9.05, .022), (9.25, .050)):
+        for a in O.sides:
+            P = O.rim(r, np.linspace(a[0], a[-1], 41), 0.0)
+            H.strip("lines", "trim", P[:, [0, 2]], w, .0008, .0022)
+    for i in range(4):
+        a = i * TAU / 4
+        for e in (-1, 1):
+            r = np.linspace(2.75, 9.9 * float(F.factor(a)), 12)
+            side = np.array([math.cos(a + H.az), 0, math.sin(a + H.az)])
+            P = np.stack([H.at(a, x) for x in r]) + side * e * np.interp(r, [2.7, 9], [.10, .31])[:, None]
+            H.strip("lines", "trim", P[:, [0, 2]], .040, .0010, .0024)
+    H.channel(10.55, "milk", w=.10)
+
+
+def lamps():
+    cool, moon = (.84, .92, 1.0), (.66, .82, 1.0)
+    L = O.line(10.55)
+    L = np.concatenate([L, L[:1]])
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(L, axis=0), axis=1))]
+    n = 28
+    for i in range(n):
+        at = lambda t: np.array([np.interp(t % s[-1], s, L[:, j]) for j in range(3)])
+        p = at((i + .5) / n * s[-1])
+        o = unit(p - np.array(C))
+        H.light("channel", "AREA", p + [0, .014, 0], 34, cool, size=(s[-1] / n * .9, .09), to=p + o * .42 + [0, 3.4, 0], spread=132)
+    for k in range(4):
+        a = k * TAU / 4
+        H.light("moon", "AREA", H.at(a, 15.6, 13.6), 5200, moon, size=(1.1, 2.6), to=H.at(a, 0, .2), spread=46)
+    for k in range(4):
+        H.light("ball", "SPOT", H.at(k * TAU / 4 + .5, 3.4, 13.2), 520, (.90, .95, 1.0), size=.10, to=(C[0], BALL, C[2]), wide=34, blend=.7)
+    for i in range(16):
+        a = (i + .5) * TAU / 16 + H.az
+        r = 1.36 * float(LEAF(np.array(a - H.az)))
+        H.flames.append(cup(q, C[0] + r * math.sin(a), .14, C[2] - r * math.cos(a), "trim", .8))
+
+
+FORMS = {2: 0, 3: 1, 4: 2, 5: 0, 6: 1, 7: 2, 8: 0, 9: 1, 10: 2, 11: 0}
+
+
+def stands():
+    tops = {}
+    for s in F.stands:
+        spot = int(s["id"].split("-")[-1])
+        w = WORKS[ME].get(spot)
+        to = math.atan2(s["x"] - C[0], -(s["z"] - C[2])) if spot > 1 else H.az
+        if spot == 1:
+            stand(q, s["x"], s["z"], .40, .72, 0, LEAF, (), H.az, "dark", "trim", "dark", 72, y0=.28)
+            tops[1] = 1.0
+            H.light("work", "SPOT", H.at(.8, .55, BALL - .95), 260, (1, .95, .88), size=.05, to=(s["x"], 1.15, s["z"]), wide=13, blend=.6)
+            continue
+        h = high(w) if w else 1.06
+        R = min(.43, max(.205, .5 * math.hypot(w["width"], w["depth"]) * 1.08 + .05)) if w else .24
+        stand(q, s["x"], s["z"], R, h, FORMS[spot], LEAF, (), to, "dark", "trim", "dark", 56)
+        tops[spot] = h
+        if w and w["height"] < .7:
+            p = arm(q, (s["x"], h, s["z"]), R * .84, to, w["height"] + .28, "trim", "lampglow")
+            H.light("work", "SPOT", p, 13 * (w["height"] + .28) ** 2 / .20, (1, .93, .84), size=.022, to=(s["x"], h, s["z"]), wide=78, blend=.7)
+    return tops
+
+
+NEAR = [("wall", .014), ("cap", .010), ("reveal", .006), ("slitrim", .005), ("seam", .005), ("boss", .004), ("pellet", .004), ("hang", .003), ("chain", .003), ("floor", .002), ("lines", .004), ("dais", .003), ("channel", .004), ("cups", .003), ("rail", .002), ("stands", .002), ("arms", .002), ("lip", .003), ("outer", .02), ("edge", .01)]
+FAR = [("wall", .07), ("cap", .06), ("reveal", .04), ("slitrim", .03), ("seam", .03), ("outer", .03), ("pellet", .02), ("hang", .03), ("chain", .02), ("rail", .008), ("stands", .010), ("dais", .01), ("lip", .01), ("edge", .03)]
+DENSE = [("floor", 40), ("stands", 40), ("dais", 40), ("rail-panel", 18), ("rail", 20), ("lip", 20), ("wall", 21), ("cap", 14), ("reveal", 18), ("slitrim", 12), ("seam", 12), ("pellet", 20), ("chain", 8), ("cups", 26), ("lines", 12), ("arms", 24), ("outer", 7), ("edge", 10), ("channel", 16)]
+
+
+def shapes():
+    lobes()
+    slits()
+    seams()
+    H.lip("sheet", "trim")
+    pellet()
+    floors()
+    lamps()
+    tops = stands()
+    rail(q, F, O, F.floor_r - .20, "fence", "dark", "dark", 1.32, size=(.44, .87))
+    spots = works(F, tops, turns={1: math.degrees(H.az)})
+    extra = dict(tops=tops, captures=[{"file": "cap-1.npy", "at": [C[0] + 2.1, 3.0, C[2] + 1.2]}])
+    H.finish(spots, extra, NEAR, FAR, DENSE, skip=("cups", "lines", "arms", "boss", "channel"), export=True)
+
+
+from form import BELLS  # noqa: E402
+
+HERE_OUT = BELLS / "shapes" / f"{ME}-low"
+HERE_OUT.mkdir(parents=True, exist_ok=True)
+
+if __name__ == "__main__":
+    t = {}
+    what = sys.argv[1:] or ["wall_skins", "tiles", "fence", "pellet_skin", "shapes"]
+    if len(what) < 5:
+        from paint import table
+        t = table(ME)
+    for k in what:
+        globals()[k](*(() if k == "shapes" else (t,)))
