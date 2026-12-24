@@ -210,19 +210,18 @@ def cells(n, tile, count, seed):
     return d.reshape(n, n, 2), i[:, 0].reshape(n, n), rng.random((count, 3))
 
 
-def ember(t, n=2048, tile=3.0):
+def coals(n, tile, seed=0, big_=330, small_=1900, warm=0.0):
     """A bed of charcoal in lumps of all sizes. Heat lies in patches; a hot lump glows over its whole face, brightest at its edges, a cold one is black under grey ash."""
-    px = tile / n
-    big, mid, fine = cloud(n, 1.5, 104, 1, 12), cloud(n, 1.1, 105, 10), cloud(n, .7, 106, 50)
-    da, ia, ta = cells(n, tile, 330, 101)
-    db, ib, tb = cells(n, tile, 1900, 107)
+    big, mid, fine = cloud(n, 1.5, 104 + seed, 1, 12), cloud(n, 1.1, 105 + seed, 10), cloud(n, .7, 106 + seed, 50)
+    da, ia, ta = cells(n, tile, big_, 101 + seed)
+    db, ib, tb = cells(n, tile, small_, 107 + seed)
     small = smooth(.44, .52, cloud(n, 1.3, 109, 4))
     gap = np.where(small > .5, db[..., 1] - db[..., 0], da[..., 1] - da[..., 0])
     wide = np.where(small > .5, .030, .075)
     a = np.where((small > .5)[..., None], tb[ib], ta[ia])
     lump = smooth(0, 1, gap / wide)
     h = wide * .6 * np.sqrt(lump) + .012 * a[..., 0] + .004 * (mid - .5) + .0012 * (fine - .5)
-    patch = smooth(.52, .92, big * .8 + mid * .2)
+    patch = smooth(.52, .92, big * .8 + mid * .2 + warm)
     heat = np.clip(patch + .55 * (a[..., 1] - .72), 0, 1)
     face = .55 * heat ** 2.2 * (.25 + .75 * mid) * (1 - .5 * lump)
     crack = smooth(.94, 1, 1 - np.abs(cloud(n, 1.0, 110, 12) - .5) * 2) * smooth(.15, .7, heat) * lump * .5
@@ -230,32 +229,39 @@ def ember(t, n=2048, tile=3.0):
     hot = np.clip(np.maximum(np.maximum(face, crack), deep), 0, 1) ** 1.5
     ash = smooth(.22, .62, .55 * mid + .45 * a[..., 2]) * smooth(.12, .6, lump) * (1 - smooth(.08, .35, hot))
     col = mix(V(.012, .0115, .012), V(.165, .160, .158), ash * .85) * (.7 + .6 * fine)[..., None]
-    save(ME, "ember", col, .96, 0, slope(wrap(h, 1), px), tile, t, glow=(hot, V(*BED) * (BED_RED / float(hot.mean()))))
+    return hot, col, h
+
+
+def ember(t, n=2048, tile=3.0):
+    hot, col, h = coals(n, tile)
+    save(ME, "ember", col, .96, 0, slope(wrap(h, 1), tile / n), tile, t, glow=(hot, V(*BED) * (BED_RED / float(hot.mean()))))
 
 
 def flames(t, n=1024):
     """What stands in the mouth of a fire: coals below, flame over them, orange to yellow, white in one spot only, soot above. One picture for one mouth, not a tile."""
     y, x = np.meshgrid((np.arange(n) + .5) / n, (np.arange(n) + .5) / n, indexing="ij")
-    d, i, tag = cells(n, 1.0, 210, 201)
-    gap = d[..., 1] - d[..., 0]
+    hc, cc, _ = coals(n, 1.0, 200, 46, 260, warm=.22)
     mid, big = cloud(n, 1.2, 204, 4), cloud(n, 1.5, 205, 2)
-    # noise pulled long upwards: tongues
+    # noise pulled long upwards: tongues, leaning on a slow wave
     f = np.fft.fftfreq(n) * n
-    r = np.hypot(f[:, None] * 3.2, np.fft.rfftfreq(n)[None] * n)
-    w = np.where(r >= 4, 1 / np.maximum(r, 1) ** 1.6, 0)
-    g = np.fft.irfft2(np.fft.rfft2(np.random.default_rng(206).standard_normal((n, n))) * w, (n, n))
-    lo, hi = np.percentile(g, [1, 99])
-    tongue = np.clip((g - lo) / (hi - lo), 0, 1)
-    top = .42 + .30 * tongue + .16 * (big - .5) - 1.1 * (x - .5) ** 2
-    bed = .30 + .07 * (big - .5)
-    coal = smooth(bed + .02, bed - .02, y + .05 * tag[i][..., 0])
-    hc = np.clip(.10 + .55 * smooth(.030, .002, gap) + .45 * smooth(.5, .95, tag[i][..., 1]) * mid, 0, 1)
-    hc = hc * (.55 + .45 * smooth(.45, .05, np.abs(x - .5)))
-    fl = smooth(top, top - .34, y) * smooth(bed - .10, bed + .05, y) * (.35 + .65 * tongue)
-    core = np.exp(-(((x - .46) / .13) ** 2 + ((y - bed - .05) / .07) ** 2))
-    hot = np.maximum(hc * coal * .55, fl * .50 * (1 - coal)) + .45 * core * (.6 + .4 * tongue)
-    hot = np.clip(hot + .012, 0, 1)
-    save(ME, "flames", mix(V(.02, .017, .015), V(.05, .045, .04), mid), .95, 0, np.zeros((n, n, 2), np.float32), 1.0, t, glow=(hot ** 1.25, V(1.0, .40, .085) * 9))
+
+    def streak(seed, k, lo):
+        r = np.hypot(f[:, None] * k, np.fft.rfftfreq(n)[None] * n)
+        w = np.where(r >= lo, 1 / np.maximum(r, 1) ** 2.1, 0)
+        g = np.fft.irfft2(np.fft.rfft2(np.random.default_rng(seed).standard_normal((n, n))) * w, (n, n))
+        a, b = np.percentile(g, [1, 99])
+        return np.clip((g - a) / (b - a), 0, 1)
+    lean = (.035 * np.sin(y[:, 0] * 9) * y[:, 0] * n).astype(int)
+    tongue = np.stack([np.roll(q, k) for q, k in zip(streak(206, 2.6, 3), lean)])
+    lick = np.stack([np.roll(q, k) for q, k in zip(streak(207, 4.0, 9), lean)])
+    bed = .27 + .08 * (big - .5) - .25 * (x - .5) ** 2 + .03 * (mid - .5)
+    coal = smooth(bed + .015, bed - .015, y)
+    up_ = (y - bed) / (.18 + .52 * tongue * (1 - 2.2 * (x - .5) ** 2))
+    fl = smooth(1.0, .15, up_) * smooth(-.10, .10, y - bed) * (.25 + .75 * lick)
+    core = np.exp(-(((x - .46) / .10) ** 2 + ((y - bed - .05) / .06) ** 2))
+    hot = np.clip(hc * coal * .55 + fl * .50 * (1 - .8 * coal) + .40 * core * (.5 + .5 * lick) + .006, 0, 1)
+    dark = mix(V(.03, .025, .022), V(.012, .011, .010), smooth(.2, .9, y))
+    save(ME, "flames", mix(dark, cc, coal), .95, 0, np.zeros((n, n, 2), np.float32), 1.0, t, glow=(hot ** 1.25, V(1.0, .36, .065) * 7))
 
 
 def molten(t, n=1024, tile=1.2):
@@ -343,12 +349,12 @@ def cloth(t, n=512, tile=.5):
 def all_skins():
     t = {}
     red = [(92, 50, 39), (116, 62, 46), (134, 78, 58), (102, 56, 45), (146, 94, 72), (78, 48, 43)]
-    bricks(t, "brick", tones=red, soot=.48, seed=1)
-    bricks(t, "brickb", tones=red[1:] + [(98, 78, 68)], soot=.60, seed=41, mortar=(104, 94, 82))
+    bricks(t, "brick", tones=red, soot=.64, seed=1)
+    bricks(t, "brickb", tones=red[1:] + [(98, 78, 68)], soot=.74, seed=41, mortar=(104, 94, 82))
     # behind a fire: 3.5 m square, its middle stands over the fire
-    bricks(t, "brickfire", wide=3.5, tones=red, soot=.40, seed=61, plume=.75)
+    bricks(t, "brickfire", wide=3.5, tones=red, soot=.56, seed=61, plume=.75)
     # under the roof: 4 m wide and high, blackest at the top
-    bricks(t, "sootbrick", wide=4.0, tones=[(92, 58, 47), (110, 70, 55), (80, 54, 47), (104, 68, 56)], mortar=(96, 88, 78), soot=.50, seed=11, rise=(.6, 3.6))
+    bricks(t, "sootbrick", wide=4.0, tones=[(92, 58, 47), (110, 70, 55), (80, 54, 47), (104, 68, 56)], mortar=(96, 88, 78), soot=.62, seed=11, rise=(.2, 3.1))
     bricks(t, "vaultbrick", tones=[(92, 60, 50), (108, 72, 58), (84, 58, 50)], mortar=(90, 82, 74), soot=.68, seed=51)
     bricks(t, "firebrick", tones=[(138, 108, 84), (156, 126, 100), (122, 92, 72), (168, 140, 114), (108, 80, 66)], mortar=(98, 84, 70), soot=.36, seed=21, joint=.007)
     bricks(t, "slagged", wide=1.0, n=1024, tones=[(92, 62, 48), (120, 74, 52), (70, 52, 46)], mortar=(56, 44, 38), soot=.35, seed=27, joint=.007, glaze=.9)

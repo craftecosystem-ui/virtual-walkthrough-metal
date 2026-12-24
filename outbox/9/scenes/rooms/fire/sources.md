@@ -14,6 +14,9 @@ Read on 25 December 2026 unless the first column says otherwise. "House list" is
 | Quenching trough | the smith's slack tub, "a large container full of water", to quench hot metal, cool a part of the work and tend the fire | [Slack tub](https://en.wikipedia.org/wiki/Slack_tub) |
 | Crucibles | clay crucibles in a coke fire, about 15 kg of metal each; "rows of melting holes, teaming pits" | [Crucible steel](https://en.wikipedia.org/wiki/Crucible_steel) |
 | Finery and trip hammer | the finery made a lump of iron with some slag, the bloom; a water-powered hammer consolidated it; charcoal was the fuel | [Finery forge](https://en.wikipedia.org/wiki/Finery_forge) |
+| Tail hammer, a model of ours | "usually raised by a cam and then released to fall under the force of gravity"; head at the end of a lying helve; the helve is mounted in a cast-iron ring, the hurst, where it pivots; the tilt hammer is worked by pushing down the end away from the head; heads in practice to about 50 kg | [Trip hammer](https://en.wikipedia.org/wiki/Trip_hammer) |
+| Shafts, pulleys, belts | "The shafts were suspended by hangers with bearings at certain intervals of length"; flat belts; driven by water wheel or steam engine | [Line shaft](https://en.wikipedia.org/wiki/Line_shaft) |
+| Lathe with a vessel | spindle driven "by foot power from a treadle and flywheel"; tool rest between work and hand. That bidri vessels are turned at all: craftsmen "engaged in molding and turning bidri vessels"; the page does not say on what kind of lathe, so the label must not either | [Lathe](https://en.wikipedia.org/wiki/Lathe), [Bidriware](https://en.wikipedia.org/wiki/Bidriware) |
 | The eight machines | names and places as the models' own records give them; seven by Skebobruks museum, CC BY 4.0. **No size is known**: the heights here are reckoned from the plan's stand sizes | `catalogue/catalogue.json` |
 
 ## Not said by any page read, so not on a label
