@@ -519,6 +519,137 @@ def market_gutter(name):
     keep(name, (c, q, m, s, o), (.88, .22))
 
 
+# Field
+
+@skin("field")
+def field_red(name):
+    """Iron sheet under red ochre and oil: matt, planished in upright rows, dark iron where it is rubbed."""
+    C = cloth(2.4, 2.4, .0015, 81)
+    big, mid, fine, tiny = C.read("stain", 2.4, (0, 1, 2), (.2, .4)), C.read("stain", .8, (0, 1, 2), (.6, .1)), C.read("stain", .24, (0, 1), (.3, .5)), C.read("stain", .08, (0, 1), (.1, .8))
+    t = big[..., 0] * .5 + mid[..., 1] * .3 + fine[..., 0] * .2
+    c = mix(ramp(t, .25, .75), V(.105, .0155, .0105), V(.235, .036, .021))
+    X, Y = plane(C)
+    row = (X / .06) % 1 - .5
+    H = (-.0010 * (row * 2) ** 2 + .0006 * np.sin(Y / .042 * TAU + 3 * np.sin(np.floor(X / .06) * 2.2)) * (1 - (row * 2) ** 2)).astype(np.float32)
+    bare = ramp(mid[..., 0] * .45 + fine[..., 1] * .35 + tiny[..., 0] * .20, .70, .76)
+    c = mix(bare, c, V(.085, .078, .074))
+    dust = ramp(big[..., 1] * .6 + tiny[..., 1] * .4, .5, 1.0) * .18
+    c = mix(dust, c, V(.30, .17, .11))
+    s = C.grad(H - bare * .0004) + C.slope("beat", 2.4, .22)[0]
+    keep(name, (c.astype(np.float32), np.clip(.50 + .18 * mid[..., 2] - .14 * bare, 0, 1), (.75 * bare).astype(np.float32), s, np.ones(t.shape, np.float32)), (2.4, 2.4))
+
+
+def tinned(C, H=None, W=None, seed=0):
+    """Tin wiped on by hand over hot iron: soft white grey, cloudy, with the drag of the cloth."""
+    c, q, m, s, hollow = metal(C, "pale", H, W)
+    big, mid, fine = C.read("stain", 2.0, (0, 1), (.5, .1 + seed * .1)), C.read("stain", .6, (0, 1), (.2, .3)), C.read("stain", .18, (0, 1), (.6, .6))
+    t = big[..., 0] * .45 + mid[..., 1] * .35 + fine[..., 0] * .20
+    tin = mix(ramp(t, .25, .80), V(.50, .505, .505), V(.68, .675, .655))
+    spot = ramp(mid[..., 0] * .5 + fine[..., 1] * .5, .74, .86) * .7
+    c = mix(spot, tin, V(.17, .155, .145)) * (.55 + .45 * np.clip(c[..., :1] / .9, 0, 1))
+    return c.astype(np.float32), np.clip(.25 + .22 * mid[..., 1] + .2 * spot, 0, 1), np.clip(m * (1 - .4 * spot), 0, 1), s, hollow
+
+
+@skin("field")
+def field_plain(name):
+    """The middle folds: large sheets of plain tin."""
+    C = cloth(2.4, 2.4, .0016, 83)
+    p = tinned(C, seed=1)
+    keep(name, (p[0], p[1], p[2], p[3] * .8, p[4]), (2.4, 2.4))
+
+
+@skin("field")
+def field_tin(name):
+    C = cloth(1.4, 1.4, .0018, 85)
+    keep(name, tinned(C, seed=2), (1.4, 1.4))
+
+
+@skin("field")
+def field_edge(name):
+    """Tinned edges, brighter where hands and sleeves pass."""
+    C = cloth(.9, .9, .0013, 87)
+    c, q, m, s, o = tinned(C, None, np.full((C.H, C.W), .7, np.float32), seed=3)
+    keep(name, (np.clip(c * 1.12, 0, .95), np.clip(q - .08, .1, 1), m, s * .6, o), (.9, .9))
+
+
+@skin("field")
+def field_iron(name):
+    """Black forged iron, waxed."""
+    C = cloth(1.6, 1.6, .0016, 89)
+    c, q, m, s, o = metal(C, "iron")
+    keep(name, ((c * .55).astype(np.float32), np.clip(q + .06, 0, 1), m, s, o), (1.6, 1.6))
+
+
+@skin("field")
+def field_roof(name):
+    """Dark iron sheets, lapped, red dust in the laps."""
+    C = cloth(2.4, 2.4, .0022, 91)
+    X, Y = plane(C)
+    lap = (X / 1.2) % 1
+    H = (.004 * lap + .0020 * np.exp(-((lap - .5) * 1.2 / .012) ** 2)).astype(np.float32)
+    c, q, m, s, o = metal(C, "iron", H)
+    red = ramp(C.read("stain", 1.9, (0,), (.4, .4))[..., 0] * .7 + .3 * np.exp(-((np.minimum(lap, 1 - lap)) * 1.2 / .05) ** 2), .42, .80)
+    c = mix(red * .75, c * .7, V(.105, .024, .015))
+    keep(name, (c.astype(np.float32), np.clip(q + red * .25, 0, .95), m * (1 - red * .8), s, o), (2.4, 2.4))
+
+
+@skin("field")
+def field_line(name):
+    """A cold line of light behind rubbed glass."""
+    C = cloth(.6, 1.2, .0060, 93)
+    n = np.ones((C.H, C.W), np.float32)
+    mid = C.read("stain", 1.2, (0,), (.3, .7))[..., 0]
+    keep(name, (np.broadcast_to(V(.6, .68, .75), n.shape + (3,)).astype(np.float32), n * .6, None, np.zeros(n.shape + (2,), np.float32), n), (.6, 1.2), glow=((.85 + .15 * mid).astype(np.float32), (3.2, 4.4, 6.0)))
+
+
+@skin("field")
+def field_felt(name):
+    """Undyed felt, one thickness, under the work."""
+    C = cloth(.6, .6, .0010, 95)
+    rng = np.random.default_rng(4)
+    a = gaussian_filter(rng.standard_normal((C.H, C.W)), (.7, 2.2), mode="wrap") + gaussian_filter(rng.standard_normal((C.H, C.W)), (2.2, .7), mode="wrap")
+    a = (a / a.std()).astype(np.float32)
+    mid = C.read("stain", .6, (0,), (.1, .1))[..., 0]
+    c = mix(np.clip(.5 + a * .16 + (mid - .5) * .5, 0, 1), V(.085, .075, .068), V(.175, .158, .140))
+    keep(name, (c.astype(np.float32), np.full(a.shape, .96, np.float32), None, C.grad(a * .00016), np.ones(a.shape, np.float32)), (.6, .6))
+
+
+@skin("field")
+def field_floor(name):
+    """Black stone, honed, never polished, with fine grey veins."""
+    C = cloth(2.4, 2.4, .0016, 97)
+    big, mid, fine, tiny = C.read("stain", 2.4, (0, 1, 2), (.1, .1)), C.read("stain", .8, (0, 1, 2), (.2, .5)), C.read("stain", .24, (0, 1), (.7, .2)), C.read("stain", .08, (0, 1), (.5, .3))
+    c = mix(big[..., 0] * .5 + fine[..., 1] * .5, V(.020, .019, .020), V(.052, .047, .046))
+    vein = ramp(np.abs(big[..., 1] + (mid[..., 0] - .5) * .35 - .52), .012, 0) * ramp(mid[..., 2], .35, .8)
+    c = mix(vein * .6, c, V(.20, .185, .175))
+    c = mix(ramp(tiny[..., 0], .80, .95) * .35, c, V(.11, .095, .088))
+    keep(name, (c.astype(np.float32), np.clip(.26 + .22 * mid[..., 1] + .08 * fine[..., 0], 0, 1), None, C.slope("rub", .5, .07)[0] + C.slope("beat", 2.4, .02)[0], np.ones(vein.shape, np.float32)), (2.4, 2.4))
+
+
+@skin("field")
+def field_stars(name):
+    """The stars of the shaft's own screens, tinned, let into red."""
+    p = .29
+    w = 4 * p
+    C = cloth(w, w, .0013, 99)
+    X, Y = plane(C)
+    u, v = (X / p) % 1 * p - p / 2, (Y / p) % 1 * p - p / 2
+    a, b = np.abs(u) + np.abs(v), np.maximum(np.abs(u), np.abs(v))
+    d = np.maximum(.012 - np.abs(a - p / 2) / math.sqrt(2), .012 - np.abs(b - p / (2 * math.sqrt(2))))
+    th, rho = np.arctan2(u, v), np.hypot(u, v)
+    k = np.round(th / (TAU / 8)) * TAU / 8
+    e = np.abs(np.sin(th - k)) * rho
+    d = np.maximum(d, np.minimum(.040 * np.clip(1 - rho / (p * .36), 0, 1) ** .8 + .0040 - e, p * .40 - rho))
+    d = np.maximum(d, p * .075 - rho)
+    Z = np.where(d > 0, dome(np.maximum(d, 0), .009, .0065), 0) + np.where(rho < .017, .006 * np.sqrt(np.maximum(0, 1 - (rho / .017) ** 2)), 0)
+    Z = Z.astype(np.float32)
+    c, r, m, s, o = tinned(C, Z, worn(C, Z), seed=4)
+    g = ramp(-d, -.0004, .0010)
+    t = C.read("stain", .8, (1,), (.2, .4))[..., 0]
+    red = mix(t, V(.085, .012, .009), V(.190, .028, .017))
+    keep(name, (mix(g, c, red).astype(np.float32), np.clip(r + (.66 - r) * g, 0, 1), m * (1 - g), s, o), (w, w))
+
+
 def draw(where, names=()):
     base.make()
     for n, f in SETS[where].items():
