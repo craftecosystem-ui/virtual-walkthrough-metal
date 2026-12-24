@@ -3,7 +3,7 @@ import math
 import numpy as np
 
 from form import Wall
-from paint import V, Area, black, flat, mix, ring, save, smooth
+from paint import V, Area, black, wide, flat, mix, ring, save, smooth
 from parts import TAU
 
 F = Wall("copper", cap=6.5)
@@ -63,23 +63,28 @@ def sheet(a, s, r, m, f):
     c = mix(c, BROWN, smooth(.44, .64, way) * .85)
     c = mix(c, VIOLET, smooth(.62, .80, way) * .92)
     c = mix(c, DARK, smooth(.80, .97, way) * .70)
-    c = c * (.80 + .36 * own)[..., None]
-    old = smooth(.50, .95, m[..., 1] * .6 + f[..., 1] * .4)
-    c = mix(c, DARK, old * .62)
+    c = c * (.93 + .12 * own)[..., None]
+    old = smooth(.52, .98, m[..., 1] * .72 + f[..., 1] * .28)
+    c = mix(c, DARK, old * .45)
     rough = .19 + .13 * own + .16 * old + .05 * f[..., 0]
-    seam = 1 - smooth(.004, .020, gap)
-    c = mix(c, DARK, seam * .55)
-    rough = rough + .14 * seam
+    seam = 1 - smooth(.0, .016, gap)
+    c = mix(c, DARK, seam * .10 * (.3 + old))
+    rough = rough + .05 * seam
     first = smooth(CENTRE - .04, CENTRE + .02, s)
     bright = np.maximum(line * smooth(.006, .024, gap), first)
     c = mix(c, V(.985, .70, .56), bright * .92)
     rough = rough + (.105 - rough) * bright * .9
-    runs = np.clip(fold(a * 3, s * .12, 8) * .9 + .35, 0, 1) ** 2
-    wet = np.maximum((1 - smooth(.05, .42, s - .25 * runs)), runs * (1 - smooth(.5, 2.3, s)) * .85)
-    wet = smooth(.42, .72, wet * (.55 + .6 * m[..., 1]) + .28 * seam * wet) * (1 - bright)
-    c = mix(c, GREEN * V(1, 1, 1), wet * .88)
+    runs = np.clip(m[..., 2] * 1.7 - .55, 0, 1)
+    low = np.exp(-s / (.16 + 1.15 * runs))
+    wet = smooth(.46, .66, low * (.42 + .75 * f[..., 1]) + .16 * seam * low) * (.55 + .45 * f[..., 0]) * (1 - bright)
+    c = mix(c, mix(GREEN * .55, V(.20, .44, .36), f[..., 0]), wet * .80)
     rough = rough + (.72 - rough) * wet
-    return c, rough, 1 - .94 * wet, np.stack([sa * (1 - first), sb * (1 - first)], -1)
+    return c, rough, 1 - .85 * wet, np.stack([sa * (1 - first), sb * (1 - first)], -1)
+
+
+def spots(h, w, px, seed=1):
+    f = lambda long, short, b, k: np.clip(wide(h, w, px, long, short, b, seed + k, wrap=True) * .22 + .5, 0, 1)
+    return np.dstack([f(5, .3, 1.0, 0), f(QUARTER, .35, 1.25, 1), np.repeat(np.clip(wide(8, w, px, 3, .18, .8, seed + 2, wrap=True).mean(0, keepdims=True) * .6 + .5, 0, 1), h, 0)]).astype(np.float32)
 
 
 def wall(t, n=4096):
@@ -87,8 +92,7 @@ def wall(t, n=4096):
     h = int(round((V1 - V0) / px))
     A = Area(n, h, px)
     out = [np.empty((h, n, 3), np.float32), np.empty((h, n), np.float32), np.empty((h, n), np.float32), np.empty((h, n, 2), np.float32)]
-    tile = QUARTER / 3
-    m, f = A.stain(tile), A.stain(tile / 6, 0, (.3, .6))
+    m, f = spots(h, n, px), A.stain(QUARTER / 11, 0, (.3, .6))
     a = F.angle((np.arange(n) + .5) * px / F.ref)
     for i in range(0, h, 256):
         v = V0 + (np.arange(i, min(h, i + 256)) + .5) * px
@@ -106,7 +110,7 @@ def cap(t, n=4096):
     size = 2 * CAP
     px = size / n
     A = Area(n, n, px)
-    m, f = A.stain(QUARTER / 3), A.stain(QUARTER / 18, 0, (.3, .6))
+    m, f = spots(n, n, px, 11), A.stain(QUARTER / 11, 0, (.3, .6))
     c, rough, metal, sl = np.empty((n, n, 3), np.float32), np.empty((n, n), np.float32), np.empty((n, n), np.float32), np.empty((n, n, 2), np.float32)
     x = (np.arange(n) + .5) * px - CAP
     for i in range(0, n, 256):
@@ -138,8 +142,9 @@ def floor(t, n=3072):
     dx, dy = (x - j - .5) / k * TAU / 4 * q, q - (i + .5) * row
     d = np.hypot(dx, dy)
     dent = 1 - smooth(.045, .062, d)
-    turn = np.mod((i * .20 - j) , np.maximum(np.round(k / 3), 3))
-    line = (turn < 1) * (q > 1.7)
+    third = TAU / 12
+    to = np.mod(1.15 * np.log(np.maximum((i + .5) * row, .1) / 1.6), third)
+    line = sum((j == np.mod(np.floor((to + e * third) / (TAU / 4) * k), k)) * 1.0 for e in range(3)) * (q > 1.62)
     c = mix(V(.020, .015, .013), V(.050, .032, .025), m[..., 1])
     c = mix(c, V(.115, .058, .040), dent * .55)
     c = mix(c, V(.90, .50, .37), dent * line)
