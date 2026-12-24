@@ -203,11 +203,11 @@ class Relief:
     def out(self):
         return edt(~self.on).astype(np.float32) * self.px
 
-    def finish(self, seed=1, groove=.007, mat=.0024, pitch=.026):
+    def finish(self, seed=1, groove=.007, mat=.0015, pitch=.0165, plain=.95):
         d = self.out()
         H = gaussian_filter(self.H, .55)
         H -= groove * np.exp(-(d / .016) ** 2)
-        if self.px < pitch / 3:
+        if self.px < pitch / 3.2:
             rng = np.random.default_rng(seed)
             y, x = np.mgrid[0:self.ny, 0:self.nx].astype(np.float32) * self.px
             j = np.floor(y / (pitch * .87)).astype(int)
@@ -215,7 +215,7 @@ class Relief:
             i = np.floor(u).astype(int)
             J = rng.uniform(-.17, .17, (2, 64, 97)).astype(np.float32)
             r = np.hypot((u - i - .5 + J[0][j % 64, i % 97]) * pitch, (y / (pitch * .87) - j - .5 + J[1][j % 64, i % 97]) * pitch * .87)
-            H -= np.where(d > .012, mat * np.exp(-((r - pitch * .30) / (pitch * .12)) ** 2), 0)
+            H -= np.where((d > .012) & (y > plain), mat * np.exp(-((r - pitch * .30) / (pitch * .12)) ** 2), 0)
         return H, d
 
 

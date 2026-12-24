@@ -51,7 +51,7 @@ def edges(A, x, y, cloud):
     """air comes in at the slits and at the lip: only there the silver takes colour"""
     side = np.minimum(x, WIDE - x)
     e = np.exp(-np.maximum(side - .28, 0) / .30) * smooth(.9, 1.6, y) * smooth(8.9, 7.8, y)
-    low = np.exp(-y / .22)
+    low = .45 * np.exp(-y / .16)
     return np.clip(np.maximum(e, low * .8) * (.62 + .34 * cloud), 0, .95)
 
 
@@ -107,7 +107,7 @@ def tiles(t):
     # planished sheet of the crown and of the reveals
     A = Area(n, n, 2.4 / n)
     a, b = A.stain(2.4, 0, (.2, .1)), A.stain(.8, 0, (.6, .3))
-    save(ME, "sheet", mix(WHITE, GREY, np.clip(.04 + .18 * a[..., 1] * b[..., 0], 0, 1)), .115 + .055 * a[..., 0] + .03 * b[..., 0], 1, A.slope("beat", 2.4, 1.05) + A.slope("rub", .8, .5), (2.4, 2.4), t)
+    save(ME, "sheet", mix(WHITE, GREY, np.clip(.04 + .18 * a[..., 1] * b[..., 0], 0, 1)), .115 + .055 * a[..., 0] + .03 * b[..., 0], 1, A.slope("beat", 2.4, .62) + A.slope("rub", .8, .5), (2.4, 2.4), t)
     # pitch: black, poured, a little wavy, scratched where people walk
     A = Area(n, n, 3.6 / n)
     a, b = A.stain(3.6, 0, (.2, .1)), A.stain(1.2, 0, (.1, .8))
@@ -265,6 +265,25 @@ def slits():
         tube(q, "slitrim", "ring", inner - axis * .018, .046, 8, up=axis, closed=True, flat=.8)
 
 
+def outer():
+    """the outside for the far list, with the same slits, so that one sees through from the bells beside"""
+    for m in (q.p, q.m):
+        m.pop(("outer", "sheet"))
+    y = heights()
+    y = np.unique(np.r_[F.lip + .12, y[y > F.lip + .12], np.linspace(F.y1, F.lip + F.high, 24)])
+    for k in range(4):
+        a0 = k * TAU / 4
+        w = half(y) / np.maximum(F.r_out(y) * .9, .02)
+        A = (a0 + w)[:, None] + (TAU / 4 - 2 * w)[:, None] * np.linspace(0, 1, 25)[None]
+        Y = np.repeat(y[:, None], 25, 1)
+        P = F.point(A, F.r_out(Y), Y)
+        N = normals(P)
+        o = P - np.array([C[0], 0, C[2]])
+        o[..., 1] = 1.0
+        N *= -1.0 if np.einsum("ijk,ijk->ij", N, o).sum() < 0 else 1.0
+        q.add("outer", "sheet", P, N, np.stack([(F.along(A) - F.along(np.array(a0))) * 9.0, F.s(np.minimum(Y, F.lip + F.high))], -1), faces(*P.shape[:2]), only="far")
+
+
 def seams():
     """the sheets are joined where the slits end: a rolled wire over every joint"""
     for k in range(4):
@@ -360,13 +379,13 @@ def stands():
         w = WORKS[ME].get(spot)
         to = math.atan2(s["x"] - C[0], -(s["z"] - C[2])) if spot > 1 else H.az
         if spot == 1:
-            stand(q, s["x"], s["z"], .40, .72, 0, LEAF, (), H.az, "dark", "ring", "dark", 72, y0=.28)
+            stand(q, s["x"], s["z"], .40, .72, 0, LEAF, (), H.az, "dark", "ring", "pitch", 72, y0=.28)
             tops[1] = 1.0
             H.light("work", "SPOT", H.at(.8, .55, BALL - .95), 48, (1, .95, .88), size=.05, to=(s["x"], 1.15, s["z"]), wide=13, blend=.6)
             continue
         h = high(w) if w else 1.06
         R = min(.43, max(.205, .5 * math.hypot(w["width"], w["depth"]) * 1.08 + .05)) if w else .24
-        stand(q, s["x"], s["z"], R, h, FORMS[spot], LEAF, (), to, "dark", "ring", "dark", 56)
+        stand(q, s["x"], s["z"], R, h, FORMS[spot], LEAF, (), to, "dark", "ring", "pitch", 56)
         tops[spot] = h
         if w and w["height"] < .7:
             p = arm(q, (s["x"], h, s["z"]), R * .84, to, w["height"] + .28, "ring", "lampglow")
@@ -384,6 +403,7 @@ def shapes():
     slits()
     seams()
     H.lip("sheet", "ring")
+    outer()
     pellet()
     floors()
     lamps()

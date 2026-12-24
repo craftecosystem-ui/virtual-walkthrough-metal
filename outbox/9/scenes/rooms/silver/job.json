@@ -30,14 +30,40 @@
       "az": 72,
       "pitch": 15,
       "fov": 92,
+      "samples": 64,
+      "size": [
+        1600,
+        900
+      ]
+    },
+    {
+      "name": "silver-lip",
+      "from": [
+        157.5,
+        8.6
+      ],
+      "az": 157.5,
+      "pitch": 33,
+      "fov": 70,
+      "samples": 64
+    },
+    {
+      "name": "silver-up",
+      "from": [
+        20,
+        5.0
+      ],
+      "az": 200,
+      "pitch": 58,
+      "fov": 95,
       "samples": 64
     },
     {
       "name": "silver-work",
       "eye": [
-        37.0,
+        36.6,
         1.62,
-        20.2
+        20.7
       ],
       "at": [
         37.1364,
@@ -45,28 +71,6 @@
         22.3002
       ],
       "fov": 62,
-      "samples": 64
-    },
-    {
-      "name": "silver-back",
-      "from": [
-        112.5,
-        5.2
-      ],
-      "az": 292.5,
-      "pitch": 24,
-      "fov": 98,
-      "samples": 64
-    },
-    {
-      "name": "silver-fence",
-      "from": [
-        157.5,
-        9.6
-      ],
-      "az": 150,
-      "pitch": 2,
-      "fov": 72,
       "samples": 64
     }
   ]
