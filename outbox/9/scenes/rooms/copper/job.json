@@ -3,11 +3,11 @@
   "web": true,
   "samples": 28,
   "seconds": 200,
-  "exposure": 0.3,
+  "exposure": 0.55,
   "shots": [
     {"name": "door", "from": [66, 11.6], "az": 246, "pitch": 14, "fov": 88},
     {"name": "middle-up", "from": [66, 2.6], "az": 246, "pitch": 74, "fov": 96},
-    {"name": "wall-near", "from": [280, 9.3], "az": 280, "pitch": 28, "fov": 60},
+    {"name": "wall-near", "from": [280, 9.3], "az": 280, "pitch": 36, "fov": 60},
     {"name": "work", "eye": [-20.6, 1.55, 38.3], "at": [-18.2554, 1.45, 39.5505], "fov": 60}
   ]
 }

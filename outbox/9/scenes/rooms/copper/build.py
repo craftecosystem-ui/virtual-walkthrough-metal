@@ -71,7 +71,7 @@ def lamps():
         p = H.at(a, 10.72)
         turned(q, "bowls", "ring", curve([(.05, .0), (.13, .02), (.19, .075), (.205, .135), (.198, .137), (.18, .080), (.12, .032), (0, .024)], 3), p, 28)
         turned(q, "bowls", "lampglow", [(.125, .040), (0, .042)], p, 20)
-        H.light("bowl", "SPOT", p + [0, .15, 0], 120, (1, .86, .72), size=.11, to=H.at(a, 9.6, 6.5), wide=110, blend=.9)
+        H.light("bowl", "SPOT", p + [0, .15, 0], 300, (1, .88, .76), size=.11, to=H.at(a, 9.6, 6.5), wide=110, blend=.9)
         if i % 2:
             H.flames.append(cup(q, *(H.at(a, 9.98)[[0]]), .003, H.at(a, 9.98)[2], "ring", 1.1))
 
@@ -101,6 +101,11 @@ def steps():
         ball = np.array([(0, -.07), (.035, -.06), (.06, -.03), (.07, 0), (.06, .03), (.035, .06), (0, .07)])
         turned(q, "steps", "lampglow", ball, (C[0], h + p[-1, 1] + .10, C[2]), 20)
         H.light("steps", "POINT", (C[0], h + p[-1, 1] + .10, C[2]), (70, 90, 120, 190)[k], (1, .84, .66), size=.07, dark=True)
+    for k in range(4):
+        p = H.at(TAU * (k + .5) / 4, 1.22, .14)
+        turned(q, "bowls", "ring", curve([(.03, 0), (.075, .015), (.10, .05), (.094, .052), (.07, .020), (0, .014)], 3), p, 24)
+        turned(q, "bowls", "lampglow", [(.062, .022), (0, .023)], p, 16)
+        H.light("sheet", "SPOT", p + [0, .08, 0], 70, (1, .90, .78), size=.05, to=(C[0], 5.4, C[2]), wide=34, blend=.8)
     a, b = 10.6, F.lip + F.high - .48
     tube(q, "wires", "iron", np.array([[C[0], a, C[2]], [C[0], b, C[2]]]), .012, 8)
     H.light("under", "SPOT", (C[0], 4.95, C[2]), 420, (1, .88, .72), size=.10, to=(C[0], 1.2, C[2]), wide=46, blend=.8, dark=True)
