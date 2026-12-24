@@ -8,21 +8,28 @@ import numpy as np
 import layout
 from layout import *
 from form import BELLS
-from shape import Parts
+from shape import Parts, place, polar
 import level
 import machines
+import movers
 import places
 import web
 
 ME = "fire"
 STILL = ("floor", "pit", "kerb", "wall", "dado", "string", "partition", "doorway", "girder", "vault", "ringgirder", "furnace", "runner", "melt", "bed", "sky", "slit")
-SMALL = ("tools", "punch", "wire", "wax", "thread", "coin", "chain", "ware", "bidri", "balance", "worn", "rack", "drawbench", "raising", "work", "coals", "forgefire", "basket", "ingot", "grating", "benchlamp", "crucible", "tools", "furnacetools")
+SMALL = ("litter", "helve", "hurst", "drum", "lathe", "lid", "pulley", "belt", "tools", "punch", "wire", "wax", "thread", "coin", "chain", "ware", "bidri", "balance", "worn", "rack", "drawbench", "raising", "work", "coals", "forgefire", "basket", "ingot", "grating", "benchlamp", "crucible", "tools", "furnacetools")
 
 
 def cool(lights):
     from shape import polar
     s = SLIT
     lights.append(dict(name="sky", kind="AREA", at=polar(s["az"], 23.2, 6.15).tolist(), to=polar(204, 17.9, 0).tolist(), power=8000, colour=(.62, .80, 1.0), size=(1.05, 1.9), spread=34))
+
+
+def windows(lights):
+    """Weak cool light from three small high openings, so that girders, shafts and belts can be read."""
+    for g in SKYLIGHTS:
+        lights.append(dict(name="window", kind="AREA", at=polar(g, OUTER - .06, 6.0).tolist(), to=polar(g, 6, 5.2).tolist(), power=900, colour=(.62, .80, 1.0), size=(1.0, .95), spread=165))
 
 
 def pit_lamp(lights):
@@ -51,7 +58,13 @@ def main(skins=True):
     level.build(q, lights)
     tops = places.build(q, lights)
     machines.build(q)
+    moves = movers.build(q)
+    for part, work, at in places.MOVES:
+        w = next(v for v in PLAY if v["name"] == work)
+        to = place(Parts(), Parts(), w["az"], w["r"])
+        moves.append(dict(part=part, kind="stretch", at=to(at).round(4).tolist(), axis=[0, 1, 0], period=3.2, low=.35, ease="sway"))
     cool(lights)
+    windows(lights)
     pit_lamp(lights)
     if PROBE:
         probe(q, lights)
@@ -61,9 +74,9 @@ def main(skins=True):
     q.save(out)
     print("shapes", round(time.time() - t, 1), "s")
     keep = [(n, .0004) for n in STILL] + [(n, .0015) for n in SMALL]
-    done = web.export(ME, q, keep, [(n, .06) for n in STILL] + [("bench", .03), ("stand", .03)], [("floor", 26), ("sky", 2), ("vault", 14), ("girder", 14), ("brace", 14), ("ringgirder", 14), ("bed", 10), ("coals", 6), ("tools", 12), ("chain", 4), ("grating", 8), ("rail", 14), ("wire", 6), ("wax", 14)], size=4096, skip_far=SMALL + ("lantern", "rail", "holes", "coins", "strickle", "stake", "pitch", "plate", "soil", "seat", "slag", "brace", "flask", "heap", "bank", "basket", "hood-", "benchlamp", "rail", "trough", "wind", "threadcore", "threadmould", "shelf", "bed-of", "balance", "chest", "string", "furnaceiron", "bellows", "cope", "mould", "muffle", "oven", "wall-ring", "doorway-ring", "furnace-ring", "anvil", "stump"), turn=30, turn_far=180)
+    done = web.export(ME, q, keep, [(n, .06) for n in STILL] + [("bench", .03), ("stand", .03)], [("floor", 26), ("sky", 2), ("vault", 14), ("girder", 14), ("brace", 14), ("ringgirder", 14), ("bed", 10), ("coals", 6), ("tools", 12), ("chain", 4), ("grating", 8), ("rail", 14), ("wire", 6), ("wax", 14)], size=4096, skip_far=SMALL + ("lantern", "rail", "holes", "coins", "strickle", "stake", "pitch", "plate", "soil", "seat", "slag", "shafthang", "shaft", "fly", "hammeranvil", "brace", "flask", "heap", "bank", "basket", "hood-", "benchlamp", "rail", "trough", "wind", "threadcore", "threadmould", "shelf", "bed-of", "balance", "chest", "string", "furnaceiron", "bellows", "cope", "mould", "muffle", "oven", "wall-ring", "doorway-ring", "furnace-ring", "anvil", "stump"), turn=30, turn_far=180)
     works = [dict(id=m["id"], x=m["x"], y=F + tops[m["id"]], z=m["z"], size=[.42, .5, .42], turn=0) for m in MAKING]
-    info = dict(centre=[0, 0], lights=clean, lamps=[], works=works, tops=tops, ghosts=["lampglass", "skylight"])
+    info = dict(centre=[0, 0], lights=clean, lamps=[], works=works, tops=tops, motion=moves, skins=sorted({k for _, k in q.p}), ghosts=["lampglass", "skylight"])
     (out / "info.json").write_text(json.dumps(info, indent=1), encoding="utf-8")
     print(len(clean), "lamps", sum(l["power"] for l in clean), "W;", {k: len(v[5]) for k, v in done["room"].items()})
     if skins:

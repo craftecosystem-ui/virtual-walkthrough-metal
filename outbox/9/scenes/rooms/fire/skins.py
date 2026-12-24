@@ -10,9 +10,9 @@ from paint import F0, V, flat, mix, save, smooth
 from tiles import cloud, dents
 
 ME = "fire"
-# The bed that one sees gives 10 % of the red light that goes up; the lamp over it gives the rest (reckon.py, build.pit_lamp)
-BED = (1.0, .235, .032)
-BED_RED = 3.704 * .10
+# The bed that one sees gives 5 % of the red light that goes up; the lamp over it gives the rest (reckon.py, build.pit_lamp)
+BED = (1.0, .215, .025)
+BED_RED = 3.704 * .05
 lin = lambda *c: V(*[(v / 255 / 12.92) if v / 255 < .04045 else ((v / 255 + .055) / 1.055) ** 2.4 for v in c])
 wrap = lambda a, s: gaussian_filter(a, s, mode="wrap")
 
@@ -23,8 +23,8 @@ def slope(h, px, py=None):
     return np.stack([gx, gy], -1).astype(np.float32)
 
 
-def bricks(t, name, wide=2.0, n=2048, long=.25, tall=.0833, joint=.010, tones=(), mortar=(120, 104, 88), soot=0.0, worn=.5, seed=1, glaze=0.0):
-    """Hand-made bricks in running bond with headers every fourth course: none like its neighbour."""
+def bricks(t, name, wide=2.0, n=2048, long=.25, tall=.0833, joint=.010, tones=(), mortar=(120, 104, 88), soot=0.0, worn=.5, seed=1, glaze=0.0, rise=None, plume=0.0, light=1.0):
+    """Hand-made bricks in running bond with headers every fourth course: none like its neighbour. Some are chipped, some flaked over their whole face, a few were put in later and are cleaner. `rise` (from, to) in metres: soot thickens upwards; `plume`: soot of a fire that stands under the middle of the tile."""
     rng = np.random.default_rng(seed)
     px = wide / n
     rows, y = round(wide / tall), (np.arange(n) + .5) * px
@@ -40,20 +40,34 @@ def bricks(t, name, wide=2.0, n=2048, long=.25, tall=.0833, joint=.010, tones=()
     u, v = (k / L % 1) * L, ((Y + wob) / tall % 1) * tall
     ident = (r * 131 + c * 17 + head * 7) % 4096
     a, b, tilt = rng.random(4096)[ident], rng.random(4096)[ident], rng.normal(0, .022, (4096, 2))[ident]
-    d = np.minimum(np.minimum(u, L - u), np.minimum(v, tall - v)) - joint / 2 - (mid - .5) * .004 - (b > .86) * np.maximum(0, (fine - .55)) * .05
+    d = np.minimum(np.minimum(u, L - u), np.minimum(v, tall - v)) - joint * (.38 + .5 * cloud(n, 1.3, seed + 6, 3)) - (mid - .5) * .005 - (b > .86) * np.maximum(0, (fine - .55)) * .05
     face = smooth(0, .006, d)
     h = face * (.007 + .003 * (a - .5)) + face * ((u - L / 2) * tilt[..., 0] + (v - tall / 2) * tilt[..., 1]) + .0012 * (fine - .5) + .0022 * (mid - .5)
     pit = smooth(.80, .93, cloud(n, .9, seed + 5, 20, 220))
     h -= pit * .0022 * face
+    old = smooth(.56, .74, cloud(n, 1.5, seed + 7, 3)) * smooth(.25, .5, b)
+    crumb = cloud(n, .9, seed + 8, 14)
+    h -= old * face * (.0035 + .004 * crumb)
+    lost = smooth(.80, .90, cloud(n, 1.3, seed + 9, 6)) * (1 - face)
+    h -= lost * .006
     T = np.array([lin(*q) for q in tones])
     f = a * (len(T) - 1)
     i = np.minimum(f.astype(int), len(T) - 2)
     col = T[i] + (T[i + 1] - T[i]) * (f - i)[..., None]
     col = col * (.78 + .44 * mid)[..., None] * (1 - .35 * pit)[..., None]
-    burnt = (b < .13)[..., None]
+    col = mix(col, col * 1.25 + .02, old * (.4 + .5 * crumb))
+    new = (b > .955)[..., None]
+    col = np.where(new, col * .55 + lin(150, 96, 74) * .45, col)
+    burnt = (b < .16)[..., None]
     col = np.where(burnt, col * .45 + lin(46, 42, 48) * .35, col)
-    col = mix(lin(*mortar) * (.7 + .5 * fine)[..., None], col, face)
-    s = np.clip(soot + .55 * (big - .5) * (soot > 0), 0, .93)
+    col = mix(lin(*mortar) * ((.7 + .5 * fine) * (1 - .6 * lost))[..., None], col, face)
+    s = soot + .75 * (big - .5) * (soot > 0) + .16 * (mid - .5) - .22 * (b > .955)
+    if rise:
+        s = s + (.98 - soot) * smooth(*rise, Y + .5 * (big - .5)) ** .8
+    if plume:
+        away = np.abs(X - wide / 2 + .35 * (big - .5) + .10 * (mid - .5)) / (.34 + .30 * Y)
+        s = s + plume * np.exp(-away ** 2) * smooth(-.1, .5, Y)
+    s = np.clip(s, 0, .95)
     col = mix(col, V(.012, .0105, .0095) * (.8 + .5 * mid)[..., None], s)
     rough = np.clip(.86 - .10 * a * face + .06 * (fine - .5) - glaze * smooth(.5, .8, big) * .5 - .16 * s, .25, .97)
     save(ME, name, col.astype(np.float32), rough, 0, slope(wrap(h, .7), px), wide, t)
@@ -162,6 +176,13 @@ def sand(t, n=2048, tile=2.5):
     col = mix(lin(98, 82, 64), lin(142, 122, 95), mid)
     col = mix(col, lin(58, 47, 38), smooth(.35, .9, 1 - big) * .75)
     col = col * (.8 + .4 * fine)[..., None] * (1 - .25 * tread)[..., None]
+    dust = smooth(.50, .80, cloud(n, 1.4, 84, 2)) * (.55 + .45 * mid)
+    col = mix(col, V(.016, .015, .015), dust * .82)
+    grit = smooth(.80, .86, cloud(n, .3, 85, 60, 330))
+    scale = smooth(.86, .90, cloud(n, .5, 86, 40, 160)) * smooth(.35, .65, cloud(n, 1.4, 87, 2))
+    col = mix(col, V(.020, .019, .020), grit * .7)
+    col = mix(col, V(.10, .105, .12), scale * .85)
+    h += .0016 * grit + .0018 * scale
     save(ME, "sand", col, .93 - .05 * fine, 0, slope(wrap(h, .8), px), tile, t)
 
 
@@ -201,14 +222,40 @@ def ember(t, n=2048, tile=3.0):
     a = np.where((small > .5)[..., None], tb[ib], ta[ia])
     lump = smooth(0, 1, gap / wide)
     h = wide * .6 * np.sqrt(lump) + .012 * a[..., 0] + .004 * (mid - .5) + .0012 * (fine - .5)
-    heat = np.clip(.75 * smooth(.30, .85, big) + .55 * (a[..., 1] - .45), 0, 1)
-    face = heat ** 1.7 * (.40 + .60 * mid) * (1 - .45 * lump)
-    crack = smooth(.93, 1, 1 - np.abs(cloud(n, 1.0, 110, 12) - .5) * 2) * heat * lump * .5
-    deep = smooth(.25, 0, gap / wide) * smooth(.15, .6, heat) * .55 * mid
-    hot = np.clip(np.maximum(np.maximum(face, crack), deep), 0, 1) ** 1.35
-    ash = smooth(.35, .75, .6 * mid + .4 * a[..., 2]) * smooth(.1, .5, lump) * (1 - smooth(.10, .45, hot))
-    col = mix(V(.014, .013, .013), V(.27, .26, .25), ash * .8) * (.75 + .5 * fine)[..., None]
-    save(ME, "ember", col, .85, 0, slope(wrap(h, 1), px), tile, t, glow=(hot, V(*BED) * (BED_RED / float(hot.mean()))))
+    patch = smooth(.52, .92, big * .8 + mid * .2)
+    heat = np.clip(patch + .55 * (a[..., 1] - .72), 0, 1)
+    face = .55 * heat ** 2.2 * (.25 + .75 * mid) * (1 - .5 * lump)
+    crack = smooth(.94, 1, 1 - np.abs(cloud(n, 1.0, 110, 12) - .5) * 2) * smooth(.15, .7, heat) * lump * .5
+    deep = smooth(.30, 0, gap / wide) * (.05 + .95 * smooth(.02, .55, heat + .25 * (mid - .5))) * (.25 + .75 * mid)
+    hot = np.clip(np.maximum(np.maximum(face, crack), deep), 0, 1) ** 1.5
+    ash = smooth(.22, .62, .55 * mid + .45 * a[..., 2]) * smooth(.12, .6, lump) * (1 - smooth(.08, .35, hot))
+    col = mix(V(.012, .0115, .012), V(.165, .160, .158), ash * .85) * (.7 + .6 * fine)[..., None]
+    save(ME, "ember", col, .96, 0, slope(wrap(h, 1), px), tile, t, glow=(hot, V(*BED) * (BED_RED / float(hot.mean()))))
+
+
+def flames(t, n=1024):
+    """What stands in the mouth of a fire: coals below, flame over them, orange to yellow, white in one spot only, soot above. One picture for one mouth, not a tile."""
+    y, x = np.meshgrid((np.arange(n) + .5) / n, (np.arange(n) + .5) / n, indexing="ij")
+    d, i, tag = cells(n, 1.0, 210, 201)
+    gap = d[..., 1] - d[..., 0]
+    mid, big = cloud(n, 1.2, 204, 4), cloud(n, 1.5, 205, 2)
+    # noise pulled long upwards: tongues
+    f = np.fft.fftfreq(n) * n
+    r = np.hypot(f[:, None] * 3.2, np.fft.rfftfreq(n)[None] * n)
+    w = np.where(r >= 4, 1 / np.maximum(r, 1) ** 1.6, 0)
+    g = np.fft.irfft2(np.fft.rfft2(np.random.default_rng(206).standard_normal((n, n))) * w, (n, n))
+    lo, hi = np.percentile(g, [1, 99])
+    tongue = np.clip((g - lo) / (hi - lo), 0, 1)
+    top = .42 + .30 * tongue + .16 * (big - .5) - 1.1 * (x - .5) ** 2
+    bed = .30 + .07 * (big - .5)
+    coal = smooth(bed + .02, bed - .02, y + .05 * tag[i][..., 0])
+    hc = np.clip(.10 + .55 * smooth(.030, .002, gap) + .45 * smooth(.5, .95, tag[i][..., 1]) * mid, 0, 1)
+    hc = hc * (.55 + .45 * smooth(.45, .05, np.abs(x - .5)))
+    fl = smooth(top, top - .34, y) * smooth(bed - .10, bed + .05, y) * (.35 + .65 * tongue)
+    core = np.exp(-(((x - .46) / .13) ** 2 + ((y - bed - .05) / .07) ** 2))
+    hot = np.maximum(hc * coal * .55, fl * .50 * (1 - coal)) + .45 * core * (.6 + .4 * tongue)
+    hot = np.clip(hot + .012, 0, 1)
+    save(ME, "flames", mix(V(.02, .017, .015), V(.05, .045, .04), mid), .95, 0, np.zeros((n, n, 2), np.float32), 1.0, t, glow=(hot ** 1.25, V(1.0, .40, .085) * 9))
 
 
 def molten(t, n=1024, tile=1.2):
@@ -296,8 +343,13 @@ def cloth(t, n=512, tile=.5):
 def all_skins():
     t = {}
     red = [(92, 50, 39), (116, 62, 46), (134, 78, 58), (102, 56, 45), (146, 94, 72), (78, 48, 43)]
-    bricks(t, "brick", tones=red, soot=.40, seed=1)
-    bricks(t, "sootbrick", tones=[(92, 56, 44), (112, 68, 50), (80, 52, 44), (104, 66, 52)], mortar=(84, 76, 68), soot=.55, seed=11)
+    bricks(t, "brick", tones=red, soot=.48, seed=1)
+    bricks(t, "brickb", tones=red[1:] + [(98, 78, 68)], soot=.60, seed=41, mortar=(104, 94, 82))
+    # behind a fire: 3.5 m square, its middle stands over the fire
+    bricks(t, "brickfire", wide=3.5, tones=red, soot=.40, seed=61, plume=.75)
+    # under the roof: 4 m wide and high, blackest at the top
+    bricks(t, "sootbrick", wide=4.0, tones=[(92, 58, 47), (110, 70, 55), (80, 54, 47), (104, 68, 56)], mortar=(96, 88, 78), soot=.50, seed=11, rise=(.6, 3.6))
+    bricks(t, "vaultbrick", tones=[(92, 60, 50), (108, 72, 58), (84, 58, 50)], mortar=(90, 82, 74), soot=.68, seed=51)
     bricks(t, "firebrick", tones=[(138, 108, 84), (156, 126, 100), (122, 92, 72), (168, 140, 114), (108, 80, 66)], mortar=(98, 84, 70), soot=.36, seed=21, joint=.007)
     bricks(t, "slagged", wide=1.0, n=1024, tones=[(92, 62, 48), (120, 74, 52), (70, 52, 46)], mortar=(56, 44, 38), soot=.35, seed=27, joint=.007, glaze=.9)
     plates(t)
@@ -318,6 +370,7 @@ def all_skins():
     loam(t, "clay", a=(134, 72, 46), b=(176, 104, 68), seed=95, f=.3)
     loam(t, "wax", a=(92, 46, 14), b=(128, 68, 24), seed=98, f=0)
     ember(t)
+    flames(t)
     molten(t)
     charcoal(t)
     slag(t)
@@ -329,7 +382,19 @@ def all_skins():
     flat(ME, "incandescent", (.3, .15, .05), t, glow=(6.5, 2.1, .36), rough=.8)
     flat(ME, "lampglass", (.4, .3, .2), t, glow=(7, 4.7, 2.5), rough=.4)
     flat(ME, "skylight", (.02, .03, .04), t, glow=(9, 13, 19), rough=.9)
+    alias(t)
     return t
+
+
+def alias(t):
+    """A moving part has its own mesh: its skin is called `skin@part` and uses the pictures of `skin`."""
+    import json
+    from form import BELLS
+    f = BELLS / "skins" / ME / "table.json"
+    names = json.loads((BELLS / "shapes" / ME / "info.json").read_text(encoding="utf-8"))["skins"]
+    t = json.loads(f.read_text(encoding="utf-8"))
+    t.update({k: t[k.split("@")[0]] for k in names if "@" in k})
+    f.write_text(json.dumps(t, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":

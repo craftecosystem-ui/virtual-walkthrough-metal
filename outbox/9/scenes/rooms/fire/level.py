@@ -17,7 +17,7 @@ def arch_line(xa, xb, spring, rise, n=16, p=1.0):
 def arched(q, name, skin, M, x0, x1, y0, y1, hole=None, sill=None, extra=(), n=16, back=None):
     """A wall in x and y with one arched hole. M(x, y, deep) gives places and M.n(x, y) the way it looks."""
     def sheet(X, Y, sk=skin, deep=0.0, tag=name):
-        grid(q, tag, sk, M(X, Y, deep), M.n(X, Y), np.stack([X, Y], -1))
+        grid(q, tag, sk, M(X, Y, deep), M.n(X, Y), np.stack([X + getattr(M, "u", 0), Y + getattr(M, "v", 0) - (4.75 if sk == "sootbrick" else 0)], -1))
     if hole is None:
         xs = np.array(sorted({x0, x1, *extra, *np.linspace(x0, x1, max(2, int(abs(x1 - x0) / .8) + 2)).round(4)}))
         X, Y = np.meshgrid(xs, [y0, y1])
@@ -192,28 +192,28 @@ def lip(q, name, skin, prof, a, b, mid, **k):
 def pit(q):
     r, K = KERB["r0"], KERB
     edges = [(6.5, 173.5), (186.5, 353.5)]
-    band(q, "pit", "firebrick", [(r, 0), (r, BED - .15)], 0, 360, (0, 0))
+    band(q, "pit", "brickb", [(r, 0), (r, BED - .15)], 0, 360, (0, 0))
     for y in (-.08, -.95):
         lip(q, "pit", "blackiron", [(r + .01, y), (r - .035, y), (r - .035, y - .13), (r + .01, y - .13)], 0, 360, (r + .005, y - .065))
     for a, b in edges:
-        band(q, "kerb", "firebrick", [(r, 0), (r, K["high"] - .05)], a, b, (0, .2))
+        band(q, "kerb", "brickb", [(r, 0), (r, K["high"] - .05)], a, b, (0, .2))
         lip(q, "kerb", "blackiron", [(r - .02, K["high"] - .06), (r - .02, K["high"]), (K["r1"] + .02, K["high"]), (K["r1"] + .02, K["high"] - .06)], a, b, (11.03, K["high"] - .05))
         band(q, "kerb", "blackiron", [(r - .02, K["high"] - .06), (r + .01, K["high"] - .06)], a, b, (11, 0))
-        band(q, "kerb", "firebrick", [(K["r1"], 0), (K["r1"], K["high"] - .05)], a, b, (13, .2))
+        band(q, "kerb", "brickb", [(K["r1"], 0), (K["r1"], K["high"] - .05)], a, b, (13, .2))
         for e, s in ((a, -1), (b, 1)):
             t = polar(e, r, 0) - [0, Y0, 0]
             w = np.array([math.cos(math.radians(e)), 0, math.sin(math.radians(e))]) * s
             p = np.array([[polar(e, r, 0), polar(e, K["r1"], 0)], [polar(e, r, K["high"] - .03), polar(e, K["r1"], K["high"] - .03)]])
-            grid(q, "kerb", "firebrick", p, np.broadcast_to(w, p.shape), np.array([[(0, 0), (.22, 0)], [(0, .43), (.22, .43)]]))
+            grid(q, "kerb", "brickb", p, np.broadcast_to(w, p.shape), np.array([[(0, 0), (.22, 0)], [(0, .43), (.22, .43)]]))
         for y, rr in ((1.05, .024), (.86, .012), (.66, .012)):
             g = np.radians(np.linspace(a + .25, b - .25, 85))
             tube(q, "rail", "handiron" if y > 1 else "blackiron", np.stack([11.03 * np.sin(g), np.full(85, Y0 + y), -11.03 * np.cos(g)], 1), rr, 6, up=(0, 1, 0))
-        n = 28
+        n = 26
         for i in range(n + 1):
             p = polar(a + .25 + (b - a - .5) * i / n, 11.03, K["high"])
             big = i in (0, n)
             k = 1.5 if big else 1
-            turned(q, "rail", "blackiron", [(.030 * k, 0), (.030 * k, .02), (.014 * k, .05), (.013 * k, .17), (.022 * k, .195), (.013 * k, .22), (.012 * k, .36), (.021 * k, .395), (.013 * k, .43), (.013 * k, .56), (.032 * k, .592), (.018 * k, .635 if not big else .68), (0, .64 if not big else .70)], tuple(p), 8)
+            turned(q, "rail", "blackiron", [(.030 * k, 0), (.030 * k, .02), (.014 * k, .05), (.013 * k, .18), (.022 * k, .20), (.013 * k, .22), (.013 * k, .56), (.032 * k, .592), (.018 * k, .635 if not big else .68), (0, .64 if not big else .70)], tuple(p), 7)
     for m in (0, 180):
         band(q, "kerb", "handiron", [(r - .02, 0), (r - .02, .012), (K["r1"] + .02, .012)], m - 6.6, m + 6.6, (11, 1))
     rng = np.random.default_rng(3)
@@ -243,6 +243,22 @@ def pit(q):
     turned(q, "root", "blackiron", soft([(2.25, BED - .15), (2.25, BED + .30), (2.02, BED + .42), (1.86, BED + .62), (1.86, -.90), (1.70, -.78), (1.46, -.78)], .04), (0, Y0, 0), 48)
 
 
+FIRES = (20, 40, 60, 100, 140, 240)
+
+
+class Shift:
+    """The same wall with its bricks begun elsewhere, so that no patch comes twice in one view."""
+
+    def __init__(self, M, u, v):
+        self.M, self.u, self.v = M, u, v
+
+    def __call__(self, *a):
+        return self.M(*a)
+
+    def n(self, *a):
+        return self.M.n(*a)
+
+
 def bay(q, c, kind):
     """One bay of ten degrees of the outer wall between two piers."""
     M = Round(c, OUTER)
@@ -254,8 +270,15 @@ def bay(q, c, kind):
         reveal(q, "doorway", "firebrick", M, hole, 0, 0, .85, trim=(.34, .05, "firebrick"), floor=False)
     else:
         hole = (-1.43, 1.43, 3.75, .62)
-        arched(q, "wall", "brick", M, -w, w, 1.0, 4.85, hole, back=(.24, "brick"))
-        reveal(q, "wall", "firebrick", M, hole, 1.0, 0, .24, trim=(.24, .025, "firebrick"), floor=False)
+        arched(q, "wall", "brick" if c % 20 else "brickb", Shift(M, .75 * (c // 10 % 5), .3333 * (c // 10 % 3)), -w, w, 1.0, 4.85, hole)
+        x = np.linspace(-1.43, 1.43, 17)
+        A = arch_line(-1.43, 1.43, 3.75, .62)
+        P = np.stack([M(A[:, 0], np.full(17, 1.0), .24), M(A[:, 0], A[:, 1], .24)])
+        U = np.stack([np.stack([A[:, 0], np.full(17, 0.0)], -1), np.stack([A[:, 0], A[:, 1] - 1.0], -1)])
+        fire = c in FIRES
+        U = U + ([1.75, 0] if fire else [.5 * (c // 10 % 7), .3333 * (c // 10 % 4)])
+        grid(q, "wall-back", "brickfire" if fire else "brick" if c // 10 % 3 else "brickb", P, np.stack([M.n(A[:, 0], 0)] * 2), U)
+        reveal(q, "wall", "brickb", M, hole, 1.0, 0, .24, trim=(.24, .025, "firebrick"), floor=False)
         a, b = c - 5, c + 5
         band(q, "dado", "castplate", [(OUTER - .05, 0), (OUTER - .05, 1.0)], a, b, (0, .5))
         band(q, "dado", "blackiron", [(OUTER - .05, .98), (OUTER - .10, 1.0), (OUTER - .10, 1.05), (OUTER + .25, 1.075)], a, b, (OUTER - .4, 1.6))
@@ -273,19 +296,29 @@ def bay(q, c, kind):
         P = np.array([[g(-.72, 4.8, 1.5), g(.72, 4.8, 1.5)], [g(-.72, 7.6, 1.5), g(.72, 7.6, 1.5)]])
         grid(q, "sky", "skylight", P, np.broadcast_to(M2.n(np.array([0.]), 0)[0], P.shape), np.array([[(0, 0), (1.44, 0)], [(0, 2.8), (1.44, 2.8)]]))
     else:
-        arched(q, "wall", "sootbrick", M, -w, w, 4.8, 8.12)
+        T = Shift(M, .5 * (c // 10 * 3 % 8), 0)
+        if c in SKYLIGHTS:
+            arched(q, "wall", "sootbrick", T, -w, w, 4.8, 8.12, (-.55, .55, 6.05, .50), sill=5.5)
+            reveal(q, "slit", "sootbrick", M, (-.55, .55, 6.05, .50), 5.5, 0, .55, trim=(.18, .03, "firebrick"), floor=True)
+            P = np.stack([M(np.array([-.6, .6]), np.full(2, y), .52) for y in (5.45, 6.6)])
+            grid(q, "sky", "skylight", P, np.stack([M.n(np.array([-.6, .6]), 0)] * 2), np.array([[(0, 0), (1.2, 0)], [(0, 1.15), (1.2, 1.15)]]))
+            g = lambda x, y: M(np.array([x]), np.array([y]), .30)[0]
+            rod(q, "slit", "blackiron", g(0, 5.5), g(0, 6.55), .016)
+            rod(q, "slit", "blackiron", g(-.56, 6.05), g(.56, 6.05), .014)
+        else:
+            arched(q, "wall", "sootbrick", T, -w, w, 4.8, 8.12)
 
 
 def walls(q):
     skip = [g for g in range(0, 360, 10) if FURNACE["a"] - 1 < g < FURNACE["b"] - 1 and False]
     for c in range(0, 360, 10):
         bay(q, c, "door" if c in (0, 180) else "slit" if c == SLIT["az"] else "")
-    band(q, "string", "firebrick", [(OUTER + .02, 4.66), (OUTER - .06, 4.72), (OUTER - .06, 4.79), (OUTER - .13, 4.83), (OUTER - .13, 4.92), (OUTER + .02, 4.98)], 0, 360, (OUTER - 1, 4.82), step=2.5)
+    band(q, "string", "brickb", [(OUTER + .02, 4.66), (OUTER - .06, 4.72), (OUTER - .06, 4.79), (OUTER - .13, 4.83), (OUTER - .13, 4.92), (OUTER + .02, 4.98)], 0, 360, (OUTER - 1, 4.82), step=2.5)
     for g in GIRDERS:
         s = Parts()
-        block(s, "pier", "brick", (-.26, .26), (0, 5.42), (-.12, .24), .015, uv=((g % 7) * .31, 0))
+        block(s, "pier", "brickb" if g % 20 == 5 else "brick", (-.26, .26), (0, 5.42), (-.12, .24), .015, uv=((g % 7) * .375, (g % 4) * .3333))
         block(s, "pier", "blackiron", (-.31, .31), (0, .34), (-.1, .29), .015)
-        block(s, "pier", "firebrick", (-.33, .33), (5.38, 5.62), (-.12, .32), .02)
+        block(s, "pier", "brickb", (-.33, .33), (5.38, 5.62), (-.12, .32), .02)
         place(q, s, g, OUTER)
     for a0, a1 in WALLS:
         ra, rb = DOOR["r"]
@@ -301,7 +334,7 @@ def walls(q):
             for (d0, y0), (d1, y1) in zip(prof[:-1], prof[1:]):
                 Q = np.stack([polar(az, x, y0) + t * d0, polar(az, x, y1) + t * d1])
                 m = unit(t * (y1 - y0) + np.array([0, d0 - d1, 0]))
-                grid(q, "string", "firebrick", Q, np.broadcast_to(m, Q.shape), np.stack([np.repeat(x[None], 2, 0), np.repeat(np.array([[y0], [y0 + math.hypot(d1 - d0, y1 - y0)]]), 5, 1)], -1))
+                grid(q, "string", "brickb", Q, np.broadcast_to(m, Q.shape), np.stack([np.repeat(x[None], 2, 0), np.repeat(np.array([[y0], [y0 + math.hypot(d1 - d0, y1 - y0)]]), 5, 1)], -1))
         # the way through, from one face to the other
         A = np.concatenate([[(ra, 0)], arch_line(*hole, 20), [(rb, 0)]])
         l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(A, axis=0), axis=1))]
@@ -351,8 +384,8 @@ def girders(q):
         t = np.linspace(0, 1, 9)
         c = np.stack([0 * t, 5.05 + 1.78 * np.sin(t * np.pi / 2), .22 + 3.0 * (1 - np.cos(t * np.pi / 2))], -1)
         tube(s, "brace", "blackiron", c, .075, 6, up=(1, 0, 0), flat=1.0)
-        hoop(s, "brace", "blackiron", (0, 6.12, .80), .37, .035, 18, 6, axis=(1, 0, 0))
-        hoop(s, "brace", "blackiron", (0, 6.47, 1.62), .17, .028, 12, 6, axis=(1, 0, 0))
+        hoop(s, "brace", "blackiron", (0, 6.12, .80), .37, .035, 16, 5, axis=(1, 0, 0))
+        hoop(s, "brace", "blackiron", (0, 6.47, 1.62), .17, .028, 12, 4, axis=(1, 0, 0))
         place(q, s, g, OUTER)
     # vaults
     for g in GIRDERS:
@@ -365,13 +398,20 @@ def girders(q):
         P = polar(A, R, Y)
         N = unit(np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0)))
         N *= -np.sign(N[..., 1:2])
-        grid(q, "vault", "sootbrick", P, N, np.stack([R, np.radians(A - g - 5) * R * 1.12], -1))
+        grid(q, "vault", "vaultbrick", P, N, np.stack([R + g * .037, np.radians(A - g - 5) * R * 1.12], -1))
     r = KERB["r0"] - .06
     band(q, "ringgirder", "ironweb", [(r, 7.22), (r, 8.24)], 0, 360, (0, 7.7), step=2.5)
     band(q, "ringgirder", "flange", [(r - .14, 7.22), (r + .20, 7.22)], 0, 360, (r, 5), step=2.5)
     lip(q, "ringgirder", "blackiron", [(r - .14, 7.22), (r - .14, 7.265), (r, 7.265)], 0, 360, (r - .01, 7.23), step=2.5)
     lip(q, "ringgirder", "blackiron", [(r, 8.06), (r - .10, 8.06), (r - .10, 8.02), (r, 8.02)], 0, 360, (r - .02, 8.04), step=2.5)
     band(q, "ringgirder", "ironweb", [(r + .20, 7.22), (r + .20, 8.0)], 0, 360, (30, 7.5), step=2.5)
+
+
+def mouth(s, name, a, u, v):
+    """The picture of coals and flame, whole, in the back of a mouth."""
+    a, u, v = (np.asarray(x, float) for x in (a, u, v))
+    P = np.array([[a, a + u], [a + v, a + u + v]])
+    grid(s, name, "flames", P, np.broadcast_to(unit(np.cross(u, v)), P.shape), np.array([[(.004, .004), (.996, .004)], [(.004, .996), (.996, .996)]]))
 
 
 def furnace(q, glow):
@@ -392,32 +432,36 @@ def furnace(q, glow):
     w = 3.36
     hole = (tap - .72, tap + .72, .95, .58)
     F0 = Flat(0)
-    arched(s, "furnace", "firebrick", F0, -w, w, 0, 1.92, hole)
-    reveal(s, "furnace", "firebrick", F0, hole, 0, 0, .85, trim=(.26, .05, "firebrick"), floor=False)
+    arched(s, "furnace", "brickb", F0, -w, w, 0, 1.92, hole)
+    reveal(s, "furnace", "slagged", F0, hole, 0, 0, .85, trim=(.26, .05, "firebrick"), floor=False)
     arched(s, "furnace", "slagged", Flat(-.80), tap - .8, tap + .8, 0, 1.6, (tap - .14, tap + .14, .20, .14))
     plane(s, "taphole", "incandescent", (tap - .16, -.05, -.98), (.32, 0, 0), (0, .45, 0))
     plane(s, "furnace", "loam", (tap - .8, -.10, 0), (1.6, 0, 0), (0, .10, -.85))
     F1 = Flat(-.09)
     door = (1.05, 2.15, 2.72, .30)
-    arched(s, "furnace", "firebrick", F1, -w + .06, w - .06, 1.86, 3.42, door, sill=2.06)
+    arched(s, "furnace", "brickb", F1, -w + .06, w - .06, 1.86, 3.42, door, sill=2.06)
     reveal(s, "furnace", "slagged", F1, door, 2.06, 0, .55, trim=(.22, .04, "firebrick"))
-    plane(s, "fire", "incandescent", (.95, 1.95, -.60), (1.3, 0, 0), (0, 1.2, 0))
-    arched(s, "furnace", "firebrick", Flat(-.18), -w + .12, w - .12, 3.36, FURNACE["high"])
+    mouth(s, "fire", (.98, 2.02, -.60), (1.24, 0, 0), (0, 1.08, 0))
+    H = Heap(29)
+    for i in range(26):
+        H.lump((H.rng.uniform(1.10, 2.1), 2.08 + H.rng.uniform(0, .05), -H.rng.uniform(.12, .52)), H.rng.uniform(.6, 1.2) * np.array([.085, .055, .075]), .3)
+    H.give(s, "coals", "charcoal")
+    arched(s, "furnace", "brickb", Flat(-.18), -w + .12, w - .12, 3.36, FURNACE["high"])
     for k in (-1, 1):
-        plane(s, "furnace", "firebrick", (k * (w if k < 0 else w), 0, 0 if k > 0 else -1.2), (0, 0, -1.2 * k), (0, FURNACE["high"], 0))
+        plane(s, "furnace", "brickb", (k * (w if k < 0 else w), 0, 0 if k > 0 else -1.2), (0, 0, -1.2 * k), (0, FURNACE["high"], 0))
     # shoulders and stack
     W, D, h = w - .12, -.18, FURNACE["high"]
     a, b = 1.35, -.42
     plane_ = [((-W, h, D), (2 * W, 0, 0), (0, .0, 0))]
     P = np.array([[(-W, h, D), (W, h, D)], [(-a, h + .95, b), (a, h + .95, b)]], float)
     n = unit(np.cross(P[0, 1] - P[0, 0], P[1, 0] - P[0, 0]))
-    grid(s, "furnace", "firebrick", P, np.broadcast_to(n, P.shape), np.array([[(-W, 0), (W, 0)], [(-a, .98), (a, .98)]]))
+    grid(s, "furnace", "brickb", P, np.broadcast_to(n, P.shape), np.array([[(-W, 0), (W, 0)], [(-a, .98), (a, .98)]]))
     for k in (-1, 1):
         P = np.array([[(k * W, h, D), (k * W, h, -1.3)], [(k * a, h + .95, b), (k * a, h + .95, -1.3)]], float)
         n = unit(np.cross(P[0, 1] - P[0, 0], P[1, 0] - P[0, 0]))
         n = n * np.sign(n[1])
-        grid(s, "furnace", "firebrick", P, np.broadcast_to(n, P.shape), np.array([[(0, 0), (1.1, 0)], [(0, 2.1), (1.1, 2.1)]]))
-    block(s, "furnace", "firebrick", (-a, a), (h + .85, 8.2), (-1.4, b), .02)
+        grid(s, "furnace", "brickb", P, np.broadcast_to(n, P.shape), np.array([[(0, 0), (1.1, 0)], [(0, 2.1), (1.1, 2.1)]]))
+    block(s, "furnace", "brickb", (-a, a), (h + .85, 8.2), (-1.4, b), .02)
     # iron: bands with wedges, uprights
     for y, z in ((1.88, .02), (3.38, -.07), (4.9, -.16)):
         block(s, "furnaceiron", "blackiron", (-w - .03, w + .03), (y - .07, y + .07), (z - .1, z + .035), .008, under=True)

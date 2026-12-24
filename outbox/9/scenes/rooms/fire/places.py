@@ -6,8 +6,10 @@ import numpy as np
 
 from layout import *
 from shape import *
+from level import mouth
 
 BACK = -(OUTER - 18.6)
+MOVES = []
 
 
 def bench(s, x0, x1, z0, z1, h, skin="wood", leg=.09, shelf=True):
@@ -86,7 +88,7 @@ def basin(s, x, z, w, d, h=.62, turn=0.0):
     t = .10
     q = Parts()
     for x0, x1, z0, z1 in ((-w / 2, w / 2, -d / 2, -d / 2 + t), (-w / 2, w / 2, d / 2 - t, d / 2), (-w / 2, -w / 2 + t, -d / 2 + t, d / 2 - t), (w / 2 - t, w / 2, -d / 2 + t, d / 2 - t)):
-        block(q, "trough", "firebrick", (x0, x1), (0, h), (z0, z1), .012)
+        block(q, "trough", "blackiron", (x0, x1), (0, h), (z0, z1), .012)
     plane(q, "trough", "water", (-w / 2 + t, h - .09, d / 2 - t), (w - 2 * t, 0, 0), (0, 0, -d + 2 * t))
     block(q, "trough", "blackiron", (-w / 2 - .008, w / 2 + .008), (.12, .17), (-d / 2 - .008, d / 2 + .008), .004)
     block(q, "trough", "blackiron", (-w / 2 - .008, w / 2 + .008), (.42, .47), (-d / 2 - .008, d / 2 + .008), .004)
@@ -113,7 +115,9 @@ def bellows(s, at, long=1.7, wide=.95, turn=0.0):
         z = -long / 2 + long * t
         return np.concatenate([np.stack([-w, z], 1), np.array([[0, long / 2 + .10 * k]]), np.stack([w, z], 1)[::-1], [[-w[0], z[0]]]])
 
-    def board(y, tilt, th=.035):
+    M = "@bellows"
+
+    def board(y, tilt, th=.035, mv=""):
         p = outline()
         yy = y + tilt * (p[:, 1] + long / 2) / long
         P = np.stack([np.stack([p[:, 0], yy + d, p[:, 1]], 1) for d in (0, th)])
@@ -121,15 +125,15 @@ def bellows(s, at, long=1.7, wide=.95, turn=0.0):
         n = unit(np.stack([np.gradient(p[:, 1]), 0 * yy, -np.gradient(p[:, 0])], 1))
         n *= np.sign((n * (P[0] - c)).sum(1, keepdims=True)) + 1e-9
         l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
-        grid(q, "bellows", "wood", P, np.stack([n, n]), np.stack([np.stack([l, 0 * l], 1), np.stack([l, 0 * l + th], 1)]))
+        grid(q, "bellows", "wood" + mv, P, np.stack([n, n]), np.stack([np.stack([l, 0 * l], 1), np.stack([l, 0 * l + th], 1)]))
         m = len(p) // 2
         for d, up in ((th, 1), (0, -1)):
             A = np.stack([p[:10], np.concatenate([p[10:19][::-1], p[9:10]])])
             yy2 = y + tilt * (A[..., 1] + long / 2) / long + d
             P2 = np.stack([A[..., 0], yy2, A[..., 1]], -1)
-            grid(q, "bellows", "wood", P2, np.broadcast_to([0., up, 0], P2.shape), A)
+            grid(q, "bellows", "wood" + mv, P2, np.broadcast_to([0., up, 0], P2.shape), A)
 
-    def bag(y0, t0, y1, t1, folds=4):
+    def bag(y0, t0, y1, t1, folds=4, mv=""):
         rows = 2 * folds + 1
         P = []
         for i in range(rows):
@@ -143,12 +147,12 @@ def bellows(s, at, long=1.7, wide=.95, turn=0.0):
         N *= np.sign((N * (P - [0, 1.2, .1])).sum(2).mean())
         l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(outline(), axis=0), axis=1))]
         v = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P[:, 12], axis=0), axis=1))]
-        grid(q, "bellows", "leather", P, N, np.stack([np.repeat(l[None], rows, 0), np.repeat(v[:, None], len(l), 1)], -1))
+        grid(q, "bellows", "leather" + mv, P, N, np.stack([np.repeat(l[None], rows, 0), np.repeat(v[:, None], len(l), 1)], -1))
     board(y0, -.38)
     bag(y0 + .035, -.38, y0 + .06, 0)
     board(y0 + .06, 0)
-    bag(y0 + .095, 0, y0 + .12, .36)
-    board(y0 + .12, .36)
+    bag(y0 + .095, 0, y0 + .12, .36, mv=M)
+    board(y0 + .12, .36, mv=M)
     spun(q, "bellows", "blackiron", [(.075, 0), (.075, .08), (.045, .16), (.032, .62), (.038, .64), (.02, .64)], (0, y0 + .07, -long / 2 + .02), (0, -.10, -1), 10)
     for x in (-wide / 2 - .12, wide / 2 + .12):
         for z in (-.55, .45):
@@ -159,13 +163,15 @@ def bellows(s, at, long=1.7, wide=.95, turn=0.0):
     rod(q, "bellows", "wood", (0, 1.98, -.7), (0, 1.78, 1.25), (.030, .038), 8, ends=True)
     rod(q, "bellows", "blackiron", (0, 1.83, .72), (0, y0 - .24, .82), .008, 5)
     merge(s, q, at, turn)
+    return y0 + .095
 
 
 # ------------------------------------------------------------------ the eight places
 
 def strike(s, L):
     fire = hearth(s, 2.5, 1.15, .80, BACK + .05)
-    bellows(s, (-1.62, 0, BACK + 1.25), 1.5, .8, turn=-62)
+    y = bellows(s, (-1.62, 0, BACK + 1.25), 1.5, .8, turn=-62)
+    MOVES.append(("bellows", "strike", (-1.62, y, BACK + 1.25)))
     # anvil on its block
     turned(s, "anvil", "darkwood", soft([(.36, 0), (.33, .10), (.31, .50), (.31, .53)], .01) if False else [(.36, 0), (.325, .10), (.31, .50), (.29, .52), (0, .52)], n=20)
     for y in (.10, .40):
@@ -237,7 +243,7 @@ def pour(s, L):
     H.give(s, "bank", "loam")
     # melting holes at the wall: three square openings under one stack
     z = BACK + .05
-    block(s, "holes", "firebrick", (-1.62, 1.62), (0, .44), (z, z + 1.05), .02)
+    block(s, "holes", "brickb", (-1.62, 1.62), (0, .44), (z, z + 1.05), .02)
     for i, x in enumerate((-1.0, 0, 1.0)):
         for x0, x1, z0, z1 in ((-.33, .33, .24, .30), (-.33, .33, .78, .84), (-.33, -.27, .30, .78), (.27, .33, .30, .78)):
             block(s, "holes", "blackiron", (x + x0, x + x1), (.43, .50), (z + z0, z + z1), .006)
@@ -245,7 +251,7 @@ def pour(s, L):
             plane(s, "holes", "ember", (x - .28, .452, z + .79), (.56, 0, 0), (0, 0, -.50))
             pot(s, (x, .40, z + .54), .115, .25, glow=True)
         else:
-            block(s, "holes", "firebrick", (x - .29, x + .29), (.46, .56), (z + .28, z + .80), .02)
+            block(s, "holes", "brickb", (x - .29, x + .29), (.46, .56), (z + .28, z + .80), .02)
             hoop(s, "holes", "handiron", (x, .60, z + .54), .06, .011, 10, 5, axis=(0, 0, 1))
     lv = [(-1.45, 2.05, .95), (-1.45, 2.3, .95), (-.62, 4.7, .55), (-.62, 8.05, .55)]
     for (x0, y0, d0), (x1, y1, d1) in zip(lv[:-1], lv[1:]):
@@ -254,7 +260,7 @@ def pour(s, L):
             Q = P[:, i:i + 2]
             m = unit(np.cross(Q[0, 1] - Q[0, 0], Q[1, 0] - Q[0, 0]))
             l0, l1, v = np.linalg.norm(Q[0, 1] - Q[0, 0]) / 2, np.linalg.norm(Q[1, 1] - Q[1, 0]) / 2, math.dist(Q[0].mean(0), Q[1].mean(0))
-            grid(s, "hood", "firebrick", Q, np.broadcast_to(m, Q.shape), np.array([[(-l0, y0), (l0, y0)], [(-l1, y0 + v), (l1, y0 + v)]]))
+            grid(s, "hood", "brickb", Q, np.broadcast_to(m, Q.shape), np.array([[(-l0, y0), (l0, y0)], [(-l1, y0 + v), (l1, y0 + v)]]))
             if y0 < 4:
                 grid(s, "hood", "sootbrick", Q - m * .10, np.broadcast_to(-m, Q.shape), np.array([[(-l0, y0), (l0, y0)], [(-l1, y0 + v), (l1, y0 + v)]]))
     block(s, "hood", "blackiron", (-1.52, 1.52), (1.93, 2.07), (z, z + 1.02), .01, under=True)
@@ -401,7 +407,7 @@ def thread(s, L):
     P = np.array([[(x, yy, z + d) for x, yy in P0] for d in (0, .85)])
     N = np.stack([unit(np.array([[x / 1.15 ** 2, yy / 1.75 ** 2, 0] for x, yy in P0]))] * 2)
     l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.array(P0), axis=0), axis=1))]
-    grid(s, "oven", "firebrick", P, N, np.stack([np.stack([l, 0 * l], 1), np.stack([l, 0 * l + .85], 1)]))
+    grid(s, "oven", "brickb", P, N, np.stack([np.stack([l, 0 * l], 1), np.stack([l, 0 * l + .85], 1)]))
     X = np.linspace(-1.15, 1.15, 25)
     top = 1.75 * np.sqrt(np.maximum(0, 1 - (X / 1.15) ** 2))
     door = lambda x: np.where(np.abs(x) < .36, .50 + .62 * np.sqrt(np.maximum(0, 1 - (x / .36) ** 2)), 0)
@@ -412,10 +418,10 @@ def thread(s, L):
     for sel, lo in ((X <= -.3599, 0 * X), (X >= .3599, 0 * X), (inn, .50 + .62 * np.sqrt(np.maximum(0, 1 - (X / .36) ** 2)))):
         x, a, b = X[sel], lo[sel], np.maximum(top[sel], lo[sel])
         P = np.stack([np.stack([x, a, 0 * x + F], 1), np.stack([x, b, 0 * x + F], 1)])
-        grid(s, "oven", "firebrick", P, np.broadcast_to([0., 0, 1], P.shape), P[..., :2])
+        grid(s, "oven", "brickb", P, np.broadcast_to([0., 0, 1], P.shape), P[..., :2])
     x = X[inn]
     P = np.stack([np.stack([x, 0 * x, 0 * x + F], 1), np.stack([x, 0 * x + .42, 0 * x + F], 1)])
-    grid(s, "oven", "firebrick", P, np.broadcast_to([0., 0, 1], P.shape), P[..., :2])
+    grid(s, "oven", "brickb", P, np.broadcast_to([0., 0, 1], P.shape), P[..., :2])
     plane(s, "oven", "slagged", (-.36, .42, F), (.72, 0, 0), (0, 0, -.5))
     a = np.concatenate([[(-.36, .42)], [(.36 * math.cos(g), .50 + .62 * math.sin(g)) for g in np.linspace(math.pi, 0, 13)], [(.36, .42)]])
     P = np.stack([np.column_stack([a, np.full(len(a), F)]), np.column_stack([a, np.full(len(a), F - .5)])])
@@ -424,7 +430,7 @@ def thread(s, L):
     l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(a, axis=0), axis=1))]
     grid(s, "oven", "slagged", P, np.stack([m, m]), np.stack([np.stack([l, 0 * l], 1), np.stack([l, 0 * l + .5], 1)]))
     plane(s, "oven", "ember", (-.36, .46, F - .10), (.72, 0, 0), (0, .10, -.40))
-    plane(s, "oven", "incandescent", (-.4, .40, F - .47), (.8, 0, 0), (0, .75, 0))
+    mouth(s, "oven", (-.4, .42, F - .47), (.8, 0, 0), (0, .74, 0))
     for i in range(3):
         turned(s, "threadmould", "clay", [(.05, .50), (.075, .56), (.07, .64), (.03, .70), (.036, .73), (.02, .73)], (-.20 + .2 * i, 0, F - .22 - .05 * (i % 2)), 10)
     for i, x in enumerate((-1.45, -1.30, 1.36, 1.52)):
@@ -480,7 +486,7 @@ def silver(s, L):
     turned(s, "bidri", "black", [(0, y + .012), (.11, y + .010), (.135, y + .022), (.133, y + .026), (.11, y + .015)], (-.28, 0, .22), 24)
     block(s, "bidri", "black", (-.98, -.80), (y, y + .07), (-.22, -.10), .006, turn=14)
     bench(s, -.35, .35, .72, 1.02, .42, shelf=False)
-    # shelves: black ware, all shapes, one half bright
+    # shelves: black ware, all shapes
     z = shelves(s, (1.30, 1.95, 2.60))
     rng = np.random.default_rng(16)
     forms = [[(.05, 0), (.09, .05), (.10, .12), (.06, .19), (.04, .22), (.06, .26), (.05, .26)], [(.08, 0), (.085, .02), (.05, .05), (.045, .16), (.07, .20), (.065, .20)], [(.07, 0), (.12, .03), (.14, .07), (.135, .07), (.11, .035)], [(.09, 0), (.09, .11), (.095, .115), (.05, .15), (.015, .17), (.02, .19), (0, .20)], [(.06, 0), (.075, .10), (.05, .20), (.025, .24), (.025, .33), (.04, .345), (.03, .345)]]
@@ -533,24 +539,24 @@ def wire(s, L):
     # annealing oven with an open mouth
     z = BACK + .05
     X = .92
-    block(s, "muffle", "firebrick", (-X, X), (0, .62), (z, z + 1.0), .02)
+    block(s, "muffle", "brickb", (-X, X), (0, .62), (z, z + 1.0), .02)
     q = np.array([(X * math.cos(g), .62 + .62 * math.sin(g)) for g in np.linspace(0, math.pi, 15)])
     P = np.array([[(a, b, z + d) for a, b in q] for d in (0, 1.0)])
     n = np.column_stack([unit(q - [0, .62]), 0 * q[:, 0]])
     l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]
-    grid(s, "muffle", "firebrick", P, np.stack([n, n]), np.stack([np.stack([l, 0 * l], 1), np.stack([l, 0 * l + 1], 1)]))
+    grid(s, "muffle", "brickb", P, np.stack([n, n]), np.stack([np.stack([l, 0 * l], 1), np.stack([l, 0 * l + 1], 1)]))
     m = np.array([(.40 * math.cos(g), .66 + .34 * math.sin(g)) for g in np.linspace(0, math.pi, 15)])
     F = z + 1.0
     P = np.array([[(a, b, F) for a, b in m], [(a, b, F) for a, b in q]])
-    grid(s, "muffle", "firebrick", P, np.broadcast_to([0., 0, 1], P.shape), P[..., :2])
+    grid(s, "muffle", "brickb", P, np.broadcast_to([0., 0, 1], P.shape), P[..., :2])
     for k in (-1, 1):
         P = np.array([[(k * .40, .60, F), (k * X, .60, F)], [(k * .40, .66, F), (k * X, .62, F)]])
-        grid(s, "muffle", "firebrick", P, np.broadcast_to([0., 0, 1], P.shape), P[..., :2])
+        grid(s, "muffle", "brickb", P, np.broadcast_to([0., 0, 1], P.shape), P[..., :2])
     P = np.array([[(a, b, F) for a, b in m], [(a, b, F - .6) for a, b in m]])
     nn = np.column_stack([unit(np.array([0, .7]) - m), 0 * m[:, 0]])
     grid(s, "muffle", "slagged", P, np.stack([nn, nn]), np.stack([np.stack([l, 0 * l], 1), np.stack([l, 0 * l + .6], 1)]))
     plane(s, "muffle", "ember", (-.4, .63, F), (.8, 0, 0), (0, .04, -.55))
-    plane(s, "muffle", "incandescent", (-.42, .60, F - .56), (.84, 0, 0), (0, .42, 0))
+    mouth(s, "muffle", (-.42, .61, F - .56), (.84, 0, 0), (0, .42, 0))
     coil((0, .70, F - .25), .16, .006, 4, "incandescent", seed=3)
     tube(s, "muffle", "ironpipe", np.array([(0, 1.15, z + .45), (0, 1.5, z + .45), (0, 7.55, z + .32)]), .13, 10, up=(0, 0, 1))
     for yy in (2.2, 3.7, 5.2, 6.7):
@@ -807,7 +813,7 @@ def lantern(q, az, r, y, drop, lights, power=1.0):
     rod(s, "chain", "blackiron", (0, .62, 0), (0, .40 + drop - .20, 0), .007, 5)
     for i in range(8):
         y0 = .40 + .058 * (i + .5) if i < 4 else .40 + drop - .058 * (7.5 - i)
-        hoop(s, "chain", "blackiron", (0, y0, 0), .024, .006, 8, 4, axis=(1, 0, 0) if i % 2 else (0, 0, 1))
+        hoop(s, "chain", "blackiron", (0, y0, 0), .024, .006, 7, 3, axis=(1, 0, 0) if i % 2 else (0, 0, 1))
     to = place(q, s, az, r, y=y)
     lights.append(dict(name="lantern", kind="POINT", at=to((0, .135, 0)), power=215 * power, colour=(1, .80, .57), size=.07))
     lights.append(dict(name="lanternup", kind="POINT", at=to((0, .47, 0)), power=90 * power, colour=(1, .80, .57), size=.10))
@@ -841,7 +847,7 @@ def stands(q):
         R = .40
         H = .92 + .06 * (i % 3)
         turned(s, "stand", "blackiron", [(R + .05, 0), (R + .05, .05), (R + .02, .08), (R - .02, .11)], n=28)
-        turned(s, "stand", "firebrick", [(R - .02, .10), (R - .02, H - .16)], n=28)
+        turned(s, "stand", "brickb", [(R - .02, .10), (R - .02, H - .16)], n=28)
         for y in (.32, H - .34):
             turned(s, "stand", "blackiron", [(R - .02, y), (R + .005, y), (R + .005, y + .06), (R - .02, y + .06)], n=28)
         turned(s, "stand", "blackiron", [(R - .02, H - .17), (R + .02, H - .13), (R + .045, H - .06), (R + .045, H - .012), (R + .033, H)], n=28)
@@ -865,10 +871,10 @@ def beds(q):
             p, w = c[i], c[i + 1]
             o = unit(np.array([(p + w)[0], (p + w)[1]]))
             P = np.array([[(p[0], 0, p[1]), (w[0], 0, w[1])], [(p[0], .112, p[1]), (w[0], .112, w[1])]])
-            grid(s, "bed-of", "firebrick", P, np.broadcast_to([o[0], 0, o[1]], P.shape), np.array([[(0, 0), (l, 0)], [(0, .112), (l, .112)]]))
+            grid(s, "bed-of", "brickb", P, np.broadcast_to([o[0], 0, o[1]], P.shape), np.array([[(0, 0), (l, 0)], [(0, .112), (l, .112)]]))
             pi, wi = p * (1 - .16 / r), w * (1 - .16 / r)
             P = np.array([[(p[0], .112, p[1]), (w[0], .112, w[1])], [(pi[0], .12, pi[1]), (wi[0], .12, wi[1])]])
-            grid(s, "bed-of", "firebrick", P, np.broadcast_to([0., 1, 0], P.shape), np.array([[(0, 0), (l, 0)], [(.06, .16), (l - .06, .16)]]))
+            grid(s, "bed-of", "brickb", P, np.broadcast_to([0., 1, 0], P.shape), np.array([[(0, 0), (l, 0)], [(.06, .16), (l - .06, .16)]]))
         ci = c * (1 - .16 / r)
         P = np.array([[(x, .12, z) for x, z in ci], [(0, .12, 0)] * 9])
         grid(s, "bed-of", "plate", P, np.broadcast_to([0., 1, 0], P.shape), np.stack([P[..., 0], -P[..., 2]], -1))

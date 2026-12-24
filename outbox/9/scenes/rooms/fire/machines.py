@@ -5,6 +5,7 @@ import numpy as np
 
 from layout import *
 from shape import *
+from level import mouth
 
 W, S, G = "onlywood", "onlyiron", "onlysteel"
 
@@ -69,7 +70,7 @@ def hearth(s):
     box(s, (-1.56, 1.56), (1.25, 1.36), (-1.05, .95), "blackiron")
     box(s, (-1.2, 1.2), (1.36, 2.2), (-1.0, .1), "brick", b=.03)
     box(s, (-.42, .42), (2.2, 5.4), (-1.0, -.2), "brick", b=.03)
-    box(s, (-.38, .38), (.55, 1.05), (.84, .915), "incandescent", b=.002)
+    mouth(s, "onlywork", (-.38, .55, .925), (.76, 0, 0), (0, .5, 0))
     for x in (-1.15, -.55, .55, 1.15):
         box(s, (x - .06, x + .06), (0, 1.36), (.9, .98))
 
@@ -164,6 +165,8 @@ def build(q):
     s0 = Parts()
     s0.only = "fine"
     for m in MACHINES:
+        if m["id"] == "trip hammer":  # a true model stands there, see movers.py
+            continue
         s = Parts()
         FORM[m["id"]](s)
         place(s0, s, bearing(m["x"], m["z"]), math.hypot(m["x"], m["z"]), y=.121)
