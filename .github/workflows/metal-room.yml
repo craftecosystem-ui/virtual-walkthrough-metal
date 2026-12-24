@@ -1,0 +1,101 @@
+name: metal room
+on:
+  push:
+    branches: ['rooms/9-*']
+    paths: ['outbox/9/scenes/rooms/*/job.json']
+permissions:
+  contents: read
+concurrency:
+  group: metal-room-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  BLENDER_VERSION: 5.2.0
+  METAL_OUT: ${{ github.workspace }}/outbox/9/scenes/rooms/_work
+  PYTHONPATH: ${{ github.workspace }}/outbox/9/scenes/rooms/tools
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    outputs:
+      parts: ${{ steps.rooms.outputs.parts }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: |
+            outbox/9/design
+            outbox/9/scenes
+      - id: rooms
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: bash outbox/9/scenes/rooms/tools/run.sh which
+      - if: steps.rooms.outputs.parts != '[]'
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: outbox/9/scenes/rooms/tools/requirements.txt
+      - if: steps.rooms.outputs.parts != '[]'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - if: steps.rooms.outputs.parts != '[]'
+        uses: actions/cache@v6
+        with:
+          path: ~/blender
+          key: blender-${{ env.BLENDER_VERSION }}-linux-x64
+      - if: steps.rooms.outputs.parts != '[]'
+        env:
+          ROOMS: ${{ steps.rooms.outputs.rooms }}
+        run: bash outbox/9/scenes/rooms/tools/run.sh build
+      - if: steps.rooms.outputs.parts != '[]'
+        uses: actions/cache/save@v6
+        with:
+          path: outbox/9/scenes/rooms/_work
+          key: metal-room-${{ github.run_id }}
+      - if: always() && steps.rooms.outputs.parts != '[]'
+        uses: actions/upload-artifact@v7
+        with:
+          name: checks
+          path: outbox/9/scenes/rooms/_work/out
+          retention-days: 3
+          if-no-files-found: ignore
+  draw:
+    needs: build
+    if: needs.build.outputs.parts != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        part: ${{ fromJSON(needs.build.outputs.parts) }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            outbox/9/design
+            outbox/9/scenes
+      - uses: actions/cache@v6
+        with:
+          path: ~/blender
+          key: blender-${{ env.BLENDER_VERSION }}-linux-x64
+      - uses: actions/cache/restore@v6
+        with:
+          path: outbox/9/scenes/rooms/_work
+          key: metal-room-${{ github.run_id }}
+          fail-on-cache-miss: true
+      - env:
+          ROOM: ${{ matrix.part.room }}
+          METAL_PART: ${{ matrix.part.part }}
+        run: rm -rf outbox/9/scenes/rooms/_work/out && bash outbox/9/scenes/rooms/tools/run.sh draw
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pictures-${{ matrix.part.room }}-${{ matrix.part.name }}
+          path: outbox/9/scenes/rooms/_work/out
+          retention-days: 3
+          if-no-files-found: ignore
