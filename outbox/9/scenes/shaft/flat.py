@@ -58,7 +58,7 @@ def fill(loops, step=None, more=None, rounds=14):
         extra = extra[inside(extra, loops) & (far > .03)]
     for _ in range(rounds):
         P = np.concatenate(loops + [extra])
-        t = Delaunay(P, qhull_options="QJ Pp Qbb Qc Qz" if len(P) > 4 else "QJ Pp").simplices
+        t = Delaunay(P, qhull_options="QJ Pp").simplices
         have = {tuple(sorted((int(a), int(b)))) for s in t for a, b in ((s[0], s[1]), (s[1], s[2]), (s[2], s[0]))}
         miss, at, new = 0, 0, []
         for q in loops:
@@ -74,6 +74,8 @@ def fill(loops, step=None, more=None, rounds=14):
         if not miss:
             break
         loops = new
+    else:
+        raise ValueError(f"{miss} edges of the outline not met")
     c = P[t].mean(1)
     a = P[t]
     area = np.abs((a[:, 1, 0] - a[:, 0, 0]) * (a[:, 2, 1] - a[:, 0, 1]) - (a[:, 2, 0] - a[:, 0, 0]) * (a[:, 1, 1] - a[:, 0, 1])) / 2

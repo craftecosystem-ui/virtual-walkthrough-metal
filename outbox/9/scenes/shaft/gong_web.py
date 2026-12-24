@@ -11,6 +11,7 @@ RAIL = 9.78
 WIDE = G["gate"]
 ROOM = F["crown"] - G["dock"] - .03
 LEAF = 1.0
+TABLE = "sand"
 
 
 def lean(q, tol):
@@ -150,94 +151,93 @@ def ridge(level, x, z):
 def sand(table, level):
     n, w = 4096, 8.84
     q = ((np.arange(n, dtype=np.float32) + .5) / n - .5) * w
-    X, Z = np.meshgrid(q, -q)
-    f, g, calm, _, _ = ridge(level, X, Z)
-    r = np.hypot(X, Z)
-    dd = np.abs(f) / np.maximum(g, .5)
-    c1, c2, c3 = noise(n, 4, 1), noise(n, 18, 2), noise(n, 1.1, 3)
-    half = .036 * calm * (1 + .16 * c2) + .0026 * c1
-    u = dd / np.maximum(half, .006)
-    on = ramp(u, 1.06, .90)
-    rng = np.random.default_rng(3)
-    lone = np.exp(-np.maximum(u - .95, 0) / .22) * .75 + np.exp(-np.maximum(u - .95, 0) / 1.1) * .10 + .004
-    grains = gaussian_filter((rng.random((n, n)) < lone * .55).astype(np.float32), .55)
-    grains = np.clip(grains * 2.6, 0, 1) * (u > .9)
-    inside = ramp(r, 4.385, 4.36) * ramp(r, 1.655, 1.68)
-    cover = np.clip(np.maximum(on, grains), 0, 1) * inside
+    dd, r = np.empty((n, n), np.float32), np.empty((n, n), np.float32)
+    for i in range(0, n, 256):
+        X, Z = np.meshgrid(q, -q[i:i + 256])
+        f, g, _, _, _ = ridge(level, X, Z)
+        dd[i:i + 256], r[i:i + 256] = np.abs(f) / np.maximum(g, .5), np.hypot(X, Z)
+    px = w / n
+    flat_ = lambda d: np.clip(.5 + d / px, 0, 1).astype(np.float32)
+    field = flat_(np.minimum(4.30 - r, r - 1.74))
+    white = flat_(.024 - dd) * field
+    thread = flat_(np.minimum(dd - .031, .0365 - dd)) * field
+    for c in (1.74, 4.30):
+        thread = np.maximum(thread, flat_(.0055 - np.abs(r - c)))
+    del r
     C = Cloth(n, n, w, w, wrap=(False, False), seed=4)
     wide, fine = C.read("stain", 2.9, (1,), (.2, 0))[..., 0], C.read("stain", .97, (0,), (.9, 0))[..., 0]
-    sb, sh = C.slope("beat", 2.4, .30)
-    old = ramp(wide * .7 + fine * .3 + (sh - .5) * .4, .30, .95)
-    plate = mix(old, V(.60, .475, .385), V(.15, .105, .080))
-    slope = sb + C.slope("rub", .5, .16)[0]
-    rings = np.zeros((n, n), np.float32)
-    for c in np.arange(1.85, 4.35, .25):
-        rings -= .0016 * np.exp(-((r - c) / .004) ** 2)
-    slope = slope + C.grad(rings)
-    speck = np.clip(.5 + .28 * c3 + .16 * noise(n, 2.4, 7), 0, 1)
-    dune = mix(speck, V(.36, .235, .118), V(.78, .575, .335))
-    dune = mix(ramp(noise(n, .8, 9), .9, 1.9) * .6, dune, V(.20, .12, .06))
-    dune = mix(ramp(noise(n, .8, 10), 1.6, 2.4) * .7, dune, V(.92, .80, .60))
-    grit = C.grad(gaussian_filter(rng.standard_normal((n, n)).astype(np.float32), .8) * .00085)
-    colour = mix(cover, plate, dune)
-    rough = (.16 + .20 * old) * (1 - cover) + .95 * cover
-    shade = np.where(u > .95, 1 - .42 * np.exp(-(u - .95) / .25), 1).astype(np.float32)
-    save(DIR, "sand", (colour, rough, 1 - cover, slope * (1 - cover)[..., None] + grit * cover[..., None], np.clip(shade, .3, 1)), (w, w), table)
+    old = ramp(wide * .7 + fine * .3, .30, .95)
+    colour = mix(old, V(.300, .286, .290), V(.105, .100, .106))
+    colour = mix(white, colour, mix(old * .55, V(.955, .945, .93), V(.55, .545, .55)))
+    colour = mix(thread, colour, mix(old * .5, V(.94, .74, .40), V(.50, .34, .16)))
+    joint = np.exp(-((dd - .0255) / .0018) ** 2) * (white + thread < .5) * field
+    colour = colour * (1 - .55 * joint[..., None])
+    rough = .17 + .15 * old + .02 * white
+    slope = C.slope("rub", .5, .12)[0]
+    save(DIR, "sand", (colour, rough, np.ones((n, n), np.float32), slope, np.ones((n, n), np.float32)), (w, w), table)
 
 
-def strips(room, level, h):
-    n = 0
-    for line in figure(level):
-        s = np.r_[0, np.cumsum(np.hypot(*np.diff(line, axis=0).T))]
-        if s[-1] < .10:
-            continue
-        shut = np.hypot(*(line[0] - line[-1])) < 1e-6
-        m = max(4, int(round(s[-1] / .085)))
-        t = np.linspace(0, s[-1], m + 1)
-        p = np.stack([np.interp(t, s, line[:, 0]), np.interp(t, s, line[:, 1])], 1)
-        d = np.gradient(p, axis=0)
-        if shut:
-            d[0] = d[-1] = p[1] - p[-2]
-        d /= np.maximum(np.hypot(*d.T), 1e-9)[:, None]
-        q = np.stack([d[:, 1], -d[:, 0]], 1)
-        _, _, calm, _, _ = ridge(level, p[:, 0], p[:, 1])
-        rng = np.random.default_rng(n + 5)
-        w = .036 * calm * (1 + .10 * np.interp(t, np.linspace(0, s[-1], max(3, m // 3)), rng.standard_normal(max(3, m // 3))))
-        k = np.clip(.0155 * calm ** .8, .008, .020)
-        if shut:
-            w[-1] = w[0]
-        else:
-            fade = np.clip(np.minimum(t, s[-1] - t) / .06, .15, 1)
-            w, k = w * fade, k * fade
-        x = np.array([-1.0, -.55, 0, .55, 1.0])
-        y = np.array([-.03, .62, 1.0, .62, -.03])
-        sl = np.array([1.15, .95, 0, -.95, -1.15])
-        P = np.stack([p[:, None, 0] + q[:, None, 0] * x * w[:, None], h + .0006 + y * k[:, None], p[:, None, 1] + q[:, None, 1] * x * w[:, None]], -1)
-        N = np.stack([-q[:, None, 0] * sl * (k / w)[:, None], np.ones((m + 1, 5)), -q[:, None, 1] * sl * (k / w)[:, None]], -1)
-        T = np.stack([P[..., 0] + 4.42, 4.42 - P[..., 2]], -1)
-        room.add("sand", "sand", grid(P, unit(N), T), chart="plan", L=np.stack([P[..., 0], -P[..., 2]], -1).reshape(-1, 2), name="ridges", dens=1.0)
-        n += 1
-    print("lines", n)
+def drift(table, level, n=4096):
+    w = 8.84
+    q = ((np.arange(n, dtype=np.float32) + .5) / n - .5) * w
+    dd, r = np.empty((n, n), np.float32), np.empty((n, n), np.float32)
+    for i in range(0, n, 256):
+        X, Z = np.meshgrid(q, -q[i:i + 256])
+        f, g, calm, _, _ = ridge(level, X, Z)
+        dd[i:i + 256], r[i:i + 256] = np.abs(f) / np.maximum(g, .5) / np.clip(calm, .8, 1.25), np.hypot(X, Z)
+    px, k = w / n, n / 4096
+    field = ramp(np.minimum(4.27 - r, r - 1.77), 0, .03)
+    soft = noise(n, 26 * k, 2) * .16 + noise(n, 120 * k, 6) * .16
+    lie = (np.exp(-(dd / (.040 * np.clip(1 + soft, .45, 1.6))) ** 2) * field).astype(np.float32)
+    rng = np.random.default_rng(3)
+    chance = np.clip(lie * 1.55 - .12, 0, 1) ** 1.5 + .030 * np.exp(-dd / .09) + .002
+    grains = gaussian_filter((rng.random((n, n), dtype=np.float32) < chance).astype(np.float32), .55 * k + .1)
+    cover = np.clip(np.maximum(ramp(lie, .42, .66), np.clip(grains * 1.6 - .1, 0, 1)), 0, 1) * (field > 0)
+    line = np.zeros((n, n), np.float32)
+    for c in (1.74, 4.30):
+        line = np.maximum(line, np.clip(.5 + (.0055 - np.abs(r - c)) / px, 0, 1))
+    del r, dd, chance, grains, field, soft
+    C = Cloth(n, n, w, w, wrap=(False, False), seed=4)
+    old = ramp(C.read("stain", 2.9, (1,), (.2, 0))[..., 0] * .7 + C.read("stain", .97, (0,), (.9, 0))[..., 0] * .3, .30, .95)
+    colour = mix(old, V(.300, .286, .290), V(.105, .100, .106))
+    colour = mix(line, colour, V(.90, .70, .37))
+    speck = np.clip(.5 + .30 * noise(n, 1.1, 3), 0, 1)
+    colour = mix(cover, colour, mix(speck, V(.27, .185, .105), V(.62, .475, .305)))
+    heap = C.grad(gaussian_filter(lie * .0085, 2 * k)) + C.grad(gaussian_filter(rng.standard_normal((n, n), dtype=np.float32), .8) * .0006) * cover[..., None]
+    slope = C.slope("rub", .5, .12)[0] * (1 - cover)[..., None] + heap
+    save(DIR, "sand", (colour, (.17 + .15 * old) * (1 - cover) + .95 * cover, 1 - cover, slope, np.ones((n, n), np.float32)), (w, w), table)
+
+
+def pics(which, level="lamp"):
+    from weigh import peak
+    f = HERE / "web-gong-skins.json"
+    t = {}
+    if which == "deck":
+        deck(t, None)
+    elif which == "sand":
+        (drift if TABLE == "sand" else sand)(t, level)
+    elif which == "side":
+        s, _, E = take("gong", .34)[0]["table"]
+        q = sheet(s, 512, 624, 4, E)
+        save(DIR, "side", coat(Cloth(2048, 624, s.w * 4, s.h, seed=2), "post", q["H"], q["E"], q["K"]), (s.w * 4, s.h), t)
+    elif which == "under":
+        s, _, E = take("gong", .55)[0]["gong-under"]
+        q = sheet(s, 384, 2816, 4, E)
+        save(DIR, "under", coat(Cloth(1536, 2816, s.w * 4, s.h, seed=3), "sun", q["H"], q["E"], q["K"]), (s.w * 4, s.h), t)
+    else:
+        save(DIR, "polish", coat(Cloth(1024, 1024, 1.6, 1.6, wrap=(True, True), seed=5), "polish"), (1.6, 1.6), t)
+        bars(t)
+        leaf_(t)
+    q = json.loads(f.read_text()) if f.exists() else {}
+    f.write_text(json.dumps(q | t, indent=1))
+    print("skin", which, peak(), flush=True)
 
 
 def main(level="lamp"):
     room = Room(ME, 2048)
     t = room.table
     sheets, _, flames = take("gong", .55)
-    side, _, sideE = take("gong", .34)[0]["table"] if "pics" in sys.argv else sheets["table"]
-    if "pics" in sys.argv:
-        deck(t, sheets)
-        sand(t, level)
-        q = sheet(side, 512, 624, 4, sideE)
-        save(DIR, "side", coat(Cloth(2048, 624, side.w * 4, side.h, seed=2), "post", q["H"], q["E"], q["K"]), (side.w * 4, side.h), t)
-        u, _, E = sheets["gong-under"]
-        q = sheet(u, 384, 2816, 4, E)
-        save(DIR, "under", coat(Cloth(1536, 2816, u.w * 4, u.h, seed=3), "sun", q["H"], q["E"], q["K"]), (u.w * 4, u.h), t)
-        C = Cloth(1024, 1024, 1.6, 1.6, wrap=(True, True), seed=5)
-        save(DIR, "polish", coat(C, "polish"), (1.6, 1.6), t)
-        bars(t)
-        leaf_(t)
-        (HERE / "web-gong-skins.json").write_text(json.dumps(t, indent=1))
+    side = sheets["table"][0]
     t.update(json.loads((HERE / "web-gong-skins.json").read_text()))
     e, b, h = G["walkTo"], G["edge"], G["tableHigh"]
     q = lean(np.concatenate([[(4.40, 0), (6.0, 0), (7.6, 0), (9.0, 0), (e, 0)], bevelled([(e + .08, 0), (e + .115, .022), (e + .18, .030), (e + .245, .022), (e + .28, 0)], .03, 5), [(b - .10, 0), (b - .055, -.012), (b - .025, -.030), (b - .008, -.050), (b, -.075)]]), .0012)
@@ -250,16 +250,25 @@ def main(level="lamp"):
     P, N, T = ring([(4.39, h), (3.0, h), (1.645, h)], 96)
     m = grid(P, N, np.stack([P[..., 0] + 4.42, 4.42 - P[..., 2]], -1))
     room.add("sand", "sand", m, chart="plan", L=np.stack([m[0][:, 0], -m[0][:, 2]], 1), name="plate")
-    strips(room, level, h)
     H = side.H.mean(1)
     prof = np.stack([G["table"] + np.minimum(H, .0), side.Y[:, 0]], 1)
     prof = lean(prof[prof[:, 1] < h - .072], .012)
     v = prof[:, 1].copy()
     P, N, T = ring(prof, 96, size=G["table"])
     T[..., 1] = v[:, None]
+    dr, dy = np.abs(np.diff(prof, axis=0)).T
+    way = np.r_[0, np.cumsum(np.hypot(dr, dy))]
+    ledge = dr > 1.6 * dy
+    cut = np.r_[0, np.flatnonzero(np.diff(ledge)) + 1, len(ledge)]
+    runs = [(a, b, ledge[a]) for a, b in zip(cut[:-1], cut[1:])]
+    print("table side", len(prof), "rows", [(round(v[a], 3), round(v[b], 3)) for a, b, k in runs if k])
     for i in range(0, 96, 16):
-        s = np.s_[:, i:i + 17]
-        room.add("side", "side", grid(P[s], N[s], T[s]), name="table side")
+        for a, b, flat_ in runs:
+            k = np.s_[a:b + 1, i:i + 17]
+            U = T[k].copy()
+            if flat_:
+                U[..., 1] = way[a:b + 1, None]
+            room.add("polish" if flat_ else "side", "polish" if flat_ else "side", grid(P[k], N[k], U), chart=f"side{i}", L=np.stack([T[k][..., 0], np.repeat(way[a:b + 1, None], 17, 1)], -1).reshape(-1, 2), name="table side")
     q = lean(bevelled([(4.385, h - .075), (4.418, h - .062, .008), (4.436, h - .030, .016), (4.436, h + .040, .014), (4.385, h + .040, .014), (4.385, h - .002)], .012, 5), .0012)
     room.arcs("polish", "polish", lean(q, .0022), 96, 6, dens=.8, name="table lip")
     q = lean(bevelled([(1.65, h - .002), (1.65, h + .040, .012), (1.602, h + .040, .012), (1.602, h - .5)], .012, 5), .0012)
@@ -268,7 +277,7 @@ def main(level="lamp"):
     fence(room)
     lights(room, flames["rim"])
     hull = {"axis": [0, 0], "profile": [[10.62, 0], [10.62, 3.0], [10.62, 6.5], [9.0, 7.7], [1.5, 7.85]]}
-    room.export(hull=hull, open=True, moves={"deck": "gong", "sand": "gong", "side": "gong", "polish": "gong", "under": "gong", "bars": "gong", "gate-north": "gong-gate", "gate-south": "gong-gate"}, captures=[{"file": "cap-1.npy", "at": [0, 1.75, 7.2], "turns": [0, 0]}], known=["covers no space of the plan: the gong is a floor that moves, its measures are plan.gong"])
+    room.export(hull=hull, open=True, moves={"deck": "gong", "sand": "gong", "side": "gong", "polish": "gong", "under": "gong", "bars": "gong", "gate-north": "gong-gate", "gate-south": "gong-gate"}, covers=["gong"], captures=[{"file": "cap-1.npy", "at": [0, 1.75, 7.2], "turns": [0, 0]}], known=["covers names gong: the gong is a floor that moves, its measures are plan.gong"])
 
 
 def under(room, s):
@@ -369,7 +378,7 @@ def fence(room):
     big = curve([(0, 0), (.052, 0), (.055, .03), (.040, .05), (.030, .075), (.038, .10), (.046, .16), (.040, .24), (.024, .33), (.021, .42), (.030, .47), (.022, .52), (.021, .62), (.030, .70), (.041, .78), (.044, .84), (.036, .90), (.026, .93), (.036, .96), (.036, .99), (.024, 1.0), (.024, 1.10), (.034, 1.12), (.030, 1.135), (.018, 1.15), (.030, 1.175), (.041, 1.21), (.036, 1.25), (.018, 1.29), (.006, 1.325), (0, 1.34)], 4)
     big = big[big[:, 1] > .02] * [1, min(1.05, ROOM) / 1.34]
     big = lean(big, .0056)
-    P, N, T = ring(big, 8)
+    P, N, T = ring(big, 8, size=.034)
     post = grid(P, N, T)
     y = .030
     for c in (0, math.pi):
@@ -410,19 +419,24 @@ def lights(room, rim):
     f = rim.copy()
     f[:, 1] -= F["lamp"]
     q = lean(curve([(0, -.004), (.018, -.002), (.032, .006), (.041, .017), (.0445, .0225)], 3), .005) * 1.9
-    P, N, T = ring(q, 5)
+    P, N, T = ring(q, 5, size=.055)
     cup = grid(P, N, T)
     for x, y, z, k in f:
         room.add("polish", "polish", moved(cup, (x, y, z)), dens=.3, name="rim lamps")
     room.flames.append(np.c_[f[:, 0], f[:, 1] + .026, f[:, 2], np.full(len(f), .076)])
     boss = curve([(.23, -.02), (.225, .012), (.20, .020), (.185, .014), (.172, .030), (.15, .075), (.105, .118), (.055, .140), (.045, .155), (.028, .172), (0, .178)], 3)
     P, N, T = ring(lean(boss, .005), 24)
+    T = np.stack([P[..., 0], -P[..., 2]], -1) * (1 + .5 * P[..., 1:2] / .178)
     for a in (rad(90), rad(270)):
         r = (RAIL + G["edge"]) / 2 + .02
         room.add("polish", "polish", moved(grid(P, N, T), (r * math.sin(a), .004, -r * math.cos(a)), a, .62), dens=.8, name="bosses")
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["pics"]:
+        for k in sys.argv[2:]:
+            pics(k)
+        sys.exit()
     main()
     if "look" in sys.argv:
         t = json.loads((HERE / "web-gong-skins.json").read_text())

@@ -11,7 +11,7 @@ W_ = math.radians(forms.PITCH) * forms.FACE - .25
 OPEN, DENSE = W_ - .17, W_ - .16
 REACH = .035
 THICK = .055
-HOUSES = {"house": "brass", "market": "pale", "field": "steel", "voice": "gold", "body": "copper", "sky": "night", "lamp": "flamed"}
+HOUSES = {"house": "green", "market": "blued", "field": "tin", "voice": "bidri", "body": "red", "sky": "night", "lamp": "flamed"}
 
 
 def share(name, pics, metres, cut=None, sd=None, thick=THICK, **more):
@@ -68,7 +68,7 @@ def field(kind, dense):
         u, v = (X / p + .5) % 1 * p - p / 2, ((Y - lo) / p) % 1 * p - p / 2
         m = (np.abs(np.abs(u) + np.abs(v) - p / 2) < .017) | (np.abs(u) + np.abs(v) < p * .20) | (np.abs(u) < .006) | (np.abs(v) < .006)
         lit = np.abs(u) + np.abs(v) < p * .21
-        nodes = [((i + .5) * p, lo + j * p) for i in range(-3, 3) for j in range(int(s.h / p) + 1)]
+        nodes = [((i + .5) * p, lo + (j + .5) * p) for i in range(-3, 3) for j in range(int(s.h / p) + 1)]
         nr = .016
     elif kind == "voice":
         p = DENSE / 10
@@ -104,8 +104,41 @@ def field(kind, dense):
     return s, d
 
 
+METALS = {"blued": {1: 0, 3: 0, 4: 0}, "red": {1: 0, 2: 0, 3: 0, 4: 0}, "bidri": {1: 2, 3: 2, 4: 0}, "green": {2: 1, 3: 0, 4: 0}, "tin": {1: 0, 2: 0, 3: 0, 4: 0}}
+SCREENS = {"blued": ("lamp", "lamp"), "red": ("field", "field"), "bidri": ("body", "star"), "green": ("house", "voice"), "tin": ("market", "lamp")}
+
+
+def recast(K, metal):
+    out = K.copy()
+    for a, b in METALS[metal].items():
+        out[K == a] = b
+    return out
+
+
+def bays(only=None):
+    done = {}
+    for i, (metal, (big, small)) in enumerate(SCREENS.items()):
+        for kind, dense in ((big, 0), (small, 1)):
+            name = f"screen-{metal}-{kind}{'-close' if dense else ''}"
+            if only and only not in name:
+                continue
+            if (kind, dense) not in done:
+                s, d = field(kind, dense)
+                size = four(s.w / .001), four(s.tile / .001)
+                done[kind, dense] = s.w, s.tile, size, s.picture(*size, s.wear(k1=60, k2=10), d)
+            w, h, (W, H), q = done[kind, dense]
+            C = Cloth(W, H, w, h, wrap=(True, True), seed=60 + i)
+            share(name, coat(C, metal, q["H"], q["E"], recast(q["K"], metal)), (w, h), cut=edge(q["sd"], .001), sd=q["sd"])
+
+
+def each(name, q, size, metres, wrap, seed, **more):
+    for i, metal in enumerate(METALS):
+        k = {**more, "cut": edge(q["sd"], metres[0] / size[0]), "sd": q["sd"]} if "sd" in q else more
+        share(f"{name}-{metal}", coat(Cloth(*size, *metres, wrap=wrap, seed=seed + i), metal, q["H"], q["E"], recast(q["K"], metal)), metres, **k)
+
+
 def lattices(only=None):
-    todo = [(k, 0, k, v) for k, v in HOUSES.items()] + [("lamp", 1, "lamp", "flamed"), ("field", 1, "field", "steel"), ("voice", 1, "voice", "gold"), ("star", 1, "sky", "night"), ("field", 0, "lamp", "flamed"), ("field", 1, "lamp", "flamed"), ("body", 0, "lamp", "flamed"), ("star", 1, "lamp", "flamed")]
+    todo = [(k, 0, k, v) for k, v in HOUSES.items()] + [("lamp", 1, "lamp", "flamed"), ("field", 1, "field", HOUSES["field"]), ("voice", 1, "voice", HOUSES["voice"]), ("star", 1, "sky", "night"), ("field", 0, "lamp", "flamed"), ("field", 1, "lamp", "flamed"), ("body", 0, "lamp", "flamed"), ("star", 1, "lamp", "flamed")]
     for i, (kind, dense, level, look) in enumerate(todo):
         name = f"screen-{level}-{kind}{'-close' if dense else ''}"
         if only and only not in name:
@@ -115,7 +148,42 @@ def lattices(only=None):
         W, H = four(s.w / px), four(s.tile / px)
         q = s.picture(W, H, s.wear(k1=60, k2=10), d)
         C = Cloth(W, H, s.w, s.tile, wrap=(True, True), seed=20 + i)
-        share(name, coat(C, look, q["H"], q["E"], q["K"]), (s.w, s.tile), cut=edge(q["sd"], px), sd=q["sd"])
+        share(name, coat(C, look, q["H"], q["E"], recast(q["K"], look) if look in METALS else q["K"]), (s.w, s.tile), cut=edge(q["sd"], px), sd=q["sd"])
+
+
+def pierce(name, holes, near=700):
+    import shaft_web as S
+    from PIL import ImageDraw
+    from scipy.ndimage import distance_transform_edt as far
+    f = SKINS / name / "skin.json"
+    q = json.loads(f.read_text(encoding="utf-8"))
+    im = Image.open(SKINS / name / q["colour"]).convert("RGB")
+    (W, H), (w, h), k = im.size, q["metres"], 3
+    sd = np.empty((H, W), np.float32)
+    px, more = w / W / k, 48
+    for r in range(0, H, 256):
+        lo, hi = max(0, r - more), min(H, r + 256 + more)
+        m = Image.new("L", (W * k, (hi - lo) * k))
+        d = ImageDraw.Draw(m)
+        for cx, y, a, b, c, e, lobes in holes:
+            o = S.Outline(a, b, c, e, lobes, .5, .32, 24).q
+            for dx in (-w, 0, w):
+                d.polygon([((x + cx + dx) / w * W * k, ((h - v - y) / h * H - lo) * k) for x, v in o], fill=255)
+        m = np.asarray(m) > 127
+        q_ = np.full(m.shape, 1.0, np.float32) if not m.any() else (far(~m) - far(m)).astype(np.float32) * px
+        q_ = q_.reshape(hi - lo, k, W, k).mean((1, 3))
+        sd[r:min(H, r + 256)] = q_[r - lo:r - lo + 256]
+    im.putalpha(Image.fromarray((np.clip(.5 + sd / (w / W) , 0, 1) * 255 + .5).astype(np.uint8)))
+    im.save(SKINS / name / q["colour"], compress_level=2)
+    Image.fromarray((np.clip(.5 + sd / (2 * REACH), 0, 1) * 255 + .5).astype(np.uint8)).save(SKINS / name / f"{name}-deep.png", compress_level=2)
+    q |= {"cut": .5, "thick": .02, "reach": REACH, "deep": f"{name}-deep.png"}
+    f.write_text(json.dumps(q, indent=1), encoding="utf-8")
+
+
+def pierced():
+    u = 2 * math.pi * forms.POST["r"] / 8
+    pierce("shaft-post", [(j * u + (u / 2 if k == 0 else 0), k * forms.RISE, *NICHE[f"post{k}"], (4, 5)[k]) for k in (0, 1) for j in range(3)])
+    pierce("shaft-jamb", [(JAMB / 2, 0, *NICHE["jamb"], 4)])
 
 
 def post():
@@ -135,17 +203,25 @@ def post():
 
 def bowl():
     w, h = 1.16, 1.56
-    s = Sheet(w, h, .003, fine=2, y0=-h / 2)
+    s = Sheet(w, h, .0015, fine=2, y0=-h / 2)
     r, th = np.hypot(s.X, s.Y * .78), np.arctan2(s.X, s.Y)
+    seam = np.abs((th / (math.pi / 10)) % 1 - .5) * (math.pi / 10) * np.hypot(s.X, s.Y)
+    line = np.exp(-(seam / .0022) ** 2) * smooth(.176, .186, r)
     s.H = .0075 * np.abs(np.cos(th * 10)) ** .8 * smooth(.07, .16, r) - .004 * np.exp(-((r - .165) / .008) ** 2)
     s.H += np.where(r < .15, .010 * np.sqrt(np.maximum(0, 1 - ((r - .125) / .016) ** 2)) * (np.abs(r - .125) < .016), 0)
-    E = np.clip(s.wear(k1=90, k2=14) - .30 * smooth(.02, .30, s.Y) * np.exp(-(s.X / .10) ** 2), 0, 1)
-    W, H = 580, 780
+    s.H += .0011 * np.exp(-((seam - .0052) / .0018) ** 2) * smooth(.176, .186, r)
+    E = np.where(r > .176, .60, np.clip(s.wear(k1=90, k2=14), 0, 1))
+    E = np.clip(E * (1 - line), 0, 1)
+    W, H = 1160, 1560
     q = sheet(s, W, H, 1, E)
     C = Cloth(W, H, w, h, wrap=(False, False), seed=32)
-    c, r, m, sl, hollow = coat(C, "sun", q["H"], q["E"])
+    c, r, m, sl, hollow = coat(C, "shell", q["H"], q["E"])
     x, y = np.meshgrid((np.arange(W) + .5) / W * w - w / 2, (np.arange(H) + .5) / H * h - h / 2)
-    soot = np.exp(-(x / (.055 + .10 * np.clip(y + .15, 0, 1))) ** 2) * ramp(y, -.12, .10) * (.55 + .45 * C.read("stain", .33, (0,), (.2, .1))[..., 0]) * .9
+    up_ = y + .36
+    tongue = np.exp(-np.abs(x / (.075 + .20 * np.clip(up_, 0, 1))) ** 2.6) * ramp(up_, -.04, .05) * (1 - .45 * ramp(up_, .45, .95))
+    streak = C.read("stain", .33, (0,), (.2, .1))[..., 0] * .5 + C.read("stain", 1.27, (1,), (.7, .3))[..., 0] * .5
+    soot = np.clip(tongue * (.70 + .55 * streak), 0, .96)
+    r = np.clip(r + .04, 0, 1)
     c = mix(soot, c, V(.020, .015, .012))
     share("shaft-bowl", (c.astype(np.float32), np.clip(r + soot * .30, 0, 1), np.clip(m * (1 - soot * .8), 0, 1), sl, hollow), (w, h))
 
@@ -246,6 +322,7 @@ def trims():
     W, H = 640, 80
     q = sheet(s, W, H, 1, s.wear(k1=90, k2=12))
     share("shaft-frame", coat(Cloth(W, H, .64, .08, wrap=(True, False), seed=36), "flamed", q["H"], q["E"], q["K"]), (.64, .08))
+    each("shaft-frame", q, (W, H), (.64, .08), (True, False), 70)
 
     p, h = DENSE / 9, .20
     s = Sheet(4 * p, h, .0012, fine=2, y0=-.10, ring=True)
@@ -274,6 +351,7 @@ def trims():
     W, H = 600, 156
     q = sheet(s, W, H, 1, s.wear(k1=90, k2=14))
     share("shaft-mould", coat(Cloth(W, H, .48, .125, wrap=(True, False), seed=38), "gold", q["H"], q["E"], q["K"]), (.48, .125))
+    each("shaft-mould", {**q, "K": np.zeros_like(q["K"])}, (W, H), (.48, .125), (True, False), 80)
 
     p = .118
     s = Tile(6 * p, 6 * p, .0014, 2, margin=p)
@@ -287,6 +365,7 @@ def trims():
     W = 708
     q = s.picture(W, W, s.wear(k1=70, k2=10), d)
     share("shaft-spandrel", coat(Cloth(W, W, 6 * p, 6 * p, wrap=(True, True), seed=39), "post", q["H"], q["E"], q["K"]), (6 * p, 6 * p), cut=edge(q["sd"], 6 * p / W), sd=q["sd"])
+    each("shaft-spandrel", q, (W, W), (6 * p, 6 * p), (True, True), 90)
 
 
 JAMB = 2 * math.radians(forms.SIDE) * forms.FACE / 2 - math.radians(forms.GATE) * forms.FACE - .125
@@ -395,11 +474,15 @@ def boss():
     with tone(s, 1):
         s.H = np.where(rr < .27, np.maximum(s.H, .015 + .11 * np.sqrt(np.maximum(0, 1 - (rr / .27) ** 2))), s.H)
         s.H = np.maximum(s.H, np.where(rr < .07, .125 + .05 * np.sqrt(np.maximum(0, 1 - (rr / .07) ** 2)), -9))
+    border(s, W_ - .16, -(W_ - .16) / 2 + .03, (W_ - .16) / 2 - .03)
+    with tone(s, 1):
+        q = np.clip((s.w / 2 - np.abs(s.Y)) / .016, 0, 1)
+        s.H = np.where(q < 1, np.maximum(s.H, .012 * np.sqrt(np.maximum(0, 1 - (2 * q - 1) ** 2))), s.H)
     E = s.wear(k1=60, k2=10)
     s.H = np.where(rr < .30, s.H - np.where(rr < .27, .11 * np.sqrt(np.maximum(0, 1 - (rr / .27) ** 2)), 0) * .92, s.H)
     n = 1448
     q = sheet(s, n, n, 1, E)
-    share("shaft-boss", coat(Cloth(n, n, s.w, s.h, wrap=(False, False), seed=43), "coppered", q["H"], q["E"], q["K"]), (s.w, s.h))
+    share("shaft-boss", coat(Cloth(n, n, s.w, s.h, wrap=(False, False), seed=43), "post", q["H"], q["E"], q["K"]), (s.w, s.h))
 
 
 def lid():
@@ -410,7 +493,7 @@ def lid():
 
 
 def walls():
-    looks = {"house": ((.70, .40, .15), (.42, .20, .07)), "market": ((.80, .74, .62), (.52, .43, .30)), "field": ((.42, .105, .050), (.20, .045, .025)), "voice": ((.86, .60, .22), (.50, .28, .08)), "body": ((.62, .22, .17), (.34, .10, .08)), "sky": ((.055, .070, .150), (.020, .026, .060))}
+    looks = {"house": ((.70, .40, .15), (.42, .20, .07)), "market": ((.80, .74, .62), (.52, .43, .30)), "field": ((.42, .105, .050), (.20, .045, .025)), "voice": ((.90, .64, .24), (.60, .34, .10)), "body": ((.100, .300, .290), (.040, .140, .150)), "sky": ((.075, .135, .330), (.030, .055, .150))}
     for i, (k, (a, b)) in enumerate(looks.items()):
         n, w = 1024, 2.4
         C = Cloth(n, n, w, w, wrap=(True, True), seed=50 + i)
@@ -441,7 +524,78 @@ def walls():
         share(f"lime-{k}", (np.clip(c, 0, 1).astype(np.float32), np.clip(r, .1, 1), m, s, None), (w, w))
 
 
-ALL = dict(lattices=lattices, post=post, bowl=bowl, band=band, trough=trough, rib=rib, trims=trims, jamb=jamb, reveal=reveal, shutter=shutter, boss=boss, lid=lid, walls=walls)
+def plain():
+    share("shaft-polish", coat(Cloth(1024, 1024, 1.6, 1.6, wrap=(True, True), seed=5), "polish"), (1.6, 1.6))
+
+
+def border(s, w, y0, y1):
+    edge_ = w / 2 - .22
+    for sg in (-1, 1):
+        for c, r in ((edge_, .009), (edge_ + .034, .005), (w / 2 - .034, .005), (w / 2 - .008, .009)):
+            q = np.clip(np.abs(s.X - sg * c) / r, 0, 1)
+            with tone(s, 1):
+                s.H = np.where(q < 1, np.maximum(s.H, r * .9 * np.sqrt(1 - q * q)), s.H)
+        with tone(s, 2):
+            forms.vine(s, sg * (edge_ + .111), y0, y1, .036, .011, 0, .0075, sg)
+
+
+def quiet():
+    w, h = W_ - .16, 1.60
+    s = Tile(w, h, .0019, 2, margin=.45)
+    s.ring = False
+    cw, rows, edge_ = (w - .44) / 3, 4, w / 2 - .22
+    step = h / rows
+    inner = np.abs(s.X) < edge_ - .012
+    stems, wide = [], []
+    t = np.linspace(0, 1, 40)
+    for j in range(-2, rows + 2):
+        for i in range(-3, 4):
+            x0 = (i + .5 * (j % 2)) * cw
+            for sg in (-1, 1):
+                x = x0 + sg * cw * .5 * (t - .105 * np.sin(TAU * t))
+                stems.append(np.stack([x, (j + t) * step], 1))
+                wide.append(np.full(40, .0105))
+    d = np.where(inner, s.sd(s.lines(stems, wide)), -1)
+    with tone(s, 2):
+        s.H = np.where(d > 0, np.maximum(s.H, dome(d, .008, .011)), s.H)
+    buds = []
+    for j in range(-1, rows + 2):
+        for i in range(-2, 3):
+            x0 = (i + .5 * (j % 2)) * cw
+            if abs(x0) < edge_ - .10:
+                with tone(s, 3 if j % 2 else 1):
+                    forms.flower(s, (x0, j * step), .098, 12, .020, 0)
+                with tone(s, 1 if j % 2 else 2):
+                    forms.flower(s, (x0, j * step), .050, 8, .014, .012)
+            xb = x0 + cw * .5
+            if abs(xb) < edge_ - .06:
+                for q in (-.85, 0, .85):
+                    buds.append(leaf(PETAL, .046, .105 if q == 0 else .082, (xb, (j + .02) * step - .035), turn=q))
+    d = s.sd(s.polys(buds))
+    with tone(s, 2):
+        s.H = np.where(d > 0, np.maximum(s.H, dome(d, .010, .012) - .005 * smooth(.008, .02, d)), s.H)
+    border(s, w, -.4, h + .4)
+    E = s.wear(k1=70, k2=9)
+    W, H = 1552, 1144
+    q = s.picture(W, H, E)
+    share("shaft-quiet", coat(Cloth(W, H, w, h, wrap=(False, True), seed=43), "post", q["H"], q["E"], q["K"]), (w, h))
+
+
+def gate_leaf():
+    import gong_web
+    t = {}
+    gong_web.leaf_(t)
+    out = SKINS / "shaft-leaf"
+    out.mkdir(parents=True, exist_ok=True)
+    q = t["gate"]
+    for k, v in list(q.items()):
+        if isinstance(v, str):
+            (out / v.replace("gate-", "shaft-leaf-")).write_bytes((gong_web.DIR / v).read_bytes())
+            q[k] = v.replace("gate-", "shaft-leaf-")
+    (out / "skin.json").write_text(json.dumps(q, indent=1), encoding="utf-8")
+
+
+ALL = dict(bays=bays, quiet=quiet, pierced=pierced, plain=plain, leaf=gate_leaf, lattices=lattices, post=post, bowl=bowl, band=band, trough=trough, rib=rib, trims=trims, jamb=jamb, reveal=reveal, shutter=shutter, boss=boss, lid=lid, walls=walls)
 
 if __name__ == "__main__":
     t = time.time()
