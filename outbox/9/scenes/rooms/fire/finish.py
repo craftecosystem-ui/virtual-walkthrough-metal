@@ -11,6 +11,7 @@ from form import BELLS
 import web
 
 ME = "fire"
+SHOWN = ("lantern", "lanternup", "bench", "probe")  # lanterns show themselves (`lamps`), so they are no beams
 NOTES = [
     "The pit and its mouth are open to the Round above: gaps there are the plan's own.",
     "Eight places of work stand on the floor (plan: play); their benches count as floor of another height.",
@@ -38,8 +39,8 @@ def main():
     web.room(ME, {k: v for k, v in table.items() if k in names}, caps, hull, lamps,
              covers=["fire-hall-north", "fire-hall-south", "fire-east", "fire-west"],
              stands={k: {"top": round(v, 3)} for k, v in info["tops"].items()},
-             beams=beams([l for l in info["lights"] if l["name"] != "probe"]), open=True, known=NOTES)
-    print("room.json", len(lamps), "lamps", len([l for l in info["lights"] if l["name"] != "probe"]), "beams", sorted(names - set(table)), "without pictures")
+             beams=beams([l for l in info["lights"] if l["name"] not in SHOWN]), open=True, known=NOTES)
+    print("room.json", len(lamps), "lamps", len([l for l in info["lights"] if l["name"] not in SHOWN]), "beams", sorted(names - set(table)), "without pictures")
 
 
 if __name__ == "__main__":

@@ -8,7 +8,7 @@
 
 - Metal: black iron, scaled and oiled where hands go; bare bright steel only on anvil faces, hammer heads and rolls.
 - Ground: burnt brick and moulding sand. Iron plates on the walks, sand between them and the walls.
-- Shape: a half ring under tapering girders, 32 of them, with shallow brick vaults between.
+- Shape: a half ring under tapering girders, 36 of them, with shallow brick vaults between.
 - Colour: ember orange from below, one cold blue-white from the side. Nothing gilded.
 
 ## Where things stand (from `design/plan.json`; degrees from north, clockwise)
