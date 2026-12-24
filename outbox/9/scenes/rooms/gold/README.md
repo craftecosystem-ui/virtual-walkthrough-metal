@@ -1,0 +1,31 @@
+# The Gold Bell
+
+**The idea in three lines**
+
+1. *How gold is worked here:* a goldsmith melts scraps of gold into grains and sets them in rows between twisted wires; nothing is painted on, every line is a row of grains.
+2. *At the door:* a curtain of 192 small drops hangs before a dark wall, trembles as one passes, and behind it twelve drop-shaped niches glow in deep red cloth, each with one jewel. The wall between them stays dark.
+3. *Held back:* only from the middle one looks up into the dome, where rows of grains fall like golden rain from a lotus of 24 petals, and a second, smaller ear-bell hangs as the lamp.
+
+**One form:** the drop. Fringe, niches, jewels, the ends of the rain and the lines in the floor are all the same drop at five sizes.
+
+## The wall from below to above
+
+| Height | What | Gold |
+|---|---|---|
+| 0 | Floor of polished dark garnet stone, 24 thin gold lines that end as drops, a ring of small flames | under 3 % |
+| 2.15 to 2.4 m | The lip: two twisted wires and one row of large real grains. Nothing hangs from it on the inside, heads pass below | all |
+| 2.4 to 3.9 m | Dark hem with triangles of grains, in relief | about 20 % |
+| 3.95 m | A projecting rope; from it hang the drops, 0.45 to 1.05 m long, longest in the middle of each petal, never lower than 2.8 m | small parts |
+| 4.6 to 9 m | Every second petal a niche lined with red cloth, 26 cm deep, with a jewel; every other petal dark, only the outline of the niche in single rows of grains | under 10 % |
+| 9 to 16.6 m | Dark dome with falling rows of grains, five in each petal, of different length | under 10 % |
+| 16.4 to 17 m | Lotus of 24 petals, the only wide surface of gold | all |
+
+24 ribs of twisted wire stand on the 24 inner edges of the petals and run from the lip to the lotus. They also hide every joint of the wall.
+
+## Rest and richness
+
+Gold may cover a fifth of the wall at most; `skins.py` prints the share of each picture. Grains under 1 cm are relief in the pictures. Real beads stand only on the lip, in the rope and in the drops.
+
+## Trembling
+
+All drops are one mesh named `drops`, one draw. The shape alone tells the vertex program what to do: every string hangs from the same height, and its number follows from its angle round the axis. `tremble.glsl` holds the few lines, `room.json` names the part under `moves` as `"drops": "tremble"`, a word the engine passes over until it knows it. The drops are part of the light and of the capture at rest.
