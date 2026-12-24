@@ -69,12 +69,12 @@ def sheet(a, s, r, m, f):
     burnt = smooth(BELT[0] - .02, BELT[0] + .02, s) * (1 - smooth(BELT[1] - .02, BELT[1] + .02, s))
     above = s > (BELT[0] + BELT[1]) / 2
     if above.any():
-        wa, wb, line = dishes(a, s, r, ROW, .034, 4, 20, lines=True)
-        fa, fb, _ = dishes(a, s, r, .034, .050, 8, 40)
+        wa, wb, line = dishes(a, s, r, ROW, .085, 4, 20, lines=True)
+        fa, fb, _ = dishes(a, s, r, .034, .055, 8, 40)
     else:
-        wa, wb, line = dishes(a, s, r, .27, .018, 8, 60)
+        wa, wb, line = dishes(a, s, r, .13, .050, 8, 60)
         line = line * 0
-        fa, fb, _ = dishes(a, s, r, .046, .062, 8, 80)
+        fa, fb, _ = dishes(a, s, r, .044, .100, 8, 80)
     way = s / CENTRE + .035 * fold(a, s, 3) + .05 * (m[..., 1] - .5)
     c = mix(ROSE, SALMON, smooth(.10, .26, way) * (1 - smooth(.30, .44, way)))
     c = mix(c, BROWN, smooth(.44, .64, way) * .85)
@@ -82,8 +82,8 @@ def sheet(a, s, r, m, f):
     c = mix(c, DARK, smooth(.80, .97, way) * .70)
     old = smooth(.52, .98, m[..., 1] * .72 + f[..., 1] * .28) * (1 - burnt)
     low = (1 - smooth(.0, BELT[0], s)) * .30
-    c = mix(c, DARK, np.maximum(old * .45, low))
-    rough = .20 + .16 * old + .06 * f[..., 0] + .06 * low
+    c = mix(c, DARK, np.maximum(old * .20, low * .3))
+    rough = .20 + .07 * old + .04 * f[..., 0] + .30 * low
     first = smooth(CENTRE - .04, CENTRE + .02, s)
     bright = np.maximum(smooth(.5, .9, line) * (s > BELT[1] + .1), first)
     c = mix(c, V(.985, .74, .62), np.maximum(bright * .75, burnt * .85))
@@ -95,9 +95,9 @@ def sheet(a, s, r, m, f):
         sa, sb = sa * (1 - on) + da, sb * (1 - on) + db
         c = mix(c, DARK, on * .25)
     runs = m[..., 2]
-    drop = np.exp(-s / (.16 + 1.15 * runs))
-    wet = smooth(.40, .78, drop * (.30 + .55 * f[..., 1] + .45 * f[..., 0])) * (.35 + .65 * f[..., 2]) * (1 - burnt)
-    c = mix(c, mix(V(.075, .11, .080), V(.19, .37, .30), smooth(.25, .75, f[..., 0] * .5 + f[..., 2] * .5)), wet * .85)
+    drop = np.exp(-s / (.07 + .55 * runs))
+    wet = smooth(.42, .85, drop * (.25 + .50 * f[..., 1] + .45 * f[..., 0])) * (.35 + .65 * f[..., 2]) * (1 - burnt)
+    c = mix(c, mix(V(.050, .070, .050), V(.10, .235, .185), smooth(.25, .75, f[..., 0] * .5 + f[..., 2] * .5)), wet * .85)
     rough = rough + (.72 - rough) * wet
     return c, rough, 1 - .85 * wet, np.stack([sa, sb], -1).astype(np.float32)
 

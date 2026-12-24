@@ -70,6 +70,9 @@ build() {
     d=$OUT/$r
     mkdir -p "$d"
     (cd "$ROOMS_AT/$r" && time python3 build.py) 2>&1 | tee "$d/build.txt"
+    if python3 -c "import sys; from form import PLAN; sys.exit(sys.argv[1] not in [b['id'] for b in PLAN['bells']])" "$r"; then
+      python3 "$TOOLS/outside.py" | tail -1
+    fi
     if python3 -c "import json,sys; q=json.load(open(sys.argv[1])); sys.exit(not (q.get('bake') or q.get('captures')))" "$ROOMS_AT/$r/job.json"; then
       (( ready )) || { fetch; ready=1; }
       METAL_DO=bake blend "$r" 2>&1 | tee "$d/bake.txt"

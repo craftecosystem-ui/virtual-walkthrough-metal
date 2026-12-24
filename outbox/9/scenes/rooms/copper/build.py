@@ -72,7 +72,7 @@ def lamps():
         p = H.at(a, 10.72)
         turned(q, "bowls", "ring", curve([(.05, .0), (.13, .02), (.19, .075), (.205, .135), (.198, .137), (.18, .080), (.12, .032), (0, .024)], 3), p, 28)
         top(q, "bowls", "lampglow", .125, .040, p, n=20)
-        H.light("bowl", "SPOT", p + [0, .15, 0], 240, (1, .88, .76), size=.11, to=H.at(a, 9.6, 6.5), wide=110, blend=.9)
+        H.light("bowl", "SPOT", p + [0, .15, 0], 250, (1, .88, .76), size=.11, to=H.at(a, 8.4, 7.0), wide=104, blend=.9)
         if i % 2:
             H.flames.append(cup(q, *(H.at(a, 9.98)[[0]]), .003, H.at(a, 9.98)[2], "ring", 1.1))
 
