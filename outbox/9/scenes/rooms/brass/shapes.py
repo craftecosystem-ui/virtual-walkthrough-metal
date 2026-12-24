@@ -168,6 +168,14 @@ def floors():
         H.light("channel", "AREA", p, 62, (1, .90, .72), size=(2.6, .09), to=p + o * .75 + [0, 3.2, 0], spread=130)
 
 
+def evening():
+    """The cool sky opposite the sun, let in through the open band: hidden lamps outside the rail."""
+    for a in (68, 105, 142):
+        t = math.radians(a)
+        d = np.array([math.sin(t), 0, -math.cos(t)])
+        H.light("evening", "AREA", np.array(C) + d * 13.6 + [0, .95, 0], 900, (.46, .64, 1), size=(5.0, 1.0), to=np.array(C) - d * 9.5 + [0, 6.6, 0], spread=75)
+
+
 def lamps():
     """Seventy-two flames on the points of the fourth flower, away from doors and stands."""
     way = [math.radians(e) - H.az for e in F.entrances()]
@@ -215,6 +223,7 @@ def main(export=False):
     crown()
     ball_and_ring()
     floors()
+    evening()
     lamps()
     tops = stands()
     H.toward("globe", (62, 118), 2.75, (C[0], 1.5, C[2]), 60, 10, "bright")

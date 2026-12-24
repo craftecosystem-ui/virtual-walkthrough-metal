@@ -14,6 +14,8 @@ from paint import V, flat, mix, noise, smooth, table
 ME = "brass"
 DARK, DULL, WARM, GOLD = V(.046, .034, .017), V(.205, .146, .060), V(.470, .350, .148), V(.91, .76, .415)
 CAP = 14.1
+# the ground of each petal as it came from the mould: greener, nearly black, redder, olive brown
+GROUND = (V(.172, .152, .062), V(.066, .053, .033), V(.232, .136, .058), V(.205, .146, .060))
 
 
 def slope(h, px, wrap=False):
@@ -26,9 +28,9 @@ def save(*a, **k):
     paint.save(*a, **k)
 
 
-def metal(p, dirt):
+def metal(p, dirt, dull=DULL):
     """Colour, roughness and metalness for a polish p (0 as cast, 1 mirror) and dirt."""
-    c = mix(mix(DULL, WARM, smooth(.05, .5, p)), GOLD, smooth(.38, .95, p))
+    c = mix(mix(dull, WARM if dull is DULL else .45 * WARM + .55 * dull * 1.6, smooth(.05, .5, p)), GOLD, smooth(.38, .95, p))
     c = mix(c, DARK, np.clip(dirt, 0, 1))
     return c, np.clip(.50 - .385 * smooth(.0, .95, p) + .16 * dirt, .10, .62), np.clip(.80 + .25 * p - .30 * dirt, .35, 1)
 
@@ -130,7 +132,7 @@ def petal(t, kind, w=1536):
         z[c] = z[c] * (1 - on) + on * (z[c].mean() + .004 + g + (dx * tilt[0] + dy * tilt[1]) * (s != 2))
         p[c] = p[c] * (1 - on) + on * np.clip(q + tone + .03 * cloud[c] - .10 * smooth(5, 11, cy), 0, 1)
         dirt[c] = dirt[c] * (1 - on) + (1 - on) * .75 * np.exp(-((d - r) / (.10 * r + .006)) ** 2) + on * .55 * smooth(.55, .1, q)
-    c, r, m = metal(np.clip(p, 0, 1), np.clip(dirt, 0, .92))
+    c, r, m = metal(np.clip(p, 0, 1), np.clip(dirt, 0, .92), mix(GROUND[kind], DULL, smooth(TIP - .3, H, Y)))
     save(ME, f"petal{kind}", c, r + .010 * mist, m, slope(z, px), (W, H), t)
 
 

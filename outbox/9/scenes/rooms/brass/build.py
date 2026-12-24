@@ -8,3 +8,7 @@ for what in ["petal0", "petal1", "petal2", "petal3", "cap", "floor", "tiles", "f
 import shapes
 
 shapes.main(True)
+
+import outside
+
+outside.draw()

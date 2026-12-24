@@ -76,7 +76,7 @@ def flute(x, v):
     m = np.maximum(half(v) - .02, 1e-3)
     q = x / m * FLUTES / 2 + FLUTES / 2
     foot = FOOT + .20 + .10 * np.abs(np.floor(q) - FLUTES // 2)
-    return (q % 1) * 2 - 1, (np.abs(x) < m) & (v > foot) & (v < TIP - .35), v - foot
+    return (q % 1) * 2 - 1, (np.abs(x) < m) & (v > foot) & (v < TIP - .04), v - foot
 
 
 def sheet(path):
