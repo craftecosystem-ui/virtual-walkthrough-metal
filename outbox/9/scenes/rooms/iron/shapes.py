@@ -232,7 +232,7 @@ def rivets():
         P, N = on(a, r["s"], d)
         if r["hole"]:
             v = Y.rng(47, n[0]).random(2)
-            spout(P, N, unit(spot - P), .028 + .011 * v[0], .105, 2.5, 10 if c <= 2 else 7 if c == 3 else 6, dim=int(np.searchsorted((.22, .55, .82), v[1])))
+            spout(P, N, unit(spot - P), .028 + .011 * v[0], .105, 2.5, 8 if c <= 2 else 6 if c == 3 else 5, dim=int(np.searchsorted((.22, .55, .82), v[1])))
             n[0] += 1
         elif c <= 1 and not r.get("up"):
             head(P, N, r["r"], r["turn"], r["lean"], "rivet")
@@ -247,7 +247,7 @@ def rivets():
             v = Y.rng(48, n[2]).random(2)
             spout(P, N, N, .030 + .007 * v[0], .022, 1.55, 8, True, dim=int(np.searchsorted((.22, .55, .82), v[1])))
         elif w == "black":
-            head(P, N, r["r"], r["turn"], r["lean"], "rivet", big=1.2, m=7 if s < 6 else 5)
+            head(P, N, r["r"], r["turn"], r["lean"], "rivet", big=1.2, m=6 if s < 6 else 5)
         else:
             i = Y.STATE.index(w)
             head(P, N, r["r"] * 1.08, r["turn"], r["lean"], "hotgold" if i < 2 else "hotred", i if i < 2 else i - 2, big=1.2, m=7 if s < 6 else 6)

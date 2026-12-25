@@ -12,7 +12,7 @@ from form import WORKS
 from parts import TAU, box, faces, spun, torus, tube, turned, unit, way
 
 UP = np.array([0, 1.0, 0])
-FAR = 6.0
+FAR = 5.35
 FORK = .70
 GROUPS = {
     0: dict(form="twist", stands={10: (-1.56, 1.40), 6: (-.545, 1.60), 7: (.545, 1.60), 2: (1.56, 1.40)}, R=.43, bend=1.05),
@@ -23,7 +23,7 @@ SLOPE = .42
 LOW = {3: -.40, 5: -.20, 8: -.21}
 LARGE = {4: 5}
 LAMP = {3: 6.0, 4: 5.0, 5: 5.0, 8: 5.0}
-EXTRA = {10: dict(id="iron-10", title="hammer head and hardy", size=(.16, .10, .06)), 11: dict(id="iron-11", title="door lock", size=(.278, .148, .030))}
+EXTRA = {10: dict(id="iron-10", title="hammer head and hardy", size=(.1135, .0609, .0372)), 11: dict(id="iron-11", title="door lock", size=(.278, .148, .030))}
 
 
 class Frame:
@@ -75,7 +75,7 @@ def coil(p, heading, side, r0=.125, r1=.032, turn=430):
     return np.array(p) + np.cumsum(np.stack([np.cos(a) * ds, np.sin(a) * ds], 1), 0)
 
 
-def bar(q, name, P, front, wide, deep, seed, twist=None, hot=None, edge=.011, plain="forged"):
+def bar(q, name, P, front, wide, deep, seed, twist=None, hot=None, edge=.015, plain="forged"):
     """A square bar along P with four faces and four filed edges. hot: metres from the cut; where it is near, the skin shows the colours of the heat."""
     P = np.asarray(P, float)
     n = len(P)
@@ -111,7 +111,7 @@ def bar(q, name, P, front, wide, deep, seed, twist=None, hot=None, edge=.011, pl
         w = np.linalg.norm(p1 - p0, axis=1)
         for skin, lo, hi in parts:
             z = slice(lo, hi)
-            v = h[z] if skin == "fork" else s[z] + off[4]
+            v = np.clip(h[z], .008, .995) if skin == "fork" else s[z] + off[4]
             t = np.stack([np.stack([-w[z] / 2 + .25 + off[i], v], 1), np.stack([w[z] / 2 + .25 + off[i], v], 1)], 1)
             if hi - lo > 1:
                 q.add(name, skin, Q[z], np.stack([M[z], M[z]], 1), t, faces(hi - lo, 2))
@@ -224,19 +224,19 @@ def table(q, fr, u, y, wide, deep, seed, w=-.012):
     return base
 
 
-def lamp(H, fr, u, y, R, aim, value, wide=44):
+def lamp(H, fr, u, y, R, aim, value, wide=78):
     q = H.q
     f = fr.front(u)
     root = fr.at(u, y + R + .01, -.01)
-    p = fr.at(u, y + R - .03, 0) + f * .52
-    P = way([root, root + f * .10 + UP * .085, root + f * .34 + UP * .10, p + UP * .055], 5)
+    p = fr.at(u, y + R - .01, 0) + f * .60
+    P = way([root, root + f * .10 + UP * .085, root + f * .40 + UP * .11, p + UP * .055], 5)
     tube(q, "arms", "bar", P, .0085, 5, up=np.cross(f, UP))
     d = unit(aim - p)
     spun(q, "arms", "forged", [(.012, -.060), (.026, -.050), (.032, 0), (.040, .022)], p, d, 14)
     spun(q, "arms", "filed", [(.040, .022), (.036, .022), (.030, .004)], p, d, 14)
     spun(q, "arms", "lampglow", [(.031, .006), (0, .007)], p, d, 12)
     L = float(np.linalg.norm(aim - p))
-    H.light("work", "SPOT", p + d * .03, value * L * L / .12, (1, .90, .76), size=.025, to=aim, wide=wide, blend=.8)
+    H.light("work", "SPOT", p + d * .03, value * L * L / .12, (1, .90, .76), size=.025, to=aim, wide=wide, blend=1.0)
 
 
 def leaning(size, lean):
@@ -291,7 +291,7 @@ class Group:
                 head(q, c + x * e * .28 + f * g * .19 + UP * .028, UP, .026, 5 * e + g)
         self.foot = [[round(float(v), 3) for v in (c + x * i * .36 + f * j * .27)[[0, 2]]] for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
         ember = fr.at(0, FORK + .030, back)
-        self.H.light("fork", "POINT", ember + f * (deep / 2 + .05), 3.5, (1, .42, .13), size=.03)
+        self.H.light("fork", "POINT", ember + f * (deep / 2 + .05), 1.3, (1, .34, .09), size=.03)
 
     def build(self):
         g, q, fr = self.g, self.q, self.fr
@@ -346,11 +346,15 @@ class Group:
             bar(q, "bars", np.array([tie(-1), tie(0) + UP * .012, tie(1)]), f, .062, .034, self.seed + 60, edge=.008)
             for i in (-1, 1):
                 head(q, tie(i * .86) + f * .042, f, .018, i + 3)
-            self.H.light("fork", "POINT", fr.at(0, FORK + .24, back) + f * (D / 2 + .04), 1.6, (1, .42, .13), size=.02)
+            self.H.light("fork", "POINT", fr.at(0, FORK + .24, back) + f * (D / 2 + .04), .6, (1, .34, .09), size=.02)
         else:
             f = fr.front(0.0)
             band(q, fr.at(0, inn[1] + .02, 0), UP, f, .250, .118, .075, 9)
         self.places()
+        b = math.radians(self.b) + self.H.az
+        p = np.array([self.H.C[0] + .5 * math.sin(b), 5.95, self.H.C[2] - .5 * math.cos(b)])
+        aim = fr.at(0, 1.30, 0)
+        self.H.light("wash", "SPOT", p, 24 * float(np.linalg.norm(aim - p)) ** 2, (1, .84, .64), size=.35, to=aim, wide=48, blend=1.0)
         return self.foot
 
     def places(self):
@@ -370,6 +374,13 @@ class Group:
                 c = fr.at(u, y, .020)
                 bar(q, "bars", np.array([c + d * (R - .105), c + d * (R - .06), c + d * (R - .020)]), f, .046, .012, 700 + a + n, edge=.003)
                 head(q, c + d * (R - .084) + f * .010, f, .013, a + n)
+            back = [fr.at(u, y, .034) + v for v in ((x * k + UP * h) for k, h in ((0, -(R - .10)), (0, 0), (0, R - .10)))]
+            bar(q, "bars", np.array(back), f, .055, .014, 800 + n, edge=.005)
+            for e in (-1, 1):
+                for h in (-1, 1):
+                    P = np.array([fr.at(u, y + h * v, .036) + x * e * k for k, v in ((.004, R * .30), (.030, R * .44), (.105, R * .60), (.165, R * .62), (.185, R * .54), (.165, R * .49))])
+                    bar(q, "bars", way(P, 3), f, np.linspace(.030, .018, 16), .012, 820 + n + 3 * e + h, edge=.004)
+                head(q, fr.at(u, y + e * R * .24, .041), -f, .014, 40 + n + e)
             lean = {4: 12, 2: 14, 7: -62, 9: 14, 11: 8}.get(n, 0)
             lay, room = leaning(size, lean)
             k = LARGE.get(n)
@@ -397,7 +408,7 @@ class Group:
                 turned(q, "holder", "forged", [(.060, 0), (.056, .014), (.030, .030), (.024, .075), (.040, .095), (.075, .108), (.078, .112), (0, .118)], spot, 20)
                 spot = spot + UP * .02
             mid = (big + UP * room2[1] * .45) if k else spot + UP * room[1] * .5
-            lamp(H, fr, u, y - (.03 if middle else 0), R, mid, LAMP.get(n, 4.5), 62 if n in (3, 5) else 44)
+            lamp(H, fr, u, y - (.03 if middle else 0), R, mid, LAMP.get(n, 4.5))
             turn = -math.degrees(math.atan2(f[0], f[2])) if False else math.degrees(math.atan2(f[0], f[2]))
             self.placed[n] = dict(at=spot, big=big, k=k, lay=lay, lay2=lay2, turn=turn, size=size, f=f, x=x)
 

@@ -509,8 +509,8 @@ def bars(t, z):
         a, b, d = noise(h, w, px, .5, .05, 1.4, seed), noise(h, w, px, .06, .008, 1.1, seed + 1), noise(h, w, px, .012, .002, .9, seed + 2)
         s, ridge, tone = blows(w, h, px, n, seed + 3, .062)
         ridge = ridge * np.clip(.55 + .3 * a, 0, 1)
-        c = mix(V(.205, .222, .252), V(.375, .388, .410), np.clip(.32 + .20 * a + .10 * b + .34 * (tone - .5) + .05 * d, 0, 1))
-        c = mix(c, V(.60, .605, .61), ridge * .45)
+        c = mix(V(.290, .308, .340), V(.500, .512, .530), np.clip(.36 + .20 * a + .10 * b + .34 * (tone - .5) + .05 * d, 0, 1))
+        c = mix(c, V(.70, .705, .71), ridge * .5)
         return c, .40 + .03 * b + .02 * d - .08 * ridge + .05 * (tone - .5), np.clip(.86 + .10 * ridge, 0, 1), s + slope(.00006 * b + .00003 * d, px, True)
 
     n = 1024 // z
@@ -523,28 +523,28 @@ def bars(t, z):
     v = ((np.arange(h) + .5) * px)[:, None] + .010 * noise(h, w, px, .12, .02, 1.3, 831)
     heat = np.interp(v, [.10, .17, .25, .33, .41, .50, .62], [0, .95, 1.25, 1.50, 1.75, 2.15, 2.70])
     k = smooth(.06, .16, v) * smooth(.80, .52, v)
-    c = mix(c, Y.temper(heat).astype(np.float32) * 1.25, k * .92)
-    c = mix(c, V(.045, .040, .042), smooth(.17, .07, v))
+    c = mix(c, Y.temper(heat).astype(np.float32) * 1.7, k * .92)
+    c = mix(c, V(.070, .062, .064), smooth(.15, .06, v))
     m = np.clip(m + (1 - m) * k - .7 * smooth(.15, .06, v), 0, 1)
-    glow = np.clip(np.interp(v, [0, .030, .055, .085, .115], [1, .62, .26, .06, 0]) * (1 + .12 * noise(h, w, px, .05, .008, 1.2, 833)), 0, 1)
-    save(ME, "fork", c, r * (1 - .25 * k), m, s, (w * px, h * px), t, glow=(glow, V(9.0, 1.9, .22)))
+    glow = np.clip(np.interp(v, [0, .030, .055, .085, .115], [1, .50, .16, .03, 0]) * (1 + .12 * noise(h, w, px, .05, .008, 1.2, 833)), 0, 1)
+    save(ME, "fork", c, r * (1 - .25 * k), m, s, (w * px, h * px), t, glow=(glow, V(5.2, .72, .055)))
 
     n = 512 // z
     px = .5 / n
     a = noise(n, n, px, .3, .03, 1.4, 841)
     cut = np.repeat(noise(n, n, px, .02, .0022, .5, 842)[:, :n // 16], 16, 1)[:, :n]
-    save(ME, "filed", mix(V(.66, .665, .67), V(.50, .505, .52), np.clip(.35 + .2 * a, 0, 1)), .25 + .03 * a + .02 * cut, 1, slope(.00002 * cut, px, True), (.5, .5), t)
+    save(ME, "filed", mix(V(.80, .80, .795), V(.64, .645, .655), np.clip(.35 + .2 * a, 0, 1)), .33 + .03 * a + .02 * cut, 1, slope(.00002 * cut, px, True), (.5, .5), t)
 
     n = 2048 // z
     px = 1.1 / n
     a, b, d = noise(n, n, px, .26, .06, 1.6, 851), noise(n, n, px, .070, .016, 1.3, 852), noise(n, n, px, .012, .0025, 1.0, 853)
     x, y = np.meshgrid((np.arange(n) + .5) / n, (np.arange(n) + .5) / n)
-    f = TAU * (22 * y + 5 * x) + 2.6 * a + 1.5 * b + .30 * d
-    f2 = TAU * (47 * y - 8 * x) + 4.2 * a + 2.2 * b
+    f = TAU * (20 * y + 2 * x) + 1.7 * a + .55 * b + .10 * d
+    f2 = TAU * (43 * y - 3 * x) + 3.0 * a + .8 * b
     line = .5 + .5 * np.sin(f)
     water = np.clip(.58 * line ** 2.4 + .30 * (.5 + .5 * np.sin(f2)) ** 2 + .10 * d, 0, 1)
-    c = mix(V(.355, .365, .380), V(.590, .600, .605), water)
-    save(ME, "watered", c * (1 + .03 * a)[..., None], .50 - .07 * water, .45, slope(.000035 * water, px, True), (1.1, 1.1), t)
+    c = mix(V(.470, .478, .488), V(.680, .685, .685), water)
+    save(ME, "watered", c * (1 + .03 * a)[..., None], .54 - .05 * water, .22, slope(.000035 * water, px, True), (1.1, 1.1), t)
 
     n = 512 // z
     px = .8 / n

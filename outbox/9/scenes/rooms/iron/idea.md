@@ -14,6 +14,6 @@ It must look forged, never grown: square section, hammer blows, collars, rivets,
 | Arms | 90 | plain and strong | 3, 4, 8 |
 | Light, sound and lock | 270 | leaf and scroll | 5, 9, 11 |
 
-From the marked spot, 3 m from the middle, no hole of the wall is hidden by a group: the lowest hole stands 11.6 degrees above the eye, the top of a group at most 11.1 degrees.
+From the marked spot, 3 m from the middle, no hole of the wall is hidden by a group: the lowest hole stands 11.6 degrees above the eye, the highest point of a group 6.7 degrees.
 
 `bars.py` holds the bars, `layout.py` and `shapes.py` the bell.
