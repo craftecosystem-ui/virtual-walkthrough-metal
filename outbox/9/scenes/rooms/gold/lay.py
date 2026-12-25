@@ -8,10 +8,10 @@ from scipy.spatial import cKDTree
 from paint import V, mix, noise, slope, smooth
 
 GOLD = V(1.0, .755, .315)
-OLD = V(.36, .165, .045)
-SHEET = V(.86, .535, .170)
-WORN = V(.36, .170, .045)
-SEAM = V(.022, .010, .006)
+OLD = V(.56, .255, .045)
+SHEET = V(.90, .590, .175)
+WORN = V(.66, .315, .050)
+SEAM = V(.120, .042, .008)
 
 
 class Lay:

@@ -356,6 +356,9 @@ def stands():
                 q.add("holder", "felt", Q, np.broadcast_to(side * (2 * e - 1), (2, 2, 3)), T, faces(2, 2))
             up = 0
         tops[spot] = h + up
+        g = np.array([x - C[0], 0, z - C[2]])
+        o = np.array([C[0], 6.15, C[2]]) + unit(g) * 1.85
+        H.light("stand", "SPOT", o, 420, (1, .88, .70), size=.05, to=(x, h * .75, z), wide=22, blend=.85)
         tall = (w["height"] if w else .16) + up + .24
         p = arm(q, (x, h, z), R * .84, to + PI, tall, "gold", "lampglow")
         if w:
