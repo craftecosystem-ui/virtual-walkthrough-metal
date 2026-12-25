@@ -1,8 +1,10 @@
 import json
 import math
 import os
+import struct
 import sys
 import time
+import zlib
 from pathlib import Path
 
 import bpy
@@ -21,7 +23,7 @@ S = bpy.context.scene
 for o in list(bpy.data.objects):
     bpy.data.objects.remove(o)
 up = lambda P: np.stack([P[:, 0], -P[:, 2], P[:, 1]], 1)
-IMAGES, MATS = {}, {}
+IMAGES, MATS, CLEAR = {}, {}, set()
 INFO = json.loads((BELLS / "shapes" / ME / "info.json").read_text(encoding="utf-8"))
 TABLE = json.loads((BELLS / "skins" / ME / "table.json").read_text())
 SUN = ARG.get("sun", [285, 7])
@@ -295,6 +297,7 @@ def tiled(kind, q):
         more = dict(emit=tuple(x / top for x in q["glowColour"]), power=n.mul(g, top * ARG.get("glow", {}).get(kind, 1)))
     if "cut" in q:
         more["alpha"] = n.math("GREATER_THAN", c.outputs[1], q["cut"])
+        CLEAR.add(n.m.name)
     colour = c.outputs[0]
     if isinstance(q.get("hollow"), str):
         colour = n.vec("SCALE", colour, scale=n.lerp(pic("hollow").outputs[0], .25, 1.0))
@@ -371,7 +374,7 @@ def work(w):
         if M.shape != (3, 3) or np.abs(M @ M.T - np.eye(3)).max() > 1e-3 or np.linalg.det(M) < 0:
             raise SystemExit(f"{w['id']}: the pose is no turn (3x3, rows first)")
         Q = (P * k @ M.T + np.array(w.get("shift", (0, 0, 0)), float)) @ R.T + np.array([w["x"], w["y"], w["z"]])
-        mesh(f"work-{w['id']}-{i}", Q, N @ M.T @ R.T, T, I, n.m)
+        mesh(f"work-{w['id']}-{i}", Q, N @ M.T @ R.T, T, I, n.m)["work"] = w.get("n", 0)
 
 
 def standin(w):
@@ -393,7 +396,7 @@ def standin(w):
         MATS["standin"] = n.m
     s = math.radians(w.get("turn", 0))
     R = np.array([[math.cos(s), 0, math.sin(s)], [0, 1, 0], [-math.sin(s), 0, math.cos(s)]])
-    mesh(f"work-{w['id']}", P.reshape(-1, 3) @ R.T + [w["x"], w["y"], w["z"]], N.reshape(-1, 3) @ R.T, np.zeros((len(P) * 41, 2)), I, MATS["standin"])
+    mesh(f"work-{w['id']}", P.reshape(-1, 3) @ R.T + [w["x"], w["y"], w["z"]], N.reshape(-1, 3) @ R.T, np.zeros((len(P) * 41, 2)), I, MATS["standin"])["work"] = w.get("n", 0)
 
 
 LOOK = {"4ec3a01b": {"gain": .5}}
@@ -507,9 +510,9 @@ for f in sorted((BELLS / "shapes/outside").glob("*.npz")):
     o = mesh("o-" + f.stem, z["P"], z["N"], z["T"], z["I"], mat(str(z["skin"])))
     if "glow" in name:
         o.visible_shadow = o.visible_diffuse = False
-for w in INFO.get("works", []):
+for n, w in enumerate(INFO.get("works", []), 1):
     if ARG.get("works", True) and w["id"] not in ARG.get("skip", []):
-        work({**w, **ARG.get("place", {}).get(w["id"], {})})
+        work({**w, **ARG.get("place", {}).get(w["id"], {}), "n": n})
 C = [INFO["centre"][0], 0, INFO["centre"][1]]
 if INFO.get("lamps"):
     flames(INFO["lamps"], ARG.get("flame", 95), ARG.get("flameSize", 1.35))
@@ -704,8 +707,82 @@ def calm(a):
     print("light.npy", b.shape, "mean", a.mean((0, 1)).round(4), b.mean((0, 1)).round(4), flush=True)
 
 
+def png(path, a):
+    h, w = a.shape
+    part = lambda k, d: struct.pack(">I", len(d)) + k + d + struct.pack(">I", zlib.crc32(k + d))
+    path.write_bytes(b"\x89PNG\r\n\x1a\n" + part(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 0, 0, 0, 0)) + part(b"IDAT", zlib.compress(np.insert(a, 0, 0, 1).astype(np.uint8).tobytes())) + part(b"IEND", b""))
+
+
+def corners(b):
+    a = np.empty(len(b.data.vertices) * 3, np.float32)
+    b.data.vertices.foreach_get("co", a)
+    return a.reshape(-1, 3).astype(float)
+
+
+def masks(o, name, kind):
+    """Which points of the picture show which work, and what stands before the others. For look.py."""
+    w, h = S.render.resolution_x, S.render.resolution_y
+    bpy.context.view_layer.update()
+    deps = bpy.context.evaluated_depsgraph_get()
+    M, half = np.array(o.matrix_world), math.tan(o.data.angle_x / 2)
+    turn, eye = M[:3, :3], M[:3, 3]
+    shift = (o.data.shift_x, o.data.shift_y)
+    clear = lambda b: not b.visible_camera or b.name.startswith(("web-beam", "beam")) or any(m and m.name in CLEAR for m in b.data.materials)
+    through = {b.name for b in S.collection.objects if b.type != "MESH" or clear(b)}
+    of = {b.name: b["work"] for b in S.collection.objects if "work" in b}
+    ids, said, far = np.zeros((h, w), np.uint8), [], np.full((h, w), np.inf)
+    for n, q in enumerate(INFO.get("works", []), 1):
+        mine = [b for b in S.collection.objects if of.get(b.name) == n]
+        if not mine:
+            continue
+        P = np.concatenate([corners(b) for b in mine])
+        c = (P - eye) @ turn
+        c = c[c[:, 2] < -.05]
+        if not len(c):
+            continue
+        x, y = ((c[:, 0] / -c[:, 2] / half / 2 - shift[0]) + .5) * w, (.5 - (c[:, 1] / -c[:, 2] / half / 2 - shift[1]) * w / h) * h
+        x0, x1, y0, y1 = max(0, math.floor(x.min()) - 1), min(w, math.ceil(x.max()) + 1), max(0, math.floor(y.min()) - 1), min(h, math.ceil(y.max()) + 1)
+        if x0 >= x1 or y0 >= y1:
+            continue
+        k = max(1, math.ceil(math.sqrt((x1 - x0) * (y1 - y0) / 12000)))
+        would, seen, front = 0, 0, {}
+        for j in range(y0 + k // 2, y1, k):
+            for i in range(x0 + k // 2, x1, k):
+                d = turn @ np.array([((i + .5) / w - .5 + shift[0]) * 2 * half, (.5 - (j + .5) / h + shift[1] * w / h) * 2 * half * h / w, -1.0])
+                d = Vector(d / np.linalg.norm(d))
+                own = [(p - Vector(eye)).length for b in mine for hit, p, _, _ in [b.ray_cast(Vector(eye), d)] if hit]
+                if not own:
+                    continue
+                would, own, at, stop = would + 1, min(own), .02, None
+                while True:
+                    hit, p, _, _, b, _ = S.ray_cast(deps, Vector(eye) + d * at, d, distance=max(own - at - .002, 1e-4))
+                    if not hit:
+                        break
+                    if b.name not in through and of.get(b.name) != n:
+                        stop = b.name
+                        break
+                    at = (p - Vector(eye)).length + 5e-4
+                    if at >= own - .002:
+                        break
+                if stop:
+                    front[stop] = front.get(stop, 0) + 1
+                else:
+                    seen += 1
+                    a, b = slice(max(y0, j - k // 2), min(y1, j - k // 2 + k)), slice(max(x0, i - k // 2), min(x1, i - k // 2 + k))
+                    closer = far[a, b] > own
+                    ids[a, b][closer], far[a, b][closer] = n, own
+        if would:
+            said.append(dict(n=n, id=(f"{ME}-{q['spot']} {q['id']}" if "spot" in q else q["id"]) + (f" x{q['scale']:g}" if q.get("scale", 1) > 1 else ""), stand=q.get("spot", q["id"]), seen=round(seen / would, 3), front=max(front, key=front.get).removeprefix("web-") if front else None))
+    png(OUT / f"{name}.works.png", ids)
+    (OUT / f"{name}.works.json").write_text(json.dumps(dict(kind=kind, works=said), indent=1), encoding="utf-8")
+
+
 OUT = BELLS / "renders"
 OUT.mkdir(exist_ok=True)
+JUDGE = lambda q: q.get("judge") or next((k for a, k in (("door", "door"), ("entry", "door"), ("middle", "middle")) if q["name"] == a), None)
+SHOTS = ARG.get("shots", [])
+if ARG.get("judge"):
+    SHOTS = [{**q, "size": [960, 540], "samples": 24, "seconds": 45} for q in SHOTS if JUDGE(q)]
 ONLY = [x for x in os.environ.get("METAL_BAKE", "").split(",") if x]
 if "bake" in DO and ARG.get("bake") and (not ONLY or "light" in ONLY):
     bake(ARG["bake"])
@@ -713,7 +790,7 @@ for q in ARG.get("captures", []) if "bake" in DO else []:
     if not ONLY or q["file"] in ONLY:
         capture(q)
 EMPTY = []
-for q in ARG.get("shots", [])[PART[0]::PART[1]] if "shots" in DO else []:
+for q in SHOTS[PART[0]::PART[1]] if "shots" in DO else []:
     cam = bpy.data.cameras.new(q["name"])
     o = bpy.data.objects.new(q["name"], cam)
     e = np.array(q.get("eye", [0, 0, 0]), float)
@@ -754,6 +831,13 @@ for q in ARG.get("shots", [])[PART[0]::PART[1]] if "shots" in DO else []:
     S.view_settings.exposure = q.get("exposure", ARG.get("exposure", 0))
     k.save_render(str(OUT / f"{q['name']}.png"), scene=S)
     bpy.data.images.remove(k)
+    if JUDGE(q) and INFO.get("works") and ARG.get("works", True):
+        t2 = time.time()
+        try:
+            masks(o, q["name"], JUDGE(q))
+            print("which works are seen", q["name"], round(time.time() - t2, 1), "s", flush=True)
+        except Exception as why:
+            print("which works are seen", q["name"], "IS NOT KNOWN:", repr(why), flush=True)
     print("SHOT", q["name"], round(time.time() - t, 1), "s", "mean", a.mean((0, 1)).round(3), "p50 p99", np.percentile(a.mean(2), [50, 99, 99.9]).round(3), flush=True)
 
 
