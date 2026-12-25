@@ -39,6 +39,14 @@ polar = lambda r, a: np.stack([np.asarray(r) * np.sin(a), -np.asarray(r) * np.co
 stands = lambda me: [s for s in PLAN["stands"] if s["level"] == me]
 
 
+def sizes(me):
+    """Width, height and depth in metres of the works of each stand: from `<ring>-works.json`, which names the works themselves, or else from works.json."""
+    f = HERE / f"{me}-works.json"
+    if f.exists():
+        return {k: [v["size"]] for k, v in json.loads(f.read_text(encoding="utf-8")).items()}
+    return json.loads((HERE / "works.json").read_text(encoding="utf-8"))[me]
+
+
 class Line:
     """A curve in plan with the room on its left hand or right hand; u runs along it in metres."""
 
@@ -345,10 +353,11 @@ class Ring:
 
     def plain(self):
         """Simple stand-ins of true size, by works.json: the works proposed for the stands."""
-        out = []
+        out, f = [], HERE / f"{self.me}-works.json"
+        named = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
         for q in stands(self.me):
             m = getattr(self, "turns", {}).get(q["id"], math.atan2(q["x"], -q["z"]))
-            b = json.loads((HERE / "works.json").read_text(encoding="utf-8"))[self.me].get(q["id"], [])
+            b = sizes(self.me).get(q["id"], [])
             if self.me == "field":  # blades lie, none is raised
                 b = [[v[1], v[2], v[0]] if v[1] > 2.2 * v[0] else v for v in b]
             gap = .03 if b and max(v[0] for v in b) < .1 else .06
@@ -356,7 +365,7 @@ class Ring:
             for i, v in enumerate(b):
                 k = u + v[0] / 2
                 u += v[0] + gap
-                out.append(dict(id=f"plain-{q['id']}-{i + 1}", x=q["x"] + k * math.cos(m), y=self.tops[q["id"]]["top"], z=q["z"] + k * math.sin(m), size=v, turn=-math.degrees(m)))
+                out.append(dict(id=named.get(q["id"], {}).get("work") or f"plain-{q['id']}-{i + 1}", x=q["x"] + k * math.cos(m), y=self.tops[q["id"]]["top"], z=q["z"] + k * math.sin(m), size=v, turn=-math.degrees(m)))
         return out
 
     def finish(self, hull, captures, works=()):

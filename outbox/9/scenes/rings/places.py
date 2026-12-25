@@ -3,9 +3,9 @@ import json
 import re
 
 import house
-from lib import DESIGN, HERE
+from lib import DESIGN, sizes
 
-sizes = json.loads((HERE / "works.json").read_text(encoding="utf-8"))["house"]
+size = sizes("house")
 H = house.House()
 H.finish = lambda *a, **k: None
 H.build()
@@ -14,7 +14,7 @@ rows = {"east": [], "west": []}
 for side, out in rows.items():
     for n in range(1, 22):
         s = at[f"house-{side}-{n}"]
-        w = sizes[s["id"]][0]
+        w = size[s["id"]][0]
         out.append([round(s["x"], 3), round(s["z"], 3), round(max(w[0], w[2], .16) / 2, 3), H.swing_of[s["id"]]])
 f = DESIGN / "plan.mjs"
 b = f.read_bytes()

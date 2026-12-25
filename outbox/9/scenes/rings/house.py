@@ -473,18 +473,18 @@ class House(Ring):
 
     def swings(self):
         """Every work of the ring lies on a swing; only the heralds in the halls keep a stand."""
-        sizes = json.loads((HERE / "works.json").read_text(encoding="utf-8"))[ID]
+        size = sizes(ID)
         at = {q["id"]: q for q in stands(ID)}
         self.turns, self.swing_of = {}, {}
 
         def hang(at_, m, L, look, ids, tag, seed, **more):
-            got = swing.swing(self, at_, m, L, look, [(n, sizes[n][0]) for n in ids], empty=not ids, seed=seed, name=tag, **more)
+            got = swing.swing(self, at_, m, L, look, [(n, size[n][0]) for n in ids], empty=not ids, seed=seed, name=tag, **more)
             F = np.array([-math.sin(m), math.cos(m)])
             for n, (x, y, z) in got.items():
                 at[n]["x"], at[n]["z"] = x, z  # the plan follows when the drawing is agreed
                 self.tops[n], self.turns[n], self.swing_of[n] = {"top": y}, m, f"swing-{tag}"
                 for way, power in ((1.75, 520), *(((-1.6, 240),) if more else ())):  # what hangs across the ring is seen from behind, too
-                    self.light("works", "SPOT", [x + F[0] * way, 4.30, z + F[1] * way], power, (1, .92, .80), .03, [x, y + sizes[n][0][1] / 2, z], wide=20, blend=.8)
+                    self.light("works", "SPOT", [x + F[0] * way, 4.30, z + F[1] * way], power, (1, .92, .80), .03, [x, y + size[n][0][1] / 2, z], wide=20, blend=.8)
         for s, looks, name in ((1, swing.EAST, "east"), (-1, swing.WEST, "west")):
             for k, look in looks.items():
                 a, b = (polar(18.86, s * self.pillar(q)) for q in (k, k + 1))
