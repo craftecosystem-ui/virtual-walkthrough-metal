@@ -29,7 +29,13 @@ def around(q):
     band(q, "onlyround", "lining", [(10.92, 8.24), (10.92, 14.0)], 0, 360, (0, 11), step=7.5)
     P = np.array([[polar(a, r, 14.0) for a in np.linspace(0, 360, 25)] for r in (.01, 10.95)])
     grid(q, "onlyround", "blackiron", P, np.broadcast_to([0., -1, 0], P.shape), np.stack([P[..., 0], P[..., 2]], -1))
-    turned(q, "onlypost", "postbronze", [(1.5, -1.0), (1.5, 14)], (0, Y0, 0), 32)
+    turned(q, "onlypost", "postbronze", [(1.5, -1.0), (1.5, 14)], (0, Y0, 0), 64)
+    H = Heap(5)
+    for y in np.arange(.5, 13.6, 1.6):  # riveted hoops, so that one can judge whether its foot can be read
+        turned(q, "onlypost", "postbronze", [(1.49, y), (1.525, y + .01), (1.525, y + .15), (1.49, y + .16)], (0, Y0, 0), 64)
+        for g in np.arange(0, 360, 10):
+            H.lump(polar(g, 1.525, y + .08), (.028, .028, .028), 0, True, False, 0)
+    H.give(q, "onlypost", "postbronze")
     for m in (0, 180):  # the passage of the stairs as its maker gives it: 3.00 x 2.42 m from our wall, then the landing
         a, b = m - 5.4, m + 5.4
         for h0, h1, r0, r1 in ((0, 2.42, OUTER, 22.5), (0, 3.2, 22.5, 25.3)):

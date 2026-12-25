@@ -30,7 +30,8 @@ def cool(lights):
 def windows(lights):
     """Weak cool light from three small high openings, so that girders, shafts and belts can be read."""
     for g in SKYLIGHTS:
-        lights.append(dict(name="window", kind="AREA", at=polar(g, OUTER - .06, 6.0).tolist(), to=polar(g, 9, 2.6).tolist(), power=620, colour=(.62, .80, 1.0), size=(1.0, .95), spread=140))
+        for power, more in ((370, dict(dark=True)), (250, {})):  # one light in two parts: bare metal mirrors only the second, else the post has white stripes
+            lights.append(dict(name="window", kind="AREA", at=polar(g, OUTER - .06, 6.0).tolist(), to=polar(g, 9, 2.6).tolist(), power=power, colour=(.62, .80, 1.0), size=(1.0, .95), spread=140, **more))
 
 
 def pit_lamp(lights):
@@ -77,7 +78,7 @@ def main(skins=True):
     for g in (0, 180):  # the lantern that the maker of the stairs hangs over each landing; it belongs to that room, its light falls through our door
         for side in (-1, 1):  # on the two side walls of the landing, so that the vault of the passage is lit from below and nothing hangs in the way
             r = RAMP + 1.1
-            lights.append(dict(name="landing", kind="POINT", at=polar(g + side * math.degrees(math.asin(1.85 / r)), r, 1.80).tolist(), power=30, colour=(1, .74, .45), size=.08))
+            lights.append(dict(name="landing", kind="POINT", at=polar(g + side * math.degrees(math.asin(1.85 / r)), r, 1.50).tolist(), power=85, colour=(1, .74, .45), size=.08))
         lights.append(dict(name="landing", kind="POINT", at=polar(g, RAMP + .26, 2.56).tolist(), power=20, colour=(1, .74, .45), size=.05))  # under the hood over the opening
     pit_lamp(lights)
     if PROBE:
