@@ -1189,16 +1189,16 @@
 <text x="1644" y="409" font-size="24" text-anchor="middle" fill="#7a2e12">3</text>
 <text x="1630" y="298" font-size="24" text-anchor="middle" fill="#7a2e12">4</text>
 <circle cx="1844" cy="318" r="9" fill="#d9b657" stroke="#3b2a12"/>
-<circle cx="1765" cy="251" r="9" fill="#d9b657" stroke="#3b2a12"/>
-<circle cx="1809" cy="176" r="9" fill="#d9b657" stroke="#3b2a12"/>
-<circle cx="1883" cy="222" r="9" fill="#d9b657" stroke="#3b2a12"/>
-<circle cx="1968" cy="242" r="9" fill="#d9b657" stroke="#3b2a12"/>
-<circle cx="1947" cy="326" r="9" fill="#d9b657" stroke="#3b2a12"/>
-<circle cx="1955" cy="413" r="9" fill="#d9b657" stroke="#3b2a12"/>
-<circle cx="1868" cy="419" r="9" fill="#d9b657" stroke="#3b2a12"/>
-<circle cx="1788" cy="453" r="9" fill="#d9b657" stroke="#3b2a12"/>
-<circle cx="1755" cy="372" r="9" fill="#d9b657" stroke="#3b2a12"/>
-<circle cx="1698" cy="307" r="9" fill="#d9b657" stroke="#3b2a12"/>
+<circle cx="1860" cy="211" r="9" fill="#d9b657" stroke="#3b2a12"/>
+<circle cx="1746" cy="299" r="9" fill="#d9b657" stroke="#3b2a12"/>
+<circle cx="1757" cy="404" r="9" fill="#d9b657" stroke="#3b2a12"/>
+<circle cx="1769" cy="381" r="9" fill="#d9b657" stroke="#3b2a12"/>
+<circle cx="1760" cy="358" r="9" fill="#d9b657" stroke="#3b2a12"/>
+<circle cx="1761" cy="278" r="9" fill="#d9b657" stroke="#3b2a12"/>
+<circle cx="1756" cy="253" r="9" fill="#d9b657" stroke="#3b2a12"/>
+<circle cx="1870" cy="229" r="9" fill="#d9b657" stroke="#3b2a12"/>
+<circle cx="1888" cy="237" r="9" fill="#d9b657" stroke="#3b2a12"/>
+<circle cx="1908" cy="231" r="9" fill="#d9b657" stroke="#3b2a12"/>
 <path d="M1954 565L1918 486" stroke="#7a2e12" stroke-width="6"/>
 <path d="M2096 222L2015 253" stroke="#7a2e12" stroke-width="6"/>
 <polyline points="1629,937 1632,932 1634,928 1636,923 1638,919 1640,914 1641,910 1642,905 1643,901 1644,896 1646,892 1647,887 1649,882 1651,878 1652,873 1654,869 1656,864 1657,860 1659,855 1660,851 1662,846 1663,842 1665,837 1666,833 1667,828 1669,823 1670,819 1671,814 1673,810 1674,805 1675,801 1676,796 1677,792 1678,787 1679,783 1680,778 1682,774 1683,769 1685,764 1686,760 1688,755 1690,751 1693,746 1696,742 1699,737 1702,733 1706,728 1710,724 1714,719 1721,715 1728,710 1736,705 1745,701 1754,696 1763,692 1774,687 1786,683 1800,678 1816,674 1834,669" fill="none" stroke="#3b2a12" stroke-width="4"/>
