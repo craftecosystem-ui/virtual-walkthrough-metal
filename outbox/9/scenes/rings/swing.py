@@ -5,6 +5,7 @@ from lib import *
 from rooms import grid
 import cast
 import sewn
+from lib import top as disc
 
 Z = np.array([0, 1.0, 0])
 #        bay: chains, board, wide, deep, board's height, turned by, cloths of the cushions
@@ -21,7 +22,8 @@ ACROSS = {(1, 1): ("elephant", "inlay", 3.70, .98, 1.02, 0, ("indigo", "ochre", 
 ON = {1: {0: (4, 5, 6), 2: (7, 8, 9), 3: (10, 11, 12), 4: (13, 14, 15), 6: (19, 20, 21)}, -1: {0: (4, 5, 6), 2: (7, 8, 9, 10), 3: (), 4: (11, 12, 13, 14), 6: (19, 20, 21)}}
 ON_ACROSS = {(1, 1): (1, 2, 3), (1, 6): (16, 17, 18), (-1, 1): (1, 2, 3), (-1, 6): (15, 16, 17, 18)}
 BEAM = 3.42
-FEET = ("house-east-12", "house-east-17", "house-east-20", "house-west-2", "house-west-20")
+FEET = ("house-west-14", "house-east-12", "house-east-17", "house-east-20", "house-west-2", "house-west-20")
+HIGH = {"house-east-1": 1.165, "house-east-16": 1.354}  # one looks down into the pan; the scan closes the mouth of the jug, so that stands above the eye's way into it
 AT_HAND = {("e1", -1): "betel", ("e1", 1): "bolster", ("e3", 1): "cloth", ("w0", 1): "cloth", ("w4", 1): "betel"}  # by swing and end
 
 SHAPES = {
@@ -110,19 +112,20 @@ def beast(kind, foot, z, face, tall=.205, flip=1, near=False):
     z = unit(z)
     x = unit(np.cross(z, face)) * flip
     out = []
+    Q_ = lambda p: np.asarray(foot) + tall * (p[:, :1] * x + p[:, 1:2] * z + p[:, 2:] * face)
+    M_ = lambda n: n[:, :1] * x + n[:, 1:2] * z + n[:, 2:] * face
     main, more = cast.whole(kind, .078 if near else .115, near)
     for i, (P, N, F) in enumerate([main, *more]):
         ear = kind == "elephant" and near and i in (2, 3, 7, 8) or kind == "elephant" and not near and i in (2, 3, 4, 5)
         T = (P[:, :2] + [.9 if ear else 0, 0]) * tall
-        way = np.abs(N[F].mean(1)).argmax(1)
-        Q = np.asarray(foot) + tall * (P[:, :1] * x + P[:, 1:2] * z + P[:, 2:] * face)
-        M = N[:, :1] * x + N[:, 1:2] * z + N[:, 2:] * face
-        side = np.abs(N[F].mean(1)[:, 2]) > .52
-        flat = [("cast", ~side & (way == w), P[:, [i for i in range(3) if i != w]] * tall) for w in range(3)]  # the plain brass: laid on from whichever way it faces
-        for skin, on, T in ((kind if kind == "elephant" else "cast", side, T), *flat):
-            if on.any():
-                k, f = np.unique(F[on], return_inverse=True)
-                out.append((skin, (Q[k], M[k], T[k], f.reshape(-1, 3))))
+        m = N[F].mean(1)
+        way = np.where(np.abs(m[:, 2]) > .52, 2, np.abs(m[:, :2]).argmax(1))
+        for w in range(3):  # six pieces, one for each side it can be looked at from, each with light of its own
+            for sign in (1, -1):
+                on = (way == w) & (m[:, w] * sign > 0)
+                if on.any():
+                    k, f = np.unique(F[on], return_inverse=True)
+                    out.append((kind if kind == "elephant" and w == 2 else "cast", (Q_(P[k]), M_(N[k]), T[k] if w == 2 else P[k][:, [i for i in range(3) if i != w]] * tall, f.reshape(-1, 3))))
     # a cast plate under the feet, a little hollow at its sides, its edge rounded; an eye below takes the next link
     a = np.linspace(0, TAU, 33)
     k = (np.abs(np.cos(a)) ** 5 + np.abs(np.sin(a)) ** 5) ** (-1 / 5)
@@ -413,7 +416,15 @@ def swing(R, at, m, L, look, works, empty=False, seed=0, name="", fine=False, sh
     def put(skin, M, name, dens=1.0):
         P, N, T, I = M
         g = lambda q: q[:, :1] * X + q[:, 1:2] * Z + q[:, 2:] * F
-        R.add(skin, (base + g(P), g(N), T, I), name, dens)
+        L = None
+        if skin.startswith("cast"):  # one plain colour: its picture is laid on from whichever side a face looks, so nothing is pulled long; the light keeps the shape's own chart
+            I = np.asarray(I)
+            way = np.abs(np.cross(P[I[:, 1]] - P[I[:, 0]], P[I[:, 2]] - P[I[:, 0]])).argmax(1)
+            k, f = np.unique((I + len(P) * way[:, None]).ravel(), return_inverse=True)
+            w, k = k // len(P), k % len(P)
+            flat = np.stack([P[:, [2, 1]], P[:, [0, 2]], P[:, [0, 1]]])[w, k]
+            P, N, L, T, I = P[k], N[k], T[k], flat, f.reshape(-1, 3)
+        R.add(skin, (base + g(P), g(N), T, I), name, dens, L=L)
     c, s = math.cos(rad(turn)), math.sin(rad(turn))
     tw = lambda p: np.stack([p[..., 0] * c + p[..., 2] * s, p[..., 1], -p[..., 0] * s + p[..., 2] * c], -1)
     H = BEAM - .37
@@ -459,7 +470,7 @@ def swing(R, at, m, L, look, works, empty=False, seed=0, name="", fine=False, sh
         return {}
     pad = .075
     for k, M in cushion((0, h - .002, 0), w - .24, d - .13, pad, cloths[0], coarse=not near):
-        lay(k, M, "swing cushions")
+        lay(k, M, "undersides of cushions" if M[1][:, 1].mean() < 0 else "swing cushions")
     lay_y = h + pad - .006
     wide = [max(q[1][0], q[1][2]) for q in works]
     gap = min(.32, (w - 1.50 - sum(wide)) / max(1, len(works) - 1))
@@ -483,6 +494,7 @@ def swing(R, at, m, L, look, works, empty=False, seed=0, name="", fine=False, sh
         x += wide[i] + gap
         # the middle of a work comes to the height of the eyes as far as cushions can bring it
         top = float(np.clip(1.40 - v[1] / 2, h + pad + .07, h + pad + .30))
+        top = HIGH.get(n, top)
         up = top - lay_y
         cw, cd = max(v[0] + .16, .30), min(max(v[2] + .16, .30), d - .10)
         z = [.02, -.03, .03, -.01][(i + seed) % 4]
@@ -490,12 +502,13 @@ def swing(R, at, m, L, look, works, empty=False, seed=0, name="", fine=False, sh
         for j in range(n_):
             t = up / n_
             g = 1 + .16 * (n_ - 1 - j)
-            for k, M in cushion((u, lay_y + j * t - .012 * j, z), min(cw * g, wide[i] + gap + .06), min(cd * g, d - .10), t + .012 * j, cloths[(i + j + 1) % len(cloths)], rad([4, -3, 5, -6][(i + j + seed) % 4]), seed + i * 3 + j, coarse=not near):
-                lay(k, M, "swing cushions")
+            for k, M in cushion((u, lay_y + j * t - .012 * j, z), min(cw * g, wide[i] + gap + .06), min(cd * g, d - .10), t + .012 * j, ("indigo", "madder")[(i + seed) % 2] if j == n_ - 1 else "ochre", rad([4, -3, 5, -6][(i + j + seed) % 4]), seed + i * 3 + j, coarse=not near):
+                lay(k, M, "undersides of cushions" if M[1][:, 1].mean() < 0 else "swing cushions")
         if n in FEET:  # what stands on feet gets a small turned board, or it would sink into the cloth
             q = max(wide[i] / 2 + .012, .05)
-            for M in spun(np.array([(q * .9, 0), (q, .003), (q, .009), (q * .97, .012), (0, .012)]), (u, top - .010, z), Z, 40 if near else 20):
+            for M in spun(np.array([(q * .9, 0), (q, .003), (q, .009), (q * .97, .012)]), (u, top - .010, z), Z, 40 if near else 20):
                 lay("teak", M, "swing boards under feet")
+            lay("teak", disc(q * .97, .012, (u, top - .010, z), 40 if near else 20), "swing boards under feet")
         p = tw(np.array([u, top - .004, z]))
         p = base + p[0] * X + p[2] * F
         tops[n] = (float(p[0]), top + (.002 if n in FEET else -.004), float(p[2]))

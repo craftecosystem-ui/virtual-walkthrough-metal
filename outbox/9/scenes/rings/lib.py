@@ -247,6 +247,15 @@ def turned(q, n, at=(0, 0, 0), size=None, a0=0.0, a1=TAU, turn=0.0):
     return out
 
 
+def top(r, y, at, n=32):
+    """A round table top, its skin laid flat on it by place in metres: no wedge shows."""
+    a = np.linspace(0, TAU, n, endpoint=False)
+    p = np.concatenate([[[0, 0]], np.stack([np.cos(a), np.sin(a)], 1) * r])
+    i = np.arange(n)
+    F = np.stack([0 * i, (i + 1) % n + 1, i + 1], 1)
+    return np.stack([at[0] + p[:, 0], np.full(n + 1, at[1] + y), at[2] + p[:, 1]], 1), np.tile([0, 1.0, 0], (n + 1, 1)), p * [1, -1], F
+
+
 def gate_arch(k=1.0):
     """The gate of the shaft as cut: 9.17 degrees to each side, open to 3.50 m; its own bronze arch frames it, so no frame of ours."""
     half = GATE * FACE
@@ -324,7 +333,7 @@ class Ring:
         return out
 
     # what nobody misses from afar
-    SMALL = ("chains", "hangers", "hook", "goods", "weights", "bowls", "lamp cups", "shelf lamps", "lantern", "awning stays", "awning lip", "window frame", "lock", "bars", "hung pans", "hung bowls, inside", "small shell", "small frame", "seams", "rims", "slit frame", "plinth", "door posts", "rib feet", "cauldrons", "bar holds", "goods rail")
+    SMALL = ("chains", "hangers", "hook", "goods", "weights", "bowls", "lamp cups", "shelf lamps", "lantern", "awning stays", "awning lip", "window frame", "lock", "bars", "hung pans", "hung bowls, inside", "small shell", "small frame", "seams", "rims", "slit frame", "plinth", "door posts", "rib feet", "undersides", "cauldrons", "bar holds", "goods rail")
 
     COARSE = .03
 

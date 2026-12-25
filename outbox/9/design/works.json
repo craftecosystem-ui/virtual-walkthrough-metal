@@ -25,21 +25,21 @@
  },
  "totals": {
   "far": {
-   "works": 147,
-   "triangles": 711812,
-   "bytes": 31593724,
+   "works": 152,
+   "triangles": 726811,
+   "bytes": 32305484,
    "pictureMemoryMB": 370.2
   },
   "near": {
-   "works": 147,
-   "triangles": 6367804,
-   "bytes": 320486588,
+   "works": 152,
+   "triangles": 6572091,
+   "bytes": 328980040,
    "pictureMemoryMB": 5888.3
   },
   "full": {
-   "works": 147,
-   "triangles": 37124062,
-   "bytes": 1166597564,
+   "works": 152,
+   "triangles": 38265426,
+   "bytes": 1207090344,
    "pictureMemoryMB": 21513.6
   }
  },
@@ -13054,6 +13054,60 @@
    "made": null
   },
   {
+   "id": "712d1e5c",
+   "model": null,
+   "title": "Cauldron",
+   "titleAsGiven": null,
+   "room": "house",
+   "spot": 7,
+   "where": "house-east-7",
+   "height": 0.582,
+   "width": 0.8348,
+   "depth": 0.6599,
+   "sizeAsStated": "height 47 cm, diameter 66 cm (mouth)",
+   "sizeFrom": "scaled by one factor to the diameter of the mouth",
+   "sacred": false,
+   "weapon": false,
+   "rest": "The bottom is slightly rounded; it needs a low ring or a flat holder.",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Museum of Tarnów Land",
+   "number": "MT-E/2312",
+   "link": "https://sketchfab.com/3d-models/712d1e5c3a944dfba95bafcf92e0aeb2",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1456",
+   "date": "1996",
+   "place": "Kraków, Poland",
+   "material": "Copper sheet, iron",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/712d1e5c.far.glb",
+     "triangles": 3000,
+     "bytes": 128560
+    },
+    "near": {
+     "file": "web/pieces/712d1e5c.glb",
+     "triangles": 34000,
+     "bytes": 1570172
+    },
+    "full": {
+     "file": "web/pieces/712d1e5c.full.glb",
+     "triangles": 215968,
+     "bytes": 6163572
+    }
+   },
+   "made": null
+  },
+  {
    "id": "5347af67",
    "model": null,
    "title": "Gothic mortar",
@@ -13444,7 +13498,7 @@
    "depth": 0.1693,
    "sizeAsStated": "29.21 x 23.97 x 16.83 cm",
    "sizeFrom": "scaled by one factor to the height; width and depth agree within 2.5 %",
-   "sacred": false,
+   "sacred": true,
    "weapon": false,
    "rest": "stands by itself on three legs, set about 9 cm apart front to back and 10 cm left to right",
    "below": 0,
@@ -13648,6 +13702,222 @@
    "made": null
   },
   {
+   "id": "a66727c1",
+   "model": null,
+   "title": "Cauldron with a swinging handle",
+   "titleAsGiven": null,
+   "room": "house",
+   "spot": 32,
+   "where": "house-west-11",
+   "height": 0.1816,
+   "width": 0.2425,
+   "depth": 0.2444,
+   "sizeAsStated": "height 14 cm, diameter 20.5 cm (mouth)",
+   "sizeFrom": "scaled by one factor to the diameter of the mouth",
+   "sacred": false,
+   "weapon": false,
+   "rest": "The bottom is slightly rounded; it needs a low ring or a flat holder.",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Museum of Tarnów Land",
+   "number": "MT-E/3334",
+   "link": "https://sketchfab.com/3d-models/a66727c1d9a04015968dfec724440b6d",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1455",
+   "date": "1996",
+   "place": "Vienna",
+   "material": "Copper sheet",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/a66727c1.far.glb",
+     "triangles": 3000,
+     "bytes": 138540
+    },
+    "near": {
+     "file": "web/pieces/a66727c1.glb",
+     "triangles": 34000,
+     "bytes": 1282472
+    },
+    "full": {
+     "file": "web/pieces/a66727c1.full.glb",
+     "triangles": 298000,
+     "bytes": 10089276
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "zen18946892",
+   "model": null,
+   "title": "Wine strainer",
+   "titleAsGiven": null,
+   "room": "house",
+   "spot": 33,
+   "where": "house-west-12",
+   "height": 0.093,
+   "width": 0.276,
+   "depth": 0.1422,
+   "sizeAsStated": "H 9.3 cm",
+   "sizeFrom": "scaled by one factor to the height",
+   "sacred": false,
+   "weapon": false,
+   "rest": "The basin is round below and the handle pulls it to one side; it needs a ring or a holder.",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record on Zenodo",
+   "author": "The Hunt Museum",
+   "holder": "The Hunt Museum, Limerick",
+   "number": "HCA 678",
+   "link": "https://zenodo.org/records/18946892",
+   "record": null,
+   "date": "1st century AD",
+   "place": "Roman",
+   "material": "Bronze",
+   "unknown": null,
+   "note": "The holes are really pierced through; the 3D model shows them only as dark points.",
+   "faults": "The holes are in the picture only, not in the shape: no light falls through them.",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/zen18946892.far.glb",
+     "triangles": 2999,
+     "bytes": 114560
+    },
+    "near": {
+     "file": "web/pieces/zen18946892.glb",
+     "triangles": 33999,
+     "bytes": 1209500
+    },
+    "full": {
+     "file": "web/pieces/zen18946892.full.glb",
+     "triangles": 265396,
+     "bytes": 6770412
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "a1ed5f79",
+   "model": null,
+   "title": "Tankard with the Queen of Sheba before King Solomon",
+   "titleAsGiven": null,
+   "room": "house",
+   "spot": 34,
+   "where": "house-west-13",
+   "height": 0.233,
+   "width": 0.2627,
+   "depth": 0.1966,
+   "sizeAsStated": "height 23.3 cm (with the pinnacle), width 26.2 cm (with the ear)",
+   "sizeFrom": "scaled by one factor to the height with the pinnacle",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself on its broad foot",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum, Collegium Maius",
+   "number": "8743; 3430/IV",
+   "link": "https://sketchfab.com/3d-models/a1ed5f79b647481297366adc42bc6903",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2802",
+   "date": "1686–1689",
+   "place": "Königsberg",
+   "material": "Silver, partly gilded",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/a1ed5f79.far.glb",
+     "triangles": 3000,
+     "bytes": 195172
+    },
+    "near": {
+     "file": "web/pieces/a1ed5f79.glb",
+     "triangles": 68288,
+     "bytes": 3074188
+    },
+    "full": {
+     "file": "web/pieces/a1ed5f79.full.glb",
+     "triangles": 298000,
+     "bytes": 14119520
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "605e4d63",
+   "model": null,
+   "title": "Food vessel, type liding",
+   "titleAsGiven": null,
+   "room": "house",
+   "spot": 35,
+   "where": "house-west-14",
+   "height": 0.2064,
+   "width": 0.1708,
+   "depth": 0.1669,
+   "sizeAsStated": "20.64 x 17.15 x 17.15 cm",
+   "sizeFrom": "scaled by one factor to the height",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself on its three legs",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Minneapolis Institute of Art",
+   "holder": "Minneapolis Institute of Art",
+   "number": "50.46.48",
+   "link": "https://sketchfab.com/3d-models/605e4d63ca1f40c0827d5244c490b482",
+   "record": "https://collections.artsmia.org/art/1113",
+   "date": "12th-11th century BCE",
+   "place": "China",
+   "material": "Bronze",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/605e4d63.far.glb",
+     "triangles": 3000,
+     "bytes": 134928
+    },
+    "near": {
+     "file": "web/pieces/605e4d63.glb",
+     "triangles": 34000,
+     "bytes": 1357120
+    },
+    "full": {
+     "file": "web/pieces/605e4d63.full.glb",
+     "triangles": 64000,
+     "bytes": 3350000
+    }
+   },
+   "made": null
+  },
+  {
    "id": "30ac56b5",
    "model": null,
    "title": "Pewter pitcher or jug",
@@ -13822,7 +14092,7 @@
    "depth": 0.2515,
    "sizeAsStated": "Overall: 17 cm (6 11/16 in.); Diameter of mouth with rim: 21.7 cm (8 9/16 in.)",
    "sizeFrom": "scaled by one factor to the height; the mouth is then 22.3 cm wide, 21.7 stated",
-   "sacred": false,
+   "sacred": true,
    "weapon": false,
    "rest": "stands by itself on its foot ring, 11 cm wide",
    "below": 0,

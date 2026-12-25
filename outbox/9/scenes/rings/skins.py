@@ -194,7 +194,7 @@ def house_roofhall(name):
 def house_floor(name):
     """Red oxide laid by hand and rubbed until it shines, darker where one walks, with the hair cracks such a floor has."""
     C = cloth(2.4, 2.4, .0015, 7)
-    c, q, H, (big, mid, fine, tiny) = earth(C, (.175, .0220, .0140), (.240, .0320, .0195), (.300, .0480, .0270), (.12, .28), wave=.0012, seed=2)
+    c, q, H, (big, mid, fine, tiny) = earth(C, (.150, .0330, .0210), (.205, .0480, .0300), (.265, .0700, .0430), (.12, .28), wave=.0012, seed=2)
     sr, _ = C.slope("rub", .5, .03)
     crack = ramp(np.abs(big[..., 0] - mid[..., 0] * .3 - .35), .0025, 0) * ramp(mid[..., 1], .6, .85)
     keep(name, (c * (1 - .5 * crack)[..., None], np.clip(q + crack * .4, 0, 1), None, C.grad(H - crack * .0006) * .5 + sr, np.ones_like(q)), (2.4, 2.4))
@@ -393,7 +393,7 @@ def woven(name, colour, line, seed):
     keep(name, (c.astype(np.float32), np.full(X.shape, .93, np.float32), None, C.grad((t * .00022 + row * .00006).astype(np.float32)), np.ones(X.shape, np.float32)), (.48, .48))
 
 
-DYES = {"indigo": ((.020, .031, .078), (.060, .082, .150), (.34, .27, .17)), "madder": ((.130, .017, .013), (.235, .062, .042), (.40, .25, .10)), "ochre": ((.300, .152, .034), (.420, .260, .100), (.12, .020, .014))}  # cloth, where it is rubbed pale, its stripes
+DYES = {"indigo": ((.014, .021, .052), (.042, .058, .105), (.34, .27, .17)), "madder": ((.082, .011, .009), (.150, .040, .028), (.40, .25, .10)), "ochre": ((.170, .083, .019), (.260, .155, .058), (.12, .020, .014))}  # cloth, where it is rubbed pale, its stripes
 
 
 def loom(U, V_, px, seed):
