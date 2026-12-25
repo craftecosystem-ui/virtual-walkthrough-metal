@@ -352,6 +352,9 @@ def swing(R, at, m, L, look, works, empty=False, seed=0):
             A = np.array([x, H - .085, f * .028])
             for k, M in chain(kind, A, B, (0, 0, 1), flip=1 if x < 0 else -1):
                 put(k, M, "swing chains", .5)
+            t = tube(np.array([A, B]), .020, 3)
+            g = lambda q: q[:, :1] * X + q[:, 1:2] * Z + q[:, 2:] * F
+            R.instead("cast", (base + g(t[0]), g(t[1]), t[2], t[3]), "rods from afar")
             for M in spun(np.array([(.034, 0), (.030, .010), (.012, .030), (0, .034)]), (x, h, f * (d / 2 - .055)), Z, 8):
                 lay("cast", M, "swing fittings", .5)
     for k, M in board(w, d, wood, seed=seed):

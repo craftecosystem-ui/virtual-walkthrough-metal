@@ -267,7 +267,7 @@ class Ring:
     def __init__(self, me):
         self.me, self.Y = me, PLAN["floors"][me]
         self.room = rooms.Room(me, 4096)
-        self.lights, self.tops, self.props = [], {}, []
+        self.lights, self.tops, self.props, self.afar = [], {}, [], []
 
     def add(self, skin, M, name, dens=1.0, chart=None, L=None):
         for m in M if isinstance(M, list) else [M]:
@@ -278,6 +278,12 @@ class Ring:
                 lo, wide = at.min(0), np.ptp(at, 0)
                 at = lo + (at - lo) * np.where(wide > 1e-9, np.maximum(THREE / dens / np.maximum(wide, 1e-9), 1), 1)
             self.room.add(f"{self.me}-{skin}", f"{self.me}-{skin}", m, chart=chart, L=at, dens=dens, name=name)
+
+    def instead(self, skin, M, name):
+        """A plain shape that stands in the far copy for what was added last; it takes its light from the middle of that part."""
+        r = self.room.rows[-1]
+        P, N, T, I = rooms.right(*[np.asarray(q) for q in M])
+        self.afar.append((*r[:2], r[2], P, unit(N), T, np.repeat(r[6].mean(0, keepdims=True), len(P), 0), I, r[8], name, True))
 
     def flame(self, p, k=1.0):
         self.room.flames.append([[float(v) for v in p] + [k]])
@@ -324,7 +330,7 @@ class Ring:
         charts = {c: (a, b, d * 20) for c, (a, b, d) in charts.items()}
         at, _ = web.pack(charts, r.size)
         got, tally = {}, {}
-        for mesh, skin, chart, P, N, T, L, I, dens, name, own in r.rows:
+        for mesh, skin, chart, P, N, T, L, I, dens, name, own in [*r.rows, *((*q[:3], q[3] + [0, self.Y, 0], *q[4:]) for q in self.afar)]:
             if name.startswith(self.SMALL) and not name.startswith(("bars of", "seams of the roof")):
                 continue
             q = web.thin((P, N, T, I), {"L": L, "grid": lattice(len(P), I)}, .012 if name in ("inner wall", "floor", "ceiling") else self.COARSE, rad(75))

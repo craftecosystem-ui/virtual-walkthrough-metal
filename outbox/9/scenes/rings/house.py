@@ -21,7 +21,7 @@ def spaced(n):
 
 class House(Ring):
     COARSE = .095
-    SMALL = (*Ring.SMALL, "charcoal", "vessels in niches", "landing frame", "gate frame", "ribs under", "shelf")
+    SMALL = (*Ring.SMALL, "charcoal", "vessels in niches", "landing frame", "gate frame", "ribs under", "shelf", "swing chains", "swing fittings", "betel", "swing cloth", "swing hooks")
     def __init__(self):
         super().__init__(ID)
 
