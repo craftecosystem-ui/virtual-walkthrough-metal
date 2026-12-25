@@ -202,12 +202,16 @@ FORMS = {2: 1, 3: 0, 4: 2, 5: 1, 6: 0, 7: 2, 8: 1, 9: 0, 10: 2, 11: 1}
 
 
 # how far these three works are lifted above their stands by a holder of their own
-EMPTY = (7,)  # no stand here until its work is settled: a tall pale stand-in spoils the first view
-LIFT = {2: .13, 8: .09, 9: .11}
+LIFT = {2: .13, 3: .11, 4: .10, 7: .075, 8: .09, 9: .11}
+# true sizes as read in the archive of the works, where the catalogue still has older ones: width, height, depth
+for n, size in {3: (.367, .185, .082), 4: (.250, .309, .030), 7: (.266, .664, .122)}.items():
+    WORKS["brass"][n].update(zip(("width", "height", "depth"), size))
+# the trumpet lies flat in its file: here it stands upright, its long tubes level, the plate with the eagle to the front
+POSE = {3: dict(pose=[[.870356, 0, .492424], [.492424, 0, -.870356], [0, 1, 0]], shift=[.00175, .11916, -.041])}
 
 
 def holders(tops):
-    """Holders for the ring, the pair of bells and the peacock sheet, measured on the scans (metres, front to the middle)."""
+    """Holders for the six works that do not stand by themselves, measured on the scans (metres, front to the middle)."""
     for s in F.stands:
         n = int(s["id"].split("-")[-1])
         if n not in LIFT:
@@ -218,8 +222,45 @@ def holders(tops):
         side = np.array([d[2], 0, -d[0]])
         at = lambda x, y, z: o + side * x + d * z + [0, y, 0]
         rod = lambda pts, w, m=10, up=None: tube(q, "holders", "hold", np.array([at(*p) for p in pts]), w, m, up=d if up is None else up)
-        foot = lambda x, z, prof, m=28: turned(q, "holders", "hold", curve(prof, 4), at(x, 0, z), m)
-        if n == 2:
+        foot = lambda x, z, prof, m=22: turned(q, "holders", "hold", curve(prof, 4), at(x, 0, z), m)
+        if n == 3:
+            # the trumpet lies with its two bends in two hooks; the bell, whose edge is thin, is left free and only rests behind
+            foot(-.015, -.040, [(.058, h), (.058, h + .007), (.018, h + .016), (.0080, h + .040), (.0072, -.050), (.0115, -.042), (.0072, -.034), (0, -.026)])
+            rod([(-.130, -.030, -.0340), (-.015, -.031, -.040), (.100, -.030, -.0434)], .0038)
+            for x, z, low, front in ((-.130, -.0340, .0173, -.0105), (.100, -.0434, .0074, -.0231)):
+                rod([(x, -.030, z), (x, low + .012, z)], .0029, 8, side)
+                ball(q, "holders", "hold", at(x, low + .012, z), .0031, 12, 8)
+                rod([(x, low - .0024, z), (x, low - .0024, front + .0018), (x, low + .0012, front + .0036), (x, low + .0090, front + .0040)], .0021, 8, side)
+                ball(q, "holders", "hold", at(x, low + .0090, front + .0040), .0025, 10, 7)
+            rod([(.100, .0190, -.0434), (.100, .080, -.0436), (.100, .143, -.0425), (.100, .150, -.0375), (.100, .150, -.0322)], .0026, 8, side)
+            ball(q, "holders", "hold", at(.100, .150, -.0322), .0030, 12, 8)
+        elif n == 4:
+            # the disc stands on two hooks at its lower rim and leans on a rest behind; ring and pointer stay free
+            foot(0, -.004, [(.052, h), (.052, h + .007), (.017, h + .016), (.0075, h + .038), (.0068, -.044), (.0110, -.036), (.0068, -.028), (0, -.020)])
+            rod([(-.070, -.025, .0012), (0, -.026, -.002), (.070, -.025, .0035)], .0034)
+            for x, z, low, front in ((-.070, .0012, .0209, .0102), (.070, .0035, .0204, .0121)):
+                rod([(x, -.025, z), (x, low + .010, z)], .0027, 8, side)
+                ball(q, "holders", "hold", at(x, low + .010, z), .0029, 12, 8)
+                rod([(x, low - .0022, z), (x, low - .0022, front + .0018), (x, low + .0016, front + .0034), (x, low + .0080, front + .0036)], .0019, 8, side)
+                ball(q, "holders", "hold", at(x, low + .0080, front + .0036), .0023, 10, 7)
+            rod([(0, -.025, -.002), (0, .020, -.0075), (0, .050, -.0075), (0, .055, -.0035), (0, .055, .0032)], .0027, 8, side)
+            ball(q, "holders", "hold", at(0, .055, .0033), .0030, 12, 8)
+        elif n == 7:
+            # the saxophone stands with its bow in two saddles; a tall rod behind holds the bare tube under the neck, clear of every key
+            foot(-.012, .005, [(.074, h), (.074, h + .008), (.022, h + .018), (.0095, h + .034), (.0140, h + .044), (.0085, h + .052), (0, -.012)])
+            rod([(-.035, -.016, .006), (.010, -.016, .004)], .0045)
+            for x, path in ((-.035, ((-.018, .0200), (-.012, .0110), (-.005, .0055), (.006, -.0002), (.014, .0045), (.024, .0110))), (.010, ((-.018, .0185), (-.012, .0122), (-.005, .0072), (.004, .0053), (.012, .0075), (.024, .0160)))):
+                path = [(z, y - .0022) for z, y in path]
+                rod([(x, y, z) for z, y in path], .0031, 8, side)
+                for z, y in (path[0], path[-1]):
+                    ball(q, "holders", "hold", at(x, y, z), .0034, 12, 8)
+                rod([(x, -.016, .005), (x, path[3][1], .005)], .0036, 8, side)
+            rod([(-.012, -.016, .005), (-.004, -.018, -.025), (.010, -.016, -.050), (.019, -.004, -.062), (.020, .030, -.064), (.020, .280, -.064), (.020, .505, -.064), (.020, .524, -.060), (.020, .530, -.050), (.020, .530, -.0155)], .0036, 10, side)
+            g = np.radians(np.linspace(-85, 85, 13))
+            rod([(.020 + .0172 * math.sin(t), .530, .0040 - .0172 * math.cos(t)) for t in g], .0024, 8, np.array([0, 1.0, 0]))
+            for t in (g[0], g[-1]):
+                ball(q, "holders", "hold", at(.020 + .0172 * math.sin(t), .530, .0040 - .0172 * math.cos(t)), .0029, 10, 7)
+        elif n == 2:
             # the ring hangs with its loop over a small bar; a fork carries the bar on both sides, behind the shield
             z = -.0043
             foot(0, z, [(.034, h), (.034, h + .005), (.012, h + .012), (.0055, h + .030), (.0050, -.045), (.0085, -.038), (.0050, -.031), (.0030, -.026), (0, -.022)])
@@ -247,8 +288,6 @@ def stands():
     tops = {}
     for s in F.stands:
         n = int(s["id"].split("-")[-1])
-        if n in EMPTY:
-            continue
         w = WORKS["brass"].get(n)
         to = math.atan2(s["x"] - C[0], -(s["z"] - C[2])) if n > 1 else H.az
         if n == 1:
@@ -282,8 +321,8 @@ def main(export=False):
     holders(tops)
     H.toward("globe", (62, 118), 2.75, (C[0], 1.5, C[2]), 27, 10, "bright")
     rail(q, F, O, F.floor_r - .20, "fence", "bright", "bright", 1.30, posts_n=10)
-    spots = works(F, tops, hold=LIFT)
-    near = [("wall", .010), ("cap", .010), ("edge2", .05), ("drops", .006), ("ridges", .009), ("dishes", .003), ("sprues", .003), ("highgates", .006), ("hoopcups", .006), ("boss", .007), ("ballring", .003), ("ballcap", .003), ("ball", .0045), ("rod", .003), ("hoop", .0045), ("stays", .005), ("floor", .002), ("lines", .004), ("dais", .002), ("channel", .004), ("cups", .004), ("rail", .004), ("stands", .003), ("arms", .003), ("holders", .0002), ("brackets", .003), ("lip", .003), ("outer", .02), ("edge", .01)]
+    spots = [{**w, **POSE.get(w["spot"], {})} for w in works(F, tops, hold=LIFT)]
+    near = [("wall", .010), ("cap", .010), ("edge2", .05), ("drops", .006), ("ridges", .009), ("dishes", .003), ("sprues", .003), ("highgates", .006), ("hoopcups", .006), ("boss", .007), ("ballring", .003), ("ballcap", .003), ("ball", .0045), ("rod", .003), ("hoop", .0045), ("stays", .005), ("floor", .002), ("lines", .004), ("dais", .002), ("channel", .004), ("cups", .004), ("rail", .004), ("stands", .003), ("arms", .003), ("holders", .0005), ("brackets", .003), ("lip", .003), ("outer", .02), ("edge", .01)]
     far = [("wall", .06), ("cap", .06), ("outer", .03), ("ridges", .03), ("ball", .010), ("hoop", .012), ("rail", .016), ("stands", .010), ("dais", .01), ("lip", .01), ("edge", .03)]
     # from eight metres on one point is about 8 mm; walls, crown and floor stay as they are, so near and middle may stand side by side
     loose = dict(dishes=.008, cups=.008, stands=.008, rail=.009, drops=.010, sprues=.008, highgates=.010, hoopcups=.010, boss=.010, ballring=.008, ballcap=.008, ball=.006, rod=.010, hoop=.008, stays=.010, dais=.008, lip=.008, arms=.008, holders=.003, brackets=.008)
