@@ -1,21 +1,23 @@
 # Card of the Gold Bell
 
-State on 25 December 2026: ten rounds, nine of them drawn and looked at. The shapes, the sheet and the light are done; what waits is listed below.
+State on 25 December 2026: thirteen rounds, twelve of them drawn and looked at. The shapes, the sheet and the light are done; what waits is listed below.
 
 | | |
 |---|---|
-| Metal, ground, shape | Matt gold sheet, dark hem, lac red in twelve niches, ear-bell with 24 petals |
-| Maker's trace | Rows of grains of slightly unequal size, twisted wire, dark seams beside them, a fine punched grain |
+| Metal, ground, shape | Beaten gold sheet, dark hem, lac red in twelve niches, ear-bell with 24 petals |
+| Maker's trace | Rows of grains of slightly unequal size, twisted wire, dark seams beside them, hammer facets of about 11 cm; punched work only beside the ribs and in the drops |
 | Held back | The rain of grains and the lotus, seen only when looking up |
-| Gold in the picture, round ten | door 65 %, look up 81 %, niches 66 % (points of a gold hue that are not dark) |
-| Burnt white, round ten | door 0.10 %, look up 0.01 % |
+| Gold in the picture, round thirteen | door 64 %, look up 94 %, near wall 72 % (points of a gold hue that are not dark) |
+| Hue of the sheet in shade, near wall | 36 to 37 degrees, saturation .79 to 1.00 by place; round twelve 31 to 34 and .99 to 1.00. The aim was 40 to 46: **not reached** |
+| Metal | F0 of the sheet .98/.765/.35, grains 1.0/.775/.355; roughness .24 to .27, a little more in the seams; facets tilted 4 degrees, from 2.4 to 5 |
+| Burnt white, round thirteen | door 0.48 %, look up 0.97 % (the lantern and the edges of the lotus), near wall 0.72 % |
 | Triangles | near 118,330 of 120,000; middle step 76,970; far 24,693 |
 | Meshes | 21 near, one for each skin; nothing left to join before the bake |
 | Seen from the door | 61,535 triangles, 20 draws, 45 % of the triangles smaller than 4 points at 1080 lines |
 | Seen when looking up | 28,801 triangles, 12 draws |
-| Lights | 75 beams, 25 lamps; one stored panorama, no real mirror |
-| Weight | shapes 8.1 MB (near, middle, far); pictures 14.3 MB packed at full size, 4.2 MB up to 1,024 points. Light and panorama packed: **not measured**, so the 35 MB are not proven |
-| Room check, round ten | holds, with light and panorama |
+| Lights | 36 live beams and 25 lamps. 93 are drawn: 44 of them are baked and seen in the panoramas, 13 are only baked |
+| Weight | shapes 8.1 MB (near, middle, far); pictures 9.9 MB packed at full size, 3.3 MB up to 1,024 points. Light and panorama packed: **not measured**, so the 35 MB are not proven |
+| Room check, round thirteen | holds, with light and two panoramas |
 | Joints | 55 T-joints, 144 needle faces under the floor, 93 pairs in one plane |
 | Time on the Radeon | not timed yet |
 | Works | 3 real (stands 3, 5 and 9), 6 plain stand-ins of true size, stands 10 and 11 empty in the plan |
@@ -37,20 +39,31 @@ The coin zen20371912 comes out much darker in its packed file than in the scan; 
 9. Woven look gone, lamps on the works calmer. Blotches like rust on the sheet.
 10. One even roughness for the sheet. The wall lamps graze it, and there a small change of roughness is a large change of brightness. Blotches gone, the crown calmer, the bronze core behind the railing.
 
-`rake.py` shows a piece of a skin in such a light (`foot` at the end of the line) before anything is sent to be drawn.
+11. The even sheet looked like orange silk. True gold colour, hammer facets, whiter lamps, a second panorama. New faults: pale halos beside the grains, a glaring crown.
+12. The seams are metal and dark, less light on the crown. The shade was still amber: in a closed bell gold mirrors gold again and again and loses its blue.
+13. Dim bands with the colour of the evening sky for the sheet to mirror, neutral floor stone, facets of 4 degrees, 36 live lamps instead of 75.
+
+`mirror.py` shows a piece of the wall with what it mirrors, before anything is sent to be drawn. It was judged beside a hammered gold disc (see `sources.md`), which has a hue of about 40 degrees and a saturation of .74.
+
+## What the engine must know
+
+- **Two panoramas.** `cap-1` is taken in the middle, `cap-2` 7.6 m from the axis at bearing 45. The wall needs `cap-2`, turned to its own bearing: the band round the hanging lamp faces outwards and is not seen from the middle.
+- **The live lamps** are those of the stands, the works, the jewels and the outside of the hanging lamp. `finish.py` of this room leaves the others out of `room.json`; they are in the light picture, and the strips on the floor, the bands, the crown and the soft floor light also in the panoramas.
+- **The colour of the panoramas is not corrected.** In `cap-1`, 25 to 50 degrees up, green is .67 to .68 of red (.47 in round eleven; .77 would be gold seen once).
+- **The drops:** `"drops": "tremble"` with `tremble.glsl`. A trial in Chrome loaded it and the drops moved with the visitor standing still. Their stronger movement when somebody passes was not measured by itself, because the view moved too.
 
 ## Three weakest things
 
-1. From close below, the sheet is very even: the soft hammer blows hardly show, and the upper wall leans to orange.
-2. The lotus is still pale, almost white at its petals.
-3. The lip and the drops show their corners from close by.
+1. Some fields that mirror the band round the hanging lamp turn silvery, most of all in the dome (`up-13`). A quarter less power there would do.
+2. Between the lit places the sheet is still a little warm: 36 to 37 degrees instead of 40. White light mirrored once by this gold shows as about 34 to 35 in these pictures; the tone curve seems to pull yellow towards orange.
+3. The lotus has nearly white edges, and the lip and the drops show their corners from close by.
 
 ## Waiting for others
 
-- The engine must know `"drops": "tremble"` and take `tremble.glsl`. The function has never run.
+- The engine: the four points above, and the time on the small card.
 - Six works, and the colour of the three.
-- The bronze of the core looks rather orange behind stand 6 (`stand-10`).
+- The bronze of the core looks reddish behind stand 6 (`stand-13`).
 
 ## Pictures
 
-Round ten: `pictures/door-10.jpg`, `up-10`, `middle-10`, `niche-10`, `stand-10` (a stand-in), `chain-10`. For comparison: `door-1`, `door-6`.
+Round thirteen: `pictures/door-13.jpg`, `up-13`, `wall-13`, `middle-13`, `stand-13` (a stand-in), `trial-13` (eight moments of the trial, plain light). For comparison: `door-1`, `door-10`; the chain in `chain-10`.

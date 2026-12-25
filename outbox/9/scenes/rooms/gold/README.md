@@ -3,7 +3,7 @@
 **The idea in three lines**
 
 1. *How gold is worked here:* a goldsmith melts scraps of gold into grains and sets them in rows between twisted wires; nothing is painted on, every line is a row of grains.
-2. *At the door:* the whole bell glows: matt gold sheet with a fine punched grain, and on it brighter rows of grains and twisted wire. Before the dark hem hangs a curtain of 192 small drops that trembles as one passes; twelve drop-shaped niches lined in deep lac red hold one jewel each.
+2. *At the door:* the whole bell glows: beaten gold sheet whose broad facets each mirror another piece of the room, and on it brighter rows of grains and twisted wire. Before the dark hem hangs a curtain of 192 small drops that trembles as one passes; twelve drop-shaped niches lined in deep lac red hold one jewel each.
 3. *Held back:* only from the middle one looks up into the dome, where rows of grains fall like golden rain from a lotus of 24 petals, and a second, smaller ear-bell hangs as the lamp.
 
 **One form:** the drop. Fringe, niches, jewels, the ends of the rain and the lines in the floor are all the same drop at five sizes.
@@ -12,7 +12,7 @@
 
 | Height | What | Gold |
 |---|---|---|
-| 0 | Floor of polished dark brown stone, 24 thin gold lines that end as drops, a ring of small flames | under 3 % |
+| 0 | Floor of polished dark stone, a neutral brown, 24 thin gold lines that end as drops, a ring of small flames | under 3 % |
 | 2.15 to 2.4 m | The lip: two real twisted wires and between them a row of grains in relief. Nothing hangs from it on the inside, heads pass below | nearly all |
 | 2.4 to 3.9 m | Dark hem with triangles of grains, in relief | 15 % |
 | 3.95 m | A projecting rope; from it hang the drops, 0.7 to 1.2 m long, longest in the middle of each petal, never lower than 2.7 m | small parts |
@@ -24,7 +24,7 @@
 
 ## Four golds
 
-So that much gold does not look cheap, it has four tones: bright round grains and wires; matt punched sheet; smooth burnished borders; old brown gold inside the outlined drops. Dark stays only in the seams beside wires and grains, in the hem, on the stands and the floor. Red stays only in the twelve niches. Grains under 1 cm are relief in the pictures; real shapes are the wires, the frames, the jewels and the drops.
+So that much gold does not look cheap, it has four tones: bright round grains and wires; beaten sheet; smooth burnished borders; old brown gold inside the outlined drops. Dark stays only in the seams beside wires and grains, in the hem, on the stands and the floor. Red stays only in the twelve niches. Grains under 1 cm are relief in the pictures; real shapes are the wires, the frames, the jewels and the drops.
 
 ## Trembling
 
