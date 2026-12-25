@@ -216,7 +216,7 @@ def floor(t, n=3072):
         k = round(TAU / 4 * at / step)
         x = np.mod(a / (TAU / 4) * k, 1) - .5
         on = np.maximum(on, 1 - smooth(size - .002, size + .002, np.hypot(x / k * TAU / 4 * at, q - at)))
-    c = mix(V(.055, .046, .042), V(.100, .084, .076), .65 * m[..., 1] + .35 * f[..., 1])
+    c = mix(V(.080, .064, .056), V(.135, .108, .094), .65 * m[..., 1] + .35 * f[..., 1])
     c = mix(c, V(.93, .60, .47), on)
     save("copper", "floor", c, .19 + .05 * f[..., 0] + .06 * on, on, A.slope("beat", 2.4, .02), (R, R), t, f0=.05)
 

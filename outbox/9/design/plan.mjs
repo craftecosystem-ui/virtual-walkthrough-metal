@@ -163,7 +163,7 @@ for (const r of RINGS) for (const [side, z] of [['north', 0], ['south', 180]]) s
 // the stands of the Gold Bell stand in three groups, gold-2 to gold-11, each facing the middle; its walk runs inside them
 const GOLD = [[20.2868, 36.2102], [10.9893, 30.8423], [13.0342, 31.4673], [19.8561, 32.9384], [17.8672, 40.8154], [16.1936, 39.0588], [14.0381, 29.5794], [14.0719, 39.3382], [18.7231, 34.7518], [12.91, 41.468]]
 // the works of the Copper Bell lie in three great vessels, copper-2 to copper-12; its walk runs inside them too
-const COPPER = [[-13.8200, 29.9620], [-13.4825, 29.7389], [-11.8832, 39.2480], [-19.2974, 35.3045], [-19.2235, 34.9194], [-11.3232, 39.0282], [-9.8602, 39.0756], [-10.7705, 39.3120], [-10.2742, 39.2498], [-19.1575, 34.6241], [-14.5542, 30.7307]]
+const COPPER = [[-13.8200, 29.9620], [-13.4825, 29.7389], [-11.8832, 39.2480], [-19.2974, 35.3045], [-19.2235, 34.9194], [-11.3232, 39.0282], [-9.8602, 39.0756], [-10.7705, 39.3120], [-10.2742, 39.2498], [-19.1575, 34.6241], [-14.3825, 30.5627]]
 // each vessel is one shelf; a stand there is as wide as its work
 const COPPER_ON = ['dish', 'dish', 'bowl', 'pot', 'pot', 'bowl', 'bowl', 'bowl', 'bowl', 'pot', 'dish'], COPPER_R = [0.12, 0.12, 0.13, 0.12, 0.12, 0.12, 0.23, 0.22, 0.21, 0.12, 0.2]
 // the Brass Bell: brass-2 to brass-11 lie on the shelves of three armillary spheres; what lies on one shelf (`on`) is one piece of furniture, nobody walks between

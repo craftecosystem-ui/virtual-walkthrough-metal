@@ -24,21 +24,21 @@
  },
  "totals": {
   "far": {
-   "works": 124,
-   "triangles": 613426,
-   "bytes": 28064536,
+   "works": 125,
+   "triangles": 619426,
+   "bytes": 28249536,
    "pictureMemoryMB": 370.2
   },
   "near": {
-   "works": 124,
-   "triangles": 5512867,
-   "bytes": 281915548,
+   "works": 125,
+   "triangles": 5600549,
+   "bytes": 284141660,
    "pictureMemoryMB": 5888.3
   },
   "full": {
-   "works": 124,
-   "triangles": 34336087,
-   "bytes": 1023845272,
+   "works": 125,
+   "triangles": 34423769,
+   "bytes": 1029881060,
    "pictureMemoryMB": 21513.6
   }
  },
@@ -966,6 +966,67 @@
    "made": {
     "notes": [
      "files from copper-4.zip in the release metal-works-2"
+    ]
+   }
+  },
+  {
+   "id": "a780de1f",
+   "model": "a780de1f71074d618d5006f7ca5537d1",
+   "title": "Folding mirror with two medallions of Nero",
+   "titleAsGiven": null,
+   "room": "copper",
+   "spot": 12,
+   "where": "around",
+   "height": 0.072168,
+   "width": 0.147309,
+   "depth": 0.010736,
+   "sizeAsStated": "D. monnaie 36 mm, D. miroir 72 mm",
+   "sizeFrom": "scaled by one factor to the stated diameter of the mirror, 72 mm; by our measurement the halves are 71.8 and 72.1 mm high",
+   "sacred": false,
+   "weapon": false,
+   "rest": "needs a holder: two discs on their rims",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Musée Saint-Raymond",
+   "holder": "Musée Saint-Raymond",
+   "number": "29291",
+   "link": "https://sketchfab.com/3d-models/a780de1f71074d618d5006f7ca5537d1",
+   "record": null,
+   "date": "1st century",
+   "place": "Found at Naix, near Toul, France",
+   "material": "Bronze",
+   "unknown": null,
+   "note": "Two halves of one folding mirror, side by side. Found in a man's grave at Naix, near Toul in France. The page states bronze.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/a780de1f.far.glb",
+     "triangles": 6000,
+     "bytes": 185000,
+     "movedMm": null
+    },
+    "near": {
+     "file": "web/pieces/a780de1f.glb",
+     "triangles": 87682,
+     "bytes": 2226112,
+     "movedMm": null
+    },
+    "full": {
+     "file": "web/pieces/a780de1f.full.glb",
+     "triangles": 87682,
+     "bytes": 6035788,
+     "movedMm": null
+    }
+   },
+   "made": {
+    "notes": [
+     "files from copper-6.zip in the release metal-works-2"
     ]
    }
   },

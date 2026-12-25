@@ -29,7 +29,9 @@ From `sources.json` in the archive `copper-5.zip` of the release `metal-works-2`
 - dcd2f3f5, Vodka distillation set: the copper cauldron (kazan) with its lid and pipe (copper-10): Nicolae Brancea, 1997. Museum of Tarnów Land, MT-E/3446. 3D model: Virtual Museums of Małopolska, CC0 1.0. [Model](https://sketchfab.com/3d-models/dcd2f3f53bab48899cb0aaefefc9d9d5), [record](https://muzea.malopolska.pl/en/objects-list/1443), [licence](https://creativecommons.org/publicdomain/zero/1.0/). Changes: lighter, size. The label carries the page's size: kazan 34 cm high, 30 cm across.
 - 42514874, Snuff Bottle with European Figures (copper-11): Cleveland Museum of Art, 1991.126. Seventy-fifth anniversary gift of Mrs. Noah L. Butkin. 3D model: Cleveland Museum of Art, CC0 1.0. [Model](https://sketchfab.com/3d-models/4251487410334d168c7e1f6d8113c703), [record](https://clevelandart.org/art/1991.126), [licence](https://creativecommons.org/publicdomain/zero/1.0/). Changes: lighter, size.
 
-Copper-12 has no work yet.
+From `sources.json` in the archive `copper-6.zip` of the release `metal-works-2`:
+
+- a780de1f, Folding mirror with two medallions of Nero (copper-12): 1st century, bronze. Musée Saint-Raymond, 29291. 3D model: Musée Saint-Raymond, CC0 1.0. [Model](https://sketchfab.com/3d-models/a780de1f71074d618d5006f7ca5537d1), [licence](https://creativecommons.org/publicdomain/zero/1.0/). Changes: lighter, size, turned. Found in a man's grave at Naix, near Toul in France; the label says so plainly, and says bronze. The wires that hold it are ours.
 
 ## The three great vessels
 

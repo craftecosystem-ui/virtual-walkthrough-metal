@@ -14,7 +14,7 @@ SHAPE = {DISH: (1.45, .42, 3.0, 12, 1.86), BOWL: (1.55, 1.15, 2.3, 14, 1.92)}
 POT_OUT = [(.56, .24), (.66, .27), (.96, .56), (1.20, 1.00), (1.30, 1.50), (1.22, 2.00), (.98, 2.44), (.66, 2.76), (.51, 2.94), (.48, 3.06), (.55, 3.20), (.70, 3.32), (.76, 3.36)]
 WINDOW = (.78, .74, 1.52)
 ROLL = .95
-LAMP = {2: 4.6, 3: 2.0, 4: 7, 5: 2.2, 6: 4.4, 7: 4.4, 8: 14, 9: 9, 10: 4.2, 11: 2.6, 12: 2.2}
+LAMP = {2: 5.6, 3: 2.0, 4: 7, 5: 2.2, 6: 4.4, 7: 4.4, 8: 14, 9: 9, 10: 4.2, 11: 2.6, 12: 2.2}
 SIDE = {DISH: 1.7, BOWL: 3.4, POT: 1.6}
 WARM = (1, .96, .90)
 
@@ -205,8 +205,9 @@ def strap(a, b, up, n=14):
         ball(q, "holder", "wire", p, .042 - .1 * k, 10, 6)
 
 
-def saucer(p, r, skin="felt"):
-    turned(q, "holder", "wire", curve([(.030, -.050), (r * .45, -.044), (r * .80, -.022), (r, .010), (r + .010, .018), (r + .004, .026), (r - .010, .018), (r - .030, .004)], 2), p, 56)
+def saucer(p, r, skin="felt", low=False):
+    h = .35 if low else 1                                 # a low rim hides nothing of a small work
+    turned(q, "holder", "wire", curve([(.030, -.050), (r * .45, -.044), (r * .80, -.022), (r, .010 * h), (r + .010, .018 * h), (r + .004, .026 * h), (r - .010, .018 * h), (r - .030, .004)], 2), p, 56)
     top(q, "felt", skin, r - .026, .0, p, n=56, rings=3)
 
 
@@ -223,14 +224,33 @@ def easel(p, side, size, lean, t, apart=.13):
         tube(q, "holder", "wire", np.array([p + out * z + UP * y + side * e * apart * w for z, y in Q]), t, 5, up=side)
 
 
+def cradle(p, side, k, t, lean=10):
+    """Two wires under each half of the folding mirror, 35 degrees to either side of its lowest point, and up behind it."""
+    a = math.radians(lean)
+    s, c = math.sin(a), math.cos(a)
+    out = np.cross(side, UP)
+    out = out if out @ (np.array(C) - p) < 0 else -out
+    o = p + UP * .012 * k - out * .0361 * k * s
+    P = lambda u, v, z: o + side * u + UP * (v * c + z * s) - out * (z * c - v * s)
+    for m, low in ((-.0379, .0065), (.0375, .0065)):
+        for e in (-1, 1):
+            u, v, z = (m + e * .0206) * k, low * k - t * 1.1, .0062 * k + t
+            L = np.array([P(u, v + .009 * k + t, z), P(u, v, z), P(u, v, -z), P(u, v + .044 * k, -z)])
+            tube(q, "holder", "wire", L, t, 10, up=side)
+            f = P(u, v, 0)
+            tube(q, "holder", "wire", np.array([f, [f[0], p[1], f[2]]]), t, 10, up=side)
+
+
 def lying(n, k=1.0, lean=10):
     """The axe blade upright, its edge up and never stood on, leaning back a little; everything else as it stands."""
     w = WORKS["copper"][n]
     size = np.array([w["width"], w["height"], w["depth"]]) * k
-    if n != 3:
+    if n not in (3, 12):
         return size, None, None
     a = math.radians(lean)
     L = np.array([[1, 0, 0], [0, math.cos(a), math.sin(a)], [0, -math.sin(a), math.cos(a)]])
+    if n == 12:                                           # the mirror stands a little above its saucer, in the wires
+        return size, L, np.array([0, .012 * k, size[1] / 2 * math.sin(a)])
     shift = L @ np.array([0, size[1], 0]) + [0, size[2] / 2 * math.sin(a), size[1] / 2 * math.sin(a)]
     return size, L @ np.diag([-1.0, -1.0, 1.0]), shift
 
@@ -242,13 +262,13 @@ def lamp(p, aim, n, stem=None):
     spun(q, "arms", "wire", curve([(.012, -.085), (.030, -.075), (.040, -.035), (.050, 0)], 3), p, d, 16)
     spun(q, "arms", "lampglow", [(.044, -.006), (0, -.004)], p, d, 14)
     s = float(np.linalg.norm(np.asarray(aim) - p))
-    H.light("work", "SPOT", p + d * .03, LAMP[n] * s * s / .12, WARM, size=.02, to=aim, wide={9: 30, 2: 44, 3: 34, 7: 30, 11: 36}.get(n, 21), blend=.9)
+    H.light("work", "SPOT", p + d * .03, LAMP[n] * s * s / .12, WARM, size=.02, to=aim, wide={9: 30, 2: 44, 3: 34, 7: 30, 11: 36, 12: 40}.get(n, 21), blend=.9)
 
 
-def hold(b, p, u, w, y, r):
+def hold(b, p, u, w, y, r, low=False):
     """A copper saucer on a strap from the nearest wall of its vessel."""
     at, out, side = frame(b)
-    saucer(p, r)
+    saucer(p, r, low=low)
     R = lambda h: float(np.interp(h, *np.array(POT_OUT).T[::-1]))
     if b != POT:
         y0 = y - (.30 if b == BOWL else .20)
@@ -277,11 +297,13 @@ def works_of(b):
                 P = np.array([p + side * k[0] + out * k[1] - UP * .02, at(u + k[0] * 1.05, w + k[1] * 1.05, (y + low) / 2), at(u + k[0] * 1.12, w + k[1] * 1.12, low + .01)])
                 tube(q, "holder", "iron", P, .022, 14, up=side)
         else:
-            hold(b, p, u, w, y, {8: .275, 10: .215, 2: .145, 3: .075}.get(n) or max(.105, .5 * math.hypot(size[0], size[2]) * .92 + .045))
+            hold(b, p, u, w, y, {8: .275, 10: .215, 2: .145, 3: .075}.get(n) or max(.105, .5 * math.hypot(size[0], size[2]) * .92 + .045), n in (3, 11, 12))
         if n == 8:
             torus(q, "holder", "wire", p, .170, .010, .010, 40, 7)
         if n == 3:
             easel(p, side, size, 10, .0014)
+        if n == 12:
+            cradle(p, side, 1, .0013)
         as_it_stands = lambda pose, shift: {"pose": pose.tolist(), "shift": [float(x) for x in shift]} if pose is not None else {}
         placed[n] = dict(y=y, turn=-BACK[b], **as_it_stands(pose, shift))
         aim = p + UP * size[1] * (.66 if n == 9 else .55)
@@ -292,6 +314,8 @@ def works_of(b):
             hold(b, m, u2, w2, y2, {2: .27, 3: .15}.get(n) or .5 * math.hypot(big[0], big[2]) * .92 + .03)
             if n == 3:
                 easel(m, side, big, 10, .0045)
+            if n == 12:
+                cradle(m, side, k, .0036)
             larges.append(dict(spot=n, scale=k, x=float(m[0]), y=float(m[1]), z=float(m[2]), turn=-BACK[b], large=True, size=[float(x) for x in big], **as_it_stands(pose, shift)))
             aim = aim * .45 + (m + UP * big[1] * .5) * .55
         if b == POT:

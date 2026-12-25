@@ -83,9 +83,9 @@ def dish_in(a, s, r, S, R, X, Y, big, mid, fine):
     warm = 1 - smooth(.30, .93, s + .10 * (big - .5))      # paler to the middle, so that the works stand out before it
     c = mix(c, mix(V(.25, .085, .052), V(.33, .125, .078), mid), warm * .9)
     k = Look(c * (.85 + .3 * fine)[..., None], .36 + .10 * mid, .55 + .25 * warm, sa * .6, sb * .6)
-    k.lay(1 - smooth(.209, .215, s), mix(FRESH, ROSE, mid * .6) * .50, .30 + .05 * mid, 1.0, .8)
+    k.lay(1 - smooth(.209, .215, s), mix(FRESH, ROSE, mid * .6) * .34, .30 + .05 * mid, 1.0, .8)
     bright = smooth(end - .400, end - .394, s)
-    k.lay(bright, mix(FRESH, ROSE, mid * .7), .24 + .04 * edge, 1.0, 1.0)
+    k.lay(bright, mix(FRESH, ROSE, mid * .7) * V(.74, .64, .58), .24 + .04 * edge, 1.0, 1.0)
     # scribed lines: narrow furrows cut through the scale; only where a side of the furrow meets the light do they shine
     w0 = .0030
     line, la, lb = (np.zeros(s.shape, np.float32) for _ in range(3))

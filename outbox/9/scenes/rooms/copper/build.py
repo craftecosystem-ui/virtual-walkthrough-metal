@@ -101,7 +101,7 @@ def steps():
         [(0, 0), (.24, .020), (.46, .16), (.55, .40), (.50, .62), (.36, .78), (.31, .86), (.38, .96)],
     ]
     for k, (h, p) in enumerate(zip(y, outer)):
-        p = curve(p, 5)
+        p = curve(p, 7)
         at = (C[0], h, C[2])
         if k:
             turned(q, "steps", ("stand", "standb", "standc", "ring")[k], p, at, 48)
