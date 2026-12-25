@@ -88,37 +88,35 @@ All from `catalogue/catalogue.json`; none stands in `design/works.md`. Each work
 
 | Stand | Work | Date | Place | Size | Licence | Page |
 | --- | --- | --- | --- | --- | --- | --- |
-| field-east-1 | Milanese Rapier | 1560-1580 | not given | 1190.8 mm; 1000.79 mm; 32.0 mm | CC BY 4.0 | https://sketchfab.com/3d-models/b6a87326689545728e1725c62693a9a2 |
-| field-east-3 | Quillback Saber | c. Early 19th Century | not given | 1008.7 mm; 880.7 mm; 36.0 mm | CC BY 4.0 | https://sketchfab.com/3d-models/1aef1f1afe8c43c58763f47a418c7421 |
-| field-east-4 | Željezno koplje / An iron spearhead | not given | not given | 31 cm; 3,4 cm; d 2,2 cm | CC BY 4.0 | https://sketchfab.com/3d-models/f35a5e11ebce4d14a49cd0b80a430ad9 |
-| field-east-6 | 071 Schwert / Sword | 730–800; Frühmittelalter / Early Middle Ages; Karolinger / Carolingians | Dorsten-Lembeck, Kreis Recklinghausen (Germany) | Länge / Length: 91,7 cm; Breite / Width: 9,4 cm | CC0 1.0 | https://sketchfab.com/3d-models/2792acbad873460da5c3cc72718b9d3e |
-| field-east-7 | Bronze Age Spearhead | Bronze Age | not given | L 29.6cm | CC0 1.0 | https://sketchfab.com/3d-models/5691af094a9e4dff8ef6e1983bf01e95 |
-| field-east-9 | “Takuba”, a Tuareg sword | 2nd half of the 20th century | Niger, Algeria | length 91 cm, length 79 cm (głowni), length 80 cm (pochwy) | CC0 1.0 | https://sketchfab.com/3d-models/80f66f2dc02c4e38aa26833386ed87e9 |
-| field-east-10 | Savoy Helmet - Visored Close Helm | Early 17th C | not given | 265mm; 240mm; 280mm | CC BY 4.0 | https://sketchfab.com/3d-models/f1bcc72b25d04f2c9c5c4d4a82c29d86 |
-| field-east-12 | Sword No. 1 | 2nd half of the 10th century | Rhineland, Germany, Pidhirtsi, Ukraine | width 3,9 cm, length 80 cm, weight 570 g | CC0 1.0 | https://sketchfab.com/3d-models/9ee2226869394808b40fc4395c97d51f |
-| field-east-13 | 023 Dolchklinge / Dagger blade | Ca. 1500 v. Chr.; Mittlere Bronzezeit / Middle Bronze Age | Petershagen-Hävern, Kreis Minden-Lübbecke (Germany) | Länge / Length: 26,6 cm; Breite / Width: 5,0 cm; Dicke / Thickness: 0,5 cm | CC0 1.0 | https://sketchfab.com/3d-models/7e52d0f8d09344c381281d43f8965435 |
-| field-east-15 | Late Bronze Age, Yetholm Shield (the source gives 65 cm across; the 0.5 mm of the catalogue is the thickness of the metal) | Late Bronze Age | Irish/British | 0.5mm | CC BY 4.0 | https://sketchfab.com/3d-models/c54b007bedc54a01bad49f440a1ea09d |
-| field-east-16 | Bit (horse) | 2nd half of the 20th century | Romania | length 25,4 cm, diameter 5,3 cm (ring) | CC0 1.0 | https://sketchfab.com/3d-models/42c25921412149fbaba056315ac36100 |
-| field-east-16 | Bit (horse) | 2nd half of the 20th century | Dalgopol, Bulgaria | length 18,4–19 cm | CC0 1.0 | https://sketchfab.com/3d-models/f2df9cdd4973408d926281e677b41369 |
-| field-east-18 | Hussar helmet | 18th century | Poland | height 34 cm, width 20,5 cm, length 48,5 cm | CC BY 4.0 | https://sketchfab.com/3d-models/2a38228eba00455b8024b2da324366d7 |
-| field-east-19 | Iron Shield Boss | 7th Century | Frankish region | 20cm | CC BY 4.0 | https://sketchfab.com/3d-models/654ef5200870440991b26d70337c9821 |
-| field-east-21 | Sword of Jutphaas (the source says it was never usable as a weapon) | 1800-1500 BC | not given | 42,5x12,8x0,53cm | CC BY 4.0 | https://sketchfab.com/3d-models/50c746ca6c4e40b9a3af9304db9b9a99 |
-| field-east-22 | Tsuba 鍔 mit Karpfen | 19. Jahrhundert | not given | 8 cm; 75 cm; 60 cm | CC BY 4.0 | https://sketchfab.com/3d-models/d43176290cbf4318913c6defa64e1813 |
-| field-west-1 | A sword from Small Market in Kraków | 13th–15th century | Kraków, Poland | length 118 cm | CC0 1.0 | https://sketchfab.com/3d-models/7ef62203bf3349a5825fcd8b2dd1441a |
-| field-west-3 | Italian Arming Sword | c. 1480 | not given | 1001mm; 856mm; 94mm | CC BY 4.0 | https://sketchfab.com/3d-models/bc94205221904de8a82471f389c1562e |
-| field-west-4 | Pappenheimer helmet | 18th century | not given | height 24 cm | CC0 1.0 | https://sketchfab.com/3d-models/ad883c255ed4404da8a137ece987845d |
-| field-west-6 | Boathilt Smallsword | c. 18th Century | not given | 915mm; 764mm; 15.9mm | CC BY 4.0 | https://sketchfab.com/3d-models/4c7b26c836da4de6b71750f2fc030411 |
-| field-west-7 | 046 Legionärshelm / Roman legionnary helmet | 7/5 v. Chr. bis 9/16 n. Chr. / 7/5 BC to 9/16 AD; Frühe römische Kaiserzeit / Early Roman Empire; Römisch / Roman | Haltern am See, Kreis Recklinghausen (Germany) | Höhe / Height: 20,0 cm; Breite / Wide: 21,0 cm; Länge / Length: 28,2 cm | CC0 1.0 | https://sketchfab.com/3d-models/58b2ee67fbda4764a2c975ded8e46b96 |
-| field-west-9 | Sword No. 2 | 2nd half of the 10th century | Rhineland, Germany, Pidhirtsi, Ukraine | width 5,2 cm, length 86 cm, weight 780 g | CC0 1.0 | https://sketchfab.com/3d-models/9b2820637d104db7a2bc0813714ee3cd |
-| field-west-10 | Salada type helmet | ca. 1470–1490 | Southern Germany | height 26,5 cm, width 21,5 cm | CC0 1.0 | https://sketchfab.com/3d-models/c1d459a7014442889b1729460b0e4228 |
-| field-west-12 | Long-Bladed Axe, Indonesia, 5th-1st century BC | 5th-1st century BC | not given | l. 780 mm | CC BY 4.0 | https://sketchfab.com/3d-models/e22ad4e9ffb34cdbbd528854fdafa3c8 |
-| field-west-13 | 1926.54 Corinthian Helmet | 500–475 BCE or modern (before 1926) | Greece | Overall: 21.5 cm (8 7/16 in.) | CC0 1.0 | https://sketchfab.com/3d-models/fe4dcf84485242d3b2d5ae652a295db3 |
-| field-west-15 | Sword | 8th century BC | Nieczajna, Poland, Northeastern Alps | width 3,9 cm, length 53,7 cm, weight 0,67 kg | CC0 1.0 | https://sketchfab.com/3d-models/5ac9bfc3ffda47f4b84ff3eda8c796ad |
-| field-west-16 | 031 Antennendolch / Antenna dagger | Ca. 600 v. Chr.; Frühe Eisenzeit / Early Iron Age; Hallstattzeit / Hallstatt Period | Kamen-Südkamen, Kreis Unna (Germany) | Länge / Length: 20,1 cm; Breite / Width: Max. 4,9 cm | CC0 1.0 | https://sketchfab.com/3d-models/b872434688e34007b84aa88f9e8a61aa |
-| field-west-18 | Bronze Dagger, 900-400 BCE | 900–400 BCE | Iran | 18 1/4 in. (46.36 cm) | CC0 1.0 | https://sketchfab.com/3d-models/f29de0460b704b7182a1a5495e915a97 |
-| field-west-19 | Adze-Axe | c. 1200-1000 BCE | Luristan | 147.9mm; 51.7 mm; 52.8mm | CC BY 4.0 | https://sketchfab.com/3d-models/b5ed913da9704bd5bcaa6c7f45c2a33c |
-| field-west-21 | 1916.1521 Breastplate From Hussar's Cuirass | c. 1580 | Germany, Augsburg or Hungary, 16th century | Overall: 42.3 x 35 cm (16 5/8 x 13 3/4 in.) | CC0 1.0 | https://sketchfab.com/3d-models/3056e857cf244a3fb651f9d07a66c5a9 |
-| field-herald-north | 048 Dolch mit Scheide / Dagger with scabbard | Um Christi Geburt / Around Christ's birth; Frühe römische Kaiserzeit / Early Roman Empire; Römisch / Roman | Haltern am See, Kreis Recklinghausen (Germany) | Länge (mit Scheide) / Length (with scabbard): 35,0 cm; Breite (mit Scheide) / Width (with scabbard): 6,2 cm | CC0 1.0 | https://sketchfab.com/3d-models/a991ac44ee4048deb2c58cc7e797e4d9 |
-| field-herald-south | Closed helmet | late 16th century | Germany | height 34 cm, width 33,5 cm, length 23 cm | CC0 1.0 | https://sketchfab.com/3d-models/c4bd07612f424fcd9f516cbccc2554e6 |
+| field-east-1 | Quillback Saber | c. Early 19th Century | not given | 1008.7 mm; 880.7 mm; 36.0 mm | CC BY 4.0 | https://sketchfab.com/3d-models/1aef1f1afe8c43c58763f47a418c7421 |
+| field-east-3 | 071 Schwert / Sword | 730–800; Frühmittelalter / Early Middle Ages; Karolinger / Carolingians | Dorsten-Lembeck, Kreis Recklinghausen (Germany) | Länge / Length: 91,7 cm; Breite / Width: 9,4 cm | CC0 1.0 | https://sketchfab.com/3d-models/2792acbad873460da5c3cc72718b9d3e |
+| field-east-4 | Bronze Age Spearhead | Bronze Age | not given | L 29.6cm | CC0 1.0 | https://sketchfab.com/3d-models/5691af094a9e4dff8ef6e1983bf01e95 |
+| field-east-6 | “Takuba”, a Tuareg sword | 2nd half of the 20th century | Niger, Algeria | length 91 cm, length 79 cm (głowni), length 80 cm (pochwy) | CC0 1.0 | https://sketchfab.com/3d-models/80f66f2dc02c4e38aa26833386ed87e9 |
+| field-east-7 | Savoy Helmet - Visored Close Helm | Early 17th C | not given | 265mm; 240mm; 280mm | CC BY 4.0 | https://sketchfab.com/3d-models/f1bcc72b25d04f2c9c5c4d4a82c29d86 |
+| field-east-9 | Sword No. 1 | 2nd half of the 10th century | Rhineland, Germany, Pidhirtsi, Ukraine | width 3,9 cm, length 80 cm, weight 570 g | CC0 1.0 | https://sketchfab.com/3d-models/9ee2226869394808b40fc4395c97d51f |
+| field-east-10 | 023 Dolchklinge / Dagger blade | Ca. 1500 v. Chr.; Mittlere Bronzezeit / Middle Bronze Age | Petershagen-Hävern, Kreis Minden-Lübbecke (Germany) | Länge / Length: 26,6 cm; Breite / Width: 5,0 cm; Dicke / Thickness: 0,5 cm | CC0 1.0 | https://sketchfab.com/3d-models/7e52d0f8d09344c381281d43f8965435 |
+| field-east-12 | Late Bronze Age, Yetholm Shield (the source gives 65 cm across; the 0.5 mm of the catalogue is the thickness of the metal) | Late Bronze Age | Irish/British | 0.5mm | CC BY 4.0 | https://sketchfab.com/3d-models/c54b007bedc54a01bad49f440a1ea09d |
+| field-east-13 | Bit (horse) | 2nd half of the 20th century | Romania | length 25,4 cm, diameter 5,3 cm (ring) | CC0 1.0 | https://sketchfab.com/3d-models/42c25921412149fbaba056315ac36100 |
+| field-east-13 | Bit (horse) | 2nd half of the 20th century | Dalgopol, Bulgaria | length 18,4–19 cm | CC0 1.0 | https://sketchfab.com/3d-models/f2df9cdd4973408d926281e677b41369 |
+| field-east-15 | Hussar helmet | 18th century | Poland | height 34 cm, width 20,5 cm, length 48,5 cm | CC BY 4.0 | https://sketchfab.com/3d-models/2a38228eba00455b8024b2da324366d7 |
+| field-east-16 | Iron Shield Boss | 7th Century | Frankish region | 20cm | CC BY 4.0 | https://sketchfab.com/3d-models/654ef5200870440991b26d70337c9821 |
+| field-east-18 | Sword of Jutphaas (the source says it was never usable as a weapon) | 1800-1500 BC | not given | 42,5x12,8x0,53cm | CC BY 4.0 | https://sketchfab.com/3d-models/50c746ca6c4e40b9a3af9304db9b9a99 |
+| field-east-19 | Tsuba 鍔 mit Karpfen | 19. Jahrhundert | not given | 8 cm; 75 cm; 60 cm | CC BY 4.0 | https://sketchfab.com/3d-models/d43176290cbf4318913c6defa64e1813 |
+| field-east-21 | 048 Dolch mit Scheide / Dagger with scabbard | Um Christi Geburt / Around Christ's birth; Frühe römische Kaiserzeit / Early Roman Empire; Römisch / Roman | Haltern am See, Kreis Recklinghausen (Germany) | Länge (mit Scheide) / Length (with scabbard): 35,0 cm; Breite (mit Scheide) / Width (with scabbard): 6,2 cm | CC0 1.0 | https://sketchfab.com/3d-models/a991ac44ee4048deb2c58cc7e797e4d9 |
+| field-west-1 | Italian Arming Sword | c. 1480 | not given | 1001mm; 856mm; 94mm | CC BY 4.0 | https://sketchfab.com/3d-models/bc94205221904de8a82471f389c1562e |
+| field-west-3 | Boathilt Smallsword | c. 18th Century | not given | 915mm; 764mm; 15.9mm | CC BY 4.0 | https://sketchfab.com/3d-models/4c7b26c836da4de6b71750f2fc030411 |
+| field-west-4 | 046 Legionärshelm / Roman legionnary helmet | 7/5 v. Chr. bis 9/16 n. Chr. / 7/5 BC to 9/16 AD; Frühe römische Kaiserzeit / Early Roman Empire; Römisch / Roman | Haltern am See, Kreis Recklinghausen (Germany) | Höhe / Height: 20,0 cm; Breite / Wide: 21,0 cm; Länge / Length: 28,2 cm | CC0 1.0 | https://sketchfab.com/3d-models/58b2ee67fbda4764a2c975ded8e46b96 |
+| field-west-6 | Sword No. 2 | 2nd half of the 10th century | Rhineland, Germany, Pidhirtsi, Ukraine | width 5,2 cm, length 86 cm, weight 780 g | CC0 1.0 | https://sketchfab.com/3d-models/9b2820637d104db7a2bc0813714ee3cd |
+| field-west-7 | Salada type helmet | ca. 1470–1490 | Southern Germany | height 26,5 cm, width 21,5 cm | CC0 1.0 | https://sketchfab.com/3d-models/c1d459a7014442889b1729460b0e4228 |
+| field-west-9 | Long-Bladed Axe, Indonesia, 5th-1st century BC | 5th-1st century BC | not given | l. 780 mm | CC BY 4.0 | https://sketchfab.com/3d-models/e22ad4e9ffb34cdbbd528854fdafa3c8 |
+| field-west-10 | 1926.54 Corinthian Helmet | 500–475 BCE or modern (before 1926) | Greece | Overall: 21.5 cm (8 7/16 in.) | CC0 1.0 | https://sketchfab.com/3d-models/fe4dcf84485242d3b2d5ae652a295db3 |
+| field-west-12 | Sword | 8th century BC | Nieczajna, Poland, Northeastern Alps | width 3,9 cm, length 53,7 cm, weight 0,67 kg | CC0 1.0 | https://sketchfab.com/3d-models/5ac9bfc3ffda47f4b84ff3eda8c796ad |
+| field-west-13 | 031 Antennendolch / Antenna dagger | Ca. 600 v. Chr.; Frühe Eisenzeit / Early Iron Age; Hallstattzeit / Hallstatt Period | Kamen-Südkamen, Kreis Unna (Germany) | Länge / Length: 20,1 cm; Breite / Width: Max. 4,9 cm | CC0 1.0 | https://sketchfab.com/3d-models/b872434688e34007b84aa88f9e8a61aa |
+| field-west-15 | Bronze Dagger, 900-400 BCE | 900–400 BCE | Iran | 18 1/4 in. (46.36 cm) | CC0 1.0 | https://sketchfab.com/3d-models/f29de0460b704b7182a1a5495e915a97 |
+| field-west-16 | Adze-Axe | c. 1200-1000 BCE | Luristan | 147.9mm; 51.7 mm; 52.8mm | CC BY 4.0 | https://sketchfab.com/3d-models/b5ed913da9704bd5bcaa6c7f45c2a33c |
+| field-west-18 | 1916.1521 Breastplate From Hussar's Cuirass | c. 1580 | Germany, Augsburg or Hungary, 16th century | Overall: 42.3 x 35 cm (16 5/8 x 13 3/4 in.) | CC0 1.0 | https://sketchfab.com/3d-models/3056e857cf244a3fb651f9d07a66c5a9 |
+| field-west-21 | Closed helmet | late 16th century | Germany | height 34 cm, width 33,5 cm, length 23 cm | CC0 1.0 | https://sketchfab.com/3d-models/c4bd07612f424fcd9f516cbccc2554e6 |
+| field-herald-north | Željezno koplje / An iron spearhead | not given | not given | 31 cm; 3,4 cm; d 2,2 cm | CC BY 4.0 | https://sketchfab.com/3d-models/f35a5e11ebce4d14a49cd0b80a430ad9 |
+| field-herald-south | Pappenheimer helmet | 18th century | not given | height 24 cm | CC0 1.0 | https://sketchfab.com/3d-models/ad883c255ed4404da8a137ece987845d |
 
-32 works on 31 stands; 17 stands still want a work.
+30 works on 29 stands; 19 stands still want a work.

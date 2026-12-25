@@ -313,6 +313,8 @@ class Ring:
         for q in stands(self.me):
             m = math.atan2(q["x"], -q["z"])
             b = json.loads((HERE / "works.json").read_text(encoding="utf-8"))[self.me].get(q["id"], [])
+            if self.me == "field":  # blades lie, none is raised
+                b = [[v[1], v[2], v[0]] if v[1] > 2.2 * v[0] else v for v in b]
             gap = .03 if b and max(v[0] for v in b) < .1 else .06
             u = -(sum(v[0] for v in b) + gap * (len(b) - 1)) / 2
             for i, v in enumerate(b):
