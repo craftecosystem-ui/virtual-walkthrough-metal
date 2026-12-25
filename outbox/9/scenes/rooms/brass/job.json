@@ -1,67 +1,48 @@
 {
  "room": "brass",
  "web": true,
- "samples": 32,
- "bake": {
-  "samples": 64,
-  "size": 2048
- },
- "captures": [
-  {
-   "file": "cap-1.npy",
-   "at": [
-    -33.392,
-    2.4,
-    -12.719
-   ],
-   "samples": 24,
-   "wide": 4096
-  }
- ],
+ "samples": 56,
  "shots": [
   {
    "name": "door",
    "from": [
-    137,
-    10.2
+    155.9,
+    11.2
+   ],
+   "az": 335.9,
+   "pitch": 9,
+   "fov": 84
+  },
+  {
+   "name": "sound",
+   "from": [
+    292.5,
+    2.5
+   ],
+   "az": 292.5,
+   "pitch": 4,
+   "fov": 84
+  },
+  {
+   "name": "heaven",
+   "from": [
+    202.5,
+    2.6
+   ],
+   "az": 202.5,
+   "pitch": 2,
+   "fov": 80
+  },
+  {
+   "name": "inside",
+   "from": [
+    279,
+    6.0
    ],
    "az": 312,
-   "pitch": 17,
-   "fov": 92,
-   "samples": 48
-  },
-  {
-   "name": "up",
-   "from": [
-    200,
-    4.2
-   ],
-   "az": 20,
-   "pitch": 62,
+   "pitch": 10,
    "fov": 96
-  },
-  {
-   "name": "globe",
-   "from": [
-    250,
-    5.2
-   ],
-   "high": 1.62,
-   "az": 92,
-   "pitch": 9,
-   "fov": 80,
-   "samples": 48
-  },
-  {
-   "name": "work",
-   "from": [
-    200,
-    2.7
-   ],
-   "az": 20,
-   "pitch": -3,
-   "fov": 56,
-   "samples": 48
   }
- ]
+ ],
+ "coreLamps": 45
 }

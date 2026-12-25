@@ -1794,9 +1794,9 @@
    "room": "brass",
    "spot": 1,
    "where": "middle",
-   "height": 1.343,
-   "width": 0.6322,
-   "depth": 0.6321,
+   "height": 1.342266,
+   "width": 0.631541,
+   "depth": 0.631869,
    "sizeAsStated": "width 56 cm, height 133,5 cm, diameter 39,3 cm (kuli)",
    "sizeFrom": "the file has its true size, checked against the text",
    "sacred": false,
@@ -1901,9 +1901,9 @@
    "room": "brass",
    "spot": 2,
    "where": "around",
-   "height": 0.0203,
-   "width": 0.0293,
-   "depth": 0.0286,
+   "height": 0.020247,
+   "width": 0.029291,
+   "depth": 0.028568,
    "sizeAsStated": "width 2 cm (shield), length 3 cm (shield)",
    "sizeFrom": "the file must be scaled to the size in the text",
    "sacred": false,
@@ -2002,9 +2002,9 @@
    "room": "brass",
    "spot": 3,
    "where": "around",
-   "height": 0.082,
+   "height": 0.082022,
    "width": 0.3779,
-   "depth": 0.2901,
+   "depth": 0.290111,
    "sizeAsStated": "height 19 cm, length 37 cm, diameter 8 cm",
    "sizeFrom": "scaled by one factor to the page's 37 x 19 x 8 cm; in the file 36.6 cm along the trumpet, 18.5 cm high, bell 8.2 cm",
    "sacred": false,
@@ -2106,9 +2106,9 @@
    "room": "brass",
    "spot": 4,
    "where": "around",
-   "height": 0.3087,
-   "width": 0.25,
-   "depth": 0.0303,
+   "height": 0.308694,
+   "width": 0.249983,
+   "depth": 0.030335,
    "sizeAsStated": "diameter 25 cm, thickness 3 cm",
    "sizeFrom": "scaled by one factor, 0.4959, to the measures of the page: 25 cm disc across, 3 cm thickness",
    "sacred": false,
@@ -2198,212 +2198,80 @@
    }
   },
   {
-   "id": "385fa9f0",
-   "model": "385fa9f09a064c8b8d81e5085e2d76f4",
-   "title": "Gregorian reflecting telescope",
+   "id": "0005df57",
+   "model": "0005df571e71437991594d0affec9c2b",
+   "title": "Spectroscope",
    "titleAsGiven": null,
    "room": "brass",
    "spot": 5,
    "where": "around",
-   "height": 0.6814,
-   "width": 0.5977,
-   "depth": 0.5208,
-   "sizeAsStated": "height 47 cm, length 74 cm (tubus)",
-   "sizeFrom": "the file must be scaled to the size in the text",
+   "height": 0.330587,
+   "width": 0.498314,
+   "depth": 0.263916,
+   "sizeAsStated": "height 51 cm, width 26,5 cm, depth 33 cm",
+   "sizeFrom": "scaled by one factor, 0.772, to the measures of the page: 51 cm length of the tube, 33 cm height, 26.5 cm across the feet",
    "sacred": false,
    "weapon": false,
-   "rest": "stands by itself",
+   "rest": "stands by itself on three feet",
    "below": 0,
-   "licence": "CC0 1.0",
-   "licenceLink": "http://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "on the model's own record",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": null,
    "author": "Virtual Museums of Małopolska",
    "holder": "Jagiellonian University Museum, Collegium Maius",
-   "number": "4044; 42/V",
-   "link": "https://sketchfab.com/3d-models/385fa9f09a064c8b8d81e5085e2d76f4",
-   "record": "https://muzea.malopolska.pl/en/objects-list/2778",
-   "date": "2nd half of the 18th century",
-   "place": "London, United Kingdom",
+   "number": "16987; 2110/V",
+   "link": "https://sketchfab.com/3d-models/0005df571e71437991594d0affec9c2b",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2769",
+   "date": "1st half of the 20th century",
+   "place": "Germany",
    "material": "brass; glass; iron",
-   "unknown": [],
-   "note": "Read in centimetres the file gives a tube of 65 cm; the record says 74 cm, and that was used.",
-   "faults": "the inside of the tube is dark",
-   "mark": 5,
-   "source": "models/sketchfab/385fa9f09a064c8b8d81e5085e2d76f4.gltf.zip",
-   "onDisk": true,
-   "sourceTriangles": 220952,
-   "files": {
-    "far": {
-     "file": "web/pieces/385fa9f0.far.glb",
-     "triangles": 2400,
-     "bytes": 167676,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 1.66
-    },
-    "near": {
-     "file": "web/pieces/385fa9f0.glb",
-     "triangles": 33999,
-     "bytes": 1688000,
-     "pictureMemoryMB": 48,
-     "pictures": {
-      "colour": [
-       "2048x2048"
-      ],
-      "shade, roughness, metalness": [
-       "1024x1024"
-      ],
-      "relief": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": 0.44
-    },
-    "full": {
-     "file": "web/pieces/385fa9f0.full.glb",
-     "triangles": 220952,
-     "bytes": 5178576,
-     "pictureMemoryMB": 180.1,
-     "pictures": {
-      "colour": [
-       "4096x4096"
-      ],
-      "shade, roughness, metalness": [
-       "1364x1364"
-      ],
-      "relief": [
-       "4096x4096"
-      ]
-     },
-     "movedMm": null
-    }
-   },
-   "made": {
-    "turn": [
-     [
-      "y",
-      -50
-     ]
-    ],
-    "scale": 0.01134,
-    "estimated": null,
-    "normals": "the source's own",
-    "notes": []
-   }
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": null,
+   "made": null
   },
   {
-   "id": "4b8e1759",
-   "model": "4b8e17593bd5457aaa958a85c1e5440d",
-   "title": "Astronomical quintant",
+   "id": "f9f8bec9",
+   "model": "f9f8bec9b937489ea9d1c64c485b3470",
+   "title": "Magnetic theodolite",
    "titleAsGiven": null,
    "room": "brass",
    "spot": 6,
    "where": "around",
-   "height": 0.3955,
-   "width": 0.2917,
-   "depth": 0.3183,
-   "sizeAsStated": "height 45 cm, width 45 cm, depth 32 cm",
-   "sizeFrom": "the file must be scaled to the size in the text",
+   "height": 0.286647,
+   "width": 0.317155,
+   "depth": 0.224807,
+   "sizeAsStated": "height 28 cm, width 32 cm, depth 23 cm",
+   "sizeFrom": "scaled by one factor, 0.5925, to the measures of the page: 32 cm width along the bar, 28 cm height, 23 cm depth",
    "sacred": false,
    "weapon": false,
-   "rest": "stands by itself",
+   "rest": "stands by itself on three screws",
    "below": 0,
    "licence": "CC BY 4.0",
-   "licenceLink": "http://creativecommons.org/licenses/by/4.0/",
-   "licenceRead": "on the model's own record",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": null,
    "author": "Virtual Museums of Małopolska",
    "holder": "Jagiellonian University Museum, Collegium Maius",
-   "number": "4103; 103/V",
-   "link": "https://sketchfab.com/3d-models/4b8e17593bd5457aaa958a85c1e5440d",
-   "record": "https://muzea.malopolska.pl/en/objects-list/2779",
-   "date": "1st half of the 19th century",
-   "place": "Munich, Germany",
-   "material": "brass; glass; iron",
-   "unknown": [],
+   "number": "16668; 1964/V",
+   "link": "https://sketchfab.com/3d-models/f9f8bec9b937489ea9d1c64c485b3470",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2750",
+   "date": "1874",
+   "place": "Göttingen, Germany",
+   "material": "brass; glass",
+   "unknown": null,
    "note": null,
-   "faults": "the glass parts are clear sheets",
-   "mark": 5,
-   "source": "models/sketchfab/4b8e17593bd5457aaa958a85c1e5440d.gltf.zip",
-   "onDisk": true,
-   "sourceTriangles": 263174,
-   "files": {
-    "far": {
-     "file": "web/pieces/4b8e1759.far.glb",
-     "triangles": 5000,
-     "bytes": 269028,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 0.7
-    },
-    "near": {
-     "file": "web/pieces/4b8e1759.glb",
-     "triangles": 39800,
-     "bytes": 1894760,
-     "pictureMemoryMB": 48,
-     "pictures": {
-      "colour": [
-       "2048x2048"
-      ],
-      "shade, roughness, metalness": [
-       "1024x1024"
-      ],
-      "relief": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": 0.14
-    },
-    "full": {
-     "file": "web/pieces/4b8e1759.full.glb",
-     "triangles": 263174,
-     "bytes": 5489532,
-     "pictureMemoryMB": 192,
-     "pictures": {
-      "colour": [
-       "4096x4096"
-      ],
-      "shade, roughness, metalness": [
-       "2048x2048"
-      ],
-      "relief": [
-       "4096x4096"
-      ]
-     },
-     "movedMm": null
-    }
-   },
-   "made": {
-    "turn": [
-     [
-      "y",
-      180
-     ]
-    ],
-    "scale": 0.4951,
-    "estimated": null,
-    "normals": "the source's own",
-    "notes": []
-   }
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": null,
+   "made": null
   },
   {
    "id": "si-c7c58",
@@ -2413,9 +2281,9 @@
    "room": "brass",
    "spot": 7,
    "where": "around",
-   "height": 0.6642,
-   "width": 0.2657,
-   "depth": 0.122,
+   "height": 0.664235,
+   "width": 0.265657,
+   "depth": 0.121953,
    "sizeAsStated": "68 x 13 x 35 cm assembled; body 56 x 22.5 x 12 cm",
    "sizeFrom": "scaled by one factor, 0.0254, to the measures of the page: 68 cm height, assembled, 12.07 cm thickness of the body",
    "sacred": false,
@@ -2523,9 +2391,9 @@
    "room": "brass",
    "spot": 8,
    "where": "around",
-   "height": 0.12,
-   "width": 0.1357,
-   "depth": 0.0326,
+   "height": 0.119993,
+   "width": 0.135716,
+   "depth": 0.032555,
    "sizeAsStated": "height 12 cm, width 6 cm",
    "sizeFrom": "scaled to the height given in the text",
    "sacred": false,
@@ -2634,9 +2502,9 @@
    "room": "brass",
    "spot": 9,
    "where": "around",
-   "height": 0.0669,
+   "height": 0.066941,
    "width": 0.21,
-   "depth": 0.0619,
+   "depth": 0.061865,
    "sizeAsStated": "Länge / Length: 21,0 cm; Breite / Width: 6,7 cm",
    "sizeFrom": "scaled to the length given in the text",
    "sacred": false,
