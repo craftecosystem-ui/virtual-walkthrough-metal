@@ -168,6 +168,8 @@ def tiles(t):
     A = Area(1024, 1024, 1 / 1024)
     save(ME, "band", mix(COOL * .92, COOL * .62, m), .27 + .12 * m, 1, A.slope("rub", .5, .6), (1, 1), t)
     flat(ME, "lampglow", (1, .93, .84), t, glow=(24, 21.5, 18))
+    if JOB.get("grey"):
+        flat(ME, "grey", (.18, .18, .18), t)
     flat(ME, "milk", (.8, .9, 1), t, glow=(3.2, 3.9, 4.8))
 
 
@@ -418,10 +420,11 @@ def easel(x, y, z, to, w, h, d):
     f, side = np.array([-math.sin(to), 0, math.cos(to)]), np.array([math.cos(to), 0, math.sin(to)])
     o = np.array([x, y, z])
     put = lambda P, r=.0028: tube(q, "arms", "band", np.array([o + side * a + f * b + [0, c, 0] for a, c, b in P]), r, 8, up=side)
+    way = lambda P, n: curve(np.array(P) + [1.0, 0], n) - [1.0, 0]          # curve() keeps its first number above nothing
     e = .30 * w / 2
     for k in (-1, 1):
-        put([(k * e, v, u) for u, v in curve([(-d / 2 - .012, .003), (0, .003), (d / 2 + .004, .003), (d / 2 + .011, .008), (d / 2 + .012, .024)], 5)])
-    put([(0, v, u) for u, v in curve([(-d / 2 - .012, .003), (-d / 2 - .010, h * .30), (-d / 2 + .006, h * .55)], 6)])
+        put([(k * e, v, u) for u, v in way([(-d / 2 - .012, .003), (0, .003), (d / 2 + .004, .003), (d / 2 + .011, .008), (d / 2 + .012, .024)], 5)])
+    put([(0, v, u) for u, v in way([(-d / 2 - .012, .003), (-d / 2 - .010, h * .30), (-d / 2 + .006, h * .55)], 6)])
     put([(a, .003, -d / 2 - .012) for a in np.linspace(-e, e, 5)])
 
 
@@ -460,7 +463,11 @@ def stands():
         if spot == 1:
             stand(q, s["x"], s["z"], .40, .72, 0, LEAF, (), H.az, "dark", "band", "pitch", 72, y0=.28)
             tops[1] = 1.0
-            H.light("work", "SPOT", H.at(.8, .55, BALL - .95), 48, (1, .95, .88), size=.05, to=(s["x"], 1.15, s["z"]), wide=13, blend=.6)
+            # three narrow lamps under the pellet: as much light on the work as the lamps give on the other stands
+            for i in range(3):
+                H.light("work", "SPOT", H.at(.8 + i * TAU / 3, .55, BALL - .95), 760, (1, .96, .90), size=.05, to=(s["x"], 1.15, s["z"]), wide=6, blend=.6)
+            if JOB.get("grey"):
+                ball(q, "arms", "grey", (s["x"] + .19, 1.055, s["z"] - .12), .055, 32, 17)
             continue
         h = high(w) if w else 1.06
         R = min(.43, max(.150, .5 * math.hypot(w["width"], w["depth"]) * 1.04 + .03)) if w else .20
@@ -470,6 +477,10 @@ def stands():
         far_ = np.array([s["x"], h * .7, s["z"]])
         from_ = np.array([C[0] + (s["x"] - C[0]) * .42, 12.6, C[2] + (s["z"] - C[2]) * .42])
         H.light("stand", "SPOT", from_, 800, (.78, .89, 1.0), size=.12, to=far_, wide=11, blend=.7)
+        test = JOB.get("grey") == spot or JOB.get("grey") and spot == 11
+        if test:                                                 # only for judging the lamps: a plain ball that gives back 18 % of the light
+            ball(q, "arms", "grey", (s["x"], h + .100, s["z"]), .100, 40, 21)
+            w = {"height": .20}
         if w and w["height"] < .7:
             p = arm(q, (s["x"], h, s["z"]), R * .84, to + math.pi, w["height"] + .28, "band", "lampglow")
             H.light("work", "SPOT", p, 13 * (w["height"] + .28) ** 2 / .20, (1, .93, .84), size=.022, to=(s["x"], h, s["z"]), wide=78, blend=.7)
@@ -478,7 +489,7 @@ def stands():
     return tops
 
 
-NEAR = [("wall", .014), ("cap", .010), ("reveal", .006), ("slitrim", .005), ("seam", .005), ("boss", .004), ("pellet", .004), ("hang", .003), ("chain", .003), ("floor", .002), ("lines", .004), ("dais", .003), ("channel", .004), ("cups", .003), ("rail", .002), ("stands", .002), ("arms", .002), ("lip", .003), ("outer", .02), ("edge", .01)]
+NEAR = [("wall", .014), ("cap", .010), ("reveal", .006), ("slitrim", .005), ("seam", .005), ("boss", .004), ("pellet", .004), ("hang", .003), ("chain", .003), ("floor", .002), ("lines", .004), ("dais", .003), ("channel", .004), ("cups", .003), ("rail", .002), ("stands", .002), ("arms", .0009), ("lip", .003), ("outer", .02), ("edge", .01)]
 FAR = [("wall", .07), ("cap", .06), ("reveal", .04), ("slitrim", .03), ("seam", .03), ("outer", .03), ("pellet", .02), ("hang", .03), ("chain", .02), ("rail", .008), ("stands", .010), ("dais", .01), ("lip", .01), ("edge", .03)]
 DENSE = [("floor", 40), ("stands", 40), ("dais", 40), ("rail-panel", 18), ("rail", 20), ("lip", 20), ("wall", 21), ("cap", 14), ("reveal", 18), ("slitrim", 12), ("seam", 12), ("pellet", 20), ("chain", 8), ("cups", 26), ("lines", 12), ("arms", 24), ("outer", 7), ("edge", 10), ("channel", 16)]
 
