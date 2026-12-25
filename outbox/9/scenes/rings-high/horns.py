@@ -8,7 +8,7 @@ from scipy.interpolate import CubicSpline
 from parts import beam, half
 from ring import TAU, soften, unit
 
-SIDES, ROUND, BACK, DEEP = 8, 48, 22, 14  # corners of a tube, of a rim, of a bell from behind, of the throat
+SIDES, ROUND, BACK, DEEP = 9, 56, 24, 14  # corners of a tube, of a rim, of a bell from behind, of the throat
 GARLAND = .16  # metres of one figure of the garland
 
 
@@ -17,6 +17,7 @@ class Group:
 
     def __init__(self, R, foot, n, floor, mirror=False, tube="v-bell", bright="v-horn"):
         self.R, self.o, self.Y, self.tube, self.bright = R, np.asarray(foot, float) * [1, 0, 1], floor, tube, bright
+        self.pipe = "v-tube" if tube == "v-bell" else tube
         self.n = unit(np.asarray(n, float) * [1, 0, 1])
         self.t = np.cross([0, 1, 0], self.n) * (-1 if mirror else 1)
 
@@ -93,7 +94,7 @@ def horn(G, pts, k, long, r0=.028, r1=.062, dark=.27, joints=(.22, .48, .74), sh
     C = G.at(L)
     T, A, B = frames(C)
     r = r0 + (r1 - r0) * (s / s[-1]) ** 1.6
-    R.tube(G.tube, C, r, sides, dens=.8)
+    R.tube(G.pipe, C, r, sides, dens=.8)
     f = 2.2 + .25 * np.sin(s * 1.3)  # the seam wanders a little, as a soldered one does
     e = np.stack([np.cos(f), np.sin(f)], 1)
     side = -np.sin(f)[:, None] * A + np.cos(f)[:, None] * B
@@ -136,7 +137,7 @@ def horn(G, pts, k, long, r0=.028, r1=.062, dark=.27, joints=(.22, .48, .74), sh
         R.turned("v-garland", [c, c1], p0, rim, axis=ax, dens=1.5, inside=True, wide=rounds)
         R.turned(G.bright, [c1, b[-1]], p0, rim, axis=ax, dens=.8, inside=True, wide=k)
         R.turned(G.bright, [c + [.006, .001], c + [-.001, .008], c + [-.008, .000]], p0, rim, axis=ax, dens=.4)
-    R.turned("v-throat", [(d * .966 + .002, zd + .006), (d * .966 - .007, zd + .015), (d * .966 - .022, zd - .002)], p0, 40 if not sing else back, axis=ax, dens=.3)
+    R.turned("v-throat", [(d * .966 + .002, zd + .006), (d * .966 - .007, zd + .015), (d * .966 - .022, zd - .002)], p0, 56 if not sing else back, axis=ax, dens=.3)
     R.turned(G.tube, soften([(r0 + .030, -.02), (r0 + .030, .03, .01), (r0 + .004, .06)], .01, 3), C[0], 9, axis=T[0], dens=.4)
     D = path(pts, .03)
     return dict(line=D[0], r=np.interp(D[1], s, r), ax=ax, rim=p0 + ax * long, mouth=p0 + ax * long, k=k)
@@ -233,10 +234,10 @@ def sigh(b, u, y, n, yaw=0, lift=0):
     return b + [(u * .9 + s * .12, 1.45, -.30), (u + s * .34, 1.95, -.34), (u + s * .22, y - .42, -.22), (u - s * .10, y - .16, -.10), (u - s * .16, y + .02, n - .12), (u - s * .13, y + .13, n)]
 
 
-def bearer(b, u, y, n, yaw=0, lift=0):
-    """A great bend from which a large work hangs free."""
+def bearer(b, u, y, n, near=0):
+    """A great bend from which a large work hangs free; near: how much nearer to the visitor than its foot."""
     s = 1 if u > 0 else -1
-    return b + [(s * .30, 1.45, -.36), (s * .62, 2.15, -.42), (u * .52, y - .22, -.28), (u * .78, y, -.06), (u, y - .06, .06), (u + s * .34, y - .36, .16), (u + s * .44, y - .66, n)]
+    return b + [(s * .30, 1.45, -.36), (s * .62, 2.15, -.42), (u * .52, y - .22, -.28 + near * .5), (u * .78, y, -.06 + near), (u, y - .06, .06 + near), (u + s * .34, y - .36, .16 + near), (u + s * .44, y - .66, n + near)]
 
 
 def sheaf(G, plan):

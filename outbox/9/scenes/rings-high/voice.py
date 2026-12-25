@@ -1,5 +1,7 @@
 """Voice: a sheet of bell metal, struck once and stopped in the middle of its wave."""
+import json
 import math
+from pathlib import Path
 import sys
 
 import numpy as np
@@ -44,7 +46,7 @@ def ripple(a, y):
     d = 0
     for c in SWELL:
         q = np.hypot(s_of(a) - s_of(c), y - Y - GONG_Y)
-        d = d + .072 * np.exp(-np.maximum(q - 2.8, 0) / 6.5) * np.cos(TAU * (q - 2.7) / 1.18) * smooth(2.0, 3.1, q)
+        d = d + 0 * np.exp(-np.maximum(q - 2.8, 0) / 6.5) * np.cos(TAU * (q - 2.7) / 1.18) * smooth(2.0, 3.1, q)
     return d * smooth(DADO, DADO + .7, y - Y) * smooth(0, 1.1, vault(outer(a)) - CORNICE - y) * smooth(A0, A0 + 2.5, a) * smooth(A1, A1 - 2.5, a)
 
 
@@ -54,7 +56,7 @@ def sheet_east(R):
     cut = a_of(np.linspace(s_of(A0 - .3), s_of(A1 + .3), n + 1))
     for i in range(4):
         k = slice(i * n // 4, (i + 1) * n // 4 + 1)
-        R.surface("v-wall", f, cut[k], np.linspace(0, 1, 15), lambda P: -P * [1, 0, 1], shift=(s_of(cut[k][0]), 0))
+        R.surface("v-wall", f, cut[k], np.linspace(0, 1, 7), lambda P: -P * [1, 0, 1], shift=(s_of(cut[k][0]), 0))
 
 
 def moulding(R, r, sign, y, prof, skin, n, tile=None, a0=A0 - .1, a1=A1 + .1, dens=.9):
@@ -141,10 +143,11 @@ def great(R, c, sign):
     for u in np.arange(-far + 2.3, -3.4, 2.4):  # the wall carries the tube on small brackets
         p, q = G.at(np.array([(u, high(u), .0), (u, high(u), .34)]))
         R.tube(G.bright, np.stack([p, q]), .014, 5, dens=.2)
+    beam(R, m + d * 1.1 + [0, 1.5, 0], m + [0, .1, 0], 34, (1, .88, .70), (.05, .05), 44)  # the mouthpiece is found at once
     n = OUT_N(c)
     o = pt(outer(c), c, Y + y)
     t = unit(np.cross([0, 1, 0], n))
-    beam(R, o + n * 2.9 + [0, 3.0, 0], o + n * 1.4 - [0, .4, 0], 105, (1, .88, .70), (2.2, .25), 80, t)
+    beam(R, o + n * 2.9 + [0, 3.0, 0], o + n * 1.4 - [0, .4, 0], 72, (1, .88, .70), (2.2, .25), 80, t)
     return h
 
 
@@ -188,6 +191,10 @@ def ends(R):
         x0, x1 = float(inner(a)) - .1, float(outer(a)) + .1
         pierced(R, "v-bossed", f, x0, x1, 18.7, DOOR["w"], DOOR["spring"], DOOR["rise"], lambda x: vault(x) - Y + .30, n)
         frame(R, "v-brass", f, n, 18.7, DOOR["w"], DOOR["spring"], DOOR["rise"])
+        for r, d in ((float(outer(a)) - .05, -1), (float(inner(a)) + .05, 1)):  # a round bead in each corner, so that no wall ends in a bare edge
+            p = pt(r, a, Y) + n * .05
+            top = float(vault(r)) - Y + .05
+            R.turned("v-brass", [(.085, .60), (.085, top)], p, 10, dens=.5)
 
 
 def hanging(R):
@@ -208,7 +215,7 @@ def hanging(R):
         side = np.sign(q[:, :1]) * np.minimum(1, np.abs(q[:, :1]) / w * 1.6)
         N = n + side * t * .34 + (2 * curl * q[:, 1:] / k ** 2) * np.array([0, 1, 0])
         R.hinges.append(p)
-        R.add("v-leaf", P, N, q, np.array([(m, m + j, m + j + 1) for m in (0, 6) for j in (1, 2, 3, 4)]), look=n, dens=1.3)
+        R.add("v-leaf", P, N, q / size, np.array([(m, m + j, m + j + 1) for m in (0, len(leaves.HALF)) for j in range(1, len(leaves.HALF) - 1)]), look=n, dens=1.3)
     g = [float(s_of(c)) for c in SWELL]
     for k in range(len(leaves.RAILS)):
         for lo, hi in ((A0 + .5, SWELL[0] - 6.6), (SWELL[0] + 6.6, SWELL[1] - 6.6), (SWELL[1] + 6.6, A1 - .5)):
@@ -225,27 +232,41 @@ HIGH = dict(k=.25, long=.50, r1=.046, shape=.95, garland=.055, sing=True)
 BEAR = dict(k=.24, long=.42, r1=.066, shape=.95, garland=.05, sing=True)
 # The works: number of the stand: name, width, height and depth in metres, how many times the larger one behind is enlarged.
 WORKS = {
-    "east": {1: ("84c1d028", .056, .055, .056, 5), 2: ("88d8a0c1", .44, .772, .30, 1), 3: ("21a87af8", .142, .115, .142, 1), 7: ("1c03f9b5", .187, .294, .158, 1), 13: ("7e2a3e1e", .21, .30, .21, 1)},
-    "west": {9: ("3c0f4b92", .067, .018, .018, 4), 17: ("9adc7405", .030, .058, .006, 4.5), 19: ("7c66f838", .0295, .0155, .0155, 8), 21: ("8c621ade", .123, .046, .140, 1)},
-    "herald": {"north": ("5d1a9309", .052, .035, .025, 5), "south": ("1fe88e94", .014, .014, .014, 14)},
+    "east": {1: ("84c1d028", .056, .055, .056, 5), 2: ("88d8a0c1", .44, .772, .30, 1), 3: ("21a87af8", .142, .115, .142, 1), 7: ("1c03f9b5", .187, .294, .158, 1), 13: ("7e2a3e1e", .202, .300, .269, 1)},
+    "west": {9: ("3c0f4b92", .067, .018, .018, 4), 17: ("9adc7405", .058, .044, .011, 4.5), 19: ("7c66f838", .0295, .0155, .0155, 8), 21: ("8c621ade", .123, .046, .140, 1)},
+    "herald": {"north": ("5d1a9309", .092, .052, .028, 3)},
 }
 # Asked for, their files not there yet: the holders are drawn from a size estimated from works of the same kind.
 HOPED = {
-    "east": {4: ("665e4a15", .18, .26, .14, 1), 5: ("zen18949370", .09, .12, .08, 1), 8: ("b44d77d2", .20, .30, .15, 1), 9: ("29e48564", .16, .24, .13, 1), 10: ("b2b009d7", .15, .22, .12, 1), 11: ("db1b5faa", .213, .235, .213, 1), 14: ("zen18949350", .09, .13, .09, 1),
-             15: ("e264b354", .09, .14, .09, 1), 17: ("213dd8e3", .30, .30, .30, 1), 18: ("a27a3c53", .030, .033, .030, 6), 19: ("454ea8be", .035, .045, .030, 4.5), 20: ("f76efbfc", .85, .90, .85, 1), 21: ("c86d4e78", .30, .32, .30, 1), 22: ("e2668556", .45, .50, .45, 1)},
-    "west": {2: ("a29553ec", .28, .22, .12, 1), 13: ("e4f8a843", .06, .06, .06, 3)},
+    "east": {4: ("zen18946620", .13, .20, .11, 1), 5: ("zen18949370", .08, .12, .07, 1), 8: ("b44d77d2", .223, .381, .212, 1), 9: ("29e48564", .154, .186, .072, 1), 10: ("b2b009d7", .133, .150, .101, 1), 11: ("db1b5faa", .234, .235, .234, 1), 14: ("zen18949350", .132, .172, .132, 1),
+             15: ("e264b354", .06, .10, .05, 1), 17: ("213dd8e3", .32, .32, .32, 1), 18: ("a27a3c53", .017, .020, .017, 8), 19: ("454ea8be", .027, .050, .018, 4), 20: ("f76efbfc", .55, .55, .55, 1), 21: ("c86d4e78", .27, .43, .28, 1), 22: ("e2668556", .49, .50, .49, 1)},
+    "west": {2: ("a29553ec", .36, .20, .15, 1), 5: ("a9c57b3b", .34, .14, .12, 1), 10: ("e5017ef3", .32, .32, .32, 1), 13: ("e4f8a843", .080, .025, .025, 3), 14: ("48ced6a3", .25, .25, .25, 1), 18: ("zen18949582", .10, .13, .08, 1)},
 }
 for _side, _q in HOPED.items():
     WORKS[_side] |= _q
+_LIST = json.loads((Path(__file__).resolve().parents[2] / "design" / "works.json").read_text(encoding="utf-8"))["works"]
+TRUE = {q["spot"]: q for q in _LIST if q["room"] == "voice"}  # what the prepared files measure goes before every estimate
+for _side, _q in WORKS.items():
+    for _no, _w in _q.items():
+        if (_t := TRUE.get(f"{_side}-{_no}")) and _t["id"] == _w[0]:
+            _q[_no] = (_w[0], _t["width"], _t["height"], _t["depth"], _w[4])
+# Works that cannot stand by themselves: pins from the foot, each (x, z, height, radius) in metres of the true piece. They end inside or behind it.
+PINS = {
+    ("west", 9): [(-.020, 0, .008, .0016), (.012, 0, .008, .0016)],
+    ("west", 19): [(-.007, 0, .005, .0009)],
+    ("west", 17): [(-.016, -.0072, .030, .0011), (.012, -.0072, .030, .0011), (-.002, .0072, .006, .0011)],
+}
+# Works that hang by a loop of their own: upper edge of its hole and half its thickness, in metres from the work's foot and middle.
+LOOP = {("east", 2): (.618, .012)}
 WIDE = {**FLAT, "k": .46}
 # bearing, wall, turned (degrees), mirrored, horns: kind, place of the mouth, bell, number of the stand. A mouth whose stand has no work stays dark and only sings.
 # The mouths that have no work look up or away.
 SHEAVES = {"east": [
-    (41, "inner", -60, True, [(H.straight, (-.02, 1.55, .10, -4, 5), LONG, 7), (H.crook, (-1.10, 1.44, .30, -24, 0), FLAT, 4), (H.ram, (1.20, 1.62, .10, 20, 0), RAM, 5), (H.sigh, (-.42, 2.80, .22), HIGH, 6), (H.bearer, (2.30, 3.04, .30), BEAR, 2)]),
-    (72, "outer", 22, True, [(H.ram, (.0, 1.60, .30, 0, 4), RAM, 8), (H.straight, (-1.24, 1.52, .0, -22, 4), LONG, 9), (H.crook, (1.02, 1.44, .30, 20, 0), FLAT, 10), (H.sigh, (-.52, 2.84, .2), HIGH, 12), (H.bearer, (2.30, 3.04, .3), BEAR, 13)]),
+    (41, "inner", -60, True, [(H.straight, (-.02, 1.55, .10, -4, 5), LONG, 7), (H.crook, (-1.10, 1.44, .30, -24, 0), FLAT, 4), (H.ram, (1.08, 1.62, .10, 12, 0), RAM, 5), (H.sigh, (-.42, 2.80, .22), HIGH, 6), (H.bearer, (2.36, 3.04, .30, .42), BEAR, 2)]),
+    (72, "outer", 22, True, [(H.ram, (.0, 1.60, .30, 0, 4), RAM, 8), (H.straight, (-1.24, 1.52, .0, -22, 4), LONG, 9), (H.crook, (1.02, 1.44, .30, 20, 0), FLAT, 10), (H.sigh, (-.52, 2.84, .2), HIGH, 12), (H.bearer, (2.36, 3.04, .30, .42), BEAR, 13)]),
     (90, "inner", 0, False, [(H.ram, (.10, 1.60, .30, 0, 4), RAM, 3), (H.straight, (-1.24, 1.52, .0, -22, 4), LONG, 11), (H.crook, (1.16, 1.44, .30, 24, 0), FLAT, 14), (H.sigh, (.62, 2.80, .20), HIGH, 16)]),
-    (108, "outer", -22, False, [(H.ram, (.0, 1.60, .30, 0, 4), RAM, 15), (H.straight, (-1.24, 1.52, .0, -22, 4), LONG, 17), (H.crook, (1.02, 1.44, .30, 20, 0), FLAT, 18), (H.bearer, (2.44, 3.10, .3), {**BEAR, "r1": .085}, 20)]),
-    (139, "inner", 60, False, [(H.crook, (-.02, 1.46, .30, 4, 3), WIDE, 1), (H.straight, (-1.16, 1.52, .0, -20, 4), LONG, 21), (H.ram, (1.20, 1.62, .10, 20, 0), RAM, 19), (H.bearer, (2.30, 3.04, .30), BEAR, 22)]),
+    (108, "outer", -22, False, [(H.ram, (.0, 1.60, .30, 0, 4), RAM, 15), (H.straight, (-1.24, 1.52, .0, -22, 4), LONG, 17), (H.crook, (1.02, 1.44, .30, 20, 0), FLAT, 18), (H.bearer, (2.44, 3.10, .30, .42), {**BEAR, "r1": .085}, 20)]),
+    (139, "inner", 60, False, [(H.crook, (-.02, 1.46, .30, 4, 3), WIDE, 1), (H.straight, (-1.16, 1.52, .0, -20, 4), LONG, 21), (H.ram, (1.08, 1.62, .10, 12, 0), RAM, 19), (H.bearer, (2.36, 3.04, .30, .42), BEAR, 22)]),
 ], "west": [
     (41, "inner", -60, True, [(H.crook, (.02, 1.46, .34, -2, 3), WIDE, 9), (H.straight, (-1.22, 1.52, .0, -20, 4), LONG, 2), (H.ram, (1.20, 1.66, .10, 38, 34), RAM, 1), (H.sigh, (-.62, 2.74, .22), HIGH, 3), (H.bearer, (2.30, 3.04, .30), BEAR, 4)]),
     (72, "outer", 22, True, [(H.crook, (.0, 1.46, .36, 0, 3), WIDE, 13), (H.straight, (-1.24, 1.52, .0, -22, 4), LONG, 5), (H.ram, (1.20, 1.66, .10, 38, 34), RAM, 6), (H.sigh, (-.60, 2.98, .18), HIGH, 7), (H.bearer, (2.30, 3.04, .30), BEAR, 8)]),
@@ -268,6 +289,10 @@ def put(R, side, no, at, f, times=1):
     name, w, h, d, _ = WORKS[side][no]
     q = dict(SEAT.get((side, no), {}))
     R.guests.append(dict(stand=f"voice-{side}-{no}", work=name, at=[float(v) for v in at], size=[w * times, h * times, d * times], turn=math.degrees(math.atan2(f[0], f[2])) + q.pop("turn", 0), scale=times, **q))
+    side_ = np.array([f[2], 0, -f[0]])
+    for x, z, high, r in PINS.get((side, no), []):
+        o = np.asarray(at) + (side_ * x + np.asarray(f) * z) * times
+        R.turned("v-brass", [(r * times, -.004), (r * times, high * times), (1e-9, high * times + .001)], o, 7, dens=.3)
 
 
 def sheaves(R, side):
@@ -303,7 +328,7 @@ def fill(R, G, plan, side, i):
             put(R, side, no, top + f * .085 + [0, .013, 0], f)
         else:
             put(R, side, no, top + [0, .001, 0], f)
-        H.lamp(G, h, top + [0, high * times * .62, 0], 1.0)  # a narrow cone, a little high: the lip below stays calm
+        H.lamp(G, h, top + [0, high * times * .62, 0], .72)  # a narrow cone, a little high: the lip below stays calm
 
 
 def hung(R, G, h, side, no, low=1.46):
@@ -316,8 +341,14 @@ def hung(R, G, h, side, no, low=1.46):
     k = float(top[1]) - Y - low - high
     apart = wide * .32 if wide > 1.5 * high else min(.055, wide * .15)  # what is long hangs level from two points
     R.turned(G.bright, half(float(h["r"][m]) + .004, .010, 5), L[m], 12, axis=unit(L[m + 1] - L[m - 1]), dens=.3)
+    foot = top - [0, k + high, 0]
     for e in (-1, 1):
-        R.tube(G.bright, np.stack([top, top - [0, .10, 0] + G.t * .02 * e, top - [0, k - .02, 0] + G.t * apart * e]), .005, 5, dens=.2)
+        if (side, no) in LOOP:  # one cord before the loop, one behind it, both through its hole
+            y, d = LOOP[side, no]
+            way = [top, top - [0, .10, 0] + G.n * .02 * e, foot + [0, high + .01, 0] + G.n * (d + .008) * e, foot + [0, y + .006, 0] + G.n * (d + .005) * e, foot + [0, y - .005, 0]]
+        else:
+            way = [top, top - [0, .10, 0] + G.t * .02 * e, top - [0, k - .02, 0] + G.t * apart * e]
+        R.tube(G.bright, np.stack(way), .005, 5, dens=.2)
     put(R, side, no, top - [0, k + high, 0], G.n)
     q = top - [0, k + high * .5, 0]
     beam(R, q + G.n * 1.5 + [0, 1.5, 0], q, 17, (1, .92, .80), (.05, .05), 40 if max(high, wide) > .4 else 20)
@@ -432,6 +463,18 @@ def before(side, i, u, y, d, to=(0, 1.55)):
     return G.at([u, y, d]), G.at([to[0], to[1], 0])
 
 
+def near_herald():
+    s = next(q for q in P_["stands"] if q["id"] == "voice-herald-north")
+    p = np.array([s["x"], 0, s["z"]])
+    f = unit(pt(15.5, 0, 0) - p)
+    return p + f * 1.95 + [0, Y + 1.60, 0], p + f * .3 + [0, Y + 1.47, 0]
+
+
+def close(side, i, eye, at):
+    G = group(None, side, i)[0]
+    return G.at(eye), G.at(at)
+
+
 SHOTS = {
     "group": (*before("east", 0, .35, 1.62, 4.6, (.45, 1.75)), 62),
     "beyond": (*before("east", 1, .4, 1.62, 4.8, (.5, 1.75)), 66),
@@ -448,6 +491,15 @@ SHOTS = {
     "breath": (pt(19.2, 27, Y + 1.62) * [-1, 1, 1], pt(outer(17), 17.5, Y + 2.3) * [-1, 1, 1], 76),
     "great": (pt(19.6, 63.5, Y + 1.62) * [-1, 1, 1], pt(outer(59.4), 59.2, Y + 3.0) * [-1, 1, 1], 84),
     "west-group": (*(p * [-1, 1, 1] for p in before("west", 0, .35, 1.62, 4.6, (.1, 1.85))), 62),
+    "dotaku": (*before("east", 0, 1.5, 1.62, 2.6, (1.75, 1.85)), 60),
+    "rim": (*close("east", 2, (.42, 1.80, 1.30), (.36, 1.80, .70)), 58),
+    "bell": (*close("east", 2, (.30, 1.62, 1.50), (.08, 1.50, .80)), 50),
+    "tube": (*close("east", 0, (1.75, 1.35, 1.10), (1.30, 1.10, .20)), 58),
+    "leaf": (pt(outer(24) - 1.15, 24, Y + 3.30), pt(outer(24.8), 24.8, Y + 3.62), 60),
+    "skin": (pt(outer(61) - 1.75, 61.6, Y + 1.75), pt(outer(60.2) - .8, 60.2, Y + 2.15), 58),
+    "roman": (*before("east", 2, .2, 1.62, 1.7, (.08, 1.55)), 58),
+    "whistle": (*(p * [-1, 1, 1] for p in before("west", 0, .15, 1.60, 1.7, (.02, 1.47))), 52),
+    "lyre": (*near_herald(), 56),
     "herald": (pt(15.0, -1, Y + 1.62), pt(22.4, 6.5, Y + 1.85), 78),
     "hall": (pt(13.0, 0, Y + 1.62), pt(24, 4, Y + 3.0), 84),
 }

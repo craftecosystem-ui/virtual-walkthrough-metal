@@ -12578,6 +12578,592 @@
     "normals": "the source's own",
     "notes": []
    }
+  },
+  {
+   "id": "84c1d028",
+   "model": "84c1d0285e974953bb5f7c7bdf07b447",
+   "title": "Hemispherical Bell",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "east-1",
+   "where": "as placed",
+   "height": 0.0561,
+   "width": 0.0562,
+   "depth": 0.0558,
+   "sizeAsStated": "5.6 x 5.5 cm",
+   "sizeFrom": "the file's own scale, checked: longest side 5.6 cm",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands by itself on its mouth",
+   "hold": null,
+   "below": 0,
+   "enlarged": 5,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Harvard Art Museums",
+   "holder": "Harvard Art Museums",
+   "number": "1924.75.A",
+   "link": "https://sketchfab.com/3d-models/84c1d0285e974953bb5f7c7bdf07b447",
+   "record": null,
+   "date": "second half 4th–first half 6th century CE",
+   "place": "Gammai, Sudan",
+   "material": "leaded bronze",
+   "unknown": [],
+   "note": "front not known; to +z in the file: through the loop; no marked front",
+   "faults": "rest of the old binding still in the loop",
+   "mark": 4,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 795482,
+   "files": {
+    "far": {
+     "file": "web/pieces/84c1d028.far.glb",
+     "triangles": 6000,
+     "bytes": 158100
+    },
+    "near": {
+     "file": "web/pieces/84c1d028.glb",
+     "triangles": 34000,
+     "bytes": 997876
+    },
+    "full": {
+     "file": "web/pieces/84c1d028.full.glb",
+     "triangles": 795482,
+     "bytes": 10170940
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -8
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "88d8a0c1",
+   "model": "88d8a0c15879446c9e064a5e9c2d2906",
+   "title": "Dōtaku, bell from the site Nishinotani (敷地３号銅鐸)",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "east-2",
+   "where": "as placed",
+   "height": 0.7714,
+   "width": 0.3939,
+   "depth": 0.2264,
+   "sizeAsStated": "77 cm high",
+   "sizeFrom": "the file's own scale, checked: 77.2 cm high",
+   "sizeNote": null,
+   "sacred": true,
+   "game": false,
+   "weapon": false,
+   "rest": "hangs free by its own loop",
+   "hold": "Hangs free by its own loop. The hole of the loop, in metres from the foot and the middle: height 0.552 to 0.620, middle 0.586; width 0.041, from x -0.021 to 0.020; its plane lies at z 0.001; the loop is 0.02 thick there.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "静岡県文化財課 (Shizuoka Prefecture, cultural properties section); made in March 2026 by sfm, 田村隆太郎",
+   "holder": "静岡県埋蔵文化財センター (Shizuoka Prefectural Center for Archaeology)",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/88d8a0c15879446c9e064a5e9c2d2906",
+   "record": null,
+   "date": "late Yayoi period",
+   "place": "found at Nishinotani, Iwata, Shizuoka, Japan",
+   "material": "bronze",
+   "unknown": [],
+   "note": "One broad side looks to the front.",
+   "faults": null,
+   "mark": 5,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 1800000,
+   "files": {
+    "far": {
+     "file": "web/pieces/88d8a0c1.far.glb",
+     "triangles": 19998,
+     "bytes": 772780
+    },
+    "near": {
+     "file": "web/pieces/88d8a0c1.glb",
+     "triangles": 99998,
+     "bytes": 4260760
+    },
+    "full": {
+     "file": "web/pieces/88d8a0c1.full.glb",
+     "triangles": 1800000,
+     "bytes": 24803784
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter"
+    ]
+   }
+  },
+  {
+   "id": "21a87af8",
+   "model": "21a87af89c6f47b8b77fb4db3e3b1312",
+   "title": "Bell with an inscription",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "east-3",
+   "where": "as placed",
+   "height": 0.1135,
+   "width": 0.1434,
+   "depth": 0.1431,
+   "sizeAsStated": "14,2 ø cm x 11,5 cm",
+   "sizeFrom": "the file's own scale, checked: mouth 14.2 cm, height 11.5 cm",
+   "sizeNote": null,
+   "sacred": true,
+   "game": false,
+   "weapon": false,
+   "rest": "stands by itself on its mouth",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Museu Nacional Arqueològic de Tarragona (optimised by M. Mercè Grau Salvat from a model by Global Digital Heritage)",
+   "holder": "Museu Nacional Arqueològic de Tarragona",
+   "number": "MNAT 2863",
+   "link": "https://sketchfab.com/3d-models/21a87af89c6f47b8b77fb4db3e3b1312",
+   "record": null,
+   "date": "2nd – 3rd centuries AD",
+   "place": "area of the Colonial Forum, Tarraco",
+   "material": "Bronze",
+   "unknown": [],
+   "note": "front not known; to +z in the file: writing all round; where it begins is not known",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 800000,
+   "files": {
+    "far": {
+     "file": "web/pieces/21a87af8.far.glb",
+     "triangles": 6000,
+     "bytes": 161008
+    },
+    "near": {
+     "file": "web/pieces/21a87af8.glb",
+     "triangles": 34000,
+     "bytes": 1663788
+    },
+    "full": {
+     "file": "web/pieces/21a87af8.full.glb",
+     "triangles": 800000,
+     "bytes": 9225500
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter"
+    ]
+   }
+  },
+  {
+   "id": "1c03f9b5",
+   "model": "1c03f9b597b4456db030dbf72401a876",
+   "title": "Bronze bell",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "east-7",
+   "where": "as placed",
+   "height": 0.2941,
+   "width": 0.187,
+   "depth": 0.1585,
+   "sizeAsStated": "H 30 x W 18.5, no unit written",
+   "sizeFrom": "the file's own numbers, read as millimetres; so the page's numbers are centimetres",
+   "sizeNote": "The size stands on a second page of the museum, https://www.myminifactory.com/object/3d-print-203279",
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands by itself on its mouth, level within 0.5 mm; its lowest point is 0",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Hunt Museum",
+   "holder": "The Hunt Museum, Limerick",
+   "number": "HCA 621",
+   "link": "https://sketchfab.com/3d-models/1c03f9b597b4456db030dbf72401a876",
+   "record": null,
+   "date": "9th century",
+   "place": "found at Bray, Co. Wicklow, Ireland",
+   "material": "bronze",
+   "unknown": [],
+   "note": "A broad side; front and back are much alike.",
+   "faults": "The clapper is missing; slight damage on one side.",
+   "mark": 4,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 2209348,
+   "files": {
+    "far": {
+     "file": "web/pieces/1c03f9b5.far.glb",
+     "triangles": 6000,
+     "bytes": 121480
+    },
+    "near": {
+     "file": "web/pieces/1c03f9b5.glb",
+     "triangles": 80000,
+     "bytes": 1490248
+    },
+    "full": {
+     "file": "web/pieces/1c03f9b5.full.glb",
+     "triangles": 2209348,
+     "bytes": 15852236
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -0.261
+     ],
+     [
+      "y",
+      14.004
+     ],
+     [
+      "z",
+      1.764
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "3c0f4b92",
+   "model": "3c0f4b92d7ac42c2904de80aa3e96035",
+   "title": "Signaling whistle",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "west-9",
+   "where": "as placed",
+   "height": 0.0186,
+   "width": 0.067,
+   "depth": 0.0187,
+   "sizeAsStated": "width 1,8 cm, length 6,7 cm",
+   "sizeFrom": "scaled: length 6.7 cm",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "needs a holder: it is round and rolls",
+   "hold": "Rolls: two small rests under it at x -0.02 and x 0.012.",
+   "below": 0,
+   "enlarged": 5,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Ignacy Łukasiewicz Regional Museum in Gorlice",
+   "number": "MRG PTTK, KW nr 3491",
+   "link": "https://sketchfab.com/3d-models/3c0f4b92d7ac42c2904de80aa3e96035",
+   "record": "https://muzea.malopolska.pl/en/objects-list/4062",
+   "date": "before 1915",
+   "place": "Russia, Owczary",
+   "material": "brass",
+   "unknown": [],
+   "note": "opening in front",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 272546,
+   "files": {
+    "far": {
+     "file": "web/pieces/3c0f4b92.far.glb",
+     "triangles": 2400,
+     "bytes": 105364
+    },
+    "near": {
+     "file": "web/pieces/3c0f4b92.glb",
+     "triangles": 34000,
+     "bytes": 1109180
+    },
+    "full": {
+     "file": "web/pieces/3c0f4b92.full.glb",
+     "triangles": 272546,
+     "bytes": 3799016
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "7c66f838",
+   "model": "7c66f8384efe4a9cb8e2aefc76db103a",
+   "title": "Whistle",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "west-19",
+   "where": "as placed",
+   "height": 0.0128,
+   "width": 0.0293,
+   "depth": 0.0154,
+   "sizeAsStated": "length 3 cm, width 1.5 cm",
+   "sizeFrom": "one scale between the two measures: 2.93 cm long, 1.54 cm wide",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "needs a small holder: it rests only on its ring",
+   "hold": "Lies on the round of its ring at x 0.009, the pipe free in the air to the left: one small rest under the pipe near x -0.01.",
+   "below": 0,
+   "enlarged": 5,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Museum of Tarnów Land",
+   "number": "MT-E/3510",
+   "link": "https://sketchfab.com/3d-models/7c66f8384efe4a9cb8e2aefc76db103a",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2337",
+   "date": "1998",
+   "place": "Bulgaria",
+   "material": "copper",
+   "unknown": [],
+   "note": "Seen from the side: the pipe to the left, its mouth end at the far left, the ring for the finger to the right.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 69144,
+   "files": {
+    "far": {
+     "file": "web/pieces/7c66f838.far.glb",
+     "triangles": 5000,
+     "bytes": 116884
+    },
+    "near": {
+     "file": "web/pieces/7c66f838.glb",
+     "triangles": 60000,
+     "bytes": 863424
+    },
+    "full": {
+     "file": "web/pieces/7c66f838.full.glb",
+     "triangles": 69144,
+     "bytes": 1271128
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      0.224
+     ],
+     [
+      "y",
+      -11.337
+     ],
+     [
+      "z",
+      -21.39
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "9adc7405",
+   "model": "9adc740555d94502a952ee199b2700b4",
+   "title": "Jaw’s harp",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "west-17",
+   "where": "as placed",
+   "height": 0.0443,
+   "width": 0.058,
+   "depth": 0.0109,
+   "sizeAsStated": "length 5,8 cm",
+   "sizeFrom": "scaled: length 5.8 cm",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "needs a holder: shown upright",
+   "hold": "Lowest point at x -0.015, z 0.003: it cannot stand, hold it by its round end.",
+   "below": 0,
+   "enlarged": 5,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Museum of Tarnów Land",
+   "number": "MT-E/1869",
+   "link": "https://sketchfab.com/3d-models/9adc740555d94502a952ee199b2700b4",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1342",
+   "date": "2nd half of the 20th century",
+   "place": "Poland",
+   "material": "steel",
+   "unknown": [],
+   "note": "flat to the front",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 24926,
+   "files": {
+    "far": {
+     "file": "web/pieces/9adc7405.far.glb",
+     "triangles": 2400,
+     "bytes": 85992
+    },
+    "near": {
+     "file": "web/pieces/9adc7405.glb",
+     "triangles": 24926,
+     "bytes": 948540
+    },
+    "full": {
+     "file": "web/pieces/9adc7405.full.glb",
+     "triangles": 24926,
+     "bytes": 2372268
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      34.8
+     ],
+     [
+      "z",
+      23.5
+     ],
+     [
+      "y",
+      17
+     ],
+     [
+      "z",
+      5
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "5d1a9309",
+   "model": "5d1a9309fe064b7ea74b38931df33d7b",
+   "title": "Vessel Ornament of Reclining Lyre-player",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "herald-north",
+   "where": "as placed",
+   "height": 0.052,
+   "width": 0.0921,
+   "depth": 0.0283,
+   "sizeAsStated": "Overall: 5.2 cm (2 1/16 in.)",
+   "sizeFrom": "scaled: height 5.2 cm",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands by itself",
+   "hold": null,
+   "below": 0,
+   "enlarged": 5,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Cleveland Museum of Art",
+   "holder": "Cleveland Museum of Art",
+   "number": "1986.185",
+   "link": "https://sketchfab.com/3d-models/5d1a9309fe064b7ea74b38931df33d7b",
+   "record": "https://clevelandart.org/art/1986.185",
+   "date": "probably 400–375 BCE",
+   "place": "Etruscan",
+   "material": "bronze with gilding traces",
+   "unknown": [],
+   "note": "player in front",
+   "faults": "none seen",
+   "mark": 5,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 64999,
+   "files": {
+    "far": {
+     "file": "web/pieces/5d1a9309.far.glb",
+     "triangles": 6000,
+     "bytes": 216928
+    },
+    "near": {
+     "file": "web/pieces/5d1a9309.glb",
+     "triangles": 48326,
+     "bytes": 2262156
+    },
+    "full": {
+     "file": "web/pieces/5d1a9309.full.glb",
+     "triangles": 64999,
+     "bytes": 5611428
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
   }
  ]
 }

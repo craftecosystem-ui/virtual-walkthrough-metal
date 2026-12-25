@@ -14,7 +14,7 @@ SPEED, TURNS, FADE, MOST = 7.0, .9, 1.1, 38.0  # metres a second, swings a secon
 
 
 # half a leaf: across (parts of half its width) and down (parts of its length); the first and the last point lie on the rib in the middle
-HALF = (0, .07), (.50, .0), (.94, .15), (.88, .42), (.21, .73), (0, 1.0)
+HALF = (0, .07), (.30, .0), (.72, .035), (.99, .20), (.87, .42), (.42, .62), (.13, .79), (0, 1.0)
 
 
 def rail(k, s, gongs):
@@ -46,5 +46,5 @@ if __name__ == "__main__":
     g = [float(V.s_of(c)) for c in V.SWELL]
     q = list(places(V.s_of, V.a_of, V.SWELL))
     a, b = float(V.s_of(A0)), float(V.s_of(A1))
-    print("wall", round(b - a, 1), "m; gongs at", [round(v - a, 1) for v in g], "apart", round(g[1] - g[0], 1), "leaves of one half", len(q), "triangles", 8 * len(q))
+    print("wall", round(b - a, 1), "m; gongs at", [round(v - a, 1) for v in g], "apart", round(g[1] - g[0], 1), "leaves of one half", len(q), "triangles", 2 * (len(HALF) - 2) * len(q))
     print("from the north gong to the far end", round((b - g[0]) / SPEED, 1), "s, to the other gong", round((g[1] - g[0]) / SPEED, 1), "s; swing there", [round(max(swing(t / 50, w, b - a) for t in range(900)), 1) for w in (2.9, g[1] - g[0], b - g[0])])

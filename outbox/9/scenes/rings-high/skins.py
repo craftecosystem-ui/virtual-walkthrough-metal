@@ -266,6 +266,70 @@ def even(me, name, table, colour, rough, metal=1, glow=None):
     save(me, name, t, np.broadcast_to(V(*colour), (t.H, t.W, 3)), one * rough, one * metal, 0 * one, table, glow)
 
 
+def scratches(t, n, seed, long=.05):
+    """Fine scars of cloth and handling: 0 to 1, thin arcs in every direction, across the seams."""
+    rng = np.random.default_rng(seed)
+    a = np.zeros((t.H, t.W), np.float32)
+    for _ in range(n):
+        w, x, y, bend, l = rng.uniform(0, TAU), rng.uniform(0, t.w), rng.uniform(0, t.h), rng.normal(0, 6), rng.uniform(.2, 1) * long
+        s = np.linspace(0, l, int(l / t.px * 1.5) + 2)
+        g = w + bend * s
+        i, j = ((y + np.cumsum(np.sin(g)) * (s[1] - s[0])) / t.py).astype(int) % t.H, ((x + np.cumsum(np.cos(g)) * (s[1] - s[0])) / t.px).astype(int) % t.W
+        a[i, j] = np.maximum(a[i, j], rng.uniform(.25, 1) * np.sin(np.linspace(0, math.pi, len(s))))
+    return gaussian_filter(a, .5, mode="wrap") * 1.6
+
+
+def spun(me, name, table, base, rough=.22, wide=.64, high=.64, px=.000625, seed=51, blow=.024, deep=.00011, scars=260):
+    """Metal spun and planished by hand: rings of the tool across v, shallow marks of a small hammer, fine scars. The colour stays even; only the light moves."""
+    t = Tile(wide, high, px, seed)
+    rng = np.random.default_rng(seed)
+    ring = gaussian_filter(rng.standard_normal(t.H), 1.3, mode="wrap")
+    ring = (ring / ring.std()).astype(np.float32)[:, None] * (.35 + 1.3 * t.noise(.16, 5))
+    e, ridge = t.beat(blow, 0, deep)
+    s = scratches(t, scars, seed)
+    h = e + ring * .0000055 + (t.noise(.15, 7) - .5) * .0009 * min(1, wide / .4) - s * .000006
+    r = rough + .030 * np.clip(ring, -1.5, 1.5) / 1.5 + .06 * (t.noise(.12, 9) - .5) + .10 * s - .03 * smooth(.12, 0, ridge)
+    save(me, name, t, np.broadcast_to(V(*base), (t.H, t.W, 3)) * (1 - .10 * s)[..., None], r, np.ones_like(h), h.astype(np.float32), table)
+
+
+def sheets(me, name, table, base=(.030, .092, .092), wide=2.4, high=2.4, across=3, seed=1):
+    """A wall of patinated bronze sheets: narrow folded seams, every second sheet shifted by half its height, a fine grain of patina. No clouds."""
+    t = Tile(wide, high, .0012, seed)
+    p = wide / across
+    i = np.floor(t.x / p)
+    u = np.minimum(t.x % p, p - t.x % p)
+    y = (t.y + high / 2 * (i % 2)) % high
+    v = np.minimum(y, high - y)
+    fold = lambda d, w: smooth(w, w * .55, d)
+    e, _ = t.beat(.055, 0, .00013)
+    grain = t.noise(.006, 3)
+    near = np.exp(-np.minimum(u, v) / .020)
+    h = e + .0032 * np.maximum(fold(u, .008), .7 * fold(v, .006)) + (grain - .5) * .00005
+    one = np.random.default_rng(seed).uniform(-1, 1, (across, 2))[i.astype(int) % across, (((t.y + high / 2 * (i % 2)) // high) % 2).astype(int)]
+    tone = 1 + .16 * (grain - .5) + .05 * one + .25 * fold(u, .008) - .22 * near * (1 - fold(u, .009))
+    save(me, name, t, V(*base)[None, None] * tone[..., None], .50 + .10 * (grain - .5) - .10 * fold(u, .008), np.full_like(h, .40), h.astype(np.float32), table)
+
+
+def leaf(me, name, table, base=(.95, .65, .25), wide=.32, high=.52, seed=61):
+    """One leaf fills the picture, its rib on the seam: rib and veins chased from behind, a fine line inside the edge."""
+    from leaves import HALF, LONG, WIDE
+    t = Tile(wide, high, .0005, seed)
+    x = np.minimum(t.x, wide - t.x)
+    left = (t.x > wide / 2) * .5
+    q = np.array(HALF) * [WIDE / 2, LONG]
+    edge = np.interp(t.y, q[:, 1][1:], q[:, 0][1:])
+    ridge = lambda d, w: np.exp(-(d / w) ** 2)
+    k = .046
+    d = np.abs((t.y - .02 - .55 * x - 1.3 * x ** 2) / k + left - np.round((t.y - .02 - .55 * x - 1.3 * x ** 2) / k + left)) * k * .87
+    on = smooth(.012, .022, edge - x) * (t.y < LONG * .72)
+    line = ridge(edge - x - .010, .0011) * (t.y < LONG * .80) * (t.y > .03)
+    e, _ = t.beat(.020, 0, .00016)
+    s = scratches(t, 60, seed)
+    h = e + .0016 * ridge(x, .0028) * smooth(LONG, LONG * .6, t.y) + .00055 * ridge(d, .0016) * on - .0004 * line
+    r = .27 + .06 * (t.noise(.05, 3) - .5) + .12 * line + .08 * s
+    save(me, name, t, np.broadcast_to(V(*base), (t.H, t.W, 3)) * (1 - .35 * line)[..., None], r, np.ones_like(h), h.astype(np.float32), table)
+
+
 def garland(me, name, table, wide=.16, high=.08):
     """The engraved band behind the rim of a bell: a running wave with a leaf in every turn, between two beaded lines, cut into pale brass."""
     t = Tile(wide, high, .00025, 21)
@@ -283,21 +347,32 @@ def garland(me, name, table, wide=.16, high=.08):
         b = (x * 20) % 1 - .5
         cut = np.minimum(cut, np.hypot(b * wide / 20, (y - s * .455) * high) - .0021)
     on = smooth(.0003, -.0003, cut).astype(np.float32)
-    h = -.0009 * on
+    leaves_ = np.zeros_like(on)
+    for c, s in ((.25, -1), (.75, 1)):
+        u, v = (x - c) * wide, (y - s * .13) * high
+        for a in (-.9, 0, .9):
+            p, r = u * math.cos(a) - v * s * math.sin(a), u * math.sin(a) + v * s * math.cos(a)
+            leaves_ = np.maximum(leaves_, smooth(.0004, -.0004, np.abs(p) - .0052 * np.sqrt(np.clip(1 - ((r - .008) / .012) ** 2, 0, 1))) * (np.abs(r - .008) < .012))
+    ground = smooth(.392, .380, np.abs(y)) * (1 - on) * (1 - leaves_)  # the ground is matted with a small punch, wave and leaves stay bright
+    dots, _ = t.beat(.0026, 0, .00020)
+    line, _ = t.beat(.03, 1, .00008)
+    h = -.0009 * on + ground * (dots - .00022) + line + .0002 * leaves_
     base, dark = V(.89, .74, .43), V(.10, .055, .028)
-    save(me, name, t, mix(np.broadcast_to(base, (t.H, t.W, 3)), dark, on * .95), .25 + .3 * on, 1 - .5 * on, h, table)
+    c = np.broadcast_to(base, (t.H, t.W, 3)) * (1 - .30 * ground)[..., None]
+    save(me, name, t, mix(c, dark, on * .95), .22 + .33 * on + .20 * ground, 1 - .5 * on, h.astype(np.float32), table)
 
 
 def voice(q):
     me = "voice"
-    even(me, "v-horn", q, (.89, .74, .43), .22)
-    even(me, "v-bell", q, (.70, .43, .27), .25)
+    spun(me, "v-horn", q, (.89, .74, .43), .20, seed=51)
+    spun(me, "v-bell", q, (.70, .43, .27), .23, seed=52)
+    spun(me, "v-tube", q, (.70, .43, .27), .23, wide=.16, seed=53, blow=.018, deep=.00009, scars=70)
     even(me, "v-pale", q, (.83, .74, .54), .24)
-    even(me, "v-leaf", q, (.95, .65, .25), .30)
+    leaf(me, "v-leaf", q)
     even(me, "v-throat", q, (.80, .56, .30), .30)
     even(me, "v-felt", q, (.022, .018, .017), .9, 0)
     garland(me, "v-garland", q)
-    hammered(me, "v-wall", "dusk", q, 2.4, .075, .00045, seed=1, old=(.3, 1.2), rough=(.46, .52, .56), metal=.40)  # patina is no bare metal: it holds the light, so the wall is evenly bright
+    sheets(me, "v-wall", q)
     hammered(me, "v-old", "patina", q, .5, .02, .00005, px=.0005, seed=31, old=(.2, .7), rough=(.40, .55, .6))
     hammered(me, "v-gold", "gold", q, 2.4, .062, .0010, seed=1, old=(.44, .98), rough=(.33, .48, .58), wide=.0016, hot=.2)
     hammered(me, "v-vault", "night bronze", q, 2.4, .085, .00045, seed=2, old=(.30, 1.1), rough=(.34, .44, .54))
@@ -582,7 +657,7 @@ def body(q):
     flat(me, "b-glow", q, (.9, .8, .7), .4, 0, (22, 17, 11))
 
 
-NAMES = {"body": ["b-copper", "b-silver", "b-iron", "b-bell", "b-blue", "b-green", "b-lace", "b-rose", "b-grain", "b-seed", "b-pearl", "b-nacre", "b-gold", "b-brass", "b-bronze", "b-line", "b-stand", "b-top", "b-petals", "b-bossed", "b-floor", "b-mirror", "b-garnet", "b-crystal", "b-emerald", "b-lapis", "b-lit", "b-trough", "b-glow"], "sky": ["s-night", "s-dusk", "s-deep", "s-face", "s-milk", "s-star", "s-scale", "s-brass", "s-bronze", "s-lapis", "s-silver", "s-gold", "s-moons", "s-line", "s-floor", "s-petals", "s-trough", "s-bossed", "s-stand", "s-top", "s-lit", "s-glow", "s-cool", "s-sun"], "voice": ["v-horn", "v-bell", "v-pale", "v-leaf", "v-throat", "v-felt", "v-garland", "v-wall", "v-old", "v-gold", "v-bronze", "v-brass", "v-petals", "v-trough", "v-wave", "v-gong", "v-disc", "v-pipe", "v-dark", "v-vault", "v-floor", "v-line", "v-bossed", "v-stand", "v-top", "v-lit", "v-cool", "v-glow"]}
+NAMES = {"body": ["b-copper", "b-silver", "b-iron", "b-bell", "b-blue", "b-green", "b-lace", "b-rose", "b-grain", "b-seed", "b-pearl", "b-nacre", "b-gold", "b-brass", "b-bronze", "b-line", "b-stand", "b-top", "b-petals", "b-bossed", "b-floor", "b-mirror", "b-garnet", "b-crystal", "b-emerald", "b-lapis", "b-lit", "b-trough", "b-glow"], "sky": ["s-night", "s-dusk", "s-deep", "s-face", "s-milk", "s-star", "s-scale", "s-brass", "s-bronze", "s-lapis", "s-silver", "s-gold", "s-moons", "s-line", "s-floor", "s-petals", "s-trough", "s-bossed", "s-stand", "s-top", "s-lit", "s-glow", "s-cool", "s-sun"], "voice": ["v-horn", "v-bell", "v-tube", "v-pale", "v-leaf", "v-throat", "v-felt", "v-garland", "v-wall", "v-old", "v-gold", "v-bronze", "v-brass", "v-petals", "v-trough", "v-wave", "v-gong", "v-disc", "v-pipe", "v-dark", "v-vault", "v-floor", "v-line", "v-bossed", "v-stand", "v-top", "v-lit", "v-cool", "v-glow"]}
 
 
 def table(me):

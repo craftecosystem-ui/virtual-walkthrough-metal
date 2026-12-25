@@ -86,6 +86,14 @@ def ways(path, more):
     Path(path).write_bytes(struct.pack("<4sII", b"glTF", 2, 28 + len(head) + len(blob)) + struct.pack("<I4s", len(head), b"JSON") + head + struct.pack("<I4s", len(blob), b"BIN\0") + bytes(blob))
 
 
+ROUNDS = {"v-horn": .64, "v-bell": .64, "v-tube": .16}  # skins that show a seam unless they go round a whole number of times
+
+
+def whole(skin, r):
+    k = ROUNDS.get(skin)
+    return r if k is None else max(1, round(TAU * r / k)) * k / TAU
+
+
 class Room:
     """Pieces are grids or triangle lists; `part` (east, west, north, south) keeps what is hidden together apart from the rest."""
 
@@ -144,12 +152,14 @@ class Room:
         N = m[:, None, :1] * e[None] + m[:, None, 1:2] * ax
         s = np.r_[0, np.cumsum(L)]
         w = wide or float(((q[1:, 0] + q[:-1, 0]) / 2 * L).sum() / L.sum())
+        w = whole(skin, w)
         T = np.stack(np.broadcast_arrays((g * max(w, .01))[None], s[:, None]), -1)
         if flat or np.ptp(q[:, 0]) > 3 * np.ptp(q[:, 1]) and wide is None:  # a disc takes its picture flat, not round
             T = np.stack([q[:, None, 0] * np.sin(g), q[:, None, 0] * np.cos(g)], -1)
         for i, j in zip((0, *cuts), (*cuts, len(q) - 1)) if cuts else ():  # what widens much is measured piece by piece
             c_, h_ = slice(i, j + 1), slice(i, j)
             w = float(((q[1:, 0] + q[:-1, 0]) / 2 * L)[h_].sum() / L[h_].sum())
+            w = whole(skin, w)
             self.add(skin, P[c_], -N[c_] if inside else N[c_], np.stack(np.broadcast_arrays((g * w)[None], s[c_, None]), -1), dens=dens)
         if cuts:
             return
@@ -185,7 +195,7 @@ class Room:
         P = C[:, None] + r[:, None, None] * (np.cos(g) * A[:, None] * flat + np.sin(g) * B[:, None])
         slope = np.gradient(r) / np.maximum(np.linalg.norm(np.gradient(C, axis=0), axis=1), 1e-9)
         s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]
-        self.add(skin, P, N - slope[:, None, None] * t[:, None], np.stack(np.broadcast_arrays(g[..., 0] * max(r.mean(), .008), s[:, None]), -1), dens=dens)
+        self.add(skin, P, N - slope[:, None, None] * t[:, None], np.stack(np.broadcast_arrays(g[..., 0] * whole(skin, max(r.mean(), .008)), s[:, None]), -1), dens=dens)
 
     def mirrored(self, rows, part):
         """The west half: x turned round. Pictures keep their reading, so u runs the other way."""
