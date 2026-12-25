@@ -69,8 +69,8 @@ def forged(A, clouds, tone, low, up, right, left, hot, dome, worn, ring, streak,
     s = slope(h, A.px) / m[..., None]
     calm = (1 - .92 * np.clip(dome / .004, 0, 1))[..., None]
     pick = (tone[..., 0] > .5)[..., None]
-    beat = np.where(pick, A.slope("beat", 2.4, .60, .4 + off, (.3, .2)), A.slope("beat", 3.1, .52, 1.3 + off, (.7, .5)))
-    s = s + (beat + A.slope("forge", 4.8, .34, .8 + off, (.1, .6))) * calm + A.slope("rub", 1.1, .55, off, (.4, .1)) * (.4 + .6 * show)[..., None]
+    beat = np.where(pick, A.slope("beat", 2.4, .30, .4 + off, (.3, .2)), A.slope("beat", 3.1, .26, 1.3 + off, (.7, .5)))
+    s = s + (beat + A.slope("forge", 4.8, .24, .8 + off, (.1, .6))) * calm + A.slope("rub", 1.1, .55, off, (.4, .1)) * (.4 + .6 * show)[..., None]
     return np.clip(c, 0, 1), np.clip(rough, .16, .86), np.clip(metal, 0, 1), s
 
 
@@ -378,20 +378,20 @@ def floor(t, z):
     big, m = noise(n, n, A.px, 1.8, .3, 1.5, 401), noise(n, n, A.px, .5, .05, 1.4, 402)
     fine = noise(n, n, A.px, .05, .005, .9, 404)
     worn = np.clip(.46 + .16 * big + .10 * m + .07 * fine + .09 * (1 - blow), 0, 1)
-    tone = .86 + .28 * Y.rng(6).random(6)[plate]
-    c = mix(V(.250, .268, .298), V(.480, .497, .525), worn) * tone[..., None]
-    joint = smooth(.0042, .0018, near)
-    edge = smooth(.016, .004, near) * (1 - joint)
+    tone = .70 + .60 * Y.rng(6).permutation(6)[plate] / 5
+    c = mix(V(.150, .164, .190), V(.350, .368, .400), worn) * tone[..., None]
+    joint = smooth(.0085, .0045, near)
+    edge = smooth(.030, .010, near) * (1 - joint)
     pin = np.hypot(np.abs(end - .055), np.abs((side - .06) % .216 - .0 - .216 * ((side - .06) % .216 > .108)))
-    head = smooth(.0175, .0160, pin)
-    ring = np.exp(-((pin - .0180) / .0013) ** 2)
+    head = smooth(.0270, .0245, pin)
+    ring = np.exp(-((pin - .0285) / .0022) ** 2)
     c = mix(c, V(.48, .492, .51) * (1 + .05 * fine)[..., None], head * .8)
     c = mix(mix(c, V(.58, .59, .60), edge * .55), SOOT, np.clip(joint * .92 + ring * .75, 0, 1))
     rough = .47 - .10 * worn + .015 * fine - .03 * head + .3 * joint
-    flat_ = 1 - np.clip(smooth(.030, .018, pin) + joint, 0, 1)
-    h = .0011 * deep * blow * flat_ * -1 + .00005 * fine - .0024 * joint - .0009 * edge - .0009 * ring
+    flat_ = 1 - np.clip(smooth(.040, .028, pin) + joint, 0, 1)
+    h = .0011 * deep * blow * flat_ * -1 + .00005 * fine - .0024 * joint - .0009 * edge - .0014 * ring + .0040 * np.sqrt(np.clip(1 - (pin / .0275) ** 2, 0, 1))
     s = slope(gaussian_filter(h, 1.2, mode="wrap"), A.px, True) + A.slope("forge", 3.6, .22) + A.slope("rub", 1.2, .8)
-    s[..., 0] += (Y.rng(7).random(6)[plate] - .5) * .014
+    s[..., 0] += (Y.rng(7).random(6)[plate] - .5) * .022
     s[..., 1] += (Y.rng(8).random(6)[plate] - .5) * .014
     save(ME, "floor", c, rough, .72 * (1 - joint), s, (tile, tile), t)
     n = 512
@@ -422,6 +422,26 @@ def inlay(t, z):
     c = mix(c, SOOT, np.clip(deep * .85 + ring * .8 + smooth(.134, .139, y) * .8, 0, 1))
     s = slope(gaussian_filter(-.0009 * blow * (1 - head) - .0014 * deep - .0010 * ring + .0013 * head + .00005 * b, 1.0, mode="wrap"), px, True) + A.slope("rub", .45, .6)
     save(ME, "inlay", c, .54 - .08 * bare + .3 * deep, .46 * (1 - deep), s, (Y.PITCH, h * px), t)
+
+
+def heatway(t, z):
+    """The strap of the fire: v runs across it, 60 cm. In its middle the colours the heat left, along its edges rivets."""
+    w, h, px = 1536 // z, 512 // z, 1.8 * z / 1536
+    w2 = .6 / h
+    u, v = np.meshgrid((np.arange(w) + .5) * px, (np.arange(h) + .5) * w2)
+    a, b, d = noise(h, w, px, .9, .10, 1.5, 651), noise(h, w, px, .14, .02, 1.2, 652), noise(h, w, px, .02, .003, .9, 653)
+    y = np.abs(v - .30)
+    c = mix(V(.150, .164, .195), V(.330, .350, .385), np.clip(.42 + .16 * a + .12 * b + .05 * d, 0, 1))
+    far = np.maximum(y - .006, 0) * (1 + .16 * a) + .008 * b
+    heat = np.interp(far, [0, .035, .070, .100, .130, .165, .205], [.75, 1.10, 1.45, 1.75, 2.05, 2.45, 3.0])
+    k = smooth(.225, .165, far) * (1 - .35 * smooth(1.0, 2.2, b))
+    c = mix(c, Y.temper(heat).astype(np.float32) * 1.7, k * .92)
+    c = mix(c, SOOT, smooth(.010, .004, y + .002 * b) * .9)
+    pin = np.hypot((u + .06) % .12 - .06, y - .262)
+    head, ring = smooth(.0170, .0150, pin), np.exp(-((pin - .0182) / .0016) ** 2)
+    c = mix(mix(c, V(.56, .57, .59), head * .7), SOOT, ring * .7)
+    hgt = .0030 * np.sqrt(np.clip(1 - (pin / .0172) ** 2, 0, 1)) - .0010 * ring - .0016 * smooth(.010, .003, y) + .00006 * b
+    save(ME, "heatway", c, .40 + .05 * b - .06 * k, .82, slope(gaussian_filter(hgt, 1.0, mode="wrap"), px, True), (1.8, .6), t)
 
 
 def cells(w, h, px, n, seed):
@@ -502,24 +522,24 @@ def bars(t, z):
         gap, mid, i = cells(w, h, px, n, seed)
         r = Y.rng(seed + 1)
         s = np.clip(r.normal(0, tilt, (n, 2)), -2.2 * tilt, 2.2 * tilt)[i]
-        s = np.stack([gaussian_filter(s[..., k], .0022 / px, mode="wrap") for k in (0, 1)], -1)
-        return s, smooth(.0045, .0008, gap), r.random(n)[i]
+        s = np.stack([gaussian_filter(s[..., k], .0050 / px, mode="wrap") for k in (0, 1)], -1)
+        return s, smooth(.014, .0, gap), r.random(n)[i]
 
     def iron(w, h, px, seed, n):
         a, b, d = noise(h, w, px, .5, .05, 1.4, seed), noise(h, w, px, .06, .008, 1.1, seed + 1), noise(h, w, px, .012, .002, .9, seed + 2)
-        s, ridge, tone = blows(w, h, px, n, seed + 3, .062)
+        s, ridge, tone = blows(w, h, px, n, seed + 3, .085)
         ridge = ridge * np.clip(.55 + .3 * a, 0, 1)
-        c = mix(V(.290, .308, .340), V(.500, .512, .530), np.clip(.36 + .20 * a + .10 * b + .34 * (tone - .5) + .05 * d, 0, 1))
-        c = mix(c, V(.70, .705, .71), ridge * .5)
+        c = mix(V(.120, .136, .172), V(.270, .294, .345), np.clip(.36 + .20 * a + .10 * b + .16 * (tone - .5) + .05 * d, 0, 1))
+        c = mix(c, V(.62, .63, .65), ridge * .20)
         return c, .40 + .03 * b + .02 * d - .08 * ridge + .05 * (tone - .5), np.clip(.86 + .10 * ridge, 0, 1), s + slope(.00006 * b + .00003 * d, px, True)
 
     n = 1024 // z
-    c, r, m, s = iron(n, n, 1.0 / n, 801, 640)
+    c, r, m, s = iron(n, n, 1.0 / n, 801, 170)
     save(ME, "forged", c, r, m, s, (1.0, 1.0), t)
 
     w, h = 512 // z, 1024 // z
     px = 1.024 / h
-    c, r, m, s = iron(w, h, px, 821, 330)
+    c, r, m, s = iron(w, h, px, 821, 90)
     v = ((np.arange(h) + .5) * px)[:, None] + .010 * noise(h, w, px, .12, .02, 1.3, 831)
     heat = np.interp(v, [.10, .17, .25, .33, .41, .50, .62], [0, .95, 1.25, 1.50, 1.75, 2.15, 2.70])
     k = smooth(.06, .16, v) * smooth(.80, .52, v)
@@ -543,13 +563,13 @@ def bars(t, z):
     f2 = TAU * (43 * y - 3 * x) + 3.0 * a + .8 * b
     line = .5 + .5 * np.sin(f)
     water = np.clip(.58 * line ** 2.4 + .30 * (.5 + .5 * np.sin(f2)) ** 2 + .10 * d, 0, 1)
-    c = mix(V(.470, .478, .488), V(.680, .685, .685), water)
-    save(ME, "watered", c * (1 + .03 * a)[..., None], .54 - .05 * water, .22, slope(.000035 * water, px, True), (1.1, 1.1), t)
+    c = mix(V(.215, .226, .246), V(.420, .432, .450), water)
+    save(ME, "watered", c * (1 + .03 * a)[..., None], .42 - .06 * water, .78, slope(.000035 * water, px, True), (1.1, 1.1), t)
 
     n = 512 // z
     px = .8 / n
     a, b = noise(n, n, px, .4, .04, 1.4, 861), noise(n, n, px, .03, .004, 1.0, 862)
-    save(ME, "table", mix(V(.30, .31, .325), V(.44, .45, .46), np.clip(.45 + .2 * a + .1 * b, 0, 1)), .50 + .03 * b, .55, slope(.00005 * b, px, True), (.8, .8), t)
+    save(ME, "table", mix(V(.24, .25, .27), V(.36, .37, .385), np.clip(.45 + .2 * a + .1 * b, 0, 1)), .50 + .03 * b, .55, slope(.00005 * b, px, True), (.8, .8), t)
 
 
 def everything(z=1, *what):
@@ -557,7 +577,7 @@ def everything(z=1, *what):
     if what:
         from paint import table
         t = table(ME)
-    for f in what or ("bars", "sheets", "layers", "floor", "inlay", "fires", "rivet", "fence", "seam", "hem", "cap", "wall"):
+    for f in what or ("bars", "sheets", "layers", "floor", "inlay", "heatway", "fires", "rivet", "fence", "seam", "hem", "cap", "wall"):
         a = time.time()
         globals()[f](t, z)
         print(f, round(time.time() - a, 1), "s", flush=True)

@@ -3,14 +3,6 @@
  "web": true,
  "samples": 64,
  "exposure": 0.5,
- "skip": [
-  "b18ec4cc",
-  "f8914000",
-  "05ba93c6",
-  "zen17749998",
-  "0fc3feb7",
-  "82596352"
- ],
  "shots": [
   {
    "name": "door",
@@ -26,31 +18,31 @@
    "name": "arms",
    "from": [
     112.5,
-    1.15
+    1.35
    ],
    "az": 112.5,
-   "pitch": -1,
-   "fov": 70
+   "pitch": 0,
+   "fov": 80
+  },
+  {
+   "name": "leaf",
+   "from": [
+    128.5,
+    3.9
+   ],
+   "az": 172.5,
+   "pitch": 0,
+   "fov": 62
   },
   {
    "name": "arms-behind",
    "from": [
-    121,
-    8.9
+    126,
+    9.3
    ],
-   "az": 299,
+   "az": 303,
    "pitch": -3,
-   "fov": 72
-  },
-  {
-   "name": "guard",
-   "from": [
-    96,
-    3.6
-   ],
-   "az": 121,
-   "pitch": -8,
-   "fov": 40
+   "fov": 76
   }
  ]
 }

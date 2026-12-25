@@ -1,68 +1,62 @@
-"""The Split Bar: one great square bar for each group, split hot with the chisel into arms that hold the works.
+"""The Split Bar: one great square bar for each group, split hot with the chisel into arms; every arm is hammered out at its end into a hollow leaf that holds a work.
 
 Each group has its own frame: u metres to the side, y up, w metres away from the middle of the room. A visitor in the middle sees u to the right.
-An arm is a square bar with four hammered faces and four filed edges. It lies in the plane of the group, is twisted only in stretches, and ends in a scroll round a plate of watered steel.
+The leaves stand on a circle of the radius R round a point in front of the bar and look at it: a visitor there stands within the group.
+The tongue under a work is slit out of the leaf below it and bent forward; the slit stays open.
 """
 import math
 
 import numpy as np
+from scipy.interpolate import PchipInterpolator
 
 import layout as Y
 from form import WORKS
 from parts import TAU, box, faces, spun, torus, tube, turned, unit, way
 
 UP = np.array([0, 1.0, 0])
-FAR = 5.35
-FORK = .70
+FAR, R, FORK, THICK = 6.0, 2.85, .55, .42
+# stand: bearing on the circle, height of the tongue, breadth of the leaf, breadth and depth of the tongue, height of the leaf over the tongue before it curls
 GROUPS = {
-    0: dict(form="twist", stands={10: (-1.56, 1.40), 6: (-.545, 1.60), 7: (.545, 1.60), 2: (1.56, 1.40)}, R=.43, bend=1.05),
-    90: dict(form="plain", stands={4: (-1.27, 1.47), 3: (0, 1.58), 8: (1.27, 1.47)}, R=.46, mid=.52, bend=.62),
-    270: dict(form="leaf", stands={9: (-1.27, 1.47), 5: (0, 1.58), 11: (1.27, 1.47)}, R=.46, mid=.52, bend=.62),
+    0: dict(form="twist", stands={10: (-62, 1.30, .80, .34, .24, .54), 6: (-21, 1.30, .82, .32, .26, .62), 7: (21, 1.28, .84, .36, .26, .60), 2: (62, 1.32, .78, .30, .22, .52)}),
+    90: dict(form="plain", stands={4: (-60, 1.18, .96, .42, .30, .68), 3: (0, 1.16, .96, .30, .25, .82), 8: (60, 1.24, .98, .38, .30, .62)}),
+    270: dict(form="leaf", stands={9: (-60, 1.26, .84, .28, .24, .58), 5: (0, 1.18, 1.18, .60, .38, .66), 11: (60, 1.28, .88, .38, .24, .56)}),
 }
-SLOPE = .42
-LOW = {3: -.40, 5: -.20, 8: -.21}
 LARGE = {4: 5}
-LAMP = {3: 6.0, 4: 5.0, 5: 5.0, 8: 5.0}
+LAMP = {3: 7.5, 4: 6.5, 5: 7.0, 8: 7.0}
 EXTRA = {10: dict(id="iron-10", title="hammer head and hardy", size=(.1135, .0609, .0372)), 11: dict(id="iron-11", title="door lock", size=(.278, .148, .030))}
 
 
 class Frame:
-    def __init__(self, H, b, bend):
+    def __init__(self, H, b):
         a = math.radians(b) + H.az
         self.out, self.side = np.array([math.sin(a), 0, -math.cos(a)]), np.array([math.cos(a), 0, math.sin(a)])
-        self.c, self.bend = np.array([H.C[0], 0, H.C[2]]), bend
-
-    def w(self, u):
-        d = (np.abs(u) - self.bend) / .10
-        return -SLOPE * .10 * np.where(d > 20, d, np.log1p(np.exp(np.clip(d, -30, 20))))
+        self.c = np.array([H.C[0], 0, H.C[2]]) + FAR * self.out
 
     def at(self, u, y, w=0.0):
-        u = np.asarray(u, float)
-        return self.c + (FAR + self.w(u) + w)[..., None] * self.out + u[..., None] * self.side + np.asarray(y, float)[..., None] * UP
+        u, y, w = np.broadcast_arrays(*(np.asarray(v, float) for v in (u, y, w)))
+        return self.c + w[..., None] * self.out + u[..., None] * self.side + y[..., None] * UP
 
-    def front(self, u):
-        e = 1e-3
-        k = (self.w(np.asarray(u, float) + e) - self.w(np.asarray(u, float) - e)) / (2 * e)
-        return unit(-self.out + np.asarray(k)[..., None] * self.side)
+    def on(self, deg, y, back=0.0):
+        """A point on the circle of the leaves, `back` metres behind it."""
+        a = np.radians(np.asarray(deg, float))
+        return self.at((R + back) * np.sin(a), y, (R + back) * np.cos(a) - R)
+
+    def front(self, deg):
+        a = np.radians(np.asarray(deg, float))
+        return -np.cos(a)[..., None] * self.out - np.sin(a)[..., None] * self.side
 
 
-def even(P, step):
+def even(P, step, turn=15):
     """The way through the points, with one place about every `step` metres, closer where it bends hard."""
-    L = np.asarray(P, float)
-    L = L[np.r_[True, np.linalg.norm(np.diff(L, axis=0), axis=1) > 1e-6]]
+    L = way(P, 24)
     s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(L, axis=0), axis=1))]
     g = np.linspace(0, s[-1], 800)
-    X = np.stack([np.interp(g, s, L[:, i]) for i in range(2)], 1)
-    a = np.unwrap(np.arctan2(*np.gradient(X, axis=0).T[::-1]))
-    k = np.convolve(np.abs(np.gradient(a, g)), np.ones(25) / 25, "same")
-    c = np.r_[0, np.cumsum(np.maximum(1 / step, k / math.radians(17))[1:] * np.diff(g))]
+    X = np.stack([np.interp(g, s, L[:, i]) for i in range(3)], 1)
+    T = unit(np.gradient(X, axis=0))
+    k = np.convolve(np.linalg.norm(np.gradient(T, g, axis=0), axis=1), np.ones(25) / 25, "same")
+    c = np.r_[0, np.cumsum(np.maximum(1 / step, k / math.radians(turn))[1:] * np.diff(g))]
     t = np.interp(np.linspace(0, c[-1], max(4, int(c[-1]) + 1)), c, g)
-    return np.stack([np.interp(t, s, L[:, i]) for i in range(2)], 1), t
-
-
-def arc(c, R, a0, a1, n=60):
-    a = np.radians(np.linspace(a0, a1, n))
-    return np.stack([c[0] + R * np.cos(a), c[1] + R * np.sin(a)], 1)
+    return np.stack([np.interp(t, s, L[:, i]) for i in range(3)], 1), t
 
 
 def coil(p, heading, side, r0=.125, r1=.032, turn=430):
@@ -75,7 +69,7 @@ def coil(p, heading, side, r0=.125, r1=.032, turn=430):
     return np.array(p) + np.cumsum(np.stack([np.cos(a) * ds, np.sin(a) * ds], 1), 0)
 
 
-def bar(q, name, P, front, wide, deep, seed, twist=None, hot=None, edge=.015, plain="forged"):
+def bar(q, name, P, front, wide, deep, seed, twist=None, hot=None, edge=.015, plain="forged", rough=.030):
     """A square bar along P with four faces and four filed edges. hot: metres from the cut; where it is near, the skin shows the colours of the heat."""
     P = np.asarray(P, float)
     n = len(P)
@@ -89,7 +83,7 @@ def bar(q, name, P, front, wide, deep, seed, twist=None, hot=None, edge=.015, pl
     r = Y.rng(77, seed)
     a, b = (np.broadcast_to(np.asarray(v, float), n) / 2 for v in (wide, deep))
     e = np.minimum(edge, .30 * np.minimum(a, b) * 2)
-    dent = lambda: 1 + np.convolve(r.normal(0, .030, n + 2), [.25, .5, .25], "valid")[:n]
+    dent = lambda: 1 + np.convolve(r.normal(0, rough, n + 2), [.15, .7, .15], "valid")[:n]
     ring = []
     for sa, sb in ((1, 1), (1, -1), (-1, -1), (-1, 1)):
         x, y = sa * a * dent(), sb * b * dent()
@@ -136,12 +130,12 @@ def twisted(s, *stretches):
     return f
 
 
-def head(q, p, n, r, seed):
+def head(q, p, n, r, seed, m=8):
     g = Y.rng(78, int(abs(seed)) + 60 * (seed < 0))
-    spun(q, "bars", "filed", np.array([(r * 1.05, -.004), (r, r * .20), (r * .62, r * .46), (0, r * .52)]) * [1, 1], p, unit(np.asarray(n) + g.normal(0, .05, 3)), 9)
+    spun(q, "bars", "filed", np.array([(r * 1.05, -.004), (r, r * .20), (r * .62, r * .46), (0, r * .52)]) * [1, 1], p, unit(np.asarray(n) + g.normal(0, .05, 3)), m)
 
 
-def band(q, p, axis, front, wide, deep, high, seed, skin="collar"):
+def band(q, p, axis, front, wide, deep, high, seed, rivet=.020):
     """A collar: a flat bar laid hot round the bars, closed by one rivet in front."""
     z = unit(np.asarray(axis, float))
     A = unit(front - z * (front @ z))
@@ -160,11 +154,11 @@ def band(q, p, axis, front, wide, deep, high, seed, skin="collar"):
     for e in (-1, 1):
         C = np.array([p + x * B + y * A + e * high / 2 * z for x, y in o[:-1]])
         q.add("bars", "forged", C, np.broadcast_to(e * z, C.shape), o[:-1] + .5, np.array([[0, j, j + 1] for j in range(1, 7)]))
-    head(q, p + A * b, A, .020, seed)
+    head(q, p + A * b, A, rivet, seed)
 
 
-def leaf(q, p, along, front, long, seed):
-    """A leaf beaten out of the bar: a ridge in the middle, the point turned a little to the visitor."""
+def sprig(q, p, along, front, long, seed):
+    """A small leaf beaten out of the bar: a ridge in the middle, the point turned a little to the visitor."""
     x = unit(along - front * (along @ front))
     y = np.cross(front, x)
     t = np.linspace(0, 1, 8)
@@ -182,59 +176,129 @@ def leaf(q, p, along, front, long, seed):
         q.add("bars", "forged", Q - front * .003, -N, uv, faces(8, 2))
 
 
-def plate(q, fr, u, y, r, seed):
-    """The plate behind a work: watered steel, a little hollow, its rim filed bright; the same behind."""
-    f = fr.front(u)
-    c = fr.at(u, y, .012)
-    x = np.cross(UP, f)
-    a = np.linspace(0, TAU, 41)
-    rr = np.array([0, .60, 1.0]) * (r - .012)
-    hollow = .018 * (np.array([0, .60, 1.0]) ** 2 - 1)
-    ring = np.cos(a)[:, None] * x + np.sin(a)[:, None] * UP
-    for side in (1, -1):
-        P = c + rr[:, None, None] * ring[None] + (hollow + side * .004)[:, None, None] * f
-        N = unit(side * f - side * (.036 * rr / r ** 2)[:, None, None] * ring[None])
-        uv = np.stack([rr[:, None] * np.cos(a) + .55 + .23 * seed, rr[:, None] * np.sin(a) + .55 + .37 * seed], -1)
-        q.add("plates", "watered", P, N, uv, faces(3, 41))
-    spun(q, "plates", "filed", [(r - .013, .004), (r - .002, .009), (r - .002, -.009), (r - .013, -.004)], c, f, 40)
+def soft_(P, ref):
+    N = np.cross(np.gradient(P, axis=0), np.gradient(P, axis=1))
+    ref = np.broadcast_to(ref[:, None], P.shape)
+    bad = np.linalg.norm(N, axis=-1) < 1e-12
+    N[bad] = ref[bad]
+    N = unit(N)
+    return N * np.where(np.einsum("ijk,ijk->ij", N, ref) < 0, -1, 1)[..., None]
 
 
-def table(q, fr, u, y, wide, deep, seed, w=-.012):
-    """The tongue on which a work stands: a flat piece of the bar beaten out, its edge filed; below it a small scroll carries it."""
-    f = fr.front(u)
-    x = np.cross(UP, f)
-    base = fr.at(u, y, w)
-    a = np.linspace(-math.pi / 2, math.pi / 2, 15)
-    k = .55
-    E = np.stack([np.sign(np.sin(a)) * np.abs(np.sin(a)) ** k * wide / 2, np.abs(np.cos(a)) ** k * deep], 1)
-    P = lambda s, h: base + (E[:, :1] * s) * x + (E[:, 1:] * s) * f + h * UP
-    side = np.stack([P(1, -.034), P(1, -.006)])
-    m = unit(np.gradient(E, axis=0))
-    N = m[:, 1:] * -x + m[:, :1] * f
-    N = N * np.where(np.einsum("ij,ij->i", N, E[:, :1] * x + E[:, 1:] * f) < 0, -1, 1)[:, None]
-    l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(E, axis=0), axis=1))]
-    q.add("tables", "forged", side, np.stack([N, N]), np.stack([np.stack([l, 0 * l + v], 1) for v in (0, .028)]), faces(2, 15))
-    q.add("tables", "filed", np.stack([P(1, -.006), P(.985, 0)]), np.stack([unit(N + UP)] * 2), np.stack([np.stack([l, 0 * l + v], 1) for v in (0, .010)]), faces(2, 15))
-    for h, s, n, skin in ((0, .985, 1, "table"), (-.034, 1, -1, "forged")):
-        C = np.concatenate([[base + h * UP + f * deep * .4], P(s, h)])
-        q.add("tables", skin, C, np.broadcast_to(n * UP, C.shape), np.concatenate([[[0, deep * .4]], E * s]) + [.5 + seed * .13, .3], np.array([[0, i, i + 1] for i in range(1, 15)]))
-    z = np.array([(.0, -.20), (.035, -.215), (.10, -.18), (.13, -.12), (.115, -.065), (deep * .55, -.038)])
-    P = way([base + f * a_ + UP * b_ for a_, b_ in z], 4)
-    bar(q, "tables", P, x, .030, .034, 300 + seed, edge=.005)
-    return base
+def rim(q, name, A, B, ref, turn=0.0):
+    """The narrow filed strip between two lines."""
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(A, axis=0), axis=1))]
+    w = np.linalg.norm(A - B, axis=1)
+    P = np.stack([A, B], 1)
+    T = np.gradient(A, axis=0)
+    N = np.cross(T, B - A)
+    ref = np.broadcast_to(ref, A.shape)
+    bad = np.linalg.norm(N, axis=-1) < 1e-10
+    N[bad] = ref[bad]
+    N = unit(N)
+    N = N * np.where(np.einsum("ij,ij->i", N, ref) < 0, -1, 1)[:, None]
+    q.add(name, "filed", P, np.stack([N, N], 1), np.stack([np.stack([s + turn, 0 * s], 1), np.stack([s + turn, w], 1)], 1), faces(len(A), 2))
 
 
-def lamp(H, fr, u, y, R, aim, value, wide=78):
+def blade(q, root, x, f, wide, tongue, high, form, seed, bar_=(.13, .11)):
+    """The end of an arm, beaten out into a broad hollow leaf. root: where the bar ends; its inner side looks along f.
+
+    tongue: height above the root, breadth, depth. high: the leaf's height over the tongue before its tip curls forward.
+    Returns the middle of the fold of the tongue, the point of the tip and the way the tip looks."""
+    r = Y.rng(79, seed)
+    up, broad, deep = tongue
+    curl, end = .35, math.radians(138)
+    flat = up + high
+    S = flat + curl * end
+    s1, s0 = up, up - deep
+    k = np.array([1, .985, .93, .80, .58, .30, 0])
+    s = np.r_[0, s0 * .35, s0 * .7, s1 - deep * k, np.linspace(s1, flat, 5)[1:], flat + curl * end * np.linspace(0, 1, 12)[1:]]
+    fold = 9
+    n = len(s)
+    lean_ = np.radians(-9 * np.sin(math.pi * np.clip(s / flat, 0, 1)) * (1 - 2 * np.clip(s / flat, 0, 1))) + np.clip((s - flat) / curl, 0, end)
+    g = np.linspace(0, S, 1200)
+    h = np.interp(g, s, lean_)
+    z = np.interp(s, g, np.r_[0, np.cumsum(np.sin(h[1:]) * np.diff(g))])
+    y = np.interp(s, g, np.r_[0, np.cumsum(np.cos(h[1:]) * np.diff(g))])
+    mid = root + z[:, None] * f + y[:, None] * UP
+    inner = np.cos(lean_)[:, None] * f - np.sin(lean_)[:, None] * UP
+    t = s / S
+    b0 = bar_[0] / 2
+    half = PchipInterpolator([0, .05, .12, .20, .29, .40, .52, .64, .76, .89, 1], np.r_[b0, b0 * 1.3, wide * .30, wide * .455, wide * .5, wide * .46, wide * .36, wide * .235, wide * .125, wide * .05, .012])(t)
+    v0 = np.where((s >= s0 - 1e-9) & (s <= s1 + 1e-9), broad / 2 * np.clip(1 - np.clip((s1 - s) / deep, 0, 1) ** 3.2, 0, 1) ** .5, 0)
+    v0 = np.where(s > s1 + 1e-9, broad / 2 * (1 - .25 * np.clip((s - s1) / (S - s1), 0, 1)), v0) / half
+    v0 = np.where(s < s0 - 1e-9, .02, np.clip(v0, .004, .80))
+    v0 = np.where(s > s1 + 1e-9, np.minimum(v0, .55), v0)
+    col = [np.zeros(n), np.where(s > s1 + 1e-9, np.minimum(.030 / half, v0 * .5), v0 * .5), v0, v0 + (.86 - v0) * .40, np.maximum(.86, v0 + .02), np.full(n, .95), np.ones(n)]
+    V = np.stack([-c for c in col[:0:-1]] + col, 1)
+    m = V.shape[1]
+    out = lambda a: 1 + a * np.convolve(r.normal(0, 1, n + 4), [.2, .6, .2], "same")[2:-2] * np.clip(t / .15, 0, 1) * np.clip((1 - t) / .1, 0, 1)
+    if form == "leaf":
+        lobes = 1 + .055 * np.sin(s * TAU / .235 + .6) * np.clip((t - .16) / .1, 0, 1) * np.clip((.95 - t) / .15, 0, 1)
+    else:
+        lobes = 1
+    side = np.where(V < 0, (half * out(.014) * lobes)[:, None], (half * out(.014) * lobes)[:, None])  # each edge has its own unevenness
+    hollow = np.interp(t, [0, .07, .25, .6, 1], [0, .02, .34, .40, .34])[:, None] * half[:, None] * np.abs(V) ** 2.1
+    hollow = hollow + .006 * (np.abs(V) > .9) * r.normal(0, 1, (n, m)) * np.clip(t / .2, 0, 1)[:, None]
+    rib = .017 * np.clip(1 - np.abs(V * side) / .030, 0, 1) * np.clip((s - s1) / .06, 0, 1)[:, None] * np.clip((1 - t) / .12, 0, 1)[:, None]
+    swell = np.exp(-(s / .085) ** 2)[:, None]
+    I = mid[:, None] + (V * side)[..., None] * x + (hollow + rib)[..., None] * inner[:, None]
+    I = I + (swell * bar_[1] / 2)[..., None] * inner[:, None]
+    ridge = .022 * np.exp(-(V * side / .05) ** 2) * np.clip((t - .1) / .15, 0, 1)[:, None] * (1 - t)[:, None]
+    thick = (.005 + .013 * (1 - V ** 2)) * (1 - .55 * t)[:, None] + ridge + swell * bar_[1] * .9
+    B = I - (thick + rib)[..., None] * inner[:, None]
+    uv = np.stack([V * side + .55 + .23 * seed, np.repeat(s[:, None], m, 1) + .37 * seed], -1)
+    c = m // 2
+    a0, a1 = c - 2, c + 2
+    i0 = 3
+    whole = [(0, i0 + 1, 0, m - 1), (i0, fold + 1, 0, a0), (i0, fold + 1, a1, m - 1), (fold, n, 0, m - 1)]
+    water = lambda i, j: i >= i0 and i < n - 4 and 2 <= j < m - 3
+    for lo, hi, j0, j1 in whole:
+        z = np.s_[lo:hi, j0:j1 + 1]
+        for P, N, sign in ((I, soft_(I, inner), 1), (B, soft_(B, -inner), 0)):
+            G = P[z]
+            J = faces(hi - lo, j1 - j0 + 1)
+            w = j1 - j0 + 1
+            row, colm = J.min(1) // w + lo, (J % w).min(1) + j0
+            skin = np.array(["watered" if sign and water(i, j) else "filed" if sign and j in (0, m - 2) and i > 1 else "forged" for i, j in zip(row, colm)])
+            for name in np.unique(skin):
+                q.add("blades", str(name), G, N[z], uv[z], J[skin == name])
+    for j, e in ((0, -1), (m - 1, 1)):
+        rim(q, "blades", I[:, j], B[:, j], e * x)
+    on = np.cos(lean_[-1]) * UP + np.sin(lean_[-1]) * f
+    rim(q, "blades", I[-1], B[-1], on)
+    for j, e in ((a0, 1), (a1, -1)):
+        rim(q, "blades", I[i0:fold + 1, j], B[i0:fold + 1, j], e * x)
+    rim(q, "blades", I[fold, a0:a1 + 1], B[fold, a0:a1 + 1], -UP)
+    # the tongue: the same outline, turned forward round its fold
+    base = I[fold, a0:a1 + 1]
+    d = s1 - s[i0:fold + 1][::-1]
+    rows = np.arange(i0, fold + 1)[::-1]
+    off = ((base - I[fold, c]) @ f)
+    X = np.stack([(V * side)[i, a0:a1 + 1] for i in rows])
+    Z = d[:, None] + off[None] * np.clip(1 - d / (deep * .6), 0, 1)[:, None]
+    o = I[fold, c]
+    top_ = o + X[..., None] * x + Z[..., None] * f
+    low = top_ - UP * .017
+    Tuv = np.stack([X + .4 + .13 * seed, Z + .2], -1)
+    up_ = np.broadcast_to(UP, top_.shape)
+    q.add("blades", "table", top_, up_, Tuv, faces(*top_.shape[:2]))
+    q.add("blades", "forged", low, -up_, Tuv, faces(*top_.shape[:2]))
+    E = np.concatenate([top_[:, 0], top_[::-1, -1]])
+    L = np.concatenate([low[:, 0], low[::-1, -1]])
+    rim(q, "blades", E, L, unit(E - (o + f * deep * .3)))
+    return o, I[-1, c], on
+
+
+def lamp(H, tip, along, f, x, aim, value, wide=74):
+    """A small shade under the curled tip; the light falls on the work from in front and above."""
     q = H.q
-    f = fr.front(u)
-    root = fr.at(u, y + R + .01, -.01)
-    p = fr.at(u, y + R - .01, 0) + f * .60
-    P = way([root, root + f * .10 + UP * .085, root + f * .40 + UP * .11, p + UP * .055], 5)
-    tube(q, "arms", "bar", P, .0085, 5, up=np.cross(f, UP))
+    p = tip + along * .012 - UP * .030
     d = unit(aim - p)
-    spun(q, "arms", "forged", [(.012, -.060), (.026, -.050), (.032, 0), (.040, .022)], p, d, 14)
-    spun(q, "arms", "filed", [(.040, .022), (.036, .022), (.030, .004)], p, d, 14)
-    spun(q, "arms", "lampglow", [(.031, .006), (0, .007)], p, d, 12)
+    tube(q, "arms", "bar", np.array([tip - along * .05, tip + along * .01, p - d * .035]), .009, 5, up=x)
+    spun(q, "arms", "forged", [(.012, -.050), (.028, -.040), (.034, 0), (.042, .022)], p, d, 12)
+    spun(q, "arms", "filed", [(.042, .022), (.038, .022), (.032, .004)], p, d, 12)
+    spun(q, "arms", "lampglow", [(.033, .006), (0, .007)], p, d, 10)
     L = float(np.linalg.norm(aim - p))
     H.light("work", "SPOT", p + d * .03, value * L * L / .12, (1, .90, .76), size=.025, to=aim, wide=wide, blend=1.0)
 
@@ -258,166 +322,135 @@ def easel(q, at, f, x, box_, lean, t):
 class Group:
     def __init__(self, H, b):
         self.H, self.b, self.g = H, b, GROUPS[b]
-        self.fr = Frame(H, b, self.g["bend"])
-        self.q, self.seed = H.q, b + 1
+        self.fr, self.q, self.seed = Frame(H, b), H.q, b + 1
 
-    def arm(self, P2, wide, deep, back, twist=(), heat=True, name="bars"):
-        """P2: the way in u and y, from the fork outwards; wide and deep: (at the fork, soon after, at the end)."""
+    def arm(self, P, deg, a, square, end, twist=(), rough=.045):
+        """An arm from the cut to the root of its leaf: first a third of the bar, then drawn out square."""
         self.seed += 1
-        fr = self.fr
-        L, s = even(P2, .040)
-        end = s[-1]
-        k = lambda v: np.interp(s, [0, .10, .55, end * .72, end], [v[0], v[0], v[1], v[1], v[2]])
-        f = fr.front(L[:, 0])
-        P = fr.at(L[:, 0], L[:, 1]) - f * np.interp(s, [0, .15, .60, end], [back, back, 0, 0])[:, None]
-        tw = twisted(s, *twist) if twist else None
-        bar(self.q, name, P, f, k(wide), k(deep), self.seed, tw, hot=.012 + 1.35 * s if heat else None)
-        return L, s
+        L, s = even(P, .050 if twist else .085)
+        z = s[-1]
+        stay = min(.60, z * .55)
+        k = lambda v: np.interp(s, [0, .07, stay, max(z * .8, stay), z], [v[0], v[0], v[1], v[1], v[2]])
+        f = self.fr.front(np.interp(s, [0, z * .85, z], [0, deg, deg]))
+        bar(self.q, "bars", L, f, k((a, square, end[0])), k((THICK * .97, square, end[1])), self.seed, twisted(s, *twist) if twist else None, hot=.012 + .95 * s, edge=.019, rough=rough)
+        return L, s, f
 
-    def trunk(self, wide, deep, back, n):
+    def trunk(self):
         q, fr = self.q, self.fr
-        y = np.arange(0, FORK + .001, .035)
-        grow = 1 + .30 * np.exp(-y / .06)
-        P = fr.at(0 * y, y, back)
+        y = np.r_[0, .05, .11, .18, .25, .32, .39, .46, .51, FORK]
+        grow = 1 + .26 * np.exp(-y / .07)
         f = fr.front(0.0)
-        bar(q, "bars", P, f, wide * grow, deep * grow, self.seed + 40, hot=.012 + 1.8 * (FORK - y), edge=.018)
+        bar(q, "bars", fr.at(0 * y, y), f, THICK * grow, THICK * grow, self.seed + 40, hot=.012 + 1.25 * (FORK - y), edge=.026, rough=.022)
+        band(q, fr.at(0, .20), UP, f, THICK * 1.09, THICK * 1.09, .085, self.seed, rivet=.036)
         x = np.cross(UP, f)
-        band(q, fr.at(0, .36, back), UP, f, wide + .040, deep + .040, .075, self.seed)
-        c = fr.at(0, 0, back)
-        a, b = (c - x * .34)[[0, 2]], (c + x * .34)[[0, 2]]
-        box(q, "bars", "forged", a, b, .50, .028, 0, .008)
+        c = fr.at(0, 0)
+        box(q, "bars", "forged", (c - x * .43)[[0, 2]], (c + x * .43)[[0, 2]], .86, .030, 0, .010)
         for e in (-1, 1):
             for g in (-1, 1):
-                head(q, c + x * e * .28 + f * g * .19 + UP * .028, UP, .026, 5 * e + g)
-        self.foot = [[round(float(v), 3) for v in (c + x * i * .36 + f * j * .27)[[0, 2]]] for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-        ember = fr.at(0, FORK + .030, back)
-        self.H.light("fork", "POINT", ember + f * (deep / 2 + .05), 1.3, (1, .34, .09), size=.03)
+                head(q, c + x * e * .35 + f * g * .35 + UP * .030, UP, .036, 5 * e + g)
+        self.H.light("fork", "POINT", fr.at(0, FORK - .02, -THICK / 2 - .20), 9.0, (1, .36, .10), size=.05)
+
+    def tie(self, L, s, f, at, square, seed, high=.07, rivet=.026):
+        """A collar round an arm, `at` metres from the cut."""
+        i = int(np.argmin(np.abs(s - at)))
+        band(self.q, L[i], unit(L[min(i + 1, len(L) - 1)] - L[max(i - 1, 0)]), f[i], square * 1.24, square * 1.24, high, seed, rivet=rivet)
+
+    def scrolls(self, L, s, f, at, e):
+        """Fine work of gates: two scrolls and two small leaves spring from one collar."""
+        i = int(np.argmin(np.abs(s - at)))
+        t = unit(L[i + 1] - L[i - 1])
+        t = unit(t - UP * (t @ UP))
+        for up, r0, long, deg in ((1, .165, .26, 38), (-1, .125, .20, -34)):
+            c = coil((0, 0), deg, up, r0, .030, 470)[::2]
+            P = L[i] + UP * up * .055 + c[:, :1] * t + c[:, 1:] * UP
+            n = len(P)
+            bar(self.q, "bars", P, f[i], np.linspace(.058, .026, n), np.linspace(.062, .034, n), self.seed + 90 + up, edge=.009)
+            d = unit(-t + UP * up * .55)
+            sprig(self.q, L[i] + UP * up * .070 + f[i] * .035, d, f[i], long, up + 2)
+        self.tie(L, s, f, at, .140, int(at * 10), .075)
 
     def build(self):
         g, q, fr = self.g, self.q, self.fr
-        form, R, back = g["form"], g["R"], .13
-        n = 4 if len(g["stands"]) == 4 else 3
-        W, D = .30, .20
-        self.trunk(W, D, back, n)
-        for e in (-1, 1):
-            m = lambda P: np.asarray(P, float) * [e, 1]
-            if n == 3:
-                u, y = [v for k, v in g["stands"].items() if v[0] > 0][0]
-                a = W / 3
-                way_ = way([(a, FORK - .02), (a + .002, FORK + .05), (.175, .862), (.36, .950), (.66, .985), *arc((u, y), R, -108, -92, 3)], 8)
-                P = np.concatenate([way_[:-1], arc((u, y), R, -92, 128), (coil(arc((u, y), R, 128, 128, 1)[0], 218, -1, .105, .070, 215) if form == "plain" else coil(arc((u, y), R, 128, 128, 1)[0], 218, -1))[1:]])
-                tw = {"plain": [], "leaf": [(.62, 1.05, 4)], "twist": []}[form]
-                self.arm(m(P), (a * .985, *((.118, .078) if form == "plain" else (.094, .038))), (D, *((.092, .080) if form == "plain" else (.084, .050))), back, tw)
-                M = g["mid"]
-                c = (0, [v for k, v in g["stands"].items() if v[0] == 0][0][1])
-                up = FORK + .20
-                w2 = way([(a / 4, up - .02), (a / 4 + .002, up + .035), (.105, up + .12), *arc(c, M, -60, -46, 3)], 7)
-                P = np.concatenate([w2[:-1], arc(c, M, -46, 64), (coil(arc(c, M, 64, 64, 1)[0], 154, -1, .125, .080, 215) if form == "plain" else coil(arc(c, M, 64, 64, 1)[0], 154, -1, .16, .036))[1:]])
-                self.arm(m(P), (a / 2 * .97, *((.100, .070) if form == "plain" else (.084, .036))), (D * .96, *((.086, .076) if form == "plain" else (.078, .046))), back, {"plain": [], "leaf": [(1.02, 1.42, 4)]}[form])
-                f = fr.front(e * .62)
-                if form == "plain":
-                    p, k = fr.at(e * .60, .982), unit(fr.at(e * .64, .985) - fr.at(e * .56, .978))
-                    band(q, p + f * -.004, k, f, .150, .122, .060, 11 + e)
-                if form == "leaf":
-                    for ang, ln, off in ((-62, .24, -1), (30, .22, 1)):
-                        p = arc((u, y), R + .035, ang, ang, 1)[0]
-                        h = math.radians(ang + 66)
-                        f = fr.front(e * p[0])
-                        x = np.cross(UP, f)
-                        leaf(q, fr.at(e * p[0], p[1], -.030), x * e * math.cos(h) + UP * math.sin(h), f, ln, int(ang) % 7)
-                        t = math.radians(ang + 90)
-                        band(q, fr.at(e * arc((u, y), R, ang, ang, 1)[0][0], arc((u, y), R, ang, ang, 1)[0][1]), x * e * math.cos(t) + UP * math.sin(t), f, .125, .105, .030, int(ang) % 7)
+        form, stands = g["form"], g["stands"]
+        four = len(stands) == 4
+        a = THICK / len(stands)
+        self.trunk()
+        self.placed = {}
+        square = {"plain": .185, "twist": .150, "leaf": .140}[form]
+        for n, (deg, high, wide, broad, deep, over) in stands.items():
+            e = 1 if deg > 0 else -1
+            low = {0: .10}.get(deg, .13)
+            root = high - deep - low
+            f, x = fr.front(deg), np.cross(UP, fr.front(deg))
+            end = (.130, .105)
+            T = np.radians(abs(deg))
+            if deg == 0:
+                P = [fr.at(0, y, -.01 * i) for i, y in enumerate((FORK - .02, (FORK + root) / 2, root + .02))]
+                twist = ()
+            elif four and abs(deg) < 30:
+                P = [fr.at(e * a / 2, FORK - .02), fr.at(e * (a / 2 + .012), FORK + .10), fr.at(e * .20, .80), fr.at(e * .50, .865, -.05), *(fr.on(e * v, y) for v, y in ((15.5, .800), (19.5, .845), (21, root + .02)))]
+                twist = [(.42, .92, 3)]
+            elif four:
+                P = [fr.at(e * 1.5 * a, FORK - .02), fr.at(e * (1.5 * a + .015), FORK + .04), fr.at(e * .36, .650, .03), *(fr.on(e * v, y, .04) for v, y in ((17, .600), (32, .560), (46, .585), (55, .67))), *(fr.on(e * v, y) for v, y in ((60.6, .82), (62, root + .02)))]
+                twist = [(.70, 1.35, 4), (1.75, 2.40, 4)]
             else:
-                out = [v for v in g["stands"].values() if v[0] > 1][0]
-                inn = [v for v in g["stands"].values() if 0 < v[0] < 1][0]
-                a = W / 4
-                w1 = way([(1.5 * a, FORK - .02), (1.5 * a + .002, FORK + .04), (.20, .83), (.40, .895), (.95, .935), *arc(out, R, -108, -92, 3)], 8)
-                P = np.concatenate([w1[:-1], arc(out, R, -92, 128), coil(arc(out, R, 128, 128, 1)[0], 218, -1, .115)[1:]])
-                self.arm(m(P), (a * .98, .086, .036), (D, .080, .046), back, [(.66, 1.12, 6), (1.75, 2.25, 7)])
-                w2 = way([(.5 * a, FORK - .02), (.5 * a, FORK + .10), (.040, 1.02), (.070, 1.32), *arc(inn, R, 188, 176, 3)], 7)
-                P = np.concatenate([w2[:-1], arc(inn, R, 176, -52), coil(arc(inn, R, -52, -52, 1)[0], 218, 1, .10, .03, 380)[1:]])
-                self.arm(m(P), (a * .98, .082, .036), (D, .076, .046), back, [(.70, 1.15, 6), (1.62, 2.10, 7)])
-        if n == 3:
-            y = np.arange(FORK - .02, FORK + .19, .035)
-            bar(q, "bars", fr.at(0 * y, y, back), fr.front(0.0), W / 3 * .985, D, self.seed + 50, hot=.012 + 1.6 * np.minimum(y - FORK + .02, FORK + .17 - y))
-            f = fr.front(0.0)
-            v, z = arc((0, 0), M, 66, 66, 1)[0]
-            tie = lambda k: fr.at(k * (v + .02), c[1] + z, .0)
-            bar(q, "bars", np.array([tie(-1), tie(0) + UP * .012, tie(1)]), f, .062, .034, self.seed + 60, edge=.008)
-            for i in (-1, 1):
-                head(q, tie(i * .86) + f * .042, f, .018, i + 3)
-            self.H.light("fork", "POINT", fr.at(0, FORK + .24, back) + f * (D / 2 + .04), .6, (1, .34, .09), size=.02)
-        else:
-            f = fr.front(0.0)
-            band(q, fr.at(0, inn[1] + .02, 0), UP, f, .250, .118, .075, 9)
-        self.places()
+                P = [fr.at(e * a, FORK - .02), fr.at(e * (a + .015), FORK + .05), fr.at(e * .34, .735, .02), *(fr.on(e * v, y, .02) for v, y in ((14, .775), (28, .700), (42, .640), (52, .665))), *(fr.on(e * v, y) for v, y in ((58.6, .77), (60, root + .02)))]
+                twist = [(.66, 1.22, 3)] if form == "leaf" else ()
+            L, s, F = self.arm(P, deg, a * .985, square, end, twist, .055 if form == "plain" else .03)
+            if form == "plain" and deg:
+                self.tie(L, s, F, .80, square, n, .095, .034)
+                self.tie(L, s, F, 1.95, square * .98, n + 3, .095, .034)
+            if form == "leaf" and deg:
+                self.scrolls(L, s, F, 1.62, e)
+            fold, tip, along = blade(q, fr.on(deg, root), x, f, wide, (deep + low, broad, deep), over, form, n, end)
+            band(q, fr.on(deg, root + .005), UP, f, end[0] * 1.30, end[1] * 1.36, .060, n + 20, rivet=.022)
+            self.place(n, fold, tip, along, f, x, broad, deep)
         b = math.radians(self.b) + self.H.az
         p = np.array([self.H.C[0] + .5 * math.sin(b), 5.95, self.H.C[2] - .5 * math.cos(b)])
-        aim = fr.at(0, 1.30, 0)
-        self.H.light("wash", "SPOT", p, 24 * float(np.linalg.norm(aim - p)) ** 2, (1, .84, .64), size=.35, to=aim, wide=48, blend=1.0)
-        return self.foot
+        aim = fr.at(0, 1.10, -.4)
+        self.H.light("wash", "SPOT", p, 21 * float(np.linalg.norm(aim - p)) ** 2, (1, .86, .68), size=.35, to=aim, wide=66, blend=1.0)
+        plan = lambda P: [[round(float(v), 3) for v in p[[0, 2]]] for p in P]
+        w = max(abs(v[0]) for v in stands.values())
+        d = np.linspace(-w - 9, w + 9, 7)
+        return [plan([fr.at(i * .46, 0, j * .46) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))])] + [plan([fr.on(d[i], 0, -.42), fr.on(d[i + 1], 0, -.42), fr.on(d[i + 1], 0, .16), fr.on(d[i], 0, .16)]) for i in range(6)]
 
-    def places(self):
-        g, q, fr, H = self.g, self.q, self.fr, self.H
-        self.placed = {}
-        for i, (n, (u, y)) in enumerate(g["stands"].items()):
-            R = g["mid"] if u == 0 and "mid" in g else g["R"]
-            w = WORKS["iron"].get(n)
-            size = (w["width"], w["height"], w["depth"]) if w else EXTRA[n]["size"]
-            f = fr.front(u)
-            x = np.cross(UP, f)
-            plate(q, fr, u, y, R - .062, n)
-            middle = "mid" in g and u == 0
-            for a in ((0, 48, 132, 180) if middle else (176, 100, 25, -40) if abs(u) < 1 else (-78, -15, 45, 108)):
-                a = a if u >= 0 else 180 - a
-                d = math.cos(math.radians(a)) * x + math.sin(math.radians(a)) * UP
-                c = fr.at(u, y, .020)
-                bar(q, "bars", np.array([c + d * (R - .105), c + d * (R - .06), c + d * (R - .020)]), f, .046, .012, 700 + a + n, edge=.003)
-                head(q, c + d * (R - .084) + f * .010, f, .013, a + n)
-            back = [fr.at(u, y, .034) + v for v in ((x * k + UP * h) for k, h in ((0, -(R - .10)), (0, 0), (0, R - .10)))]
-            bar(q, "bars", np.array(back), f, .055, .014, 800 + n, edge=.005)
-            for e in (-1, 1):
-                for h in (-1, 1):
-                    P = np.array([fr.at(u, y + h * v, .036) + x * e * k for k, v in ((.004, R * .30), (.030, R * .44), (.105, R * .60), (.165, R * .62), (.185, R * .54), (.165, R * .49))])
-                    bar(q, "bars", way(P, 2), f, np.linspace(.030, .018, 11), .012, 820 + n + 3 * e + h, edge=.004)
-                head(q, fr.at(u, y + e * R * .24, .041), -f, .014, 40 + n + e)
-            lean = {4: 12, 2: 14, 7: -62, 9: 14, 11: 8}.get(n, 0)
-            lay, room = leaning(size, lean)
-            k = LARGE.get(n)
-            lay2, room2 = leaning([v * (k or 0) for v in size], 10)
-            deep = max(.17, room[2] + .06 + (room2[2] + .05 if k else 0))
-            wide = max(.24, 1.12 * max(size[0], .62 * room2[0]))
-            h = y + LOW.get(n, -.17 if not k else -.30)
-            base = table(q, fr, u, h, wide, deep, n)
-            spot = base + f * (deep - room[2] / 2 - .035 if k else deep / 2 + .012)
-            big = None
-            if k:
-                high = room[1] + .03
-                big = base + f * (room2[2] / 2 + .025) + UP * high
-                c = big - UP * high
-                box(q, "tables", "forged", (c - x * .055)[[0, 2]], (c + x * .055)[[0, 2]], .042, high, float(c[1]), .004)
-                easel(q, big, f, x, room2, 10, .005)
-            if n in (4, 2, 9, 11, 7):
-                easel(q, spot, f, x, room, lean, max(.0014, .010 * room[1]))
-            if n == 3:
-                turned(q, "holder", "filed", [(.052, 0), (.052, .018), (.046, .024), (.043, .018)], spot, 20)
-                m = spot + UP * .33
-                torus(q, "holder", "filed", m, .018, .0045, 0, 18, 5)
-                tube(q, "holder", "filed", np.array([m - f * .020, fr.at(u, h + .33, .008)]), .006, 5, up=UP)
-            if n == 8:
-                turned(q, "holder", "forged", [(.060, 0), (.056, .014), (.030, .030), (.024, .075), (.040, .095), (.075, .108), (.078, .112), (0, .118)], spot, 20)
-                spot = spot + UP * .02
-            mid = (big + UP * room2[1] * .45) if k else spot + UP * room[1] * .5
-            lamp(H, fr, u, y - (.03 if middle else 0), R, mid, LAMP.get(n, 4.5))
-            turn = -math.degrees(math.atan2(f[0], f[2])) if False else math.degrees(math.atan2(f[0], f[2]))
-            self.placed[n] = dict(at=spot, big=big, k=k, lay=lay, lay2=lay2, turn=turn, size=size, f=f, x=x)
+    def place(self, n, fold, tip, along, f, x, broad, deep):
+        """A work on the tongue of its leaf, with the holder it needs."""
+        q, H = self.q, self.H
+        w = WORKS["iron"].get(n)
+        size = (w["width"], w["height"], w["depth"]) if w else EXTRA[n]["size"]
+        lean = {4: 12, 2: 14, 7: -62, 9: 14, 11: 8}.get(n, 0)
+        lay, room = leaning(size, lean)
+        k = LARGE.get(n)
+        lay2, room2 = leaning([v * (k or 0) for v in size], 10)
+        spot = fold + f * (deep - room[2] / 2 - .045 if k else max(deep * .50, room[2] / 2 + .08))
+        big = None
+        if k:
+            high = room[1] + .03
+            big = fold + f * (room2[2] / 2 + .035) + UP * high
+            c = big - UP * high
+            box(q, "tables", "forged", (c - x * .055)[[0, 2]], (c + x * .055)[[0, 2]], .042, high, float(c[1]), .004)
+            easel(q, big, f, x, room2, 10, .005)
+        if n in (4, 2, 9, 11, 7):
+            easel(q, spot, f, x, room, lean, max(.0014, .010 * room[1]))
+        if n == 3:
+            turned(q, "holder", "filed", [(.052, 0), (.052, .018), (.046, .024), (.043, .018)], spot, 20)
+            m = spot + UP * .33
+            torus(q, "holder", "filed", m, .018, .0045, 0, 18, 5)
+            tube(q, "holder", "filed", np.array([m - f * .020, m - f * (deep * .5 + .01)]), .006, 5, up=UP)
+        if n == 8:
+            turned(q, "holder", "forged", [(.060, 0), (.056, .014), (.030, .030), (.024, .075), (.040, .095), (.075, .108), (.078, .112), (0, .118)], spot, 20)
+            spot = spot + UP * .02
+        mid = (big + UP * room2[1] * .45) if k else spot + UP * room[1] * .5
+        lamp(H, tip, along, f, x, mid, LAMP.get(n, 5.5))
+        self.placed[n] = dict(at=spot, big=big, k=k, lay=lay, lay2=lay2, turn=math.degrees(math.atan2(f[0], f[2])), size=size, f=f, x=x)
 
 
 def everything(H):
     placed, blocked = {}, []
     for b in GROUPS:
         G = Group(H, b)
-        blocked.append({"what": "split bar", "floor": 0, "high": 1.0, "poly": G.build()})
+        blocked += [{"what": "split bar", "floor": 0, "high": 1.0, "poly": p} for p in G.build()]
         placed.update(G.placed)
     return placed, blocked
 
