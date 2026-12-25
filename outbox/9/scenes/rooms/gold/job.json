@@ -1,7 +1,7 @@
 {
  "room": "gold",
  "web": true,
- "samples": 56,
+ "samples": 64,
  "shots": [
   {
    "name": "lotus",
