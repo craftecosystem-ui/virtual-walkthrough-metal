@@ -22,21 +22,6 @@
   ],
   "shots": [
     {
-      "name": "silver-door",
-      "from": [
-        249,
-        10.6
-      ],
-      "az": 72,
-      "pitch": 15,
-      "fov": 92,
-      "samples": 64,
-      "size": [
-        1600,
-        900
-      ]
-    },
-    {
       "name": "silver-back",
       "from": [
         112.5,
@@ -52,55 +37,29 @@
       ]
     },
     {
-      "name": "silver-griffin-plate",
+      "name": "silver-core",
+      "from": [
+        112.5,
+        3.4
+      ],
+      "az": 292.5,
+      "pitch": 3,
+      "fov": 72,
+      "samples": 64
+    },
+    {
+      "name": "silver-dish",
       "eye": [
-        38.6,
-        1.62,
-        16.95
+        30.75,
+        1.6,
+        14.75
       ],
       "at": [
-        39.5505,
-        1.42,
-        18.2554
+        29.7095,
+        1.34,
+        14.1791
       ],
       "fov": 46,
-      "samples": 64
-    },
-    {
-      "name": "silver-fountain",
-      "eye": [
-        33.35,
-        1.65,
-        13.4
-      ],
-      "at": [
-        35.2922,
-        1.12,
-        14.6185
-      ],
-      "fov": 44,
-      "samples": 64
-    },
-    {
-      "name": "silver-back-near",
-      "from": [
-        202.5,
-        1.0
-      ],
-      "az": 247.5,
-      "pitch": 38,
-      "fov": 58,
-      "samples": 64
-    },
-    {
-      "name": "silver-up",
-      "from": [
-        20,
-        5.0
-      ],
-      "az": 200,
-      "pitch": 58,
-      "fov": 95,
       "samples": 64
     }
   ]
