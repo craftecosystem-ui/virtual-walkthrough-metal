@@ -467,9 +467,9 @@ def stands():
         if spot == 1:
             stand(q, s["x"], s["z"], .40, .72, 0, LEAF, (), H.az, "dark", "band", "pitch", 72, y0=.28)
             tops[1] = 1.0
-            # three narrow lamps in the crown, aslant past the pellet, so that the sides of the work are lit and not only its top
+            # three narrow lamps in the crown, aslant past the pellet, so that the sides of the work are lit and not only its top; the one on the side of the doors is stronger, a fifth more in all
             for i in range(3):
-                H.light("work", "SPOT", H.at(.8 + i * TAU / 3, 4.0, 12.6), 2700, (1, .96, .90), size=.08, to=(s["x"], 1.12, s["z"]), wide=4, blend=.6)
+                H.light("work", "SPOT", H.at(.8 + i * TAU / 3, 4.0, 12.6), 4320 if i == 1 else 2700, (1, .96, .90), size=.08, to=(s["x"], 1.12, s["z"]), wide=4, blend=.6)
             if JOB.get("grey"):
                 ball(q, "arms", "grey", (s["x"] + .19, 1.055, s["z"] - .12), .055, 32, 17)
             continue
