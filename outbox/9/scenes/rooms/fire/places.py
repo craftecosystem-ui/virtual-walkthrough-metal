@@ -836,7 +836,7 @@ def lanterns(q, lights):
         lantern(q, g, r, y, float(np.interp(OUTER - r, [0, 10.9], [0, 0])) + under(OUTER - r) - y - .40, lights)
     for i, g in enumerate(range(205, 346, 20)):
         r = 15.4 + (.4 if i % 2 else 0)
-        lantern(q, g, r, 3.05, under(OUTER - r) - 3.45, lights)
+        lantern(q, g, r, 3.05, under(OUTER - r) - 3.45, lights, 1.5 if g in (305, 325) else 1.0)  # more before the black mills
     for g in (-5, 5, 175, 185):
         lantern(q, g, 18.9, 3.2, under(OUTER - 18.9) - 3.6, lights, .8)
 

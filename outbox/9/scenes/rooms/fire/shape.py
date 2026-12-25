@@ -25,7 +25,7 @@ def turned(s, name, skin, prof, at=(0, 0, 0), n=48, outward=True, **k):
         t = Parts()
         t.only = s.only
         turned_(t, name, skin, part, at, n, outward=(((part[-1, 1] - part[0, 1]) < -1e-6) == whole) == outward, **k)
-        level = abs(part[-1, 1] - part[0, 1]) < .4 * abs(part[-1, 0] - part[0, 0])  # a face more flat than upright: its picture lies on it like on a table
+        level = skin in ("castiron", "handiron") and abs(part[-1, 1] - part[0, 1]) < .4 * abs(part[-1, 0] - part[0, 0])  # a face more flat than upright: its picture lies on it like on a table; skins with seams or grain keep theirs running round
         for w, ps in t.p.items():
             s.p.setdefault(w, []).extend((P, N, P[:, [0, 2]] - np.asarray(at, np.float32)[[0, 2]] if level else T, I) for P, N, T, I in ps)
             s.m.setdefault(w, []).extend(t.m[w])

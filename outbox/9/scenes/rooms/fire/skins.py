@@ -281,7 +281,7 @@ def bed(t, m=512, k=8, wide=22.0):
         far = smooth(.12, 0, T(gap / w)) * smooth(.55, .85, slow[s]) * .10  # a last red here and there, deep down
         hot[s] = np.clip(np.maximum.reduce([face, deep, thin, far]), 0, 1) ** 1.5
         cold = T(ash) * (1 - smooth(.06, .30, hot[s]))
-        col[s] = mix(V(.011, .0105, .011), V(.150, .146, .144), cold * (.45 + .55 * slow[s])) * (.7 + .6 * T(fine))[..., None]
+        col[s] = mix(V(.022, .021, .021), V(.27, .262, .255), cold * (.45 + .55 * slow[s])) * (.7 + .6 * T(fine))[..., None]
     disc = (np.hypot(*np.meshgrid(*[((np.arange(n) + .5) / n * wide + wide / 2) % wide - wide / 2] * 2)) < 10.9)
     mean = float(hot[disc].mean())
     print("bed: mean heat", round(mean, 4), "of the brightest", round(BED_RED / mean, 2))
@@ -381,7 +381,7 @@ def molten(t, n=1024, tile=1.2):
     g = .74 + .26 * mid - .10 * fine
     g = g * (1 - raft * (.72 + .2 * fine))
     h = .006 * raft + .002 * (mid - .5)
-    save(ME, "molten", mix(V(.30, .16, .07), V(.03, .026, .025), raft), .30 + .5 * raft, 0, slope(wrap(h, 1), px), tile, t, glow=(np.clip(g, 0, 1), V(1.0, .36, .065) * 8))
+    save(ME, "molten", mix(V(.30, .16, .07), V(.03, .026, .025), raft), .30 + .5 * raft, 0, slope(wrap(h, 1), px), tile, t, glow=(np.clip(g, 0, 1), V(1.0, .34, .05) * 3.8))
 
 
 def charcoal(t, name="charcoal", lit=.8, n=512, tile=.6):
@@ -468,12 +468,13 @@ def all_skins():
     plates(t)
     castplate(t)
     iron(t, "blackiron", rust=.18)
-    iron(t, "castiron", tile=1.0, base=(.026, .026, .029), light=(.062, .060, .060), rust=.10, rough=(.27, .26), seed=351, dent=.20, metal=.80, scale=.6)
+    iron(t, "castiron", tile=1.0, base=(.040, .040, .043), light=(.092, .090, .088), rust=.12, rough=(.27, .26), seed=351, dent=.20, metal=.80, scale=.6)
     iron(t, "worn", tile=.7, base=(.050, .048, .048), light=(.30, .285, .27), rust=.10, rough=(.24, .24), seed=356, dent=.30, metal=.94, scale=1.0)
     iron(t, "ironweb", tile=1.2, rust=.30, rivets=(.12, (.06, 1.14), .013), seed=56, dent=.12)
     iron(t, "flange", tile=.34, n=512, rust=.25, rivets=(.34 / 3, (.05, .29), .014), seed=60, dent=.10)
     iron(t, "ironpipe", tile=1.2, rust=.55, seed=64, dent=.15)
     iron(t, "handiron", tile=.8, base=(.20, .195, .19), light=(.31, .30, .29), rust=.05, rough=(.26, .18), seed=68, dent=.25, metal=.96, scale=.12)
+    metalware(t, "rolled", "iron", (.16, .155, .15), rough=(.20, .16), blows=.012, seed=371, age=(.60, 1.0))
     metalware(t, "steel", "iron", (.20, .19, .18), rough=(.14, .20), blows=.10, seed=161)
     metalware(t, "copper", "copper", (.22, .085, .05), seed=165)
     metalware(t, "brass", "brass", (.24, .14, .05), rough=(.18, .24), blows=.25, seed=170)
@@ -498,7 +499,7 @@ def all_skins():
     plain(t, "leather", (92, 50, 28), .55, deep=.004)
     plain(t, "water", (10, 16, 18), .05, deep=.0012, seed=185)
     cloth(t)
-    flat(ME, "incandescent", (.3, .15, .05), t, glow=(6.5, 2.1, .36), rough=.8)
+    flat(ME, "incandescent", (.3, .15, .05), t, glow=(4.4, 1.35, .20), rough=.8)
     flat(ME, "lampglass", (.4, .3, .2), t, glow=(7, 4.7, 2.5), rough=.4)
     flat(ME, "skylight", (.02, .03, .04), t, glow=(9, 13, 19), rough=.9)
     alias(t)

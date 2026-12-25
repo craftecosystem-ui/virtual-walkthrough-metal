@@ -1,4 +1,4 @@
-"""Seven machines of The Ironworks as true models of ours: frames of cast iron with raised rims, worn edges, bolts, chocks, screws, gears. They follow how such machines are built, not one certain machine; when a museum's scan comes, the pieces of that machine (skins ending in @ and its name) are left out."""
+"""Seven machines of The Ironworks as true models of ours: frames of cast iron with raised rims, worn edges, bolts, chocks, screws, gears. They follow how such machines are built, not one certain machine; when a museum's scan comes, its line is taken out of FORM below."""
 import math
 
 import numpy as np
@@ -7,17 +7,17 @@ from layout import *
 from shape import *
 from level import lick, mouth
 
-IRON, EDGE, BRIGHT = "castiron", "worn", "steel"
+IRON, EDGE, BRIGHT = "castiron", "worn", "rolled"
 
 
 class Kit:
-    """All pieces of one machine; every skin gets the machine's own mesh."""
+    """All pieces of one machine, in the skins the whole room shares: a mesh of its own for each machine would cost some thirty draws."""
 
     def __init__(self, part):
-        self.s, self.at = Parts(), "@" + part
+        self.s, self.part = Parts(), part
 
     def sk(self, k):
-        return k + self.at
+        return k
 
     def box(self, x, y, z, b=.012, skin=IRON, edge=EDGE, taper=0.0):
         """A block whose bevels are worn bright."""

@@ -228,18 +228,20 @@ def pit(q):
     N = unit(g)
     N *= np.sign(N[..., 1:2])
     grid(q, "bed", "bed", P, N, np.stack([P[..., 0], -P[..., 2]], -1))
-    heap = Heap(11)
+    heap, dead = Heap(11), Heap(12)  # glowing pieces by the hot fields, burnt-out ones on the crust
     for i in range(330):
         d, g = math.sqrt(rng.uniform(2.0 ** 2, 10.75 ** 2)), rng.uniform(0, 360)
         k = np.interp(d, rr, np.arange(len(rr)))
         y = BED - .02 + .16 * math.exp(-((d - 9.9) / .9) ** 2) + .10 * math.exp(-((d - 2.6)) ** 2)
         c = polar(g, d, y)
         s = rng.uniform(.6, 1.5)
+        on = heap if i % 9 == 0 or d < 5.6 else dead
         if i % 3:
-            heap.stick(c, [rng.normal(), rng.normal(0, .25), rng.normal()], .055 * s, .30 * s)
+            on.stick(c, [rng.normal(), rng.normal(0, .25), rng.normal()], .055 * s, .30 * s)
         else:
-            heap.lump(c, np.array([.12, .07, .10]) * s, .3)
+            on.lump(c, np.array([.12, .07, .10]) * s, .3)
     heap.give(q, "coals", "charcoal")
+    dead.give(q, "coals", "coal")
     turned(q, "root", "blackiron", soft([(2.25, BED - .15), (2.25, BED + .30), (2.02, BED + .42), (1.86, BED + .62), (1.86, -.90), (1.70, -.78), (1.46, -.78)], .04), (0, Y0, 0), 48)
 
 
@@ -443,7 +445,7 @@ def furnace(q, glow):
     arched(s, "furnace", "brickb", F0, -w, w, 0, 1.92, hole)
     reveal(s, "furnace", "slagged", F0, hole, 0, 0, .85, trim=(.26, .05, "firebrick"), floor=False)
     arched(s, "furnace", "slagged", Flat(-.80), tap - .8, tap + .8, 0, 1.6, (tap - .14, tap + .14, .20, .14))
-    plane(s, "taphole", "incandescent", (tap - .16, -.05, -.98), (.32, 0, 0), (0, .45, 0))
+    plane(s, "taphole", "molten", (tap - .16, -.05, -.98), (.32, 0, 0), (0, .45, 0))
     plane(s, "furnace", "loam", (tap - .8, -.10, 0), (1.6, 0, 0), (0, .10, -.85))
     F1 = Flat(-.09)
     door = (1.05, 2.15, 2.72, .30)

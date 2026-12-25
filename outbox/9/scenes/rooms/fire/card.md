@@ -9,7 +9,7 @@ Rooms `fire-hall-north`, `fire-east`, `fire-hall-south`, `fire-west`; one file, 
 
 - Old: hidden lamp `at [0, -8.9, 0]`, 2340 / 1120 / 410 W, 15 x 15 m, spread 140. It is no longer in the fire's `beams`.
 - New: a bed of embers one can see (r 1.86 to 10.9, 1.78 m under the floor) and one hidden lamp close over it: `at [0, -10.3, 0]`, 15 x 15 m, spread 180, its watts reckoned by `build.py` (now 3708 / 1798 / 669 W). It is in `beams`.
-- Reckoned (`reckon.py`, straight paths, a million rays): the old lamp sends 1594 / 763 / 279 W through the mouth (r 10.8 at y 0). Bed and new lamp together send exactly that, in the same colour; the bed gives about 3 % of the red. If the bed alone gave all of it, it would be a flat white floor.
+- Reckoned (`reckon.py`, straight paths, a million rays): the old lamp sends 1594 / 763 / 279 W through the mouth (r 10.8 at y 0). Bed and new lamp together send exactly that, in the same colour; the bed gives about 2.4 % of the red. If the bed alone gave all of it, it would be a flat white floor.
 - Checked in Blender (run 3): only the formula for one area lamp under a white plate, at two spreads: reckoned 8.48 and 7.57, measured 8.44 and 7.54. **Old against new at the mouth is reckoned, not measured.** The new lamp lies deep in a brick pit and more than half of its light meets the lining, so what comes back from there makes the Round somewhat brighter than reckoned. The foot of the post hides a little of it.
 - **For the makers of the Round and the shaft, exactly:** keep baking with the old lamp of `design/ROOMS.md` and keep it in your `beams`; change nothing in your light. Only the disc of lava one sees (r 10.2 at y -8.7) goes away when the fire is loaded; the pit's bed and its lining up to y -0.9 are mine. If the three are ever baked together as one, use my lamp instead of the old one, never both: `{ "at": [0, -10.3, 0], "to": [0, 0, 0], "power": [3708, 1798, 669], "size": [15, 15], "spread": 180 }`.
 - With the gong docked (its rim reaches y -10.3) the two lamps are not alike; that state was not reckoned.
@@ -17,7 +17,8 @@ Rooms `fire-hall-north`, `fire-east`, `fire-hall-south`, `fire-west`; one file, 
 ## Works and stands
 
 - Six stands of making at r 13.4, tops 0.92 to 1.04 m (`stands` in `room.json`). The pots in the pictures are stand-ins.
-- Eight beds of machines, tops 0.12 m. Seven machines in the pictures are plain blocks of reckoned size: **no scan's true size is known**. The trip hammer is a true model of ours; if the scan is to stand there, leave out the meshes ending in `@hammer` and `@drum` and the pieces round them.
+- Eight beds of machines, tops 0.12 m, with eight models of ours. The trip hammer moves; the other seven (`cast.py`) stand still. They follow how such machines are built and are **not copies** of the seven scans in the plan, so a label must not name a maker or a works. When a scan and its true size come, leave out that machine: take its line out of `FORM` in `cast.py`; for the trip hammer the meshes ending in `@hammer` and `@drum` and the pieces round them.
+- The seven take 38,668 triangles of the near list. They stand in for works, so they should count as works; with them in the room's own sum the room is over its budget of 228 thousand.
 - Thirteen oil lamps on the piers and eight open fires light the walls; three small high windows and the slit give the cold light.
 - First seen: the pit and post from the north door; the shaft of cold light across the pit from there; the furnace only from behind the shear.
 
@@ -80,8 +81,8 @@ Four drawings in Blender were looked at (runs 1 to 4). Run 5 baked the light and
 
 ## Needed from others
 
-1. Engine: `licks` is cut out along its edge (`cut`: 0.5 in `skins`), so it needs an alpha test.
+1. Engine: `licks` (tongues of flame) carries `blend: "add"` in its skin: add it to the picture and do not write its depth. Our pictures can only cut out (`cut` 0.5), so there the tongues are a fine grain.
 1. Copper / engine: a key in `room.json` for `motion.json`, and the two small modules tried in the engine.
 2. Round and shaft: the lava disc as above; their lamp stays.
 3. Outer shell: the slit at az 200 (y -4.15 to -1.55) and three small windows at az 30, 150 and 220 (y -3.5 to -2.45) are panes with a surface of their own. If the outside has nothing there, they stay as they are; the rising way must not cross them.
-4. The true sizes of the seven machine scans.
+4. If the scans are still wanted: files and true sizes of the seven machines (asked in issue 9).

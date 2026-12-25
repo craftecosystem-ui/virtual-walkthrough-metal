@@ -121,7 +121,7 @@ def melting(s, z, pot):
         N = np.array([[(-math.cos(g), 0, -math.sin(g)) for g in a]] * 2)
         l = np.unwrap(a) * r
         grid(s, "holes", "slagged", P, N, np.stack([np.stack([l, 0 * l], 1), np.stack([l, 0 * l + y], 1)]))
-        turned(s, "holes", "castplate", [(r + .004, y + .001), (r + .006, y + .020), (r + .014, y + .024), (11 * IN, y + .024), (11.4 * IN, y + .016), (11.4 * IN, y - .004)], (c[0], 0, c[1]), 28)
+        turned(s, "holes", "castiron", [(r + .004, y + .001), (r + .006, y + .020), (r + .014, y + .024), (11 * IN, y + .024), (11.4 * IN, y + .016), (11.4 * IN, y - .004)], (c[0], 0, c[1]), 28)
         disc(s, "holes", "ember", (c[0], .075, c[1]), (0, 1, 0), r - .001, 20)
         H = Heap(60 + i)
         for j in range(13):
