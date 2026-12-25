@@ -70,11 +70,11 @@ def sheet(a, s, r, m, f):
     above = s > (BELT[0] + BELT[1]) / 2
     if above.any():
         wa, wb, line = dishes(a, s, r, ROW, .095, 4, 20, .11, lines=True)
-        fa, fb, _ = dishes(a, s, r, .034, .055, 8, 40)
+        fa, fb, _ = dishes(a, s, r, .034, .090, 8, 40)
     else:
         wa, wb, line = dishes(a, s, r, .13, .050, 8, 60)
         line = line * 0
-        fa, fb, _ = dishes(a, s, r, .044, .100, 8, 80)
+        fa, fb, _ = dishes(a, s, r, .044, .125, 8, 80)
     way = s / CENTRE + .035 * fold(a, s, 3) + .05 * (m[..., 1] - .5)
     c = mix(ROSE, SALMON, smooth(.10, .26, way) * (1 - smooth(.30, .44, way)))
     c = mix(c, BROWN, smooth(.44, .64, way) * .85)

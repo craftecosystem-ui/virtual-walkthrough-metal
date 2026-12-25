@@ -3,7 +3,7 @@
  "web": true,
  "samples": 32,
  "seconds": 200,
- "exposure": 0.8,
+ "exposure": 0.68,
  "shots": [
   {
    "name": "door",
@@ -51,8 +51,8 @@
   }
  ],
  "bake": {
-  "samples": 24,
-  "size": 1024
+  "samples": 16,
+  "size": 2048
  },
  "captures": [
   {
