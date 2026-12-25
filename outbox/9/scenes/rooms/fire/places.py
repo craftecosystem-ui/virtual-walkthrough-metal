@@ -6,6 +6,7 @@ import numpy as np
 
 from layout import *
 from shape import *
+import smith
 from level import lick, mouth
 
 BACK = -(OUTER - 18.6)
@@ -176,10 +177,10 @@ def strike(s, L):
     turned(s, "anvil", "darkwood", soft([(.36, 0), (.33, .10), (.31, .50), (.31, .53)], .01) if False else [(.36, 0), (.325, .10), (.31, .50), (.29, .52), (0, .52)], n=20)
     for y in (.10, .40):
         turned(s, "anvil", "blackiron", [(.325, y), (.338, y), (.332, y + .05), (.31, y + .05)], n=20)
-    block(s, "anvil", "handiron", (-.17, .17), (.52, .60), (-.12, .12), .015, taper=.18)
-    block(s, "anvil", "handiron", (-.10, .10), (.59, .72), (-.065, .065), .012)
-    block(s, "anvil", "handiron", (-.27, .20), (.72, .855), (-.062, .062), .008, under=True, top="steel")
-    spun(s, "anvil", "steel", [(.058, 0), (.056, .07), (.042, .17), (.018, .27), (0, .285)], (.19, .795, 0), (1, .10, 0), 12)
+    smith.anvil(s, (0, .52, 0))
+    for k in (-1, 1):  # spikes with bent heads hold the feet
+        for m in (-1, 1):
+            block(s, "anvil", "handiron", (k * .176 - .012, k * .176 + .012), (.52, .562), (m * .075 - .010, m * .075 + .010), .003)
     # the bar, hot at one end
     rod(s, "work", "blackiron", (-.95, .845, .30), (-.18, .872, .055), .013, 6, ends=True)
     rod(s, "work", "incandescent", (-.18, .872, .055), (.03, .876, -.012), (.0132, .011), 6, ends=True)
@@ -241,18 +242,9 @@ def pour(s, L):
         k = H.rng.uniform(.6, 1.3)
         H.lump((.78 + .80 * math.sin(g) * H.rng.uniform(.95, 1.12), .03, .80 * math.cos(g) * H.rng.uniform(.95, 1.12)), np.array([.13, .07, .12]) * k, .25)
     H.give(s, "bank", "loam")
-    # melting holes at the wall: three square openings under one stack
+    # crucible furnaces at the wall, all under one stack
     z = BACK + .05
-    block(s, "holes", "brickb", (-1.62, 1.62), (0, .44), (z, z + 1.05), .02)
-    for i, x in enumerate((-1.0, 0, 1.0)):
-        for x0, x1, z0, z1 in ((-.33, .33, .24, .30), (-.33, .33, .78, .84), (-.33, -.27, .30, .78), (.27, .33, .30, .78)):
-            block(s, "holes", "blackiron", (x + x0, x + x1), (.43, .50), (z + z0, z + z1), .006)
-        if i != 1:
-            plane(s, "holes", "ember", (x - .28, .452, z + .79), (.56, 0, 0), (0, 0, -.50))
-            pot(s, (x, .40, z + .54), .115, .25, glow=True)
-        else:
-            block(s, "holes", "brickb", (x - .29, x + .29), (.46, .56), (z + .28, z + .80), .02)
-            hoop(s, "holes", "handiron", (x, .60, z + .54), .06, .011, 10, 5, axis=(0, 0, 1))
+    smith.melting(s, z, pot)
     lv = [(-1.45, 2.05, .95), (-1.45, 2.3, .95), (-.62, 4.7, .55), (-.62, 8.05, .55)]
     for (x0, y0, d0), (x1, y1, d1) in zip(lv[:-1], lv[1:]):
         P = np.array([[(x0, y0, z), (x0, y0, z + d0), (-x0, y0, z + d0), (-x0, y0, z)], [(x1, y1, z), (x1, y1, z + d1), (-x1, y1, z + d1), (-x1, y1, z)]], float)
@@ -265,10 +257,10 @@ def pour(s, L):
                 grid(s, "hood", "sootbrick", Q - m * .10, np.broadcast_to(-m, Q.shape), np.array([[(-l0, y0), (l0, y0)], [(-l1, y0 + v), (l1, y0 + v)]]))
     block(s, "hood", "blackiron", (-1.52, 1.52), (1.93, 2.07), (z, z + 1.02), .01, under=True)
     for x in (-1.40, 1.40):
-        block(s, "hood", "blackiron", (x - .05, x + .05), (.44, 1.94), (z + .88, z + .98), .008)
+        block(s, "hood", "blackiron", (x - .05, x + .05), (.24, 1.94), (z + .88, z + .98), .008)
     for i, x in enumerate((-1.42, -1.16, 1.18, 1.44)):
-        pot(s, (x, 0, z + 1.25 + .06 * (i % 2)), .10 + .012 * (i % 3), .24 + .02 * i)
-    tongs(s, (.45, .52, z + 1.12), (.0, .02, -1), (1, 0, 0), .85, open_=.16)
+        pot(s, (x * 1.06, 0, z + 1.60 + .06 * (i % 2)), .10 + .012 * (i % 3), .24 + .02 * i)
+    tongs(s, (.50, .285, z + 1.16), (.0, .0, -1), (1, 0, 0), .85, open_=.16)
     L.append(("holes", (0, .80, z + .60), 1.1))
     L.append(("inner", (-1.0, 1.0, z + .62), 26))
     L.append(("inner", (1.0, 1.0, z + .62), 26))
@@ -414,7 +406,8 @@ def thread(s, L):
     top = 1.75 * np.sqrt(np.maximum(0, 1 - (X / 1.15) ** 2))
     door = lambda x: np.where(np.abs(x) < .36, .50 + .62 * np.sqrt(np.maximum(0, 1 - (x / .36) ** 2)), 0)
     F = z + .85
-    X = np.array(sorted({*X.round(4), -.36, .36, *np.linspace(-.36, .36, 11).round(4)}))
+    arc = np.linspace(math.pi, 0, 19)
+    X = np.array(sorted({*[v for v in X.round(4) if abs(v) > .37], *(.36 * np.cos(arc)).round(5)}))
     top = 1.75 * np.sqrt(np.maximum(0, 1 - (X / 1.15) ** 2))
     inn = np.abs(X) <= .3601
     for sel, lo in ((X <= -.3599, 0 * X), (X >= .3599, 0 * X), (inn, .50 + .62 * np.sqrt(np.maximum(0, 1 - (X / .36) ** 2)))):
@@ -425,12 +418,21 @@ def thread(s, L):
     P = np.stack([np.stack([x, 0 * x, 0 * x + F], 1), np.stack([x, 0 * x + .42, 0 * x + F], 1)])
     grid(s, "oven", "brickb", P, np.broadcast_to([0., 0, 1], P.shape), P[..., :2])
     plane(s, "oven", "slagged", (-.36, .42, F), (.72, 0, 0), (0, 0, -.5))
-    a = np.concatenate([[(-.36, .42)], [(.36 * math.cos(g), .50 + .62 * math.sin(g)) for g in np.linspace(math.pi, 0, 13)], [(.36, .42)]])
+    a = np.concatenate([[(-.36, .42)], [(.36 * math.cos(g), .50 + .62 * math.sin(g)) for g in arc], [(.36, .42)]])
     P = np.stack([np.column_stack([a, np.full(len(a), F)]), np.column_stack([a, np.full(len(a), F - .5)])])
     c = np.array([0, .7])
     m = np.column_stack([unit(c - a), 0 * a[:, 0]])
     l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(a, axis=0), axis=1))]
     grid(s, "oven", "slagged", P, np.stack([m, m]), np.stack([np.stack([l, 0 * l], 1), np.stack([l, 0 * l + .5], 1)]))
+    # a ring of yellow brick round the mouth, a hand proud of the red
+    ring = lambda k: np.array([((.36 + k) * math.cos(g), .50 + (.62 + k) * math.sin(g)) for g in arc])
+    A, B = ring(0), ring(.115)
+    l = np.r_[0, np.cumsum(np.linalg.norm(np.diff((A + B) / 2, axis=0), axis=1))]
+    at = lambda p, d: np.column_stack([p, np.full(len(p), F + d)])
+    grid(s, "oven", "firebrick", np.stack([at(A, .022), at(B, .022)]), np.broadcast_to([0., 0, 1], (2, len(arc), 3)), np.stack([np.stack([0 * l, l], 1), np.stack([0 * l + .115, l], 1)]))
+    for p, sg in ((A, -1), (B, 1)):
+        m = np.column_stack([unit(p - [0, .50]) * sg, 0 * l])
+        grid(s, "oven", "firebrick", np.stack([at(p, 0), at(p, .022)]), np.stack([m, m]), np.stack([np.stack([0 * l, l], 1), np.stack([0 * l + .022, l], 1)]))
     plane(s, "oven", "ember", (-.36, .46, F - .10), (.72, 0, 0), (0, .10, -.40))
     mouth(s, "oven", (-.4, .42, F - .47), (.8, 0, 0), (0, .74, 0))
     for i in range(3):
@@ -439,7 +441,7 @@ def thread(s, L):
         turned(s, "threadmould", "clay", [(.07, 0), (.10, .08), (.09, .19), (.04, .27), (.05, .31), (.03, .31)], (x, 0, z + .75 + .2 * (i % 2)), 12)
     for i, (x, z, h) in enumerate(((-.31, -.16, .30), (-.10, -.13, .24), (.10, -.30, .42), (.30, -.17, .34), (-.21, -.36, .46), (.02, -.09, .15))):
         lick(s, "oven", x, .47, F + z, .17, h, i)
-    L.append(("inner", (0, .98, F - .26), 26))
+    L.append(("inner", (0, .74, F - .07), 5))
     L.append(("oven", (0, .85, F + .12), .8))
     L.append(("pit", (C[0], .22, C[2]), .28))
 
@@ -574,7 +576,7 @@ def wire(s, L):
         coil((x, yy, BACK - .02), R, .0045 - .0007 * i, 9, sk, (0, 0, 1), i + 5)
     for i, (x, z, h) in enumerate(((-.30, -.16, .22), (-.02, -.20, .26), (.28, -.14, .20), (.14, -.42, .30), (-.16, -.44, .28))):
         lick(s, "muffle", x, .65, F + z, .15, h, i + 1)
-    L.append(("inner", (0, .92, F - .22), 20))
+    L.append(("inner", (0, .80, F - .07), 4))
     L.append(("muffle", (0, .95, F + .12), .7))
 
 

@@ -10,6 +10,21 @@ unit = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-12
 Y0 = layout.F
 
 
+turned_ = turned
+
+
+def turned(s, name, skin, prof, at=(0, 0, 0), n=48, outward=True, **k):
+    """A turned part whose sharp corners stay sharp: the profile is parted wherever it bends by more than 40 degrees."""
+    q = np.asarray(prof, float)
+    d = np.diff(q, axis=0)
+    e = d / np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-9)
+    cut = [0, *[i + 1 for i in range(len(e) - 1) if e[i] @ e[i + 1] < math.cos(math.radians(40))], len(q) - 1]
+    whole = d[:, 1].sum() < -1e-6
+    for i, j in zip(cut[:-1], cut[1:]):
+        part = q[i:j + 1]
+        turned_(s, name, skin, part, at, n, outward=(((part[-1, 1] - part[0, 1]) < -1e-6) == whole) == outward, **k)
+
+
 def polar(az, r, y=0.0):
     a = np.radians(az)
     r, y = np.asarray(r, float), np.asarray(y, float)

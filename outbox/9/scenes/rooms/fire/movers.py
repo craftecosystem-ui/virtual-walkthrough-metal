@@ -5,6 +5,7 @@ import numpy as np
 
 from layout import *
 from shape import *
+import smith
 from machines import beam_
 
 SP = Parts
@@ -87,66 +88,22 @@ def hammer(q, moves):
 
 
 def lathe(q, moves):
-    """Treadle lathe with a flywheel under the bed; a small black vessel is being turned true."""
+    """The foot lathe of smith.py; a small black vessel is being turned true."""
     s = Parts()
-    A = "@lathe"
-    y = 1.06
-    for z in (-.09, .09):
-        timber(s, "lathebed", "wood", (-.78, .80, z), (.78, .80, z), .07, .16)
-    for x in (-.68, .68):
-        timber(s, "lathebed", "darkwood", (x, 0, -.26), (x, .80, -.08), .10, .10)
-        timber(s, "lathebed", "darkwood", (x, 0, .26), (x, .80, .08), .10, .10)
-        timber(s, "lathebed", "darkwood", (x, .24, -.24), (x, .24, .24), .07, .08)
-    timber(s, "lathebed", "darkwood", (-.66, .24, -.12), (.66, .24, -.12), .06, .07)
-    for x in (-.56, -.30):
-        block(s, "lathebed", "blackiron", (x - .035, x + .035), (.88, y + .07), (-.07, .07), .012)
-    block(s, "lathebed", "blackiron", (.36, .50), (.88, y - .05), (-.075, .075), .012, taper=.2)
-    spun(s, "lathebed", "handiron", [(0, -.09), (.04, -.09), (.04, .09), (.018, .10), (.014, .16), (0, .165)], (.43, y, 0), (-1, 0, 0), 12)
-    wheel_ = lambda sk, c, R, r: hoop(s, "lathe", sk, c, R, r, 28, 6, axis=(1, 0, 0))
-    spun(s, "lathe", "steel" + A, [(0, -.22), (.022, -.22), (.022, .22), (.05, .222), (.05, .235), (0, .235)], (-.43, y, 0), (1, 0, 0), 12)
-    spun(s, "lathe", "wood" + A, [(.02, -.05), (.085, -.05), (.07, -.02), (.07, .0), (.055, .01), (.055, .035), (.02, .035)], (-.43, y, 0), (1, 0, 0), 18)
-    spun(s, "lathe", "black" + A, [(0, 0), (.045, .004), (.055, .02), (.10, .06), (.118, .12), (.105, .18), (.060, .225), (.045, .26), (.052, .31), (.075, .335), (.068, .336), (.040, .30), (0, .29)], (-.19, y, 0), (1, 0, 0), 24)
-    # three grooves, bright where the tool has been
-    for x, r in ((-.115, .109), (-.05, .1165), (.0, .1035)):
-        spun(s, "lathe", "steel" + A, [(r - .004, -.004), (r + .0035, -.003), (r + .0035, .003), (r - .004, .004)], (x, y, 0), (1, 0, 0), 24)
-    # tool rest and a tool left on it
-    block(s, "lathebed", "blackiron", (-.14, .10), (y - .035, y - .015), (.16, .20), .003, under=True)
-    rod(s, "lathebed", "blackiron", (-.02, .86, .18), (-.02, y - .03, .18), .013, 6)
-    rod(s, "tools", "steel", (-.06, y - .008, .125), (-.03, y + .012, .36), (.005, .006), 5, ends=True)
-    rod(s, "tools", "wood", (-.03, y + .012, .36), (-.012, y + .03, .56), (.012, .015), 7, ends=True)
-    # flywheel below, on the same axis line, belt over both
-    c = (-.43, .40, 0)
-    F2 = "@fly"
-    hoop(s, "fly", "blackiron" + F2, c, .30, .028, 30, 6, axis=(1, 0, 0))
-    for k in range(6):
-        a = k * math.pi / 3 + .2
-        rod(s, "fly", "blackiron" + F2, c, np.array(c) + [0, .30 * math.sin(a), .30 * math.cos(a)], (.018, .012), 5)
-    spun(s, "fly", "handiron" + F2, [(0, -.26), (.02, -.26), (.02, .26), (0, .26)], c, (1, 0, 0), 8)
-    for k in (-1, 1):
-        # the belt touches the big wheel and the small pulley
-        L = y - .40
-        al = math.asin((.33 - .072) / L)
-        n = np.array([0, math.sin(al), k * math.cos(al)])
-        a, b = np.array([-.43, .40, 0]) + n * .332, np.array([-.43, y, 0]) + n * .073
-        e = np.array([.017, 0, 0])
-        for sg in (1, -1):
-            P = np.array([[a - e, a + e], [b - e, b + e]]) + n * .003 * sg
-            grid(s, "belt", "leather", P, np.broadcast_to(n * sg, P.shape), np.array([[(0, 0), (.034, 0)], [(0, L), (.034, L)]]))
-    timber(s, "lathebed", "wood", (-.60, .07, .42), (.40, .07, .42), .16, .03)
-    rod(s, "lathebed", "blackiron", (-.18, .08, .40), (-.18, .36, .03), .008, 5)
+    y, c, ratio = smith.lathe(s, timber)
     H = Heap(91)
     for i in range(40):
         H.lump((H.rng.normal(-.05, .16), .006, H.rng.normal(.05, .15)), H.rng.uniform(.4, 1, 3) * [.020, .006, .016], .4)
     H.give(s, "litter", "steel")
     to = place(q, s, 170 - 60, 17.6, turn=6)
     moves.append(note("lathe", "turn", to, (0, y, 0), (1, 0, 0), .55))
-    moves.append(note("fly", "turn", to, (-.43, .40, 0), (1, 0, 0), .55 * .332 / .073))
+    moves.append(note("fly", "turn", to, c, (1, 0, 0), round(.55 * ratio, 4)))
 
 
 def crucible_lid(q, moves):
     """The iron cover of the middle melting hole hangs drawn up on its chain and sways."""
     s = Parts()
-    z = -(OUTER - 18.6) + .05 + .54
+    z = -(OUTER - 18.6) + .05 + .60
     S = "@lid"
     spun(s, "lid", "handiron" + S, [(0, -.02), (.25, -.02), (.255, 0), (.25, .03), (.10, .05), (0, .055)], (0, 1.05, z), (0, 1, 0), 20)
     for k in range(3):

@@ -385,7 +385,7 @@ def girders(q):
         c = np.stack([0 * t, 5.05 + 1.78 * np.sin(t * np.pi / 2), .22 + 3.0 * (1 - np.cos(t * np.pi / 2))], -1)
         tube(s, "brace", "blackiron", c, .075, 6, up=(1, 0, 0), flat=1.0)
         hoop(s, "brace", "blackiron", (0, 6.12, .80), .37, .035, 16, 5, axis=(1, 0, 0))
-        hoop(s, "brace", "blackiron", (0, 6.47, 1.62), .17, .028, 12, 4, axis=(1, 0, 0))
+        hoop(s, "brace", "blackiron", (0, 6.47, 1.62), .17, .028, 10, 4, axis=(1, 0, 0))
         place(q, s, g, OUTER)
     # vaults
     for g in GIRDERS:
@@ -503,7 +503,7 @@ def furnace(q, glow):
         rod(s, "furnacetools", "handiron", (x, .0, .55 + .05 * i), (x + .16, l, .10), .016, ends=True)
     to = place(q, s, mid, FURNACE["face"])
     glow.append(dict(name="tap", kind="AREA", at=to((tap, .55, .10)), to=to((tap, .2, 4)), power=420, colour=(1, .56, .25), size=(1.0, .8), spread=150))
-    glow.append(dict(name="inner", kind="POINT", at=to((1.6, 2.62, -.30)), power=60, colour=(1, .50, .17), size=.10))
+    glow.append(dict(name="inner", kind="POINT", at=to((1.6, 2.42, -.14)), power=16, colour=(1, .50, .17), size=.10))
     glow.append(dict(name="charge", kind="AREA", at=to((1.6, 2.45, .02)), to=to((1.6, 1.6, 4)), power=520, colour=(1, .58, .27), size=(1.0, .75), spread=160))
     # wind from the blowing engine
     y, r = 4.30, 21.42

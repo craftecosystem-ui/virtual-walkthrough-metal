@@ -260,8 +260,8 @@ def flames(t, n=1024):
     fl = smooth(1.0, .15, up_) * smooth(-.10, .10, y - bed) * (.25 + .75 * lick)
     core = np.exp(-(((x - .46) / .10) ** 2 + ((y - bed - .05) / .06) ** 2))
     hot = np.clip(hc * coal * .55 + fl * .50 * (1 - .8 * coal) + .40 * core * (.5 + .5 * lick) + .006, 0, 1)
-    dark = mix(V(.03, .025, .022), V(.012, .011, .010), smooth(.2, .9, y))
-    save(ME, "flames", mix(dark, cc, coal), .95, 0, np.zeros((n, n, 2), np.float32), 1.0, t, glow=(hot ** 1.25, V(1.0, .33, .05) * 5))
+    dark = mix(V(.012, .010, .009), V(.004, .004, .004), smooth(.2, .9, y))
+    save(ME, "flames", mix(dark, cc * .6, coal), 1.0, 0, np.zeros((n, n, 2), np.float32), 1.0, t, glow=(hot ** 1.25, V(1.0, .33, .05) * 5))
 
 
 def licks(t, n=1024):
@@ -282,7 +282,7 @@ def licks(t, n=1024):
     e = 1 - np.abs(u - mid) / np.maximum(wide, 1e-3) + .9 * (g - .5)
     e = np.where(v < 1, e, -1) - smooth(.42, .5, np.abs(u)) * 2
     glow = np.clip(smooth(0, .9, e) * (.45 + .55 * g) * (1.05 - .65 * v), 0, 1)
-    save(ME, "licks", np.zeros((n, n, 3), np.float32) + V(.03, .015, .006), .9, 0, np.zeros((n, n, 2), np.float32), 1.0, t, glow=(glow, V(1.0, .36, .055) * 5), cut=smooth(.02, .10, e))
+    save(ME, "licks", np.zeros((n, n, 3), np.float32) + V(.004, .003, .002), 1.0, 0, np.zeros((n, n, 2), np.float32), 1.0, t, glow=(glow, V(1.0, .31, .035) * 2.1), cut=smooth(.02, .10, e))
 
 
 def lining(t, n=2048, tile=2.4):
