@@ -34,24 +34,24 @@
    "fov": 70
   },
   {
-   "name": "fringe",
+   "name": "crown",
    "from": [
-    318,
-    9.9
+    180,
+    1.9
    ],
-   "az": 25,
-   "pitch": 17,
-   "fov": 66
+   "az": 0,
+   "pitch": -9,
+   "fov": 42
   },
   {
    "name": "stand",
    "from": [
-    -162.5,
-    6.4
+    -148.5,
+    6.6
    ],
-   "az": -124.5,
-   "pitch": 2,
-   "fov": 58
+   "az": 211.5,
+   "pitch": -8,
+   "fov": 50
   },
   {
    "name": "middle",

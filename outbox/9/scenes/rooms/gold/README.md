@@ -13,18 +13,18 @@
 | Height | What | Gold |
 |---|---|---|
 | 0 | Floor of polished dark garnet stone, 24 thin gold lines that end as drops, a ring of small flames | under 3 % |
-| 2.15 to 2.4 m | The lip: two twisted wires and one row of large real grains. Nothing hangs from it on the inside, heads pass below | all |
-| 2.4 to 3.9 m | Dark hem with triangles of grains, in relief | about 20 % |
-| 3.95 m | A projecting rope; from it hang the drops, 0.45 to 1.05 m long, longest in the middle of each petal, never lower than 2.8 m | small parts |
+| 2.15 to 2.4 m | The lip: two real twisted wires and between them a row of grains in relief. Nothing hangs from it on the inside, heads pass below | nearly all |
+| 2.4 to 3.9 m | Dark hem with triangles of grains, in relief | 15 % |
+| 3.95 m | A projecting rope; from it hang the drops, 0.7 to 1.2 m long, longest in the middle of each petal, never lower than 2.7 m | small parts |
 | 4.6 to 9 m | Every second petal a niche lined with red cloth, 26 cm deep, with a jewel; every other petal dark, only the outline of the niche in single rows of grains | under 10 % |
-| 9 to 16.6 m | Dark dome with falling rows of grains, five in each petal, of different length (`base.py` holds every measure, `elevation.svg` the section) | under 10 % |
+| 9 to 16.6 m | Dark dome with falling rows of grains, five in each petal, of different length, each ending in a drop (`base.py` holds every measure, `elevation.svg` the section) | under 10 % |
 | 16.4 to 17 m | Lotus of 24 petals, the only wide surface of gold | all |
 
 24 ribs of twisted wire stand on the 24 inner edges of the petals and run from the lip to the lotus. They also hide every joint of the wall.
 
 ## Rest and richness
 
-Gold may cover a fifth of the wall at most; `skins.py` prints the share of each picture. Grains under 1 cm are relief in the pictures. Real beads stand only on the lip, in the rope and in the drops.
+Gold may cover a fifth of the wall at most; `skins.py` prints the share of each picture. Grains under 1 cm are relief in the pictures. Real shapes are the wires, the frames, the jewels and the drops.
 
 ## Trembling
 

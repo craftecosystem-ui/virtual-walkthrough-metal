@@ -161,7 +161,7 @@ def cloth(t):
             s.grain(u, v - .014, .006)
     fig = gaussian_filter(s.on, .8, mode="wrap")
     a, b = noise(n, n, px, W, W / 6, 1.0, 31), noise(n, n, px, W / 12, W / 200, .6, 32)
-    red = mix(V(.105, .0060, .0085), V(.215, .0125, .0150), np.clip(.45 + .22 * a + .10 * b + .10 * weave, 0, 1))
+    red = mix(V(.062, .0036, .0052), V(.128, .0075, .0092), np.clip(.45 + .22 * a + .10 * b + .10 * weave, 0, 1))
     red = red * (1 - .45 * fig)[..., None]
     fold = noise(n, n, px, W, W / 5, 1.6, 33) * .0042
     save(ME, "cloth", red, .74 - .24 * fig + .04 * b, 0, slope(fold + weave * .00010 + fig * .0006, px, True), (W, W), t)
@@ -201,7 +201,7 @@ def lace(t):
     x, y = np.meshgrid((np.arange(s.w) + .5) * s.px, (np.arange(s.hh) + .5) * s.py)
     near = gaussian_filter(s.on, .012 / s.px, mode="wrap")
     open_ = (1 - s.on) * (1 - .75 * np.clip(near * 1.3, 0, 1)) * smooth(.24, .34, y) * (1 - smooth(2.3, 2.5, y)) * (.45 + .55 * np.exp(-((y - .7) / .95) ** 2))
-    save(ME, "lace", c, r, m, sl, (W, h), t, glow=(np.clip(open_, 0, 1), V(1.0, .055, .012) * .50))
+    save(ME, "lace", c, r, m, sl, (W, h), t, glow=(np.clip(open_, 0, 1), V(1.0, .070, .014) * .34))
     print(f"  lace: gold {s.share():.1%}", flush=True)
 
 

@@ -168,7 +168,7 @@ def jewels():
             shell = curve([(.05, .06), (.13, .02), (.23, -.09), (.29, -.25), (.33, -.38), (.36, -.42)], 3)
             loft(q, "jewels", "grains", shell, at(0, c), scallop(12, .08), 0, 36)
             torus(q, "jewels", "gold", at(0, c - .42), .355, .022, 0, 30, 6)
-            loft(q, "jewels", "liner", [(.34, -.41), (0, -.36)], at(0, c), None, 0, 20, inside=True)
+            loft(q, "jewels", "liner", [(.34, -.41), (.27, -.25), (.17, -.07), (.05, .02), (0, .03)], at(0, c), None, 0, 20, inside=True)
             for i in range(12):
                 g = TAU * i / 12
                 hanging(at(.35 * math.sin(g), c - .43, .35 * math.cos(g)), .30, .032, "jewels", "gold", 5, False)
@@ -218,7 +218,7 @@ def lamp():
     s = scallop(12, .035)
     dome_ = curve([(.40, 9.00), (.80, 8.64), (1.10, 8.08), (1.30, 7.38), (1.44, 6.80), (1.66, 6.34)], 5)[::-1]
     loft(q, "lamp", "lace", dome_, at, s, 0, 96, scale=6.6 / TAU)
-    loft(q, "lampin", "liner", [(1.60, 6.33), (1.38, 6.80), (1.10, 7.20), (.6, 7.5), (0, 7.6)], at, None, 0, 40, inside=True, only="near")
+    loft(q, "lampin", "liner", [(1.60, 6.33), (1.38, 6.80), (1.10, 7.20), (.6, 7.5), (.15, 7.59), (0, 7.6)], at, None, 0, 40, inside=True, only="near")
     loft(q, "lamp", "gold", curve([(.07, 9.42), (.16, 9.36), (.20, 9.26), (.14, 9.16), (.30, 9.10), (.44, 9.02), (.40, 8.96)], 3)[::-1], at, None, 0, 40)
     torus(q, "lamp", "rope", (C[0], 6.33, C[2]), 1.655, .046, 0, 84, 8)
     torus(q, "lamp", "rope", (C[0], 6.46, C[2]), 1.60, .030, 0, 84, 6)
@@ -249,7 +249,7 @@ def lamp():
         P = np.array([C[0], m, C[2]]) + np.sin(g)[:, None] * w * .085 + np.cos(g)[:, None] * np.array([0, l * .60, 0])
         tube(q, "chain", "gold", P, .020, 6, up=np.cross(w, [0, 1.0, 0]), closed=True)
     H.light("lantern", "POINT", (C[0], LAMP + .42, C[2]), 900, (1, .83, .61), size=.42, dark=True)
-    H.light("crown", "AREA", (C[0], 9.55, C[2]), 270, (1, .86, .67), size=1.1, to=(C[0], 17, C[2]), spread=170)
+    H.light("crown", "AREA", (C[0], 9.55, C[2]), 120, (1, .86, .67), size=1.1, to=(C[0], 17, C[2]), spread=170)
     H.lamps.append(dict(at=[C[0], LAMP + .42, C[2]], size=.95, kind="lantern"))
 
 
@@ -262,7 +262,7 @@ def lights():
         if k % 2:
             s, _n = place(k, 0.0, LOW + .16, -DEEP + .085, REF, V0)
             e, _n = place(k, 0.0, LOW + 2.6, -DEEP * .55, REF, V0)
-            H.light("niche", "AREA", s, 2.0, (1, .78, .54), size=(.70, .05), to=e, spread=120)
+            H.light("niche", "AREA", s, .9, (1, .78, .54), size=(.70, .05), to=e, spread=120)
             y1 = 7.0
             H.light("jewel", "SPOT", H.at(a, 6.2, 9.7), 420, (1, .88, .70), size=.05, to=H.at(a, f * 9.0, 6.95), wide=20, blend=.8)
 
@@ -342,9 +342,18 @@ def stands():
         elif spot == 3:
             side = np.cross(out, [0, 1.0, 0])
             c = np.array([x, h, z])
-            A = np.array([[c + side * e * .10 + out * d + [0, y, 0] for e in (-1, 1)] for d, y in ((-.082, .002), (.070, .086), (.084, .002))])
-            M = normals(A)
-            q.add("holder", "cloth", A[:2], np.broadcast_to(unit(np.cross(A[0, 1] - A[0, 0], A[1, 0] - A[0, 0]) * np.sign(np.cross(A[0, 1] - A[0, 0], A[1, 0] - A[0, 0])[1])), (2, 2, 3)), np.array([[(0, 0), (.2, 0)], [(0, .17), (.2, .17)]]), faces(2, 2))
+            cut = [(-.082, .001), (.070, .086), (.084, .080), (.084, .001)]
+            A = np.array([[c + side * e * .10 + out * d + [0, y, 0] for d, y in cut] for e in (-1, 1)])
+            for m in range(3):
+                Q = A[:, m:m + 2]
+                t = np.cross(Q[1, 0] - Q[0, 0], Q[0, 1] - Q[0, 0])
+                t = unit(t * np.sign(t @ (Q.mean((0, 1)) - A.mean((0, 1))) or 1))
+                long = float(np.linalg.norm(Q[0, 1] - Q[0, 0]))
+                q.add("holder", "cloth", Q, np.broadcast_to(t, (2, 2, 3)), np.array([[(0, 0), (0, long)], [(.2, 0), (.2, long)]]), faces(2, 2))
+            for e in (0, 1):
+                Q = np.array([[A[e, 0], A[e, 1]], [A[e, 3], A[e, 2]]])
+                T = np.array([[cut[0], cut[1]], [cut[3], cut[2]]])
+                q.add("holder", "cloth", Q, np.broadcast_to(side * (2 * e - 1), (2, 2, 3)), T, faces(2, 2))
             up = 0
         tops[spot] = h + up
         tall = (w["height"] if w else .16) + up + .24
