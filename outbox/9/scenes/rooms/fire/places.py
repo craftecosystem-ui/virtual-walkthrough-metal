@@ -47,7 +47,7 @@ def tongs(s, at, d, side, long=.55, skin="blackiron", open_=.10):
     spun(s, "tools", "handiron", [(0, -.016), (.013, -.014), (.013, .014), (0, .016)], at + d * long * .76, np.cross(d, side), 6)
 
 
-def hearth(s, w, d, h, z, hood=2.16, top=7.55, flue=.22, melt=False):
+def hearth(s, w, d, h, z, hood=2.16, top=7.55, flue=.22, melt=False, part=""):
     """Forge against the wall: brick box, sunk fire, iron hood and pipe."""
     x = w / 2
     f = .30
@@ -57,13 +57,13 @@ def hearth(s, w, d, h, z, hood=2.16, top=7.55, flue=.22, melt=False):
         if x1 - x0 > .02 and z1 - z0 > .02:
             block(s, "forge", "castplate", (x0, x1), (h - .07, h), (z0, z1), .004)
     c = z + d * .22 + f
-    plane(s, "forgefire", "ember", (-f, h - .045, c + f), (2 * f, 0, 0), (0, 0, -2 * f))
+    plane(s, "forgefire", "ember" + part, (-f, h - .045, c + f), (2 * f, 0, 0), (0, 0, -2 * f))
     H = Heap(int(w * 100) + 3)
     for i in range(34):
         r, g = f * 1.05 * math.sqrt(H.rng.random()), H.rng.uniform(0, 6.28)
         k = H.rng.uniform(.6, 1.2)
         H.lump((r * math.cos(g), h - .01 + .07 * (1 - (r / f) ** 2), c + r * math.sin(g)), np.array([.05, .035, .045]) * k, .3)
-    H.give(s, "forgefire", "charcoal")
+    H.give(s, "forgefire", "charcoal" + part)
     if hood:
         n = 5
         lv = [(x + .10, d + .10, hood), (x + .10, d + .10, hood + .16), (flue * 1.5, flue * 2.6, hood + 1.35), (flue, flue * 2, hood + 1.6), (flue, flue * 2, top)]
@@ -152,8 +152,8 @@ def bellows(s, at, long=1.7, wide=.95, turn=0.0):
     board(y0, -.38)
     bag(y0 + .035, -.38, y0 + .06, 0)
     board(y0 + .06, 0)
-    bag(y0 + .095, 0, y0 + .12, .36, mv=M)
-    board(y0 + .12, .36, mv=M)
+    bag(y0 + .095, 0, y0 + .12, .40, mv=M)
+    board(y0 + .12, .40, mv=M)
     spun(q, "bellows", "blackiron", [(.075, 0), (.075, .08), (.045, .16), (.032, .62), (.038, .64), (.02, .64)], (0, y0 + .07, -long / 2 + .02), (0, -.10, -1), 10)
     for x in (-wide / 2 - .12, wide / 2 + .12):
         for z in (-.55, .45):
@@ -170,7 +170,7 @@ def bellows(s, at, long=1.7, wide=.95, turn=0.0):
 # ------------------------------------------------------------------ the eight places
 
 def strike(s, L):
-    fire = hearth(s, 2.5, 1.15, .80, BACK + .05)
+    fire = hearth(s, 2.5, 1.15, .80, BACK + .05, part="@blow")  # its coals brighten with the bellows
     y = bellows(s, (-1.62, 0, BACK + 1.25), 1.5, .8, turn=-62)
     MOVES.append(("bellows", "strike", (-1.62, y, BACK + 1.25)))
     # anvil on its block

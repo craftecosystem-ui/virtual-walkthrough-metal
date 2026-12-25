@@ -44,6 +44,14 @@ def around(q):
         e = math.degrees(2.1 / 22.2)
         band(q, "onlyway", "brick", [(25.3, 0), (25.3, 3.2)], m - e, m + e, (20, 2))
         band(q, "onlyway", "brick", [(22.5, 2.42), (22.5, 3.2)], m - e, m + e, (24, 3))
+        i = math.degrees(1.5 / 22.2)
+        for u, v in ((m - e, m - i), (m + i, m + e)):  # beside the opening
+            band(q, "onlyway", "brick", [(22.5, 0), (22.5, 2.42)], u, v, (24, 0))
+        # a hooded lamp over the opening, like those at the doors of the core
+        c, d = polar(m, 22.76, 0), polar(m, 1.0, 0) - polar(m, 0.0, 0)
+        beam_(q, polar(m, 22.5, 2.80), polar(m, 22.76, 2.80), .022, .022, "blackiron")
+        turned(q, "onlyway", "blackiron", [(.125, 2.60), (.118, 2.635), (.075, 2.685), (.030, 2.71), (0, 2.80)], (c[0], Y0, c[2]), 20)
+        turned(q, "onlyway", "lampglass", [(0, 2.57), (.030, 2.582), (.040, 2.612), (.030, 2.645), (0, 2.66)], (c[0], Y0, c[2]), 12)
 
 
 def shaft(q):
