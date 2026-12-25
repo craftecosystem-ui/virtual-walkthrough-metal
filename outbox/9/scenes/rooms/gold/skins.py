@@ -5,7 +5,9 @@ import sys
 import numpy as np
 from PIL import Image
 
+import ground
 import paint
+import panels
 from base import BAY, BAY2, DOME, HEM, LOW, NIGHT, TIP, WIDE, drop
 from lay import GOLD, OLD, Lay
 from paint import V, flat, mix, noise, save, slope, smooth
@@ -63,23 +65,36 @@ def put(name, s, metres, t, **k):
 
 
 def hem(t):
-    W = 2 * BAY
-    s = Lay(W, HEM, .0017 * FINE, seed=3)
+    W = 4 * BAY
+    s = Lay(W, HEM, .0021 * FINE, seed=3)
     s.wire(line((-.06, .055), (W + .06, .055)), .016, .05)
     s.row(line((0, .108), (W - .04, .108)), .0235, gap=2.1, close=True)
     s.wire(line((-.06, .158), (W + .06, .158)), .010, .03)
-    n = 16
-    for i in range(n):
-        x = (i + .5) * W / n
-        s.triangle(x, .180, W / n * (.88 if i % 2 else .62), .0108 if i % 2 else .0092)
+    for i in range(8):
+        x = (i + .5) * BAY / 8
+        s.triangle(x, .180, BAY / 8 * (.88 if i % 2 else .62), .0108 if i % 2 else .0092)
         if i % 2:
-            s.grain(x, .180 + W / n * .88 * .866 + .040, .017)
-            s.grain(x, .180 + W / n * .88 * .866 + .076, .010)
+            s.grain(x, .180 + BAY / 8 * .88 * .866 + .040, .017)
+            s.grain(x, .180 + BAY / 8 * .88 * .866 + .076, .010)
+        x += BAY
+        for e in (-1, 1):
+            s.wire(ground.spiral(x + e * .070, .285, .066, 2.0, e, PI if e > 0 else 0), .0085, .028)
+        s.grain(x, .385, .020)
+        x += BAY
+        for e, l in ((-.5, .24), (0, .40), (.5, .24)):
+            s.leaf(ground.turned_(ground.leaf(l, .052), e, (x, .185)), .014, .022)
+        s.grain(x, .625, .012)
+        x += BAY
+        P = line((0, -.17), (.125, 0), (0, .17), (-.125, 0), (0, -.17)) + [x, .355]
+        s.row(P, .0088, close=True)
+        for h in range(7):
+            a = 2 * PI * h / 6
+            s.grain(x + (h < 6) * .034 * math.sin(a), .355 + (h < 6) * .034 * math.cos(a), .0155)
     top = HEM - .06
     s.wire(line((-.06, top), (W + .06, top)), .012, .036)
     s.row(line((0, top - .042), (W - .02, top - .042)), .012, close=True)
-    for i in range(n // 2):
-        x = (i + .5) * W / n * 2
+    for i in range(16):
+        x = (i + .5) * BAY / 4
         s.row(shape(x, top - .30, .235, .060), .0072, close=True)
         s.grain(x, top - .235, .021)
     put("hem", s, (W, HEM), t, beat=.0004, ground=.56)
@@ -89,15 +104,7 @@ def night(t):
     W = 2 * BAY
     s = Lay(W, NIGHT, .0026 * FINE, seed=7)
     x = BAY * .5
-    for g, r in ((.066, .0240), (-.064, .0150), (-.120, .0130)):
-        s.row(shape(x, LOW - g, TIP - LOW + 2.6 * g, WIDE + g), r, close=True)
-    rosette(s, x, LOW + 1.22, .235, 12, .017, PI / 12)
-    s.row(ring(x, LOW + 1.22, .335), .0095, close=True)
-    for i in range(12):
-        a = 2 * PI * i / 12
-        s.triangle(x + .385 * math.sin(a), LOW + 1.22 + .385 * math.cos(a) - .012, .055, .0085)
-    s.row(line((x, TIP - .42), (x, LOW + 1.72)), (.0110, .0240), gap=2.5)
-    s.row(shape(x, LOW + 1.68, .30, .085), .0085, close=True)
+    s.row(shape(x, LOW - .085, TIP - LOW + .26, WIDE + .085), .0200, close=True)
     x = BAY * 1.5
     s.row(shape(x, LOW - .125, TIP - LOW + .40, WIDE + .125), .0160, close=True)
     for i in range(2):
@@ -115,14 +122,6 @@ def night(t):
             s.grain(x, y - .044, .019)
     tone = np.zeros_like(s.h)
     shine = np.zeros_like(s.h)
-    x = BAY * .5
-    outer, inner = s.inside(shape(x, LOW - .066, TIP - LOW + .1716, WIDE + .066)), s.inside(shape(x, LOW + .120, TIP - LOW - .312, WIDE - .120))
-    band = outer - inner
-    tone += -.42 * inner + .22 * band
-    shine += .9 * band
-    disc = s.inside(ring(x, LOW + 1.22, .325))
-    tone += .50 * disc
-    shine += .5 * disc
     u = (np.arange(s.w) + .5)[None] * s.px % BAY
     edge = np.repeat((np.minimum(u, BAY - u) < .115).astype(np.float32), s.hh, 0)
     tone += .20 * edge
@@ -282,14 +281,34 @@ def stands(t):
         print(f"  {name}: gold {s.share():.1%}", flush=True)
 
 
+def ribs(t):
+    W, h = .48, .48
+    for name in ("braid", "scroll"):
+        s = Lay(W, h, W / 512 * FINE, (True, True), 91)
+        k = np.linspace(-.05, 1.05, 90)
+        if name == "braid":
+            for e in range(4):
+                s.wire(np.stack([k * W, h * (e + .5) / 4 + .036 * np.sin(k * 4 * PI)], 1), .019, .034)
+                s.wire(np.stack([k * W, h * (e + .5) / 4 - .036 * np.sin(k * 4 * PI)], 1), .019, .034)
+                s.row(line((0, h * e / 4), (W, h * e / 4)), .012, close=True)
+        else:
+            for e in range(4):
+                y = h * (e + .5) / 4
+                s.wire(line((-.05, h * e / 4), (W + .05, h * e / 4)), .009, .024)
+                for i in range(6):
+                    s.wire(ground.spiral((i + .5) * W / 6, y, .037, 1.8, 1 if i % 2 else -1, 0, 30), .0062, .02)
+                    s.grain((i + .5) * W / 6, y, .010)
+        c, r, m, sl, _ = s.sheet(tone=-.45, cloud=.48, pitch=.012, depth=.0003)
+        save(ME, name, c, r, 1, sl, (W, h), t)
+
+
 def floor(t):
-    n, W = int(2048 / FINE), 3.6
-    px = W / n
-    a, b, c = noise(n, n, px, W, W / 9, 1.1, 51), noise(n, n, px, W / 5, W / 150, .9, 52), noise(n, n, px, W / 60, W / 700, .3, 53)
-    vein = np.exp(-(noise(n, n, px, W, W / 40, 1.5, 54) / .030) ** 2)
-    base = mix(V(.058, .047, .039), V(.170, .134, .108), np.clip(.40 + .20 * a + .16 * b + .07 * c, 0, 1))
-    base = mix(base, V(.20, .150, .080), .35 * vein * smooth(-.3, 1.2, a))
-    save(ME, "floor", base, .15 + .05 * smooth(0, 2, a) + .03 * smooth(0, 2, b), 0, slope(a * .0003, px, True), (W, W), t, f0=.05)
+    ground.floor(t, FINE)
+    ground.isle(t, FINE)
+
+
+def panel(t):
+    fine("panel", panels.paint(t, FINE), t)
 
 
 def fence(t):
@@ -330,7 +349,7 @@ def lights(t):
     flat(ME, "channel", (.8, .5, .3), t, glow=(2.6, 1.55, .72))
 
 
-ALL = dict(hem=hem, night=night, dome=dome, rope=rope, plain=plain, cloth=cloth, lace=lace, stands=stands, floor=floor, fence=fence, lights=lights)
+ALL = dict(hem=hem, night=night, dome=dome, rope=rope, plain=plain, cloth=cloth, lace=lace, stands=stands, floor=floor, ribs=ribs, panel=panel, fence=fence, lights=lights)
 
 
 def main(names=()):
