@@ -201,7 +201,7 @@ def lace(t):
     x, y = np.meshgrid((np.arange(s.w) + .5) * s.px, (np.arange(s.hh) + .5) * s.py)
     near = gaussian_filter(s.on, .012 / s.px, mode="wrap")
     open_ = (1 - s.on) * (1 - .75 * np.clip(near * 1.3, 0, 1)) * smooth(.24, .34, y) * (1 - smooth(2.3, 2.5, y)) * (.45 + .55 * np.exp(-((y - .7) / .95) ** 2))
-    save(ME, "lace", c, r, m, sl, (W, h), t, glow=(np.clip(open_, 0, 1), V(1.0, .15, .018) * .42))
+    save(ME, "lace", c, r, m, sl, (W, h), t, glow=(np.clip(open_, 0, 1), V(1.0, .055, .012) * .50))
     print(f"  lace: gold {s.share():.1%}", flush=True)
 
 
@@ -238,9 +238,9 @@ def floor(t):
     px = W / n
     a, b, c = noise(n, n, px, W, W / 9, 1.1, 51), noise(n, n, px, W / 5, W / 150, .9, 52), noise(n, n, px, W / 60, W / 700, .3, 53)
     vein = np.exp(-(noise(n, n, px, W, W / 40, 1.5, 54) / .030) ** 2)
-    base = mix(V(.0165, .0035, .0042), V(.060, .0085, .0095), np.clip(.40 + .20 * a + .16 * b + .07 * c, 0, 1))
+    base = mix(V(.030, .0045, .0055), V(.105, .0110, .0125), np.clip(.40 + .20 * a + .16 * b + .07 * c, 0, 1))
     base = mix(base, V(.13, .035, .028), .35 * vein * smooth(-.3, 1.2, a))
-    save(ME, "floor", base, .11 + .035 * smooth(0, 2, a) + .02 * smooth(0, 2, b), 0, slope(a * .0003, px, True), (W, W), t, f0=.05)
+    save(ME, "floor", base, .15 + .05 * smooth(0, 2, a) + .03 * smooth(0, 2, b), 0, slope(a * .0003, px, True), (W, W), t, f0=.05)
 
 
 def fence(t):

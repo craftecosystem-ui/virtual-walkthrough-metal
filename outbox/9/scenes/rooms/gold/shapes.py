@@ -168,7 +168,7 @@ def jewels():
             shell = curve([(.05, .06), (.13, .02), (.23, -.09), (.29, -.25), (.33, -.38), (.36, -.42)], 3)
             loft(q, "jewels", "grains", shell, at(0, c), scallop(12, .08), 0, 36)
             torus(q, "jewels", "gold", at(0, c - .42), .355, .022, 0, 30, 6)
-            loft(q, "jewels", "deep", [(.34, -.41), (0, -.36)], at(0, c), None, 0, 20, inside=True)
+            loft(q, "jewels", "liner", [(.34, -.41), (0, -.36)], at(0, c), None, 0, 20, inside=True)
             for i in range(12):
                 g = TAU * i / 12
                 hanging(at(.35 * math.sin(g), c - .43, .35 * math.cos(g)), .30, .032, "jewels", "gold", 5, False)
@@ -249,7 +249,7 @@ def lamp():
         P = np.array([C[0], m, C[2]]) + np.sin(g)[:, None] * w * .085 + np.cos(g)[:, None] * np.array([0, l * .60, 0])
         tube(q, "chain", "gold", P, .020, 6, up=np.cross(w, [0, 1.0, 0]), closed=True)
     H.light("lantern", "POINT", (C[0], LAMP + .42, C[2]), 900, (1, .83, .61), size=.42, dark=True)
-    H.light("crown", "AREA", (C[0], 9.55, C[2]), 400, (1, .86, .67), size=1.1, to=(C[0], 17, C[2]), spread=170)
+    H.light("crown", "AREA", (C[0], 9.55, C[2]), 270, (1, .86, .67), size=1.1, to=(C[0], 17, C[2]), spread=170)
     H.lamps.append(dict(at=[C[0], LAMP + .42, C[2]], size=.95, kind="lantern"))
 
 
@@ -257,8 +257,8 @@ def lights():
     for k in range(N):
         a = float(F.angle(np.array((k + .5) * STEP)))
         f = float(F.factor(a))
-        p = H.at(a, 10.95 * f, .035)
-        H.light("wash", "AREA", p, 60 if k % 2 else 75, (1, .80, .56), size=(1.7, .10), to=H.at(a, 9.9 * f, 7.0), spread=100)
+        p = H.at(a, 9.90, .035)
+        H.light("wash", "AREA", p, 75 if k % 2 else 95, (1, .80, .56), size=(1.0, .10), to=H.at(a, 9.3 * f, 8.2), spread=80)
         if k % 2:
             s, _n = place(k, 0.0, LOW + .16, -DEEP + .085, REF, V0)
             e, _n = place(k, 0.0, LOW + 2.6, -DEEP * .55, REF, V0)
