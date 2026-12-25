@@ -284,4 +284,4 @@ def drum(q, p, r, y, body="cast"):
     turned(q, "drums", "bright", curve([(r + .012, 0), (r + .014, .010), (r, .022)], 2), p + UP * SHELF, 18)
     turned(q, "drums", body, [(r, .022), (r - .008, y - SHELF - .022)], p + UP * SHELF, 18)
     turned(q, "drums", "bright", [(r - .008, y - SHELF - .022), (r + .006, y - SHELF - .014), (r + .006, y - SHELF - .003), (r, y - SHELF)], p + UP * SHELF, 18)
-    top(q, "drums", "patina", r, y, p * [1, 0, 1], n=18)
+    top(q, "drums", "green", r, y, p * [1, 0, 1], n=18)

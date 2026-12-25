@@ -404,6 +404,7 @@ def discs(t, n=1024, S=.6):
     d, a = np.hypot(X, Y) / (S / 2), np.arctan2(X, Y)
     cloud, mist = noise(n, n, px, .5, .05, 1.4, 51), noise(n, n, px, .08, .006, .9, 52)
     c = mix(V(.0085, .030, .023), V(.020, .062, .046), np.clip(.45 + .22 * cloud + .10 * mist, 0, 1))
+    save(ME, "green", c, .66 + .05 * mist, 0, slope(.00012 * cloud, px, False), (S, S), t)
     line = np.zeros_like(d)
     for r, w in ((.95, .0045), (.86, .0025), (.62, .0018), (.38, .0018)):
         line = np.maximum(line, smooth(w * 1.5, w * .7, np.abs(d - r)))

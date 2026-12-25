@@ -18,7 +18,7 @@ F, O, q, C = H.F, H.O, H.q, H.C
 SPHERES = [sphere.Sphere(C, k, **v) for k, v in sphere.SPHERES.items()]
 PLACES = {n: p for s in SPHERES for n, p in s.places().items()}
 FACE = {n: d for s in SPHERES for n, d in s.faces().items()}
-KEY = {2: 2.2, 5: .8, 6: 2.4, 7: 1.0, 8: 2.4, 9: 2.4, 10: 1.4, 11: 3.0}
+KEY = {2: 2.2, 5: .8, 6: 2.4, 7: 1.0, 8: 2.4, 9: 8.0, 10: 1.4, 11: 3.0}
 SIDE = {n: np.array([d[2], 0, -d[0]]) for n, d in FACE.items()}
 FLOWER = next(w for w in __import__("json").loads((__import__("form").DESIGN / "works.json").read_text(encoding="utf-8"))["works"] if w["id"] == "6e008199-flower")
 # where the true pieces stand on the shelf (to the visitor, to the side), and where their enlargements stand, how large, and how high above the shelf
@@ -214,13 +214,13 @@ def floors():
 def heart():
     """The globe in the middle has two lamps of its own, inside the great sphere, so that it is the brightest thing in the room."""
     aim = np.array([C[0], 1.78, C[2]])
-    for b, k in ((186, 44), (306, 30), (66, 30)):
+    for b, k in ((186, 20), (306, 16), (66, 16)):
         t = math.radians(b) - H.az
         o = H.at(t, 1.25, 3.55)
         H.light("work", "SPOT", o, k * float(np.linalg.norm(o - aim)) ** 2, (1, .94, .85), size=.20, to=aim, wide=40, blend=.8)
     t = math.radians(156) - H.az
     o, aim = H.at(t, 7.4, 6.6), H.at(t, .6, 2.5)
-    H.light("great", "SPOT", o, 30 * float(np.linalg.norm(o - aim)) ** 2, (1, .93, .80), size=.35, to=aim, wide=48, blend=.7)
+    H.light("great", "SPOT", o, 22 * float(np.linalg.norm(o - aim)) ** 2, (1, .93, .80), size=.35, to=aim, wide=48, blend=.7)
     t = math.radians(66) - H.az
     o, aim = H.at(t, 7.4, 6.6), H.at(t, .6, 2.5)
     H.light("great", "SPOT", o, 14 * float(np.linalg.norm(o - aim)) ** 2, (1, .93, .80), size=.35, to=aim, wide=48, blend=.7)
@@ -355,9 +355,9 @@ def larger():
         lay = lying(size, LARGE_LEAN.get(n, 0))
         lay["shift"] = [v * k for v in lay["shift"]]
         if n == 2:
-            hang(o, d, side, k, [(.018, -up / k), (.018, -up / k + .0016), (.0085, -up / k + .004), (.0045, -.035), (.0070, -.031), (.0045, -.028), (0, -.022)], "patina")
+            hang(o, d, side, k, [(.018, -up / k), (.018, -up / k + .0016), (.0085, -up / k + .004), (.0045, -.035), (.0070, -.031), (.0045, -.028), (0, -.022)], "green")
         elif n == 11:
-            sphere.drum(q, BIG[n], .072, sphere.SHELF + up, "patina")
+            sphere.drum(q, BIG[n], .072, sphere.SHELF + up, "green")
         else:
             M = leaning(size, LARGE_LEAN[n], k)
             at = lambda p: o + side * p[0] + UP * p[1] + d * p[2]
@@ -398,6 +398,9 @@ def stands():
                 tops[n] = round(y, 4)
                 aim = p + UP * (sphere.SHELF + .22 if n in MORE else y + LIFT.get(n, 0) + w["height"] * .45)
                 o = p + d * 1.75 + side * .22 + UP * 2.45
+                if n == 9:
+                    # the peacocks are shallow lines in a dark sheet: only light along the face shows them
+                    o = p + d * .34 + side * .62 + UP * 2.05
                 H.light("work", "SPOT", o, 16 * KEY.get(n, 1) * float(np.linalg.norm(o - aim)) ** 2, (1, .92, .80), size=.03, to=aim, wide=26, blend=.9)
     return tops
 
