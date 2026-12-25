@@ -1,21 +1,23 @@
 # Voice
 
-**Idea.** The Thatheras of Jandiala Guru in Punjab hammer heated plates of brass and copper into curved vessels, and decorate them with rows of tiny dents (source 1). The outer wall is imagined as a sheet with such dents, struck once and stopped in the middle of its wave: rings run out through the gold from every gong.
+**Idea.** The room is an instrument. The works stand and hang in the mouths and bends of horns that grow out of the floor in sheaves, and golden leaves in the shape of pipal leaves hang before a wall of dark blue-green patina.
 
-**At the door.** A wall of gold swings away and the vault climbs over it like the inside of a horn. The first gong shows its edge only.
+**At the door.** East, The Struck: a gong beaten by hand, 4.8 m wide, free on the left; the leaves lead to it in a wave, the first sheaf stands on the right, a second one is seen beyond the gong. West, The Blown: a mouthpiece beside the door; its tube carries on along the wall above the leaves.
 
-**Held back.** The second gong and, between the two, a scale of seven bells (east, The Struck). Two sheaves of seven horns that grow out of a wall of pipes (west, The Blown).
+**The moment.** The gong is struck, and one wave runs through the leaves along the whole wall; the horns light up at their rims and answer softly as it passes, and the second gong answers last. In the west the breath of the great horn does the same.
 
 | | |
 |---|---|
 | Floor, height | 29.80; 3.4 m at the shaft, 9.6 m at the outer wall |
-| Metals | gold sheet, red bronze vault, brass lines, dark cast floor |
-| Pattern of the inner wall | the waves of the shaft's own lattice for this storey, gold wire on dark sheet |
-| Light | nine bell lamps, a lip of light at the foot, white from the crest of the inner wall, a small lamp for each stand |
-| Stands | places and radii from `design/plan.json`; works are plain stand-ins |
-| Sound | the brass rings in the floor are the mesh `v-line`; the engine may brighten them under footsteps |
+| Sheaves | ten, five in each half, each with four or five horns: straight, crooked with a flat bell, wound like a ram's horn, the S that looks up, the great bend that bears a hanging work |
+| Great horns | two in the west: a tube along the wall, wound round, mouth 3.7 m wide |
+| Leaves | 846 in each half on four rails, 46 cm long |
+| Metals | patina, golden brass, red bronze; tubes of the west in pale brass |
+| Stands | every stand is the mouth of a horn; places in `design/plan.mjs` (`HORNS`), built by `scenes/rings-high/voice.py` |
+| Works | only those whose size holds: east 1, 2, 3, 7, 13; west 9, 13, 17, 19, 21; the two heralds in the halls. Small ones stand in front with an enlargement behind. A mouth without a work is dark and only sings |
+| For the engine | meshes `v-leaf.east/west`, `v-horn.*`, `v-garland.*` carry `TEXCOORD_2` and `TEXCOORD_3`, explained at `wave` in `voice.py`; speed and swing in `leaves.py` |
 | Joints | hall floor starts at r 11.30 under the threshold of the shaft's gate; the wall there is open along the scallops that the shaft's arch laps, the same in all six rings; door to the landing 2.90 by 2.35 m, inside the passage of the stairs; edge r 25.9 |
 
 Build: `bash scenes/rings-high/make.sh voice` (shapes only) or `rooms/voice/job.json` on GitHub.
 
-**State, 25 December 2026.** Finished and baked: `voice-bb0bc91.zip` in the release `metal-baked`, its skins beside it; older `voice-*.zip` there are out of date. `room-check` holds, with stored light and six captures; 0.00 % of the surface is without light of its own. `pictures/` holds: horns shows the baked room, bells, gate and hall the same shapes and lamps the round before, door and gong older ones. Weakest: the side walls of the halls next to the gallery doors are the darkest part. No lists for middle and far: they are asked of the bells only.
+**State, 26 December 2026.** Drawn, not yet baked. The bake `voice-bb0bc91` in the release `metal-baked` shows the room as it was before.
