@@ -23,13 +23,13 @@ SMALL = ("litter", "helve", "hurst", "drum", "lathe", "lid", "pulley", "belt", "
 def cool(lights):
     from shape import polar
     s = SLIT
-    lights.append(dict(name="sky", kind="AREA", at=polar(s["az"], 23.2, 6.15).tolist(), to=polar(204, 17.9, 0).tolist(), power=8000, colour=(.62, .80, 1.0), size=(1.05, 1.9), spread=34))
+    lights.append(dict(name="sky", kind="AREA", at=polar(s["az"], 23.2, 6.15).tolist(), to=polar(204, 17.9, 0).tolist(), power=3600, colour=(.62, .80, 1.0), size=(1.05, 1.9), spread=34))
 
 
 def windows(lights):
     """Weak cool light from three small high openings, so that girders, shafts and belts can be read."""
     for g in SKYLIGHTS:
-        lights.append(dict(name="window", kind="AREA", at=polar(g, OUTER - .06, 6.0).tolist(), to=polar(g, 6, 5.2).tolist(), power=900, colour=(.62, .80, 1.0), size=(1.0, .95), spread=165))
+        lights.append(dict(name="window", kind="AREA", at=polar(g, OUTER - .06, 6.0).tolist(), to=polar(g, 9, 2.6).tolist(), power=620, colour=(.62, .80, 1.0), size=(1.0, .95), spread=140))
 
 
 def pit_lamp(lights):

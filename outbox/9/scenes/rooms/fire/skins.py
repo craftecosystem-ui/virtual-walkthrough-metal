@@ -10,9 +10,9 @@ from paint import F0, V, flat, mix, save, smooth
 from tiles import cloud, dents
 
 ME = "fire"
-# The bed that one sees gives 5 % of the red light that goes up; the lamp over it gives the rest (reckon.py, build.pit_lamp)
-BED = (1.0, .215, .025)
-BED_RED = 3.704 * .05
+# The bed that one sees gives 3 % of the red light that goes up; the lamp over it gives the rest (reckon.py, build.pit_lamp)
+BED = (1.0, .19, .018)
+BED_RED = 3.704 * .032
 lin = lambda *c: V(*[(v / 255 / 12.92) if v / 255 < .04045 else ((v / 255 + .055) / 1.055) ** 2.4 for v in c])
 wrap = lambda a, s: gaussian_filter(a, s, mode="wrap")
 
@@ -223,7 +223,7 @@ def coals(n, tile, seed=0, big_=330, small_=1900, warm=0.0):
     h = wide * .6 * np.sqrt(lump) + .012 * a[..., 0] + .004 * (mid - .5) + .0012 * (fine - .5)
     patch = smooth(.52, .92, big * .8 + mid * .2 + warm)
     heat = np.clip(patch + .55 * (a[..., 1] - .72), 0, 1)
-    face = .55 * heat ** 2.2 * (.25 + .75 * mid) * (1 - .5 * lump)
+    face = .34 * heat ** 2.0 * (.25 + .75 * mid) * (1 - .5 * lump)
     crack = smooth(.94, 1, 1 - np.abs(cloud(n, 1.0, 110, 12) - .5) * 2) * smooth(.15, .7, heat) * lump * .5
     deep = smooth(.30, 0, gap / wide) * (.05 + .95 * smooth(.02, .55, heat + .25 * (mid - .5))) * (.25 + .75 * mid)
     hot = np.clip(np.maximum(np.maximum(face, crack), deep), 0, 1) ** 1.5
@@ -261,7 +261,7 @@ def flames(t, n=1024):
     core = np.exp(-(((x - .46) / .10) ** 2 + ((y - bed - .05) / .06) ** 2))
     hot = np.clip(hc * coal * .55 + fl * .50 * (1 - .8 * coal) + .40 * core * (.5 + .5 * lick) + .006, 0, 1)
     dark = mix(V(.03, .025, .022), V(.012, .011, .010), smooth(.2, .9, y))
-    save(ME, "flames", mix(dark, cc, coal), .95, 0, np.zeros((n, n, 2), np.float32), 1.0, t, glow=(hot ** 1.25, V(1.0, .36, .065) * 7))
+    save(ME, "flames", mix(dark, cc, coal), .95, 0, np.zeros((n, n, 2), np.float32), 1.0, t, glow=(hot ** 1.25, V(1.0, .33, .05) * 5))
 
 
 def molten(t, n=1024, tile=1.2):
@@ -277,14 +277,14 @@ def molten(t, n=1024, tile=1.2):
     save(ME, "molten", mix(V(.30, .16, .07), V(.03, .026, .025), raft), .30 + .5 * raft, 0, slope(wrap(h, 1), px), tile, t, glow=(np.clip(g, 0, 1), V(1.0, .36, .065) * 8))
 
 
-def charcoal(t, n=512, tile=.6):
+def charcoal(t, name="charcoal", lit=.8, n=512, tile=.6):
     px = tile / n
     mid, fine = cloud(n, 1.1, 121, 3), cloud(n, .6, 122, 20)
     g = np.abs(np.sin(np.arange(n) / n * 2 * np.pi * 34 + 0))[None] * .5
     h = .003 * mid + .0008 * fine + .0008 * g
     ash = smooth(.55, .85, mid)
-    glow = smooth(.80, .97, cloud(n, 1.3, 123, 3)) * (1 - ash) * .8
-    save(ME, "charcoal", mix(V(.012, .0115, .012), V(.22, .21, .20), ash * .7), .62 + .25 * ash, 0, slope(wrap(h, .7), px), tile, t, glow=(glow, V(1.0, .26, .04) * 4))
+    glow = smooth(.80, .97, cloud(n, 1.3, 123, 3)) * (1 - ash) * lit
+    save(ME, name, mix(V(.012, .0115, .012), V(.22, .21, .20), ash * .7), .62 + .25 * ash, 0, slope(wrap(h, .7), px), tile, t, glow=(glow, V(1.0, .26, .04) * 4) if lit else None)
 
 
 def slag(t, n=512, tile=.8):
@@ -364,7 +364,7 @@ def all_skins():
     iron(t, "ironweb", tile=1.2, rust=.30, rivets=(.12, (.06, 1.14), .013), seed=56, dent=.12)
     iron(t, "flange", tile=.34, n=512, rust=.25, rivets=(.34 / 3, (.05, .29), .014), seed=60, dent=.10)
     iron(t, "ironpipe", tile=1.2, rust=.55, seed=64, dent=.15)
-    iron(t, "handiron", tile=.8, base=(.17, .165, .16), light=(.40, .39, .375), rust=.05, rough=(.26, .18), seed=68, dent=.25, metal=.96, scale=.4)
+    iron(t, "handiron", tile=.8, base=(.20, .195, .19), light=(.31, .30, .29), rust=.05, rough=(.26, .18), seed=68, dent=.25, metal=.96, scale=.12)
     metalware(t, "steel", "iron", (.20, .19, .18), rough=(.14, .20), blows=.10, seed=161)
     metalware(t, "copper", "copper", (.22, .085, .05), seed=165)
     metalware(t, "brass", "brass", (.24, .14, .05), rough=(.18, .24), blows=.25, seed=170)
@@ -373,15 +373,16 @@ def all_skins():
     metalware(t, "black", (.020, .019, .021), (.034, .031, .030), rough=(.34, .16), blows=.08, seed=179)
     sand(t)
     loam(t)
-    loam(t, "clay", a=(134, 72, 46), b=(176, 104, 68), seed=95, f=.3)
+    loam(t, "clay", a=(112, 74, 57), b=(146, 100, 78), seed=95, f=.3)
     loam(t, "wax", a=(92, 46, 14), b=(128, 68, 24), seed=98, f=0)
     ember(t)
     flames(t)
     molten(t)
     charcoal(t)
+    charcoal(t, "coal", 0)
     slag(t)
-    wood(t, "wood", (104, 68, 40), (156, 110, 70), burn=.25)
-    wood(t, "darkwood", (50, 33, 22), (92, 62, 40), seed=151, burn=.45)
+    wood(t, "wood", (92, 70, 50), (136, 108, 80), burn=.40)
+    wood(t, "darkwood", (48, 36, 27), (84, 63, 46), seed=151, burn=.45)
     plain(t, "leather", (92, 50, 28), .55, deep=.004)
     plain(t, "water", (10, 16, 18), .05, deep=.0012, seed=185)
     cloth(t)

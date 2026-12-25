@@ -234,7 +234,7 @@ def litter(q):
             s = rng.uniform(.5, 1.6)
             (H if i % 3 else C).lump(polar(a, r, .004), np.array([.045, .007, .034] if i % 3 else [.030, .020, .026]) * s, .4)
     H.give(q, "litter", "blackiron")
-    C.give(q, "litter", "charcoal")
+    C.give(q, "litter", "coal")
     import places
     for az, r, turn, what in ((27, 17.3, 40, "tongs"), (33, 18.9, 110, "bar"), (47, 17.4, -30, "ladle"), (66, 17.5, 15, "hammer"), (107, 17.3, 75, "tongs"), (134, 17.5, 20, "bar"), (212, 16.9, 60, "tongs"), (231, 17.0, -20, "hammer"), (251, 17.1, 80, "bar"), (270, 16.9, 10, "tongs"), (311, 17.2, 35, "bar")):
         s = Parts()

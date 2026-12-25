@@ -648,8 +648,8 @@ def tools_on(s, seed):
         else:
             rod(s, "tools", "handiron", (x, 2.56, z), (x + .01, 1.45, z + .01), .009, 6)
             if seed % 2:
-                disc(s, "tools", "handiron", (x + .01, 1.42, z + .012), (0, 0, 1), .055, 10)
-                disc(s, "tools", "handiron", (x + .01, 1.42, z + .008), (0, 0, -1), .055, 10)
+                disc(s, "tools", "handiron", (x + .01, 1.42, z + .012), (0, 0, 1), .055, 18)
+                disc(s, "tools", "handiron", (x + .01, 1.42, z + .008), (0, 0, -1), .055, 18)
             else:
                 hoop(s, "tools", "handiron", (x + .01, 1.40, z + .01), .05, .007, 10, 4, axis=(0, 0, 1))
 
@@ -758,7 +758,7 @@ def basket(s, at, r, h):
     for i in range(24):
         a, b = H.rng.uniform(0, 6.28), r * .8 * math.sqrt(H.rng.random())
         H.stick(np.asarray(at) + [b * math.cos(a), h * .95 + .05 * (1 - b / r), b * math.sin(a)], [H.rng.normal(), H.rng.normal(0, .35), H.rng.normal()], .025, .16)
-    H.give(s, "basket", "charcoal")
+    H.give(s, "basket", "coal")
 
 
 def charcoal_heap(s):
@@ -768,8 +768,8 @@ def charcoal_heap(s):
         y = .62 * (1 - b) + .03
         H.stick((b * 1.15 * math.cos(a), y, BACK + .15 + b * .85 * math.sin(a)), [H.rng.normal(), H.rng.normal(0, .5), H.rng.normal()], .045, .26)
     P = [(0, .60), (.35, .43), (.7, .22), (1.05, .02)]
-    turned(s, "heap", "charcoal", P[::-1], (0, 0, BACK + .15), 24)
-    H.give(s, "heap", "charcoal")
+    turned(s, "heap", "coal", P[::-1], (0, 0, BACK + .15), 24)
+    H.give(s, "heap", "coal")
     hammerless = [(-.2, 0)]
     rod(s, "tools", "wood", (.75, .10, BACK + 1.15), (1.18, 1.35, BACK + .05), (.018, .016), 6, ends=True)
     basket(s, (-1.15, 0, BACK + .95), .24, .28)
@@ -815,7 +815,7 @@ def lantern(q, az, r, y, drop, lights, power=1.0):
         y0 = .40 + .058 * (i + .5) if i < 4 else .40 + drop - .058 * (7.5 - i)
         hoop(s, "chain", "blackiron", (0, y0, 0), .024, .006, 7, 3, axis=(1, 0, 0) if i % 2 else (0, 0, 1))
     to = place(q, s, az, r, y=y)
-    lights.append(dict(name="lantern", kind="POINT", at=to((0, .135, 0)), power=215 * power, colour=(1, .80, .57), size=.07))
+    lights.append(dict(name="lantern", kind="POINT", at=to((0, .135, 0)), power=250 * power, colour=(1, .80, .57), size=.07))
     lights.append(dict(name="lanternup", kind="POINT", at=to((0, .47, 0)), power=90 * power, colour=(1, .80, .57), size=.10))
 
 

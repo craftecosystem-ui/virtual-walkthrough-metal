@@ -152,13 +152,12 @@ def around(q):
 def shaft(q):
     """The beam of cool light, from the slit down to the sand by the first hammer."""
     az = SLIT["az"]
-    a = [polar(az + s * 1.45, 21.95, y) for s, y in ((-1, 4.95), (1, 4.95), (1, 7.4), (-1, 7.4))]
-    b = [polar(204 + s, r, .02) for s, r in ((-3.6, 15.2), (3.6, 15.2), (3.6, 18.4), (-3.6, 18.4))]
-    a, b = np.array(a), np.array(b)
-    P = np.stack([np.concatenate([v, v[:1]]) for v in (a, b)])
-    m = P.mean(1, keepdims=True)
-    N = unit(P - m)
-    grid(q, "onlybeam", "beamcool", P, N, np.stack(np.meshgrid(np.linspace(0, 1, 5), [0, 1]), -1))
+    g = np.linspace(0, 2 * np.pi, 33)
+    a = np.stack([polar(az + 1.5 * np.cos(v), 21.95, 6.17 + 1.28 * np.sin(v)) for v in g])
+    b = np.stack([polar(204 + 4.6 * np.cos(v), 16.9 - 2.0 * np.sin(v), .02) for v in g])
+    P = np.stack([a, b])
+    N = unit(P - P[:, :-1].mean(1, keepdims=True))
+    grid(q, "onlybeam", "beamcool", P, N, np.stack(np.meshgrid(np.linspace(0, 1, 33), [0, 1]), -1))
 
 
 def build(q):
