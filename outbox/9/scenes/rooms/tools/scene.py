@@ -211,8 +211,21 @@ def simple(kind):
         n.link(x.outputs[0], n.out.inputs[0])
         return n.m
     if kind == "core":
-        mid = n.stain(uv, 5.3, .4)
-        n.bsdf(n.mix(mid[1], (.34, .21, .12), (.11, .065, .036)), .3, .55)
+        p = n.t.nodes.new("ShaderNodeSeparateXYZ")
+        n.link(n.t.nodes.new("ShaderNodeNewGeometry").outputs["Position"], p.inputs[0])
+        up = n.t.nodes.new("ShaderNodeSeparateXYZ")
+        n.link(uv, up.inputs[0])
+        at = n.t.nodes.new("ShaderNodeCombineXYZ")
+        n.put(at.inputs[0], n.mul(n.math("ARCTAN2", p.outputs[0], p.outputs[1]), 16 / math.tau))
+        n.put(at.inputs[1], n.math("DIVIDE", up.outputs[1], 5.20))
+        read = lambda name, data=True: n.tex(BELLS / f"skins/common/{name}.png", at.outputs[0], data=data).outputs[0]
+        c, more = n.split(read("core")), n.split(read("core-more"))
+        n.bsdf(read("core-colour", False), more[1], more[0], n.bend(n.mul(n.sub(c[0], .5), 2), n.mul(n.sub(c[1], .5), 2)))
+        return n.m
+    if kind == "corelamp":
+        return n.glow((1, .60, .28), 22.0)
+    if kind == "coreiron":
+        n.bsdf((.10, .062, .036), .9, .38)
         return n.m
     word = kind.split("-")[0]
     base = {"copper": "copper", "bronze": "bronze", "brass": "brass", "thread": "bell", "iron": "iron", "silver": "silver", "gold": "gold", "bidri": "iron"}.get(word, "bronze")
