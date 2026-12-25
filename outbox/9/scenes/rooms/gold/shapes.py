@@ -248,8 +248,9 @@ def lamp():
         g = np.linspace(0, TAU, 17)
         P = np.array([C[0], m, C[2]]) + np.sin(g)[:, None] * w * .085 + np.cos(g)[:, None] * np.array([0, l * .60, 0])
         tube(q, "chain", "gold", P, .020, 6, up=np.cross(w, [0, 1.0, 0]), closed=True)
-    H.light("lantern", "POINT", (C[0], LAMP + .42, C[2]), 2000, (1, .84, .63), size=.42, dark=True)
-    H.light("crown", "AREA", (C[0], 9.55, C[2]), 20, (1, .86, .67), size=1.1, to=(C[0], 17, C[2]), spread=170)
+    H.light("lantern", "POINT", (C[0], LAMP + .42, C[2]), 1800, (1, .88, .71), size=.42, dark=True)
+    H.light("crown", "AREA", (C[0], 9.55, C[2]), 8, (1, .88, .71), size=1.1, to=(C[0], 17, C[2]), spread=170)
+    H.light("floor", "AREA", (C[0], LAMP - .55, C[2]), 420, (1, .90, .75), size=1.5, to=(C[0], 0, C[2]), spread=165)
     H.lamps.append(dict(at=[C[0], LAMP + .42, C[2]], size=.95, kind="lantern"))
 
 
@@ -258,7 +259,7 @@ def lights():
         a = float(F.angle(np.array((k + .5) * STEP)))
         f = float(F.factor(a))
         p = H.at(a, 9.90, .035)
-        H.light("wash", "AREA", p, 85 if k % 2 else 100, (1, .80, .56), size=(1.0, .10), to=H.at(a, 9.3 * f, 8.2), spread=80)
+        H.light("wash", "AREA", p, 85 if k % 2 else 100, (1, .87, .67), size=(1.0, .10), to=H.at(a, 9.3 * f, 8.2), spread=80)
         if k % 2:
             s, _n = place(k, 0.0, LOW + .16, -DEEP + .085, REF, V0)
             e, _n = place(k, 0.0, LOW + 2.6, -DEEP * .55, REF, V0)
@@ -358,7 +359,7 @@ def stands():
         tops[spot] = h + up
         g = np.array([x - C[0], 0, z - C[2]])
         o = np.array([C[0], 6.15, C[2]]) + unit(g) * 1.85
-        H.light("stand", "SPOT", o, 1000, (1, .88, .70), size=.05, to=(x, h * .75, z), wide=22, blend=.85)
+        H.light("stand", "SPOT", o, 2200, (1, .91, .77), size=.05, to=(x, h * .75, z), wide=22, blend=.85)
         tall = (w["height"] if w else .16) + up + .24
         p = arm(q, (x, h, z), R * .84, to + PI, tall, "gold", "lampglow")
         if w:

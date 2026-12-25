@@ -269,7 +269,7 @@ def floor(t):
     px = W / n
     a, b, c = noise(n, n, px, W, W / 9, 1.1, 51), noise(n, n, px, W / 5, W / 150, .9, 52), noise(n, n, px, W / 60, W / 700, .3, 53)
     vein = np.exp(-(noise(n, n, px, W, W / 40, 1.5, 54) / .030) ** 2)
-    base = mix(V(.050, .029, .020), V(.150, .084, .050), np.clip(.40 + .20 * a + .16 * b + .07 * c, 0, 1))
+    base = mix(V(.062, .037, .025), V(.190, .110, .066), np.clip(.40 + .20 * a + .16 * b + .07 * c, 0, 1))
     base = mix(base, V(.20, .115, .045), .35 * vein * smooth(-.3, 1.2, a))
     save(ME, "floor", base, .15 + .05 * smooth(0, 2, a) + .03 * smooth(0, 2, b), 0, slope(a * .0003, px, True), (W, W), t, f0=.05)
 
