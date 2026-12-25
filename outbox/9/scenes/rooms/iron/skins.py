@@ -319,7 +319,7 @@ def sheets(t, z):
     tile("bar", 1024, .6, bar)
 
     def film(A, big, mid, fine, dust):
-        c = mix(V(.160, .134, .118), V(.105, .100, .102), np.clip(.5 + .28 * mid + .10 * fine, 0, 1))
+        c = mix(V(.215, .188, .170), V(.145, .138, .140), np.clip(.5 + .28 * mid + .10 * fine, 0, 1))
         c = mix(c, V(.340, .270, .205), smooth(.7, 2.0, big + .4 * fine) * .65)
         return c, .56 + .05 * mid + .02 * dust, np.clip(.38 - .10 * mid, 0, 1), .0004 * fine + .0001 * dust + .0012 * mid, A.slope("beat", 1.2, .60) + A.slope("rub", 1.2, .4)
 
@@ -412,7 +412,7 @@ def fires(t, z):
         save(ME, name, np.broadcast_to(V(.12, .06, .045), (n, 4 * n, 3)), .6, .2, slope(.0003 * a, .1 / n, True), (.4, .1), t, glow=(np.clip(g, 0, 1), colour))
     flat(ME, "cold", (.6, .7, .8), t, glow=(7.0, 9.6, 13.0))
     flat(ME, "lampglow", (1, .8, .6), t, glow=(34, 26, 17))
-    flat(ME, "standin", (.20, .19, .18), t, metal=1, rough=.4)
+    flat(ME, "standin", (.20, .19, .18), t, metal=1, rough=.6)
 
 
 def rivet(t, z):

@@ -570,7 +570,7 @@ def build():
     clapper()
     floors()
     tops = stands()
-    H.toward("figure", (170, 235), 2.70, (C[0], 1.20, C[2]), 60, 9.0, "bar")
+    H.toward("figure", (170, 235), 2.70, (C[0], 1.15, C[2]), 20, 17.0, "bar")
     rail(q, F, O, F.floor_r - .20, "fence", "worn", "bar", 1.32, posts=soft([(.055, 0), (.055, .02), (.034, .035), (.030, .48), (.036, .50), (.030, .52), (.030, .97), (.040, 1.0)], .006), cap=curve([(.040, 1.0), (.052, 1.03), (.050, 1.07), (.028, 1.10), (0, 1.11)], 3), posts_n=8)
     spots = works(F, tops, hold=HELD)
     standins([w for w in spots if w["spot"] == 1])
