@@ -16,6 +16,11 @@ def vault(r):
     return np.full(np.shape(r), 4.5) if np.ndim(r) else 4.5
 
 
+TALL = .43  # metres: the brass frame over a coin shown ten times enlarged, upright behind the real ones
+STAND = {q["id"]: q for q in stands(ID)}
+ENLARGED = {f"market-{q}": v for q, v in {"east-11": .266, "east-12": .321, "east-13": .171, "west-8": .244, "west-9": .129, "west-10": .249, "west-11": .221, "west-12": .177, "west-13": .152}.items()}  # metres across
+
+
 class Market(Ring):
     COARSE = .045
     SMALL = (*Ring.SMALL, "cases")
@@ -451,7 +456,23 @@ class Market(Ring):
             self.tops[q["id"]] = {"top": h}
             works = SMALL_WORKS.get(q["id"], [])
             if works and max(v[1] for v in works) < .063:
-                self.case(q["id"], c, m, h, max(.52, sum(v[0] for v in works) + .03 * len(works) + .10), max(.055, max(v[1] for v in works) + .03))
+                wide = max(.52, sum(v[0] for v in works) + .03 * len(works) + .10)
+                self.case(q["id"], c, m, h, wide, TALL - .009 if q["id"] in ENLARGED else max(.055, max(v[1] for v in works) + .03))
+
+    def plain(self):
+        """With a stand-in for each enlarged coin, and the real ones in front of it, towards the walk."""
+        out = super().plain()
+        for w in out:
+            i = next((k for k in ENLARGED if w["id"].startswith(f"plain-{k}-")), None)
+            if i:
+                q = STAND[i]
+                r = math.hypot(q["x"], q["z"])
+                w["x"], w["z"] = w["x"] + q["x"] / r * .16, w["z"] + q["z"] / r * .16
+        for i in ENLARGED:  # for a look only, job.json skips them in the bake; 2 cm behind the middle
+            q = STAND[i]
+            r, m = math.hypot(q["x"], q["z"]), math.atan2(q["x"], -q["z"])
+            out.append(dict(id=f"plain-{i}-large", x=q["x"] - q["x"] / r * .02, y=self.tops[i]["top"], z=q["z"] - q["z"] / r * .02, size=[ENLARGED[i], ENLARGED[i], .05], turn=-math.degrees(m)))
+        return out
 
     def build(self):
         for s in (1, -1):
@@ -478,6 +499,11 @@ class Market(Ring):
                 self.light("slits", "AREA", [p[0], 4.42, p[1]], 90, (.62, .80, 1.0), [3.4, .3], [p[0], 0, p[1]], 160)
                 self.light("hall", "AREA", [p[0], 3.95, p[1]], 75, (1, .84, .62), [2.6, .8], [p[0], 0, p[1]], 175)
         self.stands_()
+        for i in ENLARGED:  # a thin lamp under the front bar, down upon the relief at a slant
+            q, y = STAND[i], self.tops[i]["top"]
+            o = np.array([q["x"], q["z"]]) / math.hypot(q["x"], q["z"])
+            p, t = np.array([q["x"], q["z"]]) + o * .235, np.array([q["x"], q["z"]]) - o * .02
+            self.light("case", "AREA", [p[0], y + .395, p[1]], 1.3, (1, .86, .66), [.44, .012], [t[0], y + .15, t[1]], 100)
         hull = {"axis": [0, 0], "profile": [[21.8, 0], [21.8, 4.4], [11.9, 4.5]]}
         Y = self.Y
         caps = [{"file": f"cap-{i + 1}.npy", "at": at} for i, at in enumerate(([17.0, Y + 1.8, 0], [-17.0, Y + 1.8, 0], [0, Y + 1.8, -16.4]))]

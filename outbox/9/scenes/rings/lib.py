@@ -294,6 +294,8 @@ class Ring:
     def beams(self):
         out = []
         for q in self.lights:
+            if q.get("dark"):  # lights, but is not mirrored: the bake has it, the page's metal must not
+                continue
             r = lambda v: [round(float(x), 3) for x in v]
             b = {"at": r(q["at"]), "to": r(q.get("to") or [q["at"][0], q["at"][1] - 1, q["at"][2]]), "power": [round(q["power"] * c, 2) for c in q["colour"]]}
             if q["kind"] == "SPOT":
