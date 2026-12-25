@@ -13,8 +13,8 @@ SPHERES = {
     "sound": dict(at=292.5, turn=-10, far=6.6, R=1.62, high=1.76, make="lathe", works={3: -48, 7: 0, 8: 48}, planes=(24, -24), lean=((50, 180), (24, 60)), pole=60),
     "hand": dict(at=22.5, turn=0, far=6.6, R=1.62, high=1.76, make="pierced", works={2: -57, 9: -19, 10: 19, 11: 57}, planes=(38, -38), lean=((42, 0), (-58, 24)), pole=60),
 }
-DISC = {1: .62, 2: .27, 3: .33, 4: .30, 5: .38, 6: .33, 7: .43, 8: .22, 9: .26, 10: .30, 11: .27}
-RAISE = {8: .10}
+DISC = {1: .62, 2: .27, 3: .33, 4: .30, 5: .38, 6: .33, 7: .43, 8: .34, 9: .26, 10: .30, 11: .27}
+RAISE = {8: .13}
 
 
 class Sphere:
@@ -248,17 +248,6 @@ def great(q, C):
         P = np.stack([np.array(C) + UP * .0100 + d * v for v in (foot - .15, foot + .15)])
         T = np.stack([np.stack([(g / (math.pi / 6) - 3 * j) * 1.28, 0 * g + v + .30 * j], -1) for v in (0, .30)])
         q.add("horizon", "degrees", P, np.broadcast_to(UP, P.shape), T, faces(2, 25), out=UP)
-
-
-def portal(q, C, bearing, r=8.8, R=1.62, high=1.30):
-    """A broad dark ring to step through behind the first door: the frame of the first sight."""
-    b = math.radians(bearing)
-    w = np.array([math.sin(b), 0, -math.cos(b)])
-    c = np.array(C, float) + w * r + UP * high
-    u, arc = above(c, w, R, .03)
-    ring(q, "portal", c, w, R, .13, .60, ("cast", "cast", "cast", "cast"), 44, arc=arc, start=u, bevel=.012)
-    side, x = np.cross(UP, w), math.sqrt(R ** 2 - high ** 2)
-    return [c * [1, 0, 1] + side * e * x for e in (-1, 1)]
 
 
 def disc(q, s, n, p, d, side, y, behind, foot=SHELF):

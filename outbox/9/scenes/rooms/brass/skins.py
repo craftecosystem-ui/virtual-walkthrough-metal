@@ -138,7 +138,7 @@ def petal(t, kind, w=1536):
         on = smooth(r * 1.005, r * .985, d)
         tone = rng.normal(0, .05) - (.10 if rng.random() < .12 else 0)
         z[c] = z[c] * (1 - on) + on * (z[c].mean() + .004 + g + (dx * tilt[0] + dy * tilt[1]) * (s != 2))
-        p[c] = p[c] * (1 - on) + on * np.clip(.70 * q + tone + .03 * cloud[c] - .16 * smooth(4, 10, cy), 0, 1)
+        p[c] = p[c] * (1 - on) + on * np.clip(.54 * q + .7 * tone + .03 * cloud[c] - .16 * smooth(4, 10, cy), 0, 1)
         dirt[c] = dirt[c] * (1 - on) + (1 - on) * .75 * np.exp(-((d - r) / (.10 * r + .006)) ** 2) + on * .55 * smooth(.55, .1, q)
     c, r, m = metal(np.clip(p, 0, 1), np.clip(dirt, 0, .92), .40 * mix(GROUND[kind], DULL, smooth(TIP - .3, H, Y)))
     c = c * V(1.32, 1.05, .74) * (1 - .50 * smooth(2.5, 10, Y))[..., None]
@@ -209,7 +209,7 @@ def floor(t, n=2048, tile=4.8):
 
 
 def stone(t, n=2048, tile=4.8):
-    """Dark green-black stone in slabs, quietly polished; for the path the same slabs honey coloured, honed and worn."""
+    """Dark green-black stone in slabs, quietly polished; for the path the same slabs lighter and browner, honed and worn."""
     px = tile / n
     x = (np.arange(n, dtype=np.float32) + .5) * px
     X, Y = np.meshgrid(x, x)
@@ -225,8 +225,8 @@ def stone(t, n=2048, tile=4.8):
     tone = np.clip(.5 + .15 * cloud + .12 * big + .09 * grain, 0, 1)
     look = lambda a, b, v: mix(mix(a, b, tone), v, .36 * vein * np.clip(.6 + .3 * mist, 0, 1)) * (1 + .10 * G[j, i, 0])[..., None] * (1 - .62 * joint)[..., None]
     s = slope(-.0022 * joint + .00025 * cloud + .00004 * grain, px, True)
-    save(ME, "path", look(V(.270, .178, .092), V(.470, .345, .200), V(.230, .130, .062)), np.clip(.47 + .04 * cloud + .03 * mist, .36, .62) + .2 * joint, 0, s, (tile, tile), t)
-    save(ME, "floor", look(V(.014, .021, .017), V(.034, .044, .034), V(.060, .064, .042)), np.clip(.27 + .04 * cloud + .02 * mist, .20, .40) + .25 * joint, 0, s, (tile, tile), t)
+    save(ME, "path", look(V(.092, .074, .044), V(.170, .138, .082), V(.200, .150, .075)), np.clip(.42 + .04 * cloud + .03 * mist, .32, .56) + .2 * joint, 0, s, (tile, tile), t)
+    save(ME, "floor", look(V(.013, .028, .019), V(.030, .056, .038), V(.052, .072, .042)), np.clip(.36 + .04 * cloud + .02 * mist, .28, .48) + .25 * joint, 0, s, (tile, tile), t)
 
 
 def write(text, size, w, h, x, y):
@@ -493,7 +493,7 @@ def fence(t, w=768):
     c, r, k = metal(np.clip(.14 + .36 * near + .05 * mist, 0, 1), .45 - .25 * near)
     save(ME, "fence", c, r, k, slope(z, px), (Wd, Hg), t, cut=smooth(.0012, -.0012, hole))
     flat(ME, "lampglow", (1, .86, .66), t, glow=(34, 28, 20))
-    flat(ME, "channel", (1, .78, .50), t, glow=(1.1, .95, .72))
+    flat(ME, "channel", (1, .78, .50), t, glow=(.62, .43, .22))
 
 
 if __name__ == "__main__":
