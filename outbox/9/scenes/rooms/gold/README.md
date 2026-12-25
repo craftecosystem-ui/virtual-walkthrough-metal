@@ -36,7 +36,7 @@ So that much gold does not look cheap, it has four tones: bright round grains an
 
 `positions.json` lists the places. Each group is one piece of jewellery: a great open collar of three twisted wires, 2.5 m high. It stands with its back on the dark inlay, rises and leans over towards the crown, and its two ends are lotus buds. From it hang the works, each in a pendant of dark red velvet in a corded rim, on a ring and a link; in the groups of three the middle one hangs on a chain between the buds. The back of each pendant is open work over the same red. No work stands on a post.
 
-The work lies in the pendant on a small gold cup, its foot at 1.34 m, in its true size. Works of a few centimetres have an enlargement behind and above them. The enlargement is not a work, is not counted and must carry a label with its scale. `room.json` gives both places for each stand: `small` with `at`, and `large` with `at` and `scale`. The low part of each collar is in `blocked`. `collar.py` holds all of it.
+The work stands in the pendant on a small gold cup, its foot at 1.34 m, in its true size. What cannot stand alone leans on a fine wire easel, the four coins in a wire rail, the ring in a wire cradle. The sceptre is over a metre long: its pendant is larger, the seat for its knob is at 0.84 m, and a wire ring holds the staff. Works of a few centimetres have an enlargement behind and above them: the coin 13 times, the two boxes 3, the badge 4, the watch 5, one coin of the four 12, the ring 6. The enlargement is not a work, is not counted and must carry a label with its scale. `room.json` gives both places for each stand: `small` with `at`, and `large` with `at` and `scale`. The low part of each collar is in `blocked`. `collar.py` holds all of it.
 
 ## The moment
 

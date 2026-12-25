@@ -13,9 +13,9 @@ WORKS["gold"][7].update(width=.0655, height=.0329, depth=.0495)
 WIDE, TALL, LOW = .41, 1.14, 1.05
 SHELF = 1.34
 LARGE = {5: 13, 6: 3, 7: 3, 8: 4, 9: 5, 10: 12, 11: 6}
-LEAN = {2: 17, 5: 20, 8: 12, 10: 30}
+LEAN = {2: 17, 5: 20, 8: 12, 9: 12, 10: 30}
 LEAN_LARGE = {5: 12, 6: -25, 7: -25, 8: 12, 9: 12, 10: 12}
-LIFT = {9: .012, 10: .003}
+LIFT = {10: .003}
 FORM = {4: (.70, 1.50, .52, .84)}
 LAMP = {9: .60, 5: 1.15, 4: 2.2, 3: 1.6}
 THREE = [(.52, -.84, 2.50), (1.10, -.62, 2.46), (1.60, 0, 2.43), (1.65, .60, 2.41), (1.45, 1.35, 1.80), (.98, 1.95, .78), (.48, 2.23, .26), (0, 2.30, .16)]
@@ -139,6 +139,28 @@ def easel(at, out, side, size, lean, thick, lip=.14, high=.55):
         tube(q, "holder", "wire", np.array([at - out * z + UP * y + side * e * .27 * w for z, y in Q]), thick, 4, up=side)
 
 
+class Oval:
+    def __init__(self, q, at, out, flat):
+        self.q, self.at, self.out, self.flat = q, at, out, flat
+
+    def add(self, name, skin, P, N, T, F):
+        o, k = self.out, self.flat
+        P = P - ((P - self.at) @ o)[..., None] * o * (1 - k)
+        N = N + (N @ o)[..., None] * o * (1 / k - 1)
+        self.q.add(name, skin, P, N / np.maximum(np.linalg.norm(N, axis=-1, keepdims=True), 1e-9), T, F)
+
+
+def rail_of(at, out, side, size, lean):
+    w, h, d = size
+    a = math.radians(lean)
+    s, c = math.sin(a), math.cos(a)
+    f, t = h / 2 * s, .0011
+    for z, y in ((d / 2 * c + f + t, d * s + .0022), (d / 2 * c + f - .0016, -.0011), (-d / 2 * c + f - .42 * h * s - t, .42 * h * c)):
+        tube(q, "holder", "wire", np.array([at - out * z + UP * y + side * e * .54 * w for e in (-1, 1)]), t, 5, up=UP)
+    for e in (-1, 1):
+        tube(q, "holder", "wire", np.array([at - out * z + UP * y + side * e * .54 * w for z, y in ((d / 2 * c + f + t, d * s + .0022), (d / 2 * c + f + t, -.002), (-d / 2 * c + f - .42 * h * s - t, -.002), (-d / 2 * c + f - .42 * h * s - t, .42 * h * c))]), t, 4, up=side)
+
+
 def cradle(at, out, side, k):
     z = np.linspace(-.0095, .0065, 6)
     for e in (-1, 1):
@@ -192,8 +214,10 @@ def pendant(n, w, hook, to):
     turned(q, "holder", "felt", [(r, -.004), (r - .008, 0), (0, 0)], c + UP * y, 18)
     small = c + out * (front + first / 2) + UP * (y + LIFT.get(n, 0))
     large = None
-    if n in (2, 5, 8):
+    if n in (2, 5, 8, 9):
         easel(small, out, side, size, LEAN[n], max(.0009, .02 * size[1]))
+    if n == 10:
+        rail_of(small, out, side, size, LEAN[n])
     if n == 11:
         cradle(small, out, side, 1)
     if n == 4:
@@ -205,10 +229,13 @@ def pendant(n, w, hook, to):
         m = c + out * (back - .01 - big_box[2] / 2)
         high = box[1] + LIFT.get(n, 0) + .030
         f = max(.030, min(.42 * big_box[0], .11))
-        turned(q, "holder", "felt", [(f * .9, 0), (f * .8, high * .5), (f, high - .010)], m + UP * y, 14)
-        turned(q, "holder", "gold", [(f, high - .010), (f + .004, high - .005), (f, high)], m + UP * y, 14)
-        turned(q, "holder", "felt", [(f, high), (0, high + .0005)], m + UP * y, 14)
+        away = float((m - small) @ out) - box[2] / 2 - .010
+        foot = Oval(q, m, out, min(1, away / (f + .004)))
+        turned(foot, "holder", "felt", [(min(f * .9, r - .004), 0), (f * .8, high * .5), (f, high - .010)], m + UP * y, 14)
+        turned(foot, "holder", "gold", [(f, high - .010), (f + .004, high - .005), (f, high)], m + UP * y, 14)
+        turned(foot, "holder", "felt", [(f, high), (0, high + .0005)], m + UP * y, 14)
         large = m + UP * (y + high)
+        print("enlargement", n, "clear of the work by", round(away - (f + .004) * foot.flat + .010, 4), "foot", round(f, 3), "x", round(f * foot.flat, 3), "cup", round(r, 3))
         if n == 11:
             cradle(large, out, side, k)
         else:
