@@ -48,7 +48,7 @@ def bud(at, axis, size=1.0):
         N = normals(P)
         N = N * np.where(np.einsum("ijk,ijk->ij", N, d) < 0, -1.0, 1.0)[..., None]
         N[-1] = N[-2]
-        q.add("collar", "gold", P, N, np.stack([R[..., 0] * a, np.repeat(l[:, None], 5, 1)], -1), faces(6, 5))
+        q.add("collar", "wire", P, N, np.stack([R[..., 0] * a, np.repeat(l[:, None], 5, 1)], -1), faces(6, 5))
 
 
 def link(a, b, up):
@@ -79,7 +79,7 @@ def collar(b, spots):
     q.only = "near"
     for j in range(3):
         f = turn / .90 * TAU + j * TAU / 3
-        tube(q, "collar", "grains" if j == 0 else "gold", L + (.056 * k)[:, None] * (np.cos(f)[:, None] * A + np.sin(f)[:, None] * B), .060 * k, 5, up=A)
+        tube(q, "collar", "grains" if j == 0 else "wire", L + (.056 * k)[:, None] * (np.cos(f)[:, None] * A + np.sin(f)[:, None] * B), .060 * k, 5, up=A)
     for i in (int(np.argmin(abs(g / s[-1] - .33))), int(np.argmin(abs(g / s[-1] - .67)))):
         spun(q, "collar", "scroll", np.array([(.10, -.085), (.130, -.070), (.130, .070), (.10, .085)]) * [k[i], 1], L[i], T[i], 14)
         for e in (-1, 1):
@@ -157,7 +157,8 @@ def pendant(n, w, hook, to):
         m = c + out * (back - .01 - big[2] / 2)
         high = size[1] + .030
         f = max(.030, min(.42 * big[0], .11))
-        turned(q, "holder", "gold", [(f * .7, 0), (f * .5, high * .5), (f, high - .008), (f, high)], m + UP * y, 14)
+        turned(q, "holder", "felt", [(f * .9, 0), (f * .8, high * .5), (f, high - .010)], m + UP * y, 14)
+        turned(q, "holder", "gold", [(f, high - .010), (f + .004, high - .005), (f, high)], m + UP * y, 14)
         turned(q, "holder", "felt", [(f, high), (0, high + .0005)], m + UP * y, 14)
         large = m + UP * (y + high)
     lamp = plane - out * (deep + .16) + UP * (LOW + TALL - .02)
@@ -166,7 +167,7 @@ def pendant(n, w, hook, to):
     turned(q, "shrine", "lampglow", [(.035, .003), (0, .006)], lamp, 12)
     aim = large * .75 + small * .25 + UP * big[1] * .4 if k else small + UP * .06
     tall = float(np.linalg.norm(lamp - aim))
-    H.light("work", "SPOT", lamp, 1.7 * tall * tall / .12, (1, .92, .80), size=.02, to=aim, wide=34, blend=.9)
+    H.light("work", "SPOT", lamp, {9: .60, 5: 1.15}.get(n, 1.4) * tall * tall / .12, (1, .92, .80), size=.02, to=aim, wide=34, blend=.9)
     return small, large
 
 

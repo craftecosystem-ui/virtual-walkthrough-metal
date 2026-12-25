@@ -362,6 +362,7 @@ def fence(t):
 def lights(t):
     flat(ME, "deep", (.012, .0035, .0035), t, rough=.80)
     flat(ME, "lac", (.30, .0085, .0110), t, rough=.42)
+    flat(ME, "wire", (.99, .765, .345), t, rough=.23, metal=1)
     flat(ME, "liner", (.085, .036, .012), t, rough=.62)
     flat(ME, "felt", (.020, .0125, .0095), t, rough=.86)
     s = Lay(1.0, 1.0, FINE / 1024, (True, True), 71)
