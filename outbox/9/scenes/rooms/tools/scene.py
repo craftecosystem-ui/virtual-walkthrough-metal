@@ -223,7 +223,7 @@ def simple(kind):
         n.bsdf(read("core-colour", False), more[1], more[0], n.bend(n.mul(n.sub(c[0], .5), 2), n.mul(n.sub(c[1], .5), 2)))
         return n.m
     if kind == "corelamp":
-        return n.glow((1, .60, .28), 22.0)
+        return n.glow((1, .50, .19), 6.0)
     if kind == "coreiron":
         n.bsdf((.10, .062, .036), .9, .38)
         return n.m
