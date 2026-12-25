@@ -136,7 +136,7 @@ class Field(Ring):
                 hole = np.array([(x0, .92), (x1, .92), (x1, y1), (x0, y1)])
                 self.add("red", flat(line, [np.concatenate([[[0, -.02], [L, -.02]], np.stack([u, top], 1)[::-1]]), hole], step=.4), "inner folds")
                 self.add("stars", swept(line, np.array([(-.05, .90), (-.05, y1 + .02)]), np.linspace(x0 - .02, x1 + .02, 3)), "inner screens", .9)
-                self.add("edge", frame(line, hole, [(-.012, -.07), (-.012, .025), (.0, .035), (.05, .035), (.06, .02), (.06, -.02)], closed=True), "inner frames", .6)
+                self.add("edge", frame(line, near_corners(hole), [(-.012, -.07), (-.012, .025), (.0, .035), (.05, .035), (.06, .02), (.06, -.02)], closed=True), "inner frames", .6)
                 for z in runs(PLINTH):
                     self.add("iron", swept(line, z, np.linspace(0, L, 3)), "plinth", .6)
             c = polar(14.0, s * rad(A0 + (k + .5) * STEP))
@@ -156,7 +156,11 @@ class Field(Ring):
                 for i in range(2):
                     xz = polar(r, np.full(15, a))
                     P = np.stack([np.stack([xz[:, 0] + side[0] * d[j, 0], vault(r) + d[j, 1], xz[:, 1] + side[1] * d[j, 0]], -1) for j in (i, i + 1)])
-                    T = np.stack([np.repeat(np.r_[0, np.cumsum(np.hypot(np.diff(r), np.diff(vault(r))))][None], 2, 0), np.repeat([[0.0], [.15]], 15, 1)], -1)
+                    # the picture lies on the seam as it slopes with the roof
+                    up = np.gradient(vault(r), r)
+                    lean, ease = up / np.hypot(1, up), 1 / np.hypot(1, up)
+                    s_ = np.r_[0, np.cumsum(np.hypot(np.diff(r), np.diff(vault(r))))]
+                    T = np.stack([np.stack([s_ + d[j, 1] * lean for j in (i, i + 1)]), np.stack([0 * r, np.hypot(.07, .13 * ease)])], -1)
                     c = P.mean((0, 1)) + np.array([side[0], 0, side[1]]) * (-4 if i == 0 else 4) + [0, -3, 0]
                     self.add("edge", smooth_grid(P, T, c), "seams of the roof", .5)
 
@@ -225,6 +229,14 @@ class Field(Ring):
                 q = polar(18.45, s * rad(A0 + (k + .5) * STEP))
                 self.light("crest", "AREA", [q[0], 7.9, q[1]], 190, (.82, .91, 1.0), [.9, .9], [q[0], 0, q[1]], 175)
                 self.light("works", "SPOT", [p[0], 6.9, p[1]], 1000, (1, .80, .58), .05, [g[0], .8, g[1]], wide=26, blend=.6)
+            # soft light on the inner folds and just inside the doors
+            for k in range(N):
+                a = s * rad(A0 + (k + .5) * STEP)
+                p, q = polar(17.2, a), polar(14.0, a)
+                self.light("inner", "AREA", [p[0], 4.6, p[1]], 60, (1, .90, .78), [2.4, .3], [q[0], 1.4, q[1]], 165)
+            for a, b in ((A0 + 5, A0), (A1 - 5, A1)):
+                p, q = polar(15.8, s * rad(a)), polar(14.6, s * rad(b))
+                self.light("inner", "AREA", [p[0], 4.2, p[1]], 60, (1, .90, .78), [.3, 1.6], [q[0], 1.4, q[1]], 165)
         for south in (0, 1):
             hall(self, south, lifted, EDGE, OUT_AT[ID], LOOK, PLINTH, spring=(2.60, 3.60), cuts=(*np.linspace(11.32, 16.0, 5), *np.linspace(16.09, 19.68, 5)))
             for r, e in ((14.5, 700), (20.5, 900)):

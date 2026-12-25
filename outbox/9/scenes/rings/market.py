@@ -444,6 +444,10 @@ class Market(Ring):
                 for r, q in ((17.0, 95), (14.6, 60)):
                     p, t = polar(r + .85, a), polar(r - 1.2, a)
                     self.light("slits", "AREA", [p[0], 4.30, p[1]], q, (.62, .80, 1.0), [3.2, .16], [t[0], 1.2, t[1]], 150)
+            for a, b in ((A0 + 4, A0), (A1 - 4, A1)):
+                for r in (15.2, 19.6):
+                    p, q = polar(r, s * rad(a)), polar(r, s * rad(b))
+                    self.light("ends", "AREA", [p[0], 3.7, p[1]], 50, (1, .84, .62), [.3, 1.6], [q[0], 1.2, q[1]], 165)
         for south in (0, 1):
             hall(self, south, vault, EDGE, OUT_AT[ID], LOOK, PLINTH)
             a = np.pi * south

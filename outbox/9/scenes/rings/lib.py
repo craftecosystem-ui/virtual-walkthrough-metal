@@ -127,6 +127,13 @@ def offset(o, n, e):
     return p[good[np.abs(np.arange(len(o))[:, None] - good).argmin(1)]]
 
 
+def near_corners(o, d=.08):
+    """A closed outline with a point more on each side of every corner, so that a frame shears its picture only there."""
+    a, b = np.asarray(o, float), np.roll(o, -1, 0)
+    t = unit(b - a)
+    return np.stack([a, a + t * d, b - t * d], 1).reshape(-1, 2)
+
+
 def frame(line, o, q, sharp=35, closed=False):
     """A profile (away from the opening, out of the wall), from the opening outwards, drawn round an outline in the wall."""
     o = np.asarray(o, float)
