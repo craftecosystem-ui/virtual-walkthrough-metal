@@ -46,6 +46,8 @@ def main(me, *notes, openings=None):
         more["stands"].setdefault(f"{me}-{w['spot']}", {}).update({k: w[k] for k in ("scale", "pose", "shift") if k in w})
     if info.get("moves"):
         more["moves"] = info["moves"]
+    if info.get("blocked"):
+        more["blocked"] = info["blocked"]
     if openings or info.get("openings"):
         more["openings"] = openings or info["openings"]
     if notes:

@@ -14,7 +14,9 @@ PLAN = json.loads((DESIGN / "plan.json").read_text(encoding="utf-8"))
 EYE = 1.62
 STAND = {q["id"]: q for q in PLAN["stands"]}
 WORKS = {}
+_BAKED = json.loads((DESIGN / "as-baked.json").read_text(encoding="utf-8"))["sizes"]
 for _q in json.loads((DESIGN / "works.json").read_text(encoding="utf-8"))["works"]:
+    _q.update(zip(("width", "height", "depth"), _BAKED.get(_q["id"], ())))
     WORKS.setdefault(_q["room"], {})[_q["spot"]] = _q
 
 

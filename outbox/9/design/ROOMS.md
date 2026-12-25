@@ -25,7 +25,7 @@ rooms/<room>/room.json    what belongs together
   "captures": [{ "file": "cap-1.npy", "at": [-14.6, 1.8, 35.3] }],
   "hull": { "axis": [-14.6, 35.3], "profile": [[12.4, 0], [11.7, 2.2], [9.4, 8.5], [7.3, 12], [0.7, 16]] },
   "lamps": [{ "at": [-14.6, 9, 35.3], "size": 0.9 }],
-  "stands": { "copper-1": { "top": 1.05 }, "copper-2": { "top": 0.95 } },
+  "stands": { "copper-2": { "top": 1.3 }, "copper-3": { "top": 1.3 } },
   "beams": [
     { "at": [33.1, 0.4, -9.2], "to": [31.0, 4.0, -7.7], "power": [60, 44, 26], "size": [2.0, 0.1], "spread": 120 },
     { "at": [35.3, 15.0, -14.6], "to": [35.3, 0, -14.6], "power": [200, 190, 170], "cone": 38, "blend": 0.4 }

@@ -366,7 +366,7 @@ def work(w):
             m = n.t.nodes.new("ShaderNodeNormalMap")
             n.link(z.outputs[0], m.inputs["Color"])
             normal = m.outputs[0]
-        n.bsdf(c, metal, rough, normal)
+        n.bsdf(c, metal, rough, normal, alpha=q["base"][3] if q["alpha"] == "BLEND" else None)
         M = np.array(w.get("pose", np.eye(3)), float)
         if M.shape != (3, 3) or np.abs(M @ M.T - np.eye(3)).max() > 1e-3 or np.linalg.det(M) < 0:
             raise SystemExit(f"{w['id']}: the pose is no turn (3x3, rows first)")

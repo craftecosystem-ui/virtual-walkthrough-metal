@@ -1,0 +1,56 @@
+{
+ "house": {
+  "words": [
+   "- **Metal:** brass beaten into pots, old copper, dark bronze gone green, iron behind the fires. **Ground:** polished ochre lime, honey in the bays and paler in the halls; oiled earth.",
+   "- **Shape:** seven round bays a side under half bowls of green bronze scales, pillars made of stacked pots, lamps in upturned bowls. The shaft's fan screens close the inner side, blue with dusk.",
+   "- **Fires:** 58 loose lumps of charcoal on each of the six hearths, ash above, deep red in the gaps and at a few undersides. The far copy keeps only the bed below them.",
+   "- **Halls:** the beaded border of the doors runs round the hall as a narrow band where the vault springs; three niches with a lamp and a vessel on each side.",
+   "- **The maker's trace:** rings of the hammer on the pots, fine marks of the trowel in the lime, smoke only over the hearths.",
+   "- **Seen from:** the two halls and the shaft's gates; along the ring three or four bays at a time, never the end.",
+   "- **Works:** every stand has a work: 45 works on 44 stands proposed in `scenes/rings/proposals.md`, each read at its source; where a source gives no size, the label says so. Plain stand-ins of true size, none hung yet.",
+   "- **Mirrors:** none; polished metal reads three stored views.",
+   "- **Drawn:** at most 44,983 triangles from the heaviest of the measured stands, the near half in full and the far half from `far.glb`.",
+   "- **Joints:** the walls lap the stairs' door lining by 6 cm above and on both sides."
+  ],
+  "weak": [
+   "The lip of the hearth lies right under the hidden lamp: near by it is almost white, and its hammering is coarse beside the fine charcoal.",
+   "The dark patches on the vault above the lamps are shadows of the bowls and look like stains; the vault is the most orange part of the ring.",
+   "The skins have grown from 49 to 97 MB before packing, because the lime has five pictures of its own; the relief of the plain and of the smoked lime is the same file twice and can be loaded once. 27 needle faces remain, nearly all on the mouldings."
+  ]
+ },
+ "market": {
+  "words": [
+   "- **Metal:** steel blued by heat, filed steel, a little brass. **Ground:** cream lime, grey paving with steel strips let in.",
+   "- **Shape:** a lane. Seven open booths a side with roller, awning, counter and drawers; six closed shops between them with bar and lock. The middle booth has no awning and holds the great balance.",
+   "- **The maker's trace:** the colours of heat on the blue, the marks of the file, weights each lighter than the last.",
+   "- **Seen from:** the two halls and the shaft's gates; along the lane four or five fronts at a time, never the end.",
+   "- **Works:** every stand has a work: 43 works on 28 stands proposed in `scenes/rings/proposals.md`, each read at its source; where a source gives no size, the label says so. Plain stand-ins of true size, none hung yet.",
+   "- **Cases:** works lower than 6.3 cm lie on felt in low brass cases. Nine of the fourteen, those with coins, have a frame 43 cm high for one coin shown ten times enlarged behind the real ones, with a thin warm lamp under the front bar. The page draws the works, the enlarged coin and the glass, from `stands[].case` in room.json.",
+   "- **Mirrors:** none; polished metal reads three stored views.",
+   "- **Drawn:** at most 41,357 triangles from the heaviest of the measured stands, the near half in full and the far half from `far.glb`.",
+   "- **Joints:** the walls lap the stairs' door lining by 6 cm above and on both sides."
+  ],
+  "weak": [
+   "The real coins stay tiny; the enlarged one and the near view carry them, and both are the page's work. Close by, the front bar of a tall case crosses the upper edge of the largest coin.",
+   "The gate halls are plain: lime, paving and one stand.",
+   "56 T-joints remain where the rails of the brass cases touch each other, and 8 needles at the door frames."
+  ]
+ },
+ "field": {
+  "words": [
+   "- **Metal:** tin over iron, black waxed iron. **Ground:** red ochre in oil, black honed stone.",
+   "- **Shape:** eight folds a side, like a blade bent to and fro. A line of light stands in each hollow and one runs along the crest of the roof. The two middle folds are plain tin.",
+   "- **The maker's trace:** upright rows of the hammer under the red, the drag of the cloth in the tin.",
+   "- **No glory:** no weapon crossed or raised, no trophy. Works lie on felt, low, before the visitor.",
+   "- **Seen from:** the two halls and the shaft's gates; along the ring two or three ridges at a time, never the end.",
+   "- **Works:** every stand has a work: 49 works on 48 stands proposed in `scenes/rings/proposals.md`, each read at its source; where a source gives no size, the label says so. Plain stand-ins of true size, none hung yet.",
+   "- **Mirrors:** none; polished metal reads three stored views.",
+   "- **Joints:** the walls lap the stairs' door lining by 6 cm above and on both sides."
+  ],
+  "weak": [
+   "In the gate halls the lamp mirrors in the black ceiling as one bright patch, and the ceiling round it stays nearly black.",
+   "Which works stand here is not settled for the arms; 19 stands hold tools and do not depend on it.",
+   "Two swords of 118 and 119 cm do not fit the largest stands; the narrow tin edges look speckled from near by."
+  ]
+ }
+}

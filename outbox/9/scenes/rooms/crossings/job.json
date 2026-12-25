@@ -1,0 +1,108 @@
+{
+ "room": "crossings",
+ "web": true,
+ "samples": 32,
+ "seconds": 200,
+ "exposure": 0.6,
+ "without": [
+  "copper-rail",
+  "bronze-rail",
+  "brass-rail",
+  "thread-rail",
+  "iron-rail",
+  "bidri-rail",
+  "silver-rail",
+  "gold-rail",
+  "rounds"
+ ],
+ "bake": {
+  "samples": 24,
+  "size": 2048
+ },
+ "captures": [
+  {
+   "file": "cap-1.npy",
+   "at": [
+    0.0,
+    1.4,
+    -28.75
+   ],
+   "samples": 12,
+   "wide": 2048
+  },
+  {
+   "file": "cap-2.npy",
+   "at": [
+    28.75,
+    1.4,
+    -0.0
+   ],
+   "samples": 12,
+   "wide": 2048
+  },
+  {
+   "file": "cap-3.npy",
+   "at": [
+    0.0,
+    1.4,
+    28.75
+   ],
+   "samples": 12,
+   "wide": 2048
+  },
+  {
+   "file": "cap-4.npy",
+   "at": [
+    -28.75,
+    1.4,
+    0.0
+   ],
+   "samples": 12,
+   "wide": 2048
+  }
+ ],
+ "shots": [
+  {
+   "name": "down",
+   "eye": [
+    -19.092,
+    1.62,
+    19.092
+   ],
+   "at": [
+    -18.031,
+    -3,
+    18.738
+   ],
+   "fov": 80
+  },
+  {
+   "name": "doorway",
+   "eye": [
+    1.0,
+    1.62,
+    -30.15
+   ],
+   "at": [
+    0.0,
+    1.1,
+    -25.75
+   ],
+   "fov": 80
+  },
+  {
+   "name": "rail",
+   "eye": [
+    19.269,
+    0.95,
+    -19.976
+   ],
+   "at": [
+    18.88,
+    0.62,
+    -18.668
+   ],
+   "fov": 58
+  }
+ ]
+}

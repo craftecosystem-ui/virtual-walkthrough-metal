@@ -15,11 +15,17 @@ From `sources.json` in the archive `copper.zip` of the release `metal-works-1`. 
 - 46a7d32c, Two small vases ornamented with cranes in flight (copper-6): Manggha Museum of Japanese Art and Technology, MSITJM1142/1-2. 3D model: Virtual Museums of Małopolska, CC BY 4.0. [Model](https://sketchfab.com/3d-models/46a7d32cb6a646f6a780a2c585773608), [licence](https://creativecommons.org/licenses/by/4.0/). Changes: lighter, size.
 - 4393d15c, Percolator (copper-9): Pharmacy Museum, Jagiellonian University Medical College in Kraków, KGZ 3896. 3D model: Virtual Museums of Małopolska, CC0 1.0. [Model](https://sketchfab.com/3d-models/4393d15c3ae94fde890cf9a9cff77bcf), [licence](https://creativecommons.org/publicdomain/zero/1.0/). Changes: lighter, size, shine.
 
-Left out of the release, so stand-ins: 00263509, Krishna as a child, dancing (sacred, with an open question: catalogue and model page disagree on the metal); b6b1ea06, Copper coin of Kanishka I (open question on its origin); 42514874, Snuff Bottle with European Figures (size in doubt: the file is 7.0 cm high, the page says 7.4 cm (5 % apart)); 712d1e5c, Cauldron (size in doubt: scaled to 47 cm with the handles, its mouth is 53 cm wide, but the page says 66 cm; 47 cm is probably the height without handles, and the file about a fifth too small).
+From `sources.json` in the archive `copper-3.zip` of the release `metal-works-2`:
 
-## The label of the Krishna
+- eed91621, Axe blade, type Kaka (copper-3): Zentrales Fundarchiv der LWL-Archäologie für Westfalen, Münster. 3D model: LWL-Archaeologie, CC0 1.0. [Model](https://sketchfab.com/3d-models/eed91621eaa84cca8d639a53bb9ddd9a), [licence](https://creativecommons.org/publicdomain/zero/1.0/). Changes: lighter, turned. The label carries the page's size, 10.4 x 3.8 x 1.6 cm; the file is 4.1 cm wide and is not stretched. It needs a holder or lies on its broad side, never on its cutting edge.
+- defb702e, Mess tin (copper-7): Ignacy Łukasiewicz Regional Museum in Gorlice, MRG PTTK, KW nr 523. 3D model: Virtual Museums of Małopolska, CC BY 4.0. [Model](https://sketchfab.com/3d-models/defb702ea131448eb18d8434ad89ab83), [record](https://muzea.malopolska.pl/en/objects-list/4070), [licence](https://creativecommons.org/licenses/by/4.0/). Changes: lighter, size, turned. 12.5 cm high to the rim, 14.0 cm with the ears.
+- 75eaa126, Cauldron (copper-8): Museum of Tarnów Land, MT-E/2307. 3D model: Virtual Museums of Małopolska, CC0 1.0. [Model](https://sketchfab.com/3d-models/75eaa12637f341bea77e9a0697542b47), [record](https://muzea.malopolska.pl/en/objects-list/1442), [licence](https://creativecommons.org/publicdomain/zero/1.0/). Changes: lighter, size. 27 cm high to the rim, 33.9 cm with the ears; its bottom is rounded, so it needs a ring or three low supports.
 
-"Copper according to the museum's catalogue; bronze according to the page of the 3D model."
+## The great vessel in the middle
 
-- [The museum's record](https://cataleg.museuetnologic.bcn.cat/fitxa/comodats_meb/H499225/?lang=en), MEB CF 4668, opened 25 December 2026: "copper (metal)", 50 x 31 x 15 cm, 12th to 14th century, Tamil Nadu.
-- [The page of the 3D model](https://sketchfab.com/3d-models/002635095eb14f929d74333806ab47d2), Giravolt, CC BY 4.0, opened 25 December 2026: "A bronze sculpture of Krishna from Tamil Nadu", 13th to 14th century.
+Its label: "Made for this museum to show how a vessel is raised; not a historical object."
+
+- It is no work of the collection and has no maker, date or place. The size, the shape and the number of rows are ours.
+- Raising is shaping flat sheets of metal into three-dimensional forms by heating and hammering, on an anvil or over shaped stakes of different sizes: Victoria and Albert Museum, "Metalworking techniques", opened 25 December 2026: https://www.vam.ac.uk/articles/metalworking-techniques
+- It goes in repeated courses of hammering and annealing: "Raising (metalworking)", Wikipedia, opened 25 December 2026: https://en.wikipedia.org/wiki/Raising_(metalworking)
+- The four pieces above it (sheet, dish, bowl, pot) and the vessel are a picture of these steps, not a record of one workshop's way.
