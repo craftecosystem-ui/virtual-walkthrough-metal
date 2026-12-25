@@ -68,6 +68,13 @@ class Market(Ring):
                         p = side.put(np.array(.75 + .44 * i), 3.40 - .12 - 2 * h, np.array(.10))
                         self.add(("steel", "brass")[(seven + i) % 2 if q > 0 else 0], self.pan(p, h, math.atan2(f[0], -f[1])), "hung pans", .5)
                         self.add("steel", turned([(.005, 2 * h - .01), (.005, 2 * h + .14)], 4, tuple(p)), "hooks", .3)
+                if y < 2 and (seven + (q > 0)) % 2 and not great:
+                    # bars of iron laid up against the wall
+                    f = side.face(1.0)
+                    m = math.atan2(f[0], -f[1])
+                    for i, (d, h) in enumerate(((.17, 0), (.27, 0), (.37, 0), (.22, .085), (.32, .085), (.27, .17))):
+                        c0 = side.put(np.array(1.30 + .05 * ((i * 3) % 4)), h + .001 * i, np.array(d + .006 * i))
+                        self.add("steel", box(tuple(c0), (1.35, .082, .088), m), "bars", .6)
                 # weights in a row, each half as heavy as the last
                 kind = (seven + (q > 0) + (y > 2)) % 3
                 x, z = .92, .060
@@ -85,7 +92,9 @@ class Market(Ring):
             self.add("steel", swept(back, q, np.linspace(x0 - .1, x1 + .1, 7)), "counter", 1)
         # the wall behind: pigeon holes on the counter's side of the ring, plates and hooks on the other
         if s > 0 or seven % 3 == 1:
-            self.add("holes", swept(back, np.array([(.20, 1.34), (.20, 2.54)]), np.linspace(.40, L - .40, 7)), "pigeon holes", 1)
+            m = swept(back, np.array([(.20, 1.34), (.20, 2.54)]), np.linspace(.40, L - .40, 7))
+            m[2][:] += [.24 * ((seven * 5 + (s < 0) * 2) % 6), .20 * ((seven * 3 + (s < 0)) % 6)]
+            self.add("holes", m, "pigeon holes", 1)
             for y0, y1, d in ((1.28, 1.345, .24), (2.535, 2.61, .24)):
                 self.add("blue", slab(back, .34, L - .34, y0, y1, -.01, d, 7), "pigeon hole rims", .6)
             for x in (.34, L - .40):
@@ -166,7 +175,7 @@ class Market(Ring):
                 f = line.face((i + .5) * w) * ((.004 if q > 0 else -.004) + (.012 if i % 2 else 0))
                 self.add("plate", smooth_grid(E + [f[0], 0, f[1]], np.stack([np.stack([u, np.zeros(5)], -1), np.stack([u, lip], -1)]), c), "awning lip", .7)
         for x in (.12, line.L - .12):
-            a, b = line.put(np.array(x), 2.35, np.array(.03)), line.put(np.array(x), low - .02, np.array(.05 + tip * .85))
+            a, b = line.put(np.array(-.01 if x < 1 else line.L + .01), 2.35, np.array(.05)), line.put(np.array(x), low - .02, np.array(.05 + tip * .85))
             M = relief.tube(np.linspace(a, b, 3), .013, 6)
             I = np.concatenate([M[3][:, [0, 1, 2]], M[3][:, [0, 2, 3]]])
             self.add("steel", (M[0], M[4], M[1], I), "awning stays", .4)

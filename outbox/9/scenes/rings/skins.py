@@ -200,7 +200,7 @@ def house_stand(name):
     H = (-.0008 * np.exp(-(u ** 2 + v ** 2) / .0095 ** 2)).astype(np.float32)
     big, mid, fine = C.read("stain", 1.2, (0, 1), (.4, .7)), C.read("stain", .6, (0, 1), (.2, .5)), C.read("stain", .2, (0, 1), (.6, .1))
     t = big[..., 0] * .4 + mid[..., 1] * .35 + fine[..., 0] * .25
-    c = mix(ramp(t, .2, .8), V(.085, .034, .021), V(.27, .115, .066))
+    c = mix(ramp(t, .2, .8), V(.130, .055, .034), V(.38, .170, .100))
     rub = ramp(mid[..., 0] * .5 + fine[..., 1] * .5, .60, .85) * .55
     c = mix(rub, c, V(.60, .31, .20))
     _, _, m, s, o = metal(C, "brass", H)
@@ -270,7 +270,7 @@ def house_ember(name):
     ash = ramp(H + fine[..., 0] * .012, .020, .036)
     col = mix(ash, V(.016, .012, .010), V(.105, .090, .080))
     hot = np.clip(smooth(.012, .001, gap) + .55 * (who > .62) * smooth(.018, .004, gap) + .10 * fine[..., 1], 0, 1)
-    keep(name, (col.astype(np.float32), np.full(X.shape, .92, np.float32), None, C.grad(gaussian_filter(H, 1.5)), np.ones(X.shape, np.float32)), (w, w), glow=(hot.astype(np.float32), (3.6, .62, .05)))
+    keep(name, (col.astype(np.float32), np.full(X.shape, .92, np.float32), None, C.grad(gaussian_filter(H, 1.5)), np.ones(X.shape, np.float32)), (w, w), glow=(hot.astype(np.float32), (2.9, .86, .06)))
 
 
 @skin("house")

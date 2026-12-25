@@ -86,7 +86,7 @@ class House(Ring):
         else_ = kind == "shell"
         if else_:
             p, q = line.at(c, -.02), line.at(c, 2.4)
-            self.light("shells", "AREA", [p[0], sill + .16, p[1]], 16, (1, .70, .40), [1.3, .10], [q[0], 2.2, q[1]], 160)
+            self.light("shells", "AREA", [p[0], sill + .16, p[1]], 34, (1, .70, .40), [1.3, .10], [q[0], 2.2, q[1]], 160)
         # lamps laid in the hollow of the cornice, out of sight, upon the half bowl
         for x in (-.30, 0, .30):
             p, q = line.at(c + x * line.L, .15), line.at(c + x * line.L * .8, .75)
