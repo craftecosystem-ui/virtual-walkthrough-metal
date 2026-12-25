@@ -44,7 +44,7 @@ def turned(d, r, s, seed, a=0.0):
         h = h + .022 * np.exp(-((x - .36) / .022) ** 2) + .050 * smooth(.99, .86, x) * smooth(.40, .80, x)
         h = h + .017 * np.exp(-((x - .95) / .020) ** 2) - .006 * np.exp(-((x - .80) / .010) ** 2) - .006 * np.exp(-((x - .60) / .008) ** 2)
         line = .00016 * np.sin(TAU * d / .0125) * (x > .40)
-        p = .96 - .55 * np.exp(-((x - .40) / .025) ** 2) - .5 * np.exp(-((x - .80) / .013) ** 2) - .4 * np.exp(-((x - .60) / .012) ** 2)
+        p = .96 - .50 * smooth(.42, .30, x) - .55 * np.exp(-((x - .40) / .025) ** 2) - .5 * np.exp(-((x - .80) / .013) ** 2) - .4 * np.exp(-((x - .60) / .012) ** 2)
         band = smooth(.635, .66, x) * smooth(.935, .90, x)
         lobe = np.sqrt(np.maximum(0, 1 - (leaf / np.maximum(.93 * np.sqrt(np.maximum(0, 1 - np.clip((x - .80) / .125, 0, 1) ** 2.2)), .02)) ** 2))
         h = h + .030 * lobe * band
@@ -88,7 +88,7 @@ def petal(t, kind, w=1536):
     z = .0032 * cloud * .5 + .00022 * mist + .010 * big * .3
     z = z - .014 * inside
     p = .15 + .028 * cloud + .022 * mist + .03 * big + .10 * hand + .30 * hand * smooth(-.8, 2.4, big + .22 * cloud)
-    dirt = .12 + .09 * smooth(.2, 2.2, -cloud) + .03 * mist + .08 * smooth(6, 11, Y) + .16 * smooth(7, 12, Y)
+    dirt = .30 + .09 * smooth(.2, 2.2, -cloud) + .03 * mist + .08 * smooth(6, 11, Y) + .16 * smooth(7, 12, Y)
     edge = np.exp(-(A / .030) ** 2)
     ends = smooth(TIP + .03, TIP - .05, Y)
     z += .013 * ends * np.exp(-((A + .012) / .024) ** 2)
@@ -123,7 +123,7 @@ def petal(t, kind, w=1536):
         on = on & (A > .02) & (np.abs(q) < .96 * end)
         k = np.sqrt(np.maximum(0, 1 - (q / np.maximum(end, .02) / .96) ** 2)) * on
         z += .15 * wide * k + .00012 * np.sin(TAU * X / .013) * on
-        p = np.where(on, .14 + .74 * smooth(.62, .98, k) * (1 - .45 * smooth(3, 10, Y)) + .06 * cloud, p)
+        p = np.where(on, .12 + .52 * smooth(.62, .98, k) * (1 - .45 * smooth(3, 10, Y)) + .06 * cloud, p)
         dirt = np.where(on, dirt * .6 + .7 * smooth(.55, .0, k), dirt)
     rng = np.random.default_rng(kind)
     for i, (cx, cy, r, s) in enumerate(low() + dishes(kind)):
@@ -138,9 +138,9 @@ def petal(t, kind, w=1536):
         on = smooth(r * 1.005, r * .985, d)
         tone = rng.normal(0, .05) - (.10 if rng.random() < .12 else 0)
         z[c] = z[c] * (1 - on) + on * (z[c].mean() + .004 + g + (dx * tilt[0] + dy * tilt[1]) * (s != 2))
-        p[c] = p[c] * (1 - on) + on * np.clip(q + tone + .03 * cloud[c] - .10 * smooth(5, 11, cy), 0, 1)
+        p[c] = p[c] * (1 - on) + on * np.clip(.90 * q + tone + .03 * cloud[c] - .10 * smooth(5, 11, cy), 0, 1)
         dirt[c] = dirt[c] * (1 - on) + (1 - on) * .75 * np.exp(-((d - r) / (.10 * r + .006)) ** 2) + on * .55 * smooth(.55, .1, q)
-    c, r, m = metal(np.clip(p, 0, 1), np.clip(dirt, 0, .92), mix(GROUND[kind], DULL, smooth(TIP - .3, H, Y)))
+    c, r, m = metal(np.clip(p, 0, 1), np.clip(dirt, 0, .92), .52 * mix(GROUND[kind], DULL, smooth(TIP - .3, H, Y)))
     save(ME, f"petal{kind}", c, r + .010 * mist, m, slope(z, px), (W, H), t)
 
 
@@ -207,6 +207,226 @@ def floor(t, n=2048, tile=4.8):
     save(ME, "floor", c, np.clip(.400 - .08 * walk + .025 * cloud + .015 * mist, .26, .60) + .35 * joint, 1, s, (tile, tile), t)
 
 
+def stone(t, n=2048, tile=4.8):
+    """Honey coloured stone in slabs, honed and worn, no mirror."""
+    px = tile / n
+    x = (np.arange(n, dtype=np.float32) + .5) * px
+    X, Y = np.meshgrid(x, x)
+    big, cloud, mist, grain = wrap(n, tile, 4.8, 1, 1.4, 1), wrap(n, tile, 1.6, .2, 1.6, 2), wrap(n, tile, .3, .02, 1.1, 3), wrap(n, tile, .03, .006, .6, 4)
+    g = 1.2
+    row = (Y / g).astype(int)
+    U = X + (row % 2) * g / 2
+    i, j = (U / g).astype(int) % 4, row % 4
+    G = np.random.default_rng(5).standard_normal((4, 4, 3)).astype(np.float32)
+    e = np.minimum(np.abs((U / g + .5) % 1 - .5), np.abs((Y / g + .5) % 1 - .5)) * g
+    joint = smooth(.0042, .0018, e)
+    vein = np.exp(-((np.sin(TAU * (Y / 4.8 * 6 + .35 * big + .16 * cloud) + 1.7 * G[j, i, 0])) / .16) ** 2)
+    c = mix(V(.225, .165, .105), V(.395, .310, .210), np.clip(.5 + .15 * cloud + .12 * big + .09 * grain, 0, 1))
+    c = mix(c, V(.205, .130, .075), .36 * vein * np.clip(.6 + .3 * mist, 0, 1)) * (1 + .10 * G[j, i, 0])[..., None]
+    c = c * (1 - .62 * joint)[..., None]
+    s = slope(-.0022 * joint + .00025 * cloud + .00004 * grain, px, True)
+    save(ME, "floor", c, np.clip(.47 + .04 * cloud + .03 * mist, .36, .62) + .2 * joint, 0, s, (tile, tile), t)
+
+
+def write(text, size, w, h, x, y):
+    from PIL import Image, ImageDraw, ImageFont
+    im = Image.new("L", (w * 2, h * 2))
+    ImageDraw.Draw(im).text((x * 2, y * 2), text, font=ImageFont.load_default(size * 2), fill=255, anchor="mm")
+    return np.asarray(im.resize((w, h), Image.LANCZOS), np.float32)[::-1] / 255
+
+
+def cutin(name, W_, H_, on, t, polish=.86, deep=.0016, extra=0.0, seed=1, cut=None):
+    h, w = on.shape
+    px = W_ / w
+    cloud, mist = noise(h, w, px, .5, .06, 1.3, seed), noise(h, w, px, .08, .006, .9, seed + 1)
+    y = ((np.arange(h) + .5) * px)[:, None]
+    c, r, m = metal(np.clip(polish + .04 * cloud - .30 * on, 0, 1), np.clip(.04 + .88 * on + .05 * smooth(1, 2, -cloud), 0, .92))
+    save(ME, name, c, r + .008 * mist, m, slope(-deep * on + .000018 * np.sin(TAU * y / .0045) + extra, px), (W_, H_), t, **({} if cut is None else {"cut": cut}))
+
+
+def bands(t):
+    """The three makes of the great rings: engraved degrees, turned grooves, pierced work; and the shelf."""
+    W_, H_, w = .96, .16, 1920
+    px = W_ / w
+    h = int(round(H_ / px))
+    X, Y = np.meshgrid((np.arange(w) + .5) * px, (np.arange(h) + .5) * px)
+    line = lambda d, r: smooth(r + px, r - px * .2, np.abs(d))
+
+    def degrees(X, Y, top, long):
+        q = np.zeros_like(X)
+        for step, l, r in ((W_ / 30, long * .42, .0011), (W_ / 6, long * .75, .0015), (W_ / 3, long * 1.5, .0020)):
+            d = (X / step + .5) % 1 - .5
+            q = np.maximum(q, line(d * step, r) * (Y < top) * (Y > top - l))
+        return q
+
+    on = np.zeros_like(X)
+    for y, r in ((.012, .0016), (.018, .0008), (.050, .0012), (.112, .0012), (.148, .0016), (.142, .0008)):
+        on = np.maximum(on, line(Y - y, r))
+    on = np.maximum(on, degrees(X, Y, .142, .030))
+    for k, s in enumerate(("10", "20", "30")):
+        on = np.maximum(on, write(s, 88, w, h, int((k + .5) * w / 3), int(h - .081 / px)))
+        for e in (-1, 1):
+            x0 = (k + .5) * W_ / 3 + e * .098
+            d = np.hypot(X - x0, Y - .081)
+            on = np.maximum(on, np.maximum(line(d - .014, .0010), smooth(.0045, .0035, d)))
+    on = np.maximum(on, ((X / .032).astype(int) % 2 == 0) * smooth(.0235, .0245, Y) * smooth(.0450, .0440, Y) * .9)
+    cutin("degree", W_, H_, on, t, seed=41)
+
+    h2 = int(round(.34 / px))
+    X2, Y2 = np.meshgrid((np.arange(w) + .5) * px, (np.arange(h2) + .5) * px)
+    on = np.zeros_like(X2)
+    for y, r in ((.014, .0018), (.052, .0010), (.288, .0010), (.326, .0018)):
+        on = np.maximum(on, line(Y2 - y, r))
+    on = np.maximum(on, degrees(X2, Y2, .326, .026))
+    on = np.maximum(on, ((X2 / .032).astype(int) % 2 == 0) * smooth(.0195, .0205, Y2) * smooth(.0470, .0460, Y2) * .85)
+    cutin("horizon", W_, .34, on, t, polish=.74, seed=43)
+
+    u = (X / .16) % 1 - .5
+    v = (Y - .080) / .16
+    a = np.hypot(u, v)
+    g = np.arctan2(u, v)
+    star = .33 * (.60 + .40 * np.abs(np.cos(4 * g)) ** .8)
+    hole = np.minimum(star - a, a - .115)
+    small = .062 - np.hypot(np.abs(u) - .5, v)
+    side = .040 - np.hypot(np.abs(u) - .5, np.abs(v) - .245)
+    hole = np.maximum.reduce([hole, small, side]) * .16
+    rim = np.exp(-((hole + .003) / .0016) ** 2) * .5
+    on = np.maximum(rim, np.maximum(line(Y - .012, .0014), line(Y - .148, .0014)))
+    cutin("pierced", W_, H_, on, t, polish=.88, seed=47, cut=smooth(.0008, -.0008, hole))
+
+
+def strokes():
+    """The signs of the twelve parts of the circle, each as lines through points in a box from -1 to 1."""
+    c = lambda x, y, r: [(x + r * math.sin(a), y + r * math.cos(a)) for a in np.linspace(0, TAU, 25)]
+    m = lambda q: [(-x, y) for x, y in q]
+    ram = [(0, -1), (.02, .10), (.18, .74), (.50, .96), (.82, .72), (.74, .34), (.48, .30)]
+    bow = [(-.85, .92), (-.42, .76), (0, .72), (.42, .76), (.85, .92)]
+    claw = [(-.76, .34), (-.50, .70), (0, .84), (.52, .74), (.88, .50)]
+    legs = [[(-.95, .72), (-.80, .84), (-.68, .62), (-.66, .20), (-.66, -.62)], [(-.66, .36), (-.50, .78), (-.30, .78), (-.18, .40), (-.18, -.62)]]
+    wave = lambda y: [(x, y + (.17 if i % 2 else -.17)) for i, x in enumerate(np.linspace(-.92, .92, 7))]
+    fish = [(-.80, .95), (-.44, .52), (-.32, 0), (-.44, -.52), (-.80, -.95)]
+    return [
+        [(1, ram), (1, m(ram))],
+        [(0, c(0, -.36, .54)), (1, [(-.80, .95), (-.60, .50), (-.30, .24), (0, .18), (.30, .24), (.60, .50), (.80, .95)])],
+        [(1, bow), (1, [(x, -y) for x, y in bow]), (0, [(-.34, .76), (-.34, -.76)]), (0, [(.34, .76), (.34, -.76)])],
+        [(0, c(-.50, .30, .26)), (0, c(.50, -.30, .26)), (1, claw), (1, [(-x, -y) for x, y in claw])],
+        [(0, c(-.52, -.30, .26)), (1, [(-.36, -.10), (-.54, .34), (-.38, .80), (0, .96), (.38, .80), (.46, .38), (.24, -.16), (.14, -.62), (.36, -.92), (.70, -.74)])],
+        [(1, legs[0]), (1, legs[1]), (1, [(-.18, .36), (-.02, .78), (.18, .78), (.30, .40), (.30, -.40), (.46, -.80), (.80, -.98)]), (1, [(.30, .26), (.54, .52), (.76, .34), (.70, -.08), (.40, -.52), (.04, -.88)])],
+        [(0, [(-.88, -.72), (.88, -.72)]), (0, [(-.88, -.26), (-.34, -.26)]), (0, [(.88, -.26), (.34, -.26)]), (1, [(-.34, -.26), (-.54, .10), (-.42, .54), (0, .74), (.42, .54), (.54, .10), (.34, -.26)])],
+        [(1, legs[0]), (1, legs[1]), (1, [(-.18, .36), (-.02, .78), (.18, .78), (.30, .40), (.30, -.44), (.44, -.80), (.70, -.76), (.86, -.40)]), (0, [(.62, -.56), (.87, -.36), (.98, -.66)])],
+        [(0, [(-.84, -.84), (.84, .84)]), (0, [(.20, .84), (.84, .84), (.84, .20)]), (0, [(-.66, 0), (0, -.66)])],
+        [(1, [(-.92, .78), (-.70, .66), (-.58, .28), (-.56, -.40)]), (1, [(-.56, .24), (-.40, .70), (-.14, .72), (0, .28), (.02, -.36), (-.10, -.76), (-.38, -.96)]), (0, c(.40, -.32, .36))],
+        [(0, wave(.34)), (0, wave(-.34))],
+        [(1, fish), (1, m(fish)), (0, [(-.74, 0), (.74, 0)])],
+    ]
+
+
+def sign(k, n):
+    from PIL import Image, ImageDraw
+    from parts import way
+    f, r = 4 * n, 4 * n * .055
+    im = Image.new("L", (f, f))
+    d = ImageDraw.Draw(im)
+    for soft, q in strokes()[k]:
+        q = way(q, 8) if soft else np.array(q, float)
+        e = [(f / 2 * (1 + x * .86), f / 2 * (1 - y * .86)) for x, y in q]
+        d.line(e, fill=255, width=int(2 * r))
+        for x, y in e:
+            d.ellipse([x - r, y - r, x + r, y + r], fill=255)
+    return np.asarray(im.resize((n, n), Image.LANCZOS), np.float32)[::-1] / 255
+
+
+def degrees(t):
+    """The broad bands of the great sphere: a whole circle in four rows of three signs, each sign with its figures 10, 20 and 30."""
+    W_, H_, w = 3.84, .30, 4096
+    px = W_ / w
+    h = int(round(H_ / px))
+    X, Y = np.meshgrid((np.arange(w) + .5) * px, (np.arange(h) + .5) * px)
+    part = 1.28
+    line = lambda d, r: smooth(r + px * .6, r - px * .6, np.abs(d))
+    on = np.zeros_like(X)
+    for y, r in ((.016, .0024), (.062, .0014), (.238, .0014), (.284, .0024)):
+        on = np.maximum(on, line(Y - y, r))
+    for step, l, r in ((part / 30, .020, .0014), (part / 6, .036, .0022)):
+        d = (X / step + .5) % 1 - .5
+        on = np.maximum(on, line(d * step, r) * (Y < .284) * (Y > .284 - l))
+    on = np.maximum(on, ((X / (part / 30)).astype(int) % 2 == 0) * smooth(.0215, .0225, Y) * smooth(.0565, .0555, Y))
+    field = smooth(.0632, .0645, Y) * smooth(.2368, .2355, Y)
+    rows, n = [], int(round(.118 / px / 2)) * 2
+    for row in range(4):
+        high = np.zeros_like(X)
+        for k in range(3):
+            x0 = k * part
+            for s, a in (("10", 10), ("20", 20)):
+                high = np.maximum(high, write(s, 112, w, h, int((x0 + a / 30 * part) / px), int(h - .150 / px)))
+            high = np.maximum(high, write("30", 112, w, h, int((x0 + 28.2 / 30 * part) / px), int(h - .150 / px)))
+            i, j = int((x0 + part / 2) / px) - n // 2, int(.150 / px) - n // 2
+            high[j:j + n, i:i + n] = np.maximum(high[j:j + n, i:i + n], sign(row * 3 + k, n))
+            for c, r0 in ((part / 2, .078), (part / 6, 0), (24.2 / 30 * part, 0)):
+                x = X - x0 - c
+                d, a = np.hypot(x, Y - .150), np.arctan2(x, Y - .150)
+                if r0:
+                    high = np.maximum(high, line(d - r0, .0022))
+                else:
+                    star = .034 * (.36 + .64 * (np.abs((a / TAU * 8) % 1 * 2 - 1)) ** 1.6)
+                    high = np.maximum(high, smooth(.0012, -.0012, d - star))
+        rows.append(high)
+    high, on, field = np.concatenate(rows), np.tile(on, (4, 1)), np.tile(field, (4, 1))
+    cloud, mist = noise(4 * h, w, px, .5, .06, 1.3, 61), noise(4 * h, w, px, .08, .006, .9, 62)
+    p = np.clip(.90 - .44 * field * (1 - high) - .30 * on * (1 - field) + .04 * cloud, 0, 1)
+    dirt = np.clip(.04 + .24 * field * (1 - high) + .86 * on * (1 - field) + .06 * smooth(1, 2, -cloud), 0, .92)
+    c, r, m = metal(p, dirt)
+    save(ME, "degrees", c, r + .008 * mist, m, slope(.0034 * high * field - .0016 * on * (1 - field), px), (W_, 4 * H_), t)
+
+
+def ticks(t):
+    """A band of fine lines and stars, without figures, for the small rings round the poles."""
+    W_, H_, w = .96, .16, 1280
+    px = W_ / w
+    h = int(round(H_ / px))
+    X, Y = np.meshgrid((np.arange(w) + .5) * px, (np.arange(h) + .5) * px)
+    line = lambda d, r: smooth(r + px, r - px * .2, np.abs(d))
+    on = np.zeros_like(X)
+    for y, r in ((.012, .0016), (.044, .0010), (.148, .0016)):
+        on = np.maximum(on, line(Y - y, r))
+    on = np.maximum(on, line(((X / .032 + .5) % 1 - .5) * .032, .0012) * (Y > .012) * (Y < .044))
+    x = (X / .16) % 1 * .16 - .08
+    d, a = np.hypot(x, Y - .096), np.arctan2(x, Y - .096)
+    on = np.maximum(on, smooth(.0012, -.0012, d - .040 * (.36 + .64 * np.abs((a / TAU * 8) % 1 * 2 - 1) ** 1.6)))
+    cutin("ticks", W_, H_, on, t, seed=49)
+
+
+def discs(t, n=1024, S=.6):
+    """Behind each work: a plate of deep green patina with fine circles, and on its back the pierced star net."""
+    px = S / n
+    x = (np.arange(n, dtype=np.float32) + .5) * px - S / 2
+    X, Y = np.meshgrid(x, x)
+    d, a = np.hypot(X, Y) / (S / 2), np.arctan2(X, Y)
+    cloud, mist = noise(n, n, px, .5, .05, 1.4, 51), noise(n, n, px, .08, .006, .9, 52)
+    c = mix(V(.0085, .030, .023), V(.020, .062, .046), np.clip(.45 + .22 * cloud + .10 * mist, 0, 1))
+    save(ME, "green", c, .66 + .05 * mist, 0, slope(.00012 * cloud, px, False), (S, S), t)
+    line = np.zeros_like(d)
+    for r, w in ((.95, .0045), (.86, .0025), (.62, .0018), (.38, .0018)):
+        line = np.maximum(line, smooth(w * 1.5, w * .7, np.abs(d - r)))
+    tick = np.abs((a / TAU * 72) % 1 - .5) * TAU / 72 * d
+    line = np.maximum(line, smooth(.0040, .0020, tick) * (d > .87) * (d < .945))
+    line = line * .75
+    save(ME, "patina", mix(c, GOLD * .75, line), .66 + .05 * mist - .30 * line, line, slope(.00012 * cloud + .0003 * line, px), (S, S), t)
+    body_ = np.zeros_like(d)
+    for r, w in ((.94, .060), (.60, .030), (.20, .060)):
+        body_ = np.maximum(body_, smooth(w * .5 + .006, w * .5 - .004, np.abs(d - r)))
+    off = np.hypot(X, Y - .072) / (S / 2)
+    body_ = np.maximum(body_, smooth(.024, .012, np.abs(off - .50)) * (d < .93))
+    for k in range(12):
+        t0 = k * TAU / 12 + .13
+        bend = t0 + .55 * (d - .60) * (1 if k % 2 else -1)
+        e = np.abs((a - bend + math.pi) % TAU - math.pi) * d
+        wide = np.interp(d, [.58, .66, .88], [.055, .034, .0]) if k % 3 else np.interp(d, [.20, .30, .58], [.050, .030, .020])
+        body_ = np.maximum(body_, smooth(.006, -.004, e - wide) * ((d > .59) & (d < .87) if k % 3 else (d > .20) & (d < .92)))
+    c, r, m = metal(np.clip(.80 + .05 * cloud, 0, 1), np.full_like(d, .06))
+    save(ME, "starnet", mix(V(.010, .034, .026), c, body_), .66 + (r - .66) * body_, body_ * m, slope(.0035 * body_, px), (S, S), t)
+
+
 def body(p, z, px, cloud, mist, dirt):
     c, r, m = metal(np.clip(p, 0, 1), np.clip(dirt, 0, .9))
     return c, r + .012 * mist, m, slope(z + .00005 * mist, px, True)
@@ -244,7 +464,7 @@ def tiles(t):
     px = S / n
     cloud, mist = wrap(n, S, .6, .08, 1.4, 31), wrap(n, S, .1, .006, .8, 32)
     Y = np.meshgrid(np.arange(n) * px, np.arange(n) * px)[1].astype(np.float32)
-    save(ME, "bright", *body(.90 + .04 * cloud - .08 * smooth(1.2, 2.2, -cloud), .000022 * np.sin(TAU * Y / .0050), px, cloud, mist * .6, .03 + .10 * smooth(1, 2, -cloud)), (S, S), t)
+    save(ME, "bright", *body(.90 + .04 * cloud - .08 * smooth(1.2, 2.2, -cloud), .000005 * np.sin(TAU * Y / .0050), px, cloud, mist * .6, .03 + .10 * smooth(1, 2, -cloud)), (S, S), t)
     save(ME, "inlay", *body(.80 + .10 * cloud, .00002 * mist, px, cloud, mist, .05), (S, S), t)
 
 
@@ -271,12 +491,12 @@ def fence(t, w=768):
     c, r, k = metal(np.clip(.26 + .60 * near + .05 * mist, 0, 1), .22 * (1 - near))
     save(ME, "fence", c, r, k, slope(z, px), (Wd, Hg), t, cut=smooth(.0012, -.0012, hole))
     flat(ME, "lampglow", (1, .86, .66), t, glow=(34, 28, 20))
-    flat(ME, "channel", (1, .78, .50), t, glow=(2.6, 2.1, 1.4))
+    flat(ME, "channel", (1, .78, .50), t, glow=(1.6, 1.4, 1.1))
 
 
 if __name__ == "__main__":
     t = table(ME)
     z = time.time()
-    for what in sys.argv[1:] or ["petal0", "petal1", "petal2", "petal3", "cap", "floor", "tiles", "fence"]:
+    for what in sys.argv[1:] or ["petal0", "petal1", "petal2", "petal3", "cap", "stone", "bands", "degrees", "ticks", "discs", "tiles", "fence"]:
         petal(t, int(what[-1])) if what.startswith("petal") else globals()[what](t)
     print(round(time.time() - z, 1), "s")

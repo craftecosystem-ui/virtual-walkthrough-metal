@@ -25,22 +25,22 @@
  },
  "totals": {
   "far": {
-   "works": 122,
-   "triangles": 503297,
-   "bytes": 25914236,
-   "pictureMemoryMB": 365.1
+   "works": 124,
+   "triangles": 613426,
+   "bytes": 28064536,
+   "pictureMemoryMB": 370.2
   },
   "near": {
-   "works": 122,
-   "triangles": 5154680,
-   "bytes": 271423728,
-   "pictureMemoryMB": 5808.2
+   "works": 124,
+   "triangles": 5512867,
+   "bytes": 281915548,
+   "pictureMemoryMB": 5888.3
   },
   "full": {
-   "works": 122,
-   "triangles": 33269675,
-   "bytes": 997835828,
-   "pictureMemoryMB": 20797.4
+   "works": 124,
+   "triangles": 34336087,
+   "bytes": 1023845272,
+   "pictureMemoryMB": 21513.6
   }
  },
  "works": [
@@ -1795,9 +1795,9 @@
    "room": "brass",
    "spot": 1,
    "where": "middle",
-   "height": 1.343,
-   "width": 0.6322,
-   "depth": 0.6321,
+   "height": 1.342266,
+   "width": 0.631541,
+   "depth": 0.631869,
    "sizeAsStated": "width 56 cm, height 133,5 cm, diameter 39,3 cm (kuli)",
    "sizeFrom": "the file has its true size, checked against the text",
    "sacred": false,
@@ -1825,33 +1825,27 @@
    "files": {
     "far": {
      "file": "web/pieces/e78b31c8.far.glb",
-     "triangles": 3988,
-     "bytes": 211592,
-     "pictureMemoryMB": 3,
+     "triangles": 16029,
+     "bytes": 383324,
+     "pictureMemoryMB": 2.7,
      "pictures": {
       "colour": [
        "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
       ],
       "relief": [
        "512x512"
       ]
      },
-     "movedMm": 4.89
+     "movedMm": null
     },
     "near": {
      "file": "web/pieces/e78b31c8.glb",
      "triangles": 33999,
      "bytes": 2076700,
-     "pictureMemoryMB": 48,
+     "pictureMemoryMB": 42.7,
      "pictures": {
       "colour": [
        "2048x2048"
-      ],
-      "shade, roughness, metalness": [
-       "1024x1024"
       ],
       "relief": [
        "2048x2048"
@@ -1902,9 +1896,9 @@
    "room": "brass",
    "spot": 2,
    "where": "around",
-   "height": 0.0203,
-   "width": 0.0293,
-   "depth": 0.0286,
+   "height": 0.020247,
+   "width": 0.029291,
+   "depth": 0.028568,
    "sizeAsStated": "width 2 cm (shield), length 3 cm (shield)",
    "sizeFrom": "the file must be scaled to the size in the text",
    "sacred": false,
@@ -2003,9 +1997,9 @@
    "room": "brass",
    "spot": 3,
    "where": "around",
-   "height": 0.082,
+   "height": 0.082022,
    "width": 0.3779,
-   "depth": 0.2901,
+   "depth": 0.290111,
    "sizeAsStated": "height 19 cm, length 37 cm, diameter 8 cm",
    "sizeFrom": "scaled by one factor to the page's 37 x 19 x 8 cm; in the file 36.6 cm along the trumpet, 18.5 cm high, bell 8.2 cm",
    "sacred": false,
@@ -2034,7 +2028,7 @@
     "far": {
      "file": "web/pieces/bf101cec.far.glb",
      "triangles": 2400,
-     "bytes": 112624,
+     "bytes": 112748,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -2052,7 +2046,7 @@
     "near": {
      "file": "web/pieces/bf101cec.glb",
      "triangles": 60000,
-     "bytes": 1850948,
+     "bytes": 1851076,
      "pictureMemoryMB": 48,
      "pictures": {
       "colour": [
@@ -2070,7 +2064,7 @@
     "full": {
      "file": "web/pieces/bf101cec.full.glb",
      "triangles": 284830,
-     "bytes": 6894444,
+     "bytes": 6894572,
      "pictureMemoryMB": 192,
      "pictures": {
       "colour": [
@@ -2107,9 +2101,9 @@
    "room": "brass",
    "spot": 4,
    "where": "around",
-   "height": 0.3087,
-   "width": 0.25,
-   "depth": 0.0303,
+   "height": 0.308694,
+   "width": 0.249983,
+   "depth": 0.030335,
    "sizeAsStated": "diameter 25 cm, thickness 3 cm",
    "sizeFrom": "scaled by one factor, 0.4959, to the measures of the page: 25 cm disc across, 3 cm thickness",
    "sacred": false,
@@ -2199,45 +2193,45 @@
    }
   },
   {
-   "id": "385fa9f0",
-   "model": "385fa9f09a064c8b8d81e5085e2d76f4",
-   "title": "Gregorian reflecting telescope",
+   "id": "0005df57",
+   "model": "0005df571e71437991594d0affec9c2b",
+   "title": "Spectroscope",
    "titleAsGiven": null,
    "room": "brass",
    "spot": 5,
    "where": "around",
-   "height": 0.6814,
-   "width": 0.5977,
-   "depth": 0.5208,
-   "sizeAsStated": "height 47 cm, length 74 cm (tubus)",
-   "sizeFrom": "the file must be scaled to the size in the text",
+   "height": 0.330587,
+   "width": 0.498314,
+   "depth": 0.263916,
+   "sizeAsStated": "height 51 cm, width 26,5 cm, depth 33 cm",
+   "sizeFrom": "scaled by one factor, 0.772, to the measures of the page: 51 cm length of the tube, 33 cm height, 26.5 cm across the feet",
    "sacred": false,
    "weapon": false,
-   "rest": "stands by itself",
+   "rest": "stands by itself on three feet",
    "below": 0,
-   "licence": "CC0 1.0",
-   "licenceLink": "http://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "on the model's own record",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": null,
    "author": "Virtual Museums of Małopolska",
    "holder": "Jagiellonian University Museum, Collegium Maius",
-   "number": "4044; 42/V",
-   "link": "https://sketchfab.com/3d-models/385fa9f09a064c8b8d81e5085e2d76f4",
-   "record": "https://muzea.malopolska.pl/en/objects-list/2778",
-   "date": "2nd half of the 18th century",
-   "place": "London, United Kingdom",
+   "number": "16987; 2110/V",
+   "link": "https://sketchfab.com/3d-models/0005df571e71437991594d0affec9c2b",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2769",
+   "date": "1st half of the 20th century",
+   "place": "Germany",
    "material": "brass; glass; iron",
-   "unknown": [],
-   "note": "Read in centimetres the file gives a tube of 65 cm; the record says 74 cm, and that was used.",
-   "faults": "the inside of the tube is dark",
-   "mark": 5,
-   "source": "models/sketchfab/385fa9f09a064c8b8d81e5085e2d76f4.gltf.zip",
-   "onDisk": true,
-   "sourceTriangles": 220952,
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
    "files": {
     "far": {
-     "file": "web/pieces/385fa9f0.far.glb",
+     "file": "web/pieces/0005df57.far.glb",
      "triangles": 2400,
-     "bytes": 167676,
+     "bytes": 203228,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -2250,12 +2244,12 @@
        "512x512"
       ]
      },
-     "movedMm": 1.66
+     "movedMm": null
     },
     "near": {
-     "file": "web/pieces/385fa9f0.glb",
-     "triangles": 33999,
-     "bytes": 1688000,
+     "file": "web/pieces/0005df57.glb",
+     "triangles": 90000,
+     "bytes": 2263088,
      "pictureMemoryMB": 48,
      "pictures": {
       "colour": [
@@ -2268,80 +2262,72 @@
        "2048x2048"
       ]
      },
-     "movedMm": 0.44
+     "movedMm": null
     },
     "full": {
-     "file": "web/pieces/385fa9f0.full.glb",
-     "triangles": 220952,
-     "bytes": 5178576,
-     "pictureMemoryMB": 180.1,
+     "file": "web/pieces/0005df57.full.glb",
+     "triangles": 184506,
+     "bytes": 5037832,
+     "pictureMemoryMB": 287.9,
      "pictures": {
       "colour": [
-       "4096x4096"
+       "3620x3620",
+       "3620x3620"
       ],
       "shade, roughness, metalness": [
-       "1364x1364"
+       "1448x1448",
+       "1448x1448"
       ],
       "relief": [
-       "4096x4096"
+       "3620x3620",
+       "3620x3620"
       ]
      },
      "movedMm": null
     }
    },
-   "made": {
-    "turn": [
-     [
-      "y",
-      -50
-     ]
-    ],
-    "scale": 0.01134,
-    "estimated": null,
-    "normals": "the source's own",
-    "notes": []
-   }
+   "made": null
   },
   {
-   "id": "4b8e1759",
-   "model": "4b8e17593bd5457aaa958a85c1e5440d",
-   "title": "Astronomical quintant",
+   "id": "f9f8bec9",
+   "model": "f9f8bec9b937489ea9d1c64c485b3470",
+   "title": "Magnetic theodolite",
    "titleAsGiven": null,
    "room": "brass",
    "spot": 6,
    "where": "around",
-   "height": 0.3955,
-   "width": 0.2917,
-   "depth": 0.3183,
-   "sizeAsStated": "height 45 cm, width 45 cm, depth 32 cm",
-   "sizeFrom": "the file must be scaled to the size in the text",
+   "height": 0.286647,
+   "width": 0.317155,
+   "depth": 0.224807,
+   "sizeAsStated": "height 28 cm, width 32 cm, depth 23 cm",
+   "sizeFrom": "scaled by one factor, 0.5925, to the measures of the page: 32 cm width along the bar, 28 cm height, 23 cm depth",
    "sacred": false,
    "weapon": false,
-   "rest": "stands by itself",
+   "rest": "stands by itself on three screws",
    "below": 0,
    "licence": "CC BY 4.0",
-   "licenceLink": "http://creativecommons.org/licenses/by/4.0/",
-   "licenceRead": "on the model's own record",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": null,
    "author": "Virtual Museums of Małopolska",
    "holder": "Jagiellonian University Museum, Collegium Maius",
-   "number": "4103; 103/V",
-   "link": "https://sketchfab.com/3d-models/4b8e17593bd5457aaa958a85c1e5440d",
-   "record": "https://muzea.malopolska.pl/en/objects-list/2779",
-   "date": "1st half of the 19th century",
-   "place": "Munich, Germany",
-   "material": "brass; glass; iron",
-   "unknown": [],
+   "number": "16668; 1964/V",
+   "link": "https://sketchfab.com/3d-models/f9f8bec9b937489ea9d1c64c485b3470",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2750",
+   "date": "1874",
+   "place": "Göttingen, Germany",
+   "material": "brass; glass",
+   "unknown": null,
    "note": null,
-   "faults": "the glass parts are clear sheets",
-   "mark": 5,
-   "source": "models/sketchfab/4b8e17593bd5457aaa958a85c1e5440d.gltf.zip",
-   "onDisk": true,
-   "sourceTriangles": 263174,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
    "files": {
     "far": {
-     "file": "web/pieces/4b8e1759.far.glb",
-     "triangles": 5000,
-     "bytes": 269028,
+     "file": "web/pieces/f9f8bec9.far.glb",
+     "triangles": 29978,
+     "bytes": 625640,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -2354,12 +2340,12 @@
        "512x512"
       ]
      },
-     "movedMm": 0.7
+     "movedMm": null
     },
     "near": {
-     "file": "web/pieces/4b8e1759.glb",
-     "triangles": 39800,
-     "bytes": 1894760,
+     "file": "web/pieces/f9f8bec9.glb",
+     "triangles": 99994,
+     "bytes": 2883748,
      "pictureMemoryMB": 48,
      "pictures": {
       "colour": [
@@ -2372,39 +2358,43 @@
        "2048x2048"
       ]
      },
-     "movedMm": 0.14
+     "movedMm": null
     },
     "full": {
-     "file": "web/pieces/4b8e1759.full.glb",
-     "triangles": 263174,
-     "bytes": 5489532,
-     "pictureMemoryMB": 192,
+     "file": "web/pieces/f9f8bec9.full.glb",
+     "triangles": 522230,
+     "bytes": 7380548,
+     "pictureMemoryMB": 544.4,
      "pictures": {
       "colour": [
-       "4096x4096"
+       "2928x2928",
+       "2928x2928",
+       "2928x2928",
+       "2924x2924",
+       "2928x2928",
+       "2928x2928"
       ],
       "shade, roughness, metalness": [
-       "2048x2048"
+       "836x836",
+       "836x836",
+       "836x836",
+       "836x836",
+       "836x836",
+       "836x836"
       ],
       "relief": [
-       "4096x4096"
+       "2928x2928",
+       "2928x2928",
+       "2928x2928",
+       "2924x2924",
+       "2928x2928",
+       "2928x2928"
       ]
      },
      "movedMm": null
     }
    },
-   "made": {
-    "turn": [
-     [
-      "y",
-      180
-     ]
-    ],
-    "scale": 0.4951,
-    "estimated": null,
-    "normals": "the source's own",
-    "notes": []
-   }
+   "made": null
   },
   {
    "id": "si-c7c58",
@@ -2414,9 +2404,9 @@
    "room": "brass",
    "spot": 7,
    "where": "around",
-   "height": 0.6642,
-   "width": 0.2657,
-   "depth": 0.122,
+   "height": 0.664235,
+   "width": 0.265657,
+   "depth": 0.121953,
    "sizeAsStated": "68 x 13 x 35 cm assembled; body 56 x 22.5 x 12 cm",
    "sizeFrom": "scaled by one factor, 0.0254, to the measures of the page: 68 cm height, assembled, 12.07 cm thickness of the body",
    "sacred": false,
@@ -2524,9 +2514,9 @@
    "room": "brass",
    "spot": 8,
    "where": "around",
-   "height": 0.12,
-   "width": 0.1357,
-   "depth": 0.0326,
+   "height": 0.119993,
+   "width": 0.135716,
+   "depth": 0.032555,
    "sizeAsStated": "height 12 cm, width 6 cm",
    "sizeFrom": "scaled to the height given in the text",
    "sacred": false,
@@ -2635,9 +2625,9 @@
    "room": "brass",
    "spot": 9,
    "where": "around",
-   "height": 0.0669,
+   "height": 0.066941,
    "width": 0.21,
-   "depth": 0.0619,
+   "depth": 0.061865,
    "sizeAsStated": "Länge / Length: 21,0 cm; Breite / Width: 6,7 cm",
    "sizeFrom": "scaled to the length given in the text",
    "sacred": false,
@@ -2669,13 +2659,10 @@
      "file": "web/pieces/36abcaca.far.glb",
      "triangles": 2398,
      "bytes": 117580,
-     "pictureMemoryMB": 3,
+     "pictureMemoryMB": 2.7,
      "pictures": {
       "colour": [
        "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
       ],
       "relief": [
        "512x512"
@@ -2687,13 +2674,10 @@
      "file": "web/pieces/36abcaca.glb",
      "triangles": 89796,
      "bytes": 2607376,
-     "pictureMemoryMB": 48,
+     "pictureMemoryMB": 42.7,
      "pictures": {
       "colour": [
        "2048x2048"
-      ],
-      "shade, roughness, metalness": [
-       "1024x1024"
       ],
       "relief": [
        "2048x2048"
@@ -2705,13 +2689,10 @@
      "file": "web/pieces/36abcaca.full.glb",
      "triangles": 499516,
      "bytes": 7585276,
-     "pictureMemoryMB": 106.7,
+     "pictureMemoryMB": 85.3,
      "pictures": {
       "colour": [
        "4096x4096"
-      ],
-      "shade, roughness, metalness": [
-       "2048x2048"
       ]
      },
      "movedMm": null
@@ -2731,6 +2712,228 @@
      "near: with its own layout 104324 triangles"
     ]
    }
+  },
+  {
+   "id": "6e008199",
+   "model": "6e008199f3054f9fa4230d8e9a52d70a",
+   "title": "Textile printing block",
+   "titleAsGiven": "Textile printing block",
+   "room": "brass",
+   "spot": 10,
+   "where": "around",
+   "height": 0.224357,
+   "width": 0.218743,
+   "depth": 0.041219,
+   "sizeAsStated": "width 22 cm, length 20 cm, thickness 5 cm",
+   "sizeFrom": "the file has no scale; one factor between the two sides of the page",
+   "sacred": false,
+   "weapon": false,
+   "rest": "needs a holder: a ledge below and a rest behind",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Tatra Museum in Zakopane",
+   "number": "E/1181/MT",
+   "link": "https://sketchfab.com/3d-models/6e008199f3054f9fa4230d8e9a52d70a",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1796",
+   "date": "19th century",
+   "place": "From the dye shop of Ferdinand König, Chochołów",
+   "material": "Wood (sycamore and spruce), brass",
+   "unknown": null,
+   "note": "The board is nearly square in the file, 1.03 to 1, and 1.10 to 1 on the page, so no one factor meets both within 3 %. The file is 21.9 x 22.4 cm over the skewed corners, 21.3 x 20.7 cm by its mean sides, and 4.1 cm thick. Nothing was stretched. Open question.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/6e008199.far.glb",
+     "triangles": 65110,
+     "bytes": 1302256,
+     "pictureMemoryMB": 2.7,
+     "pictures": {
+      "colour": [
+       "512x512"
+      ],
+      "relief": [
+       "512x512"
+      ]
+     },
+     "movedMm": null
+    },
+    "near": {
+     "file": "web/pieces/6e008199.glb",
+     "triangles": 151992,
+     "bytes": 5852524,
+     "pictureMemoryMB": 42.7,
+     "pictures": {
+      "colour": [
+       "1960x1960",
+       "344x344",
+       "344x344",
+       "344x344"
+      ],
+      "relief": [
+       "1960x1960",
+       "344x344",
+       "344x344",
+       "344x344"
+      ]
+     },
+     "movedMm": null
+    },
+    "full": {
+     "file": "web/pieces/6e008199.full.glb",
+     "triangles": 450414,
+     "bytes": 9659380,
+     "pictureMemoryMB": 85.4,
+     "pictures": {
+      "colour": [
+       "3920x3920",
+       "684x684",
+       "692x692",
+       "692x692"
+      ]
+     },
+     "movedMm": null
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "999d8e92",
+   "model": "999d8e9275d4404ab956e39ce57716a0",
+   "title": "Set of nested weights",
+   "titleAsGiven": "Set of nested weights",
+   "room": "brass",
+   "spot": 11,
+   "where": "around",
+   "height": 0.061973,
+   "width": 0.055134,
+   "depth": 0.051957,
+   "sizeAsStated": "height 6,2 cm",
+   "sizeFrom": "scaled by one factor to the one number of the page, taken as the height with the two bears",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself on its flat foot",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Pharmacy Museum, Jagiellonian University Medical College in Kraków",
+   "number": "KGZ 3918",
+   "link": "https://sketchfab.com/3d-models/999d8e9275d4404ab956e39ce57716a0",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1955",
+   "date": "18th century",
+   "place": null,
+   "material": "Brass",
+   "unknown": null,
+   "note": "The scan shows the closed set; the five weights inside are not modelled.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/999d8e92.far.glb",
+     "triangles": 8000,
+     "bytes": 284024,
+     "pictureMemoryMB": 3,
+     "pictures": {
+      "colour": [
+       "512x512"
+      ],
+      "shade, roughness, metalness": [
+       "256x256"
+      ],
+      "relief": [
+       "512x512"
+      ]
+     },
+     "movedMm": null
+    },
+    "near": {
+     "file": "web/pieces/999d8e92.glb",
+     "triangles": 90000,
+     "bytes": 3075092,
+     "pictureMemoryMB": 48,
+     "pictures": {
+      "colour": [
+       "2048x2048"
+      ],
+      "shade, roughness, metalness": [
+       "1024x1024"
+      ],
+      "relief": [
+       "2048x2048"
+      ]
+     },
+     "movedMm": null
+    },
+    "full": {
+     "file": "web/pieces/999d8e92.full.glb",
+     "triangles": 393388,
+     "bytes": 14599664,
+     "pictureMemoryMB": 192,
+     "pictures": {
+      "colour": [
+       "4096x4096"
+      ],
+      "shade, roughness, metalness": [
+       "2048x2048"
+      ],
+      "relief": [
+       "4096x4096"
+      ]
+     },
+     "movedMm": null
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "6e008199-flower",
+   "model": null,
+   "title": "One flower of the printing block, for its enlargement only; not a work",
+   "titleAsGiven": null,
+   "room": "brass",
+   "spot": 110,
+   "where": "enlargement",
+   "height": 0.029984,
+   "width": 0.029984,
+   "depth": 0.005882,
+   "sizeAsStated": null,
+   "sizeFrom": null,
+   "sacred": false,
+   "weapon": false,
+   "rest": null,
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Tatra Museum in Zakopane",
+   "number": "E/1181/MT",
+   "link": "https://sketchfab.com/3d-models/6e008199f3054f9fa4230d8e9a52d70a",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1796",
+   "date": "19th century",
+   "place": "From the dye shop of Ferdinand König, Chochołów",
+   "material": "Wood (sycamore and spruce), brass",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": null,
+   "made": null,
+   "part_of": "6e008199"
   },
   {
    "id": "8aed0978",

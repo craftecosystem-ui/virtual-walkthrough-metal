@@ -1,5 +1,6 @@
 import sys
-sys.path.insert(0, "D:/agent/work/metal/design/bell/outside")
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from look import *
 opts = {
  "a": {"house": 4, "field": 70, "body": -34, "lamp": 18, "market": -76, "voice": -72, "sky": -68},

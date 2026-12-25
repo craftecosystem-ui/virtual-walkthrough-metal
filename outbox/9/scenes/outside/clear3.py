@@ -1,5 +1,6 @@
 import sys
-sys.path.insert(0, "D:/agent/work/metal/design/bell/outside")
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import clear
 from clear import *
 

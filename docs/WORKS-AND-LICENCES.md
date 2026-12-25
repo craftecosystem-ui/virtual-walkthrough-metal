@@ -1,0 +1,91 @@
+# Works and licences
+
+The museum shows scans of real works. Only two licences are used: **CC0 1.0** and **CC BY 4.0**. Every licence was read on the
+model's own record before the file was taken.
+
+The list with sizes, holders, numbers, links and what is not known is
+[`works.json`](../outbox/9/design/works.json), readable as [`works.md`](../outbox/9/design/works.md). The credit as shown
+beside a work stands in the `sources.md` of its room.
+
+## How many
+
+Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no works and are not counted.
+
+<!-- works:count -->
+
+| Room | Works | CC0 1.0 | CC BY 4.0 | Sacred |
+|---|---:|---:|---:|---:|
+| Copper Bell | 8 | 5 | 3 | 0 |
+| Bronze Bell | 9 | 9 | 0 | 2 |
+| Brass Bell | 11 | 6 | 5 | 0 |
+| Thread Bell | 9 | 5 | 4 | 3 |
+| Iron Bell | 9 | 7 | 2 | 0 |
+| Bidri Bell | 9 | 9 | 0 | 0 |
+| Silver Bell | 9 | 7 | 2 | 0 |
+| Gold Bell | 11 | 5 | 6 | 0 |
+| Lamp | 36 | 30 | 6 | 26 |
+| The Dancer, crown | 13 | 12 | 1 | 6 |
+| **All** | **124** | **95** | **29** | **37** |
+
+<!-- /works:count -->
+
+The list covers the first part of the museum: the eight bells, the ring of lamps and the crown. Works for the Fire and the
+other six rings are chosen with their rooms and come into this list with them.
+
+## What CC BY 4.0 asks for
+
+Name the author, link the licence, say what was changed. These are the works under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/):
+
+<!-- works:by -->
+
+| Where | Work | Author of the scan | Holder |
+|---|---|---|---|
+| Copper Bell | [Jagiellonian Globe](https://sketchfab.com/3d-models/55a10e6015af4447a66f34b272d4bf1a) | Virtual Museums of Małopolska | Jagiellonian University Museum, Collegium Maius |
+| Copper Bell | [Two small vases ornamented with cranes in flight](https://sketchfab.com/3d-models/46a7d32cb6a646f6a780a2c585773608) | Virtual Museums of Małopolska | Manggha Museum of Japanese Art and Technology |
+| Copper Bell | [Mess tin (Menazhka)](https://sketchfab.com/3d-models/defb702ea131448eb18d8434ad89ab83) | Virtual Museums of Małopolska | Ignacy Łukasiewicz Regional Museum in Gorlice |
+| Brass Bell | [The Celestial Globe of Marcin Bylica of Olkusz](https://sketchfab.com/3d-models/e78b31c82b33448792e3ec2ff78d394e) | Virtual Museums of Małopolska | Jagiellonian University Museum, Collegium Maius |
+| Brass Bell | [Signal trumpet](https://sketchfab.com/3d-models/bf101cece57745799de0a5af62d1a9de) | Virtual Museums of Małopolska | Ignacy Łukasiewicz Regional Museum in Gorlice |
+| Brass Bell | [Spectroscope](https://sketchfab.com/3d-models/0005df571e71437991594d0affec9c2b) | Virtual Museums of Małopolska | Jagiellonian University Museum, Collegium Maius |
+| Brass Bell | [Magnetic theodolite](https://sketchfab.com/3d-models/f9f8bec9b937489ea9d1c64c485b3470) | Virtual Museums of Małopolska | Jagiellonian University Museum, Collegium Maius |
+| Brass Bell | [Textile printing block](https://sketchfab.com/3d-models/6e008199f3054f9fa4230d8e9a52d70a) | Virtual Museums of Małopolska | Tatra Museum in Zakopane |
+| Thread Bell | [Openwork throne with a sun disc bearing the sign Om](https://sketchfab.com/3d-models/8aed09780cf840de8ba7634b2f7174f7) | Världskulturmuseerna | Världskulturmuseet, Gothenburg |
+| Thread Bell | [Gold weight: a pair of sandals](https://figshare.arts.ac.uk/articles/media/Pitt_Rivers_Museum_1987_33_1_Copper_alloy_weight_for_weighing_gold_in_the_shape_of_a_pair_of_sandals/25020770) | Louisa Minkin, Thomas Allison | Pitt Rivers Museum, Oxford |
+| Thread Bell | [Gold weight: a stool](https://figshare.arts.ac.uk/articles/media/Pitt_Rivers_Museum_Object_number1987_33_19_Copper_alloy_weight_for_weighing_gold_in_the_shape_of_a_stool/25021121) | Louisa Minkin, Thomas Allison | Pitt Rivers Museum, Oxford |
+| Thread Bell | [Round ornament (kinga) with engraving, cut-outs and gilding](https://zenodo.org/records/4560326) | Catherine Anne Cassidy, Skúli Gunnarsson, Alan Miller, Iain Oliver | National Museum of Iceland |
+| Iron Bell | [Sword guard with Yoshitsune, Benkei and a plum tree](https://sketchfab.com/3d-models/05ba93c652524bd3a31d57306e84835b) | Museum für Kunst und Gewerbe Hamburg | Museum für Kunst und Gewerbe Hamburg |
+| Iron Bell | [Iron with a rooster, filled with coals](https://zenodo.org/records/17749998) | Miladinov, Peter, Kamburov, Cyril | Specialized Museum of Carving and Iconography, Tryavna, Bulgaria (Raykova House) |
+| Silver Bell | [Punch-marked silver coin, Mauryan](https://sketchfab.com/3d-models/928b298099a2411a89d4a5946c197b34) | Frank McMains | not told |
+| Silver Bell | [Silver rupee in the name of Shah Alam II, Chhatarpur](https://sketchfab.com/3d-models/19d374beda1f4e88a34f8e829f3c6e45) | Frank McMains | not told |
+| Gold Bell | [Gold crown from the Cheonmachong tomb](https://sketchfab.com/3d-models/d9b3c2ddf8464605a8dd9e9b0f2b5f3e) | KOREA HERITAGE SERVICE [KHS] | not told |
+| Gold Bell | [Chain of Alexandra, rector's chain of the university in Kraków](https://sketchfab.com/3d-models/c0ee4ef32ba044d893f96214712221f1) | Virtual Museums of Małopolska | Jagiellonian University Museum, Collegium Maius |
+| Gold Bell | [Gold solidus of Valentinian I, 1 of 21 in the Kapulukaya hoard](https://zenodo.org/records/20371912) | Baker, May, Cizmeli Ogun, Zeynep, Aslan, Sinem | Erimtan Archaeology and Arts Museum |
+| Gold Bell | [Snuff Box (Tabatière)](https://sketchfab.com/3d-models/3864c01474c24d2cbb5ad5e62fe37677) | Cleveland Museum of Art | Cleveland Museum of Art |
+| Gold Bell | [Badge of a navigator](https://sketchfab.com/3d-models/f694a5ea765c44dca8bdbd60cd0d803e) | Virtual Museums of Małopolska | Polish Aviation Museum |
+| Gold Bell | [Rector's ring of the university in Kraków](https://sketchfab.com/3d-models/12ae155953274f87b905054120722d24) | Virtual Museums of Małopolska | Jagiellonian University Museum, Collegium Maius |
+| Lamp | [Baby Krishna, the butter thief](https://sketchfab.com/3d-models/9fde8186d8df41aabf8ac5ce5335c94b) | Tyler Jackson | not told |
+| Lamp | [Gau, amulet box](https://sketchfab.com/3d-models/a1bda431e4e741f7a87ad75ec8ecc6fd) | Museo de Zaragoza | Museo de Zaragoza |
+| Lamp | [Tree of Heaven hanging oil lamp](https://sketchfab.com/3d-models/fcf2c29732344185be88e08dfff0a3cc) | Princeton University Art Museum | Princeton University Art Museum |
+| Lamp | [Lamp with a sword bearer](https://sketchfab.com/3d-models/eaf19353cd904f28851d10a481ebbfb4) | Princeton University Art Museum | Princeton University Art Museum |
+| Lamp | [Lamp stand with a youth](https://sketchfab.com/3d-models/024b32dbda7f4e8685979af2bb5446a7) | Giravolt | not told |
+| Lamp | [Oil lamp in the shape of a head](https://sketchfab.com/3d-models/52a0567cbd5d4d6b859ade1ce730d089) | Museu Nacional Arqueològic de Tarragona | Museu Nacional Arqueològic de Tarragona |
+| The Dancer, crown | [Bronze Bo Bell](https://sketchfab.com/3d-models/fc83df984c3848d98138fd52fc368bc7) | artfletch | British Museum, London |
+
+<!-- /works:by -->
+
+**What was changed.** The copies are lighter than the originals: fewer triangles, smaller pictures. Many were turned upright
+and brought to their stated size. Where a file did not say how its surface shines, that was estimated. The list
+`sources.json` in each archive of works says it work by work.
+
+## Rules for labels
+
+- Only what the holder's record or another opened page says. A guess is called one.
+- What is not known is named: maker, date, place, number.
+- An enlargement says how many times; it is never passed off as the work.
+- Sacred works stand raised, take part in no game and are not for sale. Nobody walks above them.
+- Objects the museum made itself to explain a step of the craft say so on their label.
+
+## The rest of this repository
+
+Code, drawings and texts carry no licence yet. The icons of the README come from [Lucide](https://lucide.dev), under the
+[ISC licence](readme-kit/LICENSE-lucide.txt).

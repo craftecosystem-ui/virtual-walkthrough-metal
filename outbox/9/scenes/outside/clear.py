@@ -2,7 +2,8 @@ import sys
 
 import numpy as np
 
-sys.path.insert(0, "D:/agent/work/metal/design/bell/outside")
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from forms import *
 
 yy = np.linspace(70.6, 93.6, 40)
