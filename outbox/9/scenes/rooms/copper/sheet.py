@@ -3,7 +3,7 @@ from pathlib import Path
 
 import numpy as np
 
-from skins import CENTRE, F, ROW
+from skins import BELT, CENTRE, F, ROW, ROWS
 
 K, MID, BASE = 34, 470, 640
 X, Y = lambda r: MID + r * K, lambda y: BASE - y * K
@@ -29,6 +29,11 @@ for k in range(4):
     for p in runs:
         if len(p) > 1:
             line(p, fill="none", stroke="#fff0e0", stroke_width=2.4, stroke_dasharray="4 3")
+p = [(float(F.r(F.y_of_s(s))), float(F.y_of_s(s))) for s in np.linspace(*BELT, 7)]
+o.append(f'<polygon points="{" ".join(f"{X(-a):.1f},{Y(b):.1f}" for a, b in p)} {" ".join(f"{X(a):.1f},{Y(b):.1f}" for a, b in p[::-1])}" fill="#f3cdb2"/>')
+for s in ROWS:
+    y = float(F.y_of_s(s))
+    line([(X(-float(F.r(y))), Y(y)), (X(float(F.r(y))), Y(y))], stroke="#3a2018", stroke_width=1.6, stroke_dasharray="2 4")
 line([(X(-F.floor_r), Y(0)), (X(F.floor_r), Y(0))], stroke="#20140f", stroke_width=6)
 for y, r, t in ((5.05, .72, "sheet"), (5.85, .64, "dish"), (6.8, .57, "bowl"), (8.05, .55, "pot")):
     o.append(f'<ellipse cx="{MID}" cy="{Y(y):.0f}" rx="{r * K:.0f}" ry="6" fill="#2a150e" stroke="#ffd9b8"/>')
@@ -37,7 +42,7 @@ for i in range(-5, 6):
     o.append(f'<circle cx="{X(10.72 * math.sin(i * .28)):.0f}" cy="{Y(.12):.0f}" r="4" fill="#ffb45e"/>')
 line([(X(-3), Y(0)), (X(-3), Y(1.62))], stroke="#fff", stroke_width=3)
 say(X(-3) - 40, Y(1.62) - 5, "eye 1.62 m", 11, fill="#222")
-for s, t in ((.2, "wet lip: thin runs of verdigris"), (2.5, "rose, rubbed bright"), (6, "salmon"), (10.5, "brown, from the fire"), (15.5, "violet, seen from the middle"), (19.4, "the first blow: four lines meet")):
+for s, t in ((.2, "wide blows; a little verdigris at the lip"), (2.12, "burnished belt between rows of dents"), (6, "fine blows over 15 cm courses; salmon"), (10.5, "brown, from the fire"), (15.5, "violet, seen from the middle"), (19.4, "the first blow: four lines meet")):
     y = float(F.y_of_s(s))
     x = X(float(F.r(y)))
     line([(x, Y(y)), (930, Y(y))], stroke="#555", stroke_width=.7)
