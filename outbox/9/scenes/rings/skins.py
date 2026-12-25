@@ -450,7 +450,7 @@ def house_ember(name):
     ash = ramp(who * .6 + fine[..., 0] * .4, .45, .75) * (1 - heat)
     col = mix(ash * .75, V(.016, .014, .013), V(.150, .140, .130))
     some = ramp(C.read("stain", .16, (0,), (.7, .1))[..., 0], .42, .70)  # the glow lies in patches of the gaps, never as a net
-    hot = np.exp(-(gap / .0055) ** 1.4) * some * (.10 + .55 * heat) + heat ** 2 * (who > .80) * .16 * fine[..., 1] + heat ** 2 * (who > .975) * .45
+    hot = np.exp(-(gap / .0055) ** 1.4) * some * (.20 + .80 * heat) + heat ** 2 * (who > .72) * .34 * fine[..., 1] + heat ** 2 * (who > .95) * .75
     keep(name, (col.astype(np.float32), np.full(X.shape, .92, np.float32), None, C.grad(gaussian_filter(H, 1.2, mode="wrap")), None), (w, w), glow=(np.clip(gaussian_filter(hot, .0012 / C.px, mode="wrap"), 0, 1).astype(np.float32), RED))
 
 
@@ -474,7 +474,7 @@ def house_coal(name):
     col = mix(ash * .80, V(.0165, .0160, .0165) * (1 + .22 * np.clip(grain, -2, 2))[..., None], V(.270, .258, .245))
     heat = C.read("stain", .64, (2,), (.2, .8))[..., 0]
     heat = ramp((heat - heat.mean()) / heat.std(), .1, 1.6)
-    hot = under ** 1.6 * heat * (.12 + .45 * crack + .25 * fine[..., 0])
+    hot = under ** 1.6 * heat * (.30 + .70 * crack + .40 * fine[..., 0])
     keep(name, (col.astype(np.float32), np.clip(.80 + .14 * ash - .10 * (1 - ash) * fine[..., 0], 0, 1).astype(np.float32), None, C.grad(gaussian_filter(H, .8, mode="wrap")), None), (w, h), glow=(np.clip(hot, 0, 1).astype(np.float32), RED))
 
 
@@ -934,6 +934,11 @@ def draw(where, names=()):
     for n, f in SETS[where].items():
         if not names or any(q in n for q in names):
             f(n)
+    if where == "house":  # the empty swing moves: its parts are meshes of their own that wear the same pictures
+        f = OUT / "skins" / where / "table.json"
+        t = json.loads(f.read_text())
+        t.update({f"house-{k}@swing": t[f"house-{k}"] for k in ("cast", "teak", "madder", "ochre") if f"house-{k}" in t})
+        f.write_text(json.dumps(t, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":

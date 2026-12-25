@@ -77,7 +77,7 @@ def tube(L, r, n=6, up=None, closed=False):
     return grid(L[:, None] + r[:, None, None] * e, unit(e - (np.clip(grown, -6, 6)[:, None] * t)[:, None]), np.stack([np.repeat(a[None], len(L), 0) * r.max(), np.repeat(s[:, None], n + 1, 1)], -1))
 
 
-def link(c, z, turn, long=.17, wide=.108, thick=.0135, n=8, sides=4):
+def link(c, z, turn, long=.17, wide=.108, thick=.0135, n=8, sides=3):
     """One long link round c, along z."""
     x, y, z = axes(z)
     side = math.cos(turn) * x + math.sin(turn) * y
@@ -88,23 +88,25 @@ def link(c, z, turn, long=.17, wide=.108, thick=.0135, n=8, sides=4):
     return tube(L, thick, sides, up=np.cross(side, z), closed=True)
 
 
-def limb(pts, radii, k=3):
-    """A rounded limb: its middle line and its thickness, closed at both ends."""
+def limb(pts, radii, k=3, free=False):
+    """A rounded limb: its middle line and its thickness, closed at both ends, or free: open where it grows out of the body."""
     p, w = np.asarray(pts, float), np.asarray(radii, float)
     d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
     s = np.unique(np.r_[d, np.linspace(0, d[-1], k)])
     q, v = np.stack([np.interp(s, d, p[:, i]) for i in range(3)], 1), np.interp(s, d, w)
     a, b = unit(q[1] - q[0]), unit(q[-1] - q[-2])
+    if free:
+        return np.concatenate([q, [q[-1] + b * v[-1] * .7]]), np.r_[v, 0]
     q = np.concatenate([[q[0] - a * v[0] * .8], [q[0] - a * v[0] * .45], q, [q[-1] + b * v[-1] * .45], [q[-1] + b * v[-1] * .8]])
     return q, np.r_[0, v[0] * .8, v, v[-1] * .8, 0]
 
 
 # beasts cast in the round, facing right, a unit tall: (line, thickness, corners round); a limb with z is made twice, left and right
 BEAST = {
-    "elephant": [([(-.30, .54, 0), (-.05, .57, 0), (.14, .58, 0)], (.215, .245, .20), 9), ([(.22, .70, 0), (.34, .68, 0)], (.165, .145), 8), ([(.42, .62, 0), (.50, .42, 0), (.52, .22, 0), (.60, .10, 0), (.68, .15, 0)], (.085, .062, .046, .036, .030), 5),
-                 ([(-.36, .40, .11), (-.36, .20, .12), (-.35, .05, .12)], (.105, .080, .088), 5), ([(.13, .42, .11), (.14, .20, .12), (.15, .05, .12)], (.100, .078, .086), 5), ([(.20, .80, .12), (.15, .64, .22), (.17, .46, .20)], (.040, .075, .030), 5), ([(.42, .52, .07), (.54, .42, .10), (.62, .46, .10)], (.022, .018, .008), 4), ([(-.52, .58, 0), (-.57, .40, 0), (-.56, .24, 0)], (.022, .014, .024), 4)],
-    "horse": [([(-.30, .55, 0), (-.04, .53, 0), (.20, .56, 0)], (.155, .145, .15), 9), ([(.24, .60, 0), (.36, .78, 0), (.44, .90, 0)], (.125, .088, .070), 8), ([(.42, .92, 0), (.55, .82, 0), (.63, .75, 0)], (.072, .050, .040), 7), ([(.40, .98, .035), (.40, 1.05, .04)], (.020, .008), 4),
-              ([(-.34, .46, .08), (-.40, .27, .09), (-.36, .06, .09)], (.085, .040, .036), 6), ([(.22, .44, .08), (.25, .24, .09), (.23, .06, .09)], (.070, .038, .036), 6), ([(-.45, .62, 0), (-.56, .50, 0), (-.57, .26, 0)], (.030, .045, .012), 5), ([(.12, .70, 0), (.24, .84, 0), (.34, .98, 0)], (.025, .034, .022), 5), ([(-.13, .665, 0), (.02, .655, 0)], (.105, .100), 8)]}
+    "elephant": [([(-.30, .54, 0), (-.05, .57, 0), (.14, .58, 0)], (.215, .245, .20), 8), ([(.22, .70, 0), (.34, .68, 0)], (.165, .145), 7), ([(.42, .62, 0), (.50, .42, 0), (.52, .22, 0), (.60, .10, 0), (.68, .15, 0)], (.085, .062, .046, .036, .030), 5),
+                 ([(-.36, .40, .11), (-.36, .20, .12), (-.35, .05, .12)], (.105, .080, .088), 4), ([(.13, .42, .11), (.14, .20, .12), (.15, .05, .12)], (.100, .078, .086), 4), ([(.20, .80, .12), (.15, .64, .22), (.17, .46, .20)], (.040, .075, .030), 5), ([(.42, .52, .07), (.54, .42, .10), (.62, .46, .10)], (.022, .018, .008), 4), ([(-.52, .58, 0), (-.57, .40, 0), (-.56, .24, 0)], (.022, .014, .024), 4)],
+    "horse": [([(-.30, .55, 0), (-.04, .53, 0), (.20, .56, 0)], (.155, .145, .15), 8), ([(.24, .60, 0), (.36, .78, 0), (.44, .90, 0)], (.125, .088, .070), 6), ([(.42, .92, 0), (.55, .82, 0), (.63, .75, 0)], (.072, .050, .040), 6), ([(.40, .98, .035), (.40, 1.05, .04)], (.020, .008), 4),
+              ([(-.34, .46, .08), (-.40, .27, .09), (-.36, .06, .09)], (.085, .040, .036), 4), ([(.22, .44, .08), (.25, .24, .09), (.23, .06, .09)], (.070, .038, .036), 4), ([(-.45, .62, 0), (-.56, .50, 0), (-.57, .26, 0)], (.030, .045, .012), 5), ([(.12, .70, 0), (.24, .84, 0), (.34, .98, 0)], (.025, .034, .022), 5), ([(-.13, .665, 0), (.02, .655, 0)], (.105, .100), 7)]}
 
 
 def beast(kind, foot, z, face, tall=.205, flip=1):
@@ -113,8 +115,8 @@ def beast(kind, foot, z, face, tall=.205, flip=1):
     x = unit(np.cross(z, face)) * flip
     out = []
     for p, w, n in BEAST[kind]:
-        for e in ((1, -1) if p[0][2] else (1,)):
-            q, v = limb(p, w, 2)
+        for i, e in enumerate((1, -1) if p[0][2] else (1,)):
+            q, v = limb(p, w, 2, free=len(p) > 2 and w[0] < .13)
             q = np.asarray(foot) + tall * (q[:, :1] * x + q[:, 1:2] * z + e * q[:, 2:] * face)
             out.append(tube(q, v * tall, n, up=face))
     out.append(tube(np.asarray(foot) + np.linspace(-.50, .52, 2)[:, None] * tall * x - .004 * z, .016, 6, up=z))
@@ -168,7 +170,7 @@ def bell(c, z, n):
     return spun(q[::-1], c, z, n) + spun(np.array([(0, -.092), (.016, -.076), (.008, -.050), (.006, -.030)]), c, z, 6)
 
 
-def chain(kind, A, B, face, flip=1, fine=False):
+def chain(kind, A, B, face, flip=1, fine=False, keen=False):
     """From the ring A down to the eye B: what hangs there, straight under its load. Gives (skin, shape) pairs."""
     A, B = np.asarray(A, float), np.asarray(B, float)
     L = float(np.linalg.norm(B - A))
@@ -178,17 +180,17 @@ def chain(kind, A, B, face, flip=1, fine=False):
     face = unit(np.asarray(face, float) - z * (np.asarray(face, float) @ z))
 
     def links(s0, s1):
-        n = max(1, round((s1 - s0) / .185))
+        n = max(1, round((s1 - s0) / .20))
         p = (s1 - s0) / n
         for i in range(n):
             out.append(("cast", link(down(s0 + (i + .5) * p), z, (i % 2) * np.pi / 2, long=p + .030, n=12)))
     def rod(s0, s1):
         p = s1 - s0
         q = np.array([(.0, .0), (.024, .035), (.0135, .065), (.0135, p / 2 - .04), (.028, p / 2), (.0135, p / 2 + .04), (.0135, p - .065), (.024, p - .035), (0, p)])
-        out.extend(("cast", m) for m in spun(q, down(s1), z, 6))
+        out.extend(("cast", m) for m in spun(q, down(s1), z, 5))
 
     def eye(s0):
-        out.append(("cast", link(down(s0), z, 0, long=.088, wide=.080, thick=.0125, n=8, sides=3)))
+        out.append(("cast", link(down(s0), z, 0, long=.088, wide=.080, thick=.0125, n=7, sides=3)))
     if not fine:  # beyond the nearest: rods with hooks, and between them what gives the swing its name
         parts = 3 if kind == "rods" else 2
         half = {"rods": 0, "bells": .085, "rosettes": .088, "peacock": .112}[kind]
@@ -202,7 +204,7 @@ def chain(kind, A, B, face, flip=1, fine=False):
                     for m in bell(down(c), z, 9):
                         out.append(("cast", m))
                 elif kind == "rosettes":
-                    out.extend(("cast", m) for m in rosette(down(c), z, face, n=24))
+                    out.extend(("cast", m) for m in rosette(down(c), z, face, R=.115 if keen else .098, n=24 if keen else 16))
                 else:
                     out.extend(("cast", m) for m in animal(kind, down(c + .100), z, face, flip=flip))
                 eye(c - half)
@@ -224,7 +226,7 @@ def chain(kind, A, B, face, flip=1, fine=False):
         if kind == "bells":
             out.extend(("cast", m_) for m_ in bell(down(m), z, 16))
         elif kind == "rosettes":
-            out.extend(("cast", m_) for m_ in rosette(down(m), z, face, n=32))
+            out.extend(("cast", m_) for m_ in rosette(down(m), z, face, n=24))
         else:
             out.extend(("cast", m_) for m_ in beast(kind, down(m + .100), z, face, flip=flip))
         s = m + half - .012
@@ -232,7 +234,7 @@ def chain(kind, A, B, face, flip=1, fine=False):
     return out
 
 
-def edge_loop(w, d, r=.05, n=4, cut=None):
+def edge_loop(w, d, r=.05, n=3, cut=None):
     a = np.linspace(0, np.pi / 2, n)
     c = [(w / 2 - r, d / 2 - r, 0), (-(w / 2 - r), d / 2 - r, 1), (-(w / 2 - r), -(d / 2 - r), 2), (w / 2 - r, -(d / 2 - r), 3)]
     out = []
@@ -243,7 +245,7 @@ def edge_loop(w, d, r=.05, n=4, cut=None):
     # a point more along the long sides: the worn hollow of the front edge needs it
     m = []
     for p, q in zip(o, np.roll(o, -1, 0)):
-        k = (cut or max(1, int((w - 2 * r) / .35))) if abs(q[0] - p[0]) > .5 else 1
+        k = (cut or max(1, int((w - 2 * r) / .55))) if abs(q[0] - p[0]) > .5 else 1
         m.append(p + (q - p) * np.linspace(0, 1, k, endpoint=False)[:, None])
     return np.concatenate(m)
 
@@ -257,14 +259,14 @@ def board(w, d, kind, th=.10, seed=0):
     n = np.stack([t[:, 1], -t[:, 0]], 1)
     worn = (.010 * np.exp(-((o[:, 0] - .1 * w) / (.22 * w)) ** 2) * (o[:, 1] > d / 2 - .02) + rng.uniform(0, .0022, len(o)))
     s = np.r_[0, np.cumsum(np.hypot(*np.diff(c, axis=0).T))]
-    q = np.array([(-.105, 0), (-.030, 0), (-.010, -.005), (0, -.024), (0, -th + .020), (-.010, -th + .004), (-.030, -th)])
+    q = np.array([(-.105, 0), (-.030, 0), (-.008, -.007), (0, -.024), (0, -th + .020), (-.030, -th)])
     v = np.r_[0, np.cumsum(np.hypot(*np.diff(q, axis=0).T))]
-    i = edge_loop(w - .21, d - .21, .008, cut=int((w - .10) / .35))  # the corners of the inner line are sharp, or it would fold over itself
+    i = edge_loop(w - .21, d - .21, .008, cut=int((w - .10) / .55))  # the corners of the inner line are sharp, or it would fold over itself
     P = np.stack([np.concatenate([i, i[:1]]) if e < -.05 else np.concatenate([o + n * (e - worn[:, None] * (e > -.05)), (o + n * (e - worn[:, None] * (e > -.05)))[:1]]) for e, _ in q])
     Y = q[:, 1:] - np.r_[worn, worn[0]][None] * .6 * (q[:, 1:] > -.03) * (q[:, :1] > -.05)
     P = np.stack([P[..., 0], Y, P[..., 1]], -1)
     N = np.zeros_like(P)
-    pn = np.array([(0, 1), (.05, 1), (.6, .8), (1, .15), (1, -.15), (.6, -.8), (0, -1)], float)
+    pn = np.array([(0, 1), (.05, 1), (.6, .8), (1, .15), (1, -.15), (0, -1)], float)
     nn = np.concatenate([n, n[:1]])
     N[..., 0], N[..., 1], N[..., 2] = pn[:, :1] * nn[:, 0], pn[:, 1:], pn[:, :1] * nn[:, 1]
     T = np.stack([np.repeat(s[None], len(q), 0), np.repeat(v[:, None], len(c), 1)], -1)
@@ -282,7 +284,7 @@ def board(w, d, kind, th=.10, seed=0):
     return out
 
 
-def cushion(c, w, d, h, turn=0.0, seed=0, n=16, dent=.10):
+def cushion(c, w, d, h, turn=0.0, seed=0, n=16, dent=.10, under=False):
     """A filled cushion that lies by its own weight: widest low down, drawn in at the corners, pressed in the middle."""
     rng = np.random.default_rng(seed)
     a = np.linspace(0, TAU, n + 1)
@@ -292,6 +294,8 @@ def cushion(c, w, d, h, turn=0.0, seed=0, n=16, dent=.10):
     x, z = w / 2 * k * np.cos(a), d / 2 * k * np.sin(a)
     q = np.array([(.94, 0), (1.0, .32), (.965, .66), (.84, .90), (.52, 1.0), (0, 1 - dent)])
     puff = 1 + .03 * np.sin(3 * a + rng.uniform(0, 6)) + .02 * np.sin(5 * a + rng.uniform(0, 6))
+    if under:  # its middle lies under the next one
+        q = q[:-1]
     P = np.stack([x[None] * q[:, :1], np.repeat(q[:, 1:] * h, n + 1, 1) * np.where((q[:, 1:] > .3) & (q[:, 1:] < .97) & (q[:, :1] > .5), puff[None], 1), z[None] * q[:, :1]], -1)
     step = np.linalg.norm(np.diff(P, axis=0), axis=-1)
     left = np.concatenate([np.cumsum(step[::-1], 0)[::-1], np.zeros((1, n + 1))])
@@ -314,13 +318,13 @@ def lamp(at, y):
     """A small oil lamp on a rod, its spout towards the visitor. Gives the shape and where it burns."""
     x, top, d = at
     q = np.array([(0, -.050), (.014, -.034), (.052, -.006), (.068, .020), (.050, .008), (.010, -.002), (.018, .055), (.006, .085), (.005, top - y)])
-    return spun(q, (x, y, d), Z, 8), (x, y + .024, d + .058)
+    return spun(q, (x, y, d), Z, 7), (x, y + .024, d + .058)
 
 
 def hook(u, y0, ring_y):
     """A strap round the beam, a turned drop and an open hook that carries a ring."""
-    out = [("cast", m) for m in spun(np.array([(.150, -.028), (.160, 0), (.150, .028)]), (u, y0, 0), (1, 0, 0), 12)]
-    out += [("cast", m) for m in spun(np.array([(.012, -.160), (.036, -.105), (.022, -.080), (.052, -.040), (.030, 0)]), (u, y0 - .135, 0), Z, 8)]
+    out = [("cast", m) for m in spun(np.array([(.150, -.028), (.160, 0), (.150, .028)]), (u, y0, 0), (1, 0, 0), 10)]
+    out += [("cast", m) for m in spun(np.array([(.012, -.160), (.036, -.105), (.022, -.080), (.052, -.040), (.030, 0)]), (u, y0 - .135, 0), Z, 6)]
     a = np.linspace(rad(100), rad(385), 7)
     m = np.array([u, y0 - .335, 0])
     out.append(("cast", tube(m + .042 * (np.cos(a)[:, None] * [1.0, 0, 0] + np.sin(a)[:, None] * [0, 1.0, 0]), np.linspace(.016, .008, 7), 4, up=(0, 0, 1))))
@@ -331,10 +335,10 @@ def beam(L, shift=0.0):
     """Turned teak from pillar to pillar, in brass where it lies in them."""
     h = L / 2
     r = .135
-    q = [(r * .92, -h), (r * .92, -h + .62), (r * 1.10, -h + .66), (r * 1.10, -h + .74), (r * .86, -h + .80), (r, -h + 1.0), (r, 0), (r, h - 1.0), (r * .86, h - .80), (r * 1.10, h - .74), (r * 1.10, h - .66), (r * .92, h - .62), (r * .92, h)]
+    q = [(r * .92, -h), (r * .92, -h + .62), (r * 1.10, -h + .70), (r * .86, -h + .80), (r, -h + 1.0), (r, h - 1.0), (r * .86, h - .80), (r * 1.10, h - .70), (r * .92, h - .62), (r * .92, h)]
     out = [("teak", m) for m in spun(np.array(q), (shift, BEAM, 0), (1, 0, 0), 10)]
     for e in (-1, 1):
-        out += [("strip", m) for m in spun(np.array([(r * .93, -.07), (r * 1.06, -.06), (r * 1.06, .06), (r * .93, .07)]), (shift + e * (h - .56), BEAM, 0), (1, 0, 0), 14)]
+        out += [("strip", m) for m in spun(np.array([(r * .93, -.07), (r * 1.07, -.05), (r * 1.07, .05), (r * .93, .07)]), (shift + e * (h - .56), BEAM, 0), (1, 0, 0), 10)]
     return out
 
 
@@ -343,15 +347,15 @@ def betel(at):
     x, y, z = at
     out = []
     for q in ([(0, 0), (.088, 0), (.096, .008), (.096, .062), (.101, .066), (.096, .070), (.088, .066), (.086, .010), (0, .008)],):
-        out += [("cast", m) for m in spun(np.array(q), at, Z, 18)]
+        out += [("cast", m) for m in spun(np.array(q), at, Z, 14)]
     t = unit(np.array([-.88, .50, 0]))
-    out += [("cast", m) for m in spun(np.array([(.100, -.014), (.103, 0), (.098, .010), (.060, .026), (.016, .032), (.012, .044), (0, .052)]), (x - .118, y + .098, z), t, 18)]
-    out += [("cast", m) for m in spun(np.array([(.0, .024), (.060, .017), (.098, .006), (.100, -.014)])[::-1], (x - .118, y + .098, z), t, 18)]
+    out += [("cast", m) for m in spun(np.array([(.100, -.014), (.103, 0), (.098, .010), (.060, .026), (.016, .032), (.012, .044), (0, .052)]), (x - .118, y + .098, z), t, 14)]
+    out += [("cast", m) for m in spun(np.array([(.0, .024), (.060, .017), (.098, .006), (.100, -.014)])[::-1], (x - .118, y + .098, z), t, 14)]
     for a in (.5, 2.6, 4.7):  # the little boxes inside
         c = (x + .046 * math.cos(a), y + .010, z + .046 * math.sin(a))
-        out += [("cast", m) for m in spun(np.array([(.034, 0), (.036, .034), (.030, .046), (.008, .050), (.006, .058), (0, .060)]), c, Z, 10)]
+        out += [("cast", m) for m in spun(np.array([(.034, 0), (.036, .034), (.030, .046), (.008, .050), (.006, .058), (0, .060)]), c, Z, 7)]
     for dx, dz in ((.175, .02), (.225, .09)):
-        out += [("cast", m) for m in spun(np.array([(0, 0), (.022, 0), (.024, .006), (.034, .030), (.037, .058), (.040, .062), (.035, .060), (.031, .030), (0, .010)]), (x + dx, y, z + dz), Z, 14)]
+        out += [("cast", m) for m in spun(np.array([(0, 0), (.022, 0), (.024, .006), (.034, .030), (.037, .058), (.040, .062), (.035, .060), (.031, .030), (0, .010)]), (x + dx, y, z + dz), Z, 10)]
     return out
 
 
@@ -376,6 +380,7 @@ def folded(at, skin, w=.34, d=.24, n=4, h=.016, turn=0.0):
 def swing(R, at, m, L, look, works, empty=False, seed=0, name="", fine=False, shift=0.0):
     """Hangs one swing in ring R: at = middle of its beam in plan, m its bearing, L the beam's length; works = [(id, size)] from left to right. Gives where each work stands."""
     kind, wood, w, d, h, turn, cloths = look
+    part = "@swing" if empty else ""  # what moves has skins of its own name
     X, F = np.array([math.cos(m), 0, math.sin(m)]), np.array([-math.sin(m), 0, math.cos(m)])
     base = np.array([at[0], 0, at[1]])
 
@@ -385,20 +390,14 @@ def swing(R, at, m, L, look, works, empty=False, seed=0, name="", fine=False, sh
         R.add(skin, (base + g(P), g(N), T, I), name, dens)
     c, s = math.cos(rad(turn)), math.sin(rad(turn))
     tw = lambda p: np.stack([p[..., 0] * c + p[..., 2] * s, p[..., 1], -p[..., 0] * s + p[..., 2] * c], -1)
-    lean = rad(3.0) if empty else 0.0
     H = BEAM - .37
 
-    def hung(p):  # what lies on the board: turned with it, and with the empty one at the end of its way
-        p = tw(np.asarray(p, float))
-        if not lean:
-            return p
-        y, z = p[..., 1] - H, p[..., 2]
-        return np.stack([p[..., 0], H + y * math.cos(lean) + z * math.sin(lean), -y * math.sin(lean) + z * math.cos(lean)], -1)
+    def hung(p):  # what lies on the board is turned with it
+        return tw(np.asarray(p, float))
 
     def lay(skin, M, name, dens=1.0):
         P, N, T, I = M
-        o = hung(np.zeros(3))
-        put(skin, (hung(P), hung(N) - o, T, I), name, dens)
+        put(skin + part, (hung(P), hung(N), T, I), name, dens)
     for k, M in beam(L, shift):
         put(k, M, "swing beam", .8)
     e = w / 2 - .20
@@ -409,8 +408,8 @@ def swing(R, at, m, L, look, works, empty=False, seed=0, name="", fine=False, sh
         for f in (-1, 1):
             B = hung([x, h + .045, f * (d / 2 - .055)])
             A = np.array([x, H - .085, f * .028])
-            for k, M in chain(kind, A, B, (0, 0, 1), flip=1 if x < 0 else -1, fine=fine):
-                put(k, M, "swing chains", .5)
+            for k, M in chain(kind, A, B, (0, 0, 1), flip=1 if x < 0 else -1, fine=fine, keen=empty):
+                put(k + part, M, "swing chains", .5)
             t = tube(np.array([A, B]), .020, 3)
             g = lambda q: q[:, :1] * X + q[:, 1:2] * Z + q[:, 2:] * F
             R.instead("cast", (base + g(t[0]), g(t[1]), t[2], t[3]), "rods from afar")
@@ -422,9 +421,14 @@ def swing(R, at, m, L, look, works, empty=False, seed=0, name="", fine=False, sh
         lay(cloths[0], cushion((-.10, h, 0), .62, d - .16, .11, seed=seed, dent=.35), "swing cushions")
         for k, M in folded((.50, h + .002, .02), "ochre", w=.26, d=.30, turn=.2):
             lay(k, M, "swing cloth")
+        at_ = base + (H - .02) * Z
+        R.ghosts += [f"{R.me}-{k}@swing" for k in ("cast", "teak", cloths[0], "ochre")]
+        low = H - .02 - h + .05
+        R.motion = {"parts": [dict(part="swing", kind="swing", at=[round(float(v), 4) for v in at_ + R.Y * Z], axis=[round(float(v), 5) for v in X], period=round(TAU * math.sqrt(low / 9.81), 2), angle=2.6, ease="never twice")],
+                    "shade": dict(part="swing", floor=f"{R.me}-floor", at=[round(float(v), 4) for v in base + R.Y * Z], along=[round(float(v), 5) for v in X], wide=w, deep=d, hangs=round(low, 3), soft=.17, dark=.42)}
         return {}
     pad = .075
-    lay(cloths[0], cushion((0, h - .004, 0), w - .24, d - .15, pad, seed=seed, n=26, dent=.02), "swing cushions")
+    lay(cloths[0], cushion((0, h - .004, 0), w - .24, d - .15, pad, seed=seed, n=20, dent=.02), "swing cushions")
     lay_y = h + pad - .006
     wide = [max(q[1][0], q[1][2]) for q in works]
     gap = min(.32, (w - 1.50 - sum(wide)) / max(1, len(works) - 1))
@@ -436,8 +440,10 @@ def swing(R, at, m, L, look, works, empty=False, seed=0, name="", fine=False, sh
             for q in bolster((e * (w / 2 - .40), lay_y + .100, 0), .105, d - .26):
                 lay(cloths[(seed + e) % len(cloths)], q, "swing cushions")
         elif thing == "betel":
-            for k, M in betel((e * (w / 2 - .56), lay_y - .002, d / 2 - .27)):
+            for k, M in betel((e * (w / 2 - .68), lay_y - .002, d / 2 - .22)):
                 lay(k, M, "betel box", 1.5)
+            p = base + tw(np.array([e * (w / 2 - .62), lay_y + .05, d / 2 - .22]))[[0, 1, 2]] @ np.stack([X, Z, F])
+            R.light("works", "SPOT", (p + F * 1.5 + Z * (4.25 - p[1])).tolist(), 260, (1, .92, .80), .03, p.tolist(), wide=13, blend=.9)
         elif thing == "cloth":
             for k, M in folded((e * (w / 2 - .46), lay_y - .002, .06), cloths[1], turn=.25 * e):
                 lay(k, M, "swing cloth")
@@ -453,7 +459,7 @@ def swing(R, at, m, L, look, works, empty=False, seed=0, name="", fine=False, sh
         for j in range(n_):
             t = up / n_
             g = 1 + .16 * (n_ - 1 - j)
-            lay(cloths[(i + j + 1) % len(cloths)], cushion((u, lay_y + j * t - .004 * j, z), min(cw * g, wide[i] + gap + .06), min(cd * g, d - .10), t / .94 + (.004 if j else 0), turn=rad([4, -3, 5, -6][(i + j + seed) % 4]), seed=seed * 9 + i * 3 + j, dent=.06), "swing cushions")
+            lay(cloths[(i + j + 1) % len(cloths)], cushion((u, lay_y + j * t - .004 * j, z), min(cw * g, wide[i] + gap + .06), min(cd * g, d - .10), t / .94 + (.004 if j else 0), turn=rad([4, -3, 5, -6][(i + j + seed) % 4]), seed=seed * 9 + i * 3 + j, dent=.06, under=j < n_ - 1), "swing cushions")
         p = tw(np.array([u, top - .004, z]))
         p = base + p[0] * X + p[2] * F
         tops[n] = (float(p[0]), top - .004, float(p[2]))

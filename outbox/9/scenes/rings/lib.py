@@ -267,7 +267,7 @@ class Ring:
     def __init__(self, me):
         self.me, self.Y = me, PLAN["floors"][me]
         self.room = rooms.Room(me, 4096)
-        self.lights, self.tops, self.props, self.afar = [], {}, [], []
+        self.lights, self.tops, self.props, self.afar, self.ghosts, self.motion = [], {}, [], [], [], {}
 
     def add(self, skin, M, name, dens=1.0, chart=None, L=None):
         for m in M if isinstance(M, list) else [M]:
@@ -368,15 +368,17 @@ class Ring:
         table = json.loads(f.read_text()) if f.exists() else {}
         r.table.update(table)
         halls = [v["id"] for v in PLAN["voids"] if v["level"] == me and not v.get("way")]
-        out = r.export(hull=hull, covers=halls, beams=self.beams(), stands=self.tops, captures=captures, lamps=[{"at": [round(float(v), 3) for v in q[:3]], "size": .04, "power": .5, "kind": "flame"} for q in flames])
+        out = r.export(hull=hull, covers=halls, beams=self.beams(), stands=self.tops, **({"motion": "motion.json"} if self.motion else {}), captures=captures, lamps=[{"at": [round(float(v), 3) for v in q[:3]], "size": .04, "power": .5, "kind": "flame"} for q in flames])
         self.far()
+        if self.motion:
+            (r.dir / "motion.json").write_text(json.dumps(self.motion, indent=1), encoding="utf-8")
         d = OUT / "shapes" / me
         d.mkdir(parents=True, exist_ok=True)
         with open(d / "room.web", "wb") as g:
             np.savez(g, names=list(out), **{f"{n}/{q}": a for n, v in out.items() for q, a in zip("PNTLI", v[1:])})
         for n, sk, M in self.props:
             np.savez(d / f"only-{n}.npz", skin=sk, P=M[0] + [0, Y, 0], N=M[1], T=M[2], I=rooms.right(*M)[3])
-        (d / "info.json").write_text(json.dumps(dict(centre=[0, 0], lamps=flames[:, :3].tolist(), works=[{**w, "y": w["y"] + Y} for w in works], lights=self.lights, floor=1, lip=0, high=1, entrances=[], ghosts=[], tops={})), encoding="utf-8")
+        (d / "info.json").write_text(json.dumps(dict(centre=[0, 0], lamps=flames[:, :3].tolist(), works=[{**w, "y": w["y"] + Y} for w in works], lights=self.lights, floor=1, lip=0, high=1, entrances=[], ghosts=self.ghosts, tops={})), encoding="utf-8")
         return out
 
 
