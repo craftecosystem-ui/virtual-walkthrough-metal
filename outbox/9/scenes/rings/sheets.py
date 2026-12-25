@@ -47,7 +47,7 @@ def faces(me, side):
         ok = (a.min(1) > A0 - .5) & (a.max(1) < A1 + .5) & (n > .02) & ((r.mean(1) > R) if side == "outer" else (r.mean(1) < R))
         tone = np.array(next((x for k, x in TONE.items() if k in skin), (.5, .5, .5)))
         T.append(np.stack([np.radians(a[ok] - A0) * R * (1 if side == "outer" else -1), v[ok][..., 1]], -1))
-        D.append(np.abs(r[ok].mean(1) - R))
+        D.append(np.abs(r[ok].mean(1) - R) - {"field-stars": .3, "field-line": .3, "field-edge": .4, "field-iron": .3}.get(str(skin), 0))  # what lies on a slanted sheet is drawn after it
         C.append(np.clip(tone * (.45 + .55 * n[ok])[:, None] * 1.25, 0, 1) * 255)
     T, D, C = np.concatenate(T), np.concatenate(D), np.concatenate(C).astype(int)
     o = np.argsort(-D)
