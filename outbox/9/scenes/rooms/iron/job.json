@@ -1,0 +1,71 @@
+{
+ "room": "iron",
+ "web": true,
+ "samples": 64,
+ "exposure": 0.25,
+ "bake": {
+  "samples": 64,
+  "size": 2048
+ },
+ "captures": [
+  {
+   "file": "cap-1.npy",
+   "at": [
+    14.6185,
+    3.0,
+    -35.2922
+   ],
+   "samples": 32,
+   "wide": 2048
+  }
+ ],
+ "skip": [
+  "b18ec4cc"
+ ],
+ "shots": [
+  {
+   "name": "door-hot",
+   "from": [
+    246,
+    9.6
+   ],
+   "az": 70,
+   "pitch": 17,
+   "fov": 92
+  },
+  {
+   "name": "door-open",
+   "from": [
+    159,
+    9.6
+   ],
+   "az": 335,
+   "pitch": 17,
+   "fov": 92
+  },
+  {
+   "name": "walk",
+   "from": [
+    300,
+    3.4
+   ],
+   "az": 165,
+   "pitch": -2,
+   "fov": 84
+  },
+  {
+   "name": "feet",
+   "eye": [
+    18.459,
+    1.16,
+    -29.025
+   ],
+   "at": [
+    18.746,
+    1.075,
+    -28.556
+   ],
+   "fov": 50
+  }
+ ]
+}
