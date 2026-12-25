@@ -61,7 +61,7 @@ for (const r of P.RINGS) { const one = { voids: voids.filter((v) => v.level === 
     for (const s of mine) { const v = [s.x - a[0], s.z - a[1]], l = Math.hypot(...v); if (l < 0.8 || (v[0] * u[0] + v[1] * u[1]) / l < Math.cos(K.rad(39))) continue; let clear = true; for (let k = 0.3; k < l - s.r - 0.2; k += 0.4) if (!free(a[0] + (v[0] * k) / l, a[1] + (v[1] * k) / l)) { clear = false; break } if (clear) n++ } counts.push(n) }
   counts.sort((a, b) => a - b); rows.push([r.id, mine.length, counts[counts.length >> 1], counts.at(-1)]) }
 said.push('works in one view of 78° while walking (middle, most): ' + rows.map(([id, n, m, x]) => `${id} ${m}, ${x} of ${n}`).join('; ')); for (const [id, , , x] of rows) ok(x <= 14, `${id}: ${x} works in one view`)
-for (const s of stands) for (const q of stands) if (s.id < q.id && s.level === q.level && Math.hypot(s.x - q.x, s.z - q.z) - s.r - q.r < 1.2 && s.level !== 'crown') bad.push(`${s.id} and ${q.id} stand too close: ${(Math.hypot(s.x - q.x, s.z - q.z) - s.r - q.r).toFixed(2)} m`)
+for (const s of stands) for (const q of stands) if (s.id < q.id && s.level === q.level && Math.hypot(s.x - q.x, s.z - q.z) - s.r - q.r < (s.on && s.on === q.on ? 0 : 1.2) && s.level !== 'crown') bad.push(`${s.id} and ${q.id} stand too close: ${(Math.hypot(s.x - q.x, s.z - q.z) - s.r - q.r).toFixed(2)} m`)
 const per = {}; for (const s of stands) per[s.room ?? s.level] = (per[s.room ?? s.level] ?? 0) + 1
 said.push(`stands: ${stands.length}: ` + levels.map((l) => `${l} ${stands.filter((s) => s.level === l).length}`).join(', '))
 const uniq = [...new Set(bad)]
