@@ -31,20 +31,23 @@ Rooms `fire-hall-north`, `fire-east`, `fire-hall-south`, `fire-west`; one file, 
 ## Steps by distance
 
 - `steps.json` lists ten parts: the seven machines and three groups of loose things (`ne`, `se`, `w`: ware, tools, lanterns, rails, coals). Their meshes are called `skin@part` and lie in `room.glb` (near), `middle.glb` and `far.glb`; `steps.js` shows one step of each. Machines change at 7 m and 24 m, the groups at 8 m from their edge.
-- The near list alone is 264,615 faces and is never drawn whole.
-- **Most drawn from any stand of the walk: 197,150 faces, and at most 113 meshes** (limit 228 thousand). 108 stands, twelve directions, 90 degrees wide; a mesh counts whole as soon as its box is in the picture; walls hide nothing.
+- The near list alone is 267,453 faces and is never drawn whole.
+- **Most drawn from any stand of the walk: 199,172 faces, and at most 113 meshes** (limit 228 thousand). 108 stands, twelve directions, 90 degrees wide; a mesh counts whole as soon as its box is in the picture; walls hide nothing.
 - The steps borrow the near surface's place in the light picture. Mean light they read, near / middle / far: mill 0.48 / 0.57 / 0.58, heavy mill 0.47 / 0.38 / 0.39, shear 1.96 / 2.07 / 2.53, steam hammer 0.44 / 0.36 / 0.32, engine 0.26 / 0.25 / 0.28, mumbling hammer 0.33 / 0.33 / 0.31, hearth 0.10 / 0.11 / 0.09. **At 7 m, the change a visitor crosses, the rolling mill reads a fifth lighter, the heavy mill and the steam hammer about a fifth darker**; the others stay within 8 %. Those three are to be looked at first.
 - The middle and far steps were looked at as plain shapes only, not drawn in Blender, and the change from one to the next has not been seen in the engine. If it shows, move `near` further out: there is room for it.
 
 ## Parts that move
 
-`motion.json` names them, `moving.js` moves them by matrix only, `sparks.js` draws 180 sparks in one draw in the vertex program. **Neither has been tried in the engine.** Parts: tail hammer and its drum of cams, bellows, lathe and flywheel, lid of the crucible hole, two line shafts. The belts themselves stand still. `embers` in `moving.js` lets the glow wander slowly.
+`motion.json` names them; the shared module in `tools/keys` (or our own `moving.js`) moves them by matrix only; 180 sparks are one draw. Tail hammer and its drum of cams, bellows, lathe and flywheel, lid of the crucible hole, two line shafts. The belts stand still. The trial page showed all of them moving, and all ten parts changing their step with distance; the museum's own engine has not been tried.
+
+- **The big bellows** of "strike": the free end of its upper board travels 30 cm, fills in 2.9 s and blows in 0.7 s; the leather follows.
+- **Its coals** brighten with the blow (`coals` beside the bellows: part `blow`, from 0.55 to 1.7 times their light). With less motion everything stands and the coals keep their own light.
 
 ## Numbers
 
 | What | Value | How known |
 |---|---|---|
-| Triangles near / middle / far | 264,615 / 117,136 / 21,331 (far budget 24 thousand) | counted by the build |
+| Triangles near / middle / far | 267,453 / see the last build / 21,363 (far budget 24 thousand) | counted by the build |
 | In view, all near list | pit 113,873, east 97,161, west 75,312, shaft 59,023, furnace 27,215, lathe 19,074, mill 15,870, crucibles 4,874; draws in the same order 85, 74, 86, 73, 41, 29, 27, 20 | `count.py`, last run |
 | Materials | 43 | counted by the build |
 | Meshes | 162 in the near list; most drawn at once see above | counted. The price of the steps; it was 67 before |
@@ -70,7 +73,7 @@ The names are those of the shots in `job.json`; a run keeps them for three days;
 
 ## The three weakest things
 
-1. Nothing that moves or changes has been seen in the engine: machines in motion, sparks, steps by distance. The shimmer of hot air is not built.
+1. Machines in motion, sparks and steps by distance were seen on the trial page only, not in the museum's engine. The shimmer of hot air is not built.
 2. The view of the rolling mill is still too dark: its darkest tenth is 7 of 255. The insides and undersides of the black machines are very dark, and the crust of the embers near by as well.
 3. The wood and clay of the places of work still look more like a model than like used things.
 
@@ -78,14 +81,13 @@ The names are those of the shots in `job.json`; a run keeps them for three days;
 
 - `beams` holds every hidden lamp, also those behind the panes and before the fires: the panes and flames one sees are far weaker than the lamps that stand for them. Lanterns, bench and pier lamps are in `lamps`.
 - The window at az 220 clears the rising way by 8 cm if that way's vault is 3.6 m high, which I assumed. If it is higher, the window moves to az 210.
-- The runner lies 14 cm under open gratings: the check finds "floor not at the plan's height" there and at the benches of the eight places.
-- A few mouths of fire use one whole picture (`flames`), so its metres are not true metres.
+- The runner's metal lies 5 cm under its open gratings. The places of work are named in `blocked` (22 outlines, 7.3 % of the floor), so nobody walks through them.
 - `flames`, `licks` and some small turned parts (`@drum`, `@lathe`, `@bellows`) have pictures pulled more than 2 to 1; the pieces are small.
 - Head room under 2.1 m on 0.9 % of the walk, for instance over the big bellows of "strike" (az 16, r 20.7), whose cross beam lies at 1.8 m. The places of work are not walked through.
 
 ## Needed from others
 
-1. Copper / engine: keys in `room.json` for `motion.json` and `steps.json`, and the three small modules (`moving.js`, `sparks.js`, `steps.js`) tried in the engine. **The limit of 228 thousand holds only with `steps.js`; without it the engine draws up to 264,615.**
+1. Engine: `motion.json`, `steps.json` and `blocked` read by the shared modules. **The limit of 228 thousand holds only with `steps.js`; without it the engine draws up to 267,453.**
 2. Engine: `licks` (tongues of flame) carries `blend: "add"` in its skin: add it to the picture and do not write its depth. Our pictures can only cut out (`cut` 0.5), so there the tongues are a fine grain.
 3. Round and shaft: the lava disc as above; their lamp stays.
 4. Outer shell: the slit at az 200 (y -4.15 to -1.55) and three small windows at az 30, 150 and 220 (y -3.5 to -2.45) are panes with a surface of their own. If the outside has nothing there, they stay as they are; the rising way must not cross them.

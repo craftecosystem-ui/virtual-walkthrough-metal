@@ -127,13 +127,14 @@ class Maker:
         cut = [0, *[i + 1 for i in range(len(e) - 1) if e[i] @ e[i + 1] < .77], len(q) - 1]
         a = np.linspace(0, 2 * np.pi, n + 1)
         way = 1 if q[-1, 1] >= q[0, 1] else -1
-        big = max(q[:, 0].max(), .01)
         for i, j in zip(cut[:-1], cut[1:]):
             m = np.stack([e[i:j, 1], -e[i:j, 0]], 1) * way
             m = unit(np.concatenate([m[:1], m[:-1] + m[1:], m[-1:]]))
             r, y = q[i:j + 1, :1], q[i:j + 1, 1:]
             P = np.stack([r * np.sin(a) + at[0], np.repeat(y, n + 1, 1) + at[1], -r * np.cos(a) + at[2]], -1)
             N = np.stack([m[:, :1] * np.sin(a), np.repeat(m[:, 1:], n + 1, 1), -m[:, :1] * np.cos(a)], -1)
+            # the picture goes round by a radius between the middle and the widest of this stretch, so that neither is pulled more than 2 to 1
+            big = max(float(((q[i:j, 0] + q[i + 1:j + 1, 0]) / 2 * l[i:j]).sum() / l[i:j].sum() * q[i:j + 1, 0].max()) ** .5, .004)
             T = np.stack([np.repeat((a * big)[None], j - i + 1, 0), np.repeat(s[i:j + 1, None], n + 1, 1)], -1)
             self.add(name, skin, P, T, chart, out=N.reshape(-1, 3), N=N)
 
