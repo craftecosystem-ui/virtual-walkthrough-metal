@@ -6,10 +6,10 @@ import numpy as np
 from layout import *
 
 NAME = {"mumbling hammer": "mumbling", "Lancashire hearth": "hearth", "steam hammer": "steam", "blowing engine": "engine", "rolling mill": "mill", "heavy rolling mill": "heavymill", "shear": "shear"}
-GROUPS = {"ne": (5, 90), "se": (90, 175), "w": (185, 355)}
+GROUPS = {"e1": (5, 30), "e2": (30, 60), "e3": (60, 90), "e4": (90, 118), "e5": (118, 147), "e6": (147, 175), "w1": (185, 230), "w2": (230, 270), "w3": (270, 310), "w4": (310, 355)}
 R0, R1 = 11.0, 21.9
 WHOLE = ("wall", "pier", "root", "pithearth", "slit", "fire", "embers", "taphole", "machine", "lod", "only", "coalsbed", "tree", "mould", "seam", "greatbell", "bellmould", "ladle", "column")
-NEAR, HALF, BACK = 7.0, 24.0, 8.0
+NEAR, HALF, BACK = 6.0, 20.0, 2.6
 
 
 def part(q, still):
@@ -33,6 +33,8 @@ def part(q, still):
         else:
             del q.p[(name, skin)], q.m[(name, skin)]
     out = [dict(part=NAME[m["id"]], at=[round(m["x"], 3), F + 1.2, round(m["z"], 3)], near=NEAR, middle=HALF) for m in MACHINES if m["id"] in NAME]
+    out += [dict(part=f"t{j + 1}", at=[round(t["r"] * math.sin(math.radians(t["az"])), 3), F + 3.5, round(-t["r"] * math.cos(math.radians(t["az"])), 3)], near=6.5, middle=13.5) for j, t in enumerate(TREES + GREAT)]
+    out.append(dict(part="bell", at=[BELLAT["r"], F + 2, 0], near=6.5, middle=14.0))
     return out + [dict(part=g, sector=[a, b, R0, R1], near=BACK, middle=99) for g, (a, b) in GROUPS.items()]
 
 

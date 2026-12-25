@@ -770,8 +770,8 @@ def charcoal_heap(s):
     basket(s, (-1.15, 0, BACK + .95), .24, .28)
 
 
-BETWEEN = {30: ("tools", 1), 50: ("worn",), 70: ("ingots",), 90: ("tools", 4), 110: ("crucibles",), 130: ("worn",), 150: ("tools", 3)}
-WEST = {210: ("tools", 2), 230: ("heap",), 250: ("worn",), 270: ("tools", 6), 290: ("crucibles",), 310: ("flasks",)}
+BETWEEN = {30: ("tools", 1), 50: ("worn",), 70: ("ingots",), 110: ("crucibles",), 150: ("tools", 3)}
+WEST = {210: ("tools", 2), 230: ("heap",), 290: ("crucibles",)}
 
 
 def between(q, az, what):
@@ -793,43 +793,9 @@ def between(q, az, what):
 
 # ------------------------------------------------------------------ lamps
 
-def lantern(q, az, r, y, drop, lights, power=1.0):
-    """Iron cage lamp on a chain from a girder."""
-    s = Parts()
-    turned(s, "lantern", "blackiron", [(.095, 0), (.10, .012), (.10, .035), (.06, .045)], n=12)
-    turned(s, "lantern", "lampglass", [(.050, .045), (.066, .09), (.066, .17), (.045, .225)], n=12)
-    turned(s, "lantern", "blackiron", [(.150, .245), (.135, .262), (.06, .315), (.045, .35), (.05, .365), (.02, .385), (0, .387)], n=14)
-    turned(s, "lantern", "castplate", [(.150, .245), (.06, .300), (0, .300)], n=14, outward=False)
-    for k in range(6):
-        a = k * math.pi / 3
-        d = np.array([math.sin(a), 0, -math.cos(a)])
-        rod(s, "lantern", "blackiron", d * .092 + [0, .03, 0], d * .092 + [0, .262, 0], .0045, 4)
-    hoop(s, "lantern", "blackiron", (0, .13, 0), .094, .0045, 18, 4)
-    rod(s, "chain", "blackiron", (0, .62, 0), (0, .40 + drop - .20, 0), .007, 5)
-    for i in range(8):
-        y0 = .40 + .058 * (i + .5) if i < 4 else .40 + drop - .058 * (7.5 - i)
-        hoop(s, "chain", "blackiron", (0, y0, 0), .024, .006, 7, 3, axis=(1, 0, 0) if i % 2 else (0, 0, 1))
-    to = place(q, s, az, r, y=y)
-    lights.append(dict(name="lantern", kind="POINT", at=to((0, .135, 0)), power=290 * power, colour=(1, .80, .57), size=.07))
-    lights.append(dict(name="lanternup", kind="POINT", at=to((0, .47, 0)), power=90 * power, colour=(1, .80, .57), size=.10))
-
-
-def lanterns(q, lights):
-    for i, g in enumerate(range(15, 166, 20)):
-        r = 15.6 + (.5 if i % 2 else 0)
-        y = 3.05
-        lantern(q, g, r, y, float(np.interp(OUTER - r, [0, 10.9], [0, 0])) + under(OUTER - r) - y - .40, lights)
-    for i, g in enumerate(range(205, 346, 20)):
-        r = 15.4 + (.4 if i % 2 else 0)
-        lantern(q, g, r, 3.05, under(OUTER - r) - 3.45, lights, 1.5 if g in (305, 325) else 1.0)  # more before the black mills
-    lantern(q, 296, 15.5, 2.62, under(OUTER - 15.5) - 3.02, lights, 1.6)  # before the rolling mill, whose front lay in the dark
-    for g in (-5, 5, 175, 185):
-        lantern(q, g, 18.9, 3.2, under(OUTER - 18.9) - 3.6, lights, .8)
-
-
 def wall_lamps(q, lights):
     """Oil lamps on iron arms at every other pier: they light the wall and what hangs on it."""
-    for g in (5, 25, 45, 65, 85, 105, 125, 145, 175, 185, 215, 235, 255, 275, 295, 315, 355):
+    for g in (5, 25, 65, 105, 145, 185, 215, 255, 295):
         s = Parts()
         z = .14  # the back plate touches the pier, whose face lies at r 21.66
         y = 2.95
@@ -838,7 +804,7 @@ def wall_lamps(q, lights):
         turned(s, "walllamp", "brass", [(.012, y - .06), (.055, y - .045), (.065, y - .015), (.05, y + .012), (.024, y + .02)], (0, 0, z), 12)
         turned(s, "walllamp", "lampglass", [(.024, y + .02), (.040, y + .075), (.030, y + .14), (.022, y + .17)], (0, 0, z), 10)
         to = place(q, s, g, 21.3)
-        lights.append(dict(name="wall", kind="POINT", at=to((0, y + .09, z)), power=105, colour=(1, .74, .44), size=.05))
+        lights.append(dict(name="wall", kind="POINT", at=to((0, y + .09, z)), power=230, colour=(1, .74, .44), size=.05))
 
 
 def under(z):
@@ -882,7 +848,6 @@ def build(q, lights):
                 lights.append(dict(name="hearth", kind="AREA", at=to(np.array(p) + [0, .42, .45]), to=to(np.array(p) + [0, .75, 1.8]), power=200 * k, colour=(1, .56, .25), size=(.62, .5), spread=170))
     for az, what in {**BETWEEN, **WEST}.items():
         between(q, az, what)
-    lanterns(q, lights)
     wall_lamps(q, lights)
     beds(q)
     import tree

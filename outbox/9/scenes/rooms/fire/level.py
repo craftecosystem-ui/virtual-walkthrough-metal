@@ -137,7 +137,7 @@ def floors(q):
 def runner(q):
     """The metal's way: from the tapping hole to the pit, round it, and out to the foot of every tree and to the bell."""
     h, r = RUN["half"], RUN["r"]
-    deep, melt, step = -.34, -.052, .075  # the metal runs close under the bars
+    deep, melt, step = -.34, -.034, .10  # the metal runs close under the bars
     az = np.linspace(0, 360, 145)
     grid(q, "melt", "molten", np.stack([polar(az, r + h, melt), polar(az, r - h, melt)]), np.broadcast_to([0., 1, 0], (2, 145, 3)), np.stack([np.repeat((az / 360 * 60 * 1.2)[None], 2, 0), np.repeat(np.array([[0.], [2 * h]]), 145, 1)], -1))
     band(q, "runner", "loam", [(r - h - .04, 0), (r - h, melt - .02)], 0, 360, (r, .5), step=2.5)
@@ -162,7 +162,7 @@ def runner(q):
             grid(q, "runner", "loam", P, np.broadcast_to(-o, P.shape), np.array([[(0, 0), (.4, 0)], [(0, .1), (.4, .1)]]))
         for i in range(int((bars_to - r0) / step)):
             c = o * (r0 + .03 + i * step) + up + [0, -.004, 0]
-            bars.bar(c - t * (h + .05), c + t * (h + .05), .022, .03)
+            bars.bar(c - t * (h + .05), c + t * (h + .05), .018, .014)
         if r1 > bars_to:
             H = Heap(5)
             for i in range(int((r1 - bars_to) / .17) * 2):
@@ -176,7 +176,7 @@ def runner(q):
     n = int(2 * math.pi * r / step)
     for i in range(n):
         g = 360 * i / n
-        bars.bar(polar(g, r - h - .05, -.004), polar(g, r + h + .05, -.004), .022, .03)
+        bars.bar(polar(g, r - h - .05, -.004), polar(g, r + h + .05, -.004), .018, .014)
     bars.give(q, "grating", "blackiron")
 
 
@@ -206,14 +206,14 @@ def pit(q):
             p = np.array([[polar(e, r, 0), polar(e, K["r1"], 0)], [polar(e, r, K["high"] - .03), polar(e, K["r1"], K["high"] - .03)]])
             grid(q, "kerb", "brickb", p, np.broadcast_to(w, p.shape), np.array([[(0, 0), (.22, 0)], [(0, .43), (.22, .43)]]))
         for y, rr in ((1.05, .024), (.86, .012), (.66, .012)):
-            g = np.radians(np.linspace(a + .25, b - .25, 85))
-            tube(q, "rail", "handiron" if y > 1 else "blackiron", np.stack([11.03 * np.sin(g), np.full(85, Y0 + y), -11.03 * np.cos(g)], 1), rr, 6, up=(0, 1, 0))
+            g = np.radians(np.linspace(a + .25, b - .25, 61))
+            tube(q, "rail", "handiron" if y > 1 else "blackiron", np.stack([11.03 * np.sin(g), np.full(61, Y0 + y), -11.03 * np.cos(g)], 1), rr, 6 if y > 1 else 4, up=(0, 1, 0))
         n = 26
         for i in range(n + 1):
             p = polar(a + .25 + (b - a - .5) * i / n, 11.03, K["high"])
             big = i in (0, n)
             k = 1.5 if big else 1
-            turned(q, "rail", "blackiron", [(.030 * k, 0), (.030 * k, .02), (.014 * k, .05), (.013 * k, .18), (.022 * k, .20), (.013 * k, .22), (.013 * k, .56), (.032 * k, .592), (.018 * k, .635 if not big else .68), (0, .64 if not big else .70)], tuple(p), 7)
+            turned(q, "rail", "blackiron", [(.030 * k, 0), (.030 * k, .02), (.014 * k, .05), (.013 * k, .18), (.022 * k, .20), (.013 * k, .22), (.013 * k, .56), (.032 * k, .592), (0, .64 if not big else .70)], tuple(p), 6)
     for m in (0, 180):
         band(q, "kerb", "handiron", [(r - .02, 0), (r - .02, .012), (K["r1"] + .02, .012)], m - 6.6, m + 6.6, (11, 1))
     rng = np.random.default_rng(3)
@@ -231,12 +231,12 @@ def pit(q):
     grid(q, "bed", "bed", P, N, uv)
     grid(q, "heat", "heat", (P + [0, .03, 0])[1:-1], N[1:-1], uv[1:-1])  # the yellow of the hottest places, added over the red (skins.bed)
     heap, dead = Heap(11), Heap(12)  # glowing pieces by the hot fields, burnt-out ones on the crust
-    for i in range(330):
+    for i in range(220):
         d, g = math.sqrt(rng.uniform(2.0 ** 2, 10.75 ** 2)), rng.uniform(0, 360)
         k = np.interp(d, rr, np.arange(len(rr)))
         y = BED - .02 + .16 * math.exp(-((d - 9.9) / .9) ** 2) + .10 * math.exp(-((d - 2.6)) ** 2)
         c = polar(g, d, y)
-        s = rng.uniform(.6, 1.5)
+        s = rng.uniform(.75, 1.7)
         near = min(np.linalg.norm((c - polar(w[0], w[1]))[[0, 2]]) / w[2] for w in WARM)
         on = heap if i % 9 == 0 or near < .75 else dead
         if i % 3:
@@ -367,14 +367,14 @@ def girders(q):
             P = np.stack([np.stack([np.full(9, k * .17), y + d, z], -1) for d in (0, .045)])
             grid(s, "girder", "blackiron", P, np.broadcast_to([float(k), 0, 0], P.shape), np.stack([np.repeat(l[None], 2, 0), np.repeat(np.array([[0.], [.045]]), 9, 1)], -1))
         for zz in np.arange(1.3, 10.6, 1.55):
-            for k in (-1, 1):
-                block(s, "girder", "blackiron", (k * .085 - .065, k * .085 + .065), (float(under(zz)) + .04, 7.80), (zz - .012, zz + .012), .002)
+            y0 = float(under(zz)) + .04  # stiffeners: two plain sheets each
+            for sg in (-1, 1):
+                plane(s, "girder", "blackiron", (-.15 * sg, y0, zz + .012 * sg), (.30 * sg, 0, 0), (0, 7.80 - y0, 0))
         # brace from the pier, a ring in the corner
         t = np.linspace(0, 1, 9)
         c = np.stack([0 * t, 5.05 + 1.78 * np.sin(t * np.pi / 2), .22 + 3.0 * (1 - np.cos(t * np.pi / 2))], -1)
-        tube(s, "brace", "blackiron", c, .075, 6, up=(1, 0, 0), flat=1.0)
-        hoop(s, "brace", "blackiron", (0, 6.12, .80), .37, .035, 16, 5, axis=(1, 0, 0))
-        hoop(s, "brace", "blackiron", (0, 6.47, 1.62), .17, .028, 10, 4, axis=(1, 0, 0))
+        tube(s, "brace", "blackiron", c[::2], .075, 5, up=(1, 0, 0), flat=1.0)
+        hoop(s, "brace", "blackiron", (0, 6.12, .80), .37, .035, 12, 4, axis=(1, 0, 0))
         place(q, s, g, OUTER)
     # vaults
     for g in GIRDERS:

@@ -7,7 +7,6 @@ import layout
 from layout import *
 from shape import *
 
-ROD, STEM, VENT = .046, .088, .0105
 # the outline of a mould: half width and height, mouth down, like a bell
 BELL = np.array([(.560, 0), (.525, .09), (.470, .27), (.425, .55), (.395, .90), (.365, 1.17), (.315, 1.33), (.220, 1.44), (.100, 1.485), (0, 1.495)])
 SKIN, FIRED, COAT = .040, .034, .022  # the clay from outside to inside: coarse and pale, burnt red, black where the metal lay
@@ -90,51 +89,146 @@ def mould(k=1.0, seed=0, far=False):
     return s
 
 
-def runner_(s, a, b, r=ROD, n=8, skin="castskin", name="tree"):
-    rod(s, name, skin, a, b, r, n)
+GOLD_ = "castgold"
 
 
-def cut(s, a, d, r=.030, long=.055):
-    """A gate from which a piece was cut: a short stub, its face bright."""
-    d = unit(np.asarray(d, float))
-    b = np.asarray(a, float) + d * long
-    rod(s, "tree", "castskin", a, b, r, 8)
-    disc(s, "tree", "cutbronze", b + d * .0004, d, r, 8)
-
-
-def cup(s, y, R=.30, z=0.0):
-    turned(s, "tree", "castskin", [(STEM, y - .42), (STEM * 1.05, y - .40), (R * .93, y - .07), (R, y - .05), (R, y), (R - .035, y), (R - .06, y - .045), (R * .45, y - .075), (.05, y - .13), (0, y - .135)], (0, 0, z), 20)  # the metal sank in the middle as it cooled
-
-
-def coins(s, y0, n, step=.19, gone=(), far=.26, r=.075):
-    """Round blanks left and right of the stem on short gates, as coins were cast; some are cut off already."""
-    for i in range(n):
+def flow(s, pts, r0, r1, n=10, step=.16, root=0.0, tip=0.0, swell=(), seed=0, seam=True, drips=0, name="tree", cap=False):
+    """Metal that ran through a curved channel: round, tapering, thick where it joins (root, tip) and at the swellings (place 0 to 1, how much), with the seam of the mould, a few drips and bubbles. Returns the line and the radii."""
+    from scipy.interpolate import CubicSpline
+    rng = np.random.default_rng(seed)
+    Q = np.asarray(pts, float)
+    l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))]
+    c = CubicSpline(l, Q) if len(Q) > 2 else (lambda t: Q[0] + (Q[1] - Q[0]) * (np.asarray(t)[:, None] / l[-1]))
+    t = np.linspace(0, l[-1], max(4, int(round(l[-1] / step)) + 1))
+    t = np.unique(np.r_[t, [min(.05, l[-1] * .1), l[-1] - min(.05, l[-1] * .1)] if root or tip else []])
+    C = c(t)
+    r = r0 + (r1 - r0) * t / l[-1]
+    r = r * (1 + .05 * np.sin(t * 7.3 + seed) * np.sin(t * 3.1 + 2 * seed))
+    r = r + root * np.exp(-t / max(.10, 1.1 * r0)) + tip * np.exp(-(l[-1] - t) / max(.08, 1.1 * r1))
+    for p, k in swell:
+        r = r + k * np.exp(-((t - p * l[-1]) / (.07 + .6 * k)) ** 2)
+    tube(s, name, GOLD_, C, r, n)
+    if cap:
+        d = unit(C[-1] - C[-2])
+        spun(s, name, GOLD_, [(r[-1], 0), (r[-1] * .8, r[-1] * .45), (0, r[-1] * .7)], C[-1], d, n)
+    T = unit(np.gradient(C, axis=0))
+    if seam:  # the two halves of the mould met here; a thin fin of metal ran between them
+        side = unit(np.cross(T, np.where(np.abs(T[:, 1:2]) > .9, [[0, 0, 1.]], [[0, 1., 0]])))
+        up = np.cross(side, T)
         for sg in (-1, 1):
-            y = y0 + i * step
-            a = np.array([sg * STEM * .8, y, 0])
-            if (i, sg) in gone:
-                cut(s, a, (sg, 0, 0), .020, .075)
-                continue
-            rod(s, "tree", "castskin", a, a + [sg * (far - r - STEM * .5), 0, 0], .015, 6)
-            spun(s, "tree", "castskin", [(0, -.010), (r, -.010), (r + .003, 0), (r, .010), (0, .010)], (sg * (far + r * .3), y, 0), (0, 0, 1), 16)
+            f = (.004 + .05 * r) * (1 + .5 * np.sin(t * 11 + sg))
+            a, b, e = (C + (sg * side * math.cos(g) + up * math.sin(g)) * (r * .985 + h)[:, None] for g, h in ((-.10, 0 * f), (0, f), (.10, 0 * f)))
+            u = np.stack([t, 0 * t], -1)
+            grid(s, name, GOLD_, np.stack([a, b]), np.stack([unit(sg * side - up)] * 2), np.stack([u, u + [0, .02]]))
+            grid(s, name, GOLD_, np.stack([b, e]), np.stack([unit(sg * side + up)] * 2), np.stack([u + [0, .02], u + [0, .04]]))
+    for i in range(drips):
+        k = int(rng.integers(1, len(t) - 1))
+        if abs(T[k, 1]) > .8:
+            continue
+        h = rng.uniform(.05, .12)
+        w = rng.uniform(.010, .017)
+        turned(s, "twig", GOLD_, [(0, -h), (w, -h + w), (w * .8, -h + 2.2 * w), (w * .45, -h * .4), (w * 1.5, r[k] * .3)], tuple(C[k] - [0, r[k], 0]), 6)
+    return C, r
 
 
-def vents(s, p, y, k):
-    for x, dz, dy in ((-.24, -.10, 0), (.24, -.10, .13)):
-        runner_(s, (p[0] + x * k, p[1] + 1.36 * k, p[2] + dz * k), (p[0] + x * k, y + dy, p[2] + dz * k), VENT, 5)
+def piece(s, kind, p, d, k=1.0, seed=0):
+    """A small casting still on its gate: p where it hangs, d the way it points."""
+    p, d = np.asarray(p, float), unit(np.asarray(d, float) * [1, 0, 1] + [1e-6, 0, 0])
+    e = np.array([-d[2], 0, d[0]])
+    down = np.array([0, -1., 0])
+    if kind == 0:  # bell
+        turned(s, "twig", GOLD_, np.array([(.050, -.120), (.046, -.105), (.034, -.060), (.029, -.026), (.016, -.008), (0, -.002)]) * k, tuple(p), 10)
+        disc(s, "twig", GOLD_, p + down * .112 * k, (0, -1, 0), .047 * k, 10)
+    elif kind == 1:  # coin
+        c = p + down * .050 * k
+        spun(s, "twig", GOLD_, np.array([(0, -.007), (.040, -.007), (.043, -.010), (.050, -.008), (.050, .008), (.043, .010), (.040, .007), (0, .007)]) * k, c, unit(d + .35 * e), 14)
+    elif kind == 2:  # leaf
+        v, u = np.linspace(0, 1, 7), np.linspace(-1, 1, 5)
+        w = .042 * k * np.array([.12, .62, .95, 1, .78, .42, .02])
+        way = unit(down * .8 + d * .6)
+        nn = unit(np.cross(e, way))
+        P = p + (v * .15 * k)[:, None, None] * way + (w[:, None] * u)[..., None] * e + (.012 * k * (np.abs(u)[None] - .3) + .02 * k * (v[:, None] ** 2))[..., None] * nn
+        for sg in (-1, 1):
+            grid(s, "twig", GOLD_, P + nn * sg * .003, np.broadcast_to(nn * sg, P.shape), np.stack([np.repeat((u * .04)[None], 7, 0), np.repeat((v * .15)[:, None], 5, 1)], -1))
+    elif kind == 3:  # buckle
+        c = p + down * .050 * k
+        a = np.radians(np.arange(0, 361, 30))
+        q = np.stack([np.sign(np.cos(a)) * np.abs(np.cos(a)) ** .6 * .046, np.sign(np.sin(a)) * np.abs(np.sin(a)) ** .6 * .050], 1) * k
+        tube(s, "twig", GOLD_, c + q[:, :1] * e + q[:, 1:] * [0, 1, 0], .0085 * k, 5, closed=True, up=d)
+        rod(s, "twig", GOLD_, c - e * .046 * k, c + e * .050 * k + d * .008, .005 * k, 5)
+    else:  # hook
+        a = np.linspace(0, 1.35 * np.pi, 9)
+        q = np.concatenate([[(0, 0), (0, -.045)], np.stack([.026 - .026 * np.cos(a), -.075 - .030 * np.sin(a)], 1)]) * k
+        tube(s, "twig", GOLD_, p + q[:, :1] * e + q[:, 1:] * [0, 1, 0], np.linspace(.0085, .004, 11) * k, 5, up=d)
 
 
-FOOT = .20  # how high the work's own gate rises over the foot of the mould
+def twig(s, a, d, L, r, kind, seed=0, lift=.30, k=2.0):
+    """A small runner with a cast piece at its end."""
+    d = unit(np.asarray(d, float) * [1, 0, 1])
+    y = np.array([0, 1., 0])
+    a = np.asarray(a, float)
+    p = [a, a + d * L * .42 + y * L * lift, a + d * L * .82 + y * L * lift * .85, a + d * L - y * L * .05]
+    if kind is None:  # sawn off
+        C, q = flow(s, p[:2], r, r * .85, 7, .12, root=r * .9, seed=seed, seam=False, name="twig")
+        disc(s, "twig", "cutbronze", C[-1] + unit(C[-1] - C[-2]) * .0005, C[-1] - C[-2], q[-1], 7)
+        return
+    C, q = flow(s, p, r, r * .62, 7, .13, root=r * .9, tip=r * .5, seed=seed, seam=False, name="twig")
+    piece(s, kind, C[-1] - [0, q[-1] * .3, 0], d, k, seed)
 
 
-def east(seed=0, high=5.9):
+def crown(s, rows, seed=0, turn=0.0, R=lambda y: .13):
+    """Rings of small runners round the upper stem: height, how many, how long."""
+    rng = np.random.default_rng(seed)
+    n = seed
+    for j, (y, many, long) in enumerate(rows):
+        for i in range(many):
+            a = 2 * math.pi * (i + .5 * (j % 2)) / many + turn + rng.uniform(-.07, .07)
+            d = np.array([math.sin(a), 0, math.cos(a)])
+            twig(s, d * R(y) * .7 + [0, y + rng.uniform(-.05, .05), 0], d, long * rng.uniform(.88, 1.1), .026, None if n % 11 == 4 else n % 5, seed=n)
+            n += 1
+
+
+def along(s, C, r, places, long, seed=0):
+    """Small runners on a branch, to both sides in turn."""
+    T = unit(np.gradient(C, axis=0))
+    for i, f in enumerate(places):
+        k = int(round(f * (len(C) - 1)))
+        d = np.cross(T[k], [0, 1, 0]) * (1 if i % 2 else -1) + .35 * T[k]
+        if np.linalg.norm(d * [1, 0, 1]) < .2:
+            d = np.array([1., 0, 0]) * (1 if i % 2 else -1)
+        twig(s, C[k] + unit(d) * r[k] * .5, d, long * (.85 + .3 * ((i * 7 + seed) % 5) / 4), .022, None if (i + seed) % 9 == 5 else (i * 3 + seed) % 5, seed=seed + i, lift=.38)
+
+
+def stem(s, high, foot, top, joints, channel, seed):
+    """The sprue: thick at the foot, thinner to the cup; two gates bring the metal in from the channel."""
+    sway = lambda y: .035 * math.sin(1.1 * y + seed)
+    ys = np.array([-.06, .5, 1.6, 2.8, 4.0, 5.2, high - .62])
+    C, r = flow(s, [(sway(y) - sway(0), y, .5 * sway(y + 2) - .5 * sway(2)) for y in ys], foot, top, 20, .15, root=.10, swell=[(y / (high - .62), k) for y, k in joints], seed=seed)
+    e = np.array([C[-1, 0], 0, C[-1, 2]])
+    R = .62
+    y = high
+    turned(s, "tree", GOLD_, [(top, y - .66), (top * 1.35, y - .56), (.26, y - .46), (R * .80, y - .24), (R * .95, y - .13), (R, y - .10), (R * 1.03, y - .04), (R, y), (R * .88, y), (R * .84, y - .05), (R * .78, y - .13), (R * .45, y - .19), (.10, y - .27), (0, y - .28)], tuple(e), 26)
+    rng = np.random.default_rng(seed)
+    for i in range(6):  # metal that ran over
+        a = i * 1.05 + rng.uniform(-.2, .2)
+        d = np.array([math.sin(a), 0, math.cos(a)])
+        h = rng.uniform(.10, .34)
+        p = e + d * R * 1.02 + [0, y - .05, 0]
+        flow(s, [p + [0, .04, 0], p - [0, h * .5, 0] - d * .05 * h, p - [0, h, 0] - d * .35 * h], .016, .024, 6, .10, seam=False, name="twig", cap=True)
+    ch = unit(np.asarray(channel, float))
+    for sg in (-1, 1):
+        flow(s, [ch * sg * .92 + [0, -.07, 0], ch * sg * .66 + [0, .10, 0], ch * sg * .34 + [0, .42, 0], ch * sg * .05 + [0, .95, 0]], .085, .075, 10, .14, root=.05, tip=.05, seed=seed + 60 + sg)
+    return C, r
+
+
+FOOT = .36  # how high the work's own gate rises over the foot of the mould
+
+
+def east(seed=0, high=7.25, channel=(0, 0, 1)):
     """A tree with three moulds. Returns the shapes and, for each work, where it stands and how it is turned."""
     s, seats = Parts(), []
-    run = lambda a, b, r=ROD, n=8: runner_(s, a, b, r, n)
-    rod(s, "tree", "castskin", (0, -.05, 0), (0, high - .40, 0), STEM, 14)
-    turned(s, "tree", "blackiron", [(.22, 0), (.22, .018), (.17, .03), (.125, .035), (.12, .10), (STEM, .105)], (0, 0, 0), 16)
-    cup(s, high)
-    spots = ((0.0, .90, .66, 0, 1.20), (-1.56, .92, .46, 20, 1.02), (1.56, .92, .46, -20, 1.02))
+    C, r = stem(s, high, .205, .125, ((4.15, .05), (4.75, .06), (5.30, .035), (5.80, .03), (6.25, .03)), channel, seed)
+    spots = ((0.0, .92, 1.00, 0, 1.26), (-2.0, .95, .62, 20, 1.10), (2.0, .95, .62, -20, 1.10))
     for i, (x, y, z, turn, k) in enumerate(spots):
         m = mould(k, seed + i)
         t = math.radians(turn)
@@ -143,58 +237,62 @@ def east(seed=0, high=5.9):
             s.p.setdefault(key, []).extend(((P @ R.T + [x, y, z]).astype(np.float32), (N @ R.T).astype(np.float32), T, I) for P, N, T, I in ps)
             s.m.setdefault(key, []).extend(m.m[key])
         at = lambda u, v, w: R @ (np.array([u, v, w]) * k) + [x, y, z]
-        top, low = at(0, 1.47, -.20), at(0, .02, -.24)
-        run((0, 4.05 if x else 3.55, 0), top + [0, .10 if x else .12, 0])  # from above into the crown
-        run(top + [0, .16, 0], top - [0, .06, 0], ROD * 1.25)
-        run((0, .30 if x else .52, 0), low)  # from below into the foot
-        for sg in (-1, 1):
-            a = at(sg * .24, 1.36, -.12)
-            run(a, [a[0], high - (.55 if sg < 0 else .38) - abs(x) * .55, a[2]], VENT, 5)
+        top = at(0, 1.455, -.17)
+        if x:  # up, out and down into the crown of the mould, as a thick runner bends
+            g = math.copysign(1, x)
+            p = [(0, 4.55, 0), (g * .55, 5.05, .06), (g * 1.25, 5.20, .20), (top[0] * .93, 4.55, top[2] * .85), (top[0], 3.55, top[2]), top]
+            B, b = flow(s, p, .098, .080, 13, .15, root=.075, tip=.085, swell=((.32, .022), (.66, .026)), seed=seed + 7 + i, drips=9)
+            along(s, B, b, (.16, .27, .38, .50, .62), .50, seed + 3 * i)
+        else:
+            p = [(0, 3.95, 0), (0, 4.42, .34), (0, 4.28, top[2] * .88), (0, 3.55, top[2] * 1.04), top]
+            B, b = flow(s, p, .105, .090, 13, .14, root=.075, tip=.095, swell=((.45, .025),), seed=seed + 5, drips=5)
+            along(s, B, b, (.40, .60), .42, seed + 1)
+        for a, h in ((-.7, .11), (.5, .16), (1.9, .08)):  # it ran over the crown and froze there
+            q = top + np.array([math.sin(a) * .16, .02, -abs(math.cos(a)) * .16]) * k
+            flow(s, [q, q + [math.sin(a) * .09, -h * .35, -.04], q + [math.sin(a) * .13, -h, -.06]], .022, .017, 6, .07, seam=False, name="twig", cap=True)
         # the gate the work stands on
-        a = at(0, WIDE * .5, -.10)
-        b = at(0, 0, -.10) + [0, FOOT, 0]
-        rod(s, "tree", "castskin", a, b, .052, 12)
-        disc(s, "tree", "cutbronze", b + [0, .0004, 0], (0, 1, 0), .052, 16)
-        # the lamp: a thin arm from the crown, a small shade
-        tip = at(.0, 1.30, .50)
-        run(at(0, 1.45, -.05), tip + [0, .03, 0], .008, 5)
-        spun(s, "tree", "blackiron", [(.034, 0), (.030, .035), (.012, .055), (0, .057)], tip, unit(tip - b - [0, .1, 0]), 10)
-        seats.append(dict(at=b, turn=turn, lamp=tip - .012 * unit(tip - b), behind=at(0, 0, -.27) + [0, FOOT, 0], k=k))
-    coins(s, 4.36, 5, step=.22, gone=((1, 1), (3, -1), (4, 1)), far=.31, r=.088)
-    for y, d in ((2.2, (-1, 0, .3)), (1.7, (1, 0, -.4)), (2.65, (.2, 0, -1)), (1.15, (-.3, 0, -1))):
-        cut(s, np.array([0, y, 0]) + unit(np.array(d)) * STEM * .8, d)
+        a, b = at(0, WIDE * .5, -.13), at(0, 0, -.13) + [0, FOOT, 0]
+        flow(s, [a, b], .058, .050, 12, .10, root=.045)
+        disc(s, "tree", "cutbronze", b + [0, .0004, 0], (0, 1, 0), .050, 16)
+        tip = at(0, 1.22, -.02)
+        spun(s, "tree", "blackiron", [(.040, 0), (.034, .040), (.014, .06), (0, .062)], tip, unit(tip - b - [0, .1, -.1]), 10)
+        seats.append(dict(at=b, turn=turn, lamp=tip - .012 * unit(tip - b), k=k))
+    crown(s, ((4.95, 5, .95), (5.45, 7, .86), (5.95, 7, .70), (6.38, 6, .52)), seed, .3)
     return s, seats
 
 
-def west(arms, high=5.75):
-    """A great tree by the machines: runners slope down over them and end in clay moulds with a lamp inside. `arms`: places in its own frame."""
+def west(arches, reach, high=7.25, channel=(0, 0, 1), seed=0):
+    """A great tree by the machines. `arches`: two ends, each (place, whether it meets the next tree); `reach`: the place over the machines."""
     s, lamps = Parts(), []
-    R = STEM * 1.5
-    rod(s, "tree", "castskin", (0, -.05, 0), (0, high - .5, 0), R, 14)
-    turned(s, "tree", "blackiron", [(.30, 0), (.30, .02), (.23, .035), (.18, .04), (.17, .14), (R, .145)], (0, 0, 0), 16)
-    turned(s, "tree", "castskin", [(R, high - .55), (R * 1.05, high - .53), (.41, high - .09), (.44, high - .07), (.44, high), (.40, high), (.37, high - .055), (.19, high - .09), (.05, high - .17), (0, high - .175)], (0, 0, 0), 22)
-    for i, p in enumerate(arms):
+    stem(s, high, .225, .135, ((4.1, .05), (4.65, .07), (5.4, .03), (6.0, .03)), channel, seed)
+
+    def hang(p, k=.36):
+        L = BELL * k
+        turned(s, "tree", GOLD_, L, tuple(p), 18)
+        turned(s, "tree", GOLD_, [(max(r - .012, 0), y + .008) for r, y in L], tuple(p), 14, outward=False)
+        turned(s, "tree", GOLD_, [(L[0, 0] - .012, .008), (L[0, 0], 0)], tuple(p), 18, outward=False)
+        turned(s, "treelamp", "lampglass", [(0, -.050), (.034, -.034), (.046, 0), (.032, .036), (.014, .056)], tuple(np.asarray(p) + [0, .15, 0]), 10)
+        lamps.append(np.asarray(p) + [0, .12, 0])
+    for i, (p, meets, bell_) in enumerate(arches):
         p = np.asarray(p, float)
-        d = unit(p * [1, 0, 1])
-        a = np.array([0, high - .95 - .22 * (i % 2), 0])
-        rod(s, "tree", "castskin", a, p + [0, .52, 0], ROD * 1.35, 9)
-        rod(s, "tree", "castskin", p + [0, .60, 0], p + [0, .36, 0], ROD * 1.5, 9)
-        L = BELL * .30 + [0, 0]
-        turned(s, "mould", "claycoat", L, p, 16)
-        turned(s, "mould", "clayfired", [(r - .020, y + .01) for r, y in L], p, 16, outward=False)
-        turned(s, "mould", "claycoat", [(L[0, 0] - .020, 0), (L[0, 0], 0)], p, 16, outward=False)
-        for y in (.05, .22):
-            r = float(np.interp(y, L[:, 1], L[:, 0]))
-            hoop(s, "mouldiron", "blackiron", p + [0, y, 0], r + .004, .008, 16, 4)
-        ball_ = [(0, -.045), (.030, -.030), (.040, 0), (.028, .032), (.012, .05)]
-        turned(s, "treelamp", "lampglass", ball_, p + [0, .11, 0], 10)
-        for f in (.42, .74):
-            q = a + (p + [0, .52, 0] - a) * f
-            rod(s, "tree", "castskin", q, [q[0], high - .30 + .12 * (i % 2), q[2]], VENT * 1.3, 5)
-        q = a + (p + [0, .52, 0] - a) * .58
-        cut(s, q, (0, -1, .2), .032, .10)
-        lamps.append(p + [0, .10, 0])
-    coins(s, high - 1.95, 4, step=.26, gone=((0, 1), (2, -1)), far=.40, r=.11)
+        d = p * [1, 0, 1]
+        if meets:  # an arch whose crown it shares with the next tree
+            q = [(0, 4.30, 0), d * .12 + [0, 5.15, 0], d * .38 + [0, 6.05, 0], d * .70 + [0, 6.44, 0], d + [0, 6.52, 0]]
+            B, b = flow(s, q, .125, .088, 13, .22, root=.09, tip=.040, swell=((.45, .03),), seed=seed + i, drips=10)
+        else:
+            q = [(0, 4.30, 0), d * .20 + [0, 5.20, 0], d * .55 + [0, 5.72, 0], d * .90 + [0, 5.25, 0], p + [0, .50, 0]]
+            B, b = flow(s, q, .120, .070, 13, .20, root=.09, tip=.05, swell=((.5, .03),), seed=seed + i, drips=8)
+        along(s, B, b, (.18, .30, .42, .54, .66, .80), .52, seed + 2 * i)
+        if bell_:
+            if meets:
+                flow(s, [d + [0, 6.50, 0], d + [.03, 6.0, .02], d + [0, p[1] + .50, 0]], .070, .050, 9, .16, root=.05, tip=.04, seed=seed + 30 + i, drips=0)
+            hang([d[0], p[1], d[2]])
+    p = np.asarray(reach, float)
+    d = p * [1, 0, 1]
+    B, b = flow(s, [(0, 3.75, 0), d * .30 + [0, 4.55, 0], d * .75 + [0, 4.75, 0], p + [0, .50, 0]], .100, .066, 12, .18, root=.08, tip=.05, seed=seed + 9, drips=6)
+    along(s, B, b, (.35, .6), .42, seed + 5)
+    hang(p, .42)
+    crown(s, ((5.05, 6, .85), (5.65, 6, .74), (6.25, 6, .56)), seed + 2)
     return s, lamps
 
 
@@ -212,27 +310,27 @@ def outline(R, k=1.0):
     return q[keep]
 
 
-def bell(s, lights, R=1.30, base=.62):
+def bell(s, lights, R=1.40, base=1.05):
     """The Great Bell in small, in its mould: the cope is taken away on one side, so that one sees the bell between cope and core."""
     L = outline(R)
     top = L[-1, 1]
     L = np.concatenate([L, [(L[-1, 0] * .72, top + .025), (.10, top + .045)]])
-    n = 40
+    n = 48
     # what it stands on: a ring of brick with the foot plate of iron
-    turned(s, "bellmould", "brickb", [(R + .10, 0), (R + .10, base - .09)], n=n)
+    turned(s, "bellmould", "brickb", [(R + .13, 0), (R + .13, .16), (R + .06, .17), (R + .06, base - .17), (R + .12, base - .16), (R + .12, base - .09)], n=n)
     turned(s, "bellmould", "blackiron", [(R + .10, base - .09), (R + .15, base - .085), (R + .15, base - .015), (R + .13, base), (0, base)], n=n)
-    a0, share = math.radians(-118), .70  # the open side: towards the north door and the walk
+    a0, share = math.radians(293), .70  # the open side: towards the north door
     M = L + [0, base + .02]
     t = np.gradient(M, axis=0)
     m = unit(np.stack([t[:, 1], -t[:, 0]], -1))
     m *= np.sign(m[len(m) // 2, 0])
     O = M + m * .085
     O[0] = (R + .085, base)
-    # the bell of dark bronze, whole
-    turned(s, "greatbell", "bellbronze", M, n=n)
+    # the bell, just cast: it still glows
+    turned(s, "greatbell", "hotbell", M, n=n)
     for v in (.13, .30, .62, .82):
         r, y = np.interp(v * top, L[:, 1], M[:, 0]), base + .02 + v * top
-        hoop(s, "greatbell", "bellbronze", (0, y, 0), r + .002, .009, n, 5)
+        hoop(s, "greatbell", "hotbell", (0, y, 0), r + .002, .011, n, 5)
     # the cope round two thirds of it
     turned(s, "bellmould", "claycoat", O, n=n, share=share, a0=a0)
     turned(s, "bellmould", "claydark", M + m * .012, n=n, share=share, a0=a0, outward=False)
@@ -253,8 +351,9 @@ def bell(s, lights, R=1.30, base=.62):
     disc(s, "melt", "molten", (0, y + .425, 0), (0, 1, 0), .165, 18)
     for g in np.radians((20, 95, 165, 250, 320)):
         d = np.array([math.sin(g), 0, -math.cos(g)])
-        rod(s, "bellmould", "castskin", d * .40 + [0, y - .10, 0], d * .40 + [0, y + .42 + .06 * math.sin(3 * g), 0], .013, 6)
-    lights.append(dict(name="bellcup", kind="POINT", at=(0, y + .56, 0), power=26, colour=(1, .56, .20), size=.10))
+        rod(s, "bellmould", "castgold", d * .40 + [0, y - .10, 0], d * .40 + [0, y + .42 + .06 * math.sin(3 * g), 0], .013, 6)
+    g = math.radians(240)
+    lights.append(dict(name="bellglow", kind="AREA", at=(1.75 * math.sin(g), base + .75, -1.75 * math.cos(g)), to=(0, base + .30, 0), power=150, colour=(1, .62, .30), size=(1.2, .7), spread=150))
     return y + .48
 
 
@@ -297,7 +396,7 @@ def ladle(s, lights, lip, top=7.0, tilt=24):
     for k in range(5):
         a = k * 2 * math.pi / 5
         rod(s, "ladle", "handiron", w, w + .24 * np.array([math.cos(a), math.sin(a), 0]), .010, 5)
-    lights.append(dict(name="ladle", kind="POINT", at=tuple(c + [-.05, .62, 0]), power=60, colour=(1, .56, .20), size=.14))
+    lights.append(dict(name="ladle", kind="POINT", at=tuple(c + [-.05, .62, 0]), power=150, colour=(1, .56, .20), size=.14))
     return c
 
 
@@ -326,55 +425,72 @@ def standin(q, work, to, k=1.0, at=(0, 0, 0), name="onlywork"):
         q.m.setdefault(key, []).extend(s.m[key])
 
 
+def into(q, s, tag, *a, **k):
+    """Puts a tree into the room as a part of its own, so that it can change with distance."""
+    o = Parts()
+    for (name, skin), ps in s.p.items():
+        o.p[(name, skin if name.startswith("only") else f"{skin}@{tag}")], o.m[(name, skin if name.startswith("only") else f"{skin}@{tag}")] = ps, s.m[(name, skin)]
+    return place(q, o, *a, **k)
+
+
+def frame(t):
+    """The two directions of a tree's own frame: right, and towards the one who looks."""
+    a, b = math.radians(t["az"]), math.radians(t.get("turn", 0))
+    right, out = np.array([math.cos(a), 0, math.sin(a)]), np.array([math.sin(a), 0, -math.cos(a)])
+    return right * math.cos(b) + out * math.sin(b), right * math.sin(b) - out * math.cos(b), out
+
+
 def build(q, lights):
     """All five trees and the bell. Returns how high each work stands."""
     tops = {}
     for j, t in enumerate(TREES):
-        s, seats = east(10 * j)
+        ex, ez, out = frame(t)
+        s, seats = east(10 * j, channel=(out @ ex, 0, out @ ez))
         for i, seat in enumerate(seats):
             n = t["works"][i]
-            large = {2: 4.0, 3: 5.0}.get(n)
+            large = {2: 3.2, 3: 5.0}.get(n)
             o = Parts()
             o.only = "fine"
             if n < 4:
-                standin(o, n, None, at=(0, 0, .02 if large else 0))
+                standin(o, n, None, at=(0, 0, .02))
                 if large:
-                    standin(o, n, None, large, at=(0, .05, -.20))
+                    standin(o, n, None, large, at=(0, .17, -.18))
             a = math.radians(seat["turn"])
             R = np.array([[math.cos(a), 0, math.sin(a)], [0, 1, 0], [-math.sin(a), 0, math.cos(a)]], np.float32)
             for key, ps in o.p.items():
                 s.p.setdefault(key, []).extend((P @ R.T + seat["at"].astype(np.float32), N @ R.T, T, I) for P, N, T, I in ps)
                 s.m.setdefault(key, []).extend(o.m[key])
             if large and n < 4:  # the gate that carries the enlargement
-                b = R @ np.array([0, 0, -.20]) + seat["at"]
-                rod(s, "tree", "castskin", b - [0, FOOT - .06, 0], b + [0, .05, 0], .040, 10)
-                disc(s, "tree", "cutbronze", b + [0, .0504, 0], (0, 1, 0), .040, 14)
-        to = place(q, s, t["az"], t["r"], turn=t["turn"])
+                b = R @ np.array([0, 0, -.18]) + seat["at"]
+                flow(s, [b - [0, FOOT - .06, 0], b + [0, .15, 0]], .056, .046, 10, .12, root=.03)
+                disc(s, "tree", "cutbronze", b + [0, .1504, 0], (0, 1, 0), .046, 14)
+        to = into(q, s, f"t{j + 1}", t["az"], t["r"], turn=t["turn"])
         for i, seat in enumerate(seats):
             n = t["works"][i]
             p = to(seat["at"])
             m = MAKING[n - 1]
             m["x"], m["z"] = float(p[0]), float(p[2])
             tops[m["id"]] = float(p[1] - F)
-            aim = seat["at"] + [0, .14, -.06]
-            lights.append(dict(name="work", kind="SPOT", at=to(seat["lamp"]), to=to(aim), power=LIT.get(n, 30), colour=(1, .90, .76), size=.02, wide=46, blend=.9))
-    for t in GREAT:
-        A = math.radians(t["az"])
-        right, out = np.array([math.cos(A), 0, math.sin(A)]), np.array([math.sin(A), 0, -math.cos(A)])
+            lights.append(dict(name="work", kind="SPOT", at=to(seat["lamp"]), to=to(seat["at"] + [0, .20, 0]), power=LIT.get(n, 40), colour=(1, .92, .80), size=.02, wide=62, blend=.8))
+        lights.append(dict(name="treelight", kind="AREA", at=to((-1.4, 5.6, 4.2)), to=to((0, 4.3, 0)), power=460, colour=(1, .86, .66), size=(2.2, 1.0), spread=120))
+        lights.append(dict(name="treefoot", kind="AREA", at=to((.6, .10, 1.9)), to=to((0, 4.2, .2)), power=150, colour=(1, .50, .18), size=(2.6, .5), spread=140))
+    for j, t in enumerate(GREAT):
+        ex, ez, out = frame(t)
         here = out * t["r"]
-        arms = []
-        for az, r, y in t["arms"]:
-            d = polar(az, r, 0) - [0, Y0, 0] - here
-            arms.append((d @ right, y, -(d @ out)))
-        s, lamps = west(arms)
-        to = place(q, s, t["az"], t["r"])
+        loc = lambda az, r, y: (lambda d: (d @ ex, y, d @ ez))(polar(az, r, 0) - [0, Y0, 0] - here)
+        ends = [(loc(az, r, y), meets, b) for az, r, y, meets, b in t["ends"]]
+        s, lamps = west(ends, loc(*t["over"]), channel=(out @ ex, 0, out @ ez), seed=40 + 10 * j)
+        to = into(q, s, f"t{j + 3}", t["az"], t["r"])
         for p in lamps:
-            lights.append(dict(name="tree", kind="SPOT", at=to(p), to=to(np.array(p) - [0, 1, 0]), power=420, colour=(1, .80, .54), size=.06, wide=128, blend=.6))
+            lights.append(dict(name="tree", kind="SPOT", at=to(p), to=to(np.array(p) - [0, 1, 0]), power=620, colour=(1, .82, .56), size=.06, wide=140, blend=.6))
+        lights.append(dict(name="treelight", kind="AREA", at=to((.8, 4.4, 4.0)), to=to((0, 4.9, 0)), power=420, colour=(1, .86, .66), size=(2.2, 1.0), spread=120))
     s, L = Parts(), []
     lip = bell(s, L)
     ladle(s, L, lip)
-    to = place(q, s, BELLAT["az"], BELLAT["r"])
+    to = into(q, s, "bell", BELLAT["az"], BELLAT["r"])
     for l in L:
         l["at"] = to(l["at"]).tolist()
+        if "to" in l:
+            l["to"] = to(l["to"]).tolist()
     lights += L
     return tops

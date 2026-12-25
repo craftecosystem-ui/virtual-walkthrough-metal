@@ -27,14 +27,16 @@ GATE = PLAN["gong"]["gate"]
 GIRDERS = [5 + 10 * k for k in range(36)]
 BED = -1.78
 WARM = ((35, 6.3, 3.6, .37), (160, 5.6, 4.3, .39), (278, 6.9, 3.2, .36))  # the three hot fields of the melt: where (degrees, metres), how broad, how much
-RUN = dict(r=11.42, half=.20, start=330.3, out=17.0, back=20.75)  # the metal comes from the furnace, goes round the whole pit and out to every tree and to the bell
+RUN = dict(r=11.46, half=.24, start=330.3, out=17.0, back=20.75)  # the metal comes from the furnace, goes round the whole pit and out to every tree and to the bell
 # the casting trees: where the stem stands, which way it is turned, which works it carries
-TREES = [dict(az=54.0, r=13.6, turn=224, works=(2, 1, 3)), dict(az=126.0, r=13.6, turn=286, works=(5, 4, 6))]
-# the great ones by the machines, with the places their arms reach: bearing, distance, height
-GREAT = [dict(az=231.4, r=16.2, arms=((208, 16.9, 3.5), (222, 17.5, 3.75), (241, 17.5, 3.75))), dict(az=270.0, r=16.2, arms=((256, 17.0, 3.6), (263, 17.6, 3.9), (279, 17.3, 3.75))), dict(az=310.0, r=16.2, arms=((296, 17.0, 3.6), (301.5, 17.4, 3.9), (319, 17.3, 3.75)))]
-BELLAT = dict(az=90.0, r=14.0)
+TREES = [dict(az=50.0, r=13.2, turn=216, works=(2, 1, 3)), dict(az=130.0, r=13.2, turn=288, works=(5, 4, 6))]
+# the great ones by the machines: their arches (bearing, distance, height of the lamp, whether it meets the next tree, whether a lamp hangs there), and the arm over the machines
+GREAT = [dict(az=230.0, r=16.2, ends=((209, 16.6, 4.1, False, True), (250, 16.2, 4.6, True, True)), over=(231.5, 18.3, 3.5)),
+         dict(az=270.0, r=16.2, ends=((250, 16.2, 4.6, True, False), (290, 16.2, 4.6, True, True)), over=(270, 18.5, 3.6)),
+         dict(az=310.0, r=16.2, ends=((290, 16.2, 4.6, True, False), (331, 16.6, 4.1, False, True)), over=(310, 18.3, 3.5))]
+BELLAT = dict(az=90.0, r=13.85)
 CUTS = sorted([t["az"] for t in TREES + GREAT] + [BELLAT["az"], RUN["start"]])
-LIT = {1: 46, 2: 34, 3: 34}  # watts of the small lamp of each work
+LIT = {1: 60, 2: 40, 3: 36}  # watts of the small lamp of each work
 FURNACE = dict(a=322.6, b=341.0, face=20.8, high=5.7)
 SLIT = dict(az=200.0, wide=1.25, y=(4.85, 7.45))
 KERB = dict(r0=10.92, r1=11.14, high=.46)
@@ -69,8 +71,8 @@ def blocked():
     for t in TREES:  # its own frame: to the right, and towards the one who looks at it
         a, b = math.radians(t["az"]), math.radians(t["turn"])
         at = lambda x, z: [round(t["r"] * math.sin(a) + (x * math.cos(b) + z * math.sin(b)) * math.cos(a) - (z * math.cos(b) - x * math.sin(b)) * math.sin(a), 3), round(-t["r"] * math.cos(a) + (x * math.cos(b) + z * math.sin(b)) * math.sin(a) + (z * math.cos(b) - x * math.sin(b)) * math.cos(a), 3)]
-        out.append({"what": "casting tree", "floor": F, "high": 5.0, "poly": [at(-2.2, .70), at(-1.95, -.15), at(-.3, -.3), at(.3, -.3), at(1.95, -.15), at(2.2, .70)]})
-    for q, k, high in [(t, .32, 5.7) for t in GREAT] + [(BELLAT, 1.36, 2.4)] + [(dict(az=g, r=COLUMN), .22, 7.2) for g in COLUMNS]:
+        out.append({"what": "casting tree", "floor": F, "high": 5.0, "poly": [at(-2.62, .85), at(-2.45, .02), at(-.35, -.35), at(.35, -.35), at(2.45, .02), at(2.62, .85), at(.8, 1.04), at(-.8, 1.04)]})
+    for q, k, high in [(t, .34, 7.0) for t in GREAT] + [(BELLAT, 1.56, 3.0)] + [(dict(az=g, r=COLUMN), .22, 7.2) for g in COLUMNS]:
         a = math.radians(q["az"])
         out.append({"what": "bell" if k > 1 else "stem", "floor": F, "high": high, "poly": [[round(q["r"] * math.sin(a) + k * math.cos(g), 3), round(-q["r"] * math.cos(a) + k * math.sin(g), 3)] for g in np.linspace(0, 2 * math.pi, 9)[:-1]]})
     return out

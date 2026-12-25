@@ -2,11 +2,11 @@
 
 **Made anew; the first drawing is being looked at. What stands under the second line is the earlier room; most of it stays.**
 
-1. **The casting tree carries the works.** When a founder breaks the mould, the metal comes out as a tree: a cup on top, a stem, straight runners, and a cast piece at every end. Two such trees stand in the eastern half. Each holds three works in opened halves of clay moulds, shaped like bells.
-2. **Three greater trees stand by the machines** in the western half. Their runners reach over the machines and end in small moulds with a lamp inside.
+1. **The casting tree carries the works.** When a founder breaks the mould, the metal comes out as a tree: a wide cup on top, a thick stem, runners that bend as metal runs, and a cast piece at every end: bells, coins, leaves, buckles, hooks. Two such trees stand in the eastern half. Each holds three works in opened halves of clay moulds, shaped like bells.
+2. **Three greater trees stand by the machines** in the western half. Their branches arch over the machines, meet from tree to tree, and end in small bells with a lamp inside.
 3. **One channel feeds them all.** The metal comes from the furnace, runs round the whole pit under iron bars, and out to the foot of every tree.
 4. **The moment is the pour of the bell.** Between the two eastern trees a ladle hangs over the mould of the Great Bell, made small in the outline of the building itself. When it pours, the light runs up the stems and along the runners to every work. At rest the works have their own warm white light.
-5. **It is a casting, not a plant:** round runners of even bore, sharp joints, thin vents, rough dark skin, bright faces where pieces were cut off.
+5. **The five trees are golden, the hall is dark.** Bronze just broken out of its mould is bright; the seams of the mould, drips, bubbles and the cut ends stay as they came.
 
 The four walls beside the doors are gone; a slim iron column stands in the place of each, so that one sees the whole hall from either door.
 

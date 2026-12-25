@@ -473,6 +473,32 @@ def plain(t, name, col, rough, n=512, tile=.6, seed=181, deep=.002, metal=0, dar
     save(ME, name, lin(*col) * (dark + (1.5 - dark) * (.7 * mid + .3 * fine))[..., None], np.clip(rough + .16 * (mid - .5), .05, .97), metal, slope(wrap(deep * (.7 * mid + .3 * fine), .8), px), tile, t)
 
 
+def castgold(t, n=2048, tile=1.2):
+    """Raw bronze as it comes out of the mould: bright and golden, wrinkled where it froze, with bubbles, pits and grains of burnt clay in the hollows."""
+    px = tile / n
+    big, mid, fine = cloud(n, 1.6, 441, 2), cloud(n, 1.2, 442, 8), cloud(n, .6, 443, 60)
+    fold = 1 - np.abs(cloud(n, 2.0, 444, 6) - .5) * 2  # the skin wrinkled as the metal slowed down
+    fold = smooth(.90, 1, fold)
+    d, i, tag = cells(n, tile, 420, 445)
+    size = .004 + .010 * tag[i][..., 0] ** 3
+    dome = np.sqrt(np.maximum(0, 1 - (d[..., 0] / size) ** 2)) * size
+    sign = np.where(tag[i][..., 1] > .45, .55, -.75) * (tag[i][..., 2] > .35)
+    h = .0024 * mid + .0011 * fold + .00035 * (fine - .5) + .45 * dome * sign
+    burnt = np.clip(smooth(.62, .95, .55 * big + .45 * mid) * .55 + (dome > 0) * (sign < 0) * .8 + .25 * smooth(.6, .9, fine) * smooth(.5, .8, big), 0, .9)
+    col = mix(V(.90, .53, .16), V(.98, .67, .27), fold * .7 + .3 * fine)
+    col = mix(col, V(.80, .40, .17), .45 * smooth(.45, .8, cloud(n, 1.5, 446, 3)))  # redder where it stayed hot
+    col = mix(col, V(.060, .040, .026), burnt)
+    save(ME, "castgold", col, np.clip(.27 + .10 * mid + .08 * fine + .35 * burnt, .2, .9), 1 - .75 * burnt, slope(wrap(h, .9), px) * .8, tile, t)
+
+
+def hotbell(t, n=1024, tile=1.6):
+    """A bell an hour after the pour: dull red through a thin dark skin, brighter in patches."""
+    px = tile / n
+    big, mid, fine = cloud(n, 1.5, 451, 2), cloud(n, 1.2, 452, 7), cloud(n, .6, 453, 50)
+    g = np.clip(.42 + .45 * smooth(.2, .85, .85 * big + .15 * mid) - .06 * fine, 0, 1)
+    save(ME, "hotbell", mix(V(.40, .22, .09), V(.10, .055, .03), 1 - g), .38 + .15 * mid, .85, slope(wrap(.0014 * mid + .0003 * fine, .8), px), tile, t, glow=(g, V(1.0, .27, .035) * 2.1))
+
+
 def leather(t, n=1024, tile=.6):
     """Oiled hide of a bellows: creased across the folds, rubbed pale on the creases, soot in the hollows."""
     px = tile / n
@@ -511,13 +537,12 @@ def all_skins():
     iron(t, "blackiron", rust=.18)
     iron(t, "castiron", tile=1.0, base=(.040, .040, .043), light=(.092, .090, .088), rust=.12, rough=(.27, .26), seed=351, dent=.20, metal=.80, scale=.6)
     iron(t, "worn", tile=.7, base=(.050, .048, .048), light=(.30, .285, .27), rust=.10, rough=(.24, .24), seed=356, dent=.30, metal=.94, scale=1.0)
-    # the skin of a casting: rough and dark from the mould, grains of clay burnt into it
-    iron(t, "castskin", tile=.8, base=(.040, .027, .018), light=(.135, .082, .046), rust=0, rough=(.46, .20), seed=401, dent=.45, metal=.80, scale=1.4)
+    castgold(t)
+    hotbell(t)
     metalware(t, "cutbronze", (.86, .56, .30), (.62, .36, .17), rough=(.20, .10), blows=.02, tile=.3, n=512, seed=411)  # where it was sawn off
-    metalware(t, "bellbronze", (.36, .225, .115), (.115, .072, .038), rough=(.30, .20), blows=.10, tile=1.2, seed=415, age=(.30, .85))
     loam(t, "claycoat", a=(104, 80, 60), b=(150, 120, 92), seed=421, f=.6)
     loam(t, "clayfired", a=(120, 58, 38), b=(158, 84, 54), seed=425, f=.2)
-    plain(t, "claydark", (44, 39, 37), .62, tile=.8, seed=431, deep=.0012, dark=.7)
+    plain(t, "claydark", (24, 20, 19), .34, tile=.8, seed=431, deep=.0004, dark=.8)
     flat(ME, "seam", (.05, .02, .01), t, glow=(2.2, .95, .30), rough=.8)
     iron(t, "ironweb", tile=1.2, rust=.30, rivets=(.12, (.06, 1.14), .013), seed=56, dent=.12)
     iron(t, "flange", tile=.34, n=512, rust=.25, rivets=(.34 / 3, (.05, .29), .014), seed=60, dent=.10)
