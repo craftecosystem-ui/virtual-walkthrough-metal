@@ -244,6 +244,10 @@ def rivets():
 
 
 def crown():
+    g = np.linspace(0, TAU, 49)
+    s = np.linspace(15.9, F.S[-1] - .05, 7)
+    P, N = on(np.repeat(g[None], 7, 0), np.repeat(s[:, None], 49, 1), -.03)
+    q.add("lidback", "scale", P, N, np.stack([P[..., 0] - C[0], C[2] - P[..., 2]], -1), faces(7, 49), chart="lidback")
     a = np.radians(np.linspace(0, 360, 97))
     t = np.r_[.20, .45, .70, .90, 1.0]
     rho = 2.45 / (np.abs(np.cos(a)) + np.abs(np.sin(a))) ** .70
