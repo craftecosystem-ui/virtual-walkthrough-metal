@@ -187,15 +187,116 @@ def house_roofhall(name):
 
 @skin("house")
 def house_floor(name):
-    """Beaten earth, oiled and rubbed until it shines, darker where one walks."""
+    """Red oxide laid by hand and rubbed until it shines, darker where one walks, with the hair cracks such a floor has."""
     C = cloth(2.4, 2.4, .0015, 7)
-    c, q, H, (big, mid, fine, tiny) = earth(C, (.105, .052, .032), (.200, .100, .060), (.295, .165, .105), (.20, .46), wave=.0035, seed=2)
-    sr, _ = C.slope("rub", .5, .06)
-    sb, h = C.slope("beat", 2.4, .035)
-    spot = ramp(tiny[..., 0] * .5 + fine[..., 1] * .5, .74, .90)
-    c = mix(spot * .5, c, V(.36, .20, .10))
-    crack = ramp(np.abs(big[..., 0] - mid[..., 0] * .3 - .35), .004, 0) * ramp(mid[..., 1], .5, .8)
-    keep(name, (c * (1 - .6 * crack)[..., None], np.clip(q + crack * .4, 0, 1), None, C.grad(H - crack * .001) * .7 + sr + sb, np.ones_like(q)), (2.4, 2.4))
+    c, q, H, (big, mid, fine, tiny) = earth(C, (.050, .0125, .0085), (.078, .0190, .0120), (.108, .0290, .0175), (.10, .24), wave=.0012, seed=2)
+    sr, _ = C.slope("rub", .5, .03)
+    crack = ramp(np.abs(big[..., 0] - mid[..., 0] * .3 - .35), .0025, 0) * ramp(mid[..., 1], .6, .85)
+    keep(name, (c * (1 - .5 * crack)[..., None], np.clip(q + crack * .4, 0, 1), None, C.grad(H - crack * .0006) * .5 + sr, np.ones_like(q)), (2.4, 2.4))
+
+
+@skin("house")
+def house_cast(name):
+    """Cast brass handled for years: one colour, one roughness, no picture of dirt."""
+    n = 16
+    keep(name, (np.full((n, n, 3), V(.60, .385, .125), np.float32), np.full((n, n), .30, np.float32), np.ones((n, n), np.float32), np.zeros((n, n, 2), np.float32), np.ones((n, n), np.float32)), (.4, .4))
+
+
+def grain(C, seed, along=.30):
+    """Teak, its grain along the first direction: broad flames, fine pores."""
+    px = C.w / C.W
+    rng = np.random.default_rng(seed)
+    f = lambda x, y: (lambda g: (g - g.mean()) / g.std())(gaussian_filter(rng.standard_normal((C.H, C.W)).astype(np.float32), (y / px, x / px), mode="wrap"))
+    X, Y = plane(C)
+    ways = np.sin((Y / .030 + .85 * f(along, .05)) * TAU * (round(C.h / .030) * .030 / C.h))
+    pores = ramp(f(.020, .0009), 1.1, 2.4)
+    return .5 + .22 * ways + .16 * f(along * .6, .006), pores
+
+
+def oiled(C, seed, dark, light):
+    g, pores = grain(C, seed)
+    c = mix(np.clip(g, 0, 1), np.broadcast_to(V(*dark), (C.H, C.W, 3)).astype(np.float32), V(*light))
+    return (c * (1 - .55 * pores)[..., None]).astype(np.float32), np.clip(.40 + .22 * pores - .06 * g, .2, .8), pores
+
+
+@skin("house")
+def house_teak(name):
+    C = cloth(1.2, .60, .0012, 61)
+    c, q, pores = oiled(C, 3, (.062, .024, .011), (.165, .070, .030))
+    keep(name, (c, q, None, C.grad(-pores * .0004), np.ones_like(q)), (1.2, .60))
+
+
+@skin("house")
+def house_lacquer(name):
+    """The edge of a lacquered board: deep red over black, two yellow lines and a row of leaves; the runs of the turner's stick show."""
+    C = cloth(.60, .30, .0007, 63)
+    X, Y = plane(C)
+    c = np.broadcast_to(V(.150, .0115, .0080), (C.H, C.W, 3)).astype(np.float32).copy()
+    big = C.read("stain", .5, (0, 1), (.2, .4))
+    c *= (.72 + .5 * big[..., 0])[..., None]
+    y = Y % .30
+    gold = V(.56, .30, .045)
+    for v in (.022, .083, .108, .186):
+        c = mix(ramp(np.abs(y - v), .0030, .0020), c, gold)
+    c = mix(((y > .108) & (y < .186)).astype(np.float32) * .85, c, V(.014, .010, .009))
+    u = (X / .050 % 1 - .5) * .050
+    for v, k in ((.052, 1), (.147, -1)):
+        a, b = (u * .8 + k * (y - v) * .6) / .008, (-u * .6 * k + (y - v) * .8) / .021
+        c = mix(ramp(a * a + b * b, 1.15, .85), c, gold)
+    wear = ramp(np.abs(y - .1), .030, .008) * ramp(C.read("stain", .12, (0, 1), (.8, .3))[..., 0], .55, .8) * .7
+    c = mix(wear, c, V(.075, .034, .016))
+    keep(name, (c.astype(np.float32), np.clip(.20 + .3 * wear + .10 * big[..., 1], 0, 1), None, C.grad(-wear * .0004), np.ones((C.H, C.W), np.float32)), (.60, .30))
+
+
+@skin("house")
+def house_inlay(name):
+    """Dark wood with brass wire hammered into it: lines and lozenges."""
+    C = cloth(.60, .30, .0007, 65)
+    X, Y = plane(C)
+    c, q, pores = oiled(C, 5, (.022, .011, .007), (.060, .028, .014))
+    y = Y % .30
+    m = np.zeros(X.shape, np.float32)
+    for v in (.012, .088, .102, .190):
+        m = np.maximum(m, ramp(np.abs(y - v), .0022, .0014))
+    u = np.abs((X / .060 % 1 - .5) * .060)
+    for v, h in ((.050, .030), (.146, .036)):
+        g = np.abs(u / .028 + np.abs(y - v) / h - 1)
+        m = np.maximum(m, ramp(g, .060, .035))
+        m = np.maximum(m, ramp(np.hypot(u, y - v), .0085, .0075))
+        w = np.abs((X / .060 % 1) - .5) * .060 - .030
+        m = np.maximum(m, ramp(np.hypot(w, np.abs(y - v) - h * .72), .0046, .0036))
+    c = mix(m, c, V(.66, .43, .15))
+    keep(name, (c.astype(np.float32), np.clip(q * (1 - m) + .28 * m, 0, 1), m, C.grad(m * .0004 - pores * .0003), np.ones_like(m)), (.60, .30))
+
+
+def woven(name, colour, line, seed):
+    """Hand-woven cotton: threads that differ a little, a thin stripe now and then."""
+    C = cloth(.48, .48, .0008, seed)
+    X, Y = plane(C)
+    rng = np.random.default_rng(seed)
+    t = np.sin(TAU * X / .0060) * np.sin(TAU * Y / .0060)
+    row = gaussian_filter1d(rng.standard_normal(C.W), 2.5, mode="wrap")[None] + gaussian_filter1d(rng.standard_normal(C.H), 2.5, mode="wrap")[:, None]
+    big = C.read("stain", .24, (0, 1), (.2, .5))
+    c = V(*colour) * (1 + .16 * row / row.std() + .22 * t + .25 * (big[..., 0] - .5))[..., None]
+    y = Y % .24
+    s = np.maximum(ramp(np.abs(y - .056), .0036, .0024), ramp(np.abs(y - .068), .0020, .0012))
+    c = mix(s * .55, np.clip(c, 0, 1).astype(np.float32), V(*line))
+    keep(name, (c.astype(np.float32), np.full(X.shape, .93, np.float32), None, C.grad((t * .00022 + row * .00006).astype(np.float32)), np.ones(X.shape, np.float32)), (.48, .48))
+
+
+@skin("house")
+def house_indigo(name):
+    woven(name, (.016, .024, .060), (.30, .24, .15), 71)
+
+
+@skin("house")
+def house_madder(name):
+    woven(name, (.115, .016, .014), (.34, .20, .07), 73)
+
+
+@skin("house")
+def house_ochre(name):
+    woven(name, (.250, .125, .026), (.10, .018, .014), 75)
 
 
 def fans(X, Y, p, w, h):

@@ -1,5 +1,6 @@
 """House: a home at evening. Seven bays a side, each under half a beaten bowl."""
 from lib import *
+import swing
 from rooms import grid, moved, ring
 
 ID = "house"
@@ -147,7 +148,7 @@ class House(Ring):
             if min(y0, y1) < LOW - 1e-6 and max(y0, y1) > LOW + 1e-6:
                 big = np.insert(big, i, [x0 + (x1 - x0) * (LOW - y0) / (y1 - y0), LOW], 0)
         holes, small = [big], []
-        for j, x in enumerate((1.95, 3.05) if not great else (2.30, 3.25)):
+        for j, x in enumerate((2.45,) if not great else (2.75,)):
             for q in (-1, 1):
                 o = opening(.58, 1.62 - .08 * j, 2.02 - .10 * j, (4, 3)[(k + j) % 2], sill=1.05 + .02 * j, cx=c + q * x, tol=.008)
                 holes.append(o)
@@ -246,6 +247,8 @@ class House(Ring):
     def bowls(self, s, k, a0):
         rng = np.random.default_rng(40 + k + (0 if s > 0 else 20))
         for j, (f, r) in enumerate(((.16, 14.4), (.40, 16.9), (.63, 13.6), (.86, 16.2), (.52, 15.2))):
+            if j not in (0, 2):  # the air before the swings stays free
+                continue
             a = s * rad(a0 + (f + rng.uniform(-.05, .05)) * STEP)
             r = r + rng.uniform(-.3, .3)
             R = (.52, .36, .44, .30, .62)[(j + k) % 5]
@@ -283,6 +286,10 @@ class House(Ring):
 
     # pillars of stacked pots between the bays
 
+    def pillar(self, k):
+        """Bearing of a pillar; the first and the last stand clear of the end walls."""
+        return rad(A0 + k * STEP) + {0: .4, BAYS: -.4}.get(k, 0) / 18.9
+
     def pillars(self, s):
         pot = lambda y, r, h: [(r * .50, y), (r * .62, y + h * .04), (r * .56, y + h * .10), (r * .80, y + h * .24), (r, y + h * .48), (r * .93, y + h * .66), (r * .66, y + h * .82), (r * .52, y + h * .88), (r * .66, y + h * .95), (r * .66, y + h)]
         q = [(.46, 0), (.46, .10), (.40, .16), (.38, .40), (.44, .46), (.44, .52)]
@@ -292,11 +299,9 @@ class House(Ring):
             y += h
         q += [(.30, 3.14), (.34, 3.22), (.46, 3.34), (.50, 3.46), (.50, 3.62), (.30, 3.70)]
         q = np.array(q)
-        lower = cutdown(np.concatenate([curve(p, 3) if len(p) > 2 else p for p in runs(q, 60)]), .008)
+        lower = cutdown(np.concatenate([curve(p, 3) if len(p) > 2 else p for p in runs(q, 60)]), .013)
         for k in range(BAYS + 1):
-            a = rad(A0 + k * STEP)
-            if k in (0, BAYS):
-                a += (.4 if k == 0 else -.4) / 18.9
+            a = self.pillar(k)
             p = polar(18.86, s * a)
             m = math.atan2(-p[0], p[1])
             self.add("pot", turned(lower, 12, (p[0], 0, p[1]), size=.31, a0=m - rad(118), a1=m + rad(118)), "pillars", .6)
@@ -334,8 +339,8 @@ class House(Ring):
             o = np.array([(x0, 1.05), (x0, 3.46), (x1, 3.46), (x1, 1.05)])
             self.add("lime", flat(line, [np.array([(a, 1.05), (x0 + .02, 1.05), (x0 + .02, 3.5), (a, 3.5)])]), "beside the screens")
             self.add("lime", flat(line, [np.array([(x1 - .02, 1.05), (b, 1.05), (b, 3.5), (x1 - .02, 3.5)])]), "beside the screens")
-            for g in range(3):
-                x = a + (b - a) * (g + .5) / 3
+            for g in range(1):
+                x = (a + b) / 2
                 self.add("pot", turned([(.036, 0), (.030, .012), (.045, .020), (.062, .034), (.066, .040), (.058, .040), (.02, .028)], 7, tuple(line.put(np.array(x), 1.085, np.array(.17)))), "shelf lamps", .4)
                 self.on(line, x, 1.085 + .034, .17, 1.2)
         for a in ribs:
@@ -465,16 +470,33 @@ class House(Ring):
                 for q in runs([(.17, -.02), (.17, .05), (.150, .10), (.135, .30), (.165, .34), (.165, .40), (-.02, .455)]):
                     self.add("bronze", swept(line, q, np.sort(u)), "plinth", .7)
 
+    def swings(self):
+        """Every work of the ring lies on a swing; only the heralds in the halls keep a stand."""
+        sizes = json.loads((HERE / "works.json").read_text(encoding="utf-8"))[ID]
+        at = {q["id"]: q for q in stands(ID)}
+        for s, looks, name in ((1, swing.EAST, "east"), (-1, swing.WEST, "west")):
+            for k in range(BAYS):
+                a, b = (polar(18.86, s * self.pillar(q)) for q in (k, k + 1))
+                mid = rad(A0 + (k + .5) * STEP) * s
+                ids = sorted((f"house-{name}-{n}" for n in swing.ON[s][k]), key=lambda n: math.atan2(at[n]["x"], -at[n]["z"]))
+                got = swing.swing(self, (a + b) / 2, mid, float(np.hypot(*(b - a))), looks[k], [(n, sizes[n][0]) for n in ids], empty=not ids, seed=k + (0 if s > 0 else 7))
+                for n, (x, y, z) in got.items():
+                    at[n]["x"], at[n]["z"] = x, z  # the plan follows when the drawing is agreed
+                    self.tops[n] = {"top": y}
+                    p = polar(math.hypot(x, z) - 1.75, math.atan2(x, -z))
+                    self.light("works", "SPOT", [p[0], 4.30, p[1]], 120, (1, .92, .80), .03, [x, y + sizes[n][0][1] / 2, z], wide=22, blend=.8)
+
     def stands(self):
         for s in stands(ID):
-            big = s["r"] > .45
-            R, h = (.44, 1.0) if big else (.32, 1.05)
+            if s["id"] in self.tops:
+                continue
+            R, h = .44, 1.0
             q = [(R * .92, 0), (R * .96, .03), (R * .90, .07), (R * .70, .12), (R * .62, .20), (R * .66, h * .42), (R * .84, h * .66), (R * .98, h * .82), (R, h * .90), (R * .90, h * .955), (R * .93, h - .012), (R * .92, h), (0, h)]
-            self.add("stand", turned(q, 18 if big else 14, (s["x"], 0, s["z"]), size=R), "stands", 1.2)
+            self.add("stand", turned(q, 18, (s["x"], 0, s["z"]), size=R), "stands", 1.2)
             self.tops[s["id"]] = {"top": h}
             r, a = math.hypot(s["x"], s["z"]), math.atan2(s["x"], -s["z"])
-            p = polar(r - 1.7 if r > 16 else r + 1.7, a)
-            self.light("works", "SPOT", [p[0], 4.35, p[1]], 200 if big else 150, (1, .85, .66), .05, [s["x"], h + .15, s["z"]], wide=26, blend=.7)
+            p = polar(r - 1.7, a)
+            self.light("works", "SPOT", [p[0], 4.35, p[1]], 200, (1, .85, .66), .05, [s["x"], h + .15, s["z"]], wide=26, blend=.7)
 
     def build(self):
         for s in (1, -1):
@@ -487,6 +509,7 @@ class House(Ring):
             self.ceiling(s)
         for south in (0, 1):
             self.hall(south)
+        self.swings()
         self.stands()
         hull = {"axis": [0, 0], "profile": [[21.8, 0], [21.6, 3.6], [18.6, 5.7], [15, 5.9], [11.3, 4.25]]}
         Y = self.Y
