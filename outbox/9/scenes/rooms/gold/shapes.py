@@ -47,7 +47,7 @@ def walls():
             continue
         for e in (-1, 1):
             u = e * np.stack([np.linspace(w, BAY / 2, 4) for w in wide])
-            grid("night", "night", u, rows[:, None], k, chart=f"night{k}{e}")
+            grid("night", "night", u, rows[:, None], k, chart=f"night{k}")
         P0, n0 = place(k, w_[:, None] * np.linspace(-1, 1, 7), v_[:, None], 0, REF, V0)
         s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P0[:, 3], axis=0), axis=1))]
         half = np.linalg.norm(P0[:, -1] - P0[:, 3], axis=1)

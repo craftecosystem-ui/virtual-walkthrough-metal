@@ -1,17 +1,17 @@
 {
  "room": "gold",
  "web": true,
- "samples": 64,
+ "samples": 56,
  "shots": [
   {
-   "name": "lotus",
+   "name": "door",
    "from": [
-    200,
-    4.6
+    223.4,
+    9.4
    ],
-   "az": 20,
-   "pitch": 72,
-   "fov": 27
+   "az": 43.4,
+   "pitch": 14,
+   "fov": 88
   },
   {
    "name": "wall",
@@ -24,13 +24,43 @@
    "fov": 52
   },
   {
+   "name": "up",
+   "from": [
+    200,
+    4.6
+   ],
+   "az": 20,
+   "pitch": 60,
+   "fov": 92
+  },
+  {
+   "name": "lotus",
+   "from": [
+    200,
+    4.6
+   ],
+   "az": 20,
+   "pitch": 72,
+   "fov": 27
+  },
+  {
+   "name": "middle",
+   "from": [
+    180,
+    3.4
+   ],
+   "az": 350,
+   "pitch": 3,
+   "fov": 74
+  },
+  {
    "name": "chain",
    "from": [
     211.5,
     6.9
    ],
    "az": 211.5,
-   "pitch": -24.2,
+   "pitch": -16.2,
    "fov": 26
   },
   {
@@ -42,17 +72,71 @@
    "az": 283.5,
    "pitch": -27.3,
    "fov": 14
-  },
-  {
-   "name": "watch",
-   "from": [
-    67.5,
-    7.3
-   ],
-   "az": 67.5,
-   "pitch": -26.6,
-   "fov": 18
   }
  ],
- "coreLamps": 45
+ "bake": {
+  "samples": 20,
+  "size": 2048
+ },
+ "captures": [
+  {
+   "file": "cap-1.npy",
+   "at": [
+    14.6185,
+    3.0,
+    35.2922
+   ],
+   "samples": 16,
+   "wide": 2048
+  },
+  {
+   "file": "cap-2.npy",
+   "at": [
+    19.9925,
+    3.4,
+    29.9182
+   ],
+   "samples": 16,
+   "wide": 2048
+  }
+ ],
+ "coreLamps": 45,
+ "trial": {
+  "shots": [
+   {
+    "name": "still",
+    "stirred": 0,
+    "eye": [
+     15.754,
+     1.62,
+     43.918
+    ],
+    "at": [
+     16.407,
+     3.3,
+     45.436
+    ],
+    "fov": 56,
+    "frames": 48,
+    "gap": 0.08
+   },
+   {
+    "name": "stirred",
+    "stirred": 1,
+    "eye": [
+     15.754,
+     1.62,
+     43.918
+    ],
+    "at": [
+     16.407,
+     3.3,
+     45.436
+    ],
+    "fov": 56,
+    "frames": 48,
+    "gap": 0.08
+   }
+  ]
+ }
 }
