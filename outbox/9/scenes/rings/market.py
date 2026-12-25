@@ -137,7 +137,7 @@ class Market(Ring):
             self.awning(front, tip, 2.78 + .06 * (k % 3))
         self.goods(front, seven * 2 + (s < 0), great)
         g, h = front.at(front.L / 2, 1.9), front.at(front.L / 2, .30)
-        self.light("goods", "AREA", [g[0], 3.95, g[1]], 38, (1, .88, .72), [front.L * .7, .06], [h[0], 2.4, h[1]], 110)
+        self.light("goods", "AREA", [g[0], 3.95, g[1]], 60, (1, .88, .72), [front.L * .7, .06], [h[0], 2.4, h[1]], 110)
         if s < 0 or great:
             c = polar(20.2 if great else 21.12, s * rad(mid))
             m = s * rad(mid)

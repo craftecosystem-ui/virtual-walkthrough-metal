@@ -95,7 +95,7 @@ class House(Ring):
             self.light("cove", "AREA", [p[0], 3.70, p[1]], 34, (1, .76, .50), [line.L * .28, .08], [q[0], 5.6, q[1]], 165)
         # light upon the wall and the floor of the bay, whiter than the fires, from behind the arch
         p, q = polar(RC - .5, mid), line.at(c, 0)
-        self.light("wash", "AREA", [p[0], 4.55, p[1]], 120, (1, .87, .70), [2.6, .5], [q[0], 1.1, q[1]], 150)
+        self.light("wash", "AREA", [p[0], 4.55, p[1]], 66, (1, .87, .70), [2.6, .5], [q[0], 1.1, q[1]], 150)
         # half a bowl over the bay
         v = np.linspace(0, np.pi / 2, 13)[:, None]
         rr, h = RC + (r[None] - RC) * np.cos(v), 2.02 * np.sqrt(np.maximum(0, 1 - (2 * t - 1) ** 2))[None] * np.sin(v)
@@ -313,7 +313,7 @@ class House(Ring):
             self.hang(c0, rr, R, float(vault(rr)) - 1.35, True, 80)
         for rr in (14.0, 17.6, 21.0):
             c0 = polar(rr, z)
-            self.light("hall", "AREA", [c0[0], 3.75, c0[1]], 85, (1, .82, .60), [2.4, 1.6], [c0[0], 6, c0[1]], 170)
+            self.light("hall", "AREA", [c0[0], 3.75, c0[1]], 95, (1, .90, .74), [2.4, 1.6], [c0[0], 6, c0[1]], 170)
         # towards the shaft
         k = 45
         line = Line(polar(np.full(k, RI), np.linspace(-rad(11.2), rad(11.2), k) + z), polar(15, z))

@@ -65,7 +65,7 @@
     }
   ],
   "bake": {
-    "samples": 12,
+    "samples": 14,
     "size": 2048
   },
   "captures": [
