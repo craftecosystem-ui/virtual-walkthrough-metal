@@ -467,9 +467,9 @@ def stands():
         if spot == 1:
             stand(q, s["x"], s["z"], .40, .72, 0, LEAF, (), H.az, "dark", "band", "pitch", 72, y0=.28)
             tops[1] = 1.0
-            # three narrow lamps under the pellet: as much light on the work as the lamps give on the other stands
+            # three narrow lamps in the crown, aslant past the pellet, so that the sides of the work are lit and not only its top
             for i in range(3):
-                H.light("work", "SPOT", H.at(.8 + i * TAU / 3, .55, BALL - .95), 760, (1, .96, .90), size=.05, to=(s["x"], 1.15, s["z"]), wide=6, blend=.6)
+                H.light("work", "SPOT", H.at(.8 + i * TAU / 3, 4.0, 12.6), 2700, (1, .96, .90), size=.08, to=(s["x"], 1.12, s["z"]), wide=4, blend=.6)
             if JOB.get("grey"):
                 ball(q, "arms", "grey", (s["x"] + .19, 1.055, s["z"] - .12), .055, 32, 17)
             continue
@@ -480,14 +480,14 @@ def stands():
         # cool light from the crown on every stand, or its silver would only show the evening sky
         far_ = np.array([s["x"], h * .7, s["z"]])
         from_ = np.array([C[0] + (s["x"] - C[0]) * .42, 12.6, C[2] + (s["z"] - C[2]) * .42])
-        H.light("stand", "SPOT", from_, 800, (.78, .89, 1.0), size=.12, to=far_, wide=11, blend=.7)
+        H.light("stand", "SPOT", from_, 1350, (.82, .91, 1.0), size=.12, to=far_, wide=11, blend=.7)
         test = JOB.get("grey") == spot or JOB.get("grey") and spot == 11
         if test:                                                 # only for judging the lamps: a plain ball that gives back 18 % of the light
             ball(q, "arms", "grey", (s["x"], h + .100, s["z"]), .100, 40, 21)
             w = {"height": .20}
         if w and w["height"] < .7:
             p = arm(q, (s["x"], h, s["z"]), R * .84, to + math.pi, w["height"] + .28, "band", "lampglow")
-            H.light("work", "SPOT", p, 13 * (w["height"] + .28) ** 2 / .20, (1, .93, .84), size=.022, to=(s["x"], h, s["z"]), wide=78, blend=.7)
+            H.light("work", "SPOT", p, 8.5 * (w["height"] + .28) ** 2 / .20, (1, .93, .84), size=.022, to=(s["x"], h, s["z"]), wide=78, blend=.7)
         if spot in LEANS:
             easel(s["x"], h, s["z"], to, *LEANS[spot])
     return tops
