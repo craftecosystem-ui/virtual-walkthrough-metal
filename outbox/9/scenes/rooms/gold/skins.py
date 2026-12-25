@@ -40,9 +40,25 @@ def rosette(s, x, y, r, n=8, g=.012, turn=0.0):
     s.row(ring(x, y, r * .20 + g * .8), g * .55, close=True)
 
 
+def fine(name, sl, t, k=.6):
+    out = paint.ROOMS / ME / f"{name}-normal.png"
+    n = np.empty((*sl.shape[:2], 3), np.uint8)
+    for i in range(0, len(sl), 512):
+        v = np.dstack([-sl[i:i + 512] / k, np.ones(sl[i:i + 512].shape[:2], np.float32)])
+        n[i:i + 512] = (v / np.linalg.norm(v, axis=2, keepdims=True) * .5 + .5) * 255 + .5
+    im = Image.fromarray(np.ascontiguousarray(n[::-1]))
+    im.save(out, compress_level=2)
+    m = max(1, math.ceil(max(im.size) / 1024))
+    (im.reduce(m) if m > 1 else im).save(paint.BELLS / "skins" / ME / "low" / out.name, compress_level=1)
+    t[name]["normalScale"] = k
+    paint.keep(ME, t)
+
+
 def put(name, s, metres, t, **k):
     c, r, m, sl, dirt = s.sheet(**k) if "tone" in k else s.skin(**k)
     save(ME, name, c, r, m, sl, metres, t)
+    if name in ("hem", "night", "dome"):
+        fine(name, sl, t)
     print(f"  {name}: gold {s.share():.1%} of the picture, {s.grains_n} grains", flush=True)
 
 
@@ -308,7 +324,7 @@ def lights(t):
     s = Lay(1.0, 1.0, FINE / 1024, (True, True), 71)
     c, r, m, sl, _ = s.sheet(tone=0.0, pitch=.012, depth=.0006, cloud=1.0)
     save(ME, "sheet", c, r, m, sl, (1.0, 1.0), t)
-    save(ME, "petal", c * V(.245, .212, .080), r + .08, m, sl, (1.0, 1.0), t)
+    save(ME, "petal", c * V(.245, .1895, .100), r + .08, m, sl, (1.0, 1.0), t)
     flat(ME, "pearl", (.86, .74, .58), t, glow=(6.4, 4.9, 3.0), rough=.35)
     flat(ME, "lampglow", (1, .74, .44), t, glow=(12, 8.2, 4.6))
     flat(ME, "channel", (.8, .5, .3), t, glow=(2.6, 1.55, .72))
