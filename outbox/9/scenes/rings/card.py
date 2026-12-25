@@ -1,4 +1,4 @@
-"""Writes rooms/<room>/card.md from the logs of a run on GitHub: python card.py renders/run4 house"""
+"""Writes rooms/<room>/card.md from the logs of a run on GitHub: python card.py renders/run4 house [folder of the pictures, if from another round] [a note on them]"""
 import json
 import re
 import sys
@@ -22,7 +22,7 @@ d = run / "checks" / me
 check, count, build = ((d / f"{n}.txt").read_text(encoding="utf-8", errors="replace") for n in ("check", "count", "build"))
 w = WORDS[me]
 mb = re.search(r"([\d.]+) MB", build)
-pics = sorted(run.glob(f"pictures-{me}-*/{me}/*.png"))
+pics = sorted(Path(sys.argv[3] if len(sys.argv) > 3 else run).glob(f"pictures-{me}-*/{me}/*.png"))
 grab = lambda p, t=count: (re.search(p, t) or [None, "not found"])[1]
 out = [f"# Card, {me.title()}", "", *w["words"], ""]
 out += ["## Counted by the machines", "",
@@ -31,7 +31,7 @@ out += ["## Counted by the machines", "",
         f"- Materials: {grab(r'triangles: [\d,]+ in (\d+)', check)}, one picture set each. Shape: {mb[1] if mb else '?'} MB before packing.",
         f"- T-joints: {grab(r'T-joints: (.*)')}", f"- Needles: {grab(r'needle faces: (.*)')}", f"- Faces in one plane: {grab(r'in one plane, closer than 5 mm: (.*)')}",
         "- `room-check.mjs`:", "", "```", check.strip(), "```", "",
-        "## Pictures looked at", "", "| Picture | Darkest tenth, up to (0 to 255) | Middle value | Burnt out, % |", "| --- | --- | --- | --- |"]
+        "## Pictures looked at", "", *([sys.argv[4], ""] if len(sys.argv) > 4 else []), "| Picture | Darkest tenth, up to (0 to 255) | Middle value | Burnt out, % |", "| --- | --- | --- | --- |"]
 for p in pics:
     a, b, c = dark(p)
     out.append(f"| {p.stem} | {a} | {b} | {c} |")

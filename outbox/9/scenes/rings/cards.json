@@ -1,27 +1,48 @@
 {
- "house": {"words": [
-  "- **Metal:** brass beaten into pots, old copper, dark bronze gone green, iron behind the fires. **Ground:** ochre lime, oiled earth.",
-  "- **Shape:** seven round bays a side under half bowls of green bronze scales, pillars made of stacked pots, lamps in upturned bowls. The shaft's fan screens close the inner side, blue with dusk.",
-  "- **The maker's trace:** rings of the hammer on the pots, sweeps of four fingers in the lime.",
-  "- **Seen from:** the two halls and the shaft's gates; along the ring three or four bays at a time, never the end.",
-  "- **Works:** 44 stands with plain stand-ins. 19 works proposed in `scenes/rings/proposals.md`, none hung.",
-  "- **Mirrors:** none; polished metal reads three stored views."],
-  "weak": ["to be filled", "to be filled", "to be filled"]},
- "market": {"words": [
-  "- **Metal:** steel blued by heat, filed steel, a little brass. **Ground:** cream lime, grey paving with steel strips let in.",
-  "- **Shape:** a lane. Seven open booths a side with roller, awning, counter and drawers; six closed shops between them with bar and lock. The middle booth has no awning and holds the great balance.",
-  "- **The maker's trace:** the colours of heat on the blue, the marks of the file, weights each lighter than the last.",
-  "- **Seen from:** the two halls and the shaft's gates; along the lane four or five fronts at a time, never the end.",
-  "- **Works:** 28 stands with plain stand-ins. 17 works proposed in `scenes/rings/proposals.md`, none hung.",
-  "- **Mirrors:** none; polished metal reads stored views once they are made."],
-  "weak": ["to be filled", "to be filled", "to be filled"]},
- "field": {"words": [
-  "- **Metal:** tin over iron, black waxed iron. **Ground:** red ochre in oil, black honed stone.",
-  "- **Shape:** eight folds a side, like a blade bent to and fro. A line of light stands in each hollow and one runs along the crest of the roof. The two middle folds are plain tin.",
-  "- **The maker's trace:** upright rows of the hammer under the red, the drag of the cloth in the tin.",
-  "- **No glory:** no weapon crossed or raised, no trophy. Works lie on felt, low, before the visitor.",
-  "- **Seen from:** the two halls and the shaft's gates; along the ring two or three ridges at a time, never the end.",
-  "- **Works:** 48 stands with plain stand-ins. 20 works proposed in `scenes/rings/proposals.md`, none hung.",
-  "- **Mirrors:** none; polished metal reads stored views once they are made."],
-  "weak": ["to be filled", "to be filled", "to be filled"]}
+ "house": {
+  "words": [
+   "- **Metal:** brass beaten into pots, old copper, dark bronze gone green, iron behind the fires. **Ground:** ochre lime, oiled earth.",
+   "- **Shape:** seven round bays a side under half bowls of green bronze scales, pillars made of stacked pots, lamps in upturned bowls. The shaft's fan screens close the inner side, blue with dusk.",
+   "- **The maker's trace:** rings of the hammer on the pots, sweeps of four fingers in the lime.",
+   "- **Seen from:** the two halls and the shaft's gates; along the ring three or four bays at a time, never the end.",
+   "- **Works:** 44 stands with plain stand-ins. 19 works proposed in `scenes/rings/proposals.md`, none hung.",
+   "- **Mirrors:** none; polished metal reads three stored views."
+  ],
+  "weak": [
+   "After round 3 the embers were made redder, the stands lighter and the shells brighter. No picture shows this yet.",
+   "150 T-joints and 62 pairs of faces in one plane remain, mostly at the hearths, the lime walls and the inner points of the scalloped frames; the rule asks for none.",
+   "197,366 triangles against the 170,000 aimed at, and no thinner copies for far away. The bays between the hearths are plain on the walls."
+  ]
+ },
+ "market": {
+  "words": [
+   "- **Metal:** steel blued by heat, filed steel, a little brass. **Ground:** cream lime, grey paving with steel strips let in.",
+   "- **Shape:** a lane. Seven open booths a side with roller, awning, counter and drawers; six closed shops between them with bar and lock. The middle booth has no awning and holds the great balance.",
+   "- **The maker's trace:** the colours of heat on the blue, the marks of the file, weights each lighter than the last.",
+   "- **Seen from:** the two halls and the shaft's gates; along the lane four or five fronts at a time, never the end.",
+   "- **Works:** 28 stands with plain stand-ins. 17 works proposed in `scenes/rings/proposals.md`, none hung.",
+   "- **Mirrors:** none; polished metal reads stored views once they are made."
+  ],
+  "weak": [
+   "The iron bars, the shifted goods and the stays that reach their posts came after round 3. No picture shows them yet.",
+   "156 T-joints and 176 pairs of faces in one plane at the last count; later mending is counted only for one quarter of the ring.",
+   "The goods in the pigeon holes are painted, not shaped, and look flat from close by; long stretches of the booths' side walls are bare."
+  ]
+ },
+ "field": {
+  "words": [
+   "- **Metal:** tin over iron, black waxed iron. **Ground:** red ochre in oil, black honed stone.",
+   "- **Shape:** eight folds a side, like a blade bent to and fro. A line of light stands in each hollow and one runs along the crest of the roof. The two middle folds are plain tin.",
+   "- **The maker's trace:** upright rows of the hammer under the red, the drag of the cloth in the tin.",
+   "- **No glory:** no weapon crossed or raised, no trophy. Works lie on felt, low, before the visitor.",
+   "- **Seen from:** the two halls and the shaft's gates; along the ring two or three ridges at a time, never the end.",
+   "- **Works:** 48 stands with plain stand-ins. 20 works proposed in `scenes/rings/proposals.md`, none hung.",
+   "- **Mirrors:** none; polished metal reads stored views once they are made."
+  ],
+  "weak": [
+   "Only one round of pictures. It showed the room far too dark; the line along the crest and stronger lamps came after it and have not been seen.",
+   "In the first round the tin looked like speckled stone and the lines of light burnt out; both were changed, neither has been seen.",
+   "No baked light or stored views, so the tin mirrors nothing true yet."
+  ]
+ }
 }
