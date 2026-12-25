@@ -114,7 +114,7 @@ def beast(kind, foot, z, face, tall=.205, flip=1, near=False):
     out = []
     Q_ = lambda p: np.asarray(foot) + tall * (p[:, :1] * x + p[:, 1:2] * z + p[:, 2:] * face)
     M_ = lambda n: n[:, :1] * x + n[:, 1:2] * z + n[:, 2:] * face
-    main, more = cast.whole(kind, .078 if near else .115, near)
+    main, more = cast.whole(kind, (.085 if near else .13), near)
     for i, (P, N, F) in enumerate([main, *more]):
         ear = kind == "elephant" and near and i in (2, 3, 7, 8) or kind == "elephant" and not near and i in (2, 3, 4, 5)
         T = (P[:, :2] + [.9 if ear else 0, 0]) * tall
@@ -220,7 +220,7 @@ def chain(kind, A, B, face, flip=1, fine=False, keen=False):
             rod(s0 + .052, c - half - (.026 if half else .024))
             if half:
                 if kind == "bells":
-                    for m in bell(down(c), z, 9):
+                    for m in bell(down(c), z, 7):
                         out.append(("cast", m))
                 elif kind == "rosettes":
                     out.extend(("cast", m) for m in rosette(down(c), z, face, R=.115 if keen else .098, n=24 if keen else 16))
@@ -243,9 +243,9 @@ def chain(kind, A, B, face, flip=1, fine=False, keen=False):
     for i, m in enumerate(at):
         links(s, m - half + .012)
         if kind == "bells":
-            out.extend(("cast", m_) for m_ in bell(down(m), z, 16))
+            out.extend(("cast", m_) for m_ in bell(down(m), z, 12))
         elif kind == "rosettes":
-            out.extend(("cast", m_) for m_ in rosette(down(m), z, face, n=24))
+            out.extend(("cast", m_) for m_ in rosette(down(m), z, face, n=16))
         else:
             out.extend(beast(kind, down(m + .100), z, face, flip=flip, near=kind == "elephant"))
         s = m + half - .012
