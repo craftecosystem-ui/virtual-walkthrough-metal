@@ -128,7 +128,7 @@
  ],
  "beamSoft": 1.6,
  "bake": {
-  "samples": 24,
+  "samples": 32,
   "size": 2048
  },
  "captures": [

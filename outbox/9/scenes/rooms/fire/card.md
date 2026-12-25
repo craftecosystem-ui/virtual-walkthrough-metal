@@ -57,7 +57,7 @@ Materials: 33 skins, 61 meshes in run 5 (a moving part has its own mesh); two sk
 
 ## Pictures
 
-Run 4, in the working folder `tmp/fire/r4/`: `p1/fire/shaft.png`, `west.png`, `embers-near.png`, `hammer.png`; `p2/fire/east.png`, `brick-near.png`, `mouth.png`, `lathe.png`. They are not in git.
+The names are those of the shots in `job.json`; the run keeps them for three days. Looked at in run 4: shaft, east, west, brick-near, embers-near, mouth, hammer, lathe. They are not in git.
 
 ## Rounds
 
