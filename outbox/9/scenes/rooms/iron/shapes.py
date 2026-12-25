@@ -581,7 +581,7 @@ def stands():
             size += HELD.get(n, 0)
             up = size + max(.46, .85 * w["width"] if w else 0)
             p = arm(q, (s["x"], h, s["z"]), R * .84, look + (.95 if n % 2 else -.95), up, "bar", "lampglow")
-            H.light("work", "SPOT", p, 62 * up ** 2, (1, .86, .68), size=.03, to=(s["x"], h, s["z"]), wide=80, blend=.7)
+            H.light("work", "SPOT", p, 52 * up ** 2, (1, .86, .68), size=.03, to=(s["x"], h, s["z"]), wide=80, blend=.7)
         lantern(s, h + min(size, .5) * .4, to)
     return tops
 

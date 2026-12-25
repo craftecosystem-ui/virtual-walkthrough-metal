@@ -8,9 +8,9 @@
 - **Megabytes.** Shapes 4.4 before the door. Skins: not measured in the engine's form.
 - **Mirrors.** None real; one stored panorama (`cap-1.npy`, 2048 wide).
 - **Seen from.** Both corner doors, and below the lip from outside.
-- **room-check.mjs:** holds in rounds five and six, each with a new bake of 2048: shell shut in 119,808 looks, no sky at the crown, 2.0 cm a point of light in the middle, 4.4 cm for the coarsest tenth.
+- **room-check.mjs:** holds in rounds five, six and seven, each with a new bake of 2048: shell shut in 119,808 looks, no sky at the crown, 2.0 cm a point of light in the middle, 4.4 cm for the coarsest tenth.
 - **Counted.** T-joints 50; needles 111, most at the hidden pole under the floor; pairs of faces in one plane 169, most of them the edges of lapped sheets.
 - **Darkest tenth** (of 255, round six): doors 33, crown 34, seam 27, scissors 33, ploughshare 36, floor 10, walk 8, candelabra 6. The last three look past the lip into the museum's dark core.
 - **Time on the Radeon:** not timed yet.
-- **Pictures looked at.** Six rounds, ten views in the sixth, at 1280 by 720.
-- **Weakest.** (1) Most works are stand-ins, and small beside a room of 13 m: from the doors one reads that a thing stands there, not what it is. (2) The core seen inwards under the lip is black. (3) Close by, the burrs of the punched holes are plain cones with few sides. The stand plates looked like pale stone in round six; they have dark forge scale since.
+- **Pictures looked at.** Seven rounds, ten views in the seventh, at 1280 by 720.
+- **Weakest.** (1) Most works are stand-ins, and small beside a room of 13 m: from the doors one reads that a thing stands there, not what it is. (2) The core seen inwards under the lip is black. (3) Close by, the burrs of the punched holes are plain cones with few sides.
