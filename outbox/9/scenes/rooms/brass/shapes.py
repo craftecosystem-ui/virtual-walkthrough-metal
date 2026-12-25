@@ -4,6 +4,7 @@ import sys
 
 import numpy as np
 
+import web
 from petals import LOW, ORDER, W, low
 from form import WORKS
 from hall import Hall
@@ -307,7 +308,35 @@ def stands():
     return tops
 
 
+def metres(weld):
+    """Triangles whose skin is pulled long or off its size take it from the axis they face, in metres; shape, light and count stay."""
+    def mend(parts):
+        P, N, T, L, I = weld(parts)
+        a, b, u, v = P[I[:, 1]] - P[I[:, 0]], P[I[:, 2]] - P[I[:, 0]], T[I[:, 1]] - T[I[:, 0]], T[I[:, 2]] - T[I[:, 0]]
+        a, b, u, v = (q.astype(np.float64) for q in (a, b, u, v))
+        d = u[:, 0] * v[:, 1] - v[:, 0] * u[:, 1]
+        flat = np.abs(d) < 1e-12
+        d = np.where(flat, 1, d)[:, None]
+        x, y = (a * v[:, 1:] - b * u[:, 1:]) / d, (b * u[:, :1] - a * v[:, :1]) / d
+        xx, yy, xy = (x * x).sum(1), (y * y).sum(1), (x * y).sum(1)
+        q = np.sqrt((xx - yy) ** 2 + 4 * xy ** 2)
+        hi, lo = np.sqrt((xx + yy + q) / 2), np.sqrt(np.maximum(1e-12, (xx + yy - q) / 2))
+        bad = flat | (hi / lo > 1.95) | (np.sqrt(hi * lo) > 1.55) | (np.sqrt(hi * lo) < .64)
+        if not bad.any():
+            return P, N, T, L, I
+        k = I[bad].reshape(-1)
+        n = np.cross(a, b)[bad]
+        axis = np.abs(n).argmax(1)
+        side = np.sign(n[np.arange(len(n)), axis]) * (1 if np.median(np.sign(d[~bad])) >= 0 else -1)  # never mirrored against the rest of the skin
+        along = np.array([[2, 1], [0, 2], [0, 1]])[axis].repeat(3, 0)
+        own = np.take_along_axis(P[k], along, 1) * np.stack([(side * np.array([-1, 1, 1])[axis]).repeat(3), np.array([1, -1, 1])[axis].repeat(3)], 1)
+        own = (P[k], N[k], own.astype(T.dtype), L[k], np.arange(len(k)).reshape(-1, 3))
+        return weld([(P, N, T, L, I[~bad]), own])
+    return mend
+
+
 def main(export=False):
+    web.weld = metres(web.weld)
     walls()
     low_dishes()
     ridges()
