@@ -212,7 +212,7 @@ def blade(q, root, x, f, wide, tongue, high, form, seed, bar_=(.13, .11)):
     S = flat + curl * end
     s1, s0 = up, up - deep
     k = np.array([1, .985, .93, .80, .58, .30, 0])
-    s = np.r_[0, s0 * .35, s0 * .7, s1 - deep * k, np.linspace(s1, flat, 5)[1:], flat + curl * end * np.linspace(0, 1, 12)[1:]]
+    s = np.r_[0, s0 * .35, s0 * .7, s1 - deep * k, np.linspace(s1, flat, 9)[1:], flat + curl * end * np.linspace(0, 1, 14)[1:]]
     fold = 9
     n = len(s)
     lean_ = np.radians(-9 * np.sin(math.pi * np.clip(s / flat, 0, 1)) * (1 - 2 * np.clip(s / flat, 0, 1))) + np.clip((s - flat) / curl, 0, end)
@@ -262,14 +262,24 @@ def blade(q, root, x, f, wide, tongue, high, form, seed, bar_=(.13, .11)):
             row, colm = J.min(1) // w + lo, (J % w).min(1) + j0
             skin = np.array(["watered" if sign and water(i, j) else "filed" if sign and j in (0, m - 2) and i > 1 else "forged" for i, j in zip(row, colm)])
             for name in np.unique(skin):
-                q.add("blades", str(name), G, N[z], uv[z], J[skin == name])
+                own, K = np.unique(J[skin == name], return_inverse=True)
+                q.add("blades", str(name), *(v.reshape(-1, v.shape[-1])[own] for v in (G, N[z], uv[z])), K.reshape(-1, 3), only="near")
+    # from across the room: the same leaf in few faces, its slit open
+    R_ = np.unique(np.r_[0, i0, i0 + 3, fold, np.arange(fold, n, 3), n - 1])
+    C_ = np.array([0, a0, c, a1, m - 1])
+    J = faces(len(R_), 5)
+    row, colm = R_[J.min(1) // 5], (J % 5).min(1)
+    J = J[~((row >= i0) & (row < fold) & ((colm == 1) | (colm == 2)))]
+    for P, N, skin in ((I, soft_(I, inner), "watered"), (B, soft_(B, -inner), "forged")):
+        own, K = np.unique(J, return_inverse=True)
+        q.add("blades", skin, *(v[np.ix_(R_, C_)].reshape(-1, v.shape[-1])[own] for v in (P, N, uv)), K.reshape(-1, 3), only="far")
     for j, e in ((0, -1), (m - 1, 1)):
-        rim(q, "blades", I[:, j], B[:, j], e * x)
+        rim(q, "rims", I[:, j], B[:, j], e * x)
     on = np.cos(lean_[-1]) * UP + np.sin(lean_[-1]) * f
-    rim(q, "blades", I[-1], B[-1], on)
+    rim(q, "rims", I[-1], B[-1], on)
     for j, e in ((a0, 1), (a1, -1)):
-        rim(q, "blades", I[i0:fold + 1, j], B[i0:fold + 1, j], e * x)
-    rim(q, "blades", I[fold, a0:a1 + 1], B[fold, a0:a1 + 1], -UP)
+        rim(q, "rims", I[i0:fold + 1, j], B[i0:fold + 1, j], e * x)
+    rim(q, "rims", I[fold, a0:a1 + 1], B[fold, a0:a1 + 1], -UP)
     # the tongue: the same outline, turned forward round its fold
     base = I[fold, a0:a1 + 1]
     d = s1 - s[i0:fold + 1][::-1]
@@ -286,7 +296,7 @@ def blade(q, root, x, f, wide, tongue, high, form, seed, bar_=(.13, .11)):
     q.add("blades", "forged", low, -up_, Tuv, faces(*top_.shape[:2]))
     E = np.concatenate([top_[:, 0], top_[::-1, -1]])
     L = np.concatenate([low[:, 0], low[::-1, -1]])
-    rim(q, "blades", E, L, unit(E - (o + f * deep * .3)))
+    rim(q, "rims", E, L, unit(E - (o + f * deep * .3)))
     return o, I[-1, c], on
 
 
@@ -348,7 +358,7 @@ class Group:
         for e in (-1, 1):
             for g in (-1, 1):
                 head(q, c + x * e * .35 + f * g * .35 + UP * .030, UP, .036, 5 * e + g)
-        self.H.light("fork", "POINT", fr.at(0, FORK - .02, -THICK / 2 - .20), 9.0, (1, .36, .10), size=.05)
+        self.H.light("fork", "POINT", fr.at(0, FORK - .02, -THICK / 2 - .34), 9.0, (1, .36, .10), size=.16)
 
     def tie(self, L, s, f, at, square, seed, high=.07, rivet=.026):
         """A collar round an arm, `at` metres from the cut."""
@@ -408,7 +418,7 @@ class Group:
         b = math.radians(self.b) + self.H.az
         p = np.array([self.H.C[0] + .5 * math.sin(b), 5.95, self.H.C[2] - .5 * math.cos(b)])
         aim = fr.at(0, 1.10, -.4)
-        self.H.light("wash", "SPOT", p, 21 * float(np.linalg.norm(aim - p)) ** 2, (1, .86, .68), size=.35, to=aim, wide=66, blend=1.0)
+        self.H.light("wash", "SPOT", p, 32 * float(np.linalg.norm(aim - p)) ** 2, (1, .86, .68), size=.35, to=aim, wide=66, blend=1.0)
         plan = lambda P: [[round(float(v), 3) for v in p[[0, 2]]] for p in P]
         w = max(abs(v[0]) for v in stands.values())
         d = np.linspace(-w - 9, w + 9, 7)

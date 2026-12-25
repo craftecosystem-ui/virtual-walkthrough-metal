@@ -116,7 +116,7 @@ def rows(F):
 # The feet of the pair of candelabra, measured in the scan (middle across, lowest point, middle along, in metres): the left one ends 4 mm higher, so the pair is let down by most of that.
 FEET = ((-0.115, 0.004, 0.0248), (-0.2145, 0.004, 0.066), (-0.1587, 0.0044, -0.0769), (-0.257, 0.0044, -0.0355), (0.1893, 0.0, 0.0845), (0.0926, 0.0001, 0.0284), (0.2425, 0.0004, -0.0082), (0.1505, 0.0004, -0.0641))
 SINK = .0032
-RINGS = (4.3, 9.9)
+RINGS = (9.9,)
 RINGW, PITCH = .28, .90
 
 
