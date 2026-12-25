@@ -15,7 +15,7 @@
 | 315 | front of drawing B: the lion in the vine | the door at 137 |
 | 225 | back of A, mirrored, hollow, with pitch | the middle, looking back |
 | 135 | back of B, the same | the middle, looking back |
-| middle | the Table Fountain under the pellet, a chased silver ball that turns once in three minutes and bears one plant in four ages: bud, half open, in flower, in fruit | everywhere |
+| middle | a raised stand, for now without a work, under the pellet, a chased silver ball that turns once in three minutes and bears one plant in four ages: bud, half open, in flower, in fruit | everywhere |
 
 The beasts are taken from the works that stand in this room (the plate with a winged griffin, the dish with the king hunting lions). They are drawn anew and none of them is a sacred figure.
 

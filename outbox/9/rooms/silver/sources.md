@@ -16,7 +16,7 @@ Black metal with silver laid in level. The look follows two bidri pieces of the 
 
 ## The works on the stands
 
-From `sources.json` in `silver.zip` of the release `metal-works-1`. The credit is shown beside each work. The other six works of the plan are drawn as plain bodies of their true size until they are cleared.
+The plate and the dish: from `sources.json` in `silver-2.zip` of the release `metal-works-2`. The fountain: from `silver.zip` of `metal-works-1`; it will not be placed and is named here because pictures of this room show it. The credit is shown beside each work. The other six works of the plan are drawn as plain bodies of their true size until they are cleared.
 
 - c03c9b68, Table Fountain (silver-1): Cleveland Museum of Art, 1924.859. Gift of J. H. Wade. 3D model: Cleveland Museum of Art, CC0 1.0. [Model](https://sketchfab.com/3d-models/c03c9b6836aa42328803baeef085be40), [licence](https://creativecommons.org/publicdomain/zero/1.0/). Changes: lighter.
 - 5802382f, Plate with a winged griffin (silver-2): Cleveland Museum of Art, 1967.34. John L. Severance Fund. 3D model: Cleveland Museum of Art, CC0 1.0. [Model](https://sketchfab.com/3d-models/5802382f24eb490caacbcb0e1de3fb22), [licence](https://creativecommons.org/publicdomain/zero/1.0/). Changes: lighter, turned.
