@@ -235,6 +235,8 @@ def tiles(t):
     save(ME, "standc", *body(.12 + .74 * smooth(.6, 1, rib) + .06 * cloud, .0105 * rib, px, cloud, mist, .10 + .7 * smooth(.6, .1, rib)), (S, S), t)
     save(ME, "cast", *body(.13 + .07 * cloud + .05 * mist, .0007 * cloud + .00025 * mist, px, cloud, mist, .26 + .12 * smooth(0, 2, -cloud)), (S, S), t)
     lay = np.where(wrap(n, S, .4, .1, 1, 25) > 0, X * 60 + Y * 40, X * 65 - Y * 45) / S * 1.2
+    # the holders of the small works: dark and quiet, so that the work is the brighter of the two
+    save(ME, "hold", *body(.10 + .04 * cloud, .00012 * cloud, px, cloud, mist, .78 + .06 * cloud), (S, S), t)
     # sawn through and left so: coarse lines across, yellower than the wall but not polished
     saw = np.sin(TAU * Y / .024 + .9 * cloud) + .6 * np.sin(TAU * Y / .0080 + 2 * cloud)
     save(ME, "cut", *body(.50 + .07 * saw + .08 * cloud, .00070 * saw, px, cloud, mist, .05), (S, S), t)

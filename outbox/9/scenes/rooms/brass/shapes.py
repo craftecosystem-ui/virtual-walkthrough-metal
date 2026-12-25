@@ -95,10 +95,10 @@ def sprues():
             ring = (box(np.cos(g)) * A)[:, None] * u + (box(np.sin(g)) * B)[:, None] * w
             wave = 1 + .05 * np.sin(3 * g + k)[:, None] + .03 * np.sin(5 * g + 2 * k)[:, None]
             flat = n * (ring @ u * lean[0] + ring @ w * lean[1])[:, None]
-            P = np.stack([p + ring * f * (wave if i < 3 else 1) + n * h + flat * (i > 1) for i, (f, h) in enumerate(((1.42, -.012), (1.16, L * .25), (1.04, L * .60), (1.0, L)))])
+            P = np.stack([p + ring * f * (wave if i < 3 else 1) + n * h + flat * (i > 1) for i, (f, h) in enumerate(((1.22, -.020), (1.10, L * .30), (1.03, L * .70), (1.0, L)))])
             N = normals(P)
             N *= np.where(np.einsum("ijk,jk->ij", N, ring) < 0, -1.0, 1.0)[..., None]
-            q.add("sprues", "cast", P, N, np.stack([np.repeat((g * (A + B) / 2)[None], 4, 0), np.repeat(np.array([[0], [.04], [.07], [.09]]), 33, 1)], -1), faces(4, 33))
+            q.add("sprues", "cast", P, N, np.stack([np.repeat(np.r_[0, np.cumsum(np.linalg.norm(np.diff(ring, axis=0), axis=1))][None], 4, 0), np.concatenate([np.zeros((1, 33)), np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=2), axis=0)])], -1), faces(4, 33))
             m = unit(n - u * lean[0] - w * lean[1])
             E = np.stack([P[-1], P[-1] * 0 + P[-1, :-1].mean(0)])
             q.add("sprues", "cut", E, np.broadcast_to(m, E.shape), np.stack([(E - p) @ u, (E - p) @ w], -1) + 1, faces(2, 33), out=n)
@@ -213,8 +213,8 @@ def holders(tops):
         d /= np.linalg.norm(d)
         side = np.array([d[2], 0, -d[0]])
         at = lambda x, y, z: o + side * x + d * z + [0, y, 0]
-        rod = lambda pts, w, m=10, up=None: tube(q, "holders", "cast", np.array([at(*p) for p in pts]), w, m, up=d if up is None else up)
-        foot = lambda x, z, prof, m=28: turned(q, "holders", "cast", curve(prof, 4), at(x, 0, z), m)
+        rod = lambda pts, w, m=10, up=None: tube(q, "holders", "hold", np.array([at(*p) for p in pts]), w, m, up=d if up is None else up)
+        foot = lambda x, z, prof, m=28: turned(q, "holders", "hold", curve(prof, 4), at(x, 0, z), m)
         if n == 2:
             # the ring hangs with its loop over a small bar; a fork carries the bar on both sides, behind the shield
             z = -.0043
@@ -223,7 +223,7 @@ def holders(tops):
             rod([(-.0115, .0154, z), (-.0115, .002, z), *[(.0115 * math.sin(a), -.0115 - .0125 * math.cos(a), z) for a in u], (.0115, .002, z), (.0115, .0154, z)], .0020, 8)
             rod([(-.0135, .0154, z), (0, .0154, z), (.0135, .0154, z)], .0035, 12, np.array([0, 1.0, 0]))
             for x in (-.0135, .0135):
-                ball(q, "holders", "bright", at(x, .0154, z), .0046, 14, 9)
+                ball(q, "holders", "hold", at(x, .0154, z), .0046, 14, 9)
         elif n == 8:
             # each bell stands with its flange on a small pillar, its screw inside
             for x, z, y in ((-.0400, -.0017, .0150), (.0379, .0030, .0122)):
@@ -234,9 +234,9 @@ def holders(tops):
             rod([(-.050, -.022, .0108), (-.035, -.023, .007), (-.020, -.024, .004), (-.005, -.023, .006), (.010, -.022, .0085)], .0034)
             for x, z, low, front, back in ((-.050, .0108, .0026, .0237, .0137), (.010, .0085, .0025, .0144, .0287)):
                 rod([(x, -.022, z), (x, .020, z), (x, .046, z), (x, .055, max(z, back - .0030))], .0024, 6, side)
-                ball(q, "holders", "cast", at(x, .055, max(z, back - .0030)), .0028, 12, 8)
+                ball(q, "holders", "hold", at(x, .055, max(z, back - .0030)), .0028, 12, 8)
                 rod([(x, low - .0018, z), (x, low - .0018, front + .0016), (x, low + .0010, front + .0030), (x, low + .0045, front + .0032)], .0016, 5, side)
-                ball(q, "holders", "cast", at(x, low + .0045, front + .0032), .0019, 10, 7)
+                ball(q, "holders", "hold", at(x, low + .0045, front + .0032), .0019, 10, 7)
 
 
 def stands():
@@ -255,7 +255,9 @@ def stands():
         tops[n] = h
         if w and w["height"] < .75:
             up = LIFT.get(n, 0)
-            p = arm(q, (s["x"], h, s["z"]), R * .86, to, w["height"] + .30 + up, "bright", "lampglow")
+            # the pole stands behind the work and to one side; the lamp hangs a little before it and lights its face
+            a = to + math.pi + .62
+            p = arm(q, (s["x"] + .10 * math.sin(a), h, s["z"] - .10 * math.cos(a)), R * .80 + .10, a, w["height"] + .30 + up, "bright", "lampglow")
             H.light("work", "SPOT", p, 13 * (w["height"] + .30) ** 2 / .20, (1, .88, .72), size=.022, to=(s["x"], h + up, s["z"]), wide=78, blend=.7)
     return tops
 
@@ -272,10 +274,10 @@ def main(export=False):
     lamps()
     tops = stands()
     holders(tops)
-    H.toward("globe", (62, 118), 2.75, (C[0], 1.5, C[2]), 60, 10, "bright")
+    H.toward("globe", (62, 118), 2.75, (C[0], 1.5, C[2]), 27, 10, "bright")
     rail(q, F, O, F.floor_r - .20, "fence", "bright", "bright", 1.30, posts_n=10)
     spots = works(F, tops, hold=LIFT)
-    near = [("wall", .010), ("cap", .010), ("edge2", .05), ("drops", .006), ("ridges", .009), ("dishes", .003), ("sprues", .003), ("boss", .004), ("ballring", .003), ("ballcap", .003), ("ball", .0022), ("rod", .003), ("hoop", .002), ("stays", .003), ("floor", .002), ("lines", .004), ("dais", .002), ("channel", .004), ("cups", .004), ("rail", .004), ("stands", .003), ("arms", .003), ("holders", .0004), ("brackets", .003), ("lip", .003), ("outer", .02), ("edge", .01)]
+    near = [("wall", .010), ("cap", .010), ("edge2", .05), ("drops", .006), ("ridges", .009), ("dishes", .003), ("sprues", .003), ("boss", .004), ("ballring", .003), ("ballcap", .003), ("ball", .0022), ("rod", .003), ("hoop", .002), ("stays", .003), ("floor", .002), ("lines", .004), ("dais", .002), ("channel", .004), ("cups", .004), ("rail", .004), ("stands", .003), ("arms", .003), ("holders", .0002), ("brackets", .003), ("lip", .003), ("outer", .02), ("edge", .01)]
     far = [("wall", .06), ("cap", .06), ("outer", .03), ("ridges", .03), ("ball", .010), ("hoop", .012), ("rail", .016), ("stands", .010), ("dais", .01), ("lip", .01), ("edge", .03)]
     # from eight metres on one point is about 8 mm; walls, crown and floor stay as they are, so near and middle may stand side by side
     loose = dict(dishes=.008, cups=.008, stands=.008, rail=.009, drops=.010, sprues=.008, boss=.010, ballring=.008, ballcap=.008, ball=.006, rod=.010, hoop=.008, stays=.010, dais=.008, lip=.008, arms=.008, holders=.003, brackets=.008)
