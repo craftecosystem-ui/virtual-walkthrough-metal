@@ -5,8 +5,10 @@
    "- **Shape:** seven round bays a side under half bowls of green bronze scales, pillars made of stacked pots, lamps in upturned bowls. The shaft's fan screens close the inner side, blue with dusk.",
    "- **The maker's trace:** rings of the hammer on the pots, sweeps of four fingers in the lime.",
    "- **Seen from:** the two halls and the shaft's gates; along the ring three or four bays at a time, never the end.",
-   "- **Works:** 44 stands. 33 works on 32 of them proposed in `scenes/rings/proposals.md`, each read at its source; plain stand-ins of true size, none hung yet.",
-   "- **Mirrors:** none; polished metal reads three stored views."
+   "- **Works:** every stand has a work: 45 works on 44 stands proposed in `scenes/rings/proposals.md`, each read at its source; where a source gives no size, the label says so. Plain stand-ins of true size, none hung yet.",
+   "- **Mirrors:** none; polished metal reads three stored views.",
+   "- **Drawn:** at most 39,746 triangles from the heaviest of the measured stands, the near half in full and the far half from `far.glb`.",
+   "- **Joints:** the walls lap the stairs' door lining by 6 cm above and on both sides."
   ],
   "weak": [
    "The two gate halls are still the most orange part; the walls there want whiter light.",
@@ -20,8 +22,11 @@
    "- **Shape:** a lane. Seven open booths a side with roller, awning, counter and drawers; six closed shops between them with bar and lock. The middle booth has no awning and holds the great balance.",
    "- **The maker's trace:** the colours of heat on the blue, the marks of the file, weights each lighter than the last.",
    "- **Seen from:** the two halls and the shaft's gates; along the lane four or five fronts at a time, never the end.",
-   "- **Works:** 28 stands. 35 works on 22 of them proposed in `scenes/rings/proposals.md`, each read at its source; plain stand-ins of true size, none hung yet.",
-   "- **Mirrors:** none; polished metal reads three stored views."
+   "- **Works:** every stand has a work: 43 works on 28 stands proposed in `scenes/rings/proposals.md`, each read at its source; where a source gives no size, the label says so. Plain stand-ins of true size, none hung yet.",
+   "- **Cases:** works lower than 6.3 cm, the coins first, lie on felt in low brass cases; the page draws the glass from `stands[].case` in room.json.",
+   "- **Mirrors:** none; polished metal reads three stored views.",
+   "- **Drawn:** at most 41,357 triangles from the heaviest of the measured stands, the near half in full and the far half from `far.glb`.",
+   "- **Joints:** the walls lap the stairs' door lining by 6 cm above and on both sides."
   ],
   "weak": [
    "The works for this room are mostly smaller than 10 cm, the coins under 3 cm: on the open drawer stands they are lost. They need cases with a lens or a raised tray.",
@@ -36,8 +41,9 @@
    "- **The maker's trace:** upright rows of the hammer under the red, the drag of the cloth in the tin.",
    "- **No glory:** no weapon crossed or raised, no trophy. Works lie on felt, low, before the visitor.",
    "- **Seen from:** the two halls and the shaft's gates; along the ring two or three ridges at a time, never the end.",
-   "- **Works:** 48 stands. 30 works on 29 of them proposed in `scenes/rings/proposals.md`, each read at its source; plain stand-ins of true size, none hung yet.",
-   "- **Mirrors:** none; polished metal reads three stored views."
+   "- **Works:** every stand has a work: 49 works on 48 stands proposed in `scenes/rings/proposals.md`, each read at its source; where a source gives no size, the label says so. Plain stand-ins of true size, none hung yet.",
+   "- **Mirrors:** none; polished metal reads three stored views.",
+   "- **Joints:** the walls lap the stairs' door lining by 6 cm above and on both sides."
   ],
   "weak": [
    "Which works stand here is not settled; if no arms are shown, most stands need other works.",
