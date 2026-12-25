@@ -21,6 +21,9 @@ def grid(name, skin, u, v, k, lift=0.0, ref=REF, v0=V0, move=0.0, T=None, chart=
     bad = np.linalg.norm(N_, axis=-1) < .5
     N_[bad] = n[bad]
     N_ = N_ * np.where(np.einsum("ijk,ijk->ij", N_, n) < 0, -1.0, 1.0)[..., None]
+    if name in ("night", "hem", "dome"):
+        edge = (STEP / 2 - .003) * ref
+        N_ = place(k, np.clip(u, -edge, edge), v, lift, ref, v0)[1]
     B = STEP * ref
     T = np.stack([np.asarray(u, float) + (k % 2 + .5) * B, np.broadcast_to(v, P.shape[:2]) + move], -1) if T is None else T
     q.add(name, skin, P, N_, T, faces(*P.shape[:2]), chart=chart, only=only, L=np.stack([np.asarray(u, float) + 0 * T[..., 0], np.broadcast_to(v, P.shape[:2])], -1))

@@ -25,5 +25,4 @@ def weigh():
 if __name__ == "__main__":
     skins.main()
     weigh()
-    import ball
     shapes.main()
