@@ -47,34 +47,33 @@ Rooms `fire-hall-north`, `fire-east`, `fire-hall-south`, `fire-west`; one file, 
 
 | What | Value | How known |
 |---|---|---|
-| Triangles near / middle / far | 267,453 / see the last build / 21,363 (far budget 24 thousand) | counted by the build |
+| Triangles near / middle / far | 267,453 / 117,721 / 21,363 (far budget 24 thousand) | counted by the build |
 | In view, all near list | pit 113,873, east 97,161, west 75,312, shaft 59,023, furnace 27,215, lathe 19,074, mill 15,870, crucibles 4,874; draws in the same order 85, 74, 86, 73, 41, 29, 27, 20 | `count.py`, last run |
 | Materials | 43 | counted by the build |
 | Meshes | 162 in the near list; most drawn at once see above | counted. The price of the steps; it was 67 before |
-| Light picture | 2048, a third used, 5.3 cm a point near by, mean seen 0.749 | `room-check`, last run |
-| Darkest tenth, brightness of 255 | lathe 21, east 19, shaft 17, west 16, pit 16, crucibles 14, furnace 13, mill 7 | measured in the last pictures |
-| Points under 8 | pit 2.8 %, lathe 2.9, east 3.2, shaft 3.2, west 4.0, crucibles 5.3, furnace 5.6, mill 11.7 | same |
-| Needle faces, T-joints, one plane | 42 needles, 1496 T-joints. **New with the machines and not mended: 32 of the needles and about 180 of the T-joints lie in the two mills.** The rest mostly inside joints of timber and iron, 1223 pairs under 5 mm (mostly the two sides of thin ware) | `count.py`; the places named were not looked at one by one |
+| Light picture | 2048, 38.6 % used, 5.3 cm a point near by, mean seen 0.788; 0.26 % of the area has no light of its own | `room-check` and `joins/unlit.py`, bake 393f410 |
+| Darkest tenth, brightness of 255 | runner 19, door 12, mill 10 in the last run; earlier: lathe 21, east 19, shaft 17, west 16, pit 16, crucibles 14, furnace 13 | measured in the pictures |
+| Points under 8 | pit 2.8 %, lathe 2.9, east 3.2, shaft 3.2, west 4.0, crucibles 5.3, furnace 5.6; last run: mill 7.0, door 5.6, runner 2.2 | same |
+| Needle faces, T-joints, one plane | 46 needles (32 of them in the two mills), 1295 T-joints (none in the mills), mostly inside joints of timber, iron and brick, 1205 pairs under 5 mm (mostly the two sides of thin ware) | `count.py`; the places named were not looked at one by one |
 | Time on the Radeon | not timed yet | |
-| Megabytes | shapes near 13.4, middle 7.5, far 1.2, skins as PNG 258.5, light 25.2, panoramas 50.3. The skins are not packed yet | `finish.py` |
+| Megabytes | shapes near 13.6, middle 7.7, far 1.2, skins as PNG 258.5, light 25.2, panoramas 50.3. The skins are not packed yet | `finish.py` |
 
 Mirrors: four stored panoramas (az 90, 270, 0, 180), no real mirror. Seen from: the two landings and their ways, and from above through the pit's mouth, from the Round and the shaft. New skins: `bed` (one picture for the whole pit, 22 m wide), `castiron`, `worn`, `rolled`.
 
-## Room-check, last run: 27 open
+## Room-check, last run: holds
 
-- 21 times "pulled long, more than 2 to 1": small turned parts, handles, the inside of fire mouths, and the flames. The same few skins are now told once for each part they belong to.
-- 4 times "not in metres": `flames` and `licks` (one whole picture for each fire, on purpose) and a small drum.
-- Floor not at the plan's height on 4.0 % (runner under its gratings, benches); head room under 2.1 m on 0.9 % (see below).
-- No black places, no hole in the shell but the pit's mouth and the ways out.
+- Bake 393f410: nothing to put right. The places of work are named in `blocked`; the walk between them has its floor at the plan's height and 2.1 m of headroom.
+- Dark looks: 101 of about 39 thousand, 10 of them wholly black; before the new light rule 1,076 and 915.
+- Joints with the stairs' passages: both landings lapped by at least 6 cm, way 2.90 m wide, floor within 1 cm (`joins/joins.py fire`).
 
 ## Pictures and rounds
 
-The names are those of the shots in `job.json`; a run keeps them for three days; they are not in git. Eleven runs; the fifth and the tenth were not looked at in pictures (stopped; and wrong light, found by the count). Looked at in the last run: pit, west, east, furnace, mill, shaft, crucibles, lathe; fire mouth, anvil and embers near by last in run 9. In the last three: embers without rows, soft flames, machines of cast iron, smooth rolls, readable crust, steps by distance.
+The names are those of the shots in `job.json`; a run keeps them for three days; they are not in git. Of the first eleven runs the fifth and the tenth were not looked at in pictures (stopped; and wrong light, found by the count). Since then: mill, door, first look from the landing, runner and muffle; the wide views were last drawn in run eleven. In the last three: embers without rows, soft flames, machines of cast iron, smooth rolls, readable crust, steps by distance.
 
 ## The three weakest things
 
 1. Machines in motion, sparks and steps by distance were seen on the trial page only, not in the museum's engine. The shimmer of hot air is not built.
-2. The view of the rolling mill is still too dark: its darkest tenth is 7 of 255. The insides and undersides of the black machines are very dark, and the crust of the embers near by as well.
+2. The insides and undersides of the black machines are very dark, and the crust of the embers near by as well.
 3. The wood and clay of the places of work still look more like a model than like used things.
 
 ## Known, and why it stays
