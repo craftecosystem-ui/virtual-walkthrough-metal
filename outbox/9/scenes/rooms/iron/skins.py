@@ -317,6 +317,16 @@ def sheets(t, z):
 
     tile("plate", 1024, 1.0, plate)
 
+    def feet(A, big, mid, fine, dust):
+        """The plate of the candelabra: dark where a foot stands, for the stored light is too coarse to draw it."""
+        c, r, m, h, extra = plate(A, big, mid, fine, dust)
+        u, v = A.uv()
+        d = np.min([np.hypot((u - x + .5) % 1 - .5, (v + s + .5) % 1 - .5) for x, s, _ in Y.feet(F)], 0)
+        near = np.exp(-(np.maximum(d - .007, 0) / .013) ** 1.3)
+        return c * (1 - .93 * near)[..., None], r + .35 * near, m * (1 - .8 * near), h, extra
+
+    tile("feet", 1024, 1.0, feet)
+
     def bar(A, big, mid, fine, dust):
         u, v = A.uv()
         n = A.w
@@ -389,6 +399,29 @@ def floor(t, z):
     m, f = noise(n, n, A.px, .5, .06, 1.5, 411), noise(n, n, A.px, .06, .008, 1.1, 412)
     c = mix(V(.60, .595, .58), V(.30, .305, .315), np.clip(.4 + .2 * m + .1 * f, 0, 1))
     save(ME, "spot", c, .24 + .05 * m, 1, A.slope("rub", .46, 1.2) + slope(.0001 * f, A.px), (.92, .92), t)
+
+
+def inlay(t, z):
+    """The forged band in the floor: hammered, rubbed by feet, bars of 90 cm end to end, held by rivets that never stand quite in line."""
+    w, h, px = 1536 // z, 480 // z, Y.PITCH * z / 1536
+    A = Area(w, h, px)
+    u, v = A.uv()
+    a, b = noise(h, w, px, .45, .04, 1.4, 601), noise(h, w, px, .05, .004, 1.0, 602)
+    gap, _, i = cells(w, h, px, 210, 603)
+    blow = smooth(.0, .016, gap) * Y.rng(604).uniform(.35, 1, 210)[i]
+    y = np.abs(v - Y.RINGW / 2)
+    line = smooth(.0034, .0012, np.abs(y - .112 - .0012 * a))
+    end = smooth(.0030, .0014, np.abs((u + .45) % .9 - .45 - .0015 * b))
+    r = Y.rng(605)
+    pin = np.min([np.hypot((u - .045 - .09 * k - r.uniform(-.008, .008) + .45) % .9 - .45, v - Y.RINGW / 2 - (.066 if k % 2 else -.066) - r.uniform(-.006, .006)) / r.uniform(.92, 1.08) for k in range(10)], 0)
+    head, ring = smooth(.0150, .0132, pin), np.exp(-((pin - .0158) / .0014) ** 2)
+    deep = np.clip(line * .7 + end, 0, 1) * (1 - head)
+    bare = np.clip(.42 + .20 * a + .09 * b + .16 * blow, 0, 1)
+    c = mix(V(.190, .205, .235), V(.530, .545, .565), bare)
+    c = mix(c, V(.60, .61, .62), head * .6)
+    c = mix(c, SOOT, np.clip(deep * .85 + ring * .8 + smooth(.134, .139, y) * .8, 0, 1))
+    s = slope(gaussian_filter(-.0009 * blow * (1 - head) - .0014 * deep - .0010 * ring + .0013 * head + .00005 * b, 1.0, mode="wrap"), px, True) + A.slope("rub", .45, .6)
+    save(ME, "inlay", c, .44 - .10 * bare + .3 * deep, .72 * (1 - deep), s, (Y.PITCH, h * px), t)
 
 
 def cells(w, h, px, n, seed):
@@ -467,7 +500,7 @@ def everything(z=1, *what):
     if what:
         from paint import table
         t = table(ME)
-    for f in what or ("sheets", "layers", "floor", "fires", "rivet", "fence", "seam", "hem", "cap", "wall"):
+    for f in what or ("sheets", "layers", "floor", "inlay", "fires", "rivet", "fence", "seam", "hem", "cap", "wall"):
         a = time.time()
         globals()[f](t, z)
         print(f, round(time.time() - a, 1), "s", flush=True)

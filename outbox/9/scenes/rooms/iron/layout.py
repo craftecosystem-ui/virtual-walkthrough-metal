@@ -113,6 +113,20 @@ def rows(F):
     return out
 
 
+# The lowest point of every foot of the pair of candelabra, measured in the scan (across, up, along, in metres): the left one ends 4 mm higher.
+FEET = ((-.1139, .0040, .0288), (-.2058, .0040, .0624), (-.1561, .0044, -.0803), (-.2569, .0044, -.0294), (.1887, .0, .0909), (.0916, .0001, .0348), (.2437, .0004, -.0040), (.1519, .0004, -.0563))
+SINK = .002
+RINGS = (4.3, 9.9)
+RINGW, PITCH = .28, .90
+
+
+def feet(F):
+    """The same points on the plate of stand 5: metres east and south of its middle, and the height."""
+    s = next(q for q in F.stands if q["id"].endswith("-5"))
+    t = math.atan2(s["x"] - F.c[0], s["z"] - F.c[1]) + math.pi
+    return [(math.cos(t) * x + math.sin(t) * z, -math.sin(t) * x + math.cos(t) * z, y) for x, y, z in FEET]
+
+
 TEMPER = ((0.0, (.150, .165, .185)), (.55, (.130, .185, .265)), (.95, (.070, .120, .330)), (1.25, (.150, .080, .300)), (1.50, (.260, .095, .160)), (1.75, (.360, .190, .080)), (2.15, (.500, .360, .150)), (2.70, (.420, .390, .320)), (3.40, (.200, .205, .215)))
 
 
