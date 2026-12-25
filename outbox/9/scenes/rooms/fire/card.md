@@ -81,8 +81,6 @@ The names are those of the shots in `job.json`; a run keeps them for three days;
 - `beams` holds every hidden lamp, also those behind the panes and before the fires: the panes and flames one sees are far weaker than the lamps that stand for them. Lanterns, bench and pier lamps are in `lamps`.
 - The window at az 220 clears the rising way by 8 cm if that way's vault is 3.6 m high, which I assumed. If it is higher, the window moves to az 210.
 - The runner's metal lies 5 cm under its open gratings. The places of work are named in `blocked` (22 outlines, 7.3 % of the floor), so nobody walks through them.
-- `flames`, `licks` and some small turned parts (`@drum`, `@lathe`, `@bellows`) have pictures pulled more than 2 to 1; the pieces are small.
-- Head room under 2.1 m on 0.9 % of the walk, for instance over the big bellows of "strike" (az 16, r 20.7), whose cross beam lies at 1.8 m. The places of work are not walked through.
 
 ## Needed from others
 
