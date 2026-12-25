@@ -387,6 +387,14 @@ def light(b, power):
         H.light("back", "SPOT", p + [0, .08, 0], 70, (1, .92, .82), size=.05, to=at(0, .7, 1.7), wide=62, blend=.9)
 
 
+def low():
+    """A small bowl of light at the foot of the block: it lights the fronts of the dark works at the fire from before and below."""
+    p = frame(BOWL)[0](-.12, -.36, .004)
+    turned(q, "bowls", "ring", curve([(.03, 0), (.075, .015), (.10, .05), (.094, .052), (.07, .020), (0, .014)], 3), p, 20)
+    top(q, "bowls", "lampglow", .062, .022, p, n=14)
+    H.light("making", "SPOT", p + [0, .08, 0], 48, WARM, size=.05, to=frame(BOWL)[0](-.16, .34, 1.32), wide=62, blend=.9)
+
+
 def isle(b):
     """A quiet dark ground under each vessel, with one line of copper round it."""
     at, out, side = frame(b)
@@ -404,6 +412,7 @@ def all_of():
     rings_of_bowl()
     pot()
     embers()
+    low()
     for b in (DISH, BOWL, POT):
         light(b, 170 if b == BOWL else 420)
         isle(b)

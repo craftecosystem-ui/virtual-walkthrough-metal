@@ -1,0 +1,145 @@
+{
+ "for": "design/plan.json, stands of the room copper; x, z, r and on change, all other fields stay",
+ "groups": {
+  "measured and cut, the dish": [
+   "copper-2",
+   "copper-3",
+   "copper-12"
+  ],
+  "at the fire, the bowl": [
+   "copper-4",
+   "copper-7",
+   "copper-8",
+   "copper-9",
+   "copper-10"
+  ],
+  "for the eye, the pot": [
+   "copper-5",
+   "copper-6",
+   "copper-11"
+  ]
+ },
+ "stands": [
+  {
+   "id": "copper-2",
+   "x": -13.82,
+   "z": 29.962,
+   "r": 0.12,
+   "on": "copper-dish",
+   "was": [
+    -18.2554,
+    39.5505
+   ]
+  },
+  {
+   "id": "copper-3",
+   "x": -13.4825,
+   "z": 29.7389,
+   "r": 0.12,
+   "on": "copper-dish",
+   "was": [
+    -22.3002,
+    37.1364
+   ]
+  },
+  {
+   "id": "copper-4",
+   "x": -11.8832,
+   "z": 39.248,
+   "r": 0.13,
+   "on": "copper-bowl",
+   "was": [
+    -19.7922,
+    33.1492
+   ]
+  },
+  {
+   "id": "copper-5",
+   "x": -19.2974,
+   "z": 35.3045,
+   "r": 0.12,
+   "on": "copper-pot",
+   "was": [
+    -18.7462,
+    28.5563
+   ]
+  },
+  {
+   "id": "copper-6",
+   "x": -19.2235,
+   "z": 34.9194,
+   "r": 0.12,
+   "on": "copper-pot",
+   "was": [
+    -14.1791,
+    29.7095
+   ]
+  },
+  {
+   "id": "copper-7",
+   "x": -11.3232,
+   "z": 39.0282,
+   "r": 0.12,
+   "on": "copper-bowl",
+   "was": [
+    -9.4879,
+    29.285
+   ]
+  },
+  {
+   "id": "copper-8",
+   "x": -9.8602,
+   "z": 39.0756,
+   "r": 0.23,
+   "on": "copper-bowl",
+   "was": [
+    -9.1732,
+    33.9849
+   ]
+  },
+  {
+   "id": "copper-9",
+   "x": -10.7705,
+   "z": 39.312,
+   "r": 0.22,
+   "on": "copper-bowl",
+   "was": [
+    -7.3199,
+    38.3154
+   ]
+  },
+  {
+   "id": "copper-10",
+   "x": -10.2742,
+   "z": 39.2498,
+   "r": 0.21,
+   "on": "copper-bowl",
+   "was": [
+    -11.6925,
+    40.067
+   ]
+  },
+  {
+   "id": "copper-11",
+   "x": -19.1575,
+   "z": 34.6241,
+   "r": 0.12,
+   "on": "copper-pot",
+   "was": [
+    -15.2383,
+    43.1678
+   ]
+  },
+  {
+   "id": "copper-12",
+   "x": -14.5542,
+   "z": 30.7307,
+   "r": 0.2,
+   "on": "copper-dish",
+   "was": [
+    -10.5996,
+    36.9569
+   ]
+  }
+ ]
+}
