@@ -42,7 +42,7 @@ for i in range(-5, 6):
     o.append(f'<circle cx="{X(10.72 * math.sin(i * .28)):.0f}" cy="{Y(.12):.0f}" r="4" fill="#ffb45e"/>')
 line([(X(-3), Y(0)), (X(-3), Y(1.62))], stroke="#fff", stroke_width=3)
 say(X(-3) - 40, Y(1.62) - 5, "eye 1.62 m", 11, fill="#222")
-for s, t in ((.2, "wide blows; a little verdigris at the lip"), (2.12, "burnished belt between rows of dents"), (6, "fine blows over 15 cm courses; salmon"), (10.5, "brown, from the fire"), (15.5, "violet, seen from the middle"), (19.4, "the first blow: four lines meet")):
+for s, t in ((.2, "polished lip, verdigris only in its two grooves"), (2.12, "burnished belt between rows of dents"), (6, "fine blows over 15 cm courses; salmon"), (10.5, "brown, from the fire"), (15.5, "violet, seen from the middle"), (19.4, "the first blow: four lines meet")):
     y = float(F.y_of_s(s))
     x = X(float(F.r(y)))
     line([(x, Y(y)), (930, Y(y))], stroke="#555", stroke_width=.7)
