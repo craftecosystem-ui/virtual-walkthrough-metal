@@ -394,6 +394,14 @@ def charcoal(t, name="charcoal", lit=.8, n=512, tile=.6):
     save(ME, name, mix(V(.012, .0115, .012), V(.22, .21, .20), ash * .7), .62 + .25 * ash, 0, slope(wrap(h, .7), px), tile, t, glow=(glow, V(1.0, .26, .04) * 4) if lit else None)
 
 
+def livecoal(t, n=512, tile=.6):
+    """Coal in a blown forge fire: dark, with broad heat in it. Its own glow must be what one sees, so that a blow of the bellows shows; pale ash would only show the lamp above it."""
+    px = tile / n
+    mid, fine, wide = cloud(n, 1.1, 121, 3), cloud(n, .6, 122, 20), cloud(n, 1.3, 124, 3)
+    hot = (.06 + .94 * smooth(.22, .92, wide) ** 1.6) * (.45 + .55 * fine) * (.6 + .4 * mid)
+    save(ME, "livecoal", mix(V(.010, .0095, .010), V(.055, .050, .048), smooth(.7, .95, mid)), .80, 0, slope(wrap(.003 * mid + .0008 * fine, .7), px), tile, t, glow=(hot, V(1.0, .20, .022) * 2.6))
+
+
 def slag(t, n=512, tile=.8):
     px = tile / n
     d, i, tag = cells(n, tile, 60, 131)
@@ -493,6 +501,7 @@ def all_skins():
     molten(t)
     charcoal(t)
     charcoal(t, "coal", 0)
+    livecoal(t)
     slag(t)
     wood(t, "wood", (92, 70, 50), (136, 108, 80), burn=.40)
     wood(t, "darkwood", (48, 36, 27), (84, 63, 46), seed=151, burn=.45)

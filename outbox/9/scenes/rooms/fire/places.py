@@ -57,13 +57,13 @@ def hearth(s, w, d, h, z, hood=2.16, top=7.55, flue=.22, melt=False, part=""):
         if x1 - x0 > .02 and z1 - z0 > .02:
             block(s, "forge", "castplate", (x0, x1), (h - .07, h), (z0, z1), .004)
     c = z + d * .22 + f
-    plane(s, "forgefire", "ember" + part, (-f, h - .045, c + f), (2 * f, 0, 0), (0, 0, -2 * f))
+    plane(s, "forgefire", "livecoal" + part, (-f, h - .045, c + f), (2 * f, 0, 0), (0, 0, -2 * f))
     H = Heap(int(w * 100) + 3)
     for i in range(34):
         r, g = f * 1.05 * math.sqrt(H.rng.random()), H.rng.uniform(0, 6.28)
         k = H.rng.uniform(.6, 1.2)
         H.lump((r * math.cos(g), h - .01 + .07 * (1 - (r / f) ** 2), c + r * math.sin(g)), np.array([.05, .035, .045]) * k, .3)
-    H.give(s, "forgefire", "charcoal" + part)
+    H.give(s, "forgefire", "livecoal" + part)
     if hood:
         n = 5
         lv = [(x + .10, d + .10, hood), (x + .10, d + .10, hood + .16), (flue * 1.5, flue * 2.6, hood + 1.35), (flue, flue * 2, hood + 1.6), (flue, flue * 2, top)]

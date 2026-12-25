@@ -63,7 +63,7 @@ def main(skins=True):
     for part, work, at in places.MOVES:
         w = next(v for v in PLAY if v["name"] == work)
         to = place(Parts(), Parts(), w["az"], w["r"])
-        moves.append(dict(part=part, kind="stretch", at=to(at).round(4).tolist(), axis=[0, 1, 0], period=4.2, low=.30, ease="lift and fall", coals=dict(part="blow", low=.55, high=1.7)))
+        moves.append(dict(part=part, kind="stretch", at=to(at).round(4).tolist(), axis=[0, 1, 0], period=4.2, low=.36, ease="lift and fall", coals=dict(part="blow", low=.40, high=2.4)))
     cool(lights)
     windows(lights)
     for g in (0, 180):  # the lantern that the maker of the stairs hangs over each landing; it belongs to that room, its light falls through our door

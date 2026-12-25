@@ -32,7 +32,7 @@ Rooms `fire-hall-north`, `fire-east`, `fire-hall-south`, `fire-west`; one file, 
 
 - `steps.json` lists ten parts: the seven machines and three groups of loose things (`ne`, `se`, `w`: ware, tools, lanterns, rails, coals). Their meshes are called `skin@part` and lie in `room.glb` (near), `middle.glb` and `far.glb`; `steps.js` shows one step of each. Machines change at 7 m and 24 m, the groups at 8 m from their edge.
 - The near list alone is 267,453 faces and is never drawn whole.
-- **Most drawn from any stand of the walk: 199,172 faces, and at most 113 meshes** (limit 228 thousand). 108 stands, twelve directions, 90 degrees wide; a mesh counts whole as soon as its box is in the picture; walls hide nothing.
+- **Most drawn from any stand of the walk: 199,172 faces, and at most 114 meshes** (limit 228 thousand). 108 stands, twelve directions, 90 degrees wide; a mesh counts whole as soon as its box is in the picture; walls hide nothing.
 - The steps borrow the near surface's place in the light picture. Mean light they read, near / middle / far: mill 0.48 / 0.57 / 0.58, heavy mill 0.47 / 0.38 / 0.39, shear 1.96 / 2.07 / 2.53, steam hammer 0.44 / 0.36 / 0.32, engine 0.26 / 0.25 / 0.28, mumbling hammer 0.33 / 0.33 / 0.31, hearth 0.10 / 0.11 / 0.09. **At 7 m, the change a visitor crosses, the rolling mill reads a fifth lighter, the heavy mill and the steam hammer about a fifth darker**; the others stay within 8 %. Those three are to be looked at first.
 - The middle and far steps were looked at as plain shapes only, not drawn in Blender, and the change from one to the next has not been seen in the engine. If it shows, move `near` further out: there is room for it.
 
@@ -40,8 +40,8 @@ Rooms `fire-hall-north`, `fire-east`, `fire-hall-south`, `fire-west`; one file, 
 
 `motion.json` names them; the shared module in `tools/keys` (or our own `moving.js`) moves them by matrix only; 180 sparks are one draw. Tail hammer and its drum of cams, bellows, lathe and flywheel, lid of the crucible hole, two line shafts. The belts stand still. The trial page showed all of them moving, and all ten parts changing their step with distance; the museum's own engine has not been tried.
 
-- **The big bellows** of "strike": the free end of its upper board travels 30 cm, fills in 2.9 s and blows in 0.7 s; the leather follows.
-- **Its coals** brighten with the blow (`coals` beside the bellows: part `blow`, from 0.55 to 1.7 times their light). With less motion everything stands and the coals keep their own light.
+- **The big bellows** of "strike": the free end of its upper board travels about 30 cm, fills in 2.9 s and blows in 0.7 s; the leather follows.
+- **Its coals** brighten with the blow (`coals` beside the bellows: part `blow`, from 0.4 to 2.4 times their light). With less motion everything stands and the coals keep their own light.
 
 ## Numbers
 
