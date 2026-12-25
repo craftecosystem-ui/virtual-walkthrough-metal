@@ -29,7 +29,7 @@ class House(Ring):
 
     def lime(self, line, c, skin, loops):
         P, N, T, I = flat(line, [np.array([tuple(q) for q in o], float) for o in loops], step=.32)
-        self.add(skin, (P, N, T - [c, 0], I), "bay wall")
+        self.add(skin, (P, N, T - [c - LIME / 2, 0], I), "bay wall")  # a picture begins at its left edge: its middle hangs over the hearth
 
     def charcoal(self, line, c, w, sill, seed):
         """Lumps of split and burnt wood in four shapes, turned, in two layers on the bed; ash above, red below."""

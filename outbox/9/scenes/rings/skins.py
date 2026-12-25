@@ -7,7 +7,7 @@ import sys
 import numpy as np
 from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates
 
-from lib import COAL, HERE, LOW, OUT, TAU, relief
+from lib import COAL, HERE, LIME, LOW, OUT, TAU, relief
 import base
 from relief import FLAME, PETAL, Sheet, dome, leaf, roll, smooth, tone
 import coat
@@ -74,9 +74,6 @@ def earth(C, dark, mid_, pale, rough, wave=.006, seed=0):
 
 # House
 
-LIME = 3.2  # metres of one picture of the lime, both ways
-
-
 def strokes(shape, px, long, wide, turn, seed):
     """Fine straight marks of a tool in one direction, without a seam: noise drawn out by a slanted filter."""
     fy, fx = np.meshgrid(np.fft.fftfreq(shape[0], px), np.fft.rfftfreq(shape[1], px), indexing="ij")
@@ -113,11 +110,11 @@ def limed(C, pale, seed):
     top /= top.sum(0)
     marks = sum(t * strokes(big.shape, C.px, .11, .0017, g, seed + k) for k, (t, g) in enumerate(zip(top, (.32, -.55, 1.15))))
     base = V(.545, .445, .315) if pale else V(.520, .365, .215)
-    c = base * (1 + .050 * big + .022 * mid + .016 * marks + .035 * grain)[..., None]
+    c = base * (1 + .068 * big + .030 * mid + .026 * marks + .035 * grain)[..., None]
     c = c * (1 + warm[..., None] * V(.010, 0, -.022))
     crack = hairs(C, 4, seed + 9)
     c = c * (1 - .26 * crack)[..., None]
-    H = marks * .000055 + mid * .0006 + grain * .00012 - crack * .0004
+    H = marks * .000090 + mid * .0006 + grain * .00012 - crack * .0004
     q = np.clip(.50 + .035 * mid + .030 * marks + .05 * grain, .30, .75)
     return c.astype(np.float32), q.astype(np.float32), H.astype(np.float32)
 
@@ -126,7 +123,7 @@ def dirtied(C, pics, foot=False, soot=False, y0=0.0):
     """Wear at the wall's foot and smoke over the hearth, in place: the picture is hung with its middle over the hearth and its lower edge on the floor."""
     c, q, H = pics
     X, Y = plane(C)
-    Y = np.where(Y < .12, Y + LIME, Y) if soot else Y
+    Y = np.where(Y < .30, Y + LIME, Y) if soot else Y
     n = C.blur(C.read("stain", 1.6, (0,), (.5, .5))[..., 0], .05)
     n = (n - n.mean()) / n.std()
     if foot:
@@ -376,7 +373,7 @@ def house_coal(name):
     col = mix(ash * .80, V(.0165, .0160, .0165) * (1 + .22 * np.clip(grain, -2, 2))[..., None], V(.270, .258, .245))
     heat = C.read("stain", .64, (2,), (.2, .8))[..., 0]
     heat = ramp((heat - heat.mean()) / heat.std(), .1, 1.6)
-    hot = under ** 1.6 * heat * (.20 + .45 * crack + .25 * fine[..., 0])
+    hot = under ** 1.6 * heat * (.12 + .45 * crack + .25 * fine[..., 0])
     keep(name, (col.astype(np.float32), np.clip(.80 + .14 * ash - .10 * (1 - ash) * fine[..., 0], 0, 1).astype(np.float32), None, C.grad(gaussian_filter(H, .8, mode="wrap")), None), (w, h), glow=(np.clip(hot, 0, 1).astype(np.float32), RED))
 
 

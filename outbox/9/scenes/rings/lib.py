@@ -384,7 +384,7 @@ def door_loop(line, o, top, half):
 
 
 FOOT = .70
-LOW, COAL = 1.0, .32  # metres: the worn foot of the lime in House; once round a lump of charcoal in its picture
+LIME, LOW, COAL = 3.2, 1.0, .32  # metres: one picture of the lime in House, both ways; its worn foot; once round a lump of charcoal in its picture
 THREE = .075  # metres; at 34 to 44 marks a metre three marks or more in the layout of each ring
 
 
