@@ -3,7 +3,7 @@ from pathlib import Path
 
 import numpy as np
 
-from skins import BELT, CENTRE, F, ROW, ROWS
+from skins import BELT, CENTRE, F, ROW, ROWS, TURN
 
 K, MID, BASE = 34, 470, 640
 X, Y = lambda r: MID + r * K, lambda y: BASE - y * K
@@ -20,7 +20,7 @@ for a, b in zip(ss, ss[1:]):
 for k in range(4):
     runs = [[]]
     for s in ss:
-        a = math.tau / 4 * k + s / ROW * .034
+        a = math.tau / 4 * k + s / ROW * TURN
         r = float(F.r(F.y_of_s(s)))
         if math.cos(a) > 0:
             runs[-1].append((X(r * math.sin(a)), Y(float(F.y_of_s(s)))))

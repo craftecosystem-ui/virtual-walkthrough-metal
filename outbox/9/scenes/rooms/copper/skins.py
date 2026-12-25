@@ -7,7 +7,7 @@ from paint import V, Area, black, wide, flat, mix, ring, save, smooth
 from parts import TAU
 
 F = Wall("copper", cap=6.5)
-ROW, COURSE, TURN = .125, .90, .034
+ROW, COURSE, TURN = .205, .90, .056
 END = float(F.S[-1])
 CAP = F.top - F.s1 + .05
 QUARTER = F.round * F.ref / 4
@@ -27,29 +27,34 @@ def dice(i, j, k):
     return (h - np.floor(h)).astype(np.float32)
 
 
-def dishes(a, s, r, pitch, rim, parts, seed, jig=.22, lines=False, lean=0):
+def dishes(a, s, r, pitch, rim, parts, seed, jig=.22, lines=False, lean=0, vary=False):
+    """Blows of the hammer. `vary`: some are two and a half times as wide as others, the small ones lie on the large. Gives the slopes, the lines of first blows and the edges between two blows."""
     i0, piece = np.floor(s / pitch), TAU / parts
-    sa, sb, line, total = (np.zeros(a.shape, np.float32) for _ in range(4))
-    for di in (-1, 0, 1):
+    sa, sb, line, total, top, rand = (np.zeros(a.shape, np.float32) for _ in range(6))
+    near = (-2, -1, 0, 1, 2) if vary else (-1, 0, 1)
+    for di in near:
         i = i0 + di
         rr = np.maximum(np.interp((i + .5) * pitch, F.S, F.Rr), .05)
         n = np.maximum(np.round(piece * rr / pitch), 1)
         x = a / piece * n - (i * TURN * pitch / ROW / piece * n if lines else i * .5 + .3 * dice(i, i * 0, seed + 9))
-        for dj in (-1, 0, 1):
+        for dj in near:
             j = np.floor(x) + dj
             m = np.mod(j, n)
             free = (m > 0) if lines else 1
             dx = (x - j - .5 - (dice(i, m, seed + 1) - .5) * 2 * jig * free) / n * piece * np.maximum(r, .05)
             dy = s - (i + .5 + (dice(i, m, seed + 2) - .5) * 2 * jig * free) * pitch
-            big = pitch * .80 * (1 + .12 * (dice(i, m, seed + 3) - .5))
+            wide_ = dice(i, m, seed + 3)
+            big = pitch * np.where(free, .58 + .87 * wide_ ** 1.4, .80) if vary else pitch * .80 * (1 + .12 * (wide_ - .5))
             d = np.hypot(dx, dy)
-            on = ((1 - smooth(big * .60, big, d)) * np.exp(8 * np.where((m == 0) & lines, 1.1, dice(i, m, seed + 7))) + 1e-6).astype(np.float32)
+            first = dice(i, m, seed + 7) - (.45 * wide_ if vary else 0)
+            on = ((1 - smooth(big * (.88 if vary else .60), big, d)) * np.exp((60 if vary else 8) * np.where((m == 0) & lines, 1.1, first)) + 1e-6).astype(np.float32)
             k = rim * (.80 + .40 * dice(i, m, seed + 4)) / big
             sa += on * (dx * k + (dice(i, m, seed + 5) - .5) * (rim * .25 + lean))
             sb += on * (dy * k + (dice(i, m, seed + 6) - .5) * (rim * .25 + lean))
             line += on * (m == 0)
             total += on
-    return sa / total, sb / total, line / total
+            rand, top = np.where(on > top, smooth(.90, .985, d / big), rand), np.maximum(top, on)
+    return sa / total, sb / total, line / total, rand
 
 
 def dots(a, s, r, at, step=.050, size=.017):
@@ -71,12 +76,12 @@ def sheet(a, s, r, m, f):
     burnt = smooth(BELT[0] - .02, BELT[0] + .02, s) * (1 - smooth(BELT[1] - .02, BELT[1] + .02, s))
     above = s > (BELT[0] + BELT[1]) / 2
     if above.any():
-        wa, wb, line = dishes(a, s, r, ROW, .062, 4, 20, .11, lines=True, lean=.068)
-        fa, fb, _ = dishes(a, s, r, .034, .016, 8, 40)
+        wa, wb, line, rand = dishes(a, s, r, ROW, .068, 4, 20, .16, lines=True, lean=.046, vary=True)
+        fa, fb, _, _ = dishes(a, s, r, .034, .016, 8, 40)
     else:
-        wa, wb, line = dishes(a, s, r, .115, .055, 8, 60, lean=.060)
+        wa, wb, line, rand = dishes(a, s, r, .150, .058, 8, 60, lean=.042, vary=True)
         line = line * 0
-        fa, fb, _ = dishes(a, s, r, .044, .016, 8, 80)
+        fa, fb, _, _ = dishes(a, s, r, .044, .012, 8, 80)
     way = s / CENTRE + .035 * fold(a, s, 3) + .05 * (m[..., 1] - .5)
     c = mix(ROSE, SALMON, smooth(.10, .26, way) * (1 - smooth(.30, .44, way)))
     c = mix(c, BROWN, smooth(.44, .64, way) * .55)
@@ -85,7 +90,9 @@ def sheet(a, s, r, m, f):
     old = smooth(.68, .86, m[..., 1] * .72 + f[..., 1] * .28) * (1 - burnt)
     low = (1 - smooth(.0, BELT[0], s)) * .30
     c = mix(c, DARK, np.maximum(old * .20, low * .3))
-    rough = .13 + .09 * old + .02 * f[..., 0] + .10 * low
+    rand = rand * (1 - burnt)
+    c = mix(c, DARK, rand * .30)
+    rough = .13 + .09 * old + .02 * f[..., 0] + .10 * low + .08 * rand
     first = smooth(CENTRE - .04, CENTRE + .02, s)
     bright = np.maximum(smooth(.5, .9, line) * (s > BELT[1] + .1), first)
     c = mix(c, V(.985, .74, .62), np.maximum(bright * .75, burnt * .85))
@@ -98,9 +105,10 @@ def sheet(a, s, r, m, f):
         c = mix(c, DARK, on * .25)
     lip = 1 - smooth(LIP - .03, LIP + .03, s)
     if lip.any():
-        la, lb, _ = dishes(a, s, r, .110, .030, 8, 100, lean=.03)
+        la, lb, _, edge = dishes(a, s, r, .150, .070, 8, 100, lean=.070, vary=True)
         c = mix(c, mix(V(.965, .66, .55), V(.93, .60, .485), f[..., 1]), lip)
-        rough = rough + (.18 + .05 * f[..., 0] - rough) * lip
+        c = mix(c, DARK, edge * lip * .45)
+        rough = rough + (.13 + .03 * f[..., 0] + .10 * edge - rough) * lip
         sa, sb = sa + (la - sa) * lip, sb + (lb - sb) * lip
     crust = np.zeros(s.shape, np.float32)
     for at, half in GROOVES:
