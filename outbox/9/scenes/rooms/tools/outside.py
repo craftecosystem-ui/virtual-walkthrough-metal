@@ -4,7 +4,8 @@ import numpy as np
 from scipy.ndimage import map_coordinates
 
 from form import BELLS, PLAN, Form
-from solid import Outline, Parts, box, curve, faces, normals, soft, turned
+from solid import Outline, Parts, box, curve, faces, normals, soft, tube, turned
+from core import skin
 from tiles import common
 
 OUT = BELLS / "shapes/outside"
@@ -69,6 +70,16 @@ def round_(q):
     prof = lambda name, skin, pts, out=1: turned(q, name, skin, pts, (0, 0, 0), 288, outward=out > 0)
     prof("core", "core", [(26.3, -.2), (25.9, .1), (25.9, 7.2), (26.25, 7.5), (26.25, 7.9), (25.9, 8.2), (25.9, 14.0), (26.4, 14.4), (26.4, 15.3), (25.9, 15.6), (25.9, 40)])
     prof("core", "core", [(24.5, -14), (25.4, -9), (25.9, -1.4), (26.3, -1.1), (26.3, -.2)])
+    prof("core", "core", [(25.9, 4.1), (26.45, 4.1), (26.45, 3.9), (26.5, 3.9), (26.5, 4.25), (25.9, 4.4)])
+    prof("corewash", "corewash", [(26.0, 4.05), (26.4, 4.05)])
+    for k in range(8):
+        for d in (-14, -8, 8, 14):
+            a = math.radians(22.5 + 45 * k + d)
+            at = lambda r, y: (r * math.sin(a), y, -r * math.cos(a))
+            tube(q, "corelamps", "coreiron", np.array([at(25.85, 2.14), at(26.10, 2.22), at(26.28, 2.22), at(26.30, 2.04)]), .014, 6)
+            turned(q, "corelamps", "coreiron", [(0, 2.07), (.03, 2.06), (.11, 1.99), (.115, 1.97), (.09, 1.965)], at(26.30, 0), 16)
+            turned(q, "corelamps", "corelamp", curve([(.05, 1.965), (.085, 1.89), (.075, 1.8), (.03, 1.75)], 3), at(26.30, 0), 16)
+            turned(q, "corelamps", "coreiron", [(.05, 1.76), (.055, 1.745), (.02, 1.72), (0, 1.69)], at(26.30, 0), 12)
     for k in range(8):
         a = math.radians(k * 45)
         c = (28.75 * math.sin(a), -28.75 * math.cos(a))
@@ -91,6 +102,7 @@ def round_(q):
 
 
 if __name__ == "__main__":
+    skin()
     if not any(OUT.glob("*.npz")):
         common()
         q = Parts()
