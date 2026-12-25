@@ -7,7 +7,7 @@ from PIL import Image
 from form import BELLS, ROOMS
 
 
-def rake(name, box, wide=900):
+def rake(name, box, wide=900, foot=False):
     q = json.loads((BELLS / "skins/gold/table.json").read_text(encoding="utf-8"))[name]
     at = ROOMS / "gold"
     im = lambda k, m: Image.open(at / q[k]).convert(m)
@@ -26,9 +26,10 @@ def rake(name, box, wide=900):
     mid = np.array([(box[0] + box[2]) / 2, (box[1] + box[3]) / 2, 0])
     unit = lambda a: a / np.linalg.norm(a, axis=-1, keepdims=True)
     dot = lambda a, b: np.maximum((a * b).sum(-1, keepdims=True), 1e-4)
-    v = unit(mid + [0, -2.2, 4.5] - P)
+    v = unit(mid + ([0, -4.0, 6.5] if foot else [0, -2.2, 4.5]) - P)
+    lamps = (([-.6, -5.5, .9], 95.0), ([.9, -5.5, .9], 95.0), ([2.5, 1.0, 8.0], 5.0)) if foot else (([.3, -2.6, 1.0], 5.0), ([-1.5, 3.0, 5.0], 9.0))
     out = F * .10
-    for o, p in (([.3, -2.6, 1.0], 5.0), ([-1.5, 3.0, 5.0], 9.0)):
+    for o, p in lamps:
         d = mid + o - P
         l = unit(d)
         h = unit(l + v)
@@ -42,4 +43,4 @@ def rake(name, box, wide=900):
 
 
 if __name__ == "__main__":
-    rake(sys.argv[2], [float(v) for v in sys.argv[3].split(",")]).save(sys.argv[1], quality=90)
+    rake(sys.argv[2], [float(v) for v in sys.argv[3].split(",")], foot="foot" in sys.argv).save(sys.argv[1], quality=90)

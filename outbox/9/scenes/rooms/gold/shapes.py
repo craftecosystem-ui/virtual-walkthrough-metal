@@ -259,7 +259,7 @@ def lights():
         a = float(F.angle(np.array((k + .5) * STEP)))
         f = float(F.factor(a))
         p = H.at(a, 9.90, .035)
-        H.light("wash", "AREA", p, 85 if k % 2 else 100, (1, .87, .67), size=(1.0, .10), to=H.at(a, 9.3 * f, 8.2), spread=80)
+        H.light("wash", "AREA", p, 85 if k % 2 else 100, (1, .87, .67), size=(1.0, .10), to=H.at(a, 9.3 * f, 7.8), spread=72)
         if k % 2:
             s, _n = place(k, 0.0, LOW + .16, -DEEP + .085, REF, V0)
             e, _n = place(k, 0.0, LOW + 2.6, -DEEP * .55, REF, V0)
@@ -327,7 +327,7 @@ def stands():
             for e in (-1, 1):
                 g = H.az + .9 * e
                 o = np.array([C[0] + 1.6 * math.sin(g), 4.9, C[2] - 1.6 * math.cos(g)])
-                H.light("work", "SPOT", o, 260, (1, .90, .74), size=.03, to=(x, y + .16, z), wide=16, blend=.7)
+                H.light("work", "SPOT", o, 160, (1, .90, .74), size=.03, to=(x, y + .16, z), wide=16, blend=.7)
             continue
         h = high(w) if w else 1.10
         if w and max(w["width"], w["height"]) < .15:
@@ -363,7 +363,7 @@ def stands():
         tall = (w["height"] if w else .16) + up + .24
         p = arm(q, (x, h, z), R * .84, to + PI, tall, "gold", "lampglow")
         if w:
-            H.light("work", "SPOT", p, 9 * tall * tall / .12, (1, .90, .76), size=.02, to=(x, h + up, z), wide=70, blend=.75)
+            H.light("work", "SPOT", p, 4 * tall * tall / .12, (1, .90, .76), size=.02, to=(x, h + up, z), wide=70, blend=.75)
     return tops
 
 

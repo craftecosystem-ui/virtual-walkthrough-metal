@@ -304,7 +304,7 @@ def lights(t):
     flat(ME, "liner", (.085, .036, .012), t, rough=.62)
     flat(ME, "felt", (.020, .0125, .0095), t, rough=.86)
     s = Lay(1.0, 1.0, FINE / 1024, (True, True), 71)
-    c, r, m, sl, _ = s.sheet(tone=0.0, pitch=.012, depth=.0006, cloud=1.0)
+    c, r, m, sl, _ = s.sheet(tone=-.25, pitch=.012, depth=.0006, cloud=1.0)
     save(ME, "sheet", c, r, m, sl, (1.0, 1.0), t)
     flat(ME, "pearl", (.86, .74, .58), t, glow=(2.3, 1.30, .55), rough=.35)
     flat(ME, "lampglow", (1, .74, .44), t, glow=(12, 8.2, 4.6))
