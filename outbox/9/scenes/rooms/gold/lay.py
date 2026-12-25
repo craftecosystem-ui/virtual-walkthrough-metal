@@ -9,8 +9,8 @@ from paint import V, mix, noise, slope, smooth
 
 GOLD = V(1.0, .775, .355)
 OLD = V(.52, .315, .095)
-SHEET = V(.98, .765, .350)
-WORN = V(.72, .545, .235)
+SHEET = V(.98, .785, .350)
+WORN = V(.72, .560, .235)
 SEAM = V(.150, .085, .026)
 
 

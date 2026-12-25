@@ -206,8 +206,8 @@ def jewels():
 def lotus():
     y = 17.0
     s = scallop(24, .10)
-    for prof, skin in (([(2.50, -.56), (2.42, -.64), (2.10, -.66), (1.78, -.58), (1.62, -.50)], "sheet"), ([(1.66, -.60), (1.58, -.76), (1.32, -.86), (1.04, -.80), (.94, -.70)], "sheet"), ([(.98, -.74), (.92, -.94), (.72, -1.10), (.48, -1.12), (.30, -1.02), (.12, -.98), (0, -.97)], "grains")):
-        loft(q, "lotus", skin, curve(prof[::-1], 2), (C[0], y, C[2]), s if skin == "sheet" else None, H.az, 144 if skin == "sheet" else 48, scale=None if skin == "sheet" else .5)
+    for prof, skin in (([(2.50, -.56), (2.42, -.64), (2.10, -.66), (1.78, -.58), (1.62, -.50)], "petal"), ([(1.66, -.60), (1.58, -.76), (1.32, -.86), (1.04, -.80), (.94, -.70)], "petal"), ([(.98, -.74), (.92, -.94), (.72, -1.10), (.48, -1.12), (.30, -1.02), (.12, -.98), (0, -.97)], "grains")):
+        loft(q, "lotus", skin, curve(prof[::-1], 2), (C[0], y, C[2]), s if skin == "petal" else None, H.az, 144 if skin == "petal" else 48, scale=None if skin == "petal" else .5)
     torus(q, "lotus", "rope", (C[0], y - .60, C[2]), 1.72, .045, 0, 72, 8)
     torus(q, "lotus", "rope", (C[0], y - .80, C[2]), .99, .035, 0, 60, 8)
 
@@ -402,7 +402,7 @@ def square():
                 X = P.reshape(*size, 3)
                 T = T.copy()
                 T[:, 1] = np.concatenate([np.zeros((1, size[1])), np.cumsum(np.linalg.norm(np.diff(X, axis=0), axis=2), axis=0)]).ravel()
-            if key in (("lotus", "sheet"), ("pearl", "pearl")):
+            if key in (("lotus", "petal"), ("pearl", "pearl")):
                 X = P.reshape(*size, 3) - [C[0], 0, C[2]]
                 r = np.hypot(X[:, 0, 0], X[:, 0, 2])
                 s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(X[:, 0], axis=0), axis=1))]
