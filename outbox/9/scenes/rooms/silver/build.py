@@ -15,7 +15,7 @@ from hall import Hall
 from paint import V, Area, flat, mix, save, slope, smooth
 from parts import TAU, arm, bead, below, cup, curve, faces, high, loft, rail, scallop, soft, stand, top, torus, tube, turned, unit, works
 from relief import Relief
-from solid import normals
+from solid import ball, normals
 
 HERE = Path(__file__).resolve().parent
 JOB = json.loads((HERE / "job.json").read_text(encoding="utf-8")) if (HERE / "job.json").exists() else {}
@@ -51,7 +51,7 @@ def film(c, t):
 def edges(A, x, y, cloud):
     """air comes in at the slits and at the lip: only there the silver takes colour"""
     side = np.minimum(x, WIDE - x)
-    e = np.exp(-np.maximum(side - .28, 0) / .30) * smooth(.9, 1.6, y) * smooth(8.9, 7.8, y)
+    e = np.exp(-np.maximum(side - .38, 0) / .42) * smooth(.9, 1.6, y) * smooth(8.9, 7.8, y)
     low = .45 * np.exp(-y / .16)
     return np.clip(np.maximum(e, low * .8) * (.62 + .34 * cloud), 0, .95)
 
@@ -164,9 +164,9 @@ def tiles(t):
         on = gaussian_filter(S.on.astype(np.float32), .7, mode="wrap")
         # a hair of a groove round each piece of silver, where the chisel went
         h = -.00035 * np.exp(-((on - .5) / .22) ** 2)
-        save(ME, name, mix(V(.017, .018, .021) * (1 + .7 * g[..., :1]), COOL, on), .50 - .10 * on + .06 * g[..., 0], .85 * on, slope(gaussian_filter(h, .7, mode="wrap").astype(np.float32), S.px, True), (W, W), t, f0=.03)
+        save(ME, name, mix(V(.017, .018, .021) * (1 + .7 * g[..., :1]), COOL, on), .50 - .15 * on + .06 * g[..., 0], .95 * on, slope(gaussian_filter(h, .7, mode="wrap").astype(np.float32), S.px, True), (W, W), t, f0=.03)
     A = Area(1024, 1024, 1 / 1024)
-    save(ME, "band", mix(COOL, COOL * .8, m), .38 + .10 * m, .85, A.slope("rub", .5, .6), (1, 1), t)
+    save(ME, "band", mix(COOL * .92, COOL * .62, m), .27 + .12 * m, 1, A.slope("rub", .5, .6), (1, 1), t)
     flat(ME, "lampglow", (1, .93, .84), t, glow=(24, 21.5, 18))
     flat(ME, "milk", (.8, .9, 1), t, glow=(3.2, 3.9, 4.8))
 
@@ -329,6 +329,8 @@ def seams():
             c = np.stack([H.at(cusp, float(F.factor(cusp)) * float(F.r(v)) - .010, v) for v in y])
             t = cusp + H.az
             tube(q, "seam", "ring", c, np.interp(y, [2, 12, 15.8], [.050, .042, .022]), 8, up=np.array([math.cos(t), 0, math.sin(t)]))
+            i = -1 if a < SLIT["lo"] else 0
+            ball(q, "seam", "ring", c[i], .075, 16, 9)
     for y, r in ((F.y1, .045), (F.y1 + 1.15, .030)):
         a = np.concatenate([np.linspace(k * TAU / 4, (k + 1) * TAU / 4, 31)[:-1] for k in range(4)] + [[TAU]])
         c = F.point(a, F.r(y) - .006, y)
@@ -407,6 +409,22 @@ def lamps():
 FORMS = {2: 0, 3: 1, 4: 2, 5: 0, 6: 1, 7: 2, 8: 0, 9: 1, 10: 2, 11: 0}
 
 
+# works that lean back: width, height and depth as they stand, in metres, from the release's sources.json
+LEANS = {2: (.3199, .2907, .1477), 6: (.2060, .1967, .0856)}
+
+
+def easel(x, y, z, to, w, h, d):
+    """a small holder: two bent wires carry the edge of the dish, a third leans against its back"""
+    f, side = np.array([-math.sin(to), 0, math.cos(to)]), np.array([math.cos(to), 0, math.sin(to)])
+    o = np.array([x, y, z])
+    put = lambda P, r=.0028: tube(q, "arms", "band", np.array([o + side * a + f * b + [0, c, 0] for a, c, b in P]), r, 8, up=side)
+    e = .30 * w / 2
+    for k in (-1, 1):
+        put([(k * e, v, u) for u, v in curve([(-d / 2 - .012, .003), (0, .003), (d / 2 + .004, .003), (d / 2 + .011, .008), (d / 2 + .012, .024)], 5)])
+    put([(0, v, u) for u, v in curve([(-d / 2 - .012, .003), (-d / 2 - .010, h * .30), (-d / 2 + .006, h * .55)], 6)])
+    put([(a, .003, -d / 2 - .012) for a in np.linspace(-e, e, 5)])
+
+
 def column(x, z, R, h, form, to):
     """a slim stand: a flat foot, a thin shaft, and a cup that opens to the plate the work needs"""
     at = (x, 0.0, z)
@@ -451,10 +469,12 @@ def stands():
         # cool light from the crown on every stand, or its silver would only show the evening sky
         far_ = np.array([s["x"], h * .7, s["z"]])
         from_ = np.array([C[0] + (s["x"] - C[0]) * .42, 12.6, C[2] + (s["z"] - C[2]) * .42])
-        H.light("stand", "SPOT", from_, 1500, (.78, .89, 1.0), size=.12, to=far_, wide=11, blend=.7)
+        H.light("stand", "SPOT", from_, 800, (.78, .89, 1.0), size=.12, to=far_, wide=11, blend=.7)
         if w and w["height"] < .7:
-            p = arm(q, (s["x"], h, s["z"]), R * .84, to, w["height"] + .28, "band", "lampglow")
+            p = arm(q, (s["x"], h, s["z"]), R * .84, to + math.pi, w["height"] + .28, "band", "lampglow")
             H.light("work", "SPOT", p, 13 * (w["height"] + .28) ** 2 / .20, (1, .93, .84), size=.022, to=(s["x"], h, s["z"]), wide=78, blend=.7)
+        if spot in LEANS:
+            easel(s["x"], h, s["z"], to, *LEANS[spot])
     return tops
 
 
