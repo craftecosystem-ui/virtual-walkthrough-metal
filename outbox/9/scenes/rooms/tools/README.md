@@ -56,6 +56,7 @@ The traps are in `scenes/bells/make/README.md`.
 - `"steps": "steps.json"`: a list of `{part, at | sector: [az0, az1, r0, r1], near, middle}`. The meshes of a part end in `@<part>` and lie in `room.glb`, in the middle file and in `far.glb`; one step of each is shown (`fire/steps.js`).
 - `"motion": "motion.json"`: `parts` (`turn`, `swing`, `stretch`; `fire/moving.js`), `sparks` (`fire/sparks.js`), `embers` (skin that breathes; the text `embers` in `fire/moving.js`).
 - `"moves": {"<mesh>": "tremble"}`: the mesh is moved by the maker's `tremble.glsl`; uniforms `uTime` in seconds, `uAxis` (axis of the room), `uVisitor` (x, y, z, how much stirred, 0 to 1).
+- `"blocked": [{"what", "floor", "high", "poly": [[x, z], ...]}]`: outlines on the floor where a bench, forge, hood or heap stands and nobody walks, `high` in metres. The check leaves floor and headroom out inside them and says which share of the floor they take. It turns red when they take more than 15 %, when one touches a landing or a door, comes nearer than 0.45 m to the walk (`routes` in plan.json), stands where one looks at a stand or a place of work from, or holds something in less than a quarter of its places. The engine keeps visitors out of the same outlines (`keys/blocked.ts`).
 - In `stands`: `pose` (3x3, rows first, a turn that sets the work upright) and `shift` (metres), in this order: scale, `pose`, `shift`, turn about y, place on the stand. In the makers' code both stand in the entry of `works` in `info.json`.
 - A skin with `"blend": "add"` is added to the picture and writes no depth.
 
