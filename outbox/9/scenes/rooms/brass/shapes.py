@@ -174,11 +174,12 @@ def floors():
 
 def evening():
     """The cool sky north and south of the sun, let in through the open band: hidden lamps outside the rail.
-    None between 69 and 155 degrees: there the core stands and no sky is seen. They shine upwards only, clear of the floor."""
+    None between 69 and 155 degrees: there the core stands and no sky is seen. They shine upwards only, clear of the floor,
+    and pass 2.5 m above the middle, so that the smooth dial of the globe does not throw them back."""
     for a in (8, 36, 196):
         t = math.radians(a)
         d = np.array([math.sin(t), 0, -math.cos(t)])
-        H.light("evening", "AREA", np.array(C) + d * 13.6 + [0, .95, 0], 330, (.46, .64, 1), size=(5.0, .8), to=np.array(C) - d * 9.5 + [0, 9.4, 0], spread=38)
+        H.light("evening", "AREA", np.array(C) + d * 13.6 + [0, .95, 0], 250, (.46, .64, 1), size=(5.0, .8), to=np.array(C) - d * 9.5 + [0, 10.5, 0], spread=32)
 
 
 def lamps():
