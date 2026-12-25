@@ -292,6 +292,7 @@ def voice(q):
     me = "voice"
     even(me, "v-horn", q, (.89, .74, .43), .22)
     even(me, "v-bell", q, (.70, .43, .27), .25)
+    even(me, "v-pale", q, (.83, .74, .54), .24)
     even(me, "v-leaf", q, (.95, .65, .25), .30)
     even(me, "v-throat", q, (.80, .56, .30), .30)
     even(me, "v-felt", q, (.022, .018, .017), .9, 0)
@@ -581,7 +582,7 @@ def body(q):
     flat(me, "b-glow", q, (.9, .8, .7), .4, 0, (22, 17, 11))
 
 
-NAMES = {"body": ["b-copper", "b-silver", "b-iron", "b-bell", "b-blue", "b-green", "b-lace", "b-rose", "b-grain", "b-seed", "b-pearl", "b-nacre", "b-gold", "b-brass", "b-bronze", "b-line", "b-stand", "b-top", "b-petals", "b-bossed", "b-floor", "b-mirror", "b-garnet", "b-crystal", "b-emerald", "b-lapis", "b-lit", "b-trough", "b-glow"], "sky": ["s-night", "s-dusk", "s-deep", "s-face", "s-milk", "s-star", "s-scale", "s-brass", "s-bronze", "s-lapis", "s-silver", "s-gold", "s-moons", "s-line", "s-floor", "s-petals", "s-trough", "s-bossed", "s-stand", "s-top", "s-lit", "s-glow", "s-cool", "s-sun"], "voice": ["v-horn", "v-bell", "v-leaf", "v-throat", "v-felt", "v-garland", "v-wall", "v-old", "v-gold", "v-bronze", "v-brass", "v-petals", "v-trough", "v-wave", "v-gong", "v-disc", "v-pipe", "v-dark", "v-vault", "v-floor", "v-line", "v-bossed", "v-stand", "v-top", "v-lit", "v-cool", "v-glow"]}
+NAMES = {"body": ["b-copper", "b-silver", "b-iron", "b-bell", "b-blue", "b-green", "b-lace", "b-rose", "b-grain", "b-seed", "b-pearl", "b-nacre", "b-gold", "b-brass", "b-bronze", "b-line", "b-stand", "b-top", "b-petals", "b-bossed", "b-floor", "b-mirror", "b-garnet", "b-crystal", "b-emerald", "b-lapis", "b-lit", "b-trough", "b-glow"], "sky": ["s-night", "s-dusk", "s-deep", "s-face", "s-milk", "s-star", "s-scale", "s-brass", "s-bronze", "s-lapis", "s-silver", "s-gold", "s-moons", "s-line", "s-floor", "s-petals", "s-trough", "s-bossed", "s-stand", "s-top", "s-lit", "s-glow", "s-cool", "s-sun"], "voice": ["v-horn", "v-bell", "v-pale", "v-leaf", "v-throat", "v-felt", "v-garland", "v-wall", "v-old", "v-gold", "v-bronze", "v-brass", "v-petals", "v-trough", "v-wave", "v-gong", "v-disc", "v-pipe", "v-dark", "v-vault", "v-floor", "v-line", "v-bossed", "v-stand", "v-top", "v-lit", "v-cool", "v-glow"]}
 
 
 def table(me):

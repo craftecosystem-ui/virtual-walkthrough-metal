@@ -29,6 +29,26 @@ class Group:
         return unit(v[0] * self.t + v[1] * np.array([0, 1, 0]) + v[2] * self.n)
 
 
+class Wall(Group):
+    """The same measure on a curved wall: u runs along the wall from the bearing c, n stands off it."""
+
+    def __init__(self, R, c, floor, outer, s_of, a_of, normal, sign=1, tube="v-bell", bright="v-horn"):
+        super().__init__(R, [0, 0, 0], normal(c), floor, False, tube, bright)
+        self.f, self.sign = (outer, float(s_of(c)), a_of, normal), sign
+        self.t = np.cross([0, 1, 0], self.n) * sign * (1 if np.cross([0, 1, 0], self.n) @ (self.spot(.1) - self.spot(-.1)) > 0 else -1)
+
+    def spot(self, u):
+        outer, s, a_of, _ = self.f
+        a = np.radians(a_of(s + np.asarray(u, float)))
+        r = outer(np.degrees(a))
+        return np.stack([r * np.sin(a), 0 * a, -r * np.cos(a)], -1)
+
+    def at(self, p):
+        p = np.asarray(p, float)
+        u = p[..., 0] * self.sign
+        return self.spot(u) + (p[..., 1:2] + self.Y) * np.array([0, 1, 0]) + p[..., 2:] * self.f[3](self.f[2](self.f[1] + u))
+
+
 def path(pts, step=.55, bend=.36):
     """A smooth line through the points: long pieces where it runs straight, short ones where it bends (radians for each piece)."""
     p = np.asarray(pts, float)
@@ -65,10 +85,10 @@ def ferrule(G, p, t, r, wide=.055, n=8):
     G.R.turned(G.bright, q, p, n, axis=t, dens=.5)
 
 
-def horn(G, pts, k, long, r0=.028, r1=.062, dark=.27, joints=(.22, .48, .74), shape=.75, garland=.075, sing=False, bend=.36, sides=SIDES):
+def horn(G, pts, k, long, r0=.028, r1=.062, dark=.27, joints=(.22, .48, .74), shape=.75, garland=.075, sing=False, bend=.36, sides=SIDES, round_=None, wire=None, rows=6):
     """pts: the way of the tube in the group's own measure, its last stretch points where the bell opens."""
     R = G.R
-    rim, back, deep = (20, 14, 10) if sing else (ROUND, BACK, DEEP)
+    rim, back, deep = (20, 14, 10) if sing else (round_ or ROUND, 36 if round_ else BACK, DEEP)
     L, s = path(pts, bend=bend)
     C = G.at(L)
     T, A, B = frames(C)
@@ -85,7 +105,7 @@ def horn(G, pts, k, long, r0=.028, r1=.062, dark=.27, joints=(.22, .48, .74), sh
         ferrule(G, C[i], T[i], r[i])
     ax = G.way(np.array(pts[-1]) - np.array(pts[-2]))
     p0 = C[-1] - ax * .02
-    q, z = flare(k, r1, long, shape)
+    q, z = flare(k, r1, long, shape, rows)
     zz = np.sort(np.r_[z, long - garland])
     qq = np.interp(zz, z, q)
     i = int(np.searchsorted(zz, long - garland))
@@ -97,7 +117,7 @@ def horn(G, pts, k, long, r0=.028, r1=.062, dark=.27, joints=(.22, .48, .74), sh
     R.turned("v-garland", np.stack([g[:, 0] + .003, g[:, 1]], 1), p0, back, axis=ax, dens=1.1, wide=rounds)
     R.turned(G.bright, half(float(qq[i]) + .001, .007, 3), p0 + ax * zz[i], back, axis=ax, dens=.4)
     a = np.linspace(-140, 80, 4)  # the rim is rolled over a wire
-    w = .013 if sing else .019
+    w = wire or (.013 if sing else .019)
     R.turned(G.bright, [(k + w * .35 + w * math.cos(math.radians(v)), long + w * math.sin(math.radians(v))) for v in a] + [(k * .966 - .002, long + .007)], p0, rim, axis=ax, dens=.6)
     d = min(dark, k * .66)
     inn = np.stack([qq * .966, zz + .006], 1)
@@ -111,8 +131,8 @@ def horn(G, pts, k, long, r0=.028, r1=.062, dark=.27, joints=(.22, .48, .74), sh
         R.turned("v-throat", b, p0, rim, axis=ax, dens=1.2, inside=True, wide=(k + d) / 2)
     else:  # an engraved band between two beads runs round inside the rim as well
         w = np.r_[0, np.cumsum(np.linalg.norm(np.diff(b, axis=0), axis=1))]
-        c, c1 = (np.array([np.interp(w[-1] - v, w, b[:, i]) for i in (0, 1)]) for v in (.088, .010))
-        R.turned(G.bright, np.r_[b[w < w[-1] - .092], [c]], p0, rim // 2, axis=ax, dens=1.4, inside=True, wide=(k + d) / 2)
+        c, c1 = (np.array([np.interp(w[-1] - v, w, b[:, i]) for i in (0, 1)]) for v in (garland + .013, .010))
+        R.turned(G.bright, np.r_[b[w < w[-1] - garland - .017], [c]], p0, rim // 2, axis=ax, dens=1.4, inside=True, wide=(k + d) / 2)
         R.turned("v-garland", [c, c1], p0, rim, axis=ax, dens=1.5, inside=True, wide=rounds)
         R.turned(G.bright, [c1, b[-1]], p0, rim, axis=ax, dens=.8, inside=True, wide=k)
         R.turned(G.bright, [c + [.006, .001], c + [-.001, .008], c + [-.008, .000]], p0, rim, axis=ax, dens=.4)
@@ -225,7 +245,7 @@ def sheaf(G, plan):
     n, got = len(plan), []
     for j, (kind, where, bell) in enumerate(plan):
         got.append(horn(G, kind(bundle(j, n), *where), **bell))
-    for i in range(n):  # tied together where the stems still run side by side
+    for i in range(n if n > 2 else n - 1):  # tied together where the stems still run side by side
         a, b = got[i], got[(i + 1) % n]
         for y in (.62,):
             p, q = (G.at(h["line"][int(np.argmin(abs(h["line"][:20, 1] - y)))]) for h in (a, b))
