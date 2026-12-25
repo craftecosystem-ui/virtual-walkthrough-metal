@@ -25,7 +25,7 @@ MOON = {
     NEW: dict(at=(4.5, -4.0), R=1.75, D=.30, y=2.06, up=5, back=122),
     HALF: dict(at=(5.7, 3.4), R=1.62, D=.27, y=1.95, up=5, back=121),
     OLD: dict(at=(-4.4, 5.3), R=1.55, D=.25, y=1.88, up=5, back=87),
-    FULL: dict(at=(1.05, 2.9), R=1.60, D=.24, y=4.70, up=-20, back=99),
+    FULL: dict(at=(.30, 2.5), R=1.60, D=.24, y=4.70, up=-20, back=99),
 }
 # works by stand: how far to the right of the disc's middle, how far behind its rim (below nought: before it), height of the foot
 GROUPS = {
@@ -35,7 +35,7 @@ GROUPS = {
 }
 # enlargements: how many times, and where
 BIG = {4: (2.2, (-.56, -.10, 1.16)), 9: (2.2, (.02, -.16, 1.00)), 7: (20, (-1.04, -.10, 1.06)), 8: (15, (-.40, -.12, 1.06)), 5: (2.0, (.08, -.18, 1.00))}
-FOUNTAIN = 3.2, pos(1.15, 1.40), .62
+FOUNTAIN = 2.6, pos(1.75, 1.75), .70
 
 
 def frame(m):

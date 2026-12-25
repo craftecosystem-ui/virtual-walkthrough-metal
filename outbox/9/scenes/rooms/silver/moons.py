@@ -214,13 +214,13 @@ def shine():
     for e in (-1, 1):
         H.light("moon", "SPOT", o + n * 2.6 - UP * 1.2 + side * e * 1.5, 120, MOONLIGHT, size=.35, to=o, wide=46, blend=1.0)
     k, p, y = FOUNTAIN
-    H.light("full", "SPOT", o + n * .35 - UP * .4, 260, COOL, size=.30, to=p + UP * (y + .55), wide=34, blend=.8)
-    H.light("full", "SPOT", o + n * .60 - UP * .5 - side * .5, 200, COOL, size=.12, to=np.array([C[0], 1.15, C[2]]), wide=14, blend=.8)
+    H.light("full", "SPOT", o + n * .35 - UP * .4, 85, COOL, size=.30, to=p + UP * (y + .55), wide=34, blend=.8)
+    H.light("full", "SPOT", o + n * .60 - UP * .5 - side * .5, 340, COOL, size=.12, to=np.array([C[0], 1.15, C[2]]), wide=14, blend=.8)
     w = WORKS["silver"][1]["height"]
     for a, r in ((-2.6, -2.0), (-3.0, 1.3)):              # and one from low at the side of each door
         s = pos(a, r, 3.6)
-        H.light("work", "SPOT", s, 90, COOL, size=.05, to=np.array([C[0], 1.0 + w / 2, C[2]]), wide=11, blend=.8)
-        H.light("side", "SPOT", s + UP * .1, 120, COOL, size=.05, to=p + UP * (y + .55), wide=22, blend=.8)
+        H.light("work", "SPOT", s, 130, COOL, size=.05, to=np.array([C[0], 1.0 + w / 2, C[2]]), wide=11, blend=.8)
+        H.light("side", "SPOT", s + UP * .1, 45, COOL, size=.05, to=p + UP * (y + .55), wide=22, blend=.8)
 
 
 def all_of():
