@@ -7,7 +7,7 @@ from paint import V, Area, black, wide, flat, mix, ring, save, smooth
 from parts import TAU
 
 F = Wall("copper", cap=6.5)
-ROW, COURSE, TURN = .125, .90, .034
+ROW, WIDE, TURN = .150, .185, .034
 END = float(F.S[-1])
 CAP = F.top - F.s1 + .05
 QUARTER = F.round * F.ref / 4
@@ -19,7 +19,7 @@ LIP = .62
 GROOVES = (.050, .009), (LIP, .009), (CENTRE - .03, .009)
 ROWS = (1.56, 1.63, 2.61, 2.68)
 QM = float(F.q(F.y_of_s(MIDDLE))) * F.ref
-ROSE, SALMON, BROWN, DARK, VIOLET, GREEN = V(.93, .70, .62), V(.955, .76, .69), V(.80, .56, .47), V(.24, .13, .095), V(.37, .185, .27), V(.135, .36, .285)
+ROSE, SALMON, BROWN, DARK, VIOLET, GREEN = V(.92, .62, .52), V(.95, .71, .62), V(.58, .33, .22), V(.24, .13, .095), V(.37, .185, .27), V(.135, .36, .285)
 
 
 def dice(i, j, k):
@@ -27,7 +27,7 @@ def dice(i, j, k):
     return (h - np.floor(h)).astype(np.float32)
 
 
-def dishes(a, s, r, pitch, rim, parts, seed, jig=.22, lines=False, lean=0):
+def dishes(a, s, r, pitch, rim, parts, seed, jig=.22, lines=False):
     i0, piece = np.floor(s / pitch), TAU / parts
     sa, sb, line, total = (np.zeros(a.shape, np.float32) for _ in range(4))
     for di in (-1, 0, 1):
@@ -45,8 +45,8 @@ def dishes(a, s, r, pitch, rim, parts, seed, jig=.22, lines=False, lean=0):
             d = np.hypot(dx, dy)
             on = ((1 - smooth(big * .60, big, d)) * np.exp(8 * np.where((m == 0) & lines, 1.1, dice(i, m, seed + 7))) + 1e-6).astype(np.float32)
             k = rim * (.80 + .40 * dice(i, m, seed + 4)) / big
-            sa += on * (dx * k + (dice(i, m, seed + 5) - .5) * (rim * .25 + lean))
-            sb += on * (dy * k + (dice(i, m, seed + 6) - .5) * (rim * .25 + lean))
+            sa += on * (dx * k + (dice(i, m, seed + 5) - .5) * rim * .25)
+            sb += on * (dy * k + (dice(i, m, seed + 6) - .5) * rim * .25)
             line += on * (m == 0)
             total += on
     return sa / total, sb / total, line / total
@@ -71,21 +71,21 @@ def sheet(a, s, r, m, f):
     burnt = smooth(BELT[0] - .02, BELT[0] + .02, s) * (1 - smooth(BELT[1] - .02, BELT[1] + .02, s))
     above = s > (BELT[0] + BELT[1]) / 2
     if above.any():
-        wa, wb, line = dishes(a, s, r, ROW, .062, 4, 20, .11, lines=True, lean=.068)
-        fa, fb, _ = dishes(a, s, r, .034, .016, 8, 40)
+        wa, wb, line = dishes(a, s, r, ROW, .095, 4, 20, .11, lines=True)
+        fa, fb, _ = dishes(a, s, r, .034, .090, 8, 40)
     else:
-        wa, wb, line = dishes(a, s, r, .115, .055, 8, 60, lean=.060)
+        wa, wb, line = dishes(a, s, r, .13, .050, 8, 60)
         line = line * 0
-        fa, fb, _ = dishes(a, s, r, .044, .016, 8, 80)
+        fa, fb, _ = dishes(a, s, r, .044, .095, 8, 80)
     way = s / CENTRE + .035 * fold(a, s, 3) + .05 * (m[..., 1] - .5)
     c = mix(ROSE, SALMON, smooth(.10, .26, way) * (1 - smooth(.30, .44, way)))
-    c = mix(c, BROWN, smooth(.44, .64, way) * .55)
-    c = mix(c, VIOLET, smooth(.68, .86, way) * .80)
+    c = mix(c, BROWN, smooth(.44, .64, way) * .85)
+    c = mix(c, VIOLET, smooth(.62, .80, way) * .92)
     c = mix(c, DARK, smooth(.80, .97, way) * .70)
-    old = smooth(.68, .86, m[..., 1] * .72 + f[..., 1] * .28) * (1 - burnt)
+    old = smooth(.52, .98, m[..., 1] * .72 + f[..., 1] * .28) * (1 - burnt)
     low = (1 - smooth(.0, BELT[0], s)) * .30
     c = mix(c, DARK, np.maximum(old * .20, low * .3))
-    rough = .13 + .09 * old + .02 * f[..., 0] + .10 * low
+    rough = .20 + .07 * old + .04 * f[..., 0] + .10 * low
     first = smooth(CENTRE - .04, CENTRE + .02, s)
     bright = np.maximum(smooth(.5, .9, line) * (s > BELT[1] + .1), first)
     c = mix(c, V(.985, .74, .62), np.maximum(bright * .75, burnt * .85))
@@ -98,7 +98,7 @@ def sheet(a, s, r, m, f):
         c = mix(c, DARK, on * .25)
     lip = 1 - smooth(LIP - .03, LIP + .03, s)
     if lip.any():
-        la, lb, _ = dishes(a, s, r, .110, .030, 8, 100, lean=.03)
+        la, lb, _ = dishes(a, s, r, .058, .090, 8, 100)
         c = mix(c, mix(V(.965, .66, .55), V(.93, .60, .485), f[..., 1]), lip)
         rough = rough + (.18 + .05 * f[..., 0] - rough) * lip
         sa, sb = sa + (la - sa) * lip, sb + (lb - sb) * lip
@@ -141,7 +141,7 @@ def wall(t, name, size, v0, v1, seed, n=4096):
         r = np.repeat(F.r(y)[:, None], n, 1)
         for o, k in zip(out, sheet(*q, r, m[i:i + 256], f[i:i + 256])):
             o[i:i + 256] = k
-    save("copper", name, out[0], out[1], out[2], out[3] + A.slope("rub", QUARTER / 12, .18), (size, h * px), t)
+    save("copper", name, out[0], out[1], out[2], out[3] + A.slope("rub", QUARTER / 12, .8), (size, h * px), t)
 
 
 def cap(t, n=4096):
@@ -183,8 +183,8 @@ def floor(t, n=3072):
     third = TAU / 12
     to = np.mod(1.15 * np.log(np.maximum((i + .5) * row, .1) / 1.6), third)
     line = sum((j == np.mod(np.floor((to + e * third) / (TAU / 4) * k), k)) * 1.0 for e in range(3)) * (q > 1.62)
-    c = mix(V(.018, .016, .015), V(.042, .036, .033), m[..., 1])
-    c = mix(c, V(.095, .066, .054), dent * .55)
+    c = mix(V(.020, .015, .013), V(.050, .032, .025), m[..., 1])
+    c = mix(c, V(.115, .058, .040), dent * .55)
     c = mix(c, V(.90, .50, .37), dent * line)
     rough = .42 + .10 * f[..., 0] - .10 * dent
     s = np.where(d < .055, d / .55, 0) * dent
@@ -216,7 +216,7 @@ def small(t):
     edge = np.stack(np.gradient(np.minimum(hole, .006), px)[::-1], -1) * .5
     save("copper", "fence", mix(V(.62, .32, .22), V(.18, .085, .06), smooth(.3, .9, m[..., 1])), .28 + .12 * m[..., 0], 1, edge + A.slope("rub", .4, .6), (.40, .80), t, cut=smooth(0, .0012, hole))
     flat("copper", "lampglow", (1, .7, .4), t, glow=(12, 8, 4.4))
-    flat("copper", "trough", (1, .8, .6), t, glow=(3.0, 2.5, 2.0))
+    flat("copper", "trough", (1, .8, .6), t, glow=(3.2, 2.2, 1.35))
 
 
 def paint():

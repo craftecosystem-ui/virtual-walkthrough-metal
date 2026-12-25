@@ -4,10 +4,9 @@ import fs from 'node:fs'
 import http from 'node:http'
 import os from 'node:os'
 import path from 'node:path'
-import { stripTypeScriptTypes } from 'node:module'
 import { fileURLToPath } from 'node:url'
 const [work, room, maker, out] = process.argv.slice(2).map((p, i) => (i === 1 ? p : path.resolve(p))), here = path.dirname(fileURLToPath(import.meta.url)), LIMIT = 15 * 60e3
-const roots = { trial: here, three: path.join(here, '../node_modules/three'), room: path.join(work, 'rooms', room), low: path.join(work, 'skins', room, 'low'), maker, keys: path.join(here, '../keys'), shapes: path.join(work, 'shapes', room), works: path.join(work, 'works') }
+const roots = { trial: here, three: path.join(here, '../node_modules/three'), room: path.join(work, 'rooms', room), low: path.join(work, 'skins', room, 'low'), maker }
 const kinds = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png' }
 fs.mkdirSync(out, { recursive: true }); let end; const ended = new Promise((r) => { end = r })
 const server = http.createServer((q, a) => {
@@ -15,7 +14,6 @@ const server = http.createServer((q, a) => {
   if (q.method === 'POST' && top === 'out') { const b = []; q.on('data', (d) => b.push(d)); q.on('end', () => { a.end(); const all = Buffer.concat(b); if (name === 'say') console.log(all.toString()); else if (name === 'done') end(all.toString()); else if (/^[a-z0-9-]+\.jpg$/.test(name)) fs.writeFileSync(path.join(out, name), all) }); return }
   const base = top === '' ? here : roots[top], f = top === '' ? path.join(here, 'index.html') : base && path.resolve(base, name)
   if (!f || !(f === base || f.startsWith(base + path.sep)) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { a.writeHead(404); a.end(); return }
-  if (top === 'keys' && f.endsWith('.ts')) { const t = stripTypeScriptTypes(fs.readFileSync(f, 'utf8')); a.writeHead(200, { 'content-type': 'text/javascript', 'content-length': Buffer.byteLength(t) }); a.end(q.method === 'HEAD' ? '' : t); return }
   a.writeHead(200, { 'content-type': kinds[path.extname(f)] ?? 'application/octet-stream', 'content-length': fs.statSync(f).size }); if (q.method === 'HEAD') a.end(); else fs.createReadStream(f).pipe(a)
 }).listen(0, '127.0.0.1', () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'trial-')), words = []
