@@ -66,6 +66,9 @@ def main(skins=True):
         moves.append(dict(part=part, kind="stretch", at=to(at).round(4).tolist(), axis=[0, 1, 0], period=3.2, low=.35, ease="sway"))
     cool(lights)
     windows(lights)
+    for g in (0, 180):  # the lantern that the maker of the stairs hangs over each landing; it belongs to that room, its light falls through our door
+        for y, to, w in ((2.47, 4.0, 46), (2.30, 0, 26)):
+            lights.append(dict(name="landing", kind="AREA", at=polar(g, RAMP + 1.4, y).tolist(), to=polar(g, RAMP + 1.4, to).tolist(), power=w, colour=(1, .74, .45), size=.30, spread=170))
     pit_lamp(lights)
     if PROBE:
         probe(q, lights)

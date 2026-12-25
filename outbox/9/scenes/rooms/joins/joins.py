@@ -15,6 +15,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "tools"))
 from count import read
+from scipy.ndimage import label
 
 PLAN = json.loads((HERE.parents[2] / "design/plan.json").read_text(encoding="utf-8"))
 HALF, HIGH = 1.50, 2.42           # the passage at the ring's edge, as the maker of the stairs gives it (issue 9)
@@ -66,7 +67,11 @@ def wall(V, az, r, y, back, wide=2.4, high=3.9):
     X, Y = np.meshgrid(np.arange(-wide, wide + 1e-9, STEP), np.arange(.05, high, STEP))
     x, h = X.ravel(), Y.ravel()
     O = d * (np.sqrt(r * r - x * x) - back)[:, None] + w * x[:, None] + np.array([0, 1.0, 0]) * (y + h)[:, None]
-    return x, h, ~np.isfinite(first(V, O, d * s, abs(back) + .12)), X.shape
+    see = (~np.isfinite(first(V, O, d * s, abs(back) + .12))).reshape(X.shape)
+    k, _ = label(see)  # above the ceiling one looks past the wall: what is not joined to the door counts only below 3.5 m
+    way = k[(Y > 1) & (Y < 1.2) & (np.abs(X) < .2) & (k > 0)]
+    see &= (Y < 3.5) | np.isin(k, way)
+    return x, h, see.ravel(), X.shape
 
 
 def inside(x, h, half, high):
@@ -76,9 +81,14 @@ def inside(x, h, half, high):
 
 def in_arch(x, h, r):
     p = np.array(ARCH)
-    side = np.sort(np.r_[-1, 1])
-    line = np.concatenate([p * [k, 1] for k in side for p in [p[::k]]])
+    line = np.concatenate([p * [-1, 1], p[::-1][1:]])
     line = np.stack([r * np.sin(np.radians(line[:, 0])), line[:, 1]], 1)
+    bow = [line[:2]]  # between two points of the scalloped part the edge swells outwards by 0.18 of the chord
+    for p, q in zip(line[1:-2], line[2:-1]):
+        s = np.linspace(0, 1, 9)[1:, None]
+        n = np.array([-(q - p)[1], (q - p)[0]])
+        bow.append(p + (q - p) * s + n * .18 * 4 * s * (1 - s))
+    line = np.concatenate([*bow, line[-1:]])
     a, b = line[:-1], line[1:]
     q = np.stack([x, h], 1)[:, None]
     t = np.clip(((q - a) * (b - a)).sum(-1) / np.maximum(((b - a) ** 2).sum(-1), 1e-12), 0, 1)
@@ -134,7 +144,7 @@ def room(level, meshes):
         said += judge(f"{level} {side}, landing", x, h, o, inside(x, h, HALF, HIGH), LAP, HALF)
         said += tread(f"{level} {side}, landing", *floor(V, az, edge - 1, edge, y, 1.3), edge - 1, edge - .02)
         if level not in ("fire", "mouth", "crown"):
-            x, h, o, _ = wall(V, az, GATE, y, -.6)
+            x, h, o, _ = wall(V, az, GATE, y, -.6, 1.88)
             said += judge(f"{level} {side}, gate of the shaft", x, h, o, in_arch(x, h, GATE) + RIM, .07, 1.5)
             said += tread(f"{level} {side}, gate of the shaft", *floor(V, az, GATE, GATE + 1, y, 1.3), GATE + .06, GATE + .98)
     return said
@@ -153,6 +163,14 @@ def test():
     ask = lambda V: judge("landing", *(lambda x, h, o, _: (x, h, o, inside(x, h, HALF, HIGH)))(*wall(V, 0, r, y, .6)), LAP, HALF) + tread("landing", *floor(V, 0, r - 1, r, y, 1.3), r - 1, r - .02)
     for name, V, want in (("right", made(1.44, 2.35), "holds"), ("as wide as the passage", made(1.50, 2.35), "laps only"), ("too high", made(1.44, 3.08), "misses by"), ("shut", made(.01, .02), "SHUT"), ("low", made(1.44, 1.9), "headroom"), ("floor 5 cm low", made(1.44, 2.35, -.05), "mm off"), ("no floor", made(1.44, 2.35)[:-2], "no floor")):
         got = ask(V)
+        ok = any(want in g for g in got)
+        print("seen" if ok else "NOT SEEN", "|", name, "|", "; ".join(got))
+        if not ok:
+            raise SystemExit(1)
+    x, h = np.meshgrid(np.arange(-2.4, 2.4, STEP), np.arange(.05, 3.9, STEP))
+    x, h = x.ravel(), h.ravel()
+    for name, half, high, want in (("gate, right", 1.70, 2.80, "holds"), ("gate too wide", 1.95, 2.80, "misses by"), ("gate too high", 1.2, 3.70, "misses by")):
+        got = judge("gate", x, h, (np.abs(x) < half) & (h < high), in_arch(x, h, GATE) + RIM, .07, 1.5)
         ok = any(want in g for g in got)
         print("seen" if ok else "NOT SEEN", "|", name, "|", "; ".join(got))
         if not ok:

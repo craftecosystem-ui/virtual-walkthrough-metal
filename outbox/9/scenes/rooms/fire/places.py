@@ -844,7 +844,7 @@ def lanterns(q, lights):
 
 def wall_lamps(q, lights):
     """Oil lamps on iron arms at every other pier: they light the wall and what hangs on it."""
-    for g in (25, 45, 65, 85, 105, 125, 145, 215, 235, 255, 275, 295, 315):
+    for g in (5, 25, 45, 65, 85, 105, 125, 145, 175, 185, 215, 235, 255, 275, 295, 315, 355):
         s = Parts()
         z = .14  # the back plate touches the pier, whose face lies at r 21.66
         y = 2.95
