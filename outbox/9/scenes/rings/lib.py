@@ -281,6 +281,8 @@ class Ring:
 
     def instead(self, skin, M, name):
         """A plain shape that stands in the far copy for what was added last; it takes its light from the middle of that part."""
+        if not self.room.rows:  # faults.py gathers the shapes elsewhere
+            return
         r = self.room.rows[-1]
         P, N, T, I = rooms.right(*[np.asarray(q) for q in M])
         self.afar.append((*r[:2], r[2], P, unit(N), T, np.repeat(r[6].mean(0, keepdims=True), len(P), 0), I, r[8], name, True))
@@ -345,7 +347,7 @@ class Ring:
         """Simple stand-ins of true size, by works.json: the works proposed for the stands."""
         out = []
         for q in stands(self.me):
-            m = math.atan2(q["x"], -q["z"])
+            m = getattr(self, "turns", {}).get(q["id"], math.atan2(q["x"], -q["z"]))
             b = json.loads((HERE / "works.json").read_text(encoding="utf-8"))[self.me].get(q["id"], [])
             if self.me == "field":  # blades lie, none is raised
                 b = [[v[1], v[2], v[0]] if v[1] > 2.2 * v[0] else v for v in b]

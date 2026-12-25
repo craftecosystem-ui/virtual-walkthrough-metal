@@ -189,7 +189,7 @@ def house_roofhall(name):
 def house_floor(name):
     """Red oxide laid by hand and rubbed until it shines, darker where one walks, with the hair cracks such a floor has."""
     C = cloth(2.4, 2.4, .0015, 7)
-    c, q, H, (big, mid, fine, tiny) = earth(C, (.050, .0125, .0085), (.078, .0190, .0120), (.108, .0290, .0175), (.10, .24), wave=.0012, seed=2)
+    c, q, H, (big, mid, fine, tiny) = earth(C, (.120, .0140, .0095), (.165, .0205, .0130), (.215, .0320, .0190), (.10, .24), wave=.0012, seed=2)
     sr, _ = C.slope("rub", .5, .03)
     crack = ramp(np.abs(big[..., 0] - mid[..., 0] * .3 - .35), .0025, 0) * ramp(mid[..., 1], .6, .85)
     keep(name, (c * (1 - .5 * crack)[..., None], np.clip(q + crack * .4, 0, 1), None, C.grad(H - crack * .0006) * .5 + sr, np.ones_like(q)), (2.4, 2.4))
@@ -410,7 +410,7 @@ def house_shell(name):
     """The hollow of a niche: gilt bronze, polished by nobody, brown at the edges."""
     C = cloth(1.6, 1.6, .0020, 19)
     c, q, m, s, o = patina(C, metal(C, "sun"), None, .20, seed=9)
-    keep(name, ((c * V(.72, .66, .60)).astype(np.float32), np.clip(q + .22, .42, 1), m, s + C.slope("beat", 2.4, .35)[0], o), (1.6, 1.6))
+    keep(name, ((c * V(.36, .32, .28)).astype(np.float32), np.clip(q + .30, .52, 1), m, s + C.slope("beat", 2.4, .35)[0], o), (1.6, 1.6))
 
 
 @skin("house")
