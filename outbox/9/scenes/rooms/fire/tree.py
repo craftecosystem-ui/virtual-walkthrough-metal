@@ -328,8 +328,8 @@ def bell(s, lights, R=1.40, base=1.05):
     O[0] = (R + .085, base)
     # the bell, just cast: it still glows
     turned(s, "greatbell", "hotbell", M, n=n)
-    for v in (.13, .30, .62, .82):
-        r, y = np.interp(v * top, L[:, 1], M[:, 0]), base + .02 + v * top
+    for i in {len(M) // 8, *bands(M[:, 0])[1:-1]}:  # hoops, also over the borders of its skin
+        r, y = M[i]
         hoop(s, "greatbell", "hotbell", (0, y, 0), r + .002, .011, n, 5)
     # the cope round two thirds of it
     turned(s, "bellmould", "claycoat", O, n=n, share=share, a0=a0)

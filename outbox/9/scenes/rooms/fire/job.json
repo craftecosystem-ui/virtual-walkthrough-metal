@@ -1,7 +1,7 @@
 {
  "room": "fire",
  "web": true,
- "samples": 56,
+ "samples": 64,
  "exposure": 0.6,
  "sky": 0,
  "sunPower": 0,

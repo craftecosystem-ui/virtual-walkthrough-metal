@@ -155,11 +155,11 @@ def runner(q):
         grid(q, "melt", "molten", P, np.broadcast_to([0., 1, 0], P.shape), np.stack([np.repeat(s[None], 2, 0), np.repeat(np.array([[0.], [2 * h]]), 6, 1)], -1))
         for k in (-1, 1):
             P = np.stack([o * s[:, None] + t * k * (h + .04) + up, o * s[:, None] + t * k * h + up + [0, melt - .02, 0]])
-            grid(q, "runner", "loam", P, np.broadcast_to(unit(-t * k + np.array([0, .3, 0])), P.shape), np.stack([np.repeat(s[None], 2, 0), np.repeat(np.array([[0.], [.16]]), 6, 1)], -1))
+            grid(q, "runner", "loam", P, np.broadcast_to(unit(-t * k + np.array([0, .3, 0])), P.shape), np.stack([np.repeat(s[None], 2, 0), np.repeat(np.array([[0.], [.067]]), 6, 1)], -1))
         if r1 <= bars_to:  # where it ends
             e = o * r1 + up
             P = np.stack([np.stack([e - t * (h + .04), e + t * (h + .04)]), np.stack([e - t * h + [0, melt - .02, 0], e + t * h + [0, melt - .02, 0]])])
-            grid(q, "runner", "loam", P, np.broadcast_to(-o, P.shape), np.array([[(0, 0), (.4, 0)], [(0, .1), (.4, .1)]]))
+            grid(q, "runner", "loam", P, np.broadcast_to(-o, P.shape), np.array([[(0, 0), (.52, 0)], [(0, .067), (.52, .067)]]))
         for i in range(int((bars_to - r0) / step)):
             c = o * (r0 + .03 + i * step) + up + [0, -.004, 0]
             bars.bar(c - t * (h + .05), c + t * (h + .05), .018, .014)

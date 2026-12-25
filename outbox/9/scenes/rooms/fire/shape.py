@@ -14,7 +14,92 @@ turned_ = turned
 LEVEL = ("castiron", "handiron", "castplate", "blackiron", "ironpipe", "copper", "silver", "steel", "worn", "rolled")
 
 
-def ease(q, but=("flames", "licks", "melt"), most=1.85, small=("bellows", "machinefit", "drum", "lathe")):
+def bands(ring, most=2.3):
+    """Rings of these lengths, parted so that within a part the longest is at most `most` times the shortest: places of the borders."""
+    cut, lo, hi = [0], ring[0], ring[0]
+    for i in range(1, len(ring)):
+        a, b = min(lo, ring[i]), max(hi, ring[i])
+        if b > most * max(a, 1e-9) and i - cut[-1] >= 1 and i < len(ring) - 1 and cut[-1] != i - 1:
+            cut.append(i - 1)
+            a, b = min(ring[i - 1], ring[i]), max(ring[i - 1], ring[i])
+        lo, hi = a, b
+    return cut + [len(ring) - 1]
+
+
+def pulled(P, T, I, most=2.0):
+    """Which share of a piece's surface carries its picture pulled long or out of scale, as the room check counts it."""
+    V, U = P[I].astype(float), T[I].astype(float)
+    a, b = V[:, 1] - V[:, 0], V[:, 2] - V[:, 0]
+    c, d = U[:, 1] - U[:, 0], U[:, 2] - U[:, 0]
+    s = np.linalg.norm(np.cross(a, b), axis=1)
+    k = c[:, 0] * d[:, 1] - d[:, 0] * c[:, 1]
+    ok = np.abs(k) > 1e-12
+    k = np.where(ok, k, 1)[:, None]
+    x, y = (a * d[:, 1:] - b * c[:, 1:]) / k, (b * c[:, :1] - a * d[:, :1]) / k
+    g, h = (x * x).sum(1) + (y * y).sum(1), (x * x).sum(1) - (y * y).sum(1)
+    r = np.sqrt(h * h + 4 * (x * y).sum(1) ** 2)
+    hi, lo = np.sqrt((g + r) / 2), np.sqrt(np.maximum((g - r) / 2, 1e-12))
+    m = np.sqrt(hi * lo)
+    bad = ~ok | (hi / lo > most) | (m > 1.55) | (m < .64)
+    return float((s * bad).sum() / max(s.sum(), 1e-12))
+
+
+def true(q, but=("flames", "licks", "melt", "molten"), only=None):
+    """Grids that swell and taper (stems, cups, bells, hoops) get their picture in true metres: parted into bands of like width, each laid flat. Shape, normals and the way the picture runs stay; the pieces remain grids, so that they can be made lighter for the distance."""
+    told = 0
+    for key, ps in q.p.items():
+        if key[1].split("@")[0] in but:
+            continue
+        out, ms = [], []
+        for (P, N, T, I), m in zip(ps, q.m[key]):
+            if m["grid"] is None or m["only"] == "fine" or m["L"] is not None or len(I) < 6 or pulled(P, T, I) < .04:
+                out.append((P, N, T, I))
+                ms.append(m)
+                continue
+            r, c = m["grid"]
+            best = None
+            for turn in (False, True):
+                g = lambda v: v.reshape(r, c, -1).transpose(1, 0, 2) if turn else v.reshape(r, c, -1)
+                p, n, t = g(P).astype(float), g(N), g(T)
+                step = np.linalg.norm(np.diff(p, axis=1), axis=2)
+                ring = step.sum(1)
+                way = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=2).mean(1))]
+                part = np.concatenate([np.zeros((1, 1)), np.cumsum(step.sum(0) / max(step.sum(), 1e-9))[None]], 1)[0]
+                side = 0 if np.abs(np.diff(t[..., 0], axis=1)).sum() >= np.abs(np.diff(t[..., 1], axis=1)).sum() else 1
+                new, cut = [], bands(ring)
+                for a, b in zip(cut[:-1], cut[1:]):
+                    q_, w = ring[a:b + 1], way[a:b + 1]
+                    big = q_[q_ > .25 * q_.max()]
+                    mid = math.sqrt(big.min() * big.max())
+                    k = np.clip(np.sqrt(mid / np.maximum(q_, 1e-9)), .7, 1.5)
+                    v = way[a] + np.r_[0, np.cumsum(np.diff(w) * (k[1:] + k[:-1]) / 2)]
+                    t2 = np.zeros((b - a + 1, p.shape[1], 2))
+                    t2[..., side], t2[..., 1 - side] = part[None] * mid, v[:, None]
+                    t2 += t[a, 0]
+                    f = faces(b - a + 1, p.shape[1])
+                    e = p[a:b + 1].reshape(-1, 3)
+                    z = np.cross(e[f[:, 1]] - e[f[:, 0]], e[f[:, 2]] - e[f[:, 0]])
+                    nn = n[a:b + 1].reshape(-1, 3)
+                    keep = np.linalg.norm(z, axis=1) > 1e-10
+                    f, z = f[keep], z[keep]
+                    f = np.where((np.einsum("ij,ij->i", z, nn[f].mean(1)) < 0)[:, None], f[:, ::-1], f)
+                    if len(f):
+                        new.append(((e.astype(np.float32), nn, t2.reshape(-1, 2).astype(np.float32), f), dict(m, grid=(b - a + 1, p.shape[1]))))
+                s = sum(pulled(*x[0][::2], x[0][3]) * len(x[0][3]) for x in new) / max(1, sum(len(x[0][3]) for x in new))
+                if best is None or s < best[0]:
+                    best = (s, new)
+            if best[0] < pulled(P, T, I):
+                told += 1
+                out += [x[0] for x in best[1]]
+                ms += [x[1] for x in best[1]]
+            else:
+                out.append((P, N, T, I))
+                ms.append(m)
+        q.p[key], q.m[key] = out, ms
+    print("laid true", told, "pieces")
+
+
+def ease(q, but=("flames", "licks", "melt"), most=1.85, small=("bellows", "machinefit", "drum", "lathe", "benchlamp")):
     """No face carries its picture pulled long or out of scale: the pull of such a face is drawn in, its direction and its middle stay. Only for pieces that are no grids and for the `small` ones, which then stay whole in every step; their place in the picture of the light stays as it was."""
     told = 0
     for key, ps in q.p.items():
