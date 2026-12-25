@@ -147,8 +147,8 @@ def straps():
         q.add("strap", "seam" if g == Y.HOT else "strap", P, N, T + [0 if g == Y.HOT else .3 * (g // 90), 0], faces(len(s), len(u)), L=np.stack([np.repeat((np.r_[0, np.cumsum(np.hypot(np.diff(u), np.diff(d)))])[None], len(s), 0), T[..., 1]], -1), chart=f"strap{g}")
 
 
-def head(p, n, r, turn, lean, skin, cell=0, big=1.0, name="heads", m=7):
-    """A rivet head struck flat by hand: seven sides, never quite round, never quite straight; only a hot one still stands high."""
+def head(p, n, r, turn, lean, skin, cell=0, big=1.0, name="heads", m=6):
+    """A rivet head struck flat by hand: six sides, never quite round, never quite straight; only a hot one still stands high."""
     z = unit(np.asarray(n, float))
     x = unit(np.cross([0, 1, 0], z) if abs(z[1]) < .95 else np.cross([1, 0, 0], z))
     y = np.cross(z, x)
@@ -250,7 +250,7 @@ def rivets():
             head(P, N, r["r"], r["turn"], r["lean"], "rivet", big=1.2, m=6 if s < 6 else 5)
         else:
             i = Y.STATE.index(w)
-            head(P, N, r["r"] * 1.08, r["turn"], r["lean"], "hotgold" if i < 2 else "hotred", i if i < 2 else i - 2, big=1.2, m=7 if s < 6 else 6)
+            head(P, N, r["r"] * 1.08, r["turn"], r["lean"], "hotgold" if i < 2 else "hotred", i if i < 2 else i - 2, big=1.2, m=6)
         n[2] += 1
     print("spouts", n[0], "heads on laps", n[1], "on seams", n[2])
 
@@ -288,7 +288,7 @@ LAMP = 7.75
 
 def clapper():
     y0, y1, n = 6.25, 9.25, 12
-    u = np.linspace(0, 1, 46)
+    u = np.linspace(0, 1, 36)
     body = .075 + .80 * np.sin(np.pi * np.clip(u, 0, 1)) ** .85
     for i in range(n):
         g = i * TAU / n + 2.35 * TAU / 2 * (u - .5) + .25 * np.sin(np.pi * u) * math.sin(i * 2.4) * .3
@@ -441,7 +441,7 @@ def build():
     floors()
     placed, blocked = bars.everything(H)
     H.toward("figure", (163, 242), 2.70, (C[0], 1.25, C[2]), 34, 17.0, "bar")
-    rail(q, F, O, F.floor_r - .20, "fence", "worn", "bar", 1.32, posts=soft([(.055, 0), (.055, .02), (.034, .035), (.030, .48), (.036, .50), (.030, .52), (.030, .97), (.040, 1.0)], .006), cap=curve([(.040, 1.0), (.052, 1.03), (.050, 1.07), (.028, 1.10), (0, 1.11)], 3), posts_n=8)
+    rail(q, F, O, F.floor_r - .20, "fence", "worn", "bar", 1.32, posts=soft([(.055, 0), (.055, .02), (.034, .035), (.030, .48), (.036, .50), (.030, .52), (.030, .97), (.040, 1.0)], .006), cap=curve([(.040, 1.0), (.052, 1.03), (.050, 1.07), (.028, 1.10), (0, 1.11)], 3), posts_n=6)
     tops = {1: BLOCK[1], **{n: float(p["at"][1]) for n, p in placed.items()}}
     F.stands = [{**s, **({"x": float(placed[n]["at"][0]), "z": float(placed[n]["at"][2])} if (n := int(s["id"].split("-")[-1])) in placed else {})} for s in F.stands]
     spots = works(F, tops, {n: p["turn"] for n, p in placed.items()})
@@ -458,7 +458,7 @@ def build():
             bars.body(q, n, p)
             if p["big"] is not None:
                 bars.body(q, n, {**p, "at": p["big"], "lay": p["lay2"], "size": [v * p["k"] for v in p["size"]]})
-    near = [("hem", .005), ("wall", .006), ("cap", .012), ("lap", .005), ("strap", .005), ("patch", .01), ("lid", .002), ("boss", .004), ("chain", .003), ("basket", .0045), ("core", .004), ("collar", .003), ("clapper", .003), ("floor", .002), ("hearth", .004), ("cold", .004), ("grate", .002), ("dais", .002), ("spot", .001), ("bars", .0012), ("plates", .001), ("tables", .001), ("holder", .0005), ("inlay", .0025), ("arms", .0018), ("brackets", .003), ("rail", .0034), ("lip", .003), ("outer", .02), ("edge", .01)]
+    near = [("hem", .005), ("wall", .006), ("cap", .012), ("lap", .005), ("strap", .005), ("patch", .01), ("lid", .002), ("boss", .004), ("chain", .003), ("basket", .0045), ("core", .004), ("collar", .003), ("clapper", .003), ("floor", .002), ("hearth", .004), ("cold", .004), ("grate", .002), ("dais", .002), ("spot", .001), ("bars", .0018), ("plates", .001), ("tables", .001), ("holder", .0005), ("inlay", .0025), ("arms", .0018), ("brackets", .003), ("rail", .0034), ("lip", .003), ("outer", .02), ("edge", .01)]
     far = [("hem", .05), ("wall", .05), ("cap", .06), ("strap", .05), ("patch", .06), ("lap", .05), ("outer", .03), ("basket", .012), ("core", .03), ("clapper", .03), ("chain", .02), ("collar", .02), ("rail", .008), ("bars", .010), ("plates", .010), ("tables", .008), ("inlay", .02), ("dais", .01), ("lip", .01), ("edge", .03)]
     middle = [("hem", .015), ("wall", .015), ("cap", .02), ("lap", .012), ("strap", .010), ("patch", .02), ("boss", .010), ("chain", .008), ("basket", .006), ("core", .010), ("collar", .008), ("clapper", .008), ("lid", .02), ("floor", .002), ("hearth", .004), ("cold", .004), ("grate", .006), ("dais", .005), ("spot", .004), ("bars", .004), ("plates", .004), ("tables", .004), ("holder", .002), ("inlay", .006), ("arms", .004), ("brackets", .004), ("rail", .004), ("lip", .008), ("outer", .02), ("edge", .02)]
     dense = [("floor", 40), ("bars", 40), ("plates", 60), ("tables", 60), ("holder", 60), ("inlay", 40), ("dais", 40), ("spot", 40), ("rail-panel", 18), ("rail", 18), ("lip", 18), ("hem", 24), ("wall", 21), ("cap", 16), ("lap", 21), ("strap", 21), ("heads", 40), ("holes", 40), ("patch", 14), ("basket", 14), ("core", 10), ("chain", 8), ("arms", 24), ("brackets", 24), ("outer", 7), ("edge", 10), ("hearth", 16), ("cold", 12), ("grate", 14)]

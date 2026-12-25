@@ -187,16 +187,16 @@ def plate(q, fr, u, y, r, seed):
     f = fr.front(u)
     c = fr.at(u, y, .012)
     x = np.cross(UP, f)
-    a = np.linspace(0, TAU, 49)
-    rr = np.array([0, .35, .70, 1.0]) * (r - .012)
-    hollow = .018 * (np.array([0, .35, .70, 1.0]) ** 2 - 1)
+    a = np.linspace(0, TAU, 41)
+    rr = np.array([0, .60, 1.0]) * (r - .012)
+    hollow = .018 * (np.array([0, .60, 1.0]) ** 2 - 1)
     ring = np.cos(a)[:, None] * x + np.sin(a)[:, None] * UP
     for side in (1, -1):
         P = c + rr[:, None, None] * ring[None] + (hollow + side * .004)[:, None, None] * f
         N = unit(side * f - side * (.036 * rr / r ** 2)[:, None, None] * ring[None])
         uv = np.stack([rr[:, None] * np.cos(a) + .55 + .23 * seed, rr[:, None] * np.sin(a) + .55 + .37 * seed], -1)
-        q.add("plates", "watered", P, N, uv, faces(4, 49))
-    spun(q, "plates", "filed", [(r - .014, .003), (r - .004, .010), (r, .004), (r, -.004), (r - .004, -.010), (r - .014, -.003)], c, f, 48)
+        q.add("plates", "watered", P, N, uv, faces(3, 41))
+    spun(q, "plates", "filed", [(r - .013, .004), (r - .002, .009), (r - .002, -.009), (r - .013, -.004)], c, f, 40)
 
 
 def table(q, fr, u, y, wide, deep, seed, w=-.012):
@@ -379,7 +379,7 @@ class Group:
             for e in (-1, 1):
                 for h in (-1, 1):
                     P = np.array([fr.at(u, y + h * v, .036) + x * e * k for k, v in ((.004, R * .30), (.030, R * .44), (.105, R * .60), (.165, R * .62), (.185, R * .54), (.165, R * .49))])
-                    bar(q, "bars", way(P, 3), f, np.linspace(.030, .018, 16), .012, 820 + n + 3 * e + h, edge=.004)
+                    bar(q, "bars", way(P, 2), f, np.linspace(.030, .018, 11), .012, 820 + n + 3 * e + h, edge=.004)
                 head(q, fr.at(u, y + e * R * .24, .041), -f, .014, 40 + n + e)
             lean = {4: 12, 2: 14, 7: -62, 9: 14, 11: 8}.get(n, 0)
             lay, room = leaning(size, lean)
