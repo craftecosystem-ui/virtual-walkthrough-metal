@@ -1,0 +1,123 @@
+name: metal skins
+on:
+  workflow_dispatch:
+    inputs:
+      bakes:
+        description: Names of kept bakes, such as copper-37bca4f; empty for the newest of every room
+        type: string
+        default: ''
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+concurrency:
+  group: metal-skins
+env:
+  METAL_OUT: ${{ github.workspace }}/work
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+jobs:
+  list:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      bakes: ${{ steps.list.outputs.bakes }}
+    steps:
+      - id: list
+        env:
+          BAKES: ${{ inputs.bakes }}
+        run: |
+          gh release view metal-baked --json assets > assets.json
+          cat > list.py <<'P'
+          import json, os, re, subprocess
+          have = sorted(json.load(open("assets.json"))["assets"], key=lambda a: a["createdAt"])
+          names, want, new = {a["name"] for a in have}, os.environ["BAKES"].split(), {}
+          for a in have:
+              m = re.fullmatch(r"(([a-z][a-z-]*?)-([0-9a-f]{7})(?:-check-open)?)\.zip", a["name"])
+              if m and (not want or m[1] in want):
+                  new[m[1] if want else m[2]] = (m[1], m[2], m[3])
+          out = []
+          for bake, room, short in new.values():
+              if f"{bake}-skins.zip.sha256" in names:
+                  print(bake, "has its skins")
+                  continue
+              sha = subprocess.run(["gh", "api", f"repos/{os.environ['GH_REPO']}/commits/{short}", "--jq", ".sha"], check=True, capture_output=True, text=True).stdout.strip()
+              out.append({"bake": bake, "room": room, "sha": sha})
+              print(bake, sha)
+          open(os.environ["GITHUB_OUTPUT"], "a").write(f"bakes={json.dumps(out)}\n")
+          P
+          python3 list.py
+  paint:
+    needs: list
+    if: needs.list.outputs.bakes != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        bake: ${{ fromJSON(needs.list.outputs.bakes) }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: now
+          sparse-checkout: outbox/9/scenes/rooms/tools
+      - uses: actions/checkout@v7
+        with:
+          path: then
+          ref: ${{ matrix.bake.sha }}
+          sparse-checkout: |
+            outbox/9/design
+            outbox/9/scenes
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: now/outbox/9/scenes/rooms/tools/requirements.txt
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - env:
+          BAKE: ${{ matrix.bake.bake }}
+          ROOM: ${{ matrix.bake.room }}
+        run: |
+          rooms=$PWD/then/outbox/9/scenes/rooms
+          mkdir -p "$METAL_OUT/out/$ROOM" kept skins
+          gh release download metal-baked --pattern "$BAKE.zip" --pattern "$BAKE.zip.sha256" --dir kept
+          (cd kept && sha256sum --check --strict "$BAKE.zip.sha256")
+          python3 -m pip install -q -r "$rooms/tools/requirements.txt"
+          (cd "$rooms/tools" && npm ci --ignore-scripts --no-audit --no-fund)
+          (cd "$rooms/$ROOM" && time env -u GH_TOKEN PYTHONPATH="$rooms/tools" python3 build.py) 2>&1 | tail -40
+          python3 now/outbox/9/scenes/rooms/tools/baked.py skins "kept/$BAKE.zip" "$METAL_OUT" skins | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: skins-${{ matrix.bake.bake }}
+          path: skins
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: error
+          overwrite: true
+  keep:
+    needs: paint
+    if: ${{ !cancelled() && needs.paint.result != 'skipped' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: skins-*
+          merge-multiple: true
+          path: skins
+      - run: |
+          cd skins
+          sha256sum --check --strict *.sha256
+          have=$(gh release view metal-baked --json assets --jq '.assets[].name')
+          for z in *.zip; do
+            if grep -qxF "$z.sha256" <<< "$have"; then echo "$z is there already and stays as it is"; continue; fi
+            gh release upload metal-baked "$z" "$z.sha256" --clobber
+            echo "kept: $(cat "$z.sha256")" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
