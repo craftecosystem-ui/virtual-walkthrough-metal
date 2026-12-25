@@ -5,7 +5,7 @@ const row = (id) => { const g = get(`On the gong at ring ${id}`), r = get(`In ri
 const one = (w, name, note) => { const q = get(w); return `| ${name} | ${note} | ${n(q.usual)} | ${n(q.worst)} |` }
 const text = `# What is seen from each place, and what it costs
 
-Counted from the plan itself (\`cost.mjs\`): eyes along the whole walk and on the gong, 24 directions each, 78° wide; rays end at walls and shut gates. Triangles in thousands. The parts' figures are budgets (\`ROOMS.md\`); the works' figures are measured on the first files made for the web: ${Math.round(c.FAR / 100) / 10} thousand each from afar, ${Math.round(c.NEAR / 1000)} within 6 m, ${Math.round(c.FULL / 1000)} for the one work the visitor stands right in front of.
+Counted from the plan itself (\`cost.mjs\`): eyes along the whole walk and on the gong, 24 directions each, 78° wide; rays end at walls and shut gates. Triangles in thousands. Counted anew on 26 December 2026 with the list of works of that day. The parts' figures are budgets (\`ROOMS.md\`); the works' figures are measured on the first files made for the web: ${Math.round(c.FAR / 100) / 10} thousand each from afar, ${Math.round(c.NEAR / 1000)} within 6 m, ${Math.round(c.FULL / 1000)} for the one work the visitor stands right in front of.
 
 ## The stops of the gong
 
@@ -29,10 +29,12 @@ ${one('At the fire', 'The fire', 'casting floor; the machines count as works')}
 ${one('In the crown', 'The crown', 'the dancer; leaves shut')}
 ${one('In the crown, leaves open', 'The crown at night', 'leaves open, the ring of fire behind the dancer')}
 
-The worst views are always the same case: the visitor stands right in front of one work, which is then drawn with all its triangles.
+The worst views are nearly always the same case: the visitor stands right in front of one work, which is then drawn with all its triangles.
+
+With the works of 26 December two places go over the limit of 650 thousand in their worst view: in a bell (739), with one work close, and at the chain and gate (685), where 66 works are counted from afar. The works are heavier than the first ones were; this is still to be mended.
 
 ## Against the small chip
 
-Measured in the stone museum on this machine's small Radeon: about 26 ms for each million triangles as Chrome on Windows draws `flat` values by itself, and about 5 to 6 ms with the first corner chosen or without `flat`; the metal museum is built the second way from its first day. The points of the picture cost about 20 ms there. Taken as it is, that means about 21 to 22 ms for the usual views here and about 23 to 24 ms for the very worst; the target is 33 ms. These are estimates until the first room runs.
+Measured in the stone museum on a notebook's small Radeon: about 26 ms for each million triangles as Chrome on Windows draws \`flat\` values by itself, and about 5 to 6 ms with the first corner chosen or without \`flat\`; the metal museum is built the second way from its first day. The points of the picture cost about 20 ms there. Taken as it is, that means about 21 to 22 ms for the usual views here and about 23 to 24 ms for the very worst; the target is 33 ms. These are estimates until measured in the walking museum.
 `
 fs.writeFileSync(new URL('./COST.md', import.meta.url), text); console.log(text)

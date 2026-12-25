@@ -46,7 +46,7 @@ Run it in the museum's own folder, after every export; it takes a second and wri
 
 ## Budget
 
-The small laptop chip decides. Measured on this machine's own small Radeon: 26 milliseconds for each million triangles as Chrome on Windows draws `flat` values by itself, about 5 to 6 with the first corner chosen or without `flat`. The metal museum is built the second way from its first day, and the whole frame has 33. So the budget below leaves room for the light, and it stays as it is: fewer triangles also mean less to load.
+The small laptop chip decides. Measured on a notebook's small Radeon: 26 milliseconds for each million triangles as Chrome on Windows draws `flat` values by itself, about 5 to 6 with the first corner chosen or without `flat`. The metal museum is built the second way from its first day, and the whole frame has 33. So the budget below leaves room for the light, and it stays as it is: fewer triangles also mean less to load.
 
 | | triangles |
 |---|---:|
