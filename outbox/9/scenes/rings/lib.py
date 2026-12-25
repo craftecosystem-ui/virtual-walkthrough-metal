@@ -106,7 +106,7 @@ def flat(line, loops, d=0.0, step=.35, more=None):
 
 
 def offset(o, n, e):
-    """An outline moved by e along its normals; where it would fold over itself at a cusp, the fold is cut across."""
+    """An outline moved by e along its normals; where it would fold over itself at a cusp, the fold is closed."""
     p = o + n * e
     if abs(e) < 1e-4:
         return p
@@ -118,8 +118,13 @@ def offset(o, n, e):
     slant = np.abs(np.stack([(n * side[np.r_[0, :len(d)]]).sum(1), (n * side[np.r_[:len(d), -1]]).sum(1)])).min(0)
     ok = gap > abs(e) * slant * .97 - 1e-4
     ok[[0, -1]] = True
-    i = np.arange(len(o))
-    return np.stack([np.interp(i, i[ok], p[ok, k]) for k in (0, 1)], -1)
+    # points in the fold join their nearest good neighbour, and so do points closer than 4 mm: fans, no needles
+    good = [0]
+    for i in np.flatnonzero(ok)[1:-1]:
+        if np.hypot(*(p[i] - p[good[-1]])) > .004 and np.hypot(*(p[i] - p[-1])) > .004:
+            good.append(i)
+    good = np.array(good + [len(o) - 1])
+    return p[good[np.abs(np.arange(len(o))[:, None] - good).argmin(1)]]
 
 
 def frame(line, o, q, sharp=35, closed=False):
@@ -361,7 +366,7 @@ def lunette(R, skin, out, z, name="panel above the lining"):
     g = opening(3.0, 2.30, 3.08, 5) + [line.L / 2, 0]
     g = g if g[0, 0] < g[-1, 0] else g[::-1]
     i = np.arange(len(g))
-    up = g[:, 1] > LINING
+    up = g[:, 1] > LINING + .02
     a, b = i[up][0], i[up][-1]
     cut = lambda j, k: np.interp(LINING, sorted((g[j, 1], g[k, 1])), [g[j, 0], g[k, 0]] if g[j, 1] < g[k, 1] else [g[k, 0], g[j, 0]])
     o = np.concatenate([[[cut(a - 1, a), LINING]], g[a:b + 1], [[cut(b + 1, b), LINING]]])

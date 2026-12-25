@@ -257,7 +257,7 @@ class House(Ring):
         t = np.concatenate([(k + spaced(13)[:-1]) for k in range(BAYS)] + [[BAYS]])
         a = np.radians(A0 + t / BAYS * (A1 - A0))
         o = 18.7 + 3.1 * np.sqrt(np.maximum(0, 1 - (2 * (t % 1) - 1) ** 2))
-        for skin, rs in (("floor", [np.full(len(t), 11.2), np.full(len(t), 14.05)]), ("strip", [np.full(len(t), 14.05), np.full(len(t), 14.17)]), ("floor", [np.full(len(t), 14.17), np.full(len(t), 18.42)]), ("strip", [np.full(len(t), 18.42), np.full(len(t), 18.54)]), ("floor", [np.full(len(t), 18.54), np.maximum(o + .06, 18.6)])):
+        for skin, rs in (("floor", [np.full(len(t), JOIN), np.full(len(t), 14.05)]), ("strip", [np.full(len(t), 14.05), np.full(len(t), 14.17)]), ("floor", [np.full(len(t), 14.17), np.full(len(t), 18.42)]), ("strip", [np.full(len(t), 18.42), np.full(len(t), 18.54)]), ("floor", [np.full(len(t), 18.54), np.maximum(o + .06, 18.6)])):
             r = np.stack(rs)
             xz = polar(r, s * a[None])
             P = np.stack([xz[..., 0], np.zeros(r.shape), xz[..., 1]], -1)
@@ -300,8 +300,8 @@ class House(Ring):
         name = "south" if south else "north"
         a = np.linspace(-rad(A0), rad(A0), 17) + z
         for r0, r1 in ((JOIN, OUT_AT[ID]),):
-            r = np.array([r0, 11.8, 14.05, 14.17, 18.42, 18.54, 18.76, r1])
-            P, N, T = ring(np.stack([r, np.zeros(8)], 1)[::-1], 16, a[0], a[-1], 16)
+            r = np.array([r0, 14.05, 14.17, 18.42, 18.54, 18.76, r1])
+            P, N, T = ring(np.stack([r, np.zeros(len(r))], 1)[::-1], 16, a[0], a[-1], 16)
             m = grid(P, np.abs(N) * [0, 1, 0], np.stack([P[..., 0], -P[..., 2]], -1))
             self.add("floor", m, "floor", chart="plan", L=np.stack([m[0][:, 0], -m[0][:, 2]], 1))
         a = np.linspace(-rad(11.3), rad(11.3), 17) + z
