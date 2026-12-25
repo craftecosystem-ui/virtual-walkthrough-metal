@@ -474,6 +474,22 @@ class Market(Ring):
             out.append(dict(id=f"plain-{i}-large", x=q["x"] - q["x"] / r * .02, y=self.tops[i]["top"], z=q["z"] - q["z"] / r * .02, size=[ENLARGED[i], ENLARGED[i], .05], turn=-math.degrees(m)))
         return out
 
+    def trial(self, i):
+        """An upright disc of tin with a relief of our own, only to judge the light in a tall case: when job.json says "trial"."""
+        q, R = STAND[i], ENLARGED[i] / 2
+        o = np.array([q["x"], q["z"]]) / math.hypot(q["x"], q["z"])
+        p, g = np.meshgrid(np.r_[np.linspace(1e-4, R * .97, 90), R, R], np.linspace(0, TAU, 361), indexing="ij")
+        k = p / R
+        petals = np.clip(1.1 - np.abs(k - .36) / .34, 0, 1) ** .6 * np.abs(np.cos(4 * g)) ** .7
+        h = .012 * petals + .004 * petals * np.cos(56 * g) * np.clip(k * 3 - .4, 0, 1) + .010 * np.exp(-(k / .13) ** 4)
+        h += .006 * np.exp(-((k - .86) / .045) ** 2) * np.clip(np.cos(44 * g) * 1.6 + .4, 0, 1) + .005 * np.exp(-((k - .955) / .02) ** 2)
+        h[-1] = -.02
+        u, v = p * np.cos(g), p * np.sin(g)
+        a = math.radians(15)
+        y, z = R + v * math.cos(a) + h * math.sin(a), -.02 - v * math.sin(a) + h * math.cos(a)
+        P = np.stack([q["x"] + o[0] * z - o[1] * u, self.tops[i]["top"] + .012 + y - R * (1 - math.cos(a)), q["z"] + o[1] * z + o[0] * u], -1)
+        self.add("tin", smooth_grid(P, np.stack([u, v], -1), P.mean((0, 1)) + np.array([o[0], .2, o[1]])), "trial coin", .3)
+
     def build(self):
         for s in (1, -1):
             for k in range(N):
@@ -503,7 +519,9 @@ class Market(Ring):
             q, y = STAND[i], self.tops[i]["top"]
             o = np.array([q["x"], q["z"]]) / math.hypot(q["x"], q["z"])
             p, t = np.array([q["x"], q["z"]]) + o * .235, np.array([q["x"], q["z"]]) - o * .02
-            self.light("case", "AREA", [p[0], y + .395, p[1]], 1.3, (1, .86, .66), [.44, .012], [t[0], y + .15, t[1]], 100)
+            self.light("case", "AREA", [p[0], y + .395, p[1]], .9, (1, .86, .66), [.44, .012], [t[0], y + .15, t[1]], 100)
+        if json.loads((SCENES / "rooms" / ID / "job.json").read_text(encoding="utf-8")).get("trial"):
+            self.trial("market-east-12")
         hull = {"axis": [0, 0], "profile": [[21.8, 0], [21.8, 4.4], [11.9, 4.5]]}
         Y = self.Y
         caps = [{"file": f"cap-{i + 1}.npy", "at": at} for i, at in enumerate(([17.0, Y + 1.8, 0], [-17.0, Y + 1.8, 0], [0, Y + 1.8, -16.4]))]
