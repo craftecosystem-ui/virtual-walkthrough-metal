@@ -8,7 +8,7 @@ from scipy.interpolate import CubicSpline
 from parts import beam, half
 from ring import TAU, soften, unit
 
-SIDES, ROUND, BACK, DEEP = 8, 32, 22, 14  # corners of a tube, of a rim, of a bell from behind, of the throat
+SIDES, ROUND, BACK, DEEP = 8, 48, 22, 14  # corners of a tube, of a rim, of a bell from behind, of the throat
 GARLAND = .16  # metres of one figure of the garland
 
 
@@ -60,20 +60,20 @@ def flare(k, r, long, g=.75, n=6):
     return k * ((x + x0) / x0) ** -g, long - x
 
 
-def ferrule(G, p, t, r, wide=.055, n=9):
-    q = [(r - .002, -wide / 2 - .006), (r + .010, -wide / 2), (r + .005, -wide / 2 + .012), (r + .005, wide / 2 - .012), (r + .010, wide / 2), (r - .002, wide / 2 + .006)]
+def ferrule(G, p, t, r, wide=.055, n=8):
+    q = [(r - .002, -wide / 2 - .006), (r + .010, -wide / 2 + .004), (r + .010, wide / 2 - .004), (r - .002, wide / 2 + .006)]
     G.R.turned(G.bright, q, p, n, axis=t, dens=.5)
 
 
-def horn(G, pts, k, long, r0=.028, r1=.062, dark=.27, joints=(.22, .48, .74), shape=.75, garland=.075, sing=False):
+def horn(G, pts, k, long, r0=.028, r1=.062, dark=.27, joints=(.22, .48, .74), shape=.75, garland=.075, sing=False, bend=.36, sides=SIDES):
     """pts: the way of the tube in the group's own measure, its last stretch points where the bell opens."""
     R = G.R
     rim, back, deep = (20, 14, 10) if sing else (ROUND, BACK, DEEP)
-    L, s = path(pts)
+    L, s = path(pts, bend=bend)
     C = G.at(L)
     T, A, B = frames(C)
     r = r0 + (r1 - r0) * (s / s[-1]) ** 1.6
-    R.tube(G.tube, C, r, SIDES, dens=.8)
+    R.tube(G.tube, C, r, sides, dens=.8)
     f = 2.2 + .25 * np.sin(s * 1.3)  # the seam wanders a little, as a soldered one does
     e = np.stack([np.cos(f), np.sin(f)], 1)
     side = -np.sin(f)[:, None] * A + np.cos(f)[:, None] * B
@@ -96,13 +96,14 @@ def horn(G, pts, k, long, r0=.028, r1=.062, dark=.27, joints=(.22, .48, .74), sh
     g = prof[i:]
     R.turned("v-garland", np.stack([g[:, 0] + .003, g[:, 1]], 1), p0, back, axis=ax, dens=1.1, wide=rounds)
     R.turned(G.bright, half(float(qq[i]) + .001, .007, 3), p0 + ax * zz[i], back, axis=ax, dens=.4)
-    a = np.linspace(-150, 90, 5)  # the rim is rolled over a wire
+    a = np.linspace(-140, 80, 4)  # the rim is rolled over a wire
     w = .013 if sing else .019
     R.turned(G.bright, [(k + w * .35 + w * math.cos(math.radians(v)), long + w * math.sin(math.radians(v))) for v in a] + [(k * .966 - .002, long + .007)], p0, rim, axis=ax, dens=.6)
     d = min(dark, k * .66)
     inn = np.stack([qq * .966, zz + .006], 1)
     zd = float(np.interp(d, qq, zz))
-    a = np.r_[inn[zz < zd - .004], [[d * .966, zd + .006]]]
+    z0 = min(.24 * long, zd * .6)  # the black ends here, so that nothing of the bent tube behind looks through
+    a = np.r_[[[float(np.interp(z0, zz, inn[:, 0])), z0]], inn[(zz > z0 + .01) & (zz < zd - .004)], [[d * .966, zd + .006]]]
     b = np.r_[[[d * .966, zd + .006]], inn[zz > zd + .004]]
     a = np.r_[[[1e-9, a[0, 1] + .004], [a[0, 0] * .97, a[0, 1] + .004]], a[1:-1] * [.97, 1], a[-1:]]
     R.turned("v-dark", a, p0, deep, axis=ax, dens=.6, inside=True)
@@ -111,11 +112,11 @@ def horn(G, pts, k, long, r0=.028, r1=.062, dark=.27, joints=(.22, .48, .74), sh
     else:  # an engraved band between two beads runs round inside the rim as well
         w = np.r_[0, np.cumsum(np.linalg.norm(np.diff(b, axis=0), axis=1))]
         c, c1 = (np.array([np.interp(w[-1] - v, w, b[:, i]) for i in (0, 1)]) for v in (.088, .010))
-        R.turned(G.bright, np.r_[b[w < w[-1] - .092], [c]], p0, rim, axis=ax, dens=1.4, inside=True, wide=(k + d) / 2)
+        R.turned(G.bright, np.r_[b[w < w[-1] - .092], [c]], p0, rim // 2, axis=ax, dens=1.4, inside=True, wide=(k + d) / 2)
         R.turned("v-garland", [c, c1], p0, rim, axis=ax, dens=1.5, inside=True, wide=rounds)
         R.turned(G.bright, [c1, b[-1]], p0, rim, axis=ax, dens=.8, inside=True, wide=k)
         R.turned(G.bright, [c + [.006, .001], c + [-.001, .008], c + [-.008, .000]], p0, rim, axis=ax, dens=.4)
-    R.turned("v-throat", [(d * .966 + .002, zd + .006), (d * .966 - .007, zd + .015), (d * .966 - .022, zd - .002)], p0, rim if not sing else back, axis=ax, dens=.3)
+    R.turned("v-throat", [(d * .966 + .002, zd + .006), (d * .966 - .007, zd + .015), (d * .966 - .022, zd - .002)], p0, 40 if not sing else back, axis=ax, dens=.3)
     R.turned(G.tube, soften([(r0 + .030, -.02), (r0 + .030, .03, .01), (r0 + .004, .06)], .01, 3), C[0], 9, axis=T[0], dens=.4)
     D = path(pts, .03)
     return dict(line=D[0], r=np.interp(D[1], s, r), ax=ax, rim=p0 + ax * long, mouth=p0 + ax * long, k=k)
@@ -124,7 +125,7 @@ def horn(G, pts, k, long, r0=.028, r1=.062, dark=.27, joints=(.22, .48, .74), sh
 def stay(G, a, b, r=.008):
     """A small turned stay between two tubes."""
     R, t, h = G.R, unit(b - a), np.linalg.norm(b - a)
-    R.turned(G.bright, [(.019, 0), (r, .016), (r, h * .44), (r * 2, h * .5), (r, h * .56), (r, h - .016), (.019, h)], a, 5, axis=t, dens=.3)
+    R.turned(G.bright, [(.019, 0), (r, .018), (r * 2, h * .5), (r, h - .018), (.019, h)], a, 5, axis=t, dens=.3)
 
 
 def reed(G, h, low=.17, reach=.02, dish=.10, back=.30):
@@ -156,12 +157,12 @@ def lamp(G, h, to, value=1.0, up=.17, out=.44):
     R.turned(G.bright, [(.008, -.045), (.020, -.034), (.026, .012), (.022, .014)], e, 10, axis=d, dens=.3)
     R.turned("v-glow", [(.021, .010), (1e-9, .011)], e, 10, axis=d, dens=.2)
     w = np.linalg.norm(np.asarray(to) - e)
-    beam(R, e + d * .02, to, value * 4.2 * w ** 2, (1, .92, .80), (.03, .03), 46)
+    beam(R, e + d * .02, to, value * 4.2 * w ** 2, (1, .92, .80), (.04, .04), 32)
 
 
 def foot(G, r=.30):
     R, p = G.R, G.at([0, 0, 0])
-    R.turned(G.tube, soften([(r, -.01), (r, .035, .015), (r * .86, .055, .01), (r * .62, .12, .05), (r * .55, .20, .02)], .02, 3), p, 20, dens=.9)
+    R.turned(G.tube, soften([(r, -.01), (r, .035, .015), (r * .86, .055, .01), (r * .62, .12, .05), (r * .55, .20, .02)], .02, 2), p, 20, dens=.9)
     R.turned("v-garland", [(r * .60, .195), (r * .60, .275)], p, 20, dens=.9, wide=GARLAND * round(TAU * r * .6 / GARLAND) / TAU)
     for y in (.190, .280):
         R.turned(G.bright, half(r * .60, .010, 3), p + [0, y, 0], 20, dens=.4)

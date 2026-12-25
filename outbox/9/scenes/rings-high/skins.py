@@ -204,18 +204,26 @@ def lathed(me, name, table, look="gong", wide=1.0 * TAU / 4, high=1.0, seed=11):
     save(me, name, t, c, r, m, h.astype(np.float32), table)
 
 
-def disc(me, name, table, size=3.6, seed=17):
-    """The face of a great gong: rings of the lathe about its middle, under them the blows that tuned it."""
+def disc(me, name, table, size=4.96, seed=17, base=(.76, .48, .245), blow=.20):
+    """The face of a great gong, beaten by hand: broad shallow dents in rings about its middle, one ring beside the other. No spots: the light finds the dents by itself."""
     t = Tile(size, size, .0014, seed)
-    r = np.hypot((t.x + size / 2) % size - size / 2, (t.y + size / 2) % size - size / 2)
+    x, y = (t.x + size / 2) % size - size / 2, (t.y + size / 2) % size - size / 2
+    r = np.hypot(x, y)
     rng = np.random.default_rng(seed)
-    k = np.linspace(0, size, 2600)
-    line = gaussian_filter(rng.standard_normal(2600), 1.2)
-    band = np.interp(r, np.linspace(0, size, 60), rng.uniform(0, 1, 60))
-    e, ridge = t.beat(.060, 0, .00060)
-    h = e * (.18 + .18 * band) + np.interp(r, k, line / line.std()) * .00007
-    c, q, m, _ = coat(t, "gong", h, (.62, 1.25), (.22, .32, .5), high=np.clip(smooth(.55, .95, band) * .6 + smooth(.4, .1, r) * .7, 0, 1), seed=seed, hot=.3)
-    save(me, name, t, c, q, m, h.astype(np.float32), table)
+    c = []
+    for i in range(3, int(size / 2 / (blow * .82)) + 2):
+        q = i * blow * .82
+        n = round(TAU * q / blow)
+        g = (np.arange(n) + rng.uniform(-.16, .16, n) + .5 * (i % 2)) * TAU / n
+        c.append(np.stack([np.sin(g), np.cos(g)], 1) * (q + rng.uniform(-.012, .012, n))[:, None])
+    c = np.concatenate(c)
+    d, k = cKDTree(c).query(np.stack([x.ravel(), y.ravel()], 1), workers=1)
+    deep = rng.uniform(.75, 1.25, len(c))[k]
+    h = (.0042 * deep * np.minimum(d / (blow * .6), 1.2) ** 2).reshape(x.shape).astype(np.float32)
+    h = gaussian_filter(h, .026 / t.px, mode="wrap") * smooth(.44, .60, r)  # the boss in the middle is ground smooth and polished
+    boss = smooth(.62, .56, r)
+    tone = 1 + .10 * (t.noise(1.3, 3) - .5)
+    save(me, name, t, V(*base)[None, None] * tone[..., None] * (1 + .10 * boss)[..., None], .31 - .15 * boss, np.ones_like(h), h.astype(np.float32), table)
 
 
 def plates(me, name, table, look="floor", size=1.2, seed=13, rough=(.17, .33, .55), metal=1.0):
@@ -284,7 +292,7 @@ def voice(q):
     me = "voice"
     even(me, "v-horn", q, (.89, .74, .43), .22)
     even(me, "v-bell", q, (.70, .43, .27), .25)
-    even(me, "v-leaf", q, (.98, .84, .54), .40)
+    even(me, "v-leaf", q, (.95, .65, .25), .30)
     even(me, "v-throat", q, (.80, .56, .30), .30)
     even(me, "v-felt", q, (.022, .018, .017), .9, 0)
     garland(me, "v-garland", q)
