@@ -19,13 +19,91 @@ def spaced(n):
 
 
 class House(Ring):
-    COARSE = .08
-    SMALL = (*Ring.SMALL, "landing frame", "gate frame", "ribs under", "shelf")
+    COARSE = .09
+    SMALL = (*Ring.SMALL, "charcoal", "landing frame", "gate frame", "ribs under", "shelf")
     def __init__(self):
         super().__init__(ID)
 
     def on(self, line, u, y, d, k=1.0):
         self.flame(line.put(np.array(u), y, np.array(d)), k)
+
+    def lime(self, line, c, skin, loops):
+        P, N, T, I = flat(line, [np.array([tuple(q) for q in o], float) for o in loops], step=.32)
+        self.add(skin, (P, N, T - [c, 0], I), "bay wall")
+
+    def charcoal(self, line, c, w, sill, seed):
+        """Lumps of split and burnt wood in four shapes, turned, in two layers on the bed; ash above, red below."""
+        rng = np.random.default_rng(seed)
+        shapes = []
+        for wedge in ((1.0, .78, 1.12, .70, .95), (1.15, .72, .80, 1.05), (.80, 1.20, .92, .66, 1.05, .74), (1.25, .60, .72, .98)):
+            # a quarter, a slab, a round branch and a wedge, broken off slantwise, each thicker at one end
+            n = len(wedge)
+            g = np.linspace(0, TAU, n, endpoint=False) + rng.uniform(-.30, .30, n)
+            x = np.array([-.5, -.40, -.05, .36, .5])
+            R = np.array(wedge)[None] * (1 + rng.uniform(-.13, .13, (5, n))) * np.linspace(1.12, .84, 5)[:, None]
+            R[0] *= .74
+            R[-1] *= .66
+            shapes.append((g, x, R))
+        spots = []
+        for layer, count in ((0, 28), (1, 20), (2, 10)):
+            for _ in range(count):
+                best = None
+                for _ in range(24):
+                    q = np.array([(w / 2 - .09 - .16 * layer) * rng.uniform(-1, 1), rng.uniform(-.27 + .02 * layer, -.02 - .05 * layer)])
+                    far = min([np.hypot(*((q - o[:2]) * [1, 1.5])) for o in spots if o[2] == layer] or [9])
+                    if best is None or far > best[0]:
+                        best = (far, q)
+                spots.append((*best[1], layer))
+        for i, (x, d, layer) in enumerate(spots):
+            g, a, R = shapes[rng.integers(4)]
+            r = rng.uniform(.028, .058)
+            long = r * rng.uniform(2.0, 4.2)
+            turn, lean = rng.uniform(0, math.pi), rng.normal(0, .26)
+            crown = .055 * math.sqrt(max(0, 1 - (x / (w / 2)) ** 2))
+            y = sill + .055 + crown + layer * .056 + rng.uniform(-.006, .008) - .02 * max(0, d + .10) / .07
+            ax = np.array([math.cos(turn) * math.cos(lean), math.sin(lean), math.sin(turn) * math.cos(lean)])
+            side = np.array([-math.sin(turn), 0, math.cos(turn)])
+            up = np.cross(side, ax)
+            up = up if up[1] > 0 else -up
+            n = len(g)
+            gg = np.r_[g, g[0] + TAU]
+            RR = np.concatenate([R, R[:, :1]], 1) * r
+            # local frame: along the wall, up, out of the wall; the angle starts at one flank, a quarter turn on is the top
+            Q = np.array([x, y, d]) + (a * long)[:, None, None] * ax + RR[..., None] * (np.cos(gg)[None, :, None] * side + np.sin(gg)[None, :, None] * up)
+            Q[..., 2] = np.maximum(Q[..., 2], -.335)
+            P = line.put(c + Q[..., 0], Q[..., 1], Q[..., 2])
+            round_ = TAU * r
+            T = np.stack([np.repeat((a * long * COAL / round_)[:, None], n + 1, 1) + i * .173, np.repeat(gg[None] / TAU * COAL, len(a), 0)], -1)
+            L = np.stack([np.repeat((a * long)[:, None], n + 1, 1), np.repeat(gg[None] * r, len(a), 0)], -1)
+            p, t, l, f = P.reshape(-1, 3), T.reshape(-1, 2), L.reshape(-1, 2), []
+            for j in range(len(a) - 1):
+                for m in range(n):
+                    b = j * (n + 1) + m
+                    f += [(b, b + 1, b + n + 2), (b, b + n + 2, b + n + 1)]
+            f = np.array(f)
+            m = p.mean(0)
+            # the two broken ends, on the skin of a flank
+            ends = []
+            for j, s in ((0, -1), (len(a) - 1, 1)):
+                ring_ = P[j, :-1]
+                flatT = np.stack([RR[j, :-1] * np.cos(g), RR[j, :-1] * np.sin(g)], 1)
+                ends.append((ring_, flatT * COAL / round_ + [i * .173 + .3, 0], flatT + [long / 2 + r * 2 + (s > 0) * r * 2.4, r * 2], np.array([(0, v, v + 1) for v in range(1, n - 1)])))
+            allP, allT, allL, allI, allN = [], [], [], [], []
+            def put_(p, t, l, f, soft):
+                g_ = np.cross(p[f[:, 1]] - p[f[:, 0]], p[f[:, 2]] - p[f[:, 0]])
+                turned_ = np.einsum("ij,ij->i", g_, p[f].mean(1) - m) < 0
+                f = np.where(turned_[:, None], f[:, ::-1], f)
+                g_ = unit(np.where(turned_[:, None], -g_, g_))
+                k0 = sum(len(v) for v in allP)
+                q = p[f]
+                o = unit(q - m - ((q - m) @ (unit(P[-1].mean(0) - P[0].mean(0))))[..., None] * unit(P[-1].mean(0) - P[0].mean(0)))
+                allP.append(q.reshape(-1, 3)); allT.append(t[f].reshape(-1, 2)); allL.append(l[f].reshape(-1, 2))
+                allN.append(unit(o * soft + g_[:, None] * (1 - soft)).reshape(-1, 3))
+                allI.append(np.arange(len(f) * 3).reshape(-1, 3) + k0)
+            put_(p, t, l, f, .12)
+            for e in ends:
+                put_(*e, 0)
+            self.add("coal", (np.concatenate(allP), np.concatenate(allN), np.concatenate(allT), np.concatenate(allI)), "charcoal", 1.4, L=np.concatenate(allL))
 
     # one bay
 
@@ -41,6 +119,10 @@ class House(Ring):
         great = kind == "great"
         w, sill, spr, apex = {"hearth": (2.10, .50, 1.55, 2.78), "great": (2.70, .50, 1.75, 3.10), "shell": (1.86, .62, 1.75, 2.86)}[kind]
         big = opening(w, spr, apex, (5, 7, 5)[k % 3], sill=sill, cx=c)
+        for i in range(len(big) - 1, 0, -1):
+            (x0, y0), (x1, y1) = big[i - 1], big[i]
+            if min(y0, y1) < LOW - 1e-6 and max(y0, y1) > LOW + 1e-6:
+                big = np.insert(big, i, [x0 + (x1 - x0) * (LOW - y0) / (y1 - y0), LOW], 0)
         holes, small = [big], []
         for j, x in enumerate((1.95, 3.05) if not great else (2.30, 3.25)):
             for q in (-1, 1):
@@ -48,8 +130,22 @@ class House(Ring):
                 holes.append(o)
                 small.append(o)
         u = np.linspace(0, line.L, 30)
-        box = np.array([[0, .36], [line.L, .36], [line.L, SPRING - .1], [0, SPRING - .1]])
-        self.add("lime", flat(line, [box] + [shut(o) for o in holes], step=.32), "bay wall")
+        # the lowest metre is worn, the middle over a hearth is smoked; all three pictures are one and the same lime, hung from the middle of the bay
+        fire = kind != "shell"
+        e, top, low = 1.60, SPRING - .1, .36
+        cut = [np.array(q) for q in sorted((tuple(q) for q in big if abs(q[1] - LOW) < 1e-6))]
+        under = [tuple(q) for q in big if q[1] < LOW - 1e-6]
+        under = sorted((q for q in under if q[0] > c), key=lambda q: -q[1]) + sorted((q for q in under if q[0] < c), key=lambda q: q[1])
+        body = [q for q in big if q[1] > LOW + 1e-6]
+        body = body if body[0][0] < body[-1][0] else body[::-1]
+        self.lime(line, c, "limefoot", [[(0, low), (line.L, low), (line.L, LOW), *([(c + e, LOW)] if fire else []), cut[1], *under, cut[0], *([(c - e, LOW)] if fire else []), (0, LOW)]])
+        over = [cut[0], *body, cut[1]]
+        if fire:
+            self.lime(line, c, "limesoot", [[(c - e, LOW), *over, (c + e, LOW), (c + e, top), (c - e, top)]])
+            for x0, x1 in ((0, c - e), (c + e, line.L)):
+                self.lime(line, c, "lime", [[(x0, LOW), (x1, LOW), (x1, top), (x0, top)], *[shut(o) for o in small if x0 < o[:, 0].mean() < x1]])
+        else:
+            self.lime(line, c, "lime", [[(0, LOW), *over, (line.L, LOW), (line.L, top), (0, top)], *[shut(o) for o in small]])
         for q in runs([(.17, -.02), (.17, .05), (.150, .10), (.135, .30), (.165, .34), (.165, .40), (.02, .455), (-.02, .455)]):
             self.add("bronze", swept(line, q, np.linspace(.15 if k else 0, line.L - (.15 if k < BAYS - 1 else 0), 30)), "plinth", .7)  # ends inside the pillars
         for q in runs([(-.02, 3.30), (.05, 3.31), (.085, 3.36), (.085, 3.42), (.16, 3.49), (.21, 3.55), (.21, 3.61), (-.05, 3.64)]):
@@ -70,9 +166,10 @@ class House(Ring):
             z = np.linspace(-.33, .04, 5)
             U, D = np.meshgrid(c + g, z)
             rng = np.random.default_rng(100 + k)
-            H = sill + .10 + .10 * np.sqrt(np.maximum(0, 1 - ((U - c) / (w / 2)) ** 2)) + rng.normal(0, .010, U.shape)
+            H = sill + .045 + .055 * np.sqrt(np.maximum(0, 1 - ((U - c) / (w / 2)) ** 2)) + rng.normal(0, .006, U.shape)
             H[-1] = sill + .02
             self.add("ember", smooth_grid(line.put(U, H, D), np.stack([U, np.concatenate([np.zeros((1, n)), np.cumsum(np.hypot(np.diff(D, axis=0), np.diff(H, axis=0)), 0)])], -1), line.put(c, 9.0, np.array(0.0))), "embers")
+            self.charcoal(line, c, w, sill, 200 + 10 * k + (s > 0))
             self.cauldron(line, c, sill, apex, great)
             lip = [(-.015, -.10), (.085, -.09), (.115, -.05), (.115, .03), (.085, .07), (.02, .08), (-.015, .02)]
             uu = np.linspace(c - w / 2 - .12, c + w / 2 + .12, 13)
@@ -80,7 +177,7 @@ class House(Ring):
                 self.add("bronze", swept(line, q, uu), "hearth lip", .8)
             p, f = line.at(c, .28), line.face(c)
             b = line.at(c, 2.2)
-            self.light("hearth", "AREA", [p[0], sill + .40, p[1]], 250 if great else 165, (1, .56, .25), [w * .8, .25], [b[0], 3.4, b[1]], 130)
+            self.light("hearth", "AREA", [p[0], sill + .40, p[1]], 190 if great else 125, (1, .50, .22), [w * .8, .25], [b[0], 3.4, b[1]], 130)
         for o in small:
             self.add("mould", frame(line, o, [(-.004, -.02), (-.004, .030), (.022, .044), (.050, .030), (.050, -.02)]), "small frame", .5)
             self.add("shell", bowl(line, o, .25, 4), "small shell", .7)
@@ -243,7 +340,7 @@ class House(Ring):
                 o = np.concatenate([[[o[0, 0], .0]], o, [[o[-1, 0], .0]]])
                 o = o[np.r_[True, np.hypot(*np.diff(o, axis=0).T) > 1e-6]]
                 top = np.stack([(rr - 11.2)[::-1], vault(np.maximum(rr, 11.3))[::-1] + .06], 1)
-                self.add("lime", flat(line, [np.concatenate([[[0, -.02]], [[mid - 11.2 - 1.5, -.02]], o[::-1] if o[0, 0] > o[-1, 0] else o, [[mid - 11.2 + 1.5, -.02]], [[line.L, -.02]], top])], step=.35), name)
+                self.add("lime" if name == "end wall" else "limehall", flat(line, [np.concatenate([[[0, -.02]], [[mid - 11.2 - 1.5, -.02]], o[::-1] if o[0, 0] > o[-1, 0] else o, [[mid - 11.2 + 1.5, -.02]], [[line.L, -.02]], top])], step=.35), name)
                 self.add("mould", frame(line, o, [(-.01, -.03), (-.01, .06), (.03, .095), (.075, .095), (.10, .055), (.14, .055), (.175, .02), (.175, -.03)]), "door frame", .8)
                 for a, b in ((0, mid - 11.2 - 1.66), (mid - 11.2 + 1.66, line.L - (.25 if name == "end wall" else 0))):
                     for q in runs([(.17, -.02), (.17, .05), (.150, .10), (.135, .30), (.165, .34), (.165, .40), (-.02, .455)]):
@@ -311,13 +408,13 @@ class House(Ring):
         a = np.linspace(-rad(11.3), rad(11.3), 17) + z
         r = np.linspace(RI - .06, EDGE + .06, 19)
         P, N, T = ring(np.stack([r, vault(r)], 1)[::-1], 16, a[0], a[-1], 15.0)
-        self.add("roof", grid(P, -np.abs(N[..., 1:2]) * [0, 1, 0] + N * [1, 0, 1] * np.where(N[..., 1:2] > 0, -1, 1), T), "ceiling")
+        self.add("roofhall", grid(P, -np.abs(N[..., 1:2]) * [0, 1, 0] + N * [1, 0, 1] * np.where(N[..., 1:2] > 0, -1, 1), T), "ceiling")
         for rr, x, R in ((13.0, -1.05, .44), (15.4, 1.15, .52), (17.6, -1.2, .40), (20.0, 1.0, .46)):
             c0 = polar(rr, z + x / rr)
             self.hang(c0, rr, R, float(vault(rr)) - 1.35, True, 62, (1, .92, .80))
-        for rr in (14.0, 17.6, 21.0):
+        for rr in (13.7, 16.6, 19.5):  # away from the walls and without light along the lamp's own plane: no edge is cut on a wall
             c0 = polar(rr, z)
-            self.light("hall", "AREA", [c0[0], 3.75, c0[1]], 140, (.94, .98, 1.08), [2.4, 1.6], [c0[0], 6, c0[1]], 170)
+            self.light("hall", "AREA", [c0[0], 3.60, c0[1]], 150, (.97, .98, 1.02), [2.0, 1.4], [c0[0], 6, c0[1]], 135)
         # towards the shaft
         k = 45
         line = Line(polar(np.full(k, RI), np.linspace(-rad(11.2), rad(11.2), k) + z), polar(15, z))
@@ -325,13 +422,13 @@ class House(Ring):
         half = g[:, 0].max() - line.L / 2
         top = float(vault(RI)) + .05
         loop = np.concatenate([[[0, -.02], [line.L / 2 - half, -.02]], g[np.argsort(-np.arange(len(g)))] if g[0, 0] > g[-1, 0] else g, [[line.L / 2 + half, -.02], [line.L, -.02], [line.L, top], [0, top]]])
-        self.add("lime", flat(line, [loop], step=.3), "wall towards the gong")
+        self.add("limehall", flat(line, [loop], step=.3), "wall towards the gong")
         # towards the landing
         line = Line(polar(np.full(k, EDGE), np.linspace(-rad(11.2), rad(11.2), k) + z), polar(15, z))
         g = opening(3.0, 2.30, 3.08, 5, cx=line.L / 2)
         top = float(vault(EDGE)) + .06
         loop = np.concatenate([[[0, -.02], [line.L / 2 - 1.5, -.02]], g[::-1] if g[0, 0] > g[-1, 0] else g, [[line.L / 2 + 1.5, -.02], [line.L, -.02], [line.L, top], [0, top]]])
-        self.add("lime", flat(line, [loop], step=.3), "wall towards the landing")
+        self.add("limehall", flat(line, [loop], step=.3), "wall towards the landing")
         lunette(self, "bronze", OUT_AT[ID], z)
         self.add("mould", frame(line, g, [(-.010, -.03), (-.010, .06), (.03, .095), (.08, .095), (.11, .055), (.15, .055), (.18, .02), (.18, -.03)]), "landing frame", .8)
         for x in (-1, 1):

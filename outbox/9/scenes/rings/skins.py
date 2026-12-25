@@ -7,7 +7,7 @@ import sys
 import numpy as np
 from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates
 
-from lib import HERE, OUT, TAU, relief
+from lib import COAL, HERE, LOW, OUT, TAU, relief
 import base
 from relief import FLAME, PETAL, Sheet, dome, leaf, roll, smooth, tone
 import coat
@@ -74,46 +74,118 @@ def earth(C, dark, mid_, pale, rough, wave=.006, seed=0):
 
 # House
 
+LIME = 3.2  # metres of one picture of the lime, both ways
+
+
+def strokes(shape, px, long, wide, turn, seed):
+    """Fine straight marks of a tool in one direction, without a seam: noise drawn out by a slanted filter."""
+    fy, fx = np.meshgrid(np.fft.fftfreq(shape[0], px), np.fft.rfftfreq(shape[1], px), indexing="ij")
+    c, s = math.cos(turn), math.sin(turn)
+    keep_ = np.exp(-2 * math.pi ** 2 * (((fx * c + fy * s) * long) ** 2 + ((fy * c - fx * s) * wide) ** 2))
+    q = np.fft.irfft2(np.fft.rfft2(np.random.default_rng(seed).standard_normal(shape).astype(np.float32)) * keep_, shape)
+    return (q / q.std()).astype(np.float32)
+
+
+def hairs(C, n, seed):
+    """A few hair cracks: thin wandering lines over the edge of the picture and on at its other side."""
+    rng, q = np.random.default_rng(seed), np.zeros((C.H, C.W), np.float32)
+    px = C.w / C.W
+    for _ in range(n):
+        p, a = rng.uniform(0, C.w, 2), rng.uniform(0, TAU)
+        long = rng.uniform(.35, .95)
+        for k in range(int(long / px * 1.4)):
+            a += rng.normal(0, .055)
+            p = p + np.array([math.cos(a), math.sin(a)]) * px * .7
+            i, j = int(p[1] / px) % C.H, int(p[0] / px) % C.W
+            q[i, j] = max(q[i, j], min(1, 5 * min(k * px * .7, long - k * px * .7) / long))
+    return np.clip(gaussian_filter(q, .8, mode="wrap") * 2.4, 0, 1)
+
+
+def limed(C, pale, seed):
+    """Polished lime: wide soft clouds of nearly one ochre, the marks of the trowel, a few hair cracks. No blotch and no hard edge anywhere."""
+    def cloud(r, ch, move):
+        q = C.blur(C.read("stain", 3.2, (ch,), move)[..., 0], r)
+        return (q - q.mean()) / q.std()
+    big, warm, mid = cloud(.26, 0, (.1, .3)), cloud(.34, 1, (.6, .2)), cloud(.09, 2, (.3, .7))
+    grain = C.read("stain", .16, (0,), (.2, .4))[..., 0] - .5
+    where = [cloud(.16, k % 3, (.17 * k, .29 * k)) for k in range(3)]
+    top = np.exp(np.stack(where) * 2.2)
+    top /= top.sum(0)
+    marks = sum(t * strokes(big.shape, C.px, .11, .0017, g, seed + k) for k, (t, g) in enumerate(zip(top, (.32, -.55, 1.15))))
+    base = V(.545, .445, .315) if pale else V(.520, .365, .215)
+    c = base * (1 + .050 * big + .022 * mid + .016 * marks + .035 * grain)[..., None]
+    c = c * (1 + warm[..., None] * V(.010, 0, -.022))
+    crack = hairs(C, 4, seed + 9)
+    c = c * (1 - .26 * crack)[..., None]
+    H = marks * .000055 + mid * .0006 + grain * .00012 - crack * .0004
+    q = np.clip(.50 + .035 * mid + .030 * marks + .05 * grain, .30, .75)
+    return c.astype(np.float32), q.astype(np.float32), H.astype(np.float32)
+
+
+def dirtied(C, pics, foot=False, soot=False, y0=0.0):
+    """Wear at the wall's foot and smoke over the hearth, in place: the picture is hung with its middle over the hearth and its lower edge on the floor."""
+    c, q, H = pics
+    X, Y = plane(C)
+    Y = np.where(Y < .12, Y + LIME, Y) if soot else Y
+    n = C.blur(C.read("stain", 1.6, (0,), (.5, .5))[..., 0], .05)
+    n = (n - n.mean()) / n.std()
+    if foot:
+        k = np.exp(-np.maximum(Y - .42, 0) / .13) * np.clip(.62 + .16 * n, 0, 1)
+        c, q = mix(k * .62, c, V(.215, .150, .095)), q + .16 * k
+    if soot:
+        wide = .50 + .22 * np.clip(Y - 1.9, 0, 2)
+        k = np.exp(-(np.abs(X + .05 * n) / wide) ** 2.4) * smooth(1.55, 3.05, Y + .10 * n) * smooth(1.58, 1.25, np.abs(X))
+        c, q = mix(np.clip(k * .80, 0, .84), c, V(.052, .040, .032)), q + .28 * k
+    return c.astype(np.float32), q.astype(np.float32), H
+
+
 @skin("house")
 def house_lime(name):
-    """Ochre lime, laid by hand: the sweep of four fingers, fan by fan, half worn away."""
-    C = cloth(2.4, 2.4, .0015, 3)
-    c, q, H, (big, mid, fine, tiny) = earth(C, (.30, .195, .105), (.48, .330, .185), (.64, .475, .290), (.62, .88), seed=1)
-    X, Y = plane(C)
-    p = .40
-    S = np.zeros_like(H)
-    got = np.zeros(H.shape, bool)
-    for j in range(0, 14):
-        y0 = j * p / 2
-        for _ in (0,):
-            u = ((X / p + .5 * (j % 2)) % 1 - .5) * p
-            v = (Y - y0 + 1.2) % 2.4 - 1.2
-            rho = np.hypot(u, v)
-            on = (rho < p * .56) & (v > -p * .02) & ~got
-            S = np.where(on, np.cos(rho / .0225 * TAU) * smooth(.05, .09, rho) * smooth(p * .56, p * .50, rho), S)
-            got |= on
-    left = ramp(mid[..., 0] * .5 + big[..., 1] * .5, .32, .62)
-    H = H + gaussian_filter(S, 1.2) * .00085 * left
-    c = c * (1 - .10 * (S < -.3) * left)[..., None]
-    crack = ramp(np.abs(big[..., 1] - .5), .006, 0) * ramp(mid[..., 1], .45, .75)
-    H = H - crack * .0012
-    c = c * (1 - .55 * crack)[..., None]
-    # old smoke, grey with a breath of green, and places where fresh lime was laid over it
-    soot = ramp(big[..., 0] * .55 + mid[..., 1] * .30 + fine[..., 0] * .15, .50, .80)
-    c = mix(soot * .70, c, V(.170, .185, .135))
-    white = ramp(big[..., 2] * .60 + mid[..., 0] * .25 + fine[..., 1] * .15, .56, .72)
-    c = mix(white * .34, c, V(.62, .575, .455)).astype(np.float32)
-    keep(name, (c, q, None, C.grad(H), np.ones_like(q)), (2.4, 2.4))
+    """Ochre lime, polished with the trowel."""
+    C = cloth(LIME, LIME, .0016, 3)
+    c, q, H = limed(C, False, 31)
+    keep(name, (c, q, None, C.grad(H), None), (LIME, LIME))
+
+
+@skin("house")
+def house_limefoot(name):
+    """The lowest metre of the same wall, worn where backs and hands touch it."""
+    C = cloth(LIME, LIME, .0016, 3)
+    c, q, H = dirtied(C, limed(C, False, 31), foot=True)
+    n = int(round(C.H * LOW / LIME))
+    keep(name, (c[:n], q[:n], None, C.grad(H)[:n], None), (LIME, n / C.H * LIME))
+
+
+@skin("house")
+def house_limesoot(name):
+    """The same wall over a hearth, smoked."""
+    C = cloth(LIME, LIME, .0016, 3)
+    c, q, H = dirtied(C, limed(C, False, 31), soot=True)
+    keep(name, (c, q, None, C.grad(H), None), (LIME, LIME))
+
+
+@skin("house")
+def house_limehall(name):
+    """The lime of the gate halls, half a step paler and greyer."""
+    C = cloth(LIME, LIME, .0016, 3)
+    c, q, H = limed(C, True, 47)
+    keep(name, (c, q, None, C.grad(H), None), (LIME, LIME))
 
 
 @skin("house")
 def house_roof(name):
-    """The same lime under the ceiling, smoked by the lamps, without the fingers."""
-    C = cloth(2.4, 2.4, .0024, 5)
-    c, q, H, (big, mid, fine, tiny) = earth(C, (.20, .095, .034), (.37, .195, .073), (.50, .29, .12), (.70, .92), seed=4)
-    soot = ramp(big[..., 1] * .6 + mid[..., 0] * .4, .52, .95) * .55
-    c = mix(soot, c, V(.055, .033, .020))
-    keep(name, (c.astype(np.float32), q, None, C.grad(H), np.ones_like(q)), (2.4, 2.4))
+    """The same lime under the ceiling, darker, warmed by the smoke of years: soft clouds, no stains."""
+    C = cloth(LIME, LIME, .0024, 5)
+    c, q, H = limed(C, False, 63)
+    keep(name, ((c * V(.74, .60, .47)).astype(np.float32), np.clip(q + .22, 0, 1), None, C.grad(H), None), (LIME, LIME))
+
+
+@skin("house")
+def house_roofhall(name):
+    """The ceiling of the halls, pale like their walls."""
+    C = cloth(LIME, LIME, .0024, 5)
+    c, q, H = limed(C, True, 79)
+    keep(name, ((c * V(.94, .92, .90)).astype(np.float32), np.clip(q + .18, 0, 1), None, C.grad(H), None), (LIME, LIME))
 
 
 @skin("house")
@@ -256,28 +328,56 @@ def house_hearth(name):
     keep(name, (c.astype(np.float32), np.clip(q + .35 * soot + .3 * rust, 0, .95), np.clip(m * (1 - soot * .85) * (1 - rust), 0, 1), s, hollow), (1.6, 1.6))
 
 
+RED = (.80, .096, .016)  # charcoal at 800 to 900 degrees
+
+
 @skin("house")
 def house_ember(name):
-    """Charcoal, grey on top, glowing in the gaps."""
+    """The bed under the charcoal: small coals and ash, a deep red between them in places."""
+    from scipy.spatial import cKDTree
     w = .8
-    C = cloth(w, w, .0012, 23)
+    C = cloth(w, w, .0010, 23)
     X, Y = plane(C)
     rng = np.random.default_rng(6)
-    n = 260
+    n = 900
     c = rng.uniform(0, w, (n, 2))
-    from scipy.spatial import cKDTree
     tree = cKDTree(np.concatenate([c + [i * w, j * w] for i in (-1, 0, 1) for j in (-1, 0, 1)]))
     d, i = tree.query(np.stack([X.ravel() + w / 2, Y.ravel()], 1), k=2)
     gap = ((d[:, 1] - d[:, 0]) / 2).reshape(X.shape)
     who = rng.random(n)[i[:, 0] % n].reshape(X.shape)
-    H = (.022 * np.sqrt(np.clip(gap / .022, 0, 1)) + .010 * who).astype(np.float32)
-    fine = C.read("stain", .2, (0, 1), (.3, .3))
-    ash = ramp(H + fine[..., 0] * .012, .020, .036)
-    col = mix(ash, V(.016, .012, .010), V(.070, .058, .052))
-    warm = C.read("stain", .8, (0,), (.6, .2))[..., 0] * .6 + fine[..., 1] * .4  # the bed glows in places, not everywhere alike
-    warm = ramp((warm - warm.mean()) / warm.std(), -.5, 1.3)
-    hot = np.clip(smooth(.004 + .010 * warm, .0005, gap) * (.12 + .88 * warm) + .22 * warm * (who > .6) * smooth(.020, .004, gap), 0, 1)
-    keep(name, (col.astype(np.float32), np.full(X.shape, .92, np.float32), None, C.grad(gaussian_filter(H, 1.5)), np.ones(X.shape, np.float32)), (w, w), glow=((hot * (1 - .45 * hot)).astype(np.float32), (1.12, .165, .008)))
+    fine = C.read("stain", .12, (0, 1), (.3, .3))
+    H = (.010 * np.sqrt(np.clip(gap / .012, 0, 1)) + .006 * who + .002 * fine[..., 0]).astype(np.float32)
+    heat = C.blur(C.read("stain", .8, (0,), (.6, .2))[..., 0], .05)
+    heat = ramp((heat - heat.mean()) / heat.std(), -.6, 1.6)
+    ash = ramp(who * .6 + fine[..., 0] * .4, .45, .75) * (1 - heat)
+    col = mix(ash * .75, V(.016, .014, .013), V(.150, .140, .130))
+    some = ramp(C.read("stain", .16, (0,), (.7, .1))[..., 0], .42, .70)  # the glow lies in patches of the gaps, never as a net
+    hot = np.exp(-(gap / .0055) ** 1.4) * some * (.10 + .55 * heat) + heat ** 2 * (who > .80) * .16 * fine[..., 1] + heat ** 2 * (who > .975) * .45
+    keep(name, (col.astype(np.float32), np.full(X.shape, .92, np.float32), None, C.grad(gaussian_filter(H, 1.2, mode="wrap")), None), (w, w), glow=(np.clip(gaussian_filter(hot, .0012 / C.px, mode="wrap"), 0, 1).astype(np.float32), RED))
+
+
+@skin("house")
+def house_coal(name):
+    """Charcoal, laid once round a lump: up the picture from its left flank over the top (ash), the right flank and the underside (glow in places). A picture is one turn high."""
+    w, h = 1.28, COAL
+    C = cloth(w, h, .0010, 29)
+    X, Y = plane(C)
+    t = Y / h  # .25 is the top, .75 the underside
+    grain = strokes(X.shape, C.px, .035, .0011, 0, 5)
+    fine = C.read("stain", .10, (0, 1), (.1, .3))
+    mid = C.read("stain", .32, (0, 1), (.5, .1))
+    # cracks across the grain, as charcoal has them
+    across = strokes(X.shape, C.px, .012, .0016, math.pi / 2, 8)
+    crack = ramp(across, 1.7, 2.5) * ramp(mid[..., 1], .35, .6)
+    H = grain * .00035 + mid[..., 0] * .003 - crack * .0014 + fine[..., 0] * .0008
+    top = np.clip(np.cos((t - .25) * TAU), 0, 1) ** .7
+    under = np.clip(-np.cos((t - .25) * TAU), 0, 1)
+    ash = top * ramp(mid[..., 0] * .55 + fine[..., 1] * .45, .34, .66) * (1 - .5 * crack)
+    col = mix(ash * .80, V(.0165, .0160, .0165) * (1 + .22 * np.clip(grain, -2, 2))[..., None], V(.270, .258, .245))
+    heat = C.read("stain", .64, (2,), (.2, .8))[..., 0]
+    heat = ramp((heat - heat.mean()) / heat.std(), .1, 1.6)
+    hot = under ** 1.6 * heat * (.20 + .45 * crack + .25 * fine[..., 0])
+    keep(name, (col.astype(np.float32), np.clip(.80 + .14 * ash - .10 * (1 - ash) * fine[..., 0], 0, 1).astype(np.float32), None, C.grad(gaussian_filter(H, .8, mode="wrap")), None), (w, h), glow=(np.clip(hot, 0, 1).astype(np.float32), RED))
 
 
 @skin("house")

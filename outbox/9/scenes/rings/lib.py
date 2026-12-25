@@ -19,6 +19,11 @@ import relief
 from relief import PETAL, TAU, arch, bevelled, curve, leaf
 import rooms
 from rooms import shared as web
+# the shared rule for the light picture (every chart from edge to edge of its points), read from the shared tool itself: its module cannot be loaded beside the shaft's
+_text = (SCENES / "rooms/tools/web.py").read_text(encoding="utf-8")
+_rule = {"np": np}
+exec(_text[_text.index("def light("):_text.index("def glb(")], _rule)
+web.light = _rule["light"]
 from flat import cutdown, fill
 
 rooms.HERE, rooms.WEB, rooms.ROOMS = HERE, OUT, OUT / "rooms"
@@ -379,6 +384,7 @@ def door_loop(line, o, top, half):
 
 
 FOOT = .70
+LOW, COAL = 1.0, .32  # metres: the worn foot of the lime in House; once round a lump of charcoal in its picture
 THREE = .075  # metres; at 34 to 44 marks a metre three marks or more in the layout of each ring
 
 
