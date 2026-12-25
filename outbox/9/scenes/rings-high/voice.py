@@ -4,6 +4,8 @@ import sys
 
 import numpy as np
 
+import horns as H
+import leaves
 import skins
 from parts import *
 from ring import A0, A1, Room, plan, pt, r3, smooth, soften, unit
@@ -48,11 +50,11 @@ def ripple(a, y):
 
 def sheet_east(R):
     f = lambda u, v: (lambda y: pt(outer(u), u, y) + OUT_N(u) * ripple(u, y)[..., None])(Y + .5 + (vault(outer(u)) + .30 - Y - .5) * v)
-    n = 232
+    n = 176
     cut = a_of(np.linspace(s_of(A0 - .3), s_of(A1 + .3), n + 1))
     for i in range(4):
         k = slice(i * n // 4, (i + 1) * n // 4 + 1)
-        R.surface("v-gold", f, cut[k], np.linspace(0, 1, 38), lambda P: -P * [1, 0, 1], shift=(s_of(cut[k][0]), 0))
+        R.surface("v-wall", f, cut[k], np.linspace(0, 1, 24), lambda P: -P * [1, 0, 1], shift=(s_of(cut[k][0]), 0))
 
 
 def moulding(R, r, sign, y, prof, skin, n, tile=None, a0=A0 - .1, a1=A1 + .1, dens=.9):
@@ -226,6 +228,81 @@ def ends(R):
         frame(R, "v-brass", f, n, 18.7, DOOR["w"], DOOR["spring"], DOOR["rise"])
 
 
+def hanging(R):
+    """The leaves that carry the wave, and the rails they hang from."""
+    here = list(leaves.places(s_of, a_of, SWELL))
+    k, w = leaves.LONG, leaves.WIDE / 2
+    for s, y, a in here:
+        n, p = OUT_N(a), pt(outer(a), a, Y + y) + OUT_N(a) * leaves.OFF
+        t = unit(np.cross([0, 1, 0], n))
+        P = np.stack([p + t * x + np.array([0, v, 0]) + n * d for v, r in ((-.02, .45), (-k, 1.0)) for x, d in ((-w * r, 0), (0, .028 * r), (w * r, 0))]).reshape(2, 3, 3)
+        R.add("v-leaf", P, np.broadcast_to(np.stack([n - t * .30, n, n + t * .30]), P.shape), np.stack(np.broadcast_arrays(np.array([-w, 0, w])[None], np.array([0, k])[:, None]), -1), look=n, dens=.6)
+    for y in leaves.RAILS:
+        for lo, hi in ((A0 + .5, SWELL[0] - 4.6), (SWELL[0] + 4.6, SWELL[1] - 4.6), (SWELL[1] + 4.6, A1 - .5)):
+            C, _ = line(outer, lo, hi, max(6, int((hi - lo) / 1.6)), Y + y, leaves.OFF, -1)
+            R.tube("v-bronze", C, .011, 4, dens=.2)
+
+
+def bell_of(R, top, high, wide, skin="v-old", n=26):
+    """A plain bell of a true size, only for the drawings: it keeps the place until the measured work comes."""
+    k, h = wide / 2, high
+    q = soften([(k * .93, 0), (k, .012 * h), (k * .93, .10 * h, .05 * h), (k * .74, .38 * h, .15 * h), (k * .62, .72 * h, .08 * h), (k * .30, .80 * h, .02 * h), (1e-9, .82 * h)], .01)
+    R.turned(skin, q, top, n, dens=1.5)
+    g = np.linspace(0, np.pi, 9)
+    R.tube(skin, np.asarray(top) + np.stack([np.cos(g) * k * .30, .80 * h + np.sin(g) * .19 * h, 0 * g], 1), .10 * k, 6, dens=.5)
+
+
+#      bearing, wall, turned (degrees), mirrored, horns: kind, place of the mouth, bell
+LONG = dict(k=.50, long=.78, shape=1.15, r1=.070)  # the straight trumpet
+FLAT = dict(k=.40, long=.24, shape=.70, r1=.052, joints=(.30, .55, .80))  # the crooked horn with its flat bell
+RAM = dict(k=.36, long=.46, shape=1.0, r1=.098, r0=.026, dark=.23, joints=(.16, .60))  # wound and thick
+HIGH = dict(k=.25, long=.50, r1=.046, shape=.95, garland=.055, sing=True)
+BEAR = dict(k=.24, long=.42, r1=.066, shape=.95, garland=.05, sing=True)
+SHEAVES = [
+    (28.5, "outer", 44, False, [(H.straight, (-.02, 1.55, .10, -4, 5), LONG), (H.crook, (-1.10, 1.44, .30, -24, 0), FLAT), (H.ram, (1.20, 1.62, .10, 20, 0), RAM), (H.sigh, (-.42, 2.80, .22), HIGH), (H.bearer, (2.30, 3.04, .30), BEAR)]),
+    (76, "inner", 14, True, [(H.ram, (.10, 1.60, .30, 0, 4), RAM), (H.straight, (-1.24, 1.52, .0, -22, 4), LONG), (H.crook, (1.16, 1.44, .30, 24, 0), FLAT), (H.sigh, (.62, 2.80, .20), HIGH)]),
+    (90, "outer", 0, False, [(H.crook, (.0, 1.46, .42, 0, 4), {**FLAT, "k": .46}), (H.ram, (-1.24, 1.60, .10, -20, 0), RAM), (H.straight, (1.16, 1.52, .0, 18, 4), LONG), (H.sigh, (-.52, 2.84, .2), HIGH), (H.bearer, (2.30, 3.04, .3), BEAR)]),
+    (104, "inner", -14, False, [(H.ram, (.10, 1.60, .30, 0, 4), RAM), (H.crook, (-1.18, 1.44, .30, -24, 0), FLAT), (H.straight, (1.22, 1.52, .0, 20, 4), LONG), (H.sigh, (-.62, 2.80, .20), HIGH)]),
+    (151.5, "outer", -44, True, [(H.straight, (-.02, 1.55, .10, -4, 5), LONG), (H.ram, (-1.24, 1.60, .10, -20, 0), RAM), (H.crook, (1.10, 1.44, .30, 24, 0), FLAT), (H.sigh, (.50, 2.80, .22), HIGH), (H.bearer, (-2.30, 3.04, .30), BEAR)]),
+]
+
+
+def sheaves(R):
+    for i, (a, wall, turn, mirror, plan) in enumerate(SHEAVES):
+        n = OUT_N(a) if wall == "outer" else IN_N(a)
+        foot = pt((outer if wall == "outer" else inner)(a), a, 0) + n * 1.75
+        c, s = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+        G = H.Group(R, foot, [n[0] * c - n[2] * s, 0, n[0] * s + n[2] * c], Y, mirror)
+        got = H.sheaf(G, plan)
+        for j, h in enumerate(got[:3]):
+            small = j == 1
+            top = H.reed(G, h, low=.17, dish=.125 if small else .11)
+            f = unit(h["ax"] * [1, 0, 1])
+            if small:  # a little work of 5.5 cm: five times larger behind, the true one before it
+                R.turned("v-felt", [(.075, 0), (.075, .035), (1e-9, .036)], top - f * .035, 20, dens=.4)
+                bell_of(R, top - f * .035 + [0, .036, 0], .25, .25)
+                R.turned("v-felt", [(.030, .001), (.030, .012), (1e-9, .013)], top + f * .078, 14, dens=.4)
+                bell_of(R, top + f * .078 + [0, .013, 0], .056, .055, n=18)
+            else:
+                bell_of(R, top + [0, .001, 0], *((.235, .213) if j == 0 else (.115, .142)))
+            H.lamp(G, h, top + [0, .10, 0], 1.0)
+        for (kind, where, _), h in zip(plan, got):
+            if kind is H.bearer:
+                L = G.at(h["line"])
+                m = int(np.argmax(L[:, 1]))
+                high = L[m] - [0, h["r"][m], 0]
+                k = .72
+                R.turned(G.bright, half(float(h["r"][m]) + .004, .010, 5), L[m], 12, axis=unit(L[m + 1] - L[m - 1]), dens=.3)
+                for e in (-1, 1):
+                    R.tube(G.bright, np.stack([high, high - [0, .10, 0] + G.t * .02 * e, high - [0, k - .02, 0] + G.t * .055 * e]), .005, 5, dens=.2)
+                bell_of(R, high - [0, k + .77 * .96, 0], .77, .44)
+                q = high - [0, k + .35, 0]
+                beam(R, q + G.n * 1.5 + [0, 1.5, 0], q, 34, (1, .92, .80), (.05, .05), 34)
+        o = G.at([.0, .0, .25])
+        g = np.linspace(0, TAU, 97)
+        inlay(R, o + 1.95 * (np.cos(g)[:, None] * G.t * 1.12 + np.sin(g)[:, None] * G.n * .62), unit(np.cos(g)[:, None] * G.t + np.sin(g)[:, None] * G.n), .018)
+
+
 def gallery(R, west):
     floor(R)
     (pipes_west if west else sheet_east)(R)
@@ -240,11 +317,12 @@ def gallery(R, west):
     for c in SWELL:
         (horns if west else gong)(R, c)
     if not west:
-        bells_row(R, 90)
+        hanging(R)
+        sheaves(R)
     mid = lambda a: (inner(a) + outer(a)) / 2
     for i, a in enumerate((22, 38, 47, 69, 79, 101, 111, 133, 142, 158)):
         x, _, z = pt(mid(a), a, 0)
-        bell_lamp(R, x, Y + 3.55 + .25 * (i % 2), z, float(vault(mid(a))) + .1, .27, power=95, colour=(1, .82, .60))
+        bell_lamp(R, x, Y + 3.55 + .25 * (i % 2), z, float(vault(mid(a))) + .1, .27, power=95 if west else 60, colour=(1, .82, .60))
     for r, sign in ((outer, -1), (inner, 1)):
         C, S = line(r, A0 + 2, A1 - 2, 90 if sign < 0 else 60, Y + .66, .06, sign)
         for i in range(len(C) - 1):
@@ -254,11 +332,11 @@ def gallery(R, west):
     for a in np.linspace(20, 160, 13):  # one long soft sheet of light from the crest of the inner wall; dim behind the bells
         quiet = 1 if west else 1 - .65 * math.exp(-((a - 90) / 14) ** 2)
         wide = 3.0 if min(a - A0, A1 - a) < 8 else 4.4  # the first and last end before the hall: a longer plate stands through its wall
-        beam(R, pt(float(inner(a)) + .75, a, Y + 3.5), pt(outer(a), a, Y + 4.0), 50 * quiet * wide / 4.4, (.86, .93, 1.0), (wide, 1.5), 170)
-        beam(R, pt(float(outer(a)) - 2.4, a, float(vault(outer(a) - 2.4)) - 1.3), pt(12.5, a, Y + 4.2), 72, (1, .88, .70), (4.4, 1.8), 140)
+        beam(R, pt(float(inner(a)) + .75, a, Y + 3.5), pt(outer(a), a, Y + 4.0), (50 if west else 26) * quiet * wide / 4.4, (.86, .93, 1.0), (wide, 1.5), 170)
+        beam(R, pt(float(outer(a)) - 2.4, a, float(vault(outer(a) - 2.4)) - 1.3), pt(12.5, a, Y + 4.2), 72 if west else 34, (1, .88, .70), (4.4, 1.8), 140)
     side = "west" if west else "east"
     for s in P_["stands"]:
-        if s["room"] == f"voice-{side}":
+        if west and s["room"] == f"voice-{side}":
             k = int(s["id"].rsplit("-", 1)[1])
             x, z = abs(s["x"]), s["z"]
             stand(R, s["id"], x, z, Y, s["r"], .95 if k % 2 else (1.05 if k % 4 else .80), n=14)
@@ -338,9 +416,21 @@ def room():
 
 
 HULL = {"axis": [0, 0], "profile": [[25.4, round(Y, 2)], [25.2, round(Y + 7.5, 2)], [21, round(Y + 6, 2)], [12, round(Y + 3.5, 2)]]}
+def before(i, u, y, d, to=(0, 1.55)):
+    """A look at sheaf i from d metres before it, u to the side."""
+    a, wall, turn, mirror, _ = SHEAVES[i]
+    n = OUT_N(a) if wall == "outer" else IN_N(a)
+    c, s = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+    G = H.Group(None, pt((outer if wall == "outer" else inner)(a), a, 0) + n * 1.75, [n[0] * c - n[2] * s, 0, n[0] * s + n[2] * c], Y, mirror)
+    return G.at([u, y, d]), G.at([to[0], to[1], 0])
+
+
 SHOTS = {
+    "group": (*before(0, .35, 1.62, 4.6, (.45, 1.75)), 62),
+    "mouth": (*before(0, .15, 1.62, 1.85, (.02, 1.5)), 58),
+    "back": (pt(18.4, 43, Y + 1.62), pt(21.0, 27, Y + 1.7), 74),
     "gate": (pt(18.6, 4, Y + 1.62), pt(11.3, 0, Y + 2.3), 78),
-    "door": (pt(18.6, 15.5, Y + 1.62), pt(21.5, 47, Y + 2.3), 78),
+    "door": (pt(18.6, 15.5, Y + 1.62), pt(20.6, 47, Y + 2.2), 78),
     "swell": (pt(16.6, 41, Y + 1.62), pt(24.2, 66, Y + 2.9), 82),
     "gong": (pt(18.2, 57, Y + 1.62), pt(outer(59.4), 59.4, Y + 2.75), 70),
     "middle": (pt(15.2, 76, Y + 1.62), pt(20.5, 98, Y + 3.0), 82),

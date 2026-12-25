@@ -251,8 +251,45 @@ def flat(me, name, table, colour, rough, metal, glow=None):
     save(me, name, t, np.broadcast_to(V(*colour), (t.H, t.W, 3)) * (.85 + .3 * f)[..., None], rough + .08 * (f - .5), np.full((t.H, t.W), metal, np.float32), 0 * f, table, glow)
 
 
+def even(me, name, table, colour, rough, metal=1, glow=None):
+    """Polished metal without any picture: one colour, one roughness. The room in the mirror gives it life."""
+    t = Tile(.5, .5, .5 / 32)
+    one = np.ones((t.H, t.W), np.float32)
+    save(me, name, t, np.broadcast_to(V(*colour), (t.H, t.W, 3)), one * rough, one * metal, 0 * one, table, glow)
+
+
+def garland(me, name, table, wide=.16, high=.08):
+    """The engraved band behind the rim of a bell: a running wave with a leaf in every turn, between two beaded lines, cut into pale brass."""
+    t = Tile(wide, high, .00025, 21)
+    x, y = t.x / wide, (t.y - high / 2) / high
+    q = np.sin(TAU * x) * .20
+    cut = np.abs(y - q) * high / np.sqrt(1 + (TAU * .20 * high / wide * np.cos(TAU * x)) ** 2) - .0011
+    for c, s in ((.25, -1), (.75, 1)):
+        u, v = (x - c) * wide, (y - s * .13) * high
+        for a in (-.9, 0, .9):
+            p, r = u * math.cos(a) - v * s * math.sin(a), u * math.sin(a) + v * s * math.cos(a)
+            leaf = np.abs(p) - .0052 * np.sqrt(np.clip(1 - ((r - .008) / .012) ** 2, 0, 1)) + .0002
+            cut = np.minimum(cut, np.where(np.abs(r - .008) < .012, np.maximum(leaf, -leaf - .0011), 9))
+    for s in (-1, 1):
+        cut = np.minimum(cut, np.abs(y - s * .40) * high - .0006)
+        b = (x * 20) % 1 - .5
+        cut = np.minimum(cut, np.hypot(b * wide / 20, (y - s * .455) * high) - .0021)
+    on = smooth(.0003, -.0003, cut).astype(np.float32)
+    h = -.0009 * on
+    base, dark = V(.89, .74, .43), V(.10, .055, .028)
+    save(me, name, t, mix(np.broadcast_to(base, (t.H, t.W, 3)), dark, on * .85), .25 + .3 * on, 1 - .5 * on, h, table)
+
+
 def voice(q):
     me = "voice"
+    even(me, "v-horn", q, (.89, .74, .43), .22)
+    even(me, "v-bell", q, (.70, .43, .27), .25)
+    even(me, "v-leaf", q, (.93, .78, .47), .30)
+    even(me, "v-throat", q, (.80, .56, .30), .30)
+    even(me, "v-felt", q, (.022, .018, .017), .9, 0)
+    garland(me, "v-garland", q)
+    hammered(me, "v-wall", "bronze", q, 2.4, .11, .0016, seed=1, old=(.5, 1.6), rough=(.36, .40, .5))
+    hammered(me, "v-old", "bronze", q, .5, .02, .00005, px=.0005, seed=31, old=(.2, .7), rough=(.40, .55, .6))
     hammered(me, "v-gold", "gold", q, 2.4, .062, .0010, seed=1, old=(.44, .98), rough=(.33, .48, .58), wide=.0016, hot=.2)
     hammered(me, "v-vault", "vault", q, 2.4, .085, .0013, seed=2, old=(.30, .90), rough=(.24, .42, .54), hot=.4)
     hammered(me, "v-bronze", "bronze", q, 1.2, .030, .00030, px=.0010, seed=3, old=(.30, .92), rough=(.21, .38, .5))
@@ -536,7 +573,7 @@ def body(q):
     flat(me, "b-glow", q, (.9, .8, .7), .4, 0, (22, 17, 11))
 
 
-NAMES = {"body": ["b-copper", "b-silver", "b-iron", "b-bell", "b-blue", "b-green", "b-lace", "b-rose", "b-grain", "b-seed", "b-pearl", "b-nacre", "b-gold", "b-brass", "b-bronze", "b-line", "b-stand", "b-top", "b-petals", "b-bossed", "b-floor", "b-mirror", "b-garnet", "b-crystal", "b-emerald", "b-lapis", "b-lit", "b-trough", "b-glow"], "sky": ["s-night", "s-dusk", "s-deep", "s-face", "s-milk", "s-star", "s-scale", "s-brass", "s-bronze", "s-lapis", "s-silver", "s-gold", "s-moons", "s-line", "s-floor", "s-petals", "s-trough", "s-bossed", "s-stand", "s-top", "s-lit", "s-glow", "s-cool", "s-sun"], "voice": ["v-gold", "v-bronze", "v-brass", "v-petals", "v-trough", "v-wave", "v-gong", "v-disc", "v-pipe", "v-dark", "v-vault", "v-floor", "v-line", "v-bossed", "v-stand", "v-top", "v-lit", "v-cool", "v-glow"]}
+NAMES = {"body": ["b-copper", "b-silver", "b-iron", "b-bell", "b-blue", "b-green", "b-lace", "b-rose", "b-grain", "b-seed", "b-pearl", "b-nacre", "b-gold", "b-brass", "b-bronze", "b-line", "b-stand", "b-top", "b-petals", "b-bossed", "b-floor", "b-mirror", "b-garnet", "b-crystal", "b-emerald", "b-lapis", "b-lit", "b-trough", "b-glow"], "sky": ["s-night", "s-dusk", "s-deep", "s-face", "s-milk", "s-star", "s-scale", "s-brass", "s-bronze", "s-lapis", "s-silver", "s-gold", "s-moons", "s-line", "s-floor", "s-petals", "s-trough", "s-bossed", "s-stand", "s-top", "s-lit", "s-glow", "s-cool", "s-sun"], "voice": ["v-horn", "v-bell", "v-leaf", "v-throat", "v-felt", "v-garland", "v-wall", "v-old", "v-gold", "v-bronze", "v-brass", "v-petals", "v-trough", "v-wave", "v-gong", "v-disc", "v-pipe", "v-dark", "v-vault", "v-floor", "v-line", "v-bossed", "v-stand", "v-top", "v-lit", "v-cool", "v-glow"]}
 
 
 def table(me):

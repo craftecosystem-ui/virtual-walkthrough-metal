@@ -1,107 +1,69 @@
 {
  "room": "voice",
  "web": true,
- "samples": 34,
+ "samples": 40,
  "seconds": 240,
  "exposure": 0.0,
  "sunPower": 0,
  "sky": 0.6,
  "look": "AgX - Medium High Contrast",
  "vignette": 0.1,
- "bake": {
-  "samples": 16,
-  "size": 2048
- },
- "captures": [
-  {
-   "file": "cap-1.npy",
-   "at": [
-    15.94,
-    32.0,
-    -9.58
-   ],
-   "samples": 12,
-   "wide": 2048
-  },
-  {
-   "file": "cap-2.npy",
-   "at": [
-    15.94,
-    32.0,
-    9.58
-   ],
-   "samples": 12,
-   "wide": 2048
-  },
-  {
-   "file": "cap-3.npy",
-   "at": [
-    -15.94,
-    32.0,
-    -9.58
-   ],
-   "samples": 12,
-   "wide": 2048
-  },
-  {
-   "file": "cap-4.npy",
-   "at": [
-    -15.94,
-    32.0,
-    9.58
-   ],
-   "samples": 12,
-   "wide": 2048
-  },
-  {
-   "file": "cap-5.npy",
-   "at": [
-    0.0,
-    32.2,
-    -18.2
-   ],
-   "samples": 12,
-   "wide": 2048
-  },
-  {
-   "file": "cap-6.npy",
-   "at": [
-    0.0,
-    32.2,
-    18.2
-   ],
-   "samples": 12,
-   "wide": 2048
-  }
- ],
  "shots": [
   {
-   "name": "voice-swell",
+   "name": "voice-group",
    "eye": [
-    10.891,
+    4.809,
     31.42,
-    -12.528
+    -15.188
    ],
    "at": [
-    22.108,
-    32.7,
-    -9.843
+    9.245,
+    31.55,
+    -16.411
    ],
-   "fov": 82
+   "fov": 62
   },
   {
-   "name": "voice-west",
+   "name": "voice-mouth",
    "eye": [
-    -11.153,
+    7.386,
     31.42,
-    -12.83
+    -16.168
    ],
    "at": [
-    -21.751,
-    32.9,
-    -10.609
+    9.121,
+    31.3,
+    -16.823
    ],
-   "fov": 82
+   "fov": 58
+  },
+  {
+   "name": "voice-back",
+   "eye": [
+    12.549,
+    31.42,
+    -13.457
+   ],
+   "at": [
+    9.534,
+    31.5,
+    -18.711
+   ],
+   "fov": 74
+  },
+  {
+   "name": "voice-door",
+   "eye": [
+    4.971,
+    31.42,
+    -17.924
+   ],
+   "at": [
+    15.066,
+    32.0,
+    -14.049
+   ],
+   "fov": 78
   }
  ]
 }
