@@ -10,38 +10,38 @@
     11.2
    ],
    "az": 335.9,
-   "pitch": 9,
+   "pitch": 7,
    "fov": 84
   },
   {
    "name": "sound",
    "from": [
-    292.5,
-    2.5
+    307.13,
+    2.75
    ],
-   "az": 292.5,
-   "pitch": 4,
-   "fov": 84
+   "az": 282.5,
+   "pitch": 1,
+   "fov": 76
+  },
+  {
+   "name": "middle",
+   "from": [
+    150,
+    4.3
+   ],
+   "az": 330,
+   "pitch": 6,
+   "fov": 86
   },
   {
    "name": "heaven",
    "from": [
-    202.5,
-    2.6
+    205.74,
+    3.97
    ],
-   "az": 202.5,
-   "pitch": 2,
-   "fov": 80
-  },
-  {
-   "name": "inside",
-   "from": [
-    279,
-    6.0
-   ],
-   "az": 312,
-   "pitch": 10,
-   "fov": 96
+   "az": 274.0,
+   "pitch": 1,
+   "fov": 76
   }
  ],
  "coreLamps": 45

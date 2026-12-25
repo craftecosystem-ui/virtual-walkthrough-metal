@@ -88,7 +88,7 @@ def petal(t, kind, w=1536):
     z = .0032 * cloud * .5 + .00022 * mist + .010 * big * .3
     z = z - .014 * inside
     p = .15 + .028 * cloud + .022 * mist + .03 * big + .10 * hand + .30 * hand * smooth(-.8, 2.4, big + .22 * cloud)
-    dirt = .12 + .09 * smooth(.2, 2.2, -cloud) + .03 * mist + .08 * smooth(6, 11, Y) + .16 * smooth(7, 12, Y)
+    dirt = .30 + .09 * smooth(.2, 2.2, -cloud) + .03 * mist + .08 * smooth(6, 11, Y) + .16 * smooth(7, 12, Y)
     edge = np.exp(-(A / .030) ** 2)
     ends = smooth(TIP + .03, TIP - .05, Y)
     z += .013 * ends * np.exp(-((A + .012) / .024) ** 2)
@@ -123,7 +123,7 @@ def petal(t, kind, w=1536):
         on = on & (A > .02) & (np.abs(q) < .96 * end)
         k = np.sqrt(np.maximum(0, 1 - (q / np.maximum(end, .02) / .96) ** 2)) * on
         z += .15 * wide * k + .00012 * np.sin(TAU * X / .013) * on
-        p = np.where(on, .14 + .74 * smooth(.62, .98, k) * (1 - .45 * smooth(3, 10, Y)) + .06 * cloud, p)
+        p = np.where(on, .12 + .52 * smooth(.62, .98, k) * (1 - .45 * smooth(3, 10, Y)) + .06 * cloud, p)
         dirt = np.where(on, dirt * .6 + .7 * smooth(.55, .0, k), dirt)
     rng = np.random.default_rng(kind)
     for i, (cx, cy, r, s) in enumerate(low() + dishes(kind)):
@@ -138,9 +138,9 @@ def petal(t, kind, w=1536):
         on = smooth(r * 1.005, r * .985, d)
         tone = rng.normal(0, .05) - (.10 if rng.random() < .12 else 0)
         z[c] = z[c] * (1 - on) + on * (z[c].mean() + .004 + g + (dx * tilt[0] + dy * tilt[1]) * (s != 2))
-        p[c] = p[c] * (1 - on) + on * np.clip(q + tone + .03 * cloud[c] - .10 * smooth(5, 11, cy), 0, 1)
+        p[c] = p[c] * (1 - on) + on * np.clip(.90 * q + tone + .03 * cloud[c] - .10 * smooth(5, 11, cy), 0, 1)
         dirt[c] = dirt[c] * (1 - on) + (1 - on) * .75 * np.exp(-((d - r) / (.10 * r + .006)) ** 2) + on * .55 * smooth(.55, .1, q)
-    c, r, m = metal(np.clip(p, 0, 1), np.clip(dirt, 0, .92), mix(GROUND[kind], DULL, smooth(TIP - .3, H, Y)))
+    c, r, m = metal(np.clip(p, 0, 1), np.clip(dirt, 0, .92), .52 * mix(GROUND[kind], DULL, smooth(TIP - .3, H, Y)))
     save(ME, f"petal{kind}", c, r + .010 * mist, m, slope(z, px), (W, H), t)
 
 
@@ -281,12 +281,6 @@ def bands(t):
     on = np.maximum(on, ((X2 / .032).astype(int) % 2 == 0) * smooth(.0195, .0205, Y2) * smooth(.0470, .0460, Y2) * .85)
     cutin("horizon", W_, .34, on, t, polish=.74, seed=43)
 
-    groove = np.zeros_like(X)
-    for y, r, k in ((.014, .005, 1), (.030, .0022, .7), (.044, .0022, .7), (.116, .0022, .7), (.130, .0022, .7), (.146, .005, 1)):
-        groove = np.maximum(groove, k * np.exp(-((Y - y) / r) ** 2))
-    swell = .0065 * np.sqrt(np.maximum(0, 1 - ((Y - .080) / .030) ** 2))
-    cutin("lathe", W_, H_, .55 * groove, t, polish=.93, deep=.0040, extra=swell, seed=45)
-
     u = (X / .16) % 1 - .5
     v = (Y - .080) / .16
     a = np.hypot(u, v)
@@ -299,6 +293,35 @@ def bands(t):
     rim = np.exp(-((hole + .003) / .0016) ** 2) * .5
     on = np.maximum(rim, np.maximum(line(Y - .012, .0014), line(Y - .148, .0014)))
     cutin("pierced", W_, H_, on, t, polish=.88, seed=47, cut=smooth(.0008, -.0008, hole))
+
+
+def degrees(t):
+    """The broad bands of the great sphere: large figures of the degrees between eight-pointed stars, in relief on a darker ground."""
+    W_, H_, w = 1.28, .30, 2048
+    px = W_ / w
+    h = int(round(H_ / px))
+    X, Y = np.meshgrid((np.arange(w) + .5) * px, (np.arange(h) + .5) * px)
+    line = lambda d, r: smooth(r + px, r - px * .2, np.abs(d))
+    on = np.zeros_like(X)
+    for y, r in ((.016, .0024), (.062, .0014), (.238, .0014), (.284, .0024)):
+        on = np.maximum(on, line(Y - y, r))
+    for step, l, r in ((W_ / 30, .020, .0014), (W_ / 6, .036, .0022)):
+        d = (X / step + .5) % 1 - .5
+        on = np.maximum(on, line(d * step, r) * (Y < .284) * (Y > .284 - l))
+    on = np.maximum(on, ((X / (W_ / 30)).astype(int) % 2 == 0) * smooth(.0215, .0225, Y) * smooth(.0565, .0555, Y))
+    high = np.zeros_like(X)
+    for k, s in enumerate(("10", "20", "30")):
+        high = np.maximum(high, write(s, 190, w, h, int((k + .5) * w / 3), int(h - .150 / px)))
+        x = (X - k * W_ / 3 + W_ / 6) % W_ - W_ / 6
+        d, a = np.hypot(x, Y - .150), np.arctan2(x, Y - .150)
+        star = .068 * (.36 + .64 * (np.abs((a / TAU * 8) % 1 * 2 - 1)) ** 1.6)
+        high = np.maximum(high, np.maximum(smooth(.0012, -.0012, d - star), line(d - .076, .0016)))
+    field = smooth(.0632, .0645, Y) * smooth(.2368, .2355, Y)
+    cloud, mist = noise(h, w, px, .5, .06, 1.3, 61), noise(h, w, px, .08, .006, .9, 62)
+    p = np.clip(.88 - .62 * field * (1 - high) - .30 * on + .04 * cloud, 0, 1)
+    dirt = np.clip(.04 + .46 * field * (1 - high) + .86 * on * (1 - field) + .06 * smooth(1, 2, -cloud), 0, .92)
+    c, r, m = metal(p, dirt)
+    save(ME, "degrees", c, r + .008 * mist, m, slope(.0030 * high * field - .0016 * on * (1 - field), px), (W_, H_), t)
 
 
 def discs(t, n=1024, S=.6):
@@ -401,6 +424,6 @@ def fence(t, w=768):
 if __name__ == "__main__":
     t = table(ME)
     z = time.time()
-    for what in sys.argv[1:] or ["petal0", "petal1", "petal2", "petal3", "cap", "stone", "bands", "discs", "tiles", "fence"]:
+    for what in sys.argv[1:] or ["petal0", "petal1", "petal2", "petal3", "cap", "stone", "bands", "degrees", "discs", "tiles", "fence"]:
         petal(t, int(what[-1])) if what.startswith("petal") else globals()[what](t)
     print(round(time.time() - z, 1), "s")
