@@ -4,3 +4,22 @@
 - Works, sizes and licences: `design/works.json`. Places and sizes of the room: `design/plan.json`.
 - "Raised with the hammer from one sheet" is the plan's own name for this bell. The room is a picture of that craft at a giant's size. It does not claim that a vessel of this size was ever raised from one sheet.
 - Looked at for the blows (nothing of it is used in the room): "Coppersmiths in Guangzhou 20210920", Wikimedia Commons, CC BY 2.5, https://commons.wikimedia.org/wiki/File:Coppersmiths_in_Guangzhou_20210920.jpg. Hammered pots: dents in rows round the axis, one colour flowing over all of them, only the shine differs.
+
+## The works on the stands
+
+From `sources.json` in the archive `copper.zip` of the release `metal-works-1`. The credit is shown beside each work.
+
+- 55a10e60, Jagiellonian Globe (copper-2): Jagiellonian University Museum, Collegium Maius, MUJ-798-I. 3D model: Virtual Museums of Małopolska, CC BY 4.0. [Model](https://sketchfab.com/3d-models/55a10e6015af4447a66f34b272d4bf1a), [licence](https://creativecommons.org/licenses/by/4.0/). Changes: lighter, shine.
+- 88b3bd9c, Tinned copper basin (copper-4): Museum für Kunst und Gewerbe Hamburg, 1873.192. 3D model: Museum für Kunst und Gewerbe Hamburg, CC0 1.0. [Model](https://sketchfab.com/3d-models/88b3bd9c38cc474e8738916f237e4d96), [licence](https://creativecommons.org/publicdomain/zero/1.0/). Changes: lighter, size.
+- 396bb981, Vase (copper-5): Minneapolis Institute of Art, 2012.22.2. Gift of Ruth and Bruce Dayton. 3D model: Minneapolis Institute of Art, CC0 1.0. [Model](https://sketchfab.com/3d-models/396bb981dc4d47d080d5af127826d206), [licence](https://creativecommons.org/publicdomain/zero/1.0/). Changes: lighter, size, shine.
+- 46a7d32c, Two small vases ornamented with cranes in flight (copper-6): Manggha Museum of Japanese Art and Technology, MSITJM1142/1-2. 3D model: Virtual Museums of Małopolska, CC BY 4.0. [Model](https://sketchfab.com/3d-models/46a7d32cb6a646f6a780a2c585773608), [licence](https://creativecommons.org/licenses/by/4.0/). Changes: lighter, size.
+- 4393d15c, Percolator (copper-9): Pharmacy Museum, Jagiellonian University Medical College in Kraków, KGZ 3896. 3D model: Virtual Museums of Małopolska, CC0 1.0. [Model](https://sketchfab.com/3d-models/4393d15c3ae94fde890cf9a9cff77bcf), [licence](https://creativecommons.org/publicdomain/zero/1.0/). Changes: lighter, size, shine.
+
+Left out of the release, so stand-ins: 00263509, Krishna as a child, dancing (sacred, with an open question: catalogue and model page disagree on the metal); b6b1ea06, Copper coin of Kanishka I (open question on its origin); 42514874, Snuff Bottle with European Figures (size in doubt: the file is 7.0 cm high, the page says 7.4 cm (5 % apart)); 712d1e5c, Cauldron (size in doubt: scaled to 47 cm with the handles, its mouth is 53 cm wide, but the page says 66 cm; 47 cm is probably the height without handles, and the file about a fifth too small).
+
+## The label of the Krishna
+
+"Copper according to the museum's catalogue; bronze according to the page of the 3D model."
+
+- [The museum's record](https://cataleg.museuetnologic.bcn.cat/fitxa/comodats_meb/H499225/?lang=en), MEB CF 4668, opened 25 December 2026: "copper (metal)", 50 x 31 x 15 cm, 12th to 14th century, Tamil Nadu.
+- [The page of the 3D model](https://sketchfab.com/3d-models/002635095eb14f929d74333806ab47d2), Giravolt, CC BY 4.0, opened 25 December 2026: "A bronze sculpture of Krishna from Tamil Nadu", 13th to 14th century.

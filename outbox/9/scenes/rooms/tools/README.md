@@ -8,11 +8,12 @@ One copy for every room, kept by the maker of the Copper Bell. It comes from `sc
 
 `rooms/<room>/build.py` draws the shapes and skins, `rooms/<room>/job.json` says what is baked and drawn. `rooms/copper/` is a small whole example. `room` in the job is the folder's name and the id of the room. Import from the tools by name (`from hall import Hall`).
 
+- Loose pieces (rivets, punched holes, small dishes) leave the middle list in `H.finish(..., middle=[...], skip_middle=("heads", "holes"))`: names that begin so stay out of `middle.glb`; paint them in the relief picture of the wall that carries them. A piece added with `only="middle"` goes into `middle.glb` alone, for what relief cannot show (a glowing rivet as one flat face) or for a copy of the wall with another skin; give it the `chart` of the piece it stands for. Hidden outer shells (`only="far"`) stay out of the middle list; `only="near"` stays in it unless named in `skip_middle`.
 - `form.py` places from the plan, `solid.py`, `parts.py`, `hall.py` shapes (`Hall` is for bells), `kit.py` ornament as vectors, `paint.py` skins, `tiles.py` the common tiles (beat, forge, plan, rub, stain), `web.py` `room.glb`, `far.glb` and, with `middle=` rules, `middle.glb`.
 - `build.py` must leave `shapes/<room>/info.json` (centre, lights, lamps, works, tops), `room.web` and `next/*.glb` (all from `web.export`), `skins/<room>/table.json` and the pictures of the skins (from `paint.save`). `Hall.finish` writes the info.
 - `finish.py` is for bells. Any other room keeps its own `finish.py` in its folder, copying `next/` to `METAL_OUT/rooms/<room>/` and calling `web.room(...)`.
 - `outside.py` draws what is seen under the rim of a bell: clouds, the core, the crossings and the other bells. The workflow calls it for every bell; `"without": ["clouds"]` in the job leaves parts away.
-- Works are drawn as plain stand-ins of true size: the scans are not in git and GitHub's machines cannot read them.
+- Works: `works.py` takes the scans of your room from the release `metal-works-1` of this repository, if it is there (the archive `<room>.zip` with files `<id>.glb`; read as data only, nothing in it is run). What is missing or cannot be read is drawn as a plain stand-in of true size; the log says which. Those lines begin with `works:`.
 
 ## Drawing on GitHub
 

@@ -99,7 +99,7 @@ class Hall:
             n.m[k] = [{**m, "only": "far"} for m in n.m[k]]
         self.q.merge(n)
 
-    def channel(self, r, skin, name="channel", w=.11, y=.002, n=None):
+    def channel(self, r, skin, name="channel", w=.11, y=.006, n=None):
         P = self.O.line(r)
         k = 0
         for a in self.O.sides:
@@ -144,7 +144,7 @@ class Hall:
             d = float(np.linalg.norm(np.array(aim) - p))
             self.light(name, "SPOT", p, power * d * d, colour, size=.045 * k, to=aim, wide=wide, blend=blend)
 
-    def finish(self, spots, extra=None, near=(), far=(), dense=(), skip=(), export=False, turn=26, only=(), middle=None):
+    def finish(self, spots, extra=None, near=(), far=(), dense=(), skip=(), export=False, turn=26, only=(), middle=None, skip_middle=()):
         out = BELLS / "shapes" / self.me
         self.shut()
         self.q.save(out)
@@ -153,4 +153,4 @@ class Hall:
         (out / "info.json").write_text(json.dumps(info), encoding="utf-8")
         print(len(self.flames), "flames,", len(self.lights), "lights, works", [(w["spot"], w["id"], w["y"]) for w in spots])
         if export:
-            web.export(self.me, self.q, list(near), list(far), list(dense), skip_far=tuple(skip), turn=turn, middle=middle)
+            web.export(self.me, self.q, list(near), list(far), list(dense), skip_far=tuple(skip), turn=turn, middle=middle, skip_middle=tuple(skip_middle))
