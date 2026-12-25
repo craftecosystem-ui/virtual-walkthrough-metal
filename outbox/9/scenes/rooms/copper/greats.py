@@ -15,7 +15,7 @@ TIN = V(.93, .915, .885)
 DEEP = V(.80, .235, .145)
 
 
-def blows(a, s, r, S, R, w, seed, rim=.080, lean=.014, soft=26, lap=.32):
+def blows(a, s, r, S, R, w, seed, rim=.080, lean=.014, soft=26, lap=.32, even=1.0):
     """Courses of round, shallow blows; none lies in line with those of the course before. `w` is their width, `R` the radius along the way `S`."""
     i0 = np.floor(s / w)
     sa, sb, total, best, second = (np.zeros(a.shape, np.float32) for _ in range(5))
@@ -27,8 +27,8 @@ def blows(a, s, r, S, R, w, seed, rim=.080, lean=.014, soft=26, lap=.32):
         for dj in (-1, 0, 1):
             j = np.floor(x) + dj
             k = np.mod(j, n)
-            dx = (x - j - .5 - (dice(i, k, seed + 1) - .5) * .36) / n * TAU * r
-            dy = s - mid - (dice(i, k, seed + 2) - .5) * .26 * w
+            dx = (x - j - .5 - (dice(i, k, seed + 1) - .5) * .36 * even) / n * TAU * r
+            dy = s - mid - (dice(i, k, seed + 2) - .5) * .26 * even * w
             d2 = (dx * dx + dy * dy) / (w * w) / (1 - lap / 2 + lap * dice(i, k, seed + 7)) ** 2
             on = np.exp(-soft * d2 + 2 * dice(i, k, seed + 3)).astype(np.float32)
             h = 2 * rim * (.8 + .4 * dice(i, k, seed + 4)) / w
@@ -78,14 +78,14 @@ class Look:
 def dish_in(a, s, r, S, R, X, Y, big, mid, fine):
     """Dark from the fire, with the smith's circles scribed bright into it; round it a planished rim with a divided ring."""
     end = S[-1]
-    sa, sb, edge = blows(a, s, r, S, R, .110, 300, .085, .014, 16)
+    sa, sb, edge = blows(a, s, r, S, R, .070, 300, .095, .010, 30, .14, .5)
     c = mix(mix(V(.030, .018, .018), V(.055, .026, .034), smooth(.3, .75, big)), V(.075, .032, .020), smooth(.6, .9, mid) * .6)
     warm = 1 - smooth(.30, .93, s + .10 * (big - .5))      # paler to the middle, so that the works stand out before it
     c = mix(c, mix(V(.25, .085, .052), V(.33, .125, .078), mid), warm * .9)
     k = Look(c * (.85 + .3 * fine)[..., None], .36 + .10 * mid, .55 + .25 * warm, sa * .6, sb * .6)
-    k.lay(1 - smooth(.209, .215, s), mix(FRESH, ROSE, mid * .6) * .34, .30 + .05 * mid, 1.0, .8)
+    k.lay(1 - smooth(.209, .215, s), mix(FRESH, ROSE, mid * .6) * V(.17, .125, .105), .36 + .05 * mid, 1.0, .8)
     bright = smooth(end - .400, end - .394, s)
-    k.lay(bright, mix(FRESH, ROSE, mid * .7) * V(.74, .64, .58), .24 + .04 * edge, 1.0, 1.0)
+    k.lay(bright, mix(FRESH, ROSE, mid * .7) * V(.50, .36, .30), .24 + .04 * edge, 1.0, 1.0)
     # scribed lines: narrow furrows cut through the scale; only where a side of the furrow meets the light do they shine
     w0 = .0030
     line, la, lb = (np.zeros(s.shape, np.float32) for _ in range(3))
@@ -123,7 +123,7 @@ def dish_in(a, s, r, S, R, X, Y, big, mid, fine):
 def bowl_in(a, s, r, S, R, X, Y, big, mid, fine):
     """The colours of the fire, from the violet bottom to the rose rim; the uppermost courses are fresh."""
     end = S[-1]
-    sa, sb, edge = blows(a, s, r, S, R, .100, 400, .090)
+    sa, sb, edge = blows(a, s, r, S, R, .056, 400, .095, .010, 44, .14, .45)
     way = (end - s) * 1.12 + .24 * (big - .5) + .07 * (mid - .5)
     c = mix(FRESH, ROSE, smooth(.40, .60, way))
     c = mix(c, SALMON, smooth(.55, .95, way))

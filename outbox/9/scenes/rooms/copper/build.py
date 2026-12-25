@@ -88,8 +88,14 @@ def foot():
     H.channel(r, "trough")
     for i in range(n):
         a = (i + .5) * TAU / n
-        H.light("foot", "AREA", H.at(a, r, .02), 3, (1, .93, .84), size=(TAU * r / n, .16), to=H.at(a, 11.25, 3.4), spread=150)
+        H.light("foot", "AREA", H.at(a, r, .02), 1.6, (1, .80, .60), size=(TAU * r / n, .16), to=H.at(a, 11.25, 3.4), spread=150)
     rail(q, F, O, F.floor_r - .16, "fence", "ring", "stand", 1.45, posts_n=10)
+
+
+def path():
+    """One quiet strip of light on the floor, from the first door to the vessel in the middle."""
+    a = math.radians(66) - H.az
+    H.light("path", "AREA", H.at(a, 6.0, 4.6), 10, (1, .86, .70), size=(.45, 7.0), to=H.at(a, 5.7, 0), spread=34)
 
 
 def steps():
@@ -104,7 +110,7 @@ def steps():
         p = curve(p, 7)
         at = (C[0], h, C[2])
         if k:
-            turned(q, "steps", ("stand", "standb", "standc", "ring")[k], p, at, 48)
+            turned(q, "steps", ("stand", "standb", "standc", "ring")[k], p, at, 48, scale=.30)
         else:
             top(q, "steps", "standb", .70, .004, at, n=72, up=-1, rings=3)
             turned(q, "steps", "ring", curve([(.69, .003), (.71, .006), (.72, .016)], 3), at, 72)
@@ -181,8 +187,8 @@ def making():
         top(q, "bowls", "lampglow", .062, .022, p_, n=16)
         H.light("making", "SPOT", p_ + [0, .08, 0], 22, (1, .95, .88), size=.20, to=(C[0], 1.45, C[2]), wide=70, blend=.8)
     for world in F.entrances():                           # from the side of each door, before the vessel
-        H.light("sheet", "SPOT", H.at(math.radians(world) - H.az, 2.3, 4.6), 250, (1, .95, .88), size=.08, to=(C[0], 1.5, C[2]), wide=30, blend=.8)
-    H.light("sheet", "SPOT", (C[0], 4.95, C[2]), 210, (1, .95, .88), size=.10, to=(C[0], 1.2, C[2]), wide=26, blend=.8)
+        H.light("sheet", "SPOT", H.at(math.radians(world) - H.az, 2.3, 4.6), 140, (1, .95, .88), size=.08, to=(C[0], 1.5, C[2]), wide=30, blend=.8)
+    H.light("sheet", "SPOT", (C[0], 4.95, C[2]), 120, (1, .95, .88), size=.10, to=(C[0], 1.2, C[2]), wide=26, blend=.8)
 
 
 if __name__ == "__main__":
@@ -194,6 +200,7 @@ if __name__ == "__main__":
     H.lip("ring", "ring")
     lamps()
     foot()
+    path()
     steps()
     bands()
     making()

@@ -14,7 +14,7 @@ SHAPE = {DISH: (1.45, .42, 3.0, 12, 1.86), BOWL: (1.55, 1.15, 2.3, 14, 1.92)}
 POT_OUT = [(.56, .24), (.66, .27), (.96, .56), (1.20, 1.00), (1.30, 1.50), (1.22, 2.00), (.98, 2.44), (.66, 2.76), (.51, 2.94), (.48, 3.06), (.55, 3.20), (.70, 3.32), (.76, 3.36)]
 WINDOW = (.78, .74, 1.52)
 ROLL = .95
-LAMP = {2: 5.6, 3: 2.0, 4: 7, 5: 2.2, 6: 4.4, 7: 4.4, 8: 14, 9: 9, 10: 4.2, 11: 2.6, 12: 2.2}
+LAMP = {2: 5.6, 3: 2.0, 4: 7, 5: 2.2, 6: 4.4, 7: 4.4, 8: 14, 9: 9, 10: 4.2, 11: 2.6, 12: 4.0}
 SIDE = {DISH: 1.7, BOWL: 3.4, POT: 1.6}
 WARM = (1, .96, .90)
 
@@ -262,7 +262,7 @@ def lamp(p, aim, n, stem=None):
     spun(q, "arms", "wire", curve([(.012, -.085), (.030, -.075), (.040, -.035), (.050, 0)], 3), p, d, 16)
     spun(q, "arms", "lampglow", [(.044, -.006), (0, -.004)], p, d, 14)
     s = float(np.linalg.norm(np.asarray(aim) - p))
-    H.light("work", "SPOT", p + d * .03, LAMP[n] * s * s / .12, WARM, size=.02, to=aim, wide={9: 30, 2: 44, 3: 34, 7: 30, 11: 36, 12: 40}.get(n, 21), blend=.9)
+    H.light("work", "SPOT", p + d * .03, LAMP[n] * s * s / .12, WARM, size=.02, to=aim, wide={9: 30, 2: 44, 3: 34, 7: 30, 11: 36, 12: 24}.get(n, 21), blend=.9)
 
 
 def hold(b, p, u, w, y, r, low=False):
@@ -277,6 +277,17 @@ def hold(b, p, u, w, y, r, low=False):
         y0 = y - .30
         a = at(math.copysign(math.sqrt(R(y0) ** 2 - .60 ** 2) - .025, u), -.60, y0)
     strap(a, p - UP * .045, *((out,) if b == POT else (side,)))
+
+
+def hang(b, x, aim, n):
+    """A lamp on a wire from the upper rim, x to the side of its middle."""
+    _, out, side = frame(b)
+    o, _, v, _ = axes(b)
+    R = SHAPE[b][0]
+    f = math.asin(np.clip(x / R, -1, 1))
+    root = o + R * (math.cos(f) * v + math.sin(f) * side)
+    tip = root - out * 1.05 - UP * .22                     # well before the works, so that their fronts are lit
+    lamp(tip, aim, n, way([root, root - out * .35 + UP * .11, root - out * .82 + UP * .02, tip - unit(aim - tip) * .08], 6))
 
 
 def works_of(b):
@@ -317,19 +328,17 @@ def works_of(b):
             if n == 12:
                 cradle(m, side, k, .0036)
             larges.append(dict(spot=n, scale=k, x=float(m[0]), y=float(m[1]), z=float(m[2]), turn=-BACK[b], large=True, size=[float(x) for x in big], **as_it_stands(pose, shift)))
-            aim = aim * .45 + (m + UP * big[1] * .5) * .55
+            if n != 12:                                   # the mirror itself has its lamp for itself; the enlargement stands far off, under the globe
+                aim = aim * .45 + (m + UP * big[1] * .5) * .55
+        if n == 12:
+            hang(b, .35, m + UP * big[1] * .5, n)
         if b == POT:
             wx, wy, wc = WINDOW
             f = {5: -.62, 6: 0, 11: .62}[n]
             Y, X = wc + wy * math.cos(f) + .03, wx * math.sin(f)
             lamp(at(X, -math.sqrt(np.interp(Y, *np.array(POT_OUT).T[::-1]) ** 2 - X * X) + .09, Y), aim, n)
         else:
-            o, ax, v, _ = axes(b)
-            R = SHAPE[b][0]
-            f = math.asin(np.clip((.25 if n == 8 else u * .80) / R, -1, 1))  # the cauldron stands beside the second lamp: its own comes from the other side
-            root = o + R * (math.cos(f) * v + math.sin(f) * side)
-            tip = root - out * 1.05 - UP * .22             # well before the works, so that their fronts are lit
-            lamp(tip, aim, n, way([root, root - out * .35 + UP * .11, root - out * .82 + UP * .02, tip - unit(aim - tip) * .08], 6))
+            hang(b, .25 if n == 8 else u * .80, aim, n)    # the cauldron stands beside the second lamp: its own comes from the other side
     return placed, larges
 
 
@@ -406,7 +415,7 @@ def light(b, power):
     at, out, side = frame(b)
     H.light("sheet", "SPOT", (C[0], 4.95, C[2]), power, (1, .97, .92), size=.10, to=at(0, .3, 2.35 if b == POT else 1.75), wide=44, blend=.7)
     for e in (-1, 1):
-        p = at(e * 1.5, 2.9, 0)
+        p = at(e * .95, 2.15, 0) if b == DISH else at(e * 1.5, 2.9, 0)   # behind the dish one enters: nothing in the way
         turned(q, "bowls", "ring", curve([(.03, 0), (.075, .015), (.10, .05), (.094, .052), (.07, .020), (0, .014)], 3), p, 20)
         top(q, "bowls", "lampglow", .062, .022, p, n=14)
         H.light("back", "SPOT", p + [0, .08, 0], 70, (1, .92, .82), size=.05, to=at(0, .7, 1.7), wide=62, blend=.9)

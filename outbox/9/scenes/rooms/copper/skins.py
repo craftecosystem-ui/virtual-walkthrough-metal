@@ -21,7 +21,7 @@ MIDDLE = 2.12
 LIP = .62
 # burnished bands, metres along the wall from the lip; the hammered fields lie between them, each from another fire
 BANDS = (BELT, (5.90, 6.40), (9.60, 10.10), (13.60, 14.10), (16.70, 17.10))
-FIELDS = ((V(.60, .27, .175), .27), (V(.27, .092, .050), .33), (V(.50, .180, .095), .29), (V(.190, .068, .052), .32), (V(.105, .042, .032), .36), (V(.50, .48, .45), .32))
+FIELDS = ((V(.36, .150, .090), .28), (V(.215, .083, .046), .31), (V(.50, .180, .095), .29), (V(.190, .068, .052), .32), (V(.105, .042, .032), .36), (V(.50, .48, .45), .32))
 GROOVES = (.050, .009), (LIP, .009), (CENTRE - .03, .009)
 ROWS = (1.56, 1.63, 2.61, 2.68)
 QM = float(F.q(F.y_of_s(MIDDLE))) * F.ref
@@ -70,12 +70,13 @@ def rounds(a, s, r, m, parts, seed):
     S, W, U = courses(m)
     i0, piece = np.floor(np.interp(s, S, U)), TAU / parts
     sa, sb, line, total, best, second = (np.zeros(a.shape, np.float32) for _ in range(6))
+    long = m.get("long", 1)                                # how much longer a blow is along its course than across
     for di in (-1, 0, 1):
         i = i0 + di
         mid = np.interp(i + .5, U, S)
         w = np.interp(mid, S, W)
         rr = np.maximum(np.interp(mid, F.S, F.Rr), .05)
-        n = np.maximum(np.round(piece * rr / w), 1)
+        n = np.maximum(np.round(piece * rr / (w * long)), 1)
         x = a / piece * n - .382 * i                       # never half: two courses on would lie in one line again, and read as ribs
         turn = np.floor(np.mod(mid * TURN / ROW / piece, 1) * n)
         for dj in (-1, 0, 1):
@@ -84,12 +85,12 @@ def rounds(a, s, r, m, parts, seed):
             loose = m.get("free", 1)
             dx = (x - j - .5 - (dice(i, k, seed + 1) - .5) * .14 * loose) / n * piece * np.maximum(r, .05)
             dy = s - mid - (dice(i, k, seed + 2) - .5) * .10 * loose * w
-            d2 = (dx * dx + dy * dy) / (w * w)
+            d2 = (dx * dx / long ** 2 + dy * dy) / (w * w)
             if loose > 1:                                 # each blow has a width of its own, so that they meet in arcs
                 d2 = d2 / (.84 + .32 * dice(i, k, seed + 7)) ** 2
             on = np.exp(-m["soft"] * d2 + (1.0 if loose == 1 else 2.0) * dice(i, k, seed + 3)).astype(np.float32)
             h = 2 * m["rim"] * (.85 + .30 * dice(i, k, seed + 4)) / w
-            sa += on * (dx * h + (dice(i, k, seed + 5) - .5) * 2 * m["lean"])
+            sa += on * (dx * h / long ** 2 + (dice(i, k, seed + 5) - .5) * 2 * m["lean"])
             sb += on * (dy * h + (dice(i, k, seed + 6) - .5) * 2 * m["lean"])
             line += on * (k == turn) * (loose == 1)
             total += on
@@ -107,9 +108,12 @@ def dots(a, s, r, at, step=.050, size=.017):
     return dx / size * .42 * on, dy / size * .42 * on, on
 
 
+LONG = dict(rim=.115, lean=.012, soft=34, small=.150, large=.235, long=2.8, free=1.6)   # long, shallow courses of the fields
+
+
 def sheet(a, s, r, m, f):
     above = bool((s > (BELT[0] + BELT[1]) / 2).any())
-    sa, sb, _, edge = rounds(a, s, r, MARKS, 4 if above else 8, 20)
+    sa, sb, _, edge = rounds(a, s, r, LONG, 4 if above else 8, 20)
     c, rough = np.broadcast_to(FIELDS[0][0], (*s.shape, 3)), np.full(s.shape, FIELDS[0][1], np.float32)
     band = np.zeros(s.shape, np.float32)
     for (lo, hi), (colour, dull) in zip(BANDS, FIELDS[1:]):
@@ -117,9 +121,11 @@ def sheet(a, s, r, m, f):
         c, rough = mix(c, colour, k), rough + (dull - rough) * k
         band = np.maximum(band, smooth(lo - .01, lo + .02, s) * (1 - smooth(hi - .02, hi + .01, s)))
     c = c * (.90 + .20 * m[..., 1])[..., None]
-    c = mix(c, c * .6, edge * .16)
+    up = np.where(s < BELT[0], (s - LIP) / (BELT[0] - LIP), (s - BELT[1]) / (BANDS[1][0] - BELT[1]))
+    near = 1 - smooth(.05, .75, up)                       # strong over the hem, a breath higher up
+    c = mix(c, c * .55, edge * (.10 + .22 * near))
     rough = rough + .025 * f[..., 0]
-    calm = 1 - .5 * smooth(BELT[1], BELT[1] + .4, s)       # above the belt the blows are only a breath
+    calm = .22 + .78 * near
     sa, sb = sa * calm, sb * calm
     first = smooth(CENTRE - .04, CENTRE + .02, s)
     bright = np.maximum(band, first)
@@ -243,7 +249,7 @@ def small(t):
     edge = np.stack(np.gradient(np.minimum(hole, .006), px)[::-1], -1) * .5
     save("copper", "fence", mix(V(.62, .32, .22), V(.18, .085, .06), smooth(.3, .9, m[..., 1])), .28 + .12 * m[..., 0], 1, edge + A.slope("rub", .4, .6), (.40, .80), t, cut=smooth(0, .0012, hole))
     flat("copper", "lampglow", (1, .7, .4), t, glow=(12, 8, 4.4))
-    flat("copper", "trough", (1, .8, .6), t, glow=(3.0, 2.5, 2.0))
+    flat("copper", "trough", (1, .8, .6), t, glow=(1.6, 1.02, .56))
 
 
 def blows(a, s, r, S, R, pitch, last, seed):
