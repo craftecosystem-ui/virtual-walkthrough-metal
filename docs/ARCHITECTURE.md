@@ -1,0 +1,99 @@
+# Architecture
+
+The museum is made in three steps that meet only in files: the **plan** says where everything is, the **rooms** give it
+shape and light, and the **museum** lets a visitor walk through it. This repository holds the first two.
+
+```mermaid
+%%{init: {"theme":"base","fontFamily":"Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif","themeVariables":{"fontSize":"15px","primaryColor":"#F2E9FE","primaryTextColor":"#1E1B2E","primaryBorderColor":"#9148D2","secondaryColor":"#FAEECD","secondaryTextColor":"#1E1B2E","secondaryBorderColor":"#CD9200","tertiaryColor":"#F3F1FA","tertiaryTextColor":"#1E1B2E","tertiaryBorderColor":"#A7A3BC","mainBkg":"#F2E9FE","nodeBorder":"#9148D2","nodeTextColor":"#1E1B2E","lineColor":"#AA69E9","textColor":"#857F9E","edgeLabelBackground":"#F9F5FF","clusterBkg":"#F9F5FF","clusterBorder":"#D6B6FB","titleColor":"#762CB1"}}}%%
+flowchart LR
+  PM["plan.mjs<br/>the building"] -->|export.mjs| PJ["plan.json<br/>every curve as points"]
+  PM --> CH["check.mjs<br/>tests"]
+  PM --> SH["section, sheets, map<br/>drawings"]
+  WJ["works.json<br/>the works"] --> RM
+  PJ --> RM["Rooms<br/>shapes, skins"]
+  RM --> BK["Bake and check"]
+  BK --> RL[("metal-baked")]
+  RL --> MU["The museum<br/>in work"]
+  PJ --> MU
+  WS[("metal-works")] --> BK
+  WS --> MU
+  classDef accent fill:#762CB1,stroke:#5F1C93,color:#FFFFFF
+  classDef gold fill:#FAEECD,stroke:#CD9200,color:#1E1B2E
+  class PM accent
+  class RL,WS gold
+```
+
+## The plan
+
+[`plan.mjs`](../outbox/9/design/plan.mjs) is the only place where the building is written down: floors, bells, rings, ramps,
+stairs, doors, stands, and the walk. `export.mjs` turns it into `plan.json`, in which every curve is a row of points. All
+others read `plan.json`; nobody keeps a second list of measures.
+
+> [!WARNING]
+> `check.mjs` reads `plan.mjs`. A place changed only in `plan.json` is neither tested nor safe: the next export removes it.
+
+Lengths are metres, x to the east, y up, z to the south, with the axis of the great bell at 0, 0. The mouth of the bell
+is at height 0.
+
+What `check.mjs` tests:
+
+| Rule | Limit |
+|---|---|
+| Every space is reached on foot, and none is a dead end | without the gong |
+| Slope of the ways in the wall | at most 12.5 %, except the last steps to the crown |
+| From the walk to the edge of a stand | at least 0.35 m |
+| Between the edges of two stands | at least 1.2 m; closer only if both lie on one shelf (`on`) |
+| Above a sacred work | nobody walks there |
+| The outer rings | never touch the building, also while they turn |
+| Works in one view on a ring | at most 14 |
+
+## The spaces
+
+```mermaid
+%%{init: {"theme":"base","fontFamily":"Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif","themeVariables":{"fontSize":"15px","primaryColor":"#F2E9FE","primaryTextColor":"#1E1B2E","primaryBorderColor":"#9148D2","secondaryColor":"#FAEECD","secondaryTextColor":"#1E1B2E","secondaryBorderColor":"#CD9200","tertiaryColor":"#F3F1FA","tertiaryTextColor":"#1E1B2E","tertiaryBorderColor":"#A7A3BC","mainBkg":"#F2E9FE","nodeBorder":"#9148D2","nodeTextColor":"#1E1B2E","lineColor":"#AA69E9","textColor":"#857F9E","edgeLabelBackground":"#F9F5FF","clusterBkg":"#F9F5FF","clusterBorder":"#D6B6FB","titleColor":"#762CB1"}}}%%
+flowchart TD
+  AR(["Arrival<br/>a round in the clouds"]) --> CN["The Chain"]
+  CN --> CY["The Cymbals<br/>gate"]
+  CY -->|two stairs| LP["The lip<br/>bazaar, carillon"]
+  CY --> RO["The Round"]
+  RO --- BE["Eight bells<br/>one after another"]
+  RO -->|down| FI["The Fire"]
+  RO -->|gong, or ways in the wall| RI["Seven rings<br/>House to Lamp"]
+  RI -->|bridges from Market| LP
+  RI --> CR["The Dancer"]
+  classDef accent fill:#762CB1,stroke:#5F1C93,color:#FFFFFF
+  class RO accent
+```
+
+The two ways inside the wall wind round each other, one for going up and one for going down. The gong joins the same
+floors in the open shaft. A ring's gates open only while the gong stands there, so one never sees two rings at once. That
+also keeps the number of triangles in view small.
+
+## The rooms
+
+A room is a folder in [`outbox/9/scenes/rooms`](../outbox/9/scenes/rooms). Its scripts import the shared
+[`tools`](../outbox/9/scenes/rooms/tools/README.md) and hand over the same few files for every room:
+
+| File | What it holds |
+|---|---|
+| `room.glb` | the shapes as seen from inside, one mesh for each skin |
+| `middle.glb`, `far.glb` | simpler shapes for the middle distance and for neighbours |
+| `light.npy` | the baked light, without colour |
+| `cap-1.npy`, `cap-2.npy` | panoramas: what the metal of the room mirrors |
+| `room.json` | skins, places and turns of the works, lamps, what moves, where furniture stands |
+
+The form is described in [`ROOMS.md`](../outbox/9/design/ROOMS.md), its newer keys in the tools' README.
+
+**How metal gets its look.** Nothing is traced while a visitor walks. Metal mirrors a stored panorama, placed right by a
+simple outline of the room; the stored light says how bright it is there; and the lamps of the scene are given along as a
+list, so that polished metal shows their highlights.
+
+## The releases
+
+| Release | Holds | Named |
+|---|---|---|
+| `metal-baked` | finished rooms and their skins | `<room>-<commit>.zip`, `<room>-<commit>-skins.zip` |
+| `metal-works-1`, `metal-works-2` | scans of the works, made light for the web | `<room>.zip`, `<room>-2.zip` and so on |
+
+Each archive has its SHA-256 beside it. A bake is never replaced; a new one gets a new name, and a bake that is out of
+date is taken out. The `card.md` of a room names the valid one.
