@@ -439,7 +439,7 @@ def thread(s, L):
         turned(s, "threadmould", "clay", [(.05, .50), (.075, .56), (.07, .64), (.03, .70), (.036, .73), (.02, .73)], (-.20 + .2 * i, 0, F - .22 - .05 * (i % 2)), 10)
     for i, x in enumerate((-1.45, -1.30, 1.36, 1.52)):
         turned(s, "threadmould", "clay", [(.07, 0), (.10, .08), (.09, .19), (.04, .27), (.05, .31), (.03, .31)], (x, 0, z + .75 + .2 * (i % 2)), 12)
-    for i, (x, z, h) in enumerate(((-.31, -.16, .30), (-.10, -.13, .24), (.10, -.30, .42), (.30, -.17, .34), (-.21, -.36, .46), (.02, -.09, .15))):
+    for i, (x, z, h) in enumerate(((-.31, -.16, .30), (-.10, -.13, .24), (.10, -.30, .42), (.30, -.17, .34), (-.21, -.36, .46), (.02, -.09, .20))):
         lick(s, "oven", x, .47, F + z, .17, h, i)
     L.append(("inner", (0, .74, F - .07), 5))
     L.append(("oven", (0, .85, F + .12), .8))
@@ -561,6 +561,7 @@ def wire(s, L):
         grid(s, "muffle", "brickb", P, np.broadcast_to([0., 0, 1], P.shape), P[..., :2])
     P = np.array([[(a, b, F) for a, b in m], [(a, b, F - .6) for a, b in m]])
     nn = np.column_stack([unit(np.array([0, .7]) - m), 0 * m[:, 0]])
+    l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(m, axis=0), axis=1))]
     grid(s, "muffle", "slagged", P, np.stack([nn, nn]), np.stack([np.stack([l, 0 * l], 1), np.stack([l, 0 * l + .6], 1)]))
     plane(s, "muffle", "ember", (-.4, .63, F), (.8, 0, 0), (0, .04, -.55))
     mouth(s, "muffle", (-.42, .61, F - .56), (.84, 0, 0), (0, .42, 0))

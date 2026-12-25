@@ -142,7 +142,7 @@ def runner(q):
     """The metal's way: from the tapping hole to the pit, round its north side, out to the bell mould."""
     h, r = RUN["half"], RUN["r"]
     a, b = RUN["start"], RUN["end"]
-    deep, melt = -.34, -.135
+    deep, melt = -.34, -.052  # the metal runs close under the bars
     az = np.linspace(a, b, 47)
     grid(q, "melt", "molten", np.stack([polar(az, r + h, melt), polar(az, r - h, melt)]), np.broadcast_to([0., 1, 0], (2, 47, 3)), np.stack([np.repeat((np.radians(az) * r)[None], 2, 0), np.repeat(np.array([[0.], [2 * h]]), 47, 1)], -1))
     for s in (-1, 1):
@@ -423,7 +423,7 @@ def mouth(s, name, a, u, v):
     """The picture of coals and flame, whole, in the back of a mouth."""
     a, u, v = (np.asarray(x, float) for x in (a, u, v))
     P = np.array([[a, a + u], [a + v, a + u + v]])
-    grid(s, name, "flames", P, np.broadcast_to(unit(np.cross(u, v)), P.shape), np.array([[(.004, .004), (.996, .004)], [(.004, .996), (.996, .996)]]))
+    grid(s, name, "flames", P, np.broadcast_to(unit(np.cross(u, v)), P.shape), np.array([[(.004, .004), (.996, .004)], [(.004, .996), (.996, .996)]]) * MOUTH)
 
 
 def lick(s, name, x, y, z, w, h, k):
@@ -431,7 +431,7 @@ def lick(s, name, x, y, z, w, h, k):
     P = np.array([[(x - w / 2, y, z), (x + w / 2, y, z)], [(x - w / 2, y + h, z - .02), (x + w / 2, y + h, z - .02)]])
     k = k % 4
     a, b = (k / 4 + .004, (k + 1) / 4 - .004)
-    grid(s, name, "licks", P, np.broadcast_to([0., 0, 1], P.shape), np.array([[(a, .004), (b, .004)], [(a, .996), (b, .996)]]))
+    grid(s, name, "licks", P, np.broadcast_to([0., 0, 1], P.shape), np.array([[(a, .004), (b, .004)], [(a, .996), (b, .996)]]) * LICK)
 
 
 def furnace(q, glow):
@@ -466,8 +466,8 @@ def furnace(q, glow):
     for i in range(26):
         H.lump((H.rng.uniform(1.10, 2.1), 2.08 + H.rng.uniform(0, .05), -H.rng.uniform(.12, .52)), H.rng.uniform(.6, 1.2) * np.array([.085, .055, .075]), .3)
     H.give(s, "coals", "charcoal")
-    for i, (x, z, h) in enumerate(((1.22, -.44, .62), (1.45, -.28, .48), (1.70, -.40, .70), (1.93, -.22, .42), (2.05, -.46, .55))):
-        lick(s, "fire", x, 2.09, z, .30, h, i)
+    for i, (x, z, h) in enumerate(((1.22, -.44, .62), (1.45, -.28, .48), (1.70, -.40, .62), (1.93, -.22, .42), (2.05, -.46, .55))):
+        lick(s, "fire", x, 2.09, z, .28, h, i)
     arched(s, "furnace", "brickb", Flat(-.18), -w + .12, w - .12, 3.36, FURNACE["high"])
     for k in (-1, 1):
         plane(s, "furnace", "brickb", (k * (w if k < 0 else w), 0, 0 if k > 0 else -1.2), (0, 0, -1.2 * k), (0, FURNACE["high"], 0))
@@ -501,7 +501,7 @@ def furnace(q, glow):
     for k in (-1, 1):
         P = np.array([[(tap + k * .22, 0.10, -.8), (tap + k * .24, .10, .05)], [(tap + k * .16, -.10, -.8), (tap + k * .2, -.14, .05)]], float)
         grid(s, "furnace", "slagged", P, np.broadcast_to(unit(np.array([-k, .5, 0.])), P.shape), np.array([[(0, 0), (.85, 0)], [(0, .2), (.85, .2)]]))
-    P = np.array([[(tap - .17, .02, -.92), (tap + .17, .02, -.92)], [(tap - .2, -.135, .06), (tap + .2, -.135, .06)]], float)
+    P = np.array([[(tap - .17, .02, -.92), (tap + .17, .02, -.92)], [(tap - .2, -.052, .06), (tap + .2, -.052, .06)]], float)
     grid(s, "melt", "molten", P, np.broadcast_to(unit(np.array([0, 1, .15])), P.shape), np.array([[(0, 0), (.36, 0)], [(0, 1), (.4, 1)]]))
     H = Heap(21)
     for i in range(46):

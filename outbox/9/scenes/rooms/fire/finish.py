@@ -47,7 +47,7 @@ def main():
     web.room(ME, {k: v for k, v in table.items() if k in names}, caps, hull, lamps,
              covers=["fire-hall-north", "fire-hall-south", "fire-east", "fire-west"],
              stands={k: {"top": round(v, 3)} for k, v in info["tops"].items()},
-             beams=beams([l for l in info["lights"] if l["name"] not in SHOWN]), open=True, known=NOTES)
+             beams=beams([l for l in info["lights"] if l["name"] not in SHOWN]), open=True, blocked=blocked(), known=NOTES)
     mb = lambda g: round(sum(f.stat().st_size for f in to.glob(g)) / 1e6, 1)
     print("MB: shapes", mb("room.glb"), "far", mb("far.glb"), "skins as PNG", mb("*.png"), "light", mb("light.npy"), "captures", mb("cap-*.npy"))
     print("room.json", len(lamps), "lamps", len([l for l in info["lights"] if l["name"] not in SHOWN]), "beams", sorted(names - set(table)), "without pictures")

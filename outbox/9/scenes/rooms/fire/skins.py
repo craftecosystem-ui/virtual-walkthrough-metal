@@ -6,7 +6,7 @@ from PIL import Image
 from scipy.ndimage import distance_transform_edt, gaussian_filter
 from scipy.spatial import cKDTree
 
-import layout  # noqa: F401
+from layout import LICK, MOUTH
 from paint import F0, ROOMS, V, flat, mix, save, smooth
 from tiles import cloud, dents
 
@@ -317,7 +317,7 @@ def flames(t, n=1024):
     core = np.exp(-(((x - .46) / .10) ** 2 + ((y - bed - .05) / .06) ** 2))
     hot = np.clip(hc * coal * .55 + fl * .50 * (1 - .8 * coal) + .40 * core * (.5 + .5 * lick) + .006, 0, 1)
     dark = mix(V(.012, .010, .009), V(.004, .004, .004), smooth(.2, .9, y))
-    save(ME, "flames", mix(dark, cc * .6, coal), 1.0, 0, np.zeros((n, n, 2), np.float32), 1.0, t, glow=(hot ** 1.25, V(1.0, .33, .05) * 5))
+    save(ME, "flames", mix(dark, cc * .6, coal), 1.0, 0, np.zeros((n, n, 2), np.float32), MOUTH, t, glow=(hot ** 1.25, V(1.0, .33, .05) * 5))
 
 
 def licks(t, n=1024):
@@ -340,7 +340,7 @@ def licks(t, n=1024):
     glow = np.clip(smooth(0, 1.15, e) * (.35 + .65 * g) * (1.08 - .70 * v), 0, 1)
     # flame is no sheet: it lets through what stands behind it. In the engine it is added to the picture ("blend"); where only a cut-out can be drawn, a fine grain does it
     see = np.clip(1.25 * glow ** .8, 0, .88) > np.random.default_rng(232).random((n, n))
-    save(ME, "licks", np.zeros((n, n, 3), np.float32) + V(.004, .003, .002), 1.0, 0, np.zeros((n, n, 2), np.float32), 1.0, t, glow=(glow, V(1.0, .31, .035) * 3.2), cut=see.astype(np.float32), blend="add")
+    save(ME, "licks", np.zeros((n, n, 3), np.float32) + V(.004, .003, .002), 1.0, 0, np.zeros((n, n, 2), np.float32), LICK, t, glow=(glow, V(1.0, .31, .035) * 3.2), cut=see.astype(np.float32), blend="add")
 
 
 def lining(t, n=2048, tile=2.4):

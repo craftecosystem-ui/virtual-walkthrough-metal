@@ -11,6 +11,48 @@ Y0 = layout.F
 
 
 turned_ = turned
+LEVEL = ("castiron", "handiron", "castplate", "blackiron", "ironpipe", "copper", "silver", "steel", "worn", "rolled")
+
+
+def ease(q, but=("flames", "licks", "melt"), most=1.85, small=("bellows", "machinefit", "drum")):
+    """No face carries its picture pulled long or out of scale: the pull of such a face is drawn in, its direction and its middle stay. Only for pieces that are no grids and for the `small` ones, which then stay whole in every step; their place in the picture of the light stays as it was."""
+    told = 0
+    for key, ps in q.p.items():
+        if key[1].split("@")[0] in but:
+            continue
+        for i, ((P, N, T, I), m) in enumerate(zip(ps, q.m[key])):
+            if m["grid"] is not None and not key[0].startswith(small) or m["only"] == "fine" or not len(I):
+                continue
+            V, U = P[I].astype(float), T[I].astype(float)
+            e1, e2 = V[:, 1] - V[:, 0], V[:, 2] - V[:, 0]
+            x = unit(e1)
+            n = np.cross(e1, e2)
+            y = unit(np.cross(n, x))
+            E = np.stack([np.stack([(e1 * x).sum(1), (e2 * x).sum(1)], -1), np.stack([(e1 * y).sum(1), (e2 * y).sum(1)], -1)], 1)
+            D = np.stack([U[:, 1] - U[:, 0], U[:, 2] - U[:, 0]], -1)
+            fine = np.linalg.norm(n, axis=1) > 2e-9
+            J = np.zeros_like(D)
+            J[fine] = D[fine] @ np.linalg.inv(E[fine])
+            A, s, B = np.linalg.svd(J)
+            mid = np.sqrt(np.maximum(s[:, 0] * s[:, 1], 1e-12))
+            bad = fine & ((s[:, 0] > most * s[:, 1]) | (mid > 1.5) | (mid < .66))
+            if not bad.any():
+                continue
+            told += bad.sum()
+            m["grid"] = None
+            c = np.clip(np.where(s[:, 1] > .05, mid, 1), .8, 1.25)
+            k = math.sqrt(most) * .97
+            S = np.stack([np.clip(s[:, 0], c / k, c * k), np.clip(s[:, 1], c / k, c * k)], -1)
+            K = (A * S[:, None]) @ B
+            W = np.stack([np.zeros((len(I), 2)), (K @ E)[..., 0], (K @ E)[..., 1]], 1)
+            W += (U.mean(1) - W.mean(1))[:, None]
+            j = I[bad].reshape(-1)
+            new = I.copy()
+            new[bad] = len(P) + np.arange(len(j)).reshape(-1, 3)
+            L = m["L"] if m["L"] is not None else T
+            m["L"] = np.concatenate([L, L[j]])
+            ps[i] = (np.concatenate([P, P[j]]), np.concatenate([N, N[j]]), np.concatenate([T, W[bad].reshape(-1, 2).astype(np.float32)]), new)
+    print("eased", int(told), "faces")
 
 
 def turned(s, name, skin, prof, at=(0, 0, 0), n=48, outward=True, **k):
@@ -25,7 +67,7 @@ def turned(s, name, skin, prof, at=(0, 0, 0), n=48, outward=True, **k):
         t = Parts()
         t.only = s.only
         turned_(t, name, skin, part, at, n, outward=(((part[-1, 1] - part[0, 1]) < -1e-6) == whole) == outward, **k)
-        level = skin in ("castiron", "handiron") and abs(part[-1, 1] - part[0, 1]) < .4 * abs(part[-1, 0] - part[0, 0])  # a face more flat than upright: its picture lies on it like on a table; skins with seams or grain keep theirs running round
+        level = skin.split("@")[0] in LEVEL and abs(part[-1, 1] - part[0, 1]) < .4 * abs(part[-1, 0] - part[0, 0])  # a face more flat than upright: its picture lies on it like on a table; skins with seams or grain keep theirs running round
         for w, ps in t.p.items():
             s.p.setdefault(w, []).extend((P, N, P[:, [0, 2]] - np.asarray(at, np.float32)[[0, 2]] if level else T, I) for P, N, T, I in ps)
             s.m.setdefault(w, []).extend(t.m[w])

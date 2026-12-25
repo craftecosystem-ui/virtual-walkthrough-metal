@@ -8,7 +8,7 @@ import numpy as np
 import layout
 from layout import *
 from form import BELLS
-from shape import Parts, place, polar
+from shape import Parts, ease, place, polar
 import level
 import machines
 import movers
@@ -76,6 +76,7 @@ def main(skins=True):
     clean = [{k: (np.asarray(v, float).round(4).tolist() if k in ("at", "to", "colour") else v) for k, v in l.items()} for l in lights]
     out = BELLS / "shapes" / ME
     groups = steps.part(q, STILL)
+    ease(q)
     q.save(out)
     print("shapes", round(time.time() - t, 1), "s")
     keep = [(n, .0004) for n in STILL] + [(n, .0015) for n in SMALL]

@@ -139,6 +139,8 @@ def tread(name, R, H, a, b):
 def room(level, meshes):
     y, edge = PLAN["floors"][level], PLAN["lay"][level]["edge"]
     V, said = faces(meshes), []
+    if level == "mouth" and any("@c0" in n for n, _, _ in meshes):  # The Crossings
+        return porch("cross-0, door of the core", V, 0) + porch("cross-4, door of the core", V, 180)
     for az, side in ((0, "north"), (180, "south")):
         x, h, o, _ = wall(V, az, edge, y, .6)
         said += judge(f"{level} {side}, landing", x, h, o, inside(x, h, HALF, HIGH), LAP, HALF)
@@ -148,6 +150,28 @@ def room(level, meshes):
             said += judge(f"{level} {side}, gate of the shaft", x, h, o, in_arch(x, h, GATE) + RIM, .07, 1.5)
             said += tread(f"{level} {side}, gate of the shaft", *floor(V, az, GATE, GATE + 1, y, 1.3), GATE + .06, GATE + .98)
     return said
+
+
+def porch(name, V, az, r0=25.91, r1=26.40):
+    """The short way from the core's outer door to a round, 2.40 m wide: looks from its middle to both sides and up, 1.5 cm apart, all must end on something."""
+    a = math.radians(az)
+    d, w = np.array([math.sin(a), 0, -math.cos(a)]), np.array([math.cos(a), 0, math.sin(a)])
+    bad, wide, high = [], [], []
+    A, B = (v.ravel() for v in np.meshgrid(np.arange(r0, r1, STEP), np.arange(.02, 2.40, STEP)))
+    for s, side in ((1, "right"), (-1, "left")):
+        f = first(V, d * A[:, None] + np.array([0, 1.0, 0]) * B[:, None], w * s, 1.6)
+        if (~np.isfinite(f)).any():
+            i = np.flatnonzero(~np.isfinite(f))
+            bad.append(f"{name}: open to the {side}, {len(i) * STEP ** 2:.2f} m2, for instance at r {A[i[0]]:.2f}, {B[i[0]]:.2f} m up")
+        wide.append(f[B < 2.0].min())
+    A, B = (v.ravel() for v in np.meshgrid(np.arange(r0, r1, STEP), np.arange(-1.18, 1.18, STEP)))
+    f = first(V, d * A[:, None] + w * B[:, None] + np.array([0, 1.0, 0]), np.array([0, 1.0, 0]), 2.2) + 1
+    if (~np.isfinite(f)).any():
+        bad.append(f"{name}: open above, {(~np.isfinite(f)).sum() * STEP ** 2:.2f} m2")
+    if sum(wide) < 2.38 or f.min() < 2.08:
+        bad.append(f"{name}: too narrow, {sum(wide):.2f} m wide, {f.min():.2f} m high at the sides")
+    bad = bad or [f"{name}: holds, shut on both sides and above from r {r0:.2f} to {r1:.2f}, {sum(wide):.2f} m wide, {f.min():.2f} to {f.max():.2f} m high"]
+    return bad + tread(name, *floor(V, az, r0, 28.0, 0, 1.15), r0, 28.0)
 
 
 def test():
@@ -171,6 +195,15 @@ def test():
     x, h = x.ravel(), h.ravel()
     for name, half, high, want in (("gate, right", 1.70, 2.80, "holds"), ("gate too wide", 1.95, 2.80, "misses by"), ("gate too high", 1.2, 3.70, "misses by")):
         got = judge("gate", x, h, (np.abs(x) < half) & (h < high), in_arch(x, h, GATE) + RIM, .07, 1.5)
+        ok = any(want in g for g in got)
+        print("seen" if ok else "NOT SEEN", "|", name, "|", "; ".join(got))
+        if not ok:
+            raise SystemExit(1)
+    q = lambda *p: np.array([[p[0], p[1], p[2]], [p[0], p[2], p[3]]], float)
+    a, b = -25.8, -28.2
+    way = [q((-2, 0, a), (2, 0, a), (2, 0, b), (-2, 0, b)), q((-2, 2.42, a), (2, 2.42, a), (2, 2.42, b), (-2, 2.42, b)), *[q((s * 1.2, -.1, a), (s * 1.2, -.1, b), (s * 1.2, 2.5, b), (s * 1.2, 2.5, a)) for s in (-1, 1)]]
+    for name, keep, want in (("porch, right", way, "holds"), ("porch without a wall", way[:3], "open to the"), ("porch without a ceiling", [way[0], *way[2:]], "open above"), ("porch without a floor", way[1:], "no floor")):
+        got = porch("porch", np.concatenate(keep), 0)
         ok = any(want in g for g in got)
         print("seen" if ok else "NOT SEEN", "|", name, "|", "; ".join(got))
         if not ok:
