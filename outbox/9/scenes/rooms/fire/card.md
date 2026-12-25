@@ -14,6 +14,12 @@ Rooms `fire-hall-north`, `fire-east`, `fire-hall-south`, `fire-west`; one file, 
 - **For the makers of the Round and the shaft, exactly:** keep baking with the old lamp of `design/ROOMS.md` and keep it in your `beams`; change nothing in your light. Only the disc of lava one sees (r 10.2 at y -8.7) goes away when the fire is loaded; the pit's bed and its lining up to y -0.9 are mine. If the three are ever baked together as one, use my lamp instead of the old one, never both: `{ "at": [0, -10.3, 0], "to": [0, 0, 0], "power": [3738, 1807, 670], "size": [15, 15], "spread": 180 }`.
 - With the gong docked (its rim reaches y -10.3) the two lamps are not alike; that state was not reckoned.
 
+## The Fire seen from above
+
+- While the gong rides, it closes the shaft below it (`design/COST.md`), so the Fire is **not** seen from the gong's stops. It is seen from the edge of the Round once the gong has risen, and through the open ring between r 10.15 and 10.80 while it is docked.
+- For that view the far step is enough: `far.glb`, 21 thousand faces, with this room's own bed of embers in place of the lava disc.
+- **For the engine:** `steps.js` measures the distance on the plan only. A visitor at the edge of the Round stands above the machines and would be given their near step. As long as the visitor is above y -2, show `far.glb` alone.
+
 ## Works and stands
 
 - Six stands of making at r 13.4, tops 0.92 to 1.04 m (`stands` in `room.json`). The pots in the pictures are stand-ins.
