@@ -65,6 +65,7 @@ build() {
   (cd "$TOOLS" && npm ci --ignore-scripts --no-audit --no-fund)
   python3 "$TOOLS/count.py"
   (cd "$TOOLS" && python3 shell_test.py copper | tail -2)
+  (cd "$TOOLS" && python3 lists_test.py | tail -1)
   python3 "$TOOLS/works.py"
   if [[ -n ${WORKS_TOKEN:-} ]]; then
     local box; box=$(mktemp -d)
