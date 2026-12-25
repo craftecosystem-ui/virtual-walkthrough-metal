@@ -134,7 +134,7 @@ def bands():
 
 
 # the stands, their lamps and the light picture were made for these sizes and stay as they are, whatever work stands there now
-MADE_FOR = {1: dict(height=.4919, width=.2774, depth=.1589), 4: dict(height=.15, width=.2381, depth=.2334)}
+MADE_FOR = {1: dict(height=.4919, width=.2774, depth=.1589), 9: dict(height=1.46, width=.4257, depth=.5472)}
 
 
 def stands():

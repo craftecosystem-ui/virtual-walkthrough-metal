@@ -44,18 +44,18 @@
  },
  "works": [
   {
-   "id": "88b3bd9c",
-   "model": "88b3bd9c38cc474e8738916f237e4d96",
-   "title": "Tinned copper basin",
-   "titleAsGiven": "Becken",
+   "id": "4393d15c",
+   "model": "4393d15c3ae94fde890cf9a9cff77bcf",
+   "title": "Percolator",
+   "titleAsGiven": null,
    "room": "copper",
    "spot": 1,
    "where": "middle",
-   "height": 0.15,
-   "width": 0.2381,
-   "depth": 0.2334,
-   "sizeAsStated": "height: 15cm; diameter: 24cm",
-   "sizeFrom": "scaled to the height given by the museum",
+   "height": 1.46,
+   "width": 0.4257,
+   "depth": 0.5472,
+   "sizeAsStated": "height 146 cm",
+   "sizeFrom": "scaled to the height given in the text",
    "sacred": false,
    "weapon": false,
    "rest": "stands by itself",
@@ -63,26 +63,28 @@
    "licence": "CC0 1.0",
    "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
    "licenceRead": "in the account's list, own record follows with the download",
-   "author": "Museum für Kunst und Gewerbe Hamburg",
-   "holder": "Museum für Kunst und Gewerbe Hamburg",
-   "number": "1873.192",
-   "link": "https://sketchfab.com/3d-models/88b3bd9c38cc474e8738916f237e4d96",
-   "record": "https://sammlungonline.mkg-hamburg.de/de/object/Becken/1873.192/dc00118861",
-   "date": "1800 to 1805 in the museum's catalogue; 1600 to 1750 on the model's page",
-   "place": "Iran",
-   "material": "copper, tinned, engraved, with niello",
-   "unknown": [],
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Pharmacy Museum, Jagiellonian University Medical College in Kraków",
+   "number": "KGZ 3896",
+   "link": "https://sketchfab.com/3d-models/4393d15c3ae94fde890cf9a9cff77bcf",
+   "record": "https://muzea.malopolska.pl/en/objects-list/565",
+   "date": "19th century",
+   "place": null,
+   "material": "copper",
+   "unknown": [
+    "place"
+   ],
    "note": null,
    "faults": null,
    "mark": null,
-   "source": "models/sketchfab/88b3bd9c38cc474e8738916f237e4d96.gltf.zip",
+   "source": "models/sketchfab/4393d15c3ae94fde890cf9a9cff77bcf.gltf.zip",
    "onDisk": true,
-   "sourceTriangles": 999974,
+   "sourceTriangles": 59072,
    "files": {
     "far": {
-     "file": "web/pieces/88b3bd9c.far.glb",
+     "file": "web/pieces/4393d15c.far.glb",
      "triangles": 2400,
-     "bytes": 144284,
+     "bytes": 158084,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -95,12 +97,12 @@
        "512x512"
       ]
      },
-     "movedMm": 1.97
+     "movedMm": 2.85
     },
     "near": {
-     "file": "web/pieces/88b3bd9c.glb",
-     "triangles": 44766,
-     "bytes": 3312200,
+     "file": "web/pieces/4393d15c.glb",
+     "triangles": 34000,
+     "bytes": 1354440,
      "pictureMemoryMB": 48,
      "pictures": {
       "colour": [
@@ -113,19 +115,19 @@
        "2048x2048"
       ]
      },
-     "movedMm": 2.84
+     "movedMm": 0.36
     },
     "full": {
-     "file": "web/pieces/88b3bd9c.full.glb",
-     "triangles": 999974,
-     "bytes": 19695092,
-     "pictureMemoryMB": 192,
+     "file": "web/pieces/4393d15c.full.glb",
+     "triangles": 59072,
+     "bytes": 3537976,
+     "pictureMemoryMB": 177.7,
      "pictures": {
       "colour": [
        "4096x4096"
       ],
       "shade, roughness, metalness": [
-       "2048x2048"
+       "1172x1172"
       ],
       "relief": [
        "4096x4096"
@@ -136,8 +138,8 @@
    },
    "made": {
     "turn": [],
-    "scale": 0.07327296060352698,
-    "estimated": null,
+    "scale": 0.0009466850130791008,
+    "estimated": "metalness and roughness are our estimate from the photograph; the photograph made 5 times as bright",
     "normals": "the source's own",
     "notes": []
    }
@@ -333,6 +335,105 @@
     "turn": [],
     "scale": 0.05991,
     "estimated": "metalness and roughness are our estimate from the photograph; the photograph made 1.7 times as bright",
+    "normals": "the source's own",
+    "notes": []
+   }
+  },
+  {
+   "id": "88b3bd9c",
+   "model": "88b3bd9c38cc474e8738916f237e4d96",
+   "title": "Tinned copper basin",
+   "titleAsGiven": "Becken",
+   "room": "copper",
+   "spot": 4,
+   "where": "around",
+   "height": 0.15,
+   "width": 0.2381,
+   "depth": 0.2334,
+   "sizeAsStated": "height: 15cm; diameter: 24cm",
+   "sizeFrom": "scaled to the height given by the museum",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "in the account's list, own record follows with the download",
+   "author": "Museum für Kunst und Gewerbe Hamburg",
+   "holder": "Museum für Kunst und Gewerbe Hamburg",
+   "number": "1873.192",
+   "link": "https://sketchfab.com/3d-models/88b3bd9c38cc474e8738916f237e4d96",
+   "record": "https://sammlungonline.mkg-hamburg.de/de/object/Becken/1873.192/dc00118861",
+   "date": "1800 to 1805 in the museum's catalogue; 1600 to 1750 on the model's page",
+   "place": "Iran",
+   "material": "copper, tinned, engraved, with niello",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": "models/sketchfab/88b3bd9c38cc474e8738916f237e4d96.gltf.zip",
+   "onDisk": true,
+   "sourceTriangles": 999974,
+   "files": {
+    "far": {
+     "file": "web/pieces/88b3bd9c.far.glb",
+     "triangles": 2400,
+     "bytes": 144284,
+     "pictureMemoryMB": 3,
+     "pictures": {
+      "colour": [
+       "512x512"
+      ],
+      "shade, roughness, metalness": [
+       "256x256"
+      ],
+      "relief": [
+       "512x512"
+      ]
+     },
+     "movedMm": 1.97
+    },
+    "near": {
+     "file": "web/pieces/88b3bd9c.glb",
+     "triangles": 44766,
+     "bytes": 3312200,
+     "pictureMemoryMB": 48,
+     "pictures": {
+      "colour": [
+       "2048x2048"
+      ],
+      "shade, roughness, metalness": [
+       "1024x1024"
+      ],
+      "relief": [
+       "2048x2048"
+      ]
+     },
+     "movedMm": 2.84
+    },
+    "full": {
+     "file": "web/pieces/88b3bd9c.full.glb",
+     "triangles": 999974,
+     "bytes": 19695092,
+     "pictureMemoryMB": 192,
+     "pictures": {
+      "colour": [
+       "4096x4096"
+      ],
+      "shade, roughness, metalness": [
+       "2048x2048"
+      ],
+      "relief": [
+       "4096x4096"
+      ]
+     },
+     "movedMm": null
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": 0.07327296060352698,
+    "estimated": null,
     "normals": "the source's own",
     "notes": []
    }
@@ -733,107 +834,6 @@
     ],
     "scale": 0.4144110010517294,
     "estimated": null,
-    "normals": "the source's own",
-    "notes": []
-   }
-  },
-  {
-   "id": "4393d15c",
-   "model": "4393d15c3ae94fde890cf9a9cff77bcf",
-   "title": "Percolator",
-   "titleAsGiven": null,
-   "room": "copper",
-   "spot": 9,
-   "where": "around",
-   "height": 1.46,
-   "width": 0.4257,
-   "depth": 0.5472,
-   "sizeAsStated": "height 146 cm",
-   "sizeFrom": "scaled to the height given in the text",
-   "sacred": false,
-   "weapon": false,
-   "rest": "stands by itself",
-   "below": 0,
-   "licence": "CC0 1.0",
-   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "in the account's list, own record follows with the download",
-   "author": "Virtual Museums of Małopolska",
-   "holder": "Pharmacy Museum, Jagiellonian University Medical College in Kraków",
-   "number": "KGZ 3896",
-   "link": "https://sketchfab.com/3d-models/4393d15c3ae94fde890cf9a9cff77bcf",
-   "record": "https://muzea.malopolska.pl/en/objects-list/565",
-   "date": "19th century",
-   "place": null,
-   "material": "copper",
-   "unknown": [
-    "place"
-   ],
-   "note": null,
-   "faults": null,
-   "mark": null,
-   "source": "models/sketchfab/4393d15c3ae94fde890cf9a9cff77bcf.gltf.zip",
-   "onDisk": true,
-   "sourceTriangles": 59072,
-   "files": {
-    "far": {
-     "file": "web/pieces/4393d15c.far.glb",
-     "triangles": 2400,
-     "bytes": 158084,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 2.85
-    },
-    "near": {
-     "file": "web/pieces/4393d15c.glb",
-     "triangles": 34000,
-     "bytes": 1354440,
-     "pictureMemoryMB": 48,
-     "pictures": {
-      "colour": [
-       "2048x2048"
-      ],
-      "shade, roughness, metalness": [
-       "1024x1024"
-      ],
-      "relief": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": 0.36
-    },
-    "full": {
-     "file": "web/pieces/4393d15c.full.glb",
-     "triangles": 59072,
-     "bytes": 3537976,
-     "pictureMemoryMB": 177.7,
-     "pictures": {
-      "colour": [
-       "4096x4096"
-      ],
-      "shade, roughness, metalness": [
-       "1172x1172"
-      ],
-      "relief": [
-       "4096x4096"
-      ]
-     },
-     "movedMm": null
-    }
-   },
-   "made": {
-    "turn": [],
-    "scale": 0.0009466850130791008,
-    "estimated": "metalness and roughness are our estimate from the photograph; the photograph made 5 times as bright",
     "normals": "the source's own",
     "notes": []
    }
