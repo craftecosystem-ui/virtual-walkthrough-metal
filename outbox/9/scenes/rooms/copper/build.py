@@ -166,7 +166,7 @@ def making():
         p_ = H.at(math.radians(world) - H.az, 1.10, .14)
         turned(q, "bowls", "ring", curve([(.03, 0), (.075, .015), (.10, .05), (.094, .052), (.07, .020), (0, .014)], 3), p_, 24)
         top(q, "bowls", "lampglow", .062, .022, p_, n=16)
-        H.light("making", "SPOT", p_ + [0, .08, 0], 18, (1, .92, .82), size=.22, to=(C[0], w + .200 + .36, C[2]), wide=62, blend=.8)
+        H.light("making", "SPOT", p_ + [0, .08, 0], 6, (1, .92, .82), size=.30, to=(C[0], w + .200 + .36, C[2]), wide=62, blend=.8)
     H.light("sheet", "SPOT", (C[0], 4.95, C[2]), 240, (1, .90, .78), size=.10, to=(C[0], 1.2, C[2]), wide=20, blend=.8)
 
 
