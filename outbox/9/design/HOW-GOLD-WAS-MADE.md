@@ -25,7 +25,7 @@ Three things support the idea, and each is needed:
 
 | Tried | What was wrong | What we learned |
 |---|---|---|
-| Eighteen rounds on wall and dome, with plain stands (`door-18`) | The wall was good, the owner still found the room not up to the mark | A fine wall does not save dull furniture. Begin with the thing that holds the works |
+| Eighteen rounds on wall and dome, with plain stands (`door-18`) | The wall was good, the room as a whole still looked ordinary | A fine wall does not save dull furniture. Begin with the thing that holds the works |
 | Pale carpets with rich patterns, tall shrines | The floor was louder than the works, the shrines looked like candles | Patterns belong where no work stands. Under a group one dark plain field |
 | Red shrines on posts (`entry-21`) | Paddles on sticks, plain backs to the door | An object on a post is still a stand. The post had to go, not get prettier |
 | Collar of thick rope (`group-23`) | Ship's rope, not jewellery | Three strands: two of smooth wire, one of grains. Thinner towards the ends. Ends as buds |
