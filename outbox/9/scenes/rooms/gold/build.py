@@ -1,4 +1,6 @@
 import io
+import json
+from pathlib import Path
 
 from PIL import Image
 
@@ -25,4 +27,6 @@ def weigh():
 if __name__ == "__main__":
     skins.main()
     weigh()
+    if json.loads(Path(__file__).with_name("job.json").read_text(encoding="utf-8")).get("patch"):
+        import patch
     shapes.main()

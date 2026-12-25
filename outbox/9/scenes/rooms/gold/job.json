@@ -1,125 +1,21 @@
 {
  "room": "gold",
  "web": true,
- "samples": 56,
+ "patch": true,
+ "samples": 32,
+ "bloom": 0,
+ "vignette": 0,
  "shots": [
   {
-   "name": "door",
+   "name": "patch",
    "from": [
-    223.4,
-    9.4
+    155,
+    8.6
    ],
-   "az": 43.4,
-   "pitch": 14,
-   "fov": 88
-  },
-  {
-   "name": "up",
-   "from": [
-    200,
-    4.6
-   ],
-   "az": 20,
-   "pitch": 60,
-   "fov": 92
-  },
-  {
-   "name": "middle",
-   "from": [
-    180,
-    3.4
-   ],
-   "az": 350,
-   "pitch": 3,
-   "fov": 74
-  },
-  {
-   "name": "wall",
-   "from": [
-    172.5,
-    7.0
-   ],
-   "az": 165,
-   "pitch": 46,
-   "fov": 52
-  },
-  {
-   "name": "stand",
-   "from": [
-    319.5,
-    3.7
-   ],
-   "az": 319.5,
-   "pitch": -9,
-   "fov": 50
+   "high": 1.7,
+   "az": 335,
+   "pitch": 0,
+   "fov": 60
   }
- ],
- "bake": {
-  "samples": 20,
-  "size": 2048
- },
- "captures": [
-  {
-   "file": "cap-1.npy",
-   "at": [
-    14.6185,
-    3.0,
-    35.2922
-   ],
-   "samples": 16,
-   "wide": 2048
-  },
-  {
-   "file": "cap-2.npy",
-   "at": [
-    19.9925,
-    3.4,
-    29.9182
-   ],
-   "samples": 16,
-   "wide": 2048
-  }
- ],
- "coreLamps": 45,
- "trial": {
-  "shots": [
-   {
-    "name": "fringe",
-    "eye": [
-     15.61,
-     1.62,
-     42.827
-    ],
-    "at": [
-     16.76,
-     3.3,
-     45.367
-    ],
-    "fov": 50,
-    "frames": 48,
-    "gap": 0.08
-   },
-   {
-    "name": "passing",
-    "eye": [
-     18.819,
-     1.62,
-     42.567
-    ],
-    "to": [
-     14.912,
-     1.62,
-     43.687
-    ],
-    "at": [
-     16.052,
-     3.3,
-     45.492
-    ],
-    "fov": 74,
-    "frames": 48,
-    "gap": 0.08
-   }
-  ]
- }
+ ]
 }
