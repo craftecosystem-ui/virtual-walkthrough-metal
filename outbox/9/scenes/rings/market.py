@@ -81,7 +81,7 @@ class Market(Ring):
                 for i in range(6 if kind < 2 else 0):
                     p = side.put(np.array(x), y + .028, np.array(.12))
                     w = [(z * .86, 0), (z, z * .25), (z * .92, z * 1.35), (z * .34, z * 1.62), (z * .34, z * 1.85), (z * .50, z * 2.05), (z * .30, z * 2.35), (0, z * 2.40)] if kind == 0 else [(z, 0), (z, z * .85), (0, z * .85)]
-                    self.add("brass" if kind == 0 else "steel", turned(w, 9, tuple(p), size=z), "weights", .5)
+                    self.add("brass" if kind == 0 else "steel", turned(w, 9, tuple(p), size=z * .62), "weights", .5)
                     x += z * 1.75 + .055
                     z *= .82
         # counter with drawers
@@ -148,7 +148,8 @@ class Market(Ring):
         x, y = r * k[:, None] * np.sin(t), r + r * k[:, None] * np.cos(t)
         P = np.stack([x * math.cos(m) + z[:, None] * math.sin(m), y, x * math.sin(m) - z[:, None] * math.cos(m)], -1)
         face = np.array([math.sin(m), 0, -math.cos(m)])
-        return smooth_grid(P + p, np.stack([x, y], -1), np.asarray(p) + face * 3)
+        w = np.r_[np.cumsum(np.hypot(np.diff(r * k), np.diff(z))[::-1])[::-1], 0][:, None]
+        return smooth_grid(P + p, np.stack([w * np.sin(t), w * np.cos(t)], -1), np.asarray(p) + face * 3)
 
     def awning(self, line, tip, low):
         """Seven plates lapped like tiles, each bent up a little at its edges, with a scalloped lip."""
@@ -204,9 +205,9 @@ class Market(Ring):
             p = c + e * half * s * .97
             yy = y - deep if not great else 2.12
             q = np.array([(R, .10 * R + .02), (R * 1.02, .14 * R + .02), (R * .97, .10 * R), (R * .80, -.06 * R), (R * .4, -.17 * R), (R * .08, -.198 * R), (0, -.20 * R)])[::-1]
-            self.add("brass", turned(q, 18, (p[0], yy, p[2]), size=R * .6), "scale pans", .6)
+            self.add("brass", turned(q, 18, (p[0], yy, p[2]), size=R * .7), "scale pans", .6)
             q = np.array([(0, -.18 * R), (R * .08, -.178 * R), (R * .4, -.15 * R), (R * .79, -.04 * R), (R * .99, .12 * R)])[::-1]
-            self.add("brass", turned(q, 18, (p[0], yy, p[2]), size=R * .6), "scale pans", .6)
+            self.add("brass", turned(q, 18, (p[0], yy, p[2]), size=R * .7), "scale pans", .6)
             for j in range(3):
                 a = TAU * j / 3 + m
                 b = np.array([p[0] + R * .98 * math.sin(a), yy + .13 * R, p[2] - R * .98 * math.cos(a)])
@@ -240,7 +241,7 @@ class Market(Ring):
         m = math.atan2(line.face(c)[0], -line.face(c)[1])
         body = [(.095, 0), (.11, .02), (.11, .18), (.095, .20)]
         q = np.array([(0, 0)] + body + [(0, .20)])
-        for v in turned(q, 14, (0, 0, 0), size=.11):
+        for v in turned(q, 14, (0, 0, 0), size=.072):
             v = (v[0] * [1, 1, .42], unit(v[1] * [1, 1, 2.4]), v[2], v[3])
             self.add("brass", moved(v, tuple(p), m), "lock", 1)
         t = np.linspace(0, np.pi, 9)
