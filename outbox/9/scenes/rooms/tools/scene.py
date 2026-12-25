@@ -706,10 +706,12 @@ def calm(a):
 
 OUT = BELLS / "renders"
 OUT.mkdir(exist_ok=True)
-if "bake" in DO and ARG.get("bake"):
+ONLY = [x for x in os.environ.get("METAL_BAKE", "").split(",") if x]
+if "bake" in DO and ARG.get("bake") and (not ONLY or "light" in ONLY):
     bake(ARG["bake"])
 for q in ARG.get("captures", []) if "bake" in DO else []:
-    capture(q)
+    if not ONLY or q["file"] in ONLY:
+        capture(q)
 EMPTY = []
 for q in ARG.get("shots", [])[PART[0]::PART[1]] if "shots" in DO else []:
     cam = bpy.data.cameras.new(q["name"])
