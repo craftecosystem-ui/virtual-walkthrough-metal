@@ -3,13 +3,21 @@ import math
 import numpy as np
 
 from base import C, FAR, GROUPS, SPOTS, H, drop, q
+from form import WORKS
 from parts import TAU, faces, normals, spun, torus, tube, turned, unit, way
 
 PI = math.pi
 UP = np.array([0, 1.0, 0])
+ONE = WORKS["gold"][110]
+WORKS["gold"][7].update(width=.0655, height=.0329, depth=.0495)
 WIDE, TALL, LOW = .41, 1.14, 1.05
 SHELF = 1.34
-LARGE = {4: 28, 5: 13, 6: 2.8, 7: 3.2, 8: 9, 9: 5, 11: 8}
+LARGE = {5: 13, 6: 3, 7: 3, 8: 4, 9: 5, 10: 12, 11: 6}
+LEAN = {2: 17, 5: 20, 8: 12, 10: 30}
+LEAN_LARGE = {5: 12, 6: -25, 7: -25, 8: 12, 9: 12, 10: 12}
+LIFT = {9: .012, 10: .003}
+FORM = {4: (.70, 1.50, .52, .84)}
+LAMP = {9: .60, 5: 1.15, 4: 2.2, 3: 1.6}
 THREE = [(.52, -.84, 2.50), (1.10, -.62, 2.46), (1.60, 0, 2.43), (1.65, .60, 2.41), (1.45, 1.35, 1.80), (.98, 1.95, .78), (.48, 2.23, .26), (0, 2.30, .16)]
 FOUR = [(.50, -1.14, 2.50), (1.07, -.96, 2.46), (1.92, -.45, 2.45), (2.46, .30, 2.43), (2.50, 1.0, 2.41), (2.18, 1.80, 1.80), (1.48, 2.50, .78), (.74, 2.85, .26), (0, 2.93, .16)]
 
@@ -67,7 +75,7 @@ def collar(b, spots):
     size = lambda g: .60 + .62 * np.sin(np.clip(g / s[-1], 0, 1) * PI) ** 1.3
     e = np.linspace(0, s[-1], 2000)
     c = np.r_[0, np.cumsum(.5 * (1 / size(e[1:]) + 1 / size(e[:-1])) * np.diff(e))]
-    n = int(c[-1] / .098)
+    n = int(c[-1] / .106)
     turn = np.linspace(0, c[-1], n)
     g = np.interp(turn, c, e)
     L = np.stack([np.interp(g, s, L[:, i]) for i in range(3)], 1)
@@ -111,7 +119,33 @@ def collar(b, spots):
     return hooks, [[round(float(v), 3) for v in p] for p in ring]
 
 
-def sheet(o, side, out, k, rise, off, swell, skin, face):
+def lying(size, lean):
+    w, h, d = size
+    a = math.radians(lean)
+    pose = [[1, 0, 0], [0, math.cos(a), math.sin(a)], [0, -math.sin(a), math.cos(a)]]
+    return dict(pose=pose, shift=[0, d / 2 * abs(math.sin(a)), h / 2 * math.sin(a)]), (w, h * math.cos(a) + d * abs(math.sin(a)), d * math.cos(a) + h * abs(math.sin(a)))
+
+
+def easel(at, out, side, size, lean, thick, lip=.14, high=.55):
+    w, h, d = size
+    a = math.radians(lean)
+    s, c = math.sin(a), math.cos(a)
+    m = h / 2 * s
+    Q = [(d / 2 * c + m + thick, d * s + lip * h), (d / 2 * c + m + thick, thick), (-d / 2 * c + m - thick, thick * .6), (-d / 2 * c + m - thick - high * h * s, high * h * c)]
+    if a < 0:
+        f, b = d / 2 * c + m, -d / 2 * c + m
+        Q = [(f + thick - lip * h * s, lip * h * c + thick), (f + thick, 0), (b, -d * s - thick), (b - thick, 0)]
+    for e in (-1, 1):
+        tube(q, "holder", "wire", np.array([at - out * z + UP * y + side * e * .27 * w for z, y in Q]), thick, 4, up=side)
+
+
+def cradle(at, out, side, k):
+    z = np.linspace(-.0095, .0065, 6)
+    for e in (-1, 1):
+        tube(q, "holder", "wire", np.array([at - out * v * k + UP * k * (.0133 - math.sqrt(.0133 ** 2 - (v + .0015) ** 2) - .0003) + side * e * .0036 * k for v in z]), .0008 * k, 4, up=side)
+
+
+def sheet(o, side, out, k, rise, off, swell, skin, face, TALL, WIDE):
     t = np.linspace(PI, 0, 11)
     w, v = drop(t, .0, TALL, WIDE)
     w[0] = w[-1] = 0
@@ -122,7 +156,7 @@ def sheet(o, side, out, k, rise, off, swell, skin, face):
     M = normals(Q)
     M = M * np.where(np.einsum("ijk,k->ij", M, out * face) < 0, -1.0, 1.0)[..., None]
     M[np.linalg.norm(M, axis=-1) < .5] = out * face
-    q.add("shrine", skin, Q, M, np.stack([X + .45, Y + .03], -1), faces(11, 5))
+    q.add("shrine", skin, Q, M, np.stack([X * .41 / WIDE + .45, Y * 1.14 / TALL + .03] if skin == "openwork" else [X + .45, Y + .03], -1), faces(11, 5))
 
 
 def pendant(n, w, hook, to):
@@ -130,12 +164,16 @@ def pendant(n, w, hook, to):
     side = np.cross(out, UP)
     x, z = SPOTS[n]
     c = np.array([x, 0, z])
-    size = np.array([w["width"], w["height"], w["depth"]]) if w else np.array([.03, .02, .02])
-    k = LARGE.get(n) if w else None
-    big = size * k if k else size * 0
-    deep = max(.05, size[2] + .03) + (big[2] + .02 if k else 0)
+    LOW, TALL, WIDE, SHELF = FORM.get(n, (globals()["LOW"], globals()["TALL"], globals()["WIDE"], globals()["SHELF"]))
+    size = np.array([w["width"], w["height"], w["depth"]])
+    lay, box = lying(size, LEAN.get(n, 0))
+    k = LARGE.get(n)
+    big = np.array([ONE["width"], ONE["height"], ONE["depth"]] if n == 10 else size) * (k or 0)
+    lay2, big_box = lying(big, LEAN_LARGE.get(n, 0))
+    first = max(.045, box[2] + .024)
+    deep = first + (big_box[2] + .02 if k else .02)
     front, back = -deep / 2, deep / 2
-    r = max(.085, deep / 2 + .02, .5 * size[0] + .025, .40 * big[0])
+    r = max(.085, deep / 2 + .015, .5 * box[0] + .02, .36 * big_box[0])
     y = SHELF
     plane = c + out * (back + .035)
     o = plane + UP * LOW
@@ -143,32 +181,47 @@ def pendant(n, w, hook, to):
     a, v = drop(np.minimum(g, TAU - g), .0, TALL, WIDE)
     P = o + side * (np.where(g > PI, -1, 1) * a)[:, None] + UP * v[:, None]
     tube(q, "shrine", "rope", P, .030, 5, up=out, closed=True)
-    sheet(o, side, out, 1, 0, -.004, .045, "velvet", -1)
-    sheet(o, side, out, 1, 0, .004, .045, "lac", 1)
-    sheet(o, side, out, .985, .004, .026, .050, "openwork", 1)
+    sheet(o, side, out, 1, 0, -.004, .045, "velvet", -1, TALL, WIDE)
+    sheet(o, side, out, 1, 0, .004, .045, "lac", 1, TALL, WIDE)
+    sheet(o, side, out, .985, .004, .026, .050, "openwork", 1, TALL, WIDE)
     top = o + UP * (TALL + .03)
     turned(q, "shrine", "gold", [(0, -.03), (.030, -.015), (.038, .01), (.018, .035), (0, .045)], top, 10)
     link(top + UP * .035, hook, out)
-    turned(q, "holder", "gold", [(0, -.17), (.018, -.155), (.012, -.13), (r * .35, -.075), (r * .90, -.030), (r, -.018), (r, -.004)], c + UP * y, 18)
+    g = .72 if n == 4 else 1
+    turned(q, "holder", "gold", [(0, -.17 * g), (.018, -.155 * g), (.012, -.13 * g), (r * .35, -.075), (r * .90, -.030), (r, -.018), (r, -.004)], c + UP * y, 18)
     turned(q, "holder", "felt", [(r, -.004), (r - .008, 0), (0, 0)], c + UP * y, 18)
-    small = c + out * (front - .015 + max(.05, size[2] + .03) / 2) + UP * y
+    small = c + out * (front + first / 2) + UP * (y + LIFT.get(n, 0))
     large = None
+    if n in (2, 5, 8):
+        easel(small, out, side, size, LEAN[n], max(.0009, .02 * size[1]))
+    if n == 11:
+        cradle(small, out, side, 1)
+    if n == 4:
+        turned(q, "holder", "wire", [(.052, 0), (.052, .020), (.047, .024), (.044, .020)], small, 20)
+        m = small + UP * .553
+        torus(q, "holder", "wire", m, .0215, .0045, 0, 18, 5)
+        tube(q, "holder", "wire", np.array([m + out * .022, plane + UP * (y + .553) + out * .045]), .006, 5, up=UP)
     if k:
-        m = c + out * (back - .01 - big[2] / 2)
-        high = size[1] + .030
-        f = max(.030, min(.42 * big[0], .11))
+        m = c + out * (back - .01 - big_box[2] / 2)
+        high = box[1] + LIFT.get(n, 0) + .030
+        f = max(.030, min(.42 * big_box[0], .11))
         turned(q, "holder", "felt", [(f * .9, 0), (f * .8, high * .5), (f, high - .010)], m + UP * y, 14)
         turned(q, "holder", "gold", [(f, high - .010), (f + .004, high - .005), (f, high)], m + UP * y, 14)
         turned(q, "holder", "felt", [(f, high), (0, high + .0005)], m + UP * y, 14)
         large = m + UP * (y + high)
-    lamp = plane - out * (deep + .16) + UP * (LOW + TALL - .02)
-    tube(q, "shrine", "gold", np.array([top, top - out * (deep + .16) * .55 + UP * .035, lamp + UP * .03]), .009, 5, up=side)
+        if n == 11:
+            cradle(large, out, side, k)
+        else:
+            easel(large, out, side, big, LEAN_LARGE[n], .0045)
+    lean_out = deep + (.30 if n == 4 else .16)
+    lamp = plane - out * lean_out + UP * (LOW + TALL - .02)
+    tube(q, "shrine", "gold", np.array([top, top - out * lean_out * .55 + UP * .035, lamp + UP * .03]), .009, 5, up=side)
     turned(q, "shrine", "gold", [(.012, .045), (.030, .030), (.040, 0)], lamp, 12)
     turned(q, "shrine", "lampglow", [(.035, .003), (0, .006)], lamp, 12)
-    aim = large * .75 + small * .25 + UP * big[1] * .4 if k else small + UP * .06
+    aim = large * .75 + small * .25 + UP * big_box[1] * .4 if k else small + UP * (.55 * box[1])
     tall = float(np.linalg.norm(lamp - aim))
-    H.light("work", "SPOT", lamp, {9: .60, 5: 1.15}.get(n, 1.4) * tall * tall / .12, (1, .92, .80), size=.02, to=aim, wide=34, blend=.9)
-    return small, large
+    H.light("work", "SPOT", lamp, LAMP.get(n, 1.4) * tall * tall / .12, (1, .92, .80), size=.02, to=aim, wide=70 if n == 4 else 34, blend=.9)
+    return small, large, lay, lay2
 
 
 def all_of(works):

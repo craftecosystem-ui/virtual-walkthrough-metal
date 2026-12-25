@@ -203,7 +203,7 @@ def cloth(t):
     red = mix(V(.060, .0036, .0060), V(.125, .0070, .0105), np.clip(.45 + .22 * a + .10 * b + .10 * weave, 0, 1))
     red = red * (1 - .45 * fig)[..., None]
     fold = noise(n, n, px, W, W / 5, 1.6, 33) * .0042
-    save(ME, "velvet", (red * .80)[::2, ::2], (.90 - .12 * fig + .03 * b)[::2, ::2], 0, slope((fold + fig * .0006)[::2, ::2], px * 2, True), (W, W), t, f0=.012)
+    save(ME, "velvet", (red * .52)[::2, ::2], (.90 - .12 * fig + .03 * b)[::2, ::2], 0, slope((fold + fig * .0006)[::2, ::2], px * 2, True), (W, W), t, f0=.012)
     save(ME, "cloth", red, .74 - .24 * fig + .04 * b, 0, slope(fold + weave * .00010 + fig * .0006, px, True), (W, W), t)
 
 
@@ -361,7 +361,7 @@ def fence(t):
 
 def lights(t):
     flat(ME, "deep", (.012, .0035, .0035), t, rough=.80)
-    flat(ME, "lac", (.30, .0085, .0110), t, rough=.42)
+    flat(ME, "lac", (.20, .0055, .0085), t, rough=.42)
     flat(ME, "wire", (.99, .765, .345), t, rough=.23, metal=1)
     flat(ME, "liner", (.085, .036, .012), t, rough=.62)
     flat(ME, "felt", (.020, .0125, .0095), t, rough=.86)

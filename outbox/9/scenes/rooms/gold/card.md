@@ -1,6 +1,6 @@
 # Card of the Gold Bell
 
-State on 25 December 2026: eighteen rounds. The final bake is `gold-38a9e2e.zip` in the release `metal-baked` (SHA-256 e635edf1b0c142f86f64dd368d4337fecfa62aa1c3e18d07606c0cbcb7156c34), its skins are `gold-38a9e2e-skins.zip` (1a1c366bb1a9b46d919d5b730801e5c6c17bf5097724630097f5dd2b9b448e24). The two belong together; `gold-4164279` is out of date.
+State on 25 December 2026. STATE The bake before the new design was `gold-38a9e2e.zip` in the release `metal-baked` (SHA-256 e635edf1b0c142f86f64dd368d4337fecfa62aa1c3e18d07606c0cbcb7156c34), its skins are `gold-38a9e2e-skins.zip` (1a1c366bb1a9b46d919d5b730801e5c6c17bf5097724630097f5dd2b9b448e24). The two belong together; `gold-4164279` is out of date.
 
 | | |
 |---|---|
@@ -49,30 +49,41 @@ Chain, coin and watch come from `gold-2.zip`. Chain and coin are right in colour
 17. Chain, coin and watch from `gold-2.zip`. The petals with .24/.145/.035: warmer valleys, but the bright edges came out as peach.
 18. First pictures from the engine showed blocks in the hammering and an upright step under a niche. The relief of `hem`, `night` and `dome` was stored with 1.6, so one step of its 8 bits was 0.72 degrees, and half of the sheet tilts less than about 1.7; now it is stored with 0.6 (0.27 degrees). The two halves of the sheet under a niche share one piece of the light picture. Petals .24/.151/.026, between the two trials.
 
+19. New design after the owner found the metal rooms not up to the mark: an inlaid floor of 24 rays, twelve different panels, a pavilion over the crown, works in three groups. Pale carpets louder than the works, shrines like candles.
+20. Not drawn: replaced before its drawing.
+21. Dark mirroring floor, plain dark inlays with one brass line, groups a third nearer, finer panels, a pavilion of twisted wire with leaves. Velvet pink, shrines like paddles on posts with their backs to the door, blows too strong.
+22. Not drawn: replaced by the collars.
+23. Each group one great collar with the works in pendants. The wires looked like ship's rope, the red behind the open work was black.
+24. Not drawn by itself.
+25. Baked as `gold-5c52674`: polished wires with one of grains, collars that taper, buds with petals over grains, larger enlargements. The polished wires were streaked like wood, the jewels in the niches angular from saving faces, the dial of the watch overlit, the small coin lost before the gold foot of its enlargement.
+26. Clean polished wire, round jewels, a dark foot behind the small originals, calmer light on watch and coin.
+
 A test of flat patches showed that the tone curve takes only about 2 degrees of hue at the brightness of the shade; the sheet therefore keeps its measured gold. A white ball on stand 10, the red cloth, the skirt and the floor did not turn greenish under the new bands.
 
 `mirror.py` shows a piece of the wall with what it mirrors, before anything is sent to be drawn. It was judged beside a hammered gold disc (see `sources.md`), which has a hue of about 40 degrees and a saturation of .74.
 
 ## What the engine must know
 
-- **Two panoramas.** `cap-1` is taken in the middle, `cap-2` 7.6 m from the axis at bearing 45. The wall, that is the skins `hem`, `night` and `dome` and no other, needs `cap-2`, turned to its own bearing: the band round the hanging lamp faces outwards and is not seen from the middle.
-- **The live lamps** are those of the stands, the works, the jewels and the outside of the hanging lamp. `finish.py` of this room leaves the others out of `room.json`; they are in the light picture, and the strips on the floor, the bands, the crown and the soft floor light also in the panoramas.
-- **The colour of the panoramas is not corrected.**
-- **The drops:** `"drops": "tremble"` with `tremble.glsl`. In the trial in Chrome, with the view held still, 1.22 % of the picture changes at rest and 5.12 % when somebody has just passed.
+- **New names against `gold-38a9e2e`.** Skins: `panel`, `openwork` (with holes), `velvet`, `lac`, `wire`, `braid`, `scroll`, `isle`. Parts: `panels`, `collar`, `shrine` (the pendants), `leaves`, `stems`, `calyx`, `isle`. `standb` and `standc` are no longer used.
+- **Two panoramas.** `cap-2` hangs near the wall at bearing 45 and belongs to the skins `hem`, `night`, `dome` and `panel`, turned to their own bearing. All else takes `cap-1`, which now stands between the dais and the groups at (12.01, 2.4, 35.99) and no longer in the middle, because the pavilion stands there.
+- **The floor is polished** (skin `floor` and `isle`, roughness about .09): it needs the engine's mirror of the room, not only the panorama.
+- **Stands and walk have moved.** `design/plan.json` of the same commit belongs to this bake.
+- **Two places for each small work.** `stands` in `room.json` gives `small` with `at` for the work in its true size and `large` with `at` and `scale` for the enlargement. The enlargement needs a label with its scale and is not counted as a work.
+- **Blocked:** the dais (radius 1.80 m) and the low part of the three collars.
+- **The live lamps** are the thirty in `beams`: groups, works, jewels and the outside of the hanging lamp. The rest is in the light picture.
+- **The drops:** `"drops": "tremble"` as before. **The moment** in the middle: `moment.ts`, described in the README, with its test.
 
 ## Three weakest things
 
-1. The brightest edges of the outer petals are a pale gold (saturation .37, hue 37 degrees), and the petals are a little satin, not mirror-bright (`lotus-18`). The valleys have the same hue as the edges.
-2. Fields of the dome that mirror the band round the hanging lamp are still a little pale (saturation .72, before .69).
-3. The lip and the drops show their corners from close by.
+1. From the door the pendants of the two near collars are seen partly from the edge; their open backs turn to the visitor only when walking on.
+2. Most cups are still empty: only the chain, the coin and the watch exist as files.
+3. The light picture has one point for 2.2 cm in the middle and 5.7 cm in the coarsest tenth; close shadows on the floor are soft.
 
 ## Waiting for others
 
-- The engine: one close picture of stand 9 (dial) and one of the wall from the place of `gold-drops.jpg` (blocks, step, and marbled patches at the upper left whose cause is not known), and the time on the small card.
-- The drawing tool: glass of works.
-- Six works. A late work of the size in the plan needs no new bake; its stand wants one look from close by.
-- The bronze of the core looks reddish behind stand 6 (`stand-14`).
+- The other works of the room (`gold-3`). A late work of the size in the plan needs no new bake.
+- The engine: mirror of the floor, the moment, the labels of the enlargements, the time on the small card.
 
 ## Pictures
 
-Round eighteen: `pictures/door-18.jpg`, `wall-18`, `up-18`, `lotus-18`, `middle-18`, `chain-18`, `coin-18`. Round fourteen: `stand-14` (a stand-in), `trial-14` (the drops just after somebody has passed, plain light). For comparison: `door-1`, `door-10`.
+PICTURES

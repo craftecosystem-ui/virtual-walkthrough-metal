@@ -310,7 +310,7 @@ def floors():
         H.flames.append(cup(q, C[0] + 1.76 * math.sin(g), .12, C[2] - 1.76 * math.cos(g), "gold", .9))
 
 
-FRONT = {}
+FRONT, LAID = {}, {}
 
 
 def stands():
@@ -333,12 +333,13 @@ def stands():
                 o = np.array([C[0] + 1.6 * math.sin(g), 4.9, C[2] - 1.6 * math.cos(g)])
                 H.light("work", "SPOT", o, 105, (1, .90, .74), size=.03, to=(x, y + .16, z), wide=16, blend=.7)
             continue
-        small, large = placed[spot]
+        small, large, lay, lay2 = placed[spot]
+        LAID[spot] = lay
         x, h, z = small
         tops[spot] = float(h)
         FRONT[spot] = float(x), float(z)
         if large is not None and w:
-            bigs.append(dict(spot=spot, k=collar.LARGE[spot], at=large.tolist()))
+            bigs.append(dict(spot=spot, k=collar.LARGE[spot], at=large.tolist(), **lay2))
         if spot == 3:
             side = np.cross(out, [0, 1.0, 0])
             c = np.array([x, h, z])
@@ -409,10 +410,12 @@ def main():
     spots = works(F, tops)
     for b in bigs:
         w = next(v for v in spots if v["spot"] == b["spot"])
-        spots.append({**w, "x": b["at"][0], "y": b["at"][1], "z": b["at"][2], "scale": b["k"], "size": [v * b["k"] for v in w["size"]], "large": True})
+        one = collar.ONE if b["spot"] == 10 else None
+        spots.append({**w, "id": one["id"] if one else w["id"], "x": b["at"][0], "y": b["at"][1], "z": b["at"][2], "scale": b["k"], "pose": b["pose"], "shift": b["shift"], "size": [v * b["k"] for v in ([one["width"], one["height"], one["depth"]] if one else w["size"])], "large": True})
     for w in spots:
         if w["spot"] in FRONT and not w.get("large"):
             w["x"], w["z"] = FRONT[w["spot"]]
+            w.update(LAID[w["spot"]])
     near = [("lid", .002), ("hem", .0001), ("night", .0001), ("dome", .0001), ("cloth", 0.004), ("reveal", 0.003), ("frame", 0.003), ("ribs", .0005), ("lipwire", .0005), ("fringerope", .0005), ("cove", .001), ("beads", .0001), ("drops", .0001), ("jewels", .020), ("lotus", 0.016), ("lampin", .004), ("lampdrops", .0005), ("lamp", 0.012), ("pearl", .002), ("chain", .004), ("floor", .002), ("isle", .002), ("islerim", .002), ("panels", .0001), ("shrine", 0.004), ("collar", 0.005), ("calyx", 0.007), ("stems", 0.008), ("leaves", .004), ("edge2", .05), ("lines", .006), ("dais", 0.004), ("cups", .005), ("rail", 0.025), ("stands", .005), ("holder", 0.0025), ("arms", .003), ("lip", .005), ("outer", .02), ("edge", 0.02)]
     far = [("isle", 0.05), ("panels", 0.09), ("shrine", 0.08), ("collar", .05), ("calyx", 0.06), ("stems", 0.06), ("leaves", 0.08), ("hem", .05), ("night", .06), ("dome", .05), ("cloth", .05), ("frame", 0.09), ("outer", 0.05), ("fringerope", 0.09), ("lipwire", 0.09), ("lotus", .05), ("lamp", 0.05), ("chain", .04), ("rail", 0.05), ("stands", .012), ("dais", 0.05), ("lip", 0.03), ("edge", .03), ("drops", .0001)]
     middle = [("isle", .004), ("panels", .008), ("shrine", .006), ("collar", .016), ("calyx", .010), ("stems", .006), ("leaves", .008), ("hem", .01), ("night", .008), ("dome", .01), ("cloth", .006), ("reveal", .006), ("frame", .006), ("ribs", .006), ("lipwire", .010), ("fringerope", .010), ("cove", .01), ("drops", .010), ("jewels", .012), ("lotus", .012), ("lampin", .01), ("lampdrops", .008), ("lamp", .010), ("pearl", .01), ("chain", .008), ("floor", .002), ("dais", .004), ("rail", .010), ("stands", .009), ("holder", .003), ("arms", .006), ("lip", .006), ("outer", .02), ("edge", .015), ("lid", .01)]
