@@ -275,7 +275,9 @@ class Ring:
     # what nobody misses from afar
     SMALL = ("chains", "hangers", "hook", "goods", "weights", "bowls", "lamp cups", "shelf lamps", "lantern", "awning stays", "awning lip", "window frame", "lock", "bars", "hung pans", "hung bowls, inside", "small shell", "small frame", "seams", "rims", "slit frame", "plinth", "door posts", "rib feet", "cauldrons", "bar holds", "goods rail")
 
-    def far(self, tol=.03):
+    COARSE = .03
+
+    def far(self):
         """far.glb: the same room for eyes a hall away, on the same light picture."""
         r, charts = self.room, {}
         for q in r.rows:
@@ -290,7 +292,7 @@ class Ring:
         for mesh, skin, chart, P, N, T, L, I, dens, name, own in r.rows:
             if name.startswith(self.SMALL) and not name.startswith(("bars of", "seams of the roof")):
                 continue
-            q = web.thin((P, N, T, I), {"L": L, "grid": lattice(len(P), I)}, .012 if name in ("inner wall", "floor", "ceiling") else tol, rad(75))
+            q = web.thin((P, N, T, I), {"L": L, "grid": lattice(len(P), I)}, .012 if name in ("inner wall", "floor", "ceiling") else self.COARSE, rad(75))
             if not len(q[4]):
                 continue
             got.setdefault(skin, []).append((*q[:3], web.light(q[3].astype(np.float64), charts[chart], at[chart], r.size), q[4]))

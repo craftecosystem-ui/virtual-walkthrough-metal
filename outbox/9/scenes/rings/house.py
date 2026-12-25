@@ -19,6 +19,8 @@ def spaced(n):
 
 
 class House(Ring):
+    COARSE = .07
+    SMALL = (*Ring.SMALL, "landing frame", "gate frame", "ribs under", "shelf")
     def __init__(self):
         super().__init__(ID)
 
