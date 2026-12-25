@@ -81,11 +81,11 @@ def dish_in(a, s, r, S, R, X, Y, big, mid, fine):
     sa, sb, edge = blows(a, s, r, S, R, .070, 300, .095, .010, 30, .14, .5)
     c = mix(mix(V(.030, .018, .018), V(.055, .026, .034), smooth(.3, .75, big)), V(.075, .032, .020), smooth(.6, .9, mid) * .6)
     warm = 1 - smooth(.30, .93, s + .10 * (big - .5))      # paler to the middle, so that the works stand out before it
-    c = mix(c, mix(V(.25, .085, .052), V(.33, .125, .078), mid), warm * .9)
+    c = mix(c, mix(V(.17, .058, .036), V(.225, .085, .053), mid), warm * .9)
     k = Look(c * (.85 + .3 * fine)[..., None], .36 + .10 * mid, .55 + .25 * warm, sa * .6, sb * .6)
     k.lay(1 - smooth(.209, .215, s), mix(FRESH, ROSE, mid * .6) * V(.17, .125, .105), .36 + .05 * mid, 1.0, .8)
     bright = smooth(end - .400, end - .394, s)
-    k.lay(bright, mix(FRESH, ROSE, mid * .7) * V(.50, .36, .30), .24 + .04 * edge, 1.0, 1.0)
+    k.lay(bright, mix(FRESH, ROSE, mid * .7) * V(.41, .285, .235), .24 + .04 * edge, 1.0, 1.0)
     # scribed lines: narrow furrows cut through the scale; only where a side of the furrow meets the light do they shine
     w0 = .0030
     line, la, lb = (np.zeros(s.shape, np.float32) for _ in range(3))
