@@ -118,7 +118,7 @@ def steps():
         p = H.at(TAU * (k + .5) / 4, 1.22, .14)
         turned(q, "bowls", "ring", curve([(.03, 0), (.075, .015), (.10, .05), (.094, .052), (.07, .020), (0, .014)], 3), p, 24)
         top(q, "bowls", "lampglow", .062, .022, p, n=16)
-        H.light("sheet", "SPOT", p + [0, .08, 0], 70, (1, .95, .87), size=.05, to=(C[0], 5.4, C[2]), wide=34, blend=.8)
+        H.light("sheet", "SPOT", p + [0, .08, 0], 130, (1, .95, .87), size=.05, to=(C[0], 5.4, C[2]), wide=34, blend=.8)
     a, b = 10.6, F.lip + F.high - .48
     tube(q, "wires", "iron", np.array([[C[0], a, C[2]], [C[0], b, C[2]]]), .012, 8)
     H.light("under", "SPOT", (C[0], 4.95, C[2]), 420, (1, .94, .86), size=.10, to=(C[0], 1.2, C[2]), wide=46, blend=.8, dark=True)
@@ -158,15 +158,15 @@ def making():
     tube(q, "hammer", "wood", grip, np.interp(np.linspace(0, 1, 13), [0, .25, .7, 1], [.0165, .0150, .0125, .0120]), 10)
     for x, k in ((grip[0], -1), (grip[-1], 1)):
         ball(q, "hammer", "wood", x, .0163 if k < 0 else .0118, 10, 5, squash=(1, 1, 1))
-    head = np.array([p(.172, .325 + v, w + .0225) for v in (-.082, -.078, -.050, -.018, .018, .050, .074, .080)])
-    tube(q, "hammer", "steel", head, np.array([.006, .017, .019, .0215, .0215, .019, .0205, .0185]), 14)
-    for x, r_ in ((head[0], .006), (head[-1], .0185)):
+    head = np.array([p(.172, .325 + v, w + .0225) for v in (-.070, -.050, -.018, .018, .050, .074, .080)])
+    tube(q, "hammer", "steel", head, np.array([.017, .019, .0215, .0215, .019, .0205, .0185]), 14)
+    for x, r_ in ((head[0], .017), (head[-1], .0185)):
         ball(q, "hammer", "steel", x, r_, 14, 5, squash=(1, 1, 1))
     for world in (112.5, 292.5):
         p_ = H.at(math.radians(world) - H.az, 1.10, .14)
         turned(q, "bowls", "ring", curve([(.03, 0), (.075, .015), (.10, .05), (.094, .052), (.07, .020), (0, .014)], 3), p_, 24)
         top(q, "bowls", "lampglow", .062, .022, p_, n=16)
-        H.light("making", "SPOT", p_ + [0, .08, 0], 60, (1, .92, .82), size=.09, to=(C[0], w + .200 + .36, C[2]), wide=62, blend=.8)
+        H.light("making", "SPOT", p_ + [0, .08, 0], 18, (1, .92, .82), size=.22, to=(C[0], w + .200 + .36, C[2]), wide=62, blend=.8)
     H.light("sheet", "SPOT", (C[0], 4.95, C[2]), 240, (1, .90, .78), size=.10, to=(C[0], 1.2, C[2]), wide=20, blend=.8)
 
 

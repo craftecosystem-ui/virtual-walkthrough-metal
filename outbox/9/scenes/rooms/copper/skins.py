@@ -285,7 +285,7 @@ def vessel(t, w=4096, pitch=.040):
     bright = mix(V(.955, .640, .520), V(.93, .56, .43), rand)
     bright = mix(bright, V(.42, .17, .11), smooth(.88, 1.0, far) * .55)
     c = mix(fire, bright, on * 1.0)
-    rough = np.where(on, .19 + .07 * rand + .10 * smooth(.88, 1.0, far) + .03 * fine, .50 + .16 * mid)
+    rough = np.where(on, .22 + .07 * rand + .10 * smooth(.88, 1.0, far) + .03 * fine, .50 + .16 * mid)
     A = Area(w, h, px)
     still = (1 - on)[..., None]
     sl = np.stack([sa, sb], -1) * on[..., None] + wave(mid, px) * .0015 * still
@@ -316,7 +316,7 @@ def wood(t):
     split = sum(smooth(.006 * k, .001, np.abs(np.sin(a - b + .018 * warp)) * q) * (np.cos(a - b) > 0) * smooth(.06, .14, q) for b, k in ((.4, 1.0), (1.9, .6), (3.3, .8), (4.4, .5), (5.5, .9)))
     split = np.clip(split, 0, 1)
     m = np.clip(wide(n, n, px, .4, .02, 1.0, 306, wrap=True) * .22 + .5, 0, 1)
-    c = mix(mix(V(.15, .085, .048), V(.29, .180, .105), ringed * .7 + .3 * m), V(.06, .036, .024), smooth(.5, .85, m) * .6)
+    c = mix(mix(V(.15, .085, .048), V(.29, .180, .105), ringed * .42 + .5 * m), V(.06, .036, .024), smooth(.5, .85, m) * .6)
     save("copper", "woodend", mix(c, V(.010, .006, .004), split * .9), .66 + .12 * m, 0, wave(ringed * .0005 + m * .002 - split * .003, px), (1, 1), t)
 
 
