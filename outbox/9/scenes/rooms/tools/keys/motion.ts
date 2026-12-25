@@ -1,13 +1,19 @@
 import { Matrix4, Vector3, type Mesh, type Object3D } from 'three'
 
 /** Moving parts: `turn` goes round without end (a slow one is only a long period), `swing` goes out by `angle` degrees and back, `stretch` grows along the height from `low`. */
-export interface Moving { part: string; kind: 'turn' | 'swing' | 'stretch'; at: number[]; axis: number[]; period: number; angle?: number; low?: number; ease?: string }
+export interface Moving { part: string; kind: 'turn' | 'swing' | 'stretch'; at: number[]; axis: number[]; period: number; angle?: number; low?: number; ease?: string; coals?: Coals }
+/** Coals that brighten with a bellows: the meshes of `part` glow `low` to `high` times as much as their skin says. */
+export interface Coals { part: string; low: number; high: number }
 interface Job { p: Moving; axis: Vector3; there: Matrix4; back: Matrix4; nodes: { node: Mesh; base: Matrix4; up: Matrix4 }[] }
 
 export const EASE: Record<string, (t: number) => number> = {
   sway: (t) => 0.5 - 0.5 * Math.cos(t * 2 * Math.PI),
   'lift and fall': (t) => (t < 0.68 ? Math.sin((t / 0.68) * (Math.PI / 2)) : Math.max(0, 1 - ((t - 0.68) / 0.17) ** 2)),
 }
+/** The air of a bellows that moves by `lift and fall`: it comes while the board falls, and what it wakes dims slowly after. `t` goes from 0 to 1. */
+export function airOf(t: number) { const up = Math.min(1, Math.max(0, (t - 0.68) / 0.12)); return Math.max(t < 0.8 ? up * up * (3 - 2 * up) : 0, Math.exp(-((t + 0.2) % 1) / 0.2)) }
+/** How many times its own light the coals of a bellows give at `time`. */
+export function glowOf(p: Moving, time: number) { return p.coals ? p.coals.low + (p.coals.high - p.coals.low) * airOf((((time / p.period) % 1) + 1) % 1) : 1 }
 /** The movement at `time` in seconds, in the room's own frame. */
 export function movementOf(p: Moving, time: number, out: Matrix4, axis = new Vector3(p.axis[0], p.axis[1], p.axis[2]).normalize()) {
   const t = (((time / p.period) % 1) + 1) % 1, ease = EASE[p.ease ?? 'sway'] ?? EASE.sway
