@@ -134,7 +134,7 @@ def horn(G, pts, k, long, r0=.028, r1=.062, dark=.27, joints=(.22, .48, .74), sh
     else:  # an engraved band between two beads runs round inside the rim as well
         w = np.r_[0, np.cumsum(np.linalg.norm(np.diff(b, axis=0), axis=1))]
         c, c1 = (np.array([np.interp(w[-1] - v, w, b[:, i]) for i in (0, 1)]) for v in (garland + .013, .010))
-        R.turned(G.bright, np.r_[b[w < w[-1] - garland - .017], [c]], p0, rim // 2, axis=ax, dens=1.4, inside=True, wide=(k + d) / 2)
+        R.turned("v-cone", np.r_[b[w < w[-1] - garland - .017], [c]], p0, rim // 2, axis=ax, dens=1.4, inside=True, wide=(k + d) / 2)
         R.turned("v-garland", [c, c1], p0, rim, axis=ax, dens=1.5, inside=True, wide=rounds)
         R.turned(G.bright, [c1, b[-1]], p0, rim, axis=ax, dens=.8, inside=True, wide=k)
         R.turned(G.bright, [c + [.006, .001], c + [-.001, .008], c + [-.008, .000]], p0, rim, axis=ax, dens=.4)
@@ -166,8 +166,14 @@ def reed(G, h, low=.17, reach=.02, dish=.10, back=.30):
     return top
 
 
-def lamp(G, h, to, value=1.0, up=.17, out=.44):
-    """A small lamp on a thin arm that stands on the rim."""
+def cone(wide, away):
+    """Angle of a beam that lights a work and little else, and how much weaker it must be to stay as bright as one of 25 degrees."""
+    a = float(np.clip(2 * math.degrees(math.atan(wide * .85 / away)), 9, 40))
+    return a, (a / 25) ** 2
+
+
+def lamp(G, h, to, value=1.0, up=.17, out=.44, wide=.3):
+    """A small lamp on a thin arm that stands on the rim. wide: the larger measure of what it lights."""
     R = G.R
     a = h["mouth"] + np.array([0, h["k"] + .004, 0])
     f = unit(h["ax"] * [1, 0, 1])
@@ -179,10 +185,12 @@ def lamp(G, h, to, value=1.0, up=.17, out=.44):
     R.turned(G.bright, [(.008, -.045), (.020, -.034), (.026, .012), (.022, .014)], e, 10, axis=d, dens=.3)
     R.turned("v-glow", [(.021, .010), (1e-9, .011)], e, 10, axis=d, dens=.2)
     w = np.linalg.norm(np.asarray(to) - e)
-    beam(R, e + d * .02, to, value * 4.2 * w ** 2, (1, .92, .80), (.04, .04), 25)
+    a, k = cone(wide, w)
+    beam(R, e + d * .02, to, value * k * 4.2 * w ** 2, (1, .92, .80), (.04, .04), a)
     s = np.cross([0, 1, 0], f)
     q = np.asarray(to) + f * .95 + s * 1.15 + [0, .55, 0]
-    beam(R, q, to, value * .13 * 4.2 * 1.6 ** 2, (1, .86, .70), (.12, .12), 24)  # the second lamp, more than 35 degrees to the side
+    a, k = cone(wide, 1.6)
+    beam(R, q, to, value * k * .16 * 4.2 * 1.6 ** 2, (1, .86, .70), (.05, .05), a)  # the second lamp, more than 35 degrees to the side
 
 
 def foot(G, r=.30):

@@ -90,13 +90,14 @@ def coat(t, look, h, old=(.42, .95), rough=(.18, .38, .52), cave=None, high=None
     return c, np.clip(r, .06, .95), m, h
 
 
-def save(me, name, t, c, r, m, h, table, glow=None, **more):
+def save(me, name, t, c, r, m, h, table, glow=None, across=1.0, **more):
     out = PICS(me)
     out.mkdir(parents=True, exist_ok=True)
     g = lambda a: Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)[::-1])
     g(srgb(c)).save(out / f"{name}-colour.png", compress_level=4)
     g(r).save(out / f"{name}-rough.png", compress_level=4)
     dy, dx = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) / 2 / t.py, (np.roll(h, -1, 1) - np.roll(h, 1, 1)) / 2 / t.px
+    dx = dx * across
     k = float(np.clip(np.percentile(np.abs(np.stack([dx, dy]))[:, ::3, ::3], 99.8) / .9, .004, 1.6))
     n = np.dstack([-dx / k, -dy / k, np.ones_like(dx)])
     n /= np.linalg.norm(n, axis=2, keepdims=True)
@@ -173,7 +174,7 @@ def waves(me, table):
     c, r, m, _ = coat(t, "gold", h, (.45, 1.0), (.18, .36, .5), high=smooth(.003, .006, h), seed=7)
     near = smooth(.012, 0, np.minimum(d, dots))
     g, r2, m2, _ = coat(t, "dusk", h, (.30, .85), (.26, .42, .55), cave=.75 * near, high=smooth(.10, 0, ridge) * .5, seed=8)
-    save(me, "v-wave", t, c * .42 * on[..., None] + g * (1 - on)[..., None], r * on + r2 * (1 - on), m * on + m2 * (1 - on), h, table)
+    save(me, "v-wave", t, c * .30 * on[..., None] + g * (1 - on)[..., None], r * on + r2 * (1 - on), m * on + m2 * (1 - on), h, table)
 
 
 def bossed(me, name, table, look="bronze", stud="gold", p=.30, seed=9):
@@ -336,6 +337,37 @@ def leaf(me, name, table, base=(.95, .65, .25), wide=.32, high=.52, seed=61):
     save(me, name, t, np.broadcast_to(V(*base), (t.H, t.W, 3)) * (1 - .35 * line)[..., None], r, np.ones_like(h), h.astype(np.float32), table)
 
 
+GONG = dict(parts=16, r0=.78, r1=2.40)  # one wedge of the face fills the picture; it goes round `parts` times
+
+
+def forged(me, name, table, base=(.76, .48, .245), seed=57):
+    """The face of a forged gong: small round blows that overlap, in circles about the boss, and the darker ground left between them. u runs round, v outwards."""
+    parts, r0, r1 = GONG["parts"], GONG["r0"], GONG["r1"]
+    t = Tile(TAU * r1 / parts, r1 - r0, .0010, seed)
+    rng = np.random.default_rng(seed)
+    r = t.y + r0
+    g = t.x / t.w * TAU / parts
+    h = np.zeros_like(r)
+    q, row = r0 - .03, 0
+    while q < r1 + .06:
+        size = rng.uniform(.030, .040)  # half the width of a blow in this circle
+        n = max(1, round(TAU * q / parts / (size * 1.80)))
+        a = (np.arange(n) + .5 * (row % 2) + rng.uniform(-.13, .13, n)) * TAU / parts / n
+        near = np.abs(t.y[:, 0] + r0 - q) < size * 1.4
+        for w in a:
+            deep, s, p = rng.uniform(.0013, .0021), size * rng.uniform(.88, 1.12), q + rng.normal(0, .003)
+            d = (g[near] - w + TAU / parts / 2) % (TAU / parts) - TAU / parts / 2
+            e = np.hypot(d * r[near], r[near] - p) / s
+            h[near] = np.minimum(h[near], -deep * np.maximum(0, 1 - e ** 2))
+        q += size * 1.62
+        row += 1
+    ground = gaussian_filter(smooth(-.00040, -.00002, h), 1.8, mode="wrap")
+    h = gaussian_filter(h, 2.2, mode="wrap")
+    s = scratches(t, 300, seed)
+    c = np.broadcast_to(V(*base), (t.H, t.W, 3)) * (1 - .52 * ground - .06 * s)[..., None]
+    save(me, name, t, c, .27 + .16 * ground + .08 * s, np.ones_like(h), (h - s * .000005).astype(np.float32), table, across=r1 / r)
+
+
 def garland(me, name, table, wide=.16, high=.08):
     """The engraved band behind the rim of a bell: a running wave with a leaf in every turn, between two beaded lines, cut into pale brass."""
     t = Tile(wide, high, .00025, 21)
@@ -391,7 +423,9 @@ def voice(q):
     waves(me, q)
     bossed(me, "v-bossed", q, "dusk")
     lathed(me, "v-gong", q)
-    spun(me, "v-disc", q, (.76, .48, .245), .30, wide=.96, high=.96, px=.0006, seed=55, blow=.075, deep=.0011, scars=420, rings=0)  # the broad dents are in the shape
+    spun(me, "v-cone", q, (.105, .052, .028), .42, seed=56, blow=.030, deep=.00016)  # inside a mouth: deep, so that the work stands before a quiet ground
+    even(me, "v-boss", q, (.80, .52, .27), .20)
+    forged(me, "v-disc", q)
     plates(me, "v-floor", q)
     drawn(me, "v-pipe", q)
     flat(me, "v-dark", q, (.007, .006, .006), .72, 1)  # as a metal it has no pale sheen at a flat angle
@@ -664,7 +698,7 @@ def body(q):
     flat(me, "b-glow", q, (.9, .8, .7), .4, 0, (22, 17, 11))
 
 
-NAMES = {"body": ["b-copper", "b-silver", "b-iron", "b-bell", "b-blue", "b-green", "b-lace", "b-rose", "b-grain", "b-seed", "b-pearl", "b-nacre", "b-gold", "b-brass", "b-bronze", "b-line", "b-stand", "b-top", "b-petals", "b-bossed", "b-floor", "b-mirror", "b-garnet", "b-crystal", "b-emerald", "b-lapis", "b-lit", "b-trough", "b-glow"], "sky": ["s-night", "s-dusk", "s-deep", "s-face", "s-milk", "s-star", "s-scale", "s-brass", "s-bronze", "s-lapis", "s-silver", "s-gold", "s-moons", "s-line", "s-floor", "s-petals", "s-trough", "s-bossed", "s-stand", "s-top", "s-lit", "s-glow", "s-cool", "s-sun"], "voice": ["v-horn", "v-bell", "v-tube", "v-pale", "v-leaf", "v-throat", "v-felt", "v-garland", "v-wall", "v-old", "v-gold", "v-bronze", "v-brass", "v-petals", "v-trough", "v-wave", "v-gong", "v-disc", "v-pipe", "v-dark", "v-deep", "v-vault", "v-floor", "v-line", "v-bossed", "v-stand", "v-top", "v-lit", "v-cool", "v-glow"]}
+NAMES = {"body": ["b-copper", "b-silver", "b-iron", "b-bell", "b-blue", "b-green", "b-lace", "b-rose", "b-grain", "b-seed", "b-pearl", "b-nacre", "b-gold", "b-brass", "b-bronze", "b-line", "b-stand", "b-top", "b-petals", "b-bossed", "b-floor", "b-mirror", "b-garnet", "b-crystal", "b-emerald", "b-lapis", "b-lit", "b-trough", "b-glow"], "sky": ["s-night", "s-dusk", "s-deep", "s-face", "s-milk", "s-star", "s-scale", "s-brass", "s-bronze", "s-lapis", "s-silver", "s-gold", "s-moons", "s-line", "s-floor", "s-petals", "s-trough", "s-bossed", "s-stand", "s-top", "s-lit", "s-glow", "s-cool", "s-sun"], "voice": ["v-horn", "v-bell", "v-tube", "v-cone", "v-boss", "v-pale", "v-leaf", "v-throat", "v-felt", "v-garland", "v-wall", "v-old", "v-gold", "v-bronze", "v-brass", "v-petals", "v-trough", "v-wave", "v-gong", "v-disc", "v-pipe", "v-dark", "v-deep", "v-vault", "v-floor", "v-line", "v-bossed", "v-stand", "v-top", "v-lit", "v-cool", "v-glow"]}
 
 
 def table(me):

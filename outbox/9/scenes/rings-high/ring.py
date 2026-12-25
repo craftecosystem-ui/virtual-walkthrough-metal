@@ -86,7 +86,7 @@ def ways(path, more):
     Path(path).write_bytes(struct.pack("<4sII", b"glTF", 2, 28 + len(head) + len(blob)) + struct.pack("<I4s", len(head), b"JSON") + head + struct.pack("<I4s", len(blob), b"BIN\0") + bytes(blob))
 
 
-ROUNDS = {"v-horn": .64, "v-bell": .64, "v-pale": .64, "v-tube": .16}  # skins that show a seam unless they go round a whole number of times
+ROUNDS = {"v-horn": .64, "v-bell": .64, "v-pale": .64, "v-cone": .64, "v-tube": .16}  # skins that show a seam unless they go round a whole number of times
 
 
 def whole(skin, r):

@@ -120,9 +120,9 @@ def bell_lamp(R, x, y, z, top, size=.24, skin="v-brass", power=60, colour=(1, .8
     R.turned(skin, [(.955 * s, -.012), (1.010 * s, -.010), (1.0 * s, .012)], (x, y, z), 12, dens=.6)
     R.turned("v-lit", (q * [.96, 1] + [0, -.012])[::-1], (x, y, z), 12, dens=.6, inside=True, cuts=(1, 2, 4))
     t = np.linspace(-1, 1, 6)
-    R.turned("v-glow", [(.27 * s * math.sqrt(max(0, 1 - v * v)) + 1e-9, -.05 * s + .34 * s * v) for v in t], (x, y, z), 12, dens=.5)
+    R.turned("v-glow", [(.27 * s * math.sqrt(max(0, 1 - v * v)) + 1e-9, .42 * s + .30 * s * v) for v in t], (x, y, z), 12, dens=.5)
     R.tube(skin, [(x, y + 1.28 * s, z), (x, (y + top) / 2, z), (x, top + .05, z)], .009, 5, dens=.2)
-    R.lamps.append(dict(at=[x, y - .05 * s, z], size=.27 * s, power=power, colour=list(colour), kind="lamp"))
+    R.lamps.append(dict(at=[x, y + .02 * s, z], size=.27 * s, power=power, colour=list(colour), kind="lamp"))
 
 
 def beam(R, at, to, power, colour, size=(.3, .3), spread=120, axis=None):

@@ -5,6 +5,7 @@ import sys
 import zipfile
 from pathlib import Path
 
+MOVED = {"88d8a0c1": "east-12"}  # works that got another stand after their archive was packed
 LIST = Path(__file__).resolve().parents[2] / "design" / "works.json"
 
 
@@ -13,6 +14,7 @@ def record(w, mark):
     f = w["files"]
     steps = {k: {"file": f"web/pieces/{Path(f[k]['file']).name}", "triangles": f[k]["triangles"], "bytes": f[k]["bytes"]} for k in ("far", "near", "full") if k in f}
     where, stand = w["stand"].split("-", 1)
+    stand = MOVED.get(w["id"], stand)
     return {
         "id": w["id"], "model": w["page"].rstrip("/").rsplit("/", 1)[-1].rsplit("-", 1)[-1], "title": w["title"], "titleAsGiven": None, "room": where, "spot": stand, "where": "as placed",
         "height": round(s["height_y"], 4), "width": round(s["width_x"], 4), "depth": round(s["depth_z"], 4), "sizeAsStated": w["size_stated"], "sizeFrom": w["size_from"], "sizeNote": w.get("size_note"),

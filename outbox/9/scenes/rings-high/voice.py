@@ -95,34 +95,20 @@ def inside_wall(R):
         R.swept("v-bronze", path, np.repeat(t[None], 4, 0), soften([(-.11, -.02), (-.11, .045, .012), (-.055, .055, .01), (-.045, .10, .02), (0, .125, .03), (.045, .10, .02), (.055, .055, .01), (.11, .045, .012), (.11, -.02)], .02)[::-1], up=IN_N(c), dens=.7)
 
 
-def beaten(R, p, n, k, face, blow=.40, deep=.013):
-    """The face of the gong with its broad dents in true shape: rings of soft bowls about the boss. The skin adds the smaller blows."""
-    q = np.asarray(face, float)[::-1]
-    rng = np.random.default_rng(23)
-    c = []
-    for i, r in enumerate(np.arange(.80, k * .95, blow * .84)):
-        m = round(TAU * r / blow)
-        g = (np.arange(m) + .5 * (i % 2) + rng.uniform(-.08, .08, m)) * TAU / m
-        c.append(np.concatenate([np.stack([np.sin(g), np.cos(g)], 1) * r, rng.uniform(.75, 1.25, m)[:, None]], 1))
-    c = np.concatenate(c)
-
-    def high(x, y):
-        r = np.hypot(x, y)
-        d = ((x[..., None] - c[:, 0]) ** 2 + (y[..., None] - c[:, 1]) ** 2) / (blow * .34) ** 2
-        return np.interp(r, q[:, 0], q[:, 1]) - deep * ((np.exp(-d) * c[:, 2]).sum(-1) - .35) * smooth(k * .26, k * .36, r) * smooth(k * .955, k * .88, r)
-
-    t = unit(np.cross([0, 1, 0], n))
+def beaten(R, p, n, k, face):
+    """The face of the gong. Its boss is plain and polished; round it the picture of the blows runs in circles, a whole number of times."""
+    q = np.asarray(face, float)
+    seam = skins.GONG["r0"] + .005  # under a polished ring
+    z = lambda r: np.interp(r, q[::-1, 0], q[::-1, 1])
+    r = np.r_[k * .965, np.linspace(k * .94, seam, 9)]
+    s = np.gradient(z(r), r)
     u = np.array([0, 1, 0]) - n * n[1]
-    b = np.cross(u, n)  # the same turn as R.turned: up first, then across
-    seam = k * .33  # under a polished ring, so that the plain boss needs fewer corners than the dents
-    for r, m in ((np.r_[q[q[:, 0] < .70, 0], seam], 57), (np.r_[seam, np.arange(seam + .10, k * .94, .108), k * .95, k * .965], 129)):
-        g = np.linspace(0, TAU, m)
-        x, y = r[:, None] * np.sin(g), r[:, None] * np.cos(g)
-        e = .004
-        dx, dy = (high(x + e, y) - high(x - e, y)) / 2 / e, (high(x, y + e) - high(x, y - e)) / 2 / e
-        P = p + x[..., None] * b + y[..., None] * u + high(x, y)[..., None] * n
-        N = n - dx[..., None] * b - dy[..., None] * u
-        R.add("v-disc", P, N, np.stack([x, y], -1), look=n, dens=1.6)
+    b = np.cross(u, n)
+    g = np.linspace(0, TAU, 81)[:, None]
+    e = np.sin(g)[..., None] * b + np.cos(g)[..., None] * u
+    P = p + r[None, :, None] * e + z(r)[None, :, None] * n
+    R.add("v-disc", P, n - s[None, :, None] * e, np.stack(np.broadcast_arrays(g * skins.GONG["r1"], r - skins.GONG["r0"]), -1), look=n, dens=1.6)
+    R.turned("v-boss", np.r_[[[seam, float(z(seam))]], q[q[:, 0] < seam - .01]], p, 56, axis=n, dens=1.2)
 
 
 def gong(R, c):
@@ -308,7 +294,7 @@ SHEAVES = {"east": [
 ]}
 SEAT = {("east", 3): dict(turn=-62)}  # the inscription of the Roman bell to the front
 # How strong the lamps of a work are: 1 suits dark bronze, a pale one needs less.
-LIGHT = {("east", 3): .30, ("east", 12): .38, ("east", 7): .8}
+LIGHT = {("east", 3): .30, ("east", 12): .26, ("east", 7): .8}
 # SEAT: stand: turn in degrees, or more that the measured file asks for
 
 
@@ -360,13 +346,15 @@ def fill(R, G, plan, side, i):
         f = unit(h["ax"] * [1, 0, 1])
         R.stands[f"voice-{side}-{no}"] = {"top": round(float(top[1]) - Y, 3)}
         if times > 1:  # the larger one behind, the true one before it
-            R.turned("v-felt", [(.075, 0), (.075, .035), (1e-9, .036)], top - f * .035, 20, dens=H.FELT)
+            R.turned("v-felt", [(.075, 0), (.075, .035)], top - f * .035, 20, dens=H.FELT)
+            R.turned("v-felt", [(.075, .035), (1e-9, .036)], top - f * .035, 20, dens=H.FELT)
             put(R, side, no, top - f * .035 + [0, .036, 0], f, times)
-            R.turned("v-felt", [(.030, .001), (.030, .012), (1e-9, .013)], top + f * .085, 14, dens=H.FELT)
+            R.turned("v-felt", [(.030, .001), (.030, .012)], top + f * .085, 14, dens=H.FELT)
+            R.turned("v-felt", [(.030, .012), (1e-9, .013)], top + f * .085, 14, dens=H.FELT)
             put(R, side, no, top + f * .085 + [0, .013, 0], f)
         else:
             put(R, side, no, top + [0, .001, 0], f)
-        H.lamp(G, h, top + [0, high * times * .62, 0], .72 * LIGHT.get((side, no), 1))  # a narrow cone, a little high: the lip below stays calm
+        H.lamp(G, h, top + [0, high * times * .62, 0], .72 * LIGHT.get((side, no), 1), wide=max(wide, high) * times)  # a narrow cone, a little high: the lip below stays calm
 
 
 def hung(R, G, h, side, no, low=1.46):
@@ -389,9 +377,16 @@ def hung(R, G, h, side, no, low=1.46):
         R.tube(G.bright, np.stack(way), .005, 5, dens=.2)
     put(R, side, no, top - [0, k + high, 0], G.n)
     q = top - [0, k + high * .5, 0]
-    beam(R, q + G.n * .95 + [0, 1.75, 0], q, 17 * LIGHT.get((side, no), 1), (1, .92, .80), (.05, .05), 40 if max(high, wide) > .4 else 20)
-    beam(R, q + G.n * 1.0 + np.cross([0, 1, 0], G.n) * 1.3 + [0, .4, 0], q, 5 * LIGHT.get((side, no), 1), (1, .86, .70), (.12, .12), 40 if max(high, wide) > .4 else 20)  # the second lamp from the side
+    spots(R, G, q, max(high, wide), LIGHT.get((side, no), 1))
     return q
+
+
+def spots(R, G, q, wide, value):
+    """The two lamps of a work that stands or hangs free: one steep from above, so that its light falls to the floor and not on the wall, one weaker from the side."""
+    s = np.cross([0, 1, 0], G.n)
+    for at, power, colour in ((G.n * .85 + s * .35 + [0, 1.85, 0], 17, (1, .92, .80)), (G.n * .95 - s * 1.25 + [0, .9, 0], 3.5, (1, .86, .70))):
+        a, k = H.cone(wide, float(np.linalg.norm(at)))
+        beam(R, q + at, q, power * k * value * (25 / 40) ** 2 * 2.6, colour, (.05, .05), a)
 
 
 def based(R, G, h, side, no, eye=1.50):
@@ -413,10 +408,7 @@ def based(R, G, h, side, no, eye=1.50):
     if times > 1:
         put(R, side, no, p + [0, y + .002, 0] + G.n * (r - .035 - deep / 2), G.n)
     q = p + [0, y + t * .55, 0]
-    s = np.cross([0, 1, 0], G.n)
-    k = LIGHT.get((side, no), 1)
-    beam(R, q + G.n * 1.35 + s * .55 + [0, 1.25, 0], q, 20 * k, (1, .92, .80), (.05, .05), 40)
-    beam(R, q + G.n * 1.0 - s * 1.3 + [0, .5, 0], q, 6 * k, (1, .86, .70), (.12, .12), 40)
+    spots(R, G, q, max(t, w), LIGHT.get((side, no), 1))
     return q
 
 
