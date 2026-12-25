@@ -159,7 +159,7 @@ def legs(q, s):
     r = s.shelf
     for i in range(4):
         w = s.way(45 + 90 * i)
-        L = np.array([b + w * x + UP * y for x, y in curve([(.90, .07), (1.10, .22), (1.12, .42), (.94, .62), (.98, .84), (r - .06, .98), (r, SHELF - .035)], 4)])
+        L = np.array([b + w * x + UP * y for x, y in curve([(.90, .07), (1.10, .22), (1.12, .42), (.94, .62), (.98, .84), (r - .06, .98), (r, SHELF - .035)], 6)])
         t = np.linspace(0, 1, len(L))
         tube(q, "legs", "cast", L, np.interp(t, [0, .25, .55, .8, 1], [.075, .060, .036, .040, .060]), 6, up=np.cross(w, UP), flat=.72)
         turned(q, "legs", "bright", [(.050, -.024), (.066, 0), (.050, .024)], L[int(.52 * len(L))], 12)
@@ -182,7 +182,7 @@ def globe(q, s):
         w = s.way(d)
         n = np.cross(UP, w)
         if plain:
-            moulded(q, "meridian", s.c, n, s.R, flat, .066, 48)
+            moulded(q, "meridian", s.c, n, s.R, flat, .066, 44)
         else:
             ring(q, "meridian", s.c, n, s.R, flat, .056 + i * .004, ("bright", make, "bright", make), 64)
         for e in (-1, 1):
@@ -196,7 +196,7 @@ def globe(q, s):
         r = s.R - flat / 2 - .034 - i * .056
         broad = .180 if i == 0 else .140
         if plain:
-            moulded(q, "leaning", s.c, n, r, broad, .040, 48, across=True)
+            moulded(q, "leaning", s.c, n, r, broad, .040, 44, across=True)
         else:
             ring(q, "leaning", s.c, n, r, .036, broad, (make, "bright", make, "bright"), 64)
         for pl in s.planes:
@@ -280,8 +280,8 @@ def disc(q, s, n, p, d, side, y, behind):
         tube(q, "pointers", "bright", L, np.interp(np.linspace(0, 1, len(L)), [0, .35, 1], [.010, .019, .002]) * (R / .3), 4, up=d, flat=.55)
 
 
-def drum(q, p, r, y):
+def drum(q, p, r, y, body="cast"):
     turned(q, "drums", "bright", curve([(r + .012, 0), (r + .014, .010), (r, .022)], 2), p + UP * SHELF, 18)
-    turned(q, "drums", "cast", [(r, .022), (r - .008, y - SHELF - .022)], p + UP * SHELF, 18)
+    turned(q, "drums", body, [(r, .022), (r - .008, y - SHELF - .022)], p + UP * SHELF, 18)
     turned(q, "drums", "bright", [(r - .008, y - SHELF - .022), (r + .006, y - SHELF - .014), (r + .006, y - SHELF - .003), (r, y - SHELF)], p + UP * SHELF, 18)
     top(q, "drums", "patina", r, y, p * [1, 0, 1], n=18)

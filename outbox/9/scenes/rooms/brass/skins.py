@@ -44,7 +44,7 @@ def turned(d, r, s, seed, a=0.0):
         h = h + .022 * np.exp(-((x - .36) / .022) ** 2) + .050 * smooth(.99, .86, x) * smooth(.40, .80, x)
         h = h + .017 * np.exp(-((x - .95) / .020) ** 2) - .006 * np.exp(-((x - .80) / .010) ** 2) - .006 * np.exp(-((x - .60) / .008) ** 2)
         line = .00016 * np.sin(TAU * d / .0125) * (x > .40)
-        p = .96 - .30 * smooth(.42, .30, x) - .55 * np.exp(-((x - .40) / .025) ** 2) - .5 * np.exp(-((x - .80) / .013) ** 2) - .4 * np.exp(-((x - .60) / .012) ** 2)
+        p = .96 - .50 * smooth(.42, .30, x) - .55 * np.exp(-((x - .40) / .025) ** 2) - .5 * np.exp(-((x - .80) / .013) ** 2) - .4 * np.exp(-((x - .60) / .012) ** 2)
         band = smooth(.635, .66, x) * smooth(.935, .90, x)
         lobe = np.sqrt(np.maximum(0, 1 - (leaf / np.maximum(.93 * np.sqrt(np.maximum(0, 1 - np.clip((x - .80) / .125, 0, 1) ** 2.2)), .02)) ** 2))
         h = h + .030 * lobe * band
@@ -463,7 +463,7 @@ def tiles(t):
     px = S / n
     cloud, mist = wrap(n, S, .6, .08, 1.4, 31), wrap(n, S, .1, .006, .8, 32)
     Y = np.meshgrid(np.arange(n) * px, np.arange(n) * px)[1].astype(np.float32)
-    save(ME, "bright", *body(.90 + .04 * cloud - .08 * smooth(1.2, 2.2, -cloud), .000022 * np.sin(TAU * Y / .0050), px, cloud, mist * .6, .03 + .10 * smooth(1, 2, -cloud)), (S, S), t)
+    save(ME, "bright", *body(.90 + .04 * cloud - .08 * smooth(1.2, 2.2, -cloud), .000005 * np.sin(TAU * Y / .0050), px, cloud, mist * .6, .03 + .10 * smooth(1, 2, -cloud)), (S, S), t)
     save(ME, "inlay", *body(.80 + .10 * cloud, .00002 * mist, px, cloud, mist, .05), (S, S), t)
 
 
