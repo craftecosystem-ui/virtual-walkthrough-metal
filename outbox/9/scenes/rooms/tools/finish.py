@@ -43,7 +43,7 @@ def main(me, *notes, openings=None):
     names = set(str(v) for v in np.load(BELLS / "shapes" / me / "room.web")["names"])
     more = {"stands": {f"{me}-{k}": {"top": round(v, 3)} for k, v in info["tops"].items()}, "beams": beams(info["lights"]), "open": True}
     for w in info.get("works", []):
-        more["stands"].setdefault(f"{me}-{w['spot']}", {}).update({k: w[k] for k in ("pose", "shift") if k in w})
+        more["stands"].setdefault(f"{me}-{w['spot']}", {}).update({k: w[k] for k in ("scale", "pose", "shift") if k in w})
     if info.get("moves"):
         more["moves"] = info["moves"]
     if openings or info.get("openings"):
