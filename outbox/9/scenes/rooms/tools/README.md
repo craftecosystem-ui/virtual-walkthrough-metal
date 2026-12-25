@@ -20,7 +20,11 @@ One copy for every room, kept by the maker of the Copper Bell. It comes from `sc
 
 ## Drawing on GitHub
 
-Commit a changed `job.json` in your room and push `rooms/9-<name>`. The workflow builds, bakes if asked, runs `room-check.mjs` and `count.py`, then draws the shots in two jobs. Pictures, `check.txt`, `count.txt` and logs lie there for 3 days:
+Commit a changed `job.json` in your room and push `rooms/9-<name>`. The workflow has five parts, each on a machine of its own: `shapes` builds; `bake` draws light and captures (one job, or one for each when there are more than four captures; two run at a time); `join` writes the room's files, runs `count.py` and `room-check.mjs` and the trial if asked; `keep` stores the bake; `draw` makes the pictures in two jobs. If one job fails, `gh run rerun <run> --failed` repeats only that one, and the finished bakes stay.
+
+**Where a bake is kept.** `join` packs `light.npy`, the captures, `room.glb`, `far.glb`, `middle.glb`, `room.json`, `steps.json`, `motion.json` and the reports into `<room>-<commit>.zip` with its SHA-256, before any picture is drawn. When the check holds it goes to the release `metal-baked` of this repository and is never replaced; in any case it lies 14 days as the artifact `baked`, named `-check-open` when the check does not hold. No works are in it. `gh release download metal-baked --pattern '<room>-*'` fetches it.
+
+Pictures, `check.txt`, `count.txt` and logs lie there for 3 days:
 
     gh run list --branch rooms/9-<name> --limit 1
     gh run download <run> --dir <folder outside git>

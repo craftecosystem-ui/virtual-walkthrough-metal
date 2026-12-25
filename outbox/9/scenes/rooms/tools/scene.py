@@ -221,7 +221,7 @@ def simple(kind):
         read = lambda name, data=True: n.tex(BELLS / f"skins/common/{name}.png", at.outputs[0], data=data).outputs[0]
         c, more = n.split(read("core")), n.split(read("core-more"))
         b = n.bsdf(read("core-colour", False), more[1], more[0], n.bend(n.mul(n.sub(c[0], .5), 2), n.mul(n.sub(c[1], .5), 2)))
-        b.inputs["Anisotropic"].default_value = .7
+        b.inputs["Anisotropic"].default_value = .45
         b.inputs["Anisotropic Rotation"].default_value = .25
         along = n.t.nodes.new("ShaderNodeTangent")
         along.direction_type, along.uv_map = "UV_MAP", "UVMap"
@@ -232,7 +232,7 @@ def simple(kind):
         w.inputs["Blend"].default_value = .5
         edge = n.ramp(w.outputs["Facing"], .05, .85)
         seen = n.t.nodes.new("ShaderNodeLightPath").outputs["Is Camera Ray"]
-        return n.glow(n.mix(edge, (1, .56, .24), (1, .36, .09)), n.lerp(seen, ARG.get("coreLamps", 90), n.lerp(edge, 1.7, .38)))
+        return n.glow(n.mix(seen, (1, .76, .44), n.mix(edge, (1, .56, .24), (1, .36, .09))), n.lerp(seen, ARG.get("coreLamps", 90), n.lerp(edge, 1.7, .38)))
     if kind == "coreiron":
         n.bsdf((.10, .062, .036), .9, .38)
         return n.m
