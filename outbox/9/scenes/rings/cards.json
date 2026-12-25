@@ -25,13 +25,13 @@
    "- **The maker's trace:** the colours of heat on the blue, the marks of the file, weights each lighter than the last.",
    "- **Seen from:** the two halls and the shaft's gates; along the lane four or five fronts at a time, never the end.",
    "- **Works:** every stand has a work: 43 works on 28 stands proposed in `scenes/rings/proposals.md`, each read at its source; where a source gives no size, the label says so. Plain stand-ins of true size, none hung yet.",
-   "- **Cases:** works lower than 6.3 cm, the coins first, lie on felt in low brass cases; the page draws the glass from `stands[].case` in room.json.",
+   "- **Cases:** works lower than 6.3 cm lie on felt in low brass cases. Nine of the fourteen, those with coins, have a frame 43 cm high for one coin shown ten times enlarged behind the real ones, with a thin warm lamp under the front bar. The page draws the works, the enlarged coin and the glass, from `stands[].case` in room.json.",
    "- **Mirrors:** none; polished metal reads three stored views.",
    "- **Drawn:** at most 41,357 triangles from the heaviest of the measured stands, the near half in full and the far half from `far.glb`.",
    "- **Joints:** the walls lap the stairs' door lining by 6 cm above and on both sides."
   ],
   "weak": [
-   "The coins are tiny even in their cases; they need a near view on the page, and the glass is not drawn yet.",
+   "The real coins stay tiny; the enlarged one and the near view carry them, and both are the page's work. Close by, the front bar of a tall case crosses the upper edge of the largest coin.",
    "The gate halls are plain: lime, paving and one stand.",
    "56 T-joints remain where the rails of the brass cases touch each other, and 8 needles at the door frames."
   ]

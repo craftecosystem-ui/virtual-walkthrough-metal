@@ -518,8 +518,8 @@ class Market(Ring):
         for i in ENLARGED:  # a thin lamp under the front bar, down upon the relief at a slant
             q, y = STAND[i], self.tops[i]["top"]
             o = np.array([q["x"], q["z"]]) / math.hypot(q["x"], q["z"])
-            p, t = np.array([q["x"], q["z"]]) + o * .235, np.array([q["x"], q["z"]]) - o * .02
-            self.light("case", "AREA", [p[0], y + .395, p[1]], .9, (1, .86, .66), [.44, .012], [t[0], y + .15, t[1]], 100)
+            p, t = np.array([q["x"], q["z"]]) + o * .218, np.array([q["x"], q["z"]]) - o * .02
+            self.light("case", "AREA", [p[0], y + .395, p[1]], .6, (1, .86, .66), [.44, .05], [t[0], y + .15, t[1]], 100)
         if json.loads((SCENES / "rooms" / ID / "job.json").read_text(encoding="utf-8")).get("trial"):
             self.trial("market-east-12")
         hull = {"axis": [0, 0], "profile": [[21.8, 0], [21.8, 4.4], [11.9, 4.5]]}
