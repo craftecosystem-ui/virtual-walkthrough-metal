@@ -73,6 +73,8 @@ shapes() {
   (cd "$TOOLS" && python3 lists_test.py | tail -1)
   python3 "$TOOLS/works.py"
   python3 "$TOOLS/baked.py" | tail -1
+  python3 "$ROOMS_AT/joins/unlit.py" test
+  (cd "$TOOLS" && node --test --test-reporter=dot keys/tests/*.test.ts)
   if [[ -n ${WORKS_TOKEN:-} ]]; then
     local box r want=(); box=$(mktemp -d)
     for r in $ROOMS; do want+=(--pattern "$r.zip" --pattern "$r-[0-9]*.zip"); done
@@ -92,6 +94,7 @@ shapes() {
     d=$OUT/$r
     mkdir -p "$d"
     (cd "$ROOMS_AT/$r" && time python3 build.py) 2>&1 | tee "$d/build.txt"
+    [[ ! -f $METAL_OUT/shapes/$r/next/room.glb ]] || python3 "$ROOMS_AT/joins/unlit.py" "$METAL_OUT/shapes/$r/next" "$r, reckoned before the bake" | tee -a "$d/build.txt"
     if python3 -c "import sys; from form import PLAN; sys.exit(sys.argv[1] not in [b['id'] for b in PLAN['bells']])" "$r"; then
       python3 "$TOOLS/outside.py" | tail -1
     fi
