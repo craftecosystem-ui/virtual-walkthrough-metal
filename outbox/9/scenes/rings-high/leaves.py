@@ -1,4 +1,4 @@
-"""The leaves of Voice: thin golden leaves of the pipal tree, heart-shaped with a long tip, as they hang under temple bells. They hang on four rails that run
+"""The leaves of Voice: thin golden leaves of the pipal tree, heart-shaped with a long tip. They hang on four rails that run
 in a wave before the outer wall, and one wave runs through them from the gong that is struck.
 python leaves.py    prints the numbers the engine needs"""
 import math
@@ -14,7 +14,7 @@ SPEED, TURNS, FADE, MOST = 7.0, .9, 1.1, 38.0  # metres a second, swings a secon
 
 
 # half a leaf: across (parts of half its width) and down (parts of its length); the first and the last point lie on the rib in the middle
-HALF = (0, .055), (.70, .01), (.97, .34), (.20, .70), (0, 1.0)
+HALF = (0, .07), (.50, .0), (.94, .15), (.88, .42), (.21, .73), (0, 1.0)
 
 
 def rail(k, s, gongs):
@@ -46,5 +46,5 @@ if __name__ == "__main__":
     g = [float(V.s_of(c)) for c in V.SWELL]
     q = list(places(V.s_of, V.a_of, V.SWELL))
     a, b = float(V.s_of(A0)), float(V.s_of(A1))
-    print("wall", round(b - a, 1), "m; gongs at", [round(v - a, 1) for v in g], "apart", round(g[1] - g[0], 1), "leaves of one half", len(q), "triangles", 6 * len(q))
+    print("wall", round(b - a, 1), "m; gongs at", [round(v - a, 1) for v in g], "apart", round(g[1] - g[0], 1), "leaves of one half", len(q), "triangles", 8 * len(q))
     print("from the north gong to the far end", round((b - g[0]) / SPEED, 1), "s, to the other gong", round((g[1] - g[0]) / SPEED, 1), "s; swing there", [round(max(swing(t / 50, w, b - a) for t in range(900)), 1) for w in (2.9, g[1] - g[0], b - g[0])])

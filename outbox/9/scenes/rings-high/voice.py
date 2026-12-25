@@ -98,10 +98,10 @@ def gong(R, c):
     p = pt(outer(c), c, Y + GONG_Y) + n * .82
     k = GONG_R
     face = [(k * .965, .030), (k * .90, .012), (k * .66, .052), (k * .60, .030), (k * .36, .075), (k * .30, .060), (k * .245, .100), (k * .19, .205), (k * .10, .262), (.004, .275)]
-    R.turned("v-disc", soften(face, .04, 2), p, 48, axis=n, dens=1.6, flat=True)
-    R.turned("v-gong", soften([(k - .02, -.28), (k + .02, -.08, .04), (k, .0, .03), (k * .965, .030)], .02, 3), p, 48, axis=n, dens=1.2)
+    R.turned("v-disc", soften(face, .04, 2), p, 64, axis=n, dens=1.6, flat=True)
+    R.turned("v-gong", soften([(k - .02, -.28), (k + .02, -.08, .04), (k, .0, .03), (k * .965, .030)], .02, 2), p, 64, axis=n, dens=1.2)
     for v, w, z in ((.945, .050, .024), (.63, .042, .041), (.33, .036, .067)):  # rings beaten up from behind and polished
-        R.turned("v-horn", [(k * v + w * math.cos(g), z - .010 + w * .8 * math.sin(g)) for g in np.linspace(0, np.pi, 5)], p, 48, axis=n, dens=.6)
+        R.turned("v-horn", [(k * v + w * math.cos(g), z - .010 + w * .8 * math.sin(g)) for g in np.linspace(0, np.pi, 4)], p, 64, axis=n, dens=.6)
     R.turned("v-bronze", soften([(k - .03, -.28), (k * .5, -.22), (1e-9, -.14)], .02, 3), p, 28, axis=n, dens=.3, inside=True)
     t = unit(np.cross([0, 1, 0], n))
     for s in (-1, 1):
@@ -115,7 +115,7 @@ def gong(R, c):
             v = t if j % 2 else n
             R.tube("v-brass", e + np.sin(g)[:, None] * v * .026 + np.cos(g)[:, None] * np.array([0, 1, 0]) * (np.linalg.norm(b - a) / m * .74), .015, 3, dens=.3)
         R.turned("v-brass", soften([(1e-9, .0), (.06, .02), (.075, .06), (.05, .10), (.05, 1.05)], .02), b + n * .10, 12, axis=-n, dens=.4)
-    beam(R, p + n * 1.5 + [0, 3.5, 0], p + n * .1 - [0, .3, 0], 120, (1, .87, .68), (2.6, .22), 80, t)  # along the face from above: it finds every dent, and its mirror image falls to the floor
+    beam(R, p + n * 1.5 + [0, 3.5, 0], p + n * .1 - [0, .3, 0], 85, (1, .87, .68), (2.6, .22), 80, t)  # along the face from above: it finds every dent, and its mirror image falls to the floor
 
 
 def great(R, c, sign):
@@ -208,7 +208,7 @@ def hanging(R):
         side = np.sign(q[:, :1]) * np.minimum(1, np.abs(q[:, :1]) / w * 1.6)
         N = n + side * t * .34 + (2 * curl * q[:, 1:] / k ** 2) * np.array([0, 1, 0])
         R.hinges.append(p)
-        R.add("v-leaf", P, N, q, np.array([(0, 1, 2), (0, 2, 3), (0, 3, 4), (5, 6, 7), (5, 7, 8), (5, 8, 9)]), look=n, dens=1.3)
+        R.add("v-leaf", P, N, q, np.array([(m, m + j, m + j + 1) for m in (0, 6) for j in (1, 2, 3, 4)]), look=n, dens=1.3)
     g = [float(s_of(c)) for c in SWELL]
     for k in range(len(leaves.RAILS)):
         for lo, hi in ((A0 + .5, SWELL[0] - 6.6), (SWELL[0] + 6.6, SWELL[1] - 6.6), (SWELL[1] + 6.6, A1 - .5)):
@@ -294,7 +294,7 @@ def fill(R, G, plan, side, i):
             put(R, side, no, top + f * .085 + [0, .013, 0], f)
         else:
             put(R, side, no, top + [0, .001, 0], f)
-        H.lamp(G, h, top + [0, high * times * .5, 0], 1.0)
+        H.lamp(G, h, top + [0, high * times * .62, 0], 1.0)  # a narrow cone, a little high: the lip below stays calm
 
 
 def hung(R, G, h, side, no, low=1.46):
@@ -342,7 +342,7 @@ def gallery(R, west):
         wide = 3.0 if min(a - A0, A1 - a) < 8 else 4.4  # the first and last end before the hall: a longer plate stands through its wall
         r = float(inner(a)) + .9  # below the vault everywhere, and equally far from the wall: an even light
         beam(R, pt(r, a, float(vault(r)) - .30), pt(outer(a), a, Y + 3.4), 62 * wide / 4.4, (1.0, .93, .82), (wide, .5), 120)
-        beam(R, pt(float(outer(a)) - 2.4, a, float(vault(outer(a) - 2.4)) - 1.3), pt(12.5, a, Y + 4.2), 24, (1, .88, .70), (4.4, 1.8), 140)
+        beam(R, pt(float(outer(a)) - 2.4, a, float(vault(outer(a) - 2.4)) - 1.3), pt(12.5, a, Y + 4.2), 14, (1, .88, .70), (4.4, 1.8), 140)
 
 
 def halls(R):

@@ -177,7 +177,7 @@ def lamp(G, h, to, value=1.0, up=.17, out=.44):
     R.turned(G.bright, [(.008, -.045), (.020, -.034), (.026, .012), (.022, .014)], e, 10, axis=d, dens=.3)
     R.turned("v-glow", [(.021, .010), (1e-9, .011)], e, 10, axis=d, dens=.2)
     w = np.linalg.norm(np.asarray(to) - e)
-    beam(R, e + d * .02, to, value * 4.2 * w ** 2, (1, .92, .80), (.04, .04), 32)
+    beam(R, e + d * .02, to, value * 4.2 * w ** 2, (1, .92, .80), (.04, .04), 25)
 
 
 def foot(G, r=.30):

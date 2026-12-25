@@ -115,7 +115,7 @@ def save(me, name, t, c, r, m, h, table, glow=None, **more):
     print(name, f"{t.W} x {t.H}", q["metres"], "relief", q["normalScale"], flush=True)
 
 
-def hammered(me, name, look, table, tile=2.4, size=.05, deep=.0006, px=.0012, seed=0, old=(.42, .95), rough=(.18, .38, .52), wide=.0, hot=.0, high=None):
+def hammered(me, name, look, table, tile=2.4, size=.05, deep=.0006, px=.0012, seed=0, old=(.42, .95), rough=(.18, .38, .52), wide=.0, hot=.0, high=None, metal=1.0):
     t = Tile(tile, tile, px, seed)
     h, ridge = t.beat(size, 0, deep)
     if wide:
@@ -123,7 +123,7 @@ def hammered(me, name, look, table, tile=2.4, size=.05, deep=.0006, px=.0012, se
         h = h + gaussian_filter(h2, size / t.px * .8, mode="wrap")
     polish = smooth(.45, 0, ridge) * .25 + .45 * smooth(.5, .8, t.noise(.10, 31))
     c, r, m, h = coat(t, look, h + t.rub(), old, rough, high=np.clip(polish + (0 if high is None else high), 0, 1), seed=seed, hot=hot)
-    save(me, name, t, c, r, m, h, table)
+    save(me, name, t, c, r, m * metal, h, table)
 
 
 PET = lambda v: np.interp(v, [0, .06, .18, .35, .55, .72, .85, .94, 1], [.55, .74, .90, .99, 1, .86, .58, .26, 0])
@@ -297,7 +297,7 @@ def voice(q):
     even(me, "v-throat", q, (.80, .56, .30), .30)
     even(me, "v-felt", q, (.022, .018, .017), .9, 0)
     garland(me, "v-garland", q)
-    hammered(me, "v-wall", "dusk", q, 2.4, .075, .00045, seed=1, old=(.3, 1.2), rough=(.34, .42, .5))
+    hammered(me, "v-wall", "dusk", q, 2.4, .075, .00045, seed=1, old=(.3, 1.2), rough=(.46, .52, .56), metal=.40)  # patina is no bare metal: it holds the light, so the wall is evenly bright
     hammered(me, "v-old", "patina", q, .5, .02, .00005, px=.0005, seed=31, old=(.2, .7), rough=(.40, .55, .6))
     hammered(me, "v-gold", "gold", q, 2.4, .062, .0010, seed=1, old=(.44, .98), rough=(.33, .48, .58), wide=.0016, hot=.2)
     hammered(me, "v-vault", "night bronze", q, 2.4, .085, .00045, seed=2, old=(.30, 1.1), rough=(.34, .44, .54))
