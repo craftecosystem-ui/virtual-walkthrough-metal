@@ -50,6 +50,8 @@ def main(me, *notes, openings=None):
         more["openings"] = openings or info["openings"]
     if notes:
         more["known"] = list(notes)
+    if info.get("motion"):
+        (web.ROOMS / me / "motion.json").write_text(json.dumps(info["motion"], indent=1), encoding="utf-8")
     web.room(me, {k: v for k, v in table.items() if k in names}, caps, {"axis": c, "profile": prof}, lamps, **more)
     print("room.json", prof, len(lamps), "lamps", len(more["beams"]), "beams", len(more["stands"]), "stands", sorted(names - set(table)), "without pictures")
 
