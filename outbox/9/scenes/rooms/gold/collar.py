@@ -9,9 +9,9 @@ PI = math.pi
 UP = np.array([0, 1.0, 0])
 WIDE, TALL, LOW = .41, 1.14, 1.05
 SHELF = 1.34
-LARGE = {4: 20, 5: 10, 6: 1.8, 7: 2.0, 8: 7, 9: 3.5, 11: 8}
-THREE = [(.52, -.84, 2.50), (1.10, -.62, 2.46), (1.60, 0, 2.43), (1.65, .60, 2.41), (1.45, 1.35, 1.80), (.98, 1.95, .78), (.48, 2.23, .26), (0, 2.30, .15)]
-FOUR = [(.50, -1.14, 2.50), (1.07, -.96, 2.46), (1.92, -.45, 2.45), (2.46, .30, 2.43), (2.50, 1.0, 2.41), (2.18, 1.80, 1.80), (1.48, 2.50, .78), (.74, 2.85, .26), (0, 2.93, .15)]
+LARGE = {4: 28, 5: 13, 6: 2.8, 7: 3.2, 8: 9, 9: 5, 11: 8}
+THREE = [(.52, -.84, 2.50), (1.10, -.62, 2.46), (1.60, 0, 2.43), (1.65, .60, 2.41), (1.45, 1.35, 1.80), (.98, 1.95, .78), (.48, 2.23, .26), (0, 2.30, .16)]
+FOUR = [(.50, -1.14, 2.50), (1.07, -.96, 2.46), (1.92, -.45, 2.45), (2.46, .30, 2.43), (2.50, 1.0, 2.41), (2.18, 1.80, 1.80), (1.48, 2.50, .78), (.74, 2.85, .26), (0, 2.93, .16)]
 
 
 def frame(b):
@@ -34,16 +34,21 @@ def bud(at, axis, size=1.0):
     z = unit(axis)
     x = unit(np.cross(UP, z))
     y = np.cross(z, x)
-    r = np.array([.060, .105, .060, .058, .125, .158, .145, .080, 0]) * size
-    l = np.array([-.05, 0, .05, .08, .12, .20, .28, .41, .48]) * size
-    deep = np.array([0, 0, 0, 0, .10, .16, .18, .16, 0])
-    a = np.linspace(0, TAU, 25)
-    k = 1 - deep[:, None] * (1 - np.abs(np.sin(3 * a))[None] ** .7)
-    P = at + (r[:, None] * k)[..., None] * (np.cos(a)[:, None] * x + np.sin(a)[:, None] * y)[None] + l[:, None, None] * z
-    N = normals(P)
-    N = N * np.where(np.einsum("ijk,ijk->ij", N, P - (at + l[:, None, None] * z)) < 0, -1.0, 1.0)[..., None]
-    N[-1] = z
-    q.add("collar", "gold", P, N, np.stack([np.repeat(a[None] * .11, len(l), 0), np.repeat(l[:, None], 25, 1)], -1), faces(len(l), 25))
+    spun(q, "collar", "gold", np.array([(.045, -.05), (.082, -.015), (.082, .010), (.045, .045)]) * size, at, z, 14)
+    spun(q, "collar", "grains", np.array([(.045, .045), (.100, .13), (.118, .21), (.090, .33), (.030, .43), (0, .455)]) * size, at, z, 14)
+    v, u = np.linspace(0, 1, 6), np.linspace(-1, 1, 5)
+    r = np.interp(v, [0, .2, .45, .7, 1], [.052, .118, .150, .145, .185]) * size
+    l = np.interp(v, [0, .2, .45, .7, 1], [.040, .10, .19, .28, .365]) * size
+    w = TAU / 12 * 1.12 * np.array([.9, 1, 1, .80, .45, 0])
+    for i in range(6):
+        a = TAU * i / 6 + w[:, None] * u[None]
+        R = (r[:, None] * (1 - .10 * u[None] ** 2))[..., None]
+        d = np.cos(a)[..., None] * x + np.sin(a)[..., None] * y
+        P = at + R * d + l[:, None, None] * z
+        N = normals(P)
+        N = N * np.where(np.einsum("ijk,ijk->ij", N, d) < 0, -1.0, 1.0)[..., None]
+        N[-1] = N[-2]
+        q.add("collar", "gold", P, N, np.stack([R[..., 0] * a, np.repeat(l[:, None], 5, 1)], -1), faces(6, 5))
 
 
 def link(a, b, up):
@@ -59,22 +64,26 @@ def collar(b, spots):
     P = np.array([at(*p) for p in half] + [at(-u, w, y) for u, w, y in half[-2::-1]])
     L = way(P, 9)
     s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(L, axis=0), axis=1))]
-    n = int(s[-1] / .140)
-    g = np.linspace(0, s[-1], n)
+    size = lambda g: .60 + .62 * np.sin(np.clip(g / s[-1], 0, 1) * PI) ** 1.3
+    e = np.linspace(0, s[-1], 2000)
+    c = np.r_[0, np.cumsum(.5 * (1 / size(e[1:]) + 1 / size(e[:-1])) * np.diff(e))]
+    n = int(c[-1] / .098)
+    turn = np.linspace(0, c[-1], n)
+    g = np.interp(turn, c, e)
     L = np.stack([np.interp(g, s, L[:, i]) for i in range(3)], 1)
-    k = .74 + .36 * np.sin(g / s[-1] * PI)
+    k = size(g)
     T, A, B = carried(L)
     q.only = "far"
-    m = np.unique(np.r_[np.arange(0, n, 5), n - 1])
+    m = np.unique(np.r_[np.arange(0, n, 7), n - 1])
     tube(q, "collar", "gold", L[m], .105 * k[m], 4, up=A[m])
     q.only = "near"
     for j in range(3):
-        f = g / .86 * TAU + j * TAU / 3
+        f = turn / .90 * TAU + j * TAU / 3
         tube(q, "collar", "grains" if j == 0 else "gold", L + (.056 * k)[:, None] * (np.cos(f)[:, None] * A + np.sin(f)[:, None] * B), .060 * k, 5, up=A)
-    for i in (int(n * .30), n - 1 - int(n * .30)):
-        spun(q, "collar", "scroll", [(.10, -.085), (.138, -.070), (.138, .070), (.10, .085)], L[i], T[i], 14)
+    for i in (int(np.argmin(abs(g / s[-1] - .33))), int(np.argmin(abs(g / s[-1] - .67)))):
+        spun(q, "collar", "scroll", np.array([(.10, -.085), (.130, -.070), (.130, .070), (.10, .085)]) * [k[i], 1], L[i], T[i], 14)
         for e in (-1, 1):
-            spun(q, "collar", "gold", [(.135, -.014), (.152, 0), (.135, .014)], L[i] + e * .072 * T[i], T[i], 14)
+            spun(q, "collar", "gold", np.array([(.128, -.014), (.144, 0), (.128, .014)]) * [k[i], 1], L[i] + e * .072 * T[i], T[i], 14)
     q.only = None
     for e, t in ((0, -T[0]), (-1, T[-1])):
         bud(L[e], t + .45 * UP)
@@ -142,12 +151,12 @@ def pendant(n, w, hook, to):
     link(top + UP * .035, hook, out)
     turned(q, "holder", "gold", [(0, -.17), (.018, -.155), (.012, -.13), (r * .35, -.075), (r * .90, -.030), (r, -.018), (r, -.004)], c + UP * y, 18)
     turned(q, "holder", "felt", [(r, -.004), (r - .008, 0), (0, 0)], c + UP * y, 18)
-    small = c + out * (front + max(.05, size[2] + .03) / 2) + UP * y
+    small = c + out * (front - .015 + max(.05, size[2] + .03) / 2) + UP * y
     large = None
     if k:
         m = c + out * (back - .01 - big[2] / 2)
         high = size[1] + .030
-        f = max(.030, min(.42 * big[0], .10))
+        f = max(.030, min(.42 * big[0], .11))
         turned(q, "holder", "gold", [(f * .7, 0), (f * .5, high * .5), (f, high - .008), (f, high)], m + UP * y, 14)
         turned(q, "holder", "felt", [(f, high), (0, high + .0005)], m + UP * y, 14)
         large = m + UP * (y + high)
@@ -155,9 +164,9 @@ def pendant(n, w, hook, to):
     tube(q, "shrine", "gold", np.array([top, top - out * (deep + .16) * .55 + UP * .035, lamp + UP * .03]), .009, 5, up=side)
     turned(q, "shrine", "gold", [(.012, .045), (.030, .030), (.040, 0)], lamp, 12)
     turned(q, "shrine", "lampglow", [(.035, .003), (0, .006)], lamp, 12)
-    aim = (small + large) / 2 + UP * .05 if k else small + UP * .06
+    aim = large * .75 + small * .25 + UP * big[1] * .4 if k else small + UP * .06
     tall = float(np.linalg.norm(lamp - aim))
-    H.light("work", "SPOT", lamp, 1.15 * tall * tall / .12, (1, .92, .80), size=.02, to=aim, wide=36, blend=.95)
+    H.light("work", "SPOT", lamp, 1.7 * tall * tall / .12, (1, .92, .80), size=.02, to=aim, wide=34, blend=.9)
     return small, large
 
 

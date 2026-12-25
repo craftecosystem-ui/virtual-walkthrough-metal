@@ -122,7 +122,7 @@ def lip():
         L = np.concatenate([O.line(r, y), O.line(r, y)[:1]])
         c = np.array(C) - L
         c[:, 1] = 0
-        rope("lipwire", L, unit(c), w, 5, close=True)
+        rope("lipwire", L, unit(c), w, 4, close=True)
 
 
 def fringe():
@@ -413,7 +413,7 @@ def main():
     for w in spots:
         if w["spot"] in FRONT and not w.get("large"):
             w["x"], w["z"] = FRONT[w["spot"]]
-    near = [("lid", .002), ("hem", .0001), ("night", .0001), ("dome", .0001), ("cloth", .0001), ("reveal", .0001), ("frame", .002), ("ribs", .0005), ("lipwire", .0005), ("fringerope", .0005), ("cove", .001), ("beads", .0001), ("drops", .0001), ("jewels", .023), ("lotus", .012), ("lampin", .004), ("lampdrops", .0005), ("lamp", .008), ("pearl", .002), ("chain", .004), ("floor", .002), ("isle", .002), ("islerim", .002), ("panels", .0001), ("shrine", .0025), ("collar", .007), ("calyx", .003), ("stems", .005), ("leaves", .004), ("edge2", .05), ("lines", .006), ("dais", .0015), ("cups", .005), ("rail", .018), ("stands", .005), ("holder", .0018), ("arms", .003), ("lip", .005), ("outer", .02), ("edge", .01)]
+    near = [("lid", .002), ("hem", .0001), ("night", .0001), ("dome", .0001), ("cloth", 0.004), ("reveal", 0.003), ("frame", 0.003), ("ribs", .0005), ("lipwire", .0005), ("fringerope", .0005), ("cove", .001), ("beads", .0001), ("drops", .0001), ("jewels", 0.03), ("lotus", 0.016), ("lampin", .004), ("lampdrops", .0005), ("lamp", 0.012), ("pearl", .002), ("chain", .004), ("floor", .002), ("isle", .002), ("islerim", .002), ("panels", .0001), ("shrine", 0.004), ("collar", 0.005), ("calyx", 0.007), ("stems", 0.008), ("leaves", .004), ("edge2", .05), ("lines", .006), ("dais", 0.004), ("cups", .005), ("rail", 0.025), ("stands", .005), ("holder", 0.0025), ("arms", .003), ("lip", .005), ("outer", .02), ("edge", 0.02)]
     far = [("isle", 0.05), ("panels", 0.09), ("shrine", 0.08), ("collar", .05), ("calyx", 0.06), ("stems", 0.06), ("leaves", 0.08), ("hem", .05), ("night", .06), ("dome", .05), ("cloth", .05), ("frame", 0.09), ("outer", 0.05), ("fringerope", 0.09), ("lipwire", 0.09), ("lotus", .05), ("lamp", 0.05), ("chain", .04), ("rail", 0.05), ("stands", .012), ("dais", 0.05), ("lip", 0.03), ("edge", .03), ("drops", .0001)]
     middle = [("isle", .004), ("panels", .008), ("shrine", .006), ("collar", .016), ("calyx", .010), ("stems", .006), ("leaves", .008), ("hem", .01), ("night", .008), ("dome", .01), ("cloth", .006), ("reveal", .006), ("frame", .006), ("ribs", .006), ("lipwire", .010), ("fringerope", .010), ("cove", .01), ("drops", .010), ("jewels", .012), ("lotus", .012), ("lampin", .01), ("lampdrops", .008), ("lamp", .010), ("pearl", .01), ("chain", .008), ("floor", .002), ("dais", .004), ("rail", .010), ("stands", .009), ("holder", .003), ("arms", .006), ("lip", .006), ("outer", .02), ("edge", .015), ("lid", .01)]
     dense = [("isle", 40), ("islerim", 14), ("panels", 20), ("shrine", 24), ("collar", 22), ("calyx", 24), ("stems", 24), ("leaves", 24), ("floor", 40), ("stands", 40), ("holder", 60), ("dais", 40), ("rail-panel", 16), ("rail", 18), ("hem", 20), ("night", 20), ("dome", 20), ("cloth", 26), ("reveal", 20), ("frame", 14), ("ribs", 12), ("lipwire", 14), ("fringerope", 14), ("drops", 18), ("jewels", 26), ("lotus", 18), ("lampin", 14), ("lampdrops", 16), ("lamp", 18), ("chain", 10), ("lip", 18), ("beads", 18), ("lines", 14), ("cups", 26), ("arms", 24), ("outer", 7), ("edge", 10)]
