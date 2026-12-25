@@ -6,6 +6,7 @@ import numpy as np
 
 import layout
 import motion
+import steps
 from layout import *
 from finish_tools import beams
 from form import BELLS
@@ -16,7 +17,7 @@ SHOWN = ("lantern", "lanternup", "bench", "wall", "probe")  # lanterns show them
 NOTES = [
     "The pit and its mouth are open to the Round above: gaps there are the plan's own.",
     "Eight places of work stand on the floor (plan: play); their benches count as floor of another height.",
-    "Seven machines are scans that the engine sets on their beds; the pictures show plain stand-ins. The trip hammer is a model of ours; if the scan comes instead, leave out the meshes of its place.",
+    "Eight machines are models of ours, not copies of the scans in the plan; steps.json says how each changes with distance.",
 ]
 
 
@@ -34,6 +35,10 @@ def main():
     table = json.loads((BELLS / "skins" / ME / "table.json").read_text(encoding="utf-8"))
     job = json.loads((layout.HERE / "job.json").read_text(encoding="utf-8"))
     motion.main(to / "motion.json", info["motion"])
+    (to / "steps.json").write_text(json.dumps(info["steps"], indent=1), encoding="utf-8")
+    print("\n".join(steps.most(to, info["steps"])))
+    if (to / "light.npy").exists():
+        print("\n".join(steps.lit(to, info["steps"], np.load(to / "light.npy"))))
     names = {str(v) for v in np.load(BELLS / "shapes" / ME / "room.web")["names"]}
     caps = [{"file": c["file"], "at": c["at"]} for c in job.get("captures", []) if not c["file"].startswith("probe")]
     lamps = [{"at": l["at"], "size": .13, "kind": "lantern"} for l in info["lights"] if l["name"] in ("lantern", "bench", "wall")]

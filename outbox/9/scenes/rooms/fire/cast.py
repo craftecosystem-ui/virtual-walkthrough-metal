@@ -3,6 +3,8 @@ import math
 
 import numpy as np
 
+from solid import faces
+
 from layout import *
 from shape import *
 from level import lick, mouth
@@ -11,13 +13,44 @@ IRON, EDGE, BRIGHT = "castiron", "worn", "rolled"
 
 
 class Kit:
-    """All pieces of one machine, in the skins the whole room shares: a mesh of its own for each machine would cost some thirty draws."""
+    """All pieces of one machine, each surface in up to three steps: near, middle (about a fifth of the faces) and far (about a twentieth). The simpler surfaces borrow the near one's place in the light picture, so one bake serves all three."""
 
     def __init__(self, part):
-        self.s, self.part = Parts(), part
+        self.s, self.part, self.n = Parts(), part, 0
 
     def sk(self, k):
-        return k
+        return k + "@" + self.part
+
+    def mark(self):
+        self.n += 1
+        return f"{self.part}:{self.n}"
+
+    def low(self, step, skin, P, N, L, chart, T=None, I=None):
+        """One surface of the middle or far step."""
+        k = LOW[step].get(skin, skin)
+        P, L = np.asarray(P, float), np.asarray(L, float)
+        q = dict(L=L, chart=chart, only=step)
+        T = L if T is None else np.asarray(T)
+        if I is None:  # as loose faces, so that nothing thins them again and sharp corners stay sharp
+            I, (P, N, T, q["L"]) = faces(*P.shape[:2]), (np.asarray(v).reshape(-1, np.shape(v)[-1]) for v in (P, N, T, L))
+        self.s.add("lod", self.sk(k), P, N, T, I, **q)
+
+    def done(self):
+        """What was not built by this kit (bricks, pipes, coals, flames) gets its simpler steps by leaving out points."""
+        for (name, k), ps in list(self.s.p.items()):
+            for x, m in list(zip(ps, self.s.m[(name, k)])):
+                if m["chart"] or m["only"]:
+                    continue
+                m["chart"] = self.mark()
+                skin, big = k.split("@")[0], np.ptp(x[0], axis=0).max()
+                if skin == "charcoal":
+                    continue
+                for step, least in (("middle", .15), ("far", .55)):
+                    if big > least or skin in ("flames", "licks") and step == "middle":
+                        j = LOW[step].get(skin, skin)
+                        self.s.p.setdefault(("lodraw", self.sk(j)), []).append(x)
+                        self.s.m.setdefault(("lodraw", self.sk(j)), []).append({**m, "only": step})
+        return self.s
 
     def box(self, x, y, z, b=.012, skin=IRON, edge=EDGE, taper=0.0):
         """A block whose bevels are worn bright."""
@@ -31,14 +64,50 @@ class Kit:
         from machines import beam_
         q = Parts()
         beam_(q, a, b, w, h, skin)
+        l = float(np.linalg.norm(np.asarray(b, float) - np.asarray(a, float)))
         for (_, k), v in q.p.items():
-            self.s.p.setdefault(("machine", self.sk(k)), []).extend(v)
-            self.s.m.setdefault(("machine", self.sk(k)), []).extend(q.m[("onlywork", k)])
+            for i, x in enumerate(v):
+                c = self.mark()
+                self.s.p.setdefault(("machine", self.sk(k)), []).append(x)
+                self.s.m.setdefault(("machine", self.sk(k)), []).append({**q.m[("onlywork", k)][i], "chart": c})
+                for step, least in (("middle", .025), ("far", .08)):
+                    if min(w, h) > least and (i < 4 or w > .1):
+                        self.low(step, k, x[0].reshape(2, 2, 3), x[1].reshape(2, 2, 3), x[2].reshape(2, 2, 2), c)
 
     def turn(self, prof, at, axis, n=20, skin=IRON, name="machine"):
-        if max(p[0] for p in prof) < .08:
-            name = "machinefit"  # bolts, rods, threads: not in the far list
-        spun(self.s, name, self.sk(skin), prof, at, axis, n)
+        prof, at, w = np.asarray(prof, float), np.asarray(at, float), unit(np.asarray(axis, float))
+        wide = prof[:, 0].max()
+        q = Parts()
+        spun(q, "x", skin, prof, at, w, n)
+        near = []
+        for x, m in zip(q.p[("x", skin)], q.m[("x", skin)]):
+            c = self.mark()
+            t = "machinefit" if wide < .08 else name
+            self.s.p.setdefault((t, self.sk(skin)), []).append(x)
+            self.s.m.setdefault((t, self.sk(skin)), []).append({**m, "chart": c})
+            P, N, L = (np.asarray(v, float).reshape(*m["grid"], -1) for v in (x[0], x[1], x[2]))
+            near.append((P, N, L, c, np.linalg.norm(P[0] - P[-1], axis=1).mean() * np.linalg.norm(np.diff(P[len(P) // 2], axis=0), axis=1).sum()))
+        # directions of the columns, read from the widest ring
+        best = max(((np.linalg.norm(p - at - np.outer((p - at) @ w, w), axis=1).mean(), k, i) for k, (P, *_) in enumerate(near) for i, p in enumerate(P)))
+        ring = near[best[1]][0][best[2]] - at
+        ring = unit(ring - np.outer(ring @ w, w))
+        long = np.ptp(prof[:, 1])
+        for step, tol, small, size, share, lo, hi in (("middle", .022, .018, .13, .42, 4, 14), ("far", .09, .075, .60, .24, 4, 10)):
+            if wide < small or max(2 * wide, long) < size:
+                continue
+            cols = np.unique(np.linspace(0, n, int(np.clip(round(n * share), lo, hi)) + 1).round().astype(int))
+            d = ring[cols]
+            p = prof[fewer(prof, min(tol, wide * .5, .3 * (long if np.allclose(prof[0], prof[-1]) else 9)))]
+            sign = -1 if prof[-1, 1] - prof[0, 1] < -1e-6 else 1
+            for a, b in zip(p[:-1], p[1:]):
+                e = b - a
+                if np.linalg.norm(e) < .012 or max(a[0], b[0]) < .01:
+                    continue
+                e = e / np.linalg.norm(e) * sign
+                N = d * e[1] - w * e[0]
+                P = np.array([at + d * a[0] + w * a[1], at + d * b[0] + w * b[1]])
+                x = max(near, key=lambda q: max(.05, (q[1][len(q[1]) // 2][cols] * N).sum(1).mean()) * math.sqrt(q[4]))
+                self.low(step, skin, P, np.stack([N, N]), np.stack([x[2][0][cols], x[2][-1][cols]]), x[3])
 
     def rod(self, a, b, r, n=8, skin="handiron"):
         a, b = np.asarray(a, float), np.asarray(b, float)
@@ -48,14 +117,17 @@ class Kit:
     def bolt(self, p, axis, r=.024, skin=EDGE):
         self.turn([(r, 0), (r, r * 1.2), (0, r * 1.2)], p, axis, 6, skin)
 
-    def strip(self, A, B, skin, out):
-        """Faces between two closed lines of the same number of points; edges sharper than 30 degrees stay sharp."""
+    def strip(self, A, B, skin, out, step=None, ref=None, sel=None):
+        """Faces between two closed lines of the same number of points; edges sharper than 30 degrees stay sharp. Gives its place in the light picture; a simpler step takes the points `sel` of the same line."""
+        if sel is not None:
+            A, B = A[sel], B[sel]
         n = len(A)
         i, j = np.arange(n), (np.arange(n) + 1) % n
         f = np.cross(A[j] - A[i], B[i] - A[i]) + np.cross(A[j] - B[j], B[i] - B[j]) * -1
         f = unit(np.where(np.linalg.norm(f, axis=1, keepdims=True) > 1e-12, f, 1e-9))
         mid = (A[i] + A[j] + B[i] + B[j]) / 4
-        f *= np.sign((f * out(mid)).sum(1, keepdims=True)) + 1e-9
+        o = np.broadcast_to(out(mid, sel) if out.__code__.co_argcount > 1 and out.__name__ == "side" else out(mid), mid.shape)
+        f = f * (np.sign((f * o).sum(1, keepdims=True)) + 1e-9)
         k0, k1 = f.copy(), f.copy()
         prev, nxt = np.roll(f, 1, 0), np.roll(f, -1, 0)
         a = (f * prev).sum(1) > .866
@@ -65,9 +137,18 @@ class Kit:
         order = np.stack([i, j], 1).ravel()
         N = np.stack([k0, k1], 1).reshape(-1, 3)
         l = np.linalg.norm(A[j] - A[i], axis=1)
-        u = np.stack([np.r_[0, np.cumsum(l)[:-1]], np.cumsum(l)], 1).ravel()
+        u0 = np.r_[0, np.cumsum(l)]
+        u = np.stack([u0[:-1], u0[1:]], 1).ravel()
         h = np.linalg.norm(B - A, axis=1).mean()
-        grid(self.s, "machine", self.sk(skin), np.stack([A[order], B[order]]), np.stack([N, N]), np.stack([np.stack([u, 0 * u], 1), np.stack([u, 0 * u + h], 1)]))
+        P, T = np.stack([A[order], B[order]]), np.stack([np.stack([u, 0 * u], 1), np.stack([u, 0 * u + h], 1)])
+        if step is None:
+            c = self.mark()
+            grid(self.s, "machine", self.sk(skin), P, np.stack([N, N]), T, chart=c)
+            return c, u0, h
+        c, w0, wh = ref
+        at = np.r_[w0[:-1][np.arange(len(w0) - 1) if sel is None else sel], w0[-1]]
+        v = np.stack([at[:-1], at[1:]], 1).ravel()
+        self.low(step, skin, P, np.stack([N, N]), np.stack([np.stack([v, 0 * v], 1), np.stack([v, 0 * v + wh], 1)]), c, T)
 
     def plate(self, loop, to, w, b=.012, skin=IRON, edge=EDGE, hole=None, rim=None, under=True):
         """A flat casting: outline (and one opening) pulled through from w[0] to w[1], edges broken by b and worn; rim=(breadth, depth) lets the field lie deeper than its border."""
@@ -90,17 +171,31 @@ class Kit:
         c = to(*np.array([[*loop.mean(0), (w[0] + w[1]) / 2]]).T)[0]
         along = to(*np.array([[*loop.mean(0), w[1]]]).T)[0] - to(*np.array([[*loop.mean(0), w[0]]]).T)[0]
         along = along / np.linalg.norm(along)
+        # which points the simpler steps keep, and which step is worth drawing at all
+        size = max(np.ptp(T(loop, w[0]), axis=0).max(), abs(w[1] - w[0]))
+        steps = []
+        for step, tol, least in (("middle", .02, .12), ("far", .12, .60)):
+            if size > least:
+                tol = min(tol, .3 * np.ptp(loop, axis=0).min())
+                k = fewer(loop, tol, True)
+                k = np.union1d(k, fewer(hole, tol, True)) if hole is not None else k
+                if hole is None:
+                    try:
+                        clip(loop[k])
+                    except ValueError:
+                        k = np.arange(len(loop))
+                steps.append((step, k))
         for L, sg in ((loop, 1), (hole, -1)):
             if L is None:
                 continue
-            here = T(L, w[0])
-            # which way is out: tried with a small step of the line itself
-            wide = T(offset(L, -.001), w[0])
+            here, wide = T(L, w[0]), T(offset(L, -.001), w[0])
 
-            def out(m, here=here, wide=wide, sg=sg):
-                e = ((wide + np.roll(wide, -1, 0)) - (here + np.roll(here, -1, 0))) / 2
-                return e * sg
-            self.strip(T(L, w[0] + b), T(L, w[1] - b), skin, out)
+            def side(m, sel, here=here, wide=wide, sg=sg):
+                a, b = (here, wide) if sel is None else (here[sel], wide[sel])
+                return ((b + np.roll(b, -1, 0)) - (a + np.roll(a, -1, 0))) / 2 * sg
+            ref = self.strip(T(L, w[0] + b), T(L, w[1] - b), skin, side)
+            for step, k in steps:
+                self.strip(T(L, w[0]), T(L, w[1]), skin, side, step, ref, k)
         for h, k in ((w[1], 1), (w[0], -1)):
             if k < 0 and not under:
                 continue
@@ -109,8 +204,7 @@ class Kit:
             for L, sg in ((loop, 1), (hole, -1)):
                 if L is None:
                     continue
-                A, B = T(L, h - k * b), T(offset(L, sg * b), h)
-                self.strip(A, B, edge, up)
+                self.strip(T(L, h - k * b), T(offset(L, sg * b), h), edge, up)
                 q = offset(L, sg * b)
                 if rim:
                     q2 = offset(L, sg * rim[0])
@@ -121,11 +215,16 @@ class Kit:
                 last.append(q)
             h2 = h - k * (rim[1] if rim else 0)
             if hole is not None:
-                self.strip(T(last[0], h2), T(last[1], h2), skin, up)
+                ref = self.strip(T(last[0], h2), T(last[1], h2), skin, up)
+                for step, z in steps:
+                    self.strip(T(loop, h), T(hole, h), skin, up, step, ref, z)
             else:
-                L = last[0]
+                L, c = last[0], self.mark()
                 P = T(L, h2)
-                self.s.add("machine", self.sk(skin), P, np.broadcast_to(along * k, P.shape), L, clip(L), L=L)
+                self.s.add("machine", self.sk(skin), P, np.broadcast_to(along * k, P.shape), L, clip(L), L=L, chart=c)
+                for step, z in steps:
+                    P = T(loop[z], h)
+                    self.low(step, skin, P, np.broadcast_to(along * k, P.shape), L[z], c, loop[z], clip(loop[z]))
 
     def flywheel(self, c, R, axis, rim=.11, wide=.12, arms=6, n=36):
         w = unit(np.asarray(axis, float))
@@ -147,7 +246,13 @@ class Kit:
             if (N * m).sum(2).mean() < 0:
                 N = -N
             q = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P[0], axis=0), axis=1))]
-            grid(self.s, "machine", self.sk(IRON), P, N, np.stack([np.repeat(q[None], 3, 0), np.repeat(t[:, None], 7, 1)], -1))
+            T, chart = np.stack([np.repeat(q[None], 3, 0), np.repeat(t[:, None], 7, 1)], -1), self.mark()
+            grid(self.s, "machine", self.sk(IRON), P, N, T, chart=chart)
+            for step in ("middle", "far"):  # two flat faces, one to each side
+                for z in ([0, 3], [3, 6]):
+                    g = np.ix_([0, 2], z)
+                    m = unit(N[:, z[0] + 1:z[1]].mean((0, 1)))
+                    self.low(step, IRON, P[g], np.broadcast_to(m, (2, 2, 3)), T[g], chart)
 
     def gear(self, c, R, teeth, axis_to, w, deep=.035, arms=5):
         """Spur wheel: toothed rim, arms, hub. axis_to(u, v, w) places it."""
@@ -161,15 +266,22 @@ class Kit:
         r = R - deep - .055
         hole = np.column_stack([r * np.cos(g[:, 0]), r * np.sin(g[:, 0])])
         A = lambda u, v, h: axis_to(u + c[0], v + c[1], h)
+        few = [("middle", np.arange(1, len(g), 8 if teeth > 20 else 4))] + ([("far", np.arange(1, len(g), 16))] if R > .3 else [])
         for lo, hi in ((w[0], w[1]),):
             for L, sg in ((loop, 1), (hole, -1)):
                 T = lambda L, h: A(L[:, 0], L[:, 1], np.full(len(L), h))
                 m = T(L, lo)
                 o = A(np.zeros(1), np.zeros(1), np.full(1, lo))[0]
-                self.strip(T(L, lo), T(L, hi), EDGE if sg > 0 else IRON, lambda q, o=o, sg=sg: outward(q, o, A) * sg)
+                f = lambda q, o=o, sg=sg: outward(q, o, A) * sg
+                ref = self.strip(T(L, lo), T(L, hi), EDGE if sg > 0 else IRON, f)
+                for step, z in few:
+                    self.strip(T(L, lo), T(L, hi), IRON, f, step, ref, z)
             for h, k in ((lo, -1), (hi, 1)):
                 ax = A(np.zeros(1), np.zeros(1), np.full(1, hi))[0] - A(np.zeros(1), np.zeros(1), np.full(1, lo))[0]
-                self.strip(T(loop, h), T(hole, h), IRON, lambda q, k=k: np.broadcast_to(ax * k, q.shape))
+                f = lambda q, k=k: np.broadcast_to(ax * k, q.shape)
+                ref = self.strip(T(loop, h), T(hole, h), IRON, f)
+                for step, z in few:
+                    self.strip(T(loop, h), T(hole, h), IRON, f, step, ref, z)
         o, e = (A(np.zeros(1), np.zeros(1), np.full(1, h))[0] for h in w)
         ax = unit(e - o)
         for i in range(arms):
@@ -186,6 +298,39 @@ def outward(q, o, A):
     a = a / np.linalg.norm(a)
     d = q - o
     return d - (d @ a)[:, None] * a
+
+
+LOW = {"middle": {"worn": IRON, "handiron": IRON, "blackiron": IRON, "ironpipe": IRON, "brass": IRON, "wood": "darkwood"}}
+LOW["far"] = {**LOW["middle"], "rolled": IRON, "slagged": "brickb"}
+
+
+def fewer(L, tol, closed=False):
+    """The points of a line that are needed to keep it within tol of itself."""
+    L = np.asarray(L, float)
+    if closed:
+        a = int(np.argmax(np.linalg.norm(L - L.mean(0), axis=1)))
+        q = np.r_[np.arange(a, len(L)), np.arange(a + 1)]
+        far = int(np.argmax(np.linalg.norm(L[q] - L[a], axis=1)))
+        k = [q[:far + 1][i] for i in fewer(L[q[:far + 1]], tol)] + [q[far:][i] for i in fewer(L[q[far:]], tol)]
+        return np.unique(k)
+    if np.allclose(L[0], L[-1]) and len(L) > 3:
+        m = int(np.argmax(np.linalg.norm(L - L[0], axis=1)))
+        return np.unique(np.r_[fewer(L[:m + 1], tol), m + fewer(L[m:], tol)])
+    keep = {0, len(L) - 1}
+
+    def go(i, j):
+        if j - i < 2:
+            return
+        d = L[j] - L[i]
+        t = np.clip(((L[i + 1:j] - L[i]) @ d) / max(d @ d, 1e-12), 0, 1)
+        e = np.linalg.norm(L[i + 1:j] - L[i] - t[:, None] * d, axis=1)
+        k = int(np.argmax(e))
+        if e[k] > tol:
+            keep.add(i + 1 + k)
+            go(i, i + 1 + k)
+            go(i + 1 + k, j)
+    go(0, len(L) - 1)
+    return np.array(sorted(keep))
 
 
 def ccw(L):
@@ -353,7 +498,7 @@ def mill(part, k=1.0, heavy=False):
         m.plate([(-.26, .0), (.26, 0), (.26, .06), (.12, .13), (.10, 1.10), (.14, 1.17), (.14, 1.30), (.09, 1.37), (-.09, 1.37), (-.14, 1.30), (-.14, 1.17), (-.10, 1.10), (-.12, .13), (-.26, .06)], ZY(a + .86), (-.07, .07), .010, rim=(.035, .014))
         for z in (-.115, .115):
             m.bolt((a + .86, 1.30, z), (0, 1, 0), .018)
-    return m.s
+    return m.done()
 
 
 # ------------------------------------------------------------------ shear and punch
@@ -404,7 +549,7 @@ def shear():
     m.rod((-.24, 1.70, .30), (-.24, .95, .52), .014, 7)
     m.turn([(0, 0), (.026, .01), (.030, .032), (.02, .055), (0, .06)], (-.24, .92, .53), (0, -1, .29), 10, "wood")
     m.turn([(.05, 0), (.05, .05), (.03, .06), (0, .06)], (-.21, 1.70, .30), (-1, 0, 0), 12)
-    return m.s
+    return m.done()
 
 
 # ------------------------------------------------------------------ hammers
@@ -453,7 +598,7 @@ def steam():
     m.rod((.36, 1.28, .33), (.72, 1.12, .42), .015, 7)
     m.turn([(0, 0), (.020, .006), (.026, .05), (.022, .11), (0, .12)], (.72, 1.12, .42), (.36, -.16, .09), 9, "wood")
     m.rod((0, 2.41, .37), (.36, 2.20, .26), .012, 7)
-    return m.s
+    return m.done()
 
 
 def mumbling():
@@ -492,7 +637,7 @@ def mumbling():
         m.plate([(c[2] + u, v) for u, v in ((-.24, 0), (.24, 0), (.24, .06), (.12, .13), (.13, .80), (.13, .92), (.08, .99), (-.08, .99), (-.13, .92), (-.13, .80), (-.12, .13), (-.24, .06))], ZY(x), (-.055, .055), .010, rim=(.032, .012))
         for z in (-.10, .10):
             m.bolt((x, .925, c[2] + z), (0, 1, 0), .017)
-    return m.s
+    return m.done()
 
 
 # ------------------------------------------------------------------ hearth and blast
@@ -532,7 +677,7 @@ def hearth():
     m.turn([(.086, -.02), (.135, -.02), (.135, .02), (.086, .02)], (1.60, .85, -.3), (1, 0, 0), 16)
     m.rod((-.60, .60, 1.06), (.58, .60, 1.00), .013, 6)
     m.plate([(-1.18, 2.12), (1.18, 2.12), (1.18, 2.20), (-1.18, 2.20)], XY(0), (-1.02, .13), .008)
-    return m.s
+    return m.done()
 
 
 def engine():
@@ -575,7 +720,7 @@ def engine():
     m.rod(c - [0, 0, .20], c + [0, 0, .36], .055, 14, BRIGHT)
     m.plate([(-1.02, 1.17), (-.88, 1.17), (-.90, 1.30), (-1.50, 1.37), (-1.62, 1.33), (-1.62, 1.22), (-1.50, 1.20)], XY(-.76), (-.035, .035), .008)
     m.plate([(-1.20, .30), (-.70, .30), (-.78, .42), (-.82, 1.14), (-.80, 1.34), (-.88, 1.40), (-1.02, 1.40), (-1.10, 1.34), (-1.08, 1.14), (-1.12, .42)], XY(-.66), (-.05, .05), .008)
-    return m.s
+    return m.done()
 
 
 FORM = {"mumbling hammer": mumbling, "Lancashire hearth": hearth, "steam hammer": steam, "blowing engine": engine, "rolling mill": lambda: mill("mill"), "heavy rolling mill": lambda: mill("heavymill", 1.10, True), "shear": shear}
