@@ -284,7 +284,7 @@ def voice(q):
     me = "voice"
     even(me, "v-horn", q, (.89, .74, .43), .22)
     even(me, "v-bell", q, (.70, .43, .27), .25)
-    even(me, "v-leaf", q, (.93, .78, .47), .30)
+    even(me, "v-leaf", q, (.98, .84, .54), .40)
     even(me, "v-throat", q, (.80, .56, .30), .30)
     even(me, "v-felt", q, (.022, .018, .017), .9, 0)
     garland(me, "v-garland", q)

@@ -338,7 +338,7 @@ def gallery(R, west):
     for a in np.linspace(20, 160, 13):  # one long soft sheet of light from the crest of the inner wall; dim behind the bells
         quiet = 1 if west else 1 - .65 * math.exp(-((a - 90) / 14) ** 2)
         wide = 3.0 if min(a - A0, A1 - a) < 8 else 4.4  # the first and last end before the hall: a longer plate stands through its wall
-        beam(R, pt(float(inner(a)) + .75, a, Y + 3.5), pt(outer(a), a, Y + (4.0 if west else 4.6)), (50 * quiet if west else 46) * wide / 4.4, (.80, .90, 1.0), (wide, 1.5), 170 if west else 100)
+        beam(R, pt(float(inner(a)) + .75, a, Y + 3.5), pt(outer(a), a, Y + (4.0 if west else 4.6)), (50 * quiet if west else 80) * wide / 4.4, (.80, .90, 1.0), (wide, 1.5), 170 if west else 100)
         beam(R, pt(float(outer(a)) - 2.4, a, float(vault(outer(a) - 2.4)) - 1.3), pt(12.5, a, Y + 4.2), 72 if west else 24, (1, .88, .70), (4.4, 1.8), 140)
     side = "west" if west else "east"
     for s in P_["stands"]:
