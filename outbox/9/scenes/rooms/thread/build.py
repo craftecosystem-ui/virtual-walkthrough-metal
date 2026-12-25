@@ -6,7 +6,7 @@ import numpy as np
 import greats
 from base import C, CORE, F, H, MOULD, NET, O, PLACE, SPOTS, UP, XYZ, at, frame, q, ray
 from form import WORKS
-from parts import TAU, curve, faces, rail, soft, top, tube, turned, unit, way, works
+from parts import TAU, curve, faces, rail, top, tube, turned, works
 from skins import paint
 
 WARM = (1, .95, .88)
@@ -26,26 +26,33 @@ def walls():
 
 def one_thread():
     """One thread: inlaid in the floor from door to door, up the wall in one long coil, out from under the crown and down into the mould."""
-    turns, y0, y1 = 4.6, F.lip + .10, F.lip + F.high - 1.1
-    t = np.linspace(0, 1, 900)
-    s = F.s(y0) + (F.s(y1) - F.s(y0)) * t
-    y = F.y_of_s(s)
+    turns, y0, y1 = 4.6, F.lip + .10, F.lip + F.high - 1.3
+    t = np.linspace(0, 1, 720)
+    y = y0 + (y1 - y0) * t ** .92
     a = math.radians(330) - H.az + TAU * turns * t
-    P = np.stack([H.at(x, float(F.factor(x)) * float(F.r(h)) - .05, h) for x, h in zip(a, y)])
-    tube(q, "thread", "bronze", P, .055, 8, up=UP)
+    # it does not follow every fold of the wall: it rests on the eight ribs and swings free between them
+    r = np.array([float(F.r(h)) for h in y]) * (.868 + .045 * np.sin(4 * a) ** 2)
+    P = np.stack([H.at(x, k, h) for x, k, h in zip(a, r, y)])
+    k = np.linspace(0, 1, 40)[:-1]                        # it comes up out of the floor in one sweep
+    rise = np.stack([H.at(x, r[0], h) for x, h in zip(a[0] - .75 * (1 - k), .02 + (y0 - .02) * k * k * (3 - 2 * k) * (.55 + .45 * k))])
+    P = np.concatenate([rise, P])
     c = frame(MOULD)[0]
     e = P[-1] - c                                         # inwards under the crown in the same turn, then straight down
-    k = np.linspace(0, 1, 60)[1:]
-    r, f, h = math.hypot(e[0], e[2]) * (1 - k) ** 1.3, math.atan2(e[0], -e[2]) + TAU * .7 * k, y1 + .25 * np.sin(k * math.pi) - .3 * k ** 6
-    L = np.concatenate([P[-1:], np.stack([c[0] + r * np.sin(f), h, c[2] - r * np.cos(f)], -1)])
-    tube(q, "thread", "bronze", L, .055, 8, up=UP)
-    v = np.linspace(L[-1][1], 4.2, 12)
-    tube(q, "stream", "hot", np.stack([0 * v + c[0], v, 0 * v + c[2]], -1), np.linspace(.050, .022, 12), 8)
-    # on the floor: from the wall round past both doors to the mould
-    w = np.linspace(0, 1, 260)
-    r = 9.4 - 7.2 * w ** 1.6
-    b = np.radians(330 - 40) - H.az - TAU * 1.25 * w
-    H.strip("inlay", "bronze", np.stack([H.at(x, k)[[0, 2]] for x, k in zip(b, r)]), .075, 0, lift=.003)
+    k = np.linspace(0, 1, 70)[1:]
+    sm = k * k * (3 - 2 * k)
+    f, h = math.atan2(e[0], -e[2]) + TAU * .75 * k, y1 + .30 * np.sin(k * math.pi) - .25 * k ** 5
+    L = np.stack([c[0] + math.hypot(e[0], e[2]) * (1 - sm) * np.sin(f), h, c[2] - math.hypot(e[0], e[2]) * (1 - sm) * np.cos(f)], -1)
+    tube(q, "thread", "bronze", np.concatenate([P, L]), .055, 8, up=UP)
+    v = np.linspace(0, 1, 56)                             # poured: it wavers, swells a little and grows thicker where it is slowed
+    y = L[-1][1] + (4.2 - L[-1][1]) * v
+    sway = .030 * v ** .6
+    X = c[0] + sway * (np.sin(5.1 * v + 1) + .5 * np.sin(13 * v)) - sway[0]
+    Z = c[2] + sway * (np.sin(6.3 * v + 2.6) + .5 * np.sin(11 * v + 1))
+    tube(q, "stream", "hot", np.stack([X, y, Z], -1), (.034 + .030 * v ** 2.2) * (1 + .13 * np.sin(17 * v) + .08 * np.sin(41 * v + 1)) + .035 * np.clip((v - .95) / .05, 0, 1), 9)
+    w = np.linspace(0, 1, 260)                            # on the floor: from the wall round past both doors to the mould
+    r = r[0] - (r[0] - 2.2) * w ** 1.6
+    b = a[0] - .75 - TAU * 1.25 * w
+    H.strip("inlay", "bronze", np.stack([H.at(x, k)[[0, 2]] for x, k in zip(b, r)]), .085, 0, lift=.003)
 
 
 def floors():
@@ -57,18 +64,42 @@ def floors():
         q.add("floor", "floor", P, N, np.stack([P[..., 0] - C[0], C[2] - P[..., 2]], -1), faces(*P.shape[:2]), chart="floor")
 
 
-def saucers():
+def work_lamp(b, aim, lamp, wide, much=1.0):
+    d = float(np.linalg.norm(aim - lamp))
+    H.light("work", "SPOT", lamp, 26 * much * d * d, WARM, size=.03, to=aim, wide=wide, blend=.9)
+
+
+def pendant(b, u, w, y):
+    """A small clay cup on a thread from the vault, open below."""
+    p = at(b, u, w, y)
+    turned(q, "lamps", "earth", curve([(.075, 0), (.080, .04), (.060, .11), (.020, .15), (.010, .17)], 3), p, 20)
+    top(q, "lamps", "lampglow", .060, .035, p, n=16, up=-1)
+    r = math.hypot(p[0] - C[0], p[2] - C[2])
+    h = float(np.interp(-(r + .3), -F.Rr, F.Y))
+    tube(q, "wires", "deep", np.array([p + UP * .16, [p[0], h, p[2]]]), .006, 5)
+    return p
+
+
+def works_light(larges):
+    big = {n: (k, p) for n, k, p in larges}
+    cups = [pendant(CORE, u, 2.55, 3.35) for u in (-.55, .45)]
     for n, (b, u, w, y) in SPOTS.items():
-        p = XYZ[n]
-        k = WORKS["thread"].get(n)
-        r = max(.11, .5 * math.hypot(k["width"], k["depth"]) + .05)
-        turned(q, "holder", "body", curve([(.026, -.05), (r * .6, -.040), (r, .004), (r + .010, .014), (r, .022), (r - .024, .003)], 3), p, 40)
-        top(q, "felt", "felt", r - .02, 0, p, n=40)
-        tube(q, "holder", "body", way([p - UP * .045, p - UP * .30 - frame(b)[1] * .06, at(b, u * .7, w - .45, y - .55)], 6), .024, 8)
-        aim = p + UP * k["height"] * .5
-        lamp = at(b, u * .8 + (.30 if u <= 0 else -.30), *{MOULD: (.98, 2.42), CORE: (.88, 1.92), NET: (.88, 1.96)}[b])   # hidden behind the upper edge of the window
-        d = float(np.linalg.norm(aim - lamp))
-        H.light("work", "SPOT", lamp, 150 * d * d, WARM, size=.03, to=aim, wide=26, blend=.9)
+        s = greats.size(n)
+        aim = XYZ[n] + UP * s[1] * .5
+        spots = [(aim, max(5, 2.2 * math.degrees(math.atan2(max(s) * .7 + .05, 1.6))))]
+        if n in big:
+            k, p = big[n]
+            spots.append((p + UP * s[1] * k * .5, 2.2 * math.degrees(math.atan2(max(s) * k * .7, 1.8))))
+        for aim, wide in spots:
+            if b == MOULD:                                # behind the upper edge of the window, out of sight
+                lamps = [at(b, u * .8 + (.30 if u <= 0 else -.30), .98, 2.40)]
+                wide = 26
+            elif b == CORE:
+                lamps = cups
+            else:                                         # high in the net, above the belt
+                lamps = [at(b, e * .42, .46, 4.05) for e in (-1, 1)]
+            for i, l in enumerate(lamps):
+                work_lamp(b, aim, l, wide, (1, .5)[(i + (u > 0)) % 2] if len(lamps) > 1 else 1)
 
 
 def light():
@@ -76,15 +107,18 @@ def light():
     n = 72
     for i in range(n):
         a = (i + .5) * TAU / n
-        H.light("foot", "AREA", H.at(a, 10.3, .02), 1.0, (1, .66, .38), size=(TAU * 10.3 / n, .12), to=H.at(a, 11.2, 3.4), spread=140)
-    rail(q, F, O, F.floor_r - .16, "wall", "body", "body", 1.6, posts_n=10)
+        H.light("foot", "AREA", H.at(a, 10.3, .02), .5, (1, .60, .30), size=(TAU * 10.3 / n, .12), to=H.at(a, 11.2, 3.4), spread=140)
+    rail(q, F, O, F.floor_r - .16, "wall", "deep", "deep", 2.2, posts_n=8)
     c = frame(MOULD)[0]
-    H.light("melt", "POINT", c + UP * 4.45, 160, (1, .52, .20), size=.25)
-    for b, k, h in ((MOULD, 900, 5.6), (CORE, 420, 4.6), (NET, 420, 4.6)):
-        for e in (-1, 1):                                 # from the front, high and to either side: for the threads
-            H.light("great", "SPOT", at(b, e * 2.6, 3.4, h), k * (1 if e > 0 else .45), WARM, size=.10, to=at(b, 0, .3, 1.7), wide=44, blend=.8)
-        H.light("inside", "POINT", at(b, 0, .1, {MOULD: 2.6, CORE: 2.05, NET: 2.2}[b]), 2, WARM, size=.1)
-    H.light("back", "SPOT", at(NET, 0, -.95, .55), 60, (1, .80, .55), size=.1, to=at(NET, 0, -.2, 1.9), wide=120, blend=.8)
+    H.light("melt", "POINT", c + UP * 4.50, 320, (1, .50, .18), size=.30)
+    for i in range(6):                                    # the pool throws its light on the floor round the mould
+        a = TAU * i / 6
+        H.light("melt", "SPOT", c + np.array([math.sin(a) * .5, 4.9, -math.cos(a) * .5]), 55, (1, .50, .18), size=.3, to=c + np.array([math.sin(a) * 2.3, 0, -math.cos(a) * 2.3]), wide=60, blend=1.0)
+    for e in (-1, 1):                                     # high and to either side: for the threads and the broken clay
+        H.light("great", "SPOT", at(MOULD, e * 2.8, 3.6, 5.6), 1000 if e > 0 else 420, WARM, size=.10, to=at(MOULD, 0, .3, 1.75), wide=40, blend=.8)
+        H.light("great", "SPOT", at(CORE, e * 3.0, 3.4, 5.4), 900 if e < 0 else 320, WARM, size=.10, to=at(CORE, -e * .3, 0, 2.35), wide=52, blend=.8)
+        H.light("great", "SPOT", at(NET, e * 3.0, 3.2, 5.6), 700 if e > 0 else 300, WARM, size=.10, to=at(NET, 0, 0, 2.7), wide=56, blend=.8)
+    H.light("inside", "POINT", at(NET, 0, 0, 4.4), 30, WARM, size=.1)
     for i in range(24):                                   # what makes the one thread shine: narrow light along the wall
         a = TAU * (i + .5) / 24
         H.light("coil", "AREA", H.at(a, 7.2, 2.6), 9, (1, .80, .55), size=(1.6, .20), to=H.at(a, 9.5, 9.0), spread=110)
@@ -99,16 +133,18 @@ if __name__ == "__main__":
     H.lip("body", "bronze")
     one_thread()
     greats.mould()
-    greats.core()
+    greats.horse()
     greats.net()
-    saucers()
+    larges = greats.held()
+    works_light(larges)
     light()
     tops = {n: float(p[1]) for n, p in XYZ.items()}
     shown = works(F, tops)
-    face = {n: 180 - PLACE[SPOTS[n][0]][2] for n in SPOTS}
     for w in shown:
-        w["turn"] = face[w["spot"]]
-    near = [("wall", .006), ("thread", .003), ("threads", .002), ("wax", .002), ("net", .002)]
-    far = [("wall", .05), ("thread", .02), ("threads", .02), ("wax", .02), ("net", .02), ("clay", .02), ("ball", .02)]
-    dense = [("wall", 12), ("floor", 34), ("thread", 8), ("clay", 30), ("hollow", 24), ("felt", 200)]
-    H.finish(shown, dict(tops=tops), near, far, dense, export=True)
+        w["turn"] = 180 - PLACE[SPOTS[w["spot"]][0]][2]
+    shown += [{**next(w for w in shown if w["spot"] == n), "scale": k, "x": float(p[0]), "y": float(p[1]) + .002, "z": float(p[2]), "large": True, "size": [float(v) for v in greats.size(n) * k]} for n, k, p in larges]
+    near = [("wall", .014), ("thread", .009), ("laid", .0014), ("spirals", .001), ("plait", .0014), ("wound", .003), ("horse", .005), ("mane", .004), ("ball", .004), ("net", .0045), ("clay", .005), ("under", .01), ("coat", .003), ("rail", .014), ("lip", .012), ("boss", .006), ("holder", .0016), ("felt", .0003), ("hollow", .006), ("seat", .004), ("neck", .004)]
+    far = [("wall", .05), ("thread", .02), ("wound", .04), ("horse", .012), ("mane", .03), ("ball", .02), ("net", .02), ("clay", .03), ("under", .03), ("coat", .02), ("clayedge", .02), ("rail", .03), ("outer", .04), ("boss", .03), ("lip", .02), ("hollow", .03), ("rims", .015), ("ground", .02), ("neck", .015), ("seat", .015), ("rest", .02), ("loose", .01), ("stream", .01), ("inlay", .01), ("floor", .01)]
+    dense = [("wall", 12), ("floor", 34), ("thread", 8), ("clay", 34), ("hollow", 20), ("felt", 250), ("holder", 50), ("horse", 34), ("wound", 34), ("laid", 24), ("spirals", 24), ("plait", 24), ("pearls", 12), ("net", 16), ("rail", 10), ("outer", 6), ("wires", 4)]
+    ring = lambda b, r, u=0, w=0, n=16, ru=None: [[round(float(v), 3) for v in at(b, u + (ru or r) * math.sin(TAU * k / n), w + r * math.cos(TAU * k / n), 0)[[0, 2]]] for k in range(n)]
+    H.finish(shown, dict(tops=tops), near, far, dense, skip=("channel", "wires", "holder", "felt", "laid", "spirals", "plait", "pearls", "tips", "shards", "lamps"), export=True)

@@ -1,20 +1,18 @@
-"""Three great things, one after the other as they are made: a clay core with the wax threads half laid, the mould broken open, the finished net of threads."""
+"""Three great things, one after the other as they are made: a horse of clay with the wax threads half laid, the mould broken open, the finished net of threads."""
 import math
 
 import numpy as np
 
-from base import C, CORE, H, MOULD, NET, UP, at, frame, q
-from parts import TAU, ball, curve, faces, soft, top, torus, tube, turned, unit, way
+from base import BIG, C, CORE, H, MOULD, NET, SPOTS, UP, at, frame, q
+from form import WORKS
+from laid import Band, lay, pearl
+from parts import TAU, ball, curve, faces, soft, spun, top, torus, tube, turned, unit, way
 from solid import normals
 
-BODY = {
-    MOULD: np.array([(.50, .42), (.80, .55), (1.14, .95), (1.30, 1.45), (1.33, 1.95), (1.20, 2.50), (.92, 2.98), (.60, 3.30), (.44, 3.48)]),
-    CORE: np.array([(.62, .34), (.90, .48), (1.16, .85), (1.25, 1.32), (1.16, 1.86), (.92, 2.28), (.70, 2.52), (.66, 2.66)]),
-    NET: np.array([(.44, .30), (.82, .46), (1.12, .86), (1.24, 1.36), (1.17, 1.88), (.92, 2.34), (.55, 2.66), (.26, 2.80)]),
-}
-# windows: half width as an angle, lowest and highest point
-WINDOW = {MOULD: (.80, .98, 2.52), CORE: (.90, .90, 2.04), NET: (.86, .86, 2.08)}
-CLAY = (1.18, .62, 3.12)                                  # the opening broken into the mould
+BODY = np.array([(.50, .42), (.80, .55), (1.14, .95), (1.30, 1.45), (1.33, 1.95), (1.20, 2.50), (.92, 2.98), (.60, 3.30), (.44, 3.48)])
+WINDOW = (.80, .96, 2.50)                                 # half its width as an angle, lowest and highest point
+CLAY, COAT = (1.36, .47, 3.08), (1.24, .60, 2.94)         # the openings broken into the two coats of clay
+ROUND = 1.3                                               # radius at which one turn of the mould's picture has true length
 
 
 def arc(p):
@@ -22,184 +20,437 @@ def arc(p):
 
 
 def hole(y, w, rough=0.0, seed=1):
-    """Half the angle of an opening at each height; with `rough` its edge is broken."""
+    """Half the angle of an opening at each height; with `rough` its edge is broken in flakes."""
     a, lo, hi = w
     t = np.clip((np.asarray(y) - (lo + hi) / 2) / ((hi - lo) / 2), -1, 1)
     k = a * np.sqrt(1 - np.abs(t) ** 2.3)
     if rough:
         r = np.random.default_rng(seed)
-        j = [sum(k_ * np.interp(t, np.linspace(-1.05, 1.05, m), r.uniform(-1, 1, m)) for m, k_ in ((7, .9), (19, .55), (61, .22))) for _ in range(2)]
+        j = [sum(v * np.interp(t, np.r_[-1.05, np.sort(r.uniform(-1, 1, m)), 1.05], r.uniform(-1, 1, m + 2)) for m, v in ((6, .7), (17, .8), (48, .55))) for _ in range(2)]
         return k * (1 + rough * j[0]), k * (1 + rough * j[1])
     return k, k
 
 
-def heights(p, w, n, fine=0.0):
-    y = np.linspace(p[0, 1], p[-1, 1], n)
+P_ = curve([tuple(v) for v in BODY], 8)
+E_ = unit(np.gradient(P_, axis=0))
+Rad = lambda y: np.interp(y, P_[:, 1], P_[:, 0])
+
+
+def body(f, y, out=0.0):
+    """Place and direction on the mould's body: f the angle from the middle of its window."""
+    c, front, _ = frame(MOULD)
+    n = unit(np.stack([np.interp(y, P_[:, 1], E_[:, 1]), -np.interp(y, P_[:, 1], E_[:, 0])], -1))
+    a = np.asarray(f) + math.atan2(front[0], -front[2])
+    N = np.stack([n[..., 0] * np.sin(a), n[..., 1], -n[..., 0] * np.cos(a)], -1)
+    R = Rad(y)
+    return np.stack([c[0] + R * np.sin(a), np.asarray(y, float) + 0 * R, c[2] - R * np.cos(a)], -1) + N * np.asarray(out)[..., None], N
+
+
+def wall(name, look, out, w=None, n=40, m=64, rough=0.0, seed=1, inside=False, span=None, scale=1.0):
+    y = np.linspace(BODY[0, 1], BODY[-1, 1], n)
     if w:
-        m, h = (w[1] + w[2]) / 2, (w[2] - w[1]) / 2
-        y = np.sort(np.r_[y, m + h * np.array([-1, -.997, -.985, -.95, .95, .985, .997, 1])])
-    return y
-
-
-def skin(b, name, look, out, w=None, n=40, m=64, rough=0.0, seed=1, inside=False, thread=0.0, rows=None, y=None, part=None, scale=1.0, span=None):
-    """A turned wall round the axis of a great thing, `out` metres outside its body, open at the window. `thread` lays round coils of this pitch on it."""
-    c, front, _ = frame(b)
-    p = curve([tuple(v) for v in BODY[b]], 8)
-    y = heights(p, w, n) if y is None else y
-    r = np.interp(y, p[:, 1], p[:, 0])
-    g = np.stack([r, y], 1)
-    e = unit(np.gradient(g, axis=0))
-    nn = np.stack([e[:, 1], -e[:, 0]], 1)
-    s = arc(g)
-    lift = np.zeros(len(y))
-    if thread:
-        x = s / thread
-        lift = thread * .5 * np.sqrt(np.maximum(1 - (2 * (x - np.floor(x)) - 1) ** 2, 0)) - thread * .25
-    g = g + nn * (out + lift)[:, None]
+        mid, h = (w[1] + w[2]) / 2, (w[2] - w[1]) / 2
+        y = np.sort(np.r_[y, mid + h * np.array([-1, -.997, -.985, -.95, .95, .985, .997, 1])])
     lo, hi = hole(y, w, rough, seed) if w else (0 * y, 0 * y)
-    face = math.atan2(front[0], -front[2])
+    s = np.interp(y, P_[:, 1], arc(P_))
     t = np.linspace(0, 1, m + 1)[None]
-    if span:                                              # only so far round as it can be seen through the opening
-        ways = [lo[:, None] + (span - lo)[:, None] * t, TAU - span + (span - hi)[:, None] * t]
-    else:
-        ways = [lo[:, None] + (TAU - lo - hi)[:, None] * t]
+    ways = [lo[:, None] + (span - lo)[:, None] * t, TAU - span + (span - hi)[:, None] * t] if span else [lo[:, None] + (TAU - lo - hi)[:, None] * t]
     ends = []
     for a in ways:
-        P = np.stack([c[0] + g[:, :1] * np.sin(a + face), np.repeat(g[:, 1:], m + 1, 1), c[2] - g[:, :1] * np.cos(a + face)], -1)
-        ref = np.stack([nn[:, :1] * np.sin(a + face), np.repeat(nn[:, 1:], m + 1, 1), -nn[:, :1] * np.cos(a + face)], -1)
-        N = normals(P) if thread else ref
-        N = np.where(np.isfinite(N), N, ref)
-        N = N * np.where(np.einsum("ijk,ijk->ij", N, ref) < 0, -1.0, 1.0)[..., None] * (-1 if inside else 1)
-        q.add(part or name, look, P, N, np.stack([a * scale, np.repeat(s[:, None], m + 1, 1)], -1), faces(*P.shape[:2]))
+        P, N = body(a, np.repeat(y[:, None], m + 1, 1), out)
+        q.add(name, look, P, N * (-1 if inside else 1), np.stack([a * scale, np.repeat(s[:, None], m + 1, 1)], -1), faces(*P.shape[:2]))
         ends.append(P)
     return np.concatenate([ends[0][:, :1], ends[-1][:, -1:]], 1)
 
 
-def edge(P, Q, name, look):
-    """The broken face between an outer and an inner wall, down one side of the window and up the other."""
+def edge(P, Q, name, look, seed, rows=5, much=.035):
+    """The broken face between an outer and an inner wall: flakes, no smooth cut."""
     A, B = (np.concatenate([X[:, 0], X[::-1, -1]]) for X in (P, Q))
-    k = np.linalg.norm(A[1:] - A[:-1], axis=1)
-    G = np.stack([A, (A + B) / 2 + 0, B])
+    rng = np.random.default_rng(seed)
+    m = unit(A.mean(0) - A)                               # towards the middle of the opening
+    x = np.arange(len(A))
+    G = []
+    for k in np.linspace(0, 1, rows):
+        off = 0 if k in (0, 1) else much * np.interp(x, np.arange(0, len(A) + 2, 2), rng.uniform(-.7, 1, len(np.arange(0, len(A) + 2, 2))))
+        G.append(A + (B - A) * k + m * (np.asarray(off) * np.ones(len(A)))[:, None])
+    G = np.array(G)
     N = normals(G)
-    s = np.r_[0, np.cumsum(k)]
-    d = np.linalg.norm(A - B, axis=1)
-    m = A.mean(0) - A                                     # looks to the middle of the opening
     N = N * np.where(np.einsum("ijk,jk->ij", N, m) < 0, -1.0, 1.0)[..., None]
-    q.add(name, look, G, N, np.stack([np.stack([s] * 3), np.stack([0 * d, d / 2, d])], -1), faces(3, len(A)))
+    s, d = arc(A), np.linalg.norm(A - B, axis=1)
+    q.add(name, look, G, N, np.stack([np.stack([s] * rows), np.linspace(0, 1, rows)[:, None] * d], -1), faces(rows, len(A)))
 
 
-def rim(b, w, out, r, name, look, n=72, grow=0.0):
-    """A round thread laid along the edge of a window."""
-    c, front, _ = frame(b)
-    p = curve([tuple(v) for v in BODY[b]], 8)
-    t = np.linspace(0, TAU, n + 1)
-    a, lo, hi = w
-    y = (lo + hi) / 2 + ((hi - lo) / 2 + grow) * np.sign(np.cos(t)) * np.abs(np.cos(t)) ** (2 / 2.3)
-    f = (a + grow / 1.2) * np.sin(t)
-    R = np.interp(y, p[:, 1], p[:, 0]) + out
-    face = math.atan2(front[0], -front[2])
-    L = np.stack([c[0] + R * np.sin(f + face), y, c[2] - R * np.cos(f + face)], -1)
-    tube(q, name, look, L, r, 8, up=front, closed=True)
+def round_window(d):
+    """Dense way round the window, d metres outside its edge: angle, height and length along it."""
+    a, lo, hi = WINDOW
+    t = np.linspace(0, TAU, 1501)
+    y = (lo + hi) / 2 + ((hi - lo) / 2 + d) * np.sign(np.cos(t)) * np.abs(np.cos(t)) ** (2 / 2.3)
+    f = (a + d / 1.25) * np.sin(t)
+    return f, y, arc(body(f, y)[0])
 
 
-def coils(b, pitch, y0, y1, per=6):
-    """Heights that follow each coil of thread closely."""
-    p = curve([tuple(v) for v in BODY[b]], 8)
-    s = arc(p)
-    a, z = np.interp([y0, y1], p[:, 1], s)
-    n0, n1 = math.ceil(a / pitch), math.floor(z / pitch)
-    s0 = s[0]
-    x = np.concatenate([[k + v for v in (0, .06, .22, .5, .78, .94)] for k in range(n0, n1)] + [[n1]]) * pitch
-    return np.interp(x, s, p[:, 1])
+def ornament(d0, out=.004):
+    f0, y0, s0 = round_window(d0)
+    grid = [(d, *round_window(d)) for d in np.linspace(d0 - .12, d0 + .12, 13)]
+
+    def on(x, d):
+        x, d = np.broadcast_arrays(np.asarray(x, float), np.asarray(d, float))
+        u = np.mod(x / s0[-1], 1.0)
+        u = np.where((u < 1e-9) & (x > .5 * s0[-1]), 1.0, u)
+        k = np.interp(u * s0[-1], s0, np.linspace(0, 1, 1501))
+        i = np.clip((d - grid[0][0]) / .02, 0, 11.999)
+        j = i.astype(int)
+        w = i - j
+        F_ = np.array([g[1] for g in grid])
+        Y_ = np.array([g[2] for g in grid])
+        z = k * 1500
+        l = np.clip(z.astype(int), 0, 1499)
+        v = z - l
+        at_ = lambda M: ((M[j, l] * (1 - v) + M[j, l + 1] * v) * (1 - w) + (M[j + 1, l] * (1 - v) + M[j + 1, l + 1] * v) * w)
+        return body(at_(F_), at_(Y_), out)
+
+    return Band(on, float(s0[-1]))
 
 
-def seat(b, r, h, look="sooty"):
-    """The clay foot a great thing stands on."""
-    c, _, _ = frame(b)
-    turned(q, "seat", look, soft([(r + .10, 0), (r + .08, .10), (r - .02, h * .7), (r - .10, h + .08)], .03), c, 48)
+def shards():
+    """Pieces of the mould that lie where they fell."""
+    rng = np.random.default_rng(12)
+    for u, w, size in ((-1.35, 1.10, .34), (-1.05, 1.50, .22), (-1.62, .72, .20), (1.30, 1.22, .30), (1.62, .86, .22), (1.02, 1.62, .15), (-.72, 1.66, .13), (1.86, .40, .16), (-1.90, .30, .14)):
+        n = int(rng.integers(5, 8))
+        g = np.sort(rng.uniform(0, TAU, n) * .25 + np.arange(n) / n * TAU)
+        k = size * rng.uniform(.65, 1.1, n)
+        tilt = rng.uniform(-.10, .10, 2)
+        X = np.stack([u + k * np.cos(g), w + k * np.sin(g)], 1)
+        X = np.concatenate([X, X[:1]])
+        low = np.full(n + 1, .004)
+        hi = .085 + (X - [u, w]) @ tilt
+        mid = np.array([u, w])
+        for skin, y, up in (("clayin", hi, 1),):
+            K = np.array([0, .55, 1])[:, None, None]
+            Z = mid + (X - mid)[None] * K
+            Y = np.stack([y * 0 + .085 + .05, y * .35 + (.085 + .035) * .65, y])
+            P = at(MOULD, Z[..., 0], Z[..., 1], Y)
+            N = normals(P)
+            N[0] = [0, 1, 0]
+            N = N * np.where(N[..., 1:2] < 0, -1.0, 1.0)
+            q.add("shards", "clayin", P, N, Z + 3, faces(3, n + 1))
+        P = np.stack([at(MOULD, X[:, 0] * 1.0, X[:, 1], low), at(MOULD, X[:, 0], X[:, 1], hi)])
+        c = at(MOULD, u, w, .04)
+        N = normals(P)
+        N = N * np.where(np.einsum("ijk,ijk->ij", N, P - c) < 0, -1.0, 1.0)[..., None]
+        s = arc(X)
+        q.add("shards", "clayin", P, N, np.stack([np.stack([s, s]), np.stack([low, hi])], -1), faces(2, n + 1))
 
 
 def mould():
-    b, w = MOULD, WINDOW[MOULD]
-    seat(b, .86, .40, "clay")
-    P = skin(b, "clay", "clay", .30, CLAY, 84, 84, .13, 3)
-    Q = skin(b, "clay", "clay", .17, CLAY, 84, 9, .13, 3, inside=True, part="under", span=1.62)
-    edge(P, Q, "clayedge", "clayin")
-    G = (CLAY[0] - .10, CLAY[1] + .10, CLAY[2] - .12)     # the first fine coat, green from leaves, breaks nearer to the metal
-    P = skin(b, "coat", "coat", .165, G, 84, 12, .10, 7, span=1.62)
-    Q = skin(b, "coat", "coat", .07, G, 84, 9, .10, 7, inside=True, part="under", span=1.62)
-    edge(P, Q, "clayedge", "coat")
-    pitch = .062
-    y = coils(b, pitch, CLAY[1] - .12, CLAY[2] + .12)
-    skin(b, "threads", "bronze", .03, w, m=20, thread=pitch, y=np.sort(np.r_[y, w[1], w[2]]), span=1.45)
-    rim(b, w, .045, .046, "rims", "bronze")
-    rim(b, w, .030, .030, "rims", "bronze", grow=.080)
-    skin(b, "hollow", "soot", -.03, w, 30, 48, inside=True)
-    c, front, _ = frame(b)
+    c, front, _ = frame(MOULD)
+    turned(q, "seat", "clayin", soft([(.98, 0), (.96, .10), (.84, .29), (.74, .50)], .03), c, 40)
+    P = wall("clay", "mould", .30, CLAY, 76, 72, .10, 3, scale=ROUND)
+    Q = wall("under", "clayin", .165, CLAY, 76, 6, .10, 3, inside=True, span=1.85)
+    edge(P, Q, "clayedge", "clayin", 4)
+    P = wall("coat", "coat", .160, COAT, 76, 10, .085, 7, span=1.75)
+    Q = wall("under", "coat", .055, COAT, 76, 6, .085, 7, inside=True, span=1.75)
+    edge(P, Q, "clayedge", "coat", 5, 4, .02)
+    wall("ground", "deep", 0, WINDOW, 40, 16, span=1.45)
+    r = "bronze"
+    rim = ornament(0, .012)
+    rim.run(.0, .042, r, .055, name="rims", m=7)
+    b = ornament(.085)
+    b.plait(.088, .052, .150, .0125, r)
+    b.run(.046, .009, r, .07)
+    b.run(.130, .009, r, .07)
+    b = ornament(.200)
+    b.spirals(.197, .118, .0100, r, 2.1)
+    b.run(.263, .009, r, .07)
+    b = ornament(.300)
+    n = b.zigzag(.306, .056, .085, .0085, r)
+    b.pearls(.292, n, .0105, r, .0)
+    b.pearls(.320, n, .0105, r, .5)
+    for d in (.349, .372, .395, .418):
+        b.run(d, .0105, r, .08)
+    wall("hollow", "soot", -.03, WINDOW, 30, 48, inside=True)
     neck = [(.62, 3.36), (.50, 3.62), (.46, 3.74), (.62, 3.98), (.80, 4.18), (.84, 4.30), (.76, 4.31), (.55, 4.10), (0, 3.98)]
-    turned(q, "clay", "clay", curve(neck, 4), c, 48)
+    turned(q, "neck", "clayin", curve(neck, 4), c, 48)
     top(q, "pool", "melt", .66, 4.20, c, n=40)
+    shards()
 
 
-def core():
-    b, w = CORE, WINDOW[CORE]
-    seat(b, .82, .34, "sooty")
-    skin(b, "core", "sooty", 0, w, 40, 64)
-    pitch = .075
-    y = coils(b, pitch, .40, 1.72)
-    skin(b, "wax", "wax", .03, w, m=72, thread=pitch, y=np.sort(np.r_[y, w[1]]))
-    rim(b, w, .03, .045, "rims", "wax")
-    skin(b, "hollow", "soot", -.05, w, 30, 48, inside=True)
-    c, front, side = frame(b)
-    top(q, "core", "sooty", .66, 2.655, c, n=48)
-    # the loose end of the thread: once more round, then up over the shoulder and down to its ball on the floor
-    t = np.linspace(0, 1, 40)
-    ang = math.atan2(front[0], -front[2]) + 1.3 + t * 3.0
-    p = curve([tuple(v) for v in BODY[b]], 8)
-    y = 1.74 + .55 * t ** 2
-    R = np.interp(y, p[:, 1], p[:, 0]) + .035
-    L = np.stack([c[0] + R * np.sin(ang), y, c[2] - R * np.cos(ang)], -1)
-    B = at(b, 1.75, -.10, .42)
-    L = np.concatenate([L, way([L[-1], L[-1] * .5 + B * .5 + UP * .9, B + UP * .5], 10)[1:]])
-    tube(q, "wax", "wax", L, .036, 8)
-    for i in range(9):                                    # the ball of wax thread
-        v = unit(np.array([math.sin(i * 2.1), math.cos(i * 1.3) * .9 + .2, math.cos(i * 2.7)]))
+# --- the horse -----------------------------------------------------------------------------------------------------------
+class Limb:
+    """A body along a way in the horse's own measures: x forward, y up, z to the visitor. Its head looks to the visitor's left."""
+
+    def __init__(self, way_, r, flat=1.0, n=60):
+        self.L = way(way_, 24)
+        s = arc(self.L)
+        self.long = float(s[-1])
+        k = np.linspace(0, 1, len(r)) if np.ndim(r[0]) == 0 else np.array([v[0] for v in r])
+        v = r if np.ndim(r[0]) == 0 else [v[1] for v in r]
+        self.r = lambda x: np.interp(x / self.long, k, v)
+        self.s, self.flat = s, flat
+        T = unit(np.gradient(self.L, axis=0))
+        self.Z = np.array([0, 0, 1.0])
+        self.T, self.B = T, unit(np.cross(self.Z, T))     # B: upwards on a lying limb
+
+    def on(self, x, d, out=0.0, r=None):
+        """x along the limb, d the angle round it: 0 towards the visitor, a quarter up."""
+        x, d = np.broadcast_arrays(np.asarray(x, float), np.asarray(d, float))
+        p, b = (np.stack([np.interp(x, self.s, M[:, i]) for i in range(3)], -1) for M in (self.L, self.B))
+        b = unit(b)
+        R = (self.r(x) if r is None else r)[..., None]
+        z = self.Z * self.flat
+        X = p + R * (np.cos(d)[..., None] * z + np.sin(d)[..., None] * b)
+        n = unit(np.cos(d)[..., None] * self.Z / self.flat + np.sin(d)[..., None] * b)
+        e = .01
+        slope = (self.r(x + e) - self.r(x - e)) / (2 * e)
+        t = np.stack([np.interp(x, self.s, self.T[:, i]) for i in range(3)], -1)
+        n = unit(n - np.clip(slope, -4, 4)[..., None] * t)
+        X = X + n * np.asarray(out)[..., None]
+        turn = lambda V: np.stack([-V[..., 0], V[..., 2], V[..., 1]], -1)
+        X, n = turn(X), turn(n)
+        c, front, side = frame(CORE)
+        return at(CORE, X[..., 0], X[..., 1], X[..., 2]), side * n[..., :1] + front * n[..., 1:2] + UP * n[..., 2:]
+
+    def skin(self, name, look, x0, x1, m=28, n=24, pitch=0.0, out=0.0):
+        if pitch:
+            k = np.arange(round((x1 - x0) / pitch))
+            p = (x1 - x0) / len(k)
+            x = np.concatenate([[(j + v) * p + x0 for v in (0, .13, .5, .87)] for j in k] + [[x1]])
+            u = (x - x0) / p
+            u = np.where(np.abs(u - np.round(u)) < 1e-6, 0, u - np.floor(u))
+            out = p * .5 * np.sqrt(np.maximum(1 - (2 * u - 1) ** 2, 0)) + .004
+        else:
+            x = np.linspace(x0, x1, n)
+            out = np.full(len(x), out)
+        d = np.linspace(0, TAU, m + 1) - math.pi / 2
+        P, N0 = self.on(np.repeat(x[:, None], m + 1, 1), np.repeat(d[None], len(x), 0), np.repeat(out[:, None], m + 1, 1))
+        if pitch:
+            N = normals(P)
+            N = N * np.where(np.einsum("ijk,ijk->ij", N, N0) < 0, -1.0, 1.0)[..., None]
+            N[:, 0] = N[:, -1] = unit(N[:, 0] + N[:, -1])
+        else:
+            N = N0
+        R = max(.05, float(self.r(np.array([(x0 + x1) / 2]))[0]))
+        q.add(name, look, P, N, np.stack([np.repeat(x[:, None], m + 1, 1), np.repeat(d[None] * R, len(x), 0)], -1), faces(*P.shape[:2]))
+
+    def band(self, x, long=None):
+        """A strip round the limb at x."""
+        R = float(self.r(np.array([x]))[0])
+        n = TAU * R
+        return Band(lambda s, d: self.on(x + np.asarray(d), np.asarray(s) / R, .003), n)
+
+    def side(self, x0, x1, a):
+        """A strip along the limb at the angle a."""
+        R = float(self.r(np.array([(x0 + x1) / 2]))[0])
+        return Band(lambda s, d: self.on(x0 + np.asarray(s), a + np.asarray(d) / R, .003), x1 - x0, closed=False)
+
+
+DRUM = []
+
+
+def horse():
+    """A horse of the kind the casters make: a drum of a body on four posts, a long neck, a small head. Not after any one piece."""
+    k = np.linspace(0, 1, 25)
+    full = lambda v: float((1 - abs(2 * v - 1) ** 3.0) ** .5)
+    drum = Limb([(-1.20, 1.66, 0), (-.45, 1.74, 0), (.35, 1.84, 0), (1.12, 2.02, 0)], [(v, .61 * full(v) * (1 - .10 * math.exp(-((v - .5) / .2) ** 2)) + .002) for v in k])
+    DRUM.append(drum)
+    neck = Limb([(.74, 2.02, 0), (.98, 2.52, 0), (1.14, 3.00, 0), (1.34, 3.42, 0)], [.42, .35, .28, .235, .205])
+    head = Limb([(1.16, 3.52, 0), (1.40, 3.50, 0), (1.70, 3.26, 0), (1.93, 3.00, 0)], [(0, .02), (.05, .13), (.16, .20), (.35, .215), (.62, .145), (.80, .130), (.93, .140), (.985, .10), (1, .01)], .86)
+    L, W = drum.long, "wax"
+    x1 = .41 * L                                          # so far the thread is wound
+    drum.skin("horse", "earth", x1 - .06, L, 32, 22)
+    drum.skin("wound", W, .10, x1 - .20, 28, pitch=.062)
+    drum.skin("horse", "earth", .0, .12, 20, 6)
+    drum.skin("horse", "earth", x1 - .22, x1 - .04, 32, 4)
+    b = drum.band(x1 - .115)                              # the last band laid is a band of spirals between two plain threads
+    b.spirals(0, .120, .0115, W, 2.0)
+    for d in (-.078, .078):
+        b.run(d, .013, W, .10)
+    drum.band(x1 - .01).plait(0, .045, .15, .0125, W)
+    neck.skin("horse", "earth", 0, neck.long, 24, 12)
+    neck.skin("wound", W, .34, .74, 20, pitch=.058)
+    b = neck.band(.82)
+    n = b.zigzag(0, .075, .11, .010, W)
+    b.pearls(-.018, n, .013, W, 0)
+    b.pearls(.018, n, .013, W, .5)
+    for x in (.765, .875, .905):
+        neck.band(x).run(0, .012, W, .10)
+    head.skin("horse", "earth", 0, head.long, 20, 22)
+    for x, r in ((.32, .012), (.35, .012), (.66, .011), (.69, .011)):
+        head.band(x).run(0, r, W, .07)
+    for e in (0, math.pi):                                # eyes: a rolled thread with a ball in it
+        p = Band(lambda s, d, e=e: head.on(.235 + np.asarray(s), e + .35 * (1 if e == 0 else -1) + np.asarray(d) / .2, .004), .12, False)
+        p.spirals(0, .135, .012, W, 1.6, step=.12)
+        pearl("pearls", W, *[v[0] for v in head.on(np.array([.295]), np.array([e + (.35 if e == 0 else -.35)]), .010)], .024, 8)
+    up = lambda x, y, z: at(CORE, -np.asarray(x, float), z, y)
+    for e in (-1, 1):                                     # ears
+        E = np.array([(1.30, 3.64, .09), (1.27, 3.78, .12), (1.27, 3.91, .13), (1.30, 4.00, .12)])
+        tube(q, "horse", "earth", up(E[:, 0], E[:, 1], E[:, 2] * e), [.050, .062, .040, .006], 8)
+    # the mane: one thick thread that runs to and fro over the crest
+    t = np.linspace(0, 1, 15 * 10 + 1)
+    s = t * (neck.long - .10) + .10
+    a = math.pi / 2 + .0 * s
+    P, N = neck.on(s, a, .045 + .085 * (1 - np.cos(TAU * 15 * t)) / 2 * (.75 + .25 * np.sin(math.pi * t)))
+    P = P + (frame(CORE)[1] * .035) * np.sin(TAU * 15 * t)[:, None]
+    tube(q, "mane", W, P, .021, 6)
+    for x, z in ((-.80, -.33), (-.80, .33), (.66, -.33), (.66, .33)):
+        y = 1.62 if x < 0 else 1.76
+        leg = Limb([(x, y, z), (x - .02 * np.sign(x), .95, z * 1.04), (x, .40, z * 1.06), (x, .055, z * 1.06)], [.215, .175, .150, .150, .165, .20])
+        leg.skin("horse", "earth", 0, leg.long, 18, 8)
+        if x < 0:
+            leg.skin("wound", W, 0, leg.long - .20, 14, pitch=.058)
+            [leg.band(leg.long - .150).run(d_, .013, W, .09) for d_ in (-.02, .02)]
+        else:
+            for v in (.30, .335, .12):
+                leg.band(leg.long - v).run(0, .013, W, .09)
+        p = up(x, 0, z * 1.06)
+        turned(q, "horse", "earth", soft([(.215, 0), (.215, .05), (.185, .075)], .012), p, 20)
+    # the tail, a plait of three threads
+    T = way([(-1.17, 1.80, 0), (-1.42, 1.78, 0), (-1.58, 1.45, 0), (-1.60, 1.00, 0), (-1.52, .62, 0)], 12)
+    B = unit(np.cross(np.gradient(T, axis=0), [0, 0, 1.0]))
+    f = np.linspace(0, TAU * 5, len(T))
+    for j in range(3):
+        g = f + TAU * j / 3
+        X = T + B * (.040 * np.sin(g))[:, None] + np.array([0, 0, 1.0]) * (.026 * np.sin(2 * g))[:, None]
+        tube(q, "mane", W, up(X[:, 0], X[:, 1], X[:, 2]), .030, 6)
+    # the spiral on the haunch, and the loose end of the thread that comes from the ball on the floor
+    c, front, side = frame(CORE)
+    e, n0 = drum.on(np.array([x1 - .215]), np.array([-.9]), .03)
+    B0 = up(-1.05, .30, 1.62)
+    L_ = way([e[0], e[0] + front * .16 - UP * .10, up(-.62, .62, 1.34), B0 + UP * .30], 9)
+    tube(q, "loose", W, L_, .026, 7)
+    rng = np.random.default_rng(3)
+    for i in range(7):
+        v = unit(rng.normal(size=3))
         u = unit(np.cross(v, [.3, 1, .2]))
-        k = np.cross(v, u)
-        for j in (-1, 0, 1):
-            g = np.linspace(0, TAU, 33)
-            r = math.sqrt(.40 ** 2 - (j * .07) ** 2)
-            tube(q, "ball", "wax", B + v * j * .07 + r * (np.cos(g)[:, None] * u + np.sin(g)[:, None] * k), .036, 6, up=v, closed=True)
+        for j in (-1.5, -.5, .5, 1.5):
+            g = np.linspace(0, TAU, 19)
+            r = math.sqrt(.29 ** 2 - (j * .052) ** 2)
+            q_ = r * (np.cos(g)[:, None] * u + np.sin(g)[:, None] * np.cross(v, u))
+            lay("ball", W, B0 + v * j * .052 + q_, unit(v * j * .052 + q_), .026, 4, True)
+    ball(q, "ball", W, B0, .285, 16, 9)
+
+
+# --- the net -------------------------------------------------------------------------------------------------------------
+NET_ = curve([(1.52, .0), (1.60, .60), (1.58, 1.40), (1.36, 2.40), (1.02, 3.30), (.80, 4.00), (.80, 4.55), (.98, 5.05)], 8)
+DOOR, HIGH = .46, 2.32
+
+
+def shape(f, y, out=0.0):
+    c, front, _ = frame(NET)
+    e = unit(np.gradient(NET_, axis=0))
+    n = np.stack([np.interp(y, NET_[:, 1], e[:, 1]), -np.interp(y, NET_[:, 1], e[:, 0])], -1)
+    a = np.asarray(f) + math.atan2(front[0], -front[2])
+    N = np.stack([n[..., 0] * np.sin(a), n[..., 1], -n[..., 0] * np.cos(a)], -1)
+    R = np.interp(y, NET_[:, 1], NET_[:, 0])
+    return np.stack([c[0] + R * np.sin(a), np.asarray(y, float) + 0 * R, c[2] - R * np.cos(a)], -1) + N * np.asarray(out)[..., None], N
 
 
 def net():
-    b, w = NET, WINDOW[NET]
-    c, front, side = frame(b)
-    seat(b, .60, .28, "sooty")
-    p = curve([tuple(v) for v in BODY[b]], 8)
-    s = arc(p)
-    face = math.atan2(front[0], -front[2])
-    n = 18
+    c, front, _ = frame(NET)
+    s, B = arc(NET_), "bronze"
+    door = lambda y: np.where(y < HIGH, DOOR * np.sqrt(np.maximum(1 - (np.maximum(y, 0) / HIGH) ** 3.4, 0)), -1)
+    n = 16
     for d in (-1, 1):
         for i in range(n):
-            t = np.linspace(0, 1, 60)
-            y = np.interp(t * s[-1], s, p[:, 1])
-            R = np.interp(y, p[:, 1], p[:, 0]) + (.012 if d > 0 else -.012)
-            a = TAU * i / n + d * t * 2.1
+            t = np.linspace(0, 1, 61)
+            y = np.interp(t * s[-1], s, NET_[:, 1])
+            a = TAU * (i + .5) / n + d * t * 1.95
             f = (a + math.pi) % TAU - math.pi
-            keep = np.abs(f) > hole(y, w)[0] + .01
-            L = np.stack([c[0] + R * np.sin(a + face), y, c[2] - R * np.cos(a + face)], -1)
+            keep = np.abs(f) > door(y)
+            L, _ = shape(a, y, .016 * d)
             i0 = 0
-            for j in range(1, 61):
-                if j == 60 or keep[j] != keep[i0]:
-                    if keep[i0] and j - i0 > 2:
-                        tube(q, "net", "bronze", L[i0:j], .024, 6)
+            for j in range(1, 62):
+                if j == 61 or keep[j] != keep[i0]:
+                    if keep[i0] and j - i0 > 1:
+                        tube(q, "net", B, L[i0:j], .023, 6)
                     i0 = j
-    rim(b, w, 0, .050, "rims", "bronze")
-    rim(b, w, .01, .030, "rims", "bronze", grow=.085)
-    for r, y in ((.46, .32), (.30, 2.79), (.20, 2.86)):
-        torus(q, "rims", "bronze", c, r, .045, y, 48, 8)
-    # the core is not yet scraped out behind: a dark hollow for the works
-    k = BODY[NET] * [1, 1]
-    skin(b, "hollow", "soot", -.16, (1.35, .55, 2.55), 30, 40, inside=True)
-    skin(b, "hollow", "sooty", -.11, (1.35, .55, 2.55), 30, 40, part="back")
+    t = np.linspace(-1, 1, 49)                            # the door's edge: two threads and small balls
+    f = np.sign(t) * np.minimum(1, np.abs(t) * 1.6) ** .8
+    y = np.linspace(0, 1, 60)
+    way_ = np.concatenate([np.stack([-door(y * HIGH), y * HIGH], 1), np.stack([door(y * HIGH), y * HIGH], 1)[::-1][1:]])
+    keep = np.r_[True, arc(way_)[1:] - arc(way_)[:-1] > 1e-4]
+    way_ = way_[keep]
+    tube(q, "rims", B, shape(way_[:, 0], way_[:, 1])[0], .044, 8)
+    g = way_ * [1 + .075 / DOOR, 1 + .085 / HIGH]
+    tube(q, "rims", B, shape(g[:, 0], g[:, 1], .012)[0], .022, 6)
+    l = arc(shape(g[:, 0], g[:, 1])[0])
+    for v in np.arange(.06, l[-1] - .05, .105):
+        P, N = shape(*[np.interp([v], l, (way_ * [1 + .040 / DOOR, 1 + .045 / HIGH])[:, k]) for k in (0, 1)], .034)
+        pearl("pearls", B, P[0], N[0], .021, 7)
+    for y, half in ((2.62, .060), (4.28, .050)):           # two closed belts with ornament
+        R = float(np.interp(y, NET_[:, 1], NET_[:, 0]))
+        b = Band(lambda s_, d, y=y, R=R: shape(np.asarray(s_) / R, y + np.asarray(d), .030), TAU * R)
+        a = np.linspace(0, TAU, 65)
+        P, N = shape(np.stack([a, a]), np.stack([0 * a + y - half - .03, 0 * a + y + half + .03]), .026)
+        q.add("ground", "deep", P, N, np.stack([np.stack([a, a]) * R, np.stack([0 * a, 0 * a + 2 * half])], -1), faces(2, 65))
+        P, N = shape(np.stack([a, a]), np.stack([0 * a + y - half - .03, 0 * a + y + half + .03]), -.026)
+        q.add("ground", "deep", P, -N, np.stack([np.stack([a, a]) * R, np.stack([0 * a, 0 * a + 2 * half])], -1), faces(2, 65))
+        if y < 3:
+            b.spirals(0, half * 2, .0125, B, 1.6)
+        else:
+            m_ = b.zigzag(0, half * 1.5, .16, .012, B)
+            b.pearls(-half * .35, m_, .016, B, 0)
+            b.pearls(half * .35, m_, .016, B, .5)
+        for d in (-half - .022, half + .022):
+            b.run(d, .018, B, .12, name="rims", m=6)
+    a = np.linspace(DOOR + .02, TAU - DOOR - .02, 60)
+    tube(q, "rims", B, shape(a, 0 * a + .045)[0], .045, 8)
+    a = np.linspace(0, TAU, 65)
+    tube(q, "rims", B, shape(a, 0 * a + 5.05)[0], .042, 8, closed=True)
+    for i in range(16):
+        ball(q, "tips", B, shape(TAU * i / 16, 5.13)[0], .058, 10, 6)
+    # what is left of the core stands behind: the dark ground of the works
+    rng = np.random.default_rng(8)
+    m = 41
+    f = np.linspace(math.pi - 1.28, math.pi + 1.28, m)
+    t = np.linspace(-1, 1, m)
+    high = 2.28 - .75 * np.abs(t) ** 2.4 + .16 * np.interp(t, np.linspace(-1, 1, 12), rng.uniform(-1, 1, 12)) + .05 * rng.uniform(-1, 1, m)
+    k = np.linspace(0, 1, 12)[:, None]
+    X = {}
+    for out, look, e in ((-.17, "soot", -1), (-.07, "earth", 1)):
+        P, N = shape(np.repeat(f[None], 12, 0), k * high[None], out)
+        q.add("rest", look, P, N * e, np.stack([np.repeat(f[None] * 1.4, 12, 0), k * high[None]], -1), faces(12, m))
+        X[e] = P
+    for A, D in ((X[-1][-1], X[1][-1]), (X[-1][:, 0], X[1][:, 0]), (X[-1][:, -1], X[1][:, -1])):
+        P = np.stack([A, (A + D) / 2 + UP * .02 * rng.uniform(0, 1, len(A))[:, None], D])
+        N = normals(P)
+        N = N * np.where(np.einsum("ijk,ijk->ij", N, P - at(NET, 0, -1.2, .9)) < 0, -1.0, 1.0)[..., None]
+        q.add("rest", "clayin", P, N, np.stack([np.stack([arc(A)] * 3), np.repeat(np.array([[0], [.05], [.1]]), len(A), 1)], -1), faces(3, len(A)))
+
+
+# --- how the works are held ----------------------------------------------------------------------------------------------
+def tray(p, r, tail, look):
+    """A small dark dish; the thread that holds it rolls itself once and a half round its edge."""
+    turned(q, "holder", "deep", curve([(.02, -.030), (r * .7, -.022), (r, -.004), (r + .002, .002)], 1), p, 26)
+    top(q, "felt", "felt", r + .002, .002, p, n=26)
+    d = tail - p
+    a1 = math.atan2(d[0], -d[2]) - .9
+    t = np.linspace(0, 1, 26)
+    a = a1 - TAU * 1.35 * (1 - t)
+    k = r + .010 + .016 * np.clip((t * 1.35 - .35) / 1.0, 0, 1)
+    L = np.stack([p[0] + k * np.sin(a), p[1] + .004 - .018 * np.clip((t * 1.35 - .35) / 1.0, 0, 1), p[2] - k * np.cos(a)], -1)
+    e = L[-1] + (L[-1] - L[-2]) * 2.4
+    m = e * .45 + tail * .55 - UP * .10
+    L = np.concatenate([L, way([L[-1], e, m, tail], 6)[1:]])
+    tube(q, "holder", look, L, .0125 + .006 * np.clip(np.linspace(-1, 1, len(L)), 0, 1), 5)
+
+
+def size(n):
+    w = WORKS["thread"][n]
+    return np.array([w["width"], w["height"], w["depth"]])
+
+
+def held():
+    """Trays of all works; gives the enlargements: number, scale, place."""
+    larges = []
+    ends = {MOULD: lambda u, w, y: at(MOULD, np.sign(u) * max(abs(u), .25) * 1.3, w - .55, y - .52), CORE: lambda u, w, y: DRUM[0].on(np.array([1.2 - u * .8]), np.array([-.30 - .15 * (w > 1)]), -.012)[0][0], NET: lambda u, w, y: at(NET, u * 1.45, -1.05 if abs(u) < .4 else -.86, y - .30)}
+    look = {MOULD: "bronze", CORE: "wax", NET: "bronze"}
+    for n, (b, u, w, y) in SPOTS.items():
+        s = size(n)
+        tray(at(b, u, w, y), max(.055, .5 * math.hypot(s[0], s[2]) + .025), ends[b](u, w, y), look[b])
+        if n in BIG:
+            k, u, w, y = BIG[n]
+            p = at(b, u, w, y)
+            tray(p, .5 * k * math.hypot(s[0], s[2]) + .03, ends[b](u, w, y), look[b])
+            larges.append((n, k, p))
+    return larges

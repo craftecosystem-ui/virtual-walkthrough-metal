@@ -9,7 +9,7 @@ F, O, q, C = H.F, H.O, H.q, H.C
 UP = np.array([0, 1.0, 0])
 # the three great things by their bearing from the middle; the doors lie at 114 and 201
 CORE, MOULD, NET = "core", "mould", "net"
-PLACE = {MOULD: (337.5, .55, 143.0), CORE: (46.0, 6.2, 160.0), NET: (268.0, 6.2, 132.0)}   # bearing, metres from the middle, the way its window looks
+PLACE = {MOULD: (337.5, .55, 143.0), CORE: (44.0, 6.3, 166.0), NET: (243.0, 6.7, 128.0)}   # bearing, metres from the middle, the way its front looks
 
 
 def ray(a):
@@ -19,19 +19,21 @@ def ray(a):
 def frame(b):
     world, far, face = PLACE[b]
     c = np.array([C[0], 0, C[2]]) + far * ray(world)
-    front, side = ray(face), ray(face - 90)               # side: to the right of somebody who looks into the window
-    return c, front, side
+    return c, ray(face), ray(face - 90)                   # foot, to the front, to the right of somebody who looks at it
 
 
 def at(b, u, w, y):
     """u to the right, w towards the visitor, y up, from the foot of a great thing."""
     c, front, side = frame(b)
+    u, w, y = (np.asarray(v, float)[..., None] for v in (u, w, y))
     return c + side * u + front * w + UP * y
 
 
-# works by stand: great thing, right, forward, height of the foot
-SPOTS = {1: (MOULD, 0, .30, 1.30), 2: (MOULD, -.62, .10, 1.52), 6: (MOULD, .62, .10, 1.42),
-         3: (CORE, -.36, .34, 1.30), 4: (CORE, .02, .30, 1.18), 5: (CORE, .40, .34, 1.32),
-         7: (NET, -.36, .22, 1.40), 8: (NET, .02, .20, 1.24), 9: (NET, .40, .22, 1.40)}
+# works by stand: great thing, right, forward, height of the foot; and how many times enlarged, right, forward, height of the enlargement
+SPOTS = {1: (MOULD, 0, .42, 1.26), 2: (MOULD, -.60, .10, 1.50), 6: (MOULD, .60, .20, 1.42),
+         3: (CORE, -.34, 1.12, 1.40), 4: (CORE, .06, 1.12, 1.36), 5: (CORE, -.74, 1.02, 1.42),
+         7: (NET, -.56, -.40, 1.22), 8: (NET, 0, -.56, 1.20), 9: (NET, .56, -.40, 1.22)}
+BIG = {3: (6.5, -.40, .84, 1.54), 4: (6.5, .03, .84, 1.50),
+       7: (9, -.62, -.74, 1.34), 8: (3.6, .02, -.92, 1.32), 9: (5.6, .66, -.74, 1.34)}
 XYZ = {n: at(*p) for n, p in SPOTS.items()}
 F.stands = [{**s, "x": float(XYZ[n][0]), "z": float(XYZ[n][2])} for s in F.stands if (n := int(s["id"].split("-")[-1])) in XYZ]
