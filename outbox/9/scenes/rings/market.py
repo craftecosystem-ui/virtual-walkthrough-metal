@@ -120,8 +120,8 @@ class Market(Ring):
             self.add("steel", slab(back, x - .012, x + .012, 3.04, 3.31, 0, .035, 2, ("front", "left", "right")), "window frame", .4)
         self.add("steel", frame(back, [(.7, 3.05), (.7, 3.30), (L - .7, 3.30), (L - .7, 3.05)], [(-.005, -.02), (-.005, .05), (.05, .05), (.05, -.02)], closed=True), "window frame", .5)
         f = back.face(L / 2)
-        p, q = back.at(L / 2, .30), back.at(L / 2, .45)
-        self.light("counter", "AREA", [p[0], 2.50, p[1]], 60 if not great else 100, (1, .80, .56), [L * .7, .06], [q[0], .9, q[1]], 140)
+        p, q = back.at(L / 2, .85), back.at(L / 2, .25)  # in front of the pigeon holes, not among them
+        self.light("counter", "AREA", [p[0], 2.78, p[1]], 85 if not great else 120, (1, .80, .56), [L * .7, .06], [q[0], .9, q[1]], 140)
         # roller, slats and awning
         front = self.arc(s, FRONT, a0 + .25, a1 - .25, 7)
         u = np.linspace(0, front.L, 7)

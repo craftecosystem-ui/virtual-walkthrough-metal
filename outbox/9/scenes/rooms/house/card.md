@@ -4,49 +4,48 @@
 - **Shape:** seven round bays a side under half bowls of green bronze scales, pillars made of stacked pots, lamps in upturned bowls. The shaft's fan screens close the inner side, blue with dusk.
 - **The maker's trace:** rings of the hammer on the pots, sweeps of four fingers in the lime.
 - **Seen from:** the two halls and the shaft's gates; along the ring three or four bays at a time, never the end.
-- **Works:** 44 stands with plain stand-ins. 19 works proposed in `scenes/rings/proposals.md`, none hung.
+- **Works:** 44 stands. 33 works on 32 of them proposed in `scenes/rings/proposals.md`, each read at its source; plain stand-ins of true size, none hung yet.
 - **Mirrors:** none; polished metal reads three stored views.
 
 ## Counted by the machines
 
-- Triangles: 197,366 in the whole ring and both halls; no thinner copies for far away yet.
-- View door: 46,125 triangles, 13 draws, 30% of them smaller than 4 points at 1080 lines
-- View great: 13,191 triangles, 12 draws, 7% of them smaller than 4 points at 1080 lines
-- View close: 2,165 triangles, 8 draws, 1% of them smaller than 4 points at 1080 lines
-- View inner: 86,122 triangles, 13 draws, 52% of them smaller than 4 points at 1080 lines
-- Materials: 13, one picture set each. Shape: 7.48 MB before packing.
-- T-joints: 150 (house-hearth 60, house-lime 52, house-shell 16, house-mould 14, house-bronze 8) near -20, 9, -8 (9); -20, 9, 8 (9); 20, 9, -8 (9); 20, 9, 8 (9)
-- Needles: 46 of 197366 (house-mould 46) near -20, 11, 8 (2); 20, 11, 8 (2); -1, 12, -11 (1); -3, 12, -16 (1)
-- Faces in one plane: 62 pairs (house-mould 49, house-bronze 19, house-lime 5) near -4, 13, -18 (7); 0, 12, 22 (4); -16, 9, 10 (3); -4, 12, 18 (3)
+- Triangles: 171,118 in the whole ring and both halls; 23,784 in the copy for far away.
+- View door: 39,831 triangles, 13 draws, 24% of them smaller than 4 points at 1080 lines
+- View great: 10,859 triangles, 12 draws, 6% of them smaller than 4 points at 1080 lines
+- View hall: 88,893 triangles, 13 draws, 50% of them smaller than 4 points at 1080 lines
+- View inner: 75,057 triangles, 13 draws, 47% of them smaller than 4 points at 1080 lines
+- Materials: 13, one picture set each. Shape: 6.54 MB before packing.
+- T-joints: 62 (house-hearth 24, house-lime 24, house-mould 14) near -3, 9, -11 (2); -3, 9, 11 (2); 3, 9, -11 (2); 3, 9, 11 (2)
+- Needles: 22 of 171118 (house-mould 22) near -3, 12, -14 (2); -3, 12, 14 (2); 3, 12, 14 (2); 3, 12, -14 (2)
+- Faces in one plane: 23 pairs (house-bronze 17, house-mould 9, house-lime 2) near -4, 12, 18 (4); -4, 12, -18 (3); -18, 9, -4 (2); -16, 9, -10 (2)
 - `room-check.mjs`:
 
 ```
 house: holds
 
-triangles: 197,366 in 13 meshes
+triangles: 171,118 in 13 meshes
+far.glb: 23,784 triangles
 light: 2048 × 2048
-surface: 4,469 m², 0 triangles without a surface
-light picture used: 47.4 %
-looked from 83 places in 420 directions; 0.9 % go out into the open: 0, 0 (16); 0, 15 (13); 30, 0 (12); 180, 0 (12) (direction°, height°)
-light seen: mean 0.313
-one point of the light picture near by: 4.5 cm in the middle, 6.6 cm for the coarsest tenth
+surface: 4,420 m², 0 triangles without a surface
+light picture used: 46.9 %
+looked from 83 places in 420 directions; 1.1 % go out into the open: 0, 0 (17); 0, 15 (15); -30, 0 (15); 30, 0 (14) (direction°, height°)
+light seen: mean 0.476
+one point of the light picture near by: 4.4 cm in the middle, 6.6 cm for the coarsest tenth
 ```
 
 ## Pictures looked at
 
-The pictures are from round 3 and the counts from round 4, whose drawing was cancelled. The shapes changed in between.
-
 | Picture | Darkest tenth, up to (0 to 255) | Middle value | Burnt out, % |
 | --- | --- | --- | --- |
-| door | 15 | 41 | 0.1 |
-| shell | 12 | 41 | 0.1 |
-| hall | 12 | 40 | 0.0 |
-| west | 21 | 44 | 0.1 |
+| door | 35 | 76 | 0.1 |
+| hall | 16 | 55 | 0.0 |
+| great | 36 | 104 | 0.3 |
+| inner | 36 | 74 | 0.0 |
 
 Time on the Radeon: not timed yet.
 
 ## The three weakest things left
 
-1. After round 3 the embers were made redder, the stands lighter and the shells brighter. No picture shows this yet.
-2. 150 T-joints and 62 pairs of faces in one plane remain, mostly at the hearths, the lime walls and the inner points of the scalloped frames; the rule asks for none.
-3. 197,366 triangles against the 170,000 aimed at, and no thinner copies for far away. The bays between the hearths are plain on the walls.
+1. The two gate halls are still the most orange part; the walls there want whiter light.
+2. The embers read pale, almost white, and not as a red fire.
+3. 62 T-joints, 22 needles and 23 pairs of faces in one plane at round six; the joints at the plinths were mended after it and are counted only for a quarter of the ring.
