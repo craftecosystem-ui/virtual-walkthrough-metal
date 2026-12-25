@@ -33,7 +33,7 @@ for n, P, I in got:
         who += [names.index(n)] * int(ok.sum())
 P, I, _ = count.join(keep)
 w = np.array(who)
-say = lambda t, q: print(t, len(q), *(f"\n   {n:4d}  {k}" for k, n in Counter(q).most_common(14)))
+say = lambda t, q: print(t, len(q), *(f"\n   {n:4d}  {k}" for k, n in Counter(q).most_common(int(sys.argv[3]) if len(sys.argv) > 3 else 14)))
 print(me, len(I), "triangles looked at")
 say("T-joints", [f"{names[a]}  {np.round(p, 1).tolist()}" if len(sys.argv) > 2 else names[a] for a, p in count.joints(P, I, w)])
 f = getattr(count.needles(P, I), "__iter__", None) and np.asarray(count.needles(P, I))

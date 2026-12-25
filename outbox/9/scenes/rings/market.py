@@ -31,11 +31,11 @@ class Market(Ring):
             P, M, T = ring([(e1 + (.05 if not low else 0), y), (e0 - (.05 if not low else 0), y)], n, a[0], a[-1], 16)
             self.add("cream" if low else "blue", grid(P, np.abs(M) * [0, -1, 0], T), "ceiling")
             if not low and q < r1 - .01:
-                for lo, hi, skin in ((4.085, 4.20, "steel"), (4.20, 4.40, "day"), (4.40, 4.52, "steel")):
+                for lo, hi, skin in ((4.10, 4.20, "steel"), (4.20, 4.40, "day"), (4.40, 4.52, "steel")):
                     P, M, T = ring([(q, lo), (q, hi)], n, a[0], a[-1], q)
                     self.add(skin, grid(P, np.stack([-np.sin(np.linspace(a[0], a[-1], n + 1)), np.zeros(n + 1), np.cos(np.linspace(a[0], a[-1], n + 1))], -1)[None].repeat(2, 0), T), "slits", .5)
             if not low and r > r0 + .01:
-                P, M, T = ring([(r, 4.085), (r, 4.52)], n, a[0], a[-1], r)
+                P, M, T = ring([(r, 4.10), (r, 4.52)], n, a[0], a[-1], r)
                 self.add("cream", grid(P, np.stack([np.sin(np.linspace(a[0], a[-1], n + 1)), np.zeros(n + 1), -np.cos(np.linspace(a[0], a[-1], n + 1))], -1)[None].repeat(2, 0), T), "ceiling")
 
     def arc(self, s, r, a0, a1, n, toward=15.0):
