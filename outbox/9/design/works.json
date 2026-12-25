@@ -12653,6 +12653,806 @@
    }
   },
   {
+   "id": "00263509",
+   "model": "002635095eb14f929d74333806ab47d2",
+   "title": "Krishna as a child, dancing",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "east-2",
+   "where": "as placed",
+   "height": 0.5,
+   "width": 0.2882,
+   "depth": 0.1627,
+   "sizeAsStated": "50 x 31 x 15 cm",
+   "sizeFrom": "the stated height; the file's own scale gives 49.2 x 28.4 x 16.0 cm",
+   "sizeNote": null,
+   "sacred": true,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its own round foot",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Giravolt",
+   "holder": "Museu Etnològic i de Cultures del Món, Barcelona",
+   "number": "MEB CF 4668",
+   "link": "https://sketchfab.com/3d-models/002635095eb14f929d74333806ab47d2",
+   "record": "https://cataleg.museuetnologic.bcn.cat/fitxa/comodats_meb/H499225/?lang=en",
+   "date": "12th–14th century",
+   "place": "Tamil Nadu, southern India",
+   "material": "bronze; the museum's catalogue says copper",
+   "unknown": [],
+   "note": "Face, chest and the raised knee look to the front.",
+   "faults": null,
+   "mark": 5,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 450000,
+   "files": {
+    "far": {
+     "file": "web/pieces/00263509.far.glb",
+     "triangles": 4500,
+     "bytes": 160840
+    },
+    "near": {
+     "file": "web/pieces/00263509.glb",
+     "triangles": 99996,
+     "bytes": 2006872
+    },
+    "full": {
+     "file": "web/pieces/00263509.full.glb",
+     "triangles": 450000,
+     "bytes": 5017248
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      90
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "21a87af8",
+   "model": "21a87af89c6f47b8b77fb4db3e3b1312",
+   "title": "Bell with an inscription",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "east-3",
+   "where": "as placed",
+   "height": 0.1135,
+   "width": 0.1434,
+   "depth": 0.1431,
+   "sizeAsStated": "14,2 ø cm x 11,5 cm",
+   "sizeFrom": "the file's own scale, checked: mouth 14.2 cm, height 11.5 cm",
+   "sizeNote": null,
+   "sacred": true,
+   "game": false,
+   "weapon": false,
+   "rest": "stands by itself on its mouth",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Museu Nacional Arqueològic de Tarragona (optimised by M. Mercè Grau Salvat from a model by Global Digital Heritage)",
+   "holder": "Museu Nacional Arqueològic de Tarragona",
+   "number": "MNAT 2863",
+   "link": "https://sketchfab.com/3d-models/21a87af89c6f47b8b77fb4db3e3b1312",
+   "record": null,
+   "date": "2nd – 3rd centuries AD",
+   "place": "area of the Colonial Forum, Tarraco",
+   "material": "Bronze",
+   "unknown": [],
+   "note": "The inscription runs all round in two lines. Turned by 270 degrees (= -90) about y, its clearest stretch, VERNACLVS NVNTIVS over ET POPVLO ROMANO, faces the visitor.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 800000,
+   "files": {
+    "far": {
+     "file": "web/pieces/21a87af8.far.glb",
+     "triangles": 6000,
+     "bytes": 161008
+    },
+    "near": {
+     "file": "web/pieces/21a87af8.glb",
+     "triangles": 34000,
+     "bytes": 1663788
+    },
+    "full": {
+     "file": "web/pieces/21a87af8.full.glb",
+     "triangles": 800000,
+     "bytes": 9225500
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter"
+    ]
+   }
+  },
+  {
+   "id": "zen18946620",
+   "model": "18946620",
+   "title": "The Bell of Badoney",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "east-4",
+   "where": "as placed",
+   "height": 0.2,
+   "width": 0.1325,
+   "depth": 0.1078,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated, the page gives no size: 20 cm, from other Irish hand bells of the same museum",
+   "sizeNote": null,
+   "sacred": true,
+   "game": false,
+   "weapon": false,
+   "rest": "stands by itself on its mouth, or hangs by its handle",
+   "hold": "The opening of the handle, in metres from the foot and the middle: height 0.150 to 0.188, width from x -0.020 to 0.028; the metal above it reaches 0.200, there from z -0.020 to -0.010. The work bears at the top edge of the opening.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Hunt Museum",
+   "holder": "The Hunt Museum, Limerick",
+   "number": "HCA 618",
+   "link": "https://zenodo.org/records/18946620",
+   "record": null,
+   "date": "9th century",
+   "place": "found in a bog at Lower Badoney, Co. Tyrone, in 1856",
+   "material": "bronze",
+   "unknown": [],
+   "note": "A broad side looks to the front; both are alike.",
+   "faults": "a yellow light spot in the colour; small bumps from the scan",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 291725,
+   "files": {
+    "far": {
+     "file": "web/pieces/zen18946620.far.glb",
+     "triangles": 2999,
+     "bytes": 109436
+    },
+    "near": {
+     "file": "web/pieces/zen18946620.glb",
+     "triangles": 69999,
+     "bytes": 1559076
+    },
+    "full": {
+     "file": "web/pieces/zen18946620.full.glb",
+     "triangles": 291725,
+     "bytes": 5493648
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -4.169
+     ],
+     [
+      "y",
+      -4
+     ],
+     [
+      "z",
+      0.11
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "zen18949370",
+   "model": "18949370",
+   "title": "Bronze bell, four-sided",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "east-5",
+   "where": "as placed",
+   "height": 0.12,
+   "width": 0.067,
+   "depth": 0.0846,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated, the page gives no size: 12 cm, from other small Roman bells",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "hangs by its loop",
+   "hold": "The opening of the handle, in metres from the foot and the middle: height 0.091 to 0.112, width from x -0.013 to 0.009; the metal above it reaches 0.120, there from z -0.003 to 0.007. The work bears at the top edge of the opening.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Hunt Museum",
+   "holder": "The Hunt Museum, Limerick",
+   "number": "HCA 622",
+   "link": "https://zenodo.org/records/18949370",
+   "record": null,
+   "date": "Roman",
+   "place": "Roman world",
+   "material": "bronze",
+   "unknown": [],
+   "note": "The round opening of the loop looks to the front.",
+   "faults": "a corner is broken off the bell itself",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 294726,
+   "files": {
+    "far": {
+     "file": "web/pieces/zen18949370.far.glb",
+     "triangles": 2994,
+     "bytes": 133436
+    },
+    "near": {
+     "file": "web/pieces/zen18949370.glb",
+     "triangles": 70000,
+     "bytes": 1465936
+    },
+    "full": {
+     "file": "web/pieces/zen18949370.full.glb",
+     "triangles": 294726,
+     "bytes": 2845884
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      9.731
+     ],
+     [
+      "y",
+      0.248
+     ],
+     [
+      "z",
+      -2.911
+     ],
+     [
+      "y",
+      -148.5
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "e2668556",
+   "model": "e266855601374fbe872ca792a65092f2",
+   "title": "Bell of 1491",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "east-6",
+   "where": "as placed",
+   "height": 0.5,
+   "width": 0.4766,
+   "depth": 0.4794,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated, the page gives no size: 50 cm, from other bells of the time; the estimate is wide",
+   "sizeNote": null,
+   "sacred": true,
+   "game": false,
+   "weapon": false,
+   "rest": "hangs free by its crown, or stands on its mouth",
+   "hold": "The crown can be held under its middle arch. Seen from the front of the file turned by 100 degrees about y: opening 0.42 to 0.475 high in metres from the foot, about 0.023 wide between the arms, middle at about x 0.01; the work bears at 0.475 to 0.480, and the metal above it reaches 0.500. In the scan the inside of the crown is filled, so a hook disappears into it.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Sebastian Manolescu",
+   "holder": "Bistrița Monastery museum",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/e266855601374fbe872ca792a65092f2",
+   "record": null,
+   "date": "1491",
+   "place": "Lviv, by its inscription; Bistrița Monastery, Neamț county, Romania",
+   "material": null,
+   "unknown": [
+    "material"
+   ],
+   "note": "The side with a dark cross on the metal looks to the front.",
+   "faults": null,
+   "mark": 5,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 2402430,
+   "files": {
+    "far": {
+     "file": "web/pieces/e2668556.far.glb",
+     "triangles": 5999,
+     "bytes": 203176
+    },
+    "near": {
+     "file": "web/pieces/e2668556.glb",
+     "triangles": 129999,
+     "bytes": 2802408
+    },
+    "full": {
+     "file": "web/pieces/e2668556.full.glb",
+     "triangles": 2402430,
+     "bytes": 23008348
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      0.62
+     ],
+     [
+      "y",
+      -0.009
+     ],
+     [
+      "z",
+      1.573
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "parts left out"
+    ]
+   }
+  },
+  {
+   "id": "1c03f9b5",
+   "model": "1c03f9b597b4456db030dbf72401a876",
+   "title": "Bronze bell",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "east-7",
+   "where": "as placed",
+   "height": 0.2941,
+   "width": 0.187,
+   "depth": 0.1585,
+   "sizeAsStated": "H 30 x W 18.5, no unit written",
+   "sizeFrom": "the file's own numbers, read as millimetres; so the page's numbers are centimetres",
+   "sizeNote": "The size stands on a second page of the museum, https://www.myminifactory.com/object/3d-print-203279",
+   "sacred": true,
+   "game": false,
+   "weapon": false,
+   "rest": "stands by itself on its mouth, level within 0.5 mm; its lowest point is 0",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Hunt Museum",
+   "holder": "The Hunt Museum, Limerick",
+   "number": "HCA 621",
+   "link": "https://sketchfab.com/3d-models/1c03f9b597b4456db030dbf72401a876",
+   "record": null,
+   "date": "9th century",
+   "place": "found at Bray, Co. Wicklow, Ireland",
+   "material": "bronze",
+   "unknown": [],
+   "note": "A broad side; front and back are much alike.",
+   "faults": "The clapper is missing; slight damage on one side.",
+   "mark": 4,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 2209348,
+   "files": {
+    "far": {
+     "file": "web/pieces/1c03f9b5.far.glb",
+     "triangles": 6000,
+     "bytes": 121480
+    },
+    "near": {
+     "file": "web/pieces/1c03f9b5.glb",
+     "triangles": 80000,
+     "bytes": 1490248
+    },
+    "full": {
+     "file": "web/pieces/1c03f9b5.full.glb",
+     "triangles": 2209348,
+     "bytes": 15852236
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -0.261
+     ],
+     [
+      "y",
+      14.004
+     ],
+     [
+      "z",
+      1.764
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "b44d77d2",
+   "model": "b44d77d257ae449ab35be6fd6dfc8e0d",
+   "title": "Cashel Bell",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "east-8",
+   "where": "as placed",
+   "height": 0.382,
+   "width": 0.2231,
+   "depth": 0.2119,
+   "sizeAsStated": "H 30.2 x W 22.4 x D 21.2, unit not written, without the handle",
+   "sizeFrom": "the file's own numbers, read as millimetres; they fit the museum's picture",
+   "sizeNote": null,
+   "sacred": true,
+   "game": false,
+   "weapon": false,
+   "rest": "hangs by its handle",
+   "hold": "The opening of the handle, in metres from the foot and the middle: height 0.294 to 0.372, width from x -0.048 to 0.027; the metal above it reaches 0.382, there from z -0.014 to 0.006. The work bears at the top edge of the opening.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Hunt Museum",
+   "holder": "The Hunt Museum, Limerick",
+   "number": "HCA 617",
+   "link": "https://sketchfab.com/3d-models/b44d77d257ae449ab35be6fd6dfc8e0d",
+   "record": null,
+   "date": "9th century",
+   "place": "found near Cashel in 1849",
+   "material": "bronze",
+   "unknown": [],
+   "note": "A broad side looks to the front.",
+   "faults": "the handle is a 20th-century replacement; loose crumbs of the scan are left out",
+   "mark": 4,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 998628,
+   "files": {
+    "far": {
+     "file": "web/pieces/b44d77d2.far.glb",
+     "triangles": 2999,
+     "bytes": 102416
+    },
+    "near": {
+     "file": "web/pieces/b44d77d2.glb",
+     "triangles": 89999,
+     "bytes": 1657784
+    },
+    "full": {
+     "file": "web/pieces/b44d77d2.full.glb",
+     "triangles": 998628,
+     "bytes": 8383272
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      1.71
+     ],
+     [
+      "z",
+      0.039
+     ],
+     [
+      "y",
+      -80
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "parts left out"
+    ]
+   }
+  },
+  {
+   "id": "29e48564",
+   "model": "29e485641a2a405d8574d625ee16d249",
+   "title": "Bell from Co. Westmeath",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "east-9",
+   "where": "as placed",
+   "height": 0.1859,
+   "width": 0.155,
+   "depth": 0.0748,
+   "sizeAsStated": null,
+   "sizeFrom": "the file's own numbers, read as millimetres: 18.6 cm high; the page gives no size",
+   "sizeNote": null,
+   "sacred": true,
+   "game": false,
+   "weapon": false,
+   "rest": "hangs by its handle",
+   "hold": "The opening of the handle, in metres from the foot and the middle: height 0.156 to 0.179, width from x -0.031 to 0.033; the metal above it reaches 0.186, there from z -0.021 to 0.002. The work bears at the top edge of the opening.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Hunt Museum",
+   "holder": "The Hunt Museum, Limerick",
+   "number": "HCA 620",
+   "link": "https://sketchfab.com/3d-models/29e485641a2a405d8574d625ee16d249",
+   "record": null,
+   "date": "9th century",
+   "place": "found in Co. Westmeath, Ireland",
+   "material": "bronze",
+   "unknown": [],
+   "note": "A broad side looks to the front; both are alike.",
+   "faults": "fine ripples from the scanner; the clapper is missing",
+   "mark": 3,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 671486,
+   "files": {
+    "far": {
+     "file": "web/pieces/29e48564.far.glb",
+     "triangles": 3000,
+     "bytes": 119696
+    },
+    "near": {
+     "file": "web/pieces/29e48564.glb",
+     "triangles": 90000,
+     "bytes": 1326176
+    },
+    "full": {
+     "file": "web/pieces/29e48564.full.glb",
+     "triangles": 671486,
+     "bytes": 5379852
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      4.456
+     ],
+     [
+      "y",
+      -0.131
+     ],
+     [
+      "z",
+      3.358
+     ],
+     [
+      "y",
+      -90
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "b2b009d7",
+   "model": "b2b009d7f3b44d9ea4c03549f03f901e",
+   "title": "Bell from Co. Meath",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "east-10",
+   "where": "as placed",
+   "height": 0.1502,
+   "width": 0.1335,
+   "depth": 0.101,
+   "sizeAsStated": null,
+   "sizeFrom": "the file's own numbers, read as millimetres: 15.0 cm high; the page gives no size",
+   "sizeNote": null,
+   "sacred": true,
+   "game": false,
+   "weapon": false,
+   "rest": "stands by itself on its mouth, or hangs by its handle",
+   "hold": "The opening of the handle, in metres from the foot and the middle: height 0.110 to 0.135, width from x -0.004 to 0.016; the metal above it reaches 0.150, there from z 0.000 to 0.014. The work bears at the top edge of the opening.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Hunt Museum",
+   "holder": "The Hunt Museum, Limerick",
+   "number": "HCA 619",
+   "link": "https://sketchfab.com/3d-models/b2b009d7f3b44d9ea4c03549f03f901e",
+   "record": null,
+   "date": "9th century",
+   "place": "found in Co. Meath, Ireland",
+   "material": "bronze",
+   "unknown": [],
+   "note": "A broad side looks to the front.",
+   "faults": "fine ripples from the scanner; handle not original, clapper missing",
+   "mark": 3,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 787740,
+   "files": {
+    "far": {
+     "file": "web/pieces/b2b009d7.far.glb",
+     "triangles": 3000,
+     "bytes": 103500
+    },
+    "near": {
+     "file": "web/pieces/b2b009d7.glb",
+     "triangles": 90000,
+     "bytes": 1357212
+    },
+    "full": {
+     "file": "web/pieces/b2b009d7.full.glb",
+     "triangles": 787740,
+     "bytes": 6329880
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      5.238
+     ],
+     [
+      "y",
+      0.115
+     ],
+     [
+      "z",
+      -2.513
+     ],
+     [
+      "y",
+      9.5
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "db1b5faa",
+   "model": "db1b5faa22d64d968ea465f6dfe31e2e",
+   "title": "Bell from the cemetery chapel",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "east-11",
+   "where": "as placed",
+   "height": 0.235,
+   "width": 0.2335,
+   "depth": 0.2326,
+   "sizeAsStated": "23.5 cm high, 21.3 cm wide",
+   "sizeFrom": "the stated height; the mouth of the scan is then 23.4 cm, the page says 21.3",
+   "sizeNote": null,
+   "sacred": true,
+   "game": false,
+   "weapon": false,
+   "rest": "held by the square stem on its top, which has no open loop",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Ignacy Łukasiewicz Regional Museum in Gorlice",
+   "number": "MRG PTTK, KW nr 870",
+   "link": "https://sketchfab.com/3d-models/db1b5faa22d64d968ea465f6dfe31e2e",
+   "record": null,
+   "date": "before 1910",
+   "place": "Galicia, Austria-Hungary",
+   "material": "bronze",
+   "unknown": [],
+   "note": "The side with the great hole looks to the front; the page tells of bullet holes and shell splinters of 1914–15.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 303296,
+   "files": {
+    "far": {
+     "file": "web/pieces/db1b5faa.far.glb",
+     "triangles": 2996,
+     "bytes": 137484
+    },
+    "near": {
+     "file": "web/pieces/db1b5faa.glb",
+     "triangles": 80000,
+     "bytes": 1696508
+    },
+    "full": {
+     "file": "web/pieces/db1b5faa.full.glb",
+     "triangles": 303296,
+     "bytes": 5079324
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      0.305
+     ],
+     [
+      "z",
+      -0.162
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
    "id": "88d8a0c1",
    "model": "88d8a0c15879446c9e064a5e9c2d2906",
    "title": "Dōtaku, bell from the site Nishinotani (敷地３号銅鐸)",
@@ -12719,59 +13519,208 @@
    }
   },
   {
-   "id": "21a87af8",
-   "model": "21a87af89c6f47b8b77fb4db3e3b1312",
-   "title": "Bell with an inscription",
+   "id": "34d0cda5",
+   "model": "1974.16",
+   "title": "Kottabos element of a dancing satyr",
    "titleAsGiven": null,
    "room": "voice",
-   "spot": "east-3",
+   "spot": "east-13",
    "where": "as placed",
-   "height": 0.1135,
-   "width": 0.1434,
-   "depth": 0.1431,
-   "sizeAsStated": "14,2 ø cm x 11,5 cm",
-   "sizeFrom": "the file's own scale, checked: mouth 14.2 cm, height 11.5 cm",
+   "height": 0.15,
+   "width": 0.0503,
+   "depth": 0.0501,
+   "sizeAsStated": "Overall: 15 cm (5 7/8 in.)",
+   "sizeFrom": "the museum's height of 15 cm",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands upright on the lower end of its tube; the tube needs a small socket",
+   "hold": null,
+   "below": 0,
+   "enlarged": 3,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the museum's own record",
+   "author": "Cleveland Museum of Art",
+   "holder": "Cleveland Museum of Art",
+   "number": "1974.16",
+   "link": "https://clevelandart.org/art/1974.16",
+   "record": "https://clevelandart.org/art/1974.16",
+   "date": "470–450 BCE",
+   "place": "Etruscan",
+   "material": "bronze",
+   "unknown": [],
+   "note": "The face of the satyr looks to the front, the raised arm is on the right.",
+   "faults": null,
+   "mark": 5,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 141492,
+   "files": {
+    "far": {
+     "file": "web/pieces/34d0cda5.far.glb",
+     "triangles": 2999,
+     "bytes": 142424
+    },
+    "near": {
+     "file": "web/pieces/34d0cda5.glb",
+     "triangles": 100006,
+     "bytes": 1665120
+    },
+    "full": {
+     "file": "web/pieces/34d0cda5.full.glb",
+     "triangles": 141492,
+     "bytes": 1834640
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "zen18949350",
+   "model": "18949350",
+   "title": "Pierced bell",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "east-14",
+   "where": "as placed",
+   "height": 0.1678,
+   "width": 0.1327,
+   "depth": 0.1321,
+   "sizeAsStated": null,
+   "sizeFrom": "the file's own numbers, read as millimetres: 16.8 cm high; the page gives no size",
    "sizeNote": null,
    "sacred": true,
    "game": false,
    "weapon": false,
-   "rest": "stands by itself on its mouth",
-   "hold": null,
+   "rest": "stands by itself on its mouth, or hangs by its ring",
+   "hold": "The opening of the handle, in metres from the foot and the middle: height 0.124 to 0.158, width from x -0.017 to 0.017; the metal above it reaches 0.168, there from z -0.010 to 0.000. The work bears at the top edge of the opening.",
    "below": 0,
    "enlarged": null,
    "licence": "CC BY 4.0",
    "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
    "licenceRead": "the model's own record",
-   "author": "Museu Nacional Arqueològic de Tarragona (optimised by M. Mercè Grau Salvat from a model by Global Digital Heritage)",
-   "holder": "Museu Nacional Arqueològic de Tarragona",
-   "number": "MNAT 2863",
-   "link": "https://sketchfab.com/3d-models/21a87af89c6f47b8b77fb4db3e3b1312",
+   "author": "The Hunt Museum",
+   "holder": "The Hunt Museum, Limerick",
+   "number": "HCA 623",
+   "link": "https://zenodo.org/records/18949350",
    "record": null,
-   "date": "2nd – 3rd centuries AD",
-   "place": "area of the Colonial Forum, Tarraco",
-   "material": "Bronze",
-   "unknown": [],
-   "note": "front not known; to +z in the file: writing all round; where it begins is not known",
-   "faults": null,
+   "date": "medieval",
+   "place": null,
+   "material": "bronze",
+   "unknown": [
+    "place"
+   ],
+   "note": "The ring lies across; the pattern goes all round.",
+   "faults": "the ring is a later addition; dark colour",
    "mark": null,
    "source": null,
    "onDisk": true,
-   "sourceTriangles": 800000,
+   "sourceTriangles": 250000,
    "files": {
     "far": {
-     "file": "web/pieces/21a87af8.far.glb",
-     "triangles": 6000,
-     "bytes": 161008
+     "file": "web/pieces/zen18949350.far.glb",
+     "triangles": 6068,
+     "bytes": 302528
     },
     "near": {
-     "file": "web/pieces/21a87af8.glb",
-     "triangles": 34000,
-     "bytes": 1663788
+     "file": "web/pieces/zen18949350.glb",
+     "triangles": 102816,
+     "bytes": 2988020
     },
     "full": {
-     "file": "web/pieces/21a87af8.full.glb",
-     "triangles": 800000,
-     "bytes": 9225500
+     "file": "web/pieces/zen18949350.full.glb",
+     "triangles": 250000,
+     "bytes": 6558788
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -0.308
+     ],
+     [
+      "z",
+      0.293
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "e264b354",
+   "model": "e264b3541c8c458daa503e8775512a39",
+   "title": "Small bell",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "east-15",
+   "where": "as placed",
+   "height": 0.1052,
+   "width": 0.062,
+   "depth": 0.0477,
+   "sizeAsStated": null,
+   "sizeFrom": "the file's own scale, in metres: 10.5 cm high with the clapper; the page gives no size",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "hangs by its loop; the clapper reaches below the rim",
+   "hold": "The opening of the handle, in metres from the foot and the middle: height 0.081 to 0.096, width from x -0.006 to 0.009; the metal above it reaches 0.105, there from z -0.003 to 0.006. The work bears at the top edge of the opening.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Global Digital Heritage and GDH-Afrika",
+   "holder": "Museum of National History and Archaeology, Constanța, Romania",
+   "number": "45943",
+   "link": "https://sketchfab.com/3d-models/e264b3541c8c458daa503e8775512a39",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": "a metal alloy",
+   "unknown": [
+    "date",
+    "place"
+   ],
+   "note": "A broad side looks to the front.",
+   "faults": "an inventory number painted on the side",
+   "mark": 4,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 199990,
+   "files": {
+    "far": {
+     "file": "web/pieces/e264b354.far.glb",
+     "triangles": 1500,
+     "bytes": 135068
+    },
+    "near": {
+     "file": "web/pieces/e264b354.glb",
+     "triangles": 79998,
+     "bytes": 2861344
+    },
+    "full": {
+     "file": "web/pieces/e264b354.full.glb",
+     "triangles": 199990,
+     "bytes": 7352632
     }
    },
    "made": {
@@ -12785,74 +13734,142 @@
    }
   },
   {
-   "id": "1c03f9b5",
-   "model": "1c03f9b597b4456db030dbf72401a876",
-   "title": "Bronze bell",
+   "id": "f76efbfc",
+   "model": "f76efbfca5574f38abc0269ec084023d",
+   "title": "Bell from Gandersum",
    "titleAsGiven": null,
    "room": "voice",
-   "spot": "east-7",
+   "spot": "east-16",
    "where": "as placed",
-   "height": 0.2941,
-   "width": 0.187,
-   "depth": 0.1585,
-   "sizeAsStated": "H 30 x W 18.5, no unit written",
-   "sizeFrom": "the file's own numbers, read as millimetres; so the page's numbers are centimetres",
-   "sizeNote": "The size stands on a second page of the museum, https://www.myminifactory.com/object/3d-print-203279",
-   "sacred": false,
-   "game": true,
+   "height": 0.563,
+   "width": 0.5674,
+   "depth": 0.5606,
+   "sizeAsStated": null,
+   "sizeFrom": "the file's own numbers, read as centimetres: 56 cm high; the page gives no size",
+   "sizeNote": null,
+   "sacred": true,
+   "game": false,
    "weapon": false,
-   "rest": "stands by itself on its mouth, level within 0.5 mm; its lowest point is 0",
-   "hold": null,
+   "rest": "hangs free by its crown, or stands on its mouth",
+   "hold": "The crown can be held under its middle arch. Seen from the front of the file turned by 25 degrees about y: opening 0.484 to 0.540 high in metres from the foot, 0.045 wide, from x -0.014 to 0.032; the work bears at 0.540, and the metal above it reaches 0.556, there from z -0.005 to 0.028.",
    "below": 0,
    "enlarged": null,
    "licence": "CC BY 4.0",
    "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
    "licenceRead": "the model's own record",
-   "author": "The Hunt Museum",
-   "holder": "The Hunt Museum, Limerick",
-   "number": "HCA 621",
-   "link": "https://sketchfab.com/3d-models/1c03f9b597b4456db030dbf72401a876",
+   "author": "Holger Buss",
+   "holder": "Ostfriesisches Landesmuseum Emden",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/f76efbfca5574f38abc0269ec084023d",
    "record": null,
-   "date": "9th century",
-   "place": "found at Bray, Co. Wicklow, Ireland",
-   "material": "bronze",
-   "unknown": [],
-   "note": "A broad side; front and back are much alike.",
-   "faults": "The clapper is missing; slight damage on one side.",
-   "mark": 4,
+   "date": "1458",
+   "place": "Gandersum, Germany",
+   "material": null,
+   "unknown": [
+    "material"
+   ],
+   "note": "The inscriptions go all round; where they begin is not known.",
+   "faults": "The modelled block under the bell and scraps of the ground on its rim are not the work and are left out. The scan shows the outside only.",
+   "mark": 5,
    "source": null,
    "onDisk": true,
-   "sourceTriangles": 2209348,
+   "sourceTriangles": 753195,
    "files": {
     "far": {
-     "file": "web/pieces/1c03f9b5.far.glb",
-     "triangles": 6000,
-     "bytes": 121480
+     "file": "web/pieces/f76efbfc.far.glb",
+     "triangles": 4998,
+     "bytes": 172404
     },
     "near": {
-     "file": "web/pieces/1c03f9b5.glb",
-     "triangles": 80000,
-     "bytes": 1490248
+     "file": "web/pieces/f76efbfc.glb",
+     "triangles": 143888,
+     "bytes": 3122972
     },
     "full": {
-     "file": "web/pieces/1c03f9b5.full.glb",
-     "triangles": 2209348,
-     "bytes": 15852236
+     "file": "web/pieces/f76efbfc.full.glb",
+     "triangles": 753195,
+     "bytes": 16010240
     }
    },
    "made": {
     "turn": [
      [
       "x",
-      -0.261
-     ],
+      -0.496
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "parts left out"
+    ]
+   }
+  },
+  {
+   "id": "213dd8e3",
+   "model": "213dd8e3988a4d82bee9b8a8bf1a1b62",
+   "title": "Bell of HMS Roebuck",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "east-17",
+   "where": "as placed",
+   "height": 0.32,
+   "width": 0.3283,
+   "depth": 0.3297,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated, the page gives no size: 32 cm, from other bells of destroyers",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "hangs by its crown, or stands on its mouth",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Watt Institution",
+   "holder": "The Watt Institution",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/213dd8e3988a4d82bee9b8a8bf1a1b62",
+   "record": null,
+   "date": "1943",
+   "place": "from the destroyer HMS Roebuck",
+   "material": "brass",
+   "unknown": [],
+   "note": "H.M.S. ROEBUCK 1943 looks to the front.",
+   "faults": "reflections of the room of the scan in the colour of the polished brass",
+   "mark": 4,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 386393,
+   "files": {
+    "far": {
+     "file": "web/pieces/213dd8e3.far.glb",
+     "triangles": 3000,
+     "bytes": 128312
+    },
+    "near": {
+     "file": "web/pieces/213dd8e3.glb",
+     "triangles": 89999,
+     "bytes": 1501128
+    },
+    "full": {
+     "file": "web/pieces/213dd8e3.full.glb",
+     "triangles": 386393,
+     "bytes": 4212244
+    }
+   },
+   "made": {
+    "turn": [
      [
       "y",
-      14.004
-     ],
-     [
-      "z",
-      1.764
+      -90
      ]
     ],
     "scale": 1,
@@ -12862,6 +13879,367 @@
      "lighter",
      "size",
      "turned"
+    ]
+   }
+  },
+  {
+   "id": "a27a3c53",
+   "model": "a27a3c53a6fd4d9ea5b3b2d09a9cbf52",
+   "title": "Hawk bell",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "east-18",
+   "where": "as placed",
+   "height": 0.0161,
+   "width": 0.0171,
+   "depth": 0.0169,
+   "sizeAsStated": null,
+   "sizeFrom": "the file's own scale, in metres: 1.6 cm high, 1.7 cm wide; the page gives no size",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "hangs by its loop",
+   "hold": "The opening of the handle, in metres from the foot and the middle: height 0.013 to 0.015, width from x -0.001 to 0.001; the metal above it reaches 0.016, there from z 0.001 to 0.002. The work bears at the top edge of the opening.",
+   "below": 0,
+   "enlarged": 10,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Florida Public Archaeology Network",
+   "holder": "City of St. Augustine",
+   "number": "FS2019-0872-22",
+   "link": "https://sketchfab.com/3d-models/a27a3c53a6fd4d9ea5b3b2d09a9cbf52",
+   "record": null,
+   "date": null,
+   "place": "excavated in St. Augustine, Florida",
+   "material": "brass",
+   "unknown": [
+    "date"
+   ],
+   "note": "The round end of the slot is below, the loop above.",
+   "faults": null,
+   "mark": 4,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 943476,
+   "files": {
+    "far": {
+     "file": "web/pieces/a27a3c53.far.glb",
+     "triangles": 1500,
+     "bytes": 180876
+    },
+    "near": {
+     "file": "web/pieces/a27a3c53.glb",
+     "triangles": 90910,
+     "bytes": 3749560
+    },
+    "full": {
+     "file": "web/pieces/a27a3c53.full.glb",
+     "triangles": 943476,
+     "bytes": 10977952
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "z",
+      -38
+     ],
+     [
+      "y",
+      180
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "454ea8be",
+   "model": "454ea8be3d084e788ec0295fc636e2b7",
+   "title": "Small bronze bell",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "east-19",
+   "where": "as placed",
+   "height": 0.0489,
+   "width": 0.0268,
+   "depth": 0.0184,
+   "sizeAsStated": null,
+   "sizeFrom": "the file's own numbers, read as millimetres: 4.9 cm high; the page gives no size",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "held at the top; the loop is broken",
+   "hold": null,
+   "below": 0,
+   "enlarged": 4,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Nemuro City Museum of History and Nature",
+   "holder": "Nemuro City Museum of History and Nature",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/454ea8be3d084e788ec0295fc636e2b7",
+   "record": null,
+   "date": "late Okhotsk culture, around the 8th to 9th century",
+   "place": "dwelling No. 4, Bentenjima shell mound, Nemuro, Hokkaido, Japan",
+   "material": "bronze",
+   "unknown": [],
+   "note": "A broad side looks to the front; both are broken.",
+   "faults": "the bell is broken. The tooth that served as its tongue is not in the scan, which is one single piece",
+   "mark": 3,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 2262210,
+   "files": {
+    "far": {
+     "file": "web/pieces/454ea8be.far.glb",
+     "triangles": 1500,
+     "bytes": 160204
+    },
+    "near": {
+     "file": "web/pieces/454ea8be.glb",
+     "triangles": 79994,
+     "bytes": 2084324
+    },
+    "full": {
+     "file": "web/pieces/454ea8be.full.glb",
+     "triangles": 2262210,
+     "bytes": 19421132
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      90
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "9dc61bc9",
+   "model": "1972.102",
+   "title": "Oil ampulla in the form of a dancing bear",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "east-20",
+   "where": "as placed",
+   "height": 0.1635,
+   "width": 0.1116,
+   "depth": 0.1558,
+   "sizeAsStated": "Overall: 14.6 x 10.4 x 9.5 cm (5 3/4 x 4 1/8 x 3 3/4 in.)",
+   "sizeFrom": "the museum's height of 14.6 cm, without the pins; the scan alone gives 14.0 cm. The depth of the scan, 15.6 cm over the paws, does not agree with the 9.5 cm of the page",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "sits; two modern pins under it reach 1.75 cm down and belong inside the base",
+   "hold": null,
+   "below": 0,
+   "enlarged": 3,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the museum's own record",
+   "author": "Cleveland Museum of Art",
+   "holder": "Cleveland Museum of Art",
+   "number": "1972.102",
+   "link": "https://clevelandart.org/art/1972.102",
+   "record": "https://clevelandart.org/art/1972.102",
+   "date": "200s CE",
+   "place": "Italy, Roman",
+   "material": "bronze",
+   "unknown": [],
+   "note": "The breast looks to the front, the head is turned a little.",
+   "faults": "two modern pins under the figure are part of the scan",
+   "mark": 5,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 128278,
+   "files": {
+    "far": {
+     "file": "web/pieces/9dc61bc9.far.glb",
+     "triangles": 5970,
+     "bytes": 294504
+    },
+    "near": {
+     "file": "web/pieces/9dc61bc9.glb",
+     "triangles": 99998,
+     "bytes": 3709816
+    },
+    "full": {
+     "file": "web/pieces/9dc61bc9.full.glb",
+     "triangles": 128278,
+     "bytes": 6269704
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "c86d4e78",
+   "model": "c86d4e782a4240e5af001b0811a946cb",
+   "title": "Bell of PS Orion",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "east-21",
+   "where": "as placed",
+   "height": 0.4057,
+   "width": 0.2748,
+   "depth": 0.2684,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated, the page gives no size: mouth of the bell 20 cm, from a ship's bell of 1853; with bracket and rope 40.6 cm high",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "hangs from its own wall bracket; the flat back of the bracket lies at the back",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Watt Institution",
+   "holder": "The Watt Institution",
+   "number": "1999.102",
+   "link": "https://sketchfab.com/3d-models/c86d4e782a4240e5af001b0811a946cb",
+   "record": null,
+   "date": "mid nineteenth century",
+   "place": "from the wreck of PS Orion, lost near Portpatrick on 18 June 1850",
+   "material": "brass",
+   "unknown": [],
+   "note": "ORION 1847 looks to the front.",
+   "faults": "The modelled board behind the bracket is not the work and is left out.",
+   "mark": 4,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 1470428,
+   "files": {
+    "far": {
+     "file": "web/pieces/c86d4e78.far.glb",
+     "triangles": 4498,
+     "bytes": 189212
+    },
+    "near": {
+     "file": "web/pieces/c86d4e78.glb",
+     "triangles": 99996,
+     "bytes": 1564272
+    },
+    "full": {
+     "file": "web/pieces/c86d4e78.full.glb",
+     "triangles": 1470428,
+     "bytes": 11532068
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      180
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "surface",
+     "parts left out"
+    ]
+   }
+  },
+  {
+   "id": "254a664e",
+   "model": "1986.184",
+   "title": "Vessel ornament of reclining pipes player",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "east-22",
+   "where": "as placed",
+   "height": 0.0565,
+   "width": 0.09,
+   "depth": 0.0326,
+   "sizeAsStated": "Overall: 5.1 cm (2 in.); length 9.0 cm",
+   "sizeFrom": "the museum's length of 9.0 cm",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "lies on its flat underside; one modern pin under it reaches 0.47 cm down and belongs inside the base",
+   "hold": null,
+   "below": 0,
+   "enlarged": 5,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the museum's own record",
+   "author": "Cleveland Museum of Art",
+   "holder": "Cleveland Museum of Art",
+   "number": "1986.184",
+   "link": "https://clevelandart.org/art/1986.184",
+   "record": "https://clevelandart.org/art/1986.184",
+   "date": "probably 400–375 BCE",
+   "place": "Etruscan",
+   "material": "bronze",
+   "unknown": [],
+   "note": "The face and the pipes look to the front, the feet lie on the left.",
+   "faults": "one modern pin under the figure is part of the scan; the tips of the pipes are broken off",
+   "mark": 5,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 65000,
+   "files": {
+    "far": {
+     "file": "web/pieces/254a664e.far.glb",
+     "triangles": 3000,
+     "bytes": 181436
+    },
+    "near": {
+     "file": "web/pieces/254a664e.glb",
+     "triangles": 65000,
+     "bytes": 1989216
+    },
+    "full": {
+     "file": "web/pieces/254a664e.full.glb",
+     "triangles": 65000,
+     "bytes": 2170384
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
     ]
    }
   },
@@ -12929,87 +14307,6 @@
     "notes": [
      "lighter",
      "size"
-    ]
-   }
-  },
-  {
-   "id": "7c66f838",
-   "model": "7c66f8384efe4a9cb8e2aefc76db103a",
-   "title": "Whistle",
-   "titleAsGiven": null,
-   "room": "voice",
-   "spot": "west-19",
-   "where": "as placed",
-   "height": 0.0128,
-   "width": 0.0293,
-   "depth": 0.0154,
-   "sizeAsStated": "length 3 cm, width 1.5 cm",
-   "sizeFrom": "one scale between the two measures: 2.93 cm long, 1.54 cm wide",
-   "sizeNote": null,
-   "sacred": false,
-   "game": true,
-   "weapon": false,
-   "rest": "needs a small holder: it rests only on its ring",
-   "hold": "Lies on the round of its ring at x 0.009, the pipe free in the air to the left: one small rest under the pipe near x -0.01.",
-   "below": 0,
-   "enlarged": 5,
-   "licence": "CC0 1.0",
-   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "the model's own record",
-   "author": "Virtual Museums of Małopolska",
-   "holder": "Museum of Tarnów Land",
-   "number": "MT-E/3510",
-   "link": "https://sketchfab.com/3d-models/7c66f8384efe4a9cb8e2aefc76db103a",
-   "record": "https://muzea.malopolska.pl/en/objects-list/2337",
-   "date": "1998",
-   "place": "Bulgaria",
-   "material": "copper",
-   "unknown": [],
-   "note": "Seen from the side: the pipe to the left, its mouth end at the far left, the ring for the finger to the right.",
-   "faults": null,
-   "mark": null,
-   "source": null,
-   "onDisk": true,
-   "sourceTriangles": 69144,
-   "files": {
-    "far": {
-     "file": "web/pieces/7c66f838.far.glb",
-     "triangles": 5000,
-     "bytes": 116884
-    },
-    "near": {
-     "file": "web/pieces/7c66f838.glb",
-     "triangles": 60000,
-     "bytes": 863424
-    },
-    "full": {
-     "file": "web/pieces/7c66f838.full.glb",
-     "triangles": 69144,
-     "bytes": 1271128
-    }
-   },
-   "made": {
-    "turn": [
-     [
-      "x",
-      0.224
-     ],
-     [
-      "y",
-      -11.337
-     ],
-     [
-      "z",
-      -21.39
-     ]
-    ],
-    "scale": 1,
-    "estimated": null,
-    "normals": null,
-    "notes": [
-     "lighter",
-     "size",
-     "turned"
     ]
    }
   },
@@ -13086,6 +14383,87 @@
      [
       "z",
       5
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "7c66f838",
+   "model": "7c66f8384efe4a9cb8e2aefc76db103a",
+   "title": "Whistle",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "west-19",
+   "where": "as placed",
+   "height": 0.0128,
+   "width": 0.0293,
+   "depth": 0.0154,
+   "sizeAsStated": "length 3 cm, width 1.5 cm",
+   "sizeFrom": "one scale between the two measures: 2.93 cm long, 1.54 cm wide",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "needs a small holder: it rests only on its ring",
+   "hold": "Lies on the round of its ring at x 0.009, the pipe free in the air to the left: one small rest under the pipe near x -0.01.",
+   "below": 0,
+   "enlarged": 5,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Museum of Tarnów Land",
+   "number": "MT-E/3510",
+   "link": "https://sketchfab.com/3d-models/7c66f8384efe4a9cb8e2aefc76db103a",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2337",
+   "date": "1998",
+   "place": "Bulgaria",
+   "material": "copper",
+   "unknown": [],
+   "note": "Seen from the side: the pipe to the left, its mouth end at the far left, the ring for the finger to the right.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 69144,
+   "files": {
+    "far": {
+     "file": "web/pieces/7c66f838.far.glb",
+     "triangles": 5000,
+     "bytes": 116884
+    },
+    "near": {
+     "file": "web/pieces/7c66f838.glb",
+     "triangles": 60000,
+     "bytes": 863424
+    },
+    "full": {
+     "file": "web/pieces/7c66f838.full.glb",
+     "triangles": 69144,
+     "bytes": 1271128
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      0.224
+     ],
+     [
+      "y",
+      -11.337
+     ],
+     [
+      "z",
+      -21.39
      ]
     ],
     "scale": 1,

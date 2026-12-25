@@ -271,10 +271,17 @@ for _side, _q in WORKS.items():
 PINS = {
     ("west", 9): [(-.020, 0, .008, .0016), (.012, 0, .008, .0016)],
     ("west", 19): [(-.007, 0, .005, .0009)],
+    ("east", 19): [(0, -.001, .030, .0013)],  # up into the open mouth
+    ("east", 21): [(-.030, -.143, .392, .008), (.030, -.143, .392, .008)],  # its own bracket leans on two posts
     ("west", 17): [(-.016, -.0072, .030, .0011), (.012, -.0072, .030, .0011), (-.002, .0072, .006, .0011)],
 }
-# Works that hang by a loop of their own: upper edge of its hole and half its thickness, in metres from the work's foot and middle.
-LOOP = {("east", 12): (.618, .012)}
+# Small works that hang from a hook: upper edge of the loop's hole, its x, then z of the post behind, of the hook's end, and radius; in metres of the true piece.
+HOOKS = {("east", 15): (.096, .0015, -.036, .013, .0012), ("east", 18): (.0150, 0, -.0125, .0034, .0004)}
+# How far a work is lifted over its felt because its tongue or its round belly is the lowest, or sunk because modern pins belong into the base; metres of the true piece.
+LIFT = {("east", 15): .012, ("east", 18): .003, ("east", 19): .005, ("east", 21): .015, ("east", 20): -.0175, ("east", 22): -.0047}
+SOCKET = {("east", 13): (.0135, .010)}  # a ring round the foot of a tube: radius, height
+# Works that hang by a loop of their own: upper edge of its hole, half its thickness, z and x of its middle, in metres from the work's foot and middle, after its turn.
+LOOP = {("east", 12): (.618, .012, 0, 0), ("east", 6): (.4775, .027, .006, 0), ("east", 16): (.540, .017, .0115, .009)}
 # Figures that make music: they stand upright on a base of their own under the arch of a horn, never in a mouth.
 FIGURES = {("east", 2), ("east", 13), ("east", 20), ("east", 22)}
 WIDE = {**FLAT, "k": .46}
@@ -292,9 +299,9 @@ SHEAVES = {"east": [
     (108, "outer", -22, False, [(H.crook, (.0, 1.46, .36, 0, 3), WIDE, 17), (H.straight, (-1.24, 1.52, .0, -22, 4), LONG, 15), (H.crook, (1.04, 1.44, .30, 20, 0), FLAT, 14), (H.bearer, (2.30, 3.04, .30), BEAR, 16)]),
     (139, "inner", 60, False, [(H.crook, (.0, 1.46, .34, 2, 3), WIDE, 19), (H.crook, (-1.16, 1.44, .30, -24, 0), FLAT, 18), (H.ram, (1.20, 1.66, .10, 38, 34), RAM, 20), (H.bearer, (2.30, 3.04, .30), BEAR, 22)]),
 ]}
-SEAT = {("east", 3): dict(turn=-62)}  # the inscription of the Roman bell to the front
+SEAT = {("east", 3): dict(turn=-90), ("east", 6): dict(turn=100), ("east", 16): dict(turn=25)}  # the clearest words of the Roman bell to the front; the crowns of the two great bells open to it
 # How strong the lamps of a work are: 1 suits dark bronze, a pale one needs less.
-LIGHT = {("east", 3): .30, ("east", 12): .26, ("east", 7): .8}
+LIGHT = {("east", 3): .30, ("east", 12): .26, ("east", 7): .8, ("east", 14): 1.8}
 # SEAT: stand: turn in degrees, or more that the measured file asks for
 
 
@@ -309,11 +316,21 @@ def put(R, side, no, at, f, times=1):
     """The true work, or its enlargement, with its base at `at` and its front towards f."""
     name, w, h, d, _ = WORKS[side][no]
     q = dict(SEAT.get((side, no), {}))
+    base = np.asarray(at, float)
+    at = base + [0, LIFT.get((side, no), 0) * times, 0]
     R.guests.append(dict(stand=f"voice-{side}-{no}", work=name, at=[float(v) for v in at], size=[w * times, h * times, d * times], turn=math.degrees(math.atan2(f[0], f[2])) + q.pop("turn", 0), scale=times, **q))
     side_ = np.array([f[2], 0, -f[0]])
     for x, z, high, r in PINS.get((side, no), []):
-        o = np.asarray(at) + (side_ * x + np.asarray(f) * z) * times
+        o = base + (side_ * x + np.asarray(f) * z) * times
         R.turned("v-brass", [(r * times, -.004), (r * times, high * times), (1e-9, high * times + .001)], o, 7, dens=.3)
+    if (side, no) in HOOKS:
+        y, x, z0, z1, r = (v * times for v in HOOKS[side, no])
+        up = at[1] - base[1] + y - r
+        way = np.array([(z0, -.003), (z0, up * .5), (z0, up - 5 * r), (z0 + 1.5 * r, up - 1.5 * r), (z0 + 5 * r, up), (z1 - r, up), (z1, up + 1.2 * r)])
+        R.tube("v-brass", base + side_ * x + way[:, :1] * np.asarray(f) + way[:, 1:] * [0, 1, 0], r, 6, dens=.3)
+    if (side, no) in SOCKET:
+        r, high = (v * times for v in SOCKET[side, no])
+        R.turned("v-brass", [(r * 1.35, 0), (r * 1.25, high * .7), (r * 1.05, high), (r * .8, high * .9)], base, 14, dens=.4)
 
 
 def sheaves(R, side):
@@ -370,8 +387,9 @@ def hung(R, G, h, side, no, low=1.46):
     foot = top - [0, k + high, 0]
     for e in (-1, 1):
         if (side, no) in LOOP:  # one cord before the loop, one behind it, both through its hole
-            y, d = LOOP[side, no]
-            way = [top, top - [0, .10, 0] + G.n * .02 * e, foot + [0, high + .01, 0] + G.n * (d + .008) * e, foot + [0, y + .006, 0] + G.n * (d + .005) * e, foot + [0, y - .005, 0]]
+            y, d, z, x = LOOP[side, no]
+            foot_ = foot + G.n * z + np.cross([0, 1, 0], G.n) * x
+            way = [top, top - [0, .10, 0] + G.n * .02 * e, foot_ + [0, high + .01, 0] + G.n * (d + .008) * e, foot_ + [0, y + .006, 0] + G.n * (d + .005) * e, foot_ + [0, y - .005, 0]]
         else:
             way = [top, top - [0, .10, 0] + G.t * .02 * e, top - [0, k - .02, 0] + G.t * apart * e]
         R.tube(G.bright, np.stack(way), .005, 5, dens=.2)
@@ -440,7 +458,7 @@ def gallery(R, west):
     for a in np.linspace(20, 160, 13):  # one long soft sheet of light from the crest of the inner wall
         wide = 3.0 if min(a - A0, A1 - a) < 8 else 4.4  # the first and last end before the hall: a longer plate stands through its wall
         r = float(inner(a)) + .9  # below the vault everywhere, and equally far from the wall: an even light
-        beam(R, pt(r, a, float(vault(r)) - .30), pt(outer(a), a, Y + 3.4), 30 * wide / 4.4, (1.0, .93, .82), (wide, .5), 120)
+        beam(R, pt(r, a, float(vault(r)) - .40), pt(outer(a), a, Y + 2.7), 18 * wide / 4.4, (1.0, .93, .82), (wide, .5), 84)
         beam(R, pt(float(outer(a)) - 2.4, a, float(vault(outer(a) - 2.4)) - 1.3), pt(12.5, a, Y + 4.2), 7, (1, .88, .70), (4.4, 1.8), 140)
 
 
@@ -580,6 +598,10 @@ SHOTS = {
     "hunt": (*close("east", 0, (.10, 1.66, 1.75), (-.06, 1.56, .83)), 52),
     "skin": (pt(outer(61) - 1.75, 61.6, Y + 1.75), pt(outer(60.2) - .8, 60.2, Y + 2.15), 58),
     "roman": (*before("east", 2, .2, 1.62, 1.7, (.08, 1.55)), 58),
+    "hook": (*before("east", 3, .12, 1.60, 1.35, (.02, 1.50)), 44),
+    "crown": (*before("east", 3, -1.9, 1.62, 2.5, (-2.46, 1.78)), 58),
+    "bear": (*before("east", 3, 2.1, 1.60, 1.9, (2.44, 1.35)), 56),
+    "orion": (*before("east", 4, -1.0, 1.60, 1.9, (-1.12, 1.52)), 52),
     "whistle": (*(p * [-1, 1, 1] for p in before("west", 0, .15, 1.60, 1.7, (.02, 1.47))), 52),
     "lyre": (*near_herald(), 56),
     "herald": (pt(15.0, -1, Y + 1.62), pt(22.4, 6.5, Y + 1.85), 78),
