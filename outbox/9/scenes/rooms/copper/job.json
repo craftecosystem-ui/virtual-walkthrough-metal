@@ -1,7 +1,7 @@
 {
  "room": "copper",
  "web": true,
- "samples": 32,
+ "samples": 40,
  "seconds": 200,
  "exposure": 0.6,
  "shots": [
@@ -42,7 +42,7 @@
     9.3
    ],
    "az": 280,
-   "pitch": 14,
+   "pitch": 22,
    "fov": 60
   },
   {
