@@ -189,7 +189,7 @@ jobs:
           sha256sum --check --strict *.sha256
           have=$(gh release view metal-baked --json assets --jq '.assets[].name')
           for z in *.zip; do
-            [[ $z != *-check-open.zip ]] || continue
+            [[ $z != *-check-open* ]] || continue
             if grep -qxF "$z.sha256" <<< "$have"; then echo "$z is there already and stays as it is"; continue; fi
             gh release upload metal-baked "$z" "$z.sha256" --clobber
             echo "kept: $(cat "$z.sha256")" | tee -a "$GITHUB_STEP_SUMMARY"
