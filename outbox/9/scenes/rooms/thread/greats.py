@@ -13,7 +13,7 @@ BODY = {
     NET: np.array([(.44, .30), (.82, .46), (1.12, .86), (1.24, 1.36), (1.17, 1.88), (.92, 2.34), (.55, 2.66), (.26, 2.80)]),
 }
 # windows: half width as an angle, lowest and highest point
-WINDOW = {MOULD: (.80, .98, 2.52), CORE: (.76, .96, 1.98), NET: (.72, .92, 2.02)}
+WINDOW = {MOULD: (.80, .98, 2.52), CORE: (.90, .90, 2.04), NET: (.86, .86, 2.08)}
 CLAY = (1.18, .62, 3.12)                                  # the opening broken into the mould
 
 
@@ -28,8 +28,7 @@ def hole(y, w, rough=0.0, seed=1):
     k = a * np.sqrt(1 - np.abs(t) ** 2.3)
     if rough:
         r = np.random.default_rng(seed)
-        x = np.linspace(-1.05, 1.05, 27)
-        j = [np.interp(t, x, r.uniform(-1, 1, 27)) for _ in range(2)]
+        j = [sum(k_ * np.interp(t, np.linspace(-1.05, 1.05, m), r.uniform(-1, 1, m)) for m, k_ in ((7, .9), (19, .55), (61, .22))) for _ in range(2)]
         return k * (1 + rough * j[0]), k * (1 + rough * j[1])
     return k, k
 
@@ -42,7 +41,7 @@ def heights(p, w, n, fine=0.0):
     return y
 
 
-def skin(b, name, look, out, w=None, n=40, m=64, rough=0.0, seed=1, inside=False, thread=0.0, rows=None, y=None, part=None, scale=1.0, far=None):
+def skin(b, name, look, out, w=None, n=40, m=64, rough=0.0, seed=1, inside=False, thread=0.0, rows=None, y=None, part=None, scale=1.0, span=None):
     """A turned wall round the axis of a great thing, `out` metres outside its body, open at the window. `thread` lays round coils of this pitch on it."""
     c, front, _ = frame(b)
     p = curve([tuple(v) for v in BODY[b]], 8)
@@ -58,16 +57,22 @@ def skin(b, name, look, out, w=None, n=40, m=64, rough=0.0, seed=1, inside=False
         lift = thread * .5 * np.sqrt(np.maximum(1 - (2 * (x - np.floor(x)) - 1) ** 2, 0)) - thread * .25
     g = g + nn * (out + lift)[:, None]
     lo, hi = hole(y, w, rough, seed) if w else (0 * y, 0 * y)
-    t = np.linspace(0, 1, m + 1)[None]
-    a = lo[:, None] + (TAU - lo - hi)[:, None] * t
     face = math.atan2(front[0], -front[2])
-    P = np.stack([c[0] + g[:, :1] * np.sin(a + face), np.repeat(g[:, 1:], m + 1, 1), c[2] - g[:, :1] * np.cos(a + face)], -1)
-    N = normals(P)
-    ref = np.stack([nn[:, :1] * np.sin(a + face), np.repeat(nn[:, 1:], m + 1, 1), -nn[:, :1] * np.cos(a + face)], -1)
-    N = np.where(np.isfinite(N), N, ref) if thread else ref
-    N = N * np.where(np.einsum("ijk,ijk->ij", N, ref) < 0, -1.0, 1.0)[..., None] * (-1 if inside else 1)
-    q.add(part or name, look, P, N, np.stack([a * scale, np.repeat(s[:, None], m + 1, 1)], -1), faces(*P.shape[:2]))
-    return P
+    t = np.linspace(0, 1, m + 1)[None]
+    if span:                                              # only so far round as it can be seen through the opening
+        ways = [lo[:, None] + (span - lo)[:, None] * t, TAU - span + (span - hi)[:, None] * t]
+    else:
+        ways = [lo[:, None] + (TAU - lo - hi)[:, None] * t]
+    ends = []
+    for a in ways:
+        P = np.stack([c[0] + g[:, :1] * np.sin(a + face), np.repeat(g[:, 1:], m + 1, 1), c[2] - g[:, :1] * np.cos(a + face)], -1)
+        ref = np.stack([nn[:, :1] * np.sin(a + face), np.repeat(nn[:, 1:], m + 1, 1), -nn[:, :1] * np.cos(a + face)], -1)
+        N = normals(P) if thread else ref
+        N = np.where(np.isfinite(N), N, ref)
+        N = N * np.where(np.einsum("ijk,ijk->ij", N, ref) < 0, -1.0, 1.0)[..., None] * (-1 if inside else 1)
+        q.add(part or name, look, P, N, np.stack([a * scale, np.repeat(s[:, None], m + 1, 1)], -1), faces(*P.shape[:2]))
+        ends.append(P)
+    return np.concatenate([ends[0][:, :1], ends[-1][:, -1:]], 1)
 
 
 def edge(P, Q, name, look):
@@ -117,16 +122,16 @@ def seat(b, r, h, look="sooty"):
 def mould():
     b, w = MOULD, WINDOW[MOULD]
     seat(b, .86, .40, "clay")
-    P = skin(b, "clay", "clay", .30, CLAY, 56, 84, .13, 3)
-    Q = skin(b, "clay", "clay", .17, CLAY, 56, 84, .13, 3, inside=True, part="under")
+    P = skin(b, "clay", "clay", .30, CLAY, 84, 84, .13, 3)
+    Q = skin(b, "clay", "clay", .17, CLAY, 84, 9, .13, 3, inside=True, part="under", span=1.62)
     edge(P, Q, "clayedge", "clayin")
     G = (CLAY[0] - .10, CLAY[1] + .10, CLAY[2] - .12)     # the first fine coat, green from leaves, breaks nearer to the metal
-    P = skin(b, "coat", "coat", .165, G, 56, 84, .10, 7)
-    Q = skin(b, "coat", "coat", .07, G, 56, 84, .10, 7, inside=True, part="under")
+    P = skin(b, "coat", "coat", .165, G, 84, 12, .10, 7, span=1.62)
+    Q = skin(b, "coat", "coat", .07, G, 84, 9, .10, 7, inside=True, part="under", span=1.62)
     edge(P, Q, "clayedge", "coat")
     pitch = .062
     y = coils(b, pitch, CLAY[1] - .12, CLAY[2] + .12)
-    skin(b, "threads", "bronze", .03, w, m=72, thread=pitch, y=np.sort(np.r_[y, w[1], w[2]]))
+    skin(b, "threads", "bronze", .03, w, m=20, thread=pitch, y=np.sort(np.r_[y, w[1], w[2]]), span=1.45)
     rim(b, w, .045, .046, "rims", "bronze")
     rim(b, w, .030, .030, "rims", "bronze", grow=.080)
     skin(b, "hollow", "soot", -.03, w, 30, 48, inside=True)

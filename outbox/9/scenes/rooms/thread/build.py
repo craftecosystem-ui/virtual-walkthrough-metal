@@ -4,7 +4,7 @@ import sys
 import numpy as np
 
 import greats
-from base import C, CORE, F, H, MOULD, NET, O, SPOTS, UP, XYZ, at, frame, q, ray
+from base import C, CORE, F, H, MOULD, NET, O, PLACE, SPOTS, UP, XYZ, at, frame, q, ray
 from form import WORKS
 from parts import TAU, curve, faces, rail, soft, top, tube, turned, unit, way, works
 from skins import paint
@@ -34,11 +34,13 @@ def one_thread():
     P = np.stack([H.at(x, float(F.factor(x)) * float(F.r(h)) - .05, h) for x, h in zip(a, y)])
     tube(q, "thread", "bronze", P, .055, 8, up=UP)
     c = frame(MOULD)[0]
-    e = P[-1]
-    L = way([e, e * .55 + (c + UP * (y1 + .2)) * .45, c + UP * (y1 - .5), c + UP * (y1 - 2.5), c + UP * 4.2], 14)
-    n = len(L)
-    tube(q, "thread", "bronze", L[:15], np.linspace(.055, .045, 15), 8)
-    tube(q, "stream", "hot", L[14:], np.linspace(.045, .026, n - 14), 8)
+    e = P[-1] - c                                         # inwards under the crown in the same turn, then straight down
+    k = np.linspace(0, 1, 60)[1:]
+    r, f, h = math.hypot(e[0], e[2]) * (1 - k) ** 1.3, math.atan2(e[0], -e[2]) + TAU * .7 * k, y1 + .25 * np.sin(k * math.pi) - .3 * k ** 6
+    L = np.concatenate([P[-1:], np.stack([c[0] + r * np.sin(f), h, c[2] - r * np.cos(f)], -1)])
+    tube(q, "thread", "bronze", L, .055, 8, up=UP)
+    v = np.linspace(L[-1][1], 4.2, 12)
+    tube(q, "stream", "hot", np.stack([0 * v + c[0], v, 0 * v + c[2]], -1), np.linspace(.050, .022, 12), 8)
     # on the floor: from the wall round past both doors to the mould
     w = np.linspace(0, 1, 260)
     r = 9.4 - 7.2 * w ** 1.6
@@ -64,9 +66,9 @@ def saucers():
         top(q, "felt", "felt", r - .02, 0, p, n=40)
         tube(q, "holder", "body", way([p - UP * .045, p - UP * .30 - frame(b)[1] * .06, at(b, u * .7, w - .45, y - .55)], 6), .024, 8)
         aim = p + UP * k["height"] * .5
-        lamp = at(b, u * .6 + (.35 if n % 2 else -.35), 1.15, {MOULD: 2.65, CORE: 2.05, NET: 2.10}[b] + .30)
+        lamp = at(b, u * .8 + (.30 if u <= 0 else -.30), *{MOULD: (.98, 2.42), CORE: (.88, 1.92), NET: (.88, 1.96)}[b])   # hidden behind the upper edge of the window
         d = float(np.linalg.norm(aim - lamp))
-        H.light("work", "SPOT", lamp, 60 * d * d, WARM, size=.03, to=aim, wide=16, blend=.9)
+        H.light("work", "SPOT", lamp, 150 * d * d, WARM, size=.03, to=aim, wide=26, blend=.9)
 
 
 def light():
@@ -75,7 +77,7 @@ def light():
     for i in range(n):
         a = (i + .5) * TAU / n
         H.light("foot", "AREA", H.at(a, 10.3, .02), 1.0, (1, .66, .38), size=(TAU * 10.3 / n, .12), to=H.at(a, 11.2, 3.4), spread=140)
-    rail(q, F, O, F.floor_r - .16, "body", "bronze", "body", 1.6, posts_n=10)
+    rail(q, F, O, F.floor_r - .16, "wall", "body", "body", 1.6, posts_n=10)
     c = frame(MOULD)[0]
     H.light("melt", "POINT", c + UP * 4.45, 160, (1, .52, .20), size=.25)
     for b, k, h in ((MOULD, 900, 5.6), (CORE, 420, 4.6), (NET, 420, 4.6)):
@@ -103,7 +105,7 @@ if __name__ == "__main__":
     light()
     tops = {n: float(p[1]) for n, p in XYZ.items()}
     shown = works(F, tops)
-    face = {n: 180 - {MOULD: 157.5, CORE: 176.0, NET: 138.0}[SPOTS[n][0]] for n in SPOTS}
+    face = {n: 180 - PLACE[SPOTS[n][0]][2] for n in SPOTS}
     for w in shown:
         w["turn"] = face[w["spot"]]
     near = [("wall", .006), ("thread", .003), ("threads", .002), ("wax", .002), ("net", .002)]

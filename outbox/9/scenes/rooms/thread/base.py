@@ -9,7 +9,7 @@ F, O, q, C = H.F, H.O, H.q, H.C
 UP = np.array([0, 1.0, 0])
 # the three great things by their bearing from the middle; the doors lie at 114 and 201
 CORE, MOULD, NET = "core", "mould", "net"
-PLACE = {MOULD: (337.5, .55, 157.5), CORE: (60.0, 6.1, 176.0), NET: (255.0, 6.1, 138.0)}   # bearing, metres from the middle, the way its window looks
+PLACE = {MOULD: (337.5, .55, 143.0), CORE: (46.0, 6.2, 160.0), NET: (268.0, 6.2, 132.0)}   # bearing, metres from the middle, the way its window looks
 
 
 def ray(a):
