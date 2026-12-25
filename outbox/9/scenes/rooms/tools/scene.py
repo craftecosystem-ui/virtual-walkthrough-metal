@@ -186,6 +186,8 @@ class Nodes:
 def simple(kind):
     n = Nodes(kind)
     uv = n.uv()
+    if kind == "corewash":
+        return n.glow((1, .74, .46), ARG.get("coreLight", 18))
     if kind == "farglow":
         return n.glow((1, .66, .34), 14.0)
     if kind == "farflame":
