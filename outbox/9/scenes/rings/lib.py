@@ -300,6 +300,20 @@ class Ring:
         web.glb(r.dir / "far.glb", {s: (s, *web.order(web.weld(v))) for s, v in sorted(got.items())})
         print(f"  far.glb: {sum(tally.values()):,} triangles, {(r.dir / 'far.glb').stat().st_size / 1e6:.2f} MB, " + ", ".join(f"{a} {b:,}" for a, b in sorted(tally.items(), key=lambda q: -q[1])[:12]))
 
+    def plain(self):
+        """Simple stand-ins of true size, by works.json: the works proposed for the stands."""
+        out = []
+        for q in stands(self.me):
+            m = math.atan2(q["x"], -q["z"])
+            b = json.loads((HERE / "works.json").read_text(encoding="utf-8"))[self.me].get(q["id"], [])
+            gap = .03 if b and max(v[0] for v in b) < .1 else .06
+            u = -(sum(v[0] for v in b) + gap * (len(b) - 1)) / 2
+            for i, v in enumerate(b):
+                k = u + v[0] / 2
+                u += v[0] + gap
+                out.append(dict(id=f"plain-{q['id']}-{i + 1}", x=q["x"] + k * math.cos(m), y=self.tops[q["id"]]["top"], z=q["z"] + k * math.sin(m), size=v, turn=-math.degrees(m)))
+        return out
+
     def finish(self, hull, captures, works=()):
         r, me, Y = self.room, self.me, self.Y
         r.rows = [(m, sk, c, P + [0, Y, 0], *rest) for m, sk, c, P, *rest in r.rows]

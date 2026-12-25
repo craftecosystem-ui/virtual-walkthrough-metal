@@ -234,14 +234,7 @@ class Field(Ring):
         hull = {"axis": [0, 0], "profile": [[25.4, 0], [25.4, 3.2], [22.4, 6.6], [18.4, 8.1], [11.4, 3.1]]}
         Y = self.Y
         caps = [{"file": f"cap-{i + 1}.npy", "at": at} for i, at in enumerate(([17.6, Y + 1.9, 1.9], [-17.6, Y + 1.9, 1.9], [0, Y + 1.9, -17.5]))]
-        # stand-ins that lie: long and low, along the ring
-        rng = np.random.default_rng(5)
-        works = []
-        for q in stands(ID):
-            big = q["r"] > .45
-            size = [rng.uniform(.60, .92), .07, .12] if big else [.22, .24, .24]
-            works.append(dict(id=f"plain-{q['id']}", x=q["x"], y=self.tops[q["id"]]["top"], z=q["z"], size=size, turn=-math.degrees(math.atan2(q["x"], -q["z"])) + rng.uniform(-14, 14)))
-        return self.finish(hull, caps, works)
+        return self.finish(hull, caps, self.plain())
 
 
 def build():

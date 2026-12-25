@@ -420,9 +420,7 @@ class Market(Ring):
         hull = {"axis": [0, 0], "profile": [[21.8, 0], [21.8, 4.4], [11.9, 4.5]]}
         Y = self.Y
         caps = [{"file": f"cap-{i + 1}.npy", "at": at} for i, at in enumerate(([17.0, Y + 1.8, 0], [-17.0, Y + 1.8, 0], [0, Y + 1.8, -16.4]))]
-        rng = np.random.default_rng(3)
-        works = [dict(id=f"plain-{q['id']}", x=q["x"], y=self.tops[q["id"]]["top"], z=q["z"], size=[(k := rng.uniform(.10, .30)), k * rng.uniform(.7, 1.6), k], turn=0) for q in stands(ID)]
-        return self.finish(hull, caps, works)
+        return self.finish(hull, caps, self.plain())
 
 
 def build():

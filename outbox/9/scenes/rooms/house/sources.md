@@ -2,5 +2,5 @@
 
 - The walls, lamps, pots and fittings are designed for this museum. They copy no named place and no named maker.
 - Motifs and joints come from the shaft in this repository, `scenes/shaft/`.
-- Works proposed for the stands: `scenes/rings/proposals.md`. Titles, dates, places, sizes, licences and links there are the words of `catalogue/catalogue.json`. Each page is still to be opened once more before a work is hung.
+- Works proposed for the stands: `scenes/rings/proposals.md`, with the page of each. On 2026-12-25 each work's record was read at its source: licence, whether it can be had, size and origin. What did not hold is named there and left out.
 - No picture from outside is used. Every skin is drawn by `scenes/rings/skins.py`.

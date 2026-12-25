@@ -364,12 +364,7 @@ class House(Ring):
         hull = {"axis": [0, 0], "profile": [[21.8, 0], [21.6, 3.6], [18.6, 5.7], [15, 5.9], [11.3, 4.25]]}
         Y = self.Y
         caps = [{"file": f"cap-{i + 1}.npy", "at": at} for i, at in enumerate(([15.8, Y + 1.9, 0], [-15.8, Y + 1.9, 0], [0, Y + 1.9, -16.4]))]
-        rng = np.random.default_rng(12)
-        works = []
-        for s in stands(ID):
-            k = rng.uniform(.26, .52) if s["r"] > .45 else rng.uniform(.14, .30)
-            works.append(dict(id=f"plain-{s['id']}", x=s["x"], y=self.tops[s["id"]]["top"], z=s["z"], size=[k, k * rng.uniform(.6, 1.5), k], turn=0))
-        return self.finish(hull, caps, works)
+        return self.finish(hull, caps, self.plain())
 
 
 def build():
