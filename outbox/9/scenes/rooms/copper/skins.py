@@ -109,6 +109,7 @@ def sheet(a, s, r, m, f):
         c = mix(c, mix(V(.965, .66, .55), V(.93, .60, .485), f[..., 1]), lip)
         c = mix(c, DARK, edge * lip * .45)
         rough = rough + (.13 + .03 * f[..., 0] + .10 * edge - rough) * lip
+        rough = rough * (1 + .25 * (1 - smooth(.14, .19, s)))
         sa, sb = sa + (la - sa) * lip, sb + (lb - sb) * lip
     crust = np.zeros(s.shape, np.float32)
     for at, half in GROOVES:
