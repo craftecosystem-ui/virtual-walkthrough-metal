@@ -52,11 +52,11 @@ def ripple(a, y):
 
 def sheet_east(R):
     f = lambda u, v: (lambda y: pt(outer(u), u, y) + OUT_N(u) * ripple(u, y)[..., None])(Y + .5 + (vault(outer(u)) + .30 - Y - .5) * v)
-    n = 136
+    n = 96
     cut = a_of(np.linspace(s_of(A0 - .3), s_of(A1 + .3), n + 1))
     for i in range(4):
         k = slice(i * n // 4, (i + 1) * n // 4 + 1)
-        R.surface("v-wall", f, cut[k], np.linspace(0, 1, 7), lambda P: -P * [1, 0, 1], shift=(s_of(cut[k][0]), 0))
+        R.surface("v-wall", f, cut[k], np.linspace(0, 1, 5), lambda P: -P * [1, 0, 1], shift=(s_of(cut[k][0]), 0))
 
 
 def moulding(R, r, sign, y, prof, skin, n, tile=None, a0=A0 - .1, a1=A1 + .1, dens=.9):
@@ -113,8 +113,8 @@ def beaten(R, p, n, k, face, blow=.33, deep=.011):
 
     t = unit(np.cross([0, 1, 0], n))
     u = np.array([0, 1, 0]) - n * n[1]
-    r = np.r_[q[q[:, 0] < .62, 0], np.arange(.66, k * .94, .098), k * .95, k * .965]
-    g = np.linspace(0, TAU, 113)
+    r = np.r_[q[q[:, 0] < .62, 0], np.arange(.66, k * .94, .112), k * .95, k * .965]
+    g = np.linspace(0, TAU, 101)
     x, y = r[:, None] * np.sin(g), r[:, None] * np.cos(g)
     e = .004
     dx, dy = (high(x + e, y) - high(x - e, y)) / 2 / e, (high(x, y + e) - high(x, y - e)) / 2 / e
@@ -132,7 +132,7 @@ def gong(R, c):
     beaten(R, p, n, k, soften(face, .04, 2))
     R.turned("v-gong", soften([(k - .02, -.28), (k + .02, -.08, .04), (k, .0, .03), (k * .965, .030)], .02, 2), p, 64, axis=n, dens=1.2)
     for v, w, z in ((.945, .050, .024), (.63, .042, .041), (.33, .036, .067)):  # rings beaten up from behind and polished
-        R.turned("v-horn", [(k * v + w * math.cos(g), z - .010 + w * .8 * math.sin(g)) for g in np.linspace(0, np.pi, 4)], p, 64, axis=n, dens=.6)
+        R.turned("v-horn", [(k * v + w * math.cos(g), z - .010 + w * .8 * math.sin(g)) for g in np.linspace(0, np.pi, 4)], p, 56, axis=n, dens=.6)
     R.turned("v-bronze", soften([(k - .03, -.28), (k * .5, -.22), (1e-9, -.14)], .02, 3), p, 28, axis=n, dens=.3, inside=True)
     t = unit(np.cross([0, 1, 0], n))
     for s in (-1, 1):
@@ -258,18 +258,19 @@ LONG = dict(k=.50, long=.78, shape=1.15, r1=.070)  # the straight trumpet
 FLAT = dict(k=.40, long=.24, shape=.70, r1=.052, joints=(.30, .55, .80))  # the crooked horn with its flat bell
 RAM = dict(k=.36, long=.46, shape=1.0, r1=.098, r0=.026, dark=.23, joints=(.16, .60), bend=.25, sides=11)  # wound and thick
 HIGH = dict(k=.25, long=.50, r1=.046, shape=.95, garland=.055, sing=True)
-BEAR = dict(k=.24, long=.42, r1=.066, shape=.95, garland=.05, sing=True)
+BEAR = dict(sides=7, bend=.42, k=.24, long=.42, r1=.066, shape=.95, garland=.05, sing=True)
 # The works: number of the stand: name, width, height and depth in metres, how many times the larger one behind is enlarged.
 WORKS = {
-    "east": {1: ("84c1d028", .056, .055, .056, 5), 2: ("88d8a0c1", .44, .772, .30, 1), 3: ("21a87af8", .142, .115, .142, 1), 7: ("1c03f9b5", .187, .294, .158, 1), 13: ("7e2a3e1e", .202, .300, .269, 1)},
-    "west": {9: ("3c0f4b92", .067, .018, .018, 4), 17: ("9adc7405", .058, .044, .011, 4.5), 19: ("7c66f838", .0295, .0155, .0155, 8), 21: ("8c621ade", .123, .046, .140, 1)},
+    "east": {1: ("84c1d028", .056, .055, .056, 5), 3: ("21a87af8", .142, .115, .142, 1), 7: ("1c03f9b5", .187, .294, .158, 1), 12: ("88d8a0c1", .394, .771, .226, 1)},
+    "west": {9: ("3c0f4b92", .067, .018, .018, 4), 17: ("9adc7405", .058, .044, .011, 4.5), 19: ("7c66f838", .0295, .0155, .0155, 8), 21: ("8c621ade", .181, .215, .189, 1)},
     "herald": {"north": ("5d1a9309", .092, .052, .028, 3)},
 }
-# Asked for, their files not there yet: the holders are drawn from a size estimated from works of the same kind.
+# Chosen, their files not there yet: the holders are drawn from the size measured or estimated so far.
 HOPED = {
-    "east": {4: ("zen18946620", .13, .20, .11, 1), 5: ("zen18949370", .08, .12, .07, 1), 8: ("b44d77d2", .223, .381, .212, 1), 9: ("29e48564", .154, .186, .072, 1), 10: ("b2b009d7", .133, .150, .101, 1), 11: ("db1b5faa", .234, .235, .234, 1), 14: ("zen18949350", .132, .172, .132, 1),
-             15: ("e264b354", .06, .10, .05, 1), 17: ("213dd8e3", .32, .32, .32, 1), 18: ("a27a3c53", .017, .020, .017, 8), 19: ("454ea8be", .027, .050, .018, 4), 20: ("f76efbfc", .55, .55, .55, 1), 21: ("c86d4e78", .27, .43, .28, 1), 22: ("e2668556", .49, .50, .49, 1)},
-    "west": {2: ("a29553ec", .36, .20, .15, 1), 5: ("a9c57b3b", .34, .14, .12, 1), 10: ("e5017ef3", .32, .32, .32, 1), 13: ("e4f8a843", .080, .025, .025, 3), 14: ("48ced6a3", .25, .25, .25, 1), 18: ("zen18949582", .10, .13, .08, 1)},
+    "east": {2: ("00263509", .28, .49, .16, 1), 4: ("zen18946620", .13, .20, .11, 1), 5: ("zen18949370", .08, .12, .07, 1), 6: ("e2668556", .49, .50, .49, 1), 8: ("b44d77d2", .223, .381, .212, 1), 9: ("29e48564", .154, .186, .072, 1), 10: ("b2b009d7", .133, .150, .101, 1),
+             11: ("db1b5faa", .234, .235, .234, 1), 13: ("34d0cda5", .08, .15, .05, 3), 14: ("zen18949350", .132, .172, .132, 1), 15: ("e264b354", .06, .10, .05, 1), 16: ("f76efbfc", .55, .55, .55, 1), 17: ("213dd8e3", .32, .32, .32, 1),
+             18: ("a27a3c53", .017, .020, .017, 8), 19: ("454ea8be", .027, .050, .018, 4), 20: ("9dc61bc9", .104, .146, .095, 3), 21: ("c86d4e78", .27, .43, .28, 1), 22: ("254a664e", .092, .051, .030, 5)},
+    "west": {1: ("48ced6a3", .25, .25, .25, 1), 2: ("a29553ec", .36, .20, .15, 1), 5: ("a9c57b3b", .34, .14, .12, 1), 10: ("7e2a3e1e", .202, .300, .269, 1), 13: ("e4f8a843", .080, .025, .025, 3), 14: ("zen18949582", .10, .13, .08, 1), 18: ("e5017ef3", .32, .32, .32, 1)},
 }
 for _side, _q in HOPED.items():
     WORKS[_side] |= _q
@@ -286,17 +287,16 @@ PINS = {
     ("west", 17): [(-.016, -.0072, .030, .0011), (.012, -.0072, .030, .0011), (-.002, .0072, .006, .0011)],
 }
 # Works that hang by a loop of their own: upper edge of its hole and half its thickness, in metres from the work's foot and middle.
-LOOP = {("east", 2): (.618, .012)}
+LOOP = {("east", 12): (.618, .012)}
 # Figures that make music: they stand upright on a base of their own under the arch of a horn, never in a mouth.
-FIGURES = set()
+FIGURES = {("east", 2), ("east", 13), ("east", 20), ("east", 22)}
 WIDE = {**FLAT, "k": .46}
 # bearing, wall, turned (degrees), mirrored, horns: kind, place of the mouth, bell, number of the stand. A mouth whose stand has no work stays dark and only sings.
-# The mouths that have no work look up or away.
 SHEAVES = {"east": [
-    (41, "inner", -60, True, [(H.straight, (-.02, 1.55, .10, -4, 5), LONG, 7), (H.crook, (-1.10, 1.44, .30, -24, 0), FLAT, 4), (H.ram, (1.08, 1.62, .10, 12, 0), RAM, 5), (H.sigh, (-.42, 2.80, .22), HIGH, 6), (H.bearer, (2.36, 3.04, .30, .42), BEAR, 2)]),
-    (72, "outer", 22, True, [(H.ram, (.0, 1.60, .30, 0, 4), RAM, 8), (H.straight, (-1.24, 1.52, .0, -22, 4), LONG, 9), (H.crook, (1.02, 1.44, .30, 20, 0), FLAT, 10), (H.sigh, (-.52, 2.84, .2), HIGH, 12), (H.bearer, (2.36, 3.04, .30, .42), BEAR, 13)]),
-    (90, "inner", 0, False, [(H.ram, (.10, 1.60, .30, 0, 4), RAM, 3), (H.straight, (-1.24, 1.52, .0, -22, 4), LONG, 11), (H.crook, (1.16, 1.44, .30, 24, 0), FLAT, 14), (H.sigh, (.62, 2.80, .20), HIGH, 16)]),
-    (108, "outer", -22, False, [(H.ram, (.0, 1.60, .30, 0, 4), RAM, 15), (H.straight, (-1.24, 1.52, .0, -22, 4), LONG, 17), (H.crook, (1.02, 1.44, .30, 20, 0), FLAT, 18), (H.bearer, (2.44, 3.10, .30, .42), {**BEAR, "r1": .085}, 20)]),
+    (41, "inner", -60, True, [(H.straight, (-.02, 1.55, .10, -4, 5), LONG, 7), (H.crook, (-1.10, 1.44, .30, -24, 0), FLAT, 4), (H.ram, (1.08, 1.62, .10, 12, 0), RAM, 5), (H.bearer, (2.36, 3.04, .30, .42), BEAR, 2)]),
+    (72, "outer", 22, True, [(H.ram, (.0, 1.60, .30, 0, 4), RAM, 8), (H.straight, (-1.24, 1.52, .0, -22, 4), LONG, 9), (H.crook, (1.02, 1.44, .30, 20, 0), FLAT, 10), (H.bearer, (-2.46, 3.14, .30, .30), BEAR, 12), (H.bearer, (2.36, 3.04, .30, .42), BEAR, 13)]),
+    (90, "inner", 0, False, [(H.ram, (.10, 1.60, .30, 0, 4), RAM, 3), (H.straight, (-1.24, 1.52, .0, -22, 4), LONG, 11), (H.crook, (1.16, 1.44, .30, 24, 0), FLAT, 14), (H.bearer, (2.36, 3.04, .30, .42), {**BEAR, "r1": .085}, 16)]),
+    (108, "outer", -22, False, [(H.ram, (.0, 1.60, .30, 0, 4), RAM, 15), (H.straight, (-1.24, 1.52, .0, -22, 4), LONG, 17), (H.crook, (1.02, 1.44, .30, 20, 0), FLAT, 18), (H.bearer, (-2.46, 3.14, .30, .30), {**BEAR, "r1": .085}, 6), (H.bearer, (2.44, 3.10, .30, .42), BEAR, 20)]),
     (139, "inner", 60, False, [(H.crook, (-.02, 1.46, .30, 4, 3), WIDE, 1), (H.straight, (-1.16, 1.52, .0, -20, 4), LONG, 21), (H.ram, (1.08, 1.62, .10, 12, 0), RAM, 19), (H.bearer, (2.36, 3.04, .30, .42), BEAR, 22)]),
 ], "west": [
     (41, "inner", -60, True, [(H.crook, (.02, 1.46, .34, -2, 3), WIDE, 9), (H.straight, (-1.22, 1.52, .0, -20, 4), LONG, 2), (H.ram, (1.20, 1.66, .10, 38, 34), RAM, 1), (H.sigh, (-.62, 2.74, .22), HIGH, 3), (H.bearer, (2.30, 3.04, .30), BEAR, 4)]),
@@ -307,7 +307,7 @@ SHEAVES = {"east": [
 ]}
 SEAT = {("east", 3): dict(turn=-38)}  # the inscription of the Roman bell to the front
 # How strong the lamps of a work are: 1 suits dark bronze, a pale one needs less.
-LIGHT = {("east", 3): .30, ("east", 2): .38, ("east", 7): .8}
+LIGHT = {("east", 3): .30, ("east", 12): .38, ("east", 7): .8}
 # SEAT: stand: turn in degrees, or more that the measured file asks for
 
 
@@ -334,7 +334,7 @@ def sheaves(R, side):
         G, plan = group(R, side, i)
         fill(R, G, plan, side, i)
         o = G.at([.0, .0, .25])
-        g = np.linspace(0, TAU, 45)
+        g = np.linspace(0, TAU, 33)
         inlay(R, o + 1.95 * (np.cos(g)[:, None] * G.t * 1.12 + np.sin(g)[:, None] * G.n * .62), unit(np.cos(g)[:, None] * G.t + np.sin(g)[:, None] * G.n), .018)
 
 
@@ -394,22 +394,28 @@ def hung(R, G, h, side, no, low=1.46):
 
 
 def based(R, G, h, side, no, eye=1.50):
-    """A quiet round base under the highest point of the bend; the middle of the figure comes to the height of the eyes, but the base is never lower than a table."""
-    _, wide, high, deep, _ = WORKS[side][no]
+    """A quiet round base under the highest point of the bend; the middle of the figure comes to the height of the eyes, but the base is never lower than a table.
+    A small one stands in true size before its enlargement."""
+    _, wide, high, deep, times = WORKS[side][no]
     L = G.at(h["line"])
     top = L[int(np.argmax(L[:, 1]))]
-    r = max(.17, math.hypot(wide, deep) / 2 + .045)
-    y = float(np.clip(eye - high * .5, .72, 1.12))
+    w, t, d = wide * times, high * times, deep * times
+    r = max(.17, math.hypot(w, d) / 2 + .045) + (.05 if times > 1 else 0)
+    y = float(np.clip(eye - t * .5, .72, 1.18))
     p = np.array([top[0], Y, top[2]])
-    R.turned("v-bronze", soften([(r + .06, -.01), (r + .06, .05, .015), (r + .01, .075, .01), (r - .02, .11, .03), (r - .02, y - .10, .03), (r + .005, y - .05, .012), (r + .005, y - .004, .006), (r - .012, y)], .02, 2), p, 40, dens=1.2)
+    R.turned("v-bronze", soften([(r + .06, -.01), (r + .06, .05, .015), (r + .01, .075, .01), (r - .02, .11, .03), (r - .02, y - .10, .03), (r + .005, y - .05, .012), (r + .005, y - .004, .006), (r - .012, y)], .02, 2), p, 32, dens=1.2)
     for v in (.082, y - .060):
-        R.turned("v-brass", half(r + .004, .008, 3), p + [0, v, 0], 40, dens=.4)
+        R.turned("v-brass", half(r + .004, .008, 3), p + [0, v, 0], 32, dens=.4)
     R.turned("v-felt", [(r - .012, y), (1e-9, y + .001)], p, 32, dens=H.FELT)
-    put(R, side, no, p + [0, y + .002, 0], G.n)
-    q = p + [0, y + high * .55, 0]
+    back = r * .30 if times > 1 else 0
+    put(R, side, no, p + [0, y + .002, 0] - G.n * back, G.n, times)
+    if times > 1:
+        put(R, side, no, p + [0, y + .002, 0] + G.n * (r - .035 - deep / 2), G.n)
+    q = p + [0, y + t * .55, 0]
     s = np.cross([0, 1, 0], G.n)
-    beam(R, q + G.n * 1.35 + s * .55 + [0, 1.25, 0], q, 20, (1, .92, .80), (.05, .05), 40)
-    beam(R, q + G.n * 1.0 - s * 1.3 + [0, .5, 0], q, 6, (1, .86, .70), (.12, .12), 40)
+    k = LIGHT.get((side, no), 1)
+    beam(R, q + G.n * 1.35 + s * .55 + [0, 1.25, 0], q, 20 * k, (1, .92, .80), (.05, .05), 40)
+    beam(R, q + G.n * 1.0 - s * 1.3 + [0, .5, 0], q, 6 * k, (1, .86, .70), (.12, .12), 40)
     return q
 
 
@@ -570,7 +576,8 @@ SHOTS = {
     "breath": (pt(19.2, 27, Y + 1.62) * [-1, 1, 1], pt(outer(17), 17.5, Y + 2.3) * [-1, 1, 1], 76),
     "great": (pt(19.6, 63.5, Y + 1.62) * [-1, 1, 1], pt(outer(59.4), 59.2, Y + 3.0) * [-1, 1, 1], 84),
     "west-group": (*(p * [-1, 1, 1] for p in before("west", 0, .35, 1.62, 4.6, (.1, 1.85))), 62),
-    "dotaku": (*before("east", 0, 1.5, 1.62, 2.6, (1.75, 1.85)), 60),
+    "dotaku": (*before("east", 1, -1.5, 1.62, 2.9, (-1.75, 1.85)), 60),
+    "krishna": (*before("east", 0, 1.5, 1.62, 1.9, (1.95, 1.5)), 56),
     "rim": (*close("east", 2, (.42, 1.80, 1.30), (.36, 1.80, .70)), 58),
     "bell": (*close("east", 2, (.30, 1.62, 1.50), (.08, 1.50, .80)), 50),
     "tube": (*close("east", 0, (1.75, 1.35, 1.10), (1.30, 1.10, .20)), 58),
