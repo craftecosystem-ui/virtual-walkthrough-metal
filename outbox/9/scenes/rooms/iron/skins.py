@@ -309,8 +309,11 @@ def sheets(t, z):
     tile("worn", 1024, 1.0, worn)
 
     def plate(A, big, mid, fine, dust):
-        old = np.clip(.45 + .22 * mid + .14 * fine, 0, 1)
-        return mix(V(.44, .45, .465), V(.235, .243, .258), old), .47 + .12 * old + .015 * dust, .9, .00012 * fine, A.slope("rub", .5, .8) + A.slope("beat", 1.0, .35)
+        """Dark forge scale, rubbed to bare iron only in patches: a pale sheet would look like stone."""
+        bare = smooth(.5, 1.9, .7 * mid + .6 * fine + .3 * big)
+        c = mix(V(.105, .115, .135), V(.175, .185, .205), np.clip(.5 + .24 * mid + .12 * fine, 0, 1))
+        c = mix(c, V(.36, .37, .385), bare * .55)
+        return c, .50 - .12 * bare + .02 * dust, np.clip(.75 + .2 * bare, 0, 1), -.0005 * bare + .00018 * fine, A.slope("rub", .5, .9) + A.slope("beat", 1.0, .55)
 
     tile("plate", 1024, 1.0, plate)
 

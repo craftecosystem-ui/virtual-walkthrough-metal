@@ -3,7 +3,7 @@ import math
 import numpy as np
 
 import layout as Y
-from form import BELLS, WORKS
+from form import WORKS
 from hall import Hall
 from parts import (TAU, arm, ball, below, box, bracket, curve, faces, high, loft, normals, rail, soft, square, top, torus, tube, turned, unit, works)
 from solid import Outline
@@ -195,7 +195,7 @@ def spout(p, n, aim, r, tall, flare=2.0, sides=7, shallow=False, dim=0):
     heads["n"] += 1
     L0 = np.array([CELL * (k % 40 + .5), CELL * (k // 40 + .5)])
     polar = lambda rr: np.stack([np.cos(a), np.sin(a)], 1) * rr + L0
-    out = np.stack([ring(r * flare, -.03), ring(r * (1 + (flare - 1) * .38), tall * .45), ring(r * 1.16, tall)])
+    out = np.stack([ring(r * flare, -.03), ring(r * (1 + (flare - 1) * .30), tall * .42), ring(r * 1.16, tall)])
     q.add("holes", "scale", out, H_normals(out, d), np.stack([np.stack([arc(r * 1.3), np.full(sides + 1, v)], 1) for v in np.r_[0, np.cumsum(np.linalg.norm(np.diff(out[:, 0], axis=0), axis=1))]]), faces(3, sides + 1), L=np.stack([polar(v) for v in (.050, .044, .038)]), chart="heads")
     rim = np.stack([out[2], ring(r, tall)])
     q.add("holes", "worn", rim, np.broadcast_to(z, rim.shape), np.stack([np.stack([arc(r * 1.1), np.full(sides + 1, v)], 1) for v in (0, r * .16)]), faces(2, sides + 1), L=np.stack([polar(.038), polar(.033)]), chart="heads")
@@ -232,7 +232,7 @@ def rivets():
         P, N = on(a, r["s"], d)
         if r["hole"]:
             v = Y.rng(47, n[0]).random(2)
-            spout(P, N, unit(spot - P), .028 + .011 * v[0], .145, 2.1, dim=int(np.searchsorted((.22, .55, .82), v[1])))
+            spout(P, N, unit(spot - P), .028 + .011 * v[0], .105, 2.5, dim=int(np.searchsorted((.22, .55, .82), v[1])))
             n[0] += 1
         elif c <= 1 and not r.get("up"):
             head(P, N, r["r"], r["turn"], r["lean"], "rivet")
@@ -533,26 +533,6 @@ def ring():
         tube(q, "ring", "bar", np.array([c + f * .10, c + f * RING[0]]), .014, 7)
 
 
-def rest(w):
-    """Of two bodies in one scan one may end higher than the other: it gets a small iron plate of just that height."""
-    d = BELLS / "works" / w["id"]
-    if not (d / "info.json").exists():
-        return
-    P = np.concatenate([np.fromfile(f, np.float32).reshape(-1, 3) for f in sorted(d.glob("*.P"))]).astype(float)
-    t = math.radians(w["turn"])
-    for e in (-1, 1):
-        half = P[P[:, 0] * e > .02]
-        low = half[:, 1].min()
-        foot = half[half[:, 1] < low + .012]
-        a, b = foot.min(0), foot.max(0)
-        print("foot of", w["id"], e, "at", round(float(low), 4), "from", a.round(3).tolist(), "to", b.round(3).tolist())
-        if .003 < low < .06:
-            m, x, z = (a + b) / 2, np.array([math.cos(t), -math.sin(t)]), np.array([math.sin(t), math.cos(t)])
-            c = np.array([w["x"], w["z"]]) + x * m[0] + z * m[2]
-            k = (b - a)[[0, 2]] / 2 + .012
-            box(q, "making", "bar", c - x * k[0], c + x * k[0], 2 * k[1], float(low), w["y"], .002)
-
-
 def stands():
     tops = {}
     ring()
@@ -620,10 +600,7 @@ def build():
     rail(q, F, O, F.floor_r - .20, "fence", "worn", "bar", 1.32, posts=soft([(.055, 0), (.055, .02), (.034, .035), (.030, .48), (.036, .50), (.030, .52), (.030, .97), (.040, 1.0)], .006), cap=curve([(.040, 1.0), (.052, 1.03), (.050, 1.07), (.028, 1.10), (0, 1.11)], 3), posts_n=8)
     spots = works(F, tops, hold=HELD)
     standins([w for w in spots if w["spot"] == 1])
-    for w in spots:
-        if w["spot"] == 5:
-            rest(w)
-    near = [("hem", .005), ("wall", .006), ("cap", .012), ("lap", .004), ("strap", .004), ("patch", .01), ("lid", .002), ("boss", .004), ("chain", .003), ("basket", .003), ("core", .004), ("collar", .003), ("clapper", .003), ("floor", .002), ("hearth", .004), ("cold", .004), ("grate", .002), ("dais", .002), ("spot", .001), ("stands", .0016), ("tabletop", .0006), ("ring", .002), ("making", .0005), ("arms", .0024), ("brackets", .003), ("rail", .0034), ("lip", .003), ("outer", .02), ("edge", .01)]
+    near = [("hem", .005), ("wall", .006), ("cap", .012), ("lap", .005), ("strap", .005), ("patch", .01), ("lid", .002), ("boss", .004), ("chain", .003), ("basket", .0045), ("core", .004), ("collar", .003), ("clapper", .003), ("floor", .002), ("hearth", .004), ("cold", .004), ("grate", .002), ("dais", .002), ("spot", .001), ("stands", .0016), ("tabletop", .0006), ("ring", .002), ("making", .0005), ("arms", .0018), ("brackets", .003), ("rail", .0034), ("lip", .003), ("outer", .02), ("edge", .01)]
     far = [("hem", .05), ("wall", .05), ("cap", .06), ("strap", .05), ("patch", .06), ("lap", .05), ("outer", .03), ("basket", .012), ("core", .03), ("clapper", .03), ("chain", .02), ("collar", .02), ("rail", .008), ("stands", .012), ("tabletop", .008), ("ring", .02), ("dais", .01), ("lip", .01), ("edge", .03)]
     middle = [("hem", .015), ("wall", .015), ("cap", .02), ("lap", .012), ("strap", .010), ("patch", .02), ("boss", .010), ("chain", .008), ("basket", .006), ("core", .010), ("collar", .008), ("clapper", .008), ("lid", .02), ("floor", .002), ("hearth", .004), ("cold", .004), ("grate", .006), ("dais", .005), ("spot", .004), ("stands", .005), ("tabletop", .0015), ("ring", .006), ("making", .003), ("arms", .004), ("brackets", .004), ("rail", .004), ("lip", .008), ("outer", .02), ("edge", .02)]
     dense = [("floor", 40), ("stands", 40), ("tabletop", 60), ("ring", 14), ("making", 60), ("dais", 40), ("spot", 40), ("rail-panel", 18), ("rail", 18), ("lip", 18), ("hem", 24), ("wall", 21), ("cap", 16), ("lap", 21), ("strap", 21), ("heads", 40), ("holes", 40), ("patch", 14), ("basket", 14), ("core", 10), ("chain", 8), ("arms", 24), ("brackets", 24), ("outer", 7), ("edge", 10), ("hearth", 16), ("cold", 12), ("grate", 14)]
