@@ -10,7 +10,7 @@ OUT=$METAL_OUT/out
 mkdir -p "$OUT"
 
 which_rooms() {
-  local before=${BEFORE:-} after=${AFTER:-HEAD} base f r names=() parts=()
+  local before=${BEFORE:-} after=${AFTER:-HEAD} base f r names=() parts=() bakes=()
   cd "$(git -C "$TOOLS" rev-parse --show-toplevel)"
   if [[ $before =~ ^0*$ ]] || ! git cat-file -e "$before^{commit}" 2>/dev/null; then
     base=$(git merge-base "$after" origin/rooms/9 2>/dev/null || true)
@@ -28,11 +28,12 @@ which_rooms() {
     names+=("$r")
     parts+=("{\"room\":\"$r\",\"part\":\"0/2\",\"name\":\"1\"}")
     python3 -c "import json,sys; sys.exit(len(json.load(open(sys.argv[1]))['shots']) < 2)" "$f" && parts+=("{\"room\":\"$r\",\"part\":\"1/2\",\"name\":\"2\"}")
+    while IFS= read -r b; do bakes+=("$b"); done < <(python3 "$TOOLS/stages.py" "$r" "$f")
   done < <(git diff --name-only "$base" "$after" -- 'outbox/9/scenes/rooms/*/job.json')
   echo "rooms: ${names[*]:-none}"
   if [[ -n ${GITHUB_OUTPUT:-} ]]; then
     echo "rooms=${names[*]:-}" >> "$GITHUB_OUTPUT"
-    (IFS=,; echo "parts=[${parts[*]:-}]" >> "$GITHUB_OUTPUT")
+    (IFS=,; echo "parts=[${parts[*]:-}]" >> "$GITHUB_OUTPUT"; echo "bakes=[${bakes[*]:-}]" >> "$GITHUB_OUTPUT")
   fi
 }
 
@@ -60,25 +61,33 @@ blend() {
   "$B" --background --factory-startup --python-exit-code 1 --python "$TOOLS/scene.py" -- "$ROOMS_AT/$1/job.json"
 }
 
-build() {
+ready() {
   python3 -m pip install -q -r "$TOOLS/requirements.txt"
   (cd "$TOOLS" && npm ci --ignore-scripts --no-audit --no-fund)
+}
+
+shapes() {
+  ready
   python3 "$TOOLS/count.py"
   (cd "$TOOLS" && python3 shell_test.py copper | tail -2)
   (cd "$TOOLS" && python3 lists_test.py | tail -1)
   python3 "$TOOLS/works.py"
+  python3 "$TOOLS/baked.py" | tail -1
   if [[ -n ${WORKS_TOKEN:-} ]]; then
     local box r want=(); box=$(mktemp -d)
     for r in $ROOMS; do want+=(--pattern "$r.zip" --pattern "$r-[0-9]*.zip"); done
-    if GH_TOKEN=$WORKS_TOKEN gh release download "$WORKS_RELEASE" --repo "$GITHUB_REPOSITORY" --dir "$box" "${want[@]}" 2> "$box.err"; then
-      python3 "$TOOLS/works.py" "$box" $ROOMS || echo "works: the archive could not be used, stand-ins"
-    else
-      echo "works: no $WORKS_RELEASE to read ($(head -c 160 "$box.err" | tr '\n' ' ')), stand-ins"
+    local rel
+    for rel in $WORKS_RELEASE; do
+      GH_TOKEN=$WORKS_TOKEN gh release download "$rel" --repo "$GITHUB_REPOSITORY" --dir "$box" "${want[@]}" 2> "$box.err" || echo "works: nothing for $ROOMS in $rel ($(head -c 160 "$box.err" | tr '\n' ' '))"
+    done
+    if [[ -n $(ls "$box") ]]; then
+      echo "works: from $(ls "$box" | tr '\n' ' ')"
+      python3 "$TOOLS/works.py" "$box" $ROOMS || echo "works: the archives could not be used, stand-ins"
     fi
     rm -rf "$box" "$box.err"
     unset WORKS_TOKEN
   fi
-  local r d ready=0
+  local r d
   for r in $ROOMS; do
     d=$OUT/$r
     mkdir -p "$d"
@@ -86,14 +95,40 @@ build() {
     if python3 -c "import sys; from form import PLAN; sys.exit(sys.argv[1] not in [b['id'] for b in PLAN['bells']])" "$r"; then
       python3 "$TOOLS/outside.py" | tail -1
     fi
-    if python3 -c "import json,sys; q=json.load(open(sys.argv[1])); sys.exit(not (q.get('bake') or q.get('captures')))" "$ROOMS_AT/$r/job.json"; then
-      (( ready )) || { fetch; ready=1; }
-      METAL_DO=bake blend "$r" 2>&1 | tee "$d/bake.txt"
-    fi
+  done
+}
+
+bake() {
+  fetch
+  local d=$OUT/$ROOM p=$METAL_OUT/piece f
+  mkdir -p "$d" "$p/shapes/$ROOM/next" "$p/out/$ROOM"
+  touch "$METAL_OUT/.before"
+  METAL_DO=bake blend "$ROOM" 2>&1 | tee "$p/out/$ROOM/bake-$NAME.txt"
+  find "$METAL_OUT/shapes/$ROOM/next" -name '*.npy' -newer "$METAL_OUT/.before" -exec cp {} "$p/shapes/$ROOM/next/" \;
+  for f in ${METAL_BAKE//,/ }; do
+    [[ $f == light ]] && f=light.npy
+    [[ -s $p/shapes/$ROOM/next/$f ]] || { echo "$f was not made"; exit 1; }
+  done
+  ls -l "$p/shapes/$ROOM/next"
+}
+
+join() {
+  ready
+  local r d
+  for r in $ROOMS; do
+    d=$OUT/$r
+    mkdir -p "$d"
+    cat "$d"/bake-*.txt > "$d/bake.txt" 2> /dev/null || rm -f "$d/bake.txt"
     (cd "$ROOMS_AT/$r" && if [[ -f finish.py ]]; then python3 finish.py; else python3 "$TOOLS/finish.py" "$r"; fi) 2>&1 | tee "$d/finish.txt"
     python3 "$TOOLS/count.py" "$METAL_OUT/rooms/$r" "$ROOMS_AT/$r/job.json" 2>&1 | tee "$d/count.txt"
     (cd "$TOOLS" && node "$NINE/design/room-check.mjs" "$METAL_OUT/rooms/$r") > "$d/check.txt" 2>&1 || echo "$r: the check does not hold yet"
     cat "$d/check.txt"
+    python3 "$TOOLS/baked.py" "$r" "${COMMIT:0:7}" "$METAL_OUT/baked"
+    if python3 -c "import json,sys; sys.exit(not json.load(open(sys.argv[1])).get('trial'))" "$ROOMS_AT/$r/job.json"; then
+      (cd "$TOOLS" && node trial/run.mjs "$METAL_OUT" "$r" "$ROOMS_AT/$r" "$d/trial") > "$d/trial.txt" 2>&1 || echo "$r: THE TRIAL IS NOT GOOD YET" | tee -a "$d/trial.txt"
+      cat "$d/trial.txt"
+      python3 "$TOOLS/trial/sheet.py" "$d/trial" 2>&1 | tee -a "$d/trial.txt" || true
+    fi
     cp "$METAL_OUT/rooms/$r/room.json" "$d/"
     [[ -z ${GITHUB_STEP_SUMMARY:-} ]] || { echo "### $r"; echo '```'; cat "$d/check.txt" "$d/count.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
   done
@@ -114,7 +149,10 @@ draw() {
 
 case "${1:-}" in
   which) which_rooms ;;
-  build) build ;;
+  shapes) shapes ;;
+  bake) bake ;;
+  join) join ;;
+  build) shapes; for ROOM in $ROOMS; do NAME=1 METAL_BAKE= bake; cp -r "$METAL_OUT/piece/." "$METAL_OUT/"; rm -rf "$METAL_OUT/piece"; done; COMMIT=${COMMIT:-here} join ;;
   draw) draw ;;
-  *) echo "which, build (ROOMS=\"copper\"), or draw (ROOM=copper METAL_PART=0/1)"; exit 1 ;;
+  *) echo "which, shapes, bake, join, build (all three; ROOMS=\"copper\"), or draw (ROOM=copper METAL_PART=0/1)"; exit 1 ;;
 esac

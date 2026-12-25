@@ -72,17 +72,17 @@ def lamps():
         p = H.at(a, 10.72)
         turned(q, "bowls", "ring", curve([(.05, .0), (.13, .02), (.19, .075), (.205, .135), (.198, .137), (.18, .080), (.12, .032), (0, .024)], 3), p, 28)
         top(q, "bowls", "lampglow", .125, .040, p, n=20)
-        H.light("bowl", "SPOT", p + [0, .15, 0], 480, (1, .88, .76), size=.11, to=H.at(a, 8.4, 7.0), wide=104, blend=.9)
+        H.light("bowl", "SPOT", p + [0, .15, 0], 480, (1, .88, .76), size=.11, to=H.at(a, 7.6, 7.0), wide=70, blend=.9)
         if i % 2:
             H.flames.append(cup(q, *(H.at(a, 9.98)[[0]]), .003, H.at(a, 9.98)[2], "ring", 1.1))
 
 
 def foot():
-    r, n = 11.55, 44
+    r, n = 10.3, 88
     H.channel(r, "trough")
     for i in range(n):
         a = (i + .5) * TAU / n
-        H.light("foot", "AREA", H.at(a, r, .02), 4, (1, .82, .64), size=(TAU * r / n * .9, .10), to=H.at(a, 11.15, 3.4), spread=80)
+        H.light("foot", "AREA", H.at(a, r, .02), 5, (1, .82, .64), size=(TAU * r / n, .16), to=H.at(a, 11.25, 3.4), spread=150)
     rail(q, F, O, F.floor_r - .16, "fence", "ring", "stand", 1.45, posts_n=10)
 
 
