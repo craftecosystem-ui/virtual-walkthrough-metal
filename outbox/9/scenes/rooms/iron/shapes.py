@@ -353,7 +353,7 @@ def floors():
             long = slot("cold", "cold", a0, a1, 10.98, .075, .007, .035, 12)
             for e in (.25, .75):
                 a = a0 + (a1 - a0) * e
-                H.light("graze", "AREA", O.rim(10.98, np.array([a]), .03)[0], 215, (.68, .83, 1.0), size=(long * .46, .07), to=O.rim(9.3, np.array([a]), 9.0)[0], spread=92)
+                H.light("graze", "AREA", O.rim(10.98, np.array([a]), .03)[0], 165, (.68, .83, 1.0), size=(long * .46, .07), to=O.rim(9.3, np.array([a]), 9.0)[0], spread=92)
     p = H.at(math.radians(Y.SPOT[0]), Y.SPOT[1])
     loft(q, "spot", "worn", soft([(.46, 0), (.46, .008), (.452, .011)], .003), p, square(8), H.az, 48)
     top(q, "spot", "spot", .452, .011, p, square(8), H.az, 48)

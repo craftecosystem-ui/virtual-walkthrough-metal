@@ -3,7 +3,7 @@
   "web": true,
   "samples": 40,
   "skip": ["b18ec4cc"],
-  "bake": {"samples": 16, "size": 1024},
+  "bake": {"samples": 24, "size": 2048},
   "captures": [{"file": "cap-1.npy", "at": [14.6185, 3.0, -35.2922], "samples": 12, "wide": 2048}],
   "shots": [
     {"name": "door-hot", "from": [246, 9.6], "az": 70, "pitch": 17, "fov": 92},
