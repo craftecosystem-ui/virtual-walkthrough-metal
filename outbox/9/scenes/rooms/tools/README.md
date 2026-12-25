@@ -13,7 +13,7 @@ One copy for every room, kept by the maker of the Copper Bell. It comes from `sc
 - `build.py` must leave `shapes/<room>/info.json` (centre, lights, lamps, works, tops), `room.web` and `next/*.glb` (all from `web.export`), `skins/<room>/table.json` and the pictures of the skins (from `paint.save`). `Hall.finish` writes the info.
 - `finish.py` is for bells. Any other room keeps its own `finish.py` in its folder, copying `next/` to `METAL_OUT/rooms/<room>/` and calling `web.room(...)`.
 - `outside.py` draws what is seen under the rim of a bell: clouds, the core, the crossings and the other bells. The workflow calls it for every bell; `"without": ["clouds"]` in the job leaves parts away.
-- Works: `works.py` takes the scans of your room from the private release `metal-works-1` of this repository, if it is there (any `<id>.glb`, loose or in a zip or tar; read as data only, nothing in it is run). What is missing or cannot be read is drawn as a plain stand-in of true size; the log says which. The first line of the wording is `works:`.
+- Works: `works.py` takes the scans of your room from the private release `metal-works-1` of this repository, if it is there (the archive `<room>.zip` with files `<id>.glb`; read as data only, nothing in it is run). What is missing or cannot be read is drawn as a plain stand-in of true size; the log says which. Those lines begin with `works:`.
 
 ## Drawing on GitHub
 
