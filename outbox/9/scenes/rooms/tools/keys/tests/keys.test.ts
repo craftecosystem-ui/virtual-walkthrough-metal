@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as THREE from 'three'
 import { BODY, discsOf, fromSpot, inside, isOutline, touches, type Outline } from '../blocked.ts'
-import { EASE, Motion, movementOf, type Moving } from '../motion.ts'
+import { airOf, EASE, glowOf, Motion, movementOf, type Moving } from '../motion.ts'
 import { holdOf, isTurn, sizeOf } from '../pose.ts'
 import { sparksOf } from '../sparks.ts'
 import { awayFrom, belongs, REST, stepAt, Stepping } from '../steps.ts'
@@ -48,6 +48,10 @@ test('a slow turn goes on evenly and joins without a jump', () => {
   for (const t of [0, 59, 119, 180, 239.5, 1000]) { let d = angle(t + 1) - angle(t); d = Math.atan2(Math.sin(d), Math.cos(d)); near([d], [(2 * Math.PI) / 240], 1e-9) }
 })
 test('swing and stretch begin and end where they began', () => { for (const f of Object.values(EASE)) { near([f(0)], [0]); near([f(0.9999)], [0], 1e-3) } const m = movementOf({ part: 'b', kind: 'stretch', at: [0, 0, 0], axis: [0, 1, 0], period: 2, low: 0.4, ease: 'sway' }, 0, new THREE.Matrix4()); near([m.elements[5], m.elements[0]], [0.4, 1]) })
+test('coals brighten while the board falls, dim slowly, and never jump', () => {
+  const p: Moving = { part: 'bellows', kind: 'stretch', at: [0, 0, 0], axis: [0, 1, 0], period: 4.2, low: 0.3, ease: 'lift and fall', coals: { part: 'blow', low: 0.55, high: 1.7 } }, at = (t: number) => glowOf(p, t * 4.2)
+  near([airOf(0.8)], [1]); assert.ok(at(0.6) < 0.65 && at(0.8) > 1.69 && at(0.95) > at(0.3)); let was = at(0); for (let t = 0.002; t < 2; t += 0.002) { const v = at(t); assert.ok(Math.abs(v - was) < 0.05 && v >= 0.55 && v <= 1.7001, `${v} after ${was} at ${t}`); was = v } assert.equal(glowOf({ ...p, coals: undefined }, 3), 1)
+})
 test('a pose: scale, turn, shift, in this order, whatever the group is scaled by', () => {
   const pose = [[0, 0, 1], [1, 0, 0], [0, 1, 0]], hold = { scale: 2, pose, shift: [0.1, 0.2, 0.3] }
   for (const grown of [1, 0.5, 3]) { const root = new THREE.Matrix4().makeScale(grown, grown, grown), v = new THREE.Vector3(1 / grown, 2 / grown, 3 / grown).applyMatrix4(holdOf(hold, grown)!).applyMatrix4(root); near(v.toArray(), [6.1, 2.2, 4.3]) }

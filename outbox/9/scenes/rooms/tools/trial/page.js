@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { belongs, Stepping } from '/keys/steps.ts'
-import { EMBERS, Motion } from '/keys/motion.ts'
+import { EMBERS, glowOf, Motion } from '/keys/motion.ts'
 import { SPARKS_FS, SPARKS_VS, sparksOf } from '/keys/sparks.ts'
 import { Air, TREMBLE } from '/keys/tremble.ts'
 import { holdOf } from '/keys/pose.ts'
@@ -54,8 +54,9 @@ await say(`keys in room.json: middle ${room.middle ?? 'none'}, steps ${room.step
 const hang = { value: new THREE.Vector3(room.hull?.axis?.[0] ?? 0, room.hull?.axis?.[1] ?? 0, 0) }, breathing = motion?.embers
 
 const stuffs = new Map()
-async function stuff(name, shakes) {
-  const key = `${name} ${shakes}`; if (stuffs.has(key)) return stuffs.get(key)
+const coals = [], blown = (o) => (motion?.parts ?? []).find((p) => p.coals && belongs(o, p.coals.part))
+async function stuff(name, shakes, blow) {
+  const key = `${name} ${shakes} ${blow?.part ?? ''}`; if (stuffs.has(key)) return stuffs.get(key)
   const s = room.skins[name] ?? room.skins[name.split('@')[0]], m = new THREE.MeshStandardMaterial({ name, side: THREE.DoubleSide, roughness: 0.6, metalness: 0 }); stuffs.set(key, m)
   if (!s) { wrong(`skin ${name} is not in room.json`); return m }
   const size = [].concat(s.metres ?? 1), pic = async (k, colour = false) => (typeof s[k] === 'string' ? picture(s[k], colour) : null)
@@ -82,7 +83,7 @@ const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), files = []
 for (const f of ['room.glb', room.middle, 'far.glb']) {
   if (!f || !(await there(`/room/${f}`))) continue
   const { scene: s } = await loader.loadAsync(`/room/${f}`), meshes = []; s.name = f; s.traverse((o) => { if (o.isMesh) meshes.push(o) })
-  for (const o of meshes) { const shakes = trembling.some((t) => o.name === t || o.name.split('@')[0] === t); o.material = await stuff(o.material.name, shakes); if (shakes && f === 'room.glb') { const b = new THREE.Box3().setFromObject(o); hang.value.z = Math.max(hang.value.z, b.max.y); await say(`${o.name} trembles, it hangs from ${b.max.y.toFixed(2)} m down to ${b.min.y.toFixed(2)} m`) } }
+  for (const o of meshes) { const shakes = trembling.some((t) => o.name === t || o.name.split('@')[0] === t); const blow = blown(o); o.material = await stuff(o.material.name, shakes, blow); if (blow && !coals.some((c) => c.m === o.material)) coals.push({ p: blow, m: o.material, base: o.material.emissiveIntensity }); if (shakes && f === 'room.glb') { const b = new THREE.Box3().setFromObject(o); hang.value.z = Math.max(hang.value.z, b.max.y); await say(`${o.name} trembles, it hangs from ${b.max.y.toFixed(2)} m down to ${b.min.y.toFixed(2)} m`) } }
   s.name = f; scene.add(s); files.push(s)
 }
 scene.updateMatrixWorld(true)
@@ -90,6 +91,7 @@ const own = (s, part) => { const l = []; s?.traverse((o) => { if (o.isMesh && be
 const middle = files.find((f) => f.name === room.middle) ?? null, distant = files.find((f) => f.name === 'far.glb') ?? null, box = new THREE.Box3().setFromObject(files[0])
 const show = new Stepping(files[0], middle, distant, steps ?? []), drive = motion ? new Motion(motion.parts ?? [], [files[0], middle, distant], belongs) : null, air = new Air()
 await say(`shapes on the card: ${(bytesOf(...files) / 1048576).toFixed(1)} MB`); for (const m of drive?.missing ?? []) wrong(`nothing is called ${m}`)
+for (const p of motion?.parts ?? []) if (p.coals) { const l = coals.filter((c) => c.p === p), v = Array.from({ length: 50 }, (_, i) => glowOf(p, (i / 50) * p.period)); await say(`@${p.part}: blows on ${p.coals.part}, ${l.length} skins, ${Math.min(...v).toFixed(2)} to ${Math.max(...v).toFixed(2)} times their light`); if (!l.length) wrong(`no coals are called ${p.coals.part}`) }
 if (motion?.sparks?.length) {
   const m = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: `precision highp float;\n${SPARKS_VS}`, fragmentShader: `precision highp float;\nuniform float uGain;vec4 give(vec3 c){return vec4(pow(1.-exp(-c*uGain),vec3(1./2.2)),1.);}\n${SPARKS_FS}`, uniforms: { uTime: time, uGain: { value: gl.toneMappingExposure } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })
   scene.add(new THREE.Mesh(sparksOf(motion.sparks), m))
@@ -151,7 +153,7 @@ for (const shot of trial.shots) {
     time.value = 2 + i * gap; eye.fromArray(p.eye).lerp(new THREE.Vector3(...p.to), n > 1 ? i / (n - 1) : 0); camera.position.copy(eye); camera.lookAt(...p.at)
     air.step(eye.x, eye.y, eye.z, i ? gap : 0); air.write(visitor.value, eye.x, eye.y, eye.z); if (shot.stirred !== undefined) visitor.value.w = shot.stirred
     if (caps.length) scene.environment = caps.reduce((a, c) => (c.at.distanceTo(eye) < a.at.distanceTo(eye) ? c : a)).env
-    show.show(box.distanceToPoint(eye), eye.x, eye.z); drive?.tick(time.value)
+    show.show(box.distanceToPoint(eye), eye.x, eye.z); drive?.tick(time.value); for (const c of coals) c.m.emissiveIntensity = c.base * glowOf(c.p, time.value)
     gl.info.reset(); gl.render(scene, camera); counts.add(`${gl.info.render.triangles.toLocaleString('en')} faces in ${gl.info.render.calls} draws`)
     await send(`${shot.name}-${String(i).padStart(3, '0')}.jpg`, await new Promise((r) => gl.domElement.toBlob(r, 'image/jpeg', 0.92)))
   }
