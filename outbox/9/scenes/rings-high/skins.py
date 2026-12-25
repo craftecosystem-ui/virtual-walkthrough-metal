@@ -286,6 +286,7 @@ def spun(me, name, table, base, rough=.22, wide=.64, high=.64, px=.000625, seed=
     ring = gaussian_filter(rng.standard_normal(t.H), 1.3, mode="wrap")
     ring = (ring / ring.std()).astype(np.float32)[:, None] * (.35 + 1.3 * t.noise(.16, 5))
     e, ridge = t.beat(blow, 0, deep)
+    e = gaussian_filter(e, blow * .11 / t.px, mode="wrap")  # a blow has no sharp edge
     s = scratches(t, scars, seed)
     h = e + ring * .0000055 + (t.noise(.15, 7) - .5) * .0009 * min(1, wide / .4) - s * .000006
     r = rough + .030 * np.clip(ring, -1.5, 1.5) / 1.5 + .06 * (t.noise(.12, 9) - .5) + .10 * s - .03 * smooth(.12, 0, ridge)
@@ -323,7 +324,8 @@ def leaf(me, name, table, base=(.95, .65, .25), wide=.32, high=.52, seed=61):
     d = np.abs((t.y - .02 - .55 * x - 1.3 * x ** 2) / k + left - np.round((t.y - .02 - .55 * x - 1.3 * x ** 2) / k + left)) * k * .87
     on = smooth(.012, .022, edge - x) * (t.y < LONG * .72)
     line = ridge(edge - x - .010, .0011) * (t.y < LONG * .80) * (t.y > .03)
-    e, _ = t.beat(.020, 0, .00016)
+    e, _ = t.beat(.022, 0, .00020)
+    e = gaussian_filter(e, .0026 / t.px, mode="wrap")
     s = scratches(t, 60, seed)
     h = e + .0016 * ridge(x, .0028) * smooth(LONG, LONG * .6, t.y) + .00055 * ridge(d, .0016) * on - .0004 * line
     r = .27 + .06 * (t.noise(.05, 3) - .5) + .12 * line + .08 * s
@@ -355,7 +357,7 @@ def garland(me, name, table, wide=.16, high=.08):
             leaves_ = np.maximum(leaves_, smooth(.0004, -.0004, np.abs(p) - .0052 * np.sqrt(np.clip(1 - ((r - .008) / .012) ** 2, 0, 1))) * (np.abs(r - .008) < .012))
     ground = smooth(.392, .380, np.abs(y)) * (1 - on) * (1 - leaves_)  # the ground is matted with a small punch, wave and leaves stay bright
     dots, _ = t.beat(.0026, 0, .00020)
-    line, _ = t.beat(.03, 1, .00008)
+    line = gaussian_filter(t.beat(.03, 1, .00010)[0], .0035 / t.px, mode="wrap")
     h = -.0009 * on + ground * (dots - .00022) + line + .0002 * leaves_
     base, dark = V(.89, .74, .43), V(.22, .115, .045)  # hollows are warm: the engine has no light from metal to metal
     c = np.broadcast_to(base, (t.H, t.W, 3)) * (1 - .30 * ground)[..., None]
@@ -391,7 +393,7 @@ def voice(q):
     flat(me, "v-dark", q, (.007, .006, .006), .72, 1)  # as a metal it has no pale sheen at a flat angle
     flat(me, "v-deep", q, (.050, .026, .013), .62, 0)  # the throat: dark, but warm
     flat(me, "v-lit", q, (1.0, .78, .42), .30, 1, (.9, .55, .22))
-    flat(me, "v-trough", q, (.9, .7, .5), .5, 0, (5.0, 2.7, 1.15))
+    flat(me, "v-trough", q, (.9, .7, .5), .5, 0, (2.4, 1.3, .55))
     flat(me, "v-cool", q, (.5, .6, .8), .3, 0, (.75, 1.25, 2.3))
     flat(me, "v-glow", q, (.9, .8, .7), .4, 0, (30, 20.5, 11.5))
 

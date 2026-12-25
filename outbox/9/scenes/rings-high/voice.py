@@ -113,8 +113,8 @@ def beaten(R, p, n, k, face, blow=.33, deep=.011):
 
     t = unit(np.cross([0, 1, 0], n))
     u = np.array([0, 1, 0]) - n * n[1]
-    r = np.r_[q[q[:, 0] < .62, 0], np.arange(.66, k * .94, .088), k * .95, k * .965]
-    g = np.linspace(0, TAU, 129)
+    r = np.r_[q[q[:, 0] < .62, 0], np.arange(.66, k * .94, .098), k * .95, k * .965]
+    g = np.linspace(0, TAU, 113)
     x, y = r[:, None] * np.sin(g), r[:, None] * np.cos(g)
     e = .004
     dx, dy = (high(x + e, y) - high(x - e, y)) / 2 / e, (high(x, y + e) - high(x, y - e)) / 2 / e
@@ -146,7 +146,7 @@ def gong(R, c):
             v = t if j % 2 else n
             R.tube("v-brass", e + np.sin(g)[:, None] * v * .026 + np.cos(g)[:, None] * np.array([0, 1, 0]) * (np.linalg.norm(b - a) / m * .74), .015, 3, dens=.3)
         R.turned("v-brass", soften([(1e-9, .0), (.06, .02), (.075, .06), (.05, .10), (.05, 1.05)], .02), b + n * .10, 12, axis=-n, dens=.4)
-    beam(R, p + n * 1.5 + [0, 3.5, 0], p + n * .1 - [0, .3, 0], 85, (1, .87, .68), (2.6, .22), 80, t)  # along the face from above: it finds every dent, and its mirror image falls to the floor
+    beam(R, p + n * 1.5 + [0, 3.5, 0], p + n * .1 - [0, .3, 0], 105, (1, .87, .68), (2.6, .22), 80, t)  # along the face from above: it finds every dent, and its mirror image falls to the floor
 
 
 def great(R, c, sign):
@@ -287,6 +287,8 @@ PINS = {
 }
 # Works that hang by a loop of their own: upper edge of its hole and half its thickness, in metres from the work's foot and middle.
 LOOP = {("east", 2): (.618, .012)}
+# Figures that make music: they stand upright on a base of their own under the arch of a horn, never in a mouth.
+FIGURES = set()
 WIDE = {**FLAT, "k": .46}
 # bearing, wall, turned (degrees), mirrored, horns: kind, place of the mouth, bell, number of the stand. A mouth whose stand has no work stays dark and only sings.
 # The mouths that have no work look up or away.
@@ -303,7 +305,10 @@ SHEAVES = {"east": [
     (108, "outer", -22, False, [(H.crook, (.0, 1.46, .36, 0, 3), WIDE, 17), (H.straight, (-1.24, 1.52, .0, -22, 4), LONG, 15), (H.crook, (1.04, 1.44, .30, 20, 0), FLAT, 14), (H.bearer, (2.30, 3.04, .30), BEAR, 16)]),
     (139, "inner", 60, False, [(H.crook, (.0, 1.46, .34, 2, 3), WIDE, 19), (H.crook, (-1.16, 1.44, .30, -24, 0), FLAT, 18), (H.ram, (1.20, 1.66, .10, 38, 34), RAM, 20), (H.bearer, (2.30, 3.04, .30), BEAR, 22)]),
 ]}
-SEAT = {}  # stand: turn in degrees, or more that the measured file asks for
+SEAT = {("east", 3): dict(turn=-38)}  # the inscription of the Roman bell to the front
+# How strong the lamps of a work are: 1 suits dark bronze, a pale one needs less.
+LIGHT = {("east", 3): .30, ("east", 2): .38, ("east", 7): .8}
+# SEAT: stand: turn in degrees, or more that the measured file asks for
 
 
 def group(R, side, i):
@@ -343,6 +348,9 @@ def fill(R, G, plan, side, i):
         if no not in WORKS[side]:
             continue
         _, wide, high, _, times = WORKS[side][no]
+        if kind is H.bearer and (side, no) in FIGURES:
+            R.spots[f"voice-{side}-{no}"] = (i + 1, based(R, G, h, side, no), h["k"])
+            continue
         if kind is H.bearer:
             R.spots[f"voice-{side}-{no}"] = (i + 1, hung(R, G, h, side, no), h["k"])
             continue
@@ -357,7 +365,7 @@ def fill(R, G, plan, side, i):
             put(R, side, no, top + f * .085 + [0, .013, 0], f)
         else:
             put(R, side, no, top + [0, .001, 0], f)
-        H.lamp(G, h, top + [0, high * times * .62, 0], .72)  # a narrow cone, a little high: the lip below stays calm
+        H.lamp(G, h, top + [0, high * times * .62, 0], .72 * LIGHT.get((side, no), 1))  # a narrow cone, a little high: the lip below stays calm
 
 
 def hung(R, G, h, side, no, low=1.46):
@@ -380,7 +388,28 @@ def hung(R, G, h, side, no, low=1.46):
         R.tube(G.bright, np.stack(way), .005, 5, dens=.2)
     put(R, side, no, top - [0, k + high, 0], G.n)
     q = top - [0, k + high * .5, 0]
-    beam(R, q + G.n * 1.5 + [0, 1.5, 0], q, 17, (1, .92, .80), (.05, .05), 40 if max(high, wide) > .4 else 20)
+    beam(R, q + G.n * 1.5 + [0, 1.5, 0], q, 17 * LIGHT.get((side, no), 1), (1, .92, .80), (.05, .05), 40 if max(high, wide) > .4 else 20)
+    beam(R, q + G.n * 1.0 + np.cross([0, 1, 0], G.n) * 1.3 + [0, .4, 0], q, 5 * LIGHT.get((side, no), 1), (1, .86, .70), (.12, .12), 40 if max(high, wide) > .4 else 20)  # the second lamp from the side
+    return q
+
+
+def based(R, G, h, side, no, eye=1.50):
+    """A quiet round base under the highest point of the bend; the middle of the figure comes to the height of the eyes, but the base is never lower than a table."""
+    _, wide, high, deep, _ = WORKS[side][no]
+    L = G.at(h["line"])
+    top = L[int(np.argmax(L[:, 1]))]
+    r = max(.17, math.hypot(wide, deep) / 2 + .045)
+    y = float(np.clip(eye - high * .5, .72, 1.12))
+    p = np.array([top[0], Y, top[2]])
+    R.turned("v-bronze", soften([(r + .06, -.01), (r + .06, .05, .015), (r + .01, .075, .01), (r - .02, .11, .03), (r - .02, y - .10, .03), (r + .005, y - .05, .012), (r + .005, y - .004, .006), (r - .012, y)], .02, 2), p, 40, dens=1.2)
+    for v in (.082, y - .060):
+        R.turned("v-brass", half(r + .004, .008, 3), p + [0, v, 0], 40, dens=.4)
+    R.turned("v-felt", [(r - .012, y), (1e-9, y + .001)], p, 32, dens=H.FELT)
+    put(R, side, no, p + [0, y + .002, 0], G.n)
+    q = p + [0, y + high * .55, 0]
+    s = np.cross([0, 1, 0], G.n)
+    beam(R, q + G.n * 1.35 + s * .55 + [0, 1.25, 0], q, 20, (1, .92, .80), (.05, .05), 40)
+    beam(R, q + G.n * 1.0 - s * 1.3 + [0, .5, 0], q, 6, (1, .86, .70), (.12, .12), 40)
     return q
 
 
@@ -403,17 +432,17 @@ def gallery(R, west):
     mid = lambda a: (inner(a) + outer(a)) / 2
     for i, a in enumerate((20, 31, 82, 98, 149, 160)):
         x, _, z = pt(mid(a), a, 0)
-        bell_lamp(R, x, Y + 3.55 + .25 * (i % 2), z, float(vault(mid(a))) + .1, .27, power=70, colour=(1, .82, .60))
+        bell_lamp(R, x, Y + 3.55 + .25 * (i % 2), z, float(vault(mid(a))) + .1, .27, power=42, colour=(1, .82, .60))
     for r, sign in ((outer, -1), (inner, 1)):
         C, S = line(r, A0 + 2, A1 - 2, 90 if sign < 0 else 60, Y + .66, .06, sign)
         for i in range(len(C) - 1):
             p = (C[i] + C[i + 1]) / 2
-            beam(R, p, p + [0, 3, 0] - S[i] * .25, (4.6 if sign < 0 else 2.7), (1, .78, .50), (float(np.linalg.norm(C[i + 1] - C[i])), .05), 150, C[i + 1] - C[i])
+            beam(R, p, p + [0, 3, 0] - S[i] * .25, (2.2 if sign < 0 else 1.3), (1, .78, .50), (float(np.linalg.norm(C[i + 1] - C[i])), .05), 150, C[i + 1] - C[i])
     for a in np.linspace(20, 160, 13):  # one long soft sheet of light from the crest of the inner wall
         wide = 3.0 if min(a - A0, A1 - a) < 8 else 4.4  # the first and last end before the hall: a longer plate stands through its wall
         r = float(inner(a)) + .9  # below the vault everywhere, and equally far from the wall: an even light
-        beam(R, pt(r, a, float(vault(r)) - .30), pt(outer(a), a, Y + 3.4), 62 * wide / 4.4, (1.0, .93, .82), (wide, .5), 120)
-        beam(R, pt(float(outer(a)) - 2.4, a, float(vault(outer(a) - 2.4)) - 1.3), pt(12.5, a, Y + 4.2), 14, (1, .88, .70), (4.4, 1.8), 140)
+        beam(R, pt(r, a, float(vault(r)) - .30), pt(outer(a), a, Y + 3.4), 30 * wide / 4.4, (1.0, .93, .82), (wide, .5), 120)
+        beam(R, pt(float(outer(a)) - 2.4, a, float(vault(outer(a) - 2.4)) - 1.3), pt(12.5, a, Y + 4.2), 7, (1, .88, .70), (4.4, 1.8), 140)
 
 
 def halls(R):
@@ -467,6 +496,26 @@ def halls(R):
         fill(R, H.Group(R, p, pt(15.5, z, 0) - p, Y), [(H.crook, (.0, 1.46, .34, 0, 3), WIDE, part), (H.sigh, (-.55, 2.80, .2), HIGH, None)], "herald", 0)
 
 
+CUT = 51.0, 129.0  # bearings at which each half is cut in three, clear of gongs and sheaves
+
+
+def thirds(row):
+    """From the gate one sees into both halves; cut in three, only what is in sight has to be drawn. A small piece stays whole."""
+    part, skin, P, N, T, L, I, dens, who = row
+    if part not in ("east", "west"):
+        return [row]
+    a = np.degrees(np.arctan2(np.abs(P[:, 0]), -P[:, 2]))
+    if np.ptp(a) < 15:
+        return [(f"{part}-{1 + int(np.digitize(a.mean(), CUT))}", *row[1:])]
+    k = np.digitize(a[I].mean(1), CUT)
+    got = []
+    for i in np.unique(k):
+        J = I[k == i]
+        v, J = np.unique(J, return_inverse=True)
+        got.append((f"{part}-{1 + int(i)}", skin, P[v], N[v], T[v], L[v], J.reshape(-1, 3), dens, who))
+    return got
+
+
 def room():
     R = Room("voice")
     R.part, R.hinges = "east", []
@@ -482,6 +531,7 @@ def room():
     R.guests += [{**g, "at": flip(g["at"]), "turn": -g["turn"]} for g in W.guests]
     R.spots |= {k: (i, p * [-1, 1, 1], r) for k, (i, p, r) in W.spots.items()}
     halls(R)
+    R.rows = [q for r in R.rows for q in thirds(r)]
     return R
 
 
@@ -525,6 +575,9 @@ SHOTS = {
     "bell": (*close("east", 2, (.30, 1.62, 1.50), (.08, 1.50, .80)), 50),
     "tube": (*close("east", 0, (1.75, 1.35, 1.10), (1.30, 1.10, .20)), 58),
     "leaf": (pt(outer(24) - 1.15, 24, Y + 3.30), pt(outer(24.8), 24.8, Y + 3.62), 60),
+    "gong4": (pt(outer(59.4) - 4.6, 56.5, Y + 1.62), pt(outer(59.4), 59.4, Y + 2.6), 74),
+    "sheaf": (*close("east", 0, (.55, 1.62, 2.1), (.30, 1.45, .4)), 72),
+    "hunt": (*close("east", 0, (.10, 1.66, 1.75), (-.06, 1.56, .83)), 52),
     "skin": (pt(outer(61) - 1.75, 61.6, Y + 1.75), pt(outer(60.2) - .8, 60.2, Y + 2.15), 58),
     "roman": (*before("east", 2, .2, 1.62, 1.7, (.08, 1.55)), 58),
     "whistle": (*(p * [-1, 1, 1] for p in before("west", 0, .15, 1.60, 1.7, (.02, 1.47))), 52),
@@ -540,12 +593,12 @@ def wave(R, mesh, got):
     """What the wave needs. Leaves: way along the wall / 128, metres below the rail; outward bearing / 360, distance from the hinge's plane + .5.
     Rims and garlands of the horns: only the way along the wall, so that each lights up as the wave passes."""
     along = lambda P: s_of(np.degrees(np.arctan2(np.abs(P[:, 0]), -P[:, 2]))) / 128
-    out, hinge = {}, iter(R.hinges)
-    for side in ("east", "west"):
-        rows = got[(side, "v-leaf")]
+    out, hinge = {}, {}
+    for p, r in zip(R.hinges, [r for r in R.rows if r[1] == "v-leaf"], strict=True):
+        hinge.setdefault(r[0], []).append(p)
+    for side in sorted(hinge):
         look = {}
-        for P, N, T, L, I in rows:
-            p = next(hinge)
+        for p, (P, N, T, L, I) in zip(hinge[side], got[(side, "v-leaf")], strict=True):
             n = unit(N[0] * [1, 0, 1])
             E = np.stack([0 * P[:, 0] + along(p[None])[0], p[1] - P[:, 1], 0 * P[:, 0] + (math.degrees(math.atan2(n[0], -n[2])) % 360) / 360, (P - p) @ n + .5], 1)
             for l, e in zip(np.asarray(L, np.float64), E):
@@ -562,7 +615,7 @@ def wave(R, mesh, got):
 def export():
     R = room()
     shades = [{"at": r3(l["at"]), "radius": round(l["size"] / .27, 3)} for l in R.lamps if l["kind"] == "lamp"]  # globes under a shade, for whoever packs the panoramas
-    R.export(skins.table("voice"), more=wave, covers=["voice-hall-north", "voice-hall-south", "voice-east", "voice-west"], captures=CAPTURES, shades=shades, hull=HULL,
+    R.export(skins.table("voice"), more=wave, covers=["voice-hall-north", "voice-hall-south", "voice-east", "voice-west"], captures=CAPTURES, shades=shades, parts={f"{s}-{i + 1}": [lo, hi] for s in ("east", "west") for i, (lo, hi) in enumerate(zip((A0, *CUT), (*CUT, A1)))}, hull=HULL,
                   shots=[dict(name=k, eye=r3(e), at=r3(a), fov=f) for k, (e, a, f) in SHOTS.items()])
 
 
