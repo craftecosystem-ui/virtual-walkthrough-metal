@@ -483,20 +483,64 @@ def castgold(t, n=2048, tile=1.2):
     size = .004 + .010 * tag[i][..., 0] ** 3
     dome = np.sqrt(np.maximum(0, 1 - (d[..., 0] / size) ** 2)) * size
     sign = np.where(tag[i][..., 1] > .45, .55, -.75) * (tag[i][..., 2] > .35)
-    h = .0046 * mid + .0030 * fold + .00035 * (fine - .5) + .45 * dome * sign
-    burnt = np.clip(smooth(.62, .95, .55 * big + .45 * mid) * .55 + (dome > 0) * (sign < 0) * .8 + .25 * smooth(.6, .9, fine) * smooth(.5, .8, big), 0, .9)
-    col = mix(V(.90, .53, .16), V(.98, .67, .27), fold * .7 + .3 * fine)
-    col = mix(col, V(.80, .40, .17), .45 * smooth(.45, .8, cloud(n, 1.5, 446, 3)))  # redder where it stayed hot
-    col = mix(col, V(.060, .040, .026), burnt)
-    save(ME, "castgold", col, np.clip(.31 + .12 * mid + .08 * fine + .35 * burnt, .2, .9), 1 - .75 * burnt, slope(wrap(h, .9), px) * .8, tile, t)
+    h = .0032 * mid + .0014 * fold + .00020 * (fine - .5) + .45 * dome * sign
+    low = np.clip(1 - smooth(.30, .62, .75 * mid + .25 * big), 0, 1)  # the hollows keep the skin of the mould; what stands out was filed and touched and is bright
+    burnt = np.clip(low * smooth(.45, .8, big) * .8 + (dome > 0) * (sign < 0) * .9, 0, 1)
+    col = mix(V(.86, .47, .115), V(.98, .64, .20), .7 * (1 - low) + .3 * fold)
+    col = mix(col, V(.60, .25, .055), .75 * low)
+    col = mix(col, V(.050, .026, .012), .85 * burnt)
+    file = np.abs(cloud(n, .5, 447, 90) - .5) * (1 - low)
+    save(ME, "castgold", col, np.clip(.17 + .06 * fine + .10 * file + .24 * low + .25 * burnt, .15, .8), 1 - .55 * burnt, slope(wrap(h, .9), px) * .8, tile, t)
 
 
-def hotbell(t, n=1024, tile=1.6):
-    """A bell an hour after the pour: dull red through a thin dark skin, brighter in patches."""
-    px = tile / n
-    big, mid, fine = cloud(n, 1.5, 451, 2), cloud(n, 1.2, 452, 7), cloud(n, .6, 453, 50)
-    g = np.clip(.42 + .45 * smooth(.2, .85, .85 * big + .15 * mid) - .06 * fine, 0, 1)
-    save(ME, "hotbell", mix(V(.16, .07, .03), V(.05, .028, .018), 1 - g), .55 + .15 * mid, .6, slope(wrap(.0014 * mid + .0003 * fine, .8), px), tile, t, glow=(g, V(1.0, .15, .012) * .35))
+def hotbell(t):
+    """The bell an hour after the pour: a thin dark skin of slag, cracked into plates; out of the cracks and through the thin places it glows, dark red at the rim and orange towards the crown. One picture for each part of its line, so that the heat can rise with the height."""
+    from scipy.spatial import cKDTree
+    from tree import bell_line, hot_bands
+    parts = hot_bands(bell_line()[0])
+    whole, below = sum(p[3] for p in parts), 0.0
+    for k, (_, _, mid, high) in enumerate(parts):
+        times = max(1, round(2 * math.pi * mid / 1.5))
+        wide = 2 * math.pi * mid / times
+        w, hh = 1024, max(128, int(round(1024 * high / wide / 64)) * 64)
+        y, x = (np.arange(hh) + .5) / hh * high, (np.arange(w) + .5) / w * wide
+        X, Y = np.meshgrid(x, y)
+        rng = np.random.default_rng(460 + k)
+
+        def field(size, seed):  # soft clouds, closed round the bell
+            a = gaussian_filter(np.random.default_rng(seed).standard_normal((hh, w)), (size / high * hh, size / wide * w), mode=("nearest", "wrap"))
+            a = a / a.std()
+            return np.clip(.5 + .28 * a, 0, 1)
+        soft, mids, fine = field(.13, 470 + k), field(.035, 480 + k), field(.005, 490 + k)
+        glow = np.zeros((hh, w))
+        lift = np.zeros((hh, w))
+        for size, thick, much in ((.15, .0045, 1.0), (.050, .0020, .55)):
+            c = rng.random((max(6, int(wide * high / size ** 2)), 2)) * [wide, high]
+            c = np.concatenate([c - [wide, 0], c, c + [wide, 0]])
+            d, _ = cKDTree(c).query(np.stack([(X + .035 * size * 6 * (mids - .5)).ravel(), (Y + .035 * size * 6 * (fine - .5)).ravel()], 1), k=2)
+            e = ((d[:, 1] - d[:, 0]) / 2).reshape(hh, w)
+            open_ = np.exp(-(e / (thick * (.5 + 1.2 * soft))) ** 2) * (1 if much == 1 else smooth(.42, .7, soft))
+            glow = np.maximum(glow, much * open_)
+            lift = lift - .0016 * much * open_
+        height = (below + Y) / whole
+        thin = smooth(.45, .85, .7 * soft + .3 * mids)  # where the skin is thin it shines through
+        g = np.clip((.10 + .42 * thin + .90 * glow) * (.30 + .70 * smooth(.02, .95, height)), 0, 1)
+        m = float((below + high / 2) / whole)
+        colour = V(1.0, .050, .004) * (1 - m) + V(1.0, .235, .022) * m
+        col = mix(V(.022, .016, .013), V(.075, .030, .016), thin[..., None] * 1.0) if False else V(.022, .016, .013) + thin[..., None] * V(.05, .016, .006)
+        sl = slope(lift + .0010 * mids + .0002 * fine, wide / w, high / hh)
+        save(ME, f"hotbell{k}", col, np.clip(.62 + .2 * (fine - .5), .4, .9), 0, sl, (wide, high), t, glow=(g, colour * 1.15))
+        below += high
+
+
+def claywarm(t, n=512):
+    """The lining behind the work: black as the rest, but still warm; the glow is faint and gone before the edge."""
+    from tree import WARMTH
+    w, h = WARMTH["tile"]
+    u, v = np.meshgrid((np.arange(n) + .5) / n * 2 - 1, (np.arange(n) + .5) / n * 2 - 1)
+    mid, fine = cloud(n, 1.2, 501, 3), cloud(n, .7, 502, 24)
+    g = np.clip(1 - np.sqrt((u / .95) ** 2 + ((v + .10) / .85) ** 2), 0, 1) ** 1.3 * (.75 + .5 * mid)
+    save(ME, "claywarm", lin(13, 11, 11) * (.8 + .7 * mid)[..., None], .46 + .16 * (mid - .5), 0, slope(wrap(.0004 * (.7 * mid + .3 * fine), .8), w / n, h / n), (w, h), t, glow=(np.clip(g, 0, 1), V(1.0, .36, .10) * .20))
 
 
 def leather(t, n=1024, tile=.6):
@@ -539,6 +583,7 @@ def all_skins():
     iron(t, "worn", tile=.7, base=(.050, .048, .048), light=(.30, .285, .27), rust=.10, rough=(.24, .24), seed=356, dent=.30, metal=.94, scale=1.0)
     castgold(t)
     hotbell(t)
+    claywarm(t)
     metalware(t, "cutbronze", (.86, .56, .30), (.62, .36, .17), rough=(.20, .10), blows=.02, tile=.3, n=512, seed=411)  # where it was sawn off
     loam(t, "claycoat", a=(104, 80, 60), b=(150, 120, 92), seed=421, f=.6)
     loam(t, "clayfired", a=(92, 40, 25), b=(122, 58, 36), seed=425, f=.2)

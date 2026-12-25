@@ -117,11 +117,14 @@ def floors(q):
         P = polar(A, R)
         grid(q, "floor", skin, P, np.broadcast_to([0., 1, 0], P.shape), T, L=np.stack([np.radians(A - A.min()) * rm, R], -1))
     c = lambda v: (lambda r: v)
-    bands = np.linspace(r1, 17.0, 5)
+    lo, hi = ARC["r"] - h - .035, ARC["r"] + h + .035
+    bands = [r1, (r1 + lo) / 2, lo, hi, 17.0]
     ring(KERB["r1"] - .06, RUN["r"] - h - .035, c(0), c(360), "plate", 2.68)
     for i, (a, b) in enumerate(zip(bands[:-1], bands[1:])):  # between the channels that go out to the trees and the bell
-        for u, v in zip(CUTS, CUTS[1:] + [CUTS[0] + 360]):
-            ring(a, b, cut(u, 1), cut(v, -1), "plate", 2.68, i)
+        here = [g for g in CUTS if a < hi - .01 or g != ARC["a"]]
+        for u, v in zip(here, here[1:] + [here[0] + 360]):
+            if i != 2 or not ARC["a"] <= u < ARC["b"]:
+                ring(a, b, cut(u, 1), cut(v, -1), "plate", 2.68, i)
     out = np.append(np.linspace(17.0, OUTER, 5), 22.06)
     w = math.degrees(1.53 / OUTER)
     for i, (a, b) in enumerate(zip(out[:-1], out[1:])):
@@ -146,21 +149,26 @@ def runner(q):
         band(q, "runner", "loam", [(r + h + .04, 0), (r + h, melt - .02)], u + e, v - e, (r, .5), step=2.5)
     bars = Bars()
 
-    def straight(az0, r0, r1, bars_to):
+    def straight(az0, r0, r1, bars_to, parts=None):
         ang = math.radians(az0)
         o, t = np.array([math.sin(ang), 0, -math.cos(ang)]), np.array([math.cos(ang), 0, math.sin(ang)])
         up = np.array([0, Y0, 0])
-        s = np.linspace(r0, r1, 6)
-        P = np.stack([o * s[:, None] + t * h * k + up + [0, melt, 0] for k in (-1, 1)])
-        grid(q, "melt", "molten", P, np.broadcast_to([0., 1, 0], P.shape), np.stack([np.repeat(s[None], 2, 0), np.repeat(np.array([[0.], [2 * h]]), 6, 1)], -1))
-        for k in (-1, 1):
+        ways = lambda k: [(r0, r1)] if parts is None else parts[k]
+        for a, b in ways(0):
+            s = np.linspace(a, b, 6)
+            P = np.stack([o * s[:, None] + t * h * k + up + [0, melt, 0] for k in (-1, 1)])
+            grid(q, "melt", "molten", P, np.broadcast_to([0., 1, 0], P.shape), np.stack([np.repeat(s[None], 2, 0), np.repeat(np.array([[0.], [2 * h]]), 6, 1)], -1))
+        for k, a, b in [(k, *w) for k in (-1, 1) for w in ways(k)]:
+            s = np.linspace(a, b, 6)
             P = np.stack([o * s[:, None] + t * k * (h + .04) + up, o * s[:, None] + t * k * h + up + [0, melt - .02, 0]])
             grid(q, "runner", "loam", P, np.broadcast_to(unit(-t * k + np.array([0, .3, 0])), P.shape), np.stack([np.repeat(s[None], 2, 0), np.repeat(np.array([[0.], [.067]]), 6, 1)], -1))
-        if r1 <= bars_to:  # where it ends
+        if r1 <= bars_to and parts is None or parts is not None and az0 != ARC["a"]:  # where it ends
             e = o * r1 + up
             P = np.stack([np.stack([e - t * (h + .04), e + t * (h + .04)]), np.stack([e - t * h + [0, melt - .02, 0], e + t * h + [0, melt - .02, 0]])])
             grid(q, "runner", "loam", P, np.broadcast_to(-o, P.shape), np.array([[(0, 0), (.52, 0)], [(0, .067), (.52, .067)]]))
         for i in range(int((bars_to - r0) / step)):
+            if parts is not None and abs(r0 + .03 + i * step - ARC["r"]) < h + .05:
+                continue
             c = o * (r0 + .03 + i * step) + up + [0, -.004, 0]
             bars.bar(c - t * (h + .05), c + t * (h + .05), .018, .014)
         if r1 > bars_to:
@@ -172,7 +180,28 @@ def runner(q):
             H.give(q, "bank", "loam")
     for a in CUTS:
         first = a == RUN["start"]
+        lo, hi = ARC["r"] - h, ARC["r"] + h
+        if a == ARC["a"]:
+            straight(a, r + h, lo, lo, {0: [(r + h, lo + .01)], -1: [(r + h, hi)], 1: [(r + h, lo)]})
+            continue
+        if ARC["a"] < a < ARC["b"]:
+            straight(a, r + h, RUN["out"], 17.0, {k: [(r + h, lo + (.01 if k == 0 else 0)), (hi - (.01 if k == 0 else 0), RUN["out"])] for k in (-1, 0, 1)})
+            continue
         straight(a, r + h, RUN["back"] if first else 17.0 if a == BELLAT["az"] else RUN["out"], 17.0)
+    # the bow to the bell
+    A = ARC["r"]
+    e = lambda x: math.degrees(h / x)
+    az = np.linspace(ARC["a"] - e(A), ARC["b"], 61)
+    grid(q, "melt", "molten", np.stack([polar(az, A + h, melt - .002), polar(az, A - h, melt - .002)]), np.broadcast_to([0., 1, 0], (2, 61, 3)), np.stack([np.repeat((np.radians(az) * A)[None], 2, 0), np.repeat(np.array([[0.], [2 * h]]), 61, 1)], -1))
+    inside = [g for g in CUTS if ARC["a"] < g < ARC["b"]]
+    for x, k, first in ((A - h, -1, ARC["a"] + e(A)), (A + h, 1, ARC["a"] - e(A))):
+        cuts = [first] + [g + s * e(x) for g in inside for s in (-1, 1)] + [ARC["b"]]
+        for u, v in zip(cuts[::2], cuts[1::2]):
+            band(q, "runner", "loam", [(x + k * .04, 0), (x, melt - .02)], u, v, (A, .5), step=2.5)
+    m = int(math.radians(ARC["b"] - ARC["a"]) * A / step)
+    for i in range(m):
+        g = ARC["a"] + (i + .5) * (ARC["b"] - ARC["a"]) / m
+        bars.bar(polar(g, A - h - .05, -.004), polar(g, A + h + .05, -.004), .018, .014)
     n = int(2 * math.pi * r / step)
     for i in range(n):
         g = 360 * i / n

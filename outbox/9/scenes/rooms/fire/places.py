@@ -199,7 +199,7 @@ def bell_profile(R=.62, H=1.06):
 
 def pour(s, L):
     # sand bed, the core with half its loam, the strickle on its spindle
-    C = (-.72, 0, .10)
+    C = (-2.35, 0, -1.35)
     n = 28
     turned(s, "mould", "blackiron", [(.86, 0), (.86, .07), (.84, .09), (0, .09)], C, n)
     pr = [(r * .90, .09 + y * .95) for r, y in bell_profile()]

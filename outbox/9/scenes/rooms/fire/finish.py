@@ -38,7 +38,11 @@ def main():
     job = json.loads((layout.HERE / "job.json").read_text(encoding="utf-8"))
     motion.main(to / "motion.json", info["motion"])
     (to / "steps.json").write_text(json.dumps(info["steps"], indent=1), encoding="utf-8")
-    print("\n".join(steps.most(to, info["steps"])))
+    drawn = steps.most(to, info["steps"])
+    print("\n".join(drawn))
+    most = int(next(v for v in drawn if v.startswith("most drawn")).split()[2].replace(",", ""))
+    if most > 150000:
+        raise SystemExit(f"{most} faces at once, 150000 are allowed")
     if (to / "light.npy").exists():
         print("\n".join(steps.lit(to, info["steps"], np.load(to / "light.npy"))))
     names = {n for f in ("room", "middle", "far") for n, _, _ in read(to / f"{f}.glb")}
@@ -47,10 +51,15 @@ def main():
     live = [l for l in info["lights"] if l["name"] not in SHOWN + BAKED and not (l["name"] == "window" and l.get("dark"))]
     if len(live) + len(lamps) > 36:
         raise SystemExit(f"{len(live)} + {len(lamps)} lamps, 36 are allowed")
+    stands = {k: {"top": round(v, 3)} for k, v in info["tops"].items()}
+    for w in info["works"]:
+        stands[w["spot"]]["large" if w.get("large") else "small"] = {"file": w["id"], "at": [round(w[k], 4) for k in "xyz"], "turn": round(w["turn"], 2), **{k: w[k] for k in ("pose", "scale") if k in w}}
+        if not w.get("large") and "pose" in w:
+            stands[w["spot"]]["pose"] = w["pose"]
     hull = {"axis": [0, 0], "profile": [[OUTER, F], [OUTER, F + 4.9], [OUTER, F + 7.8], [KERB["r0"], TOP]]}
     web.room(ME, {k: v for k, v in table.items() if k in names}, caps, hull, lamps,
              covers=["fire-hall-north", "fire-hall-south", "fire-east", "fire-west"],
-             stands={k: {"top": round(v, 3)} for k, v in info["tops"].items()},
+             stands=stands,
              beams=beams(live), open=True, blocked=blocked(), known=NOTES)
     mb = lambda g: round(sum(f.stat().st_size for f in to.glob(g)) / 1e6, 1)
     print("MB: shapes", mb("room.glb"), "far", mb("far.glb"), "skins as PNG", mb("*.png"), "light", mb("light.npy"), "captures", mb("cap-*.npy"))
