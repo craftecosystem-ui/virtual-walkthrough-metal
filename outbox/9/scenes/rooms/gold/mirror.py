@@ -28,7 +28,7 @@ def agx(x):
     return np.clip(v @ B.T, 0, 1)
 
 
-COOL = np.array([.86, .93, 1.0])
+COOL = np.array([.70, .92, 1.0])
 
 
 def band(P, D, r, y0, y1, inward, n, fill):

@@ -173,7 +173,7 @@ def punched(hh, w, px, pitch, seed):
     return np.tile(t, (hh // n + 1, w // n + 1))[:hh, :w]
 
 
-def hammered(hh, w, px, seed, wrap=(True, False), step=.112, bow=1.9, lean=3.1):
+def hammered(hh, w, px, seed, wrap=(True, False), step=.112, bow=1.9, lean=4.0):
     k = max(1, int(round(.009 / px)))
     n, m = max(8, hh // k), max(8, w // k)
     H, W = hh * px, w * px
@@ -183,7 +183,7 @@ def hammered(hh, w, px, seed, wrap=(True, False), step=.112, bow=1.9, lean=3.1):
     g = np.stack(np.meshgrid(np.arange(rows), np.arange(cols), indexing="ij"), -1).reshape(-1, 2).astype(float)
     g[:, 1] += .5 * (g[:, 0] % 2)
     g = (g + .5 + rng.uniform(-.44, .44, g.shape)) / [rows, cols] % 1 * [H, W]
-    t = np.radians(np.clip(rng.normal(lean, .6, len(g)), 1.5, 4.0))
+    t = np.radians(np.clip(rng.normal(lean, .6, len(g)), 2.4, 5.0))
     f = rng.uniform(0, 2 * math.pi, len(g))
     tilt = np.tan(t)[:, None] * np.stack([np.sin(f), np.cos(f)], 1)
     base = rng.uniform(-.0006, .0006, len(g))

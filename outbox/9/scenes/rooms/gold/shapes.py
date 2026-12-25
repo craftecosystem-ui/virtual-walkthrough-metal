@@ -261,7 +261,7 @@ def lights():
         a = float(F.angle(np.array((k + .5) * STEP)))
         f = float(F.factor(a))
         p = H.at(a, 9.90, .035)
-        H.light("wash", "AREA", p, 96 if k % 2 else 108, (1, .94, .84), size=(1.5, .26), to=H.at(a, 9.3 * f, 7.8), spread=56, seen=True)
+        H.light("wash", "AREA", p, 96 if k % 2 else 108, (1, .97, .90), size=(1.5, .26), to=H.at(a, 9.3 * f, 7.8), spread=56, seen=True)
         if k % 2:
             s, _n = place(k, 0.0, LOW + .16, -DEEP + .085, REF, V0)
             e, _n = place(k, 0.0, LOW + 2.6, -DEEP * .55, REF, V0)
@@ -277,10 +277,10 @@ def around_lamp():
 
 
 def bands():
-    for n, r, y, w, h, power, way in ((12, 9.9, 3.10, 4.2, 1.3, 3.1, -1), (6, 1.9, 8.30, 1.6, 3.8, 5.7, 1)):
+    for n, r, y, w, h, power, way in ((12, 9.9, 3.10, 4.2, 1.3, 5.1, -1), (6, 1.9, 8.30, 1.6, 3.8, 6.9, 1)):
         for i in range(n):
             a = TAU * (i + .5) / n
-            H.light("band", "AREA", H.at(a, r, y), power, (.86, .93, 1.0), size=(w, h), to=H.at(a, r + way, y), spread=180, seen=True)
+            H.light("band", "AREA", H.at(a, r, y), power, (.72, .92, 1.0), size=(w, h), to=H.at(a, r + way, y), spread=180, seen=True)
 
 
 def floors():
