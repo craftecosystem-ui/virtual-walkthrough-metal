@@ -30,10 +30,10 @@ Rooms `fire-hall-north`, `fire-east`, `fire-hall-south`, `fire-west`; one file, 
 | What | Value | How known |
 |---|---|---|
 | Triangles, near list | 221 thousand (budget 228) | counted by the build |
-| Triangles, middle list | about 102 thousand | reckoned with the same rules, without the stand-ins |
+| Triangles, middle list | 102 thousand | counted by the build |
 | Triangles, far list | 18 thousand (budget 24) | counted |
-| In view, before anything is left out behind walls | 54 (west) to 94 thousand (east) | `count.py`, run 5 |
-| Draws in view | 40 to 45, of 61 meshes in run 5 | counted; more than I like, 22 of them are the moving parts |
+| In view, before anything is left out behind walls | 54 thousand (shaft), 67 (west), 94 (east), all near list, run 5; 147 from the north door, run 2 | `count.py` |
+| Draws in view | 40 to 45, of 61 meshes in run 5 | counted; more than I like, about half of the 61 are moving parts or small skins |
 | Light picture | 2048, one third used, 5.3 cm a point near by | `room-check`, run 5 |
 | Black places | 3.4 % of the looks, nearly all under one brick hood; that hood has its own light since | run 5; the mend is not measured |
 | Needle faces | 10 | `count.py` |
