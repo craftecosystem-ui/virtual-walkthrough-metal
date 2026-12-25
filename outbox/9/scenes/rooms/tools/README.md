@@ -1,5 +1,7 @@
 # The shared tools
 
+**The crown of a bell is shut by the tool.** `Hall.finish` closes the small opening the shell leaves at the top with a lid and hangs a plain boss under it; a hidden band behind the joint of wall and cap covers the hairlines there. It lies 3 cm behind the wall; if your wall swells outwards there, set `H.band` larger. Give `"lid"` the tolerance .002 in `near`. To hang your own, set `H.crown = my_function` before `H.finish`; it is called in place of the boss, and the lid stays. `room-check.mjs` looks at the whole shell from inside and turns red when the sky is seen through it anywhere; the run on GitHub turns red too, with its pictures kept. `shell_test.py` proves the check on one shut and one open bell.
+
 One copy for every room, kept by the maker of the Copper Bell. It comes from `scenes/bells2/make` (the present tool: lamps are data, not code) with the tile maker written anew, because the old tiles are not in git. All paths hang on one setting, `METAL_OUT`, the working folder (default `rooms/_work`, never in git). Places and sizes come only from `design/plan.json` and `design/works.json`.
 
 ## Your room
@@ -9,7 +11,8 @@ One copy for every room, kept by the maker of the Copper Bell. It comes from `sc
 - `form.py` places from the plan, `solid.py`, `parts.py`, `hall.py` shapes (`Hall` is for bells), `kit.py` ornament as vectors, `paint.py` skins, `tiles.py` the common tiles (beat, forge, plan, rub, stain), `web.py` `room.glb`, `far.glb` and, with `middle=` rules, `middle.glb`.
 - `build.py` must leave `shapes/<room>/info.json` (centre, lights, lamps, works, tops), `room.web` and `next/*.glb` (all from `web.export`), `skins/<room>/table.json` and the pictures of the skins (from `paint.save`). `Hall.finish` writes the info.
 - `finish.py` is for bells. Any other room keeps its own `finish.py` in its folder, copying `next/` to `METAL_OUT/rooms/<room>/` and calling `web.room(...)`.
-- Works are drawn as plain stand-ins of true size.
+- `outside.py` draws what is seen under the rim of a bell: clouds, the core, the crossings and the other bells. The workflow calls it for every bell; `"without": ["clouds"]` in the job leaves parts away.
+- Works are drawn as plain stand-ins of true size: the scans are not in git and GitHub's machines cannot read them.
 
 ## Drawing on GitHub
 
@@ -18,7 +21,7 @@ Commit a changed `job.json` in your room and push `rooms/9-<name>`. The workflow
     gh run list --branch rooms/9-<name> --limit 1
     gh run download <run> --dir <folder outside git>
 
-A new push stops your older run. A `job.json` that is the same as on `rooms/9` is left alone. An empty picture or a script that fails turns the run red; a check that does not hold is written down but does not stop the pictures.
+A new push stops your older run. A `job.json` that is the same as on `rooms/9` is left alone. An empty picture or a script that fails turns the run red; any other check that does not hold is written down but does not stop the pictures.
 
     {"room": "copper", "web": true, "samples": 24,
      "bake": {"samples": 16, "size": 1024},

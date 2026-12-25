@@ -18,6 +18,7 @@ class Hall:
         self.C = (float(self.F.c[0]), 0.0, float(self.F.c[1]))
         self.lights, self.flames, self.lamps, self.ghosts, self.sight = [], [], [], [], []
         self.az = math.radians(self.F.az)
+        self.crown, self.band = None, .03
 
     def at(self, a, r, y=0.0):
         t = a + self.az
@@ -66,6 +67,26 @@ class Hall:
             N = np.zeros_like(P)
             N[..., 1] = 1
             self.q.add("floor", skin, P, N, np.stack([P[..., 0] - self.C[0], self.C[2] - P[..., 2]], -1), faces(*P.shape[:2]), chart=chart)
+
+    def shut(self):
+        F, q = self.F, self.q
+        end = float(F.Rr[-1])
+        s = float(np.interp(-(end + .06), -F.Rr[::1], F.S))
+        y = float(F.y_of_s(s))
+        skin = next((k for n, k in q.p if n == "cap"), None) or next((k for n, k in q.p if n.startswith("wall")), None) or next(k for _, k in q.p)
+        top(q, "lid", skin, end + .16, y, self.C, n=48, up=-1)
+        for k in range(4):
+            y = np.linspace(F.y1 - .12, F.y1 + .12, 5)
+            a = np.linspace(TAU / 4 * k, TAU / 4 * (k + 1), 49)
+            A, Y, P = F.grid(a, y, np.full((5, 49), -self.band))
+            q.add("lid", skin, P, self.inward(P), np.stack([(F.along(A) - F.along(np.array(a[0]))) * F.ref, F.q(Y) * F.ref], -1), faces(5, 49))
+        if self.crown:
+            self.crown()
+            return
+        h = F.lip + F.high
+        w = max(.30, end + .22)
+        low = float(np.interp(-w, -F.Rr, F.Y))
+        turned(q, "boss", "ring" if any(k == "ring" for _, k in q.p) else skin, curve([(0, low - .30), (w * .45, low - .27), (w * .85, low - .16), (w * 1.02, low - .04), (w * .96, h + .02)], 5), self.C, 64)
 
     def lip(self, skin, trim, bead_=None):
         F = self.F
@@ -123,12 +144,13 @@ class Hall:
             d = float(np.linalg.norm(np.array(aim) - p))
             self.light(name, "SPOT", p, power * d * d, colour, size=.045 * k, to=aim, wide=wide, blend=blend)
 
-    def finish(self, spots, extra=None, near=(), far=(), dense=(), skip=(), export=False, turn=26, only=()):
+    def finish(self, spots, extra=None, near=(), far=(), dense=(), skip=(), export=False, turn=26, only=(), middle=None):
         out = BELLS / "shapes" / self.me
+        self.shut()
         self.q.save(out)
         F = self.F
         info = dict(centre=F.c.tolist(), lamps=[[float(v) for v in p] for p in self.flames], works=spots, lights=self.lights, floor=F.floor_r, lip=F.lip, high=F.high, entrances=F.entrances(), ghosts=self.ghosts, big=self.lamps, **(extra or {}))
         (out / "info.json").write_text(json.dumps(info), encoding="utf-8")
         print(len(self.flames), "flames,", len(self.lights), "lights, works", [(w["spot"], w["id"], w["y"]) for w in spots])
         if export:
-            web.export(self.me, self.q, list(near), list(far), list(dense), skip_far=tuple(skip), turn=turn)
+            web.export(self.me, self.q, list(near), list(far), list(dense), skip_far=tuple(skip), turn=turn, middle=middle)
