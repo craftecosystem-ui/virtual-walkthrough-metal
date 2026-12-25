@@ -201,10 +201,10 @@ class House(Ring):
                 self.add("bronze", swept(line, q, uu), "hearth lip", .8)
             # the fire's own light upon its back and the arch
             p, q = line.at(c, -.17), line.at(c, -.30)
-            self.light("glow", "AREA", [p[0], sill + .24, p[1]], 210 if great else 140, (1, .36, .10), [w * .75, .16], [q[0], sill + 2.2, q[1]], 175, dark=True)
+            self.light("glow", "AREA", [p[0], sill + .24, p[1]], 70 if great else 48, (1, .30, .075), [w * .75, .16], [q[0], sill + 2.2, q[1]], 175, dark=True)
             p, f = line.at(c, .28), line.face(c)
             b = line.at(c, 2.2)
-            self.light("hearth", "AREA", [p[0], sill + .22, p[1]], 130 if great else 90, (1, .46, .18), [w * .8, .25], [b[0], 1.5, b[1]], 165, dark=True)
+            self.light("hearth", "AREA", [p[0], sill + .22, p[1]], 170 if great else 115, (1, .44, .17), [w * .8, .25], [b[0], 1.5, b[1]], 165, dark=True)
         for o in small:
             self.niche(line, o)
         else_ = kind == "shell"
@@ -217,7 +217,7 @@ class House(Ring):
             self.light("cove", "AREA", [p[0], 3.70, p[1]], 5, (1, .78, .54), [line.L * .28, .08], [q[0], 5.6, q[1]], 165)
         # light upon the wall and the floor of the bay, whiter than the fires, from behind the arch
         p, q = polar(RC - .5, mid), line.at(c, 0)
-        self.light("wash", "AREA", [p[0], 4.55, p[1]], 4 if kind != "shell" else 8, (1, .88, .74), [2.6, .5], [q[0], 1.1, q[1]], 150, dark=True)
+        self.light("wash", "AREA", [p[0], 4.55, p[1]], 10 if kind != "shell" else 16, (1, .88, .74), [2.6, .5], [q[0], 1.1, q[1]], 150, dark=True)
         # half a bowl over the bay
         v = np.linspace(0, np.pi / 2, 7)[:, None]
         rr, h = RC + (r[None] - RC) * np.cos(v), 2.02 * np.sqrt(np.maximum(0, 1 - (2 * t - 1) ** 2))[None] * np.sin(v)
@@ -276,9 +276,9 @@ class House(Ring):
         """The pot over the fire, on its chain."""
         R = .30 if great else .24
         p = line.put(np.array(c), sill + .34, np.array(-.06))
-        q = cutdown(curve(np.array([(0, 0), (R * .12, .002), (R * .45, .02 * R), (R * .82, .22 * R), (R, .62 * R), (R * .97, 1.0 * R), (R * .86, 1.24 * R), (R * .84, 1.30 * R), (R * .96, 1.40 * R), (R * .97, 1.44 * R), (R * .86, 1.43 * R), (R * .78, 1.28 * R)]), 3), .010)
-        self.add("bronze", turned(q, 12, tuple(p), size=R * .8), "cauldrons", .8)
-        self.add("bronze", turned([(R * .80, 1.27 * R), (0, 1.25 * R)], 12, tuple(p), size=R * .8), "cauldrons", .5)
+        q = cutdown(curve(np.array([(0, 0), (R * .12, .002), (R * .45, .02 * R), (R * .82, .22 * R), (R, .62 * R), (R * .97, 1.0 * R), (R * .86, 1.24 * R), (R * .84, 1.30 * R), (R * .96, 1.40 * R), (R * .97, 1.44 * R), (R * .86, 1.43 * R), (R * .78, 1.28 * R)]), 3), .004)
+        self.add("bronze", turned(q, 32 if great else 18, tuple(p), size=R * .8), "cauldrons", .8)
+        self.add("bronze", turned([(R * .80, 1.27 * R), (0, 1.25 * R)], 32 if great else 18, tuple(p), size=R * .8), "cauldrons", .5)
         f = line.face(c)
         e = np.array([f[1], 0, -f[0]])
         t = np.linspace(0, np.pi, 9)
@@ -309,7 +309,9 @@ class House(Ring):
             p = polar(18.86, s * a)
             m = math.atan2(-p[0], p[1])
             by = k in (1, 6)  # the walk passes these at arm's length: round, and their pots curved
-            self.add("pot", turned(cutdown(curve(q[5:-5], 3), .009) if by else lower, 32 if by else 13, (p[0], 0, p[1]), size=.31, a0=m - rad(118), a1=m + rad(118)), "pillars", .6)
+            self.add("pot", turned(cutdown(curve(q[5:-5], 4), .0035) if by else lower, 32 if by else 13, (p[0], 0, p[1]), size=.31, a0=m - rad(118), a1=m + rad(118)), "pillars", .6)
+            f = polar(17.0, s * a)  # one narrow light down the front of each pillar
+            self.light("pillars", "SPOT", [f[0], 5.0, f[1]], 110, (1, .80, .56), .08, [p[0], 1.5, p[1]], wide=34, blend=1.0, dark=True)
             if by:
                 for e in (q[:6], q[-6:]):
                     self.add("pot", turned(e, 32, (p[0], 0, p[1]), size=.31, a0=m - rad(118), a1=m + rad(118)), "pillars", .6)
@@ -489,7 +491,7 @@ class House(Ring):
                 at[n]["x"], at[n]["z"] = x, z  # the plan follows when the drawing is agreed
                 self.tops[n], self.turns[n], self.swing_of[n] = {"top": y}, m, f"swing-{tag}"
                 for way, power in ((1.75, 520), *(((-1.6, 240),) if more else ())):  # what hangs across the ring is seen from behind, too
-                    self.light("works", "SPOT", [x + F[0] * way, 4.30, z + F[1] * way], power, (1, .92, .80), .03, [x, y + size[n][0][1] / 2, z], wide=20, blend=.8)
+                    self.light("works", "SPOT", [x + F[0] * way, 4.30, z + F[1] * way], power, (1, .92, .80), .09, [x, y + size[n][0][1] / 2, z], wide=30, blend=.9)
         for s, looks, name in ((1, swing.EAST, "east"), (-1, swing.WEST, "west")):
             for k, look in looks.items():
                 a, b = (polar(18.86, s * self.pillar(q)) for q in (k, k + 1))

@@ -105,10 +105,10 @@ def limed(C, pale, seed):
         return (q - q.mean()) / q.std()
     big, warm, mid = cloud(.26, 0, (.1, .3)), cloud(.34, 1, (.6, .2)), cloud(.09, 2, (.3, .7))
     grain = C.read("stain", .16, (0,), (.2, .4))[..., 0] - .5
-    where = [cloud(.16, k % 3, (.17 * k, .29 * k)) for k in range(3)]
-    top = np.exp(np.stack(where) * 2.2)
+    where = [cloud(.11, k % 3, (.17 * k, .29 * k)) for k in range(3)]
+    top = np.exp(np.stack(where) * 3.4)
     top /= top.sum(0)
-    marks = sum(t * strokes(big.shape, C.px, .11, .0019, g, seed + k) for k, (t, g) in enumerate(zip(top, (.32, -.55, 1.15))))
+    marks = sum(t * strokes(big.shape, C.px, .060, .0024, g, seed + k) for k, (t, g) in enumerate(zip(top, (.32, -.75, 1.35))))
     base = V(.400, .325, .235) if pale else V(.330, .222, .122)
     close, sand = cloud(.030, 0, (.7, .4)), np.random.default_rng(seed + 40).random(big.shape).astype(np.float32)
     burnt = ramp(cloud(.055, 1, (.25, .55)) + .5 * marks, .5, 2.0)  # where the trowel pressed longest: darker, closed, shining
@@ -194,7 +194,7 @@ def house_roofhall(name):
 def house_floor(name):
     """Red oxide laid by hand and rubbed until it shines, darker where one walks, with the hair cracks such a floor has."""
     C = cloth(2.4, 2.4, .0015, 7)
-    c, q, H, (big, mid, fine, tiny) = earth(C, (.120, .0140, .0095), (.165, .0205, .0130), (.215, .0320, .0190), (.10, .24), wave=.0012, seed=2)
+    c, q, H, (big, mid, fine, tiny) = earth(C, (.175, .0220, .0140), (.240, .0320, .0195), (.300, .0480, .0270), (.12, .28), wave=.0012, seed=2)
     sr, _ = C.slope("rub", .5, .03)
     crack = ramp(np.abs(big[..., 0] - mid[..., 0] * .3 - .35), .0025, 0) * ramp(mid[..., 1], .6, .85)
     keep(name, (c * (1 - .5 * crack)[..., None], np.clip(q + crack * .4, 0, 1), None, C.grad(H - crack * .0006) * .5 + sr, np.ones_like(q)), (2.4, 2.4))
@@ -374,7 +374,7 @@ def house_inlay(name):
     nick = ramp(C.read("stain", .06, (0,), (.4, .4))[..., 0], .70, .80) * np.exp(-((y - .098) / .016) ** 2)
     c = mix(m, c, mix(np.clip(rim + .5 * soft[..., 0], 0, 1), V(.40, .235, .080), V(.70, .47, .18)))
     c = mix(lost, c, V(.010, .007, .005)) * (1 - .35 * nick)[..., None]
-    H = m * .00035 - lost * .0005 - pores * .0003 - nick * .0009
+    H = m * .00010 - lost * .00022 - pores * .00015 - nick * .00025
     keep(name, (c.astype(np.float32), np.clip((q - .10 * rim) * (1 - m) + (.26 + .14 * soft[..., 1]) * m + .3 * lost, .12, .9), m, C.grad(gaussian_filter(H, .6, mode="wrap").astype(np.float32)), (1 - .6 * lost).astype(np.float32)), (.60, .30))
 
 
@@ -441,6 +441,8 @@ def cushioned(name, form):
     s = C.grad(h) + slope
     rub = np.clip(ridge * .55 + .45 * np.exp(-(edge / .006) ** 2) + .30 * ramp(big[..., 0], .5, .8) + .16 * (mid[..., 1] - .5), 0, 1)
     q = np.clip(.88 + .06 * hollow - .05 * rub, 0, 1).astype(np.float32)
+    hollow = hollow * ramp(edge, .003, .014)  # the seam lies open to the light
+    s = s * (.35 + .65 * ramp(edge, .002, .012))[..., None]
     dark = np.clip(1 - .62 * hollow - .10 * (h < .00012), 0, 1).astype(np.float32)
     first = None
     for dyed, (deep, worn_, line) in DYES.items():

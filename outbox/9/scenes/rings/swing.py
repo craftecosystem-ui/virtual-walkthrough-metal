@@ -21,6 +21,7 @@ ACROSS = {(1, 1): ("elephant", "inlay", 3.70, .98, 1.02, 0, ("indigo", "ochre", 
 ON = {1: {0: (4, 5, 6), 2: (7, 8, 9), 3: (10, 11, 12), 4: (13, 14, 15), 6: (19, 20, 21)}, -1: {0: (4, 5, 6), 2: (7, 8, 9, 10), 3: (), 4: (11, 12, 13, 14), 6: (19, 20, 21)}}
 ON_ACROSS = {(1, 1): (1, 2, 3), (1, 6): (16, 17, 18), (-1, 1): (1, 2, 3), (-1, 6): (15, 16, 17, 18)}
 BEAM = 3.42
+FEET = ("house-east-12", "house-east-17", "house-east-20", "house-west-2", "house-west-20")
 AT_HAND = {("e1", -1): "betel", ("e1", 1): "bolster", ("e3", 1): "cloth", ("w0", 1): "cloth", ("w4", 1): "betel"}  # by swing and end
 
 SHAPES = {
@@ -88,7 +89,7 @@ def link(c, z, turn, long=.17, wide=.108, thick=.0135, n=8, sides=3):
     a, b = np.cos(g), np.sin(g)
     L = np.asarray(c) + (np.sign(a) * np.abs(a) ** .8 * k)[:, None] * side + (np.sign(b) * np.abs(b) ** .8 * h)[:, None] * z
     P, N, T, I = tube(L, thick, sides, up=np.cross(side, z), closed=True)
-    return P, N, T * [1, .42 / T[:, 1].max()], I  # one picture goes once round the link
+    return P, N, T * [1, .42 / T[:, 1].max() if sides > 6 else 1], I  # one picture goes once round the link
 
 
 def limb(pts, radii, k=3, free=False):
@@ -113,17 +114,28 @@ def beast(kind, foot, z, face, tall=.205, flip=1, near=False):
     for i, (P, N, F) in enumerate([main, *more]):
         ear = kind == "elephant" and near and i in (2, 3, 7, 8) or kind == "elephant" and not near and i in (2, 3, 4, 5)
         T = (P[:, :2] + [.9 if ear else 0, 0]) * tall
+        way = np.abs(N[F].mean(1)).argmax(1)
         Q = np.asarray(foot) + tall * (P[:, :1] * x + P[:, 1:2] * z + P[:, 2:] * face)
         M = N[:, :1] * x + N[:, 1:2] * z + N[:, 2:] * face
         side = np.abs(N[F].mean(1)[:, 2]) > .52
-        for skin, on in (((kind if kind == "elephant" else "cast"), side), ("cast", ~side)):
+        flat = [("cast", ~side & (way == w), P[:, [i for i in range(3) if i != w]] * tall) for w in range(3)]  # the plain brass: laid on from whichever way it faces
+        for skin, on, T in ((kind if kind == "elephant" else "cast", side, T), *flat):
             if on.any():
                 k, f = np.unique(F[on], return_inverse=True)
                 out.append((skin, (Q[k], M[k], T[k], f.reshape(-1, 3))))
-    for s in (-1, 1):  # two bars under the feet, joined at the ends
-        out.append(("cast", tube(np.asarray(foot) + np.linspace(-.50, .52, 2)[:, None] * tall * x - .006 * z + s * .025 * face, .009, 6, up=z)))
-    for e in (-.50, .52):
-        out.append(("cast", tube(np.asarray(foot) + e * tall * x - .006 * z + np.array([-.034, .034])[:, None] * face, .012, 6, up=z)))
+    # a cast plate under the feet, a little hollow at its sides, its edge rounded; an eye below takes the next link
+    a = np.linspace(0, TAU, 33)
+    k = (np.abs(np.cos(a)) ** 5 + np.abs(np.sin(a)) ** 5) ** (-1 / 5)
+    ex, ef = k * np.cos(a) * tall * .53, k * np.sin(a) * .040
+    P, T, v = [], [], 0.0
+    for g, y in ((0, 0), (.90, 0), (1, -.004), (1, -.012), (.90, -.016), (0, -.016)):
+        P.append(np.asarray(foot) + (g * ex)[:, None] * x + (g * ef)[:, None] * face + (y + .004) * z)
+        T.append(np.stack([g * ex, g * ef + v], -1))
+        v += .02
+    P = np.stack(P)
+    for i, j in ((0, 2), (1, 4), (3, 6)):
+        M = grid(P[i:j], np.repeat((unit(np.cos(a)[:, None] / tall / .53 * x + np.sin(a)[:, None] / .040 * face) if i == 1 else (z if i == 0 else -z) * np.ones((33, 1)))[None], j - i, 0), np.stack(T[i:j]))
+        out.append(("cast", M))
     return out
 
 
@@ -367,7 +379,7 @@ def betel(at):
     out += [("cast", m) for m in spun(np.array([(.0, .024), (.060, .017), (.098, .006), (.100, -.014)])[::-1], (x - .118, y + .098, z), t, 32)]
     for a in (.5, 2.6, 4.7):  # the little boxes inside
         c = (x + .046 * math.cos(a), y + .010, z + .046 * math.sin(a))
-        out += [("cast", m) for m in spun(np.array([(.034, 0), (.036, .034), (.030, .046), (.008, .050), (.006, .058), (0, .060)]), c, Z, 14)]
+        out += [("cast", m) for m in spun(np.array([(.034, 0), (.036, .034), (.030, .046), (.008, .050), (.009, .055), (.006, .059), (0, .060)]), c, Z, 20)]
     for dx, dz in ((.175, .02), (.225, .09)):
         out += [("cast", m) for m in spun(np.array([(0, 0), (.022, 0), (.024, .006), (.034, .030), (.037, .058), (.040, .062), (.035, .060), (.031, .030), (0, .010)]), (x + dx, y, z + dz), Z, 20)]
     return out
@@ -480,9 +492,13 @@ def swing(R, at, m, L, look, works, empty=False, seed=0, name="", fine=False, sh
             g = 1 + .16 * (n_ - 1 - j)
             for k, M in cushion((u, lay_y + j * t - .012 * j, z), min(cw * g, wide[i] + gap + .06), min(cd * g, d - .10), t + .012 * j, cloths[(i + j + 1) % len(cloths)], rad([4, -3, 5, -6][(i + j + seed) % 4]), seed + i * 3 + j, coarse=not near):
                 lay(k, M, "swing cushions")
+        if n in FEET:  # what stands on feet gets a small turned board, or it would sink into the cloth
+            q = max(wide[i] / 2 + .012, .05)
+            for M in spun(np.array([(q * .9, 0), (q, .003), (q, .009), (q * .97, .012), (0, .012)]), (u, top - .010, z), Z, 40 if near else 20):
+                lay("teak", M, "swing boards under feet")
         p = tw(np.array([u, top - .004, z]))
         p = base + p[0] * X + p[2] * F
-        tops[n] = (float(p[0]), top - .004, float(p[2]))
+        tops[n] = (float(p[0]), top + (.002 if n in FEET else -.004), float(p[2]))
     for x, y in ((-w / 2 - .34, 2.34), (w / 2 + .34, 2.46)):
         M, f = lamp((x, BEAM - .13, .0), y)
         for q in M:

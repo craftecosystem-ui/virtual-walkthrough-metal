@@ -112,10 +112,8 @@ def shape(name, u, v, under=False, folds=True):
         up = np.clip(t * 6, 0, 1) if not under else -np.clip(t * 6, 0, 1)
         edge = 1 - np.abs(up)
         y = y + f * up
-        z = z + f * np.sign(b) * edge * (db < da)
-        x = x + f * np.sign(a) * edge * (db >= da)
         # the seam itself runs in small waves
-        y = y + .0022 * noise(np.where(db < da, X, Z + W), .05, seed + 7, L) * np.exp(-np.minimum(da, db) / .012)
+        y = y + .0022 * noise(np.where(db < da, X, Z + W), .05, list(FORMS).index(name) + 10, L) * np.exp(-np.minimum(da, db) / .012)
     y = np.maximum(y, 0)
     return np.stack([x * turned, y, z * turned], -1).astype(np.float32)
 

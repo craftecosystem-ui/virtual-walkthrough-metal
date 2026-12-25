@@ -1,5 +1,6 @@
 {
   "room": "house",
+  "judge": true,
   "web": true,
   "samples": 48,
   "seconds": 280,
@@ -22,7 +23,7 @@
       "fov": 84
     },
     {
-      "name": "swing",
+      "name": "middle",
       "eye": [
         6.3,
         10.22,
