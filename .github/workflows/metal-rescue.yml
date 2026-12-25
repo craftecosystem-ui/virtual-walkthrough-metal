@@ -1,0 +1,87 @@
+name: metal rescue
+on:
+  pull_request:
+    types: [opened, reopened]
+permissions:
+  contents: read
+env:
+  AT: outbox/9/scenes/rooms/_work
+jobs:
+  read:
+    if: github.head_ref == 'rescue/baked' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - id: run
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          [[ $BODY =~ run\ ([0-9]+)\ of\ ([0-9a-f]{7}) ]]
+          echo "id=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+          echo "commit=${BASH_REMATCH[2]}" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v6
+        with:
+          path: outbox/9/scenes/rooms/_work
+          key: metal-room-${{ steps.run.outputs.id }}
+          fail-on-cache-miss: true
+      - env:
+          COMMIT: ${{ steps.run.outputs.commit }}
+        run: |
+          mkdir baked
+          python3 - <<'P'
+          import hashlib, json, os, pathlib, zipfile
+          at, commit = pathlib.Path(os.environ["AT"]), os.environ["COMMIT"]
+          print("rooms", [p.name for p in (at / "rooms").iterdir()] if (at / "rooms").exists() else "none")
+          for next_ in sorted(at.glob("shapes/*/next")):
+              me = next_.parent.name
+              d, o = at / "rooms" / me, at / "out" / me
+              files = {}
+              for src in (next_, d):
+                  for p in sorted(src.glob("*")) if src.exists() else []:
+                      if p.name in ("light.npy", "room.glb", "far.glb", "middle.glb", "room.json", "steps.json", "motion.json", "check.txt") or (p.name.startswith("cap-") and p.suffix == ".npy"):
+                          files[p.name] = p
+              for n in ("check.txt", "count.txt", "bake.txt"):
+                  if (o / n).exists():
+                      files[n] = o / n
+              if "light.npy" not in files:
+                  print(me, "has no light picture, left out", sorted(files))
+                  continue
+              said = files["check.txt"].read_text().split("\n")[0] if "check.txt" in files else "no check"
+              holds = said.strip().endswith("holds")
+              caps = [c["file"] for c in json.loads(files["room.json"].read_text()).get("captures", [])] if "room.json" in files else []
+              z = pathlib.Path("baked") / f"{me}-{commit}{'' if holds else '-check-open'}.zip"
+              with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as k:
+                  for n, p in sorted(files.items()):
+                      k.write(p, f"{me}/{n}")
+              s = hashlib.sha256(z.read_bytes()).hexdigest()
+              pathlib.Path(f"{z}.sha256").write_text(f"{s}  {z.name}\n")
+              print("BAKED", z.name, round(z.stat().st_size / 1e6, 1), "MB", s, "|", said, "| missing captures", [c for c in caps if c not in files], "|", " ".join(f"{n}:{p.stat().st_size}" for n, p in sorted(files.items())))
+          P
+          ls baked | grep -q zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: baked
+          path: baked
+          retention-days: 14
+  publish:
+    needs: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: baked
+          path: baked
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cd baked
+          sha256sum --check --strict *.sha256
+          gh release view metal-baked > /dev/null 2>&1 || gh release create metal-baked --target main --latest=false --title "Baked rooms" --notes "Light picture, captures, shapes and the report of the check for each room, one archive for each commit. Only our own rooms; no works are in it." || gh release view metal-baked > /dev/null
+          have=$(gh release view metal-baked --json assets --jq '.assets[].name')
+          for z in *.zip; do
+            if grep -qx "$z.sha256" <<< "$have"; then echo "$z is there already"; else gh release upload metal-baked "$z" "$z.sha256" --clobber; fi
+          done
