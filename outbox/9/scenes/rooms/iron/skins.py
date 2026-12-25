@@ -434,14 +434,15 @@ def heatway(t, z):
     c = mix(V(.150, .164, .195), V(.330, .350, .385), np.clip(.42 + .16 * a + .12 * b + .05 * d, 0, 1))
     far = np.maximum(y - .006, 0) * (1 + .16 * a) + .008 * b
     heat = np.interp(far, [0, .035, .070, .100, .130, .165, .205], [.75, 1.10, 1.45, 1.75, 2.05, 2.45, 3.0])
-    k = smooth(.225, .165, far) * (1 - .35 * smooth(1.0, 2.2, b))
+    k = smooth(.235, .175, far) * (1 - .35 * smooth(1.0, 2.2, b))
     c = mix(c, Y.temper(heat).astype(np.float32) * 1.7, k * .92)
     c = mix(c, SOOT, smooth(.010, .004, y + .002 * b) * .9)
     pin = np.hypot((u + .06) % .12 - .06, y - .262)
     head, ring = smooth(.0170, .0150, pin), np.exp(-((pin - .0182) / .0016) ** 2)
     c = mix(mix(c, V(.56, .57, .59), head * .7), SOOT, ring * .7)
     hgt = .0030 * np.sqrt(np.clip(1 - (pin / .0172) ** 2, 0, 1)) - .0010 * ring - .0016 * smooth(.010, .003, y) + .00006 * b
-    save(ME, "heatway", c, .42 + .05 * b - .06 * k, .55, slope(gaussian_filter(hgt, 1.0, mode="wrap"), px, True), (1.8, .6), t)
+    ember = np.clip(smooth(.034, .004, y + .004 * b) * (.62 + .30 * a + .22 * b), 0, 1)
+    save(ME, "heatway", c, .42 + .05 * b - .06 * k, .55, slope(gaussian_filter(hgt, 1.0, mode="wrap"), px, True), (1.8, .6), t, glow=(ember, V(4.6, .78, .07)))
 
 
 def cells(w, h, px, n, seed):
@@ -529,9 +530,10 @@ def bars(t, z):
         a, b, d = noise(h, w, px, .5, .05, 1.4, seed), noise(h, w, px, .06, .008, 1.1, seed + 1), noise(h, w, px, .012, .002, .9, seed + 2)
         s, ridge, tone = blows(w, h, px, n, seed + 3, .085)
         ridge = ridge * np.clip(.55 + .3 * a, 0, 1)
-        c = mix(V(.105, .124, .168), V(.225, .252, .312), np.clip(.36 + .20 * a + .10 * b + .16 * (tone - .5) + .05 * d, 0, 1))
+        c = mix(V(.066, .080, .118), V(.160, .184, .248), np.clip(.36 + .20 * a + .10 * b + .16 * (tone - .5) + .05 * d, 0, 1))
+        c = c * (1 + .30 * np.clip(noise(h, w, px, .45, .08, 1.5, seed + 9), -1.6, 1.6)[..., None] * V(.55, -.25, .35))
         c = mix(c, V(.62, .63, .65), ridge * .20)
-        return c, .40 + .03 * b + .02 * d - .08 * ridge + .05 * (tone - .5), np.clip(.68 + .20 * ridge, 0, 1), s + slope(.00006 * b + .00003 * d, px, True)
+        return np.clip(c, 0, 1), .33 + .03 * b + .02 * d - .08 * ridge + .05 * (tone - .5), np.clip(.68 + .20 * ridge, 0, 1), s + slope(.00006 * b + .00003 * d, px, True)
 
     n = 1024 // z
     c, r, m, s = iron(n, n, 1.0 / n, 801, 170)
@@ -559,17 +561,25 @@ def bars(t, z):
     px = 1.1 / n
     a, b, d = noise(n, n, px, .26, .06, 1.6, 851), noise(n, n, px, .070, .016, 1.3, 852), noise(n, n, px, .012, .0025, 1.0, 853)
     x, y = np.meshgrid((np.arange(n) + .5) / n, (np.arange(n) + .5) / n)
-    f = TAU * (20 * y + 2 * x) + 1.7 * a + .55 * b + .10 * d
-    f2 = TAU * (43 * y - 3 * x) + 3.0 * a + .8 * b
+    f = TAU * (42 * y + 3 * x) + 3.0 * a + .85 * b + .10 * d
+    f2 = TAU * (87 * y - 5 * x) + 3.0 * a + .8 * b
     line = .5 + .5 * np.sin(f)
     water = np.clip(.58 * line ** 2.4 + .30 * (.5 + .5 * np.sin(f2)) ** 2 + .10 * d, 0, 1)
-    c = mix(V(.105, .118, .142), V(.265, .284, .318), water)
+    c = mix(V(.150, .164, .192), V(.228, .245, .276), water)
     save(ME, "watered", c * (1 + .03 * a)[..., None], .42 - .07 * water, .58, slope(.000035 * water, px, True), (1.1, 1.1), t)
+
+    n = 1024 // z
+    c, r, m, s = iron(n, n, 1.0 / n, 881, 420)
+    u, v = Area(n, n, 1.0 / n).uv()
+    vein = smooth(.10, .02, np.abs(((v * 9 + 2.2 * np.abs((u * 2) % 1 - .5)) % 1) - .5))
+    save(ME, "leaf", mix(c * 1.12, V(.40, .42, .47), vein * .30), r - .04, m, s * .6, (1.0, 1.0), t)
+    c, r, m, s = iron(n, n, 1.0 / n, 891, 150)
+    save(ME, "block", c * V(.80, .78, .74), r + .10, m * .75, s, (1.0, 1.0), t)
 
     n = 512 // z
     px = .8 / n
     a, b = noise(n, n, px, .4, .04, 1.4, 861), noise(n, n, px, .03, .004, 1.0, 862)
-    save(ME, "table", mix(V(.24, .25, .27), V(.36, .37, .385), np.clip(.45 + .2 * a + .1 * b, 0, 1)), .50 + .03 * b, .55, slope(.00005 * b, px, True), (.8, .8), t)
+    save(ME, "table", mix(V(.150, .162, .185), V(.250, .264, .290), np.clip(.45 + .2 * a + .1 * b, 0, 1)), .50 + .03 * b, .55, slope(.00005 * b, px, True), (.8, .8), t)
 
 
 def everything(z=1, *what):

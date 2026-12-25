@@ -4584,6 +4584,139 @@
    }
   },
   {
+   "id": "mon-ironhammerhead",
+   "model": "mon-ironhammerhead",
+   "title": "Head of a hammer from Monticello",
+   "titleAsGiven": null,
+   "room": "iron",
+   "spot": 10,
+   "where": "around",
+   "height": 0.021497,
+   "width": 0.11354,
+   "depth": 0.024394,
+   "sizeAsStated": null,
+   "sizeFrom": "the file's own numbers, read as millimetres; the page gives no measures",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies by itself",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "on the record of the data set",
+   "author": "University of Virginia Library and Thomas Jefferson Foundation at Monticello",
+   "holder": "Thomas Jefferson Foundation at Monticello",
+   "number": "16-2212T-DRS-00006",
+   "link": "https://doi.org/10.18130/V3/XOCSXO",
+   "record": null,
+   "date": null,
+   "place": "Monticello, Virginia, United States",
+   "material": "Iron",
+   "unknown": [
+    "date"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/mon-ironhammerhead.far.glb",
+     "triangles": 4000,
+     "bytes": 48948,
+     "pictureMemoryMB": null
+    },
+    "near": {
+     "file": "web/pieces/mon-ironhammerhead.glb",
+     "triangles": 50000,
+     "bytes": 328452,
+     "pictureMemoryMB": null
+    },
+    "full": {
+     "file": "web/pieces/mon-ironhammerhead.full.glb",
+     "triangles": 53330,
+     "bytes": 341108,
+     "pictureMemoryMB": null
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": 0.001,
+    "estimated": "the scan holds only the shape: its one brown is a setting of the program, roughness 0.8 and not metal are our estimate",
+    "normals": null,
+    "notes": []
+   }
+  },
+  {
+   "id": "mon-ironanvilhardy",
+   "model": "mon-ironanvilhardy",
+   "title": "Hardy from a smith's shop",
+   "titleAsGiven": null,
+   "room": "iron",
+   "spot": 110,
+   "where": "around",
+   "height": 0.01734,
+   "width": 0.060877,
+   "depth": 0.037191,
+   "sizeAsStated": null,
+   "sizeFrom": "the file's own numbers, read as millimetres; the page gives no measures",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies by itself",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "on the record of the data set",
+   "author": "University of Virginia Library and Thomas Jefferson Foundation at Monticello",
+   "holder": "Thomas Jefferson Foundation at Monticello",
+   "number": "113-674AA-NOS-00323",
+   "link": "https://doi.org/10.18130/V3/XOCSXO",
+   "record": null,
+   "date": "The shop: about 1794 to the early 1800s",
+   "place": "Monticello, Virginia, United States",
+   "material": "Iron",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/mon-ironanvilhardy.far.glb",
+     "triangles": 5000,
+     "bytes": 110508,
+     "pictureMemoryMB": null
+    },
+    "near": {
+     "file": "web/pieces/mon-ironanvilhardy.glb",
+     "triangles": 100000,
+     "bytes": 1096000,
+     "pictureMemoryMB": null
+    },
+    "full": {
+     "file": "web/pieces/mon-ironanvilhardy.full.glb",
+     "triangles": 114822,
+     "bytes": 1220144,
+     "pictureMemoryMB": null
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      90
+     ]
+    ],
+    "scale": 0.001,
+    "estimated": "roughness 0.8 and not metal are our estimate",
+    "normals": null,
+    "notes": []
+   }
+  },
+  {
    "id": "81a15818",
    "model": "81a1581843af42c193ae66eeb5830fc9",
    "title": "Bidri Pandan with Chevrons",

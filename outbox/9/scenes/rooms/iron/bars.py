@@ -14,23 +14,28 @@ from form import WORKS
 from parts import TAU, box, faces, spun, torus, tube, turned, unit, way
 
 UP = np.array([0, 1.0, 0])
-FAR, R, FORK, THICK = 6.0, 2.85, .55, .42
+R, FORK, THICK = 2.75, .55, .42
+# at: the bar in the room, metres towards local 90 and local 0; face: the local bearing the group looks to, so that both doors see into the leaves
 # stand: bearing on the circle, height of the tongue, breadth of the leaf, breadth and depth of the tongue, height of the leaf over the tongue before it curls
 GROUPS = {
-    0: dict(form="twist", stands={10: (-62, 1.30, .80, .34, .24, .54), 6: (-21, 1.30, .82, .32, .26, .62), 7: (21, 1.28, .84, .36, .26, .60), 2: (62, 1.32, .78, .30, .22, .52)}),
-    90: dict(form="plain", stands={4: (-60, 1.18, .96, .42, .30, .68), 3: (0, 1.16, .96, .30, .25, .82), 8: (60, 1.24, .98, .38, .30, .62)}),
-    270: dict(form="leaf", stands={9: (-60, 1.26, .84, .28, .24, .58), 5: (0, 1.18, 1.18, .60, .38, .66), 11: (60, 1.28, .88, .38, .24, .56)}),
+    0: dict(form="twist", at=(0, 6.35), face=180, stands={10: (-62, 1.30, .80, .34, .24, .54), 6: (-21, 1.30, .82, .32, .26, .62), 7: (21, 1.28, .84, .36, .26, .60), 2: (62, 1.32, .78, .30, .22, .52)}),
+    90: dict(form="plain", at=(6.10, .75), face=194, stands={4: (-60, 1.18, .96, .42, .30, .68), 3: (0, 1.16, .96, .30, .25, .82), 8: (60, 1.24, .98, .38, .30, .62)}),
+    270: dict(form="leaf", at=(-6.10, .75), face=166, stands={9: (-60, 1.26, .84, .28, .24, .58), 5: (0, 1.18, 1.18, .60, .38, .66), 11: (60, 1.28, .88, .38, .24, .56)}),
 }
 LARGE = {4: 5}
-LAMP = {3: 7.5, 4: 6.5, 5: 7.0, 8: 7.0}
-EXTRA = {10: dict(id="iron-10", title="hammer head and hardy", size=(.1135, .0609, .0372)), 11: dict(id="iron-11", title="door lock", size=(.278, .148, .030))}
+LAMP = {3: 10.5, 4: 9.0, 5: 8.5, 8: 9.5, 10: 9.0}
+EXTRA = {11: dict(id="iron-11", title="door lock", size=(.278, .148, .030))}
+# the second work on a stand: the number of the stand and a hundred
 
 
 class Frame:
     def __init__(self, H, b):
-        a = math.radians(b) + H.az
+        a = math.radians(GROUPS[b]["face"] + 180) + H.az
         self.out, self.side = np.array([math.sin(a), 0, -math.cos(a)]), np.array([math.cos(a), 0, math.sin(a)])
-        self.c = np.array([H.C[0], 0, H.C[2]]) + FAR * self.out
+        x, z = GROUPS[b]["at"]
+        self.c = np.array([H.C[0] + x * math.cos(H.az) + z * math.sin(H.az), 0, H.C[2] + x * math.sin(H.az) - z * math.cos(H.az)])
+        out = math.radians(GROUPS[b]["face"] + 180)
+        self.land = (x + .47 * math.sin(out), z + .47 * math.cos(out))
 
     def at(self, u, y, w=0.0):
         u, y, w = np.broadcast_arrays(*(np.asarray(v, float) for v in (u, y, w)))
@@ -130,7 +135,7 @@ def twisted(s, *stretches):
     return f
 
 
-def head(q, p, n, r, seed, m=8):
+def head(q, p, n, r, seed, m=14):
     g = Y.rng(78, int(abs(seed)) + 60 * (seed < 0))
     spun(q, "bars", "filed", np.array([(r * 1.05, -.004), (r, r * .20), (r * .62, r * .46), (0, r * .52)]) * [1, 1], p, unit(np.asarray(n) + g.normal(0, .05, 3)), m)
 
@@ -185,6 +190,47 @@ def soft_(P, ref):
     return N * np.where(np.einsum("ijk,ijk->ij", N, ref) < 0, -1, 1)[..., None]
 
 
+def wire(q, name, P, front, a, b):
+    """A thin square rod, a thick where it begins and b where it ends."""
+    P = np.asarray(P, float)
+    n = len(P)
+    T = unit(np.gradient(P, axis=0))
+    A = np.empty_like(P)
+    f = np.asarray(front, float)
+    for i in range(n):
+        f = unit(f - T[i] * (f @ T[i]))
+        A[i] = f
+    B = np.cross(T, A)
+    w = np.linspace(a, b, n)[:, None] * .5
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
+    ring = [P + w * (x * B + y * A) for x, y in ((1, 1), (-1, 1), (-1, -1), (1, -1))]
+    for i, N in enumerate((A, -B, -A, B)):
+        q.add(name, "filed" if i == 0 else "forged", np.stack([ring[i], ring[(i + 1) % 4]], 1), np.stack([N, N], 1), np.stack([np.stack([s, 0 * s + .1 * i], 1), np.stack([s, 0 * s + .1 * i + a], 1)], 1), faces(n, 2))
+
+
+def petal(q, name, p, along, front, long, kind, seed):
+    """A leaf without a work, three shapes: a pointed one, a lobed one, a round one; hollow, with a crease in the middle, its edge filed."""
+    r = Y.rng(83, seed)
+    x = unit(np.asarray(along, float))
+    f = unit(front - x * (front @ x))
+    y = np.cross(f, x)
+    t = np.array([0, .10, .24, .40, .58, .78, 1.0]) if kind != 1 else np.array([0, .10, .24, .36, .46, .60, .70, .86, 1.0])
+    half = {0: np.interp(t, [0, .10, .24, .40, .58, .78, 1], [.03, .10, .21, .245, .20, .11, .004]), 1: np.array([.03, .11, .24, .27, .17, .22, .11, .10, .004]), 2: np.interp(t, [0, .10, .24, .40, .58, .78, 1], [.03, .17, .30, .335, .30, .18, .004])}[kind] * long
+    half = half * (1 + r.normal(0, .04, len(t)))
+    bow = r.uniform(.10, .34) * long * t ** 2.4 - .10 * long * np.sin(math.pi * t)
+    v = np.array([-1, -.84, 0, .84, 1])
+    P = p + x * (long * t)[:, None, None] + (half[:, None] * v)[..., None] * y + (bow[:, None] + .32 * half[:, None] * np.abs(v) ** 1.5)[..., None] * f
+    uv = np.stack([half[:, None] * v + .5 + .17 * seed, np.repeat((long * t)[:, None], 5, 1) + .23 * seed], -1)
+    N = soft_(P, np.broadcast_to(f, (len(t), 3)))
+    for skin, a, b in (("filed", 0, 2), ("leaf", 1, 4), ("filed", 3, 5)):
+        q.add(name, skin, P[:, a:b], N[:, a:b], uv[:, a:b], faces(len(t), b - a), only="near")
+    k = [0, 2, 4]
+    q.add(name, "leaf", P[:, k] - f * .004, -N[:, k], uv[:, k], faces(len(t), 3), only="near")
+    m = [0, 3, len(t) - 1]
+    for s in (0, 1):
+        q.add(name, "leaf", P[np.ix_(m, k)] - f * .004 * s, N[np.ix_(m, k)] * (1 - 2 * s), uv[np.ix_(m, k)], faces(3, 3), only="far")
+
+
 def rim(q, name, A, B, ref, turn=0.0):
     """The narrow filed strip between two lines."""
     s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(A, axis=0), axis=1))]
@@ -211,8 +257,8 @@ def blade(q, root, x, f, wide, tongue, high, form, seed, bar_=(.13, .11)):
     flat = up + high
     S = flat + curl * end
     s1, s0 = up, up - deep
-    k = np.array([1, .985, .93, .82, .66, .50, .34, .17, 0])
-    s = np.r_[0, s0 * .35, s0 * .7, s1 - deep * k, np.linspace(s1, flat, 9)[1:], flat + curl * end * np.linspace(0, 1, 14)[1:]]
+    k = np.array([1, .99, .965, .91, .82, .66, .50, .34, .17, 0])
+    s = np.r_[0, s0 * .35, s0 * .7, s1 - deep * k, np.linspace(s1, flat, 11)[1:], flat + curl * end * np.linspace(0, 1, 17)[1:]]
     fold = 2 + len(k)
     n = len(s)
     lean_ = np.radians(-9 * np.sin(math.pi * np.clip(s / flat, 0, 1)) * (1 - 2 * np.clip(s / flat, 0, 1))) + np.clip((s - flat) / curl, 0, end)
@@ -306,8 +352,8 @@ def lamp(H, tip, along, f, x, aim, value, wide=74):
     p = tip + along * .012 - UP * .030
     d = unit(aim - p)
     tube(q, "arms", "bar", np.array([tip - along * .05, tip + along * .01, p - d * .035]), .009, 5, up=x)
-    spun(q, "arms", "forged", [(.012, -.050), (.028, -.040), (.034, 0), (.042, .022)], p, d, 12)
-    spun(q, "arms", "filed", [(.042, .022), (.038, .022), (.032, .004)], p, d, 12)
+    spun(q, "arms", "forged", [(.012, -.050), (.028, -.040), (.034, 0), (.042, .022)], p, d, 24)
+    spun(q, "arms", "filed", [(.042, .022), (.038, .022), (.032, .004)], p, d, 24)
     spun(q, "arms", "lampglow", [(.033, .006), (0, .007)], p, d, 10)
     L = float(np.linalg.norm(aim - p))
     H.light("work", "SPOT", p + d * .03, value * L * L / .12, (1, .90, .76), size=.025, to=aim, wide=wide, blend=1.0)
@@ -415,20 +461,51 @@ class Group:
             fold, tip, along = blade(q, fr.on(deg, root), x, f, wide, (deep + low, broad, deep), over, form, n, end)
             band(q, fr.on(deg, root + .005), UP, f, end[0] * 1.30, end[1] * 1.36, .060, n + 20, rivet=.022)
             self.place(n, fold, tip, along, f, x, broad, deep)
-        b = math.radians(self.b) + self.H.az
-        p = np.array([self.H.C[0] + .5 * math.sin(b), 5.95, self.H.C[2] - .5 * math.cos(b)])
+        self.shoots(form)
+        p = fr.at(4.6, 4.5, -R - .4)  # from the side: the second light of each work, well apart from its own lamp
         aim = fr.at(0, 1.10, -.4)
-        self.H.light("wash", "SPOT", p, 32 * float(np.linalg.norm(aim - p)) ** 2, (1, .86, .68), size=.35, to=aim, wide=66, blend=1.0)
+        self.H.light("wash", "SPOT", p, 15 * float(np.linalg.norm(aim - p)) ** 2, (1, .86, .68), size=.35, to=aim, wide=66, blend=1.0)
         plan = lambda P: [[round(float(v), 3) for v in p[[0, 2]]] for p in P]
         w = max(abs(v[0]) for v in stands.values())
         d = np.linspace(-w - 9, w + 9, 7)
         return [plan([fr.at(i * .46, 0, j * .46) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))])] + [plan([fr.on(d[i], 0, -.42), fr.on(d[i + 1], 0, -.42), fr.on(d[i + 1], 0, .16), fr.on(d[i], 0, .16)]) for i in range(6)]
+
+    def shoots(self, form):
+        """Small empty leaves and a tendril spring from the arms: the group is a branch of the tree, not a row of holders."""
+        fr = self.fr
+        four = len(self.g["stands"]) == 4
+        for i, (deg, y, long, kind, lean) in enumerate(((-34, .66, .62, 0, -.5), (35, .68, .52, 2, .5), (-43, .62, .40, 1, .7), (41, .60, .46, 1, -.4)) if not four else ((-43, .60, .56, 0, -.4), (42, .60, .60, 2, .4), (3, .98, .44, 1, .1))):
+            p, f = fr.on(deg, y + .05), fr.front(deg)
+            x = np.cross(UP, f)
+            petal(self.q, "leaves", p, UP + x * lean, f, long, kind, 900 + self.b + i)
+        for i, (deg, e) in enumerate(((-27, 1), (28, -1))):
+            p, f = fr.on(deg, .74 if not four else .66), fr.front(deg)
+            x = np.cross(UP, f)
+            u = np.linspace(0, 1, 7)
+            G = np.stack([.10 * np.sin(math.pi * u), .42 * u], 1)
+            G = np.concatenate([G, coil(G[-1], 105, 1, .115, .022, 500)[1::3]])
+            P = p + e * G[:, :1] * x + G[:, 1:] * UP
+            wire(self.q, "tendrils", P, f, .046, .020)
 
     def place(self, n, fold, tip, along, f, x, broad, deep):
         """A work on the tongue of its leaf, with the holder it needs."""
         q, H = self.q, self.H
         w = WORKS["iron"].get(n)
         size = (w["width"], w["height"], w["depth"]) if w else EXTRA[n]["size"]
+        if n == 10:
+            # two tools of one smithy: the head of the hammer behind on a rest, the hardy before it
+            h = WORKS["iron"][110]
+            for i, w, back, high in ((10, w, -.035, .022), (110, h, .040, 0)):
+                size = (w["width"], w["height"], w["depth"])
+                lay, room = leaning(size, 0)
+                at = fold + f * (deep * .50 + back) + UP * high
+                if high:
+                    for e in (-1, 1):
+                        c = at + x * e * .034
+                        box(q, "tables", "forged", (c - x * .007)[[0, 2]], (c + x * .007)[[0, 2]], .020, high, float(fold[1]), .002)
+                self.placed[i] = dict(at=at, big=None, k=None, lay=lay, lay2=None, turn=math.degrees(math.atan2(f[0], f[2])), size=size, f=f, x=x)
+            lamp(H, tip, along, f, x, fold + f * deep * .50 + UP * .02, LAMP.get(n, 8.0))
+            return
         lean = {4: 12, 2: 14, 7: -62, 9: 14, 11: 8}.get(n, 0)
         lay, room = leaning(size, lean)
         k = LARGE.get(n)
@@ -444,15 +521,15 @@ class Group:
         if n in (4, 2, 9, 11, 7):
             easel(q, spot, f, x, room, lean, max(.0014, .010 * room[1]))
         if n == 3:
-            turned(q, "holder", "filed", [(.052, 0), (.052, .018), (.046, .024), (.043, .018)], spot, 20)
+            turned(q, "holder", "filed", [(.052, 0), (.052, .018), (.046, .024), (.043, .018)], spot, 48)
             m = spot + UP * .33
             torus(q, "holder", "filed", m, .018, .0045, 0, 18, 5)
             tube(q, "holder", "filed", np.array([m - f * .020, m - f * (deep * .5 + .01)]), .006, 5, up=UP)
         if n == 8:
-            turned(q, "holder", "forged", [(.060, 0), (.056, .014), (.030, .030), (.024, .075), (.040, .095), (.075, .108), (.078, .112), (0, .118)], spot, 20)
+            turned(q, "holder", "forged", [(.060, 0), (.056, .014), (.030, .030), (.024, .075), (.040, .095), (.075, .108), (.078, .112), (0, .118)], spot, 48)
             spot = spot + UP * .02
         mid = (big + UP * room2[1] * .45) if k else spot + UP * room[1] * .5
-        lamp(H, tip, along, f, x, mid, LAMP.get(n, 5.5))
+        lamp(H, tip, along, f, x, mid, LAMP.get(n, 8.0))
         self.placed[n] = dict(at=spot, big=big, k=k, lay=lay, lay2=lay2, turn=math.degrees(math.atan2(f[0], f[2])), size=size, f=f, x=x)
 
 
@@ -462,6 +539,8 @@ def everything(H):
         G = Group(H, b)
         blocked += [{"what": "split bar", "floor": 0, "high": 1.0, "poly": p} for p in G.build()]
         placed.update(G.placed)
+    from tree import Tree
+    blocked += Tree(H, {b: Frame(H, b).land for b in GROUPS}).build()
     return placed, blocked
 
 

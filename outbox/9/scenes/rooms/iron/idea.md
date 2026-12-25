@@ -1,10 +1,11 @@
 # The Iron Bell anew: the idea
 
-1. **The Split Bar.** Each group is carried by one great square bar, 42 cm thick, that rises from the floor and is split hot with the chisel into three or four arms. They sweep out and forward, more than 5 m from tip to tip, so that one stands within the group.
-2. **What holds the works.** Each arm is hammered out at its end into one broad leaf, hollow like a hand, its edge thin and filed bright. A tongue is slit out of the leaf and bent forward: on it stands the work. The flowing pattern of watered steel lies only in the hollow, grey and a step lighter than the dark iron before it.
-3. **What carries the light.** The heat glows only where the iron was split, and lights the floor there; then come blue, purple, brown and straw. The tip of each leaf curls over its work and carries the lamp.
-4. **The way of the fire.** A riveted strap in the floor goes on from the hot seam of the dome to the Muse, and from her to the three forks, with the colours of the heat along it.
-5. **The room round it.** The Muse stands free in the middle, raised on an iron block with the waist of an anvil. The folded dome, the hot seam and the spot where all holes open at once stay.
+1. **The great split bar.** Behind the Muse a square bar, 56 cm thick, rises from the floor. It is split hot with the chisel into four arms, each of these into two, and they spread over her up to 6.7 m, with scrolls, tendrils and hammered leaves, towards the lamp in its coil. It is open work: the wall is seen through it.
+2. **Its lower branches are the three groups.** Three branches come down like the hanging roots of a banyan. Each stands behind a square bar, 42 cm thick, that is split into three or four arms. The groups are turned so that one looks into their hollows from the doors.
+3. **What holds the works.** Each arm is hammered out at its end into one broad leaf, hollow like a hand, its edge thin and filed bright. A tongue is slit out of the leaf and bent forward: on it stands the work. The pattern of watered steel lies only in the hollow, fine and faint. Small empty leaves and tendrils grow between.
+4. **What carries the light.** The heat glows only where the iron was split; then come blue, purple, brown and straw. The tip of each leaf curls over its work and carries its lamp, and a second light comes from the side. The iron between stays dark.
+5. **The way of the fire.** A riveted strap in the floor goes on from the hot seam of the dome to the great bar, under the Muse, and to the three groups.
+6. **The room round it.** The Muse stands free in the middle, on a dark iron block with the waist of an anvil. The folded dome, the hot seam and the spot where all holes open at once stay.
 
 It must look forged, never grown: square section, hammer blows, collars, rivets, plain stretches between the twists.
 
@@ -14,6 +15,6 @@ It must look forged, never grown: square section, hammer blows, collars, rivets,
 | Arms | 90 | plain and strong | 3, 4, 8 |
 | Light, sound and lock | 270 | leaf and scroll | 5, 9, 11 |
 
-From the marked spot, 3 m from the middle, no hole of the wall is hidden by a group: the lowest hole stands 11.6 degrees above the eye, the highest point of a group 7.6 degrees.
+From the marked spot, 3 m from the middle, none of the 329 holes is hidden: every branch, leaf and tendril was given a way between the lines of sight. The ways of the branches were searched once and are kept in `ways.json`, so that every machine builds the same tree. Where people walk, no branch hangs lower than 2.10 m.
 
-`bars.py` holds the bars, `layout.py` and `shapes.py` the bell.
+`tree.py` holds the great bar, `bars.py` the groups, `layout.py` and `shapes.py` the bell.
