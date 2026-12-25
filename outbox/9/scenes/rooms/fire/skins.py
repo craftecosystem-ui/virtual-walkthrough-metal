@@ -511,6 +511,14 @@ def all_skins():
     iron(t, "blackiron", rust=.18)
     iron(t, "castiron", tile=1.0, base=(.040, .040, .043), light=(.092, .090, .088), rust=.12, rough=(.27, .26), seed=351, dent=.20, metal=.80, scale=.6)
     iron(t, "worn", tile=.7, base=(.050, .048, .048), light=(.30, .285, .27), rust=.10, rough=(.24, .24), seed=356, dent=.30, metal=.94, scale=1.0)
+    # the skin of a casting: rough and dark from the mould, grains of clay burnt into it
+    iron(t, "castskin", tile=.8, base=(.040, .027, .018), light=(.135, .082, .046), rust=0, rough=(.46, .20), seed=401, dent=.45, metal=.80, scale=1.4)
+    metalware(t, "cutbronze", (.86, .56, .30), (.62, .36, .17), rough=(.20, .10), blows=.02, tile=.3, n=512, seed=411)  # where it was sawn off
+    metalware(t, "bellbronze", (.36, .225, .115), (.115, .072, .038), rough=(.30, .20), blows=.10, tile=1.2, seed=415, age=(.30, .85))
+    loam(t, "claycoat", a=(104, 80, 60), b=(150, 120, 92), seed=421, f=.6)
+    loam(t, "clayfired", a=(120, 58, 38), b=(158, 84, 54), seed=425, f=.2)
+    plain(t, "claydark", (44, 39, 37), .62, tile=.8, seed=431, deep=.0012, dark=.7)
+    flat(ME, "seam", (.05, .02, .01), t, glow=(2.2, .95, .30), rough=.8)
     iron(t, "ironweb", tile=1.2, rust=.30, rivets=(.12, (.06, 1.14), .013), seed=56, dent=.12)
     iron(t, "flange", tile=.34, n=512, rust=.25, rivets=(.34 / 3, (.05, .29), .014), seed=60, dent=.10)
     iron(t, "ironpipe", tile=1.2, rust=.55, seed=64, dent=.15)

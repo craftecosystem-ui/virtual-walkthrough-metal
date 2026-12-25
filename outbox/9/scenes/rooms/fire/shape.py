@@ -175,16 +175,16 @@ def disc(q, name, skin, c, n, r, k=16, inner=0.0, L=None):
     grid(q, name, skin, P, np.broadcast_to(n, P.shape), T)
 
 
-def spun(q, name, skin, prof, at, axis, n=16):
+def spun(q, name, skin, prof, at, axis, n=16, **k):
     """A turned part about any axis: profile of (radius, way along the axis)."""
     s = Parts()
-    turned(s, name, skin, prof, n=n)
+    turned(s, name, skin, prof, n=n, **k)
     w = unit(np.asarray(axis, float))
     u = unit(np.cross(w, [0, 0, 1] if abs(w[2]) < .9 else [1, 0, 0]))
     R = np.stack([u, w, np.cross(u, w)], 1).astype(np.float32)
-    for k, ps in s.p.items():
-        q.p.setdefault(k, []).extend((P @ R.T + np.asarray(at, np.float32), N @ R.T, T, I) for P, N, T, I in ps)
-        q.m.setdefault(k, []).extend(s.m[k])
+    for w_, ps in s.p.items():
+        q.p.setdefault(w_, []).extend((P @ R.T + np.asarray(at, np.float32), N @ R.T, T, I) for P, N, T, I in ps)
+        q.m.setdefault(w_, []).extend(s.m[w_])
 
 
 def hoop(q, name, skin, c, R, r, n=24, m=6, axis=(0, 1, 0), a=(0, 360), flat=1.0):

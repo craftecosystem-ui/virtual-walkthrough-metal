@@ -8,7 +8,7 @@ from layout import *
 NAME = {"mumbling hammer": "mumbling", "Lancashire hearth": "hearth", "steam hammer": "steam", "blowing engine": "engine", "rolling mill": "mill", "heavy rolling mill": "heavymill", "shear": "shear"}
 GROUPS = {"ne": (5, 90), "se": (90, 175), "w": (185, 355)}
 R0, R1 = 11.0, 21.9
-WHOLE = ("wall", "pier", "root", "pithearth", "slit", "fire", "embers", "taphole", "machine", "lod", "only", "coalsbed")
+WHOLE = ("wall", "pier", "root", "pithearth", "slit", "fire", "embers", "taphole", "machine", "lod", "only", "coalsbed", "tree", "mould", "seam", "greatbell", "bellmould", "ladle", "column")
 NEAR, HALF, BACK = 7.0, 24.0, 8.0
 
 

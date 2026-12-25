@@ -226,24 +226,6 @@ def pour(s, L):
         grid(s, "strickle", "wood", Q, np.stack([w, w]), np.stack([Q[..., 1], np.repeat(np.array([[0.], [.028]]), len(R), 1)], -1))
     for y in (1.10, .42):
         rod(s, "strickle", "handiron", np.array(C) + [0, y, 0] + d * .02, np.array(C) + [0, y, 0] + d * .82, .014, 6, ends=True)
-    # the closed mould in the sand, metal standing in its cup
-    B = (.78, 0, .0)
-    turned(s, "cope", "blackiron", [(.72, 0), (.72, .08), (.69, .10), (.64, .55), (.61, .95), (.635, .97), (.635, 1.03), (.60, 1.05), (.55, 1.05)], B, n)
-    for y in (.30, .62):
-        r = float(np.interp(y, [.10, .55, .95], [.69, .64, .61]))
-        turned(s, "cope", "blackiron", [(r, y), (r + .025, y + .005), (r + .023, y + .055), (r - .005, y + .06)], B, n)
-    turned(s, "cope", "loam", [(.56, 1.045), (.30, 1.065), (.24, 1.12), (.17, 1.13), (.13, 1.05)], B, n)
-    disc(s, "melt", "molten", (.78, 1.085, 0), (0, 1, 0), .15, 16)
-    for k in range(3):
-        g = k * 2.094 + .5
-        p = np.array(B) + [.66 * math.sin(g), .98, .66 * math.cos(g)]
-        hoop(s, "cope", "handiron", p + [0, .02, 0], .055, .012, 10, 5, axis=(math.cos(g), 0, -math.sin(g)))
-    H = Heap(33)
-    for i in range(38):
-        g = H.rng.uniform(0, 6.28)
-        k = H.rng.uniform(.6, 1.3)
-        H.lump((.78 + .80 * math.sin(g) * H.rng.uniform(.95, 1.12), .03, .80 * math.cos(g) * H.rng.uniform(.95, 1.12)), np.array([.13, .07, .12]) * k, .25)
-    H.give(s, "bank", "loam")
     # crucible furnaces at the wall, all under one stack
     z = BACK + .05
     smith.melting(s, z, pot)
@@ -864,29 +846,6 @@ def under(z):
     return float(u(z)) + .02
 
 
-# ------------------------------------------------------------------ stands of making
-
-def stands(q):
-    """Foundry stands: a drum of cast iron rings and brick, a plate on top."""
-    tops = {}
-    for i, m in enumerate(MAKING):
-        az, r = bearing(m["x"], m["z"]), math.hypot(m["x"], m["z"])
-        s = Parts()
-        R = .40
-        H = .92 + .06 * (i % 3)
-        turned(s, "stand", "blackiron", [(R + .05, 0), (R + .05, .05), (R + .02, .08), (R - .02, .11)], n=28)
-        turned(s, "stand", "brickb", [(R - .02, .10), (R - .02, H - .16)], n=28)
-        for y in (.32, H - .34):
-            turned(s, "stand", "blackiron", [(R - .02, y), (R + .005, y), (R + .005, y + .06), (R - .02, y + .06)], n=28)
-        turned(s, "stand", "blackiron", [(R - .02, H - .17), (R + .02, H - .13), (R + .045, H - .06), (R + .045, H - .012), (R + .033, H)], n=28)
-        turned(s, "stand", "castplate", [(R + .033, H), (0, H)], n=28)
-        place(q, s, az, r)
-        tops[m["id"]] = H
-    for m in MACHINES:
-        tops[m["id"]] = .12
-    return tops
-
-
 def beds(q):
     """Under each machine a bed of cast plates in a stone frame, 12 cm high."""
     for m in MACHINES:
@@ -926,7 +885,8 @@ def build(q, lights):
     lanterns(q, lights)
     wall_lamps(q, lights)
     beds(q)
-    return stands(q)
+    import tree
+    return {**tree.build(q, lights), **{m["id"]: .12 for m in MACHINES}}
 
 
 def bench_lamp(q, to, p, lights):

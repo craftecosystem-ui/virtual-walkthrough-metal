@@ -1,5 +1,17 @@
 # The Fire and The Ironworks: the idea
 
+**Made anew; the first drawing is being looked at. What stands under the second line is the earlier room; most of it stays.**
+
+1. **The casting tree carries the works.** When a founder breaks the mould, the metal comes out as a tree: a cup on top, a stem, straight runners, and a cast piece at every end. Two such trees stand in the eastern half. Each holds three works in opened halves of clay moulds, shaped like bells.
+2. **Three greater trees stand by the machines** in the western half. Their runners reach over the machines and end in small moulds with a lamp inside.
+3. **One channel feeds them all.** The metal comes from the furnace, runs round the whole pit under iron bars, and out to the foot of every tree.
+4. **The moment is the pour of the bell.** Between the two eastern trees a ladle hangs over the mould of the Great Bell, made small in the outline of the building itself. When it pours, the light runs up the stems and along the runners to every work. At rest the works have their own warm white light.
+5. **It is a casting, not a plant:** round runners of even bore, sharp joints, thin vents, rough dark skin, bright faces where pieces were cut off.
+
+The four walls beside the doors are gone; a slim iron column stands in the place of each, so that one sees the whole hall from either door.
+
+---
+
 1. **How metal is born.** Ore, scrap, charcoal and wind go in; fire parts metal from slag; the metal runs through sand into a mould; hands and hammers do the rest. East, The Fire, is work by hand. West, The Ironworks, is the same work done by water and steam.
 2. **What one sees at the door.** One comes down to the north landing. Straight ahead lies the pit, a round hearth of glowing charcoal 21 m wide with the post standing in it, brick vaults on black girders lit from below, and far across the pit, low in the south-west, one slit of cold sky light falling through the smoke on the trip hammer.
 3. **What is held back.** The furnace. Behind the shear, the first machine on the way west, a brick furnace is let into the wall. Its metal runs in a channel through the sand, under iron gratings, along the rim of the pit and through the north hall, to the bell mould in the east. One sees the metal first and finds where it comes from last.

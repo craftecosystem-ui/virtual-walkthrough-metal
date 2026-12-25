@@ -101,10 +101,8 @@ class Radial:
 
 
 def floors(q):
-    run0, run1 = RUN["start"], RUN["end"] - 360
     h = RUN["half"]
-    cut = lambda az, r, s: az + s * np.degrees(np.asarray(r) * 0 + (h + .035) / np.asarray(r))
-    r0 = RUN["r"] - h - .035
+    cut = lambda az, s: (lambda r: az + s * np.degrees((h + .035) / np.asarray(r)))
     r1 = RUN["r"] + h + .035
 
     def ring(ra, rb, a0, a1, skin, tile, seed=0, nr=1):
@@ -120,12 +118,10 @@ def floors(q):
         grid(q, "floor", skin, P, np.broadcast_to([0., 1, 0], P.shape), T, L=np.stack([np.radians(A - A.min()) * rm, R], -1))
     c = lambda v: (lambda r: v)
     bands = np.linspace(r1, 17.0, 5)
-    gates = [(-6.4, 6.4), (173.6, 186.4)]
-    ring(KERB["r1"] - .06, r0, c(0), c(360), "plate", 2.68)
-    ring(r0, r1, c(run1), c(run0), "plate", 2.68, 1)
-    for i, (a, b) in enumerate(zip(bands[:-1], bands[1:])):
-        ring(a, b, lambda r: cut(run1, r, 1), lambda r: cut(run0, r, -1), "plate", 2.68, i)
-        ring(a, b, lambda r: cut(run0 - 360, r, 1), lambda r: cut(run1, r, -1), "plate", 2.68, i)
+    ring(KERB["r1"] - .06, RUN["r"] - h - .035, c(0), c(360), "plate", 2.68)
+    for i, (a, b) in enumerate(zip(bands[:-1], bands[1:])):  # between the channels that go out to the trees and the bell
+        for u, v in zip(CUTS, CUTS[1:] + [CUTS[0] + 360]):
+            ring(a, b, cut(u, 1), cut(v, -1), "plate", 2.68, i)
     out = np.append(np.linspace(17.0, OUTER, 5), 22.06)
     w = math.degrees(1.53 / OUTER)
     for i, (a, b) in enumerate(zip(out[:-1], out[1:])):
@@ -134,19 +130,20 @@ def floors(q):
                 ring(a, b, c(m + u), c(m + v), "plate", 2.68, i + 4)
     for a, b in zip([17.0, 19.5], [19.5, 22.3]):
         ring(a, b, c(12.2), c(167.8), "sand", 2.5, 1)
-        ring(a, b, c(192.2), lambda r: cut(run0, r, -1), "sand", 2.5, 2)
-        ring(a, b, lambda r: cut(run0, r, 1), c(347.8), "sand", 2.5, 3)
+        ring(a, b, c(192.2), cut(RUN["start"], -1), "sand", 2.5, 2)
+        ring(a, b, cut(RUN["start"], 1), c(347.8), "sand", 2.5, 3)
 
 
 def runner(q):
-    """The metal's way: from the tapping hole to the pit, round its north side, out to the bell mould."""
+    """The metal's way: from the tapping hole to the pit, round it, and out to the foot of every tree and to the bell."""
     h, r = RUN["half"], RUN["r"]
-    a, b = RUN["start"], RUN["end"]
-    deep, melt = -.34, -.052  # the metal runs close under the bars
-    az = np.linspace(a, b, 47)
-    grid(q, "melt", "molten", np.stack([polar(az, r + h, melt), polar(az, r - h, melt)]), np.broadcast_to([0., 1, 0], (2, 47, 3)), np.stack([np.repeat((np.radians(az) * r)[None], 2, 0), np.repeat(np.array([[0.], [2 * h]]), 47, 1)], -1))
-    for s in (-1, 1):
-        band(q, "runner", "loam", [(r + s * (h + .04), 0), (r + s * h, melt - .02)], a, b, (r, .5), step=1.5)
+    deep, melt, step = -.34, -.052, .075  # the metal runs close under the bars
+    az = np.linspace(0, 360, 145)
+    grid(q, "melt", "molten", np.stack([polar(az, r + h, melt), polar(az, r - h, melt)]), np.broadcast_to([0., 1, 0], (2, 145, 3)), np.stack([np.repeat((az / 360 * 60 * 1.2)[None], 2, 0), np.repeat(np.array([[0.], [2 * h]]), 145, 1)], -1))
+    band(q, "runner", "loam", [(r - h - .04, 0), (r - h, melt - .02)], 0, 360, (r, .5), step=2.5)
+    for u, v in zip(CUTS, CUTS[1:] + [CUTS[0] + 360]):
+        e = math.degrees(h / (r + h))
+        band(q, "runner", "loam", [(r + h + .04, 0), (r + h, melt - .02)], u + e, v - e, (r, .5), step=2.5)
     bars = Bars()
 
     def straight(az0, r0, r1, bars_to):
@@ -159,9 +156,12 @@ def runner(q):
         for k in (-1, 1):
             P = np.stack([o * s[:, None] + t * k * (h + .04) + up, o * s[:, None] + t * k * h + up + [0, melt - .02, 0]])
             grid(q, "runner", "loam", P, np.broadcast_to(unit(-t * k + np.array([0, .3, 0])), P.shape), np.stack([np.repeat(s[None], 2, 0), np.repeat(np.array([[0.], [.16]]), 6, 1)], -1))
-        n = int((bars_to - r0) / .065)
-        for i in range(n):
-            c = o * (r0 + .03 + i * .065) + up + [0, -.004, 0]
+        if r1 <= bars_to:  # where it ends
+            e = o * r1 + up
+            P = np.stack([np.stack([e - t * (h + .04), e + t * (h + .04)]), np.stack([e - t * h + [0, melt - .02, 0], e + t * h + [0, melt - .02, 0]])])
+            grid(q, "runner", "loam", P, np.broadcast_to(-o, P.shape), np.array([[(0, 0), (.4, 0)], [(0, .1), (.4, .1)]]))
+        for i in range(int((bars_to - r0) / step)):
+            c = o * (r0 + .03 + i * step) + up + [0, -.004, 0]
             bars.bar(c - t * (h + .05), c + t * (h + .05), .022, .03)
         if r1 > bars_to:
             H = Heap(5)
@@ -170,11 +170,12 @@ def runner(q):
                 c = o * (bars_to + .1 + .085 * i) + t * k * (h + .13 + H.rng.uniform(0, .05)) + up + [0, .01, 0]
                 H.lump(c, H.rng.uniform(.6, 1.2, 3) * [.13, .075, .13], .2)
             H.give(q, "bank", "loam")
-    straight(a, r + h, RUN["back"], 17.0)
-    straight(b, r + h, RUN["out"], 16.98)
-    n = int(math.radians(b - a) * r / .065)
-    for i in range(n + 1):
-        g = a + (b - a) * i / n
+    for a in CUTS:
+        first = a == RUN["start"]
+        straight(a, r + h, RUN["back"] if first else BELLAT["r"] if a == BELLAT["az"] else RUN["out"], 17.0)
+    n = int(2 * math.pi * r / step)
+    for i in range(n):
+        g = 360 * i / n
         bars.bar(polar(g, r - h - .05, -.004), polar(g, r + h + .05, -.004), .022, .03)
     bars.give(q, "grating", "blackiron")
 
@@ -335,37 +336,10 @@ def walls(q):
         block(s, "pier", "blackiron", (-.31, .31), (0, .34), (-.1, .29), .015)
         block(s, "pier", "brickb", (-.33, .33), (5.38, 5.62), (-.12, .32), .02)
         place(q, s, g, OUTER)
-    for a0, a1 in WALLS:
-        ra, rb = DOOR["r"]
-        hole = (ra, rb, DOOR["spring"], DOOR["rise"])
-        for az, s in ((a0, -1), (a1, 1)):
-            M = Radial(az, s)
-            arched(q, "partition", "brick", M, KERB["r0"] + .02, OUTER + .3, 0, 4.72, hole, n=20)
-            arched(q, "partition", "sootbrick", M, KERB["r0"] + .02, OUTER + .3, 4.72, 8.12)
-            P = polar
-            x = np.linspace(KERB["r0"] + .0, OUTER, 5)
-            t = np.array([math.cos(math.radians(az)), 0, math.sin(math.radians(az))]) * s
-            prof = [(0, 4.60), (.07, 4.66), (.07, 4.80), (0, 4.88)]
-            for (d0, y0), (d1, y1) in zip(prof[:-1], prof[1:]):
-                Q = np.stack([polar(az, x, y0) + t * d0, polar(az, x, y1) + t * d1])
-                m = unit(t * (y1 - y0) + np.array([0, d0 - d1, 0]))
-                grid(q, "string", "brickb", Q, np.broadcast_to(m, Q.shape), np.stack([np.repeat(x[None], 2, 0), np.repeat(np.array([[y0], [y0 + math.hypot(d1 - d0, y1 - y0)]]), 5, 1)], -1))
-        # the way through, from one face to the other
-        A = np.concatenate([[(ra, 0)], arch_line(*hole, 20), [(rb, 0)]])
-        l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(A, axis=0), axis=1))]
-        P = np.stack([polar(z, A[:, 0], A[:, 1]) for z in (a0, a1)])
-        N = unit(np.cross(np.gradient(P, axis=1), np.broadcast_to(P[1] - P[0], P.shape)))
-        e = polar((a0 + a1) / 2, 14, 1.5)
-        N *= np.where(np.einsum("ijk,ijk->ij", N, e - P) < 0, -1, 1)[..., None]
-        w = np.radians(a1 - a0) * A[:, 0]
-        grid(q, "doorway", "firebrick", P, N, np.stack([np.stack([0 * w, w]), np.repeat(l[None], 2, 0)], -1))
-        for az, s in ((a0, -1), (a1, 1)):
-            M = Radial(az, s)
-            reveal(q, "doorway", "firebrick", M, hole, 0, 0, .02, n=20, trim=(.36, .05, "firebrick"), floor=False)
-        # the free end towards the pit
-        P = np.array([[polar(z, KERB["r0"] + .02, y) for z in (a0, a1)] for y in (0, 8.12)])
-        t = unit(-(polar((a0 + a1) / 2, 1, 0) - [0, Y0, 0]))
-        grid(q, "partition", "brick", P, np.broadcast_to(t, P.shape), np.array([[(0, 0), (.46, 0)], [(0, 8.12), (.46, 8.12)]]))
+    for g in COLUMNS:
+        top = float(under(OUTER - COLUMN))
+        c = polar(g, COLUMN)
+        turned(q, "column", "castiron", [(.21, 0), (.21, .06), (.17, .09), (.165, .30), (.125, .36), (.115, 3.4), (.105, top - .62), (.13, top - .59), (.13, top - .54), (.105, top - .50), (.12, top - .30), (.19, top - .08), (.21, top - .06), (.21, top + .01)], tuple(c), 16)
 
 
 def under(z):
