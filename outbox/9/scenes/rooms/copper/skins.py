@@ -21,7 +21,7 @@ MIDDLE = 2.12
 LIP = .62
 # burnished bands, metres along the wall from the lip; the hammered fields lie between them, each from another fire
 BANDS = (BELT, (5.90, 6.40), (9.60, 10.10), (13.60, 14.10), (16.70, 17.10))
-FIELDS = ((V(.95, .60, .47), .20), (V(.43, .180, .110), .29), (V(.90, .45, .29), .23), (V(.26, .085, .155), .28), (V(.150, .066, .056), .34), (V(.85, .82, .77), .27))
+FIELDS = ((V(.95, .60, .47), .20), (V(.43, .180, .110), .29), (V(.90, .45, .29), .23), (V(.300, .118, .105), .28), (V(.150, .066, .056), .34), (V(.85, .82, .77), .27))
 GROOVES = (.050, .009), (LIP, .009), (CENTRE - .03, .009)
 ROWS = (1.56, 1.63, 2.61, 2.68)
 QM = float(F.q(F.y_of_s(MIDDLE))) * F.ref
@@ -32,6 +32,7 @@ ROSE, SALMON, BROWN, DARK, VIOLET, GREEN = V(.93, .70, .62), V(.955, .76, .69), 
 BODY = np.array([(0, .006), (.10, .012), (.185, .030), (.27, .070), (.36, .148), (.425, .255), (.450, .370), (.437, .475), (.385, .565), (.300, .630), (.226, .664), (.192, .695), (.197, .735), (.232, .775), (.262, .797), (.270, .808)])
 INNER = [(.16, .60), (.176, .66), (.181, .695), (.187, .735), (.223, .778), (.255, .803), (.270, .808)]
 ROUND = .36
+GREAT = 1.55                                              # how much larger the vessel stands than its outline is drawn
 BEATEN = .66
 
 
@@ -118,6 +119,8 @@ def sheet(a, s, r, m, f):
     c = c * (.90 + .20 * m[..., 1])[..., None]
     c = mix(c, c * .6, edge * .16)
     rough = rough + .025 * f[..., 0]
+    calm = 1 - .5 * smooth(BELT[1], BELT[1] + .4, s)       # above the belt the blows are only a breath
+    sa, sb = sa * calm, sb * calm
     first = smooth(CENTRE - .04, CENTRE + .02, s)
     bright = np.maximum(band, first)
     c, rough = mix(c, V(.965, .655, .53), bright), rough + (.15 - rough) * bright
@@ -292,7 +295,7 @@ def vessel(t, w=4096, pitch=.040):
     A = Area(w, h, px)
     still = (1 - on)[..., None]
     sl = np.stack([sa, sb], -1) * on[..., None] + wave(mid, px) * .0015 * still
-    save("copper", "vessel", c, rough, np.where(on, 1, .60 + .25 * smooth(.6, .3, big)), sl + A.slope("rub", TAU * ROUND / 4, .3), (TAU * ROUND, float(S[-1])), t)
+    save("copper", "vessel", c, rough, np.where(on, 1, .60 + .25 * smooth(.6, .3, big)), sl + A.slope("rub", TAU * ROUND / 4, .3), (TAU * ROUND * GREAT, float(S[-1]) * GREAT), t)
 
 
 def wave(h, px):

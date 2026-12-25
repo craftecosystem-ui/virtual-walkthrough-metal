@@ -7,7 +7,7 @@ import vessels
 from base import C, F, H, O, q
 from form import WORKS
 from parts import TAU, ball, bead, cup, curve, faces, loft, rail, soft, top, tube, turned, works
-from skins import BANDS, BODY, CAP, END, INNER, MIDDLE, ROUND, outline, paint
+from skins import BANDS, BODY, CAP, END, GREAT, INNER, MIDDLE, ROUND, outline, paint
 from solid import Parts, normals
 
 
@@ -140,7 +140,6 @@ def bands():
 
 
 VESSEL_AT = .42
-GREAT = 1.55
 
 
 def made():
@@ -173,7 +172,7 @@ def made():
 
 def making():
     n, c = made(), np.array([C[0], .14, C[2]], np.float32)
-    n.p = {k: [((P - c) * GREAT + c, N, T, I) for P, N, T, I in v] for k, v in n.p.items()}
+    n.p = {k: [((P - c) * GREAT + c, N, T * GREAT if k[-1] in ("vessel", "standc", "steel") else T, I) for P, N, T, I in v] for k, v in n.p.items()}
     q.merge(n)
     for world in (112.5, 292.5):
         p_ = H.at(math.radians(world) - H.az, 1.10, .14)

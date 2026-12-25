@@ -14,7 +14,7 @@ SHAPE = {DISH: (1.45, .42, 3.0, 12, 1.86), BOWL: (1.55, 1.15, 2.3, 14, 1.92)}
 POT_OUT = [(.56, .24), (.66, .27), (.96, .56), (1.20, 1.00), (1.30, 1.50), (1.22, 2.00), (.98, 2.44), (.66, 2.76), (.51, 2.94), (.48, 3.06), (.55, 3.20), (.70, 3.32), (.76, 3.36)]
 WINDOW = (.78, .74, 1.52)
 ROLL = .95
-LAMP = {2: 1.6, 3: 1.3, 4: 5, 5: 1.6, 6: 2.4, 7: 3.0, 8: 9, 9: 8, 10: 3.0, 11: 1.3}
+LAMP = {2: 3.4, 3: 1.3, 4: 5, 5: 1.6, 6: 2.4, 7: 3.0, 8: 8, 9: 6, 10: 2.4, 11: 1.3}
 WARM = (1, .96, .90)
 
 
@@ -241,7 +241,7 @@ def lamp(p, aim, n, stem=None):
     spun(q, "arms", "wire", curve([(.012, -.085), (.030, -.075), (.040, -.035), (.050, 0)], 3), p, d, 16)
     spun(q, "arms", "lampglow", [(.044, -.006), (0, -.004)], p, d, 14)
     s = float(np.linalg.norm(np.asarray(aim) - p))
-    H.light("work", "SPOT", p + d * .03, LAMP[n] * s * s / .12, WARM, size=.02, to=aim, wide={9: 44, 3: 34, 7: 32, 11: 36}.get(n, 26), blend=.9)
+    H.light("work", "SPOT", p + d * .03, LAMP[n] * s * s / .12, WARM, size=.02, to=aim, wide={9: 36, 2: 44, 3: 34, 7: 30, 11: 36}.get(n, 21), blend=.9)
 
 
 def hold(b, p, u, w, y, r):
@@ -252,8 +252,6 @@ def hold(b, p, u, w, y, r):
     if b != POT:
         y0 = y - (.30 if b == BOWL else .20)
         a = at(u * 1.04, behind(b, u * 1.04, y0) - .010, y0)
-    elif abs(u) < .15:
-        a = at(u * 1.5, -math.sqrt(R(.66) ** 2 - (u * 1.5) ** 2) + .035, .66)
     else:
         y0 = y - .30
         a = at(math.copysign(math.sqrt(R(y0) ** 2 - .60 ** 2) - .025, u), -.60, y0)
@@ -264,6 +262,8 @@ def works_of(b):
     at, out, side = frame(b)
     placed, larges = {}, []
     for n, (u, w, y) in GROUPS[b].items():
+        if n not in WORKS["copper"]:
+            continue
         size, pose, shift = lying(n)
         p = at(u, w, y)
         if n == 9:
@@ -276,7 +276,7 @@ def works_of(b):
                 P = np.array([p + side * k[0] + out * k[1] - UP * .02, at(u + k[0] * 1.05, w + k[1] * 1.05, (y + low) / 2), at(u + k[0] * 1.12, w + k[1] * 1.12, low + .01)])
                 tube(q, "holder", "iron", P, .020, 7, up=side)
         else:
-            hold(b, p, u, w, y, {8: .275, 10: .215, 3: .075}.get(n) or max(.105, .5 * math.hypot(size[0], size[2]) * .92 + .045))
+            hold(b, p, u, w, y, {8: .275, 10: .215, 2: .145, 3: .075}.get(n) or max(.105, .5 * math.hypot(size[0], size[2]) * .92 + .045))
         if n == 8:
             torus(q, "holder", "wire", p, .170, .010, .010, 40, 7)
         if n == 3:
@@ -288,7 +288,7 @@ def works_of(b):
             k, (u2, w2, y2) = BIG[n]
             big, pose, shift = lying(n, k)
             m = at(u2, w2, y2)
-            hold(b, m, u2, w2, y2, .15 if n == 3 else .5 * math.hypot(big[0], big[2]) * .92 + .03)
+            hold(b, m, u2, w2, y2, {2: .27, 3: .15}.get(n) or .5 * math.hypot(big[0], big[2]) * .92 + .03)
             if n == 3:
                 easel(m, side, big, 10, .0045)
             larges.append(dict(spot=n, scale=k, x=float(m[0]), y=float(m[1]), z=float(m[2]), turn=-BACK[b], large=True, size=[float(x) for x in big], **as_it_stands(pose, shift)))
@@ -332,10 +332,10 @@ def embers():
     N[..., 1] = 1
     q.add("embers", "ember", P, N, np.stack([X + .5, Z], -1), faces(*P.shape[:2]))
     rng = np.random.default_rng(5)
-    for i in range(20):
+    for i in range(34):
         a, r = rng.uniform(0, TAU), .27 * math.sqrt(rng.uniform(.05, 1))
-        k = rng.uniform(.028, .055)
-        spun(q, "embers", "coal", curve([(0, -k * .4), (k * .9, -k * .2), (k * 1.1, k * .3), (k * .6, k * .8), (0, k * .85)], 2), at(r * math.sin(a), w - .04 + r * math.cos(a), behind_y(BOWL, r * math.sin(a), w - .04 + r * math.cos(a)) + .030), unit(np.array([rng.normal() * .4, 1, rng.normal() * .4])), 7)
+        k = rng.uniform(.022, .062)
+        spun(q, "embers", "ash" if i % 3 == 0 else "coal", curve([(0, -k * .4), (k * .9, -k * .2), (k * 1.1, k * .3), (k * .6, k * .8), (0, k * .85)], 2), at(r * math.sin(a), w - .04 + r * math.cos(a), behind_y(BOWL, r * math.sin(a), w - .04 + r * math.cos(a)) + .030), unit(np.array([rng.normal() * .4, 1, rng.normal() * .4])), 7)
     H.light("ember", "POINT", p + UP * .14, 4, (1, .30, .07), size=.20)
 
 
@@ -356,7 +356,7 @@ def rings_of_bowl():
 def light(b, power):
     """From under the hanging sheet to the vessel, and one low lamp behind it."""
     at, out, side = frame(b)
-    H.light("sheet", "SPOT", (C[0], 4.95, C[2]), power, (1, .97, .92), size=.10, to=at(0, .3, 1.75), wide=44, blend=.7)
+    H.light("sheet", "SPOT", (C[0], 4.95, C[2]), power, (1, .97, .92), size=.10, to=at(0, .3, 2.35 if b == POT else 1.75), wide=44, blend=.7)
     for e in (-1, 1):
         p = at(e * 1.5, 2.9, 0)
         turned(q, "bowls", "ring", curve([(.03, 0), (.075, .015), (.10, .05), (.094, .052), (.07, .020), (0, .014)], 3), p, 20)
@@ -368,7 +368,7 @@ def isle(b):
     """A quiet dark ground under each vessel, with one line of copper round it."""
     at, out, side = frame(b)
     p, r = at(0, 0 if b == POT else .55, 0), 1.95 if b == POT else 2.05
-    turned(q, "isle", "isle", [(r, .004), (0, .0045)], p, 72)
+    top(q, "isle", "isle", r, .0045, p, n=72)
     turned(q, "isle", "wire", [(r + .028, 0), (r + .022, .006), (r - .002, .006), (r - .004, .003)], p, 72)
 
 
