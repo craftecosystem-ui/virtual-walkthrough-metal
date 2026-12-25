@@ -8,16 +8,16 @@ Rooms `fire-hall-north`, `fire-east`, `fire-hall-south`, `fire-west`; one file, 
 ## The lamp from below: what I changed, in writing
 
 - Old: hidden lamp `at [0, -8.9, 0]`, 2340 / 1120 / 410 W, 15 x 15 m, spread 140. It is no longer in the fire's `beams`.
-- New: a bed of embers one can see (r 1.86 to 10.9, 1.78 m under the floor) and one hidden lamp close over it: `at [0, -10.3, 0]`, 15 x 15 m, spread 180, its watts reckoned by `build.py` (now 3738 / 1807 / 670 W). It is in `beams`.
-- Reckoned (`reckon.py`, straight paths, a million rays): the old lamp sends 1594 / 763 / 279 W through the mouth (r 10.8 at y 0). Bed and new lamp together send exactly that, in the same colour; the bed gives about 2.4 % of the red. If the bed alone gave all of it, it would be a flat white floor.
+- New: a bed of embers one can see (r 1.86 to 10.9, 1.78 m under the floor) and one hidden lamp close over it: `at [0, -10.3, 0]`, 15 x 15 m, spread 180, its watts reckoned by `build.py` (now 3340 / 1709 / 657 W); and fifteen low red-orange lamps (`rim`, together 1000 W, 1 : .26 : .03) at the edge of the pit and round the foot of the post. They light the pit's wall, the ring of the post and the undersides of the beams from below. All are in `beams`.
+- Reckoned (`reckon.py`, straight paths, a million rays): the old lamp sends 1594 / 763 / 279 W through the mouth (r 10.8 at y 0). Bed, new lamp and rim lamps together send exactly that, in the same colour; the bed itself gives only a small part of it. If the bed alone gave all of it, it would be a flat white floor.
 - Checked in Blender (run 3): only the formula for one area lamp under a white plate, at two spreads: reckoned 8.48 and 7.57, measured 8.44 and 7.54. **Old against new at the mouth is reckoned, not measured.** The new lamp lies deep in a brick pit and more than half of its light meets the lining, so what comes back from there makes the Round somewhat brighter than reckoned. The foot of the post hides a little of it.
-- **For the makers of the Round and the shaft, exactly:** keep baking with the old lamp of `design/ROOMS.md` and keep it in your `beams`; change nothing in your light. Only the disc of lava one sees (r 10.2 at y -8.7) goes away when the fire is loaded; the pit's bed and its lining up to y -0.9 are mine. If the three are ever baked together as one, use my lamp instead of the old one, never both: `{ "at": [0, -10.3, 0], "to": [0, 0, 0], "power": [3738, 1807, 670], "size": [15, 15], "spread": 180 }`.
+- **For the makers of the Round and the shaft, exactly:** keep baking with the old lamp of `design/ROOMS.md` and keep it in your `beams`; change nothing in your light. Only the disc of lava one sees (r 10.2 at y -8.7) goes away when the fire is loaded; the pit's bed and its lining up to y -0.9 are mine. If the three are ever baked together as one, use my lamps instead of the old one, never both: the fifteen `rim` beams of my `room.json` and `{ "at": [0, -10.3, 0], "to": [0, 0, 0], "power": [3340, 1709, 657], "size": [15, 15], "spread": 180 }`.
 - With the gong docked (its rim reaches y -10.3) the two lamps are not alike; that state was not reckoned.
 
 ## The Fire seen from above
 
 - While the gong rides, it closes the shaft below it (`design/COST.md`), so the Fire is **not** seen from the gong's stops. It is seen from the edge of the Round once the gong has risen, and through the open ring between r 10.15 and 10.80 while it is docked.
-- For that view the far step is enough: `far.glb`, 21 thousand faces, with this room's own bed of embers in place of the lava disc.
+- For that view the far step is enough: `far.glb`, 24 thousand faces, with this room's own bed of embers in place of the lava disc.
 - **For the engine:** `steps.js` measures the distance on the plan only. A visitor at the edge of the Round stands above the machines and would be given their near step. As long as the visitor is above y -2, show `far.glb` alone.
 
 ## Works and stands
@@ -31,8 +31,8 @@ Rooms `fire-hall-north`, `fire-east`, `fire-hall-south`, `fire-west`; one file, 
 ## Steps by distance
 
 - `steps.json` lists ten parts: the seven machines and three groups of loose things (`ne`, `se`, `w`: ware, tools, lanterns, rails, coals). Their meshes are called `skin@part` and lie in `room.glb` (near), `middle.glb` and `far.glb`; `steps.js` shows one step of each. Machines change at 7 m and 24 m, the groups at 8 m from their edge.
-- The near list alone is 267,453 faces and is never drawn whole.
-- **Most drawn from any stand of the walk: 199,172 faces, and at most 114 meshes** (limit 228 thousand). 108 stands, twelve directions, 90 degrees wide; a mesh counts whole as soon as its box is in the picture; walls hide nothing.
+- The near list alone is 269,757 faces and is never drawn whole.
+- **Most drawn from any stand of the walk: 201,476 faces, and at most 115 meshes** (limit 228 thousand). 108 stands, twelve directions, 90 degrees wide; a mesh counts whole as soon as its box is in the picture; walls hide nothing.
 - The steps borrow the near surface's place in the light picture. Mean light they read, near / middle / far: mill 0.48 / 0.57 / 0.58, heavy mill 0.47 / 0.38 / 0.39, shear 1.96 / 2.07 / 2.53, steam hammer 0.44 / 0.36 / 0.32, engine 0.26 / 0.25 / 0.28, mumbling hammer 0.33 / 0.33 / 0.31, hearth 0.10 / 0.11 / 0.09. **At 7 m, the change a visitor crosses, the rolling mill reads a fifth lighter, the heavy mill and the steam hammer about a fifth darker**; the others stay within 8 %. Those three are to be looked at first.
 - The middle and far steps were looked at as plain shapes only, not drawn in Blender, and the change from one to the next has not been seen in the engine. If it shows, move `near` further out: there is room for it.
 
@@ -47,7 +47,7 @@ Rooms `fire-hall-north`, `fire-east`, `fire-hall-south`, `fire-west`; one file, 
 
 | What | Value | How known |
 |---|---|---|
-| Triangles near / middle / far | 267,453 / 117,721 / 21,363 (far budget 24 thousand) | counted by the build |
+| Triangles near / middle / far | 269,757 / 120,025 / 23,619 (far budget 24 thousand) | counted by the build |
 | In view, all near list | pit 113,873, east 97,161, west 75,312, shaft 59,023, furnace 27,215, lathe 19,074, mill 15,870, crucibles 4,874; draws in the same order 85, 74, 86, 73, 41, 29, 27, 20 | `count.py`, last run |
 | Materials | 43 | counted by the build |
 | Meshes | 162 in the near list; most drawn at once see above | counted. The price of the steps; it was 67 before |
@@ -58,7 +58,7 @@ Rooms `fire-hall-north`, `fire-east`, `fire-hall-south`, `fire-west`; one file, 
 | Time on the Radeon | not timed yet | |
 | Megabytes | shapes near 13.6, middle 7.7, far 1.2, skins as PNG 258.5, light 25.2, panoramas 50.3. The skins are not packed yet | `finish.py` |
 
-Mirrors: four stored panoramas (az 90, 270, 0, 180), no real mirror. Seen from: the two landings and their ways, and from above through the pit's mouth, from the Round and the shaft. New skins: `bed` (one picture for the whole pit, 22 m wide), `castiron`, `worn`, `rolled`.
+Mirrors: four stored panoramas (az 90, 270, 0, 180), no real mirror. Seen from: the two landings and their ways, and from above through the pit's mouth, from the Round and the shaft. New skins: `bed` and `heat` (the melt, each one picture for the whole pit, 22 m wide: deep red wherever there is heat, and over it, added, yellow only where it is hottest; a skin glows in one colour only, so it takes two), `castiron`, `worn`, `rolled`.
 
 ## Room-check, last run: holds
 
@@ -84,7 +84,7 @@ The names are those of the shots in `job.json`; a run keeps them for three days;
 
 ## Needed from others
 
-1. Engine: `motion.json`, `steps.json` and `blocked` read by the shared modules. **The limit of 228 thousand holds only with `steps.js`; without it the engine draws up to 267,453.**
+1. Engine: `motion.json`, `steps.json` and `blocked` read by the shared modules. **The limit of 228 thousand holds only with `steps.js`; without it the engine draws up to 269,757.**
 2. Engine: `licks` (tongues of flame) carries `blend: "add"` in its skin: add it to the picture and do not write its depth. Our pictures can only cut out (`cut` 0.5), so there the tongues are a fine grain.
 3. Round and shaft: the lava disc as above; their lamp stays.
 4. Outer shell: the slit at az 200 (y -4.15 to -1.55) and three small windows at az 30, 150 and 220 (y -3.5 to -2.45) are panes with a surface of their own. If the outside has nothing there, they stay as they are; the rising way must not cross them.

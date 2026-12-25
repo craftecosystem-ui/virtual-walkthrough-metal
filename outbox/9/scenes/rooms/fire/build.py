@@ -17,7 +17,7 @@ import steps
 import web
 
 ME = "fire"
-STILL = ("floor", "pit", "kerb", "wall", "dado", "string", "partition", "doorway", "girder", "vault", "ringgirder", "furnace", "runner", "melt", "bed", "sky", "slit")
+STILL = ("floor", "pit", "kerb", "wall", "dado", "string", "partition", "doorway", "girder", "vault", "ringgirder", "furnace", "runner", "melt", "bed", "heat", "sky", "slit")
 SMALL = ("machine", "machinefit", "machinefire", "lodraw", "walllamp", "litter", "helve", "hurst", "drum", "lathe", "lid", "pulley", "belt", "tools", "punch", "wire", "wax", "thread", "coin", "chain", "ware", "bidri", "balance", "worn", "rack", "drawbench", "raising", "work", "coals", "forgefire", "basket", "ingot", "grating", "benchlamp", "crucible", "tools", "furnacetools")
 
 
@@ -35,8 +35,16 @@ def windows(lights):
 
 def pit_lamp(lights):
     from reckon import lamp_for
-    from skins import BED, BED_RED
-    watts = lamp_for(np.array(BED) * BED_RED)
+    from skins import HEAT, MELT, RED
+    # What glows at the edges of the pit lights its wall, the ring of the post and the undersides of the beams from below, red-orange. All together send as much through the mouth as agreed with the rooms above.
+    strips = []
+    for count, r, long, power, way in ((10, 10.0, 6.0, 84, 1), (5, 3.1, 3.2, 32, -1)):
+        for i in range(count):
+            at = polar(360 / count * (i + .5), r, -1.42)
+            out = at * [1, 0, 1] / r
+            strips.append(dict(name="rim", kind="AREA", at=at.tolist(), to=(at + .6 * way * out + [0, .8, 0]).tolist(), power=power, colour=(1.0, .26, .03), size=(long, .3), spread=180))
+    lights += strips
+    watts = lamp_for(MELT[0] * np.array(RED) + MELT[1] * np.array(HEAT), strips)
     lights.append(dict(name="embers", kind="AREA", at=[0, F - 1.30, 0], to=[0, 0, 0], power=float(watts.max()), colour=(watts / watts.max()).tolist(), size=(15, 15), spread=180))
     print("the lamp over the embers", watts.round(0), "W")
 
@@ -67,7 +75,7 @@ def main(skins=True):
     cool(lights)
     windows(lights)
     for g in (0, 180):  # the lantern that the maker of the stairs hangs over each landing; it belongs to that room, its light falls through our door
-        lights.append(dict(name="landing", kind="POINT", at=polar(g, RAMP + 2.35, 2.12).tolist(), power=34, colour=(1, .74, .45), size=.10))
+        lights.append(dict(name="landing", kind="POINT", at=polar(g, RAMP + 2.35, 2.12).tolist(), power=75, colour=(1, .74, .45), size=.10))
         lights.append(dict(name="landing", kind="POINT", at=polar(g, RAMP + .26, 2.56).tolist(), power=20, colour=(1, .74, .45), size=.05))  # under the hood over the opening
     pit_lamp(lights)
     if PROBE:
@@ -80,7 +88,7 @@ def main(skins=True):
     q.save(out)
     print("shapes", round(time.time() - t, 1), "s")
     keep = [(n, .0004) for n in STILL] + [(n, .0015) for n in SMALL]
-    done = web.export(ME, q, keep, [(n, .06) for n in STILL] + [("bench", .03), ("stand", .03), ("lodraw", .08)], [("floor", 26), ("sky", 2), ("vault", 14), ("girder", 14), ("brace", 14), ("ringgirder", 14), ("bed", 10), ("coals", 6), ("tools", 12), ("chain", 4), ("grating", 8), ("rail", 14), ("wire", 6), ("wax", 14)], size=2048, skip_middle=("machine",), middle=[("lodraw", .02), ("wall-ring", .03), ("furnace-ring", .03), ("doorway-ring", .03), ("pier", .02), ("worn", .015), ("pulley", .012), ("raising", .010), ("threadmould", .015), ("threadcore", .010), ("balance", .008), ("punch", 1), ("litter", 1)] + [(n, .012) for n in STILL if n not in ("girder", "bed")] + [("girder", .03), ("bed", .05), ("brace", .045), ("chain", 1), ("punch", 1), ("coin", .004), ("wax", .006), ("thread", .006), ("wire", .008), ("bidri", .004), ("ware", .008), ("rack", .006), ("tools", .010), ("grating", .01), ("rail", .015), ("lantern", .014), ("walllamp", .010), ("flask", .012), ("stand", .015), ("bench", .015), ("crucible", .010), ("basket", .03)], turn_middle=180, skip_far=tuple(n for n in SMALL if n != "lodraw") + ("lantern", "rail", "holes", "coins", "strickle", "stake", "pitch", "plate", "soil", "seat", "slag", "shafthang", "shaft", "fly", "hammeranvil", "brace", "flask", "heap", "bank", "basket", "hood-", "benchlamp", "rail", "trough", "wind", "threadcore", "threadmould", "shelf", "bed-of", "balance", "chest", "string", "furnaceiron", "bellows", "cope", "mould", "muffle", "oven", "wall-ring", "doorway-ring", "furnace-ring", "anvil", "stump"), turn=30, turn_far=180)
+    done = web.export(ME, q, keep, [(n, .06) for n in STILL] + [("bench", .03), ("stand", .03), ("lodraw", .08)], [("floor", 26), ("sky", 2), ("heat", 2), ("vault", 14), ("girder", 14), ("brace", 14), ("ringgirder", 14), ("bed", 10), ("coals", 6), ("tools", 12), ("chain", 4), ("grating", 8), ("rail", 14), ("wire", 6), ("wax", 14)], size=2048, skip_middle=("machine",), middle=[("lodraw", .02), ("wall-ring", .03), ("furnace-ring", .03), ("doorway-ring", .03), ("pier", .02), ("worn", .015), ("pulley", .012), ("raising", .010), ("threadmould", .015), ("threadcore", .010), ("balance", .008), ("punch", 1), ("litter", 1)] + [(n, .012) for n in STILL if n not in ("girder", "bed")] + [("girder", .03), ("bed", .05), ("brace", .045), ("chain", 1), ("punch", 1), ("coin", .004), ("wax", .006), ("thread", .006), ("wire", .008), ("bidri", .004), ("ware", .008), ("rack", .006), ("tools", .010), ("grating", .01), ("rail", .015), ("lantern", .014), ("walllamp", .010), ("flask", .012), ("stand", .015), ("bench", .015), ("crucible", .010), ("basket", .03)], turn_middle=180, skip_far=tuple(n for n in SMALL if n != "lodraw") + ("lantern", "rail", "holes", "coins", "strickle", "stake", "pitch", "plate", "soil", "seat", "slag", "shafthang", "shaft", "fly", "hammeranvil", "brace", "flask", "heap", "bank", "basket", "hood-", "benchlamp", "rail", "trough", "wind", "threadcore", "threadmould", "shelf", "bed-of", "balance", "chest", "string", "furnaceiron", "bellows", "cope", "mould", "muffle", "oven", "wall-ring", "doorway-ring", "furnace-ring", "anvil", "stump"), turn=30, turn_far=180)
     steps.fuse(out / "room.web")
     works = [dict(id=m["id"], x=m["x"], y=F + tops[m["id"]], z=m["z"], size=[.42, .5, .42], turn=0) for m in MAKING]
     info = dict(centre=[0, 0], lights=clean, lamps=[], works=works, tops=tops, motion=moves, steps=groups, skins=sorted({k for _, k in q.p}), ghosts=["lampglass", "skylight"])

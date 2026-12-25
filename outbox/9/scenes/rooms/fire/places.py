@@ -138,17 +138,19 @@ def bellows(s, at, long=1.7, wide=.95, turn=0.0):
         rows = 2 * folds + 1
         P = []
         for i in range(rows):
-            p = outline(.985 if i % 2 == 0 else .90)
+            p = outline(.985 if i % 2 == 0 else .80)
             f = i / (rows - 1)
             a = (p[:, 1] + long / 2) / long
             P.append(np.stack([p[:, 0], (y0 + t0 * a) * (1 - f) + (y1 + t1 * a) * f, p[:, 1]], 1))
         P = np.array(P)
         from solid import normals
-        N = normals(P)
-        N *= np.sign((N * (P - [0, 1.2, .1])).sum(2).mean())
         l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(outline(), axis=0), axis=1))]
         v = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P[:, 12], axis=0), axis=1))]
-        grid(q, "bellows", "leather" + mv, P, N, np.stack([np.repeat(l[None], rows, 0), np.repeat(v[:, None], len(l), 1)], -1))
+        for i in range(rows - 1):  # every fall of the leather by itself, so that the folds stay sharp
+            two = P[i:i + 2]
+            N = normals(two)
+            N *= np.sign((N * (two - [0, two[..., 1].mean(), .1])).sum(2).mean())
+            grid(q, "bellows", "leather" + mv, two, N, np.stack([np.repeat(l[None], 2, 0), np.repeat(v[i:i + 2, None], len(l), 1)], -1))
     board(y0, -.38)
     bag(y0 + .035, -.38, y0 + .06, 0)
     board(y0 + .06, 0)

@@ -226,7 +226,9 @@ def pit(q):
     g[:, 0] = g[:, -1] = (g[:, 0] + g[:, -1]) / 2
     N = unit(g)
     N *= np.sign(N[..., 1:2])
-    grid(q, "bed", "bed", P, N, np.stack([P[..., 0], -P[..., 2]], -1))
+    uv = np.stack([P[..., 0], -P[..., 2]], -1)
+    grid(q, "bed", "bed", P, N, uv)
+    grid(q, "heat", "heat", (P + [0, .03, 0])[1:-1], N[1:-1], uv[1:-1])  # the yellow of the hottest places, added over the red (skins.bed)
     heap, dead = Heap(11), Heap(12)  # glowing pieces by the hot fields, burnt-out ones on the crust
     for i in range(330):
         d, g = math.sqrt(rng.uniform(2.0 ** 2, 10.75 ** 2)), rng.uniform(0, 360)

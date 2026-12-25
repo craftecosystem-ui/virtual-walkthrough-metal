@@ -21,9 +21,26 @@ SEEN = through(d * np.cos(a), d * np.sin(a), -BED) * np.pi * (R1 ** 2 - R0 ** 2)
 NEW = through(x, z, -OVER, np.hypot(x, z) > R0)
 
 
-def lamp_for(radiance):
-    """Watts (red, green, blue) of the lamp over the embers, when the bed itself has this mean radiance."""
-    return (OLD - np.asarray(radiance) * SEEN) / NEW
+def strip(at, to, size):
+    """Share of a long lamp's light that goes through the mouth."""
+    at, d = np.asarray(at, float), np.asarray(to, float) - at
+    d /= np.linalg.norm(d)
+    side = np.cross([0, 1, 0], d)
+    side /= np.linalg.norm(side)
+    other = np.cross(d, side)
+    s = np.sqrt(u)
+    v = np.sqrt(1 - u)[:, None] * d + (s * np.cos(p))[:, None] * side + (s * np.sin(p))[:, None] * other
+    q = np.random.default_rng(2).uniform(-.5, .5, (2, n))
+    o = at + (q[0] * size[0])[:, None] * side + (q[1] * size[1])[:, None] * other
+    up = v[:, 1] > 1e-3
+    k = -o[up, 1] / v[up, 1]
+    return float((np.hypot(o[up, 0] + k * v[up, 0], o[up, 2] + k * v[up, 2]) < MOUTH).sum() / n)
+
+
+def lamp_for(radiance, strips=()):
+    """Watts (red, green, blue) of the lamp over the embers, when the bed itself has this mean radiance and these long lamps lie at its edges."""
+    more = sum((strip(q["at"], q["to"], q["size"]) * q["power"] * np.asarray(q["colour"]) for q in strips), np.zeros(3))
+    return (OLD - np.asarray(radiance) * SEEN - more) / NEW
 
 
 if __name__ == "__main__":

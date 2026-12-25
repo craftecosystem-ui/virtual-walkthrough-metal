@@ -14,6 +14,9 @@ ME = "fire"
 # The bed that one sees gives 2 to 3 % of the red light that goes up; the lamp over it gives the rest (reckon.py, build.pit_lamp)
 BED = (1.0, .285, .018)
 BED_RED = 3.704 * .024
+# The melt of the pit has two colours that are added: deep red wherever there is any heat, yellow only where it is hottest. One picture can glow in one colour only.
+RED, HEAT = (.42, .030, .0009), (.50, .310, .005)
+MELT = (.0632, .0110)  # the mean of the two pictures over the pit; bed() stops if they are no longer so
 lin = lambda *c: V(*[(v / 255 / 12.92) if v / 255 < .04045 else ((v / 255 + .055) / 1.055) ** 2.4 for v in c])
 wrap = lambda a, s: gaussian_filter(a, s, mode="wrap")
 
@@ -258,7 +261,7 @@ def bed(t, m=512, k=8, wide=22.0):
     r = np.hypot(X, Y)
     big, sub, rag = cloud(c, 1.6, 310, 2, 9), cloud(c, 1.2, 311, 9, 40), cloud(c, 1.0, 312, 40)
     lean = np.interp(r, [1.9, 3.0, 4.6, 6.2, 8.0, 10.0, 11.0], [.10, .20, .15, -.03, -.13, -.17, -.10])
-    field = smooth(.63, .86, .74 * big + .16 * sub + .10 * rag + lean)
+    field = smooth(.54, .92, .74 * big + .16 * sub + .10 * rag + lean)
     # the crust breaks in plates of a metre or so; the heat below shows only in the joints between lumps along their edges
     lines = np.zeros((c, c), np.float32)
     for seed, count, broad in ((313, 330, .085), (314, 1500, .05)):
@@ -266,9 +269,12 @@ def bed(t, m=512, k=8, wide=22.0):
         wx, wy = (cloud(c, 1.3, seed + 5, 12, 90) - .5) * .5, (cloud(c, 1.3, seed + 7, 12, 90) - .5) * .5
         d = cKDTree(q, boxsize=wide).query(np.stack([(X + wx).ravel() % wide, (Y + wy).ravel() % wide], 1), k=2)[0].reshape(c, c, 2)
         lines = np.maximum(lines, smooth(broad * 1.6, broad * .3, d[..., 1] - d[..., 0]) * (1 if count < 500 else smooth(.02, .4, field)))
-    lines = lines * smooth(.36, .66, .55 * cloud(c, 1.4, 315, 3, 16) + .45 * sub + .9 * lean)
+    lines = lines * smooth(.27, .62, .55 * cloud(c, 1.4, 315, 3, 16) + .45 * sub + .9 * lean)
     up = lambda q: np.asarray(Image.fromarray(np.pad(q, 2, mode="wrap").astype(np.float32)).resize((n + 16, n + 16), Image.BICUBIC))[8:-8, 8:-8]
-    field, lines, slow = np.clip(up(field), 0, 1), np.clip(up(lines), 0, 1), np.clip(up(sub), 0, 1)
+    halo = gaussian_filter(lines, .055 / (wide / c), mode="wrap")
+    halo = np.clip(halo * 1.5, 0, 1)
+    wave = smooth(.30, .72, .7 * big + .3 * sub + .6 * lean)  # whole parts of the pit are hotter than others
+    field, lines, slow, halo, wave = (np.clip(up(q), 0, 1) for q in (field, lines, sub, halo, wave))
     hot, col = np.empty((n, n), np.float32), np.empty((n, n, 3), np.float32)
     T = lambda q: np.concatenate([q] * k, 1)
     for i in range(k):
@@ -278,15 +284,24 @@ def bed(t, m=512, k=8, wide=22.0):
         face = .30 * heat ** 2.2 * (.25 + .75 * T(mid)) * (1 - .55 * T(lump))
         deep = smooth(.30, 0, T(gap / w)) * smooth(.05, .75, heat + .2 * (T(mid) - .5)) * (.25 + .75 * T(mid))
         thin = l * smooth(.55, .05, T(gap / w)) * (.30 + .70 * T(mid)) * .95
-        far = smooth(.12, 0, T(gap / w)) * smooth(.55, .85, slow[s]) * .10  # a last red here and there, deep down
-        hot[s] = np.clip(np.maximum.reduce([face, deep, thin, far]), 0, 1) ** 1.5
+        far = smooth(.12, 0, T(gap / w)) * (.10 * smooth(.55, .85, slow[s]) + .34 * wave[s])  # a last red deep down, more of it in the hotter parts
+        core = np.clip(np.maximum.reduce([2.2 * face, deep, thin]), 0, 1)
+        edge = np.maximum(halo[s] * (.55 + .45 * T(mid)) * (1 - .45 * T(lump)), .55 * f ** .7 * (.6 + .4 * T(mid)) * (1 - .35 * T(lump)))  # the crust beside a crack is still dull red
+        hot[s] = np.clip(np.maximum.reduce([core ** .8, .62 * edge, far]) * (.62 + .50 * wave[s]), 0, 1)
         cold = T(ash) * (1 - smooth(.06, .30, hot[s]))
-        col[s] = mix(V(.022, .021, .021), V(.27, .262, .255), cold * (.45 + .55 * slow[s])) * (.7 + .6 * T(fine))[..., None]
+        col[s] = mix(V(.020, .019, .019), V(.20, .194, .19), cold * (.30 + .70 * slow[s]) * (1 - .55 * wave[s])) * (.7 + .6 * T(fine))[..., None]
     disc = (np.hypot(*np.meshgrid(*[((np.arange(n) + .5) / n * wide + wide / 2) % wide - wide / 2] * 2)) < 10.9)
-    mean = float(hot[disc].mean())
-    print("bed: mean heat", round(mean, 4), "of the brightest", round(BED_RED / mean, 2))
+    red, heat = hot ** 1.4, smooth(.46, 1.0, hot)
+    mean = float(red[disc].mean()), float(heat[disc].mean())
+    print("bed: mean red and heat", np.round(mean, 4))
+    if np.abs(np.array(mean) / MELT - 1).max() > .05:
+        raise SystemExit(f"the melt has changed, set MELT to {np.round(mean, 4)}: the lamp over it is reckoned from it")
     sl = np.tile(slope(wrap(h, 1), tile / m), (k, k, 1))
-    save(ME, "bed", col, .96, 0, sl, wide, t, glow=(hot, V(*BED) * (BED_RED / mean)))
+    save(ME, "bed", col, .96, 0, sl, wide, t, glow=(red, V(*RED)))
+    # the yellow of the hottest places lies over it and is added; where only a cut-out can be drawn, a fine grain does it, as with the flames
+    small = heat.reshape(n // 2, 2, n // 2, 2).mean((1, 3))
+    grain = np.random.default_rng(316).random((n // 2, n // 2))
+    save(ME, "heat", np.zeros((n // 2, n // 2, 3), np.float32) + V(.004, .003, .002), 1.0, 0, np.zeros((n // 2, n // 2, 2), np.float32), wide, t, glow=(small, V(*HEAT)), cut=(grain < small).astype(np.float32), blend="add")
     # only the glow needs every point; the rest is halved
     for f in ("colour", "rough", "normal"):
         p = ROOMS / ME / f"bed-{f}.png"
@@ -429,12 +444,16 @@ def wood(t, name, a, b, n=1024, tile=1.0, seed=141, burn=.3):
     gap = smooth(.0035, .001, np.minimum(v, tile / 7 - v))[:, None]
     big = cloud(n, 1.5, seed + 3)
     tone = rng.random(7)[k][:, None]
-    m = np.clip(.5 + .07 * g + .2 * g2 + .35 * (tone - .5), 0, 1)
+    crack = take(gaussian_filter(rng.standard_normal((n, n)), (1.1, 55), mode="wrap"))
+    crack = smooth(2.3, 3.1, crack / crack.std()) * smooth(.35, .65, cloud(n, 1.3, seed + 4, 3))  # it splits along the grain as it dries
+    fine = cloud(n, .7, seed + 5, 30)
+    m = np.clip(.5 + .13 * g + .2 * g2 + .35 * (tone - .5), 0, 1)
     col = mix(lin(*a), lin(*b), m)
-    col = mix(col, V(.012, .010, .009), np.clip(smooth(.55, .95, big) * burn * 2, 0, .9))
-    col = col * (1 - .85 * gap)[..., None]
-    h = .00035 * g + .0005 * g2 - .004 * gap
-    save(ME, name, col, np.clip(.70 + .03 * g - .08 * m, .4, .95), 0, slope(wrap(h, 1.6), px), tile, t)
+    soot = np.clip(smooth(.45, .95, .8 * big + .2 * fine) * burn * 2, 0, .9)
+    col = mix(col, V(.012, .010, .009), soot)
+    col = col * ((1 - .85 * gap) * (1 - .8 * crack) * (.84 + .32 * fine))[..., None]
+    h = .0007 * g + .0005 * g2 - .004 * gap - .0035 * crack + .0003 * (fine - .5)
+    save(ME, name, col, np.clip(.72 + .05 * g - .08 * m + .12 * soot, .4, .95), 0, slope(wrap(h, 1.6), px), tile, t)
 
 
 def metalware(t, name, metal, old, rough=(.20, .24), blows=.6, tile=.6, n=1024, across=26, seed=161, age=(.45, .95)):
@@ -450,6 +469,18 @@ def plain(t, name, col, rough, n=512, tile=.6, seed=181, deep=.002, metal=0, dar
     px = tile / n
     mid, fine = cloud(n, 1.2, seed, 3), cloud(n, .7, seed + 1, 24)
     save(ME, name, lin(*col) * (dark + (1.5 - dark) * (.7 * mid + .3 * fine))[..., None], np.clip(rough + .16 * (mid - .5), .05, .97), metal, slope(wrap(deep * (.7 * mid + .3 * fine), .8), px), tile, t)
+
+
+def leather(t, n=1024, tile=.6):
+    """Oiled hide of a bellows: creased across the folds, rubbed pale on the creases, soot in the hollows."""
+    px = tile / n
+    big, mid, fine = cloud(n, 1.5, 181, 2), cloud(n, 1.2, 182, 7), cloud(n, .5, 183, 60)
+    line = lambda seed, lo: smooth(.93, 1, 1 - np.abs(cloud(n, 2.2, seed, lo) - .5) * 2)
+    crease = np.maximum(line(184, 5), .7 * line(185, 14))
+    col = lin(86, 56, 38) * (.70 + .4 * mid + .15 * fine)[..., None]
+    col = mix(col, V(.014, .011, .009), np.clip(.75 * smooth(.40, .85, big) + .6 * crease, 0, .85))
+    col = mix(col, lin(138, 102, 74), .35 * smooth(.62, .85, mid) * (1 - crease) * (1 - smooth(.40, .85, big)))
+    save(ME, "leather", col, np.clip(.50 + .22 * big + .15 * (fine - .5), .3, .9), 0, slope(wrap(.0030 * cloud(n, 2.0, 182, 4) - .0012 * crease + .00006 * fine, 1.2), px), tile, t)
 
 
 def cloth(t, n=512, tile=.5):
@@ -505,7 +536,7 @@ def all_skins():
     slag(t)
     wood(t, "wood", (92, 70, 50), (136, 108, 80), burn=.40)
     wood(t, "darkwood", (48, 36, 27), (84, 63, 46), seed=151, burn=.45)
-    plain(t, "leather", (92, 50, 28), .55, deep=.004)
+    leather(t)
     plain(t, "water", (10, 16, 18), .05, deep=.0012, seed=185)
     cloth(t)
     flat(ME, "incandescent", (.3, .15, .05), t, glow=(4.4, 1.35, .20), rough=.8)

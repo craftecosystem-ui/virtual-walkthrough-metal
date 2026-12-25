@@ -35,7 +35,7 @@ def around(q):
         for h0, h1, r0, r1 in ((0, 2.42, OUTER, 22.5), (0, 3.2, 22.5, 25.3)):
             w = 1.5 if r0 == OUTER else 2.1
             e = math.degrees(w / 22.2)
-            band(q, "onlyway", "sootbrick", [(r0, h1), (r1, h1)], m - e, m + e, (24, 0))
+            band(q, "onlyway", "brick", [(r0, h1), (r1, h1)], m - e, m + e, (24, 0))
             band(q, "onlyway", "plate", [(r0, 0), (r1, 0)], m - e, m + e, (24, 3))
             for z, k in ((m - e, 1), (m + e, -1)):
                 P = np.array([[polar(z, r0, y), polar(z, r1, y)] for y in (h0, h1)])
