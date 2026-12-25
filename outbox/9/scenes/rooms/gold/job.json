@@ -34,14 +34,14 @@
    "fov": 70
   },
   {
-   "name": "crown",
+   "name": "chain",
    "from": [
-    180,
-    1.9
+    -148.5,
+    7.1
    ],
-   "az": 0,
-   "pitch": -9,
-   "fov": 42
+   "az": 211.5,
+   "pitch": -16,
+   "fov": 34
   },
   {
    "name": "middle",
@@ -62,6 +62,22 @@
    "az": 211.5,
    "pitch": -8,
    "fov": 50
+  }
+ ],
+ "bake": {
+  "samples": 20,
+  "size": 2048
+ },
+ "captures": [
+  {
+   "file": "cap-1.npy",
+   "at": [
+    14.6185,
+    3.0,
+    35.2922
+   ],
+   "samples": 16,
+   "wide": 2048
   }
  ]
 }

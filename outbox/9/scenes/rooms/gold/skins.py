@@ -153,7 +153,7 @@ def plain(t):
     rub = gaussian_filter(np.random.default_rng(3).standard_normal((n, n)), (.7, 18), mode="wrap")
     dirt = np.clip(.40 * smooth(.3, 2.2, a) + .16 * smooth(0, 2.4, b), 0, .8)
     for name, shine in (("gold", .25), ("drops", .30)):
-        save(ME, name, mix(GOLD * .96, OLD, dirt), shine + .20 * dirt + .02 * b, 1, slope((b * .00055 + rub * .00020) * (1 if name == "gold" else .25), W / n, True), (W, W), t)
+        save(ME, name, mix(GOLD * .96, OLD, dirt), shine + .20 * dirt + .02 * b, 1, slope((b * .00022 + rub * .00014) * (1 if name == "gold" else .25), W / n, True), (W, W), t)
     s = Lay(.24, .24, .24 / 512 * FINE, (True, True), 13)
     for j in range(8):
         for i in range(8):
@@ -183,7 +183,7 @@ def cloth(t):
             s.grain(u, v - .014, .006)
     fig = gaussian_filter(s.on, .8, mode="wrap")
     a, b = noise(n, n, px, W, W / 6, 1.0, 31), noise(n, n, px, W / 12, W / 200, .6, 32)
-    red = mix(V(.040, .0030, .0052), V(.086, .0055, .0090), np.clip(.45 + .22 * a + .10 * b + .10 * weave, 0, 1))
+    red = mix(V(.060, .0036, .0060), V(.125, .0070, .0105), np.clip(.45 + .22 * a + .10 * b + .10 * weave, 0, 1))
     red = red * (1 - .45 * fig)[..., None]
     fold = noise(n, n, px, W, W / 5, 1.6, 33) * .0042
     save(ME, "cloth", red, .74 - .24 * fig + .04 * b, 0, slope(fold + weave * .00010 + fig * .0006, px, True), (W, W), t)
@@ -220,18 +220,18 @@ def lace(t):
         s.wire(line((-.06, v), (W + .06, v)), r, r * 3)
     s.row(line((0, .13), (W - .03, .13)), .026, close=True)
     x, y = np.meshgrid((np.arange(s.w) + .5) * s.px, (np.arange(s.hh) + .5) * s.py)
-    step = W / n / 10
+    step = W / n / 14
     row = np.floor(y / (step * .866))
     dx = (x / step + .5 * (row % 2)) % 1 - .5
     dy = (y / (step * .866)) % 1 - .5
-    hole = 1 - smooth(.25, .33, np.hypot(dx, dy * .866))
+    hole = 1 - smooth(.19, .26, np.hypot(dx, dy * .866))
     near = gaussian_filter(s.on, .011 / s.px, mode="wrap")
     hole = hole * (near < .10) * ((y > .27) & (y < 2.44))
     c, r, m, sl, _ = s.sheet(tone=.06, shine=.3, pitch=.012, depth=.0006, cloud=1.0)
     c = mix(c, V(.030, .014, .007), hole)
     m = m * (1 - hole)
     fall = .55 + .45 * np.exp(-((y - .7) / 1.1) ** 2)
-    save(ME, "lace", c, r, m, sl, (W, h), t, glow=(np.clip(hole * fall, 0, 1), V(1.0, .50, .16) * 1.5))
+    save(ME, "lace", c, r, m, sl, (W, h), t, glow=(np.clip(hole * fall, 0, 1), V(1.0, .48, .14) * .75))
     print(f"  lace: pierced {hole.mean():.1%}")
     print(f"  lace: gold {s.share():.1%}", flush=True)
 
@@ -269,7 +269,7 @@ def floor(t):
     px = W / n
     a, b, c = noise(n, n, px, W, W / 9, 1.1, 51), noise(n, n, px, W / 5, W / 150, .9, 52), noise(n, n, px, W / 60, W / 700, .3, 53)
     vein = np.exp(-(noise(n, n, px, W, W / 40, 1.5, 54) / .030) ** 2)
-    base = mix(V(.020, .0115, .0085), V(.066, .036, .022), np.clip(.40 + .20 * a + .16 * b + .07 * c, 0, 1))
+    base = mix(V(.050, .029, .020), V(.150, .084, .050), np.clip(.40 + .20 * a + .16 * b + .07 * c, 0, 1))
     base = mix(base, V(.20, .115, .045), .35 * vein * smooth(-.3, 1.2, a))
     save(ME, "floor", base, .15 + .05 * smooth(0, 2, a) + .03 * smooth(0, 2, b), 0, slope(a * .0003, px, True), (W, W), t, f0=.05)
 

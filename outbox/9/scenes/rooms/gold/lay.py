@@ -9,8 +9,8 @@ from paint import V, mix, noise, slope, smooth
 
 GOLD = V(1.0, .755, .315)
 OLD = V(.36, .165, .045)
-SHEET = V(.70, .415, .115)
-WORN = V(.235, .105, .026)
+SHEET = V(.86, .535, .170)
+WORN = V(.36, .170, .045)
 SEAM = V(.022, .010, .006)
 
 
@@ -146,13 +146,13 @@ class Lay:
         dirt = np.clip(.72 * smooth(.02, .7, deep) + .16 * smooth(.6, 2.0, a), 0, .85)
         near = gaussian_filter(self.on, .0075 / self.px, mode="wrap")
         far = gaussian_filter(self.on, .022 / self.px, mode="wrap")
-        seam = np.clip(smooth(.03, .30, near) * .92 + .55 * smooth(.02, .30, far), 0, .92) * (1 - self.on)
+        seam = np.clip(smooth(.03, .30, near) * .80 + .22 * smooth(.02, .30, far), 0, .92) * (1 - self.on)
         old = np.clip(.30 + .075 * a + .04 * b + .26 * dent * (1 - .5 * np.clip(shine, 0, 1)) - tone, 0, .9)
         ground = mix(SHEET, WORN, old)
         ground = mix(ground, SEAM, seam)
         grain = mix(GOLD * (.92 + .08 * self.tag)[..., None], OLD, dirt)
         colour = ground + (grain - ground) * self.on[..., None]
-        r = (.47 + .05 * b + .05 * a + .06 * dent - .13 * shine + .18 * seam) * (1 - self.on) + (.24 + .16 * dirt + .02 * b) * self.on
+        r = (.47 + .05 * b + .05 * a + .06 * dent - .13 * shine + .18 * seam) * (1 - self.on) + (.33 + .14 * dirt + .02 * b) * self.on
         h = self.h - (dent * depth * (1 - .6 * np.clip(shine, 0, 1)) + .0011 * smooth(.05, .5, near)) * (1 - self.on)
         h = h + noise(self.hh, self.w, self.px, .5, .12, .6, seed + 2) * .0012 * (1 - self.on)
         return colour, np.clip(r, .18, .85), 1 - .8 * seam, slope(h, self.px, False), 1 - .7 * np.maximum(dirt * self.on, seam)
