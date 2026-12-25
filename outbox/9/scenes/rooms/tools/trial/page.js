@@ -3,12 +3,12 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
-import { belongs, bytesOf, Stepping } from '/keys/steps.ts'
+import { belongs, Stepping } from '/keys/steps.ts'
 import { EMBERS, Motion } from '/keys/motion.ts'
 import { SPARKS_FS, SPARKS_VS, sparksOf } from '/keys/sparks.ts'
 import { Air, TREMBLE } from '/keys/tremble.ts'
 import { holdOf } from '/keys/pose.ts'
-import { oneByOne } from '/keys/warm.ts'
+import { bytesOf, oneByOne } from '/keys/warm.ts'
 
 const send = (name, body) => fetch(`/out/${name}`, { method: 'POST', body })
 const log = [], bad = []

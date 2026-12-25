@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as THREE from 'three'
+import { BODY, discsOf, fromSpot, inside, isOutline, touches, type Outline } from '../blocked.ts'
 import { EASE, Motion, movementOf, type Moving } from '../motion.ts'
 import { holdOf, isTurn, sizeOf } from '../pose.ts'
 import { sparksOf } from '../sparks.ts'
-import { awayFrom, belongs, bytesOf, REST, stepAt, Stepping } from '../steps.ts'
+import { awayFrom, belongs, REST, stepAt, Stepping } from '../steps.ts'
 import { Air } from '../tremble.ts'
-import { oneByOne, recipe } from '../warm.ts'
+import { bytesOf, oneByOne, recipe } from '../warm.ts'
 
 const mesh = (name: string, at = [0, 0, 0]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial()); m.name = name; m.position.fromArray(at); m.updateMatrix(); m.matrixAutoUpdate = false; return m }
 const group = (...l: THREE.Object3D[]) => { const g = new THREE.Group(); g.add(...l); g.updateMatrixWorld(true); return g }
@@ -39,6 +40,9 @@ test('a moving mesh keeps its own scale and place, and what is hidden is left al
   const m = mesh('arm@hammer', [2, 1, 0]); m.scale.setScalar(0.5); m.updateMatrix(); const g = group(m), p: Moving = { part: 'hammer', kind: 'turn', at: [0, 1, 0], axis: [0, 1, 0], period: 4 }, q = new Motion([p], [g, null], belongs), at = () => new THREE.Vector3(0, 0, 0).applyMatrix4(m.matrixWorld).toArray()
   q.tick(0); near(at(), [2, 1, 0]); q.tick(1); near(at(), [0, 1, -2]); near([m.matrix.getMaxScaleOnAxis()], [0.5]); m.visible = false; q.tick(2); near(at(), [0, 1, -2]); assert.equal(q.size, 1); assert.deepEqual(new Motion([{ ...p, part: 'none' }], [g], belongs).missing, ['none'])
 })
+test('a mesh with several skins lies in a group with a matrix of its own, and still turns about the right point', () => {
+  const m = mesh('part_1'), box = new THREE.Group(), p: Moving = { part: 'hammer', kind: 'turn', at: [0, 1, 0], axis: [0, 1, 0], period: 4 }; box.name = 'arm@hammer'; box.position.set(2, 1, 0); box.scale.setScalar(0.5); box.updateMatrix(); box.add(m); const g = group(box), q = new Motion([p], [g], belongs); q.tick(1); near(new THREE.Vector3(0, 0, 0).applyMatrix4(m.matrixWorld).toArray(), [0, 1, -2]); near([m.matrixWorld.getMaxScaleOnAxis()], [0.5])
+})
 test('a slow turn goes on evenly and joins without a jump', () => {
   const p: Moving = { part: 'pellet', kind: 'turn', at: [0, 0, 0], axis: [0, 1, 0], period: 240 }, angle = (t: number) => { const e = movementOf(p, t, new THREE.Matrix4()).elements; return Math.atan2(e[8], e[0]) }
   for (const t of [0, 59, 119, 180, 239.5, 1000]) { let d = angle(t + 1) - angle(t); d = Math.atan2(Math.sin(d), Math.cos(d)); near([d], [(2 * Math.PI) / 240], 1e-9) }
@@ -58,4 +62,20 @@ test('buffers shared by several meshes are counted once', () => { const m = mesh
 test('one program after the other, and none twice', async () => {
   const say: string[] = [], raw = (d: Record<string, string>) => new THREE.RawShaderMaterial({ vertexShader: 'v', fragmentShader: 'f', defines: d }), a = mesh('a'), b = mesh('b'), c = mesh('c'); a.material = raw({ A: '' }) as never; b.material = raw({ A: '' }) as never; c.material = raw({}) as never
   const n = await oneByOne({ compileAsync: async (o) => { say.push(o.name) } }, group(a, b, c), new THREE.Camera(), new THREE.Scene(), async () => { say.push('-') }, () => false, recipe); assert.equal(n, 2); assert.deepEqual(say, ['a', '-', 'c', '-'])
+})
+
+const bench: Outline = { what: 'bench', floor: -9, high: 0.9, poly: [[4, -1], [6, -1], [6, 0.6], [4, 0.6]] }
+const plan = { floors: { fire: -9 }, doors: [{ level: 'fire', a: 'a', b: 'b', p: [0, 0] as [number, number], q: [1, 0] as [number, number], w: 2 }], voids: [{ id: 'landing-1', level: 'fire', floor: -9, shape: 'landing', poly: [[20, 0], [22, 0], [22, 2], [20, 2]] as [number, number][] }], routes: { fire: [[[8, -10], [8, 10]]] as [number, number][][] }, stands: [{ id: 's', level: 'fire', x: 4, z: 5, r: 0.5 }], play: [{ name: 'strike', level: 'fire', p: [5, -5] as [number, number] }] }
+const at = (x: number, z: number) => ({ ...bench, poly: bench.poly.map(([a, b]) => [a + x, b + z] as [number, number]) })
+test('furniture may stand beside the walk, but not on it, not in a door, on a landing or where one looks from', () => {
+  assert.deepEqual(touches(bench, plan), []); assert.match(touches(at(1.8, 0), plan).join(), /0\.20 m from the walk/); assert.match(touches(at(3, 0), plan).join(), /0\.00 m from the walk/); assert.match(touches(at(-2.2, 0), plan).join(), /in the door between a and b/); assert.match(touches(at(16.5, 1), plan).join(), /landing-1/)
+  assert.match(touches(at(1, 5), plan).join(), /looks at "s"/); assert.match(touches(at(1, -4.8), plan).join(), /looks at "strike"/); assert.match(touches({ ...bench, floor: 0 }, plan).join(), /no floor/)
+  assert.ok(isOutline(bench)); assert.ok(!isOutline({ ...bench, high: 0 })); assert.ok(!isOutline({ ...bench, poly: [[0, 0], [1, 1]] }))
+})
+test('the engine stops the visitor at the same outline: no post reaches over it, and nobody gets in', () => {
+  for (const poly of [bench.poly, [[0, 0], [5.2, 0], [5.2, 1.8], [0, 1.8]], [[0, 0], [1.2, 0], [1.2, 0.3], [0, 0.3]], [[0, 0], [3, 1], [2, 4], [-1, 2]], [[0, 0], [4, 0], [4, 1], [1, 1], [1, 4], [0, 4]]] as [number, number][][]) {
+    const l = discsOf({ ...bench, poly }); assert.ok(l.length > 0 && l.length <= 60, `${l.length} posts`)
+    for (const d of l) for (let k = 0; k < 24; k++) { const a = (k / 24) * 2 * Math.PI; assert.ok(fromSpot(poly, d.x + Math.cos(a) * d.r * 0.999, d.z + Math.sin(a) * d.r * 0.999) < 1e-6) }
+    const xs = poly.map((p) => p[0]), zs = poly.map((p) => p[1]); for (let x = Math.min(...xs); x <= Math.max(...xs); x += 0.05) for (let z = Math.min(...zs); z <= Math.max(...zs); z += 0.05) if (inside(poly, x, z)) assert.ok(l.some((d) => Math.hypot(d.x - x, d.z - z) < d.r + BODY), `a visitor stands at ${x}, ${z}`)
+  }
 })

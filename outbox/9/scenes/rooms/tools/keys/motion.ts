@@ -2,7 +2,7 @@ import { Matrix4, Vector3, type Mesh, type Object3D } from 'three'
 
 /** Moving parts: `turn` goes round without end (a slow one is only a long period), `swing` goes out by `angle` degrees and back, `stretch` grows along the height from `low`. */
 export interface Moving { part: string; kind: 'turn' | 'swing' | 'stretch'; at: number[]; axis: number[]; period: number; angle?: number; low?: number; ease?: string }
-interface Job { p: Moving; axis: Vector3; there: Matrix4; back: Matrix4; nodes: { node: Mesh; base: Matrix4 }[] }
+interface Job { p: Moving; axis: Vector3; there: Matrix4; back: Matrix4; nodes: { node: Mesh; base: Matrix4; up: Matrix4 }[] }
 
 export const EASE: Record<string, (t: number) => number> = {
   sway: (t) => 0.5 - 0.5 * Math.cos(t * 2 * Math.PI),
@@ -15,22 +15,23 @@ export function movementOf(p: Moving, time: number, out: Matrix4, axis = new Vec
   if (p.kind === 'swing') return out.makeRotationAxis(axis, (ease(t) * (p.angle ?? 0) * Math.PI) / 180)
   return out.makeScale(1, (p.low ?? 1) + (1 - (p.low ?? 1)) * ease(t), 1)
 }
-/** Moves meshes by their matrices alone: nothing is sent to the card but the matrix every mesh sends anyway. The mesh keeps its own matrix, which holds the scale of packed shapes. */
+/** Moves meshes by their matrices alone: nothing is sent to the card but the matrix every mesh sends anyway. The mesh keeps its own matrix, and that of the groups around it, which hold the scale of packed shapes. */
 export class Motion {
   private jobs: Job[]
   private m = new Matrix4()
   readonly missing: string[] = []
   constructor(parts: Moving[], levels: (Object3D | null)[], belongs: (o: Object3D, part: string) => boolean) {
-    const meshes: Mesh[] = []; for (const l of levels) l?.traverse((o) => { if ((o as Mesh).isMesh) meshes.push(o as Mesh) })
+    const meshes: Mesh[] = [], tops = new Set(levels); for (const l of levels) l?.traverse((o) => { if ((o as Mesh).isMesh) meshes.push(o as Mesh) })
+    const over = (o: Object3D) => { const m = new Matrix4(); if (tops.has(o)) return m; for (let g = o.parent; g; g = g.parent) { m.premultiply(g.matrix); if (tops.has(g)) break } return m }
     this.jobs = parts.map((p) => {
-      const nodes = meshes.filter((o) => belongs(o, p.part)).map((node) => { node.updateMatrix(); node.matrixAutoUpdate = false; return { node, base: node.matrix.clone() } }); if (!nodes.length) this.missing.push(p.part)
+      const nodes = meshes.filter((o) => belongs(o, p.part)).map((node) => { node.updateMatrix(); node.matrixAutoUpdate = false; const g = over(node); return { node, base: node.matrix.clone().premultiply(g), up: g.invert() } }); if (!nodes.length) this.missing.push(p.part)
       return { p, nodes, axis: new Vector3(p.axis[0], p.axis[1], p.axis[2]).normalize(), there: new Matrix4().makeTranslation(p.at[0], p.at[1], p.at[2]), back: new Matrix4().makeTranslation(-p.at[0], -p.at[1], -p.at[2]) }
     })
   }
   get size() { return this.jobs.reduce((n, j) => n + j.nodes.length, 0) }
   /** Only what is shown is moved. */
   tick(time: number) {
-    for (const j of this.jobs) { let m: Matrix4 | null = null; for (const { node, base } of j.nodes) { if (!node.visible) continue; m ??= movementOf(j.p, time, this.m, j.axis).premultiply(j.there).multiply(j.back); node.matrix.multiplyMatrices(m, base); node.updateMatrixWorld(true) } }
+    for (const j of this.jobs) { let m: Matrix4 | null = null; for (const { node, base, up } of j.nodes) { if (!node.visible) continue; m ??= movementOf(j.p, time, this.m, j.axis).premultiply(j.there).multiply(j.back); node.matrix.multiplyMatrices(m, base).premultiply(up); node.updateMatrixWorld(true) } }
   }
 }
 /** Embers breathe: a slow wave over the glow, by the place in metres. For the fragment program of a skin that `motion.embers.skin` names. */

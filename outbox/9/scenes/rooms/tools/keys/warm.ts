@@ -10,3 +10,9 @@ export async function oneByOne(gl: Card, root: Object3D, camera: Camera, scene: 
 }
 /** What the program of a raw shader material depends on. */
 export const recipe = (m: Material) => { const r = m as Material & { defines?: Record<string, unknown>; vertexShader?: string; fragmentShader?: string }; return [r.type, r.vertexShader?.length, r.fragmentShader?.length, JSON.stringify(r.defines ?? {}), r.side, r.alphaToCoverage].join('|') }
+/** Bytes of a shape on the card, each buffer counted once: a room's budget has to know them, and gets them back with the room. */
+export function bytesOf(...levels: (Object3D | null)[]) {
+  const seen = new Set<unknown>(); let n = 0
+  for (const l of levels) l?.traverse((o) => { const m = o as Mesh; if (!m.isMesh) return; for (const a of [...Object.values(m.geometry.attributes), m.geometry.index]) { if (!a) continue; const b = ('data' in a ? a.data.array : a.array) as ArrayBufferView; if (seen.has(b)) continue; seen.add(b); n += b.byteLength } })
+  return n
+}

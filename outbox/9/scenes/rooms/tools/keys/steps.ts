@@ -49,9 +49,3 @@ export class Stepping {
   }
   get step() { return this.shown }
 }
-/** Bytes of a shape on the card, each buffer counted once: a room's budget has to know them, and gets them back with the room. */
-export function bytesOf(...levels: Level[]) {
-  const seen = new Set<unknown>(); let n = 0
-  for (const l of levels) l?.traverse((o) => { const m = o as Mesh; if (!m.isMesh) return; for (const a of [...Object.values(m.geometry.attributes), m.geometry.index]) { if (!a) continue; const b = ('data' in a ? a.data.array : a.array) as ArrayBufferView; if (seen.has(b)) continue; seen.add(b); n += b.byteLength } })
-  return n
-}
