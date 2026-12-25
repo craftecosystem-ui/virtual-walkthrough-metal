@@ -64,9 +64,18 @@ def collar(b, spots):
     L = np.stack([np.interp(g, s, L[:, i]) for i in range(3)], 1)
     k = .74 + .36 * np.sin(g / s[-1] * PI)
     T, A, B = carried(L)
+    q.only = "far"
+    m = np.unique(np.r_[np.arange(0, n, 5), n - 1])
+    tube(q, "collar", "gold", L[m], .105 * k[m], 4, up=A[m])
+    q.only = "near"
     for j in range(3):
         f = g / .86 * TAU + j * TAU / 3
-        tube(q, "collar", "rope", L + (.056 * k)[:, None] * (np.cos(f)[:, None] * A + np.sin(f)[:, None] * B), .060 * k, 5, up=A)
+        tube(q, "collar", "grains" if j == 0 else "gold", L + (.056 * k)[:, None] * (np.cos(f)[:, None] * A + np.sin(f)[:, None] * B), .060 * k, 5, up=A)
+    for i in (int(n * .30), n - 1 - int(n * .30)):
+        spun(q, "collar", "scroll", [(.10, -.085), (.138, -.070), (.138, .070), (.10, .085)], L[i], T[i], 14)
+        for e in (-1, 1):
+            spun(q, "collar", "gold", [(.135, -.014), (.152, 0), (.135, .014)], L[i] + e * .072 * T[i], T[i], 14)
+    q.only = None
     for e, t in ((0, -T[0]), (-1, T[-1])):
         bud(L[e], t + .45 * UP)
     for e in (-1, 1):
@@ -126,7 +135,7 @@ def pendant(n, w, hook, to):
     P = o + side * (np.where(g > PI, -1, 1) * a)[:, None] + UP * v[:, None]
     tube(q, "shrine", "rope", P, .030, 5, up=out, closed=True)
     sheet(o, side, out, 1, 0, -.004, .045, "velvet", -1)
-    sheet(o, side, out, 1, 0, .004, .045, "velvet", 1)
+    sheet(o, side, out, 1, 0, .004, .045, "lac", 1)
     sheet(o, side, out, .985, .004, .026, .050, "openwork", 1)
     top = o + UP * (TALL + .03)
     turned(q, "shrine", "gold", [(0, -.03), (.030, -.015), (.038, .01), (.018, .035), (0, .045)], top, 10)
@@ -148,7 +157,7 @@ def pendant(n, w, hook, to):
     turned(q, "shrine", "lampglow", [(.035, .003), (0, .006)], lamp, 12)
     aim = (small + large) / 2 + UP * .05 if k else small + UP * .06
     tall = float(np.linalg.norm(lamp - aim))
-    H.light("work", "SPOT", lamp, 1.5 * tall * tall / .12, (1, .92, .80), size=.02, to=aim, wide=44, blend=.9)
+    H.light("work", "SPOT", lamp, 1.15 * tall * tall / .12, (1, .92, .80), size=.02, to=aim, wide=36, blend=.95)
     return small, large
 
 

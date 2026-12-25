@@ -3,7 +3,7 @@
 **The idea in three lines**
 
 1. *How gold is worked here:* a goldsmith melts scraps of gold into grains and sets them in rows between twisted wires; nothing is painted on, every line is a row of grains.
-2. *At the door:* the whole bell glows, and the way lies open to the crown under a small pavilion of twisted wire. Left and right three groups of drop-shaped shrines in red velvet show at once that there are treasures to go to. In the wall twelve niches with a jewel each take turns with twelve panels, no two alike.
+2. *At the door:* the whole bell glows, and the way lies open to the crown under a small pavilion of twisted wire. Round it stand three great collars of twisted gold wire, hung with red pendants that hold the works. In the wall twelve niches with a jewel each take turns with twelve panels, no two alike.
 3. *Held back:* only from the middle one looks up into the dome, where rows of grains fall like golden rain from a lotus of 24 petals. And whoever stands still there for three breaths wakes the bell (see "The moment").
 
 **One form:** the drop. Fringe, niches, jewels, the ends of the rain and the lines in the floor are all the same drop at five sizes.
@@ -24,7 +24,7 @@
 
 ## Four golds
 
-So that much gold does not look cheap, it has four tones: bright round grains and wires; beaten sheet; smooth burnished borders; old brown gold inside the outlined drops. Dark stays only in the seams beside wires and grains, in the hem, on the stands and the floor. Red stays only in the twelve niches, on the shrines and, as a dark stone, in the floor. Grains under 1 cm are relief in the pictures; real shapes are the wires, the frames, the jewels and the drops.
+So that much gold does not look cheap, it has four tones: bright round grains and wires; beaten sheet; smooth burnished borders; old brown gold inside the outlined drops. Dark stays only in the seams beside wires and grains, in the hem and on the floor. Red stays only in the twelve niches, in the pendants and, as a dark stone, in the floor. Grains under 1 cm are relief in the pictures; real shapes are the wires, the frames, the jewels and the drops.
 
 ## The groups
 
@@ -34,7 +34,9 @@ So that much gold does not look cheap, it has four tones: bright round grains an
 | Struck or hoarded | 5, 10, 2 | 82.5 |
 | Carried in the pocket | 6, 7, 9, 11 | 172.5 |
 
-`positions.json` lists the places. Behind each work stands a shrine: a drop of red velvet 0.85 m wide in a corded rim, its back worked in scrolls, with a small lamp at the tip. The work itself stands in front in its true size. Works of a few centimetres also have an enlargement on a holder behind them. The enlargement is not a work, is not counted and must carry a label with its scale. `room.json` gives both places for each stand: `small` with `at`, and `large` with `at` and `scale`.
+`positions.json` lists the places. Each group is one piece of jewellery: a great open collar of three twisted wires, 2.5 m high. It stands with its back on the dark inlay, rises and leans over towards the crown, and its two ends are lotus buds. From it hang the works, each in a pendant of dark red velvet in a corded rim, on a ring and a link; in the groups of three the middle one hangs on a chain between the buds. The back of each pendant is open work over the same red. No work stands on a post.
+
+The work lies in the pendant on a small gold cup, its foot at 1.34 m, in its true size. Works of a few centimetres have an enlargement behind and above them. The enlargement is not a work, is not counted and must carry a label with its scale. `room.json` gives both places for each stand: `small` with `at`, and `large` with `at` and `scale`. The low part of each collar is in `blocked`. `collar.py` holds all of it.
 
 ## The moment
 

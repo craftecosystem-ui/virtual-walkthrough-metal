@@ -153,7 +153,7 @@ def floor(t, fine=1.0):
 
 
 def isle(t, fine=1.0):
-    W = 5.7
+    W = 6.6
     lay("isle", Lay(W, W, W / 1024 * fine, (False, False), 57), (), (W, W), t, 61)
 
 
@@ -177,5 +177,5 @@ def isles(places):
         top(q, "isle", "isle", R - .012, .010, at, s, a, 72)
         P, n, _t, i = q.p[("isle", "isle")][-1]
         u, v = P[:, 0] - x, P[:, 2] - z
-        q.p[("isle", "isle")][-1] = (P, n, (np.stack([u * math.cos(a) + v * math.sin(a), u * math.sin(a) - v * math.cos(a)], -1).astype(np.float32) ) * 2.75 / R + 2.85, i)
+        q.p[("isle", "isle")][-1] = (P, n, (np.stack([u * math.cos(a) + v * math.sin(a), u * math.sin(a) - v * math.cos(a)], -1).astype(np.float32) ) + 3.3, i)
         loft(q, "islerim", "gold", [(R + .012, 0), (R, .010), (R - .022, .0102)], at, s, a, 72)
