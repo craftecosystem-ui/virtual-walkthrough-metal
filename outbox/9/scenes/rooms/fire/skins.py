@@ -3,7 +3,7 @@ import math
 
 import numpy as np
 from PIL import Image
-from scipy.ndimage import distance_transform_edt, gaussian_filter
+from scipy.ndimage import distance_transform_edt, gaussian_filter, zoom
 from scipy.spatial import cKDTree
 
 from layout import LICK, MOUTH, WARM
@@ -398,7 +398,7 @@ def molten(t, n=1024, tile=1.2):
     g = .74 + .26 * mid - .10 * fine
     g = g * (1 - raft * (.72 + .2 * fine))
     h = .006 * raft + .002 * (mid - .5)
-    save(ME, "molten", mix(V(.30, .16, .07), V(.03, .026, .025), raft), .30 + .5 * raft, 0, slope(wrap(h, 1), px), tile, t, glow=(np.clip(g, 0, 1), V(1.0, .34, .05) * 3.8))
+    save(ME, "molten", mix(V(.30, .16, .07), V(.03, .026, .025), raft), .30 + .5 * raft, 0, slope(wrap(h, 1), px), tile, t, glow=(np.clip(g, 0, 1) ** 1.6, V(1.0, .27, .028) * 1.7))
 
 
 def charcoal(t, name="charcoal", lit=.8, n=512, tile=.6):
@@ -474,23 +474,83 @@ def plain(t, name, col, rough, n=512, tile=.6, seed=181, deep=.002, metal=0, dar
 
 
 def castgold(t, n=2048, tile=1.2):
-    """Raw bronze as it comes out of the mould: bright and golden, wrinkled where it froze, with bubbles, pits and grains of burnt clay in the hollows."""
+    """Bronze as clay leaves it: the fine grain of the mould, a few pits and beads, brown and dull where it lies deep, golden where hands and files have been. The larger unevenness is in the shape itself (tree.skinned)."""
     px = tile / n
-    big, mid, fine = cloud(n, 1.6, 441, 2), cloud(n, 1.2, 442, 8), cloud(n, .6, 443, 60)
-    fold = 1 - np.abs(cloud(n, 2.0, 444, 6) - .5) * 2  # the skin wrinkled as the metal slowed down
-    fold = smooth(.90, 1, fold)
-    d, i, tag = cells(n, tile, 420, 445)
-    size = .004 + .010 * tag[i][..., 0] ** 3
+    big, mid, fine, grain = cloud(n, 1.7, 441, 2), cloud(n, 1.5, 442, 9), cloud(n, 1.0, 443, 50, 260), cloud(n, .5, 444, 260)
+    d, i, tag = cells(n, tile, 900, 445)
+    size = .0012 + .0055 * tag[i][..., 0] ** 5
     dome = np.sqrt(np.maximum(0, 1 - (d[..., 0] / size) ** 2)) * size
-    sign = np.where(tag[i][..., 1] > .45, .55, -.75) * (tag[i][..., 2] > .35)
-    h = .0032 * mid + .0014 * fold + .00020 * (fine - .5) + .45 * dome * sign
-    low = np.clip(1 - smooth(.30, .62, .75 * mid + .25 * big), 0, 1)  # the hollows keep the skin of the mould; what stands out was filed and touched and is bright
-    burnt = np.clip(low * smooth(.45, .8, big) * .8 + (dome > 0) * (sign < 0) * .9, 0, 1)
-    col = mix(V(.86, .47, .115), V(.98, .64, .20), .7 * (1 - low) + .3 * fold)
-    col = mix(col, V(.60, .25, .055), .75 * low)
-    col = mix(col, V(.050, .026, .012), .85 * burnt)
-    file = np.abs(cloud(n, .5, 447, 90) - .5) * (1 - low)
-    save(ME, "castgold", col, np.clip(.17 + .06 * fine + .10 * file + .24 * low + .25 * burnt, .15, .8), 1 - .55 * burnt, slope(wrap(h, .9), px) * .8, tile, t)
+    sign = np.where(tag[i][..., 1] > .62, .5, -.8) * (tag[i][..., 2] > .45)
+    h = .0016 * mid + .00016 * (fine - .5) + .000035 * (grain - .5) + .5 * dome * sign
+    deep = smooth(.62, .25, .62 * mid + .38 * big)  # 1 in the hollows
+    rub = smooth(.50, .85, .55 * mid + .45 * big)  # 1 where it stands out
+    pit = (dome > 0) * (sign < 0)
+    col = mix(V(.70, .375, .115), V(.93, .615, .225), rub)
+    col = mix(col, V(.250, .105, .034), .82 * deep)
+    col = mix(col, V(.040, .024, .014), np.clip(.9 * pit + .55 * deep * smooth(.55, .8, fine), 0, 1))
+    save(ME, "castgold", col, np.clip(.31 - .10 * rub + .20 * deep + .07 * (fine - .5) + .25 * pit, .17, .8), 1 - .35 * np.clip(deep * .6 + pit, 0, 1), slope(wrap(h, .5), px), tile, t)
+
+
+def sawncut(t, n=512, tile=.12):
+    """A face cut with the saw and dressed with the file: strokes in nearly one direction, bright."""
+    px = tile / n
+    rng = np.random.default_rng(451)
+    y, x = np.meshgrid(np.arange(n), np.arange(n), indexing="ij")
+    line = lambda many, seed: gaussian_filter(np.random.default_rng(seed).standard_normal((n, n)), (many, n / 7), mode="wrap")
+    a, b = line(1.1, 452), line(3.5, 453)
+    a, b = a / a.std(), b / b.std()
+    mid = cloud(n, 1.4, 454, 2)
+    h = .000016 * a + .000045 * b
+    col = mix(V(.90, .60, .27), V(.72, .42, .16), smooth(.5, .9, mid)) * np.clip(1 - .10 * np.maximum(0, -a) - .06 * np.maximum(0, -b), .4, 1)[..., None]
+    save(ME, "sawncut", col, np.clip(.24 + .04 * a + .10 * mid, .16, .5), 1, slope(h, px), tile, t)
+
+
+def clayrim(t):
+    """Clay of a mould where it was parted, from the outside (left) to the lining: coarse loam with grit and burnt-out straw, baked hard and red further in, grey and at last black and fine where the metal lay. The borders run into each other."""
+    from tree import RIM
+    w, hh, long = 320, 2560, .768
+    x, y = (np.arange(w) + .5) / w * RIM, (np.arange(hh) + .5) / hh * long
+    X, Y = np.meshgrid(x, y)
+
+    def soft(a, b, seed):
+        q = gaussian_filter(np.random.default_rng(seed).standard_normal((hh, w)), (a / long * hh, b / RIM * w), mode=("wrap", "nearest"))
+        return q / q.std()
+    wide, mid, fine = soft(.022, .010, 471), soft(.0045, .0035, 472), soft(.0008, .0008, 473)
+    u = X + .0035 * wide + .0016 * mid
+    col = mix(V(*lin(142, 116, 90)), V(*lin(112, 80, 58)), np.clip(.5 + .28 * mid, 0, 1))
+    col = mix(col, V(*lin(116, 64, 44)), smooth(.030, .046, u))
+    col = mix(col, V(*lin(62, 46, 40)), smooth(.056, .070, u))
+    col = mix(col, V(*lin(17, 14, 14)), smooth(.069, .080, u))
+    coarse = 1 - smooth(.030, .066, u)
+    h = .00055 * mid + .00012 * fine * (.4 + coarse)
+    rng = np.random.default_rng(474)
+    dark = np.zeros((hh, w))
+    for k in range(520):  # grit and the holes of straw
+        cx, cy = rng.uniform(0, .070), rng.uniform(0, long)
+        if rng.random() > 1 - cx / .078:
+            continue
+        straw = rng.random() < .42
+        a, b, g = (rng.uniform(.004, .011), rng.uniform(.0005, .0010), rng.uniform(0, 3.14)) if straw else (rng.uniform(.0008, .0026),) * 2 + (0,)
+        i0, i1 = int((cy - a) / long * hh) - 1, int((cy + a) / long * hh) + 2
+        rows = np.arange(i0, i1)
+        dx, dy = np.meshgrid(x - cx, (rows + .5) / hh * long - cy)
+        q = np.clip(1 - ((dx * math.cos(g) + dy * math.sin(g)) / a) ** 2 - ((dy * math.cos(g) - dx * math.sin(g)) / b) ** 2, 0, 1)
+        rows = rows % hh
+        if straw:
+            h[rows] -= .0010 * np.sqrt(q)
+            dark[rows] = np.maximum(dark[rows], smooth(0, .5, q))
+        else:
+            h[rows] += .0007 * np.sqrt(q)
+            col[rows] = mix(col[rows], V(*lin(*rng.choice([(150, 138, 120), (96, 86, 78), (128, 84, 60)]))) , .7 * smooth(0, .3, q))
+    for k in range(15):  # cracks from shrinking
+        cy, a, b = rng.uniform(0, long), *np.sort(rng.uniform(0, RIM, 2))
+        way = cy + .006 * np.sin(x * 90 + k) + .003 * np.sin(x * 260 + 2 * k)
+        dist = np.abs((Y - way + long / 2) % long - long / 2)
+        c = smooth(.0010, .0002, dist) * smooth(a - .004, a + .004, X) * (1 - smooth(b - .004, b + .004, X))
+        dark = np.maximum(dark, .9 * c)
+        h -= .0009 * c
+    col = col * (.88 + .10 * np.clip(fine, -2, 2) * .5)[..., None] * (1 - .8 * dark)[..., None]
+    save(ME, "clayrim", col, np.clip(.92 - .30 * smooth(.070, .082, u), .5, .95), 0, slope(h, RIM / w, long / hh), (RIM, long), t)
 
 
 def hotbell(t):
@@ -502,34 +562,40 @@ def hotbell(t):
     for k, (_, _, mid, high) in enumerate(parts):
         times = max(1, round(2 * math.pi * mid / 1.5))
         wide = 2 * math.pi * mid / times
-        w, hh = 1024, max(128, int(round(1024 * high / wide / 64)) * 64)
+        w, hh = 2048, max(256, int(round(2048 * high / wide / 128)) * 128)
         y, x = (np.arange(hh) + .5) / hh * high, (np.arange(w) + .5) / w * wide
         X, Y = np.meshgrid(x, y)
         rng = np.random.default_rng(460 + k)
 
         def field(size, seed):  # soft clouds, closed round the bell
-            a = gaussian_filter(np.random.default_rng(seed).standard_normal((hh, w)), (size / high * hh, size / wide * w), mode=("nearest", "wrap"))
+            f = max(1, min(16, int(size / wide * w / 6)))  # wide clouds are made small and drawn large
+            a = gaussian_filter(np.random.default_rng(seed).standard_normal((hh // f, w // f)), (size / high * hh / f, size / wide * w / f), mode=("nearest", "wrap"))
+            a = zoom(a, (hh / a.shape[0], w / a.shape[1]), order=1, mode="grid-wrap", grid_mode=True)
             a = a / a.std()
             return np.clip(.5 + .28 * a, 0, 1)
         soft, mids, fine = field(.13, 470 + k), field(.035, 480 + k), field(.005, 490 + k)
         glow = np.zeros((hh, w))
         lift = np.zeros((hh, w))
-        for size, thick, much in ((.15, .0045, 1.0), (.050, .0020, .55)):
+        plate = np.zeros((hh, w))
+        for size, thick, much in ((.21, .0024, 1.0), (.075, .0012, .60), (.026, .0007, .35)):
             c = rng.random((max(6, int(wide * high / size ** 2)), 2)) * [wide, high]
             c = np.concatenate([c - [wide, 0], c, c + [wide, 0]])
-            d, _ = cKDTree(c).query(np.stack([(X + .035 * size * 6 * (mids - .5)).ravel(), (Y + .035 * size * 6 * (fine - .5)).ravel()], 1), k=2)
+            d, near = cKDTree(c).query(np.stack([(X + .035 * size * 6 * (mids - .5)).ravel(), (Y + .035 * size * 6 * (fine - .5)).ravel()], 1), k=2)
             e = ((d[:, 1] - d[:, 0]) / 2).reshape(hh, w)
-            open_ = np.exp(-(e / (thick * (.5 + 1.2 * soft))) ** 2) * (1 if much == 1 else smooth(.42, .7, soft))
+            open_ = np.exp(-(e / (thick * (.5 + 1.2 * soft))) ** 2) * (1 if much == 1 else smooth(.40, .75, soft if much > .5 else mids))
             glow = np.maximum(glow, much * open_)
-            lift = lift - .0016 * much * open_
+            lift = lift - .0018 * much * open_
+            glow = np.maximum(glow, .16 * much * np.exp(-e / (5 * thick)))  # the slag beside a crack is hot too
+            if much > .3:
+                plate = np.maximum(plate, much * np.random.default_rng(int(size * 1000)).random(len(c) // 3)[near[:, 0] % (len(c) // 3)].reshape(hh, w))  # every plate has cooled in its own way
         height = (below + Y) / whole
         thin = smooth(.45, .85, .7 * soft + .3 * mids)  # where the skin is thin it shines through
-        g = np.clip((.10 + .42 * thin + .90 * glow) * (.30 + .70 * smooth(.02, .95, height)), 0, 1)
+        g = np.clip((.03 + .30 * thin * plate + .10 * plate ** 3 + .95 * glow) * (.30 + .70 * smooth(.02, .95, height)), 0, 1)
         m = float((below + high / 2) / whole)
         colour = V(1.0, .050, .004) * (1 - m) + V(1.0, .235, .022) * m
-        col = mix(V(.022, .016, .013), V(.075, .030, .016), thin[..., None] * 1.0) if False else V(.022, .016, .013) + thin[..., None] * V(.05, .016, .006)
+        col = V(.020, .017, .016) * (.6 + .9 * plate)[..., None] + (thin * plate)[..., None] * V(.05, .016, .006)
         sl = slope(lift + .0010 * mids + .0002 * fine, wide / w, high / hh)
-        save(ME, f"hotbell{k}", col, np.clip(.62 + .2 * (fine - .5), .4, .9), 0, sl, (wide, high), t, glow=(g, colour * 1.15))
+        save(ME, f"hotbell{k}", col, np.clip(.42 + .30 * plate + .2 * (fine - .5), .3, .9), 0, sl, (wide, high), t, glow=(g, colour * 1.15))
         below += high
 
 
@@ -539,7 +605,7 @@ def claywarm(t, n=512):
     w, h = WARMTH["tile"]
     u, v = np.meshgrid((np.arange(n) + .5) / n * 2 - 1, (np.arange(n) + .5) / n * 2 - 1)
     mid, fine = cloud(n, 1.2, 501, 3), cloud(n, .7, 502, 24)
-    g = np.clip(1 - np.sqrt((u / .95) ** 2 + ((v + .10) / .85) ** 2), 0, 1) ** 1.3 * (.75 + .5 * mid)
+    g = np.clip(1 - np.sqrt((u / .72) ** 2 + ((v + .16) / .75) ** 2), 0, 1) ** 1.3 * (.75 + .5 * mid)
     save(ME, "claywarm", lin(13, 11, 11) * (.8 + .7 * mid)[..., None], .46 + .16 * (mid - .5), 0, slope(wrap(.0004 * (.7 * mid + .3 * fine), .8), w / n, h / n), (w, h), t, glow=(np.clip(g, 0, 1), V(1.0, .36, .10) * .20))
 
 
@@ -586,6 +652,8 @@ def all_skins():
     claywarm(t)
     metalware(t, "cutbronze", (.86, .56, .30), (.62, .36, .17), rough=(.20, .10), blows=.02, tile=.3, n=512, seed=411)  # where it was sawn off
     loam(t, "claycoat", a=(104, 80, 60), b=(150, 120, 92), seed=421, f=.6)
+    sawncut(t)
+    clayrim(t)
     loam(t, "clayfired", a=(92, 40, 25), b=(122, 58, 36), seed=425, f=.2)
     plain(t, "claydark", (13, 11, 11), .46, tile=.8, seed=431, deep=.0004, dark=.8)
     flat(ME, "seam", (.05, .02, .01), t, glow=(2.2, .95, .30), rough=.8)
