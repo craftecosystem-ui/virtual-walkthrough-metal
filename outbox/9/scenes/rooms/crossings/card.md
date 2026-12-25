@@ -8,10 +8,16 @@ Rooms `cross-0` to `cross-7`; one file, `covers` all eight. Idea in `idea.md`, w
 
 ## For the engine
 
-- `steps.json`: parts `c0` to `c7`, near under 6.4 m, middle under 17 m, far beyond. Most drawn from any stand: 27,589 faces in one picture 90 degrees wide, 48 meshes; `fire/steps.js` shows them.
+- `steps.json`: parts `c0` to `c7`, near under 6.4 m, middle under 17 m, far beyond. Most drawn from any stand: 27,883 faces in one picture 90 degrees wide, 48 meshes; `fire/steps.js` shows them.
 - `treads`: for each bridge its outline on the floor, its metal and the round; `sounds` gives a name for the sound and the bell's note; everywhere else `plate`. The sounds are not made.
 - `rises`: from, to, half breadth and height in the middle of each bridge; height = `high` x sin²(pi t).
 - 152 small lamps in the rails and a hooded lamp over each of the two core doors, in `lamps`.
+
+## Numbers
+
+- **Final bake 3356738** (`crossings-3356738.zip` and its skins in the release `metal-baked`): room-check holds, 0.32 % of the surface without light of its own.
+- Faces near / middle / far: 162,834 / 43,518 / 8,016; near and middle are never all drawn together.
+- Kept in `pictures/`: `doorway`, `rail`, `down`. The dark field in the doorway is the bell's closed wall of the shared backdrop.
 
 ## Not done, not seen
 
