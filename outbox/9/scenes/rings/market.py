@@ -9,12 +9,16 @@ PLINTH = [(.10, -.02), (.10, .26), (.075, .30), (-.02, .32)]
 LOOK = dict(floor="floor", wall="cream", reveal="blue", trim="steel", plinth="blue")
 
 
+SMALL_WORKS = json.loads((HERE / "works.json").read_text(encoding="utf-8"))[ID]
+
+
 def vault(r):
     return np.full(np.shape(r), 4.5) if np.ndim(r) else 4.5
 
 
 class Market(Ring):
     COARSE = .045
+    SMALL = (*Ring.SMALL, "cases")
     end = BACK
 
     def __init__(self):
@@ -105,7 +109,7 @@ class Market(Ring):
             for y0, y1, d in ((1.28, 1.345, .24), (2.535, 2.61, .24)):
                 self.add("blue", slab(back, .34, L - .34, y0, y1, -.01, d, 7), "pigeon hole rims", .6)
             for x in (.34, L - .40):
-                self.add("blue", slab(back, x + .008, x + .057, 1.335, 2.545, -.01, .228, 2, ("front", "left", "right")), "pigeon hole rims", .6)
+                self.add("blue", slab(back, x + .008, x + .050, 1.335, 2.545, -.01, .228, 2, ("front", "left", "right")), "pigeon hole rims", .6)
         else:
             self.add("steel", self.rod(back, .5, L - .5, 2.52, .32, .016), "hook rail", .5)
             for x in np.linspace(.8, L - .8, 5):
@@ -120,8 +124,8 @@ class Market(Ring):
             self.add("steel", slab(back, x - .012, x + .012, 3.04, 3.31, 0, .035, 2, ("front", "left", "right")), "window frame", .4)
         self.add("steel", frame(back, [(.7, 3.05), (.7, 3.30), (L - .7, 3.30), (L - .7, 3.05)], [(-.005, -.02), (-.005, .05), (.05, .05), (.05, -.02)], closed=True), "window frame", .5)
         f = back.face(L / 2)
-        p, q = back.at(L / 2, .85), back.at(L / 2, .25)  # in front of the pigeon holes, not among them
-        self.light("counter", "AREA", [p[0], 2.78, p[1]], 85 if not great else 120, (1, .80, .56), [L * .7, .06], [q[0], .9, q[1]], 140)
+        p, q = back.at(L / 2, 1.45), back.at(L / 2, .15)  # as far from the top shelf as from the counter, so that nothing glares
+        self.light("counter", "AREA", [p[0], 3.45, p[1]], 120 if not great else 165, (1, .82, .60), [L * .7, .06], [q[0], 1.3, q[1]], 140)
         # roller, slats and awning
         front = self.arc(s, FRONT, a0 + .25, a1 - .25, 7)
         u = np.linspace(0, front.L, 7)
@@ -330,7 +334,7 @@ class Market(Ring):
         if kind != "leaf":
             for x in (-w / 2 + .03, 0, w / 2 - .03):
                 self.add("blue", slab(line, c + x - .045, c + x + .045, -.02, h + .01, -.13, -.075, 2, ("front", "left", "right")), "door posts", .6)
-            self.add("steel", slab(line, c - w / 2, c + w / 2, .02, .14, -.13, -.060, 7, ("front", "top")), "door posts", .6)
+            self.add("steel", slab(line, c - w / 2, c + w / 2, .02, .14, -.127, -.060, 7, ("front", "top")), "door posts", .6)
         self.add("lattice", swept(line, np.array([(-.08, 2.84), (-.08, 3.54)]), np.linspace(c - w / 2 - .01, c + w / 2 + .01, 7)), "fan light", .8)
         for o in (door, light):
             self.add("blue", reveal(line, np.concatenate([o, o[:1]]) if o is light else o, .01, -.13), "reveal", .5)
@@ -415,10 +419,25 @@ class Market(Ring):
 
     def floor(self, s):
         a = np.radians(np.linspace(A0, A1, 85))
-        for skin, r0, r1 in (("floor", RI - .1, 14.0), ("gutter", 14.0, 14.22), ("floor", 14.22, 18.45), ("gutter", 18.45, 18.67), ("floor", 18.67, BACK + .06)):
+        for skin, r0, r1 in (("floor", RI - .1, 14.0), ("gutter", 14.0, 14.22), ("floor", 14.22, 18.45), ("gutter", 18.45, 18.67), ("floor", 18.67, OUT_AT[ID])):
             P, M, T = ring([(r1, 0), (r0, 0)], 84, s * a[0], s * a[-1], (r0 + r1) / 2)
             m = grid(P, np.abs(M) * [0, 1, 0], T if skin == "gutter" else np.stack([P[..., 0], -P[..., 2]], -1))
             self.add(skin, m, "floor", chart="plan", L=np.stack([m[0][:, 0], -m[0][:, 2]], 1))
+
+    def case(self, i, c, m, h, w, high):
+        """A shallow case for coins and other small things: a bed of felt in a brass frame. The panes are only told (stands.case), the page draws the glass."""
+        w = min(w, .60)
+        put = lambda x, y, z, size: [self.add("brass", moved(q, (c[0] + x * math.cos(m) - z * math.sin(m), y, c[2] + x * math.sin(m) + z * math.cos(m)), m), "cases", 1.2) for q in box((0, 0, 0), size) if q[1][0, 1] > -.5 or y > h + .02]
+        b = .011
+        for y, t in ((h, .016), (h + high, .009)):
+            for z in (-1, 1):
+                put(0, y, z * (w - b) / 2, (w, t, b))
+                put(z * (w - b) / 2, y, 0, (b, t, w - 2 * b))
+        for x in (-1, 1):
+            for z in (-1, 1):
+                put(x * (w - b * .8) / 2, h + .016, z * (w - b * .8) / 2, (b * .8, high - .016, b * .8))
+        self.add("felt", moved(box((0, 0, 0), (w - 2 * b + .008, .008, w - 2 * b + .008))[4], (c[0], h, c[2]), m), "cases", 1.2)
+        self.tops[i] = {"top": h + .008, "case": [round(w, 3), round(high + .009, 3), round(w, 3)]}
 
     def stands_(self):
         for i, q in enumerate(stands(ID)):
@@ -430,6 +449,9 @@ class Market(Ring):
             self.add("blue", box(c, (w - .06, .09, w - .06), m)[:4], "stands", .6)
             self.add("steel", box((c[0], h - .05, c[2]), (w + .05, .05, w + .05), m), "stands", 1.2)
             self.tops[q["id"]] = {"top": h}
+            works = SMALL_WORKS.get(q["id"], [])
+            if works and max(v[1] for v in works) < .063:
+                self.case(q["id"], c, m, h, max(.52, sum(v[0] for v in works) + .03 * len(works) + .10), max(.055, max(v[1] for v in works) + .03))
 
     def build(self):
         for s in (1, -1):

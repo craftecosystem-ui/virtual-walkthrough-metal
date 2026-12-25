@@ -42,7 +42,19 @@ f9d8dcff 8.4 23 8.4
 5802382f 32 4 32
 741303dd 23.2 ~8 23.2
 ff2a57c5 5.9 13 5.9
-24943783 3.5 ~3 30.5""",
+24943783 3.5 ~3 30.5
+1fc19c7f ~28 ~14 ~20
+3b312864 ~18 ~3 ~6
+4216d52b ~26 ~14 ~15
+0e38f4e9 ~8 ~18 ~8
+414bdca7 ~30 ~14 ~18
+4b782654 ~26 ~30 ~16
+3dfd3417 ~26 ~26 ~18
+878c1334 ~11 ~30 ~11
+80f09dd8 ~14 ~6 ~14
+4d4f126e ~22 ~26 ~18
+20e7e585 ~14 ~18 ~12
+a28bd16c ~24 ~36 ~24""",
     "market": """
 c695cd4d ~7 10 ~11
 ed831937 16 1.3 ~2 + cdb70a7b 7.5 ~2 7.5
@@ -65,7 +77,13 @@ bdbad12e 5 9 ~3
 11e31180 ~3 ~3 15.6 + 6270cfa5 2.99 .67 5.36 + 0a2f978c 3.37 ~.8 5.3
 pit-1987 3 ~.8 3.5
 5edea20c 2.65 3.5 2.65
-9de10f1e 1.399 ~.2 1.399 + b94f6374 2.6 ~.2 2.6 + 553e3206 4.12 ~.2 4.12 + e01b90e2 3.5 ~.3 3.5""",
+9de10f1e 1.399 ~.2 1.399 + b94f6374 2.6 ~.2 2.6 + 553e3206 4.12 ~.2 4.12 + e01b90e2 3.5 ~.3 3.5
+27e6eca9 ~4 ~5 ~4
+999d8e92 ~7 6.2 ~7
+zen5236335 ~10 ~24 ~6
+f8d51df0 ~7 10.8 ~3
+9b59194d 6.91 7.91 6.91 + zen18959438 ~2.2 ~2.2 ~2.2 + zen18961922 ~1.5 ~1.5 ~1.5
+zen4560294 ~8 ~9 ~3""",
     "field": """
 f29de046 ~6 46.36 ~3
 e22ad4e9 78 ~18 ~4
@@ -95,21 +113,53 @@ c1d459a7 21.5 26.5 ~28
 ad883c25 ~22 24 ~30
 2a38228e 20.5 34 48.5
 fe4dcf84 ~18 21.5 ~26
-3056e857 35 42.3 ~18""",
+3056e857 35 42.3 ~18
+131d765e ~45 ~4 ~14
+408cf726 ~34 ~3 ~12
+zen18957685 ~20.7 ~1.5 ~7
+zen18957986 ~33.2 ~2 ~12
+zen4560272 15 .5 11
+acfa87de 6 ~1.5 8
+5ed35a4d ~21 30 ~21
+3ef6b573 ~40 30 21
+d9b242ce ~20 25 ~10.8
+zen18964544 ~15.5 ~2.5 ~4
+zen18964159 ~13.5 ~1 ~3
+zen18964424 ~7.7 ~1 ~2.5
+zen18959189 ~1.8 ~1.8 ~4.6
+84c1d028 5.5 5.6 5.5
+c9c2d506 ~24 ~8 ~10
+e7454ef0 1.7 ~1.7 7.35
+2be1ce0b ~3 ~3 ~10
+be56fa25 13 ~3 72.5
+e18defa7 16 ~3 91""",
 }
+# works found at the open source itself, not yet in the catalogue: scans of real things, each record read
+EXTRA = [
+    dict(id="131d765e78844bb2919fb675bd682ae6", title="Iron bill-hook with wooden handle (dharalo da)", place="Bangladesh", licence="CC BY 4.0", author="OVROO"),
+    dict(id="408cf726f75d4fd2b9adbc5bbb6ffa6b", title="Japanese sickle", place="Japan", licence="CC BY 4.0", author="Second Studio"),
+    dict(id="20e7e5853954483598711d02a56e479c", title="Mortar with pestle made of copper", licence="CC BY 4.0", author="vertexgrocer"),
+]
 # what the source itself says, where the catalogue is short of it
 NOTE = {
     "ed831937": "worn by women of the Banjara people, Hampi, Karnataka", "cdb70a7b": "worn by women of the Banjara people, Hampi, Karnataka",
     "f35af8dc": "worn by women of the Banjara people, Hampi, Karnataka", "8b342c6a": "worn by women of the Banjara people, Hampi, Karnataka",
     "c695cd4d": "a zebu; height only 'approx.' at the source", "9fc93473": "Shiva (Oesho) on the reverse: hand height, never low", "38bde23c": "the goddess Nana on the reverse: hand height, never low",
     "15355f83": "Zeus on the reverse", "50c746ca": "the source says it was never usable as a weapon", "eb4366bd": "the head of Herakles", "c54b007b": "the source gives 65 cm across; the 0.5 mm of the catalogue is the thickness of the metal",
-    "5fdcdf1d": "one work in two parts, box and lid", "24943783": "a shepherd's knife, once Jan Krzeptowski Sabala's",
+    "4216d52b": "from the Kargil Museum; given to Munshi Aziz Bhat by a Russian envoy", "3b312864": "sarota; its two blades are a crocodile and another animal", "0e38f4e9": "a hand bell for worship: hand height, never low",
+    "27e6eca9": "obverse die, princely state of Jaipur, 1806 to 1836", "84c1d028": "once called a bell from a horse's harness", "5fdcdf1d": "one work in two parts, box and lid", "24943783": "a shepherd's knife, once Jan Krzeptowski Sabala's",
 }
 
 
 c = json.load(open(HERE.parents[1] / "catalogue" / "catalogue.json", encoding="utf-8"))
 c = c if isinstance(c, list) else c.get("entries", c.get("works"))
+c += [{"link": "https://sketchfab.com/3d-models/" + e["id"], **e} for e in EXTRA]
 used = (HERE.parents[1] / "design" / "works.md").read_text(encoding="utf-8")
+
+
+def size(e):
+    """What the source gives as size; 'size not recorded' where it gives none ."""
+    return "size not recorded" if e["id"].startswith("4d4f126e") else e.get("size") or "size not recorded"
 
 
 def find(i):
@@ -120,7 +170,7 @@ def find(i):
 
 
 if __name__ == "__main__":
-    out = ["# Works proposed for the three rings", "", f"All from `catalogue/catalogue.json`; none stands in `design/works.md`. Each work's own record was read at its source on {READ}: it can be had, its licence is CC0 or CC BY 4.0, and its size stands there or on the museum's own page. Nothing was downloaded.", ""]
+    out = ["# Works proposed for the three rings", "", f"All but three from `catalogue/catalogue.json` (the bill-hook from Bangladesh, the Japanese sickle and the copper mortar were found at the source itself); none stands in `design/works.md`. Each work's own record was read at its source on {READ}: it can be had, its licence is CC0 or CC BY 4.0, and its size stands there or on the museum's own page. Where neither gives one, the table says 'size not recorded'; the stand-in is then scaled by the photograph and must be measured before a label is written. Nothing was downloaded.", ""]
     plain = {}
     for room in WANT:
         rows = [[(q.split()[0], q.split()[1:]) for q in line.split(" + ")] for line in WANT[room].strip().splitlines()]
@@ -136,7 +186,7 @@ if __name__ == "__main__":
             for i, m in rows[k]:
                 e = find(i)
                 note = NOTE.get(i)
-                out.append("| " + " | ".join([s["id"], *(str(e.get(q) or "not given").replace("|", "/").replace("\n", " ") + (f" ({note})" if q == "title" and note else "") for q in ("title", "date", "place", "size", "licence", "link"))]) + " |")
+                out.append("| " + " | ".join([s["id"], *(str(size(e) if q == "size" else e.get(q) or "not given").replace("|", "/").replace("\n", " ") + (f" ({note})" if q == "title" and note else "") for q in ("title", "date", "place", "size", "licence", "link"))]) + " |")
                 if m:
                     box.append([round(float(v.strip("~")) / 100, 4) for v in m])
             plain[room][s["id"]] = box

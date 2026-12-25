@@ -5,7 +5,7 @@ import os
 import sys
 
 import numpy as np
-from scipy.ndimage import gaussian_filter, map_coordinates
+from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates
 
 from lib import HERE, OUT, TAU, relief
 import base
@@ -273,9 +273,11 @@ def house_ember(name):
     H = (.022 * np.sqrt(np.clip(gap / .022, 0, 1)) + .010 * who).astype(np.float32)
     fine = C.read("stain", .2, (0, 1), (.3, .3))
     ash = ramp(H + fine[..., 0] * .012, .020, .036)
-    col = mix(ash, V(.016, .012, .010), V(.105, .090, .080))
-    hot = np.clip(smooth(.012, .001, gap) + .55 * (who > .62) * smooth(.018, .004, gap) + .10 * fine[..., 1], 0, 1)
-    keep(name, (col.astype(np.float32), np.full(X.shape, .92, np.float32), None, C.grad(gaussian_filter(H, 1.5)), np.ones(X.shape, np.float32)), (w, w), glow=(hot.astype(np.float32), (2.9, .86, .06)))
+    col = mix(ash, V(.016, .012, .010), V(.070, .058, .052))
+    warm = C.read("stain", .8, (0,), (.6, .2))[..., 0] * .6 + fine[..., 1] * .4  # the bed glows in places, not everywhere alike
+    warm = ramp((warm - warm.mean()) / warm.std(), -.5, 1.3)
+    hot = np.clip(smooth(.004 + .010 * warm, .0005, gap) * (.12 + .88 * warm) + .22 * warm * (who > .6) * smooth(.020, .004, gap), 0, 1)
+    keep(name, (col.astype(np.float32), np.full(X.shape, .92, np.float32), None, C.grad(gaussian_filter(H, 1.5)), np.ones(X.shape, np.float32)), (w, w), glow=(hot.astype(np.float32), (1.25, .105, .006)))
 
 
 @skin("house")
@@ -567,24 +569,6 @@ def market_gutter(name):
 
 # Field
 
-@skin("field")
-def field_red(name):
-    """Iron sheet under red ochre and oil: matt, planished in upright rows, dark iron where it is rubbed."""
-    C = cloth(2.4, 2.4, .0015, 81)
-    big, mid, fine, tiny = C.read("stain", 2.4, (0, 1, 2), (.2, .4)), C.read("stain", .8, (0, 1, 2), (.6, .1)), C.read("stain", .24, (0, 1), (.3, .5)), C.read("stain", .08, (0, 1), (.1, .8))
-    t = big[..., 0] * .5 + mid[..., 1] * .3 + fine[..., 0] * .2
-    c = mix(ramp(t, .25, .75), V(.150, .022, .014), V(.330, .052, .029))
-    X, Y = plane(C)
-    row = (X / .06) % 1 - .5
-    H = (-.0010 * (row * 2) ** 2 + .0006 * np.sin(Y / .042 * TAU + 3 * np.sin(np.floor(X / .06) * 2.2)) * (1 - (row * 2) ** 2)).astype(np.float32)
-    bare = ramp(mid[..., 0] * .22 + fine[..., 1] * .22 + tiny[..., 0] * .14 + big[..., 2] * .42, .665, .74)
-    c = mix(bare, c, V(.085, .078, .074))
-    dust = ramp(big[..., 1] * .6 + tiny[..., 1] * .4, .5, 1.0) * .18
-    c = mix(dust, c, V(.30, .17, .11))
-    s = C.grad(H - bare * .0004) + C.slope("beat", 2.4, .22)[0]
-    keep(name, (c.astype(np.float32), np.clip(.50 + .18 * mid[..., 2] - .14 * bare, 0, 1), (.75 * bare).astype(np.float32), s, np.ones(t.shape, np.float32)), (2.4, 2.4))
-
-
 def tinned(C, H=None, W=None, seed=0):
     """Tin wiped on by hand over hot iron: soft white grey, cloudy, with the drag of the cloth."""
     c, q, m, s, hollow = metal(C, "pale", H, W)
@@ -594,6 +578,51 @@ def tinned(C, H=None, W=None, seed=0):
     spot = ramp(mid[..., 0] * .5 + fine[..., 1] * .5, .74, .92) * .16
     c = mix(spot, tin, V(.17, .155, .145)) * (.82 + .18 * np.clip(c[..., :1] / .9, 0, 1))
     return c.astype(np.float32), np.clip(.29 + .13 * mid[..., 1] + .2 * spot, 0, 1), np.clip(m * (1 - .4 * spot), 0, 1), s, hollow
+
+
+def lacquer():
+    """Red lacquer brushed upright on iron sheet: one even red, fine brush lines, faint cloud, long soft waves in the sheet."""
+    C = cloth(2.4, 2.4, .0015, 81)
+    X, Y = plane(C)
+    rng = np.random.default_rng(81)
+    lines = np.zeros(C.W, np.float32)
+    for metres, much in ((.0022, .62), (.006, .5), (.018, .32)):
+        q = gaussian_filter1d(rng.normal(0, 1, C.W), max(metres / C.px, .8), mode="wrap")
+        lines += (q / q.std() * much).astype(np.float32)
+    lines = lines[None] * (.75 + .5 * C.read("stain", 2.4, (0,), (.15, .55))[..., 0])
+    fine, tiny = C.read("stain", .80, (0, 1), (.3, .5)), C.read("stain", .60, (0, 1), (.1, .8))
+    cloud = (fine[..., 0] - .5) * .55 + (tiny[..., 0] - .5) * .45
+    c = V(.232, .0300, .0168) * (1 + .055 * lines + .13 * cloud)[..., None]
+    k = TAU / 2.4
+    H = (.0042 * np.sin(2 * k * X + .5 * np.sin(k * Y)) + .0022 * np.sin(5 * k * X + 1.3 + .6 * np.sin(k * Y + 2)) + .00004 * lines).astype(np.float32)
+    rough = .37 + .030 * lines + .10 * (fine[..., 1] - .5)
+    return C, X, Y, c.astype(np.float32), rough, H, fine, tiny
+
+
+@skin("field")
+def field_red(name):
+    """The walls of the folds: red lacquer over iron, whole."""
+    C, X, Y, c, q, H, fine, tiny = lacquer()
+    keep(name, (c, np.clip(q, 0, 1).astype(np.float32), np.zeros(q.shape, np.float32), C.grad(H), np.ones(q.shape, np.float32)), (2.4, 2.4))
+
+
+@skin("field")
+def field_worn(name):
+    """The same lacquer where it is touched. Three zones: 0 to 0.8 m the foot of a wall, 0.9 to 1.2 m away from an edge that lies, above 1.3 m away from an edge that stands."""
+    C, X, Y, c, q, H, fine, tiny = lacquer()
+    y, x = Y, X + 1.2
+    d = np.where(y < .85, np.maximum(y - .25, 0) / .30, np.where(y < 1.25, np.maximum(y - .94, 0) / .13, np.maximum(x - .04, 0) / .13))
+    spot = C.read("stain", .24, (0, 1), (.7, .2))
+    n = fine[..., 1] * .40 + tiny[..., 1] * .25 + spot[..., 0] * .35
+    n = (n - n.mean()) / n.std() * .1  # spread the same, whatever the pictures
+    far = .30 * np.clip(d, 0, 4) ** .6
+    bare = smooth(.0, .05, n - .035 - far)
+    thin = smooth(.0, .16, n + .10 - far)
+    c = mix(thin * .55, c, V(.090, .016, .011))
+    c = mix(bare * .9, c, V(.070, .060, .054))
+    H = H - .00025 * gaussian_filter(bare, 1.0)
+    q = mix(bare, q + .12 * thin, .40 + .1 * tiny[..., 0])
+    keep(name, (c.astype(np.float32), np.clip(q, 0, 1).astype(np.float32), (.8 * bare).astype(np.float32), C.grad(H.astype(np.float32)), np.ones(q.shape, np.float32)), (2.4, 2.4))
 
 
 @skin("field")
@@ -635,7 +664,7 @@ def field_roof(name):
     H = (.004 * lap + .0020 * np.exp(-((lap - .5) * 1.2 / .012) ** 2)).astype(np.float32)
     c, q, m, s, o = metal(C, "iron", H)
     red = ramp(C.read("stain", 1.9, (0,), (.4, .4))[..., 0] * .7 + .3 * np.exp(-((np.minimum(lap, 1 - lap)) * 1.2 / .05) ** 2), .42, .80)
-    c = mix(red * .75, c * .21, V(.110, .030, .020))
+    c = mix(red * .75, c * .27, V(.110, .030, .020))
     keep(name, (c.astype(np.float32), np.clip(q + red * .25, 0, .95), m * (1 - red * .8), s, o), (2.4, 2.4))
 
 
@@ -646,6 +675,12 @@ def field_line(name):
     n = np.ones((C.H, C.W), np.float32)
     mid = C.read("stain", 1.2, (0,), (.3, .7))[..., 0]
     keep(name, (np.broadcast_to(V(.6, .68, .75), n.shape + (3,)).astype(np.float32), n * .6, None, np.zeros(n.shape + (2,), np.float32), n), (.6, 1.2), glow=((.85 + .15 * mid).astype(np.float32), (1.7, 2.05, 2.5)))
+
+
+@skin("market")
+def market_felt(name):
+    """The bed of the cases for coins."""
+    field_felt(name)
 
 
 @skin("field")

@@ -26,4 +26,6 @@ Held back: the deepest fold, where red gives way to plain tin and there is only 
 
 ## Order
 
-`rooms/house/build.py` makes skins and shape (`shape` alone skips the skins), `rooms/house/finish.py` closes the room; the same for `market` and `field`. The machines on GitHub run both and draw the pictures when `job.json` changes. Here: `python skins.py house` (set `SMALL=1` for half size), `python contact.py house`, `python glance.py house x y z tx ty tz`, `python sheets.py house` draws the elevations from the shape, `python proposals.py` lists works for the stands.
+`rooms/house/build.py` makes skins and shape (`shape` alone skips the skins), `rooms/house/finish.py` closes the room; the same for `market` and `field`. The machines on GitHub run both and draw the pictures when `job.json` changes. Here: `python skins.py house` (set `SMALL=1` for half size), `python contact.py house`, `python glance.py house x y z tx ty tz`, `python sheets.py house` draws the elevations from the shape, `python faults.py house` tells joints, needles and faces in one plane by the part they belong to, `python budget.py house` tells what is drawn from the heaviest stand with the far half as far copy, `python proposals.py` lists works for the stands.
+
+Market's cases for coins are frames and felt only: `stands[...].case` in `room.json` gives width, height and depth of the glass box on the stand (0.008 m below `top`), which the page has to draw.

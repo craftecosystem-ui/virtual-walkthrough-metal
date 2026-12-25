@@ -19,7 +19,7 @@ def spaced(n):
 
 
 class House(Ring):
-    COARSE = .07
+    COARSE = .08
     SMALL = (*Ring.SMALL, "landing frame", "gate frame", "ribs under", "shelf")
     def __init__(self):
         super().__init__(ID)
@@ -51,12 +51,12 @@ class House(Ring):
         box = np.array([[0, .36], [line.L, .36], [line.L, SPRING - .1], [0, SPRING - .1]])
         self.add("lime", flat(line, [box] + [shut(o) for o in holes], step=.32), "bay wall")
         for q in runs([(.17, -.02), (.17, .05), (.150, .10), (.135, .30), (.165, .34), (.165, .40), (.02, .455), (-.02, .455)]):
-            self.add("bronze", swept(line, q, u), "plinth", .7)
+            self.add("bronze", swept(line, q, np.linspace(.15 if k else 0, line.L - (.15 if k < BAYS - 1 else 0), 30)), "plinth", .7)  # ends inside the pillars
         for q in runs([(-.02, 3.30), (.05, 3.31), (.085, 3.36), (.085, 3.42), (.16, 3.49), (.21, 3.55), (.21, 3.61), (-.05, 3.64)]):
             self.add("mould", swept(line, q, u), "cornice", .7)
         ring_ = [(-.010, -.03), (-.010, .055), (.025, .085), (.060, .085), (.085, .050), (.105, .050), (.135, .025), (.135, -.03)]
         self.add("mould", frame(line, big, ring_), "great frame", .7)
-        self.add("hearth", reveal(line, big, .01, -.34 if kind != "shell" else -.10), "reveal", .7)
+        self.add("hearth", reveal(line, big, 0, -.34 if kind != "shell" else -.10), "reveal", .7)
         if kind == "shell":
             self.add("shell", bowl(line, big, .42, 8, -.10), "shell")
             self.add("hearth", swept(line, np.array([(0, sill), (-.10, sill)]), np.linspace(big[0, 0], big[-1, 0], 6)), "shell sill", .7)
@@ -118,7 +118,11 @@ class House(Ring):
         n = 13
         up = np.stack([np.linspace(arc.L, 0, n), np.full(n, top)], 1)
         self.add("lime", flat(arc, [np.concatenate([q + [0, .02], up])], step=.4), "wall above the arch")
-        self.add("mould", frame(arc, q[1:-1], [(-.05, -.10), (-.05, .05), (-.02, .085), (.03, .085), (.055, .05), (.10, .05), (.125, .02), (.125, -.02)]), "arch", .8)
+        for P, N, T, I in frame(arc, q[1:-1], [(-.05, -.10), (-.05, .05), (-.02, .085), (.03, .085), (.055, .05), (.10, .05), (.125, .02), (.125, -.02)]):
+            # two arches meet in one plane over the pillar; what lies in that plane is inside and is left away
+            b = np.abs(np.degrees(np.arctan2(P[:, 0], -P[:, 2])) * s - a0)
+            end = (np.minimum(b, np.abs(b - STEP)) < 5e-3)[I].all(1)
+            self.add("mould", (P, N, T, I[~end]), "arch", .8)
         self.bowls(s, k, a0)
 
     def bowls(self, s, k, a0):
@@ -130,7 +134,7 @@ class House(Ring):
             y = float(vault(r)) - (1.15, 1.75, 1.45, 2.05, 1.30)[(j * 2 + k) % 5]
             self.hang(polar(r, a), r, R, y, j % 2 == 0)
 
-    def hang(self, p, r, R, y, lamp, power=48):
+    def hang(self, p, r, R, y, lamp, power=48, colour=(1, .78, .52)):
         q = np.array([(R, 0), (R + .012, .012), (R * .985, .05), (R * .93, .32 * R), (R * .74, .60 * R), (R * .42, .80 * R), (.03, .87 * R)])
         self.add("pot", turned(q, 15, (p[0], y, p[1]), size=R * .8), "hung bowls", .5)
         q = np.array([(.028, .85 * R), (R * .41, .785 * R), (R * .725, .585 * R), (R * .91, .31 * R), (R * .965, .05), (R, 0)])
@@ -141,7 +145,7 @@ class House(Ring):
             q = np.array([(.0, .02 * R), (.045, .02 * R + .006), (.062, .02 * R + .035), (.056, .02 * R + .036), (0, .02 * R + .022)])
             self.add("bronze", turned(q, 8, (p[0], y + .06, p[1])), "lamp cups", .3)
             self.flame((p[0], y + .06 + .02 * R + .03, p[1]), 1.5)
-            self.light("bowls", "POINT", [p[0], y + .16, p[1]], power, (1, .78, .52), .05, dark=True)
+            self.light("bowls", "POINT", [p[0], y + .16, p[1]], power, colour, .05, dark=True)
 
     def cauldron(self, line, c, sill, apex, great):
         """The pot over the fire, on its chain."""
@@ -241,7 +245,7 @@ class House(Ring):
                 top = np.stack([(rr - 11.2)[::-1], vault(np.maximum(rr, 11.3))[::-1] + .06], 1)
                 self.add("lime", flat(line, [np.concatenate([[[0, -.02]], [[mid - 11.2 - 1.5, -.02]], o[::-1] if o[0, 0] > o[-1, 0] else o, [[mid - 11.2 + 1.5, -.02]], [[line.L, -.02]], top])], step=.35), name)
                 self.add("mould", frame(line, o, [(-.01, -.03), (-.01, .06), (.03, .095), (.075, .095), (.10, .055), (.14, .055), (.175, .02), (.175, -.03)]), "door frame", .8)
-                for a, b in ((0, mid - 11.2 - 1.66), (mid - 11.2 + 1.66, line.L)):
+                for a, b in ((0, mid - 11.2 - 1.66), (mid - 11.2 + 1.66, line.L - (.25 if name == "end wall" else 0))):
                     for q in runs([(.17, -.02), (.17, .05), (.150, .10), (.135, .30), (.165, .34), (.165, .40), (-.02, .455)]):
                         self.add("bronze", swept(line, q, np.linspace(a, b, 6)), "plinth", .7)
             q = opening(3.0, 2.55, 3.42, 7, cx=0)
@@ -310,10 +314,10 @@ class House(Ring):
         self.add("roof", grid(P, -np.abs(N[..., 1:2]) * [0, 1, 0] + N * [1, 0, 1] * np.where(N[..., 1:2] > 0, -1, 1), T), "ceiling")
         for rr, x, R in ((13.0, -1.05, .44), (15.4, 1.15, .52), (17.6, -1.2, .40), (20.0, 1.0, .46)):
             c0 = polar(rr, z + x / rr)
-            self.hang(c0, rr, R, float(vault(rr)) - 1.35, True, 80)
+            self.hang(c0, rr, R, float(vault(rr)) - 1.35, True, 62, (1, .92, .80))
         for rr in (14.0, 17.6, 21.0):
             c0 = polar(rr, z)
-            self.light("hall", "AREA", [c0[0], 3.75, c0[1]], 95, (1, .90, .74), [2.4, 1.6], [c0[0], 6, c0[1]], 170)
+            self.light("hall", "AREA", [c0[0], 3.75, c0[1]], 115, (1, .98, .95), [2.4, 1.6], [c0[0], 6, c0[1]], 170)
         # towards the shaft
         k = 45
         line = Line(polar(np.full(k, RI), np.linspace(-rad(11.2), rad(11.2), k) + z), polar(15, z))

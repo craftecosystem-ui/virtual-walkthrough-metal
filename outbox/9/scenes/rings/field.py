@@ -7,7 +7,7 @@ N, STEP = 8, (A1 - A0) / 8
 EDGE = PLAN["lay"][ID]["edge"]
 R0, R1 = 19.6, 25.4
 PLINTH = [(.07, -.02), (.07, .20), (.045, .24), (-.02, .25)]
-LOOK = dict(floor="floor", wall="red", reveal="tin", trim="edge", plinth="iron")
+LOOK = dict(floor="floor", wall="red", foot="worn", reveal="tin", trim="edge", plinth="iron")
 
 
 def vault(r):
@@ -21,6 +21,7 @@ def lifted(r):
 
 class Field(Ring):
     end = R0
+    COARSE = .25
 
     def __init__(self):
         super().__init__(ID)
@@ -52,16 +53,21 @@ class Field(Ring):
         L, u = line.L, line.s
         mid = k in (3, 4)
         top = np.minimum(vault(rr) + .06, 8.2)
-        plain = "plain" if mid else "red"
         loop = np.concatenate([[[0, -.02], [L, -.02]], np.stack([u, top], 1)[::-1]])
-        self.add(plain, flat(line, [loop], step=.5), "folds")
         for z in runs(PLINTH):
             self.add("iron", swept(line, z, np.linspace(0, L, 5)), "plinth", .7)
         # the shaft's stars in tin: a band that climbs from the hollow to the ridge
         near = u if half == 0 else L - u
         lo, hi = np.interp(near, [0, L], [3.30, 2.10]), np.interp(near, [0, L], [5.60, 2.62])
         w = (near > .32) & (near < L - .5)
-        if not mid:
+        if mid:
+            self.add("plain", flat(line, [loop], step=.5), "folds")
+        else:
+            i, j = np.flatnonzero(w)[[0, -1]]
+            quad = np.array([(u[i], lo[i]), (u[j], lo[j]), (u[j], hi[j]), (u[i], hi[i])])
+            inside, outside = rubbed(self, "worn", line, quad, "worn borders", .5)
+            self.add("red", flat(line, [inside], step=.5), "folds behind the stars")
+            footed(self, LOOK, line, loop, "folds", .5, [outside])
             U = np.repeat(u[w][None], 2, 0)
             V_ = np.stack([lo[w], hi[w]])
             P = line.put(U, V_, np.full(U.shape, .030))
@@ -75,7 +81,7 @@ class Field(Ring):
                 for i in range(3):
                     c = line.put(U[:1].mean(), float(y.mean()) + (-3, 0, 3)[i], np.array((0.03, 6, .03)[i]))
                     self.add("edge", smooth_grid(P[i:i + 2], T[i:i + 2], c), "rims", .5)
-        else:
+        if mid:
             for y in (1.35, 2.70, 4.05, 5.40):
                 v = np.array([x for x in u if vault(np.interp(x, u, rr)) > y + .25])
                 for z in runs([(-.01, y), (.008, y + .004), (.008, y + .022), (-.01, y + .026)]):
@@ -134,7 +140,7 @@ class Field(Ring):
                 x0, x1 = .30, L - .30
                 y1 = 2.62
                 hole = np.array([(x0, .92), (x1, .92), (x1, y1), (x0, y1)])
-                self.add("red", flat(line, [np.concatenate([[[0, -.02], [L, -.02]], np.stack([u, top], 1)[::-1]]), hole], step=.4), "inner folds")
+                footed(self, LOOK, line, np.concatenate([[[0, -.02], [L, -.02]], np.stack([u, top], 1)[::-1]]), "inner folds", .4, [rubbed(self, "worn", line, hole, "worn borders", .4)[1]])
                 self.add("stars", swept(line, np.array([(-.05, .90), (-.05, y1 + .02)]), np.linspace(x0 - .02, x1 + .02, 3)), "inner screens", .9)
                 self.add("edge", frame(line, near_corners(hole), [(-.012, -.07), (-.012, .025), (.0, .035), (.05, .035), (.06, .02), (.06, -.02)], closed=True), "inner frames", .6)
                 for z in runs(PLINTH):
@@ -242,6 +248,9 @@ class Field(Ring):
             for r, e in ((14.5, 700), (20.5, 900)):
                 p = polar(r, np.pi * south)
                 self.light("halls", "SPOT", [p[0], float(lifted(r)) - .15, p[1]], e, (1, .80, .58), .08, [p[0], 0, p[1]], wide=74, blend=.8)
+            for r in (15.0, 18.6, 22.4):  # soft light upwards, so that the ceiling is seen
+                p = polar(r, np.pi * south)
+                self.light("ceiling", "AREA", [p[0], 3.55, p[1]], 85, (1, .93, .84), [2.2, 1.4], [p[0], 9, p[1]], 165)
             for r in (14.6, 19.0, 23.0):
                 p = polar(r, np.pi * south)
                 self.light("hall", "AREA", [p[0], min(5.0, float(lifted(r)) - .3), p[1]], 150, (1, .90, .78), [2.6, 1.4], [p[0], 0, p[1]], 175)

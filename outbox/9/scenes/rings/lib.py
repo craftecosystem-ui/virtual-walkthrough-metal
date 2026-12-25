@@ -105,18 +105,20 @@ def flat(line, loops, d=0.0, step=.35, more=None):
     return P, np.stack([f[:, 0], np.zeros(len(U)), f[:, 1]], -1), P2.copy(), F
 
 
-def offset(o, n, e):
-    """An outline moved by e along its normals; where it would fold over itself at a cusp, the fold is closed."""
+def offset(o, n, e, kept=None):
+    """An outline moved by e along its normals; where it would fold over itself at a cusp, the fold is closed. Gives the points that are left, too: a point once closed stays closed further out."""
     p = o + n * e
     if abs(e) < 1e-4:
-        return p
+        return p, np.arange(len(o)) if kept is None else kept
     a, d = o[:-1], np.diff(o, axis=0)
     t = np.clip(((p[:, None] - a) * d).sum(-1) / np.maximum((d * d).sum(-1), 1e-12), 0, 1)
     gap = np.hypot(*np.moveaxis(p[:, None] - a - t[..., None] * d, -1, 0)).min(1)
     # at a corner the normal is slanted, so the true distance is shorter by its cosine
     side = np.stack([d[:, 1], -d[:, 0]], 1) / np.maximum(np.hypot(*d.T), 1e-9)[:, None]
     slant = np.abs(np.stack([(n * side[np.r_[0, :len(d)]]).sum(1), (n * side[np.r_[:len(d), -1]]).sum(1)])).min(0)
-    ok = gap > abs(e) * slant * .97 - 1e-4
+    ok = gap > abs(e) * slant * .995 - 1e-4
+    if kept is not None:
+        ok &= np.isin(np.arange(len(o)), kept)
     ok[[0, -1]] = True
     # points in the fold join their nearest good neighbour, and so do points closer than 4 mm: fans, no needles
     good = [0]
@@ -124,7 +126,7 @@ def offset(o, n, e):
         if np.hypot(*(p[i] - p[good[-1]])) > .004 and np.hypot(*(p[i] - p[-1])) > .004:
             good.append(i)
     good = np.array(good + [len(o) - 1])
-    return p[good[np.abs(np.arange(len(o))[:, None] - good).argmin(1)]]
+    return p[good[np.abs(np.arange(len(o))[:, None] - good).argmin(1)]], good
 
 
 def near_corners(o, d=.08):
@@ -147,11 +149,15 @@ def frame(line, o, q, sharp=35, closed=False):
     if np.einsum("ij,ij->i", n, o - c).mean() < 0:
         n = -n
     s = np.r_[0, np.cumsum(np.hypot(*np.diff(o, axis=0).T))]
-    out = []
+    out, at = [], {}
+    for side in (1, -1):
+        kept = None
+        for e in sorted({float(e) for e in np.asarray(q, float)[:, 0] if e * side >= 0}, key=abs):
+            at[e], kept = offset(o, n, e, kept)
     for r in runs(q, sharp):
         N, v = profile(r)
         N = -N
-        U, Y = np.moveaxis(np.stack([offset(o, n, e) for e in r[:, 0]]), -1, 0)
+        U, Y = np.moveaxis(np.stack([at[float(e)] for e in r[:, 0]]), -1, 0)
         P = line.put(U, Y, np.repeat(r[:, 1:], len(o), 1))
         M = line.turn(U, n[None, :, 0] * N[:, :1], n[None, :, 1] * N[:, :1], np.repeat(N[:, 1:], len(o), 1))
         out.append(rooms.grid(P, M, np.stack([np.repeat(s[None], len(r), 0), np.repeat(v[:, None], len(o), 1)], -1)))
@@ -366,6 +372,48 @@ def door_loop(line, o, top, half):
     return np.concatenate([[[0, -.02], [c - half, -.02]], o, [[c + half, -.02], [line.L, -.02]], np.asarray(top, float)])
 
 
+FOOT = .70
+
+
+def footed(R, look, line, loop, name, step=.35, holes=()):
+    """A wall whose lowest 0.70 m wears the skin look["foot"], if there is one: the same picture in the same place, worn."""
+    loop = np.asarray(loop, float)
+    if "foot" not in look:
+        return R.add(look["wall"], flat(line, [loop, *holes], step=step), name)
+    u = np.sort(loop[loop[:, 1] < -.01, 0])
+    for a, b in zip(u[::2], u[1::2]):
+        R.add(look["foot"], flat(line, [np.array([(a, -.02), (b, -.02), (b, FOOT), (a, FOOT)])], step=step), name)
+    R.add(look["wall"], flat(line, [np.stack([loop[:, 0], np.maximum(loop[:, 1], FOOT)], 1), *holes], step=step), name)
+
+
+def rubbed(R, skin, line, quad, name, step, wide=.17):
+    """A border round a four-sided opening in a flat wall, worn towards the opening; gives back its inner and its outer edge, for what lies behind and for the wall's hole."""
+    q = np.asarray(quad, float)  # from the lower left, round to the right
+    d = unit(np.roll(q, -1, 0) - q)
+    n = np.stack([d[:, 1], -d[:, 0]], 1)
+    m = np.roll(n, 1, 0)
+    out = q + (n + m) / (1 + (n * m).sum(1))[:, None] * wide
+    inner, outer = [], []
+    for i in range(4):
+        j = (i + 1) % 4
+        # a side that stands is cut into pieces of at most 0.90 m, up and down the picture by turns
+        k = max(1, math.ceil(abs(q[j, 1] - q[i, 1]) / .9)) if i % 2 else 1
+        t = np.linspace(0, 1, k + 1)[:, None]
+        a, b = q[i] + (q[j] - q[i]) * t, out[i] + (out[j] - out[i]) * t
+        inner += list(a[:-1])
+        outer += list(b[:-1])
+        for g in range(k):
+            P, N, T, F = flat(line, [np.array([a[g], a[g + 1], b[g + 1], b[g]])], step=step)
+            away = np.clip((T - q[i]) @ n[i], 0, None)
+            if i % 2:
+                along = (T - a[g + g % 2]) @ d[i]
+                T = np.stack([away, 1.32 + np.abs(along)], 1)
+            else:
+                T = np.stack([T[:, 0], .9 + away], 1)
+            R.add(skin, (P, N, T, F), name)
+    return np.array(inner), np.array(outer)
+
+
 DOOR = [(-.010, -.03), (-.010, .06), (.03, .095), (.08, .095), (.11, .055), (.15, .055), (.18, .02), (.18, -.03)]
 
 
@@ -397,7 +445,7 @@ def hall(R, south, vault, edge, out, look, plinth, spring=(2.55, 3.42), side=11.
         line = Line(polar(np.full(k, r), b), polar(15 if r < 15 else r - 4, z))
         g = g + [line.L / 2, 0]
         top = float(vault(r)) + .06
-        R.add(look["wall"], flat(line, [door_loop(line, g, [[line.L, top], [0, top]], np.ptp(g[:, 0]) / 2)], step=.3), "hall wall")
+        footed(R, look, line, door_loop(line, g, [[line.L, top], [0, top]], np.ptp(g[:, 0]) / 2), "hall wall", .3)
         if abs(d) > .02:
             R.add(look["reveal"], reveal(line, g, .02, d), "reveal")
         if r > 15:
@@ -411,12 +459,12 @@ def hall(R, south, vault, edge, out, look, plinth, spring=(2.55, 3.42), side=11.
         f = lambda d: s * rad(180 - d if south else d)
         p = next(d for d in PLAN["doors"] if d["a"] == f"{R.me}-hall-{'south' if south else 'north'}" and d["b"] == f"{R.me}-{'east' if s > 0 else 'west'}")
         mid = float(np.hypot(*p["p"]))
-        for az, r1, name in ((A0, R.end + .06, "end wall"), (side, edge + .1, "hall side")):
+        for az, r1, name in ((A0, R.end + .13, "end wall"), (side, edge + .1, "hall side")):
             rr = np.linspace(11.2, r1, 29)
             line = Line(polar(rr, np.full(29, f(az))), polar(15, f(40 if az > 12 else 0)))
             o = opening(3.0, *spring, 7, cx=mid - 11.2)
             top = np.stack([(rr - 11.2)[::-1], np.maximum.accumulate(vault(rr))[::-1] * 0 + vault(np.maximum(rr, 11.3))[::-1] + .06], 1)
-            R.add(look["wall"], flat(line, [door_loop(line, o, top, 1.5)], step=.35), name)
+            footed(R, look, line, door_loop(line, o, top, 1.5), name)
             R.add(look["trim"], frame(line, o, DOOR), "door frame", .8)
             for x, y in ((0, mid - 11.2 - 1.68), (mid - 11.2 + 1.68, line.L)):
                 for q in runs(plinth):

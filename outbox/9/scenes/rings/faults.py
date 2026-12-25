@@ -1,4 +1,4 @@
-"""Joints, needles and faces in one plane, told by the parts they belong to: python faults.py house. One quarter of the ring and the north hall."""
+"""Joints, needles and faces in one plane, told by the parts they belong to: python faults.py house. One quarter of the ring and the north hall, or all of it: python faults.py house x 40 whole"""
 import sys
 from collections import Counter
 
@@ -11,6 +11,7 @@ import count
 import rooms
 
 me = sys.argv[1]
+WHOLE = sys.argv[-1] == "whole"
 got = []
 
 
@@ -27,7 +28,7 @@ names = sorted({g[0] for g in got})
 keep, who = [], []
 for n, P, I in got:
     c = P[I].mean(1)
-    ok = (c[:, 0] > -4.2) & (c[:, 2] < .5)
+    ok = (c[:, 0] > -4.2) & (c[:, 2] < .5) | WHOLE
     if ok.any():
         keep.append((n, P, I[ok]))
         who += [names.index(n)] * int(ok.sum())
