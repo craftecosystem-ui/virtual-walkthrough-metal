@@ -5,7 +5,9 @@ from pathlib import Path
 
 import numpy as np
 
-from form import Wall
+from PIL import Image
+
+from form import ROOMS, Wall
 from paint import V, Area, black, wide, flat, mix, ring, save, smooth
 from parts import TAU
 
@@ -209,6 +211,28 @@ def cap(t, n=4096):
     save("copper", "cap", c, rough, metal, sl, (size, size), t)
 
 
+def detail(name, side=1.1, n=1024):
+    """A small picture laid over a large one, for a look from under 1 m: the fine grain of honed stone, seamless, without direction and without one spot that the eye finds again. Relief, and roughness as a factor with 128 for no change."""
+    px = side / n
+    grain, hone = (wide(n, n, px, long, short, b, seed, wrap=True) for long, short, b, seed in ((.030, .004, .5, 401), (.009, .0024, .2, 402)))
+    sl = Area(n, n, px).relief(grain, True)
+    sl = sl / sl.std() * .016 + (lambda q: q / q.std() * .012)(Area(n, n, px).relief(hone, True))
+    k = float(np.percentile(np.abs(sl), 99.99) / .9)
+    q = np.dstack([-np.clip(sl, -k, k) / k, np.ones((n, n), np.float32)])
+    q /= np.linalg.norm(q, axis=2, keepdims=True)
+    out = ROOMS / "copper"
+    out.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(np.ascontiguousarray(((q * .5 + .5) * 255 + .5).astype(np.uint8)[::-1])).save(out / f"{name}-detail-normal.png")
+    f = np.clip(24 * (.7 * grain + .7 * hone), -90, 90)
+    for _ in range(4):
+        f += 128 - np.round(128 + f).clip(0, 255).mean()
+    r = np.round(128 + f).clip(0, 255).astype(np.uint8)
+    Image.fromarray(np.ascontiguousarray(r[::-1])).save(out / f"{name}-detail-rough.png")
+    print(f"{name}-detail  {n} x {n} metres {side} slope {np.degrees(np.arctan(np.percentile(np.hypot(sl[..., 0], sl[..., 1]), 99.9))):.1f} degrees at most, mean of the roughness {r.mean():.3f}", flush=True)
+    d = {"metres": [side, side], "normal": f"{name}-detail-normal.png", "rough": f"{name}-detail-rough.png", "normalScale": round(k, 4)}
+    return {"detail": d, "detailNormal": d["normal"], "detailRough": d["rough"]}   # named a second time so that the archive of the skins takes them in
+
+
 def floor(t, n=3072):
     """Dark polished stone. Dots of copper run out from the middle like rings on water: close and large at first, then wide apart and small."""
     R = F.floor_r + .05
@@ -224,7 +248,7 @@ def floor(t, n=3072):
         on = np.maximum(on, 1 - smooth(size - .002, size + .002, np.hypot(x / k * TAU / 4 * at, q - at)))
     c = mix(V(.080, .064, .056), V(.135, .108, .094), .65 * m[..., 1] + .35 * f[..., 1])
     c = mix(c, V(.93, .60, .47), on)
-    save("copper", "floor", c, .19 + .05 * f[..., 0] + .06 * on, on, A.slope("beat", 2.4, .02), (R, R), t, f0=.05)
+    save("copper", "floor", c, .19 + .05 * f[..., 0] + .06 * on, on, A.slope("beat", 2.4, .02), (R, R), t, f0=.05, **detail("floor"))
 
 
 def small(t):

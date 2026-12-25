@@ -14,7 +14,7 @@ SHAPE = {DISH: (1.45, .42, 3.0, 12, 1.86), BOWL: (1.55, 1.15, 2.3, 14, 1.92)}
 POT_OUT = [(.56, .24), (.66, .27), (.96, .56), (1.20, 1.00), (1.30, 1.50), (1.22, 2.00), (.98, 2.44), (.66, 2.76), (.51, 2.94), (.48, 3.06), (.55, 3.20), (.70, 3.32), (.76, 3.36)]
 WINDOW = (.78, .74, 1.52)
 ROLL = .95
-LAMP = {2: 5.6, 3: 2.0, 4: 7, 5: 2.2, 6: 4.4, 7: 4.4, 8: 14, 9: 9, 10: 4.2, 11: 2.6, 12: 3.2}
+LAMP = {2: 5.6, 3: 2.0, 4: 7, 5: 2.2, 6: 7.5, 7: 4.4, 8: 14, 9: 9, 10: 4.2, 11: 2.6, 12: 3.2}
 SIDE = {DISH: 1.7, BOWL: 3.4, POT: 1.6}
 WARM = (1, .96, .90)
 
@@ -334,7 +334,7 @@ def works_of(b):
             hang(b, .35, m + UP * big[1] * .5, n)
         if b == POT:
             wx, wy, wc = WINDOW
-            f = {5: -.62, 6: 0, 11: .62}[n]
+            f = {5: -.62, 6: .26, 11: .62}[n]   # the middle lamp stands to one side, so that its light falls past the dark vases and not on the tin behind them
             Y, X = wc + wy * math.cos(f) + .03, wx * math.sin(f)
             lamp(at(X, -math.sqrt(np.interp(Y, *np.array(POT_OUT).T[::-1]) ** 2 - X * X) + .09, Y), aim, n)
         else:

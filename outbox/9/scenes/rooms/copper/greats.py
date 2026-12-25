@@ -208,8 +208,8 @@ def pot_out(a, s, r, S, R, y, big, mid, fine):
 def pot_in(a, s, r, S, R, y, big, mid, fine):
     """Tinned by wiping: pale, soft, the blows show through, and a breath of copper near the edges."""
     sa, sb, edge = blows(a, s, r, S, R, .115, 600, .090, .014)
-    c = mix(TIN * .52, V(.40, .385, .36), smooth(.35, .85, mid) * .6)
-    c = mix(c, V(.46, .32, .25), smooth(.80, .95, .6 * big + .4 * mid) * .25)
+    c = mix(TIN * .29, V(.22, .211, .198), smooth(.35, .85, mid) * .6)
+    c = mix(c, V(.27, .185, .145), smooth(.80, .95, .6 * big + .4 * mid) * .25)
     return Look(c, .33 + .05 * mid + .02 * fine, 1 + 0 * s, sa, sb)
 
 

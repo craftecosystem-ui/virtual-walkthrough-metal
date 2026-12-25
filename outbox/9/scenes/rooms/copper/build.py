@@ -186,8 +186,8 @@ def making():
         turned(q, "bowls", "ring", curve([(.03, 0), (.075, .015), (.10, .05), (.094, .052), (.07, .020), (0, .014)], 3), p_, 24)
         top(q, "bowls", "lampglow", .062, .022, p_, n=16)
         H.light("making", "SPOT", p_ + [0, .08, 0], 22, (1, .95, .88), size=.20, to=(C[0], 1.45, C[2]), wide=70, blend=.8)
-    for world in F.entrances():                           # from the side of each door, before the vessel
-        H.light("sheet", "SPOT", H.at(math.radians(world) - H.az, 2.3, 4.6), 140, (1, .95, .88), size=.08, to=(C[0], 1.5, C[2]), wide=30, blend=.8)
+    for world in F.entrances():                           # from the side of each door, before the vessel; stronger for the second door, from which it is the goal
+        H.light("sheet", "SPOT", H.at(math.radians(world) - H.az, 2.3, 4.6), 330 if abs(world - 339) < 3 else 140, (1, .95, .88), size=.08, to=(C[0], 1.5, C[2]), wide=30, blend=.8)
     H.light("sheet", "SPOT", (C[0], 4.95, C[2]), 120, (1, .95, .88), size=.10, to=(C[0], 1.2, C[2]), wide=26, blend=.8)
 
 
