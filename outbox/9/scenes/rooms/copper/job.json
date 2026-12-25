@@ -3,7 +3,7 @@
  "web": true,
  "samples": 32,
  "seconds": 200,
- "exposure": 0.68,
+ "exposure": 0.6,
  "shots": [
   {
    "name": "door",
@@ -58,6 +58,16 @@
     39.5505
    ],
    "fov": 60
+  },
+  {
+   "name": "inward",
+   "from": [
+    202,
+    4.0
+   ],
+   "az": 22,
+   "pitch": 4,
+   "fov": 80
   }
  ],
  "bake": {

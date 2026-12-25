@@ -74,7 +74,7 @@ def sheet(a, s, r, m, f):
     else:
         wa, wb, line = dishes(a, s, r, .13, .050, 8, 60)
         line = line * 0
-        fa, fb, _ = dishes(a, s, r, .044, .125, 8, 80)
+        fa, fb, _ = dishes(a, s, r, .044, .070, 8, 80)
     way = s / CENTRE + .035 * fold(a, s, 3) + .05 * (m[..., 1] - .5)
     c = mix(ROSE, SALMON, smooth(.10, .26, way) * (1 - smooth(.30, .44, way)))
     c = mix(c, BROWN, smooth(.44, .64, way) * .85)
@@ -83,7 +83,7 @@ def sheet(a, s, r, m, f):
     old = smooth(.52, .98, m[..., 1] * .72 + f[..., 1] * .28) * (1 - burnt)
     low = (1 - smooth(.0, BELT[0], s)) * .30
     c = mix(c, DARK, np.maximum(old * .20, low * .3))
-    rough = .20 + .07 * old + .04 * f[..., 0] + .30 * low
+    rough = .20 + .07 * old + .04 * f[..., 0] + .10 * low
     first = smooth(CENTRE - .04, CENTRE + .02, s)
     bright = np.maximum(smooth(.5, .9, line) * (s > BELT[1] + .1), first)
     c = mix(c, V(.985, .74, .62), np.maximum(bright * .75, burnt * .85))
