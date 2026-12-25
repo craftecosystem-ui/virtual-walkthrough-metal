@@ -574,8 +574,8 @@ def bars(t, z):
     f2 = TAU * (87 * y - 5 * x) + 3.0 * a + .8 * b
     line = .5 + .5 * np.sin(f)
     water = np.clip(.58 * line ** 2.4 + .30 * (.5 + .5 * np.sin(f2)) ** 2 + .10 * d, 0, 1)
-    c = mix(V(.040, .045, .056), V(.074, .081, .097), water)
-    save(ME, "watered", c * (1 + .03 * a)[..., None], .50 - .06 * water, .50, slope(.000035 * water, px, True), (1.1, 1.1), t)
+    c = mix(V(.024, .027, .034), V(.046, .051, .062), water)
+    save(ME, "watered", c * (1 + .03 * a)[..., None], .58 - .06 * water, .30, slope(.000035 * water, px, True), (1.1, 1.1), t)
 
     n = 1024 // z
     c, r, m, s = iron(n, n, 1.0 / n, 881, 420)

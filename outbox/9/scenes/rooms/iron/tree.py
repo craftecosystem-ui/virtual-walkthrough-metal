@@ -292,7 +292,7 @@ class Tree:
             self.tie(*l, z_ - .20, .09)
             self.dress(l, .8, z_ - 2.55, .25, .46, (1.3, 2.4, 3.3))
         self.H.light("tree", "POINT", self.at(x, SPLIT + .42, z), 26, (1, .40, .13), size=.10)
-        self.H.light("tree", "SPOT", self.at(.0, .10, 3.05), 260, (1, .80, .56), size=.20, to=self.at(0, 5.0, .9), wide=92, blend=1.0)
+        self.H.light("tree", "SPOT", self.at(.0, .10, 3.05), 130, (1, .80, .56), size=.20, to=self.at(0, 5.0, .9), wide=92, blend=1.0)
         print("tree:", self.leaves, "leaves; places that hide a hole:", self.missed or "none")
         c = lambda x, z, r: [[round(float(v), 3) for v in self.at(x + i * r, 0, z + j * r)[[0, 2]]] for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
         return [{"what": "great split bar", "floor": 0, "high": 2.2, "poly": c(*FOOT, .54)}] + [{"what": "split bar", "floor": 0, "high": 2.2, "poly": c(*v, .16)} for v in self.lands.values()]

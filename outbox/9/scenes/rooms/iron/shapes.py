@@ -386,7 +386,7 @@ def floors():
             a0, a1 = sorted((math.radians(90 * k + m * 4), math.radians(90 * k + m * 33)))
             long = slot("cold", "cold", a0, a1, 10.98, .075, .007, .035, 12)
             a = (a0 + a1) / 2
-            H.light("graze", "AREA", O.rim(10.98, np.array([a]), .03)[0], 95, (.68, .83, 1.0), size=(long * .92, .07), to=O.rim(9.3, np.array([a]), 9.0)[0], spread=92)
+            H.light("graze", "AREA", O.rim(10.98, np.array([a]), .03)[0], 48, (.68, .83, 1.0), size=(long * .92, .07), to=O.rim(9.3, np.array([a]), 9.0)[0], spread=92)
     for r in Y.RINGS:
         inlay(r)
     fire()

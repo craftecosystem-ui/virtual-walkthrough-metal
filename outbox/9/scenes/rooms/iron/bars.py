@@ -23,7 +23,7 @@ GROUPS = {
     270: dict(form="leaf", at=(-6.10, .75), face=166, stands={9: (-60, 1.26, .84, .28, .24, .58), 5: (0, 1.18, 1.18, .60, .38, .66), 11: (60, 1.28, .88, .38, .24, .56)}),
 }
 LARGE = {4: 5}
-LAMP = {3: 10.5, 4: 9.0, 5: 8.5, 8: 9.5, 10: 9.0}
+LAMP = {3: 20, 4: 17, 5: 26, 8: 18, 10: 18, 9: 22}
 EXTRA = {11: dict(id="iron-11", title="door lock", size=(.278, .148, .030))}
 # the second work on a stand: the number of the stand and a hundred
 
@@ -346,8 +346,8 @@ def blade(q, root, x, f, wide, tongue, high, form, seed, bar_=(.13, .11)):
     return o, I[-1, c], on
 
 
-def lamp(H, tip, along, f, x, aim, value, wide=74):
-    """A small shade under the curled tip; the light falls on the work from in front and above."""
+def lamp(H, tip, along, f, x, aim, value, across):
+    """A small shade under the curled tip; the light falls on the work from in front and above. across: the size of what it lights, so that the hollow behind stays dark."""
     q = H.q
     p = tip + along * .012 - UP * .030
     d = unit(aim - p)
@@ -356,7 +356,7 @@ def lamp(H, tip, along, f, x, aim, value, wide=74):
     spun(q, "arms", "filed", [(.042, .022), (.038, .022), (.032, .004)], p, d, 24)
     spun(q, "arms", "lampglow", [(.033, .006), (0, .007)], p, d, 10)
     L = float(np.linalg.norm(aim - p))
-    H.light("work", "SPOT", p + d * .03, value * L * L / .12, (1, .90, .76), size=.025, to=aim, wide=wide, blend=1.0)
+    H.light("work", "SPOT", p + d * .03, value * L * L / .12, (1, .90, .76), size=.025, to=aim, wide=round(max(24, math.degrees(2 * math.atan(.62 * across / L)) + 10), 1), blend=.7)
 
 
 def leaning(size, lean):
@@ -504,7 +504,7 @@ class Group:
                         c = at + x * e * .034
                         box(q, "tables", "forged", (c - x * .007)[[0, 2]], (c + x * .007)[[0, 2]], .020, high, float(fold[1]), .002)
                 self.placed[i] = dict(at=at, big=None, k=None, lay=lay, lay2=None, turn=math.degrees(math.atan2(f[0], f[2])), size=size, f=f, x=x)
-            lamp(H, tip, along, f, x, fold + f * deep * .50 + UP * .02, LAMP.get(n, 8.0))
+            lamp(H, tip, along, f, x, fold + f * deep * .50 + UP * .02, LAMP.get(n, 17), .17)
             return
         lean = {4: 12, 2: 14, 7: -62, 9: 14, 11: 8}.get(n, 0)
         lay, room = leaning(size, lean)
@@ -529,7 +529,7 @@ class Group:
             turned(q, "holder", "forged", [(.060, 0), (.056, .014), (.030, .030), (.024, .075), (.040, .095), (.075, .108), (.078, .112), (0, .118)], spot, 48)
             spot = spot + UP * .02
         mid = (big + UP * room2[1] * .45) if k else spot + UP * room[1] * .5
-        lamp(H, tip, along, f, x, mid, LAMP.get(n, 8.0))
+        lamp(H, tip, along, f, x, mid, LAMP.get(n, 17), math.hypot(max(room[0], room2[0] if k else 0), room[1] + (room2[1] if k else 0)))
         self.placed[n] = dict(at=spot, big=big, k=k, lay=lay, lay2=lay2, turn=math.degrees(math.atan2(f[0], f[2])), size=size, f=f, x=x)
 
 
