@@ -128,7 +128,7 @@ def steps():
     a, b = 10.6, F.lip + F.high - .48
     tube(q, "wires", "iron", np.array([[C[0], a, C[2]], [C[0], b, C[2]]]), .012, 8)
     H.light("under", "SPOT", (C[0], 4.95, C[2]), 420, (1, .94, .86), size=.10, to=(C[0], 1.2, C[2]), wide=46, blend=.8, dark=True)
-    H.light("crown", "SPOT", (C[0], 10.7, C[2]), 190, (.86, .91, 1.0), size=.30, to=(C[0], F.lip + F.high, C[2]), wide=125, blend=1.0)
+    H.light("crown", "SPOT", (C[0], 10.7, C[2]), 80, (.86, .91, 1.0), size=.30, to=(C[0], F.lip + F.high, C[2]), wide=125, blend=1.0)
 
 
 def bands():

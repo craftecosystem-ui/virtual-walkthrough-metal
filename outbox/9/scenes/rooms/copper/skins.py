@@ -265,14 +265,14 @@ def blows(a, s, r, S, R, pitch, last, seed):
             d = np.hypot(dx, dy) / big
             key = np.where((d < 1) & (i >= 0) & (i <= last), 1.5 - d * .9 + .5 * dice(i, m, seed + 4), -1)
             on = key > best
-            k = .20 * (.8 + .4 * dice(i, m, seed + 5))
-            sa = np.where(on, dx / big * k + (dice(i, m, seed + 6) - .5) * .11, sa)
-            sb = np.where(on, dy / big * k + (dice(i, m, seed + 7) - .5) * .11, sb)
+            k = .30 * (.8 + .4 * dice(i, m, seed + 5))
+            sa = np.where(on, dx / big * k + (dice(i, m, seed + 6) - .5) * .07, sa)
+            sb = np.where(on, dy / big * k + (dice(i, m, seed + 7) - .5) * .07, sb)
             far, rand, best = np.where(on, d, far), np.where(on, dice(i, m, seed + 8), rand), np.maximum(best, key)
     return sa, sb, far, rand, best > 0
 
 
-def vessel(t, w=4096, pitch=.040):
+def vessel(t, w=4096, pitch=.032):
     p = outline(BODY[2:])
     S = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
     px = TAU * ROUND / w

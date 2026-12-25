@@ -14,7 +14,7 @@ SHAPE = {DISH: (1.45, .42, 3.0, 12, 1.86), BOWL: (1.55, 1.15, 2.3, 14, 1.92)}
 POT_OUT = [(.56, .24), (.66, .27), (.96, .56), (1.20, 1.00), (1.30, 1.50), (1.22, 2.00), (.98, 2.44), (.66, 2.76), (.51, 2.94), (.48, 3.06), (.55, 3.20), (.70, 3.32), (.76, 3.36)]
 WINDOW = (.78, .74, 1.52)
 ROLL = .95
-LAMP = {2: 3.4, 3: 1.3, 4: 5, 5: 1.6, 6: 2.4, 7: 3.0, 8: 8, 9: 6, 10: 2.4, 11: 1.3}
+LAMP = {2: 3.4, 3: 1.3, 4: 5, 5: 1.6, 6: 2.4, 7: 3.0, 8: 10, 9: 8, 10: 2.6, 11: 1.3}
 WARM = (1, .96, .90)
 
 
@@ -192,13 +192,13 @@ def pot():
     top(q, "block", "woodend", r - .019, h, c, n=48)
 
 
-def strap(a, b, side, out):
+def strap(a, b, up, n=6):
     """A bent strap like the handle of a kettle, with its rivets at the wall."""
     a, b = np.asarray(a, float), np.asarray(b, float)
     m = a * .45 + b * .55
     m[1] = min(a[1], b[1]) - .05
     L = way([a, m, b - [0, .055, 0], b], 7)
-    tube(q, "holder", "wire", L, .030, 6, up=side, flat=1.0)
+    tube(q, "holder", "wire", L, .030, n, up=up, flat=1.0)
     for k in (.0, .10):
         p = L[0] + (L[1] - L[0]) * k
         ball(q, "holder", "wire", p, .042 - .1 * k, 10, 6)
@@ -241,7 +241,7 @@ def lamp(p, aim, n, stem=None):
     spun(q, "arms", "wire", curve([(.012, -.085), (.030, -.075), (.040, -.035), (.050, 0)], 3), p, d, 16)
     spun(q, "arms", "lampglow", [(.044, -.006), (0, -.004)], p, d, 14)
     s = float(np.linalg.norm(np.asarray(aim) - p))
-    H.light("work", "SPOT", p + d * .03, LAMP[n] * s * s / .12, WARM, size=.02, to=aim, wide={9: 36, 2: 44, 3: 34, 7: 30, 11: 36}.get(n, 21), blend=.9)
+    H.light("work", "SPOT", p + d * .03, LAMP[n] * s * s / .12, WARM, size=.02, to=aim, wide={9: 30, 2: 44, 3: 34, 7: 30, 11: 36}.get(n, 21), blend=.9)
 
 
 def hold(b, p, u, w, y, r):
@@ -255,7 +255,7 @@ def hold(b, p, u, w, y, r):
     else:
         y0 = y - .30
         a = at(math.copysign(math.sqrt(R(y0) ** 2 - .60 ** 2) - .025, u), -.60, y0)
-    strap(a, p - UP * .045, side, out)
+    strap(a, p - UP * .045, *((out, 10) if b == POT else (side, 6)))
 
 
 def works_of(b):
@@ -283,7 +283,7 @@ def works_of(b):
             easel(p, side, size, 10, .0014)
         as_it_stands = lambda pose, shift: {"pose": pose.tolist(), "shift": [float(x) for x in shift]} if pose is not None else {}
         placed[n] = dict(y=y, turn=-BACK[b], **as_it_stands(pose, shift))
-        aim = p + UP * size[1] * .55
+        aim = p + UP * size[1] * (.66 if n == 9 else .55)
         if n in BIG:
             k, (u2, w2, y2) = BIG[n]
             big, pose, shift = lying(n, k)
@@ -319,6 +319,30 @@ def behind_y(b, u, w):
     return float(ys[ok][0]) if ok.any() else .5
 
 
+def lump(p, rng, skin):
+    """A broken piece of charcoal lying on its side: an uneven stick with two broken ends."""
+    n, t = 6, rng.uniform(0, TAU)
+    ax = unit(np.array([math.cos(t), rng.normal() * .28, math.sin(t)]))
+    u = unit(np.cross(ax, UP))
+    v = np.cross(u, ax)
+    long, r = rng.uniform(.035, .075), rng.uniform(.020, .038)
+    k = r * rng.uniform(.72, 1.15, n)
+    g = np.arange(n) / n * TAU + rng.uniform(-.2, .2, n)
+    ring = np.append(k * np.cos(g), k[0] * math.cos(g[0]))[:, None] * u + np.append(k * np.sin(g), k[0] * math.sin(g[0]))[:, None] * v
+    off = np.append(q_ := rng.uniform(-.3, .3, n) * r, q_[0])[:, None] * ax
+    ends = [p - long / 2 * ax + off, p + long / 2 * ax + off * .7]
+    P = np.stack([ends[0] + ring * rng.uniform(.75, 1), ends[1] + ring])
+    if np.einsum("ijk,ijk->", np.cross(P[1, :-1] - P[0, :-1], P[0, 1:] - P[0, :-1])[None], ring[None, :-1]) < 0:
+        P = P[:, ::-1]
+        ring = ring[::-1]
+    N = np.stack([ring, ring]) / np.linalg.norm(ring, axis=1)[None, :, None]
+    s = np.linspace(0, TAU * r, n + 1)
+    q.add("embers", skin, P, N, np.stack([np.stack([s, s]), np.array([[0.0], [long]]) + 0 * s], -1), faces(2, n + 1))
+    for e, L in ((-1, P[0]), (1, P[1])):
+        c = np.stack([np.broadcast_to(L[:-1].mean(0), L.shape), L])
+        q.add("embers", skin, c, np.broadcast_to(e * ax, c.shape), np.stack([(c - p) @ u + 1, (c - p) @ v + 1], -1), faces(2, n + 1))
+
+
 def embers():
     at, out, side = frame(BOWL)
     u, w, y = GROUPS[BOWL][9]
@@ -332,10 +356,9 @@ def embers():
     N[..., 1] = 1
     q.add("embers", "ember", P, N, np.stack([X + .5, Z], -1), faces(*P.shape[:2]))
     rng = np.random.default_rng(5)
-    for i in range(34):
+    for i in range(58):
         a, r = rng.uniform(0, TAU), .27 * math.sqrt(rng.uniform(.05, 1))
-        k = rng.uniform(.022, .062)
-        spun(q, "embers", "ash" if i % 3 == 0 else "coal", curve([(0, -k * .4), (k * .9, -k * .2), (k * 1.1, k * .3), (k * .6, k * .8), (0, k * .85)], 2), at(r * math.sin(a), w - .04 + r * math.cos(a), behind_y(BOWL, r * math.sin(a), w - .04 + r * math.cos(a)) + .030), unit(np.array([rng.normal() * .4, 1, rng.normal() * .4])), 7)
+        lump(at(r * math.sin(a), w - .04 + r * math.cos(a), behind_y(BOWL, r * math.sin(a), w - .04 + r * math.cos(a)) + .034), rng, "ash" if i % 4 == 0 else "coal")
     H.light("ember", "POINT", p + UP * .14, 4, (1, .30, .07), size=.20)
 
 
@@ -382,7 +405,7 @@ def all_of():
     pot()
     embers()
     for b in (DISH, BOWL, POT):
-        light(b, 420)
+        light(b, 170 if b == BOWL else 420)
         isle(b)
         a, l = works_of(b)
         placed.update(a)

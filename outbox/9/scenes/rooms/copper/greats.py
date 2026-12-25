@@ -83,7 +83,7 @@ def dish_in(a, s, r, S, R, X, Y, big, mid, fine):
     warm = 1 - smooth(.30, .93, s + .10 * (big - .5))      # paler to the middle, so that the works stand out before it
     c = mix(c, mix(V(.34, .125, .080), V(.44, .19, .125), mid), warm * .9)
     k = Look(c * (.85 + .3 * fine)[..., None], .36 + .10 * mid, .55 + .25 * warm, sa * .6, sb * .6)
-    k.lay(1 - smooth(.209, .215, s), mix(FRESH, ROSE, mid * .6), .30 + .05 * mid, 1.0, .8)
+    k.lay(1 - smooth(.209, .215, s), mix(FRESH, ROSE, mid * .6) * .78, .30 + .05 * mid, 1.0, .8)
     bright = smooth(end - .400, end - .394, s)
     k.lay(bright, mix(FRESH, ROSE, mid * .7), .17 + .02 * edge, 1.0, 1.0)
     # scribed lines: narrow furrows cut through the scale; only where a side of the furrow meets the light do they shine
@@ -239,7 +239,7 @@ def ember(t, n=768, size=1.0):
     d, i = cKDTree(q).query(np.stack([X, Y], -1), k=2)
     gap = 1 - smooth(.002, .012, d[..., 1] - d[..., 0])
     mid = np.clip(wide(n, n, size / n, .4, .02, 1.2, 77, wrap=True) * .25 + .5, 0, 1)
-    hot = gap * smooth(.50, .95, mid) ** 1.5
+    hot = gap * smooth(.46, .92, mid) ** 1.5
     h = -np.minimum(d[..., 0], .03) ** 2 * 6
     c = mix(V(.018, .014, .013), V(.17, .155, .145), smooth(.62, .30, mid) * .85)
     save("copper", "ember", c, .85, 0, Area(n, n, size / n).relief(h.astype(np.float32), True), (size, size), t, glow=(hot, V(3.2, .42, .035)))
@@ -256,7 +256,7 @@ def greats(t):
     flat("copper", "wire", (.955, .60, .46), t, rough=.21, metal=1)
     flat("copper", "isle", (.020, .017, .017), t, rough=.11)
     flat("copper", "felt", (.020, .016, .016), t, rough=.80)
-    flat("copper", "ash", (.21, .195, .185), t, rough=.95)
+    flat("copper", "ash", (.115, .105, .100), t, rough=.95)
     flat("copper", "coal", (.030, .025, .024), t, rough=.88)
 
 
