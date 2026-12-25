@@ -97,11 +97,12 @@ def petal(t, kind, w=1536):
     side = smooth(.04, .10, -A) * smooth(.80, 1.0, Y)
     a = noise(h, w, px, .5, .10, 1.0, 90 + kind)
     lay = np.where(a > 0, X * .82 + Y * .57, X * .90 - Y * .44) + .0007 * mist
-    phase = TAU * lay / .0135
-    file = np.sin(phase) * smooth(.0, .12, np.abs(a))
-    far = smooth(1.0, .15, (W / 2 - np.abs(X)) / (.34 + .05 * a))
-    z += .00042 * file * side * far
-    p += side * far * (.20 + .10 * file)
+    # broad strokes of a scraper, 48 mm apart, so that they are still read from the floor ten metres below
+    phase = TAU * lay / .048 + 1.1 * cloud
+    file = np.sin(phase) * smooth(.0, .16, np.abs(a)) * smooth(-1.3, .1, noise(h, w, px, .42, .09, 1.0, 95 + kind))
+    far = smooth(1.0, .15, (W / 2 - np.abs(X)) / (.46 + .06 * a))
+    z += .0014 * file * side * far
+    p += side * far * (.20 + .30 * smooth(.1, .95, file))
     for y, r in MOULD:
         d = np.abs(Y - y) / r
         z *= 1 - .85 * smooth(1.25, 1.0, d)
@@ -227,7 +228,8 @@ def tiles(t):
     save(ME, "standc", *body(.12 + .74 * smooth(.6, 1, rib) + .06 * cloud, .0105 * rib, px, cloud, mist, .10 + .7 * smooth(.6, .1, rib)), (S, S), t)
     save(ME, "cast", *body(.13 + .07 * cloud + .05 * mist, .0007 * cloud + .00025 * mist, px, cloud, mist, .26 + .12 * smooth(0, 2, -cloud)), (S, S), t)
     lay = np.where(wrap(n, S, .4, .1, 1, 25) > 0, X * 60 + Y * 40, X * 65 - Y * 45) / S * 1.2
-    save(ME, "filed", *body(.45 + .10 * np.sign(np.sin(TAU * lay)) + .08 * cloud, .00030 * np.sin(TAU * lay), px, cloud, mist, .10), (S, S), t)
+    # sawn through and dressed with a coarse file: the brightest thing on the back of a petal
+    save(ME, "cut", *body(.80 + .08 * np.sin(TAU * lay / 2) + .05 * cloud, .00045 * np.sin(TAU * lay / 2), px, cloud, mist, .04), (S, S), t)
     n, S = 512, .6
     px = S / n
     cloud, mist = wrap(n, S, .6, .08, 1.4, 31), wrap(n, S, .1, .006, .8, 32)

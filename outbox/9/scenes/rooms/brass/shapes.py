@@ -83,11 +83,15 @@ def sprues():
     """Cut ends of the channels through which the metal ran in: two beside each ridge, high up, each cut differently."""
     rng = np.random.default_rng(9)
     for k in range(12):
-        for e, v in ((-1, 9.7), (1, 10.9), (1, 1.32) if k % 3 == 1 else (-1, 8.3)):
+        for e, v in ((-1, 8.6), (1, 6.7), (1, 1.32) if k % 3 == 1 else (-1, 10.4)):
             v += rng.uniform(-.25, .25)
-            a = k * STEP + e * STEP * (.055 if v > 5 else .040)
+            a = k * STEP + e * STEP * (.066 if v > 5 else .040)
             p, u, w, n = spot(a, v)
-            R, L = rng.uniform(.050, .075) * (1 if v > 5 else .8), rng.uniform(.035, .10)
+            R, L = (rng.uniform(.074, .092), rng.uniform(.07, .13)) if v > 5 else (rng.uniform(.042, .058), rng.uniform(.035, .08))
+            if v > 5:
+                # the channel itself, left standing from the ridge to the cut stump
+                g = [spot(k * STEP + e * STEP * t, v + (t - .066) * 5, .004)[0] for t in np.linspace(.004, .066, 6)]
+                tube(q, "sprues", "cast", np.array(g), np.linspace(.050, .040, 6), 8)
             lean = rng.uniform(-.25, .25, 2)
             g = np.linspace(0, TAU, 17)
             ring = np.cos(g)[:, None] * u + np.sin(g)[:, None] * w
@@ -99,7 +103,7 @@ def sprues():
             mid = P[-1, :-1].mean(0)
             E = np.stack([P[-1], P[-1] * 0 + mid])
             m = unit(n - u * lean[0] - w * lean[1])
-            q.add("sprues", "filed", E, np.broadcast_to(m, E.shape), np.stack([(E - p) @ u, (E - p) @ w], -1) + 1, faces(2, 17), out=n)
+            q.add("sprues", "cut", E, np.broadcast_to(m, E.shape), np.stack([(E - p) @ u, (E - p) @ w], -1) + 1, faces(2, 17), out=n)
 
 
 def crown():
@@ -231,8 +235,11 @@ def main(export=False):
     spots = works(F, tops)
     near = [("wall", .010), ("cap", .010), ("edge2", .05), ("drops", .006), ("ridges", .009), ("dishes", .003), ("sprues", .003), ("boss", .004), ("ballring", .003), ("ballcap", .003), ("ball", .0022), ("rod", .003), ("hoop", .002), ("stays", .003), ("floor", .002), ("lines", .004), ("dais", .002), ("channel", .004), ("cups", .004), ("rail", .004), ("stands", .003), ("arms", .003), ("brackets", .003), ("lip", .003), ("outer", .02), ("edge", .01)]
     far = [("wall", .06), ("cap", .06), ("outer", .03), ("ridges", .03), ("ball", .010), ("hoop", .012), ("rail", .016), ("stands", .010), ("dais", .01), ("lip", .01), ("edge", .03)]
+    # from eight metres on one point is about 8 mm; walls, crown and floor stay as they are, so near and middle may stand side by side
+    loose = dict(dishes=.008, cups=.008, stands=.008, rail=.009, drops=.010, sprues=.008, boss=.010, ballring=.008, ballcap=.008, ball=.006, rod=.010, hoop=.008, stays=.010, dais=.008, lip=.008, arms=.008, brackets=.008)
+    middle = [(k, loose.get(k, v)) for k, v in near]
     dense = [("floor", 40), ("stands", 40), ("dais", 40), ("rail-panel", 18), ("rail", 20), ("lip", 20), ("wall", 21), ("cap", 16), ("ridges", 14), ("drops", 16), ("ball", 16), ("cups", 22), ("lines", 12), ("arms", 24), ("brackets", 24), ("dishes", 24), ("outer", 7), ("edge", 10), ("channel", 16)]
-    H.finish(spots, dict(tops=tops, captures=[{"file": "cap-1.npy", "at": [float(C[0]) + 1.9, 2.4, float(C[2]) + 1.9]}]), near, far, dense, skip=("cups", "lines", "arms", "brackets", "dishes", "drops", "sprues", "boss", "channel", "stays", "rod", "ballring", "ballcap"), export=export)
+    H.finish(spots, dict(tops=tops, captures=[{"file": "cap-1.npy", "at": [float(C[0]) + 1.9, 2.4, float(C[2]) + 1.9]}]), near, far, dense, skip=("cups", "lines", "arms", "brackets", "dishes", "drops", "sprues", "boss", "channel", "stays", "rod", "ballring", "ballcap"), export=export, middle=middle)
 
 
 if __name__ == "__main__":
