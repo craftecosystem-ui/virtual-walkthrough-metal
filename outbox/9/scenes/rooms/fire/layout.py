@@ -24,6 +24,7 @@ LANDING = (-1.45, 1.45, 1.85, .50)  # doors to the landings: from, to, where the
 GATE = PLAN["gong"]["gate"]
 GIRDERS = [5 + 10 * k for k in range(36)]
 BED = -1.78
+WARM = ((35, 6.3, 3.6, .37), (160, 5.6, 4.3, .39), (278, 6.9, 3.2, .36))  # the three hot fields of the melt: where (degrees, metres), how broad, how much
 RUN = dict(r=11.42, half=.20, start=330.3, end=400.0, out=17.15, back=20.75)
 FURNACE = dict(a=322.6, b=341.0, face=20.8, high=5.7)
 SLIT = dict(az=200.0, wide=1.25, y=(4.85, 7.45))

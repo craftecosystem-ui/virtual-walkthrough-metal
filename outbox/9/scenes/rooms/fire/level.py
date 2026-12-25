@@ -236,7 +236,8 @@ def pit(q):
         y = BED - .02 + .16 * math.exp(-((d - 9.9) / .9) ** 2) + .10 * math.exp(-((d - 2.6)) ** 2)
         c = polar(g, d, y)
         s = rng.uniform(.6, 1.5)
-        on = heap if i % 9 == 0 or d < 5.6 else dead
+        near = min(np.linalg.norm((c - polar(w[0], w[1]))[[0, 2]]) / w[2] for w in WARM)
+        on = heap if i % 9 == 0 or near < .75 else dead
         if i % 3:
             on.stick(c, [rng.normal(), rng.normal(0, .25), rng.normal()], .055 * s, .30 * s)
         else:

@@ -6,7 +6,7 @@ from PIL import Image
 from scipy.ndimage import distance_transform_edt, gaussian_filter
 from scipy.spatial import cKDTree
 
-from layout import LICK, MOUTH
+from layout import LICK, MOUTH, WARM
 from paint import F0, ROOMS, V, flat, mix, save, smooth
 from tiles import cloud, dents
 
@@ -16,7 +16,7 @@ BED = (1.0, .285, .018)
 BED_RED = 3.704 * .024
 # The melt of the pit has two colours that are added: deep red wherever there is any heat, yellow only where it is hottest. One picture can glow in one colour only.
 RED, HEAT = (.42, .030, .0009), (.50, .310, .005)
-MELT = (.0632, .0110)  # the mean of the two pictures over the pit; bed() stops if they are no longer so
+MELT = (.0598, .0093)  # the mean of the two pictures over the pit; bed() stops if they are no longer so
 lin = lambda *c: V(*[(v / 255 / 12.92) if v / 255 < .04045 else ((v / 255 + .055) / 1.055) ** 2.4 for v in c])
 wrap = lambda a, s: gaussian_filter(a, s, mode="wrap")
 
@@ -260,8 +260,13 @@ def bed(t, m=512, k=8, wide=22.0):
     X, Y = np.meshgrid(x, x)
     r = np.hypot(X, Y)
     big, sub, rag = cloud(c, 1.6, 310, 2, 9), cloud(c, 1.2, 311, 9, 40), cloud(c, 1.0, 312, 40)
-    lean = np.interp(r, [1.9, 3.0, 4.6, 6.2, 8.0, 10.0, 11.0], [.10, .20, .15, -.03, -.13, -.17, -.10])
-    field = smooth(.54, .92, .74 * big + .16 * sub + .10 * rag + lean)
+    # three slow warm fields of different size round the post, so that from the Round the whole bed is alive and not one island in it
+    lean = np.full_like(r, -.15)
+    for g, d, broad, more in WARM:
+        far = np.hypot(X - d * math.sin(math.radians(g)) + 2.2 * (sub - .5), Y - d * math.cos(math.radians(g)) + 2.2 * (rag - .5))
+        lean = np.maximum(lean, -.15 + more * np.exp(-(far / broad) ** 2))
+    lean = lean - .10 * smooth(9.6, 10.9, r)
+    field = smooth(.54, .92, .50 * big + .30 * sub + .12 * rag + .06 + lean)
     # the crust breaks in plates of a metre or so; the heat below shows only in the joints between lumps along their edges
     lines = np.zeros((c, c), np.float32)
     for seed, count, broad in ((313, 330, .085), (314, 1500, .05)):
