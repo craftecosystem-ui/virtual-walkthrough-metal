@@ -1,9 +1,11 @@
 # The Brass Bell
 
-1. **How it is made:** poured, then the round parts turned on the lathe and the high places rubbed bright. So everything round in this room (dishes, stands, crown, hanging ball) carries turning lines; the ground between is dull, as it left the mould, and a little different from petal to petal: greener, nearly black, redder, olive brown.
-2. **At the door:** twelve hollow petals of four kinds: a sunflower of small turned dishes, a great turned sun, flutes, strings of dishes. Each dish shows the ring of flames once more, very small.
-3. **Held back:** the crown, a spun mirror seen only by who looks up; and beside the ridges the file marks and the cut ends of the channels through which the metal ran in.
+1. **One great object of the craft becomes the furniture:** the armillary sphere, the model of the heavens made of brass rings. Three of them carry the ten works round the room, and a great one, 5.4 m across, stands round the celestial globe in the middle. One walks in under its bands.
+2. **Each sphere is of another make,** so that the hand can tell them apart: engraved degrees (Heaven: astrolabe, spectroscope, theodolite), plain turned mouldings (Sound: trumpet, saxophone, bells), pierced work (Hand: ring, sheet, printing block, weights). The great sphere has figures, stars and the twelve signs in relief.
+3. **The horizon ring is the shelf,** at 1.10 m. Each work stands upright before a round plate of green patina, because brass before brass is lost. The backs of the plates carry a star net with curved pointers, as the astrolabe has one.
+4. **Brighter than the other rooms:** pale stone with inlaid hour lines instead of a dark mirror, and one clear lamp high under the crown, which throws the shadows of the rings on the floor. The sky outside stays the evening of the whole museum.
+5. **The dome steps back:** twelve hollow petals of four kinds, dark between their turned dishes. The dishes glow, the spheres shine.
 
-**What is a mirror:** no real one. The engine shows on every metal a stored panorama, bent through a plain outline of the room. On small round forms nobody can see that it is stored; large flat polished faces would give it away, so there are none. Visitors and works do not appear in the metal.
+**What is a mirror:** no real one. The engine shows on every metal a stored panorama, bent through a plain outline of the room. Visitors and works do not appear in the metal.
 
-**Quiet places:** the fluted petal has no dish; every petal has a dull border; the floor is dark green brown with thin flower lines.
+**Quiet places:** the floor, the fluted petals, the green plates.
