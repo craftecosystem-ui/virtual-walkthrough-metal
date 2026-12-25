@@ -1,5 +1,6 @@
 {
  "room": "copper",
+ "judge": true,
  "web": true,
  "samples": 40,
  "seconds": 200,
@@ -16,17 +17,7 @@
    "fov": 80
   },
   {
-   "name": "second",
-   "from": [
-    339.1,
-    11.6
-   ],
-   "az": 159,
-   "pitch": 6,
-   "fov": 80
-  },
-  {
-   "name": "fire",
+   "name": "middle",
    "from": [
     106.36,
     3.58
@@ -36,14 +27,15 @@
    "fov": 70
   },
   {
-   "name": "still",
+   "name": "second",
    "from": [
-    118.71,
-    4.93
+    339.1,
+    11.6
    ],
-   "az": 174.0,
-   "pitch": -12.4,
-   "fov": 56
+   "az": 159,
+   "pitch": 6,
+   "fov": 80,
+   "judge": "door"
   },
   {
    "name": "dish",
@@ -53,7 +45,19 @@
    ],
    "az": 318.0,
    "pitch": 0.8,
-   "fov": 64
+   "fov": 64,
+   "judge": "middle"
+  },
+  {
+   "name": "pot",
+   "from": [
+    275.0,
+    2.25
+   ],
+   "az": 275.0,
+   "pitch": 1.0,
+   "fov": 70,
+   "judge": "middle"
   },
   {
    "name": "near-mirror",
@@ -62,8 +66,9 @@
     4.443
    ],
    "az": 308.0,
-   "pitch": -7.9,
-   "fov": 50
+   "pitch": 8.8,
+   "fov": 50,
+   "judge": "middle"
   }
  ],
  "calm": "h"

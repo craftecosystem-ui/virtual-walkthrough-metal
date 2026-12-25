@@ -95,7 +95,7 @@ def foot():
 def path():
     """One quiet strip of light on the floor, from the first door to the vessel in the middle."""
     a = math.radians(66) - H.az
-    H.light("path", "AREA", H.at(a, 6.0, 4.6), 10, (1, .86, .70), size=(.45, 7.0), to=H.at(a, 5.7, 0), spread=34)
+    H.light("path", "AREA", H.at(a, 6.0, 4.6), 20, (1, .86, .70), size=(.45, 7.0), to=H.at(a, 5.7, 0), spread=34)
 
 
 def steps():
@@ -110,7 +110,7 @@ def steps():
         p = curve(p, 7)
         at = (C[0], h, C[2])
         if k:
-            turned(q, "steps", ("stand", "standb", "standc", "ring")[k], p, at, 48, scale=.30)
+            turned(q, "steps", ("stand", "standb", "standc", "ring")[k], p, at, 48, scale=.30 if k == 2 else None)
         else:
             top(q, "steps", "standb", .70, .004, at, n=72, up=-1, rings=3)
             turned(q, "steps", "ring", curve([(.69, .003), (.71, .006), (.72, .016)], 3), at, 72)

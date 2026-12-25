@@ -249,7 +249,7 @@ def small(t):
     edge = np.stack(np.gradient(np.minimum(hole, .006), px)[::-1], -1) * .5
     save("copper", "fence", mix(V(.62, .32, .22), V(.18, .085, .06), smooth(.3, .9, m[..., 1])), .28 + .12 * m[..., 0], 1, edge + A.slope("rub", .4, .6), (.40, .80), t, cut=smooth(0, .0012, hole))
     flat("copper", "lampglow", (1, .7, .4), t, glow=(12, 8, 4.4))
-    flat("copper", "trough", (1, .8, .6), t, glow=(1.6, 1.02, .56))
+    flat("copper", "trough", (1, .8, .6), t, glow=(1.05, .60, .28))
 
 
 def blows(a, s, r, S, R, pitch, last, seed):

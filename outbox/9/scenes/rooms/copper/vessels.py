@@ -262,7 +262,7 @@ def lamp(p, aim, n, stem=None):
     spun(q, "arms", "wire", curve([(.012, -.085), (.030, -.075), (.040, -.035), (.050, 0)], 3), p, d, 16)
     spun(q, "arms", "lampglow", [(.044, -.006), (0, -.004)], p, d, 14)
     s = float(np.linalg.norm(np.asarray(aim) - p))
-    H.light("work", "SPOT", p + d * .03, LAMP[n] * s * s / .12, WARM, size=.02, to=aim, wide={9: 30, 2: 44, 3: 34, 7: 30, 11: 36, 12: 24}.get(n, 21), blend=.9)
+    H.light("work", "SPOT", p + d * .03, LAMP[n] * s * s / .12, WARM, size=.02, to=aim, wide={9: 23, 2: 44, 3: 34, 7: 30, 11: 36, 12: 24}.get(n, 21), blend=.9)
 
 
 def hold(b, p, u, w, y, r, low=False):
@@ -417,7 +417,7 @@ def light(b, power):
     for e in (-1, 1):
         p = at(e * .95, 2.15, 0) if b == DISH else at(e * 1.5, 2.9, 0)   # behind the dish one enters: nothing in the way
         turned(q, "bowls", "ring", curve([(.03, 0), (.075, .015), (.10, .05), (.094, .052), (.07, .020), (0, .014)], 3), p, 20)
-        top(q, "bowls", "lampglow", .062, .022, p, n=14)
+        top(q, "bowls", "trough" if b == DISH else "lampglow", .062, .022, p, n=14)
         H.light("back", "SPOT", p + [0, .08, 0], 70, (1, .92, .82), size=.05, to=at(0, .7, 1.7), wide=62, blend=.9)
 
 
