@@ -152,8 +152,8 @@ class Lay:
         ground = mix(ground, SEAM, seam)
         grain = mix(GOLD * (.92 + .08 * self.tag)[..., None], OLD, dirt)
         colour = ground + (grain - ground) * self.on[..., None]
-        blow, rub = hammered(self.hh, self.w, self.px, seed)
-        r = (.335 + .012 * b + .030 * a + .07 * dent - .075 * shine + .010 * rub + .20 * seam) * (1 - self.on) + (.33 + .14 * dirt + .02 * b) * self.on
+        blow = hammered(self.hh, self.w, self.px, seed)
+        r = (.405 + .005 * a + .025 * dent - .055 * shine + .10 * seam) * (1 - self.on) + (.33 + .14 * dirt + .02 * b) * self.on
         h = self.h - (dent * depth * (1 - .6 * np.clip(shine, 0, 1)) + .0011 * smooth(.05, .5, near)) * (1 - self.on)
         h = h + (blow * (1 - .75 * np.clip(shine, 0, 1))) * (1 - self.on)
         return colour, np.clip(r, .18, .85), 1 - .8 * seam, slope(h, self.px, False), 1 - .7 * np.maximum(dirt * self.on, seam)
@@ -186,7 +186,4 @@ def hammered(hh, w, px, seed, step=.080, bow=1.0):
     deep = rng.uniform(.7, 1.3, len(g)) / bow
     blow = (.5 * (d * px) ** 2 * deep[i]).reshape(n, n).astype(np.float32)
     blow = gaussian_filter(blow, max(.6, .0035 / px), mode="wrap")
-    rub = gaussian_filter(rng.standard_normal((n, n)), .010 / px, mode="wrap")
-    rub = (rub / rub.std()).astype(np.float32)
-    t = lambda q: np.tile(q, (hh // n + 1, w // n + 1))[:hh, :w]
-    return t(blow), t(np.clip(rub, -2.5, 2.5))
+    return np.tile(blow, (hh // n + 1, w // n + 1))[:hh, :w]

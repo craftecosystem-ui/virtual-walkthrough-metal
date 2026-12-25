@@ -1,7 +1,7 @@
 {
  "room": "gold",
  "web": true,
- "samples": 48,
+ "samples": 56,
  "shots": [
   {
    "name": "door",
