@@ -89,13 +89,17 @@ def wall_skins(t):
         top_ = maximum_filter(gaussian_filter(h, .03 / S.px)[::4, ::4], int(.42 / S.px / 4) | 1)
         top_ = map_coordinates(top_, [(np.arange(ny)[:, None] / 4).repeat(nx, 1).astype(np.float32), (np.arange(nx)[None] / 4).repeat(ny, 0).astype(np.float32)], order=1, mode="nearest")
         left = smooth(.030, .055, top_) * smooth(.60, .76, h / np.maximum(top_, .02) + .30 * (cloud[..., 1] - .5) + .16 * (fine[..., 1] - .5))
+        # a line drawn from the front stands up as a ridge at the back: it comes through the pitch and is rubbed bright
+        line = np.clip(smooth(.0012, .0045, gaussian_filter(h, .030 / S.px) - gaussian_filter(h, .5)) * smooth(.02, .06, h), 0, 1)
+        deep = left
+        left = left * (1 - .78 * line)
         grim = np.clip(smooth(.008, .05, h) * .42 + .35 * np.exp(-(d / .02) ** 2) * (d > 0), 0, 1)
         c = mix(V(.86, .875, .89), GREY * .72, np.clip(grim + .25 * (tone - .4), 0, 1))
         c = film(c, edges(A, x, y, cloud[..., 1] * 2 - 1) * .9)
         c = mix(c, V(.011, .0105, .012), left)
         r = .22 + .10 * tone + .10 * grim
         r = r + (.17 + .10 * fine[..., 0] - r) * left
-        s = -rest * (1 - .55 * left)[..., None] + beat * (.75 * (1 - left))[..., None] + rub * (1 - left)[..., None]
+        s = -rest * (1 - .25 * deep)[..., None] + beat * (.75 * (1 - left))[..., None] + rub * (1 - left)[..., None]
         s = (s + slope(.0035 * smooth(.2, .8, left), S.px))[:, ::-1]
         s[..., 0] *= -1
         save(ME, f"back{which}", c[:, ::-1], r[:, ::-1], (1 - left)[:, ::-1], s, (WIDE, HIGH), t)
