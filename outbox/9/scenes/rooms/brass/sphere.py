@@ -13,7 +13,7 @@ SPHERES = {
     "sound": dict(at=292.5, turn=-10, far=6.6, R=1.62, high=1.76, make="lathe", works={3: -48, 7: 0, 8: 48}, planes=(24, -24), lean=((50, 180), (24, 60)), pole=60),
     "hand": dict(at=22.5, turn=0, far=6.6, R=1.62, high=1.76, make="pierced", works={2: -57, 9: -19, 10: 19, 11: 57}, planes=(38, -38), lean=((42, 0), (-58, 24)), pole=60),
 }
-DISC = {2: .27, 3: .33, 4: .30, 5: .38, 6: .33, 7: .43, 8: .22, 9: .26, 10: .30, 11: .27}
+DISC = {1: .62, 2: .27, 3: .33, 4: .30, 5: .38, 6: .33, 7: .43, 8: .22, 9: .26, 10: .30, 11: .27}
 RAISE = {8: .10}
 
 
@@ -250,7 +250,18 @@ def great(q, C):
         q.add("horizon", "degrees", P, np.broadcast_to(UP, P.shape), T, faces(2, 25), out=UP)
 
 
-def disc(q, s, n, p, d, side, y, behind):
+def portal(q, C, bearing, r=8.8, R=1.62, high=1.30):
+    """A broad dark ring to step through behind the first door: the frame of the first sight."""
+    b = math.radians(bearing)
+    w = np.array([math.sin(b), 0, -math.cos(b)])
+    c = np.array(C, float) + w * r + UP * high
+    u, arc = above(c, w, R, .03)
+    ring(q, "portal", c, w, R, .13, .60, ("cast", "cast", "cast", "cast"), 44, arc=arc, start=u, bevel=.012)
+    side, x = np.cross(UP, w), math.sqrt(R ** 2 - high ** 2)
+    return [c * [1, 0, 1] + side * e * x for e in (-1, 1)]
+
+
+def disc(q, s, n, p, d, side, y, behind, foot=SHELF):
     R = DISC[n]
     o = p - d * behind + UP * (y + R * .86 + RAISE.get(n, 0))
     g = np.linspace(0, TAU, 33)
@@ -270,7 +281,7 @@ def disc(q, s, n, p, d, side, y, behind):
         tube(q, "disc", "bright", L, np.interp(np.linspace(0, 1, len(L)), [0, 1], [.008, .012]), 5, up=d)
     turned(q, "disc", "bright", [(0, .070), (.016, .080), (.018, .098), (.008, .118), (0, .130)], t, 10)
     for v in (-1, 1):
-        b = p - d * behind + side * v * R * .62 + UP * SHELF
+        b = p - d * behind + side * v * R * .62 + UP * foot
         L = np.array([b, b + UP * .05, o + side * v * R * .66 - UP * R * .76])
         tube(q, "disc", "bright", L, .013, 5, up=d)
         turned(q, "disc", "bright", [(.034, 0), (.034, .008), (.016, .018)], b, 12)

@@ -141,7 +141,7 @@ def petal(t, kind, w=1536):
         p[c] = p[c] * (1 - on) + on * np.clip(.70 * q + tone + .03 * cloud[c] - .16 * smooth(4, 10, cy), 0, 1)
         dirt[c] = dirt[c] * (1 - on) + (1 - on) * .75 * np.exp(-((d - r) / (.10 * r + .006)) ** 2) + on * .55 * smooth(.55, .1, q)
     c, r, m = metal(np.clip(p, 0, 1), np.clip(dirt, 0, .92), .40 * mix(GROUND[kind], DULL, smooth(TIP - .3, H, Y)))
-    c = c * (1 - .50 * smooth(2.5, 10, Y))[..., None]
+    c = c * V(1.32, 1.05, .74) * (1 - .50 * smooth(2.5, 10, Y))[..., None]
     save(ME, f"petal{kind}", c, r + .010 * mist, m, slope(z, px), (W, H), t)
 
 
@@ -175,7 +175,7 @@ def cap(t, n=2048):
             p[c] = p[c] * (1 - on) + on * u
             dirt[c] = dirt[c] * (1 - on) + (1 - on) * .6 * np.exp(-((d - r) / .03) ** 2)
     c, r, m = metal(np.clip(p, 0, 1), np.clip(dirt, 0, .9))
-    save(ME, "cap", c * .5, r + .012 * mist, m, slope(z, px), (CAP, CAP), t)
+    save(ME, "cap", c * V(.64, .52, .38), r + .012 * mist, m, slope(z, px), (CAP, CAP), t)
 
 
 def wrap(n, tile, a, b, k, seed):
@@ -225,7 +225,7 @@ def stone(t, n=2048, tile=4.8):
     tone = np.clip(.5 + .15 * cloud + .12 * big + .09 * grain, 0, 1)
     look = lambda a, b, v: mix(mix(a, b, tone), v, .36 * vein * np.clip(.6 + .3 * mist, 0, 1)) * (1 + .10 * G[j, i, 0])[..., None] * (1 - .62 * joint)[..., None]
     s = slope(-.0022 * joint + .00025 * cloud + .00004 * grain, px, True)
-    save(ME, "path", look(V(.225, .165, .105), V(.395, .310, .210), V(.205, .130, .075)), np.clip(.47 + .04 * cloud + .03 * mist, .36, .62) + .2 * joint, 0, s, (tile, tile), t)
+    save(ME, "path", look(V(.270, .178, .092), V(.470, .345, .200), V(.230, .130, .062)), np.clip(.47 + .04 * cloud + .03 * mist, .36, .62) + .2 * joint, 0, s, (tile, tile), t)
     save(ME, "floor", look(V(.014, .021, .017), V(.034, .044, .034), V(.060, .064, .042)), np.clip(.27 + .04 * cloud + .02 * mist, .20, .40) + .25 * joint, 0, s, (tile, tile), t)
 
 
