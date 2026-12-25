@@ -25,20 +25,20 @@
  "totals": {
   "far": {
    "works": 120,
-   "triangles": 396119,
-   "bytes": 24454820,
+   "triangles": 431757,
+   "bytes": 24803184,
    "pictureMemoryMB": 359.7
   },
   "near": {
    "works": 120,
-   "triangles": 4427557,
-   "bytes": 264801988,
+   "triangles": 4790470,
+   "bytes": 266487184,
    "pictureMemoryMB": 5724.7
   },
   "full": {
    "works": 120,
-   "triangles": 33017481,
-   "bytes": 981761032,
+   "triangles": 33017114,
+   "bytes": 979247528,
    "pictureMemoryMB": 20521.3
   }
  },
@@ -52,7 +52,7 @@
    "spot": 2,
    "where": "around",
    "height": 0.4292,
-   "width": 0.1825,
+   "width": 0.1824,
    "depth": 0.214,
    "sizeAsStated": "width 15 cm, height 42 cm, depth 15 cm, diameter 7,3 cm (globus), diameter 13 cm (sfera)",
    "sizeFrom": "the file has its true size, checked against the text",
@@ -72,7 +72,7 @@
    "place": "France, Italy",
    "material": "copper; steel; bronze",
    "unknown": [],
-   "note": null,
+   "note": "The page gives 42 cm in height; the file has 42.9 cm with the knob.",
    "faults": null,
    "mark": 5,
    "source": "models/sketchfab/55a10e6015af4447a66f34b272d4bf1a.gltf.zip",
@@ -81,8 +81,8 @@
    "files": {
     "far": {
      "file": "web/pieces/55a10e60.far.glb",
-     "triangles": 6832,
-     "bytes": 410416,
+     "triangles": 13931,
+     "bytes": 492248,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -99,8 +99,8 @@
     },
     "near": {
      "file": "web/pieces/55a10e60.glb",
-     "triangles": 48068,
-     "bytes": 3076864,
+     "triangles": 109904,
+     "bytes": 3419136,
      "pictureMemoryMB": 48,
      "pictures": {
       "colour": [
@@ -251,9 +251,9 @@
    "room": "copper",
    "spot": 4,
    "where": "around",
-   "height": 0.15,
-   "width": 0.2381,
-   "depth": 0.2334,
+   "height": 0.1499,
+   "width": 0.238,
+   "depth": 0.2333,
    "sizeAsStated": "height: 15cm; diameter: 24cm",
    "sizeFrom": "scaled to the height given by the museum",
    "sacred": false,
@@ -281,8 +281,8 @@
    "files": {
     "far": {
      "file": "web/pieces/88b3bd9c.far.glb",
-     "triangles": 2400,
-     "bytes": 144284,
+     "triangles": 16558,
+     "bytes": 273096,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -299,8 +299,8 @@
     },
     "near": {
      "file": "web/pieces/88b3bd9c.glb",
-     "triangles": 44766,
-     "bytes": 3312200,
+     "triangles": 48480,
+     "bytes": 2650856,
      "pictureMemoryMB": 48,
      "pictures": {
       "colour": [
@@ -352,9 +352,9 @@
    "where": "around",
    "height": 0.2794,
    "width": 0.184,
-   "depth": 0.1844,
+   "depth": 0.1845,
    "sizeAsStated": "11 x 7 1/4 x 7 1/4 in. (27.94 x 18.42 x 18.42 cm)",
-   "sizeFrom": "the file must be scaled to the size in the text",
+   "sizeFrom": "scaled to the height given by the museum, 27.94 cm",
    "sacred": false,
    "weapon": false,
    "rest": "stands by itself",
@@ -381,7 +381,7 @@
     "far": {
      "file": "web/pieces/396bb981.far.glb",
      "triangles": 2400,
-     "bytes": 142588,
+     "bytes": 130412,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -399,7 +399,7 @@
     "near": {
      "file": "web/pieces/396bb981.glb",
      "triangles": 34000,
-     "bytes": 1633672,
+     "bytes": 1416620,
      "pictureMemoryMB": 48,
      "pictures": {
       "colour": [
@@ -417,7 +417,7 @@
     "full": {
      "file": "web/pieces/396bb981.full.glb",
      "triangles": 64156,
-     "bytes": 8500996,
+     "bytes": 7846216,
      "pictureMemoryMB": 106.7,
      "pictures": {
       "colour": [
@@ -754,8 +754,8 @@
    "room": "copper",
    "spot": 9,
    "where": "around",
-   "height": 1.46,
-   "width": 0.4257,
+   "height": 1.4599,
+   "width": 0.4256,
    "depth": 0.5472,
    "sizeAsStated": "height 146 cm",
    "sizeFrom": "scaled to the height given in the text",
@@ -777,7 +777,7 @@
    "unknown": [
     "place"
    ],
-   "note": null,
+   "note": "Only the height is given on the page.",
    "faults": null,
    "mark": null,
    "source": "models/sketchfab/4393d15c3ae94fde890cf9a9cff77bcf.gltf.zip",
@@ -787,7 +787,7 @@
     "far": {
      "file": "web/pieces/4393d15c.far.glb",
      "triangles": 2400,
-     "bytes": 158084,
+     "bytes": 146544,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -805,7 +805,7 @@
     "near": {
      "file": "web/pieces/4393d15c.glb",
      "triangles": 34000,
-     "bytes": 1354440,
+     "bytes": 1171228,
      "pictureMemoryMB": 48,
      "pictures": {
       "colour": [
@@ -823,7 +823,7 @@
     "full": {
      "file": "web/pieces/4393d15c.full.glb",
      "triangles": 59072,
-     "bytes": 3537976,
+     "bytes": 2908764,
      "pictureMemoryMB": 177.7,
      "pictures": {
       "colour": [
@@ -2002,14 +2002,14 @@
    "room": "brass",
    "spot": 3,
    "where": "around",
-   "height": 0.0829,
-   "width": 0.2014,
-   "depth": 0.37,
+   "height": 0.082,
+   "width": 0.3779,
+   "depth": 0.2901,
    "sizeAsStated": "height 19 cm, length 37 cm, diameter 8 cm",
-   "sizeFrom": "scaled to the length given by the museum",
+   "sizeFrom": "scaled by one factor to the page's 37 x 19 x 8 cm; in the file 36.6 cm along the trumpet, 18.5 cm high, bell 8.2 cm",
    "sacred": false,
    "weapon": false,
-   "rest": "stands by itself",
+   "rest": "lies flat by itself; upright it needs a holder: hold it at the two bends of the tube, not at the thin edge of the bell",
    "below": 0,
    "licence": "CC BY 4.0",
    "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
@@ -2023,7 +2023,7 @@
    "place": "Russia",
    "material": "brass sheet",
    "unknown": [],
-   "note": null,
+   "note": "one scale for all three measures: 36.6 cm along the trumpet (page 37), 18.5 high (19), bell 8.2 across (8); it lies askew in its box",
    "faults": null,
    "mark": null,
    "source": "models/sketchfab/bf101cece57745799de0a5af62d1a9de.gltf.zip",
@@ -2033,7 +2033,7 @@
     "far": {
      "file": "web/pieces/bf101cec.far.glb",
      "triangles": 2400,
-     "bytes": 111440,
+     "bytes": 112624,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -2050,8 +2050,8 @@
     },
     "near": {
      "file": "web/pieces/bf101cec.glb",
-     "triangles": 34000,
-     "bytes": 1642920,
+     "triangles": 60000,
+     "bytes": 1850948,
      "pictureMemoryMB": 48,
      "pictures": {
       "colour": [
@@ -2069,7 +2069,7 @@
     "full": {
      "file": "web/pieces/bf101cec.full.glb",
      "triangles": 284830,
-     "bytes": 6879128,
+     "bytes": 6894444,
      "pictureMemoryMB": 192,
      "pictures": {
       "colour": [
@@ -2086,7 +2086,12 @@
     }
    },
    "made": {
-    "turn": [],
+    "turn": [
+     [
+      "y",
+      55
+     ]
+    ],
     "scale": 0.7989120144267149,
     "estimated": null,
     "normals": "the source's own",
@@ -2101,14 +2106,14 @@
    "room": "brass",
    "spot": 4,
    "where": "around",
-   "height": 0.2822,
-   "width": 0.2285,
-   "depth": 0.0278,
+   "height": 0.3087,
+   "width": 0.25,
+   "depth": 0.0303,
    "sizeAsStated": "diameter 25 cm, thickness 3 cm",
-   "sizeFrom": "the file must be scaled to the size in the text",
+   "sizeFrom": "scaled by one factor, 0.4959, to the measures of the page: 25 cm disc across, 3 cm thickness",
    "sacred": false,
    "weapon": false,
-   "rest": "hangs from its ring",
+   "rest": "needs a holder: hold it at the lower rim, left and right, and from behind near the middle, not at the ring",
    "below": 0,
    "licence": "CC0 1.0",
    "licenceLink": "http://creativecommons.org/publicdomain/zero/1.0/",
@@ -2122,8 +2127,8 @@
    "place": "not known; its owner was treasurer of the church at Einbeck, Germany",
    "material": "brass",
    "unknown": [],
-   "note": null,
-   "faults": null,
+   "note": "the page's 25 cm are the disc; with its trefoil and ring the work is 31 cm high",
+   "faults": "none seen",
    "mark": 5,
    "source": "models/sketchfab/530bd21edcdf4c4695cc4c8af856d6bf.gltf.zip",
    "onDisk": true,
@@ -2131,8 +2136,8 @@
    "files": {
     "far": {
      "file": "web/pieces/530bd21e.far.glb",
-     "triangles": 2400,
-     "bytes": 187324,
+     "triangles": 9590,
+     "bytes": 272272,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -2149,8 +2154,8 @@
     },
     "near": {
      "file": "web/pieces/530bd21e.glb",
-     "triangles": 34000,
-     "bytes": 2282596,
+     "triangles": 90000,
+     "bytes": 2763060,
      "pictureMemoryMB": 48,
      "pictures": {
       "colour": [
@@ -2168,7 +2173,7 @@
     "full": {
      "file": "web/pieces/530bd21e.full.glb",
      "triangles": 515442,
-     "bytes": 9911444,
+     "bytes": 9911448,
      "pictureMemoryMB": 192,
      "pictures": {
       "colour": [
@@ -2186,7 +2191,7 @@
    },
    "made": {
     "turn": [],
-    "scale": 0.4533,
+    "scale": 0.4959,
     "estimated": null,
     "normals": "rebuilt",
     "notes": []
@@ -2408,14 +2413,14 @@
    "room": "brass",
    "spot": 7,
    "where": "around",
-   "height": 0.6643,
-   "width": 0.122,
-   "depth": 0.2656,
-   "sizeAsStated": "H x W x D (assembled saxophone): 26 3/4 × 5 1/8 × 13 3/4 in. (68 × 13 × 35 cm); H x W x D (2019.10.1a): 22 1/16 × 8 7/8 × 4 3/4 in. (56 × 22.5 × 12 cm); H x W x D (2019.10.1b): 7 1/2 × 1 15/16 × 1 9/16 in. (19 × 5 × 4 cm); H x W x D (2019.10.1c): 7/8 × 1 3/16 × 1 3/16 in. (2.2 × 3 × 3 cm); H x W x D (2019.10.1d): 3 1/8 × 1 × 1 in. (8 × 2.5 × 2.5 cm); H x W x D (2019.10.1e): 2 9/16 × 9/16 × 1/8 in. (6.5 × 1.5 × 0.3 cm); H x W x D (2019.10.1f): 3 1/8 × 1 3/16 × 1 3/16 in. (8 × 3 × 3 cm); H x W x D (2019.10.1g): 13/16 × 1 3/16 × 1 3/16 in. (2 × 3 × 3 cm)",
-   "sizeFrom": "the museum's own scene file names the unit of the model",
+   "height": 0.6642,
+   "width": 0.2657,
+   "depth": 0.122,
+   "sizeAsStated": "68 x 13 x 35 cm assembled; body 56 x 22.5 x 12 cm",
+   "sizeFrom": "scaled by one factor, 0.0254, to the measures of the page: 68 cm height, assembled, 12.07 cm thickness of the body",
    "sacred": false,
    "weapon": false,
-   "rest": "needs a holder",
+   "rest": "needs a holder: carry it under the bow at its foot and hold it behind the body tube, not at keys or rods",
    "below": 0,
    "licence": "CC0 1.0",
    "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
@@ -2431,7 +2436,7 @@
    "unknown": [
     "number"
    ],
-   "note": null,
+   "note": "scale from the museum's own scene file, in inches; the page's depth of 35 cm depends on how the neck is turned, in the file it is 27 cm",
    "faults": "none seen; key pads of mother of pearl and cork stoppers by its record",
    "mark": 5,
    "source": "models/smithsonian/c7c58ff8/SAX-150k-4096-high.glb",
@@ -2440,8 +2445,8 @@
    "files": {
     "far": {
      "file": "web/pieces/si-c7c58.far.glb",
-     "triangles": 5938,
-     "bytes": 375416,
+     "triangles": 9528,
+     "bytes": 424544,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -2458,8 +2463,8 @@
     },
     "near": {
      "file": "web/pieces/si-c7c58.glb",
-     "triangles": 34000,
-     "bytes": 2748556,
+     "triangles": 99997,
+     "bytes": 3229996,
      "pictureMemoryMB": 48,
      "pictures": {
       "colour": [
@@ -2477,7 +2482,7 @@
     "full": {
      "file": "web/pieces/si-c7c58.full.glb",
      "triangles": 150000,
-     "bytes": 7238968,
+     "bytes": 7112952,
      "pictureMemoryMB": 184.3,
      "pictures": {
       "colour": [
@@ -2496,16 +2501,16 @@
    "made": {
     "turn": [
      [
-      "y",
-      180
+      "z",
+      -90
      ],
      [
-      "z",
-      90
+      "y",
+      -90
      ]
     ],
     "scale": 0.0254,
-    "estimated": "metalness and roughness are our estimate from the photograph; no spot smoother than roughness 0.2",
+    "estimated": null,
     "normals": "the source's own",
     "notes": []
    }
@@ -2525,7 +2530,7 @@
    "sizeFrom": "scaled to the height given in the text",
    "sacred": false,
    "weapon": false,
-   "rest": "stands by itself",
+   "rest": "needs a holder: both end in a screw",
    "below": 0,
    "licence": "CC0 1.0",
    "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
@@ -2539,7 +2544,7 @@
    "place": "Bulgaria",
    "material": "brass; lead",
    "unknown": [],
-   "note": null,
+   "note": "The page gives 12 cm in height and 6 cm in width for one bell; the file holds the pair, side by side. They end in screws below: they need a holder or a top with two holes.",
    "faults": null,
    "mark": null,
    "source": "models/sketchfab/fd59ac589cd7446e85a9661d77367066.gltf.zip",
@@ -2548,8 +2553,8 @@
    "files": {
     "far": {
      "file": "web/pieces/fd59ac58.far.glb",
-     "triangles": 2400,
-     "bytes": 195816,
+     "triangles": 6000,
+     "bytes": 235352,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -2566,8 +2571,8 @@
     },
     "near": {
      "file": "web/pieces/fd59ac58.glb",
-     "triangles": 33995,
-     "bytes": 1670936,
+     "triangles": 35531,
+     "bytes": 1678608,
      "pictureMemoryMB": 48,
      "pictures": {
       "colour": [
@@ -2662,7 +2667,7 @@
     "far": {
      "file": "web/pieces/36abcaca.far.glb",
      "triangles": 2398,
-     "bytes": 132392,
+     "bytes": 117580,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -2679,8 +2684,8 @@
     },
     "near": {
      "file": "web/pieces/36abcaca.glb",
-     "triangles": 33998,
-     "bytes": 2152376,
+     "triangles": 89796,
+     "bytes": 2607376,
      "pictureMemoryMB": 48,
      "pictures": {
       "colour": [
@@ -2698,7 +2703,7 @@
     "full": {
      "file": "web/pieces/36abcaca.full.glb",
      "triangles": 499516,
-     "bytes": 8851292,
+     "bytes": 7585276,
      "pictureMemoryMB": 106.7,
      "pictures": {
       "colour": [
@@ -6007,9 +6012,9 @@
    "room": "silver",
    "spot": 6,
    "where": "around",
-   "height": 0.0461,
+   "height": 0.1967,
    "width": 0.206,
-   "depth": 0.2071,
+   "depth": 0.0856,
    "sizeAsStated": "Overall: 4.6 x 20.8 cm (1 13/16 x 8 3/16 in.)",
    "sizeFrom": "the file has its true size, checked against the text",
    "sacred": false,
@@ -6038,7 +6043,7 @@
     "far": {
      "file": "web/pieces/57ba611b.far.glb",
      "triangles": 2398,
-     "bytes": 122576,
+     "bytes": 126548,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -6056,7 +6061,7 @@
     "near": {
      "file": "web/pieces/57ba611b.glb",
      "triangles": 30084,
-     "bytes": 1334108,
+     "bytes": 1402292,
      "pictureMemoryMB": 48,
      "pictures": {
       "colour": [
@@ -6074,7 +6079,7 @@
     "full": {
      "file": "web/pieces/57ba611b.full.glb",
      "triangles": 30084,
-     "bytes": 3697232,
+     "bytes": 3956500,
      "pictureMemoryMB": 192,
      "pictures": {
       "colour": [
@@ -6666,8 +6671,8 @@
    "place": "Byzantine Empire",
    "material": "gold",
    "unknown": [],
-   "note": "The record gives the size of the links in centimetres and the weight in kilograms; both must be slips for millimetres and grams.",
-   "faults": null,
+   "note": null,
+   "faults": "11 loose crumbs of the scan, the largest 0.55 mm, are left out",
    "mark": null,
    "source": "models/sketchfab/c0ee4ef32ba044d893f96214712221f1.gltf.zip",
    "onDisk": true,
@@ -6675,8 +6680,8 @@
    "files": {
     "far": {
      "file": "web/pieces/c0ee4ef3.far.glb",
-     "triangles": 6996,
-     "bytes": 384464,
+     "triangles": 6997,
+     "bytes": 381944,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -6693,8 +6698,8 @@
     },
     "near": {
      "file": "web/pieces/c0ee4ef3.glb",
-     "triangles": 34000,
-     "bytes": 2158884,
+     "triangles": 60000,
+     "bytes": 2426524,
      "pictureMemoryMB": 42.7,
      "pictures": {
       "colour": [
@@ -6708,8 +6713,8 @@
     },
     "full": {
      "file": "web/pieces/c0ee4ef3.full.glb",
-     "triangles": 396953,
-     "bytes": 8328280,
+     "triangles": 396586,
+     "bytes": 8324388,
      "pictureMemoryMB": 170.7,
      "pictures": {
       "colour": [
@@ -6890,8 +6895,8 @@
     },
     "near": {
      "file": "web/pieces/zen20371912.glb",
-     "triangles": 33959,
-     "bytes": 1740796,
+     "triangles": 99991,
+     "bytes": 2176900,
      "pictureMemoryMB": 47.9,
      "pictures": {
       "colour": [
@@ -6912,7 +6917,7 @@
     "full": {
      "file": "web/pieces/zen20371912.full.glb",
      "triangles": 1032236,
-     "bytes": 9125520,
+     "bytes": 9017344,
      "pictureMemoryMB": 39.1,
      "pictures": {
       "colour": [

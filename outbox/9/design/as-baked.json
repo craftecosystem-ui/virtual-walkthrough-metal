@@ -1,0 +1,10 @@
+{
+ "what": "Width, height and depth, in metres, that the closed bakes used for these works. The rooms' programs take them instead of works.json, so that stands and lamps come out as baked. Take a line out when its room is baked again.",
+ "sizes": {
+  "55a10e60": [0.1825, 0.4292, 0.214],
+  "88b3bd9c": [0.2381, 0.15, 0.2334],
+  "396bb981": [0.184, 0.2794, 0.1844],
+  "4393d15c": [0.4257, 1.46, 0.5472],
+  "57ba611b": [0.206, 0.0461, 0.2071]
+ }
+}
