@@ -4,74 +4,94 @@
  "samples": 56,
  "shots": [
   {
-   "name": "door",
+   "name": "entry",
    "from": [
-    223.4,
-    9.4
+    20.9,
+    11.2
    ],
-   "az": 43.4,
-   "pitch": 14,
-   "fov": 88
+   "az": 200.9,
+   "pitch": 10,
+   "fov": 84
   },
   {
-   "name": "wall",
+   "name": "crown",
+   "from": [
+    337.5,
+    2.15
+   ],
+   "az": 157.5,
+   "pitch": -3,
+   "fov": 44
+  },
+  {
+   "name": "worn",
+   "from": [
+    337.5,
+    2.2
+   ],
+   "az": 337.5,
+   "pitch": -1,
+   "fov": 78
+  },
+  {
+   "name": "struck",
+   "from": [
+    82.5,
+    1.9
+   ],
+   "az": 82.5,
+   "pitch": 0,
+   "fov": 80
+  },
+  {
+   "name": "pocket",
    "from": [
     172.5,
-    7.0
+    1.9
    ],
-   "az": 165,
-   "pitch": 46,
-   "fov": 52
+   "az": 172.5,
+   "pitch": 0,
+   "fov": 84
   },
   {
-   "name": "up",
+   "name": "badge",
    "from": [
-    200,
-    4.6
+    354.2,
+    4.737
    ],
-   "az": 20,
-   "pitch": 60,
-   "fov": 92
+   "az": 354.2,
+   "pitch": -7,
+   "fov": 46
   },
   {
-   "name": "lotus",
+   "name": "box",
    "from": [
-    200,
-    4.6
+    149.54,
+    5.35
    ],
-   "az": 20,
-   "pitch": 72,
-   "fov": 27
+   "az": 149.54,
+   "pitch": -7,
+   "fov": 46
   },
   {
-   "name": "middle",
+   "name": "ring",
    "from": [
-    180,
-    3.4
+    195.46,
+    5.358
    ],
-   "az": 350,
-   "pitch": 3,
-   "fov": 74
+   "az": 195.46,
+   "pitch": -7,
+   "fov": 46
   },
   {
-   "name": "chain",
+   "name": "coins",
    "from": [
-    211.5,
-    6.9
+    82.5,
+    3.196
    ],
-   "az": 211.5,
-   "pitch": -16.2,
-   "fov": 26
-  },
-  {
-   "name": "coin",
-   "from": [
-    283.5,
-    7.3
-   ],
-   "az": 283.5,
-   "pitch": -27.3,
-   "fov": 14
+   "az": 82.5,
+   "pitch": -9,
+   "fov": 44
   }
  ],
  "bake": {
@@ -82,9 +102,9 @@
   {
    "file": "cap-1.npy",
    "at": [
-    14.6185,
-    3.0,
-    35.2922
+    12.0105,
+    2.4,
+    35.991
    ],
    "samples": 16,
    "wide": 2048

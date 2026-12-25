@@ -24,22 +24,22 @@
  },
  "totals": {
   "far": {
-   "works": 120,
-   "triangles": 431757,
-   "bytes": 24803184,
-   "pictureMemoryMB": 359.7
+   "works": 122,
+   "triangles": 503297,
+   "bytes": 25914236,
+   "pictureMemoryMB": 365.1
   },
   "near": {
-   "works": 120,
-   "triangles": 4790470,
-   "bytes": 266487184,
-   "pictureMemoryMB": 5724.7
+   "works": 122,
+   "triangles": 5154680,
+   "bytes": 271423728,
+   "pictureMemoryMB": 5808.2
   },
   "full": {
-   "works": 120,
-   "triangles": 33017114,
-   "bytes": 979247528,
-   "pictureMemoryMB": 20521.3
+   "works": 122,
+   "triangles": 33269675,
+   "bytes": 997835828,
+   "pictureMemoryMB": 20797.4
   }
  },
  "works": [
@@ -6458,8 +6458,8 @@
    "files": {
     "far": {
      "file": "web/pieces/d9b3c2dd.far.glb",
-     "triangles": 8966,
-     "bytes": 457664,
+     "triangles": 16873,
+     "bytes": 666804,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -6472,12 +6472,12 @@
        "512x512"
       ]
      },
-     "movedMm": 1
+     "movedMm": null
     },
     "near": {
      "file": "web/pieces/d9b3c2dd.glb",
      "triangles": 128832,
-     "bytes": 3306632,
+     "bytes": 3235592,
      "pictureMemoryMB": 48,
      "pictures": {
       "colour": [
@@ -6507,7 +6507,7 @@
     "full": {
      "file": "web/pieces/d9b3c2dd.full.glb",
      "triangles": 256816,
-     "bytes": 7547544,
+     "bytes": 13432664,
      "pictureMemoryMB": 192,
      "pictures": {
       "colour": [
@@ -6581,8 +6581,8 @@
    "files": {
     "far": {
      "file": "web/pieces/26dee141.far.glb",
-     "triangles": 2394,
-     "bytes": 144512,
+     "triangles": 9000,
+     "bytes": 215604,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -6595,7 +6595,7 @@
        "512x512"
       ]
      },
-     "movedMm": 0.53
+     "movedMm": null
     },
     "near": {
      "file": "web/pieces/26dee141.glb",
@@ -6741,45 +6741,45 @@
    }
   },
   {
-   "id": "3c65b1b7",
-   "model": "3c65b1b714eb4dcbb4fa973d992db67c",
-   "title": "Scarab",
+   "id": "c155f1ba",
+   "model": "c155f1ba6389419e95c2b8e58829b308",
+   "title": "Rector's sceptre",
    "titleAsGiven": null,
    "room": "gold",
    "spot": 4,
    "where": "around",
-   "height": 0.0098,
-   "width": 0.0072,
-   "depth": 0.0077,
-   "sizeAsStated": "Overall: 1.1 cm (7/16 in.)",
-   "sizeFrom": "the file has its true size, checked against the text",
+   "height": 1.078553,
+   "width": 0.127187,
+   "depth": 0.124949,
+   "sizeAsStated": "length 108 cm, crown about 13.2 cm, staff 3.45, 3.6 and 4.15 cm",
+   "sizeFrom": "the file's own size, kept",
    "sacred": false,
    "weapon": false,
-   "rest": "needs a holder",
+   "rest": "stands upright, but not by itself: it ends in a knob. A seat round the knob up to 2.4 cm, and a hold at 54.5 to 56.2 cm, right under the middle ring; inner radius of the hold 1.69 cm. Balance point at 55 to 63 cm",
    "below": 0,
    "licence": "CC0 1.0",
-   "licenceLink": "http://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "on the model's own record",
-   "author": "Cleveland Museum of Art",
-   "holder": "Cleveland Museum of Art",
-   "number": "1914.748",
-   "link": "https://sketchfab.com/3d-models/3c65b1b714eb4dcbb4fa973d992db67c",
-   "record": "https://clevelandart.org/art/1914.748",
-   "date": "1980–1801 BCE",
-   "place": "Egypt, Middle Kingdom (2040–1648 BCE), Dynasty 12",
-   "material": "gold",
-   "unknown": [],
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum, Collegium Maius",
+   "number": "6118; 4377/IV",
+   "link": "https://sketchfab.com/3d-models/c155f1ba6389419e95c2b8e58829b308",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2853",
+   "date": "1493 to 1495",
+   "place": "Kraków, Poland",
+   "material": "Silver, gilded; enamel",
+   "unknown": null,
    "note": null,
    "faults": null,
-   "mark": 5,
-   "source": "models/sketchfab/3c65b1b714eb4dcbb4fa973d992db67c.gltf.zip",
-   "onDisk": true,
-   "sourceTriangles": 50000,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
    "files": {
     "far": {
-     "file": "web/pieces/3c65b1b7.far.glb",
-     "triangles": 2400,
-     "bytes": 185968,
+     "file": "web/pieces/c155f1ba.far.glb",
+     "triangles": 8998,
+     "bytes": 313516,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -6792,52 +6792,52 @@
        "512x512"
       ]
      },
-     "movedMm": 0.06
+     "movedMm": null
     },
     "near": {
-     "file": "web/pieces/3c65b1b7.glb",
-     "triangles": 34000,
-     "bytes": 1281212,
+     "file": "web/pieces/c155f1ba.glb",
+     "triangles": 99999,
+     "bytes": 2285928,
      "pictureMemoryMB": 48,
      "pictures": {
       "colour": [
-       "2048x2048"
+       "1448x1448",
+       "1448x1448"
       ],
       "shade, roughness, metalness": [
-       "1024x1024"
+       "724x724",
+       "724x724"
       ],
       "relief": [
-       "2048x2048"
+       "1448x1448",
+       "1448x1448"
       ]
      },
-     "movedMm": 0.01
+     "movedMm": null
     },
     "full": {
-     "file": "web/pieces/3c65b1b7.full.glb",
-     "triangles": 50000,
-     "bytes": 3039988,
-     "pictureMemoryMB": 192,
+     "file": "web/pieces/c155f1ba.full.glb",
+     "triangles": 243449,
+     "bytes": 6576896,
+     "pictureMemoryMB": 288.2,
      "pictures": {
       "colour": [
-       "4096x4096"
+       "3620x3620",
+       "3624x3624"
       ],
       "shade, roughness, metalness": [
-       "2048x2048"
+       "1448x1448",
+       "1448x1448"
       ],
       "relief": [
-       "4096x4096"
+       "3620x3620",
+       "3624x3624"
       ]
      },
      "movedMm": null
     }
    },
-   "made": {
-    "turn": [],
-    "scale": 1,
-    "estimated": null,
-    "normals": "rebuilt",
-    "notes": []
-   }
+   "made": null
   },
   {
    "id": "zen20371912",
@@ -6877,35 +6877,28 @@
    "files": {
     "far": {
      "file": "web/pieces/zen20371912.far.glb",
-     "triangles": 2393,
-     "bytes": 180848,
-     "pictureMemoryMB": 3,
+     "triangles": 23914,
+     "bytes": 431308,
+     "pictureMemoryMB": 2.7,
      "pictures": {
       "colour": [
        "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
       ],
       "relief": [
        "512x512"
       ]
      },
-     "movedMm": 0.18
+     "movedMm": null
     },
     "near": {
      "file": "web/pieces/zen20371912.glb",
      "triangles": 99991,
      "bytes": 2176900,
-     "pictureMemoryMB": 47.9,
+     "pictureMemoryMB": 42.6,
      "pictures": {
       "colour": [
        "1428x1440",
        "1444x1476"
-      ],
-      "shade, roughness, metalness": [
-       "716x720",
-       "724x740"
       ],
       "relief": [
        "1428x1440",
@@ -6918,15 +6911,11 @@
      "file": "web/pieces/zen20371912.full.glb",
      "triangles": 1032236,
      "bytes": 9017344,
-     "pictureMemoryMB": 39.1,
+     "pictureMemoryMB": 31.3,
      "pictures": {
       "colour": [
        "1752x1770",
        "1727x1766"
-      ],
-      "shade, roughness, metalness": [
-       "876x884",
-       "864x884"
       ]
      },
      "movedMm": null
@@ -6983,8 +6972,8 @@
    "files": {
     "far": {
      "file": "web/pieces/1ca2ab06.far.glb",
-     "triangles": 2399,
-     "bytes": 197760,
+     "triangles": 5999,
+     "bytes": 291684,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -6997,12 +6986,12 @@
        "512x512"
       ]
      },
-     "movedMm": 0.41
+     "movedMm": null
     },
     "near": {
      "file": "web/pieces/1ca2ab06.glb",
-     "triangles": 33999,
-     "bytes": 2234660,
+     "triangles": 60000,
+     "bytes": 2772752,
      "pictureMemoryMB": 48,
      "pictures": {
       "colour": [
@@ -7015,12 +7004,12 @@
        "2048x2048"
       ]
      },
-     "movedMm": 0.08
+     "movedMm": null
     },
     "full": {
      "file": "web/pieces/1ca2ab06.full.glb",
-     "triangles": 387097,
-     "bytes": 9108648,
+     "triangles": 386863,
+     "bytes": 9798628,
      "pictureMemoryMB": 192,
      "pictures": {
       "colour": [
@@ -7087,8 +7076,8 @@
    "files": {
     "far": {
      "file": "web/pieces/3864c014.far.glb",
-     "triangles": 2400,
-     "bytes": 184524,
+     "triangles": 4000,
+     "bytes": 198052,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -7101,12 +7090,12 @@
        "512x512"
       ]
      },
-     "movedMm": 0.21
+     "movedMm": null
     },
     "near": {
      "file": "web/pieces/3864c014.glb",
-     "triangles": 34000,
-     "bytes": 2140420,
+     "triangles": 91990,
+     "bytes": 3222728,
      "pictureMemoryMB": 48,
      "pictures": {
       "colour": [
@@ -7119,12 +7108,12 @@
        "2048x2048"
       ]
      },
-     "movedMm": 0.04
+     "movedMm": null
     },
     "full": {
      "file": "web/pieces/3864c014.full.glb",
      "triangles": 248966,
-     "bytes": 5620376,
+     "bytes": 5620368,
      "pictureMemoryMB": 48,
      "pictures": {
       "colour": [
@@ -7151,45 +7140,45 @@
    }
   },
   {
-   "id": "5bf26e20",
-   "model": "5bf26e2074074ab0a6fef47aee9b7c63",
-   "title": "Gold pendant",
-   "titleAsGiven": "Penjoll d'or - MNAT 6921",
+   "id": "f694a5ea",
+   "model": "f694a5ea765c44dca8bdbd60cd0d803e",
+   "title": "Badge of a navigator",
+   "titleAsGiven": null,
    "room": "gold",
    "spot": 8,
    "where": "around",
-   "height": 0.03,
-   "width": 0.0237,
-   "depth": 0.0085,
-   "sizeAsStated": "3 x 2,2 x 0,4 cm",
-   "sizeFrom": "scaled to the size given by the museum",
+   "height": 0.040688,
+   "width": 0.066007,
+   "depth": 0.014504,
+   "sizeAsStated": "height 4 cm, width 6.6 cm",
+   "sizeFrom": "the file has no scale of its own: scaled by one factor to the page, width 6.6 cm, height 4 cm",
    "sacred": false,
    "weapon": false,
-   "rest": "needs a holder",
+   "rest": "needs a holder at the screw behind it",
    "below": 0,
    "licence": "CC BY 4.0",
    "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
-   "licenceRead": "in the account's list, own record follows with the download",
-   "author": "Museu Nacional Arqueològic de Tarragona",
-   "holder": "Museu Nacional Arqueològic de Tarragona",
-   "number": "MNAT 6921",
-   "link": "https://sketchfab.com/3d-models/5bf26e2074074ab0a6fef47aee9b7c63",
-   "record": null,
-   "date": "5th to 3rd century BCE",
-   "place": "found at Castellet de Banyoles, Tivissa, Spain",
-   "material": "gold, filigree (or filigranat)",
-   "unknown": [],
-   "note": "Found in a vessel together with remains of bones and ashes, so it may come from a burial.",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Polish Aviation Museum",
+   "number": "MLP V000443",
+   "link": "https://sketchfab.com/3d-models/f694a5ea765c44dca8bdbd60cd0d803e",
+   "record": "https://muzea.malopolska.pl/en/objects-list/502",
+   "date": "1930",
+   "place": "Warsaw, Poland",
+   "material": "Gold of 14 carats",
+   "unknown": null,
+   "note": null,
    "faults": null,
    "mark": null,
-   "source": "models/sketchfab/5bf26e2074074ab0a6fef47aee9b7c63.gltf.zip",
-   "onDisk": true,
-   "sourceTriangles": 400000,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
    "files": {
     "far": {
-     "file": "web/pieces/5bf26e20.far.glb",
-     "triangles": 2392,
-     "bytes": 228220,
+     "file": "web/pieces/f694a5ea.far.glb",
+     "triangles": 8000,
+     "bytes": 217892,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -7202,12 +7191,12 @@
        "512x512"
       ]
      },
-     "movedMm": 0.24
+     "movedMm": null
     },
     "near": {
-     "file": "web/pieces/5bf26e20.glb",
-     "triangles": 34000,
-     "bytes": 2225800,
+     "file": "web/pieces/f694a5ea.glb",
+     "triangles": 78000,
+     "bytes": 1821576,
      "pictureMemoryMB": 48,
      "pictures": {
       "colour": [
@@ -7220,12 +7209,12 @@
        "2048x2048"
       ]
      },
-     "movedMm": 0.06
+     "movedMm": null
     },
     "full": {
-     "file": "web/pieces/5bf26e20.full.glb",
-     "triangles": 400000,
-     "bytes": 6659940,
+     "file": "web/pieces/f694a5ea.full.glb",
+     "triangles": 79686,
+     "bytes": 9081796,
      "pictureMemoryMB": 192,
      "pictures": {
       "colour": [
@@ -7241,13 +7230,7 @@
      "movedMm": null
     }
    },
-   "made": {
-    "turn": [],
-    "scale": 1.3316553612167088,
-    "estimated": "metalness and roughness are our estimate from the photograph",
-    "normals": "the source's own",
-    "notes": []
-   }
+   "made": null
   },
   {
    "id": "f5f6785f",
@@ -7287,8 +7270,8 @@
    "files": {
     "far": {
      "file": "web/pieces/f5f6785f.far.glb",
-     "triangles": 2400,
-     "bytes": 193936,
+     "triangles": 4900,
+     "bytes": 223540,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -7301,12 +7284,12 @@
        "512x512"
       ]
      },
-     "movedMm": 0.2
+     "movedMm": null
     },
     "near": {
      "file": "web/pieces/f5f6785f.glb",
      "triangles": 43496,
-     "bytes": 2318276,
+     "bytes": 2318220,
      "pictureMemoryMB": 48,
      "pictures": {
       "colour": [
@@ -7324,7 +7307,7 @@
     "full": {
      "file": "web/pieces/f5f6785f.full.glb",
      "triangles": 300612,
-     "bytes": 5814148,
+     "bytes": 5814096,
      "pictureMemoryMB": 106.7,
      "pictures": {
       "colour": [
@@ -7344,6 +7327,225 @@
     "normals": "the source's own",
     "notes": []
    }
+  },
+  {
+   "id": "88c20d9e",
+   "model": "88c20d9e5e4746399971ba5716f77a57",
+   "title": "Four gold coins from Witów",
+   "titleAsGiven": null,
+   "room": "gold",
+   "spot": 10,
+   "where": "around",
+   "height": 0.021389,
+   "width": 0.102167,
+   "depth": 0.001983,
+   "sizeAsStated": "diameter 21.1 to 21.9 mm",
+   "sizeFrom": "the file has no scale of its own: scaled by one factor to the page, 21.1 to 21.9 mm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "its four slots are in the archive (rests/88c20d9e.rest.glb), made for a lean of 30 degrees backwards; row and slots lean together, then the slots stand level, 3 mm under the lowest coin",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Archaeological Museum in Kraków",
+   "number": "MAK/10541",
+   "link": "https://sketchfab.com/3d-models/88c20d9e5e4746399971ba5716f77a57",
+   "record": "https://muzea.malopolska.pl/en/objects-list/677",
+   "date": "5th century",
+   "place": "Struck in the Roman Empire, found at Witów, Poland",
+   "material": "Gold",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/88c20d9e.far.glb",
+     "triangles": 9600,
+     "bytes": 213736,
+     "pictureMemoryMB": 2.7,
+     "pictures": {
+      "colour": [
+       "512x512"
+      ],
+      "relief": [
+       "512x512"
+      ]
+     },
+     "movedMm": null
+    },
+    "near": {
+     "file": "web/pieces/88c20d9e.glb",
+     "triangles": 100220,
+     "bytes": 1822328,
+     "pictureMemoryMB": 42.7,
+     "pictures": {
+      "colour": [
+       "1060x1060",
+       "1048x1048",
+       "1004x1004",
+       "984x984"
+      ],
+      "relief": [
+       "1060x1060",
+       "1048x1048",
+       "1004x1004",
+       "984x984"
+      ]
+     },
+     "movedMm": null
+    },
+    "full": {
+     "file": "web/pieces/88c20d9e.full.glb",
+     "triangles": 308676,
+     "bytes": 4491632,
+     "pictureMemoryMB": 85.3,
+     "pictures": {
+      "colour": [
+       "2116x2116",
+       "2096x2096",
+       "2008x2008",
+       "1968x1968"
+      ]
+     },
+     "movedMm": null
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "12ae1559",
+   "model": "12ae155953274f87b905054120722d24",
+   "title": "Rector's ring of the university in Kraków",
+   "titleAsGiven": null,
+   "room": "gold",
+   "spot": 11,
+   "where": "around",
+   "height": 0.029002,
+   "width": 0.016949,
+   "depth": 0.0301,
+   "sizeAsStated": "seal 1.7 x 1.9 cm; diameter given as 25,5 cm, read as mm",
+   "sizeFrom": "the file has no scale of its own: scaled by one factor to the seal on the page, 1.7 x 1.9 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "needs a holder: a groove for the lowest arc of the ring",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum, Collegium Maius",
+   "number": "MUJ-1294-A",
+   "link": "https://sketchfab.com/3d-models/12ae155953274f87b905054120722d24",
+   "record": "https://muzea.malopolska.pl/en/objects-list/4631",
+   "date": "1659 to 1674",
+   "place": "Poland",
+   "material": "Ducat gold",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/12ae1559.far.glb",
+     "triangles": 6000,
+     "bytes": 112348,
+     "pictureMemoryMB": 3,
+     "pictures": {
+      "colour": [
+       "512x512"
+      ],
+      "shade, roughness, metalness": [
+       "256x256"
+      ],
+      "relief": [
+       "512x512"
+      ]
+     },
+     "movedMm": null
+    },
+    "near": {
+     "file": "web/pieces/12ae1559.glb",
+     "triangles": 70000,
+     "bytes": 964420,
+     "pictureMemoryMB": 48,
+     "pictures": {
+      "colour": [
+       "2048x2048"
+      ],
+      "shade, roughness, metalness": [
+       "1024x1024"
+      ],
+      "relief": [
+       "2048x2048"
+      ]
+     },
+     "movedMm": null
+    },
+    "full": {
+     "file": "web/pieces/12ae1559.full.glb",
+     "triangles": 70984,
+     "bytes": 1562864,
+     "pictureMemoryMB": 106.7,
+     "pictures": {
+      "colour": [
+       "4096x4096"
+      ],
+      "shade, roughness, metalness": [
+       "2048x2048"
+      ]
+     },
+     "movedMm": null
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "88c20d9e-large",
+   "model": null,
+   "title": "One coin of the hoard, for its enlargement only; not a work",
+   "titleAsGiven": null,
+   "room": "gold",
+   "spot": 110,
+   "where": "enlargement",
+   "height": 0.021394,
+   "width": 0.021726,
+   "depth": 0.001199,
+   "sizeAsStated": null,
+   "sizeFrom": null,
+   "sacred": false,
+   "weapon": false,
+   "rest": null,
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": null,
+   "licenceRead": null,
+   "author": null,
+   "holder": null,
+   "number": null,
+   "link": null,
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": null,
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": null,
+   "made": null,
+   "part_of": "88c20d9e"
   },
   {
    "id": "83f15d05",

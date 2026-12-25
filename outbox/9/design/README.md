@@ -3,7 +3,7 @@
 **Drawings** (each as `.png` and `.svg`): `section` long section, `level-lowest` the eight bells, `rings` all seven rings, `ring-voice` one ring, `crown` the hall of the dancer, `map` the map in the visitor's hand.
 
 **Words and figures**
-- `WALK.md`: the walk step by step, what the older museums have and where it is here, questions for the owner
+- `WALK.md`: the walk step by step, what the older museums have and where it is here, open questions
 - `ENGINE.md`: what the stone museum's engine carries, the pieces of work with hours, the risks
 - `works.md`: the 121 works of the first part, place by place, with licence, holder, size and what is not known
 - `PRECEDENTS.md`: the real buildings and things behind the plan, each with its page, and what the page does not say

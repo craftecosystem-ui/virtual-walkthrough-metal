@@ -16,6 +16,14 @@ FRINGE, TOP, HIGH = 3.95, 15.2, 16.5
 REF = F.ref
 REF2 = math.sqrt(float(F.r(TOP)) * float(F.r(HIGH)))
 BAY, BAY2 = F.round / N * REF, F.round / N * REF2
+GROUPS = {337.5: {3: (-1.65, .60), 4: (0, -.76), 8: (1.65, .60)}, 82.5: {5: (-1.65, .60), 10: (0, -.76), 2: (1.65, .60)}, 172.5: {6: (-2.50, 1.0), 7: (-1.07, -.96), 9: (1.07, -.96), 11: (2.50, 1.0)}}
+FAR = 4.90
+SPOTS = {}
+for _b, _g in GROUPS.items():
+    _a = math.radians(_b)
+    for _n, (_u, _w) in _g.items():
+        SPOTS[_n] = (float(C[0] + (FAR + _w) * math.sin(_a) + _u * math.cos(_a)), float(C[2] - (FAR + _w) * math.cos(_a) + _u * math.sin(_a)))
+F.stands = [{**s, **({"x": SPOTS[n][0], "z": SPOTS[n][1]} if (n := int(s["id"].split("-")[-1])) in SPOTS else {})} for s in F.stands]
 V = lambda y, ref=REF: float(F.q(y)) * ref
 V0, V1 = V(FRINGE), V(TOP)
 HEM = V0
