@@ -3,69 +3,54 @@
  "web": true,
  "samples": 64,
  "exposure": 0.25,
- "bake": {
-  "samples": 64,
-  "size": 2048
- },
- "captures": [
-  {
-   "file": "cap-1.npy",
-   "at": [
-    14.6185,
-    3.0,
-    -35.2922
-   ],
-   "samples": 32,
-   "wide": 2048
-  }
- ],
  "skip": [
-  "b18ec4cc"
+  "b18ec4cc",
+  "f8914000",
+  "05ba93c6",
+  "zen17749998",
+  "0fc3feb7",
+  "82596352"
  ],
  "shots": [
   {
-   "name": "door-hot",
+   "name": "door",
    "from": [
-    246,
+    245.9,
+    10.2
+   ],
+   "az": 65.9,
+   "pitch": 9,
+   "fov": 86
+  },
+  {
+   "name": "arms",
+   "from": [
+    112.5,
+    1.7
+   ],
+   "az": 112.5,
+   "pitch": -1,
+   "fov": 70
+  },
+  {
+   "name": "arms-behind",
+   "from": [
+    132,
     9.6
    ],
-   "az": 70,
-   "pitch": 17,
-   "fov": 92
+   "az": 290,
+   "pitch": -4,
+   "fov": 66
   },
   {
-   "name": "door-open",
+   "name": "fork",
    "from": [
-    159,
-    9.6
+    112.5,
+    3.9
    ],
-   "az": 335,
-   "pitch": 17,
-   "fov": 92
-  },
-  {
-   "name": "walk",
-   "from": [
-    300,
-    3.4
-   ],
-   "az": 165,
-   "pitch": -2,
-   "fov": 84
-  },
-  {
-   "name": "feet",
-   "eye": [
-    18.459,
-    1.16,
-    -29.025
-   ],
-   "at": [
-    18.746,
-    1.075,
-    -28.556
-   ],
-   "fov": 50
+   "az": 112.5,
+   "pitch": -22,
+   "fov": 52
   }
  ]
 }

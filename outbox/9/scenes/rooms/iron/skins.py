@@ -495,12 +495,69 @@ def fence(t, z):
     save(ME, "fence", c, .44 - .15 * show, .75 + .25 * show, slope(hgt, px, True) + A.slope("rub", .4, .8), (.4, .8), t, cut=(a | b | frame).astype(np.float32))
 
 
+def bars(t, z):
+    """The skins of the split bars: hammered iron, the colours the heat left beside the cut, the filed edge, the watered plate and the table."""
+    def blows(w, h, px, n, seed, tilt):
+        """Flat blows of the hammer side by side, each a little out of true; the ridges between them are rubbed bright."""
+        gap, mid, i = cells(w, h, px, n, seed)
+        r = Y.rng(seed + 1)
+        s = np.clip(r.normal(0, tilt, (n, 2)), -2.2 * tilt, 2.2 * tilt)[i]
+        s = np.stack([gaussian_filter(s[..., k], .0022 / px, mode="wrap") for k in (0, 1)], -1)
+        return s, smooth(.0045, .0008, gap), r.random(n)[i]
+
+    def iron(w, h, px, seed, n):
+        a, b, d = noise(h, w, px, .5, .05, 1.4, seed), noise(h, w, px, .06, .008, 1.1, seed + 1), noise(h, w, px, .012, .002, .9, seed + 2)
+        s, ridge, tone = blows(w, h, px, n, seed + 3, .062)
+        ridge = ridge * np.clip(.55 + .3 * a, 0, 1)
+        c = mix(V(.205, .222, .252), V(.375, .388, .410), np.clip(.32 + .20 * a + .10 * b + .34 * (tone - .5) + .05 * d, 0, 1))
+        c = mix(c, V(.60, .605, .61), ridge * .45)
+        return c, .40 + .03 * b + .02 * d - .08 * ridge + .05 * (tone - .5), np.clip(.86 + .10 * ridge, 0, 1), s + slope(.00006 * b + .00003 * d, px, True)
+
+    n = 1024 // z
+    c, r, m, s = iron(n, n, 1.0 / n, 801, 640)
+    save(ME, "forged", c, r, m, s, (1.0, 1.0), t)
+
+    w, h = 512 // z, 1024 // z
+    px = 1.024 / h
+    c, r, m, s = iron(w, h, px, 821, 330)
+    v = ((np.arange(h) + .5) * px)[:, None] + .010 * noise(h, w, px, .12, .02, 1.3, 831)
+    heat = np.interp(v, [.10, .17, .25, .33, .41, .50, .62], [0, .95, 1.25, 1.50, 1.75, 2.15, 2.70])
+    k = smooth(.06, .16, v) * smooth(.80, .52, v)
+    c = mix(c, Y.temper(heat).astype(np.float32) * 1.25, k * .92)
+    c = mix(c, V(.045, .040, .042), smooth(.17, .07, v))
+    m = np.clip(m + (1 - m) * k - .7 * smooth(.15, .06, v), 0, 1)
+    glow = np.clip(np.interp(v, [0, .030, .055, .085, .115], [1, .62, .26, .06, 0]) * (1 + .12 * noise(h, w, px, .05, .008, 1.2, 833)), 0, 1)
+    save(ME, "fork", c, r * (1 - .25 * k), m, s, (w * px, h * px), t, glow=(glow, V(9.0, 1.9, .22)))
+
+    n = 512 // z
+    px = .5 / n
+    a = noise(n, n, px, .3, .03, 1.4, 841)
+    cut = np.repeat(noise(n, n, px, .02, .0022, .5, 842)[:, :n // 16], 16, 1)[:, :n]
+    save(ME, "filed", mix(V(.66, .665, .67), V(.50, .505, .52), np.clip(.35 + .2 * a, 0, 1)), .25 + .03 * a + .02 * cut, 1, slope(.00002 * cut, px, True), (.5, .5), t)
+
+    n = 2048 // z
+    px = 1.1 / n
+    a, b, d = noise(n, n, px, .26, .06, 1.6, 851), noise(n, n, px, .070, .016, 1.3, 852), noise(n, n, px, .012, .0025, 1.0, 853)
+    x, y = np.meshgrid((np.arange(n) + .5) / n, (np.arange(n) + .5) / n)
+    f = TAU * (22 * y + 5 * x) + 2.6 * a + 1.5 * b + .30 * d
+    f2 = TAU * (47 * y - 8 * x) + 4.2 * a + 2.2 * b
+    line = .5 + .5 * np.sin(f)
+    water = np.clip(.58 * line ** 2.4 + .30 * (.5 + .5 * np.sin(f2)) ** 2 + .10 * d, 0, 1)
+    c = mix(V(.355, .365, .380), V(.590, .600, .605), water)
+    save(ME, "watered", c * (1 + .03 * a)[..., None], .50 - .07 * water, .45, slope(.000035 * water, px, True), (1.1, 1.1), t)
+
+    n = 512 // z
+    px = .8 / n
+    a, b = noise(n, n, px, .4, .04, 1.4, 861), noise(n, n, px, .03, .004, 1.0, 862)
+    save(ME, "table", mix(V(.30, .31, .325), V(.44, .45, .46), np.clip(.45 + .2 * a + .1 * b, 0, 1)), .50 + .03 * b, .55, slope(.00005 * b, px, True), (.8, .8), t)
+
+
 def everything(z=1, *what):
     t = {}
     if what:
         from paint import table
         t = table(ME)
-    for f in what or ("sheets", "layers", "floor", "inlay", "fires", "rivet", "fence", "seam", "hem", "cap", "wall"):
+    for f in what or ("bars", "sheets", "layers", "floor", "inlay", "fires", "rivet", "fence", "seam", "hem", "cap", "wall"):
         a = time.time()
         globals()[f](t, z)
         print(f, round(time.time() - a, 1), "s", flush=True)

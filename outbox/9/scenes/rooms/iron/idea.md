@@ -1,14 +1,19 @@
-# The Iron Bell: the idea
+# The Iron Bell anew: the idea
 
-1. **How it is made.** One stands inside a folded iron bell. Sheets are lapped in courses, creased at the four corners, folded shut at the crown and held by rivets, each struck by hand.
-2. **At the door.** Both doors lie in corners, and each looks at the corner opposite. One seam (local 45°) is being closed: its rivets cool from yellow above, through orange and dark red, to black below, and round them the sheet has run blue, purple, brown and straw. The other seam (local 315°) is still open: a double row of empty holes, and the cold evening stands in them.
-3. **Held back.** The walls have two skins. The holes of both were punched in line from one single spot. From everywhere else one sees dark, or a crescent of light; on the marked plate every hole opens at once.
+1. **The Split Bar.** Each group is carried by one great square bar that rises from the floor and is split hot with the chisel into three or four arms, each drawn out and curled, its open side to the middle.
+2. **What holds the works.** Each arm closes round one work like a hand. Behind the work sits a plate with the flowing pattern of watered steel, light and quiet, so that dark iron stands out before it.
+3. **What carries the light.** The heat stays visible only where the iron was split: a small red glow in the fork, then blue, purple, brown and straw. Filed edges draw every arm as a bright line, and each work has its own warm lamp.
+4. **From every side.** It is open work: bright branching lines from the door, the works from the front, twists and collars from behind.
+5. **The room round it.** The Muse stands free in the middle on one broad block of iron. The folded dome, the hot seam and the spot where all holes open at once stay.
 
-## What follows from it
+It must look forged, never grown: square section, hammer blows, collars, rivets, plain stretches between the twists.
 
-- **Metal and ground.** Forge scale, blue-black, worn to bare grey iron on edges and rivet heads. Temper colours only near heat: blue next to the seam, then purple, brown, straw, then plain iron. The floor is the light part: beaten iron plates, grey and worn bright, riveted flush, running along the four walls and mitred at the corners.
-- **Light.** Cool, from steel slots in the floor along the four walls, grazing up over the laps. Warm, from two hearths under the two seams. In the middle hangs a clapper as a smith would make it: twelve bars untwisted into a basket, with an ember lamp inside.
-- **Rest.** The middle of each wall is quiet: large plates, only hammer and scale. Richness gathers at the seams, at the laps and in the crown.
-- **Stands.** Three kinds, never two alike side by side: a folded sheet with a riveted seam, a pile of flat pieces forged into one (the way the pillar of Delhi was built up) with its thin brown skin, and a square bar twisted while hot.
-- **Two stands without a work** (10 and 11): on 10 the room itself in the hand, a small folded bell; on 11 a rivet cut open between its two sheets, and beside it a bar with its layers. They are parts of the room, not works, and give way when a work comes.
-- **Not here:** no candles on the floor (bidri, bronze), no stars, no pattern of flowers, no lantern of pierced sheet.
+| Group | Bearing in the room | Work of the bar | Stands |
+|---|---|---|---|
+| Work and house | 0 | twisted | 2, 6, 7, 10 |
+| Arms | 90 | plain and strong | 3, 4, 8 |
+| Light, sound and lock | 270 | leaf and scroll | 5, 9, 11 |
+
+From the marked spot, 3 m from the middle, no hole of the wall is hidden by a group: the lowest hole stands 11.6 degrees above the eye, the top of a group at most 11.1 degrees.
+
+`bars.py` holds the bars, `layout.py` and `shapes.py` the bell.
