@@ -401,8 +401,9 @@ def lamps():
         H.light("channel", "AREA", p + [0, .020, 0], 62, cool, size=(s[-1] / n * .9, .09), to=p + o * .42 + [0, 3.4, 0], spread=132)
     for k in range(4):
         a = k * TAU / 4
-        # each blade passes the middle on the same hand, so the four turn round the fountain like a wheel
-        s, d = H.at(a, 9.3), H.at(a + .215, 1.0) - np.array(C)
+        # each blade passes the middle on the same hand, so the four turn round the fountain like a wheel;
+        # the first is turned a little more, or it would fall full on stand 7
+        s, d = H.at(a, 9.3), H.at(a + (.215 if k else .31), 1.0) - np.array(C)
         H.light("moon", "AREA", s + d * 6.3 + [0, 13.4, 0], 5200, moon, size=(.40, .55), to=s - d * 8.6 + [0, .1, 0], spread=52)
     for k in range(4):
         H.light("ball", "SPOT", H.at(k * TAU / 4 + .5, 3.4, 13.2), 520, (.90, .95, 1.0), size=.10, to=(C[0], BALL, C[2]), wide=34, blend=.7)
