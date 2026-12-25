@@ -153,10 +153,10 @@ class Lay:
         grain = mix(GOLD * (.92 + .08 * self.tag)[..., None], OLD, dirt)
         colour = ground + (grain - ground) * self.on[..., None]
         blow = hammered(self.hh, self.w, self.px, seed, self.wrap)
-        r = (.265 + .004 * a + .02 * dent - .025 * np.clip(shine, 0, 1) + .12 * seam) * (1 - self.on) + (.24 + .14 * dirt + .01 * b) * self.on
+        r = (.265 + .004 * a + .02 * dent - .025 * np.clip(shine, 0, 1) + .03 * seam) * (1 - self.on) + (.24 + .14 * dirt + .01 * b) * self.on
         h = self.h - (dent * depth + .0011 * smooth(.05, .5, near)) * (1 - self.on)
         h = h + blow * (1 - .70 * np.clip(shine, 0, 1)) * (1 - self.on)
-        return colour, np.clip(r, .18, .85), 1 - .8 * seam, slope(h, self.px, False), 1 - .7 * np.maximum(dirt * self.on, seam)
+        return colour, np.clip(r, .18, .85), np.ones_like(self.h), slope(h, self.px, False), 1 - .7 * np.maximum(dirt * self.on, seam)
 
 
 def punched(hh, w, px, pitch, seed):
@@ -173,7 +173,7 @@ def punched(hh, w, px, pitch, seed):
     return np.tile(t, (hh // n + 1, w // n + 1))[:hh, :w]
 
 
-def hammered(hh, w, px, seed, wrap=(True, False), step=.112, bow=1.9, lean=2.4):
+def hammered(hh, w, px, seed, wrap=(True, False), step=.112, bow=1.9, lean=3.1):
     k = max(1, int(round(.009 / px)))
     n, m = max(8, hh // k), max(8, w // k)
     H, W = hh * px, w * px
@@ -183,7 +183,7 @@ def hammered(hh, w, px, seed, wrap=(True, False), step=.112, bow=1.9, lean=2.4):
     g = np.stack(np.meshgrid(np.arange(rows), np.arange(cols), indexing="ij"), -1).reshape(-1, 2).astype(float)
     g[:, 1] += .5 * (g[:, 0] % 2)
     g = (g + .5 + rng.uniform(-.44, .44, g.shape)) / [rows, cols] % 1 * [H, W]
-    t = np.radians(np.clip(rng.normal(lean, .7, len(g)), 1.0, 3.8))
+    t = np.radians(np.clip(rng.normal(lean, .6, len(g)), 1.5, 4.0))
     f = rng.uniform(0, 2 * math.pi, len(g))
     tilt = np.tan(t)[:, None] * np.stack([np.sin(f), np.cos(f)], 1)
     base = rng.uniform(-.0006, .0006, len(g))

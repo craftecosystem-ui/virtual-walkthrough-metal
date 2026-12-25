@@ -261,7 +261,7 @@ def lights():
         a = float(F.angle(np.array((k + .5) * STEP)))
         f = float(F.factor(a))
         p = H.at(a, 9.90, .035)
-        H.light("wash", "AREA", p, 125 if k % 2 else 140, (1, .94, .84), size=(1.5, .26), to=H.at(a, 9.3 * f, 7.8), spread=64)
+        H.light("wash", "AREA", p, 96 if k % 2 else 108, (1, .94, .84), size=(1.5, .26), to=H.at(a, 9.3 * f, 7.8), spread=56)
         if k % 2:
             s, _n = place(k, 0.0, LOW + .16, -DEEP + .085, REF, V0)
             e, _n = place(k, 0.0, LOW + 2.6, -DEEP * .55, REF, V0)
