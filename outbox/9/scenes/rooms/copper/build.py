@@ -133,11 +133,15 @@ def bands():
             H.light("band", "AREA", H.at(a, r, y), power, (.72, .92, 1.0), size=(w, h), to=H.at(a, r + way, y), spread=180, seen=True)
 
 
+# the stands, their lamps and the light picture were made for these sizes and stay as they are, whatever work stands there now
+MADE_FOR = {1: dict(height=.4919, width=.2774, depth=.1589), 4: dict(height=.15, width=.2381, depth=.2334)}
+
+
 def stands():
     tops = {}
     for s in F.stands:
         spot = int(s["id"].split("-")[-1])
-        w = WORKS["copper"].get(spot)
+        w = MADE_FOR.get(spot) or WORKS["copper"].get(spot)
         h = .80 if spot == 1 else high(w) if w else 1.05
         R = .40 if spot == 1 else min(.43, max(.205, .5 * math.hypot(w["width"], w["depth"]) * 1.08 + .05)) if w else .26
         to = math.atan2(s["x"] - C[0], -(s["z"] - C[2])) if spot > 1 else 0
@@ -172,8 +176,4 @@ if __name__ == "__main__":
     middle = [("rail", .008), ("channel", .008), ("wall", .012), ("low", .012), ("cap", .012), ("floor", .002), ("stands", .004), ("steps", .005), ("first", .005), ("lip", .005), ("outer", .02), ("bowls", .008), ("cups", .008), ("dais", .004), ("arms", .004), ("wires", .004)]
     dense = [("rail-panel", 18), ("rail", 18), ("channel", 12), ("floor", 40), ("stands", 40), ("dais", 40), ("wall", 21), ("low", 21), ("cap", 16), ("steps", 24), ("first", 24), ("arms", 24), ("bowls", 26), ("cups", 26), ("outer", 7), ("wires", 4)]
     shown = works(F, tops)
-    for w in shown:
-        if w["spot"] == 1:
-            w["scale"] = round(.50 / w["size"][1], 4)
-            w["size"] = [round(v * w["scale"], 4) for v in w["size"]]
     H.finish(shown, dict(tops=tops), near, far, dense, skip=("channel", "cups", "wires", "arms"), export=True, middle=middle)

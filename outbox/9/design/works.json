@@ -24,65 +24,65 @@
  },
  "totals": {
   "far": {
-   "works": 121,
-   "triangles": 376531,
-   "bytes": 24331560,
-   "pictureMemoryMB": 363
+   "works": 120,
+   "triangles": 374131,
+   "bytes": 24190840,
+   "pictureMemoryMB": 360
   },
   "near": {
-   "works": 121,
-   "triangles": 4332529,
-   "bytes": 263934780,
-   "pictureMemoryMB": 5778
+   "works": 120,
+   "triangles": 4298529,
+   "bytes": 262626692,
+   "pictureMemoryMB": 5730
   },
   "full": {
-   "works": 121,
-   "triangles": 32927112,
-   "bytes": 978662300,
-   "pictureMemoryMB": 20727
+   "works": 120,
+   "triangles": 32477112,
+   "bytes": 973473656,
+   "pictureMemoryMB": 20628
   }
  },
  "works": [
   {
-   "id": "00263509",
-   "model": "002635095eb14f929d74333806ab47d2",
-   "title": "Krishna as a child, dancing",
-   "titleAsGiven": "Krishna, MUEC",
+   "id": "88b3bd9c",
+   "model": "88b3bd9c38cc474e8738916f237e4d96",
+   "title": "Tinned copper basin",
+   "titleAsGiven": "Becken",
    "room": "copper",
    "spot": 1,
    "where": "middle",
-   "height": 0.4919,
-   "width": 0.2774,
-   "depth": 0.1589,
-   "sizeAsStated": "50 x 31 x 15 cm",
-   "sizeFrom": "the file has its true size, checked against the museum's record",
-   "sacred": true,
+   "height": 0.15,
+   "width": 0.2381,
+   "depth": 0.2334,
+   "sizeAsStated": "height: 15cm; diameter: 24cm",
+   "sizeFrom": "scaled to the height given by the museum",
+   "sacred": false,
    "weapon": false,
    "rest": "stands by itself",
    "below": 0,
-   "licence": "CC BY 4.0",
-   "licenceLink": "http://creativecommons.org/licenses/by/4.0/",
-   "licenceRead": "on the model's own record",
-   "author": "Giravolt",
-   "holder": "Museu Etnològic i de Cultures del Món, Barcelona (loan of the Folch collection)",
-   "number": "MEB CF 4668",
-   "link": "https://sketchfab.com/3d-models/002635095eb14f929d74333806ab47d2",
-   "record": "https://cataleg.museuetnologic.bcn.cat/fitxa/comodats_meb/H499225/?lang=en",
-   "date": "12th to 14th century",
-   "place": "Tamil Nadu, India",
-   "material": "copper, as the museum's catalogue states it; the model's page says bronze",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "in the account's list, own record follows with the download",
+   "author": "Museum für Kunst und Gewerbe Hamburg",
+   "holder": "Museum für Kunst und Gewerbe Hamburg",
+   "number": "1873.192",
+   "link": "https://sketchfab.com/3d-models/88b3bd9c38cc474e8738916f237e4d96",
+   "record": "https://sammlungonline.mkg-hamburg.de/de/object/Becken/1873.192/dc00118861",
+   "date": "1800 to 1805 in the museum's catalogue; 1600 to 1750 on the model's page",
+   "place": "Iran",
+   "material": "copper, tinned, engraved, with niello",
    "unknown": [],
    "note": null,
-   "faults": "none seen; hollow foot is open and right",
-   "mark": 5,
-   "source": "models/sketchfab/002635095eb14f929d74333806ab47d2.gltf.zip",
+   "faults": null,
+   "mark": null,
+   "source": "models/sketchfab/88b3bd9c38cc474e8738916f237e4d96.gltf.zip",
    "onDisk": true,
-   "sourceTriangles": 450000,
+   "sourceTriangles": 999974,
    "files": {
     "far": {
-     "file": "web/pieces/00263509.far.glb",
+     "file": "web/pieces/88b3bd9c.far.glb",
      "triangles": 2400,
-     "bytes": 140720,
+     "bytes": 144284,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -95,12 +95,12 @@
        "512x512"
       ]
      },
-     "movedMm": 1.86
+     "movedMm": 1.97
     },
     "near": {
-     "file": "web/pieces/00263509.glb",
-     "triangles": 34000,
-     "bytes": 1308088,
+     "file": "web/pieces/88b3bd9c.glb",
+     "triangles": 44766,
+     "bytes": 3312200,
      "pictureMemoryMB": 48,
      "pictures": {
       "colour": [
@@ -113,33 +113,31 @@
        "2048x2048"
       ]
      },
-     "movedMm": 0.83
+     "movedMm": 2.84
     },
     "full": {
-     "file": "web/pieces/00263509.full.glb",
-     "triangles": 450000,
-     "bytes": 5188644,
-     "pictureMemoryMB": 99,
+     "file": "web/pieces/88b3bd9c.full.glb",
+     "triangles": 999974,
+     "bytes": 19695092,
+     "pictureMemoryMB": 192,
      "pictures": {
       "colour": [
        "4096x4096"
       ],
       "shade, roughness, metalness": [
-       "1640x1640"
+       "2048x2048"
+      ],
+      "relief": [
+       "4096x4096"
       ]
      },
      "movedMm": null
     }
    },
    "made": {
-    "turn": [
-     [
-      "y",
-      119
-     ]
-    ],
-    "scale": 1,
-    "estimated": "metalness and roughness are our estimate from the photograph; the photograph made 1.45 times as bright",
+    "turn": [],
+    "scale": 0.07327296060352698,
+    "estimated": null,
     "normals": "the source's own",
     "notes": []
    }
@@ -335,105 +333,6 @@
     "turn": [],
     "scale": 0.05991,
     "estimated": "metalness and roughness are our estimate from the photograph; the photograph made 1.7 times as bright",
-    "normals": "the source's own",
-    "notes": []
-   }
-  },
-  {
-   "id": "88b3bd9c",
-   "model": "88b3bd9c38cc474e8738916f237e4d96",
-   "title": "Tinned copper basin",
-   "titleAsGiven": "Becken",
-   "room": "copper",
-   "spot": 4,
-   "where": "around",
-   "height": 0.15,
-   "width": 0.2381,
-   "depth": 0.2334,
-   "sizeAsStated": "height: 15cm; diameter: 24cm",
-   "sizeFrom": "scaled to the height given by the museum",
-   "sacred": false,
-   "weapon": false,
-   "rest": "stands by itself",
-   "below": 0,
-   "licence": "CC0 1.0",
-   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "in the account's list, own record follows with the download",
-   "author": "Museum für Kunst und Gewerbe Hamburg",
-   "holder": "Museum für Kunst und Gewerbe Hamburg",
-   "number": "1873.192",
-   "link": "https://sketchfab.com/3d-models/88b3bd9c38cc474e8738916f237e4d96",
-   "record": "https://sammlungonline.mkg-hamburg.de/de/object/Becken/1873.192/dc00118861",
-   "date": "1800 to 1805 in the museum's catalogue; 1600 to 1750 on the model's page",
-   "place": "Iran",
-   "material": "copper, tinned, engraved, with niello",
-   "unknown": [],
-   "note": null,
-   "faults": null,
-   "mark": null,
-   "source": "models/sketchfab/88b3bd9c38cc474e8738916f237e4d96.gltf.zip",
-   "onDisk": true,
-   "sourceTriangles": 999974,
-   "files": {
-    "far": {
-     "file": "web/pieces/88b3bd9c.far.glb",
-     "triangles": 2400,
-     "bytes": 144284,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 1.97
-    },
-    "near": {
-     "file": "web/pieces/88b3bd9c.glb",
-     "triangles": 44766,
-     "bytes": 3312200,
-     "pictureMemoryMB": 48,
-     "pictures": {
-      "colour": [
-       "2048x2048"
-      ],
-      "shade, roughness, metalness": [
-       "1024x1024"
-      ],
-      "relief": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": 2.84
-    },
-    "full": {
-     "file": "web/pieces/88b3bd9c.full.glb",
-     "triangles": 999974,
-     "bytes": 19695092,
-     "pictureMemoryMB": 192,
-     "pictures": {
-      "colour": [
-       "4096x4096"
-      ],
-      "shade, roughness, metalness": [
-       "2048x2048"
-      ],
-      "relief": [
-       "4096x4096"
-      ]
-     },
-     "movedMm": null
-    }
-   },
-   "made": {
-    "turn": [],
-    "scale": 0.07327296060352698,
-    "estimated": null,
     "normals": "the source's own",
     "notes": []
    }
