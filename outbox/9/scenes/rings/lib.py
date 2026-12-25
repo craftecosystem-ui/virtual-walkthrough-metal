@@ -191,7 +191,7 @@ def shut(o, n=5):
     return np.concatenate([o, o[-1] + (o[0] - o[-1]) * np.linspace(0, 1, n + 1)[1:-1, None]])
 
 
-def bowl(line, o, deep, rows=9, front=0.0):
+def bowl(line, o, deep, rows=9, front=0.0, tame=0.0):
     """A hollow behind an opening, deepest in the middle, as a beaten shell."""
     o = np.asarray(o, float)
     c = np.array([o[:, 0].mean(), o[:, 1].min() + .42 * np.ptp(o[:, 1])])
@@ -202,6 +202,8 @@ def bowl(line, o, deep, rows=9, front=0.0):
     P = line.put(U, Y, np.repeat(z[:, None], len(o), 1))
     step = np.linalg.norm(np.diff(P, axis=0), axis=-1)
     left = np.concatenate([np.cumsum(step[::-1], 0)[::-1], np.zeros((1, len(o)))])
+    flat_ = np.hypot(U - c[0], Y - c[1])
+    left = left * (1 - tame) + flat_ * tame
     out = o - c
     T = out[None] / np.maximum(np.linalg.norm(out, axis=1), 1e-6)[None, :, None] * left[..., None] * .94
     return smooth_grid(P, T, line.put(c[0], c[1], np.array(2.5)))

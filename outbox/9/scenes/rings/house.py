@@ -30,7 +30,7 @@ class House(Ring):
     def niche(self, line, o, vessel=None):
         """A shallow niche with a beaded edge, a beaten shell behind it and a lamp; in the halls a vessel beside the lamp."""
         self.add("mould", frame(line, o, [(-.004, -.02), (-.004, .030), (.022, .044), (.050, .030), (.050, -.02)]), "small frame", .5)
-        self.add("shell", bowl(line, o, .25, 4), "small shell", .7)
+        self.add("shell", bowl(line, o, .25, 4, tame=-.25), "small shell", .7)
         x, y = o[:, 0].mean(), o[:, 1].min()
         self.on(line, x - (.13 if vessel is not None else 0), y + .02, -.05, .95)
         if vessel is not None:
@@ -60,9 +60,9 @@ class House(Ring):
             n = len(wedge)
             g = np.linspace(0, TAU, n, endpoint=False) + rng.uniform(-.30, .30, n)
             x = np.array([-.5, -.40, -.05, .36, .5])
-            R = np.array(wedge)[None] * (1 + rng.uniform(-.13, .13, (5, n))) * np.linspace(1.12, .84, 5)[:, None]
-            R[0] *= .74
-            R[-1] *= .66
+            R = np.array(wedge)[None] * (1 + rng.uniform(-.10, .10, (5, n))) * np.linspace(1.12, .84, 5)[:, None]
+            R[0] *= .84
+            R[-1] *= .78
             shapes.append((g, x, R))
         spots = []
         for layer, count in ((0, 28), (1, 20), (2, 10)):
@@ -76,7 +76,7 @@ class House(Ring):
                 spots.append((*best[1], layer))
         for i, (x, d, layer) in enumerate(spots):
             g, a, R = shapes[rng.integers(4)]
-            r = rng.uniform(.028, .058)
+            r = rng.uniform(.040, .062)
             long = r * rng.uniform(2.0, 4.2)
             turn, lean = rng.uniform(0, math.pi), rng.normal(0, .26)
             crown = .055 * math.sqrt(max(0, 1 - (x / (w / 2)) ** 2))
@@ -92,8 +92,11 @@ class House(Ring):
             Q = np.array([x, y, d]) + (a * long)[:, None, None] * ax + RR[..., None] * (np.cos(gg)[None, :, None] * side + np.sin(gg)[None, :, None] * up)
             Q[..., 2] = np.maximum(Q[..., 2], -.335)
             P = line.put(c + Q[..., 0], Q[..., 1], Q[..., 2])
-            round_ = TAU * r
-            T = np.stack([np.repeat((a * long * COAL / round_)[:, None], n + 1, 1) + i * .173, np.repeat(gg[None] / TAU * COAL, len(a), 0)], -1)
+            ringed_ = np.r_[0, np.cumsum(np.hypot(*np.diff(np.stack([RR[1:4].mean(0) * np.cos(gg), RR[1:4].mean(0) * np.sin(gg)]), axis=1)))]
+            round_ = ringed_[-1]  # once round, in metres; the picture turns with the lump, its ash on the upper side
+            turn_ = ringed_ / round_
+            turn_ = turn_ + .25 - np.interp(TAU / 4, gg, turn_) if gg[0] <= TAU / 4 else turn_
+            T = np.stack([np.repeat((a * long * COAL / round_)[:, None], n + 1, 1) + i * .173, np.repeat(turn_[None] * COAL, len(a), 0)], -1)
             L = np.stack([np.repeat((a * long)[:, None], n + 1, 1), np.repeat(gg[None] * r, len(a), 0)], -1)
             p, t, l, f = P.reshape(-1, 3), T.reshape(-1, 2), L.reshape(-1, 2), []
             for j in range(len(a) - 1):
@@ -253,7 +256,7 @@ class House(Ring):
         q = np.array([(R, 0), (R + .012, .012), (R * .985, .05), (R * .93, .32 * R), (R * .74, .60 * R), (R * .42, .80 * R), (.03, .87 * R)])
         self.add("pot", turned(q, 15, (p[0], y, p[1]), size=R * .8), "hung bowls", .5)
         q = np.array([(.028, .85 * R), (R * .41, .785 * R), (R * .725, .585 * R), (R * .91, .31 * R), (R * .965, .05), (R, 0)])
-        self.add("pot", turned(q, 15, (p[0], y, p[1]), size=R * .8), "hung bowls, inside", .5)
+        self.add("pot", turned(q, 15, (p[0], y, p[1]), size=R * .62), "hung bowls, inside", .5)
         q = np.array([(.012, .84 * R), (.012, float(vault(r)) - y + .02)])
         self.add("bronze", turned(q, 5, (p[0], y, p[1])), "hangers", .3)
         if lamp:

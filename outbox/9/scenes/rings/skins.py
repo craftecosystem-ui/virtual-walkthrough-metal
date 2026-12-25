@@ -109,7 +109,7 @@ def limed(C, pale, seed):
     top = np.exp(np.stack(where) * 2.2)
     top /= top.sum(0)
     marks = sum(t * strokes(big.shape, C.px, .11, .0017, g, seed + k) for k, (t, g) in enumerate(zip(top, (.32, -.55, 1.15))))
-    base = V(.545, .445, .315) if pale else V(.500, .325, .135)
+    base = V(.545, .445, .315) if pale else V(.505, .333, .155)
     c = base * (1 + .068 * big + .030 * mid + .026 * marks + .035 * grain)[..., None]
     c = c * (1 + warm[..., None] * V(.010, 0, -.022))
     crack = hairs(C, 4, seed + 9)
