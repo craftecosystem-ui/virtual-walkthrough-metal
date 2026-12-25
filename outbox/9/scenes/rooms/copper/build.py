@@ -5,8 +5,8 @@ import numpy as np
 
 from form import WORKS
 from hall import Hall
-from parts import TAU, arm, bead, cup, curve, faces, high, rail, soft, stand, top, tube, turned, works
-from skins import CAP, COURSE, END, MIDDLE, paint
+from parts import TAU, arm, ball, bead, cup, curve, faces, high, loft, rail, soft, stand, top, tube, turned, works
+from skins import BODY, CAP, COURSE, END, INNER, MIDDLE, ROUND, outline, paint
 from solid import normals
 
 H = Hall("copper", cap=6.5, cuts=(0, 90, 180, 270), n=192)
@@ -133,26 +133,60 @@ def bands():
             H.light("band", "AREA", H.at(a, r, y), power, (.72, .92, 1.0), size=(w, h), to=H.at(a, r + way, y), spread=180, seen=True)
 
 
-# the stands, their lamps and the light picture were made for these sizes and stay as they are, whatever work stands there now
-MADE_FOR = {1: dict(height=.4919, width=.2774, depth=.1589), 9: dict(height=1.46, width=.4257, depth=.5472)}
+VESSEL_AT = .42
+
+
+def making():
+    """The last step, made for the museum: a water vessel on its stake, two thirds beaten bright, the rest as it came from the fire. It is no work of the collection."""
+    at, w = (C[0], 0, C[2]), VESSEL_AT
+    turned(q, "block", "wood", soft([(.455, .14), (.46, .20), (.455, w - .018), (.440, w)], .006), at, 48, scale=.45)
+    for y in (.185, w - .060):
+        turned(q, "block", "iron", [(.4585, y - .014), (.4635, y - .012), (.4635, y + .012), (.4585, y + .014)], at, 48)
+    top(q, "block", "woodend", .441, w, at, n=48)
+    turned(q, "stake", "iron", curve([(.075, w), (.070, w + .012), (.046, w + .030), (.038, w + .110), (.044, w + .150), (.085, w + .178), (.128, w + .194), (.150, w + .214)], 4), at, 24)
+    low = (at[0], w + .200, at[2])
+    for skin, prof, n, inside in (("ring", BODY[:3], 48, False), ("vessel", BODY[2:], 112, False), ("standc", INNER, 64, True)):
+        loft(q, "vessel" if skin != "standc" else "hollow", skin, prof if skin == "standc" else outline(prof), low, None, 0, n, scale=ROUND if skin == "vessel" else None, inside=inside)
+    top(q, "hollow", "standc", float(INNER[0][0]) + .004, float(INNER[0][1]), low, n=64)
+    # the raising hammer lies across the block, on the side of both doors
+    a = math.radians(22.5)
+    out, side = np.array([math.sin(a), 0, -math.cos(a)]), np.array([math.cos(a), 0, math.sin(a)])
+    p = lambda u, v, y: np.array(at) + out * v + side * u + [0, y, 0]
+    u = np.linspace(-.235, .200, 13)
+    grip = np.stack([p(x, .315 + .02 * (x + .2), w + .0165 + .010 * (x + .235)) for x in u])
+    tube(q, "hammer", "wood", grip, np.interp(np.linspace(0, 1, 13), [0, .25, .7, 1], [.0165, .0150, .0125, .0120]), 10)
+    for x, k in ((grip[0], -1), (grip[-1], 1)):
+        ball(q, "hammer", "wood", x, .0163 if k < 0 else .0118, 10, 5, squash=(1, 1, 1))
+    head = np.array([p(.172, .325 + v, w + .0225) for v in (-.082, -.078, -.050, -.018, .018, .050, .074, .080)])
+    tube(q, "hammer", "steel", head, np.array([.006, .017, .019, .0215, .0215, .019, .0205, .0185]), 14)
+    for x, r_ in ((head[0], .006), (head[-1], .0185)):
+        ball(q, "hammer", "steel", x, r_, 14, 5, squash=(1, 1, 1))
+    for world in (112.5, 292.5):
+        p_ = H.at(math.radians(world) - H.az, 1.10, .14)
+        turned(q, "bowls", "ring", curve([(.03, 0), (.075, .015), (.10, .05), (.094, .052), (.07, .020), (0, .014)], 3), p_, 24)
+        top(q, "bowls", "lampglow", .062, .022, p_, n=16)
+        H.light("making", "SPOT", p_ + [0, .08, 0], 60, (1, .92, .82), size=.09, to=(C[0], w + .200 + .36, C[2]), wide=62, blend=.8)
+    H.light("sheet", "SPOT", (C[0], 4.95, C[2]), 240, (1, .90, .78), size=.10, to=(C[0], 1.2, C[2]), wide=20, blend=.8)
 
 
 def stands():
     tops = {}
     for s in F.stands:
         spot = int(s["id"].split("-")[-1])
-        w = MADE_FOR.get(spot) or WORKS["copper"].get(spot)
-        h = .80 if spot == 1 else high(w) if w else 1.05
-        R = .40 if spot == 1 else min(.43, max(.205, .5 * math.hypot(w["width"], w["depth"]) * 1.08 + .05)) if w else .26
-        to = math.atan2(s["x"] - C[0], -(s["z"] - C[2])) if spot > 1 else 0
-        stand(q, s["x"], s["z"], R, h, spot % 3, None, (), to, "stand", "ring", "stand", 48, y0=.14 if spot == 1 else 0)
-        tops[spot] = h + (.14 if spot == 1 else 0)
-        if spot > 1 and w and w["height"] < .7:
+        if spot == 1:
+            continue
+        w = WORKS["copper"].get(spot)
+        h = high(w) if w else 1.05
+        R = min(.43, max(.205, .5 * math.hypot(w["width"], w["depth"]) * 1.08 + .05)) if w else .26
+        to = math.atan2(s["x"] - C[0], -(s["z"] - C[2]))
+        stand(q, s["x"], s["z"], R, h, spot % 3, None, (), to, "stand", "ring", "stand", 48)
+        tops[spot] = h
+        if w and w["height"] < .7:
             lean, fore, side = to + math.pi + (.95 if spot % 2 else -.95), .16, R * .80
             reach = fore * math.cos(.95) + math.sqrt(side ** 2 - (fore * math.sin(.95)) ** 2)
             p = arm(q, (s["x"] - fore * math.sin(to), h, s["z"] + fore * math.cos(to)), reach, lean, w["height"] + .30, "ring", "lampglow")
             H.light("work", "SPOT", p, 13 * (w["height"] + .30) ** 2 / .20, (1, .90, .78), size=.022, to=(s["x"], h + w["height"] * .45, s["z"]), wide=84, blend=.7)
-        if w and (spot == 1 or w["height"] >= .7):
+        if w and w["height"] >= .7:
             at, aim = (C[0], 4.95, C[2]), (s["x"], tops[spot] + w["height"] * .5, s["z"])
             d = math.dist(at, aim)
             H.light("sheet", "SPOT", at, 32 * d * d, (1, .90, .78), size=.10, to=aim, wide=math.degrees(2 * math.atan((.35 + w["height"] * .5) / d)), blend=.8)
@@ -170,10 +204,11 @@ if __name__ == "__main__":
     foot()
     steps()
     bands()
+    making()
     tops = stands()
-    near = [("rail", .003), ("channel", .004), ("wall", .003), ("low", .003), ("cap", .003), ("floor", .002), ("stands", .0016), ("steps", .002), ("first", .002), ("lid", .002), ("arms", .0016), ("wires", .002), ("lip", .003), ("outer", .02), ("bowls", .0035), ("cups", .003), ("dais", .002)]
-    far = [("rail", .012), ("wall", .05), ("low", .05), ("cap", .05), ("outer", .03), ("stands", .010), ("steps", .012), ("first", .01), ("lid", .01), ("lip", .01), ("bowls", .012), ("dais", .01)]
-    middle = [("rail", .008), ("channel", .008), ("wall", .012), ("low", .012), ("cap", .012), ("floor", .002), ("stands", .004), ("steps", .005), ("first", .005), ("lip", .005), ("outer", .02), ("bowls", .008), ("cups", .008), ("dais", .004), ("arms", .004), ("wires", .004)]
-    dense = [("rail-panel", 18), ("rail", 18), ("channel", 12), ("floor", 40), ("stands", 40), ("dais", 40), ("wall", 21), ("low", 21), ("cap", 16), ("steps", 24), ("first", 24), ("arms", 24), ("bowls", 26), ("cups", 26), ("outer", 7), ("wires", 4)]
+    near = [("vessel", .0009), ("hollow", .003), ("block", .002), ("stake", .0015), ("hammer", .0007), ("rail", .003), ("channel", .004), ("wall", .003), ("low", .003), ("cap", .003), ("floor", .002), ("stands", .0016), ("steps", .002), ("first", .002), ("lid", .002), ("arms", .0016), ("wires", .002), ("lip", .003), ("outer", .02), ("bowls", .0035), ("cups", .003), ("dais", .002)]
+    far = [("vessel", .006), ("hollow", .02), ("block", .01), ("stake", .008), ("rail", .012), ("wall", .05), ("low", .05), ("cap", .05), ("outer", .03), ("stands", .010), ("steps", .012), ("first", .01), ("lid", .01), ("lip", .01), ("bowls", .012), ("dais", .01)]
+    middle = [("vessel", .003), ("hollow", .008), ("block", .005), ("stake", .004), ("hammer", .003), ("rail", .008), ("channel", .008), ("wall", .012), ("low", .012), ("cap", .012), ("floor", .002), ("stands", .004), ("steps", .005), ("first", .005), ("lip", .005), ("outer", .02), ("bowls", .008), ("cups", .008), ("dais", .004), ("arms", .004), ("wires", .004)]
+    dense = [("vessel", 60), ("block", 50), ("stake", 40), ("hammer", 50), ("hollow", 24), ("rail-panel", 18), ("rail", 18), ("channel", 12), ("floor", 40), ("stands", 40), ("dais", 40), ("wall", 21), ("low", 21), ("cap", 16), ("steps", 24), ("first", 24), ("arms", 24), ("bowls", 26), ("cups", 26), ("outer", 7), ("wires", 4)]
     shown = works(F, tops)
-    H.finish(shown, dict(tops=tops), near, far, dense, skip=("channel", "cups", "wires", "arms"), export=True, middle=middle)
+    H.finish(shown, dict(tops=tops), near, far, dense, skip=("channel", "cups", "wires", "arms", "hammer"), export=True, middle=middle)

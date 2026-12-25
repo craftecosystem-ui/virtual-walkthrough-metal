@@ -44,107 +44,6 @@
  },
  "works": [
   {
-   "id": "4393d15c",
-   "model": "4393d15c3ae94fde890cf9a9cff77bcf",
-   "title": "Percolator",
-   "titleAsGiven": null,
-   "room": "copper",
-   "spot": 1,
-   "where": "middle",
-   "height": 1.46,
-   "width": 0.4257,
-   "depth": 0.5472,
-   "sizeAsStated": "height 146 cm",
-   "sizeFrom": "scaled to the height given in the text",
-   "sacred": false,
-   "weapon": false,
-   "rest": "stands by itself",
-   "below": 0,
-   "licence": "CC0 1.0",
-   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "in the account's list, own record follows with the download",
-   "author": "Virtual Museums of Małopolska",
-   "holder": "Pharmacy Museum, Jagiellonian University Medical College in Kraków",
-   "number": "KGZ 3896",
-   "link": "https://sketchfab.com/3d-models/4393d15c3ae94fde890cf9a9cff77bcf",
-   "record": "https://muzea.malopolska.pl/en/objects-list/565",
-   "date": "19th century",
-   "place": null,
-   "material": "copper",
-   "unknown": [
-    "place"
-   ],
-   "note": null,
-   "faults": null,
-   "mark": null,
-   "source": "models/sketchfab/4393d15c3ae94fde890cf9a9cff77bcf.gltf.zip",
-   "onDisk": true,
-   "sourceTriangles": 59072,
-   "files": {
-    "far": {
-     "file": "web/pieces/4393d15c.far.glb",
-     "triangles": 2400,
-     "bytes": 158084,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 2.85
-    },
-    "near": {
-     "file": "web/pieces/4393d15c.glb",
-     "triangles": 34000,
-     "bytes": 1354440,
-     "pictureMemoryMB": 48,
-     "pictures": {
-      "colour": [
-       "2048x2048"
-      ],
-      "shade, roughness, metalness": [
-       "1024x1024"
-      ],
-      "relief": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": 0.36
-    },
-    "full": {
-     "file": "web/pieces/4393d15c.full.glb",
-     "triangles": 59072,
-     "bytes": 3537976,
-     "pictureMemoryMB": 177.7,
-     "pictures": {
-      "colour": [
-       "4096x4096"
-      ],
-      "shade, roughness, metalness": [
-       "1172x1172"
-      ],
-      "relief": [
-       "4096x4096"
-      ]
-     },
-     "movedMm": null
-    }
-   },
-   "made": {
-    "turn": [],
-    "scale": 0.0009466850130791008,
-    "estimated": "metalness and roughness are our estimate from the photograph; the photograph made 5 times as bright",
-    "normals": "the source's own",
-    "notes": []
-   }
-  },
-  {
    "id": "55a10e60",
    "model": "55a10e6015af4447a66f34b272d4bf1a",
    "title": "Jagiellonian Globe",
@@ -834,6 +733,107 @@
     ],
     "scale": 0.4144110010517294,
     "estimated": null,
+    "normals": "the source's own",
+    "notes": []
+   }
+  },
+  {
+   "id": "4393d15c",
+   "model": "4393d15c3ae94fde890cf9a9cff77bcf",
+   "title": "Percolator",
+   "titleAsGiven": null,
+   "room": "copper",
+   "spot": 9,
+   "where": "around",
+   "height": 1.46,
+   "width": 0.4257,
+   "depth": 0.5472,
+   "sizeAsStated": "height 146 cm",
+   "sizeFrom": "scaled to the height given in the text",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "in the account's list, own record follows with the download",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Pharmacy Museum, Jagiellonian University Medical College in Kraków",
+   "number": "KGZ 3896",
+   "link": "https://sketchfab.com/3d-models/4393d15c3ae94fde890cf9a9cff77bcf",
+   "record": "https://muzea.malopolska.pl/en/objects-list/565",
+   "date": "19th century",
+   "place": null,
+   "material": "copper",
+   "unknown": [
+    "place"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": "models/sketchfab/4393d15c3ae94fde890cf9a9cff77bcf.gltf.zip",
+   "onDisk": true,
+   "sourceTriangles": 59072,
+   "files": {
+    "far": {
+     "file": "web/pieces/4393d15c.far.glb",
+     "triangles": 2400,
+     "bytes": 158084,
+     "pictureMemoryMB": 3,
+     "pictures": {
+      "colour": [
+       "512x512"
+      ],
+      "shade, roughness, metalness": [
+       "256x256"
+      ],
+      "relief": [
+       "512x512"
+      ]
+     },
+     "movedMm": 2.85
+    },
+    "near": {
+     "file": "web/pieces/4393d15c.glb",
+     "triangles": 34000,
+     "bytes": 1354440,
+     "pictureMemoryMB": 48,
+     "pictures": {
+      "colour": [
+       "2048x2048"
+      ],
+      "shade, roughness, metalness": [
+       "1024x1024"
+      ],
+      "relief": [
+       "2048x2048"
+      ]
+     },
+     "movedMm": 0.36
+    },
+    "full": {
+     "file": "web/pieces/4393d15c.full.glb",
+     "triangles": 59072,
+     "bytes": 3537976,
+     "pictureMemoryMB": 177.7,
+     "pictures": {
+      "colour": [
+       "4096x4096"
+      ],
+      "shade, roughness, metalness": [
+       "1172x1172"
+      ],
+      "relief": [
+       "4096x4096"
+      ]
+     },
+     "movedMm": null
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": 0.0009466850130791008,
+    "estimated": "metalness and roughness are our estimate from the photograph; the photograph made 5 times as bright",
     "normals": "the source's own",
     "notes": []
    }

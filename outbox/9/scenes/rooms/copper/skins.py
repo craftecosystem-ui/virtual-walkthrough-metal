@@ -22,6 +22,18 @@ QM = float(F.q(F.y_of_s(MIDDLE))) * F.ref
 ROSE, SALMON, BROWN, DARK, VIOLET, GREEN = V(.93, .70, .62), V(.955, .76, .69), V(.80, .56, .47), V(.24, .13, .095), V(.37, .185, .27), V(.135, .36, .285)
 
 
+# the vessel in the middle: outline from the foot to the rim, metres; ROUND is the radius at which one turn of its picture has true length
+BODY = np.array([(0, .006), (.10, .012), (.185, .030), (.27, .070), (.36, .148), (.425, .255), (.450, .370), (.437, .475), (.385, .565), (.300, .630), (.226, .664), (.192, .695), (.197, .735), (.232, .775), (.262, .797), (.270, .808)])
+INNER = [(.16, .60), (.176, .66), (.181, .695), (.187, .735), (.223, .778), (.255, .803), (.270, .808)]
+ROUND = .36
+BEATEN = .66
+
+
+def outline(points, fine=5):
+    from parts import curve
+    return curve([tuple(p) for p in points], fine)
+
+
 def dice(i, j, k):
     h = np.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453
     return (h - np.floor(h)).astype(np.float32)
@@ -228,6 +240,86 @@ def small(t):
     flat("copper", "trough", (1, .8, .6), t, glow=(3.0, 2.5, 2.0))
 
 
+def blows(a, s, r, S, R, pitch, last, seed):
+    """Clean rows of blows on the vessel up to the row `last`: slopes, how far each point lies from the middle of its blow, a number for each blow, and where the sheet is beaten."""
+    best = np.full(a.shape, -1, np.float32)
+    sa, sb, far, rand = (np.zeros(a.shape, np.float32) for _ in range(4))
+    i0 = np.floor(s / pitch)
+    for di in (-1, 0, 1):
+        i = i0 + di
+        rr = np.maximum(np.interp((i + .5) * pitch, S, R), .05)
+        n = np.round(TAU * rr / pitch * 1.04)
+        x = a / TAU * n - .5 * (i % 2)
+        for dj in (-1, 0, 1):
+            j = np.floor(x) + dj
+            m = np.mod(j, n)
+            dx = (x - j - .5 - (dice(i, m, seed + 1) - .5) * .20) / n * TAU * r
+            dy = s - (i + .5 + (dice(i, m, seed + 2) - .5) * .18) * pitch
+            big = pitch * (.70 + .10 * dice(i, m, seed + 3))
+            d = np.hypot(dx, dy) / big
+            key = np.where((d < 1) & (i >= 0) & (i <= last), 1.5 - d * .9 + .5 * dice(i, m, seed + 4), -1)
+            on = key > best
+            k = .20 * (.8 + .4 * dice(i, m, seed + 5))
+            sa = np.where(on, dx / big * k + (dice(i, m, seed + 6) - .5) * .11, sa)
+            sb = np.where(on, dy / big * k + (dice(i, m, seed + 7) - .5) * .11, sb)
+            far, rand, best = np.where(on, d, far), np.where(on, dice(i, m, seed + 8), rand), np.maximum(best, key)
+    return sa, sb, far, rand, best > 0
+
+
+def vessel(t, w=4096, pitch=.040):
+    p = outline(BODY[2:])
+    S = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
+    px = TAU * ROUND / w
+    h = int(round(S[-1] / px))
+    s, a = np.meshgrid((np.arange(h) + .5) * S[-1] / h, (np.arange(w) + .5) / w * TAU, indexing="ij")
+    r = np.interp(s, S, p[:, 0]).astype(np.float32)
+    last = math.floor(S[np.argmax(p[:, 1] > BEATEN * BODY[-1, 1])] / pitch) - 1
+    sa, sb, far, rand, on = blows(a, s, r, S, p[:, 0], pitch, last, 210)
+    q = lambda long, short, b, seed: np.clip(wide(h, w, px, long, short, b, seed, wrap=True) * .22 + .5, 0, 1).astype(np.float32)
+    big, mid, fine = q(1.2, .06, 1.6, 221), q(.45, .02, 1.5, 222), q(.03, .002, .6, 223)
+    # fire on the sheet that has not been beaten yet: dull, dark scale, red oxide and salmon where the scale came off
+    fire = mix(V(.30, .105, .065), V(.050, .028, .030), smooth(.30, .72, big))
+    fire = mix(fire, V(.16, .055, .085), smooth(.50, .85, mid) * .6)
+    fire = mix(fire, V(.40, .085, .035), smooth(.48, .16, .5 * mid + .5 * big) * .7)
+    fire = fire * (.86 + .28 * fine)[..., None]
+    bright = mix(V(.955, .640, .520), V(.93, .56, .43), rand)
+    bright = mix(bright, V(.42, .17, .11), smooth(.88, 1.0, far) * .55)
+    c = mix(fire, bright, on * 1.0)
+    rough = np.where(on, .19 + .07 * rand + .10 * smooth(.88, 1.0, far) + .03 * fine, .50 + .16 * mid)
+    A = Area(w, h, px)
+    still = (1 - on)[..., None]
+    sl = np.stack([sa, sb], -1) * on[..., None] + wave(mid, px) * .0015 * still
+    save("copper", "vessel", c, rough, np.where(on, 1, .60 + .25 * smooth(.6, .3, big)), sl + A.slope("rub", TAU * ROUND / 4, .3), (TAU * ROUND, float(S[-1])), t)
+
+
+def wave(h, px):
+    return np.stack([(np.roll(h, -1, 1) - np.roll(h, 1, 1)) / (2 * px), np.gradient(h, px, axis=0)], -1)
+
+
+def wood(t):
+    w, h, px = 2048, 512, TAU * .45 / 2048
+    x, y = np.arange(w), np.arange(h)[:, None]
+    warp = wide(h, w, px, .8, .08, 1.2, 301, wrap=True) * 5
+    line = lambda long, short, seed: wide(1, w, px, long, short, .6, seed, wrap=True)[0]
+    at = lambda k: np.interp(np.mod(x + warp, w), x, k).astype(np.float32)
+    grain, crack = np.clip(at(line(.10, .004, 302)) * .22 + .5, 0, 1), smooth(1.75, 2.4, at(line(.20, .010, 303)))
+    m = np.clip(wide(h, w, px, .5, .05, 1.0, 304, wrap=True) * .22 + .5, 0, 1)
+    c = mix(mix(V(.105, .055, .030), V(.235, .140, .078), grain), V(.07, .040, .026), smooth(.45, .8, m) * .6)
+    c = mix(c, V(.010, .006, .004), crack * .9)
+    save("copper", "wood", c, .62 + .16 * grain, 0, wave(grain * .0006 - crack * .0025, px), (TAU * .45, h * px), t)
+    n, px = 1024, 1 / 1024
+    X, Y = np.meshgrid((np.arange(n) + .5) * px, (np.arange(n) + .5) * px)
+    X, Y = X - np.round(X), Y - np.round(Y)
+    warp = wide(n, n, px, .5, .06, 1.2, 305, wrap=True)
+    q, a = np.hypot(X, Y) + .006 * warp, np.arctan2(X, Y)
+    ringed = .5 + .5 * np.sin(TAU * q / .0115 + 1.2 * np.sin(q * 60))
+    split = sum(smooth(.006 * k, .001, np.abs(np.sin(a - b + .018 * warp)) * q) * (np.cos(a - b) > 0) * smooth(.06, .14, q) for b, k in ((.4, 1.0), (1.9, .6), (3.3, .8), (4.4, .5), (5.5, .9)))
+    split = np.clip(split, 0, 1)
+    m = np.clip(wide(n, n, px, .4, .02, 1.0, 306, wrap=True) * .22 + .5, 0, 1)
+    c = mix(mix(V(.15, .085, .048), V(.29, .180, .105), ringed * .7 + .3 * m), V(.06, .036, .024), smooth(.5, .85, m) * .6)
+    save("copper", "woodend", mix(c, V(.010, .006, .004), split * .9), .66 + .12 * m, 0, wave(ringed * .0005 + m * .002 - split * .003, px), (1, 1), t)
+
+
 def paint():
     t = {}
     wall(t, "low", QUARTER / 2, V0, QM, 31)
@@ -235,3 +327,6 @@ def paint():
     cap(t)
     floor(t)
     small(t)
+    vessel(t)
+    wood(t)
+    ring("copper", t, "steel", "iron", (.10, .085, .075), .3, 512, (.24, .48))
