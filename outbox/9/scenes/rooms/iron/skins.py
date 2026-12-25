@@ -283,7 +283,7 @@ def seam(t, z):
 
 
 def sheets(t, z):
-    """The tiled skins: strap, scale, worn, bar, film."""
+    """The tiled skins: strap, scale, worn, plate, bar, film."""
     def tile(name, n, size, fn):
         n //= z
         A = Area(n, n, size / n)
@@ -307,6 +307,12 @@ def sheets(t, z):
         return mix(V(.56, .555, .545), V(.205, .210, .222), old), .26 + .16 * old + .015 * dust, 1, .00012 * fine, A.slope("rub", .5, 1.3) + A.slope("beat", 1.0, .25)
 
     tile("worn", 1024, 1.0, worn)
+
+    def plate(A, big, mid, fine, dust):
+        old = np.clip(.45 + .22 * mid + .14 * fine, 0, 1)
+        return mix(V(.44, .45, .465), V(.235, .243, .258), old), .47 + .12 * old + .015 * dust, .9, .00012 * fine, A.slope("rub", .5, .8) + A.slope("beat", 1.0, .35)
+
+    tile("plate", 1024, 1.0, plate)
 
     def bar(A, big, mid, fine, dust):
         u, v = A.uv()

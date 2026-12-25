@@ -3,9 +3,9 @@ import math
 import numpy as np
 
 import layout as Y
-from form import WORKS
+from form import BELLS, WORKS
 from hall import Hall
-from parts import (TAU, arm, ball, below, box, curve, faces, high, loft, normals, rail, soft, square, top, torus, tube, turned, unit, works)
+from parts import (TAU, arm, ball, below, box, bracket, curve, faces, high, loft, normals, rail, soft, square, top, torus, tube, turned, unit, works)
 from solid import Outline
 
 H = Hall("iron", cuts=(0, 90, 180, 270), n=184, **Y.WALL)
@@ -232,7 +232,7 @@ def rivets():
         P, N = on(a, r["s"], d)
         if r["hole"]:
             v = Y.rng(47, n[0]).random(2)
-            spout(P, N, unit(spot - P), .028 + .011 * v[0], .145, 1.6, dim=int(np.searchsorted((.22, .55, .82), v[1])))
+            spout(P, N, unit(spot - P), .028 + .011 * v[0], .145, 2.1, dim=int(np.searchsorted((.22, .55, .82), v[1])))
             n[0] += 1
         elif c <= 1 and not r.get("up"):
             head(P, N, r["r"], r["turn"], r["lean"], "rivet")
@@ -315,7 +315,7 @@ def clapper():
         tube(q, "chain", "scale", P, .034, 7, closed=True)
     H.ghosts += ["ember"]
     H.light("ember", "POINT", (C[0], LAMP, C[2]), 620, (1, .60, .30), size=.42, dark=True)
-    H.light("pool", "SPOT", (C[0], 5.0, C[2]), 420, (1, .74, .50), size=.38, to=(C[0], 0, C[2]), wide=158, blend=1.0, dark=True)
+    H.light("pool", "SPOT", (C[0], 5.0, C[2]), 560, (1, .74, .50), size=.38, to=(C[0], 0, C[2]), wide=158, blend=1.0, dark=True)
     H.light("crown", "AREA", (C[0], y1 + .7, C[2]), 260, (.70, .84, 1.0), size=1.4, to=(C[0], 15, C[2]), spread=165)
     H.lamps.append(dict(at=[C[0], LAMP, C[2]], size=1.0, kind="lantern"))
 
@@ -405,7 +405,7 @@ def pedestal(x, z, R, h, form, to, seed):
     at = (x, 0.0, z)
     r = Y.rng(81, seed)
     g = to + math.pi
-    loft(q, "stands", "layers", soft([(R + .03, 0), (R + .03, .034), (R + .022, .040)], .006), at, SQ, g, 48)
+    loft(q, "stands", "strap", soft([(R + .03, 0), (R + .03, .034), (R + .022, .040)], .006), at, SQ, g, 48)
     top(q, "stands", "scale", R + .022, .040, at, SQ, g, 48)
     if form == 0:
         v = np.linspace(0, 1, 9)
@@ -420,7 +420,7 @@ def pedestal(x, z, R, h, form, to, seed):
         P = np.stack([base - side * w, base - side * w + front * .012, base + side * w + front * .015, base + side * w], 1)
         for i, n in ((0, -side), (1, front), (2, side)):
             Q = P[:, i:i + 2]
-            q.add("stands", "layers" if i != 1 else "strap", Q, np.broadcast_to(n, Q.shape), np.stack(np.broadcast_arrays(np.array([[0, .014 if i != 1 else 2 * w]]) + .05, (v * h)[:, None]), -1) if i == 1 else np.stack(np.broadcast_arrays((v * h)[:, None], np.array([[.066, .08]])), -1), faces(9, 2))
+            q.add("stands", "strap", Q, np.broadcast_to(n, Q.shape), np.stack(np.broadcast_arrays(np.array([[0, .014 if i != 1 else 2 * w]]) + .05, (v * h)[:, None]), -1) if i == 1 else np.stack(np.broadcast_arrays((v * h)[:, None], np.array([[.066, .08]])), -1), faces(9, 2))
         for i in range(7):
             k = (i + .6) / 7.2
             p = np.array([np.interp(k, v, base[:, j]) for j in range(3)]) + front * .013 + side * w * (.42 if i % 2 else -.42)
@@ -454,8 +454,8 @@ def pedestal(x, z, R, h, form, to, seed):
         N = N * np.where(np.einsum("ijk,ijk->ij", N, o) < 0, -1.0, 1.0)[..., None]
         l = np.r_[0, np.cumsum(np.hypot(np.diff(s * np.sin(a)), np.diff(s * np.cos(a))))] * R * .68
         q.add("stands", "bar", P, N, np.stack(np.broadcast_arrays(l[None], (v * h)[:, None]), -1), faces(31, 33))
-    loft(q, "stands", "layers", soft([(R - .016, h - .046), (R, h - .046), (R, h - .006), (R - .007, h)], .005), at, SQ, g, 48)
-    top(q, "stands", "worn", R - .007, h, at, SQ, g, 48)
+    loft(q, "tabletop", "strap", soft([(R - .016, h - .046), (R, h - .046), (R, h - .006), (R - .007, h)], .005), at, SQ, g, 96)
+    top(q, "tabletop", "plate", R - .007, h, at, SQ, g, 96)
 
 
 def folded_bell(p, k=.0175):
@@ -511,8 +511,51 @@ def holder(p, to):
         tube(q, "making", "bar", np.array([b - f * .0085 + [0, top_ + .022, 0], b - f * .0075 + [0, top_, 0], b + f * .0075 + [0, top_, 0], b + f * .0085 + [0, top_ + .022, 0]]), .0018, 6)
 
 
+RING = (.74, 6.20)
+
+
+def lantern(s, y, to):
+    """One small lamp on the ring over the clapper's ball for every stand: it lights the side the visitor sees, and the floor about it."""
+    f = np.array([math.sin(to), 0, -math.cos(to)])
+    c = np.array([C[0], RING[1], C[2]])
+    aim = np.array([s["x"], y, s["z"]])
+    p = bracket(q, c + f * RING[0], c + f * (RING[0] + .20) + [0, -.03, 0], aim, "bar", "lampglow", .9)
+    d = float(np.linalg.norm(aim - p))
+    H.light("stand", "SPOT", p, 30 * d * d, (1, .86, .68), size=.05, to=aim, wide=27, blend=1.0)
+
+
+def ring():
+    torus(q, "ring", "bar", (C[0], RING[1], C[2]), RING[0], .022, n=72, m=8)
+    for i in range(4):
+        a = H.az + TAU * (i + .5) / 4
+        f = np.array([math.sin(a), 0, -math.cos(a)])
+        c = np.array([C[0], RING[1], C[2]])
+        tube(q, "ring", "bar", np.array([c + f * .10, c + f * RING[0]]), .014, 7)
+
+
+def rest(w):
+    """Of two bodies in one scan one may end higher than the other: it gets a small iron plate of just that height."""
+    d = BELLS / "works" / w["id"]
+    if not (d / "info.json").exists():
+        return
+    P = np.concatenate([np.fromfile(f, np.float32).reshape(-1, 3) for f in sorted(d.glob("*.P"))]).astype(float)
+    t = math.radians(w["turn"])
+    for e in (-1, 1):
+        half = P[P[:, 0] * e > .02]
+        low = half[:, 1].min()
+        foot = half[half[:, 1] < low + .012]
+        a, b = foot.min(0), foot.max(0)
+        print("foot of", w["id"], e, "at", round(float(low), 4), "from", a.round(3).tolist(), "to", b.round(3).tolist())
+        if .003 < low < .06:
+            m, x, z = (a + b) / 2, np.array([math.cos(t), -math.sin(t)]), np.array([math.sin(t), math.cos(t)])
+            c = np.array([w["x"], w["z"]]) + x * m[0] + z * m[2]
+            k = (b - a)[[0, 2]] / 2 + .012
+            box(q, "making", "bar", c - x * k[0], c + x * k[0], 2 * k[1], float(low), w["y"], .002)
+
+
 def stands():
     tops = {}
+    ring()
     for s in F.stands:
         n = int(s["id"].split("-")[-1])
         w = WORKS["iron"].get(n)
@@ -533,8 +576,11 @@ def stands():
         if n == 11:
             rivet_cut((s["x"], h, s["z"]), look)
         if size < .7:
-            p = arm(q, (s["x"], h, s["z"]), R * .84, look, size + .30, "bar", "lampglow")
-            H.light("work", "SPOT", p, 21 * (size + .30) ** 2 / .20, (1, .86, .68), size=.022, to=(s["x"], h, s["z"]), wide=80, blend=.7)
+            size += HELD.get(n, 0)
+            up = size + max(.46, .85 * w["width"] if w else 0)
+            p = arm(q, (s["x"], h, s["z"]), R * .84, look + (.95 if n % 2 else -.95), up, "bar", "lampglow")
+            H.light("work", "SPOT", p, 62 * up ** 2, (1, .86, .68), size=.03, to=(s["x"], h, s["z"]), wide=80, blend=.7)
+        lantern(s, h + min(size, .5) * .4, to)
     return tops
 
 
@@ -574,8 +620,11 @@ def build():
     rail(q, F, O, F.floor_r - .20, "fence", "worn", "bar", 1.32, posts=soft([(.055, 0), (.055, .02), (.034, .035), (.030, .48), (.036, .50), (.030, .52), (.030, .97), (.040, 1.0)], .006), cap=curve([(.040, 1.0), (.052, 1.03), (.050, 1.07), (.028, 1.10), (0, 1.11)], 3), posts_n=8)
     spots = works(F, tops, hold=HELD)
     standins([w for w in spots if w["spot"] == 1])
-    near = [("hem", .005), ("wall", .006), ("cap", .012), ("lap", .004), ("strap", .004), ("patch", .01), ("lid", .002), ("boss", .004), ("chain", .003), ("basket", .003), ("core", .004), ("collar", .003), ("clapper", .003), ("floor", .002), ("hearth", .004), ("cold", .004), ("grate", .002), ("dais", .002), ("spot", .001), ("stands", .0016), ("making", .0005), ("arms", .0016), ("brackets", .0016), ("rail", .002), ("lip", .003), ("outer", .02), ("edge", .01)]
-    far = [("hem", .05), ("wall", .05), ("cap", .06), ("strap", .05), ("patch", .06), ("lap", .05), ("outer", .03), ("basket", .012), ("core", .03), ("clapper", .03), ("chain", .02), ("collar", .02), ("rail", .008), ("stands", .012), ("dais", .01), ("lip", .01), ("edge", .03)]
-    middle = [("hem", .015), ("wall", .015), ("cap", .02), ("lap", .012), ("strap", .010), ("patch", .02), ("boss", .010), ("chain", .008), ("basket", .006), ("core", .010), ("collar", .008), ("clapper", .008), ("lid", .02), ("floor", .002), ("hearth", .004), ("cold", .004), ("grate", .006), ("dais", .005), ("spot", .004), ("stands", .005), ("making", .003), ("arms", .004), ("brackets", .004), ("rail", .004), ("lip", .008), ("outer", .02), ("edge", .02)]
-    dense = [("floor", 40), ("stands", 40), ("making", 60), ("dais", 40), ("spot", 40), ("rail-panel", 18), ("rail", 18), ("lip", 18), ("hem", 24), ("wall", 21), ("cap", 16), ("lap", 21), ("strap", 21), ("heads", 40), ("holes", 40), ("patch", 14), ("basket", 14), ("core", 10), ("chain", 8), ("arms", 24), ("brackets", 24), ("outer", 7), ("edge", 10), ("hearth", 16), ("cold", 12), ("grate", 14)]
+    for w in spots:
+        if w["spot"] == 5:
+            rest(w)
+    near = [("hem", .005), ("wall", .006), ("cap", .012), ("lap", .004), ("strap", .004), ("patch", .01), ("lid", .002), ("boss", .004), ("chain", .003), ("basket", .003), ("core", .004), ("collar", .003), ("clapper", .003), ("floor", .002), ("hearth", .004), ("cold", .004), ("grate", .002), ("dais", .002), ("spot", .001), ("stands", .0016), ("tabletop", .0006), ("ring", .002), ("making", .0005), ("arms", .0024), ("brackets", .003), ("rail", .0034), ("lip", .003), ("outer", .02), ("edge", .01)]
+    far = [("hem", .05), ("wall", .05), ("cap", .06), ("strap", .05), ("patch", .06), ("lap", .05), ("outer", .03), ("basket", .012), ("core", .03), ("clapper", .03), ("chain", .02), ("collar", .02), ("rail", .008), ("stands", .012), ("tabletop", .008), ("ring", .02), ("dais", .01), ("lip", .01), ("edge", .03)]
+    middle = [("hem", .015), ("wall", .015), ("cap", .02), ("lap", .012), ("strap", .010), ("patch", .02), ("boss", .010), ("chain", .008), ("basket", .006), ("core", .010), ("collar", .008), ("clapper", .008), ("lid", .02), ("floor", .002), ("hearth", .004), ("cold", .004), ("grate", .006), ("dais", .005), ("spot", .004), ("stands", .005), ("tabletop", .0015), ("ring", .006), ("making", .003), ("arms", .004), ("brackets", .004), ("rail", .004), ("lip", .008), ("outer", .02), ("edge", .02)]
+    dense = [("floor", 40), ("stands", 40), ("tabletop", 60), ("ring", 14), ("making", 60), ("dais", 40), ("spot", 40), ("rail-panel", 18), ("rail", 18), ("lip", 18), ("hem", 24), ("wall", 21), ("cap", 16), ("lap", 21), ("strap", 21), ("heads", 40), ("holes", 40), ("patch", 14), ("basket", 14), ("core", 10), ("chain", 8), ("arms", 24), ("brackets", 24), ("outer", 7), ("edge", 10), ("hearth", 16), ("cold", 12), ("grate", 14)]
     H.finish(spots, dict(lantern=LAMP, tops=tops), near, far, dense, skip=("heads", "holes", "arms", "brackets", "making", "grate", "hearthkerb", "coldkerb", "cold", "spot", "boss"), export=True, middle=middle, skip_middle=("heads", "holes"))
