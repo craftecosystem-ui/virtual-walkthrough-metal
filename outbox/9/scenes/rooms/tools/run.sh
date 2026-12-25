@@ -64,11 +64,15 @@ build() {
   python3 -m pip install -q -r "$TOOLS/requirements.txt"
   (cd "$TOOLS" && npm ci --ignore-scripts --no-audit --no-fund)
   python3 "$TOOLS/count.py"
+  (cd "$TOOLS" && python3 shell_test.py copper | tail -2)
   local r d ready=0
   for r in $ROOMS; do
     d=$OUT/$r
     mkdir -p "$d"
     (cd "$ROOMS_AT/$r" && time python3 build.py) 2>&1 | tee "$d/build.txt"
+    if python3 -c "import sys; from form import PLAN; sys.exit(sys.argv[1] not in [b['id'] for b in PLAN['bells']])" "$r"; then
+      python3 "$TOOLS/outside.py" | tail -1
+    fi
     if python3 -c "import json,sys; q=json.load(open(sys.argv[1])); sys.exit(not (q.get('bake') or q.get('captures')))" "$ROOMS_AT/$r/job.json"; then
       (( ready )) || { fetch; ready=1; }
       METAL_DO=bake blend "$r" 2>&1 | tee "$d/bake.txt"
@@ -89,6 +93,10 @@ draw() {
   rm -f "$METAL_OUT"/renders/*.png
   METAL_DO=shots blend "$ROOM" 2>&1 | tee "$d/draw-${p%/*}.txt"
   cp "$METAL_OUT"/renders/*.png "$d/"
+  if grep "the sky is seen" "$METAL_OUT/rooms/$ROOM/check.txt"; then
+    echo "the pictures are kept, but the shell is open: red"
+    exit 1
+  fi
 }
 
 case "${1:-}" in

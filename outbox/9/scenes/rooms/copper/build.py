@@ -1,60 +1,150 @@
 import math
+import sys
 
 import numpy as np
 
 from form import WORKS
 from hall import Hall
-from paint import V, Area, F0, black, flat, mix, ring, save, smooth
-from parts import TAU, cup, high, soft, stand, turned, works
+from parts import TAU, arm, bead, cup, curve, faces, high, soft, stand, top, tube, turned, works
+from skins import CAP, END, MIDDLE, ROW, paint
+from solid import normals
 
-H = Hall("copper", cap=6.5, n=180)
+H = Hall("copper", cap=6.5, cuts=(0, 90, 180, 270), n=192)
 F, O, q, C = H.F, H.O, H.q, H.C
+COURSE = ROW * 6
 
 
-def skins():
-    t = {}
-    n, tile = 2048, 2.4
-    A = Area(n, n, tile / n)
-    m, fine = A.stain(tile, 0, (.2, .1)), A.stain(tile / 3, 0, (.5, .3))
-    red = V(*F0["copper"])
-    colour = mix(red * .80, red * V(.52, .36, .34), smooth(.35, .85, m[..., 1]))
-    save("copper", "sheet", colour, .24 + .16 * m[..., 0] + .05 * fine[..., 0], 1, A.slope("beat", tile, 1.0) + A.slope("rub", tile / 3, .6), (tile, tile), t)
-    black("copper", t, "floor")
-    ring("copper", t, "ring", "copper", (.30, .16, .11))
-    ring("copper", t, "stand", "copper", (.10, .055, .04), rough=(.30, .46))
-    flat("copper", "lampglow", (1, .7, .4), t, glow=(12, 8, 4.4))
+def swell(s):
+    p = np.asarray(s) / COURSE
+    k = np.clip((np.asarray(s) - .5) / 1.2, 0, 1) * np.clip((END - .9 - np.asarray(s)) / 2, 0, 1)
+    return .030 * k * np.sin(np.pi * (p % 1)) ** .8
 
 
-def shapes():
+def walls():
+    for name, s0, s1, rows in (("low", 0, MIDDLE, 17), ("wall", MIDDLE, F.s1, 81)):
+        s = np.linspace(s0, s1, rows)
+        y = F.y_of_s(s)
+        y[0], y[-1] = F.lip if name == "low" else y[0], F.y1 if name == "wall" else y[-1]
+        for k in range(4):
+            a = np.linspace(TAU / 4 * k, TAU / 4 * (k + 1), 37)
+            A, Y, P = F.grid(a, y, np.repeat(-swell(F.s(y))[:, None], len(a), 1))
+            T = np.stack([(F.along(A) - F.along(np.array(a[0]))) * F.ref, (F.q(Y) - F.q(y[0])) * F.ref], -1)
+            q.add(name, name, P, H.inward(P), T, faces(*P.shape[:2]), chart=f"{name}{k}")
+    s = np.linspace(F.s1, END, 61)
     for k in range(4):
-        a = TAU / 4 * k
-        H.wall("wall", "sheet", a, a + TAU / 4, F.lip, F.y1, 26, 44, chart=f"wall{k}")
-    for k in range(2):
-        H.cap("cap", "sheet", math.pi * k, math.pi * (k + 1), F.y1, 48, 34, chart="cap", at=(8, 8))
-    H.lip("sheet", "ring")
-    H.floor("floor", 9)
+        a = np.linspace(TAU / 4 * k, TAU / 4 * (k + 1), 37)
+        y = F.y_of_s(s)
+        y[0] = F.y1
+        A, Y, P = F.grid(a, y, np.repeat(-swell(s)[:, None], len(a), 1))
+        N = H.inward(P)
+        N[-1] = [0, -1, 0]
+        d = F.top - s[:, None]
+        q.add("cap", "cap", P, N, np.stack([CAP - d * np.sin(A), CAP + d * np.cos(A)], -1), faces(*P.shape[:2]), chart="cap")
+
+
+def first():
+    y = F.lip + F.high
+    turned(q, "first", "ring", curve([(0, y - .52), (.20, y - .505), (.42, y - .455), (.60, y - .37), (.70, y - .27), (.715, y - .22), (.68, y - .17)], 5), C, 72)
+    turned(q, "first", "stand", [(.68, y - .17), (.60, y - .10), (.45, y - .02), (.40, y + .10)], C, 48)
+
+
+def floors():
+    for k, a in enumerate(O.sides):
+        r = np.linspace(0, F.floor_r, 10)
+        P = np.stack([O.rim(x, a, 0.0) for x in r])
+        N = np.zeros_like(P)
+        N[..., 1] = 1
+        b = a - a[0]
+        T = np.stack([r[:, None] * np.sin(b), r[:, None] * np.cos(b)], -1)
+        q.add("floor", "floor", P, N, T, faces(*P.shape[:2]), L=np.stack([P[..., 0], -P[..., 2]], -1), chart="floor")
+    turned(q, "dais", "stand", soft([(1.45, -.02), (1.45, .125), (1.435, .14)], .006), C, 96)
+    turned(q, "dais", "ring", bead(.11, 1.446, .012), C, 96)
+    top(q, "dais", "stand", 1.435, .14, C, n=96)
+
+
+def lamps():
+    n = 28
+    for i in range(n):
+        a = (i + .5) * TAU / n
+        world = math.degrees(a + H.az) % 360
+        if any(abs((world - e + 180) % 360 - 180) < 7.5 for e in F.entrances()):
+            continue
+        p = H.at(a, 10.72)
+        turned(q, "bowls", "ring", curve([(.05, .0), (.13, .02), (.19, .075), (.205, .135), (.198, .137), (.18, .080), (.12, .032), (0, .024)], 3), p, 28)
+        top(q, "bowls", "lampglow", .125, .040, p, n=20)
+        H.light("bowl", "SPOT", p + [0, .15, 0], 250, (1, .88, .76), size=.11, to=H.at(a, 8.4, 7.0), wide=104, blend=.9)
+        if i % 2:
+            H.flames.append(cup(q, *(H.at(a, 9.98)[[0]]), .003, H.at(a, 9.98)[2], "ring", 1.1))
+
+
+def steps():
+    y = [5.05, 5.85, 6.80, 8.05]
+    outer = [
+        [(0, 0), (.30, .004), (.62, .010), (.72, .016)],
+        [(0, 0), (.25, .012), (.48, .075), (.64, .20)],
+        [(0, 0), (.24, .018), (.44, .13), (.55, .31), (.57, .46)],
+        [(0, 0), (.24, .020), (.46, .16), (.55, .40), (.50, .62), (.36, .78), (.31, .86), (.38, .96)],
+    ]
+    for k, (h, p) in enumerate(zip(y, outer)):
+        p = curve(p, 7)
+        at = (C[0], h, C[2])
+        if k:
+            turned(q, "steps", ("stand", "standb", "standc", "ring")[k], p, at, 72)
+        else:
+            top(q, "steps", "standb", .70, .004, at, n=72, up=-1, rings=3)
+            turned(q, "steps", "ring", curve([(.69, .003), (.71, .006), (.72, .016)], 3), at, 72)
+        e = np.gradient(p, axis=0)
+        m = np.stack([-e[:, 1], e[:, 0]], 1) / np.maximum(np.linalg.norm(e, axis=1), 1e-9)[:, None]
+        turned(q, "steps", "ring", np.maximum(p + m * .008, [0, -9]), at, 72, outward=False)
+        turned(q, "steps", "ring", bead(p[-1, 1], p[-1, 0], .012), at, 72)
+        wide = float(p[-1, 0]) - .02
+        over = y[k + 1] if k < 3 else h + 2.6
+        for j in range(3):
+            a = TAU * j / 3 + .4 * k
+            u = np.array([math.sin(a), 0, math.cos(a)])
+            tube(q, "wires", "iron", np.array([np.array(at) + u * wide + [0, p[-1, 1], 0], np.array([C[0], over, C[2]]) + u * (.30 if k < 3 else .02)]), .005, 6)
+        ball = np.array([(0, -.07), (.035, -.06), (.06, -.03), (.07, 0), (.06, .03), (.035, .06), (0, .07)])
+        turned(q, "steps", "lampglow", ball, (C[0], h + p[-1, 1] + .10, C[2]), 20)
+        H.light("steps", "POINT", (C[0], h + p[-1, 1] + .10, C[2]), (70, 90, 120, 190)[k], (1, .84, .66), size=.07, dark=True)
+    for k in range(4):
+        p = H.at(TAU * (k + .5) / 4, 1.22, .14)
+        turned(q, "bowls", "ring", curve([(.03, 0), (.075, .015), (.10, .05), (.094, .052), (.07, .020), (0, .014)], 3), p, 24)
+        top(q, "bowls", "lampglow", .062, .022, p, n=16)
+        H.light("sheet", "SPOT", p + [0, .08, 0], 70, (1, .90, .78), size=.05, to=(C[0], 5.4, C[2]), wide=34, blend=.8)
+    a, b = 10.6, F.lip + F.high - .48
+    tube(q, "wires", "iron", np.array([[C[0], a, C[2]], [C[0], b, C[2]]]), .012, 8)
+    H.light("under", "SPOT", (C[0], 4.95, C[2]), 420, (1, .88, .72), size=.10, to=(C[0], 1.2, C[2]), wide=46, blend=.8, dark=True)
+    H.light("crown", "SPOT", (C[0], 10.7, C[2]), 260, (.86, .91, 1.0), size=.30, to=(C[0], F.lip + F.high, C[2]), wide=125, blend=1.0)
+
+
+def stands():
     tops = {}
     for s in F.stands:
         spot = int(s["id"].split("-")[-1])
         w = WORKS["copper"].get(spot)
-        h = high(w) if w else 1.05
-        R = .42 if spot == 1 else min(.43, max(.205, .5 * math.hypot(w["width"], w["depth"]) * 1.08 + .05)) if w else .26
+        h = .80 if spot == 1 else high(w) if w else 1.05
+        R = .40 if spot == 1 else min(.43, max(.205, .5 * math.hypot(w["width"], w["depth"]) * 1.08 + .05)) if w else .26
         to = math.atan2(s["x"] - C[0], -(s["z"] - C[2])) if spot > 1 else 0
-        stand(q, s["x"], s["z"], R, h, spot % 3, None, (), to, "stand", "ring", "stand", 48)
-        tops[spot] = h
-    for i in range(24):
-        a = (i + .5) * TAU / 24
-        p = H.at(a, 10.3)
-        H.flames.append(cup(q, p[0], .003, p[2], "ring", 1.2))
-        o = H.at(a, 10.9)
-        H.light("wash", "AREA", H.at(a, 10.55, .03), 60, (1, .84, .66), size=(2.4, .10), to=o + [0, 4, 0], spread=130)
-    H.light("lantern", "POINT", (C[0], 8.4, C[2]), 700, (1, .87, .70), size=.4, dark=True)
-    near = [("wall", .012), ("cap", .012), ("floor", .002), ("stands", .0016), ("lip", .003), ("outer", .02), ("cups", .0022)]
-    far = [("wall", .06), ("cap", .06), ("outer", .03), ("stands", .010), ("lip", .01)]
-    dense = [("floor", 40), ("stands", 40), ("wall", 21), ("cap", 16), ("cups", 26), ("outer", 7)]
-    H.finish(works(F, tops), dict(tops=tops), near, far, dense, skip=("cups",), export=True)
+        stand(q, s["x"], s["z"], R, h, spot % 3, None, (), to, "stand", "ring", "stand", 48, y0=.14 if spot == 1 else 0)
+        tops[spot] = h + (.14 if spot == 1 else 0)
+        if spot > 1 and w and w["height"] < .7:
+            p = arm(q, (s["x"] + .20 * math.sin(to), h, s["z"] - .20 * math.cos(to)), R * .86 + .20, to, w["height"] + .30, "ring", "lampglow")
+            H.light("work", "SPOT", p, 13 * (w["height"] + .30) ** 2 / .20, (1, .90, .78), size=.022, to=(s["x"], h + w["height"] * .45, s["z"]), wide=84, blend=.7)
+    return tops
 
 
 if __name__ == "__main__":
-    skins()
-    shapes()
+    if "shapes" not in sys.argv:
+        paint()
+    walls()
+    H.crown, H.band = first, .075
+    floors()
+    H.lip("ring", "ring")
+    lamps()
+    steps()
+    tops = stands()
+    near = [("wall", .003), ("low", .003), ("cap", .003), ("floor", .002), ("stands", .0016), ("steps", .002), ("first", .002), ("lid", .002), ("arms", .0016), ("wires", .002), ("lip", .003), ("outer", .02), ("bowls", .0035), ("cups", .003), ("dais", .002)]
+    far = [("wall", .05), ("low", .05), ("cap", .05), ("outer", .03), ("stands", .010), ("steps", .012), ("first", .01), ("lid", .01), ("lip", .01), ("bowls", .012), ("dais", .01)]
+    middle = [("wall", .012), ("low", .012), ("cap", .012), ("floor", .002), ("stands", .004), ("steps", .005), ("first", .005), ("lip", .005), ("outer", .02), ("bowls", .008), ("cups", .008), ("dais", .004), ("arms", .004), ("wires", .004)]
+    dense = [("floor", 40), ("stands", 40), ("dais", 40), ("wall", 21), ("low", 21), ("cap", 16), ("steps", 24), ("first", 24), ("arms", 24), ("bowls", 26), ("cups", 26), ("outer", 7), ("wires", 4)]
+    H.finish(works(F, tops), dict(tops=tops), near, far, dense, skip=("cups", "wires", "arms"), export=True, middle=middle)
