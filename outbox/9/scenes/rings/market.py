@@ -14,6 +14,7 @@ def vault(r):
 
 
 class Market(Ring):
+    COARSE = .045
     end = BACK
 
     def __init__(self):
@@ -100,9 +101,7 @@ class Market(Ring):
             self.add("steel", swept(back, q, np.linspace(x0 - .1, x1 + .1, 7)), "counter", 1)
         # the wall behind: pigeon holes on the counter's side of the ring, plates and hooks on the other
         if s > 0 or seven % 3 == 1:
-            m = swept(back, np.array([(.20, 1.34), (.20, 2.54)]), np.linspace(.40, L - .40, 7))
-            m[2][:] += [.24 * ((seven * 5 + (s < 0) * 2) % 6), .20 * ((seven * 3 + (s < 0)) % 6)]
-            self.add("holes", m, "pigeon holes", 1)
+            self.holes(back, .40, L - .40, seven * 2 + (s < 0))
             for y0, y1, d in ((1.28, 1.345, .24), (2.535, 2.61, .24)):
                 self.add("blue", slab(back, .34, L - .34, y0, y1, -.01, d, 7), "pigeon hole rims", .6)
             for x in (.34, L - .40):
@@ -199,6 +198,41 @@ class Market(Ring):
             self.add(skin, turned([(0, 1.70 * R), (R * .52, 1.45 * R), (R * .60, 1.0 * R), (R * .96, .0)], 14, o, size=R), "goods, bells", .4)
             self.stick(down(.125), p, .004, n=4)
             self.stick(down(.12 + .3 * R), down(.12 + 1.85 * R), .006, n=4)
+
+    def holes(self, back, x0, x1, n):
+        """Pigeon holes, 20 cm high, with brass bars, tin cups, nested bowls and small parcels in half of them."""
+        cols = int(round((x1 - x0) / .24))
+        w = (x1 - x0) / cols
+        self.add("blue", swept(back, np.array([(.012, 1.34), (.012, 2.54)]), np.linspace(x0, x1, 7)), "pigeon holes", .5)
+        for k in range(1, 6):
+            y = 1.34 + .20 * k
+            self.add("steel", slab(back, x0, x1, y - .005, y + .005, .0, .196, 4), "pigeon holes", .6)
+        for k in range(1, cols):
+            x = x0 + w * k
+            self.add("steel", slab(back, x - .004, x + .004, 1.34, 2.54, .0, .200, 1, ("front", "left", "right")), "pigeon holes", .4)
+        rng = np.random.default_rng(90 + n)
+        for k in range(cols):
+            for j in range(6):
+                q = rng.random()
+                if q > .56:
+                    continue
+                x, y = x0 + w * (k + .5), 1.346 + .20 * j
+                p = back.put(np.array(x), y, np.array(.105))
+                f = back.face(x)
+                m = math.atan2(f[0], -f[1])
+                if q < .17:
+                    for t in range(int(rng.integers(1, 4))):
+                        self.add("brass", box((p[0], p[1] + .027 * t, p[2]), (.155 - .012 * t, .025, .13), m + rng.uniform(-.05, .05))[:5], "goods, bars", .6)
+                elif q < .33:
+                    for dx in (-.052, .052):
+                        c = back.put(np.array(x + dx), y, np.array(.11 + rng.uniform(-.02, .02)))
+                        self.add("tin", turned([(.030, 0), (.044, .085), (.040, .085), (.028, .012), (0, .010)], 7, tuple(c), size=.04), "goods, cups", .7)
+                elif q < .46:
+                    skin = "brass" if rng.random() < .5 else "tin"
+                    for t in range(3):
+                        self.add(skin, turned([(.040, 0), (.078, .040), (.074, .040), (.036, .006)][:4 if t == 2 else 3], 8, (p[0], p[1] + .022 * t, p[2]), size=.07), "goods, small bowls", .6)
+                else:
+                    self.add("cream", box(tuple(p), (.14, rng.uniform(.07, .11), .12), m + rng.uniform(-.12, .12))[:5], "goods, parcels", .6)
 
     def rod(self, line, u0, u1, y, d, r, n=9):
         u = np.linspace(u0, u1, n)
