@@ -19,6 +19,8 @@
 
 The beasts are taken from the works that stand in this room (the plate with a winged griffin, the dish with the king hunting lions). They are drawn anew and none of them is a sacred figure.
 
-Rest, then richness: a plain planished band at the lip, the relief from 2.9 m to about 10 m, then the vine thins out into bare hammered silver under the crown.
+Rest, then richness: a plain planished band at the lip, the relief from 2.9 m to about 10 m, where the black ground ends in one drawn line of bows; on each bow stand three leaves and three dots, and over them is only bare hammered silver under the crown.
+
+The stands are slim columns of black metal with silver laid in level, in three patterns: a running stem, a net of flowers, standing plants.
 
 Colour by place, not by chance: white on the ridges, neutral black in the ground, yellow then red-violet then blue only near the slits and at the lip, where air passes. No brown. Lamps by the works are warm and small; everything that shines on the walls is cool.
