@@ -101,15 +101,16 @@ Times are from the history of 25 December and include waiting for the pictures.
 | Step | Time |
 |---|---|
 | Wall, dome, light and colour of gold, 18 rounds, two complete bakes | the whole first day, about 13 hours |
-| New design: floor, panels, pavilion, groups with shrines; three rounds without a bake | 14:54 to 15:41 UTC, 47 minutes |
-| Collars instead of posts, drawn once without a bake | 15:41 to 15:54 |
+| New design up to its first drawing: floor, twelve panels, pavilion, groups | at most two hours, before 14:54 UTC |
+| Two drawings of it without a bake, mended in between | 14:54 to 15:29 |
+| Collars instead of posts, drawn once without a bake | 15:30 to 15:54 |
 | Taper, buds, cups, complete bake | to 16:53, one hour |
 | Real works on cups with measured sizes, own holders | 17:00 to 17:07 for the work, the bake to 17:59 |
 | Mending light and seats after near pictures, last bake | from 18:00 |
 
-A drawing without a bake takes 8 to 13 minutes, a complete run with bake 31 to 43 minutes.
+A drawing without a bake takes 7 to 13 minutes, a complete run with bake 31 to 43 minutes.
 
-The furniture that carried the room was found in under one hour of drawing. The thirteen hours before it went into a wall that was already good enough. So the next bell should go in this order:
+The collars that carry the room took under half an hour from the idea to the first drawing. The thirteen hours before it went into a wall that was already good enough. So the next bell should go in this order:
 
 1. **The one object for a group.** A sketch, then a drawing without a bake. Show it before anything else is refined.
 2. **Measured sizes of all works,** then cups, holders and enlargements for them.
