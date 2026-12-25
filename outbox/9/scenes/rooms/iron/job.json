@@ -2,6 +2,9 @@
   "room": "iron",
   "web": true,
   "samples": 40,
+  "exposure": 0.25,
+  "bake": {"samples": 24, "size": 2048},
+  "captures": [{"file": "cap-1.npy", "at": [14.6185, 3.0, -35.2922], "samples": 16, "wide": 2048}],
   "skip": ["b18ec4cc"],
   "shots": [
     {"name": "door-hot", "from": [246, 9.6], "az": 70, "pitch": 17, "fov": 92},
@@ -11,7 +14,8 @@
     {"name": "seam-near", "from": [67.5, 6.4], "az": 67.5, "pitch": 44, "fov": 50},
     {"name": "floor", "from": [110, 8.6], "az": 250, "pitch": -12, "fov": 75},
     {"name": "lap-near", "from": [22.5, 7.4], "az": 22.5, "pitch": 40, "fov": 48},
-    {"name": "rivet-near", "from": [30, 9.6], "az": 30, "pitch": 32, "fov": 40},
-    {"name": "work", "eye": [10.42, 1.55, -35.004], "at": [9.173, 1.4, -33.985], "fov": 58}
+    {"name": "candelabra", "eye": [17.742, 1.6, -29.524], "at": [18.746, 1.22, -28.556], "fov": 48},
+    {"name": "ploughshare", "eye": [9.85, 1.6, -30.094], "at": [9.488, 0.98, -29.285], "fov": 48},
+    {"name": "scissors", "eye": [17.944, 1.52, -39.001], "at": [18.255, 1.33, -39.55], "fov": 40}
   ]
 }

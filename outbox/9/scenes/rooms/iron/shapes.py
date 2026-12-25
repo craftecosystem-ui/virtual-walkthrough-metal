@@ -177,6 +177,9 @@ def head(p, n, r, turn, lean, skin, cell=0, big=1.0, name="heads"):
     L = T + [CELL * (k % 40 + .5), CELL * (k // 40 + .5)]
     where = [cell * .10 + .05, .05] if skin.startswith("hot") else [.10 * (k % 8) + .05, .05]
     q.add(name, skin, np.array(V), np.array(N), T + where, np.array(I), L=L, chart="heads")
+    g = turn + np.arange(6) * TAU / 6
+    e = np.stack([np.cos(g), np.sin(g)], 1) * r
+    q.add(name, skin, p + e @ np.stack([x, y]) + z * r * .20, np.broadcast_to(z, (6, 3)), e * way[0] + where, np.array([[0, i, i + 1] for i in range(1, 5)]), L=e + [CELL * (k % 40 + .5), CELL * (k // 40 + .5)], chart="heads", only="middle")
 
 
 def spout(p, n, aim, r, tall, flare=2.0, sides=7, shallow=False, dim=0):
@@ -202,6 +205,15 @@ def spout(p, n, aim, r, tall, flare=2.0, sides=7, shallow=False, dim=0):
     disc = np.concatenate([[p + z * (back + .001)], ring(r, back + .001)[:-1]])
     flat = np.concatenate([[[0, 0]], np.stack([np.cos(a), np.sin(a)], 1)[:-1] * r])
     q.add("holes", "evening", disc, np.broadcast_to(z, disc.shape), flat + [.10 * dim + .05, .05], np.array([[0, 1 + i, 1 + (i + 1) % sides] for i in range(sides)]), L=flat * .8 + L0, chart="heads")
+    b = np.linspace(0, TAU, 5) + .4
+    e = np.cos(b)[:, None] * x + np.sin(b)[:, None] * y
+    pair = lambda r0, r1: np.stack([np.stack([np.cos(b), np.sin(b)], 1) * v + L0 for v in (r0, r1)])
+    if not shallow:
+        for skin, (r0, z0), (r1, z1), s, l in (("scale", (r * flare, -.03), (r * 1.16, tall), 1, (.050, .038)), ("scale", (r * 1.05, tall), (r * 1.05, back), -1, (.033, .024))):
+            P = np.stack([p + r0 * e + z0 * z, p + r1 * e + z1 * z])
+            q.add("holes", skin, P, np.broadcast_to(e * s, P.shape), np.stack([np.stack([b * r * 1.2, np.full(5, v)], 1) for v in (0, tall)]), faces(2, 5), L=pair(*l), chart="heads", only="middle")
+    c = np.stack([np.cos(b), np.sin(b)], 1)[:4] * r
+    q.add("holes", "evening", p + e[:4] * r + z * (back + .001), np.broadcast_to(z, (4, 3)), c + [.10 * dim + .05, .05], np.array([[0, 1, 2], [0, 2, 3]]), L=c * .5 + L0, chart="heads", only="middle")
 
 
 def H_normals(P, d):
@@ -303,6 +315,7 @@ def clapper():
         tube(q, "chain", "scale", P, .034, 7, closed=True)
     H.ghosts += ["ember"]
     H.light("ember", "POINT", (C[0], LAMP, C[2]), 620, (1, .60, .30), size=.42, dark=True)
+    H.light("pool", "SPOT", (C[0], 5.0, C[2]), 420, (1, .74, .50), size=.38, to=(C[0], 0, C[2]), wide=158, blend=1.0, dark=True)
     H.light("crown", "AREA", (C[0], y1 + .7, C[2]), 260, (.70, .84, 1.0), size=1.4, to=(C[0], 15, C[2]), spread=165)
     H.lamps.append(dict(at=[C[0], LAMP, C[2]], size=1.0, kind="lantern"))
 
@@ -483,6 +496,21 @@ def rivet_cut(p, to):
     box(q, "making", "layers", b - s[[0, 2]] * .13, b + s[[0, 2]] * .11, .042, .030, p[1], .003)
 
 
+TALL = {2: 1.20, 3: 1.02, 5: 1.04, 6: 1.10, 7: .96, 8: 1.14}
+HELD = {2: .11}
+
+
+def holder(p, to):
+    """Two small forks for the scissors, which cannot stand by themselves."""
+    f, s = np.array([math.sin(to), 0, -math.cos(to)]), np.array([math.cos(to), 0, math.sin(to)])
+    top_ = HELD[2] - .003
+    box(q, "making", "bar", *[(np.array(p) + s * e)[[0, 2]] for e in (-.062, .062)], .030, .006, p[1], .0015)
+    for e in (-.045, .045):
+        b = np.array(p, float) + s * e
+        tube(q, "making", "bar", np.array([b + [0, .004, 0], b + [0, top_, 0]]), .0022, 6)
+        tube(q, "making", "bar", np.array([b - f * .0085 + [0, top_ + .022, 0], b - f * .0075 + [0, top_, 0], b + f * .0075 + [0, top_, 0], b + f * .0085 + [0, top_ + .022, 0]]), .0018, 6)
+
+
 def stands():
     tops = {}
     for s in F.stands:
@@ -491,21 +519,22 @@ def stands():
         if n == 1:
             tops[1] = .46
             continue
-        h = high(w) if w else 1.02
+        h = TALL.get(n) or (high(w) if w else 1.02)
         R = min(.42, max(.205, .5 * math.hypot(w["width"], w["depth"]) * 1.06 + .05)) if w else .26
         to = math.atan2(s["x"] - C[0], -(s["z"] - C[2]))
-        far = math.hypot(s["x"] - C[0], s["z"] - C[2]) > 6.8
-        look = to + (math.pi if far else 0)
+        look = to + math.pi
         pedestal(s["x"], s["z"], R, h, FORMS[n], look, n)
         tops[n] = h
         size = w["height"] if w else .26
+        if n in HELD:
+            holder((s["x"], h, s["z"]), look)
         if n == 10:
             folded_bell((s["x"], h, s["z"]))
         if n == 11:
             rivet_cut((s["x"], h, s["z"]), look)
         if size < .7:
             p = arm(q, (s["x"], h, s["z"]), R * .84, look, size + .30, "bar", "lampglow")
-            H.light("work", "SPOT", p, 13 * (size + .30) ** 2 / .20, (1, .86, .68), size=.022, to=(s["x"], h, s["z"]), wide=80, blend=.7)
+            H.light("work", "SPOT", p, 21 * (size + .30) ** 2 / .20, (1, .86, .68), size=.022, to=(s["x"], h, s["z"]), wide=80, blend=.7)
     return tops
 
 
@@ -543,10 +572,10 @@ def build():
     tops = stands()
     H.toward("figure", (170, 235), 2.70, (C[0], 1.20, C[2]), 60, 9.0, "bar")
     rail(q, F, O, F.floor_r - .20, "fence", "worn", "bar", 1.32, posts=soft([(.055, 0), (.055, .02), (.034, .035), (.030, .48), (.036, .50), (.030, .52), (.030, .97), (.040, 1.0)], .006), cap=curve([(.040, 1.0), (.052, 1.03), (.050, 1.07), (.028, 1.10), (0, 1.11)], 3), posts_n=8)
-    spots = works(F, tops)
+    spots = works(F, tops, hold=HELD)
     standins([w for w in spots if w["spot"] == 1])
     near = [("hem", .005), ("wall", .006), ("cap", .012), ("lap", .004), ("strap", .004), ("patch", .01), ("lid", .002), ("boss", .004), ("chain", .003), ("basket", .003), ("core", .004), ("collar", .003), ("clapper", .003), ("floor", .002), ("hearth", .004), ("cold", .004), ("grate", .002), ("dais", .002), ("spot", .001), ("stands", .0016), ("making", .0005), ("arms", .0016), ("brackets", .0016), ("rail", .002), ("lip", .003), ("outer", .02), ("edge", .01)]
     far = [("hem", .05), ("wall", .05), ("cap", .06), ("strap", .05), ("patch", .06), ("lap", .05), ("outer", .03), ("basket", .012), ("core", .03), ("clapper", .03), ("chain", .02), ("collar", .02), ("rail", .008), ("stands", .012), ("dais", .01), ("lip", .01), ("edge", .03)]
     middle = [("hem", .015), ("wall", .015), ("cap", .02), ("lap", .012), ("strap", .010), ("patch", .02), ("boss", .010), ("chain", .008), ("basket", .006), ("core", .010), ("collar", .008), ("clapper", .008), ("lid", .02), ("floor", .002), ("hearth", .004), ("cold", .004), ("grate", .006), ("dais", .005), ("spot", .004), ("stands", .005), ("making", .003), ("arms", .004), ("brackets", .004), ("rail", .004), ("lip", .008), ("outer", .02), ("edge", .02)]
     dense = [("floor", 40), ("stands", 40), ("making", 60), ("dais", 40), ("spot", 40), ("rail-panel", 18), ("rail", 18), ("lip", 18), ("hem", 24), ("wall", 21), ("cap", 16), ("lap", 21), ("strap", 21), ("heads", 40), ("holes", 40), ("patch", 14), ("basket", 14), ("core", 10), ("chain", 8), ("arms", 24), ("brackets", 24), ("outer", 7), ("edge", 10), ("hearth", 16), ("cold", 12), ("grate", 14)]
-    H.finish(spots, dict(lantern=LAMP, tops=tops), near, far, dense, skip=("heads", "holes", "arms", "brackets", "making", "grate", "hearthkerb", "coldkerb", "cold", "spot", "boss"), export=True, middle=middle)
+    H.finish(spots, dict(lantern=LAMP, tops=tops), near, far, dense, skip=("heads", "holes", "arms", "brackets", "making", "grate", "hearthkerb", "coldkerb", "cold", "spot", "boss"), export=True, middle=middle, skip_middle=("heads", "holes"))

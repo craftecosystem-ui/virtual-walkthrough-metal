@@ -14,3 +14,13 @@ Only pages that were opened. What a page does not say is not claimed.
 The works on the stands: `design/works.json`, room `iron`. No picture or model of others is used in the room itself; every skin is drawn by the scripts here.
 
 **Free choice of the makers, not a fact:** the lights in the rivets, the holes in line with one spot, the size of everything.
+
+## The works on the stands
+
+From `sources.json` in the archive `iron.zip` of the release `metal-works-1`. The credit is shown beside each work.
+
+- de271b80, Areca nut scissors, kacip (iron-2): Ethnographic Museum in Kraków, 36174/MEK. Prof. Michał Siedlecki (1873–1940), gift. 3D model: Virtual Museums of Małopolska, CC0 1.0. [Model](https://sketchfab.com/3d-models/de271b808cfe4e398b0c5770ff6603a0), [licence](https://creativecommons.org/publicdomain/zero/1.0/). Changes: lighter, size, turned.
+- 0bc8645f, Pair of Candelabra (iron-5): Cleveland Museum of Art, 2010.2. Leonard C. Hanna Jr. Fund. 3D model: Cleveland Museum of Art, CC0 1.0. [Model](https://sketchfab.com/3d-models/0bc8645f4e6c4289a666d258f39f816a), [licence](https://creativecommons.org/publicdomain/zero/1.0/). Changes: lighter.
+- f79b558e, Ploughshare (iron-7): LWL-Museum für Archäologie, Herne. 3D model: LWL-Archaeologie, CC0 1.0. [Model](https://sketchfab.com/3d-models/f79b558e193c42d3959617deda1b848e), [licence](https://creativecommons.org/publicdomain/zero/1.0/). Changes: lighter, turned. Broken, as found.
+
+The other six works are not in the release; plain stand-ins of true size stand in their places.
