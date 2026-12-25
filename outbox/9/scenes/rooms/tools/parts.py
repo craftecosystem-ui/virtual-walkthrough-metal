@@ -118,7 +118,7 @@ def arm(parts, at, reach, to, size, skin="ring", glow="lampglow", lean=0.0):
     turned(parts, "arms", skin, [(.030, 0), (.030, .006), (.012, .014), (.010, .028)], foot, 20)
     h = c[-1]
     turned(parts, "arms", skin, curve([(.052, -.066), (.050, -.056), (.040, -.040), (.034, -.018), (.022, -.004), (.006, .004), (.006, .012)], 3), h, 24)
-    turned(parts, "arms", glow, [(.047, -.0605), (0, -.0600)], h, 20, outward=False)
+    top(parts, "arms", glow, .047, -.0605, h, n=20, up=-1)
     return h + [0, -.075, 0]
 
 
