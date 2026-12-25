@@ -111,7 +111,7 @@ def tiles(t):
     # pitch: black, poured, a little wavy, scratched where people walk
     A = Area(n, n, 3.6 / n)
     a, b = A.stain(3.6, 0, (.2, .1)), A.stain(1.2, 0, (.1, .8))
-    save(ME, "pitch", mix(V(.0085, .0088, .0105), V(.030, .031, .035), a[..., 1] * .7), .25 + .15 * smooth(.35, .9, a[..., 0]) + .05 * b[..., 0], 0, slope(.0011 * gaussian_filter(a[..., 1], 14, mode="wrap"), A.px, True) + A.slope("rub", 1.2, .8), (3.6, 3.6), t, f0=.025)
+    save(ME, "pitch", mix(V(.0085, .0088, .0105), V(.030, .031, .035), a[..., 1] * .7), .34 + .16 * smooth(.35, .9, a[..., 0]) + .05 * b[..., 0], 0, slope(.0011 * gaussian_filter(a[..., 1], 14, mode="wrap"), A.px, True) + A.slope("rub", 1.2, .8), (3.6, 3.6), t, f0=.025)
     A = Area(1024, 1024, 1 / 1024)
     a = A.stain(1.0, 0, (.2, .3))
     m = smooth(.45, .95, a[..., 1])

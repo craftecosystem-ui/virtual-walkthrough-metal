@@ -37,28 +37,6 @@
       ]
     },
     {
-      "name": "silver-lip",
-      "from": [
-        157.5,
-        8.6
-      ],
-      "az": 157.5,
-      "pitch": 33,
-      "fov": 70,
-      "samples": 64
-    },
-    {
-      "name": "silver-up",
-      "from": [
-        20,
-        5.0
-      ],
-      "az": 200,
-      "pitch": 58,
-      "fov": 95,
-      "samples": 64
-    },
-    {
       "name": "silver-work",
       "eye": [
         36.6,
@@ -71,6 +49,28 @@
         22.3002
       ],
       "fov": 62,
+      "samples": 64
+    },
+    {
+      "name": "silver-tarnish",
+      "from": [
+        112.5,
+        7.0
+      ],
+      "az": 112.5,
+      "pitch": 38,
+      "fov": 55,
+      "samples": 64
+    },
+    {
+      "name": "silver-back",
+      "from": [
+        112.5,
+        5.2
+      ],
+      "az": 292.5,
+      "pitch": 24,
+      "fov": 98,
       "samples": 64
     }
   ]
