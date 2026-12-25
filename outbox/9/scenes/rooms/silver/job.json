@@ -37,26 +37,55 @@
       ]
     },
     {
-      "name": "silver-pellet",
+      "name": "silver-back",
       "from": [
-        249,
-        4.6
+        112.5,
+        1.5
       ],
-      "az": 69,
-      "pitch": 56,
-      "fov": 34,
-      "samples": 64
+      "az": 185,
+      "pitch": 18,
+      "fov": 88,
+      "samples": 64,
+      "size": [
+        1600,
+        900
+      ]
     },
     {
-      "name": "silver-under",
+      "name": "silver-rail",
       "from": [
-        20,
-        2.2
+        292.5,
+        8.2
       ],
-      "az": 200,
-      "pitch": 72,
-      "fov": 34,
+      "az": 292.5,
+      "pitch": 4,
+      "fov": 70,
       "samples": 64
     }
-  ]
+  ],
+  "trial": {
+    "shots": [
+      {
+        "name": "pellet",
+        "eye": [
+          37.6,
+          1.6,
+          20.6
+        ],
+        "to": [
+          37.6,
+          1.6,
+          20.6
+        ],
+        "at": [
+          35.2922,
+          8.55,
+          14.6185
+        ],
+        "fov": 24,
+        "frames": 16,
+        "gap": 5
+      }
+    ]
+  }
 }
