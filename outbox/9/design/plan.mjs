@@ -171,7 +171,7 @@ const MACHINES = [['trip hammer', 203, 18.7, 2.3], ['mumbling hammer', 222, 18.9
 MACHINES.forEach(([n, a, r, size]) => stand('fire', 'fire-west', n, at(O, r, a), size))
 export const PLAY = ['strike', 'pour', 'raise', 'chase', 'lay the thread', 'let in the silver', 'draw the wire', 'strike the coin'].map((name, k) => ({ name, level: 'fire', p: name === 'pour' ? at(O, 13.85, 90) : at(O, 18.6, 20 + k * 20) })) // the pour stands between the two casting trees, at the bell
 // the works hang in opened moulds on two casting trees; places from scenes/rooms/fire/tree.py. 3 and 7 lie in one mould
-const MAKING = [[9.6109, -14.7076], [10.2538, -12.7129], [11.5602, -11.263], [12.1009, 7.5205], [10.0556, 7.8919], [8.2502, 8.9221], [11.6036, -11.0168]]
+const MAKING = [[9.8328, -14.3846], [10.2351, -12.7021], [11.3915, -11.6167], [11.7442, 7.683], [10.0619, 7.9092], [8.6278, 8.8173], [11.4349, -11.3705]]
 MAKING.forEach((p, k) => stand('fire', 'fire-east', `making-${k + 1}`, p, 0.5, k === 2 || k === 6 ? { on: 'mould-3' } : {}))
 stand('fire', 'fire-east', 'field-smithy', [4.8923, -18.1195], 0.42)
 for (let k = 0; k < 8; k++) stand('lip', k < 4 ? 'lip-east' : 'lip-west', `lip-${k + 1}`, at(O, 63.4, 22.5 + k * 45), 0.6)

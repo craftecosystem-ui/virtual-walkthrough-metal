@@ -180,7 +180,7 @@ def sawn(s, at, d, r, seed=0, name="tree", skin="sawncut"):
     flat_ = np.stack([np.stack([np.cos(g), np.sin(g)], -1) * (r * wob)[:, None] * q for q in (0, .90)])
     grid(s, name, skin, np.stack([ring(0, 0), ring(.90, 0)]), np.broadcast_to(d, (2, k + 1, 3)), flat_)
     P = np.stack([ring(.90, 0), ring(.97, -.0022), ring(1.0, -.007)])
-    grid(s, name, "sawncut", P, np.stack([unit(d + .35 * e), unit(d + e), e]), np.stack([np.stack([np.cos(g), np.sin(g)], -1) * r * q for q in (.90, .97, 1.05)]))
+    grid(s, name, GOLD_, P, np.stack([unit(d + .35 * e), unit(d + e), e]), np.stack([np.stack([np.cos(g), np.sin(g)], -1) * r * q for q in (.90, .97, 1.05)]))
 
 
 def stub(s, C, r, y, way, seed=0, R=.036, long=.075):

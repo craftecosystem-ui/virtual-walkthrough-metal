@@ -478,17 +478,17 @@ def castgold(t, n=2048, tile=1.2):
     px = tile / n
     big, mid, fine, grain = cloud(n, 1.7, 441, 2, 40), cloud(n, 1.2, 442, 7, 34), cloud(n, .4, 443, 150, 420), cloud(n, 0, 444, 420)
     d, i, tag = cells(n, tile, 900, 445)
-    size = .0012 + .0055 * tag[i][..., 0] ** 5
+    size = .0010 + .0042 * tag[i][..., 0] ** 5
     dome = np.sqrt(np.maximum(0, 1 - (d[..., 0] / size) ** 2)) * size
-    sign = np.where(tag[i][..., 1] > .62, .5, -.8) * (tag[i][..., 2] > .45)
+    sign = np.where(tag[i][..., 1] > .62, .5, -.8) * (tag[i][..., 2] > .66)
     h = .0016 * mid + .000075 * (fine - .5) + .000030 * (grain - .5) + .5 * dome * sign
     tone = .34 * mid + .26 * big + .40 * cloud(n, 1.45, 448, 3)  # the skin follows the relief, but not to the letter
     deep = smooth(.60, .18, tone)  # 1 in the hollows
     rub = smooth(.42, .82, tone)  # 1 where it stands out
-    pit = (dome > 0) * (sign < 0)
+    pit = gaussian_filter(((dome > 0) * (sign < 0)).astype(float), 1.6, mode="wrap")
     col = mix(V(.62, .345, .125), V(.88, .575, .240), rub)
     col = mix(col, V(.190, .085, .034), .85 * deep)
-    col = mix(col, V(.040, .024, .014), np.clip(.9 * pit + .30 * deep * smooth(.6, .9, fine), 0, 1))
+    col = mix(col, V(.040, .024, .014), np.clip(.62 * pit + .30 * deep * smooth(.6, .9, fine), 0, 1))
     save(ME, "castgold", col, np.clip(.31 - .10 * rub + .20 * deep + .07 * (fine - .5) + .25 * pit, .17, .8), 1 - .35 * np.clip(deep * .6 + pit, 0, 1), slope(wrap(h, .5), px), tile, t)
 
 
@@ -506,8 +506,9 @@ def sawncut(t, n=512, tile=.12):
     h = (h + .000014 * cross) * .8
     rough = np.clip(.24 + .03 * a + .10 * mid, .16, .5)
     save(ME, "sawncut", V(.86, .60, .31) * (.92 + .10 * mid)[..., None], rough, 1, slope(h, px), tile, t)
-    # the seat under a work: the same strokes, but brown with age and dull, so that it stays quiet
-    save(ME, "seatcut", mix(V(.150, .078, .036), V(.085, .048, .028), mid), np.clip(rough + .20, .3, .7), .9, slope(h, px), tile, t)
+    # the seat under a work: rubbed smooth long ago and dark with age, without strokes, so that it stays quiet
+    deep, fine = cloud(n, 1.5, 455, 3), cloud(n, .4, 456, 40)
+    save(ME, "seatcut", mix(V(.058, .040, .028), V(.100, .062, .038), deep) * (.9 + .2 * fine)[..., None], np.clip(.40 + .16 * (1 - deep) + .06 * fine, .3, .7), .9, slope(wrap(.00025 * deep + .000015 * fine, .2), px), tile, t)
 
 
 def clayrim(t):

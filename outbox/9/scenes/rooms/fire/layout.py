@@ -38,7 +38,7 @@ GREAT = [dict(az=230.0, r=16.2, ends=((209, 16.6, 4.1, False, True), (250, 16.2,
 BELLAT = dict(az=90.0, r=13.85)
 ARC = dict(r=15.0, a=0.0, b=90.0)  # one more channel: from the pit towards the north door and in a wide bow to the bell
 CUTS = sorted([t["az"] for t in TREES + GREAT] + [BELLAT["az"], RUN["start"], ARC["a"]])
-LIT = {1: 85, 2: 46, 3: 42, 4: 80, 5: 85, 6: 70}  # watts of the small lamp of each work
+LIT = {1: 85, 2: 46, 3: 42, 4: 52, 5: 80, 6: 60}  # watts of the small lamp of each work
 FURNACE = dict(a=322.6, b=341.0, face=20.8, high=5.7)
 SLIT = dict(az=200.0, wide=1.25, y=(4.85, 7.45))
 KERB = dict(r0=10.92, r1=11.14, high=.46)
