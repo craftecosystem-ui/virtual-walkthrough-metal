@@ -26,7 +26,7 @@ pics = sorted(Path(sys.argv[3] if len(sys.argv) > 3 else run).glob(f"pictures-{m
 grab = lambda p, t=count: (re.search(p, t) or [None, "not found"])[1]
 out = [f"# Card, {me.title()}", "", *w["words"], ""]
 out += ["## Counted by the machines", "",
-        f"- Triangles: {grab(r'triangles: ([\d,]+)', check)} in the whole ring and both halls; no thinner copies for far away yet.",
+        f"- Triangles: {grab(r'triangles: ([\d,]+)', check)} in the whole ring and both halls; {grab(r'far.glb: ([\d,]+)', check)} in the copy for far away.",
         *[f"- View {a}: {b}" for a, b in re.findall(r"view (\w+): (.*?)(?: \(walls.*)?$", count, re.M)],
         f"- Materials: {grab(r'triangles: [\d,]+ in (\d+)', check)}, one picture set each. Shape: {mb[1] if mb else '?'} MB before packing.",
         f"- T-joints: {grab(r'T-joints: (.*)')}", f"- Needles: {grab(r'needle faces: (.*)')}", f"- Faces in one plane: {grab(r'in one plane, closer than 5 mm: (.*)')}",

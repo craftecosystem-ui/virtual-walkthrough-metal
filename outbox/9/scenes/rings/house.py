@@ -74,7 +74,7 @@ class House(Ring):
             H[-1] = sill + .02
             self.add("ember", smooth_grid(line.put(U, H, D), np.stack([U, np.concatenate([np.zeros((1, n)), np.cumsum(np.hypot(np.diff(D, axis=0), np.diff(H, axis=0)), 0)])], -1), line.put(c, 9.0, np.array(0.0))), "embers")
             self.cauldron(line, c, sill, apex, great)
-            lip = [(.0, -.10), (.085, -.09), (.115, -.05), (.115, .03), (.085, .07), (.02, .08), (.0, .02)]
+            lip = [(-.015, -.10), (.085, -.09), (.115, -.05), (.115, .03), (.085, .07), (.02, .08), (-.015, .02)]
             uu = np.linspace(c - w / 2 - .12, c + w / 2 + .12, 13)
             for q in runs(np.array(lip) + [0, sill]):
                 self.add("bronze", swept(line, q, uu), "hearth lip", .8)
@@ -190,7 +190,7 @@ class House(Ring):
         line = Line(polar(np.full(n, RI), s * np.radians(np.linspace(A0 - .3, A1 + .3, n))), polar(np.full(n - 1, 15), s * np.radians(np.linspace(A0, A1, n - 1))))
         U = lambda a: rad(a - A0 + .3) * RI
         u = np.linspace(0, line.L, n)
-        for q in runs([(.20, -.02), (.20, .06), (.175, .11), (.165, .40), (.20, .45), (.20, .52), (.0, .56)]):
+        for q in runs([(.20, -.02), (.20, .06), (.175, .11), (.165, .40), (.20, .45), (.20, .52), (-.02, .56)]):
             self.add("bronze", swept(line, q, u), "inner plinth", .7)
         for q in runs([(-.02, .92), (.05, .93), (.10, .99), (.27, 1.02), (.29, 1.035), (.29, 1.07), (.27, 1.085), (-.02, 1.09)]):
             self.add("bronze", swept(line, q, u), "shelf", .8)
@@ -242,7 +242,7 @@ class House(Ring):
                 self.add("lime", flat(line, [np.concatenate([[[0, -.02]], [[mid - 11.2 - 1.5, -.02]], o[::-1] if o[0, 0] > o[-1, 0] else o, [[mid - 11.2 + 1.5, -.02]], [[line.L, -.02]], top])], step=.35), name)
                 self.add("mould", frame(line, o, [(-.01, -.03), (-.01, .06), (.03, .095), (.075, .095), (.10, .055), (.14, .055), (.175, .02), (.175, -.03)]), "door frame", .8)
                 for a, b in ((0, mid - 11.2 - 1.66), (mid - 11.2 + 1.66, line.L)):
-                    for q in runs([(.17, -.02), (.17, .05), (.150, .10), (.135, .30), (.165, .34), (.165, .40), (.0, .455)]):
+                    for q in runs([(.17, -.02), (.17, .05), (.150, .10), (.135, .30), (.165, .34), (.165, .40), (-.02, .455)]):
                         self.add("bronze", swept(line, q, np.linspace(a, b, 6)), "plinth", .7)
             q = opening(3.0, 2.55, 3.42, 7, cx=0)
             xz = lambda x, a: polar(mid + x, np.full(np.shape(x), f(a)))
@@ -333,7 +333,7 @@ class House(Ring):
         for x in (-1, 1):
             for lo, hi in ((1.72, line.L / 2),):
                 u = np.linspace(line.L / 2 + x * lo, line.L / 2 + x * hi, 6)
-                for q in runs([(.17, -.02), (.17, .05), (.150, .10), (.135, .30), (.165, .34), (.165, .40), (.0, .455)]):
+                for q in runs([(.17, -.02), (.17, .05), (.150, .10), (.135, .30), (.165, .34), (.165, .40), (-.02, .455)]):
                     self.add("bronze", swept(line, q, np.sort(u)), "plinth", .7)
 
     def stands(self):
