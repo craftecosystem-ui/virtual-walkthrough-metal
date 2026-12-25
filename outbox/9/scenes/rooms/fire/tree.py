@@ -103,7 +103,7 @@ def flow(s, pts, r0, r1, n=10, step=.16, root=0.0, tip=0.0, swell=(), seed=0, se
     t = np.unique(np.r_[t, [min(.05, l[-1] * .1), l[-1] - min(.05, l[-1] * .1)] if root or tip else []])
     C = c(t)
     r = r0 + (r1 - r0) * t / l[-1]
-    r = r * (1 + .05 * np.sin(t * 7.3 + seed) * np.sin(t * 3.1 + 2 * seed))
+    r = r * (1 + .09 * np.sin(t * 7.3 + seed) * np.sin(t * 3.1 + 2 * seed) + .035 * np.sin(t * 17 + 3 * seed))
     r = r + root * np.exp(-t / max(.10, 1.1 * r0)) + tip * np.exp(-(l[-1] - t) / max(.08, 1.1 * r1))
     for p, k in swell:
         r = r + k * np.exp(-((t - p * l[-1]) / (.07 + .6 * k)) ** 2)
@@ -116,7 +116,7 @@ def flow(s, pts, r0, r1, n=10, step=.16, root=0.0, tip=0.0, swell=(), seed=0, se
         side = unit(np.cross(T, np.where(np.abs(T[:, 1:2]) > .9, [[0, 0, 1.]], [[0, 1., 0]])))
         up = np.cross(side, T)
         for sg in (-1, 1):
-            f = (.004 + .05 * r) * (1 + .5 * np.sin(t * 11 + sg))
+            f = (.007 + .08 * r) * (1 + .6 * np.sin(t * 11 + sg))
             a, b, e = (C + (sg * side * math.cos(g) + up * math.sin(g)) * (r * .985 + h)[:, None] for g, h in ((-.10, 0 * f), (0, f), (.10, 0 * f)))
             u = np.stack([t, 0 * t], -1)
             grid(s, name, GOLD_, np.stack([a, b]), np.stack([unit(sg * side - up)] * 2), np.stack([u, u + [0, .02]]))
@@ -162,7 +162,7 @@ def piece(s, kind, p, d, k=1.0, seed=0):
         tube(s, "twig", GOLD_, p + q[:, :1] * e + q[:, 1:] * [0, 1, 0], np.linspace(.0085, .004, 11) * k, 5, up=d)
 
 
-def twig(s, a, d, L, r, kind, seed=0, lift=.30, k=2.0):
+def twig(s, a, d, L, r, kind, seed=0, lift=.30, k=2.9):
     """A small runner with a cast piece at its end."""
     d = unit(np.asarray(d, float) * [1, 0, 1])
     y = np.array([0, 1., 0])
@@ -227,7 +227,7 @@ FOOT = .36  # how high the work's own gate rises over the foot of the mould
 def east(seed=0, high=7.25, channel=(0, 0, 1)):
     """A tree with three moulds. Returns the shapes and, for each work, where it stands and how it is turned."""
     s, seats = Parts(), []
-    C, r = stem(s, high, .205, .125, ((4.15, .05), (4.75, .06), (5.30, .035), (5.80, .03), (6.25, .03)), channel, seed)
+    C, r = stem(s, high, .215, .125, ((4.15, .05), (4.75, .06), (5.30, .035), (5.80, .03), (6.25, .03)), channel, seed)
     spots = ((0.0, .92, 1.00, 0, 1.26), (-2.0, .95, .62, 20, 1.10), (2.0, .95, .62, -20, 1.10))
     for i, (x, y, z, turn, k) in enumerate(spots):
         m = mould(k, seed + i)
@@ -353,7 +353,7 @@ def bell(s, lights, R=1.40, base=1.05):
         d = np.array([math.sin(g), 0, -math.cos(g)])
         rod(s, "bellmould", "castgold", d * .40 + [0, y - .10, 0], d * .40 + [0, y + .42 + .06 * math.sin(3 * g), 0], .013, 6)
     g = math.radians(240)
-    lights.append(dict(name="bellglow", kind="AREA", at=(1.75 * math.sin(g), base + .75, -1.75 * math.cos(g)), to=(0, base + .30, 0), power=150, colour=(1, .62, .30), size=(1.2, .7), spread=150))
+    lights.append(dict(name="bellglow", kind="AREA", at=(1.75 * math.sin(g), base + .75, -1.75 * math.cos(g)), to=(0, base + .30, 0), power=16, colour=(1, .50, .20), size=(1.2, .7), spread=150))
     return y + .48
 
 
@@ -472,8 +472,8 @@ def build(q, lights):
             m["x"], m["z"] = float(p[0]), float(p[2])
             tops[m["id"]] = float(p[1] - F)
             lights.append(dict(name="work", kind="SPOT", at=to(seat["lamp"]), to=to(seat["at"] + [0, .20, 0]), power=LIT.get(n, 40), colour=(1, .92, .80), size=.02, wide=62, blend=.8))
-        lights.append(dict(name="treelight", kind="AREA", at=to((-1.4, 5.6, 4.2)), to=to((0, 4.3, 0)), power=460, colour=(1, .86, .66), size=(2.2, 1.0), spread=120))
-        lights.append(dict(name="treefoot", kind="AREA", at=to((.6, .10, 1.9)), to=to((0, 4.2, .2)), power=150, colour=(1, .50, .18), size=(2.6, .5), spread=140))
+        lights.append(dict(name="treelight", kind="AREA", at=to((-1.4, 5.6, 4.2)), to=to((0, 4.3, 0)), power=190, colour=(1, .86, .66), size=(2.2, 1.0), spread=120))
+        lights.append(dict(name="treefoot", kind="AREA", at=to((.6, .10, 1.9)), to=to((0, 4.2, .2)), power=80, colour=(1, .50, .18), size=(2.6, .5), spread=140))
     for j, t in enumerate(GREAT):
         ex, ez, out = frame(t)
         here = out * t["r"]
@@ -483,7 +483,7 @@ def build(q, lights):
         to = into(q, s, f"t{j + 3}", t["az"], t["r"])
         for p in lamps:
             lights.append(dict(name="tree", kind="SPOT", at=to(p), to=to(np.array(p) - [0, 1, 0]), power=620, colour=(1, .82, .56), size=.06, wide=140, blend=.6))
-        lights.append(dict(name="treelight", kind="AREA", at=to((.8, 4.4, 4.0)), to=to((0, 4.9, 0)), power=420, colour=(1, .86, .66), size=(2.2, 1.0), spread=120))
+        lights.append(dict(name="treelight", kind="AREA", at=to((.8, 4.4, 4.0)), to=to((0, 4.9, 0)), power=190, colour=(1, .86, .66), size=(2.2, 1.0), spread=120))
     s, L = Parts(), []
     lip = bell(s, L)
     ladle(s, L, lip)

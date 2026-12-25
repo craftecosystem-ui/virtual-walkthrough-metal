@@ -29,14 +29,14 @@ BED = -1.78
 WARM = ((35, 6.3, 3.6, .37), (160, 5.6, 4.3, .39), (278, 6.9, 3.2, .36))  # the three hot fields of the melt: where (degrees, metres), how broad, how much
 RUN = dict(r=11.46, half=.24, start=330.3, out=17.0, back=20.75)  # the metal comes from the furnace, goes round the whole pit and out to every tree and to the bell
 # the casting trees: where the stem stands, which way it is turned, which works it carries
-TREES = [dict(az=50.0, r=13.2, turn=216, works=(2, 1, 3)), dict(az=130.0, r=13.2, turn=288, works=(5, 4, 6))]
+TREES = [dict(az=50.0, r=13.2, turn=216, works=(2, 1, 3)), dict(az=130.0, r=13.5, turn=330, works=(5, 4, 6))]
 # the great ones by the machines: their arches (bearing, distance, height of the lamp, whether it meets the next tree, whether a lamp hangs there), and the arm over the machines
 GREAT = [dict(az=230.0, r=16.2, ends=((209, 16.6, 4.1, False, True), (250, 16.2, 4.6, True, True)), over=(231.5, 18.3, 3.5)),
          dict(az=270.0, r=16.2, ends=((250, 16.2, 4.6, True, False), (290, 16.2, 4.6, True, True)), over=(270, 18.5, 3.6)),
          dict(az=310.0, r=16.2, ends=((290, 16.2, 4.6, True, False), (331, 16.6, 4.1, False, True)), over=(310, 18.3, 3.5))]
 BELLAT = dict(az=90.0, r=13.85)
 CUTS = sorted([t["az"] for t in TREES + GREAT] + [BELLAT["az"], RUN["start"]])
-LIT = {1: 60, 2: 40, 3: 36}  # watts of the small lamp of each work
+LIT = {1: 60, 2: 34, 3: 30}  # watts of the small lamp of each work
 FURNACE = dict(a=322.6, b=341.0, face=20.8, high=5.7)
 SLIT = dict(az=200.0, wide=1.25, y=(4.85, 7.45))
 KERB = dict(r0=10.92, r1=11.14, high=.46)

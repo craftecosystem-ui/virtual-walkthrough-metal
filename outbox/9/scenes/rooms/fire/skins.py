@@ -483,12 +483,12 @@ def castgold(t, n=2048, tile=1.2):
     size = .004 + .010 * tag[i][..., 0] ** 3
     dome = np.sqrt(np.maximum(0, 1 - (d[..., 0] / size) ** 2)) * size
     sign = np.where(tag[i][..., 1] > .45, .55, -.75) * (tag[i][..., 2] > .35)
-    h = .0024 * mid + .0011 * fold + .00035 * (fine - .5) + .45 * dome * sign
+    h = .0046 * mid + .0030 * fold + .00035 * (fine - .5) + .45 * dome * sign
     burnt = np.clip(smooth(.62, .95, .55 * big + .45 * mid) * .55 + (dome > 0) * (sign < 0) * .8 + .25 * smooth(.6, .9, fine) * smooth(.5, .8, big), 0, .9)
     col = mix(V(.90, .53, .16), V(.98, .67, .27), fold * .7 + .3 * fine)
     col = mix(col, V(.80, .40, .17), .45 * smooth(.45, .8, cloud(n, 1.5, 446, 3)))  # redder where it stayed hot
     col = mix(col, V(.060, .040, .026), burnt)
-    save(ME, "castgold", col, np.clip(.27 + .10 * mid + .08 * fine + .35 * burnt, .2, .9), 1 - .75 * burnt, slope(wrap(h, .9), px) * .8, tile, t)
+    save(ME, "castgold", col, np.clip(.31 + .12 * mid + .08 * fine + .35 * burnt, .2, .9), 1 - .75 * burnt, slope(wrap(h, .9), px) * .8, tile, t)
 
 
 def hotbell(t, n=1024, tile=1.6):
@@ -496,7 +496,7 @@ def hotbell(t, n=1024, tile=1.6):
     px = tile / n
     big, mid, fine = cloud(n, 1.5, 451, 2), cloud(n, 1.2, 452, 7), cloud(n, .6, 453, 50)
     g = np.clip(.42 + .45 * smooth(.2, .85, .85 * big + .15 * mid) - .06 * fine, 0, 1)
-    save(ME, "hotbell", mix(V(.40, .22, .09), V(.10, .055, .03), 1 - g), .38 + .15 * mid, .85, slope(wrap(.0014 * mid + .0003 * fine, .8), px), tile, t, glow=(g, V(1.0, .27, .035) * 2.1))
+    save(ME, "hotbell", mix(V(.16, .07, .03), V(.05, .028, .018), 1 - g), .55 + .15 * mid, .6, slope(wrap(.0014 * mid + .0003 * fine, .8), px), tile, t, glow=(g, V(1.0, .15, .012) * 1.5))
 
 
 def leather(t, n=1024, tile=.6):
@@ -541,8 +541,8 @@ def all_skins():
     hotbell(t)
     metalware(t, "cutbronze", (.86, .56, .30), (.62, .36, .17), rough=(.20, .10), blows=.02, tile=.3, n=512, seed=411)  # where it was sawn off
     loam(t, "claycoat", a=(104, 80, 60), b=(150, 120, 92), seed=421, f=.6)
-    loam(t, "clayfired", a=(120, 58, 38), b=(158, 84, 54), seed=425, f=.2)
-    plain(t, "claydark", (24, 20, 19), .34, tile=.8, seed=431, deep=.0004, dark=.8)
+    loam(t, "clayfired", a=(92, 40, 25), b=(122, 58, 36), seed=425, f=.2)
+    plain(t, "claydark", (13, 11, 11), .46, tile=.8, seed=431, deep=.0004, dark=.8)
     flat(ME, "seam", (.05, .02, .01), t, glow=(2.2, .95, .30), rough=.8)
     iron(t, "ironweb", tile=1.2, rust=.30, rivets=(.12, (.06, 1.14), .013), seed=56, dent=.12)
     iron(t, "flange", tile=.34, n=512, rust=.25, rivets=(.34 / 3, (.05, .29), .014), seed=60, dent=.10)

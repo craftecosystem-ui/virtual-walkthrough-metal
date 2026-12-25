@@ -172,7 +172,7 @@ def runner(q):
             H.give(q, "bank", "loam")
     for a in CUTS:
         first = a == RUN["start"]
-        straight(a, r + h, RUN["back"] if first else BELLAT["r"] if a == BELLAT["az"] else RUN["out"], 17.0)
+        straight(a, r + h, RUN["back"] if first else 17.0 if a == BELLAT["az"] else RUN["out"], 17.0)
     n = int(2 * math.pi * r / step)
     for i in range(n):
         g = 360 * i / n
