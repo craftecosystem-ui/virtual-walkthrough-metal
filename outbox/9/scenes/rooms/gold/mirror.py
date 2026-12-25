@@ -28,7 +28,21 @@ def agx(x):
     return np.clip(v @ B.T, 0, 1)
 
 
-def seen(P, D, wash, pearl):
+COOL = np.array([.86, .93, 1.0])
+
+
+def band(P, D, r, y0, y1, inward, n, fill):
+    a = (D[..., [0, 2]] ** 2).sum(-1)
+    b = (P[..., [0, 2]] * D[..., [0, 2]]).sum(-1)
+    c = (P[..., [0, 2]] ** 2).sum(-1) - r * r
+    d = np.maximum(b * b - a * c, 0)
+    t = (-b + np.where(inward, 1, -1) * np.sqrt(d)) / np.maximum(a, 1e-9)
+    X = P + D * t[..., None]
+    g = (np.arctan2(X[..., 0], -X[..., 2]) / TAU * n) % 1
+    return (b * b > a * c) & (t > .05) & (X[..., 1] > y0) & (X[..., 1] < y1) & (np.abs(g - .5) < fill / 2)
+
+
+def seen(P, D, wash, pearl, low=0.0, high=0.0, floor=(.050, .030, .018)):
     out = np.zeros_like(D)
     t = np.full(D.shape[:-1], 60.0)
     for _ in range(9):
@@ -40,12 +54,12 @@ def seen(P, D, wash, pearl):
     r, y, a = np.hypot(X[..., 0], X[..., 2]), X[..., 1], np.arctan2(X[..., 0], -X[..., 2])
     bay = (a / TAU * 24) % 2
     red = (bay > 1.18) & (bay < 1.82) & (y > 4.7) & (y < 8.6)
-    wall = GOLD * LIGHT * (.30 - .20 * smooth(6, 12, y))[..., None]
+    wall = GOLD ** 2.6 * LIGHT * (.30 - .20 * smooth(6, 12, y))[..., None]
     wall = np.where(red[..., None], [.030, .0018, .0025], wall)
     wall = np.where((y < FRINGE)[..., None], [.035, .024, .016], wall)
     sky = np.where((np.cos(a) > -.2)[..., None], np.array([.85, .46, .26]), np.array([.060, .034, .018]))
     wall = np.where((y < 2.45)[..., None], sky, wall)
-    ground = np.array([.050, .030, .018]) * (1 + 1.5 * np.exp(-(r / 4) ** 2))[..., None]
+    ground = np.array(floor) * (1 + 1.5 * np.exp(-(r / 4) ** 2))[..., None]
     out = np.where((y < .25)[..., None], ground, wall)
     k = -P @ [0, 1, 0] / np.minimum(D[..., 1], -1e-6)
     Q = P + D * k[..., None]
@@ -60,10 +74,12 @@ def seen(P, D, wash, pearl):
     m = (O - [0, -1.3, 0])
     b = (m * D).sum(-1)
     d2 = np.sqrt(np.maximum((m * m).sum(-1) - b * b, 0))
-    return np.where(((d2 < 1.2) & (b > 0) & (d >= .46))[..., None], GOLD * .20, out)
+    out = np.where(((d2 < 1.2) & (b > 0) & (d >= .46))[..., None], GOLD * .20, out)
+    out = out + band(P, D, 10.1, 2.45, 3.75, True, 8, .8)[..., None] * COOL * low
+    return out + band(P, D, 1.9, 6.4, 10.2, False, 6, .85)[..., None] * COOL * high
 
 
-def mirror(name, box, eye, wide=300, samples=16, wash=1.0, pearl=(7, 5.6, 3.8), base=None):
+def mirror(name, box, eye, wide=300, samples=16, wash=1.0, pearl=(7, 5.6, 3.8), **k_):
     q = json.loads((BELLS / "skins/gold/table.json").read_text(encoding="utf-8"))[name]
     im = lambda k, m: Image.open(ROOMS / "gold" / q[k]).convert(m)
     W, high = q["metres"]
@@ -101,7 +117,7 @@ def mirror(name, box, eye, wide=300, samples=16, wash=1.0, pearl=(7, 5.6, 3.8), 
         d = 2 * (view * h).sum(-1, keepdims=True) * h - view
         ok = (d * M).sum(-1) > 0
         fresnel = f0 + (1 - f0) * (1 - np.clip((view * h).sum(-1, keepdims=True), 0, 1)) ** 5
-        total += np.minimum(seen(P, d, wash, pearl) * fresnel * ok[..., None], 12)
+        total += np.minimum(seen(P, d, wash, pearl, **k_) * fresnel * ok[..., None], 12)
     return Image.fromarray((agx(total / samples) * 255).astype(np.uint8))
 
 

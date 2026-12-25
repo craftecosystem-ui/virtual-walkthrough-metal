@@ -251,8 +251,8 @@ def lamp():
         P = np.array([C[0], m, C[2]]) + np.sin(g)[:, None] * w * .085 + np.cos(g)[:, None] * np.array([0, l * .60, 0])
         tube(q, "chain", "gold", P, .020, 6, up=np.cross(w, [0, 1.0, 0]), closed=True)
     H.light("lantern", "POINT", (C[0], LAMP + .42, C[2]), 1800, (1, .93, .82), size=.42, dark=True)
-    H.light("crown", "AREA", (C[0], 9.55, C[2]), 1.5, (1, .94, .84), size=.8, to=(C[0], 17, C[2]), spread=170)
-    H.light("floor", "AREA", (C[0], LAMP - .55, C[2]), 420, (1, .93, .82), size=1.5, to=(C[0], 0, C[2]), spread=165)
+    H.light("crown", "AREA", (C[0], 9.55, C[2]), 1.5, (1, .94, .84), size=.8, to=(C[0], 17, C[2]), spread=170, seen=True)
+    H.light("floor", "AREA", (C[0], LAMP - .55, C[2]), 420, (1, .93, .82), size=1.5, to=(C[0], 0, C[2]), spread=165, seen=True)
     H.lamps.append(dict(at=[C[0], LAMP + .42, C[2]], size=.95, kind="lantern"))
 
 
@@ -261,7 +261,7 @@ def lights():
         a = float(F.angle(np.array((k + .5) * STEP)))
         f = float(F.factor(a))
         p = H.at(a, 9.90, .035)
-        H.light("wash", "AREA", p, 96 if k % 2 else 108, (1, .94, .84), size=(1.5, .26), to=H.at(a, 9.3 * f, 7.8), spread=56)
+        H.light("wash", "AREA", p, 96 if k % 2 else 108, (1, .94, .84), size=(1.5, .26), to=H.at(a, 9.3 * f, 7.8), spread=56, seen=True)
         if k % 2:
             s, _n = place(k, 0.0, LOW + .16, -DEEP + .085, REF, V0)
             e, _n = place(k, 0.0, LOW + 2.6, -DEEP * .55, REF, V0)
@@ -274,6 +274,13 @@ def around_lamp():
     for i in range(4):
         a = TAU * (i + .5) / 4
         H.light("lampwash", "SPOT", H.at(a, 7.6, 11.4), 420, (1, .94, .84), size=.06, to=(C[0], 7.9, C[2]), wide=26, blend=.9)
+
+
+def bands():
+    for n, r, y, w, h, power, way in ((12, 9.9, 3.10, 4.2, 1.3, 3.1, -1), (6, 1.9, 8.30, 1.6, 3.8, 5.7, 1)):
+        for i in range(n):
+            a = TAU * (i + .5) / n
+            H.light("band", "AREA", H.at(a, r, y), power, (.86, .93, 1.0), size=(w, h), to=H.at(a, r + way, y), spread=180, seen=True)
 
 
 def floors():
@@ -406,7 +413,7 @@ def square():
 
 
 def main():
-    for f in (walls, ribs, lip, fringe, jewels, lamp, around_lamp, lights, floors):
+    for f in (walls, ribs, lip, fringe, jewels, lamp, around_lamp, lights, bands, floors):
         f()
     H.crown = lotus
     tops = stands()
