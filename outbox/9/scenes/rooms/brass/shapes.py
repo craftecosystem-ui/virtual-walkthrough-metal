@@ -83,16 +83,17 @@ def sprues():
     """Cut ends of the channels through which the metal ran in: two beside each ridge, high up, each cut differently."""
     rng = np.random.default_rng(9)
     for k in range(12):
-        for e, v in ((-1, 8.6), (1, 6.7), (1, 1.32) if k % 3 == 1 else (-1, 10.4)):
+        for e, v in ((-1, 7.4), (1, 5.7), (1, 1.32) if k % 3 == 1 else (-1, 9.6)):
             v += rng.uniform(-.25, .25)
             a = k * STEP + e * STEP * (.066 if v > 5 else .040)
             p, u, w, n = spot(a, v)
-            R, L = (rng.uniform(.074, .092), rng.uniform(.07, .13)) if v > 5 else (rng.uniform(.042, .058), rng.uniform(.035, .08))
+            R, L = (rng.uniform(.095, .120), rng.uniform(.07, .10)) if v > 5 else (rng.uniform(.042, .058), rng.uniform(.035, .08))
             if v > 5:
                 # the channel itself, left standing from the ridge to the cut stump
                 g = [spot(k * STEP + e * STEP * t, v + (t - .066) * 5, .004)[0] for t in np.linspace(.004, .066, 6)]
-                tube(q, "sprues", "cast", np.array(g), np.linspace(.050, .040, 6), 8)
-            lean = rng.uniform(-.25, .25, 2)
+                tube(q, "sprues", "cast", np.array(g), np.linspace(.105, .080, 6), 8, up=n, flat=.6)
+            # the saw came from below, so the bright cut looks down at the visitor
+            lean = np.array([rng.uniform(-.25, .25), rng.uniform(.35, .60) if v > 5 else rng.uniform(-.25, .25)])
             g = np.linspace(0, TAU, 17)
             ring = np.cos(g)[:, None] * u + np.sin(g)[:, None] * w
             prof = [(1.55, -.01), (1.18, .012), (1.04, .03), (1.0, L)]
@@ -173,11 +174,12 @@ def floors():
 
 
 def evening():
-    """The cool sky opposite the sun, let in through the open band: hidden lamps outside the rail."""
-    for a in (68, 105, 142):
+    """The cool sky north and south of the sun, let in through the open band: hidden lamps outside the rail.
+    None between 69 and 155 degrees: there the core stands and no sky is seen. They shine upwards only, clear of the floor."""
+    for a in (8, 36, 196):
         t = math.radians(a)
         d = np.array([math.sin(t), 0, -math.cos(t)])
-        H.light("evening", "AREA", np.array(C) + d * 13.6 + [0, .95, 0], 900, (.46, .64, 1), size=(5.0, 1.0), to=np.array(C) - d * 9.5 + [0, 6.6, 0], spread=75)
+        H.light("evening", "AREA", np.array(C) + d * 13.6 + [0, .95, 0], 330, (.46, .64, 1), size=(5.0, .8), to=np.array(C) - d * 9.5 + [0, 9.4, 0], spread=38)
 
 
 def lamps():

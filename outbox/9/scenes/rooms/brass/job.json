@@ -2,6 +2,22 @@
  "room": "brass",
  "web": true,
  "samples": 32,
+ "bake": {
+  "samples": 16,
+  "size": 2048
+ },
+ "captures": [
+  {
+   "file": "cap-1.npy",
+   "at": [
+    -33.392,
+    2.4,
+    -12.719
+   ],
+   "samples": 8,
+   "wide": 4096
+  }
+ ],
  "shots": [
   {
    "name": "door",
@@ -17,11 +33,11 @@
    "name": "marks",
    "from": [
     322.5,
-    2.2
+    4.5
    ],
    "az": 322.5,
-   "pitch": 38,
-   "fov": 52
+   "pitch": 42,
+   "fov": 58
   },
   {
    "name": "up",

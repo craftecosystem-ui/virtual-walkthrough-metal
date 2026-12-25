@@ -96,13 +96,20 @@ def petal(t, kind, w=1536):
     dirt += .55 * np.exp(-((A - .035) / .030) ** 2)
     side = smooth(.04, .10, -A) * smooth(.80, 1.0, Y)
     a = noise(h, w, px, .5, .10, 1.0, 90 + kind)
-    lay = np.where(a > 0, X * .82 + Y * .57, X * .90 - Y * .44) + .0007 * mist
-    # broad strokes of a scraper, 48 mm apart, so that they are still read from the floor ten metres below
-    phase = TAU * lay / .048 + 1.1 * cloud
-    file = np.sin(phase) * smooth(.0, .16, np.abs(a)) * smooth(-1.3, .1, noise(h, w, px, .42, .09, 1.0, 95 + kind))
+    # broad strokes of a scraper, about 48 mm apart: every reach of the arm has its own direction, length and pressure
+    rs = np.random.default_rng(90 + kind)
+    seeds = rs.uniform((-W / 2, 0), (W / 2, H), (420, 2))
+    k = 4
+    G = np.stack([X[k // 2::k, k // 2::k], Y[k // 2::k, k // 2::k]], -1)
+    D, N2 = cKDTree(seeds).query(G.reshape(-1, 2) + .05 * np.stack([a[k // 2::k, k // 2::k], cloud[k // 2::k, k // 2::k]], -1).reshape(-1, 2), 2)
+    near = np.repeat(np.repeat(N2[:, 0].reshape(G.shape[:2]), k, 0), k, 1)[:h, :w]
+    seam = zoom((D[:, 1] - D[:, 0]).reshape(G.shape[:2]).astype(np.float32), k, order=1, grid_mode=True, mode="nearest")[:h, :w]
+    way, wide, press = rs.normal(.55, .38, 420)[near], rs.uniform(.036, .062, 420)[near], rs.uniform(.25, 1, 420)[near]
+    phase = TAU * (X * np.sin(way) + Y * np.cos(way)) / wide + 1.4 * cloud + .5 * a
+    file = np.sin(phase) * press * smooth(.0, .06, seam) * smooth(-1.3, .1, noise(h, w, px, .42, .09, 1.0, 95 + kind))
     far = smooth(1.0, .15, (W / 2 - np.abs(X)) / (.46 + .06 * a))
-    z += .0014 * file * side * far
-    p += side * far * (.20 + .30 * smooth(.1, .95, file))
+    z += .0012 * file * side * far
+    p += side * far * (.17 + .24 * smooth(.1, .95, file))
     for y, r in MOULD:
         d = np.abs(Y - y) / r
         z *= 1 - .85 * smooth(1.25, 1.0, d)
@@ -234,7 +241,7 @@ def tiles(t):
     px = S / n
     cloud, mist = wrap(n, S, .6, .08, 1.4, 31), wrap(n, S, .1, .006, .8, 32)
     Y = np.meshgrid(np.arange(n) * px, np.arange(n) * px)[1].astype(np.float32)
-    save(ME, "bright", *body(.90 + .05 * cloud - .25 * smooth(1.2, 2.2, -cloud), .000022 * np.sin(TAU * Y / .0050), px, cloud, mist * .6, .03 + .10 * smooth(1, 2, -cloud)), (S, S), t)
+    save(ME, "bright", *body(.90 + .04 * cloud - .08 * smooth(1.2, 2.2, -cloud), .000022 * np.sin(TAU * Y / .0050), px, cloud, mist * .6, .03 + .10 * smooth(1, 2, -cloud)), (S, S), t)
     save(ME, "inlay", *body(.80 + .10 * cloud, .00002 * mist, px, cloud, mist, .05), (S, S), t)
 
 
