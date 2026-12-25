@@ -279,17 +279,21 @@ def scratches(t, n, seed, long=.05):
     return gaussian_filter(a, .5, mode="wrap") * 1.6
 
 
-def spun(me, name, table, base, rough=.22, wide=.64, high=.64, px=.000625, seed=51, blow=.024, deep=.00011, scars=260):
+def spun(me, name, table, base, rough=.22, wide=.64, high=.64, px=.000625, seed=51, blow=.024, deep=.00011, scars=260, along=False, rings=1.0):
     """Metal spun and planished by hand: rings of the tool across v, shallow marks of a small hammer, fine scars. The colour stays even; only the light moves."""
     t = Tile(wide, high, px, seed)
     rng = np.random.default_rng(seed)
     ring = gaussian_filter(rng.standard_normal(t.H), 1.3, mode="wrap")
     ring = (ring / ring.std()).astype(np.float32)[:, None] * (.35 + 1.3 * t.noise(.16, 5))
-    e, ridge = t.beat(blow, 0, deep)
+    if along:  # a drawn tube: the lines of the die run with it
+        ring = gaussian_filter(rng.standard_normal(t.W), 1.0, mode="wrap")
+        ring = (ring / ring.std()).astype(np.float32)[None] * (.35 + 1.3 * t.noise(.16, 5))
+    ring = ring * rings
+    e, _ = t.beat(blow, 0, deep)
     e = gaussian_filter(e, blow * .11 / t.px, mode="wrap")  # a blow has no sharp edge
     s = scratches(t, scars, seed)
     h = e + ring * .0000055 + (t.noise(.15, 7) - .5) * .0009 * min(1, wide / .4) - s * .000006
-    r = rough + .030 * np.clip(ring, -1.5, 1.5) / 1.5 + .06 * (t.noise(.12, 9) - .5) + .10 * s - .03 * smooth(.12, 0, ridge)
+    r = rough + .030 * np.clip(ring, -1.5, 1.5) / 1.5 + .06 * (t.noise(.12, 9) - .5) + .10 * s
     save(me, name, t, np.broadcast_to(V(*base), (t.H, t.W, 3)) * (1 - .10 * s)[..., None], r, np.ones_like(h), h.astype(np.float32), table)
 
 
@@ -368,7 +372,7 @@ def voice(q):
     me = "voice"
     spun(me, "v-horn", q, (.89, .74, .43), .27, seed=51, blow=.028, deep=.00022)
     spun(me, "v-bell", q, (.70, .43, .27), .30, seed=52, blow=.026, deep=.00024)
-    spun(me, "v-tube", q, (.70, .43, .27), .28, wide=.16, seed=53, blow=.018, deep=.00016, scars=70)
+    spun(me, "v-tube", q, (.70, .43, .27), .28, wide=.16, seed=53, blow=.020, deep=.00016, scars=70, along=True, rings=.6)
     even(me, "v-pale", q, (.83, .74, .54), .24)
     leaf(me, "v-leaf", q)
     even(me, "v-throat", q, (.80, .56, .30), .30)
@@ -387,7 +391,7 @@ def voice(q):
     waves(me, q)
     bossed(me, "v-bossed", q, "dusk")
     lathed(me, "v-gong", q)
-    disc(me, "v-disc", q)
+    spun(me, "v-disc", q, (.76, .48, .245), .30, wide=.96, high=.96, px=.0006, seed=55, blow=.075, deep=.0011, scars=420, rings=0)  # the broad dents are in the shape
     plates(me, "v-floor", q)
     drawn(me, "v-pipe", q)
     flat(me, "v-dark", q, (.007, .006, .006), .72, 1)  # as a metal it has no pale sheen at a flat angle

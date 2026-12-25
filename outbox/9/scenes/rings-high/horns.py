@@ -8,7 +8,7 @@ from scipy.interpolate import CubicSpline
 from parts import beam, half
 from ring import TAU, soften, unit
 
-SIDES, ROUND, BACK, DEEP = 9, 56, 24, 14  # corners of a tube, of a rim, of a bell from behind, of the throat
+SIDES, ROUND, BACK, DEEP = 9, 56, 20, 12  # corners of a tube, of a rim, of a bell from behind, of the throat
 FELT = 6.0  # light points: the shadow at the foot of a small work needs them
 GARLAND = .16  # metres of one figure of the garland
 

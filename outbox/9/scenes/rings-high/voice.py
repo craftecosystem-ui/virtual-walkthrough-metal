@@ -146,7 +146,7 @@ def gong(R, c):
             v = t if j % 2 else n
             R.tube("v-brass", e + np.sin(g)[:, None] * v * .026 + np.cos(g)[:, None] * np.array([0, 1, 0]) * (np.linalg.norm(b - a) / m * .74), .015, 3, dens=.3)
         R.turned("v-brass", soften([(1e-9, .0), (.06, .02), (.075, .06), (.05, .10), (.05, 1.05)], .02), b + n * .10, 12, axis=-n, dens=.4)
-    beam(R, p + n * 1.5 + [0, 3.5, 0], p + n * .1 - [0, .3, 0], 105, (1, .87, .68), (2.6, .22), 80, t)  # along the face from above: it finds every dent, and its mirror image falls to the floor
+    beam(R, p + n * 1.5 + [0, 3.5, 0], p + n * .1 - [0, .3, 0], 78, (1, .87, .68), (2.6, .22), 80, t)  # along the face from above: it finds every dent, and its mirror image falls to the floor
 
 
 def great(R, c, sign):
@@ -256,7 +256,7 @@ def hanging(R):
 
 LONG = dict(k=.50, long=.78, shape=1.15, r1=.070)  # the straight trumpet
 FLAT = dict(k=.40, long=.24, shape=.70, r1=.052, joints=(.30, .55, .80))  # the crooked horn with its flat bell
-RAM = dict(k=.36, long=.46, shape=1.0, r1=.098, r0=.026, dark=.23, joints=(.16, .60), bend=.28, sides=9)  # wound and thick
+RAM = dict(k=.36, long=.46, shape=1.0, r1=.098, r0=.026, dark=.23, joints=(.16, .60), bend=.25, sides=11)  # wound and thick
 HIGH = dict(k=.25, long=.50, r1=.046, shape=.95, garland=.055, sing=True)
 BEAR = dict(k=.24, long=.42, r1=.066, shape=.95, garland=.05, sing=True)
 # The works: number of the stand: name, width, height and depth in metres, how many times the larger one behind is enlarged.
