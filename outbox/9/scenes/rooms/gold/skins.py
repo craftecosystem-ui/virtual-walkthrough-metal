@@ -112,7 +112,7 @@ def night(t):
     tone += .20 * edge
     shine += edge
     v = (np.arange(s.hh) + .5)[:, None] * s.py
-    tone += -.16 * smooth(6.0, 11.5, v)
+    tone += -.34 * smooth(5.2, 9.5, v)
     for b in (0, 1):
         for i in range(5):
             k = 1.15 if i % 2 == 0 else .9
@@ -131,7 +131,7 @@ def dome(t):
             s.row(line((x, -.01), (x, DOME)), (.0120, .0190), gap=2.5)
         for e in (.052, BAY2 - .052):
             s.wire(line((b * BAY2 + e, -.03), (b * BAY2 + e, DOME + .03)), .004, .012)
-    put("dome", s, (W, DOME), t, tone=-.16, pitch=.011, depth=.0008)
+    put("dome", s, (W, DOME), t, tone=-.36, pitch=.011, depth=.0008)
 
 
 def rope(t):
@@ -153,7 +153,7 @@ def plain(t):
     rub = gaussian_filter(np.random.default_rng(3).standard_normal((n, n)), (.7, 18), mode="wrap")
     dirt = np.clip(.40 * smooth(.3, 2.2, a) + .16 * smooth(0, 2.4, b), 0, .8)
     for name, shine in (("gold", .25), ("drops", .30)):
-        save(ME, name, mix(GOLD * .96, OLD, dirt), shine + .20 * dirt + .02 * b, 1, slope((b * .00022 + rub * .00014) * (1 if name == "gold" else .25), W / n, True), (W, W), t)
+        save(ME, name, mix(GOLD * .96, OLD, dirt), shine + .20 * dirt + .02 * b, 1, slope((b * .00007 + rub * .00012) * (1 if name == "gold" else .25), W / n, True), (W, W), t)
     s = Lay(.24, .24, .24 / 512 * FINE, (True, True), 13)
     for j in range(8):
         for i in range(8):

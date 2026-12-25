@@ -249,7 +249,7 @@ def lamp():
         P = np.array([C[0], m, C[2]]) + np.sin(g)[:, None] * w * .085 + np.cos(g)[:, None] * np.array([0, l * .60, 0])
         tube(q, "chain", "gold", P, .020, 6, up=np.cross(w, [0, 1.0, 0]), closed=True)
     H.light("lantern", "POINT", (C[0], LAMP + .42, C[2]), 2000, (1, .84, .63), size=.42, dark=True)
-    H.light("crown", "AREA", (C[0], 9.55, C[2]), 60, (1, .86, .67), size=1.1, to=(C[0], 17, C[2]), spread=170)
+    H.light("crown", "AREA", (C[0], 9.55, C[2]), 20, (1, .86, .67), size=1.1, to=(C[0], 17, C[2]), spread=170)
     H.lamps.append(dict(at=[C[0], LAMP + .42, C[2]], size=.95, kind="lantern"))
 
 
@@ -258,7 +258,7 @@ def lights():
         a = float(F.angle(np.array((k + .5) * STEP)))
         f = float(F.factor(a))
         p = H.at(a, 9.90, .035)
-        H.light("wash", "AREA", p, 100 if k % 2 else 120, (1, .80, .56), size=(1.0, .10), to=H.at(a, 9.3 * f, 8.2), spread=80)
+        H.light("wash", "AREA", p, 85 if k % 2 else 100, (1, .80, .56), size=(1.0, .10), to=H.at(a, 9.3 * f, 8.2), spread=80)
         if k % 2:
             s, _n = place(k, 0.0, LOW + .16, -DEEP + .085, REF, V0)
             e, _n = place(k, 0.0, LOW + 2.6, -DEEP * .55, REF, V0)
@@ -358,7 +358,7 @@ def stands():
         tops[spot] = h + up
         g = np.array([x - C[0], 0, z - C[2]])
         o = np.array([C[0], 6.15, C[2]]) + unit(g) * 1.85
-        H.light("stand", "SPOT", o, 420, (1, .88, .70), size=.05, to=(x, h * .75, z), wide=22, blend=.85)
+        H.light("stand", "SPOT", o, 1000, (1, .88, .70), size=.05, to=(x, h * .75, z), wide=22, blend=.85)
         tall = (w["height"] if w else .16) + up + .24
         p = arm(q, (x, h, z), R * .84, to + PI, tall, "gold", "lampglow")
         if w:
@@ -412,7 +412,7 @@ def main():
     H.shut = lambda: None
     square()
     spots = works(F, tops)
-    near = [("lid", .002), ("hem", .0001), ("night", .0001), ("dome", .0001), ("cloth", .0001), ("reveal", .0001), ("frame", .001), ("ribs", .0005), ("lipwire", .0005), ("fringerope", .0005), ("cove", .001), ("beads", .0001), ("drops", .0001), ("jewels", .006), ("lotus", .007), ("lampin", .004), ("lampdrops", .0005), ("lamp", .005), ("pearl", .002), ("chain", .004), ("floor", .002), ("lines", .003), ("dais", .0015), ("cups", .004), ("rail", .0045), ("stands", .0038), ("holder", .0008), ("arms", .003), ("lip", .003), ("outer", .02), ("edge", .01)]
+    near = [("lid", .002), ("hem", .0001), ("night", .0001), ("dome", .0001), ("cloth", .0001), ("reveal", .0001), ("frame", .001), ("ribs", .0005), ("lipwire", .0005), ("fringerope", .0005), ("cove", .001), ("beads", .0001), ("drops", .0001), ("jewels", .007), ("lotus", .010), ("lampin", .004), ("lampdrops", .0005), ("lamp", .005), ("pearl", .002), ("chain", .004), ("floor", .002), ("lines", .006), ("dais", .0015), ("cups", .005), ("rail", .0065), ("stands", .0025), ("holder", .0008), ("arms", .003), ("lip", .003), ("outer", .02), ("edge", .01)]
     far = [("hem", .05), ("night", .06), ("dome", .05), ("cloth", .05), ("frame", .05), ("outer", .03), ("fringerope", .07), ("lipwire", .06), ("lotus", .05), ("lamp", .03), ("chain", .04), ("rail", .02), ("stands", .012), ("dais", .02), ("lip", .01), ("edge", .03), ("drops", .0001)]
     middle = [("hem", .01), ("night", .008), ("dome", .01), ("cloth", .006), ("reveal", .006), ("frame", .006), ("ribs", .006), ("lipwire", .010), ("fringerope", .010), ("cove", .01), ("drops", .010), ("jewels", .012), ("lotus", .012), ("lampin", .01), ("lampdrops", .008), ("lamp", .010), ("pearl", .01), ("chain", .008), ("floor", .002), ("dais", .004), ("rail", .010), ("stands", .009), ("holder", .003), ("arms", .006), ("lip", .006), ("outer", .02), ("edge", .015), ("lid", .01)]
     dense = [("floor", 40), ("stands", 40), ("holder", 60), ("dais", 40), ("rail-panel", 16), ("rail", 18), ("hem", 20), ("night", 20), ("dome", 20), ("cloth", 26), ("reveal", 20), ("frame", 14), ("ribs", 12), ("lipwire", 14), ("fringerope", 14), ("drops", 18), ("jewels", 26), ("lotus", 18), ("lampin", 14), ("lampdrops", 16), ("lamp", 18), ("chain", 10), ("lip", 18), ("beads", 18), ("lines", 14), ("cups", 26), ("arms", 24), ("outer", 7), ("edge", 10)]

@@ -154,7 +154,7 @@ class Lay:
         colour = ground + (grain - ground) * self.on[..., None]
         r = (.47 + .05 * b + .05 * a + .06 * dent - .13 * shine + .18 * seam) * (1 - self.on) + (.33 + .14 * dirt + .02 * b) * self.on
         h = self.h - (dent * depth * (1 - .6 * np.clip(shine, 0, 1)) + .0011 * smooth(.05, .5, near)) * (1 - self.on)
-        h = h + noise(self.hh, self.w, self.px, .5, .12, .6, seed + 2) * .0012 * (1 - self.on)
+        h = h + noise(self.hh, self.w, self.px, .5, .12, .6, seed + 2) * .0004 * (1 - self.on)
         return colour, np.clip(r, .18, .85), 1 - .8 * seam, slope(h, self.px, False), 1 - .7 * np.maximum(dirt * self.on, seam)
 
 
