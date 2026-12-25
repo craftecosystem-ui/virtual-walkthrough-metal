@@ -4,7 +4,7 @@ import json
 from form import BELLS, ROOMS, __file__ as form_at
 from pathlib import Path
 
-LIVE = ("work", "sheet", "steps", "crown", "under", "ember")
+LIVE = ("work", "sheet", "steps", "crown", "under", "ember", "inside", "making")
 
 
 def main():

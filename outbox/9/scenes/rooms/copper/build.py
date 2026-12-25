@@ -7,19 +7,27 @@ import vessels
 from base import C, F, H, O, q
 from form import WORKS
 from parts import TAU, ball, bead, cup, curve, faces, loft, rail, soft, top, tube, turned, works
-from skins import BODY, CAP, COURSE, END, INNER, MIDDLE, ROUND, outline, paint
-from solid import normals
+from skins import BANDS, BODY, CAP, END, INNER, MIDDLE, ROUND, outline, paint
+from solid import Parts, normals
 
 
 def swell(s):
-    p = np.asarray(s) / COURSE
-    k = np.clip((np.asarray(s) - .5) / 1.2, 0, 1) * np.clip((END - .9 - np.asarray(s)) / 2, 0, 1)
-    return .046 * k * np.sin(np.pi * (p % 1)) ** .8
+    """Only the burnished bands stand out; the fields between them are smooth."""
+    s = np.asarray(s, float)
+    return sum(.060 * np.clip((s - a) / .07, 0, 1) ** .6 * np.clip((b - s) / .07, 0, 1) ** .6 for a, b in BANDS)
+
+
+def rows(s0, s1, step):
+    """Even rows, with close ones where a band begins and ends."""
+    s = np.linspace(s0, s1, round((s1 - s0) / step) + 1)
+    fine = np.array([e + d for a, b in BANDS for e, k in ((a, 1), (b, -1)) for d in (0, .008 * k, .028 * k, .07 * k)])
+    fine = fine[(fine > s0) & (fine < s1)]
+    return np.sort(np.r_[s[[0, -1]], [v for v in s[1:-1] if abs(fine - v).min(initial=9) > step * .3], fine])
 
 
 def walls():
-    for name, s0, s1, rows in (("low", 0, MIDDLE, 17), ("wall", MIDDLE, F.s1, 81)):
-        s = np.linspace(s0, s1, rows)
+    for name, s0, s1 in (("low", 0, MIDDLE), ("wall", MIDDLE, F.s1)):
+        s = rows(s0, s1, .20)
         y = F.y_of_s(s)
         y[0], y[-1] = F.lip if name == "low" else y[0], F.y1 if name == "wall" else y[-1]
         for k in range(4):
@@ -27,7 +35,7 @@ def walls():
             A, Y, P = F.grid(a, y, np.repeat(-swell(F.s(y))[:, None], len(a), 1))
             T = np.stack([(F.along(A) - F.along(np.array(a[0]))) * F.ref, (F.q(Y) - F.q(y[0])) * F.ref], -1)
             q.add(name, name, P, H.inward(P), T, faces(*P.shape[:2]), chart=f"{name}{k}")
-    s = np.linspace(F.s1, END, 61)
+    s = rows(F.s1, END, .20)
     for k in range(4):
         a = np.linspace(TAU / 4 * k, TAU / 4 * (k + 1), 37)
         y = F.y_of_s(s)
@@ -111,12 +119,12 @@ def steps():
             tube(q, "wires", "iron", np.array([np.array(at) + u * wide + [0, p[-1, 1], 0], np.array([C[0], over, C[2]]) + u * (.30 if k < 3 else .02)]), .005, 6)
         ball = np.array([(0, -.07), (.035, -.06), (.06, -.03), (.07, 0), (.06, .03), (.035, .06), (0, .07)])
         turned(q, "steps", "lampglow", ball, (C[0], h + p[-1, 1] + .10, C[2]), 20)
-        H.light("steps", "POINT", (C[0], h + p[-1, 1] + .10, C[2]), (110, 150, 200, 320)[k], (1, .92, .80), size=.07, dark=True)
+        H.light("steps", "POINT", (C[0], h + p[-1, 1] + .10, C[2]), (220, 300, 380, 520)[k], (1, .94, .85), size=.07, dark=True)
     for k in range(4):
         p = H.at(TAU * (k + .5) / 4, 1.22, .14)
         turned(q, "bowls", "ring", curve([(.03, 0), (.075, .015), (.10, .05), (.094, .052), (.07, .020), (0, .014)], 3), p, 24)
         top(q, "bowls", "lampglow", .062, .022, p, n=16)
-        H.light("sheet", "SPOT", p + [0, .08, 0], 130, (1, .95, .87), size=.05, to=(C[0], 5.4, C[2]), wide=34, blend=.8)
+        H.light("sheet", "SPOT", p + [0, .08, 0], 330, (1, .95, .87), size=.05, to=(C[0], 5.4, C[2]), wide=34, blend=.8)
     a, b = 10.6, F.lip + F.high - .48
     tube(q, "wires", "iron", np.array([[C[0], a, C[2]], [C[0], b, C[2]]]), .012, 8)
     H.light("under", "SPOT", (C[0], 4.95, C[2]), 420, (1, .94, .86), size=.10, to=(C[0], 1.2, C[2]), wide=46, blend=.8, dark=True)
@@ -132,39 +140,49 @@ def bands():
 
 
 VESSEL_AT = .42
+GREAT = 1.55
 
 
-def making():
+def made():
     """The last step, made for the museum: a water vessel on its stake, two thirds beaten bright, the rest as it came from the fire. It is no work of the collection."""
-    at, w = (C[0], 0, C[2]), VESSEL_AT
-    turned(q, "block", "wood", soft([(.455, .14), (.46, .20), (.455, w - .018), (.440, w)], .006), at, 48, scale=.45)
+    at, w, p_ = (C[0], 0, C[2]), VESSEL_AT, Parts()
+    turned(p_, "block", "wood", soft([(.455, .14), (.46, .20), (.455, w - .018), (.440, w)], .006), at, 48, scale=.45)
     for y in (.185, w - .060):
-        turned(q, "block", "iron", [(.4585, y - .014), (.4635, y - .012), (.4635, y + .012), (.4585, y + .014)], at, 48)
-    top(q, "block", "woodend", .441, w, at, n=48)
-    turned(q, "stake", "iron", curve([(.075, w), (.070, w + .012), (.046, w + .030), (.038, w + .110), (.044, w + .150), (.085, w + .178), (.128, w + .194), (.150, w + .214)], 4), at, 24)
+        turned(p_, "block", "iron", [(.4585, y - .014), (.4635, y - .012), (.4635, y + .012), (.4585, y + .014)], at, 48)
+    top(p_, "block", "woodend", .441, w, at, n=48)
+    turned(p_, "stake", "iron", curve([(.075, w), (.070, w + .012), (.046, w + .030), (.038, w + .110), (.044, w + .150), (.085, w + .178), (.128, w + .194), (.150, w + .214)], 4), at, 24)
     low = (at[0], w + .200, at[2])
     for skin, prof, n, inside in (("ring", BODY[:3], 48, False), ("vessel", BODY[2:], 112, False), ("standc", INNER, 64, True)):
-        loft(q, "vessel" if skin != "standc" else "hollow", skin, prof if skin == "standc" else outline(prof), low, None, 0, n, scale=ROUND if skin == "vessel" else None, inside=inside)
-    top(q, "hollow", "standc", float(INNER[0][0]) + .004, float(INNER[0][1]), low, n=64)
+        loft(p_, "vessel" if skin != "standc" else "hollow", skin, prof if skin == "standc" else outline(prof), low, None, 0, n, scale=ROUND if skin == "vessel" else None, inside=inside)
+    top(p_, "hollow", "standc", float(INNER[0][0]) + .004, float(INNER[0][1]), low, n=64)
     # the raising hammer lies across the block, on the side of both doors
     a = math.radians(22.5)
     out, side = np.array([math.sin(a), 0, -math.cos(a)]), np.array([math.cos(a), 0, math.sin(a)])
     p = lambda u, v, y: np.array(at) + out * v + side * u + [0, y, 0]
     u = np.linspace(-.235, .200, 13)
     grip = np.stack([p(x, .315 + .02 * (x + .2), w + .0165 + .010 * (x + .235)) for x in u])
-    tube(q, "hammer", "wood", grip, np.interp(np.linspace(0, 1, 13), [0, .25, .7, 1], [.0165, .0150, .0125, .0120]), 10)
+    tube(p_, "hammer", "wood", grip, np.interp(np.linspace(0, 1, 13), [0, .25, .7, 1], [.0165, .0150, .0125, .0120]), 10)
     for x, k in ((grip[0], -1), (grip[-1], 1)):
-        ball(q, "hammer", "wood", x, .0163 if k < 0 else .0118, 10, 5, squash=(1, 1, 1))
+        ball(p_, "hammer", "wood", x, .0163 if k < 0 else .0118, 10, 5, squash=(1, 1, 1))
     head = np.array([p(.172, .325 + v, w + .0225) for v in (-.070, -.050, -.018, .018, .050, .074, .080)])
-    tube(q, "hammer", "steel", head, np.array([.017, .019, .0215, .0215, .019, .0205, .0185]), 14)
+    tube(p_, "hammer", "steel", head, np.array([.017, .019, .0215, .0215, .019, .0205, .0185]), 14)
     for x, r_ in ((head[0], .017), (head[-1], .0185)):
-        ball(q, "hammer", "steel", x, r_, 14, 5, squash=(1, 1, 1))
+        ball(p_, "hammer", "steel", x, r_, 14, 5, squash=(1, 1, 1))
+    return p_
+
+
+def making():
+    n, c = made(), np.array([C[0], .14, C[2]], np.float32)
+    n.p = {k: [((P - c) * GREAT + c, N, T, I) for P, N, T, I in v] for k, v in n.p.items()}
+    q.merge(n)
     for world in (112.5, 292.5):
         p_ = H.at(math.radians(world) - H.az, 1.10, .14)
         turned(q, "bowls", "ring", curve([(.03, 0), (.075, .015), (.10, .05), (.094, .052), (.07, .020), (0, .014)], 3), p_, 24)
         top(q, "bowls", "lampglow", .062, .022, p_, n=16)
-        H.light("making", "SPOT", p_ + [0, .08, 0], 6, (1, .92, .82), size=.30, to=(C[0], w + .200 + .36, C[2]), wide=62, blend=.8)
-    H.light("sheet", "SPOT", (C[0], 4.95, C[2]), 240, (1, .90, .78), size=.10, to=(C[0], 1.2, C[2]), wide=20, blend=.8)
+        H.light("making", "SPOT", p_ + [0, .08, 0], 22, (1, .95, .88), size=.20, to=(C[0], 1.45, C[2]), wide=70, blend=.8)
+    for world in F.entrances():                           # from the side of each door, before the vessel
+        H.light("sheet", "SPOT", H.at(math.radians(world) - H.az, 2.3, 4.6), 420, (1, .95, .88), size=.08, to=(C[0], 1.5, C[2]), wide=30, blend=.8)
+    H.light("sheet", "SPOT", (C[0], 4.95, C[2]), 360, (1, .95, .88), size=.10, to=(C[0], 1.2, C[2]), wide=26, blend=.8)
 
 
 if __name__ == "__main__":
@@ -181,12 +199,12 @@ if __name__ == "__main__":
     making()
     placed, larges, blocked = vessels.all_of()
     tops = {n: w["y"] for n, w in placed.items()}
-    near = [("vessels", .0015), ("holder", .0006), ("embers", .001), ("vessel", .0009), ("hollow", .003), ("block", .002), ("stake", .0015), ("hammer", .0007), ("rail", .009), ("channel", .004), ("wall", .004), ("low", .004), ("cap", .003), ("floor", .002), ("steps", .002), ("first", .002), ("lid", .002), ("arms", .0016), ("wires", .002), ("lip", .003), ("outer", .02), ("bowls", .008), ("cups", .003), ("dais", .002)]
-    far = [("vessels", .012), ("embers", .02), ("vessel", .006), ("hollow", .02), ("block", .01), ("stake", .008), ("rail", .012), ("wall", .05), ("low", .05), ("cap", .05), ("outer", .03), ("steps", .012), ("first", .01), ("lid", .01), ("lip", .01), ("bowls", .012), ("dais", .01)]
-    middle = [("vessels", .005), ("holder", .003), ("embers", .006), ("vessel", .003), ("hollow", .008), ("block", .005), ("stake", .004), ("hammer", .003), ("rail", .008), ("channel", .008), ("wall", .012), ("low", .012), ("cap", .012), ("floor", .002), ("steps", .005), ("first", .005), ("lip", .005), ("outer", .02), ("bowls", .008), ("cups", .008), ("dais", .004), ("arms", .004), ("wires", .004)]
-    dense = [("vessels", 34), ("holder", 60), ("embers", 30), ("vessel", 60), ("block", 50), ("stake", 40), ("hammer", 50), ("hollow", 24), ("rail-panel", 18), ("rail", 18), ("channel", 12), ("floor", 40), ("dais", 40), ("wall", 21), ("low", 21), ("cap", 16), ("steps", 24), ("first", 24), ("arms", 24), ("bowls", 26), ("cups", 26), ("outer", 7), ("wires", 4)]
+    near = [("isle", .002), ("vessels", .0015), ("holder", .0006), ("embers", .001), ("vessel", .0009), ("hollow", .003), ("block", .002), ("stake", .0015), ("hammer", .0007), ("rail", .009), ("channel", .004), ("wall", .004), ("low", .004), ("cap", .003), ("floor", .002), ("steps", .002), ("first", .002), ("lid", .002), ("arms", .0016), ("wires", .002), ("lip", .003), ("outer", .02), ("bowls", .008), ("cups", .003), ("dais", .002)]
+    far = [("isle", .02), ("vessels", .012), ("embers", .02), ("vessel", .006), ("hollow", .02), ("block", .01), ("stake", .008), ("rail", .012), ("wall", .05), ("low", .05), ("cap", .05), ("outer", .03), ("steps", .012), ("first", .01), ("lid", .01), ("lip", .01), ("bowls", .012), ("dais", .01)]
+    middle = [("isle", .004), ("vessels", .005), ("holder", .003), ("embers", .006), ("vessel", .003), ("hollow", .008), ("block", .005), ("stake", .004), ("hammer", .003), ("rail", .008), ("channel", .008), ("wall", .012), ("low", .012), ("cap", .012), ("floor", .002), ("steps", .005), ("first", .005), ("lip", .005), ("outer", .02), ("bowls", .008), ("cups", .008), ("dais", .004), ("arms", .004), ("wires", .004)]
+    dense = [("isle", 34), ("vessels", 34), ("holder", 60), ("embers", 30), ("vessel", 60), ("block", 50), ("stake", 40), ("hammer", 50), ("hollow", 24), ("rail-panel", 18), ("rail", 18), ("channel", 12), ("floor", 40), ("dais", 40), ("wall", 21), ("low", 21), ("cap", 16), ("steps", 24), ("first", 24), ("arms", 24), ("bowls", 26), ("cups", 26), ("outer", 7), ("wires", 4)]
     shown = works(F, tops)
     for w in shown:
         w.update(placed[w["spot"]])
     shown += [{**next(w for w in shown if w["spot"] == b["spot"]), **b} for b in larges]
-    H.finish(shown, dict(tops=tops, blocked=[dict(what="the great vessel on its block", floor=0, high=1.43, poly=[[round(float(v), 3) for v in H.at(k * TAU / 24, 1.47, 0)[[0, 2]]] for k in range(24)]), *blocked]), near, far, dense, skip=("channel", "cups", "wires", "arms", "hammer", "holder"), export=True, middle=middle)
+    H.finish(shown, dict(tops=tops, blocked=[dict(what="the great vessel on its block", floor=0, high=2.0, poly=[[round(float(v), 3) for v in H.at(k * TAU / 24, 1.47, 0)[[0, 2]]] for k in range(24)]), *blocked]), near, far, dense, skip=("channel", "cups", "wires", "arms", "hammer", "holder"), export=True, middle=middle)

@@ -7,11 +7,12 @@ from base import BOWL, DISH
 from paint import V, Area, flat, mix, save, smooth, wide
 from parts import TAU, curve
 from skins import DARK, dice
-from vessels import POT_OUT, arc, outline
+from vessels import POT_OUT, ROLL, arc, outline
 
-FRESH, ROSE, SALMON, RED = V(.955, .625, .50), V(.95, .56, .45), V(.90, .47, .33), V(.56, .17, .10)
-VIOLET, SCALE, SOOT = V(.30, .105, .150), V(.115, .050, .040), V(.050, .030, .030)
-TIN = V(.83, .80, .755)
+FRESH, ROSE, SALMON, RED = V(.960, .650, .545), V(.955, .590, .50), V(.93, .43, .20), V(.62, .16, .060)
+VIOLET, SCALE, SOOT = V(.20, .060, .150), V(.115, .050, .040), V(.050, .030, .030)
+TIN = V(.93, .915, .885)
+DEEP = V(.80, .235, .145)
 
 
 def blows(a, s, r, S, R, w, seed, rim=.080, lean=.014, soft=26, lap=.32):
@@ -77,23 +78,35 @@ class Look:
 def dish_in(a, s, r, S, R, X, Y, big, mid, fine):
     """Dark from the fire, with the smith's circles scribed bright into it; round it a planished rim with a divided ring."""
     end = S[-1]
-    sa, sb, edge = blows(a, s, r, S, R, .085, 300)
-    c = mix(mix(SCALE, V(.20, .075, .075), smooth(.3, .75, big)), V(.24, .10, .055), smooth(.55, .85, mid) * .7)
-    k = Look(c * (.85 + .3 * fine)[..., None], .40 + .10 * mid, .75 + 0 * s, sa * .7, sb * .7)
+    sa, sb, edge = blows(a, s, r, S, R, .110, 300, .060, .010, 13)
+    c = mix(mix(V(.030, .018, .018), V(.055, .026, .034), smooth(.3, .75, big)), V(.075, .032, .020), smooth(.6, .9, mid) * .6)
+    k = Look(c * (.85 + .3 * fine)[..., None], .36 + .10 * mid, .55 + 0 * s, sa * .6, sb * .6)
     bright = smooth(end - .400, end - .394, s)
-    k.lay(bright, mix(FRESH, ROSE, mid * .7), .19 + .05 * edge, 1.0, 1.0)
-    line = np.zeros(s.shape, np.float32)
-    for at, w in ((.215, .004), (.31, .003), (.62, .006), (.93, .004), (.99, .003), (1.035, .005)):
-        line = np.maximum(line, 1 - smooth(w, w + .0016, np.abs(s - at)))
+    k.lay(bright, mix(FRESH, ROSE, mid * .7), .17 + .02 * edge, 1.0, 1.0)
+    # scribed lines: narrow furrows cut through the scale; only where a side of the furrow meets the light do they shine
+    w0 = .0030
+    line, la, lb = (np.zeros(s.shape, np.float32) for _ in range(3))
+
+    def cut(d, na, ns, w, where=1.0):
+        nonlocal line, la, lb
+        on = (1 - smooth(w * .7, w * 1.3, np.abs(d))) * where
+        e = np.clip(d / w, -1, 1) * .75 * on
+        line, la, lb = np.maximum(line, on), la * (1 - on) + e * na, lb * (1 - on) + e * ns
+
+    for at, k_ in ((.215, 1), (.31, .8), (.62, 1.3), (.93, 1), (.99, .8), (1.035, 1.2)):
+        cut(s - at, 0, 1, w0 * k_)
     P = .62
+    sn, cs = np.sin(a), np.cos(a)
     for i in range(6):                                    # the compass kept at one width goes round its own circle six times
         b = TAU * i / 6
-        d = np.hypot(X - P * math.sin(b), Y - P * math.cos(b))
-        line = np.maximum(line, (1 - smooth(.0042, .0058, np.abs(d - P))) * (s < .93))
-    for n, lo, hi, w in ((180, .99, 1.035, .0022), (36, .945, 1.035, .0034)):
-        x = np.abs(np.mod(a / TAU * n + .5, 1) - .5) / n * TAU * r
-        line = np.maximum(line, (1 - smooth(w, w + .0015, x)) * (s > lo) * (s < hi))
-    k.lay(line, FRESH, .20)
+        dx, dy = X - P * math.sin(b), Y - P * math.cos(b)
+        d = np.maximum(np.hypot(dx, dy), 1e-6)
+        cut(d - P, (dx * cs - dy * sn) / d, (dx * sn + dy * cs) / d, w0, s < .93)
+    for n, lo, hi, w in ((180, .99, 1.035, .7), (36, .945, 1.035, 1.0)):
+        x = (np.mod(a / TAU * n + .5, 1) - .5) / n * TAU * r
+        cut(x, 1, 0, w0 * w, (s > lo) * (s < hi))
+    k.lay(line, FRESH * .62, .24)
+    k.sa, k.sb = k.sa + la, k.sb + lb
     for at, step, size in ((end - .345, .046, .016), (end - .055, .046, .016)):
         k.dents(*row(a, s, r, at, float(np.interp(at, S, R)), step, size), DARK)
     n = 48                                                # hanging triangles of dents
@@ -164,15 +177,14 @@ def disc(t, name, b, look, n, seed, *more):
 def pot_out(a, s, r, S, R, y, big, mid, fine):
     """Finished: planished smooth, with bands of dents and a row of bosses on the shoulder."""
     at = lambda h: float(np.interp(h, y, S))
-    sa, sb, edge = blows(a, s, r, S, R, .070, 500, .050, .010)
-    c = mix(mix(FRESH, ROSE, smooth(.2, .8, big)), SALMON, smooth(.45, .9, mid) * .35)
-    k = Look(mix(c, RED, edge * .14), .19 + .04 * mid, 1 + 0 * s, sa, sb)
+    sa, sb, edge = blows(a, s, r, S, R, .085, 500, .030, .006, 14)
+    k = Look(DEEP * (.88 + .24 * big)[..., None], .125 + .02 * mid, 1 + 0 * s, sa, sb)
     for lo, hi in ((.44, .62), (2.36, 2.66), (2.80, 2.93)):
         on = smooth(at(lo) - .004, at(lo) + .004, s) * (1 - smooth(at(hi) - .004, at(hi) + .004, s))
         k.lay(on, FRESH, .15, 1, .10)
         for h, e in ((lo, 1), (hi, -1)):
             q = at(h) + e * .024
-            k.dents(*row(a, s, r, q, float(np.interp(q, S, R)), .036, .012), DARK)
+            k.dents(*row(a, s, r, q, float(np.interp(q, S, R)), .042, .015), DARK, .6)
     q = (at(2.36) + at(2.66)) / 2
     Rq = float(np.interp(q, S, R))
     n = 40
@@ -192,15 +204,15 @@ def pot_out(a, s, r, S, R, y, big, mid, fine):
 def pot_in(a, s, r, S, R, y, big, mid, fine):
     """Tinned by wiping: pale, soft, the blows show through, and a breath of copper near the edges."""
     sa, sb, edge = blows(a, s, r, S, R, .105, 600, .050, .012)
-    c = mix(TIN, V(.70, .66, .60), smooth(.35, .85, mid) * .6)
-    c = mix(c, V(.86, .66, .54), smooth(.74, .92, .6 * big + .4 * mid) * .35)
-    return Look(c, .30 + .08 * mid + .03 * fine, 1 + 0 * s, sa, sb)
+    c = mix(TIN, V(.84, .815, .77), smooth(.35, .85, mid) * .6)
+    c = mix(c, V(.86, .66, .54), smooth(.80, .95, .6 * big + .4 * mid) * .25)
+    return Look(c, .23 + .05 * mid + .02 * fine, 1 + 0 * s, sa, sb)
 
 
 def roll(t, name, look, w, seed):
     p = curve(POT_OUT, 4)
     S, R = arc(p), p[:, 0]
-    px = TAU * 1.2 / w
+    px = TAU * ROLL / w
     h = int(round(S[-1] / px))
     big, mid, fine = clouds(h, w, px, seed, True)
     a = (np.arange(w) + .5) / w * TAU
@@ -211,7 +223,7 @@ def roll(t, name, look, w, seed):
         A, s = np.meshgrid(a, v[j])
         k = look(A, s, np.interp(s, S, R), S, R, p[:, 1], big[j], mid[j], fine[j])
         out[0][j], out[1][j], out[2][j], out[3][j] = k.c, k.rough, k.metal, np.stack([k.sa, k.sb], -1)
-    save("copper", name, out[0], out[1], out[2], out[3], (TAU * 1.2, float(S[-1])), t)
+    save("copper", name, out[0], out[1], out[2], out[3], (TAU * ROLL, float(S[-1])), t)
 
 
 def ember(t, n=768, size=1.0):
@@ -227,11 +239,11 @@ def ember(t, n=768, size=1.0):
     hot = gap * smooth(.35, .75, mid)
     h = -np.minimum(d[..., 0], .03) ** 2 * 6
     c = mix(V(.018, .014, .013), V(.17, .155, .145), smooth(.45, .8, mid) * (1 - gap) * .7)
-    save("copper", "ember", c, .85, 0, Area(n, n, size / n).relief(h.astype(np.float32), True), (size, size), t, glow=(hot, V(9, 2.1, .32)))
+    save("copper", "ember", c, .85, 0, Area(n, n, size / n).relief(h.astype(np.float32), True), (size, size), t, glow=(hot, V(4.2, .62, .06)))
 
 
 def greats(t):
-    disc(t, "dishin", DISH, dish_in, 2048, 701)
+    disc(t, "dishin", DISH, dish_in, 3072, 701)
     disc(t, "dishout", DISH, hide, 1536, 711, 720, .62, .100)
     disc(t, "bowlin", BOWL, bowl_in, 3072, 731)
     disc(t, "bowlout", BOWL, hide, 2048, 741, 750, .95, .115)
@@ -239,6 +251,7 @@ def greats(t):
     roll(t, "tin", pot_in, 2048, 771)
     ember(t)
     flat("copper", "wire", (.955, .60, .46), t, rough=.21, metal=1)
+    flat("copper", "isle", (.020, .017, .017), t, rough=.11)
     flat("copper", "felt", (.020, .016, .016), t, rough=.80)
     flat("copper", "coal", (.030, .025, .024), t, rough=.88)
 

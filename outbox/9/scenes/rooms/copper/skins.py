@@ -19,6 +19,9 @@ CENTRE = END - .62
 BELT = 1.72, 2.52
 MIDDLE = 2.12
 LIP = .62
+# burnished bands, metres along the wall from the lip; the hammered fields lie between them, each from another fire
+BANDS = (BELT, (5.90, 6.40), (9.60, 10.10), (13.60, 14.10), (16.70, 17.10))
+FIELDS = ((V(.95, .60, .47), .20), (V(.43, .180, .110), .29), (V(.90, .45, .29), .23), (V(.26, .085, .155), .28), (V(.150, .066, .056), .34), (V(.85, .82, .77), .27))
 GROOVES = (.050, .009), (LIP, .009), (CENTRE - .03, .009)
 ROWS = (1.56, 1.63, 2.61, 2.68)
 QM = float(F.q(F.y_of_s(MIDDLE))) * F.ref
@@ -42,41 +45,12 @@ def dice(i, j, k):
     return (h - np.floor(h)).astype(np.float32)
 
 
-def dishes(a, s, r, pitch, rim, parts, seed, jig=.22, lines=False, lean=0, vary=False):
-    """Blows of the hammer. `vary`: some are two and a half times as wide as others, the small ones lie on the large. Gives the slopes, the lines of first blows and the edges between two blows."""
-    i0, piece = np.floor(s / pitch), TAU / parts
-    sa, sb, line, total, top, rand = (np.zeros(a.shape, np.float32) for _ in range(6))
-    near = (-2, -1, 0, 1, 2) if vary else (-1, 0, 1)
-    for di in near:
-        i = i0 + di
-        rr = np.maximum(np.interp((i + .5) * pitch, F.S, F.Rr), .05)
-        n = np.maximum(np.round(piece * rr / pitch), 1)
-        x = a / piece * n - (i * TURN * pitch / ROW / piece * n if lines else i * .5 + .3 * dice(i, i * 0, seed + 9))
-        for dj in near:
-            j = np.floor(x) + dj
-            m = np.mod(j, n)
-            free = (m > 0) if lines else 1
-            dx = (x - j - .5 - (dice(i, m, seed + 1) - .5) * 2 * jig * free) / n * piece * np.maximum(r, .05)
-            dy = s - (i + .5 + (dice(i, m, seed + 2) - .5) * 2 * jig * free) * pitch
-            wide_ = dice(i, m, seed + 3)
-            big = pitch * np.where(free, .58 + .87 * wide_ ** 1.4, .80) if vary else pitch * .80 * (1 + .12 * (wide_ - .5))
-            d = np.hypot(dx, dy)
-            first = dice(i, m, seed + 7) - (.45 * wide_ if vary else 0)
-            on = ((1 - smooth(big * (.88 if vary else .60), big, d)) * np.exp((60 if vary else 8) * np.where((m == 0) & lines, 1.1, first)) + 1e-6).astype(np.float32)
-            k = rim * (.80 + .40 * dice(i, m, seed + 4)) / big
-            sa += on * (dx * k + (dice(i, m, seed + 5) - .5) * (rim * .25 + lean))
-            sb += on * (dy * k + (dice(i, m, seed + 6) - .5) * (rim * .25 + lean))
-            line += on * (m == 0)
-            total += on
-            rand, top = np.where(on > top, smooth(.90, .985, d / big), rand), np.maximum(top, on)
-    return sa / total, sb / total, line / total, rand
-
-
 # calmer marks, by the word "calm" in job.json: rim = slope at the edge of a blow, lean = how far a blow may tilt, soft = how round the ridge between two is, dull = more roughness, small = width of a blow at the lip, large = under the crown
 CALM = dict(
     b=dict(rim=.045, lean=.010, soft=15, dull=.08, small=.085, large=.19),
     d=dict(rim=.070, lean=.014, soft=16, dull=.08, small=.120, large=.28),
     f=dict(rim=.070, lean=.012, soft=30, dull=.07, small=.105, large=.25, free=2.6),
+    h=dict(rim=.036, lean=.006, soft=14, dull=0, small=.12, large=.26, free=2.6),
     g=dict(rim=.055, lean=.012, soft=30, dull=.07, small=.105, large=.25, free=3.4),
 )
 JOB = json.loads((Path(__file__).resolve().parent / "job.json").read_text(encoding="utf-8"))
@@ -132,53 +106,32 @@ def dots(a, s, r, at, step=.050, size=.017):
     return dx / size * .42 * on, dy / size * .42 * on, on
 
 
-def fold(a, s, seed):
-    p = np.random.default_rng(seed).uniform(0, TAU, 12)
-    out = sum(np.sin(4 * k * a + p[k] + .55 * k * np.sin(s * (.35 + .13 * k) + p[k + 5])) / k for k in range(1, 6))
-    return (out / 3.2).astype(np.float32)
-
-
 def sheet(a, s, r, m, f):
-    burnt = smooth(BELT[0] - .02, BELT[0] + .02, s) * (1 - smooth(BELT[1] - .02, BELT[1] + .02, s))
-    above = s > (BELT[0] + BELT[1]) / 2
-    if above.any():
-        wa, wb, line, rand = dishes(a, s, r, ROW, .068, 4, 20, .16, lines=True, lean=.046, vary=True)
-        fa, fb, _, _ = dishes(a, s, r, .034, .016, 8, 40)
-    else:
-        wa, wb, line, rand = dishes(a, s, r, .150, .058, 8, 60, lean=.042, vary=True)
-        line = line * 0
-        fa, fb, _, _ = dishes(a, s, r, .044, .012, 8, 80)
-    if MARKS:
-        wa, wb, line, rand = rounds(a, s, r, MARKS, 4 if above.any() else 8, 20)
-        fa, fb, line, rand = fa * .35, fb * .35, line if above.any() else line * 0, rand * .35
-    way = s / CENTRE + .035 * fold(a, s, 3) + .05 * (m[..., 1] - .5)
-    c = mix(ROSE, SALMON, smooth(.10, .26, way) * (1 - smooth(.30, .44, way)))
-    c = mix(c, BROWN, smooth(.44, .64, way) * .55)
-    c = mix(c, VIOLET, smooth(.68, .86, way) * .80)
-    c = mix(c, DARK, smooth(.80, .97, way) * .70)
-    old = smooth(.68, .86, m[..., 1] * .72 + f[..., 1] * .28) * (1 - burnt)
-    low = (1 - smooth(.0, BELT[0], s)) * .30
-    c = mix(c, DARK, np.maximum(old * .20, low * .3))
-    rand = rand * (1 - burnt)
-    c = mix(c, DARK, rand * .30)
-    old = old * (s > BELT[1])                             # below the belt a rougher stain shows as a pale fleck
-    rough = .13 + .09 * old + .02 * f[..., 0] + .10 * low + .08 * rand
-    if MARKS:
-        rough = rough + MARKS["dull"]
+    above = bool((s > (BELT[0] + BELT[1]) / 2).any())
+    sa, sb, _, edge = rounds(a, s, r, MARKS, 4 if above else 8, 20)
+    c, rough = np.broadcast_to(FIELDS[0][0], (*s.shape, 3)), np.full(s.shape, FIELDS[0][1], np.float32)
+    band = np.zeros(s.shape, np.float32)
+    for (lo, hi), (colour, dull) in zip(BANDS, FIELDS[1:]):
+        k = smooth(lo + .1, hi - .1, s)
+        c, rough = mix(c, colour, k), rough + (dull - rough) * k
+        band = np.maximum(band, smooth(lo - .01, lo + .02, s) * (1 - smooth(hi - .02, hi + .01, s)))
+    c = c * (.90 + .20 * m[..., 1])[..., None]
+    c = mix(c, c * .6, edge * .16)
+    rough = rough + .025 * f[..., 0]
     first = smooth(CENTRE - .04, CENTRE + .02, s)
-    bright = np.maximum(smooth(.5, .9, line) * (s > BELT[1] + .1), first)
-    c = mix(c, V(.985, .74, .62), np.maximum(bright * .75, burnt * .85))
-    rough = rough + (.11 - rough) * np.maximum(bright * .85, burnt * .8)
-    soft_ = (1 - .93 * burnt) * (1 - first)
-    sa, sb = (wa + fa * (1 - .8 * bright)) * soft_, (wb + fb * (1 - .8 * bright)) * soft_
-    for at in ROWS:
-        da, db, on = dots(a, s, r, at)
-        sa, sb = sa * (1 - on) + da, sb * (1 - on) + db
-        c = mix(c, DARK, on * .25)
+    bright = np.maximum(band, first)
+    c, rough = mix(c, V(.965, .655, .53), bright), rough + (.15 - rough) * bright
+    sa, sb = sa * (1 - .94 * bright), sb * (1 - .94 * bright)
+    rows = [(at, .050, .017, .42) for at in ROWS] + [(e + d, .15, .042, .42) for lo, hi in BANDS[1:] for e, d in ((lo, .075), (hi, -.075))] + [((lo + hi) / 2, .34, .095, -.50) for lo, hi in BANDS[1:3]]
+    for at, step, size, deep in rows:
+        da, db, on = dots(a, s, r, at, step, size)
+        k = deep / .42
+        sa, sb = sa * (1 - on) + da * k, sb * (1 - on) + db * k
+        c = mix(c, DARK, on * .35 * (deep > 0))
     lip = 1 - smooth(LIP - .03, LIP + .03, s)
     if lip.any():
-        la, lb, _, edge = rounds(a, s, r, MARKS, 8, 100) if MARKS else dishes(a, s, r, .150, .070, 8, 100, lean=.070, vary=True)
-        edge = edge * (.35 if MARKS else 1)
+        la, lb, _, edge = rounds(a, s, r, MARKS, 8, 100)
+        edge = edge * .25
         c = mix(c, mix(V(.965, .66, .55), V(.93, .60, .485), f[..., 1]), lip)
         c = mix(c, DARK, edge * lip * .45)
         rough = rough + (.13 + (MARKS["dull"] if MARKS else 0) + .03 * f[..., 0] + .10 * edge - rough) * lip
@@ -248,32 +201,21 @@ def cap(t, n=4096):
 
 
 def floor(t, n=3072):
+    """Dark polished stone. Dots of copper run out from the middle like rings on water: close and large at first, then wide apart and small."""
     R = F.floor_r + .05
     px = R / n
     A = Area(n, n, px)
     m, f = A.stain(4.2), A.stain(1.1, 0, (.3, .7))
     X, Y = A.uv()
     q, a = np.hypot(X, Y), np.arctan2(X, Y)
-    row = .16
-    i = np.floor(q / row)
-    k = np.maximum(np.round(TAU / 4 * (i + .5) * row / .185), 1)
-    x = a / (TAU / 4) * k
-    j = np.floor(x)
-    dx, dy = (x - j - .5) / k * TAU / 4 * q, q - (i + .5) * row
-    d = np.hypot(dx, dy)
-    dent = 1 - smooth(.045, .062, d)
-    third = TAU / 12
-    to = np.mod(1.15 * np.log(np.maximum((i + .5) * row, .1) / 1.6), third)
-    line = sum((j == np.mod(np.floor((to + e * third) / (TAU / 4) * k), k)) * 1.0 for e in range(3)) * (q > 1.62)
-    c = mix(V(.018, .016, .015), V(.042, .036, .033), m[..., 1])
-    c = mix(c, V(.095, .066, .054), dent * .55)
-    c = mix(c, V(.90, .50, .37), dent * line)
-    rough = .42 + .10 * f[..., 0] - .10 * dent
-    s = np.where(d < .055, d / .55, 0) * dent
-    u = np.maximum(d, 1e-6)
-    ga, gq = s * dx / u, s * dy / u
-    ca, sa = np.cos(a), np.sin(a)
-    save("copper", "floor", c, rough, .25 + .75 * dent * line, np.stack([ga * ca + gq * sa, -ga * sa + gq * ca], -1) + A.slope("beat", 2.4, .10), (R, R), t)
+    on = np.zeros((n, n), np.float32)
+    for at, step, size in ((1.78, .115, .036), (2.02, .13, .034), (2.32, .15, .031), (2.70, .17, .028), (3.18, .20, .025), (7.90, .20, .025), (8.55, .17, .028), (9.10, .15, .031), (9.55, .13, .034), (9.92, .115, .036)):
+        k = round(TAU / 4 * at / step)
+        x = np.mod(a / (TAU / 4) * k, 1) - .5
+        on = np.maximum(on, 1 - smooth(size - .002, size + .002, np.hypot(x / k * TAU / 4 * at, q - at)))
+    c = mix(V(.040, .034, .033), V(.078, .066, .062), .65 * m[..., 1] + .35 * f[..., 1])
+    c = mix(c, V(.93, .60, .47), on)
+    save("copper", "floor", c, .15 + .05 * f[..., 0] + .06 * on, on, A.slope("beat", 2.4, .02), (R, R), t, f0=.05)
 
 
 def small(t):
