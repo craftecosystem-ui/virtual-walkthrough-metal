@@ -8,9 +8,9 @@
 - **Megabytes.** Shapes 4.4 before the door. Skins: not measured in the engine's form.
 - **Mirrors.** None real; one stored panorama (`cap-1.npy`, 2048 wide).
 - **Seen from.** Both corner doors, and below the lip from outside.
-- **room-check.mjs:** holds in rounds five to eight, each with a new bake of 2048: shell shut in 119,808 looks, no sky at the crown, 2.0 cm a point of light in the middle, 4.5 cm for the coarsest tenth.
+- **room-check.mjs:** holds in rounds five to nine, each with a new bake of 2048: shell shut in 119,808 looks, no sky at the crown, 2.0 cm a point of light in the middle, 4.5 cm for the coarsest tenth.
 - **Counted.** T-joints 50; needles 111, most at the hidden pole under the floor; pairs of faces in one plane 169, most of them the edges of lapped sheets.
 - **Darkest tenth** (of 255, round six): doors 33, crown 34, seam 27, scissors 33, ploughshare 36, floor 10, walk 8, candelabra 6. The last three look past the lip into the museum's dark core.
 - **Time on the Radeon:** not timed yet.
-- **Pictures looked at.** Eight rounds, eleven views in the eighth, at 1280 by 720.
+- **Pictures looked at.** Nine rounds, eleven views in the ninth, at 1280 by 720.
 - **Weakest.** (1) Six of the nine works are stand-ins, and all are small beside a room of 13 m: from the doors one reads that a thing stands there, not what it is. (2) The light stored for the stand plates is 2 cm a point; the dark under the feet of the candelabra is painted. (3) The time on a real card is not known.

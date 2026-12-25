@@ -1,7 +1,7 @@
 {
   "room": "iron",
   "web": true,
-  "samples": 56,
+  "samples": 64,
   "exposure": 0.25,
   "bake": {"samples": 24, "size": 2048},
   "captures": [{"file": "cap-1.npy", "at": [14.6185, 3.0, -35.2922], "samples": 16, "wide": 2048}],
