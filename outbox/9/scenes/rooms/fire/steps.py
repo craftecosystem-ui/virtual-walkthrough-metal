@@ -36,6 +36,24 @@ def part(q, still):
     return out + [dict(part=g, sector=[a, b, R0, R1], near=BACK, middle=99) for g, (a, b) in GROUPS.items()]
 
 
+def fuse(f):
+    """For the bake and the pictures one mesh for each skin: the parts matter only to the engine. It bakes in half the time, and glass that casts no shadow keeps its name."""
+    z = np.load(f)
+    groups = {}
+    for n in (str(v) for v in z["names"]):
+        groups.setdefault(n.split("@")[0], []).append(n)
+    new = {}
+    for k, ns in groups.items():
+        at = np.cumsum([0] + [len(z[f"{n}/P"]) for n in ns])
+        for a in "PNTL":
+            new[f"{k}/{a}"] = np.concatenate([z[f"{n}/{a}"] for n in ns])
+        new[f"{k}/I"] = np.concatenate([z[f"{n}/I"] + i for n, i in zip(ns, at)])
+    z.close()
+    with open(f, "wb") as h:
+        np.savez(h, names=list(groups), **new)
+    print("for the bake:", len(groups), "meshes")
+
+
 def away(s, e):
     """How far a place on the floor is from a part."""
     if "at" in s:

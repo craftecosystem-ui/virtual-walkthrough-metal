@@ -10,6 +10,7 @@ import steps
 from layout import *
 from finish_tools import beams
 from form import BELLS
+from count import read
 import web
 
 ME = "fire"
@@ -39,7 +40,7 @@ def main():
     print("\n".join(steps.most(to, info["steps"])))
     if (to / "light.npy").exists():
         print("\n".join(steps.lit(to, info["steps"], np.load(to / "light.npy"))))
-    names = {str(v) for v in np.load(BELLS / "shapes" / ME / "room.web")["names"]}
+    names = {n for f in ("room", "middle", "far") for n, _, _ in read(to / f"{f}.glb")}
     caps = [{"file": c["file"], "at": c["at"]} for c in job.get("captures", []) if not c["file"].startswith("probe")]
     lamps = [{"at": l["at"], "size": .13, "kind": "lantern"} for l in info["lights"] if l["name"] in ("lantern", "bench", "wall")]
     hull = {"axis": [0, 0], "profile": [[OUTER, F], [OUTER, F + 4.9], [OUTER, F + 7.8], [KERB["r0"], TOP]]}

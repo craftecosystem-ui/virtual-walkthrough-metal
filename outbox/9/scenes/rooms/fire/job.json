@@ -126,7 +126,7 @@
    "fov": 62
   }
  ],
- "beamSoft": 1.6,
+ "beamSoft": 1.61,
  "bake": {
   "samples": 32,
   "size": 2048
