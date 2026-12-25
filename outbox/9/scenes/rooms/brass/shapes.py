@@ -246,7 +246,7 @@ def holders(tops):
             rod([(0, -.025, -.002), (0, .020, -.0075), (0, .050, -.0075), (0, .055, -.0035), (0, .055, .0032)], .0027, 8, side)
             ball(q, "holders", "hold", at(0, .055, .0033), .0030, 12, 8)
         elif n == 7:
-            # the saxophone stands with its bow in two saddles; a tall rod behind holds the bare tube under the neck, clear of every key
+            # the saxophone stands with its bow in two saddles; a tall rod behind holds the bare tube under the neck, its fork stops short of the key posts
             foot(-.012, .005, [(.074, h), (.074, h + .008), (.022, h + .018), (.0095, h + .034), (.0140, h + .044), (.0085, h + .052), (0, -.012)])
             rod([(-.035, -.016, .006), (.010, -.016, .004)], .0045)
             for x, path in ((-.035, ((-.018, .0200), (-.012, .0110), (-.005, .0055), (.006, -.0002), (.014, .0045), (.024, .0110))), (.010, ((-.018, .0170), (-.012, .0106), (-.005, .0055), (.004, .0033), (.012, .0058), (.024, .0145)))):
@@ -256,7 +256,7 @@ def holders(tops):
                     ball(q, "holders", "hold", at(x, y, z), .0034, 12, 8)
                 rod([(x, -.016, .005), (x, path[3][1], .005)], .0036, 8, side)
             rod([(-.012, -.016, .005), (-.004, -.018, -.025), (.010, -.016, -.050), (.019, -.004, -.062), (.020, .030, -.064), (.020, .280, -.064), (.020, .505, -.064), (.020, .524, -.060), (.020, .530, -.050), (.020, .530, -.0155)], .0036, 10, side)
-            g = np.radians(np.linspace(-85, 85, 13))
+            g = np.radians(np.linspace(-58, 68, 11))
             rod([(.020 + .0172 * math.sin(t), .530, .0040 - .0172 * math.cos(t)) for t in g], .0024, 8, np.array([0, 1.0, 0]))
             for t in (g[0], g[-1]):
                 ball(q, "holders", "hold", at(.020 + .0172 * math.sin(t), .530, .0040 - .0172 * math.cos(t)), .0029, 10, 7)
