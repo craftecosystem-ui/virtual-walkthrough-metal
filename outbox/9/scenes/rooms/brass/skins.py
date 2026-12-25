@@ -108,7 +108,7 @@ def petal(t, kind, w=1536):
     phase = TAU * (X * np.sin(way) + Y * np.cos(way)) / wide + 1.4 * cloud + .5 * a
     file = np.sin(phase) * press * smooth(.0, .06, seam) * smooth(-1.3, .1, noise(h, w, px, .42, .09, 1.0, 95 + kind))
     far = smooth(1.0, .15, (W / 2 - np.abs(X)) / (.46 + .06 * a))
-    z += .0012 * file * side * far
+    z += .0017 * file * side * far
     p += side * far * (.17 + .24 * smooth(.1, .95, file))
     for y, r in MOULD:
         d = np.abs(Y - y) / r
@@ -235,8 +235,9 @@ def tiles(t):
     save(ME, "standc", *body(.12 + .74 * smooth(.6, 1, rib) + .06 * cloud, .0105 * rib, px, cloud, mist, .10 + .7 * smooth(.6, .1, rib)), (S, S), t)
     save(ME, "cast", *body(.13 + .07 * cloud + .05 * mist, .0007 * cloud + .00025 * mist, px, cloud, mist, .26 + .12 * smooth(0, 2, -cloud)), (S, S), t)
     lay = np.where(wrap(n, S, .4, .1, 1, 25) > 0, X * 60 + Y * 40, X * 65 - Y * 45) / S * 1.2
-    # sawn through and dressed with a coarse file: the brightest thing on the back of a petal
-    save(ME, "cut", *body(.80 + .08 * np.sin(TAU * lay / 2) + .05 * cloud, .00045 * np.sin(TAU * lay / 2), px, cloud, mist, .04), (S, S), t)
+    # sawn through and left so: coarse lines across, yellower than the wall but not polished
+    saw = np.sin(TAU * Y / .024 + .9 * cloud) + .6 * np.sin(TAU * Y / .0080 + 2 * cloud)
+    save(ME, "cut", *body(.50 + .07 * saw + .08 * cloud, .00070 * saw, px, cloud, mist, .05), (S, S), t)
     n, S = 512, .6
     px = S / n
     cloud, mist = wrap(n, S, .6, .08, 1.4, 31), wrap(n, S, .1, .006, .8, 32)

@@ -80,31 +80,28 @@ def ridges():
 
 
 def sprues():
-    """Cut ends of the channels through which the metal ran in: two beside each ridge, high up, each cut differently."""
+    """Cut gates, where the metal ran in: broad flat stubs that grow out of the wall beside a ridge and are sawn off, each a little differently."""
     rng = np.random.default_rng(9)
+    g = np.linspace(0, TAU, 33)
+    box = lambda t: np.sign(t) * np.abs(t) ** .5
     for k in range(12):
-        for e, v in ((-1, 7.4), (1, 5.7), (1, 1.32) if k % 3 == 1 else (-1, 9.6)):
+        for e, v in ((-1, 7.4), (1, 5.5), (1, 1.32) if k % 3 == 1 else (-1, 9.6)):
             v += rng.uniform(-.25, .25)
-            a = k * STEP + e * STEP * (.066 if v > 5 else .040)
-            p, u, w, n = spot(a, v)
-            R, L = (rng.uniform(.095, .120), rng.uniform(.07, .10)) if v > 5 else (rng.uniform(.042, .058), rng.uniform(.035, .08))
-            if v > 5:
-                # the channel itself, left standing from the ridge to the cut stump
-                g = [spot(k * STEP + e * STEP * t, v + (t - .066) * 5, .004)[0] for t in np.linspace(.004, .066, 6)]
-                tube(q, "sprues", "cast", np.array(g), np.linspace(.105, .080, 6), 8, up=n, flat=.6)
-            # the saw came from below, so the bright cut looks down at the visitor
-            lean = np.array([rng.uniform(-.25, .25), rng.uniform(.35, .60) if v > 5 else rng.uniform(-.25, .25)])
-            g = np.linspace(0, TAU, 17)
-            ring = np.cos(g)[:, None] * u + np.sin(g)[:, None] * w
-            prof = [(1.55, -.01), (1.18, .012), (1.04, .03), (1.0, L)]
-            P = np.stack([p + ring * R * f * (1 + .05 * np.sin(3 * g + k))[:, None] + n * h + (n * (ring @ u * lean[0] + ring @ w * lean[1])[:, None] * R if i == 3 else 0) for i, (f, h) in enumerate(prof)])
+            low = v < 5
+            p, u, w, n = spot(k * STEP + e * STEP * (.034 if low else .036), v)
+            size = 1 if low else float(F.r(F.y_of_q(v / F.ref))) / F.ref
+            A, B, L = (.034, .10, .030) if low else (rng.uniform(.070, .085) * size, rng.uniform(.24, .34) * size, .055 * size)
+            lean = np.array([rng.uniform(-.12, .12), rng.uniform(.03, .09)])
+            ring = (box(np.cos(g)) * A)[:, None] * u + (box(np.sin(g)) * B)[:, None] * w
+            wave = 1 + .05 * np.sin(3 * g + k)[:, None] + .03 * np.sin(5 * g + 2 * k)[:, None]
+            flat = n * (ring @ u * lean[0] + ring @ w * lean[1])[:, None]
+            P = np.stack([p + ring * f * (wave if i < 3 else 1) + n * h + flat * (i > 1) for i, (f, h) in enumerate(((1.42, -.012), (1.16, L * .25), (1.04, L * .60), (1.0, L)))])
             N = normals(P)
             N *= np.where(np.einsum("ijk,jk->ij", N, ring) < 0, -1.0, 1.0)[..., None]
-            q.add("sprues", "cast", P, N, np.stack([np.repeat((g * R)[None], 4, 0), np.repeat(np.array([[0], [.03], [.05], [.05 + L]]), 17, 1)], -1), faces(4, 17))
-            mid = P[-1, :-1].mean(0)
-            E = np.stack([P[-1], P[-1] * 0 + mid])
+            q.add("sprues", "cast", P, N, np.stack([np.repeat((g * (A + B) / 2)[None], 4, 0), np.repeat(np.array([[0], [.04], [.07], [.09]]), 33, 1)], -1), faces(4, 33))
             m = unit(n - u * lean[0] - w * lean[1])
-            q.add("sprues", "cut", E, np.broadcast_to(m, E.shape), np.stack([(E - p) @ u, (E - p) @ w], -1) + 1, faces(2, 17), out=n)
+            E = np.stack([P[-1], P[-1] * 0 + P[-1, :-1].mean(0)])
+            q.add("sprues", "cut", E, np.broadcast_to(m, E.shape), np.stack([(E - p) @ u, (E - p) @ w], -1) + 1, faces(2, 33), out=n)
 
 
 def crown():
