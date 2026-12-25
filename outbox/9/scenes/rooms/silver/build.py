@@ -13,7 +13,7 @@ import web
 from form import WORKS
 from hall import Hall
 from paint import V, Area, flat, mix, save, slope, smooth
-from parts import TAU, arm, below, cup, curve, faces, high, loft, rail, scallop, soft, stand, top, torus, tube, turned, unit, works
+from parts import TAU, arm, bead, below, cup, curve, faces, high, loft, rail, scallop, soft, stand, top, torus, tube, turned, unit, works
 from relief import Relief
 from solid import normals
 
@@ -28,6 +28,7 @@ assert abs(WIDE - drawing.WIDE) < .02 and abs(HIGH - drawing.HIGH) < .02, (WIDE,
 
 WHITE, GREY = V(.945, .952, .958), V(.70, .715, .735)
 BLACK = V(.022, .023, .027)
+COOL = V(.80, .87, .95)
 YELLOW, VIOLET, BLUE = V(.90, .80, .53), V(.60, .42, .58), V(.30, .42, .66)
 # which drawing hangs on which lobe, and from which side one sees it (bearing in the bell of its middle)
 LOBES = [("A", 1), ("B", -1), ("A", -1), ("B", 1)]   # 45, 135, 225, 315
@@ -67,7 +68,7 @@ def wall_skins(t):
         A = Area(nx, ny, S.px)
         x, y = A.uv()
         cloud, fine = A.stain(3.1, .3, (.2, .6)), A.stain(.74, .1, (.5, .1))
-        bare = smooth(9.35, 10.35, y + .8 * (cloud[..., 1] - .5) + .9 * (fine[..., 1] - .5))          # towards the crown the ground stays white
+        bare = smooth(-.006, .006, y - drawing.edge(x))          # over the drawn line the ground stays white
         ground = smooth(.0, .010, d)
         near = h - gaussian_filter(h, .035 / S.px)
         ridge = smooth(-.002, .009, near)
@@ -102,6 +103,42 @@ def wall_skins(t):
     return out
 
 
+def inlay(S, name, dx, dy):
+    """one repeat of .6 x .6 m of the silver laid into the black"""
+    if name == "dark":                       # a running stem with leaves and flowers, thin lines above and below
+        for j in range(4):
+            y0 = dy + .075 + j * .15
+            x = np.linspace(0, .6, 80)
+            side = 1 if j % 2 else -1
+            S.stem(np.stack([dx + x, y0 + side * .026 * np.sin(x * TAU / .2)], 1), .0042, .0042, .001, .0004)
+            for i in range(6):
+                c, e = dx + .05 + i * .1, side * (1 if i % 2 == 0 else -1)
+                S.flower(c, y0 - e * .024, .021, 6, .001, i, 1, fine=.0004)
+                S.leaf(c + .012, y0 + e * .026, .5 * e, .042, .001, .36, .3 * e, 0, 0, fine=.0004)
+                S.leaf(c - .012, y0 + e * .026, math.pi - .5 * e, .042, .001, .36, -.3 * e, 0, 0, fine=.0004)
+            for z in (-.075, -.063):
+                S.stem(np.array([(dx - .01, y0 + z), (dx + .3, y0 + z), (dx + .61, y0 + z)]), .0030, .0030, .001, .0004)
+    elif name == "darkb":                    # a net of small four-petalled flowers
+        n = 10
+        for i in range(n):
+            for j in range(n):
+                x, y = dx + (i + .5 * (j % 2) + .25) * .06, dy + (j + .5) * .06
+                S.flower(x, y, .017, 4, .001, math.pi / 4, 1, fine=.0004)
+                for e in (-1, 1):
+                    S.ball(x + .03, y + e * .0, .0040, .001)
+                    S.stem(np.array([(x + e * .004, y + .018), (x + e * .015, y + .030), (x + e * .026, y + .042)]), .0026, .0026, .001, .0004)
+    else:                                    # standing plants, one beside the other
+        for j in range(2):
+            for i in range(6):
+                x, y = dx + (i + .5) * .1, dy + .012 + j * .3
+                S.stem(np.array([(x, y), (x + .004, y + .11), (x, y + .215)]), .0050, .0036, .001, .0004)
+                S.flower(x, y + .238, .032, 8, .001, 0, 1, fine=.0004)
+                for z, L in ((.02, .066), (.075, .060), (.13, .050)):
+                    for e in (-1, 1):
+                        S.leaf(x, y + z, math.pi / 2 - e * .62, L, .001, .30, -.35 * e, 0, 0, fine=.0004)
+                S.stem(np.array([(x + .05, y + .01), (x + .05, y + .14), (x + .05, y + .275)]), .0026, .0026, .001, .0004)
+
+
 def tiles(t):
     n = 1024 if FINE < 2000 else 2048
     # planished sheet of the crown and of the reveals
@@ -116,22 +153,20 @@ def tiles(t):
     a = A.stain(1.0, 0, (.2, .3))
     m = smooth(.45, .95, a[..., 1])
     save(ME, "ring", mix(WHITE, V(.50, .52, .56), m * .8), .23 + .14 * m, 1, A.slope("rub", .5, .8) + A.slope("beat", 1.0, .10), (1, 1), t)
-    # blackened silver with lines drawn round it, for stands and posts
-    N = 1024
-    A = Area(N, N, 1.2 / N)
-    u, v = A.uv()
-    g = A.stain(1.2, 0, (.4, .4))
-    p = np.abs((v / .10 + .5) % 1 - .5) * .10
-    line = np.sqrt(np.maximum(0, 1 - (p / .0046) ** 2))
-    vine = np.exp(-((v % .10 - np.sin(u * 20 * TAU / 1.2) * .013 - .052) / .0030) ** 2)
-    # scales for the round bodies, reeds for the slender ones
-    x, y = (u / .10) % 1, (v / .05) % 2
-    row = np.floor(v / .05)
-    e = np.minimum(np.hypot(((u / .10 + .5 * (row % 2)) % 1 - .5) * .10, (v - row * .05)), 1)
-    scale_ = np.clip(1 - np.abs(e - .044) / .0045, 0, 1) + .8 * np.clip(1 - np.abs(e - .024) / .003, 0, 1)
-    reed = np.abs(np.cos(u * 24 * math.pi / 1.2)) ** .7
-    for name, h, on in (("dark", .0030 * line + .0022 * vine, np.clip(line + vine, 0, 1)), ("darkb", .0030 * scale_, np.clip(scale_, 0, 1)), ("darkc", .0055 * reed, smooth(.80, 1, reed))):
-        save(ME, name, mix(V(.040, .042, .048) * (1 + .6 * g[..., :1]), WHITE, on * .85), .46 - .12 * on + .06 * g[..., 0], np.clip(on, 0, 1), slope(h.astype(np.float32), A.px, True) + A.slope("rub", .6, .7), (1.2, 1.2), t)
+    # black metal with silver laid in flush, for stands and posts: the silver is matt and level, so it stays white at evening
+    W = .60
+    g = Area(1024, 1024, W / 1024).stain(W, 0, (.4, .4))
+    for name in ("dark", "darkb", "darkc"):
+        S = Relief(W, W, 1024)
+        for dx in (-W, 0, W):
+            for dy in (-W, 0, W):
+                inlay(S, name, dx, dy)
+        on = gaussian_filter(S.on.astype(np.float32), .7, mode="wrap")
+        # a hair of a groove round each piece of silver, where the chisel went
+        h = -.00035 * np.exp(-((on - .5) / .22) ** 2)
+        save(ME, name, mix(V(.017, .018, .021) * (1 + .7 * g[..., :1]), COOL, on), .50 - .10 * on + .06 * g[..., 0], .85 * on, slope(gaussian_filter(h, .7, mode="wrap").astype(np.float32), S.px, True), (W, W), t, f0=.03)
+    A = Area(1024, 1024, 1 / 1024)
+    save(ME, "band", mix(COOL, COOL * .8, m), .38 + .10 * m, .85, A.slope("rub", .5, .6), (1, 1), t)
     flat(ME, "lampglow", (1, .93, .84), t, glow=(24, 21.5, 18))
     flat(ME, "milk", (.8, .9, 1), t, glow=(3.2, 3.9, 4.8))
 
@@ -372,6 +407,32 @@ def lamps():
 FORMS = {2: 0, 3: 1, 4: 2, 5: 0, 6: 1, 7: 2, 8: 0, 9: 1, 10: 2, 11: 0}
 
 
+def column(x, z, R, h, form, to):
+    """a slim stand: a flat foot, a thin shaft, and a cup that opens to the plate the work needs"""
+    at = (x, 0.0, z)
+    put = lambda skin, prof, n=56: loft(q, "stands", skin, prof, at, LEAF, to, n)
+    foot, w = .185, .078 if R < .3 else .095
+    c = h - .035 - min(.24, (R - w) * .95)                       # here the cup begins to open
+    put("band", [(foot, 0), (foot, .014), (foot - .006, .020)])
+    put("dark", curve([(foot - .006, .020), (foot - .035, .032), (w + .050, .055), (w + .018, .095), (w + .006, .150)], 5))
+    put("band", bead(.158, w + .003, .010))
+    body = "dark" + ("", "b", "c")[form]
+    y = np.linspace(.168, c - .010, 15)
+    e = (y - y[0]) / (y[-1] - y[0])
+    if form == 0:
+        r = w - .012 * np.sin(math.pi * e)
+    elif form == 1:                                              # a gentle swelling below the middle
+        r = w - .014 + .036 * np.exp(-((e - .36) / .20) ** 2)
+    else:
+        r = w + .004 - .016 * e
+    put(body, list(zip(r, y)))
+    put("band", bead(c, float(r[-1]) + .004, .011))
+    u = np.linspace(0, 1, 11)
+    put("dark", list(zip(r[-1] + (R - .012 - r[-1]) * (.25 * u + .75 * u ** 2.2), c + .010 + (h - .032 - c - .010) * u ** .85)))
+    put("band", [(R - .012, h - .032), (R - .002, h - .027), (R, h - .020), (R, h - .008), (R - .004, h - .002), (R - .012, h)])
+    top(q, "stands", "pitch", R - .012, h, at, LEAF, to, 56)
+
+
 def stands():
     tops = {}
     for s in F.stands:
@@ -379,20 +440,20 @@ def stands():
         w = WORKS[ME].get(spot)
         to = math.atan2(s["x"] - C[0], -(s["z"] - C[2])) if spot > 1 else H.az
         if spot == 1:
-            stand(q, s["x"], s["z"], .40, .72, 0, LEAF, (), H.az, "dark", "ring", "pitch", 72, y0=.28)
+            stand(q, s["x"], s["z"], .40, .72, 0, LEAF, (), H.az, "dark", "band", "pitch", 72, y0=.28)
             tops[1] = 1.0
             H.light("work", "SPOT", H.at(.8, .55, BALL - .95), 48, (1, .95, .88), size=.05, to=(s["x"], 1.15, s["z"]), wide=13, blend=.6)
             continue
         h = high(w) if w else 1.06
-        R = min(.43, max(.205, .5 * math.hypot(w["width"], w["depth"]) * 1.08 + .05)) if w else .24
-        stand(q, s["x"], s["z"], R, h, FORMS[spot], LEAF, (), to, "dark", "ring", "pitch", 56)
+        R = min(.43, max(.150, .5 * math.hypot(w["width"], w["depth"]) * 1.04 + .03)) if w else .20
+        column(s["x"], s["z"], R, h, FORMS[spot], to)
         tops[spot] = h
         # cool light from the crown on every stand, or its silver would only show the evening sky
         far_ = np.array([s["x"], h * .7, s["z"]])
         from_ = np.array([C[0] + (s["x"] - C[0]) * .42, 12.6, C[2] + (s["z"] - C[2]) * .42])
         H.light("stand", "SPOT", from_, 1500, (.78, .89, 1.0), size=.12, to=far_, wide=11, blend=.7)
         if w and w["height"] < .7:
-            p = arm(q, (s["x"], h, s["z"]), R * .84, to, w["height"] + .28, "ring", "lampglow")
+            p = arm(q, (s["x"], h, s["z"]), R * .84, to, w["height"] + .28, "band", "lampglow")
             H.light("work", "SPOT", p, 13 * (w["height"] + .28) ** 2 / .20, (1, .93, .84), size=.022, to=(s["x"], h, s["z"]), wide=78, blend=.7)
     return tops
 

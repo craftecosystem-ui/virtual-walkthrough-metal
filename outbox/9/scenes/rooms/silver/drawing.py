@@ -304,16 +304,47 @@ def vines(S, rng, C, root):
         coil(S, np.array([x, y]), r * .97, P, b, side, int(rng.integers(5)), rng, w)
 
 
+EDGE = 9.62
+BOWS = 10
+
+
+def edge(x):
+    """the drawn line where the black ground ends: a row of hanging bows, whole ones on every lobe"""
+    return EDGE + .34 * np.abs(np.sin(np.asarray(x) * math.pi * BOWS / WIDE)) ** .8
+
+
+def crest(S):
+    """the line itself; on every bow stands a leaf between two smaller ones, over them three dots, and that is all"""
+    x = np.linspace(-.1, S.wide + .1, 900)
+    S.stem(np.stack([x, edge(x)], 1), .045, .045, .030, .001)
+    b = S.wide / BOWS
+    for i in range(BOWS):
+        c = (i + .5) * b
+        y = float(edge(c))
+        S.leaf(c, y + .03, math.pi / 2, .60, .045, .40, 0, 3, 5)
+        for e in (-1, 1):
+            S.leaf(c + e * .05, y + .02, math.pi / 2 - e * .85, .40, .038, .40, -.25 * e, 0, 4)
+        for z, r in ((.75, .038), (.89, .029), (1.0, .021)):
+            S.ball(c, y + z, r, .02)
+        m = c + b / 2
+        if i == BOWS - 1:
+            break
+        y = float(edge(m))
+        S.leaf(m, y + .02, math.pi / 2, .30, .035, .40, 0, 0, 3)
+        S.ball(m, y + .41, .024, .016)
+
+
 def draw(which, nx=2048):
     S = Relief(WIDE, HIGH, nx)
     rng = np.random.default_rng({"A": 11, "B": 29}[which])
     border(S)
+    crest(S)
     if which == "A":
         c, R = np.array([WIDE / 2, 4.55]), 2.72
         stop = lambda x, y, r=0.0: np.hypot(x - c[0], y - c[1]) < R + r + (.12 if np.isscalar(r) and r else .06)
-        C = packing(rng, stop, WIDE, 1.0, 9.6, 1.12, .42)
+        C = packing(rng, stop, WIDE, 1.0, EDGE - .06, 1.12, .42)
         vines(S, rng, C, [(c[0] - R, 1.4), (c[0] + R, 1.4)])
-        fill(S, rng, stop, 1.12, 11.0, .42)
+        fill(S, rng, lambda x, y: stop(x, y) | (y > edge(x) - .10), 1.12, 11.0, .42)
         S.ring(*c, R - .05, .10, .045)
         S.ring(*c, R - .52, .10, .045)
         for i in range(44):
@@ -328,9 +359,9 @@ def draw(which, nx=2048):
         L, I = np.array([4.75, 3.55]), np.array([9.75, 5.35])
         ell = lambda x, y, e, a, b, t, r: ((((x - e[0]) * math.cos(t) + (y - e[1]) * math.sin(t)) / (a + r)) ** 2 + ((-(x - e[0]) * math.sin(t) + (y - e[1]) * math.cos(t)) / (b + r)) ** 2) < 1
         stop = lambda x, y, r=0.0: ell(x, y, L + [0, .25], 3.05, 1.75, .12, r) | ell(x, y, I + [0, .30], 2.35, 1.62, .25, r)
-        C = packing(rng, stop, WIDE, 1.0, 9.9, 1.05, .40)
+        C = packing(rng, stop, WIDE, 1.0, EDGE - .06, 1.05, .40)
         vines(S, rng, C, [(1.2, 1.0), (7.2, 1.0), (12.4, 1.0)])
-        fill(S, rng, stop, 1.12, 11.2, .42)
+        fill(S, rng, lambda x, y: stop(x, y) | (y > edge(x) - .10), 1.12, 11.2, .42)
         lion(S, L, 3.9)
         ibex(S, I, 3.3)
         fill(S, rng, lambda x, y: ~stop(x, y), 1.05, 9, .16, .15)
