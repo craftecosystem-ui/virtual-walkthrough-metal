@@ -126,17 +126,16 @@ def floors(q):
     for i, (a, b) in enumerate(zip(bands[:-1], bands[1:])):
         ring(a, b, lambda r: cut(run1, r, 1), lambda r: cut(run0, r, -1), "plate", 2.68, i)
         ring(a, b, lambda r: cut(run0 - 360, r, 1), lambda r: cut(run1, r, -1), "plate", 2.68, i)
-    out = np.linspace(17.0, 22.06, 5)
+    out = np.append(np.linspace(17.0, OUTER, 5), 22.06)
+    w = math.degrees(1.53 / OUTER)
     for i, (a, b) in enumerate(zip(out[:-1], out[1:])):
         for m in (0, 180):
-            ring(a, b, c(m - 12.2), c(m + 12.2), "plate", 2.68, i + 4)
+            for u, v in ((-12.2, 12.2),) if b <= OUTER else ((-12.2, -w), (w, 12.2)):  # at the doors our floor ends where the landing's begins
+                ring(a, b, c(m + u), c(m + v), "plate", 2.68, i + 4)
     for a, b in zip([17.0, 19.5], [19.5, 22.3]):
         ring(a, b, c(12.2), c(167.8), "sand", 2.5, 1)
         ring(a, b, c(192.2), lambda r: cut(run0, r, -1), "sand", 2.5, 2)
         ring(a, b, lambda r: cut(run0, r, 1), c(347.8), "sand", 2.5, 3)
-    for m in (0, 180):
-        w = math.degrees(1.62 / 22)
-        ring(22.06, 22.75, c(m - w), c(m + w), "plate", 2.68, 9)
 
 
 def runner(q):
@@ -267,9 +266,20 @@ def bay(q, c, kind):
     w = math.radians(5) * OUTER
     door = kind == "door"
     if door:
-        hole = (-1.5, 1.5, 2.7, .75)
+        # the passage of the stairs ends at this wall, 3.00 m wide and 2.42 m high: the wall laps it by 5 cm at the sides and 7 cm above
+        hole = LANDING
         arched(q, "wall", "brick", M, -w, w, 0, 4.85, hole)
-        reveal(q, "doorway", "firebrick", M, hole, 0, 0, .85, trim=(.34, .05, "firebrick"), floor=False)
+        reveal(q, "doorway", "firebrick", M, hole, 0, 0, .06, trim=(.34, .05, "firebrick"), floor=False)
+        A = arch_line(*hole, 16)
+        for x in ((-1.62, hole[0]), (hole[1], 1.62)):  # the lap as one sees it from the landing
+            X, Y = np.meshgrid(x, [0, hole[2], 2.52])
+            grid(q, "doorway", "firebrick", M(X, Y, .06), -M.n(X, Y), np.stack([X, Y], -1))
+        X = np.repeat(A[None, :, 0], 2, 0)
+        Y = np.stack([A[:, 1], np.full(len(A), 2.52)])
+        grid(q, "doorway", "firebrick", M(X, Y, .06), -M.n(X, Y), np.stack([X, Y], -1))
+        a = math.degrees(1.449 / OUTER)
+        for r0, y0, r1, y1, to in ((-.17, 0, -.15, .010, -1), (-.15, .010, .08, .010, 0), (.08, .010, .10, -.004, 1)):  # a cast sill over the joint of the two floors
+            band(q, "doorway", "castplate", [(OUTER + r0, y0), (OUTER + r1, y1)], c - a, c + a, (OUTER + to, 1), step=1.0)
     else:
         hole = (-1.43, 1.43, 3.75, .62)
         arched(q, "wall", "brick" if c % 20 else "brickb", Shift(M, .75 * (c // 10 % 5), .3333 * (c // 10 % 3)), -w, w, 1.0, 4.85, hole)

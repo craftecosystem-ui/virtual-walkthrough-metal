@@ -837,6 +837,7 @@ def lanterns(q, lights):
     for i, g in enumerate(range(205, 346, 20)):
         r = 15.4 + (.4 if i % 2 else 0)
         lantern(q, g, r, 3.05, under(OUTER - r) - 3.45, lights, 1.5 if g in (305, 325) else 1.0)  # more before the black mills
+    lantern(q, 296, 15.5, 2.62, under(OUTER - 15.5) - 3.02, lights, 1.6)  # before the rolling mill, whose front lay in the dark
     for g in (-5, 5, 175, 185):
         lantern(q, g, 18.9, 3.2, under(OUTER - 18.9) - 3.6, lights, .8)
 

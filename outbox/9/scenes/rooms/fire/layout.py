@@ -20,6 +20,7 @@ bearing = lambda x, z: math.degrees(math.atan2(x, -z)) % 360
 PLAY = [dict(name=q["name"], az=round(bearing(*q["p"]), 2), r=round(math.hypot(*q["p"]), 3)) for q in PLAN["play"]]
 WALLS = [(11.0, 13.4), (166.6, 169.0), (191.0, 193.4), (346.6, 349.0)]
 DOOR = dict(r=(11.8, 16.2), spring=3.15, rise=1.15)
+LANDING = (-1.45, 1.45, 1.85, .50)  # doors to the landings: from, to, where the arch springs, its rise
 GATE = PLAN["gong"]["gate"]
 GIRDERS = [5 + 10 * k for k in range(36)]
 BED = -1.78

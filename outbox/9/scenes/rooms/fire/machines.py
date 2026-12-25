@@ -30,15 +30,20 @@ def around(q):
     P = np.array([[polar(a, r, 14.0) for a in np.linspace(0, 360, 25)] for r in (.01, 10.95)])
     grid(q, "onlyround", "blackiron", P, np.broadcast_to([0., -1, 0], P.shape), np.stack([P[..., 0], P[..., 2]], -1))
     turned(q, "onlypost", "bronze", [(1.5, -1.0), (1.5, 14)], (0, Y0, 0), 32)
-    for m in (0, 180):
-        a, b = m - 7, m + 7
-        band(q, "onlyway", "brick", [(26.2, 0), (26.2, 3.6)], a, b, (20, 2))
-        band(q, "onlyway", "sootbrick", [(22.7, 3.6), (26.2, 3.6)], a, b, (24, 0))
-        band(q, "onlyway", "plate", [(22.7, -.005), (26.2, -.005)], a, b, (24, 3))
-        for e, k in ((a, 1), (b, -1)):
-            P = np.array([[polar(e, 22.7, y), polar(e, 26.2, y)] for y in (0, 3.6)])
-            t = np.array([math.cos(math.radians(e)), 0, math.sin(math.radians(e))]) * k
-            grid(q, "onlyway", "brick", P, np.broadcast_to(t, P.shape), np.array([[(0, 0), (3.5, 0)], [(0, 3.6), (3.5, 3.6)]]))
+    for m in (0, 180):  # the passage of the stairs as its maker gives it: 3.00 x 2.42 m from our wall, then the landing
+        a, b = m - 5.4, m + 5.4
+        for h0, h1, r0, r1 in ((0, 2.42, OUTER, 22.5), (0, 3.2, 22.5, 25.3)):
+            w = 1.5 if r0 == OUTER else 2.1
+            e = math.degrees(w / 22.2)
+            band(q, "onlyway", "sootbrick", [(r0, h1), (r1, h1)], m - e, m + e, (24, 0))
+            band(q, "onlyway", "plate", [(r0, 0), (r1, 0)], m - e, m + e, (24, 3))
+            for z, k in ((m - e, 1), (m + e, -1)):
+                P = np.array([[polar(z, r0, y), polar(z, r1, y)] for y in (h0, h1)])
+                t = np.array([math.cos(math.radians(z)), 0, math.sin(math.radians(z))]) * k
+                grid(q, "onlyway", "brick", P, np.broadcast_to(t, P.shape), np.array([[(0, 0), (r1 - r0, 0)], [(0, h1), (r1 - r0, h1)]]))
+        e = math.degrees(2.1 / 22.2)
+        band(q, "onlyway", "brick", [(25.3, 0), (25.3, 3.2)], m - e, m + e, (20, 2))
+        band(q, "onlyway", "brick", [(22.5, 2.42), (22.5, 3.2)], m - e, m + e, (24, 3))
 
 
 def shaft(q):

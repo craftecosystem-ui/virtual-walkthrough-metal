@@ -117,7 +117,7 @@ class Kit:
     def bolt(self, p, axis, r=.024, skin=EDGE):
         self.turn([(r, 0), (r, r * 1.2), (0, r * 1.2)], p, axis, 6, skin)
 
-    def strip(self, A, B, skin, out, step=None, ref=None, sel=None):
+    def strip(self, A, B, skin, out, step=None, ref=None, sel=None, whole=False):
         """Faces between two closed lines of the same number of points; edges sharper than 30 degrees stay sharp. Gives its place in the light picture; a simpler step takes the points `sel` of the same line."""
         if sel is not None:
             A, B = A[sel], B[sel]
@@ -144,6 +144,8 @@ class Kit:
         if step is None:
             c = self.mark()
             grid(self.s, "machine", self.sk(skin), P, np.stack([N, N]), T, chart=c)
+            if whole:  # neighbours share these points; thinning one strip alone would leave T-joints
+                self.s.m[("machine", self.sk(skin))][-1]["grid"] = None
             return c, u0, h
         c, w0, wh = ref
         at = np.r_[w0[:-1][np.arange(len(w0) - 1) if sel is None else sel], w0[-1]]
@@ -152,7 +154,7 @@ class Kit:
 
     def plate(self, loop, to, w, b=.012, skin=IRON, edge=EDGE, hole=None, rim=None, under=True):
         """A flat casting: outline (and one opening) pulled through from w[0] to w[1], edges broken by b and worn; rim=(breadth, depth) lets the field lie deeper than its border."""
-        loop = ccw(loop)
+        loop, open_ = ccw(loop), hole is not None
         if hole is not None:
             loop, hole = matched(loop, ccw(hole))
         if rim and hole is None:  # a rim no broader than the shortest sides allow
@@ -193,7 +195,7 @@ class Kit:
             def side(m, sel, here=here, wide=wide, sg=sg):
                 a, b = (here, wide) if sel is None else (here[sel], wide[sel])
                 return ((b + np.roll(b, -1, 0)) - (a + np.roll(a, -1, 0))) / 2 * sg
-            ref = self.strip(T(L, w[0] + b), T(L, w[1] - b), skin, side)
+            ref = self.strip(T(L, w[0] + b), T(L, w[1] - b), skin, side, whole=open_)
             for step, k in steps:
                 self.strip(T(L, w[0]), T(L, w[1]), skin, side, step, ref, k)
         for h, k in ((w[1], 1), (w[0], -1)):
@@ -204,18 +206,18 @@ class Kit:
             for L, sg in ((loop, 1), (hole, -1)):
                 if L is None:
                     continue
-                self.strip(T(L, h - k * b), T(offset(L, sg * b), h), edge, up)
+                self.strip(T(L, h - k * b), T(offset(L, sg * b), h), edge, up, whole=open_)
                 q = offset(L, sg * b)
                 if rim:
                     q2 = offset(L, sg * rim[0])
                     q3 = offset(L, sg * (rim[0] + rim[1]))
-                    self.strip(T(q, h), T(q2, h), skin, up)
-                    self.strip(T(q2, h), T(q3, h - k * rim[1]), skin, up)
+                    self.strip(T(q, h), T(q2, h), skin, up, whole=open_)
+                    self.strip(T(q2, h), T(q3, h - k * rim[1]), skin, up, whole=open_)
                     q = q3
                 last.append(q)
             h2 = h - k * (rim[1] if rim else 0)
             if hole is not None:
-                ref = self.strip(T(last[0], h2), T(last[1], h2), skin, up)
+                ref = self.strip(T(last[0], h2), T(last[1], h2), skin, up, whole=open_)
                 for step, z in steps:
                     self.strip(T(loop, h), T(hole, h), skin, up, step, ref, z)
             else:
