@@ -232,5 +232,7 @@ def export(me, parts, near, far, dense, size=2048, skip_far=(), turn=26, turn_fa
 def room(me, skins, captures, hull, lamps, **more):
     out = ROOMS / me
     out.mkdir(parents=True, exist_ok=True)
-    q = {"id": me, "covers": [me], "skins": skins, "captures": captures, "hull": hull, "lamps": lamps, "moves": {}, **more}
+    """Files that lie ready beside it are named by themselves: middle (shapes of the middle step), steps (which part shows which step), motion (moving parts, sparks, embers)."""
+    there = {k: f for k, f in (("middle", "middle.glb"), ("steps", "steps.json"), ("motion", "motion.json")) if (out / f).exists()}
+    q = {"id": me, "covers": [me], "skins": skins, "captures": captures, "hull": hull, "lamps": lamps, "moves": {}, **there, **more}
     (out / "room.json").write_text(json.dumps(q, indent=1), encoding="utf-8")
