@@ -15,6 +15,8 @@ V0, V1 = float(F.q(F.lip)) * F.ref, F.q1 * F.ref
 CENTRE = END - .62
 BELT = 1.72, 2.52
 MIDDLE = 2.12
+LIP = .62
+GROOVES = (.050, .009), (LIP, .009), (CENTRE - .03, .009)
 ROWS = (1.56, 1.63, 2.61, 2.68)
 QM = float(F.q(F.y_of_s(MIDDLE))) * F.ref
 ROSE, SALMON, BROWN, DARK, VIOLET, GREEN = V(.92, .62, .52), V(.95, .71, .62), V(.58, .33, .22), V(.24, .13, .095), V(.37, .185, .27), V(.135, .36, .285)
@@ -94,12 +96,24 @@ def sheet(a, s, r, m, f):
         da, db, on = dots(a, s, r, at)
         sa, sb = sa * (1 - on) + da, sb * (1 - on) + db
         c = mix(c, DARK, on * .25)
-    runs = m[..., 2]
-    drop = np.exp(-s / (.05 + .38 * runs)) + .55 * np.exp(-np.maximum(CENTRE - s, 0) / .30) * (s < CENTRE)
-    wet = smooth(.42, .85, drop * (.25 + .50 * f[..., 1] + .45 * f[..., 0])) * (.35 + .65 * f[..., 2]) * (1 - burnt)
-    c = mix(c, mix(V(.050, .070, .050), V(.10, .235, .185), smooth(.25, .75, f[..., 0] * .5 + f[..., 2] * .5)), wet * .55)
-    rough = rough + (.60 - rough) * wet
-    return c, rough, 1 - .40 * wet, np.stack([sa, sb], -1).astype(np.float32)
+    lip = 1 - smooth(LIP - .03, LIP + .03, s)
+    if lip.any():
+        la, lb, _ = dishes(a, s, r, .058, .050, 8, 100)
+        c = mix(c, mix(V(.965, .66, .55), V(.93, .60, .485), f[..., 1]), lip)
+        rough = rough + (.13 + .05 * f[..., 0] - rough) * lip
+        sa, sb = sa + (la - sa) * lip, sb + (lb - sb) * lip
+    crust = np.zeros(s.shape, np.float32)
+    for at, half in GROOVES:
+        e = (s - at) / half
+        in_ = np.abs(e) < 1
+        sa, sb = np.where(in_, sa * .3, sa), np.where(in_, np.sin(np.pi * e) * .55, sb)
+        c = mix(c, DARK, in_ * .75)
+        rough = np.where(in_, .42, rough)
+        ragged = .30 * m[..., 2] + .45 * f[..., 1] + .45 * f[..., 0]
+        crust = np.maximum(crust, (np.abs(e + .5 * (f[..., 2] - .5)) < 2.1 * (ragged - .42)) * (ragged > .56))
+    c = mix(c, mix(V(.035, .150, .140), V(.075, .270, .245), f[..., 0]), crust * .92)
+    rough = np.where(crust > 0, .72, rough)
+    return c, rough, 1 - .85 * crust, np.stack([sa, sb], -1).astype(np.float32)
 
 
 def spots(h, w, px, seed=1):
