@@ -20,4 +20,4 @@ export function sparksOf(list: Sparks[]) {
 export const SPARKS_VS = `in vec3 position;in vec3 from;in vec4 go;in vec3 born;uniform mat4 modelMatrix;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;uniform float uTime;out vec2 at;out float heat;
 void main(){float t=fract(uTime/born.y+born.x),s=t*born.y;vec3 p=from+go.xyz*s;p.y-=.5*go.w*s*s;p.xz+=.06*s*vec2(sin(s*5.+born.x*40.),cos(s*4.+born.x*60.));vec3 v=go.xyz-vec3(0.,go.w*s,0.);mat4 m=viewMatrix*modelMatrix;vec4 a=m*vec4(p,1.);vec2 d=normalize((m*vec4(v,0.)).xy+1e-5);float w=max(born.z,-a.z*.0011);a.xy+=d*position.y*(w+.012*length(v))+vec2(-d.y,d.x)*position.x*w;at=position.xy;heat=(1.-t)*(1.-t)*(born.z/w);gl_Position=projectionMatrix*a;}`
 export const SPARKS_FS = `in vec2 at;in float heat;out vec4 o;
-void main(){float k=smoothstep(1.,0.,length(at))*heat;o=give(mix(vec3(1.,.22,.03),vec3(1.,.74,.36),heat)*9.*k);}`
+void main(){float k=(1.-smoothstep(0.,1.,length(at)))*heat;o=give(mix(vec3(1.,.22,.03),vec3(1.,.74,.36),heat)*9.*k);}`

@@ -66,9 +66,9 @@ def again(bake, work, to):
         room = json.loads(k.read(next(n for n in k.namelist() if n.endswith("/room.json"))))
     me = room["id"]
     table = json.loads((work / "skins" / me / "table.json").read_text(encoding="utf-8"))
-    # some makers keep one line for each mesh, "bell@east", and others one for the picture, "bell"
-    plain = {n.split("@")[0]: q for n, q in table.items()}
-    new = {n: table.get(n, plain.get(n.split("@")[0])) for n in room["skins"]}
+    # some makers keep one line for each mesh, "bell@east" or "bell.east", and others one for the picture, "bell"
+    plain = {re.split("[@.]", n)[0]: q for n, q in table.items()}
+    new = {n: table.get(n, plain.get(re.split("[@.]", n)[0])) for n in room["skins"]}
     off = [n for n, q in room["skins"].items() if new[n] != q]
     if off:
         print(f"{me}: NOT THE SKINS OF THIS BAKE: {', '.join(off)}")
@@ -101,6 +101,8 @@ def proof():
         (w / "skins" / "x" / "table.json").write_text(json.dumps(told["skins"]))
         assert again(z, w, w / "b").name == "x-abc-skins.zip"
         (w / "skins" / "x" / "table.json").write_text(json.dumps({"x@east": told["skins"]["x"]}))
+        assert again(z, w, w / "b")
+        (w / "skins" / "x" / "table.json").write_text(json.dumps({"x.east": told["skins"]["x"]}))
         assert again(z, w, w / "b")
         (w / "skins" / "x" / "table.json").write_text(json.dumps({"x": {**told["skins"]["x"], "metal": .9}}))
         assert again(z, w, w / "b") is None
