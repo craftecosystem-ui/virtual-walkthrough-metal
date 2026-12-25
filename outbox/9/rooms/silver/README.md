@@ -2,7 +2,7 @@
 
 **How silver is worked here.** The sheet lies on pitch; the maker pushes the form out from behind, turns the sheet, fills the back with pitch and draws every line from the front. Nothing is cut away.
 
-**What one sees at the door.** A white, cold bell with four tall slits, like the ball of an anklet seen from within. Straight ahead, on both sides of the first slit, two great lobes swell towards the visitor: leaves and beasts with bright ridges on a blackened ground, and blades of cool light on a floor as black as pitch.
+**What one sees at the door.** A white, cold bell with four tall slits, a closed rattle seen from within. Straight ahead, on both sides of the first slit, two great lobes swell towards the visitor: leaves and beasts with bright ridges on a blackened ground, and blades of cool light on a floor as black as pitch.
 
 **What is held back.** Over the doors by which one came in hang the other two lobes, and these are the back of the work: the same two drawings, mirrored and hollow, with pitch still sitting in the deep places. From the middle one can compare front and back.
 

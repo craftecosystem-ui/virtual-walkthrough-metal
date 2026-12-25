@@ -22,6 +22,6 @@ State after the third drawing, 25 December 2026. Light and pictures are previews
 
 ## The three weakest things
 
-1. The light in the picture does not move: the pellet and the four blades stand still. The engine's `moves` knows doors and the gong only, not a slow constant turn.
+1. The light in the picture does not move: the pellet and the four blades stand still. `ROOMS.md` promises `moves` by degrees in a second, but `house.ts` turns such a part once, like a leaf, and stops. The pellet is a mesh of its own and ready for it.
 2. The far half of the black floor takes the red of the evening sky and looks brown at a flat angle.
 3. The outside of the bell, in the far list, has its slits but bare metal round them; it has not been looked at from a bell beside it.

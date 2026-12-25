@@ -115,7 +115,7 @@ def tiles(t):
     A = Area(1024, 1024, 1 / 1024)
     a = A.stain(1.0, 0, (.2, .3))
     m = smooth(.45, .95, a[..., 1])
-    save(ME, "ring", mix(WHITE, V(.50, .52, .56), m * .8), .15 + .16 * m, 1, A.slope("rub", .5, .8) + A.slope("beat", 1.0, .10), (1, 1), t)
+    save(ME, "ring", mix(WHITE, V(.50, .52, .56), m * .8), .23 + .14 * m, 1, A.slope("rub", .5, .8) + A.slope("beat", 1.0, .10), (1, 1), t)
     # blackened silver with lines drawn round it, for stands and posts
     N = 1024
     A = Area(N, N, 1.2 / N)
@@ -131,7 +131,7 @@ def tiles(t):
     scale_ = np.clip(1 - np.abs(e - .044) / .0045, 0, 1) + .8 * np.clip(1 - np.abs(e - .024) / .003, 0, 1)
     reed = np.abs(np.cos(u * 24 * math.pi / 1.2)) ** .7
     for name, h, on in (("dark", .0030 * line + .0022 * vine, np.clip(line + vine, 0, 1)), ("darkb", .0030 * scale_, np.clip(scale_, 0, 1)), ("darkc", .0055 * reed, smooth(.80, 1, reed))):
-        save(ME, name, mix(V(.040, .042, .048) * (1 + .6 * g[..., :1]), WHITE, on * .85), .42 - .22 * on + .06 * g[..., 0], 1, slope(h.astype(np.float32), A.px, True) + A.slope("rub", .6, .7), (1.2, 1.2), t)
+        save(ME, name, mix(V(.040, .042, .048) * (1 + .6 * g[..., :1]), WHITE, on * .85), .46 - .12 * on + .06 * g[..., 0], np.clip(on, 0, 1), slope(h.astype(np.float32), A.px, True) + A.slope("rub", .6, .7), (1.2, 1.2), t)
     flat(ME, "lampglow", (1, .93, .84), t, glow=(24, 21.5, 18))
     flat(ME, "milk", (.8, .9, 1), t, glow=(3.2, 3.9, 4.8))
 
@@ -387,6 +387,10 @@ def stands():
         R = min(.43, max(.205, .5 * math.hypot(w["width"], w["depth"]) * 1.08 + .05)) if w else .24
         stand(q, s["x"], s["z"], R, h, FORMS[spot], LEAF, (), to, "dark", "ring", "pitch", 56)
         tops[spot] = h
+        # cool light from the crown on every stand, or its silver would only show the evening sky
+        far_ = np.array([s["x"], h * .7, s["z"]])
+        from_ = np.array([C[0] + (s["x"] - C[0]) * .42, 12.6, C[2] + (s["z"] - C[2]) * .42])
+        H.light("stand", "SPOT", from_, 1500, (.78, .89, 1.0), size=.12, to=far_, wide=11, blend=.7)
         if w and w["height"] < .7:
             p = arm(q, (s["x"], h, s["z"]), R * .84, to, w["height"] + .28, "ring", "lampglow")
             H.light("work", "SPOT", p, 13 * (w["height"] + .28) ** 2 / .20, (1, .93, .84), size=.022, to=(s["x"], h, s["z"]), wide=78, blend=.7)
