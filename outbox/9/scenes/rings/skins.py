@@ -420,10 +420,10 @@ def house_hearth(name):
     c, q, m, s, hollow = metal(C, "iron")
     big, mid, fine = C.read("stain", 1.6, (0, 1), (.2, .5)), C.read("stain", .5, (0, 1), (.1, .3)), C.read("stain", .16, (0, 1), (.8, .3))
     soot = .62 + .33 * ramp(big[..., 0] * .5 + mid[..., 1] * .5, .1, .9)
-    c = mix(soot * .92, c, V(.012, .010, .009))
+    c = mix(soot * .97, c * .4, V(.012, .009, .007))
     rust = ramp(mid[..., 0] * .4 + fine[..., 0] * .6, .45, .95) * .45
     c = mix(rust, c, V(.075, .032, .017))
-    keep(name, (c.astype(np.float32), np.clip(q + .35 * soot + .3 * rust, 0, .95), np.clip(m * (1 - soot * .85) * (1 - rust), 0, 1), s, hollow), (1.6, 1.6))
+    keep(name, (c.astype(np.float32), np.clip(q + .35 * soot + .3 * rust, 0, .95), np.clip(m * (1 - soot) * (1 - rust) * .5, 0, 1), s, hollow), (1.6, 1.6))
 
 
 RED = (.80, .096, .016)  # charcoal at 800 to 900 degrees

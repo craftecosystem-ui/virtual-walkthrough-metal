@@ -126,7 +126,7 @@ def rosette(c, z, face, R=.092, n=16):
     x = unit(np.cross(z, face))
     a = np.linspace(0, TAU, n + 1)
     r = np.array([0, .24, .36, .74, 1.0] if n > 16 else [0, .30, .72, 1.0])
-    h = np.array([.040, .032, .010, .024, .004] if n > 16 else [.036, .012, .022, .004])
+    h = np.array([.044, .034, .006, .030, .004] if n > 16 else [.036, .012, .022, .004])
     leaves = n / 8  # round petals, four faces each: cut in only between them
     cut = .80 + .20 * np.abs(np.cos(leaves * a)) ** .5
     out = []
@@ -202,7 +202,7 @@ def chain(kind, A, B, face, flip=1, fine=False):
                     for m in bell(down(c), z, 9):
                         out.append(("cast", m))
                 elif kind == "rosettes":
-                    out.extend(("cast", m) for m in rosette(down(c), z, face))
+                    out.extend(("cast", m) for m in rosette(down(c), z, face, n=24))
                 else:
                     out.extend(("cast", m) for m in animal(kind, down(c + .100), z, face, flip=flip))
                 eye(c - half)
@@ -320,10 +320,10 @@ def lamp(at, y):
 def hook(u, y0, ring_y):
     """A strap round the beam, a turned drop and an open hook that carries a ring."""
     out = [("cast", m) for m in spun(np.array([(.150, -.028), (.160, 0), (.150, .028)]), (u, y0, 0), (1, 0, 0), 12)]
-    out += [("cast", m) for m in spun(np.array([(0, -.165), (.015, -.158), (.036, -.105), (.022, -.080), (.052, -.040), (.030, 0)]), (u, y0 - .135, 0), Z, 8)]
-    a = np.linspace(rad(100), rad(385), 8)
+    out += [("cast", m) for m in spun(np.array([(.012, -.160), (.036, -.105), (.022, -.080), (.052, -.040), (.030, 0)]), (u, y0 - .135, 0), Z, 8)]
+    a = np.linspace(rad(100), rad(385), 7)
     m = np.array([u, y0 - .335, 0])
-    out.append(("cast", tube(m + .042 * (np.cos(a)[:, None] * [1.0, 0, 0] + np.sin(a)[:, None] * [0, 1.0, 0]), np.linspace(.016, .008, 8), 5, up=(0, 0, 1))))
+    out.append(("cast", tube(m + .042 * (np.cos(a)[:, None] * [1.0, 0, 0] + np.sin(a)[:, None] * [0, 1.0, 0]), np.linspace(.016, .008, 7), 4, up=(0, 0, 1))))
     return out
 
 
@@ -405,7 +405,7 @@ def swing(R, at, m, L, look, works, empty=False, seed=0, name="", fine=False, sh
     for x in (-e, e):
         for k, M in hook(x, BEAM, 0):
             put(k, M, "swing hooks", .6)
-        put("cast", link((x, H - .035, 0), (0, 1, 0), np.pi / 2, long=.13, wide=.13, thick=.015, n=14), "swing hooks", .6)
+        put("cast", link((x, H - .035, 0), (0, 1, 0), np.pi / 2, long=.13, wide=.13, thick=.015, n=12, sides=3), "swing hooks", .6)
         for f in (-1, 1):
             B = hung([x, h + .045, f * (d / 2 - .055)])
             A = np.array([x, H - .085, f * .028])
@@ -414,7 +414,7 @@ def swing(R, at, m, L, look, works, empty=False, seed=0, name="", fine=False, sh
             t = tube(np.array([A, B]), .020, 3)
             g = lambda q: q[:, :1] * X + q[:, 1:2] * Z + q[:, 2:] * F
             R.instead("cast", (base + g(t[0]), g(t[1]), t[2], t[3]), "rods from afar")
-            for M in spun(np.array([(.034, 0), (.030, .010), (.012, .030), (0, .034)]), (x, h, f * (d / 2 - .055)), Z, 8):
+            for M in spun(np.array([(.034, 0), (.026, .014), (0, .030)]), (x, h, f * (d / 2 - .055)), Z, 8):
                 lay("cast", M, "swing fittings", .5)
     for k, M in board(w, d, wood, seed=seed):
         lay(k, (M[0] + [0, h, 0], *M[1:]), "swing board")

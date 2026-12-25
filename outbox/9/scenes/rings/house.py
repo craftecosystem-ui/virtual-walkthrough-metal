@@ -66,7 +66,7 @@ class House(Ring):
             R[-1] *= .78
             shapes.append((g, x, R))
         spots = []
-        for layer, count in ((0, 14), (1, 11), (2, 7)):
+        for layer, count in ((0, 12), (1, 9), (2, 6)):
             for _ in range(count):
                 best = None
                 for _ in range(24):
@@ -77,7 +77,7 @@ class House(Ring):
                 spots.append((*best[1], layer))
         for i, (x, d, layer) in enumerate(spots):
             g, a, R = shapes[rng.integers(4)]
-            r = rng.uniform(.048, .074)
+            r = rng.uniform(.052, .080)
             long = r * rng.uniform(2.0, 4.2)
             turn, lean = rng.uniform(0, math.pi), rng.normal(0, .26)
             crown = .055 * math.sqrt(max(0, 1 - (x / (w / 2)) ** 2))
@@ -201,7 +201,7 @@ class House(Ring):
                 self.add("bronze", swept(line, q, uu), "hearth lip", .8)
             # the fire's own light upon its back and the arch
             p, q = line.at(c, -.17), line.at(c, -.30)
-            self.light("glow", "AREA", [p[0], sill + .19, p[1]], 85 if great else 55, (1, .37, .10), [w * .75, .16], [q[0], sill + 1.2, q[1]], 170, dark=True)
+            self.light("glow", "AREA", [p[0], sill + .19, p[1]], 210 if great else 135, (1, .33, .075), [w * .75, .16], [q[0], sill + 1.2, q[1]], 170, dark=True)
             p, f = line.at(c, .28), line.face(c)
             b = line.at(c, 2.2)
             self.light("hearth", "AREA", [p[0], sill + .40, p[1]], 230 if great else 150, (1, .44, .16), [w * .8, .25], [b[0], 3.4, b[1]], 130)
@@ -260,9 +260,9 @@ class House(Ring):
 
     def hang(self, p, r, R, y, lamp, power=48, colour=(1, .78, .52)):
         q = np.array([(R, 0), (R + .012, .012), (R * .985, .05), (R * .93, .32 * R), (R * .74, .60 * R), (R * .42, .80 * R), (.03, .87 * R)])
-        self.add("pot", turned(q, 12, (p[0], y, p[1]), size=R * .8), "hung bowls", .5)
+        self.add("pot", turned(q, 10, (p[0], y, p[1]), size=R * .8), "hung bowls", .5)
         q = np.array([(.028, .85 * R), (R * .41, .785 * R), (R * .725, .585 * R), (R * .91, .31 * R), (R * .965, .05), (R, 0)])
-        self.add("pot", turned(q, 12, (p[0], y, p[1]), size=R * .62), "hung bowls, inside", .5)
+        self.add("pot", turned(q, 10, (p[0], y, p[1]), size=R * .62), "hung bowls, inside", .5)
         q = np.array([(.012, .84 * R), (.012, float(vault(r)) - y + .02)])
         self.add("bronze", turned(q, 5, (p[0], y, p[1])), "hangers", .3)
         if lamp:
@@ -302,12 +302,12 @@ class House(Ring):
             y += h
         q += [(.30, 3.14), (.34, 3.22), (.46, 3.34), (.50, 3.46), (.50, 3.62), (.30, 3.70)]
         q = np.array(q)
-        lower = cutdown(np.concatenate([curve(p, 3) if len(p) > 2 else p for p in runs(q, 60)]), .022)
+        lower = cutdown(np.concatenate([curve(p, 3) if len(p) > 2 else p for p in runs(q, 60)]), .016)
         for k in range(BAYS + 1):
             a = self.pillar(k)
             p = polar(18.86, s * a)
             m = math.atan2(-p[0], p[1])
-            self.add("pot", turned(lower, 8, (p[0], 0, p[1]), size=.31, a0=m - rad(118), a1=m + rad(118)), "pillars", .6)
+            self.add("pot", turned(lower, 13, (p[0], 0, p[1]), size=.31, a0=m - rad(118), a1=m + rad(118)), "pillars", .6)
 
     # the wall towards the shaft: the shaft's own screens with the dusk behind them
 
@@ -483,7 +483,7 @@ class House(Ring):
             for n, (x, y, z) in got.items():
                 at[n]["x"], at[n]["z"] = x, z  # the plan follows when the drawing is agreed
                 self.tops[n], self.turns[n] = {"top": y}, m
-                for way, power in ((1.75, 135), *(((-1.6, 60),) if more else ())):  # what hangs across the ring is seen from behind, too
+                for way, power in ((1.75, 520), *(((-1.6, 240),) if more else ())):  # what hangs across the ring is seen from behind, too
                     self.light("works", "SPOT", [x + F[0] * way, 4.30, z + F[1] * way], power, (1, .92, .80), .03, [x, y + sizes[n][0][1] / 2, z], wide=20, blend=.8)
         for s, looks, name in ((1, swing.EAST, "east"), (-1, swing.WEST, "west")):
             for k, look in looks.items():
