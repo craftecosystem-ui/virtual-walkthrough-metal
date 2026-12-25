@@ -1,0 +1,6 @@
+out/
+parts/
+renders/
+__pycache__/
+../plan.json
+web-*.npz
