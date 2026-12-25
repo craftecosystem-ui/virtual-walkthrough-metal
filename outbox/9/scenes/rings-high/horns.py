@@ -141,7 +141,7 @@ def horn(G, pts, k, long, r0=.028, r1=.062, dark=.27, joints=(.22, .48, .74), sh
     R.turned("v-throat", [(d * .966 + .002, zd + .006), (d * .966 - .007, zd + .015), (d * .966 - .022, zd - .002)], p0, 56 if not sing else back, axis=ax, dens=.3)
     R.turned(G.tube, soften([(r0 + .030, -.02), (r0 + .030, .03, .01), (r0 + .004, .06)], .01, 3), C[0], 9, axis=T[0], dens=.4)
     D = path(pts, .03)
-    return dict(line=D[0], r=np.interp(D[1], s, r), ax=ax, rim=p0 + ax * long, mouth=p0 + ax * long, k=k)
+    return dict(line=D[0], r=np.interp(D[1], s, r), ax=ax, rim=p0 + ax * long, mouth=p0 + ax * long, k=k, inside=lambda b: float(np.interp(long - b, zz, inn[:, 0])))
 
 
 def stay(G, a, b, r=.008):
@@ -156,12 +156,12 @@ def reed(G, h, low=.17, reach=.02, dish=.10, back=.30):
     ax = unit(h["ax"] * [1, 0, 1])
     c = h["mouth"]
     end = c - [0, low, 0] + ax * (reach - dish)
-    start = c - ax * back - [0, .085, 0]
-    P = np.stack([start, start + ax * .10 - [0, .030, 0], (start + end) / 2 + ax * .02 - [0, .035, 0], end - ax * .02 - [0, .026, 0]])
-    side = np.repeat(np.cross([0, 1, 0], ax)[None], 4, 0)
+    start = c - h["ax"] * back - [0, max(.085, h["inside"](back) + .006), 0]  # its root lies in the wall of the throat
+    P = np.stack([start, start + ax * .10 - [0, .030, 0], (start + end) / 2 + ax * .02 - [0, .035, 0], end - ax * .02 - [0, .030, 0], end + ax * dish * .6 - [0, .036, 0]])  # it ends inside the stem of the dish
+    side = np.repeat(np.cross([0, 1, 0], ax)[None], 5, 0)
     R.swept(G.bright, P, side, [(-.030, 0), (-.022, -.012), (.022, -.012), (.030, 0), (0, .004), (-.030, 0)], dens=.4)
     top = end + ax * dish * .6
-    R.turned(G.bright, soften([(1e-9, -.075), (.020, -.060, .01), (.026, -.040, .01), (dish * .96, -.012, .01), (dish, 0, .004), (dish - .008, .001)], .01, 2), top, 18, dens=.7)
+    R.turned(G.bright, soften([(1e-9, -.075), (.024, -.062, .01), (.037, -.036, .01), (dish * .96, -.012, .01), (dish, 0, .004), (dish - .008, .001)], .01, 2), top, 18, dens=.7)
     R.turned("v-felt", [(dish - .007, .001), (1e-9, .001)], top, 18, dens=FELT)
     return top
 
