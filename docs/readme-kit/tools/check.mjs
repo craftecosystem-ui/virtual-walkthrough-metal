@@ -29,7 +29,6 @@ function markdownFiles(extra) {
     join(REPO, "README.md"),
     ...walk(KIT, md),
     ...walk(join(REPO, "docs"), md).sort(),
-    ...walk(join(REPO, ".claude", "skills"), md).sort(),
     ...extra.map((p) => resolve(p)),
   ];
   return [...new Set(files.filter(existsSync))];

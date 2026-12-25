@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image
 
 Image.MAX_IMAGE_PIXELS = None
-ROOT = Path("D:/agent/work/metal")
+ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "design/hall/kit"
 TYPES = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
 WIDE = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
@@ -102,7 +102,7 @@ def main(key, path, scale, size):
     d = OUT / key
     d.mkdir(parents=True, exist_ok=True)
     np.savez(d / "mesh.npz", P=P.astype(np.float32), N=N.astype(np.float32), T=T, I=I.astype(np.int32), M=M)
-    info = {"key": key, "from": str(path), "size": (hi - lo).round(4).tolist(), "triangles": len(I), "materials": []}
+    info = {"key": key, "from": path.name, "size": (hi - lo).round(4).tolist(), "triangles": len(I), "materials": []}
     for k, m in enumerate(s.js.get("materials", [])):
         pbr, sg = m.get("pbrMetallicRoughness", {}), m.get("extensions", {}).get("KHR_materials_pbrSpecularGlossiness")
         got = {"name": m.get("name"), "metal": pbr.get("metallicFactor", 1), "rough": pbr.get("roughnessFactor", 1), "sg": bool(sg), "used": int((M == k).sum()), "pics": {}}

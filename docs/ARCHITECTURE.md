@@ -92,7 +92,7 @@ list, so that polished metal shows their highlights.
 
 | Release | Holds | Named |
 |---|---|---|
-| `metal-baked` | finished rooms and their skins | `<room>-<commit>.zip`, `<room>-<commit>-skins.zip` |
+| `metal-baked` | baked rooms and their skins | `<room>-<commit>.zip`, `<room>-<commit>-skins.zip` |
 | `metal-works-1`, `metal-works-2` | scans of the works, made light for the web | `<room>.zip`, `<room>-2.zip` and so on |
 
 Each archive has its SHA-256 beside it. A bake is never replaced; a new one gets a new name, and a bake that is out of

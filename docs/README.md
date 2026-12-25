@@ -26,8 +26,8 @@
 **Why `outbox/9`?** The folder is a leftover from the time when the design was handed over as parcel number 9. Scripts, the
 workflow and all branches of rooms use this path, so it stays until the rooms are done. Read it as "source".
 
-The older scripts in `bells`, `bells2`, `hall` and `outside` were written for one machine and hold fixed folders. They
-are kept as a record; the rooms do not need them. What runs everywhere is `design/` and `scenes/rooms/`.
+The older scripts in `bells`, `bells2`, `hall` and `outside` are kept as a record. They expect the folder layout of that time and files that
+are not here, so they do not run as they lie; the rooms do not need them. What runs everywhere is `design/` and `scenes/rooms/`.
 
 ## In a room's folder
 

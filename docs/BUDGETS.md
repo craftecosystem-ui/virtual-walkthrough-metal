@@ -16,6 +16,9 @@ gives 30 a second.
 | Crown | 120,000 |
 | One view in all, with its works | 400,000, nowhere more than 650,000 |
 
+With the works of 26 December two worst views are over the last limit: 739,000 in a bell and 685,000 at the chain and gate,
+each with one work close before the eyes. That is still to be mended.
+
 These are the design's figures. `room-check.mjs` turns red when a bell has more than 132,000 triangles or its far shapes
 more than 27,000. For rooms made of several halves it has wider limits, written in the file.
 
@@ -58,10 +61,12 @@ before the eyes in full.
 
 Measured on the small Radeon chip of a notebook with the museum of stone: about 5 to 6 ms for each million triangles, and
 about 20 ms for the points of the picture. For the views of this museum that means about 21 to 24 ms. **This is an estimate
-until the rooms run in the museum**; no time has been measured for a finished room yet. The count for every place of the
+until the rooms run in the museum**; no time is published here yet. The count for every place of the
 walk is in [`COST.md`](../outbox/9/design/COST.md).
 
-## The finished rooms
+## The first rooms
+
+Their light is finished; they are now being tuned in the walking museum, so these figures may still change.
 
 | | Gold Bell | Brass Bell |
 |---|---:|---:|

@@ -74,7 +74,7 @@ Each piece owns its files; nobody else writes there. Hours are for one worker of
 | 7 | Map with floors, card of the gong, passport | `ui/{Map,plan2d,GongCard}` | 2 | 1.5 | |
 | 8 | Sound, short tour, arrival | `sound`, `tour`, `content/film.ts` | 2, better after 4 | 2 | |
 | 9 | Speed and look on the small chip, robot over the finished meshes, every room side by side with its drawing | `scripts/look` | 3, 4 | 3 | 0.5 |
-| 10 | Release | | all | coordinator | |
+| 10 | Release | | all | whoever holds the keys | |
 
 Pieces 4a to 4g, 5, 6, 7 and 8 run side by side. Longest chain: 2, 3, one large room, 9: about ten hours with one round of corrections.
 
@@ -90,9 +90,9 @@ Pieces 4a to 4g, 5, 6, 7 and 8 run side by side. Longest chain: 2, 3, one large 
 | Passage of 581 m | The gong is the way up from the first hour; the passage is one repeated bay. |
 | Memory of phones | Light maps and captures halve twice; the first part is made for laptops, phones are tested last. |
 
-## From the coordinator
+## Needed from outside
 
-The empty repository and its hosting project, the address, the prefix in the file store for this museum, its id in the shared database, the sign-in address, the values for them, a backup before the first migration, and the first release. Without all of these the museum can still be walked on this machine.
+The empty repository and its hosting project, the address, the prefix in the file store for this museum, its id in the shared database, the sign-in address, the values for them, a backup before the first migration, and the first release. Without all of these the museum can still be walked locally.
 
 ## Not ready tomorrow evening
 
