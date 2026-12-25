@@ -69,7 +69,7 @@ build() {
   python3 "$TOOLS/works.py"
   if [[ -n ${WORKS_TOKEN:-} ]]; then
     local box r want=(); box=$(mktemp -d)
-    for r in $ROOMS; do want+=(--pattern "$r.zip"); done
+    for r in $ROOMS; do want+=(--pattern "$r.zip" --pattern "$r-[0-9]*.zip"); done
     if GH_TOKEN=$WORKS_TOKEN gh release download "$WORKS_RELEASE" --repo "$GITHUB_REPOSITORY" --dir "$box" "${want[@]}" 2> "$box.err"; then
       python3 "$TOOLS/works.py" "$box" $ROOMS || echo "works: the archive could not be used, stand-ins"
     else

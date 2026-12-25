@@ -186,6 +186,8 @@ class Nodes:
 def simple(kind):
     n = Nodes(kind)
     uv = n.uv()
+    if kind == "corewash":
+        return n.glow((1, .74, .46), ARG.get("coreLight", 7))
     if kind == "farglow":
         return n.glow((1, .66, .34), 14.0)
     if kind == "farflame":
@@ -210,7 +212,7 @@ def simple(kind):
         return n.m
     if kind == "core":
         mid = n.stain(uv, 5.3, .4)
-        n.bsdf(n.mix(mid[1], (.34, .21, .12), (.11, .065, .036)), .9, .46)
+        n.bsdf(n.mix(mid[1], (.34, .21, .12), (.11, .065, .036)), .3, .55)
         return n.m
     word = kind.split("-")[0]
     base = {"copper": "copper", "bronze": "bronze", "brass": "brass", "thread": "bell", "iron": "iron", "silver": "silver", "gold": "gold", "bidri": "iron"}.get(word, "bronze")
