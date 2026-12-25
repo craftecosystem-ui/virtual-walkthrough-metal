@@ -4,9 +4,9 @@ Shapes, skins, light and pictures of three ring galleries, one room each (`house
 
 ## Ideas
 
-**House, a home at evening.** Bronze that has gone green, rubbed bright where hands go, over ochre lime. Seven bays a side, each under half a beaten bowl whose scales are the fans of the shaft's own panel.
-At the door one sees the nearest hearth and its light on the underside of the bowls that hang from the ceiling; the wall bends, so the next bay shows only its glow.
-Held back: bay after bay, and in the middle one, exactly half way, the largest hearth.
+**House, a home at evening.** The works lie on twelve great swings, on cushions, as things lie at hand in a house. Seven bays a side, each under half a beaten bowl whose scales are the fans of the shaft's own panel; the fires in the hearths are the light of the room, on a floor of polished red oxide.
+At each of the four doors one looks first at a whole swing with its works, hung across the ring from a beam between a pillar and a post; behind it the others follow, each with its own chains and its own board.
+Held back: before the great fire of the west hangs a thirteenth swing in its true size, empty, still moving.
 
 **Market, a lane of metal sellers.** Blued steel on cream. Seven open booths a side with a raised roller of steel slats, a counter and a steel awning; six closed shop fronts of locks and bolts stand between them. The lowest ceiling of the whole museum, broken by slits of daylight.
 At the door one sees awning behind awning, cut off by the bend.
@@ -26,6 +26,6 @@ Held back: the deepest fold, where red gives way to plain tin and there is only 
 
 ## Order
 
-`rooms/house/build.py` makes skins and shape (`shape` alone skips the skins), `rooms/house/finish.py` closes the room; the same for `market` and `field`. The machines on GitHub run both and draw the pictures when `job.json` changes. Here: `python skins.py house` (set `SMALL=1` for half size), `python contact.py house`, `python glance.py house x y z tx ty tz`, `python sheets.py house` draws the elevations from the shape, `python faults.py house` tells joints, needles and faces in one plane by the part they belong to, `python budget.py house` tells what is drawn from the heaviest stand with the far half as far copy, `python proposals.py` lists works for the stands.
+`rooms/house/build.py` makes skins and shape (`shape` alone skips the skins), `rooms/house/finish.py` closes the room; the same for `market` and `field`. The machines on GitHub run both and draw the pictures when `job.json` changes. Here: `python skins.py house` (set `SMALL=1` for half size), `python contact.py house`, `python glance.py house x y z tx ty tz`, `python sheets.py house` draws the elevations from the shape, `python faults.py house` tells joints, needles and faces in one plane by the part they belong to, `python budget.py house` tells what is drawn from the heaviest stand with the far half as far copy, `python proposals.py` lists works for the stands. The works of the House and their measured sizes stand in `house-works.json`; `python places.py` hands their places on the swings to `design/plan.mjs`.
 
 Market's cases for coins are frames and felt only: `stands[...].case` in `room.json` gives width, height and depth of the glass box on the stand (0.008 m below `top`), which the page has to draw.
