@@ -42,22 +42,21 @@ def pavilion(hanging, rope):
     r = np.array([base, base + .13, base + .20, base + .12, base - .06, base - .22])
     for i in range(8):
         a = TAU * (i + .5) / 8 + H.az
-        P = curve(np.stack([r, y], 1), 3)
+        P = curve(np.stack([r, y], 1), 2)
         L = np.array([[C[0] + p * math.sin(a), h, C[2] - p * math.cos(a)] for p, h in P])
-        tube(q, "stems", "rope", L, .026, 6, up=(math.cos(a), 0, math.sin(a)))
+        tube(q, "stems", "rope", L, .036, 5, up=(math.cos(a), 0, math.sin(a)))
         turned(q, "stems", "gold", curve([(.075, 0), (.070, .02), (.034, .05), (.050, .085), (.028, .12)], 2), L[0], 12)
         for e in (-1, 1):
-            k = np.linspace(0, 1, 9)
+            k = np.linspace(0, 1, 7)
             b = a + e * k * TAU / 16
             h = 2.30 + (ring - 2.34) * np.sin(k * PI / 2) ** 1.25
             g = np.interp(h, y, r)
-            tube(q, "stems", "gold", np.stack([C[0] + g * np.sin(b), h, C[2] - g * np.cos(b)], 1), .012, 5, up=(math.sin(a), 0, -math.cos(a)))
+            tube(q, "stems", "gold", np.stack([C[0] + g * np.sin(b), h, C[2] - g * np.cos(b)], 1), .018, 4, up=(math.sin(a), 0, -math.cos(a)))
     R = base - .22
     at = (C[0], 0, C[2])
     torus(q, "stems", "rope", (C[0], ring, C[2]), R, .040, 0, 48, 6)
     torus(q, "stems", "gold", (C[0], ring + .19, C[2]), R + .01, .016, 0, 56, 5)
     loft(q, "stems", "grains", [(R, ring + .03), (R + .035, ring + .10), (R + .01, ring + .18)], at, None, 0, 56)
-    loft(q, "stems", "liner", [(R - .012, ring + .03), (R - .006, ring + .18)], at, None, 0, 40, inside=True)
     for i in range(24):
         a = TAU * i / 24 + H.az
         hanging((C[0] + R * math.sin(a), ring - .03, C[2] - R * math.cos(a)), .27 if i % 3 else .40, .030, "stems", "gold", 5, False)

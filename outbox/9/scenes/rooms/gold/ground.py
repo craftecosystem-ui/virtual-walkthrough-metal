@@ -12,7 +12,7 @@ PI = math.pi
 HALF = PI / N
 KINDS, PITCH, LONG = 4, 1.70, 12.5
 ISLE = 2.75
-BLACK, RED, HONEY, IVORY = (V(.030, .025, .022), V(.062, .052, .045)), (V(.105, .010, .012), V(.200, .022, .020)), (V(.180, .105, .045), V(.330, .205, .095)), (V(.340, .265, .180), V(.520, .420, .300))
+BLACK, RED, HONEY, IVORY = (V(.012, .010, .009), V(.030, .025, .021)), (V(.050, .005, .006), V(.110, .012, .011)), (V(.075, .042, .018), V(.150, .090, .040)), (V(.150, .112, .072), V(.255, .200, .138))
 line = lambda *p: np.array(p, float)
 
 
@@ -100,7 +100,7 @@ def lay(name, s, zones, metres, t, seed):
     gold = mix(GOLD * .97, OLD, np.clip(.10 + .10 * a + .06 * b, 0, .5))
     near = gaussian_filter(s.on, .004 / px, mode="wrap")
     base = base * (1 - .5 * np.clip(near * (1 - s.on) * 2, 0, 1))[..., None]
-    save("gold", name, mix(base, gold, s.on), (.17 + .04 * smooth(0, 2, a) + .03 * b * .5) * (1 - s.on) + (.25 + .03 * b) * s.on, s.on, slope(gaussian_filter(s.on, 1.2, mode="wrap") * .0007 + a * .0002, px, True), metres, t, f0=.05)
+    save("gold", name, mix(base, gold, s.on), (.085 + .02 * smooth(0, 2, a) + .008 * b) * (1 - s.on) + (.19 + .02 * b) * s.on, s.on, slope(gaussian_filter(s.on, 1.2, mode="wrap") * .0005 + a * .00005, px, True), metres, t, f0=.05)
     print(f"  {name}: brass {s.share():.1%}", flush=True)
 
 
@@ -180,7 +180,7 @@ def isle(t, fine=1.0):
         for j in range(4):
             c = a + TAU * (j - 1.5) / 48
             s.leaf(at(leaf(.26, .075), c, 2.40), .0004, .01)
-    lay("isle", s, ((RED, red), (HONEY, honey), (IVORY, ivory)), (W, W), t, 61)
+    lay("isle", s, ((RED, red), (HONEY, np.clip(honey + ivory, 0, 1))), (W, W), t, 61)
 
 
 def ground():

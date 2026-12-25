@@ -4,16 +4,6 @@
  "samples": 64,
  "shots": [
   {
-   "name": "door",
-   "from": [
-    223.4,
-    9.4
-   ],
-   "az": 43.4,
-   "pitch": 14,
-   "fov": 88
-  },
-  {
    "name": "entry",
    "from": [
     20.9,
@@ -22,6 +12,26 @@
    "az": 200.9,
    "pitch": 10,
    "fov": 84
+  },
+  {
+   "name": "shrine",
+   "from": [
+    70.3,
+    6.0
+   ],
+   "az": 70.3,
+   "pitch": -6,
+   "fov": 52
+  },
+  {
+   "name": "group",
+   "from": [
+    150,
+    4.4
+   ],
+   "az": 176,
+   "pitch": 0,
+   "fov": 76
   }
  ],
  "coreLamps": 45,
