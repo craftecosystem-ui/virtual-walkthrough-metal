@@ -65,6 +65,17 @@ build() {
   (cd "$TOOLS" && npm ci --ignore-scripts --no-audit --no-fund)
   python3 "$TOOLS/count.py"
   (cd "$TOOLS" && python3 shell_test.py copper | tail -2)
+  python3 "$TOOLS/works.py"
+  if [[ -n ${WORKS_TOKEN:-} ]]; then
+    local box; box=$(mktemp -d)
+    if GH_TOKEN=$WORKS_TOKEN gh release download "$WORKS_RELEASE" --repo "$GITHUB_REPOSITORY" --dir "$box" 2> "$box.err"; then
+      python3 "$TOOLS/works.py" "$box" $ROOMS || echo "works: the archive could not be used, stand-ins"
+    else
+      echo "works: no $WORKS_RELEASE to read ($(head -c 160 "$box.err" | tr '\n' ' ')), stand-ins"
+    fi
+    rm -rf "$box" "$box.err"
+    unset WORKS_TOKEN
+  fi
   local r d ready=0
   for r in $ROOMS; do
     d=$OUT/$r
