@@ -417,6 +417,7 @@ class Maker:
 
     def jingle(self, p, chart):
         self.turned("bells", "brass", [(.0205, -.066), (.0150, -.044), (.0105, -.024), (.002, -.016)], p, 7, chart)
+        self.turned("bells", "brass", [(.0026, -.019), (.0026, .002)], p, 3, chart + "s")  # the wire it hangs on
         self.turned("bells", "bronze", [(0, -.052), (.0195, -.0655)], p, 7, chart + "i")
 
     def post(self, tag, p, look, lamp=True):
@@ -525,8 +526,8 @@ class Maker:
                 self.add("porch", "bronze", np.stack([put(p, r0), put(q, r1)]), np.stack([np.stack([w, w]), np.stack([w * 0 + v, w * 0 + v + l])], -1), f"porchframe{j}{i}", N=N)
             v += l
         if self.i < 2:
-            y1, m = top + .060, b + .20
-            self.tube("lamp", "brass", np.array([flat3(o.out * r, y) for r, y in ((b, y1), (b + .07, y1 + .07), (b + .15, y1 + .09), (m, y1 + .06), (m, y1 + .015))]), .011, self.pick(8, 4), "doorarm")
+            y1, m = top + .060, b + .36
+            self.tube("lamp", "brass", np.array([flat3(o.out * r, y) for r, y in ((b, y1), (b + .07, y1 + .07), (b + .24, y1 + .10), (m, y1 + .07), (m, y1 + .015))]), .011, self.pick(8, 4), "doorarm")
             c = flat3(o.out * m, y1 - .10)
             for skin, line in (("brass", [(.125, 0), (.118, .035), (.075, .085), (.030, .110), (0, .118)]), ("brass", [(0, .108), (.070, .078), (.123, .001)])):
                 self.turned("lamp", skin, line, c, self.pick(20, 8), "doorhood" + str(len(line)))

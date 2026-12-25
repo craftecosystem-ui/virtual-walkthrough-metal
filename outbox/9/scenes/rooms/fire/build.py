@@ -20,19 +20,6 @@ ME = "fire"
 STILL = ("floor", "pit", "kerb", "wall", "dado", "string", "partition", "doorway", "girder", "vault", "ringgirder", "furnace", "runner", "melt", "bed", "sky", "slit")
 SMALL = ("machine", "machinefit", "machinefire", "lodraw", "walllamp", "litter", "helve", "hurst", "drum", "lathe", "lid", "pulley", "belt", "tools", "punch", "wire", "wax", "thread", "coin", "chain", "ware", "bidri", "balance", "worn", "rack", "drawbench", "raising", "work", "coals", "forgefire", "basket", "ingot", "grating", "benchlamp", "crucible", "tools", "furnacetools")
 
-def light(L, chart, box, size, pad=2):
-    """The shared rule draws every chart in by half a point at each edge, and a chart of one or two points then has no point's middle within it and is baked black.
-    Here a chart fills its box up to the margin. To be taken out as soon as the shared tool does the same."""
-    lo, hi, _ = chart
-    x, y, w, h, turn = box
-    t = (L - lo) / np.maximum(hi - lo, 1e-9)
-    if turn:
-        t = t[:, ::-1]
-    return ((np.array([x, y]) + pad + t * (np.array([w, h]) - 2 * pad)) / size).astype(np.float32)
-
-
-web.light = light
-
 
 def cool(lights):
     from shape import polar
