@@ -464,7 +464,7 @@ class Group:
         self.shoots(form)
         p = fr.at(4.6, 4.5, -R - .4)  # from the side: the second light of each work, well apart from its own lamp
         aim = fr.at(0, 1.10, -.4)
-        self.H.light("wash", "SPOT", p, 9 * float(np.linalg.norm(aim - p)) ** 2, (1, .86, .68), size=.35, to=aim, wide=66, blend=1.0)
+        self.H.light("wash", "SPOT", p, 9 * float(np.linalg.norm(aim - p)) ** 2, (1, .86, .68), size=.35, to=aim, wide=52, blend=1.0)
         plan = lambda P: [[round(float(v), 3) for v in p[[0, 2]]] for p in P]
         w = max(abs(v[0]) for v in stands.values())
         d = np.linspace(-w - 9, w + 9, 7)

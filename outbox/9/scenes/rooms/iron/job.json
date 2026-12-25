@@ -1,8 +1,7 @@
 {
  "room": "iron",
- "judge": true,
  "web": true,
- "samples": 72,
+ "samples": 60,
  "exposure": 0.5,
  "shots": [
   {
