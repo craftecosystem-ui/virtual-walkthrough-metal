@@ -804,7 +804,7 @@ def wall_lamps(q, lights):
         turned(s, "walllamp", "brass", [(.012, y - .06), (.055, y - .045), (.065, y - .015), (.05, y + .012), (.024, y + .02)], (0, 0, z), 12)
         turned(s, "walllamp", "lampglass", [(.024, y + .02), (.040, y + .075), (.030, y + .14), (.022, y + .17)], (0, 0, z), 10)
         to = place(q, s, g, 21.3)
-        lights.append(dict(name="wall", kind="POINT", at=to((0, y + .09, z)), power=230, colour=(1, .74, .44), size=.05))
+        lights.append(dict(name="wall", kind="POINT", at=to((0, y + .09, z)), power=110 if g == 5 else 200, colour=(1, .74, .44), size=.05))
 
 
 def under(z):

@@ -30,7 +30,7 @@ BED = -1.78
 WARM = ((35, 6.3, 3.6, .37), (160, 5.6, 4.3, .39), (278, 6.9, 3.2, .36))  # the three hot fields of the melt: where (degrees, metres), how broad, how much
 RUN = dict(r=11.46, half=.24, start=330.3, out=17.0, back=20.75)  # the metal comes from the furnace, goes round the whole pit and out to every tree and to the bell
 # the casting trees: where the stem stands, which way it is turned, which works it carries
-TREES = [dict(az=40.0, r=17.2, turn=340, works=(2, 1, 3)), dict(az=130.0, r=13.5, turn=330, works=(5, 4, 6))]
+TREES = [dict(az=40.0, r=17.2, turn=308, works=(2, 1, 3)), dict(az=130.0, r=13.5, turn=330, works=(5, 4, 6))]
 # the great ones by the machines: their arches (bearing, distance, height of the lamp, whether it meets the next tree, whether a lamp hangs there), and the arm over the machines
 GREAT = [dict(az=230.0, r=16.2, ends=((209, 16.6, 4.1, False, True), (250, 16.2, 4.6, True, True)), over=(231.5, 18.3, 3.5)),
          dict(az=270.0, r=16.2, ends=((250, 16.2, 4.6, True, False), (290, 16.2, 4.6, True, True)), over=(270, 18.5, 3.6)),
@@ -73,7 +73,10 @@ def blocked():
     for t in TREES:  # its own frame: to the right, and towards the one who looks at it
         a, b = math.radians(t["az"]), math.radians(t["turn"])
         at = lambda x, z: [round(t["r"] * math.sin(a) + (x * math.cos(b) + z * math.sin(b)) * math.cos(a) - (z * math.cos(b) - x * math.sin(b)) * math.sin(a), 3), round(-t["r"] * math.cos(a) + (x * math.cos(b) + z * math.sin(b)) * math.sin(a) + (z * math.cos(b) - x * math.sin(b)) * math.cos(a), 3)]
-        out.append({"what": "casting tree", "floor": F, "high": 5.0, "poly": [at(-2.62, .85), at(-2.45, .02), at(-.35, -.35), at(.35, -.35), at(2.45, .02), at(2.62, .85), at(.8, 1.04), at(-.8, 1.04)]})
+        for x, z, turn in ((0, .94, 0), (-1.62, .56, 20), (1.62, .56, -20)):  # one for each mould; the middle one takes the stem with it
+            c, e = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+            deep = -1.25 if x == 0 else -.52
+            out.append({"what": "casting tree", "floor": F, "high": 5.0, "poly": [at(x + u * c + v * e, z - u * e + v * c) for u, v in ((-.50, deep), (.50, deep), (.50, .03), (-.50, .03))]})
     for q, k, high in [(t, .34, 7.0) for t in GREAT] + [(BELLAT, 1.56, 3.0)] + [(dict(az=g, r=COLUMN), .22, 7.2) for g in COLUMNS]:
         a = math.radians(q["az"])
         out.append({"what": "bell" if k > 1 else "stem", "floor": F, "high": high, "poly": [[round(q["r"] * math.sin(a) + k * math.cos(g), 3), round(-q["r"] * math.cos(a) + k * math.sin(g), 3)] for g in np.linspace(0, 2 * math.pi, 9)[:-1]]})
