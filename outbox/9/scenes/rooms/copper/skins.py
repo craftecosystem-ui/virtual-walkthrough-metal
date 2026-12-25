@@ -91,7 +91,7 @@ def courses(m):
 
 
 def rounds(a, s, r, m, parts, seed):
-    """Even courses of round, shallow blows that overlap like tiles: each course lies half a blow beside the last. Gives the slopes, the line of first blows and how near the edge of a blow is."""
+    """Even courses of round, shallow blows that overlap like tiles: each course begins .382 of a blow further than the last. Gives the slopes, the line of first blows and how near the edge of a blow is."""
     S, W, U = courses(m)
     i0, piece = np.floor(np.interp(s, S, U)), TAU / parts
     sa, sb, line, total, best, second = (np.zeros(a.shape, np.float32) for _ in range(6))
@@ -101,7 +101,7 @@ def rounds(a, s, r, m, parts, seed):
         w = np.interp(mid, S, W)
         rr = np.maximum(np.interp(mid, F.S, F.Rr), .05)
         n = np.maximum(np.round(piece * rr / w), 1)
-        x = a / piece * n - .5 * np.mod(i, 2)
+        x = a / piece * n - .382 * i                       # never half: two courses on would lie in one line again, and read as ribs
         turn = np.floor(np.mod(mid * TURN / ROW / piece, 1) * n)
         for dj in (-1, 0, 1):
             j = np.floor(x) + dj
@@ -161,6 +161,7 @@ def sheet(a, s, r, m, f):
     c = mix(c, DARK, np.maximum(old * .20, low * .3))
     rand = rand * (1 - burnt)
     c = mix(c, DARK, rand * .30)
+    old = old * (s > BELT[1])                             # below the belt a rougher stain shows as a pale fleck
     rough = .13 + .09 * old + .02 * f[..., 0] + .10 * low + .08 * rand
     if MARKS:
         rough = rough + MARKS["dull"]
@@ -381,7 +382,9 @@ def wood(t):
 
 
 def paint():
+    from greats import greats
     t = {}
+    greats(t)
     wall(t, "low", QUARTER / 2, V0, QM, 31)
     wall(t, "wall", QUARTER, QM, V1, 1)
     cap(t)

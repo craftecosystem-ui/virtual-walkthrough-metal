@@ -1,0 +1,382 @@
+"""The three great vessels in the making: a dish, a bowl and a pot. Each holds a whole group of works."""
+import math
+
+import numpy as np
+
+from base import BOWL, C, DISH, GROUPS, H, POT, UP, frame, q
+from form import WORKS
+from parts import TAU, ball, curve, faces, soft, spun, top, torus, tube, turned, unit, way
+from solid import normals
+
+THICK = .022
+# mouth radius, depth, how the wall bends, how far the mouth looks up, height of its middle
+SHAPE = {DISH: (1.45, .42, 3.0, 12, 1.86), BOWL: (1.55, 1.15, 2.3, 14, 1.92)}
+POT_OUT = [(.56, .24), (.66, .27), (.96, .56), (1.20, 1.00), (1.30, 1.50), (1.22, 2.00), (.98, 2.44), (.66, 2.76), (.51, 2.94), (.48, 3.06), (.55, 3.20), (.70, 3.32), (.76, 3.36)]
+WINDOW = (.90, .86, 1.50)
+LAMP = {2: 1.6, 3: 1.2, 4: 1.2, 5: 1.5, 6: 1.9, 7: 1.7, 8: 3.0, 9: 1.5}
+LARGE = {3: 4, 7: 2.4}
+
+
+def outline(b, n=17):
+    """From the middle of the bottom to the lip: radius and depth behind the mouth."""
+    R, D, k, _, _ = SHAPE[b]
+    if b == DISH:
+        r = R * np.linspace(0, 1, n) ** .85
+        d = D * (1 - (r / R) ** k)
+    else:
+        a = np.linspace(math.pi / 2, 0, n)
+        d, r = D * np.sin(a) ** (2 / k), R * np.cos(a) ** (2 / k)
+    return np.stack([r, d], 1)
+
+
+def arc(p):
+    return np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
+
+
+def axes(b):
+    at, out, side = frame(b)
+    t = math.radians(SHAPE[b][3])
+    return at(0, 0, SHAPE[b][4]), -math.cos(t) * out + math.sin(t) * UP, math.cos(t) * UP + math.sin(t) * out, side
+
+
+def behind(b, u, y):
+    """How far behind the middle of the mouth the wall lies, at u to the side and at the height y."""
+    R, D, _, t, high = SHAPE[b]
+    t, p = math.radians(t), outline(b, 200)
+    lo, hi = -.3, 2.0
+    for _ in range(40):
+        w = (lo + hi) / 2
+        d, v = w * math.cos(t) - (y - high) * math.sin(t), w * math.sin(t) + (y - high) * math.cos(t)
+        r = math.hypot(u, v)
+        lo, hi = (w, hi) if d < np.interp(r, p[:, 0], p[:, 1], right=-9) else (lo, w)
+    return lo
+
+
+def shell(b, inside, outside):
+    o, n, v, side = axes(b)
+    p = outline(b)
+    s = arc(p)
+    half = s[-1] + .04
+    a = np.linspace(0, TAU, 73)
+    ring = np.cos(a)[:, None] * v + np.sin(a)[:, None] * side
+    e = np.gradient(p, axis=0)
+    m = np.stack([-e[:, 1], e[:, 0]], 1)
+    m = m / np.linalg.norm(m, axis=1, keepdims=True) * THICK
+    m[0], m[-1] = [0, THICK], [THICK, 0]
+    for skin, g, way in ((inside, p, -1), (outside, p + m, 1)):
+        P = o + g[:, None, :1] * ring[None] - g[:, None, 1:] * n
+        N = normals(P)
+        N[0] = N[1].mean(0)
+        N[:, 0] = N[:, -1] = unit(N[:, 0] + N[:, -1])
+        N = unit(N)
+        want = m[:, None, :1] * ring[None] - m[:, None, 1:] * n
+        N = N * np.where(np.einsum("ijk,ijk->ij", N, want * way) < 0, -1.0, 1.0)[..., None]
+        T = np.stack([s[:, None] * np.sin(a) + half, s[:, None] * np.cos(a) + half], -1)
+        q.add("vessels", skin, P, N, T, faces(*P.shape[:2]))
+    R = SHAPE[b][0]
+    tube(q, "vessels", "wire", o + (R + THICK / 2) * ring, .034, 8, up=n, closed=True)
+    tube(q, "vessels", "wire", o + (R + THICK / 2 + .012) * ring - .075 * n, .012, 5, up=n, closed=True)
+
+
+def props(b):
+    """What the smith works on: a hooped block of wood with a hollow, and the iron stake behind."""
+    at, out, side = frame(b)
+    o, n, v, _ = axes(b)
+    R, D, _, t, high = SHAPE[b]
+    w0, r = (.22, .40) if b == DISH else (.48, .60)
+    p, g = at(0, w0, 0), np.linspace(0, TAU, 41)
+    high_ = lambda k, m: bottom(b, w0 + k * math.cos(m), k * math.sin(m)) - .004
+    h = min(high_(k, m) for k in (0, r / 2, r) for m in g) + .17
+    k = np.array([0, .3, .6, .85, 1]) * (r - .012)
+    Y = np.array([[min(h, high_(x, m)) for m in g] for x in k])
+    X, Z = k[:, None] * np.sin(g), k[:, None] * np.cos(g)
+    P = p + X[..., None] * side + Z[..., None] * out + Y[..., None] * UP
+    N = normals(P)
+    N[0] = N[1].mean(0)
+    q.add("block", "woodend", P, unit(N * np.where(N[..., 1:2] < 0, -1, 1)), np.stack([X + 3, Z + 3], -1), faces(*P.shape[:2]))
+    v = np.array([0, .5, 1])[:, None]
+    K = np.array([r + .02, r + .008, r - .012])[:, None]
+    P = p + (K * np.sin(g))[..., None] * side + (K * np.cos(g))[..., None] * out + (v * Y[-1])[..., None] * UP
+    N = np.broadcast_to(np.sin(g)[:, None] * side + np.cos(g)[:, None] * out, P.shape)
+    q.add("block", "wood", P, N, np.stack([np.broadcast_to(g * .45, P.shape[:2]), v * Y[-1]], -1), faces(*P.shape[:2]))
+    for y in (.09, float(Y[-1].min()) - .07):
+        turned(q, "block", "iron", [(r + .006, y - .024), (r + .026, y - .020), (r + .026, y + .020), (r + .002, y + .024)], p, 40)
+    pole = o - (D + THICK) * n
+    y1, w1 = float(pole[1]), float((pole - at(0, 0, 0)) @ out)
+    foot = w1 + .62
+    L = curve_([(foot + .06, .30), (foot + .05, .85), (foot - .02, y1 - .42), (foot - .22, y1 - .15), (w1 + .13, y1 - .03)])
+    tube(q, "stake", "iron", np.array([at(0, w, y) for w, y in L]), np.interp(np.linspace(0, 1, len(L)), [0, .6, 1], [.085, .070, .052]), 8, up=side)
+    spun(q, "stake", "iron", curve([(.05, -.15), (.075, -.10), (.15, -.055), (.175, -.030), (.15, -.006), (0, .004)], 4), pole - .004 * n, n, 28)
+    turned(q, "block", "wood", soft([(.27, 0), (.275, .05), (.25, .33), (.235, .35)], .008), at(0, foot + .06, 0), 32, scale=.45)
+    turned(q, "block", "iron", [(.262, .25), (.272, .254), (.268, .294), (.256, .298)], at(0, foot + .06, 0), 32)
+    top(q, "block", "woodend", .236, .35, at(0, foot + .06, 0), n=32)
+
+
+def curve_(points, fine=7):
+    return way([(a, b) for a, b in points], fine)
+
+
+def bottom(b, w, u=0.0):
+    """The lowest height of the outer side of a vessel at w behind its mouth and u to the side."""
+    R, D, _, t, high = SHAPE[b]
+    t = math.radians(t)
+    ys = np.linspace(high - 1.75, high, 400)
+    p = outline(b, 200) * (1 + THICK / R) + [0, THICK]
+    d, v = w * math.cos(t) - (ys - high) * math.sin(t), w * math.sin(t) + (ys - high) * math.cos(t)
+    m = np.hypot(u, v)
+    ok = (m < R + THICK) & (d < np.interp(m, p[:, 0], p[:, 1], right=-9)) & (d > 0)
+    return float(ys[ok][0]) if ok.any() else 9.0
+
+
+def pot():
+    at, out, side = frame(POT)
+    c = at(0, 0, 0)
+    p = curve(POT_OUT, 4)
+    s = arc(p)
+    wx, wy, wc = WINDOW
+    R = lambda y: np.interp(y, p[:, 1], p[:, 0])
+    A, y0, y1 = 1.02, .40, 2.62
+    i0, i1 = int(np.argmin(abs(p[:, 1] - y0))), int(np.argmin(abs(p[:, 1] - y1)))
+    face = math.atan2(-out[0], out[2])                    # the bearing that looks to the middle
+
+    def put(a, g, inside):
+        r, y, S = np.interp(g, s, p[:, 0]), np.interp(g, s, p[:, 1]), g
+        r = r - (THICK if inside else 0)
+        P = np.stack([c[0] + r * np.sin(a + face), y, c[2] - r * np.cos(a + face)], -1)
+        N = normals(P)
+        # the true direction of a turned body, so that its pieces meet without an edge
+        dr, dy = np.interp(g, s, np.gradient(p[:, 0], s)), np.interp(g, s, np.gradient(p[:, 1], s))
+        N = np.stack([dy * np.sin(a + face), -dr, -dy * np.cos(a + face)], -1) * (-1 if inside else 1)
+        q.add("vessels", "tin" if inside else "pot", P, unit(N), np.stack([a * 1.2, S], -1), faces(*P.shape[:2]))
+
+    side_a = np.linspace(-A, A, 17)
+    rows = s[i0:i1 + 1]
+    around = np.concatenate([np.stack([np.full(len(rows), -A), rows], 1), np.stack([side_a, np.full(17, rows[-1])], 1)[1:], np.stack([np.full(len(rows), A), rows[::-1]], 1)[1:], np.stack([side_a[::-1], np.full(17, rows[0])], 1)[1:]])
+    sc = float(np.interp(wc, p[:, 1], s))
+    f = np.arctan2(around[:, 0] * 1.25, around[:, 1] - sc)
+    hole = []
+    for k in f:
+        y = wc + wy * math.cos(k)
+        hole.append((math.asin(wx * math.sin(k) / float(R(y))), float(np.interp(y, p[:, 1], s))))
+    hole = np.array(hole)
+    k = np.linspace(0, 1, 6)[:, None, None]
+    G = hole[None] * (1 - k) + around[None] * k
+    for inside in (False, True):
+        put(G[..., 0], G[..., 1], inside)
+        a, g = np.meshgrid(np.linspace(A, TAU - A, 49), rows)
+        put(a, g, inside)
+        for lo, hi in ((0, i0), (i1, len(s) - 1)):
+            a, g = np.meshgrid(np.linspace(0, TAU, 65), s[lo:hi + 1])
+            put(a, g, inside)
+    y = wc + wy * np.cos(np.linspace(0, TAU, 65))
+    x = wx * np.sin(np.linspace(0, TAU, 65))
+    z = np.sqrt(R(y) ** 2 - x ** 2)
+    L = c + x[:, None] * -side + y[:, None] * UP - (z - THICK / 2)[:, None] * out
+    tube(q, "vessels", "wire", L, .034, 8, up=-out, closed=True)
+    top_ = p[-1]
+    torus(q, "vessels", "wire", c, top_[0] - THICK / 2, .034, top_[1], 72, 8)
+    torus(q, "vessels", "wire", c, .490, .026, 3.03, 64, 7)
+    torus(q, "vessels", "wire", c, .60, .040, .262, 64, 7)
+    for e in (-1, 1):                                      # handles from the neck to the shoulder
+        h = curve_([(.50, 2.98), (.74, 3.02), (1.02, 2.90), (1.13, 2.62), (1.06, 2.33)], 6)
+        P = np.array([c + e * side * r + UP * y for r, y in h])
+        tube(q, "vessels", "wire", P, np.interp(np.linspace(0, 1, len(P)), [0, .5, 1], [.034, .050, .040]), 8, up=out)
+        n = unit(np.array([e * side[0] * .86, .5, e * side[2] * .86]))
+        spun(q, "vessels", "wire", curve([(0, .030), (.06, .026), (.105, .010), (.118, -.02)], 3), P[-1] + n * .01, n, 20)
+    top(q, "vessels", "tin", .60, .300, c, n=48)
+    r, h = .80, .24
+    turned(q, "block", "wood", soft([(r + .02, 0), (r + .025, .05), (r, h - .03), (r - .02, h)], .008), c, 48, scale=.45)
+    turned(q, "block", "iron", [(r + .012, .10), (r + .024, .104), (r + .020, .144), (r + .008, .148)], c, 48)
+    top(q, "block", "woodend", r - .019, h, c, n=48)
+
+
+def strap(a, b, side, out):
+    """A bent strap like the handle of a kettle, with its rivets at the wall."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    m = a * .45 + b * .55
+    m[1] = min(a[1], b[1]) - .05
+    L = way([a, m, b - [0, .055, 0], b], 7)
+    tube(q, "holder", "wire", L, .030, 6, up=side, flat=1.0)
+    for k in (.0, .10):
+        p = L[0] + (L[1] - L[0]) * k
+        ball(q, "holder", "wire", p, .042 - .1 * k, 10, 6)
+
+
+def saucer(p, r, skin="felt"):
+    turned(q, "holder", "wire", curve([(.030, -.050), (r * .45, -.044), (r * .80, -.022), (r, .010), (r + .010, .018), (r + .004, .026), (r - .010, .018), (r - .030, .004)], 3), p, 32)
+    top(q, "holder", skin, r - .026, .0, p, n=32, rings=3)
+
+
+def easel(p, side, size, lean, t):
+    """Two thin wires under and behind a thing that leans back; its lower edge lies in their hooks."""
+    w, h, d = size
+    a = math.radians(lean)
+    s, c = math.sin(a), math.cos(a)
+    to = np.cross(side, UP)
+    out = -to if to @ (np.array(C) - p) < 0 else to
+    m = h / 2 * s
+    Q = [(d / 2 * c + m + t, d * s + .22 * h), (d / 2 * c + m + t, t), (-d / 2 * c + m - t, t * .6), (-d / 2 * c + m - t - .7 * h * s, .7 * h * c)]
+    for e in (-1, 1):
+        tube(q, "holder", "wire", np.array([p + out * z + UP * y + side * e * .27 * w for z, y in Q]), t, 5, up=side)
+
+
+def lying(n, k=1.0, lean=20):
+    """The axe blade on its long side, leaning back; everything else as it stands."""
+    w = WORKS["copper"][n]
+    size = np.array([w["width"], w["height"], w["depth"]]) * k
+    if n != 3:
+        return size, None, None
+    a = math.radians(lean)
+    L = np.array([[1, 0, 0], [0, math.cos(a), math.sin(a)], [0, -math.sin(a), math.cos(a)]])
+    M = L @ np.array([[0, 1.0, 0], [-1.0, 0, 0], [0, 0, 1.0]])
+    size = np.array([size[1], size[0], size[2]])
+    shift = L @ np.array([-size[0] / 2, size[1] / 2, 0]) + [0, size[2] / 2 * math.sin(a), size[1] / 2 * math.sin(a)]
+    return size, M, shift
+
+
+def lamp(p, aim, n, stem=None):
+    if stem is not None:
+        tube(q, "arms", "wire", stem, np.interp(np.linspace(0, 1, len(stem)), [0, 1], [.013, .008]), 6)
+    d = unit(np.asarray(aim) - p)
+    spun(q, "arms", "wire", curve([(.012, -.085), (.030, -.075), (.040, -.035), (.050, 0)], 3), p, d, 16)
+    spun(q, "arms", "lampglow", [(.044, -.006), (0, -.004)], p, d, 14)
+    s = float(np.linalg.norm(np.asarray(aim) - p))
+    H.light("work", "SPOT", p + d * .03, LAMP[n] * s * s / .12, (1, .92, .80), size=.02, to=aim, wide=28 if n != 9 else 52, blend=.9)
+
+
+def works_of(b):
+    at, out, side = frame(b)
+    placed, larges = {}, []
+    for n, (u, w, y) in GROUPS[b].items():
+        size, pose, shift = lying(n)
+        p = at(u, w, y)
+        r = max(.105, .5 * math.hypot(size[0], size[2]) * .92 + .045)
+        if n == 8:
+            r = .275
+        if n == 9:
+            turned(q, "holder", "iron", [(.05, -.030), (.345, -.030), (.36, -.022), (.36, -.006), (.352, 0)], p, 40)
+            top(q, "holder", "iron", .353, 0, p, n=40)
+            for j in range(3):
+                a = TAU * j / 3
+                k = np.array([.31 * math.sin(a), .31 * math.cos(a)])
+                low = behind_y(b, u + k[0] * 1.12, w + k[1] * 1.12)
+                P = np.array([p + side * k[0] + out * k[1] - UP * .02, at(u + k[0] * 1.05, w + k[1] * 1.05, (y + low) / 2), at(u + k[0] * 1.12, w + k[1] * 1.12, low + .01)])
+                tube(q, "holder", "iron", P, .020, 7, up=side)
+        else:
+            saucer(p, r)
+            if b == POT:
+                y0 = y - .30
+                a = at(math.copysign(math.sqrt(np.interp(y0, *np.array(POT_OUT).T[::-1]) ** 2 - .42 ** 2) - .025, u), -.42, y0)
+            else:
+                y0 = y - (.30 if b == BOWL else .20)
+                a = at(u * 1.04, behind(b, u * 1.04, y0) - .010, y0)
+            strap(a, p - UP * .045, side, out)
+        if n == 8:
+            torus(q, "holder", "wire", p, .170, .010, .010, 40, 7)
+        if n == 3:
+            easel(p, side, size, 20, .0016)
+        placed[n] = dict(y=y, turn=-b, **({"pose": pose.tolist(), "shift": [float(v) for v in shift]} if pose is not None else {}))
+        aim = p + UP * size[1] * .55
+        k = LARGE.get(n)
+        if k:
+            big, pose, shift = lying(n, k, 12)
+            back = r + .5 * big[2] + .03
+            m = p + out * back + UP * (.11 if n == 3 else .10)
+            f = .5 * math.hypot(big[0], big[2]) * .92 + .03 if n != 3 else .13
+            saucer(m, f)
+            a = at(u * 1.02, behind(b, u * 1.02, m[1] - .12) - .010, m[1] - .12)
+            strap(a, m - UP * .045, side, out)
+            if n == 3:
+                easel(m, side, big, 12, .0045)
+            larges.append(dict(spot=n, scale=k, x=float(m[0]), y=float(m[1]), z=float(m[2]), turn=-b, large=True, size=[float(v) for v in big], **({"pose": pose.tolist(), "shift": [float(v) for v in shift]} if pose is not None else {})))
+            aim = aim * .4 + (m + UP * big[1] * .5) * .6
+        if b == POT:
+            wx, wy, wc = WINDOW
+            f = math.copysign(.42, u)
+            Y = wc + wy * math.cos(f) + .03
+            X = wx * math.sin(f)
+            lamp(at(X, -math.sqrt(np.interp(Y, *np.array(POT_OUT).T[::-1]) ** 2 - X * X) + .10, Y), aim, n)
+        else:
+            o, ax, v, _ = axes(b)
+            R = SHAPE[b][0]
+            f = math.asin(np.clip(u * .80 / R, -1, 1))
+            root = o + R * (math.cos(f) * v + math.sin(f) * side)
+            tip = root - out * .78 - UP * .10
+            lamp(tip, aim, n, way([root, root - out * .28 + UP * .10, root - out * .62 + UP * .06, tip - unit(aim - tip) * .08], 6))
+    return placed, larges
+
+
+def behind_y(b, u, w):
+    """The height of the inner side of the bowl under the point u, w."""
+    ys = np.linspace(.2, 1.9, 400)
+    R, D, _, t, high = SHAPE[b]
+    t, p = math.radians(t), outline(b, 200)
+    d, v = w * math.cos(t) - (ys - high) * math.sin(t), w * math.sin(t) + (ys - high) * math.cos(t)
+    r = np.hypot(u, v)
+    ok = (r < R) & (d < np.interp(r, p[:, 0], p[:, 1], right=-9))
+    return float(ys[ok][0]) if ok.any() else .5
+
+
+def embers():
+    at, out, side = frame(BOWL)
+    u, w, y = GROUPS[BOWL][9]
+    low = behind_y(BOWL, 0, w)
+    p = at(0, w, low + .075)
+    top(q, "embers", "ember", .43, 0, p, n=40, rings=5)
+    rng = np.random.default_rng(5)
+    for i in range(26):
+        a, r = rng.uniform(0, TAU), .40 * math.sqrt(rng.uniform(.05, 1))
+        k = rng.uniform(.028, .055)
+        spun(q, "embers", "coal", curve([(0, -k), (k * .9, -k * .5), (k * 1.1, k * .2), (k * .6, k * .8), (0, k * .85)], 2), p + side * r * math.sin(a) + out * r * math.cos(a) + UP * .012, unit(np.array([rng.normal() * .4, 1, rng.normal() * .4])), 7)
+    H.light("ember", "POINT", p + UP * .14, 9, (1, .42, .14), size=.20)
+
+
+def rings_of_bowl():
+    at, out, side = frame(BOWL)
+    o, n, v, _ = axes(BOWL)
+    for e in (-1, 1):
+        r = float(np.interp(.30, outline(BOWL, 200)[::-1, 1], outline(BOWL, 200)[::-1, 0])) + THICK
+        p = o + e * side * r - .30 * n
+        spun(q, "vessels", "wire", curve([(0, .050), (.07, .044), (.13, .024), (.145, .004)], 3), p, e * side, 24)
+        torus_at = p + e * side * .085
+        a = np.linspace(0, TAU, 33)
+        tube(q, "vessels", "wire", torus_at - UP * .23 + .235 * (np.cos(a)[:, None] * UP + np.sin(a)[:, None] * out), .028, 8, up=e * side, closed=True)
+        a = np.linspace(-.3, math.pi + .3, 9)
+        tube(q, "vessels", "wire", p + .062 * (np.cos(a)[:, None] * out + np.sin(a)[:, None] * e * side) + e * side * .030, .018, 6, up=UP)
+
+
+def light(b, power):
+    """From under the hanging sheet to the vessel, and one low lamp behind it."""
+    at, out, side = frame(b)
+    H.light("sheet", "SPOT", (C[0], 4.95, C[2]), power, (1, .92, .82), size=.10, to=at(0, .3, 1.75), wide=44, blend=.7)
+    for e in (-1, 1):
+        p = at(e * 1.5, 2.9, 0)
+        turned(q, "bowls", "ring", curve([(.03, 0), (.075, .015), (.10, .05), (.094, .052), (.07, .020), (0, .014)], 3), p, 20)
+        top(q, "bowls", "lampglow", .062, .022, p, n=14)
+        H.light("back", "SPOT", p + [0, .08, 0], 70, (1, .92, .82), size=.05, to=at(0, .7, 1.7), wide=62, blend=.9)
+
+
+def all_of():
+    placed, larges, blocked = {}, [], []
+    shell(DISH, "dishin", "dishout")
+    shell(BOWL, "bowlin", "bowlout")
+    for b in (DISH, BOWL):
+        props(b)
+    rings_of_bowl()
+    pot()
+    embers()
+    for b in (DISH, BOWL, POT):
+        light(b, 420)
+        a, l = works_of(b)
+        placed.update(a)
+        larges += l
+        at, out, side = frame(b)
+        g = np.linspace(0, TAU, 24, endpoint=False)
+        if b == POT:
+            ring = [at(1.36 * math.sin(k), 1.36 * math.cos(k), 0) for k in g]
+        else:
+            R, D, _, t, _ = SHAPE[b]
+            f, e = -R * math.sin(math.radians(t)) - .08, D + .95
+            ring = [at((R + .10) * math.sin(k), (f + e) / 2 + (e - f) / 2 * math.cos(k), 0) for k in g]
+        blocked.append(dict(what="great vessel", floor=0, high=2.0, poly=[[round(float(p[0]), 3), round(float(p[2]), 3)] for p in ring]))
+    return placed, larges, blocked

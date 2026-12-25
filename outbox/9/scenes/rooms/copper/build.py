@@ -3,14 +3,12 @@ import sys
 
 import numpy as np
 
+import vessels
+from base import C, F, H, O, q
 from form import WORKS
-from hall import Hall
-from parts import TAU, arm, ball, bead, cup, curve, faces, high, loft, rail, soft, stand, top, tube, turned, works
+from parts import TAU, ball, bead, cup, curve, faces, loft, rail, soft, top, tube, turned, works
 from skins import BODY, CAP, COURSE, END, INNER, MIDDLE, ROUND, outline, paint
 from solid import normals
-
-H = Hall("copper", cap=6.5, cuts=(0, 90, 180, 270), n=192)
-F, O, q, C = H.F, H.O, H.q, H.C
 
 
 def swell(s):
@@ -134,9 +132,6 @@ def bands():
 
 
 VESSEL_AT = .42
-RESERVE = {12: dict(width=.34, depth=.34, height=.35)}
-# stands and lamps as they lie in the bake ee5b86b, made before these three works were chosen; a new bake may drop this line
-AS_BAKED = {3: dict(width=.0269, depth=.0052, height=.0257), 7: dict(width=.0545, depth=.0223, height=.0703), 8: dict(width=.6742, depth=.5329, height=.47)}
 
 
 def making():
@@ -172,30 +167,6 @@ def making():
     H.light("sheet", "SPOT", (C[0], 4.95, C[2]), 240, (1, .90, .78), size=.10, to=(C[0], 1.2, C[2]), wide=20, blend=.8)
 
 
-def stands():
-    tops = {}
-    for s in F.stands:
-        spot = int(s["id"].split("-")[-1])
-        if spot == 1:
-            continue
-        w = AS_BAKED.get(spot) or WORKS["copper"].get(spot) or RESERVE.get(spot)
-        h = high(w) if w else 1.05
-        R = min(.43, max(.205, .5 * math.hypot(w["width"], w["depth"]) * 1.08 + .05)) if w else .26
-        to = math.atan2(s["x"] - C[0], -(s["z"] - C[2]))
-        stand(q, s["x"], s["z"], R, h, spot % 3, None, (), to, "stand", "ring", "stand", 48)
-        tops[spot] = h
-        if w and w["height"] < .7:
-            lean, fore, side = to + math.pi + (.95 if spot % 2 else -.95), .16, R * .80
-            reach = fore * math.cos(.95) + math.sqrt(side ** 2 - (fore * math.sin(.95)) ** 2)
-            p = arm(q, (s["x"] - fore * math.sin(to), h, s["z"] + fore * math.cos(to)), reach, lean, w["height"] + .30, "ring", "lampglow")
-            H.light("work", "SPOT", p, 13 * (w["height"] + .30) ** 2 / .20, (1, .90, .78), size=.022, to=(s["x"], h + w["height"] * .45, s["z"]), wide=84, blend=.7)
-        if w and w["height"] >= .7:
-            at, aim = (C[0], 4.95, C[2]), (s["x"], tops[spot] + w["height"] * .5, s["z"])
-            d = math.dist(at, aim)
-            H.light("sheet", "SPOT", at, 32 * d * d, (1, .90, .78), size=.10, to=aim, wide=math.degrees(2 * math.atan((.35 + w["height"] * .5) / d)), blend=.8)
-    return tops
-
-
 if __name__ == "__main__":
     if "shapes" not in sys.argv:
         paint()
@@ -208,10 +179,14 @@ if __name__ == "__main__":
     steps()
     bands()
     making()
-    tops = stands()
-    near = [("vessel", .0009), ("hollow", .003), ("block", .002), ("stake", .0015), ("hammer", .0007), ("rail", .003), ("channel", .004), ("wall", .003), ("low", .003), ("cap", .003), ("floor", .002), ("stands", .0016), ("steps", .002), ("first", .002), ("lid", .002), ("arms", .0016), ("wires", .002), ("lip", .003), ("outer", .02), ("bowls", .0035), ("cups", .003), ("dais", .002)]
-    far = [("vessel", .006), ("hollow", .02), ("block", .01), ("stake", .008), ("rail", .012), ("wall", .05), ("low", .05), ("cap", .05), ("outer", .03), ("stands", .010), ("steps", .012), ("first", .01), ("lid", .01), ("lip", .01), ("bowls", .012), ("dais", .01)]
-    middle = [("vessel", .003), ("hollow", .008), ("block", .005), ("stake", .004), ("hammer", .003), ("rail", .008), ("channel", .008), ("wall", .012), ("low", .012), ("cap", .012), ("floor", .002), ("stands", .004), ("steps", .005), ("first", .005), ("lip", .005), ("outer", .02), ("bowls", .008), ("cups", .008), ("dais", .004), ("arms", .004), ("wires", .004)]
-    dense = [("vessel", 60), ("block", 50), ("stake", 40), ("hammer", 50), ("hollow", 24), ("rail-panel", 18), ("rail", 18), ("channel", 12), ("floor", 40), ("stands", 40), ("dais", 40), ("wall", 21), ("low", 21), ("cap", 16), ("steps", 24), ("first", 24), ("arms", 24), ("bowls", 26), ("cups", 26), ("outer", 7), ("wires", 4)]
+    placed, larges, blocked = vessels.all_of()
+    tops = {n: w["y"] for n, w in placed.items()}
+    near = [("vessels", .0015), ("holder", .0006), ("embers", .001), ("vessel", .0009), ("hollow", .003), ("block", .002), ("stake", .0015), ("hammer", .0007), ("rail", .009), ("channel", .004), ("wall", .004), ("low", .004), ("cap", .003), ("floor", .002), ("steps", .002), ("first", .002), ("lid", .002), ("arms", .0016), ("wires", .002), ("lip", .003), ("outer", .02), ("bowls", .008), ("cups", .003), ("dais", .002)]
+    far = [("vessels", .012), ("embers", .02), ("vessel", .006), ("hollow", .02), ("block", .01), ("stake", .008), ("rail", .012), ("wall", .05), ("low", .05), ("cap", .05), ("outer", .03), ("steps", .012), ("first", .01), ("lid", .01), ("lip", .01), ("bowls", .012), ("dais", .01)]
+    middle = [("vessels", .005), ("holder", .003), ("embers", .006), ("vessel", .003), ("hollow", .008), ("block", .005), ("stake", .004), ("hammer", .003), ("rail", .008), ("channel", .008), ("wall", .012), ("low", .012), ("cap", .012), ("floor", .002), ("steps", .005), ("first", .005), ("lip", .005), ("outer", .02), ("bowls", .008), ("cups", .008), ("dais", .004), ("arms", .004), ("wires", .004)]
+    dense = [("vessels", 34), ("holder", 60), ("embers", 30), ("vessel", 60), ("block", 50), ("stake", 40), ("hammer", 50), ("hollow", 24), ("rail-panel", 18), ("rail", 18), ("channel", 12), ("floor", 40), ("dais", 40), ("wall", 21), ("low", 21), ("cap", 16), ("steps", 24), ("first", 24), ("arms", 24), ("bowls", 26), ("cups", 26), ("outer", 7), ("wires", 4)]
     shown = works(F, tops)
-    H.finish(shown, dict(tops=tops, blocked=[dict(what="the great vessel on its block", floor=0, high=1.43, poly=[[round(float(v), 3) for v in H.at(k * TAU / 24, 1.47, 0)[[0, 2]]] for k in range(24)])]), near, far, dense, skip=("channel", "cups", "wires", "arms", "hammer"), export=True, middle=middle)
+    for w in shown:
+        w.update(placed[w["spot"]])
+    shown += [{**next(w for w in shown if w["spot"] == b["spot"]), **b} for b in larges]
+    H.finish(shown, dict(tops=tops, blocked=[dict(what="the great vessel on its block", floor=0, high=1.43, poly=[[round(float(v), 3) for v in H.at(k * TAU / 24, 1.47, 0)[[0, 2]]] for k in range(24)]), *blocked]), near, far, dense, skip=("channel", "cups", "wires", "arms", "hammer", "holder"), export=True, middle=middle)
