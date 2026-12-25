@@ -19,3 +19,15 @@ Opened on 25 December 2026. Only what the page says is used.
 - How gold was grained in a certain Indian town.
 
 The nine works, their sizes and licences come from `design/works.json`.
+
+## The works that are certain
+
+From the record of sources made for the works. The credit is shown beside each work.
+
+| Stand | Work | Credit |
+|---|---|---|
+| 3 | [Chain of Alexandra](https://sketchfab.com/3d-models/c0ee4ef32ba044d893f96214712221f1), 6th century, Byzantine Empire | Jagiellonian University Museum, Collegium Maius, MUJ-1295-A. Gift, 1460. 3D model: Virtual Museums of Małopolska, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Made lighter, turned |
+| 5 | [Gold solidus of Valentinian I](https://zenodo.org/records/20371912), AD 367-375 | Erimtan Archaeology and Arts Museum, Env No. 1. 3D model: Baker, May, Cizmeli Ogun, Zeynep, Aslan, Sinem, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Made lighter, sized, turned, shine estimated |
+| 9 | [Pocket watch](https://sketchfab.com/3d-models/f5f6785f33234709bc297ee27725d5d0), early 19th century, workshop of Jean-Antoine Lépine, Paris | Jagiellonian University Museum, Collegium Maius, 1726; 1439/V. Michał Chajens, gift, 1969. 3D model: Virtual Museums of Małopolska, CC0 1.0. Made lighter, sized |
+
+The other six wait: their history or their size is an open question.

@@ -18,7 +18,7 @@
 | 3.95 m | A projecting rope; from it hang the drops, 0.7 to 1.2 m long, longest in the middle of each petal, never lower than 2.7 m | small parts |
 | 4.6 to 9 m | Every second petal a niche lined with deep red cloth, 25 cm deep, with a jewel; every other petal has the same drop in rows of grains round a darker, older gold | all but the niches |
 | 9 to 16.6 m | Dome of gold sheet with falling rows of grains, five in each petal, of different length, each ending in a drop (`base.py` holds every measure, `elevation.svg` the section) | all |
-| 16.4 to 17 m | Lotus of 24 petals, the only wide surface of gold | all |
+| 16.4 to 17 m | Lotus of 24 petals of smooth gold | all |
 
 24 ribs of twisted wire stand on the 24 inner edges of the petals and run from the lip to the lotus. They also hide every joint of the wall.
 
