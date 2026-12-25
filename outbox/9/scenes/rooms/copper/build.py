@@ -78,11 +78,11 @@ def lamps():
 
 
 def foot():
-    r, n = 11.55, 88
+    r, n = 10.3, 88
     H.channel(r, "trough")
     for i in range(n):
         a = (i + .5) * TAU / n
-        H.light("foot", "AREA", H.at(a, r, .02), 6, (1, .82, .64), size=(TAU * r / n, .16), to=H.at(a, 11.25, 3.4), spread=150)
+        H.light("foot", "AREA", H.at(a, r, .02), 5, (1, .82, .64), size=(TAU * r / n, .16), to=H.at(a, 11.25, 3.4), spread=150)
     rail(q, F, O, F.floor_r - .16, "fence", "ring", "stand", 1.45, posts_n=10)
 
 

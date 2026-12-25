@@ -98,9 +98,9 @@ def sheet(a, s, r, m, f):
         c = mix(c, DARK, on * .25)
     lip = 1 - smooth(LIP - .03, LIP + .03, s)
     if lip.any():
-        la, lb, _ = dishes(a, s, r, .058, .050, 8, 100)
+        la, lb, _ = dishes(a, s, r, .058, .090, 8, 100)
         c = mix(c, mix(V(.965, .66, .55), V(.93, .60, .485), f[..., 1]), lip)
-        rough = rough + (.13 + .05 * f[..., 0] - rough) * lip
+        rough = rough + (.18 + .05 * f[..., 0] - rough) * lip
         sa, sb = sa + (la - sa) * lip, sb + (lb - sb) * lip
     crust = np.zeros(s.shape, np.float32)
     for at, half in GROOVES:
