@@ -496,7 +496,7 @@ def hotbell(t, n=1024, tile=1.6):
     px = tile / n
     big, mid, fine = cloud(n, 1.5, 451, 2), cloud(n, 1.2, 452, 7), cloud(n, .6, 453, 50)
     g = np.clip(.42 + .45 * smooth(.2, .85, .85 * big + .15 * mid) - .06 * fine, 0, 1)
-    save(ME, "hotbell", mix(V(.16, .07, .03), V(.05, .028, .018), 1 - g), .55 + .15 * mid, .6, slope(wrap(.0014 * mid + .0003 * fine, .8), px), tile, t, glow=(g, V(1.0, .15, .012) * 1.5))
+    save(ME, "hotbell", mix(V(.16, .07, .03), V(.05, .028, .018), 1 - g), .55 + .15 * mid, .6, slope(wrap(.0014 * mid + .0003 * fine, .8), px), tile, t, glow=(g, V(1.0, .15, .012) * .35))
 
 
 def leather(t, n=1024, tile=.6):
