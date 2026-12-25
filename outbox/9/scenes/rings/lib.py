@@ -356,6 +356,8 @@ class Ring:
         out, f = [], HERE / f"{self.me}-works.json"
         named = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
         for q in stands(self.me):
+            if named and not named.get(q["id"], {}).get("here"):  # no stand-in: a place stays empty until its work is in the archives
+                continue
             m = getattr(self, "turns", {}).get(q["id"], math.atan2(q["x"], -q["z"]))
             b = sizes(self.me).get(q["id"], [])
             if self.me == "field":  # blades lie, none is raised

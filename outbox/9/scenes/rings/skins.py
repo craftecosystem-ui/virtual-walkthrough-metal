@@ -108,14 +108,19 @@ def limed(C, pale, seed):
     where = [cloud(.16, k % 3, (.17 * k, .29 * k)) for k in range(3)]
     top = np.exp(np.stack(where) * 2.2)
     top /= top.sum(0)
-    marks = sum(t * strokes(big.shape, C.px, .11, .0017, g, seed + k) for k, (t, g) in enumerate(zip(top, (.32, -.55, 1.15))))
-    base = V(.545, .445, .315) if pale else V(.505, .333, .155)
-    c = base * (1 + .068 * big + .030 * mid + .026 * marks + .035 * grain)[..., None]
+    marks = sum(t * strokes(big.shape, C.px, .11, .0019, g, seed + k) for k, (t, g) in enumerate(zip(top, (.32, -.55, 1.15))))
+    base = V(.500, .420, .315) if pale else V(.430, .300, .165)
+    close, sand = cloud(.030, 0, (.7, .4)), np.random.default_rng(seed + 40).random(big.shape).astype(np.float32)
+    burnt = ramp(cloud(.055, 1, (.25, .55)) + .5 * marks, .5, 2.0)  # where the trowel pressed longest: darker, closed, shining
+    c = base * (1 + .100 * big + .055 * mid + .045 * close + .034 * marks + .050 * grain - .10 * burnt)[..., None]
+    pit = gaussian_filter((sand > .9988).astype(np.float32), 1.0, mode="wrap") * 5 * ramp(-mid, -.3, 1.4)
+    lump = gaussian_filter((sand < .0008).astype(np.float32), 1.3, mode="wrap") * 8  # grains of unburnt lime
+    c = mix(np.clip(lump, 0, 1) * .55, c, V(.66, .60, .49)) * (1 - .45 * np.clip(pit, 0, 1))[..., None]
     c = c * (1 + warm[..., None] * V(.010, 0, -.022))
-    crack = hairs(C, 4, seed + 9)
+    crack = hairs(C, 9, seed + 9)
     c = c * (1 - .26 * crack)[..., None]
-    H = marks * .000090 + mid * .0006 + grain * .00012 - crack * .0004
-    q = np.clip(.37 + .035 * mid + .035 * marks + .05 * grain, .24, .60)  # polished: a soft sheen
+    H = marks * .000110 + mid * .0008 + close * .00028 + grain * .00022 - crack * .0005 - np.clip(pit, 0, 1) * .0006
+    q = np.clip(.47 + .035 * mid + .04 * marks + .07 * grain - .17 * burnt + .2 * np.clip(pit, 0, 1), .22, .75)  # polished: a soft sheen
     return c.astype(np.float32), q.astype(np.float32), H.astype(np.float32)
 
 
@@ -202,6 +207,101 @@ def house_cast(name):
     keep(name, (np.full((n, n, 3), V(.60, .385, .125), np.float32), np.full((n, n), .30, np.float32), np.ones((n, n), np.float32), np.zeros((n, n, 2), np.float32), np.ones((n, n), np.float32)), (.4, .4))
 
 
+BRASS = (.60, .385, .125)  # of `cast`; whatever is cast begins and ends in it, so no seam shows
+
+
+def chased(C, H, dirt, rub, rough=.30):
+    """Cast brass with a pattern cut into it: brown and a little green where no cloth reaches, bright where hands rub."""
+    deep = np.clip(C.blur(H, .0022) - H, 0, None) / .00045
+    k = np.clip(deep * .8 + dirt, 0, 1)
+    fine = C.read("stain", .11, (0, 1), (.3, .6))
+    c = np.broadcast_to(V(*BRASS), (*H.shape, 3)).astype(np.float32)
+    c = mix(rub * .55, c, V(.78, .54, .22))
+    c = mix(k * .86, c, mix(ramp(fine[..., 0], .45, .8), V(.085, .046, .020), V(.070, .080, .050)))
+    q = np.clip(rough + .30 * k - .08 * rub + .05 * (fine[..., 1] - .5), .16, .8)
+    return c.astype(np.float32), q.astype(np.float32), np.clip(1 - .45 * k, 0, 1).astype(np.float32), C.grad(H.astype(np.float32)), np.clip(1 - .75 * k, 0, 1).astype(np.float32)
+
+
+@skin("house")
+def house_elephant(name):
+    """What is chased into the elephant, seen from its side: the cloth on its back with border, net and fringe, the band on its brow, eye, wrinkles of the trunk, nails. The ear lies beside it."""
+    tall = .205
+    w, h = 2.0 * tall, 1.25 * tall
+    C = cloth(w, h, .0004, 33, wrap=(False, False))
+    x, y = (np.arange(C.W) + .5) / C.W * 2.0, (np.arange(C.H) + .5) / C.H * 1.25
+    x = np.where(x > 1.40, x - 2.0, x)  # the picture goes on at its other side: -.60 to 1.40
+    y = np.where(y > 1.18, y - 1.25, y)
+    X, Y = np.meshgrid(x, y)
+    H, dirt, rub = np.zeros(X.shape), np.zeros(X.shape), np.zeros(X.shape)
+    line = lambda d, r=.0055: np.exp(-(d / r) ** 2)
+    bead = lambda a, d, p, r: np.sqrt(np.clip(1 - (((a / p + .5) % 1 - .5) * p / r) ** 2 - (d / r) ** 2, 0, 1))
+    # the cloth
+    ex, ey = np.abs(X + .06) - .215, .47 - Y
+    e = np.maximum(ex, ey)  # below 0 on the cloth
+    on = ramp(e, .006, -.004)
+    along = np.where(ex > ey, Y, X)
+    H += .0011 * on
+    H += .0009 * bead(along, e + .024, .026, .0125) - .0006 * (line(e + .043) + line(e + .078))
+    H += .0007 * bead(along, e + .060, .044, .0150)
+    inner = ramp(e, -.086, -.094)
+    u, v = (X + .06) / .088, (Y - .47) / .088
+    net = np.minimum(np.abs((u + v + .5) % 1 - .5), np.abs((u - v + .5) % 1 - .5))
+    H -= .0006 * line(net, .050) * inner
+    fu, fv = (u + v) % 1 - .5, (u - v) % 1 - .5
+    r, t = np.hypot(fu, fv), np.arctan2(fv, fu)
+    H += .0008 * inner * ramp(r, .27 + .07 * np.cos(6 * t), .22 + .07 * np.cos(6 * t)) - .0008 * inner * line(r - .09, .03)
+    fr = (Y > .405) & (Y < .47) & (np.abs(X + .06) < .222)  # its fringe
+    H += fr * .0008 * np.abs(np.cos((X + .06) / .017 * np.pi)) ** .6
+    # brow band and the net on the head
+    b = X - .415 + .34 * (Y - .70)
+    hd = (Y > .60) & (Y < .95) & (X > .30)
+    H += hd * (.0010 * ramp(np.abs(b), .024, .019) + .0007 * bead(Y, b, .030, .012))
+    b2 = Y - .745 - .10 * np.sin((X - .42) * 12)
+    H += ((X > .43) & (X < .62)) * .0007 * bead(X, b2, .024, .0105)
+    # the eye under a heavy lid
+    ex_, ey_ = (X - .492) * .95 + (Y - .690) * .3, (Y - .690) * .95 - (X - .492) * .3
+    H += .0012 * line(np.hypot(ex_ / 1.7, ey_) - .019, .0055) + .0010 * np.sqrt(np.clip(1 - (np.hypot(ex_, ey_) / .013) ** 2, 0, 1)) - .0009 * line(np.hypot(ex_ / 1.6, ey_) - .030, .006)
+    # the trunk: rings that come closer towards its tip
+    tr = (Y > .165) & (Y < .56) & (X > .53) & (X < .70)
+    H -= tr * .00055 * line(((Y + .012 * np.sin((X - .60) * 18)) / .026 + .5) % 1 - .5, .17) * ramp(Y, .56, .50)
+    H -= ((X > .69) & (X < .84) & (Y < .34)) * .0005 * line((np.arctan2(Y - .24, X - .70) / .30 + .5) % 1 - .5, .16)
+    # nails
+    for cx in (-.318, .212):
+        for i in range(-2, 3):
+            H += .0011 * np.sqrt(np.clip(1 - ((X - cx - .010 - i * .038) / .017) ** 2 - ((Y - .020) / .030) ** 2, 0, 1))
+        H -= .0005 * line((np.abs(Y - .30 - .02 * np.cos((X - cx) * 20)) - .012), .005) * (np.abs(X - cx) < .10)
+    # the ear, 1.8 to the right of the picture's middle: veins that run out from its root
+    E = (X > .97) & (X < 1.30)
+    ax, ay = X - .9 - .345, Y - .70
+    an, ar = np.arctan2(ay, -ax), np.hypot(ax, ay)
+    H -= E * .0007 * line(((an + .10 * np.sin(ar * 11)) / .34 + .5) % 1 - .5, .10) * ramp(ar, .05, .10)
+    big = C.read("stain", .16, (0, 1), (.2, .7))
+    H = gaussian_filter(H, .8) + .00010 * C.read("stain", .05, (0,), (.4, .2))[..., 0]
+    rub = ramp(H - C.blur(H.astype(np.float32), .004), .0001, .0006) * .7 + .3 * ramp(big[..., 1], .5, .8)
+    keep(name, chased(C, H.astype(np.float32), .22 * ramp(big[..., 0], .5, .85), rub), (w, h))
+
+
+@skin("house")
+def house_link(name):
+    """A link of the chain, once round: forged from bar, its joint brazed, worn bright where the next link hangs, dull between."""
+    w, h = .088, .42
+    C = cloth(w, h, .0004, 35)
+    X, Y = plane(C)
+    s = Y / h
+    end = np.exp(-((((s - .25) * 2) % 1 - .5) * 0 + np.minimum(np.abs((s * 2 - .5) % 1), 1 - np.abs((s * 2 - .5) % 1))) ** 2 / .075 ** 2)
+    fine = C.read("stain", .10, (0, 1), (.3, .3))
+    rng = np.random.default_rng(35)
+    H = np.zeros(X.shape, np.float32)
+    for _ in range(420):  # small blows of the forge, drawn out
+        a, b, r = rng.uniform(-w / 2, w / 2), rng.uniform(0, h), rng.uniform(.0035, .0075)
+        dx, dy = (X - a + w / 2) % w - w / 2, (Y - b + h / 2) % h - h / 2
+        H -= .00016 * np.exp(-(dx / r) ** 2 - (dy / (r * 1.5)) ** 2)
+    joint = np.abs(Y - .005 - .0025 * np.sin(X / w * TAU))
+    H += .0004 * np.exp(-(joint / .0024) ** 2) - .0003 * np.exp(-((joint - .0045) / .0010) ** 2)
+    dirt = np.clip(.42 * (1 - end) * (.5 + fine[..., 0]) + .7 * np.exp(-((joint - .0040) / .0016) ** 2) + .55 * np.exp(-((end - .42) / .15) ** 2) * fine[..., 1], 0, 1)
+    keep(name, chased(C, H, dirt, np.clip(end * (.6 + .9 * fine[..., 0]), 0, 1), .33), (w, h))
+
+
 def grain(C, seed, along=.30):
     """Teak, its grain along the first direction: broad flames, fine pores."""
     px = C.w / C.W
@@ -265,8 +365,17 @@ def house_inlay(name):
         m = np.maximum(m, ramp(np.hypot(u, y - v), .0085, .0075))
         w = np.abs((X / .060 % 1) - .5) * .060 - .030
         m = np.maximum(m, ramp(np.hypot(w, np.abs(y - v) - h * .72), .0046, .0036))
-    c = mix(m, c, V(.66, .43, .15))
-    keep(name, (c.astype(np.float32), np.clip(q * (1 - m) + .28 * m, 0, 1), m, C.grad(m * .0004 - pores * .0003), np.ones_like(m)), (.60, .30))
+    # two hundred years of use: wire that has sprung out and left its groove, brown in the grain, the rim rubbed round and pale
+    bits, soft = C.read("stain", .15, (0, 1), (.8, .3)), C.read("stain", .30, (0, 1), (.1, .6))
+    lost = m * ramp(gaussian_filter(np.random.default_rng(9).standard_normal(m.shape).astype(np.float32), .007 / C.px, mode="wrap") / (.0007 / .007 * .2821), 1.55, 1.75)
+    m = m - lost
+    rim = np.exp(-((y - .098) / .012) ** 2) * (.35 + .65 * ramp(bits[..., 0], .3, .6))
+    c = mix(rim * .75, c, V(.150, .078, .038))
+    nick = ramp(C.read("stain", .06, (0,), (.4, .4))[..., 0], .70, .80) * np.exp(-((y - .098) / .016) ** 2)
+    c = mix(m, c, mix(np.clip(rim + .5 * soft[..., 0], 0, 1), V(.40, .235, .080), V(.70, .47, .18)))
+    c = mix(lost, c, V(.010, .007, .005)) * (1 - .35 * nick)[..., None]
+    H = m * .00035 - lost * .0005 - pores * .0003 - nick * .0009
+    keep(name, (c.astype(np.float32), np.clip((q - .10 * rim) * (1 - m) + (.26 + .14 * soft[..., 1]) * m + .3 * lost, .12, .9), m, C.grad(gaussian_filter(H, .6, mode="wrap").astype(np.float32)), (1 - .6 * lost).astype(np.float32)), (.60, .30))
 
 
 def woven(name, colour, line, seed):
@@ -282,6 +391,118 @@ def woven(name, colour, line, seed):
     s = np.maximum(ramp(np.abs(y - .056), .0036, .0024), ramp(np.abs(y - .068), .0020, .0012))
     c = mix(s * .55, np.clip(c, 0, 1).astype(np.float32), V(*line))
     keep(name, (c.astype(np.float32), np.full(X.shape, .93, np.float32), None, C.grad((t * .00022 + row * .00006).astype(np.float32)), np.ones(X.shape, np.float32)), (.48, .48))
+
+
+DYES = {"indigo": ((.020, .031, .078), (.060, .082, .150), (.34, .27, .17)), "madder": ((.130, .017, .013), (.235, .062, .042), (.40, .25, .10)), "ochre": ((.300, .152, .034), (.420, .260, .100), (.12, .020, .014))}  # cloth, where it is rubbed pale, its stripes
+
+
+def loom(U, V_, px, seed):
+    """Plain weave of handspun cotton, 2.2 mm from thread to thread: height, and how each thread took the dye."""
+    p, rng = .0022, np.random.default_rng(seed)
+    def threads(X, n=700):
+        k = np.floor(X / p).astype(int) % n
+        thick, dye = rng.uniform(.75, 1.15, n), rng.normal(0, 1, n)
+        slub = (rng.random(n) > .965) * rng.uniform(.3, .7, n)
+        return (thick + slub)[k], (gaussian_filter1d(dye, .8) * 1.4 + slub * 1.5)[k], k
+    a, da, i = threads(U + .0004 * np.sin(V_ * 90 + 1))
+    b, db, j = threads(V_ + .0005 * np.sin(U * 70))
+    fu, fv = (U / p) % 1 - .5, (V_ / p) % 1 - .5
+    over = ((i + j) % 2) * 2 - 1
+    ha, hb = a * np.sqrt(np.clip(1 - (fu / .52) ** 2, 0, 1)) * (1 + .55 * over * np.cos(fv * np.pi)), b * np.sqrt(np.clip(1 - (fv / .52) ** 2, 0, 1)) * (1 - .55 * over * np.cos(fu * np.pi))
+    top = ha > hb
+    return (np.maximum(ha, hb) * .00023).astype(np.float32), np.where(top, da, db).astype(np.float32), top
+
+
+def cushioned(name, form):
+    """One form of cushion in its three colours; the folds are the same, so they share relief, roughness and hollows."""
+    import sewn
+    W, D, _ = sewn.FORMS[form]
+    px = (.00055 if form != "pad" else .00080) * FINE
+    C = Cloth(four(W / px), four(D / px), W, D, wrap=(False, False), seed=90)
+    U, V_ = np.meshgrid((np.arange(C.W) + .5) / C.W * W, (np.arange(C.H) + .5) / C.H * D)
+    slope, hollow, ridge = sewn.relief(form, C.W, C.H)
+    h, dye, _ = loom(U, V_, C.px, 91)
+    big, mid = C.read("stain", .9, (0, 1), (.2, .5)), C.read("stain", .22, (0, 1), (.6, .1))
+    edge = np.minimum(np.minimum(U, W - U), np.minimum(V_, D - V_))
+    # the seam: a line of stitches 5 mm from the edge, 6 mm long, and the cloth drawn in under them
+    run = np.where(np.minimum(U, W - U) < np.minimum(V_, D - V_), V_, U)
+    stitch = np.exp(-((edge - .0052) / .0008) ** 2) * ramp(np.abs((run / .0062) % 1 - .5), .40, .30)
+    h = h + .0005 * stitch - .0004 * np.exp(-((edge - .0052) / .0022) ** 2)
+    knot = np.zeros(U.shape, np.float32)
+    if form == "pad":
+        for i in range(5):
+            for e in (-1, 1):
+                for s in (-1, 1):
+                    x, z = W / 2 + s * (.17 + i * .32), D / 2 + s * e * .20
+                    r, a = np.hypot(U - x, V_ - z), np.arctan2(V_ - z, U - x)
+                    knot = np.maximum(knot, ramp(r, .0125 + .003 * np.sin(a * 9), .0085 + .003 * np.sin(a * 9)) * (.75 + .25 * np.cos(a * 22)))
+        h = h + knot * .0012
+    s = C.grad(h) + slope
+    rub = np.clip(ridge * .55 + .45 * np.exp(-(edge / .006) ** 2) + .30 * ramp(big[..., 0], .5, .8) + .16 * (mid[..., 1] - .5), 0, 1)
+    q = np.clip(.88 + .06 * hollow - .05 * rub, 0, 1).astype(np.float32)
+    dark = np.clip(1 - .62 * hollow - .10 * (h < .00012), 0, 1).astype(np.float32)
+    first = None
+    for dyed, (deep, worn_, line) in DYES.items():
+        c = mix(rub * .50, V(*deep) * (1 + .13 * dye + .12 * (big[..., 1] - .5))[..., None], V(*worn_))
+        across, w = (U, W) if form != "pad" else (V_, D)
+        e = np.minimum(across, w - across) - (.060 if form != "small" else .045)
+        bands = np.maximum(ramp(np.abs(e), .0046, .0040), np.maximum(ramp(np.abs(e - .012), .0024, .0018), ramp(np.abs(e - .019), .0013, .0008)))
+        c = mix(bands * .80, c, V(*line) * (1 + .13 * dye)[..., None])
+        c = mix(np.maximum(stitch, knot) * .9, c, V(.46, .37, .24))
+        c = np.clip(c * (1 - .30 * hollow)[..., None], .002, 1).astype(np.float32)
+        me = f"{name}-{dyed}"
+        keep(me, (c, q, None, s, dark), (W, D))
+        f = OUT / "skins" / "house" / "table.json"
+        t = json.loads(f.read_text())
+        if first:
+            for k in ("rough", "normal", "hollow"):
+                (OUT / "rooms" / "house" / t[me][k]).unlink()
+                t[me][k] = t[first][k]
+            f.write_text(json.dumps(t, indent=1), encoding="utf-8")
+        first = first or me
+
+
+for _form in ("small", "mid", "long", "pad"):
+    SETS["house"][f"house-{_form}"] = lambda name, form=_form: cushioned(name, form)
+
+
+def rolled(name):
+    """The cover of a bolster: twice drawn together with a cord, pleats at both ends, long soft folds between."""
+    import sewn
+    w, h = .66, .94
+    px = .00060 * FINE
+    C = Cloth(four(w / px), four(h / px), w, h, wrap=(True, False), seed=92)
+    U, V_ = np.meshgrid((np.arange(C.W) + .5) / C.W * w, (np.arange(C.H) + .5) / C.H * h)
+    e = np.minimum(V_, h - V_)
+    end = (V_ > h / 2) * 3
+    lean = U + .10 * np.sin(V_ * 5)
+    pleat = sewn.noise(U + .02 * np.sin(e * 25 + end), .021, 5, w) * (V_ < h / 2) + sewn.noise(U + .015 * np.sin(e * 22), .023, 6, w) * (V_ >= h / 2)
+    H = .0040 * pleat * np.exp(-(np.maximum(e - .085, 0) / .055) ** 1.2) + .0022 * sewn.noise(lean, .11, 7, w) * ramp(e, .10, .24)
+    H = gaussian_filter(H, .0015 / C.px, mode="wrap")
+    H = H - .004 * np.exp(-((e - .150) / .004) ** 2)
+    cord = ramp(np.abs(e - .150), .0036, .0028)
+    d = gaussian_filter(H, .006 / C.px) - H
+    hollow, ridge = np.clip(d / .0016, 0, 1), np.clip(-d / .0014, 0, 1)
+    t, dye, _ = loom(U, V_, C.px, 93)
+    H = (H + t * (1 - cord) + cord * (.003 + .0008 * np.cos((U + (V_) * 1.0) / .0066 * TAU))).astype(np.float32)
+    first = None
+    for dyed, (deep, worn_, line) in DYES.items():
+        c = mix(ridge * .42, V(*deep) * (1 + .13 * dye)[..., None], V(*worn_))
+        bands = np.maximum(ramp(np.abs(e - .255), .0050, .0044), ramp(np.abs(e - .270), .0020, .0014))
+        c = mix(np.maximum(bands * .8, cord * .9), c, V(*line) * (1 + .10 * dye)[..., None])
+        me = f"{name}-{dyed}"
+        keep(me, (np.clip(c * (1 - .30 * hollow)[..., None], .002, 1).astype(np.float32), np.full(U.shape, .88, np.float32), None, C.grad(H), np.clip(1 - .6 * hollow, 0, 1).astype(np.float32)), (w, h))
+        f = OUT / "skins" / "house" / "table.json"
+        tab = json.loads(f.read_text())
+        if first:
+            for k in ("rough", "normal", "hollow"):
+                (OUT / "rooms" / "house" / tab[me][k]).unlink()
+                tab[me][k] = tab[first][k]
+            f.write_text(json.dumps(tab, indent=1), encoding="utf-8")
+        first = first or me
+
+
+SETS["house"]["house-roll"] = rolled
 
 
 @skin("house")
@@ -350,17 +571,24 @@ def house_bronze(name):
 @skin("house")
 def house_pot(name):
     """The skin of a cooking pot: brass beaten in rings, dull, its green rubbed off by hands."""
-    C = cloth(1.2, .60, .0012, 13)
+    C = cloth(1.2, .60, .0010, 13)
     X, Y = plane(C)
-    H = (.00022 * np.cos(Y / .030 * TAU) + .0014 * np.exp(-((((Y / .30) % 1) - .5) * .30 / .004) ** 2)).astype(np.float32)
-    p, q = .036, .030
-    row = np.floor(Y / q)
-    u = ((X / p + .5 * (row % 2)) % 1 - .5) * p
-    v = ((Y / q) % 1 - .5) * q
-    H -= (.0011 * np.exp(-(u ** 2 + v ** 2) / .011 ** 2)).astype(np.float32)
+    # blow beside blow, by hand: the rows wander, a blow falls short or strikes twice, and between them stand low ridges
+    from scipy.spatial import cKDTree
+    rng = np.random.default_rng(13)
+    at = [(i * 1.2 / 41 + rng.normal(0, .0065) + (j % 2) * .015, j * .60 / 23 + .004 * math.sin(i * .5 + j) + rng.normal(0, .0050)) for j in range(23) for i in range(41) if rng.random() > .06]
+    at = np.array(at) % [1.2, .60]
+    hard = rng.uniform(.55, 1.25, len(at))
+    all_ = np.concatenate([at + [a * 1.2, b * .60] for a in (-1, 0, 1) for b in (-1, 0, 1)])
+    d, i = cKDTree(all_).query(np.stack([(X.ravel() + .6), Y.ravel()], 1), k=2)
+    bowl_ = lambda k: (d[:, k] / .0165) ** 2 * .00085 * hard[i[:, k] % len(at)] - .0009 * hard[i[:, k] % len(at)]
+    a_, b_ = bowl_(0), bowl_(1)
+    H = (-np.logaddexp(-a_ / .00005, -b_ / .00005) * .00005).reshape(X.shape)
+    H = gaussian_filter(H, .0009 / C.px, mode="wrap") + .0010 * C.read("stain", .6, (0,), (.3, .1))[..., 0]
+    H = H.astype(np.float32)
     a = metal(C, "brass", H)
-    c, q, m, s, o = patina(C, a, None, .34, seed=5, green=(.075, .19, .14))
-    keep(name, ((c * V(.60, .54, .50)).astype(np.float32), np.clip(q + .10, 0, 1), m, s, o), (1.2, .60))
+    c, q, m, s, o = patina(C, a, H, .30, seed=5, green=(.050, .105, .075), pale=(.09, .15, .11))
+    keep(name, ((c * V(.50, .43, .38)).astype(np.float32), np.clip(q + .12, 0, 1), m, s, o), (1.2, .60))
 
 
 @skin("house")
@@ -937,7 +1165,7 @@ def draw(where, names=()):
     if where == "house":  # the empty swing moves: its parts are meshes of their own that wear the same pictures
         f = OUT / "skins" / where / "table.json"
         t = json.loads(f.read_text())
-        t.update({f"house-{k}@swing": t[f"house-{k}"] for k in ("cast", "teak", "madder", "ochre") if f"house-{k}" in t})
+        t.update({f"house-{k}@swing": t[f"house-{k}"] for k in ("cast", "teak", "mid-madder", "ochre") if f"house-{k}" in t})
         f.write_text(json.dumps(t, indent=1), encoding="utf-8")
 
 

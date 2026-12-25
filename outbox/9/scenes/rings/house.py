@@ -201,10 +201,10 @@ class House(Ring):
                 self.add("bronze", swept(line, q, uu), "hearth lip", .8)
             # the fire's own light upon its back and the arch
             p, q = line.at(c, -.17), line.at(c, -.30)
-            self.light("glow", "AREA", [p[0], sill + .24, p[1]], 330 if great else 210, (1, .34, .080), [w * .75, .16], [q[0], sill + 2.2, q[1]], 175, dark=True)
+            self.light("glow", "AREA", [p[0], sill + .24, p[1]], 260 if great else 170, (1, .36, .10), [w * .75, .16], [q[0], sill + 2.2, q[1]], 175, dark=True)
             p, f = line.at(c, .28), line.face(c)
             b = line.at(c, 2.2)
-            self.light("hearth", "AREA", [p[0], sill + .22, p[1]], 520 if great else 340, (1, .42, .14), [w * .8, .25], [b[0], 1.5, b[1]], 165)
+            self.light("hearth", "AREA", [p[0], sill + .22, p[1]], 190 if great else 130, (1, .46, .18), [w * .8, .25], [b[0], 1.5, b[1]], 165, dark=True)
         for o in small:
             self.niche(line, o)
         else_ = kind == "shell"
@@ -214,10 +214,10 @@ class House(Ring):
         # lamps laid in the hollow of the cornice, out of sight, upon the half bowl
         for x in (-.30, 0, .30):
             p, q = line.at(c + x * line.L, .15), line.at(c + x * line.L * .8, .75)
-            self.light("cove", "AREA", [p[0], 3.70, p[1]], 21, (1, .76, .50), [line.L * .28, .08], [q[0], 5.6, q[1]], 165)
+            self.light("cove", "AREA", [p[0], 3.70, p[1]], 9, (1, .78, .54), [line.L * .28, .08], [q[0], 5.6, q[1]], 165)
         # light upon the wall and the floor of the bay, whiter than the fires, from behind the arch
         p, q = polar(RC - .5, mid), line.at(c, 0)
-        self.light("wash", "AREA", [p[0], 4.55, p[1]], 40 if kind != "shell" else 60, (1, .87, .70), [2.6, .5], [q[0], 1.1, q[1]], 150, dark=True)
+        self.light("wash", "AREA", [p[0], 4.55, p[1]], 12 if kind != "shell" else 20, (1, .88, .74), [2.6, .5], [q[0], 1.1, q[1]], 150, dark=True)
         # half a bowl over the bay
         v = np.linspace(0, np.pi / 2, 7)[:, None]
         rr, h = RC + (r[None] - RC) * np.cos(v), 2.02 * np.sqrt(np.maximum(0, 1 - (2 * t - 1) ** 2))[None] * np.sin(v)
@@ -307,7 +307,11 @@ class House(Ring):
             a = self.pillar(k)
             p = polar(18.86, s * a)
             m = math.atan2(-p[0], p[1])
-            self.add("pot", turned(lower, 10, (p[0], 0, p[1]), size=.31, a0=m - rad(118), a1=m + rad(118)), "pillars", .6)
+            by = k in (1, 6)  # the walk passes these at arm's length: round, and their pots curved
+            self.add("pot", turned(cutdown(curve(q[5:-5], 3), .009) if by else lower, 32 if by else 13, (p[0], 0, p[1]), size=.31, a0=m - rad(118), a1=m + rad(118)), "pillars", .6)
+            if by:
+                for e in (q[:6], q[-6:]):
+                    self.add("pot", turned(e, 32, (p[0], 0, p[1]), size=.31, a0=m - rad(118), a1=m + rad(118)), "pillars", .6)
 
     # the wall towards the shaft: the shaft's own screens with the dusk behind them
 
@@ -446,7 +450,7 @@ class House(Ring):
             self.hang(c0, rr, R, float(vault(rr)) - 1.35, True, 62, (1, .92, .80))
         for rr in (13.7, 16.6, 19.5):  # away from the walls and without light along the lamp's own plane: no edge is cut on a wall
             c0 = polar(rr, z)
-            self.light("hall", "AREA", [c0[0], 3.60, c0[1]], 150, (.97, .98, 1.02), [2.0, 1.4], [c0[0], 6, c0[1]], 135)
+            self.light("hall", "AREA", [c0[0], 3.60, c0[1]], 85, (.97, .98, 1.02), [2.0, 1.4], [c0[0], 6, c0[1]], 135)
         # towards the shaft
         k = 45
         line = Line(polar(np.full(k, RI), np.linspace(-rad(11.2), rad(11.2), k) + z), polar(15, z))
