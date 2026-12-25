@@ -1,6 +1,6 @@
 # How the Gold Bell was made
 
-For whoever makes the next bell. Everything here was drawn and looked at; what is only a guess is called one. The code is in `scenes/rooms/gold`, above all `collar.py`. The pictures named here are in `scenes/rooms/gold/pictures`.
+For whoever makes the next bell. Everything here was drawn and looked at; what is only a guess is called one. The code is in `scenes/rooms/gold`, above all `collar.py`. The pictures named here are in `scenes/rooms/gold/pictures`; the finished room is in the ones that end in 29.
 
 ## 1. The idea that carried it
 
@@ -46,7 +46,7 @@ Colours are linear, for metals the reflection seen straight on.
 | sheet | .98, .765, .35 | .24 to .27 | Wall and dome, with hammer blows |
 | grains | 1.0, .775, .355 | .24 to .27 | Rows of grains |
 
-- Do not paint dirt, streaks or clouds on polished gold. The room in the mirror gives all the life it needs. Even weak stains read as tarnish from half a metre.
+- Do not paint dirt, streaks or clouds on polished gold. The room in the mirror gives all the life it needs. Even weak stains read as tarnish from half a metre; the rims of our pendants still show it.
 - Gold needs something dark to mirror. Without the dark hem, the dark floor and the evening sky it turns into yellow plastic.
 - A change of roughness on a wall lit from the side becomes a blotch. Keep it even and let the relief do the work.
 - Hammer blows of about 11 cm that tilt 4 degrees on average. Stronger blows look like crumpled foil.
@@ -68,14 +68,15 @@ Colours are linear, for metals the reflection seen straight on.
 | Work | Value |
 |---|---|
 | Watch, pale dial | .36 |
-| Flat gold plaque, leaning back | .50 |
+| Flat gold plaque, leaning back | .50, still too pale; try .3 |
 | Coins, flat and leaning back | .90 to .95 |
-| Boxes with enamel or stone, ring | 1.4 |
+| Boxes with enamel or stone | 1.4 |
+| Ring, its flat seal leaning back | 1.4, much too pale; try .5 |
 | Tall sceptre (opening 70 degrees) | 1.7 |
 | Chain on dark felt | 2.6 |
 | Badge of dark rounded gold | 3.0 |
 
-- A flat bright thing that leans back throws the lamp straight at the visitor: begin with .5. A dark or rounded one begins with 2.5.
+- A flat bright thing that leans back throws the lamp straight at the visitor: begin with .3 to .5. A dark or rounded one begins with 2.5.
 - The main work is lit from the side its visitors come from. A light from above only lights the table under it. Turn its face there too; ours looks to the middle between the two entrances.
 - The rule of the museum is 36 live lamps in a room. We use 32.
 
@@ -106,7 +107,7 @@ Times are from the history of 25 December and include waiting for the pictures.
 | Collars instead of posts, drawn once without a bake | 15:30 to 15:54 |
 | Taper, buds, cups, complete bake | to 16:53, one hour |
 | Real works on cups with measured sizes, own holders | 17:00 to 17:07 for the work, the bake to 17:59 |
-| Mending light and seats after near pictures, last bake | from 18:00 |
+| Mending light and seats after near pictures, last bake | 18:00 to 18:40 |
 
 A drawing without a bake takes 7 to 13 minutes, a complete run with bake 31 to 43 minutes.
 
@@ -120,6 +121,8 @@ The collars that carry the room took under half an hour from the idea to the fir
 6. **Faces, plan and room check.**
 7. **One bake,** then pictures from the door, before each group, behind a group, looking up, and the main work.
 8. Small faults go on a list. Only faults a visitor sees are worth another bake.
+
+Gold itself was not made in this order, and it shows in what is left: from the door the crown is small and not the brightest thing. The list of small faults stands in its `card.md`.
 
 ## 5. Before you show it
 

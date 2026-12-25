@@ -1,6 +1,6 @@
 # Card of the Gold Bell
 
-State on 25 December 2026. STATE The bake before the new design was `gold-38a9e2e.zip` in the release `metal-baked` (SHA-256 e635edf1b0c142f86f64dd368d4337fecfa62aa1c3e18d07606c0cbcb7156c34), its skins are `gold-38a9e2e-skins.zip` (1a1c366bb1a9b46d919d5b730801e5c6c17bf5097724630097f5dd2b9b448e24). The two belong together; `gold-4164279` is out of date.
+State on 25 December 2026. The bake is `gold-9a7034b.zip` in the release `metal-baked` (SHA-256 952e9bfa20017edaaa84e5932ac0794110de71e6e1bd7d25189b2252e031272c), its skins are `gold-9a7034b-skins.zip` (77ab20287fc259d59499e401bf2f75b6622750162151d9e5085775ddf044e541). The two belong together; every older bake of this room is out of date.
 
 | | |
 |---|---|
@@ -11,21 +11,23 @@ State on 25 December 2026. STATE The bake before the new design was `gold-38a9e2
 | Hue of the sheet in shade, near wall | 36.6 to 38.6 degrees, saturation .85 to .98 by place. Accepted: deep colour in the shade is what gold does when it mirrors itself |
 | Metal | F0 of the sheet .98/.765/.35, grains 1.0/.775/.355; roughness .24 to .27, a little more in the seams; facets tilted 4 degrees, from 2.4 to 5 |
 | Burnt white, round eighteen | door 0.26 %, look up 0.58 %, near wall 0.42 %, petals of the lotus none |
-| Triangles | near 118,330 of 120,000; middle step 76,970; far 24,693 |
-| Meshes | 22 near, one for each skin; nothing left to join before the bake |
-| Seen from the door | 61,535 triangles, 20 draws, 45 % of the triangles smaller than 4 points at 1080 lines |
-| Seen when looking up | 28,801 triangles, 12 draws |
-| Lights | 36 live beams and 25 lamps. 93 are drawn: 44 of them are baked and seen in the panoramas, 13 are only baked |
-| Weight | packed by the engine before the last bake: 20.9 MB before the door opens, 9.5 MB of finer steps after that |
-| Room check, round eighteen | holds, with light and two panoramas |
-| Without light of its own | 0.01 % of the surface (0.78 % in round fourteen) |
-| Joints | 55 T-joints, 144 needle faces under the floor, 96 pairs in one plane |
+| Triangles | near 119,798 of 120,000; middle step 102,152; far 22,038 |
+| Meshes | 29 near, one for each skin |
+| Seen from the door | 79,691 triangles, 27 draws |
+| Lights | 32 live beams of 36 allowed; 89 are drawn, 44 of them baked and seen in the panoramas, 13 only baked |
+| Weight | shapes 4.3 MB near, 3.8 MB middle, 1.0 MB far; skins 18.1 MB packed at full size |
+| Room check | holds, with light and two panoramas |
+| Trial of the trembling drops | good: .96 % of the picture changes when still, 4.75 % when stirred |
+| Without light of its own | 0.00 % of the surface |
+| Joints | 47 T-joints, 342 needle faces, 155 pairs in one plane |
 | Time on the Radeon | not timed yet |
-| Works | 3 real (stands 3, 5 and 9), 6 plain stand-ins of true size, stands 10 and 11 empty in the plan |
+| Works | eleven real works, seven of them with an enlargement; no stand-in, no empty cup |
 
-## The three real works
+The rows on hue, F0 and burnt white were measured on the wall in rounds fourteen and eighteen. Wall and dome have changed little since.
 
-Chain, coin and watch come from `gold-2.zip`. Chain and coin are right in colour, light and shadow (`chain-18`, `coin-18`). The dial of the watch has not been seen: our drawing tool shows its glass as a solid white disc, though the file has the dial with its numerals and a glass that lets 78 % through. The case of the watch is right.
+## The eleven works
+
+All come from `gold-3.zip`; credits stand in `sources.md`. Seven have an enlargement: solidus 13 times, both boxes 3, badge 4, watch 5, one coin of the four 12, ring 6. The holders for the watch and the four coins are built into the room, the two in the archive are not needed.
 
 ## What each round mended
 
@@ -57,6 +59,9 @@ Chain, coin and watch come from `gold-2.zip`. Chain and coin are right in colour
 24. Not drawn by itself.
 25. Baked as `gold-5c52674`: polished wires with one of grains, collars that taper, buds with petals over grains, larger enlargements. The polished wires were streaked like wood, the jewels in the niches angular from saving faces, the dial of the watch overlit, the small coin lost before the gold foot of its enlargement.
 26. Clean polished wire, round jewels, a dark foot behind the small originals, calmer light on watch and coin.
+27. Not drawn: replaced when the measured sizes of the works came.
+28. All eleven works (`gold-a63f09a`). The crown showed the door its unlit back, plaque and small coins burnt white, badge too dark, a box 16 mm in the air, stains on the rims, red still loud.
+29. The last bake: the crown faces the middle between the two entrances, a lamp value for each work, all works seated, deeper red.
 
 A test of flat patches showed that the tone curve takes only about 2 degrees of hue at the brightness of the shade; the sheet therefore keeps its measured gold. A white ball on stand 10, the red cloth, the skirt and the floor did not turn greenish under the new bands.
 
@@ -64,26 +69,30 @@ A test of flat patches showed that the tone curve takes only about 2 degrees of 
 
 ## What the engine must know
 
-- **New names against `gold-38a9e2e`.** Skins: `panel`, `openwork` (with holes), `velvet`, `lac`, `wire`, `braid`, `scroll`, `isle`. Parts: `panels`, `collar`, `shrine` (the pendants), `leaves`, `stems`, `calyx`, `isle`. `standb` and `standc` are no longer used.
+- **New names against `gold-38a9e2e`.** Skins: `panel`, `openwork` (with holes), `velvet`, `lac`, `wire`, `braid`, `scroll`, `isle`. Parts: `panels`, `collar`, `shrine` (the pendants), `leaves`, `stems`, `calyx`, `isle`.
 - **Two panoramas.** `cap-2` hangs near the wall at bearing 45 and belongs to the skins `hem`, `night`, `dome` and `panel`, turned to their own bearing. All else takes `cap-1`, which now stands between the dais and the groups at (12.01, 2.4, 35.99) and no longer in the middle, because the pavilion stands there.
 - **The floor is polished** (skin `floor` and `isle`, roughness about .09): it needs the engine's mirror of the room, not only the panorama.
 - **Stands and walk have moved.** `design/plan.json` of the same commit belongs to this bake.
 - **Two places for each small work.** `stands` in `room.json` gives `small` with `at` for the work in its true size and `large` with `at` and `scale` for the enlargement. The enlargement needs a label with its scale and is not counted as a work.
+- **The crown turns 202.5 degrees,** so that it faces the middle between the two entrances and its two lamps.
 - **Blocked:** the dais (radius 1.80 m) and the low part of the three collars.
-- **The live lamps** are the thirty in `beams`: groups, works, jewels and the outside of the hanging lamp. The rest is in the light picture.
+- **The live lamps** are the thirty-two in `beams`: groups, works, jewels and the outside of the hanging lamp. The rest is in the light picture.
 - **The drops:** `"drops": "tremble"` as before. **The moment** in the middle: `moment.ts`, described in the README, with its test.
 
-## Three weakest things
+## Small things left, not worth a bake
 
-1. From the door the pendants of the two near collars are seen partly from the edge; their open backs turn to the visitor only when walking on.
-2. Most cups are still empty: only the chain, the coin and the watch exist as files.
-3. The light picture has one point for 2.2 cm in the middle and 5.7 cm in the coarsest tenth; close shadows on the floor are soft.
+1. From the door the crown is small and not the brightest thing; near by it is clear.
+2. Plaque and the seal of the ring are still too pale. Their lamps are live: values of about .3 and .5 instead of .5 and 1.4 (see `LAMP` in `collar.py`) are a guess, not drawn.
+3. The dial of the watch is pale; its numerals are read only near by. The drawing tool shows the glass whiter than the file has it.
+4. The rims of the pendants still have some brown stains within a metre.
+5. The lapis of the box mirrors the evening sky, so it looks light blue instead of deep blue.
+6. From the door the pendants of the two near groups are seen from behind and partly from the edge.
+7. Close shadows on the floor are soft: one point of the light picture is 2.2 cm in the middle and 5.7 cm in the coarsest tenth.
 
 ## Waiting for others
 
-- The other works of the room (`gold-3`). A late work of the size in the plan needs no new bake.
 - The engine: mirror of the floor, the moment, the labels of the enlargements, the time on the small card.
 
 ## Pictures
 
-PICTURES
+Of the last bake: `entry-29` (from the door), `crown-29`, `worn-29`, `struck-29`, `pocket-29` (the three groups), `coins-29`, `badge-29`, `box-29`, `ring-29`. Of the bake before it, where nothing in view has changed but the red, the rims and lamps: `up-28`, `behind-28`. All others show earlier rounds.
