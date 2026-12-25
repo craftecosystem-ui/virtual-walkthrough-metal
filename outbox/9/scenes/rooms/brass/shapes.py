@@ -18,7 +18,7 @@ F, O, q, C = H.F, H.O, H.q, H.C
 SPHERES = [sphere.Sphere(C, k, **v) for k, v in sphere.SPHERES.items()]
 PLACES = {n: p for s in SPHERES for n, p in s.places().items()}
 FACE = {n: d for s in SPHERES for n, d in s.faces().items()}
-KEY = {2: 2.2, 5: .8, 6: 4.2, 7: 1.0, 8: 2.0, 9: 2.4, 10: 1.0, 11: 5.0}
+KEY = {2: 2.2, 5: .8, 6: 3.4, 7: 1.0, 8: 2.0, 9: 2.4, 10: 1.0, 11: 4.2}
 SIDE = {n: np.array([d[2], 0, -d[0]]) for n, d in FACE.items()}
 FLOWER = next(w for w in __import__("json").loads((__import__("form").DESIGN / "works.json").read_text(encoding="utf-8"))["works"] if w["id"] == "6e008199-flower")
 # where the true pieces stand on the shelf (to the visitor, to the side), and where their enlargements stand, how large, and how high above the shelf
@@ -173,7 +173,7 @@ def ball_and_ring():
     # the light of the hoop's own flames: small, so that every dish shows it as sparks
     for i in range(6):
         a = (i + .5) * TAU / 6
-        H.light("hoop", "POINT", (C[0] + 1.72 * math.sin(a), RING + .13, C[2] - 1.72 * math.cos(a)), 13, (1, .90, .74), size=.05)
+        H.light("hoop", "POINT", (C[0] + 1.72 * math.sin(a), RING + .13, C[2] - 1.72 * math.cos(a)), 17, (1, .90, .74), size=.05)
 
 
 def floors():
@@ -221,7 +221,7 @@ def path():
         H.strip("lines", "path", line, 1.16, .0015, .0015)
         for e in (-1, 1):
             H.strip("lines", "inlay", line + s * e * .61, .040, -.004, .0098)
-    for r, k in zip(np.arange(1.5, 10.6, .85), np.linspace(620, 360, 11)):
+    for r, k in zip(np.arange(1.5, 10.6, .85), np.linspace(980, 620, 11)):
         o = H.at(b - H.az, r, 6.6)
         H.light("path", "SPOT", o, k, (1, .91, .76), size=.12, to=o * [1, 0, 1], wide=16, blend=1.0, dark=True)
 
@@ -229,9 +229,9 @@ def path():
 def heart():
     """The globe in the middle has two lamps of its own, inside the great sphere, so that it is the brightest thing in the room."""
     aim = np.array([C[0], 1.44, C[2]])
-    for b, k in ((186, 52), (306, 24), (66, 40)):
+    for b, k in ((186, 62), (306, 28), (66, 46)):
         t = math.radians(b) - H.az
-        o = H.at(t, 1.25, 3.55)
+        o = H.at(t, .98, 3.62)
         H.light("work", "SPOT", o, k * float(np.linalg.norm(o - aim)) ** 2, (1, .94, .85), size=.12, to=aim, wide=23, blend=1.0)
     t = math.radians(156) - H.az
     o, aim = H.at(t, 7.4, 6.6), H.at(t, .6, 2.5)
@@ -247,7 +247,7 @@ def day():
     H.light("day", "SPOT", H.at(a, 4.2, 12.6), 1100, (1, .95, .86), size=.35, to=H.at(a, 0, 0), wide=46, blend=.8)
     for i in range(4):
         b = TAU * (i + .5) / 4
-        H.light("dome", "AREA", H.at(b, 3.4, 3.6), 42, (1, .93, .82), size=2.2, to=H.at(b, 8.6, 6.2), spread=150)
+        H.light("dome", "AREA", H.at(b, 3.4, 3.6), 66, (1, .92, .78), size=2.2, to=H.at(b, 8.6, 6.2), spread=150)
     for b, k in ((307.5, 15), (217.5, 15)):
         t = math.radians(b) - H.az
         o, aim = H.at(t, 7.6, 1.9), H.at(t, 10.2, 6.0)

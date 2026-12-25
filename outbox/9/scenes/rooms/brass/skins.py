@@ -226,7 +226,7 @@ def stone(t, n=2048, tile=4.8):
     look = lambda a, b, v: mix(mix(a, b, tone), v, .36 * vein * np.clip(.6 + .3 * mist, 0, 1)) * (1 + .10 * G[j, i, 0])[..., None] * (1 - .62 * joint)[..., None]
     s = slope(-.0022 * joint + .00025 * cloud + .00004 * grain, px, True)
     save(ME, "path", look(V(.092, .074, .044), V(.170, .138, .082), V(.200, .150, .075)), np.clip(.42 + .04 * cloud + .03 * mist, .32, .56) + .2 * joint, 0, s, (tile, tile), t)
-    save(ME, "floor", look(V(.013, .028, .019), V(.030, .056, .038), V(.052, .072, .042)), np.clip(.36 + .04 * cloud + .02 * mist, .28, .48) + .25 * joint, 0, s, (tile, tile), t)
+    save(ME, "floor", look(V(.013, .028, .019), V(.030, .056, .038), V(.052, .072, .042)), np.clip(.36 + .04 * cloud + .02 * mist, .28, .48) + .25 * joint, 0, s, (tile, tile), t, f0=.025)
 
 
 def write(text, size, w, h, x, y):
