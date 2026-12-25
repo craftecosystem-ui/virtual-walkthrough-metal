@@ -9,6 +9,7 @@ from parts import beam, half
 from ring import TAU, soften, unit
 
 SIDES, ROUND, BACK, DEEP = 9, 56, 24, 14  # corners of a tube, of a rim, of a bell from behind, of the throat
+FELT = 6.0  # light points: the shadow at the foot of a small work needs them
 GARLAND = .16  # metres of one figure of the garland
 
 
@@ -127,7 +128,7 @@ def horn(G, pts, k, long, r0=.028, r1=.062, dark=.27, joints=(.22, .48, .74), sh
     a = np.r_[[[float(np.interp(z0, zz, inn[:, 0])), z0]], inn[(zz > z0 + .01) & (zz < zd - .004)], [[d * .966, zd + .006]]]
     b = np.r_[[[d * .966, zd + .006]], inn[zz > zd + .004]]
     a = np.r_[[[1e-9, a[0, 1] + .004], [a[0, 0] * .97, a[0, 1] + .004]], a[1:-1] * [.97, 1], a[-1:]]
-    R.turned("v-dark", a, p0, deep, axis=ax, dens=.6, inside=True)
+    R.turned("v-deep", a, p0, deep, axis=ax, dens=.6, inside=True)
     if sing:
         R.turned("v-throat", b, p0, rim, axis=ax, dens=1.2, inside=True, wide=(k + d) / 2)
     else:  # an engraved band between two beads runs round inside the rim as well
@@ -161,7 +162,7 @@ def reed(G, h, low=.17, reach=.02, dish=.10, back=.30):
     R.swept(G.bright, P, side, [(-.030, 0), (-.022, -.012), (.022, -.012), (.030, 0), (0, .004), (-.030, 0)], dens=.4)
     top = end + ax * dish * .6
     R.turned(G.bright, soften([(1e-9, -.075), (.020, -.060, .01), (.026, -.040, .01), (dish * .96, -.012, .01), (dish, 0, .004), (dish - .008, .001)], .01, 2), top, 16, dens=.7)
-    R.turned("v-felt", [(dish - .007, .001), (1e-9, .001)], top, 16, dens=.6)
+    R.turned("v-felt", [(dish - .007, .001), (1e-9, .001)], top, 16, dens=FELT)
     return top
 
 
@@ -179,6 +180,9 @@ def lamp(G, h, to, value=1.0, up=.17, out=.44):
     R.turned("v-glow", [(.021, .010), (1e-9, .011)], e, 10, axis=d, dens=.2)
     w = np.linalg.norm(np.asarray(to) - e)
     beam(R, e + d * .02, to, value * 4.2 * w ** 2, (1, .92, .80), (.04, .04), 25)
+    s = np.cross([0, 1, 0], f)
+    q = np.asarray(to) + f * .95 + s * 1.15 + [0, .55, 0]
+    beam(R, q, to, value * .30 * 4.2 * 1.6 ** 2, (1, .86, .70), (.12, .12), 24)  # the second lamp, more than 35 degrees to the side
 
 
 def foot(G, r=.30):
@@ -187,7 +191,7 @@ def foot(G, r=.30):
     R.turned("v-garland", [(r * .60, .195), (r * .60, .275)], p, 20, dens=.9, wide=GARLAND * round(TAU * r * .6 / GARLAND) / TAU)
     for y in (.190, .280):
         R.turned(G.bright, half(r * .60, .010, 3), p + [0, y, 0], 20, dens=.4)
-    R.turned("v-dark", [(r * .60, .280), (1e-9, .262)], p, 20, dens=.3)
+    R.turned("v-deep", [(r * .60, .280), (1e-9, .262)], p, 20, dens=.3)
 
 
 def bundle(j, n, y1=.92, turn=1.9, r=.112):

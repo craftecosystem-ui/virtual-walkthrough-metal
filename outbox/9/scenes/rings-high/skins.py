@@ -357,16 +357,16 @@ def garland(me, name, table, wide=.16, high=.08):
     dots, _ = t.beat(.0026, 0, .00020)
     line, _ = t.beat(.03, 1, .00008)
     h = -.0009 * on + ground * (dots - .00022) + line + .0002 * leaves_
-    base, dark = V(.89, .74, .43), V(.10, .055, .028)
+    base, dark = V(.89, .74, .43), V(.22, .115, .045)  # hollows are warm: the engine has no light from metal to metal
     c = np.broadcast_to(base, (t.H, t.W, 3)) * (1 - .30 * ground)[..., None]
     save(me, name, t, mix(c, dark, on * .95), .22 + .33 * on + .20 * ground, 1 - .5 * on, h.astype(np.float32), table)
 
 
 def voice(q):
     me = "voice"
-    spun(me, "v-horn", q, (.89, .74, .43), .20, seed=51)
-    spun(me, "v-bell", q, (.70, .43, .27), .23, seed=52)
-    spun(me, "v-tube", q, (.70, .43, .27), .23, wide=.16, seed=53, blow=.018, deep=.00009, scars=70)
+    spun(me, "v-horn", q, (.89, .74, .43), .27, seed=51, blow=.028, deep=.00022)
+    spun(me, "v-bell", q, (.70, .43, .27), .30, seed=52, blow=.026, deep=.00024)
+    spun(me, "v-tube", q, (.70, .43, .27), .28, wide=.16, seed=53, blow=.018, deep=.00016, scars=70)
     even(me, "v-pale", q, (.83, .74, .54), .24)
     leaf(me, "v-leaf", q)
     even(me, "v-throat", q, (.80, .56, .30), .30)
@@ -389,6 +389,7 @@ def voice(q):
     plates(me, "v-floor", q)
     drawn(me, "v-pipe", q)
     flat(me, "v-dark", q, (.007, .006, .006), .72, 1)  # as a metal it has no pale sheen at a flat angle
+    flat(me, "v-deep", q, (.050, .026, .013), .62, 0)  # the throat: dark, but warm
     flat(me, "v-lit", q, (1.0, .78, .42), .30, 1, (.9, .55, .22))
     flat(me, "v-trough", q, (.9, .7, .5), .5, 0, (5.0, 2.7, 1.15))
     flat(me, "v-cool", q, (.5, .6, .8), .3, 0, (.75, 1.25, 2.3))
@@ -657,7 +658,7 @@ def body(q):
     flat(me, "b-glow", q, (.9, .8, .7), .4, 0, (22, 17, 11))
 
 
-NAMES = {"body": ["b-copper", "b-silver", "b-iron", "b-bell", "b-blue", "b-green", "b-lace", "b-rose", "b-grain", "b-seed", "b-pearl", "b-nacre", "b-gold", "b-brass", "b-bronze", "b-line", "b-stand", "b-top", "b-petals", "b-bossed", "b-floor", "b-mirror", "b-garnet", "b-crystal", "b-emerald", "b-lapis", "b-lit", "b-trough", "b-glow"], "sky": ["s-night", "s-dusk", "s-deep", "s-face", "s-milk", "s-star", "s-scale", "s-brass", "s-bronze", "s-lapis", "s-silver", "s-gold", "s-moons", "s-line", "s-floor", "s-petals", "s-trough", "s-bossed", "s-stand", "s-top", "s-lit", "s-glow", "s-cool", "s-sun"], "voice": ["v-horn", "v-bell", "v-tube", "v-pale", "v-leaf", "v-throat", "v-felt", "v-garland", "v-wall", "v-old", "v-gold", "v-bronze", "v-brass", "v-petals", "v-trough", "v-wave", "v-gong", "v-disc", "v-pipe", "v-dark", "v-vault", "v-floor", "v-line", "v-bossed", "v-stand", "v-top", "v-lit", "v-cool", "v-glow"]}
+NAMES = {"body": ["b-copper", "b-silver", "b-iron", "b-bell", "b-blue", "b-green", "b-lace", "b-rose", "b-grain", "b-seed", "b-pearl", "b-nacre", "b-gold", "b-brass", "b-bronze", "b-line", "b-stand", "b-top", "b-petals", "b-bossed", "b-floor", "b-mirror", "b-garnet", "b-crystal", "b-emerald", "b-lapis", "b-lit", "b-trough", "b-glow"], "sky": ["s-night", "s-dusk", "s-deep", "s-face", "s-milk", "s-star", "s-scale", "s-brass", "s-bronze", "s-lapis", "s-silver", "s-gold", "s-moons", "s-line", "s-floor", "s-petals", "s-trough", "s-bossed", "s-stand", "s-top", "s-lit", "s-glow", "s-cool", "s-sun"], "voice": ["v-horn", "v-bell", "v-tube", "v-pale", "v-leaf", "v-throat", "v-felt", "v-garland", "v-wall", "v-old", "v-gold", "v-bronze", "v-brass", "v-petals", "v-trough", "v-wave", "v-gong", "v-disc", "v-pipe", "v-dark", "v-deep", "v-vault", "v-floor", "v-line", "v-bossed", "v-stand", "v-top", "v-lit", "v-cool", "v-glow"]}
 
 
 def table(me):

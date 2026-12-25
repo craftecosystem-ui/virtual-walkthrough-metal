@@ -95,12 +95,41 @@ def inside_wall(R):
         R.swept("v-bronze", path, np.repeat(t[None], 4, 0), soften([(-.11, -.02), (-.11, .045, .012), (-.055, .055, .01), (-.045, .10, .02), (0, .125, .03), (.045, .10, .02), (.055, .055, .01), (.11, .045, .012), (.11, -.02)], .02)[::-1], up=IN_N(c), dens=.7)
 
 
+def beaten(R, p, n, k, face, blow=.33, deep=.011):
+    """The face of the gong with its broad dents in true shape: rings of shallow bowls about the boss. The skin adds the smaller blows."""
+    q = np.asarray(face, float)[::-1]
+    rng = np.random.default_rng(23)
+    c = []
+    for i, r in enumerate(np.arange(.72, k * .95, blow * .86)):
+        m = round(TAU * r / blow)
+        g = (np.arange(m) + .5 * (i % 2) + rng.uniform(-.10, .10, m)) * TAU / m
+        c.append(np.stack([np.sin(g), np.cos(g)], 1) * r)
+    c = np.concatenate(c)
+
+    def high(x, y):
+        r = np.hypot(x, y)
+        d = np.sort(np.hypot(x[..., None] - c[:, 0], y[..., None] - c[:, 1]), -1)[..., 0]
+        return np.interp(r, q[:, 0], q[:, 1]) + deep * (np.minimum(d / (blow * .55), 1.15) ** 2 - .5) * smooth(k * .26, k * .33, r) * smooth(k * .955, k * .90, r)
+
+    t = unit(np.cross([0, 1, 0], n))
+    u = np.array([0, 1, 0]) - n * n[1]
+    r = np.r_[q[q[:, 0] < .62, 0], np.arange(.66, k * .94, .088), k * .95, k * .965]
+    g = np.linspace(0, TAU, 129)
+    x, y = r[:, None] * np.sin(g), r[:, None] * np.cos(g)
+    e = .004
+    dx, dy = (high(x + e, y) - high(x - e, y)) / 2 / e, (high(x, y + e) - high(x, y - e)) / 2 / e
+    b = np.cross(u, n)  # the same turn as R.turned: up first, then across
+    P = p + x[..., None] * b + y[..., None] * u + high(x, y)[..., None] * n
+    N = n - dx[..., None] * b - dy[..., None] * u
+    R.add("v-disc", P, N, np.stack([x, y], -1), look=n, dens=1.6)
+
+
 def gong(R, c):
     n = OUT_N(c)
     p = pt(outer(c), c, Y + GONG_Y) + n * .82
     k = GONG_R
     face = [(k * .965, .030), (k * .90, .012), (k * .66, .052), (k * .60, .030), (k * .36, .075), (k * .30, .060), (k * .245, .100), (k * .19, .205), (k * .10, .262), (.004, .275)]
-    R.turned("v-disc", soften(face, .04, 2), p, 64, axis=n, dens=1.6, flat=True)
+    beaten(R, p, n, k, soften(face, .04, 2))
     R.turned("v-gong", soften([(k - .02, -.28), (k + .02, -.08, .04), (k, .0, .03), (k * .965, .030)], .02, 2), p, 64, axis=n, dens=1.2)
     for v, w, z in ((.945, .050, .024), (.63, .042, .041), (.33, .036, .067)):  # rings beaten up from behind and polished
         R.turned("v-horn", [(k * v + w * math.cos(g), z - .010 + w * .8 * math.sin(g)) for g in np.linspace(0, np.pi, 4)], p, 64, axis=n, dens=.6)
@@ -322,9 +351,9 @@ def fill(R, G, plan, side, i):
         f = unit(h["ax"] * [1, 0, 1])
         R.stands[f"voice-{side}-{no}"] = {"top": round(float(top[1]) - Y, 3)}
         if times > 1:  # the larger one behind, the true one before it
-            R.turned("v-felt", [(.075, 0), (.075, .035), (1e-9, .036)], top - f * .035, 20, dens=.4)
+            R.turned("v-felt", [(.075, 0), (.075, .035), (1e-9, .036)], top - f * .035, 20, dens=H.FELT)
             put(R, side, no, top - f * .035 + [0, .036, 0], f, times)
-            R.turned("v-felt", [(.030, .001), (.030, .012), (1e-9, .013)], top + f * .085, 14, dens=.4)
+            R.turned("v-felt", [(.030, .001), (.030, .012), (1e-9, .013)], top + f * .085, 14, dens=H.FELT)
             put(R, side, no, top + f * .085 + [0, .013, 0], f)
         else:
             put(R, side, no, top + [0, .001, 0], f)
@@ -504,7 +533,7 @@ SHOTS = {
     "hall": (pt(13.0, 0, Y + 1.62), pt(24, 4, Y + 3.0), 84),
 }
 
-CAPTURES = [{"file": f"cap-{i + 1}.npy", "at": [round(float(v), 2) for v in p]} for i, p in enumerate((pt(18.6, 59, Y + 2.2), pt(18.6, 121, Y + 2.2), pt(18.6, 301, Y + 2.2), pt(18.6, 239, Y + 2.2), pt(18.2, 0, Y + 2.4), pt(18.2, 180, Y + 2.4)))]
+CAPTURES = [{"file": f"cap-{i + 1}.npy", "at": [round(float(v), 2) for v in p]} for i, p in enumerate((pt(18.6, 38, Y + 1.9), pt(18.4, 88, Y + 1.9), pt(18.6, 140, Y + 1.9), pt(18.6, 322, Y + 1.9), pt(18.4, 272, Y + 1.9), pt(18.6, 220, Y + 1.9), pt(18.2, 0, Y + 2.2), pt(18.2, 180, Y + 2.2)))]  # before the sheaves, at the height of the mouths
 
 
 def wave(R, mesh, got):
@@ -531,7 +560,9 @@ def wave(R, mesh, got):
 
 
 def export():
-    room().export(skins.table("voice"), more=wave, covers=["voice-hall-north", "voice-hall-south", "voice-east", "voice-west"], captures=CAPTURES, hull=HULL,
+    R = room()
+    shades = [{"at": r3(l["at"]), "radius": round(l["size"] / .27, 3)} for l in R.lamps if l["kind"] == "lamp"]  # globes under a shade, for whoever packs the panoramas
+    R.export(skins.table("voice"), more=wave, covers=["voice-hall-north", "voice-hall-south", "voice-east", "voice-west"], captures=CAPTURES, shades=shades, hull=HULL,
                   shots=[dict(name=k, eye=r3(e), at=r3(a), fov=f) for k, (e, a, f) in SHOTS.items()])
 
 
