@@ -204,7 +204,7 @@ def floor(t, n=2048, tile=4.8):
     s = slope(z, px, True)
     s[..., 0] += G[j, i, 1] * .0018
     s[..., 1] += G[j, i, 2] * .0018
-    save(ME, "floor", c, np.clip(.340 - .07 * walk + .025 * cloud + .015 * mist, .20, .55) + .35 * joint, 1, s, (tile, tile), t)
+    save(ME, "floor", c, np.clip(.400 - .08 * walk + .025 * cloud + .015 * mist, .26, .60) + .35 * joint, 1, s, (tile, tile), t)
 
 
 def body(p, z, px, cloud, mist, dirt):
@@ -239,7 +239,7 @@ def tiles(t):
     save(ME, "hold", *body(.10 + .04 * cloud, .00012 * cloud, px, cloud, mist, .78 + .06 * cloud), (S, S), t)
     # sawn through and left so: coarse lines across, yellower than the wall but not polished
     saw = np.sin(TAU * Y / .024 + .9 * cloud) + .6 * np.sin(TAU * Y / .0080 + 2 * cloud)
-    save(ME, "cut", *body(.34 + .06 * saw + .08 * cloud, .00070 * saw, px, cloud, mist, .05), (S, S), t)
+    save(ME, "cut", *body(.20 + .06 * saw + .06 * cloud, .00070 * saw, px, cloud, mist, .32), (S, S), t)
     n, S = 512, .6
     px = S / n
     cloud, mist = wrap(n, S, .6, .08, 1.4, 31), wrap(n, S, .1, .006, .8, 32)

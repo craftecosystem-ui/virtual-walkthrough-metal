@@ -49,7 +49,8 @@
    "high": 1.62,
    "az": 92,
    "pitch": 9,
-   "fov": 80
+   "fov": 80,
+   "samples": 48
   },
   {
    "name": "work",
