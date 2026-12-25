@@ -375,13 +375,17 @@ def betel(at):
     """A betel box of a hand's length, its lid laid open against it, two small cups beside: ours, plainly made."""
     x, y, z = at
     out = []
-    for q in ([(0, 0), (.088, 0), (.096, .008), (.096, .062), (.101, .066), (.096, .070), (.088, .066), (.086, .010), (0, .008)],):
+    a = np.linspace(0, TAU, 49)
+    n = np.stack([np.cos(a), 0 * a, -np.sin(a)], 1)
+    side = np.stack([np.asarray(at) + .096 * n + [0, h, 0] for h in (.004, .096)])
+    out.append(("box", grid(side, np.stack([n, n]), np.stack([np.stack([a / TAU * .604, 0 * a + h], 1) for h in (.004, .096)]))))
+    for q in ([(0, 0), (.088, 0), (.096, .004)], [(.096, .096), (.101, .099), (.100, .103), (.096, .105), (.088, .101), (.086, .042), (0, .040)]):
         out += [("cast", m) for m in spun(np.array(q), at, Z, 32)]
     t = unit(np.array([-.88, .50, 0]))
     out += [("cast", m) for m in spun(np.array([(.100, -.014), (.103, 0), (.098, .010), (.060, .026), (.016, .032), (.012, .044), (0, .052)]), (x - .118, y + .098, z), t, 32)]
     out += [("cast", m) for m in spun(np.array([(.0, .024), (.060, .017), (.098, .006), (.100, -.014)])[::-1], (x - .118, y + .098, z), t, 32)]
     for a in (.5, 2.6, 4.7):  # the little boxes inside
-        c = (x + .046 * math.cos(a), y + .010, z + .046 * math.sin(a))
+        c = (x + .046 * math.cos(a), y + .042, z + .046 * math.sin(a))
         out += [("cast", m) for m in spun(np.array([(.034, 0), (.036, .034), (.030, .046), (.008, .050), (.009, .055), (.006, .059), (0, .060)]), c, Z, 20)]
     for dx, dz in ((.175, .02), (.225, .09)):
         out += [("cast", m) for m in spun(np.array([(0, 0), (.022, 0), (.024, .006), (.034, .030), (.037, .058), (.040, .062), (.035, .060), (.031, .030), (0, .010)]), (x + dx, y, z + dz), Z, 20)]

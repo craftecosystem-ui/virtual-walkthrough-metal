@@ -282,6 +282,32 @@ def house_elephant(name):
 
 
 @skin("house")
+def house_box(name):
+    """The side of the betel box, chased: a row of petals between two rows of beads, a scroll above; brown in the lines."""
+    w, h = .604, .100
+    C = cloth(w, h, .0005, 37)
+    X, Y = plane(C)
+    H = np.zeros(X.shape)
+    line = lambda d, r=.0006: np.exp(-(d / r) ** 2)
+    n = 24
+    u = (X / w * n % 1 - .5) * w / n
+    for y in (.010, .058):
+        b = (X / w * 120 % 1 - .5) * w / 120
+        H += .0009 * np.sqrt(np.clip(1 - (b ** 2 + (Y - y) ** 2) / .0022 ** 2, 0, 1)) - .0005 * (line(Y - y - .0042) + line(Y - y + .0042))
+    k = np.clip((Y - .016) / .036, 0, 1)
+    wide = .0115 * np.sqrt(np.clip(np.sin(np.pi * k ** .75), 0, 1))
+    leaf_ = (Y > .016) & (Y < .052)
+    H += leaf_ * (.0008 * smooth(0, .003, wide - np.abs(u)) - .0006 * line(u, .0007) * (k < .8) - .0006 * line(wide * .62 - np.abs(u)))
+    H -= .0006 * line(Y - .078 - .007 * np.sin(X / w * 16 * TAU), .0008) * ((Y > .066) & (Y < .092))
+    a, b = (X / w * 16 % 1 - .5) * w / 16, Y - .078
+    H += .0007 * np.exp(-((np.hypot(np.abs(a) - w / 64, b) - .0032) / .0011) ** 2) * ((Y > .066) & (Y < .092))
+    big = C.read("stain", .30, (0, 1), (.4, .7))
+    H = gaussian_filter(H, .7, mode="wrap").astype(np.float32)
+    rub = ramp(H - C.blur(H, .003), .00005, .0004) * .7 + .3 * ramp(big[..., 1], .5, .8)
+    keep(name, chased(C, H, .20 * ramp(big[..., 0], .5, .85), rub), (w, h))
+
+
+@skin("house")
 def house_link(name):
     """A link of the chain, once round: forged from bar, its joint brazed, worn bright where the next link hangs, dull between."""
     w, h = .088, .42
