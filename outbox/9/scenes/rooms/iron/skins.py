@@ -94,9 +94,9 @@ def stamp(items, h, w, at, per):
         q = np.hypot(X, Z) / (R * (1 + .05 * np.sin(2 * g + r["turn"]) + .03 * np.sin(5 * g + r["turn"] * 3)))
         b = np.s_[y0:y1, x0:x1]
         if not hole:
-            d = R * .56 * np.sqrt(np.maximum(0, 1 - np.clip(q, 0, 1) ** 2.3)) + R * (r["lean"][0] * X + r["lean"][1] * Z) / R * (q < 1) * .5
+            d = R * .36 * np.sqrt(np.maximum(0, 1 - np.clip(q, 0, 1) ** 2.3)) + R * (r["lean"][0] * X + r["lean"][1] * Z) / R * (q < 1) * .5
             dome[b] = np.maximum(dome[b], d)
-            worn[b] = np.maximum(worn[b], smooth(.92, .30, q) * (.35 + .55 * ((r["turn"] * 5) % 1)))
+            worn[b] = np.maximum(worn[b], smooth(.62, .10, np.hypot(X / R - .22 * math.cos(r["turn"]), Z / R - .22 * math.sin(r["turn"]))) * (.18 + .42 * ((r["turn"] * 5) % 1)))
         ring[b] = np.maximum(ring[b], smooth(1.75, 1.05, q) * (q > (.2 if hole else .96)))
         n = 1 if hole else .35
         run = np.exp(-(X / (R * .42)) ** 2) * smooth(-(.52 if hole else .09), -.02, Z) * (Z < 0) * (((r["turn"] * 11) % 1) * .8 + .2) * n
@@ -178,7 +178,7 @@ def wall(t, z, only=(0, 1, 2)):
             y = float(F.y_of_s(r["s"]))
             return r["f"] * w, float(F.q(y)) * F.ref / px, F.ref / float(F.r(y)) / px
 
-        items = [r for r in Y.rows(F) if r["k"] == k and (r["c"] >= 2 or r.get("up"))]
+        items = [r for r in Y.rows(F) if r["k"] == k and (r["c"] >= 1 or r.get("up"))]
         paint(f"wall{k}", w, h, px, 0, 0, 100 + 20 * k, where, stamp(items, h, w, at, None), (wide_, h * px), t)
 
 
@@ -415,6 +415,21 @@ def fires(t, z):
     flat(ME, "standin", (.20, .19, .18), t, metal=1, rough=.4)
 
 
+def rivet(t, z):
+    """Eight cold heads: dark scale, a few flat blows, and one spot worn bare, never in the middle."""
+    n, px = 128, .1 / 128
+    x, y = np.meshgrid((np.arange(8 * n) % n + .5) / n - .5, (np.arange(n) + .5) / n - .5)
+    k = np.arange(8 * n) // n
+    r = Y.rng(91).random((8, 4))[k]
+    a, b = noise(n, 8 * n, px, .05, .008, 1.4, 701), noise(n, 8 * n, px, .010, .0015, 1.0, 702)
+    g = r[:, 0] * TAU
+    spot = smooth(.26, .05, np.hypot(x - .13 * np.cos(g), y - .13 * np.sin(g)) + .035 * a) * (.25 + .60 * r[:, 1])
+    ring = smooth(.30, .44, np.hypot(x, y))
+    c = mix(SCALE * .95, GREY * .85, np.clip(.4 + .22 * a + .12 * b, 0, 1))
+    c = mix(mix(c, IRON * 1.05, spot * .75), SOOT, ring * .45)
+    save(ME, "rivet", c, .50 - .14 * spot + .03 * b + .10 * ring, np.clip(.62 + .33 * spot, 0, 1), slope(.0005 * a * (1 - ring) + .00002 * b, px), (.8, .1), t)
+
+
 def fence(t, z):
     w, h, px = 512, 1024, .4 / 512
     A = Area(w, h, px)
@@ -443,7 +458,7 @@ def everything(z=1, *what):
     if what:
         from paint import table
         t = table(ME)
-    for f in what or ("sheets", "layers", "floor", "fires", "fence", "seam", "hem", "cap", "wall"):
+    for f in what or ("sheets", "layers", "floor", "fires", "rivet", "fence", "seam", "hem", "cap", "wall"):
         a = time.time()
         globals()[f](t, z)
         print(f, round(time.time() - a, 1), "s", flush=True)

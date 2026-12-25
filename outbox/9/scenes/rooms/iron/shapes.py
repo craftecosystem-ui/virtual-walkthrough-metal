@@ -147,7 +147,7 @@ def straps():
 
 
 def head(p, n, r, turn, lean, skin, cell=0, big=1.0, name="heads"):
-    """A rivet head struck by hand: seven sides, never quite round, never quite straight."""
+    """A rivet head struck flat by hand: seven sides, never quite round, never quite straight; only a hot one still stands high."""
     z = unit(np.asarray(n, float))
     x = unit(np.cross([0, 1, 0], z) if abs(z[1]) < .95 else np.cross([1, 0, 0], z))
     y = np.cross(z, x)
@@ -155,9 +155,9 @@ def head(p, n, r, turn, lean, skin, cell=0, big=1.0, name="heads"):
     m = 7
     a = turn + np.arange(m) * TAU / m
     j = 1 + Y.rng(71, heads["n"]).uniform(-.07, .07, m)
-    R, Z, tilt = (1, .84, .44), (-.10, .40, .60), (.95, .72, .30)
+    R, Z, tilt = ((1, .84, .44), (-.10, .40, .60), (.95, .72, .30)) if skin.startswith("hot") else ((1.10, .86, .46), (-.10, .24, .37), (.93, .55, .20))
     way = np.array((1.38, .90, .45)) * (.80 if skin.startswith("hot") else 1)
-    V = [p + r * z * .64]
+    V = [p + r * z * (.64 if skin.startswith("hot") else .39)]
     N = [z]
     T = [(0, 0)]
     for rr, zz, tt, ww in zip(R, Z, tilt, way):
@@ -175,7 +175,7 @@ def head(p, n, r, turn, lean, skin, cell=0, big=1.0, name="heads"):
     k = heads["n"]
     heads["n"] += 1
     L = T + [CELL * (k % 40 + .5), CELL * (k // 40 + .5)]
-    where = [cell * .10 + .05, .05] if skin.startswith("hot") else [.13 * (k % 9) + .08, .11 * (k % 11) + .08]
+    where = [cell * .10 + .05, .05] if skin.startswith("hot") else [.10 * (k % 8) + .05, .05]
     q.add(name, skin, np.array(V), np.array(N), T + where, np.array(I), L=L, chart="heads")
 
 
@@ -223,7 +223,7 @@ def rivets():
             spout(P, N, unit(spot - P), .028 + .011 * v[0], .145, 1.6, dim=int(np.searchsorted((.22, .55, .82), v[1])))
             n[0] += 1
         elif c <= 1 and not r.get("up"):
-            head(P, N, r["r"], r["turn"], r["lean"], "worn" if (r["turn"] * 7) % 1 < .30 else "scale")
+            head(P, N, r["r"], r["turn"], r["lean"], "rivet")
             n[1] += 1
     for r in Y.seam(F):
         s = r["s"]
@@ -235,7 +235,7 @@ def rivets():
             v = Y.rng(48, n[2]).random(2)
             spout(P, N, N, .030 + .007 * v[0], .022, 1.55, 8, True, dim=int(np.searchsorted((.22, .55, .82), v[1])))
         elif w == "black":
-            head(P, N, r["r"], r["turn"], r["lean"], "scale" if r["g"] != Y.HOT else "worn", big=1.2)
+            head(P, N, r["r"], r["turn"], r["lean"], "rivet", big=1.2)
         else:
             i = Y.STATE.index(w)
             head(P, N, r["r"] * 1.08, r["turn"], r["lean"], "hotgold" if i < 2 else "hotred", i if i < 2 else i - 2, big=1.2)
@@ -261,7 +261,7 @@ def crown():
         b = (i + .5) * TAU / 28
         rr = 2.45 / (abs(math.cos(b)) + abs(math.sin(b))) ** .70 * .90
         P, N = on(b, float(np.interp(rr / float(F.factor(b)), F.Rr[::-1], F.S[::-1])), .163)
-        head(P, N, .034, i * 1.7, (.03, -.04), "worn")
+        head(P, N, .034, i * 1.7, (.03, -.04), "rivet")
     y = F.lip + F.high
     turned(q, "boss", "scale", curve([(0, y - .52), (.10, y - .51), (.20, y - .46), (.26, y - .38), (.42, y - .31), (.62, y - .24), (.70, y - .12)], 5), C, 40, lobes=0)
     torus(q, "chain", "worn", C, .01, .01, y - .5, 6, 4)
@@ -359,7 +359,7 @@ def floors():
     top(q, "spot", "spot", .452, .011, p, square(8), H.az, 48)
     for i in range(4):
         b = math.radians(45 + 90 * i) + H.az
-        head(p + np.array([.50 * math.sin(b), .010, -.50 * math.cos(b)]), (0, 1, 0), .016, i, (0, 0), "scale")
+        head(p + np.array([.50 * math.sin(b), .010, -.50 * math.cos(b)]), (0, 1, 0), .016, i, (0, 0), "rivet")
     for r, y0, y1 in ((1.16, .0, .15), (.98, .15, .30)):
         loft(q, "dais", "layers", [(r, y0), (r, y1 - .075)], C, square(6), H.az, 96, scale=r)
         loft(q, "dais", "layers", [(r - .012, y1 - .075), (r - .012, y1 - .010), (r - .022, y1)], C, square(6), H.az, 96, scale=r)
@@ -367,7 +367,7 @@ def floors():
         for i in range(20):
             b = i * TAU / 20
             rr = (r - .085) * float(square(6)(np.array(b)))
-            head(np.array([C[0] + rr * math.sin(b + H.az), y1, C[2] - rr * math.cos(b + H.az)]), (0, 1, 0), .018, i * 2.1, (.05, .02), "worn")
+            head(np.array([C[0] + rr * math.sin(b + H.az), y1, C[2] - rr * math.cos(b + H.az)]), (0, 1, 0), .018, i * 2.1, (.05, .02), "rivet")
     e = np.array([math.cos(H.az), math.sin(H.az)]) * .84
     c = np.array([C[0], C[2]])
     box(q, "dais", "scale", c - e, c + e, .44, .16, .30, .010)
@@ -407,7 +407,7 @@ def pedestal(x, z, R, h, form, to, seed):
         for i in range(7):
             k = (i + .6) / 7.2
             p = np.array([np.interp(k, v, base[:, j]) for j in range(3)]) + front * .013 + side * w * (.42 if i % 2 else -.42)
-            head(p, front, .013, i * 1.3, r.uniform(-.1, .1, 2), "worn")
+            head(p, front, .013, i * 1.3, r.uniform(-.1, .1, 2), "rivet")
     elif form == 1:
         n = max(5, int(round((h - .09) / .125)))
         y = .038
@@ -532,6 +532,7 @@ def build():
     straps()
     rivets()
     crown()
+    H.crown = lambda: None
     H.lip("scale", "worn")
     clapper()
     floors()
@@ -540,7 +541,8 @@ def build():
     rail(q, F, O, F.floor_r - .20, "fence", "worn", "bar", 1.32, posts=soft([(.055, 0), (.055, .02), (.034, .035), (.030, .48), (.036, .50), (.030, .52), (.030, .97), (.040, 1.0)], .006), cap=curve([(.040, 1.0), (.052, 1.03), (.050, 1.07), (.028, 1.10), (0, 1.11)], 3), posts_n=8)
     spots = works(F, tops)
     standins([w for w in spots if w["spot"] == 1])
-    near = [("hem", .005), ("wall", .006), ("cap", .012), ("lap", .004), ("strap", .004), ("patch", .01), ("boss", .004), ("chain", .003), ("basket", .003), ("core", .004), ("collar", .003), ("clapper", .003), ("floor", .002), ("hearth", .004), ("cold", .004), ("grate", .002), ("dais", .002), ("spot", .001), ("stands", .0016), ("making", .0005), ("arms", .0016), ("brackets", .0016), ("rail", .002), ("lip", .003), ("outer", .02), ("edge", .01)]
+    near = [("hem", .005), ("wall", .006), ("cap", .012), ("lap", .004), ("strap", .004), ("patch", .01), ("lid", .002), ("boss", .004), ("chain", .003), ("basket", .003), ("core", .004), ("collar", .003), ("clapper", .003), ("floor", .002), ("hearth", .004), ("cold", .004), ("grate", .002), ("dais", .002), ("spot", .001), ("stands", .0016), ("making", .0005), ("arms", .0016), ("brackets", .0016), ("rail", .002), ("lip", .003), ("outer", .02), ("edge", .01)]
     far = [("hem", .05), ("wall", .05), ("cap", .06), ("strap", .05), ("patch", .06), ("lap", .05), ("outer", .03), ("basket", .012), ("core", .03), ("clapper", .03), ("chain", .02), ("collar", .02), ("rail", .008), ("stands", .012), ("dais", .01), ("lip", .01), ("edge", .03)]
+    middle = [("hem", .015), ("wall", .015), ("cap", .02), ("lap", .012), ("strap", .010), ("patch", .02), ("boss", .010), ("chain", .008), ("basket", .006), ("core", .010), ("collar", .008), ("clapper", .008), ("lid", .02), ("floor", .002), ("hearth", .004), ("cold", .004), ("grate", .006), ("dais", .005), ("spot", .004), ("stands", .005), ("making", .003), ("arms", .004), ("brackets", .004), ("rail", .004), ("lip", .008), ("outer", .02), ("edge", .02)]
     dense = [("floor", 40), ("stands", 40), ("making", 60), ("dais", 40), ("spot", 40), ("rail-panel", 18), ("rail", 18), ("lip", 18), ("hem", 24), ("wall", 21), ("cap", 16), ("lap", 21), ("strap", 21), ("heads", 40), ("holes", 40), ("patch", 14), ("basket", 14), ("core", 10), ("chain", 8), ("arms", 24), ("brackets", 24), ("outer", 7), ("edge", 10), ("hearth", 16), ("cold", 12), ("grate", 14)]
-    H.finish(spots, dict(lantern=LAMP, tops=tops), near, far, dense, skip=("heads", "holes", "arms", "brackets", "making", "grate", "hearthkerb", "coldkerb", "cold", "spot", "boss"), export=True)
+    H.finish(spots, dict(lantern=LAMP, tops=tops), near, far, dense, skip=("heads", "holes", "arms", "brackets", "making", "grate", "hearthkerb", "coldkerb", "cold", "spot", "boss"), export=True, middle=middle)
