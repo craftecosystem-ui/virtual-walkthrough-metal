@@ -25,21 +25,21 @@
  "totals": {
   "far": {
    "works": 120,
-   "triangles": 374131,
-   "bytes": 24190840,
-   "pictureMemoryMB": 360
+   "triangles": 396119,
+   "bytes": 24454820,
+   "pictureMemoryMB": 359.7
   },
   "near": {
    "works": 120,
-   "triangles": 4298529,
-   "bytes": 262626692,
-   "pictureMemoryMB": 5730
+   "triangles": 4427557,
+   "bytes": 264801988,
+   "pictureMemoryMB": 5724.7
   },
   "full": {
    "works": 120,
-   "triangles": 32477112,
-   "bytes": 973473656,
-   "pictureMemoryMB": 20628
+   "triangles": 33017481,
+   "bytes": 981761032,
+   "pictureMemoryMB": 20521.3
   }
  },
  "works": [
@@ -140,90 +140,80 @@
    }
   },
   {
-   "id": "b6b1ea06",
-   "model": "b6b1ea06d0094796bb5d93c1503257c8",
-   "title": "Copper coin of Kanishka I",
-   "titleAsGiven": "Copper Tetradrachm of Kanishka I",
+   "id": "eed91621",
+   "model": "eed91621eaa84cca8d639a53bb9ddd9a",
+   "title": "Axe blade, type Kaka",
+   "titleAsGiven": "011 Beilklinge, Typ Kaka / Axe blade, type Kaka",
    "room": "copper",
    "spot": 3,
    "where": "around",
-   "height": 0.0257,
-   "width": 0.0269,
-   "depth": 0.0052,
-   "sizeAsStated": "25.7 mm, 16.6 g",
-   "sizeFrom": "the file must be scaled to the size in the text",
+   "height": 0.1028,
+   "width": 0.041,
+   "depth": 0.0158,
+   "sizeAsStated": "10.4 x 3.8 x 1.6 cm",
+   "sizeFrom": "the file's own scale, checked: length 10.4 cm, thickness 1.6 cm",
    "sacred": false,
    "weapon": false,
-   "rest": "needs a holder",
+   "rest": "needs a holder to stand upright, not on its cutting edge; it can also lie on its broad side",
    "below": 0,
-   "licence": "CC BY 4.0",
-   "licenceLink": "http://creativecommons.org/licenses/by/4.0/",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
    "licenceRead": "on the model's own record",
-   "author": "Frank McMains",
-   "holder": "private collection",
-   "number": "KBT2501",
-   "link": "https://sketchfab.com/3d-models/b6b1ea06d0094796bb5d93c1503257c8",
+   "author": "LWL-Archaeologie",
+   "holder": "Zentrales Fundarchiv der LWL-Archäologie für Westfalen, Münster",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/eed91621eaa84cca8d639a53bb9ddd9a",
    "record": null,
-   "date": "127 to 150 CE",
-   "place": "Kushan Empire",
-   "material": "copper",
-   "unknown": [],
-   "note": null,
+   "date": "about 4100–3900 BCE; Late Neolithic, Michelsberg culture",
+   "place": "Iserlohn, Märkischer Kreis (Germany)",
+   "material": "copper with a little arsenic",
+   "unknown": [
+    "number"
+   ],
+   "note": "the file is 4.1 cm wide, the page says 3.8 cm; length and thickness agree within 1.5 %, so the scale is right and the model is not stretched",
    "faults": null,
-   "mark": 5,
-   "source": "models/sketchfab/b6b1ea06d0094796bb5d93c1503257c8.gltf.zip",
+   "mark": null,
+   "source": "models/sketchfab/eed91621eaa84cca8d639a53bb9ddd9a.gltf.zip",
    "onDisk": true,
-   "sourceTriangles": 100000,
+   "sourceTriangles": 499978,
    "files": {
     "far": {
-     "file": "web/pieces/b6b1ea06.far.glb",
-     "triangles": 2400,
-     "bytes": 143004,
-     "pictureMemoryMB": 3,
+     "file": "web/pieces/eed91621.far.glb",
+     "triangles": 10188,
+     "bytes": 244548,
+     "pictureMemoryMB": 2.7,
      "pictures": {
       "colour": [
        "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
       ],
       "relief": [
        "512x512"
       ]
      },
-     "movedMm": 0.07
+     "movedMm": null
     },
     "near": {
-     "file": "web/pieces/b6b1ea06.glb",
-     "triangles": 34000,
-     "bytes": 2063652,
-     "pictureMemoryMB": 48,
+     "file": "web/pieces/eed91621.glb",
+     "triangles": 61538,
+     "bytes": 2776344,
+     "pictureMemoryMB": 42.7,
      "pictures": {
       "colour": [
        "2048x2048"
-      ],
-      "shade, roughness, metalness": [
-       "1024x1024"
       ],
       "relief": [
        "2048x2048"
       ]
      },
-     "movedMm": 0.01
+     "movedMm": null
     },
     "full": {
-     "file": "web/pieces/b6b1ea06.full.glb",
-     "triangles": 100000,
-     "bytes": 6821884,
-     "pictureMemoryMB": 192,
+     "file": "web/pieces/eed91621.full.glb",
+     "triangles": 421781,
+     "bytes": 8344564,
+     "pictureMemoryMB": 85.3,
      "pictures": {
       "colour": [
-       "4096x4096"
-      ],
-      "shade, roughness, metalness": [
-       "2048x2048"
-      ],
-      "relief": [
        "4096x4096"
       ]
      },
@@ -231,11 +221,26 @@
     }
    },
    "made": {
-    "turn": [],
-    "scale": 0.05991,
-    "estimated": "metalness and roughness are our estimate from the photograph; the photograph made 1.7 times as bright",
+    "turn": [
+     [
+      "x",
+      177.44
+     ],
+     [
+      "y",
+      -84.62
+     ],
+     [
+      "z",
+      -109.19
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
     "normals": "the source's own",
-    "notes": []
+    "notes": [
+     "files from copper-3.zip in the release metal-works-2"
+    ]
    }
   },
   {
@@ -535,45 +540,45 @@
    }
   },
   {
-   "id": "42514874",
-   "model": "4251487410334d168c7e1f6d8113c703",
-   "title": "Snuff Bottle with European Figures",
-   "titleAsGiven": null,
+   "id": "defb702e",
+   "model": "defb702ea131448eb18d8434ad89ab83",
+   "title": "Mess tin (Menazhka)",
+   "titleAsGiven": "Military menagerie",
    "room": "copper",
    "spot": 7,
    "where": "around",
-   "height": 0.0703,
-   "width": 0.0545,
-   "depth": 0.0223,
-   "sizeAsStated": "Overall: 7.4 cm (2 15/16 in.)",
-   "sizeFrom": "the file has its true size, checked against the text",
+   "height": 0.14,
+   "width": 0.1609,
+   "depth": 0.151,
+   "sizeAsStated": "height 12,5 cm, diameter 15 cm",
+   "sizeFrom": "scaled by one factor, 0.95, to the page's 12.5 cm of height and 15 cm of diameter; in the file 12.4 cm to the rim and 15.2 cm across the foot on average",
    "sacred": false,
    "weapon": false,
    "rest": "stands by itself",
    "below": 0,
-   "licence": "CC0 1.0",
-   "licenceLink": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
    "licenceRead": "on the model's own record",
-   "author": "Cleveland Museum of Art",
-   "holder": "Cleveland Museum of Art",
-   "number": "1991.126",
-   "link": "https://sketchfab.com/3d-models/4251487410334d168c7e1f6d8113c703",
-   "record": "https://clevelandart.org/art/1991.126",
-   "date": "1736–95",
-   "place": "China, Qing dynasty (1644-1911), Qianlong mark and reign (1736-95)",
-   "material": "painted enamel on copper",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Ignacy Łukasiewicz Regional Museum in Gorlice",
+   "number": "MRG PTTK, KW nr 523",
+   "link": "https://sketchfab.com/3d-models/defb702ea131448eb18d8434ad89ab83",
+   "record": "https://muzea.malopolska.pl/en/objects-list/4070",
+   "date": "1889",
+   "place": "Russia",
+   "material": "copper",
    "unknown": [],
-   "note": null,
-   "faults": "few triangles, not seen at its size",
-   "mark": 5,
-   "source": "models/sketchfab/4251487410334d168c7e1f6d8113c703.gltf.zip",
+   "note": "the page's height of 12.5 cm is the height to the rim; with the ears it is 14.0 cm. One scale fits height and diameter within 1.5 %. The title of the model, “Military menagerie”, is a wrong translation; the name here is the museum's",
+   "faults": null,
+   "mark": null,
+   "source": "models/sketchfab/defb702ea131448eb18d8434ad89ab83.gltf.zip",
    "onDisk": true,
-   "sourceTriangles": 14510,
+   "sourceTriangles": 155896,
    "files": {
     "far": {
-     "file": "web/pieces/42514874.far.glb",
-     "triangles": 2400,
-     "bytes": 133024,
+     "file": "web/pieces/defb702e.far.glb",
+     "triangles": 5000,
+     "bytes": 151708,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -586,12 +591,12 @@
        "512x512"
       ]
      },
-     "movedMm": 0.2
+     "movedMm": null
     },
     "near": {
-     "file": "web/pieces/42514874.glb",
-     "triangles": 14510,
-     "bytes": 1068896,
+     "file": "web/pieces/defb702e.glb",
+     "triangles": 60000,
+     "bytes": 2099836,
      "pictureMemoryMB": 48,
      "pictures": {
       "colour": [
@@ -604,12 +609,12 @@
        "2048x2048"
       ]
      },
-     "movedMm": 0
+     "movedMm": null
     },
     "full": {
-     "file": "web/pieces/42514874.full.glb",
-     "triangles": 14510,
-     "bytes": 2664572,
+     "file": "web/pieces/defb702e.full.glb",
+     "triangles": 155896,
+     "bytes": 8348052,
      "pictureMemoryMB": 192,
      "pictures": {
       "colour": [
@@ -626,53 +631,60 @@
     }
    },
    "made": {
-    "turn": [],
-    "scale": 1,
+    "turn": [
+     [
+      "y",
+      -53
+     ]
+    ],
+    "scale": 0.95,
     "estimated": null,
     "normals": "the source's own",
-    "notes": []
+    "notes": [
+     "files from copper-3.zip in the release metal-works-2"
+    ]
    }
   },
   {
-   "id": "712d1e5c",
-   "model": "712d1e5c3a944dfba95bafcf92e0aeb2",
+   "id": "75eaa126",
+   "model": "75eaa12637f341bea77e9a0697542b47",
    "title": "Cauldron",
    "titleAsGiven": null,
    "room": "copper",
    "spot": 8,
    "where": "around",
-   "height": 0.47,
-   "width": 0.6742,
-   "depth": 0.5329,
-   "sizeAsStated": "height 47 cm, diameter 66 cm (mouth)",
-   "sizeFrom": "scaled to the height given in the text",
+   "height": 0.3388,
+   "width": 0.5105,
+   "depth": 0.4685,
+   "sizeAsStated": "height 27 cm, diameter 47 cm (mouth)",
+   "sizeFrom": "scaled by one factor, 0.412, to the page's 27 cm of height and 47 cm across the mouth; in the file 27.1 and 47.0 cm, with the ears 33.9 cm high",
    "sacred": false,
    "weapon": false,
-   "rest": "stands by itself",
+   "rest": "its bottom is rounded: it needs a ring or three low supports under it",
    "below": 0,
    "licence": "CC0 1.0",
    "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "in the account's list, own record follows with the download",
+   "licenceRead": "on the model's own record",
    "author": "Virtual Museums of Małopolska",
    "holder": "Museum of Tarnów Land",
-   "number": "MT-E/2312",
-   "link": "https://sketchfab.com/3d-models/712d1e5c3a944dfba95bafcf92e0aeb2",
-   "record": "https://muzea.malopolska.pl/en/objects-list/1456",
-   "date": "1996",
-   "place": "Kraków, Poland",
+   "number": "MT-E/2307",
+   "link": "https://sketchfab.com/3d-models/75eaa12637f341bea77e9a0697542b47",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1442",
+   "date": "1st quarter of the 20th century",
+   "place": "Warsaw, Poland",
    "material": "copper sheet; iron",
    "unknown": [],
-   "note": null,
+   "note": "the page's 27 cm are the height to the rim; with the ears it is 33.9 cm. One scale fits height and mouth within 1 %",
    "faults": null,
    "mark": null,
-   "source": "models/sketchfab/712d1e5c3a944dfba95bafcf92e0aeb2.gltf.zip",
+   "source": "models/sketchfab/75eaa12637f341bea77e9a0697542b47.gltf.zip",
    "onDisk": true,
-   "sourceTriangles": 215968,
+   "sourceTriangles": 293170,
    "files": {
     "far": {
-     "file": "web/pieces/712d1e5c.far.glb",
-     "triangles": 2400,
-     "bytes": 126904,
+     "file": "web/pieces/75eaa126.far.glb",
+     "triangles": 14000,
+     "bytes": 270656,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -685,12 +697,12 @@
        "512x512"
       ]
      },
-     "movedMm": 2.23
+     "movedMm": null
     },
     "near": {
-     "file": "web/pieces/712d1e5c.glb",
-     "triangles": 34000,
-     "bytes": 1506672,
+     "file": "web/pieces/75eaa126.glb",
+     "triangles": 90000,
+     "bytes": 1938336,
      "pictureMemoryMB": 48,
      "pictures": {
       "colour": [
@@ -703,12 +715,12 @@
        "2048x2048"
       ]
      },
-     "movedMm": 0.31
+     "movedMm": null
     },
     "full": {
-     "file": "web/pieces/712d1e5c.full.glb",
-     "triangles": 215968,
-     "bytes": 5979528,
+     "file": "web/pieces/75eaa126.full.glb",
+     "triangles": 293170,
+     "bytes": 7060744,
      "pictureMemoryMB": 177.7,
      "pictures": {
       "colour": [
@@ -725,16 +737,13 @@
     }
    },
    "made": {
-    "turn": [
-     [
-      "y",
-      90
-     ]
-    ],
-    "scale": 0.4144110010517294,
+    "turn": [],
+    "scale": 0.412,
     "estimated": null,
     "normals": "the source's own",
-    "notes": []
+    "notes": [
+     "files from copper-3.zip in the release metal-works-2"
+    ]
    }
   },
   {

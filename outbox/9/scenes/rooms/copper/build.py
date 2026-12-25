@@ -135,6 +135,8 @@ def bands():
 
 VESSEL_AT = .42
 RESERVE = {12: dict(width=.34, depth=.34, height=.35)}
+# stands and lamps as they lie in the bake ee5b86b, made before these three works were chosen; a new bake may drop this line
+AS_BAKED = {3: dict(width=.0269, depth=.0052, height=.0257), 7: dict(width=.0545, depth=.0223, height=.0703), 8: dict(width=.6742, depth=.5329, height=.47)}
 
 
 def making():
@@ -176,7 +178,7 @@ def stands():
         spot = int(s["id"].split("-")[-1])
         if spot == 1:
             continue
-        w = WORKS["copper"].get(spot) or RESERVE.get(spot)
+        w = AS_BAKED.get(spot) or WORKS["copper"].get(spot) or RESERVE.get(spot)
         h = high(w) if w else 1.05
         R = min(.43, max(.205, .5 * math.hypot(w["width"], w["depth"]) * 1.08 + .05)) if w else .26
         to = math.atan2(s["x"] - C[0], -(s["z"] - C[2]))
