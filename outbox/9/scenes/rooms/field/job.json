@@ -79,7 +79,7 @@
     }
   ],
   "bake": {
-    "samples": 14,
+    "samples": 36,
     "size": 2048
   },
   "captures": [
@@ -90,7 +90,7 @@
         22.7,
         1.9
       ],
-      "samples": 7,
+      "samples": 18,
       "wide": 2048
     },
     {
@@ -100,7 +100,7 @@
         22.7,
         1.9
       ],
-      "samples": 7,
+      "samples": 18,
       "wide": 2048
     },
     {
@@ -110,7 +110,7 @@
         22.7,
         -17.5
       ],
-      "samples": 7,
+      "samples": 18,
       "wide": 2048
     }
   ]
