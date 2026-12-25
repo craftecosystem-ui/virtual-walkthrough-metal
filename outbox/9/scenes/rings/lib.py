@@ -264,7 +264,13 @@ class Ring:
 
     def add(self, skin, M, name, dens=1.0, chart=None, L=None):
         for m in M if isinstance(M, list) else [M]:
-            self.room.add(f"{self.me}-{skin}", f"{self.me}-{skin}", m, chart=chart, L=L, dens=dens, name=name)
+            at = L
+            if chart is None and len(m[3]):
+                # a strip narrower than two points of the light picture holds no point's middle and would stay black: it gets three
+                at = np.array(m[2] if L is None else L, float)
+                lo, wide = at.min(0), np.ptp(at, 0)
+                at = lo + (at - lo) * np.where(wide > 1e-9, np.maximum(THREE / dens / np.maximum(wide, 1e-9), 1), 1)
+            self.room.add(f"{self.me}-{skin}", f"{self.me}-{skin}", m, chart=chart, L=at, dens=dens, name=name)
 
     def flame(self, p, k=1.0):
         self.room.flames.append([[float(v) for v in p] + [k]])
@@ -373,6 +379,7 @@ def door_loop(line, o, top, half):
 
 
 FOOT = .70
+THREE = .075  # metres of the light picture, a little over two points in each of the three rings
 
 
 def footed(R, look, line, loop, name, step=.35, holes=()):
