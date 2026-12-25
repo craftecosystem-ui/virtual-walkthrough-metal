@@ -14,8 +14,6 @@ slits = json.loads((form.BELLS / "shapes" / "silver-low" / "slits.json").read_te
 more = {"openings": slits} if "openings" in inspect.signature(bell.main).parameters else {}
 bell.main(
     "silver",
-    'Skin "dark" is pulled long only on the underside of the floor, which nobody sees from the bell.',
     'Skin "lampglow" has one colour, so its coordinates do not matter.',
-    'Skin "pellet" is one picture round a ball and narrows towards its two poles.',
     **more,
 )

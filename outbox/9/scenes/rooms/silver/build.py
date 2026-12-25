@@ -14,7 +14,7 @@ from form import WORKS
 from hall import Hall
 from paint import V, Area, flat, mix, save, slope, smooth
 from parts import TAU, arm, bead, below, cup, curve, faces, high, loft, rail, scallop, soft, stand, top, torus, tube, turned, unit, works
-from relief import Relief
+from relief import Relief, way
 from solid import ball, normals
 
 HERE = Path(__file__).resolve().parent
@@ -202,28 +202,68 @@ def fence(t):
     save(ME, "fence", mix(V(.10, .105, .115), WHITE, r), .40 - .22 * r, 1, slope(h, S.px), (W, Hh), t, cut=on)
 
 
-def pellet_skin(t):
-    """the ball: rows of petals from pole to pole round a belt of eight flowers"""
-    R = .92
-    W, Hh = TAU * R, math.pi * R
-    S = Relief(W, Hh, max(1024, FINE // 2))
-    m = Hh / 2
-    for row, (y0, L, n, up) in enumerate(((.62, .52, 24, 1), (2 * m - .62, .52, 24, -1), (.36, .42, 12, 1), (2 * m - .36, .42, 12, -1))):
-        for i in range(-1, n + 1):
-            S.leaf((i + .5 * (row // 2)) * W / n, y0 - (.24 if row > 1 else 0) * up, up * math.pi / 2, L * .92, .034, .52 * 24 / n * .9 if n == 24 else .9, 0, 0, 3)
-    for y in (m - .30, m + .30):
-        S.stem(np.array([(-.1, y), (W / 2, y), (W + .1, y)]), .035, .035, .022, .001)
-    for i in range(9):
-        S.flower(i * W / 8, m, .235, 8, .05, 0, 2)
-        for e in (-1, 1):
-            S.leaf((i + .5) * W / 8, m, e * math.pi / 2, .25, .035, .6, 0, 0, 5)
-    h, d = S.finish()
+def ball_save(S, name, metres, t):
+    """silver all over: black only lies along the lines and thinly in the matted ground"""
+    h, d = S.finish(plain=-1)
     near = h - gaussian_filter(h, .02 / S.px)
     A = Area(S.nx, S.ny, S.px)
     tone = A.stain(1.445, 0, (.2, .5))[..., 0]
-    dark = np.clip(np.maximum(smooth(0, .006, d), smooth(0, -.005, near)), 0, 1)
+    dark = np.clip(np.maximum(smooth(0, .006, d) * (.30 + .70 * np.exp(-(d / .022) ** 2)), smooth(0, -.005, near)), 0, 1)
     c = mix(mix(WHITE, GREY, .3 * tone), BLACK, dark * .92)
-    save(ME, "pellet", c, .14 + .08 * tone + .3 * dark, 1, slope(h, S.px) + A.slope("rub", .723, .4), (W, Hh), t)
+    save(ME, name, c, .14 + .08 * tone + .3 * dark, 1, slope(h, S.px) + A.slope("rub", .723, .4), metres, t)
+
+
+def pellet_skin(t):
+    """the ball: one plant in four ages round it, bud, half open, in full flower, in fruit, so that its slow turn is seen; each pole has a picture of its own"""
+    R, up = PELLET, math.pi / 2
+    W, Hh = TAU * R, math.pi * R
+    lo, m, Q = R * POLE, Hh / 2, W / 4
+    S = Relief(W, Hh, max(1024, FINE // 2))
+    for y in (lo + .035, Hh - lo - .035):
+        S.stem(np.array([(-.1, y), (W / 2, y), (W + .1, y)]), .035, .035, .022, .001)
+    for k in range(5):                                    # beads between the ages
+        for y in np.arange(lo + .10, Hh - lo - .07, .062):
+            S.ball(k * Q, y, .021, .016)
+    for k in range(4):
+        x, y0, y1 = (k + .5) * Q, lo + .06, (m - .20, m - .12, m - .04, m - .17)[k]
+        S.stem(np.stack([x + .03 * np.sin(np.linspace(0, 3, 20)), np.linspace(y0, y1, 20)], 1), .046, .032, .034)
+        n = (1, 2, 2, 1)[k]
+        for i in range(n):                                # leaves, more of them the older the plant
+            for e in (-1, 1):
+                S.leaf(x, y0 + .05 + i * .16, up - e * (1.12 - .10 * i), (.34, .42, .47, .47)[k], .038, .30, -e * .3, (0, 0, 3, 3)[k], 4)
+        if k == 0:
+            for a, L in ((.62, .36), (-.62, .36), (0, .52)):
+                P = np.array([(x, y1 - .12), (x - .16 * a, y1 + .06), (x - .36 * a, y1 + .16)])
+                S.stem(way(P, 14), .026, .022, .028)
+                S.leaf(*P[-1], up + a * .7, L, .055, .30, 0, 0, 2)
+        elif k == 1:
+            for a, L in ((1.15, .50), (-1.15, .50), (.78, .60), (-.78, .60), (.40, .66), (-.40, .66), (0, .70)):
+                S.leaf(x, y1, up + a, L, .050, .21, -.12 * np.sign(a), 0, 3)
+            S.ball(x, y1, .085, .050)
+        elif k == 2:
+            S.flower(x, m + .20, .60, 12, .075, 0, 3)
+        else:
+            S.fruit(x, y1, up, .74, .085)
+            for e in (-1, 1):
+                S.fruit(x + e * .20, y1 + .02, up - e * .95, .38, .055)
+    ball_save(S, "pellet", (W, Hh), t)
+
+    H2 = lo + .04                                         # half the side of the picture for a pole
+    S = Relief(2 * H2, 2 * H2, max(1024, FINE // 4))
+    S.ring(H2, H2, lo - .035, .035, .022)
+    a = np.linspace(0, 1.7 * TAU, 90)
+    r = np.linspace(.19, lo - .155, 90)
+    P = H2 + np.stack([r * np.cos(a), r * np.sin(a)], 1)
+    S.stem(P, .014, .026, .026)
+    for i in range(6, 84, 5):                             # the leaves grow with the stem
+        g = a[i] + math.pi / 2
+        L = .07 + .08 * i / 88
+        for e in (-1, 1):
+            S.leaf(*P[i], g - e * .85, L, .026, .34, e * .3, 0, 0)
+    S.flower(*P[-1], .085, 8, .035, 0, 1)
+    S.ball(*P[0], .016, .02)
+    S.flower(H2, H2, .15, 8, .04, 0, 2)
+    ball_save(S, "pole", (2 * H2, 2 * H2), t)
 
 
 # ---- shapes --------------------------------------------------------------
@@ -345,12 +385,25 @@ def seams():
 
 
 BALL = 8.55
+PELLET = .92                                              # its radius
+POLE = math.radians(37)                                   # so far from each pole the ball has the picture of the pole, or its skin would be drawn long
+TURN = 180                                                # seconds for one turn
 
 
 def pellet():
-    R = .92
-    g = np.linspace(.035, math.pi - .035, 33)
-    turned(q, "pellet", "pellet", np.stack([R * np.sin(g), -R * np.cos(g)], 1), (C[0], BALL, C[2]), 64, scale=R)
+    R, at = PELLET, (C[0], BALL, C[2])
+    g = np.linspace(POLE, math.pi - POLE, 25)
+    turned(q, "pellet", "pellet", np.stack([R * np.sin(g), -R * np.cos(g)], 1), at, 64, scale=R)
+    P, N, T, I = q.p[("pellet", "pellet")][-1]
+    T[:, 1] += R * POLE
+    H2 = R * POLE + .04
+    for e in (-1, 1):
+        g = np.linspace(.035, POLE, 9)[::-e]
+        turned(q, "pellet", "pole", np.stack([R * np.sin(g), e * R * np.cos(g)], 1), at, 64)
+        P, N, T, I = q.p[("pellet", "pole")][-1]
+        d = P - at
+        r = np.hypot(d[:, 0], d[:, 2])
+        T[:] = H2 + d[:, [0, 2]] * (R * np.arctan2(r, np.abs(d[:, 1])) / r)[:, None]
     turned(q, "hang", "ring", curve([(.22, BALL + R - .035), (.20, BALL + R + .03), (.10, BALL + R + .08), (.055, BALL + R + .20), (.075, BALL + R + .26), (.03, BALL + R + .33)], 4), C, 28)
     turned(q, "hang", "ring", curve([(0, BALL - R - .10), (.035, BALL - R - .075), (.05, BALL - R - .035), (.03, BALL - R - .005), (.15, BALL - R + .022)], 4), C, 28)
     a, b = BALL + R + .30, 14.70
@@ -369,6 +422,8 @@ LEAF = scallop(4, .13)
 def floors():
     H.floor("pitch", 9)
     below(q, O, F, "dark", "ring")
+    for P, N, T, I in q.p[("edge2", "dark")]:             # the underside is a flat bowl: its pattern is laid on from below, or it would be drawn long towards the middle
+        T[:] = P[:, [0, 2]] - [C[0], C[2]]
     for r, y0, y1 in ((1.55, 0, .14), (1.14, .14, .28)):
         loft(q, "dais", "dark", soft([(r, y0), (r, y1 - .016), (r - .014, y1)], .007), C, LEAF, H.az, 96)
         torus(q, "dais", "ring", (C[0], y1 - .012, C[2]), r - .002, .011, 0, 96, 8, shape=LEAF, turn=H.az)
@@ -515,6 +570,7 @@ def shapes():
     y = y[(y >= SLIT["lo"]) & (y <= SLIT["hi"])]
     (HERE_OUT / "slits.json").write_text(json.dumps([{"az": k, "from": SLIT["lo"], "to": SLIT["hi"], "half": np.stack([y, half(y)], 1).round(3).tolist()} for k in (0, 90, 180, 270)]))
     extra = dict(tops=tops, captures=[{"file": "cap-1.npy", "at": [C[0] + 2.1, 3.0, C[2] + 1.2]}])
+    extra["motion"] = {"parts": [{"part": k, "kind": "turn", "at": [float(C[0]), BALL, float(C[2])], "axis": [0, 1, 0], "period": TURN} for k in ("pellet", "pole")]}   # the exported meshes bear the names of their skins
     H.finish(spots, extra)
     middle = [(k, max(.006, v * 2)) for k, v in NEAR]
     web.export(ME, q, NEAR, FAR, DENSE, skip_far=("cups", "lines", "arms", "boss", "channel"), middle=middle)
