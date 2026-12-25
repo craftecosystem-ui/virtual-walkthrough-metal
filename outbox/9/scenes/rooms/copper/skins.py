@@ -1,4 +1,7 @@
+import json
 import math
+import os
+from pathlib import Path
 
 import numpy as np
 
@@ -69,6 +72,52 @@ def dishes(a, s, r, pitch, rim, parts, seed, jig=.22, lines=False, lean=0, vary=
     return sa / total, sb / total, line / total, rand
 
 
+# calmer marks, by the word "calm" in job.json: rim = slope at the edge of a blow, lean = how far a blow may tilt, soft = how round the ridge between two is, dull = more roughness, small = width of a blow at the lip, large = under the crown
+CALM = dict(
+    b=dict(rim=.045, lean=.010, soft=15, dull=.08, small=.085, large=.19),
+    d=dict(rim=.070, lean=.014, soft=16, dull=.08, small=.120, large=.28),
+)
+JOB = json.loads((Path(__file__).resolve().parent / "job.json").read_text(encoding="utf-8"))
+MARKS = CALM.get(os.environ.get("CALM", JOB.get("calm")))
+
+
+def courses(m):
+    """the number of the course at each height: narrow courses at the lip, wide ones under the crown"""
+    S = np.linspace(-1, END + 1, 4000)
+    w = m["small"] + (m["large"] - m["small"]) * smooth(0, 9, S)
+    return S, w, np.r_[0, np.cumsum((S[1] - S[0]) / w[:-1])]
+
+
+def rounds(a, s, r, m, parts, seed):
+    """Even courses of round, shallow blows that overlap like tiles: each course lies half a blow beside the last. Gives the slopes, the line of first blows and how near the edge of a blow is."""
+    S, W, U = courses(m)
+    i0, piece = np.floor(np.interp(s, S, U)), TAU / parts
+    sa, sb, line, total, best, second = (np.zeros(a.shape, np.float32) for _ in range(6))
+    for di in (-1, 0, 1):
+        i = i0 + di
+        mid = np.interp(i + .5, U, S)
+        w = np.interp(mid, S, W)
+        rr = np.maximum(np.interp(mid, F.S, F.Rr), .05)
+        n = np.maximum(np.round(piece * rr / w), 1)
+        x = a / piece * n - .5 * np.mod(i, 2)
+        turn = np.floor(np.mod(mid * TURN / ROW / piece, 1) * n)
+        for dj in (-1, 0, 1):
+            j = np.floor(x) + dj
+            k = np.mod(j, n)
+            dx = (x - j - .5 - (dice(i, k, seed + 1) - .5) * .14) / n * piece * np.maximum(r, .05)
+            dy = s - mid - (dice(i, k, seed + 2) - .5) * .10 * w
+            d2 = (dx * dx + dy * dy) / (w * w)
+            on = np.exp(-m["soft"] * d2 + 1.0 * dice(i, k, seed + 3)).astype(np.float32)
+            h = 2 * m["rim"] * (.85 + .30 * dice(i, k, seed + 4)) / w
+            sa += on * (dx * h + (dice(i, k, seed + 5) - .5) * 2 * m["lean"])
+            sb += on * (dy * h + (dice(i, k, seed + 6) - .5) * 2 * m["lean"])
+            line += on * (k == turn)
+            total += on
+            second = np.where(on > best, best, np.maximum(second, on))
+            best = np.maximum(best, on)
+    return sa / total, sb / total, line / total, smooth(.55, 1.0, second / best)
+
+
 def dots(a, s, r, at, step=.050, size=.017):
     k = np.round(TAU / 8 * float(np.interp(at, F.S, F.Rr)) / step)
     x = np.mod(a / (TAU / 8) * k, 1) - .5
@@ -94,6 +143,9 @@ def sheet(a, s, r, m, f):
         wa, wb, line, rand = dishes(a, s, r, .150, .058, 8, 60, lean=.042, vary=True)
         line = line * 0
         fa, fb, _, _ = dishes(a, s, r, .044, .012, 8, 80)
+    if MARKS:
+        wa, wb, line, rand = rounds(a, s, r, MARKS, 4 if above.any() else 8, 20)
+        fa, fb, line, rand = fa * .35, fb * .35, line if above.any() else line * 0, rand * .35
     way = s / CENTRE + .035 * fold(a, s, 3) + .05 * (m[..., 1] - .5)
     c = mix(ROSE, SALMON, smooth(.10, .26, way) * (1 - smooth(.30, .44, way)))
     c = mix(c, BROWN, smooth(.44, .64, way) * .55)
@@ -105,6 +157,8 @@ def sheet(a, s, r, m, f):
     rand = rand * (1 - burnt)
     c = mix(c, DARK, rand * .30)
     rough = .13 + .09 * old + .02 * f[..., 0] + .10 * low + .08 * rand
+    if MARKS:
+        rough = rough + MARKS["dull"]
     first = smooth(CENTRE - .04, CENTRE + .02, s)
     bright = np.maximum(smooth(.5, .9, line) * (s > BELT[1] + .1), first)
     c = mix(c, V(.985, .74, .62), np.maximum(bright * .75, burnt * .85))
@@ -117,10 +171,11 @@ def sheet(a, s, r, m, f):
         c = mix(c, DARK, on * .25)
     lip = 1 - smooth(LIP - .03, LIP + .03, s)
     if lip.any():
-        la, lb, _, edge = dishes(a, s, r, .150, .070, 8, 100, lean=.070, vary=True)
+        la, lb, _, edge = rounds(a, s, r, MARKS, 8, 100) if MARKS else dishes(a, s, r, .150, .070, 8, 100, lean=.070, vary=True)
+        edge = edge * (.35 if MARKS else 1)
         c = mix(c, mix(V(.965, .66, .55), V(.93, .60, .485), f[..., 1]), lip)
         c = mix(c, DARK, edge * lip * .45)
-        rough = rough + (.13 + .03 * f[..., 0] + .10 * edge - rough) * lip
+        rough = rough + (.13 + (MARKS["dull"] if MARKS else 0) + .03 * f[..., 0] + .10 * edge - rough) * lip
         rough = rough * (1 + .25 * (1 - smooth(.14, .19, s)))
         sa, sb = sa + (la - sa) * lip, sb + (lb - sb) * lip
     crust = np.zeros(s.shape, np.float32)
