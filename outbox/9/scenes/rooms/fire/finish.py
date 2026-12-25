@@ -60,7 +60,7 @@ def main():
     web.room(ME, {k: v for k, v in table.items() if k in names}, caps, hull, lamps,
              covers=["fire-hall-north", "fire-hall-south", "fire-east", "fire-west"],
              stands=stands,
-             beams=beams(live), open=True, blocked=blocked(), known=NOTES)
+             beams=beams(live), open=True, mirrors=[c["at"] for c in job.get("mirrors", [])], blocked=blocked(), known=NOTES)
     mb = lambda g: round(sum(f.stat().st_size for f in to.glob(g)) / 1e6, 1)
     print("MB: shapes", mb("room.glb"), "far", mb("far.glb"), "skins as PNG", mb("*.png"), "light", mb("light.npy"), "captures", mb("cap-*.npy"))
     print("room.json", len(lamps), "lamps", len(live), "beams", sorted(names - set(table)), "without pictures")

@@ -1,9 +1,21 @@
 # The Fire and The Ironworks: card
 
+**State of 26 December 2026: the room is being made anew (trees, bell, channel, works). It is not baked. The parts below on stands, numbers, pictures and the last room-check still describe bake fe7fca2 and will be written again with the next bake.**
+
+## The room made anew, held against what the engine can show
+
+- **Relief deeper than 3 mm is shape, not picture:** laps, seams and unevenness of the trees below 2.45 m, the sawn runners, the gates under the works, the broken rims of the moulds. The skin holds only the grain of the mould.
+- **No large smooth metal at eye height:** the trees are round, uneven, roughness about .2 to .5.
+- **Round things** seen from under 1 m have 44 to 64 corners.
+- **Faces:** 369 thousand in the near file, 145 in the middle one, 23 in the far one; at most 148,537 at once from 108 stands on the walk (`finish.py` stops above 150,000).
+- **Lamps:** 24 beams and 12 lamps. The lamp over the embers, the rim lamps and the light at the feet of the trees are only in the baked light.
+- **Mirrors:** eight places for panoramas in `room.json` (`mirrors`).
+- **Seen through:** where the four walls beside the doors stood, no sight line leaves the room except through the doors.
+
 Rooms `fire-hall-north`, `fire-east`, `fire-hall-south`, `fire-west`; one file, `covers` all four. Idea in `idea.md`, claims with links in `sources.md`, elevation in `sheets/elevation.svg`.
 
 - **Metal, ground, shape, trace.** Black iron, bright only where hands and work rub it; burnt brick and trodden moulding sand; a half ring under tapering girders; scale, coal dust, filings and tools left lying.
-- **Nothing gilded.** Yellow brick only in arches.
+- **Golden are only the five casting trees and the shaft.** Yellow brick only in arches.
 
 ## The lamp from below: what I changed, in writing
 

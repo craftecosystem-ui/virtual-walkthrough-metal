@@ -152,11 +152,11 @@ def skinned(s, name, C, r, seed=0, n=26, step=.030, seam=.55, laps=1.0):
     ph = t[:, None] / .19 + .55 * np.sin(g[None] + seed) + .30 * np.sin(2 * g[None] + 2.1 * seed) + .22 * lumps(P, seed + 1, ((.11, 1.0),))
     saw = ph % 1
     here = np.clip(1.6 * lumps(P, seed + 2, ((.34, 1.0),)) + .35, 0, 1)
-    h = h + laps * .0042 * here * (saw ** 1.6 * np.clip((1 - saw) / .16, 0, 1))
+    h = h + laps * .0052 * here * (saw ** 1.6 * np.clip((1 - saw) / .16, 0, 1))
     for i, a in enumerate(ridge):
         off = np.clip(1.4 * np.sin(t * (7.1 + i) + seed) + .9 * np.sin(t * 19 + 2 * seed + i) + .75, 0, 1)  # where it is 0, somebody cut it away
         near = np.exp(-((np.angle(np.exp(1j * (g - a)))) / (.75 * e)) ** 2)
-        h = h + seam * .012 * (off * (.75 + .25 * np.sin(t * 61 + seed)))[:, None] * near[None]
+        h = h + seam * .019 * (off * (.75 + .25 * np.sin(t * 61 + seed)))[:, None] * near[None]
     fade = np.minimum(1, np.minimum(t, l[-1] - t) / .03)[:, None]
     P = P + dirs * (h * fade)[..., None]
     turn = np.concatenate([P[:, -2:], P, P[:, 1:3]], 1)
@@ -167,7 +167,7 @@ def skinned(s, name, C, r, seed=0, n=26, step=.030, seam=.55, laps=1.0):
     grid(s, name, GOLD_, P, N, np.stack([around, np.broadcast_to(t[:, None], P.shape[:2])], -1))
 
 
-def sawn(s, at, d, r, seed=0, name="tree"):
+def sawn(s, at, d, r, seed=0, name="tree", skin="sawncut"):
     """Where a runner was cut off: an even bright face with the strokes of the saw, its edge bevelled and a little torn."""
     d = unit(np.asarray(d, float))
     k = 48
@@ -178,7 +178,7 @@ def sawn(s, at, d, r, seed=0, name="tree"):
     wob = 1 + .05 * np.sin(2 * g + seed) + .03 * np.sin(5 * g + 2 * seed)
     ring = lambda q, h: np.asarray(at, float) + e * (r * q * wob)[:, None] + d * h
     flat_ = np.stack([np.stack([np.cos(g), np.sin(g)], -1) * (r * wob)[:, None] * q for q in (0, .90)])
-    grid(s, name, "sawncut", np.stack([ring(0, 0), ring(.90, 0)]), np.broadcast_to(d, (2, k + 1, 3)), flat_)
+    grid(s, name, skin, np.stack([ring(0, 0), ring(.90, 0)]), np.broadcast_to(d, (2, k + 1, 3)), flat_)
     P = np.stack([ring(.90, 0), ring(.97, -.0022), ring(1.0, -.007)])
     grid(s, name, "sawncut", P, np.stack([unit(d + .35 * e), unit(d + e), e]), np.stack([np.stack([np.cos(g), np.sin(g)], -1) * r * q for q in (.90, .97, 1.05)]))
 
@@ -368,11 +368,12 @@ def lean(deg):
 def gate(s, a, b, tilt, head, r=.050, size=None, claws=False, ring=None, seed=0):
     """The gate a work stands on: a stub of metal from the foot of the mould, spread at the top and sawn off flat; for a leaning work the cut leans too, and claws or a ring hold it."""
     M = lean(tilt)
+    r = min(r, head * 1.25)
     n = M @ [0, 1, 0]
     top = b - n * .028
-    flow(s, [a, a * .5 + top * .5 + [0, 0, -.02], top], r * 1.1, min(r, head) * .9, 11, .04, root=.035, seed=seed, seam=False, close=9)
+    flow(s, [a, a * .5 + top * .5 + [0, 0, -.02], top], r * 1.1, min(r, head) * .9, 11, .04, root=.7 * r, seed=seed, seam=False, close=9)
     spun(s, "tree", GOLD_, [(min(r, head) * .88, -.040), (head * .94, -.016), (head, -.010), (head, -.0060)], b, n, 48)
-    sawn(s, b - n * .0005, n, head * .985, seed)
+    sawn(s, b - n * .0005, n, head * .985, seed, skin="seatcut")
     if ring:
         hoop(s, "tree", GOLD_, b + n * .004, ring, .0035, 48, 6, axis=n)
     if claws:
@@ -522,7 +523,7 @@ def bell(s, lights, R=1.40, base=1.05):
         d = np.array([math.sin(g), 0, -math.cos(g)])
         rod(s, "bellmould", "castgold", d * .40 + [0, y - .10, 0], d * .40 + [0, y + .42 + .06 * math.sin(3 * g), 0], .013, 6)
     g = math.radians(240)  # its light falls out of the open side on the brick, the cope and the ladle above
-    lights.append(dict(name="bellglow", kind="POINT", at=(1.42 * math.sin(g), base + .72, -1.42 * math.cos(g)), power=60, colour=(1, .27, .045), size=.22))
+    lights.append(dict(name="bellglow", kind="AREA", at=(1.75 * math.sin(g), base + .55, -1.75 * math.cos(g)), to=(3.2 * math.sin(g), base + .2, -3.2 * math.cos(g)), power=70, colour=(1, .22, .03), size=(1.3, .5), spread=170))
     return y + .48
 
 
@@ -600,7 +601,7 @@ def build(q, lights):
                 x, z, tilt = w.get("x", 0), w.get("z", 0), w.get("tilt", 0)
                 b = seat["at"] + R @ [x, w["foot"], z]
                 turned_ = Parts()
-                a = R.T @ (seat["low"] - seat["at"]) + [x * .8, 0, z * .5]
+                a = R.T @ (seat["low"] - seat["at"]) + [x * .8, 0, min(z * .5, .03)]
                 gate(turned_, a, np.array([x, w["foot"], z]), tilt, w["head"], size=w["size"], claws=tilt > 40, ring=w.get("ring"), seed=n)
                 held.append((n, seat, b, tilt, 1.0))
                 if "large" in w:
@@ -638,7 +639,7 @@ def build(q, lights):
         s, lamps = west(ends, loc(*t["over"]), channel=(out @ ex, 0, out @ ez), seed=40 + 10 * j)
         to = into(q, s, f"t{j + 3}", t["az"], t["r"])
         for p in lamps:
-            lights.append(dict(name="tree", kind="SPOT", at=to(p), to=to(np.array(p) - [0, 1, 0]), power=270, colour=(1, .82, .56), size=.06, wide=140, blend=.6))
+            lights.append(dict(name="tree", kind="SPOT", at=to(p), to=to(np.array(p) - [0, 1, 0]), power=200, colour=(1, .82, .56), size=.06, wide=140, blend=.6))
         lights.append(dict(name="treelight", kind="AREA", at=to((.8, 4.4, 4.0)), to=to((0, 4.9, 0)), power=75, colour=(1, .86, .66), size=(2.2, 1.0), spread=120))
     w = next(v for v in PLAY if v["name"] == "strike")
     p, d = place(Parts(), Parts(), w["az"], w["r"])((-1.6, 0, -.10)), None

@@ -44,7 +44,7 @@ def pulled(P, T, I, most=2.0):
     return float((s * bad).sum() / max(s.sum(), 1e-12))
 
 
-def true(q, but=("flames", "licks", "melt", "molten", "claywarm", "clayrim", "sawncut", "hotbell0", "hotbell1", "hotbell2", "hotbell3", "hotbell4", "hotbell5"), only=None):
+def true(q, but=("flames", "licks", "melt", "molten", "claywarm", "clayrim", "sawncut", "seatcut", "hotbell0", "hotbell1", "hotbell2", "hotbell3", "hotbell4", "hotbell5"), only=None):
     """Grids that swell and taper (stems, cups, bells, hoops) get their picture in true metres: parted into bands of like width, each laid flat. Shape, normals and the way the picture runs stay; the pieces remain grids, so that they can be made lighter for the distance."""
     told = 0
     for key, ps in q.p.items():
