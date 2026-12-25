@@ -17,7 +17,7 @@ Rooms `fire-hall-north`, `fire-east`, `fire-hall-south`, `fire-west`; one file, 
 ## Works and stands
 
 - Six stands of making at r 13.4, tops 0.92 to 1.04 m (`stands` in `room.json`). The pots in the pictures are stand-ins.
-- Eight beds of machines, tops 0.12 m, with eight models of ours. The trip hammer moves; the other seven (`cast.py`) stand still. They follow how such machines are built and are **not copies** of the seven scans in the plan, so a label must not name a maker or a works. When a scan and its true size come, leave out that machine: take its line out of `FORM` in `cast.py`; for the trip hammer the meshes ending in `@hammer` and `@drum` and the pieces round them.
+- Eight beds of machines, tops 0.12 m, with eight models of ours. The trip hammer moves; the other seven (`cast.py`) stand still. They follow how such machines are built and are **not copies** of the seven scans in the plan, so a label must not name a maker or a works. Sources for each kind are in `sources.md`; what a "mumbling" hammer is no page told, ours is a heavy tail helve. When a scan and its true size come, the engine leaves out the meshes ending in `@mumbling`, `@hearth`, `@steam`, `@engine`, `@mill`, `@heavymill` or `@shear` in all three files, and that entry of `steps.json`; for the trip hammer those ending in `@hammer` and `@drum` and the pieces round them.
 - They count as works. Each is a piece of its own in three steps: near, middle (a fifth of the faces, 7.9 thousand for all seven) and far (a twentieth, 2.1 thousand). The hearth, the smallest, keeps a ninth in its far step.
 - Thirteen oil lamps on the piers and eight open fires light the walls; three small high windows and the slit give the cold light.
 - First seen: the pit and post from the north door; the shaft of cold light across the pit from there; the furnace only from behind the shear.
@@ -27,7 +27,7 @@ Rooms `fire-hall-north`, `fire-east`, `fire-hall-south`, `fire-west`; one file, 
 - `steps.json` lists ten parts: the seven machines and three groups of loose things (`ne`, `se`, `w`: ware, tools, lanterns, rails, coals). Their meshes are called `skin@part` and lie in `room.glb` (near), `middle.glb` and `far.glb`; `steps.js` shows one step of each. Machines change at 7 m and 24 m, the groups at 8 m from their edge.
 - The near list alone is 264,615 faces and is never drawn whole.
 - **Most drawn from any stand of the walk: 197,150 faces, and at most 113 meshes** (limit 228 thousand). 108 stands, twelve directions, 90 degrees wide; a mesh counts whole as soon as its box is in the picture; walls hide nothing.
-- The steps borrow the near surface's place in the light picture. Mean light they read, near / middle / far: mill 0.48 / 0.57 / 0.58, heavy mill 0.47 / 0.38 / 0.39, shear 1.96 / 2.07 / 2.53, steam hammer 0.44 / 0.36 / 0.32, engine 0.26 / 0.25 / 0.28, mumbling hammer 0.33 / 0.33 / 0.31, hearth 0.10 / 0.11 / 0.09. So a machine may grow up to a third lighter or darker as its step changes, most the shear and the steam hammer in their far step.
+- The steps borrow the near surface's place in the light picture. Mean light they read, near / middle / far: mill 0.48 / 0.57 / 0.58, heavy mill 0.47 / 0.38 / 0.39, shear 1.96 / 2.07 / 2.53, steam hammer 0.44 / 0.36 / 0.32, engine 0.26 / 0.25 / 0.28, mumbling hammer 0.33 / 0.33 / 0.31, hearth 0.10 / 0.11 / 0.09. **At 7 m, the change a visitor crosses, the rolling mill reads a fifth lighter, the heavy mill and the steam hammer about a fifth darker**; the others stay within 8 %. Those three are to be looked at first.
 - The middle and far steps were looked at as plain shapes only, not drawn in Blender, and the change from one to the next has not been seen in the engine. If it shows, move `near` further out: there is room for it.
 
 ## Parts that move
@@ -39,14 +39,15 @@ Rooms `fire-hall-north`, `fire-east`, `fire-hall-south`, `fire-west`; one file, 
 | What | Value | How known |
 |---|---|---|
 | Triangles near / middle / far | 264,615 / 117,136 / 21,331 (far budget 24 thousand) | counted by the build |
-| In view, all near list | pit 113,873, east 97,161, west 75,312, shaft 59,023, furnace 27,215, lathe 19,074, mill 15,870, crucibles 4,874 | `count.py`, last run |
+| In view, all near list | pit 113,873, east 97,161, west 75,312, shaft 59,023, furnace 27,215, lathe 19,074, mill 15,870, crucibles 4,874; draws in the same order 85, 74, 86, 73, 41, 29, 27, 20 | `count.py`, last run |
+| Materials | 43 | counted by the build |
 | Meshes | 162 in the near list; most drawn at once see above | counted. The price of the steps; it was 67 before |
 | Light picture | 2048, a third used, 5.3 cm a point near by, mean seen 0.749 | `room-check`, last run |
 | Darkest tenth, brightness of 255 | lathe 21, east 19, shaft 17, west 16, pit 16, crucibles 14, furnace 13, mill 7 | measured in the last pictures |
 | Points under 8 | pit 2.8 %, lathe 2.9, east 3.2, shaft 3.2, west 4.0, crucibles 5.3, furnace 5.6, mill 11.7 | same |
-| Needle faces, T-joints, one plane | 42 needles, 1496 T-joints (mostly inside joints of timber and iron), 1223 pairs under 5 mm (mostly the two sides of thin ware) | `count.py`; the places named were not looked at one by one |
+| Needle faces, T-joints, one plane | 42 needles, 1496 T-joints. **New with the machines and not mended: 32 of the needles and about 180 of the T-joints lie in the two mills.** The rest mostly inside joints of timber and iron, 1223 pairs under 5 mm (mostly the two sides of thin ware) | `count.py`; the places named were not looked at one by one |
 | Time on the Radeon | not timed yet | |
-| Megabytes | shapes near 13.4, far 1.2, skins as PNG 258.5, light 25.2, panoramas 50.3. The skins are not packed yet | `finish.py` |
+| Megabytes | shapes near 13.4, middle 7.5, far 1.2, skins as PNG 258.5, light 25.2, panoramas 50.3. The skins are not packed yet | `finish.py` |
 
 Mirrors: four stored panoramas (az 90, 270, 0, 180), no real mirror. Seen from: the two landings and their ways, and from above through the pit's mouth, from the Round and the shaft. New skins: `bed` (one picture for the whole pit, 22 m wide), `castiron`, `worn`, `rolled`.
 
@@ -59,12 +60,12 @@ Mirrors: four stored panoramas (az 90, 270, 0, 180), no real mirror. Seen from: 
 
 ## Pictures and rounds
 
-The names are those of the shots in `job.json`; a run keeps them for three days; they are not in git. Eleven runs; the fifth and the tenth were not looked at in pictures (stopped; and wrong light, found by the count). In the last three: embers without rows, soft flames, machines of cast iron, smooth rolls, readable crust, steps by distance.
+The names are those of the shots in `job.json`; a run keeps them for three days; they are not in git. Eleven runs; the fifth and the tenth were not looked at in pictures (stopped; and wrong light, found by the count). Looked at in the last run: pit, west, east, furnace, mill, shaft, crucibles, lathe; fire mouth, anvil and embers near by last in run 9. In the last three: embers without rows, soft flames, machines of cast iron, smooth rolls, readable crust, steps by distance.
 
 ## The three weakest things
 
 1. Nothing that moves or changes has been seen in the engine: machines in motion, sparks, steps by distance. The shimmer of hot air is not built.
-2. The insides and undersides of the black machines are very dark, and the crust of the embers near by as well.
+2. The view of the rolling mill is still too dark: its darkest tenth is 7 of 255. The insides and undersides of the black machines are very dark, and the crust of the embers near by as well.
 3. The wood and clay of the places of work still look more like a model than like used things.
 
 ## Known, and why it stays
@@ -78,8 +79,8 @@ The names are those of the shots in `job.json`; a run keeps them for three days;
 
 ## Needed from others
 
-1. Engine: `licks` (tongues of flame) carries `blend: "add"` in its skin: add it to the picture and do not write its depth. Our pictures can only cut out (`cut` 0.5), so there the tongues are a fine grain.
-2. Copper / engine: keys in `room.json` for `motion.json` and `steps.json`, and the three small modules (`moving.js`, `sparks.js`, `steps.js`) tried in the engine. **Without the steps the engine would draw too much.**
+1. Copper / engine: keys in `room.json` for `motion.json` and `steps.json`, and the three small modules (`moving.js`, `sparks.js`, `steps.js`) tried in the engine. **The limit of 228 thousand holds only with `steps.js`; without it the engine draws up to 264,615.**
+2. Engine: `licks` (tongues of flame) carries `blend: "add"` in its skin: add it to the picture and do not write its depth. Our pictures can only cut out (`cut` 0.5), so there the tongues are a fine grain.
 3. Round and shaft: the lava disc as above; their lamp stays.
 4. Outer shell: the slit at az 200 (y -4.15 to -1.55) and three small windows at az 30, 150 and 220 (y -3.5 to -2.45) are panes with a surface of their own. If the outside has nothing there, they stay as they are; the rising way must not cross them.
 5. If the scans are still wanted: files and true sizes of the seven machines (asked in issue 9).

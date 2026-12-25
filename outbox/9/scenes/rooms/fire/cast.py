@@ -1,4 +1,4 @@
-"""Seven machines of The Ironworks as true models of ours: frames of cast iron with raised rims, worn edges, bolts, chocks, screws, gears. They follow how such machines are built, not one certain machine; when a museum's scan comes, its line is taken out of FORM below."""
+"""Seven machines of The Ironworks as true models of ours: frames of cast iron with raised rims, worn edges, bolts, chocks, screws, gears. They follow how such machines are built, not one certain machine; when a museum's scan comes, the engine leaves out the meshes ending in @ and its name in all three files, and its entry in steps.json."""
 import math
 
 import numpy as np
@@ -602,7 +602,7 @@ def steam():
 
 
 def mumbling():
-    """Heavy helve hammer lifted near its head: cast cheeks, a banded timber helve, cam wheel on its shaft."""
+    """Heavy tail helve: cast cheeks, a banded timber helve, a cam wheel that pushes its tail down. Which kind the mumbling hammer of the plan is, no opened page says."""
     m = Kit("mumbling")
     cheek = [(-.72, 0), (.52, 0), (.52, .10), (.36, .18), (.22, .80), (.16, 1.42), (.06, 1.60), (-.20, 1.60), (-.30, 1.42), (-.36, .80), (-.56, .18), (-.72, .10)]
     for x in (-.46, .46):
