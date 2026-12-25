@@ -98,10 +98,10 @@ def sprues():
             P = np.stack([p + ring * f * (wave if i < 3 else 1) + n * h + flat * (i > 1) for i, (f, h) in enumerate(((1.22, -.020), (1.10, L * .30), (1.03, L * .70), (1.0, L)))])
             N = normals(P)
             N *= np.where(np.einsum("ijk,jk->ij", N, ring) < 0, -1.0, 1.0)[..., None]
-            q.add("sprues", "cast", P, N, np.stack([np.repeat(np.r_[0, np.cumsum(np.linalg.norm(np.diff(ring, axis=0), axis=1))][None], 4, 0), np.concatenate([np.zeros((1, 33)), np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=2), axis=0)])], -1), faces(4, 33))
+            q.add("sprues" if low else "highgates", "cast", P, N, np.stack([np.repeat(np.r_[0, np.cumsum(np.linalg.norm(np.diff(ring, axis=0), axis=1))][None], 4, 0), np.concatenate([np.zeros((1, 33)), np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=2), axis=0)])], -1), faces(4, 33))
             m = unit(n - u * lean[0] - w * lean[1])
             E = np.stack([P[-1], P[-1] * 0 + P[-1, :-1].mean(0)])
-            q.add("sprues", "cut", E, np.broadcast_to(m, E.shape), np.stack([(E - p) @ u, (E - p) @ w], -1) + 1, faces(2, 33), out=n)
+            q.add("sprues" if low else "highgates", "cut", E, np.broadcast_to(m, E.shape), np.stack([(E - p) @ u, (E - p) @ w], -1) + 1, faces(2, 33), out=n)
 
 
 def crown():
@@ -131,6 +131,8 @@ def ball_and_ring():
         for i in range(n):
             a = (i + .5) * TAU / n
             H.flames.append(cup(q, C[0] + r * math.sin(a), y + .030, C[2] - r * math.cos(a), "bright", .9))
+    # these cups hang more than seven metres up: a name of their own, for a coarser outline
+    q.p[("hoopcups", "bright")], q.m[("hoopcups", "bright")] = q.p.pop(("cups", "bright")), q.m.pop(("cups", "bright"))
     for i in range(6):
         a = i * TAU / 6
         d = lambda r, y: np.array([C[0] + r * math.sin(a), y, C[2] - r * math.cos(a)])
@@ -199,6 +201,7 @@ FORMS = {2: 1, 3: 0, 4: 2, 5: 1, 6: 0, 7: 2, 8: 1, 9: 0, 10: 2, 11: 1}
 
 
 # how far these three works are lifted above their stands by a holder of their own
+EMPTY = (7,)  # no stand here until its work is settled: a tall pale stand-in spoils the first view
 LIFT = {2: .13, 8: .09, 9: .11}
 
 
@@ -243,6 +246,8 @@ def stands():
     tops = {}
     for s in F.stands:
         n = int(s["id"].split("-")[-1])
+        if n in EMPTY:
+            continue
         w = WORKS["brass"].get(n)
         to = math.atan2(s["x"] - C[0], -(s["z"] - C[2])) if n > 1 else H.az
         if n == 1:
@@ -277,13 +282,13 @@ def main(export=False):
     H.toward("globe", (62, 118), 2.75, (C[0], 1.5, C[2]), 27, 10, "bright")
     rail(q, F, O, F.floor_r - .20, "fence", "bright", "bright", 1.30, posts_n=10)
     spots = works(F, tops, hold=LIFT)
-    near = [("wall", .010), ("cap", .010), ("edge2", .05), ("drops", .006), ("ridges", .009), ("dishes", .003), ("sprues", .003), ("boss", .004), ("ballring", .003), ("ballcap", .003), ("ball", .0022), ("rod", .003), ("hoop", .002), ("stays", .003), ("floor", .002), ("lines", .004), ("dais", .002), ("channel", .004), ("cups", .004), ("rail", .004), ("stands", .003), ("arms", .003), ("holders", .0002), ("brackets", .003), ("lip", .003), ("outer", .02), ("edge", .01)]
+    near = [("wall", .010), ("cap", .010), ("edge2", .05), ("drops", .006), ("ridges", .009), ("dishes", .003), ("sprues", .003), ("highgates", .006), ("hoopcups", .006), ("boss", .007), ("ballring", .003), ("ballcap", .003), ("ball", .0045), ("rod", .003), ("hoop", .0045), ("stays", .005), ("floor", .002), ("lines", .004), ("dais", .002), ("channel", .004), ("cups", .004), ("rail", .004), ("stands", .003), ("arms", .003), ("holders", .0002), ("brackets", .003), ("lip", .003), ("outer", .02), ("edge", .01)]
     far = [("wall", .06), ("cap", .06), ("outer", .03), ("ridges", .03), ("ball", .010), ("hoop", .012), ("rail", .016), ("stands", .010), ("dais", .01), ("lip", .01), ("edge", .03)]
     # from eight metres on one point is about 8 mm; walls, crown and floor stay as they are, so near and middle may stand side by side
-    loose = dict(dishes=.008, cups=.008, stands=.008, rail=.009, drops=.010, sprues=.008, boss=.010, ballring=.008, ballcap=.008, ball=.006, rod=.010, hoop=.008, stays=.010, dais=.008, lip=.008, arms=.008, holders=.003, brackets=.008)
+    loose = dict(dishes=.008, cups=.008, stands=.008, rail=.009, drops=.010, sprues=.008, highgates=.010, hoopcups=.010, boss=.010, ballring=.008, ballcap=.008, ball=.006, rod=.010, hoop=.008, stays=.010, dais=.008, lip=.008, arms=.008, holders=.003, brackets=.008)
     middle = [(k, loose.get(k, v)) for k, v in near]
-    dense = [("floor", 40), ("stands", 40), ("dais", 40), ("rail-panel", 18), ("rail", 20), ("lip", 20), ("wall", 21), ("cap", 16), ("ridges", 14), ("drops", 16), ("ball", 16), ("cups", 22), ("lines", 12), ("arms", 24), ("holders", 40), ("brackets", 24), ("dishes", 24), ("outer", 7), ("edge", 10), ("channel", 16)]
-    H.finish(spots, dict(tops=tops, captures=[{"file": "cap-1.npy", "at": [float(C[0]) + 1.9, 2.4, float(C[2]) + 1.9]}]), near, far, dense, skip=("cups", "lines", "arms", "holders", "brackets", "dishes", "drops", "sprues", "boss", "channel", "stays", "rod", "ballring", "ballcap"), export=export, middle=middle)
+    dense = [("floor", 40), ("stands", 40), ("dais", 40), ("rail-panel", 18), ("rail", 20), ("lip", 20), ("wall", 21), ("cap", 16), ("ridges", 14), ("drops", 16), ("ball", 16), ("cups", 22), ("hoopcups", 10), ("lines", 12), ("arms", 24), ("holders", 40), ("brackets", 24), ("dishes", 24), ("outer", 7), ("edge", 10), ("channel", 16)]
+    H.finish(spots, dict(tops=tops, captures=[{"file": "cap-1.npy", "at": [float(C[0]) + 1.9, 2.4, float(C[2]) + 1.9]}]), near, far, dense, skip=("cups", "lines", "arms", "holders", "brackets", "dishes", "drops", "sprues", "highgates", "hoopcups", "boss", "channel", "stays", "rod", "ballring", "ballcap"), export=export, middle=middle)
 
 
 if __name__ == "__main__":
