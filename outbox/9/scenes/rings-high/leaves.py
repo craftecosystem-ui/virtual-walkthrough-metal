@@ -7,11 +7,11 @@ import numpy as np
 from ring import A0, A1
 
 RAILS = 3.80, 4.45, 5.10  # metres above the floor, the line each leaf hangs from
-LONG, WIDE, PITCH, OFF = .50, .17, .28, .34  # a leaf; from leaf to leaf along the wall; from the wall to the rail
+LONG, WIDE, PITCH, OFF = .50, .17, .265, .34  # a leaf; from leaf to leaf along the wall; from the wall to the rail
 SPEED, TURNS, FADE, MOST = 7.0, .9, 1.1, 38.0  # metres a second, swings a second, seconds, degrees
 
 
-def places(s_of, a_of, gongs, clear=2.1):
+def places(s_of, a_of, gongs, clear=2.9):
     """Way along the wall of every leaf, rail by rail, every second rail shifted by half a step; none behind a gong."""
     s0, s1 = float(s_of(A0)) + .9, float(s_of(A1)) - .9
     n = int((s1 - s0) / PITCH)
@@ -34,4 +34,4 @@ if __name__ == "__main__":
     q = list(places(V.s_of, V.a_of, V.SWELL))
     a, b = float(V.s_of(A0)), float(V.s_of(A1))
     print("wall", round(b - a, 1), "m; gongs at", [round(v - a, 1) for v in g], "apart", round(g[1] - g[0], 1), "leaves of one half", len(q), "triangles", 4 * len(q))
-    print("from the north gong to the far end", round((b - g[0]) / SPEED, 1), "s, to the other gong", round((g[1] - g[0]) / SPEED, 1), "s; swing there", [round(max(swing(t / 50, w, b - a) for t in range(900)), 1) for w in (2.1, g[1] - g[0], b - g[0])])
+    print("from the north gong to the far end", round((b - g[0]) / SPEED, 1), "s, to the other gong", round((g[1] - g[0]) / SPEED, 1), "s; swing there", [round(max(swing(t / 50, w, b - a) for t in range(900)), 1) for w in (2.9, g[1] - g[0], b - g[0])])

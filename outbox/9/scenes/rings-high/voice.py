@@ -21,7 +21,7 @@ SWELL = (59.36, 120.64)
 FINE = np.linspace(A0 - 1, A1 + 1, 3000)
 ALONG = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pt(outer(FINE), FINE, 0), axis=0), axis=1))]
 s_of, a_of = lambda a: np.interp(a, FINE, ALONG), lambda s: np.interp(s, ALONG, FINE)
-GONG_Y, GONG_R = 3.05, 1.62
+GONG_Y, GONG_R = 3.24, 2.40
 DOOR = dict(w=1.5, spring=2.35, rise=.95)
 DADO, CORNICE = .66, .42
 
@@ -44,17 +44,17 @@ def ripple(a, y):
     d = 0
     for c in SWELL:
         q = np.hypot(s_of(a) - s_of(c), y - Y - GONG_Y)
-        d = d + .072 * np.exp(-np.maximum(q - 2, 0) / 6.5) * np.cos(TAU * (q - 1.9) / 1.18) * smooth(1.2, 2.3, q)
+        d = d + .072 * np.exp(-np.maximum(q - 2.8, 0) / 6.5) * np.cos(TAU * (q - 2.7) / 1.18) * smooth(2.0, 3.1, q)
     return d * smooth(DADO, DADO + .7, y - Y) * smooth(0, 1.1, vault(outer(a)) - CORNICE - y) * smooth(A0, A0 + 2.5, a) * smooth(A1, A1 - 2.5, a)
 
 
 def sheet_east(R):
     f = lambda u, v: (lambda y: pt(outer(u), u, y) + OUT_N(u) * ripple(u, y)[..., None])(Y + .5 + (vault(outer(u)) + .30 - Y - .5) * v)
-    n = 176
+    n = 136
     cut = a_of(np.linspace(s_of(A0 - .3), s_of(A1 + .3), n + 1))
     for i in range(4):
         k = slice(i * n // 4, (i + 1) * n // 4 + 1)
-        R.surface("v-wall", f, cut[k], np.linspace(0, 1, 24), lambda P: -P * [1, 0, 1], shift=(s_of(cut[k][0]), 0))
+        R.surface("v-wall", f, cut[k], np.linspace(0, 1, 15), lambda P: -P * [1, 0, 1], shift=(s_of(cut[k][0]), 0))
 
 
 def moulding(R, r, sign, y, prof, skin, n, tile=None, a0=A0 - .1, a1=A1 + .1, dens=.9):
@@ -62,7 +62,7 @@ def moulding(R, r, sign, y, prof, skin, n, tile=None, a0=A0 - .1, a1=A1 + .1, de
     R.swept(skin, C, S, prof, dens=dens, tile=tile)
 
 
-def skirting(R, r, sign, n=84):
+def skirting(R, r, sign, n=64):
     """Foot of the wall: a roll, a band of petals, a roll, and behind its lip the trough of light."""
     moulding(R, r, sign, Y, [(.17, -.02), (.17, .08), (.152, .112), (.105, .13)], "v-bronze", n)
     moulding(R, r, sign, Y, [(.105, .125), (.080, .525)], "v-petals", n, tile=1.6)
@@ -70,7 +70,7 @@ def skirting(R, r, sign, n=84):
     moulding(R, r, sign, Y, [(.107, .602), (-.02, .602)], "v-trough", n)
 
 
-def cornice(R, r, sign, n=84):
+def cornice(R, r, sign, n=60):
     C, S = line(r, A0 - .1, A1 + .1, n, 0, 0, sign)
     C[:, 1] = vault(r(np.linspace(A0 - .1, A1 + .1, n + 1)))
     R.swept("v-bronze", C, S, [(-.02, -CORNICE), (.055, -CORNICE + .015), (.075, -.36), (.055, -.32), (.060, -.30)], dens=.8)
@@ -95,25 +95,27 @@ def inside_wall(R):
 
 def gong(R, c):
     n = OUT_N(c)
-    p = pt(outer(c), c, Y + GONG_Y) + n * .36
+    p = pt(outer(c), c, Y + GONG_Y) + n * .82
     k = GONG_R
-    q = soften([(k - .02, -.20), (k + .02, -.06, .04), (k, .0, .03), (k * .93, .022, .02), (k * .90, .010, .01), (k * .62, .050, .10), (k * .59, .030, .01), (k * .56, .050, .01), (k * .30, .068, .04), (k * .265, .080, .02), (k * .20, .165, .12), (k * .10, .205, .1), (.004, .215)], .02)
-    R.turned("v-disc", q[4:], p, 64, axis=n, dens=1.6, flat=True)
-    R.turned("v-gong", q[:5], p, 64, axis=n, dens=1.2)
-    R.turned("v-bronze", soften([(k - .03, -.20), (k * .5, -.16), (1e-9, -.10)], .02), p, 48, axis=n, dens=.3, inside=True)
+    face = [(k * .965, .030), (k * .90, .012), (k * .66, .052), (k * .60, .030), (k * .36, .075), (k * .30, .060), (k * .245, .100), (k * .19, .205), (k * .10, .262), (.004, .275)]
+    R.turned("v-disc", soften(face, .04, 2), p, 48, axis=n, dens=1.6, flat=True)
+    R.turned("v-gong", soften([(k - .02, -.28), (k + .02, -.08, .04), (k, .0, .03), (k * .965, .030)], .02, 3), p, 48, axis=n, dens=1.2)
+    for v, w, z in ((.945, .050, .024), (.63, .042, .041), (.33, .036, .067)):  # rings beaten up from behind and polished
+        R.turned("v-horn", [(k * v + w * math.cos(g), z - .010 + w * .8 * math.sin(g)) for g in np.linspace(0, np.pi, 5)], p, 48, axis=n, dens=.6)
+    R.turned("v-bronze", soften([(k - .03, -.28), (k * .5, -.22), (1e-9, -.14)], .02, 3), p, 28, axis=n, dens=.3, inside=True)
     t = unit(np.cross([0, 1, 0], n))
     for s in (-1, 1):
         a = p + t * s * k * .40 + np.array([0, k * .945, 0]) - n * .09
-        b = np.array([a[0], Y + GONG_Y + k + .86, a[2]])  # straight above: the chains hang plumb
+        b = np.array([a[0], Y + GONG_Y + k + .95, a[2]])  # straight above: the chains hang plumb
         R.turned("v-brass", half(.055, .016, 5, -90, 270), a - [0, .035, 0], 12, axis=t, dens=.4)  # the eye on the rim that takes the chain
-        m = 11
+        m = 9
         for j in range(m):
             e = a + (b - a) * (j + .5) / m
-            g = np.linspace(0, TAU, 9)
+            g = np.linspace(0, TAU, 8)
             v = t if j % 2 else n
-            R.tube("v-brass", e + np.sin(g)[:, None] * v * .026 + np.cos(g)[:, None] * np.array([0, 1, 0]) * (np.linalg.norm(b - a) / m * .74), .012, 4, dens=.3)
-        R.turned("v-brass", soften([(1e-9, .0), (.06, .02), (.075, .06), (.05, .10), (.05, .60)], .02), b + n * .14, 14, axis=-n, dens=.4)
-    beam(R, p + n * 2.6 + t * 1.2 + [0, 2.4, 0], p, 62, (1, .86, .66), (.7, .5), 70)
+            R.tube("v-brass", e + np.sin(g)[:, None] * v * .026 + np.cos(g)[:, None] * np.array([0, 1, 0]) * (np.linalg.norm(b - a) / m * .74), .015, 3, dens=.3)
+        R.turned("v-brass", soften([(1e-9, .0), (.06, .02), (.075, .06), (.05, .10), (.05, 1.05)], .02), b + n * .10, 12, axis=-n, dens=.4)
+    beam(R, p + n * 3.4 + t * 1.4 + [0, 2.6, 0], p, 110, (1, .86, .66), (.7, .5), 70)
 
 
 def bells_row(R, c, count=7):
@@ -203,11 +205,11 @@ def lines(R, west):
     """Brass in the floor. Along the hall the wave of the wall; round each gong the rings that answer a step."""
     for k, v in enumerate((.17, .5, .83)):
         r = lambda a, v=v: inner(a) + (outer(a) - inner(a)) * v
-        C, S = line(r, A0 + .1, A1 - .1, 76, Y)
+        C, S = line(r, A0 + .1, A1 - .1, 60, Y)
         inlay(R, C, S, .024 if k == 1 else .012)
     for c in SWELL:
         o = pt(outer(c), c, Y)
-        for q in (2.0, 2.45, 3.05, 3.85, 4.9, 6.2):
+        for q in (3.3, 3.8, 4.5, 5.4, 6.6):
             g = np.linspace(0, TAU, 161)
             C = o + q * np.stack([np.sin(g), 0 * g, -np.cos(g)], 1)
             r, a = np.hypot(C[:, 0], C[:, 2]), np.degrees(np.arctan2(C[:, 0], -C[:, 2])) % 360
@@ -216,7 +218,7 @@ def lines(R, west):
             for m in runs:
                 if ok[m[0]] and len(m) > 4:
                     m = m[::2] if len(m) % 2 else np.r_[m[::2], m[-1]]
-                    inlay(R, C[m] + [0, .0012, 0], unit(C[m] - o), .034 - .0035 * q)
+                    inlay(R, C[m] + [0, .0012, 0], unit(C[m] - o), .036 - .0038 * q)
 
 
 def ends(R):
@@ -242,7 +244,7 @@ def hanging(R):
         P = np.stack([p + t * x + np.array([0, v, 0]) + n * (d + v * lean) for v, r in ((-.02, .45), (-k, 1.0)) for x, d in ((-w * r, 0), (0, .028 * r), (w * r, 0))]).reshape(2, 3, 3)
         R.add("v-leaf", P, np.broadcast_to(np.stack([n - t * .30, n, n + t * .30]), P.shape), np.stack(np.broadcast_arrays(np.array([-w, 0, w])[None], np.array([0, k])[:, None]), -1), look=n, dens=.6)
     for y in leaves.RAILS:
-        for lo, hi in ((A0 + .5, SWELL[0] - 4.6), (SWELL[0] + 4.6, SWELL[1] - 4.6), (SWELL[1] + 4.6, A1 - .5)):
+        for lo, hi in ((A0 + .5, SWELL[0] - 6.9), (SWELL[0] + 6.9, SWELL[1] - 6.9), (SWELL[1] + 6.9, A1 - .5)):
             C, _ = line(outer, lo, hi, max(6, int((hi - lo) / 1.6)), Y + y, leaves.OFF, -1)
             R.tube("v-bronze", C, .011, 4, dens=.2)
 
@@ -263,11 +265,11 @@ RAM = dict(k=.36, long=.46, shape=1.0, r1=.098, r0=.026, dark=.23, joints=(.16, 
 HIGH = dict(k=.25, long=.50, r1=.046, shape=.95, garland=.055, sing=True)
 BEAR = dict(k=.24, long=.42, r1=.066, shape=.95, garland=.05, sing=True)
 SHEAVES = [
-    (28.5, "outer", 44, False, [(H.straight, (-.02, 1.55, .10, -4, 5), LONG), (H.crook, (-1.10, 1.44, .30, -24, 0), FLAT), (H.ram, (1.20, 1.62, .10, 20, 0), RAM), (H.sigh, (-.42, 2.80, .22), HIGH), (H.bearer, (2.30, 3.04, .30), BEAR)]),
-    (76, "inner", 14, True, [(H.ram, (.10, 1.60, .30, 0, 4), RAM), (H.straight, (-1.24, 1.52, .0, -22, 4), LONG), (H.crook, (1.16, 1.44, .30, 24, 0), FLAT), (H.sigh, (.62, 2.80, .20), HIGH)]),
+    (41, "inner", -60, True, [(H.straight, (-.02, 1.55, .10, -4, 5), LONG), (H.crook, (-1.10, 1.44, .30, -24, 0), FLAT), (H.ram, (1.20, 1.62, .10, 20, 0), RAM), (H.sigh, (-.42, 2.80, .22), HIGH), (H.bearer, (2.30, 3.04, .30), BEAR)]),
+    (73, "inner", 14, True, [(H.ram, (.10, 1.60, .30, 0, 4), RAM), (H.straight, (-1.24, 1.52, .0, -22, 4), LONG), (H.crook, (1.16, 1.44, .30, 24, 0), FLAT), (H.sigh, (.62, 2.80, .20), HIGH)]),
     (90, "outer", 0, False, [(H.crook, (.0, 1.46, .42, 0, 4), {**FLAT, "k": .46}), (H.ram, (-1.24, 1.60, .10, -20, 0), RAM), (H.straight, (1.16, 1.52, .0, 18, 4), LONG), (H.sigh, (-.52, 2.84, .2), HIGH), (H.bearer, (2.30, 3.04, .3), BEAR)]),
-    (104, "inner", -14, False, [(H.ram, (.10, 1.60, .30, 0, 4), RAM), (H.crook, (-1.18, 1.44, .30, -24, 0), FLAT), (H.straight, (1.22, 1.52, .0, 20, 4), LONG), (H.sigh, (-.62, 2.80, .20), HIGH)]),
-    (151.5, "outer", -44, True, [(H.straight, (-.02, 1.55, .10, -4, 5), LONG), (H.ram, (-1.24, 1.60, .10, -20, 0), RAM), (H.crook, (1.10, 1.44, .30, 24, 0), FLAT), (H.sigh, (.50, 2.80, .22), HIGH), (H.bearer, (-2.30, 3.04, .30), BEAR)]),
+    (107, "inner", -14, False, [(H.ram, (.10, 1.60, .30, 0, 4), RAM), (H.crook, (-1.18, 1.44, .30, -24, 0), FLAT), (H.straight, (1.22, 1.52, .0, 20, 4), LONG), (H.sigh, (-.62, 2.80, .20), HIGH)]),
+    (139, "inner", 60, False, [(H.straight, (-.02, 1.55, .10, 4, 5), LONG), (H.crook, (-1.10, 1.44, .30, -24, 0), FLAT), (H.ram, (1.20, 1.62, .10, 20, 0), RAM), (H.sigh, (-.50, 2.80, .22), HIGH), (H.bearer, (2.30, 3.04, .30), BEAR)]),
 ]
 
 
@@ -279,8 +281,8 @@ def sheaves(R):
         G = H.Group(R, foot, [n[0] * c - n[2] * s, 0, n[0] * s + n[2] * c], Y, mirror)
         got = H.sheaf(G, plan)
         for j, h in enumerate(got[:3]):
-            small = j == 1
-            top = H.reed(G, h, low=.17, dish=.125 if small else .11)
+            small = plan[j][2]["long"] < .4
+            top = H.reed(G, h, low=.17, dish=.125 if small else .11, reach=.02 if plan[j][2]["long"] > .4 else .15)  # in a shallow bell it stands further out
             f = unit(h["ax"] * [1, 0, 1])
             if small:  # a little work of 5.5 cm: five times larger behind, the true one before it
                 R.turned("v-felt", [(.075, 0), (.075, .035), (1e-9, .036)], top - f * .035, 20, dens=.4)
@@ -310,12 +312,12 @@ def sheaves(R):
 def gallery(R, west):
     floor(R)
     (pipes_west if west else sheet_east)(R)
-    lobes(R, "v-vault", "v-brass", vault, lambda a: inner(a) - .03, lambda a: outer(a) + .05, A0 - .3, A1 + .3, 32, deep=.34, nr=10, na=6, grow=lambda r: smooth(10.5, 21, r) * .8 + .2)
+    lobes(R, "v-vault", "v-brass", vault, lambda a: inner(a) - .03, lambda a: outer(a) + .05, A0 - .3, A1 + .3, 26, deep=.34, nr=7, na=5, grow=lambda r: smooth(10.5, 21, r) * .8 + .2)
     inside_wall(R)
     skirting(R, outer, -1)
-    skirting(R, inner, 1, 80)
+    skirting(R, inner, 1, 52)
     cornice(R, outer, -1)
-    cornice(R, inner, 1, 80)
+    cornice(R, inner, 1, 48)
     lines(R, west)
     ends(R)
     for c in SWELL:
@@ -432,9 +434,10 @@ def before(i, u, y, d, to=(0, 1.55)):
 SHOTS = {
     "group": (*before(0, .35, 1.62, 4.6, (.45, 1.75)), 62),
     "mouth": (*before(0, .15, 1.62, 1.85, (.02, 1.5)), 58),
-    "back": (pt(18.4, 43, Y + 1.62), pt(21.0, 27, Y + 1.7), 74),
+    "back": (pt(17.6, 55, Y + 1.62), pt(15.6, 40.5, Y + 1.7), 74),
     "gate": (pt(18.6, 4, Y + 1.62), pt(11.3, 0, Y + 2.3), 78),
-    "door": (pt(18.6, 15.5, Y + 1.62), pt(20.6, 47, Y + 2.2), 78),
+    "door": (pt(18.6, 15.5, Y + 1.62), pt(18.6, 47.5, Y + 2.25), 80),
+    "strike": (pt(20.4, 53, Y + 1.62), pt(outer(59.4), 59.8, Y + 2.9), 80),
     "swell": (pt(16.6, 41, Y + 1.62), pt(24.2, 66, Y + 2.9), 82),
     "gong": (pt(18.2, 57, Y + 1.62), pt(outer(59.4), 59.4, Y + 2.75), 70),
     "middle": (pt(15.2, 76, Y + 1.62), pt(20.5, 98, Y + 3.0), 82),
