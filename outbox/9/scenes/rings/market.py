@@ -75,10 +75,18 @@ class Market(Ring):
                     for i, (d, h) in enumerate(((.17, 0), (.27, 0), (.37, 0), (.22, .085), (.32, .085), (.27, .17))):
                         c0 = side.put(np.array(1.30 + .05 * ((i * 3) % 4)), h + .001 * i, np.array(d + .006 * i))
                         self.add("steel", box(tuple(c0), (1.35, .082, .088), m), "bars", .6)
+                if y > 2:
+                    # bowls set one in the other
+                    for i, x in enumerate((1.05, 1.42, 1.80)):
+                        R = (.13, .105, .12)[(i + seven) % 3]
+                        p = side.put(np.array(x), y + .028, np.array(.12))
+                        for j in range(top_ := 3 + (i + seven) % 2):
+                            q_ = [(0, 0), (R * .40, 0), (R * .80, .32 * R), (R, .75 * R), (R * .965, .75 * R), (R * .74, .36 * R), (0, .10 * R)][0 if j == 0 else 2:6 if j == top_ - 1 else 5]
+                            self.add(("brass", "tin")[(i + seven + (q > 0)) % 2], turned(q_, 11, (p[0], p[1] + j * .034, p[2]), size=R), "bowls", .6)
                 # weights in a row, each half as heavy as the last
                 kind = (seven + (q > 0) + (y > 2)) % 3
                 x, z = .92, .060
-                for i in range(6 if kind < 2 else 0):
+                for i in range(6 if kind < 2 and y < 2 else 0):
                     p = side.put(np.array(x), y + .028, np.array(.12))
                     w = [(z * .86, 0), (z, z * .25), (z * .92, z * 1.35), (z * .34, z * 1.62), (z * .34, z * 1.85), (z * .50, z * 2.05), (z * .30, z * 2.35), (0, z * 2.40)] if kind == 0 else [(z, 0), (z, z * .85), (0, z * .85)]
                     self.add("brass" if kind == 0 else "steel", turned(w, 9, tuple(p), size=z * .62), "weights", .5)
@@ -98,7 +106,7 @@ class Market(Ring):
             for y0, y1, d in ((1.28, 1.345, .24), (2.535, 2.61, .24)):
                 self.add("blue", slab(back, .34, L - .34, y0, y1, -.01, d, 7), "pigeon hole rims", .6)
             for x in (.34, L - .40):
-                self.add("blue", slab(back, x, x + .065, 1.30, 2.6, -.01, .228, 2, ("front", "left", "right")), "pigeon hole rims", .6)
+                self.add("blue", slab(back, x + .008, x + .057, 1.335, 2.545, -.01, .228, 2, ("front", "left", "right")), "pigeon hole rims", .6)
         else:
             self.add("steel", self.rod(back, .5, L - .5, 2.52, .32, .016), "hook rail", .5)
             for x in np.linspace(.8, L - .8, 5):
@@ -114,7 +122,7 @@ class Market(Ring):
         self.add("steel", frame(back, [(.7, 3.05), (.7, 3.30), (L - .7, 3.30), (L - .7, 3.05)], [(-.005, -.02), (-.005, .05), (.05, .05), (.05, -.02)], closed=True), "window frame", .5)
         f = back.face(L / 2)
         p, q = back.at(L / 2, .30), back.at(L / 2, .45)
-        self.light("counter", "AREA", [p[0], 2.50, p[1]], 46 if not great else 80, (1, .72, .42), [L * .7, .06], [q[0], .9, q[1]], 140)
+        self.light("counter", "AREA", [p[0], 2.50, p[1]], 60 if not great else 100, (1, .80, .56), [L * .7, .06], [q[0], .9, q[1]], 140)
         # roller, slats and awning
         front = self.arc(s, FRONT, a0 + .25, a1 - .25, 7)
         u = np.linspace(0, front.L, 7)
@@ -128,10 +136,69 @@ class Market(Ring):
         if not great:
             tip = (1.42, 1.15, 1.55)[(k + (2 if s < 0 else 0)) % 3]
             self.awning(front, tip, 2.78 + .06 * (k % 3))
+        self.goods(front, seven * 2 + (s < 0), great)
+        g, h = front.at(front.L / 2, 1.9), front.at(front.L / 2, .30)
+        self.light("goods", "AREA", [g[0], 3.95, g[1]], 38, (1, .88, .72), [front.L * .7, .06], [h[0], 2.4, h[1]], 110)
         if s < 0 or great:
             c = polar(20.2 if great else 21.12, s * rad(mid))
             m = s * rad(mid)
             self.balance((c[0], 0, c[1]), m, 1.0 if great else .42, 3.56 if great else 2.62, great)
+
+    def goods(self, front, n, great):
+        """Pots, ladles, sieves, trays and bells on hooks along a rail before the booth, above the heads."""
+        L, y, d = front.L, 2.72, .30
+        parts = [(.10, 1.15), (L - 1.15, L - .10)] if great else [(.10, L - .10)]
+        rng = np.random.default_rng(70 + n)
+        for a, b in parts:
+            self.add("steel", self.rod(front, a, b, y, d, .011, 7), "goods rail", .5)
+            for u in (a + .02, b - .02):
+                self.stick(front.put(np.array(u), y, np.array(d)), front.put(np.array(u), y + .30, np.array(-.02)), .009)
+            u, k = a + .22, n
+            while u < b - .16:
+                kind = ("pot", "ladle", "tray", "bell", "ladle", "sieve", "pot", "tray")[k % 8]
+                skin = ("brass", "tin", "brass", "brass", "tin", "tin", "tin", "brass")[(k + n) % 8]
+                w = {"pot": .30, "ladle": .17, "tray": .34, "bell": .22, "sieve": .26}[kind]
+                p = front.put(np.array(u), y, np.array(d))
+                f = front.face(u)
+                self.hung(kind, skin, p, math.atan2(f[0], -f[1]) + rng.uniform(-.35, .35), rng.uniform(.88, 1.1))
+                u += w + rng.uniform(.02, .10)
+                k += 1
+
+    def stick(self, a, b, r, skin="steel", n=5, name="goods hooks"):
+        M = relief.tube(np.linspace(a, b, 2), r, n)
+        self.add(skin, (M[0], M[4], M[1], np.concatenate([M[3][:, [0, 1, 2]], M[3][:, [0, 2, 3]]])), name, .4)
+
+    def hung(self, kind, skin, p, m, k):
+        x, y, z = (float(v) for v in p)
+        down = lambda v: p - np.array([0, v, 0])
+        if kind == "pot":
+            R = .115 * k
+            foot = y - .13 - 2.0 * R
+            q = cutdown(curve(np.array([(0, 0), (R * .45, .02 * R), (R * .92, .42 * R), (R, .85 * R), (R * .80, 1.35 * R), (R * .56, 1.58 * R), (R * .60, 1.74 * R), (R * .78, 1.86 * R)]), 3), .002)
+            self.add(skin, turned(q, 14, (x, foot, z), size=R * .7), "goods, pots", .8)
+            self.add(skin, turned([(R * .76, 1.85 * R), (R * .55, 1.72 * R), (R * .50, 1.56 * R), (0, 1.30 * R)], 14, (x, foot, z), size=R * .6), "goods, pots", .5)
+            for s in (-1, 1):
+                self.stick(np.array([x + s * R * .70 * math.cos(m), foot + 1.82 * R, z + s * R * .70 * math.sin(m)]), p, .0035, n=4)
+        elif kind == "ladle":
+            h, R = .30 * k, .052 * k
+            self.stick(p, down(h), .0065, skin, 6, "goods, ladles")
+            q = [(0, 0), (R * .55, .16 * R), (R * .92, .55 * R), (R, 1.0 * R)]
+            o = (x, y - h - .9 * R, z)
+            self.add(skin, turned(q, 12, o, size=R), "goods, ladles", .7)
+            self.add(skin, turned([(R * .97, 1.0 * R), (R * .88, .58 * R), (R * .52, .20 * R), (0, .05 * R)], 12, o, size=R), "goods, ladles", .5)
+        elif kind in ("tray", "sieve"):
+            R = (.150 if kind == "tray" else .115) * k
+            self.add(skin, self.pan(down(.09 + 2 * R), R, m), "goods, trays", .8)
+            self.add(skin, self.pan(down(.09 + 2 * R) - .004 * np.array([math.sin(m), 0, -math.cos(m)]), R, m, True), "goods, trays", .5)
+            self.stick(down(.10), p, .0035, n=4)
+        else:
+            R = .070 * k
+            q = [(R, 0), (R * 1.04, .06 * R), (R * .82, .45 * R), (R * .66, 1.1 * R), (R * .58, 1.55 * R), (R * .34, 1.82 * R), (0, 1.90 * R)]
+            o = (x, y - .12 - 1.9 * R, z)
+            self.add(skin, turned(q, 14, o, size=R), "goods, bells", .9)
+            self.add(skin, turned([(0, 1.70 * R), (R * .52, 1.45 * R), (R * .60, 1.0 * R), (R * .96, .0)], 14, o, size=R), "goods, bells", .4)
+            self.stick(down(.125), p, .004, n=4)
+            self.stick(down(.12 + .3 * R), down(.12 + 1.85 * R), .006, n=4)
 
     def rod(self, line, u0, u1, y, d, r, n=9):
         u = np.linspace(u0, u1, n)
@@ -141,7 +208,7 @@ class Market(Ring):
         M = line.turn(U, np.zeros(U.shape), np.repeat(np.sin(t)[:, None], n, 1), np.repeat(np.cos(t)[:, None], n, 1))
         return grid(P, M, np.stack([U, np.repeat((t * r)[:, None], n, 1)], -1))
 
-    def pan(self, p, r, m):
+    def pan(self, p, r, m, back=False):
         t = np.linspace(0, TAU, 15)
         k = np.array([1.0, .96, .80, .35, 0])
         z = np.array([.035, .012, 0, .004, .006])
@@ -149,7 +216,7 @@ class Market(Ring):
         P = np.stack([x * math.cos(m) + z[:, None] * math.sin(m), y, x * math.sin(m) - z[:, None] * math.cos(m)], -1)
         face = np.array([math.sin(m), 0, -math.cos(m)])
         w = np.r_[np.cumsum(np.hypot(np.diff(r * k), np.diff(z))[::-1])[::-1], 0][:, None]
-        return smooth_grid(P + p, np.stack([w * np.sin(t), w * np.cos(t)], -1), np.asarray(p) + face * 3)
+        return smooth_grid(P + p, np.stack([w * np.sin(t), w * np.cos(t)], -1), np.asarray(p) + face * (-3 if back else 3))
 
     def awning(self, line, tip, low):
         """Seven plates lapped like tiles, each bent up a little at its edges, with a scalloped lip."""
@@ -236,7 +303,7 @@ class Market(Ring):
             self.add("steel", frame(line, o, [(-.012, -.03), (-.012, .035), (.0, .05), (.075, .05), (.085, .04), (.085, -.03)], closed=o is light), "door frame", .6)
         self.add("steel", slab(line, c - w / 2 - .16, c + w / 2 + .16, 1.10, 1.19, -.10, .055, 7), "bar", .8)
         for x in (-w / 2 - .06, w / 2 + .06):
-            self.add("blue", slab(line, c + x - .07, c + x + .07, 1.02, 1.27, -.01, .100, 2), "bar holds", .5)
+            self.add("blue", slab(line, c + x - .050, c + x + .050, 1.02, 1.27, -.01, .100, 2), "bar holds", .5)
         p = line.put(np.array(c), .80, np.array(.09))
         m = math.atan2(line.face(c)[0], -line.face(c)[1])
         body = [(.095, 0), (.11, .02), (.11, .18), (.095, .20)]
@@ -283,9 +350,9 @@ class Market(Ring):
             for side in (-1, 1):
                 line = Line(polar(r, np.full(4, a + side * .07 / 15)), polar(15, a + side * .4))
                 self.add("blue", swept(line, np.array([(0, 3.98), (0, 4.53)]), line.s), "beams", .5)
-            line = Line(polar(r, np.full(4, a)), polar(15, a + .4))
-            U, D = np.meshgrid(line.s, [-.075, .075])
-            P = line.put(U, np.full(U.shape, 3.98), D)
+            U, D = np.meshgrid(r - r[0], [-.075, .075])
+            e = [polar(r, np.full(4, a + side * .07 / 15)) for side in (-1, 1)]
+            P = np.stack([np.stack([q[:, 0], np.full(4, 3.98), q[:, 1]], -1) for q in e])
             self.add("steel", grid(P, np.broadcast_to([0, -1.0, 0], P.shape), np.stack([U, D], -1)), "beams", .5)
 
     def inner(self, s):

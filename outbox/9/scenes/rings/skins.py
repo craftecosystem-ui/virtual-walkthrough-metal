@@ -78,7 +78,7 @@ def earth(C, dark, mid_, pale, rough, wave=.006, seed=0):
 def house_lime(name):
     """Ochre lime, laid by hand: the sweep of four fingers, fan by fan, half worn away."""
     C = cloth(2.4, 2.4, .0015, 3)
-    c, q, H, (big, mid, fine, tiny) = earth(C, (.31, .180, .080), (.49, .305, .145), (.65, .445, .235), (.62, .88), seed=1)
+    c, q, H, (big, mid, fine, tiny) = earth(C, (.30, .195, .105), (.48, .330, .185), (.64, .475, .290), (.62, .88), seed=1)
     X, Y = plane(C)
     p = .40
     S = np.zeros_like(H)
@@ -98,6 +98,11 @@ def house_lime(name):
     crack = ramp(np.abs(big[..., 1] - .5), .006, 0) * ramp(mid[..., 1], .45, .75)
     H = H - crack * .0012
     c = c * (1 - .55 * crack)[..., None]
+    # old smoke, grey with a breath of green, and places where fresh lime was laid over it
+    soot = ramp(big[..., 0] * .55 + mid[..., 1] * .30 + fine[..., 0] * .15, .50, .80)
+    c = mix(soot * .70, c, V(.170, .185, .135))
+    white = ramp(big[..., 2] * .60 + mid[..., 0] * .25 + fine[..., 1] * .15, .56, .72)
+    c = mix(white * .34, c, V(.62, .575, .455)).astype(np.float32)
     keep(name, (c, q, None, C.grad(H), np.ones_like(q)), (2.4, 2.4))
 
 
@@ -115,7 +120,7 @@ def house_roof(name):
 def house_floor(name):
     """Beaten earth, oiled and rubbed until it shines, darker where one walks."""
     C = cloth(2.4, 2.4, .0015, 7)
-    c, q, H, (big, mid, fine, tiny) = earth(C, (.085, .034, .018), (.165, .066, .032), (.25, .115, .056), (.20, .46), wave=.0035, seed=2)
+    c, q, H, (big, mid, fine, tiny) = earth(C, (.105, .052, .032), (.200, .100, .060), (.295, .165, .105), (.20, .46), wave=.0035, seed=2)
     sr, _ = C.slope("rub", .5, .06)
     sb, h = C.slope("beat", 2.4, .035)
     spot = ramp(tiny[..., 0] * .5 + fine[..., 1] * .5, .74, .90)
@@ -352,6 +357,14 @@ def market_brass(name):
 
 
 @skin("market")
+def market_tin(name):
+    """Fresh tin on kitchen goods, brighter than the steel."""
+    C = cloth(1.0, 1.0, .0014, 58)
+    c, q, m, s, o = tinned(C, None, np.full((C.H, C.W), .7, np.float32), seed=5)
+    keep(name, (np.clip(c * 1.2, 0, .95).astype(np.float32), np.clip(q - .08, .10, 1), m, s * .6 + C.slope("beat", 1.0, .20)[0], o), (1.0, 1.0))
+
+
+@skin("market")
 def market_plate(name):
     """The awnings: sheet steel beaten out by hand, blued, with a seam along one edge."""
     C = cloth(1.2, 1.2, .0015, 59)
@@ -379,7 +392,9 @@ def market_slats(name):
     v = (Y / .09) % 1
     H = .010 * np.sqrt(np.maximum(0, 1 - ((v - .5) / .5) ** 2)) - .006 * np.exp(-((np.minimum(v, 1 - v)) * .09 / .0035) ** 2)
     H = (H + .0015 * np.sin(np.floor(Y / .09) * 2.3)).astype(np.float32)
-    keep(name, blued(C, H, worn(C, H), seed=5), (1.44, .72))
+    c, q, m, s, o = blued(C, H, worn(C, H), seed=5)
+    c = c * (1 - .72 * np.exp(-((np.minimum(v, 1 - v)) * .09 / .0050) ** 2))[..., None]
+    keep(name, (np.clip(c * 1.22 + .008, 0, .9).astype(np.float32), np.clip(q + .06, 0, 1), m, s, o), (1.44, .72))
 
 
 def panels(X, Y, w, h, gap=.012, up=.010):
@@ -476,7 +491,13 @@ def market_leaf(name):
         H = np.maximum(H, np.where(r < .017, .013 + .011 * np.sqrt(np.maximum(0, 1 - (r / .017) ** 2)), 0))
     r = np.hypot((((X / .295) + .5) % 1 - .5) * .295, ((Y / .11 + .5) % 1 - .5) * .11)
     H = np.maximum(H, np.where(r < .011, .006 + .007 * np.sqrt(np.maximum(0, 1 - (r / .011) ** 2)), 0)).astype(np.float32)
-    keep(name, blued(C, H, worn(C, H), seed=10), (w, h))
+    c, q, m, s, o = blued(C, H, worn(C, H), seed=10)
+    # the boards: a dark seam at each, and no two of one tone
+    n = (X / .295) % 1
+    seam = np.exp(-(np.minimum(n, 1 - n) * .295 / .0055) ** 2) * (strap > .036)
+    tone = np.array([1.0, .84, 1.14, .93])[np.floor(X / .295).astype(int) % 4]
+    c = np.clip(c * 1.28 + .010, 0, .9) * (tone * (1 - .80 * seam))[..., None]
+    keep(name, (c.astype(np.float32), np.clip(q + .08, 0, 1), m, s, o), (w, h))
 
 
 @skin("market")

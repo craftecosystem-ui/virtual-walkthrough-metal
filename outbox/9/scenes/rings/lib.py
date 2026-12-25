@@ -18,6 +18,7 @@ for p in (SCENES / "bells/make", SCENES / "shaft"):
 import relief
 from relief import PETAL, TAU, arch, bevelled, curve, leaf
 import rooms
+from rooms import shared as web
 from flat import cutdown, fill
 
 rooms.HERE, rooms.WEB, rooms.ROOMS = HERE, OUT, OUT / "rooms"
@@ -102,14 +103,32 @@ def flat(line, loops, d=0.0, step=.35, more=None):
     return P, np.stack([f[:, 0], np.zeros(len(U)), f[:, 1]], -1), P2.copy(), F
 
 
+def offset(o, n, e):
+    """An outline moved by e along its normals; where it would fold over itself at a cusp, the fold is cut across."""
+    p = o + n * e
+    if abs(e) < 1e-4:
+        return p
+    a, d = o[:-1], np.diff(o, axis=0)
+    t = np.clip(((p[:, None] - a) * d).sum(-1) / np.maximum((d * d).sum(-1), 1e-12), 0, 1)
+    gap = np.hypot(*np.moveaxis(p[:, None] - a - t[..., None] * d, -1, 0)).min(1)
+    # at a corner the normal is slanted, so the true distance is shorter by its cosine
+    side = np.stack([d[:, 1], -d[:, 0]], 1) / np.maximum(np.hypot(*d.T), 1e-9)[:, None]
+    slant = np.abs(np.stack([(n * side[np.r_[0, :len(d)]]).sum(1), (n * side[np.r_[:len(d), -1]]).sum(1)])).min(0)
+    ok = gap > abs(e) * slant * .97 - 1e-4
+    ok[[0, -1]] = True
+    i = np.arange(len(o))
+    return np.stack([np.interp(i, i[ok], p[ok, k]) for k in (0, 1)], -1)
+
+
 def frame(line, o, q, sharp=35, closed=False):
     """A profile (away from the opening, out of the wall), from the opening outwards, drawn round an outline in the wall."""
     o = np.asarray(o, float)
-    t = unit(np.gradient(o, axis=0))
     if closed:
-        t = unit(np.roll(o, -1, 0) - np.roll(o, 1, 0))
-        o, t = np.concatenate([o, o[:1]]), np.concatenate([t, t[:1]])
-    n = np.stack([t[:, 1], -t[:, 0]], 1)
+        o = np.concatenate([o, o[:1]])
+    d = unit(np.diff(o, axis=0))
+    d = np.stack([d[:, 1], -d[:, 0]], 1)
+    a, b = np.concatenate([d[-1:] if closed else d[:1], d]), np.concatenate([d, d[:1] if closed else d[-1:]])
+    n = (a + b) / np.maximum(1 + (a * b).sum(1), .5)[:, None]
     c = o.mean(0)
     if np.einsum("ij,ij->i", n, o - c).mean() < 0:
         n = -n
@@ -118,8 +137,7 @@ def frame(line, o, q, sharp=35, closed=False):
     for r in runs(q, sharp):
         N, v = profile(r)
         N = -N
-        U = o[None, :, 0] + n[None, :, 0] * r[:, :1]
-        Y = o[None, :, 1] + n[None, :, 1] * r[:, :1]
+        U, Y = np.moveaxis(np.stack([offset(o, n, e) for e in r[:, 0]]), -1, 0)
         P = line.put(U, Y, np.repeat(r[:, 1:], len(o), 1))
         M = line.turn(U, n[None, :, 0] * N[:, :1], n[None, :, 1] * N[:, :1], np.repeat(N[:, 1:], len(o), 1))
         out.append(rooms.grid(P, M, np.stack([np.repeat(s[None], len(r), 0), np.repeat(v[:, None], len(o), 1)], -1)))
@@ -205,6 +223,17 @@ def opening(w, spring, apex, lobes=5, sag=.36, tip=.34, sill=0.0, cx=0.0, tol=.0
     return cutdown(o, tol)
 
 
+def lattice(n, I):
+    """Rows and columns of a piece made by rooms.grid, or None for any other shape."""
+    c = int(I[0].max())
+    for w in {c, c - 1, c + 1}:
+        if w > 1 and n % w == 0 and n // w > 1 and len(I) <= 2 * (n // w - 1) * (w - 1):
+            i, j = np.divmod(I, w)
+            if (np.ptp(i, 1) == 1).all() and (np.ptp(j, 1) == 1).all():
+                return n // w, w
+    return None
+
+
 class Ring:
     """One storey: gathers shapes, flames and lamps with its floor at 0 and hands them over in the museum's place."""
 
@@ -243,6 +272,32 @@ class Ring:
             out.append(b)
         return out
 
+    # what nobody misses from afar
+    SMALL = ("chains", "hangers", "hook", "goods", "weights", "bowls", "lamp cups", "shelf lamps", "lantern", "awning stays", "awning lip", "window frame", "lock", "bars", "hung pans", "hung bowls, inside", "small shell", "small frame", "seams", "rims", "slit frame", "plinth", "door posts", "rib feet", "cauldrons", "bar holds", "goods rail")
+
+    def far(self, tol=.03):
+        """far.glb: the same room for eyes a hall away, on the same light picture."""
+        r, charts = self.room, {}
+        for q in r.rows:
+            lo, hi, d = q[6].min(0), q[6].max(0), q[8]
+            if q[2] in charts:
+                a = charts[q[2]]
+                lo, hi, d = np.minimum(lo, a[0]), np.maximum(hi, a[1]), max(d, a[2])
+            charts[q[2]] = (lo, hi, d)
+        charts = {c: (a, b, d * 20) for c, (a, b, d) in charts.items()}
+        at, _ = web.pack(charts, r.size)
+        got, tally = {}, {}
+        for mesh, skin, chart, P, N, T, L, I, dens, name, own in r.rows:
+            if name.startswith(self.SMALL) and not name.startswith(("bars of", "seams of the roof")):
+                continue
+            q = web.thin((P, N, T, I), {"L": L, "grid": lattice(len(P), I)}, .012 if name in ("inner wall", "floor", "ceiling") else tol, rad(75))
+            if not len(q[4]):
+                continue
+            got.setdefault(skin, []).append((*q[:3], web.light(q[3].astype(np.float64), charts[chart], at[chart], r.size), q[4]))
+            tally[name] = tally.get(name, 0) + len(q[4])
+        web.glb(r.dir / "far.glb", {s: (s, *web.order(web.weld(v))) for s, v in sorted(got.items())})
+        print(f"  far.glb: {sum(tally.values()):,} triangles, {(r.dir / 'far.glb').stat().st_size / 1e6:.2f} MB, " + ", ".join(f"{a} {b:,}" for a, b in sorted(tally.items(), key=lambda q: -q[1])[:12]))
+
     def finish(self, hull, captures, works=()):
         r, me, Y = self.room, self.me, self.Y
         r.rows = [(m, sk, c, P + [0, Y, 0], *rest) for m, sk, c, P, *rest in r.rows]
@@ -253,6 +308,7 @@ class Ring:
         r.table.update(table)
         halls = [v["id"] for v in PLAN["voids"] if v["level"] == me and not v.get("way")]
         out = r.export(hull=hull, covers=halls, beams=self.beams(), stands=self.tops, captures=captures, lamps=[{"at": [round(float(v), 3) for v in q[:3]], "size": .04, "power": .5, "kind": "flame"} for q in flames])
+        self.far()
         d = OUT / "shapes" / me
         d.mkdir(parents=True, exist_ok=True)
         with open(d / "room.web", "wb") as g:
