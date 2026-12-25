@@ -96,7 +96,7 @@ def bar(q, name, P, front, wide, deep, seed, twist=None, hot=None, edge=.015, pl
     parts = [(plain, 0, n)]
     if h is not None and h.min() < 1.0:
         k = int(np.argmax(h > 1.0)) if h[0] < 1 and h.max() > 1.0 else 0
-        parts = [("fork", 0, n)] if h.max() <= 1.0 or h[0] < 1 and h[-1] < 1 else [("fork", 0, k + 1), (plain, k, n)] if h[0] < 1 else [(plain, 0, int(np.argmax(h < 1.0)) + 1), ("fork", int(np.argmax(h < 1.0)), n)]
+        parts = [("fork", 0, n)] if h.max() <= 1.0 or h[0] < 1 and h[-1] < 1 else [("fork", 0, k), (plain, k - 1, n)] if h[0] < 1 else [(plain, 0, int(np.argmax(h < 1.0)) + 1), ("fork", int(np.argmax(h < 1.0)), n)]
     for i, (c0, c1, N, sign) in enumerate(walls):
         p0, p1 = put(*corner(c0[0], bool(c0[1]))), put(*corner(c1[0], bool(c1[1])))
         Q = np.stack([p0, p1], 1)
