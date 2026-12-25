@@ -196,7 +196,7 @@ def paint(t, fine=1.0):
     r = r + .07 * soft * s.on
     c = mix(c, V(.030, .012, .008), hole)
     v = ((np.arange(s.hh) + .5) * s.py % PH)[:, None]
-    save("gold", "panel", c, r, m * (1 - hole), sl, (s.W, s.H), t, glow=(np.clip(hole * (.45 + .55 * np.exp(-((v - 1.3) / 1.2) ** 2)), 0, 1), V(1.0, .42, .12) * .55))
+    save("gold", "panel", c, r, m * (1 - hole), sl, (s.W, s.H), t, glow=(np.clip(hole * (.45 + .55 * np.exp(-((v - 1.3) / 1.2) ** 2)), 0, 1), V(1.0, .50, .11) * .26))
     print(f"  panel: open {hole.mean():.1%}, {s.grains_n} grains", flush=True)
     return sl
 

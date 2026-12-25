@@ -136,7 +136,7 @@ def night(t):
             tone += .30 * p
             shine += .5 * p
             punch = np.maximum(punch, p)
-    put("night", s, (W, NIGHT), t, tone=tone, shine=shine, punch=punch, blows=1.7, depth_of_gold=1.0)
+    put("night", s, (W, NIGHT), t, tone=tone, shine=shine, punch=punch, blows=1.25, depth_of_gold=.8)
 
 
 def dome(t):
@@ -148,7 +148,7 @@ def dome(t):
             s.row(line((x, -.01), (x, DOME)), (.0120, .0190), gap=2.5)
         for e in (.052, BAY2 - .052):
             s.wire(line((b * BAY2 + e, -.03), (b * BAY2 + e, DOME + .03)), .004, .012)
-    put("dome", s, (W, DOME), t, tone=-.36, pitch=.011, depth=.0005, blows=1.7, depth_of_gold=1.0)
+    put("dome", s, (W, DOME), t, tone=-.36, pitch=.011, depth=.0005, blows=1.25, depth_of_gold=.8)
 
 
 def rope(t):

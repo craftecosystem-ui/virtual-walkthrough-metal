@@ -331,7 +331,7 @@ def stands():
             for e in (1,):
                 g = H.az + .9 * e
                 o = np.array([C[0] + 1.6 * math.sin(g), 4.9, C[2] - 1.6 * math.cos(g)])
-                H.light("work", "SPOT", o, 160, (1, .90, .74), size=.03, to=(x, y + .16, z), wide=16, blend=.7)
+                H.light("work", "SPOT", o, 105, (1, .90, .74), size=.03, to=(x, y + .16, z), wide=16, blend=.7)
             continue
         h = high(w) if w else 1.10
         if w and max(w["width"], w["height"]) < .15:
@@ -371,11 +371,11 @@ def stands():
             if w:
                 bigs.append(dict(spot=spot, k=LARGE[spot], at=big_at.tolist()))
         tall = float(np.linalg.norm(p - aim))
-        H.light("work", "SPOT", p, 6 * tall * tall / .12, (1, .92, .80), size=.02, to=aim, wide=62, blend=.75)
+        H.light("work", "SPOT", p, 1.7 * tall * tall / .12, (1, .92, .80), size=.02, to=aim, wide=62, blend=.75)
     for b in GROUPS:
         a = math.radians(b)
         d = np.array([math.sin(a), 0, -math.cos(a)])
-        H.light("stand", "SPOT", np.array([C[0], 6.15, C[2]]) + d * 1.85, 5200, (1, .91, .77), size=.05, to=np.array([C[0], .9, C[2]]) + d * FAR, wide=66, blend=.85)
+        H.light("stand", "SPOT", np.array([C[0], 6.15, C[2]]) + d * 1.85, 2300, (1, .91, .77), size=.05, to=np.array([C[0], .9, C[2]]) + d * FAR, wide=66, blend=.85)
     return tops
 
 
@@ -386,21 +386,23 @@ def shrine(at, R, out):
     side = np.cross(out, [0, 1.0, 0])
     o = np.array(at, float) + out * R * .66
     up = np.array([0, 1.0, 0])
+    o = o + up * .055
     g = np.linspace(0, TAU, 29)
     w, v = drop(np.minimum(g, TAU - g), .0, TALL, WIDEST)
     P = o + side * (np.where(g > PI, -1, 1) * w)[:, None] + up * (v + .020)[:, None]
     tube(q, "shrine", "rope", P, .027, 6, up=out, closed=True)
-    t = np.linspace(PI, 0, 13)
+    t = np.linspace(PI, 0, 11)
     w, v = drop(t, .0, TALL, WIDEST)
     w[0] = w[-1] = 0
-    x = np.linspace(-1, 1, 7)
-    swell = ((1 - x[None] ** 2) * np.sin(np.linspace(0, PI, 13))[:, None] ** .5)[..., None]
-    for e, skin in ((-1, "cloth"), (1, "scroll")):
-        Q = o + side * (w[:, None] * x)[..., None] + up * (np.repeat(v[:, None], 7, 1) + .020)[..., None] + out * (.045 * swell + e * .005)
+    x = np.linspace(-1, 1, 5)
+    swell = ((1 - x[None] ** 2) * np.sin(np.linspace(0, PI, 11))[:, None] ** .5)[..., None]
+    for e, skin, k, rise, far_off in ((-1, "cloth", 1, 0, -.005), (1, "cloth", 1, 0, .005), (1, "scroll", .60, .17, .016)):
+        Q = o + side * (k * w[:, None] * x)[..., None] + up * (np.repeat(k * v[:, None], 5, 1) + .020 + rise)[..., None] + out * (.045 * swell * (1 if skin == "cloth" else .8) + far_off)
         M = normals(Q)
         M = M * np.where(np.einsum("ijk,k->ij", M, out * e) < 0, -1.0, 1.0)[..., None]
         M[np.linalg.norm(M, axis=-1) < .5] = out * e
-        q.add("shrine", skin, Q, M, np.stack([w[:, None] * x + .3, np.repeat(v[:, None], 7, 1)], -1), faces(13, 7))
+        q.add("shrine", skin, Q, M, np.stack([k * w[:, None] * x + .3, np.repeat(k * v[:, None], 5, 1)], -1), faces(11, 5))
+    turned(q, "shrine", "gold", [(.105, 0), (.085, .022), (.060, .035), (.095, .085)], np.array(at, float) + out * R * .55, 12)
     turned(q, "shrine", "gold", curve([(0, .10), (.012, .080), (.032, .040), (.022, .010), (.012, -.02)], 2)[::-1], o + up * (TALL + .045), 10)
     c = o + up * (TALL + .03) - out * .24
     tube(q, "shrine", "gold", np.array([o + up * (TALL + .04), o + up * (TALL + .10) - out * .12, c + up * .03]), .008, 5, up=side)
@@ -471,7 +473,7 @@ def main():
         w = next(v for v in spots if v["spot"] == b["spot"])
         spots.append({**w, "x": b["at"][0], "y": b["at"][1], "z": b["at"][2], "scale": b["k"], "size": [v * b["k"] for v in w["size"]], "large": True})
         w["x"], w["z"] = (float(v) for v in FRONT[b["spot"]])
-    near = [("lid", .002), ("hem", .0001), ("night", .0001), ("dome", .0001), ("cloth", .0001), ("reveal", .0001), ("frame", .002), ("ribs", .0005), ("lipwire", .0005), ("fringerope", .0005), ("cove", .001), ("beads", .0001), ("drops", .0001), ("jewels", .020), ("lotus", .012), ("lampin", .004), ("lampdrops", .0005), ("lamp", .008), ("pearl", .002), ("chain", .004), ("floor", .002), ("isle", .002), ("islerim", .002), ("panels", .0001), ("shrine", .0018), ("calyx", .003), ("stems", .005), ("leaves", .004), ("edge2", .05), ("lines", .006), ("dais", .0015), ("cups", .005), ("rail", .010), ("stands", .0045), ("holder", .0018), ("arms", .003), ("lip", .005), ("outer", .02), ("edge", .01)]
+    near = [("lid", .002), ("hem", .0001), ("night", .0001), ("dome", .0001), ("cloth", .0001), ("reveal", .0001), ("frame", .002), ("ribs", .0005), ("lipwire", .0005), ("fringerope", .0005), ("cove", .001), ("beads", .0001), ("drops", .0001), ("jewels", .020), ("lotus", .012), ("lampin", .004), ("lampdrops", .0005), ("lamp", .008), ("pearl", .002), ("chain", .004), ("floor", .002), ("isle", .002), ("islerim", .002), ("panels", .0001), ("shrine", .0018), ("calyx", .003), ("stems", .005), ("leaves", .004), ("edge2", .05), ("lines", .006), ("dais", .0015), ("cups", .005), ("rail", .012), ("stands", .005), ("holder", .0018), ("arms", .003), ("lip", .005), ("outer", .02), ("edge", .01)]
     far = [("isle", .02), ("panels", .06), ("shrine", .03), ("calyx", .04), ("stems", .02), ("leaves", .03), ("hem", .05), ("night", .06), ("dome", .05), ("cloth", .05), ("frame", .05), ("outer", .03), ("fringerope", .07), ("lipwire", .06), ("lotus", .05), ("lamp", .03), ("chain", .04), ("rail", .02), ("stands", .012), ("dais", .02), ("lip", .01), ("edge", .03), ("drops", .0001)]
     middle = [("isle", .004), ("panels", .008), ("shrine", .006), ("calyx", .010), ("stems", .006), ("leaves", .008), ("hem", .01), ("night", .008), ("dome", .01), ("cloth", .006), ("reveal", .006), ("frame", .006), ("ribs", .006), ("lipwire", .010), ("fringerope", .010), ("cove", .01), ("drops", .010), ("jewels", .012), ("lotus", .012), ("lampin", .01), ("lampdrops", .008), ("lamp", .010), ("pearl", .01), ("chain", .008), ("floor", .002), ("dais", .004), ("rail", .010), ("stands", .009), ("holder", .003), ("arms", .006), ("lip", .006), ("outer", .02), ("edge", .015), ("lid", .01)]
     dense = [("isle", 40), ("islerim", 14), ("panels", 20), ("shrine", 24), ("calyx", 24), ("stems", 24), ("leaves", 24), ("floor", 40), ("stands", 40), ("holder", 60), ("dais", 40), ("rail-panel", 16), ("rail", 18), ("hem", 20), ("night", 20), ("dome", 20), ("cloth", 26), ("reveal", 20), ("frame", 14), ("ribs", 12), ("lipwire", 14), ("fringerope", 14), ("drops", 18), ("jewels", 26), ("lotus", 18), ("lampin", 14), ("lampdrops", 16), ("lamp", 18), ("chain", 10), ("lip", 18), ("beads", 18), ("lines", 14), ("cups", 26), ("arms", 24), ("outer", 7), ("edge", 10)]

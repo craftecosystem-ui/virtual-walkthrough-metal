@@ -22,6 +22,16 @@
    "az": 82.5,
    "pitch": 2,
    "fov": 84
+  },
+  {
+   "name": "pocket",
+   "from": [
+    172.5,
+    1.9
+   ],
+   "az": 172.5,
+   "pitch": 2,
+   "fov": 84
   }
  ],
  "coreLamps": 45,
