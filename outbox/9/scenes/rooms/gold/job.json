@@ -44,16 +44,6 @@
    "fov": 42
   },
   {
-   "name": "stand",
-   "from": [
-    -148.5,
-    6.6
-   ],
-   "az": 211.5,
-   "pitch": -8,
-   "fov": 50
-  },
-  {
    "name": "middle",
    "from": [
     180,
@@ -62,22 +52,16 @@
    "az": 350,
    "pitch": 3,
    "fov": 74
-  }
- ],
- "bake": {
-  "samples": 20,
-  "size": 2048
- },
- "captures": [
+  },
   {
-   "file": "cap-1.npy",
-   "at": [
-    14.6185,
-    3.0,
-    35.2922
+   "name": "stand",
+   "from": [
+    -148.5,
+    6.6
    ],
-   "samples": 16,
-   "wide": 2048
+   "az": 211.5,
+   "pitch": -8,
+   "fov": 50
   }
  ]
 }

@@ -41,7 +41,7 @@ def rosette(s, x, y, r, n=8, g=.012, turn=0.0):
 
 
 def put(name, s, metres, t, **k):
-    c, r, m, sl, dirt = s.skin(**k)
+    c, r, m, sl, dirt = s.sheet(**k) if "tone" in k else s.skin(**k)
     save(ME, name, c, r, m, sl, metres, t)
     print(f"  {name}: gold {s.share():.1%} of the picture, {s.grains_n} grains", flush=True)
 
@@ -97,7 +97,29 @@ def night(t):
             s.row(shape(x, y, .40 * k, .105 * k), .0115, close=True)
             s.grain(x, y + .115 * k, .046 * k)
             s.grain(x, y - .044, .019)
-    put("night", s, (W, NIGHT), t, beat=.0009, ground=.52)
+    tone = np.zeros_like(s.h)
+    shine = np.zeros_like(s.h)
+    x = BAY * .5
+    outer, inner = s.inside(shape(x, LOW - .066, TIP - LOW + .1716, WIDE + .066)), s.inside(shape(x, LOW + .120, TIP - LOW - .312, WIDE - .120))
+    band = outer - inner
+    tone += -.42 * inner + .22 * band
+    shine += .9 * band
+    disc = s.inside(ring(x, LOW + 1.22, .325))
+    tone += .50 * disc
+    shine += .5 * disc
+    u = (np.arange(s.w) + .5)[None] * s.px % BAY
+    edge = np.repeat((np.minimum(u, BAY - u) < .115).astype(np.float32), s.hh, 0)
+    tone += .20 * edge
+    shine += edge
+    v = (np.arange(s.hh) + .5)[:, None] * s.py
+    tone += -.16 * smooth(6.0, 11.5, v)
+    for b in (0, 1):
+        for i in range(5):
+            k = 1.15 if i % 2 == 0 else .9
+            p = s.inside(shape((b + (i + 1) / 6) * BAY, ends[b][i] + .35, .40 * k, .105 * k))
+            tone += .30 * p
+            shine += .8 * p
+    put("night", s, (W, NIGHT), t, tone=tone, shine=shine)
 
 
 def dome(t):
@@ -109,7 +131,7 @@ def dome(t):
             s.row(line((x, -.01), (x, DOME)), (.0120, .0190), gap=2.5)
         for e in (.052, BAY2 - .052):
             s.wire(line((b * BAY2 + e, -.03), (b * BAY2 + e, DOME + .03)), .004, .012)
-    put("dome", s, (W, DOME), t, beat=.0005, ground=.56)
+    put("dome", s, (W, DOME), t, tone=-.16, pitch=.011, depth=.0008)
 
 
 def rope(t):
@@ -161,7 +183,7 @@ def cloth(t):
             s.grain(u, v - .014, .006)
     fig = gaussian_filter(s.on, .8, mode="wrap")
     a, b = noise(n, n, px, W, W / 6, 1.0, 31), noise(n, n, px, W / 12, W / 200, .6, 32)
-    red = mix(V(.062, .0036, .0052), V(.128, .0075, .0092), np.clip(.45 + .22 * a + .10 * b + .10 * weave, 0, 1))
+    red = mix(V(.040, .0030, .0052), V(.086, .0055, .0090), np.clip(.45 + .22 * a + .10 * b + .10 * weave, 0, 1))
     red = red * (1 - .45 * fig)[..., None]
     fold = noise(n, n, px, W, W / 5, 1.6, 33) * .0042
     save(ME, "cloth", red, .74 - .24 * fig + .04 * b, 0, slope(fold + weave * .00010 + fig * .0006, px, True), (W, W), t)
@@ -197,11 +219,20 @@ def lace(t):
     for v, r in ((.05, .016), (.215, .012), (2.50, .012), (2.70, .014)):
         s.wire(line((-.06, v), (W + .06, v)), r, r * 3)
     s.row(line((0, .13), (W - .03, .13)), .026, close=True)
-    c, r, m, sl, _ = s.skin(dark=((.05, .004, .004), (.09, .008, .006)), cloud=1.0, beat=0)
     x, y = np.meshgrid((np.arange(s.w) + .5) * s.px, (np.arange(s.hh) + .5) * s.py)
-    near = gaussian_filter(s.on, .012 / s.px, mode="wrap")
-    open_ = (1 - s.on) * (1 - .75 * np.clip(near * 1.3, 0, 1)) * smooth(.24, .34, y) * (1 - smooth(2.3, 2.5, y)) * (.45 + .55 * np.exp(-((y - .7) / .95) ** 2))
-    save(ME, "lace", c, r, m, sl, (W, h), t, glow=(np.clip(open_, 0, 1), V(1.0, .070, .014) * .34))
+    step = W / n / 10
+    row = np.floor(y / (step * .866))
+    dx = (x / step + .5 * (row % 2)) % 1 - .5
+    dy = (y / (step * .866)) % 1 - .5
+    hole = 1 - smooth(.25, .33, np.hypot(dx, dy * .866))
+    near = gaussian_filter(s.on, .011 / s.px, mode="wrap")
+    hole = hole * (near < .10) * ((y > .27) & (y < 2.44))
+    c, r, m, sl, _ = s.sheet(tone=.06, shine=.3, pitch=.012, depth=.0006, cloud=1.0)
+    c = mix(c, V(.030, .014, .007), hole)
+    m = m * (1 - hole)
+    fall = .55 + .45 * np.exp(-((y - .7) / 1.1) ** 2)
+    save(ME, "lace", c, r, m, sl, (W, h), t, glow=(np.clip(hole * fall, 0, 1), V(1.0, .50, .16) * 1.5))
+    print(f"  lace: pierced {hole.mean():.1%}")
     print(f"  lace: gold {s.share():.1%}", flush=True)
 
 
@@ -238,8 +269,8 @@ def floor(t):
     px = W / n
     a, b, c = noise(n, n, px, W, W / 9, 1.1, 51), noise(n, n, px, W / 5, W / 150, .9, 52), noise(n, n, px, W / 60, W / 700, .3, 53)
     vein = np.exp(-(noise(n, n, px, W, W / 40, 1.5, 54) / .030) ** 2)
-    base = mix(V(.030, .0045, .0055), V(.105, .0110, .0125), np.clip(.40 + .20 * a + .16 * b + .07 * c, 0, 1))
-    base = mix(base, V(.13, .035, .028), .35 * vein * smooth(-.3, 1.2, a))
+    base = mix(V(.020, .0115, .0085), V(.066, .036, .022), np.clip(.40 + .20 * a + .16 * b + .07 * c, 0, 1))
+    base = mix(base, V(.20, .115, .045), .35 * vein * smooth(-.3, 1.2, a))
     save(ME, "floor", base, .15 + .05 * smooth(0, 2, a) + .03 * smooth(0, 2, b), 0, slope(a * .0003, px, True), (W, W), t, f0=.05)
 
 
@@ -270,7 +301,11 @@ def fence(t):
 
 def lights(t):
     flat(ME, "deep", (.012, .0035, .0035), t, rough=.80)
-    flat(ME, "liner", (.040, .0030, .0035), t, rough=.70)
+    flat(ME, "liner", (.085, .036, .012), t, rough=.62)
+    flat(ME, "felt", (.020, .0125, .0095), t, rough=.86)
+    s = Lay(1.0, 1.0, FINE / 1024, (True, True), 71)
+    c, r, m, sl, _ = s.sheet(tone=0.0, pitch=.012, depth=.0008, cloud=1.0)
+    save(ME, "sheet", c, r, m, sl, (1.0, 1.0), t)
     flat(ME, "pearl", (.86, .74, .58), t, glow=(2.3, 1.30, .55), rough=.35)
     flat(ME, "lampglow", (1, .74, .44), t, glow=(12, 8.2, 4.6))
     flat(ME, "channel", (.8, .5, .3), t, glow=(2.6, 1.55, .72))

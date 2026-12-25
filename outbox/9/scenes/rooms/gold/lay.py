@@ -3,11 +3,15 @@ import math
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy.ndimage import distance_transform_edt, gaussian_filter
+from scipy.spatial import cKDTree
 
 from paint import V, mix, noise, slope, smooth
 
 GOLD = V(1.0, .755, .315)
 OLD = V(.36, .165, .045)
+SHEET = V(.70, .415, .115)
+WORN = V(.235, .105, .026)
+SEAM = V(.022, .010, .006)
 
 
 class Lay:
@@ -125,3 +129,44 @@ class Lay:
         r = (ground + .06 * b + .03 * a) * (1 - self.on) + (rough[0] + rough[1] * dirt + .025 * b + .05 * (self.tag - .5)) * self.on
         h = self.h + noise(self.hh, self.w, self.px, .16, .05, .3, seed + 2) * beat * (1 - self.on)
         return colour, np.clip(r, .1, .9), self.on, slope(h, self.px, False), 1 - .75 * dirt
+
+    def inside(self, P, soft=0.0):
+        im = Image.new("L", (self.w, self.hh))
+        for k in (-1, 0, 1):
+            ImageDraw.Draw(im).polygon([((x + k * self.W) / self.px, y / self.py) for x, y in P], fill=255)
+        a = np.asarray(im, np.float32) / 255
+        return gaussian_filter(a, soft / self.px) if soft else a
+
+    def sheet(self, tone=0.0, shine=0.0, pitch=.013, depth=.0011, cloud=1.4, seed=5):
+        a = noise(self.hh, self.w, self.px, cloud, cloud / 12, 1.0, seed)
+        b = noise(self.hh, self.w, self.px, cloud / 5, max(4 * self.px, cloud / 160), .9, seed + 1)
+        dent = punched(self.hh, self.w, self.px, pitch, seed)
+        wide = gaussian_filter(self.h, .007 / self.px, mode="wrap")
+        deep = np.clip((wide - self.h) / .006, 0, 1) * self.on
+        dirt = np.clip(.72 * smooth(.02, .7, deep) + .16 * smooth(.6, 2.0, a), 0, .85)
+        near = gaussian_filter(self.on, .0075 / self.px, mode="wrap")
+        far = gaussian_filter(self.on, .022 / self.px, mode="wrap")
+        seam = np.clip(smooth(.03, .30, near) * .92 + .55 * smooth(.02, .30, far), 0, .92) * (1 - self.on)
+        old = np.clip(.30 + .075 * a + .04 * b + .26 * dent * (1 - .5 * np.clip(shine, 0, 1)) - tone, 0, .9)
+        ground = mix(SHEET, WORN, old)
+        ground = mix(ground, SEAM, seam)
+        grain = mix(GOLD * (.92 + .08 * self.tag)[..., None], OLD, dirt)
+        colour = ground + (grain - ground) * self.on[..., None]
+        r = (.47 + .05 * b + .05 * a + .06 * dent - .13 * shine + .18 * seam) * (1 - self.on) + (.24 + .16 * dirt + .02 * b) * self.on
+        h = self.h - (dent * depth * (1 - .6 * np.clip(shine, 0, 1)) + .0011 * smooth(.05, .5, near)) * (1 - self.on)
+        h = h + noise(self.hh, self.w, self.px, .5, .12, .6, seed + 2) * .0012 * (1 - self.on)
+        return colour, np.clip(r, .18, .85), 1 - .8 * seam, slope(h, self.px, False), 1 - .7 * np.maximum(dirt * self.on, seam)
+
+
+def punched(hh, w, px, pitch, seed):
+    n = 384
+    k = max(8, int(round(n * px / pitch)))
+    k += k % 2
+    rng = np.random.default_rng(seed)
+    g = np.stack(np.meshgrid(np.arange(k), np.arange(k), indexing="ij"), -1).reshape(-1, 2).astype(float)
+    g[:, 1] += .5 * (g[:, 0] % 2)
+    g = ((g + .5 + rng.normal(0, .11, g.shape)) / k % 1) * n
+    y, x = np.meshgrid(np.arange(n) + .5, np.arange(n) + .5, indexing="ij")
+    d = cKDTree(g, boxsize=n).query(np.stack([y.ravel(), x.ravel()], 1))[0].reshape(n, n) * k / n
+    t = np.clip(1 - (d / .43) ** 2, 0, 1).astype(np.float32)
+    return np.tile(t, (hh // n + 1, w // n + 1))[:hh, :w]

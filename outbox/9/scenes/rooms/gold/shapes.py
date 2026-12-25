@@ -249,7 +249,7 @@ def lamp():
         P = np.array([C[0], m, C[2]]) + np.sin(g)[:, None] * w * .085 + np.cos(g)[:, None] * np.array([0, l * .60, 0])
         tube(q, "chain", "gold", P, .020, 6, up=np.cross(w, [0, 1.0, 0]), closed=True)
     H.light("lantern", "POINT", (C[0], LAMP + .42, C[2]), 900, (1, .83, .61), size=.42, dark=True)
-    H.light("crown", "AREA", (C[0], 9.55, C[2]), 120, (1, .86, .67), size=1.1, to=(C[0], 17, C[2]), spread=170)
+    H.light("crown", "AREA", (C[0], 9.55, C[2]), 60, (1, .86, .67), size=1.1, to=(C[0], 17, C[2]), spread=170)
     H.lamps.append(dict(at=[C[0], LAMP + .42, C[2]], size=.95, kind="lantern"))
 
 
@@ -258,7 +258,7 @@ def lights():
         a = float(F.angle(np.array((k + .5) * STEP)))
         f = float(F.factor(a))
         p = H.at(a, 9.90, .035)
-        H.light("wash", "AREA", p, 75 if k % 2 else 95, (1, .80, .56), size=(1.0, .10), to=H.at(a, 9.3 * f, 8.2), spread=80)
+        H.light("wash", "AREA", p, 38 if k % 2 else 46, (1, .80, .56), size=(1.0, .10), to=H.at(a, 9.3 * f, 8.2), spread=80)
         if k % 2:
             s, _n = place(k, 0.0, LOW + .16, -DEEP + .085, REF, V0)
             e, _n = place(k, 0.0, LOW + 2.6, -DEEP * .55, REF, V0)
@@ -299,7 +299,7 @@ def floors():
     for r, y0, y1 in ((1.30, 0, .15), (.92, .15, .30)):
         loft(q, "dais", "dark", [(r - .02, y0), (r - .02, y1 - .03), (r, y1 - .022)], (C[0], 0, C[2]), s, H.az, 96)
         loft(q, "dais", "gold", [(r, y1 - .023), (r + .009, y1 - .016), (r + .009, y1 - .006), (r, y1), (r - .035, y1)], (C[0], 0, C[2]), s, H.az, 96)
-        top(q, "dais", "cloth", r - .034, y1 - .001, (C[0], 0, C[2]), s, H.az, 96)
+        top(q, "dais", "sheet", r - .034, y1 - .001, (C[0], 0, C[2]), s, H.az, 96)
     for i in range(12):
         g = TAU * (i + .5) / 12 + H.az
         H.flames.append(cup(q, C[0] + 1.12 * math.sin(g), .15, C[2] - 1.12 * math.cos(g), "gold", .9))
@@ -318,9 +318,9 @@ def stands():
         to = math.atan2(x - C[0], -(z - C[2])) if spot > 1 else H.az
         out = np.array([math.sin(to), 0, -math.cos(to)])
         if spot == 1:
-            stand(q, x, z, .33, .74, 2, None, (), to, "stand", "gold", "cloth", 48, y0=.30)
+            stand(q, x, z, .33, .74, 2, None, (), to, "stand", "gold", "felt", 48, y0=.30)
             y = 1.04
-            turned(q, "holder", "cloth", soft([(.074, 0), (.074, .134), (.066, .142), (0, .142)], .008), (x, y, z), 32)
+            turned(q, "holder", "felt", soft([(.074, 0), (.074, .134), (.066, .142), (0, .142)], .008), (x, y, z), 32)
             turned(q, "holder", "gold", [(.080, 0), (.082, .006), (.075, .012)], (x, y, z), 32)
             tops[1] = y + .018
             for e in (-1, 1):
@@ -332,12 +332,12 @@ def stands():
         if w and max(w["width"], w["height"]) < .15:
             h = 1.26
         R = min(.30, max(.185, .5 * math.hypot(w["width"], w["depth"]) * 1.08 + .05)) if w else .22
-        stand(q, x, z, R, h, FORMS[spot], None, (), to, "stand", "gold", "cloth", 40)
+        stand(q, x, z, R, h, FORMS[spot], None, (), to, "stand", "gold", "felt", 40)
         up = 0
         if spot in SMALL:
             up = SMALL[spot]
             r = max(.030, .5 * w["width"] + .018)
-            turned(q, "holder", "cloth", soft([(r * 1.35, 0), (r, up * .6), (r * .96, up), (0, up)], .006), (x, h, z), 24)
+            turned(q, "holder", "felt", soft([(r * 1.35, 0), (r, up * .6), (r * .96, up), (0, up)], .006), (x, h, z), 24)
             turned(q, "holder", "gold", [(r * 1.42, 0), (r * 1.46, .004), (r * 1.34, .009)], (x, h, z), 24)
         elif spot == 3:
             side = np.cross(out, [0, 1.0, 0])
@@ -349,11 +349,11 @@ def stands():
                 t = np.cross(Q[1, 0] - Q[0, 0], Q[0, 1] - Q[0, 0])
                 t = unit(t * np.sign(t @ (Q.mean((0, 1)) - A.mean((0, 1))) or 1))
                 long = float(np.linalg.norm(Q[0, 1] - Q[0, 0]))
-                q.add("holder", "cloth", Q, np.broadcast_to(t, (2, 2, 3)), np.array([[(0, 0), (0, long)], [(.2, 0), (.2, long)]]), faces(2, 2))
+                q.add("holder", "felt", Q, np.broadcast_to(t, (2, 2, 3)), np.array([[(0, 0), (0, long)], [(.2, 0), (.2, long)]]), faces(2, 2))
             for e in (0, 1):
                 Q = np.array([[A[e, 0], A[e, 1]], [A[e, 3], A[e, 2]]])
                 T = np.array([[cut[0], cut[1]], [cut[3], cut[2]]])
-                q.add("holder", "cloth", Q, np.broadcast_to(side * (2 * e - 1), (2, 2, 3)), T, faces(2, 2))
+                q.add("holder", "felt", Q, np.broadcast_to(side * (2 * e - 1), (2, 2, 3)), T, faces(2, 2))
             up = 0
         tops[spot] = h + up
         tall = (w["height"] if w else .16) + up + .24
@@ -400,16 +400,19 @@ def square():
 
 
 def main():
-    for f in (walls, ribs, lip, fringe, jewels, lotus, lamp, around_lamp, lights, floors):
+    for f in (walls, ribs, lip, fringe, jewels, lamp, around_lamp, lights, floors):
         f()
+    H.crown = lotus
     tops = stands()
     fence()
+    H.shut()
+    H.shut = lambda: None
     square()
     spots = works(F, tops)
-    near = [("hem", .0001), ("night", .0001), ("dome", .0001), ("cloth", .0001), ("reveal", .0001), ("frame", .001), ("ribs", .0005), ("lipwire", .0005), ("fringerope", .0005), ("cove", .001), ("beads", .0001), ("drops", .0001), ("jewels", .006), ("lotus", .007), ("lampin", .004), ("lampdrops", .0005), ("lamp", .005), ("pearl", .002), ("chain", .004), ("floor", .002), ("lines", .003), ("dais", .0015), ("cups", .004), ("rail", .0045), ("stands", .0038), ("holder", .0008), ("arms", .003), ("lip", .003), ("outer", .02), ("edge", .01)]
+    near = [("lid", .002), ("hem", .0001), ("night", .0001), ("dome", .0001), ("cloth", .0001), ("reveal", .0001), ("frame", .001), ("ribs", .0005), ("lipwire", .0005), ("fringerope", .0005), ("cove", .001), ("beads", .0001), ("drops", .0001), ("jewels", .006), ("lotus", .007), ("lampin", .004), ("lampdrops", .0005), ("lamp", .005), ("pearl", .002), ("chain", .004), ("floor", .002), ("lines", .003), ("dais", .0015), ("cups", .004), ("rail", .0045), ("stands", .0038), ("holder", .0008), ("arms", .003), ("lip", .003), ("outer", .02), ("edge", .01)]
     far = [("hem", .05), ("night", .06), ("dome", .05), ("cloth", .05), ("frame", .05), ("outer", .03), ("fringerope", .07), ("lipwire", .06), ("lotus", .05), ("lamp", .03), ("chain", .04), ("rail", .02), ("stands", .012), ("dais", .02), ("lip", .01), ("edge", .03), ("drops", .0001)]
     dense = [("floor", 40), ("stands", 40), ("holder", 60), ("dais", 40), ("rail-panel", 16), ("rail", 18), ("hem", 20), ("night", 20), ("dome", 20), ("cloth", 26), ("reveal", 20), ("frame", 14), ("ribs", 12), ("lipwire", 14), ("fringerope", 14), ("drops", 18), ("jewels", 26), ("lotus", 18), ("lampin", 14), ("lampdrops", 16), ("lamp", 18), ("chain", 10), ("lip", 18), ("beads", 18), ("lines", 14), ("cups", 26), ("arms", 24), ("outer", 7), ("edge", 10)]
-    H.finish(spots, dict(tops=tops, moves={"drops": "tremble"}), near, far, dense, skip=("cups", "lines", "arms", "holder", "beads", "studs", "jewels", "lampdrops", "reveal", "lampin", "cove", "edge2", "ribs", "pearl"), export=True, turn=30)
+    H.finish(spots, dict(tops=tops, moves={"drops": "tremble"}), near, far, dense, skip=("cups", "lines", "arms", "holder", "lid", "beads", "studs", "jewels", "lampdrops", "reveal", "lampin", "cove", "edge2", "ribs", "pearl"), export=True, turn=30)
 
 
 if __name__ == "__main__":
