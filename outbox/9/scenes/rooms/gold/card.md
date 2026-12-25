@@ -51,7 +51,7 @@ All come from `gold-3.zip`; credits stand in `sources.md`. Seven have an enlarge
 17. Chain, coin and watch from `gold-2.zip`. The petals with .24/.145/.035: warmer valleys, but the bright edges came out as peach.
 18. First pictures from the engine showed blocks in the hammering and an upright step under a niche. The relief of `hem`, `night` and `dome` was stored with 1.6, so one step of its 8 bits was 0.72 degrees, and half of the sheet tilts less than about 1.7; now it is stored with 0.6 (0.27 degrees). The two halves of the sheet under a niche share one piece of the light picture. Petals .24/.151/.026, between the two trials.
 
-19. New design after the owner found the metal rooms not up to the mark: an inlaid floor of 24 rays, twelve different panels, a pavilion over the crown, works in three groups. Pale carpets louder than the works, shrines like candles.
+19. New design: an inlaid floor of 24 rays, twelve different panels, a pavilion over the crown, works in three groups. Pale carpets louder than the works, shrines like candles.
 20. Not drawn: replaced before its drawing.
 21. Dark mirroring floor, plain dark inlays with one brass line, groups a third nearer, finer panels, a pavilion of twisted wire with leaves. Velvet pink, shrines like paddles on posts with their backs to the door, blows too strong.
 22. Not drawn: replaced by the collars.
