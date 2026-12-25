@@ -33,27 +33,27 @@ SKYLIGHTS = (30, 150, 220)
 MOUTH = (.82, .74)  # the picture of a fire in its mouth, in metres
 LICK = (.90, .36)  # four tongues of flame side by side, in metres
 
-# Where work stands and nobody walks: for each place of work boxes in metres, from its middle: right from, right to, outwards from, outwards to
+# Where work stands and nobody walks: for each place of work boxes in metres, from its middle: right from, right to, outwards from, outwards to, height
 STANDS = {
-    "strike": [(-2.1, 2.2, 1.9, 3.3), (-.6, .6, -.4, .6), (1.1, 2.2, .5, 1.9)],
-    "pour": [(-2.0, 2.2, -1.2, 1.1), (-1.9, 1.9, 2.0, 3.3)],
-    "raise": [(-1.8, 1.3, -1.2, .7), (-2.1, 2.2, 1.9, 3.3), (1.1, 2.0, .8, 1.9)],
-    "chase": [(-1.2, 1.0, -1.3, .7), (2.2, 3.4, 2.1, 3.3)],
-    "lay the thread": [(-1.6, 1.5, -.6, .6), (2.1, 3.4, -2.0, -1.1), (-1.2, 1.2, 2.1, 3.3)],
-    "let in the silver": [(-1.4, 1.0, -1.2, .5)],
-    "draw the wire": [(-1.9, 1.6, -.5, .5), (-1.0, 1.0, 2.0, 3.3)],
-    "strike the coin": [(-1.8, 1.4, -.7, .6), (-.7, .7, 2.2, 3.3)],
+    "strike": [(-2.1, 2.2, 1.9, 3.3, 3.2), (-.5, .5, -.3, .5, .9), (1.1, 2.2, .5, 1.9, .7)],
+    "pour": [(-2.0, 2.2, -1.2, 1.1, 1.2), (-1.9, 1.9, 2.0, 3.3, 3.1)],
+    "raise": [(-1.7, -.3, -.4, .6, 1.2), (.1, 1.0, -.35, .35, 1.2), (-2.1, 2.2, 1.9, 3.3, 3.2), (1.1, 2.0, .8, 1.9, .6)],
+    "chase": [(-1.2, 1.0, -1.3, .5, 1.7), (2.2, 3.4, 2.1, 3.3, 2.6)],
+    "lay the thread": [(-1.6, 1.5, -.6, .6, .8), (2.1, 3.4, -1.75, -.5, 1.3), (-1.2, 1.2, 2.1, 3.3, 1.8)],
+    "let in the silver": [(-1.4, 1.0, -1.2, .5, 1.9)],
+    "draw the wire": [(-1.9, 1.6, -.5, .5, 1.3), (-1.0, 1.0, 2.0, 3.3, 1.3)],
+    "strike the coin": [(-1.8, 1.4, -.7, .6, 1.7), (-.7, .7, 2.2, 3.3, 2.9)],
 }
 # the same along the outer wall of The Ironworks: name, bearing of the middle, distance from the axis, then the box
-ALONG = [("furnace", 332.0, 21.0, (-2.6, 2.6, -.9, .9)), ("coal heap", 228.0, 21.0, (-1.2, 1.2, -.5, .9)), ("belt pulley", 270.0, 19.6, (-.5, .5, -.45, .45))]
+ALONG = [("furnace", 332.0, 21.0, (-2.6, 2.6, -.9, .9, 5.7)), ("coal heap", 228.0, 21.0, (-1.2, 1.2, -.5, .9, 1.1)), ("belt pulley", 270.0, 19.6, (-.2, .2, -.3, .2, 1.2))]
 
 
 def blocked():
-    """Outlines on the floor, [x, z], where furniture stands: no way for the visitor."""
+    """Outlines on the floor, [x, z], where furniture stands: no way for the visitor. The check of the room and the engine read them."""
     out = []
     for name, az, r, box in [(w["name"], w["az"], w["r"], b) for w in PLAY for b in STANDS[w["name"]]] + ALONG:
         a = math.radians(az)
-        x0, x1, z0, z1 = box
+        x0, x1, z0, z1, high = box
         at = lambda x, z: [round((r + z) * math.sin(a) + x * math.cos(a), 3), round(-(r + z) * math.cos(a) + x * math.sin(a), 3)]
-        out.append({"what": name, "floor": F, "poly": [at(x0, z0), at(x1, z0), at(x1, z1), at(x0, z1)]})
+        out.append({"what": name, "floor": F, "high": high, "poly": [at(x0, z0), at(x1, z0), at(x1, z1), at(x0, z1)]})
     return out

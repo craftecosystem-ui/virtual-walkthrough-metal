@@ -14,7 +14,7 @@ turned_ = turned
 LEVEL = ("castiron", "handiron", "castplate", "blackiron", "ironpipe", "copper", "silver", "steel", "worn", "rolled")
 
 
-def ease(q, but=("flames", "licks", "melt"), most=1.85, small=("bellows", "machinefit", "drum")):
+def ease(q, but=("flames", "licks", "melt"), most=1.85, small=("bellows", "machinefit", "drum", "lathe")):
     """No face carries its picture pulled long or out of scale: the pull of such a face is drawn in, its direction and its middle stay. Only for pieces that are no grids and for the `small` ones, which then stay whole in every step; their place in the picture of the light stays as it was."""
     told = 0
     for key, ps in q.p.items():
