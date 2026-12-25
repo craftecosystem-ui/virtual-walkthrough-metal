@@ -12,7 +12,7 @@
 
 ## The works on the stands
 
-From `sources.json` in the archives `brass-3.zip` and `brass-4.zip` of the release `metal-works-2`. The credit is shown beside each work.
+From `sources.json` in the archives `brass-3.zip` and `brass-6.zip` of the release `metal-works-2`. The credit is shown beside each work.
 
 - e78b31c8, The Celestial Globe of Marcin Bylica of Olkusz (brass-1): Jagiellonian University Museum, Collegium Maius, MUJ-1572-I. Marcin Bylica, gift, 1494. 3D model: Virtual Museums of Małopolska, CC BY 4.0. [Model](https://sketchfab.com/3d-models/e78b31c82b33448792e3ec2ff78d394e), [licence](https://creativecommons.org/licenses/by/4.0/). Changes: lighter, turned.
 - d68c2760, Ring (brass-2): Museum of Tarnów Land, MT-E/3684. Purchase, 2001. 3D model: Virtual Museums of Małopolska, CC0 1.0. [Model](https://sketchfab.com/3d-models/d68c276066074a65b0f4af766120bfa2), [licence](https://creativecommons.org/publicdomain/zero/1.0/). Changes: lighter, size, turned.
