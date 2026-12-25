@@ -14,6 +14,7 @@ Rooms `fire-hall-north`, `fire-east`, `fire-hall-south`, `fire-west`; one file, 
 - **For the makers of the Round and the shaft, exactly:** keep baking with the old lamp of `design/ROOMS.md` and keep it in your `beams`; change nothing in your light. Only the disc of lava one sees (r 10.2 at y -8.7) goes away when the fire is loaded; the pit's bed and its lining up to y -0.9 are mine. If the three are ever baked together as one, use my lamps instead of the old one, never both: the fifteen `rim` beams of my `room.json` and `{ "at": [0, -10.3, 0], "to": [0, 0, 0], "power": [3469, 1762, 664], "size": [15, 15], "spread": 180 }`.
 - **For the maker of the post:** the lamp over the embers is hidden, yet bare metal mirrors it: the foot of the post was nearly white and lost its hammer marks. In our pictures that lamp (and the row at the edge of the pit, and three fifths of each cold window) is therefore `dark`: it lights, but is not seen in reflections. Only the five small red lamps at the foot are mirrored; they give the deep orange that fades out within about 4 m. The post in our pictures is a stand-in. The real one, lit by the old lamp, needs the same: `dark` in its bake, and that lamp not in its `beams`.
 - **The post's skin to take over:** `python fire/postskin.py` paints it alone (hammered bronze, 1024 points on 2.4 m) and writes `post.json`: numbers of the skin, hoops and rivets, and the five lamps of the orange foot.
+- **The orange foot by height,** as measured on the lit bronze in the last picture from the rail (red, green, blue of 255; height above the floor, y -9): -0.5 m 162, 69, 1; 0 m 118, 56, 4; 0.5 m 135, 74, 13; 1 m 153, 92, 29; 1.5 m 166, 106, 44; 2.5 m 170, 117, 61; 4 m 119, 78, 34. So: deep orange under 0.5 m, passing into plain bronze by about 1.5 to 2.5 m; nothing over 76 % of white.
 - With the gong docked (its rim reaches y -10.3) the two lamps are not alike; that state was not reckoned.
 
 ## The Fire seen from above
@@ -53,7 +54,7 @@ Rooms `fire-hall-north`, `fire-east`, `fire-hall-south`, `fire-west`; one file, 
 | In view, all near list | pit 113,873, east 97,161, west 75,312, shaft 59,023, furnace 27,215, lathe 19,074, mill 15,870, crucibles 4,874; draws in the same order 85, 74, 86, 73, 41, 29, 27, 20 | `count.py`, last run |
 | Materials | 43 | counted by the build |
 | Meshes | 162 in the near list; most drawn at once see above | counted. The price of the steps; it was 67 before |
-| Light picture | 2048, 38.6 % used, 5.3 cm a point near by, mean seen 0.788; 0.26 % of the area has no light of its own | `room-check` and `joins/unlit.py`, bake 393f410 |
+| Light picture | 2048, 38.9 % used, 5.3 cm a point near by, mean seen 0.788; 0.03 % of the area has no light of its own | `room-check`, bake fe7fca2 |
 | Darkest tenth, brightness of 255 | runner 19, door 12, mill 10 in the last run; earlier: lathe 21, east 19, shaft 17, west 16, pit 16, crucibles 14, furnace 13 | measured in the pictures |
 | Points under 8 | pit 2.8 %, lathe 2.9, east 3.2, shaft 3.2, west 4.0, crucibles 5.3, furnace 5.6; last run: mill 7.0, door 5.6, runner 2.2 | same |
 | Needle faces, T-joints, one plane | 46 needles (32 of them in the two mills), 1295 T-joints (none in the mills), mostly inside joints of timber, iron and brick, 1205 pairs under 5 mm (mostly the two sides of thin ware) | `count.py`; the places named were not looked at one by one |
@@ -64,13 +65,17 @@ Mirrors: four stored panoramas (az 90, 270, 0, 180), no real mirror. Seen from: 
 
 ## Room-check, last run: holds
 
-- Bake 393f410: nothing to put right. The places of work are named in `blocked`; the walk between them has its floor at the plan's height and 2.1 m of headroom.
-- Dark looks: 101 of about 39 thousand, 10 of them wholly black; before the new light rule 1,076 and 915.
+- **Final bake fe7fca2** (`fire-fe7fca2.zip` and its skins in the release `metal-baked`): nothing to put right. The places of work are named in `blocked`; the walk between them has its floor at the plan's height and 2.1 m of headroom.
+- Dark looks, counted on bake 393f410: 101 of about 39 thousand, 10 of them wholly black; before the new light rule 1,076 and 915.
 - Joints with the stairs' passages: both landings lapped by at least 6 cm, way 2.90 m wide, floor within 1 cm (`joins/joins.py fire`).
 
 ## Pictures and rounds
 
 The names are those of the shots in `job.json`; a run keeps them for three days; they are not in git. Of the first eleven runs the fifth and the tenth were not looked at in pictures (stopped; and wrong light, found by the count). Since then: mill, door, first look from the landing, runner and muffle; the wide views were last drawn in run eleven. In the last three: embers without rows, soft flames, machines of cast iron, smooth rolls, readable crust, steps by distance.
+
+Kept in `pictures/`, all from bake fe7fca2: `pit`, `from-above`, `post-foot`, `from-landing`, `bellows`. In them the post and the passage behind the door are stand-ins.
+
+- **The porch, lit by lamps of the landing (not ours, proposed):** on the two side walls 1.85 m from the axis, r 23.6, 1.50 m high, 85 W each; and one of 20 W under a hood over the opening, r 22.76, 2.56 m high; all 1 : .74 : .45. In `from-landing` the vault has a mean of 24 of 255, the lintel 70, the jamb 43, the hall's floor 76. The side wall right beside a lamp is as bright as the hall (75). Our bake holds the light of these lamps on our floor before the door.
 
 ## The three weakest things
 
@@ -86,7 +91,7 @@ The names are those of the shots in `job.json`; a run keeps them for three days;
 
 ## Needed from others
 
-1. Engine: `motion.json`, `steps.json` and `blocked` read by the shared modules. **The limit of 228 thousand holds only with `steps.js`; without it the engine draws up to 269,757.**
+1. Engine: `motion.json`, `steps.json` and `blocked` read by the shared modules. **The limit of 228 thousand holds only when the steps of `steps.json` are shown one at a time; without that the engine draws up to 269,757.**
 2. Engine: `licks` (tongues of flame) carries `blend: "add"` in its skin: add it to the picture and do not write its depth. Our pictures can only cut out (`cut` 0.5), so there the tongues are a fine grain.
 3. Round and shaft: the lava disc as above; their lamp stays.
 4. Outer shell: the slit at az 200 (y -4.15 to -1.55) and three small windows at az 30, 150 and 220 (y -3.5 to -2.45) are panes with a surface of their own. If the outside has nothing there, they stay as they are; the rising way must not cross them.
