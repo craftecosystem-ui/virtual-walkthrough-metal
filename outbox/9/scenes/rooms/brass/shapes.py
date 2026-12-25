@@ -201,6 +201,47 @@ def lamps():
 FORMS = {2: 1, 3: 0, 4: 2, 5: 1, 6: 0, 7: 2, 8: 1, 9: 0, 10: 2, 11: 1}
 
 
+# how far these three works are lifted above their stands by a holder of their own
+LIFT = {2: .13, 8: .09, 9: .11}
+
+
+def holders(tops):
+    """Holders for the ring, the pair of bells and the peacock sheet, measured on the scans (metres, front to the middle)."""
+    for s in F.stands:
+        n = int(s["id"].split("-")[-1])
+        if n not in LIFT:
+            continue
+        o, h = np.array([s["x"], tops[n] + LIFT[n], s["z"]]), -LIFT[n]
+        d = np.array([C[0] - s["x"], 0, C[2] - s["z"]])
+        d /= np.linalg.norm(d)
+        side = np.array([d[2], 0, -d[0]])
+        at = lambda x, y, z: o + side * x + d * z + [0, y, 0]
+        rod = lambda pts, w, m=10, up=None: tube(q, "holders", "cast", np.array([at(*p) for p in pts]), w, m, up=d if up is None else up)
+        foot = lambda x, z, prof, m=28: turned(q, "holders", "cast", curve(prof, 4), at(x, 0, z), m)
+        if n == 2:
+            # the ring hangs with its loop over a small bar; a fork carries the bar on both sides, behind the shield
+            z = -.0043
+            foot(0, z, [(.034, h), (.034, h + .005), (.012, h + .012), (.0055, h + .030), (.0050, -.045), (.0085, -.038), (.0050, -.031), (.0030, -.026), (0, -.022)])
+            u = np.linspace(-math.pi / 2, math.pi / 2, 13)
+            rod([(-.0115, .0154, z), (-.0115, .002, z), *[(.0115 * math.sin(a), -.0115 - .0125 * math.cos(a), z) for a in u], (.0115, .002, z), (.0115, .0154, z)], .0020, 8)
+            rod([(-.0135, .0154, z), (0, .0154, z), (.0135, .0154, z)], .0035, 12, np.array([0, 1.0, 0]))
+            for x in (-.0135, .0135):
+                ball(q, "holders", "bright", at(x, .0154, z), .0046, 14, 9)
+        elif n == 8:
+            # each bell stands with its flange on a small pillar, its screw inside
+            for x, z, y in ((-.0400, -.0017, .0150), (.0379, .0030, .0122)):
+                foot(x, z, [(.031, h), (.031, h + .006), (.013, h + .015), (.0085, h + .040), (.0085, y - .036), (.0140, y - .026), (.0095, y - .018), (.0165, y - .008), (.0178, y - .003), (.0170, y), (0, y)])
+        else:
+            # two feet under the lower edge, a rest behind; the sheet itself is not pierced or pressed
+            foot(-.020, .004, [(.040, h), (.040, h + .006), (.014, h + .014), (.0065, h + .036), (.0060, -.040), (.0095, -.032), (.0060, -.024), (0, -.018)])
+            rod([(-.050, -.022, .0108), (-.035, -.023, .007), (-.020, -.024, .004), (-.005, -.023, .006), (.010, -.022, .0085)], .0034)
+            for x, z, low, front, back in ((-.050, .0108, .0026, .0237, .0137), (.010, .0085, .0025, .0144, .0287)):
+                rod([(x, -.022, z), (x, .020, z), (x, .046, z), (x, .055, max(z, back - .0030))], .0024, 6, side)
+                ball(q, "holders", "cast", at(x, .055, max(z, back - .0030)), .0028, 12, 8)
+                rod([(x, low - .0018, z), (x, low - .0018, front + .0016), (x, low + .0010, front + .0030), (x, low + .0045, front + .0032)], .0016, 5, side)
+                ball(q, "holders", "cast", at(x, low + .0045, front + .0032), .0019, 10, 7)
+
+
 def stands():
     tops = {}
     for s in F.stands:
@@ -216,8 +257,9 @@ def stands():
         stand(q, s["x"], s["z"], R, h, FORMS[n], None, (), to, "stand", "bright", "cast", 30)
         tops[n] = h
         if w and w["height"] < .75:
-            p = arm(q, (s["x"], h, s["z"]), R * .86, to, w["height"] + .30, "bright", "lampglow")
-            H.light("work", "SPOT", p, 13 * (w["height"] + .30) ** 2 / .20, (1, .88, .72), size=.022, to=(s["x"], h, s["z"]), wide=78, blend=.7)
+            up = LIFT.get(n, 0)
+            p = arm(q, (s["x"], h, s["z"]), R * .86, to, w["height"] + .30 + up, "bright", "lampglow")
+            H.light("work", "SPOT", p, 13 * (w["height"] + .30) ** 2 / .20, (1, .88, .72), size=.022, to=(s["x"], h + up, s["z"]), wide=78, blend=.7)
     return tops
 
 
@@ -232,16 +274,17 @@ def main(export=False):
     evening()
     lamps()
     tops = stands()
+    holders(tops)
     H.toward("globe", (62, 118), 2.75, (C[0], 1.5, C[2]), 60, 10, "bright")
     rail(q, F, O, F.floor_r - .20, "fence", "bright", "bright", 1.30, posts_n=10)
-    spots = works(F, tops)
-    near = [("wall", .010), ("cap", .010), ("edge2", .05), ("drops", .006), ("ridges", .009), ("dishes", .003), ("sprues", .003), ("boss", .004), ("ballring", .003), ("ballcap", .003), ("ball", .0022), ("rod", .003), ("hoop", .002), ("stays", .003), ("floor", .002), ("lines", .004), ("dais", .002), ("channel", .004), ("cups", .004), ("rail", .004), ("stands", .003), ("arms", .003), ("brackets", .003), ("lip", .003), ("outer", .02), ("edge", .01)]
+    spots = works(F, tops, hold=LIFT)
+    near = [("wall", .010), ("cap", .010), ("edge2", .05), ("drops", .006), ("ridges", .009), ("dishes", .003), ("sprues", .003), ("boss", .004), ("ballring", .003), ("ballcap", .003), ("ball", .0022), ("rod", .003), ("hoop", .002), ("stays", .003), ("floor", .002), ("lines", .004), ("dais", .002), ("channel", .004), ("cups", .004), ("rail", .004), ("stands", .003), ("arms", .003), ("holders", .0004), ("brackets", .003), ("lip", .003), ("outer", .02), ("edge", .01)]
     far = [("wall", .06), ("cap", .06), ("outer", .03), ("ridges", .03), ("ball", .010), ("hoop", .012), ("rail", .016), ("stands", .010), ("dais", .01), ("lip", .01), ("edge", .03)]
     # from eight metres on one point is about 8 mm; walls, crown and floor stay as they are, so near and middle may stand side by side
-    loose = dict(dishes=.008, cups=.008, stands=.008, rail=.009, drops=.010, sprues=.008, boss=.010, ballring=.008, ballcap=.008, ball=.006, rod=.010, hoop=.008, stays=.010, dais=.008, lip=.008, arms=.008, brackets=.008)
+    loose = dict(dishes=.008, cups=.008, stands=.008, rail=.009, drops=.010, sprues=.008, boss=.010, ballring=.008, ballcap=.008, ball=.006, rod=.010, hoop=.008, stays=.010, dais=.008, lip=.008, arms=.008, holders=.003, brackets=.008)
     middle = [(k, loose.get(k, v)) for k, v in near]
-    dense = [("floor", 40), ("stands", 40), ("dais", 40), ("rail-panel", 18), ("rail", 20), ("lip", 20), ("wall", 21), ("cap", 16), ("ridges", 14), ("drops", 16), ("ball", 16), ("cups", 22), ("lines", 12), ("arms", 24), ("brackets", 24), ("dishes", 24), ("outer", 7), ("edge", 10), ("channel", 16)]
-    H.finish(spots, dict(tops=tops, captures=[{"file": "cap-1.npy", "at": [float(C[0]) + 1.9, 2.4, float(C[2]) + 1.9]}]), near, far, dense, skip=("cups", "lines", "arms", "brackets", "dishes", "drops", "sprues", "boss", "channel", "stays", "rod", "ballring", "ballcap"), export=export, middle=middle)
+    dense = [("floor", 40), ("stands", 40), ("dais", 40), ("rail-panel", 18), ("rail", 20), ("lip", 20), ("wall", 21), ("cap", 16), ("ridges", 14), ("drops", 16), ("ball", 16), ("cups", 22), ("lines", 12), ("arms", 24), ("holders", 40), ("brackets", 24), ("dishes", 24), ("outer", 7), ("edge", 10), ("channel", 16)]
+    H.finish(spots, dict(tops=tops, captures=[{"file": "cap-1.npy", "at": [float(C[0]) + 1.9, 2.4, float(C[2]) + 1.9]}]), near, far, dense, skip=("cups", "lines", "arms", "holders", "brackets", "dishes", "drops", "sprues", "boss", "channel", "stays", "rod", "ballring", "ballcap"), export=export, middle=middle)
 
 
 if __name__ == "__main__":
