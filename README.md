@@ -161,8 +161,8 @@ Step by step, with the files a room hands over: [docs/HOW-A-ROOM-IS-MADE.md](doc
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://skillicons.dev/icons?i=py,blender,nodejs,ts,threejs,githubactions&theme=dark&perline=6">
-    <img src="https://skillicons.dev/icons?i=py,blender,nodejs,ts,threejs,githubactions&theme=light&perline=6" alt="Python, Blender, Node.js, TypeScript, Three.js, GitHub Actions">
+    <source media="(prefers-color-scheme: dark)" srcset="https://skillicons.dev/icons?i=py%2Cblender%2Cnodejs%2Cts%2Cthreejs%2Cgithubactions&theme=dark&perline=6">
+    <img src="https://skillicons.dev/icons?i=py%2Cblender%2Cnodejs%2Cts%2Cthreejs%2Cgithubactions&theme=light&perline=6" alt="Python, Blender, Node.js, TypeScript, Three.js, GitHub Actions">
   </picture>
 </p>
 
