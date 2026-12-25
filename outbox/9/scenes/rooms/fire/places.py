@@ -6,7 +6,7 @@ import numpy as np
 
 from layout import *
 from shape import *
-from level import mouth
+from level import lick, mouth
 
 BACK = -(OUTER - 18.6)
 MOVES = []
@@ -435,6 +435,9 @@ def thread(s, L):
         turned(s, "threadmould", "clay", [(.05, .50), (.075, .56), (.07, .64), (.03, .70), (.036, .73), (.02, .73)], (-.20 + .2 * i, 0, F - .22 - .05 * (i % 2)), 10)
     for i, x in enumerate((-1.45, -1.30, 1.36, 1.52)):
         turned(s, "threadmould", "clay", [(.07, 0), (.10, .08), (.09, .19), (.04, .27), (.05, .31), (.03, .31)], (x, 0, z + .75 + .2 * (i % 2)), 12)
+    for i, (x, z, h) in enumerate(((-.31, -.16, .30), (-.10, -.13, .24), (.10, -.30, .42), (.30, -.17, .34), (-.21, -.36, .46), (.02, -.09, .15))):
+        lick(s, "oven", x, .47, F + z, .17, h, i)
+    L.append(("inner", (0, .98, F - .26), 26))
     L.append(("oven", (0, .85, F + .12), .8))
     L.append(("pit", (C[0], .22, C[2]), .28))
 
@@ -567,6 +570,9 @@ def wire(s, L):
         yy = 2.35 if i % 2 else 1.55
         rod(s, "wire", "blackiron", (x, yy + R - .01, BACK - .2), (x, yy + R + .03, BACK + .08), .012, 6, ends=True)
         coil((x, yy, BACK - .02), R, .0045 - .0007 * i, 9, sk, (0, 0, 1), i + 5)
+    for i, (x, z, h) in enumerate(((-.30, -.16, .22), (-.02, -.20, .26), (.28, -.14, .20), (.14, -.42, .30), (-.16, -.44, .28))):
+        lick(s, "muffle", x, .65, F + z, .15, h, i + 1)
+    L.append(("inner", (0, .92, F - .22), 20))
     L.append(("muffle", (0, .95, F + .12), .7))
 
 
@@ -815,7 +821,7 @@ def lantern(q, az, r, y, drop, lights, power=1.0):
         y0 = .40 + .058 * (i + .5) if i < 4 else .40 + drop - .058 * (7.5 - i)
         hoop(s, "chain", "blackiron", (0, y0, 0), .024, .006, 7, 3, axis=(1, 0, 0) if i % 2 else (0, 0, 1))
     to = place(q, s, az, r, y=y)
-    lights.append(dict(name="lantern", kind="POINT", at=to((0, .135, 0)), power=250 * power, colour=(1, .80, .57), size=.07))
+    lights.append(dict(name="lantern", kind="POINT", at=to((0, .135, 0)), power=290 * power, colour=(1, .80, .57), size=.07))
     lights.append(dict(name="lanternup", kind="POINT", at=to((0, .47, 0)), power=90 * power, colour=(1, .80, .57), size=.10))
 
 
@@ -829,6 +835,20 @@ def lanterns(q, lights):
         lantern(q, g, r, 3.05, under(OUTER - r) - 3.45, lights)
     for g in (-5, 5, 175, 185):
         lantern(q, g, 18.9, 3.2, under(OUTER - 18.9) - 3.6, lights, .8)
+
+
+def wall_lamps(q, lights):
+    """Oil lamps on iron arms at every other pier: they light the wall and what hangs on it."""
+    for g in (25, 45, 65, 85, 105, 125, 145, 215, 235, 255, 275, 295, 315):
+        s = Parts()
+        z = .14  # the back plate touches the pier, whose face lies at r 21.66
+        y = 2.95
+        tube(s, "walllamp", "blackiron", np.array([(0, y - .32, z - .50), (0, y - .30, z - .25), (0, y - .20, z - .06), (0, y - .05, z)]), np.array([.016, .013, .011, .011]), 6, up=(1, 0, 0))
+        block(s, "walllamp", "blackiron", (-.05, .05), (y - .46, y - .20), (z - .50, z - .475), .005)
+        turned(s, "walllamp", "brass", [(.012, y - .06), (.055, y - .045), (.065, y - .015), (.05, y + .012), (.024, y + .02)], (0, 0, z), 12)
+        turned(s, "walllamp", "lampglass", [(.024, y + .02), (.040, y + .075), (.030, y + .14), (.022, y + .17)], (0, 0, z), 10)
+        to = place(q, s, g, 21.3)
+        lights.append(dict(name="wall", kind="POINT", at=to((0, y + .09, z)), power=105, colour=(1, .74, .44), size=.05))
 
 
 def under(z):
@@ -889,11 +909,14 @@ def build(q, lights):
         for kind, p, k in L:
             if kind == "lamp":
                 bench_lamp(q, to, p, lights)
+            elif kind == "inner":
+                lights.append(dict(name="inner", kind="POINT", at=to(p), power=k, colour=(1, .50, .17), size=.05))
             else:
                 lights.append(dict(name="hearth", kind="AREA", at=to(np.array(p) + [0, .22, .05]), to=to(np.array(p) + [0, .55, 1.4]), power=230 * k, colour=(1, .56, .25), size=(.62, .5), spread=170))
     for az, what in {**BETWEEN, **WEST}.items():
         between(q, az, what)
     lanterns(q, lights)
+    wall_lamps(q, lights)
     beds(q)
     return stands(q)
 

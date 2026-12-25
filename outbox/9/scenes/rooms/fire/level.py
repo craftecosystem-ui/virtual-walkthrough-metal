@@ -414,6 +414,14 @@ def mouth(s, name, a, u, v):
     grid(s, name, "flames", P, np.broadcast_to(unit(np.cross(u, v)), P.shape), np.array([[(.004, .004), (.996, .004)], [(.004, .996), (.996, .996)]]))
 
 
+def lick(s, name, x, y, z, w, h, k):
+    """One tongue of flame, w wide and h high, standing at (x, y, z)."""
+    P = np.array([[(x - w / 2, y, z), (x + w / 2, y, z)], [(x - w / 2, y + h, z - .02), (x + w / 2, y + h, z - .02)]])
+    k = k % 4
+    a, b = (k / 4 + .004, (k + 1) / 4 - .004)
+    grid(s, name, "licks", P, np.broadcast_to([0., 0, 1], P.shape), np.array([[(a, .004), (b, .004)], [(a, .996), (b, .996)]]))
+
+
 def furnace(q, glow):
     mid = (FURNACE["a"] + FURNACE["b"]) / 2
     s = Parts()
@@ -446,6 +454,8 @@ def furnace(q, glow):
     for i in range(26):
         H.lump((H.rng.uniform(1.10, 2.1), 2.08 + H.rng.uniform(0, .05), -H.rng.uniform(.12, .52)), H.rng.uniform(.6, 1.2) * np.array([.085, .055, .075]), .3)
     H.give(s, "coals", "charcoal")
+    for i, (x, z, h) in enumerate(((1.22, -.44, .62), (1.45, -.28, .48), (1.70, -.40, .70), (1.93, -.22, .42), (2.05, -.46, .55))):
+        lick(s, "fire", x, 2.09, z, .30, h, i)
     arched(s, "furnace", "brickb", Flat(-.18), -w + .12, w - .12, 3.36, FURNACE["high"])
     for k in (-1, 1):
         plane(s, "furnace", "brickb", (k * (w if k < 0 else w), 0, 0 if k > 0 else -1.2), (0, 0, -1.2 * k), (0, FURNACE["high"], 0))
@@ -493,6 +503,7 @@ def furnace(q, glow):
         rod(s, "furnacetools", "handiron", (x, .0, .55 + .05 * i), (x + .16, l, .10), .016, ends=True)
     to = place(q, s, mid, FURNACE["face"])
     glow.append(dict(name="tap", kind="AREA", at=to((tap, .55, .10)), to=to((tap, .2, 4)), power=420, colour=(1, .56, .25), size=(1.0, .8), spread=150))
+    glow.append(dict(name="inner", kind="POINT", at=to((1.6, 2.62, -.30)), power=60, colour=(1, .50, .17), size=.10))
     glow.append(dict(name="charge", kind="AREA", at=to((1.6, 2.45, .02)), to=to((1.6, 1.6, 4)), power=520, colour=(1, .58, .27), size=(1.0, .75), spread=160))
     # wind from the blowing engine
     y, r = 4.30, 21.42

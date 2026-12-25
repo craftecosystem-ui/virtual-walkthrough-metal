@@ -12,7 +12,7 @@ from form import BELLS
 import web
 
 ME = "fire"
-SHOWN = ("lantern", "lanternup", "bench", "probe")  # lanterns show themselves (`lamps`), so they are no beams
+SHOWN = ("lantern", "lanternup", "bench", "wall", "inner", "probe")  # lanterns show themselves (`lamps`), so they are no beams
 NOTES = [
     "The pit and its mouth are open to the Round above: gaps there are the plan's own.",
     "Eight places of work stand on the floor (plan: play); their benches count as floor of another height.",
@@ -36,7 +36,7 @@ def main():
     motion.main(to / "motion.json", info["motion"])
     names = {str(v) for v in np.load(BELLS / "shapes" / ME / "room.web")["names"]}
     caps = [{"file": c["file"], "at": c["at"]} for c in job.get("captures", []) if not c["file"].startswith("probe")]
-    lamps = [{"at": l["at"], "size": .13, "kind": "lantern"} for l in info["lights"] if l["name"] in ("lantern", "bench")]
+    lamps = [{"at": l["at"], "size": .13, "kind": "lantern"} for l in info["lights"] if l["name"] in ("lantern", "bench", "wall")]
     hull = {"axis": [0, 0], "profile": [[OUTER, F], [OUTER, F + 4.9], [OUTER, F + 7.8], [KERB["r0"], TOP]]}
     web.room(ME, {k: v for k, v in table.items() if k in names}, caps, hull, lamps,
              covers=["fire-hall-north", "fire-hall-south", "fire-east", "fire-west"],

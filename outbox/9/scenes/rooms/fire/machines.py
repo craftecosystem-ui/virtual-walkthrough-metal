@@ -134,7 +134,7 @@ FORM = {"trip hammer": trip, "mumbling hammer": mumbling, "Lancashire hearth": h
 
 def around(q):
     """What the light meets outside our own rooms: the lining above, the gong docked over the pit's mouth with its post, the rising way behind the doors."""
-    band(q, "onlyround", "brick", [(10.92, 8.24), (10.92, 14.0)], 0, 360, (0, 11), step=7.5)
+    band(q, "onlyround", "lining", [(10.92, 8.24), (10.92, 14.0)], 0, 360, (0, 11), step=7.5)
     P = np.array([[polar(a, r, 14.0) for a in np.linspace(0, 360, 25)] for r in (.01, 10.95)])
     grid(q, "onlyround", "blackiron", P, np.broadcast_to([0., -1, 0], P.shape), np.stack([P[..., 0], P[..., 2]], -1))
     turned(q, "onlypost", "bronze", [(1.5, -1.0), (1.5, 14)], (0, Y0, 0), 32)

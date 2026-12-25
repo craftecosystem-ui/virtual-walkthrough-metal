@@ -11,7 +11,7 @@ from tiles import cloud, dents
 
 ME = "fire"
 # The bed that one sees gives 3 % of the red light that goes up; the lamp over it gives the rest (reckon.py, build.pit_lamp)
-BED = (1.0, .19, .018)
+BED = (1.0, .285, .018)
 BED_RED = 3.704 * .032
 lin = lambda *c: V(*[(v / 255 / 12.92) if v / 255 < .04045 else ((v / 255 + .055) / 1.055) ** 2.4 for v in c])
 wrap = lambda a, s: gaussian_filter(a, s, mode="wrap")
@@ -264,6 +264,55 @@ def flames(t, n=1024):
     save(ME, "flames", mix(dark, cc, coal), .95, 0, np.zeros((n, n, 2), np.float32), 1.0, t, glow=(hot ** 1.25, V(1.0, .33, .05) * 5))
 
 
+def licks(t, n=1024):
+    """Four single tongues of flame side by side, cut out along their own ragged edge; they stand between the things in a fire."""
+    y, x = np.meshgrid((np.arange(n) + .5) / n, (np.arange(n) + .5) / n, indexing="ij")
+    rng = np.random.default_rng(231)
+    k = np.minimum((x * 4).astype(int), 3)
+    u = x * 4 - k - .5
+    f = np.fft.fftfreq(n) * n
+    r = np.hypot(f[:, None] * 3.4, np.fft.rfftfreq(n)[None] * n)
+    g = np.fft.irfft2(np.fft.rfft2(rng.standard_normal((n, n))) * np.where(r >= 10, 1 / np.maximum(r, 1) ** 1.9, 0), (n, n))
+    a, b = np.percentile(g, [1, 99])
+    g = np.clip((g - a) / (b - a), 0, 1)
+    ph, tall = rng.uniform(0, 6.28, 4)[k], np.array([.95, .74, .86, .62])[k]
+    v = y / tall
+    mid = .10 * np.sin(v * 4.2 + ph) * v + .05 * np.sin(v * 9 + 2 * ph) * v
+    wide = .34 * np.sqrt(np.clip(v * 7, 0, 1)) * np.clip(1 - v, 0, 1) ** .8
+    e = 1 - np.abs(u - mid) / np.maximum(wide, 1e-3) + .9 * (g - .5)
+    e = np.where(v < 1, e, -1) - smooth(.42, .5, np.abs(u)) * 2
+    glow = np.clip(smooth(0, .9, e) * (.45 + .55 * g) * (1.05 - .65 * v), 0, 1)
+    save(ME, "licks", np.zeros((n, n, 3), np.float32) + V(.03, .015, .006), .9, 0, np.zeros((n, n, 2), np.float32), 1.0, t, glow=(glow, V(1.0, .36, .055) * 5), cut=smooth(.02, .10, e))
+
+
+def lining(t, n=2048, tile=2.4):
+    """Riveted plates of the round lining over the pit, black with the smoke of the fire below: seams, rivets, runs of soot and rust."""
+    px = tile / n
+    X, Y = np.meshgrid((np.arange(n) + .5) * px, (np.arange(n) + .5) * px)
+    big, mid, fine = cloud(n, 1.6, 241), cloud(n, 1.2, 242, 6), cloud(n, .7, 243, 40)
+    row = (Y // 1.2).astype(int)
+    U = (X + .6 * row) % 1.2
+    W = Y % 1.2
+    dome = np.zeros((n, n), np.float32)
+    lap = np.zeros((n, n), np.float32)
+    for q, o in ((U, W), (W, U)):
+        for at in (.045, .115):
+            d = np.hypot(q - at, (o + .05) % .10 - .05)
+            dome = np.maximum(dome, np.sqrt(np.maximum(0, 1 - (d / .014) ** 2)) * .009)
+        lap += smooth(.158, .154, q) * .006
+    h = lap + dome + .0010 * (mid - .5) + .0005 * (fine - .5)
+    f = np.fft.fftfreq(n) * n
+    r = np.hypot(f[:, None] * 6, np.fft.rfftfreq(n)[None] * n)
+    run = np.fft.irfft2(np.fft.rfft2(np.random.default_rng(244).standard_normal((n, n))) * np.where(r >= 5, 1 / np.maximum(r, 1) ** 1.6, 0), (n, n))
+    a, b = np.percentile(run, [1, 99])
+    run = np.clip((run - a) / (b - a), 0, 1)
+    rust = smooth(.62, .92, .5 * run + .5 * mid) * .55
+    soot = np.clip(.35 + .9 * (big - .4) + .35 * (run - .5), 0, .95)
+    col = mix(V(.085, .083, .084), lin(92, 56, 38), rust) * (.8 + .4 * fine)[..., None]
+    col = mix(col, V(.013, .012, .012), soot)
+    save(ME, "lining", col, np.clip(.50 + .3 * soot + .15 * rust, .3, .95), np.clip(.8 - .8 * soot - rust, 0, 1), slope(wrap(h, .8), px), tile, t)
+
+
 def molten(t, n=1024, tile=1.2):
     """Metal in a runner: bright skin, darker rafts of dross drifting on it."""
     px = tile / n
@@ -377,6 +426,8 @@ def all_skins():
     loam(t, "wax", a=(92, 46, 14), b=(128, 68, 24), seed=98, f=0)
     ember(t)
     flames(t)
+    licks(t)
+    lining(t)
     molten(t)
     charcoal(t)
     charcoal(t, "coal", 0)
