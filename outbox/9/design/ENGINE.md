@@ -76,13 +76,13 @@ Each piece owns its files; nobody else writes there. Hours are for one worker of
 | 9 | Speed and look on the small chip, robot over the finished meshes, every room side by side with its drawing | `scripts/look` | 3, 4 | 3 | 0.5 |
 | 10 | Release | | all | coordinator | |
 
-Pieces 4a to 4g, 5, 6, 7 and 8 run side by side. Longest chain: 2, 3, one large room, 9: about ten hours, so there is room for one round of corrections by the owner if the yes to the drawings comes tonight.
+Pieces 4a to 4g, 5, 6, 7 and 8 run side by side. Longest chain: 2, 3, one large room, 9: about ten hours with one round of corrections.
 
 ## Risks and the simplest way out
 
 | Risk | Way out |
 | --- | --- |
-| The yes to the drawings comes late | Engine, material, works, words, map and sound do not wait for it. The part can be walked with plain rooms. |
+| The drawings are settled late | Engine, material, works, words, map and sound do not wait for it. The part can be walked with plain rooms. |
 | The small chip is too slow | The material has three steps: two captures, one capture, one capture without relief. Triangles come down by far copies of rooms. Sharpness is not lowered. |
 | Captures show the wrong place in rooms full of stands | Two captures in the large rooms, light map dims the reflection near stands, metals on floors stay rough enough. |
 | The large card is a queue: 7 hours of baking for all rooms | Looks with few samples, one final bake a room, finals during the night. |

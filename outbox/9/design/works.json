@@ -24,22 +24,22 @@
  },
  "totals": {
   "far": {
-   "works": 120,
-   "triangles": 431757,
-   "bytes": 24803184,
-   "pictureMemoryMB": 359.7
+   "works": 122,
+   "triangles": 503297,
+   "bytes": 25914236,
+   "pictureMemoryMB": 365.1
   },
   "near": {
-   "works": 120,
-   "triangles": 4790470,
-   "bytes": 266487184,
-   "pictureMemoryMB": 5724.7
+   "works": 122,
+   "triangles": 5154680,
+   "bytes": 271423728,
+   "pictureMemoryMB": 5808.2
   },
   "full": {
-   "works": 120,
-   "triangles": 33017114,
-   "bytes": 979247528,
-   "pictureMemoryMB": 20521.3
+   "works": 122,
+   "triangles": 33269675,
+   "bytes": 997835828,
+   "pictureMemoryMB": 20797.4
   }
  },
  "works": [
@@ -6326,8 +6326,8 @@
    "files": {
     "far": {
      "file": "web/pieces/d9b3c2dd.far.glb",
-     "triangles": 8966,
-     "bytes": 457664,
+     "triangles": 16873,
+     "bytes": 666804,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -6340,12 +6340,12 @@
        "512x512"
       ]
      },
-     "movedMm": 1
+     "movedMm": null
     },
     "near": {
      "file": "web/pieces/d9b3c2dd.glb",
      "triangles": 128832,
-     "bytes": 3306632,
+     "bytes": 3235592,
      "pictureMemoryMB": 48,
      "pictures": {
       "colour": [
@@ -6375,7 +6375,7 @@
     "full": {
      "file": "web/pieces/d9b3c2dd.full.glb",
      "triangles": 256816,
-     "bytes": 7547544,
+     "bytes": 13432664,
      "pictureMemoryMB": 192,
      "pictures": {
       "colour": [
@@ -6449,8 +6449,8 @@
    "files": {
     "far": {
      "file": "web/pieces/26dee141.far.glb",
-     "triangles": 2394,
-     "bytes": 144512,
+     "triangles": 9000,
+     "bytes": 215604,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -6463,7 +6463,7 @@
        "512x512"
       ]
      },
-     "movedMm": 0.53
+     "movedMm": null
     },
     "near": {
      "file": "web/pieces/26dee141.glb",
@@ -6643,7 +6643,68 @@
    "source": null,
    "onDisk": null,
    "sourceTriangles": null,
-   "files": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/c155f1ba.far.glb",
+     "triangles": 8998,
+     "bytes": 313516,
+     "pictureMemoryMB": 3,
+     "pictures": {
+      "colour": [
+       "512x512"
+      ],
+      "shade, roughness, metalness": [
+       "256x256"
+      ],
+      "relief": [
+       "512x512"
+      ]
+     },
+     "movedMm": null
+    },
+    "near": {
+     "file": "web/pieces/c155f1ba.glb",
+     "triangles": 99999,
+     "bytes": 2285928,
+     "pictureMemoryMB": 48,
+     "pictures": {
+      "colour": [
+       "1448x1448",
+       "1448x1448"
+      ],
+      "shade, roughness, metalness": [
+       "724x724",
+       "724x724"
+      ],
+      "relief": [
+       "1448x1448",
+       "1448x1448"
+      ]
+     },
+     "movedMm": null
+    },
+    "full": {
+     "file": "web/pieces/c155f1ba.full.glb",
+     "triangles": 243449,
+     "bytes": 6576896,
+     "pictureMemoryMB": 288.2,
+     "pictures": {
+      "colour": [
+       "3620x3620",
+       "3624x3624"
+      ],
+      "shade, roughness, metalness": [
+       "1448x1448",
+       "1448x1448"
+      ],
+      "relief": [
+       "3620x3620",
+       "3624x3624"
+      ]
+     },
+     "movedMm": null
+    }
+   },
    "made": null
   },
   {
@@ -6684,35 +6745,28 @@
    "files": {
     "far": {
      "file": "web/pieces/zen20371912.far.glb",
-     "triangles": 2393,
-     "bytes": 180848,
-     "pictureMemoryMB": 3,
+     "triangles": 23914,
+     "bytes": 431308,
+     "pictureMemoryMB": 2.7,
      "pictures": {
       "colour": [
        "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
       ],
       "relief": [
        "512x512"
       ]
      },
-     "movedMm": 0.18
+     "movedMm": null
     },
     "near": {
      "file": "web/pieces/zen20371912.glb",
      "triangles": 99991,
      "bytes": 2176900,
-     "pictureMemoryMB": 47.9,
+     "pictureMemoryMB": 42.6,
      "pictures": {
       "colour": [
        "1428x1440",
        "1444x1476"
-      ],
-      "shade, roughness, metalness": [
-       "716x720",
-       "724x740"
       ],
       "relief": [
        "1428x1440",
@@ -6725,15 +6779,11 @@
      "file": "web/pieces/zen20371912.full.glb",
      "triangles": 1032236,
      "bytes": 9017344,
-     "pictureMemoryMB": 39.1,
+     "pictureMemoryMB": 31.3,
      "pictures": {
       "colour": [
        "1752x1770",
        "1727x1766"
-      ],
-      "shade, roughness, metalness": [
-       "876x884",
-       "864x884"
       ]
      },
      "movedMm": null
@@ -6790,8 +6840,8 @@
    "files": {
     "far": {
      "file": "web/pieces/1ca2ab06.far.glb",
-     "triangles": 2399,
-     "bytes": 197760,
+     "triangles": 5999,
+     "bytes": 291684,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -6804,12 +6854,12 @@
        "512x512"
       ]
      },
-     "movedMm": 0.41
+     "movedMm": null
     },
     "near": {
      "file": "web/pieces/1ca2ab06.glb",
-     "triangles": 33999,
-     "bytes": 2234660,
+     "triangles": 60000,
+     "bytes": 2772752,
      "pictureMemoryMB": 48,
      "pictures": {
       "colour": [
@@ -6822,12 +6872,12 @@
        "2048x2048"
       ]
      },
-     "movedMm": 0.08
+     "movedMm": null
     },
     "full": {
      "file": "web/pieces/1ca2ab06.full.glb",
-     "triangles": 387097,
-     "bytes": 9108648,
+     "triangles": 386863,
+     "bytes": 9798628,
      "pictureMemoryMB": 192,
      "pictures": {
       "colour": [
@@ -6894,8 +6944,8 @@
    "files": {
     "far": {
      "file": "web/pieces/3864c014.far.glb",
-     "triangles": 2400,
-     "bytes": 184524,
+     "triangles": 4000,
+     "bytes": 198052,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -6908,12 +6958,12 @@
        "512x512"
       ]
      },
-     "movedMm": 0.21
+     "movedMm": null
     },
     "near": {
      "file": "web/pieces/3864c014.glb",
-     "triangles": 34000,
-     "bytes": 2140420,
+     "triangles": 91990,
+     "bytes": 3222728,
      "pictureMemoryMB": 48,
      "pictures": {
       "colour": [
@@ -6926,12 +6976,12 @@
        "2048x2048"
       ]
      },
-     "movedMm": 0.04
+     "movedMm": null
     },
     "full": {
      "file": "web/pieces/3864c014.full.glb",
      "triangles": 248966,
-     "bytes": 5620376,
+     "bytes": 5620368,
      "pictureMemoryMB": 48,
      "pictures": {
       "colour": [
@@ -6992,7 +7042,62 @@
    "source": null,
    "onDisk": null,
    "sourceTriangles": null,
-   "files": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/f694a5ea.far.glb",
+     "triangles": 8000,
+     "bytes": 217892,
+     "pictureMemoryMB": 3,
+     "pictures": {
+      "colour": [
+       "512x512"
+      ],
+      "shade, roughness, metalness": [
+       "256x256"
+      ],
+      "relief": [
+       "512x512"
+      ]
+     },
+     "movedMm": null
+    },
+    "near": {
+     "file": "web/pieces/f694a5ea.glb",
+     "triangles": 78000,
+     "bytes": 1821576,
+     "pictureMemoryMB": 48,
+     "pictures": {
+      "colour": [
+       "2048x2048"
+      ],
+      "shade, roughness, metalness": [
+       "1024x1024"
+      ],
+      "relief": [
+       "2048x2048"
+      ]
+     },
+     "movedMm": null
+    },
+    "full": {
+     "file": "web/pieces/f694a5ea.full.glb",
+     "triangles": 79686,
+     "bytes": 9081796,
+     "pictureMemoryMB": 192,
+     "pictures": {
+      "colour": [
+       "4096x4096"
+      ],
+      "shade, roughness, metalness": [
+       "2048x2048"
+      ],
+      "relief": [
+       "4096x4096"
+      ]
+     },
+     "movedMm": null
+    }
+   },
    "made": null
   },
   {
@@ -7033,8 +7138,8 @@
    "files": {
     "far": {
      "file": "web/pieces/f5f6785f.far.glb",
-     "triangles": 2400,
-     "bytes": 193936,
+     "triangles": 4900,
+     "bytes": 223540,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -7047,12 +7152,12 @@
        "512x512"
       ]
      },
-     "movedMm": 0.2
+     "movedMm": null
     },
     "near": {
      "file": "web/pieces/f5f6785f.glb",
      "triangles": 43496,
-     "bytes": 2318276,
+     "bytes": 2318220,
      "pictureMemoryMB": 48,
      "pictures": {
       "colour": [
@@ -7070,7 +7175,7 @@
     "full": {
      "file": "web/pieces/f5f6785f.full.glb",
      "triangles": 300612,
-     "bytes": 5814148,
+     "bytes": 5814096,
      "pictureMemoryMB": 106.7,
      "pictures": {
       "colour": [
@@ -7126,7 +7231,59 @@
    "source": null,
    "onDisk": null,
    "sourceTriangles": null,
-   "files": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/88c20d9e.far.glb",
+     "triangles": 9600,
+     "bytes": 213736,
+     "pictureMemoryMB": 2.7,
+     "pictures": {
+      "colour": [
+       "512x512"
+      ],
+      "relief": [
+       "512x512"
+      ]
+     },
+     "movedMm": null
+    },
+    "near": {
+     "file": "web/pieces/88c20d9e.glb",
+     "triangles": 100220,
+     "bytes": 1822328,
+     "pictureMemoryMB": 42.7,
+     "pictures": {
+      "colour": [
+       "1060x1060",
+       "1048x1048",
+       "1004x1004",
+       "984x984"
+      ],
+      "relief": [
+       "1060x1060",
+       "1048x1048",
+       "1004x1004",
+       "984x984"
+      ]
+     },
+     "movedMm": null
+    },
+    "full": {
+     "file": "web/pieces/88c20d9e.full.glb",
+     "triangles": 308676,
+     "bytes": 4491632,
+     "pictureMemoryMB": 85.3,
+     "pictures": {
+      "colour": [
+       "2116x2116",
+       "2096x2096",
+       "2008x2008",
+       "1968x1968"
+      ]
+     },
+     "movedMm": null
+    }
+   },
    "made": null
   },
   {
@@ -7164,7 +7321,59 @@
    "source": null,
    "onDisk": null,
    "sourceTriangles": null,
-   "files": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/12ae1559.far.glb",
+     "triangles": 6000,
+     "bytes": 112348,
+     "pictureMemoryMB": 3,
+     "pictures": {
+      "colour": [
+       "512x512"
+      ],
+      "shade, roughness, metalness": [
+       "256x256"
+      ],
+      "relief": [
+       "512x512"
+      ]
+     },
+     "movedMm": null
+    },
+    "near": {
+     "file": "web/pieces/12ae1559.glb",
+     "triangles": 70000,
+     "bytes": 964420,
+     "pictureMemoryMB": 48,
+     "pictures": {
+      "colour": [
+       "2048x2048"
+      ],
+      "shade, roughness, metalness": [
+       "1024x1024"
+      ],
+      "relief": [
+       "2048x2048"
+      ]
+     },
+     "movedMm": null
+    },
+    "full": {
+     "file": "web/pieces/12ae1559.full.glb",
+     "triangles": 70984,
+     "bytes": 1562864,
+     "pictureMemoryMB": 106.7,
+     "pictures": {
+      "colour": [
+       "4096x4096"
+      ],
+      "shade, roughness, metalness": [
+       "2048x2048"
+      ]
+     },
+     "movedMm": null
+    }
+   },
    "made": null
   },
   {

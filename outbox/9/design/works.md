@@ -1,6 +1,6 @@
 # The works of the first part
 
-State of 24 December 2026, 10:12 UTC. 121 places; 120 works are prepared in three files each (far, near, full), 1 not yet. Sizes are height × width × depth in centimetres, as the work stands in the museum. Every licence was read on the model's own record. A dash in the last column means that none of these facts is missing. All other values are in works.json.
+State of 24 December 2026, 10:12 UTC. The list of the gold bell is of 25 December 2026. 123 places; 122 works are prepared in three files each (far, near, full), 1 not yet. Sizes are height × width × depth in centimetres, as the work stands in the museum. Every licence was read on the model's own record. A dash in the last column means that none of these facts is missing. All other values are in works.json.
 
 ## Bell of copper
 
@@ -106,13 +106,15 @@ State of 24 December 2026, 10:12 UTC. 121 places; 120 works are prepared in thre
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Gold crown from the Cheonmachong tomb (middle) | Cheonmachong Tomb, Korea | not told | CC BY 4.0 | KOREA HERITAGE SERVICE [KHS] | [model](https://sketchfab.com/3d-models/d9b3c2ddf8464605a8dd9e9b0f2b5f3e) | 32.5 × 18.1 × 20.6 | date, holder, inventory number |
 | 2 | Plaque | c. 500–200 BCE; Peru, North Coast, Chongoyape(?), Chavín style (900-200 BCE) | Cleveland Museum of Art, 1938.431 | CC0 1.0 | Cleveland Museum of Art | [model](https://sketchfab.com/3d-models/26dee141e6024655b6cee75414203a1d), [record](https://clevelandart.org/art/1938.431) | 12.3 × 13.7 × 0.6 | – |
-| 3 | Ceremonial Cross of Countess Gertrude | 1038 or shortly after; Germany, Lower Saxony?, 11th century | Cleveland Museum of Art, 1931.55 | CC0 1.0 | Cleveland Museum of Art | [model](https://sketchfab.com/3d-models/a60d64e3ec4f4bf7ba289d92dff1b9a9), [record](https://clevelandart.org/art/1931.55) | 30.3 × 21.4 × 3.4 | – |
-| 4 | Scarab | 1980–1801 BCE; Egypt, Middle Kingdom (2040–1648 BCE), Dynasty 12 | Cleveland Museum of Art, 1914.748 | CC0 1.0 | Cleveland Museum of Art | [model](https://sketchfab.com/3d-models/3c65b1b714eb4dcbb4fa973d992db67c), [record](https://clevelandart.org/art/1914.748) | 1.0 × 0.7 × 0.8 | – |
+| 3 | Chain of Alexandra, rector's chain of the university in Kraków | 6th century; Byzantine Empire | Jagiellonian University Museum, Collegium Maius, MUJ-1295-A | CC BY 4.0 | Virtual Museums of Małopolska | [model](https://sketchfab.com/3d-models/c0ee4ef32ba044d893f96214712221f1), [record](https://muzea.malopolska.pl/en/objects-list/4632) | 11.3 × 19.2 × 15.7 | – |
+| 4 | Rector's sceptre | 1493 to 1495; Kraków, Poland | Jagiellonian University Museum, Collegium Maius, 6118; 4377/IV | CC0 1.0 | Virtual Museums of Małopolska | [model](https://sketchfab.com/3d-models/c155f1ba6389419e95c2b8e58829b308), [record](https://muzea.malopolska.pl/en/objects-list/2853) | 107.9 × 12.7 × 12.5 | – |
 | 5 | Gold solidus of Valentinian I, 1 of 21 in the Kapulukaya hoard | AD 367-375; Kapulukaya hoard; struck at Antioch | Erimtan Archaeology and Arts Museum, Env No. 1 | CC BY 4.0 | Baker, May, Cizmeli Ogun, Zeynep, Aslan, Sinem | [model](https://zenodo.org/records/20371912) | 2.0 × 2.1 × 0.1 | – |
 | 6 | Gold Box | 1728–29; France | Cleveland Museum of Art, 2026.12 | CC0 1.0 | Cleveland Museum of Art | [model](https://sketchfab.com/3d-models/1ca2ab06dcc04f8ea615736b93c5473d), [record](https://clevelandart.org/art/2026.12) | 3.0 × 8.3 × 5.8 | – |
 | 7 | Snuff Box (Tabatière) | 1756–57; France | Cleveland Museum of Art, 1958.125 | CC BY 4.0 | Cleveland Museum of Art | [model](https://sketchfab.com/3d-models/3864c01474c24d2cbb5ad5e62fe37677), [record](https://clevelandart.org/art/1958.125) | 3.5 × 6.9 × 5.2 | – |
-| 8 | Gold pendant | 5th to 3rd century BCE; Castellet de Banyoles, Tivissa, Spain | Museu Nacional Arqueològic de Tarragona, MNAT 6921 | CC BY 4.0 | Museu Nacional Arqueològic de Tarragona | [model](https://sketchfab.com/3d-models/5bf26e2074074ab0a6fef47aee9b7c63) | 3.0 × 2.4 × 0.9 | – |
+| 8 | Badge of a navigator | 1930; Warsaw, Poland | Polish Aviation Museum, MLP V000443 | CC BY 4.0 | Virtual Museums of Małopolska | [model](https://sketchfab.com/3d-models/f694a5ea765c44dca8bdbd60cd0d803e), [record](https://muzea.malopolska.pl/en/objects-list/502) | 4.1 × 6.6 × 1.5 | – |
 | 9 | Pocket watch | early 19th century; Paris | Jagiellonian University Museum, Collegium Maius, 1726; 1439/V | CC0 1.0 | Virtual Museums of Małopolska | [model](https://sketchfab.com/3d-models/f5f6785f33234709bc297ee27725d5d0), [record](https://muzea.malopolska.pl/en/objects-list/2742) | 5.8 × 4.2 × 0.9 | – |
+| 10 | Four gold coins from Witów | 5th century; Struck in the Roman Empire, found at Witów, Poland | Archaeological Museum in Kraków, MAK/10541 | CC0 1.0 | Virtual Museums of Małopolska | [model](https://sketchfab.com/3d-models/88c20d9e5e4746399971ba5716f77a57), [record](https://muzea.malopolska.pl/en/objects-list/677) | 2.1 × 10.2 × 0.2 | – |
+| 11 | Rector's ring of the university in Kraków | 1659 to 1674; Poland | Jagiellonian University Museum, Collegium Maius, MUJ-1294-A | CC BY 4.0 | Virtual Museums of Małopolska | [model](https://sketchfab.com/3d-models/12ae155953274f87b905054120722d24), [record](https://muzea.malopolska.pl/en/objects-list/4631) | 2.9 × 1.7 × 3.0 | – |
 
 ## Ring of lamps: 1 to 22 sacred images on the inner side, 23 to 36 lamps, censers and vessels of worship on the outer side
 
@@ -173,7 +175,7 @@ State of 24 December 2026, 10:12 UTC. 121 places; 120 works are prepared in thre
 | 12 | Twelve-sided Ewer with Sphinxes and Human-Headed Inscriptions | 1300–1350; Iran, Khurasan, Ilkhanid period (1256–1353) | Cleveland Museum of Art, 1945.27 | CC0 1.0 | Cleveland Museum of Art | [model](https://sketchfab.com/3d-models/6a04aa6ff4fd470681bbeddf7be42f93), [record](https://clevelandart.org/art/1945.27) | 44.3 × 20.9 × 20.2 | – |
 | 13 | Somaskanda (Holy Family) | 13th-14th century; India | Minneapolis Institute of Art, 2009.12.2a-c | CC0 1.0 | Minneapolis Institute of Art | [model](https://sketchfab.com/3d-models/c4377b0209764be4a3baa10969d6cd01), [record](https://collections.artsmia.org/art/6224) | 61.0 × 67.0 × 33.9 | – |
 
-## Missing, doubtful, or for the owner to decide
+## Missing, doubtful or open
 
 - **Missing, thread 5:** the lost-wax bracelet from Nigeria (dd512dcd). Its page carries no licence and offers no file any more (read on 24 December 2026), so it is left out. A replacement is being chosen.
 - **Size measured by us, thread 1:** the museum's record of the Indian openwork throne has no size. Ours is read from the scale in the museum's photographs and may be wrong by a tenth.
@@ -182,6 +184,6 @@ State of 24 December 2026, 10:12 UTC. 121 places; 120 works are prepared in thre
 - **Gold 1, crown from the Cheonmachong tomb:** the page does not say whether the file is a scan or was built from measurements. Date, holder and number are not told there.
 - **Iron 1, the large screen:** its pictures are soft in a look from 30 cm and good from a metre on; the source has nothing finer.
 - **Iron 9, the lamellophone:** only the tongues are iron, the body is wood.
-- **For the owner, arms:** iron 3 (mace), iron 4 (sword guard), iron 8 (helmet of a civic guard); lamp 24 shows a man with a sword.
-- **For the owner, a vessel for the dead:** silver 2 is an urn for ashes.
+- **Open, arms:** iron 3 (mace), iron 4 (sword guard), iron 8 (helmet of a civic guard); lamp 24 shows a man with a sword.
+- **Open, a vessel for the dead:** silver 2 is an urn for ashes.
 - **Could not be filled as asked:** no open Dhokra or Bastar work with a known size was found; the bell of thread shows an Indian cast lattice throne and relatives from Ghana, Tibet, Cambodia, Panama and Iceland. There is one open bidri work beside the crown's basin (the pandan); the other eight of that bell are inlaid metal from Iran, China, Rome and Greece and are named so. No open gold or iron from India with a known size was found, and no Indian lamp or censer.

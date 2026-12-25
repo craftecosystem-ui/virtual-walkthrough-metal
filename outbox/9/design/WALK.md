@@ -61,7 +61,7 @@ One line, from the clouds up to the dancer and back. Who is in a hurry crosses t
 | Map with toggle | The astrolabe |
 | **New** | The gong as a moving floor; sand figures from the true tones; the carillon; the sunbeam that tells the hour; the rings in line at night |
 
-## Questions for the owner
+## Open questions
 
 1. Is this the building? Yes, no, or which part not?
 2. Worship is the highest ring, raised, with nobody above it. Is that the right place?
