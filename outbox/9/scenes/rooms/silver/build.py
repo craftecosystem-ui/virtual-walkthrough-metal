@@ -495,6 +495,9 @@ def shapes():
     tops = stands()
     rail(q, F, O, F.floor_r - .20, "fence", "dark", "dark", 1.32, size=(.44, .87))
     spots = works(F, tops, turns={1: math.degrees(H.az)})
+    y = np.unique(np.r_[np.linspace(SLIT["lo"], SLIT["hi"], 60), heights()])
+    y = y[(y >= SLIT["lo"]) & (y <= SLIT["hi"])]
+    (HERE_OUT / "slits.json").write_text(json.dumps([{"az": k, "from": SLIT["lo"], "to": SLIT["hi"], "half": np.stack([y, half(y)], 1).round(3).tolist()} for k in (0, 90, 180, 270)]))
     extra = dict(tops=tops, captures=[{"file": "cap-1.npy", "at": [C[0] + 2.1, 3.0, C[2] + 1.2]}])
     H.finish(spots, extra)
     middle = [(k, max(.006, v * 2)) for k, v in NEAR]
