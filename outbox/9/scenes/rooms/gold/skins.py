@@ -308,7 +308,7 @@ def lights(t):
     s = Lay(1.0, 1.0, FINE / 1024, (True, True), 71)
     c, r, m, sl, _ = s.sheet(tone=0.0, pitch=.012, depth=.0006, cloud=1.0)
     save(ME, "sheet", c, r, m, sl, (1.0, 1.0), t)
-    save(ME, "petal", c * .5, r, m, sl, (1.0, 1.0), t)
+    save(ME, "petal", c * V(.367, .334, .298), r + .08, m, sl, (1.0, 1.0), t)
     flat(ME, "pearl", (.86, .74, .58), t, glow=(6.4, 4.9, 3.0), rough=.35)
     flat(ME, "lampglow", (1, .74, .44), t, glow=(12, 8.2, 4.6))
     flat(ME, "channel", (.8, .5, .3), t, glow=(2.6, 1.55, .72))
