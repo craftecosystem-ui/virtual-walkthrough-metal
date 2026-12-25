@@ -227,7 +227,7 @@ def pit(q):
     g[:, 0] = g[:, -1] = (g[:, 0] + g[:, -1]) / 2
     N = unit(g)
     N *= np.sign(N[..., 1:2])
-    grid(q, "bed", "ember", P, N, np.stack([P[..., 0], -P[..., 2]], -1))
+    grid(q, "bed", "bed", P, N, np.stack([P[..., 0], -P[..., 2]], -1))
     heap = Heap(11)
     for i in range(330):
         d, g = math.sqrt(rng.uniform(2.0 ** 2, 10.75 ** 2)), rng.uniform(0, 360)

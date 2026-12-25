@@ -26,9 +26,9 @@ def skinned(s, name, skin, P, out, T=None):
 def anvil(s, at=(0, 0, 0), k=1.0, name="anvil"):
     """London pattern: feet cut in on all four sides, waist, heel tapering below, hardened face with a square and a round hole, softer step, round horn. Horn to +x, y 0 under the feet, .335 high."""
     at = np.asarray(at, float)
-    I = "handiron"
+    I = "blackiron"
     # body from the feet to the underside of the top
-    rows = ((0, .180, .122, .020, .016), (.030, .180, .122, .020, .016), (.046, .170, .112, .018, .014), (.080, .132, .084, .010, .006), (.120, .104, .066, .003, .001), (.165, .096, .058, 0, 0), (.205, .108, .056, 0, 0), (.232, .134, .056, 0, 0), (.246, .150, .056, 0, 0))
+    rows = ((0, .180, .122, .020, .016), (.030, .180, .122, .020, .016), (.046, .170, .112, .018, .014), (.080, .132, .084, .010, .006), (.120, .104, .066, .003, .001), (.165, .096, .058, 0, 0), (.205, .108, .056, 0, 0), (.232, .134, .056, 0, 0), (.246, .148, .050, 0, 0))
     P = []
     for y, hx, hz, dx, dz in rows:
         c = .012
@@ -138,7 +138,7 @@ def melting(s, z, pot):
         for k in (-1, 1):
             block(s, "holes", "blackiron", (x + k * .135 - .02, x + k * .135 + .02), (.92, 1.18), (d0 - .01, d0 + .03), .005, under=True)
         h = (.05, .15, .10)[i]
-        block(s, "holes", "handiron", (x - .112, x + .112), (.94 + h, 1.30 + h), (d0 - .004, d0 + .010), .002, under=True)
+        block(s, "holes", "blackiron", (x - .112, x + .112), (.94 + h, 1.30 + h), (d0 - .004, d0 + .010), .002, under=True)
         rod(s, "holes", "handiron", (x - .05, 1.25 + h, d0 + .028), (x + .05, 1.25 + h, d0 + .028), .008, 6, ends=True)
         # loose grating over the ash pit, level with the floor as near as a floor allows
         plane(s, "holes", "black", (x - .30, .006, d1 + .40), (.60, 0, 0), (0, 0, -.36))

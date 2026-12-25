@@ -2,17 +2,18 @@
 import math
 
 import numpy as np
+from PIL import Image
 from scipy.ndimage import distance_transform_edt, gaussian_filter
 from scipy.spatial import cKDTree
 
 import layout  # noqa: F401
-from paint import F0, V, flat, mix, save, smooth
+from paint import F0, ROOMS, V, flat, mix, save, smooth
 from tiles import cloud, dents
 
 ME = "fire"
-# The bed that one sees gives 3 % of the red light that goes up; the lamp over it gives the rest (reckon.py, build.pit_lamp)
+# The bed that one sees gives 2 to 3 % of the red light that goes up; the lamp over it gives the rest (reckon.py, build.pit_lamp)
 BED = (1.0, .285, .018)
-BED_RED = 3.704 * .032
+BED_RED = 3.704 * .024
 lin = lambda *c: V(*[(v / 255 / 12.92) if v / 255 < .04045 else ((v / 255 + .055) / 1.055) ** 2.4 for v in c])
 wrap = lambda a, s: gaussian_filter(a, s, mode="wrap")
 
@@ -237,6 +238,61 @@ def ember(t, n=2048, tile=3.0):
     save(ME, "ember", col, .96, 0, slope(wrap(h, 1), tile / n), tile, t, glow=(hot, V(*BED) * (BED_RED / float(hot.mean()))))
 
 
+def bed(t, m=512, k=8, wide=22.0):
+    """The whole ember bed as one picture, 22 m across, so that nothing in its heat comes twice: a few large hot fields near the column, wide dark crust, thin glowing cracks between. The lumps themselves repeat every 2.75 m; cold, one sees no order in them."""
+    n, tile = m * k, wide / k
+    mid, fine = cloud(m, 1.1, 305, 10), cloud(m, .7, 306, 50)
+    da, ia, ta = cells(m, tile, 290, 301)
+    db, ib, tb = cells(m, tile, 1600, 307)
+    little = smooth(.44, .52, cloud(m, 1.3, 309, 4)) > .5
+    gap = np.where(little, db[..., 1] - db[..., 0], da[..., 1] - da[..., 0])
+    w = np.where(little, .030, .075)
+    a = np.where(little[..., None], tb[ib], ta[ia])
+    lump = smooth(0, 1, gap / w)
+    h = w * .6 * np.sqrt(lump) + .012 * a[..., 0] + .004 * (mid - .5) + .0012 * (fine - .5)
+    ash = smooth(.22, .62, .55 * mid + .45 * a[..., 2]) * smooth(.12, .6, lump)
+    # the heat, once for the whole pit
+    c = n // 4
+    x = ((np.arange(c) + .5) / c * wide + wide / 2) % wide - wide / 2
+    X, Y = np.meshgrid(x, x)
+    r = np.hypot(X, Y)
+    big, sub, rag = cloud(c, 1.6, 310, 2, 9), cloud(c, 1.2, 311, 9, 40), cloud(c, 1.0, 312, 40)
+    lean = np.interp(r, [1.9, 3.0, 4.6, 6.2, 8.0, 10.0, 11.0], [.10, .20, .15, -.03, -.13, -.17, -.10])
+    field = smooth(.63, .86, .74 * big + .16 * sub + .10 * rag + lean)
+    # the crust breaks in plates of a metre or so; the heat below shows only in the joints between lumps along their edges
+    lines = np.zeros((c, c), np.float32)
+    for seed, count, broad in ((313, 330, .085), (314, 1500, .05)):
+        q = np.random.default_rng(seed).random((count, 2)) * wide
+        wx, wy = (cloud(c, 1.3, seed + 5, 12, 90) - .5) * .5, (cloud(c, 1.3, seed + 7, 12, 90) - .5) * .5
+        d = cKDTree(q, boxsize=wide).query(np.stack([(X + wx).ravel() % wide, (Y + wy).ravel() % wide], 1), k=2)[0].reshape(c, c, 2)
+        lines = np.maximum(lines, smooth(broad * 1.6, broad * .3, d[..., 1] - d[..., 0]) * (1 if count < 500 else smooth(.02, .4, field)))
+    lines = lines * smooth(.36, .66, .55 * cloud(c, 1.4, 315, 3, 16) + .45 * sub + .9 * lean)
+    up = lambda q: np.asarray(Image.fromarray(np.pad(q, 2, mode="wrap").astype(np.float32)).resize((n + 16, n + 16), Image.BICUBIC))[8:-8, 8:-8]
+    field, lines, slow = np.clip(up(field), 0, 1), np.clip(up(lines), 0, 1), np.clip(up(sub), 0, 1)
+    hot, col = np.empty((n, n), np.float32), np.empty((n, n, 3), np.float32)
+    T = lambda q: np.concatenate([q] * k, 1)
+    for i in range(k):
+        s = np.s_[i * m:(i + 1) * m]
+        f, l = field[s], lines[s]
+        heat = np.clip(f + .50 * f * (T(a[..., 1]) - .72), 0, 1)
+        face = .30 * heat ** 2.2 * (.25 + .75 * T(mid)) * (1 - .55 * T(lump))
+        deep = smooth(.30, 0, T(gap / w)) * smooth(.05, .75, heat + .2 * (T(mid) - .5)) * (.25 + .75 * T(mid))
+        thin = l * smooth(.55, .05, T(gap / w)) * (.30 + .70 * T(mid)) * .95
+        far = smooth(.12, 0, T(gap / w)) * smooth(.55, .85, slow[s]) * .10  # a last red here and there, deep down
+        hot[s] = np.clip(np.maximum.reduce([face, deep, thin, far]), 0, 1) ** 1.5
+        cold = T(ash) * (1 - smooth(.06, .30, hot[s]))
+        col[s] = mix(V(.011, .0105, .011), V(.150, .146, .144), cold * (.45 + .55 * slow[s])) * (.7 + .6 * T(fine))[..., None]
+    disc = (np.hypot(*np.meshgrid(*[((np.arange(n) + .5) / n * wide + wide / 2) % wide - wide / 2] * 2)) < 10.9)
+    mean = float(hot[disc].mean())
+    print("bed: mean heat", round(mean, 4), "of the brightest", round(BED_RED / mean, 2))
+    sl = np.tile(slope(wrap(h, 1), tile / m), (k, k, 1))
+    save(ME, "bed", col, .96, 0, sl, wide, t, glow=(hot, V(*BED) * (BED_RED / mean)))
+    # only the glow needs every point; the rest is halved
+    for f in ("colour", "rough", "normal"):
+        p = ROOMS / ME / f"bed-{f}.png"
+        Image.open(p).reduce(2).save(p, compress_level=2)
+
+
 def flames(t, n=1024):
     """What stands in the mouth of a fire: coals below, flame over them, orange to yellow, white in one spot only, soot above. One picture for one mouth, not a tile."""
     y, x = np.meshgrid((np.arange(n) + .5) / n, (np.arange(n) + .5) / n, indexing="ij")
@@ -281,8 +337,10 @@ def licks(t, n=1024):
     wide = .34 * np.sqrt(np.clip(v * 7, 0, 1)) * np.clip(1 - v, 0, 1) ** .8
     e = 1 - np.abs(u - mid) / np.maximum(wide, 1e-3) + .9 * (g - .5)
     e = np.where(v < 1, e, -1) - smooth(.42, .5, np.abs(u)) * 2
-    glow = np.clip(smooth(0, .9, e) * (.45 + .55 * g) * (1.05 - .65 * v), 0, 1)
-    save(ME, "licks", np.zeros((n, n, 3), np.float32) + V(.004, .003, .002), 1.0, 0, np.zeros((n, n, 2), np.float32), 1.0, t, glow=(glow, V(1.0, .31, .035) * 2.1), cut=smooth(.02, .10, e))
+    glow = np.clip(smooth(0, 1.15, e) * (.35 + .65 * g) * (1.08 - .70 * v), 0, 1)
+    # flame is no sheet: it lets through what stands behind it. In the engine it is added to the picture ("blend"); where only a cut-out can be drawn, a fine grain does it
+    see = np.clip(1.25 * glow ** .8, 0, .88) > np.random.default_rng(232).random((n, n))
+    save(ME, "licks", np.zeros((n, n, 3), np.float32) + V(.004, .003, .002), 1.0, 0, np.zeros((n, n, 2), np.float32), 1.0, t, glow=(glow, V(1.0, .31, .035) * 3.2), cut=see.astype(np.float32), blend="add")
 
 
 def lining(t, n=2048, tile=2.4):
@@ -410,6 +468,8 @@ def all_skins():
     plates(t)
     castplate(t)
     iron(t, "blackiron", rust=.18)
+    iron(t, "castiron", tile=1.0, base=(.026, .026, .029), light=(.062, .060, .060), rust=.10, rough=(.27, .26), seed=351, dent=.20, metal=.80, scale=.6)
+    iron(t, "worn", tile=.7, base=(.050, .048, .048), light=(.30, .285, .27), rust=.10, rough=(.24, .24), seed=356, dent=.30, metal=.94, scale=1.0)
     iron(t, "ironweb", tile=1.2, rust=.30, rivets=(.12, (.06, 1.14), .013), seed=56, dent=.12)
     iron(t, "flange", tile=.34, n=512, rust=.25, rivets=(.34 / 3, (.05, .29), .014), seed=60, dent=.10)
     iron(t, "ironpipe", tile=1.2, rust=.55, seed=64, dent=.15)
@@ -425,6 +485,7 @@ def all_skins():
     loam(t, "clay", a=(112, 74, 57), b=(146, 100, 78), seed=95, f=.3)
     loam(t, "wax", a=(92, 46, 14), b=(128, 68, 24), seed=98, f=0)
     ember(t)
+    bed(t)
     flames(t)
     licks(t)
     lining(t)

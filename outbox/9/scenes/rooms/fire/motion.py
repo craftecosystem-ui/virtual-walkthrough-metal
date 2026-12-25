@@ -16,7 +16,7 @@ def main(out, moves=()):
     for m in MACHINES:
         if m["id"] == "Lancashire hearth":
             s.append(dict(name="Lancashire hearth", at=P(bearing(m["x"], m["z"]), math.hypot(m["x"], m["z"]) - .8, 1.0), wide=.25, count=16, up=1.0, spread=.3, fall=.8, life=1.5, size=.0035))
-    out.write_text(json.dumps({"parts": list(moves), "sparks": s, "embers": {"skin": "ember", "patch": 2.4, "speed": .05, "low": .55, "high": 1.45}}, indent=1), encoding="utf-8")
+    out.write_text(json.dumps({"parts": list(moves), "sparks": s, "embers": {"skin": "bed", "patch": 2.4, "speed": .05, "low": .55, "high": 1.45}}, indent=1), encoding="utf-8")
     return sum(q["count"] for q in s)
 
 

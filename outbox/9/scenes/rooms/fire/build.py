@@ -17,7 +17,7 @@ import web
 
 ME = "fire"
 STILL = ("floor", "pit", "kerb", "wall", "dado", "string", "partition", "doorway", "girder", "vault", "ringgirder", "furnace", "runner", "melt", "bed", "sky", "slit")
-SMALL = ("walllamp", "litter", "helve", "hurst", "drum", "lathe", "lid", "pulley", "belt", "tools", "punch", "wire", "wax", "thread", "coin", "chain", "ware", "bidri", "balance", "worn", "rack", "drawbench", "raising", "work", "coals", "forgefire", "basket", "ingot", "grating", "benchlamp", "crucible", "tools", "furnacetools")
+SMALL = ("machine", "machinefit", "machinefire", "walllamp", "litter", "helve", "hurst", "drum", "lathe", "lid", "pulley", "belt", "tools", "punch", "wire", "wax", "thread", "coin", "chain", "ware", "bidri", "balance", "worn", "rack", "drawbench", "raising", "work", "coals", "forgefire", "basket", "ingot", "grating", "benchlamp", "crucible", "tools", "furnacetools")
 
 
 def cool(lights):
@@ -57,7 +57,7 @@ def main(skins=True):
     q, lights = Parts(), []
     level.build(q, lights)
     tops = places.build(q, lights)
-    machines.build(q)
+    machines.build(q, lights)
     moves = movers.build(q)
     for part, work, at in places.MOVES:
         w = next(v for v in PLAY if v["name"] == work)
@@ -74,7 +74,7 @@ def main(skins=True):
     q.save(out)
     print("shapes", round(time.time() - t, 1), "s")
     keep = [(n, .0004) for n in STILL] + [(n, .0015) for n in SMALL]
-    done = web.export(ME, q, keep, [(n, .06) for n in STILL] + [("bench", .03), ("stand", .03)], [("floor", 26), ("sky", 2), ("vault", 14), ("girder", 14), ("brace", 14), ("ringgirder", 14), ("bed", 10), ("coals", 6), ("tools", 12), ("chain", 4), ("grating", 8), ("rail", 14), ("wire", 6), ("wax", 14)], size=4096, middle=[("wall-ring", .03), ("furnace-ring", .03), ("doorway-ring", .03), ("pier", .02), ("worn", .015), ("pulley", .012), ("raising", .010), ("threadmould", .015), ("threadcore", .010), ("balance", .008), ("punch", 1), ("litter", 1)] + [(n, .012) for n in STILL if n not in ("girder", "bed")] + [("girder", .03), ("bed", .05), ("brace", .045), ("chain", 1), ("punch", 1), ("coin", .004), ("wax", .006), ("thread", .006), ("wire", .008), ("bidri", .004), ("ware", .008), ("rack", .006), ("tools", .010), ("grating", .01), ("rail", .015), ("lantern", .014), ("walllamp", .010), ("flask", .012), ("stand", .015), ("bench", .015), ("crucible", .010), ("basket", .03)], turn_middle=180, skip_far=SMALL + ("lantern", "rail", "holes", "coins", "strickle", "stake", "pitch", "plate", "soil", "seat", "slag", "shafthang", "shaft", "fly", "hammeranvil", "brace", "flask", "heap", "bank", "basket", "hood-", "benchlamp", "rail", "trough", "wind", "threadcore", "threadmould", "shelf", "bed-of", "balance", "chest", "string", "furnaceiron", "bellows", "cope", "mould", "muffle", "oven", "wall-ring", "doorway-ring", "furnace-ring", "anvil", "stump"), turn=30, turn_far=180)
+    done = web.export(ME, q, keep, [(n, .06) for n in STILL] + [("bench", .03), ("stand", .03), ("machine", .26)], [("floor", 26), ("sky", 2), ("vault", 14), ("girder", 14), ("brace", 14), ("ringgirder", 14), ("bed", 10), ("coals", 6), ("tools", 12), ("chain", 4), ("grating", 8), ("rail", 14), ("wire", 6), ("wax", 14)], size=4096, middle=[("machine", .014), ("machinefit", .010), ("wall-ring", .03), ("furnace-ring", .03), ("doorway-ring", .03), ("pier", .02), ("worn", .015), ("pulley", .012), ("raising", .010), ("threadmould", .015), ("threadcore", .010), ("balance", .008), ("punch", 1), ("litter", 1)] + [(n, .012) for n in STILL if n not in ("girder", "bed")] + [("girder", .03), ("bed", .05), ("brace", .045), ("chain", 1), ("punch", 1), ("coin", .004), ("wax", .006), ("thread", .006), ("wire", .008), ("bidri", .004), ("ware", .008), ("rack", .006), ("tools", .010), ("grating", .01), ("rail", .015), ("lantern", .014), ("walllamp", .010), ("flask", .012), ("stand", .015), ("bench", .015), ("crucible", .010), ("basket", .03)], turn_middle=180, skip_far=tuple(n for n in SMALL if n != "machine") + ("lantern", "rail", "holes", "coins", "strickle", "stake", "pitch", "plate", "soil", "seat", "slag", "shafthang", "shaft", "fly", "hammeranvil", "brace", "flask", "heap", "bank", "basket", "hood-", "benchlamp", "rail", "trough", "wind", "threadcore", "threadmould", "shelf", "bed-of", "balance", "chest", "string", "furnaceiron", "bellows", "cope", "mould", "muffle", "oven", "wall-ring", "doorway-ring", "furnace-ring", "anvil", "stump"), turn=30, turn_far=180)
     works = [dict(id=m["id"], x=m["x"], y=F + tops[m["id"]], z=m["z"], size=[.42, .5, .42], turn=0) for m in MAKING]
     info = dict(centre=[0, 0], lights=clean, lamps=[], works=works, tops=tops, motion=moves, skins=sorted({k for _, k in q.p}), ghosts=["lampglass", "skylight"])
     (out / "info.json").write_text(json.dumps(info, indent=1), encoding="utf-8")

@@ -22,7 +22,13 @@ def turned(s, name, skin, prof, at=(0, 0, 0), n=48, outward=True, **k):
     whole = d[:, 1].sum() < -1e-6
     for i, j in zip(cut[:-1], cut[1:]):
         part = q[i:j + 1]
-        turned_(s, name, skin, part, at, n, outward=(((part[-1, 1] - part[0, 1]) < -1e-6) == whole) == outward, **k)
+        t = Parts()
+        t.only = s.only
+        turned_(t, name, skin, part, at, n, outward=(((part[-1, 1] - part[0, 1]) < -1e-6) == whole) == outward, **k)
+        level = abs(part[-1, 1] - part[0, 1]) < .4 * abs(part[-1, 0] - part[0, 0])  # a face more flat than upright: its picture lies on it like on a table
+        for w, ps in t.p.items():
+            s.p.setdefault(w, []).extend((P, N, P[:, [0, 2]] - np.asarray(at, np.float32)[[0, 2]] if level else T, I) for P, N, T, I in ps)
+            s.m.setdefault(w, []).extend(t.m[w])
 
 
 def polar(az, r, y=0.0):
