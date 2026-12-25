@@ -1,41 +1,56 @@
 # Card of the Gold Bell
 
-State on 25 December 2026: four rounds drawn and looked at. Round five is built and measured but **not drawn and not baked**: its run was cancelled on GitHub together with all the other rooms' runs.
+State on 25 December 2026: ten rounds, nine of them drawn and looked at. The shapes, the sheet and the light are done; what waits is listed below.
 
 | | |
 |---|---|
-| Metal, ground, shape | Gold on blackened ground, deep red cloth, ear-bell with 24 petals |
-| Maker's trace | Rows of grains of slightly unequal size, twisted wire, dirt between the grains |
+| Metal, ground, shape | Matt gold sheet, dark hem, lac red in twelve niches, ear-bell with 24 petals |
+| Maker's trace | Rows of grains of slightly unequal size, twisted wire, dark seams beside them, a fine punched grain |
 | Held back | The rain of grains and the lotus, seen only when looking up |
-| Gold in the pictures of the wall | hem 14.8 %, wall 5.9 %, dome 12.1 % (the ribs, frames, wires and drops come on top) |
-| Triangles, round five | near 119,762 of 120,000; far 24,524; no middle step |
-| Meshes | 19 near, one for each skin |
-| Seen from the door | 62,158 triangles, 18 draws, 46 % of the triangles smaller than 4 points at 1080 lines |
-| Seen when looking up | 29,091 triangles, 10 draws |
-| Lights | 64 beams, 25 lamps; one stored panorama, no real mirror |
-| Shapes to load | near 4.2 MB, far 1.0 MB. The pictures at full size: **not measured**; at half size and less the folder is already 23 MB |
-| Room check, round three | holds (with light and panorama) |
-| Room check, round four | one line: the lamp's lining pulled long on 7.8 % of its surface |
-| Room check, round five | that line is mended; only light and panorama are missing, because they were not baked |
-| Joints, round five | 55 T-joints (254 before), 144 needle faces under the floor, 9 pairs in one plane |
-| Darkest tenth, round four (of 255) | door 10, up 8, niche 8, middle 20, fringe 19, stand 20 |
+| Gold in the picture, round ten | door 65 %, look up 81 %, niches 66 % (points of a gold hue that are not dark) |
+| Burnt white, round ten | door 0.10 %, look up 0.01 % |
+| Triangles | near 118,330 of 120,000; middle step 76,970; far 24,693 |
+| Meshes | 21 near, one for each skin; nothing left to join before the bake |
+| Seen from the door | 61,535 triangles, 20 draws, 45 % of the triangles smaller than 4 points at 1080 lines |
+| Seen when looking up | 28,801 triangles, 12 draws |
+| Lights | 75 beams, 25 lamps; one stored panorama, no real mirror |
+| Weight | shapes 8.1 MB (near, middle, far); pictures 14.3 MB packed at full size, 4.2 MB up to 1,024 points. Light and panorama packed: **not measured**, so the 35 MB are not proven |
+| Room check, round ten | holds, with light and panorama |
+| Joints | 55 T-joints, 144 needle faces under the floor, 93 pairs in one plane |
 | Time on the Radeon | not timed yet |
-| Works | plain stand-ins of true size; nine places filled, stands 10 and 11 empty in the plan |
+| Works | 3 real (stands 3, 5 and 9), 6 plain stand-ins of true size, stands 10 and 11 empty in the plan |
+
+## The colour of the three real works is in doubt
+
+The coin zen20371912 comes out much darker in its packed file than in the scan; the chain and the watch may be concerned too. The lights on the stands are therefore judged by the room and by the plain stand-ins, not by these three. When a newer archive of works comes, the tools take it by themselves; then the three stands want one more look.
 
 ## What each round mended
 
-1. Black ground, white glare in the niches, chain-saw look of the wires, a pink lamp.
+1. Black ground, white glare in the niches, wires like saw blades, a pink lamp.
 2. Warmer ground, larger rain, finer wire; the moulding over the drops came out pink.
 3. Dark moulding, orange lamp calmer, caged pearl, skins in true measure.
-4. Wall lamps further in, so the outlines of grains read; redder floor. New faults: the red too loud, the lotus burnt white, a flat pink lid in the ear-bells, an open sheet under the chain.
-5. Answers those four. To be proved by a drawing.
+4. Wall lamps further in, so the outlines of grains read. The room still read as black and red.
+5. The ground itself became gold sheet, red only in the niches, the lamp pierced gold.
+6. Brighter, with shadows of orange gold. The sheet looked like creased leather.
+7. Smoother sheet, calmer crown, clearer rain. The stands and the floor sank into the dark.
+8. Stands and floor lit from the lamp, yellower light. The new marks on the sheet looked like woven cloth.
+9. Woven look gone, lamps on the works calmer. Blotches like rust on the sheet.
+10. One even roughness for the sheet. The wall lamps graze it, and there a small change of roughness is a large change of brightness. Blotches gone, the crown calmer, the bronze core behind the railing.
+
+`rake.py` shows a piece of a skin in such a light (`foot` at the end of the line) before anything is sent to be drawn.
 
 ## Three weakest things
 
-1. The lotus burns white, so its 24 petals do not read. The lamp under it is cut from 270 to 120, not yet seen.
-2. The lip and the drops show their corners from close by.
-3. The bell of light in the middle is a smooth orange dome; its filigree is hard to read from the door.
+1. From close below, the sheet is very even: the soft hammer blows hardly show, and the upper wall leans to orange.
+2. The lotus is still pale, almost white at its petals.
+3. The lip and the drops show their corners from close by.
+
+## Waiting for others
+
+- The engine must know `"drops": "tremble"` and take `tremble.glsl`. The function has never run.
+- Six works, and the colour of the three.
+- The bronze of the core looks rather orange behind stand 6 (`stand-10`).
 
 ## Pictures
 
-`pictures/door-1.jpg`, `door-3.jpg` for comparison; round four: `door-4`, `up-4`, `niche-4`, `middle-4`, `fringe-4`, `stand-4`.
+Round ten: `pictures/door-10.jpg`, `up-10`, `middle-10`, `niche-10`, `stand-10` (a stand-in), `chain-10`. For comparison: `door-1`, `door-6`.
