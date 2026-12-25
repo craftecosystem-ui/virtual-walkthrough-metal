@@ -9,7 +9,7 @@ import numpy as np
 TAU = 2 * math.pi
 # flat cloth in metres, height it was drawn at
 FORMS = {"small": (.36, .36, .10), "mid": (.52, .52, .115), "long": (.90, .60, .115), "pad": (3.24, .86, .085)}
-LINES = np.array([0, .018, .055, .12, .23, .37, .5])
+LINES = np.array([0, .030, .075, .15, .25, .38, .5])
 
 
 def noise(s, wave, seed, length):
@@ -34,11 +34,41 @@ def puckers(s, d, seed, length, deep=1.0):
     return out * deep
 
 
+def profile(name, axis, t, under):
+    """Half a section through the middle of a cushion: its two powers and the height over t, from the middle (0) to the seam (1)."""
+    W, D, h = FORMS[name]
+    p = (26 if axis == 0 else 5) if name == "pad" else 2.8 * (W / D if axis == 0 else 1)
+    k = 1 - t ** p
+    return h * .46 * np.minimum(1, k * 2.2) ** .45 if under else h * .54 * k ** (.40 if name != "pad" else .34)
+
+
+ROLLED = {}
+
+
+def rolled(name, axis, under):
+    """The cloth is not stretched: (length of half a section over the cloth, its share from the middle, where that lies). Cloth and shape are matched by it."""
+    if (name, axis, under) not in ROLLED:
+        t = 1 - np.linspace(1, 0, 4001) ** 3
+        y = profile(name, axis, t, under)
+        s = np.r_[0, np.cumsum(np.hypot(np.diff(t) * FORMS[name][axis] / 2, np.diff(y)))]
+        ROLLED[name, axis, under] = s[-1], s / s[-1], t
+    return ROLLED[name, axis, under]
+
+
+def cloth(name, under=False):
+    """The flat size of one piece of the cloth, in metres."""
+    return tuple(2 * rolled(name, i, under)[0] for i in (0, 1))
+
+
 def shape(name, u, v, under=False, folds=True):
     """Points of the filled cushion over the flat cloth; u, v from 0 to 1 along its two sides."""
     W, D, h = FORMS[name]
+    Wc, Dc = cloth(name, under)
     a, b = np.asarray(2 * u - 1, np.float32), np.asarray(2 * v - 1, np.float32)
+    ca, cb = a, b  # on the cloth; a, b from here on in the shape
+    a, b = (np.sign(q) * np.interp(np.abs(q), *rolled(name, i, under)[1:]).astype(np.float32) for i, q in enumerate((a, b)))
     turned = 1.0
+    ca, cb = ca * (np.where(a < 0, -1, 1) if name == "pad" else 1), cb * (np.where(a < 0, -1, 1) if name == "pad" else 1)
     if name == "pad":  # sewn from two pieces: one half is the other, turned half round
         turned = np.where(a < 0, -1.0, 1.0).astype(np.float32)
         a, b = a * turned, b * turned
@@ -54,7 +84,7 @@ def shape(name, u, v, under=False, folds=True):
     x = W / 2 * a * (1 - ina * (1 - b * b) * a * a)
     z = D / 2 * b * (1 - inb * (1 - np.abs(a) ** (2 if name != "pad" else 12)) * b * b)
     if folds:
-        da, db = (1 - np.abs(a)) * W / 2, (1 - np.abs(b)) * D / 2
+        da, db = (1 - np.abs(ca)) * Wc / 2, (1 - np.abs(cb)) * Dc / 2
         L = 2 * (W + D)
         seed = list(FORMS).index(name) + 3 + 40 * under
         X, Z = W / 2 * (a + 1), D / 2 * (b + 1)
@@ -95,10 +125,10 @@ def lines(name):
     e = np.r_[LINES, 1 - LINES[-2::-1]]
     if name == "pad":
         W, D, _ = FORMS[name]
-        q = np.r_[0, .012, .045, .12]
+        q = np.r_[0, .020, .055, .12]
         half = np.r_[q, .245, .37, .49, .61, .73, .84, .93, .985, 1.0] * (W / 2)
         a = np.r_[half, W - half[-2::-1]] / W
-        return a, np.array([0, .022, .07, .16, .30, .5, .70, .84, .93, .978, 1.0])
+        return a, np.array([0, .032, .085, .17, .30, .5, .70, .83, .915, .968, 1.0])
     return e, e
 
 
@@ -134,7 +164,7 @@ def net(name, under=False, coarse=False):
     i, j = i.ravel(), j.ravel()
     a, b, c, d = i * m + j, i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j
     F = np.concatenate([np.stack([a, b, c], 1), np.stack([a, c, d], 1)])
-    W, D, _ = FORMS[name]
+    W, D = cloth(name, under)
     k, F2 = np.unique(F, return_inverse=True)
     return P.reshape(-1, 3)[k], N.reshape(-1, 3)[k], np.stack([U * W, V * D], -1).reshape(-1, 2)[k], F2.reshape(-1, 3)
 
@@ -149,7 +179,7 @@ def between(A, u, x):
 def relief(name, nu, nv):
     """(slope along u and v, hollows from 0 to 1, ridges) of the true shape against the coarse net, for a picture of nv rows and nu columns."""
     from scipy.ndimage import gaussian_filter
-    W, D, _ = FORMS[name]
+    W, D = cloth(name)
     x, y = (np.arange(nu) + .5) / nu, (np.arange(nv) + .5) / nv
     U, V = np.meshgrid(x, y)
     P = shape(name, U, V)
@@ -168,7 +198,7 @@ def relief(name, nu, nv):
     tv *= np.sign((tv * np.gradient(p, axis=0)).sum(-1, keepdims=True))
     k = np.maximum((hi * n).sum(-1), .35)
     slope = np.stack([-(hi * tu).sum(-1) / k, -(hi * tv).sum(-1) / k], -1)
-    H = ((P - p) * n).sum(-1)
+    H = ((P - shape(name, U, V, folds=False)) * n).sum(-1)  # the folds alone
     px = W / nu
     d = gaussian_filter(H, .006 / px) - H
     return np.clip(slope, -1.3, 1.3).astype(np.float32), np.clip(d / .0016, 0, 1).astype(np.float32), np.clip(-d / .0014, 0, 1).astype(np.float32)
@@ -179,7 +209,7 @@ if __name__ == "__main__":
     from lib import HERE
     rows = []
     for k in FORMS:
-        W, D, _ = FORMS[k]
+        W, D = cloth(k)
         s, hollow, ridge = relief(k, int(W * 600), int(D * 600))
         x, y = np.meshgrid((np.arange(s.shape[1]) + .5) / s.shape[1], (np.arange(s.shape[0]) + .5) / s.shape[0])
         P = shape(k, x, y)

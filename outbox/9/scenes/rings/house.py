@@ -201,10 +201,10 @@ class House(Ring):
                 self.add("bronze", swept(line, q, uu), "hearth lip", .8)
             # the fire's own light upon its back and the arch
             p, q = line.at(c, -.17), line.at(c, -.30)
-            self.light("glow", "AREA", [p[0], sill + .24, p[1]], 260 if great else 170, (1, .36, .10), [w * .75, .16], [q[0], sill + 2.2, q[1]], 175, dark=True)
+            self.light("glow", "AREA", [p[0], sill + .24, p[1]], 210 if great else 140, (1, .36, .10), [w * .75, .16], [q[0], sill + 2.2, q[1]], 175, dark=True)
             p, f = line.at(c, .28), line.face(c)
             b = line.at(c, 2.2)
-            self.light("hearth", "AREA", [p[0], sill + .22, p[1]], 190 if great else 130, (1, .46, .18), [w * .8, .25], [b[0], 1.5, b[1]], 165, dark=True)
+            self.light("hearth", "AREA", [p[0], sill + .22, p[1]], 130 if great else 90, (1, .46, .18), [w * .8, .25], [b[0], 1.5, b[1]], 165, dark=True)
         for o in small:
             self.niche(line, o)
         else_ = kind == "shell"
@@ -214,10 +214,10 @@ class House(Ring):
         # lamps laid in the hollow of the cornice, out of sight, upon the half bowl
         for x in (-.30, 0, .30):
             p, q = line.at(c + x * line.L, .15), line.at(c + x * line.L * .8, .75)
-            self.light("cove", "AREA", [p[0], 3.70, p[1]], 9, (1, .78, .54), [line.L * .28, .08], [q[0], 5.6, q[1]], 165)
+            self.light("cove", "AREA", [p[0], 3.70, p[1]], 5, (1, .78, .54), [line.L * .28, .08], [q[0], 5.6, q[1]], 165)
         # light upon the wall and the floor of the bay, whiter than the fires, from behind the arch
         p, q = polar(RC - .5, mid), line.at(c, 0)
-        self.light("wash", "AREA", [p[0], 4.55, p[1]], 12 if kind != "shell" else 20, (1, .88, .74), [2.6, .5], [q[0], 1.1, q[1]], 150, dark=True)
+        self.light("wash", "AREA", [p[0], 4.55, p[1]], 4 if kind != "shell" else 8, (1, .88, .74), [2.6, .5], [q[0], 1.1, q[1]], 150, dark=True)
         # half a bowl over the bay
         v = np.linspace(0, np.pi / 2, 7)[:, None]
         rr, h = RC + (r[None] - RC) * np.cos(v), 2.02 * np.sqrt(np.maximum(0, 1 - (2 * t - 1) ** 2))[None] * np.sin(v)
@@ -258,7 +258,7 @@ class House(Ring):
             y = float(vault(r)) - (1.15, 1.75, 1.45, 2.05, 1.30)[(j * 2 + k) % 5]
             self.hang(polar(r, a), r, R, y, j % 2 == 0)
 
-    def hang(self, p, r, R, y, lamp, power=48, colour=(1, .78, .52)):
+    def hang(self, p, r, R, y, lamp, power=20, colour=(1, .78, .52)):
         q = np.array([(R, 0), (R + .012, .012), (R * .985, .05), (R * .93, .32 * R), (R * .74, .60 * R), (R * .42, .80 * R), (.03, .87 * R)])
         self.add("pot", turned(q, 9, (p[0], y, p[1]), size=R * .8), "hung bowls", .5)
         q = np.array([(.028, .85 * R), (R * .41, .785 * R), (R * .725, .585 * R), (R * .91, .31 * R), (R * .965, .05), (R, 0)])
@@ -270,6 +270,7 @@ class House(Ring):
             self.add("bronze", turned(q, 8, (p[0], y + .06, p[1])), "lamp cups", .3)
             self.flame((p[0], y + .06 + .02 * R + .03, p[1]), 1.5)
             self.light("bowls", "POINT", [p[0], y + .16, p[1]], power, colour, .05, dark=True)
+            self.more.setdefault("shaded", []).append({"at": [round(float(v), 3) for v in (p[0], y + self.Y + .10, p[1])], "radius": round(R, 3)})  # its flame is seen only from below
 
     def cauldron(self, line, c, sill, apex, great):
         """The pot over the fire, on its chain."""
@@ -342,7 +343,7 @@ class House(Ring):
             m[2][:, 0] -= (x0 + x1) / 2
             self.add("lattice", m, "screens", .8)
             p, q = line.at((x0 + x1) / 2, .02), line.at((x0 + x1) / 2, 3)
-            self.light("dusk", "AREA", [p[0], 2.25, p[1]], 17, (.62, .74, 1.0), [x1 - x0 - .2, 2.0], [q[0], 1.6, q[1]], 160)
+            self.light("dusk", "AREA", [p[0], 2.25, p[1]], 11, (.62, .74, 1.0), [x1 - x0 - .2, 2.0], [q[0], 1.6, q[1]], 160)
             o = np.array([(x0, 1.05), (x0, 3.46), (x1, 3.46), (x1, 1.05)])
             self.add("lime", flat(line, [np.array([(a, 1.05), (x0 + .02, 1.05), (x0 + .02, 3.5), (a, 3.5)])]), "beside the screens")
             self.add("lime", flat(line, [np.array([(x1 - .02, 1.05), (b, 1.05), (b, 3.5), (x1 - .02, 3.5)])]), "beside the screens")
@@ -447,10 +448,10 @@ class House(Ring):
         self.add("roofhall", grid(P, -np.abs(N[..., 1:2]) * [0, 1, 0] + N * [1, 0, 1] * np.where(N[..., 1:2] > 0, -1, 1), T), "ceiling")
         for rr, x, R in ((13.0, -1.05, .44), (15.4, 1.15, .52), (17.6, -1.2, .40), (20.0, 1.0, .46)):
             c0 = polar(rr, z + x / rr)
-            self.hang(c0, rr, R, float(vault(rr)) - 1.35, True, 62, (1, .92, .80))
+            self.hang(c0, rr, R, float(vault(rr)) - 1.35, True, 30, (1, .92, .80))
         for rr in (13.7, 16.6, 19.5):  # away from the walls and without light along the lamp's own plane: no edge is cut on a wall
             c0 = polar(rr, z)
-            self.light("hall", "AREA", [c0[0], 3.60, c0[1]], 85, (.97, .98, 1.02), [2.0, 1.4], [c0[0], 6, c0[1]], 135)
+            self.light("hall", "AREA", [c0[0], 3.60, c0[1]], 42, (.97, .98, 1.02), [2.0, 1.4], [c0[0], 6, c0[1]], 135)
         # towards the shaft
         k = 45
         line = Line(polar(np.full(k, RI), np.linspace(-rad(11.2), rad(11.2), k) + z), polar(15, z))
@@ -533,6 +534,8 @@ class House(Ring):
         hull = {"axis": [0, 0], "profile": [[21.8, 0], [21.6, 3.6], [18.6, 5.7], [15, 5.9], [11.3, 4.25]]}
         Y = self.Y
         caps = [{"file": f"cap-{i + 1}.npy", "at": at} for i, at in enumerate(([15.8, Y + 1.9, 0], [-15.8, Y + 1.9, 0], [0, Y + 1.9, -16.4]))]
+        # where a panorama serves what stands round it: both halls, before the four swings across the way, before the two great fires
+        self.more["panoramas"] = [{"name": n, "at": [round(float(v), 3) for v in (p[0], Y + 1.62, p[1])], "reach": reach} for n, p, reach in (("north hall", polar(16.0, 0.0), 4.5), ("south hall", polar(16.0, np.pi), 4.5), *((f"{side} {what}", polar(r, s * rad(a)), reach) for side, s in (("east", 1), ("west", -1)) for what, a, r, reach in (("swing by the north door", 24.5, 15.0, 5.5), ("great fire", 90.0, 15.6, 7.0), ("swing by the south door", 155.5, 15.0, 5.5))))]
         return self.finish(hull, caps, self.plain())
 
 

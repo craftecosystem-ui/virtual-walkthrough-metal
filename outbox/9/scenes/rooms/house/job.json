@@ -3,7 +3,7 @@
   "web": true,
   "samples": 48,
   "seconds": 280,
-  "sky": 0.15,
+  "sky": 0.06,
   "sunPower": 0,
   "clamp": 6,
   "shots": [

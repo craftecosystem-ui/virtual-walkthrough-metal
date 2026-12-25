@@ -275,7 +275,7 @@ class Ring:
     def __init__(self, me):
         self.me, self.Y = me, PLAN["floors"][me]
         self.room = rooms.Room(me, 4096)
-        self.lights, self.tops, self.props, self.afar, self.ghosts, self.motion = [], {}, [], [], [], {}
+        self.lights, self.tops, self.props, self.afar, self.ghosts, self.motion, self.more = [], {}, [], [], [], {}, {}
 
     def add(self, skin, M, name, dens=1.0, chart=None, L=None):
         for m in M if isinstance(M, list) else [M]:
@@ -379,7 +379,7 @@ class Ring:
         table = json.loads(f.read_text()) if f.exists() else {}
         r.table.update(table)
         halls = [v["id"] for v in PLAN["voids"] if v["level"] == me and not v.get("way")]
-        out = r.export(hull=hull, covers=halls, beams=self.beams(), stands=self.tops, **({"motion": "motion.json"} if self.motion else {}), captures=captures, lamps=[{"at": [round(float(v), 3) for v in q[:3]], "size": .04, "power": .5, "kind": "flame"} for q in flames])
+        out = r.export(hull=hull, covers=halls, beams=self.beams(), stands=self.tops, **({"motion": "motion.json"} if self.motion else {}), **self.more, captures=captures, lamps=[{"at": [round(float(v), 3) for v in q[:3]], "size": .04, "power": .5, "kind": "flame"} for q in flames])
         self.far()
         if self.motion:
             (r.dir / "motion.json").write_text(json.dumps(self.motion, indent=1), encoding="utf-8")

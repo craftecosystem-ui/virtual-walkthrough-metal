@@ -109,7 +109,7 @@ def limed(C, pale, seed):
     top = np.exp(np.stack(where) * 2.2)
     top /= top.sum(0)
     marks = sum(t * strokes(big.shape, C.px, .11, .0019, g, seed + k) for k, (t, g) in enumerate(zip(top, (.32, -.55, 1.15))))
-    base = V(.500, .420, .315) if pale else V(.430, .300, .165)
+    base = V(.400, .325, .235) if pale else V(.330, .222, .122)
     close, sand = cloud(.030, 0, (.7, .4)), np.random.default_rng(seed + 40).random(big.shape).astype(np.float32)
     burnt = ramp(cloud(.055, 1, (.25, .55)) + .5 * marks, .5, 2.0)  # where the trowel pressed longest: darker, closed, shining
     c = base * (1 + .100 * big + .055 * mid + .045 * close + .034 * marks + .050 * grain - .10 * burnt)[..., None]
@@ -416,7 +416,8 @@ def loom(U, V_, px, seed):
 def cushioned(name, form):
     """One form of cushion in its three colours; the folds are the same, so they share relief, roughness and hollows."""
     import sewn
-    W, D, _ = sewn.FORMS[form]
+    W, D = sewn.cloth(form)
+    W0, D0, _ = sewn.FORMS[form]  # where the ties sit, counted from the middle: there the cloth lies level
     px = (.00055 if form != "pad" else .00080) * FINE
     C = Cloth(four(W / px), four(D / px), W, D, wrap=(False, False), seed=90)
     U, V_ = np.meshgrid((np.arange(C.W) + .5) / C.W * W, (np.arange(C.H) + .5) / C.H * D)
@@ -586,9 +587,15 @@ def house_pot(name):
     H = (-np.logaddexp(-a_ / .00005, -b_ / .00005) * .00005).reshape(X.shape)
     H = gaussian_filter(H, .0009 / C.px, mode="wrap") + .0010 * C.read("stain", .6, (0,), (.3, .1))[..., 0]
     H = H.astype(np.float32)
-    a = metal(C, "brass", H)
-    c, q, m, s, o = patina(C, a, H, .30, seed=5, green=(.050, .105, .075), pale=(.09, .15, .11))
-    keep(name, ((c * V(.50, .43, .38)).astype(np.float32), np.clip(q + .12, 0, 1), m, s, o), (1.2, .60))
+    # brass that has stood by a fire for years: deep brown gold, darker in the hollows of the blows, a little green low down in them
+    big, fine = C.read("stain", 1.2, (0, 1), (.3, .6)), C.read("stain", .15, (0, 1), (.7, .2))
+    k = worn(C, H)
+    t = np.clip(.50 * k + .30 * big[..., 0] + .20 * fine[..., 0], 0, 1)
+    c = mix(ramp(t, .22, .80), V(.115, .062, .024), V(.400, .245, .085))
+    green = ramp((1 - k) * .6 + big[..., 1] * .4, .62, .85) * .35
+    c = mix(green, c, V(.070, .095, .062))
+    q = np.clip(.44 - .16 * t + .10 * (fine[..., 1] - .5) + .30 * green, .2, .8)
+    keep(name, (c.astype(np.float32), q.astype(np.float32), np.clip(1 - .7 * green, 0, 1).astype(np.float32), C.grad(H), np.clip(.55 + .6 * k, 0, 1).astype(np.float32)), (1.2, .60))
 
 
 @skin("house")

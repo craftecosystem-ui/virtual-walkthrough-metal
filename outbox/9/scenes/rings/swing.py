@@ -116,7 +116,7 @@ def beast(kind, foot, z, face, tall=.205, flip=1, near=False):
         Q = np.asarray(foot) + tall * (P[:, :1] * x + P[:, 1:2] * z + P[:, 2:] * face)
         M = N[:, :1] * x + N[:, 1:2] * z + N[:, 2:] * face
         side = np.abs(N[F].mean(1)[:, 2]) > .52
-        for skin, on in ((kind, side), ("cast", ~side)):
+        for skin, on in (((kind if kind == "elephant" else "cast"), side), ("cast", ~side)):
             if on.any():
                 k, f = np.unique(F[on], return_inverse=True)
                 out.append((skin, (Q[k], M[k], T[k], f.reshape(-1, 3))))
@@ -275,7 +275,13 @@ def board(w, d, kind, th=.10, seed=0):
     N[..., 0], N[..., 1], N[..., 2] = pn[:, :1] * nn[:, 0], pn[:, 1:], pn[:, :1] * nn[:, 1]
     T = np.stack([np.repeat(s[None], len(q), 0), np.repeat(v[:, None], len(c), 1)], -1)
     band = {"teak": "teak", "lacquer": "lacquer", "inlay": "inlay", "clad": "mould"}[kind]
-    out = [(band, grid(P, unit(N), T))]
+    # four sides, mitred at the corners: the pattern runs straight along each and is not drawn together at the turn
+    out, N = [], unit(N)
+    mid_ = [int(np.argmax(o @ np.array(e))) for e in ((1, 1), (-1, 1), (-1, -1), (1, -1))]
+    for a_, b_, way in zip(mid_, [*mid_[1:], mid_[0] + len(o)], ((-1, 0), (0, -1), (1, 0), (0, 1))):
+        j = np.arange(a_, b_ + 1) % len(o)
+        t = P[:, j][..., [0, 2]] @ np.array(way, float)
+        out.append((band, grid(P[:, j], N[:, j], np.stack([t, T[:, :1, 1].repeat(len(j), 1)], -1))))
     for y, e in ((0, 1.0), (-th, -1.0)):
         ring_ = i if e > 0 else o - n * .030
         P2, h = ring_, len(ring_) // 2  # the loop is its own mirror picture: bands from the front edge to the back edge
@@ -399,6 +405,8 @@ def swing(R, at, m, L, look, works, empty=False, seed=0, name="", fine=False, sh
     c, s = math.cos(rad(turn)), math.sin(rad(turn))
     tw = lambda p: np.stack([p[..., 0] * c + p[..., 2] * s, p[..., 1], -p[..., 0] * s + p[..., 2] * c], -1)
     H = BEAM - .37
+    r_ = lambda u, d_: [round(float(v), 3) for v in (base + tw(np.array([u, 0, d_])) @ np.stack([X, Z, F]))[[0, 2]]]
+    R.more.setdefault("blocked", []).append({"what": "swing", "floor": R.Y, "high": round(h + .3, 2), "poly": [r_(-w / 2 - .02, -d / 2 - .02), r_(w / 2 + .02, -d / 2 - .02), r_(w / 2 + .02, d / 2 + .02), r_(-w / 2 - .02, d / 2 + .02)]})
     near = kind == "elephant"  # the swing at the north door, finished to be seen from half a metre
 
     def hung(p):  # what lies on the board is turned with it
