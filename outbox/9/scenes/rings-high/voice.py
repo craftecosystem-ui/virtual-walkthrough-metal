@@ -223,26 +223,35 @@ FLAT = dict(k=.40, long=.24, shape=.70, r1=.052, joints=(.30, .55, .80))  # the 
 RAM = dict(k=.36, long=.46, shape=1.0, r1=.098, r0=.026, dark=.23, joints=(.16, .60), bend=.28, sides=9)  # wound and thick
 HIGH = dict(k=.25, long=.50, r1=.046, shape=.95, garland=.055, sing=True)
 BEAR = dict(k=.24, long=.42, r1=.066, shape=.95, garland=.05, sing=True)
-# The works whose measure holds: number of the stand: name, width, height and depth in metres, how many times the larger one behind is enlarged.
+# The works: number of the stand: name, width, height and depth in metres, how many times the larger one behind is enlarged.
 WORKS = {
     "east": {1: ("84c1d028", .056, .055, .056, 5), 2: ("88d8a0c1", .44, .772, .30, 1), 3: ("21a87af8", .142, .115, .142, 1), 7: ("1c03f9b5", .187, .294, .158, 1), 13: ("7e2a3e1e", .21, .30, .21, 1)},
-    "west": {9: ("3c0f4b92", .067, .018, .018, 4), 13: ("96da6866", .029, .061, .006, 4.5), 17: ("9adc7405", .030, .058, .006, 4.5), 19: ("7c66f838", .0295, .0155, .0155, 8), 21: ("8c621ade", .123, .046, .140, 1)},
+    "west": {9: ("3c0f4b92", .067, .018, .018, 4), 17: ("9adc7405", .030, .058, .006, 4.5), 19: ("7c66f838", .0295, .0155, .0155, 8), 21: ("8c621ade", .123, .046, .140, 1)},
     "herald": {"north": ("5d1a9309", .052, .035, .025, 5), "south": ("1fe88e94", .014, .014, .014, 14)},
 }
+# Asked for, their files not there yet: the holders are drawn from a size estimated from works of the same kind.
+HOPED = {
+    "east": {4: ("665e4a15", .18, .26, .14, 1), 5: ("zen18949370", .09, .12, .08, 1), 8: ("b44d77d2", .20, .30, .15, 1), 9: ("29e48564", .16, .24, .13, 1), 10: ("b2b009d7", .15, .22, .12, 1), 11: ("db1b5faa", .213, .235, .213, 1), 14: ("zen18949350", .09, .13, .09, 1),
+             15: ("e264b354", .09, .14, .09, 1), 17: ("213dd8e3", .30, .30, .30, 1), 18: ("a27a3c53", .030, .033, .030, 6), 19: ("454ea8be", .035, .045, .030, 4.5), 20: ("f76efbfc", .85, .90, .85, 1), 21: ("c86d4e78", .30, .32, .30, 1), 22: ("e2668556", .45, .50, .45, 1)},
+    "west": {2: ("a29553ec", .28, .22, .12, 1), 13: ("e4f8a843", .06, .06, .06, 3)},
+}
+for _side, _q in HOPED.items():
+    WORKS[_side] |= _q
 WIDE = {**FLAT, "k": .46}
 # bearing, wall, turned (degrees), mirrored, horns: kind, place of the mouth, bell, number of the stand. A mouth whose stand has no work stays dark and only sings.
+# The mouths that have no work look up or away.
 SHEAVES = {"east": [
     (41, "inner", -60, True, [(H.straight, (-.02, 1.55, .10, -4, 5), LONG, 7), (H.crook, (-1.10, 1.44, .30, -24, 0), FLAT, 4), (H.ram, (1.20, 1.62, .10, 20, 0), RAM, 5), (H.sigh, (-.42, 2.80, .22), HIGH, 6), (H.bearer, (2.30, 3.04, .30), BEAR, 2)]),
     (72, "outer", 22, True, [(H.ram, (.0, 1.60, .30, 0, 4), RAM, 8), (H.straight, (-1.24, 1.52, .0, -22, 4), LONG, 9), (H.crook, (1.02, 1.44, .30, 20, 0), FLAT, 10), (H.sigh, (-.52, 2.84, .2), HIGH, 12), (H.bearer, (2.30, 3.04, .3), BEAR, 13)]),
     (90, "inner", 0, False, [(H.ram, (.10, 1.60, .30, 0, 4), RAM, 3), (H.straight, (-1.24, 1.52, .0, -22, 4), LONG, 11), (H.crook, (1.16, 1.44, .30, 24, 0), FLAT, 14), (H.sigh, (.62, 2.80, .20), HIGH, 16)]),
-    (108, "outer", -22, False, [(H.ram, (.10, 1.60, .30, 0, 4), RAM, 15), (H.crook, (-1.18, 1.44, .30, -24, 0), FLAT, 18), (H.straight, (1.22, 1.52, .0, 20, 4), LONG, 17), (H.sigh, (-.62, 2.80, .20), HIGH, 20)]),
-    (139, "inner", 60, False, [(H.crook, (-.02, 1.46, .30, 4, 3), WIDE, 1), (H.straight, (-1.16, 1.52, .0, -20, 4), LONG, 21), (H.ram, (1.20, 1.62, .10, 20, 0), RAM, 19), (H.sigh, (-.50, 2.80, .22), HIGH, 22)]),
+    (108, "outer", -22, False, [(H.ram, (.0, 1.60, .30, 0, 4), RAM, 15), (H.straight, (-1.24, 1.52, .0, -22, 4), LONG, 17), (H.crook, (1.02, 1.44, .30, 20, 0), FLAT, 18), (H.bearer, (2.44, 3.10, .3), {**BEAR, "r1": .085}, 20)]),
+    (139, "inner", 60, False, [(H.crook, (-.02, 1.46, .30, 4, 3), WIDE, 1), (H.straight, (-1.16, 1.52, .0, -20, 4), LONG, 21), (H.ram, (1.20, 1.62, .10, 20, 0), RAM, 19), (H.bearer, (2.30, 3.04, .30), BEAR, 22)]),
 ], "west": [
-    (41, "inner", -60, True, [(H.crook, (.02, 1.46, .34, -2, 3), WIDE, 9), (H.ram, (-1.22, 1.62, .10, -20, 0), RAM, 1), (H.straight, (1.20, 1.52, .0, 20, 4), LONG, 2), (H.sigh, (-.62, 2.74, .22), HIGH, 3), (H.sigh, (.66, 3.02, .16), HIGH, 4)]),
-    (72, "outer", 22, True, [(H.crook, (.0, 1.46, .36, 0, 3), WIDE, 13), (H.straight, (-1.24, 1.52, .0, -22, 4), LONG, 5), (H.ram, (1.22, 1.62, .10, 20, 0), RAM, 6), (H.sigh, (-.60, 2.98, .18), HIGH, 7), (H.sigh, (.62, 2.70, .2), HIGH, 8)]),
-    (90, "inner", 0, False, [(H.straight, (.0, 1.52, .16, 0, 4), LONG, 21), (H.crook, (-1.16, 1.44, .30, -24, 0), FLAT, 10), (H.ram, (1.24, 1.62, .10, 22, 0), RAM, 11), (H.sigh, (-.60, 2.86, .20), HIGH, 12)]),
-    (108, "outer", -22, False, [(H.crook, (.0, 1.46, .36, 0, 3), WIDE, 17), (H.ram, (-1.22, 1.62, .10, -20, 0), RAM, 14), (H.straight, (1.24, 1.52, .0, 22, 4), LONG, 15), (H.sigh, (.60, 2.90, .20), HIGH, 16)]),
-    (139, "inner", 60, False, [(H.crook, (.0, 1.46, .34, 2, 3), WIDE, 19), (H.straight, (-1.20, 1.52, .0, -20, 4), LONG, 18), (H.ram, (1.22, 1.62, .10, 20, 0), RAM, 20), (H.sigh, (-.60, 2.84, .22), HIGH, 22)]),
+    (41, "inner", -60, True, [(H.crook, (.02, 1.46, .34, -2, 3), WIDE, 9), (H.straight, (-1.22, 1.52, .0, -20, 4), LONG, 2), (H.ram, (1.20, 1.66, .10, 38, 34), RAM, 1), (H.sigh, (-.62, 2.74, .22), HIGH, 3), (H.bearer, (2.30, 3.04, .30), BEAR, 4)]),
+    (72, "outer", 22, True, [(H.crook, (.0, 1.46, .36, 0, 3), WIDE, 13), (H.straight, (-1.24, 1.52, .0, -22, 4), LONG, 5), (H.ram, (1.20, 1.66, .10, 38, 34), RAM, 6), (H.sigh, (-.60, 2.98, .18), HIGH, 7), (H.bearer, (2.30, 3.04, .30), BEAR, 8)]),
+    (90, "inner", 0, False, [(H.straight, (.0, 1.52, .16, 0, 4), LONG, 21), (H.crook, (-1.16, 1.44, .30, -24, 0), FLAT, 10), (H.ram, (1.20, 1.66, .10, 38, 34), RAM, 11), (H.bearer, (2.30, 3.04, .30), BEAR, 12)]),
+    (108, "outer", -22, False, [(H.crook, (.0, 1.46, .36, 0, 3), WIDE, 17), (H.straight, (-1.24, 1.52, .0, -22, 4), LONG, 15), (H.crook, (1.04, 1.44, .30, 20, 0), FLAT, 14), (H.bearer, (2.30, 3.04, .30), BEAR, 16)]),
+    (139, "inner", 60, False, [(H.crook, (.0, 1.46, .34, 2, 3), WIDE, 19), (H.crook, (-1.16, 1.44, .30, -24, 0), FLAT, 18), (H.ram, (1.20, 1.66, .10, 38, 34), RAM, 20), (H.bearer, (2.30, 3.04, .30), BEAR, 22)]),
 ]}
 SEAT = {}  # stand: turn in degrees, or more that the measured file asks for
 
@@ -303,13 +312,15 @@ def hung(R, G, h, side, no, low=1.46):
     L = G.at(h["line"])
     m = int(np.argmax(L[:, 1]))
     top = L[m] - [0, h["r"][m], 0]
+    low = min(low, float(top[1]) - Y - high - .28)
     k = float(top[1]) - Y - low - high
+    apart = wide * .32 if wide > 1.5 * high else min(.055, wide * .15)  # what is long hangs level from two points
     R.turned(G.bright, half(float(h["r"][m]) + .004, .010, 5), L[m], 12, axis=unit(L[m + 1] - L[m - 1]), dens=.3)
     for e in (-1, 1):
-        R.tube(G.bright, np.stack([top, top - [0, .10, 0] + G.t * .02 * e, top - [0, k - .02, 0] + G.t * min(.055, wide * .15) * e]), .005, 5, dens=.2)
+        R.tube(G.bright, np.stack([top, top - [0, .10, 0] + G.t * .02 * e, top - [0, k - .02, 0] + G.t * apart * e]), .005, 5, dens=.2)
     put(R, side, no, top - [0, k + high, 0], G.n)
     q = top - [0, k + high * .5, 0]
-    beam(R, q + G.n * 1.5 + [0, 1.5, 0], q, 17, (1, .92, .80), (.05, .05), 34 if high > .5 else 20)
+    beam(R, q + G.n * 1.5 + [0, 1.5, 0], q, 17, (1, .92, .80), (.05, .05), 40 if max(high, wide) > .4 else 20)
     return q
 
 
