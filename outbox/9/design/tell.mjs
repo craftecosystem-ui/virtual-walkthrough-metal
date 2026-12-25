@@ -29,9 +29,9 @@ ${one('At the fire', 'The fire', 'casting floor; the machines count as works')}
 ${one('In the crown', 'The crown', 'the dancer; leaves shut')}
 ${one('In the crown, leaves open', 'The crown at night', 'leaves open, the ring of fire behind the dancer')}
 
-The worst views are always the same case: the visitor stands right in front of one work, which is then drawn with all its triangles.
+The worst views are nearly always the same case: the visitor stands right in front of one work, which is then drawn with all its triangles.
 
-With the works of 26 December two places go over the limit of 650 thousand in their worst view: in a bell (739) and at the chain and gate (685). The works are heavier than the first ones were; this is still to be mended.
+With the works of 26 December two places go over the limit of 650 thousand in their worst view: in a bell (739), with one work close, and at the chain and gate (685), where 66 works are counted from afar. The works are heavier than the first ones were; this is still to be mended.
 
 ## Against the small chip
 

@@ -16,8 +16,8 @@ gives 30 a second.
 | Crown | 120,000 |
 | One view in all, with its works | 400,000, nowhere more than 650,000 |
 
-With the works of 26 December two worst views are over the last limit: 739,000 in a bell and 685,000 at the chain and gate,
-each with one work close before the eyes. That is still to be mended.
+With the works of 26 December two worst views are over the last limit: 739,000 in a bell, with one work
+close before the eyes, and 685,000 at the chain and gate, where 66 works are counted from afar. That is still to be mended.
 
 These are the design's figures. `room-check.mjs` turns red when a bell has more than 132,000 triangles or its far shapes
 more than 27,000. For rooms made of several halves it has wider limits, written in the file.

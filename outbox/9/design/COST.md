@@ -30,9 +30,9 @@ On the last 7.7 m to the dancer the gong goes alone, and nobody sees the crown f
 | The crown | the dancer; leaves shut | 179 | 543 |
 | The crown at night | leaves open, the ring of fire behind the dancer | 238 | 602 |
 
-The worst views are always the same case: the visitor stands right in front of one work, which is then drawn with all its triangles.
+The worst views are nearly always the same case: the visitor stands right in front of one work, which is then drawn with all its triangles.
 
-With the works of 26 December two places go over the limit of 650 thousand in their worst view: in a bell (739) and at the chain and gate (685). The works are heavier than the first ones were; this is still to be mended.
+With the works of 26 December two places go over the limit of 650 thousand in their worst view: in a bell (739), with one work close, and at the chain and gate (685), where 66 works are counted from afar. The works are heavier than the first ones were; this is still to be mended.
 
 ## Against the small chip
 
