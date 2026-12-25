@@ -134,6 +134,7 @@ def bands():
 
 
 VESSEL_AT = .42
+RESERVE = {12: dict(width=.34, depth=.34, height=.35)}
 
 
 def making():
@@ -175,7 +176,7 @@ def stands():
         spot = int(s["id"].split("-")[-1])
         if spot == 1:
             continue
-        w = WORKS["copper"].get(spot)
+        w = WORKS["copper"].get(spot) or RESERVE.get(spot)
         h = high(w) if w else 1.05
         R = min(.43, max(.205, .5 * math.hypot(w["width"], w["depth"]) * 1.08 + .05)) if w else .26
         to = math.atan2(s["x"] - C[0], -(s["z"] - C[2]))
@@ -211,4 +212,4 @@ if __name__ == "__main__":
     middle = [("vessel", .003), ("hollow", .008), ("block", .005), ("stake", .004), ("hammer", .003), ("rail", .008), ("channel", .008), ("wall", .012), ("low", .012), ("cap", .012), ("floor", .002), ("stands", .004), ("steps", .005), ("first", .005), ("lip", .005), ("outer", .02), ("bowls", .008), ("cups", .008), ("dais", .004), ("arms", .004), ("wires", .004)]
     dense = [("vessel", 60), ("block", 50), ("stake", 40), ("hammer", 50), ("hollow", 24), ("rail-panel", 18), ("rail", 18), ("channel", 12), ("floor", 40), ("stands", 40), ("dais", 40), ("wall", 21), ("low", 21), ("cap", 16), ("steps", 24), ("first", 24), ("arms", 24), ("bowls", 26), ("cups", 26), ("outer", 7), ("wires", 4)]
     shown = works(F, tops)
-    H.finish(shown, dict(tops=tops), near, far, dense, skip=("channel", "cups", "wires", "arms", "hammer"), export=True, middle=middle)
+    H.finish(shown, dict(tops=tops, blocked=[dict(what="the great vessel on its block", floor=0, high=1.43, poly=[[round(float(v), 3) for v in H.at(k * TAU / 24, 1.47, 0)[[0, 2]]] for k in range(24)])]), near, far, dense, skip=("channel", "cups", "wires", "arms", "hammer"), export=True, middle=middle)
