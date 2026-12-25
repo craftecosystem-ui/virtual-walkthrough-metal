@@ -16,3 +16,10 @@ From `sources.json` in the archive `copper.zip` of the release `metal-works-1`. 
 - 4393d15c, Percolator (copper-9): Pharmacy Museum, Jagiellonian University Medical College in Kraków, KGZ 3896. 3D model: Virtual Museums of Małopolska, CC0 1.0. [Model](https://sketchfab.com/3d-models/4393d15c3ae94fde890cf9a9cff77bcf), [licence](https://creativecommons.org/publicdomain/zero/1.0/). Changes: lighter, size, shine.
 
 Left out of the release, so stand-ins: 00263509, Krishna as a child, dancing (sacred, with an open question: catalogue and model page disagree on the metal); b6b1ea06, Copper coin of Kanishka I (open question on its origin); 42514874, Snuff Bottle with European Figures (size in doubt: the file is 7.0 cm high, the page says 7.4 cm (5 % apart)); 712d1e5c, Cauldron (size in doubt: scaled to 47 cm with the handles, its mouth is 53 cm wide, but the page says 66 cm; 47 cm is probably the height without handles, and the file about a fifth too small).
+
+## The label of the Krishna
+
+"Copper according to the museum's catalogue; bronze according to the page of the 3D model."
+
+- [The museum's record](https://cataleg.museuetnologic.bcn.cat/fitxa/comodats_meb/H499225/?lang=en), MEB CF 4668, opened 25 December 2026: "copper (metal)", 50 x 31 x 15 cm, 12th to 14th century, Tamil Nadu.
+- [The page of the 3D model](https://sketchfab.com/3d-models/002635095eb14f929d74333806ab47d2), Giravolt, CC BY 4.0, opened 25 December 2026: "A bronze sculpture of Krishna from Tamil Nadu", 13th to 14th century.
