@@ -118,7 +118,10 @@ def light(L, chart, box, size, pad=2):
     if turn:
         t = t[:, ::-1]
     # edge to edge of the chart's own points: a strip one point wide then still holds the middles of its points, and the bake gives it light
-    return ((np.array([x, y]) + pad + t * (np.array([w, h]) - 2 * pad)) / size).astype(np.float32)
+    inner = np.array([w, h]) - 2 * pad
+    # a narrow chart lies a little to one side: a bar with twice as many sides as the chart has points would have an edge on the middle of every point, and no face would hold one
+    t = np.where(inner <= 12, .0353 + t * .9542, t)
+    return ((np.array([x, y]) + pad + t * inner) / size).astype(np.float32)
 
 
 def glb(path, meshes):
