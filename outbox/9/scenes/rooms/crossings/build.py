@@ -10,7 +10,7 @@ from shapes import BELLS as BELL, HERE, ME, STEPS, Round, bells, build
 from form import BELLS as OUT
 import web
 
-NEAR, MIDDLE = 7.0, 27.0
+NEAR, MIDDLE = 6.4, 20.0
 WATTS = 3.2
 
 

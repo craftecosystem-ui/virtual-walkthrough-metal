@@ -7,7 +7,7 @@ import shutil
 import numpy as np
 
 import shapes
-from shapes import BELLS as BELL, CAUSE, CORE, DOOR, HERE, HALF, IN, ME, R, STEPS, WIDER, Round
+from shapes import BELLS as BELL, CAUSE, CORE, DOOR, HERE, HALF, IN, ME, R, STEPS, WIDER, Round, reach
 from form import BELLS as OUT, PLAN
 from count import read
 import web
@@ -31,8 +31,9 @@ def most(folder, steps):
     for b in BELL.values():
         c = np.array(b["centre"], float)
         for a in range(0, 360, 30):
-            for r in (0, 5.0, 9.5):
-                eyes.append((f"{b['id']} r {r} at {a}", c + r * np.array([math.sin(math.radians(a)), -math.cos(math.radians(a))])))
+            u = np.array([math.sin(math.radians(a)), -math.cos(math.radians(a))])
+            edge = reach(b["floor"], c, u) - .4
+            eyes += [(f"{b['id']}, {r:.1f} m from its middle at {a}", c + r * u) for r in (0, edge / 2, edge)]
     worst, whole = {"faces": (0, ""), "meshes": (0, "")}, (0, "")
     for name, e in eyes:
         show = []

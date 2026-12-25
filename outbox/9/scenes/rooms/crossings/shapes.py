@@ -21,6 +21,7 @@ CORE = 25.90             # the core's wall
 HALF, WIDER = 1.10, 1.28 # half a bridge's width at the round and at the bell
 IN = .07                 # the rail stands so far inside the bridge's edge
 DOOR, CAUSE = 1.30, 1.36 # half the open rail at the core's doors (their way is 2.4 m) and at the causeway (2.6 m)
+PORCH = dict(half=1.20, spring=2.10, crown=2.42, back=25.86, front=26.42)  # from the core's two outer doors to the round: walls and ceiling over the sill
 RISE = .035              # a bridge's rise in its middle, for each metre of its length
 PITCH = .104             # bars from middle to middle: no gap wider than 9 cm
 TOP, SUB, LOW = 1.024, .925, .078
@@ -273,7 +274,7 @@ class Maker:
     # ------------------------------------------------------------------ bridges and joints
 
     def bridge(self, i, b):
-        t, v = np.linspace(0, 1, self.pick(17, 9, 3)), np.linspace(-1, 1, self.pick(9, 5, 3))
+        t, v = np.linspace(0, 1, self.pick(13, 9, 3)), np.linspace(-1, 1, self.pick(5, 5, 3))
         P, s, w = b.place(t[:, None], v[None])
         self.add("deck", "deck-" + b.id, P, np.stack([w + 1.30, s], -1), f"deck{i}", out=np.array([0, 1.0, 0]))
         deep = lambda t: -.24 - .10 * (1 - np.sin(np.pi * t)) ** 2      # the beam is a flat bow: deepest at its ends
@@ -298,9 +299,6 @@ class Maker:
             m, y0, y1 = prof[j][0], prof[j][0], prof[j + 1][0]
             self.add("shoe", "brass", np.stack([p, q]), np.stack([np.stack([x, x]), np.stack([x * 0 + y0, x * 0 + y1])], -1), f"shoe{i}", out=np.array([0, 1.0, 0]))
 
-    def path(self, C, y0=0.0):
-        return np.asarray(C, float)
-
     def rails(self):
         """All rails of the round: along the arcs between two openings, along both sides of each bridge, and the short wings to the core and the causeway."""
         o, runs, corners = self.o, [], {}
@@ -314,7 +312,7 @@ class Maker:
                 joint.append((i, m, m))
             else:
                 joint.append((i, a1, n0))
-                k = max(2, math.ceil((n0 - a1) / self.pick(5.0, 11.0, 22.0)) + 1)
+                k = max(2, math.ceil((n0 - a1) / self.pick(6.0, 12.0, 22.0)) + 1)
                 runs.append(("arc", f"arc{i}", o.at(RAIL, np.linspace(a1, n0, k)), None))
         for i, a1, n0 in joint:
             for (_, _, b), az, e, w in ((ends[i], a1, 1, "a"), (ends[(i + 1) % len(ends)], n0, -1, "b")):
@@ -330,7 +328,7 @@ class Maker:
                     runs.append(("side", tag, q, None))
                 elif b == "core":
                     s = np.sign((p[[0, 2]]) @ o.side)
-                    z = flat3(o.out * 26.33 + o.side * s * 1.36)
+                    z = flat3(o.out * (PORCH["front"] - .03) + o.side * s * 1.33)
                     runs.append(("wing", tag, np.stack([p, z]), None))
                 else:
                     s = np.sign((p[[0, 2]]) @ o.side)
@@ -348,12 +346,12 @@ class Maker:
         at = lambda x: np.stack([np.interp(x, s, fine[:, i]) for i in range(3)], -1)
         up = np.array([0, 1.0, 0])
         name = "rail"
-        self.tube(name, "brass", C + up * TOP, .026, self.pick(10, 5, 3), f"hand{tag}", .86)
+        self.tube(name, "brass", C + up * TOP, .026, self.pick(9, 5, 3), f"hand{tag}", .86)
         if self.i < 2:
             self.tube(name, "brass", C + up * SUB, .0105, self.pick(5, 3), f"sub{tag}")
             self.tube(name, "brass", C + up * LOW, .0125, self.pick(5, 3), f"low{tag}")
-        # posts at both ends and at most 1.15 m apart
-        k = max(1, math.ceil(long / 1.15 - .02))
+        # posts at both ends and at most 1.25 m apart
+        k = max(1, math.ceil(long / 1.25 - .02))
         stops = np.linspace(0, long, k + 1)
         for j, x in enumerate(stops):
             p = at(x)
@@ -384,8 +382,8 @@ class Maker:
                 d = unit(d)
                 if self.i == 2 and j % 2:
                     continue
-                self.bar(p, d, f"bar{tag}-{a:.2f}-{j}")
-                if self.i == 0 and j % 3 == 1:
+                self.bar(p, d, f"bar{tag}-{a:.2f}-{j}", j % 2)
+                if self.i == 0 and j % 4 == 2:
                     y = a + (b - a) * (j + .5) / n
                     if j + 1 <= n:
                         self.jingle(at(min(y, long)) + up * (SUB - .010), f"bell{tag}-{a:.2f}-{j}")
@@ -395,7 +393,7 @@ class Maker:
         b = min(self.o.bridges, key=lambda b: abs((p[[0, 2]] - self.o.c) @ b.n) - (100 if (p[[0, 2]] - self.o.c) @ b.u > 1 else 0))
         return -b.n * np.sign((p[[0, 2]] - self.o.c) @ b.n)
 
-    def bar(self, p, d, chart):
+    def bar(self, p, d, chart, ring=True):
         up, n = np.array([0, 1.0, 0]), np.cross(d, [0, 1.0, 0])
         w = self.pick(.0078, .0078, .013)
         y0, y1 = (LOW, SUB) if self.i < 2 else (.03, TOP)
@@ -410,19 +408,19 @@ class Maker:
             a, b = q[k], q[(k + 1) % len(q)]
             m = unit((a + b) / 2 - p)
             self.add("bars", "bronze", np.array([[a + up * y0, b + up * y0], [a + up * y1, b + up * y1]]), np.array([[(k * .012, y0), (k * .012 + .011, y0)], [(k * .012, y1), (k * .012 + .011, y1)]]), chart, N=m)
-        if self.i == 0:
-            self.turned("bars", "brass", [(.0105, .488), (.0205, .510), (.0105, .532)], p, 6, chart + "c")
+        if self.i == 0 and ring:
+            self.turned("bars", "brass", [(.0105, .488), (.0205, .510), (.0105, .532)], p, 4, chart + "c")
 
     def jingle(self, p, chart):
-        self.turned("bells", "brass", [(.0205, -.066), (.0155, -.048), (.0130, -.028), (.003, -.014), (.002, 0)], p, 7, chart)
-        self.turned("bells", "bronze", [(0, -.052), (.0195, -.0655)], p, 7, chart + "i")
+        self.turned("bells", "brass", [(.0205, -.066), (.0140, -.036), (.003, -.014), (.002, 0)], p, 6, chart)
+        self.turned("bells", "bronze", [(0, -.052), (.0195, -.0655)], p, 6, chart + "i")
 
     def post(self, tag, p, look, lamp=True):
-        n = self.pick(9, 5, 4)
-        prof = [(.056, -.02), (.056, .050), (.036, .078), (.026, .13), (.0225, .30), (.0225, .74), (.028, .84), (.040, .890), (.029, .925), (.029, .985), (.041, 1.000), (.041, 1.050), (.030, 1.062)]
-        head = [(.030, 1.062), (.043, 1.090), (.046, 1.115), (.034, 1.142), (.012, 1.158), (0, 1.176)]
+        n = self.pick(8, 5, 4)
+        prof = [(.056, -.02), (.056, .050), (.036, .078), (.0235, .16), (.0235, .80), (.040, .890), (.029, .925), (.029, .985), (.041, 1.000), (.041, 1.050), (.030, 1.062)]
+        head = [(.030, 1.062), (.043, 1.090), (.046, 1.115), (.034, 1.142), (0, 1.172)]
         if self.i == 1:
-            prof, head = [prof[k] for k in (0, 1, 3, 11)], [head[k] for k in (0, 2, 5)]
+            prof, head = [prof[k] for k in (0, 1, 3, 9)], [head[k] for k in (0, 2, 4)]
         if self.i == 2:
             prof, head = [(.040, 0), (.030, 1.06)], [(.044, 1.06), (0, 1.17)]
         self.turned("post", "bronze", prof, p, n, f"post{tag}")
@@ -435,9 +433,9 @@ class Maker:
             self.tube("lamp", "brass", np.array([p + d * .02 + [0, .315, 0], p + d * .06 + [0, .330, 0], c + [0, .068, 0]]), .0065, self.pick(6, 3), f"arm{tag}")
         hood = [(.050, .012), (.047, .030), (.030, .056), (.012, .066), (0, .070)] if self.i == 0 else [(.050, .012), (.030, .056), (0, .070)] if self.i == 1 else None
         if hood:
-            self.turned("lamp", "brass", hood, c, self.pick(11, 6), f"hood{tag}")
-            self.turned("lamp", "bronze", [(0, .052), (.049, .013)], c, self.pick(11, 6), f"hoodin{tag}")
-        self.turned("lampglass", "lampglass", [(0, -.026), (.017, -.018), (.021, .002), (.015, .022), (0, .030)] if self.i < 1 else [(0, -.028), (.024, 0), (0, .03)], c, self.pick(8, 5, 4), f"glass{tag}")
+            self.turned("lamp", "brass", hood, c, self.pick(9, 5), f"hood{tag}")
+            self.turned("lamp", "bronze", [(0, .052), (.049, .013)], c, self.pick(9, 5), f"hoodin{tag}")
+        self.turned("lampglass", "lampglass", [(0, -.026), (.017, -.018), (.021, .002), (.015, .022), (0, .030)] if self.i < 1 else [(0, -.028), (.024, 0), (0, .03)], c, self.pick(7, 4, 4), f"glass{tag}")
         if self.i == 0:
             self.lights.append(dict(name="low", kind="POINT", at=(c + [0, -.004, 0]).round(4).tolist(), power=1.0, colour=[1, .70, .40], size=.03))
 
@@ -462,12 +460,47 @@ class Maker:
                     for j in range(3):
                         Q = np.stack([flat3(o.out * y[j + g] + o.side * np.array([-1.29, 1.29])[:, None], z[j + g]) for g in (0, 1)])
                         self.add("shoe", "brass", Q, np.array([[(0, y[j] - 25), (2.58, y[j] - 25)], [(0, y[j + 1] - 25), (2.58, y[j + 1] - 25)]]), "coreshoe", out=np.array([0, 1.0, 0]))
+                self.porch()
             if b == "causeway":
                 x = np.linspace(-1.36, 1.36, self.pick(13, 7, 3))
                 r = np.sqrt(R ** 2 - x ** 2)
                 row = [flat3(o.c + o.side * x[:, None] + o.out * (r + m)[:, None], y) for m, y in ((-.06, 0.0), (-.05, .008), (.04, .008), (.09, -.013))]
                 for j, (p, q) in enumerate(zip(row[:-1], row[1:])):
                     self.add("shoe", "brass", np.stack([p, q]), np.stack([np.stack([x, x]), np.stack([x * 0 + j * .06, x * 0 + (j + 1) * .06])], -1), "causeshoe", out=np.array([0, 1.0, 0]))
+
+    def porch(self):
+        """Cheeks and a low arch, one casting carried round the opening; it laps the core's wall behind and stands on the sill."""
+        o, h, s = self.o, PORCH["half"], PORCH["spring"]
+        rise = PORCH["crown"] - s
+        big = (h * h + rise * rise) / (2 * rise)
+        mid, k = PORCH["crown"] - big, self.pick(17, 9, 5)
+        a, b = PORCH["back"], PORCH["front"]
+        # section: (metres outwards from the opening, distance from the axis)
+        line = [(0, a), (0, b - .015), (.015, b), (.10, b), (.105, b - .02), (.225, b - .02), (.24, b - .035), (.24, CORE - .02)] if self.i < 2 else [(0, a), (0, b), (.24, b), (.24, CORE - .02)]
+
+        def curve(d):
+            g = math.asin((h + d) / (big + d))
+            t = np.linspace(-g, g, k)
+            arc = np.stack([(big + d) * np.sin(t), mid + (big + d) * np.cos(t)], 1)
+            foot = -.03 if d < .2 else -.08
+            return [np.array([(-h - d, foot), arc[0]]), arc, np.array([arc[-1], (h + d, foot)])], [np.array([(-1.0, 0)] * 2), np.stack([np.sin(t), np.cos(t)], 1), np.array([(1.0, 0)] * 2)]
+        v = 0.0
+        for j, ((d0, r0), (d1, r1)) in enumerate(zip(line[:-1], line[1:])):
+            (p, m), (q, _) = curve(d0), curve(d1)
+            l = math.hypot(d1 - d0, r1 - r0)
+            u = 0.0
+            for i in range(3):
+                put = lambda c, r: flat3(o.out * r + o.side * c[:, :1], c[:, 1])
+                N = flat3(o.out * (d1 - d0) / l + o.side * (-(r1 - r0) / l * m[i][:, :1]), -(r1 - r0) / l * m[i][:, 1])
+                w = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p[i], axis=0), axis=1))] + u
+                u = w[-1]
+                self.add("porch", "bronze", np.stack([put(p[i], r0), put(q[i], r1)]), np.stack([np.stack([w, w]), np.stack([w * 0 + v, w * 0 + v + l])], -1), f"porch{j}{i}", out=np.stack([N, N]).reshape(-1, 3), N=np.stack([N, N]))
+            v += l
+        if self.i == 0:
+            d = flat3(o.out)
+            for x in (-1, 1):
+                for y in (.25, .75, 1.25, 1.75):
+                    self.stud(flat3(o.out * (b - .021) + o.side * x * (h + .165), y), d, .022, f"porchstud{x}{y}")
 
     def build(self):
         self.floor()
