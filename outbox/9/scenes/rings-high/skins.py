@@ -408,7 +408,7 @@ def voice(q):
     spun(me, "v-pale", q, (.62, .54, .37), .29, seed=54, blow=.027, deep=.00022)  # horns stay deeper than the works they hold
     leaf(me, "v-leaf", q)
     even(me, "v-throat", q, (.80, .56, .30), .30)
-    even(me, "v-felt", q, (.022, .018, .017), .9, 0)
+    even(me, "v-felt", q, (.030, .018, .012), .95, 1)  # as metal, or its sheen is grey under a strong lamp
     garland(me, "v-garland", q)
     sheets(me, "v-wall", q)
     hammered(me, "v-old", "patina", q, .5, .02, .00005, px=.0005, seed=31, old=(.2, .7), rough=(.40, .55, .6))
@@ -429,7 +429,7 @@ def voice(q):
     plates(me, "v-floor", q)
     drawn(me, "v-pipe", q)
     flat(me, "v-dark", q, (.007, .006, .006), .72, 1)  # as a metal it has no pale sheen at a flat angle
-    flat(me, "v-deep", q, (.018, .009, .005), .70, 0)  # the throat: dark, but warm
+    flat(me, "v-deep", q, (.022, .011, .006), .62, 1)  # the throat: metal gone dark; as no metal it threw a white sheen under the lamp
     flat(me, "v-lit", q, (1.0, .78, .42), .30, 1, (.9, .55, .22))
     flat(me, "v-trough", q, (.9, .7, .5), .5, 0, (2.4, 1.3, .55))
     flat(me, "v-cool", q, (.5, .6, .8), .3, 0, (.75, 1.25, 2.3))
