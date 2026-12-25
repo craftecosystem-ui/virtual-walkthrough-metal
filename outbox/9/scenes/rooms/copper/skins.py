@@ -76,6 +76,8 @@ def dishes(a, s, r, pitch, rim, parts, seed, jig=.22, lines=False, lean=0, vary=
 CALM = dict(
     b=dict(rim=.045, lean=.010, soft=15, dull=.08, small=.085, large=.19),
     d=dict(rim=.070, lean=.014, soft=16, dull=.08, small=.120, large=.28),
+    f=dict(rim=.070, lean=.012, soft=30, dull=.07, small=.105, large=.25, free=2.6),
+    g=dict(rim=.055, lean=.012, soft=30, dull=.07, small=.105, large=.25, free=3.4),
 )
 JOB = json.loads((Path(__file__).resolve().parent / "job.json").read_text(encoding="utf-8"))
 MARKS = CALM.get(os.environ.get("CALM", JOB.get("calm")))
@@ -104,14 +106,17 @@ def rounds(a, s, r, m, parts, seed):
         for dj in (-1, 0, 1):
             j = np.floor(x) + dj
             k = np.mod(j, n)
-            dx = (x - j - .5 - (dice(i, k, seed + 1) - .5) * .14) / n * piece * np.maximum(r, .05)
-            dy = s - mid - (dice(i, k, seed + 2) - .5) * .10 * w
+            loose = m.get("free", 1)
+            dx = (x - j - .5 - (dice(i, k, seed + 1) - .5) * .14 * loose) / n * piece * np.maximum(r, .05)
+            dy = s - mid - (dice(i, k, seed + 2) - .5) * .10 * loose * w
             d2 = (dx * dx + dy * dy) / (w * w)
-            on = np.exp(-m["soft"] * d2 + 1.0 * dice(i, k, seed + 3)).astype(np.float32)
+            if loose > 1:                                 # each blow has a width of its own, so that they meet in arcs
+                d2 = d2 / (.84 + .32 * dice(i, k, seed + 7)) ** 2
+            on = np.exp(-m["soft"] * d2 + (1.0 if loose == 1 else 2.0) * dice(i, k, seed + 3)).astype(np.float32)
             h = 2 * m["rim"] * (.85 + .30 * dice(i, k, seed + 4)) / w
             sa += on * (dx * h + (dice(i, k, seed + 5) - .5) * 2 * m["lean"])
             sb += on * (dy * h + (dice(i, k, seed + 6) - .5) * 2 * m["lean"])
-            line += on * (k == turn)
+            line += on * (k == turn) * (loose == 1)
             total += on
             second = np.where(on > best, best, np.maximum(second, on))
             best = np.maximum(best, on)
