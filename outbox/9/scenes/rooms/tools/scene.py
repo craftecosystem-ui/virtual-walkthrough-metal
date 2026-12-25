@@ -367,8 +367,11 @@ def work(w):
             n.link(z.outputs[0], m.inputs["Color"])
             normal = m.outputs[0]
         n.bsdf(c, metal, rough, normal)
-        Q = P * k @ R.T + np.array([w["x"], w["y"], w["z"]])
-        mesh(f"work-{w['id']}-{i}", Q, N @ R.T, T, I, n.m)
+        M = np.array(w.get("pose", np.eye(3)), float)
+        if M.shape != (3, 3) or np.abs(M @ M.T - np.eye(3)).max() > 1e-3 or np.linalg.det(M) < 0:
+            raise SystemExit(f"{w['id']}: the pose is no turn (3x3, rows first)")
+        Q = (P * k @ M.T + np.array(w.get("shift", (0, 0, 0)), float)) @ R.T + np.array([w["x"], w["y"], w["z"]])
+        mesh(f"work-{w['id']}-{i}", Q, N @ M.T @ R.T, T, I, n.m)
 
 
 def standin(w):

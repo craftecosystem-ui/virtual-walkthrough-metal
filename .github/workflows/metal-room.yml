@@ -51,7 +51,7 @@ jobs:
         env:
           ROOMS: ${{ steps.rooms.outputs.rooms }}
           WORKS_TOKEN: ${{ github.token }}
-          WORKS_RELEASE: metal-works-1
+          WORKS_RELEASE: metal-works-1 metal-works-2
         run: bash outbox/9/scenes/rooms/tools/run.sh build
       - if: steps.rooms.outputs.parts != '[]'
         uses: actions/cache/save@v6

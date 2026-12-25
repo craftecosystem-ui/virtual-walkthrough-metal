@@ -70,10 +70,13 @@ build() {
   if [[ -n ${WORKS_TOKEN:-} ]]; then
     local box r want=(); box=$(mktemp -d)
     for r in $ROOMS; do want+=(--pattern "$r.zip" --pattern "$r-[0-9]*.zip"); done
-    if GH_TOKEN=$WORKS_TOKEN gh release download "$WORKS_RELEASE" --repo "$GITHUB_REPOSITORY" --dir "$box" "${want[@]}" 2> "$box.err"; then
-      python3 "$TOOLS/works.py" "$box" $ROOMS || echo "works: the archive could not be used, stand-ins"
-    else
-      echo "works: no $WORKS_RELEASE to read ($(head -c 160 "$box.err" | tr '\n' ' ')), stand-ins"
+    local rel
+    for rel in $WORKS_RELEASE; do
+      GH_TOKEN=$WORKS_TOKEN gh release download "$rel" --repo "$GITHUB_REPOSITORY" --dir "$box" "${want[@]}" 2> "$box.err" || echo "works: nothing for $ROOMS in $rel ($(head -c 160 "$box.err" | tr '\n' ' '))"
+    done
+    if [[ -n $(ls "$box") ]]; then
+      echo "works: from $(ls "$box" | tr '\n' ' ')"
+      python3 "$TOOLS/works.py" "$box" $ROOMS || echo "works: the archives could not be used, stand-ins"
     fi
     rm -rf "$box" "$box.err"
     unset WORKS_TOKEN
@@ -94,6 +97,11 @@ build() {
     python3 "$TOOLS/count.py" "$METAL_OUT/rooms/$r" "$ROOMS_AT/$r/job.json" 2>&1 | tee "$d/count.txt"
     (cd "$TOOLS" && node "$NINE/design/room-check.mjs" "$METAL_OUT/rooms/$r") > "$d/check.txt" 2>&1 || echo "$r: the check does not hold yet"
     cat "$d/check.txt"
+    if python3 -c "import json,sys; sys.exit(not json.load(open(sys.argv[1])).get('trial'))" "$ROOMS_AT/$r/job.json"; then
+      (cd "$TOOLS" && node trial/run.mjs "$METAL_OUT" "$r" "$ROOMS_AT/$r" "$d/trial") > "$d/trial.txt" 2>&1 || echo "$r: THE TRIAL IS NOT GOOD YET" | tee -a "$d/trial.txt"
+      cat "$d/trial.txt"
+      python3 "$TOOLS/trial/sheet.py" "$d/trial" 2>&1 | tee -a "$d/trial.txt" || true
+    fi
     cp "$METAL_OUT/rooms/$r/room.json" "$d/"
     [[ -z ${GITHUB_STEP_SUMMARY:-} ]] || { echo "### $r"; echo '```'; cat "$d/check.txt" "$d/count.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
   done
