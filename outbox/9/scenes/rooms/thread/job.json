@@ -1,0 +1,6 @@
+{"room": "thread", "web": true, "judge": true, "samples": 32, "seconds": 120, "exposure": 0.6,
+ "shots": [
+  {"name": "door", "from": [114, 11.4], "az": 294, "pitch": 7, "fov": 80},
+  {"name": "middle", "from": [157.5, 5.2], "az": 337.5, "pitch": 3, "fov": 74},
+  {"name": "second", "from": [201, 11.4], "az": 21, "pitch": 7, "fov": 80}
+ ]}
