@@ -38,14 +38,14 @@ def pit_lamp(lights):
     from skins import HEAT, MELT, RED
     # What glows at the edges of the pit lights its wall, the ring of the post and the undersides of the beams from below, red-orange. All together send as much through the mouth as agreed with the rooms above.
     strips = []
-    for count, r, long, power, way in ((10, 10.0, 6.0, 44, 1), (5, 3.1, 3.2, 24, -1)):
+    for count, r, long, power, way in ((10, 10.0, 6.0, 44, 1), (5, 3.2, 3.4, 34, -1)):
         for i in range(count):
             at = polar(360 / count * (i + .5), r, -1.42)
             out = at * [1, 0, 1] / r
-            strips.append(dict(name="rim", kind="AREA", at=at.tolist(), to=(at + .6 * way * out + [0, .8, 0]).tolist(), power=power, colour=(1.0, .20, .02), size=(long, .3), spread=180))
+            strips.append(dict(name="rim", kind="AREA", at=at.tolist(), to=(at + .6 * way * out + [0, .8, 0]).tolist(), power=power, colour=(1.0, .20, .02), size=(long, .3 if way > 0 else 1.0), spread=180, **({"dark": True} if way > 0 else {})))
     lights += strips
     watts = lamp_for(MELT[0] * np.array(RED) + MELT[1] * np.array(HEAT), strips)
-    lights.append(dict(name="embers", kind="AREA", at=[0, F - 1.30, 0], to=[0, 0, 0], power=float(watts.max()), colour=(watts / watts.max()).tolist(), size=(15, 15), spread=180))
+    lights.append(dict(name="embers", kind="AREA", at=[0, F - 1.30, 0], to=[0, 0, 0], power=float(watts.max()), colour=(watts / watts.max()).tolist(), size=(15, 15), spread=180, dark=True))  # nobody sees it, so no metal may mirror it; the bed itself is mirrored
     print("the lamp over the embers", watts.round(0), "W")
 
 

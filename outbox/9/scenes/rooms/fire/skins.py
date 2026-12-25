@@ -520,6 +520,7 @@ def all_skins():
     metalware(t, "copper", "copper", (.22, .085, .05), seed=165)
     metalware(t, "brass", "brass", (.24, .14, .05), rough=(.18, .24), blows=.25, seed=170)
     metalware(t, "bronze", "bronze", (.16, .10, .05), rough=(.26, .22), blows=.12, seed=173)
+    metalware(t, "postbronze", "bronze", (.16, .10, .05), rough=(.30, .16), blows=.32, tile=1.2, seed=174, age=(.05, .60))  # the post of the gong, only for our pictures
     metalware(t, "silver", "silver", (.40, .37, .33), rough=(.14, .2), blows=.15, seed=176)
     metalware(t, "black", (.020, .019, .021), (.034, .031, .030), rough=(.34, .16), blows=.08, seed=179)
     sand(t)
