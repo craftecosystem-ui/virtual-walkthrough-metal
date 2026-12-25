@@ -44,6 +44,32 @@ Blender 5.2.0 comes from two public mirrors, because download.blender.org answer
 
 On a machine with a card: `BLENDER=<path> METAL_CARD=OPTIX ROOM=copper bash run.sh draw`.
 
+## Light and dark, before any bake
+
+A room can hold every check and still fail, because everything in it shines alike and the works are lost. `look.py` measures that on two pictures, `door` and `middle`. **Do this first, and bake only when it has nothing to say, or when you can say why it is wrong.**
+
+1. Give your `job.json` two shots named `door` (standing in the door, looking in) and `middle` (from the middle to the works), add `"judge": true` at the top, and leave out `bake` and `captures`. Another shot takes part with `"judge": "door"` or `"judge": "middle"` of its own.
+2. Push. Only these shots are drawn, 960 by 540, by the lamps themselves and without a bake. A picture takes about a minute, the judging three seconds, the whole run with building the shapes about eight minutes.
+3. Read `look.txt` in the pictures' artifact or in the run's summary. `<shot>.look.jpg` shows the picture in grey with the works outlined.
+4. Take `"judge": true` out again for the full pictures. The shots `door` and `middle` are judged there as well.
+
+| It says | It means | What helps |
+|---|---|---|
+| darker than the works | share of the picture that is darker than the middle one of the works | wall, floor and furniture darker; fewer lamps, not more |
+| brighter than their ground | each work against the ring round it, in steps of brightness from 0 to 100 | a dark ground behind the work, a lamp of its own |
+| the largest work | the same for the one that takes most room | as above; no grey block under it |
+| brightest hundredth, from there to the nearest work | where the eye goes first, and how far that is from a work | globes and lamp glass out of sight or dimmer; light on the way to the work |
+| restless | share of the picture where small light stands beside small dark | fewer edges, strips and ropes that shine; calm faces between |
+| hidden by | the skin that stands before a work, and how much of the work it hides | turn or open the furniture, move the eye's place at the door |
+
+**The measure is stone's Hall,** five pictures of it from the walking museum, in `look-stone.json`. A figure on the wrong side of the Hall's own range comes under `TO LOOK AT`. Five pictures are few, so it is a hint and no law. In the Hall, too, the brightest spots are seldom the works: from the door they are the white way and the light behind the figure, and both lead to it.
+
+Not covered: colour, sharpness, and whether the room is beautiful. Things that are only partly solid, such as pierced skins and beams of light, count as if one saw through them. Pictures from Blender are not the engine's: judge the engine's own pictures too.
+
+    python look.py picture.jpg places.json
+
+`places.json` holds the outlines of the works, as shares of width and height: `{"works": [{"id": "gold-1", "poly": [[0.49, 0.61], [0.51, 0.61], [0.51, 0.66]]}]}`.
+
 ## The count
 
 `count.py <folder with room.glb> [job.json]`: T-joints, needle faces (lower than 2 mm), faces in one plane (closer than 5 mm), lists by distance, and for each shot triangles, draws and faces smaller than 4 points. It first proves itself on small broken shapes. Joints inside a wall or under a foot count too; judge by the places named.

@@ -149,3 +149,13 @@ def across(half):
     u, d = np.array(STRAP).T
     u = u * half
     return u, d, np.r_[0, np.cumsum(np.hypot(np.diff(u), np.diff(d)))] + .02
+
+# Good places for the still panoramas that the metal mirrors: before the Muse, before each group, inside both doors. For a bake they go into job.json as captures.
+MIRRORS = [
+    (13.624, 1.8, -32.89),
+    (16.034, 1.8, -38.711),
+    (18.88, 1.8, -31.47),
+    (8.902, 1.8, -35.603),
+    (7.448, 2.0, -32.093),
+    (17.426, 2.0, -27.96),
+]

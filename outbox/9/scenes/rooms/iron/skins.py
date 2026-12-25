@@ -3,7 +3,7 @@ import sys
 import time
 
 import numpy as np
-from scipy.ndimage import gaussian_filter
+from scipy.ndimage import gaussian_filter, gaussian_filter1d
 from scipy.spatial import cKDTree
 
 import layout as Y
@@ -374,12 +374,12 @@ def floor(t, z):
     near = np.minimum(end, np.minimum(side, 1.2 - side))
     gap, mid, i = cells(n, n, A.px, 2300, 81)
     deep = Y.rng(82).uniform(.45, 1, 2300)[i]
-    blow = smooth(.0, .030, gap)
+    blow = np.exp(-(mid / Y.rng(83).uniform(.020, .034, 2300)[i]) ** 2) * smooth(.0, .012, gap)  # single round dents, plain iron between
     big, m = noise(n, n, A.px, 1.8, .3, 1.5, 401), noise(n, n, A.px, .5, .05, 1.4, 402)
     fine = noise(n, n, A.px, .05, .005, .9, 404)
-    worn = np.clip(.46 + .16 * big + .10 * m + .07 * fine + .09 * (1 - blow), 0, 1)
+    worn = np.clip(.46 + .16 * big + .10 * m + .07 * fine, 0, 1)
     tone = .70 + .60 * Y.rng(6).permutation(6)[plate] / 5
-    c = mix(V(.150, .164, .190), V(.350, .368, .400), worn) * tone[..., None]
+    c = mix(V(.088, .096, .112), V(.215, .226, .248), worn) * tone[..., None]
     joint = smooth(.0085, .0045, near)
     edge = smooth(.030, .010, near) * (1 - joint)
     pin = np.hypot(np.abs(end - .055), np.abs((side - .06) % .216 - .0 - .216 * ((side - .06) % .216 > .108)))
@@ -389,7 +389,7 @@ def floor(t, z):
     c = mix(mix(c, V(.58, .59, .60), edge * .55), SOOT, np.clip(joint * .92 + ring * .75, 0, 1))
     rough = .47 - .10 * worn + .015 * fine - .03 * head + .3 * joint
     flat_ = 1 - np.clip(smooth(.040, .028, pin) + joint, 0, 1)
-    h = .0011 * deep * blow * flat_ * -1 + .00005 * fine - .0024 * joint - .0009 * edge - .0014 * ring + .0040 * np.sqrt(np.clip(1 - (pin / .0275) ** 2, 0, 1))
+    h = .0007 * deep * blow * flat_ * -1 + .00005 * fine - .0024 * joint - .0009 * edge - .0014 * ring + .0040 * np.sqrt(np.clip(1 - (pin / .0275) ** 2, 0, 1))
     s = slope(gaussian_filter(h, 1.2, mode="wrap"), A.px, True) + A.slope("forge", 3.6, .22) + A.slope("rub", 1.2, .8)
     s[..., 0] += (Y.rng(7).random(6)[plate] - .5) * .022
     s[..., 1] += (Y.rng(8).random(6)[plate] - .5) * .014
@@ -435,14 +435,14 @@ def heatway(t, z):
     far = np.maximum(y - .006, 0) * (1 + .16 * a) + .008 * b
     heat = np.interp(far, [0, .035, .070, .100, .130, .165, .205], [.75, 1.10, 1.45, 1.75, 2.05, 2.45, 3.0])
     k = smooth(.235, .175, far) * (1 - .35 * smooth(1.0, 2.2, b))
-    c = mix(c, Y.temper(heat).astype(np.float32) * 1.7, k * .92)
+    c = mix(c, Y.temper(heat).astype(np.float32) * 1.1, k * .80)
     c = mix(c, SOOT, smooth(.010, .004, y + .002 * b) * .9)
     pin = np.hypot((u + .06) % .12 - .06, y - .262)
     head, ring = smooth(.0170, .0150, pin), np.exp(-((pin - .0182) / .0016) ** 2)
     c = mix(mix(c, V(.56, .57, .59), head * .7), SOOT, ring * .7)
     hgt = .0030 * np.sqrt(np.clip(1 - (pin / .0172) ** 2, 0, 1)) - .0010 * ring - .0016 * smooth(.010, .003, y) + .00006 * b
     ember = np.clip(smooth(.034, .004, y + .004 * b) * (.62 + .30 * a + .22 * b), 0, 1)
-    save(ME, "heatway", c, .42 + .05 * b - .06 * k, .55, slope(gaussian_filter(hgt, 1.0, mode="wrap"), px, True), (1.8, .6), t, glow=(ember, V(4.6, .78, .07)))
+    save(ME, "heatway", c, .42 + .05 * b - .06 * k, .55, slope(gaussian_filter(hgt, 1.0, mode="wrap"), px, True), (1.8, .6), t, glow=(ember, V(3.8, 1.15, .10)))
 
 
 def cells(w, h, px, n, seed):
@@ -519,21 +519,29 @@ def fence(t, z):
 def bars(t, z):
     """The skins of the split bars: hammered iron, the colours the heat left beside the cut, the filed edge, the watered plate and the table."""
     def blows(w, h, px, n, seed, tilt):
-        """Flat blows of the hammer side by side, each a little out of true; the ridges between them are rubbed bright."""
-        gap, mid, i = cells(w, h, px, n, seed)
+        """The face of the hammer leaves shallow round dishes that run into each other; where two meet stands a soft ridge."""
+        W, H = w * px, h * px
+        k = max(2, int(round(math.sqrt(n * W / H))))
+        m = max(2, int(round(n / k)))
         r = Y.rng(seed + 1)
-        s = np.clip(r.normal(0, tilt, (n, 2)), -2.2 * tilt, 2.2 * tilt)[i]
-        s = np.stack([gaussian_filter(s[..., k], .0050 / px, mode="wrap") for k in (0, 1)], -1)
-        return s, smooth(.014, .0, gap), r.random(n)[i]
+        g = np.stack(np.meshgrid((np.arange(k) + .5) * W / k, (np.arange(m) + .5) * H / m), -1)
+        g[1::2, :, 0] += .5 * W / k
+        p = (g + r.uniform(-.34, .34, g.shape) * [W / k, H / m]).reshape(-1, 2) % [W, H]
+        x, y = np.meshgrid((np.arange(w) + .5) * px, (np.arange(h) + .5) * px)
+        d, i = cKDTree(p, boxsize=[W, H]).query(np.stack([x.ravel(), y.ravel()], 1), k=3)
+        lift = r.uniform(0, .0011, len(p))
+        dish = np.sort(d ** 2 / (2 * .80) + lift[i], 1).reshape(h, w, 3)
+        low = gaussian_filter(dish[..., 0], .0045 / px, mode="wrap")
+        return slope(low * tilt / .085, px, True), smooth(.0012, .0, dish[..., 1] - dish[..., 0]), gaussian_filter(r.random(len(p))[i[:, 0]].reshape(h, w), .010 / px, mode="wrap")
 
     def iron(w, h, px, seed, n):
         a, b, d = noise(h, w, px, .5, .05, 1.4, seed), noise(h, w, px, .06, .008, 1.1, seed + 1), noise(h, w, px, .012, .002, .9, seed + 2)
         s, ridge, tone = blows(w, h, px, n, seed + 3, .085)
         ridge = ridge * np.clip(.55 + .3 * a, 0, 1)
-        c = mix(V(.066, .080, .118), V(.160, .184, .248), np.clip(.36 + .20 * a + .10 * b + .16 * (tone - .5) + .05 * d, 0, 1))
-        c = c * (1 + .30 * np.clip(noise(h, w, px, .45, .08, 1.5, seed + 9), -1.6, 1.6)[..., None] * V(.55, -.25, .35))
-        c = mix(c, V(.62, .63, .65), ridge * .20)
-        return np.clip(c, 0, 1), .33 + .03 * b + .02 * d - .08 * ridge + .05 * (tone - .5), np.clip(.68 + .20 * ridge, 0, 1), s + slope(.00006 * b + .00003 * d, px, True)
+        c = mix(V(.052, .060, .078), V(.118, .130, .158), np.clip(.42 + .10 * a + .07 * b + .12 * (tone - .5) + .05 * d, 0, 1))
+        c = c * (1 + .10 * np.clip(noise(h, w, px, .45, .16, 1.8, seed + 9), -1.6, 1.6)[..., None] * V(.30, -.05, .40))
+        c = mix(c, V(.42, .43, .45), ridge * .16)
+        return np.clip(c, 0, 1), .44 + .02 * b + .02 * d - .06 * ridge + .06 * (tone - .5), np.clip(.62 + .15 * ridge, 0, 1), s + slope(.000022 * b + .00001 * d, px, True)
 
     n = 1024 // z
     c, r, m, s = iron(n, n, 1.0 / n, 801, 170)
@@ -545,17 +553,18 @@ def bars(t, z):
     v = ((np.arange(h) + .5) * px)[:, None] + .010 * noise(h, w, px, .12, .02, 1.3, 831)
     heat = np.interp(v, [.10, .17, .25, .33, .41, .50, .62], [0, .95, 1.25, 1.50, 1.75, 2.15, 2.70])
     k = smooth(.06, .16, v) * smooth(.80, .52, v)
-    c = mix(c, Y.temper(heat).astype(np.float32) * 1.7, k * .92)
+    c = mix(c, Y.temper(heat).astype(np.float32) * .95, k * .72)
     c = mix(c, V(.070, .062, .064), smooth(.15, .06, v))
-    m = np.clip(m + (1 - m) * k - .7 * smooth(.15, .06, v), 0, 1)
+    m = np.clip(m + .5 * (1 - m) * k - .7 * smooth(.15, .06, v), 0, 1)
     glow = np.clip(np.interp(v, [0, .030, .055, .085, .115], [1, .50, .16, .03, 0]) * (1 + .12 * noise(h, w, px, .05, .008, 1.2, 833)), 0, 1)
-    save(ME, "fork", c, r * (1 - .25 * k), m, s, (w * px, h * px), t, glow=(glow, V(5.2, .72, .055)))
+    save(ME, "fork", c, r * (1 - .25 * k), m, s, (w * px, h * px), t, glow=(glow, V(4.4, 1.30, .11)))
 
     n = 512 // z
     px = .5 / n
     a = noise(n, n, px, .3, .03, 1.4, 841)
     cut = np.repeat(noise(n, n, px, .02, .0022, .5, 842)[:, :n // 16], 16, 1)[:, :n]
-    save(ME, "filed", mix(V(.70, .715, .735), V(.58, .595, .62), np.clip(.35 + .2 * a, 0, 1)), .30 + .03 * a + .008 * cut, .90, slope(.00002 * cut, px, True), (.5, .5), t)
+    cut = gaussian_filter1d(cut, 14, axis=1, mode="wrap") * 2.2
+    save(ME, "filed", mix(V(.50, .515, .54), V(.30, .312, .335), np.clip(.45 + .28 * a, 0, 1)), .36 + .04 * a + .008 * cut, .90, slope(.00002 * cut, px, True), (.5, .5), t)
 
     n = 2048 // z
     px = 1.1 / n
@@ -565,21 +574,21 @@ def bars(t, z):
     f2 = TAU * (87 * y - 5 * x) + 3.0 * a + .8 * b
     line = .5 + .5 * np.sin(f)
     water = np.clip(.58 * line ** 2.4 + .30 * (.5 + .5 * np.sin(f2)) ** 2 + .10 * d, 0, 1)
-    c = mix(V(.150, .164, .192), V(.228, .245, .276), water)
-    save(ME, "watered", c * (1 + .03 * a)[..., None], .42 - .07 * water, .58, slope(.000035 * water, px, True), (1.1, 1.1), t)
+    c = mix(V(.040, .045, .056), V(.074, .081, .097), water)
+    save(ME, "watered", c * (1 + .03 * a)[..., None], .50 - .06 * water, .50, slope(.000035 * water, px, True), (1.1, 1.1), t)
 
     n = 1024 // z
     c, r, m, s = iron(n, n, 1.0 / n, 881, 420)
     u, v = Area(n, n, 1.0 / n).uv()
     vein = smooth(.10, .02, np.abs(((v * 9 + 2.2 * np.abs((u * 2) % 1 - .5)) % 1) - .5))
-    save(ME, "leaf", mix(c * 1.12, V(.40, .42, .47), vein * .30), r - .04, m, s * .6, (1.0, 1.0), t)
+    save(ME, "leaf", mix(c * 1.12, V(.40, .42, .47), vein * .06), r - .04, m, s * .6, (1.0, 1.0), t)
     c, r, m, s = iron(n, n, 1.0 / n, 891, 150)
     save(ME, "block", c * V(.80, .78, .74), r + .10, m * .75, s, (1.0, 1.0), t)
 
     n = 512 // z
     px = .8 / n
     a, b = noise(n, n, px, .4, .04, 1.4, 861), noise(n, n, px, .03, .004, 1.0, 862)
-    save(ME, "table", mix(V(.150, .162, .185), V(.250, .264, .290), np.clip(.45 + .2 * a + .1 * b, 0, 1)), .50 + .03 * b, .55, slope(.00005 * b, px, True), (.8, .8), t)
+    save(ME, "table", mix(V(.026, .029, .036), V(.052, .057, .068), np.clip(.45 + .2 * a + .1 * b, 0, 1)), .60 + .03 * b, .35, slope(.00005 * b, px, True), (.8, .8), t)
 
 
 def everything(z=1, *what):

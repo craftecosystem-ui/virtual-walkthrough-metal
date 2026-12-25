@@ -137,7 +137,7 @@ def twisted(s, *stretches):
 
 def head(q, p, n, r, seed, m=14):
     g = Y.rng(78, int(abs(seed)) + 60 * (seed < 0))
-    spun(q, "bars", "filed", np.array([(r * 1.05, -.004), (r, r * .20), (r * .62, r * .46), (0, r * .52)]) * [1, 1], p, unit(np.asarray(n) + g.normal(0, .05, 3)), m)
+    spun(q, "bars", "filed", np.array([(r * 1.05, -.004), (r, r * .20), (r * .62, r * .46), (r * .28, r * .512), (0, r * .52)]) * [1, 1], p, unit(np.asarray(n) + g.normal(0, .05, 3)), m)
 
 
 def band(q, p, axis, front, wide, deep, high, seed, rivet=.020):
@@ -218,7 +218,7 @@ def petal(q, name, p, along, front, long, kind, seed):
     half = {0: np.interp(t, [0, .10, .24, .40, .58, .78, 1], [.03, .10, .21, .245, .20, .11, .004]), 1: np.array([.03, .11, .24, .27, .17, .22, .11, .10, .004]), 2: np.interp(t, [0, .10, .24, .40, .58, .78, 1], [.03, .17, .30, .335, .30, .18, .004])}[kind] * long
     half = half * (1 + r.normal(0, .04, len(t)))
     bow = r.uniform(.10, .34) * long * t ** 2.4 - .10 * long * np.sin(math.pi * t)
-    v = np.array([-1, -.84, 0, .84, 1])
+    v = np.array([-1, -.92, 0, .92, 1])
     P = p + x * (long * t)[:, None, None] + (half[:, None] * v)[..., None] * y + (bow[:, None] + .32 * half[:, None] * np.abs(v) ** 1.5)[..., None] * f
     uv = np.stack([half[:, None] * v + .5 + .17 * seed, np.repeat((long * t)[:, None], 5, 1) + .23 * seed], -1)
     N = soft_(P, np.broadcast_to(f, (len(t), 3)))
@@ -257,8 +257,8 @@ def blade(q, root, x, f, wide, tongue, high, form, seed, bar_=(.13, .11)):
     flat = up + high
     S = flat + curl * end
     s1, s0 = up, up - deep
-    k = np.array([1, .99, .965, .91, .82, .66, .50, .34, .17, 0])
-    s = np.r_[0, s0 * .35, s0 * .7, s1 - deep * k, np.linspace(s1, flat, 11)[1:], flat + curl * end * np.linspace(0, 1, 17)[1:]]
+    k = np.array([1, .997, .986, .965, .935, .89, .83, .75, .65, .52, .36, .18, 0])
+    s = np.r_[0, s0 * .35, s0 * .7, s1 - deep * k, np.linspace(s1, flat, 22 if form == "leaf" else 16)[1:], flat + curl * end * np.linspace(0, 1, 13)[1:]]
     fold = 2 + len(k)
     n = len(s)
     lean_ = np.radians(-9 * np.sin(math.pi * np.clip(s / flat, 0, 1)) * (1 - 2 * np.clip(s / flat, 0, 1))) + np.clip((s - flat) / curl, 0, end)
@@ -278,14 +278,14 @@ def blade(q, root, x, f, wide, tongue, high, form, seed, bar_=(.13, .11)):
     col = [np.zeros(n), np.where(s > s1 + 1e-9, np.minimum(.030 / half, v0 * .5), v0 * .5), v0, v0 + (.86 - v0) * .40, np.maximum(.86, v0 + .02), np.full(n, .95), np.ones(n)]
     V = np.stack([-c for c in col[:0:-1]] + col, 1)
     m = V.shape[1]
-    out = lambda a: 1 + a * np.convolve(r.normal(0, 1, n + 4), [.2, .6, .2], "same")[2:-2] * np.clip(t / .15, 0, 1) * np.clip((1 - t) / .1, 0, 1)
+    out = lambda a: 1 + a * PchipInterpolator(np.linspace(0, 1, 13), r.normal(0, .8, 13))(t) * np.clip(t / .15, 0, 1) * np.clip((1 - t) / .1, 0, 1)
     if form == "leaf":
         lobes = 1 + .055 * np.sin(s * TAU / .235 + .6) * np.clip((t - .16) / .1, 0, 1) * np.clip((.95 - t) / .15, 0, 1)
     else:
         lobes = 1
     side = np.where(V < 0, (half * out(.014) * lobes)[:, None], (half * out(.014) * lobes)[:, None])  # each edge has its own unevenness
     hollow = np.interp(t, [0, .07, .25, .6, 1], [0, .02, .34, .40, .34])[:, None] * half[:, None] * np.abs(V) ** 2.1
-    hollow = hollow + .006 * (np.abs(V) > .9) * r.normal(0, 1, (n, m)) * np.clip(t / .2, 0, 1)[:, None]
+    hollow = hollow + .0015 * (np.abs(V) > .9) * r.normal(0, 1, (n, m)) * np.clip(t / .2, 0, 1)[:, None]
     rib = .017 * np.clip(1 - np.abs(V * side) / .030, 0, 1) * np.clip((s - s1) / .06, 0, 1)[:, None] * np.clip((1 - t) / .12, 0, 1)[:, None]
     swell = np.exp(-(s / .085) ** 2)[:, None]
     I = mid[:, None] + (V * side)[..., None] * x + (hollow + rib)[..., None] * inner[:, None]
@@ -396,7 +396,7 @@ class Group:
         y = np.r_[0, .05, .11, .18, .25, .32, .39, .46, .51, FORK]
         grow = 1 + .26 * np.exp(-y / .07)
         f = fr.front(0.0)
-        bar(q, "bars", fr.at(0 * y, y), f, THICK * grow, THICK * grow, self.seed + 40, hot=.012 + 1.25 * (FORK - y), edge=.026, rough=.022)
+        bar(q, "bars", fr.at(0 * y, y), f, THICK * grow, THICK * grow, self.seed + 40, hot=.012 + 1.25 * (FORK - y), edge=.014, rough=.022)
         band(q, fr.at(0, .20), UP, f, THICK * 1.09, THICK * 1.09, .085, self.seed, rivet=.036)
         x = np.cross(UP, f)
         c = fr.at(0, 0)
@@ -404,7 +404,7 @@ class Group:
         for e in (-1, 1):
             for g in (-1, 1):
                 head(q, c + x * e * .35 + f * g * .35 + UP * .030, UP, .036, 5 * e + g)
-        self.H.light("fork", "POINT", fr.at(0, FORK - .02, -THICK / 2 - .34), 9.0, (1, .36, .10), size=.16)
+        self.H.light("fork", "POINT", fr.at(0, FORK - .02, -THICK / 2 - .34), 6.0, (1, .36, .10), size=.16)
 
     def tie(self, L, s, f, at, square, seed, high=.07, rivet=.026):
         """A collar round an arm, `at` metres from the cut."""
@@ -464,7 +464,7 @@ class Group:
         self.shoots(form)
         p = fr.at(4.6, 4.5, -R - .4)  # from the side: the second light of each work, well apart from its own lamp
         aim = fr.at(0, 1.10, -.4)
-        self.H.light("wash", "SPOT", p, 15 * float(np.linalg.norm(aim - p)) ** 2, (1, .86, .68), size=.35, to=aim, wide=66, blend=1.0)
+        self.H.light("wash", "SPOT", p, 9 * float(np.linalg.norm(aim - p)) ** 2, (1, .86, .68), size=.35, to=aim, wide=66, blend=1.0)
         plan = lambda P: [[round(float(v), 3) for v in p[[0, 2]]] for p in P]
         w = max(abs(v[0]) for v in stands.values())
         d = np.linspace(-w - 9, w + 9, 7)

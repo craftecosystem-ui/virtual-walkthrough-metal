@@ -162,7 +162,7 @@ class Tree:
             h = up if not hot[1] else down if not hot[0] else np.minimum(up, down)
             if hot[0] and hot[1]:
                 h = np.minimum(h, .985)
-        bar(self.q, "tree", L, front, w, w, self.seed, twisted(s, *twist) if twist else None, hot=h, edge=float(np.clip(a * .11, .007, .020)), rough=.035)
+        bar(self.q, "tree", L, front, w, w, self.seed, twisted(s, *twist) if twist else None, hot=h, edge=float(np.clip(a * .07, .006, .013)), rough=.035)
         return L, s, front, w
 
     def tie(self, L, s, front, w, at, high=.06):
@@ -220,7 +220,7 @@ class Tree:
         f = -self.Z
         P = np.array([self.at(x, v, z) for v in y])
         g = THICK * (1 + .30 * np.exp(-y / .10))
-        bar(q, "tree", P, f, g, g, 390, twisted(y, (.62, 1.62, 1)), hot=.012 + .80 * (SPLIT - y), edge=.034, rough=.018)
+        bar(q, "tree", P, f, g, g, 390, twisted(y, (.62, 1.62, 1)), hot=.012 + .80 * (SPLIT - y), edge=.017, rough=.018)
         for h, k in ((.36, 1.10), (1.86, 1.08)):
             band(q, self.at(x, h, z), UP, f, THICK * k, THICK * k, .11, int(h * 10), rivet=.045)
         c = self.at(x, 0, z)
@@ -292,7 +292,7 @@ class Tree:
             self.tie(*l, z_ - .20, .09)
             self.dress(l, .8, z_ - 2.55, .25, .46, (1.3, 2.4, 3.3))
         self.H.light("tree", "POINT", self.at(x, SPLIT + .42, z), 26, (1, .40, .13), size=.10)
-        self.H.light("tree", "SPOT", self.at(.0, .10, 3.05), 620, (1, .80, .56), size=.20, to=self.at(0, 5.0, .6), wide=128, blend=1.0)
+        self.H.light("tree", "SPOT", self.at(.0, .10, 3.05), 260, (1, .80, .56), size=.20, to=self.at(0, 5.0, .9), wide=92, blend=1.0)
         print("tree:", self.leaves, "leaves; places that hide a hole:", self.missed or "none")
         c = lambda x, z, r: [[round(float(v), 3) for v in self.at(x + i * r, 0, z + j * r)[[0, 2]]] for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
         return [{"what": "great split bar", "floor": 0, "high": 2.2, "poly": c(*FOOT, .54)}] + [{"what": "split bar", "floor": 0, "high": 2.2, "poly": c(*v, .16)} for v in self.lands.values()]
