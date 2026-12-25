@@ -73,6 +73,7 @@ shapes() {
   (cd "$TOOLS" && python3 lists_test.py | tail -1)
   python3 "$TOOLS/works.py"
   python3 "$TOOLS/baked.py" | tail -1
+  python3 "$TOOLS/look.py" test
   python3 "$ROOMS_AT/joins/unlit.py" test
   (cd "$TOOLS" && node --test --test-reporter=dot keys/tests/*.test.ts)
   if [[ -n ${WORKS_TOKEN:-} ]]; then
@@ -141,9 +142,18 @@ draw() {
   fetch
   local d=$OUT/$ROOM p=${METAL_PART:-0/1}
   mkdir -p "$d"
-  rm -f "$METAL_OUT"/renders/*.png
+  rm -f "$METAL_OUT"/renders/*.png "$METAL_OUT"/renders/*.works.json
   METAL_DO=shots blend "$ROOM" 2>&1 | tee "$d/draw-${p%/*}.txt"
+  rm -f "$d"/*.works.*
+  if ! compgen -G "$METAL_OUT/renders/*.png" > /dev/null; then echo "no picture in this part"; return; fi
   cp "$METAL_OUT"/renders/*.png "$d/"
+  if compgen -G "$METAL_OUT/renders/*.works.json" > /dev/null; then
+    cp "$METAL_OUT"/renders/*.works.json "$d/"
+    local py=python3
+    python3 -c "import numpy, PIL" 2> /dev/null || { python3 -m venv "$METAL_OUT/.look" && py=$METAL_OUT/.look/bin/python && "$py" -m pip install -q numpy pillow; }
+    "$py" "$TOOLS/look.py" "$d" || echo "look.py could not judge the pictures"
+    [[ -z ${GITHUB_STEP_SUMMARY:-} || ! -f $d/look.txt ]] || { echo "### $ROOM, light and dark"; echo '```'; cat "$d/look.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+  fi
   if grep "the sky is seen" "$METAL_OUT/rooms/$ROOM/check.txt"; then
     echo "the pictures are kept, but the shell is open: red"
     exit 1

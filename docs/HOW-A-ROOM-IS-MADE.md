@@ -24,7 +24,8 @@ flowchart TB
   A["Object<br/>for a group"] --> B["Measured sizes<br/>of the works"]
   B --> C["Places and walk<br/>in plan.mjs"]
   C --> D["Floor, walls,<br/>vault"]
-  D --> E["Light, near pictures<br/>of every work"]
+  D --> L["Light and dark<br/>door, middle"]
+  L --> E["Near pictures<br/>of every work"]
   E --> F{"Checks hold?"}
   F -->|no| D
   F -->|yes| G["One bake"]
@@ -78,6 +79,12 @@ the shared tools gives the shell of a bell; other rooms bring their own.
 
 Without `bake` and `captures` the run only draws. The numbers above are an example.
 
+### Light and dark first
+
+Before the first bake, two small pictures are judged by a tool, from the door and from the middle: is most of the picture
+darker than the works, does each work stand out from its ground, where does the eye go first, what is hidden? Its measure is a
+finished hall of the museum of stone. How to use it: [the tools' README](../outbox/9/scenes/rooms/tools/README.md#light-and-dark-before-any-bake).
+
 ## 5. The run
 
 Push the changed `job.json` to a branch `rooms/9-<name>`. The workflow *metal room* then runs:
@@ -117,7 +124,7 @@ A room is handed over when it says `holds`.
 
 ## Before it is shown
 
-- Is the main work the brightest thing seen from the door?
+- Does the eye go to the main work from the door? `look.py` answers it in figures.
 - Does each group read as one object from ten metres?
 - Is every work clear at one metre, neither white nor black?
 - Does every work touch what holds it?

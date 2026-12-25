@@ -1,0 +1,72 @@
+{
+ "what": "Stone's Hall, five pictures from the walking museum, measured with look.py; the works outlined by hand",
+ "ranges": {
+  "darker": [
+   0.831,
+   0.993
+  ],
+  "gap": [
+   2.9,
+   35.6
+  ],
+  "main": [
+   1.4,
+   19.2
+  ],
+  "away": [
+   0.002,
+   0.176
+  ],
+  "busy": [
+   0.097,
+   0.235
+  ]
+ },
+ "pictures": {
+  "from the door": {
+   "darker": 0.848,
+   "gap": 6.8,
+   "main": 6.8,
+   "away": 0.079,
+   "busy": 0.23,
+   "top": 0.01,
+   "works": 1
+  },
+  "inside, along the way": {
+   "darker": 0.831,
+   "gap": 14.6,
+   "main": 14.6,
+   "away": 0.047,
+   "busy": 0.166,
+   "top": 0.023,
+   "works": 1
+  },
+  "the long view": {
+   "darker": 0.879,
+   "gap": 2.9,
+   "main": 2.9,
+   "away": 0.083,
+   "busy": 0.128,
+   "top": 0.03,
+   "works": 1
+  },
+  "from the middle": {
+   "darker": 0.902,
+   "gap": 35.6,
+   "main": 1.4,
+   "away": 0.176,
+   "busy": 0.235,
+   "top": 0.0,
+   "works": 3
+  },
+  "towards the east wall": {
+   "darker": 0.993,
+   "gap": 27.6,
+   "main": 19.2,
+   "away": 0.002,
+   "busy": 0.097,
+   "top": 0.55,
+   "works": 2
+  }
+ }
+}
