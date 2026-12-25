@@ -454,7 +454,7 @@ def furnace(q, glow):
     F0 = Flat(0)
     arched(s, "furnace", "brickb", F0, -w, w, 0, 1.92, hole)
     reveal(s, "furnace", "slagged", F0, hole, 0, 0, .85, trim=(.26, .05, "firebrick"), floor=False)
-    arched(s, "furnace", "slagged", Flat(-.80), tap - .8, tap + .8, 0, 1.6, (tap - .14, tap + .14, .20, .14))
+    arched(s, "furnace", "slagged", Flat(-.80), tap - .8, tap + .8, 0, 1.6, (tap - .085, tap + .085, .10, .085))
     plane(s, "taphole", "molten", (tap - .16, -.05, -.98), (.32, 0, 0), (0, .45, 0))
     plane(s, "furnace", "loam", (tap - .8, -.10, 0), (1.6, 0, 0), (0, .10, -.85))
     F1 = Flat(-.09)

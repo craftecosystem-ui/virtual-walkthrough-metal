@@ -81,7 +81,7 @@ def main():
     lamps = [{"at": l["at"], "size": .05, "kind": "lantern"} for l in info["lights"]]
     caps = [{"file": c["file"], "at": c["at"]} for c in job.get("captures", [])]
     hull = {"axis": [0, 0], "profile": [[CORE, -9], [60, -9], [60, 16], [CORE, 16]]}
-    web.room(ME, skins, caps, hull, lamps, covers=[f"cross-{k}" for k in range(8)], beams=[], open=True, known=NOTES, steps={"files": ["room.glb", "middle.glb", "far.glb"], "parts": info["steps"]}, treads={"else": "plate", "sounds": sounds, "where": treads}, rises=rises)
+    web.room(ME, skins, caps, hull, lamps, covers=[f"cross-{k}" for k in range(8)], beams=[], open=True, known=NOTES, treads={"else": "plate", "sounds": sounds, "where": treads}, rises=rises)
     mb = lambda g: round(sum(f.stat().st_size for f in to.glob(g)) / 1e6, 1)
     print("MB: near", mb("room.glb"), "middle", mb("middle.glb"), "far", mb("far.glb"), "skins as PNG", mb("*.png"), "light", mb("light.npy"), "captures", mb("cap-*.npy"))
 

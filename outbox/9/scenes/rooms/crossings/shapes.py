@@ -250,6 +250,8 @@ class Maker:
             self.add("console", "bronze", P, np.stack([np.repeat(l[None], 2, 0), np.repeat(x[:, None], n, 1)], -1), f"flange{j}", out=np.array([0, -1.0, 0]) - d * 0)
             P2 = P + [0, .024, 0]
             self.add("console", "bronze", P2, np.stack([np.repeat(l[None], 2, 0), np.repeat(x[:, None], n, 1) + .3], -1), f"flange{j}", out=np.array([0, 1.0, 0]))
+            P3 = np.stack([base + d * a + [0, y - .004, 0] + s * v for v in x for a, y in top[::-1]]).reshape(2, len(top), 3)
+            self.add("console", "bronze", P3, np.stack([np.repeat(top[::-1][None, :, 0], 2, 0), np.repeat(x[:, None], len(top), 1) + .6], -1), f"flangetop{j}", out=np.array([0, 1.0, 0]))
             self.block("console", "bronze", base + d * .03 + [0, -.84, 0], s, d, (.17, .66, .035), f"foot{j}")
             if self.i == 0:
                 for y in (-.30, -.62, -1.06, -1.38):
@@ -402,23 +404,23 @@ class Maker:
         if self.i == 2:
             for k, m in enumerate(dirs):
                 P = np.array([[p + d * w + up * y0, p - d * w + up * y0], [p + d * w + up * y1, p - d * w + up * y1]])
-                self.add("bars", "bronze", P, np.array([[(k * .012, y0), (k * .012 + .011, y0)], [(k * .012, y1), (k * .012 + .011, y1)]]), chart, N=m)
+                self.add("bars", "bronze", P, np.array([[(k * .012, y0), (k * .012 + .011, y0)], [(k * .012, y1), (k * .012 + .011, y1)]]), chart, N=m, L=np.array([[(k * .06, y0), (k * .06 + .06, y0)], [(k * .06, y1), (k * .06 + .06, y1)]]))
             return
         q = [p + unit(v) * w * (1.2 if self.i else 1.3) for v in dirs]
         for k in range(len(q)):
             a, b = q[k], q[(k + 1) % len(q)]
             m = unit((a + b) / 2 - p)
-            self.add("bars", "bronze", np.array([[a + up * y0, b + up * y0], [a + up * y1, b + up * y1]]), np.array([[(k * .012, y0), (k * .012 + .011, y0)], [(k * .012, y1), (k * .012 + .011, y1)]]), chart, N=m)
+            self.add("bars", "bronze", np.array([[a + up * y0, b + up * y0], [a + up * y1, b + up * y1]]), np.array([[(k * .012, y0), (k * .012 + .011, y0)], [(k * .012, y1), (k * .012 + .011, y1)]]), chart, N=m, L=np.array([[(k * .06, y0), (k * .06 + .06, y0)], [(k * .06, y1), (k * .06 + .06, y1)]]))
         if self.i == 0 and ring:
-            self.turned("bars", "brass", [(.0105, .488), (.0205, .510), (.0105, .532)], p, 4, chart + "c")
+            self.turned("bars", "brass", [(.0105, .488), (.0205, .510), (.0105, .532)], p, 6, chart + "c")
 
     def jingle(self, p, chart):
-        self.turned("bells", "brass", [(.0205, -.066), (.0140, -.036), (.003, -.014), (.002, 0)], p, 6, chart)
-        self.turned("bells", "bronze", [(0, -.052), (.0195, -.0655)], p, 6, chart + "i")
+        self.turned("bells", "brass", [(.0205, -.066), (.0150, -.044), (.0105, -.024), (.002, -.016)], p, 7, chart)
+        self.turned("bells", "bronze", [(0, -.052), (.0195, -.0655)], p, 7, chart + "i")
 
     def post(self, tag, p, look, lamp=True):
-        n = self.pick(8, 5, 4)
-        prof = [(.056, -.02), (.056, .050), (.036, .078), (.0235, .16), (.0235, .80), (.040, .890), (.029, .925), (.029, .985), (.041, 1.000), (.041, 1.050), (.030, 1.062)]
+        n = self.pick(10, 5, 4)
+        prof = [(.056, -.02), (.056, .050), (.036, .078), (.0235, .16), (.0235, .80), (.040, .890) , (.029, .955), (.041, 1.000), (.041, 1.050), (.030, 1.062)]
         head = [(.030, 1.062), (.043, 1.090), (.046, 1.115), (.034, 1.142), (0, 1.172)]
         if self.i == 1:
             prof, head = [prof[k] for k in (0, 1, 3, 9)], [head[k] for k in (0, 2, 4)]
@@ -434,8 +436,8 @@ class Maker:
             self.tube("lamp", "brass", np.array([p + d * .02 + [0, .315, 0], p + d * .06 + [0, .330, 0], c + [0, .068, 0]]), .0065, self.pick(6, 3), f"arm{tag}")
         hood = [(.050, .012), (.047, .030), (.030, .056), (.012, .066), (0, .070)] if self.i == 0 else [(.050, .012), (.030, .056), (0, .070)] if self.i == 1 else None
         if hood:
-            self.turned("lamp", "brass", hood, c, self.pick(9, 5), f"hood{tag}")
-            self.turned("lamp", "bronze", [(0, .052), (.049, .013)], c, self.pick(9, 5), f"hoodin{tag}")
+            self.turned("lamp", "brass", hood, c, self.pick(12, 5), f"hood{tag}")
+            self.turned("lamp", "bronze", [(0, .052), (.049, .013)], c, self.pick(12, 5), f"hoodin{tag}")
         self.turned("lampglass", "lampglass", [(0, -.026), (.017, -.018), (.021, .002), (.015, .022), (0, .030)] if self.i < 1 else [(0, -.028), (.024, 0), (0, .03)], c, self.pick(7, 4, 4), f"glass{tag}")
         if self.i == 0:
             self.lights.append(dict(name="low", kind="POINT", at=(c + [0, -.004, 0]).round(4).tolist(), power=1.0, colour=[1, .70, .40], size=.03))
@@ -521,6 +523,15 @@ class Maker:
                 w = p[:, 0] if i == 1 else p[:, 1]
                 self.add("porch", "bronze", np.stack([put(p, r0), put(q, r1)]), np.stack([np.stack([w, w]), np.stack([w * 0 + v, w * 0 + v + l])], -1), f"porchframe{j}{i}", N=N)
             v += l
+        if self.i < 2:
+            y1, m = top + .060, b + .20
+            self.tube("lamp", "brass", np.array([flat3(o.out * r, y) for r, y in ((b, y1), (b + .07, y1 + .07), (b + .15, y1 + .09), (m, y1 + .06), (m, y1 + .015))]), .011, self.pick(8, 4), "doorarm")
+            c = flat3(o.out * m, y1 - .10)
+            for skin, line in (("brass", [(.125, 0), (.118, .035), (.075, .085), (.030, .110), (0, .118)]), ("brass", [(0, .108), (.070, .078), (.123, .001)])):
+                self.turned("lamp", skin, line, c, self.pick(20, 8), "doorhood" + str(len(line)))
+            self.turned("lampglass", "lampglass", [(0, -.030), (.030, -.018), (.040, .012), (.030, .045), (0, .060)], c, self.pick(12, 6), "doorglass")
+            if self.i == 0:
+                self.lights.append(dict(name="door", kind="POINT", at=(c + [0, -.045, 0]).round(4).tolist(), power=3.0, colour=[1, .72, .44], size=.04))
         if self.i == 0:
             for x in (-1, 1):
                 for y in (.25, .75, 1.25, 1.75, 2.25):

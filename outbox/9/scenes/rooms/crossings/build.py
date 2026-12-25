@@ -10,8 +10,21 @@ from shapes import BELLS as BELL, HERE, ME, STEPS, Round, bells, build
 from form import BELLS as OUT
 import web
 
-NEAR, MIDDLE = 6.4, 20.0
-WATTS = 3.2
+NEAR, MIDDLE = 6.4, 17.0
+WATTS = 4.4
+
+def light(L, chart, box, size, pad=2):
+    """The shared rule draws every chart in by half a point at each edge, and a chart of one or two points then has no point's middle within it and is baked black.
+    Here a chart fills its box up to the margin. To be taken out as soon as the shared tool does the same."""
+    lo, hi, _ = chart
+    x, y, w, h, turn = box
+    t = (L - lo) / np.maximum(hi - lo, 1e-9)
+    if turn:
+        t = t[:, ::-1]
+    return ((np.array([x, y]) + pad + t * (np.array([w, h]) - 2 * pad)) / size).astype(np.float32)
+
+
+web.light = light
 
 
 def fuse(f):
