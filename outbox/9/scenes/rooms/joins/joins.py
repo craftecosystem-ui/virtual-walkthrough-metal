@@ -22,6 +22,7 @@ HALF, HIGH = 1.50, 2.42           # the passage at the ring's edge, as the maker
 GATE = 11.30                      # where a ring begins at the shaft
 # outline of the shaft's raised arch at r 11.30: degrees from the gate's middle, metres above the floor; its outer edge runs 8 cm outside
 ARCH = [(9.28, 0), (9.28, 2.80), (7.89, 3.05), (5.93, 3.18), (3.92, 3.28), (1.93, 3.38), (0, 3.52)]
+DOOR = (1.313, 2.545)             # half width and height of the passage's square end at the core, r 25.90 (issue 9, 25 December)
 RIM, LAP, STEP = .08, .05, .015
 
 
@@ -170,7 +171,17 @@ def porch(name, V, az, r0=25.91, r1=26.40):
         bad.append(f"{name}: open above, {(~np.isfinite(f)).sum() * STEP ** 2:.2f} m2")
     if sum(wide) < 2.38 or f.min() < 2.08:
         bad.append(f"{name}: too narrow, {sum(wide):.2f} m wide, {f.min():.2f} m high at the sides")
-    bad = bad or [f"{name}: holds, shut on both sides and above from r {r0:.2f} to {r1:.2f}, {sum(wide):.2f} m wide, {f.min():.2f} to {f.max():.2f} m high"]
+    # seen from the round: whatever of the passage's square end, and 5 cm round it, is not the porch's own way must be covered
+    X, Y = np.meshgrid(np.arange(-DOOR[0] - .045, DOOR[0] + .046, STEP), np.arange(.05, DOOR[1] + .05, STEP))
+    g = first(V, d * 26.45 + w * X.ravel()[:, None] + np.array([0, 1.0, 0]) * Y.ravel()[:, None], -d, .60)
+    see = (~np.isfinite(g)).reshape(X.shape)
+    k, _ = label(see)
+    loose = see & ~np.isin(k, k[(np.abs(X) < .2) & (Y > 1) & (Y < 1.2) & see])
+    edge = see & ((np.abs(X) > DOOR[0] - LAP) | (Y > DOOR[1] - LAP))
+    if (loose | edge).any():
+        i = np.flatnonzero((loose | edge).ravel())
+        bad.append(f"{name}: the passage's square end shows past the casting, {len(i) * STEP ** 2:.3f} m2, for instance {X.ravel()[i[0]]:+.2f} m across, {Y.ravel()[i[0]]:.2f} m up")
+    bad = bad or [f"{name}: holds, laps the passage's square end by 5 cm, shut on both sides and above from r {r0:.2f} to {r1:.2f}, {sum(wide):.2f} m wide, {f.min():.2f} to {f.max():.2f} m high"]
     return bad + tread(name, *floor(V, az, r0, 28.0, 0, 1.15), r0, 28.0)
 
 
@@ -201,8 +212,8 @@ def test():
             raise SystemExit(1)
     q = lambda *p: np.array([[p[0], p[1], p[2]], [p[0], p[2], p[3]]], float)
     a, b = -25.8, -28.2
-    way = [q((-2, 0, a), (2, 0, a), (2, 0, b), (-2, 0, b)), q((-2, 2.42, a), (2, 2.42, a), (2, 2.42, b), (-2, 2.42, b)), *[q((s * 1.2, -.1, a), (s * 1.2, -.1, b), (s * 1.2, 2.5, b), (s * 1.2, 2.5, a)) for s in (-1, 1)]]
-    for name, keep, want in (("porch, right", way, "holds"), ("porch without a wall", way[:3], "open to the"), ("porch without a ceiling", [way[0], *way[2:]], "open above"), ("porch without a floor", way[1:], "no floor")):
+    way = [q((-2, 0, a), (2, 0, a), (2, 0, b), (-2, 0, b)), q((-2, 2.42, a), (2, 2.42, a), (2, 2.42, b), (-2, 2.42, b)), *[q((s * 1.2, -.1, -26.3), (s * 1.5, -.1, -26.3), (s * 1.5, 2.7, -26.3), (s * 1.2, 2.7, -26.3)) for s in (-1, 1)], q((-1.5, 2.4, -26.3), (1.5, 2.4, -26.3), (1.5, 2.7, -26.3), (-1.5, 2.7, -26.3)), *[q((s * 1.2, -.1, a), (s * 1.2, -.1, b), (s * 1.2, 2.5, b), (s * 1.2, 2.5, a)) for s in (-1, 1)]]
+    for name, keep, want in (("porch, right", way, "holds"), ("porch without a wall", way[:-1], "open to the"), ("porch without a ceiling", [way[0], *way[2:]], "open above"), ("porch with bare corners", [*way[:4], *way[5:]], "shows past"), ("porch without a floor", way[1:], "no floor")):
         got = porch("porch", np.concatenate(keep), 0)
         ok = any(want in g for g in got)
         print("seen" if ok else "NOT SEEN", "|", name, "|", "; ".join(got))

@@ -22,6 +22,7 @@ HALF, WIDER = 1.10, 1.28 # half a bridge's width at the round and at the bell
 IN = .07                 # the rail stands so far inside the bridge's edge
 DOOR, CAUSE = 1.30, 1.36 # half the open rail at the core's doors (their way is 2.4 m) and at the causeway (2.6 m)
 PORCH = dict(half=1.20, spring=2.10, crown=2.42, back=25.86, front=26.42)  # from the core's two outer doors to the round: walls and ceiling over the sill
+FRAME = dict(side=1.34, top=2.56)  # inner line of the square frame; it is 12 cm broad
 RISE = .035              # a bridge's rise in its middle, for each metre of its length
 PITCH = .104             # bars from middle to middle: no gap wider than 9 cm
 TOP, SUB, LOW = 1.024, .925, .078
@@ -469,20 +470,21 @@ class Maker:
                     self.add("shoe", "brass", np.stack([p, q]), np.stack([np.stack([x, x]), np.stack([x * 0 + j * .06, x * 0 + (j + 1) * .06])], -1), "causeshoe", out=np.array([0, 1.0, 0]))
 
     def porch(self):
-        """Cheeks and a low arch, one casting carried round the opening; it laps the core's wall behind and stands on the sill."""
+        """Cheeks and a low arch within a square moulded frame, one casting; it stands on the sill and laps the passage's square end (2.63 m wide, 2.55 m high) on both sides and at both upper corners."""
         o, h, s = self.o, PORCH["half"], PORCH["spring"]
         rise = PORCH["crown"] - s
         big = (h * h + rise * rise) / (2 * rise)
         mid, k = PORCH["crown"] - big, self.pick(17, 9, 5)
         a, b = PORCH["back"], PORCH["front"]
         # section: (metres outwards from the opening, distance from the axis)
-        line = [(0, a), (0, b - .015), (.015, b), (.10, b), (.105, b - .02), (.225, b - .02), (.24, b - .035), (.24, CORE - .02)] if self.i < 2 else [(0, a), (0, b), (.24, b), (.24, CORE - .02)]
+        line = [(0, a), (0, b - .015), (.015, b), (.09, b), (.095, b - .02)] if self.i < 2 else [(0, a), (0, b - .02)]
+        last = line[-1][0]
 
         def curve(d):
             g = math.asin((h + d) / (big + d))
             t = np.linspace(-g, g, k)
             arc = np.stack([(big + d) * np.sin(t), mid + (big + d) * np.cos(t)], 1)
-            foot = -.03 if d < .2 else -.08
+            foot = -.03
             return [np.array([(-h - d, foot), arc[0]]), arc, np.array([arc[-1], (h + d, foot)])], [np.array([(-1.0, 0)] * 2), np.stack([np.sin(t), np.cos(t)], 1), np.array([(1.0, 0)] * 2)]
         v = 0.0
         for j, ((d0, r0), (d1, r1)) in enumerate(zip(line[:-1], line[1:])):
@@ -496,11 +498,35 @@ class Maker:
                 u = w[-1]
                 self.add("porch", "bronze", np.stack([put(p[i], r0), put(q[i], r1)]), np.stack([np.stack([w, w]), np.stack([w * 0 + v, w * 0 + v + l])], -1), f"porch{j}{i}", out=np.stack([N, N]).reshape(-1, 3), N=np.stack([N, N]))
             v += l
+        # the square frame: its inner line has one point for each point of the arch, so that no edge ends in the middle of another
+        side, top = FRAME["side"], FRAME["top"]
+        legs, _ = curve(last)
+        arch = legs[1]
+        y0 = float(arch[0, 1])
+        flat = np.linspace(-side, side, k - 2)
+        up = np.concatenate([[(-side, y0), (-side, top)], np.stack([flat[1:-1], flat[1:-1] * 0 + top], 1), [(side, top), (side, y0)]])
+        put = lambda c, r: flat3(o.out * r + o.side * np.asarray(c)[:, :1], np.asarray(c)[:, 1])
+        front = flat3(o.out)
+        for i, (p, q) in enumerate(((legs[0], [(-side, -.03), (-side, y0)]), (arch, up), (legs[2], [(side, y0), (side, -.03)]))):
+            q = np.asarray(q, float)
+            self.add("porch", "bronze", np.stack([put(p, b - .02), put(q, b - .02)]), np.stack([p, q]), f"porchplate{i}", N=front)
+        cut = [(0, b - .02), (0, b), (.012, b + .012), (.09, b + .012), (.12, b - .012), (.12, CORE - .02)] if self.i < 2 else [(0, b - .02), (.12, b), (.12, CORE - .02)]
+        v = 0.0
+        for j, ((e0, r0), (e1, r1)) in enumerate(zip(cut[:-1], cut[1:])):
+            l = math.hypot(e1 - e0, r1 - r0)
+            outline = lambda e: ([(-side - e, -.08), (-side - e, y0), (-side - e, top + e)], [(-side - e, top + e), *[(x, top + e) for x in flat[1:-1]], (side + e, top + e)], [(side + e, top + e), (side + e, y0), (side + e, -.08)])
+            for i, (p, q, m) in enumerate(zip(outline(e0), outline(e1), (np.array([-1.0, 0]), np.array([0, 1.0]), np.array([1.0, 0])))):
+                p, q = np.asarray(p, float), np.asarray(q, float)
+                N = front * ((e1 - e0) / l) - (r1 - r0) / l * flat3(o.side * m[0], m[1])
+                w = p[:, 0] if i == 1 else p[:, 1]
+                self.add("porch", "bronze", np.stack([put(p, r0), put(q, r1)]), np.stack([np.stack([w, w]), np.stack([w * 0 + v, w * 0 + v + l])], -1), f"porchframe{j}{i}", N=N)
+            v += l
         if self.i == 0:
-            d = flat3(o.out)
             for x in (-1, 1):
-                for y in (.25, .75, 1.25, 1.75):
-                    self.stud(flat3(o.out * (b - .021) + o.side * x * (h + .165), y), d, .022, f"porchstud{x}{y}")
+                for y in (.25, .75, 1.25, 1.75, 2.25):
+                    self.stud(flat3(o.out * (b + .011) + o.side * x * (side + .05), y), front, .020, f"porchstud{x}{y}")
+                for z, size in ((0, .082), (.040, .046)):
+                    self.stud(flat3(o.out * (b - .021 + z) + o.side * x * (side - .105), top - .105), front, size, f"porchboss{x}{size}")
 
     def build(self):
         self.floor()

@@ -3,7 +3,7 @@
 Rooms `cross-0` to `cross-7`; one file, `covers` all eight. Idea in `idea.md`, where things come from in `sources.md`.
 
 - **What is ours:** eight rounds (r 2.30 m at 28.75 m from the axis), sixteen bridges up to 6 cm over the edge of each bell's floor, the rails, the shoe on the causeway's deck, and at `cross-0` and `cross-4` the porch between the core's outer door and the round.
-- **The porch:** 2.40 m wide, 2.10 m high at the sides, 2.42 m in the middle, from r 25.86 to 26.42, sill from r 25.86. Its casting covers the core's wall to 1.44 m on both sides and up to 2.66 m, so **the opening in the core must stay within 2.80 x 2.60 m**.
+- **The porch:** a low arch in a square moulded frame, 2.40 m wide, 2.11 m high at the sides, 2.42 m in the middle, from r 25.86 to 26.43, sill from r 25.86. The frame covers the core to 1.46 m on both sides and 2.68 m high over its whole width, and so laps the square end of the stairs' passage (2.63 x 2.55 m at r 25.90) by 13 cm. `joins/joins.py mouth <folder>` measures it.
 - **Rails:** closed towards the core at `cross-1, 2, 3, 5, 6, 7`; open at the bridges, at the two core doors and at the causeway.
 
 ## For the engine
