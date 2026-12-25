@@ -137,7 +137,7 @@ class Lay:
         a = np.asarray(im, np.float32) / 255
         return gaussian_filter(a, soft / self.px) if soft else a
 
-    def sheet(self, tone=0.0, shine=0.0, punch=0.0, pitch=.013, depth=.0007, cloud=1.4, seed=5):
+    def sheet(self, tone=0.0, shine=0.0, punch=0.0, pitch=.013, depth=.0007, cloud=1.4, seed=5, blows=1.0, depth_of_gold=0.0):
         a = noise(self.hh, self.w, self.px, cloud, cloud / 12, 1.0, seed)
         b = noise(self.hh, self.w, self.px, cloud / 5, max(4 * self.px, cloud / 160), .9, seed + 1)
         dent = punched(self.hh, self.w, self.px, pitch, seed) * punch
@@ -152,7 +152,11 @@ class Lay:
         ground = mix(ground, SEAM, seam)
         grain = mix(GOLD * (.92 + .08 * self.tag)[..., None], OLD, dirt)
         colour = ground + (grain - ground) * self.on[..., None]
-        blow = hammered(self.hh, self.w, self.px, seed, self.wrap)
+        blow = hammered(self.hh, self.w, self.px, seed, self.wrap) * blows
+        if depth_of_gold:
+            level = np.clip((blow - blow.mean()) / max(float(blow.std()), 1e-9), -2, 2) * .6 + a * .5
+            k = (level * depth_of_gold * (1 - self.on))[..., None]
+            colour = np.clip(colour * (1 + k * V(.02, .055, .16)), 0, 1)
         r = (.265 + .004 * a + .02 * dent - .025 * np.clip(shine, 0, 1) + .03 * seam) * (1 - self.on) + (.24 + .14 * dirt + .01 * b) * self.on
         h = self.h - (dent * depth + .0011 * smooth(.05, .5, near)) * (1 - self.on)
         h = h + blow * (1 - .70 * np.clip(shine, 0, 1)) * (1 - self.on)

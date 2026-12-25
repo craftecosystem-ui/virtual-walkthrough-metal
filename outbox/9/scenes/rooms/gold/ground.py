@@ -12,7 +12,7 @@ PI = math.pi
 HALF = PI / N
 KINDS, PITCH, LONG = 4, 1.70, 12.5
 ISLE = 2.75
-BLACK, RED, HONEY, IVORY = (V(.012, .010, .009), V(.030, .025, .021)), (V(.050, .005, .006), V(.110, .012, .011)), (V(.075, .042, .018), V(.150, .090, .040)), (V(.150, .112, .072), V(.255, .200, .138))
+BLACK, RED, HONEY, IVORY = (V(.012, .010, .009), V(.030, .025, .021)), (V(.050, .005, .006), V(.110, .012, .011)), (V(.075, .042, .018), V(.150, .090, .040)), (V(.115, .080, .048), V(.185, .135, .086))
 line = lambda *p: np.array(p, float)
 
 
@@ -154,33 +154,7 @@ def floor(t, fine=1.0):
 
 def isle(t, fine=1.0):
     W = 5.7
-    s = Lay(W, W, W / 2048 * fine, (False, False), 57)
-    x, y = np.meshgrid((np.arange(s.w) + .5) * s.px - W / 2, (np.arange(s.hh) + .5) * s.py - W / 2)
-    r = np.hypot(x, y)
-    band = lambda a, b: smooth(a - .003, a + .003, r) * (1 - smooth(b - .003, b + .003, r))
-    red, honey, ivory = band(.62, 1.62), band(1.70, 1.98), band(2.36, 2.70)
-    at = lambda P, a, k: turned_(P, a, (k * math.sin(a) + W / 2, k * math.cos(a) + W / 2))
-    circle = lambda k: np.stack([W / 2 + k * np.sin(np.linspace(0, TAU, 121)), W / 2 + k * np.cos(np.linspace(0, TAU, 121))], 1)
-    for k, w in ((.20, .010), (.60, .012), (1.64, .014), (2.02, .012), (2.34, .012)):
-        s.wire(circle(k), w)
-    for i in range(24):
-        a = TAU * i / 24
-        s.leaf(at(leaf(.36, .036 if i % 2 else .05), a, .22), .0004, .01)
-        s.leaf(at(line((-.21, 0), (.21, 0), (0, .24)), a, 2.05), .0004, .01)
-        for e in (-1, 1):
-            s.wire(turned_(spiral(e * .125, 0, .115, 1.7, e, PI if e > 0 else 0), a, (1.84 * math.sin(a) + W / 2, 1.84 * math.cos(a) + W / 2)), .0075)
-    for i in range(12):
-        a = TAU * (i + .5) / 12
-        P = leaf(.92, .215)
-        s.wire(at(P, a, .665), .011)
-        s.wire(at(P * [.78, .84] + [0, .07], a, .665), .006)
-        s.leaf(at(leaf(.42, .075), a, 1.02), .0004, .01)
-        b = a + TAU / 24
-        s.leaf(at(leaf(.46, .045), b, 1.12), .0004, .01)
-        for j in range(4):
-            c = a + TAU * (j - 1.5) / 48
-            s.leaf(at(leaf(.26, .075), c, 2.40), .0004, .01)
-    lay("isle", s, ((RED, red), (HONEY, np.clip(honey + ivory, 0, 1))), (W, W), t, 61)
+    lay("isle", Lay(W, W, W / 1024 * fine, (False, False), 57), (), (W, W), t, 61)
 
 
 def ground():
@@ -198,10 +172,10 @@ def ground():
 
 def isles(places):
     s = scallop(12, .045)
-    for x, z, a in places:
+    for x, z, a, R in places:
         at = (x, 0, z)
-        top(q, "isle", "isle", ISLE - .012, .010, at, s, a, 72)
+        top(q, "isle", "isle", R - .012, .010, at, s, a, 72)
         P, n, _t, i = q.p[("isle", "isle")][-1]
         u, v = P[:, 0] - x, P[:, 2] - z
-        q.p[("isle", "isle")][-1] = (P, n, np.stack([u * math.cos(a) + v * math.sin(a), u * math.sin(a) - v * math.cos(a)], -1).astype(np.float32) + 2.85, i)
-        loft(q, "islerim", "gold", [(ISLE + .012, 0), (ISLE, .010), (ISLE - .014, .0102)], at, s, a, 72)
+        q.p[("isle", "isle")][-1] = (P, n, (np.stack([u * math.cos(a) + v * math.sin(a), u * math.sin(a) - v * math.cos(a)], -1).astype(np.float32) ) * 2.75 / R + 2.85, i)
+        loft(q, "islerim", "gold", [(R + .012, 0), (R, .010), (R - .022, .0102)], at, s, a, 72)

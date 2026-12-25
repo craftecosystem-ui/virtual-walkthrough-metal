@@ -14,24 +14,14 @@
    "fov": 84
   },
   {
-   "name": "shrine",
-   "from": [
-    70.3,
-    6.0
-   ],
-   "az": 70.3,
-   "pitch": -6,
-   "fov": 52
-  },
-  {
    "name": "group",
    "from": [
-    150,
-    4.4
+    82.5,
+    2.15
    ],
-   "az": 176,
-   "pitch": 0,
-   "fov": 76
+   "az": 82.5,
+   "pitch": 2,
+   "fov": 84
   }
  ],
  "coreLamps": 45,

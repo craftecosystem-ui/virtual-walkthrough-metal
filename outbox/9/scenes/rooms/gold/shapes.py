@@ -294,7 +294,7 @@ def bands():
 
 def floors():
     ground.ground()
-    ground.isles([(C[0] + FAR * math.sin(math.radians(b)), C[2] - FAR * math.cos(math.radians(b)), math.radians(b)) for b in GROUPS])
+    ground.isles([(C[0] + (FAR + e) * math.sin(math.radians(b)), C[2] - (FAR + e) * math.cos(math.radians(b)), math.radians(b), 2.75 + .40 * (e > 0)) for b, e in zip(GROUPS, (0, 0, .28))])
     below(q, O, F, "dark", "gold")
     for k in range(N):
         a = float(F.angle(np.array((k + .5) * STEP)))
@@ -375,11 +375,11 @@ def stands():
     for b in GROUPS:
         a = math.radians(b)
         d = np.array([math.sin(a), 0, -math.cos(a)])
-        H.light("stand", "SPOT", np.array([C[0], 6.15, C[2]]) + d * 1.85, 5200, (1, .91, .77), size=.05, to=np.array([C[0], .9, C[2]]) + d * FAR, wide=52, blend=.85)
+        H.light("stand", "SPOT", np.array([C[0], 6.15, C[2]]) + d * 1.85, 5200, (1, .91, .77), size=.05, to=np.array([C[0], .9, C[2]]) + d * FAR, wide=66, blend=.85)
     return tops
 
 
-WIDEST, TALL = .37, 1.0
+WIDEST, TALL = .40, 1.12
 
 
 def shrine(at, R, out):
@@ -471,10 +471,10 @@ def main():
         w = next(v for v in spots if v["spot"] == b["spot"])
         spots.append({**w, "x": b["at"][0], "y": b["at"][1], "z": b["at"][2], "scale": b["k"], "size": [v * b["k"] for v in w["size"]], "large": True})
         w["x"], w["z"] = (float(v) for v in FRONT[b["spot"]])
-    near = [("lid", .002), ("hem", .0001), ("night", .0001), ("dome", .0001), ("cloth", .0001), ("reveal", .0001), ("frame", .001), ("ribs", .0005), ("lipwire", .0005), ("fringerope", .0005), ("cove", .001), ("beads", .0001), ("drops", .0001), ("jewels", .016), ("lotus", .012), ("lampin", .004), ("lampdrops", .0005), ("lamp", .008), ("pearl", .002), ("chain", .004), ("floor", .002), ("isle", .002), ("islerim", .002), ("panels", .0001), ("shrine", .0014), ("calyx", .003), ("stems", .006), ("edge2", .05), ("lines", .006), ("dais", .0015), ("cups", .005), ("rail", .010), ("stands", .0045), ("holder", .0012), ("arms", .003), ("lip", .005), ("outer", .02), ("edge", .01)]
-    far = [("isle", .02), ("panels", .06), ("shrine", .03), ("calyx", .04), ("stems", .02), ("hem", .05), ("night", .06), ("dome", .05), ("cloth", .05), ("frame", .05), ("outer", .03), ("fringerope", .07), ("lipwire", .06), ("lotus", .05), ("lamp", .03), ("chain", .04), ("rail", .02), ("stands", .012), ("dais", .02), ("lip", .01), ("edge", .03), ("drops", .0001)]
-    middle = [("isle", .004), ("panels", .008), ("shrine", .006), ("calyx", .010), ("stems", .006), ("hem", .01), ("night", .008), ("dome", .01), ("cloth", .006), ("reveal", .006), ("frame", .006), ("ribs", .006), ("lipwire", .010), ("fringerope", .010), ("cove", .01), ("drops", .010), ("jewels", .012), ("lotus", .012), ("lampin", .01), ("lampdrops", .008), ("lamp", .010), ("pearl", .01), ("chain", .008), ("floor", .002), ("dais", .004), ("rail", .010), ("stands", .009), ("holder", .003), ("arms", .006), ("lip", .006), ("outer", .02), ("edge", .015), ("lid", .01)]
-    dense = [("isle", 40), ("islerim", 14), ("panels", 20), ("shrine", 24), ("calyx", 24), ("stems", 18), ("floor", 40), ("stands", 40), ("holder", 60), ("dais", 40), ("rail-panel", 16), ("rail", 18), ("hem", 20), ("night", 20), ("dome", 20), ("cloth", 26), ("reveal", 20), ("frame", 14), ("ribs", 12), ("lipwire", 14), ("fringerope", 14), ("drops", 18), ("jewels", 26), ("lotus", 18), ("lampin", 14), ("lampdrops", 16), ("lamp", 18), ("chain", 10), ("lip", 18), ("beads", 18), ("lines", 14), ("cups", 26), ("arms", 24), ("outer", 7), ("edge", 10)]
+    near = [("lid", .002), ("hem", .0001), ("night", .0001), ("dome", .0001), ("cloth", .0001), ("reveal", .0001), ("frame", .002), ("ribs", .0005), ("lipwire", .0005), ("fringerope", .0005), ("cove", .001), ("beads", .0001), ("drops", .0001), ("jewels", .020), ("lotus", .012), ("lampin", .004), ("lampdrops", .0005), ("lamp", .008), ("pearl", .002), ("chain", .004), ("floor", .002), ("isle", .002), ("islerim", .002), ("panels", .0001), ("shrine", .0018), ("calyx", .003), ("stems", .005), ("leaves", .004), ("edge2", .05), ("lines", .006), ("dais", .0015), ("cups", .005), ("rail", .010), ("stands", .0045), ("holder", .0018), ("arms", .003), ("lip", .005), ("outer", .02), ("edge", .01)]
+    far = [("isle", .02), ("panels", .06), ("shrine", .03), ("calyx", .04), ("stems", .02), ("leaves", .03), ("hem", .05), ("night", .06), ("dome", .05), ("cloth", .05), ("frame", .05), ("outer", .03), ("fringerope", .07), ("lipwire", .06), ("lotus", .05), ("lamp", .03), ("chain", .04), ("rail", .02), ("stands", .012), ("dais", .02), ("lip", .01), ("edge", .03), ("drops", .0001)]
+    middle = [("isle", .004), ("panels", .008), ("shrine", .006), ("calyx", .010), ("stems", .006), ("leaves", .008), ("hem", .01), ("night", .008), ("dome", .01), ("cloth", .006), ("reveal", .006), ("frame", .006), ("ribs", .006), ("lipwire", .010), ("fringerope", .010), ("cove", .01), ("drops", .010), ("jewels", .012), ("lotus", .012), ("lampin", .01), ("lampdrops", .008), ("lamp", .010), ("pearl", .01), ("chain", .008), ("floor", .002), ("dais", .004), ("rail", .010), ("stands", .009), ("holder", .003), ("arms", .006), ("lip", .006), ("outer", .02), ("edge", .015), ("lid", .01)]
+    dense = [("isle", 40), ("islerim", 14), ("panels", 20), ("shrine", 24), ("calyx", 24), ("stems", 24), ("leaves", 24), ("floor", 40), ("stands", 40), ("holder", 60), ("dais", 40), ("rail-panel", 16), ("rail", 18), ("hem", 20), ("night", 20), ("dome", 20), ("cloth", 26), ("reveal", 20), ("frame", 14), ("ribs", 12), ("lipwire", 14), ("fringerope", 14), ("drops", 18), ("jewels", 26), ("lotus", 18), ("lampin", 14), ("lampdrops", 16), ("lamp", 18), ("chain", 10), ("lip", 18), ("beads", 18), ("lines", 14), ("cups", 26), ("arms", 24), ("outer", 7), ("edge", 10)]
     H.captures = [dict(file="cap-1.npy", at=[C[0], 3.0, C[2]]), dict(file="cap-2.npy", at=[round(float(v), 4) for v in (C[0] + 7.6 * math.sin(WALL), 3.4, C[2] - 7.6 * math.cos(WALL))])]
     ring = [[round(float(C[0] + (heart.DAIS + .02) * math.sin(a)), 3), round(float(C[2] - (heart.DAIS + .02) * math.cos(a)), 3)] for a in np.linspace(0, TAU, 24, endpoint=False)]
     H.finish(spots, dict(tops=tops, moves={"drops": "tremble"}, blocked=[{"what": "dais", "floor": 0, "high": .36, "poly": ring}]), near, far, dense, skip=("cups", "lines", "islerim", "arms", "holder", "lid", "beads", "studs", "jewels", "lampdrops", "reveal", "lampin", "cove", "edge2", "ribs", "pearl"), export=True, turn=30, middle=middle, skip_middle=("cups", "studs", "lines"))

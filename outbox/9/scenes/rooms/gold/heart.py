@@ -6,7 +6,7 @@ from base import C, H, q
 from parts import TAU, curve, faces, loft, normals, scallop, top, torus, tube, turned
 
 PI = math.pi
-DAIS = 1.95
+DAIS = 1.78
 UP = .36
 
 
@@ -30,38 +30,41 @@ def petals(r0, y0, r1, y1, n, wide, turn, name="calyx", skin="gold"):
 
 def dais():
     s = scallop(24, .030)
-    for r, y0, y1 in ((DAIS, 0, .12), (DAIS - .36, .12, .24), (DAIS - .72, .24, UP)):
+    for r, y0, y1 in ((DAIS, 0, .12), (DAIS - .33, .12, .24), (DAIS - .66, .24, UP)):
         loft(q, "dais", "dark", [(r - .02, y0), (r - .02, y1 - .03), (r, y1 - .022)], (C[0], 0, C[2]), s, H.az, 72)
         loft(q, "dais", "gold", [(r, y1 - .023), (r + .009, y1 - .016), (r + .009, y1 - .006), (r, y1), (r - .035, y1)], (C[0], 0, C[2]), s, H.az, 72)
         top(q, "dais", "sheet", r - .034, y1 - .001, (C[0], 0, C[2]), s, H.az, 72)
 
 
 def pavilion(hanging, rope):
-    base, ring = 1.05, 3.42
-    y = np.array([UP, UP + .5, 1.6, 2.4, 3.0, ring])
-    r = np.array([base, base + .13, base + .20, base + .12, base - .06, base - .22])
+    base, ring, R = .90, 2.95, .84
+    y = np.array([UP, UP + .5, 1.6, 2.4, ring])
+    r = np.array([base, base + .15, base + .23, base + .12, R])
+    P = curve(np.stack([r, y], 1), 8)
+    long = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
+    s = np.linspace(0, 1, 27)
+    P = np.stack([np.interp(s * long[-1], long, P[:, c]) for c in (0, 1)], 1)
+    k = np.clip((s - .74) / .26, 0, 1)
+    wide = .034 * np.clip(s / .05, .35, 1) + .20 * k * k * (3 - 2 * k)
     for i in range(8):
         a = TAU * (i + .5) / 8 + H.az
-        P = curve(np.stack([r, y], 1), 2)
-        L = np.array([[C[0] + p * math.sin(a), h, C[2] - p * math.cos(a)] for p, h in P])
-        tube(q, "stems", "rope", L, .036, 5, up=(math.cos(a), 0, math.sin(a)))
-        turned(q, "stems", "gold", curve([(.075, 0), (.070, .02), (.034, .05), (.050, .085), (.028, .12)], 2), L[0], 12)
+        d, t = np.array([math.sin(a), 0, -math.cos(a)]), np.array([math.cos(a), 0, math.sin(a)])
+        M = np.array([C[0], 0, C[2]]) + P[:, :1] * d + P[:, 1:] * np.array([0, 1.0, 0])
+        turn = 6 * PI * s
         for e in (-1, 1):
-            k = np.linspace(0, 1, 7)
-            b = a + e * k * TAU / 16
-            h = 2.30 + (ring - 2.34) * np.sin(k * PI / 2) ** 1.25
-            g = np.interp(h, y, r)
-            tube(q, "stems", "gold", np.stack([C[0] + g * np.sin(b), h, C[2] - g * np.cos(b)], 1), .018, 4, up=(math.sin(a), 0, -math.cos(a)))
-    R = base - .22
-    at = (C[0], 0, C[2])
-    torus(q, "stems", "rope", (C[0], ring, C[2]), R, .040, 0, 48, 6)
-    torus(q, "stems", "gold", (C[0], ring + .19, C[2]), R + .01, .016, 0, 56, 5)
-    loft(q, "stems", "grains", [(R, ring + .03), (R + .035, ring + .10), (R + .01, ring + .18)], at, None, 0, 56)
-    for i in range(24):
-        a = TAU * i / 24 + H.az
-        hanging((C[0] + R * math.sin(a), ring - .03, C[2] - R * math.cos(a)), .27 if i % 3 else .40, .030, "stems", "gold", 5, False)
-        if i % 3 == 0:
-            turned(q, "stems", "gold", curve([(0, .20), (.012, .16), (.034, .09), (.040, .06), (.018, .02), (.024, 0)], 2)[::-1], (C[0] + R * math.sin(a), ring + .20, C[2] - R * math.cos(a)), 8)
+            L = M + e * ((wide * np.cos(turn))[:, None] * t + (.034 * np.sin(turn))[:, None] * d)
+            tube(q, "stems", "rope", L, .026, 4, up=d)
+        turned(q, "stems", "gold", curve([(.095, 0), (.088, .02), (.046, .05), (.062, .085), (.040, .12)], 2), M[0], 12)
+        turned(q, "stems", "gold", [(.040, -.05), (.066, 0), (.040, .05)], M[int(.74 * 26)], 10)
+    turn = TAU / 16 + H.az
+    petals(R, ring - .04, R + .46, ring + .60, 8, .165, turn, "leaves", "sheet")
+    for e in (-1, 1):
+        petals(R, ring - .04, R + .27, ring + .36, 8, .095, turn + e * .262, "leaves", "sheet")
+    torus(q, "stems", "rope", (C[0], ring, C[2]), R, .032, 0, 40, 5)
+    torus(q, "stems", "grains", (C[0], ring + .045, C[2]), R, .016, 0, 40, 4)
+    for i in range(8):
+        a = TAU * i / 8 + H.az
+        hanging((C[0] + R * math.sin(a), ring - .03, C[2] - R * math.cos(a)), .40, .034, "stems", "gold", 6, False)
 
 
 def heart(hanging, rope):

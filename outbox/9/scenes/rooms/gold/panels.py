@@ -44,18 +44,25 @@ def grains(s, u, kind):
     dot = lambda x, y, r: s.grain(*u([[x, y]])[0], r)
     if kind == 0:
         for i in range(2600):
-            r, a = .0262 * math.sqrt(i), i * 2.399963
-            x, y = r * math.sin(a), 1.90 + r * math.cos(a) * 1.35
-            if abs(x) < half(y) - .07 if LOW < y < TIP else False:
-                dot(x, y, .0095 + .0145 * min(1, r / .6))
+            r, a = .0360 * math.sqrt(i + .5), i * 2.399963
+            x, y = r * math.sin(a), 1.90 + r * math.cos(a) * 1.55
+            if LOW < y < TIP and abs(x) < half(y) - .07:
+                dot(x, y, .0085 + .0060 * min(1, r / 1.2))
+        flower(s, u, 0, 1.90, .15, 12, .012)
     elif kind == 1:
-        g = .021
-        for j in range(120):
-            y = LOW + .06 + j * g * 1.74
-            for i in range(-26, 27):
-                x = (i + .5 * (j % 2)) * g * 2.02
-                if y < TIP - .2 and abs(x) < half(y) - .08 and ((abs(x) * 1.9 + y * 1.0) % .62) < .27:
-                    dot(x, y, g * .92)
+        g = .0125
+        for j, y in enumerate(np.arange(LOW + .22, TIP - .35, .255)):
+            w = half(y) - .07
+            s.wire(u(line((-w, y), (w, y))), .0055, .018)
+            for i in range(-6, 7):
+                x = (i + .5 * (j % 2)) * .180
+                for m in range(6):
+                    for h in range(6 - m):
+                        p, v = x + (h - (5 - m) / 2) * g * 2.05, y - .020 - m * g * 1.78
+                        if abs(p) < half(v) - .075:
+                            dot(p, v, g)
+                if abs(x + .09) < w - .03:
+                    dot(x + .09, y - .125, .0105)
     else:
         for j, y in enumerate(np.arange(LOW + .28, TIP - .5, .40)):
             n = max(1, int(half(y) / .23))
@@ -163,7 +170,7 @@ def pierced(s, u, kind):
 
 def paint(t, fine=1.0):
     s = Lay(COLS * PW, ROWS * PH, .0030 * fine, (False, False), 71)
-    tone, shine, hole, punch = (np.zeros_like(s.h) for _ in range(4))
+    tone, shine, hole, punch, soft = (np.zeros_like(s.h) for _ in range(5))
     for j in range(COLS * ROWS):
         x0, y0 = corner(j)
         u = lambda P, x0=x0, y0=y0: np.asarray(P, float) + [x0, y0]
@@ -183,7 +190,10 @@ def paint(t, fine=1.0):
             tone -= .10 * inner
         else:
             tone -= (.62 if kind == 0 else .50) * inner
-    c, r, m, sl, _ = s.sheet(tone=tone, shine=np.clip(shine, 0, 1), punch=punch, pitch=.012, depth=.0006, cloud=1.2, seed=15)
+            soft += inner if kind == 0 else 0
+    c, r, m, sl, _ = s.sheet(tone=tone, shine=np.clip(shine, 0, 1), punch=punch, pitch=.012, depth=.0006, cloud=1.2, seed=15, depth_of_gold=.7)
+    c = c * (1 - (soft * s.on)[..., None] * (1 - V(.90, .82, .66)))
+    r = r + .07 * soft * s.on
     c = mix(c, V(.030, .012, .008), hole)
     v = ((np.arange(s.hh) + .5) * s.py % PH)[:, None]
     save("gold", "panel", c, r, m * (1 - hole), sl, (s.W, s.H), t, glow=(np.clip(hole * (.45 + .55 * np.exp(-((v - 1.3) / 1.2) ** 2)), 0, 1), V(1.0, .42, .12) * .55))
