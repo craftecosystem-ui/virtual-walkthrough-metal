@@ -920,7 +920,7 @@ def build(q, lights):
             elif kind == "inner":
                 lights.append(dict(name="inner", kind="POINT", at=to(p), power=k, colour=(1, .50, .17), size=.05))
             else:
-                lights.append(dict(name="hearth", kind="AREA", at=to(np.array(p) + [0, .22, .05]), to=to(np.array(p) + [0, .55, 1.4]), power=230 * k, colour=(1, .56, .25), size=(.62, .5), spread=170))
+                lights.append(dict(name="hearth", kind="AREA", at=to(np.array(p) + [0, .42, .45]), to=to(np.array(p) + [0, .75, 1.8]), power=200 * k, colour=(1, .56, .25), size=(.62, .5), spread=170))
     for az, what in {**BETWEEN, **WEST}.items():
         between(q, az, what)
     lanterns(q, lights)

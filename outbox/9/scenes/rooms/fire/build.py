@@ -38,11 +38,11 @@ def pit_lamp(lights):
     from skins import HEAT, MELT, RED
     # What glows at the edges of the pit lights its wall, the ring of the post and the undersides of the beams from below, red-orange. All together send as much through the mouth as agreed with the rooms above.
     strips = []
-    for count, r, long, power, way in ((10, 10.0, 6.0, 84, 1), (5, 3.1, 3.2, 32, -1)):
+    for count, r, long, power, way in ((10, 10.0, 6.0, 44, 1), (5, 3.1, 3.2, 24, -1)):
         for i in range(count):
             at = polar(360 / count * (i + .5), r, -1.42)
             out = at * [1, 0, 1] / r
-            strips.append(dict(name="rim", kind="AREA", at=at.tolist(), to=(at + .6 * way * out + [0, .8, 0]).tolist(), power=power, colour=(1.0, .26, .03), size=(long, .3), spread=180))
+            strips.append(dict(name="rim", kind="AREA", at=at.tolist(), to=(at + .6 * way * out + [0, .8, 0]).tolist(), power=power, colour=(1.0, .20, .02), size=(long, .3), spread=180))
     lights += strips
     watts = lamp_for(MELT[0] * np.array(RED) + MELT[1] * np.array(HEAT), strips)
     lights.append(dict(name="embers", kind="AREA", at=[0, F - 1.30, 0], to=[0, 0, 0], power=float(watts.max()), colour=(watts / watts.max()).tolist(), size=(15, 15), spread=180))
@@ -75,7 +75,9 @@ def main(skins=True):
     cool(lights)
     windows(lights)
     for g in (0, 180):  # the lantern that the maker of the stairs hangs over each landing; it belongs to that room, its light falls through our door
-        lights.append(dict(name="landing", kind="POINT", at=polar(g, RAMP + 2.35, 2.12).tolist(), power=75, colour=(1, .74, .45), size=.10))
+        for side in (-1, 1):  # on the two side walls of the landing, so that the vault of the passage is lit from below and nothing hangs in the way
+            r = RAMP + 1.1
+            lights.append(dict(name="landing", kind="POINT", at=polar(g + side * math.degrees(math.asin(1.85 / r)), r, 1.80).tolist(), power=30, colour=(1, .74, .45), size=.08))
         lights.append(dict(name="landing", kind="POINT", at=polar(g, RAMP + .26, 2.56).tolist(), power=20, colour=(1, .74, .45), size=.05))  # under the hood over the opening
     pit_lamp(lights)
     if PROBE:

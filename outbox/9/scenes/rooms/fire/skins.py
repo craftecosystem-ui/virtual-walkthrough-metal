@@ -11,9 +11,6 @@ from paint import F0, ROOMS, V, flat, mix, save, smooth
 from tiles import cloud, dents
 
 ME = "fire"
-# The bed that one sees gives 2 to 3 % of the red light that goes up; the lamp over it gives the rest (reckon.py, build.pit_lamp)
-BED = (1.0, .285, .018)
-BED_RED = 3.704 * .024
 # The melt of the pit has two colours that are added: deep red wherever there is any heat, yellow only where it is hottest. One picture can glow in one colour only.
 RED, HEAT = (.42, .030, .0009), (.50, .310, .005)
 MELT = (.0598, .0093)  # the mean of the two pictures over the pit; bed() stops if they are no longer so
@@ -238,7 +235,7 @@ def coals(n, tile, seed=0, big_=330, small_=1900, warm=0.0):
 
 def ember(t, n=2048, tile=3.0):
     hot, col, h = coals(n, tile)
-    save(ME, "ember", col, .96, 0, slope(wrap(h, 1), tile / n), tile, t, glow=(hot, V(*BED) * (BED_RED / float(hot.mean()))))
+    save(ME, "ember", col, .96, 0, slope(wrap(h, 1), tile / n), tile, t, glow=(hot, V(1.0, .24, .014) * 1.1))
 
 
 def bed(t, m=512, k=8, wide=22.0):
@@ -411,7 +408,7 @@ def charcoal(t, name="charcoal", lit=.8, n=512, tile=.6):
     h = .003 * mid + .0008 * fine + .0008 * g
     ash = smooth(.55, .85, mid)
     glow = smooth(.80, .97, cloud(n, 1.3, 123, 3)) * (1 - ash) * lit
-    save(ME, name, mix(V(.012, .0115, .012), V(.22, .21, .20), ash * .7), .62 + .25 * ash, 0, slope(wrap(h, .7), px), tile, t, glow=(glow, V(1.0, .26, .04) * 4) if lit else None)
+    save(ME, name, mix(V(.012, .0115, .012), V(.22, .21, .20), ash * .4), .62 + .25 * ash, 0, slope(wrap(h, .7), px), tile, t, glow=(glow, V(1.0, .20, .012) * 1.1) if lit else None)
 
 
 def livecoal(t, n=512, tile=.6):
@@ -419,7 +416,7 @@ def livecoal(t, n=512, tile=.6):
     px = tile / n
     mid, fine, wide = cloud(n, 1.1, 121, 3), cloud(n, .6, 122, 20), cloud(n, 1.3, 124, 3)
     hot = (.06 + .94 * smooth(.22, .92, wide) ** 1.6) * (.45 + .55 * fine) * (.6 + .4 * mid)
-    save(ME, "livecoal", mix(V(.010, .0095, .010), V(.055, .050, .048), smooth(.7, .95, mid)), .80, 0, slope(wrap(.003 * mid + .0008 * fine, .7), px), tile, t, glow=(hot, V(1.0, .20, .022) * 2.6))
+    save(ME, "livecoal", mix(V(.010, .0095, .010), V(.055, .050, .048), smooth(.7, .95, mid)), .80, 0, slope(wrap(.003 * mid + .0008 * fine, .7), px), tile, t, glow=(hot, V(1.0, .21, .010) * .40))
 
 
 def slag(t, n=512, tile=.8):

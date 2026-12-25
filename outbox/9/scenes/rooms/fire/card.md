@@ -8,10 +8,10 @@ Rooms `fire-hall-north`, `fire-east`, `fire-hall-south`, `fire-west`; one file, 
 ## The lamp from below: what I changed, in writing
 
 - Old: hidden lamp `at [0, -8.9, 0]`, 2340 / 1120 / 410 W, 15 x 15 m, spread 140. It is no longer in the fire's `beams`.
-- New: a bed of embers one can see (r 1.86 to 10.9, 1.78 m under the floor) and one hidden lamp close over it: `at [0, -10.3, 0]`, 15 x 15 m, spread 180, its watts reckoned by `build.py` (now 3343 / 1710 / 657 W); and fifteen low red-orange lamps (`rim`, together 1000 W, 1 : .26 : .03) at the edge of the pit and round the foot of the post. They light the pit's wall, the ring of the post and the undersides of the beams from below. All are in `beams`.
+- New: a bed of embers one can see (r 1.86 to 10.9, 1.78 m under the floor) and one hidden lamp close over it: `at [0, -10.3, 0]`, 15 x 15 m, spread 180, its watts reckoned by `build.py` (now 3522 / 1773 / 665 W); and fifteen low red-orange lamps (`rim`, together 560 W, 1 : .20 : .02) at the edge of the pit and round the foot of the post. They light the pit's wall, the ring of the post and the undersides of the beams from below. All are in `beams`.
 - Reckoned (`reckon.py`, straight paths, a million rays): the old lamp sends 1594 / 763 / 279 W through the mouth (r 10.8 at y 0). Bed, new lamp and rim lamps together send exactly that, in the same colour; the bed itself gives only a small part of it. If the bed alone gave all of it, it would be a flat white floor.
 - Checked in Blender (run 3): only the formula for one area lamp under a white plate, at two spreads: reckoned 8.48 and 7.57, measured 8.44 and 7.54. **Old against new at the mouth is reckoned, not measured.** The new lamp lies deep in a brick pit and more than half of its light meets the lining, so what comes back from there makes the Round somewhat brighter than reckoned. The foot of the post hides a little of it.
-- **For the makers of the Round and the shaft, exactly:** keep baking with the old lamp of `design/ROOMS.md` and keep it in your `beams`; change nothing in your light. Only the disc of lava one sees (r 10.2 at y -8.7) goes away when the fire is loaded; the pit's bed and its lining up to y -0.9 are mine. If the three are ever baked together as one, use my lamps instead of the old one, never both: the fifteen `rim` beams of my `room.json` and `{ "at": [0, -10.3, 0], "to": [0, 0, 0], "power": [3343, 1710, 657], "size": [15, 15], "spread": 180 }`.
+- **For the makers of the Round and the shaft, exactly:** keep baking with the old lamp of `design/ROOMS.md` and keep it in your `beams`; change nothing in your light. Only the disc of lava one sees (r 10.2 at y -8.7) goes away when the fire is loaded; the pit's bed and its lining up to y -0.9 are mine. If the three are ever baked together as one, use my lamps instead of the old one, never both: the fifteen `rim` beams of my `room.json` and `{ "at": [0, -10.3, 0], "to": [0, 0, 0], "power": [3522, 1773, 665], "size": [15, 15], "spread": 180 }`.
 - With the gong docked (its rim reaches y -10.3) the two lamps are not alike; that state was not reckoned.
 
 ## The Fire seen from above
@@ -41,7 +41,7 @@ Rooms `fire-hall-north`, `fire-east`, `fire-hall-south`, `fire-west`; one file, 
 `motion.json` names them; the shared module in `tools/keys` (or our own `moving.js`) moves them by matrix only; 180 sparks are one draw. Tail hammer and its drum of cams, bellows, lathe and flywheel, lid of the crucible hole, two line shafts. The belts stand still. The trial page showed all of them moving, and all ten parts changing their step with distance; the museum's own engine has not been tried.
 
 - **The big bellows** of "strike": the free end of its upper board travels about 30 cm, fills in 2.9 s and blows in 0.7 s; the leather follows.
-- **Its coals** brighten with the blow (`coals` beside the bellows: part `blow`, from 0.4 to 2.4 times their light). With less motion everything stands and the coals keep their own light.
+- **Its coals** brighten with the blow (`coals` beside the bellows: part `blow`, from 0.4 to 2.4 times their light; dark red at rest, orange in the blow). With less motion everything stands and the coals keep their own light.
 
 ## Numbers
 
