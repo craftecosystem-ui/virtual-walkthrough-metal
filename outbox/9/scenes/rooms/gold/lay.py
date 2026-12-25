@@ -2,16 +2,16 @@ import math
 
 import numpy as np
 from PIL import Image, ImageDraw
-from scipy.ndimage import distance_transform_edt, gaussian_filter
+from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates
 from scipy.spatial import cKDTree
 
 from paint import V, mix, noise, slope, smooth
 
-GOLD = V(1.0, .755, .315)
-OLD = V(.56, .255, .045)
-SHEET = V(.90, .590, .175)
-WORN = V(.66, .315, .050)
-SEAM = V(.120, .042, .008)
+GOLD = V(1.0, .770, .340)
+OLD = V(.52, .315, .095)
+SHEET = V(.98, .755, .333)
+WORN = V(.74, .520, .195)
+SEAM = V(.150, .085, .026)
 
 
 class Lay:
@@ -137,25 +137,25 @@ class Lay:
         a = np.asarray(im, np.float32) / 255
         return gaussian_filter(a, soft / self.px) if soft else a
 
-    def sheet(self, tone=0.0, shine=0.0, pitch=.013, depth=.0007, cloud=1.4, seed=5):
+    def sheet(self, tone=0.0, shine=0.0, punch=0.0, pitch=.013, depth=.0007, cloud=1.4, seed=5):
         a = noise(self.hh, self.w, self.px, cloud, cloud / 12, 1.0, seed)
         b = noise(self.hh, self.w, self.px, cloud / 5, max(4 * self.px, cloud / 160), .9, seed + 1)
-        dent = punched(self.hh, self.w, self.px, pitch, seed)
+        dent = punched(self.hh, self.w, self.px, pitch, seed) * punch
         wide = gaussian_filter(self.h, .007 / self.px, mode="wrap")
         deep = np.clip((wide - self.h) / .006, 0, 1) * self.on
         dirt = np.clip(.72 * smooth(.02, .7, deep) + .16 * smooth(.6, 2.0, a), 0, .85)
         near = gaussian_filter(self.on, .0075 / self.px, mode="wrap")
         far = gaussian_filter(self.on, .022 / self.px, mode="wrap")
         seam = np.clip(smooth(.03, .30, near) * .80 + .22 * smooth(.02, .30, far), 0, .92) * (1 - self.on)
-        old = np.clip(.30 + .035 * a + .012 * b + .20 * dent * (1 - .5 * np.clip(shine, 0, 1)) - tone, 0, .9)
+        old = np.clip(.12 + .03 * a + .16 * dent - .5 * tone, 0, .9)
         ground = mix(SHEET, WORN, old)
         ground = mix(ground, SEAM, seam)
         grain = mix(GOLD * (.92 + .08 * self.tag)[..., None], OLD, dirt)
         colour = ground + (grain - ground) * self.on[..., None]
-        blow = hammered(self.hh, self.w, self.px, seed)
-        r = (.405 + .005 * a + .025 * dent - .055 * shine + .10 * seam) * (1 - self.on) + (.33 + .14 * dirt + .02 * b) * self.on
-        h = self.h - (dent * depth * (1 - .6 * np.clip(shine, 0, 1)) + .0011 * smooth(.05, .5, near)) * (1 - self.on)
-        h = h + (blow * (1 - .75 * np.clip(shine, 0, 1))) * (1 - self.on)
+        blow = hammered(self.hh, self.w, self.px, seed, self.wrap)
+        r = (.265 + .004 * a + .02 * dent - .025 * np.clip(shine, 0, 1) + .12 * seam) * (1 - self.on) + (.24 + .14 * dirt + .01 * b) * self.on
+        h = self.h - (dent * depth + .0011 * smooth(.05, .5, near)) * (1 - self.on)
+        h = h + blow * (1 - .70 * np.clip(shine, 0, 1)) * (1 - self.on)
         return colour, np.clip(r, .18, .85), 1 - .8 * seam, slope(h, self.px, False), 1 - .7 * np.maximum(dirt * self.on, seam)
 
 
@@ -173,17 +173,29 @@ def punched(hh, w, px, pitch, seed):
     return np.tile(t, (hh // n + 1, w // n + 1))[:hh, :w]
 
 
-def hammered(hh, w, px, seed, step=.080, bow=1.0):
-    n = int(round(1.2 / px))
-    k = int(round(n * px / step))
-    k += k % 2
+def hammered(hh, w, px, seed, wrap=(True, False), step=.112, bow=1.9, lean=2.4):
+    k = max(1, int(round(.009 / px)))
+    n, m = max(8, hh // k), max(8, w // k)
+    H, W = hh * px, w * px
     rng = np.random.default_rng(seed + 40)
-    g = np.stack(np.meshgrid(np.arange(k), np.arange(k), indexing="ij"), -1).reshape(-1, 2).astype(float)
+    rows, cols = max(4, int(round(H / (step * .866)))), max(4, int(round(W / step)))
+    rows += rows % 2
+    g = np.stack(np.meshgrid(np.arange(rows), np.arange(cols), indexing="ij"), -1).reshape(-1, 2).astype(float)
     g[:, 1] += .5 * (g[:, 0] % 2)
-    g = ((g + .5 + rng.uniform(-.30, .30, g.shape)) / k % 1) * n
-    y, x = np.meshgrid(np.arange(n) + .5, np.arange(n) + .5, indexing="ij")
-    d, i = cKDTree(g, boxsize=n).query(np.stack([y.ravel(), x.ravel()], 1), workers=2)
-    deep = rng.uniform(.7, 1.3, len(g)) / bow
-    blow = (.5 * (d * px) ** 2 * deep[i]).reshape(n, n).astype(np.float32)
-    blow = gaussian_filter(blow, max(.6, .0035 / px), mode="wrap")
-    return np.tile(blow, (hh // n + 1, w // n + 1))[:hh, :w]
+    g = (g + .5 + rng.uniform(-.44, .44, g.shape)) / [rows, cols] % 1 * [H, W]
+    t = np.radians(np.clip(rng.normal(lean, .7, len(g)), 1.0, 3.8))
+    f = rng.uniform(0, 2 * math.pi, len(g))
+    tilt = np.tan(t)[:, None] * np.stack([np.sin(f), np.cos(f)], 1)
+    base = rng.uniform(-.0006, .0006, len(g))
+    y, x = np.meshgrid((np.arange(n) + .5) * H / n, (np.arange(m) + .5) * W / m, indexing="ij")
+    p = np.stack([y.ravel(), x.ravel()], 1)
+    i = cKDTree(g, boxsize=[H, W]).query(p, k=7)[1]
+    e = p[:, None] - g[i]
+    e -= np.round(e / [H, W]) * [H, W]
+    h = ((e ** 2).sum(2) / (2 * bow) + (e * tilt[i]).sum(2) + base[i]).min(1).reshape(n, m)
+    h = gaussian_filter(h, .010 / (H / n), mode="wrap")
+    j, l = (np.arange(hh) + .5) * n / hh - .5, (np.arange(w) + .5) * m / w - .5
+    out = np.empty((hh, w), np.float32)
+    for a in range(0, hh, 512):
+        out[a:a + 512] = map_coordinates(h, np.meshgrid(j[a:a + 512], l, indexing="ij"), order=3, mode="grid-wrap")
+    return out

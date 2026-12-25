@@ -1,13 +1,15 @@
+import json
 import math
 
 import numpy as np
 
 from base import BAY, BAY2, C, DOME, F, FRINGE, H, HEM, HIGH, LOW, N, NIGHT, O, REF, REF2, TIP, TOP, V0, drop, length, place, q, surf
-from form import WORKS
+from form import BELLS, WORKS
 from parts import TAU, arm, below, bead, cup, curve, faces, high, loft, normals, rail, scallop, soft, spun, stand, top, torus, tube, turned, unit, works
 from paint import V as _
 
 PI = math.pi
+WALL = math.radians(45)
 DEEP, HANG = .25, 3.90
 STEP = F.round / N
 near, far, dense = [], [], []
@@ -248,9 +250,9 @@ def lamp():
         g = np.linspace(0, TAU, 17)
         P = np.array([C[0], m, C[2]]) + np.sin(g)[:, None] * w * .085 + np.cos(g)[:, None] * np.array([0, l * .60, 0])
         tube(q, "chain", "gold", P, .020, 6, up=np.cross(w, [0, 1.0, 0]), closed=True)
-    H.light("lantern", "POINT", (C[0], LAMP + .42, C[2]), 1800, (1, .88, .71), size=.42, dark=True)
-    H.light("crown", "AREA", (C[0], 9.55, C[2]), 8, (1, .88, .71), size=1.1, to=(C[0], 17, C[2]), spread=170)
-    H.light("floor", "AREA", (C[0], LAMP - .55, C[2]), 420, (1, .90, .75), size=1.5, to=(C[0], 0, C[2]), spread=165)
+    H.light("lantern", "POINT", (C[0], LAMP + .42, C[2]), 1800, (1, .93, .82), size=.42, dark=True)
+    H.light("crown", "AREA", (C[0], 9.55, C[2]), 1.5, (1, .94, .84), size=.8, to=(C[0], 17, C[2]), spread=170)
+    H.light("floor", "AREA", (C[0], LAMP - .55, C[2]), 420, (1, .93, .82), size=1.5, to=(C[0], 0, C[2]), spread=165)
     H.lamps.append(dict(at=[C[0], LAMP + .42, C[2]], size=.95, kind="lantern"))
 
 
@@ -259,19 +261,19 @@ def lights():
         a = float(F.angle(np.array((k + .5) * STEP)))
         f = float(F.factor(a))
         p = H.at(a, 9.90, .035)
-        H.light("wash", "AREA", p, 76 if k % 2 else 90, (1, .87, .67), size=(1.0, .10), to=H.at(a, 9.3 * f, 7.8), spread=64)
+        H.light("wash", "AREA", p, 125 if k % 2 else 140, (1, .94, .84), size=(1.5, .26), to=H.at(a, 9.3 * f, 7.8), spread=64)
         if k % 2:
             s, _n = place(k, 0.0, LOW + .16, -DEEP + .085, REF, V0)
             e, _n = place(k, 0.0, LOW + 2.6, -DEEP * .55, REF, V0)
             H.light("niche", "AREA", s, .9, (1, .78, .54), size=(.70, .05), to=e, spread=120)
             y1 = 7.0
-            H.light("jewel", "SPOT", H.at(a, 6.2, 9.7), 420, (1, .88, .70), size=.05, to=H.at(a, f * 9.0, 6.95), wide=20, blend=.8)
+            H.light("jewel", "SPOT", H.at(a, 6.2, 9.7), 420, (1, .94, .84), size=.05, to=H.at(a, f * 9.0, 6.95), wide=20, blend=.8)
 
 
 def around_lamp():
     for i in range(4):
         a = TAU * (i + .5) / 4
-        H.light("lampwash", "SPOT", H.at(a, 7.6, 11.4), 420, (1, .86, .64), size=.06, to=(C[0], 7.9, C[2]), wide=26, blend=.9)
+        H.light("lampwash", "SPOT", H.at(a, 7.6, 11.4), 420, (1, .94, .84), size=.06, to=(C[0], 7.9, C[2]), wide=26, blend=.9)
 
 
 def floors():
@@ -417,7 +419,10 @@ def main():
     far = [("hem", .05), ("night", .06), ("dome", .05), ("cloth", .05), ("frame", .05), ("outer", .03), ("fringerope", .07), ("lipwire", .06), ("lotus", .05), ("lamp", .03), ("chain", .04), ("rail", .02), ("stands", .012), ("dais", .02), ("lip", .01), ("edge", .03), ("drops", .0001)]
     middle = [("hem", .01), ("night", .008), ("dome", .01), ("cloth", .006), ("reveal", .006), ("frame", .006), ("ribs", .006), ("lipwire", .010), ("fringerope", .010), ("cove", .01), ("drops", .010), ("jewels", .012), ("lotus", .012), ("lampin", .01), ("lampdrops", .008), ("lamp", .010), ("pearl", .01), ("chain", .008), ("floor", .002), ("dais", .004), ("rail", .010), ("stands", .009), ("holder", .003), ("arms", .006), ("lip", .006), ("outer", .02), ("edge", .015), ("lid", .01)]
     dense = [("floor", 40), ("stands", 40), ("holder", 60), ("dais", 40), ("rail-panel", 16), ("rail", 18), ("hem", 20), ("night", 20), ("dome", 20), ("cloth", 26), ("reveal", 20), ("frame", 14), ("ribs", 12), ("lipwire", 14), ("fringerope", 14), ("drops", 18), ("jewels", 26), ("lotus", 18), ("lampin", 14), ("lampdrops", 16), ("lamp", 18), ("chain", 10), ("lip", 18), ("beads", 18), ("lines", 14), ("cups", 26), ("arms", 24), ("outer", 7), ("edge", 10)]
+    H.captures = [dict(file="cap-1.npy", at=[C[0], 3.0, C[2]]), dict(file="cap-2.npy", at=[round(float(v), 4) for v in (C[0] + 7.6 * math.sin(WALL), 3.4, C[2] - 7.6 * math.cos(WALL))])]
     H.finish(spots, dict(tops=tops, moves={"drops": "tremble"}), near, far, dense, skip=("cups", "lines", "arms", "holder", "lid", "beads", "studs", "jewels", "lampdrops", "reveal", "lampin", "cove", "edge2", "ribs", "pearl"), export=True, turn=30, middle=middle, skip_middle=("cups", "studs", "lines"))
+    p = BELLS / "shapes/gold/info.json"
+    p.write_text(json.dumps({**json.loads(p.read_text(encoding="utf-8")), "captures": H.captures}), encoding="utf-8")
 
 
 if __name__ == "__main__":

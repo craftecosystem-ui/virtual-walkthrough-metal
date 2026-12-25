@@ -24,26 +24,6 @@
    "fov": 92
   },
   {
-   "name": "niche",
-   "from": [
-    172.5,
-    4.2
-   ],
-   "az": 157,
-   "pitch": 44,
-   "fov": 70
-  },
-  {
-   "name": "chain",
-   "from": [
-    -148.5,
-    7.1
-   ],
-   "az": 211.5,
-   "pitch": -16,
-   "fov": 34
-  },
-  {
    "name": "middle",
    "from": [
     180,
@@ -52,6 +32,16 @@
    "az": 350,
    "pitch": 3,
    "fov": 74
+  },
+  {
+   "name": "wall",
+   "from": [
+    172.5,
+    7.0
+   ],
+   "az": 165,
+   "pitch": 46,
+   "fov": 52
   },
   {
    "name": "stand",
@@ -78,7 +68,16 @@
    ],
    "samples": 16,
    "wide": 2048
+  },
+  {
+   "file": "cap-2.npy",
+   "at": [
+    19.9925,
+    3.4,
+    29.9182
+   ],
+   "samples": 16,
+   "wide": 2048
   }
- ],
- "coreLight": 7
+ ]
 }
