@@ -322,7 +322,7 @@ def sheets(t, z):
         c, r, m, h, extra = plate(A, big, mid, fine, dust)
         u, v = A.uv()
         d = np.min([np.hypot((u - x + .5) % 1 - .5, (v + s + .5) % 1 - .5) for x, s, _ in Y.feet(F)], 0)
-        near = np.exp(-(np.maximum(d - .007, 0) / .013) ** 1.3)
+        near = np.exp(-(np.maximum(d - .012, 0) / .014) ** 1.2)
         return c * (1 - .93 * near)[..., None], r + .35 * near, m * (1 - .8 * near), h, extra
 
     tile("feet", 1024, 1.0, feet)
@@ -411,17 +411,17 @@ def inlay(t, z):
     blow = smooth(.0, .016, gap) * Y.rng(604).uniform(.35, 1, 210)[i]
     y = np.abs(v - Y.RINGW / 2)
     line = smooth(.0034, .0012, np.abs(y - .112 - .0012 * a))
-    end = smooth(.0030, .0014, np.abs((u + .45) % .9 - .45 - .0015 * b))
+    end = smooth(.0030, .0014, np.abs((u + .45) % .9 - .45 - .0005 * b))
     r = Y.rng(605)
     pin = np.min([np.hypot((u - .045 - .09 * k - r.uniform(-.008, .008) + .45) % .9 - .45, v - Y.RINGW / 2 - (.066 if k % 2 else -.066) - r.uniform(-.006, .006)) / r.uniform(.92, 1.08) for k in range(10)], 0)
     head, ring = smooth(.0150, .0132, pin), np.exp(-((pin - .0158) / .0014) ** 2)
     deep = np.clip(line * .7 + end, 0, 1) * (1 - head)
     bare = np.clip(.42 + .20 * a + .09 * b + .16 * blow, 0, 1)
-    c = mix(V(.190, .205, .235), V(.530, .545, .565), bare)
-    c = mix(c, V(.60, .61, .62), head * .6)
+    c = mix(V(.330, .345, .370), V(.640, .650, .665), bare)
+    c = mix(c, V(.70, .705, .71), head * .6)
     c = mix(c, SOOT, np.clip(deep * .85 + ring * .8 + smooth(.134, .139, y) * .8, 0, 1))
     s = slope(gaussian_filter(-.0009 * blow * (1 - head) - .0014 * deep - .0010 * ring + .0013 * head + .00005 * b, 1.0, mode="wrap"), px, True) + A.slope("rub", .45, .6)
-    save(ME, "inlay", c, .44 - .10 * bare + .3 * deep, .72 * (1 - deep), s, (Y.PITCH, h * px), t)
+    save(ME, "inlay", c, .54 - .08 * bare + .3 * deep, .46 * (1 - deep), s, (Y.PITCH, h * px), t)
 
 
 def cells(w, h, px, n, seed):

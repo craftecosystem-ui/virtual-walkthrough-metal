@@ -569,10 +569,6 @@ def stands():
         size = w["height"] if w else .26
         if n in HELD:
             holder((s["x"], h, s["z"]), look)
-        if n == 5:
-            for x, z, y in Y.feet(F):
-                if y > Y.SINK:
-                    turned(q, "making", "rivet", [(.0085, 0), (.0085, y - Y.SINK + .0003), (0, y - Y.SINK + .0004)], (s["x"] + x, h, s["z"] + z), 12)
         if n == 10:
             folded_bell((s["x"], h, s["z"]))
         if n == 11:
