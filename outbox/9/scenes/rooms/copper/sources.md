@@ -3,6 +3,9 @@
 - The traditional brass and copper craft of utensil making among the Thatheras of Jandiala Guru, Punjab, India, stands since 2014 on UNESCO's Representative List of the Intangible Cultural Heritage of Humanity. Cooled cakes of metal are flattened into thin plates and hammered into curved shapes, small wood-fired stoves buried in the earth with hand-held bellows keep the heat, the finish is polished by hand with sand and tamarind juice, and ornament is rows of small dents hammered into the heated metal. Page opened 25 December 2026: https://ich.unesco.org/en/RL/traditional-brass-and-copper-craft-of-utensil-making-among-the-thatheras-of-jandiala-guru-punjab-india-00845
 - Works, sizes and licences: `design/works.json`. Places and sizes of the room: `design/plan.json`.
 - "Raised with the hammer from one sheet" is the plan's own name for this bell. The room is a picture of that craft at a giant's size. It does not claim that a vessel of this size was ever raised from one sheet.
+- "Hollowing", Design and Technology Online: a block of wood which has been suitably hollowed at one end, known as a hollowing block. Used for the blocks under dish and bowl. Page opened 25 December 2026: https://wiki.dtonline.org/index.php/Hollowing
+- "Kalai (process)", Wikipedia: tinning the inside of a copper vessel; it is heated over coal with bellows, then tin with sal ammoniac is wiped over it with cotton. Used for the bright inside of the pot. Page opened 25 December 2026: https://en.wikipedia.org/wiki/Kalai_(process)
+- "Forming", oldcopper.org: hollow ware made from flat sheet, handles fixed with rivets. Used for the riveted rings and handles. Page opened 25 December 2026: https://www.oldcopper.org/special_topics/forming.php
 - Looked at for the blows (nothing of it is used in the room): "Coppersmiths in Guangzhou 20210920", Wikimedia Commons, CC BY 2.5, https://commons.wikimedia.org/wiki/File:Coppersmiths_in_Guangzhou_20210920.jpg. Hammered pots: dents in rows round the axis, one colour flowing over all of them, only the shine differs.
 
 ## The works on the stands
@@ -20,6 +23,17 @@ From `sources.json` in the archive `copper-3.zip` of the release `metal-works-2`
 - eed91621, Axe blade, type Kaka (copper-3): Zentrales Fundarchiv der LWL-Archäologie für Westfalen, Münster. 3D model: LWL-Archaeologie, CC0 1.0. [Model](https://sketchfab.com/3d-models/eed91621eaa84cca8d639a53bb9ddd9a), [licence](https://creativecommons.org/publicdomain/zero/1.0/). Changes: lighter, turned. The label carries the page's size, 10.4 x 3.8 x 1.6 cm; the file is 4.1 cm wide and is not stretched. It needs a holder or lies on its broad side, never on its cutting edge.
 - defb702e, Mess tin (copper-7): Ignacy Łukasiewicz Regional Museum in Gorlice, MRG PTTK, KW nr 523. 3D model: Virtual Museums of Małopolska, CC BY 4.0. [Model](https://sketchfab.com/3d-models/defb702ea131448eb18d8434ad89ab83), [record](https://muzea.malopolska.pl/en/objects-list/4070), [licence](https://creativecommons.org/licenses/by/4.0/). Changes: lighter, size, turned. 12.5 cm high to the rim, 14.0 cm with the ears.
 - 75eaa126, Cauldron (copper-8): Museum of Tarnów Land, MT-E/2307. 3D model: Virtual Museums of Małopolska, CC0 1.0. [Model](https://sketchfab.com/3d-models/75eaa12637f341bea77e9a0697542b47), [record](https://muzea.malopolska.pl/en/objects-list/1442), [licence](https://creativecommons.org/publicdomain/zero/1.0/). Changes: lighter, size. 27 cm high to the rim, 33.9 cm with the ears; its bottom is rounded, so it needs a ring or three low supports.
+
+From `sources.json` in the archive `copper-5.zip` of the release `metal-works-2`:
+
+- dcd2f3f5, Vodka distillation set: the copper cauldron (kazan) with its lid and pipe (copper-10): Nicolae Brancea, 1997. Museum of Tarnów Land, MT-E/3446. 3D model: Virtual Museums of Małopolska, CC0 1.0. [Model](https://sketchfab.com/3d-models/dcd2f3f53bab48899cb0aaefefc9d9d5), [record](https://muzea.malopolska.pl/en/objects-list/1443), [licence](https://creativecommons.org/publicdomain/zero/1.0/). Changes: lighter, size. The label carries the page's size: kazan 34 cm high, 30 cm across.
+- 42514874, Snuff Bottle with European Figures (copper-11): Cleveland Museum of Art, 1991.126. Seventy-fifth anniversary gift of Mrs. Noah L. Butkin. 3D model: Cleveland Museum of Art, CC0 1.0. [Model](https://sketchfab.com/3d-models/4251487410334d168c7e1f6d8113c703), [record](https://clevelandart.org/art/1991.126), [licence](https://creativecommons.org/publicdomain/zero/1.0/). Changes: lighter, size.
+
+Copper-12 has no work yet.
+
+## The three great vessels
+
+Their label: "Made for this museum to show how a vessel is raised; not historical objects." Dish, bowl and pot, their sizes and ornament are ours. They do not copy a certain vessel, and no claim is made that vessels of this size were made so.
 
 ## The great vessel in the middle
 

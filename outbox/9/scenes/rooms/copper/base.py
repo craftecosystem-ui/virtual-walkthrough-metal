@@ -16,7 +16,7 @@ BACK = {DISH: 318.0, BOWL: 174.0, POT: 275.0}
 # works by stand: how far to the right of the vessel's middle, how far behind its mouth (the pot: behind its axis), height of the foot
 GROUPS = {
     DISH: {2: (.10, .02, 1.60), 3: (.50, -.04, 1.50), 12: (-.96, -.06, 1.56)},
-    BOWL: {8: (-.93, .20, 1.02), 10: (-.50, .42, 1.30), 9: (0, .34, .84), 7: (.52, .00, 1.12), 4: (1.10, .16, 1.50)},
+    BOWL: {8: (-.93, .20, 1.02), 10: (-.50, .33, 1.30), 9: (0, .34, .84), 7: (.52, .00, 1.12), 4: (1.10, .16, 1.50)},
     POT: {5: (-.42, -.74, 1.28), 6: (-.03, -.78, 1.10), 11: (.27, -.82, 1.36)},
 }
 # enlargements: how many times, and where
