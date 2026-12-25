@@ -73,6 +73,7 @@ shapes() {
   (cd "$TOOLS" && python3 lists_test.py | tail -1)
   python3 "$TOOLS/works.py"
   python3 "$TOOLS/baked.py" | tail -1
+  (cd "$TOOLS" && node --test --test-reporter=dot keys/tests/*.test.ts)
   if [[ -n ${WORKS_TOKEN:-} ]]; then
     local box r want=(); box=$(mktemp -d)
     for r in $ROOMS; do want+=(--pattern "$r.zip" --pattern "$r-[0-9]*.zip"); done

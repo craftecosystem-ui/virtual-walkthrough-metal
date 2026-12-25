@@ -43,13 +43,15 @@ def main(me, *notes, openings=None):
     names = set(str(v) for v in np.load(BELLS / "shapes" / me / "room.web")["names"])
     more = {"stands": {f"{me}-{k}": {"top": round(v, 3)} for k, v in info["tops"].items()}, "beams": beams(info["lights"]), "open": True}
     for w in info.get("works", []):
-        more["stands"].setdefault(f"{me}-{w['spot']}", {}).update({k: w[k] for k in ("pose", "shift") if k in w})
+        more["stands"].setdefault(f"{me}-{w['spot']}", {}).update({k: w[k] for k in ("scale", "pose", "shift") if k in w})
     if info.get("moves"):
         more["moves"] = info["moves"]
     if openings or info.get("openings"):
         more["openings"] = openings or info["openings"]
     if notes:
         more["known"] = list(notes)
+    if info.get("motion"):
+        (web.ROOMS / me / "motion.json").write_text(json.dumps(info["motion"], indent=1), encoding="utf-8")
     web.room(me, {k: v for k, v in table.items() if k in names}, caps, {"axis": c, "profile": prof}, lamps, **more)
     print("room.json", prof, len(lamps), "lamps", len(more["beams"]), "beams", len(more["stands"]), "stands", sorted(names - set(table)), "without pictures")
 
