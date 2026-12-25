@@ -328,10 +328,9 @@ def stands():
             turned(q, "holder", "felt", soft([(.074, 0), (.074, .134), (.066, .142), (0, .142)], .008), (x, y, z), 32)
             turned(q, "holder", "gold", [(.080, 0), (.082, .006), (.075, .012)], (x, y, z), 32)
             tops[1] = y + .018
-            for e in (1,):
-                g = H.az + .9 * e
-                o = np.array([C[0] + 1.6 * math.sin(g), 4.9, C[2] - 1.6 * math.cos(g)])
-                H.light("work", "SPOT", o, 105, (1, .90, .74), size=.03, to=(x, y + .16, z), wide=16, blend=.7)
+            for g, r, up, power in ((H.az + .9, 1.6, 4.9, 60), (H.az + PI - .17, 3.5, 3.2, 150), (H.az + PI + .17, 3.5, 3.2, 150)):
+                o = np.array([C[0] + r * math.sin(g), up, C[2] - r * math.cos(g)])
+                H.light("work", "SPOT", o, power, (1, .90, .74), size=.03, to=(x, y + .16, z), wide=16, blend=.7)
             continue
         small, large, lay, lay2 = placed[spot]
         LAID[spot] = lay
@@ -407,7 +406,7 @@ def main():
     H.shut()
     H.shut = lambda: None
     square()
-    spots = works(F, tops)
+    spots = works(F, tops, {1: -math.degrees(H.az) % 360})
     for b in bigs:
         w = next(v for v in spots if v["spot"] == b["spot"])
         one = collar.ONE if b["spot"] == 10 else None

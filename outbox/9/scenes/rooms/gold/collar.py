@@ -13,11 +13,12 @@ WORKS["gold"][7].update(width=.0655, height=.0329, depth=.0495)
 WIDE, TALL, LOW = .41, 1.14, 1.05
 SHELF = 1.34
 LARGE = {5: 13, 6: 3, 7: 3, 8: 4, 9: 5, 10: 12, 11: 6}
-LEAN = {2: 17, 5: 20, 8: 12, 9: 12, 10: 30}
+LEAN = {2: 17, 5: 20, 8: 12, 9: 12, 10: 12}
 LEAN_LARGE = {5: 12, 6: -25, 7: -25, 8: 12, 9: 12, 10: 12}
 LIFT = {10: .003}
 FORM = {4: (.70, 1.50, .52, .84)}
-LAMP = {9: .60, 5: 1.15, 4: 2.2, 3: 1.6}
+LAMP = {2: .50, 3: 2.6, 4: 1.7, 5: .90, 8: 3.0, 9: .36, 10: .95}
+SINK = {6: .00538, 7: .0015}
 THREE = [(.52, -.84, 2.50), (1.10, -.62, 2.46), (1.60, 0, 2.43), (1.65, .60, 2.41), (1.45, 1.35, 1.80), (.98, 1.95, .78), (.48, 2.23, .26), (0, 2.30, .16)]
 FOUR = [(.50, -1.14, 2.50), (1.07, -.96, 2.46), (1.92, -.45, 2.45), (2.46, .30, 2.43), (2.50, 1.0, 2.41), (2.18, 1.80, 1.80), (1.48, 2.50, .78), (.74, 2.85, .26), (0, 2.93, .16)]
 
@@ -119,14 +120,14 @@ def collar(b, spots):
     return hooks, [[round(float(v), 3) for v in p] for p in ring]
 
 
-def lying(size, lean):
+def lying(size, lean, sink=0):
     w, h, d = size
     a = math.radians(lean)
     pose = [[1, 0, 0], [0, math.cos(a), math.sin(a)], [0, -math.sin(a), math.cos(a)]]
-    return dict(pose=pose, shift=[0, d / 2 * abs(math.sin(a)), h / 2 * math.sin(a)]), (w, h * math.cos(a) + d * abs(math.sin(a)), d * math.cos(a) + h * abs(math.sin(a)))
+    return dict(pose=pose, shift=[0, d / 2 * abs(math.sin(a)) - sink, h / 2 * math.sin(a)]), (w, h * math.cos(a) + d * abs(math.sin(a)), d * math.cos(a) + h * abs(math.sin(a)))
 
 
-def easel(at, out, side, size, lean, thick, lip=.14, high=.55):
+def easel(at, out, side, size, lean, thick, lip=.14, high=.55, sink=0):
     w, h, d = size
     a = math.radians(lean)
     s, c = math.sin(a), math.cos(a)
@@ -134,9 +135,16 @@ def easel(at, out, side, size, lean, thick, lip=.14, high=.55):
     Q = [(d / 2 * c + m + thick, d * s + lip * h), (d / 2 * c + m + thick, thick), (-d / 2 * c + m - thick, thick * .6), (-d / 2 * c + m - thick - high * h * s, high * h * c)]
     if a < 0:
         f, b = d / 2 * c + m, -d / 2 * c + m
-        Q = [(f + thick - lip * h * s, lip * h * c + thick), (f + thick, 0), (b, -d * s - thick), (b - thick, 0)]
+        Q = [(f + thick - lip * h * s, lip * h * c + thick), (f + thick, 0), (b, -d * s - sink - thick), (b - thick, 0)]
     for e in (-1, 1):
         tube(q, "holder", "wire", np.array([at - out * z + UP * y + side * e * .27 * w for z, y in Q]), thick, 4, up=side)
+
+
+def screw(at, out, side, size, lean, k):
+    a = lying(size, lean)[0]
+    x, y, z = np.array(a["pose"]) @ np.array([0, .0305, -.0066]) * k + a["shift"]
+    b = z - .005 * k
+    tube(q, "holder", "wire", np.array([at - out * v + UP * u for v, u in ((b, 0), (b, y - .002 * k), (b + .0012 * k, y), (z, y))]), .0016 * k, 6, up=side)
 
 
 class Oval:
@@ -191,7 +199,7 @@ def pendant(n, w, hook, to):
     lay, box = lying(size, LEAN.get(n, 0))
     k = LARGE.get(n)
     big = np.array([ONE["width"], ONE["height"], ONE["depth"]] if n == 10 else size) * (k or 0)
-    lay2, big_box = lying(big, LEAN_LARGE.get(n, 0))
+    lay2, big_box = lying(big, LEAN_LARGE.get(n, 0), SINK.get(n, 0) * (k or 0))
     first = max(.045, box[2] + .024)
     deep = first + (big_box[2] + .02 if k else .02)
     front, back = -deep / 2, deep / 2
@@ -214,7 +222,9 @@ def pendant(n, w, hook, to):
     turned(q, "holder", "felt", [(r, -.004), (r - .008, 0), (0, 0)], c + UP * y, 18)
     small = c + out * (front + first / 2) + UP * (y + LIFT.get(n, 0))
     large = None
-    if n in (2, 5, 8, 9):
+    if n == 8:
+        screw(small, out, side, size, LEAN[n], 1)
+    if n in (2, 5, 9):
         easel(small, out, side, size, LEAN[n], max(.0009, .02 * size[1]))
     if n == 10:
         rail_of(small, out, side, size, LEAN[n])
@@ -238,8 +248,10 @@ def pendant(n, w, hook, to):
         print("enlargement", n, "clear of the work by", round(away - (f + .004) * foot.flat + .010, 4), "foot", round(f, 3), "x", round(f * foot.flat, 3), "cup", round(r, 3))
         if n == 11:
             cradle(large, out, side, k)
+        elif n == 8:
+            screw(large, out, side, big, LEAN_LARGE[n], k)
         else:
-            easel(large, out, side, big, LEAN_LARGE[n], .0045)
+            easel(large, out, side, big, LEAN_LARGE[n], .0045, sink=SINK.get(n, 0) * k)
     lean_out = deep + (.30 if n == 4 else .16)
     lamp = plane - out * lean_out + UP * (LOW + TALL - .02)
     tube(q, "shrine", "gold", np.array([top, top - out * lean_out * .55 + UP * .035, lamp + UP * .03]), .009, 5, up=side)

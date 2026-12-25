@@ -160,7 +160,7 @@ def rope(t):
     h = np.sqrt(np.maximum(1 - d ** 2, 0)) * .011
     a = noise(m, n, W / n, W, W / 12, 1.0, 4)
     fine = noise(m, n, W / n, W / 8, W / 90, .7, 6)
-    dirt = np.clip(smooth(.72, .98, d) * .9 + .22 * smooth(.2, 2, a), 0, .92)
+    dirt = np.clip(smooth(.72, .98, d) * .9 + .06 * smooth(.2, 2, a), 0, .92)
     save(ME, "rope", mix(GOLD * .95, OLD, dirt), .27 + .24 * dirt + .02 * fine, 1, slope(h + fine * .00005, W / n, True), (W, H), t)
 
 
@@ -203,7 +203,7 @@ def cloth(t):
     red = mix(V(.060, .0036, .0060), V(.125, .0070, .0105), np.clip(.45 + .22 * a + .10 * b + .10 * weave, 0, 1))
     red = red * (1 - .45 * fig)[..., None]
     fold = noise(n, n, px, W, W / 5, 1.6, 33) * .0042
-    save(ME, "velvet", (red * .52)[::2, ::2], (.90 - .12 * fig + .03 * b)[::2, ::2], 0, slope((fold + fig * .0006)[::2, ::2], px * 2, True), (W, W), t, f0=.012)
+    save(ME, "velvet", (red * .45)[::2, ::2], (.90 - .12 * fig + .03 * b)[::2, ::2], 0, slope((fold + fig * .0006)[::2, ::2], px * 2, True), (W, W), t, f0=.012)
     save(ME, "cloth", red, .74 - .24 * fig + .04 * b, 0, slope(fold + weave * .00010 + fig * .0006, px, True), (W, W), t)
 
 
