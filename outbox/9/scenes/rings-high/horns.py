@@ -182,7 +182,7 @@ def lamp(G, h, to, value=1.0, up=.17, out=.44):
     beam(R, e + d * .02, to, value * 4.2 * w ** 2, (1, .92, .80), (.04, .04), 25)
     s = np.cross([0, 1, 0], f)
     q = np.asarray(to) + f * .95 + s * 1.15 + [0, .55, 0]
-    beam(R, q, to, value * .30 * 4.2 * 1.6 ** 2, (1, .86, .70), (.12, .12), 24)  # the second lamp, more than 35 degrees to the side
+    beam(R, q, to, value * .13 * 4.2 * 1.6 ** 2, (1, .86, .70), (.12, .12), 24)  # the second lamp, more than 35 degrees to the side
 
 
 def foot(G, r=.30):

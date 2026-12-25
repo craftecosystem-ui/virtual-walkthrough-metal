@@ -173,7 +173,7 @@ def waves(me, table):
     c, r, m, _ = coat(t, "gold", h, (.45, 1.0), (.18, .36, .5), high=smooth(.003, .006, h), seed=7)
     near = smooth(.012, 0, np.minimum(d, dots))
     g, r2, m2, _ = coat(t, "dusk", h, (.30, .85), (.26, .42, .55), cave=.75 * near, high=smooth(.10, 0, ridge) * .5, seed=8)
-    save(me, "v-wave", t, c * on[..., None] + g * (1 - on)[..., None], r * on + r2 * (1 - on), m * on + m2 * (1 - on), h, table)
+    save(me, "v-wave", t, c * .42 * on[..., None] + g * (1 - on)[..., None], r * on + r2 * (1 - on), m * on + m2 * (1 - on), h, table)
 
 
 def bossed(me, name, table, look="bronze", stud="gold", p=.30, seed=9):
@@ -363,17 +363,17 @@ def garland(me, name, table, wide=.16, high=.08):
     dots, _ = t.beat(.0026, 0, .00020)
     line = gaussian_filter(t.beat(.03, 1, .00010)[0], .0035 / t.px, mode="wrap")
     h = -.0009 * on + ground * (dots - .00022) + line + .0002 * leaves_
-    base, dark = V(.89, .74, .43), V(.22, .115, .045)  # hollows are warm: the engine has no light from metal to metal
+    base, dark = V(.64, .48, .24), V(.16, .080, .032)  # hollows are warm: the engine has no light from metal to metal
     c = np.broadcast_to(base, (t.H, t.W, 3)) * (1 - .30 * ground)[..., None]
     save(me, name, t, mix(c, dark, on * .95), .22 + .33 * on + .20 * ground, 1 - .5 * on, h.astype(np.float32), table)
 
 
 def voice(q):
     me = "voice"
-    spun(me, "v-horn", q, (.89, .74, .43), .27, seed=51, blow=.028, deep=.00022)
-    spun(me, "v-bell", q, (.70, .43, .27), .30, seed=52, blow=.026, deep=.00024)
-    spun(me, "v-tube", q, (.70, .43, .27), .28, wide=.16, seed=53, blow=.020, deep=.00016, scars=70, along=True, rings=.6)
-    even(me, "v-pale", q, (.83, .74, .54), .24)
+    spun(me, "v-horn", q, (.60, .45, .22), .29, seed=51, blow=.028, deep=.00022)
+    spun(me, "v-bell", q, (.50, .28, .165), .30, seed=52, blow=.026, deep=.00024)
+    spun(me, "v-tube", q, (.50, .28, .165), .28, wide=.16, seed=53, blow=.020, deep=.00016, scars=70, along=True, rings=.6)
+    spun(me, "v-pale", q, (.62, .54, .37), .29, seed=54, blow=.027, deep=.00022)  # horns stay deeper than the works they hold
     leaf(me, "v-leaf", q)
     even(me, "v-throat", q, (.80, .56, .30), .30)
     even(me, "v-felt", q, (.022, .018, .017), .9, 0)
@@ -395,7 +395,7 @@ def voice(q):
     plates(me, "v-floor", q)
     drawn(me, "v-pipe", q)
     flat(me, "v-dark", q, (.007, .006, .006), .72, 1)  # as a metal it has no pale sheen at a flat angle
-    flat(me, "v-deep", q, (.050, .026, .013), .62, 0)  # the throat: dark, but warm
+    flat(me, "v-deep", q, (.018, .009, .005), .70, 0)  # the throat: dark, but warm
     flat(me, "v-lit", q, (1.0, .78, .42), .30, 1, (.9, .55, .22))
     flat(me, "v-trough", q, (.9, .7, .5), .5, 0, (2.4, 1.3, .55))
     flat(me, "v-cool", q, (.5, .6, .8), .3, 0, (.75, 1.25, 2.3))

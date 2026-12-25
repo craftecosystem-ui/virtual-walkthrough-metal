@@ -95,33 +95,34 @@ def inside_wall(R):
         R.swept("v-bronze", path, np.repeat(t[None], 4, 0), soften([(-.11, -.02), (-.11, .045, .012), (-.055, .055, .01), (-.045, .10, .02), (0, .125, .03), (.045, .10, .02), (.055, .055, .01), (.11, .045, .012), (.11, -.02)], .02)[::-1], up=IN_N(c), dens=.7)
 
 
-def beaten(R, p, n, k, face, blow=.33, deep=.011):
-    """The face of the gong with its broad dents in true shape: rings of shallow bowls about the boss. The skin adds the smaller blows."""
+def beaten(R, p, n, k, face, blow=.40, deep=.013):
+    """The face of the gong with its broad dents in true shape: rings of soft bowls about the boss. The skin adds the smaller blows."""
     q = np.asarray(face, float)[::-1]
     rng = np.random.default_rng(23)
     c = []
-    for i, r in enumerate(np.arange(.72, k * .95, blow * .86)):
+    for i, r in enumerate(np.arange(.80, k * .95, blow * .84)):
         m = round(TAU * r / blow)
-        g = (np.arange(m) + .5 * (i % 2) + rng.uniform(-.10, .10, m)) * TAU / m
-        c.append(np.stack([np.sin(g), np.cos(g)], 1) * r)
+        g = (np.arange(m) + .5 * (i % 2) + rng.uniform(-.08, .08, m)) * TAU / m
+        c.append(np.concatenate([np.stack([np.sin(g), np.cos(g)], 1) * r, rng.uniform(.75, 1.25, m)[:, None]], 1))
     c = np.concatenate(c)
 
     def high(x, y):
         r = np.hypot(x, y)
-        d = np.sort(np.hypot(x[..., None] - c[:, 0], y[..., None] - c[:, 1]), -1)[..., 0]
-        return np.interp(r, q[:, 0], q[:, 1]) + deep * (np.minimum(d / (blow * .55), 1.15) ** 2 - .5) * smooth(k * .26, k * .33, r) * smooth(k * .955, k * .90, r)
+        d = ((x[..., None] - c[:, 0]) ** 2 + (y[..., None] - c[:, 1]) ** 2) / (blow * .34) ** 2
+        return np.interp(r, q[:, 0], q[:, 1]) - deep * ((np.exp(-d) * c[:, 2]).sum(-1) - .35) * smooth(k * .26, k * .36, r) * smooth(k * .955, k * .88, r)
 
     t = unit(np.cross([0, 1, 0], n))
     u = np.array([0, 1, 0]) - n * n[1]
-    r = np.r_[q[q[:, 0] < .62, 0], np.arange(.66, k * .94, .112), k * .95, k * .965]
-    g = np.linspace(0, TAU, 101)
-    x, y = r[:, None] * np.sin(g), r[:, None] * np.cos(g)
-    e = .004
-    dx, dy = (high(x + e, y) - high(x - e, y)) / 2 / e, (high(x, y + e) - high(x, y - e)) / 2 / e
     b = np.cross(u, n)  # the same turn as R.turned: up first, then across
-    P = p + x[..., None] * b + y[..., None] * u + high(x, y)[..., None] * n
-    N = n - dx[..., None] * b - dy[..., None] * u
-    R.add("v-disc", P, N, np.stack([x, y], -1), look=n, dens=1.6)
+    seam = k * .33  # under a polished ring, so that the plain boss needs fewer corners than the dents
+    for r, m in ((np.r_[q[q[:, 0] < .70, 0], seam], 57), (np.r_[seam, np.arange(seam + .10, k * .94, .108), k * .95, k * .965], 129)):
+        g = np.linspace(0, TAU, m)
+        x, y = r[:, None] * np.sin(g), r[:, None] * np.cos(g)
+        e = .004
+        dx, dy = (high(x + e, y) - high(x - e, y)) / 2 / e, (high(x, y + e) - high(x, y - e)) / 2 / e
+        P = p + x[..., None] * b + y[..., None] * u + high(x, y)[..., None] * n
+        N = n - dx[..., None] * b - dy[..., None] * u
+        R.add("v-disc", P, N, np.stack([x, y], -1), look=n, dens=1.6)
 
 
 def gong(R, c):
@@ -305,7 +306,7 @@ SHEAVES = {"east": [
     (108, "outer", -22, False, [(H.crook, (.0, 1.46, .36, 0, 3), WIDE, 17), (H.straight, (-1.24, 1.52, .0, -22, 4), LONG, 15), (H.crook, (1.04, 1.44, .30, 20, 0), FLAT, 14), (H.bearer, (2.30, 3.04, .30), BEAR, 16)]),
     (139, "inner", 60, False, [(H.crook, (.0, 1.46, .34, 2, 3), WIDE, 19), (H.crook, (-1.16, 1.44, .30, -24, 0), FLAT, 18), (H.ram, (1.20, 1.66, .10, 38, 34), RAM, 20), (H.bearer, (2.30, 3.04, .30), BEAR, 22)]),
 ]}
-SEAT = {("east", 3): dict(turn=-38)}  # the inscription of the Roman bell to the front
+SEAT = {("east", 3): dict(turn=-62)}  # the inscription of the Roman bell to the front
 # How strong the lamps of a work are: 1 suits dark bronze, a pale one needs less.
 LIGHT = {("east", 3): .30, ("east", 12): .38, ("east", 7): .8}
 # SEAT: stand: turn in degrees, or more that the measured file asks for
@@ -388,7 +389,7 @@ def hung(R, G, h, side, no, low=1.46):
         R.tube(G.bright, np.stack(way), .005, 5, dens=.2)
     put(R, side, no, top - [0, k + high, 0], G.n)
     q = top - [0, k + high * .5, 0]
-    beam(R, q + G.n * 1.5 + [0, 1.5, 0], q, 17 * LIGHT.get((side, no), 1), (1, .92, .80), (.05, .05), 40 if max(high, wide) > .4 else 20)
+    beam(R, q + G.n * .95 + [0, 1.75, 0], q, 17 * LIGHT.get((side, no), 1), (1, .92, .80), (.05, .05), 40 if max(high, wide) > .4 else 20)
     beam(R, q + G.n * 1.0 + np.cross([0, 1, 0], G.n) * 1.3 + [0, .4, 0], q, 5 * LIGHT.get((side, no), 1), (1, .86, .70), (.12, .12), 40 if max(high, wide) > .4 else 20)  # the second lamp from the side
     return q
 
