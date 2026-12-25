@@ -1,0 +1,41 @@
+{
+ "world": 0.0,
+ "panes": 14,
+ "flame": 1500,
+ "lantern": 0,
+ "exposure": 0.55,
+ "bare": true,
+ "shapes": "shapes/steps",
+ "only": [],
+ "without": [
+  "abowl",
+  "bbowl",
+  "cbowl"
+ ],
+ "paneSeen": [
+  0.55,
+  0.72,
+  1.0
+ ],
+ "shots": [
+  {
+   "name": "s3-mid",
+   "eye": [
+    24.8,
+    -2.7,
+    0.0
+   ],
+   "at": [
+    21.5,
+    -1.2,
+    9.6
+   ],
+   "fov": 56,
+   "size": [
+    1920,
+    1080
+   ],
+   "samples": 300
+  }
+ ]
+}

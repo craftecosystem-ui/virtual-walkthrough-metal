@@ -1,0 +1,21 @@
+{
+ "bell": "bronze",
+ "web": true,
+ "shots": [
+  {
+   "name": "bronze-hero",
+   "size": [
+    1280,
+    720
+   ],
+   "samples": 96,
+   "from": [
+    92.5,
+    9.35
+   ],
+   "az": 273,
+   "pitch": 21.5,
+   "fov": 104
+  }
+ ]
+}

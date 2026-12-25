@@ -1,0 +1,46 @@
+{
+ "room": "house-up-east",
+ "exposure": 1.0,
+ "noise": 0.02,
+ "clamp": 6,
+ "shots": [
+  {
+   "name": "house-up-east-mid",
+   "eye": [
+    23.9,
+    13.62,
+    -0.0
+   ],
+   "at": [
+    23.9,
+    13.41,
+    3.0
+   ],
+   "fov": 75,
+   "samples": 96,
+   "size": [
+    1280,
+    720
+   ]
+  },
+  {
+   "name": "house-up-east-down",
+   "eye": [
+    24.05,
+    13.62,
+    -0.0
+   ],
+   "at": [
+    24.05,
+    12.96,
+    -3.0
+   ],
+   "fov": 75,
+   "samples": 96,
+   "size": [
+    1280,
+    720
+   ]
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "room": "field-up-west",
+ "exposure": 1.0,
+ "noise": 0.02,
+ "clamp": 6,
+ "captures": [
+  {
+   "room": "field-up-west",
+   "file": "cap-1.npy",
+   "at": [
+    -28.05,
+    26.92,
+    0.0
+   ],
+   "wide": 2048,
+   "samples": 128
+  }
+ ]
+}

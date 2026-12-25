@@ -1,0 +1,13 @@
+{
+ "room": "mouth-up-east",
+ "exposure": 1.0,
+ "noise": 0.02,
+ "clamp": 6,
+ "bake": [
+  {
+   "room": "mouth-up-east",
+   "size": 2048,
+   "samples": 256
+  }
+ ]
+}

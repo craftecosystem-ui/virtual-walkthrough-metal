@@ -1,0 +1,1 @@
+{"world": 4.0, "panes": 18, "flame": 1500, "lantern": 5200, "noise": 0.04, "exposure": 0.35, "shots": [{"name": "s4p-hall", "eye": [0, 1.62, 6.9], "at": [0, 2.15, 0], "fov": 47, "samples": 128, "size": [1280, 720]}, {"name": "s4p-sand", "eye": [3.4, 1.62, 5.9], "at": [-1.0, 0.8, 0.5], "fov": 50, "samples": 128, "size": [1280, 720]}], "lookName": "AgX - Punchy"}

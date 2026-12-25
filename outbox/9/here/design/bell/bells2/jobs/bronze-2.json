@@ -1,0 +1,84 @@
+{
+ "bell": "bronze",
+ "web": true,
+ "shots": [
+  {
+   "name": "bronze-lion",
+   "size": [
+    1280,
+    720
+   ],
+   "samples": 96,
+   "from": [
+    111,
+    8.2
+   ],
+   "high": 1.6,
+   "az": 279,
+   "pitch": -3,
+   "fov": 46
+  },
+  {
+   "name": "bronze-buddha",
+   "size": [
+    1280,
+    720
+   ],
+   "samples": 96,
+   "from": [
+    85,
+    3.4
+   ],
+   "high": 1.62,
+   "az": 265,
+   "pitch": 4,
+   "fov": 62
+  },
+  {
+   "name": "bronze-crown",
+   "size": [
+    1280,
+    720
+   ],
+   "samples": 96,
+   "from": [
+    90,
+    4.0
+   ],
+   "az": 270,
+   "pitch": 78,
+   "fov": 90
+  },
+  {
+   "name": "bronze-back",
+   "size": [
+    1280,
+    720
+   ],
+   "samples": 96,
+   "from": [
+    280,
+    8.6
+   ],
+   "az": 100,
+   "pitch": 14,
+   "fov": 100
+  },
+  {
+   "name": "bronze-wall",
+   "size": [
+    1280,
+    720
+   ],
+   "samples": 96,
+   "from": [
+    280,
+    5.0
+   ],
+   "az": 290,
+   "pitch": 20,
+   "fov": 50,
+   "high": 1.62
+  }
+ ]
+}

@@ -1,0 +1,134 @@
+{
+ "bell": "lamp",
+ "web": true,
+ "shots": [
+  {
+   "name": "gate-north",
+   "pitch": 0,
+   "size": [
+    1280,
+    720
+   ],
+   "samples": 128,
+   "from": [
+    0,
+    11.6
+   ],
+   "az": 0,
+   "fov": 80,
+   "high": 57.62
+  },
+  {
+   "name": "door-ne",
+   "pitch": 0,
+   "size": [
+    1280,
+    720
+   ],
+   "samples": 128,
+   "from": [
+    7,
+    17
+   ],
+   "az": 104,
+   "fov": 75,
+   "high": 57.62
+  },
+  {
+   "name": "tree-east",
+   "pitch": 0,
+   "size": [
+    1280,
+    720
+   ],
+   "samples": 128,
+   "from": [
+    80,
+    14.6
+   ],
+   "az": 104,
+   "fov": 78,
+   "high": 57.62
+  },
+  {
+   "name": "niche-east",
+   "pitch": 0,
+   "size": [
+    1280,
+    720
+   ],
+   "samples": 128,
+   "from": [
+    62.1,
+    17.2
+   ],
+   "az": 242,
+   "fov": 60,
+   "high": 57.62
+  },
+  {
+   "name": "bell-32",
+   "pitch": 0,
+   "size": [
+    1280,
+    720
+   ],
+   "samples": 128,
+   "from": [
+    103,
+    16.8
+   ],
+   "az": 100,
+   "fov": 60,
+   "high": 57.62
+  },
+  {
+   "name": "keeper",
+   "pitch": -12,
+   "size": [
+    1280,
+    720
+   ],
+   "samples": 128,
+   "from": [
+    150,
+    17.6
+   ],
+   "az": 176,
+   "fov": 70,
+   "high": 57.62
+  },
+  {
+   "name": "wall-west",
+   "pitch": 0,
+   "size": [
+    1280,
+    720
+   ],
+   "samples": 128,
+   "from": [
+    252,
+    15
+   ],
+   "az": 258,
+   "fov": 78,
+   "high": 57.62
+  },
+  {
+   "name": "up",
+   "pitch": 28,
+   "size": [
+    1280,
+    720
+   ],
+   "samples": 128,
+   "from": [
+    57,
+    18.6
+   ],
+   "az": 200,
+   "fov": 85,
+   "high": 57.62
+  }
+ ]
+}

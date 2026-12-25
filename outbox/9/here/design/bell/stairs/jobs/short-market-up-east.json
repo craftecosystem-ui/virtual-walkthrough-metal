@@ -1,0 +1,46 @@
+{
+ "room": "market-up-east",
+ "exposure": 1.0,
+ "noise": 0.02,
+ "clamp": 6,
+ "shots": [
+  {
+   "name": "market-up-east-mid",
+   "eye": [
+    27.9,
+    19.72,
+    -0.0
+   ],
+   "at": [
+    27.9,
+    19.51,
+    3.0
+   ],
+   "fov": 75,
+   "samples": 96,
+   "size": [
+    1280,
+    720
+   ]
+  },
+  {
+   "name": "market-up-east-down",
+   "eye": [
+    28.05,
+    19.72,
+    -0.0
+   ],
+   "at": [
+    28.05,
+    19.06,
+    -3.0
+   ],
+   "fov": 75,
+   "samples": 96,
+   "size": [
+    1280,
+    720
+   ]
+  }
+ ]
+}

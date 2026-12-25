@@ -1,0 +1,10 @@
+{
+  "play-tune": { "name": "Tune the Bell", "line": "Take metal away until five tones agree" },
+  "play-pour": { "name": "Pour", "line": "Let the metal in, and let the air out" },
+  "play-raise": { "name": "Raise a Bowl", "line": "One sheet, a hammer, and a fire to make it soft again" },
+  "play-chase": { "name": "Chase from the Back", "line": "What you press in stands out on the other side" },
+  "play-thread": { "name": "Lay the Thread", "line": "Where wax was, metal will be" },
+  "play-silver": { "name": "Let in the Silver", "line": "Grey in grey, until the earth turns the ground black" },
+  "play-wire": { "name": "Draw the Wire", "line": "A hand's length of silver, drawn until it goes round the Fire" },
+  "play-steel": { "name": "Colour the Steel", "line": "Every colour from a flame, and no paint" }
+}

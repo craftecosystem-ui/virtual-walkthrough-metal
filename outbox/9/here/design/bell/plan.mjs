@@ -1,0 +1,201 @@
+import fs from 'node:fs'
+import { arc, at, circle, rad, sector, strip } from './lib/plan-lib.mjs'
+
+const O = [0, 0], steps = (a, b, n) => [...Array(n + 1)].map((_, i) => a + ((b - a) * i) / n)
+const smooth = (t) => { const x = Math.max(0, Math.min(1, t)); return x * x * (3 - 2 * x) }
+export const through = (pts) => (y) => {
+  const n = pts.length
+  if (y <= pts[0][0]) return pts[0][1]
+  if (y >= pts[n - 1][0]) return pts[n - 1][1]
+  const h = [], d = [], m = []
+  for (let i = 0; i < n - 1; i++) { h.push(pts[i + 1][0] - pts[i][0]); d.push((pts[i + 1][1] - pts[i][1]) / h[i]) }
+  m.push(d[0])
+  for (let i = 1; i < n - 1; i++) m.push(d[i - 1] * d[i] <= 0 ? 0 : (3 * (h[i - 1] + h[i])) / ((2 * h[i] + h[i - 1]) / d[i - 1] + (h[i] + 2 * h[i - 1]) / d[i]))
+  m.push(d[n - 2])
+  const i = pts.findIndex((p, k) => k < n - 1 && y <= pts[k + 1][0]), t = (y - pts[i][0]) / h[i], a = t * t, b = a * t
+  return (2 * b - 3 * a + 1) * pts[i][1] + (b - 2 * a + t) * h[i] * m[i] + (3 * a - 2 * b) * pts[i + 1][1] + (b - a) * h[i] * m[i + 1]
+}
+
+export const EYE = 1.62
+export const POST = { r: 1.5, from: -9, head: 64.82 }
+export const SHAFT = { r: 10.5, wall: 0.6 }
+export const GONG = { gate: 2.4, hole: 1.6, table: 4.4, walkFrom: 4.55, walkTo: 9.6, edge: 10.15, tableHigh: 1.05, rim: 1.3, dock: 64.82 - 1.08 }
+export const LIP = { y: 15.4, from: 59.6, to: 64.8 }
+export const SHELL = 0.8
+export const PROFILE = [[13.2, 60], [14.6, 60.6], [16.6, 58.8], [20, 54], [25, 47.6], [31, 41.6], [38, 37], [46, 34], [52, 32.4], [57, 31], [60.5, 29.5], [63.2, 27.6], [65.4, 24.4], [67.2, 20.8], [68.6, 18], [69.6, 16.8]]
+export const outside = through(PROFILE), within = (y) => outside(y) - SHELL
+export const FLOORS = { fire: -9, mouth: 0, house: 8.6, market: 15.4, field: 20.8, voice: 29.8, body: 40.4, sky: 46.4, lamp: 56, crown: 64.82 }
+export const ORDER = Object.keys(FLOORS)
+export const LAY = {
+  fire: { edge: 21.9, ramp: 23.9 }, mouth: { edge: 21.5, ramp: 23.9 }, house: { edge: 21.9, ramp: 23.9 }, market: { edge: 21.9, ramp: 23.9 }, field: { edge: 25.6, ramp: 27.9 },
+  voice: { edge: 25.9, ramp: 28.2 }, body: { edge: 25.2, ramp: 28 }, sky: { edge: 23.5, ramp: 27.3 }, lamp: { edge: 22.6, ramp: 25.4 }, crown: { edge: 12.35, ramp: 14.8 },
+}
+export const WIDE = 2.8
+export const leg = (from, side) => {
+  const i = ORDER.indexOf(from), to = ORDER[i + 1], a0 = side === 'west' ? 180 : 0, y0 = FLOORS[from], y1 = FLOORS[to], r0 = LAY[from].ramp, r1 = LAY[to].ramp
+  const last = to === 'crown'
+  return (t) => ({ az: a0 + 180 * t, y: y0 + (y1 - y0) * Math.max(0, Math.min(1, (t - 1 / 30) / (28 / 30))), r: r0 + (r1 - r0) * (last ? smooth((t - 0.42) / 0.56) : from === 'market' ? smooth(t / 0.42) : smooth(t)) })
+}
+export const RINGS = [
+  { id: 'house', name: 'House', east: 'The Table', west: 'The House', note: 'Sa', shape: 'scalloped crescent', high: 5.9 },
+  { id: 'market', name: 'Market', east: 'The Counter', west: 'The Scales', note: 'Re', shape: 'street of booths', high: 4.5 },
+  { id: 'field', name: 'Field', east: 'The Blade', west: 'The Shield', note: 'Ga', shape: 'star ring', high: 8.1 },
+  { id: 'voice', name: 'Voice', east: 'The Struck', west: 'The Blown', note: 'Ma', shape: 'waving ring', high: 9.6 },
+  { id: 'body', name: 'Body', east: 'The Necklace', west: 'The Mirror', note: 'Pa', shape: 'string of beads', high: 4.9 },
+  { id: 'sky', name: 'Sky', east: 'The Heavens', west: 'The Hours', note: 'Dha', shape: 'tapering crescent', high: 8.6 },
+  { id: 'lamp', name: 'Lamp', east: 'The Lamps', west: 'The Images', note: 'Ni', shape: 'ring of niches', high: 7.6 },
+]
+export const BELL = { round: 38.2, r: 11.7, floor: 12.4, lip: 2.2 }
+const petals = (n, r, deep, p = 1) => steps(0, 360, 180).slice(0, -1).map((a) => { const c = Math.abs(Math.sin(rad((a * n) / 2))) ** p; return [r * (1 - deep + deep * c), a] })
+const box = (hx, hz, k) => steps(0, 360, 120).slice(0, -1).map((a) => { const s = Math.sin(rad(a)), c = Math.cos(rad(a)), q = (Math.abs(s / hx) ** k + Math.abs(c / hz) ** k) ** (-1 / k); return [q, a] })
+const almond = (hx, hz) => { const R = (hx * hx + hz * hz) / (2 * hz), d = R - hz; return steps(0, 360, 120).slice(0, -1).map((a) => { const s = Math.sin(rad(a)), c = Math.abs(Math.cos(rad(a))); return [-c * d + Math.sqrt(c * c * d * d + R * R - d * d), a] }) }
+const facet = (n, r) => steps(0, 360, n * 12).slice(0, -1).map((a) => { const w = 360 / n, q = ((a % w) + w) % w - w / 2; return [(r * Math.cos(rad(w / 2))) / Math.cos(rad(q)), a] })
+export const BELLS = [
+  { id: 'copper', name: 'The Copper Bell', craft: 'raised with the hammer from one sheet', az: 202.5, note: 'Sa', shape: 'round pot', out: petals(1, 1, 0), high: 14.6 },
+  { id: 'bronze', name: 'The Bronze Bell', craft: 'cast in bell metal, almond in plan, so that it has two notes', az: 247.5, note: 'Re', shape: 'almond', out: almond(1, 0.78), high: 15.4 },
+  { id: 'brass', name: 'The Brass Bell', craft: 'cast, turned and polished to a mirror', az: 292.5, note: 'Ga', shape: 'twelve-petalled flower', out: petals(12, 1, 0.09, 0.8), high: 14.2 },
+  { id: 'thread', name: 'The Thread Bell', craft: 'Dhokra: wax threads laid over a clay core, then cast', az: 337.5, note: 'Ma', shape: 'incurved crown of claws', out: petals(8, 1, 0.13, 0.55), high: 13.8 },
+  { id: 'iron', name: 'The Iron Bell', craft: 'forged sheet, folded and riveted', az: 22.5, note: 'Pa', shape: 'rounded square', out: box(0.86, 0.86, 5), high: 13.4 },
+  { id: 'bidri', name: 'The Bidri Bell', craft: 'zinc alloy, blackened, with silver let in', az: 67.5, note: 'Dha', shape: 'octagon', out: facet(8, 1), high: 14 },
+  { id: 'silver', name: 'The Silver Bell', craft: 'chased from both sides', az: 112.5, note: 'Ni', shape: 'crotal with four slits', out: petals(4, 1, 0.16, 0.35), high: 13.6 },
+  { id: 'gold', name: 'The Gold Bell', craft: 'granulation and hanging drops', az: 157.5, note: 'Sa', shape: 'ear-bell with a fringe', out: petals(24, 1, 0.05, 1), high: 14.8 },
+].map((b) => { const c = at(O, BELL.round, b.az), form = (r) => b.out.map(([k, a]) => at(c, k * r, a + b.az)); return { ...b, c, wall: form(BELL.r), floor: form(BELL.floor) } })
+
+export const SHEET = { fire: [-160, -165], mouth: [0, 0], lip: [175, -20], house: [-160, -95], market: [-160, -25], field: [-160, 45], voice: [-160, 115], body: [-240, -95], sky: [-240, -25], lamp: [-240, 45], crown: [-240, 115] }
+const voids = [], doors = [], links = [], stands = [], solids = [], routes = {}
+const put = (level, v) => { voids.push({ level, floor: v.floorAt ?? FLOORS[level] ?? LIP.y, ...v, flat: v.poly }); return v }
+const door = (level, a, b, p, q, w = 2.6) => doors.push({ level, a, b, p, q, w })
+const ringed = (inner, outer, a0, a1, step = 1) => { const n = Math.ceil((a1 - a0) / step); return [...steps(a0, a1, n).map((a) => at(O, outer(a), a)), ...steps(a1, a0, n).map((a) => at(O, inner(a), a))] }
+const tooth = (x) => 1 - Math.abs((((x % 1) + 1) % 1) * 2 - 1)
+
+const LOBBY = 11, WALLED = 0.62
+const gapAt = (r) => ((WALLED / r) * 180) / Math.PI
+const FORM = {
+  house: { inner: () => 11.3, outer: (a) => { const t = ((a - 13.4) / 153.2) * 7, u = t - Math.floor(Math.min(6.999, t)) - 0.5; return 18.7 + 3.1 * Math.sqrt(Math.max(0, 1 - (u / 0.5) ** 2)) } },
+  market: { inner: () => 11.9, outer: (a) => { const t = ((a - 13.4) / 153.2) * 13; return Math.floor(t) % 2 === 0 ? 21.8 : 18.9 }, step: 0.5 },
+  field: { inner: (a) => 11.4 + 2.6 * tooth(((a - 13.4) / 153.2) * 8), outer: (a) => 19.6 + 5.8 * tooth(((a - 13.4) / 153.2) * 8), step: 0.5 },
+  voice: { inner: (a) => 14.3 - 2.3 * Math.sin(rad((a - 13.4) * (900 / 153.2))), outer: (a) => 23.2 - 2.3 * Math.sin(rad((a - 13.4) * (900 / 153.2))) },
+  sky: { inner: () => 11.3, outer: (a) => { const s = 2.5, R = 21, c = -Math.cos(rad(a)); return s * c + Math.sqrt(R * R - s * s * (1 - c * c)) } },
+  lamp: { inner: (a) => { const t = ((a - 13.4) / 153.2) * 11, u = Math.abs(t - Math.floor(Math.min(10.999, t)) - 0.5); return u < 0.33 ? 11.3 : 12.5 }, outer: () => 21.6, step: 0.5 },
+}
+const BEADS = { d: 18.6, r: [3.4, 3.75, 3.6, 4.35, 3.6, 3.75, 3.4], az: [24, 45, 67, 90, 113, 135, 156] }
+const bead = (a, side) => { let o = -Infinity, i = Infinity; BEADS.az.forEach((z, k) => { const q = rad(a - z), s = BEADS.d * Math.sin(q), R = BEADS.r[k]; if (Math.abs(s) >= R || Math.abs(a - z) > 60) return; const w = Math.sqrt(R * R - s * s), m = BEADS.d * Math.cos(q); o = Math.max(o, m + w); i = Math.min(i, m - w) }); if (o < i) { o = BEADS.d + 1; i = BEADS.d - 1 } const neck = 1.05; return side ? Math.max(o, BEADS.d + neck) : Math.min(i, BEADS.d - neck) }
+FORM.body = { inner: (a) => bead(a, 0), outer: (a) => bead(a, 1), step: 0.5 }
+
+const landing = (level, side) => { const z = side === 'south' ? 180 : 0, r = LAY[level].ramp; return sector(O, r - WIDE / 2, r + WIDE / 2, z - 5.4, z + 5.4) }
+export const TURN = 0.43
+const way = (level, side, t0 = 0.0375, t1 = 0.9625) => { const g = leg(level, side), q = steps(t0, t1, 90).map(g); return [...q.map((p) => at(O, p.r + WIDE / 2, p.az)), ...q.reverse().map((p) => at(O, p.r - WIDE / 2, p.az))] }
+const up = { west: 'The Treasury', east: 'The Drawers' }
+for (const id of ORDER) {
+  for (const side of ['north', 'south']) if (id !== 'crown') put(id, { id: `${id}-${side}`, name: 'The Treasury', shape: 'landing', kind: 'room', way: true, h: 3.2, poly: landing(id, side) })
+  if (id === 'crown') continue
+  for (const side of ['west', 'east']) {
+    const g = leg(id, side), next = ORDER[ORDER.indexOf(id) + 1], a = `${id}-${side === 'west' ? 'south' : 'north'}`, b = `${next}-${side === 'west' ? 'north' : 'south'}`, me = `${id}-up-${side}`
+    const last = next === 'crown'
+    put(id, { id: me, name: last ? 'The Last Steps' : up[side], shape: last ? 'steps drawing in' : 'rising curve', kind: 'room', way: true, h: 3.2, poly: way(id, side, 0.0375, last ? TURN : 0.9625), ramp: { from: id, to: next, side } })
+    if (last) { put('crown', { id: `${me}-high`, name: 'The Last Steps', shape: 'steps drawing in', way: true, h: 3, poly: way(id, side, TURN, 0.935), ramp: { from: id, to: next, side } }); links.push([me, `${me}-high`]); door('crown', `${me}-high`, b, at(O, g(0.925).r, (side === 'west' ? 180 : 0) + 180 * 0.925), at(O, g(0.985).r, (side === 'west' ? 180 : 0) + 180 * 0.985), WIDE - 0.4) }
+    const z = side === 'west' ? 180 : 0
+    door(id, a, me, at(O, g(0).r, z + 5), at(O, g(0.04).r, z + 7.4), WIDE - 0.2)
+    if (!last) links.push([me, b])
+  }
+}
+const ring = (id) => {
+  const L = LAY[id], F = FORM[id], info = RINGS.find((q) => q.id === id), i0 = 11.3
+  for (const [side, z] of [['north', 0], ['south', 180]]) {
+    const me = `${id}-hall-${side}`
+    put(id, { id: me, name: info.east, shape: 'wedge', h: info.high, poly: sector(O, i0, L.edge, z - LOBBY, z + LOBBY) })
+    door(id, me, `${id}-${side}`, at(O, L.edge - 0.5, z), at(O, L.ramp - WIDE / 2 + 0.4, z), 3)
+    links.push([me, 'gong'])
+  }
+  for (const [side, s, name] of [['east', 1, info.east], ['west', -1, info.west]]) {
+    const q = ringed(F.inner, F.outer, 13.4, 166.6, F.step ?? 1), poly = s > 0 ? q : q.map(([x, z]) => [-x, z]), me = `${id}-${side}`
+    put(id, { id: me, name, shape: info.shape, h: info.high, poly })
+    const mid = (F.inner(13.6) + F.outer(13.6)) / 2, m2 = (F.inner(166.4) + F.outer(166.4)) / 2, flip = ([x, z]) => (s > 0 ? [x, z] : [-x, z])
+    door(id, `${id}-hall-north`, me, flip(at(O, mid, 9.5)), flip(at(O, mid, 14.6)), id === 'body' ? 2 : 3)
+    door(id, `${id}-hall-south`, me, flip(at(O, m2, 170.5)), flip(at(O, m2, 165.4)), id === 'body' ? 2 : 3)
+  }
+}
+RINGS.forEach((r) => ring(r.id))
+for (const [side, z] of [['north', 0], ['south', 180]]) { const me = `fire-hall-${side}`; put('fire', { id: me, name: 'The Fire', shape: 'wedge', h: 8, poly: sector(O, 10.9, LAY.fire.edge, z - LOBBY, z + LOBBY) }); door('fire', me, `fire-${side}`, at(O, 21.4, z), at(O, 22.9, z), 3); links.push([me, 'gong']) }
+for (const [side, s, name] of [['east', 1, 'The Fire'], ['west', -1, 'The Ironworks']]) { const me = `fire-${side}`, flip = ([x, z]) => [s * x, z]; put('fire', { id: me, name, shape: 'crescent floor', h: 8, poly: sector(O, 10.9, LAY.fire.edge, 13.4, 166.6).map(flip) }); door('fire', 'fire-hall-north', me, flip(at(O, 14, 9.5)), flip(at(O, 14, 14.6)), 4.4); door('fire', 'fire-hall-south', me, flip(at(O, 14, 170.5)), flip(at(O, 14, 165.4)), 4.4) }
+put('mouth', { id: 'round', name: 'The Round', shape: 'round floor about the gong', h: 7.6, poly: circle(O, LAY.mouth.edge, 144), hole: circle(O, 10.9, 96) })
+links.push(['round', 'gong'])
+for (const [s, z] of [['north', 0], ['south', 180]]) door('mouth', 'round', `mouth-${s}`, at(O, 21, z), at(O, 23, z), 3)
+const GAP = { d: 28.75, r: 2.3 }
+for (let k = 0; k < 8; k++) put('mouth', { id: `cross-${k}`, name: 'The Round', shape: 'small round', way: true, poly: circle(at(O, GAP.d, k * 45), GAP.r, 36) })
+door('mouth', 'mouth-north', 'cross-0', at(O, 24.9, 0), at(O, 27, 0), 2.4)
+door('mouth', 'mouth-south', 'cross-4', at(O, 24.9, 180), at(O, 27, 180), 2.4)
+for (const b of BELLS) {
+  put('mouth', { id: b.id, name: b.name, shape: b.shape, h: b.high, poly: b.floor })
+  for (const s of [-1, 1]) { const k = ((((b.az + s * 22.5) / 45) % 8) + 8) % 8, c = at(O, GAP.d, k * 45), l = Math.hypot(b.c[0] - c[0], b.c[1] - c[1]), u = [(b.c[0] - c[0]) / l, (b.c[1] - c[1]) / l]; door('mouth', `cross-${k}`, b.id, [c[0] + u[0] * 1.2, c[1] + u[1] * 1.2], [c[0] + u[0] * (l - 8.2), c[1] + u[1] * (l - 8.2)], 2) }
+}
+export const GATE = { z: 58, r: 8.6 }, CHAIN = { from: 67, to: 139.6, wide: 3.2 }, START = { z: 148, r: 8 }
+put('mouth', { id: 'causeway', name: 'The Chain', shape: 'long bridge', poly: strip([0, 31.6], [0, 48.9], 3.1) })
+put('mouth', { id: 'gate', name: 'The Cymbals', shape: 'round between two discs', poly: circle([0, GATE.z], GATE.r, 72) })
+put('mouth', { id: 'chain', name: 'The Chain', shape: 'long bridge', poly: strip([0, CHAIN.from], [0, CHAIN.to], CHAIN.wide) })
+put('mouth', { id: 'start', name: 'The Last Link', shape: 'round', poly: circle([0, START.z], START.r, 72) })
+export const CYMBALS = [-1, 1].map((s) => ({ side: s < 0 ? 'west' : 'east', bears: s < 0 ? 'map of India' : 'partners', x: s * 4.7, poly: [...steps(-4.5, 4.5, 24).map((z) => [s * 4.7 + s * 0.75 * (1 - (z / 4.5) ** 2), GATE.z + z]), ...steps(4.5, -4.5, 24).map((z) => [s * 4.7 - s * 0.05, GATE.z + z])] }))
+door('mouth', 'cross-4', 'causeway', [0, 30.2], [0, 32.4], 2.6); door('mouth', 'causeway', 'gate', [0, 48.2], [0, 50.4], 2.9); door('mouth', 'gate', 'chain', [0, 65.6], [0, 67.8], 2.9); door('mouth', 'chain', 'start', [0, 138.8], [0, 141], 2.9)
+links.push(['start', 'chain'])
+const L = [LIP.from, LIP.to]
+put('lip', { id: 'lip-east', name: 'The Carillon', shape: 'open walk round the rim', poly: sector(O, ...L, 0.6, 179.4, 120) })
+put('lip', { id: 'lip-west', name: 'The Bazaar', shape: 'open walk with stalls', poly: sector(O, ...L, 180.6, 359.4, 120) })
+door('lip', 'lip-east', 'lip-west', at(O, 62.2, 178.4), at(O, 62.2, 181.6), 4.6); door('lip', 'lip-east', 'lip-west', at(O, 62.2, 1.6), at(O, 62.2, -1.6), 4.6)
+for (const [id, a, b, to] of [['north', 0, 0, 'lip-east'], ['south', 180, 180, 'lip-west']]) { const p = at(O, 26, a), q = at(O, LIP.from - 0.8, b); put('lip', { id: `span-${id}`, name: 'The Carillon', shape: 'bridge over the bells', way: true, poly: strip(p, q, 2.4) }); links.push([`span-${id}`, id === 'north' ? 'market-north' : 'market-south']); const u = Math.hypot(q[0] - p[0], q[1] - p[1]), e = [(q[0] - p[0]) / u, (q[1] - p[1]) / u]; door('lip', `span-${id}`, to, [q[0] - e[0], q[1] - e[1]], at(O, 61.4, b + 1.6), 2.2) }
+export const STAIRS = ['west', 'east'].map((side) => { const s = side === 'west' ? 1 : -1; return { side, wide: 2.8, line: (t) => ({ az: 180 + s * (9.2 + 31 * t), r: 57 - 2.4 * smooth(t), y: LIP.y * Math.min(1, [0, 1, 2].reduce((h, k) => h + Math.max(0, Math.min(1, (t * 3 - k) / 0.88)), 0) / 3) }) } })
+for (const q of STAIRS) { const p = steps(0, 1, 60).map(q.line), me = `stair-${q.side}`, end = q.line(1), s = q.side === 'west' ? 1 : -1; put('mouth', { id: me, name: 'The Bazaar', shape: 'curved stair', way: true, h: 3, poly: [...p.map((a) => at(O, a.r + 1.4, a.az)), ...[...p].reverse().map((a) => at(O, a.r - 1.4, a.az))], stair: true }); door('mouth', 'gate', me, [-s * 7.4, 56.9], at(O, 57, 180 + s * 10.8), 2.4); const land = `landing-${q.side}`, a = 180 + s * 41.6; put('lip', { id: land, name: 'The Bazaar', shape: 'landing', way: true, poly: strip(at(O, 53, a), at(O, LIP.from - 0.8, a), 2.6) }); links.push([me, land]); door('lip', land, `lip-${q.side}`, at(O, 57.8, a), at(O, 61.4, a), 2.4) }
+put('crown', { id: 'crown', name: 'The Dancer', shape: 'flower of eight leaves', h: 22.5, poly: circle(O, 10.5, 96) })
+for (const [s, z] of [['north', 0], ['south', 180]]) { put('crown', { id: `crown-${s}`, name: 'The Last Steps', shape: 'landing', way: true, h: 3, poly: sector(O, LAY.crown.ramp - WIDE / 2, LAY.crown.ramp + WIDE / 2, z - 9, z + 9) }); door('crown', 'crown', `crown-${s}`, at(O, 9.9, z), at(O, 13.9, z), 1.4) }
+solids.push({ level: 'mouth', poly: CYMBALS[0].poly }, { level: 'mouth', poly: CYMBALS[1].poly })
+for (const id of ORDER) solids.push({ level: id, poly: circle(O, POST.r, 24) })
+
+const stand = (level, room, id, p, r, more = {}) => stands.push({ level, room, id, x: p[0], z: p[1], r, floor: FLOORS[level] ?? LIP.y, ...more })
+const both = (level, f) => { for (const [side, s] of [['east', 1], ['west', -1]]) { let n = 0; f((a, r, size, more) => { const p = at(O, r, a); stand(level, `${level}-${side}`, `${level}-${side}-${++n}`, [s * p[0], p[1]], size, more) }) } }
+const share = (n, k, a0 = 13.4, a1 = 166.6) => a0 + ((k + 0.5) * (a1 - a0)) / n
+both('house', (s) => { for (let k = 0; k < 7; k++) { s(share(7, k), 19.6, 0.55); s(share(7, k) - 6.4, 13, 0.4); s(share(7, k) + 6.4, 13, 0.4) } })
+both('market', (s) => { for (let k = 0; k < 13; k += 2) s(share(13, k), 20.2, 0.5); for (let k = 0; k < 6; k++) s(share(6, k), 14.6, 0.5) })
+both('field', (s) => { for (let k = 0; k < 8; k++) { s(share(8, k), 22.4, 0.55); if (k) s(13.4 + (k * 153.2) / 8, 17.6, 0.5); s(share(8, k), 15.4, 0.4) } })
+both('voice', (s) => { for (let k = 0; k < 11; k++) { const a = share(11, k); s(a, FORM.voice.inner(a) + 1.25, 0.45); s(a, FORM.voice.outer(a) - 1.35, 0.55) } })
+both('body', (s) => BEADS.az.forEach((a, k) => { const c = at(O, BEADS.d, a), R = BEADS.r[k]; for (const q of [55, 125, 235, 305]) { const p = at(c, R - 1, a + q); s((Math.atan2(p[0], -p[1]) * 180) / Math.PI, Math.hypot(...p), 0.35) } }))
+both('sky', (s) => { for (let k = 0; k < 7; k++) s(share(7, k), 12.9, 0.5); for (let k = 0; k < 5; k++) { const a = share(5, k); s(a, FORM.sky.outer(a) - 1.9, 0.7) } })
+both('lamp', (s) => { for (let k = 0; k < 11; k++) s(share(11, k), 12.55, 0.5, { sacred: true }); for (let k = 0; k < 6; k++) s(share(6, k), 19.7, 0.5) })
+for (const r of RINGS) for (const [side, z] of [['north', 0], ['south', 180]]) stand(r.id, `${r.id}-hall-${side}`, `${r.id}-herald-${side}`, at(O, { house: 19.4, market: 19.4, field: 21.6, voice: 22.4, body: 22.4, sky: 19.6, lamp: 19.9 }[r.id], z + 7.4), 0.5, { herald: true })
+for (const b of BELLS) { stand('mouth', b.id, `${b.id}-1`, b.c, 0.9, { sacred: ['bronze', 'copper'].includes(b.id) }); for (let k = 0; k < 10; k++) stand('mouth', b.id, `${b.id}-${k + 2}`, at(b.c, k % 2 ? 7.9 : 5.6, b.az + 18 + k * 36), 0.45) }
+for (let k = 0; k < 6; k++) stand('mouth', 'round', `round-${k + 1}`, at(O, 17.2, 30 + k * 60), 0.8)
+const MACHINES = [['trip hammer', 203, 18.7, 2.3], ['mumbling hammer', 222, 18.9, 2.1], ['Lancashire hearth', 241, 18.9, 2.2], ['steam hammer', 260, 18.9, 2.2], ['blowing engine', 280, 18.7, 2.4], ['rolling mill', 300, 18.7, 2.5], ['heavy rolling mill', 320, 18.7, 2.5], ['shear', 338, 18.9, 1.8]]
+MACHINES.forEach(([n, a, r, size]) => stand('fire', 'fire-west', n, at(O, r, a), size))
+export const PLAY = ['strike', 'pour', 'raise', 'chase', 'lay the thread', 'let in the silver', 'draw the wire', 'strike the coin'].map((name, k) => ({ name, level: 'fire', p: at(O, 18.6, 20 + k * 20) }))
+for (let k = 0; k < 6; k++) stand('fire', 'fire-east', `making-${k + 1}`, at(O, 13.4, 30 + k * 24), 0.5)
+for (let k = 0; k < 8; k++) stand('lip', k < 4 ? 'lip-east' : 'lip-west', `lip-${k + 1}`, at(O, 63.4, 22.5 + k * 45), 0.6)
+JSON.parse(fs.readFileSync(new URL('./crown.json', import.meta.url), 'utf8')).forEach((w) => stand('crown', 'crown', `crown-${w.key}`, [w.x, w.z], w.r, { sacred: true, image: !!w.image }))
+export const STALLS = [...Array(9)].map((_, k) => at(O, 63.2, 236 + k * 8.5))
+
+const walk = (level, ...p) => (routes[level] ??= []).push(p.flat())
+const arcAt = (r, a, b) => arc(O, r, a, b)
+const middle = (id, s, a0, a1) => steps(a0, a1, 40).map((a) => { const F = FORM[id], p = at(O, id === 'house' ? 16 : id === 'market' ? 17.3 : id === 'field' ? 18.9 - 3.7 * (1 - (a < 13.4 || a > 166.6 ? 0 : tooth(((a - 13.4) / 153.2) * 8))) : id === 'sky' ? 14.9 + (2.4 * (a - 8)) / 164 : id === 'lamp' ? 16.4 : id === 'body' ? BEADS.d : (F.inner(a) + F.outer(a)) / 2, a); return [s * p[0], p[1]] })
+export const LEGS = []
+for (const id of ORDER.slice(0, -1)) for (const side of ['west', 'east']) { const g = leg(id, side), q = steps(0, 1, 120).map(g); let l = 0; for (let i = 1; i < q.length; i++) { const a = at(O, q[i - 1].r, q[i - 1].az), b = at(O, q[i].r, q[i].az); l += Math.hypot(b[0] - a[0], b[1] - a[1], q[i].y - q[i - 1].y) } LEGS.push({ from: id, to: ORDER[ORDER.indexOf(id) + 1], side, length: l, rise: q.at(-1).y - q[0].y }) }
+const bearing = (c, p) => ((Math.atan2(p[0] - c[0], -(p[1] - c[1])) * 180) / Math.PI + 360) % 360
+const loop = BELLS.flatMap((b) => { const from = at(O, GAP.d, b.az - 22.5), to = at(O, GAP.d, b.az + 22.5), a = bearing(b.c, from), z = bearing(b.c, to), turn = ((z - a) % 360 + 360) % 360, over = ((b.az - a) % 360 + 360) % 360; return [from, at(b.c, 9.4, a), ...arc(b.c, 6.8, a, over < turn ? a + turn : a + turn - 360, 36), at(b.c, 9.4, z), to] })
+walk('mouth', [[0, START.z], [0, GATE.z], [0, GAP.d]], loop, [[0, 19]], arcAt(19, 180, 360))
+walk('mouth', [[0, -19]], arcAt(19, 0, 180))
+walk('fire', [[0, -23.9], [0, -16]], arcAt(16, 4, 176), [[0, 16], [0, 23.9]]); walk('fire', [[0, 23.9], [0, 13.6]], arcAt(13.6, 184, 356), [[0, -13.6], [0, -23.9]])
+for (const r of RINGS) for (const s of [1, -1]) walk(r.id, [[0, -LAY[r.id].ramp + 0.6]], [[0, -17]], middle(r.id, s, 8, 172), [[0, 17]], [[0, LAY[r.id].ramp - 0.6]])
+walk('crown', [[0, 14.8], [0, 9.6]], arc(O, 9.4, 180, 360), [[0, -14.8]]); walk('crown', [[0, 14.8], [0, 9.6]], arc(O, 9.4, 180, 0), [[0, -14.8]])
+walk('lip', [[0, 27], [0, 57.6]], [at(O, 61.4, 181.8)], arcAt(61.4, 183, 531), [at(O, 61.4, 178.4)])
+walk('mouth', [at(O, 57, 170)], [[6.9, 55.4], [5.3, 52.3], [1.2, 51.8], [1.2, START.z]])
+export const ROUTES = routes
+export const FLAT = { voids, doors, links, stands, solids }
+
+export const SPHERE = { y: 38, wide: 2.4, deep: 0.9 }
+export const ORBITS = RINGS.map((r, k) => ({ id: r.id, r: 77.4 + k * 4.5, axis: k % 2 ? 'east-west' : 'north-south', low: k % 2 ? -76 : -72, high: k % 2 ? 17 : 72 }))
+export const FIRE_RING = { lean: 40 }
+export const LAMP_ROOF = through([[11.3, 7.6], [14.2, 7.4], [16.4, 6.3], [18.4, 4.8], [21.6, 2.9], [23, 2.8]])
+export const bellRadius = (b, y) => y < BELL.lip ? 0 : BELL.r * through([[0, 1], [0.05, 0.985], [0.2, 0.9], [0.45, 0.8], [0.66, 0.73], [0.8, 0.62], [0.9, 0.42], [0.96, 0.24], [1, 0.06]])((y - BELL.lip) / b.high)
+const move = (level, p) => [p[0] + SHEET[level][0], p[1] + SHEET[level][1]]
+export const plan = {
+  name: 'The Bell', entrance: 'start', levels: 11, rules: { wall: 0.4 }, also: ['The Gong'], works: stands.length,
+  voids: voids.map((v) => ({ ...v, poly: v.poly.map((p) => move(v.level, p)), hole: v.hole?.map((p) => move(v.level, p)) })),
+  doors: doors.map((d) => ({ ...d, p: move(d.level, d.p), q: move(d.level, d.q) })), links,
+  solids: solids.map((s) => s.poly.map((p) => move(s.level, p))), stands: stands.map((s) => { const p = move(s.level, [s.x, s.z]); return { id: s.id, room: s.room, r: s.r, x: p[0], z: p[1] } }),
+}

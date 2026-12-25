@@ -1,0 +1,22 @@
+{
+ "bell": "bronze",
+ "web": true,
+ "lowres": true,
+ "works": false,
+ "bake": {
+  "samples": 384
+ },
+ "captures": [
+  {
+   "file": "cap-1.npy",
+   "at": [
+    -35.2922,
+    3.0,
+    14.6185
+   ],
+   "samples": 256,
+   "wide": 4096,
+   "noise": 0.03
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+{
+ "room": "fire-up-west",
+ "exposure": 1.0,
+ "noise": 0.02,
+ "clamp": 6,
+ "shots": [
+  {
+   "name": "fire-up-west-mid",
+   "eye": [
+    -23.9,
+    -2.88,
+    0.0
+   ],
+   "at": [
+    -23.9,
+    -3.09,
+    -3.0
+   ],
+   "fov": 75,
+   "samples": 96,
+   "size": [
+    1280,
+    720
+   ]
+  },
+  {
+   "name": "fire-up-west-down",
+   "eye": [
+    -24.05,
+    -2.88,
+    0.0
+   ],
+   "at": [
+    -24.05,
+    -3.54,
+    3.0
+   ],
+   "fov": 75,
+   "samples": 96,
+   "size": [
+    1280,
+    720
+   ]
+  }
+ ]
+}

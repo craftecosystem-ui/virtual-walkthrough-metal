@@ -1,0 +1,7 @@
+{"moment": {"house": -8, "market": -76, "field": -44, "voice": -71, "body": -30, "sky": -66, "lamp": -16}, "noise": 0.05, "bounces": [12, 3, 5, 24, 12], "clouds": {"name": "dusk", "density": 0.16, "wide": 2, "deep": 5, "lift": 4, "towers": [{"kind": "a", "density": 0.03, "at": [[-900, -30, -1500, 2.6, 0], [700, -30, -1900, 2.2, 140], [1700, -30, -1500, 3.0, 60]]}, {"kind": "b", "density": 0.03, "at": [[-1700, -30, -1700, 3.4, 30], [-330, -30, -2100, 2.4, 200], [1200, -30, -2300, 2.8, 100]]}]},
+"finish": {"exposure": 1.35, "bloom": [[2.0, 0.06], [8, 0.03], [36, 0.016], [150, 0.010]]},
+"shots": [
+{"name": "t6-a", "eye": [6.8, 1.62, 146], "pitch": 15, "turn": -2.0, "wide": 82, "size": [960, 540], "samples": 48},
+{"name": "t6-b", "eye": [-6.8, 1.62, 146], "pitch": 15, "turn": 2.0, "wide": 82, "size": [960, 540], "samples": 48, "moment": {"house": 8, "field": 44, "body": 30, "lamp": 16}},
+{"name": "t6-c", "eye": [6.8, 1.62, 146], "pitch": 15, "turn": -2.0, "wide": 82, "size": [960, 540], "samples": 48, "moment": {"house": -8, "field": -40, "body": -46, "lamp": -52}},
+{"name": "t6-d", "eye": [-6.8, 1.62, 146], "pitch": 15, "turn": 2.0, "wide": 82, "size": [960, 540], "samples": 48, "moment": {"house": 8, "field": 40, "body": 46, "lamp": 52}}]}

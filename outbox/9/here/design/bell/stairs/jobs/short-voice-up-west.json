@@ -1,0 +1,46 @@
+{
+ "room": "voice-up-west",
+ "exposure": 1.0,
+ "noise": 0.02,
+ "clamp": 6,
+ "shots": [
+  {
+   "name": "voice-up-west-mid",
+   "eye": [
+    -28.1,
+    36.81,
+    0.0
+   ],
+   "at": [
+    -28.1,
+    36.6,
+    -3.0
+   ],
+   "fov": 75,
+   "samples": 96,
+   "size": [
+    1280,
+    720
+   ]
+  },
+  {
+   "name": "voice-up-west-down",
+   "eye": [
+    -28.25,
+    36.81,
+    0.0
+   ],
+   "at": [
+    -28.25,
+    36.15,
+    3.0
+   ],
+   "fov": 75,
+   "samples": 96,
+   "size": [
+    1280,
+    720
+   ]
+  }
+ ]
+}

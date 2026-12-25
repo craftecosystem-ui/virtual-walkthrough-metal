@@ -1,0 +1,8 @@
+{"world": 4.0, "panes": 18, "flame": 1500, "lantern": 5200, "exposure": 0.55, "workSize": 2048,
+ "shots": [
+  {"name": "w2a-door", "eye": [0, 1.62, 9.8], "at": [0, 2.45, 0], "fov": 50, "size": [1600, 900], "samples": 400},
+  {"name": "w2a-lamp", "eye": [2.4, 1.62, 4.2], "at": [0, 5.4, 0], "fov": 46, "size": [1280, 720], "samples": 300},
+  {"name": "w2a-sand", "eye": [2.3, 1.62, 5.4], "at": [0.9, 0.0, 2.2], "fov": 48, "size": [1280, 720], "samples": 300},
+  {"name": "w2a-silver", "eye": [1.4, 1.62, 1.8], "at": [-3.2, 3.6, 10.0], "fov": 56, "size": [1280, 720], "samples": 300},
+  {"name": "w2a-foot", "eye": [6.6, 1.5, -5.2], "at": [8.6, 0.75, -7.2], "fov": 40, "size": [1280, 720], "samples": 300}
+ ]}

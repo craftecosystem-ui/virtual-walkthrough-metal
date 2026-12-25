@@ -1,0 +1,1046 @@
+{
+ "what": "English words of the metal museum that are new or have changed, for translation into Hindi and Bengali. Words that are not in this list are the same as in the stone museum, and their Hindi and Bengali stay as they are.",
+ "how": [
+  "Please give back one file for each language, words.hi.json and words.bn.json, in this form: { \"text\": { \"<key>\": \"…\" }, \"rooms\": { \"<id>\": { \"name\": \"…\", \"line\": \"…\", \"about\": \"…\" } }, \"film\": { \"<English line>\": \"…\" } }.",
+  "Keys, ids and words in braces such as {name} or {n} stay as they are. A pair of brackets [B] would be drawn as a key.",
+  "Simple words, short sentences, no praise. “note” explains; “before” is what the stone museum said there.",
+  "Names of works, makers and licences are not in this file: the labels of the works come separately."
+ ],
+ "made": "2026-12-24T11:06Z",
+ "size": {
+  "text": 159,
+  "changed": 31,
+  "new": 128,
+  "rooms": 35,
+  "map": 44,
+  "film": 3,
+  "words": 3167
+ },
+ "text": {
+  "door.line": {
+   "en": "A great bell to walk into. Below: what metal is. Above: what it is for.",
+   "before": "One mountain. Nothing in it was built; everything was taken away.",
+   "note": "The first line under the name of the museum. Bell: a temple or church bell, not a door bell."
+  },
+  "door.opening": {
+   "en": "Opening the great bell",
+   "before": "Opening the mountain",
+   "note": "Shown while the museum loads. The museum has the form of a bell."
+  },
+  "door.still": {
+   "en": "Motion is reduced: you start on foot, at the end of the chain.",
+   "before": "Motion is reduced: you start on foot at the mouth of the cleft.",
+   "note": "For visitors who asked their device for less motion. The chain is the bridge that leads to the bell."
+  },
+  "entry.name": {
+   "en": "The Great Bell",
+   "note": "The name of the museum, confirmed by the owner on 24 December 2026. A bell that hangs, large enough to walk into. The full name is in “entry.full”."
+  },
+  "entry.full": {
+   "en": "The Great Bell, a museum of metal",
+   "note": "The full name of the museum, final. It is the name (entry.name), a comma, and what it is (entry.kicker). Please use the same words as in those two."
+  },
+  "entry.kicker": {
+   "en": "A museum of metal",
+   "before": "A museum cut from one mountain"
+  },
+  "entry.footer": {
+   "en": "Metal crafts of India and the world",
+   "before": "The stone traditions of India"
+  },
+  "entry.works": {
+   "en": "Bringing in every work, whole",
+   "before": "Bringing in every sculpture, whole",
+   "note": "Shown while the works load. Whole: with every detail."
+  },
+  "floor.fire": {
+   "en": "The Fire",
+   "note": "Name of a floor: the hall of casting under the bell. Names of floors are also written on signs; keep them to one or two words."
+  },
+  "floor.fire.line": {
+   "en": "Where metal is melted and worked"
+  },
+  "floor.mouth": {
+   "en": "The Round",
+   "note": "Name of the round hall at the bottom of the shaft. Not “the round one” of a game or a boxing match."
+  },
+  "floor.mouth.line": {
+   "en": "Eight bells: what metal is"
+  },
+  "floor.house": {
+   "en": "House",
+   "note": "Name of a ring: metal for the house. The next names are of the same kind: one word each."
+  },
+  "floor.house.line": {
+   "en": "Table and house"
+  },
+  "floor.market": {
+   "en": "Market",
+   "note": "Metal for trade: coins, weights, scales."
+  },
+  "floor.market.line": {
+   "en": "Trade and weights"
+  },
+  "floor.lip": {
+   "en": "The Lip",
+   "note": "The lower edge of a bell, where it is struck. Here it is a walk in the open air. Not the lip of a mouth, if your language has a word of its own for the edge of a bell."
+  },
+  "floor.lip.line": {
+   "en": "Above the clouds: a bazaar, and bells to play"
+  },
+  "floor.field": {
+   "en": "Field",
+   "note": "Field of battle: arms and armour."
+  },
+  "floor.field.line": {
+   "en": "Arms"
+  },
+  "floor.voice": {
+   "en": "Voice",
+   "note": "Metal that sounds: bells, gongs, horns."
+  },
+  "floor.voice.line": {
+   "en": "Music"
+  },
+  "floor.body": {
+   "en": "Body",
+   "note": "Metal that is worn."
+  },
+  "floor.body.line": {
+   "en": "Adornment"
+  },
+  "floor.sky": {
+   "en": "Sky",
+   "note": "Globes, astrolabes, dials."
+  },
+  "floor.sky.line": {
+   "en": "Sky and time"
+  },
+  "floor.lamp": {
+   "en": "Lamp",
+   "note": "The highest ring: lamps and sacred images."
+  },
+  "floor.lamp.line": {
+   "en": "Worship"
+  },
+  "floor.crown": {
+   "en": "The Dancer",
+   "note": "The hall of Shiva Nataraja under the crown of the bell. The Dancer is his name here; it should sound respectful."
+  },
+  "floor.crown.line": {
+   "en": "Shiva, Lord of the Dance"
+  },
+  "floor.up": {
+   "en": "Floor above"
+  },
+  "floor.down": {
+   "en": "Floor below"
+  },
+  "half.east": {
+   "en": "East half",
+   "note": "Every ring has two halves with names of their own."
+  },
+  "half.west": {
+   "en": "West half"
+  },
+  "shut.title": {
+   "en": "Not open yet",
+   "note": "On a closed door."
+  },
+  "shut.text": {
+   "en": "{name} will open later. This is the first part of the museum.",
+   "note": "{name} is the name of a floor or a room."
+  },
+  "way.west": {
+   "en": "Way up in the west wall",
+   "note": "Sign at the start of a sloping way inside the wall, without steps."
+  },
+  "way.east": {
+   "en": "Way up in the east wall"
+  },
+  "way.bells": {
+   "en": "To the eight bells"
+  },
+  "way.gong": {
+   "en": "To the gong"
+  },
+  "way.round": {
+   "en": "To the Round"
+  },
+  "way.lamps": {
+   "en": "To the lamps"
+  },
+  "way.dancer": {
+   "en": "To the dancer"
+  },
+  "way.lip": {
+   "en": "To the lip"
+  },
+  "way.out": {
+   "en": "To the chain and the way out"
+  },
+  "gong.title": {
+   "en": "The gong",
+   "note": "A flat round metal plate that is struck, like the hour gong of old India. Here it is large enough to stand on. घड़ियाल and ঘড়িয়াল also mean a crocodile: please choose a word that nobody can misread."
+  },
+  "gong.alone": {
+   "en": "The last part the gong goes alone. The last steps lead up to the dancer.",
+   "note": "From ring 7 to the crown nobody may ride on it."
+  },
+  "bell.strike": {
+   "en": "Strike the bell",
+   "note": "Button, inside one of the eight bells."
+  },
+  "bell.note": {
+   "en": "{name} sounds {note}",
+   "note": "For example: The Copper Bell sounds Sa. {name} is the name of a bell, {note} one of the eight tones below."
+  },
+  "bell.answer": {
+   "en": "Softly in answer: {names}",
+   "note": "Other bells answer by themselves. {names} is a list of names of bells."
+  },
+  "cymbals.strike": {
+   "en": "Touch the cymbals",
+   "note": "The gate is made of two brass discs, like the pair of cymbals called manjira or kartal, but nine metres across."
+  },
+  "cymbals.note": {
+   "en": "The two discs sing"
+  },
+  "note.sa": {
+   "en": "Sa",
+   "note": "The eight tones of the Indian scale: सा रे ग म प ध नि सा, সা রে গা মা পা ধা নি সা."
+  },
+  "note.re": {
+   "en": "Re"
+  },
+  "note.ga": {
+   "en": "Ga"
+  },
+  "note.ma": {
+   "en": "Ma"
+  },
+  "note.pa": {
+   "en": "Pa"
+  },
+  "note.dha": {
+   "en": "Dha"
+  },
+  "note.ni": {
+   "en": "Ni"
+  },
+  "note.high": {
+   "en": "high Sa",
+   "note": "The Sa above, eight tones higher."
+  },
+  "help.title": {
+   "en": "Getting around the museum",
+   "before": "Getting around the mountain"
+  },
+  "more.buzz.note": {
+   "en": "A light tremor when a seal is pressed, you land or a bell is struck",
+   "before": "A light tremor when a seal is pressed, you land or you touch water",
+   "note": "For telephones that can tremble."
+  },
+  "trouble.load": {
+   "en": "The museum did not open",
+   "before": "The mountain did not open"
+  },
+  "keys.strike": {
+   "en": "Strike the bell you stand in",
+   "note": "What the key B does."
+  },
+  "film.skip": {
+   "en": "Skip the arrival",
+   "before": "Skip to the court",
+   "note": "Button during the flight in."
+  },
+  "work.stone": {
+   "en": "Material",
+   "before": "Stone",
+   "note": "A row on every label: what the work is made of. It said Stone in the older museum."
+  },
+  "work.unconfirmed": {
+   "en": "From the workshop’s own collection. Its metal, maker and date are not stated here because the workshop has not confirmed them yet.",
+   "before": "From the workshop’s own collection. Its stone, maker and date are not stated here because the workshop has not confirmed them yet."
+  },
+  "works.find": {
+   "en": "Find by name, place, date or metal",
+   "before": "Find by name, place, date or stone"
+  },
+  "works.none": {
+   "en": "Nothing here matches “{q}”. Try a country, or a metal such as silver.",
+   "before": "Nothing here matches “{q}”. Try a country, or a stone such as schist.",
+   "note": "{q} is what the visitor typed. Silver may be any metal that people would search for."
+  },
+  "pass.lead": {
+   "en": "A seal is struck for every room you walk into and everything you finish. It stays on this device.",
+   "before": "A seal is cut for every room you walk into and everything you finish. It stays on this device.",
+   "note": "Seal: a stamp in the visitor’s passport of the museum. Struck, as a coin is struck."
+  },
+  "pass.full": {
+   "en": "Every seal is struck. You have seen the whole museum.",
+   "before": "Every seal is cut. You have seen the whole mountain."
+  },
+  "again.lead": {
+   "en": "You are taken there at once.",
+   "before": "You are taken there, in the light it is best in.",
+   "note": "Under the heading “Have a moment again”."
+  },
+  "again.whole": {
+   "en": "The whole bell, from the last link",
+   "note": "The next five are places one can be taken to again."
+  },
+  "again.up": {
+   "en": "Looking up the shaft"
+  },
+  "again.lamps": {
+   "en": "Among the lamps"
+  },
+  "again.dancer": {
+   "en": "Before the dancer"
+  },
+  "tip.1": {
+   "en": "Stand in one of the eight bells and press B. It is struck, and the bells tuned to it answer softly.",
+   "before": "Run off the edge of the moat. The water will catch you.",
+   "note": "B is the key on the keyboard and stays B. Tuned: the tones fit together, as strings do."
+  },
+  "tip.2": {
+   "en": "Step on to the gong in the middle of the Round and look up.",
+   "before": "Walk behind the great fall. There is room.",
+   "note": "The gong is a round floor of metal that carries people up. The Round is the name of a hall."
+  },
+  "tip.4": {
+   "en": "The gong rises from the Round to the lamps in 24 seconds.",
+   "before": "Drag the sun across its small sky to change the hour."
+  },
+  "tip.5": {
+   "en": "Click the floor, and you walk there round whatever stands in the way.",
+   "before": "Walk at the pigeons in the court and see what they do.",
+   "note": "As on a mouse or a finger tap."
+  },
+  "tip.6": {
+   "en": "Two ways lead up inside the wall, one in the west and one in the east.",
+   "before": "Twelve masons’ marks are hidden here. Your passport holds the clues."
+  },
+  "tip.8": {
+   "en": "Take the short tour from the menu. It waits whenever you take a step of your own.",
+   "before": "The Mason’s Eye, a table in the court, sets five new works to find every day."
+  },
+  "lang.draft": {
+   "en": "This translation is a first draft, made by machine. No fluent reader has checked it yet."
+  },
+  "more.rooms.note": {
+   "en": "Bells, wind and footsteps, with each room’s echo",
+   "before": "Water, wind and footsteps, with each room’s echo"
+  },
+  "book.lead": {
+   "en": "Leave a line for the people who work in metal, and for whoever comes after you.",
+   "before": "Leave a line for the people who carve, and for whoever comes after you."
+  },
+  "guide.unconfirmed": {
+   "en": "Metal, maker and date are waiting for the workshop to confirm them.",
+   "before": "Stone, maker and date are waiting for the workshop to confirm them."
+  },
+  "guide.how.text": {
+   "en": "Every room and every work can be reached from the keyboard: press L for the works, Shift M for the plan and H for every key.",
+   "before": "The demonstrations, the games and the market open from the museum itself. Everything in them can be reached with the keyboard: press T for the list, choose one, then Enter.",
+   "note": "L, Shift M and H are keys and stay as they are."
+  },
+  "walk.start": {
+   "en": "Take the short tour",
+   "before": "Take the guided tour",
+   "note": "Button. The tour takes about five minutes."
+  },
+  "walk.done.text": {
+   "en": "This was the last stop. The last steps lead back down to the lamps, and from there the gong goes down to the Round.",
+   "before": "This was the last stop. The stair on this terrace leads back down to the court."
+  },
+  "tour.link": {
+   "en": "You stand on the last link of the chain. Ahead hangs the great bell, with seven rings turning round it. Below, eight bells show what metal is. Higher up you see what it is for. Take a step of your own whenever you like: the tour waits.",
+   "note": "Written and read aloud on the tour, at the end of the chain. Last link: the last ring of the chain; one stands on it."
+  },
+  "tour.chain": {
+   "en": "The bridge hangs between two chains. The lip of the great bell grows until it covers the sky, and under it shine the lights of the eight bells. The two thin lines ahead are the gate.",
+   "note": "Lip: the lower edge of the bell. The two thin lines are the two discs of the gate, seen from the side."
+  },
+  "tour.gate": {
+   "en": "The gate is a pair of cymbals: two discs of brass, nine metres across. The left one carries a map of India in relief. The right one carries the logos of the two partners who present this museum.",
+   "note": "In relief: standing out from the disc. Logos: the signs of DC Handicrafts and IIT Kharagpur."
+  },
+  "tour.hollow.title": {
+   "en": "Under the great bell"
+  },
+  "tour.hollow": {
+   "en": "You are inside now. Look up: the hollow is forty-five metres high. Eight bells hang round you in a ring, each in its own metal and its own craft.",
+   "note": "Hollow: the empty inside of the great bell. Metal and craft: material and way of working."
+  },
+  "tour.copper": {
+   "en": "The Copper Bell is raised with the hammer, as from one sheet, and every blow stays visible. It is struck for you now. Its tone is Sa. Listen: the bells tuned to it answer softly.",
+   "note": "Raised: the coppersmith’s word for hammering a flat sheet until it is a vessel. It is struck while this is read."
+  },
+  "tour.round": {
+   "en": "The Round is a low hall with the shaft in its middle. From here a way leads to each of the eight bells. The great disc ahead is a gong. It is also the way up.",
+   "note": "The great disc is the gong. Shaft: the tall round space in the middle of the building."
+  },
+  "tour.gong": {
+   "en": "Step on and look up. The shaft rises fifty-six metres above you. The post with its lamps begins in the fire below and ends under the dancer’s feet. Now the gong is struck.",
+   "note": "Post: the lamp post in the middle, like a deepa stambha. The dancer: Shiva Nataraja."
+  },
+  "tour.ride.title": {
+   "en": "Rising",
+   "note": "Heading while the gong rises."
+  },
+  "tour.ride": {
+   "en": "One long note, and the gong rises. The gates you pass lead to the rings in between: house, market, field, voice, body and sky. They will open later.",
+   "note": "The six names in the middle are the names of the rings, as under floor.house to floor.sky."
+  },
+  "tour.images": {
+   "en": "This is the highest ring, the ring of worship. Its only light is fire. Twenty-two sacred images stand here, raised, and nobody walks above them. They were made to be honoured. There is no game with them, and they are not for sale.",
+   "note": "Please choose respectful words for sacred images."
+  },
+  "tour.steps": {
+   "en": "The gong goes no farther with people on it. The last part everybody goes on foot: seven times seven steps, with one lamp on each landing.",
+   "note": "Seven flights with seven steps each, forty-nine in all."
+  },
+  "tour.dancer": {
+   "en": "Shiva Nataraja, the Lord of the Dance, made in Tamil Nadu in the 1000s. The Cleveland Museum of Art keeps him. Here he stands at his true size, raised, so that your eyes meet his foot. Eight leaves of eight metals have opened above him.",
+   "note": "Shiva Nataraja: please use the respectful form of address of your language."
+  },
+  "frame.whole": {
+   "en": "The whole bell",
+   "note": "The next ten are places to take a photograph from."
+  },
+  "frame.chain": {
+   "en": "On the chain"
+  },
+  "frame.gate": {
+   "en": "Between the cymbals"
+  },
+  "frame.hollow": {
+   "en": "Under the great bell"
+  },
+  "frame.copper": {
+   "en": "In the Copper Bell"
+  },
+  "frame.bidri": {
+   "en": "In the Bidri Bell"
+  },
+  "frame.round": {
+   "en": "The Round"
+  },
+  "frame.up": {
+   "en": "Up the shaft"
+  },
+  "frame.images": {
+   "en": "Before the images"
+  },
+  "frame.dancer": {
+   "en": "Before the dancer"
+  },
+  "heard.stroke": {
+   "en": "one deep stroke, far off",
+   "note": "The next lines name what can be heard, for people who do not hear. They stand in square brackets, without a capital letter."
+  },
+  "heard.links": {
+   "en": "the links of the chain"
+  },
+  "heard.small": {
+   "en": "many small bells, very soft",
+   "note": "Small bells that hang along the edge of the great bell."
+  },
+  "heard.hum": {
+   "en": "a low hum, made of eight tones",
+   "note": "Hum: a steady low sound."
+  },
+  "heard.wall": {
+   "en": "the hum, behind the wall"
+  },
+  "heard.bell": {
+   "en": "a bell is struck, and others answer softly"
+  },
+  "heard.cymbals": {
+   "en": "two great discs sing",
+   "note": "Sing: go on sounding after a touch."
+  },
+  "heard.rise": {
+   "en": "one long note that rises"
+  },
+  "heard.fall": {
+   "en": "one long note that falls"
+  },
+  "heard.flame": {
+   "en": "small flames, and now and then one small bell",
+   "before": "almost silence, and a small flame"
+  },
+  "heard.steps": {
+   "en": "only your own steps"
+  },
+  "heard.still": {
+   "en": "almost silence",
+   "note": "In the hall of the dancer."
+  },
+  "heard.great": {
+   "en": "one stroke of the great bell"
+  },
+  "sound.one": {
+   "en": "one small bell",
+   "note": "On the page of credits, after “heard as”: the single small bell that rings now and then in the highest ring."
+  },
+  "sound.flames": {
+   "en": "small flames",
+   "note": "On the page of credits, in the list of sounds that were computed: the flames of the lamps."
+  },
+  "sound.steps": {
+   "en": "your own steps",
+   "note": "On the page of credits, in the same list: the visitor’s own steps on metal."
+  },
+  "aloft.bells": {
+   "en": "Over the eight bells",
+   "note": "The next three are places in the air from which one looks down."
+  },
+  "aloft.rings": {
+   "en": "Between the turning rings"
+  },
+  "aloft.whole": {
+   "en": "The whole bell"
+  },
+  "staff.material": {
+   "en": "no material named",
+   "before": "no stone named"
+  },
+  "land.text": {
+   "en": "A great bell hangs above the clouds. You cross a chain and walk in. Eight bells below show eight ways of working metal. A gong carries you up to the lamps, and a last stair leads to the dancer in the crown.",
+   "note": "The page before the museum. Ways of working metal: casting, hammering and so on."
+  },
+  "land.works": {
+   "en": "{n} works from museums and collections in many countries",
+   "note": "{n} is a number, about 120."
+  },
+  "land.free": {
+   "en": "Free, in the browser. Nothing to install."
+  },
+  "land.part": {
+   "en": "This is the first part. More floors will open later."
+  },
+  "land.about": {
+   "en": "About"
+  },
+  "land.keeps": {
+   "en": "What we keep",
+   "note": "Link to the page on privacy: what data the museum keeps."
+  },
+  "land.picture": {
+   "en": "The great bell above the clouds at dusk, with seven rings round it and a chain leading in",
+   "note": "Read aloud to people who cannot see the picture."
+  },
+  "about.title": {
+   "en": "About this museum"
+  },
+  "about.form": {
+   "en": "This is a museum of metal, made for the browser. It has the form of a great bell that hangs above the clouds. You walk into it over a chain."
+  },
+  "about.idea": {
+   "en": "Eight bells hang above its floor. Each shows one way of working metal: copper raised with the hammer, bronze cast, brass turned and polished, wax thread turned into metal, iron forged and riveted, bidri with silver let in, silver chased, gold in grains and wire. They say what metal is. Above them, seven rings say what it is for: house, market, field, music, adornment, sky and time, worship. One post joins them all. It begins in the fire and ends under the dancer’s feet.",
+   "note": "Bidri: बीदरी, বিদ্রি. Wax thread: the threads of wax of Dhokra casting, not sewing thread. Chased: worked with small punches from both sides."
+  },
+  "about.works": {
+   "en": "The works are three-dimensional copies of real things. Museums, universities and single people made them and share them openly. Each label says who keeps the work, who made the copy, and under which licence.",
+   "note": "Copies: digital copies of real works."
+  },
+  "about.unknown": {
+   "en": "Where a date, a place or a maker is not known, the label says so. Nothing was guessed."
+  },
+  "about.sacred": {
+   "en": "Images that are honoured in worship stand in the highest ring and in the crown. They are raised, and nobody walks above them. There is no game with them, and they are not for sale."
+  },
+  "about.sound": {
+   "en": "The bells you hear are real. They are recordings of bells and sounding jewellery from the time between 800 BC and 800 AD, shared by the Natural History Museum Vienna. Here they are played more slowly, so that they sound as deep as large bells.",
+   "note": "Sounding jewellery: jewellery with small plates that rattle. BC and AD in the way your readers know them."
+  },
+  "about.part": {
+   "en": "This is the first part of the museum: the chain, the gate, the eight bells, the Round with its gong, the ring of the lamps and the crown. The six rings in between, the lip and the fire will open later."
+  },
+  "about.by": {
+   "en": "The museum is presented by DC Handicrafts and the Indian Institute of Technology Kharagpur.",
+   "note": "The full name of the institute in your language is already in the museum: entry.logoIit."
+  },
+  "credits.title": {
+   "en": "Credits and licences"
+  },
+  "credits.lead": {
+   "en": "The great bell and its rooms were made for this museum. The works in it were copied in three dimensions, and its bells recorded, by the people named here, who chose to share them.",
+   "note": "Copied: digitally, by scan."
+  },
+  "credits.works": {
+   "en": "The works"
+  },
+  "credits.works.text": {
+   "en": "What we changed: each work was turned upright, brought to its true size where that is known, and set on a stand. For the browser we made lighter copies with fewer triangles and smaller pictures. Where a file did not say how a surface shines, we estimated it from the photographs, and some photographs were made brighter. Apart from this we did not change the form of any work. Works marked CC BY 4.0 ask to be credited, and these lines are their credit.",
+   "note": "CC BY 4.0 is the name of a licence and stays as it is. This text is asked for by the licence, so please leave no change out."
+  },
+  "credits.sounds": {
+   "en": "Sounds"
+  },
+  "credits.sounds.text": {
+   "en": "What we changed: a stroke of a great bell begins with the first touch of the recording. Its ringing was measured tone by tone in the recording and built again from these tones, deeper and longer. The cymbals, the links of the chain and the small bells are cut from the recordings, cleaned of noise and played more slowly. The hum of the house and the long note of the gong are built from the measured tones of the bells. CC BY 4.0 asks us to say so.",
+   "note": "Also asked for by the licence. Please leave no change out."
+  },
+  "credits.sounds.made": {
+   "en": "These sounds are not recordings. They were computed for this museum: {names}.",
+   "note": "{names} is a list, for example: wind, flames, steps."
+  },
+  "credits.made": {
+   "en": "Made for this museum"
+  },
+  "credits.software": {
+   "en": "Lettering and software"
+  },
+  "credits.by": {
+   "en": "by {name}"
+  },
+  "credits.for": {
+   "en": "heard as: {what}",
+   "note": "Where in the museum a recording is heard. {what} is for example: The Copper Bell."
+  }
+ },
+ "rooms": {
+  "link": {
+   "name": "The Last Link",
+   "line": "Where every visit begins",
+   "about": "A round floor, sixteen metres across, at the end of a long chain above the clouds. To the north hangs the great bell, with seven rings turning round it. The chain leads there, and nothing stands in between.",
+   "note": "Name: the last ring of the chain, where visitors stand at first. Name, line and about: the name stands over the door, the line under it, the long text is read aloud and printed."
+  },
+  "chain": {
+   "name": "The Chain",
+   "line": "A bridge between two chains",
+   "about": "A bridge seventy-three metres long and a little over three metres wide. It hangs between two chains, and lamps burn along it. It leads straight north to the gate. Behind the gate a narrower way goes on to the Round.",
+   "note": "A bridge."
+  },
+  "cymbals": {
+   "name": "The Cymbals",
+   "line": "The gate: two discs of brass",
+   "about": "The gate of the museum is a pair of cymbals: two discs of brass, nine metres across, one on each side of the way. From the bridge you see only their thin edges. Between them you see their faces. The west one carries a map of India in relief, the east one the logos of the two partners who present the museum. Two stairs rise from here to the lip of the great bell.",
+   "note": "The gate. A pair of cymbals such as manjira or kartal."
+  },
+  "round": {
+   "name": "The Round",
+   "line": "The floor round the gong",
+   "about": "A round hall, forty-three metres across and seven and a half metres high, with the shaft in its middle. Eight ways lead out to the eight bells, and two more climb inside the wall. Two gates, one in the north and one in the south, open to the gong. From the gong you see fifty-six metres up.",
+   "note": "A round hall."
+  },
+  "copper": {
+   "name": "The Copper Bell",
+   "line": "Raised with the hammer, as from one sheet",
+   "about": "A round room inside a bell of copper, twenty-three metres across and fourteen and a half metres high. Its craft is raising: a flat sheet is hammered until it is a vessel, and every blow stays visible. The marks on this wall are those of such a hammer, made large. Its tone is Sa.",
+   "note": "Raising: hammering a flat sheet until it is a vessel."
+  },
+  "bronze": {
+   "name": "The Bronze Bell",
+   "line": "Cast, with two notes",
+   "about": "A room inside a bell of bronze. Its craft is casting. Its floor has the form of an almond and not of a circle, so the bell has two notes. Its tone is Re."
+  },
+  "brass": {
+   "name": "The Brass Bell",
+   "line": "Cast, turned and polished to a mirror",
+   "about": "A room inside a bell of brass with twelve petals. Its crafts are casting, turning and polishing. The wall is a mirror, and whoever stands here sees the works many times over. Its tone is Ga."
+  },
+  "thread": {
+   "name": "The Thread Bell",
+   "line": "Wax threads, turned into metal",
+   "about": "A room inside a bell made like Dhokra work. Threads of wax are laid over a core of clay, and then metal is cast in their place. The wall is open between the threads, and the low sun throws a net of light on the floor. Its tone is Ma.",
+   "note": "Wax thread, as in Dhokra casting (ढोकरा, ডোকরা). Not sewing thread."
+  },
+  "iron": {
+   "name": "The Iron Bell",
+   "line": "Forged, folded and riveted",
+   "about": "A room inside a bell of iron plates, forged, folded and joined with rivets. It is the darkest of the eight: light comes only through the holes of the rivets. Its tone is Pa."
+  },
+  "bidri": {
+   "name": "The Bidri Bell",
+   "line": "Blackened metal, with silver let in",
+   "about": "A room inside a bell of bidri: a zinc alloy, blackened, with silver let into it. Vines of silver begin at the lip and turn into stars above, like a night sky. Its tone is Dha.",
+   "note": "बीदरी, বিদ্রি."
+  },
+  "silver": {
+   "name": "The Silver Bell",
+   "line": "Chased from both sides",
+   "about": "A room inside a bell of silver. Its craft is chasing: the sheet is worked from both sides until the pattern stands out. Light falls in through four slits and runs along the relief. Its tone is Ni.",
+   "note": "Chasing: work with small punches, on both sides of the sheet."
+  },
+  "gold": {
+   "name": "The Gold Bell",
+   "line": "Grains, wires and hanging drops",
+   "about": "A room inside a bell of gold, the brightest of the eight. Its craft is the work of the goldsmith: small grains, fine wires, and drops that hang from the lip. Its tone is the high Sa.",
+   "note": "Grains: tiny balls of gold."
+  },
+  "gong": {
+   "name": "The Gong",
+   "line": "It rises with whoever stands on it",
+   "about": "A round floor of bronze, twenty metres across, that rises along a post in the middle of the shaft. In its centre stands a round table of sand. Strike the gong, choose a floor, and it goes there on one long note. From the Round to the lamps it takes twenty-four seconds. Its gates are shut while it moves.",
+   "note": "See the note at gong.title."
+  },
+  "treasury": {
+   "name": "The Treasury",
+   "line": "The way up in the west wall",
+   "about": "A vaulted way inside the wall that climbs round the shaft, half a turn for each floor. It has no steps. Lamps burn along it, and small windows look into the hollow of the great bell.",
+   "note": "Name of a way inside the wall, as if the wall were a treasure house."
+  },
+  "drawers": {
+   "name": "The Drawers",
+   "line": "The way up in the east wall",
+   "about": "The twin of the way in the west wall. It climbs on the other side, half a turn for each floor, without steps, past lamps and small windows.",
+   "note": "Name of the other way inside the wall: as if the wall were a cabinet with drawers."
+  },
+  "lamps": {
+   "name": "The Lamps",
+   "line": "Lamps, and vessels of worship",
+   "about": "The east half of the highest ring, fifty-six metres above the Round. Its only light is fire. Along the outer wall stand lamps, candle holders, vessels for incense and bells used in worship. Sacred images stand in raised niches on the inner side."
+  },
+  "images": {
+   "name": "The Images",
+   "line": "Sacred images, each in its niche",
+   "about": "The west half of the highest ring. Images of the Buddha, of Shiva, Vishnu, Krishna, Ganesha and others stand in raised niches on the inner side, and all of them face the visitor. Nobody walks above them.",
+   "note": "Sacred images: मूर्तियाँ, মূর্তি, in a respectful word."
+  },
+  "steps": {
+   "name": "The Last Steps",
+   "line": "Seven times seven steps",
+   "about": "A dark, narrow stair with seven landings and one lamp on each. The gong does not carry anybody here: the last part everybody goes on foot. It leads into the hall under the crown."
+  },
+  "dancer": {
+   "name": "The Dancer",
+   "line": "Shiva, Lord of the Dance",
+   "about": "The hall under the crown, twenty-one metres across and twenty-two and a half metres high, lit by flames. In its middle stands Shiva Nataraja, the Lord of the Dance, made in Tamil Nadu in the 1000s, at his true size and raised. Twelve works stand round him. Eight leaves of eight metals close above. By night they open, and the seven rings stand in one line behind him.",
+   "note": "Shiva Nataraja. Please use the respectful form of your language."
+  },
+  "table": {
+   "name": "The Table",
+   "line": "Pots, ladles and water jars",
+   "about": "The east half of the first ring. Pots, ladles and water jars stand in seven bays under a ceiling hung with bowls.",
+   "note": "Names of halves of rings: one word each. Here a table to eat at."
+  },
+  "house": {
+   "name": "The House",
+   "line": "Lamps and things of the house",
+   "about": "The west half of the first ring. Lamps and other things of the house stand in seven bays."
+  },
+  "counter": {
+   "name": "The Counter",
+   "line": "Coins and locks",
+   "about": "The east half of the second ring: a street of booths with coins and locks. It is the lowest of all the rings.",
+   "note": "The counter of a shop."
+  },
+  "scales": {
+   "name": "The Scales",
+   "line": "Scales and weights",
+   "about": "The west half of the second ring: booths with scales and weights. From this ring two bridges go out to the lip of the great bell.",
+   "note": "Scales for weighing."
+  },
+  "blade": {
+   "name": "The Blade",
+   "line": "Arms, as the work of smiths",
+   "about": "The east half of the third ring. It has the form of a star, with one work in each point. Arms are shown here as craft, and never in a game."
+  },
+  "shield": {
+   "name": "The Shield",
+   "line": "Shields and armour",
+   "about": "The west half of the third ring, the other points of the star. A balcony looks out over the eight bells."
+  },
+  "struck": {
+   "name": "The Struck",
+   "line": "Music that is struck",
+   "about": "The east half of the fourth ring, the highest of the rings inside. Bells and gongs stand along a waving wall. What is struck here, sounds.",
+   "note": "Instruments that are struck."
+  },
+  "blown": {
+   "name": "The Blown",
+   "line": "Music that is blown",
+   "about": "The west half of the fourth ring. Horns and other instruments that are blown stand along a waving wall, under a vault that opens like a horn.",
+   "note": "Instruments that are blown."
+  },
+  "necklace": {
+   "name": "The Necklace",
+   "line": "What is worn",
+   "about": "The east half of the fifth ring: small dark rooms like beads on a string, with a few pieces in each, close to the eye."
+  },
+  "mirror": {
+   "name": "The Mirror",
+   "line": "Mirrors, and what belongs to them",
+   "about": "The west half of the fifth ring: more small dark rooms, each with a few pieces and one small light for each piece."
+  },
+  "heavens": {
+   "name": "The Heavens",
+   "line": "Globes and astrolabes",
+   "about": "The east half of the sixth ring. Globes and astrolabes stand under a blue dome with stars.",
+   "note": "The sky as astronomers see it."
+  },
+  "hours": {
+   "name": "The Hours",
+   "line": "Dials and clocks",
+   "about": "The west half of the sixth ring. In the south a beam of sunlight falls through the wall on a great dial and tells the hour.",
+   "note": "The hours of the day."
+  },
+  "fire": {
+   "name": "The Fire",
+   "line": "Where metal is melted",
+   "about": "A hall under the Round, with a casting floor and a channel for molten metal.",
+   "note": "The rooms from The Table to The Bazaar are closed in the first part. Their names are needed now, for the map and the doors."
+  },
+  "ironworks": {
+   "name": "The Ironworks",
+   "line": "The great machines",
+   "about": "The west side of the hall under the Round, with great machines at their true size.",
+   "note": "A place where iron is made."
+  },
+  "carillon": {
+   "name": "The Carillon",
+   "line": "Bells to play on",
+   "about": "The east half of the walk on the lip of the great bell, in the open air above the clouds, with bells that visitors can play.",
+   "note": "A set of bells on which tunes are played."
+  },
+  "bazaar": {
+   "name": "The Bazaar",
+   "line": "Nine stalls above the clouds",
+   "about": "The west half of the walk on the lip of the great bell, in the open air, with nine stalls."
+  }
+ },
+ "map": {
+  "note": "The words of the map and of the card of the gong. They already have a first Hindi and Bengali. Please check them, and use the same words for the same floors, metals and the gong in “text” and “rooms”. Send back only what you change, in the form \"map\": { \"<key>\": \"…\" }.",
+  "words": {
+   "map.round": {
+    "en": "Near",
+    "hi": "पास",
+    "bn": "কাছে"
+   },
+   "map.group": {
+    "en": "Plan of this floor. Choose a place to go there",
+    "hi": "इस मंज़िल का नक्शा। वहाँ जाने के लिए कोई जगह चुनें",
+    "bn": "এই তলার মানচিত্র। সেখানে যেতে একটি জায়গা বেছে নিন"
+   },
+   "map.floor.crown": {
+    "en": "Crown",
+    "hi": "शिखर",
+    "bn": "শিখর"
+   },
+   "map.floor.lamp": {
+    "en": "Lamp",
+    "hi": "दीप",
+    "bn": "প্রদীপ"
+   },
+   "map.floor.sky": {
+    "en": "Sky",
+    "hi": "आकाश",
+    "bn": "আকাশ"
+   },
+   "map.floor.body": {
+    "en": "Body",
+    "hi": "देह",
+    "bn": "দেহ"
+   },
+   "map.floor.voice": {
+    "en": "Voice",
+    "hi": "स्वर",
+    "bn": "স্বর"
+   },
+   "map.floor.field": {
+    "en": "Field",
+    "hi": "रणभूमि",
+    "bn": "রণভূমি"
+   },
+   "map.floor.market": {
+    "en": "Market",
+    "hi": "हाट",
+    "bn": "হাট"
+   },
+   "map.floor.house": {
+    "en": "House",
+    "hi": "घर",
+    "bn": "গৃহ"
+   },
+   "map.floor.mouth": {
+    "en": "Bells",
+    "hi": "घंटा-कक्ष",
+    "bn": "ঘণ্টা"
+   },
+   "map.floor.fire": {
+    "en": "Fire",
+    "hi": "अग्नि",
+    "bn": "অগ্নি"
+   },
+   "map.short.copper": {
+    "en": "Copper",
+    "hi": "ताँबा",
+    "bn": "তামা"
+   },
+   "map.short.bronze": {
+    "en": "Bronze",
+    "hi": "काँसा",
+    "bn": "ব্রোঞ্জ"
+   },
+   "map.short.brass": {
+    "en": "Brass",
+    "hi": "पीतल",
+    "bn": "পিতল"
+   },
+   "map.short.thread": {
+    "en": "Thread",
+    "hi": "मोम-धागा",
+    "bn": "মোম-সুতো"
+   },
+   "map.short.iron": {
+    "en": "Iron",
+    "hi": "लोहा",
+    "bn": "লোহা"
+   },
+   "map.short.bidri": {
+    "en": "Bidri",
+    "hi": "बीदरी",
+    "bn": "বিদ্রি"
+   },
+   "map.short.silver": {
+    "en": "Silver",
+    "hi": "चाँदी",
+    "bn": "রুপো"
+   },
+   "map.short.gold": {
+    "en": "Gold",
+    "hi": "सोना",
+    "bn": "সোনা"
+   },
+   "map.shut": {
+    "en": "Not open yet",
+    "hi": "अभी खुला नहीं",
+    "bn": "এখনও খোলেনি"
+   },
+   "map.shutAt": {
+    "en": "{room}: not open yet",
+    "hi": "{room}: अभी खुला नहीं",
+    "bn": "{room}: এখনও খোলেনি"
+   },
+   "map.hereAt": {
+    "en": "{room}: you are here",
+    "hi": "{room}: आप यहाँ हैं",
+    "bn": "{room}: আপনি এখানে"
+   },
+   "map.worksIn": {
+    "en": "Works in {room}",
+    "hi": "{room}: कृतियाँ",
+    "bn": "{room}: শিল্পকর্ম"
+   },
+   "map.noWorks": {
+    "en": "No works stand here",
+    "hi": "यहाँ कोई कृति नहीं है",
+    "bn": "এখানে কোনও শিল্পকর্ম নেই"
+   },
+   "map.ways": {
+    "en": "The way through the wall is open. The rooms of this floor are not.",
+    "hi": "दीवार के भीतर का रास्ता खुला है। इस मंज़िल के कक्ष अभी नहीं खुले।",
+    "bn": "দেয়ালের ভিতরের পথ খোলা। এই তলার কক্ষগুলি এখনও খোলেনি।"
+   },
+   "plan.title": {
+    "en": "The bell, floor by floor",
+    "hi": "महाघंटा, मंज़िल-दर-मंज़िल",
+    "bn": "মহাঘণ্টা, তলায় তলায়"
+   },
+   "plan.key": {
+    "en": "Dots are works. The red drop is you.",
+    "hi": "बिंदु कृतियाँ हैं। लाल बूँद आप हैं।",
+    "bn": "বিন্দুগুলি শিল্পকর্ম। লাল ফোঁটাটি আপনি।"
+   },
+   "gong.strike": {
+    "en": "Strike",
+    "hi": "बजाएँ",
+    "bn": "বাজান"
+   },
+   "gong.call": {
+    "en": "Strike to call it",
+    "hi": "बुलाने के लिए बजाएँ",
+    "bn": "ডাকতে বাজান"
+   },
+   "gong.crown": {
+    "en": "By the last steps",
+    "hi": "आख़िरी सीढ़ियों से",
+    "bn": "শেষ সিঁড়ি দিয়ে"
+   },
+   "gong.stops": {
+    "en": "Stops of the gong",
+    "hi": "थाल के पड़ाव",
+    "bn": "কাঁসরের থামার জায়গা"
+   },
+   "gong.where": {
+    "en": "Where to?",
+    "hi": "कहाँ जाना है?",
+    "bn": "কোথায় যাবেন?"
+   },
+   "gong.at": {
+    "en": "It waits at {floor}",
+    "hi": "अभी यहाँ रुका है: {floor}",
+    "bn": "এখন এখানে থেমে আছে: {floor}"
+   },
+   "gong.up": {
+    "en": "Rising to {floor}",
+    "hi": "ऊपर जा रहा है: {floor}",
+    "bn": "উপরে উঠছে: {floor}"
+   },
+   "gong.down": {
+    "en": "Sinking to {floor}",
+    "hi": "नीचे जा रहा है: {floor}",
+    "bn": "নীচে নামছে: {floor}"
+   },
+   "gong.coming": {
+    "en": "Coming to you",
+    "hi": "आपके पास आ रहा है",
+    "bn": "আপনার কাছে আসছে"
+   },
+   "gong.busy": {
+    "en": "The gong is on its way",
+    "hi": "यह रास्ते में है",
+    "bn": "এটি পথে আছে"
+   },
+   "gong.closing": {
+    "en": "The gates close",
+    "hi": "द्वार बंद हो रहे हैं",
+    "bn": "ফটক বন্ধ হচ্ছে"
+   },
+   "gong.opening": {
+    "en": "The gates open",
+    "hi": "द्वार खुल रहे हैं",
+    "bn": "ফটক খুলছে"
+   },
+   "gong.blocked": {
+    "en": "Somebody stands in the gate",
+    "hi": "द्वार में कोई खड़ा है",
+    "bn": "ফটকে কেউ দাঁড়িয়ে আছেন"
+   },
+   "gong.step": {
+    "en": "Step onto it",
+    "hi": "इस पर आ जाइए",
+    "bn": "এর উপর উঠে আসুন"
+   },
+   "gong.fade": {
+    "en": "Fade instead of the ride",
+    "hi": "सवारी के बिना पहुँचें",
+    "bn": "ওঠানামা ছাড়াই পৌঁছান"
+   },
+   "gong.fade.note": {
+    "en": "The view goes dark and comes back on the other floor. On by itself when motion is reduced",
+    "hi": "दृश्य अँधेरा होता है और दूसरी मंज़िल पर लौटता है। गति कम करने पर यह अपने आप चालू रहता है",
+    "bn": "দৃশ্য অন্ধকার হয়ে অন্য তলায় ফিরে আসে। নড়াচড়া কমালে এটি নিজেই চালু থাকে"
+   }
+  }
+ },
+ "film": [
+  {
+   "en": "A great bell hangs above the clouds.",
+   "note": "Spoken and written during the flight in, about 24 seconds in all. Three lines."
+  },
+  {
+   "en": "Seven rings turn round it, and eight bells hang inside.",
+   "note": "Inside: in the great bell."
+  },
+  {
+   "en": "A chain leads in. This is its last link.",
+   "note": "Said when one is set down on the last ring of the chain."
+  }
+ ]
+}

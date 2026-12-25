@@ -1,0 +1,13 @@
+{
+ "room": "market-up-west",
+ "exposure": 1.0,
+ "noise": 0.02,
+ "clamp": 6,
+ "bake": [
+  {
+   "room": "market-up-west",
+   "size": 2048,
+   "samples": 256
+  }
+ ]
+}

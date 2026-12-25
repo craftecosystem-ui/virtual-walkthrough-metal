@@ -1,0 +1,38 @@
+{
+ "bell": "lamp",
+ "web": true,
+ "shots": [
+  {
+   "name": "ring-40",
+   "pitch": 0,
+   "size": [
+    1280,
+    720
+   ],
+   "samples": 128,
+   "from": [
+    40,
+    16.6
+   ],
+   "az": 120,
+   "fov": 78,
+   "high": 57.62
+  },
+  {
+   "name": "tree-west",
+   "pitch": 0,
+   "size": [
+    1280,
+    720
+   ],
+   "samples": 128,
+   "from": [
+    260,
+    14.6
+   ],
+   "az": 284,
+   "fov": 78,
+   "high": 57.62
+  }
+ ]
+}

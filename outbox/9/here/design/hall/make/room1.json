@@ -1,0 +1,22 @@
+{
+ "world": 4.0,
+ "panes": 18,
+ "flame": 1500,
+ "lantern": 5200,
+ "exposure": 0.55,
+ "shapes": "shapes/web",
+ "only": [
+  "6862a3c6"
+ ],
+ "room": {
+  "light": 4096,
+  "samples": 256,
+  "parts": 8
+ },
+ "workSize": 1024,
+ "paneSeen": [
+  0.55,
+  0.72,
+  1.0
+ ]
+}

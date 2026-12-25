@@ -1,0 +1,8 @@
+{
+ "private": true,
+ "type": "module",
+ "dependencies": {
+  "draco3d": "1.5.9",
+  "three-mesh-bvh": "0.10.1"
+ }
+}

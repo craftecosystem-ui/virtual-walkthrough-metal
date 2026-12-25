@@ -1,0 +1,1 @@
+{ "extends": "../../../virtual-walkthrough-metal/tsconfig.json", "compilerOptions": { "types": ["node"], "typeRoots": ["../../../virtual-walkthrough-metal/node_modules/@types"], "incremental": false, "plugins": [] }, "include": ["src/**/*.ts", "tests/**/*.ts", "make/**/*.ts"], "exclude": [] }

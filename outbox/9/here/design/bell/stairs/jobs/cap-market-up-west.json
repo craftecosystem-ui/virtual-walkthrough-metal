@@ -1,0 +1,19 @@
+{
+ "room": "market-up-west",
+ "exposure": 1.0,
+ "noise": 0.02,
+ "clamp": 6,
+ "captures": [
+  {
+   "room": "market-up-west",
+   "file": "cap-1.npy",
+   "at": [
+    -27.9,
+    19.72,
+    0.0
+   ],
+   "wide": 2048,
+   "samples": 128
+  }
+ ]
+}

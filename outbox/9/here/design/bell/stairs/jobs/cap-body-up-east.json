@@ -1,0 +1,19 @@
+{
+ "room": "body-up-east",
+ "exposure": 1.0,
+ "noise": 0.02,
+ "clamp": 6,
+ "captures": [
+  {
+   "room": "body-up-east",
+   "file": "cap-1.npy",
+   "at": [
+    27.65,
+    44.75,
+    -0.0
+   ],
+   "wide": 2048,
+   "samples": 128
+  }
+ ]
+}

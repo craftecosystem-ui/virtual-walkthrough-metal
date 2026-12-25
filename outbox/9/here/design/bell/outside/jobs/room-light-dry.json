@@ -1,0 +1,63 @@
+{"dry": true, "limit": 720, 
+ "moment": {
+  "house": -8,
+  "market": -76,
+  "field": -40,
+  "voice": -71,
+  "body": -46,
+  "sky": -66,
+  "lamp": -52
+ },
+ "noise": 0.011,
+ "bounces": [
+  6,
+  3,
+  3,
+  24,
+  0
+ ],
+ "power": {
+  "cool": 0.5,
+  "warmth": 0.6,
+  "washlight": 2400,
+  "ringlight": 0.42,
+  "flame": 24.0,
+  "firelight": 11000,
+  "crown": 7000,
+  "gallery": 1.7,
+  "pane": 2.3,
+  "glowsun": 0.45,
+  "bellamp": 24.0
+ },
+ "finish": {
+  "exposure": 1.3,
+  "stars": 0.1,
+  "air": 0.0003,
+  "bloom": [
+   [
+    2.0,
+    0.06
+   ],
+   [
+    8,
+    0.03
+   ],
+   [
+    36,
+    0.016
+   ],
+   [
+    150,
+    0.01
+   ]
+  ]
+ },
+ "room": "room.glb",
+ "veil": -60,
+ "bake": [
+  {
+   "size": 4096,
+   "samples": 16
+  }
+ ]
+}

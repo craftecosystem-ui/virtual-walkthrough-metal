@@ -1,0 +1,21 @@
+export const ARRIVED = FILM_STOPS[FILM_STOPS.length - 1].t
+export const TITLE = { from: 1, to: 7 }
+export type FilmCue = 'great'
+export const FILM_CUES: readonly { t: number; cue: FilmCue }[] = [{ t: 34, cue: 'great' }]
+
+export interface Line { t: number; end: number; say: string }
+export function linesOf(stops: readonly FilmStop[]): Line[] {
+  const said = stops.filter((k) => k.say), last = stops.length ? stops[stops.length - 1].t : 0
+  return said.map((k, i) => ({ t: k.t, say: k.say!, end: Math.min(k.t + Math.max(4, k.say!.split(/\s+/).length / 2.4 + 0.6), said[i + 1]?.t ?? last) }))
+}
+export const captionAt = (lines: readonly Line[], t: number): string => lines.find((l) => t >= l.t && t < l.end)?.say ?? ''
+
+const cr = (a: number, b: number, c: number, d: number, ta: number, tb: number, tc: number, td: number, t: number) => {
+  const m1 = (c - a) / (tc - ta || 1), m2 = (d - b) / (td - tb || 1), h = tc - tb, s = (t - tb) / h, s2 = s * s, s3 = s2 * s
+  return (2 * s3 - 3 * s2 + 1) * b + (s3 - 2 * s2 + s) * h * m1 + (-2 * s3 + 3 * s2) * c + (s3 - s2) * h * m2
+}
+export function filmAt(stops: readonly FilmStop[], t: number): { p: [number, number, number]; l: [number, number, number]; i: number } {
+  const n = stops.length; let i = 0; while (i < n - 2 && stops[i + 1].t <= t) i++
+  const K = [stops[Math.max(0, i - 1)], stops[i], stops[i + 1], stops[Math.min(n - 1, i + 2)]], f = (k: 'p' | 'l') => [0, 1, 2].map((q) => cr(K[0][k][q], K[1][k][q], K[2][k][q], K[3][k][q], K[0].t, K[1].t, K[2].t, K[3].t, t)) as [number, number, number]
+  return { p: f('p'), l: f('l'), i }
+}

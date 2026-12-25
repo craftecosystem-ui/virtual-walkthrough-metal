@@ -1,0 +1,9 @@
+{
+ "note": "The one place for the six great stands: top = metres over the floor of the sawn face, r = its radius, high = height of the work in metres (lamps aim at its middle). hold: a rest under the work that lifts its zero point by `lift` and leans it by `tilt` degrees towards the visitor. After a change build again.",
+ "round-1": { "work": "82654d99", "top": 0.92, "r": 0.56, "high": 0.58 },
+ "round-2": { "work": "a84c35cb", "top": 0.78, "r": 0.66, "high": 0.40 },
+ "round-3": { "work": "4804dc03", "top": 1.04, "r": 0.42, "high": 0.10, "hold": { "lift": 0.14, "tilt": 40 } },
+ "round-4": { "work": "681f76e1", "top": 0.92, "r": 0.56, "high": 0.59 },
+ "round-5": { "work": "659d124e", "top": 0.78, "r": 0.66, "high": 0.39 },
+ "round-6": { "work": "1b80a691", "top": 1.00, "r": 0.48, "high": 0.22 }
+}

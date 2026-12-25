@@ -1,0 +1,46 @@
+{
+ "room": "field-up-west",
+ "exposure": 1.0,
+ "noise": 0.02,
+ "clamp": 6,
+ "shots": [
+  {
+   "name": "field-up-west-mid",
+   "eye": [
+    -28.05,
+    27.002,
+    0.0
+   ],
+   "at": [
+    -28.05,
+    26.792,
+    -3.0
+   ],
+   "fov": 75,
+   "samples": 96,
+   "size": [
+    1280,
+    720
+   ]
+  },
+  {
+   "name": "field-up-west-down",
+   "eye": [
+    -28.2,
+    27.002,
+    0.0
+   ],
+   "at": [
+    -28.2,
+    26.342,
+    3.0
+   ],
+   "fov": 75,
+   "samples": 96,
+   "size": [
+    1280,
+    720
+   ]
+  }
+ ]
+}

@@ -1,0 +1,142 @@
+{
+ "bell": "bronze",
+ "web": true,
+ "shots": [
+  {
+   "name": "bronze-work-2",
+   "size": [
+    960,
+    540
+   ],
+   "samples": 96,
+   "from": [
+    265.5,
+    4.35
+   ],
+   "high": 1.62,
+   "az": 265.5,
+   "pitch": -3,
+   "fov": 52,
+   "lamps": 3.0
+  },
+  {
+   "name": "bronze-work-3",
+   "size": [
+    960,
+    540
+   ],
+   "samples": 96,
+   "from": [
+    301.5,
+    6.65
+   ],
+   "high": 1.62,
+   "az": 301.5,
+   "pitch": -3,
+   "fov": 52,
+   "lamps": 3.0
+  },
+  {
+   "name": "bronze-work-4",
+   "size": [
+    960,
+    540
+   ],
+   "samples": 96,
+   "from": [
+    337.5,
+    3.85
+   ],
+   "high": 1.62,
+   "az": 337.5,
+   "pitch": -3,
+   "fov": 52,
+   "lamps": 3.0
+  },
+  {
+   "name": "bronze-work-5",
+   "size": [
+    960,
+    540
+   ],
+   "samples": 96,
+   "from": [
+    13.5,
+    6.65
+   ],
+   "high": 1.62,
+   "az": 13.5,
+   "pitch": -3,
+   "fov": 52,
+   "lamps": 3.0
+  },
+  {
+   "name": "bronze-work-6",
+   "size": [
+    960,
+    540
+   ],
+   "samples": 96,
+   "from": [
+    49.5,
+    4.35
+   ],
+   "high": 1.62,
+   "az": 49.5,
+   "pitch": -3,
+   "fov": 52,
+   "lamps": 3.0
+  },
+  {
+   "name": "bronze-work-7",
+   "size": [
+    960,
+    540
+   ],
+   "samples": 96,
+   "from": [
+    94.6,
+    7.759
+   ],
+   "high": 1.62,
+   "az": 6.48,
+   "pitch": -3,
+   "fov": 52,
+   "lamps": 3.0
+  },
+  {
+   "name": "bronze-work-8",
+   "size": [
+    960,
+    540
+   ],
+   "samples": 96,
+   "from": [
+    115.65,
+    6.683
+   ],
+   "high": 1.62,
+   "az": 268.5,
+   "pitch": -3,
+   "fov": 52,
+   "lamps": 3.0
+  },
+  {
+   "name": "bronze-work-9",
+   "size": [
+    960,
+    540
+   ],
+   "samples": 96,
+   "from": [
+    157.5,
+    6.65
+   ],
+   "high": 1.62,
+   "az": 157.5,
+   "pitch": -3,
+   "fov": 52,
+   "lamps": 3.0
+  }
+ ]
+}

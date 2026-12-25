@@ -1,0 +1,181 @@
+{
+ "parts": [
+  "bud",
+  "side*",
+  "endwall",
+  "landing",
+  "floor7",
+  "bridge",
+  "outer",
+  "ledge",
+  "lamp",
+  "chain",
+  "standlamp",
+  "rack.flames",
+  "stand.flames",
+  "lamp.flames",
+  "ledge.flames",
+  "outer.flames"
+ ],
+ "between": [
+  55.5,
+  64.5
+ ],
+ "power": {
+  "rack": 0.016,
+  "stand": 0.3,
+  "lamp": 1.7,
+  "ledge": 1.0,
+  "outer": 0.35
+ },
+ "web": [
+  {
+   "room": "gong",
+   "y": 56
+  },
+  {
+   "room": "shaft-sky"
+  },
+  {
+   "room": "shaft-lamp"
+  }
+ ],
+ "exposure": 0.9,
+ "noise": 0.015,
+ "clamp": 6,
+ "white": [
+  0.95,
+  1.0,
+  1.12
+ ],
+ "areas": [
+  {
+   "r": 3.7,
+   "wide": 4.55,
+   "at": [
+    0,
+    64.9,
+    0
+   ],
+   "radiance": 1.1,
+   "seen": 0.22,
+   "sky": [
+    0.13,
+    0.3,
+    1.0
+   ],
+   "colour": [
+    0.55,
+    0.75,
+    1.0
+   ]
+  }
+ ],
+ "collars": [
+  {
+   "r": 4.55,
+   "y": [
+    63.84,
+    65.0
+   ],
+   "colour": [
+    0.2,
+    0.125,
+    0.05
+   ],
+   "rough": 0.5
+  }
+ ],
+ "dusk": [
+  {
+   "n": 28,
+   "turn": 75,
+   "r": 3.4,
+   "y": 64.7,
+   "to": 61.9,
+   "E": 1.1,
+   "wide": 6.0,
+   "size": 1.4,
+   "blend": 1.0,
+   "colour": [
+    0.34,
+    0.55,
+    1.0
+   ]
+  }
+ ],
+ "shots": [
+  {
+   "name": "s-lamp-a",
+   "eye": [
+    -4.9,
+    57.62,
+    5.3
+   ],
+   "at": [
+    0.9,
+    58.6,
+    -10.5
+   ],
+   "fov": 74,
+   "samples": 128,
+   "size": [
+    1280,
+    720
+   ]
+  },
+  {
+   "name": "s-lamp-b",
+   "eye": [
+    4.2,
+    57.62,
+    7.4
+   ],
+   "at": [
+    1.4,
+    65.0,
+    -4.0
+   ],
+   "fov": 80,
+   "samples": 128,
+   "size": [
+    1280,
+    720
+   ]
+  }
+ ],
+ "bake": [
+  {
+   "room": "shaft-lamp",
+   "size": 2048,
+   "samples": 256
+  },
+  {
+   "room": "gong",
+   "size": 2048,
+   "samples": 256
+  }
+ ],
+ "beams": [
+  {
+   "room": "shaft-lamp"
+  },
+  {
+   "room": "gong",
+   "y": 56
+  }
+ ],
+ "captures": [
+  {
+   "room": "shaft-lamp",
+   "file": "cap-1.npy",
+   "at": [
+    0,
+    57.75,
+    7.2
+   ],
+   "wide": 4096,
+   "samples": 128
+  }
+ ]
+}

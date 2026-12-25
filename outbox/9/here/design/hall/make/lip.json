@@ -1,0 +1,31 @@
+{
+ "world": 4.0,
+ "panes": 18,
+ "flame": 1500,
+ "lantern": 5200,
+ "exposure": 0.55,
+ "shapes": "shapes/web",
+ "only": [
+  "6862a3c6"
+ ],
+ "room": {
+  "out": "room-lip",
+  "light": 4096,
+  "samples": 64,
+  "parts": 2,
+  "skip": [
+   "tray"
+  ]
+ },
+ "workSize": 1024,
+ "paneSeen": [
+  0.55,
+  0.72,
+  1.0
+ ],
+ "without": [
+  "post",
+  "bowls",
+  "tray"
+ ]
+}

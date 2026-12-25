@@ -1,0 +1,8 @@
+{
+ "bell": "lamp",
+ "web": true,
+ "bake": {
+  "size": 4096,
+  "samples": 512
+ }
+}

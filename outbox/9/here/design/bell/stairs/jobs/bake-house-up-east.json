@@ -1,0 +1,26 @@
+{
+ "room": "house-up-east",
+ "exposure": 1.0,
+ "noise": 0.02,
+ "clamp": 6,
+ "bake": [
+  {
+   "room": "house-up-east",
+   "size": 2048,
+   "samples": 256
+  }
+ ],
+ "captures": [
+  {
+   "room": "house-up-east",
+   "file": "cap-1.npy",
+   "at": [
+    23.9,
+    13.62,
+    -0.0
+   ],
+   "wide": 2048,
+   "samples": 128
+  }
+ ]
+}

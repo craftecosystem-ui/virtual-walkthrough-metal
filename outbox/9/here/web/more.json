@@ -1,0 +1,1362 @@
+{
+ "55a10e60": {
+  "title": "Jagiellonian Globe",
+  "look": {
+   "metal": 1,
+   "rough": 0.32,
+   "dirt": 0.6
+  },
+  "far": {
+   "tris": 7000
+  },
+  "farError": 0.004,
+  "date": "1st half of the 16th century, about 1510"
+ },
+ "276644be": {
+  "title": "Shrine of Saint Calmin and Saint Namadie, Mozac",
+  "factor": 0.0397,
+  "stated": "80 to 81 cm long, 24 cm wide, 45 cm high",
+  "sizeFrom": "scaled to the height of 45 cm given in the sources; the file has no unit",
+  "sacred": true,
+  "look": {
+   "gold": [
+    26,
+    62,
+    0.42,
+    0.03
+   ],
+   "rough": 0.34,
+   "else": 0.3
+  },
+  "material": "copper, enamel (as the source states it: cuivre; plates with enamel, small cast figures applied)",
+  "place": "made at Limoges; kept at Mozac, France",
+  "unknown": [
+   "date, holder and number are not told on the model's page"
+  ],
+  "rest": "stands by itself, but its front feet are broken 1.6 cm short: a wedge goes under them",
+  "faults": "The light of the photographs is painted in. The two front feet are broken short; the underside is open."
+ },
+ "b6b1ea06": {
+  "title": "Copper coin of Kanishka I",
+  "date": "127 to 150 CE",
+  "holder": "private collection",
+  "look": {
+   "metal": 0.6,
+   "rough": 0.5,
+   "dirt": 0.5,
+   "gain": 1.7
+  },
+  "place": "Kushan Empire",
+  "rest": "needs a holder",
+  "faults": null
+ },
+ "zen17669269": {
+  "turn": [
+   [
+    "y",
+    -40
+   ],
+   [
+    "x",
+    5.0
+   ],
+   [
+    "z",
+    0.25
+   ]
+  ],
+  "look": {
+   "metal": 1,
+   "rough": 0.42,
+   "dirt": 0.7
+  }
+ },
+ "396bb981": {
+  "look": {
+   "gold": [
+    24,
+    60,
+    0.4,
+    0.05
+   ],
+   "rough": 0.3,
+   "else": 0.22
+  },
+  "faults": null
+ },
+ "46a7d32c": {
+  "factor": 0.001,
+  "sizeFrom": "the file is in millimetres; the height agrees with the text"
+ },
+ "f5e1e8f8": {
+  "factor": 0.01,
+  "sizeFrom": "the file is in centimetres; length and width agree with the text"
+ },
+ "de43d186": {
+  "factor": 0.7972,
+  "sizeFrom": "scaled to the height given by the museum; the file itself is 1.61 m high",
+  "turn": [
+   [
+    "y",
+    180
+   ]
+  ],
+  "rest": "needs a fixing at its feet: it does not stand by itself",
+  "faults": "The file is 1.61 m high, the museum gives 1.28 m: scaled to 1.28 m."
+ },
+ "8f45c5ab": {
+  "look": {
+   "metal": 0.55,
+   "rough": 0.55,
+   "green": 0.8,
+   "dirt": 0.5
+  },
+  "turn": [
+   [
+    "x",
+    -2.78
+   ],
+   [
+    "z",
+    -0.29
+   ]
+  ]
+ },
+ "21495772": {
+  "look": {
+   "metal": 0.6,
+   "rough": 0.5,
+   "green": 0.8,
+   "dirt": 0.5
+  },
+  "turn": [
+   [
+    "x",
+    -3.69
+   ],
+   [
+    "z",
+    1.15
+   ]
+  ]
+ },
+ "e78b31c8": {
+  "turn": [
+   [
+    "y",
+    -60
+   ]
+  ],
+  "far": {
+   "tris": 4000
+  },
+  "farError": 0.006
+ },
+ "d68c2760": {
+  "turn": [
+   [
+    "y",
+    140
+   ]
+  ],
+  "rest": "needs a holder",
+  "faults": "The museum's number stands in red on the back."
+ },
+ "385fa9f0": {
+  "turn": [
+   [
+    "y",
+    -50
+   ]
+  ],
+  "note": "Read in centimetres the file gives a tube of 65 cm; the record says 74 cm, and that was used."
+ },
+ "si-c7c58": {
+  "source": "models/smithsonian/c7c58ff8/SAX-150k-4096-high.glb",
+  "factor": 0.0254,
+  "turn": [
+   [
+    "y",
+    180
+   ],
+   [
+    "z",
+    90
+   ]
+  ],
+  "look": {
+   "metal": 1,
+   "dirt": 0.8,
+   "floor": 0.2
+  },
+  "far": {
+   "tris": 6000
+  },
+  "farError": 0.004,
+  "rest": "needs a holder"
+ },
+ "8aed0978": {
+  "factor": 0.0005,
+  "title": "Openwork throne with a sun disc bearing the sign Om",
+  "holder": "Världskulturmuseet, Gothenburg",
+  "number": "1989.04.0030",
+  "record": "http://kulturarvsdata.se/SMVK-VKM/objekt/104516",
+  "place": "India",
+  "stated": "no size in the museum's record",
+  "sizeFrom": "measured by us from the scale in the museum's photographs, about plus or minus 10 per cent",
+  "note": "Given by the Indian state and taken into the museum in 1989. The record names no metal and no maker.",
+  "far": {
+   "tris": 9000
+  },
+  "farError": 0.003,
+  "faults": "No size is stated: ours is measured on the scale in the museum's photographs and may be wrong by a tenth. What the throne was made for is not told.",
+  "sacred": true
+ },
+ "pit-1987.33.1": {
+  "turn": [
+   [
+    "x",
+    57
+   ]
+  ],
+  "look": {
+   "metal": 1,
+   "rough": 0.42,
+   "dirt": 0.8
+  },
+  "rest": "needs a holder: it is tilted by 57 degrees"
+ },
+ "pit-1987.33.19": {
+  "look": {
+   "metal": 0.8,
+   "rough": 0.45,
+   "dirt": 0.6,
+   "gain": 1.4
+  }
+ },
+ "zen4560326": {
+  "look": {
+   "metal": 0.55,
+   "rough": 0.5,
+   "dirt": 0.5,
+   "gain": 1.25
+  },
+  "rest": "needs a holder"
+ },
+ "de271b80": {
+  "factor": 0.001,
+  "turn": [
+   [
+    "y",
+    90
+   ]
+  ],
+  "sizeFrom": "the file is in millimetres; the length agrees with the text",
+  "rest": "needs a holder",
+  "faults": "The museum's number is written on it."
+ },
+ "f8914000": {
+  "factor": 0.001,
+  "turn": [
+   [
+    "z",
+    90
+   ]
+  ],
+  "sizeFrom": "the file is in millimetres; the length agrees with the text",
+  "rest": "needs a holder"
+ },
+ "f79b558e": {
+  "factor": 1,
+  "turn": [
+   [
+    "y",
+    145
+   ],
+   [
+    "x",
+    -34.02
+   ],
+   [
+    "z",
+    26.52
+   ]
+  ],
+  "sizeFrom": "the file is in metres; the length agrees with the text within 2.5 per cent",
+  "title": "Ploughshare",
+  "date": "1st half of the 14th century",
+  "material": "iron (Eisen / Iron)",
+  "place": "found at Büren-Steinhausen, Germany",
+  "faults": "Broken, as found."
+ },
+ "zen17749998": {
+  "look": {
+   "metal": 0.5,
+   "rough": 0.62,
+   "dirt": 0.5,
+   "gain": 1.3
+  },
+  "turn": [
+   [
+    "x",
+    -2.49
+   ],
+   [
+    "z",
+    1.72
+   ]
+  ]
+ },
+ "0fc3feb7": {
+  "turn": [
+   [
+    "y",
+    -15
+   ],
+   [
+    "x",
+    1.45
+   ],
+   [
+    "z",
+    3.12
+   ]
+  ],
+  "far": {
+   "tris": 3000
+  },
+  "faults": null
+ },
+ "4d4dfba6": {
+  "factor": 0.01,
+  "title": "Wade Cup",
+  "sizeFrom": "the file is in centimetres; the diameter agrees with the museum's, the height is 1.6 cm less than the museum's 11.5 cm"
+ },
+ "a61a3ecc": {
+  "factor": 1,
+  "sizeFrom": "the file is in metres; the size agrees with the museum's"
+ },
+ "d31e7161": {
+  "factor": 0.7,
+  "sizeFrom": "scaled to the width and depth given by the museum",
+  "note": "The lid is shown lifted, as in the museum's file; the museum's height of 15.2 cm is with the lid closed.",
+  "look": {
+   "metal": 0.3,
+   "rough": 0.5,
+   "green": 0.8,
+   "dirt": 0.5
+  },
+  "turn": [
+   [
+    "x",
+    -2.04
+   ],
+   [
+    "z",
+    1.0
+   ]
+  ]
+ },
+ "4ec3a01b": {
+  "factor": 0.1042,
+  "sizeFrom": "scaled to the size given by the museum",
+  "look": {
+   "metal": 0.45,
+   "rough": 0.52,
+   "dirt": 0.5
+  }
+ },
+ "4848ad09": {
+  "title": "Rhyton",
+  "turn": [
+   [
+    "y",
+    -60
+   ]
+  ],
+  "rest": "needs a holder"
+ },
+ "3244236d": {
+  "title": "Vase"
+ },
+ "a254ffe2": {
+  "turn": [
+   [
+    "y",
+    -25
+   ]
+  ]
+ },
+ "b18ec4cc": {
+  "source": "models/cleveland/2020.216/2020.216.glb",
+  "look": {
+   "warm": [
+    0.02,
+    0.14
+   ],
+   "metal": 0.9,
+   "rough": 0.42,
+   "else": 0.85
+  },
+  "faults": "Pictures of 2,048 over 1.6 m: soft in a look from 30 cm, good from a metre on. Cloth behind the metal.",
+  "far": {
+   "tris": 5000
+  }
+ },
+ "zen20371912": {
+  "turn": [
+   [
+    "y",
+    -90
+   ]
+  ],
+  "look": {
+   "metal": 1,
+   "rough": 0.3,
+   "dirt": 0.5
+  },
+  "rest": "needs a holder"
+ },
+ "1ca2ab06": {
+  "turn": [
+   [
+    "x",
+    -93.12
+   ]
+  ],
+  "faults": "The light of the photographs is painted in. In the file the box stands on its edge; ours lies on its base with the lid up."
+ },
+ "f5f6785f": {
+  "factor": 0.3544,
+  "sizeFrom": "scaled to the height given by the museum",
+  "rest": "needs a holder"
+ },
+ "2d214e38": {
+  "factor": 1,
+  "sizeFrom": "the file is in metres and other files of this museum have their true size",
+  "note": "The museum's record gives 18.1 x 7.94 x 3.65 cm, the same as for another of its works, and the proportions of this figure do not fit it.",
+  "faults": "A block that looks modern lies under one knee."
+ },
+ "a0f8ccfe": {
+  "look": {
+   "metal": 0.9,
+   "rough": 0.45,
+   "dirt": 0.6
+  },
+  "turn": [
+   [
+    "x",
+    -3.58
+   ],
+   [
+    "z",
+    -1.27
+   ]
+  ],
+  "faults": "Dark. Only one photograph; the relief is made from the shape alone."
+ },
+ "9fde8186": {
+  "look": {
+   "metal": 0.85,
+   "rough": 0.5,
+   "dirt": 0.7
+  },
+  "title": "Baby Krishna, the butter thief",
+  "material": "bronze, cast"
+ },
+ "bcceaf7e": {
+  "turn": [
+   [
+    "x",
+    -90
+   ],
+   [
+    "x",
+    -0.9
+   ],
+   [
+    "z",
+    -10.71
+   ]
+  ],
+  "faults": null
+ },
+ "fcf2c297": {
+  "factor": 0.00835,
+  "title": "Tree of Heaven hanging oil lamp",
+  "holder": "Princeton University Art Museum",
+  "number": "1995-187",
+  "date": "14th to 15th century",
+  "material": "bronze",
+  "stated": "h. 21.7, w. 18.7, d. 18.5 cm",
+  "sizeFrom": "scaled to the width and depth given by the museum; its height of 21.7 cm does not fit the scan, which shows the hanging part as well",
+  "near": {
+   "tris": 46000
+  },
+  "far": {
+   "tris": 6000
+  },
+  "rest": "stands on the flat bottom of its bowl; its hook is free",
+  "faults": "The museum's height of 21.7 cm does not fit the scan, which is 30.9 cm high at the stated width.",
+  "place": "Java, Indonesia; late East Javanese",
+  "record": "https://data.artmuseum.princeton.edu/objects/2843"
+ },
+ "eaf19353": {
+  "factor": 0.01695,
+  "holder": "Princeton University Art Museum",
+  "number": "2003-29",
+  "date": "4th to 2nd century BCE",
+  "material": "bronze with cast and engraved designs",
+  "stated": "h. 33.8, w. 13.5, dish 13.0 cm, 4.6 kg",
+  "sizeFrom": "scaled to the height given by the museum",
+  "look": {
+   "metal": 0.5,
+   "rough": 0.55,
+   "green": 0.8,
+   "dirt": 0.5
+  },
+  "title": "Lamp with a sword bearer",
+  "turn": [
+   [
+    "y",
+    -28
+   ]
+  ],
+  "weapon": false,
+  "note": "The figure carries a sword.",
+  "place": "China; middle Warring States period to early Western Han dynasty",
+  "record": "https://data.artmuseum.princeton.edu/objects/41786"
+ },
+ "52a0567c": {
+  "factor": 0.15,
+  "title": "Oil lamp in the shape of a head",
+  "turn": [
+   [
+    "x",
+    -50
+   ],
+   [
+    "x",
+    -6.98
+   ],
+   [
+    "z",
+    1.67
+   ]
+  ],
+  "sizeFrom": "scaled to the size given by the museum",
+  "look": {
+   "metal": 0.6,
+   "rough": 0.5,
+   "green": 0.8,
+   "dirt": 0.5
+  },
+  "date": "1st century CE",
+  "note": "Found in a house in Tarraco. The museum calls it the head of an Ethiopian.",
+  "place": "found in a house of the Roman town Tarraco, Tarragona, Spain"
+ },
+ "c0308e64": {
+  "factor": 0.986,
+  "sizeFrom": "the file is in metres; the size agrees with the museum's within 1.5 per cent",
+  "look": {
+   "metal": 0.85,
+   "rough": 0.36,
+   "dirt": 0.6
+  }
+ },
+ "1034cd8e": {
+  "factor": 0.001,
+  "sizeFrom": "the file is in millimetres; the width agrees with the text, the height is 1 cm more",
+  "far": {
+   "tris": 6000
+  },
+  "sacred": false
+ },
+ "928b2980": {
+  "title": "Punch-marked silver coin, Mauryan",
+  "date": "322 to 185 BCE",
+  "place": "India",
+  "rest": "needs a holder"
+ },
+ "19d374be": {
+  "title": "Silver rupee in the name of Shah Alam II, Chhatarpur",
+  "date": "1767 to 1771, year 11",
+  "look": {
+   "metal": 0.9,
+   "rough": 0.42,
+   "gain": 1.7,
+   "dirt": 0.5
+  },
+  "rest": "needs a holder"
+ },
+ "024b32db": {
+  "title": "Lamp stand with a youth",
+  "fit": [
+   "y",
+   0.64
+  ],
+  "sizeFrom": "scaled to the height given in the text",
+  "date": "1st to 2nd century CE",
+  "number": "2341",
+  "stated": "64 cm high; base 26 x 26 x 16.7 cm",
+  "look": {
+   "metal": 0.6,
+   "rough": 0.5,
+   "gain": 1.6,
+   "dirt": 0.4
+  },
+  "turn": [
+   [
+    "x",
+    4.35
+   ],
+   [
+    "z",
+    4.35
+   ]
+  ],
+  "material": "bronze, cast by the lost-wax method"
+ },
+ "5bf26e20": {
+  "title": "Gold pendant",
+  "note": "Found in a vessel together with remains of bones and ashes, so it may come from a burial.",
+  "fit": [
+   "max",
+   0.03
+  ],
+  "sizeFrom": "scaled to the size given by the museum",
+  "date": "5th to 3rd century BCE",
+  "material": "gold, filigree (or filigranat)",
+  "place": "found at Castellet de Banyoles, Tivissa, Spain",
+  "rest": "needs a holder",
+  "look": {
+   "metal": 1,
+   "rough": 0.3,
+   "dirt": 0.6
+  }
+ },
+ "260cdf80": {
+  "title": "Incense burner in the shape of a bird",
+  "fit": [
+   "y",
+   0.118
+  ],
+  "sizeFrom": "scaled to the height given by the museum"
+ },
+ "88b3bd9c": {
+  "title": "Tinned copper basin",
+  "fit": [
+   "y",
+   0.15
+  ],
+  "sizeFrom": "scaled to the height given by the museum",
+  "date": "1800 to 1805 in the museum's catalogue; 1600 to 1750 on the model's page",
+  "place": "Iran",
+  "material": "copper, tinned, engraved, with niello",
+  "record": "https://sammlungonline.mkg-hamburg.de/de/object/Becken/1873.192/dc00118861"
+ },
+ "05ba93c6": {
+  "title": "Sword guard with Yoshitsune, Benkei and a plum tree",
+  "fit": [
+   "max",
+   0.075
+  ],
+  "sizeFrom": "scaled to the size given by the museum",
+  "rest": "needs a holder",
+  "look": {
+   "metal": 0.75,
+   "rough": 0.42,
+   "gain": 1.6,
+   "dirt": 0.3
+  },
+  "far": {
+   "tris": 4000
+  }
+ },
+ "36abcaca": {
+  "title": "Sheet with peacocks",
+  "fit": [
+   "max",
+   0.21
+  ],
+  "sizeFrom": "scaled to the length given in the text",
+  "date": "3rd century CE; lost or laid down between 300 and 370",
+  "material": "brass (Messing / Brass)",
+  "place": "made in a Roman province, probably in the east of what is now France; found at Castrop-Rauxel-Ickern, Germany",
+  "rest": "needs a holder",
+  "look": {
+   "metal": 0.7,
+   "rough": 0.42,
+   "gain": 4,
+   "dirt": 0.4
+  },
+  "turn": [
+   [
+    "y",
+    -90
+   ]
+  ]
+ },
+ "1c7cbe00": {
+  "title": "Candle holder in the shape of a stag",
+  "fit": [
+   "y",
+   0.124
+  ],
+  "sizeFrom": "scaled to the height given in the text",
+  "date": "1100 to 1200",
+  "material": "copper alloy (Kupferlegierung / Copper alloy)",
+  "place": "found at Hamm, Germany",
+  "turn": [
+   [
+    "x",
+    0.07
+   ],
+   [
+    "z",
+    -2.31
+   ],
+   [
+    "y",
+    -105
+   ]
+  ],
+  "look": {
+   "metal": 0.6,
+   "rough": 0.42,
+   "gain": 1.3,
+   "dirt": 0.4
+  }
+ },
+ "712d1e5c": {
+  "title": "Cauldron",
+  "fit": [
+   "y",
+   0.47
+  ],
+  "sizeFrom": "scaled to the height given in the text",
+  "turn": [
+   [
+    "y",
+    90
+   ]
+  ]
+ },
+ "4393d15c": {
+  "title": "Percolator",
+  "fit": [
+   "y",
+   1.46
+  ],
+  "sizeFrom": "scaled to the height given in the text",
+  "look": {
+   "metal": 0.9,
+   "rough": 0.36,
+   "gain": 5,
+   "dirt": 0.4
+  }
+ },
+ "717a24b2": {
+  "fit": [
+   "y",
+   0.1318
+  ],
+  "sizeFrom": "scaled to the height given by the museum",
+  "turn": [
+   [
+    "x",
+    -0.09
+   ],
+   [
+    "z",
+    1.77
+   ]
+  ]
+ },
+ "fd59ac58": {
+  "fit": [
+   "y",
+   0.12
+  ],
+  "sizeFrom": "scaled to the height given in the text"
+ },
+ "dd512dcd": {
+  "fit": [
+   "max",
+   0.0889
+  ],
+  "title": "Bracelet",
+  "place": "Nigeria",
+  "date": "about 1950",
+  "material": "brass, cast by the lost-wax method",
+  "holder": "Jacob and Jean Wine Collection",
+  "number": "555-1",
+  "stated": "3 1/2 in. in diameter, 3/4 in. high",
+  "sizeFrom": "scaled to the diameter given in the text",
+  "rest": "needs a holder"
+ },
+ "c1c3d5a4": {
+  "fit": [
+   "y",
+   0.533
+  ],
+  "sizeFrom": "scaled to the height given by the museum",
+  "turn": [
+   [
+    "x",
+    1.47
+   ]
+  ]
+ },
+ "1a9fe5cc": {
+  "fit": [
+   "y",
+   0.4159
+  ],
+  "sizeFrom": "scaled to the height given by the museum"
+ },
+ "d15b7543": {
+  "fit": [
+   "y",
+   0.208
+  ],
+  "sizeFrom": "scaled to the height given by the museum",
+  "faults": "Stands on a block that looks modern; the block is part of the file.",
+  "turn": [
+   [
+    "x",
+    3.46
+   ]
+  ]
+ },
+ "19f2d33e": {
+  "fit": [
+   "y",
+   0.181
+  ],
+  "sizeFrom": "scaled to the height given by the museum",
+  "faults": "Stands on a block that looks modern; the block is part of the file."
+ },
+ "a1bda431": {
+  "title": "Gau, amulet box",
+  "date": "1601 to 1800",
+  "place": "Tibet",
+  "material": "silver (plata)",
+  "holder": "Museo de Zaragoza",
+  "stated": "height 11.2 cm, width 9.4 cm, depth 5 cm"
+ },
+ "d9b3c2dd": {
+  "title": "Gold crown from the Cheonmachong tomb",
+  "note": "From an excavated royal tomb.",
+  "look": {
+   "gold": [
+    18,
+    62,
+    0.4,
+    0.015
+   ],
+   "metal": 1,
+   "rough": 0.27,
+   "else": 0.22,
+   "gain": 1.35
+  },
+  "near": {
+   "tris": 90000
+  },
+  "nearError": 0.0006,
+  "far": {
+   "tris": 9000
+  },
+  "farError": 0.004,
+  "rest": "needs a holder for its band, whose lower edge is 12.4 cm above the lowest point: the pendants hang free",
+  "faults": "Its page does not say whether the file is a scan or was built from measurements; every part is unusually smooth.",
+  "place": "found in the Cheonmachong tomb, Korea"
+ },
+ "6cd7c509": {
+  "note": "Made to hold ashes."
+ },
+ "7aae42d3": {
+  "note": null,
+  "look": {
+   "metal": 1
+  },
+  "title": "Silver bowl with figures in relief",
+  "place": "India",
+  "number": "1977.13.0005",
+  "holder": "Världskulturmuseet, Gothenburg",
+  "record": "https://collections.smvk.se/carlotta-vkm/web/object/8555"
+ },
+ "6862a3c6": {
+  "hall": "6862a3c6",
+  "far": {
+   "tris": 4000
+  }
+ },
+ "ec12fc2c": {
+  "hall": "ec12fc2c"
+ },
+ "fc83df98": {
+  "hall": "fc83df98",
+  "near": {
+   "tris": 60000
+  },
+  "nearError": 0.0015
+ },
+ "dbdf5dff": {
+  "hall": "dbdf5dff"
+ },
+ "81441583": {
+  "hall": "81441583"
+ },
+ "596a42bd": {
+  "hall": "596a42bd",
+  "sink": 0.0205,
+  "rest": "stands by itself; a lug under the seat goes into the stand",
+  "faults": null
+ },
+ "80446812": {
+  "hall": "80446812",
+  "far": {
+   "tris": 6000
+  }
+ },
+ "42bbd99b": {
+  "hall": "42bbd99b",
+  "turn": [
+   [
+    "x",
+    -2.61
+   ]
+  ]
+ },
+ "de059263": {
+  "hall": "de059263"
+ },
+ "0f5e1ad4": {
+  "hall": "0f5e1ad4",
+  "sink": 0.0145,
+  "rest": "stands on two pins that go into the stand"
+ },
+ "6a04aa6f": {
+  "hall": "6a04aa6f",
+  "turn": [
+   [
+    "x",
+    0.23
+   ],
+   [
+    "z",
+    -2.35
+   ]
+  ]
+ },
+ "c4377b02": {
+  "hall": "c4377b02"
+ },
+ "4b8e1759": {
+  "turn": [
+   [
+    "y",
+    180
+   ]
+  ],
+  "far": {
+   "tris": 5000
+  },
+  "farError": 0.005
+ },
+ "81a15818": {
+  "look": {
+   "every": 1,
+   "abs": 1,
+   "silver": [
+    0.2,
+    0.4,
+    0.45
+   ],
+   "metal": 1,
+   "ground": 0.35,
+   "else": 0.55
+  }
+ },
+ "c03c9b68": {
+  "photo": {
+   "m1": "m0"
+  },
+  "drop": [
+   "m0"
+  ],
+  "far": {
+   "tris": 9000
+  },
+  "farError": 0.004,
+  "near": {
+   "tris": 60000
+  },
+  "nearError": 0.004,
+  "sink": 0.0335,
+  "rest": "stands by itself; the end of its pipe goes into the stand",
+  "faults": null
+ },
+ "0fd4f91f": {
+  "sink": 0.0203,
+  "rest": "stands on a modern pin that goes into the stand",
+  "faults": "A pin that looks modern under one foot, hidden in the stand."
+ },
+ "8dec5f5b": {
+  "shift": {
+   "m0": [
+    0,
+    -0.0295,
+    0
+   ]
+  },
+  "sink": 0.0187,
+  "far": {
+   "tris": 4000
+  },
+  "rest": "needs a holder: two parts, each on its pin",
+  "faults": "The pair is one file. Their distance is that of the file, and one of them was set 3 cm lower so that both stand on one level.",
+  "sacred": true
+ },
+ "26dee141": {
+  "near": {
+   "tris": 72000
+  },
+  "nearError": 0.0008,
+  "rest": "needs a holder",
+  "faults": "The museum's number is written on the back."
+ },
+ "5bc151d9": {
+  "turn": [
+   [
+    "x",
+    -1.81
+   ],
+   [
+    "z",
+    0.57
+   ]
+  ]
+ },
+ "6ca1b0e9": {
+  "turn": [
+   [
+    "x",
+    -1.59
+   ],
+   [
+    "z",
+    -1.52
+   ]
+  ],
+  "faults": null
+ },
+ "a2c46e73": {
+  "turn": [
+   [
+    "x",
+    -3.17
+   ],
+   [
+    "z",
+    -1.0
+   ]
+  ],
+  "faults": "The file has only 64,000 triangles. The red plinth looks modern; two small white spots behind the head."
+ },
+ "eeccd2bb": {
+  "turn": [
+   [
+    "x",
+    -5.43
+   ],
+   [
+    "z",
+    0.57
+   ]
+  ]
+ },
+ "1946d782": {
+  "turn": [
+   [
+    "x",
+    -0.97
+   ],
+   [
+    "z",
+    -2.08
+   ]
+  ]
+ },
+ "187cc45f": {
+  "turn": [
+   [
+    "x",
+    0.84
+   ],
+   [
+    "z",
+    -1.04
+   ]
+  ]
+ },
+ "40fd0379": {
+  "turn": [
+   [
+    "x",
+    -0.36
+   ],
+   [
+    "z",
+    -1.15
+   ]
+  ],
+  "faults": "Dark."
+ },
+ "57ba611b": {
+  "turn": [
+   [
+    "x",
+    13.64
+   ]
+  ],
+  "look": {
+   "floor": 0.32,
+   "gain": 1.35
+  },
+  "rest": "leans back by 18 degrees on a small plate holder, so that one sees the picture"
+ },
+ "322c07af": {
+  "sink": 0.0324,
+  "rest": "stands on three tangs that go into the stand",
+  "faults": null,
+  "note": "Its legs end in tangs, as made.",
+  "sacred": true
+ },
+ "c2de7dd4": {
+  "sink": 0.0405,
+  "look": {
+   "floor": 0.42
+  },
+  "rest": "stands on its tang, which goes into the stand",
+  "faults": "The museum gives 21 cm, the file was a sixth smaller: scaled to 21 cm, tang included."
+ },
+ "a60d64e3": {
+  "sink": 0.0588,
+  "rest": "stands on its spike, which goes into the stand"
+ },
+ "60c29a8c": {
+  "sink": 0.0388,
+  "far": {
+   "tris": 5000
+  },
+  "rest": "needs a holder: its seat is lost; the underside of the figure is about 12.8 cm above the stand; the modern rod of the halo goes into the stand",
+  "faults": "Very dark. The seat is lost; the halo stands on a rod that looks modern."
+ },
+ "576fcff6": {
+  "look": {
+   "floor": 0.38
+  }
+ },
+ "40c2bc86": {
+  "look": {
+   "gain": 1.5
+  }
+ },
+ "de8310ea": {
+  "far": {
+   "tris": 4500
+  }
+ },
+ "c6cbf2bb": {
+  "far": {
+   "tris": 5000
+  }
+ },
+ "db9e1456": {
+  "far": {
+   "tris": 3500
+  },
+  "rest": "needs a holder",
+  "sacred": true
+ },
+ "399da740": {
+  "rest": "needs a holder",
+  "faults": "The museum's number is written on it."
+ },
+ "ab195eaf": {
+  "rest": "needs a holder"
+ },
+ "bb5d1a75": {
+  "rest": "needs a holder",
+  "faults": "Only 15,000 triangles: the relief picture carries the detail."
+ },
+ "82596352": {
+  "rest": "needs a holder",
+  "faults": "Mostly wood: only the tongues are iron."
+ },
+ "f7343740": {
+  "rest": "needs a holder"
+ },
+ "88430fc4": {
+  "rest": "needs a holder",
+  "faults": "Broken edge, as found. The museum's number is written on the back."
+ },
+ "f3553efb": {
+  "rest": "needs a holder"
+ },
+ "3c65b1b7": {
+  "rest": "needs a holder"
+ },
+ "07b33958": {
+  "rest": "needs a holder"
+ },
+ "530bd21e": {
+  "rest": "held by a thin post behind it, turned so that its handle is on top",
+  "place": "not known; its owner was treasurer of the church at Einbeck, Germany",
+  "turn": [
+   [
+    "z",
+    -16.5
+   ]
+  ]
+ },
+ "05a8ca5e": {
+  "rest": "needs two holders: the heads sat on the ends of poles"
+ },
+ "39a6a95b": {
+  "faults": "One file with four bells, 74 cm wide together."
+ },
+ "d2e466c9": {
+  "faults": "The lotus seat is lost. On the real statue the upper legs are open; the museum closed them in its model."
+ },
+ "0bc8645f": {
+  "far": {
+   "tris": 9000
+  },
+  "farError": 0.005
+ },
+ "78cc9857": {
+  "turn": [
+   [
+    "x",
+    39.3
+   ]
+  ]
+ },
+ "5802382f": {
+  "title": "Plate with a winged griffin",
+  "turn": [
+   [
+    "x",
+    -7
+   ]
+  ],
+  "rest": "leans back by 17 degrees on a small plate holder",
+  "factor": 1,
+  "sizeFrom": "the file has its true size, checked against the text"
+ },
+ "zen18948012": {
+  "title": "Votive figure (tunjo)",
+  "fit": [
+   "y",
+   0.059
+  ],
+  "stated": "L 5.9 x W 2.1 cm",
+  "sizeFrom": "scaled to the length of 5.9 cm given by the museum",
+  "sacred": true,
+  "record": "https://www.huntmuseum.com/explore/item/9a05bb0a-2bc1-387e-8dff-b14433e6ef15/",
+  "rest": "needs a holder",
+  "faults": "The back is filled with a grey plate and carries the museum's number.",
+  "look": {
+   "metal": 1,
+   "rough": 0.35,
+   "dirt": 0.5
+  }
+ },
+ "ed831937": {
+  "title": "Bracelet of brass beads sewn on cotton",
+  "factor": 0.03133,
+  "drop": [
+   "m1"
+  ],
+  "turn": [
+   [
+    "y",
+    90
+   ],
+   [
+    "x",
+    35
+   ]
+  ],
+  "sizeFrom": "scaled to the length given by the museum, measured along the curve of the string; the width and the display disc of 20 cm agree",
+  "rest": "lies open, as it was scanned, on a small rest that slopes by 35 degrees towards the visitor",
+  "faults": "Its string is untied. The display disc under it was left out by us.",
+  "stated": "length 16 cm, width 1.3 cm"
+ },
+ "00263509": {
+  "title": "Krishna as a child, dancing",
+  "factor": 1,
+  "stated": "50 x 31 x 15 cm",
+  "sizeFrom": "the file has its true size, checked against the museum's record",
+  "sacred": true,
+  "number": "MEB CF 4668",
+  "holder": "Museu Etnològic i de Cultures del Món, Barcelona (loan of the Folch collection)",
+  "record": "https://cataleg.museuetnologic.bcn.cat/fitxa/comodats_meb/H499225/?lang=en",
+  "date": "12th to 14th century",
+  "place": "Tamil Nadu, India",
+  "material": "copper, as the museum's catalogue states it; the model's page says bronze",
+  "rest": "stands by itself",
+  "turn": [
+   [
+    "y",
+    119
+   ]
+  ],
+  "look": {
+   "metal": 0.8,
+   "rough": 0.46,
+   "dirt": 0.5,
+   "gain": 1.45
+  }
+ },
+ "c0ee4ef3": {
+  "title": "Chain of Alexandra, rector's chain of the university in Kraków",
+  "factor": 1,
+  "sizeFrom": "the file has its true size: the loop is 19 cm wide, the chain 96.7 cm long",
+  "stated": "length 96.7 cm; large links about 12 x 13 mm",
+  "turn": [
+   [
+    "x",
+    35
+   ]
+  ],
+  "rest": "lies in its double loop, as it was scanned, on a small rest that slopes by 35 degrees towards the visitor",
+  "note": "The record gives the size of the links in centimetres and the weight in kilograms; both must be slips for millimetres and grams.",
+  "far": {
+   "tris": 7000
+  },
+  "farError": 0.02
+ },
+ "bf101cec": {
+  "title": "Signal trumpet",
+  "factor": null,
+  "sizeFrom": "scaled to the length given by the museum",
+  "fit": [
+   "max",
+   0.37
+  ],
+  "stated": "height 19 cm, length 37 cm, diameter 8 cm",
+  "turn": [
+   [
+    "y",
+    55
+   ]
+  ]
+ },
+ "b487349b": {
+  "sacred": true
+ }
+}

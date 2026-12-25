@@ -1,0 +1,19 @@
+{
+ "room": "fire-up-west",
+ "exposure": 1.0,
+ "noise": 0.02,
+ "clamp": 6,
+ "captures": [
+  {
+   "room": "fire-up-west",
+   "file": "cap-1.npy",
+   "at": [
+    -23.9,
+    -3.15,
+    0.0
+   ],
+   "wide": 2048,
+   "samples": 128
+  }
+ ]
+}

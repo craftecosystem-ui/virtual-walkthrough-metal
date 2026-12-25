@@ -1,0 +1,26 @@
+{
+ "world": 0.0,
+ "panes": 14,
+ "flame": 1500,
+ "lantern": 0,
+ "exposure": 0.55,
+ "bare": true,
+ "shapes": "shapes/steps-next",
+ "only": [],
+ "without": [
+  "abowl",
+  "bbowl",
+  "cbowl"
+ ],
+ "room": {
+  "out": "room-steps-next",
+  "light": 4096,
+  "samples": 320,
+  "parts": 8
+ },
+ "paneSeen": [
+  0.55,
+  0.72,
+  1.0
+ ]
+}

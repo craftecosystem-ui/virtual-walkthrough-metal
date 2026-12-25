@@ -1,0 +1,82 @@
+{
+ "parts": [],
+ "between": [
+  8.1,
+  17.1
+ ],
+ "power": {
+  "rack": 0.016,
+  "stand": 0.3,
+  "lamp": 1.7,
+  "ledge": 1.0,
+  "outer": 0.35
+ },
+ "web": [
+  {
+   "room": "gong",
+   "y": 8.6
+  },
+  {
+   "room": "shaft-house"
+  },
+  {
+   "room": "shaft-market"
+  },
+  {
+   "room": "shaft-field"
+  },
+  {
+   "room": "shaft-voice"
+  },
+  {
+   "room": "shaft-body"
+  },
+  {
+   "room": "shaft-sky"
+  },
+  {
+   "room": "shaft-lamp"
+  }
+ ],
+ "exposure": 0.9,
+ "noise": 0.015,
+ "clamp": 6,
+ "white": [
+  0.95,
+  1.0,
+  1.12
+ ],
+ "areas": [
+  {
+   "r": 4.3,
+   "at": [
+    0,
+    64.9,
+    0
+   ],
+   "radiance": 5.0,
+   "colour": [
+    0.55,
+    0.75,
+    1.0
+   ]
+  }
+ ],
+ "dusk": [],
+ "shots": [],
+ "bake": [],
+ "beams": [],
+ "captures": [
+  {
+   "room": "shaft-house",
+   "file": "cap-1.npy",
+   "at": [
+    0,
+    10.35,
+    7.2
+   ],
+   "wide": 4096,
+   "samples": 128
+  }
+ ]
+}

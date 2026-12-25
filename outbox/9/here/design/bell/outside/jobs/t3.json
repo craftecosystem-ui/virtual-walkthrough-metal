@@ -1,0 +1,9 @@
+{"moment": {"house": 8, "market": -76, "field": 24, "voice": -72, "body": 38, "sky": -67, "lamp": 52}, "noise": 0.05, "bounces": [12, 3, 5, 24, 12], "clouds": {"name": "dusk", "density": 0.1, "wide": 2, "deep": 5, "towers": []},
+"finish": {"exposure": 1.35, "bloom": [[2.0, 0.06], [8, 0.03], [36, 0.016], [150, 0.010]]},
+"shots": [
+{"name": "t3-a", "eye": [-2.4, 1.62, 151], "pitch": 15.5, "turn": 0.6, "wide": 78, "size": [960, 540], "samples": 48},
+{"name": "t3-b", "eye": [-2.4, 1.62, 151], "pitch": 15.5, "turn": 0.6, "wide": 78, "size": [960, 540], "samples": 48, "moment": {"house": -6, "field": -20, "body": -34, "lamp": -48, "market": -76, "voice": -72, "sky": -67}},
+{"name": "t3-c", "eye": [-2.4, 1.62, 151], "pitch": 15.5, "turn": 0.6, "wide": 78, "size": [960, 540], "samples": 48, "moment": {"house": -14, "field": -16, "body": -18, "lamp": -20, "market": -76, "voice": -71, "sky": -66}},
+{"name": "t3-d", "eye": [-2.4, 1.62, 151], "pitch": 15.5, "turn": 0.6, "wide": 78, "size": [960, 540], "samples": 48, "moment": {"house": -8, "field": 20, "body": -26, "lamp": 34, "market": -76, "voice": -70, "sky": -64}},
+{"name": "t3-crop1", "eye": [-2.4, 1.62, 151], "pitch": 15.5, "turn": 0.6, "wide": 78, "size": [2560, 1440], "samples": 64, "border": [0.28, 0.58, 0.18, 0.52]},
+{"name": "t3-crop2", "eye": [-2.4, 1.62, 151], "pitch": 15.5, "turn": 0.6, "wide": 78, "size": [2560, 1440], "samples": 64, "border": [0.36, 0.66, 0.58, 0.92]}]}

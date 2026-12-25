@@ -1,0 +1,19 @@
+{
+ "room": "voice-up-west",
+ "exposure": 1.0,
+ "noise": 0.02,
+ "clamp": 6,
+ "captures": [
+  {
+   "room": "voice-up-west",
+   "file": "cap-1.npy",
+   "at": [
+    -28.1,
+    36.45,
+    0.0
+   ],
+   "wide": 2048,
+   "samples": 128
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+{
+  "pour.how": "The wax has run out and left a bird of air in the clay. Set the cup and the vents, then tilt the crucible.",
+  "pour.cup": "Where the metal goes in", "pour.vent": "A way out for the air", "pour.stream": "How fast you pour", "pour.go": "Pour", "pour.break": "Break the clay",
+  "pour.fault.air": "Air was caught here. It rises, and found no way out at the highest place.", "pour.fault.cold": "The metal grew stiff before it came this far. Pour a little faster.", "pour.fault.pits": "Too fast: the air could not leave in time, and bubbles stand near the top. Pour slower, or give it one more vent.",
+  "pour.again": "Nothing is lost. The bird goes back into the crucible, and the same metal is poured again.", "pour.end": "The clay falls away, and the bird stands on its feet, its channels still on it like branches.",
+  "raise.how": "A flat disc of copper on the stake. Strike ring after ring from the middle outwards; each round lifts it a little more.",
+  "raise.ring": "Ring {n} of {all}", "raise.fire": "Into the fire, then into water", "raise.early": "The ring inside must rise first.", "raise.warns": "It rings hard and hardly moves. It wants the fire.", "raise.cracked": "Hammered too hard, it has cracked. Copper can be melted and rolled again: here is a new disc.",
+  "raise.end": "Nothing was cut away and nothing added. Every mark is one of your blows, and the light goes from one to the next.",
+  "chase.how": "The sheet lies on pitch, its back towards you. What you press in here stands out on the other side, and left is right.",
+  "chase.punch": "Punch", "chase.lift": "Lift it off the pitch", "chase.fire": "Soften it in the fire", "chase.turn": "Turn it over", "chase.lay": "Lay it on warm pitch", "chase.slides": "Without pitch behind it the sheet gives way and takes no form.", "chase.hard": "It has grown hard here and no longer yields. Lift it and soften it.", "chase.torn": "Drawn too thin, it has torn. The next sheet will be patient too.",
+  "chase.end": "Turned over at last, the leaf stands out from the silver, and a lamp passes slowly along its side.",
+  "thread.how": "A core of clay and a thread of soft wax. Wind it, cross it, press it on. Where wax lies there will be metal, and nowhere else.",
+  "thread.wind": "Wind it round", "thread.lay": "Lay a thread from here to there", "thread.take": "Take the last one off", "thread.loose": "{n} threads touch no other. The metal cannot reach them.", "thread.cast": "Cover it with clay, burn out the wax, pour",
+  "thread.end": "The core is broken out. A lamp is set inside, and your threads lie as a net of light on the floor.",
+  "silver.how": "Cut a vine into dark metal and hammer silver wire into it. When you have filed it flat you will hardly see it any more. Trust your hand.",
+  "silver.smooth": "Smooth the plate", "silver.darken": "Darken it, so that the cut shows", "silver.engrave": "Engrave", "silver.shallow": "Shallow here: the file may take the silver away", "silver.silver": "Hammer in the silver", "silver.file": "File it flush", "silver.earth": "Rub in the earth", "silver.wash": "Wash the earth away", "silver.oil": "Oil the ground",
+  "silver.end": "The earth has turned the ground black and has not touched the silver. Your vine stands in the night.",
+  "wire.how": "A bar of silver as long as a hand. Pull it through one hole after another; what it loses in width it gains in length.",
+  "wire.hole": "Hole of {mm} mm", "wire.pull": "Pull", "wire.fire": "Soften it in the fire", "wire.loose": "This hole does not touch it.", "wire.snapped": "It has snapped: too great a step, or too long without the fire. Melt it, the silver is all still there.", "wire.long": "{m} m long, {mm} mm thick",
+  "wire.end": "It would go once round the Fire. Twisted, pressed flat and curled, it fills a leaf through which one sees the light."
+}

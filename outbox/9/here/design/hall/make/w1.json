@@ -1,0 +1,7 @@
+{"world": 4.0, "panes": 18, "flame": 1500, "lantern": 5200, "exposure": 0.55, "workSize": 2048,
+ "shots": [
+  {"name": "w1c-door", "eye": [0, 1.62, 9.8], "at": [0, 2.45, 0], "fov": 50, "size": [1600, 900], "samples": 900},
+  {"name": "w1c-near", "eye": [-0.5, 1.62, 2.6], "at": [1.2, 2.0, -8], "fov": 48, "size": [1600, 900], "samples": 900},
+  {"name": "w1c-south", "eye": [1.2, 1.62, 2.2], "at": [-2.2, 2.6, 10.5], "fov": 52, "size": [1280, 720], "samples": 700},
+  {"name": "w1c-foot", "eye": [6.6, 1.5, -5.2], "at": [8.6, 0.75, -7.2], "fov": 40, "size": [1280, 720], "samples": 700}
+ ]}

@@ -1,0 +1,22 @@
+{
+ "bell": "bronze",
+ "web": true,
+ "noise": 0.015,
+ "shots": [
+  {
+   "name": "bronze-final",
+   "size": [
+    1920,
+    1080
+   ],
+   "samples": 384,
+   "from": [
+    92.5,
+    9.35
+   ],
+   "az": 273,
+   "pitch": 21.5,
+   "fov": 104
+  }
+ ]
+}

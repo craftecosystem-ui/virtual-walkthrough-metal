@@ -1,0 +1,50 @@
+{
+ "bell": "lamp",
+ "web": true,
+ "captures": [
+  {
+   "file": "cap-1.npy",
+   "at": [
+    13.754,
+    57.7,
+    -8.932
+   ],
+   "samples": 256,
+   "wide": 4096,
+   "noise": 0.03
+  },
+  {
+   "file": "cap-2.npy",
+   "at": [
+    -13.596,
+    57.7,
+    9.171
+   ],
+   "samples": 256,
+   "wide": 4096,
+   "noise": 0.03
+  },
+  {
+   "file": "cap-3.npy",
+   "at": [
+    0.0,
+    57.7,
+    -16.2
+   ],
+   "samples": 256,
+   "wide": 4096,
+   "noise": 0.03
+  },
+  {
+   "file": "cap-4.npy",
+   "at": [
+    0.0,
+    57.7,
+    16.2
+   ],
+   "samples": 256,
+   "wide": 4096,
+   "noise": 0.03
+  }
+ ]
+}

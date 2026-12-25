@@ -1,0 +1,19 @@
+{
+ "room": "sky-up-west",
+ "exposure": 1.0,
+ "noise": 0.02,
+ "clamp": 6,
+ "captures": [
+  {
+   "room": "sky-up-west",
+   "file": "cap-1.npy",
+   "at": [
+    -26.35,
+    52.82,
+    0.0
+   ],
+   "wide": 2048,
+   "samples": 128
+  }
+ ]
+}

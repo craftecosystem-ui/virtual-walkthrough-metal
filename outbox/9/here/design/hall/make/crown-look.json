@@ -1,0 +1,54 @@
+{
+ "world": 4.0,
+ "panes": 18,
+ "flame": 1500,
+ "lantern": 5200,
+ "exposure": 0.55,
+ "shapes": "shapes/web",
+ "workSize": 1024,
+ "paneSeen": [
+  0.55,
+  0.72,
+  1.0
+ ],
+ "shots": [
+  {
+   "name": "crown-eye",
+   "eye": [
+    2.6,
+    1.62,
+    -6.9
+   ],
+   "at": [
+    -1.6,
+    2.7,
+    6.0
+   ],
+   "fov": 62,
+   "size": [
+    1920,
+    1080
+   ],
+   "samples": 300
+  },
+  {
+   "name": "crown-door",
+   "eye": [
+    0,
+    1.62,
+    -11.2
+   ],
+   "at": [
+    0,
+    2.1,
+    0
+   ],
+   "fov": 62,
+   "size": [
+    1920,
+    1080
+   ],
+   "samples": 300
+  }
+ ]
+}
