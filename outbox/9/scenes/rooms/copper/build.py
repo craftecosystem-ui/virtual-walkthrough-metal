@@ -82,7 +82,7 @@ def foot():
     H.channel(r, "trough")
     for i in range(n):
         a = (i + .5) * TAU / n
-        H.light("foot", "AREA", H.at(a, r, .02), 6, (1, .82, .64), size=(TAU * r / n * .9, .10), to=H.at(a, 11.15, 3.4), spread=80)
+        H.light("foot", "AREA", H.at(a, r, .02), 4, (1, .82, .64), size=(TAU * r / n * .9, .10), to=H.at(a, 11.15, 3.4), spread=80)
     rail(q, F, O, F.floor_r - .16, "fence", "ring", "stand", 1.45, posts_n=10)
 
 
@@ -137,8 +137,14 @@ def stands():
         stand(q, s["x"], s["z"], R, h, spot % 3, None, (), to, "stand", "ring", "stand", 48, y0=.14 if spot == 1 else 0)
         tops[spot] = h + (.14 if spot == 1 else 0)
         if spot > 1 and w and w["height"] < .7:
-            p = arm(q, (s["x"] + .20 * math.sin(to), h, s["z"] - .20 * math.cos(to)), R * .86 + .20, to, w["height"] + .30, "ring", "lampglow")
+            lean, fore, side = to + math.pi + (.95 if spot % 2 else -.95), .16, R * .80
+            reach = fore * math.cos(.95) + math.sqrt(side ** 2 - (fore * math.sin(.95)) ** 2)
+            p = arm(q, (s["x"] - fore * math.sin(to), h, s["z"] + fore * math.cos(to)), reach, lean, w["height"] + .30, "ring", "lampglow")
             H.light("work", "SPOT", p, 13 * (w["height"] + .30) ** 2 / .20, (1, .90, .78), size=.022, to=(s["x"], h + w["height"] * .45, s["z"]), wide=84, blend=.7)
+        if w and (spot == 1 or w["height"] >= .7):
+            at, aim = (C[0], 4.95, C[2]), (s["x"], tops[spot] + w["height"] * .5, s["z"])
+            d = math.dist(at, aim)
+            H.light("sheet", "SPOT", at, 32 * d * d, (1, .90, .78), size=.10, to=aim, wide=math.degrees(2 * math.atan((.35 + w["height"] * .5) / d)), blend=.8)
     return tops
 
 
