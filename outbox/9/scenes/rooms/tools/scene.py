@@ -186,6 +186,8 @@ class Nodes:
 def simple(kind):
     n = Nodes(kind)
     uv = n.uv()
+    if kind == "corewash":
+        return n.glow((1, .74, .46), ARG.get("coreLight", 5))
     if kind == "farglow":
         return n.glow((1, .66, .34), 14.0)
     if kind == "farflame":
@@ -209,8 +211,30 @@ def simple(kind):
         n.link(x.outputs[0], n.out.inputs[0])
         return n.m
     if kind == "core":
-        mid = n.stain(uv, 5.3, .4)
-        n.bsdf(n.mix(mid[1], (.34, .21, .12), (.11, .065, .036)), .9, .46)
+        p = n.t.nodes.new("ShaderNodeSeparateXYZ")
+        n.link(n.t.nodes.new("ShaderNodeNewGeometry").outputs["Position"], p.inputs[0])
+        up = n.t.nodes.new("ShaderNodeSeparateXYZ")
+        n.link(uv, up.inputs[0])
+        at = n.t.nodes.new("ShaderNodeCombineXYZ")
+        n.put(at.inputs[0], n.mul(n.math("ARCTAN2", p.outputs[0], p.outputs[1]), 16 / math.tau))
+        n.put(at.inputs[1], n.math("DIVIDE", up.outputs[1], 5.20))
+        read = lambda name, data=True: n.tex(BELLS / f"skins/common/{name}.png", at.outputs[0], data=data).outputs[0]
+        c, more = n.split(read("core")), n.split(read("core-more"))
+        b = n.bsdf(read("core-colour", False), more[1], more[0], n.bend(n.mul(n.sub(c[0], .5), 2), n.mul(n.sub(c[1], .5), 2)))
+        b.inputs["Anisotropic"].default_value = .45
+        b.inputs["Anisotropic Rotation"].default_value = .25
+        along = n.t.nodes.new("ShaderNodeTangent")
+        along.direction_type, along.uv_map = "UV_MAP", "UVMap"
+        n.link(along.outputs[0], b.inputs["Tangent"])
+        return n.m
+    if kind == "corelamp":
+        w = n.t.nodes.new("ShaderNodeLayerWeight")
+        w.inputs["Blend"].default_value = .5
+        edge = n.ramp(w.outputs["Facing"], .05, .85)
+        seen = n.t.nodes.new("ShaderNodeLightPath").outputs["Is Camera Ray"]
+        return n.glow(n.mix(seen, (1, .76, .44), n.mix(edge, (1, .56, .24), (1, .36, .09))), n.lerp(seen, ARG.get("coreLamps", 90), n.lerp(edge, 1.7, .38)))
+    if kind == "coreiron":
+        n.bsdf((.10, .062, .036), .9, .38)
         return n.m
     word = kind.split("-")[0]
     base = {"copper": "copper", "bronze": "bronze", "brass": "brass", "thread": "bell", "iron": "iron", "silver": "silver", "gold": "gold", "bidri": "iron"}.get(word, "bronze")
@@ -343,8 +367,11 @@ def work(w):
             n.link(z.outputs[0], m.inputs["Color"])
             normal = m.outputs[0]
         n.bsdf(c, metal, rough, normal)
-        Q = P * k @ R.T + np.array([w["x"], w["y"], w["z"]])
-        mesh(f"work-{w['id']}-{i}", Q, N @ R.T, T, I, n.m)
+        M = np.array(w.get("pose", np.eye(3)), float)
+        if M.shape != (3, 3) or np.abs(M @ M.T - np.eye(3)).max() > 1e-3 or np.linalg.det(M) < 0:
+            raise SystemExit(f"{w['id']}: the pose is no turn (3x3, rows first)")
+        Q = (P * k @ M.T + np.array(w.get("shift", (0, 0, 0)), float)) @ R.T + np.array([w["x"], w["y"], w["z"]])
+        mesh(f"work-{w['id']}-{i}", Q, N @ M.T @ R.T, T, I, n.m)
 
 
 def standin(w):
@@ -679,10 +706,12 @@ def calm(a):
 
 OUT = BELLS / "renders"
 OUT.mkdir(exist_ok=True)
-if "bake" in DO and ARG.get("bake"):
+ONLY = [x for x in os.environ.get("METAL_BAKE", "").split(",") if x]
+if "bake" in DO and ARG.get("bake") and (not ONLY or "light" in ONLY):
     bake(ARG["bake"])
 for q in ARG.get("captures", []) if "bake" in DO else []:
-    capture(q)
+    if not ONLY or q["file"] in ONLY:
+        capture(q)
 EMPTY = []
 for q in ARG.get("shots", [])[PART[0]::PART[1]] if "shots" in DO else []:
     cam = bpy.data.cameras.new(q["name"])

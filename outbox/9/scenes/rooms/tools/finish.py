@@ -24,7 +24,7 @@ def beams(lights):
     return out
 
 
-def main(me, *notes):
+def main(me, *notes, openings=None):
     ready = BELLS / "shapes" / me / "next"
     (web.ROOMS / me).mkdir(parents=True, exist_ok=True)
     for f in [*ready.glob("*.glb"), *ready.glob("*.npy")]:
@@ -42,8 +42,12 @@ def main(me, *notes):
     caps = info.get("captures", [{"file": "cap-1.npy", "at": [c[0], 3.0, c[1]]}])
     names = set(str(v) for v in np.load(BELLS / "shapes" / me / "room.web")["names"])
     more = {"stands": {f"{me}-{k}": {"top": round(v, 3)} for k, v in info["tops"].items()}, "beams": beams(info["lights"]), "open": True}
+    for w in info.get("works", []):
+        more["stands"].setdefault(f"{me}-{w['spot']}", {}).update({k: w[k] for k in ("pose", "shift") if k in w})
     if info.get("moves"):
         more["moves"] = info["moves"]
+    if openings or info.get("openings"):
+        more["openings"] = openings or info["openings"]
     if notes:
         more["known"] = list(notes)
     web.room(me, {k: v for k, v in table.items() if k in names}, caps, {"axis": c, "profile": prof}, lamps, **more)

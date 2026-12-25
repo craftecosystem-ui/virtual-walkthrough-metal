@@ -174,7 +174,16 @@ def order(v):
     return P[s], N[s], T[s], L[s], rank[I]
 
 
-def export(me, parts, near, far, dense, size=2048, skip_far=(), turn=26, turn_far=60, middle=None, turn_middle=40):
+def belongs(what, name, only, skip_far=(), skip_middle=()):
+    out = lambda skip: any(name.startswith(q) for q in skip)
+    if what == "room":
+        return only not in ("far", "middle")
+    if what == "far":
+        return only not in ("near", "middle") and not out(skip_far)
+    return only == "middle" or only != "far" and not out(skip_middle)
+
+
+def export(me, parts, near, far, dense, size=2048, skip_far=(), turn=26, turn_far=60, middle=None, turn_middle=40, skip_middle=()):
     t0 = time.time()
     out = BELLS / "shapes" / me / "next"
     out.mkdir(parents=True, exist_ok=True)
@@ -194,11 +203,13 @@ def export(me, parts, near, far, dense, size=2048, skip_far=(), turn=26, turn_fa
         charts[chart] = (lo, hi, d)
     at, k = pack(charts, size)
     print(me, len(rows), "pieces", len(charts), "charts, scale", round(k, 3), flush=True)
+    if skip_middle and not middle:
+        raise ValueError("skip_middle needs the tolerances of the middle list: middle=[...]")
     done = {}
     for what, rules, ang in [("room", near, turn), ("far", far, turn_far)] + ([("middle", middle, turn_middle)] if middle else []):
         skins, tally = {}, {}
         for name, skin, chart, x, m in rows:
-            if what == "room" and m["only"] == "far" or what == "far" and (m["only"] == "near" or any(name.startswith(q) for q in skip_far)):
+            if not belongs(what, name, m["only"], skip_far, skip_middle):
                 continue
             tol = level(rules, name, skin, .002)
             P, N, T, L, I = thin(x, m, tol, math.radians(ang))
@@ -221,5 +232,7 @@ def export(me, parts, near, far, dense, size=2048, skip_far=(), turn=26, turn_fa
 def room(me, skins, captures, hull, lamps, **more):
     out = ROOMS / me
     out.mkdir(parents=True, exist_ok=True)
-    q = {"id": me, "covers": [me], "skins": skins, "captures": captures, "hull": hull, "lamps": lamps, "moves": {}, **more}
+    """Files that lie ready beside it are named by themselves: middle (shapes of the middle step), steps (which part shows which step), motion (moving parts, sparks, embers)."""
+    there = {k: f for k, f in (("middle", "middle.glb"), ("steps", "steps.json"), ("motion", "motion.json")) if (out / f).exists()}
+    q = {"id": me, "covers": [me], "skins": skins, "captures": captures, "hull": hull, "lamps": lamps, "moves": {}, **there, **more}
     (out / "room.json").write_text(json.dumps(q, indent=1), encoding="utf-8")

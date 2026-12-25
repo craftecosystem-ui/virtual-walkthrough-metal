@@ -1,24 +1,35 @@
 # The shared tools
 
+**The crown of a bell is shut by the tool.** `Hall.finish` closes the small opening the shell leaves at the top with a lid and hangs a plain boss under it; a hidden band behind the joint of wall and cap covers the hairlines there. It lies 3 cm behind the wall; if your wall swells outwards there, set `H.band` larger. Give `"lid"` the tolerance .002 in `near`. To hang your own, set `H.crown = my_function` before `H.finish`; it is called in place of the boss, and the lid stays. `room-check.mjs` looks at the whole shell from inside and turns red when the sky is seen through it anywhere; the run on GitHub turns red too, with its pictures kept. `shell_test.py` proves the check on one shut and one open bell.
+
 One copy for every room, kept by the maker of the Copper Bell. It comes from `scenes/bells2/make` (the present tool: lamps are data, not code) with the tile maker written anew, because the old tiles are not in git. All paths hang on one setting, `METAL_OUT`, the working folder (default `rooms/_work`, never in git). Places and sizes come only from `design/plan.json` and `design/works.json`.
 
 ## Your room
 
 `rooms/<room>/build.py` draws the shapes and skins, `rooms/<room>/job.json` says what is baked and drawn. `rooms/copper/` is a small whole example. `room` in the job is the folder's name and the id of the room. Import from the tools by name (`from hall import Hall`).
 
+- Loose pieces (rivets, punched holes, small dishes) leave the middle list in `H.finish(..., middle=[...], skip_middle=("heads", "holes"))`: names that begin so stay out of `middle.glb`; paint them in the relief picture of the wall that carries them. A piece added with `only="middle"` goes into `middle.glb` alone, for what relief cannot show (a glowing rivet as one flat face) or for a copy of the wall with another skin; give it the `chart` of the piece it stands for. Hidden outer shells (`only="far"`) stay out of the middle list; `only="near"` stays in it unless named in `skip_middle`.
 - `form.py` places from the plan, `solid.py`, `parts.py`, `hall.py` shapes (`Hall` is for bells), `kit.py` ornament as vectors, `paint.py` skins, `tiles.py` the common tiles (beat, forge, plan, rub, stain), `web.py` `room.glb`, `far.glb` and, with `middle=` rules, `middle.glb`.
 - `build.py` must leave `shapes/<room>/info.json` (centre, lights, lamps, works, tops), `room.web` and `next/*.glb` (all from `web.export`), `skins/<room>/table.json` and the pictures of the skins (from `paint.save`). `Hall.finish` writes the info.
 - `finish.py` is for bells. Any other room keeps its own `finish.py` in its folder, copying `next/` to `METAL_OUT/rooms/<room>/` and calling `web.room(...)`.
-- Works are drawn as plain stand-ins of true size.
+- Rings: the gates of the shaft are lined in bronze from radius 11.10 to 11.30, with a threshold to 11.36. A ring's floor may begin at 11.30, under the threshold (the plan's inner radius is 11.30 too). The raised arch stands out to 11.33: keep walls and ornament clear of it.
+- Openings meant in a shell (the four slits of the Silver Bell): `finish.main("silver", ..., openings=[{"az": 0, "from": 3.42, "to": 11.25, "half": [[3.42, .5], [4.4, .29], [10.3, .29], [11.25, .5]]}, ...])`. `az` counts from the bell's own bearing in the plan, `half` is half the width in metres, one number or pairs of height and half width. The check writes them down and stays red for every other hole, for an opening that is shut, and when they take more than 5 % of the shell.
+- `arm(parts, at, reach, to, ...)`: `to` is the way the lamp leans, its foot stands on the other side. For a visitor in the middle of a bell let it lean inwards and to one side, or the pole stands in front of the work.
+- `outside.py` draws what is seen under the rim of a bell: clouds, the core, the crossings and the other bells. A hidden light under a cornice of the core washes its wall (`"coreLight"` in the job, 5). `core.py` paints that wall once for all bells: cast bronze plates under riveted straps, with a thin crust of verdigris in the joints; small lamps hang on it left and right of each bell (`"coreLamps"`, 90, is the light they give; their glass looks the same at any value). `python core.py x.jpg 5 90` reckons the wall without Blender. The workflow calls it for every bell; `"without": ["clouds"]` in the job leaves parts away.
+- Works: `works.py` takes the scans of your room from the release `metal-works-1` of this repository, if it is there (the archive `<room>.zip` with files `<id>.glb`; of `<room>-2.zip`, `<room>-3.zip` and so on the newest that holds a work wins; read as data only, nothing in it is run). What is missing or cannot be read is drawn as a plain stand-in of true size; the log says which. Those lines begin with `works:`. Files known to be damaged stand in `DAMAGED` in `works.py` by their SHA-256: `full` takes the closest step of the same work instead, `out` a stand-in; a mended file has another sum and is taken by itself.
 
 ## Drawing on GitHub
 
-Commit a changed `job.json` in your room and push `rooms/9-<name>`. The workflow builds, bakes if asked, runs `room-check.mjs` and `count.py`, then draws the shots in two jobs. Pictures, `check.txt`, `count.txt` and logs lie there for 3 days:
+Commit a changed `job.json` in your room and push `rooms/9-<name>`. The workflow has five parts, each on a machine of its own: `shapes` builds; `bake` draws light and captures (one job, or one for each when there are more than four captures; two run at a time); `join` writes the room's files, runs `count.py` and `room-check.mjs` and the trial if asked; `keep` stores the bake; `draw` makes the pictures in two jobs. If one job fails, `gh run rerun <run> --failed` repeats only that one, and the finished bakes stay.
+
+**Where a bake is kept.** `join` packs `light.npy`, the captures, `room.glb`, `far.glb`, `middle.glb`, `room.json`, `steps.json`, `motion.json` and the reports into `<room>-<commit>.zip` with its SHA-256, before any picture is drawn. When the check holds it goes to the release `metal-baked` of this repository and is never replaced; in any case it lies 14 days as the artifact `baked`, named `-check-open` when the check does not hold. No works are in it. `gh release download metal-baked --pattern '<room>-*'` fetches it.
+
+Pictures, `check.txt`, `count.txt` and logs lie there for 3 days:
 
     gh run list --branch rooms/9-<name> --limit 1
     gh run download <run> --dir <folder outside git>
 
-A new push stops your older run. A `job.json` that is the same as on `rooms/9` is left alone. An empty picture or a script that fails turns the run red; a check that does not hold is written down but does not stop the pictures.
+A new push stops your older run. A `job.json` that is the same as on `rooms/9` is left alone. An empty picture or a script that fails turns the run red; any other check that does not hold is written down but does not stop the pictures.
 
     {"room": "copper", "web": true, "samples": 24,
      "bake": {"samples": 16, "size": 1024},
@@ -36,3 +47,20 @@ On a machine with a card: `BLENDER=<path> METAL_CARD=OPTIX ROOM=copper bash run.
 `count.py <folder with room.glb> [job.json]`: T-joints, needle faces (lower than 2 mm), faces in one plane (closer than 5 mm), lists by distance, and for each shot triangles, draws and faces smaller than 4 points. It first proves itself on small broken shapes. Joints inside a wall or under a foot count too; judge by the places named.
 
 The traps are in `scenes/bells/make/README.md`.
+
+## Keys in room.json for what moves and what changes with distance
+
+`web.room` writes them by itself when the file lies beside `room.json`; `room-check.mjs` checks them.
+
+- `"middle": "middle.glb"`: the shapes of the middle step.
+- `"steps": "steps.json"`: a list of `{part, at | sector: [az0, az1, r0, r1], near, middle}`. The meshes of a part end in `@<part>` and lie in `room.glb`, in the middle file and in `far.glb`; one step of each is shown (`fire/steps.js`).
+- `"motion": "motion.json"`: `parts` (`turn`, `swing`, `stretch`; `fire/moving.js`), `sparks` (`fire/sparks.js`), `embers` (skin that breathes; the text `embers` in `fire/moving.js`).
+- `"moves": {"<mesh>": "tremble"}`: the mesh is moved by the maker's `tremble.glsl`; uniforms `uTime` in seconds, `uAxis` (axis of the room), `uVisitor` (x, y, z, how much stirred, 0 to 1).
+- In `stands`: `pose` (3x3, rows first, a turn that sets the work upright) and `shift` (metres), in this order: scale, `pose`, `shift`, turn about y, place on the stand. In the makers' code both stand in the entry of `works` in `info.json`.
+- A skin with `"blend": "add"` is added to the picture and writes no depth.
+
+## Trial of what moves
+
+A `"trial"` in `job.json` shows the finished room in Chrome on GitHub (`trial/page.js`, plain three.js, light and pictures simple) with the maker's own `steps.js`, `moving.js`, `sparks.js` and `tremble.glsl`, unchanged. `{"shots": [{"name", "eye", "at", "to", "fov", "frames", "gap"}]}`; instead of `eye` and `at` also `"part"` or `"sparks"` with a name from motion.json and `from`, `aside`, `high`. The results lie in the artifact `checks`, folder `trial`: a sheet of eight moments and a small film for each view; `trial.txt` tells what does not load, move or change. It is a trial of those files, not of the museum.
+
+Works come from the releases named in `WORKS_RELEASE`, one after the other; the newer edition of an archive wins. A file may carry the catalogue's `id` or its `model`.
