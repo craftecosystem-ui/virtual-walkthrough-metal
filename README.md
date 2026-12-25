@@ -58,17 +58,17 @@ the post and stops at every ring.
 
 | Level | Height | What it is | Its character |
 |---|---:|---|---|
-| The Dancer | +64.8 m | the crown hall | eight leaves of eight metals round one figure; by night they open |
-| 7 Lamp | +56.0 m | worship | flames only; nobody walks above or below the images |
-| 6 Sky | +46.4 m | sky and time | a blue dome, globes and dials, a real sunbeam that tells the hour |
-| 5 Body | +40.4 m | adornment | small dark rooms like beads on a string |
-| 4 Voice | +29.8 m | music | a vault that opens like a horn over a waving wall |
-| 3 Field | +20.8 m | arms, shown as craft | the points of a star, cold and even light |
-| 2 Market | +15.4 m | trade and weights | a street of booths, the lowest vault |
-| The lip | +15.4 m | a round above the clouds | a bazaar in the west, a carillon in the east |
-| 1 House | +8.6 m | table and house | hearth light under hanging bowls |
-| The mouth | 0 m | arrival, eight bells and the Round | where one looks up 56 m along the shaft |
-| The Fire | -9.0 m | making | a casting floor, great machines, eight games |
+| The Dancer | +64.8&nbsp;m | the crown hall | eight leaves of eight metals round one figure; by night they open |
+| 7 Lamp | +56.0&nbsp;m | worship | flames only; nobody walks above or below the images |
+| 6 Sky | +46.4&nbsp;m | sky and time | a blue dome, globes and dials, a real sunbeam that tells the hour |
+| 5 Body | +40.4&nbsp;m | adornment | small dark rooms like beads on a string |
+| 4 Voice | +29.8&nbsp;m | music | a vault that opens like a horn over a waving wall |
+| 3 Field | +20.8&nbsp;m | arms, shown as craft | the points of a star, cold and even light |
+| 2 Market | +15.4&nbsp;m | trade and weights | a street of booths, the lowest vault |
+| The lip | +15.4&nbsp;m | a round above the clouds | a bazaar in the west, a carillon in the east |
+| 1 House | +8.6&nbsp;m | table and house | hearth light under hanging bowls |
+| The mouth | 0&nbsp;m | arrival, eight bells and the Round | where one looks up 56 m along the shaft |
+| The Fire | -9.0&nbsp;m | making | a casting floor, great machines, eight games |
 
 ### Eight bells on the lowest level
 
@@ -131,7 +131,7 @@ starts the workflow, which bakes the light in Blender, checks the room and keeps
 
 ```mermaid
 %%{init: {"theme":"base","fontFamily":"Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif","themeVariables":{"fontSize":"15px","primaryColor":"#F2E9FE","primaryTextColor":"#1E1B2E","primaryBorderColor":"#9148D2","secondaryColor":"#FAEECD","secondaryTextColor":"#1E1B2E","secondaryBorderColor":"#CD9200","tertiaryColor":"#F3F1FA","tertiaryTextColor":"#1E1B2E","tertiaryBorderColor":"#A7A3BC","mainBkg":"#F2E9FE","nodeBorder":"#9148D2","nodeTextColor":"#1E1B2E","lineColor":"#AA69E9","textColor":"#857F9E","edgeLabelBackground":"#F9F5FF","clusterBkg":"#F9F5FF","clusterBorder":"#D6B6FB","titleColor":"#762CB1"}}}%%
-flowchart LR
+flowchart TB
   subgraph Data["Plan and works"]
     P["plan.mjs<br/>places, doors, walk"]
     W["works.json<br/>sizes, licences"]

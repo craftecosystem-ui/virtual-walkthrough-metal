@@ -29,7 +29,7 @@ more than 27,000. For rooms made of several halves it has wider limits, written 
 | Surface without light of its own | 1 % |
 | Black places in the looks | 1 % |
 | Floor taken by furniture | 15 % |
-| Walk to a furniture outline | 0.45 m |
+| Walk to a furniture outline | 0.45&nbsp;m |
 | Meant openings in the shell of a bell | 5 % |
 
 By the rule of the museum a room has at most 36 live lamps; all others are only in the baked light.
