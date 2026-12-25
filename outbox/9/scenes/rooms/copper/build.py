@@ -1,11 +1,12 @@
+import json
 import math
 import sys
 
 import numpy as np
 
 import vessels
-from base import C, F, H, O, q
-from form import WORKS
+from base import C, F, H, O, POT, frame, q
+from form import BELLS, WORKS
 from parts import TAU, ball, bead, cup, curve, faces, loft, rail, soft, top, tube, turned, works
 from skins import BANDS, BODY, CAP, END, GREAT, INNER, MIDDLE, ROUND, outline, paint
 from solid import Parts, normals
@@ -207,3 +208,7 @@ if __name__ == "__main__":
         w.update(placed[w["spot"]])
     shown += [{**next(w for w in shown if w["spot"] == b["spot"]), **b} for b in larges]
     H.finish(shown, dict(tops=tops, blocked=[dict(what="the great vessel on its block", floor=0, high=2.0, poly=[[round(float(v), 3) for v in H.at(k * TAU / 24, 1.47, 0)[[0, 2]]] for k in range(24)]), *blocked]), near, far, dense, skip=("channel", "cups", "wires", "arms", "hammer", "holder"), export=True, middle=middle)
+    # the bright inside of the pot mirrors the pot, not the hall: it has a panorama of its own
+    p = BELLS / "shapes/copper/info.json"
+    caps = [dict(file="cap-1.npy", at=[round(float(v), 4) for v in (C[0], 3.0, C[2])]), dict(file="cap-2.npy", at=[round(float(v), 4) for v in frame(POT)[0](0, .1, 1.9)])]
+    p.write_text(json.dumps({**json.loads(p.read_text(encoding="utf-8")), "captures": caps}), encoding="utf-8")
