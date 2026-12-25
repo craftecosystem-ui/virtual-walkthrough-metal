@@ -19,13 +19,33 @@ def spaced(n):
 
 
 class House(Ring):
-    COARSE = .09
-    SMALL = (*Ring.SMALL, "charcoal", "landing frame", "gate frame", "ribs under", "shelf")
+    COARSE = .095
+    SMALL = (*Ring.SMALL, "charcoal", "vessels in niches", "landing frame", "gate frame", "ribs under", "shelf")
     def __init__(self):
         super().__init__(ID)
 
     def on(self, line, u, y, d, k=1.0):
         self.flame(line.put(np.array(u), y, np.array(d)), k)
+
+    def niche(self, line, o, vessel=None):
+        """A shallow niche with a beaded edge, a beaten shell behind it and a lamp; in the halls a vessel beside the lamp."""
+        self.add("mould", frame(line, o, [(-.004, -.02), (-.004, .030), (.022, .044), (.050, .030), (.050, -.02)]), "small frame", .5)
+        self.add("shell", bowl(line, o, .25, 4), "small shell", .7)
+        x, y = o[:, 0].mean(), o[:, 1].min()
+        self.on(line, x - (.13 if vessel is not None else 0), y + .02, -.05, .95)
+        if vessel is not None:
+            R, q = ((.075, [(0, .004), (.034, 0), (.058, .022), (.075, .062), (.066, .100), (.036, .126), (.032, .142), (.050, .160), (.046, .162), (.028, .144)]),
+                    (.062, [(0, .004), (.040, 0), (.030, .020), (.046, .052), (.062, .110), (.050, .165), (.024, .205), (.026, .235), (.038, .250), (.034, .250), (.020, .232)]),
+                    (.088, [(0, .004), (.040, 0), (.044, .012), (.080, .046), (.088, .080), (.078, .086), (.066, .050), (0, .024)]))[vessel]
+            p = line.put(np.array(x + .06), y + .012, np.array(-.055))
+            self.add("pot", turned(q, 14, tuple(p), size=R), "vessels in niches", 1.2)
+
+    FRIEZE = [(-.02, 0), (.030, .002), (.052, .022), (.052, .040), (.040, .052), (.040, .098), (.052, .110), (.052, .128), (.030, .148), (-.02, .150)]
+
+    def frieze(self, line):
+        """The beaded border of the doors as a band round the hall, where the vault springs."""
+        for q in runs(np.array(self.FRIEZE) + [0, 3.95]):
+            self.add("mould", swept(line, q, np.linspace(0, line.L, 12)), "frieze", .7)
 
     def lime(self, line, c, skin, loops):
         P, N, T, I = flat(line, [np.array([tuple(q) for q in o], float) for o in loops], step=.32)
@@ -179,9 +199,7 @@ class House(Ring):
             b = line.at(c, 2.2)
             self.light("hearth", "AREA", [p[0], sill + .40, p[1]], 190 if great else 125, (1, .50, .22), [w * .8, .25], [b[0], 3.4, b[1]], 130)
         for o in small:
-            self.add("mould", frame(line, o, [(-.004, -.02), (-.004, .030), (.022, .044), (.050, .030), (.050, -.02)]), "small frame", .5)
-            self.add("shell", bowl(line, o, .25, 4), "small shell", .7)
-            self.on(line, o[:, 0].mean(), o[:, 1].min() + .02, -.05, .95)
+            self.niche(line, o)
         else_ = kind == "shell"
         if else_:
             p, q = line.at(c, -.02), line.at(c, 2.4)
@@ -339,8 +357,13 @@ class House(Ring):
                 o = opening(3.0, 2.55, 3.42, 7, cx=mid - 11.2)
                 o = np.concatenate([[[o[0, 0], .0]], o, [[o[-1, 0], .0]]])
                 o = o[np.r_[True, np.hypot(*np.diff(o, axis=0).T) > 1e-6]]
+                niches = [] if name == "end wall" else [opening(.58, 1.62 - .06 * (i != 1), 2.02 - .08 * (i != 1), 4, sill=1.05, cx=17.95 + 1.15 * i - 11.2, tol=.008) for i in range(3)]
                 top = np.stack([(rr - 11.2)[::-1], vault(np.maximum(rr, 11.3))[::-1] + .06], 1)
-                self.add("lime" if name == "end wall" else "limehall", flat(line, [np.concatenate([[[0, -.02]], [[mid - 11.2 - 1.5, -.02]], o[::-1] if o[0, 0] > o[-1, 0] else o, [[mid - 11.2 + 1.5, -.02]], [[line.L, -.02]], top])], step=.35), name)
+                self.add("lime" if name == "end wall" else "limehall", flat(line, [np.concatenate([[[0, -.02]], [[mid - 11.2 - 1.5, -.02]], o[::-1] if o[0, 0] > o[-1, 0] else o, [[mid - 11.2 + 1.5, -.02]], [[line.L, -.02]], top]), *[shut(q) for q in niches]], step=.35), name)
+                for i, q in enumerate(niches):
+                    self.niche(line, q, i)
+                if name == "hall side":
+                    self.frieze(line)
                 self.add("mould", frame(line, o, [(-.01, -.03), (-.01, .06), (.03, .095), (.075, .095), (.10, .055), (.14, .055), (.175, .02), (.175, -.03)]), "door frame", .8)
                 for a, b in ((0, mid - 11.2 - 1.66), (mid - 11.2 + 1.66, line.L - (.25 if name == "end wall" else 0))):
                     for q in runs([(.17, -.02), (.17, .05), (.150, .10), (.135, .30), (.165, .34), (.165, .40), (-.02, .455)]):
@@ -423,12 +446,14 @@ class House(Ring):
         top = float(vault(RI)) + .05
         loop = np.concatenate([[[0, -.02], [line.L / 2 - half, -.02]], g[np.argsort(-np.arange(len(g)))] if g[0, 0] > g[-1, 0] else g, [[line.L / 2 + half, -.02], [line.L, -.02], [line.L, top], [0, top]]])
         self.add("limehall", flat(line, [loop], step=.3), "wall towards the gong")
+        self.frieze(line)
         # towards the landing
         line = Line(polar(np.full(k, EDGE), np.linspace(-rad(11.2), rad(11.2), k) + z), polar(15, z))
         g = opening(3.0, 2.30, 3.08, 5, cx=line.L / 2)
         top = float(vault(EDGE)) + .06
         loop = np.concatenate([[[0, -.02], [line.L / 2 - 1.5, -.02]], g[::-1] if g[0, 0] > g[-1, 0] else g, [[line.L / 2 + 1.5, -.02], [line.L, -.02], [line.L, top], [0, top]]])
         self.add("limehall", flat(line, [loop], step=.3), "wall towards the landing")
+        self.frieze(line)
         lunette(self, "bronze", OUT_AT[ID], z)
         self.add("mould", frame(line, g, [(-.010, -.03), (-.010, .06), (.03, .095), (.08, .095), (.11, .055), (.15, .055), (.18, .02), (.18, -.03)]), "landing frame", .8)
         for x in (-1, 1):

@@ -109,13 +109,13 @@ def limed(C, pale, seed):
     top = np.exp(np.stack(where) * 2.2)
     top /= top.sum(0)
     marks = sum(t * strokes(big.shape, C.px, .11, .0017, g, seed + k) for k, (t, g) in enumerate(zip(top, (.32, -.55, 1.15))))
-    base = V(.545, .445, .315) if pale else V(.520, .365, .215)
+    base = V(.545, .445, .315) if pale else V(.500, .325, .135)
     c = base * (1 + .068 * big + .030 * mid + .026 * marks + .035 * grain)[..., None]
     c = c * (1 + warm[..., None] * V(.010, 0, -.022))
     crack = hairs(C, 4, seed + 9)
     c = c * (1 - .26 * crack)[..., None]
     H = marks * .000090 + mid * .0006 + grain * .00012 - crack * .0004
-    q = np.clip(.50 + .035 * mid + .030 * marks + .05 * grain, .30, .75)
+    q = np.clip(.37 + .035 * mid + .035 * marks + .05 * grain, .24, .60)  # polished: a soft sheen
     return c.astype(np.float32), q.astype(np.float32), H.astype(np.float32)
 
 
