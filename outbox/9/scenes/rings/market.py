@@ -411,11 +411,12 @@ class Market(Ring):
                     p, t = polar(r + .85, a), polar(r - 1.2, a)
                     self.light("slits", "AREA", [p[0], 4.30, p[1]], q, (.62, .80, 1.0), [3.2, .16], [t[0], 1.2, t[1]], 150)
         for south in (0, 1):
-            hall(self, south, vault, EDGE, 22.5, LOOK, PLINTH)
+            hall(self, south, vault, EDGE, OUT_AT[ID], LOOK, PLINTH)
             a = np.pi * south
             for r in (13.2, 19.6):
                 p = polar(r, a)
                 self.light("slits", "AREA", [p[0], 4.42, p[1]], 90, (.62, .80, 1.0), [3.4, .3], [p[0], 0, p[1]], 160)
+                self.light("hall", "AREA", [p[0], 3.95, p[1]], 75, (1, .84, .62), [2.6, .8], [p[0], 0, p[1]], 175)
         self.stands_()
         hull = {"axis": [0, 0], "profile": [[21.8, 0], [21.8, 4.4], [11.9, 4.5]]}
         Y = self.Y

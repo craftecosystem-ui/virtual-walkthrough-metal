@@ -2,10 +2,6 @@
 
 All from `catalogue/catalogue.json`; none stands in `design/works.md`. Each work's own record was read at its source on 2026-12-25: it can be had, its licence is CC0 or CC BY 4.0, and its size stands there or on the museum's own page. Nothing was downloaded.
 
-The catalogue holds more things from India and its neighbours which cannot be hung yet, because their pages give no size: the Jaipur mohur coin die `27e6eca9`, the betel nut cutter from Gujarat `3b312864`, the brass singardan box `1fc19c7f`, the hand bell `0e38f4e9`, the spearhead `1afd3db8`, two singing bowls `52228c0d` `80f09dd8`, the Thai pewter vase `878c1334` and the musket plate of the Rooswijk `412fccc9`. Their scanners would have to be asked.
-
-Left out: the socketed axe `f05d6840` (its page says non-commercial, the catalogue says CC BY 4.0), the Luristan dagger `556ea7ee` (its page names two different regions), the candleholder `8dfd561d` (the catalogue has two different lengths for it; the museum's own scan `4300e320` stands instead), the hanging cauldron `si-48cbf5` (its page could not be opened).
-
 ## House (44 stands)
 
 | Stand | Work | Date | Place | Size | Licence | Page |

@@ -591,9 +591,9 @@ def tinned(C, H=None, W=None, seed=0):
     big, mid, fine = C.read("stain", 2.0, (0, 1), (.5, .1 + seed * .1)), C.read("stain", .6, (0, 1), (.2, .3)), C.read("stain", .18, (0, 1), (.6, .6))
     t = big[..., 0] * .60 + mid[..., 1] * .32 + fine[..., 0] * .08
     tin = mix(ramp(t, .25, .80), V(.50, .505, .505), V(.68, .675, .655))
-    spot = ramp(mid[..., 0] * .5 + fine[..., 1] * .5, .74, .92) * .30
+    spot = ramp(mid[..., 0] * .5 + fine[..., 1] * .5, .74, .92) * .16
     c = mix(spot, tin, V(.17, .155, .145)) * (.82 + .18 * np.clip(c[..., :1] / .9, 0, 1))
-    return c.astype(np.float32), np.clip(.25 + .22 * mid[..., 1] + .2 * spot, 0, 1), np.clip(m * (1 - .4 * spot), 0, 1), s, hollow
+    return c.astype(np.float32), np.clip(.29 + .13 * mid[..., 1] + .2 * spot, 0, 1), np.clip(m * (1 - .4 * spot), 0, 1), s, hollow
 
 
 @skin("field")
@@ -635,7 +635,7 @@ def field_roof(name):
     H = (.004 * lap + .0020 * np.exp(-((lap - .5) * 1.2 / .012) ** 2)).astype(np.float32)
     c, q, m, s, o = metal(C, "iron", H)
     red = ramp(C.read("stain", 1.9, (0,), (.4, .4))[..., 0] * .7 + .3 * np.exp(-((np.minimum(lap, 1 - lap)) * 1.2 / .05) ** 2), .42, .80)
-    c = mix(red * .75, c * .13, V(.075, .017, .011))
+    c = mix(red * .75, c * .21, V(.110, .030, .020))
     keep(name, (c.astype(np.float32), np.clip(q + red * .25, 0, .95), m * (1 - red * .8), s, o), (2.4, 2.4))
 
 

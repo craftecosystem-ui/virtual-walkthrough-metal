@@ -107,9 +107,6 @@ NOTE = {
     "15355f83": "Zeus on the reverse", "50c746ca": "the source says it was never usable as a weapon", "eb4366bd": "the head of Herakles", "c54b007b": "the source gives 65 cm across; the 0.5 mm of the catalogue is the thickness of the metal",
     "5fdcdf1d": "one work in two parts, box and lid", "24943783": "a shepherd's knife, once Jan Krzeptowski Sabala's",
 }
-LEFT = """The catalogue holds more things from India and its neighbours which cannot be hung yet, because their pages give no size: the Jaipur mohur coin die `27e6eca9`, the betel nut cutter from Gujarat `3b312864`, the brass singardan box `1fc19c7f`, the hand bell `0e38f4e9`, the spearhead `1afd3db8`, two singing bowls `52228c0d` `80f09dd8`, the Thai pewter vase `878c1334` and the musket plate of the Rooswijk `412fccc9`. Their scanners would have to be asked.
-
-Left out: the socketed axe `f05d6840` (its page says non-commercial, the catalogue says CC BY 4.0), the Luristan dagger `556ea7ee` (its page names two different regions), the candleholder `8dfd561d` (the catalogue has two different lengths for it; the museum's own scan `4300e320` stands instead), the hanging cauldron `si-48cbf5` (its page could not be opened)."""
 
 
 c = json.load(open(HERE.parents[1] / "catalogue" / "catalogue.json", encoding="utf-8"))
@@ -125,7 +122,7 @@ def find(i):
 
 
 if __name__ == "__main__":
-    out = ["# Works proposed for the three rings", "", f"All from `catalogue/catalogue.json`; none stands in `design/works.md`. Each work's own record was read at its source on {READ}: it can be had, its licence is CC0 or CC BY 4.0, and its size stands there or on the museum's own page. Nothing was downloaded.", "", LEFT, ""]
+    out = ["# Works proposed for the three rings", "", f"All from `catalogue/catalogue.json`; none stands in `design/works.md`. Each work's own record was read at its source on {READ}: it can be had, its licence is CC0 or CC BY 4.0, and its size stands there or on the museum's own page. Nothing was downloaded.", ""]
     plain = {}
     for room in WANT:
         rows = [[(q.split()[0], q.split()[1:]) for q in line.split(" + ")] for line in WANT[room].strip().splitlines()]

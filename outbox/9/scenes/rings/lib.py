@@ -25,8 +25,10 @@ rooms.HERE, rooms.WEB, rooms.ROOMS = HERE, OUT, OUT / "rooms"
 PLAN = relief.PLAN
 rad = math.radians
 unit = rooms.unit
-GATE, FACE = rad(8.5), 10.62
-JOIN = 11.08
+GATE, FACE = rad(9.17), 10.62
+# the shaft's gate: bronze lining to r 11.30, threshold over my floor to 11.36, its arch out to 11.33, open to 3.50 m; the door lining of the stairs, 3.00 m wide and 2.42 m high, comes in to r 21.9, in Field to 25.6
+JOIN, LINING = 11.30, 2.42
+OUT_AT = {"house": 21.9, "market": 21.9, "field": 25.6}
 A0, A1 = 13.4, 166.6
 polar = lambda r, a: np.stack([np.asarray(r) * np.sin(a), -np.asarray(r) * np.cos(a)], -1)
 stands = lambda me: [s for s in PLAN["stands"] if s["level"] == me]
@@ -213,9 +215,9 @@ def turned(q, n, at=(0, 0, 0), size=None, a0=0.0, a1=TAU, turn=0.0):
 
 
 def gate_arch(k=1.0):
-    """The gate of the shaft, as in forms.gate, measured in metres at the shaft's face."""
+    """The gate of the shaft as cut: 9.17 degrees to each side, open to 3.50 m; its own bronze arch frames it, so no frame of ours."""
     half = GATE * FACE
-    return arch(2 * half, 0, 2.65, 3.32, lobes=5, sag=.36, tip=.34) * [k, 1]
+    return arch(2 * half, 0, 2.80, 3.50, lobes=5, sag=.36, tip=.34) * [k, 1]
 
 
 def opening(w, spring, apex, lobes=5, sag=.36, tip=.34, sill=0.0, cx=0.0, tol=.004):
@@ -353,25 +355,40 @@ def door_loop(line, o, top, half):
 DOOR = [(-.010, -.03), (-.010, .06), (.03, .095), (.08, .095), (.11, .055), (.15, .055), (.18, .02), (.18, -.03)]
 
 
+def lunette(R, skin, out, z, name="panel above the lining"):
+    """Closes the arch towards the stairs above their door lining."""
+    line = Line(polar(np.full(33, out), np.linspace(-1.55, 1.55, 33) / out + z), polar(out - 4, z))
+    g = opening(3.0, 2.30, 3.08, 5) + [line.L / 2, 0]
+    g = g if g[0, 0] < g[-1, 0] else g[::-1]
+    i = np.arange(len(g))
+    up = g[:, 1] > LINING
+    a, b = i[up][0], i[up][-1]
+    cut = lambda j, k: np.interp(LINING, sorted((g[j, 1], g[k, 1])), [g[j, 0], g[k, 0]] if g[j, 1] < g[k, 1] else [g[k, 0], g[j, 0]])
+    o = np.concatenate([[[cut(a - 1, a), LINING]], g[a:b + 1], [[cut(b + 1, b), LINING]]])
+    R.add(skin, flat(line, [o], step=.3), name)
+
+
 def hall(R, south, vault, edge, out, look, plinth, spring=(2.55, 3.42), side=11.0, cuts=(11.8, 14.0, 14.22, 18.45, 18.67)):
     """The room before the gong: floor, ceiling, the wall towards the shaft, the wall towards the landing, two sides with a door."""
     z = np.pi if south else 0.0
     a = np.linspace(-rad(A0), rad(A0), 17) + z
-    P, N, T = rooms.ring(np.stack([[JOIN, *cuts, out + .05], np.zeros(len(cuts) + 2)], 1)[::-1], 16, a[0], a[-1], 16)
+    P, N, T = rooms.ring(np.stack([[JOIN, *cuts, out], np.zeros(len(cuts) + 2)], 1)[::-1], 16, a[0], a[-1], 16)
     m = rooms.grid(P, np.abs(N) * [0, 1, 0], np.stack([P[..., 0], -P[..., 2]], -1))
     R.add(look["floor"], m, "floor", chart="plan", L=np.stack([m[0][:, 0], -m[0][:, 2]], 1))
     a = np.linspace(-rad(side + .3), rad(side + .3), 17) + z
     R.roof(a, 11.24, edge + .06)
     k = 45
     b = np.linspace(-rad(side + .2), rad(side + .2), k) + z
-    for r, g, d in ((11.3, cutdown(gate_arch(11.3 / FACE), .004), JOIN - 11.35), (edge, opening(3.0, 2.30, 3.08, 5), edge - out - .05)):
+    for r, g, d in ((11.3, cutdown(gate_arch(11.3 / FACE), .004), JOIN - 11.3), (edge, opening(3.0, 2.30, 3.08, 5), edge - out)):
         line = Line(polar(np.full(k, r), b), polar(15 if r < 15 else r - 4, z))
         g = g + [line.L / 2, 0]
         top = float(vault(r)) + .06
         R.add(look["wall"], flat(line, [door_loop(line, g, [[line.L, top], [0, top]], np.ptp(g[:, 0]) / 2)], step=.3), "hall wall")
-        R.add(look["reveal"], reveal(line, g, .02, d), "reveal")
-        R.add(look["trim"], frame(line, g, DOOR), "door frame", .8)
+        if abs(d) > .02:
+            R.add(look["reveal"], reveal(line, g, .02, d), "reveal")
         if r > 15:
+            R.add(look["trim"], frame(line, g, DOOR), "door frame", .8)
+            lunette(R, look["trim"], out, z)
             for x in (-1, 1):
                 u = np.sort(line.L / 2 + x * np.linspace(1.72, line.L / 2, 6))
                 for q in runs(plinth):

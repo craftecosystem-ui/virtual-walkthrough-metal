@@ -15,8 +15,8 @@ def vault(r):
 
 
 def lifted(r):
-    """In the halls the ceiling keeps clear of the shaft's gate, whose point is 3.32 m high."""
-    return np.maximum(vault(r), 3.62)
+    """In the halls the ceiling keeps clear of the shaft's gate, which is open to 3.50 m."""
+    return np.maximum(vault(r), 3.80)
 
 
 class Field(Ring):
@@ -226,10 +226,13 @@ class Field(Ring):
                 self.light("crest", "AREA", [q[0], 7.9, q[1]], 190, (.82, .91, 1.0), [.9, .9], [q[0], 0, q[1]], 175)
                 self.light("works", "SPOT", [p[0], 6.9, p[1]], 1000, (1, .80, .58), .05, [g[0], .8, g[1]], wide=26, blend=.6)
         for south in (0, 1):
-            hall(self, south, lifted, EDGE, 26.5, LOOK, PLINTH, spring=(2.60, 3.60), cuts=(*np.linspace(11.32, 16.0, 5), *np.linspace(16.09, 19.68, 5)))
+            hall(self, south, lifted, EDGE, OUT_AT[ID], LOOK, PLINTH, spring=(2.60, 3.60), cuts=(*np.linspace(11.32, 16.0, 5), *np.linspace(16.09, 19.68, 5)))
             for r, e in ((14.5, 700), (20.5, 900)):
                 p = polar(r, np.pi * south)
                 self.light("halls", "SPOT", [p[0], float(lifted(r)) - .15, p[1]], e, (1, .80, .58), .08, [p[0], 0, p[1]], wide=74, blend=.8)
+            for r in (14.6, 19.0, 23.0):
+                p = polar(r, np.pi * south)
+                self.light("hall", "AREA", [p[0], min(5.0, float(lifted(r)) - .3), p[1]], 150, (1, .90, .78), [2.6, 1.4], [p[0], 0, p[1]], 175)
         self.lay()
         hull = {"axis": [0, 0], "profile": [[25.4, 0], [25.4, 3.2], [22.4, 6.6], [18.4, 8.1], [11.4, 3.1]]}
         Y = self.Y

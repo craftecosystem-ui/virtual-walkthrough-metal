@@ -299,8 +299,8 @@ class House(Ring):
         z = np.pi if south else 0.0
         name = "south" if south else "north"
         a = np.linspace(-rad(A0), rad(A0), 17) + z
-        for r0, r1 in ((JOIN, 22.55),):
-            r = np.array([r0, 11.2, 14.05, 14.17, 18.42, 18.54, 18.76, r1])
+        for r0, r1 in ((JOIN, OUT_AT[ID]),):
+            r = np.array([r0, 11.8, 14.05, 14.17, 18.42, 18.54, 18.76, r1])
             P, N, T = ring(np.stack([r, np.zeros(8)], 1)[::-1], 16, a[0], a[-1], 16)
             m = grid(P, np.abs(N) * [0, 1, 0], np.stack([P[..., 0], -P[..., 2]], -1))
             self.add("floor", m, "floor", chart="plan", L=np.stack([m[0][:, 0], -m[0][:, 2]], 1))
@@ -322,15 +322,13 @@ class House(Ring):
         top = float(vault(RI)) + .05
         loop = np.concatenate([[[0, -.02], [line.L / 2 - half, -.02]], g[np.argsort(-np.arange(len(g)))] if g[0, 0] > g[-1, 0] else g, [[line.L / 2 + half, -.02], [line.L, -.02], [line.L, top], [0, top]]])
         self.add("lime", flat(line, [loop], step=.3), "wall towards the gong")
-        self.add("bronze", reveal(line, g, .02, JOIN - RI - .05), "gate reveal")
-        self.add("mould", frame(line, g, [(-.010, -.03), (-.010, .06), (.03, .095), (.08, .095), (.11, .055), (.15, .055), (.18, .02), (.18, -.03)]), "gate frame", .8)
         # towards the landing
         line = Line(polar(np.full(k, EDGE), np.linspace(-rad(11.2), rad(11.2), k) + z), polar(15, z))
         g = opening(3.0, 2.30, 3.08, 5, cx=line.L / 2)
         top = float(vault(EDGE)) + .06
         loop = np.concatenate([[[0, -.02], [line.L / 2 - 1.5, -.02]], g[::-1] if g[0, 0] > g[-1, 0] else g, [[line.L / 2 + 1.5, -.02], [line.L, -.02], [line.L, top], [0, top]]])
         self.add("lime", flat(line, [loop], step=.3), "wall towards the landing")
-        self.add("bronze", reveal(line, g, .02, EDGE - 22.55), "landing reveal")
+        lunette(self, "bronze", OUT_AT[ID], z)
         self.add("mould", frame(line, g, [(-.010, -.03), (-.010, .06), (.03, .095), (.08, .095), (.11, .055), (.15, .055), (.18, .02), (.18, -.03)]), "landing frame", .8)
         for x in (-1, 1):
             for lo, hi in ((1.72, line.L / 2),):
