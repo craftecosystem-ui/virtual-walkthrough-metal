@@ -27,7 +27,7 @@ rad = math.radians
 unit = rooms.unit
 GATE, FACE = rad(9.17), 10.62
 # the shaft's gate: bronze lining to r 11.30, threshold over my floor to 11.36, its arch out to 11.33, open to 3.50 m; the door lining of the stairs, 3.00 m wide and 2.42 m high, comes in to r 21.9, in Field to 25.6
-JOIN, LINING = 11.30, 2.42
+JOIN, LINING, LIPS = 11.30, 2.42, .06
 OUT_AT = {"house": 21.9, "market": 21.9, "field": 25.6}
 A0, A1 = 13.4, 166.6
 polar = lambda r, a: np.stack([np.asarray(r) * np.sin(a), -np.asarray(r) * np.cos(a)], -1)
@@ -266,7 +266,7 @@ class Ring:
         for m in M if isinstance(M, list) else [M]:
             at = L
             if chart is None and len(m[3]):
-                # a strip narrower than two points of the light picture holds no point's middle and would stay black: it gets three
+                # the charts are laid out twice as fine as the light picture; a strip half a point wide may hold no point's middle and would stay black: every strip gets a whole point or more
                 at = np.array(m[2] if L is None else L, float)
                 lo, wide = at.min(0), np.ptp(at, 0)
                 at = lo + (at - lo) * np.where(wide > 1e-9, np.maximum(THREE / dens / np.maximum(wide, 1e-9), 1), 1)
@@ -379,7 +379,7 @@ def door_loop(line, o, top, half):
 
 
 FOOT = .70
-THREE = .075  # metres of the light picture, a little over two points in each of the three rings
+THREE = .075  # metres; at 34 to 44 marks a metre three marks or more in the layout of each ring
 
 
 def footed(R, look, line, loop, name, step=.35, holes=()):
@@ -425,16 +425,16 @@ DOOR = [(-.010, -.03), (-.010, .06), (.03, .095), (.08, .095), (.11, .055), (.15
 
 
 def lunette(R, skin, out, z, name="panel above the lining"):
-    """Closes the arch towards the stairs above their door lining."""
+    """Closes the arch towards the stairs all round their door lining: the wall comes LIPS inside their passage above and on both sides, behind a small rim."""
     line = Line(polar(np.full(33, out), np.linspace(-1.55, 1.55, 33) / out + z), polar(out - 4, z))
-    g = opening(3.0, 2.30, 3.08, 5) + [line.L / 2, 0]
+    c = line.L / 2
+    g = opening(3.0, 2.30, 3.08, 5) + [c, 0]
     g = g if g[0, 0] < g[-1, 0] else g[::-1]
-    i = np.arange(len(g))
-    up = g[:, 1] > LINING + .02
-    a, b = i[up][0], i[up][-1]
-    cut = lambda j, k: np.interp(LINING, sorted((g[j, 1], g[k, 1])), [g[j, 0], g[k, 0]] if g[j, 1] < g[k, 1] else [g[k, 0], g[j, 0]])
-    o = np.concatenate([[[cut(a - 1, a), LINING]], g[a:b + 1], [[cut(b + 1, b), LINING]]])
-    R.add(skin, flat(line, [o], step=.3), name)
+    door = lambda w, h: np.array([[c + w, -.02], [c + w, h], [c - w, h], [c - w, -.02]])
+    w, h = 1.50 - LIPS, LINING - LIPS
+    R.add(skin, flat(line, [np.concatenate([g, door(w + .02, h + .02)])], step=.3), name)
+    o = door(w, h)[::-1]
+    R.add(skin, frame(line, np.concatenate([o[:2], [[c, h]], o[2:]]), [(.085, -.02), (0, -.02), (0, .025), (.012, .035), (.05, .035), (.05, -.005)]), "rim of the lining", .8)
 
 
 def hall(R, south, vault, edge, out, look, plinth, spring=(2.55, 3.42), side=11.0, cuts=(11.8, 14.0, 14.22, 18.45, 18.67)):

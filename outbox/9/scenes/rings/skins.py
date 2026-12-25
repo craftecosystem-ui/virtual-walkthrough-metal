@@ -277,7 +277,7 @@ def house_ember(name):
     warm = C.read("stain", .8, (0,), (.6, .2))[..., 0] * .6 + fine[..., 1] * .4  # the bed glows in places, not everywhere alike
     warm = ramp((warm - warm.mean()) / warm.std(), -.5, 1.3)
     hot = np.clip(smooth(.004 + .010 * warm, .0005, gap) * (.12 + .88 * warm) + .22 * warm * (who > .6) * smooth(.020, .004, gap), 0, 1)
-    keep(name, (col.astype(np.float32), np.full(X.shape, .92, np.float32), None, C.grad(gaussian_filter(H, 1.5)), np.ones(X.shape, np.float32)), (w, w), glow=(hot.astype(np.float32), (1.25, .105, .006)))
+    keep(name, (col.astype(np.float32), np.full(X.shape, .92, np.float32), None, C.grad(gaussian_filter(H, 1.5)), np.ones(X.shape, np.float32)), (w, w), glow=((hot * (1 - .45 * hot)).astype(np.float32), (1.12, .165, .008)))
 
 
 @skin("house")

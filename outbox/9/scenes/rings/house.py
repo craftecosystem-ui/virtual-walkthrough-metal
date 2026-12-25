@@ -317,7 +317,7 @@ class House(Ring):
             self.hang(c0, rr, R, float(vault(rr)) - 1.35, True, 62, (1, .92, .80))
         for rr in (14.0, 17.6, 21.0):
             c0 = polar(rr, z)
-            self.light("hall", "AREA", [c0[0], 3.75, c0[1]], 115, (1, .98, .95), [2.4, 1.6], [c0[0], 6, c0[1]], 170)
+            self.light("hall", "AREA", [c0[0], 3.75, c0[1]], 140, (.94, .98, 1.08), [2.4, 1.6], [c0[0], 6, c0[1]], 170)
         # towards the shaft
         k = 45
         line = Line(polar(np.full(k, RI), np.linspace(-rad(11.2), rad(11.2), k) + z), polar(15, z))

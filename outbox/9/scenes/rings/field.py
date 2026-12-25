@@ -250,10 +250,10 @@ class Field(Ring):
                 self.light("halls", "SPOT", [p[0], float(lifted(r)) - .15, p[1]], e, (1, .80, .58), .08, [p[0], 0, p[1]], wide=74, blend=.8)
             for r in (15.0, 18.6, 22.4):  # soft light upwards, so that the ceiling is seen
                 p = polar(r, np.pi * south)
-                self.light("ceiling", "AREA", [p[0], 3.55, p[1]], 85, (1, .93, .84), [2.2, 1.4], [p[0], 9, p[1]], 165)
+                self.light("ceiling", "AREA", [p[0], 3.55, p[1]], 55, (1, .97, .92), [3.4, 2.2], [p[0], 9, p[1]], 165)
             for r in (14.6, 19.0, 23.0):
                 p = polar(r, np.pi * south)
-                self.light("hall", "AREA", [p[0], min(5.0, float(lifted(r)) - .3), p[1]], 150, (1, .90, .78), [2.6, 1.4], [p[0], 0, p[1]], 175)
+                self.light("hall", "AREA", [p[0], min(5.0, float(lifted(r)) - .3), p[1]], 150, (1, .97, .92), [2.6, 1.4], [p[0], 0, p[1]], 175)
         self.lay()
         hull = {"axis": [0, 0], "profile": [[25.4, 0], [25.4, 3.2], [22.4, 6.6], [18.4, 8.1], [11.4, 3.1]]}
         Y = self.Y

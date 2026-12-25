@@ -204,7 +204,7 @@ class Market(Ring):
             self.stick(down(.12 + .3 * R), down(.12 + 1.85 * R), .006, n=4)
 
     def holes(self, back, x0, x1, n):
-        """Pigeon holes, 20 cm high, with brass bars, tin cups, nested bowls and small parcels in half of them."""
+        """Pigeon holes, 20 cm high, with brass bars, tin cups, nested bowls and small parcels in grey cloth in half of them."""
         cols = int(round((x1 - x0) / .24))
         w = (x1 - x0) / cols
         self.add("blue", swept(back, np.array([(.012, 1.34), (.012, 2.54)]), np.linspace(x0, x1, 7)), "pigeon holes", .5)
@@ -236,7 +236,7 @@ class Market(Ring):
                     for t in range(3):
                         self.add(skin, turned([(.040, 0), (.078, .040), (.074, .040), (.036, .006)][:4 if t == 2 else 3], 8, (p[0], p[1] + .022 * t, p[2]), size=.07), "goods, small bowls", .6)
                 else:
-                    self.add("cream", box(tuple(p), (.14, rng.uniform(.07, .11), .12), m + rng.uniform(-.12, .12))[:5], "goods, parcels", .6)
+                    self.add("felt", box(tuple(p), (.14, rng.uniform(.07, .11), .12), m + rng.uniform(-.12, .12))[:5], "goods, parcels", .6)
 
     def rod(self, line, u0, u1, y, d, r, n=9):
         u = np.linspace(u0, u1, n)
