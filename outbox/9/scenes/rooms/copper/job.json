@@ -6,6 +6,16 @@
  "exposure": 0.6,
  "shots": [
   {
+   "name": "door",
+   "from": [
+    66,
+    11.6
+   ],
+   "az": 246,
+   "pitch": 6,
+   "fov": 80
+  },
+  {
    "name": "fire",
    "from": [
     106.36,
@@ -16,14 +26,57 @@
    "fov": 70
   },
   {
-   "name": "still",
+   "name": "dish",
    "from": [
-    118.71,
-    4.93
+    38.24,
+    4.17
    ],
+   "az": 318.0,
+   "pitch": 0.8,
+   "fov": 64
+  },
+  {
+   "name": "pot",
+   "from": [
+    275.0,
+    2.25
+   ],
+   "az": 275.0,
+   "pitch": 1.0,
+   "fov": 70
+  },
+  {
+   "name": "near-globe",
+   "from": [
+    15.31,
+    5.086
+   ],
+   "high": 1.62,
+   "az": 308.0,
+   "pitch": 15.8,
+   "fov": 60
+  },
+  {
+   "name": "near-vase",
+   "from": [
+    270.47,
+    4.053
+   ],
+   "high": 1.62,
+   "az": 265.8,
+   "pitch": -20.9,
+   "fov": 60
+  },
+  {
+   "name": "near-still",
+   "from": [
+    125.36,
+    5.205
+   ],
+   "high": 1.62,
    "az": 174.0,
-   "pitch": -12.4,
-   "fov": 56
+   "pitch": -2.4,
+   "fov": 60
   }
  ],
  "calm": "h"

@@ -21,11 +21,11 @@ MIDDLE = 2.12
 LIP = .62
 # burnished bands, metres along the wall from the lip; the hammered fields lie between them, each from another fire
 BANDS = (BELT, (5.90, 6.40), (9.60, 10.10), (13.60, 14.10), (16.70, 17.10))
-FIELDS = ((V(.95, .60, .47), .20), (V(.43, .180, .110), .29), (V(.90, .45, .29), .23), (V(.300, .118, .105), .28), (V(.150, .066, .056), .34), (V(.85, .82, .77), .27))
+FIELDS = ((V(.60, .27, .175), .27), (V(.27, .092, .050), .33), (V(.50, .180, .095), .29), (V(.190, .068, .052), .32), (V(.105, .042, .032), .36), (V(.50, .48, .45), .32))
 GROOVES = (.050, .009), (LIP, .009), (CENTRE - .03, .009)
 ROWS = (1.56, 1.63, 2.61, 2.68)
 QM = float(F.q(F.y_of_s(MIDDLE))) * F.ref
-ROSE, SALMON, BROWN, DARK, VIOLET, GREEN = V(.93, .70, .62), V(.955, .76, .69), V(.80, .56, .47), V(.24, .13, .095), V(.37, .185, .27), V(.135, .36, .285)
+ROSE, SALMON, BROWN, DARK, VIOLET, GREEN = V(.93, .70, .62), V(.955, .76, .69), V(.80, .56, .47), V(.36, .135, .070), V(.37, .185, .27), V(.135, .36, .285)
 
 
 # the vessel in the middle: outline from the foot to the rim, metres; ROUND is the radius at which one turn of its picture has true length
@@ -123,7 +123,7 @@ def sheet(a, s, r, m, f):
     sa, sb = sa * calm, sb * calm
     first = smooth(CENTRE - .04, CENTRE + .02, s)
     bright = np.maximum(band, first)
-    c, rough = mix(c, V(.965, .655, .53), bright), rough + (.15 - rough) * bright
+    c, rough = mix(c, V(.84, .46, .32), bright), rough + (.24 - rough) * bright
     sa, sb = sa * (1 - .94 * bright), sb * (1 - .94 * bright)
     rows = [(at, .050, .017, .42) for at in ROWS] + [(e + d, .15, .042, .42) for lo, hi in BANDS[1:] for e, d in ((lo, .075), (hi, -.075))] + [((lo + hi) / 2, .34, .095, -.50) for lo, hi in BANDS[1:3]]
     for at, step, size, deep in rows:
@@ -135,9 +135,9 @@ def sheet(a, s, r, m, f):
     if lip.any():
         la, lb, _, edge = rounds(a, s, r, MARKS, 8, 100)
         edge = edge * .25
-        c = mix(c, mix(V(.965, .66, .55), V(.93, .60, .485), f[..., 1]), lip)
+        c = mix(c, mix(V(.70, .34, .235), V(.62, .285, .19), f[..., 1]), lip)
         c = mix(c, DARK, edge * lip * .45)
-        rough = rough + (.13 + (MARKS["dull"] if MARKS else 0) + .03 * f[..., 0] + .10 * edge - rough) * lip
+        rough = rough + (.23 + (MARKS["dull"] if MARKS else 0) + .03 * f[..., 0] + .10 * edge - rough) * lip
         rough = rough * (1 + .25 * (1 - smooth(.14, .19, s)))
         sa, sb = sa + (la - sa) * lip, sb + (lb - sb) * lip
     crust = np.zeros(s.shape, np.float32)
@@ -216,9 +216,9 @@ def floor(t, n=3072):
         k = round(TAU / 4 * at / step)
         x = np.mod(a / (TAU / 4) * k, 1) - .5
         on = np.maximum(on, 1 - smooth(size - .002, size + .002, np.hypot(x / k * TAU / 4 * at, q - at)))
-    c = mix(V(.040, .034, .033), V(.078, .066, .062), .65 * m[..., 1] + .35 * f[..., 1])
+    c = mix(V(.055, .046, .042), V(.100, .084, .076), .65 * m[..., 1] + .35 * f[..., 1])
     c = mix(c, V(.93, .60, .47), on)
-    save("copper", "floor", c, .15 + .05 * f[..., 0] + .06 * on, on, A.slope("beat", 2.4, .02), (R, R), t, f0=.05)
+    save("copper", "floor", c, .19 + .05 * f[..., 0] + .06 * on, on, A.slope("beat", 2.4, .02), (R, R), t, f0=.05)
 
 
 def small(t):

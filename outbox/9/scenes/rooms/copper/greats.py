@@ -78,14 +78,14 @@ class Look:
 def dish_in(a, s, r, S, R, X, Y, big, mid, fine):
     """Dark from the fire, with the smith's circles scribed bright into it; round it a planished rim with a divided ring."""
     end = S[-1]
-    sa, sb, edge = blows(a, s, r, S, R, .110, 300, .060, .010, 13)
+    sa, sb, edge = blows(a, s, r, S, R, .110, 300, .085, .014, 16)
     c = mix(mix(V(.030, .018, .018), V(.055, .026, .034), smooth(.3, .75, big)), V(.075, .032, .020), smooth(.6, .9, mid) * .6)
     warm = 1 - smooth(.30, .93, s + .10 * (big - .5))      # paler to the middle, so that the works stand out before it
-    c = mix(c, mix(V(.34, .125, .080), V(.44, .19, .125), mid), warm * .9)
+    c = mix(c, mix(V(.25, .085, .052), V(.33, .125, .078), mid), warm * .9)
     k = Look(c * (.85 + .3 * fine)[..., None], .36 + .10 * mid, .55 + .25 * warm, sa * .6, sb * .6)
-    k.lay(1 - smooth(.209, .215, s), mix(FRESH, ROSE, mid * .6) * .78, .30 + .05 * mid, 1.0, .8)
+    k.lay(1 - smooth(.209, .215, s), mix(FRESH, ROSE, mid * .6) * .50, .30 + .05 * mid, 1.0, .8)
     bright = smooth(end - .400, end - .394, s)
-    k.lay(bright, mix(FRESH, ROSE, mid * .7), .17 + .02 * edge, 1.0, 1.0)
+    k.lay(bright, mix(FRESH, ROSE, mid * .7), .24 + .04 * edge, 1.0, 1.0)
     # scribed lines: narrow furrows cut through the scale; only where a side of the furrow meets the light do they shine
     w0 = .0030
     line, la, lb = (np.zeros(s.shape, np.float32) for _ in range(3))
@@ -130,9 +130,10 @@ def bowl_in(a, s, r, S, R, X, Y, big, mid, fine):
     c = mix(c, RED, smooth(.95, 1.35, way) * .85)
     c = mix(c, VIOLET, smooth(1.25, 1.65, way))
     c = mix(c, SOOT, smooth(1.7, 2.1, way))
-    c = mix(c, c * .55, edge * .35 * smooth(.4, .8, way))
-    k = Look(c, .21 + .16 * smooth(.6, 1.5, way) + .10 * smooth(1.5, 2.0, way) + .03 * fine, 1 - .3 * smooth(1.6, 2.1, way), sa, sb)
-    k.lay(smooth(end - .125, end - .120, s), FRESH, .15, 1, .12)
+    c = c * (1 - .52 * smooth(.35, .85, way))[..., None]  # the ground of the works stays deep
+    c = mix(c, c * V(.70, .48, .40), edge * .45 * smooth(.4, .8, way))
+    k = Look(c, .24 + .18 * smooth(.6, 1.5, way) + .10 * smooth(1.5, 2.0, way) + .03 * fine, 1 - .3 * smooth(1.6, 2.1, way), sa, sb)
+    k.lay(smooth(end - .125, end - .120, s), FRESH, .23, 1, .12)
     for at in (end - .150, end - .030):
         k.dents(*row(a, s, r, at, float(np.interp(at, S, R)), .050, .017), DARK)
     return k
@@ -148,7 +149,7 @@ def hide(a, s, r, S, R, X, Y, big, mid, fine, seed, fresh, w):
     fire = mix(fire, SALMON * .75, smooth(.72, .86, .55 * mid + .45 * big) * .7) * (.85 + .3 * fine)[..., None]
     k = Look(fire, .46 + .12 * mid, .70 + 0 * s, sa * .30, sb * .30)
     k.lay(on, mix(mix(FRESH, ROSE, mid), RED, edge * .28), .20 + .06 * edge, 1, 3.3)
-    k.lay(smooth(end - .130, end - .125, s), FRESH, .15, 1, .12)
+    k.lay(smooth(end - .130, end - .125, s), FRESH, .23, 1, .12)
     for at in (end - .155, end - .035):
         k.dents(*row(a, s, r, at, float(np.interp(at, S, R)), .050, .017), DARK)
     return k
@@ -180,11 +181,11 @@ def disc(t, name, b, look, n, seed, *more):
 def pot_out(a, s, r, S, R, y, big, mid, fine):
     """Finished: planished smooth, with bands of dents and a row of bosses on the shoulder."""
     at = lambda h: float(np.interp(h, y, S))
-    sa, sb, edge = blows(a, s, r, S, R, .085, 500, .030, .006, 14)
-    k = Look(DEEP * (.88 + .24 * big)[..., None], .125 + .02 * mid, 1 + 0 * s, sa, sb)
+    sa, sb, edge = blows(a, s, r, S, R, .120, 500, .095, .014, 18)
+    k = Look(mix(DEEP * (.88 + .24 * big)[..., None], DEEP * V(.62, .45, .40), edge * .5), .24 + .04 * mid + .04 * edge, 1 + 0 * s, sa, sb)
     for lo, hi in ((.44, .62), (2.36, 2.66), (2.80, 2.93)):
         on = smooth(at(lo) - .004, at(lo) + .004, s) * (1 - smooth(at(hi) - .004, at(hi) + .004, s))
-        k.lay(on, FRESH, .15, 1, .10)
+        k.lay(on, FRESH, .23, 1, .10)
         for h, e in ((lo, 1), (hi, -1)):
             q = at(h) + e * .024
             k.dents(*row(a, s, r, q, float(np.interp(q, S, R)), .042, .015), DARK, .6)
@@ -206,10 +207,10 @@ def pot_out(a, s, r, S, R, y, big, mid, fine):
 
 def pot_in(a, s, r, S, R, y, big, mid, fine):
     """Tinned by wiping: pale, soft, the blows show through, and a breath of copper near the edges."""
-    sa, sb, edge = blows(a, s, r, S, R, .105, 600, .050, .012)
-    c = mix(TIN, V(.84, .815, .77), smooth(.35, .85, mid) * .6)
-    c = mix(c, V(.86, .66, .54), smooth(.80, .95, .6 * big + .4 * mid) * .25)
-    return Look(c, .23 + .05 * mid + .02 * fine, 1 + 0 * s, sa, sb)
+    sa, sb, edge = blows(a, s, r, S, R, .115, 600, .090, .014)
+    c = mix(TIN * .52, V(.40, .385, .36), smooth(.35, .85, mid) * .6)
+    c = mix(c, V(.46, .32, .25), smooth(.80, .95, .6 * big + .4 * mid) * .25)
+    return Look(c, .33 + .05 * mid + .02 * fine, 1 + 0 * s, sa, sb)
 
 
 def roll(t, name, look, w, seed):
@@ -253,8 +254,8 @@ def greats(t):
     roll(t, "pot", pot_out, 4096, 761)
     roll(t, "tin", pot_in, 2048, 771)
     ember(t)
-    flat("copper", "wire", (.955, .60, .46), t, rough=.21, metal=1)
-    flat("copper", "isle", (.020, .017, .017), t, rough=.11)
+    flat("copper", "wire", (.955, .60, .46), t, rough=.28, metal=1)
+    flat("copper", "isle", (.040, .032, .029), t, rough=.20)
     flat("copper", "felt", (.020, .016, .016), t, rough=.80)
     flat("copper", "ash", (.115, .105, .100), t, rough=.95)
     flat("copper", "coal", (.030, .025, .024), t, rough=.88)

@@ -5,7 +5,7 @@ import sys
 import numpy as np
 
 import vessels
-from base import C, F, H, O, POT, frame, q
+from base import BOWL, C, DISH, F, H, O, POT, frame, q
 from form import BELLS, WORKS
 from parts import TAU, ball, bead, cup, curve, faces, loft, rail, soft, top, tube, turned, works
 from skins import BANDS, BODY, CAP, END, GREAT, INNER, MIDDLE, ROUND, outline, paint
@@ -28,7 +28,7 @@ def rows(s0, s1, step):
 
 def walls():
     for name, s0, s1 in (("low", 0, MIDDLE), ("wall", MIDDLE, F.s1)):
-        s = rows(s0, s1, .20)
+        s = rows(s0, s1, .27)
         y = F.y_of_s(s)
         y[0], y[-1] = F.lip if name == "low" else y[0], F.y1 if name == "wall" else y[-1]
         for k in range(4):
@@ -36,7 +36,7 @@ def walls():
             A, Y, P = F.grid(a, y, np.repeat(-swell(F.s(y))[:, None], len(a), 1))
             T = np.stack([(F.along(A) - F.along(np.array(a[0]))) * F.ref, (F.q(Y) - F.q(y[0])) * F.ref], -1)
             q.add(name, name, P, H.inward(P), T, faces(*P.shape[:2]), chart=f"{name}{k}")
-    s = rows(F.s1, END, .20)
+    s = rows(F.s1, END, .27)
     for k in range(4):
         a = np.linspace(TAU / 4 * k, TAU / 4 * (k + 1), 37)
         y = F.y_of_s(s)
@@ -78,7 +78,7 @@ def lamps():
         p = H.at(a, 10.72)
         turned(q, "bowls", "ring", curve([(.05, .0), (.13, .02), (.19, .075), (.205, .135), (.198, .137), (.18, .080), (.12, .032), (0, .024)], 3), p, 28)
         top(q, "bowls", "lampglow", .125, .040, p, n=20)
-        H.light("bowl", "SPOT", p + [0, .15, 0], 480, (1, .95, .88), size=.11, to=H.at(a, 7.6, 7.0), wide=70, blend=.9)
+        H.light("bowl", "SPOT", p + [0, .15, 0], 210, (1, .95, .88), size=.11, to=H.at(a, 7.6, 7.0), wide=70, blend=.9)
         if i % 2:
             H.flames.append(cup(q, *(H.at(a, 9.98)[[0]]), .003, H.at(a, 9.98)[2], "ring", 1.1))
 
@@ -88,7 +88,7 @@ def foot():
     H.channel(r, "trough")
     for i in range(n):
         a = (i + .5) * TAU / n
-        H.light("foot", "AREA", H.at(a, r, .02), 5, (1, .93, .84), size=(TAU * r / n, .16), to=H.at(a, 11.25, 3.4), spread=150)
+        H.light("foot", "AREA", H.at(a, r, .02), 3, (1, .93, .84), size=(TAU * r / n, .16), to=H.at(a, 11.25, 3.4), spread=150)
     rail(q, F, O, F.floor_r - .16, "fence", "ring", "stand", 1.45, posts_n=10)
 
 
@@ -101,17 +101,17 @@ def steps():
         [(0, 0), (.24, .020), (.46, .16), (.55, .40), (.50, .62), (.36, .78), (.31, .86), (.38, .96)],
     ]
     for k, (h, p) in enumerate(zip(y, outer)):
-        p = curve(p, 7)
+        p = curve(p, 5)
         at = (C[0], h, C[2])
         if k:
-            turned(q, "steps", ("stand", "standb", "standc", "ring")[k], p, at, 72)
+            turned(q, "steps", ("stand", "standb", "standc", "ring")[k], p, at, 48)
         else:
             top(q, "steps", "standb", .70, .004, at, n=72, up=-1, rings=3)
             turned(q, "steps", "ring", curve([(.69, .003), (.71, .006), (.72, .016)], 3), at, 72)
         e = np.gradient(p, axis=0)
         m = np.stack([-e[:, 1], e[:, 0]], 1) / np.maximum(np.linalg.norm(e, axis=1), 1e-9)[:, None]
-        turned(q, "steps", "ring", np.maximum(p + m * .008, [0, -9]), at, 72, outward=False)
-        turned(q, "steps", "ring", bead(p[-1, 1], p[-1, 0], .012), at, 72)
+        turned(q, "steps", "ring", np.maximum(p + m * .008, [0, -9]), at, 48, outward=False)
+        turned(q, "steps", "ring", bead(p[-1, 1], p[-1, 0], .012), at, 48)
         wide = float(p[-1, 0]) - .02
         over = y[k + 1] if k < 3 else h + 2.6
         for j in range(3):
@@ -120,21 +120,21 @@ def steps():
             tube(q, "wires", "iron", np.array([np.array(at) + u * wide + [0, p[-1, 1], 0], np.array([C[0], over, C[2]]) + u * (.30 if k < 3 else .02)]), .005, 6)
         ball = np.array([(0, -.07), (.035, -.06), (.06, -.03), (.07, 0), (.06, .03), (.035, .06), (0, .07)])
         turned(q, "steps", "lampglow", ball, (C[0], h + p[-1, 1] + .10, C[2]), 20)
-        H.light("steps", "POINT", (C[0], h + p[-1, 1] + .10, C[2]), (220, 300, 380, 520)[k], (1, .94, .85), size=.07, dark=True)
+        H.light("steps", "POINT", (C[0], h + p[-1, 1] + .10, C[2]), (120, 160, 200, 270)[k], (1, .94, .85), size=.07, dark=True)
     for k in range(4):
         p = H.at(TAU * (k + .5) / 4, 1.22, .14)
         turned(q, "bowls", "ring", curve([(.03, 0), (.075, .015), (.10, .05), (.094, .052), (.07, .020), (0, .014)], 3), p, 24)
         top(q, "bowls", "lampglow", .062, .022, p, n=16)
-        H.light("sheet", "SPOT", p + [0, .08, 0], 330, (1, .95, .87), size=.05, to=(C[0], 5.4, C[2]), wide=34, blend=.8)
+        H.light("sheet", "SPOT", p + [0, .08, 0], 170, (1, .95, .87), size=.05, to=(C[0], 5.4, C[2]), wide=34, blend=.8)
     a, b = 10.6, F.lip + F.high - .48
     tube(q, "wires", "iron", np.array([[C[0], a, C[2]], [C[0], b, C[2]]]), .012, 8)
-    H.light("under", "SPOT", (C[0], 4.95, C[2]), 420, (1, .94, .86), size=.10, to=(C[0], 1.2, C[2]), wide=46, blend=.8, dark=True)
-    H.light("crown", "SPOT", (C[0], 10.7, C[2]), 80, (.86, .91, 1.0), size=.30, to=(C[0], F.lip + F.high, C[2]), wide=125, blend=1.0)
+    H.light("under", "SPOT", (C[0], 4.95, C[2]), 230, (1, .94, .86), size=.10, to=(C[0], 1.2, C[2]), wide=46, blend=.8, dark=True)
+    H.light("crown", "SPOT", (C[0], 10.7, C[2]), 45, (.86, .91, 1.0), size=.30, to=(C[0], F.lip + F.high, C[2]), wide=125, blend=1.0)
 
 
 def bands():
     """Large, dim and as cool as the evening sky: only for the sheet to mirror, in the light picture and the panorama."""
-    for n, r, y, w, h, power, way in ((12, 9.9, 3.10, 4.2, 1.3, 4.6, -1), (6, 1.9, 8.30, 1.6, 3.8, 6.2, 1)):
+    for n, r, y, w, h, power, way in ((12, 9.9, 3.10, 4.2, 1.3, 2.9, -1), (6, 1.9, 8.30, 1.6, 3.8, 3.8, 1)):
         for i in range(n):
             a = TAU * (i + .5) / n
             H.light("band", "AREA", H.at(a, r, y), power, (.72, .92, 1.0), size=(w, h), to=H.at(a, r + way, y), spread=180, seen=True)
@@ -181,8 +181,8 @@ def making():
         top(q, "bowls", "lampglow", .062, .022, p_, n=16)
         H.light("making", "SPOT", p_ + [0, .08, 0], 22, (1, .95, .88), size=.20, to=(C[0], 1.45, C[2]), wide=70, blend=.8)
     for world in F.entrances():                           # from the side of each door, before the vessel
-        H.light("sheet", "SPOT", H.at(math.radians(world) - H.az, 2.3, 4.6), 420, (1, .95, .88), size=.08, to=(C[0], 1.5, C[2]), wide=30, blend=.8)
-    H.light("sheet", "SPOT", (C[0], 4.95, C[2]), 360, (1, .95, .88), size=.10, to=(C[0], 1.2, C[2]), wide=26, blend=.8)
+        H.light("sheet", "SPOT", H.at(math.radians(world) - H.az, 2.3, 4.6), 250, (1, .95, .88), size=.08, to=(C[0], 1.5, C[2]), wide=30, blend=.8)
+    H.light("sheet", "SPOT", (C[0], 4.95, C[2]), 210, (1, .95, .88), size=.10, to=(C[0], 1.2, C[2]), wide=26, blend=.8)
 
 
 if __name__ == "__main__":
@@ -199,16 +199,27 @@ if __name__ == "__main__":
     making()
     placed, larges, blocked = vessels.all_of()
     tops = {n: w["y"] for n, w in placed.items()}
-    near = [("isle", .002), ("vessels", .0015), ("holder", .0006), ("embers", .001), ("vessel", .0009), ("hollow", .003), ("block", .002), ("stake", .0015), ("hammer", .0007), ("rail", .009), ("channel", .004), ("wall", .004), ("low", .004), ("cap", .003), ("floor", .002), ("steps", .002), ("first", .002), ("lid", .002), ("arms", .0016), ("wires", .002), ("lip", .003), ("outer", .02), ("bowls", .008), ("cups", .003), ("dais", .002)]
+    near = [("isle", .002), ("vessels", .0022), ("holder", .0004), ("felt", .0001), ("embers", .001), ("vessel", .0009), ("hollow", .003), ("block", .002), ("stake", .0015), ("hammer", .0007), ("rail", .013), ("channel", .004), ("wall", .006), ("low", .005), ("cap", .004), ("floor", .002), ("steps", .004), ("first", .004), ("lid", .002), ("arms", .0016), ("wires", .002), ("lip", .003), ("outer", .02), ("bowls", .010), ("cups", .005), ("dais", .002)]
     far = [("isle", .02), ("vessels", .012), ("embers", .02), ("vessel", .006), ("hollow", .02), ("block", .01), ("stake", .008), ("rail", .012), ("wall", .05), ("low", .05), ("cap", .05), ("outer", .03), ("steps", .012), ("first", .01), ("lid", .01), ("lip", .01), ("bowls", .012), ("dais", .01)]
-    middle = [("isle", .004), ("vessels", .005), ("holder", .003), ("embers", .006), ("vessel", .003), ("hollow", .008), ("block", .005), ("stake", .004), ("hammer", .003), ("rail", .008), ("channel", .008), ("wall", .012), ("low", .012), ("cap", .012), ("floor", .002), ("steps", .005), ("first", .005), ("lip", .005), ("outer", .02), ("bowls", .008), ("cups", .008), ("dais", .004), ("arms", .004), ("wires", .004)]
-    dense = [("isle", 34), ("vessels", 34), ("holder", 60), ("embers", 30), ("vessel", 60), ("block", 50), ("stake", 40), ("hammer", 50), ("hollow", 24), ("rail-panel", 18), ("rail", 18), ("channel", 12), ("floor", 40), ("dais", 40), ("wall", 21), ("low", 21), ("cap", 16), ("steps", 24), ("first", 24), ("arms", 24), ("bowls", 26), ("cups", 26), ("outer", 7), ("wires", 4)]
+    middle = [("isle", .004), ("vessels", .005), ("holder", .002), ("felt", .002), ("embers", .006), ("vessel", .003), ("hollow", .008), ("block", .005), ("stake", .004), ("hammer", .003), ("rail", .008), ("channel", .008), ("wall", .012), ("low", .012), ("cap", .012), ("floor", .002), ("steps", .005), ("first", .005), ("lip", .005), ("outer", .02), ("bowls", .008), ("cups", .008), ("dais", .004), ("arms", .004), ("wires", .004)]
+    dense = [("isle", 34), ("vessels", 34), ("holder", 60), ("felt", 300), ("embers", 30), ("vessel", 60), ("block", 50), ("stake", 40), ("hammer", 50), ("hollow", 24), ("rail-panel", 18), ("rail", 18), ("channel", 12), ("floor", 40), ("dais", 40), ("wall", 21), ("low", 21), ("cap", 16), ("steps", 24), ("first", 24), ("arms", 24), ("bowls", 26), ("cups", 26), ("outer", 7), ("wires", 4)]
     shown = works(F, tops)
     for w in shown:
         w.update(placed[w["spot"]])
     shown += [{**next(w for w in shown if w["spot"] == b["spot"]), **b} for b in larges]
-    H.finish(shown, dict(tops=tops, blocked=[dict(what="the great vessel on its block", floor=0, high=2.0, poly=[[round(float(v), 3) for v in H.at(k * TAU / 24, 1.47, 0)[[0, 2]]] for k in range(24)]), *blocked]), near, far, dense, skip=("channel", "cups", "wires", "arms", "hammer", "holder"), export=True, middle=middle)
-    # the bright inside of the pot mirrors the pot, not the hall: it has a panorama of its own
+    H.finish(shown, dict(tops=tops, blocked=[dict(what="the great vessel on its block", floor=0, high=2.0, poly=[[round(float(v), 3) for v in H.at(k * TAU / 24, 1.47, 0)[[0, 2]]] for k in range(24)]), *blocked]), near, far, dense, skip=("channel", "cups", "wires", "arms", "hammer", "holder", "felt"), export=True, middle=middle)
+    # seven places for the panoramas: metal should mirror what lies round it, not the middle of the hall
+    r4 = lambda p: [round(float(v), 4) for v in p]
+    walk = lambda world, r, y: H.at(math.radians(world) - H.az, r, y)
+    places = (
+        ((C[0], 3.0, C[2]), "the middle, over the water vessel", ("vessel", "ring", "stand", "steel", "low", "floor", "isle")),
+        (frame(POT)[0](0, .3, 1.7), "inside the pot", ("tin",)),
+        (frame(BOWL)[0](0, -.95, 1.7), "before the bowl", ("bowlin",)),
+        (frame(DISH)[0](0, -1.12, 1.7), "before the dish", ("dishin",)),
+        (walk(52, 7.4, 1.7), "at eye height by the door at 66", ("dishout", "bowlout")),
+        (walk(225, 7.0, 1.7), "at eye height between bowl and pot", ("pot", "bowlout")),
+        (walk(22.5, 4.5, 9.0), "up in the dome", ("wall", "cap", "standb", "standc")),
+    )
     p = BELLS / "shapes/copper/info.json"
-    caps = [dict(file="cap-1.npy", at=[round(float(v), 4) for v in (C[0], 3.0, C[2])]), dict(file="cap-2.npy", at=[round(float(v), 4) for v in frame(POT)[0](0, .3, 1.7)])]
+    caps = [{"file": f"cap-{k + 1}.npy", "at": r4(a), "what": w, "for": list(f)} for k, (a, w, f) in enumerate(places)]
     p.write_text(json.dumps({**json.loads(p.read_text(encoding="utf-8")), "captures": caps}), encoding="utf-8")

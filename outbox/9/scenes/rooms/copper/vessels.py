@@ -14,7 +14,8 @@ SHAPE = {DISH: (1.45, .42, 3.0, 12, 1.86), BOWL: (1.55, 1.15, 2.3, 14, 1.92)}
 POT_OUT = [(.56, .24), (.66, .27), (.96, .56), (1.20, 1.00), (1.30, 1.50), (1.22, 2.00), (.98, 2.44), (.66, 2.76), (.51, 2.94), (.48, 3.06), (.55, 3.20), (.70, 3.32), (.76, 3.36)]
 WINDOW = (.78, .74, 1.52)
 ROLL = .95
-LAMP = {2: 3.4, 3: 1.3, 4: 5, 5: 1.6, 6: 2.4, 7: 3.0, 8: 10, 9: 6.5, 10: 2.6, 11: 1.3}
+LAMP = {2: 4.6, 3: 2.0, 4: 7, 5: 2.2, 6: 4.4, 7: 4.4, 8: 14, 9: 9, 10: 4.2, 11: 2.6, 12: 2.2}
+SIDE = {DISH: 1.7, BOWL: 3.4, POT: 1.6}
 WARM = (1, .96, .90)
 
 
@@ -184,7 +185,7 @@ def pot():
         tube(q, "vessels", "wire", P, np.interp(np.linspace(0, 1, len(P)), [0, .5, 1], [.034, .050, .040]), 8, up=out)
         n = unit(np.array([e * side[0] * .86, .5, e * side[2] * .86]))
         spun(q, "vessels", "wire", curve([(0, .030), (.06, .026), (.105, .010), (.118, -.02)], 3), P[-1] + n * .01, n, 20)
-    H.light("inside", "POINT", c + UP * 2.62, 38, (1, .98, .95), size=.12)
+    H.light("inside", "POINT", c + UP * 2.62, 9, (1, .98, .95), size=.12)
     top(q, "vessels", "tin", .60, .300, c, n=48)
     r, h = .80, .24
     turned(q, "block", "wood", soft([(r + .02, 0), (r + .025, .05), (r, h - .03), (r - .02, h)], .008), c, 48, scale=.45)
@@ -192,7 +193,7 @@ def pot():
     top(q, "block", "woodend", r - .019, h, c, n=48)
 
 
-def strap(a, b, up, n=6):
+def strap(a, b, up, n=14):
     """A bent strap like the handle of a kettle, with its rivets at the wall."""
     a, b = np.asarray(a, float), np.asarray(b, float)
     m = a * .45 + b * .55
@@ -205,8 +206,8 @@ def strap(a, b, up, n=6):
 
 
 def saucer(p, r, skin="felt"):
-    turned(q, "holder", "wire", curve([(.030, -.050), (r * .45, -.044), (r * .80, -.022), (r, .010), (r + .010, .018), (r + .004, .026), (r - .010, .018), (r - .030, .004)], 3), p, 32)
-    top(q, "holder", skin, r - .026, .0, p, n=32, rings=3)
+    turned(q, "holder", "wire", curve([(.030, -.050), (r * .45, -.044), (r * .80, -.022), (r, .010), (r + .010, .018), (r + .004, .026), (r - .010, .018), (r - .030, .004)], 2), p, 56)
+    top(q, "felt", skin, r - .026, .0, p, n=56, rings=3)
 
 
 def easel(p, side, size, lean, t, apart=.13):
@@ -255,7 +256,7 @@ def hold(b, p, u, w, y, r):
     else:
         y0 = y - .30
         a = at(math.copysign(math.sqrt(R(y0) ** 2 - .60 ** 2) - .025, u), -.60, y0)
-    strap(a, p - UP * .045, *((out, 10) if b == POT else (side, 6)))
+    strap(a, p - UP * .045, *((out,) if b == POT else (side,)))
 
 
 def works_of(b):
@@ -267,14 +268,14 @@ def works_of(b):
         size, pose, shift = lying(n)
         p = at(u, w, y)
         if n == 9:
-            turned(q, "holder", "iron", [(.05, -.030), (.345, -.030), (.36, -.022), (.36, -.006), (.352, 0)], p, 40)
-            top(q, "holder", "iron", .353, 0, p, n=40)
+            turned(q, "holder", "iron", [(.05, -.030), (.345, -.030), (.36, -.022), (.36, -.006), (.352, 0)], p, 64)
+            top(q, "felt", "iron", .353, 0, p, n=64)
             for j in range(3):
                 a = TAU * j / 3
                 k = np.array([.31 * math.sin(a), .31 * math.cos(a)])
                 low = behind_y(b, u + k[0] * 1.12, w + k[1] * 1.12)
                 P = np.array([p + side * k[0] + out * k[1] - UP * .02, at(u + k[0] * 1.05, w + k[1] * 1.05, (y + low) / 2), at(u + k[0] * 1.12, w + k[1] * 1.12, low + .01)])
-                tube(q, "holder", "iron", P, .020, 7, up=side)
+                tube(q, "holder", "iron", P, .022, 14, up=side)
         else:
             hold(b, p, u, w, y, {8: .275, 10: .215, 2: .145, 3: .075}.get(n) or max(.105, .5 * math.hypot(size[0], size[2]) * .92 + .045))
         if n == 8:
@@ -301,7 +302,7 @@ def works_of(b):
         else:
             o, ax, v, _ = axes(b)
             R = SHAPE[b][0]
-            f = math.asin(np.clip(u * .80 / R, -1, 1))
+            f = math.asin(np.clip((.25 if n == 8 else u * .80) / R, -1, 1))  # the cauldron stands beside the second lamp: its own comes from the other side
             root = o + R * (math.cos(f) * v + math.sin(f) * side)
             tip = root - out * 1.05 - UP * .22             # well before the works, so that their fronts are lit
             lamp(tip, aim, n, way([root, root - out * .35 + UP * .11, root - out * .82 + UP * .02, tip - unit(aim - tip) * .08], 6))
@@ -387,12 +388,24 @@ def light(b, power):
         H.light("back", "SPOT", p + [0, .08, 0], 70, (1, .92, .82), size=.05, to=at(0, .7, 1.7), wide=62, blend=.9)
 
 
-def low():
-    """A small bowl of light at the foot of the block: it lights the fronts of the dark works at the fire from before and below."""
-    p = frame(BOWL)[0](-.12, -.36, .004)
-    turned(q, "bowls", "ring", curve([(.03, 0), (.075, .015), (.10, .05), (.094, .052), (.07, .020), (0, .014)], 3), p, 20)
-    top(q, "bowls", "lampglow", .062, .022, p, n=14)
-    H.light("making", "SPOT", p + [0, .08, 0], 48, WARM, size=.05, to=frame(BOWL)[0](-.16, .34, 1.32), wide=62, blend=.9)
+def beside(b):
+    """The second lamp of each vessel, from the side at the height of the works: with the lamps from above it gives every work two lights that lie far apart."""
+    at, out, side = frame(b)
+    if b == POT:
+        root, p, aim, w = at(-.79, -1.03, 1.62), at(-.96, -1.30, 1.95), at(.02, -.78, 1.36), 46
+    else:
+        e = -1 if b == BOWL else 1
+        o, _, v, _ = axes(b)
+        R, f = SHAPE[b][0], math.radians(78)
+        root = o + R * (math.cos(f) * v + e * math.sin(f) * side)
+        p, aim, w = root - out * .42 + UP * .16 + e * side * .10, at(-.10 if b == BOWL else 0, .25 if b == BOWL else 0, 1.42 if b == BOWL else 1.62), 74
+    d = unit(aim - p)
+    stem = way([root, (root + p) / 2 + UP * .05 - out * .06, p - d * .08], 6)
+    tube(q, "arms", "wire", stem, np.interp(np.linspace(0, 1, len(stem)), [0, 1], [.014, .010]), 10)
+    spun(q, "arms", "wire", curve([(.012, -.085), (.030, -.075), (.040, -.035), (.050, 0)], 3), p, d, 24)
+    spun(q, "arms", "lampglow", [(.044, -.006), (0, -.004)], p, d, 20)
+    r = float(np.linalg.norm(aim - p))
+    H.light("side", "SPOT", p + d * .03, SIDE[b] * r * r / .12, WARM, size=.03, to=aim, wide=w, blend=.8)
 
 
 def isle(b):
@@ -412,10 +425,10 @@ def all_of():
     rings_of_bowl()
     pot()
     embers()
-    low()
     for b in (DISH, BOWL, POT):
-        light(b, 170 if b == BOWL else 420)
+        light(b, 90 if b == BOWL else 150)
         isle(b)
+        beside(b)
         a, l = works_of(b)
         placed.update(a)
         larges += l
