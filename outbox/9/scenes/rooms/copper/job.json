@@ -3,7 +3,7 @@
  "web": true,
  "samples": 32,
  "seconds": 200,
- "exposure": 0.6,
+ "exposure": 0.68,
  "shots": [
   {
    "name": "door",
@@ -36,6 +36,16 @@
    "fov": 60
   },
   {
+   "name": "lip",
+   "from": [
+    280,
+    9.3
+   ],
+   "az": 280,
+   "pitch": 14,
+   "fov": 60
+  },
+  {
    "name": "work",
    "eye": [
     -20.6,
@@ -48,6 +58,22 @@
     39.5505
    ],
    "fov": 60
+  }
+ ],
+ "bake": {
+  "samples": 16,
+  "size": 2048
+ },
+ "captures": [
+  {
+   "file": "cap-1.npy",
+   "at": [
+    -14.6185,
+    3.0,
+    35.2922
+   ],
+   "samples": 16,
+   "wide": 2048
   }
  ]
 }
