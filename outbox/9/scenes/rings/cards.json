@@ -1,13 +1,15 @@
 {
  "house": {
   "words": [
-   "- **Metal:** brass beaten into pots, old copper, dark bronze gone green, iron behind the fires. **Ground:** ochre lime, oiled earth.",
+   "- **Metal:** brass beaten into pots, old copper, dark bronze gone green, iron behind the fires. **Ground:** polished ochre lime, honey in the bays and paler in the halls; oiled earth.",
    "- **Shape:** seven round bays a side under half bowls of green bronze scales, pillars made of stacked pots, lamps in upturned bowls. The shaft's fan screens close the inner side, blue with dusk.",
-   "- **The maker's trace:** rings of the hammer on the pots, sweeps of four fingers in the lime.",
+   "- **Fires:** 58 loose lumps of charcoal on each of the six hearths, ash above, deep red in the gaps and at a few undersides. The far copy keeps only the bed below them.",
+   "- **Halls:** the beaded border of the doors runs round the hall as a narrow band where the vault springs; three niches with a lamp and a vessel on each side.",
+   "- **The maker's trace:** rings of the hammer on the pots, fine marks of the trowel in the lime, smoke only over the hearths.",
    "- **Seen from:** the two halls and the shaft's gates; along the ring three or four bays at a time, never the end.",
    "- **Works:** every stand has a work: 45 works on 44 stands proposed in `scenes/rings/proposals.md`, each read at its source; where a source gives no size, the label says so. Plain stand-ins of true size, none hung yet.",
    "- **Mirrors:** none; polished metal reads three stored views.",
-   "- **Drawn:** at most 39,746 triangles from the heaviest of the measured stands, the near half in full and the far half from `far.glb`.",
+   "- **Drawn:** at most 44,983 triangles from the heaviest of the measured stands, the near half in full and the far half from `far.glb`.",
    "- **Joints:** the walls lap the stairs' door lining by 6 cm above and on both sides."
   ],
   "weak": [
