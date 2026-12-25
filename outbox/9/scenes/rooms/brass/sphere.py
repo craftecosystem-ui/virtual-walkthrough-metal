@@ -52,7 +52,7 @@ def moulding(w, t):
 
 def moulded(q, name, c, n, R, w, t, m=64, arc=(0, TAU), start=None, across=False):
     q.only = "far"
-    ring(q, name, c, n, R, *((t, w) if across else (w, t)), ("bright",) * 4, 36, bevel=.001)
+    ring(q, name, c, n, R, *((t, w) if across else (w, t)), ("worn",) * 4, 36, bevel=.001)
     q.only = None
     name = "turned-" + name
     n = unit(np.asarray(n, float))
@@ -69,7 +69,7 @@ def moulded(q, name, c, n, R, w, t, m=64, arc=(0, TAU), start=None, across=False
     for i in range(k):
         a, b = f[i - 1], f[(i + 1) % k]
         N = [unit(f[i] + a) if a @ f[i] > .60 else f[i], unit(f[i] + b) if b @ f[i] > .60 else f[i]]
-        q.add(name, "bright", np.stack([c + d * R + put(P[i]), c + d * R + put(P[i + 1])]), np.stack([put(N[0]), put(N[1])]), np.stack([np.stack([g * R, 0 * g + l[i]], -1), np.stack([g * R, 0 * g + l[i + 1]], -1)]), faces(2, m + 1))
+        q.add(name, "bright" if i in (1, 12, 15, 26) else "worn", np.stack([c + d * R + put(P[i]), c + d * R + put(P[i + 1])]), np.stack([put(N[0]), put(N[1])]), np.stack([np.stack([g * R, 0 * g + l[i]], -1), np.stack([g * R, 0 * g + l[i + 1]], -1)]), faces(2, m + 1))
 
 
 def ring(q, name, c, n, R, a, b, skins, m=80, arc=(0, TAU), start=None, bevel=.009, tile=.96, high=.16):
@@ -93,7 +93,7 @@ def ring(q, name, c, n, R, a, b, skins, m=80, arc=(0, TAU), start=None, bevel=.0
         i = 2 * f
         wide = float(np.hypot(*np.subtract(P[(i + 1) % 8], P[i])))
         skin = skins[f]
-        plain = skin in ("bright", "cast")
+        plain = skin in ("bright", "worn", "cast")
         l, k = (g * R, wide) if plain else (s, high)
         turn = f in (1, 2) and not plain
         A, B, N = pt(i), pt(i + 1), nn(f)
@@ -169,7 +169,7 @@ def legs(q, s):
 
 
 def shelf(q, s):
-    ring(q, "shelf", s.c * [1, 0, 1] + UP * (SHELF - .022), UP, s.shelf, .36, .044, ("bright", "horizon", "bright", "cast"), 72, bevel=.010, tile=.96, high=.34)
+    ring(q, "shelf", s.c * [1, 0, 1] + UP * (SHELF - .022), UP, s.shelf, .36, .044, ("bright", "horizon", "worn", "cast"), 72, bevel=.010, tile=.96, high=.34)
 
 
 def knob(q, pole, k=1.0):
@@ -184,7 +184,7 @@ def globe(q, s):
         if plain:
             moulded(q, "meridian", s.c, n, s.R, flat, .066, 44)
         else:
-            ring(q, "meridian", s.c, n, s.R, flat, .056 + i * .004, ("bright", make, "bright", make), 64)
+            ring(q, "meridian", s.c, n, s.R, flat, .056 + i * .004, ("worn", make, "worn", make), 64)
         for e in (-1, 1):
             p = s.c * [1, 0, 1] + w * e * (s.shelf - .155) + UP * SHELF
             for v in (-1, 1):
@@ -198,7 +198,7 @@ def globe(q, s):
         if plain:
             moulded(q, "leaning", s.c, n, r, broad, .040, 44, across=True)
         else:
-            ring(q, "leaning", s.c, n, r, .036, broad, (make, "bright", make, "bright"), 64)
+            ring(q, "leaning", s.c, n, r, .036, broad, (make, "worn", make, "worn"), 64)
         for pl in s.planes:
             x = unit(np.cross(n, np.cross(UP, s.way(pl))))
             for e in (-1, 1):
@@ -210,7 +210,7 @@ def globe(q, s):
     if plain:
         moulded(q, "polar", c, UP, r, .130, .036, 40, across=True)
     else:
-        ring(q, "polar", c, UP, r, .032, .130, ("ticks" if make == "degree" else make, "bright", "ticks" if make == "degree" else make, "bright"), 56, tile=.48)
+        ring(q, "polar", c, UP, r, .032, .130, ("ticks" if make == "degree" else make, "worn", "ticks" if make == "degree" else make, "worn"), 56, tile=.48)
     knob(q, s.c + UP * s.R)
 
 
@@ -223,13 +223,13 @@ def great(q, C):
     for i, b in enumerate(k["planes"]):
         n = np.cross(UP, way(b))
         u, arc = above(c, n, R, .03)
-        ring(q, "great", c, n, R, flat, thick + i * .006, ("bright", "degrees", "bright", "degrees"), 84, arc=arc, start=u, **look)
+        ring(q, "great", c, n, R, flat, thick + i * .006, ("worn", "degrees", "worn", "degrees"), 84, arc=arc, start=u, **look)
         for e in (-1, 1):
             shoe(q, c + way(b) * foot * e, 1.2)
     b, t = (math.radians(v) for v in k["hoop"][:2])
     n = unit(UP * math.cos(t) + way(k["hoop"][2]) * math.sin(t))
     r = R - flat / 2 - .030
-    ring(q, "great", c + n * r * math.sin(b), n, r * math.cos(b), .050, .28, ("degrees", "bright", "degrees", "bright"), 96, **look)
+    ring(q, "great", c + n * r * math.sin(b), n, r * math.cos(b), .050, .28, ("degrees", "worn", "degrees", "worn"), 96, **look)
     for pl in k["planes"]:
         for e in (-1, 1):
             w = way(pl) * e
@@ -240,7 +240,7 @@ def great(q, C):
             for i in (-.085, .085):
                 rivet(q, c + x * (r - .025) + unit(np.cross(m, x)) * i, -x, .024)
     a = math.radians(k["pole"])
-    ring(q, "great", c + UP * R * math.sin(a), UP, (R - flat / 2 + .02) * math.cos(a), .045, .22, ("ticks", "bright", "ticks", "bright"), 60, bevel=.012, tile=.48)
+    ring(q, "great", c + UP * R * math.sin(a), UP, (R - flat / 2 + .02) * math.cos(a), .045, .22, ("ticks", "worn", "ticks", "worn"), 60, bevel=.012, tile=.48)
     knob(q, c + UP * (R + .06), 1.5)
     for j in range(4):
         g = np.linspace(j, j + 1, 25) * math.pi / 2

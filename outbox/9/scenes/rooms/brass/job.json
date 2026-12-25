@@ -1,18 +1,8 @@
 {
  "room": "brass",
  "web": true,
- "samples": 56,
+ "samples": 40,
  "shots": [
-  {
-   "name": "near-9",
-   "from": [
-    16.23,
-    3.983
-   ],
-   "az": 16.23,
-   "pitch": -15.9,
-   "fov": 44
-  },
   {
    "name": "door",
    "from": [
@@ -21,27 +11,11 @@
    ],
    "az": 335.9,
    "pitch": 7,
-   "fov": 84
-  },
-  {
-   "name": "near-1",
-   "from": [
-    156,
-    1.75
-   ],
-   "az": 336,
-   "pitch": 4,
-   "fov": 56
-  },
-  {
-   "name": "near-11",
-   "from": [
-    36.51,
-    4.804
-   ],
-   "az": 36.51,
-   "pitch": -15.9,
-   "fov": 44
+   "fov": 84,
+   "size": [
+    1120,
+    630
+   ]
   },
   {
    "name": "middle",
@@ -51,64 +25,12 @@
    ],
    "az": 336,
    "pitch": 6,
-   "fov": 86
-  },
-  {
-   "name": "near-2",
-   "from": [
-    8.49,
-    4.804
-   ],
-   "az": 8.49,
-   "pitch": -15.9,
-   "fov": 44
-  },
-  {
-   "name": "hand",
-   "from": [
-    22.5,
-    2.7
-   ],
-   "az": 22.5,
-   "pitch": -0.3,
-   "fov": 78
-  },
-  {
-   "name": "near-6",
-   "from": [
-    235.17,
-    4.259
-   ],
-   "az": 286.93,
-   "pitch": -15.9,
-   "fov": 44
-  },
-  {
-   "name": "near-8",
-   "from": [
-    309.0,
-    4.856
-   ],
-   "az": 295.43,
-   "pitch": -15.9,
-   "fov": 44
+   "fov": 86,
+   "size": [
+    1120,
+    630
+   ]
   }
  ],
- "coreLamps": 45,
- "bake": {
-  "samples": 20,
-  "size": 2048
- },
- "captures": [
-  {
-   "file": "cap-1.npy",
-   "at": [
-    -33.5422,
-    2.2,
-    -10.718499999999999
-   ],
-   "samples": 16,
-   "wide": 2048
-  }
- ]
+ "coreLamps": 45
 }
