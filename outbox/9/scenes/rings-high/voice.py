@@ -113,7 +113,7 @@ def gong(R, c):
             v = t if j % 2 else n
             R.tube("v-brass", e + np.sin(g)[:, None] * v * .026 + np.cos(g)[:, None] * np.array([0, 1, 0]) * (np.linalg.norm(b - a) / m * .74), .012, 4, dens=.3)
         R.turned("v-brass", soften([(1e-9, .0), (.06, .02), (.075, .06), (.05, .10), (.05, .60)], .02), b + n * .14, 14, axis=-n, dens=.4)
-    beam(R, p + n * 2.6 + t * 1.2 + [0, 2.4, 0], p, 30, (1, .86, .66), (.7, .5), 70)
+    beam(R, p + n * 2.6 + t * 1.2 + [0, 2.4, 0], p, 62, (1, .86, .66), (.7, .5), 70)
 
 
 def bells_row(R, c, count=7):
@@ -232,10 +232,14 @@ def hanging(R):
     """The leaves that carry the wave, and the rails they hang from."""
     here = list(leaves.places(s_of, a_of, SWELL))
     k, w = leaves.LONG, leaves.WIDE / 2
+    rng = np.random.default_rng(4)
     for s, y, a in here:
+        lean, twist = rng.normal(0, .045), rng.normal(0, .11)  # no two hang quite alike, so each mirrors another part of the room
         n, p = OUT_N(a), pt(outer(a), a, Y + y) + OUT_N(a) * leaves.OFF
         t = unit(np.cross([0, 1, 0], n))
-        P = np.stack([p + t * x + np.array([0, v, 0]) + n * d for v, r in ((-.02, .45), (-k, 1.0)) for x, d in ((-w * r, 0), (0, .028 * r), (w * r, 0))]).reshape(2, 3, 3)
+        n, t = n * math.cos(twist) + t * math.sin(twist), t * math.cos(twist) - n * math.sin(twist)
+        n = unit(n + np.array([0, lean, 0]))
+        P = np.stack([p + t * x + np.array([0, v, 0]) + n * (d + v * lean) for v, r in ((-.02, .45), (-k, 1.0)) for x, d in ((-w * r, 0), (0, .028 * r), (w * r, 0))]).reshape(2, 3, 3)
         R.add("v-leaf", P, np.broadcast_to(np.stack([n - t * .30, n, n + t * .30]), P.shape), np.stack(np.broadcast_arrays(np.array([-w, 0, w])[None], np.array([0, k])[:, None]), -1), look=n, dens=.6)
     for y in leaves.RAILS:
         for lo, hi in ((A0 + .5, SWELL[0] - 4.6), (SWELL[0] + 4.6, SWELL[1] - 4.6), (SWELL[1] + 4.6, A1 - .5)):
@@ -297,7 +301,7 @@ def sheaves(R):
                     R.tube(G.bright, np.stack([high, high - [0, .10, 0] + G.t * .02 * e, high - [0, k - .02, 0] + G.t * .055 * e]), .005, 5, dens=.2)
                 bell_of(R, high - [0, k + .77 * .96, 0], .77, .44)
                 q = high - [0, k + .35, 0]
-                beam(R, q + G.n * 1.5 + [0, 1.5, 0], q, 34, (1, .92, .80), (.05, .05), 34)
+                beam(R, q + G.n * 1.5 + [0, 1.5, 0], q, 17, (1, .92, .80), (.05, .05), 34)
         o = G.at([.0, .0, .25])
         g = np.linspace(0, TAU, 97)
         inlay(R, o + 1.95 * (np.cos(g)[:, None] * G.t * 1.12 + np.sin(g)[:, None] * G.n * .62), unit(np.cos(g)[:, None] * G.t + np.sin(g)[:, None] * G.n), .018)
@@ -332,8 +336,8 @@ def gallery(R, west):
     for a in np.linspace(20, 160, 13):  # one long soft sheet of light from the crest of the inner wall; dim behind the bells
         quiet = 1 if west else 1 - .65 * math.exp(-((a - 90) / 14) ** 2)
         wide = 3.0 if min(a - A0, A1 - a) < 8 else 4.4  # the first and last end before the hall: a longer plate stands through its wall
-        beam(R, pt(float(inner(a)) + .75, a, Y + 3.5), pt(outer(a), a, Y + 4.0), (50 if west else 26) * quiet * wide / 4.4, (.86, .93, 1.0), (wide, 1.5), 170)
-        beam(R, pt(float(outer(a)) - 2.4, a, float(vault(outer(a) - 2.4)) - 1.3), pt(12.5, a, Y + 4.2), 72 if west else 34, (1, .88, .70), (4.4, 1.8), 140)
+        beam(R, pt(float(inner(a)) + .75, a, Y + 3.5), pt(outer(a), a, Y + (4.0 if west else 4.6)), (50 * quiet if west else 46) * wide / 4.4, (.80, .90, 1.0), (wide, 1.5), 170 if west else 100)
+        beam(R, pt(float(outer(a)) - 2.4, a, float(vault(outer(a) - 2.4)) - 1.3), pt(12.5, a, Y + 4.2), 72 if west else 24, (1, .88, .70), (4.4, 1.8), 140)
     side = "west" if west else "east"
     for s in P_["stands"]:
         if west and s["room"] == f"voice-{side}":

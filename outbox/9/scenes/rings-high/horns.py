@@ -8,7 +8,7 @@ from scipy.interpolate import CubicSpline
 from parts import beam, half
 from ring import TAU, soften, unit
 
-SIDES, ROUND = 9, 26  # corners of a tube, of a bell
+SIDES, ROUND = 10, 40  # corners of a tube, of a bell
 GARLAND = .16  # metres of one figure of the garland
 
 
@@ -51,7 +51,7 @@ def frames(C):
     return T, A, np.cross(T, A)
 
 
-def flare(k, r, long, g=.75, n=9):
+def flare(k, r, long, g=.75, n=12):
     """Radius and way from the joint of a bell that opens faster and faster, as brass bells do."""
     x0 = long / ((k / r) ** (1 / g) - 1)
     x = long * np.linspace(1, 0, n) ** 1.7
@@ -100,7 +100,7 @@ def horn(G, pts, k, long, r0=.028, r1=.062, dark=.27, joints=(.22, .48, .74), sh
     zd = float(np.interp(d, qq, zz))
     a = np.r_[inn[zz < zd - .004], [[d * .985, zd + .003]]]
     b = np.r_[[[d * .985, zd + .003]], inn[zz > zd + .004]]
-    a = np.r_[[[1e-9, a[0, 1] - .001]], a]
+    a = np.r_[[[1e-9, a[0, 1] + .004], [a[0, 0] * .97, a[0, 1] + .004]], a[1:]]
     R.turned("v-dark", a, p0, ROUND, axis=ax, dens=.8, inside=True)
     if sing:
         R.turned("v-throat", b, p0, ROUND, axis=ax, dens=1.4, inside=True, wide=(k + d) / 2)
@@ -152,7 +152,7 @@ def lamp(G, h, to, value=1.0, up=.17, out=.44):
     R.turned(G.bright, [(.008, -.045), (.020, -.034), (.026, .012), (.022, .014)], e, 10, axis=d, dens=.3)
     R.turned("v-glow", [(.021, .010), (1e-9, .011)], e, 10, axis=d, dens=.2)
     w = np.linalg.norm(np.asarray(to) - e)
-    beam(R, e + d * .02, to, value * 9.0 * w ** 2, (1, .92, .80), (.03, .03), 46)
+    beam(R, e + d * .02, to, value * 4.2 * w ** 2, (1, .92, .80), (.03, .03), 46)
 
 
 def foot(G, r=.30):

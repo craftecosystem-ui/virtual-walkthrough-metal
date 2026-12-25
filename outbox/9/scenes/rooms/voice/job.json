@@ -1,7 +1,7 @@
 {
  "room": "voice",
  "web": true,
- "samples": 40,
+ "samples": 44,
  "seconds": 240,
  "exposure": 0.0,
  "sunPower": 0,
