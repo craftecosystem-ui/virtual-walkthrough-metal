@@ -18,7 +18,30 @@ F, O, q, C = H.F, H.O, H.q, H.C
 SPHERES = [sphere.Sphere(C, k, **v) for k, v in sphere.SPHERES.items()]
 PLACES = {n: p for s in SPHERES for n, p in s.places().items()}
 FACE = {n: d for s in SPHERES for n, d in s.faces().items()}
-KEY = {5: .8, 6: 2.4, 7: 1.0}
+KEY = {5: .8, 6: 2.4, 7: 1.0, 8: 2.4}
+SIDE = {n: np.array([d[2], 0, -d[0]]) for n, d in FACE.items()}
+FLOWER = next(w for w in __import__("json").loads((__import__("form").DESIGN / "works.json").read_text(encoding="utf-8"))["works"] if w["id"] == "6e008199-flower")
+# where the true pieces stand on the shelf (to the visitor, to the side), and where their enlargements stand, how large, and how high above the shelf
+TRUE = {2: (.130, 0), 11: (.122, 0), 10: (0, -.105)}
+MORE = {2: (5, -.030, 0, .235), 10: (5, 0, .150, .130), 11: (3, -.028, 0, .110)}
+LEAN = {10: 15}
+LARGE_LEAN = {10: 10}
+POS = {n: p + FACE[n] * TRUE.get(n, (0, 0))[0] + SIDE[n] * TRUE.get(n, (0, 0))[1] for n, p in PLACES.items()}
+BIG = {n: PLACES[n] + FACE[n] * f + SIDE[n] * r for n, (_, f, r, _) in MORE.items()}
+
+
+def lying(size, lean):
+    w, h, d = size
+    a = math.radians(lean)
+    pose = [[1, 0, 0], [0, math.cos(a), math.sin(a)], [0, -math.sin(a), math.cos(a)]]
+    return dict(pose=pose, shift=[0, d / 2 * abs(math.sin(a)), h / 2 * math.sin(a)])
+
+
+def leaning(size, lean, k=1.0):
+    q = lying(size, lean)
+    M, t = np.array(q["pose"]), np.array(q["shift"])
+    return lambda x, y, z: (M @ np.array([x, y, z]) + t) * k
+
 F.stands = [{**s, **({"x": float(PLACES[n][0]), "z": float(PLACES[n][2])} if n in PLACES else {})} for s in F.stands for n in [int(s["id"].split("-")[-1])]]
 STEP = TAU / 12
 BALL, RING = 8.9, 8.05
@@ -64,12 +87,12 @@ def low_dishes():
         for x, *_ in low():
             a = float(F.angle(l0 + (x / W + .5) * per))
             p, u, w, nn = spot(a, LOW, .004)
-            dish(p, u, w, nn, .135 * float(F.r(F.lip + .3)) / F.ref, 12)
+            dish(p, u, w, nn, .135 * float(F.r(F.lip + .3)) / F.ref, 10)
 
 
 def ridges():
     """The twelve ridges: cast, filed on both sides, rubbed bright on the back."""
-    s = np.linspace(0, float(F.S[-1]) - .75, 60)
+    s = np.linspace(0, float(F.S[-1]) - .75, 36)
     y = F.y_of_s(s)
     r = F.r(y)
     for k in range(12):
@@ -81,10 +104,10 @@ def ridges():
         size = np.interp(s, [0, 1.0, 8, s[-1]], [.105, .085, .056, .030]) * (1 + .05 * np.sin(s * (2.3 + .2 * k) + k) * np.exp(-s / 9))
         tube(q, "ridges", "bright", c, size, 10, up=side, flat=.80)
         for e in (-1, 1):
-            tube(q, "ridges", "cast", c + side * e * (size * 1.02)[:, None], size * .30, 5, up=side)
+            tube(q, "ridges", "cast", c + side * e * (size * 1.02)[:, None], size * .30, 4, up=side)
         # a turned drop closes the foot of the ridge
         p = c[0] + (np.array([C[0], c[0, 1], C[2]]) - c[0]) / 11 * .045
-        turned(q, "drops", "bright", curve([(0, -.155), (.030, -.145), (.044, -.118), (.030, -.092), (.075, -.070), (.122, -.010), (.135, .050), (.118, .105), (.085, .130), (.112, .150), (.112, .178), (.070, .200)], 2), p, 16)
+        turned(q, "drops", "bright", curve([(0, -.155), (.030, -.145), (.044, -.118), (.030, -.092), (.075, -.070), (.122, -.010), (.135, .050), (.118, .105), (.085, .130), (.112, .150), (.112, .178), (.070, .200)], 2), p, 12)
 
 
 def sprues():
@@ -159,7 +182,7 @@ def floors():
     # nobody inside sees the underside; the neighbours do
     for k in [k for k in q.p if k[0] == "edge2"]:
         q.m[k] = [{**m, "only": "far"} for m in q.m[k]]
-    for r, y0, y1 in ((1.08, 0, .14), (.80, .14, .28)):
+    for r, y0, y1 in ((1.00, 0, .14), (.74, .14, .28)):
         g = lambda a: flower(a) * 1.0
         loft(q, "dais", "stand", soft([(r, y0), (r, y1 - .020), (r - .015, y1)], .006), C, g, H.az, 144, np.radians(CUSP))
         loft(q, "dais", "bright", bead(y1 - .030, r - .004, .014), C, g, H.az, 144, np.radians(CUSP))
@@ -190,11 +213,17 @@ def floors():
 
 def heart():
     """The globe in the middle has two lamps of its own, inside the great sphere, so that it is the brightest thing in the room."""
-    aim = np.array([C[0], 1.62, C[2]])
-    for b, k in ((186, 34), (306, 20), (66, 20)):
+    aim = np.array([C[0], 1.78, C[2]])
+    for b, k in ((186, 58), (306, 36), (66, 36)):
         t = math.radians(b) - H.az
         o = H.at(t, 1.25, 3.55)
         H.light("work", "SPOT", o, k * float(np.linalg.norm(o - aim)) ** 2, (1, .94, .85), size=.04, to=aim, wide=40, blend=.8)
+    t = math.radians(156) - H.az
+    o, aim = H.at(t, 7.4, 6.6), H.at(t, .6, 2.5)
+    H.light("great", "SPOT", o, 30 * float(np.linalg.norm(o - aim)) ** 2, (1, .93, .80), size=.10, to=aim, wide=48, blend=.7)
+    t = math.radians(66) - H.az
+    o, aim = H.at(t, 7.4, 6.6), H.at(t, .6, 2.5)
+    H.light("great", "SPOT", o, 14 * float(np.linalg.norm(o - aim)) ** 2, (1, .93, .80), size=.10, to=aim, wide=48, blend=.7)
 
 
 def evening():
@@ -220,10 +249,10 @@ FORMS = {2: 1, 3: 0, 4: 2, 5: 1, 6: 0, 7: 2, 8: 1, 9: 0, 10: 2, 11: 1}
 
 
 # how far these three works are lifted above their stands by a holder of their own
-LIFT = {2: .13, 3: .11, 4: .10, 7: .075, 8: .09, 9: .11}
+LIFT = {2: .070, 3: .11, 4: .10, 7: .075, 8: .09, 9: .11, 10: .060}
 WORKS["brass"][3].update(width=.367, height=.185, depth=.082)
 # the trumpet lies flat in its file: here it stands upright, its long tubes level, the plate with the eagle to the front
-POSE = {3: dict(pose=[[.870356, 0, .492424], [.492424, 0, -.870356], [0, 1, 0]], shift=[.00175, .11916, -.041])}
+POSE = {10: lying([WORKS["brass"][10][k] for k in ("width", "height", "depth")], LEAN[10]), 3: dict(pose=[[.870356, 0, .492424], [.492424, 0, -.870356], [0, 1, 0]], shift=[.00175, .11916, -.041])}
 
 
 def holders(tops):
@@ -232,7 +261,7 @@ def holders(tops):
         n = int(s["id"].split("-")[-1])
         if n not in LIFT:
             continue
-        o, h = np.array([s["x"], tops[n] + LIFT[n], s["z"]]), -LIFT[n]
+        o, h = POS[n] * [1, 0, 1] + UP * (tops[n] + LIFT[n]), -LIFT[n]
         d = FACE[n]
         side = np.array([d[2], 0, -d[0]])
         at = lambda x, y, z: o + side * x + d * z + [0, y, 0]
@@ -277,18 +306,23 @@ def holders(tops):
                 ball(q, "holders", "hold", at(.020 + .0172 * math.sin(t), .530, .0040 - .0172 * math.cos(t)), .0029, 10, 7)
         elif n == 2:
             # the ring hangs with its loop over a small bar; a fork carries the bar on both sides, behind the shield
-            z = -.0043
-            foot(0, z, [(.034, h), (.034, h + .005), (.012, h + .012), (.0055, h + .030), (.0050, -.045), (.0085, -.038), (.0050, -.031), (.0030, -.026), (0, -.022)])
-            u = np.linspace(-math.pi / 2, math.pi / 2, 13)
-            rod([(-.0115, .0154, z), (-.0115, .002, z), *[(.0115 * math.sin(a), -.0115 - .0125 * math.cos(a), z) for a in u], (.0115, .002, z), (.0115, .0154, z)], .0020, 8)
-            rod([(-.0135, .0154, z), (0, .0154, z), (.0135, .0154, z)], .0035, 12, np.array([0, 1.0, 0]))
-            for x in (-.0135, .0135):
-                ball(q, "holders", "hold", at(x, .0154, z), .0046, 14, 9)
+            hang(o, d, side, 1.0, [(.034, h), (.034, h + .005), (.012, h + .012), (.0055, h + .030), (.0050, -.045), (.0085, -.038), (.0050, -.031), (.0030, -.026), (0, -.022)])
         elif n == 8:
             # each bell stands with its flange on a small pillar, its screw inside
             for x, z, y in ((-.0400, -.0017, .0150), (.0379, .0030, .0122)):
                 foot(x, z, [(.031, h), (.031, h + .006), (.013, h + .015), (.0085, h + .040), (.0085, y - .036), (.0140, y - .026), (.0095, y - .018), (.0165, y - .008), (.0178, y - .003), (.0170, y), (0, y)])
-        else:
+        elif n == 10:
+            # the board stands leaning in two hooks on its lower edge and rests against two rods behind
+            w = WORKS["brass"][10]
+            M = leaning((w["width"], w["height"], w["depth"]), LEAN[10])
+            b = w["depth"] / 2
+            foot(0, .012, [(.062, h), (.062, h + .007), (.020, h + .016), (.0085, h + .030), (.0070, -.016), (0, -.010)])
+            rod([M(-.070, -.006, 0), M(.070, -.006, 0)], .0042)
+            for x in (-.070, .070):
+                rod([M(x, .125, -b - .0035), M(x, -.0045, -b - .0035), M(x, -.0045, b + .0035), M(x, .012, b + .0035)], .0030, 6, side)
+                for y, z in ((.125, -b - .0035), (.012, b + .0035)):
+                    ball(q, "holders", "hold", at(*M(x, y, z)), .0040, 10, 7)
+        elif n == 9:
             # two feet under the lower edge, a rest behind; the sheet itself is not pierced or pressed
             foot(-.020, .004, [(.040, h), (.040, h + .006), (.014, h + .014), (.0065, h + .036), (.0060, -.040), (.0095, -.032), (.0060, -.024), (0, -.018)])
             rod([(-.050, -.022, .0108), (-.035, -.023, .007), (-.020, -.024, .004), (-.005, -.023, .006), (.010, -.022, .0085)], .0034)
@@ -299,10 +333,54 @@ def holders(tops):
                 ball(q, "holders", "hold", at(x, low + .0045, front + .0032), .0019, 10, 7)
 
 
+def hang(o, d, side, k, base):
+    at = lambda x, y, z: o + (side * x + d * z + UP * y) * k
+    rod = lambda pts, w, m=10, up=None: tube(q, "holders", "hold", np.array([at(*p) for p in pts]), w * k, m, up=d if up is None else up)
+    z = -.0043
+    turned(q, "holders", "hold", [(r * k, y * k) for r, y in curve(base, 4)], at(0, 0, z), 22)
+    u = np.linspace(-math.pi / 2, math.pi / 2, 13)
+    rod([(-.0115, .0154, z), (-.0115, .002, z), *[(.0115 * math.sin(a), -.0115 - .0125 * math.cos(a), z) for a in u], (.0115, .002, z), (.0115, .0154, z)], .0020, 8)
+    rod([(-.0135, .0154, z), (0, .0154, z), (.0135, .0154, z)], .0035, 12, UP)
+    for x in (-.0135, .0135):
+        ball(q, "holders", "hold", at(x, .0154, z), .0046 * k, 14, 9)
+
+
+def larger():
+    """The enlargements of the smallest works beside or behind the true pieces."""
+    out = []
+    for n, (k, _, _, up) in MORE.items():
+        w = FLOWER if n == 10 else WORKS["brass"][n]
+        d, side, o = FACE[n], SIDE[n], BIG[n] * [1, 0, 1] + UP * (sphere.SHELF + up)
+        size = [w["width"], w["height"], w["depth"]]
+        lay = lying(size, LARGE_LEAN.get(n, 0))
+        lay["shift"] = [v * k for v in lay["shift"]]
+        if n == 2:
+            hang(o, d, side, k, [(.018, -up / k), (.018, -up / k + .0016), (.0085, -up / k + .004), (.0045, -.035), (.0070, -.031), (.0045, -.028), (0, -.022)])
+        elif n == 11:
+            sphere.drum(q, BIG[n], .072, sphere.SHELF + up)
+        else:
+            M = leaning(size, LARGE_LEAN[n], k)
+            at = lambda p: o + side * p[0] + UP * p[1] + d * p[2]
+            a, b = size[0] / 2 + .0012, size[2] / 2 + .0004
+            y0, y1 = -.0012, size[1] + .0012
+            ring = np.array([at(M(x, y, 0)) for x, y in ((-a, y0), (a, y0), (a, y1), (-a, y1), (-a, y0))])
+            for i in range(4):
+                tube(q, "holders", "bright", ring[i:i + 2], .0085, 8, up=d)
+                ball(q, "holders", "bright", ring[i], .0105, 12, 8)
+            P = np.array([[at(M(-a, y0, -b)), at(M(a, y0, -b))], [at(M(-a, y1, -b)), at(M(a, y1, -b))]])
+            for e in (-1, 1):
+                f = P - d * .004 * (e < 0)
+                q.add("holders", "hold", f, np.broadcast_to(d * e, P.shape), np.array([[(0, 0), (.15, 0)], [(0, .15), (.15, .15)]]), faces(2, 2), out=d * e)
+            foot = o - UP * up
+            turned(q, "holders", "hold", curve([(.050, 0), (.050, .007), (.018, .016), (.0080, .034), (.0070, up - .010), (0, up - .006)], 4), foot, 20)
+        out.append(dict(spot=n, k=k, id=w["id"], at=o, size=[v * k for v in size], **lay))
+    return out
+
+
 def stands():
     tops = {}
-    stand(q, C[0], C[2], .47, .52, 0, None, (), H.az, "stand", "bright", "cast", 48, y0=.28)
-    tops[1] = .80
+    stand(q, C[0], C[2], .47, .67, 0, None, (), H.az, "stand", "bright", "cast", 48, y0=.28)
+    tops[1] = .95
     sphere.great(q, C)
     for s in SPHERES:
         sphere.globe(q, s)
@@ -312,13 +390,13 @@ def stands():
             w = WORKS["brass"].get(n)
             d = FACE[n]
             side = np.array([d[2], 0, -d[0]])
-            y = sphere.SHELF + {2: .20, 3: .06, 4: .05, 5: .04, 6: .06, 7: .02, 8: .10, 9: .12}.get(n, .10)
-            r = {2: .06, 3: .12, 4: .085, 5: .165, 6: .15, 7: .11, 8: .10, 9: .08}.get(n, .08)
+            y = sphere.SHELF + {2: .03, 3: .06, 4: .05, 5: .04, 6: .06, 7: .02, 8: .19, 9: .12, 10: .04, 11: .03}[n]
+            r = {2: .042, 3: .12, 4: .085, 5: .165, 6: .15, 7: .11, 8: .10, 9: .08, 10: .080, 11: .034}[n]
             if w:
                 sphere.disc(q, s, n, p, d, side, sphere.SHELF, .16)
-                sphere.drum(q, p, r, y)
+                sphere.drum(q, POS[n], r, y)
                 tops[n] = round(y, 4)
-                aim = p + UP * (y + LIFT.get(n, 0) + w["height"] * .45)
+                aim = p + UP * (sphere.SHELF + .22 if n in MORE else y + LIFT.get(n, 0) + w["height"] * .45)
                 o = p + d * 1.15 + side * .35 + UP * 2.55
                 H.light("work", "SPOT", o, 16 * KEY.get(n, 1) * float(np.linalg.norm(o - aim)) ** 2, (1, .92, .80), size=.03, to=aim, wide=26, blend=.9)
     return tops
@@ -365,16 +443,28 @@ def main(export=False):
     heart()
     tops = stands()
     holders(tops)
-    H.toward("globe", (62, 118), 2.75, (C[0], 1.5, C[2]), 27, 10, "bright")
+    bigs = larger()
+    H.toward("globe", (62, 118), 2.75, (C[0], 1.75, C[2]), 27, 10, "bright")
     rail(q, F, O, F.floor_r - .20, "fence", "bright", "bright", 1.30, posts_n=8)
     spots = [{**w, **POSE.get(w["spot"], {})} for w in works(F, tops, {n: math.degrees(math.atan2(-d[0], -d[2])) + 180 for n, d in FACE.items()}, hold=LIFT)]
-    near = [("wall", .010), ("cap", .010), ("edge2", .05), ("drops", .006), ("ridges", .009), ("dishes", .003), ("sprues", .003), ("highgates", .006), ("hoopcups", .006), ("boss", .007), ("ballring", .003), ("ballcap", .003), ("ball", .0045), ("rod", .003), ("hoop", .0045), ("stays", .005), ("floor", .002), ("lines", .006), ("dais", .002), ("channel", .004), ("cups", .004), ("rail", .006), ("stands", .003), ("arms", .003), ("holders", .0010), ("great", .002), ("horizon", .002), ("turned-", .002), ("meridian", .0015), ("leaning", .0015), ("polar", .002), ("pole", .002), ("shelf", .002), ("legs", .003), ("foot", .002), ("shoes", .002), ("rivets", .002), ("disc", .001), ("pointers", .001), ("drums", .001), ("brackets", .003), ("lip", .003), ("outer", .02), ("edge", .01)]
-    far = [("great", .008), ("horizon", .02), ("meridian", .008), ("leaning", .008), ("shelf", .010), ("legs", .012), ("foot", .012), ("wall", .06), ("cap", .06), ("outer", .03), ("ridges", .03), ("ball", .010), ("hoop", .012), ("rail", .016), ("stands", .010), ("dais", .01), ("lip", .01), ("edge", .03)]
+    for w in spots:
+        if w["spot"] in POS:
+            w["x"], w["z"] = float(POS[w["spot"]][0]), float(POS[w["spot"]][2])
+    for b in bigs:
+        w = next(v for v in spots if v["spot"] == b["spot"])
+        spots.append({**w, "id": b["id"], "x": float(b["at"][0]), "y": float(b["at"][1]), "z": float(b["at"][2]), "scale": b["k"], "pose": b["pose"], "shift": b["shift"], "size": b["size"], "large": True})
+    circle = lambda p, r, n=24: [[round(float(p[0] + r * math.sin(a)), 3), round(float(p[2] - r * math.cos(a)), 3)] for a in np.linspace(0, TAU, n, endpoint=False)]
+    blocked = [dict(what="dais", floor=0, high=.36, poly=circle(C, 1.02))]
+    blocked += [dict(what="sphere", floor=0, high=2.0, poly=circle(s.c, s.shelf + .20)) for s in SPHERES]
+    foot = math.sqrt(sphere.GREAT["R"] ** 2 - sphere.GREAT["high"] ** 2)
+    blocked += [dict(what="shoe", floor=0, high=2.0, poly=circle(np.array(C) + foot * e * np.array([math.sin(math.radians(b)), 0, -math.cos(math.radians(b))]), .31, 12)) for b in sphere.GREAT["planes"] for e in (-1, 1)]
+    near = [("wall", .010), ("cap", .010), ("edge2", .05), ("drops", .008), ("ridges", .015), ("dishes", .003), ("sprues", .003), ("highgates", .006), ("hoopcups", .006), ("boss", .007), ("ballring", .003), ("ballcap", .003), ("ball", .0045), ("rod", .003), ("hoop", .0045), ("stays", .005), ("floor", .002), ("lines", .009), ("dais", .002), ("channel", .004), ("cups", .004), ("rail", .014), ("stands", .003), ("arms", .003), ("holders", .0014), ("great", .002), ("horizon", .002), ("turned-", .002), ("meridian", .0015), ("leaning", .0015), ("polar", .002), ("pole", .002), ("shelf", .002), ("legs", .005), ("foot", .002), ("shoes", .002), ("rivets", .002), ("disc", .001), ("pointers", .001), ("drums", .001), ("brackets", .003), ("lip", .003), ("outer", .02), ("edge", .01)]
+    far = [("great", .015), ("horizon", .02), ("meridian", .022), ("leaning", .022), ("shelf", .020), ("legs", .030), ("foot", .012), ("wall", .06), ("cap", .06), ("outer", .03), ("ridges", .05), ("ball", .010), ("hoop", .012), ("rail", .030), ("stands", .010), ("dais", .01), ("lip", .01), ("edge", .03)]
     # from eight metres on one point is about 8 mm; walls, crown and floor stay as they are, so near and middle may stand side by side
     loose = dict(dishes=.008, cups=.008, stands=.008, rail=.009, drops=.010, sprues=.008, highgates=.010, hoopcups=.010, boss=.010, ballring=.008, ballcap=.008, ball=.006, rod=.010, hoop=.008, stays=.010, dais=.008, lip=.008, arms=.008, holders=.003, brackets=.008)
     middle = [(k, loose.get(k, v)) for k, v in near]
     dense = [("floor", 40), ("stands", 40), ("great", 26), ("horizon", 26), ("turned-", 26), ("meridian", 26), ("leaning", 26), ("polar", 24), ("shelf", 30), ("disc", 30), ("dais", 40), ("rail-panel", 18), ("rail", 20), ("lip", 20), ("wall", 21), ("cap", 16), ("ridges", 14), ("drops", 16), ("ball", 16), ("cups", 22), ("hoopcups", 10), ("lines", 12), ("arms", 24), ("holders", 40), ("brackets", 24), ("dishes", 24), ("outer", 7), ("edge", 10), ("channel", 16)]
-    H.finish(spots, dict(tops=tops, captures=[{"file": "cap-1.npy", "at": [float(C[0]) + 1.75, 2.2, float(C[2]) + 3.9]}]), near, far, dense, skip=("turned-", "rivets", "drums", "pointers", "disc", "polar", "pole", "shoes", "cups", "lines", "arms", "holders", "brackets", "dishes", "drops", "sprues", "highgates", "hoopcups", "boss", "channel", "stays", "rod", "ballring", "ballcap"), export=export, middle=middle)
+    H.finish(spots, dict(tops=tops, blocked=blocked, captures=[{"file": "cap-1.npy", "at": [float(C[0]) + 1.75, 2.2, float(C[2]) + 3.9]}]), near, far, dense, skip=("turned-", "rivets", "drums", "pointers", "disc", "polar", "pole", "shoes", "cups", "lines", "arms", "holders", "brackets", "dishes", "drops", "sprues", "highgates", "hoopcups", "boss", "channel", "stays", "rod", "ballring", "ballcap"), export=export, middle=middle)
 
 
 if __name__ == "__main__":
