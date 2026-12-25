@@ -12,7 +12,7 @@ from form import BELLS
 import web
 
 ME = "fire"
-SHOWN = ("lantern", "lanternup", "bench", "wall", "inner", "probe")  # lanterns show themselves (`lamps`), so they are no beams
+SHOWN = ("lantern", "lanternup", "bench", "wall", "probe")  # lanterns show themselves (`lamps`), so they are no beams
 NOTES = [
     "The pit and its mouth are open to the Round above: gaps there are the plan's own.",
     "Eight places of work stand on the floor (plan: play); their benches count as floor of another height.",
