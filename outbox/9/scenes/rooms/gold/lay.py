@@ -137,7 +137,7 @@ class Lay:
         a = np.asarray(im, np.float32) / 255
         return gaussian_filter(a, soft / self.px) if soft else a
 
-    def sheet(self, tone=0.0, shine=0.0, pitch=.013, depth=.0011, cloud=1.4, seed=5):
+    def sheet(self, tone=0.0, shine=0.0, pitch=.013, depth=.0007, cloud=1.4, seed=5):
         a = noise(self.hh, self.w, self.px, cloud, cloud / 12, 1.0, seed)
         b = noise(self.hh, self.w, self.px, cloud / 5, max(4 * self.px, cloud / 160), .9, seed + 1)
         dent = punched(self.hh, self.w, self.px, pitch, seed)
@@ -147,14 +147,15 @@ class Lay:
         near = gaussian_filter(self.on, .0075 / self.px, mode="wrap")
         far = gaussian_filter(self.on, .022 / self.px, mode="wrap")
         seam = np.clip(smooth(.03, .30, near) * .80 + .22 * smooth(.02, .30, far), 0, .92) * (1 - self.on)
-        old = np.clip(.30 + .075 * a + .04 * b + .26 * dent * (1 - .5 * np.clip(shine, 0, 1)) - tone, 0, .9)
+        old = np.clip(.30 + .035 * a + .012 * b + .20 * dent * (1 - .5 * np.clip(shine, 0, 1)) - tone, 0, .9)
         ground = mix(SHEET, WORN, old)
         ground = mix(ground, SEAM, seam)
         grain = mix(GOLD * (.92 + .08 * self.tag)[..., None], OLD, dirt)
         colour = ground + (grain - ground) * self.on[..., None]
-        r = (.47 + .05 * b + .05 * a + .06 * dent - .13 * shine + .18 * seam) * (1 - self.on) + (.33 + .14 * dirt + .02 * b) * self.on
+        blow, rub = hammered(self.hh, self.w, self.px, seed)
+        r = (.335 + .012 * b + .030 * a + .07 * dent - .075 * shine + .045 * rub + .20 * seam) * (1 - self.on) + (.33 + .14 * dirt + .02 * b) * self.on
         h = self.h - (dent * depth * (1 - .6 * np.clip(shine, 0, 1)) + .0011 * smooth(.05, .5, near)) * (1 - self.on)
-        h = h + noise(self.hh, self.w, self.px, .5, .12, .6, seed + 2) * .0004 * (1 - self.on)
+        h = h + (blow * (1 - .75 * np.clip(shine, 0, 1)) + rub * .000022) * (1 - self.on)
         return colour, np.clip(r, .18, .85), 1 - .8 * seam, slope(h, self.px, False), 1 - .7 * np.maximum(dirt * self.on, seam)
 
 
@@ -170,3 +171,23 @@ def punched(hh, w, px, pitch, seed):
     d = cKDTree(g, boxsize=n).query(np.stack([y.ravel(), x.ravel()], 1))[0].reshape(n, n) * k / n
     t = np.clip(1 - (d / .43) ** 2, 0, 1).astype(np.float32)
     return np.tile(t, (hh // n + 1, w // n + 1))[:hh, :w]
+
+
+def hammered(hh, w, px, seed, step=.055, bow=.80):
+    n = int(round(1.2 / px))
+    k = int(round(n * px / step))
+    k += k % 2
+    rng = np.random.default_rng(seed + 40)
+    g = np.stack(np.meshgrid(np.arange(k), np.arange(k), indexing="ij"), -1).reshape(-1, 2).astype(float)
+    g[:, 1] += .5 * (g[:, 0] % 2)
+    g = ((g + .5 + rng.uniform(-.30, .30, g.shape)) / k % 1) * n
+    y, x = np.meshgrid(np.arange(n) + .5, np.arange(n) + .5, indexing="ij")
+    d, i = cKDTree(g, boxsize=n).query(np.stack([y.ravel(), x.ravel()], 1), workers=2)
+    deep = rng.uniform(.7, 1.3, len(g)) / bow
+    blow = (.5 * (d * px) ** 2 * deep[i]).reshape(n, n).astype(np.float32)
+    blow = gaussian_filter(blow, max(.6, .0035 / px), mode="wrap")
+    rub = gaussian_filter(rng.standard_normal((n, n)), (max(.5, .0012 / px), .045 / px), mode="wrap")
+    rub += gaussian_filter(rng.standard_normal((n, n)), (.045 / px, max(.5, .0012 / px)), mode="wrap") * .5
+    rub = (rub / rub.std()).astype(np.float32)
+    t = lambda q: np.tile(q, (hh // n + 1, w // n + 1))[:hh, :w]
+    return t(blow), t(np.clip(rub, -2.5, 2.5))
