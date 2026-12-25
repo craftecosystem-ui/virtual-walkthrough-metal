@@ -203,7 +203,30 @@ def cloth(t):
     red = mix(V(.060, .0036, .0060), V(.125, .0070, .0105), np.clip(.45 + .22 * a + .10 * b + .10 * weave, 0, 1))
     red = red * (1 - .45 * fig)[..., None]
     fold = noise(n, n, px, W, W / 5, 1.6, 33) * .0042
+    save(ME, "velvet", (red * .50)[::2, ::2], (.80 - .20 * fig + .04 * b)[::2, ::2], 0, slope((fold + fig * .0006)[::2, ::2], px * 2, True), (W, W), t)
     save(ME, "cloth", red, .74 - .24 * fig + .04 * b, 0, slope(fold + weave * .00010 + fig * .0006, px, True), (W, W), t)
+
+
+def openwork(t):
+    W, h = .90, 1.20
+    s = Lay(W, h, .0011 * FINE, (False, False), 23)
+    k = lambda P: np.asarray(P, float) + [.45, .03]
+    a = np.linspace(0, 2 * PI, 90)
+    half = lambda y: float(np.interp(y, *(lambda w, v: (v[::-1], w[::-1]))(*drop(np.linspace(0, PI, 300), 0, 1.14, .41))))
+    for m, r in ((.965, .020), (.885, .0085)):
+        w, v = drop(np.minimum(a, 2 * PI - a), 0, 1.14, .41)
+        s.wire(k(np.stack([np.where(a > PI, -1, 1) * w * m, .34 + (v - .34) * m], 1)), r, .03)
+    s.wire(k(line((0, .06), (0, 1.02))), .0095, .03)
+    for y in (.15, .30, .46, .62, .77):
+        r = (half(y) * .86 - .02) * .46
+        for e in (-1, 1):
+            s.wire(k(np.concatenate([line((0, y - r * 1.1)), ground.spiral(e * (r + .012), y, r, 2.0, e, PI if e > 0 else 0, 50)])), .0088, .028)
+            s.grain(*k([[e * (r + .012), y]])[0], .017)
+            s.leaf(k(ground.turned_(ground.leaf(r * .95, r * .22), e * .9, (e * .008, y + r * .55))), .006, .012)
+    s.grain(.45, .95, .022)
+    c, r, m, sl, _ = s.sheet(tone=0.0, cloud=.6, pitch=.012, depth=.0003)
+    save(ME, "openwork", c, r, 1, sl, (W, h), t, cut=s.on)
+    print(f"  openwork: gold {s.share():.1%}", flush=True)
 
 
 def lace(t):
@@ -349,7 +372,7 @@ def lights(t):
     flat(ME, "channel", (.8, .5, .3), t, glow=(2.6, 1.55, .72))
 
 
-ALL = dict(hem=hem, night=night, dome=dome, rope=rope, plain=plain, cloth=cloth, lace=lace, stands=stands, floor=floor, ribs=ribs, panel=panel, fence=fence, lights=lights)
+ALL = dict(hem=hem, night=night, dome=dome, rope=rope, plain=plain, cloth=cloth, openwork=openwork, lace=lace, stands=stands, floor=floor, ribs=ribs, panel=panel, fence=fence, lights=lights)
 
 
 def main(names=()):

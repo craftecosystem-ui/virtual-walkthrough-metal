@@ -24,14 +24,14 @@
    "fov": 84
   },
   {
-   "name": "pocket",
+   "name": "behind",
    "from": [
-    172.5,
-    1.9
+    72,
+    10.9
    ],
-   "az": 172.5,
+   "az": 256,
    "pitch": 2,
-   "fov": 84
+   "fov": 74
   }
  ],
  "coreLamps": 45,
