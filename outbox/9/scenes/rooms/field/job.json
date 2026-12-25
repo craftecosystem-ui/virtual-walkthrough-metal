@@ -63,5 +63,41 @@
       ],
       "fov": 86
     }
+  ],
+  "bake": {
+    "samples": 8,
+    "size": 2048
+  },
+  "captures": [
+    {
+      "file": "cap-1.npy",
+      "at": [
+        17.6,
+        22.7,
+        1.9
+      ],
+      "samples": 5,
+      "wide": 2048
+    },
+    {
+      "file": "cap-2.npy",
+      "at": [
+        -17.6,
+        22.7,
+        1.9
+      ],
+      "samples": 5,
+      "wide": 2048
+    },
+    {
+      "file": "cap-3.npy",
+      "at": [
+        0,
+        22.7,
+        -17.5
+      ],
+      "samples": 5,
+      "wide": 2048
+    }
   ]
 }
