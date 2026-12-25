@@ -270,6 +270,8 @@ def pour(s, L):
         pot(s, (x, 0, z + 1.25 + .06 * (i % 2)), .10 + .012 * (i % 3), .24 + .02 * i)
     tongs(s, (.45, .52, z + 1.12), (.0, .02, -1), (1, 0, 0), .85, open_=.16)
     L.append(("holes", (0, .80, z + .60), 1.1))
+    L.append(("inner", (-1.0, 1.0, z + .62), 26))
+    L.append(("inner", (1.0, 1.0, z + .62), 26))
 
 
 def pot(s, at, r, h, glow=False):
