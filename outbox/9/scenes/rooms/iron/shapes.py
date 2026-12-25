@@ -444,7 +444,10 @@ def build():
     clapper()
     floors()
     placed, blocked = bars.everything(H)
-    H.toward("figure", (163, 202.5, 242), 2.70, (C[0], 1.42, C[2]), 30, 20.0, "bar")
+    H.toward("figure", (163, 202.5, 242), 2.70, (C[0], 1.42, C[2]), 30, 26.0, "bar")
+    for a, b in ((246, 270), (114, 90)):
+        p, to = H.at(math.radians(a), 9.6, 5.3), H.at(math.radians(b), 5.0, 1.5)
+        H.light("backs", "SPOT", p, 13 * float(np.linalg.norm(to - p)) ** 2, (1, .84, .66), size=.4, to=to, wide=62, blend=1.0)
     rail(q, F, O, F.floor_r - .20, "fence", "worn", "bar", 1.32, posts=soft([(.055, 0), (.055, .02), (.034, .035), (.030, .48), (.036, .50), (.030, .52), (.030, .97), (.040, 1.0)], .006), cap=curve([(.040, 1.0), (.052, 1.03), (.050, 1.07), (.028, 1.10), (0, 1.11)], 3), posts_n=6)
     tops = {1: BLOCK[1], **{n: float(p["at"][1]) for n, p in placed.items()}}
     F.stands = [{**s, **({"x": float(placed[n]["at"][0]), "z": float(placed[n]["at"][2])} if (n := int(s["id"].split("-")[-1])) in placed else {})} for s in F.stands]
