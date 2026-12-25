@@ -430,7 +430,7 @@ def voice(q):
     drawn(me, "v-pipe", q)
     flat(me, "v-dark", q, (.007, .006, .006), .72, 1)  # as a metal it has no pale sheen at a flat angle
     flat(me, "v-deep", q, (.022, .011, .006), .62, 1)  # the throat: metal gone dark; as no metal it threw a white sheen under the lamp
-    flat(me, "v-lit", q, (.30, .16, .07), .45, 1, (.10, .055, .02))  # the inside of a bell lamp: warm, never the brightest thing of a view
+    flat(me, "v-lit", q, (.10, .052, .024), .60, 1, (.03, .016, .006))  # the inside of a bell lamp: warm, never the brightest thing of a view
     flat(me, "v-trough", q, (.9, .7, .5), .5, 0, (2.4, 1.3, .55))
     flat(me, "v-cool", q, (.5, .6, .8), .3, 0, (.75, 1.25, 2.3))
     flat(me, "v-glow", q, (.9, .8, .7), .4, 0, (30, 20.5, 11.5))

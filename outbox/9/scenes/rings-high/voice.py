@@ -300,8 +300,11 @@ SHEAVES = {"east": [
     (139, "inner", 60, False, [(H.crook, (.0, 1.46, .34, 2, 3), WIDE, 19), (H.crook, (-1.16, 1.44, .30, -24, 0), FLAT, 18), (H.ram, (1.20, 1.66, .10, 38, 34), RAM, 20), (H.bearer, (2.30, 3.04, .30), BEAR, 22)]),
 ]}
 SEAT = {("east", 3): dict(turn=-90), ("east", 6): dict(turn=100), ("east", 16): dict(turn=25)}  # the clearest words of the Roman bell to the front; the crowns of the two great bells open to it
-# How strong the lamps of a work are: 1 suits dark bronze, a pale one needs less.
-LIGHT = {("east", 3): .30, ("east", 12): .26, ("east", 7): .8, ("east", 14): 1.8}
+# How much light the metal of each work throws back: the median of the colour in its prepared file, linear, 0 to 1. A lamp of one strength for all burns the pale bells white and dark bronze to plaster.
+SHINE = {"00263509": .040, "1c03f9b5": .048, "213dd8e3": .128, "21a87af8": .106, "254a664e": .070, "29e48564": .027, "34d0cda5": .057, "3c0f4b92": .158, "454ea8be": .215, "5d1a9309": .076, "7c66f838": .072, "84c1d028": .057, "88d8a0c1": .266,
+         "9adc7405": .086, "9dc61bc9": .179, "a27a3c53": .083, "b2b009d7": .029, "b44d77d2": .023, "c86d4e78": .103, "db1b5faa": .109, "e264b354": .106, "e2668556": .164, "f76efbfc": .292, "zen18946620": .039, "zen18949350": .015, "zen18949370": .046}
+# How strong the lamps of a work are: a pale work ends a little brighter than a dark one, as it should, but none burns out.
+LIGHT = {(side, no): .032 * (SHINE[w[0]] / .1) ** .35 / SHINE[w[0]] for side, q in WORKS.items() for no, w in q.items() if w[0] in SHINE}
 # SEAT: stand: turn in degrees, or more that the measured file asks for
 
 
@@ -402,7 +405,7 @@ def hung(R, G, h, side, no, low=1.46):
 def spots(R, G, q, wide, value):
     """The two lamps of a work that stands or hangs free: one steep from above, so that its light falls to the floor and not on the wall, one weaker from the side."""
     s = np.cross([0, 1, 0], G.n)
-    for at, power, colour in ((G.n * .85 + s * .35 + [0, 1.85, 0], 17, (1, .92, .80)), (G.n * .95 - s * 1.25 + [0, .9, 0], 3.5, (1, .86, .70))):
+    for at, power, colour in ((G.n * .85 + s * .35 + [0, 1.85, 0], 17, (1, .92, .80)), (G.n * 1.0 - s * .95 + [0, 1.45, 0], 3.5, (1, .86, .70))):
         a, k = H.cone(wide, float(np.linalg.norm(at)))
         beam(R, q + at, q, power * k * value * (25 / 40) ** 2 * 2.6, colour, (.05, .05), a)
 
