@@ -20,7 +20,13 @@ One copy for every room, kept by the maker of the Copper Bell. It comes from `sc
 
 ## Drawing on GitHub
 
-Commit a changed `job.json` in your room and push `rooms/9-<name>`. The workflow builds, bakes if asked, runs `room-check.mjs` and `count.py`, then draws the shots in two jobs. Pictures, `check.txt`, `count.txt` and logs lie there for 3 days:
+Commit a changed `job.json` in your room and push `rooms/9-<name>`. The workflow has five parts, each on a machine of its own: `shapes` builds; `bake` draws light and captures (one job, or one for each when there are more than four captures; two run at a time); `join` writes the room's files, runs `count.py` and `room-check.mjs` and the trial if asked; `keep` stores the bake; `draw` makes the pictures in two jobs. If one job fails, `gh run rerun <run> --failed` repeats only that one, and the finished bakes stay.
+
+**Light of its own.** `room-check.mjs` does not hold when more than 1 % of the surface has no point of its own in the light picture: such pieces are black or carry their neighbour's light. `joins/unlit.py <folder>` counts the same, also from the shapes alone; `shapes` prints it before any bake. `web.light` lays a chart from edge to edge of its own points, so that a strip one point wide has light too.
+
+**Where a bake is kept.** `join` packs `light.npy`, the captures, `room.glb`, `far.glb`, `middle.glb`, `room.json`, `steps.json`, `motion.json` and the reports into `<room>-<commit>.zip` with its SHA-256, before any picture is drawn. When the check holds it goes to the release `metal-baked` of this repository and is never replaced; in any case it lies 14 days as the artifact `baked`, named `-check-open` when the check does not hold. No works are in it. `gh release download metal-baked --pattern '<room>-<commit>*'` fetches it. The pictures of its skins lie beside it as `<room>-<commit>-skins.zip`; both archives unpack into the same folder `<room>/`. For a bake that has none yet, the workflow `metal skins` paints them again at its commit and keeps them only if every skin is as in the bake's `room.json`: `gh workflow run metal-skins.yml -f bakes='<room>-<commit>'`, or without `-f` for the newest bake of every room.
+
+Pictures, `check.txt`, `count.txt` and logs lie there for 3 days:
 
     gh run list --branch rooms/9-<name> --limit 1
     gh run download <run> --dir <folder outside git>
@@ -43,3 +49,21 @@ On a machine with a card: `BLENDER=<path> METAL_CARD=OPTIX ROOM=copper bash run.
 `count.py <folder with room.glb> [job.json]`: T-joints, needle faces (lower than 2 mm), faces in one plane (closer than 5 mm), lists by distance, and for each shot triangles, draws and faces smaller than 4 points. It first proves itself on small broken shapes. Joints inside a wall or under a foot count too; judge by the places named.
 
 The traps are in `scenes/bells/make/README.md`.
+
+## Keys in room.json for what moves and what changes with distance
+
+`web.room` writes them by itself when the file lies beside `room.json`; `room-check.mjs` checks them.
+
+- `"middle": "middle.glb"`: the shapes of the middle step.
+- `"steps": "steps.json"`: a list of `{part, at | sector: [az0, az1, r0, r1], near, middle}`. The meshes of a part end in `@<part>` and lie in `room.glb`, in the middle file and in `far.glb`; one step of each is shown.
+- `"motion": "motion.json"`: `parts`, `sparks`, `embers` (the skin that breathes). A part is `{part, kind, at, axis, period}`: `turn` goes round without end, a slow one is only a long `period`; `swing` has `angle` and `ease`; `stretch` has `low` and `ease` (`sway`, `lift and fall`). `part` is the end of the mesh's name after `@`, or the whole name. A part that blows by `lift and fall` may carry `"coals": {"part", "low", "high"}`: the meshes of that part glow so many times their own light, brightest as the board falls. A bell gives it along: `H.finish(..., dict(tops=tops, motion={"parts": [...]}), ...)`; any other room writes the file itself.
+- `"moves": {"<mesh>": "tremble"}`: the mesh trembles like hanging drops, from its highest point down, more when somebody walks by.
+- `"blocked": [{"what", "floor", "high", "poly": [[x, z], ...]}]`: outlines on the floor where a bench, forge, hood or heap stands and nobody walks, `high` in metres. The check leaves floor and headroom out inside them and says which share of the floor they take. It turns red when they take more than 15 %, when one touches a landing or a door, comes nearer than 0.45 m to the walk (`routes` in plan.json), stands where one looks at a stand or a place of work from, or holds something in less than a quarter of its places. The engine keeps visitors out of the same outlines (`keys/blocked.ts`).
+- In `stands`: `scale`, `pose` (3x3, rows first, a turn that sets the work upright) and `shift` (metres), in this order: scale, `pose`, `shift`, turn about y, place on the stand. In the makers' code both stand in the entry of `works` in `info.json`.
+- A skin with `"blend": "add"` is added to the picture and writes no depth.
+
+## Trial of what moves
+
+A `"trial"` in `job.json` shows the finished room in Chrome on GitHub (`trial/page.js`, plain three.js, light and pictures simple) with the modules in `keys/`, the very files the museum's engine uses: `steps.ts`, `motion.ts`, `sparks.ts`, `tremble.ts`, `pose.ts`, `warm.ts`; `keys/tests` proves them one by one. A maker's own `steps.js`, `moving.js`, `sparks.js` or `tremble.glsl` is no longer used. `{"shots": [{"name", "eye", "at", "to", "fov", "frames", "gap"}]}`; instead of `eye` and `at` also `"part"` or `"sparks"` with a name from motion.json and `from`, `aside`, `high`, or `"work"` with the number of a stand and `from`. The results lie in the artifact `checks`, folder `trial`: a sheet of eight moments and a small film for each view; `trial.txt` tells what does not load, move or change. It is a trial of those files, not of the museum.
+
+Works come from the releases named in `WORKS_RELEASE`, one after the other; the newer edition of an archive wins. A file may carry the catalogue's `id` or its `model`.

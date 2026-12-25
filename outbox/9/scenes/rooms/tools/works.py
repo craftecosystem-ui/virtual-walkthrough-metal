@@ -22,7 +22,8 @@ DAMAGED = {
 
 
 def wanted(room):
-    return {w["id"] for w in WORKS.get(room, {}).values()}
+    """Both names of each work, the short one of the catalogue and the one of its file, and the short one it is kept under."""
+    return {n: w["id"] for w in WORKS.get(room, {}).values() for n in (w["id"], w.get("model")) if n}
 
 
 def pick(name, ids):
@@ -30,7 +31,7 @@ def pick(name, ids):
     if f.is_absolute() or ".." in f.parts or ":" in name or f.suffix != ".glb":
         return None
     i, _, step = f.name[:-4].partition(".")
-    return (i, step or "near") if i in ids and step in ("", "full") else None
+    return (ids[i], step or "near") if i in ids and step in ("", "full") else None
 
 
 def edition(f):
@@ -87,7 +88,7 @@ def gather(folder, ids, to, damaged=DAMAGED):
 
 
 def main(folder, rooms):
-    ids = set().union(*(wanted(r) for r in rooms))
+    ids = {n: i for r in rooms for n, i in wanted(r).items()}
     with tempfile.TemporaryDirectory() as t:
         seen = gather(Path(folder), ids, Path(t))
         good = 0
@@ -99,13 +100,13 @@ def main(folder, rooms):
                 print("works:", i, "could not be read, a stand-in instead:", (r.stderr.strip().splitlines() or ["no reason given"])[-1][:200])
             else:
                 good += 1
-    print(f"works: {good} real of {len(ids)}, stand-ins for {', '.join(sorted(i for i in ids if not (BELLS / 'works' / i / 'info.json').exists())) or 'none'}")
+    print(f"works: {good} real of {len(set(ids.values()))}, stand-ins for {', '.join(sorted(i for i in set(ids.values()) if not (BELLS / 'works' / i / 'info.json').exists())) or 'none'}")
 
 
 def proof():
-    ids = {"00263509", "88b3bd9c", "55a10e60"}
+    ids = {i: i for i in ("00263509", "88b3bd9c", "55a10e60")} | {"si-c7c58ff8": "si-c7c58", "si-c7c58": "si-c7c58"}
     bad = ["../00263509.glb", "/etc/00263509.glb", "C:/x/00263509.glb", "a\\..\\00263509.glb", "00263509.glb.sh", "00263509.far.glb", "other.glb"]
-    if any(pick(b, ids) for b in bad) or pick("near/00263509.glb", ids) != ("00263509", "near"):
+    if any(pick(b, ids) for b in bad) or pick("near/00263509.glb", ids) != ("00263509", "near") or pick("works/si-c7c58ff8.full.glb", ids) != ("si-c7c58", "full"):
         raise SystemExit("the works are not picked safely")
     sums = {hashlib.sha256(b"torn foot").hexdigest(): "full", hashlib.sha256(b"torn column").hexdigest(): "out"}
 
