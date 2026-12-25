@@ -1,0 +1,193 @@
+"""The pictures: silver that has blackened in the air and is polished bright again by hand."""
+import math
+
+import numpy as np
+from PIL import Image
+from scipy.ndimage import gaussian_filter
+from scipy.spatial import cKDTree
+
+from base import FULL, HALF, ME, MOON, NEW, OLD
+from form import ROOMS
+from paint import V, Area, flat, mix, save, slope, smooth, wide
+from parts import TAU
+
+SILVER = V(.900, .915, .930)
+# what a growing film of silver sulphide does to the colour: clean, yellow, red-brown, on the way to blue, blue, black
+FILM = np.array([(1, 1, 1), (.88, .76, .50), (.42, .23, .17), (.215, .135, .20), (.070, .095, .165), (.020, .023, .032)], np.float32)
+FILM_AT = (0, .16, .36, .50, .68, 1.0)
+LACE = .48, .15                                           # one repeat of the lace: length, width
+# where the hand stopped: the inner side of the bright part, as a share of the half disc; slant in radians; bright side +1 right, -1 left
+PHASE = {NEW: (.52, .14, 1), HALF: (.02, -.10, 1), OLD: (.44, .10, -1)}
+
+
+def dice(i, j, k):
+    h = np.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453
+    return (h - np.floor(h)).astype(np.float32)
+
+
+def edge_of(m, y, R):
+    k, slant, side = PHASE[m]
+    y = np.asarray(y, float)
+    return side * (k * np.sqrt(np.maximum(R * R - y * y, 0)) + slant * y)
+
+
+def film(t):
+    t = np.clip(t, 0, 1)
+    return np.stack([np.interp(t, FILM_AT, FILM[:, i]) for i in range(3)], -1).astype(np.float32)
+
+
+def blows(a, r, w, seed, rim=.085, lean=.010, soft=34, lap=.16, even=.5):
+    """Blows in rings round the middle; none lies in line with those of the ring before."""
+    i0 = np.floor(r / w)
+    sa, sb, total, best, second = (np.zeros(a.shape, np.float32) for _ in range(5))
+    for di in (-1, 0, 1):
+        i = i0 + di
+        mid = (i + .5) * w
+        n = np.maximum(np.round(TAU * np.maximum(mid, w * .3) / w), 1)
+        x = a / TAU * n - .382 * i
+        for dj in (-1, 0, 1):
+            j = np.floor(x) + dj
+            k = np.mod(j, n)
+            dx = (x - j - .5 - (dice(i, k, seed + 1) - .5) * .36 * even) / n * TAU * r
+            dy = r - mid - (dice(i, k, seed + 2) - .5) * .26 * even * w
+            d2 = (dx * dx + dy * dy) / (w * w) / (1 - lap / 2 + lap * dice(i, k, seed + 7)) ** 2
+            on = np.exp(-soft * d2 + 2 * dice(i, k, seed + 3)).astype(np.float32)
+            h = 2 * rim * (.8 + .4 * dice(i, k, seed + 4)) / w
+            sa += on * (dx * h + (dice(i, k, seed + 5) - .5) * 2 * lean)
+            sb += on * (dy * h + (dice(i, k, seed + 6) - .5) * 2 * lean)
+            total += on
+            second = np.where(on > best, best, np.maximum(second, on))
+            best = np.maximum(best, on)
+    total = np.maximum(total, 1e-9)
+    return sa / total, sb / total, smooth(.6, 1.0, second / np.maximum(best, 1e-9))
+
+
+def strokes(along, seed, width=.034, long=.13):
+    """The cloth goes over the border again and again: each stroke ends somewhere else."""
+    u = along / width
+    i = np.floor(u)
+    f = smooth(.25, .75, u - i)
+    k = lambda j: (dice(j, 0, seed) - .5) * 2 * long * (.35 + .65 * dice(j, 1, seed))
+    return k(i) * (1 - f) + k(i + 1) * f
+
+
+def moon(t, m, n, seed):
+    from moons import arc, outline
+    R, half = MOON[m]["R"], arc(outline(m))[-1] + .03
+    flat_ = R / (half - .03)                              # way along the wall to way in the disc
+    px = 2 * half / n
+    f = lambda long, short, b, k: np.clip(wide(n, n, px, long, short, b, seed + k) * .22 + .5, 0, 1).astype(np.float32)
+    big, mid, fine = f(1.5, .10, 1.5, 0), f(.42, .02, 1.3, 1), f(.03, .003, .6, 2)
+    x = (np.arange(n) + .5) * px - half
+    c, rough, metal, sl = np.empty((n, n, 3), np.float32), np.empty((n, n), np.float32), np.empty((n, n), np.float32), np.empty((n, n, 2), np.float32)
+    for i in range(0, n, 256):
+        j = slice(i, i + 256)
+        X, Y = np.meshgrid(x, x[j])
+        r, a = np.hypot(X, Y), np.arctan2(X, Y) % TAU
+        sa, sb, line = blows(a, np.maximum(r, 1e-3), .082, seed)
+        if m == FULL:                                     # polished all over, long ago: a breath of film lies in clouds
+            film_ = .10 * smooth(.45, .85, big[j]) + .10 * smooth(.55, .9, mid[j]) + .30 * smooth(half - .10, half, r)
+            glow = .50 + .24 * smooth(1.6, -1.2, X * .5 - Y)
+        else:
+            k, slant, side = PHASE[m]
+            e = side * (X - edge_of(m, Y / 1.0 * flat_, R) / flat_)          # above nought: polished
+            e = e + strokes(Y + .35 * side * X + .02 * mid[j], seed + 5) + .10 * (big[j] - .5) + .05 * (mid[j] - .5)
+            film_ = smooth(.14, -.70, e) + .16 * (big[j] - .5) * smooth(.05, -.25, e) + .06 * smooth(.6, .9, mid[j]) * (e > 0)
+            glow = .40 + .34 * smooth(-.05, .75, e)         # moonlight: fades towards the border
+        film_ = np.clip(film_ + .10 * line * smooth(.05, .5, film_), 0, 1)  # the cloth does not reach the seams between the blows
+        clean = 1 - smooth(.05, .55, film_)
+        c[j] = SILVER * film(film_) * (glow * (.94 + .12 * fine[j]) * (1 - .10 * line))[..., None]
+        rough[j] = .29 + .05 * mid[j] + .14 * (1 - clean) + .03 * fine[j]
+        metal[j] = .80 + .10 * (1 - clean) - .25 * smooth(.7, 1, film_)
+        ca, sn = np.cos(a), np.sin(a)
+        sl[j] = np.stack([sa * ca + sb * sn, sb * ca - sa * sn], -1) * (.75 + .25 * clean)[..., None]
+    save(ME, m, c, rough, metal, sl, (2 * half, 2 * half), t)
+
+
+def back(t, n=2048):
+    """The outer side of every disc: never polished."""
+    half = 1.86
+    px = 2 * half / n
+    f = lambda long, short, b, k: np.clip(wide(n, n, px, long, short, b, 900 + k) * .22 + .5, 0, 1).astype(np.float32)
+    big, mid = f(1.2, .08, 1.4, 0), f(.30, .012, 1.2, 1)
+    x = (np.arange(n) + .5) * px - half
+    X, Y = np.meshgrid(x, x)
+    r, a = np.hypot(X, Y), np.arctan2(X, Y) % TAU
+    sa, sb, line = blows(a, np.maximum(r, 1e-3), .10, 910)
+    k = np.clip(.66 + .55 * (big - .5) + .20 * (mid - .5) + .12 * line, .36, 1)
+    ca, sn = np.cos(a), np.sin(a)
+    save(ME, "back", SILVER * film(k) * .7, .38 + .10 * mid, .80, np.stack([sa * ca + sb * sn, sb * ca - sa * sn], -1), (2 * half, 2 * half), t)
+
+
+def wire(points, r, twist=.009):
+    """Points along the middle of a wire, close together, with their way and their radius."""
+    p = np.asarray(points, float)
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
+    u = np.arange(0, s[-1], .0006)
+    return np.stack([np.interp(u, s, p[:, 0]), np.interp(u, s, p[:, 1]), u, np.full(len(u), r), np.full(len(u), twist)], 1)
+
+
+def lace(t, h=512):
+    """Filigree: wires twisted in pairs and rolled flat, bent into scrolls and soldered to a dark ground."""
+    L, W = LACE
+    px, w = W / h, int(round(L / W * h))
+    G = []
+    for y in (.010, .022, W - .022, W - .010):
+        G.append(wire([(-.02, y), (L + .02, y)], .0032))
+    for k in range(-1, 5):                                # four pairs of scrolls that turn against each other
+        x0, up = (k + .5) * L / 4, 1 if k % 2 == 0 else -1
+        for e in (-1, 1):
+            g = np.linspace(.35, 2.35 * TAU, 160)
+            r = .0022 * g ** 1.0 + .0015
+            G.append(wire(np.stack([x0 + e * (.0305 + r * np.cos(g + .6)) - e * .004, W / 2 + up * .006 + up * r * np.sin(g + .6)], 1), .0026))
+        g = np.linspace(0, TAU, 60)
+        for y in (.036, W - .036):
+            G.append(wire(np.stack([x0 + L / 8 + .0085 * np.cos(g), y + .0085 * np.sin(g)], 1), .0022))
+        G.append(wire([(x0, .024), (x0 + up * .006, W / 2), (x0, W - .024)], .0024))
+    G = np.concatenate(G)
+    X, Y = np.meshgrid((np.arange(w) + .5) * px, (np.arange(h) + .5) * px)
+    d, i = cKDTree(G[:, :2]).query(np.stack([X, Y], -1), k=1, distance_upper_bound=.02)
+    i = np.minimum(i, len(G) - 1)
+    r = G[i, 3]
+    v = np.clip(d / r, 0, 1)
+    side = np.sign((X - G[i, 0]) + (Y - G[i, 1]))
+    cord = .72 + .28 * np.sin(TAU * G[i, 2] / .0062 + side * v * 2.0)
+    z = np.where(d < r, r * np.sqrt(1 - v * v) * cord, 0).astype(np.float32)
+    on = smooth(1.05, .85, d / r).astype(np.float32)
+    shade = np.exp(-np.maximum(d - r, 0) / .002)
+    c = mix(V(.030, .032, .042) * (1 - .6 * shade[..., None]), SILVER * (.45 + .45 * cord)[..., None], on)
+    save(ME, "lace", c, .46 - .18 * on, .55 + .40 * on, slope(gaussian_filter(z, .8, mode="wrap"), px, True), (L, W), t)
+
+
+def detail(name, side=1.1, n=1024):
+    """A small picture laid over a large one, for a look from under 1 m: the grain of honed stone, seamless, with no spot the eye finds again."""
+    px = side / n
+    grain, hone = (wide(n, n, px, long, short, b, seed, wrap=True) for long, short, b, seed in ((.030, .004, .5, 401), (.009, .0024, .2, 402)))
+    s = [slope(g, px, True) for g in (grain, hone)]
+    sl = s[0] / s[0].std() * .009 + s[1] / s[1].std() * .007
+    k = float(np.percentile(np.abs(sl), 99.99) / .9)
+    g = np.dstack([-np.clip(sl, -k, k) / k, np.ones((n, n), np.float32)])
+    g /= np.linalg.norm(g, axis=2, keepdims=True)
+    out = ROOMS / ME
+    out.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(np.ascontiguousarray(((g * .5 + .5) * 255 + .5).astype(np.uint8)[::-1])).save(out / f"{name}-detail-normal.png")
+    f = np.clip(24 * .7 * (grain + hone), -90, 90)
+    for _ in range(4):
+        f += 128 - np.round(128 + f).clip(0, 255).mean()
+    Image.fromarray(np.ascontiguousarray(np.round(128 + f).clip(0, 255).astype(np.uint8)[::-1])).save(out / f"{name}-detail-rough.png")
+    return {"detail": {"metres": [side, side], "normal": f"{name}-detail-normal.png", "rough": f"{name}-detail-rough.png", "normalScale": round(k, 4)}}
+
+
+def rest(t):
+    """Water at night, blackened wood, dark arms."""
+    A = Area(2048, 2048, 3.6 / 2048)
+    a, b = A.stain(3.6, 0, (.2, .1)), A.stain(1.2, 0, (.1, .8))
+    save(ME, "water", mix(V(.0075, .0085, .0115), V(.016, .018, .024), a[..., 1] * .7), .115 + .05 * smooth(.35, .9, a[..., 0]) + .02 * b[..., 0], 0, slope(.0007 * gaussian_filter(a[..., 1], 16, mode="wrap"), A.px, True), (3.6, 3.6), t, f0=.035, **detail("water"))
+    A = Area(1024, 1024, 1 / 1024)
+    a = A.stain(1.0, 0, (.2, .3))
+    m = smooth(.45, .95, a[..., 1])
+    save(ME, "rim", mix(SILVER * .72, SILVER * V(.40, .36, .36), m), .27 + .12 * m, 1, A.slope("rub", .5, .7) + A.slope("beat", 1.0, .35), (1, 1), t)
+    save(ME, "arm", mix(V(.115, .120, .135), V(.050, .050, .060), m), .34 + .10 * m, 1, A.slope("rub", .5, .6), (1, 1), t)
+    save(ME, "block", mix(V(.014, .0135, .014), V(.032, .029, .028), a[..., 0]), .50 + .12 * a[..., 1], 0, A.slope("rub", .5, .8), (1, 1), t)
+    flat(ME, "iron", (.055, .058, .066), t, rough=.42, metal=1)
+    flat(ME, "felt", (.012, .013, .017), t, rough=.85)

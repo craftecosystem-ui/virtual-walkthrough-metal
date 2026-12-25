@@ -1,0 +1,243 @@
+"""Four discs of raised silver, and what they carry."""
+import math
+
+import numpy as np
+
+from base import BIG, C, FOUNTAIN, FULL, GROUPS, H, HALF, MOON, NEW, OLD, UP, frame, pos, q
+from form import WORKS
+from parts import TAU, ball, curve, faces, soft, spun, top, tube, turned, unit, way
+from skins import LACE, edge_of
+from solid import normals
+
+THICK = .012
+COOL, MOONLIGHT = (.90, .95, 1.0), (.74, .86, 1.0)
+LAMP = {2: 4.5, 3: 4, 4: 4, 5: 4, 6: 4.5, 7: 4.5, 8: 4.5, 9: 4, 10: 4, 11: 4}
+# plate and dish lean back in their files: width, height and depth as they stand, from the release's sources.json
+LEANS = {2: (.3199, .2907, .1477), 6: (.2060, .1967, .0856)}
+SIDE = {NEW: 1.7, HALF: 1.7, OLD: 1.7}
+
+
+def outline(m, n=20):
+    """From the middle to the rim: radius, and depth behind the rim."""
+    R, D = MOON[m]["R"], MOON[m]["D"]
+    r = R * np.linspace(0, 1, n) ** .8
+    return np.stack([r, D * (1 - (r / R) ** 2)], 1)
+
+
+arc = lambda p: np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
+
+
+def axes(m):
+    at, out, side = frame(m)
+    t = math.radians(MOON[m]["up"])
+    return at(0, 0, MOON[m]["y"]), -math.cos(t) * out + math.sin(t) * UP, math.cos(t) * UP + math.sin(t) * out, side
+
+
+def on(m, x, y, lift=0.0):
+    """A point of the hollow side, x to the right and y up in the disc itself."""
+    o, n, v, side = axes(m)
+    R, D = MOON[m]["R"], MOON[m]["D"]
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    return o + x[..., None] * side + y[..., None] * v - (D * (1 - (x * x + y * y) / R ** 2) - lift)[..., None] * n
+
+
+def behind(m, u, y):
+    """How far behind the middle of the rim the hollow side lies, at u to the side and the height y."""
+    k = MOON[m]
+    t, lo, hi = math.radians(k["up"]), -.5, 1.0
+    for _ in range(40):
+        w = (lo + hi) / 2
+        d, v = w * math.cos(t) - (y - k["y"]) * math.sin(t), w * math.sin(t) + (y - k["y"]) * math.cos(t)
+        r = math.hypot(u, v)
+        lo, hi = (w, hi) if d < k["D"] * (1 - (r / k["R"]) ** 2) else (lo, w)
+    return lo
+
+
+def disc(m):
+    o, n, v, side = axes(m)
+    p = outline(m)
+    s = arc(p)
+    half = s[-1] + .03
+    a = np.linspace(0, TAU, 81)
+    ring = np.cos(a)[:, None] * v + np.sin(a)[:, None] * side
+    for skin, g, way_ in ((m, p, 1), ("back", p + [0, THICK], -1)):
+        P = o + g[:, None, :1] * ring[None] - g[:, None, 1:] * n
+        N = unit(n[None, None] - 2 * MOON[m]["D"] / MOON[m]["R"] ** 2 * g[:, None, :1] * ring[None]) * way_
+        T = np.stack([s[:, None] * np.sin(a) + half, s[:, None] * np.cos(a) + half], -1)
+        q.add("moons", skin, P, N, T, faces(*P.shape[:2]))
+    R = MOON[m]["R"]
+    tube(q, "moons", "rim", o + (R + .008) * ring - .010 * n, .026, 10, up=n, closed=True)   # the rim, turned over a wire
+
+
+def foot(m):
+    """A low block of blackened wood in which the disc stands, and a strut behind it."""
+    at, out, side = frame(m)
+    o, n, v, _ = axes(m)
+    k = MOON[m]
+    low = k["y"] - k["R"] * math.cos(math.radians(k["up"]))
+    p = at(0, float((o - k["R"] * v - at(0, 0, 0)) @ out), 0)
+    turned(q, "foot", "block", soft([(.62, 0), (.62, low + .09), (.60, low + .11)], .010), p, 56)
+    top(q, "foot", "block", .60, low + .11, p, n=56)
+    b = o - (k["D"] + THICK) * n
+    w = float((b - at(0, 0, 0)) @ out)
+    L = curve([(w + .62, .0), (w + .60, .7), (w + .42, b[1] - .28), (w + .03, b[1] - .02)], 6)
+    tube(q, "foot", "iron", np.array([at(0, a, y) for a, y in L]), np.interp(np.linspace(0, 1, len(L)), [0, 1], [.050, .034]), 12, up=side)
+    turned(q, "foot", "iron", soft([(.20, 0), (.20, .025), (.17, .035), (.06, .040)], .004), at(0, w + .62, 0), 40)
+
+
+def hang():
+    o, n, v, side = axes(FULL)
+    R = MOON[FULL]["R"]
+    for e in (-1, 1):
+        f = e * .62
+        p = o + R * (math.cos(f) * v + math.sin(f) * side) - .02 * n
+        ball(q, "moons", "rim", p, .045, 16, 9)
+        tube(q, "wires", "iron", np.array([p, [C[0] + .10 * e, 14.7, C[2]]]), .012, 8)
+
+
+def lace():
+    """Twisted wire, soldered to a narrow band, along the inner side of the crescent next to the door."""
+    R = MOON[NEW]["R"]
+    y = np.linspace(-.90 * R, .90 * R, 73)
+    x = edge_of(NEW, y, R)
+    g = unit(np.stack([np.gradient(x), np.gradient(y)], 1))
+    across = np.stack([-g[:, 1], g[:, 0]], 1)
+    s = np.r_[0, np.cumsum(np.hypot(np.diff(x), np.diff(y)))]
+    w = LACE[1] * np.minimum(1, np.minimum(s, s[-1] - s) / .25 + .25)
+    k = np.linspace(0, 1, 4)
+    X, Y = x[:, None] + across[:, :1] * w[:, None] * k, y[:, None] + across[:, 1:] * w[:, None] * k
+    P = on(NEW, X, Y, .010)
+    N = normals(P)
+    N = N * np.sign(np.einsum("ijk,k->ij", N, axes(NEW)[1]))[..., None]
+    q.add("lace", "lace", P, N, np.stack([np.repeat(s[:, None], 4, 1), LACE[1] / 2 + (k - .5) * w[:, None]], -1), faces(*P.shape[:2]))
+    for j, r in ((0, .0075), (3, .0075)):
+        tube(q, "lacewire", "rim", P[:, j], r, 8, up=axes(NEW)[1])
+
+
+def strap(a, b, up):
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    m = a * .45 + b * .55
+    m[1] = min(a[1], b[1]) - .04
+    tube(q, "holder", "arm", way([a, m, b - [0, .045, 0], b], 7), .018, 12, up=up)
+    ball(q, "holder", "arm", a, .030, 14, 8)
+
+
+def saucer(p, r):
+    turned(q, "holder", "arm", curve([(.022, -.040), (r * .45, -.034), (r * .82, -.016), (r, .004), (r + .007, .009), (r + .002, .012), (r - .008, .008), (r - .018, .003)], 2), p, 56)
+    top(q, "felt", "felt", r - .015, 0, p, n=56, rings=3)
+
+
+def easel(p, side, size, lean, t, apart=.16):
+    """Two wires under and behind a thing that leans back; its lower edge lies in their hooks."""
+    w, h, d = size
+    s, c = math.sin(math.radians(lean)), math.cos(math.radians(lean))
+    to = np.cross(side, UP)
+    out = to if to @ frame(NEW)[1] > 0 or to @ frame(OLD)[1] > 0 else -to
+    m = h / 2 * s
+    Q = [(-d / 2 * c - m - t, d * s + .10 * h), (-d / 2 * c - m - t, t), (d / 2 * c - m + t, t * .6), (d / 2 * c - m + t + .7 * h * s, .7 * h * c)]
+    for e in (-1, 1):
+        tube(q, "holder", "arm", np.array([p + out * z + UP * y + side * e * apart * w for z, y in Q]), t, 10, up=side)
+
+
+def lamp(p, aim, power, wide, name="work", stem=None):
+    if stem is not None:
+        tube(q, "arms", "arm", stem, np.interp(np.linspace(0, 1, len(stem)), [0, 1], [.013, .009]), 10)
+    d = unit(np.asarray(aim) - p)
+    spun(q, "arms", "arm", curve([(.012, -.085), (.030, -.075), (.040, -.035), (.050, 0)], 3), p, d, 24)
+    spun(q, "arms", "lampglow", [(.036, -.022), (0, -.020)], p, d, 20)
+    s = float(np.linalg.norm(np.asarray(aim) - p))
+    H.light(name, "SPOT", p + d * .03, power * s * s / .12, COOL, size=.02, to=aim, wide=wide, blend=.9)
+
+
+def over(m, x, aim, n, wide=22):
+    """A lamp on a wire from the upper rim, x to the side of its middle, well before the works."""
+    _, out, side = frame(m)
+    o, _, v, _ = axes(m)
+    R = MOON[m]["R"]
+    f = math.asin(np.clip(x / R, -1, 1))
+    root = o + R * (math.cos(f) * v + math.sin(f) * side)
+    tip = root - out * 1.0 - UP * .16
+    lamp(tip, aim, LAMP[n], wide, "work", way([root, root - out * .35 + UP * .11, root - out * .80 + UP * .04, tip - unit(aim - tip) * .08], 6))
+
+
+def beside(m, e):
+    """The second lamp of a disc, from the side at the height of the works."""
+    at, out, side = frame(m)
+    o, _, v, _ = axes(m)
+    R, f = MOON[m]["R"], math.radians(80)
+    root = o + R * (math.cos(f) * v + e * math.sin(f) * side)
+    p = root - out * .50 + UP * .12 + e * side * .12
+    aim = at({NEW: -.1, HALF: -.7, OLD: .4}[m], 0, 1.45)
+    r = unit(aim - p)
+    lamp(p, aim, SIDE[m], 70, "side", way([root, (root + p) / 2 + UP * .05 - out * .06, p - r * .08], 6))
+
+
+def works_of(m):
+    at, out, side = frame(m)
+    placed, larges = {}, []
+    turn = -MOON[m]["back"]
+    for n, (u, w, y) in GROUPS[m].items():
+        if n not in WORKS["silver"]:
+            continue
+        k = WORKS["silver"][n]
+        size = np.array(LEANS.get(n) or [k["width"], k["height"], k["depth"]])
+
+        def put(u, w, y, size, t):
+            p = at(u, w, y)
+            r = max(.052, .5 * math.hypot(size[0], size[2]) * .92 + .035)
+            saucer(p, r)
+            y0 = y - (.12 + .5 * r)
+            strap(at(u, behind(m, u, y0) - .008, y0), p - UP * .036, side)
+            if n in (2, 6, 7, 8):
+                easel(p, side, size, 0, t)
+            return p
+
+        p = put(u, w, y, size, .0028 if n in (2, 6) else .0010)
+        placed[n] = dict(y=y, turn=turn)
+        aim = p + UP * size[1] * .55
+        if n in BIG:
+            s, (u2, w2, y2) = BIG[n]
+            b = put(u2, w2, y2, size * s, .0045)
+            larges.append(dict(spot=n, scale=s, x=float(b[0]), y=float(b[1]), z=float(b[2]), turn=turn, large=True, size=[float(x) for x in size * s]))
+            aim = aim * .45 + (b + UP * size[1] * s * .5) * .55
+        over(m, u * .85, aim, n, 24 if n in BIG else 18)
+    return placed, larges
+
+
+def shine():
+    """Moonlight: a lamp for each bright part, one for the full moon, and what the full moon sends down to the fountain."""
+    for m, x, power in ((NEW, 1.35, 150), (HALF, .85, 190), (OLD, -1.20, 130)):
+        at, out, side = frame(m)
+        aim = on(m, np.array(x * .95), np.array(.12))
+        H.light("moon", "SPOT", at(x * .4, -3.0, 4.9), power, MOONLIGHT, size=.35, to=aim, wide=38 if m == HALF else 32, blend=1.0)
+    o, n, v, side = axes(FULL)
+    for e in (-1, 1):
+        H.light("moon", "SPOT", o + n * 2.6 - UP * 1.2 + side * e * 1.5, 120, MOONLIGHT, size=.35, to=o, wide=46, blend=1.0)
+    k, p, y = FOUNTAIN
+    H.light("full", "SPOT", o + n * .35 - UP * .4, 260, COOL, size=.30, to=p + UP * (y + .55), wide=34, blend=.8)
+    H.light("full", "SPOT", o + n * .60 - UP * .5 - side * .5, 200, COOL, size=.12, to=np.array([C[0], 1.15, C[2]]), wide=14, blend=.8)
+    w = WORKS["silver"][1]["height"]
+    for a, r in ((-2.6, -2.0), (-3.0, 1.3)):              # and one from low at the side of each door
+        s = pos(a, r, 3.6)
+        H.light("work", "SPOT", s, 90, COOL, size=.05, to=np.array([C[0], 1.0 + w / 2, C[2]]), wide=11, blend=.8)
+        H.light("side", "SPOT", s + UP * .1, 120, COOL, size=.05, to=p + UP * (y + .55), wide=22, blend=.8)
+
+
+def all_of():
+    placed, larges, blocked = {}, [], []
+    for m in MOON:
+        disc(m)
+    hang()
+    lace()
+    for m, e in ((NEW, -1), (HALF, -1), (OLD, 1)):
+        foot(m)
+        beside(m, e)
+        a, b = works_of(m)
+        placed.update(a)
+        larges += b
+        at, out, side = frame(m)
+        R, g = MOON[m]["R"], np.linspace(0, TAU, 24, endpoint=False)
+        ring = [at((R + .08) * math.sin(k), .42 + .78 * math.cos(k), 0) for k in g]
+        blocked.append(dict(what=f"moon {m}", floor=0, high=2.0, poly=[[round(float(p[0]), 3), round(float(p[2]), 3)] for p in ring]))
+    shine()
+    return placed, larges, blocked

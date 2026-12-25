@@ -1,91 +1,70 @@
 {
-  "room": "silver",
-  "web": true,
-  "fine": 3072,
-  "samples": 32,
-  "exposure": 0.5,
-  "bake": {
-    "samples": 24,
-    "size": 2048
+ "room": "silver",
+ "web": true,
+ "fine": 3072,
+ "samples": 40,
+ "seconds": 200,
+ "exposure": 0.6,
+ "shots": [
+  {
+   "name": "door",
+   "from": [
+    249.1,
+    11.6
+   ],
+   "az": 69.1,
+   "pitch": 8,
+   "fov": 80
   },
-  "captures": [
-    {
-      "file": "cap-1.npy",
-      "at": [
-        37.3922,
-        3.0,
-        15.8185
-      ],
-      "samples": 24,
-      "wide": 2048
-    }
-  ],
-  "shots": [
-    {
-      "name": "silver-door",
-      "from": [
-        249,
-        10.6
-      ],
-      "az": 72,
-      "pitch": 15,
-      "fov": 92,
-      "samples": 64,
-      "size": [
-        1600,
-        900
-      ]
-    },
-    {
-      "name": "silver-back",
-      "from": [
-        112.5,
-        1.5
-      ],
-      "az": 185,
-      "pitch": 18,
-      "fov": 88,
-      "samples": 64,
-      "size": [
-        1600,
-        900
-      ]
-    },
-    {
-      "name": "silver-rail",
-      "from": [
-        292.5,
-        8.2
-      ],
-      "az": 292.5,
-      "pitch": 4,
-      "fov": 70,
-      "samples": 64
-    }
-  ],
-  "trial": {
-    "shots": [
-      {
-        "name": "pellet",
-        "eye": [
-          37.6,
-          1.6,
-          20.6
-        ],
-        "to": [
-          37.6,
-          1.6,
-          20.6
-        ],
-        "at": [
-          35.2922,
-          8.55,
-          14.6185
-        ],
-        "fov": 24,
-        "frames": 16,
-        "gap": 5
-      }
-    ]
+  {
+   "name": "middle",
+   "from": [
+    254.14,
+    3.413
+   ],
+   "az": 101.3,
+   "pitch": 7.1,
+   "fov": 84
+  },
+  {
+   "name": "second",
+   "from": [
+    335.9,
+    11.6
+   ],
+   "az": 155.9,
+   "pitch": 8,
+   "fov": 80
+  },
+  {
+   "name": "new",
+   "from": [
+    221.93,
+    6.057
+   ],
+   "az": 122.0,
+   "pitch": 0.0,
+   "fov": 64
+  },
+  {
+   "name": "half",
+   "from": [
+    128.74,
+    4.02
+   ],
+   "az": 121.0,
+   "pitch": 0.0,
+   "fov": 64
+  },
+  {
+   "name": "old",
+   "from": [
+    8.09,
+    5.672
+   ],
+   "az": 87.0,
+   "pitch": 0.0,
+   "fov": 64
   }
+ ]
 }
