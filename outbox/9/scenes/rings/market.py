@@ -18,9 +18,7 @@ def vault(r):
     return np.full(np.shape(r), 4.5) if np.ndim(r) else 4.5
 
 
-TALL = .43  # metres: the brass frame over a coin shown ten times enlarged, upright behind the real ones
-STAND = {q["id"]: q for q in stands(ID)}
-ENLARGED = {f"market-{q}": v for q, v in {"east-11": .266, "east-12": .321, "east-13": .171, "west-8": .244, "west-9": .129, "west-10": .249, "west-11": .221, "west-12": .177, "west-13": .152}.items()}  # metres across
+CASES = json.loads((HERE / "market-cases.json").read_text(encoding="utf-8"))  # coins and a key on felt under a brass frame; one coin of each set stands behind them ten times enlarged
 
 
 class Market(Ring):
@@ -190,7 +188,7 @@ class Market(Ring):
                 q += [(R, R * .56 + h * i), (R * .90, R * .56 + h * i + .004)]
             q += [(0, q[-1][1] - R * .4)]
             self.add(("brass", "tin", "brass", "steel")[int(rng.integers(0, 4))], turned(q, 6, tuple(p), size=R), "goods, stacked bowls", .5)
-            u += (2 * R + rng.uniform(.020, .085)) if rng.random() < .55 else rng.uniform(.35, .60)
+            u += (2 * R + rng.uniform(.020, .085)) if rng.random() < .48 else rng.uniform(.35, .60)
 
     def hand(self, p, f, half, drop, lean=0.0, turn=0.0):
         """A small scale held by its string: beam, two pans, three threads to each."""
@@ -394,11 +392,11 @@ class Market(Ring):
             self.add("blue", slab(line, c + x - .025, c + x + .025, lo - .30, lo - .055, 0, .34, 2, ("front", "left", "right")), "niche sill", .5)
         # behind the work a cloth of one colour, hung from the crown of the niche
         dye = ("indigo", "madder")[(k // 2 + (s < 0)) % 2]
-        u = np.linspace(-w - .01, w + .01, 21)
+        u = np.linspace(-w - .01, w + .01, 17)
         y_ = np.array([lo + .02, lo + .5, hi + .35])[:, None]
         D = -.385 + .016 * np.sin(u * 27 + k)[None] * np.array([1.3, 1.0, .5])[:, None]
-        P = line.put(np.repeat(c + u[None], 3, 0), np.repeat(y_, 21, 1), D)
-        self.add(dye, smooth_grid(P, np.stack([np.repeat(u[None] * 1.1 + .96, 3, 0), np.repeat(y_, 21, 1)], -1), polar(12.0, s * rad((a0 + a1) / 2))[[0, 0, 1]] * [1, 0, 1] + [0, 1.4, 0]), "niche cloth", 1)
+        P = line.put(np.repeat(c + u[None], 3, 0), np.repeat(y_, 17, 1), D)
+        self.add(dye, smooth_grid(P, np.stack([np.repeat(u[None] * 1.1 + .96, 3, 0), np.repeat(y_, 17, 1)], -1), polar(12.0, s * rad((a0 + a1) / 2))[[0, 0, 1]] * [1, 0, 1] + [0, 1.4, 0]), "niche cloth", 1)
         p = line.put(np.array(c), hi + .16, np.array(-.12))
         self.light("niche", "POINT", p.tolist(), 11, (1, .74, .46), .03, dark=True)
         full = k in (1, 5, 11)
@@ -759,6 +757,13 @@ class Market(Ring):
                 work = NAMED.get(q["id"], {}).get("work")
                 key = work == "11e31180"
                 b, t = (.24, .045) if key else (.32, .085)
+                if q["id"] in CASES:
+                    big = any(v.get("scale", 1) > 1 for v in CASES[q["id"]])
+                    self.case(q["id"], c, m, h, .46, .40 if big else .13)
+                    f, g = np.array([math.sin(m), -math.cos(m)]), np.array([math.cos(m), math.sin(m)]) * (1 if m > 0 else -1)
+                    p = np.array([q["x"], q["z"]]) - f * 1.35 - g * 1.0
+                    self.light("works", "SPOT", [p[0], 2.75, p[1]], 330, (1, .92, .80), .05, [q["x"], h + (.16 if big else .02), q["z"]], wide=20, blend=.7)
+                    continue
                 self.add("blue", box((c[0], h, c[2]), (b, t, .17 if key else .24), m), "holders", 1)
                 h += t
                 if key:  # the key lies level on two forks
@@ -769,10 +774,27 @@ class Market(Ring):
                         for y in (-1, 1):
                             self.add("steel", swing.tube(np.array([a + [0, .146, 0], a + [0, .150, 0] + o_ * y * .013, a + [0, .166, 0] + o_ * y * .015]), .0025, 6), "holders", 1)
                     h += .152
-            self.tops[q["id"]] = {"top": h}
+            if q["id"] in CASES:  # the last booth on each side has room for one more case on its chest of drawers
+                self.case(q["id"], c, m, h, .46, .13)
+                if q["id"] == "market-east-7":  # a small block under the front rim of the seal, so that its face looks up
+                    self.add("brass", box((c[0] - math.sin(m) * .036, h + .008, c[2] + math.cos(m) * .036), (.034, .015, .010), m), "cases", 1.2)
+            else:
+                self.tops[q["id"]] = {"top": h}
             f, g = np.array([math.sin(m), -math.cos(m)]), np.array([math.cos(m), math.sin(m)]) * (1 if m > 0 else -1)
             p = np.array([q["x"], q["z"]]) - f * 1.35 - g * 1.0
             self.light("works", "SPOT", [p[0], 2.95, p[1]], 380 * self.BRIGHT.get(q["id"], 1), (1, .92, .80), .05, [q["x"], h + .12, q["z"]], wide=20, blend=.7)
+
+    def plain(self):
+        out = super().plain()
+        for q in stands(ID):
+            m = math.atan2(q["x"], -q["z"])
+            told = lambda v: {"file": v["id"], "pose": v["pose"], "shift": v["shift"], **({"scale": v["scale"]} if "scale" in v else {})}
+            if q["id"] in CASES:
+                self.tops[q["id"]]["works"] = [told(v) for v in CASES[q["id"]] if "scale" not in v]
+                self.tops[q["id"]].update({"large": told(v) for v in CASES[q["id"]] if "scale" in v})
+            for v in CASES.get(q["id"], []):
+                out.append(dict(v, x=q["x"], y=self.tops[q["id"]]["top"], z=q["z"], turn=-math.degrees(m)))
+        return out
 
     def build(self):
         for s in (1, -1):

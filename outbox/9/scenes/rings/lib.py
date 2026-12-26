@@ -368,6 +368,9 @@ class Ring:
         """Simple stand-ins of true size, by works.json: the works proposed for the stands."""
         out, f = [], HERE / f"{self.me}-works.json"
         named = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+        for k, v in named.items():  # room.json says which work stands where
+            if v.get("here") and k in self.tops:
+                self.tops[k]["work"] = v["work"]
         for q in stands(self.me):
             if named and not named.get(q["id"], {}).get("here"):  # no stand-in: a place stays empty until its work is in the archives
                 continue

@@ -161,7 +161,7 @@ class Field(Ring):
             d = np.hypot(*(w - p))
             at = p + (w - p) * min(1, (q["r"] + 1.2) / d)
             lines += [(np.array([[w, at]]), .82), (np.array([[at, p]]), .62 if q["id"] in HERE_ else .50)]
-        lines += [(np.array([[d["p"], d["q"]]], float), d["w"] / 2 + .08) for d in PLAN["doors"] if d["level"] == ID]
+        lines += [(np.array([[d["p"], d["q"]]], float), d["w"] / 2 + .16) for d in PLAN["doors"] if d["level"] == ID]
 
         from_, wide_ = np.concatenate([L[:, 0] for L, _ in lines]), np.concatenate([np.full(len(L), w) for L, w in lines])
         to_ = np.concatenate([L[:, 1] - L[:, 0] for L, _ in lines])
