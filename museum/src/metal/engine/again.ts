@@ -6,6 +6,8 @@ export interface Asking {
   /** Only these bytes of the file: from the first up to, but not with, the second. The whole file may come all the same: `from` of the answer says so. */
   only?: [from: number, to: number]
   signal?: AbortSignal
+  /** Behind everything else that is on its way. */
+  low?: boolean
   within?: number
   silent?: number
   queued?: number
@@ -29,7 +31,7 @@ async function once(url: string, o: Asking, past: boolean): Promise<{ body: Arra
   o.signal?.addEventListener('abort', off, { once: true }); bell = setTimeout(watch, silent)
   const over = new Promise<never>((_, no) => stop.signal.addEventListener('abort', () => no(ended(stop.signal)), { once: true })); over.catch(() => {})
   try {
-    const r = await Promise.race([(o.get ?? fetch)(url, { signal: stop.signal, ...(past ? { cache: 'reload' as const } : {}), ...(o.only ? { headers: { Range: `bytes=${o.only[0]}-${o.only[1] - 1}` } } : {}) }), over]); last = heard = performance.now()
+    const r = await Promise.race([(o.get ?? fetch)(url, { signal: stop.signal, ...(past ? { cache: 'reload' as const } : {}), ...(o.low ? { priority: 'low' as const } : {}), ...(o.only ? { headers: { Range: `bytes=${o.only[0]}-${o.only[1] - 1}` } } : {}) }), over]); last = heard = performance.now()
     if (!r.ok) { void r.body?.cancel().catch(() => {}); throw new Lost(url, r.status, String(r.status)) }
     const from = o.only && r.status === 206 ? o.only[0] : 0, type = r.headers.get('content-type') ?? '', packed = !!r.headers.get('content-encoding'), whole = packed ? 0 : Number(r.headers.get('content-length')) || 0
     if (!r.body) { const body = await Promise.race([r.arrayBuffer(), over]); return { body, type, from } }

@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { Ahead } from '../../src/metal/engine/ahead'
+
+const line = (most = 1e9) => {
+  const open = new Map<string, { ok: (b: ArrayBuffer) => void; no: (e: Error) => void }>(), soon: string[] = [], now: string[] = []
+  const get = (l: string[]) => (u: string) => { l.push(u); return new Promise<ArrayBuffer>((ok, no) => open.set(u, { ok, no })) }
+  const a = new Ahead(most, get(soon), get(now)), come = async (u: string, n = 8) => { open.get(u)!.ok(new ArrayBuffer(n)); await rest() }, lose = async (u: string) => { open.get(u)!.no(new Error('lost')); await rest() }
+  return { a, soon, now, come, lose }
+}
+const rest = () => new Promise((r) => setTimeout(r, 0))
+
+test('the next rooms come one file after the other, the nearest first, and are there when they are wanted', async () => {
+  const { a, soon, now, come } = line(); a.want(['a', 'b']); assert.deepEqual(soon, ['a']); await come('a'); assert.deepEqual(soon, ['a', 'b']); await come('b', 5)
+  assert.equal((await a.take('b')).byteLength, 5); assert.equal((await a.take('a')).byteLength, 8); assert.deepEqual(now, [])
+  a.want(['a']); assert.deepEqual(soon, ['a', 'b', 'a'], 'handed out once, so it is fetched again for the next time')
+})
+test('what is on its way when it is wanted is waited for, not asked for twice', async () => {
+  const { a, now, come } = line(); a.want(['a']); const p = a.take('a'); await come('a', 3); assert.equal((await p).byteLength, 3); assert.deepEqual(now, [])
+})
+test('a file lost ahead is not asked for ahead again, but at once when it is wanted', async () => {
+  const { a, soon, now, come, lose } = line(); a.want(['a', 'b']); await lose('a'); a.want(['a', 'b']); assert.deepEqual(soon, ['a', 'b']); const p = a.take('a'); assert.deepEqual(now, ['a']); await come('a'); assert.equal((await p).byteLength, 8)
+})
+test('a loss on the way of a file already wanted is made good', async () => {
+  const { a, now, come, lose } = line(); a.want(['a']); const p = a.take('a'); await lose('a'); assert.deepEqual(now, ['a']); await come('a', 2); assert.equal((await p).byteLength, 2)
+})
+test('memory has an end, and a room that is no longer next gives its own back', async () => {
+  const { a, soon, come } = line(10); a.want(['a', 'b', 'c']); await come('a', 8); await come('b', 8); assert.deepEqual(soon, ['a', 'b'], 'full')
+  a.want(['c']); assert.deepEqual(soon, ['a', 'b', 'c']); a.stop()
+})

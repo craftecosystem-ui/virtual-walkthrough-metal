@@ -2,7 +2,8 @@ import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import type { Post } from '../world/collide'
-import { bytes, json, Lost, parsed } from './again'
+import { bytes, json, Lost } from './again'
+import { Ahead, spares } from './ahead'
 import * as P from '../world/plan'
 import { TUBE, type Seen } from '../world/sight'
 import type { Crowd } from '../world/crowd'
@@ -79,6 +80,9 @@ const discIn = (l: Lighting, i: PackedRoom) => { if (i.disc) { l.uDisc = { value
 const INNER = [TUBE, ...P.LAYOUT.rooms.map((r) => r.id).filter((id) => id === 'round' || id.startsWith('mouth-'))]
 const HOLD: Record<Tier, number> = { low: 520, medium: 900, high: 1500 }, MB = 1048576, SUNK = 1.38, LEAVES_WAIT = 1.2, DRUM = 1, NOWHERE = new THREE.Vector3(), GONG = 'gong'
 
+/** Megabytes of shapes of the next rooms that may wait in memory. */
+const AHEAD: Record<Tier, number> = { low: 40, medium: 100, high: 200 }
+
 export class House {
   readonly root = new THREE.Group()
   readonly suites: Suite[] = []
@@ -98,8 +102,10 @@ export class House {
   private storeys: { y: number; s: Suite; p: Place }[] = []
   private dead = false
   private leave = new AbortController()
+  private readonly next: Ahead
+  private calls = 0
   private count = 0
-  constructor(private e: Engine) { this.root.name = 'house'; e.scene.add(this.root); this.pictures = new Pictures(e.gl, SHARP[e.tier]); this.flames = new Flames(e.u, this.tall); this.embers = new Embers(e.u) }
+  constructor(private e: Engine) { this.root.name = 'house'; e.scene.add(this.root); this.next = new Ahead(AHEAD[e.tier] * MB, (u) => bytes(u, { signal: this.leave.signal, low: true }), (u) => bytes(u, { signal: this.leave.signal })); this.pictures = new Pictures(e.gl, SHARP[e.tier]); this.flames = new Flames(e.u, this.tall); this.embers = new Embers(e.u) }
 
   async open() {
     try { [this.index] = await Promise.all([json<Index>('/rooms/index.json', { signal: this.leave.signal }), this.pictures.ready]) } catch (x) { console.warn('[metal] no list of rooms', x) }
@@ -220,7 +226,7 @@ export class House {
       const m = new THREE.Mesh(g, roomMaterial(this.given(p), this.lit(s, p, q.skin), s.light?.held ?? { value: this.pictures.blank.light }, cover, s.light?.mask ?? { value: this.pictures.whole })); m.name = 'hall behind the door'; m.userData.beyond = true; m.renderOrder = 2; p.steps.push(m); p.root.add(m); m.updateMatrixWorld(true)
     }
   }
-  private async shape(url: string) { const { scene } = await parsed(this.loader, url, { signal: this.leave.signal }); scene.updateMatrixWorld(true); return scene }
+  private async shape(url: string) { const { scene } = await this.loader.parseAsync(await this.next.take(url), url.slice(0, url.lastIndexOf('/') + 1)); scene.updateMatrixWorld(true); return scene }
   /** The engine's values with the exposure of the room a part belongs to. */
   private given(p: Place): Uniforms { return { ...this.e.u, uExpo: this.e.lights.expo([...p.zones][0], this.e.u.uExpo) } }
   /** The outer skin of a bell is a mesh of its own, lit and mirrored by the open air. */
@@ -387,9 +393,11 @@ export class House {
   }
   private rank(s: Suite, p: Place, sees: readonly P.ZoneId[], sight: Seen | null, here: P.ZoneId) { const near = p.zones.has(here); return (near && (!sight || this.seen(s, p, sees, sight)) ? -100 : this.seen(s, p, sees, sight) ? 0 : near || [...p.zones].some((z) => P.SEES[here].includes(z)) ? 300 : 1000) + this.away(s, p) }
   stream(sees: readonly P.ZoneId[], sight: Seen | null = null) {
-    const now = performance.now(), here = get().zone; this.pictures.stream(this.e.post.fade <= 0 ? 10 : 6); if (this.count) return
+    const now = performance.now(), here = get().zone; this.pictures.stream(this.e.post.fade <= 0 ? 10 : 6); if (this.count && (this.calls++ % 30 || spares())) return
     const most = HOLD[this.e.tier] * MB, held = this.held, ahead = (s: Suite) => s.places.every((p) => !p.zones.has(here) && !this.seen(s, p, sees, sight))
-    const next = standFirst(this.suites.filter((s) => s.state === 'away' && now - s.lost > 15000 && mayFetch(s.freed, ahead(s), held, most)).map((s) => ({ s, k: Math.min(...s.places.map((p) => this.rank(s, p, sees, sight, here))) })).filter((x) => x.k < 1030).sort((a, b) => a.k - b.k), this.awaited); if (next) { void this.bring(next.s); return }
+    const due = this.suites.filter((s) => s.state === 'away' && now - s.lost > 15000 && mayFetch(s.freed, ahead(s), held, most)).map((s) => ({ s, k: Math.min(...s.places.map((p) => this.rank(s, p, sees, sight, here))) })).filter((x) => x.k < 1030).sort((a, b) => a.k - b.k), next = standFirst(due, this.awaited)
+    if (this.count) { this.next.want((next ? [next, ...due.filter((x) => x !== next)] : due).flatMap(({ s }) => [...listsOf(s.info).map((l) => l.file), ...(s.info.crowd ? [s.info.crowd.file] : [])])); return } if (next) { void this.bring(next.s); return }
+    this.next.want([])
     if (held < most) return
     const old = this.suites.filter((s) => s.state === 'here' && now - s.seen > 25000 && s.places.every((p) => this.away(s, p) > 34)).sort((a, b) => a.seen - b.seen)[0]; if (old) { for (const p of old.places) this.stands(old, p, false); this.clear(old); old.freed = held - this.held } else this.pictures.trim(Math.max(most / 2, most - this.solid))
   }
@@ -421,7 +429,7 @@ export class House {
   bare(sees: readonly P.ZoneId[], sight: Seen | null = null) { const now = performance.now(); return this.suites.some((s) => s.state !== 'here' && now - s.lost > 15000 && s.places.some((p) => this.seen(s, p, sees, sight))) }
   get sky() { for (const s of this.suites) if (s.sky && s.state === 'here' && s.sky.top < 90) return s.sky.held.value; return null }
   get idle() { return !this.count && this.pictures.idle && !this.pictures.list.some((p) => p.want < 90 && p.lacks && !p.failed) }
-  dispose() { this.dead = true; this.leave.abort(); for (const s of this.suites) this.clear(s); this.root.removeFromParent(); this.pictures.dispose(); this.flames.dispose(); this.embers.dispose(); for (const t of Object.values(this.cubes)) t.dispose() }
+  dispose() { this.dead = true; this.leave.abort(); this.next.stop(); for (const s of this.suites) this.clear(s); this.root.removeFromParent(); this.pictures.dispose(); this.flames.dispose(); this.embers.dispose(); for (const t of Object.values(this.cubes)) t.dispose() }
 }
 const named = (o: THREE.Object3D | null) => (o ? ((o.userData as { name?: string }).name ?? o.name) : '')
 const rest = () => new Promise((r) => setTimeout(r, 0))
