@@ -4,6 +4,7 @@
   "lamp": { "pair": ["cap-1.npy", "cap-3.npy"] },
   "body": { "pair": ["cap-1.npy", "cap-5.npy"] },
   "sky": { "pair": ["cap-1.npy", "cap-4.npy"] },
+  "fire": { "pair": ["cap-3.npy", "cap-7.npy"] },
   "house": { "pair": ["cap-4.npy", "cap-7.npy"] },
   "voice": { "pair": ["cap-2.npy", "cap-5.npy"] },
   "copper": {
