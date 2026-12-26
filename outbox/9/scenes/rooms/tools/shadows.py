@@ -4,6 +4,8 @@ python shadows.py <room>            for every skin named in job.json under "shad
 python shadows.py <room> <skin>...  for these skins
 python shadows.py test              proves itself
 
+A small lamp whose shadow is the point of the place may not be among the four strongest: "shadowLamps": {"dishin": ["dance"]} in job.json takes the lamps of that name first.
+
 A gleam in the museum does not know what stands before its lamp. For each named skin the up to four lamps of `beams` that light it most are chosen here, and for every point of
 the skin the share of the lamp's face is measured that can be seen from there (0 none, 1 all). `room.json` then says, at the skin:
   "shadow": {"file": "shadow-<skin>.npy", "box": [u0, v0, u1, v1], "beams": [7, 12, 3, 40]}
@@ -163,8 +165,8 @@ def clip(q, near=.004):
     return np.concatenate([v for v in out if len(v)]) if any(map(len, out)) else np.zeros((0, 3, 3))
 
 
-def strongest(beams, lights, P, N):
-    """The lamps whose light falls most on the skin, with nothing in the way; some give no gleam."""
+def strongest(beams, lights, P, N, must=()):
+    """The lamps whose light falls most on the skin, with nothing in the way; some give no gleam. Those of a name in `must` come before all others."""
     e = []
     for b, q in zip(beams, lights):
         if b.get("gleam") is False:
@@ -173,7 +175,8 @@ def strongest(beams, lights, P, N):
         v, d, _ = sent(q, P)
         e.append(float((v * np.clip((d * N).sum(1), 0, None)).mean() * np.dot(q["colour"], LUMA)))
     e = np.array(e)
-    return [(int(i), float(e[i] / e.sum())) for i in np.argsort(-e)[:MOST] if e[i] > LEAST * e.sum()]
+    first = np.array([q.get("name") in must for q in lights]) & (e > 0)
+    return [(int(i), float(e[i] / e.sum())) for i in np.lexsort((-e, ~first))[:MOST] if first[i] or e[i] > LEAST * e.sum()]
 
 
 def measure(lights, p, n, got, blocks, samples=SAMPLES, fine=900):
@@ -238,7 +241,7 @@ def main(me, named):
         P, N, L, I = (z[f"{s}/{k}"] for k in "PNLI")
         I = I.reshape(-1, 3).astype(np.int64)
         box, q, n, got = lay(P.astype(np.float64), N, L.astype(np.float64), I)
-        best = strongest(room["beams"], lights, *points(P, N, I, 4000, np.random.default_rng(1)))
+        best = strongest(room["beams"], lights, *points(P, N, I, 4000, np.random.default_rng(1)), job.get("shadowLamps", {}).get(s, ()))
         if not best:
             print("shadows.py:", s, "is lit by no lamp of `beams`")
             continue
@@ -272,6 +275,9 @@ def test():
         s, q = m[-1][100, got[100], 0], p[100, got[100], 0]
         assert (s[np.abs(q) < .4 - soft * 1.1 - .02] == 0).all() and (s[(np.abs(q) > .4 + soft * 1.1 + .02)] == 1).all(), (size, s)
         assert soft == 0 or .3 < np.interp(.4, q[q > 0], s[q > 0]) < .7, s
+    many = [dict(lamp, name="weak" if i == 5 else "strong", at=[0, 1.0, 0], power=.01 if i == 5 else 10 + i, blend=0) for i in range(6)]
+    picked = [strongest([{}] * 6, many, P, N, must)[0][0] for must in ((), ("weak",))]
+    assert picked == [4, 5], f"the lamp that was asked for is not taken: {picked}"
     print("shadows.py: place, size and soft edge of a shadow are right")
 
 
