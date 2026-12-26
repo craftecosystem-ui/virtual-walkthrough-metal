@@ -12,7 +12,7 @@ WALL_AT = 12.24                                                     # the low wa
 FOOT = 12.30
 RIM = 67.2                                                          # here the great bell's shoulder ends
 AZ = {b["id"]: b["az"] for b in PLAN["bells"]}
-LINE = np.array([(12.30, .02), (12.75, 1.5), (14.3, 3.3), (17.3, 5.0), (20.9, 6.6), (24.2, 8.6), (26.2, 10.9), (27.7, 13.2), (29.5, 14.5)])    # climbs in the eye of a visitor up to the tip, which turns outward
+LINE = np.array([(12.30, .02), (12.46, 1.6), (12.88, 3.42), (14.4, 4.7), (17.4, 6.0), (21.0, 7.5), (24.2, 9.4), (26.2, 11.6), (27.7, 13.8), (29.5, 15.0)])    # steep at the foot, clear of the landings' roofs; then it climbs in the eye of a visitor up to the tip, which turns outward
 WIDE = np.array([(0, 2.45), (.12, 3.25), (.28, 4.35), (.42, 4.70), (.58, 4.25), (.74, 2.95), (.88, 1.30), (.96, .38), (1, .015)])
 # length, height, turn of the tip in degrees, belly, breadth, curl of the tip: no two alike
 OWN = dict(
@@ -36,8 +36,8 @@ class Leaf:
         long, high, turn, belly, broad, curl = OWN[me]
         k = LINE.copy()
         k[:, 0] = FOOT + (k[:, 0] - FOOT) * long
-        k[1:, 1] *= high
-        k[6:, 1] = k[5, 1] + (k[6:, 1] - k[5, 1]) * curl
+        k[3:, 1] = k[2, 1] + (k[3:, 1] - k[2, 1]) * high
+        k[7:, 1] = k[6, 1] + (k[7:, 1] - k[6, 1]) * curl
         g = np.r_[0, np.cumsum(np.hypot(*np.diff(k, axis=0).T))]
         self.long = g[-1]
         t = np.linspace(0, 1, rows)
