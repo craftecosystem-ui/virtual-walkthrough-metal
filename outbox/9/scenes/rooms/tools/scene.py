@@ -172,9 +172,9 @@ class Nodes:
         self.put(n.inputs["Roughness"], rough)
         self.put(n.inputs["Normal"], normal)
         n.inputs["IOR"].default_value = ior
-        n.inputs["Specular IOR Level"].default_value = spec
+        self.put(n.inputs["Specular IOR Level"], spec)
         if tint is not None:
-            n.inputs["Specular Tint"].default_value = (*tint, 1)
+            self.put(n.inputs["Specular Tint"], tint)
         if alpha is not None:
             self.put(n.inputs["Alpha"], alpha)
         if emit is not None:
@@ -376,7 +376,15 @@ def work(w):
             n.link(z.outputs[0], m.inputs["Color"])
             normal = m.outputs[0]
         s = q.get("shine")                                # a file may state how strongly, and in which colour, it shines where it is not metal
-        shine = dict(spec=.5 * .04 / .0337 * s["strength"], tint=s["colour"]) if s else {}
+        shine = {}
+        if s:
+            top = max(*s["colour"], 1e-6)                 # may lie far above 1: that part goes into the level, the tint stays a colour
+            tint, much = tuple(v / top for v in s["colour"]), .5 * .04 / .0337 * s["strength"] * top
+            if s.get("tint"):                             # its picture: the silver of a bidri box shines, the black beside it does not
+                tint = n.vec("MULTIPLY", n.tex(d / s["tint"], uv, False).outputs[0], tint)
+            if s.get("by"):                               # the strength belongs to the level: a tint alone leaves the shine at a flat angle
+                much = n.mul(n.split(n.tex(d / s["by"], uv).outputs[0])[0], much)
+            shine = dict(spec=much, tint=n.mix(metal, tint, (1, 1, 1)))    # on metal Blender's tint would colour the edge, which the file does not say
         n.bsdf(c, metal, rough, normal, alpha=q["base"][3] if q["alpha"] == "BLEND" else None, **shine)
         M = np.array(w.get("pose", np.eye(3)), float)
         if M.shape != (3, 3) or np.abs(M @ M.T - np.eye(3)).max() > 1e-3 or np.linalg.det(M) < 0:
@@ -758,6 +766,39 @@ def corners(b):
     return a.reshape(-1, 3).astype(float)
 
 
+FILES = {}
+
+
+def of_file(b, face, p):
+    """The colour, linear, that the work's own file has at a point of its surface."""
+    if b.name not in FILES:
+        _, i = b.name.removeprefix("work-").rsplit("-", 1)
+        d = BELLS / "works" / b.name.removeprefix("work-").rsplit("-", 1)[0]
+        q = json.loads((d / "info.json").read_text())[int(i)]
+        a = None
+        if q["colour"]:
+            k = bpy.data.images.load(str(d / q["colour"]), check_existing=False)
+            k.scale(min(1024, k.size[0]), min(1024, k.size[1]))
+            a = np.empty(k.size[0] * k.size[1] * 4, np.float32)
+            k.pixels.foreach_get(a)
+            a = a.reshape(k.size[1], k.size[0], 4)[..., :3]
+            a = np.where(a <= .04045, a / 12.92, ((a + .055) / 1.055) ** 2.4)
+            bpy.data.images.remove(k)
+        FILES[b.name] = a, np.array(q["base"][:3], float)
+    a, base = FILES[b.name]
+    if a is None:
+        return base
+    f = b.data.polygons[face]
+    x, y, z = (np.array(b.data.vertices[v].co) for v in f.vertices)
+    u, v, t = y - x, z - x, np.array(p) - x
+    n = np.cross(u, v)
+    n2 = max(n @ n, 1e-30)
+    s, r = np.cross(t, v) @ n / n2, np.cross(u, t) @ n / n2
+    uv = b.data.uv_layers["UVMap"].data
+    g = sum(w * np.array(uv[l].uv) for w, l in zip((1 - s - r, s, r), f.loop_indices)) % 1
+    return a[min(int(g[1] * len(a)), len(a) - 1), min(int(g[0] * a.shape[1]), a.shape[1] - 1)]
+
+
 def masks(o, name, kind):
     """Which points of the picture show which work, and what stands before the others. For look.py."""
     w, h = S.render.resolution_x, S.render.resolution_y
@@ -784,15 +825,15 @@ def masks(o, name, kind):
         if x0 >= x1 or y0 >= y1:
             continue
         k = max(1, math.ceil(math.sqrt((x1 - x0) * (y1 - y0) / 12000)))
-        would, seen, front = 0, 0, {}
+        would, seen, front, own_colour = 0, 0, {}, []
         for j in range(y0 + k // 2, y1, k):
             for i in range(x0 + k // 2, x1, k):
                 d = turn @ np.array([((i + .5) / w - .5 + shift[0]) * 2 * half, (.5 - (j + .5) / h + shift[1] * w / h) * 2 * half * h / w, -1.0])
                 d = Vector(d / np.linalg.norm(d))
-                own = [(p - Vector(eye)).length for b in mine for hit, p, _, _ in [b.ray_cast(Vector(eye), d)] if hit]
+                own = [((p - Vector(eye)).length, b.name, face, p) for b in mine for hit, p, _, face in [b.ray_cast(Vector(eye), d)] if hit]
                 if not own:
                     continue
-                would, own, at, stop = would + 1, min(own), .02, None
+                would, (own, whose, face, where), at, stop = would + 1, min(own, key=lambda v: v[0]), .02, None
                 while True:
                     hit, p, _, _, b, _ = S.ray_cast(deps, Vector(eye) + d * at, d, distance=max(own - at - .002, 1e-4))
                     if not hit:
@@ -807,11 +848,13 @@ def masks(o, name, kind):
                     front[stop] = front.get(stop, 0) + 1
                 else:
                     seen += 1
+                    if seen % 4 == 1 and (BELLS / "works" / q["id"] / "info.json").exists():
+                        own_colour.append(of_file(bpy.data.objects[whose], face, where))
                     a, b = slice(max(y0, j - k // 2), min(y1, j - k // 2 + k)), slice(max(x0, i - k // 2), min(x1, i - k // 2 + k))
                     closer = far[a, b] > own
                     ids[a, b][closer], far[a, b][closer] = n, own
         if would:
-            said.append(dict(n=n, id=(f"{ME}-{q['spot']} {q['id']}" if "spot" in q else q["id"]) + (f" x{q['scale']:g}" if q.get("scale", 1) > 1 else ""), stand=q.get("spot", q["id"]), seen=round(seen / would, 3), front=max(front, key=front.get).removeprefix("web-") if front else None))
+            said.append(dict(n=n, id=(f"{ME}-{q['spot']} {q['id']}" if "spot" in q else q["id"]) + (f" x{q['scale']:g}" if q.get("scale", 1) > 1 else ""), stand=q.get("spot", q["id"]), seen=round(seen / would, 3), file=np.mean(own_colour, 0).round(4).tolist() if own_colour else None, front=max(front, key=front.get).removeprefix("web-") if front else None))
     png(OUT / f"{name}.works.png", ids)
     (OUT / f"{name}.works.json").write_text(json.dumps(dict(kind=kind, works=said), indent=1), encoding="utf-8")
 
