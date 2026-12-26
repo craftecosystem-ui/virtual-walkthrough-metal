@@ -25,22 +25,22 @@
  },
  "totals": {
   "far": {
-   "works": 124,
-   "triangles": 613426,
-   "bytes": 28064536,
-   "pictureMemoryMB": 370.2
+   "works": 127,
+   "triangles": 413480,
+   "bytes": 25433528,
+   "pictureMemoryMB": 378.9
   },
   "near": {
-   "works": 124,
-   "triangles": 5512867,
-   "bytes": 281915548,
-   "pictureMemoryMB": 5888.3
+   "works": 127,
+   "triangles": 5705059,
+   "bytes": 287714244,
+   "pictureMemoryMB": 6037.6
   },
   "full": {
-   "works": 124,
-   "triangles": 34336087,
-   "bytes": 1023845272,
-   "pictureMemoryMB": 21513.6
+   "works": 127,
+   "triangles": 34673927,
+   "bytes": 1036687336,
+   "pictureMemoryMB": 21895.3
   }
  },
  "works": [
@@ -82,8 +82,8 @@
    "files": {
     "far": {
      "file": "web/pieces/55a10e60.far.glb",
-     "triangles": 13931,
-     "bytes": 492248,
+     "triangles": 9954,
+     "bytes": 421124,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -96,7 +96,7 @@
        "512x512"
       ]
      },
-     "movedMm": 1.62
+     "movedMm": null
     },
     "near": {
      "file": "web/pieces/55a10e60.glb",
@@ -180,8 +180,8 @@
    "files": {
     "far": {
      "file": "web/pieces/eed91621.far.glb",
-     "triangles": 10188,
-     "bytes": 244548,
+     "triangles": 5128,
+     "bytes": 213856,
      "pictureMemoryMB": 2.7,
      "pictures": {
       "colour": [
@@ -196,7 +196,7 @@
     "near": {
      "file": "web/pieces/eed91621.glb",
      "triangles": 61538,
-     "bytes": 2776344,
+     "bytes": 2776364,
      "pictureMemoryMB": 42.7,
      "pictures": {
       "colour": [
@@ -211,7 +211,7 @@
     "full": {
      "file": "web/pieces/eed91621.full.glb",
      "triangles": 421781,
-     "bytes": 8344564,
+     "bytes": 8344588,
      "pictureMemoryMB": 85.3,
      "pictures": {
       "colour": [
@@ -282,8 +282,8 @@
    "files": {
     "far": {
      "file": "web/pieces/88b3bd9c.far.glb",
-     "triangles": 16558,
-     "bytes": 273096,
+     "triangles": 3000,
+     "bytes": 145408,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -296,7 +296,7 @@
        "512x512"
       ]
      },
-     "movedMm": 1.97
+     "movedMm": null
     },
     "near": {
      "file": "web/pieces/88b3bd9c.glb",
@@ -382,7 +382,7 @@
     "far": {
      "file": "web/pieces/396bb981.far.glb",
      "triangles": 2400,
-     "bytes": 130412,
+     "bytes": 145728,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -400,7 +400,7 @@
     "near": {
      "file": "web/pieces/396bb981.glb",
      "triangles": 34000,
-     "bytes": 1416620,
+     "bytes": 1665752,
      "pictureMemoryMB": 48,
      "pictures": {
       "colour": [
@@ -418,7 +418,7 @@
     "full": {
      "file": "web/pieces/396bb981.full.glb",
      "triangles": 64156,
-     "bytes": 7846216,
+     "bytes": 8551020,
      "pictureMemoryMB": 106.7,
      "pictures": {
       "colour": [
@@ -478,7 +478,7 @@
     "far": {
      "file": "web/pieces/46a7d32c.far.glb",
      "triangles": 2400,
-     "bytes": 79960,
+     "bytes": 83288,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -496,7 +496,7 @@
     "near": {
      "file": "web/pieces/46a7d32c.glb",
      "triangles": 34000,
-     "bytes": 658268,
+     "bytes": 725824,
      "pictureMemoryMB": 48,
      "pictures": {
       "colour": [
@@ -517,7 +517,7 @@
     "full": {
      "file": "web/pieces/46a7d32c.full.glb",
      "triangles": 97792,
-     "bytes": 1523108,
+     "bytes": 1707896,
      "pictureMemoryMB": 106.7,
      "pictures": {
       "colour": [
@@ -578,8 +578,8 @@
    "files": {
     "far": {
      "file": "web/pieces/defb702e.far.glb",
-     "triangles": 5000,
-     "bytes": 151708,
+     "triangles": 3000,
+     "bytes": 129936,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -684,8 +684,8 @@
    "files": {
     "far": {
      "file": "web/pieces/75eaa126.far.glb",
-     "triangles": 14000,
-     "bytes": 270656,
+     "triangles": 3000,
+     "bytes": 144268,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -788,7 +788,7 @@
     "far": {
      "file": "web/pieces/4393d15c.far.glb",
      "triangles": 2400,
-     "bytes": 146544,
+     "bytes": 149048,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -806,7 +806,7 @@
     "near": {
      "file": "web/pieces/4393d15c.glb",
      "triangles": 34000,
-     "bytes": 1171228,
+     "bytes": 1204988,
      "pictureMemoryMB": 48,
      "pictures": {
       "colour": [
@@ -824,7 +824,7 @@
     "full": {
      "file": "web/pieces/4393d15c.full.glb",
      "triangles": 59072,
-     "bytes": 2908764,
+     "bytes": 2997116,
      "pictureMemoryMB": 177.7,
      "pictures": {
       "colour": [
@@ -846,6 +846,303 @@
     "estimated": "metalness and roughness are our estimate from the photograph; the photograph made 5 times as bright",
     "normals": "the source's own",
     "notes": []
+   }
+  },
+  {
+   "id": "dcd2f3f5",
+   "model": "dcd2f3f53bab48899cb0aaefefc9d9d5",
+   "title": "Vodka distillation set: the copper cauldron (kazan) with its lid and pipe",
+   "titleAsGiven": null,
+   "room": "copper",
+   "spot": 10,
+   "where": "around",
+   "height": 0.584082,
+   "width": 0.332585,
+   "depth": 0.391337,
+   "sizeAsStated": "height 34 cm (kazan), diameter 30 cm (kazan), height 34 cm (heat exchanger), diameter 31 cm (heat exchanger)",
+   "sizeFrom": "scaled by one factor to the height and the diameter of the kazan, taken as the vessel without its lid; both agree within 2 %",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself on the middle of its base, which is slightly rounded: it touches within about 6 cm of the middle of the vessel, the outer edge is about 1 cm higher all round; on the fire it may sink in by that much",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Museum of Tarnów Land",
+   "number": "MT-E/3446",
+   "link": "https://sketchfab.com/3d-models/dcd2f3f53bab48899cb0aaefefc9d9d5",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1443",
+   "date": "1997",
+   "place": "Kraków, Poland; the maker came from Blaj, Romania",
+   "material": "Copper sheet",
+   "unknown": null,
+   "note": "The box is that of the vessel with lid and pipe. The set has a second vessel, a bucket of galvanised steel with a copper coil; it is a model of its own (09656f2c) and is not in this archive.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/dcd2f3f5.far.glb",
+     "triangles": 5000,
+     "bytes": 158936,
+     "movedMm": null,
+     "pictures": {
+      "colour": [
+       "512x512"
+      ],
+      "shade, roughness, metalness": [
+       "256x256"
+      ],
+      "relief": [
+       "512x512"
+      ]
+     },
+     "pictureMemoryMB": 3
+    },
+    "near": {
+     "file": "web/pieces/dcd2f3f5.glb",
+     "triangles": 90000,
+     "bytes": 2115392,
+     "movedMm": null,
+     "pictures": {
+      "colour": [
+       "2048x2048"
+      ],
+      "shade, roughness, metalness": [
+       "1024x1024"
+      ],
+      "relief": [
+       "2048x2048"
+      ]
+     },
+     "pictureMemoryMB": 48
+    },
+    "full": {
+     "file": "web/pieces/dcd2f3f5.full.glb",
+     "triangles": 235648,
+     "bytes": 4541944,
+     "movedMm": null,
+     "pictures": {
+      "colour": [
+       "4096x4096"
+      ],
+      "shade, roughness, metalness": [
+       "1640x1640"
+      ],
+      "relief": [
+       "2048x2048"
+      ]
+     },
+     "pictureMemoryMB": 120.3
+    }
+   },
+   "made": {
+    "notes": [
+     "files from copper-4.zip in the release metal-works-2"
+    ]
+   }
+  },
+  {
+   "id": "42514874",
+   "model": "4251487410334d168c7e1f6d8113c703",
+   "title": "Snuff Bottle with European Figures",
+   "titleAsGiven": null,
+   "room": "copper",
+   "spot": 11,
+   "where": "around",
+   "height": 0.073999,
+   "width": 0.057377,
+   "depth": 0.023462,
+   "sizeAsStated": "Overall: 7.4 cm (2 15/16 in.)",
+   "sizeFrom": "scaled by one factor to the one number of the page, taken as the height with the stopper",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself on its foot, which is small: hold it lightly",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Cleveland Museum of Art",
+   "holder": "Cleveland Museum of Art",
+   "number": "1991.126",
+   "link": "https://sketchfab.com/3d-models/4251487410334d168c7e1f6d8113c703",
+   "record": "https://clevelandart.org/art/1991.126",
+   "date": "1736–95",
+   "place": "China, Qing dynasty, Qianlong mark and reign",
+   "material": "Painted enamel on copper",
+   "unknown": null,
+   "note": "The file came 7.03 cm high.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/42514874.far.glb",
+     "triangles": 3000,
+     "bytes": 143256,
+     "movedMm": null,
+     "pictures": {
+      "colour": [
+       "512x512"
+      ],
+      "shade, roughness, metalness": [
+       "256x256"
+      ],
+      "relief": [
+       "512x512"
+      ]
+     },
+     "pictureMemoryMB": 3
+    },
+    "near": {
+     "file": "web/pieces/42514874.glb",
+     "triangles": 14510,
+     "bytes": 1026900,
+     "movedMm": null,
+     "pictures": {
+      "colour": [
+       "2048x2048"
+      ],
+      "shade, roughness, metalness": [
+       "1024x1024"
+      ],
+      "relief": [
+       "2048x2048"
+      ]
+     },
+     "pictureMemoryMB": 48
+    },
+    "full": {
+     "file": "web/pieces/42514874.full.glb",
+     "triangles": 14510,
+     "bytes": 1114680,
+     "movedMm": null,
+     "pictures": {
+      "colour": [
+       "2048x2048"
+      ],
+      "shade, roughness, metalness": [
+       "1024x1024"
+      ],
+      "relief": [
+       "2048x2048"
+      ]
+     },
+     "pictureMemoryMB": 48
+    }
+   },
+   "made": {
+    "notes": [
+     "files from copper-4.zip in the release metal-works-2"
+    ]
+   }
+  },
+  {
+   "id": "a780de1f",
+   "model": "a780de1f71074d618d5006f7ca5537d1",
+   "title": "Folding mirror with two medallions of Nero",
+   "titleAsGiven": null,
+   "room": "copper",
+   "spot": 12,
+   "where": "around",
+   "height": 0.072168,
+   "width": 0.147309,
+   "depth": 0.010736,
+   "sizeAsStated": "D. monnaie 36 mm, D. miroir 72 mm",
+   "sizeFrom": "scaled by one factor to the stated diameter of the mirror, 72 mm; by our measurement the halves are 71.8 and 72.1 mm high",
+   "sacred": false,
+   "weapon": false,
+   "rest": "needs a holder: two discs on their rims",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Musée Saint-Raymond",
+   "holder": "Musée Saint-Raymond",
+   "number": "29291",
+   "link": "https://sketchfab.com/3d-models/a780de1f71074d618d5006f7ca5537d1",
+   "record": null,
+   "date": "1st century",
+   "place": "Found at Naix, near Toul, France",
+   "material": "Bronze",
+   "unknown": null,
+   "note": "Two halves of one folding mirror, side by side. Found in a man's grave at Naix, near Toul in France. The page states bronze.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/a780de1f.far.glb",
+     "triangles": 3000,
+     "bytes": 186280,
+     "movedMm": null,
+     "pictures": {
+      "colour": [
+       "512x512"
+      ],
+      "shade, roughness, metalness": [
+       "256x256"
+      ],
+      "relief": [
+       "512x512"
+      ]
+     },
+     "pictureMemoryMB": 3
+    },
+    "near": {
+     "file": "web/pieces/a780de1f.glb",
+     "triangles": 87682,
+     "bytes": 2226112,
+     "movedMm": null,
+     "pictures": {
+      "colour": [
+       "1444x1444",
+       "1452x1452"
+      ],
+      "shade, roughness, metalness": [
+       "724x724",
+       "728x728"
+      ],
+      "relief": [
+       "1444x1444",
+       "1452x1452"
+      ]
+     },
+     "pictureMemoryMB": 48
+    },
+    "full": {
+     "file": "web/pieces/a780de1f.full.glb",
+     "triangles": 87682,
+     "bytes": 6035788,
+     "movedMm": null,
+     "pictures": {
+      "colour": [
+       "2892x2892",
+       "2900x2900"
+      ],
+      "shade, roughness, metalness": [
+       "1448x1448",
+       "1452x1452"
+      ],
+      "relief": [
+       "2892x2892",
+       "2900x2900"
+      ]
+     },
+     "pictureMemoryMB": 192
+    }
+   },
+   "made": {
+    "notes": [
+     "files from copper-6.zip in the release metal-works-2"
+    ]
    }
   },
   {
@@ -1825,8 +2122,8 @@
    "files": {
     "far": {
      "file": "web/pieces/e78b31c8.far.glb",
-     "triangles": 16029,
-     "bytes": 383324,
+     "triangles": 4997,
+     "bytes": 233788,
      "pictureMemoryMB": 2.7,
      "pictures": {
       "colour": [
@@ -2131,8 +2428,8 @@
    "files": {
     "far": {
      "file": "web/pieces/530bd21e.far.glb",
-     "triangles": 9590,
-     "bytes": 272272,
+     "triangles": 3000,
+     "bytes": 206068,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -2145,7 +2442,7 @@
        "512x512"
       ]
      },
-     "movedMm": 0.63
+     "movedMm": null
     },
     "near": {
      "file": "web/pieces/530bd21e.glb",
@@ -2326,8 +2623,8 @@
    "files": {
     "far": {
      "file": "web/pieces/f9f8bec9.far.glb",
-     "triangles": 29978,
-     "bytes": 625640,
+     "triangles": 4998,
+     "bytes": 354300,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -2436,8 +2733,8 @@
    "files": {
     "far": {
      "file": "web/pieces/si-c7c58.far.glb",
-     "triangles": 9528,
-     "bytes": 424544,
+     "triangles": 7965,
+     "bytes": 403772,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -2450,7 +2747,7 @@
        "512x512"
       ]
      },
-     "movedMm": 2.2
+     "movedMm": null
     },
     "near": {
      "file": "web/pieces/si-c7c58.glb",
@@ -2544,8 +2841,8 @@
    "files": {
     "far": {
      "file": "web/pieces/fd59ac58.far.glb",
-     "triangles": 6000,
-     "bytes": 235352,
+     "triangles": 3000,
+     "bytes": 196876,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -2558,7 +2855,7 @@
        "512x512"
       ]
      },
-     "movedMm": 0.6
+     "movedMm": null
     },
     "near": {
      "file": "web/pieces/fd59ac58.glb",
@@ -2658,11 +2955,14 @@
     "far": {
      "file": "web/pieces/36abcaca.far.glb",
      "triangles": 2398,
-     "bytes": 117580,
-     "pictureMemoryMB": 2.7,
+     "bytes": 127628,
+     "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
        "512x512"
+      ],
+      "shade, roughness, metalness": [
+       "256x256"
       ],
       "relief": [
        "512x512"
@@ -2673,11 +2973,14 @@
     "near": {
      "file": "web/pieces/36abcaca.glb",
      "triangles": 89796,
-     "bytes": 2607376,
-     "pictureMemoryMB": 42.7,
+     "bytes": 2822072,
+     "pictureMemoryMB": 48,
      "pictures": {
       "colour": [
        "2048x2048"
+      ],
+      "shade, roughness, metalness": [
+       "1024x1024"
       ],
       "relief": [
        "2048x2048"
@@ -2688,11 +2991,14 @@
     "full": {
      "file": "web/pieces/36abcaca.full.glb",
      "triangles": 499516,
-     "bytes": 7585276,
-     "pictureMemoryMB": 85.3,
+     "bytes": 8415388,
+     "pictureMemoryMB": 106.7,
      "pictures": {
       "colour": [
        "4096x4096"
+      ],
+      "shade, roughness, metalness": [
+       "2048x2048"
       ]
      },
      "movedMm": null
@@ -2751,8 +3057,8 @@
    "files": {
     "far": {
      "file": "web/pieces/6e008199.far.glb",
-     "triangles": 65110,
-     "bytes": 1302256,
+     "triangles": 2955,
+     "bytes": 210336,
      "pictureMemoryMB": 2.7,
      "pictures": {
       "colour": [
@@ -2841,8 +3147,8 @@
    "files": {
     "far": {
      "file": "web/pieces/999d8e92.far.glb",
-     "triangles": 8000,
-     "bytes": 284024,
+     "triangles": 1500,
+     "bytes": 204096,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -3890,8 +4196,8 @@
    "files": {
     "far": {
      "file": "web/pieces/b18ec4cc.far.glb",
-     "triangles": 4994,
-     "bytes": 307356,
+     "triangles": 16974,
+     "bytes": 435332,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -3904,7 +4210,7 @@
        "512x512"
       ]
      },
-     "movedMm": 11.56
+     "movedMm": null
     },
     "near": {
      "file": "web/pieces/b18ec4cc.glb",
@@ -4091,8 +4397,8 @@
    "files": {
     "far": {
      "file": "web/pieces/f8914000.far.glb",
-     "triangles": 2396,
-     "bytes": 102472,
+     "triangles": 3000,
+     "bytes": 108624,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -4105,7 +4411,7 @@
        "512x512"
       ]
      },
-     "movedMm": 0.67
+     "movedMm": null
     },
     "near": {
      "file": "web/pieces/f8914000.glb",
@@ -4199,21 +4505,18 @@
    "files": {
     "far": {
      "file": "web/pieces/05ba93c6.far.glb",
-     "triangles": 3994,
-     "bytes": 177044,
-     "pictureMemoryMB": 3,
+     "triangles": 3000,
+     "bytes": 147672,
+     "pictureMemoryMB": 2.7,
      "pictures": {
       "colour": [
        "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
       ],
       "relief": [
        "512x512"
       ]
      },
-     "movedMm": 0.29
+     "movedMm": null
     },
     "near": {
      "file": "web/pieces/05ba93c6.glb",
@@ -4397,21 +4700,18 @@
    "files": {
     "far": {
      "file": "web/pieces/zen17749998.far.glb",
-     "triangles": 2400,
-     "bytes": 126860,
-     "pictureMemoryMB": 3,
+     "triangles": 2999,
+     "bytes": 130348,
+     "pictureMemoryMB": 2.7,
      "pictures": {
       "colour": [
        "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
       ],
       "relief": [
        "512x512"
       ]
      },
-     "movedMm": 0.77
+     "movedMm": null
     },
     "near": {
      "file": "web/pieces/zen17749998.glb",
@@ -4612,8 +4912,8 @@
    "files": {
     "far": {
      "file": "web/pieces/0fc3feb7.far.glb",
-     "triangles": 2992,
-     "bytes": 161428,
+     "triangles": 2996,
+     "bytes": 164048,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -4626,7 +4926,7 @@
        "512x512"
       ]
      },
-     "movedMm": 1.19
+     "movedMm": null
     },
     "near": {
      "file": "web/pieces/0fc3feb7.glb",
@@ -4724,8 +5024,8 @@
    "files": {
     "far": {
      "file": "web/pieces/82596352.far.glb",
-     "triangles": 2396,
-     "bytes": 219732,
+     "triangles": 2992,
+     "bytes": 224328,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -4738,7 +5038,7 @@
        "512x512"
       ]
      },
-     "movedMm": 0.88
+     "movedMm": null
     },
     "near": {
      "file": "web/pieces/82596352.glb",
@@ -5737,8 +6037,8 @@
    "files": {
     "far": {
      "file": "web/pieces/c03c9b68.far.glb",
-     "triangles": 18628,
-     "bytes": 698352,
+     "triangles": 11852,
+     "bytes": 519740,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -5751,7 +6051,7 @@
        "512x512"
       ]
      },
-     "movedMm": 1.34
+     "movedMm": null
     },
     "near": {
      "file": "web/pieces/c03c9b68.glb",
@@ -6662,8 +6962,8 @@
    "files": {
     "far": {
      "file": "web/pieces/d9b3c2dd.far.glb",
-     "triangles": 16873,
-     "bytes": 666804,
+     "triangles": 7480,
+     "bytes": 379656,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -6785,8 +7085,8 @@
    "files": {
     "far": {
      "file": "web/pieces/26dee141.far.glb",
-     "triangles": 9000,
-     "bytes": 215604,
+     "triangles": 3993,
+     "bytes": 166928,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -6884,8 +7184,8 @@
    "files": {
     "far": {
      "file": "web/pieces/c0ee4ef3.far.glb",
-     "triangles": 6997,
-     "bytes": 381944,
+     "triangles": 5000,
+     "bytes": 349544,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -6898,7 +7198,7 @@
        "512x512"
       ]
      },
-     "movedMm": 0.42
+     "movedMm": null
     },
     "near": {
      "file": "web/pieces/c0ee4ef3.glb",
@@ -6982,8 +7282,8 @@
    "files": {
     "far": {
      "file": "web/pieces/c155f1ba.far.glb",
-     "triangles": 8998,
-     "bytes": 313516,
+     "triangles": 2948,
+     "bytes": 190716,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -7081,8 +7381,8 @@
    "files": {
     "far": {
      "file": "web/pieces/zen20371912.far.glb",
-     "triangles": 23914,
-     "bytes": 431308,
+     "triangles": 3746,
+     "bytes": 197556,
      "pictureMemoryMB": 2.7,
      "pictures": {
       "colour": [
@@ -7097,7 +7397,7 @@
     "near": {
      "file": "web/pieces/zen20371912.glb",
      "triangles": 99991,
-     "bytes": 2176900,
+     "bytes": 2176896,
      "pictureMemoryMB": 42.6,
      "pictures": {
       "colour": [
@@ -7114,7 +7414,7 @@
     "full": {
      "file": "web/pieces/zen20371912.full.glb",
      "triangles": 1032236,
-     "bytes": 9017344,
+     "bytes": 9017340,
      "pictureMemoryMB": 31.3,
      "pictures": {
       "colour": [
@@ -7176,8 +7476,8 @@
    "files": {
     "far": {
      "file": "web/pieces/1ca2ab06.far.glb",
-     "triangles": 5999,
-     "bytes": 291684,
+     "triangles": 3000,
+     "bytes": 251268,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -7280,8 +7580,8 @@
    "files": {
     "far": {
      "file": "web/pieces/3864c014.far.glb",
-     "triangles": 4000,
-     "bytes": 198052,
+     "triangles": 3000,
+     "bytes": 188000,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -7381,8 +7681,8 @@
    "files": {
     "far": {
      "file": "web/pieces/f694a5ea.far.glb",
-     "triangles": 8000,
-     "bytes": 217892,
+     "triangles": 3000,
+     "bytes": 175328,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -7474,8 +7774,8 @@
    "files": {
     "far": {
      "file": "web/pieces/f5f6785f.far.glb",
-     "triangles": 4900,
-     "bytes": 223540,
+     "triangles": 3600,
+     "bytes": 192292,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -7570,8 +7870,8 @@
    "files": {
     "far": {
      "file": "web/pieces/88c20d9e.far.glb",
-     "triangles": 9600,
-     "bytes": 213736,
+     "triangles": 2998,
+     "bytes": 149492,
      "pictureMemoryMB": 2.7,
      "pictures": {
       "colour": [
@@ -7586,7 +7886,7 @@
     "near": {
      "file": "web/pieces/88c20d9e.glb",
      "triangles": 100220,
-     "bytes": 1822328,
+     "bytes": 1822304,
      "pictureMemoryMB": 42.7,
      "pictures": {
       "colour": [
@@ -7607,7 +7907,7 @@
     "full": {
      "file": "web/pieces/88c20d9e.full.glb",
      "triangles": 308676,
-     "bytes": 4491632,
+     "bytes": 4491608,
      "pictureMemoryMB": 85.3,
      "pictures": {
       "colour": [
@@ -7660,8 +7960,8 @@
    "files": {
     "far": {
      "file": "web/pieces/12ae1559.far.glb",
-     "triangles": 6000,
-     "bytes": 112348,
+     "triangles": 3000,
+     "bytes": 86940,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -10065,8 +10365,8 @@
    "files": {
     "far": {
      "file": "web/pieces/fcf2c297.far.glb",
-     "triangles": 5994,
-     "bytes": 269536,
+     "triangles": 4994,
+     "bytes": 256140,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -10079,7 +10379,7 @@
        "512x512"
       ]
      },
-     "movedMm": 0.98
+     "movedMm": null
     },
     "near": {
      "file": "web/pieces/fcf2c297.glb",
@@ -10689,8 +10989,8 @@
    "files": {
     "far": {
      "file": "web/pieces/1034cd8e.far.glb",
-     "triangles": 5992,
-     "bytes": 300204,
+     "triangles": 3964,
+     "bytes": 280068,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -10703,7 +11003,7 @@
        "512x512"
       ]
      },
-     "movedMm": 1.03
+     "movedMm": null
     },
     "near": {
      "file": "web/pieces/1034cd8e.glb",
@@ -11912,7 +12212,7 @@
     "far": {
      "file": "web/pieces/81441583.far.glb",
      "triangles": 2400,
-     "bytes": 169984,
+     "bytes": 150540,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -11930,7 +12230,7 @@
     "near": {
      "file": "web/pieces/81441583.glb",
      "triangles": 34000,
-     "bytes": 2146648,
+     "bytes": 2011804,
      "pictureMemoryMB": 48,
      "pictures": {
       "colour": [
@@ -11948,7 +12248,7 @@
     "full": {
      "file": "web/pieces/81441583.full.glb",
      "triangles": 126788,
-     "bytes": 8604748,
+     "bytes": 7946348,
      "pictureMemoryMB": 192,
      "pictures": {
       "colour": [
