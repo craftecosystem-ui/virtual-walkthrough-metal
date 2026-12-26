@@ -45,6 +45,7 @@ DESK = {
 }
 LOW = {k: .78 for k in UP}  # tall works stand on lower sheaves
 PLATE = {"8e42185b": .24, "3056e857": .20, "c1d459a7": .21, "47bd6028": .18, "42c25921": .15, "b30df99f": .17, "a991ac44": .15, "f29de046": .16, "24943783": .14, "e35f1b04": .12} | {k: .13 for k in UP}
+HORSEMAN, FACES, PLINTH_H = "faca2ad5", 350, .12  # the armour for man and horse looks almost along the ring: from the walk one meets it at three quarters, then passes its whole flank
 RUN = 1.9  # so much of the picture of the heat lies in a metre of a plate
 WALK = lambda t: 15.2 + 3.7 * t  # the middle of the way through the grain, by the tooth of the folds: as in the plan
 
@@ -166,7 +167,7 @@ class Field(Ring):
         rng = np.random.default_rng(21 + s)
         tooth_ = lambda g: 1 - np.abs((((np.asarray(g, float) - A0) / STEP) % 1) * 2 - 1)
         outer, inner_ = lambda t: 19.6 + 5.8 * t, lambda t: 11.4 + 2.6 * t
-        places = [(math.hypot(q["x"], q["z"]), s * math.degrees(math.atan2(q["x"], -q["z"]))) for q in stands(ID) if q["id"] in HERE_ and "herald" not in q["id"] and s * q["x"] > 0]
+        places = [(math.hypot(q["x"], q["z"]), s * math.degrees(math.atan2(q["x"], -q["z"])), max(0, q["r"] - .5)) for q in stands(ID) if q["id"] in HERE_ and "herald" not in q["id"] and s * q["x"] > 0]
         # the walk, the ways from it to all the stands, the places one looks from and the doors, as the plan has them
         walk = [np.array(l, float) for l in PLAN["routes"][ID] if np.mean(np.array(l)[:, 0]) * s > 0]
         legs = np.concatenate([np.stack([l[:-1], l[1:]], 1) for l in walk])
@@ -179,6 +180,8 @@ class Field(Ring):
             d = np.hypot(*(w - p))
             at = p + (w - p) * min(1, (q["r"] + 1.2) / d)
             lines += [(np.array([[w, at]]), .87), (np.array([[at, p]]), .62 if q["id"] in HERE_ else .50)]
+            if q["r"] > 1:  # a clearing round the horseman
+                lines.append((np.array([[p, p]]), q["r"] + .16))
         lines += [(np.array([[d["p"], d["q"]]], float), d["w"] / 2 + .16) for d in PLAN["doors"] if d["level"] == ID]
 
         from_, wide_ = np.concatenate([L[:, 0] for L, _ in lines]), np.concatenate([np.full(len(L), w) for L, w in lines])
@@ -208,9 +211,9 @@ class Field(Ring):
         def low(r, g):
             """Round a work, and most before it towards the walk, the grain is no higher than the knee, and rises from there."""
             k = 1.0
-            for R, G in places:
+            for R, G, wide in places:
                 off, ahead = (g - G) * rad(1) * r, (r - R) * np.sign(WALK(tooth_(G)) - R)
-                d = math.hypot(off, ahead / (1.9 if ahead > 0 else 1))
+                d = math.hypot(off, ahead / (1.9 if ahead > 0 else 1)) - wide
                 k = min(k, float(np.interp(d, [.9, 2.1], [.40, 1.0])))
             return k
         # where grain stands nobody walks: told to the engine and to the check as planting
@@ -445,6 +448,9 @@ class Field(Ring):
             if not work:  # grain grows there until its work has come
                 continue
             c = np.array([q["x"], 0, q["z"]])
+            if work == HORSEMAN:
+                self.horseman(q, c)
+                continue
             rng = np.random.default_rng(600 + n)
             up = np.array([0, 1.0, 0])
             tie = .47 * h
@@ -506,6 +512,25 @@ class Field(Ring):
                 p = np.array([q["x"], q["z"]]) - f * way + sd * off
                 mid = h + (UP[work][1] if work in UP else .12)
                 self.light("each", "SPOT", [p[0], min(4.4, float(lifted(math.hypot(*p))) - .25), p[1]], P_, (1, .92, .80), .04, [q["x"], mid, q["z"]], wide=w, blend=.7)
+
+    def horseman(self, q, c):
+        """The armour for man and horse stands low in a clearing of the grain, on one round plate of dark steel with a tyre of iron; light from the side, not strong."""
+        R, h, m = q["r"], PLINTH_H, rad(FACES + 180)
+        self.turns[q["id"]] = m
+        self.tops[q["id"]].update(top=h)
+        for v in turned([(R - .05, -.01), (R - .05, .030), (R, .034), (R, h - .012), (R - .012, h)], 72, tuple(c), size=R):
+            self.add("iron", v, "stand of the horseman", 1.2)
+        self.add("floor", top(R - .012, h, tuple(c), 72), "stand of the horseman", 1.2)
+        for i in range(16):  # bolts of the tyre
+            a = TAU * (i + .5) / 16
+            e = np.array([math.sin(a), 0, -math.cos(a)])
+            for v in swing.spun(np.array([(.016, 0), (.014, .007), (0, .011)]), c + e * R + [0, .072, 0], e, 10):
+                self.add("iron", v, "stand of the horseman", .5)
+        for bearing, away, high, power, warm, wide in ((30, 3.6, 4.6, 900, (1, .90, .78), 40), (95, 3.4, 4.4, 620, (1, .74, .48), 42), (320, 2.3, 4.0, 260, (.70, .80, 1.0), 48)):
+            a = rad(bearing)
+            p = c + np.array([math.sin(a), 0, -math.cos(a)]) * away
+            high = min(high, float(lifted(math.hypot(p[0], p[2]))) - .25)
+            self.light("each", "SPOT", [p[0], high, p[2]], power * BRIGHT.get(q["id"], 1), warm, .10, [c[0], 1.5, c[2]], wide=wide, blend=.8)
 
     def held(self, work, name, c, front):
         """What does not stand by itself is held from inside: a dark post with a round head, for the breastplate a bar at the shoulders."""

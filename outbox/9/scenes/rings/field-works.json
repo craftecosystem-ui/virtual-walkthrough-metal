@@ -430,5 +430,14 @@
    0.39
   ],
   "here": true
+ },
+ "field-east-24": {
+  "work": "faca2ad5",
+  "size": [
+   0.894,
+   3.714,
+   2.39
+  ],
+  "here": false
  }
 }
