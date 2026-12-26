@@ -191,11 +191,11 @@ def build(q, R):
         M = smooth_normals(P)
         if (M[4, R.n // 2] * o[R.n // 2]).sum() < 0:
             M = -M
-        v = np.r_[0, np.cumsum([math.dist((a[0] * .016 + a[1], a[2]), (b[0] * .016 + b[1], b[2])) for a, b in zip(prof, prof[1:])])]
+        v = np.concatenate([np.zeros((1, R.n)), np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=2), axis=0)])
         silver = int(np.argmin(np.abs(R.u - 3.9)))
         for x, y, skin in ((0, silver, "filed"), (silver, R.n - 1, "edge")):
             for g, h in cut(x, y, R):
-                q.add("ribbon-edge", skin, P[:, g:h], M[:, g:h], np.stack([U[:len(prof), g:h], np.repeat(v[:, None], h - g, 1)], -1), faces(len(prof), h - g), chart=f"ribbon-edge{row}-{g}")
+                q.add("ribbon-edge", skin, P[:, g:h], M[:, g:h], np.stack([U[:len(prof), g:h], v[:, g:h]], -1), faces(len(prof), h - g), chart=f"ribbon-edge{row}-{g}")
 
 
 def cut(x, y, R, far=4.0):

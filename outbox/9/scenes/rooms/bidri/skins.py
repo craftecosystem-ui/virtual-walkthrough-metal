@@ -139,7 +139,9 @@ def making(t):
         gc, gr, gs = ground(A, .3)
         c, r, m, q = mix(c, gc, soil), mix(r, gr, soil), m * (1 - soil), q * (1 - soil)[..., None] + gs * soil[..., None]
         k2 = o * let
-        c, r, m, q = mix(c, sc, k2), mix(r, sr, k2), np.maximum(m * (1 - k2), k2 * (1 - .9 * cu)), q * (1 - k2)[..., None] + sq * let[..., None]
+        # fresh from the hammer the silver is still dull and bright; the soil and the last rubbing give it its mirror
+        sc = mix(sc, FRESH * 1.35 * (1 - .8 * cu)[..., None], .75 * (1 - soil))
+        c, r, m, q = mix(c, sc, k2), mix(r, np.maximum(sr, .46 * (1 - soil)), k2), np.maximum(m * (1 - k2), k2 * (1 - .9 * cu)), q * (1 - k2)[..., None] + sq * let[..., None]
         c, r, m = mix(c, V(.060, .040, .025) * (.7 + .8 * fine[..., 0:1]), .88 * paste), r + (.82 - r) * paste, m * (1 - .9 * paste)
         z = z + rim(k2.astype(np.float32), g, cu, A, .00055) + .0012 * gaussian_filter(paste * (.4 + .8 * fine[..., 0]), 1.6)
         save(ME, f"make{i}", c, r, m, q + slope(z, A.px), (PANEL, HIGH), t)
