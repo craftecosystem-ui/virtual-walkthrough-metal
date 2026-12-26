@@ -27,23 +27,23 @@
  },
  "totals": {
   "far": {
-   "works": 242,
-   "triangles": 837454,
-   "bytes": 44766448,
+   "works": 245,
+   "triangles": 862547,
+   "bytes": 45789824,
    "pictureMemoryMB": 392.2,
    "pictureMemoryOf": 129
   },
   "near": {
-   "works": 242,
-   "triangles": 15307351,
-   "bytes": 516320168,
+   "works": 245,
+   "triangles": 15597339,
+   "bytes": 526517960,
    "pictureMemoryMB": 6096.3,
    "pictureMemoryOf": 129
   },
   "full": {
-   "works": 242,
-   "triangles": 70808401,
-   "bytes": 1756455468,
+   "works": 245,
+   "triangles": 71559253,
+   "bytes": 1787219476,
    "pictureMemoryMB": 22866.6,
    "pictureMemoryOf": 129
   }
@@ -2192,6 +2192,152 @@
      ]
     ],
     "scale": 1,
+    "estimated": null,
+    "normals": "the source's own",
+    "notes": []
+   }
+  },
+  {
+   "id": "d8c646aa",
+   "model": "3d_package:d8c646aa-4ebc-11ea-b77f-2e728ce88125",
+   "title": "Ritual wine ewer (gong) with masks (taotie), dragons, and real animals",
+   "titleAsGiven": null,
+   "room": "bronze",
+   "spot": 11,
+   "where": "around",
+   "height": 0.314,
+   "width": 0.2935,
+   "depth": 0.1763,
+   "sizeAsStated": "H x W x D: 32.2 × 32.2 × 15.7 cm (12 11/16 × 12 11/16 × 6 3/16 in)",
+   "sizeFrom": "the scan has its true size and was not scaled",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its own feet, no holder",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the museum's open record: CC0 on the object and on the 3D scan",
+   "author": "Smithsonian Institution",
+   "holder": "National Museum of Asian Art, Smithsonian Institution",
+   "number": "F1961.33a-b",
+   "link": "https://asia.si.edu/object/F1961.33a-b/",
+   "record": "http://n2t.net/ark:/65665/ye3810cf905-f85e-4adb-b160-1e5b94cbffe9",
+   "date": "ca. 1100-1050 BCE",
+   "place": "China",
+   "material": "Bronze",
+   "unknown": [],
+   "note": null,
+   "faults": "none seen; vessel and lid are two scans, set together as the museum's scene file has them",
+   "mark": 5,
+   "source": null,
+   "onDisk": false,
+   "sourceTriangles": 299856,
+   "files": {
+    "far": {
+     "file": "web/pieces/d8c646aa.far.glb",
+     "triangles": 4893,
+     "bytes": 300784
+    },
+    "near": {
+     "file": "web/pieces/d8c646aa.glb",
+     "triangles": 109988,
+     "bytes": 4340324
+    },
+    "full": {
+     "file": "web/pieces/d8c646aa.full.glb",
+     "triangles": 299856,
+     "bytes": 13773360
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -4.0
+     ],
+     [
+      "z",
+      2.79
+     ],
+     [
+      "y",
+      -65
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": "the source's own",
+    "notes": []
+   }
+  },
+  {
+   "id": "f27bf87f",
+   "model": "f27bf87fd91f4b09a384717f36ec7629",
+   "title": "Kneeling figure",
+   "titleAsGiven": null,
+   "room": "bronze",
+   "spot": 12,
+   "where": "around",
+   "height": 0.2858,
+   "width": 0.153,
+   "depth": 0.1552,
+   "sizeAsStated": "11 1/4 × 6 × 6 in., 7.3 lb. (28.58 × 15.24 × 15.24 cm, 3.3 kg)",
+   "sizeFrom": "scaled by one factor to the stated height, 28.58 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its own base plate, no holder",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Minneapolis Institute of Art",
+   "holder": "Minneapolis Institute of Art",
+   "number": "50.46.114",
+   "link": "https://sketchfab.com/3d-models/f27bf87fd91f4b09a384717f36ec7629",
+   "record": "https://collections.artsmia.org/art/825",
+   "date": "4th century BCE",
+   "place": "China, near Luoyang",
+   "material": "Bronze",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": false,
+   "sourceTriangles": 400416,
+   "files": {
+    "far": {
+     "file": "web/pieces/f27bf87f.far.glb",
+     "triangles": 4498,
+     "bytes": 188860
+    },
+    "near": {
+     "file": "web/pieces/f27bf87f.glb",
+     "triangles": 90000,
+     "bytes": 2308488
+    },
+    "full": {
+     "file": "web/pieces/f27bf87f.full.glb",
+     "triangles": 290000,
+     "bytes": 6094260
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      14.57
+     ],
+     [
+      "z",
+      -2.01
+     ],
+     [
+      "y",
+      -26
+     ]
+    ],
+    "scale": null,
     "estimated": null,
     "normals": "the source's own",
     "notes": []
@@ -15939,6 +16085,60 @@
      "file": "works/f3d8ee85.full.glb",
      "triangles": 993592,
      "bytes": 10663536
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "57d0d360",
+   "model": "57d0d360d1c042d3a40b27c1778726ab",
+   "title": "Horse-drawn fire engine",
+   "titleAsGiven": null,
+   "room": "fire",
+   "spot": "fire-engine",
+   "where": "around",
+   "height": 1.5656,
+   "width": 3.2304,
+   "depth": 1.3716,
+   "sizeAsStated": "height 150 cm, width 135 cm, length 220 cm",
+   "sizeFrom": "the file has its true size: 1.566 m high and 1.372 m wide; the 220 cm of the record leave out the pump handles, over all it is 3.230 m",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its four wheels",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "on the model's own page",
+   "author": "Regional Digitisation Lab, Małopolska Institute of Culture in Kraków (visualisation Sebastian Woźniak)",
+   "holder": "Vistula Ethnographic Park Museum in Wygiełzów and Lipowiec Castle",
+   "number": "MNPE/E 2271",
+   "link": "https://sketchfab.com/3d-models/57d0d360d1c042d3a40b27c1778726ab",
+   "record": "https://muzea.malopolska.pl/en/objects-list/4762",
+   "date": "About 1912",
+   "place": "Lviv",
+   "material": "Wood, brass, sheet metal",
+   "unknown": [],
+   "note": "Over all, with the pump handles: 3.230 m long. The label gives the 220 cm of the record and says why.",
+   "faults": "Colour, metal and roughness are those of the scan. The light of the day it was taken is still in the colour: the top looks pink and pale, some shadows are painted in.",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 160996,
+   "files": {
+    "far": {
+     "file": "works/57d0d360.far.glb",
+     "triangles": 15702,
+     "bytes": 533732
+    },
+    "near": {
+     "file": "works/57d0d360.glb",
+     "triangles": 90000,
+     "bytes": 3548980
+    },
+    "full": {
+     "file": "works/57d0d360.full.glb",
+     "triangles": 160996,
+     "bytes": 10896388
     }
    },
    "made": null

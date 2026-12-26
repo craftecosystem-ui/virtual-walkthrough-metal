@@ -13,7 +13,7 @@ One line for each room of the plan. It is brought up to date with every room tha
 | Brass | `brass-aa2724c` | 11 | none |
 | Thread | `thread-eb59a4a` | 15 | none |
 | Bidri | `bidri-db6333e` | 9 | none |
-| Bronze | `bronze-001209f` | 10 | 2 (places 11 and 12) |
+| Bronze | `bronze-d25af6c` | 12 | none |
 | Iron | `iron-8a9852c` | 11 | 1 (the anchor in the middle, for the next bake) |
 | Silver | `silver-7a00c0e` | 8 | 3 (places 9 to 11, for the next bake) |
 | Fire | `fire-974944d` | 8 | 1 (the fire engine, for a later bake) |
@@ -47,7 +47,7 @@ the light that the lamps themselves send to the metal of the room; light thrown 
 | Brass | 88 | 76 | 0 | 0.2 % | 0 | |
 | Thread | 167 | 167 | 0 | 0 | 0 | |
 | Bidri | 60 | 49 | 0 | 39 % | 0 | |
-| Bronze | 39 | 39 | 0 | 0 | 0 | |
+| Bronze | 45 | 45 | 0 | 0 | 0 | |
 | Iron | 41 | 39 | 0 | 30 % | 0 | |
 | Silver | 81 | 52 | 21 | 63 % | 0 | |
 | House | 372 | 154 | 0 | 97 % | 0 | |
