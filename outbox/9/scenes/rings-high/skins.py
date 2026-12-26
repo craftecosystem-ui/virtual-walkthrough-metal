@@ -690,7 +690,7 @@ def tinned(me, name, table, thin=.0, rough=.27, wide=.36, high=1.44, px=.0007, s
     save(me, name, t, c, np.clip(r, .16, .8), 1 - .6 * pits, h.astype(np.float32), table)
 
 
-def lac(me, name, table, wide=2.4, high=2.4, px=.0012, seed=83, shade=None):
+def lac(me, name, table, wide=2.4, high=2.4, px=.0012, seed=83, shade=None, colour=(.300, .040, .030), rough=.46):
     """The walls: red lac over cloth, rubbed by hand, in upright lengths with a narrow joint. Calm: the thread of the cloth just shows. `shade(x, y)` darkens it, 0 to 1."""
     t = Tile(wide, high, px, seed)
     p = 2.4 / 3
@@ -699,11 +699,11 @@ def lac(me, name, table, wide=2.4, high=2.4, px=.0012, seed=83, shade=None):
     n, m = round(t.w / .012), round(t.h / .012)
     thread = np.sin(TAU * n * t.x / t.w) * np.sin(TAU * m * t.y / t.h)
     soft, rub, grain = t.noise(.55, 1), t.noise(.05, 2, 7), t.noise(.005, 3)
-    c = V(.300, .040, .030)[None, None] * (1 + .10 * (soft - .5) + .10 * (rub - .5) + .07 * (grain - .5) + .045 * thread)[..., None]
-    c = mix(c, V(.050, .012, .010), .85 * joint)
+    c = V(*colour)[None, None] * (1 + .10 * (soft - .5) + .10 * (rub - .5) + .07 * (grain - .5) + .045 * thread)[..., None]
+    c = mix(c, V(*colour) * .2, .85 * joint)
     k = np.zeros_like(soft) if shade is None else shade(t.x, t.y).astype(np.float32)
     h = .000085 * thread * (.6 + .8 * rub) + .0006 * (soft - .5) - .0016 * joint
-    save(me, name, t, c * (1 - .84 * k)[..., None], .36 + .10 * (rub - .5) + .06 * (grain - .5) + .12 * k + .2 * joint, np.zeros_like(h), h.astype(np.float32), table, f0=.04)
+    save(me, name, t, c * (1 - .84 * k)[..., None], rough + .10 * (rub - .5) + .06 * (grain - .5) + .12 * k + .2 * joint, np.zeros_like(h), h.astype(np.float32), table, f0=.04)
 
 
 def slabs(me, name, table, size=1.2, seed=55):
@@ -745,8 +745,8 @@ def body(q):
     lac(me, "b-wall", q)
     lac(me, "b-shade", q, wide=9.6, high=4.8, px=.0024, shade=quiet)
     cord_(me, "b-rope", q)
-    hammered(me, "b-vault", "vault", q, 2.4, .085, .00045, seed=87, old=(-.4, .9), rough=(.36, .46, .56), wide=.0012)
-    hammered(me, "b-stalk", "gold", q, .4, .014, .00005, px=.0008, seed=54, old=(.45, 1.05), rough=(.26, .38, .5))
+    lac(me, "b-vault", q, colour=(.034, .021, .017), seed=87, rough=.50)  # the ceiling: the same cloth, nearly black, so that only the walls are red
+    hammered(me, "b-stalk", "gold", q, .4, .014, .00005, px=.0008, seed=54, old=(.05, .75), rough=(.40, .50, .6))
     hammered(me, "b-cradle", "bronze", q, .8, .022, .00020, px=.0010, seed=88, old=(.1, .7), rough=(.34, .46, .6))
     even(me, "b-felt", q, (.030, .012, .010), .95, 0)
     hammered(me, "b-gold", "gold", q, .3, .009, .00005, px=.0005, seed=53, old=(.55, 1.15), rough=(.20, .33, .45))
