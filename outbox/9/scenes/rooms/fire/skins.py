@@ -411,6 +411,15 @@ def molten(t, n=1024, tile=1.2):
     save(ME, "molten", mix(V(.30, .16, .07), V(.03, .026, .025), raft), .30 + .5 * raft, 0, slope(wrap(h, 1), px), tile, t, glow=(np.clip(g, 0, 1) ** 1.6, V(1.0, .25, .024) * .9))
 
 
+def gridfar(t, n=256, tile=.4):
+    """The channel under its bars, from afar: four bars and the metal between them. The bars take more than their width, as one sees their flanks too."""
+    y, x = np.meshgrid((np.arange(n) + .5) / n, (np.arange(n) + .5) / n, indexing="ij")
+    bar = smooth(.27, .33, np.abs((x * 4) % 1 - .5))  # they stand at 0, 1, 2, 3
+    mid, fine = cloud(n, 1.3, 118, 2), cloud(n, .9, 119, 20)
+    g = (.70 + .30 * mid - .10 * fine) * (1 - .6 * smooth(.62, .78, mid)) * (1 - bar)
+    save(ME, "gridfar", mix(V(.12, .06, .03), V(.05, .046, .044) * (.8 + .4 * fine)[..., None], bar), .62, 0, np.zeros((n, n, 2), np.float32), tile, t, glow=(np.clip(g, 0, 1) ** 1.6, V(1.0, .25, .024) * .9))
+
+
 def charcoal(t, name="charcoal", lit=.8, n=512, tile=.6):
     px = tile / n
     mid, fine = cloud(n, 1.1, 121, 3), cloud(n, .6, 122, 20)
@@ -801,6 +810,7 @@ def all_skins():
     licks(t)
     lining(t)
     molten(t)
+    gridfar(t)
     charcoal(t)
     charcoal(t, "coal", 0)
     livecoal(t)

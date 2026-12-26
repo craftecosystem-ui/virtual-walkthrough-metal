@@ -206,7 +206,7 @@ def runner(q):
     for i in range(n):
         g = 360 * i / n
         bars.bar(polar(g, r - h - .05, -.004), polar(g, r + h + .05, -.004), .018, .014)
-    bars.give(q, "grating", "blackiron")
+    bars.give(q, "grating", "blackiron", far=("gridfar", "gridfar"))
 
 
 def lip(q, name, skin, prof, a, b, mid, **k):

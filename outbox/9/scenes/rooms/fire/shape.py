@@ -396,10 +396,32 @@ class Bars:
             t += h
         self.n += 1
 
-    def give(self, q, name, skin):
+    def give(self, q, name, skin, far=None):
         P = np.array(self.P)
-        I = np.arange(len(P)).reshape(-1, 3)
-        top = np.arange(len(I)) // 2 % 3 == 1
-        for n, k in ((name, top), (name + "side", ~top)):  # the flanks by themselves: from afar only the tops are drawn
-            u = I[k].ravel()
-            q.add(n, skin, P[u], np.array(self.N)[u], np.array(self.T)[u], np.arange(len(u)).reshape(-1, 3), L=np.array(self.L)[u], chart=name)
+        q.add(name, skin, P, np.array(self.N), np.array(self.T), np.arange(len(P)).reshape(-1, 3), L=np.array(self.L), chart=name)
+        if far:  # and one flat strip with the bars painted on it, for where a bar is thinner than a point of the screen: a picture averages itself, thin shapes flicker
+            self.strip(q, *far, name, 4, "middle")
+            self.strip(q, *far, name, 16, "far")
+
+    def strip(self, q, name, skin, chart, every, only):
+        top = np.array(self.P).reshape(-1, 18, 3)[:, 6:12]  # the six corners of each bar's upper face: a, b, b', a, b', a'
+        a, b = (top[:, 0] + top[:, 5]) / 2, (top[:, 1] + top[:, 2]) / 2
+        at = np.array(self.L).reshape(-1, 18, 2)[:, 6:12].mean(1)
+        P, T, L = [], [], []
+        i = 0
+        while i < len(a) - 1:
+            way = (a[i + 1] + b[i + 1] - a[i] - b[i]) / 2
+            step = np.linalg.norm(way)
+            k = i
+            while step < .13 and k + 1 < len(a) and k - i < every and np.linalg.norm((a[k + 1] + b[k + 1] - a[k] - b[k]) / 2) < .13:
+                k += 1
+            if k == i:
+                i += 1
+                continue
+            v = np.linalg.norm(b[i] - a[i])
+            P += [a[i], b[i], b[k], a[i], b[k], a[k]]
+            T += [(0, 0), (0, v), (k - i, v), (0, 0), (k - i, v), (k - i, 0)]
+            L += [at[i], at[i], at[k], at[i], at[k], at[k]]
+            i = k
+        P, T = np.array(P), np.array(T, float) * [.1, 1]
+        q.add(name, skin, P, np.broadcast_to([0., 1, 0], P.shape), T, np.arange(len(P)).reshape(-1, 3), L=np.array(L), chart=chart, only=only)

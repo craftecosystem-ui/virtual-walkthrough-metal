@@ -11,6 +11,7 @@ GROUPS = {"e1": (5, 30), "e2": (30, 60), "e3": (60, 90), "e4": (90, 118), "e5": 
 R0, R1 = 11.0, 21.9
 WHOLE = ("wall", "pier", "root", "pithearth", "slit", "fire", "embers", "taphole", "machine", "lod", "only", "coalsbed", "tree", "mould", "seam", "greatbell", "bellmould", "ladle", "column")
 NEAR, HALF, BACK = 6.0, 20.0, 2.6
+GRIDS = 12  # the gratings change in twelve pieces
 
 
 def cut(q, names):
@@ -24,7 +25,8 @@ def cut(q, names):
             c = P[I].mean(1)
             az = np.degrees(np.arctan2(c[:, 0], -c[:, 2])) % 360
             of = np.full(len(I), -1)
-            for k, (a, b) in enumerate(GROUPS.values()):
+            for k in range(GRIDS):
+                a, b = 360 / GRIDS * k, 360 / GRIDS * (k + 1)
                 of[(az >= a) & (az < b)] = k
             for k in np.unique(of):
                 J = I[of == k]
@@ -37,7 +39,7 @@ def cut(q, names):
 
 def part(q, still):
     """Loose things go to the group of their quarter, by the middle of each piece."""
-    cut(q, ("grating", "gratingside"))
+    cut(q, ("grating", "gridfar"))
     for (name, skin), ps in list(q.p.items()):
         if "@" in skin or name.startswith(still + WHOLE):
             continue
@@ -46,8 +48,9 @@ def part(q, still):
         for x, m in zip(ps, ms):
             lo, hi = x[0].min(0), x[0].max(0)
             az, wide = bearing((lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2) % 360, max(hi[0] - lo[0], hi[2] - lo[2])
-            g = next((g for g, (a, b) in GROUPS.items() if a <= az < b), None)
-            if g is None or wide > (99 if name.startswith("grating") else 6) or math.hypot(lo[0] + hi[0], lo[2] + hi[2]) / 2 < R0 - .8 or m["only"]:
+            bars = name in ("grating", "gridfar")
+            g = f"g{int(az * GRIDS / 360)}" if bars else next((g for g, (a, b) in GROUPS.items() if a <= az < b), None)
+            if g is None or not bars and (wide > 6 or math.hypot(lo[0] + hi[0], lo[2] + hi[2]) / 2 < R0 - .8 or m["only"]):
                 stay.append((x, m))
                 continue
             q.p.setdefault((name, f"{skin}@{g}"), []).append(x)
@@ -59,6 +62,7 @@ def part(q, still):
     out = [dict(part=NAME[m["id"]], at=[round(m["x"], 3), F + 1.2, round(m["z"], 3)], near=NEAR, middle=HALF) for m in MACHINES if m["id"] in NAME]
     out += [dict(part=f"t{j + 1}", at=[round(t["r"] * math.sin(math.radians(t["az"])), 3), F + 3.5, round(-t["r"] * math.cos(math.radians(t["az"])), 3)], near=4.6, middle=13.5) for j, t in enumerate(TREES + GREAT)]
     out += [dict(part=p, at=[BELLAT["r"], F + 2, 0], near=6.5, middle=14.0) for p in ("bell", "ladle", "stream", "cup")]
+    out += [dict(part=f"g{k}", sector=[360 / GRIDS * k, 360 / GRIDS * (k + 1), R0, 14.0], near=5.0, middle=99) for k in range(GRIDS)]
     return out + [dict(part=g, sector=[a, b, R0, R1], near=BACK, middle=99) for g, (a, b) in GROUPS.items()]
 
 
