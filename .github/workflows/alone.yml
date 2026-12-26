@@ -91,7 +91,7 @@ jobs:
           for i in $(seq 1 60); do curl -fsS -o /dev/null http://localhost:3000/ && exit 0; sleep 2; done
           cat start.log; exit 1
       - if: ${{ matrix.only == 'forms' }}
-        run: node scripts/look/cubes.mjs; node scripts/look/formats.mjs
+        run: a=0; node scripts/look/cubes.mjs || a=1; node scripts/look/formats.mjs || a=1; exit $a
         env:
           CHROME_PATH: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
       - if: ${{ matrix.only != 'forms' }}
