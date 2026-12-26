@@ -9,7 +9,8 @@ from scipy.spatial import cKDTree
 
 import layout as Y
 from form import Wall
-from paint import V, Area, Field, flat, mix, noise, save, slope, smooth
+import paint as painter
+from paint import V, Area, Field, mix, noise, slope, smooth
 
 ME, TAU = "iron", 2 * math.pi
 CAPW = 13.6
@@ -17,6 +18,17 @@ WALLS = .92  # the bell is the dark ground of everything in it
 F = Wall(ME, **Y.WALL)
 B = Y.course(F)
 SCALE, GREY, IRON, EDGE, RUST, SOOT = V(.106, .115, .132), V(.172, .181, .197), V(.300, .305, .312), V(.520, .520, .515), V(.150, .066, .032), V(.022, .022, .024)
+
+
+BRIGHT = 2 ** .5  # the glows are written for an exposure of .5; the museum draws every room at 0
+
+
+def save(*a, glow=None, **k):
+    painter.save(*a, glow=None if glow is None else (glow[0], V(*glow[1]) * BRIGHT), **k)
+
+
+def flat(*a, glow=None, **k):
+    painter.flat(*a, glow=None if glow is None else tuple(float(v) * BRIGHT for v in glow), **k)
 
 
 def wrap(n, tile, long, short, beta, seed, h=None):
@@ -608,7 +620,7 @@ def scaled(c, r, m, glow, d, edge, noise_, seed):
     lift = p1 * np.exp(-np.clip(s1, 0, 9) / .16) + p2 * np.exp(-np.clip(s2, 0, 9) / .16)
     h = .0007 * p1 + .0006 * p2 + .0003 * lift
     blue = np.clip(.5 + .4 * bare_, 0, 1)
-    plate = mix(V(.026, .029, .035), V(.042, .049, .064), blue)
+    plate = mix(V(.018, .021, .026), V(.030, .036, .048), blue)
     c = mix(c, plate, np.clip(p1 * .85 + p2 * .3, 0, 1))
     c = c * (1 + .9 * lift * p1 * smooth(.10, .2, d))[..., None]
     off = (1 - p1) * smooth(1.15, 1.35, bare_ + .15 * fine) * smooth(.14, .24, d)

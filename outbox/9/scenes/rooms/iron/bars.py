@@ -26,7 +26,7 @@ GROUPS = {
 }
 # the same work once more behind the true one, so many times its size
 LARGE = {4: 5, 2: 2.6, 9: 2, 10: 3}
-LAMP = {3: 20, 4: 17, 5: 32, 8: 21, 10: 20, 9: 22, 11: 9}
+LAMP = {3: 20, 4: 17, 5: 32, 8: 21, 10: 10, 9: 22, 11: 9}
 # the second work on a stand: the number of the stand and a hundred
 
 
@@ -496,7 +496,7 @@ class Group:
         plan = lambda P: [[round(float(v), 3) for v in p[[0, 2]]] for p in P]
         w = max(abs(v[0]) for v in stands.values())
         d = np.linspace(-w - 9, w + 9, 7)
-        return [plan([fr.at(i * .46, 0, j * .46) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))])] + [plan([fr.on(d[i], 0, -.33), fr.on(d[i + 1], 0, -.33), fr.on(d[i + 1], 0, .16), fr.on(d[i], 0, .16)]) for i in range(6)]
+        return [plan([fr.at(i * .46, 0, j * .46) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))])] + [plan([fr.on(d[i], 0, -.20), fr.on(d[i + 1], 0, -.20), fr.on(d[i + 1], 0, .12), fr.on(d[i], 0, .12)]) for i in range(6)]
 
     def shoots(self, form):
         """Small empty leaves and a tendril spring from the arms: the group is a branch of the tree, not a row of holders."""

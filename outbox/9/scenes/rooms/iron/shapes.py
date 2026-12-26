@@ -448,11 +448,12 @@ def build():
     floors()
     placed, blocked = bars.everything(H)
     # her iron is smooth and dark and shows a lamp only where it throws it back: the main one stands where she mirrors it to the door, from the side, so that her openwork throws its shadow; the other a little beside those who stand before her
-    H.toward("figure", (159,), 3.00, (C[0], 1.42, C[2]), 48.0, 13, "bar", colour=(1, .80, .56), blend=.4)
+    H.toward("figure", (159,), 3.00, (C[0], 1.42, C[2]), 34.0, 13, "bar", colour=(1, .80, .56), blend=.4)
     H.toward("figure", (222,), 3.40, (C[0], 1.42, C[2]), 26.0, 13, "bar", colour=(1, .86, .70), blend=.4)
     # a broad weak light from over each door: the tree, the arms and the floor stay readable
     for b in (245, 160):
-        H.toward("fill", (b,), 3.35, (C[0], 2.60, C[2]), 15.0, 76, "bar", colour=(1, .82, .62), blend=1.0)
+        H.toward("fill", (b,), 3.35, (C[0], 2.20, C[2]), 15.0, 76, "bar", colour=(1, .82, .62), blend=1.0)
+        H.lights[-1]["size"] = 1.0  # wide, so that the tree draws no hard shadow on the wall
     rail(q, F, O, F.floor_r - .20, "fence", "worn", "bar", 1.32, posts=soft([(.055, 0), (.055, .02), (.034, .035), (.030, .48), (.036, .50), (.030, .52), (.030, .97), (.040, 1.0)], .006), cap=curve([(.040, 1.0), (.052, 1.03), (.050, 1.07), (.028, 1.10), (0, 1.11)], 3), posts_n=6)
     tops = {1: BLOCK[1], **{n: float(p["at"][1]) for n, p in placed.items()}}
     F.stands = [{**s, **({"x": float(placed[n]["at"][0]), "z": float(placed[n]["at"][2])} if (n := int(s["id"].split("-")[-1])) in placed else {})} for s in F.stands]
@@ -477,4 +478,6 @@ def build():
     far = [("hem", .05), ("wall", .05), ("cap", .06), ("strap", .05), ("patch", .06), ("lap", .05), ("outer", .03), ("basket", .03), ("core", .03), ("clapper", .03), ("chain", .02), ("collar", .02), ("rail", .015), ("bars", .03), ("blades", .06), ("split", .03), ("limb", .035), ("tree", .035), ("leaves", .05), ("tables", .008), ("inlay", .02), ("fire", .004), ("dais", .01), ("lip", .01), ("edge", .03)]
     middle = [("hem", .015), ("wall", .015), ("cap", .02), ("lap", .012), ("strap", .010), ("patch", .02), ("boss", .010), ("chain", .008), ("basket", .006), ("core", .010), ("collar", .008), ("clapper", .008), ("lid", .02), ("floor", .002), ("hearth", .004), ("cold", .004), ("grate", .006), ("dais", .005), ("spot", .004), ("bars", .004), ("blades", .004), ("rims", .004), ("split", .006), ("limb", .006), ("tree", .006), ("tendrils", .008), ("leaves", .005), ("tables", .004), ("holder", .002), ("inlay", .006), ("fire", .004), ("arms", .004), ("brackets", .004), ("rail", .004), ("lip", .008), ("outer", .02), ("edge", .02)]
     dense = [("floor", 40), ("bars", 40), ("blades", 60), ("rims", 40), ("split", 40), ("limb", 30), ("tree", 30), ("tendrils", 24), ("leaves", 30), ("tables", 60), ("holder", 60), ("inlay", 40), ("fire", 40), ("dais", 40), ("spot", 40), ("rail-panel", 18), ("rail", 18), ("lip", 18), ("hem", 24), ("wall", 21), ("cap", 16), ("lap", 21), ("strap", 21), ("heads", 40), ("holes", 40), ("patch", 14), ("basket", 14), ("core", 10), ("chain", 8), ("arms", 24), ("brackets", 24), ("outer", 7), ("edge", 10), ("hearth", 16), ("cold", 12), ("grate", 14)]
+    for l in H.lights:  # the lamps are written for an exposure of .5; the museum draws every room at 0
+        l["power"] *= 2 ** .5
     H.finish(spots, dict(lantern=LAMP, tops=tops, blocked=blocked, captures=[dict(file=f"cap-{i + 1}.npy", at=list(p)) for i, p in enumerate(Y.MIRRORS)]), near, far, dense, skip=("heads", "holes", "rims", "tendrils", "arms", "brackets", "holder", "grate", "hearthkerb", "coldkerb", "cold", "spot", "boss"), export=True, middle=middle, skip_middle=("heads", "holes"))
