@@ -2,6 +2,7 @@
 import json
 import math
 import os
+import struct
 import sys
 from pathlib import Path
 
@@ -61,11 +62,54 @@ def soften(points, bevel=.01, k=2):
     return np.array(out + [p[-1]])
 
 
+def ways(path, more):
+    """Writes further coordinates into a finished room.glb: name of the mesh -> four numbers for each corner, as TEXCOORD_2 and TEXCOORD_3."""
+    b = Path(path).read_bytes()
+    n = struct.unpack("<I", b[12:16])[0]
+    g, blob = json.loads(b[20:20 + n]), bytearray(b[28 + n:])
+    for m in g["meshes"]:
+        E = more.get(m["name"])
+        if E is None:
+            continue
+        a = m["primitives"][0]["attributes"]
+        if g["accessors"][a["POSITION"]]["count"] != len(E) or E.min() < 0 or E.max() > 1:
+            raise SystemExit(f"{m['name']}: the further coordinates do not fit")
+        for k in (2, 3):
+            q = E[:, 2 * k - 4:2 * k - 2].astype(np.float32)
+            g["bufferViews"].append({"buffer": 0, "byteOffset": len(blob), "byteLength": q.nbytes, "target": 34962})
+            g["accessors"].append({"bufferView": len(g["bufferViews"]) - 1, "componentType": 5126, "count": len(q), "type": "VEC2"})
+            a[f"TEXCOORD_{k}"] = len(g["accessors"]) - 1
+            blob.extend(q.tobytes())
+    g["buffers"][0]["byteLength"] = len(blob)
+    head = json.dumps(g, separators=(",", ":")).encode()
+    head += b" " * (-len(head) % 4)
+    Path(path).write_bytes(struct.pack("<4sII", b"glTF", 2, 28 + len(head) + len(blob)) + struct.pack("<I4s", len(head), b"JSON") + head + struct.pack("<I4s", len(blob), b"BIN\0") + bytes(blob))
+
+
+ROUNDS = {"v-horn": .64, "v-bell": .64, "v-pale": .64, "v-cone": .64, "v-tube": .16, "v-draw": .16}  # skins that show a seam unless they go round a whole number of times
+
+
+def whole(skin, r):
+    k = ROUNDS.get(skin)
+    return r if k is None else max(1, round(TAU * r / k)) * k / TAU
+
+
+def runs(r, most=1.7):
+    """Cuts a row of radii where they change much, so that a picture laid round it is pulled nowhere more than `most` times."""
+    out, a = [], 0
+    for i in range(1, len(r)):
+        q = np.maximum(np.asarray(r[a:i + 1], float), 1e-6)
+        if q.max() / q.min() > most and i - a > 1:
+            out.append((a, i - 1))
+            a = i - 1
+    return out + [(a, len(r) - 1)]
+
+
 class Room:
     """Pieces are grids or triangle lists; `part` (east, west, north, south) keeps what is hidden together apart from the rest."""
 
     def __init__(self, me):
-        self.pre, self.me, self.rows, self.part, self.lamps, self.stands, self.guests = "v-", me, [], "east", [], {}, []
+        self.pre, self.me, self.rows, self.part, self.lamps, self.stands, self.guests, self.spots = "v-", me, [], "east", [], {}, [], {}
 
     def add(self, skin, P, N, T, I=None, look=None, dens=1.0, L=None):
         P, N, T = np.asarray(P, float), np.asarray(N, float), np.asarray(T, float)
@@ -119,12 +163,14 @@ class Room:
         N = m[:, None, :1] * e[None] + m[:, None, 1:2] * ax
         s = np.r_[0, np.cumsum(L)]
         w = wide or float(((q[1:, 0] + q[:-1, 0]) / 2 * L).sum() / L.sum())
+        w = whole(skin, w)
         T = np.stack(np.broadcast_arrays((g * max(w, .01))[None], s[:, None]), -1)
         if flat or np.ptp(q[:, 0]) > 3 * np.ptp(q[:, 1]) and wide is None:  # a disc takes its picture flat, not round
             T = np.stack([q[:, None, 0] * np.sin(g), q[:, None, 0] * np.cos(g)], -1)
         for i, j in zip((0, *cuts), (*cuts, len(q) - 1)) if cuts else ():  # what widens much is measured piece by piece
             c_, h_ = slice(i, j + 1), slice(i, j)
             w = float(((q[1:, 0] + q[:-1, 0]) / 2 * L)[h_].sum() / L[h_].sum())
+            w = whole(skin, w)
             self.add(skin, P[c_], -N[c_] if inside else N[c_], np.stack(np.broadcast_arrays((g * w)[None], s[c_, None]), -1), dens=dens)
         if cuts:
             return
@@ -160,7 +206,10 @@ class Room:
         P = C[:, None] + r[:, None, None] * (np.cos(g) * A[:, None] * flat + np.sin(g) * B[:, None])
         slope = np.gradient(r) / np.maximum(np.linalg.norm(np.gradient(C, axis=0), axis=1), 1e-9)
         s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]
-        self.add(skin, P, N - slope[:, None, None] * t[:, None], np.stack(np.broadcast_arrays(g[..., 0] * max(r.mean(), .008), s[:, None]), -1), dens=dens)
+        N = N - slope[:, None, None] * t[:, None]
+        for i, j in runs(r):
+            k = slice(i, j + 1)
+            self.add(skin, P[k], N[k], np.stack(np.broadcast_arrays(g[..., 0] * whole(skin, max(r[k].mean(), .008)), s[k, None]), -1), dens=dens)
 
     def mirrored(self, rows, part):
         """The west half: x turned round. Pictures keep their reading, so u runs the other way."""
@@ -182,11 +231,11 @@ class Room:
         (at / "room.npz.tmp.npz").replace(at / "room.web")
         (skin / "table.json").write_text(json.dumps({m: table[v[0]] for m, v in mesh.items()}), encoding="utf-8")
         lights = [dict(name=l.get("name", l["kind"]), kind="POINT" if l["kind"] == "lamp" else "AREA", at=l["at"], power=l["power"], colour=l["colour"], size=l["size"], **({"to": l["to"], "spread": l["spread"]} if "to" in l else {"dark": True})) for l in self.lamps]
-        works = [dict(id=g["stand"], x=g["at"][0], y=g["at"][1], z=g["at"][2], size=g["size"], turn=g.get("turn", 0)) for g in self.guests]
+        works = [dict(id=g.get("work", g["stand"]), x=g["at"][0], y=g["at"][1], z=g["at"][2], size=g["size"], turn=g.get("turn", 0), **{k: g[k] for k in ("scale", "pose", "look") if k in g}) for g in self.guests]
         ghosts = [m for m, v in mesh.items() if "glowColour" in table[v[0]]]
         (at / "info.json").write_text(json.dumps(dict(centre=[0, 0], lights=lights, works=works, ghosts=ghosts, tops={k: v["top"] for k, v in self.stands.items()})), encoding="utf-8")
 
-    def export(self, table, size=2048, **info):
+    def export(self, table, size=2048, more=None, **info):
         import web as shared
         out = OUT / self.me
         out.mkdir(parents=True, exist_ok=True)
@@ -199,6 +248,8 @@ class Room:
             got.setdefault((part, skin), []).append((P, N, T, shared.light(L, charts[k], at[k], size), I))
         mesh = {f"{s}.{p}": (s, *shared.order(shared.weld(v))) for (p, s), v in sorted(got.items())}
         shared.glb((PICS(self.me) if WORK else out) / "room.glb", mesh)
+        if more:
+            ways((PICS(self.me) if WORK else out) / "room.glb", more(self, mesh, got))
         np.savez(out / "room.npz", names=list(mesh), skins=[v[0] for v in mesh.values()], **{f"{m}/{q}": a.astype(np.int32 if q == "I" else np.float32) for m, v in mesh.items() for q, a in zip("PNTLI", v[1:])})
         used = {v[0] for v in mesh.values()}
         lost = used - set(table)

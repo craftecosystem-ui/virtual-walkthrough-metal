@@ -1,7 +1,8 @@
 # Sources of Body
 
-1. https://en.wikipedia.org/wiki/Granulation_(jewellery) (opened 25 December 2026): granulation covers a surface with small balls of precious metal. The grains in the second and sixth bead follow this.
+1. https://en.wikipedia.org/wiki/Fibula_(brooch) (opened 26 December 2026): names of the parts, body or bow, pin, spring or hinge, catch. The great clasp has these parts and copies no single brooch. That the foot turns back and is wound round the bow is told there of brooches of the second century BC.
+2. The hairpin: https://muzea.malopolska.pl/en/objects-list/1286, Museum of Tarnów Land, MT-E/3685, Hampi, about 2000; 3D model by Virtual Museums of Małopolska, CC0 1.0.
 
-That hollow beads are soldered from two halves is likely, but the museum pages that say so did not open, so it is not claimed.
+The ornaments of the absent wearer are made by the museum. They copy no work, no people and no rank.
 
-All pictures are reckoned by `scenes/rings-high/skins.py`; no file was downloaded. What is built into the walls is our own drawing and imitates no single work. Measures come from `design/plan.json`; metal, tone of the ground and pattern of the inner wall from the shaft (`scenes/shaft/forms.py`, `coat.py`).
+All pictures are reckoned by `scenes/rings-high/skins.py`; no file was downloaded for them.

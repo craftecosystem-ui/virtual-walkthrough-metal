@@ -13081,6 +13081,73 @@
     "normals": "the source's own",
     "notes": []
    }
+  },
+  {
+   "id": "8b342c6a",
+   "model": "8b342c6a5b054bf88bfad2f7837588b2",
+   "title": "Hairpin",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "east-1",
+   "where": "as placed",
+   "height": 0.0115,
+   "width": 0.052,
+   "depth": 0.0048,
+   "sizeAsStated": "width 1 cm, length 5,2 cm",
+   "sizeFrom": "scaled: length 5.2 cm",
+   "sizeNote": null,
+   "sacred": false,
+   "game": null,
+   "weapon": false,
+   "rest": "needs a holder: shown upright",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Museum of Tarnów Land",
+   "number": "MT-E/3685",
+   "link": "https://sketchfab.com/3d-models/8b342c6a5b054bf88bfad2f7837588b2",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1286",
+   "date": "ca. 2000",
+   "place": "Hampi, India",
+   "material": "metal",
+   "unknown": [],
+   "note": "wire loops in front",
+   "faults": "grain of the relief picture is stronger than on the real pin",
+   "mark": 3,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 85056,
+   "files": {
+    "far": {
+     "file": "web/pieces/8b342c6a.far.glb",
+     "triangles": 2400,
+     "bytes": 216132
+    },
+    "near": {
+     "file": "web/pieces/8b342c6a.glb",
+     "triangles": 34000,
+     "bytes": 3430252
+    },
+    "full": {
+     "file": "web/pieces/8b342c6a.full.glb",
+     "triangles": 85056,
+     "bytes": 11711816
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
   }
  ]
 }

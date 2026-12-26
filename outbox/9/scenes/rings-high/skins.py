@@ -15,7 +15,7 @@ V = lambda *c: np.array(c, np.float32)
 srgb = lambda a: np.where(a <= .0031308, a * 12.92, 1.055 * np.maximum(a, 1e-9) ** (1 / 2.4) - .055)
 mix = lambda a, b, t: a + (b - a) * (np.asarray(t)[..., None])
 # base, tarnish and dirt as the shaft's storeys have them (scenes/shaft/coat.py)
-LOOK = {"iron": ((.34, .345, .36), (.12, .115, .115), (.014, .013, .013)), "steel": ((.330, .350, .430), (.165, .180, .235), (.014, .015, .020)), "pale": ((.370, .345, .335), (.200, .185, .178), (.012, .011, .011)), "dim": ((.60, .50, .39), (.22, .175, .130), (.014, .012, .010)), "blue": ((.032, .068, .215), (.013, .027, .095), (.004, .005, .010)), "green": ((.022, .115, .090), (.010, .045, .038), (.004, .006, .006)), "black": ((.030, .026, .032), (.010, .009, .012), (.004, .004, .005)), "wine": ((.170, .022, .040), (.070, .011, .019), (.006, .004, .005)), "cup": ((.72, .455, .365), (.215, .120, .092), (.022, .014, .012)), "cast": ((.80, .715, .610), (.36, .295, .235), (.030, .024, .020)), "gold": ((1.0, .775, .380), (.52, .345, .135), (.026, .018, .014)), "bronze": ((.46, .315, .205), (.150, .098, .064), (.014, .010, .008)), "vault": ((.66, .43, .31), (.22, .125, .080), (.020, .012, .009)),
+LOOK = {"iron": ((.34, .345, .36), (.12, .115, .115), (.014, .013, .013)), "steel": ((.330, .350, .430), (.165, .180, .235), (.014, .015, .020)), "pale": ((.370, .345, .335), (.200, .185, .178), (.012, .011, .011)), "dim": ((.60, .50, .39), (.22, .175, .130), (.014, .012, .010)), "blue": ((.032, .068, .215), (.013, .027, .095), (.004, .005, .010)), "green": ((.022, .115, .090), (.010, .045, .038), (.004, .006, .006)), "black": ((.030, .026, .032), (.010, .009, .012), (.004, .004, .005)), "wine": ((.170, .022, .040), (.070, .011, .019), (.006, .004, .005)), "cup": ((.72, .455, .365), (.215, .120, .092), (.022, .014, .012)), "cast": ((.80, .715, .610), (.36, .295, .235), (.030, .024, .020)), "gold": ((1.0, .775, .380), (.52, .345, .135), (.026, .018, .014)), "dusk": ((.034, .098, .098), (.018, .056, .064), (.006, .010, .011)), "night bronze": ((.215, .140, .098), (.105, .068, .050), (.012, .008, .007)), "patina": ((.250, .300, .235), (.110, .165, .130), (.020, .024, .018)), "bronze": ((.46, .315, .205), (.150, .098, .064), (.014, .010, .008)), "vault": ((.66, .43, .31), (.22, .125, .080), (.020, .012, .009)),
         "brass": ((.910, .740, .440), (.50, .35, .16), (.045, .028, .016)), "gong": ((.560, .325, .180), (.210, .115, .062), (.040, .028, .020)), "copper": ((.955, .638, .538), (.33, .13, .08), (.026, .015, .012)),
         "silver": ((.930, .890, .820), (.40, .33, .25), (.026, .022, .020)), "night": ((.165, .245, .460), (.060, .085, .170), (.008, .010, .018)), "slate": ((.150, .162, .215), (.070, .075, .105), (.007, .007, .010)), "floor": ((.27, .195, .145), (.115, .080, .060), (.010, .008, .007))}
 TOP = 2048
@@ -90,13 +90,14 @@ def coat(t, look, h, old=(.42, .95), rough=(.18, .38, .52), cave=None, high=None
     return c, np.clip(r, .06, .95), m, h
 
 
-def save(me, name, t, c, r, m, h, table, glow=None, **more):
+def save(me, name, t, c, r, m, h, table, glow=None, across=1.0, **more):
     out = PICS(me)
     out.mkdir(parents=True, exist_ok=True)
     g = lambda a: Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)[::-1])
     g(srgb(c)).save(out / f"{name}-colour.png", compress_level=4)
     g(r).save(out / f"{name}-rough.png", compress_level=4)
     dy, dx = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) / 2 / t.py, (np.roll(h, -1, 1) - np.roll(h, 1, 1)) / 2 / t.px
+    dx = dx * across
     k = float(np.clip(np.percentile(np.abs(np.stack([dx, dy]))[:, ::3, ::3], 99.8) / .9, .004, 1.6))
     n = np.dstack([-dx / k, -dy / k, np.ones_like(dx)])
     n /= np.linalg.norm(n, axis=2, keepdims=True)
@@ -115,7 +116,7 @@ def save(me, name, t, c, r, m, h, table, glow=None, **more):
     print(name, f"{t.W} x {t.H}", q["metres"], "relief", q["normalScale"], flush=True)
 
 
-def hammered(me, name, look, table, tile=2.4, size=.05, deep=.0006, px=.0012, seed=0, old=(.42, .95), rough=(.18, .38, .52), wide=.0, hot=.0, high=None):
+def hammered(me, name, look, table, tile=2.4, size=.05, deep=.0006, px=.0012, seed=0, old=(.42, .95), rough=(.18, .38, .52), wide=.0, hot=.0, high=None, metal=1.0):
     t = Tile(tile, tile, px, seed)
     h, ridge = t.beat(size, 0, deep)
     if wide:
@@ -123,7 +124,7 @@ def hammered(me, name, look, table, tile=2.4, size=.05, deep=.0006, px=.0012, se
         h = h + gaussian_filter(h2, size / t.px * .8, mode="wrap")
     polish = smooth(.45, 0, ridge) * .25 + .45 * smooth(.5, .8, t.noise(.10, 31))
     c, r, m, h = coat(t, look, h + t.rub(), old, rough, high=np.clip(polish + (0 if high is None else high), 0, 1), seed=seed, hot=hot)
-    save(me, name, t, c, r, m, h, table)
+    save(me, name, t, c, r, m * metal, h, table)
 
 
 PET = lambda v: np.interp(v, [0, .06, .18, .35, .55, .72, .85, .94, 1], [.55, .74, .90, .99, 1, .86, .58, .26, 0])
@@ -172,8 +173,8 @@ def waves(me, table):
     h = np.maximum(dome(-d, .009, .0060), dome(-dots, .021, .013)) + e * (1 - on)
     c, r, m, _ = coat(t, "gold", h, (.45, 1.0), (.18, .36, .5), high=smooth(.003, .006, h), seed=7)
     near = smooth(.012, 0, np.minimum(d, dots))
-    g, r2, m2, _ = coat(t, "bronze", h, (.30, .85), (.26, .42, .55), cave=.75 * near, high=smooth(.10, 0, ridge) * .5, seed=8)
-    save(me, "v-wave", t, c * on[..., None] + g * (1 - on)[..., None], r * on + r2 * (1 - on), m * on + m2 * (1 - on), h, table)
+    g, r2, m2, _ = coat(t, "dusk", h, (.30, .85), (.26, .42, .55), cave=.75 * near, high=smooth(.10, 0, ridge) * .5, seed=8)
+    save(me, "v-wave", t, c * .30 * on[..., None] + g * (1 - on)[..., None], r * on + r2 * (1 - on), m * on + m2 * (1 - on), h, table)
 
 
 def bossed(me, name, table, look="bronze", stud="gold", p=.30, seed=9):
@@ -204,18 +205,26 @@ def lathed(me, name, table, look="gong", wide=1.0 * TAU / 4, high=1.0, seed=11):
     save(me, name, t, c, r, m, h.astype(np.float32), table)
 
 
-def disc(me, name, table, size=3.6, seed=17):
-    """The face of a great gong: rings of the lathe about its middle, under them the blows that tuned it."""
+def disc(me, name, table, size=4.96, seed=17, base=(.76, .48, .245), blow=.20):
+    """The face of a great gong, beaten by hand: broad shallow dents in rings about its middle, one ring beside the other. No spots: the light finds the dents by itself."""
     t = Tile(size, size, .0014, seed)
-    r = np.hypot((t.x + size / 2) % size - size / 2, (t.y + size / 2) % size - size / 2)
+    x, y = (t.x + size / 2) % size - size / 2, (t.y + size / 2) % size - size / 2
+    r = np.hypot(x, y)
     rng = np.random.default_rng(seed)
-    k = np.linspace(0, size, 2600)
-    line = gaussian_filter(rng.standard_normal(2600), 1.2)
-    band = np.interp(r, np.linspace(0, size, 60), rng.uniform(0, 1, 60))
-    e, ridge = t.beat(.060, 0, .00060)
-    h = e * (.5 + .5 * band) + np.interp(r, k, line / line.std()) * .00006
-    c, q, m, _ = coat(t, "gong", h, (.42, 1.0), (.22, .36, .5), high=np.clip(smooth(.55, .95, band) * .6 + smooth(.4, .1, r) * .7, 0, 1), seed=seed, hot=.3)
-    save(me, name, t, c, q, m, h.astype(np.float32), table)
+    c = []
+    for i in range(3, int(size / 2 / (blow * .82)) + 2):
+        q = i * blow * .82
+        n = round(TAU * q / blow)
+        g = (np.arange(n) + rng.uniform(-.16, .16, n) + .5 * (i % 2)) * TAU / n
+        c.append(np.stack([np.sin(g), np.cos(g)], 1) * (q + rng.uniform(-.012, .012, n))[:, None])
+    c = np.concatenate(c)
+    d, k = cKDTree(c).query(np.stack([x.ravel(), y.ravel()], 1), workers=1)
+    deep = rng.uniform(.75, 1.25, len(c))[k]
+    h = (.0042 * deep * np.minimum(d / (blow * .6), 1.2) ** 2).reshape(x.shape).astype(np.float32)
+    h = gaussian_filter(h, .026 / t.px, mode="wrap") * smooth(.44, .60, r)  # the boss in the middle is ground smooth and polished
+    boss = smooth(.62, .56, r)
+    tone = 1 + .10 * (t.noise(1.3, 3) - .5)
+    save(me, name, t, V(*base)[None, None] * tone[..., None] * (1 + .10 * boss)[..., None], .31 - .15 * boss, np.ones_like(h), h.astype(np.float32), table)
 
 
 def plates(me, name, table, look="floor", size=1.2, seed=13, rough=(.17, .33, .55), metal=1.0):
@@ -251,10 +260,162 @@ def flat(me, name, table, colour, rough, metal, glow=None):
     save(me, name, t, np.broadcast_to(V(*colour), (t.H, t.W, 3)) * (.85 + .3 * f)[..., None], rough + .08 * (f - .5), np.full((t.H, t.W), metal, np.float32), 0 * f, table, glow)
 
 
+def even(me, name, table, colour, rough, metal=1, glow=None):
+    """Polished metal without any picture: one colour, one roughness. The room in the mirror gives it life."""
+    t = Tile(.5, .5, .5 / 32)
+    one = np.ones((t.H, t.W), np.float32)
+    save(me, name, t, np.broadcast_to(V(*colour), (t.H, t.W, 3)), one * rough, one * metal, 0 * one, table, glow)
+
+
+def scratches(t, n, seed, long=.05):
+    """Fine scars of cloth and handling: 0 to 1, thin arcs in every direction, across the seams."""
+    rng = np.random.default_rng(seed)
+    a = np.zeros((t.H, t.W), np.float32)
+    for _ in range(n):
+        w, x, y, bend, l = rng.uniform(0, TAU), rng.uniform(0, t.w), rng.uniform(0, t.h), rng.normal(0, 6), rng.uniform(.2, 1) * long
+        s = np.linspace(0, l, int(l / t.px * 1.5) + 2)
+        g = w + bend * s
+        i, j = ((y + np.cumsum(np.sin(g)) * (s[1] - s[0])) / t.py).astype(int) % t.H, ((x + np.cumsum(np.cos(g)) * (s[1] - s[0])) / t.px).astype(int) % t.W
+        a[i, j] = np.maximum(a[i, j], rng.uniform(.25, 1) * np.sin(np.linspace(0, math.pi, len(s))))
+    return gaussian_filter(a, .5, mode="wrap") * 1.6
+
+
+def spun(me, name, table, base, rough=.22, wide=.64, high=.64, px=.000625, seed=51, blow=.024, deep=.00011, scars=260, along=False, rings=1.0):
+    """Metal spun and planished by hand: rings of the tool across v, shallow marks of a small hammer, fine scars. The colour stays even; only the light moves."""
+    t = Tile(wide, high, px, seed)
+    rng = np.random.default_rng(seed)
+    ring = gaussian_filter(rng.standard_normal(t.H), 1.3, mode="wrap")
+    ring = (ring / ring.std()).astype(np.float32)[:, None] * (.35 + 1.3 * t.noise(.16, 5))
+    if along:  # a drawn tube: the lines of the die run with it
+        ring = gaussian_filter(rng.standard_normal(t.W), 1.0, mode="wrap")
+        ring = (ring / ring.std()).astype(np.float32)[None] * (.35 + 1.3 * t.noise(.16, 5))
+    ring = ring * rings
+    e, _ = t.beat(blow, 0, deep)
+    e = gaussian_filter(e, blow * .11 / t.px, mode="wrap")  # a blow has no sharp edge
+    s = scratches(t, scars, seed)
+    h = e + ring * .0000055 + (t.noise(.15, 7) - .5) * .0009 * min(1, wide / .4) - s * .000006
+    r = rough + .030 * np.clip(ring, -1.5, 1.5) / 1.5 + .06 * (t.noise(.12, 9) - .5) + .10 * s
+    save(me, name, t, np.broadcast_to(V(*base), (t.H, t.W, 3)) * (1 - .10 * s)[..., None], r, np.ones_like(h), h.astype(np.float32), table)
+
+
+def sheets(me, name, table, base=(.030, .092, .092), wide=2.4, high=2.4, across=3, seed=1):
+    """A wall of patinated bronze sheets: narrow folded seams, every second sheet shifted by half its height, a fine grain of patina. No clouds."""
+    t = Tile(wide, high, .0012, seed)
+    p = wide / across
+    i = np.floor(t.x / p)
+    u = np.minimum(t.x % p, p - t.x % p)
+    y = (t.y + high / 2 * (i % 2)) % high
+    v = np.minimum(y, high - y)
+    fold = lambda d, w: smooth(w, w * .55, d)
+    e, _ = t.beat(.055, 0, .00013)
+    grain = t.noise(.006, 3)
+    near = np.exp(-np.minimum(u, v) / .020)
+    h = e + .0032 * np.maximum(fold(u, .008), .7 * fold(v, .006)) + (grain - .5) * .00005
+    one = np.random.default_rng(seed).uniform(-1, 1, (across, 2))[i.astype(int) % across, (((t.y + high / 2 * (i % 2)) // high) % 2).astype(int)]
+    tone = 1 + .16 * (grain - .5) + .05 * one + .25 * fold(u, .008) - .22 * near * (1 - fold(u, .009))
+    save(me, name, t, V(*base)[None, None] * tone[..., None], .50 + .10 * (grain - .5) - .10 * fold(u, .008), np.full_like(h, .40), h.astype(np.float32), table)
+
+
+def leaf(me, name, table, base=(.95, .65, .25), wide=.32, high=.52, seed=61):
+    """One leaf fills the picture, its rib on the seam: rib and veins chased from behind, a fine line inside the edge."""
+    from leaves import HALF, LONG, WIDE
+    t = Tile(wide, high, .0005, seed)
+    x = np.minimum(t.x, wide - t.x)
+    left = (t.x > wide / 2) * .5
+    q = np.array(HALF) * [WIDE / 2, LONG]
+    edge = np.interp(t.y, q[:, 1][1:], q[:, 0][1:])
+    ridge = lambda d, w: np.exp(-(d / w) ** 2)
+    k = .046
+    d = np.abs((t.y - .02 - .55 * x - 1.3 * x ** 2) / k + left - np.round((t.y - .02 - .55 * x - 1.3 * x ** 2) / k + left)) * k * .87
+    on = smooth(.012, .022, edge - x) * (t.y < LONG * .72)
+    line = ridge(edge - x - .010, .0011) * (t.y < LONG * .80) * (t.y > .03)
+    e, _ = t.beat(.022, 0, .00020)
+    e = gaussian_filter(e, .0026 / t.px, mode="wrap")
+    s = scratches(t, 60, seed)
+    h = e + .0016 * ridge(x, .0028) * smooth(LONG, LONG * .6, t.y) + .00055 * ridge(d, .0016) * on - .0004 * line
+    r = .27 + .06 * (t.noise(.05, 3) - .5) + .12 * line + .08 * s
+    save(me, name, t, np.broadcast_to(V(*base), (t.H, t.W, 3)) * (1 - .35 * line)[..., None], r, np.ones_like(h), h.astype(np.float32), table)
+
+
+GONG = dict(parts=16, r0=.78, r1=2.40, mid=1.55)  # one wedge of the face fills the picture; it goes round `parts` times
+
+
+def forged(me, name, table, base=(.76, .48, .245), seed=57):
+    """The face of a forged gong: small round blows that overlap, in circles about the boss, and the darker ground left between them. u runs round, v outwards."""
+    parts, r0, r1 = GONG["parts"], GONG["r0"], GONG["r1"]
+    t = Tile(TAU * r1 / parts, r1 - r0, .0010, seed)
+    rng = np.random.default_rng(seed)
+    r = t.y + r0
+    g = t.x / t.w * TAU / parts
+    h = np.zeros_like(r)
+    q, row = r0 - .03, 0
+    while q < r1 + .06:
+        size = rng.uniform(.030, .040)  # half the width of a blow in this circle
+        n = max(1, round(TAU * q / parts / (size * 1.80)))
+        a = (np.arange(n) + .5 * (row % 2) + rng.uniform(-.13, .13, n)) * TAU / parts / n
+        near = np.abs(t.y[:, 0] + r0 - q) < size * 1.4
+        for w in a:
+            deep, s, p = rng.uniform(.0013, .0021), size * rng.uniform(.88, 1.12), q + rng.normal(0, .003)
+            d = (g[near] - w + TAU / parts / 2) % (TAU / parts) - TAU / parts / 2
+            e = np.hypot(d * r[near], r[near] - p) / s
+            h[near] = np.minimum(h[near], -deep * np.maximum(0, 1 - e ** 2))
+        q += size * 1.62
+        row += 1
+    ground = gaussian_filter(smooth(-.00040, -.00002, h), 1.8, mode="wrap")
+    h = gaussian_filter(h, 2.2, mode="wrap")
+    s = scratches(t, 300, seed)
+    c = np.broadcast_to(V(*base), (t.H, t.W, 3)) * (1 - .52 * ground - .06 * s)[..., None]
+    save(me, name, t, c, .27 + .16 * ground + .08 * s, np.ones_like(h), (h - s * .000005).astype(np.float32), table, across=r1 / r)
+    table[name]["metres"][0] = round(TAU * GONG["mid"] / parts, 5)  # measured at the middle of the face
+
+
+def garland(me, name, table, wide=.16, high=.08):
+    """The engraved band behind the rim of a bell: a running wave with a leaf in every turn, between two beaded lines, cut into pale brass."""
+    t = Tile(wide, high, .00025, 21)
+    x, y = t.x / wide, (t.y - high / 2) / high
+    q = np.sin(TAU * x) * .20
+    cut = np.abs(y - q) * high / np.sqrt(1 + (TAU * .20 * high / wide * np.cos(TAU * x)) ** 2) - .0017
+    for c, s in ((.25, -1), (.75, 1)):
+        u, v = (x - c) * wide, (y - s * .13) * high
+        for a in (-.9, 0, .9):
+            p, r = u * math.cos(a) - v * s * math.sin(a), u * math.sin(a) + v * s * math.cos(a)
+            leaf = np.abs(p) - .0052 * np.sqrt(np.clip(1 - ((r - .008) / .012) ** 2, 0, 1)) + .0002
+            cut = np.minimum(cut, np.where(np.abs(r - .008) < .012, np.maximum(leaf, -leaf - .0017), 9))
+    for s in (-1, 1):
+        cut = np.minimum(cut, np.abs(y - s * .40) * high - .0009)
+        b = (x * 20) % 1 - .5
+        cut = np.minimum(cut, np.hypot(b * wide / 20, (y - s * .455) * high) - .0021)
+    on = smooth(.0003, -.0003, cut).astype(np.float32)
+    leaves_ = np.zeros_like(on)
+    for c, s in ((.25, -1), (.75, 1)):
+        u, v = (x - c) * wide, (y - s * .13) * high
+        for a in (-.9, 0, .9):
+            p, r = u * math.cos(a) - v * s * math.sin(a), u * math.sin(a) + v * s * math.cos(a)
+            leaves_ = np.maximum(leaves_, smooth(.0004, -.0004, np.abs(p) - .0052 * np.sqrt(np.clip(1 - ((r - .008) / .012) ** 2, 0, 1))) * (np.abs(r - .008) < .012))
+    ground = smooth(.392, .380, np.abs(y)) * (1 - on) * (1 - leaves_)  # the ground is matted with a small punch, wave and leaves stay bright
+    dots, _ = t.beat(.0026, 0, .00020)
+    line = gaussian_filter(t.beat(.03, 1, .00010)[0], .0035 / t.px, mode="wrap")
+    h = -.0009 * on + ground * (dots - .00022) + line + .0002 * leaves_
+    base, dark = V(.64, .48, .24), V(.16, .080, .032)  # hollows are warm: the engine has no light from metal to metal
+    c = np.broadcast_to(base, (t.H, t.W, 3)) * (1 - .30 * ground)[..., None]
+    save(me, name, t, mix(c, dark, on * .95), .22 + .33 * on + .20 * ground, 1 - .5 * on, h.astype(np.float32), table)
+
+
 def voice(q):
     me = "voice"
+    spun(me, "v-horn", q, (.60, .45, .22), .29, seed=51, blow=.028, deep=.00022)
+    spun(me, "v-bell", q, (.50, .28, .165), .30, seed=52, blow=.026, deep=.00024)
+    spun(me, "v-tube", q, (.50, .28, .165), .28, wide=.16, seed=53, blow=.020, deep=.00016, scars=70, along=True, rings=.6)
+    spun(me, "v-draw", q, (.62, .54, .37), .29, wide=.16, seed=58, blow=.020, deep=.00016, scars=70, along=True, rings=.6)
+    spun(me, "v-pale", q, (.62, .54, .37), .29, seed=54, blow=.027, deep=.00022)  # horns stay deeper than the works they hold
+    leaf(me, "v-leaf", q)
+    even(me, "v-throat", q, (.80, .56, .30), .30)
+    even(me, "v-felt", q, (.030, .018, .012), .95, 1)  # as metal, or its sheen is grey under a strong lamp
+    garland(me, "v-garland", q)
+    sheets(me, "v-wall", q)
+    hammered(me, "v-old", "patina", q, .5, .02, .00005, px=.0005, seed=31, old=(.2, .7), rough=(.40, .55, .6))
     hammered(me, "v-gold", "gold", q, 2.4, .062, .0010, seed=1, old=(.44, .98), rough=(.33, .48, .58), wide=.0016, hot=.2)
-    hammered(me, "v-vault", "vault", q, 2.4, .085, .0013, seed=2, old=(.30, .90), rough=(.24, .42, .54), hot=.4)
+    hammered(me, "v-vault", "night bronze", q, 2.4, .085, .00045, seed=2, old=(.30, 1.1), rough=(.34, .44, .54))
     hammered(me, "v-bronze", "bronze", q, 1.2, .030, .00030, px=.0010, seed=3, old=(.30, .92), rough=(.21, .38, .5))
     hammered(me, "v-brass", "brass", q, 1.2, .022, .00008, px=.0010, seed=4, old=(.52, 1.1), rough=(.11, .28, .45))
     hammered(me, "v-line", "brass", q, .6, .020, .00005, px=.0010, seed=6, old=(.40, 1.0), rough=(.16, .34, .45))
@@ -262,14 +423,17 @@ def voice(q):
     hammered(me, "v-top", "bronze", q, .8, .05, .00010, px=.0010, seed=14, old=(.2, .8), rough=(.24, .36, .5))
     petals(me, "v-petals", q)
     waves(me, q)
-    bossed(me, "v-bossed", q)
+    bossed(me, "v-bossed", q, "dusk")
     lathed(me, "v-gong", q)
-    disc(me, "v-disc", q)
+    spun(me, "v-cone", q, (.050, .025, .014), .50, seed=56, blow=.030, deep=.00016)  # inside a mouth: deep, so that the work stands before a quiet ground
+    even(me, "v-boss", q, (.80, .52, .27), .20)
+    forged(me, "v-disc", q)
     plates(me, "v-floor", q)
     drawn(me, "v-pipe", q)
-    flat(me, "v-dark", q, (.02, .015, .012), .6, 0)
-    flat(me, "v-lit", q, (1.0, .78, .42), .30, 1, (.9, .55, .22))
-    flat(me, "v-trough", q, (.9, .7, .5), .5, 0, (5.0, 2.7, 1.15))
+    flat(me, "v-dark", q, (.007, .006, .006), .72, 1)  # as a metal it has no pale sheen at a flat angle
+    flat(me, "v-deep", q, (.022, .011, .006), .62, 1)  # the throat: metal gone dark; as no metal it threw a white sheen under the lamp
+    flat(me, "v-lit", q, (.10, .052, .024), .60, 1, (.03, .016, .006))  # the inside of a bell lamp: warm, never the brightest thing of a view
+    flat(me, "v-trough", q, (.9, .7, .5), .5, 0, (2.4, 1.3, .55))
     flat(me, "v-cool", q, (.5, .6, .8), .3, 0, (.75, 1.25, 2.3))
     flat(me, "v-glow", q, (.9, .8, .7), .4, 0, (30, 20.5, 11.5))
 
@@ -504,39 +668,105 @@ def enamel(me, name, table, look, seed):
     save(me, name, t, c, .13 + .10 * a, np.zeros_like(a), e, table, f0=.06)
 
 
+def tinned(me, name, table, thin=.0, rough=.27, wide=.36, high=1.44, px=.0007, seed=81):
+    """Bronze wire drawn by hand and tinned: marks of the die along it, flats of the hammer, small pits, and where hands and cloths came the tin is thin and the bronze shows warm."""
+    t = Tile(wide, high, px, seed)
+    rng = np.random.default_rng(seed)
+    die = gaussian_filter(rng.standard_normal(t.W), 1.1, mode="wrap")
+    die = (die / die.std()).astype(np.float32)[None] * (.25 + 1.3 * t.noise(.12, 5, 5))
+    flats, ridge = t.beat(.034, 0, .00034)
+    flats = gaussian_filter(flats, .0035 / t.px, mode="wrap")
+    fine = t.noise(.0045, 9)
+    pits = .6 * smooth(.90, 1.0, fine) * smooth(.55, .85, t.noise(.07, 10))
+    s = scratches(t, 420, seed, .07)
+    bare = smooth(.54 - thin, .98 - thin, .62 * t.noise(.16, 11, 3) + .22 * t.noise(.03, 12, 3) + .16 * t.noise(.006, 13, 4))
+    dull = smooth(.35, .85, t.noise(.10, 14, 1.8))
+    tin, grey, bronze, dark = V(.73, .71, .665), V(.47, .445, .40), V(.62, .375, .195), V(.085, .058, .038)
+    c = mix(np.broadcast_to(tin, (t.H, t.W, 3)), grey, .75 * dull * (1 - .5 * bare))
+    c = mix(c, bronze, .85 * bare)
+    c = mix(c, dark, np.clip(.85 * pits + .05 * smooth(.08, 0, ridge), 0, 1)) * (1 - .08 * s)[..., None]
+    h = flats + die * .000009 - pits * .00022 - bare * .00003 - s * .000008 + (t.noise(.10, 7) - .5) * .0011
+    r = rough + .15 * dull - .05 * bare + .30 * pits + .08 * s + .018 * np.clip(die, -2, 2)
+    save(me, name, t, c, np.clip(r, .16, .8), 1 - .6 * pits, h.astype(np.float32), table)
+
+
+def reddened(me, name, table, wide=2.4, high=2.4, across=3, seed=83, px=.0012, shade=None):
+    """The walls: copper sheets gone deep red in the fire, narrow folded seams, every second sheet shifted by half its height. `shade(x, y)` lays a shadow on it, 0 to 1."""
+    small = Tile(2.4, 2.4, .0012, seed)
+    p = small.w / across
+    i = np.floor(small.x / p)
+    u = np.minimum(small.x % p, p - small.x % p)
+    y = (small.y + small.h / 2 * (i % 2)) % small.h
+    v = np.minimum(y, small.h - y)
+    fold = lambda d, w: smooth(w, w * .55, d)
+    e, _ = small.beat(.060, 0, .00030)
+    big, mid, grain = small.noise(.75, 1), small.noise(.16, 2, 1.5), small.noise(.006, 3)
+    near = np.exp(-np.minimum(u, v) / .030)
+    run = small.noise(.045, 4, 9) * smooth(.4, .8, small.noise(.5, 5))
+    hot, deep, black = V(.46, .092, .054), V(.255, .044, .032), V(.060, .017, .014)
+    c = mix(np.broadcast_to(hot, (small.H, small.W, 3)), deep, smooth(.16, .92, .62 * big + .26 * mid + .12 * grain))
+    c = mix(c, black, np.clip(.42 * near * (1 - fold(u, .009)) + .30 * smooth(.62, .9, run), 0, 1))
+    c = mix(c, V(.60, .20, .12), .45 * fold(u, .007))
+    h = e + .0034 * np.maximum(fold(u, .008), .7 * fold(v, .006)) + (grain - .5) * .00006
+    r = .50 + .14 * (mid - .5) + .10 * (grain - .5) - .12 * fold(u, .008)
+    if shade is None:
+        save(me, name, small, c, r, np.full_like(h, .22), h.astype(np.float32), table)
+        return
+    t = Tile(wide, high, px, seed)
+    a, b = ((t.y / small.py).astype(int) % small.H, (t.x / small.px).astype(int) % small.W)
+    k = shade(t.x, t.y).astype(np.float32)
+    save(me, name, t, c[a, b] * (1 - .955 * k)[..., None], np.clip(r[a, b] + .22 * k, 0, .9), .22 * (1 - k), (h[a, b] * (1 - .3 * k)).astype(np.float32), table)
+
+
+def cord_(me, name, table, wide=.28, high=.14, seed=85):
+    """Two strands of wire twisted: u round it, v along."""
+    t = Tile(wide, high, .0006, seed)
+    w = ((t.x / wide * 2 + t.y / high) % 1) - .5
+    h = .014 * np.sqrt(np.clip(1 - (w / .5) ** 2, 0, 1))
+    cave = smooth(.34, .49, np.abs(w))
+    c, r, m, _ = coat(t, "bronze", h, (.2, .9), (.26, .40, .55), cave=cave, seed=seed)
+    save(me, name, t, c, r, m, h.astype(np.float32), table)
+
+
+def shade_of_nobody(x, y):
+    """The shadow on the wall: larger than life, soft at its edge, softer the higher it stands; aslant, as the light comes aslant."""
+    import body as B
+    k = B.SCALE
+    X, Yy = (x - 2.4) * B.SLANT / k, (y + .03) / k
+    from clasp import figure
+    d = figure(X, Yy) * k
+    w = .075 + .055 * np.clip(y / 4.2, 0, 1)
+    core = smooth(w, -w, d)
+    halo = smooth(.42, -.05, d) * .34
+    return np.clip(np.maximum(core * .97, halo), 0, 1)
+
+
 def body(q):
     me = "body"
-    old, rough = (.30, .95), (.24, .40, .52)
-    for n, look, s in (("b-copper", "cup", 51), ("b-silver", "silver", 57), ("b-iron", "iron", 58), ("b-bell", "cast", 59)):
-        hammered(me, n, look, q, 2.4, .055, .0008, seed=s, old=old, rough=rough, wide=.0010)
-    enamel(me, "b-blue", q, "blue", 71)
-    enamel(me, "b-green", q, "green", 72)
-    rosettes(me, "b-lace", q, ground="wine", inlay="silver", seed=73)
-    rosettes(me, "b-rose", q, ground="green")
-    grains(me, "b-grain", q, ground="blue")
-    grains(me, "b-seed", q, ground="wine", inlay="silver", seed=47)
-    pearled(me, "b-pearl", q)
-    flat(me, "b-nacre", q, (.86, .74, .60), .14, 0)
-    hammered(me, "b-gold", "gold", q, .8, .018, .00008, px=.0010, seed=53, old=(.5, 1.05), rough=(.17, .32, .45))
+    tinned(me, "b-tin", q)
+    tinned(me, "b-worn", q, thin=.20, rough=.20, seed=82)
+    hammered(me, "b-solder", "steel", q, .3, .012, .0004, px=.0006, seed=86, rough=(.32, .45, .6))
+    reddened(me, "b-wall", q)
+    reddened(me, "b-shade", q, wide=4.8, high=4.8, px=.0024, shade=shade_of_nobody)
+    cord_(me, "b-rope", q)
+    hammered(me, "b-vault", "cup", q, 2.4, .075, .00060, seed=87, old=(-.1, .75), rough=(.36, .50, .6), wide=.0012)
+    flat(me, "b-cord", q, (.020, .016, .014), .6, 1)
+    hammered(me, "b-cradle", "bronze", q, .8, .022, .00020, px=.0010, seed=88, old=(.1, .7), rough=(.34, .46, .6))
+    even(me, "b-felt", q, (.030, .012, .010), .95, 0)
+    hammered(me, "b-gold", "gold", q, .3, .009, .00005, px=.0005, seed=53, old=(.55, 1.15), rough=(.20, .33, .45))
+    hammered(me, "b-silver", "silver", q, .3, .009, .00005, px=.0005, seed=57, old=(.5, 1.1), rough=(.22, .36, .48))
     hammered(me, "b-brass", "brass", q, 1.2, .022, .00008, px=.0010, seed=4, old=(.44, 1.0), rough=(.18, .34, .45))
     hammered(me, "b-bronze", "dim", q, 1.2, .030, .00030, px=.0010, seed=3, old=(.24, .85), rough=(.25, .40, .5))
-    hammered(me, "b-line", "gold", q, .6, .020, .00005, px=.0010, seed=6, old=(.45, 1.0), rough=(.18, .34, .45))
+    hammered(me, "b-line", "silver", q, .6, .020, .00005, px=.0010, seed=6, old=(.45, 1.0), rough=(.22, .34, .45))
     hammered(me, "b-stand", "dim", q, 1.0, .024, .00055, px=.0009, seed=12, old=(.24, .9), rough=(.24, .38, .5))
     hammered(me, "b-top", "dim", q, .8, .05, .00010, px=.0010, seed=14, old=(.2, .8), rough=(.26, .36, .5))
     petals(me, "b-petals", q, "silver", "dim")
-    bossed(me, "b-bossed", q, "dim", "silver", seed=54)
-    plates(me, "b-floor", q, "pale", seed=55, rough=(.23, .38, .56))
-    t = Tile(1, 1, .002, 56)
-    f = t.noise(.3)
-    save(me, "b-mirror", t, np.broadcast_to(V(.90, .86, .80), (t.H, t.W, 3)) * (.94 + .1 * f)[..., None], .03 + .03 * smooth(.6, .9, f), np.ones_like(f), 0 * f, q)
-    for i, (n, c) in enumerate(STONES.items()):
-        stone(me, n, q, c, 60 + i)
+    plates(me, "b-floor", q, "pale", seed=55, rough=(.23, .36, .54))
     flat(me, "b-lit", q, (1.0, .80, .60), .30, 1, (.9, .62, .38))
-    flat(me, "b-trough", q, (.9, .7, .5), .5, 0, (3.0, 2.1, 1.3))
     flat(me, "b-glow", q, (.9, .8, .7), .4, 0, (22, 17, 11))
 
 
-NAMES = {"body": ["b-copper", "b-silver", "b-iron", "b-bell", "b-blue", "b-green", "b-lace", "b-rose", "b-grain", "b-seed", "b-pearl", "b-nacre", "b-gold", "b-brass", "b-bronze", "b-line", "b-stand", "b-top", "b-petals", "b-bossed", "b-floor", "b-mirror", "b-garnet", "b-crystal", "b-emerald", "b-lapis", "b-lit", "b-trough", "b-glow"], "sky": ["s-night", "s-dusk", "s-deep", "s-face", "s-milk", "s-star", "s-scale", "s-brass", "s-bronze", "s-lapis", "s-silver", "s-gold", "s-moons", "s-line", "s-floor", "s-petals", "s-trough", "s-bossed", "s-stand", "s-top", "s-lit", "s-glow", "s-cool", "s-sun"], "voice": ["v-gold", "v-bronze", "v-brass", "v-petals", "v-trough", "v-wave", "v-gong", "v-disc", "v-pipe", "v-dark", "v-vault", "v-floor", "v-line", "v-bossed", "v-stand", "v-top", "v-lit", "v-cool", "v-glow"]}
+NAMES = {"body": ["b-tin", "b-worn", "b-solder", "b-wall", "b-shade", "b-rope", "b-vault", "b-cord", "b-cradle", "b-felt", "b-gold", "b-silver", "b-brass", "b-bronze", "b-line", "b-stand", "b-top", "b-petals", "b-floor", "b-lit", "b-glow"], "sky": ["s-night", "s-dusk", "s-deep", "s-face", "s-milk", "s-star", "s-scale", "s-brass", "s-bronze", "s-lapis", "s-silver", "s-gold", "s-moons", "s-line", "s-floor", "s-petals", "s-trough", "s-bossed", "s-stand", "s-top", "s-lit", "s-glow", "s-cool", "s-sun"], "voice": ["v-horn", "v-bell", "v-tube", "v-draw", "v-cone", "v-boss", "v-pale", "v-leaf", "v-throat", "v-felt", "v-garland", "v-wall", "v-old", "v-gold", "v-bronze", "v-brass", "v-petals", "v-trough", "v-wave", "v-gong", "v-disc", "v-pipe", "v-dark", "v-deep", "v-vault", "v-floor", "v-line", "v-bossed", "v-stand", "v-top", "v-lit", "v-cool", "v-glow"]}
 
 
 def table(me):
