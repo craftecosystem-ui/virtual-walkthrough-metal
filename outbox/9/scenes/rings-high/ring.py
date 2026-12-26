@@ -131,6 +131,8 @@ class Room:
 
     back = None  # a room may tell for a place which way its back is: small round parts then get finer light, with the border of their light picture there
 
+    sides = 12  # corners of the round lamps
+
     def __init__(self, me):
         self.pre, self.me, self.rows, self.part, self.lamps, self.stands, self.guests, self.spots, self.tie = "v-", me, [], "east", [], {}, [], {}, "."
 

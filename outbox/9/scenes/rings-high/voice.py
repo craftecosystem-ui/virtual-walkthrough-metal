@@ -682,10 +682,10 @@ def thirds(row):
 
 def room():
     R = Room("voice")
-    R.part, R.hinges, R.hand, R.back = "east", [], 1, back("voice")
+    R.part, R.hinges, R.hand, R.back, R.sides = "east", [], 1, back("voice"), 28
     gallery(R, False)
     W = Room("w")
-    W.hinges, W.hand, W.back = [], -1, back("voice", -1)  # built as the east and turned round, the works are not
+    W.hinges, W.hand, W.back, W.sides = [], -1, back("voice", -1), 28  # built as the east and turned round, the works are not
     gallery(W, True)
     R.mirrored(W.rows, "west")
     R.stands |= W.stands

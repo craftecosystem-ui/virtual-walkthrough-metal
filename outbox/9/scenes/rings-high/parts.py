@@ -114,13 +114,13 @@ def stand(R, id_, x, z, floor, r, high, skin="v-stand", ring="v-brass", n=18):
 
 def bell_lamp(R, x, y, z, top, size=.24, skin="v-brass", power=60, colour=(1, .82, .60)):
     """A lamp shaped like a small open bell, its flame of glass hangs under the lip."""
-    s = size
+    s, n = size, R.sides
     q = np.array([(.03, 1.30), (.22, 1.21), (.40, 1.02), (.49, .70), (.56, .40), (.70, .18), (1.0, 0)]) * s
-    R.turned(skin, q[::-1], (x, y, z), 12, dens=.8)
-    R.turned(skin, [(.955 * s, -.012), (1.010 * s, -.010), (1.0 * s, .012)], (x, y, z), 12, dens=.6)
-    R.turned("v-lit", (q * [.96, 1] + [0, -.012])[::-1], (x, y, z), 12, dens=.6, inside=True, cuts=(1, 2, 4))
+    R.turned(skin, q[::-1], (x, y, z), n, dens=.8)
+    R.turned(skin, [(.955 * s, -.012), (1.010 * s, -.010), (1.0 * s, .012)], (x, y, z), n, dens=.6)
+    R.turned("v-lit", (q * [.96, 1] + [0, -.012])[::-1], (x, y, z), n, dens=.6, inside=True, cuts=(1, 2, 4))
     t = np.linspace(-1, 1, 6)
-    R.turned("v-glow", [(.27 * s * math.sqrt(max(0, 1 - v * v)) + 1e-9, .42 * s + .30 * s * v) for v in t], (x, y, z), 12, dens=.5)
+    R.turned("v-glow", [(.27 * s * math.sqrt(max(0, 1 - v * v)) + 1e-9, .42 * s + .30 * s * v) for v in t], (x, y, z), n, dens=.5)
     R.tube(skin, [(x, y + 1.28 * s, z), (x, (y + top) / 2, z), (x, top + .05, z)], .009, 5, dens=.2)
     R.lamps.append(dict(at=[x, y + .02 * s, z], size=.27 * s, power=power, colour=list(colour), kind="lamp"))
 
@@ -295,7 +295,7 @@ def both(R, gallery):
     R.part = "east"
     gallery(R, False)
     W = Room("w")
-    W.pre, W.back = R.pre, R.back and back(R.me, -1)
+    W.pre, W.sides, W.back = R.pre, R.sides, R.back and back(R.me, -1)
     gallery(W, True)
     R.mirrored(W.rows, "west")
     R.stands |= W.stands
