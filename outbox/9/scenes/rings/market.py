@@ -30,7 +30,7 @@ class Market(Ring):
 
     BROAD = {"counter": 2.0, "goods": 2.2, "cloth": 6, "lane": 6, "slits": 1, "ends": 5, "hall": 4, "lantern": 5, "row": 5}  # broad warm light against dark walls; the works' own lamps stay as they are
 
-    BRIGHT = {"market-west-1": .75, "market-east-8": .78, "market-east-1": 3.4, "market-west-2": 1.5, "market-east-2": 1.5}  # dark iron wants more light than bronze
+    BRIGHT = {"market-west-1": .75, "market-east-8": .78, "market-east-1": 3.4, "market-west-2": .75, "market-east-2": 1.5}  # dark iron wants more light than bronze
 
     def __init__(self):
         super().__init__(ID)
