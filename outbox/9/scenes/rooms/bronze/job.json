@@ -1,7 +1,7 @@
 {
  "room": "bronze",
  "web": true,
- "samples": 42,
+ "samples": 44,
  "seconds": 200,
  "exposure": 0,
  "shots": [
@@ -12,16 +12,6 @@
     8.8
    ],
    "az": 282.6,
-   "pitch": 5,
-   "fov": 80
-  },
-  {
-   "name": "second",
-   "from": [
-    24.11,
-    8.8
-   ],
-   "az": 212.4,
    "pitch": 5,
    "fov": 80
   },
@@ -58,6 +48,17 @@
    "judge": "middle"
   },
   {
+   "name": "mule",
+   "from": [
+    163.42,
+    8.263
+   ],
+   "az": 179.0,
+   "pitch": -8,
+   "fov": 54,
+   "judge": "middle"
+  },
+  {
    "name": "buddha",
    "from": [
     16.16,
@@ -65,6 +66,28 @@
    ],
    "az": 236.6,
    "pitch": 3,
+   "fov": 54,
+   "judge": "middle"
+  },
+  {
+   "name": "sheng",
+   "from": [
+    309.86,
+    6.834
+   ],
+   "az": 293.3,
+   "pitch": -8,
+   "fov": 54,
+   "judge": "middle"
+  },
+  {
+   "name": "ding",
+   "from": [
+    231.66,
+    6.06
+   ],
+   "az": 246.6,
+   "pitch": -8,
    "fov": 54,
    "judge": "middle"
   },
@@ -89,71 +112,51 @@
    "pitch": -4,
    "fov": 54,
    "judge": "middle"
+  },
+  {
+   "name": "gong",
+   "from": [
+    144.37,
+    8.072
+   ],
+   "az": 159.5,
+   "pitch": -8,
+   "fov": 54,
+   "judge": "middle"
+  },
+  {
+   "name": "lion",
+   "from": [
+    290.06,
+    6.727
+   ],
+   "az": 273.5,
+   "pitch": -8,
+   "fov": 54,
+   "judge": "middle"
+  },
+  {
+   "name": "ewer",
+   "from": [
+    258.2,
+    6.071
+   ],
+   "az": 275.5,
+   "pitch": -6,
+   "fov": 54,
+   "judge": "middle"
+  },
+  {
+   "name": "kneel",
+   "from": [
+    221.69,
+    6.282
+   ],
+   "az": 204.5,
+   "pitch": -6,
+   "fov": 54,
+   "judge": "middle"
   }
  ],
- "bake": {
-  "samples": 64,
-  "size": 2048
- },
- "captures": [
-  {
-   "file": "cap-1.npy",
-   "at": [
-    -35.8465,
-    2.6,
-    14.8481
-   ],
-   "samples": 24,
-   "wide": 2048
-  },
-  {
-   "file": "cap-2.npy",
-   "at": [
-    -36.8956,
-    1.7,
-    8.8367
-   ],
-   "samples": 24,
-   "wide": 2048
-  },
-  {
-   "file": "cap-3.npy",
-   "at": [
-    -36.1237,
-    1.2,
-    14.9629
-   ],
-   "samples": 24,
-   "wide": 2048
-  },
-  {
-   "file": "cap-4.npy",
-   "at": [
-    -36.6341,
-    1.5,
-    20.6715
-   ],
-   "samples": 24,
-   "wide": 2048
-  },
-  {
-   "file": "cap-5.npy",
-   "at": [
-    -35.2922,
-    7.0,
-    14.6185
-   ],
-   "samples": 24,
-   "wide": 2048
-  }
- ],
- "shadows": [
-  "clothn",
-  "floor"
- ],
- "shadowLamps": {
-  "clothn": [
-   "dance"
-  ]
- }
+ "judge": true
 }

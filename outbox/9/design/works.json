@@ -2206,8 +2206,8 @@
    "spot": 11,
    "where": "around",
    "height": 0.314,
-   "width": 0.294,
-   "depth": 0.18,
+   "width": 0.2935,
+   "depth": 0.1763,
    "sizeAsStated": "H x W x D: 32.2 × 32.2 × 15.7 cm (12 11/16 × 12 11/16 × 6 3/16 in)",
    "sizeFrom": "the scan has its true size and was not scaled",
    "sacred": false,
@@ -2232,7 +2232,23 @@
    "source": null,
    "onDisk": false,
    "sourceTriangles": 299856,
-   "files": {},
+   "files": {
+    "far": {
+     "file": "web/pieces/d8c646aa.far.glb",
+     "triangles": 4893,
+     "bytes": 300784
+    },
+    "near": {
+     "file": "web/pieces/d8c646aa.glb",
+     "triangles": 109988,
+     "bytes": 4340324
+    },
+    "full": {
+     "file": "web/pieces/d8c646aa.full.glb",
+     "triangles": 299856,
+     "bytes": 13773360
+    }
+   },
    "made": {
     "turn": [
      [
@@ -2289,7 +2305,23 @@
    "source": null,
    "onDisk": false,
    "sourceTriangles": 400416,
-   "files": {},
+   "files": {
+    "far": {
+     "file": "web/pieces/f27bf87f.far.glb",
+     "triangles": 4498,
+     "bytes": 188860
+    },
+    "near": {
+     "file": "web/pieces/f27bf87f.glb",
+     "triangles": 90000,
+     "bytes": 2308488
+    },
+    "full": {
+     "file": "web/pieces/f27bf87f.full.glb",
+     "triangles": 290000,
+     "bytes": 6094260
+    }
+   },
    "made": {
     "turn": [
      [
