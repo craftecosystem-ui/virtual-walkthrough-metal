@@ -5,6 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
+import rounds
 import web
 from form import BELLS, PLAN, WORKS
 from lotus import AZ, FLOOR, LEAVES, RIM, WALL_AT, Leaf
@@ -19,7 +20,7 @@ WALL, HIGH = WALL_AT, 1.05
 DOOR, TALL = .70, 2.40                                               # as the doors' outer faces in the last steps
 SIDES = {"north-left": (-1, -1), "north-right": (-1, 1), "south-left": (1, -1), "south-right": (1, 1)}
 q = Parts()
-LIGHTS = []
+LIGHTS, FACES = [], []
 RING, LAMPS = 4.72, 72                                               # the ring of oil lamps round the sand: on fixed floor, clear of the gong's table and of every stand
 TIFFIN, LION = "81441583", dict(id="d84f0239", width=.184, height=.229, depth=.094)
 LEVEL = {2: .46, 4: .61, 5: .37, 6: .80, 7: .37, 8: .61, 10: .55, 11: .72, 12: .86, 13: .74}    # measured on the drawing: with it each work stands at about 1.4 times its file
@@ -186,6 +187,7 @@ def stands():
             lathe("stands", "dark", curve([(r * .80 + .05, 0), (r * .80 + .045, .018), (.075, .055), (.036, .16), (.028, top * .55), (.036, top - .10), (r * .7, top - .035), (r, top - .022)], 4), at + UP * FLOOR, 36)
             turned(q, "stands", "line", [(r, top - .022), (r + .004, top - .014), (r + .002, top - .002), (r - .006, top), (0, top)], at + UP * FLOOR, 36)
         tops[n] = top
+        FACES.append((at, face))
         works.append(dict(spot=n, stand=n, id=w["id"], x=float(at[0]), y=FLOOR + top, z=float(at[2]), turn=round(math.degrees(math.atan2(face[0], face[2])), 3), size=[w["width"], w["height"], w["depth"]]))
         aim = at + UP * (FLOOR + top + w["height"] * .5)
         if n == 1:
@@ -269,6 +271,12 @@ def moves():
     return {"tray": "gong", "trayrim": "gong", "trayband": "gong", **q_}
 
 
+def behind(p):
+    """The way from the visitor to the hidden side: behind a work's stand away from the side it shows, elsewhere outwards."""
+    at, face = min(FACES, key=lambda f: math.hypot(f[0][0] - p[0], f[0][2] - p[2]))
+    return -face if math.hypot(at[0] - p[0], at[2] - p[2]) < 1.7 else np.asarray(p, float) * [1, 0, 1]
+
+
 def main():
     floor()
     wall()
@@ -284,6 +292,9 @@ def main():
     near = [("leaf", .003), ("back", .02), ("rim", .003), ("vein", .004), ("boss", .003), ("lamps", .0006), ("wall", .003), ("floor", .002), ("stands", .0012), ("plinth", .0015), ("portal", .002), ("door", .002), ("tray", .002)]
     far = [("leaf", .05), ("back", .05), ("rim", .012), ("wall", .03)]
     dense = [("leaf", 22), ("back", 9), ("rim", 14), ("vein", 13), ("boss", 13), ("lamps", 26), ("floor", 34), ("tray", 34), ("wall", 26), ("stands", 40), ("plinth", 40), ("portal", 26), ("door", 26)]
+    level = dict(dense)
+    rounds.calm(q, behind, ("stands", "plinth", "lamps"), level)
+    rounds.calm(q, behind, ("rim",), level, points=0)
     web.export(ME, q, near, far, dense, skip_far=("vein", "boss", "lamps", "floor", "tray", "stands", "plinth", "portal", "door"))
 
 

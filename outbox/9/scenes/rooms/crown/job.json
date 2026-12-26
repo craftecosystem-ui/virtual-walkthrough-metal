@@ -345,7 +345,7 @@
  "flame": 134,
  "flameSize": 1.35,
  "bake": {
-  "samples": 24,
+  "samples": 256,
   "size": 2048
  },
  "captures": [
