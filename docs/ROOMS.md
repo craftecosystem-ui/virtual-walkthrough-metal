@@ -14,7 +14,7 @@ One line for each room of the plan. It is brought up to date with every room tha
 | Thread | `thread-eb59a4a` | 15 | none |
 | Bidri | `bidri-db6333e` | 9 | none |
 | Bronze | `bronze-001209f` | 10 | 2 (places 11 and 12) |
-| Iron | `iron-8a9852c` | 11 | 1 |
+| Iron | `iron-8a9852c` | 11 | 1 (the anchor in the middle, for the next bake) |
 | Silver | `silver-7a00c0e` | 8 | 3 (places 9 to 11, for the next bake) |
 | Fire | `fire-974944d` | 8 | 1 (the fire engine, for a later bake) |
 | House | `house-9094afa` | 38 | 9 |
