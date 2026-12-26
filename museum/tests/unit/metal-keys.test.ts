@@ -9,6 +9,7 @@ import { choose, metresOf } from '../../src/metal/engine/lists'
 import { seat } from '../../src/metal/engine/seat'
 import { MUSEUM, SLOT_BY_ID, raise } from '../../src/metal/world/plan'
 import { roomMaterial, type Cover } from '../../src/metal/engine/metal'
+import { sparksOf } from '../../src/metal/engine/keys/sparks'
 
 /** The files in engine/keys are copies of the shared key animations, which are tested and run in Chrome by themselves. Change them there, copy them, then change the sums here. */
 const SUMS: Record<string, string> = {
@@ -65,4 +66,9 @@ test('the visitor and the finder of ways keep out of the furniture, on its own f
   assert.ok(c); const [x, z] = c, b = { what: 'bench', floor: 0, high: 0.9, poly: [[x - 1, z - 0.8], [x + 1, z - 0.8], [x + 1, z + 0.8], [x - 1, z + 0.8]] as [number, number][] }, posts = discsOf(b), below = discsOf({ ...b, floor: -9 })
   for (let i = -1; i <= 1; i += 0.1) for (let k = -0.8; k <= 0.8; k += 0.1) { assert.ok(!MUSEUM.walkable(x + i, z + k, 0, posts), `in the bench at ${i}, ${k}`); assert.ok(MUSEUM.walkable(x + i, z + k, 0, below), 'a bench nine metres lower is in nobody\'s way') }
   assert.ok(MUSEUM.walkable(x, z + 1.6, 0, posts), 'beside it one walks'); assert.ok(posts.every((p) => p.y1 - p.y0 > 2.5), 'nobody jumps onto it')
+})
+
+test('sparks with `during` fly only then, all others always', () => {
+  const one = { at: [0, 0, 0], wide: 0.1, count: 3, up: 1, spread: 0.5, fall: 9.8, life: 0.5, size: 0.003 }, w = sparksOf([one, { ...one, count: 2, during: [48, 0.25, 0.5] }]).getAttribute('when')
+  assert.deepEqual([w.count, w.getY(0), w.getZ(2)], [5, -1, 2]); assert.deepEqual([w.getX(3), w.getY(4), w.getZ(4)], [48, 0.25, 0.5])
 })

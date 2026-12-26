@@ -8,3 +8,5 @@ export function casesOf(room: { stands?: object }): Record<string, { case: numbe
 export function chosen(dark?: readonly object[], tries?: readonly string[]): object[]
 export function mirrored<T extends object>(beams: readonly T[], dark?: readonly object[]): T[]
 export function halfPacked(names: Record<string, string>, skins: Record<string, { files?: object; colour?: string; normal?: string; orm?: string }>): string[]
+export function panesIn(beams: readonly object[], what: { count: number; size: number[] }): [number, number]
+

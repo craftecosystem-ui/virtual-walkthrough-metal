@@ -27,9 +27,16 @@ function crowds(room, works, beside) {
 /** What the staff pages must know of the cases of a room. */
 export const casesOf = (room) => Object.fromEntries(Object.entries(room.stands ?? {}).filter(([, s]) => isCase(s.case)).map(([k, s]) => [k, { case: s.case, ...(s.pose && { pose: s.pose }), ...(s.shift && { shift: s.shift }) }]))
 
+const same = (a, b) => Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) <= 0.01 * Math.max(Math.abs(b[i]), 0.1))
+/** The first and the last of the lamps that a polished floor mirrors as glowing shapes. They must follow one another in the list. */
+export function panesIn(beams, { count, size }) {
+  const hit = beams.flatMap((b, i) => (same(b.size, size) ? [i] : []))
+  if (hit.length !== count || hit[count - 1] - hit[0] !== count - 1) throw new Error(`panes: ${count} lamps of ${size.join(' x ')} m in a row are meant, there are ${hit.length}`)
+  return [hit[0], hit[count - 1]]
+}
 /** The lamps metal may mirror. Left out are those marked `dark` and those the room names in `dark`, by size and, where that is not enough, by power. Each entry says how many it means: with another number the bake has changed and the entry must be looked at again. */
 export function mirrored(beams, dark = []) {
-  const same = (a, b) => Array.isArray(a) && a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) <= 0.01 * Math.max(Math.abs(b[i]), 0.1)), out = new Set(beams.filter((b) => b.dark === true))
+  const out = new Set(beams.filter((b) => b.dark === true))
   for (const { count, ...what } of dark) { const hit = beams.filter((b) => Object.entries(what).every(([k, v]) => same(b[k], v))); if (!Object.keys(what).length || hit.length !== count) throw new Error(`dark: ${JSON.stringify(what)} means ${count} lamps and fits ${hit.length}`); for (const b of hit) out.add(b) }
   return beams.filter((b) => !out.has(b))
 }

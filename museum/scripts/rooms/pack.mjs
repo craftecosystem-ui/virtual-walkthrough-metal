@@ -7,13 +7,19 @@ import { dedup, meshopt, prune, weld } from '@gltf-transform/functions'
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer'
 import * as THREE from 'three'
 import { back, full, hdr, index, join, ldr, npy, put, sha } from './kit.mjs'
+import { gzipSync } from 'node:zlib'
+import { calmed, closed, restless, surfaceOf, without } from './calm.mjs'
+import { arriving, clearIn, panesSeen } from './rays.ts'
+import { ballsOf } from './balls.mjs'
+import { namesOfRoom } from './names-of.ts'
 import { lightLevels } from './light.mjs'
 import { blurred, faceOf, light, pyramid, toCube } from './capture.mjs'
 import { heldFaults } from '../pieces/rests.mjs'
+import { lampsOnly } from '../../src/metal/engine/beams.ts'
 import { capsOf } from '../../src/metal/engine/caps.ts'
 import { discsOf, isOutline } from './blocked.ts'
 import { cellsFromSteps, cellsOf, widths } from './lists.mjs'
-import { casesOf, faultsOf, skinOf, worksOf, mirrored, chosen, halfPacked } from './names.mjs'
+import { casesOf, faultsOf, skinOf, worksOf, mirrored, panesIn, chosen, halfPacked } from './names.mjs'
 import { colourLevels, finer, reliefLevels } from './skins.mjs'
 import { finest, partOf, readPart } from './part.mjs'
 import { atLeast, litUnder } from './people.mjs'
@@ -27,7 +33,7 @@ import { levelled, unnamed } from './stands.mjs'
 const here = path.dirname(fileURLToPath(import.meta.url)), PUBLIC = path.join(here, '../../public')
 const args = process.argv.slice(2), flag = (n) => args.includes(`--${n}`), from = args.find((a) => !a.startsWith('--'))
 if (from && fs.existsSync(path.join(from, 'hold'))) { console.log(`${path.basename(path.resolve(from))}: held back by its maker (file "hold")`); process.exit(0) }
-if (!from) { console.log('node scripts/rooms/pack.mjs <folder of a room> [--shape] [--light] [--captures] [--skins] [--flames] [--parts] [--beams] [--try=<word>] [--quick] [--again]'); process.exit(1) }
+if (!from) { console.log('node scripts/rooms/pack.mjs <folder of a room> [--shape] [--light] [--captures] [--skins] [--flames] [--parts] [--beams] [--try=<word>] [--quick] [--again] [--as-baked]'); process.exit(1) }
 const dir = path.resolve(from), room = ((r) => ({ ...r, stands: unnamed(levelled(r.stands), JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '../pieces/refused.json'), 'utf8'))) }))(JSON.parse(fs.readFileSync(path.join(dir, 'room.json'), 'utf8'))), id = room.id, some = ['shape', 'light', 'captures', 'skins', 'flames', 'parts', 'beams'].some(flag), want = (n) => !some || flag(n)
 const ROOMS = path.join(PUBLIC, 'rooms'), OUT = path.join(ROOMS, id), SKINS = path.join(PUBLIC, 'skins'), mb = (n) => `${(n / 1048576).toFixed(1)} MB`, t0 = Date.now(), say = (...a) => console.log(`${((Date.now() - t0) / 1000).toFixed(0).padStart(4)} s `, ...a)
 const has = (f) => fs.existsSync(path.join(dir, f)), change = {}, sizes = {}, url = (folder, file) => `/${folder}/${file}`, weigh = (f) => fs.statSync(f).size
@@ -35,8 +41,11 @@ const META = path.join(here, '../../src/metal'), table = (f) => JSON.parse(fs.re
 if (room.captures) room.captures = capsOf(room, choice)
 if (has('people.json')) room.skins[JSON.parse(fs.readFileSync(path.join(dir, 'people.json'), 'utf8')).skin] ??= {}
 for (const [k, v] of Object.entries(JSON.parse(fs.readFileSync(path.join(here, 'added.json'), 'utf8'))[id] ?? {})) room[k] ??= v
+for (const { stand } of flag('as-baked') ? [] : room.without ?? []) if (stand) delete room.stands[stand].large
+const lamps = room.beams ?? [], through = () => Object.entries(room.skins).filter(([k, v]) => v.cut || v.glow || (room.clear ?? []).includes(k)).map(([k]) => k)
 if (typeof room.expose !== 'number') { console.error(`${id} is NOT packed: its exposure is not told ("expose" in room.json, in stops; 0 for a bake that is bright by itself). Without it the museum would take 0.5.`); process.exit(1) }
 if (room.beams) { const all = room.beams.length; room.beams = mirrored(room.beams, chosen(room.dark, args.filter((a) => a.startsWith('--try=')).flatMap((a) => a.slice(6).split(',')))); if (room.beams.length < all) say(`${all - room.beams.length} of ${all} lamps give light but no highlight`) }
+if (room.polished?.panes) room.polished = { ...room.polished, panes: panesIn(room.beams ?? [], room.polished.panes) }
 await MeshoptEncoder.ready; await MeshoptDecoder.ready
 const waiting = JSON.parse(fs.readFileSync(path.join(here, 'waiting.json'), 'utf8')) // packed, but not shown to visitors until it has been seen
 const told = (k) => (room[k] ? JSON.parse(fs.readFileSync(path.join(dir, room[k]), 'utf8')) : undefined)
@@ -54,6 +63,8 @@ const facts = (doc) => {
 
 const shape = async (name) => {
   const doc = await io.read(path.join(dir, name)), f = facts(doc)
+  for (const [skin, most] of flag('as-baked') ? [] : Object.entries(room.seams ?? {})) { let n = 0; for (const p of new Set(doc.getRoot().listMeshes().flatMap((m) => m.listPrimitives()))) if (p.getMaterial()?.getName() === skin) { const a = p.getAttribute('NORMAL'), r = closed(p.getAttribute('POSITION').getArray(), a.getArray(), most); a.setArray(r.normal); n += r.changed } if (n) say(`${name}: ${n} normals joined at the seams of "${skin}", up to ${most}°`) }
+  for (const g of flag('as-baked') ? [] : room.without ?? []) { const l = []; for (const node of doc.getRoot().listNodes()) for (const p of node.getMesh()?.listPrimitives() ?? []) { if (!g.skins.includes(p.getMaterial()?.getName())) continue; const a = p.getAttribute('POSITION'), m = new THREE.Matrix4().fromArray(node.getWorldMatrix()), v = new THREE.Vector3(), e = [], at = new Float32Array(a.getCount() * 3); for (let i = 0; i < a.getCount(); i++) v.fromArray(a.getElement(i, e)).applyMatrix4(m).toArray(at, i * 3); const ix = p.getIndices(), r = without(at, ix.getArray(), g.box); if (!r.tris) continue; ix.setArray(new (ix.getArray().constructor)(r.index)); l.push(`${r.pieces} pieces of "${node.getName()}", ${r.tris} triangles`) } say(`${name}: left out, ${g.what}: ${l.join('; ') || 'nothing found'}`) }
   for (const m of doc.getRoot().listMaterials()) m.setExtras({ skin: m.getName() })
   await doc.transform(dedup(), weld(), prune({ keepAttributes: true, keepLeaves: true, keepExtras: true }), meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 16, quantizeNormal: 12, quantizeTexcoord: 16, quantizationVolume: 'scene' }))
   const out = await io.writeBinary(doc), file = put(OUT, name.replace('.glb', ''), 'glb', out)
@@ -82,10 +93,22 @@ if (want('shape') && has('people.json') && has('light.npy')) {
 }
 
 if (want('light') && has('light.npy')) {
-  lit ??= facts(await io.read(path.join(dir, 'room.glb'))).lit
-  const map = npy(path.join(dir, 'light.npy')), { levels, used, black } = lightLevels(map, lit), packed = join(await Promise.all(levels.map(async (l) => [await hdr(l.rgb, l.w, l.h, 2)])), map.w, map.h), e = await near(packed, 0, 0, levels[0].rgb, map.w, map.h)
+  if (!lit || !solid) { const f = facts(await io.read(path.join(dir, 'room.glb'))); lit = f.lit; solid = f.solid }
+  let map = npy(path.join(dir, 'light.npy')); const calms = flag('as-baked') ? [] : room.calm ?? [], face = calms.length ? surfaceOf(solid, map.w, map.h) : null, clear = calms.length ? clearIn(solid, through()) : null; for (const calm of calms) { const come = arriving(face, calm.skins, lamps, clear), was = restless(map, solid, face), c = calmed(map, solid, { ...calm, share: come.share }, face), is = restless(c, solid, face); map = c
+    if (calm.told) for (const k of calm.skins) { let held = 0, told = 0; const i = face.names.indexOf(k); for (let j = 0; j < face.own.length; j++) if (face.own[j] === 2 && face.skin[j] === i) { held += light(c.data, j * 3); told += come.light[j] } const f = Math.min(calm.told, Math.max(1, told / held)); for (let j = 0; j < face.own.length; j++) if (face.own[j] && face.skin[j] === i) for (let q = 0; q < 3; q++) c.data[j * 3 + q] *= f; say(`${k}: the lamps bring ${(told / held).toFixed(2)} times the light stored; raised ${f.toFixed(2)} times`) }
+    say(`light calmed on ${calm.skins.length} skins: ${((100 * c.changed) / c.points).toFixed(0)} % of ${c.points.toLocaleString('en')} points changed, by ${(100 * c.moved).toFixed(0)} % in the mean, over ${(100 * c.reach).toFixed(0)} cm in the mean; neighbours differ by ${calm.skins.map((k) => `${k} ${(100 * was[k].half).toFixed(0)} > ${(100 * is[k].half).toFixed(0)} %`).join(', ')}`) }
+  const { levels, used, black } = lightLevels(map, lit), packed = join(await Promise.all(levels.map(async (l) => [await hdr(l.rgb, l.w, l.h, 2)])), map.w, map.h), e = await near(packed, 0, 0, levels[0].rgb, map.w, map.h)
   change.light = url(`rooms/${id}`, put(OUT, 'light', 'ktx2', packed)); sizes.light = packed.length
   say(`light: ${map.w} × ${map.h}, ${(used * 100).toFixed(0)} % used, ${(black * 100).toFixed(2)} % of it black, ${mb(packed.length)}, off by ${(e.mean * 100).toFixed(2)} % in the mean`)
+}
+
+if (room.polished?.panes && !flag('as-baked') && (want('light') || want('beams'))) {
+  solid ??= facts(await io.read(path.join(dir, 'room.glb'))).solid; const f = room.polished, l = room.beams.slice(f.panes[0], f.panes[1] + 1), seen = panesSeen(l, f.open, f.y, clearIn(solid, [...through(), ...f.skins])), packed = gzipSync(Buffer.from(seen.buffer), { level: 9 })
+  room.polished = { ...f, seen: url(`rooms/${id}`, put(OUT, 'panes', 'bin', packed)) }; say(`${l.length} wide lamps mirrored by the floor, ${((100 * seen.reduce((a, b) => a + b, 0)) / seen.length / 255).toFixed(0)} % of them seen from it in the mean, ${mb(packed.length)}`)
+}
+
+if (room.apart && room.beams?.length && !lampsOnly(room.beams) && (want('shape') || want('beams'))) {
+  const r = await namesOfRoom(dir, room.beams, change.bounds ?? facts(await io.read(path.join(dir, 'room.glb'))).bounds, room.skins); change.apart = true; change.named = url(`rooms/${id}`, put(OUT, 'named', 'bin', r.file)); say(`${room.beams.length} lamps with a highlight of their own, named for ${r.named.cells.join(' × ')} cells, ${mb(r.file.length)}`)
 }
 
 if (room.ways && (want('light') || want('parts'))) {
@@ -131,6 +154,8 @@ if (want('flames') && typeof room.flames === 'string' && has(room.flames)) {
 const KEPT = path.join(here, '../../node_modules/.cache/skins'), level = flag('quick') ? 1 : 2, made = new Map()
 const madeOf = new Map(), finger = (kind, own, pics) => { const print = sha(JSON.stringify([4, kind, level, own, pics.map((p) => (typeof p === 'string' ? sha(fs.readFileSync(p)) : p ?? null))])).slice(0, 24); madeOf.set(print, pics.filter((p) => typeof p === 'string')); return print }
 // One share of the pictures that are not kept yet (--share=2/6): it only fills the store of pictures, so that several machines can make what one would make in a row. The first round lists them, the second makes its own.
+
+let round = null; const balls = async () => (round ??= has('room.glb') ? ballsOf((solid ??= facts(await io.read(path.join(dir, 'room.glb'))).solid).filter((s) => { const g = room.skins[s.skin]?.glow; return typeof g === 'string' || Array.isArray(g) })) : [])
 const share = args.find((a) => a.startsWith('--share='))?.slice(8).split('/').map(Number), open = new Map(); let listing = false, ours = null
 const complete = (print) => { const f = (x) => path.join(KEPT, `${print}.${x}`); return ['ktx2', 'size', 'steps'].every((x) => fs.existsSync(f(x))) && JSON.parse(fs.readFileSync(f('steps'), 'utf8')).every((k) => fs.existsSync(f(`step${k}`))) }
 const skinsOnce = async () => { for (const [name, s] of Object.entries(room.skins ?? {})) {
@@ -155,6 +180,7 @@ const skinsOnce = async () => { for (const [name, s] of Object.entries(room.skin
   let painted = null, both = null; const paint = () => (painted ??= colourLevels(at(own.colour), { cut: own.cut, glow: lit, hollow, deep })), press = () => (both ??= reliefLevels(four))
   if (!flat) await one('colour', finger('colour', { cut: own.cut, ...(lit && !own.cut && !deep && { wide: await finer(at(own.colour), lit) }) }, [at(own.colour), lit, hollow, deep]), paint, true); else out.colourFactor = own.colour ?? [0.5, 0.5, 0.5]
   if (lit) out.glowColour = own.glowColour ?? [1, 1, 1]; else if (Array.isArray(own.glow)) out.glowFactor = own.glow
+  if ((out.glowColour || out.glowFactor) && (own.ball ?? (await balls()).includes(name))) out.ball = true
   for (const k of ['cut', 'thick', 'reach', 'f0', 'tint', 'blend']) if (own[k] !== undefined) out[k] = own[k]
   if (relief) {
     if (typeof own.normal === 'string') await one('normal', finger('normal', {}, [four.normal]), async () => (await press()).normals, false)
