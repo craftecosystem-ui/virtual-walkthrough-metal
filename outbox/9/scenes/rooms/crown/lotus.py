@@ -12,8 +12,8 @@ WALL_AT = 12.24                                                     # the low wa
 FOOT = 12.30
 RIM = 67.2                                                          # here the great bell's shoulder ends
 AZ = {b["id"]: b["az"] for b in PLAN["bells"]}
-LINE = np.array([(12.30, .02), (12.46, 1.6), (12.88, 3.42), (14.4, 4.7), (17.4, 6.0), (21.0, 7.5), (24.2, 9.4), (26.2, 11.6), (27.7, 13.8), (29.5, 15.0)])    # steep at the foot, clear of the landings' roofs; then it climbs in the eye of a visitor up to the tip, which turns outward
-WIDE = np.array([(0, 2.45), (.12, 3.25), (.28, 4.35), (.42, 4.70), (.58, 4.25), (.74, 2.95), (.88, 1.30), (.96, .38), (1, .015)])
+LINE = np.array([(12.30, .02), (12.46, 1.6), (12.88, 3.42), (14.4, 4.95), (17.2, 6.7), (20.4, 8.6), (23.2, 10.6), (25.2, 12.9), (26.7, 15.4), (28.6, 17.2)])    # steep at the foot, clear of the landings' roofs; then it climbs in the eye of a visitor up to the tip, which turns outward
+WIDE = np.array([(0, 2.45), (.12, 3.25), (.28, 4.35), (.42, 4.70), (.58, 4.25), (.74, 2.75), (.88, 1.05), (.96, .26), (1, .015)])
 # length, height, turn of the tip in degrees, belly, breadth, curl of the tip: no two alike
 OWN = dict(
     copper=(1.02, 1.03, 1.6, .92, 1.00, 1.05), bronze=(.97, .98, -1.2, 1.05, .98, .85), brass=(1.03, .95, .7, .85, 1.02, 1.15), thread=(.98, 1.05, -2.0, 1.00, .96, .95),

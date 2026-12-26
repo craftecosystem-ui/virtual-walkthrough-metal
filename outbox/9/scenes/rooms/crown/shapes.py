@@ -59,8 +59,7 @@ def wall():
     gap = math.degrees(math.asin((DOOR + .16) / WALL))
     for a in (gap, 180 + gap):
         az = np.linspace(a, a + 180 - 2 * gap, 97)
-        sheet("wall", "calyx", az, soft([(WALL, 0), (WALL, HIGH - .06), (WALL + .05, HIGH), (WALL + .25, HIGH), (WALL + .32, HIGH - .05), (WALL + .36, .85)], .02, 3), (-1, .3))
-        sheet("hollow", "calyx", az, [(WALL + .34, .86), (13.5, 1.65), (15.6, 2.08), (18.6, 2.26), (20.75, 2.34)], (0, 1))
+        sheet("wall", "calyx", az, soft([(WALL, 0), (WALL, HIGH - .06), (WALL + .05, HIGH), (WALL + .33, HIGH), (WALL + .40, HIGH - .05), (WALL + .42, .85)], .02, 3), (-1, .3))
 
 
 def portal(z):
@@ -96,8 +95,8 @@ def stands():
     """Low and slim, one foot, one disc: they carry and say nothing."""
     tops, works = {}, []
     turned(q, "plinth", "dark", soft([(1.62, -.04), (1.62, .05), (1.56, .09), (.62, .09)], .02, 3), (0, FLOOR, 0), 96)
-    turned(q, "plinth", "dark", curve([(.52, .09), (.34, .14), (.18, .34), (.130, .75), (.130, 1.15), (.17, 1.42), (.265, 1.53), (.28, 1.55)], 5), (0, FLOOR, 0), 72)
-    turned(q, "plinth", "line", soft([(.28, 1.55), (.290, 1.565), (.290, 1.59), (.28, 1.60), (0, 1.60)], .005, 3), (0, FLOOR, 0), 72)
+    turned(q, "plinth", "dark", curve([(.52, .09), (.34, .14), (.18, .34), (.130, .75), (.120, 1.40), (.16, 1.72), (.265, 1.83), (.28, 1.85)], 5), (0, FLOOR, 0), 72)
+    turned(q, "plinth", "line", soft([(.28, 1.85), (.290, 1.865), (.290, 1.89), (.28, 1.90), (0, 1.90)], .005, 3), (0, FLOOR, 0), 72)
     for s in PLAN["stands"]:
         if s["level"] != ME:
             continue
@@ -107,7 +106,7 @@ def stands():
             continue
         at = np.array([s["x"], 0, s["z"]], float)
         if n == 1:
-            top, face = 1.60, np.array([0, 0, 1.0])
+            top, face = 1.90, np.array([0, 0, 1.0])
         else:
             face = unit(at) if n != 2 else np.array([0, 0, 1.0])
             top = .82 if w["height"] > .45 else .92 if w["height"] > .3 else 1.0
@@ -118,8 +117,7 @@ def stands():
         works.append(dict(spot=n, stand=n, id=w["id"], x=float(at[0]), y=FLOOR + top, z=float(at[2]), turn=round(math.degrees(math.atan2(face[0], face[2])), 3), size=[w["width"], w["height"], w["depth"]]))
         aim = at + UP * (FLOOR + top + w["height"] * .5)
         if n == 1:
-            light("dancer", polar(180, 11.55, 2.72), aim, 26, (1, .84, .62), wide=11)
-            light("dancer", polar(232, 12.2, 1.12), aim, 9, (1, .80, .56), wide=12)
+            light("dancer", polar(216, 12.2, 1.12), aim, 20, (1, .84, .62), wide=9)
         else:
             b = math.degrees(math.atan2(at[0], -at[2]))
             for turn, k in ((13, 24), (-17, 10)):
@@ -132,11 +130,10 @@ def leaves(fine=True):
     for me in LEAVES:
         Leaf(me).build(q, fine)
     # the evening runs up the inner faces on its own side: long low light from the wall's top
-    for me, k in (("copper", 9), ("bronze", 13), ("brass", 13), ("thread", 9)):
-        for e in (-1, 1):
-            light("leaf", polar(AZ[me] + e * 13, 11.9, 1.10), polar(AZ[me] - e * 3, 19.5, 5.6), k, (1, .58, .27), wide=84, size=.12)
-    for me, k in (("iron", 7), ("bidri", 9), ("silver", 4), ("gold", 5)):
-        light("leaf", polar(AZ[me], 11.9, 1.10), polar(AZ[me], 19.5, 5.6), k, (.80, .84, 1), wide=96, size=.12)
+    warm, plain, cool = (1, .70, .44), (1, .88, .74), (.86, .90, 1)
+    for me, k, c in (("copper", 26, plain), ("bronze", 28, warm), ("brass", 26, warm), ("thread", 24, warm), ("iron", 20, plain), ("bidri", 22, cool), ("silver", 13, plain), ("gold", 16, warm)):
+        for e in (-150, 150):                                       # from the wall across, high over the hall: a near lamp burns the foot and leaves the tip dark
+            light("leaf", polar(AZ[me] + e, 12.2, 1.12), polar(AZ[me], 22.0, 9.2), k, c, wide=25, size=.12)
 
 
 def outside():
@@ -151,14 +148,20 @@ def outside():
     o.add("far-bell", "shell", P, normals(P), np.stack(np.broadcast_arrays(np.radians(az)[None] * 28, y[:, None]), -1), faces(*P.shape[:2]), out=(P * [1, 0, 1]).reshape(-1, 3))
     r = float(np.interp(RIM, Q[:, 0], Q[:, 1]))
     turned(o, "far-lip", "calyx", curve([(r - .25, RIM - .10), (r - .20, RIM + .10), (r, RIM + .16), (r + .28, RIM + .02), (r + .36, RIM - .28), (r + .22, RIM - .5)], 4), (0, 0, 0), 192)
-    t = np.linspace(.40, 1, 60)
-    fl = np.interp(t, [.0429, .95], [-8.82, 0])
-    x = np.clip((t - .42) / .56, 0, 1)
-    rr = 25.4 - 10.6 * x * x * (3 - 2 * x)
-    a = np.linspace(-1, 1, 15)
-    for s in (0, 180):
-        P = np.stack([polar(t * 180 + s, rr + 1.62 * v, fl + 2.1 + 1.02 * (1 - v * v) ** .5) for v in a], 1)
-        o.add("far-steps", "calyx", P, normals(P), np.stack(np.broadcast_arrays(t[:, None] * 60, a[None]), -1), faces(*P.shape[:2]), out=UP)
+    az = np.linspace(0, 360, 241)
+    P = polar(az[None], np.array([12.66, 15.0, 18.0, 20.6])[:, None], np.array([.90, 1.50, 2.02, 2.30])[:, None])
+    o.add("far-ring-floor", "calyx", P, normals(P), np.stack([P[..., 0], P[..., 2]], -1), faces(*P.shape[:2]), out=UP)
+    a = np.linspace(-1, 1, 25)
+    for s in (0, 180):                                              # hoods over the landings, as high as the outline of the last steps with a cast cover of 15 cm
+        for half, r0, r1, top in ((.95, 12.70, 13.5, 67.46), (2.70, 13.4, 16.4, 68.0)):
+            x, y = half * np.sign(a) * np.abs(np.sin(a * math.pi / 2)) ** .5, 65.6 + (top - 65.6) * np.maximum(np.cos(a * math.pi / 2), 0) ** .22
+            C = np.array([0, 0, 1.0 if s else -1.0])
+            row = lambda r, k=1: np.stack([x * k, 65.6 + (y - 65.6) * k, C[2] * np.full_like(x, r)], -1)
+            P = np.stack([row(r0, .02), row(r0), row(r1), row(r1, .02)])
+            for i in range(3):
+                q_ = P[i:i + 2]
+                out = -C if i == 0 else C if i == 2 else (q_ - [0, 66, C[2] * 15]).reshape(-1, 3) * [1, 1, 0]
+                o.add("far-hood", "calyx", q_, normals(q_), np.stack(np.broadcast_arrays(a[None] * half, np.array([[0], [2.0]])), -1), faces(2, 25), out=out)
     rest = dict(house=-8, market=-76, field=-40, voice=-71, body=-46, sky=-66, lamp=-52)
     g = np.linspace(0, TAU, 361)
     for ring in PLAN["orbits"]:
@@ -183,10 +186,6 @@ def outside():
             p = c + (math.cos(v) * e + math.sin(v) * f) * (k - d - .10)
             from solid import ball
             ball(o, "far-beacon-" + ring["id"], "farglow", p, .17, 10, 7)
-    # until the dancer's own file is here: a plain ring of its true size on its true base, no figure
-    a = np.linspace(0, TAU, 73)
-    tube(o, "far-dancer", "dark", np.stack([.47 * np.cos(a), FLOOR + 2.21 + .50 * np.sin(a), 0 * a], -1), .022, 8)
-    turned(o, "far-dancer", "dark", [(.17, 1.60), (.17, 1.68), (.12, 1.72), (0, 1.72)], (0, FLOOR, 0), 32)
     far.clouds(o)
     o.save(BELLS / "shapes/outside")
 
@@ -202,9 +201,9 @@ def main():
     q.save(out)
     info = dict(centre=[0, 0], lamps=[], works=works, lights=LIGHTS, tops=tops, ghosts=[], big=[], captures=[{"file": "cap-1.npy", "at": [0, FLOOR + 3.4, 6.4]}])
     (out / "info.json").write_text(json.dumps(info), encoding="utf-8")
-    near = [("leaf", .003), ("back", .02), ("rim", .003), ("vein", .004), ("wall", .003), ("hollow", .01), ("floor", .002), ("stands", .0012), ("plinth", .0015), ("portal", .002), ("door", .002), ("sand", .002), ("kerb", .002)]
-    far = [("leaf", .05), ("back", .05), ("rim", .012), ("hollow", .05), ("wall", .03)]
-    dense = [("leaf", 22), ("back", 9), ("rim", 9), ("vein", 9), ("floor", 34), ("sand", 34), ("wall", 26), ("hollow", 12), ("stands", 40), ("plinth", 40), ("portal", 26), ("door", 26), ("kerb", 20)]
+    near = [("leaf", .003), ("back", .02), ("rim", .003), ("vein", .004), ("wall", .003), ("floor", .002), ("stands", .0012), ("plinth", .0015), ("portal", .002), ("door", .002), ("sand", .002), ("kerb", .002)]
+    far = [("leaf", .05), ("back", .05), ("rim", .012), ("wall", .03)]
+    dense = [("leaf", 22), ("back", 9), ("rim", 9), ("vein", 9), ("floor", 34), ("sand", 34), ("wall", 26), ("stands", 40), ("plinth", 40), ("portal", 26), ("door", 26), ("kerb", 20)]
     web.export(ME, q, near, far, dense, skip_far=("vein", "floor", "sand", "kerb", "stands", "plinth", "portal", "door"))
 
 
