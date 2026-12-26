@@ -27,25 +27,25 @@
  },
  "totals": {
   "far": {
-   "works": 206,
-   "triangles": 705386,
-   "bytes": 38558008,
-   "pictureMemoryMB": 389.2,
-   "pictureMemoryOf": 131
+   "works": 207,
+   "triangles": 710184,
+   "bytes": 38735816,
+   "pictureMemoryMB": 392.2,
+   "pictureMemoryOf": 129
   },
   "near": {
-   "works": 206,
-   "triangles": 12108327,
-   "bytes": 435792572,
-   "pictureMemoryMB": 6048.3,
-   "pictureMemoryOf": 131
+   "works": 207,
+   "triangles": 12168326,
+   "bytes": 437267932,
+   "pictureMemoryMB": 6096.3,
+   "pictureMemoryOf": 129
   },
   "full": {
-   "works": 206,
-   "triangles": 49543763,
-   "bytes": 1467131520,
-   "pictureMemoryMB": 22598.6,
-   "pictureMemoryOf": 131
+   "works": 207,
+   "triangles": 49823762,
+   "bytes": 1471977572,
+   "pictureMemoryMB": 22866.6,
+   "pictureMemoryOf": 129
   }
  },
  "works": [
@@ -4957,6 +4957,110 @@
     "turn": [],
     "scale": 1,
     "estimated": "metalness and roughness are our estimate from the photograph",
+    "normals": "the source's own",
+    "notes": []
+   }
+  },
+  {
+   "id": "6acb87f8",
+   "model": "6acb87f879cf4475b9fd3798bf0e3fb0",
+   "title": "Anchor of the USS Monitor",
+   "titleAsGiven": "USS Monitor's Anchor",
+   "room": "iron",
+   "spot": 1,
+   "where": "middle",
+   "height": 1.1859,
+   "width": 1.0625,
+   "depth": 1.0913,
+   "sizeAsStated": null,
+   "sizeFrom": "the file has its true size: the volume of the scan in wrought iron weighs about 580 kg, the sources say about 1,300 pounds, 590 kg",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself on its crown and two of its four flukes",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "NOAA's Monitor National Marine Sanctuary",
+   "holder": "Raised by NOAA, shown at The Mariners' Museum and Park, Newport News",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/6acb87f879cf4475b9fd3798bf0e3fb0",
+   "record": "https://monitor.noaa.gov/artifacts/anchor.html",
+   "date": "1862",
+   "place": "United States; raised in 1983 from the wreck off Cape Hatteras, North Carolina",
+   "material": "Wrought iron",
+   "unknown": [],
+   "note": "Designed by John Ericsson for the USS Monitor; the only known surviving anchor of its type. The ship sank in a storm on 31 December 1862, and sixteen men died. NOAA raised the anchor in 1983, East Carolina University conserved it, and it is shown at The Mariners' Museum. The scan has no colour: the dark iron is ours, after a photograph of the anchor. Its size agrees with the weight the sources give. 3D model: NOAA, National Marine Sanctuary Foundation, The Mariners' Museum and Park.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": false,
+   "sourceTriangles": 1014211,
+   "files": {
+    "far": {
+     "file": "web/pieces/6acb87f8.far.glb",
+     "triangles": 4798,
+     "bytes": 177808,
+     "pictureMemoryMB": 3,
+     "pictures": {
+      "colour": [
+       "512x512"
+      ],
+      "shade, roughness, metalness": [
+       "256x256"
+      ],
+      "relief": [
+       "512x512"
+      ]
+     },
+     "movedMm": 4.09
+    },
+    "near": {
+     "file": "web/pieces/6acb87f8.glb",
+     "triangles": 59999,
+     "bytes": 1475360,
+     "pictureMemoryMB": 48,
+     "pictures": {
+      "colour": [
+       "2048x2048"
+      ],
+      "shade, roughness, metalness": [
+       "1024x1024"
+      ],
+      "relief": [
+       "2048x2048"
+      ]
+     },
+     "movedMm": 1.06
+    },
+    "full": {
+     "file": "web/pieces/6acb87f8.full.glb",
+     "triangles": 279999,
+     "bytes": 4846052,
+     "pictureMemoryMB": 268,
+     "pictures": {
+      "colour": [
+       "4096x4096"
+      ],
+      "shade, roughness, metalness": [
+       "4096x4096"
+      ],
+      "relief": [
+       "4096x4096"
+      ]
+     },
+     "movedMm": null
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      0
+     ]
+    ],
+    "scale": 1,
+    "estimated": "colour, metalness and roughness are ours; the scan has none",
     "normals": "the source's own",
     "notes": []
    }
@@ -13464,60 +13568,6 @@
    "made": null
   },
   {
-   "id": "c0308e64",
-   "model": null,
-   "title": "Candle holder",
-   "titleAsGiven": null,
-   "room": "house",
-   "spot": 2,
-   "where": "house-east-2",
-   "height": 0.298,
-   "width": 0.1815,
-   "depth": 0.1807,
-   "sizeAsStated": "11 3/4 x 7 in. (29.8 x 17.8cm)",
-   "sizeFrom": "scaled by one factor to the height",
-   "sacred": false,
-   "weapon": false,
-   "rest": "stands by itself on its round foot",
-   "below": 0,
-   "licence": "CC0 1.0",
-   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "the model's own record",
-   "author": "Minneapolis Institute of Art",
-   "holder": "Minneapolis Institute of Art",
-   "number": "29.17.3",
-   "link": "https://sketchfab.com/3d-models/c0308e640f7d4b3ca75cf1072b418bb9",
-   "record": "https://collections.artsmia.org/art/15048",
-   "date": "17th century",
-   "place": "Iran, Safavid period",
-   "material": "Brass and bronze",
-   "unknown": null,
-   "note": "The museum says that candle holders of this size were commonly used in mosques.",
-   "faults": null,
-   "mark": null,
-   "source": null,
-   "onDisk": null,
-   "sourceTriangles": null,
-   "files": {
-    "far": {
-     "file": "web/pieces/c0308e64.far.glb",
-     "triangles": 2400,
-     "bytes": 120216
-    },
-    "near": {
-     "file": "web/pieces/c0308e64.glb",
-     "triangles": 34000,
-     "bytes": 1446976
-    },
-    "full": {
-     "file": "web/pieces/c0308e64.full.glb",
-     "triangles": 62044,
-     "bytes": 6220104
-    }
-   },
-   "made": null
-  },
-  {
    "id": "eab2fdae",
    "model": null,
    "title": "Mortar of a pharmacy",
@@ -14117,8 +14167,8 @@
    "title": "Watering can",
    "titleAsGiven": null,
    "room": "house",
-   "spot": 18,
-   "where": "house-east-18",
+   "spot": 2,
+   "where": "house-east-2",
    "height": 0.2499,
    "width": 0.1526,
    "depth": 0.1152,
