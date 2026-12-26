@@ -79,8 +79,8 @@ def spout(R, s, clean):
         q = y + (rim(a) - y) * v
         return pt(wall(q), a, Y + q)
     to = -pt(1, s["a"], 0)
-    R.surface("v-bowl", hull, us, np.linspace(0, 1, 13), to, dens=1.0, shift=(s["a"] * .37, 0), middle=True)
-    R.surface("v-bed", bed, us, np.linspace(0, 1, 9), (0, 1, 0), dens=1.4, middle=True)
+    R.surface("v-bowl", hull, us, np.linspace(0, 1, 13), to, dens=1.0, shift=(s["a"] * .37, 0))
+    R.surface("v-bed", bed, us, np.linspace(0, 1, 9), (0, 1, 0), dens=1.4)
     U, V = np.meshgrid(us, np.linspace(0, 1, 11))
     H = back(U, V)[..., 1] - Y
     R.surface("v-clean" if clean else "v-soot", back, us, np.linspace(0, 1, 11), to, dens=1.4, T=np.stack([(U * .5 + .5) * 2.4, np.clip((H - s["y"]) / (s["h"] - s["y"]), 0, 1) * 1.6], -1))
@@ -173,6 +173,8 @@ def base(R, id_, x, z, high, r, skin="v-dark"):
 
 
 def light(R, at, to, power, colour, spread, size=(.05, .05), baked=False):
+    if power <= 0:
+        return
     R.lamps.append(dict(at=[float(v) for v in at], to=[float(v) for v in to], power=power, colour=list(colour), size=list(size), spread=spread, kind="wash" if baked else "beam"))
 
 
@@ -248,9 +250,9 @@ def works(R, side):
             q = p * [1, 0, 1] + [0, Y + h + .002, 0]
             guest(R, side, no, q, n)
             lit(R, q, w[1], w[2], n, 1 if k % 2 else -1, .9)
-        if k:  # a little light climbs each pier from its foot
-            light(R, pt(13.0, a - 6.96, Y + .12), pt(12.5, a - 6.96, Y + 1.9), 2.6, (1, .74, .46), 100, (.5, .05), True)
-        light(R, pt(12.45, a + 2.6, Y + 2.9), pt(11.5, a - .8, Y + 1.5), 7, (1, .70, .40), 110, (.10, .10), True)
+        if k:  # a little light runs down each pier from under the vault
+            light(R, pt(14.4, a - 6.96, Y + 5.6), pt(12.5, a - 6.96, Y + 1.6), 9, (1, .74, .46), 100, (.5, .05), True)
+        light(R, pt(12.45, a + 2.6, Y + 2.9), pt(11.5, a - .8, Y + 1.5), 18, (1, .70, .40), 110, (.10, .10), True)
 
 
 def glow(R):
@@ -258,7 +260,7 @@ def glow(R):
     for a in np.arange(A0 + 5, A1 - 3, 7.0):
         near = max(np.exp(-((a - s["a"]) / 11) ** 2) * (1.9 if k == 1 else 0 if k == 0 else .8) for k, s in enumerate(SPOUTS))
         h = float(rim(a))
-        light(R, pt(float(wall(h)) + .38, a, Y + h + .02), pt(21.5, a, Y + h + 1.1), 24 * (.10 + near) * float(np.clip((roof(21) - h - .15) / 2.2, .10, 1)), (1, .76, .48), 130, (1.6, .12), True)
+        light(R, pt(float(wall(h)) + .38, a, Y + h + .02), pt(21.5, a, Y + h + 1.1), 44 * (.10 + near) * float(np.clip((roof(21) - h - .55) / 1.1, 0, 1)), (1, .88, .70), 130, (1.6, .12), True)
         light(R, pt(16.2, a, Y + 4.6), pt(19.6, a, Y + .7), 4.5 * (.30 + near), (1, .84, .64), 110, (1.8, .8), True)  # what the vault gives back, almost white
 
 
