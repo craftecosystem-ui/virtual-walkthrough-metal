@@ -79,4 +79,4 @@ Their light is finished; they are now being tuned in the walking museum, so thes
 | Surface without light of its own | 0.00 % | 0.00 % | 0.00 % | 0.00 % |
 | Archive | 38.1 MB | 91.2 MB | 28.1 MB | 22.8 MB |
 
-The archive holds the light in full precision; that of the Copper Bell also eight panoramas for the reflections. What a visitor loads is packed smaller. The Fire (`fire-974944d`) is a hall of many parts and is never drawn whole: 363,204 triangles near by in all, at most 149,329 of them at once, and 23,768 from its neighbours.
+The archive holds the light in full precision; that of the Copper Bell also eight panoramas for the reflections. What a visitor loads is packed smaller. The Fire (`fire-caa2140`) is a hall of many parts and is never drawn whole: 363,382 triangles near by in all, at most 149,507 of them at once, and 23,768 from its neighbours.
