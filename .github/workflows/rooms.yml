@@ -5,7 +5,7 @@ name: rooms
 on:
   push:
     branches: ['site/**']
-    paths: ['museum/scripts/deploy/sources.json', '.github/workflows/rooms.yml']
+    paths: ['museum/scripts/deploy/sources.json', 'museum/scripts/rooms/**', '.github/workflows/rooms.yml']
   workflow_dispatch:
     inputs:
       only:
