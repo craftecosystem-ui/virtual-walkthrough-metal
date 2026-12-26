@@ -19,7 +19,7 @@ def spaced(n):
     return .5 - .5 * np.cos(np.linspace(0, np.pi, n))
 
 
-BRIGHT = {"house-east-10": .35, "house-east-1": .7, "house-east-3": .8}  # pale works need less light than dark ones
+BRIGHT = {"house-east-10": .7}  # pale works need less light than dark ones
 
 
 class House(Ring):
@@ -479,8 +479,9 @@ class House(Ring):
                 if n in self.open_:
                     continue
                 mid = [x, y + v[1] / 2, z]
+                # no stronger than shows a file in its own tone: twice as much turns dark copper into white china
                 # a narrow light of its own from the left, a weaker one from the right, more than 35 degrees apart; a wide faint one for the cloth round it
-                for way, off, high, power, warm in ((2.35, -1.25, 3.75, 1550 * BRIGHT.get(n, 1), (1, .95, .87)), (1.55, 1.75, 3.6, 560 * BRIGHT.get(n, 1), (1, .88, .72)), *(((-1.9, .7, 3.6, 330, (1, .86, .68)),) if more else ())):
+                for way, off, high, power, warm in ((2.35, -1.25, 3.75, 600 * BRIGHT.get(n, 1), (1, .95, .87)), (1.55, 1.75, 3.6, 215 * BRIGHT.get(n, 1), (1, .88, .72)), *(((-1.9, .7, 3.6, 130, (1, .86, .68)),) if more else ())):
                     p = [x + F[0] * way + g[0] * off, high, z + F[1] * way + g[1] * off]
                     far = float(np.linalg.norm(np.array(p) - mid))
                     self.light("works", "SPOT", p, power, warm, .05, mid, wide=round(2 * math.degrees(math.atan(.62 * float(np.linalg.norm(v)) / far)) + 1.5, 1), blend=.7)
@@ -512,7 +513,7 @@ class House(Ring):
             self.tops[s["id"]] = {"top": h}
             r, a = math.hypot(s["x"], s["z"]), math.atan2(s["x"], -s["z"])
             p = polar(r - 1.7, a)
-            self.light("works", "SPOT", [p[0], 4.35, p[1]], 200, (1, .85, .66), .05, [s["x"], h + .15, s["z"]], wide=26, blend=.7)
+            self.light("works", "SPOT", [p[0], 4.35, p[1]], 120, (1, .85, .66), .05, [s["x"], h + .15, s["z"]], wide=26, blend=.7)
 
     def build(self):
         for s in (1, -1):
