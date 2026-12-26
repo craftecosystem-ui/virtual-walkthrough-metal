@@ -16,8 +16,8 @@ gives 30 a second.
 | Crown | 120,000 |
 | One view in all, with its works | 400,000, nowhere more than 650,000 |
 
-With the works of 26 December two worst views are over the last limit: 739,000 in a bell, with one work
-close before the eyes, and 685,000 at the chain and gate, where 66 works are counted from afar. That is still to be mended.
+With the works of 26 December one worst view is still over the last limit: 727,000 in a bell, with one work
+close before the eyes. The chain and gate, where 66 works are counted from afar, came down to 573,000.
 
 These are the design's figures. `room-check.mjs` turns red when a bell has more than 132,000 triangles or its far shapes
 more than 27,000. For rooms made of several halves it has wider limits, written in the file.
@@ -48,9 +48,9 @@ By the rule of the museum a room has at most 36 live lamps; all others are only 
 
 | Shape of a work | Triangles on average | All works together |
 |---|---:|---:|
-| From afar | 4,947 | 28 MB |
-| From near | 44,459 | 282 MB |
-| Right before the eyes | 276,904 | 1,024 MB |
+| From afar | 3,256 | 25 MB |
+| From near | 44,922 | 288 MB |
+| Right before the eyes | 273,023 | 1,037 MB |
 
 <!-- /works:weight -->
 
@@ -68,14 +68,14 @@ walk is in [`COST.md`](../outbox/9/design/COST.md).
 
 Their light is finished; they are now being tuned in the walking museum, so these figures may still change.
 
-| | Gold Bell | Brass Bell |
-|---|---:|---:|
-| Bake | `gold-9a7034b` | `brass-d26c9f4` |
-| Triangles, inside | 119,798 | 119,465 |
-| Triangles, middle distance | 102,152 | 102,710 |
-| Triangles, from its neighbours | 22,038 | 23,972 |
-| Live lamps | 32 | 31 |
-| Surface without light of its own | 0.00 % | 0.00 % |
-| Archive | 38.1 MB | 28.0 MB |
+| | Gold Bell | Copper Bell | Brass Bell |
+|---|---:|---:|---:|
+| Bake | `gold-9a7034b` | `copper-a1adaa4` | `brass-fc594d2` |
+| Triangles, inside | 119,798 | 117,693 | 119,451 |
+| Triangles, middle distance | 102,152 | 67,064 | 105,036 |
+| Triangles, from its neighbours | 22,038 | 21,565 | 23,972 |
+| Live lamps | 32 | 35 | 35 |
+| Surface without light of its own | 0.00 % | 0.00 % | 0.00 % |
+| Archive | 38.1 MB | 82.6 MB | 28.6 MB |
 
-The archive holds the light in full precision. What a visitor loads is packed smaller.
+The archive holds the light in full precision; that of the Copper Bell also seven panoramas for the reflections. What a visitor loads is packed smaller.
