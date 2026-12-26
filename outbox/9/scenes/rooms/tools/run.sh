@@ -94,7 +94,7 @@ sky() {
 # the room of an older commit: its own shapes, lamps and sky.json, drawn by the scene of today
 lay() {
   local at=$1/outbox/9/scenes/rooms
-  cp "$TOOLS"/{run.sh,scene.py,stages.py,works.py,blender.sha256} "$at/tools/"
+  cp "$TOOLS"/{run.sh,scene.py,stages.py,works.py,unpack.mjs,blender.sha256} "$at/tools/"
   python3 "$TOOLS/panoramas.py" job "$at/$2/job.json" "${SKY:-}"
 }
 
