@@ -11,6 +11,12 @@ PLINTH = [(.07, -.02), (.07, .20), (.045, .24), (-.02, .25)]
 LOOK = dict(floor="floor", wall="dusk", foot="worn", reveal="tin", trim="edge", plinth="iron")
 
 
+def runs_of(on):
+    """Where a row of yes and no says yes: first and one past the last."""
+    e = np.flatnonzero(np.diff(np.r_[0, on.astype(int), 0]))
+    return list(zip(e[::2], e[1::2]))
+
+
 def vault(r):
     return 3 + 5.1 * (1 - np.abs((np.asarray(r, float) - 18.45) / 7.15) ** 1.5)
 
@@ -18,6 +24,9 @@ def vault(r):
 HERE_ = {k: v["work"] for k, v in json.loads((HERE / "field-works.json").read_text(encoding="utf-8")).items() if v.get("here")}
 BRIGHT = {"field-herald-north": 1.6, "field-west-4": 1.6, "field-west-6": 1.4, "field-east-6": 1.2, "field-east-7": 2.0, "field-east-2": 1.2}  # dark steel wants more light than wood or bronze
 POST = {"c4bd0761": (.25, .055, 0), "58b2ee67": (.115, .045, 0), "3056e857": (.33, .020, .11)}  # holders from inside: height, round head, half a bar for the shoulders
+POSE = {"80f66f2d": [[0, 0, 1], [1, 0, 0], [0, 1, 0]], "e18defa7": [[0, 0, -1], [-1, 0, 0], [0, 1, 0]]}  # the sword stands with its point down, at rest; the axe as the walking stick it was
+LOW = {"80f66f2d": .78, "e18defa7": .78}  # tall works stand on lower sheaves
+PLATE = {"8e42185b": .24, "3056e857": .20, "80f66f2d": .13, "e18defa7": .13, "42c25921": .15}
 RUN = 1.9  # so much of the picture of the heat lies in a metre of a plate
 WALK = lambda t: 15.2 + 3.7 * t  # the middle of the way through the grain, by the tooth of the folds: as in the plan
 
@@ -34,7 +43,7 @@ class Field(Ring):
     stop = 1.0  # drawn at exposure 0
 
     # broad light of the evening against dark iron and polished plates; the works' own lamps stay as they are
-    BROAD = {"horizon": 6, "sky": 6, "band": 6, "inner": 6, "crest": 5, "vault": 4, "ceiling": 4, "hall": 3, "halls": 2}
+    BROAD = {"horizon": 7, "sky": 5, "band": 6, "inner": 6, "crest": 5, "vault": 4, "ceiling": 4, "hall": 3, "halls": 2}
 
     def __init__(self):
         super().__init__(ID)
@@ -76,6 +85,9 @@ class Field(Ring):
         # the last sun, low behind the grain: a long soft band at the foot, up along the plates
         p, q = line.at(L / 2, .62), line.at(L / 2, .0)
         self.light("horizon", "AREA", [p[0], .42, p[1]], 230, (1, .60, .25), [L * .92, .22], [q[0], 3.0, q[1]], 170)
+        # the sunset lights the grain from behind: low along the wall, towards the walk
+        p, q = line.at(L / 2, .30), line.at(L / 2, 6.0)
+        self.light("behind", "AREA", [p[0], 1.05, p[1]], 260, (1, .50, .17), [L * .92, .5], [q[0], 1.25, q[1]], 175)
         # and the pale sky opposite, broad, for the plates above
         p, q = line.at(L / 2, 5.2), line.at(L / 2, .0)
         self.light("sky", "AREA", [p[0], 3.4, p[1]], 210, (.92, .90, .96), [L * .8, 1.2], [q[0], 4.6, q[1]], 150)
@@ -136,7 +148,7 @@ class Field(Ring):
         rng = np.random.default_rng(21 + s)
         tooth_ = lambda g: 1 - np.abs((((np.asarray(g, float) - A0) / STEP) % 1) * 2 - 1)
         outer, inner_ = lambda t: 19.6 + 5.8 * t, lambda t: 11.4 + 2.6 * t
-        places = [(math.hypot(q["x"], q["z"]), s * math.degrees(math.atan2(q["x"], -q["z"]))) for q in stands(ID) if "herald" not in q["id"] and s * q["x"] > 0]
+        places = [(math.hypot(q["x"], q["z"]), s * math.degrees(math.atan2(q["x"], -q["z"]))) for q in stands(ID) if q["id"] in HERE_ and "herald" not in q["id"] and s * q["x"] > 0]
 
         def free(r, g):
             """How far a point lies within the grain: from the walk, from every way, from the walls."""
@@ -147,7 +159,7 @@ class Field(Ring):
                 off = (g - G) * rad(1) * r
                 W = WALK(tooth_(G))
                 lo, hi = min(R, W), max(R, W)
-                d = min(d, abs(off) - .62 if lo < r < hi else math.hypot(off, r - R) - .92)
+                d = min(d, abs(off) - .86 if lo < r < hi else math.hypot(off, r - R) - 1.10)
             return min(d, outer(t) - .34 - r, r - inner_(t) - .20)
 
         def low(r, g):
@@ -158,6 +170,14 @@ class Field(Ring):
                 d = math.hypot(off, ahead / (1.9 if ahead > 0 else 1))
                 k = min(k, float(np.interp(d, [.9, 2.1], [.40, 1.0])))
             return k
+        # where grain stands nobody walks: told to the engine and to the check as planting
+        for g in np.arange(A0, A1, 2.0):
+            r_ = np.arange(11.4, 25.6, .1)
+            on = np.array([min(free(q, max(A0 + .1, min(A1 - .1, w))) for w in (g + .1, g + 1.0, g + 1.9)) > .02 for q in r_])
+            for i, j in runs_of(on):
+                if j - i >= 4:
+                    p = [polar(r_[q], s * rad(w)) for q, w in ((i, g), (j - 1, g), (j - 1, g + 2), (i, g + 2))]
+                    self.more.setdefault("planted", []).append({"what": "grain of iron", "floor": self.Y, "high": 1.3, "poly": [[round(float(v), 3) for v in w] for w in p]})
         far, near = [], []
         r = 11.7
         while r < 25.2:
@@ -178,11 +198,11 @@ class Field(Ring):
             W = WALK(tooth_(G))
             for q in np.arange(min(R, W), max(R, W), .25):
                 for x in (-1, 1):
-                    g = G + x * (.62 + rng.uniform(-.02, .14)) / q / rad(1)
+                    g = G + x * (.86 + rng.uniform(-.02, .14)) / q / rad(1)
                     if free(q, g) > -.05:
                         near.append((q, g))
             for v in np.arange(0, TAU, .36):
-                q, g = R + .95 * math.cos(v), G + .95 * math.sin(v) / R / rad(1)
+                q, g = R + 1.13 * math.cos(v), G + 1.13 * math.sin(v) / R / rad(1)
                 if free(q, g) > -.02:
                     near.append((q, g))
         near = [(*polar(q, s * rad(g)), low(q, g) * float(rng.choice([.92, 1.10, 1.28])) * rng.uniform(.96, 1.04)) for q, g in near]
@@ -249,10 +269,7 @@ class Field(Ring):
                 L, u = line.L, line.s
                 self.add("iron", flat(line, [np.concatenate([[[0, -.02], [L, -.02]], np.stack([u, top], 1)[::-1]])], step=.8), "inner folds", .4)
                 w = np.linspace(0, L, 60)
-                self.scales(line, np.minimum(np.interp(w, u, top), 2.62), 900 + 10 * k + half + (s > 0) * 300, .58, 1.0)
-                for skin, z in (("edge", [(.02, 2.60), (.10, 2.60), (.10, 2.64)]), ("line", [(.075, 2.64), (.075, 2.76)]), ("edge", [(.10, 2.76), (.10, 2.80), (.02, 2.80)])):
-                    for z_ in runs(z):
-                        self.add(skin, swept(line, z_, np.linspace(0, L, 3)), "band of the last light", .5)
+                self.scales(line, np.interp(w, u, top), 900 + 10 * k + half + (s > 0) * 300, .58, 1.0)
                 p, q = line.at(L / 2, .30), line.at(L / 2, 3.0)
                 self.light("band", "AREA", [p[0], 2.75, p[1]], 60, (1, .84, .60), [L * .9, .2], [q[0], 2.2, q[1]], 170)
                 p, q = line.at(L / 2, .50), line.at(L / 2, .0)
@@ -300,56 +317,98 @@ class Field(Ring):
             self.add("edge" if skin == "strip" else skin, g, "floor", chart="plan", L=np.stack([g[0][:, 0], -g[0][:, 2]], 1))
 
     def lay(self):
-        """Bound sheaves of the same grain, wide enough at the head to lay a blade on; a dark cloth under each work, a small lamp above it."""
-        self.turns = {}
+        """Sheaves of the same grain, bound with one band of iron. Above it the stalks part and their ears spread; among them a small plate of dark iron bears the work."""
+        self.turns, self.poses = {}, {}
         for n, q in enumerate(stands(ID)):
             r = math.hypot(q["x"], q["z"])
-            R, h = {.55: (.50, 1.14), .5: (.46, 1.18), .4: (.37, 1.22)}[q["r"]]
+            work = HERE_.get(q["id"])
             m = math.atan2(q["x"], -q["z"])
+            if r < 17 and "herald" not in q["id"]:  # it looks to the walk, which passes outside of it
+                self.turns[q["id"]] = m + math.pi
+            h = LOW.get(work, 1.12)
+            self.tops[q["id"]] = {"top": h}
+            if not work:  # grain grows there until its work has come
+                continue
             c = np.array([q["x"], 0, q["z"]])
             rng = np.random.default_rng(600 + n)
-            a = np.linspace(0, TAU, 41)
-            y = np.array([-.01, .10, .26, .42, .50, .58, .74, .88, .965]) * h
-            b = np.array([.80, .70, .54, .42, .395, .43, .60, .80, .93]) * R
-            wave = .035 * np.sin(5 * a + rng.uniform(0, 6)) + .028 * np.sin(9 * a + rng.uniform(0, 6))
+            up = np.array([0, 1.0, 0])
+            tie = .47 * h
+            # the bundle: pressed together at the band, open at the foot, a dark heart above it
+            a = np.linspace(0, TAU, 25)
+            y = np.array([-.01, .12 * h, .28 * h, tie - .035, tie + .035, .62 * h, .80 * h])
+            b = np.array([.285, .245, .190, .150, .150, .185, .255])
+            wave = .05 * np.sin(5 * a + rng.uniform(0, 6)) + .035 * np.sin(9 * a + rng.uniform(0, 6))
             wave[-1] = wave[0]
-            twist = rng.uniform(-.25, .25)
-            g = a[None] + twist * (y / h)[:, None]
-            rad_ = b[:, None] * (1 + wave[None] * np.array([1, 1, .9, .6, .45, .6, .9, 1, 1])[:, None])
-            P = np.stack([rad_ * np.sin(g), np.repeat(y[:, None], 41, 1), -rad_ * np.cos(g)], -1) + c
-            T = np.stack([np.repeat((a * R * .62)[None], 9, 0), np.repeat(y[:, None], 41, 1)], -1)
-            M = smooth_grid(P, T, c + [0, .5, 0])
+            g = a[None] + (rng.uniform(-.5, .5) * y / h)[:, None]
+            R = b[:, None] * (1 + wave[None] * np.array([1.4, 1.1, .8, .3, .3, .8, 1.2])[:, None])
+            P = np.stack([R * np.sin(g), np.repeat(y[:, None], 25, 1), -R * np.cos(g)], -1) + c
+            M = smooth_grid(P, np.stack([np.repeat((a * .20)[None], 7, 0), np.repeat(y[:, None], 25, 1)], -1), c + [0, .5, 0])
             if ((M[0] - c) * M[1])[:, [0, 2]].sum() < 0:
                 M = (M[0], -M[1], *M[2:])
             self.add("sheaf", M, "sheaves", .8)
-            # the band: a strap of tin with its ends turned under
-            z = R * .43
-            for v in turned([(z, .455 * h), (z + .014, .465 * h), (z + .014, .535 * h), (z, .545 * h)], 28, tuple(c), size=z, turn=m):
-                self.add("edge", v, "sheaves", .8)
-            for i in range(8):
-                v = TAU * (i + rng.uniform(-.3, .3)) / 8
+            self.add("iron", top(.25, .795 * h, tuple(c), 24), "sheaves", .5)
+            # one band of iron, its end turned through itself
+            for v in turned([(.150, tie - .026), (.163, tie - .024), (.163, tie + .024), (.150, tie + .026)], 28, tuple(c), size=.16, turn=m):
+                self.add("iron", v, "sheaves", 1)
+            # ears by the handful, leaning out in two rings
+            for count, r0, out, lift, tall in ((13, .20, .34, .62, .54), (10, .14, .20, .64, .50)):
+                for i in range(count):
+                    v = TAU * (i + rng.uniform(-.25, .25)) / count
+                    e, t = np.array([math.sin(v), 0, -math.cos(v)]), np.array([math.cos(v), 0, math.sin(v)])
+                    lean = out * rng.uniform(.85, 1.15)
+                    high = tall * rng.uniform(.84, 1.0) * h / 1.12
+                    w = .19
+                    k = np.array([0, .55, 1.0])
+                    L = c + e * r0 + up * (lift * h - .10) + e * (lean * k ** 1.7)[:, None] + up * (high * (k - .16 * k ** 3))[:, None]
+                    G = np.stack([L - t * w * (.55 + .45 * k)[:, None], L + t * w * (.55 + .45 * k)[:, None]], 1)
+                    u0 = rng.uniform(0, .62)
+                    T = np.stack([np.stack([u0 + 0 * k, 1.2 - .56 * (1 - k)], -1), np.stack([u0 + .38 + 0 * k, 1.2 - .56 * (1 - k)], -1)], 1)
+                    for side in (1, -1):
+                        M = smooth_grid(G + e * .003 * side, T, G.mean((0, 1)) + (e + up * .5) * 30 * side)
+                        self.add("grain", (M[0], unit(M[1] + up * .5), *M[2:]), "ears of the sheaves", .25)
+            for i in range(9):  # and single ones that nod over the edge
+                v = TAU * (i + rng.uniform(-.3, .3)) / 9
                 e = np.array([math.sin(v), 0, -math.cos(v)])
-                p = c + e * R * .90 + [0, h * .93, 0]
-                k = np.array([p, p + e * .050 + [0, .010, 0], p + e * .100 - [0, .010, 0], p + e * .135 - [0, .055, 0]])
-                self.add("ear", swing.tube(k, np.array([.0075, .0125, .0110, .0055]), 4), "ears of the sheaves", .25)
-            for v in turned([(R * .80, h - .035), (R, h - .026), (R * .99, h - .004), (R * .93, h)], 40, tuple(c), size=R, turn=m):
-                self.add("iron", v, "sheaves", 1.2)
-            self.add("iron", top(R * .932, h, tuple(c), 40), "sheaves", 1.2)
-            self.tops[q["id"]] = {"top": h}
-            f = np.array([math.sin(m), -math.cos(m)]) * (1 if r > 17 else -1)
+                k = np.array([0, .4, .75, 1.0])
+                L = c + e * .15 + up * tie + e * (.36 * k ** 1.8)[:, None] + up * ((h * .56) * (k - .10 * k ** 3))[:, None]
+                self.add("iron", swing.tube(L, np.array([.0055, .005, .0045, .0038]), 4), "sheaves", .25)
+                K, d, ang = [L[-1]], unit(L[-1] - L[-2]), 0
+                ang = math.atan2(d @ e, d[1])
+                for step, turn in ((.038, .3), (.055, .5), (.060, .6)):
+                    ang += turn
+                    K.append(K[-1] + step * (math.cos(ang) * up + math.sin(ang) * e))
+                self.add("ear", swing.tube(np.array(K), np.array([.0075, .0135, .0120, .0055]), 6), "ears of the sheaves", .25)
+            # the plate on its stem
+            Rp = PLATE.get(work, .19)
+            for v in turned([(.022, .78 * h), (.022, h - .030), (Rp * .55, h - .022), (Rp, h - .014), (Rp, h - .003), (Rp - .003, h), (0, h)], 40, tuple(c), size=Rp, turn=m):
+                self.add("iron", v, "plates", 1.2)
+            f = np.array([math.sin(m), -math.cos(m)]) * (1 if q["id"] not in self.turns else -1)
             sd = np.array([math.cos(m), math.sin(m)]) * (1 if m > 0 else -1)
-            if r < 17 and "herald" not in q["id"]:  # it looks to the walk, which passes outside of it
-                self.turns[q["id"]] = m + math.pi
-            if q["id"] not in HERE_:  # no work yet, no lamp
-                continue
-            self.held(HERE_[q["id"]], q["id"], c + [0, h, 0], np.array([-f[0], 0, -f[1]]))
-            for way, off, P_, w in ((1.5, -1.0, 640, 15), (1.1, 1.3, 230, 15)):
+            front = np.array([-f[0], 0, -f[1]])
+            self.held(work, q["id"], c + [0, h, 0], front)
+            for way, off, P_, w in ((1.5, -1.0, 640, 17), (1.1, 1.3, 230, 17)):
                 P_ *= BRIGHT.get(q["id"], 1)
                 p = np.array([q["x"], q["z"]]) - f * way + sd * off
-                self.light("each", "SPOT", [p[0], min(4.4, float(lifted(math.hypot(*p))) - .25), p[1]], P_, (1, .92, .80), .04, [q["x"], h + .10, q["z"]], wide=w, blend=.7)
+                mid = h + (.46 if work in POSE else .12)
+                self.light("each", "SPOT", [p[0], min(4.4, float(lifted(math.hypot(*p))) - .25), p[1]], P_, (1, .92, .80), .04, [q["x"], mid, q["z"]], wide=w, blend=.7)
 
     def held(self, work, name, c, front):
         """What does not stand by itself is held from inside: a dark post with a round head, for the breastplate a bar at the shoulders."""
+        if work in POSE:  # upright: a dark rod behind it with two hooks
+            back, hooks = c - front * .030, (.16, .70)
+            self.poses[name] = dict(pose=POSE[work], shift=[0, .456, 0])
+            self.tops[name].update(self.poses[name])
+            e = np.array([front[2], 0, -front[0]])
+            self.add("iron", swing.tube(np.array([back, back + [0, .78, 0]]), .008, 8), "holders", 1)
+            for y in hooks:
+                for x in (-1, 1):
+                    self.add("iron", swing.tube(np.array([back + [0, y, 0], back + [0, y, 0] + e * x * .030, back + [0, y + .004, 0] + e * x * .034 + front * .036]), .0035, 6), "holders", 1)
+            return
+        if work == "8e42185b":  # the hoe lies along a bar
+            e = np.array([front[2], 0, -front[0]])
+            for x in (-.13, .13):
+                self.add("iron", swing.tube(np.array([c + e * x - [0, .02, 0], c + e * x + [0, .001, 0]]), .010, 8), "holders", 1)
+            return
         if work not in POST:
             return
         y, R, bar = POST[work]

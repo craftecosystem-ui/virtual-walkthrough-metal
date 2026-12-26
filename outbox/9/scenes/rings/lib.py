@@ -380,7 +380,7 @@ class Ring:
             for i, v in enumerate(b):
                 k = u + v[0] / 2
                 u += v[0] + gap
-                out.append(dict(id=named.get(q["id"], {}).get("work") or f"plain-{q['id']}-{i + 1}", x=q["x"] + k * math.cos(m), y=self.tops[q["id"]]["top"], z=q["z"] + k * math.sin(m), size=v, turn=-math.degrees(m)))
+                out.append(dict(id=named.get(q["id"], {}).get("work") or f"plain-{q['id']}-{i + 1}", **getattr(self, "poses", {}).get(q["id"], {}), x=q["x"] + k * math.cos(m), y=self.tops[q["id"]]["top"], z=q["z"] + k * math.sin(m), size=v, turn=-math.degrees(m)))
         return out
 
     def finish(self, hull, captures, works=()):

@@ -905,6 +905,50 @@ def market_brass(name):
 
 
 @skin("market")
+def market_copper(name):
+    """Copper, scoured, browner where the hand does not reach."""
+    C = cloth(1.0, 1.0, .0014, 56)
+    c, q, m, s, o = metal(C, "polish")
+    t = C.read("stain", 1.0, (0,), (.1, .6))[..., 0]
+    g = c.mean(2, keepdims=True) / max(float(c.mean()), 1e-6)
+    keep(name, ((g * mix(t, V(.44, .185, .105), V(.84, .43, .28))).clip(0, .95).astype(np.float32), np.clip(q + .10 * (1 - t), 0, 1), m, s, o), (1.0, 1.0))
+
+
+@skin("market")
+def market_wares(name):
+    """The deeper vessels of a wall of wares, as a relief: bottoms and mouths, rim to rim, two layers, dark between them."""
+    w, h = 2.0, 1.732
+    C = cloth(w, h, .0022, 77)
+    X, Y = plane(C)
+    rng = np.random.default_rng(77)
+    F = V(.80, .60, .27), V(.72, .34, .20), V(.52, .50, .46)
+    H, col, dark = np.zeros(X.shape), np.zeros(X.shape + (3,)) + V(.012, .009, .007), np.zeros(X.shape)
+    for layer, (n, m, up) in enumerate(((10, 10, 0), (8, 8, .05))):
+        for j in range(m):
+            for i in range(n):
+                if layer and rng.random() < .30:
+                    continue
+                x, y = (i + .5 * (j % 2) + rng.uniform(-.10, .10)) * w / n, (j + .5 * layer + rng.uniform(-.08, .08)) * h / m
+                R = w / n / 2 * rng.uniform(.90, 1.12)
+                dx, dy = (X - X.min() - x + w / 2) % w - w / 2, (Y - Y.min() - y + h / 2) % h - h / 2
+                r = np.hypot(dx, dy) / R
+                kind = int(rng.integers(0, 3))
+                z = .55 * np.sqrt(np.maximum(0, 1 - r ** 2)) if kind == 0 else (.18 - .10 * smooth(.92, .84, r) + .03 * smooth(.40, .37, r)) if kind == 1 else np.where(r > .62, .5 * np.sqrt(np.maximum(0, 1 - r ** 2)), .40 - .5 * (1 - r))
+                z = up + z * R + .03
+                on = (r < 1) & (z > H)
+                k = int(rng.choice(3, p=(.48, .32, .20)))
+                tone_ = F[k] * rng.uniform(.62, 1.05)
+                H = np.where(on, z, H)
+                shade = (.25 + .75 * smooth(1.0, .86, r)) * (np.where(r < .60, .12 + .5 * r, 1) if kind == 2 else 1)
+                col = np.where(on[..., None], tone_ * shade[..., None], col)
+                dark = np.where(on, shade, dark)
+    fine = C.read("stain", .5, (0, 1), (.3, .3))
+    col = col * (.80 + .35 * fine[..., 0])[..., None]
+    H = gaussian_filter(H, .9, mode="wrap").astype(np.float32)
+    keep(name, (np.clip(col, 0, .95).astype(np.float32), np.clip(.24 + .16 * fine[..., 1] + .4 * (1 - dark), 0, 1).astype(np.float32), (.92 * smooth(.05, .3, dark)).astype(np.float32), C.grad(H) * .8, (.25 + .75 * dark).astype(np.float32)), (w, h))
+
+
+@skin("market")
 def market_tin(name):
     """Fresh tin on kitchen goods, brighter than the steel."""
     C = cloth(1.0, 1.0, .0014, 58)
@@ -1111,13 +1155,16 @@ def market_floor(name):
         y = (Y[on] / (w / rows)) % 1 * (w / rows)
         e[on] = np.minimum(np.minimum(x - lo, hi - x), np.minimum(y, w / rows - y))
         num[on] = r * 4 + k % 4
-    c, q, H, (big, mid, fine, tiny) = earth(C, (.036, .031, .029), (.066, .058, .053), (.105, .093, .083), (.17, .44), wave=.003, seed=8)
-    t = rng.uniform(.72, 1.18, 24)[num.astype(int)]
+    c, q, H, (big, mid, fine, tiny) = earth(C, (.021, .018, .016), (.036, .031, .028), (.056, .049, .043), (.16, .38), wave=.003, seed=8)
+    t = rng.uniform(.88, 1.10, 24)[num.astype(int)]
     wob = (fine[..., 0] - .5) * .010
     jn = smooth(.009, .004, e + wob)
     H = H + .006 * smooth(.003, .035, e + wob) + rng.uniform(0, .0016, 24)[num.astype(int)]
-    c = mix(jn, c * t[..., None], V(.060, .052, .045))
-    keep(name, (c.astype(np.float32), np.clip(q + jn * .4, 0, 1), None, C.grad(gaussian_filter(H, .8)) * .8 + C.slope("rub", .5, .05)[0], np.ones_like(q)), (w, w))
+    # what falls from the file and the lathe gathers in the joints and is trodden in: dust of brass
+    dust = np.clip(jn * smooth(.30, .62, tiny[..., 0] * .5 + fine[..., 1] * .5) + .35 * smooth(.034, .006, e) * smooth(.60, .78, tiny[..., 1]), 0, 1)
+    c = mix(jn, c * t[..., None], V(.030, .025, .020))
+    c = mix(dust, c, V(.78, .52, .19))
+    keep(name, (c.astype(np.float32), np.clip(mix(dust, q + jn * .4, .34), 0, 1).astype(np.float32), (.9 * dust).astype(np.float32), C.grad(gaussian_filter(H, .8)) * .8 + C.slope("rub", .5, .05)[0], np.ones_like(q)), (w, w))
 
 
 @skin("market")
@@ -1278,7 +1325,7 @@ def field_ear(name):
     H = (.0016 * np.abs(np.sin(np.pi * X / .018)) * np.abs(np.sin(np.pi * (Y / .012 + .5 * (np.floor(X / .018) % 2)))) ** .7).astype(np.float32)
     c = mix(smooth(.86, 1.0, H / .0016), np.broadcast_to(V(.050, .045, .043), X.shape + (3,)).astype(np.float32), V(.60, .51, .40))
     n = np.ones(X.shape, np.float32)
-    keep(name, (c.astype(np.float32), n * .36, n * .9, C.grad(H), n), (.054, .144))
+    keep(name, (c.astype(np.float32), n * .36, n * .9, C.grad(H), n), (.054, .144), glow=(smooth(.90, 1.0, H / .0016).astype(np.float32), (.26, .125, .038)))
 
 
 @skin("field")
@@ -1351,7 +1398,7 @@ def field_grain(name):
     ear = (b >= a).astype(np.float32) * (b > .1)
     c = mix(ear, np.broadcast_to(V(.075, .064, .056), a.shape + (3,)).astype(np.float32), V(.090, .077, .066)) * (.55 + .6 * np.maximum(a, b))[..., None]
     c = mix(ear * smooth(.55, .85, b), c, V(.78, .66, .50))
-    keep(name, (np.clip(c, 0, 1).astype(np.float32), np.full(a.shape, .38, np.float32), (.55 + .35 * ear).astype(np.float32), C.grad((gaussian_filter(np.maximum(a, b), 1) * .0016).astype(np.float32)), np.ones(a.shape, np.float32)), (w, h), cut=full)
+    keep(name, (np.clip(c, 0, 1).astype(np.float32), np.full(a.shape, .38, np.float32), (.55 + .35 * ear).astype(np.float32), C.grad((gaussian_filter(np.maximum(a, b), 1) * .0016).astype(np.float32)), np.ones(a.shape, np.float32)), (w, h), cut=full, glow=((ear * smooth(.55, .85, b)).astype(np.float32), (.34, .165, .050)))  # the low sun behind the field in the thin edges of the ears
 
 
 @skin("field")
@@ -1360,7 +1407,7 @@ def field_line(name):
     C = cloth(.6, 1.2, .0060, 93)
     n = np.ones((C.H, C.W), np.float32)
     mid = C.read("stain", 1.2, (0,), (.3, .7))[..., 0]
-    keep(name, (np.broadcast_to(V(.6, .68, .75), n.shape + (3,)).astype(np.float32), n * .6, None, np.zeros(n.shape + (2,), np.float32), n), (.6, 1.2), glow=((.85 + .15 * mid).astype(np.float32), (2.5, 2.05, 1.5)))
+    keep(name, (np.broadcast_to(V(.6, .68, .75), n.shape + (3,)).astype(np.float32), n * .6, None, np.zeros(n.shape + (2,), np.float32), n), (.6, 1.2), glow=((.85 + .15 * mid).astype(np.float32), (.62, .40, .20)))
 
 
 @skin("market")

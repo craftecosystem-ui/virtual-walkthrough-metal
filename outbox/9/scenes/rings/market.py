@@ -24,14 +24,14 @@ ENLARGED = {f"market-{q}": v for q, v in {"east-11": .266, "east-12": .321, "eas
 
 class Market(Ring):
     COARSE = .045
-    SMALL = (*Ring.SMALL, "cases", "hand scales", "scale chains", "weights", "goods")
+    SMALL = (*Ring.SMALL, "wares, rim to rim", "oil lamps", "cases", "hand scales", "scale chains", "weights", "goods")
     end = BACK
     COARSE = .09
     stop = 1.0  # drawn at exposure 0
 
     BROAD = {"counter": 4.5, "goods": 5, "cloth": 6, "lane": 6, "slits": 2, "ends": 5, "hall": 4, "lantern": 5, "row": 5}  # broad warm light against dark walls; the works' own lamps stay as they are
 
-    BRIGHT = {"market-east-8": .75, "market-east-9": .75, "market-west-8": 1.6, "market-west-2": 2.2, "market-east-2": 1.5}  # dark iron wants more light than bronze
+    BRIGHT = {"market-east-8": .75, "market-east-9": .75, "market-west-8": 1.6, "market-west-2": 2.0, "market-east-2": 1.5}  # dark iron wants more light than bronze
 
     def __init__(self):
         super().__init__(ID)
@@ -68,16 +68,17 @@ class Market(Ring):
         great, seven = k == 6, k // 2
         back = self.arc(s, BACK, a0 - .2, a1 + .2, 9)
         L = back.L
-        self.add("wash", swept(back, np.array([(0, -.02), (0, 4.55)]), np.linspace(0, L, 9)), "booth back")
+        wall = "wash" if s > 0 and k == 2 else "cream"  # one booth keeps its indigo
+        self.add(wall, swept(back, np.array([(0, -.02), (0, 4.55)]), np.linspace(0, L, 9)), "booth back")
         for a, q in ((a0, 1), (a1, -1)):
             if (k == 0 and q > 0) or (k == 12 and q < 0):
                 continue
             r = np.linspace(FRONT - .02, BACK + .06, 9)
             side = Line(polar(r, np.full(9, s * rad(a))), polar(20.4, s * rad(mid)))
-            self.add("wash", swept(side, np.array([(0, -.02), (0, 4.55)]), side.s), "booth side")
+            self.add(wall, swept(side, np.array([(0, -.02), (0, 4.55)]), side.s), "booth side")
             for p in runs(PLINTH):
                 self.add("blue", swept(side, p, np.linspace(.1, side.L, 3)), "plinth", .6)
-            for y in (1.36, 1.86):
+            for y in (1.36,):
                 self.add("blue", slab(side, .75, side.L - .1, y, y + .028, 0, .24, 2), "side shelves", .7)
                 self.stacks(side, .86, side.L - .18, y + .028, int(100 * y) + 10 * k + int(q > 0) + 500 * (s < 0))
         # counter with drawers
@@ -129,19 +130,19 @@ class Market(Ring):
             v = (v[0], v[1], np.stack([v[0][:, 0], -v[0][:, 2]], -1), *v[3:])
         super().add(skin, v, *a, **k)
 
-    def oil(self, line, u, y, d):
+    def oil(self, line, u, y, d, power=120):
         """A hanging oil lamp of brass, low in the booth: what hangs and stands there gleams by it, and its light falls out onto the lane."""
         c = line.put(np.array(u), y, np.array(d))
         o = tuple(float(v) for v in c)
         for q in ([(0, -.07), (.012, -.06), (.02, -.045), (.075, -.030), (.115, .0), (.120, .018)], [(.120, .018), (.108, .012), (.05, -.012), (0, -.014)]):
-            self.add("brass", turned(q, 16, o, size=.09), "oil lamps", .6)
+            self.add("brass", turned(q, 12, o, size=.09), "oil lamps", .6)
         for j in range(3):
             g = TAU * j / 3 + .4
             self.stick(c + [.112 * math.sin(g), .015, -.112 * math.cos(g)], c + [0, .42, 0], .0035, "brass", 3, "oil lamps")
         self.stick(c + [0, .42, 0], c + [0, 3.0 - y, 0], .006, "steel", 4, "oil lamps")
         for g in (0, 2.1, 4.2):
             self.flame((o[0] + .09 * math.sin(g), o[1] + .022, o[2] - .09 * math.cos(g)), .8)
-        self.light("oil", "POINT", [o[0], o[1] + .16, o[2]], 120, (1, .64, .32), .05, dark=True)
+        self.light("oil", "POINT", [o[0], o[1] + .16, o[2]], power, (1, .64, .32), .05, dark=True)
 
     def goods(self, front, n, great):
         """Two rails of wares before the booth and one within it, above the heads."""
@@ -150,8 +151,6 @@ class Market(Ring):
         for u in (.12, L - .12):
             self.stick(front.put(np.array(u), y, np.array(d)), front.put(np.array(u), y + .30, np.array(-.02)), .009)
         self.rail(front, .16, L - .16, y, d, n)
-        self.add("steel", self.rod(front, .10, L - .10, 3.05, -.75, .011, 7), "goods rail", .5)
-        self.rail(front, .22, L - .22, 3.05, -.75, n + 9)
 
     def rail(self, line, a, b, y, d, n):
         """Pots, ladles, bells, locks, trays and hand scales, hung as close as they go, in clusters of one kind."""
@@ -370,6 +369,66 @@ class Market(Ring):
                 M = relief.tube(np.array([b, (b + [p[0], y, p[2]]) / 2, [p[0], y, p[2]]]), .0035 + .003 * k, 4)
                 self.add("steel", (M[0], M[4], M[1], np.concatenate([M[3][:, [0, 1, 2]], M[3][:, [0, 2, 3]]])), "chains", .2)
 
+    def wares(self, s, k):
+        """A wall of wares from the floor to the cloth: vessels of brass, copper and steel, rim to rim, their bottoms and mouths to the lane; behind them more, as a relief. In the middle a calm niche for one work."""
+        rng = np.random.default_rng(1200 + k + 100 * (s < 0))
+        a0, a1 = A0 + k * STEP, A0 + (k + 1) * STEP
+        line = self.arc(s, FRONT, a0 - .1, a1 + .1, 11)
+        L, c = line.L, line.L / 2
+        w, lo, hi = .46, .95, 1.90
+        t = np.linspace(np.pi, 0, 13)
+        hole = np.concatenate([[(c - w, lo)], np.stack([c + w * np.cos(t), hi + .34 * np.sin(t)], 1), [(c + w, lo)]])
+        self.add("wares", flat(line, [np.array([(0, -.02), (L, -.02), (L, 3.62), (0, 3.62)]), hole], step=.8), "wares, behind")
+        self.add("cream", swept(line, np.array([(0, 3.62), (0, 4.55)]), np.linspace(0, L, 7)), "shop wall")
+        for q in runs([(-.02, 3.58), (.16, 3.60), (.18, 3.63), (.16, 3.68), (-.02, 3.70)]):
+            self.add("blue", swept(line, q, np.linspace(0, L, 7)), "shelf of the wares", .5)
+        for q in runs([(.12, -.02), (.12, .09), (.10, .11), (-.02, .11)]):
+            self.add("blue", swept(line, q, np.linspace(0, L, 7)), "plinth", .6)
+        # the niche: smoke-brown, bare
+        self.add("cream", reveal(line, np.concatenate([hole, hole[:1]]), .01, -.44), "niche", 1)
+        self.add("cream", swept(line, np.array([(-.43, lo - .02), (-.43, hi + .38)]), np.linspace(c - w - .02, c + w + .02, 4)), "niche", 1)
+        self.add("steel", frame(line, hole, [(-.006, -.02), (-.006, .05), (.012, .062), (.034, .05), (.034, -.02)]), "niche frame", .8)
+        self.add("blue", slab(line, c - w - .05, c + w + .05, lo - .055, lo, -.43, .46, 3, ("top", "front", "bottom", "left", "right")), "niche sill", 1)
+        for x in (-.30, .30):
+            self.add("blue", slab(line, c + x - .025, c + x + .025, lo - .30, lo - .055, 0, .34, 2, ("front", "left", "right")), "niche sill", .5)
+        # the vessels, in rows like tiles
+        shapes = {
+            "bowl": [(1, .02), (.87, .48), (.47, .80), (0, .88)],
+            "tray": [(1, .16), (.97, .24), (.86, .10), (0, .10)],
+            "pot": [(1, .10), (.94, .46), (.60, .82), (.72, 1.0)],
+            "mouth": [(.72, 1.0), (.46, .72), (0, .62)],
+            "tin": [(.90, 0), (.90, .62), (.82, .70), (0, .64)],
+        }
+        step, row, j = .345, .300, 0
+        y = .11 + step / 2
+        while y < 2.80:
+            n = int((L - .10) / step)
+            x0 = (L - (n - 1) * step) / 2 + (step / 2 if j % 2 else 0)
+            metal_ = ("brass", "copper", "brass", "tin")[int(rng.integers(0, 4))]
+            left = int(rng.integers(3, 7))
+            for i in range(n - (j % 2)):
+                u = x0 + i * step
+                left -= 1
+                if left < 0:  # the smith hangs like with like, a few side by side
+                    metal_, left = ("brass", "copper", "brass", "tin", "copper")[int(rng.integers(0, 5))], int(rng.integers(3, 7))
+                if abs(u - c) < w + .19 and lo - .21 < y < hi + .52:
+                    continue
+                R = step / 2 * rng.uniform(.93, 1.04)
+                kind = ("bowl", "bowl", "tray", "pot", "tin")[int(rng.integers(0, 5))]
+                f_ = line.face(u)
+                p = line.put(np.array(u), y + rng.uniform(-.008, .008), np.array(rng.uniform(.015, .05)))
+                e = unit(np.array([f_[0], rng.uniform(-.10, .06), f_[1]]) + rng.normal(0, .035, 3))
+                n_ = 12 if y < 2.3 else 10
+                for q in (("pot", "mouth") if kind == "pot" else (kind,)):
+                    for v in swing.spun(np.array(shapes[q]) * R, p, e, n_):
+                        self.add(metal_, v, "wares, rim to rim", .45)
+            y += row
+            j += 1
+        # two oil lamps before it
+        for x in (-1.12, 1.12):
+            self.stick(line.put(np.array(c + x), 3.0, np.array(.0)), line.put(np.array(c + x), 3.0, np.array(.52)), .008)
+            self.oil(line, c + x, 2.12, .50, 70)
+
     def shop(self, s, k):
         """A closed shop: two riveted leaves, a bar and a lock, light through the pierced plate above."""
         a0, a1 = A0 + k * STEP, A0 + (k + 1) * STEP
@@ -514,9 +573,9 @@ class Market(Ring):
             self.add("steel", swing.link(C + up * (4.42 - .125 * i), up, i * np.pi / 2 + m, long=.165, wide=.090, thick=.0125, n=12, sides=5), "scale chains", .6)
         for v in turned([(.13, 4.53), (.13, 4.50), (.05, 4.47), (.03, 4.44), (0, 4.44)], 24, c, size=.08):
             self.add("steel", v, "scale beams", .6)
-        t = np.linspace(-1, 1, 23)
+        t = np.linspace(-1, 1, 17)
         L = C + up * y + half * t[:, None] * (e + lean * up) + (.13 * (1 - np.abs(t) ** 1.6))[:, None] * up
-        self.add("brass", swing.tube(L, np.interp(np.abs(t), [0, .05, .12, .55, .97, 1], [.060, .072, .048, .036, .024, .024]), 10, up=up), "scale beams", 1)
+        self.add("brass", swing.tube(L, np.interp(np.abs(t), [0, .05, .12, .55, .97, 1], [.060, .072, .048, .036, .024, .024]), 8, up=up), "scale beams", 1)
         for x in (-.55, -.12, .12, .55):  # collars where the beam was forged together
             p = C + up * (y + .13 * (1 - abs(x) ** 1.6)) + half * x * (e + lean * up)
             w = .062 if abs(x) < .3 else .050
@@ -570,11 +629,11 @@ class Market(Ring):
             else:
                 rng = np.random.default_rng(300 + k)
                 h = 0.012
-                for n, r, w in ((9, .41, .125), (5, .235, .115), (1, 0, .115)):
+                for n, r, w in ((8, .40, .130), (4, .20, .120), (1, 0, .120)):
                     for i in range(n):
                         a = TAU * (i + .5 * (n % 3)) / n + m
                         z = w * rng.uniform(.95, 1.0)
-                        self.weight(b + [r * math.sin(a), h, -r * math.cos(a)], z, 0 if n == 1 else 3, 24 if n == 1 else 12)
+                        self.weight(b + [r * math.sin(a), h, -r * math.cos(a)], z, 0 if n == 1 else 3, 24 if n == 1 else 10)
                     h += .085
             self.more.setdefault("blocked", []).append({"what": "pan of a scale", "floor": self.Y, "high": 1.2, "poly": poly(b)})
             # one shaft of the last day falls on each pan
@@ -588,11 +647,11 @@ class Market(Ring):
     def cloths(self, s):
         """Thin dyed cloth slung low between the scales, in folds; where there is none, the last day falls through."""
         rng = np.random.default_rng(11 + s)
-        for k in range(0, N, 2):
+        for k in range(1, N, 2):
             a = s * np.radians(A0 + (k + np.linspace(.04, .96, 11)) * STEP)
             t = np.linspace(-1, 1, 11)
             for j, (r0, r1) in enumerate(((12.5, 14.6), (15.0, 17.4))):
-                if (k + 3 * j) % 8 == 6:
+                if (k + 3 * j) % 8 == 7:
                     continue
                 dye = ("indigo", "madder", "turmeric", "indigo", "turmeric", "madder", "indigo")[(k // 2 + 2 * j + (s < 0)) % 7]
                 sag = rng.uniform(.55, .80)
@@ -615,7 +674,7 @@ class Market(Ring):
                 p = polar(r_, m)
                 self.light("cloth", "AREA", [p[0], 2.95, p[1]], w, (1, .62, .34), [2.2, 2.2], [p[0], 0, p[1]], 175)
                 self.light("beneath", "AREA", [p[0], 2.30, p[1]], 16, (1, .70, .42), [2.0, 1.8], [p[0], 9, p[1]], 170)  # the lamps of the booths under the cloth
-        for k in range(1, N, 2):  # patches of the last day on the floor between them
+        for k in range(0, N, 2):  # patches of the last day on the floor between them
             for r_, w in ((15.6, 240),):
                 g = s * rad(A0 + (k + .15) * STEP)
                 p, q = polar(r_ + .9, g), polar(r_ - .3, g + s * .06)
@@ -643,9 +702,15 @@ class Market(Ring):
             w, h = .72, .92
             m = math.atan2(q["x"], -q["z"])
             c = (q["x"], 0, q["z"])
-            self.add("drawers", [v for v in box((c[0], .08, c[2]), (w, h - .13, w), m)[:4]], "stands", 1.2)
-            self.add("blue", box(c, (w - .06, .09, w - .06), m)[:4], "stands", .6)
-            self.add("steel", box((c[0], h - .05, c[2]), (w + .05, .05, w + .05), m), "stands", 1.2)
+            niche = math.hypot(q["x"], q["z"]) < 19
+            if niche:
+                h = .95
+            if not niche:
+              self.add("drawers", [v for v in box((c[0], .08, c[2]), (w, h - .13, w), m)[:4]], "stands", 1.2)
+            if not niche:
+              self.add("blue", box(c, (w - .06, .09, w - .06), m)[:4], "stands", .6)
+            if not niche:
+              self.add("steel", box((c[0], h - .05, c[2]), (w + .05, .05, w + .05), m), "stands", 1.2)
             self.tops[q["id"]] = {"top": h}
             f, g = np.array([math.sin(m), -math.cos(m)]), np.array([math.cos(m), math.sin(m)]) * (1 if m > 0 else -1)
             p = np.array([q["x"], q["z"]]) - f * 1.35 - g * 1.0
@@ -654,7 +719,7 @@ class Market(Ring):
     def build(self):
         for s in (1, -1):
             for k in range(N):
-                (self.shop if k % 2 else self.booth)(s, k)
+                (self.wares if k % 2 else self.booth)(s, k)
             self.posts(s)
             self.inner(s)
             self.floor(s)
