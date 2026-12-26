@@ -27,7 +27,7 @@ GROUPS = {
 }
 # the same work once more behind the true one, so many times its size
 LARGE = {4: 5, 2: 2.6, 9: 2, 10: 3}
-LAMP = {2: 10, 3: 20, 4: 3, 5: 38, 6: 10, 7: 7.5, 8: 9, 10: 1.6, 9: 7, 11: 5}
+LAMP = {2: 10, 3: 20, 4: 3, 5: 38, 6: 10, 7: 7.5, 8: 9, 10: 1.6, 9: 8, 11: 5}
 # the second work on a stand: the number of the stand and a hundred
 
 
@@ -601,7 +601,7 @@ class Group:
             lamp(H, tip, along, f, x, fold + f * deep * .45 + UP * .11, LAMP.get(n, 17), .40)
             mark(q, (.02, .150), "3:1")
             for p, aim, value, wide in (
-                    (f * .27 + x * .56 + UP * .34, f * .15 + x * .04 + UP * .06, 14, 26),  # the hardy is dark: it reads only with light that grazes it
+                    (f * .27 + x * .56 + UP * .34, f * .15 + x * .04 + UP * .06, 18, 26),  # the hardy is dark: it reads only with light that grazes it
                     (f * .22 - x * .62 + UP * .40, f * .04 - x * .02 + UP * .18, 28, 30)):  # across the hammer, so that the blows on it show
                 H.light("work", "SPOT", fold + p, value * float(np.linalg.norm(aim - p)) ** 2 / .12, (1, .90, .76), size=.03, to=fold + aim, wide=wide, blend=.8)
             return
