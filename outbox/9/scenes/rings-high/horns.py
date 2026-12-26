@@ -172,7 +172,7 @@ def cone(wide, away):
     return a, (a / 25) ** 2
 
 
-def lamp(G, h, to, value=1.0, up=.17, out=.44, wide=.3):
+def lamp(G, h, to, value=1.0, up=.17, out=.44, wide=.3, colour=(1, .92, .80)):
     """A small lamp on a thin arm that stands on the rim. wide: the larger measure of what it lights."""
     R = G.R
     a = h["mouth"] + np.array([0, h["k"] + .004, 0])
@@ -186,7 +186,7 @@ def lamp(G, h, to, value=1.0, up=.17, out=.44, wide=.3):
     R.turned("v-glow", [(.021, .010), (1e-9, .011)], e, 10, axis=d, dens=.2)
     w = np.linalg.norm(np.asarray(to) - e)
     a, k = cone(wide, w)
-    beam(R, e + d * .02, to, value * k * 4.2 * w ** 2, (1, .92, .80), (.04, .04), a)
+    beam(R, e + d * .02, to, value * k * 4.2 * w ** 2, colour, (.04, .04), a)
     s = np.cross([0, 1, 0], f)
     q = np.asarray(to) + f * .95 + s * 1.15 + [0, .55, 0]
     a, k = cone(wide, 1.6)

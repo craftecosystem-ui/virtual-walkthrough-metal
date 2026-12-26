@@ -305,6 +305,10 @@ SHINE = {"00263509": .040, "1c03f9b5": .048, "213dd8e3": .128, "21a87af8": .106,
          "9adc7405": .086, "9dc61bc9": .179, "a27a3c53": .083, "b2b009d7": .029, "b44d77d2": .023, "c86d4e78": .103, "db1b5faa": .109, "e264b354": .106, "e2668556": .164, "f76efbfc": .292, "zen18946620": .039, "zen18949350": .015, "zen18949370": .046}
 # How strong the lamps of a work are: a pale work ends a little brighter than a dark one, as it should, but none burns out.
 LIGHT = {(side, no): .032 * (SHINE[w[0]] / .1) ** .35 / SHINE[w[0]] for side, q in WORKS.items() for no, w in q.items() if w[0] in SHINE}
+LIGHT |= {("east", 11): .50, ("east", 14): 2.0, ("east", 21): .22}  # seen in the pictures: two sink into their mouths, one is half white paint
+# Brown bronze gets a warmer lamp: its files count as no metal, so that the sheen takes the colour of the lamp, and a white lamp turns it to silver.
+BROWN = {"00263509", "1c03f9b5", "29e48564", "84c1d028", "b2b009d7", "b44d77d2", "zen18949370"}
+AMBER = (1, .76, .48)
 # SEAT: stand: turn in degrees, or more that the measured file asks for
 
 
@@ -374,7 +378,7 @@ def fill(R, G, plan, side, i):
             put(R, side, no, top + f * .085 + [0, .013, 0], f)
         else:
             put(R, side, no, top + [0, .001, 0], f)
-        H.lamp(G, h, top + [0, high * times * .62, 0], .72 * LIGHT.get((side, no), 1), wide=max(wide, high) * times)  # a narrow cone, a little high: the lip below stays calm
+        H.lamp(G, h, top + [0, high * times * .62, 0], .72 * LIGHT.get((side, no), 1), wide=max(wide, high) * times, colour=AMBER if WORKS[side][no][0] in BROWN else (1, .92, .80))  # a narrow cone, a little high: the lip below stays calm
 
 
 def hung(R, G, h, side, no, low=1.46):
@@ -398,16 +402,16 @@ def hung(R, G, h, side, no, low=1.46):
         R.tube(G.bright, np.stack(way), .005, 5, dens=.2)
     put(R, side, no, top - [0, k + high, 0], G.n)
     q = top - [0, k + high * .5, 0]
-    spots(R, G, q, max(high, wide), LIGHT.get((side, no), 1))
+    spots(R, G, q, max(high, wide), LIGHT.get((side, no), 1), WORKS[side][no][0] in BROWN)
     return q
 
 
-def spots(R, G, q, wide, value):
+def spots(R, G, q, wide, value, brown=False):
     """The two lamps of a work that stands or hangs free: one steep from above, so that its light falls to the floor and not on the wall, one weaker from the side."""
     s = np.cross([0, 1, 0], G.n)
     for at, power, colour in ((G.n * .85 + s * .35 + [0, 1.85, 0], 17, (1, .92, .80)), (G.n * 1.0 - s * .95 + [0, 1.45, 0], 3.5, (1, .86, .70))):
         a, k = H.cone(wide, float(np.linalg.norm(at)))
-        beam(R, q + at, q, power * k * value * (25 / 40) ** 2 * 2.6, colour, (.05, .05), a)
+        beam(R, q + at, q, power * k * value * (25 / 40) ** 2 * 2.6, AMBER if brown else colour, (.05, .05), a)
 
 
 def based(R, G, h, side, no, eye=1.50):
@@ -429,7 +433,7 @@ def based(R, G, h, side, no, eye=1.50):
     if times > 1:
         put(R, side, no, p + [0, y + .002, 0] + G.n * (r - .035 - deep / 2), G.n)
     q = p + [0, y + t * .55, 0]
-    spots(R, G, q, max(t, w), LIGHT.get((side, no), 1))
+    spots(R, G, q, max(t, w), LIGHT.get((side, no), 1), WORKS[side][no][0] in BROWN)
     return q
 
 
@@ -457,7 +461,7 @@ def gallery(R, west):
         C, S = line(r, A0 + 2, A1 - 2, 90 if sign < 0 else 60, Y + .66, .06, sign)
         for i in range(len(C) - 1):
             p = (C[i] + C[i + 1]) / 2
-            beam(R, p, p + [0, 3, 0] - S[i] * .25, (2.2 if sign < 0 else 1.3), (1, .78, .50), (float(np.linalg.norm(C[i + 1] - C[i])), .05), 150, C[i + 1] - C[i])
+            beam(R, p, p + [0, 3, 0] - S[i] * .25, (1.6 if sign < 0 else 1.1), (1, .78, .50), (float(np.linalg.norm(C[i + 1] - C[i])), .05), 150, C[i + 1] - C[i])
     for a in np.linspace(20, 160, 13):  # one long soft sheet of light from the crest of the inner wall
         wide = 3.0 if min(a - A0, A1 - a) < 8 else 4.4  # the first and last end before the hall: a longer plate stands through its wall
         r = float(inner(a)) + .9  # below the vault everywhere, and equally far from the wall: an even light
