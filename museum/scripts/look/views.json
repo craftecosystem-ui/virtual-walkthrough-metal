@@ -127,5 +127,10 @@
  {"room":"field","name":"near-west-3","x":-12.935,"z":-14.393,"y":20.8,"yaw":315,"pitch":-14,"fov":56},
  {"room":"field","name":"floor-west-3","x":-12.299,"z":-13.757,"y":20.8,"yaw":315,"pitch":-34,"fov":60},
  {"room":"field","name":"near-east-17","x":15.377,"z":8.458,"y":20.8,"yaw":300,"pitch":-14,"fov":56},
- {"room":"field","name":"near-east-21","x":7.71,"z":17.761,"y":20.8,"yaw":165,"pitch":-14,"fov":56}
+ {"room":"field","name":"near-east-21","x":7.71,"z":17.761,"y":20.8,"yaw":165,"pitch":-14,"fov":56},
+ {"room":"silver","name":"near-7","x":41.477,"z":16.97,"y":0,"yaw":290.809,"pitch":-14,"fov":50},
+ {"room":"silver","name":"near-10","x":41.738,"z":12.157,"y":0,"yaw":249.094,"pitch":-14,"fov":50},
+ {"room":"sky","name":"near-east-5","x":12.839,"z":5.042,"y":46.4,"yaw":285,"pitch":-14,"fov":50},
+ {"room":"sky","name":"near-east-5-back","x":11.101,"z":4.576,"y":46.4,"yaw":105,"pitch":-14,"fov":50},
+ {"room":"voice","name":"near-herald-south","x":-1.571,"z":21.413,"y":29.8,"yaw":285,"pitch":-14,"fov":50}
 ]
