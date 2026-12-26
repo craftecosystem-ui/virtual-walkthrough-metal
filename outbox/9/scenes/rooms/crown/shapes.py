@@ -96,8 +96,8 @@ def stands():
     """Low and slim, one foot, one disc: they carry and say nothing."""
     tops, works = {}, []
     turned(q, "plinth", "dark", soft([(1.62, -.04), (1.62, .05), (1.56, .09), (.62, .09)], .02, 3), (0, FLOOR, 0), 96)
-    turned(q, "plinth", "dark", curve([(.60, .09), (.40, .14), (.21, .34), (.150, .75), (.150, 1.10), (.22, 1.40), (.43, 1.53), (.46, 1.55)], 5), (0, FLOOR, 0), 72)
-    turned(q, "plinth", "line", soft([(.46, 1.55), (.472, 1.565), (.472, 1.59), (.46, 1.60), (0, 1.60)], .005, 3), (0, FLOOR, 0), 72)
+    turned(q, "plinth", "dark", curve([(.52, .09), (.34, .14), (.18, .34), (.130, .75), (.130, 1.15), (.17, 1.42), (.265, 1.53), (.28, 1.55)], 5), (0, FLOOR, 0), 72)
+    turned(q, "plinth", "line", soft([(.28, 1.55), (.290, 1.565), (.290, 1.59), (.28, 1.60), (0, 1.60)], .005, 3), (0, FLOOR, 0), 72)
     for s in PLAN["stands"]:
         if s["level"] != ME:
             continue
@@ -132,11 +132,11 @@ def leaves(fine=True):
     for me in LEAVES:
         Leaf(me).build(q, fine)
     # the evening runs up the inner faces on its own side: long low light from the wall's top
-    for me, k in (("copper", 1.5), ("bronze", 2.2), ("brass", 2.4), ("thread", 1.8)):
+    for me, k in (("copper", 9), ("bronze", 13), ("brass", 13), ("thread", 9)):
         for e in (-1, 1):
-            light("leaf", polar(AZ[me] + e * 13, 11.9, 1.10), polar(AZ[me] - e * 3, 19.5, 4.6), k, (1, .56, .24), wide=74, size=.12, dark=True)
-    for me, k in (("iron", 1.6), ("bidri", 1.6), ("silver", .8), ("gold", .8)):
-        light("leaf", polar(AZ[me], 11.9, 1.10), polar(AZ[me], 19.5, 4.6), k, (.62, .74, 1), wide=74, size=.12, dark=True)
+            light("leaf", polar(AZ[me] + e * 13, 11.9, 1.10), polar(AZ[me] - e * 3, 19.5, 5.6), k, (1, .58, .27), wide=84, size=.12)
+    for me, k in (("iron", 7), ("bidri", 9), ("silver", 4), ("gold", 5)):
+        light("leaf", polar(AZ[me], 11.9, 1.10), polar(AZ[me], 19.5, 5.6), k, (.80, .84, 1), wide=96, size=.12)
 
 
 def outside():
@@ -183,6 +183,10 @@ def outside():
             p = c + (math.cos(v) * e + math.sin(v) * f) * (k - d - .10)
             from solid import ball
             ball(o, "far-beacon-" + ring["id"], "farglow", p, .17, 10, 7)
+    # until the dancer's own file is here: a plain ring of its true size on its true base, no figure
+    a = np.linspace(0, TAU, 73)
+    tube(o, "far-dancer", "dark", np.stack([.47 * np.cos(a), FLOOR + 2.21 + .50 * np.sin(a), 0 * a], -1), .022, 8)
+    turned(o, "far-dancer", "dark", [(.17, 1.60), (.17, 1.68), (.12, 1.72), (0, 1.72)], (0, FLOOR, 0), 32)
     far.clouds(o)
     o.save(BELLS / "shapes/outside")
 
@@ -198,10 +202,10 @@ def main():
     q.save(out)
     info = dict(centre=[0, 0], lamps=[], works=works, lights=LIGHTS, tops=tops, ghosts=[], big=[], captures=[{"file": "cap-1.npy", "at": [0, FLOOR + 3.4, 6.4]}])
     (out / "info.json").write_text(json.dumps(info), encoding="utf-8")
-    near = [("leaf", .003), ("back", .02), ("rim", .003), ("wall", .003), ("hollow", .01), ("floor", .002), ("stands", .0012), ("plinth", .0015), ("portal", .002), ("door", .002), ("sand", .002), ("kerb", .002)]
+    near = [("leaf", .003), ("back", .02), ("rim", .003), ("vein", .004), ("wall", .003), ("hollow", .01), ("floor", .002), ("stands", .0012), ("plinth", .0015), ("portal", .002), ("door", .002), ("sand", .002), ("kerb", .002)]
     far = [("leaf", .05), ("back", .05), ("rim", .012), ("hollow", .05), ("wall", .03)]
-    dense = [("leaf", 22), ("back", 9), ("rim", 9), ("floor", 34), ("sand", 34), ("wall", 26), ("hollow", 12), ("stands", 40), ("plinth", 40), ("portal", 26), ("door", 26), ("kerb", 20)]
-    web.export(ME, q, near, far, dense, skip_far=("floor", "sand", "kerb", "stands", "plinth", "portal", "door"))
+    dense = [("leaf", 22), ("back", 9), ("rim", 9), ("vein", 9), ("floor", 34), ("sand", 34), ("wall", 26), ("hollow", 12), ("stands", 40), ("plinth", 40), ("portal", 26), ("door", 26), ("kerb", 20)]
+    web.export(ME, q, near, far, dense, skip_far=("vein", "floor", "sand", "kerb", "stands", "plinth", "portal", "door"))
 
 
 if __name__ == "__main__":

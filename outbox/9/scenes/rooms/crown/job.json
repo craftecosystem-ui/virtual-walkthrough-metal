@@ -7,8 +7,8 @@
   285,
   3
  ],
- "sunPower": 1.6,
- "sky": 0.62,
+ "sunPower": 4.5,
+ "sky": 1.0,
  "vignette": 0.12,
  "look": "AgX - Medium High Contrast",
  "shots": [
@@ -54,5 +54,8 @@
    ],
    "fov": 58
   }
+ ],
+ "skip": [
+  "6862a3c6"
  ]
 }

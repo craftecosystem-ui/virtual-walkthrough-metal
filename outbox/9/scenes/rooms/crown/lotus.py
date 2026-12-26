@@ -62,9 +62,9 @@ class Leaf:
         u = np.asarray(u, float)
         w = np.minimum(1, self.half / 1.6)
         z = self.belly[:, None] * np.abs(u) ** 2.1
-        tall = .034 * np.clip(self.t / .04, 0, 1) * np.clip((1 - self.t) / .10, 0, 1) * w
+        tall = .062 * np.clip(self.t / .04, 0, 1) * np.clip((1 - self.t) / .10, 0, 1) * w
         for v in VEINS:
-            z = z + veins * (1.7 if v == 0 else 1.0) * tall[:, None] * np.exp(-((np.abs(u) - v) / .0135) ** 2)
+            z = z + veins * (1.7 if v == 0 else 1.0) * tall[:, None] * np.exp(-((np.abs(u) - v) / .017) ** 2)
         wave = .055 * np.sin(self.s[:, None] * 1.15 + 3 * u + self.az) * np.abs(u) ** 5 * w[:, None]
         return self.mid[:, None] + self.side[:, None] * (u[None] * self.half[:, None])[..., None] + self.up[:, None] * (z + wave + lift)[..., None]
 
@@ -80,6 +80,18 @@ class Leaf:
         T = np.stack([b[None] * self.half[::2, None], np.repeat(self.s[::2, None], 15, 1)], -1)
         q.add(f"back-{me}", me, B, normals(B), T, faces(*B.shape[:2]), out=-np.repeat(self.up[::2, None], 15, 1).reshape(-1, 3), L=T)
         self.rim(q)
+        self.ridges(q)
+
+    def ridges(self, q):
+        """The tops of the veins are rubbed bright, as on a thing that was chased from behind and polished in front."""
+        for v in VEINS:
+            for e in (-1, 1) if v else (1,):
+                on = (self.t > .03) & (self.t < (.97 if v == 0 else .93 - .28 * v))
+                k = np.interp(self.t, [.03, .5, .97], [1, .8, .25]) * (.034 if v == 0 else .019)
+                u = v * e + np.array([-1, 0, 1])[None] * (k / self.half)[:, None]
+                P = np.stack([self.place(u[:, i], .007)[np.arange(len(u)), np.arange(len(u))] for i in range(3)], 1)[on]
+                T = np.stack([(u * self.half[:, None])[on], np.repeat(self.s[:, None], 3, 1)[on]], -1)
+                q.add(f"vein-{self.me}", f"rim-{self.me}", P, normals(P), T, faces(*P.shape[:2]), out=np.repeat(self.up[on][:, None], 3, 1).reshape(-1, 3), L=T)
 
     def rim(self, q):
         """A thin bead round the whole edge: it is what catches the evening."""
@@ -92,7 +104,7 @@ class Leaf:
         n /= np.linalg.norm(n, axis=1, keepdims=True)
         m = np.cross(d, n)
         a = np.linspace(0, 2 * np.pi, 9)
-        r = np.interp(np.linspace(0, 1, len(C)), [0, .5, 1], [.052, .026, .052])
+        r = np.interp(np.linspace(0, 1, len(C)), [0, .5, 1], [.070, .034, .070])
         N = np.cos(a)[None, :, None] * n[:, None] + np.sin(a)[None, :, None] * m[:, None]
         s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]
         T = np.stack(np.broadcast_arrays(s[:, None], (a * .045)[None]), -1)
