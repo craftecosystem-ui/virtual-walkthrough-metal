@@ -93,7 +93,7 @@ def ring():
     for p in at:
         turned(q, "lamps", "line", [(.020, 0), (.032, .006), (.045, .026), (.047, .033), (.042, .031), (.028, .016), (0, .013)], p, 12)
     for i in range(8):                                              # what the ring gives: warm, low and from all sides
-        light("ring", polar(22.5 + 45 * i, RING, .09), [0, FLOOR + TOP + .5, 0], 9, (1, .60, .28), wide=16, size=.2)
+        light("ring", polar(22.5 + 45 * i, RING, .09), [0, FLOOR + TOP + .5, 0], 32, (1, .62, .30), wide=16, size=.2)
     return [(p + UP * .024).tolist() for p in at]
 
 
@@ -188,7 +188,8 @@ def stands():
         works.append(dict(spot=n, stand=n, id=w["id"], x=float(at[0]), y=FLOOR + top, z=float(at[2]), turn=round(math.degrees(math.atan2(face[0], face[2])), 3), size=[w["width"], w["height"], w["depth"]]))
         aim = at + UP * (FLOOR + top + w["height"] * .5)
         if n == 1:
-            light("dancer", polar(202.5, 12.45, TOP + 1.40), aim + UP * .12, 60, (1, .86, .66), wide=8)          # at the foot of the leaf of copper, a little above his face
+            for az, k in ((185.2, 170), (174.8, 110)):              # low on the wall beside the south door: the light runs out between two leaves into the sky and throws his shadow on nothing
+                light("dancer", polar(az, 12.2, 1.12), aim, k, (1, .84, .62), wide=9)
         else:
             b = math.degrees(math.atan2(at[0], -at[2]))
             for turn, k in ((13, 24), (-17, 10)):
