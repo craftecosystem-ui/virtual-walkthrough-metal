@@ -235,25 +235,38 @@ FREE = [
 # Works that come after this bake: their supports are built now, by the sizes of the pages, and need no pegs. A work shows as soon as design/works.json has it.
 # What is flat leans on a leaf and stands on two hooks: stand, work, bearing, height, size, times, brightness, how high its edge lies above its lowest point where the hooks are (share of its height).
 LEAN = [
+    ("body-west-15", "58a73c02", 101.45, 1.40, (.0540, .1550, .0300), 0, .063, .0),
     ("body-west-20", "62b95f1a", 145.70, 1.40, (.0860, .1760, .0090), 0, .08, .0),
-    ("body-west-21", "7c42c53b", 154.55, 1.40, (.1020, .0270, .0140), 3, .30, .0),
-    ("body-west-22", "36c682be", 163.40, 1.40, (.0270, .0410, .0190), 3, .30, .0),
-    ("body-east-25", "55f80738", 124.0, 1.40, (.0800, .0650, .0070), 0, .35, .086),
-    ("body-east-28", "0756bdac", 163.0, 1.40, (.0700, .0660, .0160), 0, .12, .086),
+    ("body-west-21", "7c42c53b", 154.55, 1.40, (.1020, .0260, .0140), 3, .30, .0),
+    ("body-west-22", "36c682be", 163.40, 1.40, (.0280, .0430, .0190), 3, .30, .0),
+    ("body-east-25", "55f80738", 124.0, 1.40, (.0800, .0640, .0070), 0, .35, .086),
+    ("body-east-28", "0756bdac", 163.0, 1.40, (.0700, .0660, .0150), 0, .12, .086),
 ]
 LEAN_PIN = [  # the same on the pin: place along it, side and height of the arm instead of the bearing
-    (SPRUNG, "body-west-6", "75c91dcc", 6.60, .42, 1.42, (.0600, .0460, .0050), 0, .15, .0),
-    (SPRUNG, "body-west-7", "9115e130", 7.95, .42, 1.42, (.0240, .0240, .0300), 3, .35, .086),
+    (SPRUNG, "body-west-6", "75c91dcc", 6.60, .42, 1.42, (.0600, .0450, .0040), 0, .15, .0),
+    (SPRUNG, "body-west-7", "9115e130", 7.95, .42, 1.42, (.0230, .0240, .0300), 3, .35, .086),
 ]
 # What stands on its own rim, on a plate lined with felt: stand, bearing, height, half the plate, [work, place to the side, size], brightness
 PLATES = [
-    ("body-east-23", 98.0, 1.16, .085, [("6ac15e87", 0, (.065, .030, .068))], .12),
-    ("body-east-24", 111.0, 1.16, .125, [("a962c9c8", -.056, (.076, .070, .050)), ("3cdd8a20", .056, (.076, .070, .050))], .30),
-    ("body-east-26", 137.0, 1.16, .115, [("eca69b5a", 0, (.150, .080, .150))], .06),
+    ("body-east-23", 98.0, 1.16, .085, [("6ac15e87", 0, (.065, .027, .069))], .12),
+    ("body-east-24", 111.0, 1.16, .132, [("a962c9c8", -.060, (.089, .071, .081)), ("3cdd8a20", .060, (.088, .070, .072))], .30),
+    ("body-east-26", 137.0, 1.16, .115, [("eca69b5a", 0, (.147, .060, .150))], .06),
     ("body-east-27", 150.0, 1.16, .095, [("5b2d3257", 0, (.100, .118, .117))], .10),
 ]
+TURN = {"eca69b5a": 135}  # its high ribbed side to the visitor, its opening behind
 # What stands by itself on a drum: stand, bearing, ring, height, half its width, work, size, brightness
-DRUMS = [("body-west-17", 119.15, 12.6, .92, .215, "739ba0a3", (.370, .350, .075), .10)] + [(f"body-west-{23 + i}", 122 + 7.6 * i, 23.6, .80, .30, None, (.40, .50, .40), .12) for i in range(6)]
+DRUMS = [
+    ("body-west-17", 119.15, 12.6, .92, .215, "739ba0a3", (.353, .075, .352), .10),
+    ("body-west-23", 122.0, 23.6, .80, .30, "138bf646", (.507, .266, .265), .035),
+    ("body-west-24", 129.6, 23.6, .80, .30, "17749998", (.231, .217, .103), .035),
+    ("body-west-25", 137.2, 23.6, .80, .30, "47a48a61", (.365, .109, .093), .058),
+    ("body-west-26", 144.8, 23.6, .80, .30, "670c62c8", (.266, .219, .235), .085),
+    ("body-west-27", 152.4, 23.6, .80, .30, "66f2559c", (.176, .089, .175), .135),
+    ("body-west-28", 160.0, 23.6, .80, .30, "4bdfa94c", (.288, .275, .082), .075),
+]
+RAISED = {"body-west-25": .075, "body-west-27": .0015}  # how high the lowest point of the work lies over its drum
+FORKS = {"body-west-25": [(-.105, .0014, -.019, .024), (.030, .0030, -.016, .022)]}  # along x, the height of its underside there, and the strip that touches
+RIM = {"body-west-27": (.0745, .005, .014, .0225)}  # a ring in two halves: radius, width, height, and half the gap for what hangs under the rim at both sides
 READY = {w["id"] for w in json.loads((HERE.parents[1] / "design" / "works.json").read_text(encoding="utf-8"))["works"]}
 
 # The two figures of the halls: work, size, turn
@@ -482,7 +495,7 @@ def coming(R, half):
             R.turned("b-tin", [(1e-9, -.013), (q * .55, -.011), (q - .004, -.007), (q, -.003), (q, .0015), (q - .003, .003), (q - .006, .0005)], top, 40, dens=1.2)
             for work, x, size in works:
                 if work in READY:
-                    R.guests.append(dict(stand=stand, work=work, at=[float(v) for v in top + side * x], size=list(size), turn=turned_to(f) * R.hand))
+                    R.guests.append(dict(stand=stand, work=work, at=[float(v) for v in top + side * x], size=list(size), turn=turned_to(f) * R.hand + TURN.get(work, 0)))
             R.stands[stand] = {"top": round(float(top[1]) - Y, 3)}
             lit(R, top + UP * .04, f, side, q * 1.6, shine, True)
     for stand, a, ring, high, q, work, size, shine in DRUMS:
@@ -496,10 +509,21 @@ def coming(R, half):
             for y, d in ((.045, .034), (high - .058, .026)):  # a wire laid round it twice, below and above
                 g = np.linspace(0, TAU * 2, 73)
                 R.tube("b-tin", o + ((q - d) * np.cos(g))[:, None] * f + ((q - d) * np.sin(g))[:, None] * np.cross(UP, f) + UP * (y + .016 * g / TAU)[:, None], np.r_[.002, np.full(71, .008), .002], 6, dens=.8)
+            up, side = RAISED.get(stand, 0), np.cross(UP, f)
+            for x, y, z0, z1 in FORKS.get(stand, []):
+                p, y = top + side * x * R.hand, up + y - .0030
+                R.tube("b-tin", bow([p + f * (z0 - .013) + UP * (y + .016), p + f * (z0 - .006) + UP * (y + .003), p + f * z0 + UP * y, p + f * z1 + UP * y, p + f * (z1 + .006) + UP * (y + .003), p + f * (z1 + .013) + UP * (y + .016)], 16), .0030, 8, dens=.9)
+                R.tube("b-tin", np.stack([p + f * (z0 + z1) / 2 + UP * v for v in (0, y * .5, y)]), .0042, 10, dens=.9)
+                R.turned("b-tin", [(.016, 0), (.015, .003), (.005, .006)], p + f * (z0 + z1) / 2, 20, dens=.9)
+            if stand in RIM:
+                q_, wide, tall, gap = RIM[stand]
+                share = .5 - math.asin(gap / q_) / math.pi
+                for e in (1, -1):
+                    R.turned("b-tin", [(q_ - wide / 2, 0), (q_ - wide / 2, tall), (q_ + wide / 2, tall), (q_ + wide / 2, 0)], top, 24, up=f * e, share=share, a0=-math.pi * share, dens=.9)
             if work in READY:
-                R.guests.append(dict(stand=stand, work=work, at=[float(v) for v in top], size=list(size), turn=turned_to(f) * R.hand))
+                R.guests.append(dict(stand=stand, work=work, at=[float(v) for v in top + UP * up], size=list(size), turn=turned_to(f) * R.hand))
             R.stands[stand] = {"top": round(high, 3)}
-            lit(R, top + UP * size[1] * .45, f, np.cross(UP, f), max(size[:2]), shine, True)
+            lit(R, top + UP * (up + size[1] * .45), f, np.cross(UP, f), max(size[:2]), shine, True)
 
 
 def figures(R):
@@ -743,6 +767,19 @@ SHOTS |= {k: (e * W_, a * W_, f) for k, (e, a, f) in {
     "wall": (pt(16.6, 88, Y + 1.62), pt(12.8, 112, Y + 1.35), 74),
     "westback": (WEAR + _d * .6 - _l * 2.6 + UP * 1.62, SPRUNG.at(3.5, 1.6, .6), 80),
 }.items()}
+
+
+def coming_view(a0, r0, a1, r1, high, fov, west=True):
+    """What came last, from the walk: bearing and ring of the eye, bearing and ring of the place."""
+    k = W_ if west else np.ones(3)
+    return pt(r0, a0, Y + 1.62) * k, pt(r1, a1, Y + high) * k, fov
+
+
+SHOTS |= {
+    "etui": coming_view(99.5, 13.75, 101.45, 12.7, 1.42, 54), "belt": coming_view(117, 14.6, 119.15, 12.6, 1.05, 54), "leaning": coming_view(146, 16.2, 154, 12.6, 1.35, 70),
+    "drums": coming_view(116, 19.6, 134, 23.6, 1.0, 74), "forks": coming_view(135.5, 22.45, 137.2, 23.6, .92, 54), "rim": coming_view(150.5, 22.45, 152.4, 23.6, .86, 54),
+    "scent": look_at("body-west-9", 1.3), "plates": coming_view(92, 16.0, 112, 12.8, 1.2, 74, False), "pair": coming_view(109, 13.75, 111, 12.6, 1.2, 54, False), "collar": coming_view(133, 14.8, 146, 12.6, 1.25, 70, False),
+}
 PLACES = (EYE + _d * 5.6 - _l * .3, WEAR - _d * 3.0 + UP * 1.7, pt(18, 100, Y + 1.7), pt(18, 145, Y + 1.7), pt(14.8, 32, Y + 1.7) * W_, (GLASS_AT - _d * 2.1 + UP * 1.7) * W_, pt(18, 100, Y + 1.7) * W_, pt(18, 145, Y + 1.7) * W_, pt(18.2, 0, Y + 2.0), pt(18.2, 180, Y + 2.0))
 CAPTURES = [{"file": f"cap-{i + 1}.npy", "at": r3(p)} for i, p in enumerate(PLACES)]
 
