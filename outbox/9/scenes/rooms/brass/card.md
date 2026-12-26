@@ -1,20 +1,20 @@
 # Card of the Brass Bell
 
-State on 26 December 2026. The bake is `brass-fc594d2.zip` in the release `metal-baked` (SHA-256 86abbca11a06094c3d45d038551bfdc84a6079d29c2f0cf1eec08e459b61b9af), its skins are `brass-fc594d2-skins.zip` (8ba361988c63e3fe94050b536f1e75c665f3cdb601deb90da3a0fa700babb299). The two belong together. It is the room in its new, dark light; `brass-89696f1`, `brass-d26c9f4` and all older ones are out of date.
+State on 26 December 2026. The bake is `brass-682f770.zip` in the release `metal-baked` (SHA-256 214418ce76d5b06750027e00ff53fd7a1ef43f24144fb5948145ff58509bab83), its skins are `brass-682f770-skins.zip` (4280dfe5da0133e4ffee2b117bc05e8e461cb7335811324ddf15e660c930c92e). The two belong together. It is the room in its bright light, drawn and baked at exposure 0; `brass-fc594d2` and all older ones are out of date.
 
 | | |
 |---|---|
-| Metal, ground, shape | Brass: engraved, turned, pierced; dark floor with brass hour lines and one lit way to the globe; twelve-petalled flower |
+| Metal, ground, shape | Brass: engraved, turned, pierced; floor of pale brown stone with brass hour lines, one way of dark green stone to the globe; twelve-petalled flower |
 | Furniture | Four armillary spheres: three of 3.2 m with the works on their horizon rings, one of 5.4 m round the globe |
 | Places | Eleven works, four of them with an enlargement (ring, block, bells, weights); no stand-in, no empty stand |
-| Triangles | near 119,451 of 120,000; middle step 105,036; far 23,972 of 24,000 |
-| Meshes | 26 near |
-| Seen from the door | 93,080 triangles, 25 draws |
-| Lights | 35 live beams of 36 allowed; 76 are drawn, the others are only in the light picture |
-| Light picture | 2048 x 2048; one point is 2.2 cm in the middle, 5.2 cm for the coarsest tenth |
+| Triangles | near 119,567 of 120,000; middle step 107,755; far 23,972 of 24,000 |
+| Meshes | 27 near |
+| Seen from the door | 97,004 triangles, 26 draws |
+| Lights | 88 in the list `beams` of the bake, 12 of them without a gleam |
+| Light picture | 2048 x 2048; one point is 2.2 cm in the middle, 5.3 cm for the coarsest tenth |
 | Room check | holds, with light and one panorama |
-| Joints | 6 T-joints, 2 needle faces, 100 pairs in one plane, 64 of them at the Sound sphere |
-| Mirrors | none is real; all metal shows the stored panorama `cap-1` |
+| Joints | 16 T-joints, 3 needle faces, 224 pairs in one plane, mostly inlaid lines and the way |
+| Mirrors | the floor mirrors: `"polished": {"skins": ["floor"], "y": 0}`; all metal shows the stored panorama `cap-1` |
 | Time on the graphics card | not timed yet |
 
 ## The spheres
@@ -22,7 +22,7 @@ State on 26 December 2026. The bake is `brass-fc594d2.zip` in the release `metal
 - **Great sphere:** in the middle, open to both doors, two upright rings, one tilted band above the head, a small ring round the pole. The bands show twelve parts of 30 degrees with their signs. Lowest band over the way about 2.2 m.
 - **Heaven** (bearing 240, turned to the first door): astrolabe 4, spectroscope 5, theodolite 6.
 - **Sound** (292.5): trumpet 3, saxophone 7, bells 8 with an enlargement of 3 times.
-- **Hand** (22.5): ring 2 with an enlargement of 5 times, sheet with peacocks 9, printing block 10 with one flower of its pins 5 times, nested weights 11 with 3 times.
+- **Hand** (22.5): ring 2 with an enlargement of 5 times, sheet with peacocks 9 with its two peacocks 4 times as large on the disc above it, printing block 10 with one flower of its pins 5 times, nested weights 11 with 3 times.
 
 ## Works
 
@@ -30,11 +30,12 @@ The pictures were drawn with the archives up to `brass-7.zip` (905181b9aa645f9db
 
 ## Light
 
-- **Order of brightness:** the globe, then the works in their green plates, then the edges of the rings. Seen from the door 91 % of the picture is darker than the works, from the middle 92 %; every work is brighter than its ground.
+- **Measured at the door:** median brightness 46, 4 % of the picture under 16; from the middle 48 and 5 %.
+- **Order of brightness:** the globe before its darker plate, then the works in their green plates, then the edges of the rings. 90 % of the picture from the door is darker than the works, 92 % from the middle.
+- **The wall** glows in its upper two thirds; its foot stays dark, so that the rings of the spheres stand out before it.
+- **The lantern** hangs under the crown with four lamps; eight broad sheets light the dome.
+- **The floor** has a hint of blue evening near the fence. The hour lines are polished brass and catch the lantern.
 - **Each work** has a main lamp in front and a weaker one from the other side.
-- **The globe** has three lamps inside the great sphere and a dark plate of 1.24 m behind it.
-- **The way** is a lit sheet from the first door to the globe, 1.19 m wide, 12 mm above the floor.
-- **The dome** shows two sides in light, the others only glimmer. The evening lamps are gone.
 
 ## Pictures
 
@@ -42,9 +43,8 @@ All eleven show this bake: `door`, `middle`, `heaven`, `sound`, `hand`, `globe`,
 
 ## Small faults
 
-- The way from the door looks like a pale carpet. Better: dark floor, with inlaid lines that catch more light towards the globe.
-- The sheet with peacocks shows no peacocks: the lines are only in the scan's colour, no lamp brings them out. An enlarged drawing of ours is to stand beside it, labelled as ours.
-- The rims of the round plates and stands look many-sided from very near.
-- The line at the floor's edge is too white and too bright.
-- One band of the Sound sphere stands close before the bells.
+- The gold of the two peacocks is pale on the enlarged plate as well. Its label must say "Enlarged picture made by us from the scan, gold and engraved lines strengthened".
+- The green plates behind the theodolite and the weights are lighter than the others, and the small works before them look dark.
+- 224 pairs of faces lie closer than 5 mm to each other. If lines flicker from far away, look there first.
+- One band of the Sound sphere stands close before the bells, one of the Hand sphere before the weights.
 - From the second door the Hand sphere is cut off at the edge of the view.

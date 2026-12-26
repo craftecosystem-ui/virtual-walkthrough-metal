@@ -33,8 +33,8 @@ def choose(bake, job, want):
 
 
 def ready(job, sky):
-    """Shots and light go, an exposure of the pictures too: it never reached a panorama."""
-    q = {k: v for k, v in job.items() if k not in ("bake", "shots", "exposure", "judge", "skyFile", "trial")} | {"shots": []}
+    """Shots and light go, the exposure of the pictures is 0 whatever the bake's own sky.json says: it never reached a panorama."""
+    q = {k: v for k, v in job.items() if k not in ("bake", "shots", "exposure", "judge", "skyFile", "trial")} | {"shots": [], "exposure": 0}
     return q | ({"skyFile": sky} if sky else {})
 
 
@@ -115,7 +115,7 @@ def test():
             k.writestr("x/room.json", json.dumps({"id": "x", "captures": [{"file": "cap-1.npy"}, {"file": "cap-2.npy"}]}))
         z, job = t / "x-1234567.zip", {"room": "x", "exposure": .5, "bake": {}, "shots": [1], "without": ["core"], "captures": [{"file": "cap-1.npy"}, {"file": "cap-2.npy"}]}
         assert choose(z, job, "") == ["cap-1.npy", "cap-2.npy"] and choose(z, job, "cap-2") == ["cap-2.npy"] and refused(choose, z, job, "cap-9")
-        assert ready(job, "clouds-2.exr") == {"room": "x", "without": ["core"], "captures": job["captures"], "shots": [], "skyFile": "clouds-2.exr"} and "skyFile" not in ready(job, "")
+        assert ready(job, "clouds-2.exr") == {"room": "x", "without": ["core"], "captures": job["captures"], "shots": [], "exposure": 0, "skyFile": "clouds-2.exr"} and "skyFile" not in ready(job, "")
         assert "last byte" in same(z, glb(1)) and "bounds" in same(z, glb(1.0004)) and refused(same, z, glb(1.1)) and refused(same, z, glb(1, "door"))
         new = cap.copy()
         new[-8:] = 3
