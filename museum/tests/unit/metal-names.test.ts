@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
-import { casesOf, faultsOf, skinOf, worksOf } from '../../scripts/rooms/names.mjs'
+import { casesOf, faultsOf, halfPacked, skinOf, worksOf } from '../../scripts/rooms/names.mjs'
 
 function house(t: { after(f: () => void): void }) {
   const top = fs.mkdtempSync(path.join(os.tmpdir(), 'names-')), put = (f: string, s = 'x') => { const p = path.join(top, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, s) }
@@ -43,4 +43,16 @@ test('a missing skin is told, and the shared picture of the same name does not s
   assert.deepEqual(faultsOf(dir, room({ gold: { colour: 'gold-colour.png' } })), ['skin "gold": gold-colour.png missing'])
   assert.deepEqual(faultsOf(dir, room({ silver: {} })), ['skin "silver": the shared skin "silver" missing'])
   assert.deepEqual(faultsOf(dir, room({ silver: {} }), false), [], 'packing only the light asks for no skins')
+})
+
+test('a skin without the pictures for a machine without the helpers is a fault', () => {
+  const whole = { colour: 'a.ktx2', normal: 'b.ktx2', orm: 'c.ktx2', files: { colour: {}, normal: {}, rm: {} } }, bare = { files: { colour: {}, normal: {}, rm: {} } }
+  assert.deepEqual(halfPacked({ x: 'good', y: 'flat' }, { good: whole, flat: {} }), []); assert.deepEqual(halfPacked({ x: 'bad', y: 'bad' }, { bad: bare }), ['bad: colour, normal, orm']); assert.deepEqual(halfPacked({ x: 'one' }, { one: { ...whole, orm: undefined } }), ['one: orm'])
+  const p = fs.readFileSync('scripts/rooms/pack.mjs', 'utf8'); assert.match(p, /halfPacked\(v\.rooms\[id\]\.skins, v\.skins\)/); assert.doesNotMatch(p, /flag\('small'\)/)
+})
+/** The old Bidri: its loader pictures belong to another state of its wall. It goes when Bidri is packed anew. */
+const OLD = ['bidri']
+test('no packed room has such a skin, but for the old Bidri', () => {
+  const at = 'public/rooms/index.json'; if (!fs.existsSync(at)) return; const { rooms, skins } = JSON.parse(fs.readFileSync(at, 'utf8')) as { rooms: Record<string, { skins: Record<string, string> }>; skins: Record<string, object> }
+  assert.deepEqual(Object.entries(rooms).filter(([id]) => !OLD.includes(id)).flatMap(([id, r]) => halfPacked(r.skins, skins).map((t) => `${id}: ${t}`)), [])
 })

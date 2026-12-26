@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as THREE from 'three'
-import { litUnder } from '../../scripts/rooms/people.mjs'
+import { atLeast, litUnder } from '../../scripts/rooms/people.mjs'
 import { steps, type Crowd, type Person } from '../../src/metal/world/crowd'
 
 const one = (x: number, z: number): Person => ({ who: 'a', at: [x, 0, z], look: 0, size: 1, lit: [1, 1, 1] }), all = () => true, eye = { x: 0, y: 1.62, z: 0 }
@@ -24,4 +24,9 @@ test('a person faces the bearing told: the figure looks along +z, bearing 0 is n
 })
 test('who stands on a flat floor has a soft dark under the feet, who climbs a stair has none', () => {
   const { crowd } = (JSON.parse(readFileSync('public/rooms/index.json', 'utf8')) as { rooms: { outside: { crowd: Crowd } } }).rooms.outside; assert.ok(crowd.shade && crowd.shade.dark < 0.7 && crowd.shade.lift < 0.02); assert.ok(crowd.people.some((p) => p.shade) && crowd.people.some((p) => p.shade === false))
+})
+
+test('nobody stands black in a dark patch, and who is lit well enough keeps the light of the floor', () => {
+  const [r, g, b] = atLeast([0.05, 0.01, 0], 0.11); assert.ok(Math.abs(r * 0.2126 + g * 0.7152 + b * 0.0722 - 0.11) < 1e-3 && r > g && g > b)
+  assert.deepEqual(atLeast([0.4, 0.3, 0.2], 0.11), [0.4, 0.3, 0.2]); assert.deepEqual(atLeast([0.01, 0.01, 0.01]), [0.01, 0.01, 0.01])
 })

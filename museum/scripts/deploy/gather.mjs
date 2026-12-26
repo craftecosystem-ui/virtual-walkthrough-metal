@@ -20,12 +20,12 @@ const table = (f) => JSON.parse(fs.readFileSync(f, 'utf8'))
 export const list = () => table(path.join(HERE, 'sources.json'))
 
 /** Every archive of the list: the release it lies in, its name and its digest. */
-export const archives = (l) => [...Object.entries(l.rooms).flatMap(([id, r]) => [{ from: BAKED, zip: `${id}-${r.bake}.zip`, sha256: r.zip }, { from: BAKED, zip: `${id}-${r.bake}-skins.zip`, sha256: r.skins }]), ...l.works]
+export const archives = (l) => [...Object.entries(l.rooms).flatMap(([id, r]) => [{ from: BAKED, zip: `${id}-${r.bake}.zip`, sha256: r.zip }, ...(r.skins ? [{ from: BAKED, zip: `${id}-${r.bake}-skins.zip`, sha256: r.skins }] : [])]), ...l.works]
 
 /** What is wrong with the list itself. */
 export function faults(l) {
   const out = [], seen = new Set()
-  for (const [id, r] of Object.entries(l.rooms)) if (!/^[a-z]+$/.test(id) || !/^[0-9a-f]{7}$/.test(r.bake)) out.push(`${id}: "${r.bake}" is no bake`)
+  for (const [id, r] of Object.entries(l.rooms)) if (!/^[a-z]+$/.test(id) || !/^([0-9a-f]{7}|\d{1,3})$/.test(r.bake)) out.push(`${id}: "${r.bake}" is no bake`)
   for (const a of archives(l)) {
     if (Object.hasOwn(l.refused, a.zip)) out.push(`${a.zip} is REFUSED: ${l.refused[a.zip]}`)
     if (/-draw\.zip$/.test(a.zip)) out.push(`${a.zip} is REFUSED: an archive for drawing never goes into the museum`)
@@ -43,7 +43,7 @@ export function compared(l, there) {
   for (const [tag, files] of Object.entries(there)) for (const g of files) {
     if (!g.name.endsWith('.zip') || own.has(g.name) || /-draw\.zip$/.test(g.name) || Object.hasOwn(l.refused, g.name)) continue
     if (tag !== BAKED) { notes.push(`${tag}/${g.name} (${g.updated_at}) is not entered`); continue }
-    const m = /^([a-z]+)-([0-9a-f]{7})\.zip$/.exec(g.name); if (!m) continue
+    const m = /^([a-z]+)-([0-9a-f]{7}|\d{1,3})\.zip$/.exec(g.name); if (!m) continue
     const mine = l.rooms[m[1]], was = mine && files.find((x) => x.name === `${m[1]}-${mine.bake}.zip`); if (!mine || !was || g.updated_at > was.updated_at) notes.push(`${m[1]}: bake ${m[2]} (${g.updated_at}) is ${mine ? 'newer than the one entered' : 'not entered'}`)
   }
   return { wrong, notes }
@@ -81,10 +81,12 @@ async function fetched({ from, zip, sha256 }, to) {
   } finally { fs.rmSync(hold, { recursive: true, force: true }) }
 }
 
+/** Fetches a room and says in which folder it lies: by itself, or under rooms/ with the skins it shares beside it under skins/. */
 export async function room(id, to) {
   const l = list(), r = l.rooms[id], bad = faults(l); if (bad.length) throw new Error(bad.join('\n')); if (!r) throw new Error(`no bake of "${id}" is entered`); if (fs.existsSync(path.join(to, id))) throw new Error(`${path.join(to, id)} is there already`)
   for (const a of archives({ rooms: { [id]: r }, works: [] })) await fetched(a, to)
-  const said = table(path.join(to, id, 'room.json')).id; if (said !== id) throw new Error(`the archive of ${id} holds the room ${said}`)
+  const own = path.join(to, 'rooms', id), at = fs.existsSync(own) ? own : path.join(to, id), said = table(path.join(at, 'room.json')).id; if (said !== id) throw new Error(`the archive of ${id} holds the room ${said}`)
+  return at
 }
 
 export async function works(to) {

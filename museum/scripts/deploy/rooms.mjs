@@ -45,8 +45,11 @@ async function one(id, to, more) {
   if (fs.existsSync(path.join(to, 'part.json'))) throw new Error(`${to} holds a room already`)
   const hold = fs.mkdtempSync(path.join(os.tmpdir(), 'bake-')), was = fs.readFileSync(INDEX), cases = fs.readFileSync(CASES), old = JSON.parse(was).rooms[id]
   try {
-    await fetchRoom(id, hold); lit(id, path.join(hold, id, 'room.json')); fs.writeFileSync(INDEX, '{ "rooms": {}, "skins": {} }\n')
-    const r = spawnSync(process.execPath, [...process.execArgv, path.join(ROOT, 'scripts/rooms/pack.mjs'), path.join(hold, id), ...more], { cwd: ROOT, stdio: 'inherit' }); if (r.status !== 0) throw new Error(`${id} is not packed`)
+    const at = await fetchRoom(id, hold); lit(id, path.join(at, 'room.json'));
+    // a room that is open to the sky is packed with what one sees from it
+    if (read(path.join(ROOT, 'scripts/rooms/added.json'))[id]?.rim && !more.some((a) => a.startsWith('--around='))) more = [...more, `--around=${await fetchRoom('outside', path.join(hold, 'around'))}`]
+    fs.writeFileSync(INDEX, '{ "rooms": {}, "skins": {} }\n')
+    const r = spawnSync(process.execPath, [...process.execArgv, path.join(ROOT, 'scripts/rooms/pack.mjs'), at, ...more], { cwd: ROOT, stdio: 'inherit' }); if (r.status !== 0) throw new Error(`${id} is not packed`)
     const now = read(INDEX), room = now.rooms[id]; if (!room) throw new Error(`${id} was held back`); const urls = files(room), skins = {}
     for (const k of new Set(Object.values(room.skins))) { if (!now.skins[k]) throw new Error(`${id}: the skin ${k} is not in the index`); skins[k] = now.skins[k]; files(skins[k], urls) }
     const bad = broken(urls, PUBLIC); if (bad.length) throw new Error(bad.join('\n'))

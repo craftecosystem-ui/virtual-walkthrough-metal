@@ -45,3 +45,6 @@ export function faultsOf(dir, room, skins = true, works = [], choice = {}, besid
   for (const [name, entry] of Object.entries(room.skins ?? {})) { const { lacks } = skinOf(dir, room.id, name, entry); if (lacks.length) out.push(`skin "${name}": ${lacks.join(', ')} missing`) }
   return out
 }
+
+/** Skins of a room that have files for the helpers and none for the loader. A machine without the helpers would show them plain, and a pierced one not at all. */
+export const halfPacked = (names, skins) => [...new Set(Object.values(names))].flatMap((k) => { const s = skins[k], lacks = [['colour', 'colour'], ['normal', 'normal'], ['rm', 'orm']].filter(([own, other]) => s?.files?.[own] && !s[other]).map(([, other]) => other); return lacks.length ? [`${k}: ${lacks.join(', ')}`] : [] })

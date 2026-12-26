@@ -32,6 +32,7 @@ export type { Placed } from './works'
 const V = THREE.Vector3
 export const TIERS: Record<Tier, { dpr: number; samples: number }> = { low: { dpr: 1, samples: 4 }, medium: { dpr: 1.25, samples: 4 }, high: { dpr: 2, samples: 4 } }
 const EXPO: Partial<Record<P.ZoneId, number>> = { link: 1.5, chain: 1.6, cymbals: 1.9 }, INSIDE = 2.2
+const BELLS = new Set<string>(P.PLAN.bells.map((b) => b.id))
 
 /** Milliseconds a picture from which the museum no longer moves but steps. */
 const CRAWL = 45
@@ -209,7 +210,7 @@ export class Engine {
     for (const [q, k] of this.unwind) { const n = Math.abs(k) < 0.004 ? 0 : k * Math.exp(-dt * 5); this.works.turn(q, n); if (n) this.unwind.set(q, n); else this.unwind.delete(q) }
     const target = (this.house.exposure(zone) ?? EXPO[zone] ?? INSIDE) * setting('rooms', 'exposure'); this.expo *= Math.pow(target / this.expo, step === 0 ? 1 : 1 - Math.exp(-dt * 2.2)); if (step === 0) this.post.snap = true; this.u.uExpo.value = this.expo; if (ours) this.lights.frame(this.expo, zone, this.post.wb, this.placed.values(), plainId, dt)
     this.sight = P.SIGHT.look(c.position); const sees = this.sees(zone); if (step === undefined || this.eyes) { this.works.stream(sees, this.post.fade <= 0 ? 6 : 2); this.house.stream(sees, this.sight) }
-    this.works.show(sees); this.house.show(sees, dt, this.sight); this.sky.show(this.house.sky, dt); this.plain?.show(zone, sees, dt); this.signs?.show(sees); for (const f of this.onFrame) f(dt)
+    this.works.show(sees); this.house.show(sees, dt, this.sight); this.sky.show(this.house.sky, dt, BELLS.has(zone)); this.plain?.show(zone, sees, dt); this.signs?.show(sees); for (const f of this.onFrame) f(dt)
     const draw = (cam: THREE.PerspectiveCamera, to: THREE.WebGLRenderTarget | null) => { this.gl.setClearColor(0x020202, 1); this.gl.setRenderTarget(this.post.scene); this.gl.clear(); this.gl.render(this.scene, cam); this.post.lid = this.visitor.lid; this.post.run(to) }
     const floor = this.eyes ? null : this.house.floorAt(zone); if (floor === null) this.polish.rest(); else this.polish.draw(this.scene, c, floor, this.post.scene.width, this.post.scene.height)
     if (this.eyes) for (const e of this.eyes) draw(e.cam, e.to); else draw(c, null)

@@ -16,3 +16,7 @@ export function litUnder(people, solid, map) {
   }
   return best.map((q) => q.lit)
 }
+/** Nobody stands blacker than `least` (brightness of the light): a dark patch of floor darkens the feet, not the face, which the sky still lights. */
+export function atLeast(lit, least = 0) {
+  const y = lit[0] * 0.2126 + lit[1] * 0.7152 + lit[2] * 0.0722; return y >= least ? lit : lit.map((v) => +(v + least - y).toFixed(4))
+}

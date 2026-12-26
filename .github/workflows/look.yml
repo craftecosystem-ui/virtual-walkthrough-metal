@@ -9,7 +9,7 @@ on:
   workflow_call: # after every run of "rooms"
     inputs:
       run: { type: string, default: '' }
-      rooms: { type: string, default: 'copper,brass,fire' }
+      rooms: { type: string, default: 'copper,brass,gold,fire' }
       quality: { type: string, default: medium }
   workflow_dispatch:
     inputs:
@@ -18,7 +18,7 @@ on:
         default: ''
       rooms:
         description: 'rooms to walk into, with commas'
-        default: copper,brass,fire
+        default: copper,brass,gold,fire
       quality:
         description: low, medium or high
         default: medium
@@ -78,7 +78,7 @@ jobs:
           nohup npm run start -- -p 3000 > start.log 2>&1 &
           for i in $(seq 1 60); do curl -fsS -o /dev/null http://localhost:3000/ && exit 0; sleep 2; done
           cat start.log; exit 1
-      - run: node scripts/look/opens.mjs http://localhost:3000 "$RUNNER_TEMP/out" ${{ inputs.quality || 'medium' }} ${{ inputs.rooms || 'copper,brass,fire' }} http://localhost:4100
+      - run: node scripts/look/opens.mjs http://localhost:3000 "$RUNNER_TEMP/out" ${{ inputs.quality || 'medium' }} ${{ inputs.rooms || 'copper,brass,gold,fire' }} http://localhost:4100
         env:
           CHROME_PATH: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
       - if: always()

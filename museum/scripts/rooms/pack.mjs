@@ -13,10 +13,10 @@ import { heldFaults } from '../pieces/rests.mjs'
 import { capsOf } from '../../src/metal/engine/caps.ts'
 import { discsOf, isOutline } from './blocked.ts'
 import { cellsFromSteps, cellsOf, widths } from './lists.mjs'
-import { casesOf, faultsOf, skinOf, worksOf, mirrored, chosen } from './names.mjs'
+import { casesOf, faultsOf, skinOf, worksOf, mirrored, chosen, halfPacked } from './names.mjs'
 import { colourLevels, finer, reliefLevels } from './skins.mjs'
 import { finest, partOf, readPart } from './part.mjs'
-import { litUnder } from './people.mjs'
+import { atLeast, litUnder } from './people.mjs'
 import { rimmed, shaded, unlamped } from './rim.ts'
 import { seenFrom } from './seen.mjs'
 import { stepOf, steps } from './small.mjs'
@@ -25,7 +25,7 @@ import { levelled } from './stands.mjs'
 const here = path.dirname(fileURLToPath(import.meta.url)), PUBLIC = path.join(here, '../../public')
 const args = process.argv.slice(2), flag = (n) => args.includes(`--${n}`), from = args.find((a) => !a.startsWith('--'))
 if (from && fs.existsSync(path.join(from, 'hold'))) { console.log(`${path.basename(path.resolve(from))}: held back by its maker (file "hold")`); process.exit(0) }
-if (!from) { console.log('node scripts/rooms/pack.mjs <folder of a room> [--shape] [--light] [--captures] [--skins] [--flames] [--parts] [--beams] [--try=<word>] [--small] [--quick] [--again]'); process.exit(1) }
+if (!from) { console.log('node scripts/rooms/pack.mjs <folder of a room> [--shape] [--light] [--captures] [--skins] [--flames] [--parts] [--beams] [--try=<word>] [--quick] [--again]'); process.exit(1) }
 const dir = path.resolve(from), room = ((r) => ({ ...r, stands: levelled(r.stands) }))(JSON.parse(fs.readFileSync(path.join(dir, 'room.json'), 'utf8'))), id = room.id, some = ['shape', 'light', 'captures', 'skins', 'flames', 'parts', 'beams'].some(flag), want = (n) => !some || flag(n)
 const ROOMS = path.join(PUBLIC, 'rooms'), OUT = path.join(ROOMS, id), SKINS = path.join(PUBLIC, 'skins'), mb = (n) => `${(n / 1048576).toFixed(1)} MB`, t0 = Date.now(), say = (...a) => console.log(`${((Date.now() - t0) / 1000).toFixed(0).padStart(4)} s `, ...a)
 const has = (f) => fs.existsSync(path.join(dir, f)), change = {}, sizes = {}, url = (folder, file) => `/${folder}/${file}`, weigh = (f) => fs.statSync(f).size
@@ -75,7 +75,7 @@ if (want('shape')) { const a = await shape('room.glb'); lit = a.lit; solid = a.s
 
 if (want('shape') && has('people.json') && has('light.npy')) {
   const q = JSON.parse(fs.readFileSync(path.join(dir, 'people.json'), 'utf8')), lit_ = litUnder(q.people, solid, npy(path.join(dir, 'light.npy'))), none = q.people.filter((_, i) => !lit_[i]); if (none.length) throw new Error(`no lit floor under ${none.map((p) => `${p.who} at ${p.at}`).join('; ')}`)
-  const b = await shape(q.glb); change.crowd = { file: b.file, lists: q.lists, metres: q.metres, fade: q.fade, ...(q.shade && { shade: q.shade }), people: q.people.map((p, i) => ({ ...p, lit: lit_[i] })) }; say(`${q.people.length} people`)
+  const b = await shape(q.glb); change.crowd = { file: b.file, lists: q.lists, metres: q.metres, fade: q.fade, ...(q.shade && { shade: q.shade }), people: q.people.map((p, i) => ({ ...p, lit: atLeast(lit_[i], q.least) })) }; say(`${q.people.length} people`)
 }
 
 if (want('light') && has('light.npy')) {
@@ -135,7 +135,7 @@ if (want('skins')) for (const [name, s] of Object.entries(room.skins ?? {})) {
     if (made.has(print)) { const m = made.get(print); out[kind] = m.ktx2; out.files = { ...(out.files ?? {}), [name]: m.files }; done.push(`${kind} as before`); return }
     const kept = (x) => path.join(KEPT, `${print}.${x}`), there = (x) => fs.existsSync(kept(x)) && !flag('again'), keep = (x, b) => { fs.mkdirSync(KEPT, { recursive: true }); fs.writeFileSync(kept(x), b); return b }, notes = []; let l = null; const all = async () => (l ??= await levels())
     let packed = null
-    if (flag('ktx2') || !flag('small')) { if (there('ktx2')) packed = fs.readFileSync(kept('ktx2')); else { const v = await all(); packed = keep('ktx2', join(await Promise.all(v.map(async (x) => [await ldr(x.data, x.w, x.h, colour, level)])), v[0].w, v[0].h)); notes.push(`off ${((await near(packed, 0, 0, v[0].data, v[0].w, v[0].h, true)).mean * 255).toFixed(1)}/255`) } }
+    { if (there('ktx2')) packed = fs.readFileSync(kept('ktx2')); else { const v = await all(); packed = keep('ktx2', join(await Promise.all(v.map(async (x) => [await ldr(x.data, x.w, x.h, colour, level)])), v[0].w, v[0].h)); notes.push(`off ${((await near(packed, 0, 0, v[0].data, v[0].w, v[0].h, true)).mean * 255).toFixed(1)}/255`) } }
     if (!there('steps')) { const v = await all(); keep('size', JSON.stringify([v[0].w, v[0].h])); keep('steps', JSON.stringify(steps(v))) }
     const order = JSON.parse(fs.readFileSync(kept('steps'), 'utf8')).reverse(), files = []
     for (const [i, k] of order.entries()) { const x = `step${k}`; if (!there(x)) keep(x, k === 0 && i > 0 && there('fine') ? fs.readFileSync(kept('fine')) : await stepOf(name, await all(), k, i === 0, Boolean(colour && (own.cut || lit)), flag('quick') ? 2 : 5)); files.push([k, fs.readFileSync(kept(x))]) }
@@ -157,6 +157,7 @@ if (want('skins')) for (const [name, s] of Object.entries(room.skins ?? {})) {
 index(ROOMS, (v) => {
   const was = v.rooms[id] ?? {}, names = { ...(was.skins ?? {}), ...(change.names ?? {}) }; delete change.names
   v.rooms[id] = { ...was, covers: room.covers, hull: room.hull, lamps: room.lamps ?? [], moves: room.moves ?? {}, waits: waiting.includes(id) || undefined, stands: room.stands ?? {}, ...(room.outer && { outer: room.outer }), ...(room.bend && { bend: room.bend }), ...(room.shut && { shut: room.shut }), ...(room.expose !== undefined && { expose: room.expose }), ...(room.aims !== undefined && { aims: room.aims }), ...(room.polished && { polished: room.polished }), ...(room.wakes && { wakes: room.wakes }), ...(room.above !== undefined && { above: room.above }), ...(room.pit !== undefined && { pit: room.pit }), ...(room.beams && { beams: room.beams }), ...(room.turned && { turned: room.turned }), motion: told('motion'), blocked: room.blocked?.length ? room.blocked.flatMap((b) => { if (!isOutline(b)) throw new Error(`blocked: "${b.what}" is no outline`); return discsOf(b) }) : undefined, ...(room.turns && { turns: room.turns }), ...(room.sees && { sees: room.sees }), ...(room.from && { from: room.from }), ...change, skins: Object.fromEntries(Object.entries(names).filter(([n]) => room.skins?.[n] !== undefined)) }
+  const bare = halfPacked(v.rooms[id].skins, v.skins); if (bare.length) { console.error(`\nNOT PACKED: ${id} has skins without the pictures for a machine without the helpers:\n- ${bare.join('\n- ')}\nPack its skins again (--skins).\n`); process.exit(1) }
   const r = v.rooms[id], shapes = [...new Set([r.glb, r.mid, r.distant, r.far, ...(r.lists?.files ?? []), r.crowd?.file])].filter(Boolean), all = [...shapes, r.light, r.flames?.file, r.sky?.file, ...(r.captures ?? []).map((c) => c.file), ...new Set(Object.values(r.skins).flatMap((k) => ['colour', 'normal', 'orm'].map((x) => v.skins[k]?.[x])))].filter(Boolean)
   const sum = (l) => [...new Set(l)].reduce((s, f) => { const p = path.join(PUBLIC, f); return s + (fs.existsSync(p) ? weigh(p) : 0) }, 0), rest = [...shapes, r.light, r.flames?.file, ...(r.captures ?? []).map((c) => c.file)].filter(Boolean)
   const px = (2 * Math.tan(Math.PI / 6)) / 1080, first = [], later = []
