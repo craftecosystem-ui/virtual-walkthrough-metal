@@ -1,0 +1,189 @@
+"""Shapes of the Bidri Bell. `python shapes.py web` also writes room.glb and far.glb."""
+import math
+import sys
+
+import numpy as np
+
+from form import WORKS
+from hall import Hall
+from parts import TAU, ball, bead, below, curve, loft, rail, soft, top, tube, turned, unit, works
+from ribbon import DOOR, HIGH, PANEL, Ribbon, build, spot
+
+CUSP = [k * 45 for k in range(8)]
+H = Hall("bidri", cap=6.5, cusps=CUSP, cuts=CUSP, n=96)
+F, O, q, C = H.F, H.O, H.q, H.C
+R = Ribbon(C)
+UP = np.array([0, 1.0, 0])
+WARM, COOL, CLEAR = (1, .90, .77), (.80, .89, 1), (.95, .97, 1)
+SHELF = 1.05
+# where the works lie along the stroke, as seen from the middle: bearing from the first door to the visitor's right
+ALONG = {2: 131, 5: 147, 7: 162, 6: 176, 4: 194, 3: 211, 8: 227, 9: 244}
+BASE = {2: (.105, .035), 5: (.115, .030), 7: (.060, .045), 6: (.125, .030), 4: (.150, .025), 3: (.075, .045), 8: (.070, .055), 9: (.115, .040)}
+KEY = {2: 1.0, 5: 1.0, 7: 1.3, 6: .9, 4: 1.0, 3: 1.1, 8: 1.2, 9: 1.0}
+LIFT = {9: .055}
+MORE = {1: 4}
+FRONT = spot(0, 1.0)
+SIDE = np.array([-FRONT[2], 0, FRONT[0]])
+if SIDE @ spot(90, 1.0) < 0:
+    SIDE = -SIDE
+PLACE, FACE, WAY = {1: np.array(C) + FRONT * .62}, {1: FRONT}, {1: SIDE}
+for n, b in ALONG.items():
+    i = R.at(b)
+    PLACE[n], FACE[n], WAY[n] = R.M[i] - R.N[i] * .035, -R.N[i], R.T[i]
+LARGE = np.array(C) - FRONT * .10
+OCT = lambda a: math.cos(math.pi / 8) / np.cos((np.asarray(a, float) % (TAU / 8)) - math.pi / 8)
+
+
+def lamp(name, at, aim, k, colour, size=.04, wide=24, blend=1.0, **more):
+    at, aim = np.asarray(at, float), np.asarray(aim, float)
+    H.light(name, "SPOT", at, k * float(np.linalg.norm(at - aim)) ** 2, colour, size=size, to=aim, wide=wide, blend=blend, **more)
+
+
+def walls():
+    for k in range(8):
+        a, b = k * TAU / 8, (k + 1) * TAU / 8
+        H.wall("wall", f"dome{k % 4}", a, b, F.lip, F.y1, 8, 44, chart=f"wall{k}")
+        H.cap("cap", "cap", a, b, F.y1, 8, 26, chart="cap", at=(7.05, 7.05))
+        s = np.linspace(0, float(F.S[-1]) - .5, 40)
+        y = F.y_of_s(s)
+        c = np.stack([H.at(a, float(F.factor(a)) * r - .004, h) for r, h in zip(F.r(y), y)])
+        t = a + H.az
+        tube(q, "ribs", "satin", c, np.interp(s, [0, 8, s[-1]], [.050, .036, .020]), 10, up=np.array([math.cos(t), 0, math.sin(t)]), flat=.7)
+    H.lip("satin", "ring")
+
+
+def way():
+    """One line of silver from the first door; at the middle it leaves the floor and is the stroke."""
+    H.floor("floor", 9)
+    below(q, O, F, "satin", "ring")
+    for k in [k for k in q.p if k[0] == "edge2"]:
+        q.m[k] = [{**m, "only": "far"} for m in q.m[k]]
+    a, e = spot(0, 10.7, 0, C), R.M[0]
+    t = R.T[0]
+    m = spot(0, 4.2, 0, C)
+    g = np.linspace(0, 1, 40)[:, None]
+    bow = (1 - g) ** 3 * m + 3 * (1 - g) ** 2 * g * (m - FRONT * 1.0) + 3 * (1 - g) * g * g * (e - t * .75) + g ** 3 * (e + t * .02)
+    line = np.concatenate([np.linspace(a, m, 14)[:-1], bow])[:, [0, 2]]
+    H.strip("line", "ring", line, .046, .0055, .0035)
+    d = np.gradient(line, axis=0)
+    d /= np.linalg.norm(d, axis=1, keepdims=True)
+    s = np.stack([-d[:, 1], d[:, 0]], 1)
+    for o in (-.085, .085):
+        n = len(line) - 12
+        H.strip("line", "ring", line[:n] + s[:n] * o * np.linspace(1, .62, n)[:, None], np.linspace(.012, .005, n), .0055, .0030)
+    a = np.array(CUSP + [0]) * math.pi / 180
+    for r, w in ((11.30, .030), (11.20, .010)):
+        for k in range(8):
+            H.strip("rim", "ring", np.array([H.at(x, float(F.factor(x)) * r)[[0, 2]] for x in (k * TAU / 8, (k + 1) * TAU / 8)]), w, .0055, .0030)
+    for r, k in zip(np.arange(3.2, 10.6, 1.05), np.linspace(520, 190, 8)):
+        o = spot(0, r, 6.4, C)
+        H.light("path", "SPOT", o, k, CLEAR, size=.12, to=o * [1, 0, 1], wide=13, blend=1.0, dark=True)
+
+
+def column(at, r, y, skin="satin"):
+    """An eight-sided column with a silver edge, like the pandan it carries."""
+    turn = H.az
+    cuts = np.radians(CUSP)
+    loft(q, "stands", skin, soft([(r + .030, 0), (r + .030, .045), (r, .075), (r, y - .055), (r + .012, y - .020)], .010), at, OCT, turn, 64, cuts)
+    loft(q, "stands", "ring", soft([(r + .012, y - .020), (r + .018, y - .014), (r + .018, y - .004), (r + .010, y)], .003), at, OCT, turn, 64, cuts)
+    loft(q, "stands", "ring", bead(.060, r + .014, .010), at, OCT, turn, 64, cuts)
+    top(q, "stands", skin, r + .010, y, at, OCT, turn, 64)
+
+
+def middle():
+    column(tuple(LARGE), .36, 1.18)
+    column(tuple(PLACE[1]), .125, .98)
+    aim = LARGE + UP * 1.40
+    lamp("work", aim + FRONT * 1.7 + SIDE * 1.05 + UP * 1.75, aim - FRONT * -.12 - UP * .10, 44, WARM, wide=30)
+    lamp("edge", aim - FRONT * 1.15 - SIDE * 1.05 + UP * 1.25, aim, 40, COOL, wide=30)
+    return {1: .98}
+
+
+def base(p, r, h):
+    turned(q, "bases", "satin", soft([(r + .012, 0), (r + .012, .010), (r, h - .006), (r - .004, h - .002)], .004), p, 40)
+    turned(q, "bases", "ring", soft([(r - .004, h - .002), (r - .007, h), (r - .012, h)], .001), p, 40)
+    top(q, "bases", "satin", r - .012, h, p, n=40)
+
+
+def shelf():
+    tops = {}
+    for n in ALONG:
+        w = WORKS["bidri"][n]
+        r, h = BASE[n]
+        p = PLACE[n] + UP * SHELF
+        base(p, r, h)
+        tops[n] = round(SHELF + h, 4)
+        aim = PLACE[n] + UP * (tops[n] + LIFT.get(n, 0) + w["height"] * .5)
+        lamp("work", aim + FACE[n] * 1.25 + WAY[n] * .62 + UP * 1.75, aim, 30 * KEY[n], WARM, wide=21)
+        # from behind and from the other side, over the edge of the back: it draws the outline of the work and wakes the silver on the black
+        lamp("edge", aim - FACE[n] * .10 - WAY[n] * .95 + UP * 1.25, aim, 26 * KEY[n], COOL, wide=30)
+    return tops
+
+
+def holder():
+    """The applique leans in two hooks against a rest."""
+    n = 9
+    d, s = FACE[n], WAY[n]
+    o = PLACE[n] + UP * (SHELF + BASE[n][1])
+    at = lambda x, y, z: o + s * x + UP * y + d * z
+    rod = lambda pts, w: tube(q, "holders", "satin", np.array([at(*p) for p in pts]), w, 8, up=s)
+    for x in (-.055, .055):
+        rod([(x, 0, -.030), (x, .040, -.030), (x, LIFT[n] + .130, -.046)], .0032)
+        rod([(x, LIFT[n] - .004, -.034), (x, LIFT[n] - .004, .030), (x, LIFT[n] + .012, .034)], .0026)
+        ball(q, "holders", "satin", at(x, LIFT[n] + .012, .034), .0034, 10, 7)
+
+
+def lights():
+    at = lambda b, r, y: spot(b, r, y, C)
+    # the making: from inside over the middle, and from the door side along the raw metal
+    lamp("make", at(38, .95, 3.3), at(48, 2.65, .35), 15, CLEAR, wide=62)
+    lamp("make", at(92, 1.0, 3.3), at(94, 3.35, .60), 17, CLEAR, wide=56)
+    lamp("make", at(28, 6.4, 4.6), at(56, 2.75, .45), 8, CLEAR, wide=30)
+    # the flourish
+    lamp("flourish", at(262, 2.4, 4.6), at(296, 6.0, 1.5), 13, CLEAR, wide=48)
+    lamp("flourish", at(338, 7.6, 6.4), at(311, 5.5, 3.0), 13, CLEAR, wide=40)
+    # two sides of the dome, lit from behind the stroke; the rest only glimmers
+    for b, k in ((155.9, 22), (245.9, 15)):
+        lamp("field", at(b, 8.15, 1.5), at(b, 9.9, 5.4), k, (.90, .95, 1), size=.10, wide=74)
+    for b in (20, 110, 200, 290):
+        H.light("dome", "AREA", at(b, 3.2, 4.4), 26, (.84, .91, 1), size=2.2, to=at(b, 8.6, 7.4), spread=150)
+
+
+def blocked():
+    out = []
+    end = int(np.argmax(R.low > 2.05))
+    k = np.linspace(R.at(17), end, 13).astype(int)
+    for a, b in zip(k[:-1], k[1:]):
+        i = np.unique(np.linspace(a, b, 6).astype(int))
+        w = (R.d[i] / 2 + np.array([R.flare(j) for j in i]) + .10)[:, None]
+        P = np.concatenate([R.M[i] - R.N[i] * w, (R.M[i] + R.N[i] * (R.d[i, None] / 2 + .16))[::-1]])
+        out.append(dict(what="stroke", floor=0, high=2.0, poly=[[round(float(x), 3), round(float(z), 3)] for x, _, z in P]))
+    circle = lambda p, r: [[round(float(p[0] + r * math.sin(a)), 3), round(float(p[2] - r * math.cos(a)), 3)] for a in np.linspace(0, TAU, 16, endpoint=False)]
+    return out + [dict(what="column", floor=0, high=1.7, poly=circle(LARGE, .46)), dict(what="column", floor=0, high=1.2, poly=circle(PLACE[1], .20))]
+
+
+def main(export=False):
+    walls()
+    way()
+    build(q, R)
+    tops = middle() | shelf()
+    holder()
+    lights()
+    rail(q, F, O, F.floor_r - .20, "jali", "ring", "satin", 1.30, posts_n=8)
+    F.stands = [{**s, "x": float(PLACE[n][0]), "z": float(PLACE[n][2])} for s in F.stands for n in [int(s["id"].split("-")[-1])] if n in PLACE]
+    spots = works(F, tops, {n: math.degrees(math.atan2(-d[0], -d[2])) + 180 for n, d in FACE.items()}, hold=LIFT)
+    for n, k in MORE.items():
+        w = next(v for v in spots if v["spot"] == n)
+        spots.append({**w, "x": float(LARGE[0]), "y": 1.18, "z": float(LARGE[2]), "scale": k, "size": [v * k for v in w["size"]], "large": True})
+    near = [("wall", .012), ("cap", .012), ("edge2", .05), ("ribs", .006), ("ribbon-edge", .0008), ("ribbon", .0012), ("line", .003), ("rim", .003), ("floor", .002), ("rail", .016), ("stands", .0012), ("bases", .0006), ("holders", .0008), ("lip", .005), ("outer", .02), ("edge", .01), ("lid", .002), ("boss", .006)]
+    far = [("wall", .06), ("cap", .06), ("outer", .03), ("ribs", .03), ("ribbon", .010), ("rail", .030), ("stands", .010), ("lip", .01), ("edge", .03), ("line", .01)]
+    dense = [("floor", 40), ("ribbon", 40), ("stands", 36), ("bases", 40), ("holders", 30), ("rail-panel", 18), ("rail", 20), ("lip", 18), ("wall", 20), ("cap", 14), ("ribs", 12), ("line", 24), ("rim", 14), ("outer", 7), ("edge", 10)]
+    H.finish(spots, dict(tops=tops, blocked=blocked(), captures=[{"file": "cap-1.npy", "at": [float(v) for v in spot(200, 2.2, 1.9, C)]}]), near, far, dense, skip=("bases", "holders", "rim", "boss"), export=export)
+    print("live lamps", sum(l["name"] in LIVE for l in H.lights), "of", len(H.lights))
+
+
+LIVE = ("work", "edge", "make", "flourish", "field")
+
+
+if __name__ == "__main__":
+    main("web" in sys.argv)

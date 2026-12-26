@@ -1,0 +1,47 @@
+{
+ "room": "bidri",
+ "web": true,
+ "samples": 56,
+ "shots": [
+  {
+   "name": "door",
+   "from": [
+    290.89,
+    11.2
+   ],
+   "az": 110.89,
+   "pitch": 7,
+   "fov": 84
+  },
+  {
+   "name": "middle",
+   "from": [
+    28.89,
+    1.75
+   ],
+   "az": 124.89,
+   "pitch": 3,
+   "fov": 86
+  },
+  {
+   "name": "near-4",
+   "from": [
+    96.96,
+    6.026
+   ],
+   "az": 100.41,
+   "pitch": -22.8,
+   "fov": 46
+  },
+  {
+   "name": "make",
+   "from": [
+    350.89,
+    0.75
+   ],
+   "az": 212.89,
+   "pitch": -18,
+   "fov": 84
+  }
+ ]
+}
