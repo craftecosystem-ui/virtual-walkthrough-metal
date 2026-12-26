@@ -45,6 +45,8 @@ if (has('people.json')) room.skins[JSON.parse(fs.readFileSync(path.join(dir, 'pe
 for (const [k, v] of Object.entries(JSON.parse(fs.readFileSync(path.join(here, 'added.json'), 'utf8'))[id] ?? {})) room[k] = k === 'polished' && room[k] ? { ...v, ...room[k] } : room[k] ?? v
 room.apart = isApart(room)
 for (const { stand } of flag('as-baked') ? [] : room.without ?? []) if (stand) delete room.stands[stand].large
+/** Stands the bake gives a height and no block: whatever is set there would hang in the air, so they stay bare until a later bake has built them. */
+for (const id of flag('as-baked') ? [] : room.unbuilt?.stands ?? []) { if (!room.stands[id]) throw new Error(`unbuilt: ${id} is no stand of this room`); delete room.stands[id] }
 const lamps = room.lights ?? room.beams ?? [], through = () => Object.entries(room.skins).filter(([k, v]) => v.cut || v.glow || (room.clear ?? []).includes(k)).map(([k]) => k)
 if (typeof room.expose !== 'number') { console.error(`${id} is NOT packed: its exposure is not told ("expose" in room.json, in stops; 0 for a bake that is bright by itself). Without it the museum would take 0.5.`); process.exit(1) }
 if (room.beams) { const before = room.beams, all = before.length; room.beams = mirrored(room.beams, chosen(room.dark, args.filter((a) => a.startsWith('--try=')).flatMap((a) => a.slice(6).split(',')))); room.skins = renumbered(room.skins, before.map((b) => room.beams.indexOf(b))); if (room.beams.length < all) say(`${all - room.beams.length} of ${all} lamps give light but no highlight`) }

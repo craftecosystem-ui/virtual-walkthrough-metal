@@ -16,7 +16,7 @@
     "lamp": { "bake": "0c6c607", "expose": 0, "zip": "e6c8c573b603c5523d963993feb9b1b31a12de3750ea7351567efc0c8240a225", "skins": "b604140a781843924b45c4e035f32f3dc2d7eec9c3cbe5017c64a32d9b26894c" },
     "market": { "bake": "b3d010b", "expose": 0.5, "zip": "17b5a53a45a38c34b1b80c1b15e0d6285d230c576d3528fe3be873dc9133e8f6", "skins": "e9c96479f8409b84252cb38b86ca6e4e55efa29d73f1a1fcef9a360f38ed9e99" },
     "silver": { "bake": "7a00c0e", "expose": 0, "zip": "b9f4b366abf638d5e887f0242411321ed9290e842c958e51ad6b6f8331011a81", "skins": "3b6f8bc1497b851f780ea366b163151eb7130da2e5036abd94b1480763e58c80" },
-    "sky": { "bake": "2bba301", "expose": 0.5, "zip": "a89cd76bcdd706f6b4f1c13734dcf5cd6b3c584394915778e6bdb4ae526db6d4", "skins": "1f4256211355e12e20b2da249849b6f9e34a985b847e15da2bc4ea6f5a83afdf" },
+    "sky": { "bake": "8f84b51", "expose": 0, "zip": "495e0370ac9138607298fab04215dc12364d40279c91b3671d2305f28cf89dba", "skins": "aba2295ed6e912376db203e04b362dff97135210363e08fe452e5536bcd23796" },
     "thread": { "bake": "eb59a4a", "expose": 0, "open": "the wall's picture is drawn together under the crown, and beside the net's door there is less than 2.1 m of headroom; its middle is free", "zip": "df545540a79237756e77380cb6606af67c39221f8868da56a8165e17a4344c6c", "skins": "2f640450f989c89576024aee6ce22032afd78fdf38d03d7a2620f60e0f52fa42" },
     "voice": { "bake": "c4530c7", "expose": 0, "run": 51906058412, "open": "its far model has 39,981 triangles; the limit for this ring is 40,000 since 7e2d4b8, the bake is older", "zip": "2e4e7754176a4e5a6227df1964353ce34a7b6a4a6c9518eeebcd1800f7b8a5bc", "skins": "eada8a0a6380171f198da0df19677f4a6520858179fd771cbf1b035767380626" }
   },
