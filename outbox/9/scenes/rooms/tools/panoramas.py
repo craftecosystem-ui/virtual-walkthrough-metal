@@ -11,7 +11,8 @@ import sys
 import zipfile
 from pathlib import Path
 
-import numpy as np
+if sys.argv[1:2] != ["job"]:                              # the machine that draws has no numpy and needs none
+    import numpy as np
 
 
 def inside(bake):
