@@ -4,6 +4,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import type { Post } from '../world/collide'
 import { bytes, json, Lost } from './again'
 import { Ahead, spares } from './ahead'
+import { leaveBare } from '../world/bare'
 import * as P from '../world/plan'
 import { TUBE, type Seen } from '../world/sight'
 import type { Crowd } from '../world/crowd'
@@ -120,6 +121,7 @@ export class House {
     for (const [id, info] of Object.entries(this.index.rooms)) {
       const covers = info.covers?.length ? info.covers : id === GONG ? [GONG] : []; if (!covers.some((c) => zoneOf.has(c)) || !info.glb) continue
       for (const [slot, s] of Object.entries(info.stands ?? {})) P.raise(slot, s.top, s.at, s.turn, s.tilt, s)
+      leaveBare(info.stands, covers)
       const suite: Suite = { id, info, places: [], state: 'away', pictures: [], light: null, lightMetres: 0.02, points: [], seen: 0, lost: -1e9, box: info.bounds ? new THREE.Box3(new THREE.Vector3(...info.bounds.min), new THREE.Vector3(...info.bounds.max)) : new THREE.Box3(), grids: [], sky: null, grain: 0.625, solid: 0, freed: 0 }
       const add = (covers: string[], turn: THREE.Matrix4) => {
         const place: Place = { id: covers[0], covers, zones: new Set(covers.flatMap((c) => zoneOf.get(c) ?? [])), turn, root: new THREE.Group(), light: this.lightOf(suite, turn), others: new Map(), shapes: [], cells: [], rings: [], motion: null, coals: [], shake: null, wake: null, air: new Air(), sparks: null, folk: null, flames: null, glass: null, steps: [], hinges: [], tray: [], until: [], gates: [], cubes: [], rides: covers.includes(GONG), called: 0, open: false }

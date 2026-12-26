@@ -38,7 +38,7 @@ export function Inspect() {
   useEffect(() => { if (near2.current && !closer) lens.current?.focus({ preventScroll: true }); near2.current = closer }, [closer])
   if (!p) return null
   const near = neighbours(p.id), move = (x: number, y: number) => { setLamp({ x, y }); current()?.lamp(x, y) }, src = sourceLink(p), lic = licenceUrl(p.license), owed = creditParts(p)
-  const kin = [...new Set(relatedTo(p.id))].flatMap((k) => { const q = k.trim() === p.id ? null : get().pieces.find((x) => x.id === k.trim() && !x.held && SLOT_BY_ID[x.slot] && !closed(SLOT_BY_ID[x.slot].zone)); return q ? [q] : [] }), sale = saleOf(p.id), heard = spokenWork(p.id, w.lang)
+  const kin = [...new Set(relatedTo(p.id))].flatMap((k) => { const q = k.trim() === p.id ? null : get().pieces.find((x) => x.id === k.trim() && !x.held && SLOT_BY_ID[x.slot] && !SLOT_BY_ID[x.slot].bare && !closed(SLOT_BY_ID[x.slot].zone)); return q ? [q] : [] }), sale = saleOf(p.id), heard = spokenWork(p.id, w.lang)
   const own = w.work(p)
   return (
     <aside ref={panel} className="ui-info is-open st-piece" data-shut={shut || undefined} aria-labelledby="st-piece-title"><div className="ui-info__sheet ui-panel">

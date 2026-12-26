@@ -120,7 +120,7 @@ export type Stand = 'plinth' | 'floor'
 export interface Tilt { by: number; to: 'front' | 'back' | 'left' | 'right' }
 /** An enlargement that a room holds behind or above a work: its file, its foot in metres, how it is turned, and how many times it is enlarged. */
 export interface Large { file: string; at: Size3; turn: number; pose?: number[][]; shift?: number[]; scale: number }
-export interface Slot { id: string; room: string; zone: ZoneId; x: number; z: number; yaw: number; tilt?: Tilt; pose?: number[][]; shift?: number[]; case?: Size3; large?: Large; stand: Stand; y: number; r: number; sacred?: boolean; image?: boolean; herald?: boolean }
+export interface Slot { id: string; room: string; zone: ZoneId; x: number; z: number; yaw: number; tilt?: Tilt; pose?: number[][]; shift?: number[]; case?: Size3; large?: Large; stand: Stand; y: number; r: number; sacred?: boolean; image?: boolean; herald?: boolean; /** The room as it is built has no place for the work of this stand. */ bare?: boolean }
 const PLINTH = 0.95
 const roomBy = new Map(LAYOUT.rooms.map((r) => [r.id, r])), outs = new Map(LAYOUT.rooms.map((r) => [r.id, outline(r.shape)]))
 const faces = (s: DrawnStand): number => {

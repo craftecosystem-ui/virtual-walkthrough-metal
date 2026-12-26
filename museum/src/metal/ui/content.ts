@@ -5,7 +5,7 @@ import { inOpenRooms, inOrder } from '../sutradhar/shown'
 
 const EN = tongue('en', ENGLISH)
 
-export const onView = (list: Piece[]): Piece[] => inOrder(inOpenRooms(list.filter((p) => !p.held && SLOT_BY_ID[p.slot]))) as Piece[]
+export const onView = (list: Piece[]): Piece[] => inOrder(inOpenRooms(list.filter((p) => !p.held && SLOT_BY_ID[p.slot] && !SLOT_BY_ID[p.slot].bare))) as Piece[]
 export const sourceLink = (p: Piece) => (p.source && (!/sketchfab\.com\/3d-models\//.test(p.source) || /[0-9a-f]{32}/.test(p.source)) ? p.source : null)
 export const licenceUrl = (l: Piece['license']) => (l === 'CC0' ? 'https://creativecommons.org/publicdomain/zero/1.0/' : l === 'CC BY 4.0' ? 'https://creativecommons.org/licenses/by/4.0/' : null)
 const NAMES: Partial<Record<NonNullable<Piece['license']>, string[]>> = { CC0: ['CC0 1.0', 'CC0'], 'CC BY 4.0': ['CC BY 4.0'] }

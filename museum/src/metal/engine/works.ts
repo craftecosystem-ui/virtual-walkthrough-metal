@@ -55,7 +55,7 @@ export class Works {
   set(list: Piece[]) {
     const keep = new Set<string>()
     for (const pc of list.flatMap((p) => { const at = p.held ? [] : placesOf(p, list); return at.length < 2 ? [p] : [p, { ...p, id: twinId(p.id), slot: at.find((s) => s.id !== p.slot)!.id }] })) {
-      const slot = P.SLOT_BY_ID[pc.slot]; if (!slot || (pc.held && !get().studio)) continue
+      const slot = P.SLOT_BY_ID[pc.slot]; if (!slot || slot.bare || (pc.held && !get().studio)) continue
       keep.add(pc.id); let q = this.placed.get(pc.id); const finish = finishOf(plainId(pc.id)); if (q && (q.piece.model !== pc.model || (q.finish !== finish && !(q.finish && finish?.equals(q.finish))))) { this.drop(q); q = undefined }
       if (!q) { q = this.made(pc, slot, finish); this.placed.set(pc.id, q) }
       q.piece = pc; q.slot = slot; { const s = table[plainId(pc.id)]; if (s) this.size(q, s.w, s.h, s.d); else q.tall = pc.height } this.turn(q, 0)
