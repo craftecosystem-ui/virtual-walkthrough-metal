@@ -25,7 +25,7 @@ M = 1 / (19.5 * math.radians(1))  # degrees for a metre along the bowl
 # The goal is the second spout: the highest, the farthest into the room, before a sail of polished brass
 SPOUTS = [dict(a=a, w=w, y=y, h=h, tip=t, at=s) for a, w, y, h, t, s in (
     (21.6, .85, 1.08, 1.80, 17.90, 18.40), (37.0, 1.32, 1.55, 2.92, 17.25, 17.90), (68.0, 1.05, 1.12, 2.20, 17.80, 18.32), (93.0, .95, 1.08, 2.40, 17.84, 18.34), (119.0, 1.18, 1.06, 2.60, 17.72, 18.28), (145.5, .98, 1.12, 2.05, 17.82, 18.34))]
-LAMP = {"11c7bd3d": 5.0, "1946d782": 1.05, "c9244485": 4.2, "fcf2c297": 1.25}  # a work darker than the others has stronger lamps
+LAMP = {"11c7bd3d": 5.0, "1946d782": .56, "c9244485": 4.2, "fcf2c297": 1.25}  # a work darker than the others has stronger lamps
 BRIGHT = {"11c7bd3d"}  # St Fillan's Bell: a quiet niche of its own, one calm light, a brighter ground
 # stand: work, width, height, depth, sacred
 WORKS = {"east": {12: ("1946d782", .285, .182, .112, 0), 13: ("83f15d05", .270, .499, .183, 1), 14: ("eaf19353", .134, .338, .128, 0), 15: ("fcf2c297", .258, .309, .257, 0), 16: ("c6cbf2bb", .479, .723, .391, 0), 17: ("c0308e64", .181, .298, .181, 0),
@@ -331,7 +331,7 @@ def works(R, side):
         w = WORKS[side].get(no)
         n = -pt(1, s["a"], 0)
         t = np.cross([0, 1, 0], n)
-        p = pt(s["at"], s["a"], Y + s["y"] + (.05, .40, .05, .05, .05, .05)[k] + (.13 if w and w[2] < .2 else 0))  # the goal and the small works stand clear of the flames
+        p = pt(s["at"], s["a"], Y + s["y"] + (.05, .57, .05, .05, .05, .05)[k] + (.13 if w and w[2] < .2 else 0))  # the goal and the small works stand clear of the flames
         r = .20 if k != 1 else .25
         if w:
             r = max(r, math.hypot(w[1], w[3]) / 2 + .025)
@@ -340,7 +340,9 @@ def works(R, side):
         q = soften([(r - .03, -.16), (r, -.06, .02), (r, -.004, .008), (r - .012, 0)], .01, 2)
         R.turned("v-dark", q, p, 32, dens=1.2)
         R.turned("v-top", [(r - .012, 0), (1e-9, .001)], p, 32, dens=2.4)
-        if k == 1:  # one step higher than the others
+        if k == 1:  # two steps higher than the others, so that from the door the rim behind passes below the figure
+            R.turned("v-dark", soften([(r + .055, -.56), (r + .055, -.505, .015), (r - .045, -.455, .03), (r - .045, -.415, .02), (r + .05, -.355)], .01, 2), p, 32, dens=1.2)
+            R.turned("v-rim", half(r - .042, .008, 5), p + [0, -.435, 0], 32, dens=.4)
             R.turned("v-dark", soften([(r + .05, -.36), (r + .09, -.24, .02), (r + .09, -.175, .01), (r + .078, -.165), (r - .04, -.163)], .01, 2), p, 32, dens=1.2)
             R.turned("v-rim", half(r + .092, .009, 5), p + [0, -.20, 0], 32, dens=.4)
         R.stands[f"lamp-{side}-{no}"] = {"top": round(float(p[1] - Y), 3)}
@@ -361,7 +363,7 @@ def works(R, side):
                 d = unit((pt(16.9, 14.6, 0) - pt(s["at"], s["a"], 0)))
                 look = unit(n * .55 + d * .45)
             guest(R, side, no, q, look)
-            lit(R, q, w[1], w[2], look, 1 if k % 2 else -1, (1.75 if side == "east" else 1.30) if k == 1 else 1.1, w[0])
+            lit(R, q, w[1], w[2], look, 1 if k % 2 else -1, (1.20 if side == "east" else .85) if k == 1 else 1.1, w[0])
         if k == 1:  # the flames of the goal are a live lamp too
             light(R, p + n * -.55 + [0, .55, 0], pt(20.3, s["a"], Y + s["y"] + .5), 3.5, (1, .66, .34), 150, (.3, .1))
         big = k == 1  # light of the flames on bowl and rubbed metal: in the bake alone
@@ -540,9 +542,9 @@ SHOTS = {
     "door": (v(16.9, 14.6, 1.62), v(18.3, 44, 1.80), 84),
     "middle": (v(15.6, 24.5, 1.62), v(18.3, 41, 1.85), 78),
     "sword": (v(16.75, SPOUTS[2]["a"] - 1.6, 1.60), v(18.6, SPOUTS[2]["a"] + .3, 1.38), 66),
-    "ganesha": (v(16.42, G_["a"] - 4.1, 1.62), v(17.9, G_["a"] + .5, 1.88), 66),
+    "ganesha": (v(16.42, G_["a"] - 4.1, 1.62), v(17.9, G_["a"] + .5, 2.02), 66),
     "west": (v(16.9, 14.6, 1.62) * W_, v(18.3, 44, 1.80) * W_, 84),
-    "buddha": (v(16.20, G_["a"] - 2.4, 1.62) * W_, v(18.6, G_["a"] + .3, 1.85) * W_, 70),
+    "buddha": (v(16.20, G_["a"] - 2.4, 1.62) * W_, v(18.6, G_["a"] + .3, 2.0) * W_, 70),
     "tree": (v(16.5, SPOUTS[3]["a"] + 1.5, 1.60), v(18.6, SPOUTS[3]["a"] - .2, 1.50), 62),
     "first": (v(16.9, SPOUTS[0]["a"] + 1.0, 1.60), v(18.6, SPOUTS[0]["a"] - .1, 1.42), 54),
     "eagle": (v(16.9, SPOUTS[3]["a"] + 1.2, 1.60) * W_, v(18.6, SPOUTS[3]["a"] - .1, 1.45) * W_, 50),
