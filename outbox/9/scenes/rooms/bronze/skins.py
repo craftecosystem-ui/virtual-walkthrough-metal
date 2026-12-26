@@ -7,53 +7,79 @@ from paint import V, Area, flat, mix, ring, save, smooth, wide
 
 ME = "bronze"
 WIDE_, LONG = 3.2, 3.2                                    # metres across and down; the rubbed ridge lies in the middle
+GREEN_WIDE, DRIP = 4.0, 2.7                                # the skin with green: metres across, height of the joint in it
 SMALL = int(os.environ.get("SMALL", 1))
 DARK, BROWN, WARM = V(.075, .047, .031), V(.170, .103, .062), V(.275, .167, .094)
-BARE, GREEN, PALE = V(.80, .55, .29), V(.050, .125, .095), V(.150, .260, .205)
+BARE = V(.80, .55, .29)
+GREEN, PALE = V(.040, .120, .092), V(.120, .235, .190)
 
 
 def even(a):
     return np.clip(a * .22 + .5, 0, 1).astype(np.float32)
 
 
-def cast(h, w, px, seed):
-    """The skin that the mould leaves: grain of the clay, small pits, and the strokes of the file over it."""
-    grain = wide(h, w, px, .05, .0032, .55, seed, wrap=True)
-    lump = wide(h, w, px, .60, .05, 1.2, seed + 1, wrap=True)
-    pit = smooth(1.75, 2.6, wide(h, w, px, .02, .006, .2, seed + 2, wrap=True)) * smooth(-.2, 1.0, wide(h, w, px, .8, .1, 1, seed + 3, wrap=True))
-    return grain * .00036 + lump * .0011 - pit * .0022, pit
+def cast(h, w, px, seed, lump=.0011):
+    """The skin that the mould leaves: the grain of the clay, soft swells, here and there a pit."""
+    grain = wide(h, w, px, .02, .0026, .35, seed, wrap=True)
+    swell = wide(h, w, px, .60, .09, 1.6, seed + 1, wrap=True)
+    pit = smooth(2.7, 3.4, wide(h, w, px, .016, .005, .1, seed + 2, wrap=True))
+    return grain * .00026 + swell * lump - pit * .0016, pit, even(grain)
 
 
-def cloth(t, name, seed, rub, tone):
-    w = 2048 // SMALL
-    px = WIDE_ / w
+def verdigris(h, w, px, x, y, seed):
+    """Calm fields of green: deep in the hollow (x = 0 and at the far edge), and running down from the joint above."""
+    off = np.minimum(x, 1 - x) * w * px                   # metres from the hollow
+    swell, soft_ = even(wide(h, w, px, 1.6, .22, 1.7, seed, wrap=True)), even(wide(h, w, px, .30, .02, 1.2, seed + 1, wrap=True))
+    reach = .16 + .78 * smooth(.22, .80, swell)
+    field = smooth(1.12, .0, off / reach + .35 * (soft_ - .5))
+    below = np.mod(DRIP - y, LONG)                        # metres under the joint
+    sway = (np.arange(w)[None] + (wide(h, w, px, 1.2, .25, 1.6, seed + 4, wrap=True) * .035 / px).astype(int)) % w
+    way = even(wide(8, w, px, .9, .07, 1.0, seed + 2, wrap=True)[0])[sway]                # broad soft tongues that waver, no lines
+    long = np.repeat(even(wide(8, w, px, .8, .05, 1.0, seed + 3, wrap=True)[1:2]), h, 0)
+    run = smooth(.46, .92, way + .16 * (soft_ - .5)) * smooth(1.0, .0, below / (.25 + 1.5 * long ** 1.5)) * smooth(0, .03, below) * smooth(1.9, .9, off)
+    return np.clip(np.maximum(field, .85 * run), 0, 1), soft_
+
+
+def cloth(t, name, seed, tone, rub=0, green=False):
+    across = GREEN_WIDE if green else WIDE_
+    w = (2560 if green else 2048) // SMALL
+    px = across / w
     h = round(LONG / px)
     x = ((np.arange(w) + .5) / w)[None].astype(np.float32)
-    high, pit = cast(h, w, px, seed)
-    big, mid = even(wide(h, w, px, 2.4, .25, 1.2, seed + 5, wrap=True)), even(wide(h, w, px, .5, .03, 1.1, seed + 6, wrap=True))
-    off = np.abs(x - .5) * WIDE_                            # metres from the ridge
-    ridge_ = 1 - np.clip(off / 1.2, 0, 1) if rub else .5
-    c = mix(DARK * tone, BROWN * tone, smooth(.12, .95, .62 * big + .38 * mid + .22 * (ridge_ - .5)))
-    c = mix(c, WARM * tone, smooth(.62, .95, mid) * smooth(.35, .9, ridge_) * .55)
-    worn = np.exp(-(off / (.10 + .12 * big)) ** 2) * smooth(.15, .75, mid + .35 * big) * rub if rub else smooth(.74, .98, mid) * .12
-    c = mix(c, BARE, worn * (.55 + .45 * mid))
-    lines = wide(h, w, px, .5, .004, .1, seed + 8, wrap=True) if SMALL > 9 else np.repeat(wide(8, w, px, .05, .0028, .1, seed + 8, wrap=True)[:1], h, 0)
-    high = high + lines * .00016 * worn
+    y = ((np.arange(h) + .5) * px)[:, None].astype(np.float32)
+    high, pit, grain = cast(h, w, px, seed)
+    big = even(wide(h, w, px, 2.4, .45, 1.8, seed + 5, wrap=True))
+    c = mix(DARK * tone, BROWN * tone, .30 + .55 * smooth(.05, .95, big) + .10 * (grain - .5))
+    worn = np.float32(0)
+    if rub:                                               # long soft wear along the ridge, no edge to it
+        off = np.abs(x - .5) * across
+        lines = np.repeat(wide(8, w, px, .05, .0028, .1, seed + 8, wrap=True)[:1], h, 0)
+        worn = (.62 * np.exp(-(off / (.07 + .09 * big)) ** 2) + .38 * np.exp(-(off / (.22 + .30 * big)) ** 2)) * (.35 + .65 * smooth(.1, .8, big)) * rub * (.90 + .20 * (grain - .5))
+        c = mix(c, mix(WARM, BARE, smooth(.15, .85, worn)), smooth(0, .55, worn))
+        high = high + lines * .00012 * worn
+    wet = np.float32(0)
+    if green:
+        wet, soft_ = verdigris(h, w, px, x, y, seed + 30)
+        c = mix(c, mix(GREEN, PALE, .25 + .55 * soft_), wet * .92)
+        high = high + wet * (.0004 + .00025 * grain)
+        print(name, "green on", round(float(np.mean(wet > .5)) * 100, 1), "% of the skin")
     A = Area(w, h, px)
-    save(ME, name, c, np.clip(.47 - .20 * worn + .14 * (mid - .5) + .12 * pit, .2, .9), np.clip(.92 + .08 * worn - .3 * pit, 0, 1), A.relief(high, True), (WIDE_, LONG), t)
+    save(ME, name, c, np.clip(.43 - .17 * worn + .05 * (grain - .5) + .06 * (big - .5) + .27 * wet + .10 * pit, .2, .9), np.clip(.94 + .06 * worn - .84 * wet - .3 * pit, 0, 1), A.relief(high, True), (across, LONG), t)
 
 
-def sheet(t, name, seed, tone, tile=2.4, n=2048, worn=.0, green=.35, rough=.46):
+def sheet(t, name, seed, tone, tile=2.4, n=2048, worn=.0, green=.0, rough=.46, lump=.0011, saw=0.0):
     n //= SMALL
     px = tile / n
-    high, pit = cast(n, n, px, seed)
-    big, mid = even(wide(n, n, px, tile / 1.5, .25, 1.2, seed + 5, wrap=True)), even(wide(n, n, px, .5, .03, 1.1, seed + 6, wrap=True))
-    c = mix(DARK * tone, BROWN * tone, .2 + .6 * smooth(.05, .98, .55 * big + .45 * mid))
-    b = smooth(.60, .92, mid) * worn
+    high, pit, grain = cast(n, n, px, seed, lump)
+    big = even(wide(n, n, px, tile / 1.5, tile / 6, 1.8, seed + 5, wrap=True))
+    c = mix(DARK * tone, BROWN * tone, .30 + .55 * smooth(.05, .95, big) + .10 * (grain - .5))
+    b = np.clip(worn * (.75 + .5 * (big - .5)), 0, 1)
     c = mix(c, BARE, b)
-    wet = smooth(.66, .86, .6 * big + .4 * mid) * green
+    wet = smooth(.55, .95, big) * green
     c = mix(c, GREEN, wet)
-    save(ME, name, c, np.clip(rough - .18 * b + .14 * (mid - .5) + .2 * wet + .1 * pit, .2, .9), np.clip(.92 - .75 * wet - .3 * pit, 0, 1), Area(n, n, px).relief(high, True), (tile, tile), t)
+    if saw:
+        high = high * .4 + np.repeat(wide(n, 8, px, .03, .0022, .1, seed + 9, wrap=True)[:, :1], n, 1) * saw
+    save(ME, name, c, np.clip(rough - .15 * b + .05 * (grain - .5) + .06 * (big - .5) + .2 * wet + .1 * pit, .2, .9), np.clip(.94 - .8 * wet - .3 * pit, 0, 1), Area(n, n, px).relief(high, True), (tile, tile), t)
 
 
 def floor(t, tile=4.0, n=3072):
@@ -61,8 +87,8 @@ def floor(t, tile=4.0, n=3072):
     px = tile / n
     big, mid = even(wide(n, n, px, 2.6, .3, 1.2, 81, wrap=True)), even(wide(n, n, px, .4, .02, 1.0, 82, wrap=True))
     fine = wide(n, n, px, .03, .004, .5, 83, wrap=True)
-    c = mix(V(.040, .033, .029), V(.064, .051, .043), .6 * big + .4 * mid)
-    save(ME, "floor", c, .30 + .10 * mid, 0, Area(n, n, px).relief(fine * .00006, True), (tile, tile), t, f0=.05)
+    c = mix(V(.016, .015, .015), V(.034, .030, .028), .8 * smooth(.1, .9, big) + .2 * mid)
+    save(ME, "floor", c, .12 + .07 * mid, 0, Area(n, n, px).relief(fine * .000015, True), (tile, tile), t, f0=.05)
 
 
 def fence(t, w=512, h=1024):
@@ -77,21 +103,23 @@ def fence(t, w=512, h=1024):
 
 def paint():
     t = {}
-    for k, tone in enumerate((1.0, .80)):
-        cloth(t, f"cloth{k}", 100 + 20 * k, 0, tone)
-    cloth(t, "clothr", 200, .85, 1.12)
-    sheet(t, "drawn", 300, 1.15, 1.6, 2048, .10, .25)
-    sheet(t, "wall", 320, .72, 3.2, 2048, 0, .22, .56)
-    sheet(t, "base", 340, 1.05, 1.2, 1024, .10, 0, .50)
-    sheet(t, "patch", 360, 1.75, .8, 1024, .18, .1, .40)
-    sheet(t, "seam", 380, 1.45, .6, 512, .30, .30, .48)
+    cloth(t, "cloth0", 100, 1.0)
+    cloth(t, "cloth1", 120, .84)
+    cloth(t, "clothr", 200, 1.05, rub=.9)
+    cloth(t, "clothv", 240, .94, green=True)
+    sheet(t, "wall", 320, .72, 3.2, 2048, rough=.56)
+    sheet(t, "base", 340, .95, 1.2, 1024, rough=.46)
+    sheet(t, "riser", 300, .80, 1.2, 1024, rough=.58, lump=.0022)
+    sheet(t, "sawn", 310, 1.0, .8, 1024, worn=.05, rough=.48, lump=.0002, saw=.00007)
+    sheet(t, "band", 315, 1.5, 1.2, 1024, worn=.62, rough=.40, lump=.0004)
+    sheet(t, "patch", 360, 1.35, .8, 1024, worn=.10, rough=.42)
+    sheet(t, "seam", 380, 1.25, .6, 512, worn=.14, rough=.46)
+    sheet(t, "lip", 440, 1.7, .8, 1024, worn=.38, rough=.42)
+    sheet(t, "verd", 420, .8, .8, 512, green=1.3, rough=.62)
     ring(ME, t, "hem", (.050, .032, .020), (.024, .015, .010), .8, 512, (.60, .75))
-    sheet(t, "lip", 440, 1.7, .8, 1024, .55, .15, .42)
-    sheet(t, "verd", 420, .8, .8, 512, 0, 1.6, .62)
     ring(ME, t, "edge", (.86, .60, .33), (.20, .105, .050), .8, 1024 // SMALL, (.26, .42), (.38, .80))
     ring(ME, t, "line", (.90, .66, .38), (.52, .33, .17), .8, 512, (.24, .36))
     ring(ME, t, "ring", (.34, .20, .10), (.075, .042, .024), .8, 512, (.34, .48))
     flat(ME, "iron", (.018, .014, .012), t, rough=.55, metal=.6)
-    flat(ME, "lampglow", (1, .8, .6), t, glow=(6, 4.6, 3.1))
     floor(t)
     fence(t)

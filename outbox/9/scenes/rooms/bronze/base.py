@@ -13,7 +13,7 @@ BACK, DEEP = .35, 1.12                                    # from the wall to the
 BUDDHA, BASE = 2.2, .78                                   # metres outwards from the middle of the bell; height of the foot plate
 QUIET = 1.95                                              # the ring at which every line of the floor ends
 # works by stand: bearing from the bell's own, height of the seat
-BAYS = {7: (-101, 1.14), 9: (-82, 1.16), 3: (-64, 1.12), 6: (-46, 1.14), 5: (-13, 1.10), 8: (40, 1.16), 4: (59, .90), 2: (76, 1.16), 10: (98, .98)}
+BAYS = {7: (-101, 1.14), 9: (-82, 1.16), 3: (-64, 1.12), 6: (-46, 1.14), 5: (-13, 1.10), 8: (40, 1.16), 4: (59, .90), 2: (76, 1.16), 10: (97, .98)}
 WIDE = {4: .47, 3: .47, 10: .44, 8: .40, 7: .40, 6: .36}  # half the width of the seat, .33 for the others
 BIG = {8: 2.4, 7: 2.0, 6: 2.2}                            # enlargements behind the true piece
 
@@ -35,12 +35,14 @@ SPOTS = {n: spot(n) for n in (1, *BAYS)}
 rng = np.random.default_rng(41)
 N = 17
 w = rng.uniform(.62, 1.45, N)
-w[[3, 9, 13]] = 1.75, .55, 1.65
+w[[3, 9, 13, 16]] = 1.75, .55, 1.65, 2.9               # the last is the wide calm field behind the Nataraja
 K = np.r_[0, np.cumsum(w)] / w.sum() * 2 - 1              # where the folds meet, -1 to 1 along the cloth
 LEAN = rng.uniform(.33, .67, N)                           # where the ridge lies in its fold
 TALL = rng.uniform(.72, 1.18, N)
+TALL[16] = .16
 TURN = rng.uniform(0, 6.28, (N, 3))
 RUB = {2, 6, 11, 14}                                      # only on these the ridge is rubbed bright
+VERD = {0, 3, 5, 8, 10, 13, 15}                           # in the hollows of these stands the green
 
 
 def edge(x):

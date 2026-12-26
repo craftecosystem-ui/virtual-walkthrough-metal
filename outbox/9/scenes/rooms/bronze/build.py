@@ -5,10 +5,10 @@ import sys
 import numpy as np
 from scipy.interpolate import RegularGridInterpolator
 
-from base import BASE, BAYS, BIG, BUDDHA, C, END, F, H, K, N, O, QUIET, RUB, SPOTS, TALL, UP, WIDE, bearing, crest, edge, face, ground, q
+from base import BASE, BAYS, BIG, BUDDHA, C, END, F, H, K, N, O, QUIET, RUB, SPOTS, TALL, UP, VERD, WIDE, bearing, crest, edge, face, ground, q
 from form import BELLS, WORKS
 from parts import TAU, ball, bead, curve, faces, rail, soft, top, tube, turned, unit, works
-from skins import paint
+from skins import DRIP, GREEN_WIDE, LONG, paint
 from solid import Parts, normals
 from unroll import unroll
 
@@ -48,6 +48,9 @@ ACROSS = np.r_[0, .025, .06, .10, np.linspace(.145, .855, 21), .90, .94, .975, 1
 DOWN = np.r_[np.linspace(0, .9, 37), .93, .96, .985, 1]
 
 
+LAID = {}
+
+
 def cloth():
     """Seventeen folds, no one like the next. Each is laid from hollow to hollow, so that the hollows stay sharp."""
     p, t = ACROSS, DOWN
@@ -62,7 +65,13 @@ def cloth():
         T = unroll(P, T)
         if i in RUB:                                      # and stays there
             T[..., 0] += 1.6 - np.array([np.interp(r, p, w) for r, w in zip(crest(i, t), T[..., 0])])[:, None]
-        q.add("cloth", "clothr" if i in RUB else f"cloth{i * 3 % 5 % 2}", P, inward(P), T, faces(*P.shape[:2]), L=np.stack([p[None] * m * 9.5 + 0 * s[:, None], (s[-1] - s)[:, None] + 0 * p[None]], -1))
+        if i in VERD:                                     # the green of the skin lies in the hollow, on a broad fold in both
+            T[..., 0] -= T[:, :1, 0]
+            broad = T[:, -1:, 0]
+            g = np.clip((broad - 2.6) / .7, 0, 1)
+            T[..., 0] *= 1 + (np.clip(GREEN_WIDE / broad, .8, 1.25) - 1) * g * g * (3 - 2 * g)
+        LAID[i] = T
+        q.add("cloth", "clothr" if i in RUB else "clothv" if i in VERD else f"cloth{i * 3 % 5 % 2}", P, inward(P), T, faces(*P.shape[:2]), L=np.stack([p[None] * m * 9.5 + 0 * s[:, None], (s[-1] - s)[:, None] + 0 * p[None]], -1))
         u, v = np.linspace(0, 1, 5), np.linspace(0, 1, 9)    # its back, for those who look in from the neighbours
         B = face(i, u[None], v[:, None])
         q.add("back", "wall", B, -inward(B), np.stack([B[..., 0] + B[..., 2], B[..., 1]], -1), faces(*B.shape[:2]), only="far")
@@ -109,7 +118,7 @@ def flash(i, p, t, high):
     """What is left of the thin fin where two pieces of the mould met: broad at its foot, filed down, never like a cord."""
     A, n = on(i, p, t, np.zeros(len(p)))
     way = unit(np.cross(n, unit(np.gradient(A, axis=0))))
-    G = np.stack([A + way * (w * high[:, None] * 2.2) + n * (l * high[:, None]) for w, l in ((-1.2, -.5), (-.5, .55), (-.12, 1), (.12, 1), (.5, .55), (1.2, -.5))])
+    G = np.stack([A + way * (w * high[:, None] * 2.2) + n * (l * high[:, None]) for w, l in ((-1.2, -1.0), (-.5, .55), (-.12, 1), (.12, 1), (.5, .55), (1.2, -1.0))])
     G[:, [0, -1]] -= n[[0, -1]] * high[[0, -1], None] * 1.2
     N_ = normals(G)
     N_ = N_ * np.where(np.einsum("ijk,jk->ij", N_, n) < 0, -1.0, 1.0)[..., None]
@@ -121,8 +130,18 @@ def joined():
     p = np.linspace(.03, .97, 33)
     for i in range(N):
         cuts = np.cumsum(np.r_[dice.uniform(.10, .24), dice.uniform(.21, .34, 4)])
-        for v in cuts[cuts < .93]:
-            t = v + .012 * np.sin(p * 9 + i) + .016 * (p - .5)
+        if i == N - 1:                                    # nothing on the field behind the Nataraja
+            continue
+        ways = [v + .012 * np.sin(p * 9 + i) + .016 * (p - .5) for v in cuts[cuts < .93]]
+        if i in VERD:                                     # where the skin lets green run down, there lies a joint
+            V_ = np.stack([np.interp(p, ACROSS, row) for row in LAID[i][..., 1]])
+            if V_[0].mean() > V_[-1].mean():
+                ways = []
+                for k in range(-2, 9):
+                    at = DRIP + LONG * k
+                    if (at < V_[1]).all() and (at > V_[-3]).all():
+                        ways.append(np.array([np.interp(-at, -c, DOWN) for c in V_.T]))
+        for t in ways:
             flash(i, p, t, .0075 * (.45 + .75 * np.interp(np.arange(33), np.arange(0, 34, 3), dice.random(12))))
         if i % 3 == 1:
             v = np.linspace(cuts[0] + .01, cuts[2] - .01, 28)
@@ -135,7 +154,7 @@ def joined():
             g = np.array([-1.10, -1, -.94, 0, .94, 1, 1.10])
             X, Y = np.meshgrid(p0 + g * wide / L, t0 + g * high / S)
             G = np.maximum(np.abs(g)[None], np.abs(g)[:, None])
-            P, n = on(i, X, Y, np.interp(G, [0, .94, 1, 1.10], [.0055, .0050, -.001, -.004]))
+            P, n = on(i, X, Y, np.interp(G, [0, .94, 1, 1.10], [.0085, .0080, .001, -.010]))
             q.add("patches", "patch", P, unit(normals(P) * np.sign(np.einsum("...i,...i->...", normals(P), n))[..., None]), unroll(P, np.stack([g[None] * wide + 0 * g[:, None] + i, g[:, None] * high + 0 * g[None] + i], -1)), faces(7, 7))
 
 
@@ -149,64 +168,40 @@ def runners():
         turned(q, "runners", "edge", [(0, .004), (r * .80, .003), (r * .95, -.004)], c[-1], 12)
 
 
+def riser(s, side, out, y0, y1, half, deep, seed, name="bays"):
+    """A riser cut from a casting: rough sides as the mould left them, a little wider below, and a clean sawn top."""
+    f = np.linspace(-math.pi, math.pi, 73)
+    c, d = np.sin(f), -np.cos(f)
+    k = (np.abs(c) ** 4.5 + np.abs(d) ** 4.5) ** (-1 / 4.5)
+    rnd = np.random.default_rng(seed)
+    turn_ = rnd.uniform(0, 6.28, 6)
+    tall = y1 - y0
+    v = np.r_[0, .012 / tall, np.linspace(.07, .93, 8), 1 - .022 / tall, 1 - .010 / tall, 1 - .003 / tall, 1]
+    inset = np.r_[-.004, .0, np.zeros(8), 0, .0015, .0075, .012]
+    P = []
+    for j, (h, i_) in enumerate(zip(v, inset)):
+        rough = .006 * np.sin(2 * f + turn_[0] + 3 * h) + .004 * np.sin(5 * f + turn_[1] - 5 * h) + .005 * math.sin(9 * h + turn_[2])
+        g = k * (1 + .10 * (1 - h) ** 1.4) + (rough * (j < 11) - i_) / half
+        P.append(s + (c * g * half)[:, None] * side + (d * g * deep)[:, None] * out + UP * (y0 + tall * h))
+    P = np.array(P)
+    n = normals(P)
+    n[:, 0] = n[:, -1] = unit(n[:, 0] + n[:, -1])
+    w = P - (s + UP * (y0 + tall * .5))
+    n = n * np.where(np.einsum("ijk,ijk->ij", n, w) < 0, -1.0, 1.0)[..., None]
+    l = np.concatenate([np.zeros((len(P), 1)), np.cumsum(np.linalg.norm(np.diff(P, axis=1), axis=2), axis=1)], 1)
+    q.add(name, "riser", P, n, np.stack([l.mean(0)[None] + 0 * l, (P[..., 1] - y0) + seed * .37], -1), faces(*P.shape[:2]))
+    e = np.array([0, .5, 1.0])[:, None, None] * (P[-1] - s - UP * y1)[None]
+    D = s + UP * y1 + e
+    q.add(name, "sawn", D, np.broadcast_to(UP, D.shape), np.stack([e @ side + seed * .31, e @ out + seed * .17], -1), faces(*D.shape[:2]))
+
+
 def bay(n):
-    """The cloth is drawn forward over a block. The block is not seen; the work stands on the cloth."""
+    """Each small work stands on a riser of the great casting, sawn off clean; quieter than the cloth behind it."""
     a, h = math.radians(BAYS[n][0]), BAYS[n][1]
-    R = WIDE.get(n, .33)
-    s = SPOTS[n]
+    R, s = WIDE.get(n, .33), SPOTS[n]
     out = unit(H.at(a, 1.0) - H.at(a, 0.0))
     side = np.cross(UP, out)
-    rnd = np.random.default_rng(300 + n)
-    m = 96 if n == 10 else 80
-    f = np.linspace(-math.pi, math.pi, m + 1)            # 0 towards the middle, pi to the cloth
-    A = np.abs(f)
-    f1, f2 = 1.75, 2.35
-    deep = 1.62                                          # to behind the folds
-    spread = .30 + (.26 if n == 10 else .05)
-    # where the drawn cloth ends: on the floor in front, along the floor to the foot of the folds, and up them
-    fr = R + .15 + .05 * np.sin(2 * f + n)
-    ex, ez, ey = fr * np.sin(f), -fr * np.cos(f), np.full(m + 1, .012)
-    b = np.clip((A - f1) / (f2 - f1), 0, 1)
-    x1, z1 = fr * math.sin(f1), -fr * math.cos(f1)
-    side_ = A > f1
-    ex = np.where(side_, np.sign(f) * (x1 + (R + spread - x1) * b), ex)
-    ez = np.where(side_, z1 + (deep - z1) * b, ez)
-    c = np.clip((A - f2) / (math.pi - f2), 0, 1)
-    up = h + (1.55 if n == 10 else 1.15)
-    ex = np.where(A > f2, np.sign(f) * (R + spread) * np.cos(c * math.pi / 2) ** .8, ex)
-    ez = np.where(A > f2, deep + .10 * c, ez)
-    ey = np.where(A > f2, .012 + up * np.sin(c * math.pi / 2), ey)
-    rx, rz = R * np.sin(f), -R * np.cos(f)
-    t = np.array([0, .04, .09, .16, .25, .36, .48, .60, .72, .84, .93, 1.0])
-    back = np.clip((A - f1) / (f2 - f1), 0, 1) ** 1.5
-    pleat = sum(k * np.sin(j * f + rnd.uniform(0, 6)) for j, k in ((3, 1.0), (5, .9), (8, .45)))
-    pleat = np.sign(pleat) * np.abs(pleat) ** .75
-    P = []
-    for v in t:
-        g = np.minimum(1, (v / .30)) ** .62 * .55 + .45 * v  # over the edge first, then down
-        g = g * (1 - back) + v ** 1.0 * back
-        d = v ** 1.55 * (1 - back) + back * v ** (1.0 + 1.5 * c)
-        x, z, y = rx + (ex - rx) * g, rz + (ez - rz) * g, h + (ey - h) * d
-        w_ = np.minimum(1, v * 2.2) * (.040 + .050 * v) * (1 - .35 * back) * pleat
-        x, z = x + w_ * np.sin(f) * (1 - .5 * back), z - w_ * np.cos(f) * (1 - back)
-        y = y + w_ * back * .8 * (1 - v)
-        P.append(s + x[:, None] * side + z[:, None] * out + np.maximum(y, .010)[:, None] * UP)
-    P = np.array(P)
-    nn = normals(P)
-    nn[:, 0] = nn[:, -1] = unit(nn[:, 0] + nn[:, -1])
-    want = np.stack([np.sin(f)[:, None] * side - np.cos(f)[:, None] * out * np.where(A < f2, 1, 1)[:, None] + .8 * UP]) * 1.0
-    want = np.where((A > f2)[None, :, None], (-out + UP)[None, None], want)
-    nn = nn * np.where(np.einsum("ijk,ijk->ij", nn, np.broadcast_to(want, nn.shape)) < 0, -1.0, 1.0)[..., None]
-    nn[0] = UP
-    d = np.concatenate([np.zeros((1, m + 1)), np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=2), axis=0)])
-    l = np.concatenate([np.zeros((len(P), 1)), np.cumsum(np.linalg.norm(np.diff(P, axis=1), axis=2), axis=1)], 1)
-    q.add("bays", "drawn", P[2:], nn[2:], unroll(P[2:], np.stack([l - l[:, m // 2][:, None], -d], -1)[2:]), faces(len(P) - 2, m + 1))
-    k = np.array([0, .5])[:, None]                       # the seat goes over its own edge: no joint on the flat
-    D = np.concatenate([s + (k * rx)[..., None] * side + (k * rz)[..., None] * out + UP * h, P[:3]])
-    e = D - s
-    q.add("bays", "drawn", D, np.concatenate([np.broadcast_to(UP, (2, m + 1, 3)), nn[:3]]), np.stack([e @ side + 3, e @ out + 3], -1), faces(*D.shape[:2]))
-    low = P[-1][A <= f2]
-    tube(q, "hem", "hem", low, .013, 6, up=UP)
+    riser(s, side, out, 0, h, R, min(R, .34), 300 + n)
     return s, h, side, out
 
 
@@ -238,7 +233,13 @@ def bays():
         aim = at + UP * (h + size[1] * .55)
         wide = 2 * math.degrees(math.atan(.62 * math.hypot(size[0], size[1]) / 3.6)) + 1.6
         e = -1 if BAYS[n][0] > 0 or n == 5 else 1    # no lamp hangs before or over the Buddha
-        k = {10: 1.15, 4: .9, 9: 1.35, 3: .95, 6: 1.5}.get(n, 1.05)
+        k = {10: 4.6, 4: 3.1, 9: 4.6, 3: 3.0, 6: 3.4}.get(n, 3.2)   # by the median of each work's colour: Nataraja .03, mule's head .04, shengding .10; the others until their files are here
+        if n == 10:                                       # his own light, from low on the left: his shadow stands large on the calm field
+            p = at - out * 1.05 + side * 1.15 + UP * .42
+            turned(q, "holders", "iron", soft([(.085, -.42), (.085, -.40), (.060, -.38), (.052, -.06), (.066, -.03), (.066, .0), (.050, .004)], .004), p, 24)
+            H.light("work", "SPOT", p + UP * .05, 420, NEAR_WHITE, size=.022, to=aim + UP * .10, wide=46, blend=.9)
+            lamp(at - out * 2.2 - side * 1.5 + UP * (h + 2.4), aim, k, wide)
+            continue
         lamp(at - out * 2.35 + side * e * 1.35 + UP * (h + 2.7), aim, k, wide)
         if n in BIG:                                      # the other lamp also reaches the enlargement behind
             lamp(at - out * 1.35 - side * e * 1.75 + UP * (h + 2.1), s + out * .06 + UP * (h + size[1] * 1.5), k * .34, 15, (.80, .90, 1.0))
@@ -248,8 +249,7 @@ def bays():
             big = BIG[n]
             b = s + out * .20 + side * .02
             y = h + size[1] * 1.12
-            turned(q, "holders", "base", soft([(.105 * big / 2 + .03, h - .01), (.095 * big / 2 + .02, h + .02), (.09 * big / 2 + .02, y - .012), (.10 * big / 2 + .03, y)], .005), b, 28)
-            top(q, "holders", "base", .10 * big / 2 + .027, y, b, n=28)
+            riser(b, side, out, h - .02, y, max(size[0] * big * .42, .10), .10, 500 + n)
             larges.append(dict(spot=n, x=float(b[0]), y=y, z=float(b[2]), turn=away, scale=big, large=True))
             if n == 6:
                 cradle(b, y, size * big, side, out)
@@ -280,19 +280,19 @@ def buddha():
     turned(q, "base", "base", soft([(.335, 0), (.335, .030), (.300, .048), (.262, .085), (.246, .20), (.240, BASE - .17), (.252, BASE - .085), (.292, BASE - .045), (.300, BASE - .030), (.300, BASE - .006), (.294, BASE)], .008), s, 72)
     top(q, "base", "base", .2945, BASE, s, n=72)
     c = np.array([[s[0] + QUIET * math.sin(a), s[2] - QUIET * math.cos(a)] for a in np.linspace(0, TAU, 145)])
-    H.strip("inlay", "line", c, .030, .0)
+    H.strip("ring", "band", c, .34, .0, lift=.006)
+    for w in (-.125, .125):                              # two fine grooves left dark
+        H.strip("inlay", "ring", s[[0, 2]] + (c - s[[0, 2]]) * (1 + w / QUIET), .012, .0, lift=.0085)
     head = s + UP * (BASE + 1.10)
     mid = s + UP * (BASE + .74)
     ins = unit(H.at(math.pi, 1.0) - H.at(0, 0.0))
     side = np.cross(UP, ins)
-    lamp(s + ins * 3.0 + side * 1.5 + UP * 5.1, mid, 2.3, 19, (1, .98, .95), size=.09)
-    lamp(s + ins * 2.2 - side * 2.9 + UP * 4.2, mid, .85, 19, (1, .84, .64), size=.05)
-    lamp(s - ins * 1.9 + side * 1.3 + UP * 5.9, head, .55, 9, (.92, .96, 1.0), size=.03)    # steep: it ends at the foot of the base, not before it
+    lamp(s + ins * 3.0 + side * 1.5 + UP * 5.1, mid, 6.4, 19, (1, .98, .95), size=.09)
+    lamp(s + ins * 2.2 - side * 2.9 + UP * 4.2, mid, 2.3, 19, (1, .84, .64), size=.05)
+    lamp(s - ins * 1.9 + side * 1.3 + UP * 5.9, head, 1.3, 9, (.92, .96, 1.0), size=.03)    # steep: it ends at the foot of the base, not before it
     # one soft pool on the cloth, behind head and shoulders seen from both doors
     for g in (-.26, .26):                                 # two lamps, one pool; it ends at the edge of the cloth
         H.light("pool", "SPOT", H.at(g, 3.5, 4.7), 1100, (1, .86, .68), size=.30, to=H.at(1.2 * g, float(ground(1.2 * g, 1.6)), 1.6), wide=70, blend=1.0)
-    g = math.radians(BAYS[10][0])                         # a faint one behind the Nataraja
-    H.light("pool", "SPOT", H.at(g - .12, 5.0, 4.8), 420, (1, .84, .66), size=.25, to=H.at(g - .04, float(ground(g, 2.0)), 2.0), wide=64, blend=1.0)
 
 
 def rake():
@@ -305,9 +305,13 @@ def rake():
 
 def sheen():
     """Broad and faint: something for the metal to mirror, so that every fold is seen as a form."""
-    for g, k in ((180, 380), (125, 250), (-125, 250)):
+    for g, k in ((180, 200), (-125, 200)):
         a = math.radians(g)
         H.light("sheen", "AREA", H.at(a, 5.2, 9.0), k, (1, .88, .72), size=(6.0, 2.2), to=H.at(a + math.pi, 3.5, 1.5), spread=150)
+    # daylight, grey and cool, through the open band beside one door
+    for g, k in ((138, 620), (112, 260)):
+        a = math.radians(g)
+        H.light("day", "AREA", H.at(a, float(F.factor(a)) * 9.2, 1.75), k, (.56, .74, 1.0), size=(3.6, 1.3), to=H.at(math.radians(-10), 5.5, 2.6), spread=120)
     H.light("vault", "AREA", H.at(0, 0, 5.6), 210, (1, .84, .66), size=(5.0, 5.0), to=H.at(0, .01, 12.0), spread=170)
 
 
@@ -318,7 +322,7 @@ def floors():
         p, s = H.at(a, 9.2)[[0, 2]], SPOTS[1][[0, 2]]
         d = (s - p) / np.linalg.norm(s - p)
         k = np.linspace(0, 1, 9)[:, None]
-        H.strip("inlay", "line", p + (s - d * QUIET - p) * k, .036, 0.0)
+        H.strip("inlay", "line", p + (s - d * (QUIET + .16) - p) * k, .060, 0.0, lift=.006)
     r = Parts()
     rail(r, F, O, F.floor_r - .16, "fence", "ring", "ring", 1.45, posts_n=10)
     for key, pieces in r.p.items():
@@ -355,18 +359,18 @@ if __name__ == "__main__":
     for w in shown:
         w.update(look(w["spot"]))
     shown += [{**next(w for w in shown if w["spot"] == b["spot"]), **b} for b in larges]
-    near = [("cloth", .0025), ("hollows", .003), ("edge", .0025), ("hem", .003), ("seams", .0012), ("patches", .0008), ("runners", .002), ("bays", .003), ("base", .0008), ("holders", .0006), ("wires", .002), ("lamps", .002), ("inlay", .001), ("rail", .010), ("wall", .012), ("cap", .012), ("joints", .008), ("vent", .004), ("lid", .002), ("lip", .004), ("floor", .002), ("outer", .02)]
-    far = [("cloth", .05), ("hollows", .03), ("back", .06), ("edge", .03), ("hem", .04), ("bays", .03), ("base", .01), ("runners", .02), ("rail", .012), ("wall", .05), ("cap", .05), ("joints", .04), ("vent", .02), ("lid", .01), ("lip", .012), ("inlay", .01), ("outer", .03)]
-    middle = [("cloth", .012), ("hollows", .012), ("edge", .010), ("hem", .012), ("seams", .010), ("patches", .003), ("runners", .006), ("bays", .010), ("base", .003), ("holders", .003), ("wires", .004), ("lamps", .006), ("inlay", .003), ("rail", .010), ("wall", .02), ("cap", .02), ("joints", .015), ("vent", .01), ("lid", .004), ("lip", .008), ("floor", .002), ("outer", .02)]
-    dense = [("bays", 60), ("cloth", 34), ("hollows", 24), ("base", 60), ("floor", 34), ("inlay", 24), ("edge", 30), ("hem", 24), ("patches", 30), ("seams", 24), ("holders", 60), ("runners", 24), ("wall", 12), ("cap", 9), ("joints", 12), ("rail-panel", 14), ("rail", 14), ("lip", 12), ("back", 2), ("outer", 5), ("wires", 4), ("lamps", 20)]
+    near = [("cloth", .0025), ("hollows", .003), ("edge", .0025), ("hem", .003), ("seams", .0012), ("patches", .0008), ("runners", .002), ("bays", .003), ("base", .0008), ("holders", .0006), ("ring", .001), ("wires", .002), ("lamps", .002), ("inlay", .001), ("rail", .010), ("wall", .012), ("cap", .012), ("joints", .008), ("vent", .004), ("lid", .002), ("lip", .004), ("floor", .002), ("outer", .02)]
+    far = [("cloth", .05), ("hollows", .03), ("back", .06), ("edge", .03), ("hem", .04), ("bays", .03), ("base", .01), ("runners", .02), ("rail", .012), ("wall", .05), ("cap", .05), ("joints", .04), ("vent", .02), ("lid", .01), ("lip", .012), ("inlay", .01), ("ring", .01), ("outer", .03)]
+    middle = [("cloth", .012), ("hollows", .012), ("edge", .010), ("hem", .012), ("seams", .010), ("patches", .003), ("runners", .006), ("bays", .010), ("base", .003), ("holders", .003), ("wires", .004), ("lamps", .006), ("inlay", .003), ("ring", .003), ("rail", .010), ("wall", .02), ("cap", .02), ("joints", .015), ("vent", .01), ("lid", .004), ("lip", .008), ("floor", .002), ("outer", .02)]
+    dense = [("bays", 60), ("cloth", 34), ("hollows", 24), ("base", 60), ("floor", 34), ("inlay", 24), ("ring", 40), ("edge", 30), ("hem", 24), ("patches", 30), ("seams", 24), ("holders", 60), ("runners", 24), ("wall", 12), ("cap", 9), ("joints", 12), ("rail-panel", 14), ("rail", 14), ("lip", 12), ("back", 2), ("outer", 5), ("wires", 4), ("lamps", 20)]
     ring_ = [[round(float(v), 3) for v in SPOTS[1][[0, 2]] + .36 * np.array([math.sin(k * TAU / 20), -math.cos(k * TAU / 20)])] for k in range(20)]
     seats = []
-    for n in BAYS:                                        # the block and the cloth drawn from it to the folds
+    for n in BAYS:                                        # the riser, and the slit behind it
         out = unit(SPOTS[n] - np.array(C))[[0, 2]]
         side = np.array([-out[1], out[0]])
         r = WIDE.get(n, .33) + .12
         round_ = [side * r * math.sin(k * math.pi / 8) - out * r * math.cos(k * math.pi / 8) for k in range(-4, 5)]
-        seats.append(dict(what=f"the cloth drawn over the seat of bronze-{n}", floor=0, high=round(tops[n], 2), poly=[[round(float(v), 3) for v in SPOTS[n][[0, 2]] + p] for p in [*round_, side * r + out * .95, -side * r + out * .95]]))
+        seats.append(dict(what=f"the riser under bronze-{n}", floor=0, high=round(tops[n], 2), poly=[[round(float(v), 3) for v in SPOTS[n][[0, 2]] + p] for p in [*round_, side * r + out * .95, -side * r + out * .95]]))
     g = np.linspace(-END, END, 80)
     foot = np.concatenate([face(i, np.linspace(0, 1, 40), np.ones(40)) for i in range(N)])
     fr = np.hypot(foot[:, 0] - C[0], foot[:, 2] - C[2])
