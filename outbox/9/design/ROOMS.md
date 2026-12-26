@@ -13,7 +13,7 @@ rooms/<room>/room.json    what belongs together
 
 **light.npy.** 16-bit floats, height × width × 3, linear, lowest row first. It holds what a white, matt surface would show in that place: baked in Cycles, diffuse, direct and bounced, without colour. Metal has no diffuse light of its own, so the baked surface is white and matt for the first hit only, and itself for all later bounces (Mix Shader: the skin and a white Diffuse, factor "Is Camera Ray"). With stands, without works. 2,048 × 2,048 for a bell or the gate, 4,096 × 4,096 for the Round, the ring of lamps, the crown.
 
-**cap-1.npy.** 16-bit floats, 2,048 × 1,024 × 3 (4,096 × 2,048 where polished metal is near), a panorama whose middle looks north, lowest row first. At eye height or a little higher, at least 1.5 m from any wall. Flames lit and visible, works hidden.
+**cap-1.npy.** 16-bit floats, 2,048 × 1,024 × 3 (4,096 × 2,048 where polished metal is near), a panorama whose middle looks north, lowest row first. At eye height or a little higher, at least 1.5 m from any wall. Flames lit and visible, works hidden. Under another sky the panoramas alone are drawn again by the workflow `metal panoramas`, see `scenes/rooms/tools/README.md`.
 
 **room.json.**
 

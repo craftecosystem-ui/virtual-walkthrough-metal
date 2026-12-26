@@ -15,6 +15,7 @@
 | `docs/` | this documentation |
 | `.github/workflows/metal-room.yml` | builds, bakes, checks and draws a room |
 | `.github/workflows/metal-skins.yml` | keeps the pictures of a room's skins beside its bake |
+| `.github/workflows/metal-panoramas.yml` | draws the panoramas of a kept bake again under another sky |
 | `.github/workflows/readme-check.yml` | checks README, `docs/` and their pictures |
 | `outbox/9/design/` | the plan as data, its tests and drawings, the list of works, the design papers ([index](../outbox/9/design/README.md)) |
 | `outbox/9/scenes/rooms/` | one folder for each room, and the shared `tools/` |
