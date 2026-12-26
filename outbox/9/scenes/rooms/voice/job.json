@@ -68,6 +68,21 @@
    ],
    "fov": 46,
    "judge": "middle"
+  },
+  {
+   "name": "voice-waiting",
+   "eye": [
+    -17.589,
+    31.42,
+    -8.76
+   ],
+   "at": [
+    -20.83,
+    31.3,
+    -7.516
+   ],
+   "fov": 76,
+   "judge": "middle"
   }
  ],
  "judge": true

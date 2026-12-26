@@ -289,6 +289,9 @@ SOCKET = {("east", 13): (.0135, .010), ("west", 1): (.083, .0262)}  # a ring rou
 # Works that hang by a loop of their own: upper edge of its hole, half its thickness, z and x of its middle, in metres from the work's foot and middle, after its turn.
 LOOP = {("east", 12): (.618, .012, 0, 0), ("east", 6): (.4775, .027, .006, 0), ("east", 16): (.540, .017, .0115, .009)}
 # Figures that make music: they stand upright on a base of their own under the arch of a horn, never in a mouth.
+# Promised, their files still to come (width, height, depth, estimated but for the key): their dish or base is built and stays unlit; the engine gives them a light of their own.
+READY = {("west", 5): (.34, .14, .12), ("west", 6): (.25, .25, .20), ("west", 7): (.171, .076, .051), ("west", 8): (.30, .40, .15), ("west", 22): (.22, .30, .20)}
+STANDING = {7, 8, 22}  # of these the ones on a base under their horn
 FIGURES = {("east", 2), ("east", 13), ("east", 20), ("east", 22)}
 WIDE = {**FLAT, "k": .46}
 # bearing, wall, turned (degrees), mirrored, horns: kind, place of the mouth, bell, number of the stand. A mouth whose stand has no work stays dark and only sings. West 4, 12 and 16 went to the House; 20 has no work and is not built.
@@ -380,6 +383,15 @@ def set_in(R, G, plan, side, i):
         R.stands[f"voice-{side}-{no}"] = {"top": round(float(h["mouth"][1]) - Y, 3)}
         R.spots[f"voice-{side}-{no}"] = (i + 1, h["mouth"] - h["ax"] * [1, 0, 1] * .1, h["k"])
         if no not in WORKS[side]:
+            if (side, no) in READY:
+                w, t, d = READY[side, no]
+                if no in STANDING:
+                    p, _, y = base(R, G, h, w, t, d)
+                    top = p + [0, y, 0]
+                else:
+                    top = H.reed(G, h, low=.17, dish=max(.10, w * .60), reach=.02)
+                R.stands[f"voice-{side}-{no}"] = {"top": round(float(top[1]) - Y, 3)}
+                R.spots[f"voice-{side}-{no}"] = (i + 1, top + [0, t * .5, 0], h["k"])
             continue
         _, wide, high, _, times = WORKS[side][no]
         if kind is H.bearer and (side, no) in FIGURES:
@@ -437,20 +449,29 @@ def spots(R, G, q, wide, value, brown=False):
         beam(R, q + at, q, power * k * value * (25 / 40) ** 2 * 2.6, AMBER if brown else colour, (.05, .05), a)
 
 
-def based(R, G, h, side, no, eye=1.50):
-    """A quiet round base under the highest point of the bend; the middle of the figure comes to the height of the eyes, but the base is never lower than a table.
-    A small one stands in true size before its enlargement."""
-    _, wide, high, deep, times = WORKS[side][no]
+def bands(R, p, r, y):
+    for v in (.082, y - .060):
+        R.turned("v-brass", half(r + .004, .008, 3), p + [0, v, 0], 28, dens=.4)
+
+
+def base(R, G, h, w, t, d, more=0, eye=1.50):
+    """A quiet round base under the highest point of the bend; the middle of the figure comes to the height of the eyes, but the base is never lower than a table."""
     L = G.at(h["line"])
     top = L[int(np.argmax(L[:, 1]))]
-    w, t, d = wide * times, high * times, deep * times
-    r = max(.17, math.hypot(w, d) / 2 + .045) + (.05 if times > 1 else 0)
+    r = max(.17, math.hypot(w, d) / 2 + .045) + more
     y = float(np.clip(eye - t * .5, .72, 1.18))
     p = np.array([top[0], Y, top[2]])
-    R.turned("v-bronze", soften([(r + .06, -.01), (r + .06, .05, .015), (r + .01, .075, .01), (r - .02, .11, .03), (r - .02, y - .10, .03), (r + .005, y - .05, .012), (r + .005, y - .004, .006), (r - .012, y)], .02, 2), p, 32, dens=1.2)
-    for v in (.082, y - .060):
-        R.turned("v-brass", half(r + .004, .008, 3), p + [0, v, 0], 32, dens=.4)
-    R.turned("v-felt", [(r - .012, y), (1e-9, y + .001)], p, 32, dens=H.FELT)
+    R.turned("v-bronze", soften([(r + .06, -.01), (r + .06, .05, .015), (r + .01, .075, .01), (r - .02, .11, .03), (r - .02, y - .10, .03), (r + .005, y - .05, .012), (r + .005, y - .004, .006), (r - .012, y)], .02, 2), p, 28, dens=1.2)
+    bands(R, p, r, y)
+    R.turned("v-felt", [(r - .012, y), (1e-9, y + .001)], p, 28, dens=H.FELT)
+    return p, r, y
+
+
+def based(R, G, h, side, no):
+    """A small one stands in true size before its enlargement."""
+    _, wide, high, deep, times = WORKS[side][no]
+    t, w = high * times, wide * times
+    p, r, y = base(R, G, h, w, t, deep * times, .05 if times > 1 else 0)
     back = r * .30 if times > 1 else 0
     put(R, side, no, p + [0, y + .002, 0] - G.n * back, G.n, times)
     if times > 1:
@@ -646,6 +667,7 @@ SHOTS = {
     "sepia": (*(p * [-1, 1, 1] for p in before("west", 0, 1.45, 1.62, 1.8, (1.2, 1.86))), 46),
     "frigate": (*(p * [-1, 1, 1] for p in before("west", 1, 0.15, 1.6, 1.6, (0, 1.38))), 46),
     "cross": (*(p * [-1, 1, 1] for p in before("west", 3, 1.2, 1.62, 1.7, (1.04, 1.42))), 46),
+    "waiting": (*(p * [-1, 1, 1] for p in before("west", 1, -.9, 1.62, 3.4, (-.2, 1.5))), 76),
     "caesar": (*(p * [-1, 1, 1] for p in before("west", 4, -1.3, 1.62, 1.9, (-1.16, 1.45))), 50),
     "west-middle": (pt(20.0, 81, Y + 1.62) * [-1, 1, 1], pt(14.5, 96, Y + 2.1) * [-1, 1, 1], 84),
     "whistle": (*(p * [-1, 1, 1] for p in before("west", 0, .15, 1.60, 1.7, (.02, 1.47))), 52),
@@ -764,7 +786,7 @@ def export():
     HELD.clear()
     R = room()
     shades = [{"at": r3(l["at"]), "radius": round(l["size"] / .27, 3)} for l in R.lamps if l["kind"] == "lamp"]  # globes under a shade, for whoever packs the panoramas
-    R.export(skins.table("voice"), more=wave, near=("v-horn", "v-tube", "v-draw", "v-deep", "v-cone", "v-garland", "v-brass", "v-bronze", "v-gold", "v-line", "v-boss", "v-bell", "v-pale"), far=("stay", "lamp", "ferrule", "set_in", "put", "lobes"), few={"v-leaf": leaf_afar}, covers=["voice-hall-north", "voice-hall-south", "voice-east", "voice-west"], captures=CAPTURES, shades=shades, blocked=blocked(), parts={f"{s}-{i + 1}": [lo, hi] for s in ("east", "west") for i, (lo, hi) in enumerate(zip((A0, *CUT), (*CUT, A1)))}, hull=HULL,
+    R.export(skins.table("voice"), more=wave, near=("v-horn", "v-tube", "v-draw", "v-deep", "v-cone", "v-garland", "v-brass", "v-bronze", "v-gold", "v-line", "v-boss", "v-bell", "v-pale"), far=("stay", "lamp", "ferrule", "set_in", "put", "lobes", "bands"), few={"v-leaf": leaf_afar}, covers=["voice-hall-north", "voice-hall-south", "voice-east", "voice-west"], captures=CAPTURES, shades=shades, blocked=blocked(), parts={f"{s}-{i + 1}": [lo, hi] for s in ("east", "west") for i, (lo, hi) in enumerate(zip((A0, *CUT), (*CUT, A1)))}, hull=HULL,
                   shots=[dict(name=k, eye=r3(e), at=r3(a), fov=f) for k, (e, a, f) in SHOTS.items()])
 
 

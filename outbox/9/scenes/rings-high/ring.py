@@ -256,6 +256,25 @@ class Room:
         ghosts = [m for m, v in mesh.items() if "glowColour" in table[v[0]]]
         (at / "info.json").write_text(json.dumps(dict(centre=[0, 0], lights=lights, works=works, ghosts=ghosts, tops={k: v["top"] for k, v in self.stands.items()})), encoding="utf-8")
 
+    def places(self):
+        """Every stand with the place, turn and pose of its work and of the enlargement. As the engine reads them: `small` with its height above the floor of the room, `large` with the height of the plan."""
+        plan = json.loads((HERE.parents[1] / "design" / "plan.json").read_text(encoding="utf-8"))["stands"]
+        floor = next(s["floor"] for s in plan if s["level"] == self.me)
+        out = {k: dict(v) for k, v in self.stands.items()}
+        for g in self.guests:
+            if "work" not in g:
+                continue
+            k = g.get("scale", 1)
+            x, y, z = g["at"]
+            w = {"file": g["work"], "at": [round(float(v), 4) for v in (x, y if k > 1 else y - floor, z)], "turn": round(float(g.get("turn", 0)) % 360, 2)}
+            if g.get("pose") is not None:
+                w["pose"] = [[round(float(v), 6) for v in r] for r in g["pose"]]
+            if k > 1:
+                w["scale"] = k
+            out[g["stand"]]["large" if k > 1 else "small"] = w
+        (HERE.parent / "rooms" / self.me / "stands.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8", newline="\n")
+        return out
+
     def export(self, table, size=2048, more=None, near=(), far=None, few=None, **info):
         """near: skins thinned by less than a millimetre. far: pieces that the far model leaves out; None: no far model. few: skin -> what takes the place of a piece of it there."""
         import web as shared
@@ -290,7 +309,7 @@ class Room:
         np.savez(out / "room.npz", names=list(mesh), skins=[v[0] for v in mesh.values()], **{f"{m}/{q}": a.astype(np.int32 if q == "I" else np.float32) for m, v in mesh.items() for q, a in zip("PNTLI", v[1:])})
         used = {v[0] for v in mesh.values()}
         lost = used - set(table)
-        q = {"id": self.me, "skins": {s: table[s] for s in sorted(used & set(table))}, "lamps": [{k: v for k, v in l.items() if k in ("at", "size", "power", "kind")} for l in self.lamps], "stands": self.stands, "moves": {}, **info}
+        q = {"id": self.me, "skins": {s: table[s] for s in sorted(used & set(table))}, "lamps": [{k: v for k, v in l.items() if k in ("at", "size", "power", "kind")} for l in self.lamps], "stands": self.places(), "moves": {}, **info}
         q["beams"] = [{"at": r3(l["at"]), "to": r3(l["to"]), "power": r3([l["power"] * c for c in l["colour"]]), "size": r3(l["size"]), "spread": l["spread"]} for l in self.lamps if l["kind"] == "beam"]
         (PICS(self.me) / "room.json").write_text(json.dumps(q, indent=1), encoding="utf-8")
         if WORK:
