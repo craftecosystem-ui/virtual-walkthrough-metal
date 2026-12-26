@@ -138,6 +138,14 @@ def steps():
     H.light("crown", "SPOT", (C[0], 10.7, C[2]), 45, (.86, .91, 1.0), size=.30, to=(C[0], F.lip + F.high, C[2]), wide=125, blend=1.0)
 
 
+def wash():
+    """Broad soft light on dome and floor, so that blows, rivets and stone can be read at once; no mirror and no panorama shows these sheets."""
+    for i in range(6):
+        a = TAU * (i + .5) / 6
+        H.light("wash", "AREA", H.at(a, 2.6, 6.4), 70, (1, .90, .78), size=(2.0, 2.6), to=H.at(a, 9.0, 9.0), spread=170, dark=True)
+        H.light("wash", "AREA", H.at(a, 5.0, 9.6), 60, (1, .90, .78), size=(2.4, 2.4), to=H.at(a, 6.2, 0), spread=150, dark=True)
+
+
 def bands():
     """Large, dim and as cool as the evening sky: soft light, and the sheen on the round vessels. Dome, wall and floor get panoramas without them: they would show them as flat sheets with straight sides."""
     for n, r, y, w, h, power, way in ((12, 9.9, 3.10, 4.2, 1.3, 2.9, -1), (6, 1.9, 8.30, 1.6, 3.8, 3.8, 1)):
@@ -203,6 +211,7 @@ if __name__ == "__main__":
     path()
     steps()
     bands()
+    wash()
     making()
     placed, larges, blocked = vessels.all_of()
     tops = {n: w["y"] for n, w in placed.items()}
@@ -214,6 +223,8 @@ if __name__ == "__main__":
     for w in shown:
         w.update(placed[w["spot"]])
     shown += [{**next(w for w in shown if w["spot"] == b["spot"]), **b} for b in larges]
+    for l in H.lights:                                    # drawn at exposure 0: the powers above were found at .6
+        l["power"] *= 2 ** .6
     H.finish(shown, dict(tops=tops, blocked=[dict(what="the great vessel on its block", floor=0, high=2.0, poly=[[round(float(v), 3) for v in H.at(k * TAU / 24, 1.47, 0)[[0, 2]]] for k in range(24)]), *blocked]), near, far, dense, skip=("channel", "cups", "wires", "arms", "hammer", "holder", "felt"), export=True, middle=middle)
     # seven places for the panoramas: metal should mirror what lies round it, not the middle of the hall
     r4 = lambda p: [round(float(v), 4) for v in p]

@@ -3,7 +3,7 @@
  "web": true,
  "samples": 40,
  "seconds": 200,
- "exposure": 0.6,
+ "exposure": 0.0,
  "shots": [
   {
    "name": "door",
@@ -66,5 +66,8 @@
    "fov": 50
   }
  ],
- "calm": "h"
+ "calm": "h",
+ "sky": 1.516,
+ "sunPower": 0.758,
+ "flame": 144
 }

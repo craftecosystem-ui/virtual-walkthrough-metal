@@ -243,7 +243,7 @@ def ember(t, n=768, size=1.0):
     hot = gap * smooth(.46, .92, mid) ** 1.5
     h = -np.minimum(d[..., 0], .03) ** 2 * 6
     c = mix(V(.018, .014, .013), V(.17, .155, .145), smooth(.62, .30, mid) * .85)
-    save("copper", "ember", c, .85, 0, Area(n, n, size / n).relief(h.astype(np.float32), True), (size, size), t, glow=(hot, V(3.2, .42, .035)))
+    save("copper", "ember", c, .85, 0, Area(n, n, size / n).relief(h.astype(np.float32), True), (size, size), t, glow=(hot, V(4.85, .637, .053)))
 
 
 def greats(t):
