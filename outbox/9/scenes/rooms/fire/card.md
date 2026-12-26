@@ -50,7 +50,22 @@ Rooms `fire-hall-north`, `fire-east`, `fire-hall-south`, `fire-west`: one file, 
 
 ## The fire engine
 
-The horse-drawn fire engine from Lviv, `57d0d360`: x -2.1, z -18.2 on the floor, turn 90, along the way in from the north door and west of it. With its pump handles it is 3.23 m long, 1.57 m high and 1.37 m deep. It has a lamp of its own. From near it is 1.22 to 1.55 times as bright as its file, linear. Its red paint looks pale and a little pink, its iron grey. In the museum's photographs the red is deeper and the iron nearly black: the scan's own picture is paler, and the tone curve bleaches a red in strong light. A trial with 750 instead of 1,350 watts changed little and made the work duller than its file (0.93 to 1.15 times), so the lamp stays. The lamp's patch on the plates has a visible edge.
+The horse-drawn fire engine from Lviv, `57d0d360`: x -2.1, z -18.2 on the floor, turn 90, along the way in from the north door and west of it. With its pump handles it is 3.23 m long, 1.57 m high and 1.37 m deep. It has a lamp of its own. The scan's own colours were paler than the museum's photographs, the red a little pink and the iron grey. In `fire-10-draw.zip` they are corrected after those photographs: the red paint deeper, the iron darker, one even curve for each, and no marks added. The coupling's ring and the maker's plate are left alone. The shape and the picture of metal and roughness are the same as in `fire-9-draw.zip`. Drawn in its own place it is 1.20 to 1.59 times as bright as its file, linear. The lamp stays at 1,350 watts. Still to be seen: shadows of the day the scan was taken, on the box and the seat; the uneven pump handle; in strong light the wheels still look a little lighter than in the photographs. The lamp's patch on the plates has a visible edge.
+
+## Works in reserve
+
+Found on 26 December 2026 and not built. A work set on the finished floor without its shadow looks pasted on, so each of them waits for a later bake, after the opening, with its shadow and its light.
+
+| Work | Holder, number, licence | Place thought of (x, z) | Still open |
+|---|---|---|---|
+| Wrought-iron dragon from the top of a crane, 15th to 16th century, `a8d0daf8` | Museu del Cau Ferrat, Sitges, MCF 31641; CC BY 4.0 | 2.0, -13.0, on a post of its own | its size is not told; the post must be drawn |
+| Copper cauldron from Tarnów, first half of the 20th century, 25.5 by 43 cm, made in the traditional way of Roma coppersmiths, `521be39e` | District Museum in Tarnów, MT-E/3274; CC0; [record](https://muzea.malopolska.pl/en/objects-list/2339) | 14.0, -10.0, on a low block | the block must be drawn |
+| Iron cooking stove on animal feet, late 19th century, `fe7595f3` | Museu Etnològic del Montseny, MEMGA 2587; CC BY 4.0 | -4.0, 20.0, on the floor | its size is not told |
+| Iberian trivet with its pot, 300 to 200 BCE, trivet 150 by 225 mm, `99a54777` | MAC Ullastret, ULL-00339 and ULL-00338; CC BY 4.0; [record](https://arqueoxarxa.colleccions.cat/objecte/mac-ull-00339/) | 7.0, -10.5 | the record names the find place, Puig de Sant Andreu, not the kind of spot. That hill is [the town; the burial ground lies on another hill, Puig de Serra](https://www.enciclopedia.cat/gran-enciclopedia-catalana/ciutat-iberica-dullastret). So a grave is unlikely, but no page read says so in words: ask the museum before it is built |
+
+## The labels of the eight machines
+
+`machines.labels.en.json` holds an English label for each of the eight machines in the west of the hall. Each says first that the machine is a reconstruction of ours, and after which page it was built, then what it does. None names a holder, a maker or a works. The museum's catalogue has 3D models of real machines of these kinds; ours are not copies of them.
 
 ## Held against what the engine can show
 
