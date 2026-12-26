@@ -1,3 +1,4 @@
+import json
 import math
 import sys
 
@@ -5,7 +6,7 @@ import numpy as np
 
 import greats
 from base import C, CORE, F, H, MOULD, NET, O, PLACE, SPOTS, UP, XYZ, at, frame, q, ray, SINK, back
-from form import WORKS
+from form import BELLS, WORKS
 from parts import TAU, curve, faces, rail, top, tube, turned, works
 from skins import paint
 
@@ -129,6 +130,31 @@ def light():
         H.light("coil", "AREA", H.at(a, 7.2, 2.6), 9, (1, .80, .55), size=(1.6, .20), to=H.at(a, 9.5, 9.0), spread=110)
 
 
+def blocked():
+    """Outlines on the floor where nobody walks."""
+    flat = lambda b, uw: [[round(float(v), 3) for v in at(b, u, w, 0)[[0, 2]]] for u, w in uw]
+    turn = lambda r, a0, a1, n: [(-r * math.sin(a), r * math.cos(a)) for a in np.linspace(a0, a1, n)]
+    d = greats.DOOR + .09
+    return [dict(what="the mould", floor=0, high=2.0, poly=flat(MOULD, turn(1.42, 0, TAU, 25)[:-1])),
+            dict(what="pieces of the mould", floor=0, high=.5, poly=flat(MOULD, [(-.45, 1.40), (-.75, 1.52), (-1.25, 1.52), (-1.78, 1.36), (-1.96, .85), (-1.98, .45), (-1.40, .35)])),
+            dict(what="the horse", floor=0, high=2.0, poly=flat(CORE, [(-1.02, -.86), (1.32, -.86), (1.42, .3), (1.32, .86), (-1.02, .86)])),
+            dict(what="the net", floor=0, high=2.0, poly=flat(NET, turn(1.72, d, TAU - d, 30) + turn(1.44, d, TAU - d, 30)[::-1])),
+            dict(what="the dishes in the net", floor=0, high=2.0, poly=flat(NET, [(-.98, -.52), (-.30, -.42), (.30, -.42), (.98, -.52), (.70, -1.22), (-.70, -1.22)]))]
+
+
+def panoramas():
+    """Metal mirrors what lies round it: five places, and the skins each is meant for."""
+    hall = H.at(math.radians(114) - H.az, 5.2, 2.6)
+    places = ((hall, "between the door and the mould", ("floor", "deep", "wall", "body", "clayin", "mould", "coat")),
+              (at(MOULD, 0, 1.35, 1.75), "before the window of the mould", ("cast",)),
+              (at(NET, 0, .30, 1.75), "inside the net", ("ring",)),
+              (at(CORE, -.5, 2.0, 1.7), "before the horse", ("wax", "strand", "earth")),
+              (H.at(math.radians(300) - H.az, 6.0, 7.5), "up in the coil of the thread", ("bronze", "soot")))
+    p = BELLS / "shapes/thread/info.json"
+    caps = [{"file": f"cap-{k + 1}.npy", "at": [round(float(v), 4) for v in a], "what": w, "for": list(f)} for k, (a, w, f) in enumerate(places)]
+    p.write_text(json.dumps({**json.loads(p.read_text(encoding="utf-8")), "captures": caps}), encoding="utf-8")
+
+
 if __name__ == "__main__":
     if "shapes" not in sys.argv:
         paint()
@@ -151,5 +177,5 @@ if __name__ == "__main__":
     near = [("wall", .02), ("thread", .016), ("laid", .0014), ("spirals", .001), ("plait", .0014), ("wound", .003), ("horse", .005), ("mane", .004), ("ball", .006), ("net", .0045), ("clay", .005), ("under", .01), ("coat", .003), ("rail", .02), ("lip", .02), ("boss", .01), ("holder", .0012), ("felt", .0003), ("hollow", .006), ("seat", .004), ("neck", .004)]
     far = [("wall", .05), ("thread", .02), ("wound", .04), ("horse", .012), ("mane", .03), ("ball", .02), ("net", .02), ("clay", .03), ("under", .03), ("coat", .02), ("clayedge", .02), ("rail", .03), ("outer", .04), ("boss", .03), ("lip", .02), ("hollow", .03), ("rims", .015), ("ground", .02), ("neck", .015), ("seat", .015), ("rest", .02), ("loose", .01), ("stream", .01), ("inlay", .01), ("floor", .01)]
     dense = [("wall", 12), ("floor", 34), ("thread", 8), ("clay", 34), ("hollow", 20), ("felt", 250), ("holder", 50), ("horse", 34), ("wound", 34), ("laid", 24), ("spirals", 24), ("plait", 24), ("pearls", 12), ("net", 16), ("rail", 10), ("outer", 6), ("wires", 4)]
-    ring = lambda b, r, u=0, w=0, n=16, ru=None: [[round(float(v), 3) for v in at(b, u + (ru or r) * math.sin(TAU * k / n), w + r * math.cos(TAU * k / n), 0)[[0, 2]]] for k in range(n)]
-    H.finish(shown, dict(tops=tops), near, far, dense, skip=("channel", "wires", "holder", "felt", "laid", "spirals", "plait", "pearls", "tips", "shards", "lamps"), export=True)
+    H.finish(shown, dict(tops=tops, blocked=blocked()), near, far, dense, skip=("channel", "wires", "holder", "felt", "laid", "spirals", "plait", "pearls", "tips", "shards", "lamps"), export=True)
+    panoramas()

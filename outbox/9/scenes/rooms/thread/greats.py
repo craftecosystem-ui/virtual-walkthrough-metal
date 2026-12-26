@@ -162,7 +162,7 @@ def mould():
     Q = wall("under", "coat", .055, COAT, 76, 6, .085, 7, inside=True, span=1.75)
     edge(P, Q, "clayedge", "coat", 5, 4, .02)
     wall("ground", "deep", 0, WINDOW, 40, 16, span=1.45)
-    r = "bronze"
+    r = "cast"
     rim = ornament(0, .012)
     rim.run(.0, .042, r, .055, name="rims", m=7)
     b = ornament(.085)
@@ -364,7 +364,7 @@ def shape(f, y, out=0.0):
 
 def net():
     c, front, _ = frame(NET)
-    s, B = arc(NET_), "bronze"
+    s, B = arc(NET_), "ring"
     door = lambda y: np.where(y < HIGH, DOOR * np.sqrt(np.maximum(1 - (np.maximum(y, 0) / HIGH) ** 3.4, 0)), -1)
     n = 16
     for d in (-1, 1):
@@ -496,7 +496,7 @@ def held():
     """Trays of all works; gives the enlargements: number, scale, place."""
     larges = []
     ends = {MOULD: lambda u, w, y: on_rim(u), CORE: lambda u, w, y: on_horse(u, w, y), NET: lambda u, w, y: on_rest(u, y)}
-    look = {MOULD: "bronze", CORE: "wax", NET: "bronze"}
+    look = {MOULD: "cast", CORE: "wax", NET: "ring"}
     for n, (b, u, w, y) in SPOTS.items():
         s = size(n)
         end = lambda *k: ends[b](*k) if b != MOULD else (ends[b](*k), None)
