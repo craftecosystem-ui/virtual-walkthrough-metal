@@ -36,5 +36,6 @@
   "silver": { "aims": false, "outer": { "of": "sheet", "wears": "sheet" } },
   "iron": { "outer": { "of": "scale", "wears": "scale" } },
   "brass": { "polished": { "skins": ["floor"], "y": 0 }, "outer": { "of": "cast", "wears": "cast" } },
+  "body": { "polished": { "skins": ["b-floor"], "y": 0 } },
   "bidri": { "outer": { "of": "black", "wears": "black" } }
 }
