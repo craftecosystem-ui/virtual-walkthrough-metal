@@ -3,7 +3,7 @@ import math
 
 import numpy as np
 
-from ring import A0, A1, LOBBY, TAU, pt, soften, smooth, unit
+from ring import A0, A1, LOBBY, TAU, plan, pt, soften, smooth, unit
 
 rad = math.radians
 half = lambda r0, h0, n=7, a=-90, b=90: [(r0 + h0 * math.cos(rad(t)), h0 * math.sin(rad(t))) for t in np.linspace(a, b, n)]
@@ -277,13 +277,25 @@ def halls(R, P_, me, Y, edge, vault, doors, D, ceiling, side="v-bossed", end="v-
             extra(R, part, z)
 
 
+def back(me, side=1):
+    """Which way a visitor on this half's walk looks at a thing, and on: there its light picture begins and ends. side -1: the west, built as the east."""
+    w = np.concatenate([np.linspace(a, b, max(2, int(math.dist(a, b) / .2)), endpoint=False) for line in plan()["routes"][me] for a, b in zip(line, line[1:])]) * [side, 1]
+
+    def way(at):
+        d = np.array([at[0], at[2]]) - w
+        d = d[w[:, 0] * at[0] >= -.5]
+        v = (d / np.maximum(np.hypot(*d.T), .3)[:, None] ** 3).sum(0)
+        return unit(np.array([v[0], 0, v[1]]))
+    return way
+
+
 def both(R, gallery):
     """East as built, west as its mirror; everything that stands there goes with it."""
     from ring import Room
     R.part = "east"
     gallery(R, False)
     W = Room("w")
-    W.pre, W.back = R.pre, R.back
+    W.pre, W.back = R.pre, R.back and back(R.me, -1)
     gallery(W, True)
     R.mirrored(W.rows, "west")
     R.stands |= W.stands
