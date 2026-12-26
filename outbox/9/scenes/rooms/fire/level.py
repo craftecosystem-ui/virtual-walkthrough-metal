@@ -105,14 +105,14 @@ def floors(q):
     cut = lambda az, s: (lambda r: az + s * np.degrees((h + .035) / np.asarray(r)))
     r1 = RUN["r"] + h + .035
 
-    def ring(ra, rb, a0, a1, skin, tile, seed=0, nr=1):
+    def ring(ra, rb, a0, a1, skin, tile, seed=0, nr=1, k=0):
         rm = (ra + rb) / 2
         n = max(2, int(round((np.mean(a1(rm)) - np.mean(a0(rm))) / 2.0)) + 1)
         r = np.linspace(ra, rb, nr + 1)[::-1]
         t = np.linspace(0, 1, n)
         A = np.stack([a0(x) + (a1(x) - a0(x)) * t for x in r])
         R = np.repeat(r[:, None], n, 1)
-        k = max(1, round(2 * np.pi * rm / tile))
+        k = k or max(1, round(2 * np.pi * rm / tile))
         T = np.stack([A / 360 * k * tile + seed * .37 * tile, R - ra + seed * 0], -1)
         P = polar(A, R)
         grid(q, "floor", skin, P, np.broadcast_to([0., 1, 0], P.shape), T, L=np.stack([np.radians(A - A.min()) * rm, R], -1))
@@ -131,10 +131,10 @@ def floors(q):
         for m in (0, 180):
             for u, v in ((-12.2, 12.2),) if b <= OUTER else ((-12.2, -w), (w, 12.2)):  # at the doors our floor ends where the landing's begins
                 ring(a, b, c(m + u), c(m + v), "plate", 2.68, i + 4)
-    for a, b in zip([17.0, 19.5], [19.5, 22.3]):
-        ring(a, b, c(12.2), c(167.8), "sand", 2.5, 1)
-        ring(a, b, c(192.2), cut(RUN["start"], -1), "sand", 2.5, 2)
-        ring(a, b, cut(RUN["start"], 1), c(347.8), "sand", 2.5, 3)
+    for a, b in zip([17.0, 19.5], [19.5, 22.3]):  # one picture 2.5 m deep, as often round the room in both rings: no seam between them; skins.ash reckons with it
+        ring(a, b, c(12.2), c(167.8), "sand", 2.5, 1, k=50)
+        ring(a, b, c(192.2), cut(RUN["start"], -1), "sand", 2.5, 2, k=50)
+        ring(a, b, cut(RUN["start"], 1), c(347.8), "sand", 2.5, 3, k=50)
 
 
 def runner(q):

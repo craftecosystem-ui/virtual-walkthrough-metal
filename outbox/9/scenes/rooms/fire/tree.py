@@ -610,41 +610,59 @@ def stream(s, lip, c, tilt=24, R=.36, h=.74):
     v = np.linspace(0, 1, n)
     top = lipat[1] + .012
     y = top - (top - low) * v ** 1.25
-    speed = np.sqrt(.12 + 2 * 9.81 * (top - y))  # the same metal every second: the faster it falls, the thinner it runs
+    speed = np.sqrt(3.2 + 2 * 9.81 * (top - y))  # the same metal every second: the faster it falls, the thinner it runs
     thin = (speed[0] / speed) ** .5
-    x = lipat[0] - .035 - .050 * v ** .5
-    bead = 1 + .16 * v * np.sin(38 * v + 1) + .12 * v ** 2 * np.sin(71 * v)  # and the more it wants to break into drops
+    x = lipat[0] - .045 - .050 * v ** .5
+    bead = 1 + .08 * v * np.sin(38 * v + 1) + .06 * v ** 2 * np.sin(71 * v)  # and the more it wants to break into drops
     flat = np.exp(-v / .10)
-    r = .031 * thin * bead
+    r = .044 * thin * bead * (1 + .55 * np.exp(-(1 - v) / .07))  # 9 cm at the lip, 6 where it falls; it swells where it meets the metal in the cup
     wide, thick = r * (1 + .50 * flat), r * (1 - .35 * flat)
     sway = .005 * v * np.sin(9 * v)
     g = np.linspace(0, 2 * np.pi, m + 1)
     N = np.broadcast_to(np.stack([np.cos(g), 0 * g, np.sin(g)], -1), (n, m + 1, 3))
-    for name, skin, k, round_ in (("stream", "pour", .62, .052), ("streamedge", "pouredge", 1.0, .078)):  # white in the core; the thinner edge, where one looks through less metal, orange
+    for name, skin, k, round_ in (("stream", "pour", .56, .10), ("streamedge", "pourmid", .78, .15), ("streamedge", "pouredge", 1.0, .20)):  # nearly white in the core, then yellow; the edge, where one looks through less metal, orange
         P = np.stack([x[:, None] + k * thick[:, None] * np.cos(g), np.repeat(y[:, None], m + 1, 1), k * wide[:, None] * np.sin(g) + sway[:, None]], -1)
         grid(s, name, skin, P, N, np.stack([np.repeat((g / 2 / np.pi * round_)[None], n, 0), np.repeat((low + 2 - y)[:, None], m + 1, 1)], -1))
     return np.array([x[0], y[0], 0])
 
 
-def ashes(q, p, back=2.9, front=1.05, side=1.35):
-    """Coal dust and ash trodden into the sand round the field smithy: dark iron needs a darker ground. It reaches furthest away from the door, for there one sees it behind the work."""
-    from field import lumps
+ASH = dict(back=2.9, front=1.05, side=1.35, more=.55)
+
+
+def ashplace():
+    """Where the ash round the field smithy lies: middle, the way it reaches furthest (away from the door, for there one sees it behind the work) and the way across."""
+    w = next(v for v in PLAY if v["name"] == "strike")
+    p = place(Parts(), Parts(), w["az"], w["r"])((-1.6, 0, -.10))
     d = unit(np.array([p[0] - .4, 0, p[2] + 20.7]))
-    e = np.array([-d[2], 0, d[0]])
-    a, b = np.meshgrid(np.linspace(-front - .3, back + .3, 32), np.linspace(-side - .3, side + .3, 22), indexing="ij")
-    P = np.array([p[0], F, p[2]]) + a[..., None] * d + b[..., None] * e
-    flat = P * [1, 0, 1]
-    mid = (back - front) / 2
-    off = np.sqrt(((a - mid) / ((back + front) / 2)) ** 2 + (b / side) ** 2) + .16 * lumps(flat, 91, ((1.1, 1.0), (.45, .7), (.2, .35)))
+    return np.array([p[0], F, p[2]]), d, np.array([d[2], 0, -d[0]])
+
+
+def ashfield(a, b):
+    """For places a along and b across: the place in the room, how far from the middle of the ash (1 is its edge) and how far from the iron plates."""
+    p, d, e = ashplace()
+    P = p + a[..., None] * d + b[..., None] * e
+    mid = (ASH["back"] - ASH["front"]) / 2
+    off = np.sqrt(((a - mid) / ((ASH["back"] + ASH["front"]) / 2)) ** 2 + (b / ASH["side"]) ** 2) + .16 * lumps(P * [1, 0, 1], 91, ((1.1, 1.0), (.45, .7), (.2, .35)))
     r, g = np.hypot(P[..., 0], P[..., 2]), math.radians(12.2)
-    h = .022 * np.clip(1.02 - off, -.6, .45) + .0035 * lumps(flat, 92, ((.30, 1.0), (.13, .6)))
-    P[..., 1] = F + np.minimum(h, .5 * np.minimum(r - 17.05, P[..., 0] * math.cos(g) + P[..., 2] * math.sin(g) - .05))  # not on the iron plates
+    return P, off, np.minimum(r - 17.0, P[..., 0] * math.cos(g) + P[..., 2] * math.sin(g))
+
+
+def ashes(q):
+    """Coal dust and ash trodden into the sand round the field smithy: dark iron needs a darker ground. Its picture is painted for this one place and runs out into the picture of the sand below it, see skins.ash."""
+    m = ASH["more"]
+    a, b = np.meshgrid(np.linspace(-ASH["front"] - m, ASH["back"] + m, 25), np.linspace(-ASH["side"] - m, ASH["side"] + m, 18), indexing="ij")
+    P, off, plates = ashfield(a, b)
+    fall = lambda x, u, v: np.clip((v - x) / (v - u), 0, 1) ** 2 * (3 - 2 * np.clip((v - x) / (v - u), 0, 1))
+    h = .010 * fall(off, 1.15, 1.32) - .004 + .012 * fall(off, .35, 1.05) + .003 * lumps(P * [1, 0, 1], 92, ((.30, 1.0), (.13, .6))) * fall(off, .7, 1.1)
+    P[..., 1] = F + np.minimum(h, .10 * (plates - .03))  # not on the iron plates
     N = unit(np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0)))
     N = N * np.sign(N[..., 1:2])
     I = faces(*a.shape)
+    v = P.reshape(-1, 3)[I[:1]]
+    I = I if np.cross(v[:, 1] - v[:, 0], v[:, 2] - v[:, 0])[0, 1] > 0 else I[:, ::-1]
     I = I[P[..., 1].ravel()[I].max(1) > F - .001]  # what lies wholly under the sand is left out
     use, new = np.unique(I, return_inverse=True)
-    T = np.stack([a, b], -1).reshape(-1, 2)
+    T = np.stack([a + ASH["front"] + m, b + ASH["side"] + m], -1).reshape(-1, 2)
     q.add("ashes", "ash", P.reshape(-1, 3)[use], N.reshape(-1, 3)[use], T[use], new.reshape(-1, 3))
 
 
@@ -669,7 +687,7 @@ def ladle(s, lights, lip, top=7.0, tilt=24):
     lipat = c + ax * (h * .5 + .02) - np.array([math.cos(t), math.sin(t), 0]) * (R + .02)
     # a spout
     for k in (-1, 1):
-        rod(s, "ladletip", "blackiron", lipat + [.10, .0, k * .13], lipat + [-.09, -.02, k * .035], .014, 6)
+        rod(s, "ladletip", "blackiron", lipat + [.10, .0, k * .17], lipat + [-.09, -.02, k * .078], .014, 6)
     # trunnions, bail, chain, beam
     for k in (-1, 1):
         rod(s, "ladletip", "handiron", c + [0, 0, k * (R - .02)], c + [0, 0, k * (R + .13)], .035, 10, ends=True)
@@ -688,8 +706,8 @@ def ladle(s, lights, lip, top=7.0, tilt=24):
         a = k * 2 * math.pi / 5
         rod(s, "ladletip", "handiron", w, w + .24 * np.array([math.cos(a), math.sin(a), 0]), .010, 5)
     # the light of the metal itself on the spout and on the funnel below
-    lights.append(dict(name="pourlip", kind="POINT", at=tuple(lipat + [-.16, .02, .10]), power=26, colour=(1, .50, .15), size=.05, dark=True))
-    lights.append(dict(name="pourcup", kind="POINT", at=(-.02, lip + .16, .05), power=34, colour=(1, .46, .12), size=.07, dark=True))
+    lights.append(dict(name="pourlip", kind="POINT", at=tuple(lipat + [-.16, .02, .10]), power=75, colour=(1, .46, .12), size=.05, dark=True))
+    lights.append(dict(name="pourcup", kind="POINT", at=(-.02, lip + .16, .05), power=100, colour=(1, .44, .11), size=.07, dark=True))
     lights.append(dict(name="ladle", kind="POINT", at=tuple(c + [-.05, .62, 0]), power=150, colour=(1, .56, .20), size=.14))
     return c
 
@@ -770,18 +788,22 @@ def build(q, lights):
     p, d = place(Parts(), Parts(), w["az"], w["r"])((-1.6, 0, -.10)), None
     WORKS.append(dict(id="f3d8ee85", spot="field-smithy", x=float(p[0]), y=float(p[1]), z=float(p[2]), turn=-w["az"], size=[.600, 1.000, .560], sacred=False))
     tops["field-smithy"] = 0.0
-    ashes(q, p)
+    ashes(q)
     from level import under
     c, up = polar(5.0, 19.0, 0), float(under(OUTER - 19.0))  # its lamp hangs from the first girder over the way in, on the side of the door, and lights what one sees from there
     aim = unit(np.array([p[0], F + .40, p[2]]) - c - [0, 3.45, 0])
     rod(q, "walllamp", "blackiron", c + [0, 3.52, 0], c + [0, up + .02, 0], .012, 8)
     spun(q, "walllamp", "blackiron", [(.095, 0), (.088, -.06), (.045, -.13), (.016, -.16), (0, -.16)], c + [0, 3.45, 0] + aim * .10, aim, 24)
-    lights.append(dict(name="work", kind="SPOT", at=c + [0, 3.45, 0] + aim * .05, to=c + [0, 3.45, 0] + aim * 3, power=1550, colour=(1, .92, .80), size=.04, wide=13, blend=.8))
+    lights.append(dict(name="work", kind="SPOT", at=c + [0, 3.45, 0] + aim * .05, to=c + [0, 3.45, 0] + aim * 3, power=1900, colour=(1, .92, .80), size=.04, wide=12, blend=.8))
     s, L = Parts(), []
     lip = bell(s, L)
     c = ladle(s, L, lip)
     start = stream(s, lip, c)
     to = into(q, s, "bell", BELLAT["az"], BELLAT["r"])
+    mid = to((start[0], (start[1] + lip) / 2, 0))  # the falling metal lights the wall behind it
+    far = polar(BELLAT["az"], OUTER, 1.8)
+    away = unit((far - mid) * [1, .3, 1])
+    lights.append(dict(name="pourwall", kind="AREA", at=(mid + .12 * away).tolist(), to=(mid + 2 * away).tolist(), power=420, colour=(1, .46, .13), size=(.10, .8), spread=150, dark=True))
     TIPS.append(dict(part="ladle", kind="swing", at=to(c).round(4).tolist(), axis=(to((0, 0, 1)) - to((0, 0, 0))).round(5).tolist(), period=48, angle=POUR, ease="pour"))
     TIPS.append(dict(part="stream", kind="stretch", at=to(start).round(4).tolist(), axis=[0, 1, 0], period=48, low=.001, ease="stream", cup=to((0, lip - .05, 0)).round(4).tolist(), coals=dict(part="cup", low=.35, high=1.6)))
     for l in L:

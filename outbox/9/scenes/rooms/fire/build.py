@@ -37,9 +37,10 @@ def windows(lights):
 def channel(lights):
     """The light of the pour: the metal in the channel round the pit lights wall and vault from below, up to the crown. The strips lean outwards, so that little of it goes up through the mouth. What one sees glow, and what metal mirrors, is the channel itself."""
     for i in range(12):
-        at = polar(i * 30 + 15, 11.55, .05)
+        at = polar(i * 30 + 15, 11.55 if i != 4 else 13.6, .05)  # the fifth lies in the arm that runs to the second tree, behind its moulds
         out = np.array([math.sin(math.radians(i * 30 + 15)), 1.3, -math.cos(math.radians(i * 30 + 15))])
-        lights.append(dict(name="channel", kind="AREA", at=at.tolist(), to=(at + out).tolist(), power=640, colour=(1.0, .62, .33), size=(5.6, .45), spread=165, dark=True))
+        low = {} if i != 3 else dict(to=(at + out * [.25, 1, .25]).tolist(), spread=100)  # before the second tree it shines over the moulds, not into them: there each work has its own lamp
+        lights.append(dict(name="channel", kind="AREA", at=at.tolist(), power=640, colour=(1.0, .62, .33), size=(5.6, .45), dark=True) | dict(to=(at + out).tolist(), spread=165) | low)
 
 
 def pit_lamp(lights):

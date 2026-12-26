@@ -15,7 +15,7 @@ def main(out, moves=()):
     for p in (p for p in moves if "cup" in p):
         cup = p.pop("cup")
         during = [p["period"], .197, .565]
-        s.append(dict(name="pour", at=cup, wide=.05, count=44, up=1.5, spread=.85, fall=9.8, life=.55, size=.0032, during=during))
+        s.append(dict(name="pour", at=cup, wide=.07, count=70, up=1.5, spread=.85, fall=9.8, life=.55, size=.0032, during=during))
         s.append(dict(name="drops", at=cup, wide=.07, count=9, up=1.1, spread=.45, fall=9.8, life=.45, size=.0085, during=during))
     for w in PLAY:
         if w["name"] in ("strike", "raise"):
