@@ -204,7 +204,7 @@ def chain(kind, A, B, face, flip=1, fine=False, keen=False):
         n = max(1, round((s1 - s0) / .20))
         p = (s1 - s0) / n
         for i in range(n):
-            out.append(("link", link(down(s0 + (i + .5) * p), z, (i % 2) * np.pi / 2, long=p + .030, n=16, sides=7) if kind == "elephant" else link(down(s0 + (i + .5) * p), z, (i % 2) * np.pi / 2, long=p + .030, n=12)))
+            out.append(("link", link(down(s0 + (i + .5) * p), z, (i % 2) * np.pi / 2, long=p + .030, n=20, sides=8) if kind == "elephant" else link(down(s0 + (i + .5) * p), z, (i % 2) * np.pi / 2, long=p + .030, n=12)))
     def rod(s0, s1):
         p = s1 - s0
         q = np.array([(.0, .0), (.024, .035), (.0135, .065), (.0135, p / 2 - .04), (.028, p / 2), (.0135, p / 2 + .04), (.0135, p - .065), (.024, p - .035), (0, p)])
@@ -384,7 +384,7 @@ def beam(L, shift=0.0):
     return out
 
 
-def betel(at):
+def betel(at, lying):
     """A betel box of a hand's length, its lid laid open against it, two small cups beside: ours, plainly made."""
     x, y, z = at
     out = []
@@ -401,7 +401,7 @@ def betel(at):
         c = (x + .046 * math.cos(a), y + .042, z + .046 * math.sin(a))
         out += [("cast", m) for m in spun(np.array([(.034, 0), (.036, .034), (.030, .046), (.008, .050), (.009, .055), (.006, .059), (0, .060)]), c, Z, 20)]
     for dx, dz in ((.175, .02), (.225, .09)):
-        out += [("cast", m) for m in spun(np.array([(0, 0), (.022, 0), (.024, .006), (.034, .030), (.037, .058), (.040, .062), (.035, .060), (.032, .036), (.026, .026), (0, .024)]), (x + dx, y, z + dz), Z, 20)]
+        out += [("cast", m) for m in spun(np.array([(0, 0), (.022, 0), (.024, .006), (.034, .030), (.037, .058), (.040, .062), (.035, .060), (.032, .036), (.026, .026), (0, .024)]), (x + dx, lying(x + dx, z + dz, .05) - .003, z + dz), Z, 24)]
     return out
 
 
@@ -488,11 +488,18 @@ def swing(R, at, m, L, look, works, empty=False, seed=0, name="", fine=False, sh
     if near:
         for e in (-1, 1):  # the cast beasts at both ends, picked out of the dark
             p = base + X * e * (w / 2 - .12) + Z * 1.95
-            R.light("figures", "SPOT", (p + F * 2.1 + X * e * -.9 + Z * 1.15).tolist(), 190, (1, .82, .56), .05, p.tolist(), wide=30, blend=1.0)
+            R.light("figures", "SPOT", (p + F * 2.1 + X * e * -.9 + Z * 1.15).tolist(), 85, (1, .82, .56), .05, p.tolist(), wide=30, blend=1.0)
     pad = .075
     for k, M in cushion((0, h - .002, 0), w - .24, d - .13, pad, cloths[0], coarse=not near):
+        if M[1][:, 1].mean() > 0:
+            ground = M[0]
         lay(k, M, "undersides of cushions" if M[1][:, 1].mean() < 0 else "swing cushions")
     lay_y = h + pad - .006
+    def lying(x_, z_, r):
+        """How high the tufted cloth is under a small thing."""
+        far = np.hypot(ground[:, 0] - x_, ground[:, 2] - z_)
+        near_ = far < max(r, np.sort(far)[3])
+        return float(ground[near_, 1].max())
     wide = [max(q[1][0], q[1][2]) for q in works]
     gap = min(.32, (w - 1.50 - sum(wide)) / max(1, len(works) - 1))
     x = -(sum(wide) + gap * (len(works) - 1)) / 2
@@ -503,7 +510,7 @@ def swing(R, at, m, L, look, works, empty=False, seed=0, name="", fine=False, sh
             for k, M in bolster((e * (w / 2 - .40), lay_y + .100, 0), .105, d - .22, cloths[(seed + e) % len(cloths)], 48 if fine and kind == "elephant" else 14):
                 lay(k, M, "swing cushions")
         elif thing == "betel":
-            for k, M in betel((e * (w / 2 - .68), lay_y - .002, d / 2 - .22)):
+            for k, M in betel((e * (w / 2 - .68), lay_y - .002, d / 2 - .22), lying):
                 lay(k, M, "betel box", 1.5)
             p = base + tw(np.array([e * (w / 2 - .62), lay_y + .05, d / 2 - .22]))[[0, 1, 2]] @ np.stack([X, Z, F])
             R.light("works", "SPOT", (p + F * 2.3 + Z * (3.75 - p[1])).tolist(), 230, (1, .92, .80), .03, p.tolist(), wide=13, blend=.9)
@@ -519,22 +526,22 @@ def swing(R, at, m, L, look, works, empty=False, seed=0, name="", fine=False, sh
         up = top - lay_y
         cw, cd = max(v[0] + .16, .30), min(max(v[2] + .16, .30), d - .10)
         z = [.02, -.03, .03, -.01][(i + seed) % 4]
-        n_, seat = 1 if up < .14 else 2, []
+        n_ = 1 if up < .14 else 2
         for j in range(n_):
             t = up / n_
             g = 1 + .16 * (n_ - 1 - j)
             for k, M in cushion((u, lay_y + j * t - .012 * j, z), min(cw * g, wide[i] + gap + .06), min(cd * g, d - .10), t + .012 * j, ("indigo", "madder")[(i + seed) % 2] if j == n_ - 1 else "ochre", rad([4, -3, 5, -6][(i + j + seed) % 4]), seed + i * 3 + j, coarse=not near):
+                if j == n_ - 1 and n not in FEET and n not in RINGS and M[1][:, 1].mean() > 0:  # the weight of the work presses the cloth down under it
+                    P = M[0].copy()
+                    on = (np.abs(P[:, 0] - u) < v[0] / 2 + .02) & (np.abs(P[:, 2] - z) < v[2] / 2 + .02)
+                    P[on, 1] = np.minimum(P[on, 1], top - .010)
+                    M = (P, *M[1:])
                 lay(k, M, "undersides of cushions" if M[1][:, 1].mean() < 0 else "swing cushions")
-                seat.append(M[0])
         if n in FEET:  # what stands on feet gets a small turned board, or it would sink into the cloth
             q = max(wide[i] / 2 + .012, .05)
             for M in spun(np.array([(q * .9, 0), (q, .003), (q, .009), (q * .97, .012)]), (u, top - .010, z), Z, 40 if near else 20):
                 lay("teak", M, "swing boards under feet")
             lay("teak", disc(q * .97, .012, (u, top - .010, z), 40 if near else 20), "swing boards under feet")
-        else:  # it lies on the highest place of the cloth under it: nothing of the cushion comes up through a flat floor
-            P = np.concatenate(seat)
-            on = (np.abs(P[:, 0] - u) < v[0] / 2) & (np.abs(P[:, 2] - z) < v[2] / 2)
-            top = max(top, float(P[on, 1].max()) + .001) if on.any() else top
         for s_, R_ in RINGS.get(n, ()):
             for k, M in coil((u + s_, top - .004, z), R_, "madder" if (i + seed) % 2 == 0 else "ochre", 40 if near else 20):
                 lay(k, M, "swing cushions")

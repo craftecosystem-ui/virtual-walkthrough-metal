@@ -88,10 +88,10 @@ class House(Ring):
             up = up if up[1] > 0 else -up
             n = len(g)
             gg = np.r_[g, g[0] + TAU]
-            R = R * (1 + rng.normal(0, .10, R.shape))  # no two lumps alike, and no end broken off straight
+            R = R * (1 + rng.normal(0, .055, R.shape))  # no two lumps alike, and no end broken off straight
             RR = np.concatenate([R, R[:, :1]], 1) * r
             slant = np.zeros(RR.shape)
-            slant[[0, -1], :-1] = rng.normal(0, .26 * r, (2, n))
+            slant[[0, -1], :-1] = rng.normal(0, .09 * r, (2, n))
             slant[:, -1] = slant[:, 0]
             # local frame: along the wall, up, out of the wall; the angle starts at one flank, a quarter turn on is the top
             Q = np.array([x, y, d]) + ((a * long)[:, None] + slant)[..., None] * ax + RR[..., None] * (np.cos(gg)[None, :, None] * side + np.sin(gg)[None, :, None] * up)
@@ -313,12 +313,12 @@ class House(Ring):
             p = polar(18.86, s * a)
             m = math.atan2(-p[0], p[1])
             by = k in (1, 6)  # the walk passes these at arm's length: round, and their pots curved
-            self.add("pot", turned(cutdown(curve(q[5:-5], 4), .0032) if by else lower, 32 if by else 13, (p[0], 0, p[1]), size=.31, a0=m - rad(118), a1=m + rad(118)), "pillars", .6)
+            self.add("pot", turned(cutdown(curve(q[5:-5], 4), .003) if by else lower, 40 if by else 13, (p[0], 0, p[1]), size=.31, a0=m - rad(118), a1=m + rad(118)), "pillars", .6)
             f = polar(17.2, s * a + .055)  # one tall narrow light down the front of each pillar
-            self.light("pillars", "AREA", [f[0], 2.2, f[1]], 22, (1, .74, .46), [.10, 2.4], [p[0], 2.2, p[1]], 90)
+            self.light("pillars", "AREA", [f[0], 2.2, f[1]], 9, (1, .74, .46), [.10, 2.4], [p[0], 2.2, p[1]], 90)
             if by:
                 for e in (q[:6], q[-6:]):
-                    self.add("pot", turned(e, 32, (p[0], 0, p[1]), size=.31, a0=m - rad(118), a1=m + rad(118)), "pillars", .6)
+                    self.add("pot", turned(e, 40, (p[0], 0, p[1]), size=.31, a0=m - rad(118), a1=m + rad(118)), "pillars", .6)
 
     # the wall towards the shaft: the shaft's own screens with the dusk behind them
 
