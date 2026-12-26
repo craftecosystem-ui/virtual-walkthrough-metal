@@ -246,7 +246,11 @@ void main(){
   if(Ed>1e-5){float shade=clamp(lum(E)/Ed,0.,1.);straight=min(lit*shade,E);turned=min(flat_/Ed,6.);F*=shade;rim*=shade;}else{F=vec3(0.);rim=F;}}
 #endif
 #ifdef MIRRORED
-  {float seen_=1.-step(.5,uBelowAt.z);F*=seen_;rim*=seen_;}
+  {float seen_=1.-step(.5,uBelowAt.z);F*=seen_;
+#if defined(FEW)||defined(APART)
+  rim*=seen_;
+#endif
+  }
 #endif
   vec3 h=(vP-uNearLow)*uNearPer;vec4 fire=texture(uNear,h);vec3 in_=step(vec3(0.),h)*step(h,vec3(1.));float s2=length(fire.xyz)*in_.x*in_.y*in_.z;if(s2>1e-3&&rough>.07){vec3 D=normalize(fire.xyz);float Nl=max(dot(N,D),0.),nl=max(dot(n,D),0.),Ed=s2*max(Nl,.05)*.31831*lum(uNearTone),k=clamp((lum(E-straight)-.7*lum(S7))/max(Ed,1e-4),0.,3.);vec3 H=normalize(D+v);float al=min(sqrt(rough*rough*rough*rough+.3*fire.w+.0025),1.);F+=uNearTone*(s2*k*smoothstep(.07,.2,rough)*nl*ggx(al,max(dot(n,H),0.))*seen(al,nl,nv));}
 #ifdef OUTER
