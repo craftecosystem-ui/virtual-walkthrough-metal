@@ -1,4 +1,5 @@
 """Body: how metal holds on to us. East: one great clasp, its spring, bow, pin and catch; behind the catch the ornaments of someone who is not there. West: the envelope only, until the east is accepted."""
+import json
 import math
 
 import numpy as np
@@ -8,7 +9,7 @@ from clasp import UP, Clasp, Wearer, clasp, pinway, wearer, ball, bar
 from measure import settle
 import south
 from parts import *
-from ring import A0, A1, Room, plan, pt, r3, smooth, soften, unit
+from ring import HERE, A0, A1, Room, plan, pt, r3, smooth, soften, unit
 
 P_ = plan()
 Y = P_["floors"]["body"]
@@ -93,11 +94,11 @@ def wall(R, west):
     R.add("b-wall", P, unit(P * [1, 0, 1]), np.stack([np.radians(a) * INNER, y], -1), dens=.7)
 
 
-def rope(R, r, sign, y, thick, n):
+def rope(R, r, sign, y, thick, n, k=8):
     """A cord of twisted wire, laid along the wall."""
     a = np.linspace(A0 + .02, A1 - .02, n + 1)
     C, _ = line(lambda q: 0 * q + r, A0 + .02, A1 - .02, n, y, thick * .8, sign)
-    R.tube("b-rope", C, thick, 7, dens=.5)
+    R.tube("b-rope", C, thick, k, dens=.5)
 
 
 def ends(R):
@@ -138,19 +139,19 @@ def arm(R, t, high, x, rod=None):
     """A small arm of the clasp's own wire: wound round the pin, it rises like a thorn and carries a dish."""
     rod = rod or PIN
     p, r = rod.pinline(np.array([t]))[0], rod.pinr(t)
-    g = np.linspace(0, TAU * 3.25, 27)
+    g = np.linspace(0, TAU * 3.25, 33)
     d = unit(rod.pinline(np.array([t + .1]))[0] - p)
     up = unit(UP - d * (UP @ d))
     X = rod.x * (1 if x > 0 else -1)
-    coil = p + d * (np.linspace(-.055, .055, 27))[:, None] + (r + .009) * (np.cos(g)[:, None] * up + np.sin(g)[:, None] * X)
+    coil = p + d * (np.linspace(-.055, .055, 33))[:, None] + (r + .009) * (np.cos(g)[:, None] * up + np.sin(g)[:, None] * X)
     top = p * [1, 0, 1] + [0, Y + high, 0] + X * abs(x)
     a = coil[-1]
     way = np.concatenate([coil, [a + X * .055 + d * .012 - UP * .004, a + X * (.6 * abs(x) + .02) + UP * .03, (a * [1, 0, 1] + top * [1, 0, 1]) / 2 + X * abs(x) * .35 + UP * (a[1] + (top[1] - a[1]) * .30), top - UP * (top[1] - a[1]) * .38, top - UP * .10, top]])
     from scipy.interpolate import CubicSpline
-    k = way[26:]
+    k = way[32:]
     s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(k, axis=0), axis=1))]
-    way = np.concatenate([way[:26], CubicSpline(s, k)(np.linspace(0, s[-1], 14))])
-    R.tube("b-tin", way, np.r_[np.linspace(.004, .009, 7), np.full(19, .009), np.linspace(.009, .0065, 14)], 5, dens=.7)
+    way = np.concatenate([way[:32], CubicSpline(s, k)(np.linspace(0, s[-1], 20))])
+    R.tube("b-tin", way, np.r_[np.linspace(.004, .009, 9), np.full(23, .009), np.linspace(.009, .0065, 20)], 6, dens=.7)
     return top
 
 
@@ -231,6 +232,30 @@ FREE = [
     ("body-west-18", "3e78238d", 128.00, 1.40, (.0750, .0453, .0280), 3, .101, [(0, .0091, .0119), (-.0331, .0249, -.0129), (0, .0385, .0116)]),
     ("body-west-19", "8fa42b3a", 136.85, 1.40, (.1215, .2191, .1001), 0, .061, [(-.0324, .0438, .0175), (.0010, .1205, -.0055), (.0425, .1862, -.0379)]),
 ]
+# Works that come after this bake: their supports are built now, by the sizes of the pages, and need no pegs. A work shows as soon as design/works.json has it.
+# What is flat leans on a leaf and stands on two hooks: stand, work, bearing, height, size, times, brightness, how high its edge lies above its lowest point where the hooks are (share of its height).
+LEAN = [
+    ("body-west-20", "62b95f1a", 145.70, 1.40, (.0860, .1760, .0090), 0, .08, .0),
+    ("body-west-21", "7c42c53b", 154.55, 1.40, (.1020, .0270, .0140), 3, .30, .0),
+    ("body-west-22", "36c682be", 163.40, 1.40, (.0270, .0410, .0190), 3, .30, .0),
+    ("body-east-25", "55f80738", 124.0, 1.40, (.0800, .0650, .0070), 0, .35, .086),
+    ("body-east-28", "0756bdac", 163.0, 1.40, (.0700, .0660, .0160), 0, .12, .086),
+]
+LEAN_PIN = [  # the same on the pin: place along it, side and height of the arm instead of the bearing
+    (SPRUNG, "body-west-6", "75c91dcc", 6.60, .42, 1.42, (.0600, .0460, .0050), 0, .15, .0),
+    (SPRUNG, "body-west-7", "9115e130", 7.95, .42, 1.42, (.0240, .0240, .0300), 3, .35, .086),
+]
+# What stands on its own rim, on a plate lined with felt: stand, bearing, height, half the plate, [work, place to the side, size], brightness
+PLATES = [
+    ("body-east-23", 98.0, 1.16, .085, [("6ac15e87", 0, (.065, .030, .068))], .12),
+    ("body-east-24", 111.0, 1.16, .125, [("a962c9c8", -.056, (.076, .070, .050)), ("3cdd8a20", .056, (.076, .070, .050))], .30),
+    ("body-east-26", 137.0, 1.16, .115, [("eca69b5a", 0, (.150, .080, .150))], .06),
+    ("body-east-27", 150.0, 1.16, .095, [("5b2d3257", 0, (.100, .118, .117))], .10),
+]
+# What stands by itself on a drum: stand, bearing, ring, height, half its width, work, size, brightness
+DRUMS = [("body-west-17", 119.15, 12.6, .92, .215, "739ba0a3", (.370, .350, .075), .10)] + [(f"body-west-{23 + i}", 122 + 7.6 * i, 23.6, .80, .30, None, (.40, .50, .40), .12) for i in range(6)]
+READY = {w["id"] for w in json.loads((HERE.parents[1] / "design" / "works.json").read_text(encoding="utf-8"))["works"]}
+
 # The two figures of the halls: work, size, turn
 HALLS = {"body-herald-north": ("88c18407", (.6715, 1.8220, .5263), -34.5), "body-herald-south": ("675678f1", (.2694, .4700, .1869), 145.5)}
 
@@ -250,13 +275,13 @@ FAMILY = [
 ]
 
 
-def cup(R, at, face, rise, r, skin="b-pale"):
+def cup(R, at, face, rise, r, skin="b-pale", hollow=.026):
     """A leaf of silver, cupped by the hammer and lined with felt; its tip points up. What it holds stands before it and throws a shadow into it."""
     side = np.cross(rise, face)
     g = np.linspace(0, TAU, 29)
     far = r * (1 + .40 * np.exp(-(np.minimum(g, TAU - g) / .26) ** 1.5) + .03 * np.cos(g))
     way = lambda v, z: at + (v * far * np.sin(g))[:, None] * side + (v * far * np.cos(g))[:, None] * rise + face * z
-    deep = lambda v: .026 * v ** 2.2
+    deep = lambda v: hollow * v ** 2.2
     s = np.array([1e-6, .3, .55, .76, .91, 1.0])
     P = np.stack([way(v, deep(v)) for v in s])
     N = np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0))
@@ -265,9 +290,9 @@ def cup(R, at, face, rise, r, skin="b-pale"):
     T = lambda P: np.stack([(P - at) @ side, (P - at) @ rise], -1)
     R.add(skin, P[:5], N[:5], T(P[:5]), look=face, dens=2.0)
     R.add("b-tin", P[4:], N[4:], T(P[4:]), look=face, dens=1.4)
-    Q = np.stack([way(v, deep(v) - .0035) for v in s[[0, 3, 5]]])
+    Q = np.stack([way(v, deep(v) - .0035) for v in s[[0, 3, 5]]])  # its back, against the wall
     R.add("b-tin", Q, -N[[0, 3, 5]], T(Q), look=-face, dens=1.0)
-    R.tube("b-tin", way(1.0, deep(1.0) - .0017), .0028, 5, dens=1.0)
+    R.tube("b-tin", way(1.0, deep(1.0) - .0017), .0028, 7, dens=1.0)
     R.turned("b-tin", [(1e-9, -.026), (.010, -.024), (.016, -.012), (.013, -.004)], at, 14, axis=face, dens=.8)
 
 
@@ -365,34 +390,116 @@ def lit(R, p, f, side, wide, shine, true):
             beam(R, p + side * 1.05 * e - f * .16 + UP * .62, p + f * .03, k * 1.5, (1, .90, .76), (.30, .30), a + 8)
 
 
-def free(R):
-    """Small dress along the inner wall. Each stands on one drawn wire: wound flat on a dark foot, it rises as a stem and bends forward to a leaf; a second wire, wound round the first, carries the enlargement above and behind."""
+def bow(P, n):
     from scipy.interpolate import CubicSpline
-    bow = lambda P, n: CubicSpline(np.linspace(0, 1, len(P)), np.stack(P))(np.linspace(0, 1, n))
+    return CubicSpline(np.linspace(0, 1, len(P)), np.stack(P))(np.linspace(0, 1, n))
+
+
+def post(R, a, high, up=False):
+    """One drawn wire: wound flat on a dark foot, it rises as a stem and bends forward to a leaf, or stays upright under a plate."""
+    n = unit(pt(1, a, 0))
+    o = pt(12.6, a, Y)
+    f = unit(n + np.cross(UP, n) * np.sign(np.cross(UP, n) @ (pt(12.6, a - 5, 0) - pt(12.6, a, 0))) * .45)  # a little towards whoever comes from the north
+    side = np.cross(UP, f)
+    R.turned("b-cradle", [(.27, -.01), (.27, .010), (.255, .018), (.10, .021), (1e-9, .022)], o, 32, dens=.7, cuts=(2, 3))
+    g = np.linspace(TAU * 4.0, 0, 84)
+    rad = .020 + .205 * g / g[0]
+    wound = o + (rad * np.cos(g))[:, None] * f + (rad * np.sin(g))[:, None] * side + UP * .031
+    top = o + (f * .02 if up else f * .13) + UP * high
+    stem = [wound[-1], o - f * .012 + UP * .20, o - f * .035 + UP * .62]
+    stem += [o - f * .012 + UP * (high - .25), top - UP * .10, top - UP * .010] if up else [o - f * .030 + UP * (high - .33), o + f * .055 + UP * (high - .13), top - UP * .012]
+    R.tube("b-tin", wound, np.r_[np.linspace(.004, .0125, 8), np.full(76, .0125)], 6, dens=.7)
+    R.tube("b-tin", bow(stem, 20), np.linspace(.0125, .0085 if up else .0065, 20), 8, dens=.7)
+    return o, top, f, side
+
+
+def second(R, o, f, side, high, size, times):
+    """A second wire, wound round the first, carries the enlargement above and behind."""
+    big = o - f * .10 + UP * (high + .20 + size[1] * times * .5)
+    g = np.linspace(0, TAU * 3.25, 33)
+    c = o - f * .034 + UP * .70
+    coil = c + UP * np.linspace(-.05, .05, 33)[:, None] + .020 * (np.cos(g)[:, None] * f + np.sin(g)[:, None] * side)
+    R.tube("b-tin", np.concatenate([coil, bow([coil[-1], coil[-1] + side * .03 - f * .04 + UP * .12, big - UP * .28 - f * .02, big], 20)[1:]]), np.r_[np.linspace(.004, .009, 9), np.full(24, .009), np.linspace(.009, .0065, 19)], 7, dens=.7)
+    return big
+
+
+def free(R):
+    """Small dress along the inner wall, each on a wire of its own."""
     for stand, work, a, high, size, times, shine, touch in FREE:
-        n = unit(pt(1, a, 0))
-        o = pt(12.6, a, Y)
-        f = unit(n + np.cross(UP, n) * np.sign(np.cross(UP, n) @ (pt(12.6, a - 5, 0) - pt(12.6, a, 0))) * .45)  # a little towards whoever comes from the north
-        side = np.cross(UP, f)
-        R.turned("b-cradle", [(.27, -.01), (.27, .010), (.255, .018), (.10, .021), (1e-9, .022)], o, 32, dens=.7, cuts=(2, 3))
-        g = np.linspace(TAU * 4.0, 0, 84)
-        rad = .020 + .205 * g / g[0]
-        wound = o + (rad * np.cos(g))[:, None] * f + (rad * np.sin(g))[:, None] * side + UP * .031
-        top = o + f * .13 + UP * high
-        stem = bow([wound[-1], o - f * .012 + UP * .20, o - f * .035 + UP * .62, o - f * .030 + UP * (high - .33), o + f * .055 + UP * (high - .13), top - UP * .012], 22)
-        way = np.concatenate([wound, stem[1:]])
-        R.tube("b-tin", way, np.r_[np.linspace(.004, .0125, 12), np.full(72, .0125), np.linspace(.0125, .0065, 21)], 6, dens=.7)
+        o, top, f, side = post(R, a, high)
         held(R, top, f, 20, work, stand, size, 1, touch, True, "b-pale")
         R.stands[stand] = {"top": round(float(top[1]) - Y, 3)}
         lit(R, top, f, side, max(size[:2]), shine, True)
         if times:
-            big = o - f * .10 + UP * (high + .20 + size[1] * times * .5)
-            g = np.linspace(0, TAU * 3.25, 27)
-            c = o - f * .034 + UP * .70
-            coil = c + UP * np.linspace(-.05, .05, 27)[:, None] + .020 * (np.cos(g)[:, None] * f + np.sin(g)[:, None] * side)
-            R.tube("b-tin", np.concatenate([coil, bow([coil[-1], coil[-1] + side * .03 - f * .04 + UP * .12, big - UP * .28 - f * .02, big], 12)[1:]]), np.r_[np.linspace(.004, .009, 7), np.full(20, .009), np.linspace(.009, .0065, 11)], 5, dens=.7)
+            big = second(R, o, f, side, high, size, times)
             held(R, big, f, 6, work, stand, size, times, touch, False)
             lit(R, big, f, side, max(size[:2]) * times, shine, False)
+
+
+def leant(R, top, f, lean, work, stand, size, times, lift, ground):
+    """A work that leans on a flat leaf, or enlarged on a small boss, and stands on two hooks."""
+    c, s = math.cos(math.radians(lean)), math.sin(math.radians(lean))
+    face, rise, side = unit(f * c + UP * s), unit(UP * c - f * s), np.cross(UP, f)
+    w, h, d = (v * times for v in size)
+    k = min(times, 2.2)
+    if ground:
+        cup(R, top, face, rise, .5 * math.hypot(w, h) + .022, "b-pale", .004)
+    else:
+        R.turned("b-tin", [(.010, -.014), (.014, -.004), (.011, .002), (1e-9, .003)], top, 16, axis=face, dens=.8)
+    foot = top + face * (d / 2 + .0045) - rise * h / 2
+    for e in (-1, 1):
+        q = foot + side * w * .28 * e + rise * (lift * h - .0014 * k)
+        back, front = q - face * (d / 2 + (.006 if ground else .004)), q + face * (d / 2 + .0035)
+        way = [back, q, front - face * .002, front + rise * .003, front + rise * (.006 + .004 * k)]
+        R.tube("b-tin", np.stack(way if ground else [top, top + (back - top) * .5, *way]), .0014 * k, 8, dens=.8)
+    if work in READY:
+        R.guests.append(dict(stand=stand, work=work, at=[float(v) for v in foot], size=[w, h, d], turn=turned_to(f) * R.hand, pose=tip(lean), **({"scale": times} if times != 1 else {})))
+
+
+def leaning(R, stand, work, top, f, side, size, shine, lift, big, times):
+    leant(R, top, f, 20, work, stand, size, 1, lift, True)
+    R.stands[stand] = {"top": round(float(top[1]) - Y, 3)}
+    lit(R, top, f, side, max(size[:2]), shine, True)
+    if times:
+        leant(R, big, f, 6, work, stand, size, times, lift, False)
+        lit(R, big, f, side, max(size[:2]) * times, shine, False)
+
+
+def coming(R, half):
+    """The supports of the works that come after the bake."""
+    for stand, work, a, high, size, times, shine, lift in LEAN:
+        if half in stand:
+            o, top, f, side = post(R, a, high)
+            leaning(R, stand, work, top, f, side, size, shine, lift, second(R, o, f, side, high, size, times) if times else None, times)
+    for rod, stand, work, t, x, high, size, times, shine, lift in LEAN_PIN:
+        if half in stand:
+            f = unit(rod.x * np.sign(x) - rod.u * .95)
+            leaning(R, stand, work, arm(R, t, high, x, rod) + UP * .012, f, np.cross(UP, f), size, shine, lift, arm(R, t + .20, high + .16 + size[1] * times * .5, x * .62, rod) if times else None, times)
+    for stand, a, high, q, works, shine in PLATES:
+        if half in stand:
+            o, top, f, side = post(R, a, high, True)
+            R.turned("b-pale", [(q - .006, 0), (q * .5, 0), (1e-9, 0)], top, 40, dens=1.6)
+            R.turned("b-tin", [(1e-9, -.013), (q * .55, -.011), (q - .004, -.007), (q, -.003), (q, .0015), (q - .003, .003), (q - .006, .0005)], top, 40, dens=1.2)
+            for work, x, size in works:
+                if work in READY:
+                    R.guests.append(dict(stand=stand, work=work, at=[float(v) for v in top + side * x], size=list(size), turn=turned_to(f) * R.hand))
+            R.stands[stand] = {"top": round(float(top[1]) - Y, 3)}
+            lit(R, top + UP * .04, f, side, q * 1.6, shine, True)
+    for stand, a, ring, high, q, work, size, shine in DRUMS:
+        if half in stand:
+            o = pt(ring, a, Y)
+            n = unit(pt(1, a, 0)) * (1 if ring < 18 else -1)
+            f = unit(n + unit((pt(ring, a - 5, 0) - pt(ring, a, 0))) * .35)
+            top = o + UP * high
+            R.turned("b-cradle", [(q - .015, 0), (q - .010, .012), (q - .030, .030), (q - .055, .10), (q - .062, high * .45), (q - .050, high - .12), (q - .018, high - .045), (q - .004, high - .030), (q, high - .020), (q, high - .004), (q - .004, high)], o, 48, dens=.9, cuts=(3, 6))
+            R.turned("b-pale", [(q - .004, high), (q * .5, high), (1e-9, high)], o, 48, dens=1.2)
+            for y, d in ((.045, .034), (high - .058, .026)):  # a wire laid round it twice, below and above
+                g = np.linspace(0, TAU * 2, 73)
+                R.tube("b-tin", o + ((q - d) * np.cos(g))[:, None] * f + ((q - d) * np.sin(g))[:, None] * np.cross(UP, f) + UP * (y + .016 * g / TAU)[:, None], np.r_[.002, np.full(71, .008), .002], 6, dens=.8)
+            if work in READY:
+                R.guests.append(dict(stand=stand, work=work, at=[float(v) for v in top], size=list(size), turn=turned_to(f) * R.hand))
+            R.stands[stand] = {"top": round(high, 3)}
+            lit(R, top + UP * size[1] * .45, f, np.cross(UP, f), max(size[:2]), shine, True)
 
 
 def figures(R):
@@ -439,7 +546,7 @@ def mirror(R):
     R.turned("b-tin", [(1e-9, -.042), (r * .5, -.040), (r + .004, -.032), (r + .030, -.024), (r + .040, -.006), (r + .030, .012), (r + .010, .018), (r - .006, .012), (r - .012, -.004)], m, 72, axis=face, dens=.8, cuts=(1, 2))
     n = 128
     for g in np.arange(n) * TAU / n:
-        ball(R, "b-tin", m + (side * math.cos(g) + rise * math.sin(g)) * (r + .012) + face * .017, .0135, face, 7, 3, .8, .5)
+        ball(R, "b-tin", m + (side * math.cos(g) + rise * math.sin(g)) * (r + .012) + face * .017, .0135, face, 8, 4, .8, .5)
     # the handle: a leaf where it meets the disc, a drawn shaft with three rolls, and a dark foot that lets it stand
     q = m - rise * (r + .02)
     h = float(q[1]) - Y
@@ -492,8 +599,8 @@ def gallery(R, west):
     wall(R, west)
     dome_(R, "b-vault", roof, inner, outer, A0 - .1, A1 + .1, 10, na=6, nr=14)
     for r, s in ((OUTER, -1), (INNER, 1)):
-        rope(R, r, s, Y + .045, .045, 80)
-        rope(R, r, s, float(roof(r)) - .05, .050, 80)
+        rope(R, r, s, Y + .045, .045, 96)
+        rope(R, r, s, float(roof(r)) - .05, .050, 72, 6)
     ends(R)
     broad(R, (1, .86, .70) if west else (1, .90, .78))
     if west:
@@ -503,6 +610,7 @@ def gallery(R, west):
         mirror(R)
         shown(R, GLASS)
         free(R)
+        coming(R, "west")
         south.torc(R, TORC)
         south.before(R, TORC, TRUE, "body-west-13", "zen18946607", (.1578, .1406, .0156))
         south.torclight(R, TORC)
@@ -518,6 +626,7 @@ def gallery(R, west):
     lights(R)
     straight(R, SISTER)
     shown(R, FAMILY)
+    coming(R, "east")
 
 
 def ceiling(R, a0, a1):
@@ -535,13 +644,27 @@ SEEN = {"zen18946607": .5, "zen18947577": .5, "zen18949287": .5, "zen18949274": 
         "1ce7763a": 1.5, "zen18946766": 1.9, "zen18949204": 2.85, "zen18949204 x3": 1.85, "zen4560326": 2.7, "zen4560326 x6": 2.6, "zen18946798": 1.1, "zen18946798 x5": .95, "f35af8dc x6": .75, "tro-TS1130": .75, "e543b1b4": 1.7, "e543b1b4 x3": 1.1}
 
 
+SPAN = 8  # degrees round the ring that change together with distance
+
+
+def near_by(row):
+    """What is small belongs to a part of its own stretch of the ring; what runs a long way stays with its half."""
+    a = np.degrees(np.arctan2(np.abs(row[2][:, 0]), -row[2][:, 2]))
+    return row if row[0] not in ("east", "west") or np.ptp(a) >= 15 else (f"{row[0]}-{1 + int(a.mean() // SPAN)}", *row[1:])
+
+
+# The great wires, and the ornaments that nobody comes nearer to than 0.9 m, may differ from their round by 1.5 mm, everything else by 0.7.
+STOUT = ("bar", "clasp", "hoop", "ball", "strand", "stalk")
+
+
 def room():
     R = Room("body")
-    R.pre = "b-"
+    R.pre, R.tie = "b-", "@"
     both(R, gallery)
     halls(R, P_, "body", Y, EDGE, vault, ENTRY, DOOR, ceiling, side="b-wall", end="b-wall", post=(12.4, 15.2, 21.6, 24.2), lampy=(3.15, 3.15), win=None, extra=lead, parts=(3, 6))
     figures(R)
     settle(R, seen=SEEN)
+    R.rows = [near_by(q) for q in R.rows]
     return R
 
 
@@ -651,7 +774,7 @@ def blocked():
 
 def export():
     R = room()
-    R.export(skins.table("body"), covers=["body-hall-north", "body-hall-south", "body-east", "body-west"], captures=CAPTURES, hull=HULL, blocked=blocked(), near=("b-tin", "b-worn", "b-coil", "b-wire", "b-cradle", "b-gold", "b-silver"), far=("ball", "drops", "cup", "held", "inlay", "arm"),
+    R.export(skins.table("body"), covers=["body-hall-north", "body-hall-south", "body-east", "body-west"], captures=CAPTURES, hull=HULL, blocked=blocked(), near=lambda who: (.0022, 30) if who == "bar" else (.0015, 30) if who in STOUT else (.0007, 16), middle=(.007, 75, 6, 18), far=("ball", "drops", "held", "leant", "inlay", "arm", "second"), coarse=lambda who: (.020, 150) if who in ("hoop", "cup") else (.029, 180),
              shots=[dict(name=k, eye=r3(e), at=r3(a), fov=f) for k, (e, a, f) in SHOTS.items()])
 
 

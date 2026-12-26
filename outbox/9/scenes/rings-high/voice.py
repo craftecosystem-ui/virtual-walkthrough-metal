@@ -681,7 +681,7 @@ def room():
     R.guests += [{**g, "at": flip(g["at"]), "turn": -g["turn"]} for g in W.guests]
     R.spots |= {k: (i, p * [-1, 1, 1], r) for k, (i, p, r) in W.spots.items()}
     halls(R)
-    settle(R, near=.4, seen={"48ced6a3": 1.12, "e5017ef3": .91, "04de2722": .83, "a5b108e3": 1.1, "1c03f9b5": 1.05, "a29553ec": .6, "zen18946620": 1.5, "zen18949350": .34, "db1b5faa": 1.1})  # as drawn at fbad3a1 and fd8f2bb; the post horn is bare metal, its middle value says little
+    settle(R, near=.4, seen={"48ced6a3": 1.12, "e5017ef3": .91, "04de2722": .83, "a5b108e3": .6, "1c03f9b5": 1.05, "a29553ec": .6, "zen18946620": 1.5, "zen18949350": .34, "db1b5faa": 1.1})  # as drawn at fbad3a1 and fd8f2bb; the post horn is bare metal, its middle value says little
     R.rows = [q for r in R.rows for q in thirds(r)]
     return R
 
