@@ -80,3 +80,7 @@ Still open:
 4. `deploy`, by hand. It stops before the database is touched if the store does not hold this release.
 5. `curl -sI https://great-bell.vercel.app/sutradhar` must not answer 308: that would mean the site was built without `SUTRADHAR_URL`.
 6. Every room is walked once on the live site.
+
+## New bakes of the Market and the Field
+
+Both are built on a changed plan: nearly all of their stands move. Take `room.json`, `plan.json` and `works.json` of such a bake together, in one commit. Then take the room out of `unbuilt` in `scripts/rooms/added.json`, and leave the files in `scripts/rooms/stands/` alone: they are named after the bake they belong to.
