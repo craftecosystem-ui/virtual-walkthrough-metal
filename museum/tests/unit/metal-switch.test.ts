@@ -20,3 +20,7 @@ test('a file that came under another name than expected is found by its size', (
   const p = ['a', 'b', 'c'].map((id) => ({ id, model: `/pieces/${id}` })), d = { a: { bytes: 5 }, b: { bytes: 6 }, c: { bytes: 7 } }
   assert.deepEqual(stale(p, d, { 'a.glb': 5, 'b.glb': 9, 'b.far.glb': 1 }), [{ id: 'b', is: 9, told: 6 }])
 })
+test('the lamp and the lock from the house of Szymon Kluger stand together or not at all, and in no game', () => {
+  const l = pieces.filter((p) => ['9f109d60', '98a093f6'].includes(p.id)) as unknown as { slot: string }[], facts = read('src/metal/i18n/labels/facts.json'); assert.ok(l.length === 0 || (l.length === 2 && l.every((p) => p.slot === 'lamp-herald-south')))
+  for (const id of ['9f109d60', '98a093f6']) assert.equal(facts[id].game, false)
+})
