@@ -161,9 +161,8 @@ def tiles(t):
     a, b = A.stain(2.4, 0, (.2, .1)), A.stain(.8, 0, (.6, .3))
     save(ME, "sheet", skins.SILVER * skins.film(.52 + .40 * a[..., 1] + .15 * b[..., 0]) * .6 + V(.125, .145, .180) * .8, .34 + .055 * a[..., 0] + .03 * b[..., 0], .42, A.slope("beat", 2.4, .62) + A.slope("rub", .8, .5), (2.4, 2.4), t)
     A = Area(1024, 1024, 1 / 1024)
-    a = A.stain(1.0, 0, (.2, .3))
-    m = smooth(.45, .95, a[..., 1])
-    save(ME, "ring", mix(V(.40, .42, .46), V(.17, .165, .19), m), .30 + .14 * m, 1, A.slope("rub", .5, .8) + A.slope("beat", 1.0, .10), (1, 1), t)
+    m = skins.along()                                     # tubes: a stain would end in a hard line where they close
+    save(ME, "ring", mix(V(.36, .38, .42), V(.28, .285, .32), m), .33 + .07 * m, 1, A.slope("rub", .5, .8) + A.slope("beat", 1.0, .10), (1, 1), t)
     # black metal with silver laid in flush, for stands and posts: the silver is matt and level, so it stays white at evening
     W = .60
     g = Area(1024, 1024, W / 1024).stain(W, 0, (.4, .4))

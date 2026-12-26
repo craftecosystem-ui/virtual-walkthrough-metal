@@ -214,6 +214,12 @@ def detail(name, side=1.1, n=1024):
     return {"detail": {"metres": [side, side], "normal": f"{name}-detail-normal.png", "rough": f"{name}-detail-rough.png", "normalScale": round(k, 4)}}
 
 
+def along(n=1024):
+    """0 to 1, softly up and down along a tube and even round it. Tubes are no whole number of pictures thick: any stain would end in a hard line where they close."""
+    x = TAU * (np.arange(n) + .5) / n
+    return np.broadcast_to(.5 + .25 * np.sin(x + 1) + .15 * np.sin(2 * x + 4) + .10 * np.sin(3 * x + 2), (n, n)).astype(np.float32)
+
+
 def rest(t):
     """Water at night, blackened wood, dark arms."""
     A = Area(2048, 2048, 3.6 / 2048)
@@ -222,7 +228,8 @@ def rest(t):
     A = Area(1024, 1024, 1 / 1024)
     a = A.stain(1.0, 0, (.2, .3))
     m = smooth(.45, .95, a[..., 1])
-    save(ME, "rim", mix(SILVER * .72, SILVER * V(.40, .36, .36), m), .27 + .12 * m, 1, A.slope("rub", .5, .7) + A.slope("beat", 1.0, .35), (1, 1), t)
+    w = along()
+    save(ME, "rim", mix(SILVER * .70, SILVER * V(.54, .52, .53), w), .27 + .06 * w, 1, A.slope("rub", .5, .7) + A.slope("beat", 1.0, .35), (1, 1), t)
     save(ME, "arm", mix(V(.115, .120, .135), V(.050, .050, .060), m), .34 + .10 * m, 1, A.slope("rub", .5, .6), (1, 1), t)
     save(ME, "glade", mix(SILVER * .9, SILVER * V(.62, .60, .62), m), .30 + .10 * m, 1, A.slope("rub", .4, .4), (1, 1), t)
     save(ME, "block", mix(V(.026, .025, .027), V(.052, .047, .046), a[..., 0]), .50 + .12 * a[..., 1], 0, A.slope("rub", .5, .8), (1, 1), t)
