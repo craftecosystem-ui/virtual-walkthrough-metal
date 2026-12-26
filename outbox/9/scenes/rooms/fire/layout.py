@@ -27,6 +27,7 @@ LANDING = (-1.45, 1.45, 1.85, .50)  # doors to the landings: from, to, where the
 GATE = PLAN["gong"]["gate"]
 GIRDERS = [5 + 10 * k for k in range(36)]
 BED = -1.78
+LIGHT = 2 ** .6  # the numbers for lamps and glowing skins were found at an exposure of .6; drawing and engine now stand at 0, so all of them are stored this much stronger
 WARM = ((35, 6.3, 3.6, .37), (160, 5.6, 4.3, .39), (278, 6.9, 3.2, .36))  # the three hot fields of the melt: where (degrees, metres), how broad, how much
 RUN = dict(r=11.46, half=.24, start=330.3, out=17.0, back=20.75)  # the metal comes from the furnace, goes round the whole pit and out to every tree and to the bell
 # the casting trees: where the stem stands, which way it is turned, which works it carries

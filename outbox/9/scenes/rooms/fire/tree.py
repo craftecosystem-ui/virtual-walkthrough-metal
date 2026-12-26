@@ -393,7 +393,7 @@ REST = {
     7: dict(id="f5870ecc", size=(.0840, .0225, .0445), foot=.24, head=.034, tilt=56, x=.13, z=.08),
 }
 WITH = {3: (3, 7)}  # two works in one mould
-WORKS = []  # for the pictures and for room.json, filled by build
+WORKS, TIPS = [], []  # for the pictures and for room.json, filled by build
 
 
 def lean(deg):
@@ -599,16 +599,16 @@ def bell(s, lights, R=1.40, base=1.05):
 
 
 def ladle(s, lights, lip, top=7.0, tilt=24):
-    """The ladle over the bell's cup, hung from the girders; it leans towards the cup, about to pour."""
+    """The ladle over the bell's cup, hung from the girders; it leans towards the cup, about to pour. What tips is a part of its own, `@ladle`, and turns about its trunnions; hook, chain and wheel at the girder stay."""
     t = math.radians(tilt)
     c = np.array([.52, lip + 1.02, 0])
     ax = np.array([-math.sin(t), math.cos(t), 0])
     R, h = .36, .74
-    spun(s, "ladle", "blackiron", [(0, -h * .5), (R * .80, -h * .5), (R * .86, -h * .46), (R, h * .5), (R + .02, h * .5), (R + .02, h * .5 + .02), (R - .037, h * .5 + .021)], c, ax, 26)
+    spun(s, "ladletip", "blackiron", [(0, -h * .5), (R * .80, -h * .5), (R * .86, -h * .46), (R, h * .5), (R + .02, h * .5), (R + .02, h * .5 + .02), (R - .037, h * .5 + .021)], c, ax, 26)
     for v in (-.18, .20):
         r = R * (.93 + v * .20)
-        spun(s, "ladle", "blackiron", [(r - .02, v - .035), (r + .014, v - .035), (r + .014, v + .035), (r - .02, v + .035)], c, ax, 26)
-    spun(s, "ladle", "clayfired", [(R - .037, h * .5 + .021), (R - .075, h * .5 + .010), (R - .085, 0)], c, ax, 22, outward=False)
+        spun(s, "ladletip", "blackiron", [(r - .02, v - .035), (r + .014, v - .035), (r + .014, v + .035), (r - .02, v + .035)], c, ax, 26)
+    spun(s, "ladletip", "clayfired", [(R - .037, h * .5 + .021), (R - .075, h * .5 + .010), (R - .085, 0)], c, ax, 22, outward=False)
     side = np.cross(ax, [0, 0, 1.])
     # the metal stands level in it
     g = np.linspace(0, 2 * np.pi, 25)
@@ -619,10 +619,10 @@ def ladle(s, lights, lip, top=7.0, tilt=24):
     lipat = c + ax * (h * .5 + .02) - np.array([math.cos(t), math.sin(t), 0]) * (R + .02)
     # a spout
     for k in (-1, 1):
-        rod(s, "ladle", "blackiron", lipat + [.10, .0, k * .13], lipat + [-.09, -.02, k * .035], .014, 6)
+        rod(s, "ladletip", "blackiron", lipat + [.10, .0, k * .13], lipat + [-.09, -.02, k * .035], .014, 6)
     # trunnions, bail, chain, beam
     for k in (-1, 1):
-        rod(s, "ladle", "handiron", c + [0, 0, k * (R - .02)], c + [0, 0, k * (R + .13)], .035, 10, ends=True)
+        rod(s, "ladletip", "handiron", c + [0, 0, k * (R - .02)], c + [0, 0, k * (R + .13)], .035, 10, ends=True)
         rod(s, "ladle", "blackiron", c + [0, 0, k * (R + .085)], c + [0, 1.02, k * (R + .06)], (.030, .026), 8)
     rod(s, "ladle", "blackiron", c + [0, 1.02, -(R + .10)], c + [0, 1.02, R + .10], .040, 10, ends=True)
     hoop(s, "ladle", "handiron", c + [0, 1.12, 0], .085, .020, 14, 6, axis=(1, 0, 0))
@@ -633,10 +633,10 @@ def ladle(s, lights, lip, top=7.0, tilt=24):
     spun(s, "ladle", "blackiron", [(0, -.05), (.15, -.05), (.17, 0), (.15, .05), (0, .05)], (c[0], top - .20, 0), (0, 0, 1), 18)
     # the wheel that tips it
     w = c + [0, 0, R + .20]
-    hoop(s, "ladle", "handiron", w, .24, .014, 24, 6, axis=(0, 0, 1))
+    hoop(s, "ladletip", "handiron", w, .24, .014, 24, 6, axis=(0, 0, 1))
     for k in range(5):
         a = k * 2 * math.pi / 5
-        rod(s, "ladle", "handiron", w, w + .24 * np.array([math.cos(a), math.sin(a), 0]), .010, 5)
+        rod(s, "ladletip", "handiron", w, w + .24 * np.array([math.cos(a), math.sin(a), 0]), .010, 5)
     lights.append(dict(name="ladle", kind="POINT", at=tuple(c + [-.05, .62, 0]), power=150, colour=(1, .56, .20), size=.14))
     return c
 
@@ -647,7 +647,8 @@ def into(q, s, tag, *a, **k):
     """Puts a tree into the room as a part of its own, so that it can change with distance."""
     o = Parts()
     for (name, skin), ps in s.p.items():
-        o.p[(name, skin if name.startswith("only") else f"{skin}@{tag}")], o.m[(name, skin if name.startswith("only") else f"{skin}@{tag}")] = ps, s.m[(name, skin)]
+        key = (name, skin if name.startswith("only") else f"{skin}@{'ladle' if name == 'ladletip' else tag}")
+        o.p[key], o.m[key] = ps, s.m[(name, skin)]
     return place(q, o, *a, **k)
 
 
@@ -724,8 +725,9 @@ def build(q, lights):
     lights.append(dict(name="work", kind="SPOT", at=c + [0, 3.45, 0] + aim * .05, to=c + [0, 3.45, 0] + aim * 3, power=1250, colour=(1, .92, .80), size=.04, wide=19, blend=.8))
     s, L = Parts(), []
     lip = bell(s, L)
-    ladle(s, L, lip)
+    c = ladle(s, L, lip)
     to = into(q, s, "bell", BELLAT["az"], BELLAT["r"])
+    TIPS.append(dict(part="ladle", kind="swing", at=to(c).round(4).tolist(), axis=(to((0, 0, 1)) - to((0, 0, 0))).round(5).tolist(), period=48, angle=5, ease="pour"))
     for l in L:
         l["at"] = to(l["at"]).tolist()
         if "to" in l:

@@ -6,9 +6,19 @@ from PIL import Image
 from scipy.ndimage import distance_transform_edt, gaussian_filter, zoom
 from scipy.spatial import cKDTree
 
-from layout import LICK, MOUTH, WARM
-from paint import F0, ROOMS, V, flat, mix, save, smooth
+import paint
+from layout import LICK, LIGHT, MOUTH, WARM
+from paint import F0, ROOMS, V, mix, smooth
 from tiles import cloud, dents
+
+
+def save(*a, glow=None, **k):
+    """What glows is stored for exposure 0, see layout.LIGHT."""
+    return paint.save(*a, glow=glow and (glow[0], np.asarray(glow[1], float) * LIGHT), **k)
+
+
+def flat(*a, glow=None, **k):
+    return paint.flat(*a, glow=glow and tuple(np.asarray(glow, float) * LIGHT), **k)
 
 ME = "fire"
 # The melt of the pit has two colours that are added: deep red wherever there is any heat, yellow only where it is hottest. One picture can glow in one colour only.
@@ -546,6 +556,13 @@ def filed(t, n=1024, tile=.24):
     save(ME, "filed", col * (.92 + .16 * fine)[..., None], np.clip(.40 + .16 * deep - .06 * much + .06 * fine, .28, .7), 1 - .3 * deep, slope(wrap(h, .5), px), tile, t)
 
 
+def seatcut(t, n=512, tile=.12):
+    """The seat under a work: rubbed smooth long ago and dark with age, without strokes, so that it stays quiet."""
+    px = tile / n
+    deep, fine = cloud(n, 1.5, 455, 3), cloud(n, .4, 456, 40)
+    save(ME, "seatcut", mix(V(.058, .040, .028), V(.100, .062, .038), deep) * (.9 + .2 * fine)[..., None], np.clip(.40 + .16 * (1 - deep) + .06 * fine, .3, .7), .9, slope(wrap(.00025 * deep + .000015 * fine, .2), px), tile, t)
+
+
 def clayrim(t):
     """Clay of a mould where its halves parted: one grey-buff lump, here and there burnt pinkish, smoked towards the hollow and black over its edge; chips show the coarser inside."""
     from tree import LIP, RIM, WIDE
@@ -748,6 +765,7 @@ def all_skins():
     metalware(t, "cutbronze", (.86, .56, .30), (.62, .36, .17), rough=(.20, .10), blows=.02, tile=.3, n=512, seed=411)  # where it was sawn off
     loam(t, "claycoat", a=(104, 80, 60), b=(150, 120, 92), seed=421, f=.6)
     filed(t)
+    seatcut(t)
     beaten(t)
     clayrim(t)
     loam(t, "clayfired", a=(92, 40, 25), b=(122, 58, 36), seed=425, f=.2)
@@ -798,6 +816,9 @@ def alias(t):
     f = BELLS / "skins" / ME / "table.json"
     names = json.loads((BELLS / "shapes" / ME / "info.json").read_text(encoding="utf-8"))["skins"]
     t = json.loads(f.read_text(encoding="utf-8"))
+    lost = sorted(k for k in {k.split("@")[0] for k in names} - set(t) if not k.startswith("beam"))  # a ray of light is made in the scene itself
+    if lost:
+        raise SystemExit(f"no pictures for {lost}")
     t.update({k: t[k.split("@")[0]] for k in names if "@" in k})
     f.write_text(json.dumps(t, indent=1), encoding="utf-8")
 

@@ -47,9 +47,9 @@ def main():
     names = {n for f in ("room", "middle", "far") for n, _, _ in read(to / f"{f}.glb")}
     caps = [{"file": c["file"], "at": c["at"]} for c in job.get("captures", []) if not c["file"].startswith("probe")]
     lamps = [{"at": l["at"], "size": .13, "kind": "lantern"} for l in info["lights"] if l["name"] in ("bench", "wall")]
-    # every lamp is named, for the engine gathers all of them into one grid; `dark` marks those whose gleam nobody may see, because what glows there stands in the panoramas
+    # every lamp is named, for the engine gathers all of them into one grid; `gleam` is false for those that metal does not mirror here either (`dark` in our lights)
     live = [l for l in info["lights"] if l["name"] not in SHOWN]
-    rays = [{**b, "dark": True} if l.get("dark") else b for l, b in zip(live, beams(live))]
+    rays = [{**b, "gleam": False} if l.get("dark") else b for l, b in zip(live, beams(live))]
     stands = {k: {"top": round(v, 3)} for k, v in info["tops"].items()}
     for w in info["works"]:
         stands[w["spot"]]["large" if w.get("large") else "small"] = {"file": w["id"], "at": [round(w[k], 4) for k in "xyz"], "turn": round(w["turn"], 2), **{k: w[k] for k in ("pose", "scale") if k in w}}

@@ -2,10 +2,10 @@
  "room": "fire",
  "web": true,
  "samples": 64,
- "exposure": 0.6,
+ "exposure": 0,
  "sky": 0,
  "sunPower": 0,
- "beamcool": 0.05,
+ "beamcool": 0.0758,
  "beamcoolColour": [
   0.62,
   0.8,

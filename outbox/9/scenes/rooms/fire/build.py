@@ -88,11 +88,16 @@ def main(skins=True):
             r = RAMP + 1.1
             lights.append(dict(name="landing", kind="POINT", at=polar(g + side * math.degrees(math.asin(1.85 / r)), r, 1.50).tolist(), power=85, colour=(1, .74, .45), size=.08))
         lights.append(dict(name="landing", kind="POINT", at=polar(g, RAMP + .26, 2.56).tolist(), power=20, colour=(1, .74, .45), size=.05))  # under the hood over the opening
+    from tree import TIPS
+    moves += TIPS
     channel(lights)
     pit_lamp(lights)
     if PROBE:
         probe(q, lights)
     # every lamp as plain numbers
+    for l in lights:
+        if l["name"] != "probe":
+            l["power"] *= LIGHT
     clean = [{k: (np.asarray(v, float).round(4).tolist() if k in ("at", "to", "colour") else v) for k, v in l.items()} for l in lights]
     out = BELLS / "shapes" / ME
     groups = steps.part(q, STILL)
