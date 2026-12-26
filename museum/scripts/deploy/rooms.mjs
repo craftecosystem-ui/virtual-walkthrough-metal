@@ -26,6 +26,13 @@ export function joined(parts) {
   for (const p of parts) { if (v.rooms[p.id]) wrong.push(`${p.id} is there twice`); v.rooms[p.id] = p.room; for (const [k, s] of Object.entries(p.skins)) { if (v.skins[k] && JSON.stringify(v.skins[k]) !== JSON.stringify(s)) wrong.push(`the skin ${k} is another one in ${p.id}`); v.skins[k] = s } }
   for (const k of ['rooms', 'skins']) v[k] = Object.fromEntries(Object.entries(v[k]).sort(([a], [b]) => (a < b ? -1 : 1))); return { index: v, wrong }
 }
+/** Two rooms often bring the same picture under names of their own. The first name stands for all of them, so that a visitor fetches it once and the card holds it once. `same(a, b)`: whether both files are equal byte for byte. */
+export function shared(skins, same) {
+  const first = new Map(), to = new Map()
+  for (const u of [...files(skins)].filter((u) => u.startsWith('/skins/')).sort()) { const k = u.split('.').slice(-2).join('.'), f = first.get(k); if (!f) first.set(k, u); else if (same(f, u)) to.set(u, f) }
+  const change = (v) => (typeof v === 'string' ? to.get(v) ?? v : Array.isArray(v) ? v.map(change) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, change(x)])) : v)
+  return { skins: change(skins), to }
+}
 /** How many metres wide the whole picture of the light is, as the engine reckons it. */
 async function lightMetres(file) {
   const { NodeIO } = await import('@gltf-transform/core'), { ALL_EXTENSIONS } = await import('@gltf-transform/extensions'), { MeshoptDecoder } = await import('meshoptimizer'), { Matrix4, Vector3 } = await import('three'); await MeshoptDecoder.ready
@@ -92,10 +99,12 @@ function join(from) {
   const parts = fs.readdirSync(from).sort().filter((d) => fs.existsSync(path.join(from, d, 'part.json'))).map((d) => ({ ...read(path.join(from, d, 'part.json')), dir: path.join(from, d) })), entered = list().rooms; if (!parts.length) throw new Error(`no room in ${from}`)
   const { index, wrong } = joined(parts); for (const p of parts) { if (entered[p.id]?.bake !== p.bake) wrong.push(`${p.id} was packed from the bake ${p.bake}, entered is ${entered[p.id]?.bake}`); wrong.push(...broken([...files(p.room), ...files(p.skins)], p.dir)) } if (wrong.length) throw new Error(wrong.join('\n'))
   const was = read(INDEX), cases = Object.fromEntries(Object.entries({ ...read(CASES), ...Object.fromEntries(parts.map((p) => [p.id, p.cases])) }).filter(([, v]) => Object.keys(v).length).sort(([a], [b]) => (a < b ? -1 : 1))), said = `${JSON.stringify(cases, null, 1)}\n`
-  for (const p of parts) for (const u of new Set([...files(p.room), ...files(p.skins)])) { const to = path.join(PUBLIC, u); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(path.join(p.dir, u), to) }
+  const where = new Map(parts.flatMap((p) => [...files(p.skins)].map((u) => [u, path.join(p.dir, u)]))), one = shared(index.skins, (a, b) => fs.readFileSync(where.get(a)).equals(fs.readFileSync(where.get(b)))); index.skins = one.skins
+  console.log(`${one.to.size} files of skins are the same as one of another room, ${([...one.to.keys()].reduce((n, u) => n + fs.statSync(where.get(u)).size, 0) / 1e6).toFixed(1)} MB: they have one address now`)
+  for (const p of parts) for (const u of new Set([...files(p.room), ...files(p.skins)])) { if (one.to.has(u)) continue; const to = path.join(PUBLIC, u); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(path.join(p.dir, u), to) }
   if (fs.readFileSync(CASES, 'utf8') !== said) { fs.writeFileSync(CASES, said); console.log('note: src/metal/content/cases.json is another one now') }
   fs.writeFileSync(INDEX, `${JSON.stringify(index, null, 1)}\n`); const gone = Object.keys(was.rooms).filter((k) => !index.rooms[k]); console.log(`${parts.length} rooms: ${parts.map((p) => `${p.id} ${p.bake}`).join(', ')}${gone.length ? `\nnote: in the index that was committed, but with no bake now: ${gone.map((k) => `${k}${was.rooms[k].waits ? '' : ' (was open to visitors)'}`).join(', ')}` : ''}`)
-  report(parts, PUBLIC)
+  report(parts.map((p) => ({ ...p, skins: Object.fromEntries(Object.keys(p.skins).map((k) => [k, index.skins[k]])) })), PUBLIC)
 }
 
 /** From far every work of the room is there as its far step; who walks from work to work gets each nearer and then in full. The same at every quality. */

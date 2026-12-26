@@ -6,7 +6,7 @@ import path from 'node:path'
 import { test } from 'node:test'
 import { levels, weighed } from '../../scripts/deploy/count.mjs'
 import { archives, compared, faults, list, wanted } from '../../scripts/deploy/gather.mjs'
-import { broken, files, joined, mirroredOnly, replaced } from '../../scripts/deploy/rooms.mjs'
+import { broken, files, joined, mirroredOnly, replaced, shared as onceOnly } from '../../scripts/deploy/rooms.mjs'
 import { fresh, shared } from '../../scripts/deploy/fresh.mjs'
 import { mine } from '../../scripts/rooms/shares.mjs'
 
@@ -69,4 +69,9 @@ test('only a room whose bake no earlier run has packed counts as new', () => {
 test('corrected places stand in place of those of the bake, but never name another stand; those that are kept belong to a bake of the list', () => {
   assert.deepEqual(replaced({ id: 'voice', stands: { a: { top: 1 } } }, { a: { top: 2 } }), { id: 'voice', stands: { a: { top: 2 } } }); assert.throws(() => replaced({ stands: { a: {} } }, { b: {} }), /other stands/)
   const v = list().rooms, dir = new URL('../../scripts/rooms/stands/', import.meta.url); for (const f of fs.readdirSync(dir)) { const [room, bake] = f.replace('.json', '').split('-'); assert.equal(v[room].bake, bake, `${f} belongs to no bake of the list`) }
+})
+test('the same picture of two rooms gets one address; another one that only shares the beginning of its sum keeps its own', () => {
+  const skins = { a: { colour: '/skins/a-colour.11111111.ktx2', files: { colour: { w: 4, steps: [[0, '/skins/a-colour-step0.22222222.skin']] } } }, b: { colour: '/skins/b-colour.11111111.ktx2', files: { colour: { w: 4, steps: [[0, '/skins/b-colour-step0.22222222.skin']] } } } }
+  const r = onceOnly(skins, (_: string, b: string) => b.endsWith('.ktx2')); assert.deepEqual([...r.to], [['/skins/b-colour.11111111.ktx2', '/skins/a-colour.11111111.ktx2']])
+  assert.deepEqual(r.skins, { a: skins.a, b: { ...skins.b, colour: '/skins/a-colour.11111111.ktx2' } })
 })
