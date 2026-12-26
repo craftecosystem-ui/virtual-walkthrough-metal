@@ -1,6 +1,7 @@
 {
   "fire": {
-    "above": -2, "pit": -1, "sees": ["round"]
+    "above": -2, "pit": -1, "sees": ["round"],
+    "polished": { "skins": ["plate"], "y": -9 }
   },
   "house": {
     "dark": [
