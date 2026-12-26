@@ -1,0 +1,313 @@
+import json
+import math
+import sys
+
+import numpy as np
+
+from base import BASE, BAYS, BIG, BUDDHA, C, END, F, H, K, N, O, QUIET, RUB, SPOTS, TALL, UP, WIDE, bearing, edge, face, ground, q
+from form import BELLS, WORKS
+from parts import TAU, ball, bead, curve, faces, rail, soft, top, tube, turned, unit, works
+from skins import FOLD, paint
+from solid import Parts, normals
+
+NEAR_WHITE, WARM = (1, .97, .92), (1, .80, .56)
+dice = np.random.default_rng(7)
+
+
+def walls():
+    for k in range(4):
+        a = math.pi / 2 * (k - 1)
+        H.wall("wall", "wall", a, a + math.pi / 2, F.lip, F.y1, 18, 18, chart=f"wall{k}")
+    for k in range(2):
+        H.cap("cap", "wall", -math.pi / 2 + k * math.pi, math.pi / 2 + k * math.pi, F.y1, 36, 18, chart="cap")
+    # the joints of the pieces of the mould: one down each point of the bell, two round it
+    for a in (math.pi / 2, 3 * math.pi / 2):
+        y = F.y_of_s(np.linspace(0, float(F.S[-1]) - .8, 60))
+        tube(q, "joints", "seam", np.array([H.at(a, float(F.factor(a)) * float(F.r(h)) - .015, h) for h in y]), .055, 8)
+    for y in (6.9, 11.2):
+        for side in O.sides:
+            tube(q, "joints", "seam", np.stack([O.rim(float(F.r(y)) - .01, x, y) for x in side]), .026, 6)
+
+
+def vent():
+    """Where the metal came in and the air went out, at the very top; nothing hangs over the room."""
+    y = F.lip + F.high
+    turned(q, "vent", "seam", curve([(0, y - .13), (.16, y - .135), (.30, y - .11), (.34, y - .06), (.36, y + .02)], 4), C, 40)
+
+
+def inward(P):
+    n = normals(P)
+    c = np.array(C) - P
+    c[..., 1] = 0
+    return n * np.where(np.einsum("...i,...i->...", n, c) < 0, -1.0, 1.0)[..., None]
+
+
+def cloth():
+    """Seventeen folds, no one like the next. Each is laid from hollow to hollow, so that the hollows stay sharp."""
+    p = np.array([0, .035, .09, .16, .24, .32, .40, .46, .5, .54, .60, .68, .76, .84, .91, .965, 1])
+    t = np.r_[np.linspace(0, .9, 27), .93, .96, .985, 1]
+    for i in range(N):
+        m = K[i + 1] - K[i]
+        P = face(i, p[None], t[:, None])
+        s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P[:, 8], axis=0), axis=1))]
+        T = np.stack([np.broadcast_to(p[None] * FOLD, P.shape[:2]), np.broadcast_to((s[-1] - s)[:, None] + 1.37 * i, P.shape[:2])], -1)
+        q.add("cloth", "clothr" if i in RUB else f"cloth{i * 2 % 3}", P, inward(P), T, faces(*P.shape[:2]), L=np.stack([p[None] * m * 9.5 + 0 * s[:, None], (s[-1] - s)[:, None] + 0 * p[None]], -1))
+        u, v = np.linspace(0, 1, 5), np.linspace(0, 1, 9)    # its back, for those who look in from the neighbours
+        B = face(i, u[None], v[:, None])
+        q.add("back", "wall", B, -inward(B), np.stack([B[..., 0] + B[..., 2], B[..., 1]], -1), faces(*B.shape[:2]), only="far")
+
+
+def thick():
+    """The edge of the sheet, three to five centimetres, rolled and in places broken."""
+    p = np.linspace(0, 1, 13)[:-1]
+    for name, t, r, skin in (("edge", 0, .021, "edge"), ("hem", 1, .017, "hem")):
+        c = np.concatenate([face(i, p, np.full(12, float(t))) for i in range(N)] + [face(N - 1, np.array([1.0]), np.array([float(t)]))])
+        w = r * (1 + .28 * np.interp(np.arange(len(c)), np.arange(0, len(c) + 5, 5), dice.uniform(-1, 1, len(np.arange(0, len(c) + 5, 5)))))
+        tube(q, name, skin, c, w, 8, up=UP)
+    v = np.linspace(0, 1, 40)
+    for i, e in ((0, 0.0), (N - 1, 1.0)):
+        tube(q, "edge", "edge", face(i, np.full(40, e), v), .021 + .004 * np.sin(v * 31), 8)
+
+
+def on(i, p, t, lift):
+    e = 1e-3
+    P = face(i, p, t)
+    n = np.cross(face(i, np.asarray(p) + e, t) - face(i, np.asarray(p) - e, t), face(i, p, np.asarray(t) + e) - face(i, p, np.asarray(t) - e))
+    n = unit(n)
+    c = np.array(C) - P
+    c[..., 1] = 0
+    n = n * np.where(np.einsum("...i,...i->...", n, c) < 0, -1.0, 1.0)[..., None]
+    return P + n * np.asarray(lift)[..., None], n
+
+
+def joined():
+    """The sheet was cast in pieces: joints with their flash left standing, and square patches where the metal did not run."""
+    p = np.linspace(.03, .97, 13)
+    for i in range(N):
+        cuts = np.cumsum(np.r_[dice.uniform(.10, .24), dice.uniform(.21, .34, 4)])
+        for v in cuts[cuts < .93]:
+            t = v + .012 * np.sin(p * 9 + i) + .016 * (p - .5)
+            c, n = on(i, p, t, np.full(13, .002))
+            tube(q, "seams", "seam", c, .0085 * (.7 + .6 * dice.random(13)), 5)
+        if i % 3 == 1:
+            v = np.linspace(cuts[0] + .01, cuts[2] - .01, 16)
+            c, _ = on(i, np.full(16, .27 if i % 2 else .73), v, np.full(16, .002))
+            tube(q, "seams", "seam", c, .0085 * (.7 + .6 * dice.random(16)), 5)
+        for _ in range(2 if i % 2 else 1):
+            wide, high = dice.uniform(.05, .11, 2)
+            p0, t0 = dice.uniform(.16, .84), dice.uniform(.18, .86)
+            L = np.linalg.norm(face(i, 0.0, t0) - face(i, 1.0, t0))
+            S = np.linalg.norm(face(i, p0, t0 - .02) - face(i, p0, t0 + .02)) / .04
+            g = np.array([-1.10, -1, -.94, 0, .94, 1, 1.10])
+            X, Y = np.meshgrid(p0 + g * wide / L, t0 + g * high / S)
+            G = np.maximum(np.abs(g)[None], np.abs(g)[:, None])
+            P, n = on(i, X, Y, np.interp(G, [0, .94, 1, 1.10], [.0055, .0050, -.001, -.004]))
+            q.add("patches", "patch", P, unit(normals(P) * np.sign(np.einsum("...i,...i->...", normals(P), n))[..., None]), np.stack([g[None] * wide + 0 * g[:, None] + i, g[:, None] * high + 0 * g[None] + i], -1), faces(7, 7))
+
+
+def runners():
+    """A few of the ways by which metal ran in and air came out, cut off or left standing on the upper edge."""
+    for i, p, long, r in ((1, .4, .55, .036), (4, .6, .28, .030), (5, .3, .95, .024), (8, .5, .24, .034), (12, .55, .42, .040), (13, .5, 1.35, .024), (15, .45, .36, .036)):
+        a = face(i, p, 0.0)
+        out = unit((a - np.array(C)) * [1, 0, 1])
+        c = np.array([a - UP * .03, a + UP * long * .5 + out * .02, a + UP * long + out * .05 * long])
+        tube(q, "runners", "seam", c, np.array([r * 1.35, r, r * .94]), 12)
+        turned(q, "runners", "edge", [(0, .004), (r * .80, .003), (r * .95, -.004)], c[-1], 12)
+
+
+def bay(n):
+    """The cloth is drawn forward over a block. The block is not seen; the work stands on the cloth."""
+    a, h = math.radians(BAYS[n][0]), BAYS[n][1]
+    R = WIDE.get(n, .33)
+    s = SPOTS[n]
+    out = unit(H.at(a, 1.0) - H.at(a, 0.0))
+    side = np.cross(UP, out)
+    rnd = np.random.default_rng(300 + n)
+    m = 96 if n == 10 else 80
+    f = np.linspace(-math.pi, math.pi, m + 1)            # 0 towards the middle, pi to the cloth
+    A = np.abs(f)
+    f1, f2 = 1.75, 2.35
+    deep = 1.62                                          # to behind the folds
+    spread = .30 + (.26 if n == 10 else .05)
+    # where the drawn cloth ends: on the floor in front, along the floor to the foot of the folds, and up them
+    fr = R + .24 + .09 * np.sin(2 * f + n)
+    ex, ez, ey = fr * np.sin(f), -fr * np.cos(f), np.full(m + 1, .012)
+    b = np.clip((A - f1) / (f2 - f1), 0, 1)
+    x1, z1 = fr * math.sin(f1), -fr * math.cos(f1)
+    side_ = A > f1
+    ex = np.where(side_, np.sign(f) * (x1 + (R + spread - x1) * b), ex)
+    ez = np.where(side_, z1 + (deep - z1) * b, ez)
+    c = np.clip((A - f2) / (math.pi - f2), 0, 1)
+    up = h + (1.55 if n == 10 else 1.15)
+    ex = np.where(A > f2, np.sign(f) * (R + spread) * np.cos(c * math.pi / 2) ** .8, ex)
+    ez = np.where(A > f2, deep + .10 * c, ez)
+    ey = np.where(A > f2, .012 + up * np.sin(c * math.pi / 2), ey)
+    rx, rz = R * np.sin(f), -R * np.cos(f)
+    t = np.array([0, .04, .09, .16, .25, .36, .48, .60, .72, .84, .93, 1.0])
+    back = np.clip((A - f1) / (f2 - f1), 0, 1) ** 1.5
+    pleat = sum(k * np.sin(j * f + rnd.uniform(0, 6)) for j, k in ((3, 1.0), (5, .9), (8, .45)))
+    pleat = np.sign(pleat) * np.abs(pleat) ** .75
+    P = []
+    for v in t:
+        g = np.minimum(1, (v / .30)) ** .62 * .55 + .45 * v  # over the edge first, then down
+        g = g * (1 - back) + v ** 1.0 * back
+        d = v ** 1.55 * (1 - back) + back * v ** (1.0 + 1.5 * c)
+        x, z, y = rx + (ex - rx) * g, rz + (ez - rz) * g, h + (ey - h) * d
+        w_ = np.minimum(1, v * 2.2) * (.040 + .050 * v) * (1 - .35 * back) * pleat
+        x, z = x + w_ * np.sin(f) * (1 - .5 * back), z - w_ * np.cos(f) * (1 - back)
+        y = y + w_ * back * .8 * (1 - v)
+        P.append(s + x[:, None] * side + z[:, None] * out + np.maximum(y, .010)[:, None] * UP)
+    P = np.array(P)
+    nn = normals(P)
+    nn[:, 0] = nn[:, -1] = unit(nn[:, 0] + nn[:, -1])
+    want = np.stack([np.sin(f)[:, None] * side - np.cos(f)[:, None] * out * np.where(A < f2, 1, 1)[:, None] + .8 * UP]) * 1.0
+    want = np.where((A > f2)[None, :, None], (-out + UP)[None, None], want)
+    nn = nn * np.where(np.einsum("ijk,ijk->ij", nn, np.broadcast_to(want, nn.shape)) < 0, -1.0, 1.0)[..., None]
+    nn[0] = UP
+    l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=2).mean(1))]
+    q.add("bays", "drawn", P, nn, np.stack([np.broadcast_to(f[None] * (R + .12), P.shape[:2]), np.broadcast_to(-l[:, None], P.shape[:2])], -1), faces(*P.shape[:2]))
+    k = np.array([0, .5, 1.0])[:, None]
+    D = s + (k * rx)[..., None] * side + (k * rz)[..., None] * out + UP * h
+    q.add("bays", "drawn", D, np.broadcast_to(UP, D.shape), np.stack([k * rx + 3, k * rz + 3], -1), faces(*D.shape[:2]))
+    low = P[-1][A <= f2]
+    tube(q, "hem", "hem", low, .013, 6, up=UP)
+    return s, h, side, out
+
+
+def lamp(p, aim, power, wide, colour=NEAR_WHITE, body=True, name="work", size=.035):
+    """A small dark cast lamp on a thin wire from the vault, never over the Buddha."""
+    p, aim = np.asarray(p, float), np.asarray(aim, float)
+    d = unit(aim - p)
+    if body:
+        r = math.hypot(p[0] - C[0], p[2] - C[2])
+        y = float(np.interp(-r, -F.Rr, F.Y)) if r < F.r1 else 10.5
+        y = min(y, F.lip + F.high - .4)
+        tube(q, "wires", "iron", np.array([p + UP * .03, [p[0], y, p[2]]]), .004, 5)
+        turned(q, "lamps", "ring", curve([(.044, -.085), (.040, -.060), (.028, -.020), (.016, .015), (.006, .04)], 2), p + UP * .02, 14)
+    s = float(np.linalg.norm(aim - p))
+    H.light(name, "SPOT", p - UP * .075, power * s * s * 12, colour, size=size, to=aim, wide=wide, blend=.85)
+
+
+def bays():
+    placed, larges, tops = {}, [], {}
+    for n in BAYS:
+        s, h, side, out = bay(n)
+        w = WORKS["bronze"][n]
+        tops[n] = h
+        size = np.array([w["width"], w["height"], w["depth"]])
+        at = s - out * (.13 if n in BIG else .02)
+        away = math.degrees(math.atan2(-out[0], -out[2]))   # it looks to the middle of the bell
+        placed[n] = dict(x=float(at[0]), y=h, z=float(at[2]), turn=away)
+        hold(n, at, h, size, side, out)
+        aim = at + UP * (h + size[1] * .55)
+        wide = 2 * math.degrees(math.atan(.62 * math.hypot(size[0], size[1]) / 3.6)) + 1.6
+        e = -1 if BAYS[n][0] > 0 else 1
+        k = {10: 1.15, 4: .9, 9: 1.35, 3: .95, 6: 1.5}.get(n, 1.05)
+        lamp(at - out * 2.35 + side * e * 1.35 + UP * (h + 2.7), aim, k, wide)
+        lamp(at - out * 1.35 - side * e * 1.75 + UP * (h + 2.1), aim, k * .30, wide, (.80, .90, 1.0))
+        if n in BIG:
+            big = BIG[n]
+            b = s + out * .20 + side * .02
+            y = h + size[1] * 1.12
+            turned(q, "holders", "base", soft([(.105 * big / 2 + .03, h - .01), (.095 * big / 2 + .02, h + .02), (.09 * big / 2 + .02, y - .012), (.10 * big / 2 + .03, y)], .005), b, 28)
+            top(q, "holders", "base", .10 * big / 2 + .027, y, b, n=28)
+            larges.append(dict(spot=n, x=float(b[0]), y=y, z=float(b[2]), turn=away, scale=big, large=True))
+            if n == 6:
+                cradle(b, y, size * big, side, out)
+    return placed, larges, tops
+
+
+def cradle(at, y, size, side, out):
+    """Two hooks under a round mirror and a rest behind it; it leans back a little."""
+    for e in (-1, 1):
+        x = e * size[0] * .27
+        f = at + side * x + UP * y
+        tube(q, "holders", "iron", np.array([f - out * (size[2] + .010) + UP * .030, f - out * (size[2] + .006) + UP * .008, f + out * .010 + UP * .006, f + out * .016 + UP * size[1] * .62]), .0028, 6)
+
+
+def hold(n, at, h, size, side, out):
+    if n == 6:
+        cradle(at, h, size, side, out)
+    if n == 2:
+        for e in (-1, 1):
+            tube(q, "holders", "iron", np.array([at + side * e * size[0] * .27 + UP * (h - .01), at + side * e * size[0] * .27 + UP * (h + .05)]), .012, 10)
+    if n == 9:
+        tube(q, "holders", "iron", np.array([at + out * .03 + UP * (h - .01), at + out * .03 + UP * (h + .06)]), .009, 10)
+
+
+def buddha():
+    """The walking figure at its true size on a slim base; its eyes stand above the eyes of who comes."""
+    s = SPOTS[1]
+    turned(q, "base", "base", soft([(.335, 0), (.335, .030), (.300, .048), (.262, .085), (.246, .20), (.240, BASE - .17), (.252, BASE - .085), (.292, BASE - .045), (.300, BASE - .030), (.300, BASE - .006), (.294, BASE)], .008), s, 72)
+    top(q, "base", "base", .2945, BASE, s, n=72)
+    c = np.array([[s[0] + QUIET * math.sin(a), s[2] - QUIET * math.cos(a)] for a in np.linspace(0, TAU, 145)])
+    H.strip("inlay", "line", c, .030, .0)
+    head = s + UP * (BASE + 1.10)
+    mid = s + UP * (BASE + .74)
+    ins = unit(H.at(math.pi, 1.0) - H.at(0, 0.0))
+    side = np.cross(UP, ins)
+    lamp(s + ins * 3.0 + side * 1.5 + UP * 5.1, mid, 2.3, 21, (.93, .97, 1.0), size=.05)
+    lamp(s + ins * 2.2 - side * 2.9 + UP * 4.2, mid, .85, 21, (1, .84, .64), size=.05)
+    lamp(s - ins * 2.3 + side * 2.0 + UP * 4.6, head, .75, 13, (.86, .93, 1.0), size=.03)
+    # one soft pool on the cloth, behind head and shoulders seen from both doors
+    H.light("pool", "SPOT", H.at(0, 3.5, 5.0), 420, (1, .78, .54), size=.30, to=H.at(0, float(ground(0, 2.4)), 2.4), wide=104, blend=1.0)
+
+
+def rake():
+    """Light along the cloth from both ends, high up: the folds draw themselves, and it dies away downwards."""
+    for g, y, aim, k in ((100, 9.0, (46, 2.6), 420), (-104, 7.2, (-48, 2.0), 240)):
+        a, b = math.radians(g), math.radians(aim[0])
+        H.light("rake", "SPOT", H.at(a, float(ground(a, y)) - 1.5, y), k, WARM, size=.12, to=H.at(b, float(ground(b, aim[1])) - .1, aim[1]), wide=48, blend=1.0)
+
+
+def floors():
+    H.floor("floor", rings=6)
+    for b in F.entrances():
+        a = math.radians(b) - H.az
+        p, s = H.at(a, 9.2)[[0, 2]], SPOTS[1][[0, 2]]
+        d = (s - p) / np.linalg.norm(s - p)
+        k = np.linspace(0, 1, 9)[:, None]
+        H.strip("inlay", "line", p + (s - d * QUIET - p) * k, .036, 0.0)
+    r = Parts()
+    rail(r, F, O, F.floor_r - .16, "fence", "ring", "ring", 1.45, posts_n=10)
+    for key, pieces in r.p.items():
+        for x, m in zip(pieces, r.m[key]):
+            c = x[0].mean(0)
+            a = (math.atan2(c[0] - C[0], -(c[2] - C[2])) - H.az + math.pi) % TAU - math.pi
+            if abs(a) < END - .10:
+                m["only"] = "far"
+            q.p.setdefault(key, []).append(x)
+            q.m.setdefault(key, []).append(m)
+
+
+if __name__ == "__main__":
+    if "shapes" not in sys.argv:
+        paint()
+    walls()
+    H.crown = vent
+    floors()
+    H.lip("hem", "hem")
+    cloth()
+    thick()
+    joined()
+    runners()
+    buddha()
+    placed, larges, tops = bays()
+    rake()
+    tops[1] = BASE
+    look = lambda n: placed.get(n, dict(turn=math.degrees(math.atan2(*(H.at(math.pi, 1.0) - H.at(0, 0.0))[[0, 2]]))))
+    shown = works(F, tops)
+    for w in shown:
+        w.update(look(w["spot"]))
+    shown += [{**next(w for w in shown if w["spot"] == b["spot"]), **b} for b in larges]
+    near = [("cloth", .004), ("edge", .004), ("hem", .004), ("seams", .003), ("patches", .0008), ("runners", .002), ("bays", .003), ("base", .0008), ("holders", .0006), ("wires", .002), ("lamps", .002), ("inlay", .001), ("rail", .010), ("wall", .012), ("cap", .012), ("joints", .008), ("vent", .004), ("lid", .002), ("lip", .004), ("floor", .002), ("outer", .02)]
+    far = [("cloth", .05), ("back", .06), ("edge", .03), ("hem", .04), ("bays", .03), ("base", .01), ("runners", .02), ("rail", .012), ("wall", .05), ("cap", .05), ("joints", .04), ("vent", .02), ("lid", .01), ("lip", .012), ("inlay", .01), ("outer", .03)]
+    middle = [("cloth", .012), ("edge", .010), ("hem", .012), ("seams", .010), ("patches", .003), ("runners", .006), ("bays", .010), ("base", .003), ("holders", .003), ("wires", .004), ("lamps", .006), ("inlay", .003), ("rail", .010), ("wall", .02), ("cap", .02), ("joints", .015), ("vent", .01), ("lid", .004), ("lip", .008), ("floor", .002), ("outer", .02)]
+    dense = [("bays", 60), ("cloth", 34), ("base", 60), ("floor", 34), ("inlay", 24), ("edge", 30), ("hem", 24), ("patches", 30), ("seams", 24), ("holders", 60), ("runners", 24), ("wall", 12), ("cap", 9), ("joints", 12), ("rail-panel", 14), ("rail", 14), ("lip", 12), ("back", 2), ("outer", 5), ("wires", 4), ("lamps", 20)]
+    ring_ = [[round(float(v), 3) for v in SPOTS[1][[0, 2]] + .36 * np.array([math.sin(k * TAU / 20), -math.cos(k * TAU / 20)])] for k in range(20)]
+    seats = [dict(what=f"the cloth drawn over the seat of bronze-{n}", floor=0, high=round(tops[n], 2), poly=[[round(float(v), 3) for v in SPOTS[n][[0, 2]] + (WIDE.get(n, .33) + .22) * np.array([math.sin(k * TAU / 12), -math.cos(k * TAU / 12)])] for k in range(12)]) for n in BAYS]
+    g = np.linspace(-END, END, 40)
+    hang = np.concatenate([[H.at(x, float(ground(x, 0)) - .42) for x in g], [H.at(x, float(F.factor(x)) * F.floor_r - .02) for x in g[::-1]]])
+    seats.append(dict(what="the foot of the great cloth", floor=0, high=9.0, poly=[[round(float(v), 3) for v in p[[0, 2]]] for p in hang]))
+    H.finish(shown, dict(tops=tops, blocked=[dict(what="the base of the Buddha", floor=0, high=2.1, poly=ring_), *seats]), near, far, dense, skip=("wires", "lamps", "holders", "patches", "seams"), export=True, middle=middle)
+    print("places", {n: [round(float(v), 4) for v in p[[0, 2]]] for n, p in SPOTS.items()})

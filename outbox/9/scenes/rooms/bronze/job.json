@@ -1,0 +1,69 @@
+{
+ "room": "bronze",
+ "web": true,
+ "samples": 40,
+ "seconds": 200,
+ "exposure": 0.6,
+ "shots": [
+  {
+   "name": "door",
+   "from": [
+    110.89,
+    8.8
+   ],
+   "az": 282.6,
+   "pitch": 5,
+   "fov": 80
+  },
+  {
+   "name": "second",
+   "from": [
+    24.11,
+    8.8
+   ],
+   "az": 212.4,
+   "pitch": 5,
+   "fov": 80
+  },
+  {
+   "name": "middle",
+   "from": [
+    67.5,
+    2.2
+   ],
+   "az": 247.5,
+   "pitch": 4,
+   "fov": 72
+  },
+  {
+   "name": "near",
+   "from": [
+    341.49,
+    7.155
+   ],
+   "az": 0.2,
+   "pitch": -3,
+   "fov": 60
+  },
+  {
+   "name": "bay",
+   "from": [
+    310.1,
+    6.365
+   ],
+   "az": 293.3,
+   "pitch": -8,
+   "fov": 58
+  },
+  {
+   "name": "small",
+   "from": [
+    284.68,
+    6.108
+   ],
+   "az": 300.0,
+   "pitch": -9,
+   "fov": 56
+  }
+ ]
+}
