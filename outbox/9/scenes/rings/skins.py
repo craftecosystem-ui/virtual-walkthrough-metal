@@ -24,6 +24,9 @@ def skin(where):
     return f
 
 
+four = lambda v: max(16, 16 * int(round(v / 16)))  # both sides of every picture are multiples of 16, or it cannot be packed
+
+
 def keep(name, pics, metres, **more):
     me = name.split("-")[0]
     f = OUT / "skins" / me / "table.json"
@@ -156,7 +159,7 @@ def house_limefoot(name):
     """The lowest metre of the same wall, worn where backs and hands touch it."""
     C = cloth(LIME, LIME, .0016, 3)
     c, q, H = dirtied(C, limed(C, False, 31), foot=True)
-    n = int(round(C.H * LOW / LIME))
+    n = 16 * math.ceil(C.H * LOW / LIME / 16)
     keep(name, (c[:n], q[:n], None, C.grad(H)[:n], None), (LIME, n / C.H * LIME))
 
 
