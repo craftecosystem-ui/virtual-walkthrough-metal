@@ -238,7 +238,7 @@ class Limb:
         c, front, side = frame(CORE)
         return at(CORE, X[..., 0], X[..., 1], X[..., 2]), side * n[..., :1] + front * n[..., 1:2] + UP * n[..., 2:]
 
-    def skin(self, name, look, x0, x1, m=28, n=24, pitch=0.0, out=0.0):
+    def skin(self, name, look, x0, x1, m=28, n=24, pitch=0.0, out=0.0, part=(-math.pi / 2, TAU - math.pi / 2)):
         if pitch:
             k = np.arange(round((x1 - x0) / pitch))
             p = (x1 - x0) / len(k)
@@ -250,7 +250,7 @@ class Limb:
         else:
             x = np.linspace(x0, x1, n)
             out = np.full(len(x), out)
-        d = np.linspace(0, TAU, m + 1) - math.pi / 2
+        d = np.linspace(*part, m + 1)
         X, D, U = np.repeat(x[:, None], m + 1, 1), np.repeat(d[None], len(x), 0), np.repeat(out[:, None], m + 1, 1)
         if pitch:                                         # rolled by hand: no strand as thick as the next, none quite straight
             g = np.random.default_rng(len(x) + m)
@@ -293,16 +293,25 @@ def horse():
     head = Limb([(1.16, 3.52, 0), (1.40, 3.50, 0), (1.70, 3.26, 0), (1.93, 3.00, 0)], [(0, .02), (.05, .13), (.16, .20), (.35, .215), (.62, .145), (.80, .130), (.93, .140), (.985, .10), (1, .01)], .86)
     L, W = drum.long, "wax"
     x1 = .41 * L                                          # so far the thread is wound
-    drum.skin("horse", "earth", x1 - .06, L, 32, 22)
+    half = math.pi / 2                                    # one flank is still bare clay, the other is laid full of threads
+    drum.skin("horse", "earth", x1 - .06, L, 20, 22, part=(-half, half))
+    drum.skin("horse", "wound", x1 - .06, L, 20, 22, part=(half, 3 * half))
+    for a, x in ((half, .74), (-half, 1.15)):             # where the two meet, a plait along the back and under the belly
+        b = drum.side(x1 + .03, x1 + x, a)
+        b.plait(0, .045, .15, .0125, W)
+    for i in range(9):                                    # the next threads, begun from the back and not yet laid down to the belly
+        d = np.linspace(half - .06, half - (1.95 - .19 * i + .13 * math.sin(2.7 * i)), 14 - i // 2)
+        lay("laid", W, *drum.on(x1 + .062 + .034 * i + .006 * np.sin(3 * d + i), d, .003), .0155, 5)
     drum.skin("wound", "strand", .10, x1 - .20, 28, pitch=.062)
-    drum.skin("horse", "earth", .0, .12, 20, 6)
+    drum.skin("horse", "wound", .0, .12, 20, 6)
     drum.skin("horse", "earth", x1 - .22, x1 - .04, 32, 4)
     b = drum.band(x1 - .115)                              # the last band laid is a band of spirals between two plain threads
     b.spirals(0, .120, .0115, W, 2.0, seg=17)
     for d in (-.078, .078):
         b.run(d, .013, W, .10)
     drum.band(x1 - .01).plait(0, .045, .15, .0125, W)
-    neck.skin("horse", "earth", 0, neck.long, 24, 12)
+    neck.skin("horse", "wound", 0, .37, 24, 7)
+    neck.skin("horse", "earth", .72, neck.long, 24, 6)
     neck.skin("wound", "strand", .34, .74, 20, pitch=.058)
     b = neck.band(.82)
     n = b.zigzag(0, .075, .11, .010, W)
@@ -310,7 +319,8 @@ def horse():
     b.pearls(.018, n, .013, W, .5)
     for x in (.765, .875, .905):
         neck.band(x).run(0, .012, W, .10)
-    head.skin("horse", "earth", 0, head.long, 20, 22)
+    head.skin("horse", "wound", 0, .67 * head.long, 20, 16)
+    head.skin("horse", "earth", .67 * head.long, head.long, 20, 8)
     for x, r in ((.32, .012), (.35, .012), (.66, .011), (.69, .011)):
         head.band(x).run(0, r, W, .07)
     for e in (0, math.pi):                                # eyes: a rolled thread with a ball in it
@@ -321,25 +331,28 @@ def horse():
     for e in (-1, 1):                                     # ears
         E = np.array([(1.30, 3.64, .09), (1.27, 3.78, .12), (1.27, 3.91, .13), (1.30, 4.00, .12)])
         tube(q, "horse", "earth", up(E[:, 0], E[:, 1], E[:, 2] * e), [.050, .062, .040, .006], 8)
-    # the mane: one thick thread that runs to and fro over the crest
-    t = np.linspace(0, 1, 15 * 10 + 1)
-    s = t * (neck.long - .10) + .10
-    a = math.pi / 2 + .0 * s
-    P, N = neck.on(s, a, .045 + .085 * (1 - np.cos(TAU * 15 * t)) / 2 * (.75 + .25 * np.sin(math.pi * t)))
-    P = P + (frame(CORE)[1] * .035) * np.sin(TAU * 15 * t)[:, None]
-    tube(q, "mane", W, P, .021, 6)
+    # the mane: a comb of threads rolled up to discs, upright on the crest
+    n = 13
+    for i in range(n):
+        x = .13 + (neck.long - .17) * i / (n - 1)
+        size = .080 * (.72 + .28 * math.sin(math.pi * (i + 1.5) / (n + 2)))
+        (p, p1), (u, _) = neck.on(np.array([x, x + .02]), np.array([half, half]), .0)
+        t_ = unit(p1 - p)
+        k = np.linspace(0, 1, 23)
+        a = -half + TAU * 1.9 * (k - 1) * (1 if i % 2 else -1)      # its end lies at the foot of the disc
+        r = .016 + (size - .016) * k
+        tube(q, "mane", W, p + u * (size * .93) + r[:, None] * (np.cos(a)[:, None] * t_ + np.sin(a)[:, None] * u), .0150, 5)
     for x, z in ((-.80, -.33), (-.80, .33), (.66, -.33), (.66, .33)):
-        y = 1.62 if x < 0 else 1.76
-        leg = Limb([(x, y, z), (x - .02 * np.sign(x), .95, z * 1.04), (x, .40, z * 1.06), (x, .055, z * 1.06)], [.215, .175, .150, .150, .165, .20])
-        leg.skin("horse", "earth", 0, leg.long, 18, 8)
-        if x < 0:
-            leg.skin("wound", "strand", 0, leg.long - .20, 14, pitch=.058)
-            [leg.band(leg.long - .150).run(d_, .013, W, .09) for d_ in (-.02, .02)]
-        else:
-            for v in (.30, .335, .12):
-                leg.band(leg.long - v).run(0, .013, W, .09)
+        y = 1.62 if x < 0 else 1.76                       # full at the shoulder, a knee, a thin shank, a hoof
+        bend = -.045 if x < 0 else .030
+        leg = Limb([(x, y, z), (x + bend * .5, 1.05, z * 1.03), (x + bend, .78, z * 1.05), (x + bend * .3, .42, z * 1.06), (x, .125, z * 1.06)], [(0, .225), (.16, .180), (.42, .112), (.53, .106), (.60, .112), (.68, .092), (.88, .078), (.96, .088), (1, .100)], n=80)
+        bare = x > 0 and z > 0
+        leg.skin("horse", "earth" if bare else "wound", 0, leg.long, 18, 20)
+        for v in (.040, .068) if not bare else (.040,):
+            leg.band(leg.long - v).run(0, .012, W, .07)
+        leg.band(leg.long * .575).run(0, .012, W, .08)
         p = up(x, 0, z * 1.06)
-        turned(q, "horse", "earth", soft([(.215, 0), (.215, .05), (.185, .075)], .012), p, 20)
+        turned(q, "horse", "earth", curve([(.158, 0), (.156, .022), (.130, .085), (.108, .135), (.090, .150)], 2), p, 20)
     # the tail, a plait of three threads
     T = way([(-1.17, 1.80, 0), (-1.42, 1.78, 0), (-1.58, 1.45, 0), (-1.60, 1.00, 0), (-1.52, .62, 0)], 12)
     B = unit(np.cross(np.gradient(T, axis=0), [0, 0, 1.0]))

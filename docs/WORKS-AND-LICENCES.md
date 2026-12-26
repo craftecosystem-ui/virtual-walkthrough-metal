@@ -18,14 +18,14 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Copper Bell | 11 | 8 | 3 | 0 |
 | Bronze Bell | 9 | 9 | 0 | 2 |
 | Brass Bell | 11 | 6 | 5 | 0 |
-| Thread Bell | 9 | 5 | 4 | 3 |
+| Thread Bell | 12 | 5 | 7 | 3 |
 | Iron Bell | 9 | 7 | 2 | 0 |
 | Bidri Bell | 9 | 9 | 0 | 0 |
 | Silver Bell | 9 | 7 | 2 | 0 |
 | Gold Bell | 11 | 5 | 6 | 0 |
 | Lamp | 36 | 30 | 6 | 26 |
 | The Dancer, crown | 13 | 12 | 1 | 6 |
-| **All** | **127** | **98** | **29** | **37** |
+| **All** | **130** | **98** | **32** | **37** |
 
 <!-- /works:count -->
 
@@ -52,7 +52,10 @@ Name the author, link the licence, say what was changed. These are the works und
 | Thread Bell | [Openwork throne with a sun disc bearing the sign Om](https://sketchfab.com/3d-models/8aed09780cf840de8ba7634b2f7174f7) | Världskulturmuseerna | Världskulturmuseet, Gothenburg |
 | Thread Bell | [Gold weight: a pair of sandals](https://figshare.arts.ac.uk/articles/media/Pitt_Rivers_Museum_1987_33_1_Copper_alloy_weight_for_weighing_gold_in_the_shape_of_a_pair_of_sandals/25020770) | Louisa Minkin, Thomas Allison | Pitt Rivers Museum, Oxford |
 | Thread Bell | [Gold weight: a stool](https://figshare.arts.ac.uk/articles/media/Pitt_Rivers_Museum_Object_number1987_33_19_Copper_alloy_weight_for_weighing_gold_in_the_shape_of_a_stool/25021121) | Louisa Minkin, Thomas Allison | Pitt Rivers Museum, Oxford |
-| Thread Bell | [Round ornament (kinga) with engraving, cut-outs and gilding](https://zenodo.org/records/4560326) | Catherine Anne Cassidy, Skúli Gunnarsson, Alan Miller, Iain Oliver | National Museum of Iceland |
+| Thread Bell | [Hanging vessel](https://sketchfab.com/3d-models/19882e1bd4fb4c6ebf37ee713d4f9c91) | Historiska | Historiska museet, Stockholm |
+| Thread Bell | [Gold weight: two crossed crocodiles](https://doi.org/10.25441/arts.25020983.v1) | Louisa Minkin, Thomas Allison | Pitt Rivers Museum, Oxford |
+| Thread Bell | [Gold weight: a knife with an animal's head](https://doi.org/10.25441/arts.25020977.v1) | Louisa Minkin, Thomas Allison | Pitt Rivers Museum, Oxford |
+| Thread Bell | [Gold weight: two peanuts in the shell](https://doi.org/10.25441/arts.25021100.v1) | Louisa Minkin, Thomas Allison | Pitt Rivers Museum, Oxford |
 | Iron Bell | [Sword guard with Yoshitsune, Benkei and a plum tree](https://sketchfab.com/3d-models/05ba93c652524bd3a31d57306e84835b) | Museum für Kunst und Gewerbe Hamburg | Museum für Kunst und Gewerbe Hamburg |
 | Iron Bell | [Iron with a rooster, filled with coals](https://zenodo.org/records/17749998) | Miladinov, Peter, Kamburov, Cyril | Specialized Museum of Carving and Iconography, Tryavna, Bulgaria (Raykova House) |
 | Silver Bell | [Punch-marked silver coin, Mauryan](https://sketchfab.com/3d-models/928b298099a2411a89d4a5946c197b34) | Frank McMains | not told |

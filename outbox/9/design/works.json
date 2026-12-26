@@ -24,22 +24,22 @@
  },
  "totals": {
   "far": {
-   "works": 127,
-   "triangles": 413480,
-   "bytes": 25433528,
-   "pictureMemoryMB": 378.9
+   "works": 130,
+   "triangles": 407156,
+   "bytes": 25533888,
+   "pictureMemoryMB": 386.1
   },
   "near": {
-   "works": 127,
-   "triangles": 5705059,
-   "bytes": 287714244,
-   "pictureMemoryMB": 6037.6
+   "works": 130,
+   "triangles": 5991443,
+   "bytes": 291603244,
+   "pictureMemoryMB": 6155.2
   },
   "full": {
-   "works": 127,
-   "triangles": 34673927,
-   "bytes": 1036687336,
-   "pictureMemoryMB": 21895.3
+   "works": 130,
+   "triangles": 33781762,
+   "bytes": 1042842660,
+   "pictureMemoryMB": 22636.7
   }
  },
  "works": [
@@ -4064,11 +4064,11 @@
    "room": "thread",
    "spot": 9,
    "where": "around",
-   "height": 0.227,
-   "width": 0.21,
-   "depth": 0.183,
+   "height": 0.1887,
+   "width": 0.208,
+   "depth": 0.1394,
    "sizeAsStated": "Diameter 210 mm, Höjd 90 mm",
-   "sizeFrom": "the museum's record; the box is that of the vessel as it hangs, its underside to the front and tipped up by 30 degrees",
+   "sizeFrom": "the greatest diameter of the scan brought to the 210 mm of the museum's record; the box is that of the vessel as it hangs, its underside to the front and leaning back by 30 degrees",
    "sacred": false,
    "weapon": false,
    "rest": "hangs on two threads through the holes of its neck; a third holds the rim of its mouth back",
@@ -4086,10 +4086,66 @@
    "material": "bronze",
    "unknown": [],
    "note": "The model's page: made by lost-wax casting, the ornament most likely already in the wax, worn at the back in a belt. The museum's record calls the ornament punched.",
-   "faults": "no prepared file yet, a stand-in is drawn",
+   "faults": "along its own axis the scan is 103 mm high, the museum's record says 90 mm",
    "mark": 5,
    "onDisk": false,
-   "sourceTriangles": 24994
+   "sourceTriangles": 24994,
+   "files": {
+    "far": {
+     "file": "web/pieces/19882e1b.far.glb",
+     "triangles": 2990,
+     "bytes": 109204,
+     "pictureMemoryMB": 2.7,
+     "pictures": {
+      "colour": [
+       "512x512"
+      ],
+      "shade, roughness, metalness": [
+       "16x16"
+      ],
+      "relief": [
+       "512x512"
+      ]
+     },
+     "movedMm": null
+    },
+    "near": {
+     "file": "web/pieces/19882e1b.glb",
+     "triangles": 24994,
+     "bytes": 1365504,
+     "pictureMemoryMB": 42.7,
+     "pictures": {
+      "colour": [
+       "2048x2048"
+      ],
+      "shade, roughness, metalness": [
+       "16x16"
+      ],
+      "relief": [
+       "2048x2048"
+      ]
+     },
+     "movedMm": null
+    },
+    "full": {
+     "file": "web/pieces/19882e1b.full.glb",
+     "triangles": 24994,
+     "bytes": 4886016,
+     "pictureMemoryMB": 170.7,
+     "pictures": {
+      "colour": [
+       "4096x4096"
+      ],
+      "shade, roughness, metalness": [
+       "16x16"
+      ],
+      "relief": [
+       "4096x4096"
+      ]
+     },
+     "movedMm": null
+    }
+   }
   },
   {
    "id": "pit-1987.33.99",

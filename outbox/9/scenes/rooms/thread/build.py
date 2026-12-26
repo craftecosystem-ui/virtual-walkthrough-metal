@@ -81,7 +81,7 @@ def pendant(b, u, w, y):
     return p
 
 
-MUCH = {1: 1.7, 2: 2.0, 6: 3.3, 7: .42, 8: 5.6, 9: 1.0, 3: 1.1, 4: 5.0, 5: 2.2, 10: 1.8, 11: 2.0, 12: 6.0}     # dark metal wants more light than bright
+MUCH = {1: 1.7, 2: 2.0, 6: 3.3, 7: .20, 8: 9.0, 9: .35, 3: 1.1, 4: 5.0, 5: 2.2, 10: 1.8, 11: 2.0, 12: 6.0}     # dark metal wants more light than bright
 
 
 def works_light(larges):
@@ -121,9 +121,11 @@ def light():
     turned(q, "lamps", "clayin", curve([(.05, -.30), (.13, -.27), (.17, -.16), (.15, -.08), (.13, -.09), (.0, -.17)], 3), low, 18)
     H.light("great", "SPOT", low, 520, (1, .72, .44), size=.12, to=at(MOULD, -.35, .75, 2.05), wide=72, blend=.8)
     cup = pendant(NET, 0, .10, 2.72)                      # one small lamp within the net: from the door it finds the works
-    H.light("great", "SPOT", cup, 90, WARM, size=.06, to=at(NET, 0, -.85, 1.40), wide=84, blend=.9)
-    side = pendant(NET, .98, -.44, 1.96)                  # from the side, almost along the vessel's face: it brings out the fine spirals
-    H.light("great", "SPOT", side, 170, WARM, size=.03, to=at(NET, 0, -.52, 1.51), wide=26, blend=.7)
+    H.light("great", "SPOT", cup, 40, WARM, size=.06, to=at(NET, 0, -.85, 1.40), wide=84, blend=.9)
+    side = pendant(NET, 1.12, -.50, 1.84)                 # from the side, almost along the vessel's face: it brings out the fine spirals
+    H.light("great", "SPOT", side, 95, WARM, size=.05, to=at(NET, 0, -.52, 1.51), wide=26, blend=.7)
+    left = pendant(NET, -1.06, -.42, 1.62)                # and one from the other side for the insect and the figure: relief, not an even glow
+    H.light("great", "SPOT", left, 60, WARM, size=.05, to=at(NET, -.30, -.88, 1.42), wide=34, blend=.8)
     H.light("belly", "AREA", at(MOULD, -2.3, 2.1, 1.6), 14, (1, .72, .44), size=(.6, .3), to=at(MOULD, -1.35, .9, 0), spread=70)   # its glow on the shards
     H.light("inside", "POINT", at(MOULD, 0, .30, 2.45), 45, WARM, size=.12)   # so that the hollow is warm, not black
     H.light("inside", "POINT", at(NET, 0, 0, 3.2), 9, WARM, size=.1)
@@ -135,8 +137,12 @@ def light():
     n = 24
     for i in range(n):                                    # the evening comes in under the rim, broad and soft, a little stronger from where the sun went down
         a = TAU * (i + .5) / n
-        west = (1 + math.cos(a + H.az - math.radians(285))) / 2
-        H.light("evening", "AREA", H.at(a, F.floor_r - .3, F.lip - .55), 58 * (.7 + .6 * west), (1, .58 - .06 * west, .34 - .08 * west), size=(TAU * F.floor_r / n, .9), to=H.at(a, F.floor_r - 6.3, F.lip + 1.65), spread=170)
+        west = (1 + math.cos(a + H.az - math.radians(157))) / 2        # both doors look to the far half: there the sky's blue comes in, behind the visitor the last warm light
+        k = west ** .8
+        H.light("evening", "AREA", H.at(a, F.floor_r - .3, F.lip - .55), 62 * (.62 + .50 * k), (.34 + .66 * k, .46 + .10 * k, 1 - .70 * k), size=(TAU * F.floor_r / n, .9), to=H.at(a, F.floor_r - 6.3, F.lip + 1.65), spread=170)
+    for i in range(12):                                   # high under the crown it is night already: blue on the upper turns of the wall, the thread runs bright over it
+        a = TAU * (i + .5) / 12
+        H.light("dusk", "AREA", H.at(a, 2.6, F.lip + F.high * .50), 26, (.20, .36, 1), size=(1.6, 1.2), to=H.at(a, 9.0, F.lip + F.high * .66), spread=150)
     for l in H.lights:                                    # all were set by eye with the camera at 0.6; the museum shows every room at 0
         l["power"] *= 2 ** .6
 

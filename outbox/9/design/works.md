@@ -1,6 +1,6 @@
 # The works of the first part
 
-State of 24 December 2026, 10:12 UTC. The lists of the brass and the gold bell are of 25 December 2026. 128 places; 127 works are prepared in three files each (far, near, full), 1 not yet. Sizes are height × width × depth in centimetres, as the work stands in the museum. Every licence was read on the model's own record. A dash in the last column means that none of these facts is missing. All other values are in works.json.
+State of 24 December 2026, 10:12 UTC. The lists of the brass and the gold bell are of 25 December 2026, that of the thread bell of 26 December 2026. 130 places; 130 works are prepared in three files each (far, near, full). Sizes are height × width × depth in centimetres, as the work stands in the museum. Every licence was read on the model's own record. A dash in the last column means that none of these facts is missing. All other values are in works.json.
 
 ## Bell of copper
 
@@ -60,7 +60,7 @@ State of 24 December 2026, 10:12 UTC. The lists of the brass and the gold bell a
 | 6 | Terminal in the Form of Garuda | 12th-13th century; Cambodia | Minneapolis Institute of Art, 70.11 | CC0 1.0 | Minneapolis Institute of Art | [model](https://sketchfab.com/3d-models/db9e1456641a4a31bef13e34da9021d5), [record](https://collections.artsmia.org/art/1780) | 17.8 × 8.6 × 4.9 | – |
 | 7 | Insect Bell Pendant | 400–1100; Isthmian Region (Panama), Coclé, 5th century-12th century | Cleveland Museum of Art, 2015.12 | CC0 1.0 | Cleveland Museum of Art | [model](https://sketchfab.com/3d-models/ab195eaf070b43f2b647c96a70a169f0), [record](https://clevelandart.org/art/2015.12) | 2.5 × 2.2 × 1.2 | – |
 | 8 | Figural Pendant | 400–700; Panama, Darién or Venado Beach region, Openwork style, 5th-8th Century | Cleveland Museum of Art, 1946.80 | CC0 1.0 | Cleveland Museum of Art | [model](https://sketchfab.com/3d-models/bb5d1a75ed0e4068b9b965e4b6eb5945), [record](https://clevelandart.org/art/1946.80) | 7.7 × 5.4 × 2.3 | – |
-| 9 | Round ornament (kinga) with engraving, cut-outs and gilding | just before the 14th century; probably of Icelandic origin; found at Skriðuklaustur | National Museum of Iceland, 7229 | CC BY 4.0 | Catherine Anne Cassidy, Skúli Gunnarsson, Alan Miller, Iain Oliver | [model](https://zenodo.org/records/4560326) | 4.3 × 4.4 × 1.0 | material |
+| 9 | Hanging vessel | 900 to 700 BC in the museum's record, about 700 to 500 BC on the model's page; found at Bjurvik, Hjorted parish, Småland, Sweden | Historiska museet, Stockholm, 4323 | CC BY 4.0 | Historiska | [model](https://sketchfab.com/3d-models/19882e1bd4fb4c6ebf37ee713d4f9c91), [record](https://samlingar.shm.se/object/AACFA295-E6C3-474E-8EF0-8947F94CF866) | 18.9 × 20.8 × 13.9 | – |
 | 10 | Gold weight: two crossed crocodiles | Ghana, Ashanti | Pitt Rivers Museum, Oxford, 1987.33.99 | CC BY 4.0 | Louisa Minkin, Thomas Allison | [model](https://doi.org/10.25441/arts.25020983.v1) | 4.5 × 4.6 × 2.2 | date |
 | 11 | Gold weight: a knife with an animal's head | Ghana | Pitt Rivers Museum, Oxford, 1987.33.5 | CC BY 4.0 | Louisa Minkin, Thomas Allison | [model](https://doi.org/10.25441/arts.25020977.v1) | 2.0 × 10.0 × 1.8 | date |
 | 12 | Gold weight: two peanuts in the shell | Ghana | Pitt Rivers Museum, Oxford, 1987.33.35 | CC BY 4.0 | Louisa Minkin, Thomas Allison | [model](https://doi.org/10.25441/arts.25021100.v1) | 1.7 × 4.2 × 2.1 | date |
@@ -184,7 +184,6 @@ State of 24 December 2026, 10:12 UTC. The lists of the brass and the gold bell a
 
 ## Missing, doubtful or open
 
-- **Missing, thread 5:** the lost-wax bracelet from Nigeria (dd512dcd). Its page carries no licence and offers no file any more (read on 24 December 2026), so it is left out. A replacement is being chosen.
 - **Size measured by us, thread 1:** the museum's record of the Indian openwork throne has no size. Ours is read from the scale in the museum's photographs and may be wrong by a tenth.
 - **Size does not fit the museum's text:** lamp 23 (the scan is 30.9 cm high with its hanging part, the museum says 21.7 cm), lamp 13 (the museum's 18.1 × 7.9 × 3.7 cm seems to belong to another work, the scan has 22.4 × 12.2 × 9.6 cm), brass 6 (39.6 cm high, the museum says 45 cm), silver 5 (21.6 cm, the museum says 19.1 cm).
 - **File scaled to the museum's size:** bronze 1 (the file is 1.61 m high, the museum says 1.28 m), lamp 11 (the file was a sixth too small).
@@ -193,4 +192,4 @@ State of 24 December 2026, 10:12 UTC. The lists of the brass and the gold bell a
 - **Iron 9, the lamellophone:** only the tongues are iron, the body is wood.
 - **Open, arms:** iron 3 (mace), iron 4 (sword guard), iron 8 (helmet of a civic guard); lamp 24 shows a man with a sword.
 - **Open, a vessel for the dead:** silver 2 is an urn for ashes.
-- **Could not be filled as asked:** no open Dhokra or Bastar work with a known size was found; the bell of thread shows an Indian cast lattice throne and relatives from Ghana, Tibet, Cambodia, Panama and Iceland. There is one open bidri work beside the crown's basin (the pandan); the other eight of that bell are inlaid metal from Iran, China, Rome and Greece and are named so. No open gold or iron from India with a known size was found, and no Indian lamp or censer.
+- **Could not be filled as asked:** no openly licensed scan of a Dhokra or Bastar work was found; the bell of thread shows an Indian cast lattice throne, a bracelet of brass beads from Hampi and relatives from Ghana, Tibet, Cambodia, Panama and Sweden. There is one open bidri work beside the crown's basin (the pandan); the other eight of that bell are inlaid metal from Iran, China, Rome and Greece and are named so. No open gold or iron from India with a known size was found, and no Indian lamp or censer.

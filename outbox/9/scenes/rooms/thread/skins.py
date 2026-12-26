@@ -96,7 +96,7 @@ def beaten(t, n=4096):
     lip = np.exp(-((far - .075) / .030) ** 2) + .35 * np.exp(-((far - .15) / .07) ** 2)
     in_ = 1 - smooth(.040, .066, far)
     pale, dent = strokes(n, n, px, 65, 26, 0, 0)          # here and there a straw
-    c = mix(V(.205, .083, .044), V(.335, .148, .084), np.clip(.5 + .20 * big + .15 * mid + .07 * fine, 0, 1))
+    c = mix(V(.170, .102, .070), V(.275, .172, .122), np.clip(.5 + .20 * big + .15 * mid + .07 * fine, 0, 1))
     c = mix(c, c * 1.35 + V(.03, .022, .012), .5 * np.clip(pale * 2.2, 0, 1)) * (1 - .35 * in_ + .10 * lip)[..., None]
     h = .0022 * dents + .0011 * mid + .00022 * fine + .0022 * lip - .0035 * in_
     rough = np.clip(.62 + .05 * mid + .04 * fine - .06 * big + .05 * lip, .42, .85)
@@ -154,6 +154,27 @@ def wax(t, name, strands, n=2048, tile=.96, light=(.56, .245, .024), dark=(.30, 
     save(ME, name, c, rough, 0, sl.astype(np.float32), (tile * (1.5 if strands else 1), tile), t, glow=(np.clip(.25 + .75 * thin, 0, 1), inside * V(1, .36, .035)) if inside else None)
 
 
+def wound(t, n=2048, strands=32, tile=.96):
+    """Wax threads laid side by side, 45 mm wide in the picture: their roundness is in the relief, their grooves are dark, no two have one tone."""
+    rng = np.random.default_rng(77)
+    A = Area(n, n, tile / n)
+    X = np.arange(n) / n
+    s = X[None] * strands + .22 * (cloud(n, 7, 4, rng) - .5) + .10 * (cloud(n, strands, 9, rng) - .5)
+    i, u = np.floor(s).astype(int) % strands, s % 1
+    e = np.abs(2 * u - 1)                                 # 0 on the back of a thread, 1 in the groove
+    big, fine = cloud(n, 6, 6, rng), cloud(n, 70, 70, rng)
+    tone = rng.uniform(0, 1, strands)[i] * .55 + cloud(n, strands, 6, rng) * .45
+    c = mix(V(.60, .285, .040), V(.36, .145, .018), np.clip(tone + .20 * (big - .5) + .16 * (fine - .5), 0, 1))
+    groove = smooth(.62, 1.0, e)
+    c = c * (1 - .72 * groove + .10 * (1 - e))[..., None]
+    c = mix(c, V(.30, .22, .15), .35 * groove * cloud(n, 40, 24, rng))   # clay dust in the grooves
+    wide_ = tile * 1.5 / strands
+    d = np.clip(-(2 * u - 1) / np.sqrt(np.maximum(1 - (2 * u - 1) ** 2, .16)) * .62, -1.4, 1.4)
+    sl = A.relief((.0006 * fine + .0012 * cloud(n, strands, 14, rng)).astype(np.float32), True) + A.slope("beat", tile / 4, .35)
+    sl[..., 0] += d
+    save(ME, "wound", c, np.clip(.46 + .12 * fine + .25 * groove, 0, 1), 0, sl.astype(np.float32), (wide_ * strands, tile), t, hollow=1 - .55 * groove, glow=(np.clip(.20 + .25 * (1 - e), 0, 1), .030 * V(1, .36, .035)))
+
+
 def paint():
     from greats import BODY, CLAY, ROUND, arc, P_
     t = {}
@@ -168,11 +189,11 @@ def paint():
     earth(t, "mould", (2 * np.pi * ROUND, long), w, int(long / (2 * np.pi * ROUND) * w) + 1, (.235, .082, .036), (.120, .046, .025), 3, soot=smoke)
     earth(t, "clayin", (1.2, 1.2), 1024, 1024, (.300, .118, .052), (.180, .070, .034), 5, 600, 1800, 0)
     earth(t, "coat", (1.4, 1.4), 1024, 1024, (.130, .112, .062), (.072, .062, .036), 7, 200, 500, 10)
-    earth(t, "earth", (2.0, 2.0), 2048, 2048, (.175, .108, .064), (.105, .064, .040), 9, 500, 1500, 12)
-    clay(t, "wall", (.190, .088, .052), (.280, .135, .082), 2.16, coil=.12, rough=(.62, .85), deep=.4)
+    earth(t, "earth", (2.0, 2.0), 2048, 2048, (.300, .268, .212), (.195, .172, .134), 9, 500, 1500, 12)
+    clay(t, "wall", (.128, .098, .086), (.196, .150, .128), 2.16, coil=.12, rough=(.62, .85), deep=.4)
     clay(t, "soot", (.038, .023, .015), (.062, .037, .024), 1.8, 1024, deep=.6)
     clay(t, "warm", (.074, .040, .022), (.112, .061, .034), 1.8, 1024, deep=.6)
-    clay(t, "calm", (.120, .073, .045), (.155, .095, .059), 1.8, 1024, deep=.4)   # behind the works in the net
+    clay(t, "calm", (.128, .114, .094), (.165, .148, .122), 1.8, 1024, deep=.4)   # behind the works in the net
     beaten(t)
     ring(ME, t, "bronze", (.86, .60, .30), (.30, .165, .070), 1.0, 1024, (.24, .44), (.35, .95))
     ring(ME, t, "cast", (.86, .60, .30), (.30, .165, .070), 1.0, 1024, (.24, .44), (.35, .95))
@@ -181,6 +202,7 @@ def paint():
     ring(ME, t, "deep", (.150, .088, .044), (.045, .027, .016), 1.0, 1024, (.40, .60))
     wax(t, "strand", 16)
     wax(t, "wax", 0)
+    wound(t)
     wax(t, "pad", 0, 1024, .48, (.250, .092, .017), (.070, .026, .009), 0)
     flat(ME, "felt", (.020, .016, .014), t, rough=.85)
     flat(ME, "melt", (1, .5, .15), t, glow=(13.7, 5.2, .84))
