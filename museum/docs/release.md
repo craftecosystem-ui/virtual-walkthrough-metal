@@ -15,11 +15,11 @@ State of 26 December 2026.
 | Copper | bake `6ee3cbb`; the one before it was seen in a browser | a look; its shadow maps, which the engine cannot read yet |
 | Brass | bake `682f770` | a look at it in a browser |
 | Iron | bake `bc912a0` | a look; 89 MB when one stands close, over the 60 MB we aim at |
-| House, a later floor | bake `e8edd7b` | a new bake; `1817e17` is refused, its lamps make the works white |
-| Voice, a later floor | bake `c4530c7`, from a run that keeps it until 9 January 2027 | a look; its places in the plan of `main` (`6e644e0`), its works and labels; the next bake in the release |
+| House, a later floor | bake `9094afa` | a look; its works and labels; `1817e17` is refused, its lamps make the works white |
+| Voice, a later floor | bake `c4530c7`, from a run that keeps it until 9 January 2027 | a look; its works and labels; the next bake in the release |
 | Silver | bake `0c19645` | a look; works at silver-3, -4, -5 and -9 |
 | Gold | bake `9a7034b` | packed with the outside around it, a look; its next bake `gold-i` is being made |
-| Bidri | nine works | the bake |
+| Bidri | bake `db6333e`, nine works on nine places | a look; its places in the plan of `main` (`639ed5e9`) |
 | Bronze | its nine works | the bake |
 | Thread (Dhokra) | bake `b35a57d`, its check left open with its reasons | a look; rows and labels for the works at thread-9 to -12; thread-13 to -15 stay empty until the next bake |
 | Lamp | one work | the bake; 31 works of the present list, or the new list of works in its place; `11c7bd3d` and `c9244485` for two stands left free |
