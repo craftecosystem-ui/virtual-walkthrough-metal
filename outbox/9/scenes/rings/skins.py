@@ -106,20 +106,22 @@ def limed(C, pale, seed):
     big, warm, mid = cloud(.26, 0, (.1, .3)), cloud(.34, 1, (.6, .2)), cloud(.09, 2, (.3, .7))
     grain = C.read("stain", .16, (0,), (.2, .4))[..., 0] - .5
     where = [cloud(.11, k % 3, (.17 * k, .29 * k)) for k in range(3)]
-    top = np.exp(np.stack(where) * 3.4)
+    # the trowel goes in short sweeps, now this way, now that: small patches of six directions, none of them ruled
+    where += [cloud(.075, k % 3, (.41 + .23 * k, .13 * k)) for k in range(3)]
+    top = np.exp(np.stack(where) * 2.6)
     top /= top.sum(0)
-    marks = sum(t * strokes(big.shape, C.px, .060, .0024, g, seed + k) for k, (t, g) in enumerate(zip(top, (.32, -.75, 1.35))))
-    base = V(.400, .325, .235) if pale else V(.330, .222, .122)
+    marks = sum(t * (.7 * strokes(big.shape, C.px, .028, .0042, g, seed + k) + .3 * strokes(big.shape, C.px, .040, .0020, g + .12, seed + 20 + k)) for k, (t, g) in enumerate(zip(top, (.32, -.75, 1.35, -.20, .85, -1.25))))
+    base = V(.400, .325, .235) if pale else V(.390, .272, .158)
     close, sand = cloud(.030, 0, (.7, .4)), np.random.default_rng(seed + 40).random(big.shape).astype(np.float32)
     burnt = ramp(cloud(.055, 1, (.25, .55)) + .5 * marks, .5, 2.0)  # where the trowel pressed longest: darker, closed, shining
     c = base * (1 + .100 * big + .055 * mid + .045 * close + .034 * marks + .050 * grain - .10 * burnt)[..., None]
-    pit = gaussian_filter((sand > .9988).astype(np.float32), 1.0, mode="wrap") * 5 * ramp(-mid, -.3, 1.4)
-    lump = gaussian_filter((sand < .0008).astype(np.float32), 1.3, mode="wrap") * 8  # grains of unburnt lime
-    c = mix(np.clip(lump, 0, 1) * .55, c, V(.66, .60, .49)) * (1 - .45 * np.clip(pit, 0, 1))[..., None]
+    pit = gaussian_filter((sand > .9994).astype(np.float32), .9, mode="wrap") * 5 * ramp(-mid, -.3, 1.4)
+    lump = gaussian_filter((sand < .00010).astype(np.float32), 1.7, mode="wrap") * 9 + gaussian_filter((sand > .5).astype(np.float32) * (sand < .5007), .7, mode="wrap") * 2  # grains of unburnt lime, few of them large
+    c = mix(np.clip(lump, 0, 1) * .26, c, V(.66, .60, .49)) * (1 - .45 * np.clip(pit, 0, 1))[..., None]
     c = c * (1 + warm[..., None] * V(.010, 0, -.022))
     crack = hairs(C, 9, seed + 9)
     c = c * (1 - .26 * crack)[..., None]
-    H = marks * .000110 + mid * .0008 + close * .00028 + grain * .00022 - crack * .0005 - np.clip(pit, 0, 1) * .0006
+    H = marks * .000060 + mid * .0008 + close * .00028 + grain * .00022 - crack * .0005 - np.clip(pit, 0, 1) * .0006
     q = np.clip(.47 + .035 * mid + .04 * marks + .07 * grain - .17 * burnt + .2 * np.clip(pit, 0, 1), .22, .75)  # polished: a soft sheen
     return c.astype(np.float32), q.astype(np.float32), H.astype(np.float32)
 
@@ -400,7 +402,8 @@ def house_inlay(name):
     nick = ramp(C.read("stain", .06, (0,), (.4, .4))[..., 0], .70, .80) * np.exp(-((y - .098) / .016) ** 2)
     c = mix(m, c, mix(np.clip(rim + .5 * soft[..., 0], 0, 1), V(.40, .235, .080), V(.70, .47, .18)))
     c = mix(lost, c, V(.010, .007, .005)) * (1 - .35 * nick)[..., None]
-    H = m * .00010 - lost * .00022 - pores * .00015 - nick * .00025
+    flat = 1 - np.exp(-((y - .098) / .007) ** 2)  # on the round of the edge everything is worn level
+    H = m * .00010 * flat - lost * flat * .00022 - pores * .00015 - nick * .00006
     keep(name, (c.astype(np.float32), np.clip((q - .10 * rim) * (1 - m) + (.26 + .14 * soft[..., 1]) * m + .3 * lost, .12, .9), m, C.grad(gaussian_filter(H, .6, mode="wrap").astype(np.float32)), (1 - .6 * lost).astype(np.float32)), (.60, .30))
 
 

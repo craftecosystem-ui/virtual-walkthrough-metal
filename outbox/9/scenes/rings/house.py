@@ -88,9 +88,13 @@ class House(Ring):
             up = up if up[1] > 0 else -up
             n = len(g)
             gg = np.r_[g, g[0] + TAU]
+            R = R * (1 + rng.normal(0, .10, R.shape))  # no two lumps alike, and no end broken off straight
             RR = np.concatenate([R, R[:, :1]], 1) * r
+            slant = np.zeros(RR.shape)
+            slant[[0, -1], :-1] = rng.normal(0, .26 * r, (2, n))
+            slant[:, -1] = slant[:, 0]
             # local frame: along the wall, up, out of the wall; the angle starts at one flank, a quarter turn on is the top
-            Q = np.array([x, y, d]) + (a * long)[:, None, None] * ax + RR[..., None] * (np.cos(gg)[None, :, None] * side + np.sin(gg)[None, :, None] * up)
+            Q = np.array([x, y, d]) + ((a * long)[:, None] + slant)[..., None] * ax + RR[..., None] * (np.cos(gg)[None, :, None] * side + np.sin(gg)[None, :, None] * up)
             Q[..., 2] = np.maximum(Q[..., 2], -.335)
             P = line.put(c + Q[..., 0], Q[..., 1], Q[..., 2])
             ringed_ = np.r_[0, np.cumsum(np.hypot(*np.diff(np.stack([RR[1:4].mean(0) * np.cos(gg), RR[1:4].mean(0) * np.sin(gg)]), axis=1)))]
@@ -201,7 +205,7 @@ class House(Ring):
                 self.add("bronze", swept(line, q, uu), "hearth lip", .8)
             # the fire's own light upon its back and the arch
             p, q = line.at(c, -.17), line.at(c, -.30)
-            self.light("glow", "AREA", [p[0], sill + .24, p[1]], 70 if great else 48, (1, .30, .075), [w * .75, .16], [q[0], sill + 2.2, q[1]], 175, dark=True)
+            self.light("glow", "AREA", [p[0], sill + .34, p[1]], 34 if great else 24, (1, .27, .06), [w * .75, .16], [q[0], sill + 2.2, q[1]], 175, dark=True)
             p, f = line.at(c, .28), line.face(c)
             b = line.at(c, 2.2)
             self.light("hearth", "AREA", [p[0], sill + .22, p[1]], 95 if great else 60, (1, .46, .19), [w * .8, .25], [b[0], 1.5, b[1]], 165, dark=True)
@@ -217,7 +221,7 @@ class House(Ring):
             self.light("cove", "AREA", [p[0], 3.70, p[1]], 5, (1, .78, .54), [line.L * .28, .08], [q[0], 5.6, q[1]], 165)
         # light upon the wall and the floor of the bay, whiter than the fires, from behind the arch
         p, q = polar(RC - .5, mid), line.at(c, 0)
-        self.light("wash", "AREA", [p[0], 4.55, p[1]], 6 if kind != "shell" else 10, (1, .88, .74), [2.6, .5], [q[0], 1.1, q[1]], 150, dark=True)
+        self.light("wash", "AREA", [p[0], 4.55, p[1]], 12 if kind != "shell" else 18, (1, .88, .74), [2.6, .5], [q[0], 1.1, q[1]], 150, dark=True)
         # half a bowl over the bay
         v = np.linspace(0, np.pi / 2, 7)[:, None]
         rr, h = RC + (r[None] - RC) * np.cos(v), 2.02 * np.sqrt(np.maximum(0, 1 - (2 * t - 1) ** 2))[None] * np.sin(v)
@@ -309,9 +313,9 @@ class House(Ring):
             p = polar(18.86, s * a)
             m = math.atan2(-p[0], p[1])
             by = k in (1, 6)  # the walk passes these at arm's length: round, and their pots curved
-            self.add("pot", turned(cutdown(curve(q[5:-5], 4), .0055) if by else lower, 32 if by else 13, (p[0], 0, p[1]), size=.31, a0=m - rad(118), a1=m + rad(118)), "pillars", .6)
-            f = polar(17.0, s * a)  # one narrow light down the front of each pillar
-            self.light("pillars", "SPOT", [f[0], 5.0, f[1]], 110, (1, .80, .56), .08, [p[0], 1.5, p[1]], wide=34, blend=1.0, dark=True)
+            self.add("pot", turned(cutdown(curve(q[5:-5], 4), .0032) if by else lower, 32 if by else 13, (p[0], 0, p[1]), size=.31, a0=m - rad(118), a1=m + rad(118)), "pillars", .6)
+            f = polar(17.2, s * a + .055)  # one tall narrow light down the front of each pillar
+            self.light("pillars", "AREA", [f[0], 2.2, f[1]], 22, (1, .74, .46), [.10, 2.4], [p[0], 2.2, p[1]], 90)
             if by:
                 for e in (q[:6], q[-6:]):
                     self.add("pot", turned(e, 32, (p[0], 0, p[1]), size=.31, a0=m - rad(118), a1=m + rad(118)), "pillars", .6)
@@ -493,11 +497,11 @@ class House(Ring):
                 g, v = np.array([math.cos(m), math.sin(m)]), size[n][0]
                 mid = [x, y + v[1] / 2, z]
                 # a narrow light of its own from the left, a weaker one from the right, more than 35 degrees apart; a wide faint one for the cloth round it
-                for way, off, high, power, warm in ((1.45, -.95, 4.25, 1500, (1, .93, .82)), (1.05, 1.35, 4.1, 620, (1, .86, .68)), *(((-1.3, .5, 4.1, 420, (1, .86, .68)),) if more else ())):
+                for way, off, high, power, warm in ((2.35, -1.25, 3.75, 1050, (1, .93, .82)), (1.55, 1.75, 3.6, 420, (1, .84, .64)), *(((-1.9, .7, 3.6, 330, (1, .86, .68)),) if more else ())):
                     p = [x + F[0] * way + g[0] * off, high, z + F[1] * way + g[1] * off]
                     far = float(np.linalg.norm(np.array(p) - mid))
                     self.light("works", "SPOT", p, power, warm, .05, mid, wide=round(2 * math.degrees(math.atan(.62 * float(np.linalg.norm(v)) / far)) + 1.5, 1), blend=.7)
-                self.light("cloth", "SPOT", [x + F[0] * 1.75, 4.30, z + F[1] * 1.75], 170, (1, .88, .70), .12, mid, wide=32, blend=1.0, dark=True)
+                self.light("cloth", "SPOT", [x + F[0] * 1.75, 4.30, z + F[1] * 1.75], 45, (1, .88, .70), .12, mid, wide=32, blend=1.0, dark=True)
         for s, looks, name in ((1, swing.EAST, "east"), (-1, swing.WEST, "west")):
             for k, look in looks.items():
                 a, b = (polar(18.86, s * self.pillar(q)) for q in (k, k + 1))

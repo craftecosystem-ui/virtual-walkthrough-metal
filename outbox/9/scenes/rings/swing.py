@@ -388,7 +388,7 @@ def betel(at):
         c = (x + .046 * math.cos(a), y + .042, z + .046 * math.sin(a))
         out += [("cast", m) for m in spun(np.array([(.034, 0), (.036, .034), (.030, .046), (.008, .050), (.009, .055), (.006, .059), (0, .060)]), c, Z, 20)]
     for dx, dz in ((.175, .02), (.225, .09)):
-        out += [("cast", m) for m in spun(np.array([(0, 0), (.022, 0), (.024, .006), (.034, .030), (.037, .058), (.040, .062), (.035, .060), (.031, .030), (0, .010)]), (x + dx, y, z + dz), Z, 20)]
+        out += [("cast", m) for m in spun(np.array([(0, 0), (.022, 0), (.024, .006), (.034, .030), (.037, .058), (.040, .062), (.035, .060), (.032, .036), (.026, .026), (0, .024)]), (x + dx, y, z + dz), Z, 20)]
     return out
 
 
@@ -472,6 +472,10 @@ def swing(R, at, m, L, look, works, empty=False, seed=0, name="", fine=False, sh
         R.motion = {"parts": [dict(part="swing", kind="swing", at=[round(float(v), 4) for v in at_ + R.Y * Z], axis=[round(float(v), 5) for v in X], period=round(TAU * math.sqrt(low / 9.81), 2), angle=2.6, ease="never twice")],
                     "shade": dict(part="swing", floor=f"{R.me}-floor", at=[round(float(v), 4) for v in base + R.Y * Z], along=[round(float(v), 5) for v in X], wide=w, deep=d, hangs=round(low, 3), soft=.17, dark=.42)}
         return {}
+    if near:
+        for e in (-1, 1):  # the cast beasts at both ends, picked out of the dark
+            p = base + X * e * (w / 2 - .12) + Z * 1.95
+            R.light("figures", "SPOT", (p + F * 2.1 + X * e * -.9 + Z * 1.15).tolist(), 190, (1, .82, .56), .05, p.tolist(), wide=30, blend=1.0)
     pad = .075
     for k, M in cushion((0, h - .002, 0), w - .24, d - .13, pad, cloths[0], coarse=not near):
         lay(k, M, "undersides of cushions" if M[1][:, 1].mean() < 0 else "swing cushions")
@@ -489,7 +493,7 @@ def swing(R, at, m, L, look, works, empty=False, seed=0, name="", fine=False, sh
             for k, M in betel((e * (w / 2 - .68), lay_y - .002, d / 2 - .22)):
                 lay(k, M, "betel box", 1.5)
             p = base + tw(np.array([e * (w / 2 - .62), lay_y + .05, d / 2 - .22]))[[0, 1, 2]] @ np.stack([X, Z, F])
-            R.light("works", "SPOT", (p + F * 1.5 + Z * (4.25 - p[1])).tolist(), 260, (1, .92, .80), .03, p.tolist(), wide=13, blend=.9)
+            R.light("works", "SPOT", (p + F * 2.3 + Z * (3.75 - p[1])).tolist(), 230, (1, .92, .80), .03, p.tolist(), wide=13, blend=.9)
         elif thing == "cloth":
             for k, M in folded((e * (w / 2 - .46), lay_y - .002, .06), cloths[1], turn=.25 * e):
                 lay(k, M, "swing cloth")
@@ -502,17 +506,22 @@ def swing(R, at, m, L, look, works, empty=False, seed=0, name="", fine=False, sh
         up = top - lay_y
         cw, cd = max(v[0] + .16, .30), min(max(v[2] + .16, .30), d - .10)
         z = [.02, -.03, .03, -.01][(i + seed) % 4]
-        n_ = 1 if up < .14 else 2
+        n_, seat = 1 if up < .14 else 2, []
         for j in range(n_):
             t = up / n_
             g = 1 + .16 * (n_ - 1 - j)
             for k, M in cushion((u, lay_y + j * t - .012 * j, z), min(cw * g, wide[i] + gap + .06), min(cd * g, d - .10), t + .012 * j, ("indigo", "madder")[(i + seed) % 2] if j == n_ - 1 else "ochre", rad([4, -3, 5, -6][(i + j + seed) % 4]), seed + i * 3 + j, coarse=not near):
                 lay(k, M, "undersides of cushions" if M[1][:, 1].mean() < 0 else "swing cushions")
+                seat.append(M[0])
         if n in FEET:  # what stands on feet gets a small turned board, or it would sink into the cloth
             q = max(wide[i] / 2 + .012, .05)
             for M in spun(np.array([(q * .9, 0), (q, .003), (q, .009), (q * .97, .012)]), (u, top - .010, z), Z, 40 if near else 20):
                 lay("teak", M, "swing boards under feet")
             lay("teak", disc(q * .97, .012, (u, top - .010, z), 40 if near else 20), "swing boards under feet")
+        else:  # it lies on the highest place of the cloth under it: nothing of the cushion comes up through a flat floor
+            P = np.concatenate(seat)
+            on = (np.abs(P[:, 0] - u) < v[0] / 2) & (np.abs(P[:, 2] - z) < v[2] / 2)
+            top = max(top, float(P[on, 1].max()) + .001) if on.any() else top
         p = tw(np.array([u, top - .004, z]))
         p = base + p[0] * X + p[2] * F
         tops[n] = (float(p[0]), top + (.002 if n in FEET else -.004), float(p[2]))
