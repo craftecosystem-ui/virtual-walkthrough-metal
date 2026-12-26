@@ -30,8 +30,10 @@ def pick(name, ids):
     f = PurePosixPath(name.replace("\\", "/"))
     if f.is_absolute() or ".." in f.parts or ":" in name or f.suffix != ".glb":
         return None
-    i, _, step = f.name[:-4].partition(".")
-    return (ids[i], step or "near") if i in ids and step in ("", "full") else None
+    i = f.name[:-4]                                       # a name may hold points itself, as pit-1987.33.1
+    if i in ids:
+        return ids[i], "near"
+    return (ids[i[:-5]], "full") if i.endswith(".full") and i[:-5] in ids else None
 
 
 def edition(f):
@@ -104,9 +106,9 @@ def main(folder, rooms):
 
 
 def proof():
-    ids = {i: i for i in ("00263509", "88b3bd9c", "55a10e60")} | {"si-c7c58ff8": "si-c7c58", "si-c7c58": "si-c7c58"}
-    bad = ["../00263509.glb", "/etc/00263509.glb", "C:/x/00263509.glb", "a\\..\\00263509.glb", "00263509.glb.sh", "00263509.far.glb", "other.glb"]
-    if any(pick(b, ids) for b in bad) or pick("near/00263509.glb", ids) != ("00263509", "near") or pick("works/si-c7c58ff8.full.glb", ids) != ("si-c7c58", "full"):
+    ids = {i: i for i in ("00263509", "88b3bd9c", "55a10e60")} | {"si-c7c58ff8": "si-c7c58", "si-c7c58": "si-c7c58", "pit-1987.33.1": "pit-1987.33.1"}
+    bad = ["../00263509.glb", "/etc/00263509.glb", "C:/x/00263509.glb", "a\\..\\00263509.glb", "00263509.glb.sh", "00263509.far.glb", "other.glb", "pit-1987.33.19.glb", "pit-1987.33.1.far.glb"]
+    if any(pick(b, ids) for b in bad) or pick("near/00263509.glb", ids) != ("00263509", "near") or pick("works/si-c7c58ff8.full.glb", ids) != ("si-c7c58", "full") or pick("works/pit-1987.33.1.glb", ids) != ("pit-1987.33.1", "near"):
         raise SystemExit("the works are not picked safely")
     sums = {hashlib.sha256(b"torn foot").hexdigest(): "full", hashlib.sha256(b"torn column").hexdigest(): "out"}
 
