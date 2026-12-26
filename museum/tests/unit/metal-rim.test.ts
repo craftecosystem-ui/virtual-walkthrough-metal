@@ -24,8 +24,8 @@ test('the round lamp leaves the panoramas, and its light is told so that it can 
   assert.ok(lit > 20); const out = unlamped({ w, h, data }, at, lamp); assert.ok(out.tone!.every((v) => Math.abs(v - 80) < 1e-3)); assert.ok(Math.max(...out.pan.data) < 0.11); assert.ok(out.share > 0.5)
   assert.equal(unlamped({ w, h, data }, [8, 7, -3], lamp).tone, null, 'from above nobody sees its lit side')
 })
-test('works, walls and glass all mirror the lamp from the same place, and only what lies below it', () => {
-  assert.equal(METAL.split('disc(p,R,').length + METAL.split('disc(vP,R,').length + METAL.split('disc(vP,r,').length - 3, 3); assert.match(METAL, /if\(c\.y<\.02\|\|r\.y<=0\.\)return vec3\(0\.\)/)
+test('works, their own glass, walls and panes all mirror the lamp from the same place, and only what lies below it', () => {
+  assert.equal(METAL.split('disc(p,R,').length + METAL.split('disc(vP,R,').length + METAL.split('disc(vP,r,').length - 3, 4); assert.match(METAL, /if\(c\.y<\.02\|\|r\.y<=0\.\)return vec3\(0\.\)/)
   const m = roomMaterial({}, { uDisc: { value: 0 } } as never, { value: null }, { colour: null, normal: null, orm: null, metres: [1, 1], normalScale: 1, tint: [1, 1, 1], rough: 0.5, metal: 1, f0: 0.04, cut: 0, glow: null, glowAll: null, twoSided: false, adds: false } as never, { value: null }); assert.ok('DISC' in m.defines!)
 })
 test('a globe under a shade leaves the panoramas, and the dark round it takes its place', () => {
