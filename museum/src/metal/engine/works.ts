@@ -30,6 +30,8 @@ const TALL = 0.6
 export interface Placed { piece: Piece; slot: P.Slot; root: THREE.Group; far: THREE.Object3D | null; near: THREE.Object3D | null; full: THREE.Object3D | null; rest: THREE.Object3D | null; uniforms: Uniforms; state: 0 | 1 | 2 | 3; radius: number; foot: [number, number, number, number] | null; height: number; tall: number; fade: number; used: number; lost: number; foot_?: { mesh: THREE.Mesh | null; tries: number; next: number }; finish: THREE.Vector4 | null; lamps?: { uKey: [number, number, number]; uRim: [number, number, number] }; fine: [number, number, number]; dims: { w: number; h: number; d: number } | null; /** it has no file for far away: its near file is the first step */ alone: boolean }
 const LEVELS: Lod[] = ['far', 'near', 'full'], FOOT = 5, LOST = 15000, SIGHT = 95, TALLEST = 0.7
 export const REACH: Record<Tier, { full: number; keepFull: number; keepNear: number }> = { low: { full: 1.6, keepFull: 1, keepNear: 9 }, medium: { full: 2.6, keepFull: 2, keepNear: 16 }, high: { full: 4.5, keepFull: 4, keepNear: 28 } }
+/** Works whose files say nothing of metal: how dull they are, and that they are metal. */
+const METAL: Record<string, [rough: number, metal: number]> = { '29da1ea9': [0.38, 1], ea455bf6: [0.38, 1] }
 const KEY = new V(-0.72, 0.78, 0.62).normalize(), RIM = new V(0.8, 0.55, -0.62).normalize()
 const table = sizes as Record<string, { w: number; h: number; d: number; fine?: number[]; alone?: boolean; /** The finest file is so heavy that it begins only this near, in metres. */ close?: number; points?: number[][] }>
 let aside = false
@@ -179,7 +181,7 @@ export class Works {
         if (isGlass(std) && isClear(std)) { m.material = workGlass(q.uniforms); m.renderOrder = 5; std.dispose(); bb.expandByObject(m); return }
         for (const t of [std.map, std.normalMap, std.roughnessMap, gleam?.hue, gleam?.force]) if (t) { t.anisotropy = l === 'far' && !q.alone ? 2 : 4; t.colorSpace = THREE.NoColorSpace; this.e.gl.initTexture(t); maps.add(t) }
         if (isGlass(std)) { m.material = workGlass(q.uniforms, { map: std.map, nrm: std.normalMap, mr: std.roughnessMap, up: alongV(std.userData.green), own: ownOf(std), tone: new THREE.Vector4(std.color.r, std.color.g, std.color.b, std.opacity) }); m.renderOrder = 5; std.dispose(); bb.expandByObject(m); return }
-        m.material = workMaterial(q.uniforms, { map: std.map, nrm: std.normalMap, mr: std.roughnessMap, up: alongV(std.userData.green), shine: shineOf(std), own: ownOf(std), gleam }, q.finish); std.dispose(); bb.expandByObject(m)
+        m.material = workMaterial(q.uniforms, { map: std.map, nrm: std.normalMap, mr: std.roughnessMap, up: alongV(std.userData.green), shine: shineOf(std), own: ownOf(std, METAL[plainId(q.piece.id)]), gleam }, q.finish); std.dispose(); bb.expandByObject(m)
       })
       for (const t of maps) (t.source.data as { close?: () => void } | null)?.close?.()
       await this.e.gl.compileAsync(scene, this.e.camera, this.e.scene).catch(() => {}); if (gone()) { this.free(scene); return }

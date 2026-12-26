@@ -23,3 +23,4 @@ test('they multiply a picture and stand alone without one, and a surface that is
   const t = new THREE.Texture(), plain = { nrm: null, up: true }; near(workMaterial({}, { ...plain, map: null, mr: null }).uniforms.uGrain.value.toArray(), [0.5, 1]); near(workMaterial({}, { ...plain, map: t, mr: t }).uniforms.uGrain.value.toArray(), [1, 1]); near(workMaterial({}, { ...plain, map: t, mr: t }).uniforms.uDye.value.toArray(), [1, 1, 1])
 })
 test('a work hands its numbers on', () => { assert.ok(readFileSync('src/metal/engine/works.ts', 'utf8').includes('own: ownOf(std)')) })
+test('a work whose file says nothing of metal is told it here', () => { near(ownOf(new THREE.MeshStandardMaterial({ metalness: 0, roughness: 1 }), [0.38, 1]).grain.toArray(), [0.38, 1]); assert.ok(readFileSync('src/metal/engine/works.ts', 'utf8').includes('ownOf(std, METAL[plainId(q.piece.id)])')) })

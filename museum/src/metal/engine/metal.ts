@@ -351,7 +351,7 @@ export const alongV = (mark: unknown) => mark !== 'up'
 export interface Skin { map: THREE.Texture | null; nrm: THREE.Texture | null; mr: THREE.Texture | null; up: boolean; shine?: THREE.Vector4; own?: Own; gleam?: Gleam | null }
 /** What a file says in numbers: they multiply its pictures, and stand alone where it has none. */
 export interface Own { dye: THREE.Vector3; grain: THREE.Vector2 }
-export const ownOf = (m: THREE.MeshStandardMaterial): Own => ({ dye: new THREE.Vector3(m.color.r, m.color.g, m.color.b), grain: new THREE.Vector2(m.roughness, m.metalness) })
+export const ownOf = (m: THREE.MeshStandardMaterial, told?: readonly [rough: number, metal: number]): Own => ({ dye: new THREE.Vector3(m.color.r, m.color.g, m.color.b), grain: new THREE.Vector2(...(told ?? ([m.roughness, m.metalness] as const))) })
 const UNTOLD = 0.3185
 const PLAIN_SHINE = new THREE.Vector4(0.04, 0.04, 0.04, 1)
 export const shineOf = (m: THREE.Material): THREE.Vector4 => { const { specularIntensity: k, specularColor: c } = m as THREE.MeshPhysicalMaterial; return k === undefined || !c ? PLAIN_SHINE : new THREE.Vector4(Math.min(1, 0.04 * c.r) * k, Math.min(1, 0.04 * c.g) * k, Math.min(1, 0.04 * c.b) * k, k) }
