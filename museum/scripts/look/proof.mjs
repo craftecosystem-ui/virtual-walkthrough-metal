@@ -12,8 +12,8 @@ import { fetched } from '../deploy/gather.mjs'
 
 const [what, a, b, tier = 'medium'] = process.argv.slice(2), read = (f) => JSON.parse(fs.readFileSync(f, 'utf8')), write = (f, v) => fs.writeFileSync(f, `${JSON.stringify(v, null, 1)}\n`), TOLD = path.join(os.tmpdir(), 'proof.json')
 const round = (v) => +v.toFixed(4)
-/** The two works of coral: whether they are shown is not decided yet. */
-const HELD = ['27834259', '31768f77']
+/** The works that are never shown. */
+const HELD = read(new URL('../pieces/refused.json', import.meta.url))
 
 if (what === 'lay' && a) {
   const F = { all: 'src/metal/world/collection.json', dims: 'src/metal/content/dims.json', works: 'scripts/deploy/works.json', index: 'public/rooms/index.json', plan: 'src/metal/world/drawn.json' }, all = read(F.all), dims = read(F.dims), works = read(F.works), index = read(F.index), plan = read(F.plan), told = [], left = []
@@ -21,7 +21,7 @@ if (what === 'lay' && a) {
     const to = fs.mkdtempSync(path.join(os.tmpdir(), 'proof-')); try { await fetched(r, to) } catch (x) { console.log(`::warning::${r.zip} is left out: ${x.message}`); left.push(r.zip); continue }
     const said = read(path.join(to, 'sources.json')), list = Array.isArray(said) ? said : said.works
     for (const w of Array.isArray(list) ? list : Object.entries(list).map(([id, v]) => ({ id, ...v }))) {
-      if (HELD.includes(w.id)) { console.log(`${w.id} ${w.title}: held back`); continue }
+      if (HELD.includes(w.id)) { console.log(`${w.id} ${w.title}: not to be shown`); continue }
       const stand = plan.stands.find((s) => s.id === w.stand); if (!/^[0-9a-zA-Z_.-]{3,40}$/.test(w.id) || !stand) { console.log(`WRONG ${w.id}: no stand ${w.stand}`); left.push(`${w.id}: ${w.stand}`); continue }
       const { width_x: x, height_y: h, depth_z: d } = w.size_m, area = 2.6 * (x * h + x * d + h * d) * 1e6, fine = [512, 1024, 2048].map((px, k) => round(Math.max([3, 0.5, 0.2][k], Math.sqrt(area / (px * px * 0.6)))))
       for (const k of ['.far.glb', '.glb', '.full.glb']) { const f = path.join(to, 'works', w.id + k); if (!fs.existsSync(f)) continue; fs.copyFileSync(f, path.join(a, 'pieces', w.id + k)); works.files[w.id + k] = createHash('sha256').update(fs.readFileSync(f)).digest('hex') }
