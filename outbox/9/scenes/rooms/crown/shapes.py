@@ -21,6 +21,7 @@ SIDES = {"north-left": (-1, -1), "north-right": (-1, 1), "south-left": (1, -1), 
 q = Parts()
 LIGHTS = []
 RING, LAMPS = 4.72, 72                                               # the ring of oil lamps round the sand: on fixed floor, clear of the gong's table and of every stand
+TIFFIN, LION = "81441583", dict(id="d84f0239", width=.184, height=.229, depth=.094)
 HELD = {3}                                                          # the bo bell, until its question is answered
 JOB = json.loads((Path(__file__).resolve().parent / "job.json").read_text(encoding="utf-8"))
 unit = lambda v: np.asarray(v, float) / np.linalg.norm(v)
@@ -164,9 +165,14 @@ def stands():
         if s["level"] != ME:
             continue
         key = s["id"].split("-")[1]
-        n, w = next((n, w) for n, w in WORKS[ME].items() if w["id"].startswith(key))
-        if n == 5 and w["id"] == "81441583":                          # the lion's place: the tiffin carrier stays in the House
-            w = dict(id="d84f0239", width=.184, height=.229, depth=.094)
+        if key == TIFFIN:                                           # the lion's place; the tiffin carrier stays in the House
+            n, w = 5, WORKS[ME].get(5)
+            if not w or w["id"] == TIFFIN:
+                w = LION
+        else:
+            n, w = next(((n, w) for n, w in WORKS[ME].items() if w["id"].startswith(key)), (0, None))
+            if not w:
+                continue
         if n in HELD or n != 1 and not here(w["id"]):
             continue
         at = np.array([s["x"], 0, s["z"]], float)
