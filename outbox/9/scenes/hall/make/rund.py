@@ -622,7 +622,7 @@ HANG = 3.62
 def belllamps(q):
     out = []
     for s in PLAN["stands"]:
-        if s.get("room") != "round":
+        if s.get("room") != "round" or s.get("waiting"):
             continue
         x, z = s["x"], s["z"]
         top = float(np.interp(math.hypot(x, z), _cq[::-1, 0], _cq[::-1, 1])) - HANG
@@ -639,7 +639,7 @@ def belllamps(q):
 
 def stands(q):
     for s in PLAN["stands"]:
-        if s.get("room") == "round":
+        if s.get("room") == "round" and not s.get("waiting"):
             G.pedestal(q, {"x": s["x"], "y": STAND["y"], "z": s["z"], "r": STAND["r"], "key": s["id"]})
 
 

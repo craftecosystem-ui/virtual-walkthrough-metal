@@ -17,3 +17,19 @@ bell.main(
     'Skin "lampglow" has one colour, so its coordinates do not matter.',
     **more,
 )
+
+# lamps the engine lights itself; the others only make the light picture
+LIVE = ("work", "side", "moon", "full", "crown", "path")
+info = json.loads((form.BELLS / "shapes" / "silver" / "info.json").read_text(encoding="utf-8"))
+p = form.ROOMS / "silver" / "room.json"
+q = json.loads(p.read_text(encoding="utf-8"))
+assert len(info["lights"]) == len(q["beams"])
+q["beams"] = [{**b, **({"gleam": False} if l.get("dark") else {})} for b, l in zip(q["beams"], info["lights"]) if l["name"] in LIVE]
+for w in info["works"]:                                   # each work in its true size, and its enlargement where it has one
+    s = q["stands"][f"silver-{w['spot']}"]
+    for k in ("scale", "pose", "shift"):
+        s.pop(k, None)
+    more = {"at": [round(w[k], 4) for k in "xyz"], "turn": round(w["turn"], 2)}
+    s["large" if w.get("large") else "small"] = {"file": w["id"], **more, **({"scale": w["scale"]} if w.get("large") else {})}
+p.write_text(json.dumps(q, indent=1), encoding="utf-8")
+print("live lamps", len(q["beams"]), "of", len(info["lights"]))
