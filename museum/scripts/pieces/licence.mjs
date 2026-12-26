@@ -20,5 +20,5 @@ export function licenceFaults(id, f) {
   if (!/^https:\/\//.test(f.link ?? '')) out.push(`${id}: marked “Public domain”, but without a link to the work`)
   return out
 }
-/** A work that waits for a permission bears the reason in `held`, in its label, its facts or the list of works. It is not taken. */
-export const heldBack = (id, ...told) => told.filter((o) => o && 'held' in o).map((o) => `${id} is held back and cannot be taken: ${typeof o.held === 'string' && o.held ? o.held : 'no reason told'}`)
+/** A work that waits for a permission bears the reason in `held`, in its label, its facts or the list of works. It is left out, and a line names it. */
+export const heldBack = (id, ...told) => told.filter((o) => o && 'held' in o).map((o) => `${id} is held back and left out: ${typeof o.held === 'string' && o.held ? o.held : 'no reason told'}`)

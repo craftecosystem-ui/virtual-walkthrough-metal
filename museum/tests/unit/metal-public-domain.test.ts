@@ -38,15 +38,14 @@ test('the mark counts only from the museum that holds the work, with its words a
   assert.match(say({ author: 'A stranger' }), /only when the museum/); assert.match(say({ holder: null }), /no museum is named/); assert.match(say({ credit: `${SMK}, Public domain.` }), /does not say/); assert.match(say({ link: '' }), /without a link/); assert.match(say({ licenceLink: 'https://creativecommons.org/publicdomain/zero/1.0/' }), /link of its licence/)
   assert.equal(label(but({ author: 'A stranger' })).code, 1); const p = normalizePiece({ ...read('world/collection.json')[0], source: undefined }); assert.ok(checkRecord(p).some((x) => x.level === 'block' && x.field === 'source'))
 })
-test('a work whose label or facts hold it back stops both imports, and nothing is written', () => {
-  const why = 'The owner has still to allow it.', before = fs.readFileSync(path.join(root, 'src/metal/i18n/labels/facts.json'), 'utf8'), shown = fs.readFileSync(path.join(world, 'collection.json'), 'utf8')
-  for (const v of [but({ held: why }), but({ held: '' }), { ...set, works: { ...works, smkDEP48: { ...works.smkDEP48, held: why } } }]) for (const r of [label(v), take(list, v)]) { assert.notEqual(r.code, 0); assert.match(r.said, /smkDEP48 is held back and cannot be taken: (The owner has still to allow it\.|no reason told)/) }
-  const r = take({ works: [list.works[0], { ...list.works[1], held: '' }] }); assert.notEqual(r.code, 0); assert.match(r.said, /smkDEP48 is held back and cannot be taken: no reason told/); assert.equal(fs.readFileSync(path.join(root, 'src/metal/i18n/labels/facts.json'), 'utf8'), before); assert.equal(fs.readFileSync(path.join(world, 'collection.json'), 'utf8'), shown)
-  assert.deepEqual(heldBack('x', {}, null, undefined), [])
-})
-test('a work that the list itself holds back is left out and named, the others are taken', () => {
-  const why = 'The owner has still to allow it.', r = take({ works: [list.works[0], { ...list.works[1], held: why }] }); assert.equal(r.code, 0, r.said)
-  assert.match(r.said, /1 works taken/); assert.match(r.said, /smkDEP48 .*: held back, The owner has still to allow it\./); assert.deepEqual(read('world/collection.json').map((p: { id: string }) => p.id), [list.works[0].id])
+test('a work that is held back is left out of both imports, and a line names it', () => {
+  const why = 'The owner has still to allow it.', line = /smkDEP48 is held back and left out: (The owner has still to allow it\.|no reason told)/, shown = () => read('world/collection.json').map((p: { id: string }) => p.id), told = () => [read('i18n/labels/en.json').works, read('i18n/labels/facts.json'), read('content/dims.json')].map((o) => Object.keys(o))
+  for (const v of [but({ held: why }), but({ held: '' }), { ...set, works: { ...works, smkDEP48: { ...works.smkDEP48, held: why } } }]) {
+    assert.equal(label(set).code, 0); assert.equal(take().code, 0); assert.deepEqual(shown(), ids)
+    for (const r of [label(v), take(list, v)]) { assert.equal(r.code, 0, r.said); assert.match(r.said, line) } assert.deepEqual(shown(), [ids[0]]); assert.deepEqual(told(), [[ids[0]], [ids[0]], [ids[0]]])
+  }
+  const bare = { id: ids[1], room: 'copper', spot: 3, held: why }; assert.equal(take().code, 0); const r = take({ works: [list.works[0], bare], supports: [{ of: ids[1] }] } as object); assert.equal(r.code, 0, r.said); assert.match(r.said, /1 works taken/); assert.match(r.said, line); assert.deepEqual(shown(), [ids[0]])
+  assert.equal(label(set).code, 0); assert.doesNotMatch(take().said, /held back/); assert.deepEqual(shown(), ids); assert.deepEqual(heldBack('x', {}, null, undefined), [])
 })
 test('everything that is on show passes the same rules', () => {
   const all = JSON.parse(fs.readFileSync('src/metal/i18n/labels/facts.json', 'utf8')) as Record<string, object>, shown = JSON.parse(fs.readFileSync('src/metal/world/collection.json', 'utf8')) as { id: string; license: string }[]; assert.ok(shown.length > 200)
