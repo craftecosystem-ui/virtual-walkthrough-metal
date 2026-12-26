@@ -29,7 +29,7 @@ State on 26 December 2026. The bake is `sky-8f84b51.zip` in the release `metal-b
 | sky-west-10 | Sundial (b7cc6215) | 1.26; 0.44 from afar |
 | sky-west-12 | Minute sundial (98b148ff) | 1.61 |
 | sky-herald-south | Imilac meteorite (ef00e052) | 1.38, seen from the door only |
-| sky-herald-north | 2ca7ae8b | not measured in this bake |
+| sky-herald-north | Hatch of Apollo 11 (2ca7ae8b) | not measured in this bake |
 | sky-east-8 | Model of Saturn (ec93d69f) | not measured in this bake |
 
 ## For the engine
