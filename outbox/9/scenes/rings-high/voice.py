@@ -308,6 +308,8 @@ SHINE = {"7e2a3e1e": .034, "8c621ade": .166, "00263509": .040, "1c03f9b5": .048,
 # How strong the lamps of a work are: a pale work ends a little brighter than a dark one, as it should, but none burns out.
 LIGHT = {(side, no): .032 * (SHINE[w[0]] / .1) ** .35 / SHINE[w[0]] for side, q in WORKS.items() for no, w in q.items() if w[0] in SHINE}
 LIGHT |= {("east", 11): .50, ("east", 14): 2.0, ("east", 21): .22}  # seen in the pictures: two sink into their mouths, one is half white paint
+LIGHT[("east", 2)] *= 2.4  # stands before the lit wall
+LIGHT[("east", 16)] *= .6
 # Brown bronze whose file has no sheen of its own colour (Krishna's has) gets a warmer lamp: its files count as no metal, so that the sheen takes the colour of the lamp, and a white lamp turns it to silver.
 BROWN = {"1c03f9b5", "29e48564", "84c1d028", "b2b009d7", "b44d77d2", "zen18949370"}
 AMBER = (1, .76, .48)
@@ -481,7 +483,7 @@ def gallery(R, west):
     for a in np.linspace(20, 160, 13):  # one long soft sheet of light from the crest of the inner wall
         wide = 3.0 if min(a - A0, A1 - a) < 8 else 4.4  # the first and last end before the hall: a longer plate stands through its wall
         r = float(inner(a)) + .9  # below the vault everywhere, and equally far from the wall: an even light
-        beam(R, pt(r, a, float(vault(r)) - .40), pt(outer(a), a, Y + 2.7), 74 * wide / 4.4, soft, (wide, .5), 96)
+        beam(R, pt(r, a, float(vault(r)) - .40), pt(outer(a), a, Y + 2.7), (84 if west else 74) * wide / 4.4, soft, (wide, .5), 96)
         beam(R, pt(float(outer(a)) - 2.4, a, float(vault(outer(a) - 2.4)) - 1.3), pt(12.5, a, Y + 4.2), 24, warm, (4.4, 1.8), 140)
 
 
