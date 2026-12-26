@@ -45,6 +45,7 @@ def leaning(size, lean, k=1.0):
 F.stands = [{**s, **({"x": float(PLACES[n][0]), "z": float(PLACES[n][2])} if n in PLACES else {})} for s in F.stands for n in [int(s["id"].split("-")[-1])]]
 STEP = TAU / 12
 BALL, RING = 8.9, 8.05
+STOP = 2 ** .5
 UP = np.array([0, 1.0, 0])
 flower = lambda a: F.factor(np.asarray(a, float))
 
@@ -170,12 +171,14 @@ def ball_and_ring():
         for p, e in ((d(.10, BALL + .80), d(1.70, RING + .03)), (d(1.70, RING - .02), d(1.12, RING - .43))):
             tube(q, "stays", "cast", np.array([p, (p + e) / 2 + [0, -.02, 0], e]), .0075, 6)
     H.light("down", "SPOT", (C[0], RING - .75, C[2]), 620, (1, .90, .74), size=.12, to=(C[0], 1.3, C[2]), wide=20, blend=.9, dark=True)
-    # the soft light of the whole lantern on wall and floor
-    H.light("lantern", "POINT", (C[0], RING - .20, C[2]), 720, (1, .90, .74), size=.55)
+    # the soft light of the whole lantern on wall and floor, from four sides, so that the ball above it does not burn out
+    for i in range(4):
+        a = (i + .5) * TAU / 4
+        H.light("lantern", "POINT", (C[0] + 2.5 * math.sin(a), RING - 1.1, C[2] - 2.5 * math.cos(a)), 105, (1, .90, .74), size=.40)
     # the light of the hoop's own flames: small, so that every dish shows it as sparks
     for i in range(6):
         a = (i + .5) * TAU / 6
-        H.light("hoop", "POINT", (C[0] + 1.72 * math.sin(a), RING + .13, C[2] - 1.72 * math.cos(a)), 40, (1, .90, .74), size=.05)
+        H.light("hoop", "POINT", (C[0] + 1.72 * math.sin(a), RING + .13, C[2] - 1.72 * math.cos(a)), 26, (1, .90, .74), size=.05)
 
 
 def floors():
@@ -206,12 +209,16 @@ def floors():
     for r, w, skin in ((10.55, .060, "channel"), (10.505, .026, "inlay"), (10.595, .026, "inlay")):
         H.strip("channel", skin, np.stack([C[0] + r * np.sin(a), C[2] - r * np.cos(a)], 1), w, -.002, .0078)
     path()
+    # the evening over the fence: its blue lies on the outer floor
+    for k in range(8):
+        a = (k + .5) * TAU / 8
+        H.light("evening", "AREA", H.at(a, 10.2, 2.1), 26, (.34, .46, 1), size=(3.4, .7), to=H.at(a, 7.6, 0), spread=120)
     n = 24
     for k in range(n):
         a = (k + .5) * TAU / n
         p = H.at(a, 10.55, .014)
         o = unit(p - np.array(C))
-        H.light("channel", "AREA", p, 40, (1, .84, .62), size=(2.6, .09), to=p + o * .75 + [0, 3.2, 0], spread=130)
+        H.light("channel", "AREA", p, 20, (1, .84, .62), size=(2.6, .09), to=p + o * .75 + [0, 3.2, 0], spread=130)
 
 
 def path():
@@ -241,7 +248,7 @@ def path():
 def heart():
     """The globe in the middle has two lamps of its own, inside the great sphere, so that it is the brightest thing in the room."""
     aim = np.array([C[0], 1.46, C[2]])
-    for b, k in ((190, 66), (122, 34), (250, 38)):
+    for b, k in ((190, 88), (122, 46), (250, 52)):
         t = math.radians(b) - H.az
         o = H.at(t, 1.90, 2.52)
         H.light("work", "SPOT", o, k * float(np.linalg.norm(o - aim)) ** 2, (1, .94, .85), size=.12, to=aim, wide=23, blend=1.0)
@@ -259,7 +266,7 @@ def day():
     H.light("day", "SPOT", H.at(a, 4.2, 12.6), 1100, (1, .95, .86), size=.35, to=H.at(a, 0, 0), wide=46, blend=.8)
     for i in range(4):
         b = TAU * (i + .5) / 4
-        H.light("dome", "AREA", H.at(b, 3.4, 3.6), 122, (1, .92, .78), size=2.2, to=H.at(b, 8.6, 6.2), spread=150)
+        H.light("dome", "AREA", H.at(b, 3.4, 3.6), 92, (1, .92, .78), size=2.2, to=H.at(b, 8.6, 6.2), spread=150)
     for b, k in ((307.5, 22), (217.5, 22)):
         t = math.radians(b) - H.az
         o, aim = H.at(t, 7.6, 1.9), H.at(t, 10.2, 6.0)
@@ -508,6 +515,9 @@ def main(export=False):
     loose = dict(dishes=.008, cups=.008, stands=.008, rail=.009, drops=.010, sprues=.008, highgates=.010, hoopcups=.010, boss=.010, ballring=.008, ballcap=.008, ball=.006, rod=.010, hoop=.008, stays=.010, dais=.008, lip=.008, arms=.008, holders=.003, brackets=.008)
     middle = [(k, loose.get(k, v)) for k, v in near]
     dense = [("floor", 40), ("stands", 40), ("great", 26), ("horizon", 26), ("turned-", 26), ("meridian", 26), ("leaning", 26), ("polar", 24), ("shelf", 30), ("disc", 30), ("dais", 40), ("rail-panel", 18), ("rail", 20), ("lip", 20), ("wall", 21), ("cap", 16), ("ridges", 14), ("drops", 16), ("ball", 16), ("cups", 22), ("hoopcups", 10), ("lines", 12), ("path", 40), ("arms", 24), ("holders", 40), ("brackets", 24), ("dishes", 24), ("outer", 7), ("edge", 10), ("channel", 16)]
+    # drawn and baked at exposure 0: every lamp carries the half stop that the picture was judged with
+    for l in H.lights:
+        l["power"] *= STOP
     H.finish(spots, dict(tops=tops, blocked=blocked, captures=[{"file": "cap-1.npy", "at": [float(C[0]) + 1.75, 2.2, float(C[2]) + 3.9]}]), near, far, dense, skip=("path", "turned-", "rivets", "drums", "pointers", "disc", "polar", "pole", "shoes", "cups", "lines", "arms", "holders", "brackets", "dishes", "drops", "sprues", "highgates", "hoopcups", "boss", "channel", "stays", "rod", "ballring", "ballcap"), export=export, middle=middle)
 
 

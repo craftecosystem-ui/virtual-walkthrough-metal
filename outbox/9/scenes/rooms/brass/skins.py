@@ -143,7 +143,7 @@ def petal(t, kind, w=1536):
         p[c] = p[c] * (1 - on) + on * np.clip(.48 * q + .7 * tone + .03 * cloud[c] - .16 * smooth(4, 10, cy), 0, 1)
         dirt[c] = dirt[c] * (1 - on) + (1 - on) * .75 * np.exp(-((d - r) / (.10 * r + .006)) ** 2) + on * .55 * smooth(.55, .1, q)
     c, r, m = metal(np.clip(p, 0, 1), np.clip(dirt * .82, 0, .80), .98 * mix(GROUND[kind], DULL, smooth(TIP - .3, H, Y)))
-    c = c * V(1.22, 1.05, .80) * (1 - .30 * smooth(3, 11, Y))[..., None]
+    c = c * V(1.22, 1.05, .80) * (1 - .30 * smooth(3, 11, Y)) * (.40 + .60 * smooth(.7, 3.6, Y))[..., None]
     save(ME, f"petal{kind}", c, r + .010 * mist, m, slope(z, px), (W, H), t)
 
 
@@ -416,7 +416,7 @@ def discs(t, n=1024, S=.6):
     line = np.maximum(line, smooth(.0040, .0020, tick) * (d > .87) * (d < .945))
     line = line * .75
     save(ME, "patina", mix(c, GOLD * .60, line), .66 + .05 * mist - .30 * line, line, slope(.00012 * cloud + .0003 * line, px), (S, S), t)
-    save(ME, "plate", mix(c, GOLD * .60, line), .66 + .05 * mist - .30 * line, line, slope(.00012 * cloud + .0003 * line, 2 * px), (1.24, 1.24), t)
+    save(ME, "plate", mix(c * .55, GOLD * .60, line), .66 + .05 * mist - .30 * line, line, slope(.00012 * cloud + .0003 * line, 2 * px), (1.24, 1.24), t)
     body_ = np.zeros_like(d)
     for r, w in ((.94, .060), (.60, .030), (.20, .060)):
         body_ = np.maximum(body_, smooth(w * .5 + .006, w * .5 - .004, np.abs(d - r)))
@@ -507,8 +507,8 @@ def fence(t, w=768):
     z = .0030 * smooth(0, -.0045, hole)
     c, r, k = metal(np.clip(.14 + .36 * near + .05 * mist, 0, 1), .45 - .25 * near)
     save(ME, "fence", c, r, k, slope(z, px), (Wd, Hg), t, cut=smooth(.0012, -.0012, hole))
-    flat(ME, "lampglow", (1, .86, .66), t, glow=(34, 28, 20))
-    flat(ME, "channel", (1, .78, .50), t, glow=(.32, .19, .075))
+    flat(ME, "lampglow", (1, .86, .66), t, glow=(48.1, 39.6, 28.3))
+    flat(ME, "channel", (1, .78, .50), t, glow=(0.453, 0.269, 0.106))
 
 
 if __name__ == "__main__":

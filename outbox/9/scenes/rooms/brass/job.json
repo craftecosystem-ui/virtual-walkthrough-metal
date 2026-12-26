@@ -54,5 +54,10 @@
    "fov": 44
   }
  ],
- "coreLamps": 45
+ "coreLamps": 63.6,
+ "exposure": 0,
+ "sky": 1.414,
+ "sunPower": 0.707,
+ "flame": 134,
+ "coreLight": 7.07
 }

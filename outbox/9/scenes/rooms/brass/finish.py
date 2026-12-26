@@ -5,7 +5,7 @@ import math
 from form import BELLS, ROOMS, __file__ as form_at
 from pathlib import Path
 
-LIVE = ("work", "globe", "great", "day", "down", "hoop", "dome", "channel", "field", "lantern")
+LIVE = ("work", "globe", "great", "day", "down", "hoop", "dome", "channel", "field", "lantern", "evening")
 OPEN = ("hoop",)
 
 
