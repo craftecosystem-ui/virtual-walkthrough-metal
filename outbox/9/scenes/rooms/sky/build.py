@@ -168,15 +168,15 @@ POOL = {"honey": (1, .55, .08), "olive": (.60, 1, .09), "amber": (1, .38, .05)}
 
 
 def pools(R, S, world, most=40):
-    """The stones throw their colour on the floor: each larger one a pool of its own size and tint, soft, for its lamp is as wide as the stone; bright at the foot of the wall, gone after three metres."""
-    some = sorted((q for q in S if q["lit"] and q["r"] > .13 and .3 < q["at"][1] < 4.3), key=lambda q: -q["r"] * (1.25 - q["at"][1] / 5))[:most]
+    """The stones throw their colour on the floor: each larger one a pool of its own size and tint, soft, for its lamp is as wide as the stone; bright at the foot of the wall, gone after two metres; the mirror picture of the stones beside it is the stronger one."""
+    some = sorted((q for q in S if q["lit"] and q["r"] > .13 and .3 < q["at"][1] < 2.4), key=lambda q: -q["r"] * (1.25 - q["at"][1] / 5))[:most]
     for q in some:
         s, y = q["at"]
         p, n = world(np.array([[s, y, .16]]), np.array([[0., 0, 1]]))
         p, out = p[0], unit(n[0] * [1, 0, 1])
         h = p[1] - Y
         to = p + out * (.14 + .70 * h)
-        power = 11 * (1 - h / 5.2) * math.pi * (q["r"] + .13 * h) ** 2 / .8
+        power = 6.5 * (1 - h / 5.2) * math.pi * (q["r"] + .13 * h) ** 2 / .8
         beam(R, p, [to[0], Y, to[2]], power, POOL[tint(q)], (q["r"] * 1.1,) * 2, 24, gleam=False)
     print("pools", len(some), "radii", round(some[-1]["r"], 2), "to", round(some[0]["r"], 2), "metres,", round(sum(l["power"] for l in R.lamps[-len(some):])), "W")
 
@@ -343,11 +343,11 @@ def beam(R, at, to, power, colour, size=(.3, .3), spread=120, axis=None, gleam=T
 
 
 def for_work(R, top, high, power, sign=1, side=.8, wide=.1):
-    """Two narrow lamps, hardly wider than the work, so that its metal is the brightest thing round it from ten metres too: one from above, one lower from the visitor's side, whose light the metal throws back to who comes from afar. sign: 1 when the visitor stands farther out than the work."""
+    """Two narrow lamps, hardly wider than the work, so that its metal is the brightest thing round it from ten metres too: one from above, one lower along the walk, whose light the metal throws back to who comes from afar and which leaves no bright spot on the wall behind. sign: 1 when the visitor stands farther out than the work."""
     q = top + [0, high / 2, 0]
     n = unit(np.array([q[0], 0, q[2]])) * sign
     t = np.cross([0, 1, 0], n)
-    for off, share in ((n * 1.05 + t * side + [0, 2.1, 0], .75), (n * 2.0 - t * side * .7 + [0, 1.15, 0], .50)):
+    for off, share in ((n * 1.05 + t * side + [0, 2.1, 0], .75), (n * .75 - t * math.copysign(1.85, side) + [0, 1.05, 0], .55)):
         far = float(np.linalg.norm(off))
         spread = float(np.clip(1.9 * math.degrees(2 * math.atan((max(high, wide) / 2 + .03) / far)), 13, 40))
         beam(R, q + off, q, power * share * (far / 2.48 * math.tan(math.radians(spread / 2)) / math.tan(math.radians(18 if high < .6 else 30))) ** 2, SOFT, (.06, .06), spread)
@@ -370,7 +370,7 @@ def cut(id_, r):
     return tuple(max(.13, v / 2 + .08) for v in (w, d))
 
 
-LAMP = {"sky-west-12": 7.5, "sky-west-10": 19, "sky-west-9": 13, "sky-west-11": 7, "sky-west-5": 5.5, "sky-west-6": 5, "sky-west-3": 5, "sky-west-2": 4.4, "sky-east-3": 5.5, "sky-east-4": 5, "sky-east-5": 6, "sky-east-6": 8.5, "sky-east-7": 8.5, "sky-east-8": 8, "sky-east-9": 8, "sky-east-10": 5.2, "sky-east-11": 15}      # where the measured brightness asks for another lamp
+LAMP = {"sky-west-12": 7.5, "sky-west-10": 19, "sky-west-9": 16, "sky-west-4": 5.6, "sky-east-2": 3.2, "sky-west-11": 7, "sky-west-5": 5.5, "sky-west-6": 5, "sky-west-3": 5, "sky-west-2": 4.4, "sky-east-3": 5.5, "sky-east-4": 5, "sky-east-5": 10, "sky-east-6": 8.5, "sky-east-7": 8.5, "sky-east-8": 8, "sky-east-9": 8, "sky-east-10": 5.2, "sky-east-11": 15}      # where the measured brightness asks for another lamp
 # which work stands where
 PLACE = {"sky-herald-south": "ef00e052", "sky-herald-north": "2ca7ae8b",
          **{f"sky-east-{k}": w for k, w in enumerate("45cf60e5 d15e8aac 526ba97f 0be9c38a 1cd8e324 47a8a79e bf69eb00 ec93d69f acefc3a7 41e23659 51fbdc98 37fd0d10".split(), 1)},
