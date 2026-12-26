@@ -28,7 +28,7 @@ DOORS = {"north": float((IN + outer(13.6)) / 2), "south": float((IN + outer(166.
 WARM, SOFT, COOL, MOON = (1, .80, .58), (1, .90, .78), (.82, .90, 1.0), (.88, .94, 1.0)
 HIGH = 6.2      # the pallasite is laid out on a flat sheet this high; the wall itself is 5.3 m high in the south, 7.4 in the north
 # colour and strength of the light in the stone: it reaches the eye through a hand's breadth of olivine
-TINTS = {"honey": (2.10, 1.18, .12), "olive": (1.05, 1.28, .14), "amber": (1.60, .74, .06), "night": (.62, .56, .08)}
+TINTS = {"honey": (4.00, 2.15, .20), "olive": (1.75, 2.45, .24), "amber": (3.30, 1.36, .10), "night": (.95, .86, .12)}
 
 
 class Wall:
@@ -129,7 +129,7 @@ def tint(q):
         return "night"
     if q["much"] > 1:                                # honey in the heart of the window, green towards its border
         s, y = q["at"]
-        v = q["dice"][0] + .22 * math.sin(s * .9 + 1.0) * math.cos(y * 1.1) + .10 * min(3, bay(s, y)) - .15
+        v = q["dice"][0] + .22 * math.sin(s * .9 + 1.0) * math.cos(y * 1.1) + .10 * min(3, max(0, bay(s, y))) - .15
         return "amber" if q["dice"][1] < .13 else "honey" if v > .52 else "olive"
     v = q["dice"][0] + .25 * (q["much"] - .75)
     return "honey" if v > .45 else "olive" if v > .12 else "amber"
@@ -383,6 +383,7 @@ def gallery(R, west):
         star_plate(R)
     else:
         window_light(R)
+        door_light(R)
         river_light(R)
         for a in np.linspace(20, 160, 10):           # along the polished iron, close: every plate answers in its own way
             ro = float(outer(a))
@@ -394,13 +395,20 @@ def window_light(R):
     """The window throws its colours into the room: broad light on the floor, the vault and the iron across, and pools of honey and green on the floor before it."""
     H_, G_, A_ = (1, .62, .17), (.60, .92, .22), (1, .44, .09)
     for i, a in enumerate(np.linspace(BAY[0] + 3, BAY[1] - 3, 7)):
-        for y, power in ((1.5, 300), (3.7, 330)):
+        for y, power in ((1.5, 230), (3.3, 150)):
             P, N = WALL.world(np.array([[float(WALL.place(a)), y, .18]]), np.array([[0., 0, 1]]))
-            beam(R, P[0], P[0] + N[0] * 3 + [0, -.5 if y < 2 else -.1, 0], power, (H_, G_)[(i + (y > 2)) % 2], (1.8, 1.6), 165, unit(pt(1, a + 90, 0)), gleam=False)
+            beam(R, P[0], P[0] + N[0] * 3 + [0, -.9 if y < 2 else -.6, 0], power, (G_, G_, H_, H_, A_, H_, G_)[i], (1.8, 1.6), 140, unit(pt(1, a + 90, 0)), gleam=False)
     for i, a in enumerate(np.linspace(BAY[0] + 2, BAY[1] - 2, 11)):      # one stone, one pool
         P, N = WALL.world(np.array([[float(WALL.place(a)), 2.9 + .8 * (i % 3), .25]]), np.array([[0., 0, 1]]))
         flat_ = unit(N[0] * [1, 0, 1])
         beam(R, P[0], [*(P[0] + flat_ * (1.6 + 1.25 * (i * 2 % 5) / 2))[[0]], Y, (P[0] + flat_ * (1.6 + 1.25 * (i * 2 % 5) / 2))[2]], 150, (H_, G_, A_, H_, G_)[i % 5], (.35, .35), 34, gleam=False)
+
+
+def door_light(R):
+    """The stones beside the way in throw their light on the floor of the southern hall."""
+    for a, power, colour in ((173.0, 60, (1, .60, .16)), (170.4, 60, (.60, .92, .22))):
+        p = pt(EDGE - .25, a, Y + 1.5)
+        beam(R, p, [*(p + unit(-pt(1, a, 0)) * 1.7)[[0]], Y, (p + unit(-pt(1, a, 0)) * 1.7)[2]], power, colour, (.5, .5), 70, gleam=False)
 
 
 def river_light(R):
@@ -476,8 +484,8 @@ def halls(R):
         reveal(R, "steel", arc(EDGE), arc(EDGE + .05), 0, *PASS, n=8, rows=2)
         if part == "south":
             wide = x1 - cut
-            river = lambda s, y: (float(np.exp(-.69 * ((y - 1.35 - .35 * s) / .85) ** 2)), math.atan2(1.35 + .35 * s - y, .4))
-            full = lambda s, y: min(1, .05 + 1.1 * river(s, y)[0]) * float(smooth(wide - .1, wide - 1.3, s) * smooth(3.6, 2.9, y))
+            river = lambda s, y: (1.45 * float(np.exp(-.69 * ((y - 1.35 - .35 * s) / .85) ** 2)), math.atan2(1.35 + .35 * s - y, .4))
+            full = lambda s, y: min(1, .05 + .85 * river(s, y)[0]) * float(smooth(wide - .1, wide - 1.3, s) * smooth(3.6, 2.9, y))
 
             def world(p, n, a0=180 - math.degrees(x1 / EDGE)):
                 a = a0 + np.degrees(p[:, 0] / EDGE)
