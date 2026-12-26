@@ -265,7 +265,7 @@ DRUMS = [
 ]
 # What lies spread out on a sloping round desk: stand, bearing, ring, height of its middle, half its width, slope, work, size as it stands upright, brightness
 DESKS = [("body-west-24", 129.6, 23.6, .90, .295, 35, "2b2dbd1a", (.368, .495, .012), .20)]  # a chain of office, spread out with its pendant below
-PIN_DESK = (PIN, "body-east-12", "e98db808", 6.90, .42, 1.32, .098, 40, (.040, .154, .010), .12)  # a bronze pin from a settlement, 15.4 cm long; the rest of its size is not told yet
+PIN_DESK = (PIN, "body-east-12", "e98db808", 6.90, .42, 1.32, .098, 40, (.0509, .154, .0138), .12, (-.04422, .06341))  # a bronze pin from a settlement; last, where its foot comes: up and towards the visitor from the middle of the felt, as its own record tells
 RAISED = {"body-west-25": .075, "body-west-27": .0023}  # how high the lowest point of the work lies over its drum
 FORKS = {"body-west-25": [(-.105, .0015, -.019, .024), (.030, .0035, -.016, .022)]}  # along x, the height of its underside there, and the strip that touches
 RIM = {"body-west-27": (.0745, .005, .014, .0225)}  # a ring in two halves: radius, width, height, and half the gap for what hangs under the rim at both sides
@@ -343,7 +343,7 @@ def fork(R, F, t):
     """A dark post with two fingers under a pin."""
     p, q = F.pinline(np.array([t]))[0], F.pinr(t)
     top = float(p[1]) - Y - q
-    R.turned("b-cradle", [(.20, -.01), (.20, .012), (.185, .020), (.125, .023), (.080, .0255), (.045, .028), (.026, .055), (.022, .4), (.022, top - .09), (.034, top - .055), (1e-9, top - .03)], p * [1, 0, 1] + [0, Y, 0], 24, dens=.7, cuts=(2, 3, 4, 5))
+    R.turned("b-cradle", [(.20, -.01), (.20, .012), (.185, .020), (.125, .023), (.080, .0255), (.045, .028), (.026, .055), (.022, .4), (.022, top - .09), (.034, top - .055), (1e-9, top - .03)], p * [1, 0, 1] + [0, Y, 0], 24, dens=1.6, cuts=(2, 3, 4, 5))
     g = np.radians(np.linspace(200, 340, 11))
     R.tube("b-cradle", p + F.x * (np.cos(g) * (q + .020))[:, None] + UP * (np.sin(g) * (q + .020))[:, None], .013, 8, dens=.5)
     for v in (g[0], g[-1]):
@@ -504,7 +504,7 @@ def desk(R, stand, work, a, ring, high, q, slope, size, shine):
     lit(R, m, unit(f + UP * .5), side, max(size[:2]), shine, True)
 
 
-def small_desk(R, rod, stand, work, t, x, high, q, slope, size, shine):
+def small_desk(R, rod, stand, work, t, x, high, q, slope, size, shine, foot):
     """The same on an arm of the pin: a round dish the size of a hand, for something slim that has no foot."""
     f = unit(rod.x * np.sign(x) - rod.u * .55)
     c, s = math.cos(math.radians(slope)), math.sin(math.radians(slope))
@@ -514,7 +514,7 @@ def small_desk(R, rod, stand, work, t, x, high, q, slope, size, shine):
     R.turned("b-tin", [(1e-9, -.014), (.012, -.013), (.030, -.009), (q - .004, -.007), (q, -.003), (q, .0015), (q - .003, .003), (q - .006, .0005)], m, 48, axis=face, dens=1.6)
     R.turned("b-pale", [(q - .006, 0), (q * .5, 0), (1e-9, 0)], m, 48, axis=face, dens=2.4)
     if work in READY:
-        R.guests.append(dict(stand=stand, work=work, at=[float(v) for v in m + face * (size[2] / 2 + .0005) - rise * size[1] / 2], size=list(size), turn=turned_to(f) * R.hand, pose=tip(90 - slope)))
+        R.guests.append(dict(stand=stand, work=work, at=[float(v) for v in m + UP * foot[0] + f * foot[1]], size=list(size), turn=turned_to(f) * R.hand, pose=tip(90 - slope)))
     R.stands[stand] = {"top": round(float(m[1]) - Y, 3)}
     lit(R, m, unit(f + UP * .5), side, max(size[:2]), shine, True)
 
@@ -719,13 +719,13 @@ SEEN = {"88c18407": .95, "675678f1": 1.1, "zen18946607": .5, "zen18947577": .5, 
 
 # Places in the west whose works may come after the bake: what holds them is a part of its own, "west-place-23", which the program hides until the work is there.
 ALONE = {15: (101.45, 12.6)} | {23 + i: (122 + 7.6 * i, 23.6) for i in range(6)}
-HIGH = 2.65  # metres over the floor: from there up no eye comes nearer than one metre
+REACH = 2.65  # metres over the floor: from there up no eye comes nearer than one metre
 SPAN = 8  # degrees round the ring that change together with distance
 
 
 def near_by(row):
     """What is small belongs to a part of its own stretch of the ring; what runs a long way stays with its half."""
-    if row[8] != "bell_lamp" and row[2][..., 1].min() > Y + HIGH:
+    if row[8] != "bell_lamp" and row[2][..., 1].min() > Y + REACH:
         row = (*row[:8], "high " + row[8])
     a = np.degrees(np.arctan2(np.abs(row[2][:, 0]), -row[2][:, 2]))
     for no, (bearing, ring) in ALONE.items():

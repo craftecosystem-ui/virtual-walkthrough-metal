@@ -23786,6 +23786,164 @@
      "turned"
     ]
    }
+  },
+  {
+   "id": "2b2dbd1a",
+   "model": "2b2dbd1a771848cf91ece6c340f77c0a",
+   "title": "Chain of the rector of the university in Kraków",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "west-24",
+   "where": "as placed",
+   "height": 0.495,
+   "width": 0.3678,
+   "depth": 0.0099,
+   "sizeAsStated": "length 102 cm; pendant height 12.2, diameter 7.9 cm",
+   "sizeFrom": "the scan is in true metres: middle line of the ring about 102 cm, pendant with its link 12.3 cm, 7.8 cm across",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "lies with its flat back on a sloping desk",
+   "hold": "A round desk with felt, 59 cm across, sloping 35 degrees from level. No hook or pin.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum, Collegium Maius, Kraków",
+   "number": "MUJ-829-A",
+   "link": "https://sketchfab.com/3d-models/2b2dbd1a771848cf91ece6c340f77c0a",
+   "record": "https://muzea.malopolska.pl/en/objects-list/4630",
+   "date": "1900",
+   "place": "Riga, Latvia",
+   "material": "Silver, gilding, turquoise",
+   "unknown": [],
+   "note": "The front looks to the visitor, the pendant hangs down.",
+   "faults": "Colour, metal and roughness are those of the 3D model. Median colour of the surface, linear: [0.2582, 0.2086, 0.1714].",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 289996,
+   "files": {
+    "far": {
+     "file": "web/pieces/2b2dbd1a.far.glb",
+     "triangles": 4870,
+     "bytes": 433120
+    },
+    "near": {
+     "file": "web/pieces/2b2dbd1a.glb",
+     "triangles": 199996,
+     "bytes": 5243432
+    },
+    "full": {
+     "file": "web/pieces/2b2dbd1a.full.glb",
+     "triangles": 289996,
+     "bytes": 12059400
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      90.287
+     ],
+     [
+      "z",
+      180
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "e98db808",
+   "model": "e98db8089ce1489699984c1e17f43466",
+   "title": "Bronze pin with a coiled head",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "east-12",
+   "where": "as placed",
+   "height": 0.154,
+   "width": 0.0509,
+   "depth": 0.0138,
+   "sizeAsStated": "length 15.4 cm as coiled, 31.5 cm if it were straight",
+   "sizeFrom": "the museum's length of 15.4 cm",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "lies on its back on the baked felt dish, slope 40 degrees; nothing else holds it",
+   "hold": "pose [[1, 0, 0], [0, 0.642788, 0.766044], [0, -0.766044, 0.642788]]; shift from the middle of the felt (the point m in small_desk of the bake) [0, -0.04422, 0.06341], in the frame of the stand: x right, y up, z to the visitor. The back of the file, z -0.0069, is the plane on which the pin truly rests: it touches the felt at the point of the shaft and at two places of the coil, y 0.127 to 0.137. In between the shaft stands up to 6 mm off the felt, as the real one would; no part is sunk in. The size to use is 0.0509 x 0.154 x 0.0138, instead of the 0.040 x 0.154 x 0.010 guessed in the bake.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Archaeological Museum in Kraków",
+   "number": "MAK/NH/73/119:2",
+   "link": "https://sketchfab.com/3d-models/e98db8089ce1489699984c1e17f43466",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1580",
+   "date": "about 1300 to about 1100 BCE",
+   "place": "Kraków, Poland: found in 1963 in a settlement of the Bronze Age",
+   "material": "bronze",
+   "unknown": [],
+   "note": "The coil is up, the ball on the right, the point down. The museum's number, written on the shaft, is behind.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 287136,
+   "files": {
+    "far": {
+     "file": "web/pieces/e98db808.far.glb",
+     "triangles": 4500,
+     "bytes": 86380
+    },
+    "near": {
+     "file": "web/pieces/e98db808.glb",
+     "triangles": 60000,
+     "bytes": 1139436
+    },
+    "full": {
+     "file": "web/pieces/e98db808.full.glb",
+     "triangles": 287136,
+     "bytes": 3093360
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -178.15
+     ],
+     [
+      "y",
+      -1.85
+     ],
+     [
+      "z",
+      -1.213
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
   }
  ]
 }
