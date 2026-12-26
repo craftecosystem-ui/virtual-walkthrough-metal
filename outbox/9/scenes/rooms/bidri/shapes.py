@@ -141,7 +141,7 @@ def lights():
     lamp("make", at(88, .95, 2.9), at(92, 3.35, .60), 30, CLEAR, wide=60, size=.2)
     lamp("make", at(20, 7.6, 3.4), at(62, 2.8, .45), 20, CLEAR, wide=26, size=.3)
     # low over the middle, so that the silver on the back throws the light to whoever stands at the door or in the middle
-    for b, k in ((140, 17), (170, 15), (200, 13), (230, 17), (262, 18)):
+    for b, k in ((140, 19), (170, 17), (200, 15), (230, 19), (262, 20)):
         lamp("wash", at(b, .9, 3.0), at(b, 6.9, 1.45), k, CLEAR, wide=40, size=.6)
     # the flourish: its face from the middle, its edges from the door side
     lamp("flourish", at(270, 1.6, 3.4), at(300, 5.9, 1.7), 11, CLEAR, wide=50, size=.25)
@@ -156,8 +156,10 @@ def lights():
         lamp("field", at(b, 7.75, .9), at(b, 9.3, 7.4), k, (.90, .95, 1), size=.7, wide=54)
     # the black shows by its sheen: eight broad sheets turned to the dome, and one over the middle for the floor
     for k in range(8):
-        H.light("dome", "AREA", at(22.5 + k * 45, 3.4, 3.3), 150, (.86, .92, 1), size=3.0, to=at(22.5 + k * 45, 7.4, 9.4), spread=135)
-    H.light("floor", "AREA", at(0, 0, 6.6), 230, (.90, .94, 1), size=5.0, to=at(0, 0, 0), spread=175)
+        b = 22.5 + k * 45
+        # the two beside the flourish stand only two metres from its silver: they light, but do not mirror in it
+        H.light("dome", "AREA", at(b, 3.4, 3.3), 150, (.86, .92, 1), size=3.0, to=at(b, 7.4, 9.4), spread=135, **(dict(dark=True) if 270 < b < 350 else {}))
+    H.light("floor", "AREA", at(0, 0, 6.6), 275, (.90, .94, 1), size=5.0, to=at(0, 0, 0), spread=175)
 
 
 def blocked():
