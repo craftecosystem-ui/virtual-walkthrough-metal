@@ -80,7 +80,8 @@
     { "from": "metal-works-2", "zip": "bronze-1.zip", "sha256": "f084d8923086eff54abb8bc1b5d18222a1dcf5c775ba87c6eda8dd164a09865e" },
     { "from": "metal-works-2", "zip": "bronze-1b.zip", "sha256": "7dac11f185e4fa7f604c03db073c0ef967f0a4622e156cee0f07a0868f454b34" },
     { "from": "metal-works-2", "zip": "fire-4.zip", "sha256": "85ee8e937cf07703a13fa4e36cfcb93117bb83a57e9c1a2b34cb2a53931aaadd" },
-    { "from": "metal-works-2", "zip": "sky-5.zip", "sha256": "ed45807fbbe0a48e7827f01f9089ca045ea6b89680f70d213f11baf4918da60b" }
+    { "from": "metal-works-2", "zip": "sky-5.zip", "sha256": "ed45807fbbe0a48e7827f01f9089ca045ea6b89680f70d213f11baf4918da60b" },
+    { "from": "metal-works-2", "zip": "bronze-1c.zip", "sha256": "07e50e7b5ce2caf1d6efa6622f9fcaad516f5b9dd084078a2a0b5ff81540ab70" }
   ],
   "refused": {
     "body-2.zip": "withdrawn, not to be used",

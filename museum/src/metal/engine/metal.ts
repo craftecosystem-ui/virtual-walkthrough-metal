@@ -4,6 +4,7 @@ import { MOMENT_DROPS, MOMENT_GOLD } from './wake'
 import { POLISH } from './polish'
 import { MERGED } from './beams'
 import { GIVE, HAZE, HEAD, raw, type Uniforms } from './glsl'
+import { gleamDefines, gleaming, gleamUniforms, type Gleam } from './gleam'
 import { EMBERS } from './keys/motion'
 import { TREMBLE } from './keys/tremble'
 
@@ -265,14 +266,15 @@ export interface Lighting extends Uniforms { uCap: THREE.IUniform; uCapAt: THREE
 /** Whether the green of a relief picture counts along the picture's second coordinate, which runs down the picture. The shader reads it so; our own files are written so and marked `down`. Only a file marked `up` is turned. */
 export const alongV = (mark: unknown) => mark !== 'up'
 /** `up`: the relief picture is read as `alongV` says. */
-export interface Skin { map: THREE.Texture | null; nrm: THREE.Texture | null; mr: THREE.Texture | null; up: boolean; shine?: THREE.Vector4; own?: Own }
+export interface Skin { map: THREE.Texture | null; nrm: THREE.Texture | null; mr: THREE.Texture | null; up: boolean; shine?: THREE.Vector4; own?: Own; gleam?: Gleam | null }
 /** What a file says in numbers: they multiply its pictures, and stand alone where it has none. */
 export interface Own { dye: THREE.Vector3; grain: THREE.Vector2 }
 export const ownOf = (m: THREE.MeshStandardMaterial): Own => ({ dye: new THREE.Vector3(m.color.r, m.color.g, m.color.b), grain: new THREE.Vector2(m.roughness, m.metalness) })
 const UNTOLD = 0.3185
 const PLAIN_SHINE = new THREE.Vector4(0.04, 0.04, 0.04, 1)
 export const shineOf = (m: THREE.Material): THREE.Vector4 => { const { specularIntensity: k, specularColor: c } = m as THREE.MeshPhysicalMaterial; return k === undefined || !c ? PLAIN_SHINE : new THREE.Vector4(Math.min(1, 0.04 * c.r) * k, Math.min(1, 0.04 * c.g) * k, Math.min(1, 0.04 * c.b) * k, k) }
-export const workMaterial = (u: Uniforms, s: Skin, finish: THREE.Vector4 | null = null) => raw(WORK_VS, finish ? finished(WORK_FS) : WORK_FS, { uDull: { value: 1 }, ...u, ...(finish && { uFinish: { value: finish } }), uMap: { value: s.map }, uNrm: { value: s.nrm }, uMR: { value: s.mr }, uHas: { value: new THREE.Vector4(s.map ? 1 : 0, s.nrm ? 1 : 0, s.mr ? 1 : 0, s.up ? 1 : -1) }, uDye: { value: s.own?.dye ?? new THREE.Vector3().setScalar(s.map ? 1 : UNTOLD) }, uGrain: { value: s.own?.grain ?? new THREE.Vector2(s.mr ? 1 : 0.5, 1) }, uShine: { value: s.shine ?? PLAIN_SHINE } }, { defines: u.uDisc ? { DISC: '' } : {}, side: THREE.DoubleSide })
+const workText = (s: Skin, finish: THREE.Vector4 | null) => { const fs = s.gleam ? gleaming(WORK_FS) : WORK_FS; return finish ? finished(fs) : fs }
+export const workMaterial = (u: Uniforms, s: Skin, finish: THREE.Vector4 | null = null) => raw(WORK_VS, workText(s, finish), { uDull: { value: 1 }, ...u, ...(finish && { uFinish: { value: finish } }), uMap: { value: s.map }, uNrm: { value: s.nrm }, uMR: { value: s.mr }, uHas: { value: new THREE.Vector4(s.map ? 1 : 0, s.nrm ? 1 : 0, s.mr ? 1 : 0, s.up ? 1 : -1) }, uDye: { value: s.own?.dye ?? new THREE.Vector3().setScalar(s.map ? 1 : UNTOLD) }, uGrain: { value: s.own?.grain ?? new THREE.Vector2(s.mr ? 1 : 0.5, 1) }, uShine: { value: s.shine ?? PLAIN_SHINE }, ...(s.gleam && gleamUniforms(s.gleam)) }, { defines: { ...(u.uDisc && { DISC: '' }), ...(s.gleam && gleamDefines(s.gleam)) }, side: THREE.DoubleSide })
 
 /** The glass of a work, such as that of a watch: known by the word on its material, for its mesh has the name of the whole work. Seen through, with the room mirrored in it. */
 export const isGlass = (m: { name: string; transparent: boolean }) => m.name === 'glass' && m.transparent

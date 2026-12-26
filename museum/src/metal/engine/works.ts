@@ -13,6 +13,7 @@ import { placesOf, plainId, twinId } from '../world/twins'
 import { parsed } from './again'
 import type { Engine } from './engine'
 import type { Uniforms } from './glsl'
+import { gleamOf } from './gleam'
 import { sizeOf } from './keys/pose'
 import { LAYER } from './polish'
 import { isGlass, ownOf, shineOf, workGlass, alongV, workMaterial } from './metal'
@@ -110,7 +111,7 @@ export class Works {
     ;(u.uKeyDir.value as THREE.Vector3).copy(KEY).applyQuaternion(facing); (u.uRimDir.value as THREE.Vector3).copy(RIM).applyQuaternion(facing); this.aimed(q)
   }
 
-  private free(o: THREE.Object3D) { o.traverse((n) => { const m = n as THREE.Mesh; if (!m.isMesh) return; m.geometry.dispose(); const x = m.material as THREE.RawShaderMaterial; for (const k of ['uMap', 'uNrm', 'uMR']) (x.uniforms[k]?.value as THREE.Texture | null)?.dispose(); x.dispose() }); o.removeFromParent() }
+  private free(o: THREE.Object3D) { o.traverse((n) => { const m = n as THREE.Mesh; if (!m.isMesh) return; m.geometry.dispose(); const x = m.material as THREE.RawShaderMaterial; for (const k of ['uMap', 'uNrm', 'uMR', 'uHue', 'uForce']) (x.uniforms[k]?.value as THREE.Texture | null)?.dispose(); x.dispose() }); o.removeFromParent() }
   private bareFoot(q: Placed) { const m = q.foot_?.mesh; if (m) { (m.material as THREE.RawShaderMaterial).uniforms.uMap.value.dispose(); (m.material as THREE.RawShaderMaterial).dispose(); m.geometry.dispose(); m.removeFromParent() } q.foot_ = undefined }
   /** The dark seam where a work touches its stand, finer than the light of the room can hold it. It waits for the room, and gives up after a few tries. */
   private tread(q: Placed) {
@@ -170,10 +171,10 @@ export class Works {
       const { scene } = await parsed(this.loader, this.url(q, l), { signal: this.leave.signal }), gone = () => this.dead || !this.all.includes(q); if (gone()) return
       const maps = new Set<THREE.Texture>(), bb = new THREE.Box3(); scene.updateMatrixWorld(true)
       scene.traverse((o) => {
-        const m = o as THREE.Mesh; if (!m.isMesh) return; const std = m.material as THREE.MeshStandardMaterial
+        const m = o as THREE.Mesh; if (!m.isMesh) return; const std = m.material as THREE.MeshStandardMaterial, gleam = gleamOf(std)
         if (isGlass(std)) { m.material = workGlass(q.uniforms); m.renderOrder = 5; std.dispose(); bb.expandByObject(m); return }
-        for (const t of [std.map, std.normalMap, std.roughnessMap]) if (t) { t.anisotropy = l === 'far' && !q.alone ? 2 : 4; t.colorSpace = THREE.NoColorSpace; this.e.gl.initTexture(t); maps.add(t) }
-        m.material = workMaterial(q.uniforms, { map: std.map, nrm: std.normalMap, mr: std.roughnessMap, up: alongV(std.userData.green), shine: shineOf(std), own: ownOf(std) }, q.finish); std.dispose(); bb.expandByObject(m)
+        for (const t of [std.map, std.normalMap, std.roughnessMap, gleam?.hue, gleam?.force]) if (t) { t.anisotropy = l === 'far' && !q.alone ? 2 : 4; t.colorSpace = THREE.NoColorSpace; this.e.gl.initTexture(t); maps.add(t) }
+        m.material = workMaterial(q.uniforms, { map: std.map, nrm: std.normalMap, mr: std.roughnessMap, up: alongV(std.userData.green), shine: shineOf(std), own: ownOf(std), gleam }, q.finish); std.dispose(); bb.expandByObject(m)
       })
       for (const t of maps) (t.source.data as { close?: () => void } | null)?.close?.()
       await this.e.gl.compileAsync(scene, this.e.camera, this.e.scene).catch(() => {}); if (gone()) { this.free(scene); return }
