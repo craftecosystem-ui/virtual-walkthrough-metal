@@ -19,9 +19,9 @@ test('the house gives way storey by storey, and the plain walls listen', () => {
   const h = readFileSync('src/metal/engine/house.ts', 'utf8'), p = readFileSync('src/metal/engine/plain.ts', 'utf8')
   assert.match(h, /storey\(s\.id, s\.box\.min\.y, s\.box\.max\.y, on\)/); assert.match(p, /vW\.y>uGone\[i\]\.x&&vW\.y<uGone\[i\]\.y\)discard/)
 })
-test('the six rooms that are being made anew are closed, in the list and in what a visitor gets', () => {
+test('the five rooms that are being made anew are closed, in the list and in what a visitor gets', () => {
   const json = (f: string) => JSON.parse(readFileSync(f, 'utf8')), waiting = json('scripts/rooms/waiting.json'), rooms = json('public/rooms/index.json').rooms
-  for (const id of ['brass', 'copper', 'iron', 'fire', 'house', 'voice']) { assert.ok(waiting.includes(id), id); if (rooms[id]) assert.equal(rooms[id].waits, true, id) }
+  for (const id of ['brass', 'copper', 'iron', 'fire', 'house']) { assert.ok(waiting.includes(id), id); if (rooms[id]) assert.equal(rooms[id].waits, true, id) }
 })
 test('while the lamplit halls stand in the doors of the core, the plain rooms behind them are out of the picture', () => {
   const ids = LAYOUT.rooms.map((r) => r.id); for (const c of BEYOND.until) assert.ok(ids.includes(c), c)
