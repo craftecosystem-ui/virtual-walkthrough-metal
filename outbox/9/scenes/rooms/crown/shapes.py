@@ -1,7 +1,7 @@
 """The Dancer: the crown hall as an opened lotus."""
 import json
 import math
-import sys
+from pathlib import Path
 
 import numpy as np
 
@@ -21,7 +21,8 @@ SIDES = {"north-left": (-1, -1), "north-right": (-1, 1), "south-left": (1, -1), 
 q = Parts()
 LIGHTS = []
 RING, LAMPS = 4.72, 72                                               # the ring of oil lamps round the sand: on fixed floor, clear of the gong's table and of every stand
-COME = {1}                                                          # works that are here; an empty stand is not shown
+HELD = {3}                                                          # the bo bell, until its question is answered
+JOB = json.loads((Path(__file__).resolve().parent / "job.json").read_text(encoding="utf-8"))
 unit = lambda v: np.asarray(v, float) / np.linalg.norm(v)
 polar = lambda az, r, y=0.0: np.stack(np.broadcast_arrays(r * np.sin(np.radians(az)), FLOOR + y, -r * np.cos(np.radians(az))), -1)
 
@@ -148,6 +149,11 @@ def portal(z):
         tube(q, D, D, k(f[:, 0], f[:, 1], 11.747), .007, 6)
 
 
+def here(id):
+    """A stand and its lamps come by themselves with the work's file; `"full": true` in job.json shows every place, with plain stand-ins; "skip" holds one back."""
+    return JOB.get("full") or id not in JOB.get("skip", []) and (BELLS / "works" / id / "info.json").exists()
+
+
 def stands():
     """Low and slim, one foot, one disc: they carry and say nothing."""
     tops, works = {}, []
@@ -159,10 +165,10 @@ def stands():
             continue
         key = s["id"].split("-")[1]
         n, w = next((n, w) for n, w in WORKS[ME].items() if w["id"].startswith(key))
-        if n not in COME:
-            continue
-        if n == 5:                                                  # the lion comes later, the tiffin carrier stays in the House
+        if n == 5 and w["id"] == "81441583":                          # the lion's place: the tiffin carrier stays in the House
             w = dict(id="d84f0239", width=.184, height=.229, depth=.094)
+        if n in HELD or n != 1 and not here(w["id"]):
+            continue
         at = np.array([s["x"], 0, s["z"]], float)
         if n == 1:
             top, face = TOP, np.array([0, 0, 1.0])

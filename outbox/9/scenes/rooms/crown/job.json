@@ -105,19 +105,6 @@
   }
  ],
  "web": true,
- "skip": [
-  "ec12fc2c",
-  "dbdf5dff",
-  "d84f0239",
-  "7aae42d3",
-  "596a42bd",
-  "80446812",
-  "42bbd99b",
-  "de059263",
-  "0f5e1ad4",
-  "6a04aa6f",
-  "c4377b02"
- ],
  "flame": 134,
  "flameSize": 1.6
 }

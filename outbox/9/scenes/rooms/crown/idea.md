@@ -7,7 +7,7 @@ Eight crafts open into one flower. The great bell ends in a lip at 67.2 m, and o
 - **Dark and bright**: iron and bidri stand towards the night in the north-east; the evening lies on copper, bronze and brass. Thread and iron, the two beside the dancer as one comes in from the south, are kept a third darker, so that he is the brightest thing in the room.
 - **Hall**: dark floor, a ring of sand that comes up with the gong, a low wall at 12.24 m, two doors to the last steps.
 - **Ring of lamps**: 72 small open oil lamps of brass at 4.72 m from the middle, on the fixed floor, 4 cm high: they stay when the gong comes. Inside them a dark polished band belongs to the gong's table, outside them the polished floor: in both the flames stand a second time. Lamps only, nothing is laid beside them.
-- **Stands**: one slim foot, one disc, at most 1 m high; only the dancer stands higher, at 2.28 m, so that from the door his whole ring stands clear of the hood over the landing behind him. A stand is there only when its work is there (`COME` in `shapes.py`).
+- **Stands**: one slim foot, one disc, at most 1 m high; only the dancer stands higher, at 2.28 m, so that from the door his whole ring stands clear of the hood over the landing behind him. A stand and its two lamps come by themselves as soon as the file of its work is in the releases; without the file nothing is shown there. `"full": true` in `job.json` draws all twelve places with plain stand-ins. The third place waits for the answer about its bell.
 - **Above**: the seven great rings.
 
 `shapes.py` also draws stand-ins for what other makers build (the great bell with its lowered shoulder, the roof over the last steps, the rings, the clouds). They serve the drawings only and are not part of the room.
