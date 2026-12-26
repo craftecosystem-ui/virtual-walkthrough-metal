@@ -3,7 +3,7 @@
  "web": true,
  "samples": 48,
  "seconds": 200,
- "exposure": 0.6,
+ "exposure": 0,
  "shots": [
   {
    "name": "door",

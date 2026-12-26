@@ -347,6 +347,8 @@ if __name__ == "__main__":
     placed, larges, tops = bays()
     rake()
     sheen()
+    for v in H.lights:                                    # the pictures and the engine show the room at exposure 0
+        v["power"] *= 1.52
     tops[1] = BASE
     look = lambda n: placed.get(n, dict(turn=math.degrees(math.atan2(*(H.at(math.pi, 1.0) - H.at(0, 0.0))[[0, 2]]))))
     shown = works(F, tops)
