@@ -56,7 +56,7 @@ class House(Ring):
         """Lumps of split and burnt wood in four shapes, turned, in two layers on the bed; ash above, red below."""
         rng = np.random.default_rng(seed)
         spots = []
-        for layer, count in ((0, 8), (1, 6), (2, 3)):
+        for layer, count in ((0, 7), (1, 6), (2, 3)):
             for _ in range(count):
                 best = None
                 for _ in range(24):
@@ -252,8 +252,8 @@ class House(Ring):
         R = .30 if great else .24
         p = line.put(np.array(c), sill + .34, np.array(-.06))
         q = cutdown(curve(np.array([(0, 0), (R * .12, .002), (R * .45, .02 * R), (R * .82, .22 * R), (R, .62 * R), (R * .97, 1.0 * R), (R * .86, 1.24 * R), (R * .84, 1.30 * R), (R * .96, 1.40 * R), (R * .97, 1.44 * R), (R * .86, 1.43 * R), (R * .78, 1.28 * R)]), 3), .004)
-        self.add("bronze", turned(q, 40 if great else 18, tuple(p), size=R * .8), "cauldrons", .8)
-        self.add("bronze", turned([(R * .80, 1.27 * R), (0, 1.25 * R)], 40 if great else 18, tuple(p), size=R * .8), "cauldrons", .5)
+        self.add("bronze", turned(q, 36 if great else 16, tuple(p), size=R * .8), "cauldrons", .8)
+        self.add("bronze", turned([(R * .80, 1.27 * R), (0, 1.25 * R)], 36 if great else 16, tuple(p), size=R * .8), "cauldrons", .5)
         f = line.face(c)
         e = np.array([f[1], 0, -f[0]])
         t = np.linspace(0, np.pi, 9)

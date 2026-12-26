@@ -116,7 +116,7 @@ def beast(kind, foot, z, face, tall=.205, flip=1, near=False):
     out = []
     Q_ = lambda p: np.asarray(foot) + tall * (p[:, :1] * x + p[:, 1:2] * z + p[:, 2:] * face)
     M_ = lambda n: n[:, :1] * x + n[:, 1:2] * z + n[:, 2:] * face
-    main, more = cast.whole(kind, (.088 if near else .092 if kind == "peacock" else .12), near or kind == "peacock")
+    main, more = cast.whole(kind, (.094 if near else .100 if kind == "peacock" else .12), near or kind == "peacock")
     for i, (P, N, F) in enumerate([main, *more]):
         ear = kind == "elephant" and near and i in (2, 3, 7, 8) or kind == "elephant" and not near and i in (2, 3, 4, 5)
         T = (P[:, :2] + [.9 if ear else 0, 0]) * tall
@@ -561,7 +561,7 @@ def swing(R, at, m, L, look, works, empty=False, open_=(), seed=0, name="", fine
     for x in (-e, e):
         for k, M in hook(x, BEAM, 0):
             put(k, M, "swing hooks", .6)
-        put("cast", link((x, H - .035, 0), (0, 1, 0), np.pi / 2, long=.13, wide=.13, thick=.015, n=10, sides=3), "swing hooks", .6)
+        put("cast", link((x, H - .035, 0), (0, 1, 0), np.pi / 2, long=.13, wide=.13, thick=.015, n=8, sides=3), "swing hooks", .6)
         for f in (-1, 1):
             B = hung([x, h + .045, f * (d / 2 - .055)])
             A = np.array([x, H - .085, f * .028])
