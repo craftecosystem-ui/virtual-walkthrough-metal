@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { fetched } from '../deploy/gather.mjs'
+import { fetched, trianglesOf } from '../deploy/gather.mjs'
 
 const [what, a, b, tier = 'medium'] = process.argv.slice(2), read = (f) => JSON.parse(fs.readFileSync(f, 'utf8')), write = (f, v) => fs.writeFileSync(f, `${JSON.stringify(v, null, 1)}\n`), TOLD = path.join(os.tmpdir(), 'proof.json')
 const round = (v) => +v.toFixed(4)
@@ -43,19 +43,20 @@ if (what === 'lay' && a) {
     for (const w of l) try {
       if (HELD.includes(w.id)) { console.log(`${w.id} ${w.title}: not to be shown`); continue }
       const [x, h, d] = sized(w), at = (k) => path.join(to, 'works', w.id + k); if (!plan.stands.some((s) => s.id === w.stand)) throw new Error(`no stand ${w.stand}`); if (!['.far.glb', '.glb', '.full.glb'].some((k) => fs.existsSync(at(k)))) throw new Error('no file of it')
-      const area = 2.6 * (x * h + x * d + h * d) * 1e6, fine = [512, 1024, 2048].map((px, k) => round(Math.max([3, 0.5, 0.2][k], Math.sqrt(area / (px * px * 0.6)))))
-      for (const k of ['.far.glb', '.glb', '.full.glb']) { const f = at(k); if (!fs.existsSync(f)) continue; fs.copyFileSync(f, path.join(a, 'pieces', w.id + k)); works.files[w.id + k] = createHash('sha256').update(fs.readFileSync(f)).digest('hex') }
+      const area = 2.6 * (x * h + x * d + h * d) * 1e6, sums = {}, fine = [512, 1024, 2048].map((px, k) => round(Math.max([3, 0.5, 0.2][k], Math.sqrt(area / (px * px * 0.6)))))
+      for (const k of ['.far.glb', '.glb', '.full.glb']) { const f = at(k); if (!fs.existsSync(f)) continue; fs.copyFileSync(f, path.join(a, 'pieces', w.id + k)); sums[w.id + k] = works.files[w.id + k] = createHash('sha256').update(fs.readFileSync(f)).digest('hex') }
       works.missing = works.missing.filter((m) => m.id !== w.id); if (!dims[w.id]) dims[w.id] = { w: round(x), h: round(h), d: round(d), triangles: 1, bytes: 1, fine }
       const was = all.findIndex((p) => p.id === w.id), row = was >= 0 ? { ...all[was], slot: w.stand } : { id: w.id, title: w.title, place: '', date: '', material: '', text: '', slot: w.stand, height: round(h), real: round(h), model: `/pieces/${w.id}`, credit: w.credit ?? '', source: '', license: 'Workshop', confirmed: true, ...(w.below_m ? { below: w.below_m } : {}) }
       if (was >= 0) all.splice(was, 1); for (let i = all.length - 1; i >= 0; i--) if (all[i].slot === w.stand && !stays(index.rooms[w.stand.split('-')[0]]?.stands?.[w.stand], w.id, all[i].id)) all.splice(i, 1); all.push(row)
       const own = index.rooms[w.stand.split('-')[0]], room = !!own?.stands?.[w.stand]; if (own) { own.stands ??= {}; if (own.stands[w.stand]?.second?.work !== w.id) own.stands[w.stand] = { top: 1.1, ...own.stands[w.stand], work: w.id } }
       for (let i = told.length - 1; i >= 0; i--) if (told[i].id === w.id || (told[i].stand === w.stand && !stays(own?.stands?.[w.stand], w.id, told[i].id))) told.splice(i, 1)
-      told.push({ id: w.id, title: w.title, stand: w.stand, room: w.stand.split('-')[0], zip: r.zip, packed: room }); console.log(`${w.id} ${w.title}: ${w.stand}${room ? '' : ', which its packed room does not have'}`)
+      const near = fs.existsSync(at('.glb')) ? fs.readFileSync(at('.glb')) : null
+      told.push({ id: w.id, title: w.title, stand: w.stand, room: w.stand.split('-')[0], from: r.from, zip: r.zip, sha256: r.sha256, files: sums, dims: { w: round(x), h: round(h), d: round(d), triangles: near ? trianglesOf(near) : 0, bytes: near?.length ?? 0, fine }, packed: room }); console.log(`${w.id} ${w.title}: ${w.stand}${room ? '' : ', which its packed room does not have'}`)
     } catch (x) { console.log(`WRONG ${w?.id} of ${r.zip}: ${x.message}`); left.push(`${w?.id} (${r.zip}): ${x.message}`) }
   }
   plan.finished = [...new Set([...(plan.finished ?? []), ...told.map((t) => t.room)])]; write(F.all, all); write(F.dims, dims); write(F.works, works); write(F.index, index); fs.writeFileSync(F.plan, JSON.stringify(plan)); write(TOLD, told); if (left.length) console.log(`::warning::not drawn: ${left.join(', ')}`)
 } else if (what === 'draw' && a && b) {
-  const { default: pp } = await import('puppeteer-core'), { default: sharp } = await import('sharp'), only = process.env.ROOMS?.split(' ').filter(Boolean) ?? [], all = read(TOLD).filter((w) => !only.length || only.includes(w.room)), W = 960, H = 720, wait = (ms) => new Promise((f) => setTimeout(f, ms)); let wrong = 0; fs.mkdirSync(b, { recursive: true })
+  const { default: pp } = await import('puppeteer-core'), { default: sharp } = await import('sharp'), only = process.env.ROOMS?.split(' ').filter(Boolean) ?? [], all = read(TOLD).filter((w) => !only.length || only.includes(w.room)), W = 960, H = 720, wait = (ms) => new Promise((f) => setTimeout(f, ms)); let wrong = 0; fs.mkdirSync(b, { recursive: true }); write(path.join(b, 'told.json'), all) // what proven.json is written from
   for (const { room, from, to, piece } of parted(all.map((w) => w.room), process.env.PART)) {
     const mine = all.filter((w) => w.room === room).slice(from, to), shots = []
     const browser = await pp.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, protocolTimeout: 600000, defaultViewport: { width: W, height: H, deviceScaleFactor: 1 }, args: ['--mute-audio', '--no-sandbox', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', `--use-angle=${process.platform === 'darwin' ? 'metal' : 'default'}`] })
