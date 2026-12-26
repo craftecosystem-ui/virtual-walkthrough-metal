@@ -15,7 +15,7 @@ from skins import Tile, V, flat, hammered, mix, petals, save
 
 
 BRASS, POLISH, HOLLOW = V(.560, .350, .125), V(.720, .475, .190), V(.120, .062, .024)
-BLACK, GREEN, DEEP, BROWN = V(.012, .008, .006), V(.052, .150, .122), V(.022, .070, .060), V(.150, .088, .046)
+BLACK, GREEN, DEEP, BROWN = V(.012, .008, .006), V(.052, .150, .122), V(.026, .084, .070), V(.130, .086, .052)
 
 
 def satin(t):
@@ -84,7 +84,7 @@ def blows(t, size, deep, seed):
 def vault(q):
     t = Tile(2.8, 2.8, .0014, 79)
     h = blows(t, .062, .0016, 5)
-    c = np.broadcast_to(V(.235, .138, .066), (t.H, t.W, 3)) * (1 + .10 * (t.noise(1.2, 2, 1, 1) - .5) - .12 * smooth(.0008, .0018, h))[..., None]
+    c = np.broadcast_to(V(.150, .098, .056), (t.H, t.W, 3)) * (1 + .10 * (t.noise(1.2, 2, 1, 1) - .5) - .12 * smooth(.0008, .0018, h))[..., None]
     save("lamp", "l-vault", t, c, .33 + .04 * (t.noise(.5, 3, 1, 1) - .5), np.ones_like(h), h, q)
 
 
@@ -100,24 +100,25 @@ def oil(q):
 def fire(q):
     """A flame from its wick up: dim, bright, and thin at the tip."""
     t = Tile(.14, .14, .14 / 64)
-    save("lamp", "l-fire", t, np.broadcast_to(V(.9, .5, .2), (t.H, t.W, 3)), .6 + 0 * t.x, 0 * t.x, 0 * t.x, q, (30, 14.5, 4.6))
+    save("lamp", "l-fire", t, np.broadcast_to(V(.9, .5, .2), (t.H, t.W, 3)), .6 + 0 * t.x, 0 * t.x, 0 * t.x, q, (11, 5.0, 1.35))
     v = t.y / .14
-    g = np.interp(v, [0, .08, .25, .55, .85, 1], [.12, .35, 1, .85, .45, .30])
+    g = np.interp(v, [0, .08, .25, .55, .85, 1], [.05, .30, 1, .80, .34, .16])
     Image.fromarray((g * 255 + .5).astype(np.uint8)[::-1]).save(PICS("lamp") / "l-fire-glow.png")
 
 
 def paint():
     q = {}
-    skins.LOOK |= {"lamp-rim": ((.80, .56, .28), (.30, .165, .075), (.030, .018, .011)), "lamp-dark": ((.105, .070, .048), (.045, .031, .023), (.010, .008, .007)), "lamp-night": ((.250, .160, .092), (.100, .062, .038), (.024, .016, .011)), "lamp-niche": ((.360, .205, .105), (.170, .092, .048), (.020, .013, .009))}
+    skins.LOOK |= {"lamp-line": ((.880, .640, .330), (.560, .360, .160), (.050, .032, .018)), "lamp-rim": ((.80, .56, .28), (.30, .165, .075), (.030, .018, .011)), "lamp-dark": ((.105, .070, .048), (.045, .031, .023), (.010, .008, .007)), "lamp-night": ((.250, .160, .092), (.100, .062, .038), (.024, .016, .011)), "lamp-niche": ((.360, .205, .105), (.170, .092, .048), (.020, .013, .009))}
     vessel(q), bed(q), back(q), oil(q), vault(q), fire(q)
-    outside(q, "l-wall", 74, .62, 1.0)
-    outside(q, "l-inner", 75, .45, .9)
+    outside(q, "l-wall", 74, .86, 1.15)
+    outside(q, "l-inner", 75, .74, 1.1)
     hammered("lamp", "l-rim", "lamp-rim", q, 1.0, .032, .00012, px=.0009, seed=76, old=(.62, 1.3), rough=(.24, .34, .45))
     hammered("lamp", "l-niche", "lamp-niche", q, 2.4, .055, .0007, seed=78, old=(.45, 1.3), rough=(.32, .42, .5))
     for name, look, size in (("l-dark", "lamp-dark", .024), ("l-top", "lamp-dark", .020), ("l-stand", "lamp-dark", .024), ("l-bronze", "lamp-niche", .026)):
         hammered("lamp", name, look, q, .9, size, .00030, px=.0009, seed=80, old=(.3, .95), rough=(.30, .42, .52))
+    hammered("lamp", "l-niche2", "lamp-line", q, 2.4, .055, .0007, seed=78, old=(.6, 1.4), rough=(.30, .36, .45))
     for name in ("l-brass", "l-line"):
-        hammered("lamp", name, "lamp-rim", q, .6, .020, .00005, px=.0010, seed=81, old=(.3, .9), rough=(.24, .36, .48))
+        hammered("lamp", name, "lamp-line", q, .6, .020, .00005, px=.0010, seed=81, old=(.3, .9), rough=(.24, .36, .48))
     petals("lamp", "l-petals", q)
     flat("lamp", "l-lit", q, (.10, .052, .024), .60, 1, (.03, .016, .006))
     flat("lamp", "l-glow", q, (.9, .8, .7), .4, 0, (30, 20.5, 11.5))
