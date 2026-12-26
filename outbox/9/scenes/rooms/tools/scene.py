@@ -772,8 +772,8 @@ FILES = {}
 def of_file(b, face, p):
     """The colour, linear, that the work's own file has at a point of its surface."""
     if b.name not in FILES:
-        _, i = b.name.removeprefix("work-").rsplit("-", 1)
-        d = BELLS / "works" / b.name.removeprefix("work-").rsplit("-", 1)[0]
+        id_, i = b.name.removeprefix("work-").split(".")[0].rsplit("-", 1)    # Blender calls the second of the same name ".001": a work beside its enlargement
+        d = BELLS / "works" / id_
         q = json.loads((d / "info.json").read_text())[int(i)]
         a = None
         if q["colour"]:
@@ -849,7 +849,11 @@ def masks(o, name, kind):
                 else:
                     seen += 1
                     if seen % 4 == 1 and (BELLS / "works" / q["id"] / "info.json").exists():
-                        own_colour.append(of_file(bpy.data.objects[whose], face, where))
+                        try:
+                            own_colour.append(of_file(bpy.data.objects[whose], face, where))
+                        except Exception as why:              # the rest of the judging does not hang on it
+                            print("the colour of", whose, "in its file is not known:", repr(why), flush=True) if whose not in FILES else None
+                            FILES.setdefault(whose, None)
                     a, b = slice(max(y0, j - k // 2), min(y1, j - k // 2 + k)), slice(max(x0, i - k // 2), min(x1, i - k // 2 + k))
                     closer = far[a, b] > own
                     ids[a, b][closer], far[a, b][closer] = n, own
