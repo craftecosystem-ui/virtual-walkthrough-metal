@@ -617,6 +617,7 @@ export const en = {
   'card.house': 'A home at evening, where the pots and jugs lie on swings among cushions.',
   'card.body': 'A dress pin grown larger than a person, for all that metal has held and adorned.',
   'card.lamp': 'A whole room shaped like an oil lamp, with small flames along its rim.',
+  'card.crown': 'A lotus of eight metals opens above the clouds, and in a ring of small flames Shiva dances.',
   'card.name.body': 'The Body',
   'card.name.lamp': 'The Lamp',
   'do.bell': 'Walk up to the great bell',
@@ -731,7 +732,7 @@ export const ROOMS: Record<ZoneId, { line: string; about: string }> = {
   },
   dancer: {
     line: 'Shiva, Lord of the Dance',
-    about: 'The hall under the crown, twenty-one metres across and twenty-two and a half metres high, lit by flames. In its middle stands Shiva Nataraja, the Lord of the Dance, made in Tamil Nadu in the 1000s, at his true size and raised. Twelve works stand round him. Eight leaves of eight metals close above. By night they open, and the seven rings stand in one line behind him.',
+    about: 'The hall at the top of the great bell: a lotus of eight open leaves, each worked in another metal, with the sky above it by day and by night. In its middle stands Shiva Nataraja, the Lord of the Dance, made in Tamil Nadu in the 1000s, at his true size and raised, in a ring of small oil lamps. Eleven works stand round him and look outward, to the walk.',
   },
   table: {
     line: 'Pots, ladles and water jars',

@@ -24,7 +24,7 @@ test('before a pit the gap in the railing is closed no higher and no wider than 
 test('the opening above a room under the shaft is closed from edge to edge and seen from below', () => { const b = lid(11.1, -1); faces(b); assert.ok(b.normal.every((v, i) => v === (i % 3 === 1 ? -1 : 0))); assert.ok(11.1 * Math.cos(Math.PI / 64) > 10.92); assert.match(readFileSync('src/metal/engine/house.ts', 'utf8'), /pit !== undefined && sees\?\.length && !sees\.some\(\(id\) => this\.built\(id\)\)/) })
 test('the closed wall is dark whatever its skin is, and follows the exposure of its room', () => {
   const room = { value: 2 }, d = dimmed(room, DARK); assert.ok(Math.abs(d.value - 2 * DARK) < 1e-9); room.value = 0.5; assert.ok(Math.abs(d.value - 0.5 * DARK) < 1e-9)
-  assert.match(readFileSync('src/metal/engine/house.ts', 'utf8'), /uExpo: dimmed\(u\.uExpo as \{ value: number \}, keeps\)/); assert.match(readFileSync('src/metal/engine/glsl.ts', 'utf8'), /give\(vec3 c\)\{return vec4\(squeeze\(max\(c,0\.\)\*uExpo\),1\.\)/)
+  assert.match(readFileSync('src/metal/engine/house.ts', 'utf8'), /uExpo: dimmed\(u\.uExpo as \{ value: number \}, keeps\)/); assert.match(readFileSync('src/metal/engine/glsl.ts', 'utf8'), /give\(vec3 c\)\{return vec4\(squeeze\(min\(max\(c\*uExpo,/)
   const b = closet({ from: 'here', to: 'there', at: [0, 0], out: [0, 1], wide: 2 }, 0), y = b.position.filter((_, i) => i % 3 === 1); assert.ok(Math.max(...y.slice(16)) > Math.min(...y.slice(0, 12)), 'no slit between the floor and the walls')
 })
 test('two leaves stand before the dark back, seen from the room, with a slit between them', () => {

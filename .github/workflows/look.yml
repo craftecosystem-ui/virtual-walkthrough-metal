@@ -47,7 +47,7 @@ jobs:
       fail-fast: false
       matrix:
         # opens: pages, a walk in, what is fetched. views: every room from where its maker drew it
-        part: [opens, views]
+        part: [opens, views, own]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -87,6 +87,10 @@ jobs:
         run: node scripts/look/views.mjs http://localhost:3000 "$RUNNER_TEMP/out" ${{ inputs.quality || 'medium' }}
         env:
           CHROME_PATH: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+      - if: matrix.part == 'own'
+        run: node scripts/look/views.mjs http://localhost:3000 "$RUNNER_TEMP/out" ${{ inputs.quality || 'medium' }} '' own
+        env:
+          CHROME_PATH: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
       - if: matrix.part == 'opens'
         run: node scripts/look/opens.mjs http://localhost:3000 "$RUNNER_TEMP/out" ${{ inputs.quality || 'medium' }} ${{ inputs.rooms || 'copper,brass,gold,fire' }} http://localhost:4100
         env:
@@ -96,7 +100,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ${{ matrix.part == 'opens' && 'look' || 'views' }}
+          name: ${{ matrix.part == 'opens' && 'look' || matrix.part }}
           path: ${{ runner.temp }}/out
           if-no-files-found: ignore
           retention-days: 14

@@ -59,7 +59,7 @@
  {"room":"body","name":"door","x":4.613,"z":-17.709,"y":40.4,"yaw":104.313,"pitch":-0.081,"fov":74},
  {"room":"body","name":"middle","x":15.114,"z":-9.188,"y":40.4,"yaw":39.146,"pitch":-4.895,"fov":66},
  {"room":"body","name":"near","x":11.337,"z":-15.388,"y":40.4,"yaw":55.536,"pitch":-11.303,"fov":56},
- {"room":"body","name":"bow","x":10.853,"z":-13.461,"y":40.4,"yaw":43.148,"pitch":13.179,"fov":78},
+ {"room":"body","name":"bow","x":11.15,"z":-13.61,"y":40.4,"yaw":43.148,"pitch":13.179,"fov":78},
  {"room":"body","name":"back","x":17.29,"z":-8.673,"y":40.4,"yaw":330.306,"pitch":1.936,"fov":80},
  {"room":"body","name":"family","x":18.627,"z":5.058,"y":40.4,"yaw":155.451,"pitch":-6.967,"fov":66},
  {"room":"lamp","name":"bell","x":14.273,"z":0.873,"y":56,"yaw":291.927,"pitch":-5.594,"fov":56},
