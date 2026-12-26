@@ -3,6 +3,7 @@ import math
 
 import numpy as np
 
+import form
 from hall import Hall
 
 ME = "silver"
@@ -35,8 +36,8 @@ BLIND_R, BLIND_Y = 1.34, 1.50
 TOP, GREAT = 1.04, 3.5
 TRUE = dict(back=292.5, r=.84, y=1.12)
 GROUPS = {
-    NEW: {4: (-1.14, -.06, 1.62), 3: (.47, -.05, 1.60), 9: (.32, -.10, 1.06), 10: (-.14, -.24, 1.40)},
-    HALF: {7: (-.78, -.40, 1.02), 8: (-.12, -.20, 1.42), 11: (-.93, -.05, 1.86)},
+    NEW: {4: (-1.14, -.06, 1.62), 3: (.47, -.05, 1.60)},
+    HALF: {7: (-.78, -.40, 1.02), 8: (-.12, -.20, 1.42)},
     OLD: {2: (.38, -.04, 1.64), 6: (.86, -.06, 1.56), 5: (.62, -.12, 1.08)},
 }
 # enlargements: how many times, and where
@@ -51,12 +52,21 @@ def frame(m):
     return (lambda u, w, y: c + w * out + u * side + y * UP), out, side
 
 
-# the goblet of the tailors by its museum's own size, until the list of works holds it: width, height, depth
-NEXT = {10: (.20, .55, .20)}
-# a work without its file gets its holder but is not drawn; a place without a work gets no holder
-READY = 1, 2, 3, 4, 5, 6, 7, 8
+# before the two dark discs: which disc of BLIND, how far to the right of its middle, and the height of the foot. The place, its holder and its lamp come by themselves with the work:
+# its row in works.json and its file in the releases. Where no works are unpacked at all, as on a desk, the row is enough
+GUESTS = {9: ("390cf67a", 1, .40, 1.34), 10: ("ae959a02", 0, 0, 1.20), 11: ("a254ffe2", 1, -.40, 1.34)}      # the mug from Gdansk, the welcome goblet of the tailors' guild, the Raft Cup
+BEFORE = .30                                              # from the disc to the middle of the work
+
+
+def here(n):
+    box, w = form.BELLS / "works", form.WORKS.get(ME, {}).get(n, {})
+    return w.get("id") == GUESTS[n][0] and not w.get("held") and (not box.exists() or (box / w["id"] / "info.json").exists())
+
+
+COME = [n for n in GUESTS if here(n)]
+READY = (1, 2, 3, 4, 5, 6, 7, 8, *COME)
 LOOK = {}                                                 # every work is drawn as its file states it
 # what cannot stand by itself is lifted over its saucer, so that one sees what holds it
 LIFT = {3: .022, 5: .012}
-NONE = 9, 10, 11
 SPOTS = {n: frame(m)[0](*p) for m, g in GROUPS.items() for n, p in g.items()}
+SPOTS |= {n: pos(*BLIND[i][0]) - BEFORE * ray(BLIND[i][1]) + u * ray(BLIND[i][1] + 90) + y * UP for n, (_, i, u, y) in GUESTS.items()}

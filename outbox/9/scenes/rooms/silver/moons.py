@@ -3,7 +3,7 @@ import math
 
 import numpy as np
 
-from base import BIG, BLIND, BLIND_R, BLIND_Y, C, FULL, GREAT, GROUPS, H, HALF, LIFT, MOON, NEW, NEXT, NONE, OLD, TOP, TRUE, UP, frame, pos, q, ray
+from base import BEFORE, BIG, BLIND, BLIND_R, BLIND_Y, C, COME, FULL, GREAT, GROUPS, GUESTS, H, HALF, LIFT, MOON, NEW, OLD, TOP, TRUE, UP, frame, pos, q, ray
 from form import WORKS
 from parts import TAU, ball, curve, faces, soft, spun, top, tube, turned, unit, way
 from skins import LACE, edge_of
@@ -11,7 +11,7 @@ from solid import normals
 
 THICK = .012
 COOL, MOONLIGHT = (.90, .95, 1.0), (.74, .86, 1.0)
-LAMP = {2: .4, 3: 18, 4: 22, 5: 17, 6: 26, 7: 27, 8: 40, 10: 7}
+LAMP = {2: .4, 3: 18, 4: 22, 5: 17, 6: 26, 7: 27, 8: 40, 9: 12, 10: 7, 11: 12}        # 9, 10 and 11 are not measured yet
 # plate and dish lean back in their files: width, height and depth as they stand, from the release's sources.json
 LEANS = {2: (.3199, .2907, .1477), 6: (.2060, .1967, .0856)}
 SIDE = {NEW: 1.9, HALF: 1.9, OLD: 1.9}
@@ -138,9 +138,12 @@ def strap(a, b, up):
     ball(q, "holder", "arm", a, .030, 14, 8)
 
 
+ROUND = 40 if COME else 56                                 # sides of a saucer: with more shelves in the room a little coarser, to stay within its triangles
+
+
 def saucer(p, r):
-    turned(q, "holder", "arm", curve([(.022, -.040), (r * .45, -.034), (r * .82, -.016), (r, .004), (r + .007, .009), (r + .002, .012), (r - .008, .008), (r - .018, .003)], 2), p, 56)
-    top(q, "felt", "felt", r - .015, 0, p, n=56, rings=3)
+    turned(q, "holder", "arm", curve([(.022, -.040), (r * .45, -.034), (r * .82, -.016), (r, .004), (r + .007, .009), (r + .002, .012), (r - .008, .008), (r - .018, .003)], 2), p, ROUND)
+    top(q, "felt", "felt", r - .015, 0, p, n=ROUND, rings=3)
 
 
 def easel(p, side, size, lean, t, apart=.16):
@@ -217,10 +220,8 @@ def works_of(m):
     placed, larges = {}, []
     turn = -MOON[m]["back"]
     for n, (u, w, y) in GROUPS[m].items():
-        if n in NONE:
-            continue
         k = WORKS["silver"].get(n, {})
-        size = np.array(NEXT.get(n) or LEANS.get(n) or [k["width"], k["height"], k["depth"]])
+        size = np.array(LEANS.get(n) or [k["width"], k["height"], k["depth"]])
 
         def put(u, w, y, size, t):
             p = at(u, w, y)
@@ -272,6 +273,26 @@ def blind():
     return out
 
 
+def guests():
+    """The works before the dark discs: a saucer on a wire from the disc, and one narrow lamp from its upper rim."""
+    placed = {}
+    for n in COME:
+        _, i, u, y = GUESTS[n]
+        (x, z), back = BLIND[i]
+        k, out, side = WORKS["silver"][n], ray(back), ray(back + 90)
+        o = pos(x, z) + u * side
+        p = o - BEFORE * out + y * UP
+        r = max(.052, .5 * math.hypot(k["width"], k["depth"]) * .92 + .035)
+        saucer(p, r)
+        strap(o + (y - .12 - .5 * r) * UP, p - UP * .036, side)
+        placed[n] = dict(y=y, turn=-back)
+        f = math.asin(np.clip(u * 1.3 / BLIND_R, -1, 1)) if u else -.42
+        root = pos(x, z) + BLIND_Y * UP + BLIND_R * (math.cos(f) * UP + math.sin(f) * side)
+        tip, aim = root - out * 1.05 + UP * .10, p + UP * k["height"] * .55
+        lamp(tip, aim, LAMP[n], 26 if k["height"] > .3 else 18, "work", way([root, root - out * .35 + UP * .13, root - out * .80 + UP * .14, tip - unit(aim - tip) * .08], 6))
+    return placed
+
+
 def strips(at, w, to, power, rows=(3.05, 3.80), long=8.0, high=.12):
     """A narrow bright strip and a faint one over it, before a dark room: silver is known by dark next to bright. Every eye height sees the discs mirror what
     hangs between 2.4 and 3.7 m there, so they show on each disc from every side."""
@@ -311,7 +332,7 @@ def shine():
 
 
 def all_of():
-    placed, larges, blocked = {}, [], blind()
+    placed, larges, blocked = guests(), [], blind()
     for m in MOON:
         disc(m)
     hang()
