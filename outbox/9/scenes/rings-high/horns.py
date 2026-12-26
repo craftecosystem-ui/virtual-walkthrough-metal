@@ -199,7 +199,7 @@ def lamp(G, h, to, value=1.0, up=.17, out=.44, wide=.3, colour=(1, .92, .80)):
     t, r = h["throat"]  # and a trace of light just behind the ring of the throat, above: the dark there is a horn, no hole
     v = unit(np.array([0, 1, 0.]) - d * d[1])
     q, e = t - v * r * .35 + d * .02, t + v * r * .95 - d * r * .55
-    beam(R, q, e, 1.5 * (100 / 25) ** 2 * float(np.sum((e - q) ** 2)), (1, .74, .48), (.05, .05), 100)
+    beam(R, q, e, (.75 if r > .24 else .22) * (100 / 25) ** 2 * float(np.sum((e - q) ** 2)), (1, .74, .48), (.05, .05), 100)
 
 
 def foot(G, r=.30):
