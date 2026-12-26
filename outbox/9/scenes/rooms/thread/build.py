@@ -5,7 +5,7 @@ import sys
 import numpy as np
 
 import greats
-from base import C, COIL, CORE, F, H, MOULD, NET, O, PLACE, SPOTS, UP, XYZ, at, coil, frame, inlay, q, ray, SINK, back
+from base import SMALL, VOTIVE, C, COIL, CORE, F, H, MOULD, NET, O, PLACE, SPOTS, UP, XYZ, at, coil, frame, inlay, q, ray, SINK, back
 from form import BELLS, WORKS
 from parts import TAU, curve, faces, rail, top, tube, turned, works
 from skins import paint
@@ -81,13 +81,14 @@ def pendant(b, u, w, y):
     return p
 
 
-MUCH = {1: 1.7, 2: 2.0, 6: 3.3, 7: .42, 8: 5.6, 9: 1.0, 3: 1.1, 4: 5.0, 5: 2.2, 10: 1.8, 11: 2.0, 12: 6.0}     # dark metal wants more light than bright
+MUCH = {1: 1.7, 2: 2.0, 6: 3.3, 7: .20, 8: 13.0, 9: .35, 3: .85, 4: 4.8, 5: 2.2, 10: 2.9, 11: 2.8, 12: 5.0, 13: 2.2, 14: 1.0, 15: 1.0}     # dark metal wants more light than bright
 
 
 def works_light(larges):
     """For each work one lamp, which also takes its enlargement; and for each group one weaker lamp from the other side."""
     big = {n: (k, p) for n, k, p in larges}
     cups = {e: [pendant(CORE, u, e * 2.55, 3.35) for u in (-.85, .75)] for e in (1, -1)}
+    cups[SMALL], cups[VOTIVE] = ([pendant(b, *p) for p in L] for b, L in ((SMALL, ((.85, 1.0, 2.85), (-.95, .75, 2.75))), (VOTIVE, ((.62, .72, 2.75), (-.62, .60, 2.65)))))
     mid = {}
     for n, (b, u, w, y) in SPOTS.items():
         s = greats.size(n)
@@ -95,7 +96,7 @@ def works_light(larges):
         if n in big:
             k, p = big[n]
             high, half = p + UP * s[1] * k, max(s) * k
-        lamp, second = {MOULD: (at(b, .50, .96, 2.32), at(b, -.50, .96, 2.32)), NET: (at(b, .40, .30, 3.55), at(b, -.40, .30, 3.55))}.get(b) or cups[1 if w > 0 else -1]
+        lamp, second = {MOULD: (at(b, .50, .96, 2.32), at(b, -.50, .96, 2.32)), NET: (at(b, .40, .30, 3.55), at(b, -.40, .30, 3.55))}.get(b) or cups[b if b in cups else 1 if w > 0 else -1]
         aim = (low + high) / 2
         wide = 2.6 * math.degrees(math.atan2(np.linalg.norm(high - low) / 2 + half * .35, np.linalg.norm(aim - lamp)))
         work_lamp(b, aim, lamp, wide, MUCH.get(n, 1))
@@ -121,9 +122,11 @@ def light():
     turned(q, "lamps", "clayin", curve([(.05, -.30), (.13, -.27), (.17, -.16), (.15, -.08), (.13, -.09), (.0, -.17)], 3), low, 18)
     H.light("great", "SPOT", low, 520, (1, .72, .44), size=.12, to=at(MOULD, -.35, .75, 2.05), wide=72, blend=.8)
     cup = pendant(NET, 0, .10, 2.72)                      # one small lamp within the net: from the door it finds the works
-    H.light("great", "SPOT", cup, 90, WARM, size=.06, to=at(NET, 0, -.85, 1.40), wide=84, blend=.9)
-    side = pendant(NET, .98, -.44, 1.96)                  # from the side, almost along the vessel's face: it brings out the fine spirals
-    H.light("great", "SPOT", side, 170, WARM, size=.03, to=at(NET, 0, -.52, 1.51), wide=26, blend=.7)
+    H.light("great", "SPOT", cup, 40, WARM, size=.06, to=at(NET, 0, -.85, 1.40), wide=84, blend=.9)
+    side = pendant(NET, 1.06, -.70, 1.70)                 # from the side, almost along the vessel's face: it brings out the fine spirals
+    H.light("great", "SPOT", side, 95, WARM, size=.05, to=at(NET, 0, -.52, 1.51), wide=26, blend=.7)
+    left = pendant(NET, -1.06, -.42, 1.62)                # and one from the other side for the insect and the figure: relief, not an even glow
+    H.light("great", "SPOT", left, 60, WARM, size=.05, to=at(NET, -.30, -.88, 1.42), wide=34, blend=.8)
     H.light("belly", "AREA", at(MOULD, -2.3, 2.1, 1.6), 14, (1, .72, .44), size=(.6, .3), to=at(MOULD, -1.35, .9, 0), spread=70)   # its glow on the shards
     H.light("inside", "POINT", at(MOULD, 0, .30, 2.45), 45, WARM, size=.12)   # so that the hollow is warm, not black
     H.light("inside", "POINT", at(NET, 0, 0, 3.2), 9, WARM, size=.1)
@@ -135,8 +138,12 @@ def light():
     n = 24
     for i in range(n):                                    # the evening comes in under the rim, broad and soft, a little stronger from where the sun went down
         a = TAU * (i + .5) / n
-        west = (1 + math.cos(a + H.az - math.radians(285))) / 2
-        H.light("evening", "AREA", H.at(a, F.floor_r - .3, F.lip - .55), 58 * (.7 + .6 * west), (1, .58 - .06 * west, .34 - .08 * west), size=(TAU * F.floor_r / n, .9), to=H.at(a, F.floor_r - 6.3, F.lip + 1.65), spread=170)
+        west = (1 + math.cos(a + H.az - math.radians(157))) / 2        # both doors look to the far half: there the sky's blue comes in, behind the visitor the last warm light
+        k = west ** .8
+        H.light("evening", "AREA", H.at(a, F.floor_r - .3, F.lip - .55), 62 * (.62 + .50 * k), (.34 + .66 * k, .46 + .10 * k, 1 - .70 * k), size=(TAU * F.floor_r / n, .9), to=H.at(a, F.floor_r - 6.3, F.lip + 1.65), spread=170)
+    for i in range(12):                                   # high under the crown it is night already: blue on the upper turns of the wall, the thread runs bright over it
+        a = TAU * (i + .5) / 12
+        H.light("dusk", "AREA", H.at(a, 2.6, F.lip + F.high * .50), 26, (.20, .36, 1), size=(1.6, 1.2), to=H.at(a, 9.0, F.lip + F.high * .66), spread=150)
     for l in H.lights:                                    # all were set by eye with the camera at 0.6; the museum shows every room at 0
         l["power"] *= 2 ** .6
 
@@ -152,17 +159,19 @@ def blocked():
             dict(what="the mould", floor=0, high=2.0, poly=flat(MOULD, turn(1.42, 0, TAU, 25)[:-1])),
             dict(what="pieces of the mould", floor=0, high=.5, poly=flat(MOULD, [(-.45, 1.40), (-.75, 1.52), (-1.25, 1.52), (-1.78, 1.36), (-1.96, .85), (-1.98, .45), (-1.40, .35)])),
             dict(what="the horse", floor=0, high=2.0, poly=flat(CORE, [(-1.02, -.86), (1.32, -.86), (1.42, .3), (1.32, .86), (-1.02, .86)])),
+            dict(what="the small horse", floor=0, high=1.35, poly=flat(SMALL, turn(.27, 0, TAU, 17)[:-1])),
+            dict(what="the votive figures", floor=0, high=2.0, poly=flat(VOTIVE, [(-.48, -.80), (.48, -.80), (.48, -.50), (.19, .07), (-.19, .07), (-.48, -.50)])),
             dict(what="the net", floor=0, high=2.0, poly=flat(NET, turn(1.72, d, TAU - d, 30) + turn(1.44, d, TAU - d, 30)[::-1])),
             dict(what="the dishes in the net", floor=0, high=2.0, poly=flat(NET, [(-1.30, -.30), (-.66, -.62), (-.30, -.40), (.30, -.40), (.92, -.30), (1.30, -.30)] + turn(1.44, math.pi - 1.30, math.pi + 1.30, 14)))]
 
 
 def panoramas():
     """Metal mirrors what lies round it: five places, and the skins each is meant for."""
-    hall = H.at(math.radians(114) - H.az, 5.2, 2.6)
+    hall = H.at(math.radians(124) - H.az, 4.3, 2.6)
     places = ((hall, "between the door and the mould", ("floor", "deep", "wall", "body", "clayin", "mould", "coat")),
               (at(MOULD, 0, 2.30, 1.75), "before the window of the mould", ("cast",)),
               (at(NET, 0, .60, 1.45), "inside the net", ("ring",)),
-              (at(CORE, -.5, 2.15, 1.7), "before the horse", ("wax", "strand", "pad", "earth")),
+              (at(CORE, -.5, 2.15, 1.7), "before the horse", ("wax", "strand", "wound", "pad", "earth")),
               (H.at(math.radians(300) - H.az, 6.0, 7.5), "up in the coil of the thread", ("bronze", "warm", "calm", "soot")))
     p = BELLS / "shapes/thread/info.json"
     caps = [{"file": f"cap-{k + 1}.npy", "at": [round(float(v), 4) for v in a], "what": w, "for": list(f)} for k, (a, w, f) in enumerate(places)]
@@ -197,7 +206,7 @@ if __name__ == "__main__":
     for w in shown:
         w["turn"] = (360 if back(w["spot"]) else 180) - PLACE[SPOTS[w["spot"]][0]][2]
     shown += [{**next(w for w in shown if w["spot"] == n), "scale": k, "x": float(p[0]), "y": float(p[1]) + .002, "z": float(p[2]), "large": True, "size": [float(v) for v in greats.size(n) * k]} for n, k, p in larges]
-    near = [("wall", .02), ("thread", .016), ("laid", .0014), ("spirals", .001), ("plait", .0014), ("wound", .003), ("horse", .005), ("mane", .004), ("ball", .006), ("net", .0045), ("clay", .005), ("under", .01), ("coat", .003), ("rail", .02), ("lip", .02), ("boss", .01), ("holder", .0012), ("felt", .0003), ("hollow", .006), ("seat", .004), ("neck", .004)]
+    near = [("wall", .02), ("thread", .016), ("laid", .0018), ("spirals", .0018), ("plait", .0018), ("wound", .003), ("horse", .005), ("mane", .005), ("ball", .006), ("net", .0055), ("clay", .005), ("under", .01), ("coat", .003), ("rail", .02), ("lip", .02), ("boss", .01), ("holder", .0022), ("felt", .0003), ("hollow", .006), ("seat", .004), ("neck", .004)]
     far = [("wall", .05), ("thread", .02), ("wound", .04), ("horse", .012), ("mane", .03), ("ball", .02), ("net", .02), ("clay", .03), ("under", .03), ("coat", .02), ("clayedge", .02), ("rail", .03), ("outer", .04), ("boss", .03), ("lip", .02), ("hollow", .03), ("rims", .015), ("ground", .02), ("neck", .015), ("seat", .015), ("rest", .02), ("loose", .01), ("stream", .01), ("inlay", .01), ("floor", .01)]
     dense = [("wall", 12), ("floor", 34), ("thread", 8), ("clay", 34), ("hollow", 20), ("felt", 250), ("holder", 50), ("horse", 34), ("wound", 34), ("laid", 24), ("spirals", 24), ("plait", 24), ("pearls", 12), ("net", 16), ("rail", 10), ("outer", 6), ("wires", 4)]
     H.finish(shown, dict(tops=tops, blocked=blocked()), near, far, dense, skip=("channel", "wires", "holder", "felt", "laid", "spirals", "plait", "pearls", "tips", "shards", "lamps"), export=True)
