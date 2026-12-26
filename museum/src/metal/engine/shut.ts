@@ -1,4 +1,5 @@
 import type { Pt } from '../world/outline'
+import { PLAN } from '../world/plan'
 
 /** Where a finished room leads to one that is not built, the way ends at a dark wall in the skin of the room one stands in. */
 export interface End { from: string; to: string; at: [number, number]; out: [number, number]; wide: number; pit?: boolean }
@@ -28,6 +29,8 @@ export const dimmed = (from: { value: number }, share: number) => ({ get value()
 const DEEP = 0.5, HIGH = 3.6, SPARE = 0.5, IN = 0.05, UNDER = 0.03, LAP = 0.4, LEAF = 0.3, SLIT = 0.012, STILE = 0.2, SUNK = 0.05, SLOPE = 0.07
 interface Sheet { position: number[]; normal: number[]; uv: number[]; index: number[] }
 const quads = (s: Sheet) => (c: number[][], n: number[], a: number, b: number) => { const k = s.position.length / 3; for (const q of c) { s.position.push(...q); s.normal.push(...n) } s.uv.push(0, 0, a, 0, a, b, 0, b); s.index.push(k, k + 1, k + 2, k, k + 2, k + 3) }
+/** A bell hangs in the open air: while it is not built no door may stand there alone, and the way ends at the railing. */
+export const inAir = (to: string) => PLAN.bells.some((b) => b.id === to)
 /** Where the way ends at a pit no wall can stand: the gap in the railing is closed by a plate as high and as wide as the gap, seen from both sides and from above. */
 export function plate({ at, out, wide }: End, floor: number): Sheet {
   const s: Sheet = { position: [], normal: [], uv: [], index: [] }, quad = quads(s), w = wide / 2 + 0.3, high = 1.07, side = [-out[1], out[0]], p = (x: number, y: number, k: number) => [at[0] + side[0] * x + out[0] * k, floor + y, at[1] + side[1] * x + out[1] * k], a = -0.09, b = -0.05

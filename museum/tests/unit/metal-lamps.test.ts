@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as THREE from 'three'
 import { lampsOf, lampsOnly, pairAt, strongest, type Beam } from '../../src/metal/engine/beams'
-import { Flames, smallFlames } from '../../src/metal/engine/flames'
+import { FIRE_FROM, Flames, lowered, smallFlames } from '../../src/metal/engine/flames'
 
 const lamp = (x: number, y: number, z: number, p = 100): Beam => ({ at: [x, y, z], to: [x, y - 1, z], power: [p, p, p], round: 0.5 })
 test('a cell names the four lamps that light it most, the strongest first', () => {
@@ -36,4 +36,8 @@ test('a work has the lamps that its room aims at it, from where they hang', () =
 test('every room that tells of its lamps lights its works with them, one that says no does not', () => {
   const h = readFileSync('src/metal/engine/house.ts', 'utf8'), rooms = JSON.parse(readFileSync('public/rooms/index.json', 'utf8')).rooms as Record<string, { aims?: boolean; beams?: Beam[] }>, added = JSON.parse(readFileSync('scripts/rooms/added.json', 'utf8'))
   assert.match(h, /!s\?\.info\.beams\?\.length \|\| s\.info\.aims === false \|\| lampsOnly\(s\.info\.beams\)\) return null/); assert.deepEqual(Object.keys(rooms).filter((k) => rooms[k].aims === false), ['silver']); assert.equal(added.silver.aims, false)
+})
+test('the fires under the Round burn half as high and none becomes a small flame', () => {
+  assert.deepEqual([...lowered(Float32Array.from([1, 2, 3, 6, 4, 5, 6, 0.75]))], [1, 2, 3, 3, 4, 5, 6, FIRE_FROM]); assert.match(readFileSync('src/metal/engine/house.ts', 'utf8'), /flames\.light\(fire, p\.id, s\.id === 'outside'\)/)
+  const at = (low: boolean) => [...((new Flames({}, { value: 1 }).light(Float32Array.from([4, 5, 6, 6]), 'a', low).geometry.getAttribute('at') as THREE.BufferAttribute).array)][3]; assert.equal(at(true), 3); assert.equal(at(false), 6)
 })

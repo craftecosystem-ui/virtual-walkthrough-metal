@@ -13,9 +13,11 @@ export const first = <T>(all: readonly T[], ids: readonly string[], id: (x: T) =
 /** The way into these leads only through another room. */
 const BEHIND: Partial<Record<string, string>> = { images: 'lamps', steps: 'lamps', dancer: 'steps', bazaar: 'treasury' }
 export const closedIn = (l: readonly string[], id: string): boolean => l.length > 0 && (l.includes(id) || (id in BEHIND && closedIn(l, BEHIND[id]!)))
-let missing: ReadonlySet<string> = new Set()
+let missing: ReadonlySet<string> = new Set(), absent: ReadonlySet<string> = new Set()
 /** The rooms that are not built, as the list of the packed rooms tells. Nobody is led into one, whatever the curators set. */
-export const notBuilt = (ids: Iterable<string>) => { missing = new Set(ids) }
+export const notBuilt = (ids: Iterable<string>, bells: Iterable<string> = []) => { missing = new Set(ids); absent = new Set(bells) }
+/** The bells that do not hang yet: their name boards would hang in the air. */
+export const bellsAbsent = () => absent
 export const closed = (id: string): boolean => missing.has(id) || (touched() && closedIn(setting('rooms', 'closed'), id))
 export const anyClosed = () => missing.size > 0 || (touched() && setting('rooms', 'closed').length > 0)
 export const roomsShown = () => first(ZONES, setting('rooms', 'order'), (z) => z.id).filter((z) => !closed(z.id))

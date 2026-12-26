@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { ends, unbuilt } from '../../src/metal/engine/shut'
-import { anyClosed, closed, notBuilt, roomsShown, stationsShown } from '../../src/metal/sutradhar/shown'
+import { ends, inAir, unbuilt } from '../../src/metal/engine/shut'
+import { anyClosed, bellsAbsent, closed, notBuilt, roomsShown, stationsShown } from '../../src/metal/sutradhar/shown'
 import { BARS, Barred, BRINK, type Bar } from '../../src/metal/world/barred'
 import { outline } from '../../src/metal/world/outline'
 import { gongOf, LAYOUT, layoutOf, openOf, PART, PLAN, ZONES } from '../../src/metal/world/plan'
+import { BOARDS } from '../../src/metal/ui/Signs'
 import { robot } from './metal-robot'
 
 const ROOMS = LAYOUT.rooms.map((r) => { const out = outline(r.shape), y = r.y ?? 0; return { id: r.id, zone: r.zone, holds: (x: number, z: number) => out.holds(x, z), floor: (x: number, z: number) => (typeof y === 'function' ? y(x, z) : y) } }), byId = new Map(ROOMS.map((r) => [r.id, r]))
@@ -36,3 +37,15 @@ test('a room that is not built is offered nowhere, a built one stays offered', (
   try { notBuilt(l); assert.ok(closed('gold') && anyClosed() && !closed('copper')); assert.ok(roomsShown().every((z) => !l.includes(z.id))); assert.ok(stationsShown().every((s) => !l.includes(s.zone)) && stationsShown().length <= all) } finally { notBuilt([]) }
 })
 test('the engine puts up the bars and names what is not built', () => { const h = readFileSync('src/metal/engine/house.ts', 'utf8'); assert.match(h, /this\.barred\.bars = this\.ways\(/); assert.match(h, /notBuilt\(unbuilt\(P\.ZONES/); assert.match(readFileSync('src/metal/engine/engine.ts', 'utf8'), /collider\.movers = \[this\.gong, this\.house\.barred\]/) })
+test('a bell that is not built has no door in the open air, and whoever walks against a closed way is told its name', () => {
+  assert.ok(PLAN.bells.length === 8 && PLAN.bells.every((b) => inAir(b.id)) && !inAir('mouth-north') && !inAir('gong'))
+  const h = readFileSync('src/metal/engine/house.ts', 'utf8'); assert.match(h, /pit: inAir\(q\.to\) \|\|/); assert.match(h, /touched = \(to\) => tell\(\{ k: 'shut'/)
+  const own = covers('bronze'), l = barsOf(own).filter((q) => q.to === 'bronze').map((q) => ({ ...q, pit: true })), told: string[] = []; assert.ok(l.length)
+  const bar = new Barred(); bar.bars = l; bar.touched = (to) => told.push(to)
+  const [q] = l, r = robot(PART); r.c.movers = [bar]; r.b.place(q.at[0] - q.out[0] * 1.5, q.floor, q.at[1] - q.out[1] * 1.5); let far = -9; for (let t = 0; t < 3; t += 1 / 30) { r.tick({ x: q.out[0] * 4, z: q.out[1] * 4, run: true }); far = Math.max(far, along(q, r.b.p)) }
+  assert.ok(far < BRINK.from, `${far}`); assert.deepEqual(told, ['bronze'])
+})
+test('the name board of a bell that is not there does not hang in the air', () => {
+  const list = BOARDS.filter((b) => b.air && 'room' in b.says && inAir(b.says.room)); assert.equal(new Set(list.map((b) => 'room' in b.says && b.says.room)).size, 8)
+  try { notBuilt([], ['bronze']); assert.ok(bellsAbsent().has('bronze') && !bellsAbsent().has('gold')) } finally { notBuilt([]) } assert.equal(bellsAbsent().size, 0)
+})

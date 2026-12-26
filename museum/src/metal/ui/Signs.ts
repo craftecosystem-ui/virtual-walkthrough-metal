@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { GIVE, HEAD, raw, type Uniforms } from '../engine/glsl'
 import { SKY } from '../engine/sky'
 import { tr, type Key } from '../i18n'
+import { bellsAbsent } from '../sutradhar/shown'
 import { outline, type Pt } from '../world/outline'
 import { FLOORS, LAYOUT, PLAN, type ZoneId } from '../world/plan'
 import type { FloorId } from './plan2d'
@@ -74,12 +75,13 @@ function sweep(g: Float64Array, from: number, step: number, n: number, f: Float6
 export class Signs {
   readonly mesh: THREE.Mesh
   readonly texture: THREE.DataTexture
-  readonly boards: { zone: ZoneId; from: number; count: number }[] = []
+  readonly boards: { zone: ZoneId; on: string | null; from: number; count: number }[] = []
   private readonly wide: number
   private readonly high: number
   private readonly full: Uint16Array
   private index: THREE.BufferAttribute
   private shown: readonly ZoneId[] | null = null
+  private without: ReadonlySet<string> | null = null
   private turn = 0
 
   constructor(scene: THREE.Scene, u: Uniforms, smooth: number) {
@@ -107,7 +109,7 @@ export class Signs {
         spun(bend[0], [0, 0, 0], bend.map((_, i): [number, number] => [i, 0.009]), bend); spun([x, y + 0.24, z], [-s, 0, 0], [[0, 0.026], [0.012, 0.026], [0.02, 0.001]])
         for (const e of [-1, 1]) spun([e * b.w * 0.34, h - 0.012, z], [0, 1, 0], [[0, 0.006], [0.03, 0.006], [0.04, 0.012], [0.052, 0.012], [0.062, 0.006], [0.09, 0.006]])
       }
-      this.boards.push({ zone: b.zone, from, count: ix.length - from })
+      this.boards.push({ zone: b.zone, on: b.air && 'room' in b.says && PLAN.bells.some((q) => q.id === (b.says as { room: string }).room) ? b.says.room : null, from, count: ix.length - from })
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('air', new THREE.Float32BufferAttribute(air, 1))
     this.full = new Uint16Array(ix); this.index = new THREE.BufferAttribute(new Uint16Array(ix), 1); g.setIndex(this.index)
@@ -152,8 +154,8 @@ export class Signs {
   }
 
   show(list: readonly ZoneId[]) {
-    if (list === this.shown || (this.shown && list.length === this.shown.length && list.every((z, i) => z === this.shown![i]))) return
-    this.shown = list; const to = this.index.array as Uint16Array; let n = 0; for (const b of this.boards) if (list.includes(b.zone)) { to.set(this.full.subarray(b.from, b.from + b.count), n); n += b.count }
+    const without = bellsAbsent(); if (without === this.without && (list === this.shown || (this.shown && list.length === this.shown.length && list.every((z, i) => z === this.shown![i])))) return
+    this.shown = list; this.without = without; const to = this.index.array as Uint16Array; let n = 0; for (const b of this.boards) if (list.includes(b.zone) && !(b.on && without.has(b.on))) { to.set(this.full.subarray(b.from, b.from + b.count), n); n += b.count }
     this.index.needsUpdate = true; this.mesh.geometry.setDrawRange(0, n); this.mesh.visible = n > 0
   }
   dispose() { this.turn++; this.mesh.removeFromParent(); this.texture.dispose(); this.mesh.geometry.dispose(); (this.mesh.material as THREE.Material).dispose() }

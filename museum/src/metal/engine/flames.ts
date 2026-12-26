@@ -3,6 +3,8 @@ import { GIVE, HAZE, HEAD, raw, type Uniforms } from './glsl'
 
 /** From this height on a flame is a fire: it has tongues and no halo, and its light on the things about it is that of the lamps of its room. */
 export const FIRE_FROM = 0.5
+/** The fires under the Round burn half as high as they were drawn: most of their light comes from the bed of embers. None becomes a small flame by it. */
+export const lowered = (l: Float32Array) => l.map((v, i) => (i % 4 === 3 ? Math.max(FIRE_FROM, v / 2) : v))
 export const smallFlames = (list: Float32Array) => { const out: number[] = []; for (let i = 0; i < list.length; i += 4) if (list[i + 3] < FIRE_FROM) out.push(list[i], list[i + 1], list[i + 2], list[i + 3]); return Float32Array.from(out) }
 const VS = `${HEAD}in vec3 position;in vec4 at;uniform mat4 modelMatrix;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;uniform float uTime;uniform float uTall;out vec2 q;out float k;flat out float id;flat out float fire;out vec3 at_;
 void main(){at_=(modelMatrix*vec4(at.xyz+vec3(0.,at.w*.5,0.),1.)).xyz;fire=step(${FIRE_FROM.toFixed(2)},at.w);id=fract(dot(at.xz,vec2(.7549,.5698))+at.y*.31);float tall=at.w*(1.+.07*sin(uTime*6.3+id*41.)+.05*sin(uTime*11.7+id*97.));vec4 c=viewMatrix*modelMatrix*vec4(at.xyz,1.);vec3 up=normalize(mat3(viewMatrix)*vec3(0.,1.,0.)),side=normalize(cross(up,-c.xyz)),lean=side*(.05*sin(uTime*3.1+id*63.)+.03*sin(uTime*7.9+id*29.))*tall;
@@ -12,9 +14,10 @@ const FS = `${HEAD}in vec2 q;in float k;flat in float id;flat in float fire;in v
 float dot_(vec2 p){vec3 a=fract(p.xyx*vec3(.1031,.1030,.0973));a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
 float grain(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(dot_(i),dot_(i+vec2(1.,0.)),f.x),mix(dot_(i+vec2(0.,1.)),dot_(i+vec2(1.,1.)),f.x),f.y);}
 void main(){
-  if(fire>.5){float t=clamp(q.y,0.,1.),s=id*57.;vec2 p=vec2(q.x*4.2+s,q.y*2.6-uTime*1.5);float n=grain(p)*.6+grain(p*2.3+7.)*.28+grain(p*5.1+3.)*.12,x=q.x+(n-.5)*.42*t+.05*t*sin(uTime*2.1+s);
-    float wide=.40*pow(1.-t,.62)*(.72+.28*smoothstep(0.,.16,t)),d=1.-abs(x)/max(wide,1e-3),body=clamp(d*1.7-n*(.35+1.25*t)+.18,0.,1.)*smoothstep(0.,.05,q.y)*(1.-smoothstep(.86,1.,q.y));
-    vec3 c=mix(vec3(.7,.12,.02),vec3(1.2,.31,.07),smoothstep(.1,.75,body));c=mix(c,vec3(4.,1.6,.6),smoothstep(.25,.75,d-n*.45-.55*t)*body);float dense=k*(1.-pow(1.-body,1.7))*.92;o=vec4(give(hazed(c,at_,cameraPosition)).rgb*dense,dense);return;}
+  if(fire>.5){float t=clamp(q.y,0.,1.),s=id*57.,n=grain(vec2(q.x*5.+s,q.y*2.4-uTime*1.6))*.62+grain(vec2(q.x*12.+s+7.,q.y*5.2-uTime*2.7))*.38,x=q.x+(n-.5)*.34*t+.05*t*sin(uTime*2.1+s+t*4.);
+    float e=clamp(1.-x*x*4.,0.,1.),top=e*(.30+.95*pow(grain(vec2(x*8.5+s*1.7,uTime*.9+s)),1.3)),d=1.-t/max(top,.02);
+    float body=smoothstep(0.,.55,d+(n-.5)*(.7+1.9*t))*sqrt(e)*smoothstep(0.,.14,q.y+(n-.5)*.10)*(1.-smoothstep(.72,.98,t)),heat=smoothstep(.7,1.,body)*smoothstep(.62,1.02,n+.45*e)*smoothstep(.05,.2,t)*(1.-smoothstep(.16,.5,t));
+    vec3 c=mix(mix(vec3(.30,.050,.003),vec3(.62,.16,.008),smoothstep(.15,.75,body)),vec3(1.15,.50,.016),heat);o=vec4(give(hazed(c/uExpo,at_,cameraPosition)).rgb,.92)*(k*body);return;}
   float t=clamp(q.y,0.,1.),sway=.055*t*t*sin(q.y*7.-uTime*7.3+id*43.)+.03*t*sin(q.y*13.-uTime*12.1+id*91.);
   float x=q.x-sway,r=.163*pow(sin(3.14159*pow(t,.62)),.9)*(1.-.35*t),w=max(fwidth(q.x),1e-4);
   float inside=step(0.,q.y)*step(q.y,1.),deep=1.-clamp(abs(x)/max(r,1e-3),0.,1.),far=smoothstep(.02,.12,w);
@@ -28,7 +31,7 @@ void main(){
   o=give(c*k);
 }`
 
-/** A list in two: the small flames, which shine through each other, and the fires, which cover what is behind them. */
+/** A list in two: the small flames, which shine through each other, and the fires. Light alone would turn them white before a bright sky, so they also cover what is behind them; their colours are told as they appear, whatever the exposure of the room. */
 export const bigFlames = (list: Float32Array) => { const out: number[] = []; for (let i = 0; i < list.length; i += 4) if (list[i + 3] >= FIRE_FROM) out.push(list[i], list[i + 1], list[i + 2], list[i + 3]); return Float32Array.from(out) }
 
 export class Flames {
@@ -41,8 +44,8 @@ export class Flames {
     this.stuff = raw(VS, FS, { ...u, uTall: tall, uFlame: { value: new THREE.Vector3(6, 1.1, 0) } }, { transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcColorFactor })
     this.fire = this.stuff.clone(); this.fire.uniforms = this.stuff.uniforms; this.fire.blendDst = THREE.OneMinusSrcAlphaFactor
   }
-  light(all: Float32Array, name: string): THREE.Mesh {
-    const big = bigFlames(all), m = this.lit(big.length === all.length ? all : smallFlames(all), name, big.length === all.length ? this.fire : this.stuff); if (big.length && big.length < all.length) m.add(this.lit(big, `${name} fire`, this.fire)); return m
+  light(all: Float32Array, name: string, low = false): THREE.Mesh {
+    const fires = bigFlames(all), big = low ? lowered(fires) : fires, m = this.lit(big.length === all.length ? big : smallFlames(all), name, big.length === all.length ? this.fire : this.stuff); if (big.length && big.length < all.length) m.add(this.lit(big, `${name} fire`, this.fire)); return m
   }
   private lit(list: Float32Array, name: string, stuff: THREE.Material): THREE.Mesh {
     const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(this.quad, 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.setAttribute('at', new THREE.InstancedBufferAttribute(list, 4)); g.instanceCount = list.length / 4

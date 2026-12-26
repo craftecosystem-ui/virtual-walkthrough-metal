@@ -20,7 +20,7 @@ import type { Files } from './helpers'
 import { Glass } from './glass'
 import { mayFetch } from './hold'
 import { BEYOND, faceNear, lightNear, panels } from './beyond'
-import { closet, DARK, dimmed, ends, keepsOf, leaves, LID, lid, plate, unbuilt } from './shut'
+import { closet, DARK, dimmed, ends, inAir, keepsOf, leaves, LID, lid, plate, unbuilt } from './shut'
 import { levelAt } from './foot'
 import { LAYER, HIGH, mirrors, type Polished } from './polish'
 import { Wake } from './wake'
@@ -136,7 +136,7 @@ export class House {
       if (info.blocked?.length) for (const p of suite.places) for (const b of info.blocked) { const v = new THREE.Vector3(b.x, 0, b.z).applyMatrix4(p.turn); this.furniture.push({ x: v.x, z: v.z, r: b.r, y0: b.y0, y1: b.y1 }) }
       this.suites.push(suite); if (covers.includes('shaft') && info.captures?.[0]) this.storeys.push({ y: info.captures[0].at[1], s: suite, p: suite.places[0] })
     }
-    this.storeys.sort((a, b) => a.y - b.y); this.barred.bars = this.ways(new Set(this.suites.flatMap((s) => s.places.flatMap((p) => p.covers)))); this.lacking = [...ROOM.keys(), TUBE].filter((id) => !this.built(id)); notBuilt(unbuilt(P.ZONES, [...ROOM.values()], (id) => this.built(id)))
+    this.storeys.sort((a, b) => a.y - b.y); this.barred.touched = (to) => tell({ k: 'shut', zone: ROOM.get(to)?.zone ?? 'round' }); this.barred.bars = this.ways(new Set(this.suites.flatMap((s) => s.places.flatMap((p) => p.covers)))); this.lacking = [...ROOM.keys(), TUBE].filter((id) => !this.built(id)); notBuilt(unbuilt(P.ZONES, [...ROOM.values()], (id) => this.built(id)), P.PLAN.bells.map((b) => b.id).filter((id) => !this.built(id)))
   }
   /** The closed ways to rooms that are not built: they stop the feet. */
   readonly barred = new Barred()
@@ -148,7 +148,7 @@ export class House {
     return this.suites.some((s) => s.state === 'here' && s.places.some((p) => p.covers.includes(this.home))) ? this.lacking : NOTHING
   }
   private lacking: readonly string[] = []
-  private ways(own: ReadonlySet<string>) { return ends(P.LAYOUT.doors, own, (id) => this.built(id), (id, x, z) => !!ROOM.get(id)?.holds(x, z)).map((q) => ({ ...q, floor: ROOM.get(q.from)?.floor(...q.at) ?? 0, pit: q.to === GONG && this.suites.some((s) => s.info.pit !== undefined && s.places.some((p) => p.covers.includes(q.from))) })) }
+  private ways(own: ReadonlySet<string>) { return ends(P.LAYOUT.doors, own, (id) => this.built(id), (id, x, z) => !!ROOM.get(id)?.holds(x, z)).map((q) => ({ ...q, floor: ROOM.get(q.from)?.floor(...q.at) ?? 0, pit: inAir(q.to) || (q.to === GONG && this.suites.some((s) => s.info.pit !== undefined && s.places.some((p) => p.covers.includes(q.from)))) })) }
   /** Whether the true room is shown here, and not only plain walls. */
   shows(space: string) { return this.bySpace.has(space) }
   /** The finest shape of every room about a point, as it is drawn. */
@@ -372,7 +372,7 @@ export class House {
       for (const p of s.places) {
         const made = new Map<string, THREE.RawShaderMaterial>(); p.cubes = cubes; p.shapes = scenes.map((o) => this.dress(s, p, o, covers, made)); this.sort(s, p, lists)
         const moves = s.info.motion; if (moves?.parts?.length) { p.motion = new Motion(moves.parts, p.shapes, partOf); if (p.motion.missing.length) console.warn('[metal] nothing is called', s.id, p.motion.missing) } if (moves?.sparks?.length && !get().still) { p.sparks = this.embers.rise(moves.sparks, p.id); p.root.add(p.sparks); p.sparks.updateMatrixWorld(true) }
-        if (fire.length) { p.flames = this.flames.light(fire, p.id); p.flames.visible = false; if (mirrors(this.e.tier, s.info.polished)) p.flames.traverse((n) => n.layers.enable(LAYER)); p.root.add(p.flames); p.flames.updateMatrixWorld(true) } const cased = Object.keys(s.info.stands ?? {}).map((k) => P.SLOT_BY_ID[k]).filter((q) => q?.case && p.covers.includes(q.room)); if (cased.length) { p.glass = new Glass(cased, p.turn, this.given(p), p.light); p.root.add(p.glass.mesh); p.glass.mesh.updateMatrixWorld(true) } await this.step(s, p, covers); this.hall(s, p, covers); this.close(s, p, covers); this.hang(s, p)
+        if (fire.length) { p.flames = this.flames.light(fire, p.id, s.id === 'outside'); p.flames.visible = false; if (mirrors(this.e.tier, s.info.polished)) p.flames.traverse((n) => n.layers.enable(LAYER)); p.root.add(p.flames); p.flames.updateMatrixWorld(true) } const cased = Object.keys(s.info.stands ?? {}).map((k) => P.SLOT_BY_ID[k]).filter((q) => q?.case && p.covers.includes(q.room)); if (cased.length) { p.glass = new Glass(cased, p.turn, this.given(p), p.light); p.root.add(p.glass.mesh); p.glass.mesh.updateMatrixWorld(true) } await this.step(s, p, covers); this.hall(s, p, covers); this.close(s, p, covers); this.hang(s, p)
         if (folk && worn && s.info.crowd) { p.folk = new Folk(folk, s.info.crowd, roomMaterial(this.given(p), this.lit(s, p, skin), { value: this.pictures.blank.light }, worn.cover, { value: this.pictures.whole }, null, null, { uFade: { value: new THREE.Vector2(...s.info.crowd.fade) } }), named); p.root.add(p.folk.root); if (mirrors(this.e.tier, s.info.polished)) p.folk.root.traverse((o) => { if (o.name !== 'folk feet') o.layers.enable(LAYER) }) }
       }
       for (const o of scenes) o.traverse((n) => { const m = n as THREE.Mesh; if (m.isMesh) (m.material as THREE.Material).dispose() })
