@@ -19,7 +19,7 @@ dice = np.random.default_rng(7)
 def walls():
     for k in range(4):
         a = math.pi / 2 * (k - 1)
-        H.wall("wall", "wall", a, a + math.pi / 2, F.lip, F.y1, 18, 18, chart=f"wall{k}")
+        H.wall("wall", "wall", a, a + math.pi / 2, F.lip, F.y1, 18, 18, chart=f"wall{k}", u0=float(F.along(a) * F.ref))
     for k in range(2):
         H.cap("cap", "wall", -math.pi / 2 + k * math.pi, math.pi / 2 + k * math.pi, F.y1, 36, 18, chart="cap")
     # the joints of the pieces of the mould: one down each point of the bell, two round it
@@ -142,10 +142,10 @@ def joined():
                     if (at < V_[1]).all() and (at > V_[-3]).all():
                         ways.append(np.array([np.interp(-at, -c, DOWN) for c in V_.T]))
         for t in ways:
-            flash(i, p, t, .0075 * (.45 + .75 * np.interp(np.arange(33), np.arange(0, 34, 3), dice.random(12))))
+            flash(i, p, t, .0050 * (.45 + .75 * np.interp(np.arange(33), np.arange(0, 34, 3), dice.random(12))))
         if i % 3 == 1:
             v = np.linspace(cuts[0] + .01, cuts[2] - .01, 28)
-            flash(i, np.full(28, .27 if i % 2 else .73), v, .0075 * (.45 + .75 * np.interp(np.arange(28), np.arange(0, 30, 3), dice.random(10))))
+            flash(i, np.full(28, .27 if i % 2 else .73), v, .0050 * (.45 + .75 * np.interp(np.arange(28), np.arange(0, 30, 3), dice.random(10))))
         for _ in range(2 if i % 2 else 1):
             wide, high = dice.uniform(.05, .11, 2)
             p0, t0 = dice.uniform(.16, .84), dice.uniform(.18, .86)
@@ -233,11 +233,11 @@ def bays():
         aim = at + UP * (h + size[1] * .55)
         wide = 2 * math.degrees(math.atan(.62 * math.hypot(size[0], size[1]) / 3.6)) + 1.6
         e = -1 if BAYS[n][0] > 0 or n == 5 else 1    # no lamp hangs before or over the Buddha
-        k = {10: 4.6, 4: 3.1, 9: 4.6, 3: 3.0, 6: 3.4}.get(n, 3.2)   # by the median of each work's colour: Nataraja .03, mule's head .04, shengding .10; the others until their files are here
+        k = {10: 4.8, 4: 1.0, 9: 1.25, 3: 1.0, 6: 1.3}.get(n, 1.15)   # by the median of each work's colour: Nataraja .03, mule's head .04, shengding .10; the others until their files are here
         if n == 10:                                       # his own light, from low on the left: his shadow stands large on the calm field
-            p = at - out * 1.05 + side * 1.15 + UP * .42
-            turned(q, "holders", "iron", soft([(.085, -.42), (.085, -.40), (.060, -.38), (.052, -.06), (.066, -.03), (.066, .0), (.050, .004)], .004), p, 24)
-            H.light("work", "SPOT", p + UP * .05, 420, NEAR_WHITE, size=.022, to=aim + UP * .10, wide=46, blend=.9)
+            p = at - out * 1.45 + side * 1.45 + UP * .76
+            turned(q, "holders", "iron", soft([(.095, -.76), (.095, -.74), (.040, -.70), (.030, -.12), (.066, -.03), (.066, .0), (.050, .004)], .004), p, 24)
+            H.light("work", "SPOT", p + UP * .05, 760, NEAR_WHITE, size=.022, to=aim + UP * .10, wide=58, blend=1.0)
             lamp(at - out * 2.2 - side * 1.5 + UP * (h + 2.4), aim, k, wide)
             continue
         lamp(at - out * 2.35 + side * e * 1.35 + UP * (h + 2.7), aim, k, wide)
@@ -287,9 +287,9 @@ def buddha():
     mid = s + UP * (BASE + .74)
     ins = unit(H.at(math.pi, 1.0) - H.at(0, 0.0))
     side = np.cross(UP, ins)
-    lamp(s + ins * 3.0 + side * 1.5 + UP * 5.1, mid, 6.4, 19, (1, .98, .95), size=.09)
-    lamp(s + ins * 2.2 - side * 2.9 + UP * 4.2, mid, 2.3, 19, (1, .84, .64), size=.05)
-    lamp(s - ins * 1.9 + side * 1.3 + UP * 5.9, head, 1.3, 9, (.92, .96, 1.0), size=.03)    # steep: it ends at the foot of the base, not before it
+    lamp(s + ins * 3.0 + side * 1.5 + UP * 5.1, mid, 2.0, 19, (1, .98, .95), size=.09)
+    lamp(s + ins * 2.2 - side * 2.9 + UP * 4.2, mid, .75, 19, (1, .84, .64), size=.05)
+    lamp(s - ins * 1.9 + side * 1.3 + UP * 5.9, head, 1.0, 9, (.92, .96, 1.0), size=.03)    # steep: it ends at the foot of the base, not before it
     # one soft pool on the cloth, behind head and shoulders seen from both doors
     for g in (-.26, .26):                                 # two lamps, one pool; it ends at the edge of the cloth
         H.light("pool", "SPOT", H.at(g, 3.5, 4.7), 1100, (1, .86, .68), size=.30, to=H.at(1.2 * g, float(ground(1.2 * g, 1.6)), 1.6), wide=70, blend=1.0)
@@ -309,7 +309,7 @@ def sheen():
         a = math.radians(g)
         H.light("sheen", "AREA", H.at(a, 5.2, 9.0), k, (1, .88, .72), size=(6.0, 2.2), to=H.at(a + math.pi, 3.5, 1.5), spread=150)
     # daylight, grey and cool, through the open band beside one door
-    for g, k in ((138, 620), (112, 260)):
+    for g, k in ((138, 380), (112, 150)):
         a = math.radians(g)
         H.light("day", "AREA", H.at(a, float(F.factor(a)) * 9.2, 1.75), k, (.56, .74, 1.0), size=(3.6, 1.3), to=H.at(math.radians(-10), 5.5, 2.6), spread=120)
     H.light("vault", "AREA", H.at(0, 0, 5.6), 210, (1, .84, .66), size=(5.0, 5.0), to=H.at(0, .01, 12.0), spread=170)
