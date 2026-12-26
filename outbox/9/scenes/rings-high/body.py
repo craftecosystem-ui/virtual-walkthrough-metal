@@ -840,6 +840,7 @@ def coming_view(a0, r0, a1, r1, high, fov, west=True):
 
 
 SHOTS |= {
+    "north": (pt(16.0, 180, Y + 1.62) * [1, 1, -1], pt(24.2, 6, Y + 3.4), 80), "torcfoot": (np.array([-17.95, Y + 1.62, 3.9]), np.array([-17.34, Y + .3, 6.16]), 60),  # the hall up to its ceiling; the slim foot in the axis of the great torc
     "etui": coming_view(99.5, 13.75, 101.45, 12.7, 1.42, 54), "belt": coming_view(117, 14.6, 119.15, 12.6, 1.05, 54), "leaning": coming_view(146, 16.2, 154, 12.6, 1.35, 70),
     "drums": coming_view(116, 19.6, 134, 23.6, 1.0, 74), "forks": coming_view(135.5, 22.45, 137.2, 23.6, .92, 54), "needle": (PIN.at(6.55, 1.62, 1.12), PIN.at(6.90, 1.33, .42), 54), "desk": coming_view(128.2, 22.35, 129.6, 23.6, .90, 54), "horse": coming_view(158.2, 22.35, 160, 23.6, .94, 54), "rim": coming_view(150.5, 22.45, 152.4, 23.6, .86, 54),
     "scent": look_at("body-west-9", 1.3), "plates": coming_view(92, 16.0, 112, 12.8, 1.2, 74, False), "pair": coming_view(109, 13.75, 111, 12.6, 1.2, 54, False), "collar": coming_view(133, 14.8, 146, 12.6, 1.25, 70, False),
