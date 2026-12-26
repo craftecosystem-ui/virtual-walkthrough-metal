@@ -587,8 +587,24 @@ def room():
     R.guests += [{**g, "at": flip(g["at"])} for g in W.guests]
     halls(R)
     landing(R)
+    after(R)
     faces(R)
     return R
+
+
+def after(R):
+    """"beams" in job.json names the list that takes the place of the bake's lamps in the program, so that a drawing shows what the program will: each lamp gets the power it has there, and a lamp that only the list knows is added."""
+    if not JOB.get("beams"):
+        return
+    want = json.loads((Path(__file__).resolve().parent / JOB["beams"]).read_text(encoding="utf-8"))
+    mine = [l for l in R.lamps if not l.get("seen")]
+    for l, b in zip(mine, want):
+        assert np.allclose([l["at"], l.get("to", b["to"])], [b["at"], b["to"]], atol=2e-3), (l, b)
+        l["power"] = float(np.dot(b["power"], l["colour"]) / np.dot(l["colour"], l["colour"]))
+    for b in want[len(mine):]:
+        k = max(b["power"])
+        beam(R, b["at"], b["to"], k, [v / k for v in b["power"]], b["size"], b["spread"])
+    print("lamps after", JOB["beams"], len(mine), "and", len(want) - len(mine), "more")
 
 
 def faces(R):
