@@ -8,7 +8,7 @@ from paint import V, Area, flat, mix, ring, save, smooth, wide
 ME = "bronze"
 WIDE_, LONG = 3.2, 3.2                                    # metres across and down; the rubbed ridge lies in the middle
 SMALL = int(os.environ.get("SMALL", 1))
-DARK, BROWN, WARM = V(.066, .038, .023), V(.185, .100, .052), V(.330, .180, .084)
+DARK, BROWN, WARM = V(.060, .037, .024), V(.150, .086, .050), V(.255, .148, .078)
 BARE, GREEN, PALE = V(.80, .55, .29), V(.050, .125, .095), V(.150, .260, .205)
 
 
@@ -21,7 +21,7 @@ def cast(h, w, px, seed):
     grain = wide(h, w, px, .05, .0032, .55, seed, wrap=True)
     lump = wide(h, w, px, .60, .05, 1.2, seed + 1, wrap=True)
     pit = smooth(1.75, 2.6, wide(h, w, px, .02, .006, .2, seed + 2, wrap=True)) * smooth(-.2, 1.0, wide(h, w, px, .8, .1, 1, seed + 3, wrap=True))
-    return grain * .00042 + lump * .0030 - pit * .0022, pit
+    return grain * .00036 + lump * .0011 - pit * .0022, pit
 
 
 def cloth(t, name, seed, rub, tone):
@@ -33,7 +33,7 @@ def cloth(t, name, seed, rub, tone):
     big, mid = even(wide(h, w, px, 2.4, .25, 1.2, seed + 5, wrap=True)), even(wide(h, w, px, .5, .03, 1.1, seed + 6, wrap=True))
     off = np.abs(x - .5) * WIDE_                            # metres from the ridge
     ridge_ = 1 - np.clip(off / 1.2, 0, 1) if rub else .5
-    c = mix(DARK * tone, BROWN * tone, smooth(.25, .85, .55 * big + .45 * mid + .22 * (ridge_ - .5)))
+    c = mix(DARK * tone, BROWN * tone, smooth(.12, .95, .62 * big + .38 * mid + .22 * (ridge_ - .5)))
     c = mix(c, WARM * tone, smooth(.62, .95, mid) * smooth(.35, .9, ridge_) * .55)
     worn = np.exp(-(off / (.10 + .12 * big)) ** 2) * smooth(.15, .75, mid + .35 * big) * rub if rub else smooth(.74, .98, mid) * .12
     c = mix(c, BARE, worn * (.55 + .45 * mid))
@@ -85,7 +85,8 @@ def paint():
     sheet(t, "base", 340, 1.05, 1.2, 1024, .16, 0, .38)
     sheet(t, "patch", 360, 1.75, .8, 1024, .18, .1, .40)
     sheet(t, "seam", 380, 1.45, .6, 512, .30, .30, .48)
-    ring(ME, t, "hem", (.085, .050, .030), (.040, .024, .016), .8, 512, (.52, .70))
+    ring(ME, t, "hem", (.050, .032, .020), (.024, .015, .010), .8, 512, (.60, .75))
+    sheet(t, "lip", 440, 1.7, .8, 1024, .55, .15, .42)
     sheet(t, "verd", 420, .8, .8, 512, 0, 1.6, .62)
     ring(ME, t, "edge", (.86, .60, .33), (.20, .105, .050), .8, 1024 // SMALL, (.26, .42), (.38, .80))
     ring(ME, t, "line", (.90, .66, .38), (.52, .33, .17), .8, 512, (.24, .36))

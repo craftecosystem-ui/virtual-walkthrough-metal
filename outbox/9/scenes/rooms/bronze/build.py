@@ -3,6 +3,7 @@ import math
 import sys
 
 import numpy as np
+from scipy.interpolate import RegularGridInterpolator
 
 from base import BASE, BAYS, BIG, BUDDHA, C, END, F, H, K, N, O, QUIET, RUB, SPOTS, TALL, UP, WIDE, bearing, crest, edge, face, ground, q
 from form import BELLS, WORKS
@@ -43,10 +44,13 @@ def inward(P):
     return n * np.where(np.einsum("...i,...i->...", n, c) < 0, -1.0, 1.0)[..., None]
 
 
+ACROSS = np.r_[0, .025, .06, .10, np.linspace(.145, .855, 21), .90, .94, .975, 1]
+DOWN = np.r_[np.linspace(0, .9, 37), .93, .96, .985, 1]
+
+
 def cloth():
     """Seventeen folds, no one like the next. Each is laid from hollow to hollow, so that the hollows stay sharp."""
-    p = np.array([0, .035, .09, .16, .24, .32, .40, .46, .5, .54, .60, .68, .76, .84, .91, .965, 1])
-    t = np.r_[np.linspace(0, .9, 27), .93, .96, .985, 1]
+    p, t = ACROSS, DOWN
     for i in range(N):
         m = K[i + 1] - K[i]
         P = face(i, p[None], t[:, None])
@@ -66,11 +70,11 @@ def cloth():
 
 def hollows():
     """Green stands only in the deep of a hollow, and not in every one along its whole length."""
-    v = np.linspace(.02, .985, 30)
+    v = DOWN[1:-1]
     for i in range(1, N):
         if i % 4 == 2:
             continue
-        c = face(i, np.zeros(30), v)
+        c = face(i, np.zeros(len(v)), v)
         w = .016 + .016 * np.clip(np.sin(v * (5 + i % 3) + i * 2.1), 0, 1)
         n = inward(np.stack([c, c + 1e-3 * np.cross(unit(np.gradient(c, axis=0)), unit((np.array(C) - c) * [1, 0, 1]))]))[0]
         tube(q, "hollows", "verd", c - n * w[:, None] * .3, w, 6)
@@ -78,40 +82,51 @@ def hollows():
 
 def thick():
     """The edge of the sheet, three to five centimetres, rolled and in places broken."""
-    p = np.linspace(0, 1, 13)[:-1]
-    for name, t, r, skin in (("edge", 0, .021, "edge"), ("hem", 1, .017, "hem")):
-        c = np.concatenate([face(i, p, np.full(12, float(t))) for i in range(N)] + [face(N - 1, np.array([1.0]), np.array([float(t)]))])
-        w = r * (1 + .28 * np.interp(np.arange(len(c)), np.arange(0, len(c) + 5, 5), dice.uniform(-1, 1, len(np.arange(0, len(c) + 5, 5)))))
+    p = ACROSS[:-1]
+    for name, t, r, skin in (("edge", 0, .034, "lip"), ("hem", 1, .020, "hem")):
+        c = np.concatenate([face(i, p, np.full(len(p), float(t))) for i in range(N)] + [face(N - 1, np.array([1.0]), np.array([float(t)]))])
+        w = r * (1 + .28 * np.interp(np.arange(len(c)), np.arange(0, len(c) + 9, 9), dice.uniform(-1, 1, len(np.arange(0, len(c) + 9, 9)))))
         tube(q, name, skin, c, w, 8, up=UP)
     v = np.linspace(0, 1, 40)
     for i, e in ((0, 0.0), (N - 1, 1.0)):
-        tube(q, "edge", "edge", face(i, np.full(40, e), v), .021 + .004 * np.sin(v * 31), 8)
+        tube(q, "edge", "lip", face(i, np.full(40, e), v), .034 + .005 * np.sin(v * 31), 8)
 
 
-def on(i, p, t, lift):
-    e = 1e-3
-    P = face(i, p, t)
-    n = np.cross(face(i, np.asarray(p) + e, t) - face(i, np.asarray(p) - e, t), face(i, p, np.asarray(t) + e) - face(i, p, np.asarray(t) - e))
-    n = unit(n)
+def on(i, p, t, lift, keep={}):
+    """A place on fold i as it is built, flat between its points, and lifted off it."""
+    if i not in keep:
+        keep[i] = RegularGridInterpolator((DOWN, ACROSS), face(i, ACROSS[None], DOWN[:, None]))
+    p, t = np.broadcast_arrays(np.asarray(p, float), np.asarray(t, float))
+    at = lambda dt, dp: keep[i](np.stack([np.clip(t + dt, 0, 1), np.clip(p + dp, 0, 1)], -1))
+    P, n = at(0, 0), unit(np.cross(at(0, .02) - at(0, -.02), at(.01, 0) - at(-.01, 0)))
     c = np.array(C) - P
     c[..., 1] = 0
     n = n * np.where(np.einsum("...i,...i->...", n, c) < 0, -1.0, 1.0)[..., None]
     return P + n * np.asarray(lift)[..., None], n
 
 
+def flash(i, p, t, high):
+    """What is left of the thin fin where two pieces of the mould met: broad at its foot, filed down, never like a cord."""
+    A, n = on(i, p, t, np.zeros(len(p)))
+    way = unit(np.cross(n, unit(np.gradient(A, axis=0))))
+    G = np.stack([A + way * (w * high[:, None] * 2.2) + n * (l * high[:, None]) for w, l in ((-1.2, -.5), (-.5, .55), (-.12, 1), (.12, 1), (.5, .55), (1.2, -.5))])
+    G[:, [0, -1]] -= n[[0, -1]] * high[[0, -1], None] * 1.2
+    N_ = normals(G)
+    N_ = N_ * np.where(np.einsum("ijk,jk->ij", N_, n) < 0, -1.0, 1.0)[..., None]
+    q.add("seams", "seam", G, N_, unroll(G, np.stack([np.r_[0, np.cumsum(np.linalg.norm(np.diff(A, axis=0), axis=1))][None] + 0 * G[..., 0], np.linspace(0, .05, 6)[:, None] + 0 * G[..., 0]], -1)), faces(*G.shape[:2]))
+
+
 def joined():
     """The sheet was cast in pieces: joints with their flash left standing, and square patches where the metal did not run."""
-    p = np.linspace(.03, .97, 13)
+    p = np.linspace(.03, .97, 33)
     for i in range(N):
         cuts = np.cumsum(np.r_[dice.uniform(.10, .24), dice.uniform(.21, .34, 4)])
         for v in cuts[cuts < .93]:
             t = v + .012 * np.sin(p * 9 + i) + .016 * (p - .5)
-            c, n = on(i, p, t, np.full(13, .002))
-            tube(q, "seams", "seam", c, .0085 * (.7 + .6 * dice.random(13)), 5)
+            flash(i, p, t, .0075 * (.45 + .75 * np.interp(np.arange(33), np.arange(0, 34, 3), dice.random(12))))
         if i % 3 == 1:
-            v = np.linspace(cuts[0] + .01, cuts[2] - .01, 16)
-            c, _ = on(i, np.full(16, .27 if i % 2 else .73), v, np.full(16, .002))
-            tube(q, "seams", "seam", c, .0085 * (.7 + .6 * dice.random(16)), 5)
+            v = np.linspace(cuts[0] + .01, cuts[2] - .01, 28)
+            flash(i, np.full(28, .27 if i % 2 else .73), v, .0075 * (.45 + .75 * np.interp(np.arange(28), np.arange(0, 30, 3), dice.random(10))))
         for _ in range(2 if i % 2 else 1):
             wide, high = dice.uniform(.05, .11, 2)
             p0, t0 = dice.uniform(.16, .84), dice.uniform(.18, .86)
@@ -185,10 +200,11 @@ def bay(n):
     nn[0] = UP
     d = np.concatenate([np.zeros((1, m + 1)), np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=2), axis=0)])
     l = np.concatenate([np.zeros((len(P), 1)), np.cumsum(np.linalg.norm(np.diff(P, axis=1), axis=2), axis=1)], 1)
-    q.add("bays", "drawn", P, nn, unroll(P, np.stack([l - l[:, m // 2][:, None], -d], -1)), faces(*P.shape[:2]))
-    k = np.array([0, .5, 1.0])[:, None]
-    D = s + (k * rx)[..., None] * side + (k * rz)[..., None] * out + UP * h
-    q.add("bays", "drawn", D, np.broadcast_to(UP, D.shape), np.stack([k * rx + 3, k * rz + 3], -1), faces(*D.shape[:2]))
+    q.add("bays", "drawn", P[2:], nn[2:], unroll(P[2:], np.stack([l - l[:, m // 2][:, None], -d], -1)[2:]), faces(len(P) - 2, m + 1))
+    k = np.array([0, .5])[:, None]                       # the seat goes over its own edge: no joint on the flat
+    D = np.concatenate([s + (k * rx)[..., None] * side + (k * rz)[..., None] * out + UP * h, P[:3]])
+    e = D - s
+    q.add("bays", "drawn", D, np.concatenate([np.broadcast_to(UP, (2, m + 1, 3)), nn[:3]]), np.stack([e @ side + 3, e @ out + 3], -1), faces(*D.shape[:2]))
     low = P[-1][A <= f2]
     tube(q, "hem", "hem", low, .013, 6, up=UP)
     return s, h, side, out
@@ -269,8 +285,8 @@ def buddha():
     mid = s + UP * (BASE + .74)
     ins = unit(H.at(math.pi, 1.0) - H.at(0, 0.0))
     side = np.cross(UP, ins)
-    lamp(s + ins * 3.0 + side * 1.5 + UP * 5.1, mid, 2.3, 21, (.93, .97, 1.0), size=.05)
-    lamp(s + ins * 2.2 - side * 2.9 + UP * 4.2, mid, .85, 21, (1, .84, .64), size=.05)
+    lamp(s + ins * 3.0 + side * 1.5 + UP * 5.1, mid, 2.3, 19, (1, .98, .95), size=.09)
+    lamp(s + ins * 2.2 - side * 2.9 + UP * 4.2, mid, .85, 19, (1, .84, .64), size=.05)
     lamp(s - ins * 2.3 + side * 2.0 + UP * 4.6, head, .75, 13, (.86, .93, 1.0), size=.03)
     # one soft pool on the cloth, behind head and shoulders seen from both doors
     H.light("pool", "SPOT", H.at(0, 3.5, 5.0), 1500, (1, .78, .54), size=.30, to=H.at(0, float(ground(0, 1.5)), 1.5), wide=88, blend=1.0)
@@ -332,7 +348,7 @@ if __name__ == "__main__":
     for w in shown:
         w.update(look(w["spot"]))
     shown += [{**next(w for w in shown if w["spot"] == b["spot"]), **b} for b in larges]
-    near = [("cloth", .004), ("hollows", .004), ("edge", .004), ("hem", .004), ("seams", .003), ("patches", .0008), ("runners", .002), ("bays", .003), ("base", .0008), ("holders", .0006), ("wires", .002), ("lamps", .002), ("inlay", .001), ("rail", .010), ("wall", .012), ("cap", .012), ("joints", .008), ("vent", .004), ("lid", .002), ("lip", .004), ("floor", .002), ("outer", .02)]
+    near = [("cloth", .0025), ("hollows", .003), ("edge", .0025), ("hem", .003), ("seams", .0012), ("patches", .0008), ("runners", .002), ("bays", .003), ("base", .0008), ("holders", .0006), ("wires", .002), ("lamps", .002), ("inlay", .001), ("rail", .010), ("wall", .012), ("cap", .012), ("joints", .008), ("vent", .004), ("lid", .002), ("lip", .004), ("floor", .002), ("outer", .02)]
     far = [("cloth", .05), ("hollows", .03), ("back", .06), ("edge", .03), ("hem", .04), ("bays", .03), ("base", .01), ("runners", .02), ("rail", .012), ("wall", .05), ("cap", .05), ("joints", .04), ("vent", .02), ("lid", .01), ("lip", .012), ("inlay", .01), ("outer", .03)]
     middle = [("cloth", .012), ("hollows", .012), ("edge", .010), ("hem", .012), ("seams", .010), ("patches", .003), ("runners", .006), ("bays", .010), ("base", .003), ("holders", .003), ("wires", .004), ("lamps", .006), ("inlay", .003), ("rail", .010), ("wall", .02), ("cap", .02), ("joints", .015), ("vent", .01), ("lid", .004), ("lip", .008), ("floor", .002), ("outer", .02)]
     dense = [("bays", 60), ("cloth", 34), ("hollows", 24), ("base", 60), ("floor", 34), ("inlay", 24), ("edge", 30), ("hem", 24), ("patches", 30), ("seams", 24), ("holders", 60), ("runners", 24), ("wall", 12), ("cap", 9), ("joints", 12), ("rail-panel", 14), ("rail", 14), ("lip", 12), ("back", 2), ("outer", 5), ("wires", 4), ("lamps", 20)]
