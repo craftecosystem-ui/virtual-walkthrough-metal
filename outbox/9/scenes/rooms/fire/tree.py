@@ -97,7 +97,7 @@ def rim(s, a, b, k, seed=0):
     P[..., 2] += flat_ * .0048 * f - np.array([0, .5, 1, .55, .1, 0, 0, 0, 0, 0, 0, 0, 0])[:, None] * .013 * chip
     P -= (ends * (.0035 + .0035 * f) * np.where(np.arange(n) < 6, 1, -1)[:, None] + np.array([0, .7, 1, .4, 0, 0, 0, 0, 0, 0, 0, 0, 0])[:, None] * .010 * chip)[..., None] * out
     hole = np.interp(np.abs(t - key) * la[-1], [.0285, .0365], [1, 0])[None] * np.interp(w, [.265, .33, .67, .735], [0, 1, 1, 0])[:, None]
-    P[..., 2] -= .020 * hole
+    P[..., 2] -= .029 * hole
     N = unit(np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0)))
     N = N * (1 if N[n // 2, :, 2].mean() > 0 else -1)
     N[:, 0] = N[:, -1] = unit(N[:, 0] + N[:, -1])
@@ -592,7 +592,9 @@ def bell(s, lights, R=1.40, base=1.05):
         d = np.array([math.sin(g), 0, -math.cos(g)])
         rod(s, "bellmould", "castgold", d * .40 + [0, y - .10, 0], d * .40 + [0, y + .42 + .06 * math.sin(3 * g), 0], .013, 6)
     g = math.radians(262)  # its light falls out of the open side on the brick, the cope and the ladle above
-    lights.append(dict(name="bellglow", kind="AREA", at=(1.75 * math.sin(g), base + .95, -1.75 * math.cos(g)), to=(3.2 * math.sin(g), base + 1.75, -3.2 * math.cos(g)), power=260, colour=(1, .12, .012), size=(1.3, .5), spread=175))
+    lights.append(dict(name="bellglow", kind="AREA", at=(1.75 * math.sin(g), base + .60, -1.75 * math.cos(g)), to=(3.2 * math.sin(g), base + .45, -3.2 * math.cos(g)), power=85, colour=(1, .12, .012), size=(1.3, .5), spread=175))
+    a = math.radians(298)  # and on the arches beside it, as far as the cope lets it out
+    lights.append(dict(name="bellbrick", kind="AREA", at=(1.8 * math.sin(g), base + .9, -1.8 * math.cos(g)), to=(1.8 * math.sin(g) + 10 * math.sin(a), base + 2.3, -1.8 * math.cos(g) - 10 * math.cos(a)), power=400, colour=(1, .12, .012), size=(1.1, .5), spread=80))
     return y + .48
 
 

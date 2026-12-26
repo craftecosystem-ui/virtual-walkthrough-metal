@@ -15,7 +15,7 @@ import web
 
 ME = "fire"
 SHOWN = ("bench", "wall", "probe", "landing")  # these show themselves (`lamps`), so they are no beams
-BAKED = ("rim", "inner", "hearth", "hearthfire", "charge", "treefoot", "embers", "sky", "ladle")  # only in the baked light: the engine carries 36 lamps, no more
+BAKED = ("rim", "inner", "hearth", "hearthfire", "charge", "treefoot", "embers", "sky", "ladle", "bellbrick")  # only in the baked light: the engine carries 36 lamps, no more
 NOTES = [
     "The pit and its mouth are open to the Round above: gaps there are the plan's own.",
     "Eight places of work stand on the floor (plan: play); their benches count as floor of another height.",

@@ -627,11 +627,11 @@ def hotbell(t):
         col = V(.092, .070, .056) * np.clip(1 + .20 * mids + .22 * small + .10 * fine, .35, 2.0)[..., None]
         col = mix(col, V(.040, .027, .022), .8 * gone)
         col = mix(col, V(.150, .118, .092) * np.clip(1 + .22 * small + .14 * fine, .4, 1.7)[..., None], clay)
-        save(ME, f"hotbell{k}", col, np.clip(.74 - .16 * gone + .16 * clay + .02 * fine, .4, .97), 0, slope(h, wide / w, high / hh), (wide, high), t, glow=(np.clip(g, 0, 1), V(.23, .0105, .0007)))
+        save(ME, f"hotbell{k}", col, np.clip(.74 - .16 * gone + .16 * clay + .02 * fine, .4, .97), 0, slope(h, wide / w, high / hh), (wide, high), t, glow=(np.clip(g, 0, 1), V(.29, .0135, .0009)))
         below += high
     n, tile = 512, .4
     fine, mids = cloud(n, .5, 521, 40), cloud(n, 1.3, 522, 3)
-    save(ME, "bellring", V(.074, .058, .048) * (.6 + .8 * mids)[..., None], .72, 0, slope(wrap(.0010 * mids + .00012 * fine, .5), tile / n), tile, t, glow=(np.clip(.13 + .16 * mids, 0, 1), V(.23, .0105, .0007)))
+    save(ME, "bellring", V(.074, .058, .048) * (.6 + .8 * mids)[..., None], .72, 0, slope(wrap(.0010 * mids + .00012 * fine, .5), tile / n), tile, t, glow=(np.clip(.13 + .16 * mids, 0, 1), V(.29, .0135, .0009)))
 
 
 def claywarm(t, n=512):
