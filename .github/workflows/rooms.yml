@@ -72,6 +72,8 @@ jobs:
       - run: npx tsx scripts/deploy/rooms.mjs one ${{ matrix.room }} "$RUNNER_TEMP/part"
         env:
           PACK_HANDS: 4
+          # kept with the pictures, so that it is fetched once and not for every run
+          BASIS_DIR: ${{ github.workspace }}/museum/node_modules/.cache/skins/basis
       - if: always()
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:

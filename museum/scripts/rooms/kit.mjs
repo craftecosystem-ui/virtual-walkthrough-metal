@@ -16,12 +16,19 @@ const HOLD = process.env.BASIS_DIR ?? path.join(here, '../../node_modules/.cache
 export const sha = (b) => createHash('sha256').update(b).digest('hex')
 export const half = THREE.DataUtils.toHalfFloat, full = THREE.DataUtils.fromHalfFloat
 
+/** The address is asked again a few times when it is busy: one such answer must not cost a room. */
+async function fetched(url) {
+  for (let k = 0; ; k++) {
+    let last; try { const r = await fetch(url); if (r.ok) return Buffer.from(await r.arrayBuffer()); last = r.status; if (r.status < 500 && r.status !== 429) k = 9 } catch (e) { last = e.message }
+    if (k >= 6) throw new Error(`${url.split('/').pop()}: ${last}`); await new Promise((f) => setTimeout(f, 1000 * 2 ** k))
+  }
+}
 let ready = null
 export const basis = () => (ready ??= (async () => {
   fs.mkdirSync(HOLD, { recursive: true })
   for (const [name, sum] of Object.entries(SUMS)) {
     const at = path.join(HOLD, name)
-    if (!fs.existsSync(at)) { const r = await fetch(FROM + name); if (!r.ok) throw new Error(`${name}: ${r.status}`); const own = `${at}.${process.pid}-${threadId}`; fs.writeFileSync(own, Buffer.from(await r.arrayBuffer())); fs.renameSync(own, at) } // several hands fetch it at once: nobody may see half of it
+    if (!fs.existsSync(at)) { const b = await fetched(FROM + name), own = `${at}.${process.pid}-${threadId}`; fs.writeFileSync(own, b); fs.renameSync(own, at) } // several hands fetch it at once: nobody may see half of it
     if (sum && sha(fs.readFileSync(at)) !== sum) throw new Error(`${name} is not the file this was written for`)
   }
   const m = { exports: {} }, src = fs.readFileSync(path.join(HOLD, 'basis_encoder.js'), 'utf8')
