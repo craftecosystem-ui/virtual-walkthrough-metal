@@ -615,6 +615,7 @@ export const en = {
   'card.gold': 'Four coins no wider than a thumb, and behind them one of them many times as large.',
   'card.fire': 'Metal runs from the ladle into the mould, and a bell begins.',
   'card.house': 'A home at evening, where the pots and jugs lie on swings among cushions.',
+  'card.voice': 'Bells stand and hang in the mouths of great brass horns, and golden leaves run along the wall.',
   'card.body': 'A dress pin grown larger than a person, for all that metal has held and adorned.',
   'card.lamp': 'A whole room shaped like an oil lamp, with small flames along its rim.',
   'card.crown': 'A lotus of eight metals opens above the clouds, and in a ring of small flames Shiva dances.',

@@ -8,7 +8,7 @@ export interface Card { room: string; line: Key; /** Where the packed room holds
 export const CARDS: readonly Card[] = [
   { room: 'copper', line: 'card.copper', wide: true }, { room: 'bronze', line: 'card.bronze' }, { room: 'brass', line: 'card.brass' }, { room: 'thread', line: 'card.thread', wide: true },
   { room: 'iron', line: 'card.iron' }, { room: 'bidri', line: 'card.bidri' }, { room: 'silver', line: 'card.silver' }, { room: 'gold', line: 'card.gold', wide: true }, { room: 'fire', line: 'card.fire' },
-  { room: 'house', line: 'card.house' }, { room: 'body', line: 'card.body', name: 'card.name.body' }, { room: 'lamp', line: 'card.lamp', name: 'card.name.lamp' }, { room: 'crown', line: 'card.crown', name: 'floor.crown' },
+  { room: 'house', line: 'card.house' }, { room: 'voice', line: 'card.voice', name: 'floor.voice' }, { room: 'body', line: 'card.body', name: 'card.name.body' }, { room: 'lamp', line: 'card.lamp', name: 'card.name.lamp' }, { room: 'crown', line: 'card.crown', name: 'floor.crown' },
 ]
 /** Taken from the running museum. One whose picture is not `taken` yet is left out. */
 export const DOING: readonly { id: string; name: Key; line: Key; taken?: boolean }[] = [
