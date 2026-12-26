@@ -22,7 +22,7 @@ State of 26 December 2026.
 | Thread (Dhokra) | works | the bake; `36c0227` was for judging only |
 | Lamp | one work | the bake; 34 works of the present list, or the new list of works in its place |
 | Crown | one work | the bake; the hall is being thought out anew, twelve works |
-| The Fire, if it opens too | bake `e0fcbbe`, 144 MB close by | its next bake, and its works in `collection.json` |
+| The Fire, if it opens too | bake `e0fcbbe`, seen in a browser | the gong's shaft in its middle, a plain yellow drum today; its next bake; its works in `collection.json` |
 | Closed doors | | the dark wall in the skin of the room one stands in; until it is here an unbuilt room shows the yellow plain wall, and nothing may be released |
 | `public/rooms/index.json`, `scripts/deploy/works.json`, `src/metal/content/cases.json` | made by the workflow `rooms`, artifact `kept` | committed together, when the rooms of the release are chosen |
 | Rooms that wait | `scripts/rooms/waiting.json` | taken out one by one after a look |
@@ -32,8 +32,8 @@ State of 26 December 2026.
 | Point | There | Missing |
 |---|---|---|
 | Checks, build, Postgres | green on GitHub for every push | |
-| Apple graphics | packed panoramas go through a buffer; proven on a hosted Mac | a real Mac, iPhone and iPad; the road of ASTC HDR |
-| Phones | | what a walk through the Fire downloads, counted; a look on a real phone |
+| Apple graphics | packed panoramas go through a buffer; proven on a hosted Mac, up to the size of the sky | a real Mac, iPhone and iPad; the road of ASTC HDR |
+| Phones | a walk round the Fire, counted: 123 MB until all of it is there, 162 MB more on 93 metres | Silver, which nobody sees from there, takes 93 of the 162: rooms on another floor should stay at a coarse step; a look on a real phone |
 | Languages | English, Hindi, Bengali | the other twenty of the 22 scheduled languages, after the English stands |
 | `/brand/landing/bell.svg` | a stand-in, drawn here | a true picture of the Bell |
 | Opening page | works | the number of works it names must be that of the release |
