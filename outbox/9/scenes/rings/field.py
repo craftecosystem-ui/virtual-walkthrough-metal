@@ -389,9 +389,10 @@ class Field(Ring):
                 w = np.linspace(0, L, 60)
                 self.scales(line, np.interp(w, u, top), 900 + 10 * k + half + (s > 0) * 300, .58, 1.0)
                 p, q = line.at(L / 2, .30), line.at(L / 2, 3.0)
-                self.light("band", "AREA", [p[0], 2.75, p[1]], 60, (1, .84, .60), [L * .9, .2], [q[0], 2.2, q[1]], 170)
+                dusk = .40 if any(q_["r"] > 1 and math.hypot(p[0] - q_["x"], p[1] - q_["z"]) < 2.2 for q_ in stands(ID)) else 1  # the wall behind the horseman is lower, so that his steel is the brightest
+                self.light("band", "AREA", [p[0], 2.75, p[1]], 60 * dusk, (1, .84, .60), [L * .9, .2], [q[0], 2.2, q[1]], 170)
                 p, q = line.at(L / 2, .50), line.at(L / 2, .0)
-                self.light("horizon", "AREA", [p[0], .40, p[1]], 60, (1, .60, .25), [L * .9, .18], [q[0], 2.0, q[1]], 170)
+                self.light("horizon", "AREA", [p[0], .40, p[1]], 60 * dusk, (1, .60, .25), [L * .9, .18], [q[0], 2.0, q[1]], 170)
                 for z in runs(PLINTH):
                     self.add("iron", swept(line, z, np.linspace(0, L, 3)), "plinth", .6)
             c = polar(14.0, s * rad(A0 + (k + .5) * STEP))
@@ -526,11 +527,16 @@ class Field(Ring):
             e = np.array([math.sin(a), 0, -math.cos(a)])
             for v in swing.spun(np.array([(.016, 0), (.014, .007), (0, .011)]), c + e * R + [0, .072, 0], e, 10):
                 self.add("iron", v, "stand of the horseman", .5)
-        for bearing, away, high, power, warm, wide in ((30, 3.6, 4.6, 900, (1, .90, .78), 40), (95, 3.4, 4.4, 620, (1, .74, .48), 42), (320, 2.3, 4.0, 260, (.70, .80, 1.0), 48)):
+        for bearing, away, high, power, warm, wide in ((30, 3.6, 4.6, 1500, (1, .93, .84), 34), (95, 3.4, 4.4, 1150, (1, .88, .72), 36), (320, 2.3, 4.0, 420, (.70, .80, 1.0), 48)):
             a = rad(bearing)
             p = c + np.array([math.sin(a), 0, -math.cos(a)]) * away
             high = min(high, float(lifted(math.hypot(p[0], p[2]))) - .25)
             self.light("each", "SPOT", [p[0], high, p[2]], power * BRIGHT.get(q["id"], 1), warm, .10, [c[0], 1.5, c[2]], wide=wide, blend=.8)
+        # two wide round lamps towards the walk: polished steel shows what it mirrors, and flat sheets of light are kept out of every mirror
+        for bearing in (52, 78):
+            a = rad(bearing)
+            p = c + np.array([math.sin(a), 0, -math.cos(a)]) * 3.0
+            self.light("each", "SPOT", [p[0], float(lifted(math.hypot(p[0], p[2]))) - .45, p[2]], 750, (.94, .96, 1.0), .34, [c[0], 1.5, c[2]], wide=38, blend=.8)
 
     def held(self, work, name, c, front):
         """What does not stand by itself is held from inside: a dark post with a round head, for the breastplate a bar at the shoulders."""
