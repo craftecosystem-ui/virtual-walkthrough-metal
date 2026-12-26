@@ -23,7 +23,7 @@ def lifted(r):
 class Field(Ring):
     end = R0
     COARSE = .25
-    SMALL = (*Ring.SMALL, "stalks")
+    SMALL = (*Ring.SMALL, "stalks", "scale rims", "tufts", "worn borders", "inner frames")
     stop = 1.41  # drawn at exposure 0
 
     def __init__(self):
@@ -131,7 +131,7 @@ class Field(Ring):
                 if abs(g - c) * rad(1) * 19.7 > .85:
                     near.append((*polar(19.68 + rng.uniform(-.08, .12), s * rad(g)), rng.uniform(.55, .95)))
         up = np.array([0, 1.0, 0])
-        for x, z, h in far:
+        for i, (x, z, h) in enumerate(far):
             g = rng.uniform(0, np.pi)
             for j in range(2):
                 m = g + j * np.pi / 2 + rng.uniform(-.3, .3)
@@ -142,7 +142,7 @@ class Field(Ring):
                     P = np.stack([b + e * w * .31 + up * y + (e * lean[0] + n * lean[1]) * y for y in (0, h) for w in (-1, 1)]).reshape(2, 2, 3)
                     T = np.array([[[0, 1.2 - h], [.62, 1.2 - h]], [[0, 1.2], [.62, 1.2]]])
                     M = smooth_grid(P, T, b + n * 30 * side)
-                    self.add("grain", (M[0], np.broadcast_to(unit(n * side + up * .6), M[1].shape).copy(), *M[2:]), "grain", .08)
+                    self.add("grain", (M[0], np.broadcast_to(unit(n * side + up * .6), M[1].shape).copy(), *M[2:]), "grain" if j == 0 and i % 2 == 0 else "tufts of grain", .08)
         for x, z, h in near:
             m, bow = rng.uniform(0, TAU), rng.uniform(.05, .20)
             e = np.array([math.cos(m), 0, math.sin(m)])
