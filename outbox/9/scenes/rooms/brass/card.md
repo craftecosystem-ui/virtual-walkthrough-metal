@@ -22,11 +22,7 @@ State on 26 December 2026. The bake is `brass-fc594d2.zip` in the release `metal
 - **Great sphere:** in the middle, open to both doors, two upright rings, one tilted band above the head, a small ring round the pole. The bands show twelve parts of 30 degrees with their signs. Lowest band over the way about 2.2 m.
 - **Heaven** (bearing 240, turned to the first door): astrolabe 4, spectroscope 5, theodolite 6.
 - **Sound** (292.5): trumpet 3, saxophone 7, bells 8 with an enlargement of 3 times.
-<<<<<<< HEAD
 - **Hand** (22.5): ring 2 with an enlargement of 5 times, sheet with peacocks 9 with its two peacocks 4 times as large on the disc above it, printing block 10 with one flower of its pins 5 times, nested weights 11 with 3 times.
-=======
-- **Hand** (22.5): ring 2 with an enlargement of 5 times, sheet with peacocks 9, printing block 10 with one flower of its pins 5 times, nested weights 11 with 3 times.
->>>>>>> origin/main
 
 ## Works
 
@@ -47,11 +43,7 @@ All eleven show this bake: `door`, `middle`, `heaven`, `sound`, `hand`, `globe`,
 ## Small faults
 
 - The way from the door looks like a pale carpet. Better: dark floor, with inlaid lines that catch more light towards the globe.
-<<<<<<< HEAD
 - The peacocks on the sheet itself are hard to see at its true size. The framed plate above it shows them: its label must say "Enlarged picture made by us from the scan, gold and engraved lines strengthened".
-=======
-- The sheet with peacocks shows no peacocks: the lines are only in the scan's colour, no lamp brings them out. An enlarged drawing of ours is to stand beside it, labelled as ours.
->>>>>>> origin/main
 - The rims of the round plates and stands look many-sided from very near.
 - The line at the floor's edge is too white and too bright.
 - One band of the Sound sphere stands close before the bells.

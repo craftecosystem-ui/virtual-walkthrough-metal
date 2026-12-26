@@ -171,7 +171,6 @@ def ball_and_ring():
         for p, e in ((d(.10, BALL + .80), d(1.70, RING + .03)), (d(1.70, RING - .02), d(1.12, RING - .43))):
             tube(q, "stays", "cast", np.array([p, (p + e) / 2 + [0, -.02, 0], e]), .0075, 6)
     H.light("down", "SPOT", (C[0], RING - .75, C[2]), 620, (1, .90, .74), size=.12, to=(C[0], 1.3, C[2]), wide=20, blend=.9, dark=True)
-<<<<<<< HEAD
     # the soft light of the whole lantern on wall and floor, from four sides, so that the ball above it does not burn out
     for i in range(4):
         a = (i + .5) * TAU / 4
@@ -180,12 +179,6 @@ def ball_and_ring():
     for i in range(6):
         a = (i + .5) * TAU / 6
         H.light("hoop", "POINT", (C[0] + 1.72 * math.sin(a), RING + .13, C[2] - 1.72 * math.cos(a)), 26, (1, .90, .74), size=.05)
-=======
-    # the light of the hoop's own flames: small, so that every dish shows it as sparks
-    for i in range(6):
-        a = (i + .5) * TAU / 6
-        H.light("hoop", "POINT", (C[0] + 1.72 * math.sin(a), RING + .13, C[2] - 1.72 * math.cos(a)), 17, (1, .90, .74), size=.05)
->>>>>>> origin/main
 
 
 def floors():
@@ -211,40 +204,25 @@ def floors():
     for i in range(120):
         if i % 5:
             t = TAU * i / 120 + H.az
-<<<<<<< HEAD
             H.strip("lines", "inlay", np.array([[C[0] + r * math.sin(t), C[2] - r * math.cos(t)] for r in (9.40, 9.70)]), .022, -.004, .0098)
-=======
-            H.strip("lines", "inlay", np.array([[C[0] + r * math.sin(t), C[2] - r * math.cos(t)] for r in (9.40, 9.70)]), .014, -.004, .0098)
->>>>>>> origin/main
     a = np.linspace(0, TAU, 121)
     for r, w, skin in ((10.55, .060, "channel"), (10.505, .026, "inlay"), (10.595, .026, "inlay")):
         H.strip("channel", skin, np.stack([C[0] + r * np.sin(a), C[2] - r * np.cos(a)], 1), w, -.002, .0078)
     path()
-<<<<<<< HEAD
     # the evening over the fence: its blue lies on the outer floor
     for k in range(8):
         a = (k + .5) * TAU / 8
         H.light("evening", "AREA", H.at(a, 10.2, 2.1), 26, (.34, .46, 1), size=(3.4, .7), to=H.at(a, 7.6, 0), spread=120)
-=======
->>>>>>> origin/main
     n = 24
     for k in range(n):
         a = (k + .5) * TAU / n
         p = H.at(a, 10.55, .014)
         o = unit(p - np.array(C))
-<<<<<<< HEAD
         H.light("channel", "AREA", p, 20, (1, .84, .62), size=(2.6, .09), to=p + o * .75 + [0, 3.2, 0], spread=130)
 
 
 def path():
     """One dark way through the pale floor, from the first door in under the great sphere to the globe."""
-=======
-        H.light("channel", "AREA", p, 10, (1, .84, .62), size=(2.6, .09), to=p + o * .75 + [0, 3.2, 0], spread=130)
-
-
-def path():
-    """One way of light on the dark floor, from the first door in under the great sphere to the globe."""
->>>>>>> origin/main
     b = math.radians(155.89)
     d, s = np.array([math.sin(b), -math.cos(b)]), np.array([math.cos(b), math.sin(b)])
     for r0, r1, m in ((1.06, 1.90, 5), (2.62, 10.30, 24)):
@@ -254,7 +232,6 @@ def path():
             H.strip("path", "inlay", line + s * e * .61, .060, .002, .0135)
         for v in (line[0], line[-1]):
             H.strip("path", "inlay", np.array([v - s * .61, v, v + s * .61]), .060, .002, .0135)
-<<<<<<< HEAD
         for e in (-1, 1):
             H.strip("path", "inlay", line + s * e * .50, .012, .002, .0135)
     # hour lines across the way, closer and closer towards the globe
@@ -264,9 +241,6 @@ def path():
         H.strip("path", "inlay", np.array([v - s * (.49 if k % 4 == 0 else .30), v, v + s * (.49 if k % 4 == 0 else .30)]), .030 if k % 4 == 0 else .014, .002, .0135)
         r, k = r - .055 - .034 * (r - 2.62), k + 1
     for r, k in zip(np.arange(1.5, 10.6, .85), np.linspace(560, 380, 11)):
-=======
-    for r, k in zip(np.arange(1.5, 10.6, .85), np.linspace(980, 620, 11)):
->>>>>>> origin/main
         o = H.at(b - H.az, r, 6.6)
         H.light("path", "SPOT", o, k, (1, .91, .76), size=.12, to=o * [1, 0, 1], wide=16, blend=1.0, dark=True)
 
@@ -274,27 +248,16 @@ def path():
 def heart():
     """The globe in the middle has two lamps of its own, inside the great sphere, so that it is the brightest thing in the room."""
     aim = np.array([C[0], 1.46, C[2]])
-<<<<<<< HEAD
     for b, k in ((190, 88), (122, 46), (250, 52)):
-=======
-    for b, k in ((190, 60), (122, 30), (250, 34)):
->>>>>>> origin/main
         t = math.radians(b) - H.az
         o = H.at(t, 1.90, 2.52)
         H.light("work", "SPOT", o, k * float(np.linalg.norm(o - aim)) ** 2, (1, .94, .85), size=.12, to=aim, wide=23, blend=1.0)
     t = math.radians(156) - H.az
     o, aim = H.at(t, 7.4, 6.6), H.at(t, .6, 3.9)
-<<<<<<< HEAD
     H.light("great", "SPOT", o, 62 * float(np.linalg.norm(o - aim)) ** 2, (1, .93, .80), size=.35, to=aim, wide=32, blend=.9)
     t = math.radians(66) - H.az
     o, aim = H.at(t, 7.4, 6.6), H.at(t, .6, 3.9)
     H.light("great", "SPOT", o, 30 * float(np.linalg.norm(o - aim)) ** 2, (1, .93, .80), size=.35, to=aim, wide=32, blend=.9)
-=======
-    H.light("great", "SPOT", o, 13 * float(np.linalg.norm(o - aim)) ** 2, (1, .93, .80), size=.35, to=aim, wide=32, blend=.9)
-    t = math.radians(66) - H.az
-    o, aim = H.at(t, 7.4, 6.6), H.at(t, .6, 3.9)
-    H.light("great", "SPOT", o, 6 * float(np.linalg.norm(o - aim)) ** 2, (1, .93, .80), size=.35, to=aim, wide=32, blend=.9)
->>>>>>> origin/main
 
 
 def day():
@@ -303,13 +266,8 @@ def day():
     H.light("day", "SPOT", H.at(a, 4.2, 12.6), 1100, (1, .95, .86), size=.35, to=H.at(a, 0, 0), wide=46, blend=.8)
     for i in range(4):
         b = TAU * (i + .5) / 4
-<<<<<<< HEAD
         H.light("dome", "AREA", H.at(b, 3.4, 3.6), 92, (1, .92, .78), size=2.2, to=H.at(b, 8.6, 6.2), spread=150)
     for b, k in ((307.5, 22), (217.5, 22)):
-=======
-        H.light("dome", "AREA", H.at(b, 3.4, 3.6), 66, (1, .92, .78), size=2.2, to=H.at(b, 8.6, 6.2), spread=150)
-    for b, k in ((307.5, 15), (217.5, 15)):
->>>>>>> origin/main
         t = math.radians(b) - H.az
         o, aim = H.at(t, 7.6, 1.9), H.at(t, 10.2, 6.0)
         H.light("field", "SPOT", o, k * float(np.linalg.norm(o - aim)) ** 2, (1, .90, .74), size=.10, to=aim, wide=56, blend=1.0)
@@ -490,11 +448,7 @@ def stands():
                 sphere.drum(q, POS[n], r, y)
                 tops[n] = round(y, 4)
                 aim = p + UP * (sphere.SHELF + (.34 if n == 8 else .22) if n in MORE else y + LIFT.get(n, 0) + w["height"] * .45)
-<<<<<<< HEAD
                 for o, k, tint in ((p + d * 1.55 + side * .75 + UP * 2.45, 64, (1, .92, .80)), (p + d * .50 - side * 1.25 + UP * 2.20, 26, (1, .95, .88))):
-=======
-                for o, k, tint in ((p + d * 1.55 + side * .75 + UP * 2.45, 34, (1, .92, .80)), (p + d * .50 - side * 1.25 + UP * 2.20, 14, (1, .95, .88))):
->>>>>>> origin/main
                     H.light("work", "SPOT", o, k * KEY.get(n, 1) * float(np.linalg.norm(o - aim)) ** 2, tint, size=.03, to=aim, wide=24, blend=1.0)
     return tops
 
@@ -540,10 +494,7 @@ def main(export=False):
     tops = stands()
     holders(tops)
     bigs = larger()
-<<<<<<< HEAD
     peacocks()
-=======
->>>>>>> origin/main
     H.toward("globe", (62, 118), 2.75, (C[0], 1.55, C[2]), 12, 8, "bright")
     rail(q, F, O, F.floor_r - .20, "fence", "cast", "worn", 1.30, posts_n=8)
     spots = [{**w, **POSE.get(w["spot"], {})} for w in works(F, tops, {n: math.degrees(math.atan2(-d[0], -d[2])) + 180 for n, d in FACE.items()}, hold=LIFT)]
@@ -558,22 +509,15 @@ def main(export=False):
     blocked += [dict(what="sphere", floor=0, high=2.0, poly=circle(s.c, s.shelf + .20)) for s in SPHERES]
     foot = math.sqrt(sphere.GREAT["R"] ** 2 - sphere.GREAT["high"] ** 2)
     blocked += [dict(what="shoe", floor=0, high=2.0, poly=circle(np.array(C) + foot * e * np.array([math.sin(math.radians(b)), 0, -math.cos(math.radians(b))]), .31, 12)) for b in sphere.GREAT["planes"] for e in (-1, 1)]
-<<<<<<< HEAD
     near = [("wall", .016), ("cap", .012), ("edge2", .05), ("drops", .012), ("ridges", .030), ("dishes", .006), ("sprues", .006), ("highgates", .020), ("hoopcups", .006), ("boss", .007), ("ballring", .003), ("ballcap", .003), ("ball", .0045), ("rod", .003), ("hoop", .0045), ("stays", .005), ("floor", .002), ("lines", .009), ("path", .002), ("dais", .002), ("channel", .004), ("cups", .004), ("rail", .022), ("stands", .003), ("arms", .003), ("holders", .0014), ("great", .002), ("horizon", .002), ("turned-", .002), ("meridian", .0015), ("leaning", .0015), ("polar", .002), ("pole", .002), ("shelf", .003), ("legs", .006), ("foot", .003), ("shoes", .002), ("rivets", .002), ("disc", .0016), ("pointers", .001), ("drums", .001), ("brackets", .003), ("lip", .005), ("outer", .02), ("edge", .01)]
-=======
-    near = [("wall", .010), ("cap", .010), ("edge2", .05), ("drops", .012), ("ridges", .015), ("dishes", .007), ("sprues", .003), ("highgates", .006), ("hoopcups", .006), ("boss", .007), ("ballring", .003), ("ballcap", .003), ("ball", .0045), ("rod", .003), ("hoop", .0045), ("stays", .005), ("floor", .002), ("lines", .009), ("path", .002), ("dais", .002), ("channel", .004), ("cups", .004), ("rail", .016), ("stands", .003), ("arms", .003), ("holders", .0014), ("great", .002), ("horizon", .002), ("turned-", .002), ("meridian", .0015), ("leaning", .0015), ("polar", .002), ("pole", .002), ("shelf", .002), ("legs", .003), ("foot", .003), ("shoes", .002), ("rivets", .002), ("disc", .0016), ("pointers", .001), ("drums", .001), ("brackets", .003), ("lip", .005), ("outer", .02), ("edge", .01)]
->>>>>>> origin/main
     far = [("great", .015), ("horizon", .02), ("meridian", .022), ("leaning", .022), ("shelf", .020), ("legs", .030), ("foot", .012), ("wall", .06), ("cap", .06), ("outer", .03), ("ridges", .05), ("ball", .010), ("hoop", .012), ("rail", .030), ("stands", .010), ("dais", .01), ("lip", .01), ("edge", .03)]
     # from eight metres on one point is about 8 mm; walls, crown and floor stay as they are, so near and middle may stand side by side
     loose = dict(dishes=.008, cups=.008, stands=.008, rail=.009, drops=.010, sprues=.008, highgates=.010, hoopcups=.010, boss=.010, ballring=.008, ballcap=.008, ball=.006, rod=.010, hoop=.008, stays=.010, dais=.008, lip=.008, arms=.008, holders=.003, brackets=.008)
     middle = [(k, loose.get(k, v)) for k, v in near]
     dense = [("floor", 40), ("stands", 40), ("great", 26), ("horizon", 26), ("turned-", 26), ("meridian", 26), ("leaning", 26), ("polar", 24), ("shelf", 30), ("disc", 30), ("dais", 40), ("rail-panel", 18), ("rail", 20), ("lip", 20), ("wall", 21), ("cap", 16), ("ridges", 14), ("drops", 16), ("ball", 16), ("cups", 22), ("hoopcups", 10), ("lines", 12), ("path", 40), ("arms", 24), ("holders", 40), ("brackets", 24), ("dishes", 24), ("outer", 7), ("edge", 10), ("channel", 16)]
-<<<<<<< HEAD
     # drawn and baked at exposure 0: every lamp carries the half stop that the picture was judged with
     for l in H.lights:
         l["power"] *= STOP
-=======
->>>>>>> origin/main
     H.finish(spots, dict(tops=tops, blocked=blocked, captures=[{"file": "cap-1.npy", "at": [float(C[0]) + 1.75, 2.2, float(C[2]) + 3.9]}]), near, far, dense, skip=("path", "turned-", "rivets", "drums", "pointers", "disc", "polar", "pole", "shoes", "cups", "lines", "arms", "holders", "brackets", "dishes", "drops", "sprues", "highgates", "hoopcups", "boss", "channel", "stays", "rod", "ballring", "ballcap"), export=export, middle=middle)
 
 
