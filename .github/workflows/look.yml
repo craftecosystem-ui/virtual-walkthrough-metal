@@ -6,6 +6,11 @@ on:
   push:
     branches: ['site/**']
     paths: ['.github/workflows/look.yml', 'museum/scripts/look/opens.mjs', 'museum/scripts/look/store.mjs']
+  workflow_call: # after every run of "rooms"
+    inputs:
+      run: { type: string, default: '' }
+      rooms: { type: string, default: 'copper,brass,fire' }
+      quality: { type: string, default: medium }
   workflow_dispatch:
     inputs:
       run:
@@ -23,7 +28,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: look-${{ github.ref }}
+  group: look-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:

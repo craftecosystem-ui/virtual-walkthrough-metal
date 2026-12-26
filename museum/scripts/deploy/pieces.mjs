@@ -52,7 +52,7 @@ const copies = (dir, bucket, set, dry) => ['rooms', 'skins', 'pieces'].filter((k
 export function faults(dir, r, works) {
   const all = ['rooms', 'skins', 'pieces'].filter((k) => fs.existsSync(path.join(dir, k))).flatMap((k) => fs.readdirSync(path.join(dir, k), { recursive: true, withFileTypes: true }).filter((e) => !e.isDirectory()).map((e) => path.relative(dir, path.join(e.parentPath, e.name)).replaceAll('\\', '/'))), want = new Set([...r.rooms.map((u) => u.slice(1)), ...r.works.map((n) => `pieces/${n}`)]), out = broken(r.rooms, dir)
   for (const f of all) if (!want.has(f)) out.push(`${f} belongs to no room and no work`); else if (!fs.lstatSync(path.join(dir, f)).isFile()) out.push(`${f} is no file`)
-  for (const n of r.works) { if (!/^[a-z0-9][a-z0-9-]*(\.(far|full|rest))?\.glb$/.test(n)) { out.push(`${n}: no name of a work`); continue } const f = path.join(dir, 'pieces', n); if (!fs.existsSync(f)) out.push(`${n} is not there`); else if (sha(fs.readFileSync(f)) !== works.files[n]) out.push(`${n} is another file than works.json says`) }
+  for (const n of r.works) { if (!/^[a-z0-9][a-z0-9.-]*\.glb$/.test(n)) { out.push(`${n}: no name of a work`); continue } const f = path.join(dir, 'pieces', n); if (!fs.existsSync(f)) out.push(`${n} is not there`); else if (sha(fs.readFileSync(f)) !== works.files[n]) out.push(`${n} is another file than works.json says`) }
   for (const f of all) if (f.endsWith('.glb') && want.has(f)) { const b = fs.readFileSync(path.join(dir, f)); if (b.length < 20 || b.toString('latin1', 0, 4) !== 'glTF' || b.readUInt32LE(8) !== b.length) out.push(`${f}: not a whole GLB`) }
   return out
 }

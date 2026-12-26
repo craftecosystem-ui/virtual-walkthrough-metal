@@ -2,7 +2,7 @@
 
 | Step | Where | What it does |
 |---|---|---|
-| 1. The list | `scripts/deploy/sources.json` | The only place where a new bake or a new archive of works is entered: name and sha256. `body-2.zip` and `thread-2.zip` are refused by name. |
+| 1. The list | `scripts/deploy/sources.json` | The only place where a new bake or a new archive of works is entered: name and sha256. `body-2.zip` and `thread-2.zip` are refused by name, and so is every archive that ends in `-draw`. |
 | 2. Laid together | workflow `rooms` | Compares the list with the releases, packs every room on a machine of its own, gathers the works, prints what a visitor downloads. Needs no secret, sends nothing. |
 | 3. Seen | workflow `look` | Builds the site on a Mac with a store on the same machine, opens it in Chrome and keeps pictures. |
 | 4. Committed | artifact `kept` of step 2 | `index.json` → `public/rooms/`, `works.json` → `scripts/deploy/`, `cases.json` → `src/metal/content/`. |

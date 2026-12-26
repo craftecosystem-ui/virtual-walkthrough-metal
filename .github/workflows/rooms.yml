@@ -14,6 +14,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: rooms-${{ github.ref }}
@@ -118,3 +119,10 @@ jobs:
           path: ${{ runner.temp }}/delivery
           compression-level: 0
           retention-days: 90
+
+  look:
+    needs: lay
+    if: ${{ !cancelled() && needs.lay.result == 'success' }}
+    uses: ./.github/workflows/look.yml
+    with:
+      run: ${{ github.run_id }}

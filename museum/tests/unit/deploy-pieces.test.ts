@@ -16,8 +16,8 @@ const glb = (word: string) => { const b = Buffer.alloc(24); b.write('glTF'); b.w
 /** A small museum: one room with one skin, and one work in two steps. */
 function museum(word = 'one') {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'store-')), put = (f: string, b: Buffer) => { const at = path.join(dir, 'delivery', f); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, b) }
-  const room = glb(word), skin = Buffer.from('skin'), url = `/rooms/copper/room.${sha(room).slice(0, 8)}.glb`, own = `/skins/copper-low.${sha(skin).slice(0, 8)}.skin`, works: Works = { files: { 'a.far.glb': sha(glb('far')), 'a.glb': sha(glb('near')) } }, index = { rooms: { copper: { glb: url, skins: { low: 'low' } } }, skins: { low: { files: { colour: { steps: [[0, own]] } } } } }
-  put(url, room); put(own, skin); put('pieces/a.far.glb', glb('far')); put('pieces/a.glb', glb('near'))
+  const room = glb(word), skin = Buffer.from('skin'), url = `/rooms/copper/room.${sha(room).slice(0, 8)}.glb`, own = `/skins/copper-low.${sha(skin).slice(0, 8)}.skin`, works: Works = { files: { 'a.1987.far.glb': sha(glb('far')), 'a.glb': sha(glb('near')) } }, index = { rooms: { copper: { glb: url, skins: { low: 'low' } } }, skins: { low: { files: { colour: { steps: [[0, own]] } } } } }
+  put(url, room); put(own, skin); put('pieces/a.1987.far.glb', glb('far')); put('pieces/a.glb', glb('near'))
   for (const [f, v] of [['public/rooms/index.json', index], ['scripts/deploy/works.json', works]] as const) { fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.writeFileSync(path.join(dir, f), JSON.stringify(v)) }
   return { dir, delivery: path.join(dir, 'delivery'), index, works, r: release(index, works), away: () => fs.rmSync(dir, { recursive: true, force: true }) }
 }
@@ -25,14 +25,14 @@ const run = (dir: string, env: Record<string, string>, ...a: string[]) => new Pr
 
 test('a release is known by its rooms and its works, and by nothing else', () => {
   const m = museum(), other = museum('two'); try {
-    assert.equal(m.r.count, 4); assert.match(m.r.name, /^[0-9a-f]{12}$/); assert.notEqual(m.r.name, other.r.name); assert.equal(m.r.set, other.r.set); assert.equal(release(m.index, { files: { 'a.glb': m.works.files['a.glb'], 'a.far.glb': m.works.files['a.far.glb'] }, missing: [{ id: 'z' }] }).name, m.r.name)
+    assert.equal(m.r.count, 4); assert.match(m.r.name, /^[0-9a-f]{12}$/); assert.notEqual(m.r.name, other.r.name); assert.equal(m.r.set, other.r.set); assert.equal(release(m.index, { files: { 'a.glb': m.works.files['a.glb'], 'a.1987.far.glb': m.works.files['a.1987.far.glb'] }, missing: [{ id: 'z' }] }).name, m.r.name)
     assert.equal(placeOf('rooms/copper/x.glb', 's'), 'files/rooms/copper/x.glb'); assert.equal(placeOf('pieces/a.glb', 's'), 'works/s/a.glb')
   } finally { m.away(); other.away() }
 })
 test('only the files of the release are sent, and each only as it was packed', () => {
   const m = museum(); try {
-    assert.deepEqual(faults(m.delivery, m.r, m.works), []); fs.writeFileSync(path.join(m.delivery, 'skins/more.skin'), 'x'); fs.writeFileSync(path.join(m.delivery, 'pieces/a.glb'), glb('other')); fs.rmSync(path.join(m.delivery, 'pieces/a.far.glb')); const said = faults(m.delivery, m.r, m.works).join('\n')
-    assert.match(said, /more\.skin belongs to no room/); assert.match(said, /a\.glb is another file/); assert.match(said, /a\.far\.glb is not there/)
+    assert.deepEqual(faults(m.delivery, m.r, m.works), []); fs.writeFileSync(path.join(m.delivery, 'skins/more.skin'), 'x'); fs.writeFileSync(path.join(m.delivery, 'pieces/a.glb'), glb('other')); fs.rmSync(path.join(m.delivery, 'pieces/a.1987.far.glb')); const said = faults(m.delivery, m.r, m.works).join('\n')
+    assert.match(said, /more\.skin belongs to no room/); assert.match(said, /a\.glb is another file/); assert.match(said, /a\.1987\.far\.glb is not there/)
   } finally { m.away() }
 })
 test('no command but a copy of new files into metal/ gets through', () => {
@@ -79,6 +79,6 @@ test('names with a hash lead to the store, the index of the rooms does not', asy
     process.chdir(dir); const { default: c } = (await import('../../next.config')) as unknown as { default: { redirects(): Promise<{ source: string; destination: string }[]> } }, all = await c.redirects(); process.chdir(was)
     const { pathToRegexp, compile } = createRequire(import.meta.url)('next/dist/compiled/path-to-regexp') as { pathToRegexp: (s: string, k: { name: string }[]) => RegExp; compile: (s: string) => (v: object) => string }
     const to = (u: string) => { for (const { source, destination } of all) { const keys: { name: string }[] = [], hit = pathToRegexp(source, keys).exec(u); if (hit) return compile(destination.replace('https://s', ''))(Object.fromEntries(keys.map((k, i) => [k.name, k.name === 'path' ? hit[i + 1].split('/') : hit[i + 1]]))) } return null }
-    assert.equal(to('/rooms/copper/light-north.0123abcd.part'), '/metal/files/rooms/copper/light-north.0123abcd.part'); assert.equal(to('/skins/copper-low-rm-step0.0123abcd.skin'), '/metal/files/skins/copper-low-rm-step0.0123abcd.skin'); assert.equal(to('/pieces/a.far.glb'), '/metal/works/0/a.far.glb'); assert.equal(to('/rooms/index.json'), null); assert.equal(to('/rooms/copper/x.glb'), null)
+    assert.equal(to('/rooms/copper/light-north.0123abcd.part'), '/metal/files/rooms/copper/light-north.0123abcd.part'); assert.equal(to('/skins/copper-low-rm-step0.0123abcd.skin'), '/metal/files/skins/copper-low-rm-step0.0123abcd.skin'); assert.equal(to('/pieces/a.1987.far.glb'), '/metal/works/0/a.1987.far.glb'); assert.equal(to('/rooms/index.json'), null); assert.equal(to('/rooms/copper/x.glb'), null)
   } finally { process.chdir(was); fs.rmSync(dir, { recursive: true, force: true }) }
 })

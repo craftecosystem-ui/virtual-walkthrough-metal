@@ -28,6 +28,7 @@ export function faults(l) {
   for (const [id, r] of Object.entries(l.rooms)) if (!/^[a-z]+$/.test(id) || !/^[0-9a-f]{7}$/.test(r.bake)) out.push(`${id}: "${r.bake}" is no bake`)
   for (const a of archives(l)) {
     if (Object.hasOwn(l.refused, a.zip)) out.push(`${a.zip} is REFUSED: ${l.refused[a.zip]}`)
+    if (/-draw\.zip$/.test(a.zip)) out.push(`${a.zip} is REFUSED: an archive for drawing never goes into the museum`)
     if (!/^[a-z0-9-]+\.zip$/.test(a.zip) || !/^metal-(baked|works-\d+)$/.test(a.from)) out.push(`${a.from}/${a.zip} is not a name of an archive`)
     if (!DIGEST.test(a.sha256)) out.push(`${a.zip} has no digest`)
     if (seen.has(a.zip)) out.push(`${a.zip} is in the list twice`); seen.add(a.zip)
@@ -40,7 +41,7 @@ export function compared(l, there) {
   const wrong = faults(l), notes = [], own = new Set(archives(l).map((a) => a.zip))
   for (const a of archives(l)) { const g = there[a.from]?.find((x) => x.name === a.zip); if (!g) wrong.push(`${a.from}/${a.zip} is not in the release`); else if (g.digest !== `sha256:${a.sha256}`) wrong.push(`${a.from}/${a.zip} is another file than the one entered: ${g.digest}`) }
   for (const [tag, files] of Object.entries(there)) for (const g of files) {
-    if (!g.name.endsWith('.zip') || own.has(g.name) || Object.hasOwn(l.refused, g.name)) continue
+    if (!g.name.endsWith('.zip') || own.has(g.name) || /-draw\.zip$/.test(g.name) || Object.hasOwn(l.refused, g.name)) continue
     if (tag !== BAKED) { notes.push(`${tag}/${g.name} (${g.updated_at}) is not entered`); continue }
     const m = /^([a-z]+)-([0-9a-f]{7})\.zip$/.exec(g.name); if (!m) continue
     const mine = l.rooms[m[1]], was = mine && files.find((x) => x.name === `${m[1]}-${mine.bake}.zip`); if (!mine || !was || g.updated_at > was.updated_at) notes.push(`${m[1]}: bake ${m[2]} (${g.updated_at}) is ${mine ? 'newer than the one entered' : 'not entered'}`)

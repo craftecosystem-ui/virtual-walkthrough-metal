@@ -16,6 +16,7 @@ test('the list that is committed is sound, and holds none of the two archives th
 })
 test('an archive that was withdrawn is refused by its name', () => {
   const v = l(); v.works.push({ from: 'metal-works-2', zip: 'body-2.zip', sha256: D }); assert.match(faults(v).join(), /body-2\.zip is REFUSED: withdrawn/)
+  const d = l(); d.works.push({ from: 'metal-works-2', zip: 'thread-3-draw.zip', sha256: D }); assert.match(faults(d).join(), /thread-3-draw\.zip is REFUSED: an archive for drawing/); assert.equal(compared(l(), { ...there(), 'metal-works-2': [{ name: 'silver-4a-draw.zip', digest: '', updated_at: '2026-01-09' }] }).notes.length, 0)
 })
 test('another file under the same name, or none, is wrong; a newer bake is only named', () => {
   assert.deepEqual(compared(l(), there()), { wrong: [], notes: [] })
