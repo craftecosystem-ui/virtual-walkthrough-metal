@@ -1,149 +1,75 @@
 {
  "room": "sky",
  "web": true,
- "samples": 36,
- "seconds": 240,
+ "samples": 64,
+ "seconds": 300,
  "exposure": 0.0,
  "sunPower": 0,
- "sky": 0.6,
+ "sky": 0,
+ "flame": 0,
  "look": "AgX - Medium High Contrast",
  "vignette": 0.1,
- "bake": {
-  "samples": 16,
-  "size": 2048
- },
- "captures": [
-  {
-   "file": "cap-1.npy",
-   "at": [
-    13.08,
-    48.6,
-    -10.22
-   ],
-   "samples": 12,
-   "wide": 2048
-  },
-  {
-   "file": "cap-2.npy",
-   "at": [
-    15.36,
-    48.6,
-    8.17
-   ],
-   "samples": 12,
-   "wide": 2048
-  },
-  {
-   "file": "cap-3.npy",
-   "at": [
-    -13.08,
-    48.6,
-    -10.22
-   ],
-   "samples": 12,
-   "wide": 2048
-  },
-  {
-   "file": "cap-4.npy",
-   "at": [
-    -15.36,
-    48.6,
-    8.17
-   ],
-   "samples": 12,
-   "wide": 2048
-  },
-  {
-   "file": "cap-5.npy",
-   "at": [
-    0.0,
-    48.8,
-    -17.4
-   ],
-   "samples": 12,
-   "wide": 2048
-  },
-  {
-   "file": "cap-6.npy",
-   "at": [
-    0.0,
-    48.8,
-    17.4
-   ],
-   "samples": 12,
-   "wide": 2048
-  }
- ],
+ "without": [],
  "shots": [
   {
-   "name": "sky-orion",
-   "eye": [
-    17.077,
-    48.02,
-    4.258
+   "name": "front",
+   "from": [
+    83.53,
+    16.4
    ],
-   "at": [
-    12.795,
-    54.4,
-    5.431
-   ],
-   "fov": 74
+   "high": 48.02,
+   "az": 83.53,
+   "pitch": 3,
+   "fov": 68,
+   "size": [
+    1600,
+    900
+   ]
   },
   {
-   "name": "sky-scorpius",
-   "eye": [
-    -13.079,
-    48.02,
-    -11.777
+   "name": "near",
+   "from": [
+    80.33,
+    21.9
    ],
-   "at": [
-    -12.332,
-    54.3,
-    -6.836
-   ],
-   "fov": 74
+   "high": 48.02,
+   "az": 82.53,
+   "pitch": 2,
+   "fov": 60,
+   "size": [
+    1600,
+    900
+   ]
   },
   {
-   "name": "sky-door",
-   "eye": [
-    4.009,
-    48.02,
-    -14.454
+   "name": "along",
+   "from": [
+    75.33,
+    21.6
    ],
-   "at": [
-    12.188,
-    49.4,
-    -10.974
-   ],
-   "fov": 80
+   "high": 48.02,
+   "az": 131.53,
+   "pitch": 5,
+   "fov": 72,
+   "size": [
+    1600,
+    900
+   ]
   },
   {
-   "name": "sky-sphere",
-   "eye": [
-    15.819,
-    48.02,
-    -7.715
+   "name": "stone",
+   "from": [
+    85.53,
+    22.75
    ],
-   "at": [
-    15.191,
-    50.1,
-    0.53
-   ],
-   "fov": 80
-  },
-  {
-   "name": "sky-sun",
-   "eye": [
-    0.879,
-    48.02,
-    12.569
-   ],
-   "at": [
-    -0.712,
-    48.1,
-    20.388
-   ],
-   "fov": 84
+   "high": 48.1,
+   "az": 87.53,
+   "pitch": -3,
+   "fov": 62,
+   "size": [
+    1600,
+    900
+   ]
   }
  ]
 }
