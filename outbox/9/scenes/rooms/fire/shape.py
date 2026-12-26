@@ -14,7 +14,92 @@ turned_ = turned
 LEVEL = ("castiron", "handiron", "castplate", "blackiron", "ironpipe", "copper", "silver", "steel", "worn", "rolled")
 
 
-def ease(q, but=("flames", "licks", "melt"), most=1.85, small=("bellows", "machinefit", "drum", "lathe")):
+def bands(ring, most=2.3):
+    """Rings of these lengths, parted so that within a part the longest is at most `most` times the shortest: places of the borders."""
+    cut, lo, hi = [0], ring[0], ring[0]
+    for i in range(1, len(ring)):
+        a, b = min(lo, ring[i]), max(hi, ring[i])
+        if b > most * max(a, 1e-9) and i - cut[-1] >= 1 and i < len(ring) - 1 and cut[-1] != i - 1:
+            cut.append(i - 1)
+            a, b = min(ring[i - 1], ring[i]), max(ring[i - 1], ring[i])
+        lo, hi = a, b
+    return cut + [len(ring) - 1]
+
+
+def pulled(P, T, I, most=2.0):
+    """Which share of a piece's surface carries its picture pulled long or out of scale, as the room check counts it."""
+    V, U = P[I].astype(float), T[I].astype(float)
+    a, b = V[:, 1] - V[:, 0], V[:, 2] - V[:, 0]
+    c, d = U[:, 1] - U[:, 0], U[:, 2] - U[:, 0]
+    s = np.linalg.norm(np.cross(a, b), axis=1)
+    k = c[:, 0] * d[:, 1] - d[:, 0] * c[:, 1]
+    ok = np.abs(k) > 1e-12
+    k = np.where(ok, k, 1)[:, None]
+    x, y = (a * d[:, 1:] - b * c[:, 1:]) / k, (b * c[:, :1] - a * d[:, :1]) / k
+    g, h = (x * x).sum(1) + (y * y).sum(1), (x * x).sum(1) - (y * y).sum(1)
+    r = np.sqrt(h * h + 4 * (x * y).sum(1) ** 2)
+    hi, lo = np.sqrt((g + r) / 2), np.sqrt(np.maximum((g - r) / 2, 1e-12))
+    m = np.sqrt(hi * lo)
+    bad = ~ok | (hi / lo > most) | (m > 1.55) | (m < .64)
+    return float((s * bad).sum() / max(s.sum(), 1e-12))
+
+
+def true(q, but=("flames", "licks", "melt", "molten", "tapmelt", "pour", "pouredge", "claywarm", "clayrim", "filed", "seatcut", "hotbell0", "hotbell1", "hotbell2", "hotbell3", "hotbell4", "hotbell5", "bellring"), only=None):
+    """Grids that swell and taper (stems, cups, bells, hoops) get their picture in true metres: parted into bands of like width, each laid flat. Shape, normals and the way the picture runs stay; the pieces remain grids, so that they can be made lighter for the distance."""
+    told = 0
+    for key, ps in q.p.items():
+        if key[1].split("@")[0] in but:
+            continue
+        out, ms = [], []
+        for (P, N, T, I), m in zip(ps, q.m[key]):
+            if m["grid"] is None or m["only"] == "fine" or m["L"] is not None or len(I) < 6 or pulled(P, T, I) < .04:
+                out.append((P, N, T, I))
+                ms.append(m)
+                continue
+            r, c = m["grid"]
+            best = None
+            for turn in (False, True):
+                g = lambda v: v.reshape(r, c, -1).transpose(1, 0, 2) if turn else v.reshape(r, c, -1)
+                p, n, t = g(P).astype(float), g(N), g(T)
+                step = np.linalg.norm(np.diff(p, axis=1), axis=2)
+                ring = step.sum(1)
+                way = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=2).mean(1))]
+                part = np.concatenate([np.zeros((1, 1)), np.cumsum(step.sum(0) / max(step.sum(), 1e-9))[None]], 1)[0]
+                side = 0 if np.abs(np.diff(t[..., 0], axis=1)).sum() >= np.abs(np.diff(t[..., 1], axis=1)).sum() else 1
+                new, cut = [], bands(ring)
+                for a, b in zip(cut[:-1], cut[1:]):
+                    q_, w = ring[a:b + 1], way[a:b + 1]
+                    big = q_[q_ > .25 * q_.max()]
+                    mid = math.sqrt(big.min() * big.max())
+                    k = np.clip(np.sqrt(mid / np.maximum(q_, 1e-9)), .7, 1.5)
+                    v = way[a] + np.r_[0, np.cumsum(np.diff(w) * (k[1:] + k[:-1]) / 2)]
+                    t2 = np.zeros((b - a + 1, p.shape[1], 2))
+                    t2[..., side], t2[..., 1 - side] = part[None] * mid, v[:, None]
+                    t2 += t[a, 0]
+                    f = faces(b - a + 1, p.shape[1])
+                    e = p[a:b + 1].reshape(-1, 3)
+                    z = np.cross(e[f[:, 1]] - e[f[:, 0]], e[f[:, 2]] - e[f[:, 0]])
+                    nn = n[a:b + 1].reshape(-1, 3)
+                    keep = np.linalg.norm(z, axis=1) > 1e-10
+                    f, z = f[keep], z[keep]
+                    f = np.where((np.einsum("ij,ij->i", z, nn[f].mean(1)) < 0)[:, None], f[:, ::-1], f)
+                    if len(f):
+                        new.append(((e.astype(np.float32), nn, t2.reshape(-1, 2).astype(np.float32), f), dict(m, grid=(b - a + 1, p.shape[1]))))
+                s = sum(pulled(*x[0][::2], x[0][3]) * len(x[0][3]) for x in new) / max(1, sum(len(x[0][3]) for x in new))
+                if best is None or s < best[0]:
+                    best = (s, new)
+            if best[0] < pulled(P, T, I):
+                told += 1
+                out += [x[0] for x in best[1]]
+                ms += [x[1] for x in best[1]]
+            else:
+                out.append((P, N, T, I))
+                ms.append(m)
+        q.p[key], q.m[key] = out, ms
+    print("laid true", told, "pieces")
+
+
+def ease(q, but=("flames", "licks", "melt"), most=1.85, small=("bellows", "machinefit", "drum", "lathe", "benchlamp")):
     """No face carries its picture pulled long or out of scale: the pull of such a face is drawn in, its direction and its middle stay. Only for pieces that are no grids and for the `small` ones, which then stay whole in every step; their place in the picture of the light stays as it was."""
     told = 0
     for key, ps in q.p.items():
@@ -175,16 +260,16 @@ def disc(q, name, skin, c, n, r, k=16, inner=0.0, L=None):
     grid(q, name, skin, P, np.broadcast_to(n, P.shape), T)
 
 
-def spun(q, name, skin, prof, at, axis, n=16):
+def spun(q, name, skin, prof, at, axis, n=16, **k):
     """A turned part about any axis: profile of (radius, way along the axis)."""
     s = Parts()
-    turned(s, name, skin, prof, n=n)
+    turned(s, name, skin, prof, n=n, **k)
     w = unit(np.asarray(axis, float))
     u = unit(np.cross(w, [0, 0, 1] if abs(w[2]) < .9 else [1, 0, 0]))
     R = np.stack([u, w, np.cross(u, w)], 1).astype(np.float32)
-    for k, ps in s.p.items():
-        q.p.setdefault(k, []).extend((P @ R.T + np.asarray(at, np.float32), N @ R.T, T, I) for P, N, T, I in ps)
-        q.m.setdefault(k, []).extend(s.m[k])
+    for w_, ps in s.p.items():
+        q.p.setdefault(w_, []).extend((P @ R.T + np.asarray(at, np.float32), N @ R.T, T, I) for P, N, T, I in ps)
+        q.m.setdefault(w_, []).extend(s.m[w_])
 
 
 def hoop(q, name, skin, c, R, r, n=24, m=6, axis=(0, 1, 0), a=(0, 360), flat=1.0):
@@ -201,8 +286,8 @@ ICO = unit(np.array([(-1, GOLD, 0), (1, GOLD, 0), (-1, -GOLD, 0), (1, -GOLD, 0),
 ICO_I = np.array([(0, 11, 5), (0, 5, 1), (0, 1, 7), (0, 7, 10), (0, 10, 11), (1, 5, 9), (5, 11, 4), (11, 10, 2), (10, 7, 6), (7, 1, 8), (3, 9, 4), (3, 4, 2), (3, 2, 6), (3, 6, 8), (3, 8, 9), (4, 9, 5), (2, 4, 11), (6, 2, 10), (8, 6, 7), (9, 8, 1)])
 
 
-def ball2():
-    P, I, key = [*ICO], [], {}
+def ball2(P0=ICO, I0=ICO_I):
+    P, I, key = [*P0], [], {}
 
     def mid(a, b):
         k = (min(a, b), max(a, b))
@@ -210,13 +295,14 @@ def ball2():
             key[k] = len(P)
             P.append(unit(P[a] + P[b]))
         return key[k]
-    for a, b, c in ICO_I:
+    for a, b, c in I0:
         d, e, f = mid(a, b), mid(b, c), mid(c, a)
         I += [(a, d, f), (d, b, e), (f, e, c), (d, e, f)]
     return np.array(P), np.array(I)
 
 
 FINE, FINE_I = ball2()
+FINEST, FINEST_I = ball2(FINE, FINE_I)
 
 
 class Heap:
@@ -234,7 +320,19 @@ class Heap:
         P = P * np.asarray(size, float) + np.asarray(c, float)
         self.mesh(P, I, sharp)
 
-    def stick(self, c, d, r, long, n=6, bent=.12):
+    def stone(self, c, size, seed, fine=2):
+        """A broken lump of slag: one side run smooth, the others broken off along uneven faces."""
+        from field import lumps
+        rng = self.rng
+        P, I = ((ICO, ICO_I), (FINE, FINE_I), (FINEST, FINEST_I))[fine]
+        n = unit(rng.standard_normal((9, 3)))
+        far = rng.uniform(.62, .95, 9)
+        k = 1 / np.maximum((np.maximum(P @ n.T, 1e-6) / far).max(1), 1)  # what stands out over a broken face is gone
+        P = P * k[:, None] * (1 + .055 * lumps(P + seed, seed, ((.9, 1.0), (.42, .8), (.22, .5))))[:, None]
+        P = P @ np.linalg.qr(rng.standard_normal((3, 3)))[0].T * np.asarray(size, float) + np.asarray(c, float)
+        self.mesh(P, I, .22)
+
+    def stick(self, c, d, r, long, n=5, bent=.12):
         """A split stick of charcoal."""
         rng = self.rng
         d = unit(np.asarray(d, float))
@@ -311,6 +409,32 @@ class Bars:
             t += h
         self.n += 1
 
-    def give(self, q, name, skin):
+    def give(self, q, name, skin, far=None):
         P = np.array(self.P)
-        q.add(name, skin, P, np.array(self.N), np.array(self.T), np.arange(len(P)).reshape(-1, 3), L=np.array(self.L))
+        q.add(name, skin, P, np.array(self.N), np.array(self.T), np.arange(len(P)).reshape(-1, 3), L=np.array(self.L), chart=name)
+        if far:  # and one flat strip with the bars painted on it, for where a bar is thinner than a point of the screen: a picture averages itself, thin shapes flicker
+            self.strip(q, *far, name, 4, "middle")
+            self.strip(q, *far, name, 16, "far")
+
+    def strip(self, q, name, skin, chart, every, only):
+        top = np.array(self.P).reshape(-1, 18, 3)[:, 6:12]  # the six corners of each bar's upper face: a, b, b', a, b', a'
+        a, b = (top[:, 0] + top[:, 5]) / 2, (top[:, 1] + top[:, 2]) / 2
+        at = np.array(self.L).reshape(-1, 18, 2)[:, 6:12].mean(1)
+        P, T, L = [], [], []
+        i = 0
+        while i < len(a) - 1:
+            way = (a[i + 1] + b[i + 1] - a[i] - b[i]) / 2
+            step = np.linalg.norm(way)
+            k = i
+            while step < .13 and k + 1 < len(a) and k - i < every and np.linalg.norm((a[k + 1] + b[k + 1] - a[k] - b[k]) / 2) < .13:
+                k += 1
+            if k == i:
+                i += 1
+                continue
+            v = np.linalg.norm(b[i] - a[i])
+            P += [a[i], b[i], b[k], a[i], b[k], a[k]]
+            T += [(0, 0), (0, v), (k - i, v), (0, 0), (k - i, v), (k - i, 0)]
+            L += [at[i], at[i], at[k], at[i], at[k], at[k]]
+            i = k
+        P, T = np.array(P), np.array(T, float) * [.1, 1]
+        q.add(name, skin, P, np.broadcast_to([0., 1, 0], P.shape), T, np.arange(len(P)).reshape(-1, 3), L=np.array(L), chart=chart, only=only)

@@ -28,4 +28,4 @@ From `sources.json` in the archives `brass-3.zip` and `brass-6.zip` of the relea
 
 ## Enlargements
 
-They are not counted as works, and their labels must say how many times they are enlarged: the ring 5 times, the nested weights 3 times (the same files, scaled), and one flower of the printing block 5 times (`6e008199-flower`, cut out of the scan of the block; same credit as the block).
+They are not counted as works, and their labels must say how many times they are enlarged: the ring 5 times, the pair of bells and the nested weights 3 times (the same files, scaled). Only true scans are shown enlarged.
