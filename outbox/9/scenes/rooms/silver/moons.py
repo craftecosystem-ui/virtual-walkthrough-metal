@@ -3,7 +3,7 @@ import math
 
 import numpy as np
 
-from base import BIG, C, FOUNTAIN, FULL, GROUPS, H, HALF, MOON, NEW, OLD, UP, frame, pos, q
+from base import BIG, C, FULL, GROUPS, H, HALF, MOON, NEW, OLD, UP, frame, pos, q
 from form import WORKS
 from parts import TAU, ball, curve, faces, soft, spun, top, tube, turned, unit, way
 from skins import LACE, edge_of
@@ -14,7 +14,7 @@ COOL, MOONLIGHT = (.90, .95, 1.0), (.74, .86, 1.0)
 LAMP = {2: 4.5, 3: 4, 4: 4, 5: 4, 6: 4.5, 7: 4.5, 8: 4.5, 9: 4, 10: 4, 11: 4}
 # plate and dish lean back in their files: width, height and depth as they stand, from the release's sources.json
 LEANS = {2: (.3199, .2907, .1477), 6: (.2060, .1967, .0856)}
-SIDE = {NEW: 1.7, HALF: 1.7, OLD: 1.7}
+SIDE = {NEW: 1.9, HALF: 1.9, OLD: 1.9}
 
 
 def outline(m, n=20):
@@ -78,6 +78,9 @@ def foot(m):
     p = at(0, float((o - k["R"] * v - at(0, 0, 0)) @ out), 0)
     turned(q, "foot", "block", soft([(.62, 0), (.62, low + .09), (.60, low + .11)], .010), p, 56)
     top(q, "foot", "block", .60, low + .11, p, n=56)
+    a = np.linspace(0, TAU, 65)
+    for y, r in ((low + .055, .622), (.030, .624)):       # two wires of silver round the block
+        tube(q, "foot", "rim", p + np.stack([r * np.sin(a), 0 * a + y, r * np.cos(a)], 1), .009, 6, up=UP, closed=True)
     b = o - (k["D"] + THICK) * n
     w = float((b - at(0, 0, 0)) @ out)
     L = curve([(w + .62, .0), (w + .60, .7), (w + .42, b[1] - .28), (w + .03, b[1] - .02)], 6)
@@ -206,21 +209,20 @@ def works_of(m):
 
 def shine():
     """Moonlight: a lamp for each bright part, one for the full moon, and what the full moon sends down to the fountain."""
-    for m, x, power in ((NEW, 1.35, 150), (HALF, .85, 190), (OLD, -1.20, 130)):
+    for m, x, power in ((NEW, 1.35, 110), (HALF, .85, 130), (OLD, -1.20, 95)):
         at, out, side = frame(m)
         aim = on(m, np.array(x * .95), np.array(.12))
         H.light("moon", "SPOT", at(x * .4, -3.0, 4.9), power, MOONLIGHT, size=.35, to=aim, wide=38 if m == HALF else 32, blend=1.0)
+        # hollow silver shows what stands before it: a pale sheet of light, where the bright part mirrors it to the door and to one who stands near
+        H.light("sheen", "AREA", at(.1, -4.2, 3.15), 14, MOONLIGHT, size=(7.0, .95), to=at(.1, 0, 2.2), spread=180, seen=True)
     o, n, v, side = axes(FULL)
     for e in (-1, 1):
-        H.light("moon", "SPOT", o + n * 2.6 - UP * 1.2 + side * e * 1.5, 120, MOONLIGHT, size=.35, to=o, wide=46, blend=1.0)
-    k, p, y = FOUNTAIN
-    H.light("full", "SPOT", o + n * .35 - UP * .4, 85, COOL, size=.30, to=p + UP * (y + .55), wide=34, blend=.8)
-    H.light("full", "SPOT", o + n * .60 - UP * .5 - side * .5, 340, COOL, size=.12, to=np.array([C[0], 1.15, C[2]]), wide=14, blend=.8)
+        H.light("moon", "SPOT", o + n * 2.6 - UP * 1.2 + side * e * 1.5, 85, MOONLIGHT, size=.35, to=o, wide=46, blend=1.0)
+    H.light("sheen", "AREA", frame(FULL)[0](.6, -4.2, 3.2), 22, MOONLIGHT, size=(9.0, 1.6), to=o, spread=180, seen=True)
+    H.light("full", "SPOT", o + n * .60 - UP * .5 - side * .5, 620, COOL, size=.12, to=np.array([C[0], 1.15, C[2]]), wide=14, blend=.8)
     w = WORKS["silver"][1]["height"]
-    for a, r in ((-2.6, -2.0), (-3.0, 1.3)):              # and one from low at the side of each door
-        s = pos(a, r, 3.6)
-        H.light("work", "SPOT", s, 130, COOL, size=.05, to=np.array([C[0], 1.0 + w / 2, C[2]]), wide=11, blend=.8)
-        H.light("side", "SPOT", s + UP * .1, 45, COOL, size=.05, to=p + UP * (y + .55), wide=22, blend=.8)
+    for a, r, power in ((-1.5, -2.9, 420), (-3.0, 1.3, 420), (2.6, -2.2, 260)):   # gilt silver shows its lamps: one from the side of each door, one across
+        H.light("work", "SPOT", pos(a, r, 3.3), power, COOL, size=.16, to=np.array([C[0], 1.0 + w / 2, C[2]]), wide=12, blend=.8)
 
 
 def all_of():
@@ -229,7 +231,7 @@ def all_of():
         disc(m)
     hang()
     lace()
-    for m, e in ((NEW, -1), (HALF, -1), (OLD, 1)):
+    for m, e in ((NEW, 1), (HALF, 1), (OLD, -1)):         # the second lamp stands at the bright side: the shadows fall into the dark
         foot(m)
         beside(m, e)
         a, b = works_of(m)

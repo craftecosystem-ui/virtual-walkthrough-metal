@@ -13,7 +13,7 @@ from parts import TAU
 
 SILVER = V(.900, .915, .930)
 # what a growing film of silver sulphide does to the colour: clean, yellow, red-brown, on the way to blue, blue, black
-FILM = np.array([(1, 1, 1), (.88, .76, .50), (.42, .23, .17), (.215, .135, .20), (.070, .095, .165), (.020, .023, .032)], np.float32)
+FILM = np.array([(1, 1, 1), (.88, .76, .50), (.42, .23, .17), (.215, .135, .20), (.095, .125, .215), (.040, .050, .078)], np.float32)
 FILM_AT = (0, .16, .36, .50, .68, 1.0)
 LACE = .48, .15                                           # one repeat of the lace: length, width
 # where the hand stopped: the inner side of the bright part, as a share of the half disc; slant in radians; bright side +1 right, -1 left
@@ -84,23 +84,23 @@ def moon(t, m, n, seed):
         j = slice(i, i + 256)
         X, Y = np.meshgrid(x, x[j])
         r, a = np.hypot(X, Y), np.arctan2(X, Y) % TAU
-        sa, sb, line = blows(a, np.maximum(r, 1e-3), .082, seed)
+        sa, sb, line = blows(a, np.maximum(r, 1e-3), .118 if m == FULL else .096, seed)
         if m == FULL:                                     # polished all over, long ago: a breath of film lies in clouds
-            film_ = .10 * smooth(.45, .85, big[j]) + .10 * smooth(.55, .9, mid[j]) + .30 * smooth(half - .10, half, r)
-            glow = .50 + .24 * smooth(1.6, -1.2, X * .5 - Y)
+            film_ = .05 * smooth(.45, .85, big[j]) + .04 * smooth(.55, .9, mid[j]) + .30 * smooth(half - .10, half, r)
+            glow = .70 + .24 * smooth(1.6, -1.2, X * .5 - Y)
         else:
             k, slant, side = PHASE[m]
             e = side * (X - edge_of(m, Y / 1.0 * flat_, R) / flat_)          # above nought: polished
             e = e + strokes(Y + .35 * side * X + .02 * mid[j], seed + 5) + .10 * (big[j] - .5) + .05 * (mid[j] - .5)
-            film_ = smooth(.14, -.70, e) + .16 * (big[j] - .5) * smooth(.05, -.25, e) + .06 * smooth(.6, .9, mid[j]) * (e > 0)
-            glow = .40 + .34 * smooth(-.05, .75, e)         # moonlight: fades towards the border
+            film_ = .92 * smooth(.16, -1.05, e) + .34 * (big[j] - .5) * smooth(.05, -.40, e) + .06 * smooth(.6, .9, mid[j]) * (e > 0)
+            glow = .70 + .24 * smooth(-.05, .75, e)         # moonlight: fades towards the border
         film_ = np.clip(film_ + .10 * line * smooth(.05, .5, film_), 0, 1)  # the cloth does not reach the seams between the blows
         clean = 1 - smooth(.05, .55, film_)
         c[j] = SILVER * film(film_) * (glow * (.94 + .12 * fine[j]) * (1 - .10 * line))[..., None]
-        rough[j] = .29 + .05 * mid[j] + .14 * (1 - clean) + .03 * fine[j]
-        metal[j] = .80 + .10 * (1 - clean) - .25 * smooth(.7, 1, film_)
+        rough[j] = .25 + .05 * mid[j] + .14 * (1 - clean) + .03 * fine[j]
+        metal[j] = .97 - .32 * smooth(.7, 1, film_)
         ca, sn = np.cos(a), np.sin(a)
-        sl[j] = np.stack([sa * ca + sb * sn, sb * ca - sa * sn], -1) * (.75 + .25 * clean)[..., None]
+        sl[j] = np.stack([sa * ca + sb * sn, sb * ca - sa * sn], -1) * (.70 if m == FULL else .85)
     save(ME, m, c, rough, metal, sl, (2 * half, 2 * half), t)
 
 
@@ -182,12 +182,13 @@ def rest(t):
     """Water at night, blackened wood, dark arms."""
     A = Area(2048, 2048, 3.6 / 2048)
     a, b = A.stain(3.6, 0, (.2, .1)), A.stain(1.2, 0, (.1, .8))
-    save(ME, "water", mix(V(.0075, .0085, .0115), V(.016, .018, .024), a[..., 1] * .7), .115 + .05 * smooth(.35, .9, a[..., 0]) + .02 * b[..., 0], 0, slope(.0007 * gaussian_filter(a[..., 1], 16, mode="wrap"), A.px, True), (3.6, 3.6), t, f0=.035, **detail("water"))
+    save(ME, "water", mix(V(.0075, .0085, .0115), V(.016, .018, .024), a[..., 1] * .7), .235 + .05 * smooth(.35, .9, a[..., 0]) + .02 * b[..., 0], 0, slope(.0007 * gaussian_filter(a[..., 1], 16, mode="wrap"), A.px, True), (3.6, 3.6), t, f0=.022, **detail("water"))
     A = Area(1024, 1024, 1 / 1024)
     a = A.stain(1.0, 0, (.2, .3))
     m = smooth(.45, .95, a[..., 1])
     save(ME, "rim", mix(SILVER * .72, SILVER * V(.40, .36, .36), m), .27 + .12 * m, 1, A.slope("rub", .5, .7) + A.slope("beat", 1.0, .35), (1, 1), t)
     save(ME, "arm", mix(V(.115, .120, .135), V(.050, .050, .060), m), .34 + .10 * m, 1, A.slope("rub", .5, .6), (1, 1), t)
-    save(ME, "block", mix(V(.014, .0135, .014), V(.032, .029, .028), a[..., 0]), .50 + .12 * a[..., 1], 0, A.slope("rub", .5, .8), (1, 1), t)
+    save(ME, "glade", mix(V(.40, .45, .53), V(.58, .63, .70), a[..., 0]), .46 + .10 * a[..., 1], 0, A.slope("rub", .4, .6), (1, 1), t)
+    save(ME, "block", mix(V(.026, .025, .027), V(.052, .047, .046), a[..., 0]), .50 + .12 * a[..., 1], 0, A.slope("rub", .5, .8), (1, 1), t)
     flat(ME, "iron", (.055, .058, .066), t, rough=.42, metal=1)
     flat(ME, "felt", (.012, .013, .017), t, rough=.85)

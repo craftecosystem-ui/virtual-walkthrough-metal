@@ -22,20 +22,19 @@ def pos(x, z, y=0.0):
 # NEW hangs near the door at the side, HALF stands behind it, OLD deep in the room, FULL over the fountain
 NEW, HALF, OLD, FULL = "new", "half", "old", "full"
 MOON = {
-    NEW: dict(at=(4.5, -4.0), R=1.75, D=.30, y=2.06, up=5, back=122),
-    HALF: dict(at=(5.7, 3.4), R=1.62, D=.27, y=1.95, up=5, back=121),
+    NEW: dict(at=(4.35, -3.7), R=1.75, D=.30, y=2.06, up=5, back=122),
+    HALF: dict(at=(4.6, 3.9), R=1.62, D=.27, y=1.95, up=5, back=121),
     OLD: dict(at=(-4.4, 5.3), R=1.55, D=.25, y=1.88, up=5, back=87),
     FULL: dict(at=(.30, 2.5), R=1.60, D=.24, y=4.70, up=-20, back=99),
 }
 # works by stand: how far to the right of the disc's middle, how far behind its rim (below nought: before it), height of the foot
 GROUPS = {
     NEW: {4: (-1.02, -.06, 1.52), 3: (-.02, -.05, 1.74), 9: (.46, -.08, 1.38), 10: (-.52, -.05, 2.10)},
-    HALF: {7: (-1.06, -.30, 1.52), 8: (-.42, -.30, 1.52), 11: (-.72, -.05, 1.86)},
+    HALF: {7: (-1.26, -.16, 1.26), 8: (-.61, -.16, 1.26), 11: (-.93, -.05, 1.86)},
     OLD: {2: (.02, -.04, 1.62), 6: (.86, -.06, 1.56), 5: (.62, -.12, 1.08)},
 }
 # enlargements: how many times, and where
-BIG = {4: (2.2, (-.56, -.10, 1.16)), 9: (2.2, (.02, -.16, 1.00)), 7: (20, (-1.04, -.10, 1.06)), 8: (15, (-.40, -.12, 1.06)), 5: (2.0, (.08, -.18, 1.00))}
-FOUNTAIN = 2.6, pos(1.75, 1.75), .70
+BIG = {4: (2.2, (-.56, -.10, 1.16)), 9: (2.2, (.02, -.16, 1.00)), 7: (20, (-.93, -.10, 1.10)), 8: (15, (-.28, -.12, 1.10)), 5: (2.0, (.08, -.18, 1.00))}
 
 
 def frame(m):
