@@ -95,9 +95,9 @@ def wall(side, y0):
         T(X(300), 5.35, "wind pipe from the blowing engine", .34, c="#f4e8d4")
         T(X(270), 9.1, "THE IRONWORKS, outer wall from south to north: the same work by water and steam. The furnace stands behind the shear", .55)
         P([(X(180 + 180 / 30), WAY(6) - F + 3.2), (W, 9 + 3.2 - .9)], s="#f4e8d4", sw=.03, close=False, o=.0)
-    for q0, q1 in WALLS:
-        if a0 <= q0 < a1:
-            R(X(q0), 0, X(q1) - X(q0), 8, INK)
+    for g in COLUMNS:
+        if a0 <= g < a1:
+            R(X(g) - .11, 0, .22, 7.2, INK)
     R(-.0, 0, W, 8, "none", sw=.06)
     for x in (0, W):
         P(arch(x, 3.0, 0, 2.7, .75), "#caa27a", sw=.05)

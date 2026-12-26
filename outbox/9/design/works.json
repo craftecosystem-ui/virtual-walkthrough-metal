@@ -1,5 +1,5 @@
 {
- "what": "The works of the first part of the metal museum: eight bells of nine, the ring of lamps with 36 places, the crown with its thirteen, and the House as far as its files are ready.",
+ "what": "The works of the first part of the metal museum: eight bells of nine, the ring of lamps with 36 places, the crown with its thirteen, the Fire with its eight, and the House as far as its files are ready.",
  "units": "Height, width and depth are in metres and are those of the prepared files, after the turn. below: how much of that height lies under height 0, a pin or tang that goes into the stand. rest: how the work stands.",
  "rooms": {
   "copper": "copper",
@@ -12,7 +12,8 @@
   "gold": "gold",
   "lamp": "spots 1 to 22 sacred images on the inner side, 23 to 36 lamps, censers and vessels of worship on the outer side",
   "crown": "the thirteen that are already there",
-  "house": "household things on fourteen swings; spots 1 to 21 east, 22 to 42 west, 43 and 44 the two in the halls, 45 to 47 the three that came later in the east"
+  "house": "household things on fourteen swings; spots 1 to 21 east, 22 to 42 west, 43 and 44 the two in the halls, 45 to 47 the three that came later in the east",
+  "fire": "how a casting begins (metal, crucibles, moulds) and what comes out of a mould of clay; a field smithy"
  },
  "files": {
   "place": "web/pieces: <id>.far.glb, <id>.glb (near), <id>.full.glb",
@@ -25,23 +26,23 @@
  },
  "totals": {
   "far": {
-   "works": 171,
-   "triangles": 522286,
-   "bytes": 31322000,
+   "works": 179,
+   "triangles": 577310,
+   "bytes": 32907060,
    "pictureMemoryMB": 394.2,
    "pictureMemoryOf": 133
   },
   "near": {
-   "works": 171,
-   "triangles": 7702602,
-   "bytes": 357709020,
+   "works": 179,
+   "triangles": 8198820,
+   "bytes": 373106064,
    "pictureMemoryMB": 6283.3,
    "pictureMemoryOf": 133
   },
   "full": {
-   "works": 171,
-   "triangles": 40479439,
-   "bytes": 1286318560,
+   "works": 179,
+   "triangles": 42993045,
+   "bytes": 1340619288,
    "pictureMemoryMB": 22892.8,
    "pictureMemoryOf": 133
   }
@@ -15723,6 +15724,438 @@
      "file": "web/pieces/81441583.full.glb",
      "triangles": 126788,
      "bytes": 7946348
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "72aede6b",
+   "model": "72aede6b479c4ded86fa9553542278bf",
+   "title": "Vaca Muerta meteorite",
+   "titleAsGiven": null,
+   "room": "fire",
+   "spot": 1,
+   "where": "around",
+   "height": 0.2185,
+   "width": 0.26,
+   "depth": 0.2052,
+   "sizeAsStated": "20 x 23 x 26 cm",
+   "sizeFrom": "the greatest length the museum states, 26 cm, sets the scale; the scan is 5 % less than the 23",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself as in the scan",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "on the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Geological Museum, Institute of Geological Sciences, Polish Academy of Sciences",
+   "number": "ZNG PAN B-V-57/38.1",
+   "link": "https://sketchfab.com/3d-models/72aede6b479c4ded86fa9553542278bf",
+   "record": "https://muzea.malopolska.pl/en/objects-list/647",
+   "date": "Found in 1861",
+   "place": "Atacama Desert, Chile",
+   "material": "Stone and iron",
+   "unknown": [],
+   "note": "It stands as in the scan: 21.9 cm high, 26 wide, 20.5 deep.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/72aede6b.far.glb",
+     "triangles": 3000,
+     "bytes": 110004
+    },
+    "near": {
+     "file": "works/72aede6b.glb",
+     "triangles": 60000,
+     "bytes": 1170144
+    },
+    "full": {
+     "file": "works/72aede6b.full.glb",
+     "triangles": 60000,
+     "bytes": 2339648
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "744eb609",
+   "model": "744eb609e2984139a3357a8e202b0a20",
+   "title": "Five crucibles that fit together",
+   "titleAsGiven": null,
+   "room": "fire",
+   "spot": 2,
+   "where": "around",
+   "height": 0.088,
+   "width": 0.0838,
+   "depth": 0.0753,
+   "sizeAsStated": "largest crucible: diam. bottom 3.8 cm, height 8.8 cm, smallest one: diam. bottom 1.5 cm, height 3.8 cm",
+   "sizeFrom": "scaled by the height of the largest crucible; its base then measures 3.9 cm, the page says 3.8",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself on its base, 3.9 cm across",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "on the model's own record",
+   "author": "Museum Batavialand",
+   "holder": "Dutch National Maritime Archaeological Depot, Museum Batavialand",
+   "number": "S.T24I-11 to S.T24I-15",
+   "link": "https://sketchfab.com/3d-models/744eb609e2984139a3357a8e202b0a20",
+   "record": null,
+   "date": "17th century",
+   "place": "Probably Großalmerode in Hesse, Germany; found in the shipwreck Scheurrak T24-I in the Wadden Sea",
+   "material": null,
+   "unknown": [],
+   "note": null,
+   "faults": "The scan did not see the floor of the smallest crucible: the hollow there is closed too high. Do not show it as its true depth.",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/744eb609.far.glb",
+     "triangles": 6000,
+     "bytes": 181216
+    },
+    "near": {
+     "file": "works/744eb609.glb",
+     "triangles": 60000,
+     "bytes": 1870344
+    },
+    "full": {
+     "file": "works/744eb609.full.glb",
+     "triangles": 835910,
+     "bytes": 13057028
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "360532e6",
+   "model": "360532e622024d008b885a843c6cc423",
+   "title": "Mould for ring brooches",
+   "titleAsGiven": null,
+   "room": "fire",
+   "spot": 3,
+   "where": "around",
+   "height": 0.0154,
+   "width": 0.061,
+   "depth": 0.0597,
+   "sizeAsStated": "H 6.1 cm, W 5.9 cm",
+   "sizeFrom": "scaled by the stated height; the width is then 5.97 cm, 1.2 % over the page",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies flat by itself",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "on the model's own record",
+   "author": "The Hunt Museum",
+   "holder": "The Hunt Museum, Limerick",
+   "number": "HCA 686",
+   "link": "https://sketchfab.com/3d-models/360532e622024d008b885a843c6cc423",
+   "record": null,
+   "date": "Early Christian period in Ireland",
+   "place": null,
+   "material": "Soapstone",
+   "unknown": [],
+   "note": "The page gives no thickness; the scan is 1.54 cm thick.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/360532e6.far.glb",
+     "triangles": 6000,
+     "bytes": 139100
+    },
+    "near": {
+     "file": "works/360532e6.glb",
+     "triangles": 59998,
+     "bytes": 769432
+    },
+    "full": {
+     "file": "works/360532e6.full.glb",
+     "triangles": 63876,
+     "bytes": 820976
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "8fe05f97",
+   "model": "8fe05f974a004d348d75ef76e045946b",
+   "title": "Tiger",
+   "titleAsGiven": null,
+   "room": "fire",
+   "spot": 4,
+   "where": "around",
+   "height": 0.1407,
+   "width": 0.267,
+   "depth": 0.0868,
+   "sizeAsStated": "14.2 × 26.7 × 8.6 cm",
+   "sizeFrom": "scaled by the stated length of 26.7 cm; the scan is then 14.07 cm high (0.9 % under the page) and 8.68 deep (1.0 % over)",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself on its four paws",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "on the model's own record",
+   "author": "Minneapolis Institute of Art",
+   "holder": "Minneapolis Institute of Art",
+   "number": "50.46.36",
+   "link": "https://sketchfab.com/3d-models/8fe05f974a004d348d75ef76e045946b",
+   "record": "https://collections.artsmia.org/art/1035",
+   "date": "6th-5th century BCE, Spring and Autumn period",
+   "place": "China",
+   "material": "Bronze",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/8fe05f97.far.glb",
+     "triangles": 6000,
+     "bytes": 198152
+    },
+    "near": {
+     "file": "works/8fe05f97.glb",
+     "triangles": 79996,
+     "bytes": 2092856
+    },
+    "full": {
+     "file": "works/8fe05f97.full.glb",
+     "triangles": 300000,
+     "bytes": 5171272
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "c051970c",
+   "model": "c051970c446b4ae6aa9b98764f9d473a",
+   "title": "Zun wine vessel",
+   "titleAsGiven": null,
+   "room": "fire",
+   "spot": 5,
+   "where": "around",
+   "height": 0.3056,
+   "width": 0.327,
+   "depth": 0.3287,
+   "sizeAsStated": "30.16 x 33.02 x 33.02 cm",
+   "sizeFrom": "scaled by the stated width of 33.02 cm at the widest place of the rim; the scan is then 30.56 cm high (1.3 % over the page), and the rim, not quite round, is 32.6 cm across at its narrowest (1.4 % under)",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself on its foot",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "on the model's own record",
+   "author": "Minneapolis Institute of Art",
+   "holder": "Minneapolis Institute of Art",
+   "number": "50.46.95",
+   "link": "https://sketchfab.com/3d-models/c051970c446b4ae6aa9b98764f9d473a",
+   "record": "https://collections.artsmia.org/art/1158",
+   "date": "Late 12th-11th century BCE, late Shang dynasty",
+   "place": "China",
+   "material": "Bronze",
+   "unknown": [],
+   "note": null,
+   "faults": "The original scan is light, 16,228 triangles. The fine pattern is mostly in its relief picture and its colour, so keep a little distance.",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/c051970c.far.glb",
+     "triangles": 6034,
+     "bytes": 284396
+    },
+    "near": {
+     "file": "works/c051970c.glb",
+     "triangles": 16228,
+     "bytes": 4050212
+    },
+    "full": {
+     "file": "works/c051970c.full.glb",
+     "triangles": 16228,
+     "bytes": 11959884
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "aaacea98",
+   "model": "aaacea984640414e8afedbb9370c3455",
+   "title": "Jue wine vessel",
+   "titleAsGiven": null,
+   "room": "fire",
+   "spot": 6,
+   "where": "around",
+   "height": 0.2397,
+   "width": 0.1794,
+   "depth": 0.1242,
+   "sizeAsStated": "23.97 × 17.78 × 12.54 cm",
+   "sizeFrom": "scaled by the stated height of 23.97 cm; the scan is then 17.94 cm wide (0.9 % over the page) and 12.42 deep (0.9 % under)",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself on its three legs",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "on the model's own record",
+   "author": "Minneapolis Institute of Art",
+   "holder": "Minneapolis Institute of Art",
+   "number": "50.46.84",
+   "link": "https://sketchfab.com/3d-models/aaacea984640414e8afedbb9370c3455",
+   "record": "https://collections.artsmia.org/art/1146",
+   "date": "12th-11th century BCE, late Shang dynasty",
+   "place": "China",
+   "material": "Bronze",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/aaacea98.far.glb",
+     "triangles": 6000,
+     "bytes": 192500
+    },
+    "near": {
+     "file": "works/aaacea98.glb",
+     "triangles": 60000,
+     "bytes": 2030180
+    },
+    "full": {
+     "file": "works/aaacea98.full.glb",
+     "triangles": 64000,
+     "bytes": 8660600
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "f5870ecc",
+   "model": "f5870eccec0d4ed98a1f82151caecda4",
+   "title": "Mould for small ornaments",
+   "titleAsGiven": null,
+   "room": "fire",
+   "spot": 7,
+   "where": "around",
+   "height": 0.0225,
+   "width": 0.084,
+   "depth": 0.0445,
+   "sizeAsStated": "L 8.4 cm, W 4.5 cm",
+   "sizeFrom": "scaled by the stated length; the width is then 4.45 cm, 1.0 % under the page",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies flat by itself",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "on the model's own record",
+   "author": "The Hunt Museum",
+   "holder": "The Hunt Museum, Limerick",
+   "number": "HCA 688",
+   "link": "https://sketchfab.com/3d-models/f5870eccec0d4ed98a1f82151caecda4",
+   "record": null,
+   "date": "Early Christian period in Ireland",
+   "place": null,
+   "material": "Stone",
+   "unknown": [],
+   "note": "The page gives no thickness; the scan is 2.25 cm thick.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/f5870ecc.far.glb",
+     "triangles": 6000,
+     "bytes": 110492
+    },
+    "near": {
+     "file": "works/f5870ecc.glb",
+     "triangles": 59998,
+     "bytes": 913416
+    },
+    "full": {
+     "file": "works/f5870ecc.full.glb",
+     "triangles": 180000,
+     "bytes": 1627784
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "f3d8ee85",
+   "model": "f3d8ee856ce2472296ae13197ad61336",
+   "title": "Field smithy",
+   "titleAsGiven": null,
+   "room": "fire",
+   "spot": "field-smithy",
+   "where": "around",
+   "height": 1.0,
+   "width": 0.5996,
+   "depth": 0.5595,
+   "sizeAsStated": "height 100 cm, diameter 138 cm",
+   "sizeFrom": "scaled by the stated height",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself on its feet; within 1 mm three of them touch",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "on the model's own record",
+   "author": "Regional Digitalisation Lab, MIK, Virtual Museums of Małopolska project",
+   "holder": "Marcin Mikuła Locksmithing Museum, Świątniki Górne",
+   "number": "M-N/52",
+   "link": "https://sketchfab.com/3d-models/f3d8ee856ce2472296ae13197ad61336",
+   "record": "https://muzea.malopolska.pl/en/objects-list/88",
+   "date": null,
+   "place": "Given to the locksmiths' company in 1916 from Vienna",
+   "material": null,
+   "unknown": [],
+   "note": "The scan is 60 cm wide and 56 cm deep at this height. No width of it measures 138 cm. A label should give the height only.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/f3d8ee85.far.glb",
+     "triangles": 15990,
+     "bytes": 369200
+    },
+    "near": {
+     "file": "works/f3d8ee85.glb",
+     "triangles": 99998,
+     "bytes": 2500460
+    },
+    "full": {
+     "file": "works/f3d8ee85.full.glb",
+     "triangles": 993592,
+     "bytes": 10663536
     }
    },
    "made": null

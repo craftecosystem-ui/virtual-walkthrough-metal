@@ -48,9 +48,9 @@ The number of lamps is not limited: the museum melts all of them into one grid w
 
 | Shape of a work | Triangles on average | All works together |
 |---|---:|---:|
-| From afar | 3,054 | 31 MB |
-| From near | 45,044 | 358 MB |
-| Right before the eyes | 236,722 | 1,286 MB |
+| From afar | 3,225 | 33 MB |
+| From near | 45,803 | 373 MB |
+| Right before the eyes | 240,185 | 1,341 MB |
 
 <!-- /works:weight -->
 
@@ -78,4 +78,4 @@ Their light is finished; they are now being tuned in the walking museum, so thes
 | Surface without light of its own | 0.00 % | 0.00 % | 0.00 % | 0.00 % |
 | Archive | 38.1 MB | 91.2 MB | 26.6 MB | 22.8 MB |
 
-The archive holds the light in full precision; that of the Copper Bell also eight panoramas for the reflections. What a visitor loads is packed smaller.
+The archive holds the light in full precision; that of the Copper Bell also eight panoramas for the reflections. What a visitor loads is packed smaller. The Fire (`fire-15f0b6a`) is a hall of many parts and is never drawn whole: 363,184 triangles near by in all, at most 149,549 of them at once, and 24,022 from its neighbours.
