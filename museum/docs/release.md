@@ -10,21 +10,21 @@ State of 26 December 2026.
 
 | Point | There | Missing |
 |---|---|---|
-| The outside: sky, great Bell, chain | the engine, a drawn stand-in | the bake `outside`; without it a visitor sees the grid and the plain yellow bell |
-| Crossings between the bells | bake `3356738` | |
+| The outside: sky, great Bell, chain | bake `2` | a look; its mirror panoramas still show the old rooms; the sky with hills |
+| Crossings between the bells | bake `2` | a look |
 | Copper | bake `a1adaa4`, seen in a browser | the brighter bake that is being made |
 | Brass | bake `682f770` | a look at it in a browser |
 | Iron | bake `8354723` | a look; 89 MB when one stands close, over the 60 MB we aim at |
 | House, a later floor | bake `e8edd7b` | a new bake; `1817e17` is refused, its lamps make the works white |
 | Silver | bake `0c19645` | a look; works at silver-3, -4, -5 and -9 |
-| Gold | bake `9a7034b` | cannot be packed without the bake of the outside; its next bake `gold-i` is being made |
+| Gold | bake `9a7034b` | packed with the outside around it, a look; its next bake `gold-i` is being made |
 | Bidri | nine works | the bake |
 | Bronze | | the bake and its nine works |
 | Thread (Dhokra) | works | the bake; `36c0227` was for judging only |
 | Lamp | one work | the bake; 34 works of the present list, or the new list of works in its place |
 | Crown | one work | the bake; the hall is being thought out anew, twelve works |
-| The Fire, if it opens too | bake `e0fcbbe`, seen in a browser | the gong's shaft in its middle, a plain yellow drum today; its next bake; its works in `collection.json` |
-| Closed doors | | the dark wall in the skin of the room one stands in; until it is here an unbuilt room shows the yellow plain wall, and nothing may be released |
+| The Fire, if it opens too | bake `e0fcbbe`, seen in a browser | a look with the gong's shaft hidden (patch 0022); its next bake; its works in `collection.json` |
+| Closed doors | patch 0022: a shut door in the metal of the room one stands in, a quiet dark metal for all that has no bake | a look |
 | `public/rooms/index.json`, `scripts/deploy/works.json`, `src/metal/content/cases.json` | made by the workflow `rooms`, artifact `kept` | committed together, when the rooms of the release are chosen |
 | Rooms that wait | `scripts/rooms/waiting.json` | taken out one by one after a look |
 
@@ -56,12 +56,19 @@ State of 26 December 2026.
 Not needed, with a sensible value when left out: `DATABASE_SSL` `DATABASE_CA_CERT` `DATABASE_POOL_MAX` `COOKIE_SECURE` `ALLOWED_ORIGINS` `DEEPZOOM_ORIGIN` `NEXT_PUBLIC_LIVE_ROOM`
 `NEXT_PUBLIC_SENTRY_DSN` `ERROR_SAMPLE_RATE` `NEXT_PUBLIC_ERROR_SAMPLE_RATE`. `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` and `ELEVENLABS_API_KEY` are carried by `settings.mjs`, but no workflow reads them today.
 
-On 26 December the repository holds no secret and no variable yet. Also to be set by hand:
+Done on 26 December 2026:
 
-- Vercel: root directory `museum`, a production deploy hook for `main`; building by itself is off in `vercel.json`.
-- The bucket: `GET` and `HEAD` allowed from the site's address (CORS). The key for `store` needs to add files under `metal/` and nothing else.
-- Google sign-in: the site's address and its way back in the list of allowed addresses.
-- GitHub: the environment `production`.
+- Vercel: project `great-bell`, https://great-bell.vercel.app, root directory `museum`, Node 26, a deploy hook for `main`; building by itself is off.
+- Parameter Store, the secrets on GitHub, the variable `SITE_URL`, the environment `production` (only `main`).
+- The bucket allows the site's address (CORS).
+
+Still open:
+
+- `SUTRADHAR_URL` `NEXT_PUBLIC_SUTRADHAR_ORIGIN` `SUTRADHAR_VALUES` `SUTRADHAR_PREVIEW_SECRET`: set at the release.
+- `ELEVENLABS_API_KEY` has no value and needs none: no workflow reads it.
+- Google sign-in: only the owner can add the site's address. As long as `GOOGLE_CLIENT_ID` is set on Vercel and the address is not allowed, the button stands there and Google's own window shows an error.
+  Without `GOOGLE_CLIENT_ID` on Vercel there is no button, and one signs in with email and password. It should be left out there until the address is allowed.
+- The key for `store` is the one all museums share. `scripts/deploy/pieces.mjs` therefore refuses by itself every command that is not a copy of new files to a place under `metal/`, and stops if `S3_PREFIX` is not this museum's.
 
 ## The order on the day
 
