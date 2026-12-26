@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { setting } from '../sutradhar/lines'
-import { pressOf, stationsShown } from '../sutradhar/shown'
+import { machinesShown, pressOf, stationsShown } from '../sutradhar/shown'
+import { MACHINE_TOP } from '../world/machines'
 import { GONG, groundY, poolAt, POOLS, THE_GONG } from '../world/plan'
 import { plainId } from '../world/twins'
 import type { Engine } from './engine'
@@ -31,6 +32,7 @@ export function aimAt(e: Engine, ndc: THREE.Vector2): Aim | null {
   if (g && g.t < best) { best = g.t; hit = { k: 'work', id: plainId(g.q.piece.id), far: false } }
   for (const s of e.placed.values()) { if (pressOf(plainId(s.piece.id)) === 'none') continue; const y = groundY(s.slot.x, s.slot.z, s.slot.y); for (const f of e.floorOf(s)) { const t = cylinder(o, d, f.x, f.z, f.r / 1.15, y, s.slot.y); if (t < best) { best = t; hit = { k: 'work', id: plainId(s.piece.id), far: false } } } }
   for (const s of stationsShown()) { const t = cylinder(o, d, s.x, s.z, s.r, s.y, s.y + (s.kind === 'making' ? 1.7 : 1.25)); if (t < best && Math.abs(s.x - o.x) + Math.abs(s.z - o.z) < 60) { best = t; hit = { k: 'station', id: s.id } } }
+  for (const m of machinesShown()) { const t = cylinder(o, d, m.x, m.z, m.r / 1.15, m.y, m.y + MACHINE_TOP); if (t < best && Math.abs(m.x - o.x) + Math.abs(m.z - o.z) < 60) { best = t; hit = { k: 'station', id: m.id } } }
   const v = e.visitor.pos, away = Math.hypot(v.x, v.z)
   if (Math.abs(v.y - THE_GONG.y) < 1.5 && away < GONG.table + 3) { const t = cylinder(o, d, 0, 0, GONG.table, THE_GONG.y, THE_GONG.y + GONG.tableHigh); if (t < best) hit = { k: 'gong' } }
   if (hit) return hit

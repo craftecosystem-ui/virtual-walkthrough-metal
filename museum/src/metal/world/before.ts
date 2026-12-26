@@ -1,5 +1,6 @@
 import type { Disc, Ground } from './layout'
-import { groundY, MUSEUM, STATION_BY_ID, ZONES, type Slot, type Station, type ZoneId } from './plan'
+import { thingOf } from './machines'
+import { groundY, MUSEUM, ZONES, type Slot, type ZoneId } from './plan'
 
 export type Pose = [x: number, z: number, yaw: number, pitch: number, y: number]
 export const written = ([x, z, yaw, pitch, y]: Readonly<Pose>, plan: Ground = MUSEUM): number[] => [x, z, yaw, pitch, plan.groundY(x, z, y)]
@@ -18,4 +19,4 @@ export function before<Z extends string>(obs: Round, s: { x: number; z: number; 
   return null
 }
 export const beforeWork = (obs: Round, s: Slot, tall: number) => before(obs, s, tall < 0.15 ? 1.2 : Math.max(2, tall * 1.25 + 0.6), s.y - groundY(s.x, s.z, s.y) + tall * 0.5, MUSEUM)
-export const beforeStation = (obs: Round, id: string) => { const s: Station | undefined = STATION_BY_ID[id]; return s ? before(obs, s, s.r + (s.kind === 'making' ? 2.1 : 1.2), s.kind === 'making' ? 1.2 : 1.1, MUSEUM) : null }
+export const beforeStation = (obs: Round, id: string) => { const s = thingOf(id), wide = s?.kind === 'making' || s?.kind === 'ours'; return s ? before<ZoneId>(obs, s, s.r + (wide ? 2.1 : 1.2), wide ? 1.2 : 1.1, MUSEUM) : null }
