@@ -38,6 +38,6 @@ test('every room that tells of its lamps lights its works with them, one that sa
   assert.match(h, /!s\?\.info\.beams\?\.length \|\| s\.info\.aims === false \|\| lampsOnly\(s\.info\.beams\)\) return null/); assert.deepEqual(Object.keys(rooms).filter((k) => rooms[k].aims === false), ['silver']); assert.equal(added.silver.aims, false)
 })
 test('the fires under the Round burn half as high and none becomes a small flame', () => {
-  assert.deepEqual([...lowered(Float32Array.from([1, 2, 3, 6, 4, 5, 6, 0.75]))], [1, 2, 3, 3, 4, 5, 6, FIRE_FROM]); assert.match(readFileSync('src/metal/engine/house.ts', 'utf8'), /flames\.light\(fire, p\.id, s\.id === 'outside'\)/)
+  assert.deepEqual([...lowered(Float32Array.from([1, 2, 3, 6, 4, 5, 6, 0.75]))], [1, 2, 3, 3, 4, 5, 6, FIRE_FROM]); assert.match(readFileSync('src/metal/engine/house.ts', 'utf8'), /flames\.light\(fire, p\.id, s\.id === 'outside', s\.info\.expose\)/)
   const at = (low: boolean) => [...((new Flames({}, { value: 1 }).light(Float32Array.from([4, 5, 6, 6]), 'a', low).geometry.getAttribute('at') as THREE.BufferAttribute).array)][3]; assert.equal(at(true), 3); assert.equal(at(false), 6)
 })
