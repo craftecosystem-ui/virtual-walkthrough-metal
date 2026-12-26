@@ -75,8 +75,8 @@ class Leaf:
         T = np.stack([u[None] * self.half[:, None], np.repeat(self.s[:, None], len(u), 1)], -1)
         up = np.repeat(self.up[:, None], len(u), 1)
         W = T
-        if me == "bidri":                                          # the vine grows with the leaf: small at the foot, large where the leaf is broad, small again towards the tip
-            k = 2.85 / np.maximum(self.half, .55)
+        if me == "bidri":                                          # the vine grows with the leaf: small at the foot, more than twice as large where the leaf is broad, small again towards the tip
+            k = 1 / np.clip(.69 * (self.half / 2.45) ** 1.15, .66, 1.52)
             v = np.r_[0, np.cumsum((k[1:] + k[:-1]) / 2 * np.diff(self.s))]
             W = np.stack([T[..., 0] * k[:, None], np.repeat(v[:, None], len(u), 1)], -1)
         q.add(f"leaf-{me}", me, P, normals(P), W, faces(*P.shape[:2]), out=up.reshape(-1, 3), L=T)
