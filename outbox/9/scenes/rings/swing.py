@@ -116,7 +116,7 @@ def beast(kind, foot, z, face, tall=.205, flip=1, near=False):
     out = []
     Q_ = lambda p: np.asarray(foot) + tall * (p[:, :1] * x + p[:, 1:2] * z + p[:, 2:] * face)
     M_ = lambda n: n[:, :1] * x + n[:, 1:2] * z + n[:, 2:] * face
-    main, more = cast.whole(kind, (.094 if near else .100 if kind == "peacock" else .12), near or kind == "peacock")
+    main, more = cast.whole(kind, (.088 if near else .100 if kind == "peacock" else .12), near or kind == "peacock")
     for i, (P, N, F) in enumerate([main, *more]):
         ear = kind == "elephant" and near and i in (2, 3, 7, 8) or kind == "elephant" and not near and i in (2, 3, 4, 5)
         T = (P[:, :2] + [.9 if ear else 0, 0]) * tall
@@ -248,19 +248,21 @@ def chain(kind, A, B, face, flip=1, fine=False, keen=False):
         cuts = np.linspace(0, L, n + 1)
         for a, b in zip(cuts[:-1], cuts[1:]):
             eye(a + .028)
-            out.extend(("cast", m) for m in twisted(down(b - .052), z, b - a - .104))
+            e = .052 if b > L - .01 else .012  # the bar above is forged onto the next eye
+            out.extend(("cast", m) for m in twisted(down(b - e), z, b - a - .052 - e))
         eye(L - .028)
         return out
     if kind == "beads":  # turned balls on a rod, large in the middle, small at the ends
         for i, (a, b) in enumerate(((0, L * .5), (L * .5, L))):
             eye(a + .028)
-            p = b - a - .104
+            e = .052 if i else .012
+            p = b - a - .052 - e
             m = p / 2
             q = [(0, 0), (.022, .012), (.010, .034)]
             for y, r in ((-.150, .017), (-.092, .026), (0, .043), (.092, .026), (.150, .017)):
                 q += [(.010, m + y - r * .95), (r * .80, m + y - r * .58), (r, m + y), (r * .80, m + y + r * .58), (.010, m + y + r * .95)]
             q += [(.010, p - .034), (.022, p - .012), (0, p)]
-            out.extend(("cast", m_) for m_ in spun(np.array(q), down(b - .052), z, 9))
+            out.extend(("cast", m_) for m_ in spun(np.array(q), down(b - e), z, 9))
         eye(L - .028)
         return out
     fine = fine or kind in ("peacock", "leaves")
@@ -585,9 +587,9 @@ def swing(R, at, m, L, look, works, empty=False, open_=(), seed=0, name="", fine
         R.motion = {"parts": [dict(part="swing", kind="swing", at=[round(float(v), 4) for v in at_ + R.Y * Z], axis=[round(float(v), 5) for v in X], period=round(TAU * math.sqrt(low / 9.81), 2), angle=2.6, ease="never twice")],
                     "shade": dict(part="swing", floor=f"{R.me}-floor", at=[round(float(v), 4) for v in base + R.Y * Z], along=[round(float(v), 5) for v in X], wide=w, deep=d, hangs=round(low, 3), soft=.17, dark=.42)}
         return {}
-    if near:
+    if near or kind == "peacock":
         for e in (-1, 1):  # the cast beasts at both ends, picked out of the dark
-            p = base + X * e * (w / 2 - .12) + Z * 1.95
+            p = base + X * e * (w / 2 - .12) + Z * (1.95 if near else 2.45)
             R.light("figures", "SPOT", (p + F * 2.1 + X * e * -.9 + Z * 1.15).tolist(), 85, (1, .82, .56), .05, p.tolist(), wide=30, blend=1.0)
     pad = .075
     for k, M in cushion((0, h - .002, 0), w - .24, d - .13, pad, cloths[0]):
@@ -641,7 +643,8 @@ def swing(R, at, m, L, look, works, empty=False, open_=(), seed=0, name="", fine
         for j in range(n_):
             t = up / n_
             g = 1 + .16 * (n_ - 1 - j)
-            for k, M in cushion((u, lay_y + j * t - .012 * j, z), min(cw * g, wide[i] + gap + .06), min(cd * g, d - .10), t + .012 * j, (("indigo", "madder") if near else cloths[1:])[(i + seed) % 2] if j == n_ - 1 else ("ochre" if near else cloths[1:][(i + seed + 1) % 2]), rad([4, -3, 5, -6][(i + j + seed) % 4]), seed + i * 3 + j, coarse=not near and j < n_ - 1):
+            sunk = .32 * t * j  # the upper one sinks into the lower
+            for k, M in cushion((u, lay_y + j * t - sunk, z), min(cw * g, wide[i] + gap + .06), min(cd * g, d - .10), t + sunk, (("indigo", "madder") if near else cloths[1:])[(i + seed) % 2] if j == n_ - 1 else ("ochre" if near else cloths[1:][(i + seed + 1) % 2]), rad([4, -3, 5, -6][(i + j + seed) % 4]), seed + i * 3 + j, coarse=not near and j < n_ - 1):
                 if j == n_ - 1 and n not in FEET and n not in RINGS and M[1][:, 1].mean() > 0:  # the weight of the work presses the cloth down under it
                     P = M[0].copy()
                     on = (np.abs(P[:, 0] - u) < v[0] / 2 + .02) & (np.abs(P[:, 2] - z) < v[2] / 2 + .02)

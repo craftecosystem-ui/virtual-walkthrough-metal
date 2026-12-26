@@ -19,6 +19,9 @@ def spaced(n):
     return .5 - .5 * np.cos(np.linspace(0, np.pi, n))
 
 
+BRIGHT = {"house-east-10": .35, "house-east-1": .7, "house-east-3": .8}  # pale works need less light than dark ones
+
+
 class House(Ring):
     COARSE = .095
     SMALL = (*Ring.SMALL, "charcoal", "vessels in niches", "landing frame", "gate frame", "ribs under", "shelf", "swing chains", "swing fittings", "betel", "swing cloth", "swing hooks")
@@ -97,8 +100,10 @@ class House(Ring):
             k = COAL / (TAU * r)
             T = np.stack([np.repeat((s_ * k)[:, None], n + 1, 1) + i * .173, np.repeat(g[None] / TAU * COAL, len(a), 0)], -1)
             L_ = np.stack([np.repeat(s_[:, None], n + 1, 1), np.repeat(g[None] * r, len(a), 0)], -1)
-            M = grid(P, N, T)
-            self.add("coal", M, "charcoal", 1.4, L=grid(P, N, L_)[2])
+            self.add("coal", grid(P[1:-1], N[1:-1], T[1:-1]), "charcoal", 1.4, L=grid(P[1:-1], N[1:-1], L_[1:-1])[2])
+            for e in (slice(0, 2), slice(-2, None)):  # the burnt ends lie flat in the picture, not drawn together to a point
+                E = np.stack([np.cos(g)[None] * R[e], np.sin(g)[None] * R[e]], -1)
+                self.add("coal", grid(P[e], N[e], E * k + [i * .37, 0]), "charcoal", 1.4, L=grid(P[e], N[e], E)[2])
 
     # one bay
 
@@ -284,7 +289,7 @@ class House(Ring):
             p = polar(18.86, s * a)
             m = math.atan2(-p[0], p[1])
             by = k in (1, 6)  # the walk passes these at arm's length: round, and their pots curved
-            self.add("pot", turned(cutdown(curve(q[5:-5], 5), .0032) if by else lower, 36 if by else 13, (p[0], 0, p[1]), size=.31, a0=m - rad(118), a1=m + rad(118)), "pillars", .6)
+            self.add("pot", turned(cutdown(curve(q[5:-5], 5), .0032) if by else lower, 34 if by else 13, (p[0], 0, p[1]), size=.31, a0=m - rad(118), a1=m + rad(118)), "pillars", .6)
             f = polar(17.2, s * a + .055)  # one tall narrow light down the front of each pillar
             for y in (1.0, 1.8, 2.6, 3.4):  # small round lamps in a row: a flat sheet would show its straight edges in every smooth surface
                 self.light("pillars", "SPOT", [f[0], y, f[1]], 9, (1, .74, .46), .03, [p[0], y, p[1]], wide=100, blend=1.0)
@@ -322,8 +327,8 @@ class House(Ring):
             self.add("lattice", m, "screens", .8)
             p, q = line.at((x0 + x1) / 2, .02), line.at((x0 + x1) / 2, 3)
             self.light("dusk", "AREA", [p[0], 2.25, p[1]], 16, (.58, .73, 1.0), [x1 - x0 - .2, 2.0], [q[0], 1.6, q[1]], 160)
-            p, q = line.at((x0 + x1) / 2, .32), line.at((x0 + x1) / 2, 1.9)  # the dusk that comes through falls on the floor before it
-            self.light("dusk", "SPOT", [p[0], 3.35, p[1]], 480, (.50, .68, 1.0), .25, [q[0], 0, q[1]], wide=58, blend=1.0, dark=True)
+            p, q = line.at((x0 + x1) / 2, .32), line.at((x0 + x1) / 2, 2.9)  # the dusk that comes through falls on what hangs before it
+            self.light("dusk", "SPOT", [p[0], 3.35, p[1]], 480, (.50, .68, 1.0), .25, [q[0], .9, q[1]], wide=64, blend=1.0, dark=True)
             o = np.array([(x0, 1.05), (x0, 3.46), (x1, 3.46), (x1, 1.05)])
             self.add("lime", flat(line, [np.array([(a, 1.05), (x0 + .02, 1.05), (x0 + .02, 3.5), (a, 3.5)])]), "beside the screens")
             self.add("lime", flat(line, [np.array([(x1 - .02, 1.05), (b, 1.05), (b, 3.5), (x1 - .02, 3.5)])]), "beside the screens")
@@ -474,7 +479,7 @@ class House(Ring):
                     continue
                 mid = [x, y + v[1] / 2, z]
                 # a narrow light of its own from the left, a weaker one from the right, more than 35 degrees apart; a wide faint one for the cloth round it
-                for way, off, high, power, warm in ((2.35, -1.25, 3.75, 1950, (1, .95, .87)), (1.55, 1.75, 3.6, 620, (1, .88, .72)), *(((-1.9, .7, 3.6, 330, (1, .86, .68)),) if more else ())):
+                for way, off, high, power, warm in ((2.35, -1.25, 3.75, 1550 * BRIGHT.get(n, 1), (1, .95, .87)), (1.55, 1.75, 3.6, 560 * BRIGHT.get(n, 1), (1, .88, .72)), *(((-1.9, .7, 3.6, 330, (1, .86, .68)),) if more else ())):
                     p = [x + F[0] * way + g[0] * off, high, z + F[1] * way + g[1] * off]
                     far = float(np.linalg.norm(np.array(p) - mid))
                     self.light("works", "SPOT", p, power, warm, .05, mid, wide=round(2 * math.degrees(math.atan(.62 * float(np.linalg.norm(v)) / far)) + 1.5, 1), blend=.7)
