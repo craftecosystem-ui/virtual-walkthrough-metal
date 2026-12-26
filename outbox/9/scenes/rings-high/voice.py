@@ -5,6 +5,7 @@ from pathlib import Path
 import sys
 
 import numpy as np
+from scipy.spatial import ConvexHull
 
 import horns as H
 import leaves
@@ -107,7 +108,7 @@ def beaten(R, p, n, k, face):
     g = np.linspace(0, TAU, 81)[:, None]
     e = np.sin(g)[..., None] * b + np.cos(g)[..., None] * u
     P = p + r[None, :, None] * e + z(r)[None, :, None] * n
-    R.add("v-disc", P, n - s[None, :, None] * e, np.stack(np.broadcast_arrays(g * skins.GONG["r1"], r - skins.GONG["r0"]), -1), look=n, dens=1.6)
+    R.add("v-disc", P, n - s[None, :, None] * e, np.stack(np.broadcast_arrays(g * skins.GONG["mid"], r - skins.GONG["r0"]), -1), look=n, dens=1.6)
     R.turned("v-boss", np.r_[[[seam, float(z(seam))]], q[q[:, 0] < seam - .01]], p, 56, axis=n, dens=1.2)
 
 
@@ -351,6 +352,16 @@ def sheaves(R, side):
 
 def fill(R, G, plan, side, i):
     """Builds one sheaf and sets the works into its mouths."""
+    start = len(R.rows)
+    set_in(R, G, plan, side, i)
+    HELD.append((side, f"horns {i + 1}", faces(R.rows[start:])))
+
+
+def faces(rows):
+    return np.concatenate([P.reshape(-1, 3)[np.asarray(I).reshape(-1, 3)] for _, _, P, _, _, _, I, _, _ in rows])
+
+
+def set_in(R, G, plan, side, i):
     for (kind, _, bell, no), h in zip(plan, H.sheaf(G, [q[:3] for q in plan])):
         if no is None:
             continue
@@ -450,7 +461,10 @@ def gallery(R, west):
     lines(R, west)
     ends(R)
     for i, c in enumerate(SWELL):
+        start = len(R.rows)
         great(R, c, -1 if i else 1) if west else gong(R, c)
+        F = faces(R.rows[start:])
+        HELD.append((side, f"{'great horn' if west else 'gong'} {i + 1}", F[np.hypot(F[..., 0], F[..., 2]).max(1) < outer(c) - .02]))
     hanging(R)
     sheaves(R, side)
     mid = lambda a: (inner(a) + outer(a)) / 2
@@ -641,10 +655,84 @@ def wave(R, mesh, got):
     return out
 
 
+def clip(P, at, d):
+    """A convex outline without what lies beyond the line through `at` across `d`."""
+    s, out = (P - at) @ d, []
+    for i in range(len(P)):
+        j = (i + 1) % len(P)
+        if s[i] <= 0:
+            out.append(P[i])
+        if s[i] * s[j] < 0:
+            out.append(P[i] + (P[j] - P[i]) * s[i] / (s[i] - s[j]))
+    return np.array(out)
+
+
+def full(Q, F):
+    """Which share of a convex outline has something over it: outlines round air help nobody."""
+    G = np.stack(np.meshgrid(*[np.arange(Q[:, i].min(), Q[:, i].max(), .07) for i in (0, 1)]), -1).reshape(-1, 2)
+    cross = lambda a, b, p: (b[..., 0] - a[..., 0]) * (p[..., 1] - a[..., 1]) - (b[..., 1] - a[..., 1]) * (p[..., 0] - a[..., 0])
+    s = np.stack([cross(Q[i], Q[(i + 1) % len(Q)], G) for i in range(len(Q))])
+    G = G[(s >= 0).all(0) | (s <= 0).all(0)]
+    s = np.stack([cross(F[:, i][:, None], F[:, (i + 1) % 3][:, None], G[None]) for i in range(3)])
+    return ((s >= 0).all(0) | (s <= 0).all(0)).any(0).mean() if len(G) else 0
+
+
+def looks():
+    """Where one stands to look at each work: before it, on the side of the walk (as in tools/keys/blocked.ts)."""
+    a, b = (np.concatenate([np.asarray(l, float)[k] for l in plan()["routes"]["voice"]]) for k in (slice(None, -1), slice(1, None)))
+    out = []
+    for q in plan()["stands"]:
+        if q["level"] == "voice":
+            p, d = np.array([q["x"], q["z"]]), q["r"] + 1.2
+            t = np.clip(((p - a) * (b - a)).sum(1) / np.maximum(((b - a) ** 2).sum(1), 1e-9), 0, 1)
+            w = a + (b - a) * t[:, None]
+            n = np.linalg.norm(w - p, axis=1)
+            i = int(np.argmin(n))
+            out.append(w[i] if n[i] <= d else p + (w[i] - p) / n[i] * d)
+    return out
+
+
+HELD = []  # what stands of each sheaf: side, number, points of its surface
+
+
+def blocked():
+    """Outlines on the floor of what the sheaves take of it below 2.1 m: nobody walks there. The mouths and the figures' bases have their own circles in the plan."""
+    here = [q for q in plan()["stands"] if q["level"] == "voice"]
+    free = [f"voice-{side}-{no}" for side, q in SHEAVES.items() for *_, sheaf in q for kind, _, _, no in sheaf if kind is H.bearer]
+    out, look, mix = [], looks(), np.random.default_rng(1).dirichlet((1, 1, 1), 12)
+    for side, name, F in HELD:
+        F = F * [-1 if side == "west" else 1, 1, 1]
+        F = F[(F[..., 1].max(1) > Y + .05) & (F[..., 1].min(1) < Y + 2.1)]
+        P = np.r_[F.reshape(-1, 3), np.einsum("kj,tjc->tkc", mix, F).reshape(-1, 3)]
+        P = P[(P[:, 1] > Y + .05) & (P[:, 1] < Y + 2.1)][:, [0, 2]]
+        for q in here:
+            P = P[np.hypot(P[:, 0] - q["x"], P[:, 1] - q["z"]) > q["r"] + (.75 if q["id"] in free else .35)]
+        if len(P) < 20:
+            continue
+        way = np.linalg.svd(P - P.mean(0), full_matrices=False)[2][0]  # cut across in six, so that an outline lies close round what it holds
+        k = (P - P.mean(0)) @ way
+        cut = np.linspace(k.min(), k.max(), 7)
+        for a, b in zip(cut, cut[1:]):
+            Q = P[(k >= a) & (k <= b)]
+            if len(Q) < 20 or np.linalg.matrix_rank(Q - Q[0], tol=.02) < 2:
+                continue
+            Q = Q[ConvexHull(Q).vertices]
+            for q in look:  # where one stands to see a work the floor stays free: the outline is cut off straight before it
+                m = Q.mean(0)
+                d = unit(q - m)
+                e = float((q - m) @ d) - .32
+                if np.any((Q - m) @ d > e) and ConvexHull(np.r_[Q, q[None] - d * .30]).volume < ConvexHull(Q).volume * 1.001:
+                    Q = clip(Q, m + d * e, d)
+            if len(Q) > 2 and ConvexHull(Q).volume > .25 and full(Q, F[..., [0, 2]]) > .32:
+                out.append({"what": f"{name}, {side}", "floor": round(Y, 2), "high": 2.1, "poly": [[round(float(v), 3) for v in p] for p in Q]})
+    return out
+
+
 def export():
+    HELD.clear()
     R = room()
     shades = [{"at": r3(l["at"]), "radius": round(l["size"] / .27, 3)} for l in R.lamps if l["kind"] == "lamp"]  # globes under a shade, for whoever packs the panoramas
-    R.export(skins.table("voice"), more=wave, covers=["voice-hall-north", "voice-hall-south", "voice-east", "voice-west"], captures=CAPTURES, shades=shades, parts={f"{s}-{i + 1}": [lo, hi] for s in ("east", "west") for i, (lo, hi) in enumerate(zip((A0, *CUT), (*CUT, A1)))}, hull=HULL,
+    R.export(skins.table("voice"), more=wave, covers=["voice-hall-north", "voice-hall-south", "voice-east", "voice-west"], captures=CAPTURES, shades=shades, blocked=blocked(), parts={f"{s}-{i + 1}": [lo, hi] for s in ("east", "west") for i, (lo, hi) in enumerate(zip((A0, *CUT), (*CUT, A1)))}, hull=HULL,
                   shots=[dict(name=k, eye=r3(e), at=r3(a), fov=f) for k, (e, a, f) in SHOTS.items()])
 
 

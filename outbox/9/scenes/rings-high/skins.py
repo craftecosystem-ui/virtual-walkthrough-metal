@@ -337,7 +337,7 @@ def leaf(me, name, table, base=(.95, .65, .25), wide=.32, high=.52, seed=61):
     save(me, name, t, np.broadcast_to(V(*base), (t.H, t.W, 3)) * (1 - .35 * line)[..., None], r, np.ones_like(h), h.astype(np.float32), table)
 
 
-GONG = dict(parts=16, r0=.78, r1=2.40)  # one wedge of the face fills the picture; it goes round `parts` times
+GONG = dict(parts=16, r0=.78, r1=2.40, mid=1.55)  # one wedge of the face fills the picture; it goes round `parts` times
 
 
 def forged(me, name, table, base=(.76, .48, .245), seed=57):
@@ -366,6 +366,7 @@ def forged(me, name, table, base=(.76, .48, .245), seed=57):
     s = scratches(t, 300, seed)
     c = np.broadcast_to(V(*base), (t.H, t.W, 3)) * (1 - .52 * ground - .06 * s)[..., None]
     save(me, name, t, c, .27 + .16 * ground + .08 * s, np.ones_like(h), (h - s * .000005).astype(np.float32), table, across=r1 / r)
+    table[name]["metres"][0] = round(TAU * GONG["mid"] / parts, 5)  # measured at the middle of the face
 
 
 def garland(me, name, table, wide=.16, high=.08):
@@ -405,6 +406,7 @@ def voice(q):
     spun(me, "v-horn", q, (.60, .45, .22), .29, seed=51, blow=.028, deep=.00022)
     spun(me, "v-bell", q, (.50, .28, .165), .30, seed=52, blow=.026, deep=.00024)
     spun(me, "v-tube", q, (.50, .28, .165), .28, wide=.16, seed=53, blow=.020, deep=.00016, scars=70, along=True, rings=.6)
+    spun(me, "v-draw", q, (.62, .54, .37), .29, wide=.16, seed=58, blow=.020, deep=.00016, scars=70, along=True, rings=.6)
     spun(me, "v-pale", q, (.62, .54, .37), .29, seed=54, blow=.027, deep=.00022)  # horns stay deeper than the works they hold
     leaf(me, "v-leaf", q)
     even(me, "v-throat", q, (.80, .56, .30), .30)
@@ -698,7 +700,7 @@ def body(q):
     flat(me, "b-glow", q, (.9, .8, .7), .4, 0, (22, 17, 11))
 
 
-NAMES = {"body": ["b-copper", "b-silver", "b-iron", "b-bell", "b-blue", "b-green", "b-lace", "b-rose", "b-grain", "b-seed", "b-pearl", "b-nacre", "b-gold", "b-brass", "b-bronze", "b-line", "b-stand", "b-top", "b-petals", "b-bossed", "b-floor", "b-mirror", "b-garnet", "b-crystal", "b-emerald", "b-lapis", "b-lit", "b-trough", "b-glow"], "sky": ["s-night", "s-dusk", "s-deep", "s-face", "s-milk", "s-star", "s-scale", "s-brass", "s-bronze", "s-lapis", "s-silver", "s-gold", "s-moons", "s-line", "s-floor", "s-petals", "s-trough", "s-bossed", "s-stand", "s-top", "s-lit", "s-glow", "s-cool", "s-sun"], "voice": ["v-horn", "v-bell", "v-tube", "v-cone", "v-boss", "v-pale", "v-leaf", "v-throat", "v-felt", "v-garland", "v-wall", "v-old", "v-gold", "v-bronze", "v-brass", "v-petals", "v-trough", "v-wave", "v-gong", "v-disc", "v-pipe", "v-dark", "v-deep", "v-vault", "v-floor", "v-line", "v-bossed", "v-stand", "v-top", "v-lit", "v-cool", "v-glow"]}
+NAMES = {"body": ["b-copper", "b-silver", "b-iron", "b-bell", "b-blue", "b-green", "b-lace", "b-rose", "b-grain", "b-seed", "b-pearl", "b-nacre", "b-gold", "b-brass", "b-bronze", "b-line", "b-stand", "b-top", "b-petals", "b-bossed", "b-floor", "b-mirror", "b-garnet", "b-crystal", "b-emerald", "b-lapis", "b-lit", "b-trough", "b-glow"], "sky": ["s-night", "s-dusk", "s-deep", "s-face", "s-milk", "s-star", "s-scale", "s-brass", "s-bronze", "s-lapis", "s-silver", "s-gold", "s-moons", "s-line", "s-floor", "s-petals", "s-trough", "s-bossed", "s-stand", "s-top", "s-lit", "s-glow", "s-cool", "s-sun"], "voice": ["v-horn", "v-bell", "v-tube", "v-draw", "v-cone", "v-boss", "v-pale", "v-leaf", "v-throat", "v-felt", "v-garland", "v-wall", "v-old", "v-gold", "v-bronze", "v-brass", "v-petals", "v-trough", "v-wave", "v-gong", "v-disc", "v-pipe", "v-dark", "v-deep", "v-vault", "v-floor", "v-line", "v-bossed", "v-stand", "v-top", "v-lit", "v-cool", "v-glow"]}
 
 
 def table(me):

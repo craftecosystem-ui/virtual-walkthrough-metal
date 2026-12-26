@@ -6,7 +6,7 @@ import numpy as np
 from scipy.interpolate import CubicSpline
 
 from parts import beam, half
-from ring import TAU, soften, unit
+from ring import TAU, runs, soften, unit
 
 SIDES, ROUND, BACK, DEEP = 9, 56, 20, 12  # corners of a tube, of a rim, of a bell from behind, of the throat
 FELT = 6.0  # light points: the shadow at the foot of a small work needs them
@@ -18,7 +18,7 @@ class Group:
 
     def __init__(self, R, foot, n, floor, mirror=False, tube="v-bell", bright="v-horn"):
         self.R, self.o, self.Y, self.tube, self.bright = R, np.asarray(foot, float) * [1, 0, 1], floor, tube, bright
-        self.pipe = "v-tube" if tube == "v-bell" else tube
+        self.pipe = {"v-bell": "v-tube", "v-pale": "v-draw"}.get(tube, tube)
         self.n = unit(np.asarray(n, float) * [1, 0, 1])
         self.t = np.cross([0, 1, 0], self.n) * (-1 if mirror else 1)
 
@@ -84,7 +84,7 @@ def flare(k, r, long, g=.75, n=6):
 
 def ferrule(G, p, t, r, wide=.055, n=8):
     q = [(r - .002, -wide / 2 - .006), (r + .010, -wide / 2 + .004), (r + .010, wide / 2 - .004), (r - .002, wide / 2 + .006)]
-    G.R.turned(G.bright, q, p, n, axis=t, dens=.5)
+    G.R.turned("v-brass" if r < .07 else G.bright, q, p, n, axis=t, dens=.5)
 
 
 def horn(G, pts, k, long, r0=.028, r1=.062, dark=.27, joints=(.22, .48, .74), shape=.75, garland=.075, sing=False, bend=.36, sides=SIDES, round_=None, wire=None, rows=6):
@@ -116,7 +116,8 @@ def horn(G, pts, k, long, r0=.028, r1=.062, dark=.27, joints=(.22, .48, .74), sh
     R.turned(G.tube, prof[:i + 1], p0, back, axis=ax, dens=1.0, cuts=(cut,))
     rounds = max(4, round(TAU * k / GARLAND)) * GARLAND / TAU
     g = prof[i:]
-    R.turned("v-garland", np.stack([g[:, 0] + .003, g[:, 1]], 1), p0, back, axis=ax, dens=1.1, wide=rounds)
+    band = max(4, round(TAU * float(g[:, 0].mean()) / GARLAND)) * GARLAND / TAU  # measured at the middle of the band
+    R.turned("v-garland", np.stack([g[:, 0] + .003, g[:, 1]], 1), p0, back, axis=ax, dens=1.1, wide=band)
     R.turned(G.bright, half(float(qq[i]) + .001, .007, 3), p0 + ax * zz[i], back, axis=ax, dens=.4)
     a = np.linspace(-140, 80, 4)  # the rim is rolled over a wire
     w = wire or (.013 if sing else .019)
@@ -128,7 +129,7 @@ def horn(G, pts, k, long, r0=.028, r1=.062, dark=.27, joints=(.22, .48, .74), sh
     a = np.r_[[[float(np.interp(z0, zz, inn[:, 0])), z0]], inn[(zz > z0 + .01) & (zz < zd - .004)], [[d * .966, zd + .006]]]
     b = np.r_[[[d * .966, zd + .006]], inn[zz > zd + .004]]
     a = np.r_[[[1e-9, a[0, 1] + .004], [a[0, 0] * .97, a[0, 1] + .004]], a[1:-1] * [.97, 1], a[-1:]]
-    R.turned("v-deep", a, p0, deep, axis=ax, dens=.6, inside=True)
+    R.turned("v-deep", a, p0, deep, axis=ax, dens=.6, inside=True, cuts=[i for _, i in runs(a[:, 0], 1.5)[:-1]])
     if sing:
         R.turned("v-throat", b, p0, rim, axis=ax, dens=1.2, inside=True, wide=(k + d) / 2)
     else:  # an engraved band between two beads runs round inside the rim as well
@@ -147,7 +148,7 @@ def horn(G, pts, k, long, r0=.028, r1=.062, dark=.27, joints=(.22, .48, .74), sh
 def stay(G, a, b, r=.008):
     """A small turned stay between two tubes."""
     R, t, h = G.R, unit(b - a), np.linalg.norm(b - a)
-    R.turned(G.bright, [(.019, 0), (r, .018), (r * 2, h * .5), (r, h - .018), (.019, h)], a, 5, axis=t, dens=.3)
+    R.turned("v-brass", [(.019, 0), (r, .018), (r * 2, h * .5), (r, h - .018), (.019, h)], a, 5, axis=t, dens=.3)
 
 
 def reed(G, h, low=.17, reach=.02, dish=.10, back=.30):
@@ -182,7 +183,7 @@ def lamp(G, h, to, value=1.0, up=.17, out=.44, wide=.3, colour=(1, .92, .80)):
     L, _ = path(q, .2, .4)
     R.tube(G.bright, L, .0065, 5, dens=.2)
     d = unit(np.asarray(to) - e)
-    R.turned(G.bright, [(.008, -.045), (.020, -.034), (.026, .012), (.022, .014)], e, 10, axis=d, dens=.3)
+    R.turned("v-brass", [(.008, -.045), (.020, -.034), (.026, .012), (.022, .014)], e, 10, axis=d, dens=.3)
     R.turned("v-glow", [(.021, .010), (1e-9, .011)], e, 10, axis=d, dens=.2)
     w = np.linalg.norm(np.asarray(to) - e)
     a, k = cone(wide, w)

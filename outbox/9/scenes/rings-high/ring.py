@@ -86,12 +86,23 @@ def ways(path, more):
     Path(path).write_bytes(struct.pack("<4sII", b"glTF", 2, 28 + len(head) + len(blob)) + struct.pack("<I4s", len(head), b"JSON") + head + struct.pack("<I4s", len(blob), b"BIN\0") + bytes(blob))
 
 
-ROUNDS = {"v-horn": .64, "v-bell": .64, "v-pale": .64, "v-cone": .64, "v-tube": .16}  # skins that show a seam unless they go round a whole number of times
+ROUNDS = {"v-horn": .64, "v-bell": .64, "v-pale": .64, "v-cone": .64, "v-tube": .16, "v-draw": .16}  # skins that show a seam unless they go round a whole number of times
 
 
 def whole(skin, r):
     k = ROUNDS.get(skin)
     return r if k is None else max(1, round(TAU * r / k)) * k / TAU
+
+
+def runs(r, most=1.7):
+    """Cuts a row of radii where they change much, so that a picture laid round it is pulled nowhere more than `most` times."""
+    out, a = [], 0
+    for i in range(1, len(r)):
+        q = np.maximum(np.asarray(r[a:i + 1], float), 1e-6)
+        if q.max() / q.min() > most and i - a > 1:
+            out.append((a, i - 1))
+            a = i - 1
+    return out + [(a, len(r) - 1)]
 
 
 class Room:
@@ -195,7 +206,10 @@ class Room:
         P = C[:, None] + r[:, None, None] * (np.cos(g) * A[:, None] * flat + np.sin(g) * B[:, None])
         slope = np.gradient(r) / np.maximum(np.linalg.norm(np.gradient(C, axis=0), axis=1), 1e-9)
         s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]
-        self.add(skin, P, N - slope[:, None, None] * t[:, None], np.stack(np.broadcast_arrays(g[..., 0] * whole(skin, max(r.mean(), .008)), s[:, None]), -1), dens=dens)
+        N = N - slope[:, None, None] * t[:, None]
+        for i, j in runs(r):
+            k = slice(i, j + 1)
+            self.add(skin, P[k], N[k], np.stack(np.broadcast_arrays(g[..., 0] * whole(skin, max(r[k].mean(), .008)), s[k, None]), -1), dens=dens)
 
     def mirrored(self, rows, part):
         """The west half: x turned round. Pictures keep their reading, so u runs the other way."""
