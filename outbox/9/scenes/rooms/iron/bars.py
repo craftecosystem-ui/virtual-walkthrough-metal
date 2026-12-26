@@ -7,6 +7,7 @@ The tongue under a work is slit out of the leaf below it and bent forward; the s
 import math
 
 import numpy as np
+from scipy.interpolate import LinearNDInterpolator
 from scipy.interpolate import PchipInterpolator
 
 import layout as Y
@@ -26,7 +27,7 @@ GROUPS = {
 }
 # the same work once more behind the true one, so many times its size
 LARGE = {4: 5, 2: 2.6, 9: 2, 10: 3}
-LAMP = {3: 20, 4: 17, 5: 32, 8: 21, 10: 2.6, 9: 22, 11: 9}
+LAMP = {2: 11, 3: 20, 4: 5, 5: 34, 6: 10, 7: 8, 8: 13, 10: 3.4, 9: 9, 11: 6}
 # the second work on a stand: the number of the stand and a hundred
 
 
@@ -355,6 +356,7 @@ def blade(q, root, x, f, wide, tongue, high, form, seed, bar_=(.13, .11)):
     low = o + X[..., None] * x + Z[..., None] * f - (.0055 + .0125 * (1 - np.maximum(e_ ** 4, np.clip(d / d.max(), 0, 1)[:, None] ** 6)))[..., None] * UP
     Tuv = np.stack([X + .4 + .13 * seed, Z + .2], -1)
     up_ = np.broadcast_to(UP, top_.shape)
+    TRAY.update(o=o, x=x, f=f, X=X, Z=Z, high=LinearNDInterpolator(np.stack([X.ravel(), Z.ravel()], 1), top_[..., 1].ravel()))
     q.add("blades", "table", top_, soft_(top_, np.broadcast_to(UP, (len(top_), 3))), Tuv, faces(*top_.shape[:2]))
     q.add("blades", "forged", low, -up_, Tuv, faces(*top_.shape[:2]))
     E = np.concatenate([top_[:, 0], top_[::-1, -1]])
@@ -400,28 +402,53 @@ def post(q, c, f, x, high, deep, seed):
     bar(q, "holder", L, x * .02 + f, np.interp(t, [0, .05, .16, .5, .8, 1], [.030, .026, .016, .012, .014, .019]), np.interp(t, [0, .05, .16, .5, .8, 1], [.022, .018, .015, .012, .008, .005]), seed, edge=.003, rough=.09, plain="table")
 
 
+TRAY = {}  # the tongue made last: its middle, its ways across and forward, and how high it lies at every place
 SEGMENTS = {"1": "bc", "2": "abged", "3": "abgcd", "5": "afgcd", "6": "afgedc", ".": ".", ":": ":"}
 
 
-def mark(q, at, f, x, text, high=.020):
-    """How many times its true size a piece has, in small bright strokes laid into the tray: 1:1 before the work itself, 3:1 before its enlargement."""
+def free(text, across, taken, high=.020):
+    """A place for a mark on the tongue: as near its front edge as can be, clear of the edge and before the things that stand there, not behind them. taken: (across, forward, half breadth, half depth)."""
+    h = np.array([breadth(text, high) / 2 + .006, high / 2 + .007])
+    best = None
+    for t in np.arange(TRAY["Z"].max(), .02, -.003):
+        for u in across + np.arange(-.08, .081, .005):
+            rim_ = [(u + a * h[0], t + b * h[1]) for a in (-1, 0, 1) for b in (-1, 0, 1)]
+            if np.isnan(TRAY["high"](rim_)).any() or any(abs(u - a) < h[0] + c and t < b + h[1] + d for a, b, c, d in taken):
+                continue
+            cost = 3 * abs(u - across) + .8 * (TRAY["Z"].max() - t)
+            if best is None or cost < best[0]:
+                best = cost, u, t
+    assert best, ("no place for the mark", text)
+    return best[1:]
+
+
+def breadth(text, high=.020):
+    w, t = high * .55, high * .15
+    return sum(t * 2.4 if c in ".:" else t * 1.4 if c == "1" else w + t * 1.6 for c in text)
+
+
+def mark(q, place, text, high=.020):
+    """How many times its true size a piece has, in small bright strokes laid into the tongue: 1:1 before the work itself, 3:1 before its enlargement."""
+    f, x = TRAY["f"], TRAY["x"]
+    at = TRAY["o"] + x * place[0] + f * place[1]
+    lie = lambda P: np.stack([P[:, 0], TRAY["high"]((P - TRAY["o"]) @ x, (P - TRAY["o"]) @ f) + .0014, P[:, 2]], 1)
     w, t = high * .55, high * .15
     s = {"a": (0, 1, w, 1), "g": (0, .5, w, .5), "d": (0, 0, w, 0), "f": (0, .5, 0, 1), "b": (w, .5, w, 1), "e": (0, 0, 0, .5), "c": (w, 0, w, .5)}
-    wide = lambda c: t * 2.4 if c in ".:" else t * 1.4 if c == "1" else w + t * 1.6
-    u = -sum(wide(c) for c in text) / 2
+    wide = lambda c: breadth(c, high)
+    u = -breadth(text, high) / 2
     for c in text:
         parts = [(0, v, 0, v) for v in ((.28, .72) if c == ":" else (.02,))] if c in ".:" else [(w, 0, w, 1)] if c == "1" else [s[k] for k in SEGMENTS[c]]
         for a, b, d, e in parts:
             back = w if c == "1" else 0
             m = at + x * (u + (a + d) / 2 - back) - f * high * ((b + e) / 2 - .5)
             h = np.array([abs(d - a) / 2 + t / 2, abs(e - b) * high / 2 + t / 2 * (1 if e == b or c == "1" else -1)])  # the strokes meet, none lies on another
-            P = np.array([m + x * i * h[0] - f * j * h[1] + UP * .0006 for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+            P = lie(np.array([m + x * i * h[0] - f * j * h[1] for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]))
             q.add("holder", "mark", P, np.broadcast_to(UP, P.shape), np.stack([(P - at) @ x, (P - at) @ f], 1) + .2, np.array([[0, 1, 2], [0, 2, 3]]))
-            L = P - UP * .008
+            L = P - UP * .004
             for i in range(4):
                 E = np.array([L[i], L[(i + 1) % 4], P[(i + 1) % 4], P[i]])
                 o = unit((E[0] + E[1]) / 2 - m - UP * ((E[0] + E[1]) / 2 - m)[1])
-                q.add("holder", "mark", E, np.broadcast_to(o, E.shape), np.array([(0, 0), (1, 0), (1, 1), (0, 1)]) * [np.linalg.norm(E[1] - E[0]), .008], np.array([[0, 1, 2], [0, 2, 3]]))
+                q.add("holder", "mark", E, np.broadcast_to(o, E.shape), np.array([(0, 0), (1, 0), (1, 1), (0, 1)]) * [np.linalg.norm(E[1] - E[0]), .004], np.array([[0, 1, 2], [0, 2, 3]]))
         u += wide(c)
 
 
@@ -552,18 +579,18 @@ class Group:
                 size = (w["width"], w["height"], w["depth"])
                 lay, _ = leaning(size, 12)
                 lay2, room2 = leaning([v * k for v in size], 12)
-                at = fold + f * (deep - .055) + x * side
+                at = fold + f * (deep - .068) + x * side
                 b_ = fold + f * big[0] + UP * big[1]
                 for e in (-1, 1):
                     c = b_ + x * e * .28 * room2[0]
                     post(q, c - UP * big[1], f, x, big[1], .055, 40 + i + e)
-                mark(q, fold + f * (deep - .029 - (.004 if side > 0 else 0)) + x * (side if side < 0 else side - .022), f, x, "1:1")
+                mark(q, free("1:1", side, [(side, deep - .068, size[0] / 2, .016)]), "1:1")
                 self.placed[i] = dict(at=at, big=b_, k=k, lay=lay, lay2=lay2, turn=math.degrees(math.atan2(f[0], f[2])), size=size, f=f, x=x)
             lamp(H, tip, along, f, x, fold + f * deep * .45 + UP * .11, LAMP.get(n, 17), .40)
-            mark(q, fold + f * .150 + x * .02, f, x, "3:1")
-            aim = fold + f * .14 + x * .09 + UP * .065  # the hardy is dark: it reads only with light from above and the side
+            mark(q, (.02, .150), "3:1")
+            aim = fold + f * .14 + x * .09 + UP * .055  # the hardy is dark: it reads only with light from above and the side
             p = fold + f * .24 + x * .42 + UP * .40
-            H.light("work", "SPOT", p, 34 * float(np.linalg.norm(aim - p)) ** 2 / .12, (1, .90, .76), size=.03, to=aim, wide=22, blend=.8)
+            H.light("work", "SPOT", p, 46 * float(np.linalg.norm(aim - p)) ** 2 / .12, (1, .90, .76), size=.03, to=aim, wide=22, blend=.8)
             return
         lean = {4: 12, 2: 14, 7: -62, 9: 14, 11: 8}.get(n, 0)
         lay, room = leaning(size, lean)
@@ -578,8 +605,11 @@ class Group:
             for e in (-1, 1):
                 post(q, c + x * e * .28 * room2[0], f, x, high, min(.05, room2[2] + .02), 60 + n + e)
             easel(q, big, f, x, room2, 10, .005)
-            mark(q, fold + f * (deep - .029), f, x, "1:1")
-            mark(q, fold + f * (deep - .029) + x * broad * .30, f, x, f"{k:g}:1")
+            there = [(0, float((spot - fold) @ f), room[0] / 2, room[2] / 2)]
+            one = free("1:1", 0, there)
+            mark(q, one, "1:1")
+            text = f"{k:g}:1"
+            mark(q, free(text, broad * .27, [(0, there[0][1], room[0] / 2 + .012, there[0][3])] + [(*one, breadth("1:1") / 2 + .012, .012)] + [(e * .28 * room2[0], float((c - fold) @ f), .02, .04) for e in (-1, 1)]), text)
         if n in (4, 2, 9, 11, 7):
             easel(q, spot, f, x, room, lean, max(.0014, .010 * room[1]))
         if n == 3:

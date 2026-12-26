@@ -448,8 +448,8 @@ def build():
     floors()
     placed, blocked = bars.everything(H)
     # her iron is smooth and dark and shows a lamp only where it throws it back: the main one stands where she mirrors it to the door, from the side, so that her openwork throws its shadow; the other a little beside those who stand before her
-    H.toward("figure", (159,), 3.00, (C[0], 1.42, C[2]), 34.0, 13, "bar", colour=(1, .80, .56), blend=.4)
-    H.toward("figure", (222,), 3.40, (C[0], 1.42, C[2]), 26.0, 13, "bar", colour=(1, .86, .70), blend=.4)
+    H.toward("figure", (159,), 3.00, (C[0], 1.42, C[2]), 23.0, 13, "bar", colour=(1, .80, .56), blend=.4)
+    H.toward("figure", (222,), 3.40, (C[0], 1.42, C[2]), 18.0, 13, "bar", colour=(1, .86, .70), blend=.4)
     # a broad weak light from over each door: the tree, the arms and the floor stay readable
     for b in (245, 160):
         H.toward("fill", (b,), 3.35, (C[0], 2.20, C[2]), 15.0, 76, "bar", colour=(1, .82, .62), blend=1.0)
