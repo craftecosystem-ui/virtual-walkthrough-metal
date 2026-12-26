@@ -240,7 +240,7 @@ def doors(R):
 
 
 def block(R, id_, high, r, sign, half):
-    """A stand: a block sawn from the same iron, one corner cut off as the piece fell. All its sides are etched like the walls of the western half."""
+    """A stand: a block sawn from the same iron, one corner cut off as the piece fell. All its sides are etched like the walls of the western half. Small things need three times the light points of a wall."""
     s = STAND[id_]
     x, z = abs(s["x"]) if "herald" not in id_ else s["x"], s["z"]
     R.stands[id_] = {"top": round(high, 3)}
@@ -267,20 +267,20 @@ def block(R, id_, high, r, sign, half):
         face = "block"
         P = np.stack([put(np.stack([A[k], B[k]]), low), put(np.stack([A[k], B[k]]), h)])
         T = np.array([[(0, low), (long2, low)], [(0, h), (long2, h)]]) + [x * 1.7 + k, z * .3]
-        R.add(face, P, np.broadcast_to(M[k], P.shape), T, look=M[k], dens=1.3)
+        R.add(face, P, np.broadcast_to(M[k], P.shape), T, look=M[k], dens=3.9)
         P = np.stack([put(np.stack([B[k], A[j]]), low), put(np.stack([B[k], A[j]]), h)])
-        R.add("top", P, np.broadcast_to(np.stack([M[k], M[j]]), P.shape), np.array([[(0, low), (.01, low)], [(0, h), (.01, h)]]), look=np.broadcast_to(np.stack([M[k], M[j]]), P.shape), dens=.6)
+        R.add("top", P, np.broadcast_to(np.stack([M[k], M[j]]), P.shape), np.array([[(0, low), (.01, low)], [(0, h), (.01, h)]]), look=np.broadcast_to(np.stack([M[k], M[j]]), P.shape), dens=1.8)
         for a, a2, n1, n2, g in ((A[k], B[k], k, k, long2), (B[k], A[j], k, j, .01)):
             P = np.stack([put(np.stack([a, a2]), h), put(np.stack([a - out[n1] * b, a2 - out[n2] * b]), high)])
             N = np.stack([np.stack([M[n1], M[n2]]), np.stack([up, up])])
-            R.add("top", P, N, np.array([[(0, 0), (g, 0)], [(0, .01), (g, .01)]]), look=N, dens=.6)
+            R.add("top", P, N, np.array([[(0, 0), (g, 0)], [(0, .01), (g, .01)]]), look=N, dens=1.8)
         s2 = 1 - .045 / min(w, d)
         P = np.stack([put(np.stack([q[k], q[j]]) * s2, 0), put(np.stack([q[k], q[j]]) * s2, low + .002)])
-        R.add("top", P, np.broadcast_to(M[k], P.shape), np.array([[(0, 0), (long2, 0)], [(0, low), (long2, low)]]), look=M[k], dens=.5)
+        R.add("top", P, np.broadcast_to(M[k], P.shape), np.array([[(0, 0), (long2, 0)], [(0, low), (long2, low)]]), look=M[k], dens=1.5)
     ring = np.concatenate([np.stack([A[k] - out[k] * b, B[k] - out[k] * b]) for k in range(m)])
     k = np.arange(len(ring))
     P = np.r_[ring, [ring.mean(0)]]
-    R.add("top", put(P, high), np.tile(up, (len(P), 1)), P + [x, z], np.stack([k, np.roll(k, -1), np.full(len(k), len(k))], 1), dens=1.6)
+    R.add("top", put(P, high), np.tile(up, (len(P), 1)), P + [x, z], np.stack([k, np.roll(k, -1), np.full(len(k), len(k))], 1), dens=4.0)
     return at + [0, high, 0]
 
 
@@ -298,14 +298,14 @@ def cradle(R, id_, top, sign):
         foot = top + t * u + n * back
         c = foot + up * (RISE + axis)
         w = half + .0065
-        R.turned("top", soften([(.030, 0), (.030, .005, .002), (.012, .010, .004), (.0075, .024)], .002, 2), foot, 28, dens=1.5)
-        R.tube("top", [foot + up * .008, foot + up * (RISE + axis - w) * .5, c - up * w], [.0080, .0062, .0075], 8, dens=1.2)
+        R.turned("top", soften([(.030, 0), (.030, .005, .002), (.012, .010, .004), (.0075, .024)], .002, 2), foot, 28, dens=4.5)
+        R.tube("top", [foot + up * .008, foot + up * (RISE + axis - w) * .5, c - up * w], [.0080, .0062, .0075], 8, dens=3.6)
         for e in (-1, 1):                            # an arm goes round to a little over the middle and curls away from the work
             g = np.linspace(0, math.radians(100), 11)
             arc = c + w * (np.sin(g)[:, None] * n * e - np.cos(g)[:, None] * up)
             k = np.linspace(.35, math.radians(200), 7)
             tip = arc[-1] + .010 * ((1 - np.cos(k))[:, None] * n * e + np.sin(k)[:, None] * up)
-            R.tube("top", np.r_[arc, tip], np.r_[np.linspace(.0070, .0046, 11), np.linspace(.0042, .0026, 7)], 8, dens=1.2)
+            R.tube("top", np.r_[arc, tip], np.r_[np.linspace(.0070, .0046, 11), np.linspace(.0042, .0026, 7)], 8, dens=3.6)
     return top + up * RISE
 
 
@@ -321,21 +321,21 @@ def holder(R, id_, top, sign):
     way = lambda g, r: r * (np.sin(g)[:, None] * t + np.cos(g)[:, None] * n)
     if id_ == "sky-east-9":
         c, r = top + t * .0004 - n * .0065, .0255 + .0038
-        R.tube("top", c + up * .118 + way(np.linspace(0, TAU, 33), r), .0028, 8, dens=1.2)
+        R.tube("top", c + up * .118 + way(np.linspace(0, TAU, 33), r), .0028, 8, dens=3.6)
         for g in np.radians([60, 180, 300]):
             f = way(np.array([g]), 1.0)[0]
-            R.tube("top", [c + f * .062 + up * .004, c + f * .040 + up * .060, c + f * r + up * .118], [.0042, .0032, .0028], 8, dens=1.2)
+            R.tube("top", [c + f * .062 + up * .004, c + f * .040 + up * .060, c + f * r + up * .118], [.0042, .0032, .0028], 8, dens=3.6)
     if id_ == "sky-west-2" and second(id_):          # the socket behind the graphometer lies on a low bar
         c = top + n * (SECOND[id_][2] - .070)
-        R.turned("top", soften([(.011, 0), (.011, .0022, .001), (.004, .0035)], .001, 2), c, 12, dens=1.2)
-        R.tube("top", [c - t * .015 + up * .0068, c + up * .0068, c + t * .015 + up * .0068], .0034, 8, dens=1.2)
+        R.turned("top", soften([(.011, 0), (.011, .0022, .001), (.004, .0035)], .001, 2), c, 12, dens=3.6)
+        R.tube("top", [c - t * .015 + up * .0068, c + up * .0068, c + t * .015 + up * .0068], .0034, 8, dens=3.6)
     if id_ in WIRES:                                 # two bent wires under a watch that stands on its edge: a low tip before it, a long arm behind
         x, line = WIRES[id_]
         for e in (-1, 1):
-            R.tube("top", [top + t * x * e + n * z + up * y for z, y in line], np.r_[.0009, np.full(len(line) - 2, .0012), .0009], 8, dens=1.2)
+            R.tube("top", [top + t * x * e + n * z + up * y for z, y in line], np.r_[.0009, np.full(len(line) - 2, .0012), .0009], 8, dens=3.6)
     if id_ == "sky-west-7":
         for g in (90, 270):
-            R.tube("top", top + n * .006 + up * .0032 + way(np.radians(np.linspace(g - 42, g + 42, 13)), .0355), .0032, 8, dens=1.2)
+            R.tube("top", top + n * .006 + up * .0032 + way(np.radians(np.linspace(g - 42, g + 42, 13)), .0355), .0032, 8, dens=3.6)
 
 
 def beam(R, at, to, power, colour, size=(.3, .3), spread=120, axis=None, gleam=True):
@@ -579,7 +579,18 @@ def room():
     R.guests += [{**g, "at": flip(g["at"])} for g in W.guests]
     halls(R)
     landing(R)
+    faces(R)
     return R
+
+
+def faces(R):
+    """For the program, in the form that Bronze and the Lamp write: which work stands on a stand, the place of its lowest point in the house, and which way it looks (degrees about the upright; 0 to +z, 90 to +x). "second" is the other work of a stand."""
+    for g in R.guests:
+        q = R.stands[g["stand"]]
+        say = {"file": g["work"], "at": [round(float(v), 4) for v in g["at"]], "turn": round(float(g["turn"]) % 360, 2)}
+        q.update({"second": {"small": say}} if "small" in q else {"turn": say["turn"], "small": say})
+    lost = [k for k, q in R.stands.items() if "small" not in q]
+    assert not lost, lost
 
 
 HULL = {"axis": [0, 0], "profile": [[23, round(Y, 2)], [22.5, round(Y + 4, 2)], [18, round(Y + 6.9, 2)], [IN, round(Y + 8.6, 2)]]}
