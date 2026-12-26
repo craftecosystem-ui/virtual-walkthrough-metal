@@ -80,7 +80,7 @@ def spout(R, s, clean):
         return pt(wall(q), a, Y + q)
     to = -pt(1, s["a"], 0)
     R.surface("v-bowl", hull, us, np.linspace(0, 1, 13), to, dens=1.0, shift=(s["a"] * .37, 0))
-    R.surface("v-bed", bed, us, np.linspace(0, 1, 9), (0, 1, 0), dens=1.4)
+    R.surface("v-bed", bed, us, np.linspace(0, 1, 9), (0, 1, 0), dens=1.4, T=lambda P: np.stack([P[..., 0], -P[..., 2]], -1))
     U, V = np.meshgrid(us, np.linspace(0, 1, 11))
     H = back(U, V)[..., 1] - Y
     R.surface("v-clean" if clean else "v-soot", back, us, np.linspace(0, 1, 11), to, dens=1.4, T=np.stack([(U * .5 + .5) * 2.4, np.clip((H - s["y"]) / (s["h"] - s["y"]), 0, 1) * 1.6], -1))
@@ -236,8 +236,8 @@ def works(R, side):
                 flame(R, pt(float(x) + .055, float(a), Y + float(y) + .055))
         big = k == 1  # light of the flames on bowl and rubbed metal: in the bake alone
         for e in (-1, 1):
-            light(R, p + n * -.15 + t * e * .75 + [0, .30, 0], pt(20.4, s["a"] + e * s["w"] * M * .4, Y + s["y"] + .75), (26 if big else 17) * (.45 if k == 0 else 1), (1, .62, .30), 150, (.12, .12), True)
-        light(R, p + n * 1.7 + [0, .9, 0], p + [0, -.45, 0], (20 if big else 10) * (.5 if k == 0 else 1), (1, .72, .44), 90, (.9, .25), True)
+            light(R, p + n * -.15 + t * e * .75 + [0, .30, 0], pt(20.4, s["a"] + e * s["w"] * M * .4, Y + s["y"] + .75), (26 if big else 17), (1, .62, .30), 150, (.12, .12), True)
+        light(R, p + n * 1.7 + [0, .9, 0], p + [0, -.45, 0], (24 if big else 16), (1, .72, .44), 90, (.9, .25), True)
     for k, a in enumerate(NICHES):
         no = k + 1
         n = pt(1, a, 0)
@@ -251,17 +251,19 @@ def works(R, side):
             guest(R, side, no, q, n)
             lit(R, q, w[1], w[2], n, 1 if k % 2 else -1, .9)
         if k:  # a little light runs down each pier from under the vault
-            light(R, pt(14.4, a - 6.96, Y + 5.6), pt(12.5, a - 6.96, Y + 1.6), 9, (1, .74, .46), 100, (.5, .05), True)
+            light(R, pt(14.4, a - 6.96, Y + 5.6), pt(12.5, a - 6.96, Y + 1.6), 48, (1, .74, .46), 100, (.5, .05), True)
         light(R, pt(12.45, a + 2.6, Y + 2.9), pt(11.5, a - .8, Y + 1.5), 18, (1, .70, .40), 110, (.10, .10), True)
 
 
 def glow(R):
-    """Light of the flames that falls over the rim on the green outer wall, so that the rim stands before it as a dark line; the wall by the door stays dark. In the bake alone."""
+    """Light of the flames that falls over the rim on the green outer wall, so that the rim stands before it as a line; and the glow of the whole vessel, from the door on. Only the oil and the soot stay dark. In the bake alone."""
     for a in np.arange(A0 + 5, A1 - 3, 7.0):
-        near = max(np.exp(-((a - s["a"]) / 11) ** 2) * (1.9 if k == 1 else 0 if k == 0 else .8) for k, s in enumerate(SPOUTS))
+        near = max(np.exp(-((a - s["a"]) / 11) ** 2) * (1.3 if k == 1 else .8) for k, s in enumerate(SPOUTS))
         h = float(rim(a))
-        light(R, pt(float(wall(h)) + .38, a, Y + h + .02), pt(21.5, a, Y + h + 1.1), 44 * (.10 + near) * float(np.clip((roof(21) - h - .55) / 1.1, 0, 1)), (1, .88, .70), 130, (1.6, .12), True)
-        light(R, pt(16.2, a, Y + 4.6), pt(19.6, a, Y + .7), 4.5 * (.30 + near), (1, .84, .64), 110, (1.8, .8), True)  # what the vault gives back, almost white
+        light(R, pt(float(wall(h)) + .38, a, Y + h + .02), pt(21.5, a, Y + h + 1.1), 60 * (.45 + near) * float(np.clip((roof(21) - h - .55) / 1.1, 0, 1)), (1, .88, .70), 130, (1.6, .12), True)
+        light(R, pt(15.6, a, Y + 4.4), pt(19.4, a, Y + .6), 52 * (.7 + .3 * near), (1, .78, .52), 120, (1.9, 1.0), True)  # what the vault gives back on the vessel
+        light(R, pt(20.2, a, Y + min(h + .30, 2.6)), pt(16.6, a, Y + 6.1), 24, (1, .78, .54), 140, (1.9, .3), True)  # and what the vessel gives to the vault
+        light(R, pt(13.1, a, Y + 4.7), pt(15.4, a, Y + 7.2), 19, (1, .82, .60), 150, (1.9, .3), True)
 
 
 def wick(R):

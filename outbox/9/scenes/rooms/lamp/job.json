@@ -111,21 +111,6 @@
    ],
    "fov": 72,
    "judge": "middle"
-  },
-  {
-   "name": "lamp-back",
-   "eye": [
-    4.26,
-    57.62,
-    16.354
-   ],
-   "at": [
-    14.019,
-    57.72,
-    11.763
-   ],
-   "fov": 84,
-   "judge": "middle"
   }
  ],
  "judge": true
