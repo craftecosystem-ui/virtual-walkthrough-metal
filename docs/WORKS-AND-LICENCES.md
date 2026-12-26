@@ -21,7 +21,7 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Thread Bell | 15 | 5 | 10 | 5 |
 | Iron Bell | 11 | 8 | 3 | 0 |
 | Bidri Bell | 9 | 9 | 0 | 0 |
-| Silver Bell | 9 | 7 | 2 | 0 |
+| Silver Bell | 9 | 9 | 0 | 0 |
 | Gold Bell | 11 | 5 | 6 | 0 |
 | Lamp | 33 | 29 | 4 | 24 |
 | The Dancer, crown | 12 | 12 | 0 | 6 |
@@ -29,7 +29,7 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Fire | 8 | 6 | 2 | 0 |
 | Body | 24 | 13 | 11 | 0 |
 | Sky | 6 | 5 | 1 | 0 |
-| **All** | **207** | **149** | **58** | **47** |
+| **All** | **207** | **151** | **56** | **47** |
 
 Works that lie in two rooms: 1. They stand in the row of each room and count once in all.
 
@@ -68,8 +68,6 @@ Name the author, link the licence, say what was changed. These are the works und
 | Iron Bell | [Sword guard with Yoshitsune, Benkei and a plum tree](https://sketchfab.com/3d-models/05ba93c652524bd3a31d57306e84835b) | Museum für Kunst und Gewerbe Hamburg | Museum für Kunst und Gewerbe Hamburg |
 | Iron Bell | [Iron with a rooster, filled with coals](https://zenodo.org/records/17749998) | Miladinov, Peter, Kamburov, Cyril | Specialized Museum of Carving and Iconography, Tryavna, Bulgaria (Raykova House) |
 | Iron Bell | [Door lock from a burnt house](https://sketchfab.com/3d-models/1fce28ba5c2e499f920552fa856941d1) | Abigail Gancz | North Carolina Archaeological Collection, Research Laboratories of Archaeology, University of North Carolina at Chapel Hill |
-| Silver Bell | [Punch-marked silver coin, Mauryan](https://sketchfab.com/3d-models/928b298099a2411a89d4a5946c197b34) | Frank McMains | not told |
-| Silver Bell | [Silver rupee in the name of Shah Alam II, Chhatarpur](https://sketchfab.com/3d-models/19d374beda1f4e88a34f8e829f3c6e45) | Frank McMains | not told |
 | Gold Bell | [Gold crown from the Cheonmachong tomb](https://sketchfab.com/3d-models/d9b3c2ddf8464605a8dd9e9b0f2b5f3e) | KOREA HERITAGE SERVICE [KHS] | not told |
 | Gold Bell | [Chain of Alexandra, rector's chain of the university in Kraków](https://sketchfab.com/3d-models/c0ee4ef32ba044d893f96214712221f1) | Virtual Museums of Małopolska | Jagiellonian University Museum, Collegium Maius |
 | Gold Bell | [Gold solidus of Valentinian I, 1 of 21 in the Kapulukaya hoard](https://zenodo.org/records/20371912) | Baker, May, Cizmeli Ogun, Zeynep, Aslan, Sinem | Erimtan Archaeology and Arts Museum |
