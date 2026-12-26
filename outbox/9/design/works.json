@@ -20791,6 +20791,133 @@
      "shine"
     ]
    }
+  },
+  {
+   "id": "9f109d60",
+   "model": "9f109d603ba441b898e39dac7b350337",
+   "title": "Lamp from the house of Szymon Kluger",
+   "titleAsGiven": null,
+   "room": "lamp",
+   "spot": null,
+   "where": "lamp-herald-south, with the lock of the same house before it; both or neither",
+   "height": 0.234,
+   "width": 0.081,
+   "depth": 0.0836,
+   "sizeAsStated": "height 23.4 cm, diameter 10 cm",
+   "sizeFrom": "scaled by one factor to the height",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jewish Museum in Oświęcim",
+   "number": "MZ-291-O",
+   "link": "https://sketchfab.com/3d-models/9f109d603ba441b898e39dac7b350337",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2881",
+   "date": "Middle or second half of the 20th century",
+   "place": "Found at Oświęcim, Poland",
+   "material": "Glass, metal",
+   "unknown": null,
+   "note": "At this height the scan is 8.1 cm wide and 8.4 cm deep; the 10 cm of diameter in the record do not fit it.",
+   "faults": "The chimney glass and the mirror look drawn on the computer, not scanned.",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/9f109d60.far.glb",
+     "triangles": 9875,
+     "bytes": 267488
+    },
+    "near": {
+     "file": "web/pieces/9f109d60.glb",
+     "triangles": 215241,
+     "bytes": 3245888
+    },
+    "full": {
+     "file": "web/pieces/9f109d60.full.glb",
+     "triangles": 290126,
+     "bytes": 5736536
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "Colour, metal and roughness are those of the scan. The glass of the foot is two shells, as in the scan: a green one, and a clear one over it. Left out: a third, wholly unseen shell of the chimney, and a hidden layer of the body that lay in the same plane as the mirror and broke it up. The mirror is drawn solid; behind it is the back plate."
+    ]
+   }
+  },
+  {
+   "id": "98a093f6",
+   "model": "98a093f614e44cc480070187300a4ab5",
+   "title": "Surface-mount box lock from the house of Szymon Kluger in Oświęcim",
+   "titleAsGiven": null,
+   "room": "lamp",
+   "spot": null,
+   "where": "lamp-herald-south, before the lamp of the same house; both or neither",
+   "height": 0.2287,
+   "width": 0.2699,
+   "depth": 0.0939,
+   "sizeAsStated": "width 27 cm, height 23 cm, depth 3,5 cm",
+   "sizeFrom": "scaled: width 27 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies on its back before the lamp",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jewish Museum in Oświęcim",
+   "number": "MZ-416-O",
+   "link": "https://sketchfab.com/3d-models/98a093f614e44cc480070187300a4ab5",
+   "record": "https://muzea.malopolska.pl/en/objects-list/3011",
+   "date": "late 19th century",
+   "place": "Oświęcim, Poland",
+   "material": "metal",
+   "unknown": null,
+   "note": "With its handle the file is 9.4 cm deep.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/98a093f6.far.glb",
+     "triangles": 2390,
+     "bytes": 220952
+    },
+    "near": {
+     "file": "web/pieces/98a093f6.glb",
+     "triangles": 69840,
+     "bytes": 3151952
+    },
+    "full": {
+     "file": "web/pieces/98a093f6.full.glb",
+     "triangles": 204178,
+     "bytes": 9663792
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      180
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": []
+   }
   }
  ]
 }
