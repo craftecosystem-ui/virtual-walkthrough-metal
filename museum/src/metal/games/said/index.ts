@@ -2,4 +2,6 @@
 import type { Lang } from '../../i18n/languages'
 
 export const SAID: Partial<Record<Lang, () => Promise<Record<string, string>>>> = {
+  bn: () => import('./bn.json').then((m) => m.default),
+  hi: () => import('./hi.json').then((m) => m.default),
 }

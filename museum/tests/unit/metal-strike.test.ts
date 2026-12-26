@@ -69,3 +69,7 @@ test('the skin of the bar follows the iron: no broken point, and the hook curls 
   work(q, 'draw', n, (i) => [5, 13, 22, 31, 40, 49, 8, 17, 26][(i >> 1) % 9], true); work(q, 'bend', n, (i) => [26, 38, 50, 62, 74, 86][i % 6]); b.shape(q); const p = b.geometry.attributes.position.array, N = b.geometry.attributes.normal.array, used = (q.l.length + 4) * 60
   for (let i = 0; i < used; i++) assert.ok(Number.isFinite(p[i]) && Math.abs(p[i]) < 0.4 && Number.isFinite(N[i])); const tip = b.at(0), low = Math.min(...b.spots.map((s) => s.y)); assert.ok(low < -0.02 && tip.x < Math.max(...b.spots.map((s) => s.x)) - 0.01, 'the point comes back'); assert.equal(b.geometry.drawRange.count, (q.l.length + 3) * 20 * 6)
 })
+test('each language of the game has every line, with the same places to fill', async () => {
+  const { GAME_WORDS, OTHERS } = await import('../../src/metal/games/words'), holes = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join(' ')
+  for (const [lang, get] of Object.entries(OTHERS)) { const { words } = await get(); assert.deepEqual(Object.keys(words), Object.keys(GAME_WORDS), lang); for (const [k, v] of Object.entries(GAME_WORDS)) { const own = words[k as keyof typeof GAME_WORDS]!; assert.ok(own.trim() && own !== v, `${lang} ${k}`); assert.equal(holes(own), holes(v), `${lang} ${k}`) } }
+})
