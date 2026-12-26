@@ -51,7 +51,7 @@ Rooms `fire-hall-north`, `fire-east`, `fire-hall-south`, `fire-west`: one file, 
 
 ## A place kept free
 
-The horse-drawn fire engine from Lviv, `57d0d360`: x -3.0, z -17.05 on the floor, turn -10, west of the north door. Its place and lamp are in the script (`ENGINE` in `layout.py`) and are built only when its file is proven. It is not in this bake.
+The horse-drawn fire engine from Lviv, `57d0d360`: x -2.1, z -18.2 on the floor, turn 90, along the way in from the north door and west of it. With its pump handles it is 3.23 m long. Its place and lamp are in the script (`ENGINE` in `layout.py`) and are built only when its file is proven. It is not in this bake.
 
 ## Held against what the engine can show
 
