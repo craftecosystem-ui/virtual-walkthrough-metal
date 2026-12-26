@@ -614,7 +614,7 @@ export const en = {
   'card.silver': 'Moonlight on beaten silver, and a fountain made for a table in Paris 700 years ago.',
   'card.gold': 'Four coins no wider than a thumb, and behind them one of them many times as large.',
   'card.fire': 'Metal runs from the ladle into the mould, and a bell begins.',
-  'card.house': 'Metal at home: hanging bowls full of light, niches, screens and hearths.',
+  'card.house': 'A home at evening, where the pots and jugs lie on swings among cushions.',
   'card.body': 'A dress pin grown larger than a person, for all that metal has held and adorned.',
   'card.lamp': 'A whole room shaped like an oil lamp, with small flames along its rim.',
   'card.name.body': 'The Body',
