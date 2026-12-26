@@ -1,6 +1,7 @@
 import json
 import math
 import os
+import re
 import struct
 import sys
 import time
@@ -772,7 +773,7 @@ FILES = {}
 def of_file(b, face, p):
     """The colour, linear, that the work's own file has at a point of its surface."""
     if b.name not in FILES:
-        id_, i = b.name.removeprefix("work-").split(".")[0].rsplit("-", 1)    # Blender calls the second of the same name ".001": a work beside its enlargement
+        id_, i = re.sub(r"\.\d{3}$", "", b.name.removeprefix("work-")).rsplit("-", 1)    # Blender calls the second of the same name ".001": a work beside its enlargement
         d = BELLS / "works" / id_
         q = json.loads((d / "info.json").read_text())[int(i)]
         a = None
