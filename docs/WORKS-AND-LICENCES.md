@@ -16,7 +16,7 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Room | Works | CC0 1.0 | CC BY 4.0 | Sacred |
 |---|---:|---:|---:|---:|
 | Copper Bell | 11 | 8 | 3 | 0 |
-| Bronze Bell | 10 | 10 | 0 | 6 |
+| Bronze Bell | 12 | 12 | 0 | 6 |
 | Brass Bell | 11 | 6 | 5 | 0 |
 | Thread Bell | 15 | 5 | 10 | 5 |
 | Iron Bell | 12 | 8 | 4 | 0 |
@@ -30,7 +30,7 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Body | 24 | 13 | 11 | 0 |
 | Sky | 6 | 5 | 1 | 0 |
 | Voice | 35 | 8 | 27 | 13 |
-| **All** | **243** | **158** | **85** | **60** |
+| **All** | **245** | **160** | **85** | **60** |
 
 <!-- /works:count -->
 
