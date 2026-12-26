@@ -24,6 +24,8 @@ const WHERE = {
   VERCEL_DEPLOY_HOOK_URL: 'g', VERCEL_ORG_ID: 'g', VERCEL_PROJECT_ID: 'g', ELEVENLABS_API_KEY: 'g',
   STRIPE_SECRET_KEY: 'v', STRIPE_WEBHOOK_SECRET: 'v', RAZORPAY_KEY_ID: 'v', RAZORPAY_KEY_SECRET: 'v', RAZORPAY_WEBHOOK_SECRET: 'v', PAYPAL_CLIENT_ID: 'v', PAYPAL_CLIENT_SECRET: 'v', PAYPAL_WEBHOOK_ID: 'v', PAYPAL_ENV: 'v',
 }
+/** Read while the site is built, and no secrets. As a sensitive value `vercel pull` would hand a build outside Vercel a placeholder. */
+const atBuild = (n) => n.startsWith('NEXT_PUBLIC_') || n === 'SUTRADHAR_URL'
 const args = process.argv.slice(2), check = args.includes('--check'), only = args.filter((a) => !a.startsWith('-'))
 const read = (f) => Object.fromEntries(fs.readFileSync(f, 'utf8').split(/\r?\n/).filter((l) => /^[A-Z0-9_]+=/.test(l)).map((l) => { const i = l.indexOf('='); return [l.slice(0, i), l.slice(i + 1).replace(/^(["'])(.*)\1$/, '$2')] }))
 const local = read('.env.local'), value = (n) => local[`LIVE_${n}`] || local[n] || ''
@@ -52,7 +54,7 @@ try {
     fs.writeFileSync(file, JSON.stringify({ Name: PATH + n, Value: v, Type: 'SecureString', Overwrite: true }), { mode: 0o600 })
     run('aws', ['ssm', 'put-parameter', '--region', REGION, '--cli-input-json', `file://${file.replace(/\\/g, '/')}`])
     if (WHERE[n].includes('g')) run('gh', ['secret', 'set', n, '-R', REPO], v)
-    if (WHERE[n].includes('v')) run('vercel', ['env', 'add', n, 'production', '--force', ...(n.startsWith('NEXT_PUBLIC_') ? ['--no-sensitive'] : ['--sensitive'])], v)
+    if (WHERE[n].includes('v')) run('vercel', ['env', 'add', n, 'production', '--force', ...(atBuild(n) ? ['--no-sensitive'] : ['--sensitive'])], v)
     console.log(`set      ${n}: Parameter Store${WHERE[n].includes('g') ? ', GitHub' : ''}${WHERE[n].includes('v') ? ', Vercel' : ''}`)
   }
 } finally { fs.rmSync(tmp, { recursive: true, force: true }) }

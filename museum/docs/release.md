@@ -61,10 +61,10 @@ Done on 26 December 2026:
 - Vercel: project `great-bell`, https://great-bell.vercel.app, root directory `museum`, Node 26, a deploy hook for `main`; building by itself is off.
 - Parameter Store, the secrets on GitHub, the variable `SITE_URL`, the environment `production` (only `main`).
 - The bucket allows the site's address (CORS).
+- `SUTRADHAR_URL` `NEXT_PUBLIC_SUTRADHAR_ORIGIN` `SUTRADHAR_VALUES` `SUTRADHAR_PREVIEW_SECRET`: Parameter Store and Vercel.
 
 Still open:
 
-- `SUTRADHAR_URL` `NEXT_PUBLIC_SUTRADHAR_ORIGIN` `SUTRADHAR_VALUES` `SUTRADHAR_PREVIEW_SECRET`: set at the release.
 - `ELEVENLABS_API_KEY` has no value and needs none: no workflow reads it.
 - Google sign-in: only the owner can add the site's address. As long as `GOOGLE_CLIENT_ID` is set on Vercel and the address is not allowed, the button stands there and Google's own window shows an error.
   Without `GOOGLE_CLIENT_ID` on Vercel there is no button, and one signs in with email and password. It should be left out there until the address is allowed.
@@ -76,4 +76,5 @@ Still open:
 2. The branch goes to `main`.
 3. `store`, by hand, with the number of the run of `rooms`. It refuses while works of the collection have no file, unless `incomplete` is ticked.
 4. `deploy`, by hand. It stops before the database is touched if the store does not hold this release.
-5. Every room is walked once on the live site.
+5. `curl -sI https://great-bell.vercel.app/sutradhar` must not answer 308: that would mean the site was built without `SUTRADHAR_URL`.
+6. Every room is walked once on the live site.
