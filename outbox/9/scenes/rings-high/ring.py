@@ -311,8 +311,8 @@ class Room:
         np.savez(out / "room.npz", names=list(mesh), skins=[v[0] for v in mesh.values()], **{f"{m}/{q}": a.astype(np.int32 if q == "I" else np.float32) for m, v in mesh.items() for q, a in zip("PNTLI", v[1:])})
         used = {v[0] for v in mesh.values()}
         lost = used - set(table)
-        q = {"id": self.me, "skins": {s: table[s] for s in sorted(used & set(table))}, "lamps": [{k: v for k, v in l.items() if k in ("at", "size", "power", "kind")} for l in self.lamps], "stands": self.places(), "moves": {}, **info}
-        q["beams"] = [{"at": r3(l["at"]), "to": r3(l["to"]), "power": r3([l["power"] * c for c in l["colour"]]), "size": r3(l["size"]), "spread": l["spread"]} for l in self.lamps if l["kind"] == "beam"]
+        q = {"id": self.me, "skins": {s: table[s] for s in sorted(used & set(table))}, "lamps": [{k: v for k, v in l.items() if k in ("at", "size", "power", "kind")} for l in self.lamps if l["kind"] != "wash"], "stands": self.places(), "moves": {}, **info}
+        q["beams"] = [{"at": r3(l["at"]), "to": r3(l["to"]), "power": r3([l["power"] * c for c in l["colour"]]), "size": r3(l["size"]), "spread": l["spread"]} for l in self.lamps if l["kind"] != "lamp"]  # metal shows a lamp only if it stands here
         (PICS(self.me) / "room.json").write_text(json.dumps(q, indent=1), encoding="utf-8")
         if WORK:
             self.hand_over(mesh, table)

@@ -166,6 +166,7 @@ join() {
     { python3 "$TOOLS/beams.py" "$r"; python3 "$TOOLS/shadows.py" "$r"; } 2>&1 | tee "$d/lamps.txt"
     python3 "$TOOLS/count.py" "$METAL_OUT/rooms/$r" "$ROOMS_AT/$r/job.json" 2>&1 | tee "$d/count.txt"
     (cd "$TOOLS" && node "$NINE/design/room-check.mjs" "$METAL_OUT/rooms/$r") > "$d/check.txt" 2>&1 || echo "$r: the check does not hold yet"
+    grep -E "^(::error|lamps:)" "$d/lamps.txt" | sed 's/^::error[^:]*:://' >> "$d/check.txt" || true
     cat "$d/check.txt"
     python3 "$TOOLS/baked.py" "$r" "${COMMIT:0:7}" "$METAL_OUT/baked"
     if python3 -c "import json,sys; sys.exit(not json.load(open(sys.argv[1])).get('trial'))" "$ROOMS_AT/$r/job.json"; then
