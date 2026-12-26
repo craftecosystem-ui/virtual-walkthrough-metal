@@ -1,8 +1,4 @@
 {
- "size": [
-  1280,
-  720
- ],
  "rooms": [
   {
    "id": "copper",
@@ -128,11 +124,11 @@
     1280,
     720
    ],
-   "source": "outbox/9/scenes/rooms/house/pictures/inner.jpg",
+   "source": "outbox/9/scenes/rooms/house/pictures/west-south.jpg",
    "kind": "wide view",
    "name": "The House",
-   "line": "Metal at home: hanging bowls full of light, niches, screens and hearths.",
-   "alt": "A long curved room with ochre walls, hanging copper lamps, a pierced brass screen and green scaled vaults"
+   "line": "A home at evening, where the pots and jugs lie on swings among cushions.",
+   "alt": "Metal vessels on cushions along a wide swing hung from chains, in a red-floored room with small fires glowing in the walls"
   },
   {
    "id": "body",
@@ -165,37 +161,37 @@
   {
    "id": "round",
    "name": "The Round",
-   "why": "gets its card when its bake is accepted"
-  },
-  {
-   "id": "crown",
-   "name": "The Crown",
-   "why": "gets its card when its bake is accepted"
+   "why": "gets its card with its last bake"
   },
   {
    "id": "sky",
    "name": "The Sky",
-   "why": "gets its card when its bake is accepted"
+   "why": "gets its card with its last bake"
+  },
+  {
+   "id": "crown",
+   "name": "The Crown",
+   "why": "gets its card with its last bake"
   },
   {
    "id": "voice",
    "name": "The Voice",
-   "why": "gets its card when its bake is accepted"
+   "why": "gets its card with its last bake"
   },
   {
    "id": "market",
    "name": "The Market",
-   "why": "gets its card when its bake is accepted"
+   "why": "gets its card with its last bake"
   },
   {
    "id": "field",
    "name": "The Field",
-   "why": "gets its card when its bake is accepted"
+   "why": "gets its card with its last bake"
   },
   {
    "id": "lip",
    "name": "The Lip",
-   "why": "gets its card when its bake is accepted"
+   "why": "gets its card with its last bake"
   }
  ],
  "features": [

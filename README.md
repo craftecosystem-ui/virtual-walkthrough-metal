@@ -273,7 +273,8 @@ As of 26 December 2026:
 | Plan of all eleven levels | complete, tested by `check.mjs`; places of works still move while rooms are made |
 | Gold, Copper, Brass, Thread, Bidri, Bronze, Iron and Silver Bell, House, the Fire, Body, Lamp | **light finished**, with real works; now being tuned in the walking museum |
 | Voice | being made anew, with new places for its works; what is baked is an earlier version |
-| Market, Field, Sky, the crossings between the bells | an earlier version is baked; many works in it are still plain stand-ins |
+| Sky | made anew; a first bake with six works is there for trying, the last one follows with the others |
+| Market, Field, the crossings between the bells | an earlier version is baked; many works in it are still plain stand-ins |
 | Round, shaft with the gong, crown, outside, the ways in the wall | in work, nothing baked here yet |
 | The lip | planned and drawn |
 | The walking museum | being built and tuned, not in this repository and not open yet |
