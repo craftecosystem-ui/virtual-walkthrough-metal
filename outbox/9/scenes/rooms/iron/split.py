@@ -308,16 +308,39 @@ class Body:
             z = slice(r["lo"], r["hi"])
             yield r["flat"][0] + r["at"][0], r["flat"][1] + r["at"][1], h[z], r["edge"][z]
 
-    def add(self, q, name, skin, plain="forged", core=None):
-        """core: the skin of the faces inside the cut, if it is another."""
-        for r, i in zip(self.runs, self.id):
+    def rings(self, back):
+        """Places in the light picture (metres): the faces of an arm lie side by side as they go round it, parted at the edge of the cut that lies farthest to the back."""
+        out = [None] * len(self.runs)
+        for arm in {id(r["arm"]): r["arm"] for r in self.runs}.values():
+            mine = [k for k, r in enumerate(self.runs) if r["arm"] is arm]
+            edge = [self.X[self.id[k][self.runs[k]["first"]:, 0]] @ back for k in mine]
+            j = int(np.argmax([e[:self.hot].mean() for e in edge]))
+            mine = mine[j:] + mine[:j]
+            Q = [self.X[self.id[k]] for k in mine]
+            a = [np.concatenate([np.zeros((len(p), 1)), np.cumsum(np.linalg.norm(np.diff(p, axis=1), axis=2), 1)], 1) for p in Q]
+            first = [self.runs[k]["first"] for k in mine]
+            wide = np.stack([w[n:, -1] for w, n in zip(a, first)])
+            left = np.cumsum(wide, 0) - wide - wide.sum(0) / 2
+            up = lambda p: np.linalg.norm(np.diff(p, axis=0), axis=2).mean(1)
+            v = np.r_[0, np.cumsum(np.max([up(p[n:]) for p, n in zip(Q, first)], 0))]
+            for k, p, w, n, x in zip(mine, Q, a, first, left):
+                low = up(p[:n + 1])[::-1].cumsum()[::-1] if n else np.zeros(0)
+                at = np.r_[x[0] + w[n, -1] / 2 - w[:n, -1] / 2, x]
+                out[k] = np.stack([at[:, None] + w, np.broadcast_to(np.r_[-low, v][:, None], w.shape)], -1)
+        return out
+
+    def add(self, q, name, skin, plain="forged", core=None, fine=None, back=None):
+        """core: the skin of the faces inside the cut, if it is another. fine: so many times the points of light, every arm one piece of the light picture, parted towards back."""
+        ring = self.rings(np.asarray(back, float)) if fine else None
+        arms = [id(r["arm"]) for r in self.runs]
+        for n, (r, i) in enumerate(zip(self.runs, self.id)):
             P, N = self.X[i], self.N[i]
             for lo, hi, sk in ((0, r["lo"] + 1, plain), (r["lo"], r["hi"], skin), (r["hi"] - 1, len(P), plain)):
                 if hi - lo < 2:
                     continue
                 at = r["at"] if sk == skin else np.array([.6 + r["at"][0], .3])
                 u, v = r["flat"] if sk == skin else (r["u"][lo:hi], r["v"][lo:hi])
-                q.add(name if sk == skin else "limb", core if core and sk == skin and not r["out"] else sk, P[lo:hi], N[lo:hi], np.stack([u + at[0], v + at[1]], -1), faces(hi - lo, P.shape[1]))
+                q.add(name if sk == skin else "limb", core if core and sk == skin and not r["out"] else sk, P[lo:hi], N[lo:hi], np.stack([u + at[0], v + at[1]], -1), faces(hi - lo, P.shape[1]), **(dict(L=ring[n][lo:hi] * fine, chart=f"{skin}~{arms.index(arms[n])}") if fine else {}))
         for arm in {id(r["arm"]): r["arm"] for r in self.runs}.values():
             C = np.concatenate([self.X[i[-1]][:-1] for r, i in zip(self.runs, self.id) if r["arm"] is arm])
             t = unit(arm.L[-1] - arm.L[-2])
@@ -325,7 +348,7 @@ class Body:
             q.add("limb", plain, C, np.broadcast_to(t, C.shape), np.stack([(C - C[0]) @ x, (C - C[0]) @ np.cross(t, x)], 1) + .5, np.array([[0, j, j + 1] for j in range(1, len(C) - 1)]))
 
 
-def collar(q, name, p, front, half, corner, thick, high, seed, skin="forged", step=.030, blow=.045):
+def collar(q, name, p, front, half, corner, thick, high, seed, skin="forged", step=.030, blow=.045, fine=1):
     """A flat bar laid hot round the bar and hammered down, blow beside blow; its own edges are drawn a little round."""
     f, x = unit(np.asarray(front, float)), np.cross(UP, unit(np.asarray(front, float)))
     r = Y.rng(80, seed)
@@ -355,4 +378,5 @@ def collar(q, name, p, front, half, corner, thick, high, seed, skin="forged", st
     G = G * np.sign((G * N0).sum(-1).mean())
     G[0], G[-1] = -UP, UP
     v = np.r_[0, np.cumsum(np.linalg.norm(np.diff(prof, axis=0), axis=1))]
-    q.add(name, skin, P, G, np.stack(np.broadcast_arrays(u[None], v[:, None] + .1 * seed), -1), faces(len(prof), len(o)))
+    uv = np.stack(np.broadcast_arrays(u[None], v[:, None] + .1 * seed), -1)
+    q.add(name, skin, P, G, uv, faces(len(prof), len(o)), L=uv * fine)

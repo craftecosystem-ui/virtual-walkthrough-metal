@@ -13,7 +13,8 @@
   "lamp": "spots 1 to 22 sacred images on the inner side, 23 to 36 lamps, censers and vessels of worship on the outer side",
   "crown": "twelve of the thirteen; spot 3 is free for now",
   "house": "household things on fourteen swings; spots 1 to 21 east, 22 to 42 west, 43 and 44 the two in the halls, 45 to 47 the three that came later in the east",
-  "fire": "how a casting begins (metal, crucibles, moulds) and what comes out of a mould of clay; a field smithy"
+  "fire": "how a casting begins (metal, crucibles, moulds) and what comes out of a mould of clay; a field smithy",
+  "market": "things of trade; spots 1 to 13 east, 14 to 26 west, 27 and 28 the two in the halls"
  },
  "files": {
   "place": "web/pieces: <id>.far.glb, <id>.glb (near), <id>.full.glb",
@@ -27,25 +28,25 @@
  },
  "totals": {
   "far": {
-   "works": 252,
-   "triangles": 897342,
-   "bytes": 47330092,
-   "pictureMemoryMB": 392.2,
-   "pictureMemoryOf": 129
+   "works": 298,
+   "triangles": 1128330,
+   "bytes": 57400988,
+   "pictureMemoryMB": 370.2,
+   "pictureMemoryOf": 121
   },
   "near": {
-   "works": 252,
-   "triangles": 16155412,
-   "bytes": 541526968,
-   "pictureMemoryMB": 6096.3,
-   "pictureMemoryOf": 129
+   "works": 298,
+   "triangles": 21817697,
+   "bytes": 669106964,
+   "pictureMemoryMB": 5722.3,
+   "pictureMemoryOf": 121
   },
   "full": {
-   "works": 252,
-   "triangles": 72445026,
-   "bytes": 1826284916,
-   "pictureMemoryMB": 22866.6,
-   "pictureMemoryOf": 129
+   "works": 298,
+   "triangles": 83617523,
+   "bytes": 2172209188,
+   "pictureMemoryMB": 21666.1,
+   "pictureMemoryOf": 121
   }
  },
  "works": [
@@ -2337,66 +2338,6 @@
       -26
      ]
     ],
-    "scale": null,
-    "estimated": null,
-    "normals": "the source's own",
-    "notes": []
-   }
-  },
-  {
-   "id": "ca77ae13",
-   "model": "ca77ae1351ca4b1c9a7d403e09e1c4af",
-   "title": "Zun wine vessel in the shape of an owl",
-   "titleAsGiven": null,
-   "room": "bronze",
-   "spot": 13,
-   "where": "around",
-   "height": 0.311,
-   "width": 0.1838,
-   "depth": 0.2146,
-   "sizeAsStated": "31.1 × 18.3 × 21 cm, 3.74 kg",
-   "sizeFrom": "scaled to the stated height of 31.1 cm; width and depth then come to 18.4 and 21.5 cm",
-   "sacred": false,
-   "weapon": false,
-   "rest": "stands on its own two feet and its tail, no holder",
-   "below": 0,
-   "licence": "CC0 1.0",
-   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "the model's own record",
-   "author": "Minneapolis Institute of Art",
-   "holder": "Minneapolis Institute of Art",
-   "number": "50.46.116a, b",
-   "link": "https://sketchfab.com/3d-models/owl-zun-wine-vessel-13th-12th-century-bce-ca77ae1351ca4b1c9a7d403e09e1c4af",
-   "record": "https://collections.artsmia.org/art/827",
-   "date": "13th–12th century BCE",
-   "place": "China",
-   "material": "Bronze",
-   "unknown": [],
-   "note": null,
-   "faults": null,
-   "mark": null,
-   "source": null,
-   "onDisk": false,
-   "sourceTriangles": 65082,
-   "files": {
-    "far": {
-     "file": "web/pieces/ca77ae13.far.glb",
-     "triangles": 4786,
-     "bytes": 239824
-    },
-    "near": {
-     "file": "web/pieces/ca77ae13.glb",
-     "triangles": 61082,
-     "bytes": 3530564
-    },
-    "full": {
-     "file": "web/pieces/ca77ae13.full.glb",
-     "triangles": 65082,
-     "bytes": 10661808
-    }
-   },
-   "made": {
-    "turn": [],
     "scale": null,
     "estimated": null,
     "normals": "the source's own",
@@ -7222,6 +7163,138 @@
    }
   },
   {
+   "id": "31768f77",
+   "model": "31768f77b3124bcd8f576308d9659306",
+   "title": "Portrait of Phagmo Drupa Dorje Gyalpo (1110–1170)",
+   "titleAsGiven": "1993.160 Portrait of Phagmo Drupa Dorje Gyalpo",
+   "room": "bidri",
+   "spot": 10,
+   "where": "around",
+   "height": 0.198385,
+   "width": 0.190006,
+   "depth": 0.142412,
+   "sizeAsStated": "overall: 13.5 x 12 x 8.5 cm; base: 8 x 19 x 14 cm",
+   "sizeFrom": "scaled to the stated width of the base, 19 cm; the scan was 19.07 cm",
+   "sacred": true,
+   "weapon": false,
+   "rest": "stands by itself",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "on the model's own record",
+   "author": "Cleveland Museum of Art",
+   "holder": "Cleveland Museum of Art",
+   "number": "1993.160",
+   "link": "https://sketchfab.com/3d-models/1993160-portrait-of-phagmo-drupa-dorje-gyalpo-31768f77b3124bcd8f576308d9659306",
+   "record": "https://www.clevelandart.org/art/1993.160",
+   "date": "1200s",
+   "place": "Central Tibet",
+   "material": "Gilt bronze with gold, silver, copper, turquoise, lapis, and coral inlay",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": "models/sketchfab/31768f77b3124bcd8f576308d9659306.gltf.zip",
+   "onDisk": false,
+   "sourceTriangles": 148408,
+   "files": {
+    "far": {
+     "file": "web/pieces/31768f77.far.glb",
+     "triangles": 4800,
+     "bytes": 357136,
+     "pictureMemoryMB": 5
+    },
+    "near": {
+     "file": "web/pieces/31768f77.glb",
+     "triangles": 89998,
+     "bytes": 3911136,
+     "pictureMemoryMB": 61
+    },
+    "full": {
+     "file": "web/pieces/31768f77.full.glb",
+     "triangles": 148408,
+     "bytes": 17279948,
+     "pictureMemoryMB": 358
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "d4317629",
+   "model": "d43176290cbf4318913c6defa64e1813",
+   "title": "Sword guard with a carp",
+   "titleAsGiven": "Tsuba 鍔 mit Karpfen",
+   "room": "bidri",
+   "spot": 11,
+   "where": "around",
+   "height": 0.088461,
+   "width": 0.080254,
+   "depth": 0.00663,
+   "sizeAsStated": "length 8.85 cm, width 8 cm",
+   "sizeFrom": "scaled to the stated length of 8.85 cm; the width then comes to 8.03 cm",
+   "sacred": false,
+   "weapon": true,
+   "rest": "needs a holder",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "http://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "on the model's own record",
+   "author": "Museum für Kunst und Gewerbe Hamburg",
+   "holder": "Museum für Kunst und Gewerbe Hamburg",
+   "number": "1892.458B",
+   "link": "https://sketchfab.com/3d-models/tsuba-mit-karpfen-d43176290cbf4318913c6defa64e1813",
+   "record": "https://www.mkg-hamburg.de/object/mkg-e00176291",
+   "date": "1863",
+   "place": "Tokyo, Japan",
+   "material": "Iron with inlays of gold and silver; shakudō",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": "models/sketchfab/d43176290cbf4318913c6defa64e1813.gltf.zip",
+   "onDisk": false,
+   "sourceTriangles": 1000000,
+   "files": {
+    "far": {
+     "file": "web/pieces/d4317629.far.glb",
+     "triangles": 4800,
+     "bytes": 108564,
+     "pictureMemoryMB": 3
+    },
+    "near": {
+     "file": "web/pieces/d4317629.glb",
+     "triangles": 34000,
+     "bytes": 1295844,
+     "pictureMemoryMB": 45
+    },
+    "full": {
+     "file": "web/pieces/d4317629.full.glb",
+     "triangles": 275000,
+     "bytes": 4916488,
+     "pictureMemoryMB": 179
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": "roughness is our estimate",
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
    "id": "c03c9b68",
    "model": "c03c9b6836aa42328803baeef085be40",
    "title": "Table Fountain",
@@ -7866,7 +7939,7 @@
    "note": "Sold to an anonymous buyer in 1925/26; the record names no owner until the dealer of 1977.",
    "faults": null,
    "mark": 4,
-   "source": "silver-4a-draw.zip",
+   "source": "silver-7-draw.zip",
    "onDisk": false,
    "sourceTriangles": 1107801,
    "files": {
@@ -7884,8 +7957,8 @@
     },
     "full": {
      "file": "web/pieces/a8255220.full.glb",
-     "triangles": 376801,
-     "bytes": 16877664,
+     "triangles": 287996,
+     "bytes": 13255308,
      "pictureMemoryMB": 201
     }
    },
@@ -9517,188 +9590,123 @@
   {
    "id": "d2e466c9",
    "model": "d2e466c95b49453e9fb5858f54a92474",
-   "title": "Sgrol-ljang (Green Tara)",
+   "title": "Green Tara",
    "titleAsGiven": null,
    "room": "lamp",
-   "spot": 6,
-   "where": "inner side",
+   "spot": "east-3",
+   "where": "as placed",
    "height": 0.483,
    "width": 0.313,
    "depth": 0.2723,
    "sizeAsStated": "18 13/16 x 11 1/2 x 10 3/4in. (47.8 x 29.2 x 27.3cm)",
    "sizeFrom": "the file has its true size, checked against the text",
+   "sizeNote": null,
    "sacred": true,
+   "game": false,
    "weapon": false,
    "rest": "stands by itself",
+   "hold": null,
    "below": 0,
+   "enlarged": null,
    "licence": "CC0 1.0",
-   "licenceLink": "http://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "on the model's own record",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
    "author": "Minneapolis Institute of Art",
    "holder": "Minneapolis Institute of Art",
    "number": "99.124.2",
    "link": "https://sketchfab.com/3d-models/d2e466c95b49453e9fb5858f54a92474",
    "record": "https://collections.artsmia.org/art/31183",
-   "date": "14th-15th century",
+   "date": "14th to 15th century",
    "place": "Tibet",
-   "material": "Bronze with turquoise and gold",
+   "material": "Copper sheet, turquoise, gold",
    "unknown": [],
-   "note": null,
+   "note": "As in the first files.",
    "faults": "The lotus seat is lost. On the real statue the upper legs are open; the museum closed them in its model.",
    "mark": 4,
-   "source": "models/sketchfab/d2e466c95b49453e9fb5858f54a92474.gltf.zip",
+   "source": null,
    "onDisk": true,
    "sourceTriangles": 65218,
    "files": {
     "far": {
      "file": "web/pieces/d2e466c9.far.glb",
-     "triangles": 2400,
-     "bytes": 195360,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 3.06
+     "triangles": 4490,
+     "bytes": 232968
     },
     "near": {
      "file": "web/pieces/d2e466c9.glb",
-     "triangles": 33999,
-     "bytes": 2935800,
-     "pictureMemoryMB": 48,
-     "pictures": {
-      "colour": [
-       "2048x2048"
-      ],
-      "shade, roughness, metalness": [
-       "1024x1024"
-      ],
-      "relief": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": 0.94
+     "triangles": 65212,
+     "bytes": 2589740
     },
     "full": {
      "file": "web/pieces/d2e466c9.full.glb",
      "triangles": 65218,
-     "bytes": 5480260,
-     "pictureMemoryMB": 106.7,
-     "pictures": {
-      "colour": [
-       "4096x4096"
-      ],
-      "shade, roughness, metalness": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": null
+     "bytes": 5480276
     }
    },
    "made": {
     "turn": [],
     "scale": 1,
     "estimated": null,
-    "normals": "rebuilt",
-    "notes": []
+    "normals": null,
+    "notes": [
+     "lighter"
+    ]
    }
   },
   {
    "id": "a2c46e73",
    "model": "a2c46e73a9294f32ab12520c6b87a079",
-   "title": "Sangay Donyotrubpa",
+   "title": "Amoghasiddhi, Buddha of the north",
    "titleAsGiven": null,
    "room": "lamp",
-   "spot": 7,
-   "where": "inner side",
+   "spot": "east-5",
+   "where": "as placed",
    "height": 0.4262,
    "width": 0.3111,
    "depth": 0.202,
    "sizeAsStated": "16 5/8 x 12 7/16 x 5 1/2in. (42.2 x 31.6 x 14cm)",
    "sizeFrom": "the file has its true size, checked against the text",
+   "sizeNote": null,
    "sacred": true,
+   "game": false,
    "weapon": false,
    "rest": "stands by itself",
+   "hold": null,
    "below": 0,
+   "enlarged": null,
    "licence": "CC0 1.0",
-   "licenceLink": "http://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "on the model's own record",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
    "author": "Minneapolis Institute of Art",
    "holder": "Minneapolis Institute of Art",
    "number": "99.124.1",
    "link": "https://sketchfab.com/3d-models/a2c46e73a9294f32ab12520c6b87a079",
    "record": "https://collections.artsmia.org/art/31182",
-   "date": "13th-14th century",
+   "date": "13th to 14th century",
    "place": "Tibet",
-   "material": "Brass with pigment, gilding, and silver inlay",
+   "material": "Brass, silver, gilding, paint",
    "unknown": [],
-   "note": null,
+   "note": "As in the first files.",
    "faults": "The file has only 64,000 triangles. The red plinth looks modern; two small white spots behind the head.",
    "mark": 4,
-   "source": "models/sketchfab/a2c46e73a9294f32ab12520c6b87a079.gltf.zip",
+   "source": null,
    "onDisk": true,
    "sourceTriangles": 64000,
    "files": {
     "far": {
      "file": "web/pieces/a2c46e73.far.glb",
-     "triangles": 2358,
-     "bytes": 218400,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 2.82
+     "triangles": 4474,
+     "bytes": 258248
     },
     "near": {
      "file": "web/pieces/a2c46e73.glb",
-     "triangles": 33992,
-     "bytes": 2703992,
-     "pictureMemoryMB": 48,
-     "pictures": {
-      "colour": [
-       "2048x2048"
-      ],
-      "shade, roughness, metalness": [
-       "1024x1024"
-      ],
-      "relief": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": 0.59
+     "triangles": 63798,
+     "bytes": 2906796
     },
     "full": {
      "file": "web/pieces/a2c46e73.full.glb",
      "triangles": 64000,
-     "bytes": 10379916,
-     "pictureMemoryMB": 192,
-     "pictures": {
-      "colour": [
-       "4096x4096 as it was"
-      ],
-      "shade, roughness, metalness": [
-       "2048x2048"
-      ],
-      "relief": [
-       "4096x4096"
-      ]
-     },
-     "movedMm": null
+     "bytes": 10379936
     }
    },
    "made": {
@@ -9714,8 +9722,11 @@
     ],
     "scale": 1,
     "estimated": null,
-    "normals": "rebuilt",
-    "notes": []
+    "normals": null,
+    "notes": [
+     "lighter",
+     "turned"
+    ]
    }
   },
   {
@@ -9787,92 +9798,57 @@
   {
    "id": "eeccd2bb",
    "model": "eeccd2bb134645b7a612520fded12ce0",
-   "title": "Portrait of Dharmakirti",
+   "title": "The teacher Dharmakirti",
    "titleAsGiven": null,
    "room": "lamp",
-   "spot": 9,
-   "where": "inner side",
+   "spot": "east-7",
+   "where": "as placed",
    "height": 0.1226,
    "width": 0.0811,
    "depth": 0.0724,
    "sizeAsStated": "Overall: 12.5 x 8 x 6.5 cm (4 15/16 x 3 1/8 x 2 9/16 in.)",
    "sizeFrom": "the file has its true size, checked against the text",
+   "sizeNote": null,
    "sacred": true,
+   "game": false,
    "weapon": false,
    "rest": "stands by itself",
+   "hold": null,
    "below": 0,
+   "enlarged": null,
    "licence": "CC0 1.0",
-   "licenceLink": "http://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "on the model's own record",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
    "author": "Cleveland Museum of Art",
    "holder": "Cleveland Museum of Art",
    "number": "2010.474",
    "link": "https://sketchfab.com/3d-models/eeccd2bb134645b7a612520fded12ce0",
    "record": "https://clevelandart.org/art/2010.474",
-   "date": "c. 1400s–1500s",
+   "date": "15th or 16th century",
    "place": "Tibet",
-   "material": "silver-copper alloy and gold",
+   "material": "Silver and copper alloy, gold",
    "unknown": [],
-   "note": null,
+   "note": "As in the first files.",
    "faults": null,
    "mark": 5,
-   "source": "models/sketchfab/eeccd2bb134645b7a612520fded12ce0.gltf.zip",
+   "source": null,
    "onDisk": true,
    "sourceTriangles": 80000,
    "files": {
     "far": {
      "file": "web/pieces/eeccd2bb.far.glb",
-     "triangles": 2400,
-     "bytes": 177632,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 0.61
+     "triangles": 3000,
+     "bytes": 192704
     },
     "near": {
      "file": "web/pieces/eeccd2bb.glb",
-     "triangles": 34000,
-     "bytes": 1783476,
-     "pictureMemoryMB": 48,
-     "pictures": {
-      "colour": [
-       "2048x2048"
-      ],
-      "shade, roughness, metalness": [
-       "1024x1024"
-      ],
-      "relief": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": 0.06
+     "triangles": 76788,
+     "bytes": 2549044
     },
     "full": {
      "file": "web/pieces/eeccd2bb.full.glb",
      "triangles": 80000,
-     "bytes": 5486840,
-     "pictureMemoryMB": 192,
-     "pictures": {
-      "colour": [
-       "4096x4096"
-      ],
-      "shade, roughness, metalness": [
-       "2048x2048"
-      ],
-      "relief": [
-       "4096x4096"
-      ]
-     },
-     "movedMm": null
+     "bytes": 5486840
     }
    },
    "made": {
@@ -9888,9 +9864,10 @@
     ],
     "scale": 1,
     "estimated": null,
-    "normals": "the source's own",
+    "normals": null,
     "notes": [
-     "near: with its own layout 56572 triangles"
+     "lighter",
+     "turned"
     ]
    }
   },
@@ -10407,316 +10384,200 @@
   {
    "id": "07b33958",
    "model": "07b339582572450b9bdebe5c2255747a",
-   "title": "Portable icon of Shakyamuni Buddha in the Earth-touching gesture",
+   "title": "Buddha who touches the earth",
    "titleAsGiven": null,
    "room": "lamp",
-   "spot": 15,
-   "where": "inner side",
+   "spot": "west-4",
+   "where": "as placed",
    "height": 0.3962,
-   "width": 0.1887,
+   "width": 0.1789,
    "depth": 0.047,
    "sizeAsStated": "Overall: 42 x 18.5 x 3 cm (16 9/16 x 7 5/16 x 1 3/16 in.)",
    "sizeFrom": "the file has its true size, checked against the text",
+   "sizeNote": null,
    "sacred": true,
+   "game": false,
    "weapon": false,
    "rest": "needs a holder",
+   "hold": null,
    "below": 0,
+   "enlarged": null,
    "licence": "CC0 1.0",
-   "licenceLink": "http://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "on the model's own record",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
    "author": "Cleveland Museum of Art",
    "holder": "Cleveland Museum of Art",
    "number": "1964.93",
    "link": "https://sketchfab.com/3d-models/07b339582572450b9bdebe5c2255747a",
    "record": "https://clevelandart.org/art/1964.93",
-   "date": "late 1100s–early 1200s",
-   "place": "Cambodia, reign of Jayavarman 7th",
+   "date": "Late 12th to early 13th century",
+   "place": "Cambodia",
    "material": "Bronze",
    "unknown": [],
-   "note": null,
+   "note": "As in the first files.",
    "faults": null,
    "mark": 5,
-   "source": "models/sketchfab/07b339582572450b9bdebe5c2255747a.gltf.zip",
+   "source": null,
    "onDisk": true,
-   "sourceTriangles": 170000,
+   "sourceTriangles": 169996,
    "files": {
     "far": {
      "file": "web/pieces/07b33958.far.glb",
-     "triangles": 2378,
-     "bytes": 255460,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 2.08
+     "triangles": 4884,
+     "bytes": 292812
     },
     "near": {
      "file": "web/pieces/07b33958.glb",
-     "triangles": 34000,
-     "bytes": 2769060,
-     "pictureMemoryMB": 48,
-     "pictures": {
-      "colour": [
-       "1456x1456",
-       "1440x1440"
-      ],
-      "shade, roughness, metalness": [
-       "728x728",
-       "720x720"
-      ],
-      "relief": [
-       "1456x1456",
-       "1440x1440"
-      ]
-     },
-     "movedMm": 0.32
+     "triangles": 146742,
+     "bytes": 3830796
     },
     "full": {
      "file": "web/pieces/07b33958.full.glb",
-     "triangles": 170000,
-     "bytes": 9151996,
-     "pictureMemoryMB": 192,
-     "pictures": {
-      "colour": [
-       "2916x2916",
-       "2876x2876"
-      ],
-      "shade, roughness, metalness": [
-       "1460x1460",
-       "1440x1440"
-      ],
-      "relief": [
-       "2916x2916",
-       "2876x2876"
-      ]
-     },
-     "movedMm": null
+     "triangles": 169996,
+     "bytes": 9151992
     }
    },
    "made": {
     "turn": [],
     "scale": 1,
     "estimated": null,
-    "normals": "rebuilt",
-    "notes": []
+    "normals": null,
+    "notes": [
+     "lighter"
+    ]
    }
   },
   {
    "id": "576fcff6",
    "model": "576fcff691294074b6a7a64a44d69c51",
-   "title": "Vajrasattva",
+   "title": "Vajrasattva with thunderbolt and bell",
    "titleAsGiven": null,
    "room": "lamp",
-   "spot": 16,
-   "where": "inner side",
-   "height": 0.1832,
+   "spot": "west-2",
+   "where": "as placed",
+   "height": 0.1831,
    "width": 0.0995,
-   "depth": 0.0843,
+   "depth": 0.0842,
    "sizeAsStated": "Overall: 18.5 cm (7 5/16 in.)",
    "sizeFrom": "the file has its true size, checked against the text",
+   "sizeNote": null,
    "sacred": true,
+   "game": false,
    "weapon": false,
    "rest": "stands by itself",
+   "hold": null,
    "below": 0,
+   "enlarged": null,
    "licence": "CC0 1.0",
-   "licenceLink": "http://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "on the model's own record",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
    "author": "Cleveland Museum of Art",
    "holder": "Cleveland Museum of Art",
    "number": "1947.494",
    "link": "https://sketchfab.com/3d-models/576fcff691294074b6a7a64a44d69c51",
    "record": "https://clevelandart.org/art/1947.494",
-   "date": "1100s–1200s",
-   "place": "Cambodia, style of Angkor Thom, 12th-13th century",
-   "material": "bronze",
+   "date": "12th to 13th century",
+   "place": "Cambodia",
+   "material": "Bronze",
    "unknown": [],
-   "note": null,
+   "note": "As in the first files.",
    "faults": "very dark in the hollows",
    "mark": 4,
-   "source": "models/sketchfab/576fcff691294074b6a7a64a44d69c51.gltf.zip",
+   "source": null,
    "onDisk": true,
    "sourceTriangles": 115716,
    "files": {
     "far": {
      "file": "web/pieces/576fcff6.far.glb",
-     "triangles": 2400,
-     "bytes": 166600,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 0.93
+     "triangles": 3000,
+     "bytes": 210576
     },
     "near": {
      "file": "web/pieces/576fcff6.glb",
      "triangles": 34000,
-     "bytes": 1791956,
-     "pictureMemoryMB": 48,
-     "pictures": {
-      "colour": [
-       "2048x2048"
-      ],
-      "shade, roughness, metalness": [
-       "1024x1024"
-      ],
-      "relief": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": 0.14
+     "bytes": 1951128
     },
     "full": {
      "file": "web/pieces/576fcff6.full.glb",
      "triangles": 115716,
-     "bytes": 6448168,
-     "pictureMemoryMB": 192,
-     "pictures": {
-      "colour": [
-       "4096x4096"
-      ],
-      "shade, roughness, metalness": [
-       "2048x2048"
-      ],
-      "relief": [
-       "4096x4096"
-      ]
-     },
-     "movedMm": null
+     "bytes": 6980328
     }
    },
    "made": {
     "turn": [],
     "scale": 1,
-    "estimated": "no spot smoother than roughness 0.38",
-    "normals": "the source's own",
-    "notes": []
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter"
+    ]
    }
   },
   {
    "id": "1a9fe5cc",
    "model": "1a9fe5cc98134e1fb3bfb8f8eab9315b",
-   "title": "Naga-enthroned Buddha",
+   "title": "Buddha under the hood of the serpent",
    "titleAsGiven": null,
    "room": "lamp",
-   "spot": 17,
-   "where": "inner side",
+   "spot": "west-3",
+   "where": "as placed",
    "height": 0.4159,
    "width": 0.1872,
-   "depth": 0.1355,
+   "depth": 0.1354,
    "sizeAsStated": "16 3/8 x 6 5/8 x 3 13/16 in. (41.59 x 16.83 x 9.68 cm)",
    "sizeFrom": "scaled to the height given by the museum",
+   "sizeNote": null,
    "sacred": true,
+   "game": false,
    "weapon": false,
    "rest": "stands by itself",
+   "hold": null,
    "below": 0,
+   "enlarged": null,
    "licence": "CC0 1.0",
-   "licenceLink": "http://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "on the model's own record",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
    "author": "Minneapolis Institute of Art",
    "holder": "Minneapolis Institute of Art",
    "number": "99.216.3a-c",
    "link": "https://sketchfab.com/3d-models/1a9fe5cc98134e1fb3bfb8f8eab9315b",
    "record": "https://collections.artsmia.org/art/8146",
-   "date": "12th-13th century",
+   "date": "12th to 13th century",
    "place": "Cambodia",
    "material": "Bronze",
    "unknown": [],
-   "note": null,
+   "note": "As in the first files.",
    "faults": null,
    "mark": null,
-   "source": "models/sketchfab/1a9fe5cc98134e1fb3bfb8f8eab9315b.gltf.zip",
+   "source": null,
    "onDisk": true,
    "sourceTriangles": 63345,
    "files": {
     "far": {
      "file": "web/pieces/1a9fe5cc.far.glb",
-     "triangles": 2396,
-     "bytes": 184120,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 1.94
+     "triangles": 4886,
+     "bytes": 215036
     },
     "near": {
      "file": "web/pieces/1a9fe5cc.glb",
-     "triangles": 33985,
-     "bytes": 2345656,
-     "pictureMemoryMB": 48,
-     "pictures": {
-      "colour": [
-       "1012x1012",
-       "1336x1336",
-       "1176x1176"
-      ],
-      "shade, roughness, metalness": [
-       "508x508",
-       "668x668",
-       "588x588"
-      ],
-      "relief": [
-       "1012x1012",
-       "1336x1336",
-       "1176x1176"
-      ]
-     },
-     "movedMm": 0.47
+     "triangles": 50719,
+     "bytes": 2442596
     },
     "full": {
      "file": "web/pieces/1a9fe5cc.full.glb",
      "triangles": 63345,
-     "bytes": 6558468,
-     "pictureMemoryMB": 192,
-     "pictures": {
-      "colour": [
-       "2020x2020",
-       "2676x2676",
-       "2352x2352"
-      ],
-      "shade, roughness, metalness": [
-       "1012x1012",
-       "1340x1340",
-       "1176x1176"
-      ],
-      "relief": [
-       "2020x2020",
-       "2676x2676",
-       "2352x2352"
-      ]
-     },
-     "movedMm": null
+     "bytes": 6558524
     }
    },
    "made": {
     "turn": [],
-    "scale": 1.039516112478924,
+    "scale": 1,
     "estimated": null,
-    "normals": "the source's own",
-    "notes": []
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
    }
   },
   {
@@ -10829,119 +10690,91 @@
    "title": "Vishnu on Garuda",
    "titleAsGiven": null,
    "room": "lamp",
-   "spot": 19,
-   "where": "inner side",
+   "spot": "east-4",
+   "where": "as placed",
    "height": 0.181,
    "width": 0.0765,
    "depth": 0.0392,
    "sizeAsStated": "7 1/8 x 3 1/8 x 1 7/16 in. (18.1 x 7.94 x 3.65 cm)",
    "sizeFrom": "scaled to the height given by the museum",
+   "sizeNote": null,
    "sacred": true,
+   "game": false,
    "weapon": false,
    "rest": "stands by itself",
+   "hold": null,
    "below": 0,
+   "enlarged": null,
    "licence": "CC0 1.0",
-   "licenceLink": "http://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "on the model's own record",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
    "author": "Minneapolis Institute of Art",
    "holder": "Minneapolis Institute of Art",
    "number": "99.216.7",
    "link": "https://sketchfab.com/3d-models/19f2d33eb9d44d1fa8551b7d95929b0f",
    "record": "https://collections.artsmia.org/art/8321",
-   "date": "12th-13th century",
+   "date": "12th to 13th century",
    "place": "Cambodia",
    "material": "Bronze",
    "unknown": [],
-   "note": null,
+   "note": "As in the first files.",
    "faults": "Stands on a block that looks modern; the block is part of the file.",
    "mark": null,
-   "source": "models/sketchfab/19f2d33eb9d44d1fa8551b7d95929b0f.gltf.zip",
+   "source": null,
    "onDisk": true,
    "sourceTriangles": 64000,
    "files": {
     "far": {
      "file": "web/pieces/19f2d33e.far.glb",
-     "triangles": 2400,
-     "bytes": 186336,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 0.64
+     "triangles": 2998,
+     "bytes": 186576
     },
     "near": {
      "file": "web/pieces/19f2d33e.glb",
      "triangles": 34000,
-     "bytes": 1776492,
-     "pictureMemoryMB": 48,
-     "pictures": {
-      "colour": [
-       "2048x2048"
-      ],
-      "shade, roughness, metalness": [
-       "1024x1024"
-      ],
-      "relief": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": 0.08
+     "bytes": 1776512
     },
     "full": {
      "file": "web/pieces/19f2d33e.full.glb",
      "triangles": 64000,
-     "bytes": 6162488,
-     "pictureMemoryMB": 192,
-     "pictures": {
-      "colour": [
-       "4096x4096 as it was"
-      ],
-      "shade, roughness, metalness": [
-       "2048x2048"
-      ],
-      "relief": [
-       "4096x4096"
-      ]
-     },
-     "movedMm": null
+     "bytes": 6162508
     }
    },
    "made": {
     "turn": [],
-    "scale": 0.4973065165535649,
+    "scale": 1,
     "estimated": null,
-    "normals": "the source's own",
-    "notes": []
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
    }
   },
   {
    "id": "bcceaf7e",
    "model": "bcceaf7ec75644ed94e30d88d02cdc0c",
-   "title": "Figure of seated arhat with a vase",
+   "title": "Seated arhat with a vase",
    "titleAsGiven": null,
    "room": "lamp",
-   "spot": 20,
-   "where": "inner side",
+   "spot": "west-6",
+   "where": "as placed",
    "height": 0.3958,
    "width": 0.3015,
    "depth": 0.2058,
    "sizeAsStated": "height 39 cm, width 27,7 cm, depth 19 cm",
    "sizeFrom": "the file has its true size, checked against the text",
+   "sizeNote": null,
    "sacred": true,
+   "game": false,
    "weapon": false,
    "rest": "stands by itself",
+   "hold": null,
    "below": 0,
+   "enlarged": null,
    "licence": "CC0 1.0",
-   "licenceLink": "http://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "on the model's own record",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
    "author": "Virtual Museums of Małopolska",
    "holder": "National Museum in Kraków",
    "number": "MNK VI-7853",
@@ -10949,65 +10782,29 @@
    "record": "https://muzea.malopolska.pl/en/objects-list/2488",
    "date": "18th century",
    "place": "China",
-   "material": "bronze; gold",
+   "material": "Bronze, enamel, gilding",
    "unknown": [],
-   "note": null,
+   "note": "As in the first files.",
    "faults": null,
    "mark": 5,
-   "source": "models/sketchfab/bcceaf7ec75644ed94e30d88d02cdc0c.gltf.zip",
+   "source": null,
    "onDisk": true,
-   "sourceTriangles": 358748,
+   "sourceTriangles": 290000,
    "files": {
     "far": {
      "file": "web/pieces/bcceaf7e.far.glb",
-     "triangles": 2400,
-     "bytes": 167176,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 1.52
+     "triangles": 4500,
+     "bytes": 186556
     },
     "near": {
      "file": "web/pieces/bcceaf7e.glb",
-     "triangles": 34000,
-     "bytes": 1671116,
-     "pictureMemoryMB": 48,
-     "pictures": {
-      "colour": [
-       "2048x2048"
-      ],
-      "shade, roughness, metalness": [
-       "1024x1024"
-      ],
-      "relief": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": 0.29
+     "triangles": 165764,
+     "bytes": 2553988
     },
     "full": {
      "file": "web/pieces/bcceaf7e.full.glb",
-     "triangles": 358748,
-     "bytes": 5740556,
-     "pictureMemoryMB": 106.7,
-     "pictures": {
-      "colour": [
-       "4096x4096"
-      ],
-      "shade, roughness, metalness": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": null
+     "triangles": 290000,
+     "bytes": 5985020
     }
    },
    "made": {
@@ -11025,110 +10822,79 @@
       -10.71
      ]
     ],
-    "scale": 0.01,
+    "scale": 1,
     "estimated": null,
-    "normals": "the source's own",
-    "notes": []
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
    }
   },
   {
    "id": "60c29a8c",
    "model": "60c29a8c17404a6091342637987e2713",
-   "title": "Buddha of the Future (Miroku Bosatsu)",
+   "title": "Miroku, the Buddha of the future",
    "titleAsGiven": null,
    "room": "lamp",
-   "spot": 21,
-   "where": "inner side",
+   "spot": "west-5",
+   "where": "as placed",
    "height": 0.4937,
    "width": 0.1888,
-   "depth": 0.2044,
+   "depth": 0.2045,
    "sizeAsStated": "Overall: 45.8 cm (18 1/16 in.); Figure: 39.4 cm (15 1/2 in.)",
    "sizeFrom": "the file has its true size, checked against the text",
+   "sizeNote": null,
    "sacred": true,
+   "game": false,
    "weapon": false,
    "rest": "needs a holder: its seat is lost; the underside of the figure is about 12.8 cm above the stand; the modern rod of the halo goes into the stand",
+   "hold": null,
    "below": 0.0388,
+   "enlarged": null,
    "licence": "CC0 1.0",
-   "licenceLink": "http://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "on the model's own record",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
    "author": "Cleveland Museum of Art",
    "holder": "Cleveland Museum of Art",
    "number": "1950.86",
    "link": "https://sketchfab.com/3d-models/60c29a8c17404a6091342637987e2713",
    "record": "https://clevelandart.org/art/1950.86",
-   "date": "late 600s",
-   "place": "Japan, Asuka period (538–710)",
-   "material": "cast bronze, incised, with traces of gilding",
+   "date": "Late 7th century",
+   "place": "Japan",
+   "material": "Bronze, traces of gilding",
    "unknown": [],
-   "note": null,
+   "note": "As in the first files.",
    "faults": "Very dark. The seat is lost; the halo stands on a rod that looks modern.",
    "mark": 5,
-   "source": "models/sketchfab/60c29a8c17404a6091342637987e2713.gltf.zip",
+   "source": null,
    "onDisk": true,
    "sourceTriangles": 171710,
    "files": {
     "far": {
      "file": "web/pieces/60c29a8c.far.glb",
-     "triangles": 4964,
-     "bytes": 267404,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 1.87
+     "triangles": 4456,
+     "bytes": 265808
     },
     "near": {
      "file": "web/pieces/60c29a8c.glb",
-     "triangles": 34000,
-     "bytes": 2496784,
-     "pictureMemoryMB": 48,
-     "pictures": {
-      "colour": [
-       "2048x2048"
-      ],
-      "shade, roughness, metalness": [
-       "1024x1024"
-      ],
-      "relief": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": 0.4
+     "triangles": 153866,
+     "bytes": 3383460
     },
     "full": {
      "file": "web/pieces/60c29a8c.full.glb",
      "triangles": 171710,
-     "bytes": 8735964,
-     "pictureMemoryMB": 192,
-     "pictures": {
-      "colour": [
-       "4096x4096"
-      ],
-      "shade, roughness, metalness": [
-       "2048x2048"
-      ],
-      "relief": [
-       "4096x4096"
-      ]
-     },
-     "movedMm": null
+     "bytes": 8735984
     }
    },
    "made": {
     "turn": [],
     "scale": 1,
     "estimated": null,
-    "normals": "the source's own",
+    "normals": null,
     "notes": [
-     "the lowest 3.9 cm, a pin or tang, lies below height 0, inside the stand"
+     "lighter"
     ]
    }
   },
@@ -12326,100 +12092,67 @@
   {
    "id": "c6cbf2bb",
    "model": "c6cbf2bb14d840a9b7d444a54f5307a2",
-   "title": "Candelabrum",
+   "title": "Candelabrum with birds",
    "titleAsGiven": null,
    "room": "lamp",
-   "spot": 35,
-   "where": "outer side",
+   "spot": "east-16",
+   "where": "as placed",
    "height": 0.7228,
-   "width": 0.4787,
+   "width": 0.4786,
    "depth": 0.3906,
    "sizeAsStated": "Overall: 72.4 x 49.3 x 39.7 cm (28 1/2 x 19 7/16 x 15 5/8 in.)",
    "sizeFrom": "the file has its true size, checked against the text",
+   "sizeNote": null,
    "sacred": false,
+   "game": true,
    "weapon": false,
    "rest": "stands by itself",
+   "hold": null,
    "below": 0,
+   "enlarged": null,
    "licence": "CC0 1.0",
    "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "in the account's list, own record follows with the download",
+   "licenceRead": "the model's own record",
    "author": "Cleveland Museum of Art",
    "holder": "Cleveland Museum of Art",
    "number": "1946.81",
    "link": "https://sketchfab.com/3d-models/c6cbf2bb14d840a9b7d444a54f5307a2",
    "record": "https://clevelandart.org/art/1946.81",
-   "date": "c. 1750",
+   "date": "About 1750",
    "place": "France",
-   "material": "gilt bronze",
+   "material": "Bronze, gilding",
    "unknown": [],
-   "note": null,
+   "note": "As in the first files.",
    "faults": null,
    "mark": 5,
-   "source": "models/sketchfab/c6cbf2bb14d840a9b7d444a54f5307a2.gltf.zip",
+   "source": null,
    "onDisk": true,
    "sourceTriangles": 78380,
    "files": {
     "far": {
      "file": "web/pieces/c6cbf2bb.far.glb",
-     "triangles": 4992,
-     "bytes": 354640,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 3.99
+     "triangles": 9792,
+     "bytes": 428348
     },
     "near": {
      "file": "web/pieces/c6cbf2bb.glb",
-     "triangles": 34000,
-     "bytes": 3282528,
-     "pictureMemoryMB": 48,
-     "pictures": {
-      "colour": [
-       "2048x2048"
-      ],
-      "shade, roughness, metalness": [
-       "1024x1024"
-      ],
-      "relief": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": 0.92
+     "triangles": 78006,
+     "bytes": 3563412
     },
     "full": {
      "file": "web/pieces/c6cbf2bb.full.glb",
      "triangles": 78380,
-     "bytes": 11073572,
-     "pictureMemoryMB": 180.1,
-     "pictures": {
-      "colour": [
-       "4096x4096"
-      ],
-      "shade, roughness, metalness": [
-       "1364x1364"
-      ],
-      "relief": [
-       "4096x4096"
-      ]
-     },
-     "movedMm": null
+     "bytes": 11073572
     }
    },
    "made": {
     "turn": [],
     "scale": 1,
     "estimated": null,
-    "normals": "rebuilt",
-    "notes": []
+    "normals": null,
+    "notes": [
+     "lighter"
+    ]
    }
   },
   {
@@ -18334,9 +18067,9 @@
    "room": "sky",
    "spot": 24,
    "where": "west, stand 12",
-   "height": 0.091604,
-   "width": 0.083809,
-   "depth": 0.1086,
+   "height": 0.091608,
+   "width": 0.083812,
+   "depth": 0.108604,
    "sizeAsStated": "11.5 x 7.5 x 10.6 cm",
    "sizeFrom": "scaled: base plate 7.5 x 10.6 cm. The scan is 9.2 cm high; the 11.5 cm of the record do not fit it as it stands.",
    "sacred": false,
@@ -18364,21 +18097,21 @@
    "files": {
     "far": {
      "file": "works/98b148ff.far.glb",
-     "triangles": 4996,
-     "bytes": 285208
+     "triangles": 4900,
+     "bytes": 291564
     },
     "near": {
      "file": "works/98b148ff.glb",
      "triangles": 202288,
-     "bytes": 3851628
+     "bytes": 3862648
     },
     "full": {
      "file": "works/98b148ff.full.glb",
      "triangles": 292288,
-     "bytes": 9487532
+     "bytes": 9499836
     }
    },
-   "made": null
+   "made": "Tomasz Taborski"
   },
   {
    "id": "84c1d028",
@@ -21501,6 +21234,3845 @@
      "turned"
     ]
    }
+  },
+  {
+   "id": "ca77ae13",
+   "model": "ca77ae1351ca4b1c9a7d403e09e1c4af",
+   "title": "Zun wine vessel in the shape of an owl",
+   "titleAsGiven": null,
+   "room": "bronze",
+   "spot": 13,
+   "where": "around",
+   "height": 0.311,
+   "width": 0.1838,
+   "depth": 0.2146,
+   "sizeAsStated": "31.1 × 18.3 × 21 cm, 3.74 kg",
+   "sizeFrom": "scaled to the stated height of 31.1 cm; width and depth then come to 18.4 and 21.5 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its own two feet and its tail, no holder",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Minneapolis Institute of Art",
+   "holder": "Minneapolis Institute of Art",
+   "number": "50.46.116a, b",
+   "link": "https://sketchfab.com/3d-models/owl-zun-wine-vessel-13th-12th-century-bce-ca77ae1351ca4b1c9a7d403e09e1c4af",
+   "record": "https://collections.artsmia.org/art/827",
+   "date": "13th–12th century BCE",
+   "place": "China",
+   "material": "Bronze",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": false,
+   "sourceTriangles": 65082,
+   "files": {
+    "far": {
+     "file": "web/pieces/ca77ae13.far.glb",
+     "triangles": 4786,
+     "bytes": 239824
+    },
+    "near": {
+     "file": "web/pieces/ca77ae13.glb",
+     "triangles": 61082,
+     "bytes": 3530564
+    },
+    "full": {
+     "file": "web/pieces/ca77ae13.full.glb",
+     "triangles": 65082,
+     "bytes": 10661808
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": "the source's own",
+    "notes": []
+   }
+  },
+  {
+   "id": "9f109d60",
+   "model": "9f109d603ba441b898e39dac7b350337",
+   "title": "Lamp from the house of Szymon Kluger",
+   "titleAsGiven": null,
+   "room": "lamp",
+   "spot": null,
+   "where": "lamp-herald-south, with the lock of the same house before it; both or neither",
+   "height": 0.234,
+   "width": 0.081,
+   "depth": 0.0836,
+   "sizeAsStated": "height 23.4 cm, diameter 10 cm",
+   "sizeFrom": "scaled by one factor to the height",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jewish Museum in Oświęcim",
+   "number": "MZ-291-O",
+   "link": "https://sketchfab.com/3d-models/9f109d603ba441b898e39dac7b350337",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2881",
+   "date": "Middle or second half of the 20th century",
+   "place": "Found at Oświęcim, Poland",
+   "material": "Glass, metal",
+   "unknown": null,
+   "note": "At this height the scan is 8.1 cm wide and 8.4 cm deep; the 10 cm of diameter in the record do not fit it.",
+   "faults": "The chimney glass and the mirror look drawn on the computer, not scanned.",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/9f109d60.far.glb",
+     "triangles": 9875,
+     "bytes": 267488
+    },
+    "near": {
+     "file": "web/pieces/9f109d60.glb",
+     "triangles": 215241,
+     "bytes": 3245888
+    },
+    "full": {
+     "file": "web/pieces/9f109d60.full.glb",
+     "triangles": 290126,
+     "bytes": 5736536
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "Colour, metal and roughness are those of the scan. The glass of the foot is two shells, as in the scan: a green one, and a clear one over it. Left out: a third, wholly unseen shell of the chimney, and a hidden layer of the body that lay in the same plane as the mirror and broke it up. The mirror is drawn solid; behind it is the back plate."
+    ]
+   }
+  },
+  {
+   "id": "98a093f6",
+   "model": "98a093f614e44cc480070187300a4ab5",
+   "title": "Surface-mount box lock from the house of Szymon Kluger in Oświęcim",
+   "titleAsGiven": null,
+   "room": "lamp",
+   "spot": null,
+   "where": "lamp-herald-south, before the lamp of the same house; both or neither",
+   "height": 0.2287,
+   "width": 0.2699,
+   "depth": 0.0939,
+   "sizeAsStated": "width 27 cm, height 23 cm, depth 3,5 cm",
+   "sizeFrom": "scaled: width 27 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies on its back before the lamp",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jewish Museum in Oświęcim",
+   "number": "MZ-416-O",
+   "link": "https://sketchfab.com/3d-models/98a093f614e44cc480070187300a4ab5",
+   "record": "https://muzea.malopolska.pl/en/objects-list/3011",
+   "date": "late 19th century",
+   "place": "Oświęcim, Poland",
+   "material": "metal",
+   "unknown": null,
+   "note": "With its handle the file is 9.4 cm deep.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/98a093f6.far.glb",
+     "triangles": 2390,
+     "bytes": 220952
+    },
+    "near": {
+     "file": "web/pieces/98a093f6.glb",
+     "triangles": 69840,
+     "bytes": 3151952
+    },
+    "full": {
+     "file": "web/pieces/98a093f6.full.glb",
+     "triangles": 204178,
+     "bytes": 9663792
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      180
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": []
+   }
+  },
+  {
+   "id": "d98fb929",
+   "model": "d98fb929837f4020bc9530197cab47ea",
+   "title": "Oil lamp with a theatre mask",
+   "titleAsGiven": null,
+   "room": "lamp",
+   "spot": "west-11",
+   "where": "as placed",
+   "height": 0.2036,
+   "width": 0.1669,
+   "depth": 0.2423,
+   "sizeAsStated": null,
+   "sizeFrom": "size after a lamp of the same form in Tarragona: scaled to its length of 27 cm",
+   "sizeNote": "The page of the model gives no size.",
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands by itself on its foot",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Giravolt",
+   "holder": "Museu d'Història de Cambrils",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/d98fb929837f4020bc9530197cab47ea",
+   "record": null,
+   "date": "1st to 2nd century CE",
+   "place": null,
+   "material": "Bronze",
+   "unknown": [
+    "place"
+   ],
+   "note": "The mask and the spout look to the front, turned a little so that both are seen.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 241233,
+   "files": {
+    "far": {
+     "file": "web/pieces/d98fb929.far.glb",
+     "triangles": 3500,
+     "bytes": 136188
+    },
+    "near": {
+     "file": "web/pieces/d98fb929.glb",
+     "triangles": 33998,
+     "bytes": 1730704
+    },
+    "full": {
+     "file": "web/pieces/d98fb929.full.glb",
+     "triangles": 241233,
+     "bytes": 6323900
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      30
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "5f677163",
+   "model": "5f677163ba284fc39351dacfd80a311d",
+   "title": "Holder for a rushlight",
+   "titleAsGiven": null,
+   "room": "lamp",
+   "spot": "herald-north",
+   "where": "as placed",
+   "height": 0.203,
+   "width": 0.1463,
+   "depth": 0.1398,
+   "sizeAsStated": "height 20.3 cm",
+   "sizeFrom": "scaled to the stated height",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands by itself on its three feet",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Storiel",
+   "holder": "Storiel, Bangor",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/5f677163ba284fc39351dacfd80a311d",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": null,
+   "unknown": [
+    "date",
+    "place",
+    "material"
+   ],
+   "note": "The counterweight to the right.",
+   "faults": "A scale bar beside it in the scan was left out.",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 51052,
+   "files": {
+    "far": {
+     "file": "web/pieces/5f677163.far.glb",
+     "triangles": 3000,
+     "bytes": 132388
+    },
+    "near": {
+     "file": "web/pieces/5f677163.glb",
+     "triangles": 34000,
+     "bytes": 911620
+    },
+    "full": {
+     "file": "web/pieces/5f677163.full.glb",
+     "triangles": 51052,
+     "bytes": 852712
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      -15
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "cbf81e09",
+   "model": "cbf81e09fcf34b64b2e744ab9f3affc3",
+   "title": "Miner's safety lamp with a firestone",
+   "titleAsGiven": null,
+   "room": "lamp",
+   "spot": "herald-south-2",
+   "where": "as placed",
+   "height": 0.305,
+   "width": 0.1522,
+   "depth": 0.1007,
+   "sizeAsStated": "30.5 x 10 cm",
+   "sizeFrom": "scaled to the stated 30.5 cm, taken with the ring on top; the foot of the scan is then 10.1 cm wide",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands by itself on its foot; the hook and ring are not needed",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Anna Bashuk",
+   "holder": "Nederlands Mijnmuseum, Heerlen",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/cbf81e09fcf34b64b2e744ab9f3affc3",
+   "record": null,
+   "date": "1910",
+   "place": "Germany",
+   "material": null,
+   "unknown": [
+    "material"
+   ],
+   "note": "The plate with the number to the front, the hook to the left.",
+   "faults": "The glass is missing in the scan: between the gauze and the foot only the posts are left.",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 295260,
+   "files": {
+    "far": {
+     "file": "web/pieces/cbf81e09.far.glb",
+     "triangles": 4467,
+     "bytes": 211572
+    },
+    "near": {
+     "file": "web/pieces/cbf81e09.glb",
+     "triangles": 172713,
+     "bytes": 2850908
+    },
+    "full": {
+     "file": "web/pieces/cbf81e09.full.glb",
+     "triangles": 295260,
+     "bytes": 4625896
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      -90
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "81318f95",
+   "model": null,
+   "title": "Hand warmer",
+   "titleAsGiven": null,
+   "room": "house",
+   "spot": 45,
+   "where": "house-east-22",
+   "height": 0.1,
+   "width": 0.1086,
+   "depth": 0.1077,
+   "sizeAsStated": "height 10 cm",
+   "sizeFrom": "scaled: height 10 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "rests on its flattest side, in the hollow of the cushion",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Hunt Museum",
+   "holder": "The Hunt Museum, Limerick",
+   "number": "HCM 159",
+   "link": "https://sketchfab.com/3d-models/81318f954b8945cc969ed7601bbf8ecb",
+   "record": null,
+   "date": "12th century",
+   "place": null,
+   "material": "Bronze",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/81318f95.far.glb",
+     "triangles": 4882,
+     "bytes": 276444
+    },
+    "near": {
+     "file": "web/pieces/81318f95.glb",
+     "triangles": 149963,
+     "bytes": 3412340
+    },
+    "full": {
+     "file": "web/pieces/81318f95.full.glb",
+     "triangles": 289936,
+     "bytes": 7941988
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "00cf0e30",
+   "model": null,
+   "title": "Vase with two handles",
+   "titleAsGiven": null,
+   "room": "house",
+   "spot": 46,
+   "where": "house-east-23",
+   "height": 0.19,
+   "width": 0.1601,
+   "depth": 0.1573,
+   "sizeAsStated": "height 19, width 16, depth 16 cm",
+   "sizeFrom": "scaled: height 19 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its foot",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Hunt Museum",
+   "holder": "The Hunt Museum, Limerick",
+   "number": "MG 014",
+   "link": "https://sketchfab.com/3d-models/00cf0e30ea9340c1807ca37b41daae98",
+   "record": null,
+   "date": "Perhaps 1st century BC",
+   "place": "Roman or Greek",
+   "material": "Bronze",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/00cf0e30.far.glb",
+     "triangles": 3500,
+     "bytes": 124288
+    },
+    "near": {
+     "file": "web/pieces/00cf0e30.glb",
+     "triangles": 110000,
+     "bytes": 1677096
+    },
+    "full": {
+     "file": "web/pieces/00cf0e30.full.glb",
+     "triangles": 200000,
+     "bytes": 3714404
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "28bb33a1",
+   "model": null,
+   "title": "Tobacco box from a shipwreck",
+   "titleAsGiven": null,
+   "room": "house",
+   "spot": 47,
+   "where": "house-east-24",
+   "height": 0.0334,
+   "width": 0.16,
+   "depth": 0.0799,
+   "sizeAsStated": "length 16, width 7.5, height 3 cm",
+   "sizeFrom": "scaled: length 16 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies flat on its bottom",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Ernie de Jonge, Stichting Maritieme Archeologie",
+   "holder": "Museum Batavialand, Lelystad",
+   "number": "OL79-424a",
+   "link": "https://sketchfab.com/3d-models/28bb33a1fad64adb84efc191704371f2",
+   "record": null,
+   "date": "Before about 1796",
+   "place": "Found near Dronten, Netherlands",
+   "material": "Copper",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/28bb33a1.far.glb",
+     "triangles": 3498,
+     "bytes": 147412
+    },
+    "near": {
+     "file": "web/pieces/28bb33a1.glb",
+     "triangles": 110000,
+     "bytes": 2092012
+    },
+    "full": {
+     "file": "web/pieces/28bb33a1.full.glb",
+     "triangles": 290000,
+     "bytes": 4594468
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "c708ba67",
+   "model": null,
+   "title": "Apparatus for testing the composition of alloys",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 1,
+   "where": "market-east-1",
+   "height": 0.532,
+   "width": 0.1841,
+   "depth": 0.1616,
+   "sizeAsStated": "height 53,2 cm, width 15,9 cm, depth 15,9 cm",
+   "sizeFrom": "scaled: height 53.2 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum, Collegium Maius",
+   "number": "16282; 1862/V",
+   "link": "https://sketchfab.com/3d-models/c708ba671ac64c82a66c45c48181d3fd",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2775",
+   "date": "mid–19th century",
+   "place": "Warsaw, Poland",
+   "material": "glass; wood; brass; iron",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/c708ba67.far.glb",
+     "triangles": 4712,
+     "bytes": 194296
+    },
+    "near": {
+     "file": "web/pieces/c708ba67.glb",
+     "triangles": 139698,
+     "bytes": 1911408
+    },
+    "full": {
+     "file": "web/pieces/c708ba67.full.glb",
+     "triangles": 286416,
+     "bytes": 4603520
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "11e31180",
+   "model": null,
+   "title": "Key",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 2,
+   "where": "market-east-2",
+   "height": 0.0507,
+   "width": 0.1575,
+   "depth": 0.0306,
+   "sizeAsStated": "Overall: 15.6 cm (6 1/8 in.)",
+   "sizeFrom": "the file's own scale, checked: length 15.6 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "needs a holder: it lies level with the bit down",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Cleveland Museum of Art",
+   "holder": "Cleveland Museum of Art",
+   "number": "1952.586",
+   "link": "https://sketchfab.com/3d-models/11e31180f8a44f5eaa351bbc7c2d69f0",
+   "record": "https://clevelandart.org/art/1952.586",
+   "date": "1–100 CE",
+   "place": "Italy, Roman",
+   "material": "iron tang, bronze handle",
+   "unknown": null,
+   "note": null,
+   "faults": "iron bit rusted, bronze handle whole",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/11e31180.far.glb",
+     "triangles": 2400,
+     "bytes": 214472
+    },
+    "near": {
+     "file": "web/pieces/11e31180.glb",
+     "triangles": 34000,
+     "bytes": 2367904
+    },
+    "full": {
+     "file": "web/pieces/11e31180.full.glb",
+     "triangles": 87846,
+     "bytes": 6558672
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "c5188bbb",
+   "model": "c5188bbb6ac040288e8314611ff7b760",
+   "title": "Kuparikolikko, copper coin RKHY1862-26:29",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 3,
+   "where": "market-east-3",
+   "height": 0.0042,
+   "width": 0.0344,
+   "depth": 0.0335,
+   "sizeAsStated": null,
+   "sizeFrom": "the 5 cm scale bar in the file",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies flat on the felt",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": null,
+   "author": "Finnish Heritage Agency",
+   "holder": "National Museum of Finland",
+   "number": "RKHY1862-26:29",
+   "link": "https://sketchfab.com/3d-models/c5188bbb6ac040288e8314611ff7b760",
+   "record": null,
+   "date": "AD 134/135",
+   "place": null,
+   "material": "copper alloy",
+   "unknown": null,
+   "note": null,
+   "faults": [],
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "near": {
+     "file": "web/pieces/c5188bbb.glb",
+     "triangles": 99994,
+     "bytes": 1801708
+    },
+    "full": {
+     "file": "web/pieces/c5188bbb.full.glb",
+     "triangles": 799978,
+     "bytes": 7927392
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "433e3bac",
+   "model": "433e3bac738e426b90b4af6e126afc13",
+   "title": "Kuparisekoitekolikko, potin coin RKHY1862-26:52",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 3,
+   "where": "market-east-3",
+   "height": 0.0047,
+   "width": 0.0249,
+   "depth": 0.024,
+   "sizeAsStated": null,
+   "sizeFrom": "the 5 cm scale bar in the file",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies flat on the felt",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": null,
+   "author": "Finnish Heritage Agency",
+   "holder": "National Museum of Finland",
+   "number": "RKHY1862-26:52",
+   "link": "https://sketchfab.com/3d-models/433e3bac738e426b90b4af6e126afc13",
+   "record": null,
+   "date": "AD 188/189",
+   "place": null,
+   "material": "potin",
+   "unknown": null,
+   "note": "Enlarged ten times, so that the relief can be read. The coin itself lies in front of it.",
+   "faults": [],
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "near": {
+     "file": "web/pieces/433e3bac.glb",
+     "triangles": 99994,
+     "bytes": 1734000
+    },
+    "full": {
+     "file": "web/pieces/433e3bac.full.glb",
+     "triangles": 800062,
+     "bytes": 7748700
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "cbe043d4",
+   "model": "cbe043d4393d4951a5921f1c33adf437",
+   "title": "Kuparisekoitekolikko, billon coin RKHY1862-26:97",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 3,
+   "where": "market-east-3",
+   "height": 0.0049,
+   "width": 0.0233,
+   "depth": 0.0232,
+   "sizeAsStated": null,
+   "sizeFrom": "the 5 cm scale bar in the file",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies flat on the felt",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": null,
+   "author": "Finnish Heritage Agency",
+   "holder": "National Museum of Finland",
+   "number": "RKHY1862-26:97",
+   "link": "https://sketchfab.com/3d-models/cbe043d4393d4951a5921f1c33adf437",
+   "record": null,
+   "date": "AD 235-236",
+   "place": null,
+   "material": "billon",
+   "unknown": null,
+   "note": null,
+   "faults": [],
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "near": {
+     "file": "web/pieces/cbe043d4.glb",
+     "triangles": 99990,
+     "bytes": 2030908
+    },
+    "full": {
+     "file": "web/pieces/cbe043d4.full.glb",
+     "triangles": 800000,
+     "bytes": 8471944
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "6a4d88e2",
+   "model": "6a4d88e294d14b46851e2a97158e12d7",
+   "title": "Kuparikolikko, billon coin RKHY1862-26:130",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 3,
+   "where": "market-east-3",
+   "height": 0.0049,
+   "width": 0.0228,
+   "depth": 0.0223,
+   "sizeAsStated": null,
+   "sizeFrom": "the 5 cm scale bar in the file",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies flat on the felt",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": null,
+   "author": "Finnish Heritage Agency",
+   "holder": "National Museum of Finland",
+   "number": "RKHY1862-26:130",
+   "link": "https://sketchfab.com/3d-models/6a4d88e294d14b46851e2a97158e12d7",
+   "record": null,
+   "date": "AD 249/250",
+   "place": null,
+   "material": "billon",
+   "unknown": null,
+   "note": null,
+   "faults": [],
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "near": {
+     "file": "web/pieces/6a4d88e2.glb",
+     "triangles": 99992,
+     "bytes": 1642396
+    },
+    "full": {
+     "file": "web/pieces/6a4d88e2.full.glb",
+     "triangles": 800048,
+     "bytes": 7411424
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "2d650f57",
+   "model": "2d650f570cc345309760f466d99c7610",
+   "title": "Denarius of Julius Caesar",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 4,
+   "where": "market-east-4",
+   "height": 0.0028,
+   "width": 0.0181,
+   "depth": 0.0181,
+   "sizeAsStated": null,
+   "sizeFrom": "the file itself; record 1.7 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies flat on the felt",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": null,
+   "author": "Kelsey Museum of Archaeology",
+   "holder": "Kelsey Museum of Archaeology",
+   "number": "1991.02.0310",
+   "link": "https://sketchfab.com/3d-models/2d650f570cc345309760f466d99c7610",
+   "record": null,
+   "date": "47-46 BC",
+   "place": null,
+   "material": "silver",
+   "unknown": null,
+   "note": "Enlarged ten times, so that the relief can be read. The coin itself lies in front of it. Gloss lowered by us; the 3D model is smoother than worn silver.",
+   "faults": [],
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "near": {
+     "file": "web/pieces/2d650f57.glb",
+     "triangles": 100000,
+     "bytes": 3189408
+    },
+    "full": {
+     "file": "web/pieces/2d650f57.full.glb",
+     "triangles": 200000,
+     "bytes": 8801068
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "c740ee17",
+   "model": "c740ee17e951401fb4dcd0264770d0c5",
+   "title": "Denarius of Marcus Junius Brutus",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 4,
+   "where": "market-east-4",
+   "height": 0.0022,
+   "width": 0.0183,
+   "depth": 0.0179,
+   "sizeAsStated": null,
+   "sizeFrom": "the file itself; record 1.8 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies flat on the felt",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": null,
+   "author": "Kelsey Museum of Archaeology",
+   "holder": "Kelsey Museum of Archaeology",
+   "number": "1987.09.0007",
+   "link": "https://sketchfab.com/3d-models/c740ee17e951401fb4dcd0264770d0c5",
+   "record": null,
+   "date": "54 BC",
+   "place": null,
+   "material": "silver",
+   "unknown": null,
+   "note": "Gloss lowered by us; the 3D model is smoother than worn silver.",
+   "faults": [],
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "near": {
+     "file": "web/pieces/c740ee17.glb",
+     "triangles": 100000,
+     "bytes": 3774788
+    },
+    "full": {
+     "file": "web/pieces/c740ee17.full.glb",
+     "triangles": 200000,
+     "bytes": 10959092
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "eac9af23",
+   "model": "eac9af23b54f4773be3e2199c426fb1a",
+   "title": "Quinarius of Cato the Younger",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 4,
+   "where": "market-east-4",
+   "height": 0.0019,
+   "width": 0.0146,
+   "depth": 0.0141,
+   "sizeAsStated": null,
+   "sizeFrom": "the file itself; record 1.5 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies flat on the felt",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": null,
+   "author": "Kelsey Museum of Archaeology",
+   "holder": "Kelsey Museum of Archaeology",
+   "number": "0000.09.4982",
+   "link": "https://sketchfab.com/3d-models/eac9af23b54f4773be3e2199c426fb1a",
+   "record": null,
+   "date": "47-46 BC",
+   "place": null,
+   "material": "silver",
+   "unknown": null,
+   "note": "Gloss lowered by us; the 3D model is smoother than worn silver.",
+   "faults": [],
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "near": {
+     "file": "web/pieces/eac9af23.glb",
+     "triangles": 99997,
+     "bytes": 3154912
+    },
+    "full": {
+     "file": "web/pieces/eac9af23.full.glb",
+     "triangles": 200000,
+     "bytes": 8252748
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "5a07dc52",
+   "model": "5a07dc520e954c2bb3582c399d4e012f",
+   "title": "Key",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 5,
+   "where": "market-east-5",
+   "height": 0.0086,
+   "width": 0.0966,
+   "depth": 0.0408,
+   "sizeAsStated": null,
+   "sizeFrom": "the file itself, in mm; record 9.7 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies flat",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": null,
+   "author": "The Hunt Museum",
+   "holder": "The Hunt Museum, Limerick",
+   "number": "HCA 615",
+   "link": "https://sketchfab.com/3d-models/5a07dc520e954c2bb3582c399d4e012f",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": "copper alloy; bronze",
+   "unknown": null,
+   "note": null,
+   "faults": [],
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "near": {
+     "file": "web/pieces/5a07dc52.glb",
+     "triangles": 100000,
+     "bytes": 842836
+    },
+    "full": {
+     "file": "web/pieces/5a07dc52.full.glb",
+     "triangles": 194888,
+     "bytes": 1459596
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "04673029",
+   "model": "046730292d5545c3bed986226c78c243",
+   "title": "Gold Stater of Philip II",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 6,
+   "where": "market-east-6",
+   "height": 0.0035,
+   "width": 0.018,
+   "depth": 0.0178,
+   "sizeAsStated": null,
+   "sizeFrom": "the file itself; record 1.7 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies flat on the felt",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": null,
+   "author": "Kelsey Museum of Archaeology",
+   "holder": "Kelsey Museum of Archaeology",
+   "number": "KMA 1981.05.0001",
+   "link": "https://sketchfab.com/3d-models/046730292d5545c3bed986226c78c243",
+   "record": null,
+   "date": "359-336 BC",
+   "place": null,
+   "material": "gold",
+   "unknown": null,
+   "note": null,
+   "faults": [],
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "near": {
+     "file": "web/pieces/04673029.glb",
+     "triangles": 50000,
+     "bytes": 2438788
+    },
+    "full": {
+     "file": "web/pieces/04673029.full.glb",
+     "triangles": 50000,
+     "bytes": 6345780
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "96fe1a40",
+   "model": "96fe1a4092ff448fb86813a5aea40c7b",
+   "title": "Silver Tetradrachm of Ptolemy I",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 6,
+   "where": "market-east-6",
+   "height": 0.0046,
+   "width": 0.0286,
+   "depth": 0.0274,
+   "sizeAsStated": null,
+   "sizeFrom": "the file itself; record 2.8 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies flat on the felt",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": null,
+   "author": "Kelsey Museum of Archaeology",
+   "holder": "Kelsey Museum of Archaeology",
+   "number": "1991.02.0299",
+   "link": "https://sketchfab.com/3d-models/96fe1a4092ff448fb86813a5aea40c7b",
+   "record": null,
+   "date": "323-305 BC",
+   "place": null,
+   "material": "silver",
+   "unknown": null,
+   "note": "Enlarged ten times, so that the relief can be read. The coin itself lies in front of it. Gloss lowered by us; the 3D model is smoother than worn silver.",
+   "faults": [],
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "near": {
+     "file": "web/pieces/96fe1a40.glb",
+     "triangles": 99990,
+     "bytes": 3795368
+    },
+    "full": {
+     "file": "web/pieces/96fe1a40.full.glb",
+     "triangles": 200000,
+     "bytes": 10008964
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "cd34ca28",
+   "model": "cd34ca28cbc24ded9f1ad38860b68a0b",
+   "title": "Silver Tetradrachm",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 6,
+   "where": "market-east-6",
+   "height": 0.0058,
+   "width": 0.0278,
+   "depth": 0.027,
+   "sizeAsStated": null,
+   "sizeFrom": "the file itself, in mm; the page gives no size",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies flat",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": null,
+   "author": "Harvard Museum of the Ancient Near East",
+   "holder": "Harvard Museum of the Ancient Near East",
+   "number": "1982.2.306",
+   "link": "https://sketchfab.com/3d-models/cd34ca28cbc24ded9f1ad38860b68a0b",
+   "record": null,
+   "date": "305-290 BC",
+   "place": "probably Tyre",
+   "material": "silver",
+   "unknown": null,
+   "note": null,
+   "faults": [],
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "near": {
+     "file": "web/pieces/cd34ca28.glb",
+     "triangles": 100000,
+     "bytes": 959456
+    },
+    "full": {
+     "file": "web/pieces/cd34ca28.full.glb",
+     "triangles": 376652,
+     "bytes": 3075696
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "3a7146f1",
+   "model": "3a7146f18c8a415daf376a2ccb1c4f41",
+   "title": "Sinete Municipal",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 7,
+   "where": "market-east-7",
+   "height": 0.0595,
+   "width": 0.0971,
+   "depth": 0.0604,
+   "sizeAsStated": null,
+   "sizeFrom": "record, 9.70 cm long; by it the handle is 1 to 3 mm wider than the record",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies on its handle and on a small block under the front rim, 12 degrees up",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": null,
+   "author": "Museu Municipal de Vila Franca do Campo",
+   "holder": "Museu Municipal de Vila Franca do Campo",
+   "number": "MVFC2352",
+   "link": "https://sketchfab.com/3d-models/3a7146f18c8a415daf376a2ccb1c4f41",
+   "record": null,
+   "date": "probably used between the 17th and the 19th century",
+   "place": "Vila Franca do Campo",
+   "material": "nickel silver",
+   "unknown": null,
+   "note": null,
+   "faults": [],
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "near": {
+     "file": "web/pieces/3a7146f1.glb",
+     "triangles": 100000,
+     "bytes": 1846120
+    },
+    "full": {
+     "file": "web/pieces/3a7146f1.full.glb",
+     "triangles": 901732,
+     "bytes": 9393384
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "50197334",
+   "model": null,
+   "title": "Counterweight (aequipondium) of a large public balance",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 8,
+   "where": "market-east-8",
+   "height": 0.3908,
+   "width": 0.201,
+   "depth": 0.1468,
+   "sizeAsStated": "37 x 20 x 14 cm",
+   "sizeFrom": "the file's own scale, checked: width 20 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "the lowest 2 cm, a modern white filling under the foot, go into the stand",
+   "below": 0.02,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Museu Nacional Arqueològic de Tarragona (optimised by M. Mercè Grau Salvat from a model by Global Digital Heritage)",
+   "holder": "Museu Nacional Arqueològic de Tarragona",
+   "number": "MNAT 36999",
+   "link": "https://sketchfab.com/3d-models/501973340f474d82b456721e4fb7f00d",
+   "record": null,
+   "date": "2nd century AD",
+   "place": "port area of Tarraco",
+   "material": "bronze, lead",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/50197334.far.glb",
+     "triangles": 2400,
+     "bytes": 182800
+    },
+    "near": {
+     "file": "web/pieces/50197334.glb",
+     "triangles": 121192,
+     "bytes": 2949116
+    },
+    "full": {
+     "file": "web/pieces/50197334.full.glb",
+     "triangles": 799996,
+     "bytes": 12232956
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "cde7d7de",
+   "model": null,
+   "title": "Weight of the town scales",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 10,
+   "where": "market-east-10",
+   "height": 0.3354,
+   "width": 0.229,
+   "depth": 0.2329,
+   "sizeAsStated": "height 44 cm, width 20 cm, length 23 cm",
+   "sizeFrom": "the file has its true size: width and length fit the record; it is 33.5 cm high with its hook, not 44",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its base",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Regional Digitalisation Lab, Małopolska Institute of Culture in Kraków, Virtual Museums of Małopolska project",
+   "holder": "Antoni Minkiewicz Regional Museum in Olkusz",
+   "number": "MR PTTK Olkusz 11/67",
+   "link": "https://sketchfab.com/3d-models/cde7d7de1e4543b9954fc36faacc2226",
+   "record": "https://muzea.malopolska.pl/en/objects-list/198",
+   "date": "17th century",
+   "place": "Olkusz, Poland",
+   "material": "Iron, lead",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/cde7d7de.far.glb",
+     "triangles": 4798,
+     "bytes": 209632
+    },
+    "near": {
+     "file": "web/pieces/cde7d7de.glb",
+     "triangles": 40000,
+     "bytes": 2628248
+    },
+    "full": {
+     "file": "web/pieces/cde7d7de.full.glb",
+     "triangles": 61440,
+     "bytes": 7495180
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "6a63cd03",
+   "model": null,
+   "title": "Iron collecting box",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 11,
+   "where": "market-east-11",
+   "height": 0.1999,
+   "width": 0.1784,
+   "depth": 0.1647,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: height 20 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its flat bottom",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Hunt Museum",
+   "holder": "The Hunt Museum, Limerick",
+   "number": "HCM 198",
+   "link": "https://sketchfab.com/3d-models/6a63cd03af8b4e8abb05a8b5ecffabaf",
+   "record": null,
+   "date": "Medieval",
+   "place": null,
+   "material": "Iron",
+   "unknown": null,
+   "note": "The record tells no size. 20 cm is an estimate, chosen to suit the keys and locks.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/6a63cd03.far.glb",
+     "triangles": 4116,
+     "bytes": 198204
+    },
+    "near": {
+     "file": "web/pieces/6a63cd03.glb",
+     "triangles": 130000,
+     "bytes": 2593672
+    },
+    "full": {
+     "file": "web/pieces/6a63cd03.full.glb",
+     "triangles": 289988,
+     "bytes": 6104544
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "84c848b1",
+   "model": null,
+   "title": "Box for writing things",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 13,
+   "where": "market-east-13",
+   "height": 0.1404,
+   "width": 0.335,
+   "depth": 0.265,
+   "sizeAsStated": "height 17 cm, length 33,5 cm, depth 26 cm",
+   "sizeFrom": "scaled to the length of the record; the depth fits, the height is 14.0 cm, not 17",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its four feet",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Regional Digitalisation Lab, Małopolska Institute of Culture in Kraków, Virtual Museums of Małopolska project",
+   "holder": "National Museum in Kraków",
+   "number": "MNK IV-Z-1085",
+   "link": "https://sketchfab.com/3d-models/84c848b1178148d29ed735f65d0f64a5",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2439",
+   "date": "1680s, base from the 19th century",
+   "place": "Probably Gdańsk",
+   "material": "Silver, brass",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/84c848b1.far.glb",
+     "triangles": 4780,
+     "bytes": 232956
+    },
+    "near": {
+     "file": "web/pieces/84c848b1.glb",
+     "triangles": 90000,
+     "bytes": 2620620
+    },
+    "full": {
+     "file": "web/pieces/84c848b1.full.glb",
+     "triangles": 290000,
+     "bytes": 9521104
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "bd1e9053",
+   "model": null,
+   "title": "Wawel padlock",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 14,
+   "where": "market-west-1",
+   "height": 0.23,
+   "width": 0.1442,
+   "depth": 0.1615,
+   "sizeAsStated": "height 23 cm, width 14 cm, depth 6 cm",
+   "sizeFrom": "scaled: height 23 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "needs a holder",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Marcin Mikuła Locksmithing Museum in Świątniki Górne",
+   "number": "M-K/313",
+   "link": "https://sketchfab.com/3d-models/bd1e90530ce9466eac232534cdaa05f8",
+   "record": "https://muzea.malopolska.pl/en/objects-list/131",
+   "date": "1874",
+   "place": "Świątniki Górne, Poland",
+   "material": "iron",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/bd1e9053.far.glb",
+     "triangles": 2400,
+     "bytes": 162272
+    },
+    "near": {
+     "file": "web/pieces/bd1e9053.glb",
+     "triangles": 34000,
+     "bytes": 1463244
+    },
+    "full": {
+     "file": "web/pieces/bd1e9053.full.glb",
+     "triangles": 410574,
+     "bytes": 5056408
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "eb4366bd",
+   "model": null,
+   "title": "Head of Herakles refashioned as a weight",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 15,
+   "where": "market-west-2",
+   "height": 0.1108,
+   "width": 0.0522,
+   "depth": 0.0616,
+   "sizeAsStated": "Overall: 9.5 cm (3 3/4 in.)",
+   "sizeFrom": "scaled to the record: without the modern mount the scan was 9.8 cm high, now 9.5",
+   "sacred": false,
+   "weapon": false,
+   "rest": "rests on the lead; the modern mount, a brass block and a pin, lies below height 0 and goes into the stand",
+   "below": 0.01575,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Cleveland Museum of Art",
+   "holder": "Cleveland Museum of Art",
+   "number": "1971.71",
+   "link": "https://sketchfab.com/3d-models/eb4366bd955c4da181c4fac320cae971",
+   "record": "https://clevelandart.org/art/1971.71",
+   "date": "300–200 BCE",
+   "place": "Greece",
+   "material": "Bronze, lead",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/eb4366bd.far.glb",
+     "triangles": 4800,
+     "bytes": 256508
+    },
+    "near": {
+     "file": "web/pieces/eb4366bd.glb",
+     "triangles": 69994,
+     "bytes": 2718628
+    },
+    "full": {
+     "file": "web/pieces/eb4366bd.full.glb",
+     "triangles": 69994,
+     "bytes": 10051028
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "4b69df68",
+   "model": "4b69df68eb2f455da7eccfad4699a515",
+   "title": "Coin",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 16,
+   "where": "market-west-3",
+   "height": 0.0033,
+   "width": 0.0323,
+   "depth": 0.0317,
+   "sizeAsStated": null,
+   "sizeFrom": "the file itself, weight 17 g agrees; record 31 mm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies flat on the felt",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": null,
+   "author": "Global Digital Heritage and GDH-Afrika",
+   "holder": "“Princely Court” National Museum Complex in Târgoviște",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/4b69df68eb2f455da7eccfad4699a515",
+   "record": null,
+   "date": "AD 565-578",
+   "place": null,
+   "material": "metal",
+   "unknown": null,
+   "note": null,
+   "faults": [],
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "near": {
+     "file": "web/pieces/4b69df68.glb",
+     "triangles": 100000,
+     "bytes": 1692748
+    },
+    "full": {
+     "file": "web/pieces/4b69df68.full.glb",
+     "triangles": 100000,
+     "bytes": 2995944
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "a4c208f7",
+   "model": "a4c208f7938248d3a5683290a43d20e7",
+   "title": "Bronze coin",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 16,
+   "where": "market-west-3",
+   "height": 0.0034,
+   "width": 0.0293,
+   "depth": 0.0286,
+   "sizeAsStated": null,
+   "sizeFrom": "the file itself, weight 11.67 g agrees; record 28 mm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies flat on the felt",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": null,
+   "author": "Global Digital Heritage and GDH-Afrika",
+   "holder": "“Princely Court” National Museum Complex in Târgoviște",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/a4c208f7938248d3a5683290a43d20e7",
+   "record": null,
+   "date": "AD 565-578",
+   "place": null,
+   "material": "bronze",
+   "unknown": null,
+   "note": "Enlarged ten times, so that the relief can be read. The coin itself lies in front of it.",
+   "faults": [],
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "near": {
+     "file": "web/pieces/a4c208f7.glb",
+     "triangles": 99072,
+     "bytes": 2461712
+    },
+    "full": {
+     "file": "web/pieces/a4c208f7.full.glb",
+     "triangles": 99072,
+     "bytes": 4814980
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "f6b149ea",
+   "model": "f6b149ea2eb84d9f90221aaa5a920289",
+   "title": "Bronze coin",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 16,
+   "where": "market-west-3",
+   "height": 0.0041,
+   "width": 0.021,
+   "depth": 0.0189,
+   "sizeAsStated": null,
+   "sizeFrom": "the file itself; record 18 x 22 mm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies flat on the felt",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": null,
+   "author": "Global Digital Heritage and GDH-Afrika",
+   "holder": "“Princely Court” National Museum Complex in Târgoviște",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/f6b149ea2eb84d9f90221aaa5a920289",
+   "record": null,
+   "date": "AD 565-578",
+   "place": null,
+   "material": "bronze",
+   "unknown": null,
+   "note": null,
+   "faults": [],
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "near": {
+     "file": "web/pieces/f6b149ea.glb",
+     "triangles": 96066,
+     "bytes": 1915196
+    },
+    "full": {
+     "file": "web/pieces/f6b149ea.full.glb",
+     "triangles": 96066,
+     "bytes": 3750780
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "fe57fcbf",
+   "model": "fe57fcbfa3454b7c9b13f04352752f91",
+   "title": "Hopeakolikko, silver coin RKHY01RR:164",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 17,
+   "where": "market-west-4",
+   "height": 0.0022,
+   "width": 0.0183,
+   "depth": 0.0176,
+   "sizeAsStated": null,
+   "sizeFrom": "the 5 cm scale bar in the file",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies flat on the felt",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": null,
+   "author": "Finnish Heritage Agency",
+   "holder": "National Museum of Finland",
+   "number": "RKHY01RR:164",
+   "link": "https://sketchfab.com/3d-models/fe57fcbfa3454b7c9b13f04352752f91",
+   "record": null,
+   "date": "about 90 BC",
+   "place": null,
+   "material": "silver",
+   "unknown": null,
+   "note": "Enlarged ten times, so that the relief can be read. The coin itself lies in front of it.",
+   "faults": [],
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "near": {
+     "file": "web/pieces/fe57fcbf.glb",
+     "triangles": 99968,
+     "bytes": 1437080
+    },
+    "full": {
+     "file": "web/pieces/fe57fcbf.full.glb",
+     "triangles": 800000,
+     "bytes": 6741732
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "94f1e2c5",
+   "model": "94f1e2c5e07e49e49d6757b669f721ad",
+   "title": "Hopeakolikko, silver coin RKHY01RR:256",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 17,
+   "where": "market-west-4",
+   "height": 0.0021,
+   "width": 0.0189,
+   "depth": 0.0184,
+   "sizeAsStated": null,
+   "sizeFrom": "the 5 cm scale bar in the file",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies flat on the felt",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": null,
+   "author": "Finnish Heritage Agency",
+   "holder": "National Museum of Finland",
+   "number": "RKHY01RR:256",
+   "link": "https://sketchfab.com/3d-models/94f1e2c5e07e49e49d6757b669f721ad",
+   "record": null,
+   "date": "76 BC",
+   "place": null,
+   "material": "silver",
+   "unknown": null,
+   "note": null,
+   "faults": [],
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "near": {
+     "file": "web/pieces/94f1e2c5.glb",
+     "triangles": 99928,
+     "bytes": 1738484
+    },
+    "full": {
+     "file": "web/pieces/94f1e2c5.full.glb",
+     "triangles": 799988,
+     "bytes": 7529028
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "b5509447",
+   "model": "b55094470ca34dc7a6e22ef3dc717ea3",
+   "title": "Hopeakolikko, silver coin RKHY01RR:243",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 17,
+   "where": "market-west-4",
+   "height": 0.0022,
+   "width": 0.017,
+   "depth": 0.0165,
+   "sizeAsStated": null,
+   "sizeFrom": "the 5 cm scale bar in the file",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies flat on the felt",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": null,
+   "author": "Finnish Heritage Agency",
+   "holder": "National Museum of Finland",
+   "number": "RKHY01RR:243",
+   "link": "https://sketchfab.com/3d-models/b55094470ca34dc7a6e22ef3dc717ea3",
+   "record": null,
+   "date": "about 78 BC",
+   "place": null,
+   "material": "silver",
+   "unknown": null,
+   "note": null,
+   "faults": [],
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "near": {
+     "file": "web/pieces/b5509447.glb",
+     "triangles": 99974,
+     "bytes": 1452068
+    },
+    "full": {
+     "file": "web/pieces/b5509447.full.glb",
+     "triangles": 800022,
+     "bytes": 6885356
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "b56901cb",
+   "model": "b56901cbb77e4cb09680a657dc4a7863",
+   "title": "Hopeakolikko, silver coin RKHY01RR:233",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 17,
+   "where": "market-west-4",
+   "height": 0.0022,
+   "width": 0.0194,
+   "depth": 0.0181,
+   "sizeAsStated": null,
+   "sizeFrom": "the 5 cm scale bar in the file",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies flat on the felt",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": null,
+   "author": "Finnish Heritage Agency",
+   "holder": "National Museum of Finland",
+   "number": "RKHY01RR:233",
+   "link": "https://sketchfab.com/3d-models/b56901cbb77e4cb09680a657dc4a7863",
+   "record": null,
+   "date": "about 79 BC",
+   "place": null,
+   "material": "silver",
+   "unknown": null,
+   "note": null,
+   "faults": [],
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "near": {
+     "file": "web/pieces/b56901cb.glb",
+     "triangles": 99982,
+     "bytes": 1742244
+    },
+    "full": {
+     "file": "web/pieces/b56901cb.full.glb",
+     "triangles": 799982,
+     "bytes": 7563284
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "d9326901",
+   "model": "d93269013cab473e9b1fab434e0710ce",
+   "title": "Hopeakolikko, silver coin RKHY01RR:94",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 17,
+   "where": "market-west-4",
+   "height": 0.0024,
+   "width": 0.02,
+   "depth": 0.0192,
+   "sizeAsStated": null,
+   "sizeFrom": "the 5 cm scale bar in the file",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies flat on the felt",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": null,
+   "author": "Finnish Heritage Agency",
+   "holder": "National Museum of Finland",
+   "number": "RKHY01RR:94",
+   "link": "https://sketchfab.com/3d-models/d93269013cab473e9b1fab434e0710ce",
+   "record": null,
+   "date": "about 110 BC",
+   "place": null,
+   "material": "silver",
+   "unknown": null,
+   "note": null,
+   "faults": [],
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "near": {
+     "file": "web/pieces/d9326901.glb",
+     "triangles": 99964,
+     "bytes": 1509220
+    },
+    "full": {
+     "file": "web/pieces/d9326901.full.glb",
+     "triangles": 800006,
+     "bytes": 7036268
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "zen20371912-env9",
+   "model": "zen20371912-env9",
+   "title": "Env No.9: representative solidus of Valens",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 18,
+   "where": "market-west-5",
+   "height": 0.0013,
+   "width": 0.0213,
+   "depth": 0.0208,
+   "sizeAsStated": null,
+   "sizeFrom": "the file itself, in mm; record 21 mm, 4.48 g",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies flat",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": null,
+   "author": "Baker, May, Cizmeli Ogun, Zeynep, Aslan, Sinem",
+   "holder": "Erimtan Archaeology and Arts Museum",
+   "number": "Env No.9",
+   "link": "https://zenodo.org/records/20371912",
+   "record": null,
+   "date": "AD 367-375",
+   "place": "Kapulukaya hoard; struck at Antioch",
+   "material": "gold",
+   "unknown": null,
+   "note": "Enlarged ten times, so that the relief can be read. The coin itself lies in front of it.",
+   "faults": [],
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "near": {
+     "file": "web/pieces/zen20371912-env9.glb",
+     "triangles": 99956,
+     "bytes": 2014676
+    },
+    "full": {
+     "file": "web/pieces/zen20371912-env9.full.glb",
+     "triangles": 799997,
+     "bytes": 7320932
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "zen20371912-env20",
+   "model": "zen20371912-env20",
+   "title": "Env No.20: solidus of Gratian",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 18,
+   "where": "market-west-5",
+   "height": 0.0014,
+   "width": 0.0214,
+   "depth": 0.0214,
+   "sizeAsStated": null,
+   "sizeFrom": "the file itself, in mm; record 21 mm, 4.46 g",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies flat",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": null,
+   "author": "Baker, May, Cizmeli Ogun, Zeynep, Aslan, Sinem",
+   "holder": "Erimtan Archaeology and Arts Museum",
+   "number": "Env No.20",
+   "link": "https://zenodo.org/records/20371912",
+   "record": null,
+   "date": "AD 367-375",
+   "place": "Kapulukaya hoard; struck at Antioch",
+   "material": "gold",
+   "unknown": null,
+   "note": null,
+   "faults": [],
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "near": {
+     "file": "web/pieces/zen20371912-env20.glb",
+     "triangles": 99941,
+     "bytes": 1844264
+    },
+    "full": {
+     "file": "web/pieces/zen20371912-env20.full.glb",
+     "triangles": 799993,
+     "bytes": 7427768
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "zen20371912-env21",
+   "model": "zen20371912-env21",
+   "title": "Env No.21: solidus of Valentinian II",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 18,
+   "where": "market-west-5",
+   "height": 0.0013,
+   "width": 0.0217,
+   "depth": 0.0213,
+   "sizeAsStated": null,
+   "sizeFrom": "the file itself, in mm; record 21 mm, 4.45 g",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies flat",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": null,
+   "author": "Baker, May, Cizmeli Ogun, Zeynep, Aslan, Sinem",
+   "holder": "Erimtan Archaeology and Arts Museum",
+   "number": "Env No.21",
+   "link": "https://zenodo.org/records/20371912",
+   "record": null,
+   "date": "AD 376-378",
+   "place": "Kapulukaya hoard; struck at Antioch",
+   "material": "gold",
+   "unknown": null,
+   "note": null,
+   "faults": [],
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "near": {
+     "file": "web/pieces/zen20371912-env21.glb",
+     "triangles": 207006,
+     "bytes": 2200844
+    },
+    "full": {
+     "file": "web/pieces/zen20371912-env21.full.glb",
+     "triangles": 760567,
+     "bytes": 5904652
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "47941bca",
+   "model": "47941bca17b144fd86924d9a3b4df4ab",
+   "title": "Aureus of Emperor Tacitus",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 19,
+   "where": "market-west-6",
+   "height": 0.0027,
+   "width": 0.0244,
+   "depth": 0.0198,
+   "sizeAsStated": null,
+   "sizeFrom": "record, diameter 20 mm, loop not counted",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies flat on the felt",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": null,
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Nowy Sącz District Museum",
+   "number": "MNS-A/16",
+   "link": "https://sketchfab.com/3d-models/47941bca17b144fd86924d9a3b4df4ab",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": null,
+   "unknown": null,
+   "note": null,
+   "faults": [],
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "near": {
+     "file": "web/pieces/47941bca.glb",
+     "triangles": 100000,
+     "bytes": 2371964
+    },
+    "full": {
+     "file": "web/pieces/47941bca.full.glb",
+     "triangles": 145544,
+     "bytes": 5076740
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "b7672eff",
+   "model": "b7672eff0d4c44fd88da61846a2c68a8",
+   "title": "Byzantine solidus",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 19,
+   "where": "market-west-6",
+   "height": 0.0013,
+   "width": 0.0199,
+   "depth": 0.0195,
+   "sizeAsStated": null,
+   "sizeFrom": "record, 20 mm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies flat on the felt",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": null,
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Museum of the Biecz Land",
+   "number": "MB/313",
+   "link": "https://sketchfab.com/3d-models/b7672eff0d4c44fd88da61846a2c68a8",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": null,
+   "unknown": null,
+   "note": "Enlarged ten times, so that the relief can be read. The coin itself lies in front of it.",
+   "faults": [],
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "near": {
+     "file": "web/pieces/b7672eff.glb",
+     "triangles": 60052,
+     "bytes": 2622852
+    },
+    "full": {
+     "file": "web/pieces/b7672eff.full.glb",
+     "triangles": 60052,
+     "bytes": 6818316
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "6f2392a4",
+   "model": "6f2392a474c24d6aa6ef4d36d7fc3285",
+   "title": "2001.25 Scyphate",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 19,
+   "where": "market-west-6",
+   "height": 0.0048,
+   "width": 0.0249,
+   "depth": 0.0233,
+   "sizeAsStated": null,
+   "sizeFrom": "the file itself; record 2.5 cm",
+   "sacred": true,
+   "weapon": false,
+   "rest": "lies flat on the felt",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": null,
+   "author": "Cleveland Museum of Art",
+   "holder": "Cleveland Museum of Art",
+   "number": "2001.25",
+   "link": "https://sketchfab.com/3d-models/6f2392a474c24d6aa6ef4d36d7fc3285",
+   "record": null,
+   "date": "AD 1059-1067",
+   "place": null,
+   "material": "gold",
+   "unknown": null,
+   "note": null,
+   "faults": [],
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "near": {
+     "file": "web/pieces/6f2392a4.glb",
+     "triangles": 30000,
+     "bytes": 2780492
+    },
+    "full": {
+     "file": "web/pieces/6f2392a4.full.glb",
+     "triangles": 30000,
+     "bytes": 6365600
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "e764aaf5",
+   "model": "e764aaf5a74443b1aceae692d69b2062",
+   "title": "Thaler coin",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 20,
+   "where": "market-west-7",
+   "height": 0.0043,
+   "width": 0.0405,
+   "depth": 0.0387,
+   "sizeAsStated": null,
+   "sizeFrom": "the file itself, weight 27.35 g agrees; record 39 x 40 mm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies flat on the felt",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": null,
+   "author": "Global Digital Heritage and GDH-Afrika",
+   "holder": "“Princely Court” National Museum Complex in Târgoviște",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/e764aaf5a74443b1aceae692d69b2062",
+   "record": null,
+   "date": "1660",
+   "place": null,
+   "material": "silver",
+   "unknown": null,
+   "note": null,
+   "faults": [],
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "near": {
+     "file": "web/pieces/e764aaf5.glb",
+     "triangles": 100000,
+     "bytes": 1854668
+    },
+    "full": {
+     "file": "web/pieces/e764aaf5.full.glb",
+     "triangles": 100000,
+     "bytes": 3514012
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "a208074d",
+   "model": "a208074d48654b4b83b44c57aef2647c",
+   "title": "Medal of the Cavalrymen Fallen at Rokitna",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 20,
+   "where": "market-west-7",
+   "height": 0.0054,
+   "width": 0.0589,
+   "depth": 0.0589,
+   "sizeAsStated": null,
+   "sizeFrom": "record, 59 mm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies flat on the felt",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": null,
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Nowy Sącz District Museum",
+   "number": "MNS-H/121",
+   "link": "https://sketchfab.com/3d-models/a208074d48654b4b83b44c57aef2647c",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": null,
+   "unknown": null,
+   "note": null,
+   "faults": [],
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "near": {
+     "file": "web/pieces/a208074d.glb",
+     "triangles": 100000,
+     "bytes": 1921092
+    },
+    "full": {
+     "file": "web/pieces/a208074d.full.glb",
+     "triangles": 300000,
+     "bytes": 5628372
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "3b1d3e40",
+   "model": null,
+   "title": "Pharmacy tin for lungwort lichen",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 23,
+   "where": "market-west-10",
+   "height": 0.2849,
+   "width": 0.1764,
+   "depth": 0.177,
+   "sizeAsStated": "height 28,5 cm, diameter 17,5 cm (base), diameter 11 cm (outlet)",
+   "sizeFrom": "scaled to the height of the record",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its base",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Regional Digitalisation Lab, Małopolska Institute of Culture in Kraków, Virtual Museums of Małopolska project",
+   "holder": "Pharmacy Museum, Jagiellonian University Medical College in Kraków",
+   "number": "KGZ 3177",
+   "link": "https://sketchfab.com/3d-models/3b1d3e406ea7423686bcea5b1e640d9d",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1978",
+   "date": "19th century",
+   "place": "Zamość, Poland",
+   "material": "Sheet metal, oil paint",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/3b1d3e40.far.glb",
+     "triangles": 4800,
+     "bytes": 123612
+    },
+    "near": {
+     "file": "web/pieces/3b1d3e40.glb",
+     "triangles": 26000,
+     "bytes": 1516684
+    },
+    "full": {
+     "file": "web/pieces/3b1d3e40.full.glb",
+     "triangles": 268956,
+     "bytes": 8730948
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "6b6ecc33",
+   "model": null,
+   "title": "Cash register",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 26,
+   "where": "market-west-13",
+   "height": 0.512,
+   "width": 0.4839,
+   "depth": 0.3797,
+   "sizeAsStated": "height 51 cm, width 38 cm, length 47 cm",
+   "sizeFrom": "the file has its true size, checked against the record; with the crank it is 48.4 cm wide",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its base",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Regional Digitalisation Lab, MIK, Virtual Museums of Małopolska project",
+   "holder": "Museum of the Biecz Land",
+   "number": "KW/3434",
+   "link": "https://sketchfab.com/3d-models/6b6ecc33993d49939bd4c7633c795577",
+   "record": "https://muzea.malopolska.pl/en/objects-list/293",
+   "date": "Early 20th century",
+   "place": "Most probably Vienna, Austria",
+   "material": "Metal, nickel plating",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/6b6ecc33.far.glb",
+     "triangles": 4800,
+     "bytes": 244588
+    },
+    "near": {
+     "file": "web/pieces/6b6ecc33.glb",
+     "triangles": 80000,
+     "bytes": 2073584
+    },
+    "full": {
+     "file": "web/pieces/6b6ecc33.full.glb",
+     "triangles": 104587,
+     "bytes": 5085664
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "b20242a4",
+   "model": null,
+   "title": "Arithmometer, a calculating machine",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 27,
+   "where": "market-herald-north",
+   "height": 0.0978,
+   "width": 0.465,
+   "depth": 0.3605,
+   "sizeAsStated": "height 9 cm, width 46,5 cm, depth 17,5 cm",
+   "sizeFrom": "scaled to the width of the record; with the lid open it is 36 cm deep",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies on its base and on the open lid",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Regional Digitalisation Lab, Małopolska Institute of Culture in Kraków, Virtual Museums of Małopolska project",
+   "holder": "Jagiellonian University Museum, Collegium Maius",
+   "number": "17229; 2253/V",
+   "link": "https://sketchfab.com/3d-models/b20242a4d2e7445dbf3e6b03f59d554c",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2760",
+   "date": "About 1870",
+   "place": null,
+   "material": "Brass, wood, steel",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/b20242a4.far.glb",
+     "triangles": 4800,
+     "bytes": 196592
+    },
+    "near": {
+     "file": "web/pieces/b20242a4.glb",
+     "triangles": 59998,
+     "bytes": 2633320
+    },
+    "full": {
+     "file": "web/pieces/b20242a4.full.glb",
+     "triangles": 290000,
+     "bytes": 10367536
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "81407a21",
+   "model": null,
+   "title": "Water pipe (huqqa)",
+   "titleAsGiven": null,
+   "room": "house",
+   "spot": 18,
+   "where": "house-east-18",
+   "height": 0.2,
+   "width": 0.1274,
+   "depth": 0.1118,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: height 20 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "rests on its rounded bottom, in the hollow of the cushion",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "hadassahphoto",
+   "holder": "L.A. Mayer Museum for Islamic Art, Jerusalem",
+   "number": "M 302-89",
+   "link": "https://sketchfab.com/3d-models/81407a21dfd443da896fcea1520ff86c",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": null,
+   "unknown": null,
+   "note": "The page tells no size. 20 cm is an estimate, from like vessels.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/81407a21.far.glb",
+     "triangles": 4500,
+     "bytes": 231844
+    },
+    "near": {
+     "file": "web/pieces/81407a21.glb",
+     "triangles": 129921,
+     "bytes": 3535708
+    },
+    "full": {
+     "file": "web/pieces/81407a21.full.glb",
+     "triangles": 289203,
+     "bytes": 8844740
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "51fbdc98",
+   "model": "51fbdc98be7c4c968c43bcc6a7526f7f",
+   "title": "Telescope for finding comets",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 11,
+   "where": "east, stand 11",
+   "height": 1.79,
+   "width": 0.664551,
+   "depth": 0.756763,
+   "sizeAsStated": "179 x 76 x 86 cm",
+   "sizeFrom": "scaled: height 179 cm. On the scan the depth is 66.5 cm, not 86; the width is 75.7 cm.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its three legs",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum, Collegium Maius",
+   "number": "16653; 1949/V",
+   "link": "https://sketchfab.com/3d-models/51fbdc98be7c4c968c43bcc6a7526f7f",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2780",
+   "date": "1832",
+   "place": "Munich, Germany, and Vienna, Austria",
+   "material": "Brass, glass, wood, steel",
+   "unknown": [],
+   "note": "The tube is seen from the side, its mouth to the upper left.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/51fbdc98.far.glb",
+     "triangles": 4900,
+     "bytes": 156296
+    },
+    "near": {
+     "file": "works/51fbdc98.glb",
+     "triangles": 151991,
+     "bytes": 2257240
+    },
+    "full": {
+     "file": "works/51fbdc98.full.glb",
+     "triangles": 276424,
+     "bytes": 6514700
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "45cf60e5",
+   "model": "45cf60e598904f26ac8c9f8401e711a7",
+   "title": "Sextant for the pocket",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 1,
+   "where": "east, stand 1",
+   "height": 0.072987,
+   "width": 0.125859,
+   "depth": 0.081376,
+   "sizeAsStated": "8 x 7 x 13 cm",
+   "sizeFrom": "the scan's own numbers read as metres",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its round case",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum, Collegium Maius",
+   "number": "17231; 2255/V",
+   "link": "https://sketchfab.com/3d-models/45cf60e598904f26ac8c9f8401e711a7",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2786",
+   "date": "End of the 19th century",
+   "place": "London, England",
+   "material": "Brass, glass, nickel",
+   "unknown": [],
+   "note": "The window with the small glasses is in front, the eyepiece to the left.",
+   "faults": "the small round glasses with their frames and one more small part are probably rebuilt",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/45cf60e5.far.glb",
+     "triangles": 4899,
+     "bytes": 181024
+    },
+    "near": {
+     "file": "works/45cf60e5.glb",
+     "triangles": 151936,
+     "bytes": 2631912
+    },
+    "full": {
+     "file": "works/45cf60e5.full.glb",
+     "triangles": 280498,
+     "bytes": 8569184
+    }
+   },
+   "made": "James Henry Steward"
+  },
+  {
+   "id": "c8c5919f",
+   "model": "c8c5919f96fd4b11925e688f6724a8d7",
+   "title": "Folding sundial with a pope's portrait",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 13,
+   "where": "west, stand 1",
+   "height": 0.059634,
+   "width": 0.041965,
+   "depth": 0.061065,
+   "sizeAsStated": "0.7 x 4.2 x 6.0 cm, closed",
+   "sizeFrom": "scaled: width of the plate 4.2 cm. It stands open. Plate and hinge together are then about 6.0 cm long, as in the record.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies on the plate",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Germanisches Nationalmuseum",
+   "holder": "Germanisches Nationalmuseum, Nuremberg",
+   "number": "WI7",
+   "link": "https://sketchfab.com/3d-models/c8c5919f96fd4b11925e688f6724a8d7",
+   "record": "https://objektkatalog.gnm.de/objekt/WI7",
+   "date": "1464 to 1467",
+   "place": "Rome or Budapest",
+   "material": "Brass, steel, glass",
+   "unknown": [],
+   "note": "The plate with the hours lies level, the lid stands upright at the back.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/c8c5919f.far.glb",
+     "triangles": 3578,
+     "bytes": 219556
+    },
+    "near": {
+     "file": "works/c8c5919f.glb",
+     "triangles": 150000,
+     "bytes": 4314492
+    },
+    "full": {
+     "file": "works/c8c5919f.full.glb",
+     "triangles": 290000,
+     "bytes": 7789144
+    }
+   },
+   "made": "Ascribed to Johannes Regiomontanus"
+  },
+  {
+   "id": "41e23659",
+   "model": "41e23659c75241459eec6477d9e77c93",
+   "title": "Armillary sphere with a hidden clock",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 10,
+   "where": "east, stand 10",
+   "height": 0.5102,
+   "width": 0.414161,
+   "depth": 0.304093,
+   "sizeAsStated": "height 52, width 63, sphere 27 cm",
+   "sizeFrom": "the scan's own numbers read as metres: 51.0 cm high; the record says 52. Nothing in the scan is wider than its foot, 41.4 cm; the 63 cm of the record do not fit. No part is missing. The large rings are about 26 cm across.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its foot",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum, Collegium Maius",
+   "number": "4307; 307/V",
+   "link": "https://sketchfab.com/3d-models/41e23659c75241459eec6477d9e77c93",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2792",
+   "date": "1771",
+   "place": "Kraków, Poland",
+   "material": "Brass, wood, paper",
+   "unknown": [],
+   "note": "The crossed legs are in front, the horizon ring lies level.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/41e23659.far.glb",
+     "triangles": 4978,
+     "bytes": 255896
+    },
+    "near": {
+     "file": "works/41e23659.glb",
+     "triangles": 200001,
+     "bytes": 4160664
+    },
+    "full": {
+     "file": "works/41e23659.full.glb",
+     "triangles": 290002,
+     "bytes": 9994240
+    }
+   },
+   "made": "Franciszek Słupski; clockwork by Johannes Vrijthoff"
+  },
+  {
+   "id": "b955b057",
+   "model": "b955b05753b4453792cfcf91e36fa75b",
+   "title": "Clock for a journey by carriage",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 19,
+   "where": "west, stand 7",
+   "height": 0.051215,
+   "width": 0.087132,
+   "depth": 0.155488,
+   "sizeAsStated": "12.5 x 8.3 x 6.5 cm",
+   "sizeFrom": "scaled: 12.5 cm from the ring to the lower rim, without the key. The scan is 8.7 cm wide and 5.1 cm thick. With the key on its cord it is 15.5 cm long.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies on its rounded back; a low ring under it holds it still",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum, Collegium Maius",
+   "number": "1683; 1403/V",
+   "link": "https://sketchfab.com/3d-models/b955b05753b4453792cfcf91e36fa75b",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2736",
+   "date": "Middle of the 18th century",
+   "place": "Kraków, Poland",
+   "material": "Steel, copper, silver, shagreen, velvet, PVC",
+   "unknown": [],
+   "note": "Lies on its back, the glass up, the ring away from the visitor.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/b955b057.far.glb",
+     "triangles": 4890,
+     "bytes": 261680
+    },
+    "near": {
+     "file": "works/b955b057.glb",
+     "triangles": 161660,
+     "bytes": 3621896
+    },
+    "full": {
+     "file": "works/b955b057.full.glb",
+     "triangles": 291660,
+     "bytes": 10013952
+    }
+   },
+   "made": "Piotr Jakub Ris"
+  },
+  {
+   "id": "acefc3a7",
+   "model": "acefc3a7d4434628bd28f29fceb47b8b",
+   "title": "Telescope with changing power",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 9,
+   "where": "east, stand 9",
+   "height": 0.4,
+   "width": 0.056447,
+   "depth": 0.063967,
+   "sizeAsStated": "height 40, diameter 5 cm",
+   "sizeFrom": "scaled: height 40 cm. The tube is 5.1 cm across.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on the flat end of its tube; narrow, better held",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum, Collegium Maius",
+   "number": "4187; 187/V",
+   "link": "https://sketchfab.com/3d-models/acefc3a7d4434628bd28f29fceb47b8b",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2801",
+   "date": "1920s",
+   "place": "Jena, Germany",
+   "material": "Steel, glass",
+   "unknown": [],
+   "note": "The side with the white number is in front, the eyepiece up.",
+   "faults": "rebuilt model, not a scan: the tube is round to 0.001 %",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/acefc3a7.far.glb",
+     "triangles": 4722,
+     "bytes": 157440
+    },
+    "near": {
+     "file": "works/acefc3a7.glb",
+     "triangles": 44574,
+     "bytes": 824564
+    },
+    "full": {
+     "file": "works/acefc3a7.full.glb",
+     "triangles": 46208,
+     "bytes": 2221848
+    }
+   },
+   "made": "Carl Zeiss"
+  },
+  {
+   "id": "bf69eb00",
+   "model": "bf69eb00eaba4df3851b510f941a3c7a",
+   "title": "Telescope of an army, with three draw tubes",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 7,
+   "where": "east, stand 7",
+   "height": 0.100684,
+   "width": 0.46,
+   "depth": 0.107984,
+   "sizeAsStated": "length 46, diameter 10 cm",
+   "sizeFrom": "scaled: length 46 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies level and has no stand of its own: it needs a cradle",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum, Collegium Maius",
+   "number": "17434; 2342/V",
+   "link": "https://sketchfab.com/3d-models/bf69eb00eaba4df3851b510f941a3c7a",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2794",
+   "date": "1882",
+   "place": "Paris, France",
+   "material": "Brass, glass, leather",
+   "unknown": [],
+   "note": "The side with the knob is in front, the mouth to the right.",
+   "faults": "rebuilt model, not a scan: the tube is round to 0.001 %",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/bf69eb00.far.glb",
+     "triangles": 3900,
+     "bytes": 142892
+    },
+    "near": {
+     "file": "works/bf69eb00.glb",
+     "triangles": 48446,
+     "bytes": 894620
+    },
+    "full": {
+     "file": "works/bf69eb00.full.glb",
+     "triangles": 55224,
+     "bytes": 2763940
+    }
+   },
+   "made": "Adam Prażmowski"
+  },
+  {
+   "id": "12875262",
+   "model": "12875262c8ae419a95e6f6ff083ded8b",
+   "title": "Clock on lion’s paws",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 23,
+   "where": "west, stand 11",
+   "height": 0.349975,
+   "width": 0.180397,
+   "depth": 0.117584,
+   "sizeAsStated": "height 35.0 cm, width 18.5 cm, depth 18.0 cm",
+   "sizeFrom": "scaled by one factor to the height. At this height the scan is 18.0 cm wide and 11.8 cm deep; the 18 cm of depth in the record do not fit it.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself on its feet",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum, Collegium Maius",
+   "number": "1735; 1448/V",
+   "link": "https://sketchfab.com/3d-models/12875262c8ae419a95e6f6ff083ded8b",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2744",
+   "date": "About 1800",
+   "place": "Paris, France",
+   "material": "Bronze, brass, iron, steel, glass",
+   "unknown": [],
+   "note": "The dial.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/12875262.far.glb",
+     "triangles": 9844,
+     "bytes": 405872
+    },
+    "near": {
+     "file": "works/12875262.glb",
+     "triangles": 203795,
+     "bytes": 4418520
+    },
+    "full": {
+     "file": "works/12875262.full.glb",
+     "triangles": 293795,
+     "bytes": 9315824
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "47a8a79e",
+   "model": "47a8a79e89bc46e3a2c456f328f330d5",
+   "title": "Instrument with two circles",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 6,
+   "where": "east, stand 6",
+   "height": 0.430035,
+   "width": 0.54576,
+   "depth": 0.395441,
+   "sizeAsStated": "height 43 cm, width 7 cm, depth 6 cm",
+   "sizeFrom": "scaled by one factor to the height. The width and depth in the record cannot be right: the lower circle alone is wider. See size_m.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself on its three paws",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum, Collegium Maius",
+   "number": "4065; 65/V",
+   "link": "https://sketchfab.com/3d-models/47a8a79e89bc46e3a2c456f328f330d5",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2788",
+   "date": "18th century",
+   "place": null,
+   "material": "Brass",
+   "unknown": [],
+   "note": "The upright circle is seen in full, its sights towards the visitor.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/47a8a79e.far.glb",
+     "triangles": 4700,
+     "bytes": 216824
+    },
+    "near": {
+     "file": "works/47a8a79e.glb",
+     "triangles": 180108,
+     "bytes": 2950684
+    },
+    "full": {
+     "file": "works/47a8a79e.full.glb",
+     "triangles": 290108,
+     "bytes": 6781496
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "73481300",
+   "model": "73481300090c47c28a634dd1ed08f79e",
+   "title": "Pocket watch for the blind",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 17,
+   "where": "west, stand 5",
+   "height": 0.06,
+   "width": 0.055239,
+   "depth": 0.014554,
+   "sizeAsStated": "height 6 cm, width 6 cm, depth 6 cm",
+   "sizeFrom": "scaled by one factor to the height, ring included. At this height the scan is 5.5 cm wide and 1.5 cm deep; the 6 cm of depth in the record do not fit it.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "upright on its narrow edge, with a hold from behind",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum, Collegium Maius",
+   "number": "1721; 1434/V",
+   "link": "https://sketchfab.com/3d-models/73481300090c47c28a634dd1ed08f79e",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2739",
+   "date": "Early 19th century",
+   "place": "Paris, France",
+   "material": "Brass, gold, silver, steel, glass, rubies",
+   "unknown": [],
+   "note": "The lid with the arrow.",
+   "faults": "The museum's record names the Małopolska Institute of Culture as holder; the model's page names the Jagiellonian University Museum with the inventory number given here.",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/73481300.far.glb",
+     "triangles": 4499,
+     "bytes": 169916
+    },
+    "near": {
+     "file": "works/73481300.glb",
+     "triangles": 150000,
+     "bytes": 3307128
+    },
+    "full": {
+     "file": "works/73481300.full.glb",
+     "triangles": 266544,
+     "bytes": 8754300
+    }
+   },
+   "made": "Abraham Louis Breguet"
+  },
+  {
+   "id": "943e853d",
+   "model": "943e853db20f46f7a413be424b6158bc",
+   "title": "Pocket watch of John Arnold and Son",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 18,
+   "where": "west, stand 6",
+   "height": 0.054995,
+   "width": 0.045858,
+   "depth": 0.02658,
+   "sizeAsStated": "height 5.5 cm, width 5.0 cm, depth 2.5 cm",
+   "sizeFrom": "scaled by one factor to the height. At this height the scan is 4.6 cm wide and 2.7 cm deep.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "upright on its narrow edge, leaning back, with a hold from behind",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum, Collegium Maius",
+   "number": "1708; 446/V",
+   "link": "https://sketchfab.com/3d-models/943e853db20f46f7a413be424b6158bc",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2741",
+   "date": "1787 to 1796",
+   "place": "London, England",
+   "material": "Brass, steel, silver, glass",
+   "unknown": [],
+   "note": "The dial. The watch leans back a little, as in the scan.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/943e853d.far.glb",
+     "triangles": 4795,
+     "bytes": 181812
+    },
+    "near": {
+     "file": "works/943e853d.glb",
+     "triangles": 239491,
+     "bytes": 4576060
+    },
+    "full": {
+     "file": "works/943e853d.full.glb",
+     "triangles": 287000,
+     "bytes": 4917280
+    }
+   },
+   "made": "John Arnold and Son"
+  },
+  {
+   "id": "4c5a3594",
+   "model": "4c5a3594dcd64828aa0e031d46d94bdc",
+   "title": "Compass for calculating",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 14,
+   "where": "west, stand 2",
+   "height": 0.008061,
+   "width": 0.355,
+   "depth": 0.079435,
+   "sizeAsStated": "height 0.7 cm, width 35.5 cm, depth 7.4 cm",
+   "sizeFrom": "scaled by one factor to the length of 35.5 cm. At this length the scan is 7.9 cm wide and 0.8 cm thick.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies flat",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum, Collegium Maius",
+   "number": "4036; 34/V",
+   "link": "https://sketchfab.com/3d-models/4c5a3594dcd64828aa0e031d46d94bdc",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2729",
+   "date": "1664",
+   "place": "Gdańsk, Poland",
+   "material": "Brass",
+   "unknown": [],
+   "note": "Lies flat and is seen from above, its long side towards the visitor. The graphometer 7ecf05ed is to stand beside it.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/4c5a3594.far.glb",
+     "triangles": 4500,
+     "bytes": 107380
+    },
+    "near": {
+     "file": "works/4c5a3594.glb",
+     "triangles": 9976,
+     "bytes": 1224308
+    },
+    "full": {
+     "file": "works/4c5a3594.full.glb",
+     "triangles": 9976,
+     "bytes": 6363056
+    }
+   },
+   "made": "Jeremias Kögeler"
+  },
+  {
+   "id": "677d8dac",
+   "model": "677d8dacb3364ee0afbcddc5806fd282",
+   "title": "Wind gauge (anemometer)",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 21,
+   "where": "west, stand 9",
+   "height": 0.512975,
+   "width": 0.162141,
+   "depth": 0.163895,
+   "sizeAsStated": "height 51.3, width 16.8, depth 16.8 cm",
+   "sizeFrom": "scaled: height 51.3 cm. On the scan the width is 16.2 cm and the depth 16.4 cm, as it is turned here.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its three feet",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum, Collegium Maius",
+   "number": "16285; 1865/V",
+   "link": "https://sketchfab.com/3d-models/677d8dacb3364ee0afbcddc5806fd282",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2776",
+   "date": "Mid-19th century",
+   "place": "Poland",
+   "material": "Brass, iron, glass, wood",
+   "unknown": [],
+   "note": "The dial is in front, the small windmill on top.",
+   "faults": "the three blades of the windmill are one rebuilt blade, set three times; the glass is rebuilt",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/677d8dac.far.glb",
+     "triangles": 4792,
+     "bytes": 248172
+    },
+    "near": {
+     "file": "works/677d8dac.glb",
+     "triangles": 162594,
+     "bytes": 2917332
+    },
+    "full": {
+     "file": "works/677d8dac.full.glb",
+     "triangles": 292594,
+     "bytes": 7966076
+    }
+   },
+   "made": "Izrael Abraham Staffel (1814 to 1885)"
+  },
+  {
+   "id": "7ecf05ed",
+   "model": "7ecf05ed0db045dfbfedd256d08f1d0d",
+   "title": "Graphometer",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 14,
+   "where": "west, stand 2",
+   "height": 0.164978,
+   "width": 0.314988,
+   "depth": 0.174744,
+   "sizeAsStated": "height 12, width 31.5, depth 16.5 cm",
+   "sizeFrom": "scaled: width 31.5 cm. It stands upright here: 16.5 cm high, and 17.5 cm deep with the socket for its staff. The 12 cm of the record do not fit the scan.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "has no stand of its own: it needs a holder",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum, Collegium Maius",
+   "number": "17158; 2233/V",
+   "link": "https://sketchfab.com/3d-models/7ecf05ed0db045dfbfedd256d08f1d0d",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2733",
+   "date": "1730 to 1750",
+   "place": "Paris, France",
+   "material": "Brass, glass, steel, magnetic steel",
+   "unknown": [],
+   "note": "The compass and the half circle are in front, the arch up; the socket for the staff points to the back.",
+   "faults": "the glass of the compass is rebuilt",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/7ecf05ed.far.glb",
+     "triangles": 4698,
+     "bytes": 251948
+    },
+    "near": {
+     "file": "works/7ecf05ed.glb",
+     "triangles": 155498,
+     "bytes": 3148584
+    },
+    "full": {
+     "file": "works/7ecf05ed.full.glb",
+     "triangles": 295470,
+     "bytes": 8143312
+    }
+   },
+   "made": "Claude Langlois (about 1700 to 1756)"
+  },
+  {
+   "id": "b607847a",
+   "model": "b607847af39f4ef5a99f8f341ba480f4",
+   "title": "Table clock from Gdańsk",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 20,
+   "where": "west, stand 8",
+   "height": 0.079985,
+   "width": 0.128968,
+   "depth": 0.113507,
+   "sizeAsStated": "8 x 13 x 11.6 cm",
+   "sizeFrom": "scaled: height 8 cm. Measured across its sides the scan is 12.9 x 11.4 cm.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its feet",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum, Collegium Maius",
+   "number": "1681; 1401/V",
+   "link": "https://sketchfab.com/3d-models/b607847af39f4ef5a99f8f341ba480f4",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2737",
+   "date": "About 1700",
+   "place": "Gdańsk, Poland",
+   "material": "Brass, copper, glass",
+   "unknown": [],
+   "note": "One of the six sides is in front; the twelve of the dial is at the back, so that the dial reads upright from the front.",
+   "faults": "the six window panes are rebuilt; behind them the scan shows only part of the movement, with gaps",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/b607847a.far.glb",
+     "triangles": 9280,
+     "bytes": 364440
+    },
+    "near": {
+     "file": "works/b607847a.glb",
+     "triangles": 150727,
+     "bytes": 4510140
+    },
+    "full": {
+     "file": "works/b607847a.full.glb",
+     "triangles": 290813,
+     "bytes": 13497532
+    }
+   },
+   "made": "Georg Merckel"
+  },
+  {
+   "id": "c5d25a49",
+   "model": "c5d25a4967894a1683afeb3533658d5b",
+   "title": "Table clock of Wolfgang Prenner",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 15,
+   "where": "west, stand 3",
+   "height": 0.116951,
+   "width": 0.205962,
+   "depth": 0.18273,
+   "sizeAsStated": "height 11.6, width 20.6, depth 17.8 cm",
+   "sizeFrom": "scaled: width 20.6 cm. On the scan the height is 11.7 cm and the depth 18.3 cm.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its six feet",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "National Museum in Kraków",
+   "number": "MNK IV-Zeg-11",
+   "link": "https://sketchfab.com/3d-models/c5d25a4967894a1683afeb3533658d5b",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2435",
+   "date": "About 1670",
+   "place": "Kraków, Poland",
+   "material": "Bronze, steel, copper",
+   "unknown": [],
+   "note": "The side at the VI is in front, as in the photographs of the museum, so that the dial reads upright from the front.",
+   "faults": "the six window panes are rebuilt",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/c5d25a49.far.glb",
+     "triangles": 4880,
+     "bytes": 304288
+    },
+    "near": {
+     "file": "works/c5d25a49.glb",
+     "triangles": 153596,
+     "bytes": 3132000
+    },
+    "full": {
+     "file": "works/c5d25a49.full.glb",
+     "triangles": 292580,
+     "bytes": 9034980
+    }
+   },
+   "made": "Wolfgang Prenner"
+  },
+  {
+   "id": "526ba97f",
+   "model": "526ba97fdc124ccfb8967cbfeca2822e",
+   "title": "Pyrometer, to measure how metal expands",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 3,
+   "where": "east, stand 3",
+   "height": 0.34,
+   "width": 0.331574,
+   "depth": 0.174633,
+   "sizeAsStated": "34 x 32.3 x 17.7 cm",
+   "sizeFrom": "scaled: height 34 cm. With the knob of the drawer it is 33.2 cm wide, 17.5 cm deep.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its wooden base",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum, Collegium Maius",
+   "number": "4985; 990/V",
+   "link": "https://sketchfab.com/3d-models/526ba97fdc124ccfb8967cbfeca2822e",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2762",
+   "date": "About 1830",
+   "place": "Paris, France",
+   "material": "Brass, wood, marble",
+   "unknown": [],
+   "note": "The dial is in front, the metal rod lies before it.",
+   "faults": "the shape looks drawn on a computer; no record says so",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/526ba97f.far.glb",
+     "triangles": 4316,
+     "bytes": 226076
+    },
+    "near": {
+     "file": "works/526ba97f.glb",
+     "triangles": 180000,
+     "bytes": 2573768
+    },
+    "full": {
+     "file": "works/526ba97f.full.glb",
+     "triangles": 215974,
+     "bytes": 5103292
+    }
+   },
+   "made": "Hippolyte Pixii"
+  },
+  {
+   "id": "1cd8e324",
+   "model": "1cd8e32473114527947766856f89c2bb",
+   "title": "Inclinometer",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 5,
+   "where": "east, stand 5",
+   "height": 0.399978,
+   "width": 0.38533,
+   "depth": 0.253045,
+   "sizeAsStated": "height 40 cm, width 38 cm, depth 22.5 cm",
+   "sizeFrom": "scaled by one factor to the stated height, 40 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its own three feet, no holder",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum Collegium Maius",
+   "number": "16808; 2007/V",
+   "link": "https://sketchfab.com/3d-models/1cd8e32473114527947766856f89c2bb",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2751",
+   "date": "ca. 1847",
+   "place": "Göttingen",
+   "material": "brass, wood, glass, steel",
+   "unknown": [],
+   "note": "The great circle with its telescope looks at the visitor, the glass case stands behind it.",
+   "faults": "Only the great circle and the foot are scanned. The glass case with its frame, the board, the four pillars, the needles and the hinges are probably rebuilt in the 3D model.",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/1cd8e324.far.glb",
+     "triangles": 4926,
+     "bytes": 252208
+    },
+    "near": {
+     "file": "works/1cd8e324.glb",
+     "triangles": 112338,
+     "bytes": 1653476
+    },
+    "full": {
+     "file": "works/1cd8e324.full.glb",
+     "triangles": 290070,
+     "bytes": 4004552
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "06da2877",
+   "model": "06da2877dcd54192bb9bd692b4737d8c",
+   "title": "Pedometer",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 16,
+   "where": "west, stand 4",
+   "height": 0.041699,
+   "width": 0.150197,
+   "depth": 0.052388,
+   "sizeAsStated": "height 12.7 cm, width 5.2 cm, depth 4.9 cm",
+   "sizeFrom": "scaled by one factor to the stated width of the case, 5.2 cm. With its ring the case is 15.1 cm long; without it 12.4 cm, the museum states 12.7 cm. The stated depth of 4.9 cm does not fit the scan, which is 3.4 cm deep with its clip.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies on its back, on the tip of its clip and on the edge beside the ring, so it leans by about 10 degrees; no holder",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum Collegium Maius",
+   "number": "4410; 410/V",
+   "link": "https://sketchfab.com/3d-models/06da2877dcd54192bb9bd692b4737d8c",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2735",
+   "date": "18th century",
+   "place": null,
+   "material": "steel, copper, silver, glass, metal, shagreen, velvet",
+   "unknown": [],
+   "note": "The four dials look up, their numbers upright for the visitor; the ring lies to the left.",
+   "faults": "The pane over the dials is probably rebuilt in the 3D model.",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/06da2877.far.glb",
+     "triangles": 4800,
+     "bytes": 180256
+    },
+    "near": {
+     "file": "works/06da2877.glb",
+     "triangles": 93948,
+     "bytes": 2352388
+    },
+    "full": {
+     "file": "works/06da2877.full.glb",
+     "triangles": 293948,
+     "bytes": 8446464
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "d15e8aac",
+   "model": "d15e8aacf04c4cb2acd171ea4a5bcac8",
+   "title": "Magdeburg hemispheres",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 2,
+   "where": "east, stand 2",
+   "height": 0.265,
+   "width": 0.11624,
+   "depth": 0.115917,
+   "sizeAsStated": "height 26.5 cm, diameter 11.5 cm",
+   "sizeFrom": "scaled by one factor to the stated height, 26.5 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its own foot, no holder",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum Collegium Maius",
+   "number": "4876; 881/V",
+   "link": "https://sketchfab.com/3d-models/d15e8aacf04c4cb2acd171ea4a5bcac8",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2758",
+   "date": "1st half of the 19th century",
+   "place": null,
+   "material": "brass",
+   "unknown": [],
+   "note": "The ring is seen as a circle, the tap turns to the right.",
+   "faults": "none seen",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/d15e8aac.far.glb",
+     "triangles": 4500,
+     "bytes": 148080
+    },
+    "near": {
+     "file": "works/d15e8aac.glb",
+     "triangles": 90000,
+     "bytes": 2492864
+    },
+    "full": {
+     "file": "works/d15e8aac.full.glb",
+     "triangles": 292338,
+     "bytes": 8450712
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "0be9c38a",
+   "model": "0be9c38a272c4c97a60e4f50ade2e094",
+   "title": "Compound microscope",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 4,
+   "where": "east, stand 4",
+   "height": 0.274982,
+   "width": 0.102626,
+   "depth": 0.101082,
+   "sizeAsStated": "height 27.5 cm, width 7.2 cm, depth 10.7 cm",
+   "sizeFrom": "scaled by one factor to the stated height, 27.5 cm. Turned by three quarters, its box is 10.3 x 27.5 x 10.1 cm; standing straight it is 8.8 x 27.5 x 7.7 cm.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its own foot, no holder",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum Collegium Maius",
+   "number": "9492; 1585/V",
+   "link": "https://sketchfab.com/3d-models/0be9c38a272c4c97a60e4f50ade2e094",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2747",
+   "date": "1911",
+   "place": "Jena (C. Zeiss)",
+   "material": null,
+   "unknown": [],
+   "note": "Three quarters: the mirror and the small prism look to the visitor, the pillar stands to the right.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/0be9c38a.far.glb",
+     "triangles": 4497,
+     "bytes": 260712
+    },
+    "near": {
+     "file": "works/0be9c38a.glb",
+     "triangles": 99999,
+     "bytes": 2972884
+    },
+    "full": {
+     "file": "works/0be9c38a.full.glb",
+     "triangles": 289999,
+     "bytes": 9212356
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "390cf67a",
+   "model": "390cf67af5144ea287a25eab60210058",
+   "title": "Beer mug with Neptune, Ceres and Pomona",
+   "titleAsGiven": null,
+   "room": "silver",
+   "spot": 9,
+   "where": "around",
+   "height": 0.234925,
+   "width": 0.220615,
+   "depth": 0.170822,
+   "sizeAsStated": "height 23.5 cm, width 18 cm",
+   "sizeFrom": "scaled to the stated height. The stated width of 18 cm is about that of the foot, 17.1 cm in the scan; with the handle the mug is 22.1 cm wide.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself on its foot",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "National Museum in Kraków",
+   "number": "MNK IV-Z-2019",
+   "link": "https://sketchfab.com/3d-models/390cf67af5144ea287a25eab60210058",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2438",
+   "date": "1689 to 1699",
+   "place": "Gdańsk, Poland",
+   "material": "Silver, gilding",
+   "unknown": [],
+   "note": "The handle to the right.",
+   "faults": null,
+   "mark": null,
+   "source": "silver-4c-draw.zip",
+   "onDisk": false,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/390cf67a.far.glb",
+     "triangles": 3996,
+     "bytes": 187440
+    },
+    "near": {
+     "file": "works/390cf67a.glb",
+     "triangles": 33998,
+     "bytes": 2642612
+    },
+    "full": {
+     "file": "works/390cf67a.full.glb",
+     "triangles": 290000,
+     "bytes": 11267704
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "ae959a02",
+   "model": "ae959a020f0a492989f42568186e8581",
+   "title": "Welcome goblet of the tailors’ guild",
+   "titleAsGiven": null,
+   "room": "silver",
+   "spot": 10,
+   "where": "around",
+   "height": 0.549998,
+   "width": 0.173306,
+   "depth": 0.173978,
+   "sizeAsStated": "height 55 cm, width 15.7 cm",
+   "sizeFrom": "scaled to the stated height. At this height the scan is 17.3 cm wide; the record says 15.7 cm.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself on its foot",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "National Museum in Kraków",
+   "number": "MNK ND-782/a-b",
+   "link": "https://sketchfab.com/3d-models/ae959a020f0a492989f42568186e8581",
+   "record": "https://muzea.malopolska.pl/en/objects-list/282",
+   "date": "1766",
+   "place": "Kraków, Poland",
+   "material": "Silver",
+   "unknown": [],
+   "note": "The figure of the saint on the lid looks to the front. Still the property of the guild: in no game and not for sale.",
+   "faults": null,
+   "mark": null,
+   "source": "silver-4e-draw.zip",
+   "onDisk": false,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/ae959a02.far.glb",
+     "triangles": 3998,
+     "bytes": 217796
+    },
+    "near": {
+     "file": "works/ae959a02.glb",
+     "triangles": 173052,
+     "bytes": 3178028
+    },
+    "full": {
+     "file": "works/ae959a02.full.glb",
+     "triangles": 209554,
+     "bytes": 8667388
+    }
+   },
+   "made": null
   }
  ]
 }

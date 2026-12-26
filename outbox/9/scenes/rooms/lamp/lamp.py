@@ -8,7 +8,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "rings-high"))
 from parts import frame, ground, halls, half, pierced
-from ring import A0, A1, OUT, TAU, Room, faces, plan, pt, r3, smooth, soften, unit
+from ring import A0, A1, OUT, TAU, WORK, Room, faces, plan, pt, r3, smooth, soften, unit
 
 P_ = plan()
 Y = P_["floors"]["lamp"]
@@ -25,17 +25,48 @@ M = 1 / (19.5 * math.radians(1))  # degrees for a metre along the bowl
 # The goal is the second spout: the highest, the farthest into the room, before a sail of polished brass
 SPOUTS = [dict(a=a, w=w, y=y, h=h, tip=t, at=s) for a, w, y, h, t, s in (
     (21.6, .85, 1.08, 1.80, 17.90, 18.40), (37.0, 1.32, 1.55, 2.92, 17.25, 17.90), (68.0, 1.05, 1.12, 2.20, 17.80, 18.32), (93.0, .95, 1.08, 2.40, 17.84, 18.34), (119.0, 1.18, 1.06, 2.60, 17.72, 18.28), (145.5, .98, 1.12, 2.05, 17.82, 18.34))]
-LAMP = {"11c7bd3d": 1.2, "1946d782": .46, "c9244485": 4.2, "fcf2c297": 1.25}  # a work darker than the others has stronger lamps
-READY = {"83f15d05", "de8310ea", "1946d782", "eaf19353", "fcf2c297", "c9244485", "c0308e64", "11c7bd3d"}  # works whose files are here; every other stand stays empty and has no lamp of its own
+LAMP = {"11c7bd3d": 1.2, "1946d782": .46, "c9244485": 4.2, "fcf2c297": 1.25, "40c2bc86": 1.6, "1dbca904": 1.5, "576fcff6": 1.4,
+        "78cc9857": 1.5, "a1bda431": 1.5, "187cc45f": 1.25, "5f677163": 1.6, "cbf81e09": .75}  # a work darker than the others has stronger lamps
 BRIGHT = {"11c7bd3d"}  # St Fillan's Bell: a quiet niche of its own, one calm light, a brighter ground
 # stand: work, width, height, depth, sacred
 WORKS = {"east": {12: ("1946d782", .285, .182, .112, 0), 13: ("83f15d05", .270, .499, .183, 1), 14: ("eaf19353", .134, .338, .128, 0), 15: ("fcf2c297", .258, .309, .257, 0), 16: ("c6cbf2bb", .479, .723, .391, 0), 17: ("c0308e64", .181, .298, .181, 0),
                   1: ("1dbca904", .155, .461, .126, 1), 2: ("6ca1b0e9", .128, .292, .129, 1), 3: ("d2e466c9", .313, .483, .272, 1), 4: ("19f2d33e", .076, .181, .039, 1), 5: ("a2c46e73", .311, .426, .202, 1), 6: ("11c7bd3d", .181, .339, .150, 1),
                   7: ("eeccd2bb", .081, .123, .072, 1), 8: ("a1bda431", .094, .110, .055, 1), 9: ("c2de7dd4", .061, .1695, .033, 1), 10: ("c1c3d5a4", .470, .533, .266, 1), 11: ("2d214e38", .122, .224, .096, 1)},
          "west": {12: ("1c7cbe00", .048, .124, .112, 0), 13: ("de8310ea", .292, .586, .170, 1), 14: ("1034cd8e", .225, .272, .152, 0), 15: ("c9244485", .105, .125, .141, 0), 16: ("b487349b", .142, .229, .141, 1), 17: ("260cdf80", .080, .118, .044, 0),
-                  1: ("40c2bc86", .540, .401, .156, 1), 2: ("576fcff6", .100, .183, .084, 1), 3: ("1a9fe5cc", .187, .416, .136, 1), 4: ("07b33958", .189, .396, .047, 1), 5: ("60c29a8c", .189, .494, .204, 1), 6: ("bcceaf7e", .301, .396, .206, 1),
+                  1: ("40c2bc86", .540, .401, .156, 1), 2: ("576fcff6", .100, .183, .084, 1), 3: ("1a9fe5cc", .187, .416, .136, 1), 4: ("07b33958", .179, .396, .047, 1), 5: ("60c29a8c", .189, .494, .204, 1), 6: ("bcceaf7e", .301, .396, .206, 1),
                   7: ("d15b7543", .067, .208, .064, 1), 8: ("40fd0379", .066, .176, .065, 1), 9: ("187cc45f", .144, .172, .144, 1), 10: ("78cc9857", .068, .089, .076, 1), 11: ("d98fb929", .167, .204, .242, 0)}}
-HALLS = {"lamp-herald-north": ("5f677163", .146, .203, .140), "lamp-herald-south": ("zen4573827", .150, .205, .159), "lamp-herald-south-2": ("cbf81e09", .152, .305, .101)}
+HALLS = {"lamp-herald-north": ("5f677163", .146, .203, .140), "lamp-herald-south": ("9f109d60", .081, .234, .084), "lamp-herald-south-2": ("cbf81e09", .152, .305, .101)}
+
+# The lock from the same house as the lamp lies before it, on its back, its works towards the visitor: work, size as it lies, turn (x, y, z, w) and shift of its upright file
+LOCK = ("98a093f6", (.272, .071, .230), (-.66834, -.02498, .02777, .74292), (.00114, .01633, .11566))
+READY = {w[0] for q in (WORKS["east"], WORKS["west"], HALLS) for w in q.values()} | {LOCK[0]}  # works whose files are here; every other stand stays empty and has no lamp of its own
+
+# Works that cannot stand by themselves, both in the west: how much higher the work stands, and the post under it: radius, top and place before the middle of the work, all measured on its file
+HOLD = {"07b33958": (.036, .0055, .036 + .060, -.004),  # a peg goes up into its hollow foot
+        "60c29a8c": (0, .030, .1230, -.036)}  # its seat is lost: a plain round post where the seat was
+
+
+def held(R, work, p, n):
+    """A plain dark post on a small foot; returns where the work stands."""
+    if work not in HOLD:
+        return p
+    up, r, top, z = HOLD[work]
+    q = p + n * z - [0, .002, 0]
+    foot = max(r + .014, .026)
+    R.turned("v-dark", soften([(foot, 0), (foot, .007, .002), (r + .002, .010, .002), (r, .016), (r, top + .002), (1e-9, top + .002)], .002, 2), q, 20, dens=2)
+    return p + [0, up, 0]
+
+
+def together(R, g):
+    """Szymon Kluger's lamp and lock, the two alone on one stand: the lamp behind, on the visitor's left. Both or none."""
+    if not {g["work"], LOCK[0]} <= READY:
+        return []
+    x, y, z, w = np.array(LOCK[2]) / np.linalg.norm(LOCK[2])
+    pose = [[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)], [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)], [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]]
+    s = math.radians(g["turn"])
+    at = lambda a, b: [g["at"][0] + a * math.cos(s) + b * math.sin(s), g["at"][1], g["at"][2] - a * math.sin(s) + b * math.cos(s)]
+    return [{**g, "at": at(-.06, -.104)}, {**g, "at": at(0, .031), "work": LOCK[0], "size": list(LOCK[1]), "pose": pose, "shift": list(LOCK[3]), "second": True}]
+
 
 def rim(a):
     """Height of the rim: low between the spouts, high behind them."""
@@ -242,6 +273,7 @@ def blaze(P, high, lean, bend, n, cuts):
 
 
 def flame(R, p, high, lean, bend, n):
+    R.high = getattr(R, "high", []) + [[*(float(v) for v in p), float(high)]]
     for skin, P, N, T in blaze(p, high, lean, bend, n, PARTS if n > 5 else SMALL):
         R.add(skin, P, N, T, dens=.12)
 
@@ -385,7 +417,7 @@ def works(R, side):
         h = 1.22 if w and w[2] < .3 else 1.08
         base(R, f"lamp-{side}-{no}", p[0], p[2], h, r)
         if w:
-            q = p * [1, 0, 1] + [0, Y + h + .002, 0]
+            q = held(R, w[0], p * [1, 0, 1] + [0, Y + h + .002, 0], n)
             guest(R, side, no, q, n)
             lit(R, q, w[1], w[2], n, 1, .9, w[0], niche=True)
         if k:  # a little light runs down each pier from under the vault
@@ -530,11 +562,19 @@ def ceiling(R, a, b):
     lid(R, 11.27, EDGE + .1, a, b, 1)
 
 
+def back(at):
+    """Where nobody stands: at the inner niches toward the shaft, at the spouts and in the halls toward the outer wall."""
+    p = unit(np.array([at[0], 0, at[2]], float))
+    return -p if math.hypot(at[0], at[2]) < 14 else p
+
+
 def room():
     R = Room("lamp")
+    R.back = back
     R.pre, R.part = "l-", "east"
     gallery(R, "east")
     W = Room("w")
+    W.back = back
     W.pre = "l-"
     gallery(W, "west")
     R.mirrored(W.rows, "west")
@@ -543,12 +583,17 @@ def room():
     R.lamps += [{**l, **{k: flip(l[k]) for k in ("at", "to") if k in l}} for l in W.lamps]
     R.guests += [{**g, "at": flip(g["at"]), "turn": -g["turn"]} for g in W.guests]
     R.fires += [flip(p) for p in W.fires]
+    R.high += [[-q[0], *q[1:]] for q in W.high]
     n = len(R.lamps), len(R.guests)
     halls(R, P_, "lamp", Y, EDGE, vault, DOORS, DOOR, ceiling, side="v-inner", end="v-inner", post=(12.4, 20.6), lampy=(3.3, 3.6), win=None)
     for l in R.lamps[n[0]:]:
         l["power"] *= .55 if l["kind"] == "lamp" else .45
     recesses(R)
     R.guests[n[1]:] = [{**g, "work": HALLS[g["stand"]][0], "size": list(HALLS[g["stand"]][1:]), "turn": 180 if g["at"][2] > 0 else 0} for g in R.guests[n[1]:] if HALLS[g["stand"]][0] in READY]
+    for l in R.lamps[n[0]:]:
+        near = [g for g in R.guests[n[1]:] if l["kind"] == "beam" and math.dist(l["to"], np.add(g["at"], [0, g["size"][1] / 2, 0])) < .4]
+        l["power"] *= LAMP.get(near[0]["work"], 1) if near else 1
+    R.guests = [q for g in R.guests for q in (together(R, g) if g["stand"] == "lamp-herald-south" else [g])]
     return R
 
 
@@ -604,6 +649,29 @@ def afar(skin, q):
     return P, N[k], T[k], L[k], I[area > 1e-7]
 
 
+FIRE = ("l-fire", "l-flame", "l-tip", "l-blue")
+
+
+def apart(R, table):
+    """The flames leave the room's meshes: the engine draws its own, which move. The drawings and the panoramas still show these, from files of their own."""
+    rows, R.rows = [q for q in R.rows if q[1] in FIRE], [q for q in R.rows if q[1] not in FIRE]
+    at, skins = Path(WORK) / "shapes" / "lamp", Path(WORK) / "skins" / "lamp" / "table.json"
+    for skin in FIRE:
+        some, k, I = [q for q in rows if q[1] == skin], 0, []
+        for q in some:
+            I.append(q[6] + k)
+            k += len(q[2])
+        np.savez(at / f"only-{skin}.npz", skin=skin, P=np.concatenate([q[2] for q in some]).astype(np.float32), N=np.concatenate([q[3] for q in some]).astype(np.float32), T=np.concatenate([q[4] for q in some]).astype(np.float32), I=np.concatenate(I).astype(np.int32))
+    # foot and height of each, as the packer reads them: x, y, z, height
+    np.save(at / "next" / "flames.npy", np.array(R.high, np.float32))
+
+    def told():
+        """The scene paints them with these skins and lets them cast no shadow."""
+        for f, change in ((skins, lambda q: q | {s: table[s] for s in FIRE}), (at / "info.json", lambda q: q | {"ghosts": [*q["ghosts"], *FIRE]})):
+            f.write_text(json.dumps(change(json.loads(f.read_text(encoding="utf-8")))), encoding="utf-8")
+    return told
+
+
 def export():
     f = OUT / "lamp" / "table.json"
     names = "bowl spout fire flame tip blue wick drip niche2 bed clean soot rim dark wall niche inner top bronze brass petals floor line vault stand lit trough glow".split()
@@ -611,8 +679,13 @@ def export():
     R = room()
     for side, s in (("east", 1), ("west", -1)):
         print(side, "live lamps", sum(l["kind"] == "beam" and l["at"][0] * s > 0 and 12 < abs(math.degrees(math.atan2(l["at"][0], -l["at"][2]))) < 168 for l in R.lamps), "flames", sum(p[0] * s > 0 for p in R.fires))
+    if WORK:
+        (Path(WORK) / "shapes" / "lamp" / "next").mkdir(parents=True, exist_ok=True)
+        told = apart(R, table)
     R.tie = "@"  # each quarter is a piece of its own for the engine: one near, the others from the far file
-    R.export(table, far=("foot", "<lambda>"), near=("l-inner", "l-wall", "l-rim", "l-bronze", "l-niche", "l-niche2", "l-dark", "l-top", "l-stand", "l-brass", "l-bed", "l-soot", "l-clean", "l-vault"), few={f"l-{k[2:]}": (lambda q, k=k: afar(k, q)) for k in ("v-fire", "v-flame", "v-tip")}, lists={"files": ["room.glb", "far.glb"], "cells": {k: [6] for k in ("east", "west", "north", "south")}}, covers=["lamp-hall-north", "lamp-hall-south", "lamp-east", "lamp-west"], captures=CAPTURES, hull=HULL, blocked=blocked(), shots=[dict(name=k, eye=r3(e), at=r3(a), fov=f) for k, (e, a, f) in SHOTS.items()], flames=[], apart=True)
+    R.export(table, polished={"skins": ["l-floor"], "y": Y}, far=("foot", "<lambda>"), near=("l-inner", "l-wall", "l-rim", "l-bronze", "l-niche", "l-niche2", "l-dark", "l-top", "l-stand", "l-brass", "l-bed", "l-soot", "l-clean", "l-vault"), few={f"l-{k[2:]}": (lambda q, k=k: afar(k, q)) for k in ("v-fire", "v-flame", "v-tip")}, lists={"files": ["room.glb", "far.glb"], "cells": {k: [6] for k in ("east", "west", "north", "south")}}, covers=["lamp-hall-north", "lamp-hall-south", "lamp-east", "lamp-west"], captures=CAPTURES, hull=HULL, blocked=blocked(), shots=[dict(name=k, eye=r3(e), at=r3(a), fov=f) for k, (e, a, f) in SHOTS.items()], flames="flames.npy" if WORK else [], apart=True)
+    if WORK:
+        told()
 
 
 if __name__ == "__main__":

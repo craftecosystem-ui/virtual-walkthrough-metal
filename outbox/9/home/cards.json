@@ -131,6 +131,32 @@
    "alt": "Metal vessels on cushions along a wide swing hung from chains, in a red-floored room with small fires glowing in the walls"
   },
   {
+   "id": "market",
+   "file": "market.webp",
+   "size": [
+    1280,
+    720
+   ],
+   "source": "outbox/9/scenes/rooms/market/pictures/door.jpg",
+   "kind": "wide view",
+   "name": "The Market",
+   "line": "A lane between walls of brass and copper vessels, with bright cloths and great scales overhead.",
+   "alt": "A curved lane paved with stone between walls of stacked brass, copper and tinned vessels, under hanging cloths of orange, blue and red; small works stand in lit niches"
+  },
+  {
+   "id": "sky",
+   "file": "sky.webp",
+   "size": [
+    1280,
+    720
+   ],
+   "source": "outbox/9/scenes/rooms/sky/pictures/window.jpg",
+   "kind": "detail",
+   "name": "The Sky",
+   "line": "Walls like a meteorite cut open, its green and golden stones lit from behind.",
+   "alt": "A wall of dark iron opened into a great window of glowing green and honey-coloured stones, their light spread over the floor"
+  },
+  {
    "id": "voice",
    "file": "voice.webp",
    "size": [
@@ -190,24 +216,6 @@
    "why": "gets its card with its last bake"
   },
   {
-   "id": "sky",
-   "name": "The Sky",
-   "why": "picture with its accepted bake",
-   "kind": "detail",
-   "line": "Walls like a meteorite cut open, its green and golden stones lit from behind.",
-   "alt": "A wall of dark iron opened into a great window of glowing green and honey-coloured stones, their light spread over the floor",
-   "take": "pictures/window.jpg of the last bake."
-  },
-  {
-   "id": "market",
-   "name": "The Market",
-   "why": "picture with its accepted bake",
-   "kind": "wide view",
-   "line": "A curved lane of booths, where metal weighs, locks and pays.",
-   "alt": "A curved lane between cream walls and dark blue steel: open booths, shut doors with bars, and small cabinets of drawers that carry the works",
-   "take": "pictures/door.jpg of the last bake, with real works on the cabinets in front."
-  },
-  {
    "id": "field",
    "name": "The Field",
    "why": "picture with its accepted bake",
@@ -225,19 +233,27 @@
  "features": [
   {
    "id": "f-bell",
-   "file": null,
+   "file": "f-bell.webp",
    "name": "Walk up to the great bell",
-   "take": "The whole bell from outside, from where the visit starts, with a person on the path for its size.",
+   "take": "The whole bell from outside, from where the visit starts, with visitors on the bridge.",
    "line": "You cross a long chain to reach it, high above the clouds.",
-   "alt": "The great bell above the clouds, with the chain that leads in and a person on it, small beside the bell"
+   "alt": "The great bell above the clouds at dusk with seven rings round it; visitors stand at a rail and walk towards it over a long bridge",
+   "size": [
+    1280,
+    720
+   ]
   },
   {
    "id": "f-sound",
-   "file": null,
+   "file": "f-sound.webp",
    "name": "Make metal ring",
    "take": "Inside the Brass Bell, just after the strike, with the button and the note in view.",
    "line": "Strike the bell you stand in: each of the eight has a note of its own, and others answer softly.",
-   "alt": "Inside the Brass Bell, with the round button that strikes it and the name of its note"
+   "alt": "Inside the Brass Bell: great rings round a globe, and a round button that says Strike the bell",
+   "size": [
+    1280,
+    720
+   ]
   },
   {
    "id": "f-games",
@@ -253,15 +269,21 @@
    "name": "Find your way",
    "take": "The map open in a room, with the own place marked on it.",
    "line": "The map shows where you are and takes you to any room that is open.",
-   "alt": "The map of the museum open over a room, with the visitor’s place marked on it"
+   "alt": "The map of the museum open over a room, with the visitor’s place marked on it",
+   "waits": "to be taken in the version that opens, when all its rooms are open"
   },
   {
    "id": "f-languages",
-   "file": null,
+   "file": "f-languages.webp",
    "name": "Read in your language",
    "take": "The list of languages open over a room, with names in their own scripts.",
    "line": "Change the language at any time, in the middle of the visit.",
-   "alt": "A list of languages open over a room, each name in its own script"
+   "alt": "The Copper Bell with its great hammered bowl and water vessel, and an open list of languages: English, Hindi and Bengali",
+   "size": [
+    1280,
+    720
+   ],
+   "waits": "take it again if more languages are in at the release"
   },
   {
    "id": "f-night",

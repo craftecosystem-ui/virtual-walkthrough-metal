@@ -26,7 +26,7 @@ in which one walks through them, still on a branch of its own: [`site/take-over`
 
 > [!IMPORTANT]
 > The museum is **in building** and not open yet. The program is built in public on the branch
-> [`site/take-over`](https://github.com/craftecosystem-ui/virtual-walkthrough-metal/tree/site/take-over/museum) and comes to `main` with the release. Fourteen rooms have
+> [`site/take-over`](https://github.com/craftecosystem-ui/virtual-walkthrough-metal/tree/site/take-over/museum) and comes to `main` with the release. Sixteen rooms have
 > their light finished and are now being tuned in it. See [Status](#status-of-the-rooms) for each of them.
 
 <picture>
@@ -61,11 +61,11 @@ the post and stops at every ring.
 |---|---:|---|---|
 | The Dancer | +64.8&nbsp;m | the crown hall | an open lotus: eight leaves, each worked as the bell below it, round the dancer in a ring of oil lamps |
 | 7 Lamp | +56.0&nbsp;m | worship | flames only; nobody walks above or below the images |
-| 6 Sky | +46.4&nbsp;m | sky and time | a blue dome, globes and dials, a real sunbeam that tells the hour |
+| 6 Sky | +46.4&nbsp;m | sky and time | walls like a cut meteorite, a window of glowing olivine, stars on the floor |
 | 5 Body | +40.4&nbsp;m | adornment | small dark rooms like beads on a string |
 | 4 Voice | +29.8&nbsp;m | music | a vault that opens like a horn over a waving wall |
 | 3 Field | +20.8&nbsp;m | arms, shown as craft | the points of a star, cold and even light |
-| 2 Market | +15.4&nbsp;m | trade and weights | a street of booths, the lowest vault |
+| 2 Market | +15.4&nbsp;m | trade and weights | a lane between walls of stacked vessels, great scales overhead |
 | The lip | +15.4&nbsp;m | a round above the clouds | a bazaar in the west, a carillon in the east |
 | 1 House | +8.6&nbsp;m | table and house | hearth light under hanging bowls |
 | The mouth | 0&nbsp;m | arrival, eight bells and the Round | where one looks up 56 m along the shaft |
@@ -225,8 +225,8 @@ Step by step, with the files a room hands over: [docs/HOW-A-ROOM-IS-MADE.md](doc
 
 <!-- works:readme -->
 
-The list of the first part has **252 works** from 72 named holders: 163 under CC0 1.0 and 89 under CC BY 4.0.
-Most come from the Cleveland Museum of Art (61), the Minneapolis Institute of Art (31) and the Hunt Museum, Limerick (23).
+The list of the first part has **298 works** from 81 named holders: 189 under CC0 1.0 and 109 under CC BY 4.0.
+Most come from the Cleveland Museum of Art (64), the Minneapolis Institute of Art (32) and the Jagiellonian University Museum, Collegium Maius (30).
 
 <!-- /works:readme -->
 
@@ -270,7 +270,7 @@ All budgets and how they were found: [docs/BUDGETS.md](docs/BUDGETS.md).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme-kit/assets/timeline-dark.svg">
-  <img src="docs/readme-kit/assets/timeline-light.svg" width="100%" alt="The museum so far: the plan on 24 December, first versions of the rooms on 25 December, the light of fourteen rooms finished on 26 December, all of them now being tuned in the program, then the last rooms and the opening">
+  <img src="docs/readme-kit/assets/timeline-light.svg" width="100%" alt="The museum so far: the plan on 24 December, first versions of the rooms on 25 December, the light of sixteen rooms finished on 26 December, all of them now being tuned in the program, then the last rooms and the opening">
 </picture>
 
 As of 26 December 2026:
@@ -278,9 +278,8 @@ As of 26 December 2026:
 | Part | State |
 |---|---|
 | Plan of all eleven levels | complete, tested by `check.mjs`; places of works still move while rooms are made |
-| Gold, Copper, Brass, Thread, Bidri, Bronze, Iron and Silver Bell, House, the Fire, Voice, Body, Lamp, the Dancer in the crown | **light finished**, with real works; now being tuned in the program |
-| Sky | made anew; a first bake with six works is there for trying, the last one follows with the others |
-| Market, Field, the crossings between the bells | an earlier version is baked; many works in it are still plain stand-ins |
+| Gold, Copper, Brass, Thread, Bidri, Bronze, Iron and Silver Bell, House, Market, Sky, the Fire, Voice, Body, Lamp, the Dancer in the crown | **light finished**, with real works; now being tuned in the program |
+| Field, the crossings between the bells | an earlier version is baked; many works in it are still plain stand-ins |
 | Round, shaft with the gong, outside, the ways in the wall | in work, nothing baked here yet |
 | The lip | planned and drawn |
 | The museum's program | being built and tuned in public on [`site/take-over`](https://github.com/craftecosystem-ui/virtual-walkthrough-metal/tree/site/take-over/museum); comes to `main` with the release, not open yet |

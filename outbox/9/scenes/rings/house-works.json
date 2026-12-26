@@ -16,7 +16,7 @@
  "house-east-15": {"work": "7538d3df", "size": [0.178, 0.227, 0.168], "here": true},
  "house-east-16": {"work": "zen18948352", "size": [0.14, 0.245, 0.174], "here": true},
  "house-east-17": {"work": "480433c2", "size": [0.091, 0.04, 0.089], "here": true},
- "house-east-18": {"work": null, "size": [0.153, 0.25, 0.115], "here": false},
+ "house-east-18": {"work": "81407a21", "size": [0.127, 0.2, 0.112], "here": true},
  "house-east-19": {"work": "zen17669269", "size": [0.209, 0.371, 0.183], "here": true},
  "house-east-20": {"work": "5a0ea446", "size": [0.238, 0.381, 0.232], "here": true},
  "house-east-21": {"work": "ff2a57c5", "size": [0.183, 0.13, 0.061], "here": true},
@@ -41,9 +41,9 @@
  "house-west-19": {"work": "12073fde", "size": [0.302, 0.158, 0.224], "here": true},
  "house-west-20": {"work": "3186ab05", "size": [0.155, 0.187, 0.154], "here": true},
  "house-west-21": {"work": "dc37e952", "size": [0.144, 0.097, 0.106], "here": true},
- "house-east-22": {"work": "6d3936d7", "size": [0.2, 0.26, 0.2]},
- "house-east-23": {"work": "zen18946876", "size": [0.2, 0.26, 0.2]},
- "house-east-24": {"work": "zen18946908", "size": [0.2, 0.26, 0.2]},
+ "house-east-22": {"work": "81318f95", "size": [0.109, 0.1, 0.108], "here": true},
+ "house-east-23": {"work": "00cf0e30", "size": [0.16, 0.19, 0.157], "here": true},
+ "house-east-24": {"work": "28bb33a1", "size": [0.16, 0.033, 0.08], "here": true},
  "house-herald-north": {"work": "24943783", "size": [0.305, 0.02, 0.04]},
  "house-herald-south": {"work": "81441583", "size": [0.129, 0.165, 0.136], "here": true}
 }
