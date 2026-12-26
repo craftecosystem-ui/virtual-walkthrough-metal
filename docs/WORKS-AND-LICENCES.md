@@ -23,14 +23,14 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Bidri Bell | 11 | 10 | 1 | 1 |
 | Silver Bell | 8 | 8 | 0 | 0 |
 | Gold Bell | 11 | 5 | 6 | 0 |
-| Lamp | 33 | 29 | 4 | 24 |
+| Lamp | 38 | 29 | 9 | 24 |
 | The Dancer, crown | 12 | 12 | 0 | 6 |
 | House | 37 | 26 | 11 | 6 |
 | Fire | 9 | 6 | 3 | 0 |
 | Body | 24 | 13 | 11 | 0 |
 | Sky | 6 | 5 | 1 | 0 |
 | Voice | 42 | 11 | 31 | 13 |
-| **All** | **255** | **165** | **90** | **61** |
+| **All** | **260** | **165** | **95** | **61** |
 
 <!-- /works:count -->
 
@@ -136,6 +136,11 @@ Name the author, link the licence, say what was changed. These are the works und
 | Voice | [Tenora](https://sketchfab.com/3d-models/tenora-museu-de-la-mediterrania-7d05cf766c42442d95271e07fc8fced7) | Giravolt (Aleix Barberà) | Museu de la Mediterrània, Torroella de Montgrí |
 | Voice | [Town crier's bell of Ballarat](https://sketchfab.com/3d-models/ballarat-town-criers-bell-a4d46e57929f438bb445a289b97b2330) | City of Ballarat, developed by Digital Heritage Australia | City of Ballarat, Ballarat Town Hall collection |
 | Voice | [Bell of the ship Mary Rose](https://sketchfab.com/3d-models/mary-rose-bell-ad399a15ec484cd18fdbe4f96c65c7d0) | MicroPasts, with the Mary Rose Trust | Mary Rose Museum, Portsmouth |
+| Lamp | [Lamp from the house of Szymon Kluger](https://sketchfab.com/3d-models/9f109d603ba441b898e39dac7b350337) | Virtual Museums of Małopolska | Jewish Museum in Oświęcim |
+| Lamp | [Surface-mount box lock from the house of Szymon Kluger in Oświęcim](https://sketchfab.com/3d-models/98a093f614e44cc480070187300a4ab5) | Virtual Museums of Małopolska | Jewish Museum in Oświęcim |
+| Lamp | [Oil lamp with a theatre mask](https://sketchfab.com/3d-models/d98fb929837f4020bc9530197cab47ea) | Giravolt | Museu d'Història de Cambrils |
+| Lamp | [Holder for a rushlight](https://sketchfab.com/3d-models/5f677163ba284fc39351dacfd80a311d) | Storiel | Storiel, Bangor |
+| Lamp | [Miner's safety lamp with a firestone](https://sketchfab.com/3d-models/cbf81e09fcf34b64b2e744ab9f3affc3) | Anna Bashuk | Nederlands Mijnmuseum, Heerlen |
 
 <!-- /works:by -->
 

@@ -6,7 +6,7 @@ import json
 
 import lamp
 
-r = lambda v, k=4: [round(float(x), k) for x in v]
+r = lambda v, k=4: [round(float(x), k) + 0.0 for x in v]
 made = []
 draw = lamp.flame
 

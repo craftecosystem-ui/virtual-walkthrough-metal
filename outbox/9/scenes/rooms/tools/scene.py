@@ -562,7 +562,8 @@ if ARG.get("web"):
         shares = [("web-" + s, I)]
         if "bake" in DO and ARG.get("bake"):              # narrow pieces of metal get a pass with more samples: scene and light stay the same
             k = TABLE.get(s, {}).get("metal", 0)
-            few = narrow(P, L, I, ARG["bake"].get("size", 2048)) if isinstance(k, str) or k >= .5 else np.zeros(len(I), bool)
+            wide = ARG["bake"].get("round", {}).get(s)             # skins of stands and other small round parts: wider pieces count too
+            few = narrow(P, L, I, ARG["bake"].get("size", 2048), wide or 64) if wide or isinstance(k, str) or k >= .5 else np.zeros(len(I), bool)
             shares = [(name, I[m]) for name, m in (("web-" + s, ~few), (f"web-{s}~fine", few)) if m.any()]
         for name, some in shares:
             o = mesh(name, P, N, T, some, mat(s), L)
