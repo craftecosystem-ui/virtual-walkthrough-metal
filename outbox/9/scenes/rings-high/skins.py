@@ -729,6 +729,18 @@ def polished(me, name, table, wide=2.0, px=.0014, seed=91):
     save(me, name, t, c, np.clip(.21 + .16 * bloom + .30 * spot + .05 * s, .19, .7), 1 - .8 * spot, (-.000004 * s + .00005 * spot).astype(np.float32), table)
 
 
+def wire(me, name, table, wide=.9, high=1.8, px=.0009, seed=97):
+    """Thick bronze wire of the great torc: drawn, so its marks run along it; rubbed bright by many hands, brown where nobody reached."""
+    t = Tile(wide, high, px, seed)
+    long_ = gaussian_filter(np.random.default_rng(seed).normal(size=(t.H, t.W)).astype(np.float32), (.16 / t.py, .0012 / t.px), mode="wrap")
+    long_ = long_ / long_.std()
+    cloud, fine = t.noise(.30, 1), t.noise(.035, 2)
+    brown = smooth(.42, 1.0, cloud + .30 * (fine - .5) + .05 * long_)
+    dint = t.noise(.05, 3)
+    c = mix(V(.72, .455, .235)[None, None] * (1 + .10 * (fine - .5) + .035 * long_)[..., None], V(.30, .155, .075), .70 * brown)
+    save(me, name, t, c, np.clip(.25 + .20 * brown + .025 * long_, .2, .6), np.ones_like(cloud), (.00007 * dint + .000010 * long_).astype(np.float32), table)
+
+
 def lac(me, name, table, wide=2.4, high=2.4, px=.0012, seed=83, shade=None, colour=(.300, .040, .030), rough=.46, rise=False):
     """The walls: red lac over cloth, rubbed by hand, in upright lengths with a narrow joint. Calm: the thread of the cloth just shows. `shade(x, y)` darkens it, 0 to 1."""
     t = Tile(wide, high, px, seed)
@@ -796,6 +808,7 @@ def body(q):
     wool(me, "b-pale", q)
     wool(me, "b-linen", q, (.100, .083, .064), seed=59, f0=.03)  # only behind the three works that are nearly black
     polished(me, "b-mirror", q)
+    wire(me, "b-wire", q)
     hammered(me, "b-gold", "gold", q, .3, .009, .00005, px=.0005, seed=53, old=(.45, 1.0), rough=(.24, .35, .46))
     hammered(me, "b-silver", "silver", q, .3, .009, .00005, px=.0005, seed=57, old=(.5, 1.1), rough=(.22, .36, .48))
     hammered(me, "b-brass", "brass", q, 1.2, .022, .00008, px=.0010, seed=4, old=(.44, 1.0), rough=(.18, .34, .45))
@@ -809,7 +822,7 @@ def body(q):
     flat(me, "b-glow", q, (.9, .8, .7), .4, 0, (22, 17, 11))
 
 
-NAMES = {"body": ["b-tin", "b-coil", "b-worn", "b-solder", "b-wall", "b-shade", "b-rope", "b-vault", "b-stalk", "b-cradle", "b-felt", "b-pale", "b-linen", "b-mirror", "b-gold", "b-silver", "b-brass", "b-bronze", "b-line", "b-stand", "b-top", "b-petals", "b-floor", "b-lit", "b-glow"], "sky": ["s-night", "s-dusk", "s-deep", "s-face", "s-milk", "s-star", "s-scale", "s-brass", "s-bronze", "s-lapis", "s-silver", "s-gold", "s-moons", "s-line", "s-floor", "s-petals", "s-trough", "s-bossed", "s-stand", "s-top", "s-lit", "s-glow", "s-cool", "s-sun"], "voice": ["v-horn", "v-bell", "v-tube", "v-draw", "v-cone", "v-boss", "v-pale", "v-leaf", "v-throat", "v-felt", "v-garland", "v-wall", "v-old", "v-gold", "v-bronze", "v-brass", "v-petals", "v-trough", "v-wave", "v-gong", "v-disc", "v-pipe", "v-dark", "v-deep", "v-vault", "v-floor", "v-line", "v-bossed", "v-stand", "v-top", "v-lit", "v-cool", "v-glow"]}
+NAMES = {"body": ["b-tin", "b-coil", "b-worn", "b-solder", "b-wall", "b-shade", "b-rope", "b-vault", "b-stalk", "b-cradle", "b-felt", "b-pale", "b-linen", "b-mirror", "b-wire", "b-gold", "b-silver", "b-brass", "b-bronze", "b-line", "b-stand", "b-top", "b-petals", "b-floor", "b-lit", "b-glow"], "sky": ["s-night", "s-dusk", "s-deep", "s-face", "s-milk", "s-star", "s-scale", "s-brass", "s-bronze", "s-lapis", "s-silver", "s-gold", "s-moons", "s-line", "s-floor", "s-petals", "s-trough", "s-bossed", "s-stand", "s-top", "s-lit", "s-glow", "s-cool", "s-sun"], "voice": ["v-horn", "v-bell", "v-tube", "v-draw", "v-cone", "v-boss", "v-pale", "v-leaf", "v-throat", "v-felt", "v-garland", "v-wall", "v-old", "v-gold", "v-bronze", "v-brass", "v-petals", "v-trough", "v-wave", "v-gong", "v-disc", "v-pipe", "v-dark", "v-deep", "v-vault", "v-floor", "v-line", "v-bossed", "v-stand", "v-top", "v-lit", "v-cool", "v-glow"]}
 
 
 def table(me):

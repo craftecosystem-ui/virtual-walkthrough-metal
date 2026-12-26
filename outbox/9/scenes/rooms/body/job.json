@@ -1,119 +1,13 @@
 {
  "room": "body",
  "web": true,
- "samples": 48,
+ "samples": 42,
  "seconds": 240,
  "exposure": 0.0,
  "sunPower": 0,
  "sky": 0.6,
  "look": "AgX - Medium High Contrast",
  "vignette": 0.1,
- "bake": {
-  "samples": 21,
-  "size": 2048
- },
- "captures": [
-  {
-   "file": "cap-1.npy",
-   "at": [
-    9.624,
-    42.02,
-    -15.191
-   ],
-   "samples": 12,
-   "wide": 2048
-  },
-  {
-   "file": "cap-2.npy",
-   "at": [
-    14.724,
-    42.1,
-    -13.288
-   ],
-   "samples": 12,
-   "wide": 2048
-  },
-  {
-   "file": "cap-3.npy",
-   "at": [
-    17.727,
-    42.1,
-    3.126
-   ],
-   "samples": 12,
-   "wide": 2048
-  },
-  {
-   "file": "cap-4.npy",
-   "at": [
-    10.324,
-    42.1,
-    14.745
-   ],
-   "samples": 12,
-   "wide": 2048
-  },
-  {
-   "file": "cap-5.npy",
-   "at": [
-    -7.843,
-    42.1,
-    -12.551
-   ],
-   "samples": 12,
-   "wide": 2048
-  },
-  {
-   "file": "cap-6.npy",
-   "at": [
-    -16.21,
-    42.1,
-    -12.693
-   ],
-   "samples": 12,
-   "wide": 2048
-  },
-  {
-   "file": "cap-7.npy",
-   "at": [
-    -17.727,
-    42.1,
-    3.126
-   ],
-   "samples": 12,
-   "wide": 2048
-  },
-  {
-   "file": "cap-8.npy",
-   "at": [
-    -10.324,
-    42.1,
-    14.745
-   ],
-   "samples": 12,
-   "wide": 2048
-  },
-  {
-   "file": "cap-9.npy",
-   "at": [
-    0.0,
-    42.4,
-    -18.2
-   ],
-   "samples": 12,
-   "wide": 2048
-  },
-  {
-   "file": "cap-10.npy",
-   "at": [
-    0.0,
-    42.4,
-    18.2
-   ],
-   "samples": 12,
-   "wide": 2048
-  }
- ],
  "shots": [
   {
    "name": "body-row",
@@ -324,6 +218,66 @@
    "judge": "middle"
   },
   {
+   "name": "body-sister",
+   "eye": [
+    19.466,
+    42.02,
+    1.515
+   ],
+   "at": [
+    19.057,
+    41.75,
+    7.065
+   ],
+   "fov": 72,
+   "judge": "middle"
+  },
+  {
+   "name": "body-family",
+   "eye": [
+    18.627,
+    42.02,
+    5.058
+   ],
+   "at": [
+    19.171,
+    41.86,
+    6.249
+   ],
+   "fov": 66,
+   "judge": "middle"
+  },
+  {
+   "name": "body-cruciform",
+   "eye": [
+    19.561,
+    42.0,
+    4.218
+   ],
+   "at": [
+    19.789,
+    41.84,
+    4.719
+   ],
+   "fov": 54,
+   "judge": "middle"
+  },
+  {
+   "name": "body-bird",
+   "eye": [
+    17.525,
+    42.035,
+    8.618
+   ],
+   "at": [
+    17.89,
+    41.985,
+    9.42
+   ],
+   "fov": 54,
+   "judge": "middle"
+  },
+  {
    "name": "body-west",
    "eye": [
     -4.613,
@@ -399,6 +353,51 @@
    "judge": "middle"
   },
   {
+   "name": "body-torc",
+   "eye": [
+    -19.582,
+    42.02,
+    4.069
+   ],
+   "at": [
+    -16.07,
+    42.3,
+    8.544
+   ],
+   "fov": 74,
+   "judge": "middle"
+  },
+  {
+   "name": "body-true-torc",
+   "eye": [
+    -17.733,
+    42.02,
+    5.522
+   ],
+   "at": [
+    -17.337,
+    42.0,
+    6.16
+   ],
+   "fov": 60,
+   "judge": "middle"
+  },
+  {
+   "name": "body-through",
+   "eye": [
+    -17.615,
+    42.02,
+    7.554
+   ],
+   "at": [
+    -14.693,
+    41.9,
+    8.152
+   ],
+   "fov": 74,
+   "judge": "middle"
+  },
+  {
    "name": "body-westback",
    "eye": [
     -16.981,
@@ -413,5 +412,6 @@
    "fov": 80,
    "judge": "middle"
   }
- ]
+ ],
+ "judge": true
 }

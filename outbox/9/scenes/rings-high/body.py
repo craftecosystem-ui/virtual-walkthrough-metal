@@ -6,6 +6,7 @@ import numpy as np
 import skins
 from clasp import UP, Clasp, Wearer, clasp, pinway, wearer, ball, bar
 from measure import settle
+import south
 from parts import *
 from ring import A0, A1, Room, plan, pt, r3, smooth, soften, unit
 
@@ -31,9 +32,10 @@ WHO = Wearer(EYE, WEAR, 1.65)  # the ornaments stand from the floor to 2.95 m
 
 class Straight:
     """The older sister of the clasp: a straight pin with a head of wound wire, without spring and without catch. It lies on two forks and points to the same place."""
-    L, HEAD, TIP = 6.5, 1.02, .88
+    HEAD, TIP = 1.02, .88
 
-    def __init__(s, foot, to, side):
+    def __init__(s, foot, to, side, long=6.5, head=.50, turns=5, wire=.041, thick=1.0):
+        s.L, s.head, s.turns, s.wire, s.thick = long, head, turns, wire, thick
         s.o, s.u = np.asarray(foot, float), unit((np.asarray(to, float) - foot) * [1, 0, 1])
         s.x = np.cross(s.u, UP)
         s.x = s.x * np.sign(s.x @ side)
@@ -47,13 +49,17 @@ class Straight:
         return s.at(t, s.HEAD + (s.TIP - s.HEAD) * t / s.L)
 
     def pinr(s, t):
-        return float(np.interp(t, [0, .5, s.L - 1.4, s.L], [.050, .044, .034, .006]))
+        return float(np.interp(t, [0, .5, s.L - 1.4, s.L], [.050, .044, .034, .006])) * s.thick
 
 
 OLD = Straight(EYE * [1, 0, 1] + [0, Y, 0] + _d * 4.2 - _l * 1.75, WEAR - _l * 2.2, _l)
+SISTER = Straight(pt(20.9, 101, Y), pt(20.9, 123, Y), pt(-1, 112, 0), 7.6, .21, 3, .030, .72)  # in the south, quieter: thinner, with a small head
 SPRUNG = Clasp(FOOT, WEAR + _l * 1.45, -_l)  # the west: the same clasp, its pin sprung out of the catch
 SPRUNG.swing = .45
 GLASS_AT = WEAR + _d * .7 + _l * .05
+SOUTH = 118.0  # where the great torc stands, degrees from the north
+TORC = south.Torc(18.2, SOUTH, Y)
+TRUE = pt(18.2, SOUTH, Y) - TORC.u * 2.7
 PANELS = 84  # sheets of the outer wall, each as wide as a third of its picture
 SHEET = (A1 - A0) / PANELS
 
@@ -132,19 +138,19 @@ def arm(R, t, high, x, rod=None):
     """A small arm of the clasp's own wire: wound round the pin, it rises like a thorn and carries a dish."""
     rod = rod or PIN
     p, r = rod.pinline(np.array([t]))[0], rod.pinr(t)
-    g = np.linspace(0, TAU * 3.25, 53)
+    g = np.linspace(0, TAU * 3.25, 33)
     d = unit(rod.pinline(np.array([t + .1]))[0] - p)
     up = unit(UP - d * (UP @ d))
     X = rod.x * (1 if x > 0 else -1)
-    coil = p + d * (np.linspace(-.055, .055, 53))[:, None] + (r + .009) * (np.cos(g)[:, None] * up + np.sin(g)[:, None] * X)
+    coil = p + d * (np.linspace(-.055, .055, 33))[:, None] + (r + .009) * (np.cos(g)[:, None] * up + np.sin(g)[:, None] * X)
     top = p * [1, 0, 1] + [0, Y + high, 0] + X * abs(x)
     a = coil[-1]
     way = np.concatenate([coil, [a + X * .055 + d * .012 - UP * .004, a + X * (.6 * abs(x) + .02) + UP * .03, (a * [1, 0, 1] + top * [1, 0, 1]) / 2 + X * abs(x) * .35 + UP * (a[1] + (top[1] - a[1]) * .30), top - UP * (top[1] - a[1]) * .38, top - UP * .10, top]])
     from scipy.interpolate import CubicSpline
-    k = way[52:]
+    k = way[32:]
     s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(k, axis=0), axis=1))]
-    way = np.concatenate([way[:52], CubicSpline(s, k)(np.linspace(0, s[-1], 26))])
-    R.tube("b-tin", way, np.r_[np.linspace(.004, .009, 12), np.full(40, .009), np.linspace(.009, .0065, 26)], 8, dens=.7)
+    way = np.concatenate([way[:32], CubicSpline(s, k)(np.linspace(0, s[-1], 20))])
+    R.tube("b-tin", way, np.r_[np.linspace(.004, .009, 9), np.full(23, .009), np.linspace(.009, .0065, 20)], 6, dens=.7)
     return top
 
 
@@ -214,10 +220,25 @@ GLASS = [
 ]
 
 
+# South: brooches and pins of one time from the north of Norway, by size on the second pin
+FAMILY = [
+    (SISTER, "body-east-13", "tro-TS2049", 0.95, .40, 1.42, (0.0889, 0.1705, 0.0286), 0, 0.0794, [(-0.006, 0.114, 0.002), (0.008, 0.114, 0.002), (0, 0.025, -0.008)]),
+    (SISTER, "body-east-14", "tro-TS3539_A_1", 1.62, .40, 1.42, (0.0484, 0.1665, 0.0339), 0, 0.0848, [(-0.007, 0.105, 0.002), (0.004, 0.105, 0.002), (0, 0.025, -0.009)]),
+    (SISTER, "body-east-15", "tro-TS1123", 2.29, .40, 1.42, (0.0706, 0.1532, 0.0354), 0, 0.0614, [(-0.006, 0.098, 0.008), (0.006, 0.098, 0.008), (0, 0.045, -0.012)]),
+    (SISTER, "body-east-16", "tro-TS956", 2.95, .40, 1.42, (0.043, 0.1422, 0.0305), 0, 0.1273, [(-0.006, 0.094, 0.003), (0.004, 0.094, 0.003), (0, 0.06, -0.011)]),
+    (SISTER, "body-east-17", "tro-TS1122", 3.6, .40, 1.42, (0.0674, 0.1386, 0.0281), 0, 0.0429, [(-0.006, 0.088, 0.002), (0.006, 0.088, 0.002), (0, 0.04, -0.01)]),
+    (SISTER, "body-east-18", "tro-TS748", 4.25, .40, 1.42, (0.0679, 0.1317, 0.0273), 0, 0.0601, [(-0.007, 0.082, 0.007), (0.007, 0.082, 0.007)]),
+    (SISTER, "body-east-19", "tro-TS5253_A", 4.9, .40, 1.42, (0.0598, 0.1278, 0.0263), 0, 0.0914, [(-0.005, 0.078, 0.006), (0.005, 0.078, 0.006), (0, 0.053, -0.012)]),
+    (SISTER, "body-east-20", "tro-TS2134", 5.5, .40, 1.42, (0.0263, 0.0738, 0.0239), 0, 0.0658, [(-0.004, 0.041, 0.003), (0.003, 0.041, 0.003)]),
+    (SISTER, "body-east-21", "tro-TS1126a", 6.02, .40, 1.42, (0.012, 0.048, 0.0036), 5, 0.0642, [(-0.001, 0.02, -0.0014), (-0.001, 0.006, -0.0014)]),
+    (SISTER, "body-east-22", "tro-TS1130", 6.68, .40, 1.42, (0.0338, 0.0353, 0.0135), 0, 0.06, [(0, 0.032, -0.0045), (-0.012, 0.017, -0.004), (0.012, 0.017, -0.004)]),
+]
+
+
 def cup(R, at, face, rise, r, skin="b-pale"):
     """A leaf of silver, cupped by the hammer and lined with felt; its tip points up. What it holds stands before it and throws a shadow into it."""
     side = np.cross(rise, face)
-    g = np.linspace(0, TAU, 41)
+    g = np.linspace(0, TAU, 29)
     far = r * (1 + .40 * np.exp(-(np.minimum(g, TAU - g) / .26) ** 1.5) + .03 * np.cos(g))
     way = lambda v, z: at + (v * far * np.sin(g))[:, None] * side + (v * far * np.cos(g))[:, None] * rise + face * z
     deep = lambda v: .026 * v ** 2.2
@@ -271,31 +292,31 @@ def fork(R, F, t):
 
 def straight(R, F):
     """The straight pin: one drawn wire. It comes forward along the shaft, bends over and winds itself flat to a head as large as a shield; a cord of finer wire where head and shaft meet, and the two forks it lies on."""
-    turns = 5
+    turns = F.turns
     g = np.linspace(TAU * .62, TAU * turns, 38 * turns)
-    rad = np.interp(g, [0, TAU * .5, TAU * turns], [.0, .070, .50])
+    rad = np.interp(g, [0, TAU * .5, TAU * turns], [.0, .14 * F.head, F.head])
     c = F.pinline(0.0)
-    wound = c - F.u * (.020 + .05 * (1 - rad / .5))[:, None] + F.x * (rad * np.cos(g))[:, None] + UP * (rad * np.sin(g))[:, None]  # a little domed towards the door
+    wound = c - F.u * (.020 + .05 * (1 - rad / F.head))[:, None] + F.x * (rad * np.cos(g))[:, None] + UP * (rad * np.sin(g))[:, None]  # a little domed towards the door
     t = np.linspace(F.L, .30, 30)
     shaft = F.pinline(t)
     v = np.linspace(0, 1, 16)[1:-1, None]  # the bend between them
-    a, b, da, db = shaft[-1], wound[0], unit(shaft[-1] - shaft[-2]) * .42, unit(wound[1] - wound[0]) * .30
+    a, b, da, db = shaft[-1], wound[0], unit(shaft[-1] - shaft[-2]) * .84 * F.head, unit(wound[1] - wound[0]) * .60 * F.head
     bend = (2 * v ** 3 - 3 * v ** 2 + 1) * a + (v ** 3 - 2 * v ** 2 + v) * da + (3 * v ** 2 - 2 * v ** 3) * b + (v ** 3 - v ** 2) * db
     C = np.concatenate([shaft, bend, wound])
-    thick = np.concatenate([[F.pinr(q) for q in t], np.linspace(F.pinr(.30), .041, len(bend) + 2)[1:-1], np.interp(g, [0, TAU * (turns - .5), TAU * turns], [.041, .041, .012])])
+    thick = np.concatenate([[F.pinr(q) for q in t], np.linspace(F.pinr(.30), F.wire, len(bend) + 2)[1:-1], np.interp(g, [0, TAU * (turns - .5), TAU * turns], [F.wire, F.wire, .3 * F.wire])])
     T = unit(np.gradient(C, axis=0))
     A = [UP - T[0] * (UP @ T[0])]
     for q in T[1:]:  # carried along without a twist
         A.append(unit(A[-1] - q * (A[-1] @ q)))
     bar(R, "b-tin", C, np.stack(A), thick, thick, n=14, caps=(True, True))
     g = np.linspace(0, TAU * 7, 113)
-    way = F.pinline(np.linspace(.06, .24, 113)) + .059 * (np.cos(g)[:, None] * UP + np.sin(g)[:, None] * F.x)
+    way = F.pinline(np.linspace(.06, .24, 113)) + (F.pinr(.15) + .010) * (np.cos(g)[:, None] * UP + np.sin(g)[:, None] * F.x)
     R.tube("b-gold", way, .010, 7, dens=.8)
     for v in (.62, F.L - 1.0):
         fork(R, F, v)
     # its light: the head looks to the door and is seen from there at once
     h = c - F.u * .02
-    beam(R, h - F.u * 1.7 + F.x * 1.5 + UP * 2.6, h, 26, (1, .94, .85), (.18, .18), 34)
+    beam(R, h - F.u * 1.7 + F.x * 1.5 + UP * 2.6, h, 26 * (F.head / .5) ** 1.5, (1, .94, .85), (.18, .18), 34)
     m = F.pinline(4.0)
     beam(R, m + F.x * 2.0 + UP * 3.0, m, 16, (1, .92, .80), (1.6, .15), 70, F.u)
 
@@ -419,6 +440,9 @@ def gallery(R, west):
         fork(R, SPRUNG, 6.6)
         mirror(R)
         shown(R, GLASS)
+        south.torc(R, TORC)
+        south.before(R, TORC, TRUE, "body-west-13", "zen18946607", (.1578, .1406, .0156))
+        south.torclight(R, TORC)
         clasplight(R)
         return
     R.hand = 1
@@ -429,6 +453,8 @@ def gallery(R, west):
     hairpin(R)
     pieces(R)
     lights(R)
+    straight(R, SISTER)
+    shown(R, FAMILY)
 
 
 def ceiling(R, a0, a1):
@@ -442,7 +468,7 @@ def lead(R, part, z):
 
 
 # times its file, in the drawing of 67420e2
-SEEN = {"zen18949287": .8, "zen18949274": .8, "zen18947577": .8, "zen18948056": .9, "zen18948056 x4": .9, "8b342c6a": 2.0, "8b342c6a x6": 2.0, "c7281659": 3.1, "c7281659 x2.5": 2.3, "1ce7763a": 2.3, "zen18946766": 2.4, "zen18949204": 1.9, "zen18949204 x3": 1.0, "e543b1b4": 1.7, "e543b1b4 x3": 1.1}
+SEEN = {"zen18948056": .9, "zen18948056 x4": .9, "8b342c6a": 2.0, "8b342c6a x6": 2.0, "c7281659": 3.1, "c7281659 x2.5": 2.3, "1ce7763a": 2.3, "zen18946766": 2.4, "zen18949204": 1.9, "zen18949204 x3": 1.0, "e543b1b4": 1.7, "e543b1b4 x3": 1.1}
 
 
 def room():
@@ -457,13 +483,15 @@ def room():
 HULL = {"axis": [0, 0], "profile": [[25.2, round(Y, 2)], [25.2, round(Y + 4.9, 2)], [11.3, round(Y + 4.9, 2)]]}
 _near = PIN.at(3.55, 1.56, .56)
 def pinway_(rod, t):
-    if rod is not OLD and not hasattr(rod, "t0"):
+    if isinstance(rod, Straight):
+        return rod.pinline(t)
+    if not hasattr(rod, "t0"):
         rod.shape()
-    return rod.pinline(t) if rod is OLD else pinway(rod, t)
+    return pinway(rod, t)
 
 
 def look_at(n, away=.74):
-    rod, _, _, t, x, high, size, times, *_ = next(v for v in HELD + GLASS if v[1] == n)
+    rod, _, _, t, x, high, size, times, *_ = next(v for v in HELD + GLASS + FAMILY if v[1] == n)
     f = unit(rod.x * np.sign(x) - rod.u * (.55 if rod is PIN else .95))
     big = .17 + size[1] * times  # the true piece and the large one, both whole
     p = (rod.at(t, 0, x) if rod is PIN else pinway_(rod, t) + rod.x * x) * [1, 0, 1] + UP * (Y + high + (.5 * big - .04 if times else .02))
@@ -485,6 +513,10 @@ SHOTS = {
     "spring": (PIN.at(-2.2, 1.62, 2.7), PIN.at(1.2, 1.75, -.2), 74),
     "bow": (PIN.at(3.6, 1.62, 3.2), PIN.at(4.6, 2.45, -.2), 78),
     "back": (WEAR + _d * 1.2 - _l * 3.2 + UP * 1.62, PIN.at(4.6, 1.9, 0), 80),
+    "sister": (SISTER.at(-1.9, 1.62, 1.9), SISTER.at(3.4, 1.35, .2), 72),
+    "family": (SISTER.at(1.7, 1.62, 1.35), SISTER.at(2.6, 1.46, .4), 66),
+    "cruciform": look_at("body-east-13", .55),
+    "bird": look_at("body-east-21"),
 }
 W_ = np.array([-1, 1, 1])
 _m = GLASS_AT + UP * 1.75
@@ -494,6 +526,9 @@ SHOTS |= {k: (e * W_, a * W_, f) for k, (e, a, f) in {
     "free": (SPRUNG.at(3.2, 1.62, 4.4), SPRUNG.at(7.4, 1.55, 1.5), 74),
     "athena": look_at("body-west-2", 1.0),
     "han": look_at("body-west-11", 1.0),
+    "torc": (TORC.at(1.0, 1.62, -5.6), TORC.at(0, 1.9, 0), 74),
+    "true-torc": (TRUE - TORC.u * .75 + UP * 1.62 + TORC.side * .05, TRUE + UP * 1.60, 60),
+    "through": (TORC.at(.9, 1.62, -1.6), TORC.at(-1.4, 1.5, .3), 74),
     "westback": (WEAR + _d * .6 - _l * 2.6 + UP * 1.62, SPRUNG.at(3.5, 1.6, .6), 80),
 }.items()}
 PLACES = (EYE + _d * 5.6 - _l * .3, WEAR - _d * 3.0 + UP * 1.7, pt(18, 100, Y + 1.7), pt(18, 145, Y + 1.7), pt(14.8, 32, Y + 1.7) * W_, (GLASS_AT - _d * 2.1 + UP * 1.7) * W_, pt(18, 100, Y + 1.7) * W_, pt(18, 145, Y + 1.7) * W_, pt(18.2, 0, Y + 2.0), pt(18.2, 180, Y + 2.0))
@@ -515,6 +550,9 @@ def blocked():
         add("the pin", side, strip(C, unit(np.cross(T, UP)), .10))
     add("the catch", "west", [SPRUNG.at(t, 0, x) for t, x in ((7.9, -.28), (9.7, -.28), (9.7, .25), (7.9, .25))])
     add("the straight pin", "east", strip(OLD.at(np.array([0, OLD.L]), 0, 0), OLD.x, .12))
+    add("the second pin", "east", strip(SISTER.at(np.array([-.05, SISTER.L]), 0, 0), SISTER.x, .07))
+    for e in (1, -1):
+        add("an end of the great torc", "west", [TORC.at(x * e, 0, z) for x, z in ((1.30, -.20), (2.62, -.20), (2.62, .20), (1.30, .20))])
     add("the wound head", "east", [OLD.at(t, 0, x) for t, x in ((-.12, -.50), (.12, -.50), (.12, .50), (-.12, .50))])
     g = np.linspace(0, TAU, 17)[:-1]
     add("the place where nobody stands", "east", WEAR + _d * .15 + (STEP[0] * np.cos(g))[:, None] * _d + (STEP[1] * np.sin(g))[:, None] * _l)
@@ -524,7 +562,7 @@ def blocked():
 
 def export():
     R = room()
-    R.export(skins.table("body"), covers=["body-hall-north", "body-hall-south", "body-east", "body-west"], captures=CAPTURES, hull=HULL, blocked=blocked(), near=("b-tin", "b-worn", "b-gold", "b-silver"), far=("ball", "drops", "cup", "held", "inlay", "arm"),
+    R.export(skins.table("body"), covers=["body-hall-north", "body-hall-south", "body-east", "body-west"], captures=CAPTURES, hull=HULL, blocked=blocked(), near=("b-tin", "b-worn", "b-coil", "b-wire", "b-cradle", "b-gold", "b-silver"), far=("ball", "drops", "cup", "held", "inlay", "arm"),
              shots=[dict(name=k, eye=r3(e), at=r3(a), fov=f) for k, (e, a, f) in SHOTS.items()])
 
 

@@ -26,7 +26,25 @@ On the free pin in the west:
 | west-9 | Mirror with T, L and V patterns, China, early 1st century | Princeton University Art Museum, y1965-49 | https://sketchfab.com/3d-models/1ce7763aebbb48ff8e77be6860af7b5d | Princeton University Art Museum, CC BY 4.0 |
 | west-11 | Bronze mirror, Han dynasty, China | Bryn Mawr College, 82.47.a-c | https://sketchfab.com/3d-models/c72816596b43401e97231e630ff1670c | Bryn Mawr College, CC BY 4.0 |
 
-Shown a second time, larger, and the label must say so: "enlarged six times" the hairpin, the hairclip and the round ornament; "enlarged five times" the belt buckle; "enlarged four times" the ring with the satyr; "enlarged three times" the spectacle brooch of east-4 and the mirror with Athena; "enlarged two and a half times" the Han mirror. The true piece always stands before its enlargement.
+In the south:
+
+| Place | Work | Holder | Page | 3D model |
+|---|---|---|---|---|
+| west-13 | Torc | The Hunt Museum, Limerick, HCA 449 | https://sketchfab.com/3d-models/7b60eff248a844eb80d0a5ed462aa551 | The Hunt Museum, CC BY 4.0 |
+| east-13 | Cruciform brooch, from Ramberg, Flakstad, Norway | The Arctic University Museum of Norway, TS2049 | https://doi.org/10.18710/DO0R0J | Katrin Tantuico Nilsen; data set: Johan Eilertsen Arntzen and others, CC0 1.0 |
+| east-14 | Cruciform brooch, from Offerøy, Vestøy, Lødingen, Norway | The Arctic University Museum of Norway, TS3539a | https://doi.org/10.18710/DO0R0J | Steffen Tjøtta Bakke; data set: Johan Eilertsen Arntzen and others, CC0 1.0 |
+| east-15 | Cruciform brooch, from Skogøya (Lillesæter), Steigen, Norway | The Arctic University Museum of Norway, TS1123 | https://doi.org/10.18710/DO0R0J | Katrin Tantuico Nilsen; data set: Johan Eilertsen Arntzen and others, CC0 1.0 |
+| east-16 | Cruciform brooch, from Lekangen, Senja, Norway | The Arctic University Museum of Norway, TS956 | https://doi.org/10.18710/DO0R0J | Steffen Tjøtta Bakke; data set: Johan Eilertsen Arntzen and others, CC0 1.0 |
+| east-17 | Cruciform brooch, from Skogøya, Steigen, Norway | The Arctic University Museum of Norway, TS1122 | https://doi.org/10.18710/DO0R0J | Katrin Tantuico Nilsen; data set: Johan Eilertsen Arntzen and others, CC0 1.0 |
+| east-18 | Relief brooch, from Berg, Steigen, Norway | The Arctic University Museum of Norway, TS478 | https://doi.org/10.18710/DO0R0J | Steffen Tjøtta Bakke; data set: Johan Eilertsen Arntzen and others, CC0 1.0 |
+| east-19 | Cruciform brooch, from Vågeshamn, Lødingen, Norway | The Arctic University Museum of Norway, TS5253a | https://doi.org/10.18710/DO0R0J | Steffen Tjøtta Bakke; data set: Johan Eilertsen Arntzen and others, CC0 1.0 |
+| east-20 | Equal-armed brooch, from Ramberg, Bø, Norway | The Arctic University Museum of Norway, TS2134 | https://doi.org/10.18710/DO0R0J | Katrin Tantuico Nilsen; data set: Johan Eilertsen Arntzen and others, CC0 1.0 |
+| east-21 | Bird-shaped pin, from Skogøya, Steigen, Norway | The Arctic University Museum of Norway, TS1126a | https://doi.org/10.18710/DO0R0J | Katrin Tantuico Nilsen; data set: Johan Eilertsen Arntzen and others, CC0 1.0 |
+| east-22 | Ring brooch, from Lillesæter, Steigen, Norway | The Arctic University Museum of Norway, TS1130 | https://doi.org/10.18710/DO0R0J | Steffen Tjøtta Bakke; data set: Johan Eilertsen Arntzen and others, CC0 1.0 |
+
+The great torc is made by the museum after the shape of the torc of west-13, with a wider opening; that its rope is twisted is our own form.
+
+Shown a second time, larger, and the label must say so: "enlarged six times" the hairpin, the hairclip and the round ornament; "enlarged five times" the belt buckle and the bird-shaped pin; "enlarged four times" the ring with the satyr; "enlarged three times" the spectacle brooch of east-4 and the mirror with Athena; "enlarged two and a half times" the Han mirror. The true piece always stands before its enlargement.
 
 The ornaments of the absent wearer are made by the museum. They copy no work, no people and no rank.
 

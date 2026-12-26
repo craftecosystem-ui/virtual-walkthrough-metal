@@ -5,7 +5,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-MOVED = {"88d8a0c1": "east-12", "zen18949287": "east-2", "zen18949274": "east-3", "zen18949204": "east-4", "zen4560326": "east-5", "f35af8dc": "east-6", "zen18947577": "east-7", "zen18946766": "east-8", "zen18946798": "east-9", "zen18948056": "east-10"}  # works that got another stand after their archive was packed
+MOVED = {"88d8a0c1": "east-12", "zen18949287": "east-2", "zen18949274": "east-3", "zen18949204": "east-4", "zen4560326": "east-5", "f35af8dc": "east-6", "zen18947577": "east-7", "zen18946766": "east-8", "zen18946798": "east-9", "zen18948056": "east-10", "zen18946607": "west-13", "tro-TS2049": "east-13", "tro-TS3539_A_1": "east-14", "tro-TS1123": "east-15", "tro-TS956": "east-16", "tro-TS1122": "east-17", "tro-TS748": "east-18", "tro-TS5253_A": "east-19", "tro-TS2134": "east-20", "tro-TS1126a": "east-21", "tro-TS1130": "east-22"}  # works that got another stand after their archive was packed
 LIST = Path(__file__).resolve().parents[2] / "design" / "works.json"
 
 

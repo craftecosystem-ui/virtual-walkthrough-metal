@@ -12970,154 +12970,6 @@
    }
   },
   {
-   "id": "zen18949287",
-   "model": "18949287",
-   "title": "Fibula with coiled spring",
-   "titleAsGiven": null,
-   "room": "body",
-   "spot": "east-2",
-   "where": "as placed",
-   "height": 0.0668,
-   "width": 0.063,
-   "depth": 0.0334,
-   "sizeAsStated": "length 6.9 cm, width 6.3 cm",
-   "sizeFrom": "the scan's own numbers read as millimetres; the museum's own page of the same scan states length 6.9 cm, width 6.3 cm, which confirms the unit",
-   "sizeNote": "The scan is 6.7 cm long, 6.3 cm wide.",
-   "sacred": false,
-   "game": true,
-   "weapon": false,
-   "rest": "is held from behind; it does not stand by itself",
-   "hold": "From behind, under the spring: the two coils lie at height 0.049 to 0.061 m, x -0.031 to 0 and 0.003 to 0.031, their back at z -0.015. Keep clear of the pin, which runs free behind the bow from height 0.003 to 0.046, x 0.002 to 0.007, z -0.017 to -0.012.",
-   "below": 0,
-   "enlarged": null,
-   "licence": "CC BY 4.0",
-   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
-   "licenceRead": "the record of the work on Zenodo",
-   "author": "The Hunt Museum",
-   "holder": "The Hunt Museum, Limerick",
-   "number": "HCA 564",
-   "link": "https://zenodo.org/records/18949287",
-   "record": "https://sketchfab.com/3d-models/eafe571e96fe4189b49885f2548dc788",
-   "date": "1st millennium BC, Iron Age",
-   "place": null,
-   "material": "bronze",
-   "unknown": [
-    "place"
-   ],
-   "note": "The bow is seen from above, spring at the top, foot with its loop at the bottom. The pin lies behind, its point down.",
-   "faults": "the colour picture of the scan is only 512 points wide and dark",
-   "mark": 3,
-   "source": null,
-   "onDisk": true,
-   "sourceTriangles": 290000,
-   "files": {
-    "far": {
-     "file": "web/pieces/zen18949287.far.glb",
-     "triangles": 1500,
-     "bytes": 108840
-    },
-    "near": {
-     "file": "web/pieces/zen18949287.glb",
-     "triangles": 120000,
-     "bytes": 1339520
-    },
-    "full": {
-     "file": "web/pieces/zen18949287.full.glb",
-     "triangles": 290000,
-     "bytes": 2447924
-    }
-   },
-   "made": {
-    "turn": [
-     [
-      "x",
-      90
-     ]
-    ],
-    "scale": 1,
-    "estimated": null,
-    "normals": null,
-    "notes": [
-     "lighter",
-     "size",
-     "turned"
-    ]
-   }
-  },
-  {
-   "id": "zen18949274",
-   "model": "18949274",
-   "title": "Fibula with hinge",
-   "titleAsGiven": null,
-   "room": "body",
-   "spot": "east-3",
-   "where": "as placed",
-   "height": 0.0766,
-   "width": 0.0578,
-   "depth": 0.031,
-   "sizeAsStated": "length 7.2 cm, width 5.7 cm",
-   "sizeFrom": "the scan's own numbers read as millimetres; the museum's own page of the same scan states length 7.2 cm, width 5.7 cm, which confirms the unit",
-   "sizeNote": "The scan is 7.7 cm long, 5.8 cm wide: the width agrees, the length is 6 % more than the page says. The scan is kept.",
-   "sacred": false,
-   "game": true,
-   "weapon": false,
-   "rest": "is held from behind; it does not stand by itself",
-   "hold": "The straight foot, from behind and at both sides: height 0.003 to 0.037 m, x -0.005 to 0.004, back at z -0.011. Second point: the bar of the hinge at height 0.067 to 0.073, x -0.017 to -0.006 or 0.006 to 0.012. Keep clear of the thin pin at height 0.043 to 0.066, x -0.002 to 0.001, z -0.009 to -0.007. The number of the museum is painted on the side of the foot.",
-   "below": 0,
-   "enlarged": null,
-   "licence": "CC BY 4.0",
-   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
-   "licenceRead": "the record of the work on Zenodo",
-   "author": "The Hunt Museum",
-   "holder": "The Hunt Museum, Limerick",
-   "number": "HCA 565",
-   "link": "https://zenodo.org/records/18949274",
-   "record": "https://sketchfab.com/3d-models/cac9cfcc7f5b497987a1e54ac1f59ce4",
-   "date": "1st millennium BC",
-   "place": "Germanic, by the page",
-   "material": "bronze",
-   "unknown": [],
-   "note": "The bow is seen from above, hinge with its two knobs at the top, straight foot at the bottom. The pin lies behind.",
-   "faults": "the colour picture of the scan is only 512 points wide",
-   "mark": 3,
-   "source": null,
-   "onDisk": true,
-   "sourceTriangles": 242658,
-   "files": {
-    "far": {
-     "file": "web/pieces/zen18949274.far.glb",
-     "triangles": 1500,
-     "bytes": 110408
-    },
-    "near": {
-     "file": "web/pieces/zen18949274.glb",
-     "triangles": 120000,
-     "bytes": 1301312
-    },
-    "full": {
-     "file": "web/pieces/zen18949274.full.glb",
-     "triangles": 242658,
-     "bytes": 2149648
-    }
-   },
-   "made": {
-    "turn": [
-     [
-      "x",
-      90
-     ]
-    ],
-    "scale": 1,
-    "estimated": null,
-    "normals": null,
-    "notes": [
-     "lighter",
-     "size",
-     "turned"
-    ]
-   }
-  },
-  {
    "id": "zen18949204",
    "model": "18949204",
    "title": "Spectacle brooch",
@@ -13185,6 +13037,1351 @@
    }
   },
   {
+   "id": "8b342c6a",
+   "model": "8b342c6a5b054bf88bfad2f7837588b2",
+   "title": "Hairpin",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "east-1",
+   "where": "as placed",
+   "height": 0.0115,
+   "width": 0.052,
+   "depth": 0.0048,
+   "sizeAsStated": "width 1 cm, length 5,2 cm",
+   "sizeFrom": "scaled: length 5.2 cm",
+   "sizeNote": null,
+   "sacred": false,
+   "game": null,
+   "weapon": false,
+   "rest": "needs a holder: shown upright",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Museum of Tarnów Land",
+   "number": "MT-E/3685",
+   "link": "https://sketchfab.com/3d-models/8b342c6a5b054bf88bfad2f7837588b2",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1286",
+   "date": "ca. 2000",
+   "place": "Hampi, India",
+   "material": "metal",
+   "unknown": [],
+   "note": "wire loops in front",
+   "faults": "grain of the relief picture is stronger than on the real pin",
+   "mark": 3,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 85056,
+   "files": {
+    "far": {
+     "file": "web/pieces/8b342c6a.far.glb",
+     "triangles": 2400,
+     "bytes": 216132
+    },
+    "near": {
+     "file": "web/pieces/8b342c6a.glb",
+     "triangles": 34000,
+     "bytes": 3430252
+    },
+    "full": {
+     "file": "web/pieces/8b342c6a.full.glb",
+     "triangles": 85056,
+     "bytes": 11711816
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "e543b1b4",
+   "model": "e543b1b4f50f446e9aa3049f5ddb7fbb",
+   "title": "Box Mirror with Head of Athena",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "west-2",
+   "where": "as placed",
+   "height": 0.116,
+   "width": 0.1126,
+   "depth": 0.0369,
+   "sizeAsStated": "Diameter: 11.3 cm (4 7/16 in.)",
+   "sizeFrom": "the file's own scale, checked: diameter 11.3 cm",
+   "sizeNote": "Mirror and cover stand 1 cm apart, as in the original file.",
+   "sacred": false,
+   "game": null,
+   "weapon": false,
+   "rest": "needs a holder: shown upright",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Cleveland Museum of Art",
+   "holder": "Cleveland Museum of Art",
+   "number": "1972.66",
+   "link": "https://sketchfab.com/3d-models/e543b1b4f50f446e9aa3049f5ddb7fbb",
+   "record": "https://clevelandart.org/art/1972.66",
+   "date": "330–270 BCE",
+   "place": "Greece, Hellenistic period",
+   "material": "bronze, partially gilt",
+   "unknown": [],
+   "note": "helmeted head in front",
+   "faults": "none seen",
+   "mark": 5,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 161858,
+   "files": {
+    "far": {
+     "file": "web/pieces/e543b1b4.far.glb",
+     "triangles": 5000,
+     "bytes": 325704
+    },
+    "near": {
+     "file": "web/pieces/e543b1b4.glb",
+     "triangles": 89998,
+     "bytes": 3946804
+    },
+    "full": {
+     "file": "web/pieces/e543b1b4.full.glb",
+     "triangles": 161858,
+     "bytes": 12343992
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter"
+    ]
+   }
+  },
+  {
+   "id": "1ce7763a",
+   "model": "1ce7763aebbb48ff8e77be6860af7b5d",
+   "title": "Mirror, with T, L, and V patterns",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "west-9",
+   "where": "as placed",
+   "height": 0.1617,
+   "width": 0.162,
+   "depth": 0.0111,
+   "sizeAsStated": "2 x 16.2 cm",
+   "sizeFrom": "the file's own scale, checked: diameter 16.2 cm",
+   "sizeNote": null,
+   "sacred": false,
+   "game": null,
+   "weapon": false,
+   "rest": "needs a holder: shown upright",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Princeton University Art Museum",
+   "holder": "Princeton University Art Museum",
+   "number": "y1965-49",
+   "link": "https://sketchfab.com/3d-models/1ce7763aebbb48ff8e77be6860af7b5d",
+   "record": null,
+   "date": "early 1st century",
+   "place": "China",
+   "material": "bronze",
+   "unknown": [],
+   "note": "decorated back in front; which way is up is not known",
+   "faults": "the relief of the back is mostly in the picture, not in the shape; a museum number in red on the front",
+   "mark": 4,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 764360,
+   "files": {
+    "far": {
+     "file": "web/pieces/1ce7763a.far.glb",
+     "triangles": 2400,
+     "bytes": 77376
+    },
+    "near": {
+     "file": "web/pieces/1ce7763a.glb",
+     "triangles": 33998,
+     "bytes": 989676
+    },
+    "full": {
+     "file": "web/pieces/1ce7763a.full.glb",
+     "triangles": 764360,
+     "bytes": 6158884
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -86.8
+     ],
+     [
+      "y",
+      -3.2
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "c7281659",
+   "model": "c72816596b43401e97231e630ff1670c",
+   "title": "Bronze Mirror, Han Dynasty",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "west-11",
+   "where": "as placed",
+   "height": 0.1395,
+   "width": 0.1397,
+   "depth": 0.0092,
+   "sizeAsStated": "0.64 cm x 13.97 cm",
+   "sizeFrom": "scaled: diameter 13.97 cm",
+   "sizeNote": null,
+   "sacred": false,
+   "game": null,
+   "weapon": false,
+   "rest": "needs a holder: shown upright",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Bryn Mawr College",
+   "holder": "Bryn Mawr College",
+   "number": "82.47.a-c",
+   "link": "https://sketchfab.com/3d-models/c72816596b43401e97231e630ff1670c",
+   "record": null,
+   "date": "206 BCE - 200 CE",
+   "place": "China",
+   "material": "bronze",
+   "unknown": [],
+   "note": "decorated back in front; which way is up is not known",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 594672,
+   "files": {
+    "far": {
+     "file": "web/pieces/c7281659.far.glb",
+     "triangles": 2398,
+     "bytes": 95280
+    },
+    "near": {
+     "file": "web/pieces/c7281659.glb",
+     "triangles": 33998,
+     "bytes": 1133592
+    },
+    "full": {
+     "file": "web/pieces/c7281659.full.glb",
+     "triangles": 594672,
+     "bytes": 5465780
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -93.2
+     ],
+     [
+      "y",
+      -3.2
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "zen18946607",
+   "model": "18946607",
+   "title": "Torc",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "west-13",
+   "where": "as placed",
+   "height": 0.1406,
+   "width": 0.1578,
+   "depth": 0.0156,
+   "sizeAsStated": "largest diameter 15.5 cm, gap 6.2 cm",
+   "sizeFrom": "the scan's own numbers read as millimetres; the museum's own page of the same scan states largest diameter 15.5 cm, gap 6.2 cm, which confirms the unit",
+   "sizeNote": "The scan is 15.8 cm wide, its gap 6.2 cm.",
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "hangs in its upper bend",
+   "hold": "The upper bend, from inside: a round rod about 14 mm thick, its lower side at height 0.122 to 0.127 m between x -0.020 and 0.020, z -0.008 to 0.008. The two scrolls stay free.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the record of the work on Zenodo",
+   "author": "The Hunt Museum",
+   "holder": "The Hunt Museum, Limerick",
+   "number": "HCA 449",
+   "link": "https://zenodo.org/records/18946607",
+   "record": "https://sketchfab.com/3d-models/7b60eff248a844eb80d0a5ed462aa551",
+   "date": "Iron Age, 5th century BC to 5th century AD",
+   "place": null,
+   "material": "bronze",
+   "unknown": [
+    "place"
+   ],
+   "note": "The ring stands upright, its opening and the two scrolls below.",
+   "faults": null,
+   "mark": 3,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 290000,
+   "files": {
+    "far": {
+     "file": "web/pieces/zen18946607.far.glb",
+     "triangles": 3000,
+     "bytes": 64188
+    },
+    "near": {
+     "file": "web/pieces/zen18946607.glb",
+     "triangles": 99998,
+     "bytes": 1126484
+    },
+    "full": {
+     "file": "web/pieces/zen18946607.full.glb",
+     "triangles": 290000,
+     "bytes": 2441152
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "tro-TS2049",
+   "model": "DO0R0J",
+   "title": "Cruciform brooch",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "east-13",
+   "where": "as placed",
+   "height": 0.1705,
+   "width": 0.0889,
+   "depth": 0.0286,
+   "sizeAsStated": null,
+   "sizeFrom": "measured by the scan, resolution 0.1 mm: 17.1 cm long",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "is held from behind; it does not stand by itself",
+   "hold": "The bow, from behind: height 0.104 to 0.124 m, x -0.011 to 0.013, its hollow back at z 0.001 to 0.007. Or the foot from below, height 0 to 0.050, back at z -0.008.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the record of the data set",
+   "author": "Katrin Tantuico Nilsen; data set: Johan Eilertsen Arntzen and others",
+   "holder": "The Arctic University Museum of Norway",
+   "number": "TS2049",
+   "link": "https://doi.org/10.18710/DO0R0J",
+   "record": null,
+   "date": "Migration Period, about 400 to 600",
+   "place": "from Ramberg, Flakstad, Norway",
+   "material": "bronze",
+   "unknown": [],
+   "note": "The decorated face is seen, head at the top, foot at the bottom.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 289996,
+   "files": {
+    "far": {
+     "file": "web/pieces/tro-TS2049.far.glb",
+     "triangles": 2998,
+     "bytes": 198480
+    },
+    "near": {
+     "file": "web/pieces/tro-TS2049.glb",
+     "triangles": 219996,
+     "bytes": 3977756
+    },
+    "full": {
+     "file": "web/pieces/tro-TS2049.full.glb",
+     "triangles": 289996,
+     "bytes": 8214932
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      66.39
+     ],
+     [
+      "y",
+      3.23
+     ],
+     [
+      "z",
+      -1.16
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "tro-TS3539_A_1",
+   "model": "DO0R0J",
+   "title": "Cruciform brooch",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "east-14",
+   "where": "as placed",
+   "height": 0.1665,
+   "width": 0.0484,
+   "depth": 0.0339,
+   "sizeAsStated": null,
+   "sizeFrom": "measured by the scan, resolution 0.1 mm: 16.7 cm long",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "is held from behind; it does not stand by itself",
+   "hold": "The bow, from behind: height 0.094 to 0.116 m, x -0.013 to 0.009, its hollow back at z 0.001 to 0.007. Or the foot, height 0.010 to 0.040, back at z -0.009.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the record of the data set",
+   "author": "Steffen Tjøtta Bakke; data set: Johan Eilertsen Arntzen and others",
+   "holder": "The Arctic University Museum of Norway",
+   "number": "TS3539a",
+   "link": "https://doi.org/10.18710/DO0R0J",
+   "record": null,
+   "date": "Migration Period, about 400 to 600",
+   "place": "from Offerøy, Vestøy, Lødingen, Norway",
+   "material": "bronze",
+   "unknown": [],
+   "note": "The decorated face is seen, head at the top, foot at the bottom.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 290000,
+   "files": {
+    "far": {
+     "file": "web/pieces/tro-TS3539_A_1.far.glb",
+     "triangles": 3000,
+     "bytes": 171940
+    },
+    "near": {
+     "file": "web/pieces/tro-TS3539_A_1.glb",
+     "triangles": 150000,
+     "bytes": 2488288
+    },
+    "full": {
+     "file": "web/pieces/tro-TS3539_A_1.full.glb",
+     "triangles": 290000,
+     "bytes": 3606524
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      53.3
+     ],
+     [
+      "y",
+      -10.62
+     ],
+     [
+      "z",
+      -173.53
+     ],
+     [
+      "x",
+      180
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "tro-TS1123",
+   "model": "DO0R0J",
+   "title": "Cruciform brooch",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "east-15",
+   "where": "as placed",
+   "height": 0.1532,
+   "width": 0.0706,
+   "depth": 0.0354,
+   "sizeAsStated": null,
+   "sizeFrom": "measured by the scan, resolution 0.1 mm: 15.3 cm long",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "is held from behind; it does not stand by itself",
+   "hold": "The bow, from behind: height 0.086 to 0.110 m, x -0.012 to 0.012, its hollow back at z 0.007 to 0.011. Or the foot, height 0.018 to 0.075, back at z -0.012.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the record of the data set",
+   "author": "Katrin Tantuico Nilsen; data set: Johan Eilertsen Arntzen and others",
+   "holder": "The Arctic University Museum of Norway",
+   "number": "TS1123",
+   "link": "https://doi.org/10.18710/DO0R0J",
+   "record": null,
+   "date": "Migration Period, about 400 to 600",
+   "place": "from Skogøya (Lillesæter), Steigen, Norway",
+   "material": "bronze",
+   "unknown": [],
+   "note": "The decorated face is seen, head at the top, foot at the bottom.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 289992,
+   "files": {
+    "far": {
+     "file": "web/pieces/tro-TS1123.far.glb",
+     "triangles": 2990,
+     "bytes": 182948
+    },
+    "near": {
+     "file": "web/pieces/tro-TS1123.glb",
+     "triangles": 150000,
+     "bytes": 2864840
+    },
+    "full": {
+     "file": "web/pieces/tro-TS1123.full.glb",
+     "triangles": 289992,
+     "bytes": 4021024
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -132.04
+     ],
+     [
+      "y",
+      4.72
+     ],
+     [
+      "z",
+      179.3
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "tro-TS1122",
+   "model": "DO0R0J",
+   "title": "Cruciform brooch",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "east-17",
+   "where": "as placed",
+   "height": 0.1386,
+   "width": 0.0674,
+   "depth": 0.0281,
+   "sizeAsStated": null,
+   "sizeFrom": "measured by the scan, resolution 0.1 mm: 13.9 cm long",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "is held from behind; it does not stand by itself",
+   "hold": "The bow, from behind: height 0.080 to 0.095 m, x -0.011 to 0.012, its hollow back at z 0.001 to 0.006. Or the foot, height 0.010 to 0.070, back at z -0.010.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the record of the data set",
+   "author": "Katrin Tantuico Nilsen; data set: Johan Eilertsen Arntzen and others",
+   "holder": "The Arctic University Museum of Norway",
+   "number": "TS1122",
+   "link": "https://doi.org/10.18710/DO0R0J",
+   "record": null,
+   "date": "Migration Period, about 400 to 600",
+   "place": "from Skogøya, Steigen, Norway",
+   "material": "bronze",
+   "unknown": [],
+   "note": "The decorated face is seen, head at the top, foot at the bottom.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 289992,
+   "files": {
+    "far": {
+     "file": "web/pieces/tro-TS1122.far.glb",
+     "triangles": 2990,
+     "bytes": 184792
+    },
+    "near": {
+     "file": "web/pieces/tro-TS1122.glb",
+     "triangles": 149998,
+     "bytes": 2740192
+    },
+    "full": {
+     "file": "web/pieces/tro-TS1122.full.glb",
+     "triangles": 289992,
+     "bytes": 3890120
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      46.28
+     ],
+     [
+      "y",
+      15.27
+     ],
+     [
+      "z",
+      -173.2
+     ],
+     [
+      "z",
+      180
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "tro-TS956",
+   "model": "DO0R0J",
+   "title": "Cruciform brooch",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "east-16",
+   "where": "as placed",
+   "height": 0.1422,
+   "width": 0.043,
+   "depth": 0.0305,
+   "sizeAsStated": null,
+   "sizeFrom": "measured by the scan, resolution 0.1 mm: 14.2 cm long",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "is held from behind; it does not stand by itself",
+   "hold": "The bow, from behind: height 0.085 to 0.103 m, x -0.012 to 0.010, its hollow back at z 0.002 to 0.006. Or the foot, height 0.045 to 0.075, back at z -0.011.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the record of the data set",
+   "author": "Steffen Tjøtta Bakke; data set: Johan Eilertsen Arntzen and others",
+   "holder": "The Arctic University Museum of Norway",
+   "number": "TS956",
+   "link": "https://doi.org/10.18710/DO0R0J",
+   "record": null,
+   "date": "Migration Period, about 400 to 600",
+   "place": "from Lekangen, Senja, Norway",
+   "material": "bronze",
+   "unknown": [],
+   "note": "The decorated face is seen, head at the top, foot at the bottom.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 289998,
+   "files": {
+    "far": {
+     "file": "web/pieces/tro-TS956.far.glb",
+     "triangles": 2998,
+     "bytes": 180216
+    },
+    "near": {
+     "file": "web/pieces/tro-TS956.glb",
+     "triangles": 150000,
+     "bytes": 2382536
+    },
+    "full": {
+     "file": "web/pieces/tro-TS956.full.glb",
+     "triangles": 289998,
+     "bytes": 3529428
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      58.82
+     ],
+     [
+      "y",
+      2.66
+     ],
+     [
+      "z",
+      -178.68
+     ],
+     [
+      "z",
+      180
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "tro-TS5253_A",
+   "model": "DO0R0J",
+   "title": "Cruciform brooch",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "east-19",
+   "where": "as placed",
+   "height": 0.1278,
+   "width": 0.0598,
+   "depth": 0.0263,
+   "sizeAsStated": null,
+   "sizeFrom": "measured by the scan, resolution 0.1 mm: 12.8 cm long",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "is held from behind; it does not stand by itself",
+   "hold": "The bow, from behind: height 0.070 to 0.086 m, x -0.009 to 0.009, its hollow back at z 0.006. Or the foot, height 0.045 to 0.062, back at z -0.012.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the record of the data set",
+   "author": "Steffen Tjøtta Bakke; data set: Johan Eilertsen Arntzen and others",
+   "holder": "The Arctic University Museum of Norway",
+   "number": "TS5253a",
+   "link": "https://doi.org/10.18710/DO0R0J",
+   "record": null,
+   "date": "Migration Period, about 400 to 600",
+   "place": "from Vågeshamn, Lødingen, Norway",
+   "material": "bronze",
+   "unknown": [],
+   "note": "The decorated face is seen, head at the top, foot at the bottom.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 290000,
+   "files": {
+    "far": {
+     "file": "web/pieces/tro-TS5253_A.far.glb",
+     "triangles": 3000,
+     "bytes": 172400
+    },
+    "near": {
+     "file": "web/pieces/tro-TS5253_A.glb",
+     "triangles": 150000,
+     "bytes": 2334488
+    },
+    "full": {
+     "file": "web/pieces/tro-TS5253_A.full.glb",
+     "triangles": 290000,
+     "bytes": 3442108
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      59.23
+     ],
+     [
+      "y",
+      -2.85
+     ],
+     [
+      "z",
+      -173.44
+     ],
+     [
+      "z",
+      180
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "tro-TS748",
+   "model": "DO0R0J",
+   "title": "Relief brooch",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "east-18",
+   "where": "as placed",
+   "height": 0.1317,
+   "width": 0.0679,
+   "depth": 0.0273,
+   "sizeAsStated": null,
+   "sizeFrom": "measured by the scan, resolution 0.1 mm: 13.2 cm long",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "is held from behind; it does not stand by itself",
+   "hold": "The bow with its round disc, from behind: height 0.074 to 0.090 m, x -0.014 to 0.014, its hollow back at z 0.007. Or the head plate at both sides, height 0.105 to 0.125, x beyond 0.025, back at z -0.007.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the record of the data set",
+   "author": "Steffen Tjøtta Bakke; data set: Johan Eilertsen Arntzen and others",
+   "holder": "The Arctic University Museum of Norway",
+   "number": "TS478",
+   "link": "https://doi.org/10.18710/DO0R0J",
+   "record": null,
+   "date": "Migration Period, about 400 to 600",
+   "place": "from Berg, Steigen, Norway",
+   "material": "bronze",
+   "unknown": [],
+   "note": "The decorated face is seen, head at the top, foot at the bottom.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 290000,
+   "files": {
+    "far": {
+     "file": "web/pieces/tro-TS748.far.glb",
+     "triangles": 4800,
+     "bytes": 213416
+    },
+    "near": {
+     "file": "web/pieces/tro-TS748.glb",
+     "triangles": 149998,
+     "bytes": 2578196
+    },
+    "full": {
+     "file": "web/pieces/tro-TS748.full.glb",
+     "triangles": 290000,
+     "bytes": 3740116
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      57.73
+     ],
+     [
+      "y",
+      -3.68
+     ],
+     [
+      "z",
+      -175.71
+     ],
+     [
+      "z",
+      180
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "tro-TS2134",
+   "model": "DO0R0J",
+   "title": "Equal-armed brooch",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "east-20",
+   "where": "as placed",
+   "height": 0.0738,
+   "width": 0.0263,
+   "depth": 0.0239,
+   "sizeAsStated": null,
+   "sizeFrom": "measured by the scan, resolution 0.1 mm: 7.4 cm long",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "is held from behind; it does not stand by itself",
+   "hold": "The bow, from behind: height 0.032 to 0.050 m, x -0.008 to 0.006, its hollow back at z 0.002 to 0.005.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the record of the data set",
+   "author": "Katrin Tantuico Nilsen; data set: Johan Eilertsen Arntzen and others",
+   "holder": "The Arctic University Museum of Norway",
+   "number": "TS2134",
+   "link": "https://doi.org/10.18710/DO0R0J",
+   "record": null,
+   "date": "Migration Period, about 400 to 600",
+   "place": "from Ramberg, Bø, Norway",
+   "material": "bronze",
+   "unknown": [],
+   "note": "The outer side with the bow is seen.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 290000,
+   "files": {
+    "far": {
+     "file": "web/pieces/tro-TS2134.far.glb",
+     "triangles": 1500,
+     "bytes": 128052
+    },
+    "near": {
+     "file": "web/pieces/tro-TS2134.glb",
+     "triangles": 120000,
+     "bytes": 2081736
+    },
+    "full": {
+     "file": "web/pieces/tro-TS2134.full.glb",
+     "triangles": 290000,
+     "bytes": 3394364
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      64.75
+     ],
+     [
+      "y",
+      25.15
+     ],
+     [
+      "z",
+      -179.19
+     ],
+     [
+      "y",
+      45
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "tro-TS1126a",
+   "model": "DO0R0J",
+   "title": "Bird-shaped pin",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "east-21",
+   "where": "as placed",
+   "height": 0.048,
+   "width": 0.012,
+   "depth": 0.0036,
+   "sizeAsStated": null,
+   "sizeFrom": "measured by the scan, resolution 0.1 mm: 4.8 cm long",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "is held from behind; it does not stand by itself",
+   "hold": "The pin below the bird, about 2.7 mm thick, anywhere from height 0.003 to 0.036 m, x -0.0027 to 0.0004.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the record of the data set",
+   "author": "Katrin Tantuico Nilsen; data set: Johan Eilertsen Arntzen and others",
+   "holder": "The Arctic University Museum of Norway",
+   "number": "TS1126a",
+   "link": "https://doi.org/10.18710/DO0R0J",
+   "record": null,
+   "date": "Migration Period, about 400 to 600",
+   "place": "from Skogøya, Steigen, Norway",
+   "material": "bronze",
+   "unknown": [],
+   "note": "The bird is at the top and seen from the side, the pin points down.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 135440,
+   "files": {
+    "far": {
+     "file": "web/pieces/tro-TS1126a.far.glb",
+     "triangles": 4796,
+     "bytes": 111352
+    },
+    "near": {
+     "file": "web/pieces/tro-TS1126a.glb",
+     "triangles": 60000,
+     "bytes": 1295448
+    },
+    "full": {
+     "file": "web/pieces/tro-TS1126a.full.glb",
+     "triangles": 135440,
+     "bytes": 2288688
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      47.68
+     ],
+     [
+      "y",
+      -6.38
+     ],
+     [
+      "z",
+      -177.07
+     ],
+     [
+      "z",
+      180
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "tro-TS1130",
+   "model": "DO0R0J",
+   "title": "Ring brooch",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "east-22",
+   "where": "as placed",
+   "height": 0.0353,
+   "width": 0.0338,
+   "depth": 0.0135,
+   "sizeAsStated": null,
+   "sizeFrom": "measured by the scan, resolution 0.1 mm: 3.5 cm long",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "is held from behind; it does not stand by itself",
+   "hold": "The ring itself, from behind: at the top, height 0.030 to 0.034 m, back at z -0.0045; or at the left or right, height 0.012 to 0.022, x beyond 0.009 on either side, back at z -0.004. The pin stands free in front and is not to be touched.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the record of the data set",
+   "author": "Steffen Tjøtta Bakke; data set: Johan Eilertsen Arntzen and others",
+   "holder": "The Arctic University Museum of Norway",
+   "number": "TS1130",
+   "link": "https://doi.org/10.18710/DO0R0J",
+   "record": null,
+   "date": "Migration Period, about 400 to 600",
+   "place": "from Lillesæter, Steigen, Norway",
+   "material": "bronze",
+   "unknown": [],
+   "note": "The ring is seen flat, its pin comes towards the visitor.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 290000,
+   "files": {
+    "far": {
+     "file": "web/pieces/tro-TS1130.far.glb",
+     "triangles": 4800,
+     "bytes": 61516
+    },
+    "near": {
+     "file": "web/pieces/tro-TS1130.glb",
+     "triangles": 119998,
+     "bytes": 788960
+    },
+    "full": {
+     "file": "web/pieces/tro-TS1130.full.glb",
+     "triangles": 290000,
+     "bytes": 1824192
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      49.84
+     ],
+     [
+      "y",
+      3.16
+     ],
+     [
+      "z",
+      160.36
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "zen18949287",
+   "model": "18949287",
+   "title": "Fibula with coiled spring",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "east-2",
+   "where": "as placed",
+   "height": 0.0668,
+   "width": 0.063,
+   "depth": 0.0334,
+   "sizeAsStated": "length 6.9 cm, width 6.3 cm",
+   "sizeFrom": "the scan's own numbers read as millimetres; the museum's own page of the same scan states length 6.9 cm, width 6.3 cm, which confirms the unit",
+   "sizeNote": "The scan is 6.7 cm long, 6.3 cm wide.",
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "is held from behind; it does not stand by itself",
+   "hold": "From behind, under the spring: the two coils lie at height 0.049 to 0.061 m, x -0.031 to 0 and 0.003 to 0.031, their back at z -0.015. Keep clear of the pin, which runs free behind the bow from height 0.003 to 0.046, x 0.002 to 0.007, z -0.017 to -0.012.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the record of the work on Zenodo",
+   "author": "The Hunt Museum",
+   "holder": "The Hunt Museum, Limerick",
+   "number": "HCA 564",
+   "link": "https://zenodo.org/records/18949287",
+   "record": "https://sketchfab.com/3d-models/eafe571e96fe4189b49885f2548dc788",
+   "date": "1st millennium BC, Iron Age",
+   "place": null,
+   "material": "bronze",
+   "unknown": [
+    "place"
+   ],
+   "note": "The bow is seen from above, spring at the top, foot with its loop at the bottom. The pin lies behind, its point down.",
+   "faults": "the colour picture of the scan is only 512 points wide and dark",
+   "mark": 3,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 290000,
+   "files": {
+    "far": {
+     "file": "web/pieces/zen18949287.far.glb",
+     "triangles": 1500,
+     "bytes": 108844
+    },
+    "near": {
+     "file": "web/pieces/zen18949287.glb",
+     "triangles": 120000,
+     "bytes": 1339524
+    },
+    "full": {
+     "file": "web/pieces/zen18949287.full.glb",
+     "triangles": 290000,
+     "bytes": 2447928
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      90
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "zen18949274",
+   "model": "18949274",
+   "title": "Fibula with hinge",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "east-3",
+   "where": "as placed",
+   "height": 0.0766,
+   "width": 0.0578,
+   "depth": 0.031,
+   "sizeAsStated": "length 7.2 cm, width 5.7 cm",
+   "sizeFrom": "the scan's own numbers read as millimetres; the museum's own page of the same scan states length 7.2 cm, width 5.7 cm, which confirms the unit",
+   "sizeNote": "The scan is 7.7 cm long, 5.8 cm wide: the width agrees, the length is 6 % more than the page says. The scan is kept.",
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "is held from behind; it does not stand by itself",
+   "hold": "The straight foot, from behind and at both sides: height 0.003 to 0.037 m, x -0.005 to 0.004, back at z -0.011. Second point: the bar of the hinge at height 0.067 to 0.073, x -0.017 to -0.006 or 0.006 to 0.012. Keep clear of the thin pin at height 0.043 to 0.066, x -0.002 to 0.001, z -0.009 to -0.007. The number of the museum is painted on the side of the foot.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the record of the work on Zenodo",
+   "author": "The Hunt Museum",
+   "holder": "The Hunt Museum, Limerick",
+   "number": "HCA 565",
+   "link": "https://zenodo.org/records/18949274",
+   "record": "https://sketchfab.com/3d-models/cac9cfcc7f5b497987a1e54ac1f59ce4",
+   "date": "1st millennium BC",
+   "place": "Germanic, by the page",
+   "material": "bronze",
+   "unknown": [],
+   "note": "The bow is seen from above, hinge with its two knobs at the top, straight foot at the bottom. The pin lies behind.",
+   "faults": "the colour picture of the scan is only 512 points wide",
+   "mark": 3,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 242658,
+   "files": {
+    "far": {
+     "file": "web/pieces/zen18949274.far.glb",
+     "triangles": 1500,
+     "bytes": 110412
+    },
+    "near": {
+     "file": "web/pieces/zen18949274.glb",
+     "triangles": 120000,
+     "bytes": 1301316
+    },
+    "full": {
+     "file": "web/pieces/zen18949274.full.glb",
+     "triangles": 242658,
+     "bytes": 2149652
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      90
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "surface"
+    ]
+   }
+  },
+  {
    "id": "zen18947577",
    "model": "18947577",
    "title": "Knobbed armlet",
@@ -13229,17 +14426,17 @@
     "far": {
      "file": "web/pieces/zen18947577.far.glb",
      "triangles": 1922,
-     "bytes": 135820
+     "bytes": 135824
     },
     "near": {
      "file": "web/pieces/zen18947577.glb",
      "triangles": 120000,
-     "bytes": 1569324
+     "bytes": 1569328
     },
     "full": {
      "file": "web/pieces/zen18947577.full.glb",
      "triangles": 290000,
-     "bytes": 2720192
+     "bytes": 2720196
     }
    },
    "made": {
@@ -13255,7 +14452,8 @@
     "notes": [
      "lighter",
      "size",
-     "turned"
+     "turned",
+     "surface"
     ]
    }
   },
@@ -13304,8 +14502,8 @@
    "files": {
     "far": {
      "file": "web/pieces/zen18946766.far.glb",
-     "triangles": 2966,
-     "bytes": 203924
+     "triangles": 4788,
+     "bytes": 228192
     },
     "near": {
      "file": "web/pieces/zen18946766.glb",
@@ -13612,292 +14810,6 @@
     "notes": [
      "lighter",
      "size"
-    ]
-   }
-  },
-  {
-   "id": "8b342c6a",
-   "model": "8b342c6a5b054bf88bfad2f7837588b2",
-   "title": "Hairpin",
-   "titleAsGiven": null,
-   "room": "body",
-   "spot": "east-1",
-   "where": "as placed",
-   "height": 0.0115,
-   "width": 0.052,
-   "depth": 0.0048,
-   "sizeAsStated": "width 1 cm, length 5,2 cm",
-   "sizeFrom": "scaled: length 5.2 cm",
-   "sizeNote": null,
-   "sacred": false,
-   "game": null,
-   "weapon": false,
-   "rest": "needs a holder: shown upright",
-   "hold": null,
-   "below": 0,
-   "enlarged": null,
-   "licence": "CC0 1.0",
-   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "the model's own record",
-   "author": "Virtual Museums of Małopolska",
-   "holder": "Museum of Tarnów Land",
-   "number": "MT-E/3685",
-   "link": "https://sketchfab.com/3d-models/8b342c6a5b054bf88bfad2f7837588b2",
-   "record": "https://muzea.malopolska.pl/en/objects-list/1286",
-   "date": "ca. 2000",
-   "place": "Hampi, India",
-   "material": "metal",
-   "unknown": [],
-   "note": "wire loops in front",
-   "faults": "grain of the relief picture is stronger than on the real pin",
-   "mark": 3,
-   "source": null,
-   "onDisk": true,
-   "sourceTriangles": 85056,
-   "files": {
-    "far": {
-     "file": "web/pieces/8b342c6a.far.glb",
-     "triangles": 2400,
-     "bytes": 216132
-    },
-    "near": {
-     "file": "web/pieces/8b342c6a.glb",
-     "triangles": 34000,
-     "bytes": 3430252
-    },
-    "full": {
-     "file": "web/pieces/8b342c6a.full.glb",
-     "triangles": 85056,
-     "bytes": 11711816
-    }
-   },
-   "made": {
-    "turn": [],
-    "scale": 1,
-    "estimated": null,
-    "normals": null,
-    "notes": [
-     "lighter",
-     "size"
-    ]
-   }
-  },
-  {
-   "id": "e543b1b4",
-   "model": "e543b1b4f50f446e9aa3049f5ddb7fbb",
-   "title": "Box Mirror with Head of Athena",
-   "titleAsGiven": null,
-   "room": "body",
-   "spot": "west-2",
-   "where": "as placed",
-   "height": 0.116,
-   "width": 0.1126,
-   "depth": 0.0369,
-   "sizeAsStated": "Diameter: 11.3 cm (4 7/16 in.)",
-   "sizeFrom": "the file's own scale, checked: diameter 11.3 cm",
-   "sizeNote": "Mirror and cover stand 1 cm apart, as in the original file.",
-   "sacred": false,
-   "game": null,
-   "weapon": false,
-   "rest": "needs a holder: shown upright",
-   "hold": null,
-   "below": 0,
-   "enlarged": null,
-   "licence": "CC0 1.0",
-   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "the model's own record",
-   "author": "Cleveland Museum of Art",
-   "holder": "Cleveland Museum of Art",
-   "number": "1972.66",
-   "link": "https://sketchfab.com/3d-models/e543b1b4f50f446e9aa3049f5ddb7fbb",
-   "record": "https://clevelandart.org/art/1972.66",
-   "date": "330–270 BCE",
-   "place": "Greece, Hellenistic period",
-   "material": "bronze, partially gilt",
-   "unknown": [],
-   "note": "helmeted head in front",
-   "faults": "none seen",
-   "mark": 5,
-   "source": null,
-   "onDisk": true,
-   "sourceTriangles": 161858,
-   "files": {
-    "far": {
-     "file": "web/pieces/e543b1b4.far.glb",
-     "triangles": 5000,
-     "bytes": 325704
-    },
-    "near": {
-     "file": "web/pieces/e543b1b4.glb",
-     "triangles": 89998,
-     "bytes": 3946804
-    },
-    "full": {
-     "file": "web/pieces/e543b1b4.full.glb",
-     "triangles": 161858,
-     "bytes": 12343992
-    }
-   },
-   "made": {
-    "turn": [],
-    "scale": 1,
-    "estimated": null,
-    "normals": null,
-    "notes": [
-     "lighter"
-    ]
-   }
-  },
-  {
-   "id": "1ce7763a",
-   "model": "1ce7763aebbb48ff8e77be6860af7b5d",
-   "title": "Mirror, with T, L, and V patterns",
-   "titleAsGiven": null,
-   "room": "body",
-   "spot": "west-9",
-   "where": "as placed",
-   "height": 0.1617,
-   "width": 0.162,
-   "depth": 0.0111,
-   "sizeAsStated": "2 x 16.2 cm",
-   "sizeFrom": "the file's own scale, checked: diameter 16.2 cm",
-   "sizeNote": null,
-   "sacred": false,
-   "game": null,
-   "weapon": false,
-   "rest": "needs a holder: shown upright",
-   "hold": null,
-   "below": 0,
-   "enlarged": null,
-   "licence": "CC BY 4.0",
-   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
-   "licenceRead": "the model's own record",
-   "author": "Princeton University Art Museum",
-   "holder": "Princeton University Art Museum",
-   "number": "y1965-49",
-   "link": "https://sketchfab.com/3d-models/1ce7763aebbb48ff8e77be6860af7b5d",
-   "record": null,
-   "date": "early 1st century",
-   "place": "China",
-   "material": "bronze",
-   "unknown": [],
-   "note": "decorated back in front; which way is up is not known",
-   "faults": "the relief of the back is mostly in the picture, not in the shape; a museum number in red on the front",
-   "mark": 4,
-   "source": null,
-   "onDisk": true,
-   "sourceTriangles": 764360,
-   "files": {
-    "far": {
-     "file": "web/pieces/1ce7763a.far.glb",
-     "triangles": 2400,
-     "bytes": 77376
-    },
-    "near": {
-     "file": "web/pieces/1ce7763a.glb",
-     "triangles": 33998,
-     "bytes": 989676
-    },
-    "full": {
-     "file": "web/pieces/1ce7763a.full.glb",
-     "triangles": 764360,
-     "bytes": 6158884
-    }
-   },
-   "made": {
-    "turn": [
-     [
-      "x",
-      -86.8
-     ],
-     [
-      "y",
-      -3.2
-     ]
-    ],
-    "scale": 1,
-    "estimated": null,
-    "normals": null,
-    "notes": [
-     "lighter",
-     "turned"
-    ]
-   }
-  },
-  {
-   "id": "c7281659",
-   "model": "c72816596b43401e97231e630ff1670c",
-   "title": "Bronze Mirror, Han Dynasty",
-   "titleAsGiven": null,
-   "room": "body",
-   "spot": "west-11",
-   "where": "as placed",
-   "height": 0.1395,
-   "width": 0.1397,
-   "depth": 0.0092,
-   "sizeAsStated": "0.64 cm x 13.97 cm",
-   "sizeFrom": "scaled: diameter 13.97 cm",
-   "sizeNote": null,
-   "sacred": false,
-   "game": null,
-   "weapon": false,
-   "rest": "needs a holder: shown upright",
-   "hold": null,
-   "below": 0,
-   "enlarged": null,
-   "licence": "CC BY 4.0",
-   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
-   "licenceRead": "the model's own record",
-   "author": "Bryn Mawr College",
-   "holder": "Bryn Mawr College",
-   "number": "82.47.a-c",
-   "link": "https://sketchfab.com/3d-models/c72816596b43401e97231e630ff1670c",
-   "record": null,
-   "date": "206 BCE - 200 CE",
-   "place": "China",
-   "material": "bronze",
-   "unknown": [],
-   "note": "decorated back in front; which way is up is not known",
-   "faults": null,
-   "mark": null,
-   "source": null,
-   "onDisk": true,
-   "sourceTriangles": 594672,
-   "files": {
-    "far": {
-     "file": "web/pieces/c7281659.far.glb",
-     "triangles": 2398,
-     "bytes": 95280
-    },
-    "near": {
-     "file": "web/pieces/c7281659.glb",
-     "triangles": 33998,
-     "bytes": 1133592
-    },
-    "full": {
-     "file": "web/pieces/c7281659.full.glb",
-     "triangles": 594672,
-     "bytes": 5465780
-    }
-   },
-   "made": {
-    "turn": [
-     [
-      "x",
-      -93.2
-     ],
-     [
-      "y",
-      -3.2
-     ]
-    ],
-    "scale": 1,
-    "estimated": null,
-    "normals": null,
-    "notes": [
-     "lighter",
-     "size",
-     "turned"
     ]
    }
   }

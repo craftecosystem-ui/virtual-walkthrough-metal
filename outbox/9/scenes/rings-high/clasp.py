@@ -81,7 +81,7 @@ class Clasp:
         i = int(np.argmin(np.abs(((tip - q) * np.stack([np.sin(g), np.cos(g)], 1)).sum(1))))
         s.t0, s.h0, a0 = q[i, 0], q[i, 1], g[i]
         s.pin = lambda t: s.h0 + (s.HIGH - s.h0) * (np.asarray(t, float) - s.t0) / (s.L - s.t0)
-        a = np.linspace(a0, TAU * (s.TURNS + 1), 38 * s.TURNS + 20)
+        a = np.linspace(a0, TAU * (s.TURNS + 1), 32 * s.TURNS + 18)
         v = (a - a0) / (a[-1] - a0)
         s.lie = .44 - .88 * v
         coil = np.stack([s.R0 * np.sin(a), hc + s.R0 * np.cos(a), s.lie], 1)
@@ -131,7 +131,7 @@ def clasp(R, F, tin="b-tin", worn="b-worn", dark="b-cradle"):
     # the bow
     keep = [np.linspace(0, .7 * K, 6)]
     for a, b, q in TWISTS:
-        keep += [np.linspace(a, b, q * 7 + 1)]
+        keep += [np.linspace(a, b, q * 6 + 1)]
     keep += [np.linspace(2.05, 7.24, 34) * K, np.linspace(8.36, 11.42, 30) * K]
     s = np.unique(np.round(np.concatenate([F.s_of(k) for k in keep]), 4))
     q = F.bow(s)
@@ -232,7 +232,7 @@ def clasp(R, F, tin="b-tin", worn="b-worn", dark="b-cradle"):
 
 # ------------------------------------------------------------ the one who is not there
 
-def hoop(R, skin, c, axis, rad, r, kind="plain", front=None, n=40, k=8, squash=1.0, share=1.0):
+def hoop(R, skin, c, axis, rad, r, kind="plain", front=None, n=36, k=8, squash=1.0, share=1.0):
     """A ring worn: plain wire, twisted of strands, set with grains, or a band."""
     ax = unit(np.asarray(axis, float))
     f = unit(np.asarray(front, float) - ax * (np.asarray(front, float) @ ax))
@@ -253,7 +253,7 @@ def hoop(R, skin, c, axis, rad, r, kind="plain", front=None, n=40, k=8, squash=1
         R.tube(skin, way(g), r * .55, 6, dens=1.0)
         m = max(12, round(TAU * rad / (r * 1.9)))
         for q in way(np.arange(m) * TAU / m if share == 1 else np.linspace(-share, share, round(m * share)) * math.pi):
-            ball(R, skin, q, r, ax, 7, 5)
+            ball(R, skin, q, r, ax, 6, 4)
     elif kind == "band":  # r is half its height
         q = np.array([(0, -1), (.0045, -.97), (.0065, -.82), (.0030, -.76), (.0030, -.40), (.0050, -.33), (.0050, -.25), (.0030, -.18), (.0030, .18), (.0050, .25), (.0050, .33), (.0030, .40), (.0030, .76), (.0065, .82), (.0045, .97), (0, 1)]) * [1, r]
         P = np.stack([way(g, d) + ax * h for d, h in q])
