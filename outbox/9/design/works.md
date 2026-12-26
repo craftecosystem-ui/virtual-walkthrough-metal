@@ -65,6 +65,9 @@ State of 24 December 2026, 10:12 UTC. The lists of the brass and the gold bell a
 | 10 | Gold weight: two crossed crocodiles | Ghana, Ashanti | Pitt Rivers Museum, Oxford, 1987.33.99 | CC BY 4.0 | Louisa Minkin, Thomas Allison | [model](https://doi.org/10.25441/arts.25020983.v1) | 4.5 × 4.6 × 2.2 | date |
 | 11 | Gold weight: a knife with an animal's head | Ghana | Pitt Rivers Museum, Oxford, 1987.33.5 | CC BY 4.0 | Louisa Minkin, Thomas Allison | [model](https://doi.org/10.25441/arts.25020977.v1) | 2.0 × 10.0 × 1.8 | date |
 | 12 | Gold weight: two peanuts in the shell | Ghana | Pitt Rivers Museum, Oxford, 1987.33.35 | CC BY 4.0 | Louisa Minkin, Thomas Allison | [model](https://doi.org/10.25441/arts.25021100.v1) | 1.7 × 4.2 × 2.1 | date |
+| 13 | Bronze horse | Burkina Faso, Bobo peoples | Museum of Archaeology, Paleontology, and Science (MAPS) | CC BY 4.0 | Global Digital Heritage and GDH-Afrika | [model](https://sketchfab.com/3d-models/1eb5391a2e024243847caf107b39e5a8) | 27.5 × 31.9 × 18.1 | number, maker, date, size on the page |
+| 14 | Tunjo, votive figure | 7th to 17th century; Colombia, Muisca culture | The Hunt Museum, Limerick, HCM 310 | CC BY 4.0 | The Hunt Museum | [model](https://sketchfab.com/3d-models/29da1ea9761d4eaea1a181abe225727d) | 5.9 × 2.2 × 0.6 | – |
+| 15 | Tunjo, votive figure | 7th to 17th century; Colombia, Muisca culture | The Hunt Museum, Limerick, HCM 309 | CC BY 4.0 | The Hunt Museum | [model](https://sketchfab.com/3d-models/ea455bf6fc7e49e696dfa01da65d8303) | 4.5 × 1.2 × 0.4 | – |
 
 ## Bell of iron
 
@@ -107,9 +110,9 @@ State of 24 December 2026, 10:12 UTC. The lists of the brass and the gold bell a
 | 4 | Vase | c. late 600s–early 700s; Central Asia (Sogdiana) or Tibet | Cleveland Museum of Art, 1988.67 | CC0 1.0 | Cleveland Museum of Art | [model](https://sketchfab.com/3d-models/3244236d1e1e4f20a296dc21f548b67e), [record](https://clevelandart.org/art/1988.67) | 22.8 × 9.8 × 9.8 | – |
 | 5 | Woman and Water Buffalo Rhyton | 500–700; Sasanian, Iran, 600s or Turk Shahi dynasty, Kabul, Afghanistan, 500s | Cleveland Museum of Art, 1964.96 | CC0 1.0 | Cleveland Museum of Art | [model](https://sketchfab.com/3d-models/f3553efbaea545eaba7dcb37d692022e), [record](https://clevelandart.org/art/1964.96) | 21.6 × 12.6 × 17.6 | – |
 | 6 | Dish with King Hormizd II or Hormizd III Hunting Lions | 400–600 CE; Iran, Sasanian Empire (224–651 CE) | Cleveland Museum of Art, 1962.150 | CC0 1.0 | Cleveland Museum of Art | [model](https://sketchfab.com/3d-models/57ba611b823b4f9691262876d3ebb9a3), [record](https://clevelandart.org/art/1962.150) | 4.6 × 20.6 × 20.7 | – |
-| 7 | Punch-marked silver coin, Mauryan | 322 to 185 BCE; India | not told | CC BY 4.0 | Frank McMains | [model](https://sketchfab.com/3d-models/928b298099a2411a89d4a5946c197b34) | 1.2 × 1.3 × 0.3 | holder, inventory number |
-| 8 | Silver rupee in the name of Shah Alam II, Chhatarpur | 1767 to 1771, year 11; Chhatarpur | not told | CC BY 4.0 | Frank McMains | [model](https://sketchfab.com/3d-models/19d374beda1f4e88a34f8e829f3c6e45) | 1.9 × 2.0 × 0.4 | holder, inventory number |
-| 9 | Raft Cup | 1300s–1400s; China, Yuan (1271-1368) or early Ming dynasty (1368-1644) | Cleveland Museum of Art, 1977.7 | CC0 1.0 | Cleveland Museum of Art | [model](https://sketchfab.com/3d-models/a254ffe2ee5f4512a034e666b5eee4bd), [record](https://clevelandart.org/art/1977.7) | 16.2 × 19.1 × 9.9 | – |
+| 7 | Covered Tureen on Stand (Pot-à-oille) | 1735–38; France, Paris | Cleveland Museum of Art, 1977.182 | CC0 1.0 | Cleveland Museum of Art | [model](https://sketchfab.com/3d-models/a8255220644f492a992d80986b1da8d2), [record](https://www.clevelandart.org/art/1977.182) | 37.6 × 45.4 × 38.0 | – |
+| 8 | Beaker | c. late 600s–early 700s; Central Asia (Sogdiana) or Tibet | Cleveland Museum of Art, 1988.67.2 | CC0 1.0 | Cleveland Museum of Art | [model](https://sketchfab.com/3d-models/e116b0be4ad74b729a3574773ba0ae5f), [record](https://clevelandart.org/art/1988.67.2) | 10.2 × 13.8 × 10.7 | – |
+| 11 | (waiting, not shown yet) Raft Cup | 1300s–1400s; China, Yuan (1271-1368) or early Ming dynasty (1368-1644) | Cleveland Museum of Art, 1977.7 | CC0 1.0 | Cleveland Museum of Art | [model](https://sketchfab.com/3d-models/a254ffe2ee5f4512a034e666b5eee4bd), [record](https://clevelandart.org/art/1977.7) | 16.2 × 19.1 × 9.9 | – |
 
 ## Bell of gold
 
@@ -176,7 +179,7 @@ State of 24 December 2026, 10:12 UTC. The lists of the brass and the gold bell a
 | 2 | Shiva as Lord of Music | c. 1000; South India, Tamil Nadu, Chola period (900-13th century) | Cleveland Museum of Art, 1971.117 | CC0 1.0 | Cleveland Museum of Art | [model](https://sketchfab.com/3d-models/ec12fc2ce4a04405895ced9e33861cc2), [record](https://clevelandart.org/art/1971.117) | 76.1 × 43.0 × 26.0 | – |
 | 3 | – (free) | – | – | – | – | – | – | – |
 | 4 | Standing Buddha | c. 900; India, Kashmir | Cleveland Museum of Art, 1966.30 | CC0 1.0 | Cleveland Museum of Art | [model](https://sketchfab.com/3d-models/dbdf5dff485f47e48ea89aa558e1f79b), [record](https://clevelandart.org/art/1966.30) | 97.3 × 40.2 × 17.4 | – |
-| 5 | – (kept for a lion that is being prepared; the tiffin carrier of this place hangs in the House, 44) | – | – | – | – | – | – | – |
+| 5 | Ink dish in the shape of a lion with a cub | 18th century; China | National Museum in Kraków, MNK VI-7857/a-b | CC0 1.0 | Virtual Museums of Małopolska | [model](https://sketchfab.com/3d-models/d84f02395b9b412a836afb20eaadcfd1), [record](https://muzea.malopolska.pl/en/objects-list/2489) | 22.9 × 18.4 × 9.4 | – |
 | 6 | Bowl | not told | not told | CC0 1.0 | Världskulturmuseerna | [model](https://sketchfab.com/3d-models/7aae42d34c45432391eeae1a6b4069cb) | 8.0 × 12.3 × 12.4 | date, place of making, holder, inventory number |
 | 7 | Goddess Uma | 1000s; Nepal | Cleveland Museum of Art, 1982.49 | CC0 1.0 | Cleveland Museum of Art | [model](https://sketchfab.com/3d-models/596a42bd255340d5b61250c0cb873155), [record](https://clevelandart.org/art/1982.49) | 37.5 × 27.2 × 20.9 | – |
 | 8 | Square lidded ritual wine container (fangyi) | ca. 1050–975 BCE; Luoyang, Henan province, China | National Museum of Asian Art, Smithsonian, F1930.54a-b | CC0 1.0 | The Smithsonian Institution | [model](https://sketchfab.com/3d-models/804468123a8849108b83944ee1008aa5) | 35.3 × 23.3 × 24.7 | – |
