@@ -74,7 +74,8 @@
     { "from": "metal-works-2", "zip": "body-3.zip", "sha256": "2e5ca95f44e94a441b69ae5f03fbb917f146d71a9c6482847d431f9657004666" },
     { "from": "metal-works-2", "zip": "gold-6.zip", "sha256": "76d978420be33bb54da6a14e6769a0f3d50fe54f8beb9684b5dd5da8f0feae64" },
     { "from": "metal-works-2", "zip": "market-5.zip", "sha256": "6e69a431e78d6ad1e5796420b85d8a6edf34789d1b054213c639f810075cf410" },
-    { "from": "metal-works-2", "zip": "house-8c.zip", "sha256": "a213b1acb73879512d4da42755aa2e392c489282ccd8f04d459772d5ed1223e9" }
+    { "from": "metal-works-2", "zip": "house-8c.zip", "sha256": "a213b1acb73879512d4da42755aa2e392c489282ccd8f04d459772d5ed1223e9" },
+    { "from": "metal-works-2", "zip": "far-mended-1.zip", "sha256": "21868363ab35931a1f0a44b6868c8c754743efa604d9d7c4ba7c9797240f1e71" }
   ],
   "refused": {
     "body-2.zip": "withdrawn, not to be used",
