@@ -26,11 +26,11 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Lamp | 33 | 29 | 4 | 24 |
 | The Dancer, crown | 12 | 12 | 0 | 6 |
 | House | 37 | 26 | 11 | 6 |
-| Fire | 8 | 6 | 2 | 0 |
+| Fire | 9 | 6 | 3 | 0 |
 | Body | 24 | 13 | 11 | 0 |
 | Sky | 6 | 5 | 1 | 0 |
 | Voice | 35 | 8 | 27 | 13 |
-| **All** | **242** | **158** | **84** | **60** |
+| **All** | **243** | **158** | **85** | **60** |
 
 <!-- /works:count -->
 
@@ -91,6 +91,7 @@ Name the author, link the licence, say what was changed. These are the works und
 | House | [Frösch (frog) lamp](https://sketchfab.com/3d-models/dc37e9528d7e49229d37e4a57b4e16e6) | Anna Bashuk | Nederlands Mijnmuseum, Heerlen |
 | Fire | [Five crucibles that fit together](https://sketchfab.com/3d-models/744eb609e2984139a3357a8e202b0a20) | Museum Batavialand | Dutch National Maritime Archaeological Depot, Museum Batavialand |
 | Fire | [Field smithy](https://sketchfab.com/3d-models/f3d8ee856ce2472296ae13197ad61336) | Regional Digitalisation Lab, MIK, Virtual Museums of Małopolska project | Marcin Mikuła Locksmithing Museum, Świątniki Górne |
+| Fire | [Horse-drawn fire engine](https://sketchfab.com/3d-models/57d0d360d1c042d3a40b27c1778726ab) | Regional Digitisation Lab, Małopolska Institute of Culture in Kraków (visualisation Sebastian Woźniak) | Vistula Ethnographic Park Museum in Wygiełzów and Lipowiec Castle |
 | Body | [Mirror, with T, L, and V patterns](https://sketchfab.com/3d-models/1ce7763aebbb48ff8e77be6860af7b5d) | Princeton University Art Museum | Princeton University Art Museum |
 | Body | [Bronze Mirror, Han Dynasty](https://sketchfab.com/3d-models/c72816596b43401e97231e630ff1670c) | Bryn Mawr College | Bryn Mawr College |
 | Body | [Fibula with coiled spring](https://zenodo.org/records/18949287) | The Hunt Museum | The Hunt Museum, Limerick |
