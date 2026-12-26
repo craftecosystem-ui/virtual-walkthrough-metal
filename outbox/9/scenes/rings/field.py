@@ -72,7 +72,7 @@ RUN = 1.9  # so much of the picture of the heat lies in a metre of a plate
 WALK = lambda t: 15.2 + 3.7 * t  # the middle of the way through the grain, by the tooth of the folds: as in the plan
 
 
-PARTS, NEAR, MIDDLE, MOST = 8, 8.0, 21.0, 150000
+PARTS, NEAR, MIDDLE, MOST = 8, 12.0, 21.0, 150000
 
 
 def views(folder, steps, hold=.8):
@@ -376,7 +376,7 @@ class Field(Ring):
                     P = np.stack([b + e * w * half + up * y + (e * lean[0] + n * lean[1]) * y for y in (0, h) for w in (-1, 1)]).reshape(2, 2, 3)
                     T = np.array([[[0, max(0, 1.2 - h)], [2 * half, max(0, 1.2 - h)]], [[0, 1.2], [2 * half, 1.2]]]) + [(.31 - half), 0]
                     M = smooth_grid(P, T, b + n * 30 * side)
-                    self.add("bold" if beside else "grain", (M[0], np.broadcast_to(unit(n * side + up * .6), M[1].shape).copy(), *M[2:]), "tufts of grain", .08)
+                    self.add("bold" if beside else "grain", (M[0], np.broadcast_to(unit(n * side + up * .6), M[1].shape).copy(), *M[2:]), "tufts of grain", .33)
         for x, z, h in near:
             w = blow(x, z)
             self.stalk(np.array([x, 0, z]), h, math.atan2(w[1], w[0]) + rng.normal(0, .35), rng.uniform(.10, .22), rng.uniform(.4, 1.1))
@@ -455,13 +455,13 @@ class Field(Ring):
         up, e = np.array([0, 1.0, 0]), np.array([math.cos(m), 0, math.sin(m)])
         t = np.array([0, .50, .84, 1.0])
         L = foot + (t * h)[:, None] * up + (bow * h * t ** 2.6)[:, None] * e
-        self.add("stem", swing.tube(L, np.array([.0100, .0088, .0072, .0056]), 4), name, .25)
+        self.add("stem", swing.tube(L, np.array([.0100, .0088, .0072, .0056]), 4), name, .33)
         K, d = [L[-1]], unit(L[-1] - L[-2])
         a = math.atan2(d @ e, d[1])
         for step, turn in ((.042, .25), (.062, .45), (.070, .55)):
             a += nod * turn
             K.append(K[-1] + step * (math.cos(a) * up + math.sin(a) * e))
-        self.add("ear", swing.tube(np.array(K), np.array([.0125, .0175, .0165, .0105]), 5), name, .25)
+        self.add("ear", swing.tube(np.array(K), np.array([.0125, .0175, .0165, .0105]), 5), name, .33)
 
     def ridge(self, s, k):
         """The edge between two folds: a blade of tin standing on the floor, light behind it on both sides."""
@@ -594,19 +594,19 @@ class Field(Ring):
                     T = np.stack([np.stack([u0 + 0 * k, 1.2 - .56 * (1 - k)], -1), np.stack([u0 + .38 + 0 * k, 1.2 - .56 * (1 - k)], -1)], 1)
                     for side in (1, -1):
                         M = smooth_grid(G + e * .003 * side, T, G.mean((0, 1)) + (e + up * .5) * 30 * side)
-                        self.add("grain", (M[0], unit(M[1] + up * .5), *M[2:]), "ears of the sheaves", .25)
+                        self.add("grain", (M[0], unit(M[1] + up * .5), *M[2:]), "ears of the sheaves", .33)
             for i in range(6):  # and single ones that nod over the edge
                 v = TAU * (i + rng.uniform(-.3, .3)) / 6
                 e = np.array([math.sin(v), 0, -math.cos(v)])
                 k = np.array([0, .4, .75, 1.0])
                 L = c + e * .15 + up * tie + e * (.22 * k ** 1.8)[:, None] + up * ((h * .56) * (k - .10 * k ** 3))[:, None]
-                self.add("stem", swing.tube(L, np.array([.0085, .0075, .0065, .0052]), 5), "sheaves", .25)
+                self.add("stem", swing.tube(L, np.array([.0085, .0075, .0065, .0052]), 5), "sheaves", .33)
                 K, d, ang = [L[-1]], unit(L[-1] - L[-2]), 0
                 ang = math.atan2(d @ e, d[1])
                 for step, turn in ((.038, .3), (.055, .5), (.060, .6)):
                     ang += turn
                     K.append(K[-1] + step * (math.cos(ang) * up + math.sin(ang) * e))
-                self.add("ear", swing.tube(np.array(K), np.array([.0125, .0170, .0160, .0105]), 6), "ears of the sheaves", .25)
+                self.add("ear", swing.tube(np.array(K), np.array([.0125, .0170, .0160, .0105]), 6), "ears of the sheaves", .33)
             # the plate on its stem
             Rp = PLATE.get(work, .19)
             for v in turned([(.022, .71 * h), (.022, h - .030), (Rp * .55, h - .022), (Rp, h - .014), (Rp, h - .003), (Rp - .003, h), (0, h)], 40, tuple(c), size=Rp, turn=m):
