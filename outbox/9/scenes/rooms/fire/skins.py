@@ -564,7 +564,7 @@ def hotbell(t):
     from tree import bell_line, hot_bands
     parts = hot_bands(bell_line()[0])
     whole, below = sum(p[3] for p in parts), 0.0
-    heat = lambda v: np.interp(v, [0, .015, .05, .16, .32, .50, .62, .72, .79, .86, .91, 1], [.40, .75, 1, .85, .50, .34, .40, .62, .52, .20, .07, .03])
+    heat = lambda v: np.interp(v, [0, .015, .05, .16, .32, .50, .62, .72, .79, .86, .91, 1], [.55, .90, 1, .88, .60, .44, .46, .60, .42, .14, .05, .02])
     for k, (_, _, mid, high) in enumerate(parts):
         times = max(1, round(2 * math.pi * mid / 1.9))
         wide = 2 * math.pi * mid / times
@@ -604,18 +604,18 @@ def hotbell(t):
             rel = leaf(u, v, .50) - .55 * leaf(u, (v - .10) / .74, .34) + .75 * leaf(u, (v - .16) / .55, .13)
             rel = np.maximum(rel, .7 * leaf((u + 1) % 1 - .5, (v - .30) / .62, .20) * (np.abs(u) > .25))
             rel = rel * ((v > 0) & (v < 1))
-            rel = gaussian_filter(rel, 1.6, mode=("nearest", "wrap"))
-        h = h + .0032 * rel - .0007 * gone + clay * (.0030 + .0012 * small + .0005 * fine)
-        g = heat((below + Y) / whole) * np.clip(np.exp(.22 * big + .24 * mids + .20 * small + .10 * fine), .25, 2.2)  # where the scale is thick less comes through
-        g = g * (.36 - .16 * np.clip(rel, -.5, 1)) * (1 + .9 * gone) * (1 - .94 * clay)
+            rel = gaussian_filter(rel, 1.0, mode=("nearest", "wrap"))
+        h = h + .0060 * rel - .0007 * gone + clay * (.0030 + .0012 * small + .0005 * fine)
+        g = heat((below + Y) / whole) * np.clip(np.exp(.13 * big + .09 * mids + .11 * small + .09 * fine), .35, 1.8)  # where the scale is thick less comes through
+        g = g * (.34 - .20 * np.clip(rel, -.5, 1)) * (1 + 1.3 * gone) * (1 - .94 * clay)
         col = V(.092, .070, .056) * np.clip(1 + .20 * mids + .22 * small + .10 * fine, .35, 2.0)[..., None]
         col = mix(col, V(.040, .027, .022), .8 * gone)
         col = mix(col, V(.150, .118, .092) * np.clip(1 + .22 * small + .14 * fine, .4, 1.7)[..., None], clay)
-        save(ME, f"hotbell{k}", col, np.clip(.74 - .16 * gone + .16 * clay + .02 * fine, .4, .97), 0, slope(h, wide / w, high / hh), (wide, high), t, glow=(np.clip(g, 0, 1), V(.27, .0125, .0008)))
+        save(ME, f"hotbell{k}", col, np.clip(.74 - .16 * gone + .16 * clay + .02 * fine, .4, .97), 0, slope(h, wide / w, high / hh), (wide, high), t, glow=(np.clip(g, 0, 1), V(.23, .0105, .0007)))
         below += high
     n, tile = 512, .4
     fine, mids = cloud(n, .5, 521, 40), cloud(n, 1.3, 522, 3)
-    save(ME, "bellring", V(.074, .058, .048) * (.6 + .8 * mids)[..., None], .72, 0, slope(wrap(.0010 * mids + .00012 * fine, .5), tile / n), tile, t, glow=(np.clip(.13 + .16 * mids, 0, 1), V(.27, .0125, .0008)))
+    save(ME, "bellring", V(.074, .058, .048) * (.6 + .8 * mids)[..., None], .72, 0, slope(wrap(.0010 * mids + .00012 * fine, .5), tile / n), tile, t, glow=(np.clip(.13 + .16 * mids, 0, 1), V(.23, .0105, .0007)))
 
 
 def claywarm(t, n=512):

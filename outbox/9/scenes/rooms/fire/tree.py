@@ -716,10 +716,10 @@ def build(q, lights):
     tops["field-smithy"] = 0.0
     from level import under
     c, up = polar(5.0, 19.0, 0), float(under(OUTER - 19.0))  # its lamp hangs from the first girder over the way in, on the side of the door, and lights what one sees from there
-    aim = unit(np.array([p[0], F + .55, p[2]]) - c - [0, 3.45, 0])
+    aim = unit(np.array([p[0], F + .40, p[2]]) - c - [0, 3.45, 0])
     rod(q, "walllamp", "blackiron", c + [0, 3.52, 0], c + [0, up + .02, 0], .012, 8)
     spun(q, "walllamp", "blackiron", [(.095, 0), (.088, -.06), (.045, -.13), (.016, -.16), (0, -.16)], c + [0, 3.45, 0] + aim * .10, aim, 24)
-    lights.append(dict(name="work", kind="SPOT", at=c + [0, 3.45, 0] + aim * .05, to=c + [0, 3.45, 0] + aim * 3, power=560, colour=(1, .92, .80), size=.04, wide=19, blend=.8))
+    lights.append(dict(name="work", kind="SPOT", at=c + [0, 3.45, 0] + aim * .05, to=c + [0, 3.45, 0] + aim * 3, power=1250, colour=(1, .92, .80), size=.04, wide=19, blend=.8))
     s, L = Parts(), []
     lip = bell(s, L)
     ladle(s, L, lip)
