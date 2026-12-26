@@ -228,6 +228,31 @@ def block(R, id_, high, r, sign, half):
     return at + [0, high, 0]
 
 
+# where the forks take the tube: along it from its middle, half its thickness there. To be measured on the scan when it is packed; until then half its greatest measure
+FORKS = {"sky-east-7": ((-.13, .0505), (.13, .0505))}
+RISE = .075
+
+
+def cradle(R, id_, top, sign):
+    """Two forged forks in the block's own iron. The work lies in them, level and along the face to the visitor. Gives the place of its lowest point."""
+    n = unit(np.array([top[0], 0, top[2]])) * sign
+    t = np.cross([0, 1.0, 0], n)
+    up = np.array([0, 1.0, 0])
+    most = max(q[1] for q in FORKS[id_])
+    for u, half in FORKS[id_]:
+        c = top + t * u + up * (RISE + most)         # the axis of the tube
+        w = half + .0065
+        R.turned("iron", soften([(.030, 0), (.030, .005, .002), (.012, .010, .004), (.0075, .024)], .002, 2), top + t * u, 16, dens=1.5)
+        R.tube("iron", [top + t * u + up * .008, top + t * u + up * (RISE + most - w) * .5, c - up * w], [.0080, .0062, .0075], 8, dens=1.2)
+        for e in (-1, 1):                            # an arm goes round to a little over the middle and curls away from the work
+            g = np.linspace(0, math.radians(108), 11)
+            arc = c + w * (np.sin(g)[:, None] * n * e - np.cos(g)[:, None] * up)
+            k = np.linspace(.35, math.radians(200), 7)
+            tip = arc[-1] + .010 * ((1 - np.cos(k))[:, None] * n * e + np.sin(k)[:, None] * up)
+            R.tube("iron", np.r_[arc, tip], np.r_[np.linspace(.0070, .0046, 11), np.linspace(.0042, .0026, 7)], 8, dens=1.2)
+    return top + up * RISE
+
+
 def beam(R, at, to, power, colour, size=(.3, .3), spread=120, axis=None):
     R.lamps.append(dict(at=[float(v) for v in at], to=[float(v) for v in to], power=power, colour=list(colour), size=list(size), spread=spread, kind="beam", **({"long": [float(v) for v in axis]} if axis is not None else {})))
 
@@ -242,11 +267,11 @@ def for_work(R, top, high, power, sign=1, side=.8):
 
 
 # what is known of each stand: height of the drum for the work that is to come there, height of the work, its lamp
-SIZES = {"east": {1: (1.12, .073), 2: (.98, .265), 3: (1.0, .35), 4: (1.0, .35), 5: (.92, .40), 6: (.90, .43), 7: (1.05, .20), 8: (.82, .49), 9: (.95, .40), 10: (.80, .51), 11: (.16, 1.79), 12: (.82, .38)},
-         "west": {1: (1.12, .08), 2: (1.08, .01), 3: (1.10, .116), 4: (1.10, .034), 5: (1.12, .06), 6: (1.12, .055), 7: (1.10, .125), 8: (1.10, .08), 9: (.85, .35), 10: (.88, .19), 11: (.92, .35), 12: (1.10, .092)}}
-# width and depth of the works as measured (issue 9, 8086672573 and 8086744239); their blocks are cut to them. Pyrometer (east-3) and microscope (east-4) are not measured yet
+SIZES = {"east": {1: (1.12, .073), 2: (.98, .265), 3: (.95, .34), 4: (.98, .275), 5: (.92, .40), 6: (.90, .43), 7: (1.05, .20), 8: (.82, .49), 9: (.95, .40), 10: (.80, .51), 11: (.16, 1.79), 12: (.82, .38)},
+         "west": {1: (1.12, .06), 2: (1.08, .01), 3: (1.10, .116), 4: (1.10, .034), 5: (1.12, .06), 6: (1.12, .055), 7: (1.10, .125), 8: (1.10, .08), 9: (.85, .35), 10: (.88, .19), 11: (.92, .35), 12: (1.10, .092)}}
+# width and depth of the works as measured (issue 9, 8086672573, 8086744239, 8086928199); their blocks are cut to them. Only the enlarged dial (west-9) is open
 MEASURED = {"sky-east-1": (.13, .08), "sky-east-2": (.12, .12), "sky-east-5": (.385, .253), "sky-east-6": (.49, .48), "sky-east-7": (.46, .11), "sky-east-8": (.313, .305), "sky-east-9": (.07, .06),
-            "sky-east-10": (.414, .304), "sky-east-11": (.76, .67), "sky-east-12": (.20, .26), "sky-west-1": (.06, .06), "sky-west-2": (.355, .08), "sky-west-3": (.21, .19), "sky-west-4": (.151, .056),
+            "sky-east-10": (.414, .304), "sky-east-11": (.76, .67), "sky-east-12": (.20, .26), "sky-east-3": (.332, .175), "sky-east-4": (.09, .08), "sky-west-1": (.042, .064), "sky-west-2": (.355, .08), "sky-west-3": (.21, .19), "sky-west-4": (.151, .056),
             "sky-west-5": (.06, .02), "sky-west-6": (.05, .03), "sky-west-7": (.087, .051), "sky-west-8": (.13, .13), "sky-west-10": (.371, .369), "sky-west-11": (.18, .12), "sky-west-12": (.084, .109)}
 
 
@@ -279,6 +304,8 @@ def gallery(R, west):
         top = block(R, id_, high, .36 if k <= 7 else .56, 1 if k <= 7 else -1, cut(id_, .36 if k <= 7 else .56))
         if id_ not in GUEST:
             continue
+        if id_ in FORKS:
+            top = cradle(R, id_, top, 1 if k <= 7 else -1)
         for_work(R, top, tall, 4 if tall < .6 else 16, 1 if k <= 7 else -1, .8 if k % 2 else -.8)
         if id_ in GUEST:
             w, size, turn = GUEST[id_]

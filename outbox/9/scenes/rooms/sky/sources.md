@@ -26,4 +26,7 @@ On the floor they lie as one sees them in the sky, looking up: Orion, the Plough
 - **Armillary sphere of 1771 (east-10):** stands 51 cm high, as its scan does; the record has 52. The recorded width of 63 cm fits no part of it and stays off the label.
 - **Model of Saturn (east-8):** scaled to the recorded height of 49 cm; it is then 31.3 cm wide and 30.5 deep, a little less than recorded.
 - **Morasko (east-12):** at the recorded height of 38 cm; at most 26.7 cm across, where the record has 32.
-- **Military telescope (east-7):** its scan has no stand; it lies level in a cradle made for this room, and the label says so.
+- **Military telescope (east-7):** the model was rebuilt after the piece, it is no scan (Jagiellonian University Museum, 17434; 2342/V), and it has no foot of its own. It lies level in two forged forks made for this room. The label says both. Not shown enlarged.
+- **Refracting telescope (east-9):** a rebuilt model too (4187; 187/V); the label says so. Not shown enlarged.
+- **Folding sundial (west-1):** stands open as in use, 4.2 x 6.0 x 6.4 cm.
+- **Small drawn parts in scans, said on the label:** sextant (east-1), equatorial sundial (west-12), table clock (west-8), theodolite (east-6).
