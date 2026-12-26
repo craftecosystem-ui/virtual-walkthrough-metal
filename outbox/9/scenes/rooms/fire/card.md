@@ -50,7 +50,7 @@ Rooms `fire-hall-north`, `fire-east`, `fire-hall-south`, `fire-west`: one file, 
 
 ## The fire engine
 
-The horse-drawn fire engine from Lviv, `57d0d360`: x -2.1, z -18.2 on the floor, turn 90, along the way in from the north door and west of it. With its pump handles it is 3.23 m long, 1.57 m high and 1.37 m deep. It has a lamp of its own. From near it is 1.22 to 1.55 times as bright as its file, linear. Its red paint looks pale and a little pink in the full light of that lamp, and the lamp's patch on the plates has a visible edge.
+The horse-drawn fire engine from Lviv, `57d0d360`: x -2.1, z -18.2 on the floor, turn 90, along the way in from the north door and west of it. With its pump handles it is 3.23 m long, 1.57 m high and 1.37 m deep. It has a lamp of its own. From near it is 1.22 to 1.55 times as bright as its file, linear. Its red paint looks pale and a little pink, its iron grey. In the museum's photographs the red is deeper and the iron nearly black: the scan's own picture is paler, and the tone curve bleaches a red in strong light. A trial with 750 instead of 1,350 watts changed little and made the work duller than its file (0.93 to 1.15 times), so the lamp stays. The lamp's patch on the plates has a visible edge.
 
 ## Held against what the engine can show
 
