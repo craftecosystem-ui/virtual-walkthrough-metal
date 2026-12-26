@@ -11813,100 +11813,67 @@
   {
    "id": "c6cbf2bb",
    "model": "c6cbf2bb14d840a9b7d444a54f5307a2",
-   "title": "Candelabrum",
+   "title": "Candelabrum with birds",
    "titleAsGiven": null,
    "room": "lamp",
-   "spot": 35,
-   "where": "outer side",
+   "spot": "east-16",
+   "where": "as placed",
    "height": 0.7228,
-   "width": 0.4787,
+   "width": 0.4786,
    "depth": 0.3906,
    "sizeAsStated": "Overall: 72.4 x 49.3 x 39.7 cm (28 1/2 x 19 7/16 x 15 5/8 in.)",
    "sizeFrom": "the file has its true size, checked against the text",
+   "sizeNote": null,
    "sacred": false,
+   "game": true,
    "weapon": false,
    "rest": "stands by itself",
+   "hold": null,
    "below": 0,
+   "enlarged": null,
    "licence": "CC0 1.0",
    "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "in the account's list, own record follows with the download",
+   "licenceRead": "the model's own record",
    "author": "Cleveland Museum of Art",
    "holder": "Cleveland Museum of Art",
    "number": "1946.81",
    "link": "https://sketchfab.com/3d-models/c6cbf2bb14d840a9b7d444a54f5307a2",
    "record": "https://clevelandart.org/art/1946.81",
-   "date": "c. 1750",
+   "date": "About 1750",
    "place": "France",
-   "material": "gilt bronze",
+   "material": "Bronze, gilding",
    "unknown": [],
-   "note": null,
+   "note": "As in the first files.",
    "faults": null,
    "mark": 5,
-   "source": "models/sketchfab/c6cbf2bb14d840a9b7d444a54f5307a2.gltf.zip",
+   "source": null,
    "onDisk": true,
    "sourceTriangles": 78380,
    "files": {
     "far": {
      "file": "web/pieces/c6cbf2bb.far.glb",
-     "triangles": 4992,
-     "bytes": 354640,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 3.99
+     "triangles": 9792,
+     "bytes": 428348
     },
     "near": {
      "file": "web/pieces/c6cbf2bb.glb",
-     "triangles": 34000,
-     "bytes": 3282528,
-     "pictureMemoryMB": 48,
-     "pictures": {
-      "colour": [
-       "2048x2048"
-      ],
-      "shade, roughness, metalness": [
-       "1024x1024"
-      ],
-      "relief": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": 0.92
+     "triangles": 78006,
+     "bytes": 3563412
     },
     "full": {
      "file": "web/pieces/c6cbf2bb.full.glb",
      "triangles": 78380,
-     "bytes": 11073572,
-     "pictureMemoryMB": 180.1,
-     "pictures": {
-      "colour": [
-       "4096x4096"
-      ],
-      "shade, roughness, metalness": [
-       "1364x1364"
-      ],
-      "relief": [
-       "4096x4096"
-      ]
-     },
-     "movedMm": null
+     "bytes": 11073572
     }
    },
    "made": {
     "turn": [],
     "scale": 1,
     "estimated": null,
-    "normals": "rebuilt",
-    "notes": []
+    "normals": null,
+    "notes": [
+     "lighter"
+    ]
    }
   },
   {
