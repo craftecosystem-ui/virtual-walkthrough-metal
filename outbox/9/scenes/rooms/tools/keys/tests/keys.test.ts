@@ -61,6 +61,10 @@ test('sparks stay inside the ball by which they are left out of the picture', ()
   const g = sparksOf([{ at: [1, 2, 3], wide: 0.2, count: 60, up: 2, spread: 0.6, fall: 3, life: 1.5, size: 0.004 }, { at: [5, 1, 0], wide: 0.1, count: 40, up: 0.5, spread: 1, fall: 9.8, life: 0.8, size: 0.004 }]), f = g.getAttribute('from'), v = g.getAttribute('go'), b = g.getAttribute('born'); assert.equal(g.instanceCount, 100)
   for (let i = 0; i < 100; i++) for (let t = 0; t <= 1; t += 0.1) { const s = t * b.getY(i); assert.ok(g.boundingSphere!.containsPoint(new THREE.Vector3(f.getX(i) + v.getX(i) * s, f.getY(i) + v.getY(i) * s - 0.5 * v.getW(i) * s * s, f.getZ(i) + v.getZ(i) * s))) }
 })
+test('sparks with `during` fly only then, all others always', () => {
+  const one = { at: [0, 0, 0], wide: 0.1, count: 3, up: 1, spread: 0.5, fall: 9.8, life: 0.5, size: 0.003 }, w = sparksOf([one, { ...one, count: 2, during: [48, 0.197, 0.565] }]).getAttribute('when')
+  near([w.count, w.getY(0), w.getZ(2)], [5, -1, 2]); near([w.getX(3), w.getY(4), w.getZ(4)], [48, 0.197, 0.565])
+})
 test('the air: stirred by walking, calm later, not by a jump to another place', () => { const a = new Air(); a.step(0, 0, 0, 0.1); for (let i = 1; i < 9; i++) a.step(i * 0.1, 0, 0, 0.1); near([a.stirred], [1], 1e-6); for (let i = 0; i < 60; i++) a.step(0.8, 0, 0, 0.1); assert.ok(a.stirred < 0.01); a.step(50, 0, 0, 0.016); assert.ok(a.stirred < 0.01) })
 test('buffers shared by several meshes are counted once', () => { const m = mesh('a'), one = bytesOf(group(m)); assert.equal(bytesOf(group(m.clone(), m.clone())), one); assert.equal(bytesOf(null), 0) })
 test('one program after the other, and none twice', async () => {
