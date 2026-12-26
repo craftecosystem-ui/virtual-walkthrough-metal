@@ -18,7 +18,7 @@ Baked: `market-3661932.zip` (83.5 MB) and `market-3661932-skins.zip` (66.2 MB) i
 - `polished`: `market-floor` and `market-gutter`, at the height of the floor, 15.4 m.
 - `stands`: `top` and `turn` of every stand; the frames and desks are built at that `turn`.
 - `blocked`: 20 outlines.
-- `beams.json` beside this card: the lamps of the room, with the three over east 10 weaker (0.7, 0.35 and 0.35 times). No picture proves that change yet.
+- `beams.json` beside this card: the lamps the page lights the works by, written by `scenes/rings/quiet.py`. The five over east 10 and the five over west 10 are weaker than in the bake; drawn with them, the stone weight is 1.35 to 1.49 times as bright as its file and the tin 1.69 times.
 
 ## Pictures
 
@@ -26,6 +26,6 @@ Drawn by the path tracer from the bake 3661932, with the lamps as baked: `door`,
 
 ## The three weakest things left
 
-1. The stone weight at east 10 is about three times as bright as its own file in the drawn picture; `beams.json` is meant to mend it.
+1. In the wide view two enlarged coins on the west side are still dull.
 2. Close by, some of the vessels in the walls show their corners.
 3. The real coins stay tiny; the enlarged one carries them.

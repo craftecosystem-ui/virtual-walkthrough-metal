@@ -5,6 +5,8 @@ from lib import *
 from rooms import grid, moved, ring
 
 ID = "market"
+from quiet import quiet
+
 lib.AWAY = lambda p: math.atan2(p[0], -p[2]) + (0 if math.hypot(p[0], p[2]) > 15.5 else math.pi)  # one walks in the middle of the lane
 N, STEP = 13, (A1 - A0) / 13
 RI, FRONT, BACK, EDGE = 11.9, 18.9, 21.8, PLAN["lay"][ID]["edge"]
@@ -870,6 +872,8 @@ class Market(Ring):
         caps = [{"file": f"cap-{i + 1}.npy", "at": at} for i, at in enumerate(([15.41, Y + 1.8, 1.62], [-15.41, Y + 1.8, 1.62], [0, Y + 1.8, -16.4]))]
         self.more["expose"] = 0
         self.more["polished"] = {"skins": [f"{ID}-floor", f"{ID}-gutter"], "y": Y}  # what the mirror of the floor lies on
+        if json.loads((HERE / "../rooms/market/job.json").read_text(encoding="utf-8")).get("quiet"):  # a drawing with the lamps the page gets
+            quiet(self.lights)
         return self.finish(hull, caps, self.plain())
 
 
