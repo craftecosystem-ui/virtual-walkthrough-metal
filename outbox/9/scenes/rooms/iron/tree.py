@@ -1,4 +1,4 @@
-"""The great split bar in the middle: it rises behind the Muse, is split and split again, and spreads over her as a tree of wrought iron.
+"""The great split bar in the middle: it rises behind the great work, is split and split again, and spreads over it as a tree of wrought iron.
 
 Three of its branches come down like the hanging roots of a banyan and stand on the floor at the three groups: these are its lower branches.
 Room frame: X metres towards local 90, Z towards local 0, y up. Every branch, tendril and leaf looks for a place where it hides none of the open rivet holes from the marked spot.

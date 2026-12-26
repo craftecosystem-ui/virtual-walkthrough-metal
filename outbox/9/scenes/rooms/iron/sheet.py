@@ -127,6 +127,6 @@ for r in Y.rows(F):
         y = float(F.y_of_s(r["s"]))
         line([(ox + e * m * float(F.r(y)) * .86, oy - m * y), sp], stroke="#7fa6d8", stroke_width=.8, opacity=.8)
 line([(sp[0], oy), (sp[0], sp[1] - 8)], stroke="#e8e0d0", stroke_width=5)
-text(ox, 1258, "Section: every hole is punched in line with one spot; the clapper is a basket of twelve twisted bars with an ember in it; behind the Muse the great split bar", 15, a="middle")
+text(ox, 1258, "Section: every hole is punched in line with one spot; the clapper is a basket of twelve twisted bars with an ember in it; behind the work in the middle the great split bar", 15, a="middle")
 (HERE / "elevation.svg").write_text(f"<svg xmlns='http://www.w3.org/2000/svg' width='{W:.0f}' height='{H}' viewBox='0 0 {W:.0f} {H}'><rect width='100%' height='100%' fill='#101215'/>" + "".join(g) + "</svg>", encoding="utf-8")
 print("elevation.svg", (HERE / "elevation.svg").stat().st_size // 1000, "kB; rivets on laps", len(Y.rows(F)), "holes", sum(r["hole"] for r in Y.rows(F)), "seams", len(Y.seam(F)))

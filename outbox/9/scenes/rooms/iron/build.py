@@ -18,6 +18,7 @@ def clean(work):
             print("works:", work, f.name, "without", int((~good).sum()), "triangles that have no surface")
 
 
-clean("b18ec4cc")
+if shapes.MIDDLE == "muse":
+    clean("b18ec4cc")
 skins.everything(int(sys.argv[1]) if len(sys.argv) > 1 else 1)
 shapes.build()
