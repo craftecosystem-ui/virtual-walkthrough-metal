@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { test } from 'node:test'
-import { listed, sized } from '../../scripts/look/proof.mjs'
+import { listed, sized, parted } from '../../scripts/look/proof.mjs'
 
 const text = fs.readFileSync('scripts/look/proof.mjs', 'utf8')
 test('both ways of telling a size are read, and a work without one is named', () => {
@@ -12,3 +12,7 @@ test('a list of works is read as a list or by names, and anything else is a faul
   assert.deepEqual(listed([{ id: 'a' }]), [{ id: 'a' }]); assert.deepEqual(listed({ works: { a: { n: 1 } } }), [{ id: 'a', n: 1 }]); for (const w of [null, 3, { works: 'x' }]) assert.throws(() => listed(w), /no works/)
 })
 test('a fault costs its own archive, work or sheet and never the run', () => { assert.equal(text.match(/catch \(x\)/g)?.length, 4); assert.match(text, /for \(const w of l\) try \{/) })
+test('three machines share the rooms: each room once, and none has much more to draw', () => {
+  const works = ['a', 'a', 'a', 'a', 'b', 'b', 'b', 'c', 'c', 'd', 'e'], parts = ['1-3', '2-3', '3-3'].map((p) => parted(works, p)); assert.deepEqual(parts.flat().sort(), ['a', 'b', 'c', 'd', 'e'])
+  for (const p of parts) assert.ok(works.filter((w) => p.includes(w)).length <= 4); assert.deepEqual(parted(works), ['a', 'b', 'c', 'd', 'e']); assert.throws(() => parted(works, '4-3'))
+})
