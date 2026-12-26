@@ -808,6 +808,15 @@ def build(q, lights):
     rod(q, "walllamp", "blackiron", c + [0, 3.52, 0], c + [0, up + .02, 0], .012, 8)
     spun(q, "walllamp", "blackiron", [(.095, 0), (.088, -.06), (.045, -.13), (.016, -.16), (0, -.16)], c + [0, 3.45, 0] + aim * .10, aim, 24)
     lights.append(dict(name="work", kind="SPOT", at=c + [0, 3.45, 0] + aim * .05, to=c + [0, 3.45, 0] + aim * 3, power=1900, colour=(1, .92, .80), size=.04, wide=12, blend=.8))
+    if ENGINE["ready"]:  # its lamp hangs from the first girder west of the way in, again on the side of the door
+        e = ENGINE
+        WORKS.append(dict(id=e["id"], spot=e["spot"], x=e["x"], y=float(F), z=e["z"], turn=90 - e["along"], size=list(e["size"]), sacred=False))
+        tops[e["spot"]] = 0.0
+        c, up = polar(355.0, 19.6, 0), float(under(OUTER - 19.6))
+        aim = unit(np.array([e["x"], F + .75, e["z"]]) - c - [0, 3.45, 0])
+        rod(q, "walllamp", "blackiron", c + [0, 3.52, 0], c + [0, up + .02, 0], .012, 8)
+        spun(q, "walllamp", "blackiron", [(.095, 0), (.088, -.06), (.045, -.13), (.016, -.16), (0, -.16)], c + [0, 3.45, 0] + aim * .10, aim, 24)
+        lights.append(dict(name="work", kind="SPOT", at=c + [0, 3.45, 0] + aim * .05, to=c + [0, 3.45, 0] + aim * 3, power=1450, colour=(1, .92, .80), size=.04, wide=38, blend=.8))
     s, L = Parts(), []
     lip = bell(s, L)
     c = ladle(s, L, lip)

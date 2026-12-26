@@ -16,7 +16,7 @@ TOP = F + 8.0
 INNER, OUTER = 10.9, PLAN["lay"]["fire"]["edge"]
 RAMP = PLAN["lay"]["fire"]["ramp"] - 1.4
 LEVEL = [q for q in PLAN["stands"] if q["level"] == "fire"]
-MACHINES = [q for q in LEVEL if q["room"] == "fire-west"]
+MACHINES = [q for q in LEVEL if q["room"] == "fire-west" and q["id"] != "fire-engine"]
 MAKING = [q for q in LEVEL if q["id"].startswith("making-")]
 bearing = lambda x, z: math.degrees(math.atan2(x, -z)) % 360
 PLAY = [dict(name=q["name"], az=round(bearing(*q["p"]), 2), r=round(math.hypot(*q["p"]), 3)) for q in PLAN["play"]]
@@ -40,6 +40,8 @@ BELLAT = dict(az=90.0, r=13.85)
 ARC = dict(r=15.0, a=0.0, b=90.0)  # one more channel: from the pit towards the north door and in a wide bow to the bell
 CUTS = sorted([t["az"] for t in TREES + GREAT] + [BELLAT["az"], RUN["start"], ARC["a"]])
 LIT = {1: 35, 2: 33, 3: 4, 4: 30, 5: 55, 6: 36}  # watts of the small lamp of each work: in the picture a work is 1.2 to 1.6 times as bright as its own file, never over 1.8
+# The horse-drawn fire engine from Lviv, on the floor west of the north door: x, z, the way its length runs (90: from north to south), height, width, length. Work and lamp are built only when ready is True, that is when its file is proven.
+ENGINE = dict(ready=False, id="57d0d360", spot="fire-engine", x=-3.0, z=-17.05, along=100, size=(1.35, 1.50, 2.20))
 FURNACE = dict(a=322.6, b=341.0, face=20.8, high=5.7)
 SLIT = dict(az=200.0, wide=1.25, y=(4.85, 7.45))
 KERB = dict(r0=10.92, r1=11.14, high=.46)
