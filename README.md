@@ -236,12 +236,12 @@ label says what is not known. All counts, and the credits that CC BY asks for:
 
 The museum has to run on the small graphics chip of an ordinary notebook, at 30 pictures a second.
 
-| | Budget | Gold Bell | Brass Bell |
-|---|---:|---:|---:|
-| Triangles, from inside | 120,000 | 119,798 | 119,465 |
-| Triangles, from its neighbours | 24,000 | 22,038 | 23,972 |
-| Live lamps | 36 | 32 | 31 |
-| Surface without light of its own | 1 % | 0.00 % | 0.00 % |
+| | Budget | Gold Bell | Copper Bell | Brass Bell |
+|---|---:|---:|---:|---:|
+| Triangles, from inside | 120,000 | 119,798 | 117,693 | 119,451 |
+| Triangles, from its neighbours | 24,000 | 22,038 | 21,565 | 23,972 |
+| Live lamps | 36 | 32 | 35 | 35 |
+| Surface without light of its own | 1 % | 0.00 % | 0.00 % | 0.00 % |
 
 All budgets and how they were found: [docs/BUDGETS.md](docs/BUDGETS.md).
 
