@@ -7,7 +7,7 @@
 
 ## The works on the stands
 
-From `sources.json` in the archives `bronze-1.zip`, `bronze-1b.zip` and `bronze-1c.zip` of the release `metal-works-2`. The credit is shown beside each work.
+From `sources.json` in the archives `bronze-1.zip`, `bronze-1b.zip`, `bronze-1c.zip`, `bronze-1d-draw.zip` and `bronze-2-draw.zip` of the release `metal-works-2`. The credit is shown beside each work.
 
 - de43d186, Walking Shakyamuni Buddha (bronze-1): 15th century, Thailand. Minneapolis Institute of Art, 31.115. The William Hood Dunwoody Fund. 3D model: Minneapolis Institute of Art, CC0 1.0. [Model](https://sketchfab.com/3d-models/de43d1860fe24ad0878c357d253df58b), [licence](https://creativecommons.org/publicdomain/zero/1.0/). Changes: lighter, size, turned.
 - 05a8ca5e, Pair of naga finials (bronze-2): 1100s, Cambodia, probably Angkor. Cleveland Museum of Art, 1987.14. Leonard C. Hanna Jr. Fund. 3D model: Cleveland Museum of Art, CC0 1.0. [Model](https://sketchfab.com/3d-models/05a8ca5e91bd468eb07726086627b906), [licence](https://creativecommons.org/publicdomain/zero/1.0/). Changes: lighter.
@@ -21,6 +21,7 @@ From `sources.json` in the archives `bronze-1.zip`, `bronze-1b.zip` and `bronze-
 - 5bc151d9, Shiva Nataraja (Lord of the Dance) (bronze-10): c. 1100, India. Minneapolis Institute of Art, 29.2. Gift of Mrs. E. C. Gale. 3D model: Minneapolis Institute of Art, CC0 1.0. [Model](https://sketchfab.com/3d-models/5bc151d954f74b238079726bf2205c23), [licence](https://creativecommons.org/publicdomain/zero/1.0/). Changes: lighter, turned.
 - d8c646aa, Ritual wine ewer (gong) with masks (taotie), dragons, and real animals (bronze-11): ca. 1100-1050 BCE, China. National Museum of Asian Art, Smithsonian Institution, F1961.33a-b. Gift of Eugene and Agnes E. Meyer. 3D model: Smithsonian Institution, CC0 1.0. [Record](https://asia.si.edu/object/F1961.33a-b/), [licence](https://creativecommons.org/publicdomain/zero/1.0/). Changes: lighter, turned; vessel and lid are two scans, set together as in the museum's scene.
 - f27bf87f, Kneeling figure (bronze-12): 4th century BCE, China, near Luoyang. Minneapolis Institute of Art, 50.46.114. Bequest of Alfred F. Pillsbury. 3D model: Minneapolis Institute of Art, CC0 1.0. [Model](https://sketchfab.com/3d-models/f27bf87fd91f4b09a384717f36ec7629), [record](https://collections.artsmia.org/art/825), [licence](https://creativecommons.org/publicdomain/zero/1.0/). Changes: lighter, size, turned.
+- ca77ae13, Zun wine vessel in the shape of an owl (bronze-13): 13th–12th century BCE, China. Minneapolis Institute of Art, 50.46.116a, b. Bequest of Alfred F. Pillsbury. 3D model: Minneapolis Institute of Art, CC0 1.0. [Model](https://sketchfab.com/3d-models/ca77ae1351ca4b1c9a7d403e09e1c4af), [record](https://collections.artsmia.org/art/827), [licence](https://creativecommons.org/publicdomain/zero/1.0/). Changes: lighter, size; the lid stays closed.
 
 ## Enlargement
 

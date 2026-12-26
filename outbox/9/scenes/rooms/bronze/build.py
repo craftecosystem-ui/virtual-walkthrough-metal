@@ -248,7 +248,7 @@ def bays():
         aim = at + UP * (h + size[1] * .55)
         wide = 2 * math.degrees(math.atan(.62 * math.hypot(size[0], size[1]) / 3.6)) + 1.6
         e = -1 if (BAYS[n][0] > 0 or n in (5, 12)) and n != 11 else 1    # away from the axis of the Buddha
-        k = {10: 1.5, 2: .52, 3: .40, 4: .63, 5: .75, 6: .48, 11: .47, 12: .42}.get(n, .64)                 # measured by look.py: each work 1.2 to 1.6 times as light as its own file
+        k = {10: 1.5, 2: .52, 3: .40, 4: .63, 5: .75, 6: .48, 11: .34, 12: .24, 13: .60}.get(n, .64)                 # measured by look.py: each work 1.2 to 1.6 times as light as its own file
         if n == 10:                                       # his own light, from low on the left: his shadow stands large on the calm field
             p = at - out * 1.42 + side * .85 + UP * (h + .11)
             to = at + UP * (h + .11) - (p - at - UP * (h + .11)) * 1.0 + UP * 1.70   # its lower edge ends at his feet: the block throws no shadow
@@ -257,7 +257,7 @@ def bays():
             H.light("dance", "SPOT", p + unit(to - p) * .06, 82, (1, .90, .76), size=.045, to=to, wide=74, blend=1.0)
             lamp(at - out * 2.2 - side * 1.5 + UP * (h + 2.4), aim, k, wide)
             continue
-        lamp(at - out * 2.35 + side * e * 1.35 + UP * (h + (1.75 if n in (11, 12) else 2.7)), aim, k, wide)     # lower for the two small figures: their shadow reaches the cloth
+        lamp(at - out * 2.35 + side * e * 1.35 + UP * (h + (1.75 if n in (11, 12, 13) else 2.7)), aim, k, wide)     # lower for the three small figures: their shadow reaches the cloth
         if n in BIG:                                      # the other lamp also reaches the enlargement behind
             lamp(at - out * 1.35 - side * e * 1.75 + UP * (h + 2.1), s + out * .06 + UP * (h + size[1] * 1.5), k * .34, 15, (.80, .90, 1.0), body=False)
         else:
@@ -324,7 +324,7 @@ def buddha():
     for g, k in ((-26, 300), (0, 270), (26, 300)):       # low, like a glow round him, from each door and from the front
         a = math.radians(g)
         H.light("pool", "SPOT", H.at(a * .8, 4.3, 3.6), k, (1, .84, .62), size=.30, to=H.at(a, float(ground(a, 1.0)), 1.05), wide=66, blend=1.0)
-    for n, turn_, k in ((2, -13, 580), (3, -13, 640), (11, 13, 500), (12, 20, 400)):    # and one behind the finials, the bells and the ewer and the kneeling man: narrow, it passes above them
+    for n, turn_, k in ((2, -13, 580), (3, -13, 640), (11, 13, 460), (12, 20, 300), (13, 13, 460)):    # and one behind the finials, the bells, the ewer, the owl and the kneeling man: narrow, it passes above them
         a = math.radians(BAYS[n][0])
         H.light("pool", "SPOT", H.at(a + math.radians(turn_), 5.0, 2.5), k, (1, .84, .62), size=.25, to=H.at(a, float(ground(a, 1.0)), BAYS[n][1] + .68), wide=32, blend=1.0)
 

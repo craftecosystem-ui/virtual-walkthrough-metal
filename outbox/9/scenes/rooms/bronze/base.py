@@ -13,8 +13,8 @@ BACK, DEEP = .35, 1.12                                    # from the wall to the
 BUDDHA, BASE = 2.2, .78                                   # metres outwards from the middle of the bell; height of the foot plate
 QUIET = 1.95                                              # the ring at which every line of the floor ends
 # works by stand: bearing from the bell's own, height of the seat
-BAYS = {7: (-101, 1.24), 9: (-82, 1.28), 3: (-64, 1.12), 6: (-46, 1.14), 12: (-29, 1.20), 5: (-13, 1.18), 11: (14, 1.26), 8: (40, 1.30), 4: (59, .90), 2: (76, 1.16), 10: (97, .98)}
-WIDE = {4: .47, 3: .47, 10: .23, 8: .17, 7: .22, 6: .32, 9: .165, 5: .19, 2: .26, 11: .22, 12: .17}  # half the width of the seat, .33 for the others
+BAYS = {7: (-101, 1.24), 9: (-82, 1.28), 3: (-64, 1.12), 6: (-46, 1.14), 12: (-29, 1.20), 5: (-13, 1.18), 11: (13, 1.26), 13: (29, 1.22), 8: (45, 1.30), 4: (60.5, .90), 2: (76, 1.16), 10: (97, .98)}
+WIDE = {4: .47, 3: .47, 10: .23, 8: .17, 7: .22, 6: .32, 9: .165, 5: .19, 2: .26, 11: .22, 12: .17, 13: .18}  # half the width of the seat, .33 for the others
 BIG = {6: 2.2}                                            # an enlargement behind the true piece; none above the sacred ones
 
 

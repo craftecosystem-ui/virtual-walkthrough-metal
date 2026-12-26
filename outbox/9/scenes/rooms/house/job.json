@@ -10,6 +10,7 @@
  "clamp": 8.5,
  "bake": {
   "samples": 24,
+  "fine": 256,
   "size": 4096
  },
  "captures": [
