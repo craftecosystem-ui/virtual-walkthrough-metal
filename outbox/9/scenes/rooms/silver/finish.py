@@ -19,12 +19,12 @@ bell.main(
 )
 
 # lamps the engine lights itself; the others only make the light picture
-LIVE = ("work", "side", "moon", "full")
+LIVE = ("work", "side", "moon", "full", "crown", "path")
 info = json.loads((form.BELLS / "shapes" / "silver" / "info.json").read_text(encoding="utf-8"))
 p = form.ROOMS / "silver" / "room.json"
 q = json.loads(p.read_text(encoding="utf-8"))
 assert len(info["lights"]) == len(q["beams"])
-q["beams"] = [{**b, **({"dark": True} if l.get("dark") else {})} for b, l in zip(q["beams"], info["lights"]) if l["name"] in LIVE]
+q["beams"] = [{**b, **({"gleam": False} if l.get("dark") else {})} for b, l in zip(q["beams"], info["lights"]) if l["name"] in LIVE]
 for w in info["works"]:                                   # each work in its true size, and its enlargement where it has one
     s = q["stands"][f"silver-{w['spot']}"]
     for k in ("scale", "pose", "shift"):
