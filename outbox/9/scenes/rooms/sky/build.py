@@ -135,6 +135,16 @@ def tint(q):
     return "honey" if v > .45 else "olive" if v > .12 else "amber"
 
 
+# a crystal's picture is drawn once on each stone; four sizes of the same pictures keep it true to scale: name, middle radius in metres
+CLASSES = (("a", .085), ("b", .178), ("c", .370), ("d", .770))
+
+
+def sized(q):
+    """The skin of a stone and its places in the picture, in metres."""
+    c, mid = min(CLASSES, key=lambda v: abs(math.log(q["r"] / v[1])))
+    return f"{tint(q)}-{c}", q["T"] * mid / (skins.REACH * skins.CELL)
+
+
 def stones(R, sheet, world, flat, u0=0.0, skin="iron"):
     """Hands a slab over: polished face, reveals, stones."""
     (P, N, I), (Q, M, T, J), S = sheet
@@ -147,7 +157,8 @@ def stones(R, sheet, world, flat, u0=0.0, skin="iron"):
         k = tint(q)
         count[k] = count.get(k, 0) + 1
         p, n = world(q["P"], q["N"])
-        R.add(k, p, n, q["T"], q["I"], L=q["P"][:, :2], dens=.5)
+        name, T = sized(q)
+        R.add(name, p, n, T, q["I"], L=q["P"][:, :2], dens=.5)
     print(len(S), "crystals", count, "faces: iron", len(I) + len(J), "stone", sum(len(q["I"]) for q in S))
 
 
@@ -507,7 +518,7 @@ def landing(R):
             T = np.stack([(P - P[0]) @ unit(P[1] - P[0]), (P - P[0]) @ unit(P[3] - P[0])], 1)
             R.only[f"only-landing-{name}-{z}"] = dict(P=P, N=np.broadcast_to(np.asarray(look, float), P.shape), T=T, I=I, skin=f"{skin}.{'south' if z else 'north'}")
         for side in (-1, 1):
-            R.lamps.append(dict(name="landing", kind="lamp", at=[float(v) for v in q(ramp + 1.1, side * 1.8, 1.5)], power=85, colour=[1, .74, .45], size=[.08, .08]))
+            R.lamps.append(dict(name="landing", kind="lamp", at=[float(v) for v in q(ramp + 1.1, side * 1.8, 1.5)], power=85, colour=[1, .74, .45], size=.08, seen=True))      # in the panorama only: the engine must not light them twice
 
 
 def room():
@@ -533,6 +544,9 @@ CAPTURES = [{"file": f"cap-{i + 1}.npy", "at": [round(float(v), 2) for v in p]} 
 def table():
     t, n = {}, 1024 if "small" in sys.argv else 2048
     skins.olivine(ME, t, TINTS, n=n)
+    for k in TINTS:
+        q = t.pop(k)
+        t.update({f"{k}-{c}": {**q, "metres": [round(m * mid / (skins.REACH * skins.CELL), 5) for m in q["metres"]]} for c, mid in CLASSES})
     skins.etched(ME, "iron", t, n=n, metal=.86, calm=1.15, paint=.16, rusty=.25, bars=((70, .35, 1.1, .009, .018), (260, .12, .5, .005, .009)))
     skins.etched(ME, "dark", t, n=n, seed=8, wide=6.4, tone=.80, dull=.06, metal=.72, calm=1.0, paint=.14, rusty=0, bars=((60, .8, 2.6, .013, .026), (150, .3, 1.2, .007, .012)))
     skins.etched(ME, "vault", t, n=n // 2, seed=11, wide=6.4, tone=.80, dull=.06, metal=.72, calm=.25, paint=.1, rusty=0, bars=((7, 1.6, 3.0, .026, .045),))

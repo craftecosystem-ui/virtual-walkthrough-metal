@@ -251,7 +251,7 @@ class Room:
         for name, v in self.only.items():             # neighbours, drawn and never handed over
             np.savez(at / f"{name}.npz", **{k: np.asarray(a, dict(I=np.int32, skin=None).get(k, np.float32)) for k, a in v.items()})
         (skin / "table.json").write_text(json.dumps({m: table[v[0]] for m, v in mesh.items()}), encoding="utf-8")
-        lights = [dict(name=l.get("name", l["kind"]), kind="POINT" if l["kind"] == "lamp" else "AREA", at=l["at"], power=l["power"], colour=l["colour"], size=l["size"], **({"to": l["to"], "spread": l["spread"]} if "to" in l else {"dark": True}), **({"dark": True} if l.get("dark") else {})) for l in self.lamps]
+        lights = [dict(name=l.get("name", l["kind"]), kind="POINT" if l["kind"] == "lamp" else "AREA", at=l["at"], power=l["power"], colour=l["colour"], size=l["size"], **({"seen": True} if l.get("seen") else {}), **({"to": l["to"], "spread": l["spread"]} if "to" in l else {"dark": True}), **({"dark": True} if l.get("dark") else {})) for l in self.lamps]
         works = [dict(id=g.get("work", g["stand"]), x=g["at"][0], y=g["at"][1], z=g["at"][2], size=g["size"], turn=g.get("turn", 0), **{k: g[k] for k in ("scale", "pose", "look") if k in g}) for g in self.guests]
         ghosts = [m for m, v in mesh.items() if "glowColour" in table[v[0]]]
         (at / "info.json").write_text(json.dumps(dict(centre=[0, 0], lights=lights, works=works, ghosts=ghosts, tops={k: v["top"] for k, v in self.stands.items()})), encoding="utf-8")
