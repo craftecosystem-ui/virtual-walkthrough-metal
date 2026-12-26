@@ -451,7 +451,7 @@ def spots(R, G, q, wide, value, brown=False):
 
 def bands(R, p, r, y):
     for v in (.082, y - .060):
-        R.turned("v-brass", half(r + .004, .008, 3), p + [0, v, 0], 28, dens=.4)
+        R.turned("v-brass", half(r + .004, .008, 3), p + [0, v, 0], 26, dens=.4)
 
 
 def base(R, G, h, w, t, d, more=0, eye=1.50):
@@ -461,9 +461,9 @@ def base(R, G, h, w, t, d, more=0, eye=1.50):
     r = max(.17, math.hypot(w, d) / 2 + .045) + more
     y = float(np.clip(eye - t * .5, .72, 1.18))
     p = np.array([top[0], Y, top[2]])
-    R.turned("v-bronze", soften([(r + .06, -.01), (r + .06, .05, .015), (r + .01, .075, .01), (r - .02, .11, .03), (r - .02, y - .10, .03), (r + .005, y - .05, .012), (r + .005, y - .004, .006), (r - .012, y)], .02, 2), p, 28, dens=1.2)
+    R.turned("v-bronze", soften([(r + .06, -.01), (r + .06, .05, .015), (r + .01, .075, .01), (r - .02, .11, .03), (r - .02, y - .10, .03), (r + .005, y - .05, .012), (r + .005, y - .004, .006), (r - .012, y)], .02, 2), p, 26, dens=1.2)
     bands(R, p, r, y)
-    R.turned("v-felt", [(r - .012, y), (1e-9, y + .001)], p, 28, dens=H.FELT)
+    R.turned("v-felt", [(r - .012, y), (1e-9, y + .001)], p, 26, dens=H.FELT)
     return p, r, y
 
 
