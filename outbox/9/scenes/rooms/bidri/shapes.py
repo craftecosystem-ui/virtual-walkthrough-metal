@@ -94,7 +94,7 @@ def middle():
     column(tuple(LARGE), .36, 1.18)
     column(tuple(PLACE[1]), .125, .98)
     aim = LARGE + UP * 1.40
-    lamp("work", aim + FRONT * 1.7 + SIDE * 1.05 + UP * 1.75, aim - FRONT * -.12 - UP * .10, 44, WARM, wide=30)
+    lamp("work", aim + FRONT * 1.7 + SIDE * 1.05 + UP * 1.75, aim + FRONT * .16 - UP * .14, 46, WARM, wide=48)
     lamp("edge", aim - FRONT * 1.15 - SIDE * 1.05 + UP * 1.25, aim, 40, COOL, wide=30)
     return {1: .98}
 
@@ -116,7 +116,7 @@ def shelf():
         aim = PLACE[n] + UP * (tops[n] + LIFT.get(n, 0) + w["height"] * .5)
         lamp("work", aim + FACE[n] * 1.25 + WAY[n] * .62 + UP * 1.75, aim, 30 * KEY[n], WARM, wide=21)
         # from behind and from the other side, over the edge of the back: it draws the outline of the work and wakes the silver on the black
-        lamp("edge", aim - FACE[n] * .10 - WAY[n] * .95 + UP * 1.25, aim, 26 * KEY[n], COOL, wide=30)
+        lamp("edge", aim - FACE[n] * .10 - WAY[n] * .95 + UP * 1.25, aim, 19 * KEY[n], COOL, wide=30)
     return tops
 
 
@@ -136,17 +136,23 @@ def holder():
 def lights():
     at = lambda b, r, y: spot(b, r, y, C)
     # the making: from inside over the middle, and from the door side along the raw metal
-    lamp("make", at(38, .95, 3.3), at(48, 2.65, .35), 15, CLEAR, wide=62)
-    lamp("make", at(92, 1.0, 3.3), at(94, 3.35, .60), 17, CLEAR, wide=56)
-    lamp("make", at(28, 6.4, 4.6), at(56, 2.75, .45), 8, CLEAR, wide=30)
-    # the flourish
-    lamp("flourish", at(262, 2.4, 4.6), at(296, 6.0, 1.5), 13, CLEAR, wide=48)
-    lamp("flourish", at(338, 7.6, 6.4), at(311, 5.5, 3.0), 13, CLEAR, wide=40)
+    lamp("make", at(30, .95, 2.9), at(44, 2.62, .40), 26, CLEAR, wide=66, size=.2)
+    lamp("make", at(88, .95, 2.9), at(92, 3.35, .60), 30, CLEAR, wide=60, size=.2)
+    lamp("make", at(20, 7.6, 3.4), at(62, 2.8, .45), 20, CLEAR, wide=26, size=.3)
+    # low over the middle, so that the silver on the back throws the light to whoever stands at the door or in the middle
+    for b, k in ((140, 6.5), (170, 7.5), (200, 8), (230, 7.5), (262, 7)):
+        lamp("wash", at(b, .9, 3.0), at(b, 6.9, 1.45), k, CLEAR, wide=36, size=.25)
+    # the flourish: its face from the middle, its edges from the door side
+    lamp("flourish", at(270, 1.6, 3.4), at(300, 5.9, 1.7), 17, CLEAR, wide=50, size=.25)
+    lamp("flourish", at(345, 8.4, 4.2), at(306, 5.7, 2.6), 22, CLEAR, wide=40, size=.3)
+    lamp("flourish", at(300, 9.4, 6.4), at(314, 5.2, 3.6), 16, CLEAR, wide=40, size=.3)
+    # one lamp over the far side of the middle: the line on the floor carries its light to the door
+    lamp("line", at(180, 1.9, 3.9), at(0, 6.2, 0), 7, CLEAR, wide=52, size=.3)
     # two sides of the dome, lit from behind the stroke; the rest only glimmers
-    for b, k in ((155.9, 22), (245.9, 15)):
-        lamp("field", at(b, 8.15, 1.5), at(b, 9.9, 5.4), k, (.90, .95, 1), size=.10, wide=74)
+    for b, k in ((155.9, 30), (245.9, 22)):
+        lamp("field", at(b, 7.95, 1.1), at(b, 9.6, 6.2), k, (.90, .95, 1), size=.7, wide=80)
     for b in (20, 110, 200, 290):
-        H.light("dome", "AREA", at(b, 3.2, 4.4), 26, (.84, .91, 1), size=2.2, to=at(b, 8.6, 7.4), spread=150)
+        H.light("dome", "AREA", at(b, 3.2, 4.4), 75, (.84, .91, 1), size=2.6, to=at(b, 8.6, 7.4), spread=150)
 
 
 def blocked():
@@ -158,8 +164,8 @@ def blocked():
         w = (R.d[i] / 2 + np.array([R.flare(j) for j in i]) + .10)[:, None]
         P = np.concatenate([R.M[i] - R.N[i] * w, (R.M[i] + R.N[i] * (R.d[i, None] / 2 + .16))[::-1]])
         out.append(dict(what="stroke", floor=0, high=2.0, poly=[[round(float(x), 3), round(float(z), 3)] for x, _, z in P]))
-    circle = lambda p, r: [[round(float(p[0] + r * math.sin(a)), 3), round(float(p[2] - r * math.cos(a)), 3)] for a in np.linspace(0, TAU, 16, endpoint=False)]
-    return out + [dict(what="column", floor=0, high=1.7, poly=circle(LARGE, .46)), dict(what="column", floor=0, high=1.2, poly=circle(PLACE[1], .20))]
+    p = [np.array(C) + FRONT * f + SIDE * e for f, e in ((-.52, -.26), (-.28, -.46), (.10, -.46), (.45, -.24), (.82, -.18), (.82, .18), (.45, .24), (.10, .46), (-.28, .46), (-.52, .26))]
+    return out + [dict(what="columns", floor=0, high=1.7, poly=[[round(float(v[0]), 3), round(float(v[2]), 3)] for v in p])]
 
 
 def main(export=False):
@@ -182,7 +188,7 @@ def main(export=False):
     print("live lamps", sum(l["name"] in LIVE for l in H.lights), "of", len(H.lights))
 
 
-LIVE = ("work", "edge", "make", "flourish", "field")
+LIVE = ("work", "edge", "make", "wash", "flourish", "line", "field")
 
 
 if __name__ == "__main__":

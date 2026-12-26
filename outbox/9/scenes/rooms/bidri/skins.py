@@ -91,12 +91,12 @@ def making(t):
         U = np.repeat((A.u0 + (np.arange(4096, dtype=np.float32) + .5) * A.px)[None], h, 0)
         coat, chisel, let, soil, paste = steps(U, A, .3)
         c, r, q = zinc(A, U, .3)
-        m = np.ones_like(o)
+        m = np.full_like(o, .55)
         fine = A.stain(.09, .5, (.4, .9))
         # the coat that only serves to make the drawn line seen
         c = mix(c, V(.030, .031, .035) * (1 + .8 * fine[..., 0:1]), .90 * coat)
         r = mix(r, .60 + .1 * fine[..., 1], coat)
-        m = m - .85 * coat
+        m = m * (1 - .85 * coat)
         # the line of the point: bright, a hair wide, not quite steady
         edge = np.clip(1 - np.abs(gaussian_filter(o, 1.1) - .5) / .34, 0, 1) * (.55 + .45 * smooth(.2, .6, fine[..., 0]))
         inner = np.clip(cu * 1.0, 0, 1)
@@ -129,7 +129,7 @@ def making(t):
     gc, gr, gs = ground(A, .3)
     c = mix(mix(c, V(.030, .031, .035), .9 * coat), gc, np.maximum(soil, 0))
     c = mix(c, V(.060, .040, .025), .85 * paste)
-    save(ME, "makeback", c, np.maximum(mix(r + (.62 - r) * coat, gr, soil), .8 * paste), (1 - .85 * coat) * (1 - soil) * (1 - .9 * paste), q * (1 - soil)[..., None] + gs * soil[..., None], (2 * PANEL, h * A.px), t)
+    save(ME, "makeback", c, np.maximum(mix(r + (.62 - r) * coat, gr, soil), .8 * paste), .55 * (1 - .85 * coat) * (1 - soil) * (1 - .9 * paste), q * (1 - soil)[..., None] + gs * soil[..., None], (2 * PANEL, h * A.px), t)
 
 
 def gardens(t):
@@ -178,6 +178,7 @@ def plain(t):
     save(ME, "satin", mix(BLACK, SOOT, .7 * mid[..., 1]), .40 + .12 * mid[..., 0] + .06 * fine[..., 1], .05, A.slope("beat", .6, .05) + A.slope("rub", .3, .9), (S, S), t)
     paint.ring(ME, t, tile=.6, n=512, rough=(.20, .38))
     paint.ring(ME, t, name="filed", metal=(.55, .56, .575), old=(.34, .345, .35), tile=.6, n=512, rough=(.30, .48))
+    paint.ring(ME, t, name="edge", metal=(.90, .895, .875), old=(.66, .65, .63), tile=.6, n=512, rough=(.34, .46))
     flat(ME, "lampglow", (1, .9, .78), t, glow=(16, 14, 11))
     w, W_, H_ = 512, .40, .80
     px = W_ / w
