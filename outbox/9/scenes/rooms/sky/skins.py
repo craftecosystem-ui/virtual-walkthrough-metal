@@ -64,9 +64,10 @@ def save(me, name, t, c, r, m, h, table, glow=None, lean=(0, 0), **more):
 WAYS = [math.radians(14 + 60 * k) for k in range(3)]     # a cut along a face of the octahedron: three families of plates at sixty degrees
 
 
-def etched(me, name, table, tone=1.0, seed=3, wide=3.2, n=2048, big=1.0, dull=0.0, metal=1.0, calm=1.0, bars=None, rusty=1.0):
+def etched(me, name, table, tone=1.0, seed=3, wide=3.2, n=2048, big=1.0, dull=0.0, metal=1.0, calm=1.0, bars=None, rusty=1.0, paint=None):
     """The bands that acid brings out in iron that cooled slowly: long plates in three directions, finer ones between them, thin bright skins along their edges.
     The face is polished flat. Nothing stands out: each plate leans by a hair and shines at its own angle."""
+    paint = calm if paint is None else paint         # how far the bands differ in colour; with little of it they show only where light grazes them
     t = Tile(wide, wide, n, seed)
     rng = np.random.default_rng(seed)
     z = t.x.shape
@@ -98,9 +99,9 @@ def etched(me, name, table, tone=1.0, seed=3, wide=3.2, n=2048, big=1.0, dull=0.
     plate = own >= 0
     fine, mid, broad = t.noise(.006 * big, 1), t.noise(.09 * big, 2), t.noise(.9 * big, 3)
     edge = np.exp(-(ridge / max(.0009 * big, .8 * t.px)) ** 2)
-    lit = 1 + calm * (np.choose(way.astype(int), [.96, .86, 1.05]) - 1)
-    c = V(.360, .352, .342) * (np.where(plate, lit * (.98 + .16 * calm * (own - .5)), 1 - .24 * calm) * (.93 + .14 * mid))[..., None]
-    c = mix(c, V(.56, .53, .48), .30 * edge)
+    lit = 1 + paint * (np.choose(way.astype(int), [.96, .86, 1.05]) - 1)
+    c = V(.360, .352, .342) * (np.where(plate, lit * (.98 + .16 * paint * (own - .5)), 1 - .24 * paint) * (.93 + .14 * mid))[..., None]
+    c = mix(c, V(.56, .53, .48), .30 * edge * min(1, paint * 1.6))
     rust = smooth(.66, .95, .6 * broad + .4 * mid) * (.3 + .7 * (1 - plate)) * rusty
     c = mix(c, V(.20, .125, .075), .22 * rust) * tone
     r = np.where(plate, .32 + calm * (np.choose(way.astype(int), [-.02, .09, -.07]) + .07 * (own - .5)), .32 + .15 * calm) + .05 * (fine - .5) + .14 * rust - .03 * edge + dull

@@ -27,7 +27,7 @@ DOORS = {"north": float((IN + outer(13.6)) / 2), "south": float((IN + outer(166.
 WARM, SOFT, COOL, MOON = (1, .80, .58), (1, .90, .78), (.82, .90, 1.0), (.88, .94, 1.0)
 HIGH = 6.2      # the pallasite is laid out on a flat sheet this high; the wall itself is 5.3 m high in the south, 7.4 in the north
 # colour and strength of the light in the stone: it reaches the eye through a hand's breadth of olivine
-TINTS = {"honey": (1.15, .70, .085), "olive": (.82, .63, .075), "amber": (.86, .45, .045), "night": (.40, .335, .055)}
+TINTS = {"honey": (2.10, 1.18, .12), "olive": (1.05, 1.28, .14), "amber": (1.60, .74, .06), "night": (.62, .56, .08)}
 
 
 class Wall:
@@ -76,10 +76,19 @@ class Wall:
 WALL = Wall()
 STAND = {s["id"]: s for s in P_["stands"] if s["level"] == ME}
 CALM = [math.degrees(math.atan2(STAND[f"sky-east-{k}"]["x"], -STAND[f"sky-east-{k}"]["z"])) for k in range(8, 13)]
+# the great window: a whole bay from the floor to the vault, sawn thin and held against the light; what is left of the river runs away from it to the north
+BAY = (126.0, 163.0)
+FROM, TO = (float(WALL.place(a)) for a in BAY)
+
+
+def bay(s, y):
+    """How far a place lies inside the window, in metres; its border goes its own way, as the stones do."""
+    return min(s - FROM - .55 * math.sin(y * 1.5 + .6) - .30 * math.sin(y * 3.9), TO - s - .40 * math.sin(y * 1.8 + 2))
+
+
 # where light stands behind the wall: one river in three arms, from the south door to the north; bearing, height, half width
-DRIFTS = [[(166, 1.1, .55), (161, 1.5, .75), (156, 2.7, .55), (150, 4.0, .40), (144, 2.9, .70), (138, 1.7, 1.00), (131, 1.3, .75), (127, 1.0, .35)],
-          [(113, 1.0, .40), (108, 1.5, .85), (102, 2.3, .85), (96, 3.4, .50), (90, 4.3, .30)],
-          [(81, 1.1, .45), (76, 1.7, .85), (70, 2.7, .60), (62, 4.0, .36), (52, 3.2, .42), (45, 2.0, .55), (39, 1.2, .35)]]
+DRIFTS = [[(127, 3.6, .60), (122, 3.9, .42), (116, 3.7, .30), (110, 3.2, .26), (104, 2.4, .30), (99.5, 1.9, .20)],
+          [(70, 3.6, .20), (64, 3.1, .28), (58, 3.4, .22), (52, 3.9, .14)]]
 RIVER = []
 for d in DRIFTS:
     q = np.array(d, float)
@@ -92,24 +101,35 @@ def light(s, y):
     d = np.hypot(RIVER[:, 0] - s, RIVER[:, 1] - y)
     i = int(np.argmin(d / RIVER[:, 2]))
     k = d[i] / RIVER[i, 2]
+    if bay(s, y) > -.2:                              # the light stands behind the middle of the window
+        return 1.3, math.atan2(2.4 - y, .5 * (FROM + TO) - s) + 1.1 * math.sin(s * 2.3 + y * 3.1)
     return float(np.exp(-.69 * k ** 2)), math.atan2(RIVER[i, 1] - y, RIVER[i, 0] - s)
 
 
 def dense(s, y):
+    if bay(s, y) > 0:
+        return 2.0
     k = light(s, y)[0]
-    near = .012 + 1.15 * float(smooth(.05, .62, k))  # dark stones lie along the river; beyond it the iron is bare but for a few
+    near = .006 + .16 * math.exp(-max(0, -bay(s, y)) / .7)
+    near +=  1.15 * float(smooth(.05, .62, k)) if k <= 1 else 0  # dark stones lie along the river; beyond it the iron is bare but for a few
     for a in CALM:                                   # behind every work nothing at all
         near *= min(1, (((s - WALL.place(a)) / 1.7) ** 2 + ((y - 1.45) / 1.6) ** 2) ** 2)
     return near * float(smooth(4.9, 4.0, y))          # none where the wall bends over: there they would be seen stretched
 
 
 def big(s, y):
-    return .62 if y > .8 else .30
+    if bay(s, y) > 0:                                # from the size of a hand to two metres
+        return min(1.0, .16 + .85 * bay(s, y), .30 + .8 * y)
+    return .34 if y > .8 else .24
 
 
 def tint(q):
     if not q["lit"]:
         return "night"
+    if q["much"] > 1:                                # honey in the heart of the window, green towards its border
+        s, y = q["at"]
+        v = q["dice"][0] + .22 * math.sin(s * .9 + 1.0) * math.cos(y * 1.1) + .10 * min(3, bay(s, y)) - .15
+        return "amber" if q["dice"][1] < .13 else "honey" if v > .52 else "olive"
     v = q["dice"][0] + .25 * (q["much"] - .75)
     return "honey" if v > .45 else "olive" if v > .12 else "amber"
 
@@ -130,8 +150,13 @@ def stones(R, sheet, world, flat, u0=0.0, skin="iron"):
     print(len(S), "crystals", count, "faces: iron", len(I) + len(J), "stone", sum(len(q["I"]) for q in S))
 
 
+# the great ones are rare, so that many sizes lie side by side; in the window the stones fill their room and leave only a web of iron
+EAST = dict(seed=7, least=.092, most=1.0, tries=60000, step=lambda y: .15 if y < 2.8 else .20, rare=lambda r, s, y: 1 if r < .22 else .34 if r < .45 else .05 if bay(s, y) > 0 else 1,
+            swell=lambda s, y, r: 1 if bay(s, y) <= 0 else 1.30 if r < .4 else 1.08)
+
+
 def east_wall(R):
-    stones(R, slab(WALL.wide, HIGH, dense, big, light, seed=7), WALL.world, WALL.flat)
+    stones(R, slab(WALL.wide, HIGH, dense, big, light, **EAST), WALL.world, WALL.flat)
 
 
 # a few stones that strayed over from the east: bearing (mirrored), height, reach, and whether light stands behind them
@@ -326,11 +351,25 @@ def gallery(R, west):
     if west:
         star_plate(R)
     else:
+        window_light(R)
         river_light(R)
         for a in np.linspace(20, 160, 10):           # along the polished iron, close: every plate answers in its own way
             ro = float(outer(a))
             h = float(vault(ro - 1.65)) - Y
             beam(R, pt(ro - .85, a, Y + h - .9), pt(ro - .10, a, Y + 1.0), 13, WARM, (3.6, .06), 110, unit(pt(1, a + 90, 0)))
+
+
+def window_light(R):
+    """The window throws its colours into the room: broad light on the floor, the vault and the iron across, and pools of honey and green on the floor before it."""
+    H_, G_, A_ = (1, .62, .17), (.60, .92, .22), (1, .44, .09)
+    for i, a in enumerate(np.linspace(BAY[0] + 3, BAY[1] - 3, 7)):
+        for y, power in ((1.5, 300), (3.7, 330)):
+            P, N = WALL.world(np.array([[float(WALL.place(a)), y, .18]]), np.array([[0., 0, 1]]))
+            beam(R, P[0], P[0] + N[0] * 3 + [0, -.5 if y < 2 else -.1, 0], power, (H_, G_)[(i + (y > 2)) % 2], (1.8, 1.6), 165, unit(pt(1, a + 90, 0)), gleam=False)
+    for i, a in enumerate(np.linspace(BAY[0] + 2, BAY[1] - 2, 11)):      # one stone, one pool
+        P, N = WALL.world(np.array([[float(WALL.place(a)), 2.9 + .8 * (i % 3), .25]]), np.array([[0., 0, 1]]))
+        flat_ = unit(N[0] * [1, 0, 1])
+        beam(R, P[0], [*(P[0] + flat_ * (1.6 + 1.25 * (i * 2 % 5) / 2))[[0]], Y, (P[0] + flat_ * (1.6 + 1.25 * (i * 2 % 5) / 2))[2]], 150, (H_, G_, A_, H_, G_)[i % 5], (.35, .35), 34, gleam=False)
 
 
 def river_light(R):
@@ -430,6 +469,27 @@ def halls(R):
             beam(R, pt(r, z, Y + 3.75), pt(to, z, float(vault(to))), 22, COOL, (2.4, .1), 165, unit(pt(1, z + 90, 0)), gleam=False)
 
 
+def landing(R):
+    """The stairs' landing behind each door, as a stand-in for drawing and bake only: it belongs to the stairs' maker, and so do its lanterns. Its light falls through our door."""
+    ramp = P_["lay"][ME]["ramp"]
+    for z in (0, 180):
+        n, t = into(z), unit(pt(1, z + 90, 0))
+        q = lambda r, x, y: n * r + t * x + np.array([0, Y + y, 0])
+        for name, skin, c, look in (("floor", "floor", [(EDGE + .05, -1.95, 0), (EDGE + .05, 1.95, 0), (ramp + 2.4, 1.95, 0), (ramp + 2.4, -1.95, 0)], [0, 1., 0]),
+                                    ("top", "vault", [(EDGE + .05, -1.95, 3), (EDGE + .05, 1.95, 3), (ramp + 2.4, 1.95, 3), (ramp + 2.4, -1.95, 3)], [0, -1., 0]),
+                                    ("end", "vault", [(ramp + 2.4, -1.95, 0), (ramp + 2.4, 1.95, 0), (ramp + 2.4, 1.95, 3), (ramp + 2.4, -1.95, 3)], -n),
+                                    ("left", "vault", [(EDGE + .05, -1.95, 0), (ramp + 2.4, -1.95, 0), (ramp + 2.4, -1.95, 3), (EDGE + .05, -1.95, 3)], t),
+                                    ("right", "vault", [(EDGE + .05, 1.95, 0), (ramp + 2.4, 1.95, 0), (ramp + 2.4, 1.95, 3), (EDGE + .05, 1.95, 3)], -t)):
+            P = np.array([q(*v) for v in c])
+            I = np.array([[0, 1, 2], [0, 2, 3]])
+            if np.cross(P[1] - P[0], P[2] - P[0]) @ np.asarray(look) < 0:
+                I = I[:, ::-1]
+            T = np.stack([(P - P[0]) @ unit(P[1] - P[0]), (P - P[0]) @ unit(P[3] - P[0])], 1)
+            R.only[f"only-landing-{name}-{z}"] = dict(P=P, N=np.broadcast_to(np.asarray(look, float), P.shape), T=T, I=I, skin=f"{skin}.{'south' if z else 'north'}")
+        for side in (-1, 1):
+            R.lamps.append(dict(name="landing", kind="lamp", at=[float(v) for v in q(ramp + 1.1, side * 1.8, 1.5)], power=85, colour=[1, .74, .45], size=[.08, .08]))
+
+
 def room():
     R = Room(ME)
     R.part = "east"
@@ -442,6 +502,7 @@ def room():
     R.lamps += [{**l, **{k: flip(l[k]) for k in ("at", "to", "long") if k in l}} for l in W.lamps]
     R.guests += [{**g, "at": flip(g["at"])} for g in W.guests]
     halls(R)
+    landing(R)
     return R
 
 
@@ -452,9 +513,9 @@ CAPTURES = [{"file": f"cap-{i + 1}.npy", "at": [round(float(v), 2) for v in p]} 
 def table():
     t, n = {}, 1024 if "small" in sys.argv else 2048
     skins.olivine(ME, t, TINTS, n=n)
-    skins.etched(ME, "iron", t, n=n, metal=.80, calm=.85, rusty=.5, bars=((34, .5, 1.5, .020, .042), (40, .25, .9, .008, .015)))
-    skins.etched(ME, "dark", t, n=n, seed=8, wide=6.4, tone=.80, dull=.06, metal=.72, calm=.60, rusty=0, bars=((22, .9, 3.0, .026, .050), (16, .5, 1.6, .010, .018)))
-    skins.etched(ME, "vault", t, n=n // 2, seed=11, wide=6.4, tone=.80, dull=.06, metal=.72, calm=.25, rusty=0, bars=((7, 1.6, 3.0, .026, .045),))
+    skins.etched(ME, "iron", t, n=n, metal=.86, calm=1.15, paint=.16, rusty=.25, bars=((70, .35, 1.1, .009, .018), (260, .12, .5, .005, .009)))
+    skins.etched(ME, "dark", t, n=n, seed=8, wide=6.4, tone=.80, dull=.06, metal=.72, calm=1.0, paint=.14, rusty=0, bars=((60, .8, 2.6, .013, .026), (150, .3, 1.2, .007, .012)))
+    skins.etched(ME, "vault", t, n=n // 2, seed=11, wide=6.4, tone=.80, dull=.06, metal=.72, calm=.25, paint=.1, rusty=0, bars=((7, 1.6, 3.0, .026, .045),))
     skins.lit(ME, "evening", t, (.62, .74, 1.0), 1.2)
     skins.plain(ME, "steel", t, (.155, .150, .146), rough=.32, seed=22, n=512, wide=.8, metal=.6, cloud=.14, worn=.12)
     skins.plain(ME, "top", t, (.075, .073, .072), rough=.36, seed=24, n=512, wide=.8, metal=.75, cloud=.12, worn=.08)

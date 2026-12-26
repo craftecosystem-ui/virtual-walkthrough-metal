@@ -32,8 +32,8 @@ def power(p, w):
     return rows
 
 
-def pack(wide, high, dense, big, seed, tries=26000, least=.075, most=.60):
-    """Stones as discs: the great ones first, small ones in what is left. dense(s, y): how likely a stone lies there. big(s, y): the largest radius there."""
+def pack(wide, high, dense, big, seed, tries=26000, least=.075, most=.60, rare=None):
+    """Stones as discs: the great ones first, small ones in what is left. dense(s, y): how likely a stone lies there. big(s, y): the largest radius there. rare(r, s, y): the share of that size that is taken."""
     rng = np.random.default_rng(seed)
     P, R = np.zeros((0, 2)), np.zeros(0)
     for i in range(tries):
@@ -42,6 +42,8 @@ def pack(wide, high, dense, big, seed, tries=26000, least=.075, most=.60):
         r = min(max(r, least), most)
         q = rng.uniform((0, 0), (wide, high))
         if r > big(*q) or rng.random() > dense(*q) or q[1] < r * .3:
+            continue
+        if rare and rng.random() > rare(r, *q):
             continue
         lone = -.03 + .30 * rng.random() * max(0, 1 - dense(*q))
         gap = np.hypot(*(P - q).T) - R - r * .97 if len(P) else np.ones(1)
@@ -83,8 +85,8 @@ def ring_faces(rows, n):
     return np.concatenate([np.concatenate([np.stack([r * n + k, r * n + j, r * n + n + j], 1), np.stack([r * n + k, r * n + n + j, r * n + n + k], 1)]) for r in range(rows - 1)])
 
 
-def slab(wide, high, dense, big, light, seed=5, step=lambda y: .125 if y < 2.8 else .22, tries=26000):
-    """light(s, y) gives how much light stands behind a place and which way it is brightest.
+def slab(wide, high, dense, big, light, seed=5, step=lambda y: .125 if y < 2.8 else .22, tries=26000, most=.60, rare=None, swell=None, least=.075):
+    """light(s, y) gives how much light stands behind a place and which way it is brightest; more than 1: a window, where nearly every stone is lit. swell(s, y, r): how far a stone fills its room.
     iron: the polished face; reveal: the iron that goes down to the stones, with its own places in the picture; stones: a list."""
     rng = np.random.default_rng(seed + 100)
     face, rim, stones = [[], [], [], 0], [[], [], [], [], 0], []
@@ -93,7 +95,7 @@ def slab(wide, high, dense, big, light, seed=5, step=lambda y: .125 if y < 2.8 e
         face[0].append(p); face[1].append(n); face[2].append(i + face[3])
         face[3] += len(p)
 
-    P, R = pack(wide, high, dense, big, seed, tries)
+    P, R = pack(wide, high, dense, big, seed, tries, least=least, most=most, rare=rare)
     F = fill(P, R, wide, high, seed)
     p, w = np.concatenate([P, F]), np.r_[R ** 2, np.full(len(F), .16 ** 2)]
     size = np.r_[R, np.zeros(len(F))]
@@ -115,10 +117,10 @@ def slab(wide, high, dense, big, light, seed=5, step=lambda y: .125 if y < 2.8 e
         if inside:                                     # broken faces of its own, and never over the edge of its cell
             m = rng.integers(5, 8)
             g = (np.arange(m) + rng.uniform(-.36, .36, m)) * TAU / m + rng.uniform(0, TAU)
-            long_, thin = rng.uniform(0, math.pi), rng.uniform(.58, .95)
+            long_, thin = rng.uniform(0, math.pi), rng.uniform(.58, .95) if r0 < .4 else rng.uniform(.74, .92)
             own = np.min([rng.uniform(.90, 1.08) * math.hypot(math.cos(k - long_), thin * math.sin(k - long_)) / np.maximum(np.cos(a - k), .12) for k in g], 0)
-            r = np.minimum(r0 * np.minimum(own * (1.02 + .08 * min(1, dense(*c))), 1.45), far - rng.uniform(.011, .026))
-            for _ in range(3):
+            r = np.minimum(r0 * np.minimum(own * (1.02 + .08 * min(1, dense(*c))), 1.45) * (swell(*c, r0) if swell else 1), far - rng.uniform(.011, .026))
+            for _ in range(3 if r0 < .4 else 1):       # a great one keeps its broken faces
                 r = .5 * r + .25 * (np.roll(r, 1) + np.roll(r, -1))
             r = np.minimum(r, far - .011)
         if not inside or r.min() < .024 or r.mean() < .05:                              # bare iron
@@ -152,7 +154,7 @@ def slab(wide, high, dense, big, light, seed=5, step=lambda y: .125 if y < 2.8 e
         nn = np.r_[np.c_[-lean + e * .14, np.ones(n)], np.c_[-lean + e * .05, np.ones(n)], [[*-lean, 1]]]
         F_ = np.concatenate([ring_faces(2, n), np.stack([n + np.arange(n), n + np.roll(np.arange(n), -1), np.full(n, 2 * n)], 1)])
         much, way = light(*c)
-        lit = much > .5 and rng.random() < .72
+        lit = much > .5 and rng.random() < (.72 if much <= 1 else .93 if r0 < .4 else 1)
         a = a - way - rng.normal(0, .35)               # the bright side of its picture looks to where the light stands
         disc = np.stack([np.cos(a), np.sin(a) * rng.choice([-1, 1])], 1)
         i = rng.integers(0, LIT) if lit else rng.integers(LIT, ACROSS ** 2)
