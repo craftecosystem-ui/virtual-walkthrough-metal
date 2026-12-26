@@ -143,7 +143,7 @@ def petal(t, kind, w=1536):
         p[c] = p[c] * (1 - on) + on * np.clip(.48 * q + .7 * tone + .03 * cloud[c] - .16 * smooth(4, 10, cy), 0, 1)
         dirt[c] = dirt[c] * (1 - on) + (1 - on) * .75 * np.exp(-((d - r) / (.10 * r + .006)) ** 2) + on * .55 * smooth(.55, .1, q)
     c, r, m = metal(np.clip(p, 0, 1), np.clip(dirt * .82, 0, .80), .98 * mix(GROUND[kind], DULL, smooth(TIP - .3, H, Y)))
-    c = c * V(1.22, 1.05, .80) * (1 - .30 * smooth(3, 11, Y)) * (.40 + .60 * smooth(.7, 3.6, Y))[..., None]
+    c = c * V(1.22, 1.05, .80) * ((1 - .30 * smooth(3, 11, Y)) * (.40 + .60 * smooth(.7, 3.6, Y)))[..., None]
     save(ME, f"petal{kind}", c, r + .010 * mist, m, slope(z, px), (W, H), t)
 
 

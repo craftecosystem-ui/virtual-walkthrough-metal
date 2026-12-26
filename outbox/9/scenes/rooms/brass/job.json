@@ -1,7 +1,7 @@
 {
  "room": "brass",
  "web": true,
- "samples": 56,
+ "samples": 60,
  "shots": [
   {
    "name": "door",
