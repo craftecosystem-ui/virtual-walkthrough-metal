@@ -11,7 +11,7 @@ from solid import normals
 
 THICK = .012
 COOL, MOONLIGHT = (.90, .95, 1.0), (.74, .86, 1.0)
-LAMP = {2: 0.85, 3: 10.8, 4: 10.4, 5: 8.4, 6: 26.0, 7: 14.0, 8: 17.1, 10: 7}
+LAMP = {2: .4, 3: 18, 4: 22, 5: 12.5, 6: 26, 7: 27, 8: 40, 10: 7}
 # plate and dish lean back in their files: width, height and depth as they stand, from the release's sources.json
 LEANS = {2: (.3199, .2907, .1477), 6: (.2060, .1967, .0856)}
 SIDE = {NEW: 1.9, HALF: 1.9, OLD: 1.9}
@@ -242,7 +242,7 @@ def works_of(m):
             b = put(u2, w2, y2, size * s, .001 * s)
             larges.append(dict(spot=n, scale=s, x=float(b[0]), y=float(b[1] + LIFT.get(n, 0) * s), z=float(b[2]), turn=turn, large=True, size=[float(x) for x in size * s]))
             aim = aim * .45 + (b + UP * size[1] * s * .5) * .55
-        over(m, u * .85, aim, n, 42 if n in BIG else 18)
+        over(m, u * .85, aim, n, 36 if n in BIG else 10 if n == 6 else 18)      # the dish has a narrow lamp: the bright plate stands close beside it
     return placed, larges
 
 
