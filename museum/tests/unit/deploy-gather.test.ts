@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { test } from 'node:test'
+import { levels, weighed } from '../../scripts/deploy/count.mjs'
+import { archives, compared, faults, list, wanted } from '../../scripts/deploy/gather.mjs'
+import { broken, files, joined } from '../../scripts/deploy/rooms.mjs'
+
+const D = 'a'.repeat(64), l = () => ({ rooms: { brass: { bake: 'fc594d2', zip: D, skins: D } }, works: [{ from: 'metal-works-1', zip: 'brass.zip', sha256: D }], refused: { 'body-2.zip': 'withdrawn' } })
+const there = () => ({ 'metal-baked': [{ name: 'brass-fc594d2.zip', digest: `sha256:${D}`, updated_at: '2026-01-02' }, { name: 'brass-fc594d2-skins.zip', digest: `sha256:${D}`, updated_at: '2026-01-02' }], 'metal-works-1': [{ name: 'brass.zip', digest: `sha256:${D}`, updated_at: '2026-01-01' }] })
+
+test('the list that is committed is sound, and holds none of the two archives that were withdrawn', () => {
+  const v = list(); assert.deepEqual(faults(v), []); assert.deepEqual(Object.keys(v.refused), ['body-2.zip', 'thread-2.zip']); assert.ok(archives(v).length > 70)
+})
+test('an archive that was withdrawn is refused by its name', () => {
+  const v = l(); v.works.push({ from: 'metal-works-2', zip: 'body-2.zip', sha256: D }); assert.match(faults(v).join(), /body-2\.zip is REFUSED: withdrawn/)
+})
+test('another file under the same name, or none, is wrong; a newer bake is only named', () => {
+  assert.deepEqual(compared(l(), there()), { wrong: [], notes: [] })
+  const other = there(); other['metal-baked'][1].digest = 'sha256:b'; assert.match(compared(l(), other).wrong.join(), /brass-fc594d2-skins\.zip is another file/)
+  const none = there(); none['metal-works-1'] = []; assert.match(compared(l(), none).wrong.join(), /brass\.zip is not in the release/)
+  const more = there(); more['metal-baked'].push({ name: 'brass-0000001.zip', digest: '', updated_at: '2026-01-03' }, { name: 'brass-0000002.zip', digest: '', updated_at: '2026-01-01' }, { name: 'iron-0000003.zip', digest: '', updated_at: '2026-01-01' }); more['metal-works-1'].push({ name: 'body-2.zip', digest: '', updated_at: '2026-01-09' })
+  const r = compared(l(), more); assert.deepEqual(r.wrong, []); assert.equal(r.notes.length, 2); assert.match(r.notes[0], /brass: bake 0000001 .* newer/); assert.match(r.notes[1], /iron: bake 0000003 .* not entered/)
+})
+test('a work is missing unless every step that is asked for is there; its support comes along', () => {
+  const p = (id: string) => ({ id, title: id, slot: 'x-1', model: `/pieces/${id}` }), r = wanted([p('a'), p('b'), p('c')], { b: { alone: true } }, new Set(['a.far.glb', 'a.glb', 'a.full.glb', 'a.rest.glb', 'b.glb', 'c.far.glb', 'z.glb']))
+  assert.deepEqual(r.files, ['a.far.glb', 'a.glb', 'a.full.glb', 'a.rest.glb', 'b.glb', 'c.far.glb']); assert.deepEqual(r.missing.map((m) => [m.id, m.no]), [['c', ['.glb', '.full.glb']]])
+})
+test('a file of a room must be there and be what its name says', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'parts-')), h = createHash('sha256').update('x').digest('hex').slice(0, 8); fs.mkdirSync(path.join(dir, 'skins')); fs.writeFileSync(path.join(dir, `skins/a.${h}.skin`), 'x'); fs.writeFileSync(path.join(dir, 'skins/b.00000000.skin'), 'x')
+  try { assert.deepEqual(broken([`/skins/a.${h}.skin`], dir), []); assert.match(broken(['/skins/b.00000000.skin'], dir)[0], /not what its name says/); assert.match(broken(['/skins/c.00000000.skin'], dir)[0], /is not there/); assert.match(broken(['/skins/../../x.00000000.skin'], dir)[0], /no name/) } finally { fs.rmSync(dir, { recursive: true, force: true }) }
+  assert.deepEqual([...files({ a: ['/rooms/x/a.glb', 3, { b: '/skins/b' }], c: 'word' })], ['/rooms/x/a.glb', '/skins/b'])
+})
+test('parts become one index; a skin that differs between two rooms stops it', () => {
+  const p = (id: string, skin: number) => ({ id, room: { glb: id }, skins: { stone: skin } }); assert.deepEqual(joined([p('b', 1), p('a', 1)]), { index: { rooms: { a: { glb: 'a' }, b: { glb: 'b' } }, skins: { stone: 1 } }, wrong: [] })
+  assert.match(joined([p('b', 1), p('a', 2)]).wrong[0], /stone is another one in a/)
+})
+test('what is downloaded grows with the quality and with nearness, and never counts a picture twice', () => {
+  const b = Buffer.alloc(80 + 24 * 3); b.writeUInt32LE(0x58544bab, 0); b.writeUInt32LE(4096, 20); b.writeUInt32LE(4096, 24); b.writeUInt32LE(3, 40); for (const [i, [at, n]] of [[600000, 1000000], [200000, 400000], [152, 199848]].entries()) { b.writeBigUInt64LE(BigInt(at), 80 + i * 24); b.writeBigUInt64LE(BigInt(n), 88 + i * 24) }
+  const k = levels(b); assert.deepEqual(k, { w: 4096, h: 4096, ends: [1600000, 600000, 200000] })
+  const f = { w: 4096, h: 4096, steps: [[2, 's2'], [1, 's1'], [0, 's0']] }, size: Record<string, number> = { g: 10, s2: 100, s1: 1000, s0: 10000, k: 1600000 }, room = { glb: 'g', skins: { wall: 'wall', floor: 'wall' }, door: { wall: 12, floor: null } }, r = weighed(room, { wall: { metres: [8, 8], files: { colour: f }, colour: 'k' } }, { sizeOf: (u: string) => size[u], levelsOf: () => k, lightMetres: 1 })
+  assert.equal(r.low.near.skin, 11110); assert.equal(r.high.near.ktx2, 1600010); assert.equal(r.low.far.skin, 110); assert.equal(r.high.far.skin, 110); assert.ok(r.low.door.skin <= r.medium.door.skin && r.medium.door.skin <= r.high.door.skin)
+})

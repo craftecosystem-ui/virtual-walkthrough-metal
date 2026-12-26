@@ -1,0 +1,82 @@
+# The rooms and works of the list museum/scripts/deploy/sources.json: the list is compared with the releases, every room is packed on a machine of its own,
+# and all of it is laid together with the table of what a visitor downloads. Needs no secret and sends nothing anywhere; store.yml sends.
+name: rooms
+
+on:
+  push:
+    branches: ['site/**']
+    paths: ['museum/scripts/deploy/sources.json', '.github/workflows/rooms.yml']
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'only these rooms, with a space between them (empty: every room of the list)'
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rooms-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: museum
+
+jobs:
+  list:
+    name: the list and the releases
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      rooms: ${{ steps.which.outputs.rooms }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: museum
+      - run: node scripts/deploy/gather.mjs check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - id: which
+        env:
+          ONLY: ${{ inputs.only || 'brass' }}
+        run: |
+          node -e 'const all = Object.keys(require("./scripts/deploy/sources.json").rooms), only = process.env.ONLY.split(/\s+/).filter(Boolean), no = only.filter((r) => !all.includes(r)); if (no.length) throw new Error("not in the list: " + no); console.log("rooms=" + JSON.stringify(only.length ? only : all))' >> "$GITHUB_OUTPUT"
+
+  pack:
+    name: ${{ matrix.room }}
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        room: ${{ fromJSON(needs.list.outputs.rooms) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: museum
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: museum/package-lock.json
+      - run: npm ci
+      # pictures that were packed before are not packed again: the packer knows each by what it is made of
+      - uses: actions/cache/restore@v6
+        with:
+          path: museum/node_modules/.cache/skins
+          key: skins-${{ matrix.room }}-${{ github.run_id }}
+          restore-keys: skins-${{ matrix.room }}-
+      - run: npx tsx scripts/deploy/rooms.mjs one ${{ matrix.room }} "$RUNNER_TEMP/part"
+      - if: always()
+        uses: actions/cache/save@v6
+        with:
+          path: museum/node_modules/.cache/skins
+          key: skins-${{ matrix.room }}-${{ github.run_id }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: room-${{ matrix.room }}
+          path: ${{ runner.temp }}/part
+          compression-level: 0
+          retention-days: 90

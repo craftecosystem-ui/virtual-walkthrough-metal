@@ -1,0 +1,109 @@
+/**
+ * Rooms and works come from the releases of this repository, by the list in sources.json and by nothing else.
+ *   node scripts/deploy/gather.mjs check            compares the list with what GitHub says of the releases: every archive is there with the digest that is
+ *                                                   entered, nothing refused is in it, and what is newer and not entered is named. Downloads nothing
+ *   node scripts/deploy/gather.mjs room <id> <to>   fetches one room with its skins into the folder <to>/<id>, which must not exist
+ *   node scripts/deploy/gather.mjs works <to>       fetches the works that the collection names into <to>, and says which are not in any archive
+ * No key is needed: the repository is public. What was fetched is unpacked only after its digest has been compared.
+ */
+import { spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { Readable } from 'node:stream'
+import { pipeline } from 'node:stream/promises'
+import { fileURLToPath } from 'node:url'
+
+const HERE = path.dirname(fileURLToPath(import.meta.url)), META = path.join(HERE, '../../src/metal'), REPO = 'craftecosystem-ui/virtual-walkthrough-metal', BAKED = 'metal-baked', DIGEST = /^[0-9a-f]{64}$/
+const table = (f) => JSON.parse(fs.readFileSync(f, 'utf8'))
+export const list = () => table(path.join(HERE, 'sources.json'))
+
+/** Every archive of the list: the release it lies in, its name and its digest. */
+export const archives = (l) => [...Object.entries(l.rooms).flatMap(([id, r]) => [{ from: BAKED, zip: `${id}-${r.bake}.zip`, sha256: r.zip }, { from: BAKED, zip: `${id}-${r.bake}-skins.zip`, sha256: r.skins }]), ...l.works]
+
+/** What is wrong with the list itself. */
+export function faults(l) {
+  const out = [], seen = new Set()
+  for (const [id, r] of Object.entries(l.rooms)) if (!/^[a-z]+$/.test(id) || !/^[0-9a-f]{7}$/.test(r.bake)) out.push(`${id}: "${r.bake}" is no bake`)
+  for (const a of archives(l)) {
+    if (Object.hasOwn(l.refused, a.zip)) out.push(`${a.zip} is REFUSED: ${l.refused[a.zip]}`)
+    if (!/^[a-z0-9-]+\.zip$/.test(a.zip) || !/^metal-(baked|works-\d+)$/.test(a.from)) out.push(`${a.from}/${a.zip} is not a name of an archive`)
+    if (!DIGEST.test(a.sha256)) out.push(`${a.zip} has no digest`)
+    if (seen.has(a.zip)) out.push(`${a.zip} is in the list twice`); seen.add(a.zip)
+  }
+  return out
+}
+
+/** The list against what GitHub says: `there` is { release: [{ name, digest, updated_at }] }. */
+export function compared(l, there) {
+  const wrong = faults(l), notes = [], own = new Set(archives(l).map((a) => a.zip))
+  for (const a of archives(l)) { const g = there[a.from]?.find((x) => x.name === a.zip); if (!g) wrong.push(`${a.from}/${a.zip} is not in the release`); else if (g.digest !== `sha256:${a.sha256}`) wrong.push(`${a.from}/${a.zip} is another file than the one entered: ${g.digest}`) }
+  for (const [tag, files] of Object.entries(there)) for (const g of files) {
+    if (!g.name.endsWith('.zip') || own.has(g.name) || Object.hasOwn(l.refused, g.name)) continue
+    if (tag !== BAKED) { notes.push(`${tag}/${g.name} (${g.updated_at}) is not entered`); continue }
+    const m = /^([a-z]+)-([0-9a-f]{7})\.zip$/.exec(g.name); if (!m) continue
+    const mine = l.rooms[m[1]], was = mine && files.find((x) => x.name === `${m[1]}-${mine.bake}.zip`); if (!mine || !was || g.updated_at > was.updated_at) notes.push(`${m[1]}: bake ${m[2]} (${g.updated_at}) is ${mine ? 'newer than the one entered' : 'not entered'}`)
+  }
+  return { wrong, notes }
+}
+
+/** Which files of the works are wanted, and which works or steps of them are nowhere. `have`: names of files. */
+export function wanted(pieces, dims, have) {
+  const files = [], missing = []
+  for (const p of pieces) {
+    const id = p.model.replace(/^\/pieces\//, ''), need = dims[p.id]?.alone ? ['.glb'] : ['.far.glb', '.glb', '.full.glb'], no = need.filter((k) => !have.has(id + k))
+    for (const k of ['.far.glb', '.glb', '.full.glb', '.rest.glb']) if (have.has(id + k)) files.push(id + k)
+    if (no.length) missing.push({ id, title: p.title, slot: p.slot, no })
+  }
+  return { files, missing }
+}
+
+async function assets(tag) {
+  const token = process.env.GITHUB_TOKEN, ask = async (u) => { const r = await fetch(`https://api.github.com/repos/${REPO}/${u}`, { headers: { accept: 'application/vnd.github+json', ...(token && { authorization: `Bearer ${token}` }) } }); if (!r.ok) throw new Error(`GitHub answers ${r.status} for ${u}`); return r.json() }
+  const { id } = await ask(`releases/tags/${tag}`), all = []; for (let k = 1; ; k++) { const l = await ask(`releases/${id}/assets?per_page=100&page=${k}`); all.push(...l); if (l.length < 100) return all }
+}
+
+/** Fetches one archive, compares its digest, and only then unpacks it. */
+async function fetched({ from, zip, sha256 }, to) {
+  const hold = fs.mkdtempSync(path.join(os.tmpdir(), 'metal-')), file = path.join(hold, 'a.zip')
+  try {
+    for (let k = 0; ; k++) try {
+      const r = await fetch(`https://github.com/${REPO}/releases/download/${from}/${zip}`); if (!r.ok) throw new Error(`${zip}: ${r.status}`)
+      const h = createHash('sha256'); await pipeline(Readable.fromWeb(r.body), async function* (s) { for await (const b of s) { h.update(b); yield b } }, fs.createWriteStream(file))
+      const got = h.digest('hex'); if (got !== sha256) throw new Error(`${zip} is another file than the one entered: ${got}`); break
+    } catch (x) { if (k > 1) throw x; await new Promise((ok) => setTimeout(ok, 3000)) }
+    const names = spawnSync('unzip', ['-Z1', file], { encoding: 'utf8', maxBuffer: 1e8 }); if (names.status !== 0) throw new Error(`${zip} cannot be read`)
+    const odd = names.stdout.split('\n').filter((n) => n && (/^\/|\\|(^|\/)\.\.(\/|$)/.test(n) || !/^[\w./ -]+$/.test(n))); if (odd.length) throw new Error(`${zip} holds odd names: ${odd.slice(0, 3).join(', ')}`)
+    fs.mkdirSync(to, { recursive: true }); if (spawnSync('unzip', ['-qq', '-o', file, '-d', to], { stdio: 'inherit' }).status !== 0) throw new Error(`${zip} cannot be unpacked`)
+    console.log(`${zip}: ${(fs.statSync(file).size / 1e6).toFixed(1)} MB, digest right`)
+  } finally { fs.rmSync(hold, { recursive: true, force: true }) }
+}
+
+export async function room(id, to) {
+  const l = list(), r = l.rooms[id], bad = faults(l); if (bad.length) throw new Error(bad.join('\n')); if (!r) throw new Error(`no bake of "${id}" is entered`); if (fs.existsSync(path.join(to, id))) throw new Error(`${path.join(to, id)} is there already`)
+  for (const a of archives({ rooms: { [id]: r }, works: [] })) await fetched(a, to)
+  const said = table(path.join(to, id, 'room.json')).id; if (said !== id) throw new Error(`the archive of ${id} holds the room ${said}`)
+}
+
+export async function works(to) {
+  const l = list(), bad = faults(l); if (bad.length) throw new Error(bad.join('\n')); if (fs.existsSync(to)) throw new Error(`${to} is there already`)
+  const hold = fs.mkdtempSync(path.join(os.tmpdir(), 'works-')), last = new Map()
+  try {
+    for (const [k, a] of l.works.entries()) { const at = path.join(hold, String(k)); await fetched(a, at); for (const f of fs.readdirSync(at, { recursive: true }).map(String)) if (f.endsWith('.glb')) last.set(path.basename(f), path.join(at, f)) }
+    const { files, missing } = wanted(table(path.join(META, 'world/collection.json')), table(path.join(META, 'content/dims.json')), last)
+    fs.mkdirSync(to, { recursive: true }); for (const f of files) fs.copyFileSync(last.get(f), path.join(to, f))
+    return { files, missing }
+  } finally { fs.rmSync(hold, { recursive: true, force: true }) }
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const [what, a, b] = process.argv.slice(2)
+  if (what === 'check') {
+    const l = list(), there = Object.fromEntries(await Promise.all([...new Set([BAKED, ...l.works.map((w) => w.from)])].map(async (t) => [t, await assets(t)]))), { wrong, notes } = compared(l, there), all = archives(l), size = all.reduce((n, x) => n + (there[x.from]?.find((g) => g.name === x.zip)?.size ?? 0), 0)
+    console.log(`${Object.keys(l.rooms).length} rooms and ${l.works.length} archives of works are entered, ${(size / 1e9).toFixed(2)} GB in ${all.length} files; refused by name: ${Object.keys(l.refused).join(', ')}`)
+    for (const n of notes) console.log(`note: ${n}`); for (const w of wrong) console.log(`WRONG: ${w}`); if (wrong.length) process.exitCode = 1; else console.log('every archive is there with the digest that is entered')
+  } else if (what === 'room' && a && b) await room(a, b)
+  else if (what === 'works' && a) { const { files, missing } = await works(a); console.log(`${files.length} files of works`); for (const m of missing) console.log(`missing: ${m.id} "${m.title}" on ${m.slot}: ${m.no.join(' ')}`) }
+  else { console.log('gather.mjs check | room <id> <folder> | works <folder>'); process.exitCode = 1 }
+}

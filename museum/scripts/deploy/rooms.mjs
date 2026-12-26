@@ -1,0 +1,72 @@
+/**
+ * The rooms of the list (sources.json) as the museum serves them.
+ *   npx tsx scripts/deploy/rooms.mjs one <id> <to> [--around=<folder>]   fetches one room, packs it by itself (scripts/rooms/pack.mjs, full quality) and lays it into <to>: rooms/, skins/, part.json
+ *   npx tsx scripts/deploy/rooms.mjs join <parts>                 lays the rooms of every folder in <parts> into public/ and writes the index from nothing else, with the table of what a visitor downloads
+ * A room is packed against an empty index: in the committed one lie names of an older bake, and a file that is not there would weigh nothing.
+ */
+import { spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { levels, told, weighed } from './count.mjs'
+import { list, room as fetchRoom } from './gather.mjs'
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), PUBLIC = path.join(ROOT, 'public'), INDEX = path.join(PUBLIC, 'rooms/index.json'), CASES = path.join(ROOT, 'src/metal/content/cases.json'), read = (f) => JSON.parse(fs.readFileSync(f, 'utf8'))
+/** Every address of a file in an entry of the index. */
+export function files(v, out = new Set()) { if (typeof v === 'string') { if (/^\/(rooms|skins)\//.test(v)) out.add(v) } else if (v && typeof v === 'object') for (const x of Object.values(v)) files(x, out); return out }
+/** What is wrong with the files an entry names: each must be there, and be what its name says (the name carries the beginning of its sha256). */
+export const broken = (urls, folder) => [...urls].flatMap((u) => { const m = /^\/(?:rooms\/[a-z]+|skins)\/[\w.-]+\.([0-9a-f]{8})\.(glb|ktx2|skin|bin|part)$/.exec(u), f = path.join(folder, u); return !m ? [`${u}: no name of a file of a room`] : !fs.existsSync(f) ? [`${u} is not there`] : createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0, 8) !== m[1] ? [`${u} is not what its name says`] : [] })
+/** The parts as one index. Two rooms may share a skin, but then it has to be the same. */
+export function joined(parts) {
+  const v = { rooms: {}, skins: {} }, wrong = []
+  for (const p of parts) { if (v.rooms[p.id]) wrong.push(`${p.id} is there twice`); v.rooms[p.id] = p.room; for (const [k, s] of Object.entries(p.skins)) { if (v.skins[k] && JSON.stringify(v.skins[k]) !== JSON.stringify(s)) wrong.push(`the skin ${k} is another one in ${p.id}`); v.skins[k] = s } }
+  for (const k of ['rooms', 'skins']) v[k] = Object.fromEntries(Object.entries(v[k]).sort(([a], [b]) => (a < b ? -1 : 1))); return { index: v, wrong }
+}
+/** How many metres wide the whole picture of the light is, as the engine reckons it. */
+async function lightMetres(file) {
+  const { NodeIO } = await import('@gltf-transform/core'), { ALL_EXTENSIONS } = await import('@gltf-transform/extensions'), { MeshoptDecoder } = await import('meshoptimizer'), { Matrix4, Vector3 } = await import('three'); await MeshoptDecoder.ready
+  const doc = await new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder }).read(file), v = [0, 1, 2].map(() => new Vector3()), t = [0, 1, 2].map(() => []), e = [], m = new Matrix4(); let area = 0, flat = 0
+  for (const n of doc.getRoot().listNodes()) { if (!n.getMesh()) continue; m.fromArray(n.getWorldMatrix()); for (const p of n.getMesh().listPrimitives()) { const a = p.getAttribute('POSITION'), u = p.getAttribute('TEXCOORD_1'), ix = p.getIndices(), count = ix ? ix.getCount() : a.getCount(); if (!u) continue
+    for (let i = 0; i < count; i += 3) { for (let k = 0; k < 3; k++) { const j = ix ? ix.getScalar(i + k) : i + k; v[k].fromArray(a.getElement(j, e)).applyMatrix4(m); u.getElement(j, t[k]) } area += v[1].sub(v[0]).cross(v[2].sub(v[0])).length() / 2; flat += Math.abs((t[1][0] - t[0][0]) * (t[2][1] - t[0][1]) - (t[2][0] - t[0][0]) * (t[1][1] - t[0][1])) / 2 } } }
+  return Math.sqrt(area / Math.max(flat, 1e-6))
+}
+const head = (f) => { const b = Buffer.alloc(1024), h = fs.openSync(f, 'r'); fs.readSync(h, b, 0, 1024, 0); fs.closeSync(h); return b }
+
+async function one(id, to, more) {
+  if (fs.existsSync(path.join(to, 'part.json'))) throw new Error(`${to} holds a room already`)
+  const hold = fs.mkdtempSync(path.join(os.tmpdir(), 'bake-')), was = fs.readFileSync(INDEX), cases = fs.readFileSync(CASES), old = JSON.parse(was).rooms[id]
+  try {
+    await fetchRoom(id, hold); fs.writeFileSync(INDEX, '{ "rooms": {}, "skins": {} }\n')
+    const r = spawnSync(process.execPath, [...process.execArgv, path.join(ROOT, 'scripts/rooms/pack.mjs'), path.join(hold, id), ...more], { cwd: ROOT, stdio: 'inherit' }); if (r.status !== 0) throw new Error(`${id} is not packed`)
+    const now = read(INDEX), room = now.rooms[id]; if (!room) throw new Error(`${id} was held back`); const urls = files(room), skins = {}
+    for (const k of new Set(Object.values(room.skins))) { if (!now.skins[k]) throw new Error(`${id}: the skin ${k} is not in the index`); skins[k] = now.skins[k]; files(skins[k], urls) }
+    const bad = broken(urls, PUBLIC); if (bad.length) throw new Error(bad.join('\n'))
+    const lost = old ? Object.keys(old).filter((k) => old[k] !== undefined && !(k in room)) : []; if (lost.length) console.log(`note: ${id} had ${lost.join(', ')} in the index that is committed, and has not now`)
+    if (!fs.readFileSync(CASES).equals(cases)) console.log(`note: ${id} changes src/metal/content/cases.json`)
+    for (const u of urls) { const at = path.join(to, u); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.copyFileSync(path.join(PUBLIC, u), at) }
+    const size = [...urls].reduce((n, u) => n + fs.statSync(path.join(to, u)).size, 0); fs.writeFileSync(path.join(to, 'part.json'), `${JSON.stringify({ id, bake: list().rooms[id].bake, cases: JSON.parse(fs.readFileSync(CASES, 'utf8'))[id] ?? {}, lightMetres: room.light ? await lightMetres(path.join(PUBLIC, room.glb)) : 1, room, skins }, null, 1)}\n`)
+    console.log(`${id}: ${urls.size} files, ${(size / 1e6).toFixed(1)} MB`); report([read(path.join(to, 'part.json'))], to)
+  } finally { fs.writeFileSync(INDEX, was); fs.writeFileSync(CASES, cases); fs.rmSync(hold, { recursive: true, force: true }) }
+}
+
+function report(parts, folder) {
+  const at = (u) => path.join(folder, u), text = told(Object.fromEntries(parts.map((p) => [p.id, weighed(p.room, p.skins, { sizeOf: (u) => fs.statSync(at(u)).size, levelsOf: (u) => levels(head(at(u))), lightMetres: p.lightMetres })])))
+  console.log(`\n${text}`); if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${text}\n`)
+}
+
+function join(from) {
+  const parts = fs.readdirSync(from).sort().filter((d) => fs.existsSync(path.join(from, d, 'part.json'))).map((d) => ({ ...read(path.join(from, d, 'part.json')), dir: path.join(from, d) })), entered = list().rooms; if (!parts.length) throw new Error(`no room in ${from}`)
+  const { index, wrong } = joined(parts); for (const p of parts) { if (entered[p.id]?.bake !== p.bake) wrong.push(`${p.id} was packed from the bake ${p.bake}, entered is ${entered[p.id]?.bake}`); wrong.push(...broken([...files(p.room), ...files(p.skins)], p.dir)) } if (wrong.length) throw new Error(wrong.join('\n'))
+  const was = read(INDEX), cases = Object.fromEntries(Object.entries({ ...read(CASES), ...Object.fromEntries(parts.map((p) => [p.id, p.cases])) }).filter(([, v]) => Object.keys(v).length).sort(([a], [b]) => (a < b ? -1 : 1))), said = `${JSON.stringify(cases, null, 1)}\n`
+  for (const p of parts) for (const u of new Set([...files(p.room), ...files(p.skins)])) { const to = path.join(PUBLIC, u); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(path.join(p.dir, u), to) }
+  if (fs.readFileSync(CASES, 'utf8') !== said) { fs.writeFileSync(CASES, said); console.log('note: src/metal/content/cases.json is another one now') }
+  fs.writeFileSync(INDEX, `${JSON.stringify(index, null, 1)}\n`); const gone = Object.keys(was.rooms).filter((k) => !index.rooms[k]); console.log(`${parts.length} rooms: ${parts.map((p) => `${p.id} ${p.bake}`).join(', ')}${gone.length ? `\nnote: in the index that was committed, but with no bake now: ${gone.map((k) => `${k}${was.rooms[k].waits ? '' : ' (was open to visitors)'}`).join(', ')}` : ''}`)
+  report(parts, PUBLIC)
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const [what, a, b, ...more] = process.argv.slice(2)
+  if (what === 'one' && a && b) await one(a, path.resolve(b), more); else if (what === 'join' && a) join(path.resolve(a)); else { console.log('rooms.mjs one <id> <to> | join <parts>'); process.exitCode = 1 }
+}
