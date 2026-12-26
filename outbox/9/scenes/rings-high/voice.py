@@ -8,6 +8,7 @@ import numpy as np
 from scipy.spatial import ConvexHull
 
 import horns as H
+from measure import settle
 import leaves
 import skins
 from parts import *
@@ -581,6 +582,7 @@ def room():
     R.guests += [{**g, "at": flip(g["at"]), "turn": -g["turn"]} for g in W.guests]
     R.spots |= {k: (i, p * [-1, 1, 1], r) for k, (i, p, r) in W.spots.items()}
     halls(R)
+    settle(R, near=.4)
     R.rows = [q for r in R.rows for q in thirds(r)]
     return R
 
