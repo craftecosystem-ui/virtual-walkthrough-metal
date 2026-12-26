@@ -19,7 +19,8 @@ def spaced(n):
     return .5 - .5 * np.cos(np.linspace(0, np.pi, n))
 
 
-BRIGHT = {"house-east-10": .7}  # pale works need less light than dark ones
+# how much of its lamp each work needs to be seen at 1.2 to 1.6 times the light of its own file, as measured in the drawing of 2026-12-26; bare metal mirrors a dark room and gets more
+BRIGHT = {"house-east-1": 1.5, "house-east-10": 0.85, "house-east-12": 2.0, "house-east-15": 0.77, "house-east-16": 1.56, "house-east-18": 2.0, "house-east-19": 0.47, "house-east-2": 2.0, "house-east-21": 2.0, "house-east-3": 2.0, "house-east-4": 1.73, "house-east-5": 2.0, "house-east-7": 1.73, "house-east-9": 1.13, "house-herald-south": 2.0, "house-west-1": 1.22, "house-west-10": 2.0, "house-west-11": 1.18, "house-west-12": 0.92, "house-west-13": 1.46, "house-west-14": 0.91, "house-west-15": 0.86, "house-west-16": 2.0, "house-west-17": 1.92, "house-west-18": 2.0, "house-west-19": 0.75, "house-west-2": 0.7, "house-west-20": 0.72, "house-west-21": 0.57, "house-west-3": 2.0, "house-west-5": 0.72, "house-west-6": 2.0, "house-west-8": 0.82}
 
 
 class House(Ring):
@@ -513,7 +514,7 @@ class House(Ring):
             self.tops[s["id"]] = {"top": h}
             r, a = math.hypot(s["x"], s["z"]), math.atan2(s["x"], -s["z"])
             p = polar(r - 1.7, a)
-            self.light("works", "SPOT", [p[0], 4.35, p[1]], 120, (1, .85, .66), .05, [s["x"], h + .15, s["z"]], wide=26, blend=.7)
+            self.light("works", "SPOT", [p[0], 4.35, p[1]], 120 * BRIGHT.get(s["id"], 1), (1, .85, .66), .05, [s["x"], h + .15, s["z"]], wide=26, blend=.7)
 
     def build(self):
         for s in (1, -1):
