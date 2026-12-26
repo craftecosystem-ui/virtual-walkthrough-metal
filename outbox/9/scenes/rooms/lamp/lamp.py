@@ -25,7 +25,7 @@ M = 1 / (19.5 * math.radians(1))  # degrees for a metre along the bowl
 # The goal is the second spout: the highest, the farthest into the room, before a sail of polished brass
 SPOUTS = [dict(a=a, w=w, y=y, h=h, tip=t, at=s) for a, w, y, h, t, s in (
     (21.6, .85, 1.08, 1.80, 17.90, 18.40), (37.0, 1.32, 1.55, 2.92, 17.25, 17.90), (68.0, 1.05, 1.12, 2.20, 17.80, 18.32), (93.0, .95, 1.08, 2.40, 17.84, 18.34), (119.0, 1.18, 1.06, 2.60, 17.72, 18.28), (145.5, .98, 1.12, 2.05, 17.82, 18.34))]
-LAMP = {"11c7bd3d": 5.0}  # a work darker than the others has stronger lamps
+LAMP = {"11c7bd3d": 5.0, "1946d782": 2.6, "c9244485": 1.6}  # a work darker than the others has stronger lamps
 BRIGHT = {"11c7bd3d"}  # St Fillan's Bell: a quiet niche of its own, one calm light, a brighter ground
 # stand: work, width, height, depth, sacred
 WORKS = {"east": {12: ("1946d782", .285, .182, .112, 0), 13: ("83f15d05", .270, .499, .183, 1), 14: ("eaf19353", .134, .338, .128, 0), 15: ("fcf2c297", .258, .309, .257, 0), 16: ("c6cbf2bb", .479, .723, .391, 0), 17: ("c0308e64", .181, .298, .181, 0),
@@ -255,7 +255,7 @@ def works(R, side):
         no = 12 + k
         n = -pt(1, s["a"], 0)
         t = np.cross([0, 1, 0], n)
-        p = pt(s["at"], s["a"], Y + s["y"] + (.20 if k == 1 else .05))  # the goal stands clear of the flames beside it
+        p = pt(s["at"], s["a"], Y + s["y"] + (.05, .20, .05, .05, .05, .05)[k] + .13 * (k == 0))  # the goal, and the lamp nearest to the door, stand clear of the flames
         w = WORKS[side].get(no)
         r = .20 if k != 1 else .25
         if w:
@@ -278,8 +278,12 @@ def works(R, side):
                 e = lambda v: (1 - v) ** 2 * b + 2 * v * (1 - v) * (np.array([(b[0] + o[0]) / 2, max(b[1], o[1]) + .16, (b[2] + o[2]) / 2])) + v * v * (o + [0, .03, 0])
                 R.tube("v-rim", np.stack([e(v) for v in np.linspace(0, 1, 15)]), np.linspace(.024, .007, 15), 8, dens=.4)
                 R.turned("v-rim", half(1e-9, .010, 6), o + [0, .03, 0], 10, dens=.2)
-            guest(R, side, no, q, n)
-            lit(R, q, w[1], w[2], n, 1 if k % 2 else -1, 1.25 if k == 1 else 1, w[0])
+            look = n
+            if k == 1:  # the goal looks half way towards the door, so that its outline is read from there
+                d = unit((pt(16.9, 14.6, 0) - pt(s["at"], s["a"], 0)))
+                look = unit(n * .55 + d * .45)
+            guest(R, side, no, q, look)
+            lit(R, q, w[1], w[2], look, 1 if k % 2 else -1, 1.35 if k == 1 else 1, w[0])
         if k == 1:  # the flames of the goal are a live lamp too
             light(R, p + n * -.55 + [0, .55, 0], pt(20.3, s["a"], Y + s["y"] + .5), 5, (1, .66, .34), 150, (.3, .1))
         big = k == 1  # light of the flames on bowl and rubbed metal: in the bake alone
@@ -308,13 +312,15 @@ def glow(R):
     for a in np.arange(A0 + 2, A1 - 1, 4.2):
         h = float(rim(a))
         r = float(wall(h))
-        many = 1 + .7 * max(math.exp(-((a - s["a"]) / 4.5) ** 2) for s in SPOUTS) + (.5 if 33 < a < 56 else 0)
+        many = 1 + .7 * max(math.exp(-((a - s["a"]) / 4.5) ** 2) for s in SPOUTS) + .35 * float(smooth(27, 37, a) * smooth(62, 52, a))
         room_ = float(np.clip((roof(r) - h) / 2.2, .12, 1))
-        light(R, pt(r - .55, a, Y + h + .32), pt(19.0, a, Y + .1), 7 * many, (1, .67, .35), 170, (1.5, .30), True)
+        for b in (a - 1.05, a + 1.05):  # close together, or their mirror images in the brass show steps
+            q = float(rim(b))
+            light(R, pt(float(wall(q)) - .55, b, Y + q + .32), pt(19.0, b, Y + .1), 2.7 * many, (1, .74, .45), 170, (1.1, .45), True)
         light(R, pt(r - .50, a, Y + h + .10), pt(17.2, a, Y + 5.8), 9 * many * room_, (1, .78, .52), 165, (1.5, .40), True)
         light(R, pt(r + .34, a, Y + h + .05), pt(21.5, a, Y + h + 1.0), 15 * float(np.clip((roof(21) - h - .45) / 1.1, 0, 1)), (1, .92, .78), 150, (1.5, .14), True)
     for a in np.arange(A0 + 5, A1 - 3, 7.0):
-        light(R, pt(15.6, a, Y + 4.4), pt(19.4, a, Y + .6), 13, (1, .84, .62), 120, (1.9, 1.0), True)  # what the vault gives back on the vessel
+        light(R, pt(15.6, a, Y + 4.4), pt(19.4, a, Y + .6), 10.5, (1, .88, .70), 120, (1.9, 1.0), True)  # what the vault gives back on the vessel
         light(R, pt(13.1, a, Y + 4.7), pt(15.4, a, Y + 7.2), 7, (1, .86, .66), 150, (1.9, .3), True)
     for a, y in ((56.0, 1.0), (59.5, 1.15), (63.0, 1.3)):  # the sail behind the goal is bright from the door: it mirrors these
         light(R, pt(18.9, a, Y + y), pt(20.4, a - 8, Y + 2.2), 9, (1, .80, .52), 110, (1.0, .8), True)

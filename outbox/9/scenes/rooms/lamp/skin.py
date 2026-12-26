@@ -14,13 +14,13 @@ from ring import OUT, PICS, smooth
 from skins import Tile, V, flat, hammered, mix, petals, save
 
 
-BRASS, POLISH, HOLLOW = V(.560, .350, .125), V(.720, .475, .190), V(.120, .062, .024)
+BRASS, POLISH, HOLLOW = V(.550, .370, .165), V(.710, .490, .225), V(.120, .062, .024)
 BLACK, GREEN, DEEP, BROWN = V(.012, .008, .006), V(.052, .150, .122), V(.026, .084, .070), V(.130, .086, .052)
 
 
 def satin(t):
     """Cast brass, turned and rubbed: swells too long to be seen as spots, and the fine lines of the cloth."""
-    return (.0016 * (gaussian_filter(t.noise(1.3, 1, 1, 1), .10 / t.px, mode="wrap") - .5) + t.rub(2, "x", .00002)).astype(np.float32)
+    return (.0016 * (gaussian_filter(t.noise(1.3, 1, 1, 1), .10 / t.px, mode="wrap") - .5) + t.rub(2, "x", .000045) + .00010 * np.clip(t.noise(.35, 31) - .62, 0, 1)).astype(np.float32)
 
 
 def vessel(q):
@@ -57,16 +57,24 @@ def back(q):
         save("lamp", name, t, c, r, np.ones_like(r), satin(t), q)
 
 
-def outside(q, name, seed, share, dim):
-    """Old bronze in two calm fields, brown and green, as large as doors; the edge between them soft, the green dull like stone."""
+def outside(q, name, seed, dim):
+    """Old bronze gone green, dull like stone: one calm field, deeper and lighter over metres, worn to brown in fine grains and nowhere in spots."""
     t = Tile(6.0, 6.0, .003, seed)
-    big = gaussian_filter(t.noise(3.2, 1, 1.0, 1), .10 / t.px, mode="wrap")
-    big = (big - big.mean()) / big.std()
-    mid, fine = t.noise(.9, 2, 1, 1) - .5, t.noise(.03, 3) - .5
-    edge = float(np.quantile(big, 1 - share))
-    g = smooth(edge - .28, edge + .28, big + .25 * mid)
-    c = mix(np.broadcast_to(BROWN, (t.H, t.W, 3)), DEEP + (GREEN - DEEP) * smooth(edge, edge + 1.6, big)[..., None], g)
-    save("lamp", name, t, c * (dim * (1 + .10 * fine + .12 * mid))[..., None], .40 + .22 * g + .05 * fine, .88 - .78 * g, (.0010 * (t.noise(.8, 5, 1, 1) - .5) + .00012 * fine * g).astype(np.float32), q)
+    big, mid, fine, grit = t.noise(3.0, 1, 1, 1), t.noise(.9, 2, 1, 1) - .5, t.noise(.035, 3) - .5, t.noise(.008, 4) - .5
+    big = (big - big.min()) / np.ptp(big)
+    c = DEEP + (GREEN - DEEP) * np.clip(big * 1.1 + .35 * mid, 0, 1)[..., None]
+    worn = smooth(.30, .62, fine + .9 * grit + .5 * mid + .12 * (.5 - big))
+    c = mix(c, BROWN, .75 * worn)
+    save("lamp", name, t, c * (dim * (1 + .22 * fine + .16 * grit))[..., None], .60 - .16 * worn + .06 * fine, .10 + .6 * worn, (.0010 * (t.noise(.8, 5, 1, 1) - .5) + .00022 * (fine + .5 * grit) * (1 - worn)).astype(np.float32), q)
+
+
+def niche(q):
+    """The niches: the blows of the vault, on brighter brass."""
+    for name, colour in (("l-niche", V(.250, .150, .072)), ("l-niche2", V(.430, .290, .140))):
+        t = Tile(2.4, 2.4, .0014, 78)
+        h = blows(t, .055, .0011, 9)
+        c = colour * (1 + .10 * (t.noise(1.1, 2, 1, 1) - .5) - .12 * smooth(.0006, .0013, h))[..., None]
+        save("lamp", name, t, c, .34 + .04 * (t.noise(.5, 3, 1, 1) - .5), np.ones_like(h), h, q)
 
 
 def blows(t, size, deep, seed):
@@ -110,13 +118,12 @@ def paint():
     q = {}
     skins.LOOK |= {"lamp-line": ((.880, .640, .330), (.560, .360, .160), (.050, .032, .018)), "lamp-rim": ((.80, .56, .28), (.30, .165, .075), (.030, .018, .011)), "lamp-dark": ((.105, .070, .048), (.045, .031, .023), (.010, .008, .007)), "lamp-night": ((.250, .160, .092), (.100, .062, .038), (.024, .016, .011)), "lamp-niche": ((.360, .205, .105), (.170, .092, .048), (.020, .013, .009))}
     vessel(q), bed(q), back(q), oil(q), vault(q), fire(q)
-    outside(q, "l-wall", 74, .86, 1.15)
-    outside(q, "l-inner", 75, .74, 1.1)
+    outside(q, "l-wall", 74, 1.15)
+    outside(q, "l-inner", 75, 1.1)
+    niche(q)
     hammered("lamp", "l-rim", "lamp-rim", q, 1.0, .032, .00012, px=.0009, seed=76, old=(.62, 1.3), rough=(.24, .34, .45))
-    hammered("lamp", "l-niche", "lamp-niche", q, 2.4, .055, .0007, seed=78, old=(.45, 1.3), rough=(.32, .42, .5))
     for name, look, size in (("l-dark", "lamp-dark", .024), ("l-top", "lamp-dark", .020), ("l-stand", "lamp-dark", .024), ("l-bronze", "lamp-niche", .026)):
         hammered("lamp", name, look, q, .9, size, .00030, px=.0009, seed=80, old=(.3, .95), rough=(.30, .42, .52))
-    hammered("lamp", "l-niche2", "lamp-line", q, 2.4, .055, .0007, seed=78, old=(.6, 1.4), rough=(.30, .36, .45))
     for name in ("l-brass", "l-line"):
         hammered("lamp", name, "lamp-line", q, .6, .020, .00005, px=.0010, seed=81, old=(.3, .9), rough=(.24, .36, .48))
     petals("lamp", "l-petals", q)
