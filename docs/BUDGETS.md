@@ -20,7 +20,8 @@ With the works of 26 December one worst view is still over the last limit: 727,0
 close before the eyes. The chain and gate, where 66 works are counted from afar, came down to 573,000.
 
 These are the design's figures. `room-check.mjs` turns red when a bell has more than 132,000 triangles or its far shapes
-more than 27,000. For rooms made of several halves it has wider limits, written in the file.
+more than 27,000. For rooms made of several halves it has wider limits, written in the file. The Field and the Body
+may have 300,000 near by, both halves together, as long as no view draws more than 150,000 of them at once.
 
 ## What the room check allows
 
@@ -48,9 +49,9 @@ The number of lamps is not limited: the museum melts all of them into one grid w
 
 | Shape of a work | Triangles on average | All works together |
 |---|---:|---:|
-| From afar | 3,431 | 39 MB |
-| From near | 58,784 | 437 MB |
-| Right before the eyes | 240,695 | 1,472 MB |
+| From afar | 3,561 | 47 MB |
+| From near | 64,109 | 542 MB |
+| Right before the eyes | 287,480 | 1,826 MB |
 
 <!-- /works:weight -->
 
@@ -66,7 +67,7 @@ walk is in [`COST.md`](../outbox/9/design/COST.md).
 
 ## The first rooms
 
-Their light is finished; they are now being tuned in the walking museum, so these figures may still change.
+Their light is finished; they are now being tuned in the museum's program, so these figures may still change.
 
 | | Gold Bell | Copper Bell | Brass Bell | Bidri Bell |
 |---|---:|---:|---:|---:|
@@ -78,4 +79,4 @@ Their light is finished; they are now being tuned in the walking museum, so thes
 | Surface without light of its own | 0.00 % | 0.00 % | 0.00 % | 0.00 % |
 | Archive | 38.1 MB | 91.2 MB | 28.1 MB | 22.8 MB |
 
-The archive holds the light in full precision; that of the Copper Bell also eight panoramas for the reflections. What a visitor loads is packed smaller. The Fire (`fire-974944d`) is a hall of many parts and is never drawn whole: 363,204 triangles near by in all, at most 149,329 of them at once, and 23,768 from its neighbours.
+The archive holds the light in full precision; that of the Copper Bell also eight panoramas for the reflections. What a visitor loads is packed smaller. The Fire (`fire-caa2140`) is a hall of many parts and is never drawn whole: 363,382 triangles near by in all, at most 149,507 of them at once, and 23,768 from its neighbours.

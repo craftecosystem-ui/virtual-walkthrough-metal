@@ -1,7 +1,7 @@
 {
  "room": "bronze",
  "web": true,
- "samples": 42,
+ "samples": 48,
  "seconds": 200,
  "exposure": 0,
  "shots": [
@@ -87,6 +87,28 @@
    ],
    "az": 193.4,
    "pitch": -4,
+   "fov": 54,
+   "judge": "middle"
+  },
+  {
+   "name": "ewer",
+   "from": [
+    258.2,
+    6.071
+   ],
+   "az": 275.5,
+   "pitch": -6,
+   "fov": 54,
+   "judge": "middle"
+  },
+  {
+   "name": "kneel",
+   "from": [
+    221.69,
+    6.282
+   ],
+   "az": 204.5,
+   "pitch": -6,
    "fov": 54,
    "judge": "middle"
   }

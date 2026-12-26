@@ -21,12 +21,13 @@
 
 The Great Bell is a virtual museum of metal: one bell as tall as a tower, hung above the clouds, with a hall for each
 metal under its lip and a ring for each use of metal inside its wall. This repository holds the plan of that
-building as data, the scripts that shape its rooms, and the workflow that lights, checks and draws them.
+building as data, the scripts that shape its rooms, the workflow that lights, checks and draws them, and the program
+in which one walks through them, still on a branch of its own: [`site/take-over`](https://github.com/craftecosystem-ui/virtual-walkthrough-metal/tree/site/take-over/museum).
 
 > [!IMPORTANT]
-> The museum is **in building**. There is no address to visit yet and no walkable version here. Two rooms
-> have their light finished and are now being tuned in the walking museum: the [Gold Bell and the Brass
-> Bell](#the-first-rooms). See [Status](#status-of-the-rooms) for all others.
+> The museum is **in building** and not open yet. The program is built in public on the branch
+> [`site/take-over`](https://github.com/craftecosystem-ui/virtual-walkthrough-metal/tree/site/take-over/museum) and comes to `main` with the release. Fourteen rooms have
+> their light finished and are now being tuned in it. See [Status](#status-of-the-rooms) for each of them.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme-kit/assets/stats-dark.svg">
@@ -58,7 +59,7 @@ the post and stops at every ring.
 
 | Level | Height | What it is | Its character |
 |---|---:|---|---|
-| The Dancer | +64.8&nbsp;m | the crown hall | eight leaves of eight metals round one figure; by night they open |
+| The Dancer | +64.8&nbsp;m | the crown hall | an open lotus: eight leaves, each worked as the bell below it, round the dancer in a ring of oil lamps |
 | 7 Lamp | +56.0&nbsp;m | worship | flames only; nobody walks above or below the images |
 | 6 Sky | +46.4&nbsp;m | sky and time | a blue dome, globes and dials, a real sunbeam that tells the hour |
 | 5 Body | +40.4&nbsp;m | adornment | small dark rooms like beads on a string |
@@ -99,7 +100,7 @@ idea, each with its page, are in [`PRECEDENTS.md`](outbox/9/design/PRECEDENTS.md
 
 ![The Gold Bell from the door: a dome of beaten gold with red niches, three great collars of twisted gold wire that carry the works in pendants, and a crown under a pavilion of wire in the middle](outbox/9/scenes/rooms/gold/pictures/entry-29.jpg)
 
-*The Gold Bell from the door, drawn in Blender. In the walking museum it is still being tuned.*
+*The Gold Bell from the door, drawn in Blender. In the program it is still being tuned.*
 
 No work stands on a post here. Each group hangs from one collar of twisted wire, 2.5 m high, and lies in one of its
 pendants: the furniture is itself a piece of goldsmith's work. That idea now leads the other rooms.
@@ -112,6 +113,11 @@ pendants: the furniture is itself a piece of goldsmith's work. That idea now lea
 *Gold: things worn, the crown, a coin 12 times enlarged behind the true four. Last: the Brass Bell, where armillary
 spheres carry the works. Credits of all works shown: [Gold](outbox/9/scenes/rooms/gold/sources.md#the-eleven-works),
 [Brass](outbox/9/scenes/rooms/brass/sources.md).*
+
+![The Dancer from the south door: a bronze Nataraja on a high stand in a ring of small oil lamps that stand a second time in the dark floor; behind him great open leaves of metal, one a net with the evening sky in its meshes](outbox/9/scenes/rooms/crown/pictures/door.jpg)
+
+*The end of the walk, 65 m up: the Dancer, among eight open leaves, each worked as the bell below it. Credits of the works:
+[sources](outbox/9/scenes/rooms/crown/sources.md#works).*
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme-kit/assets/divider-dark.svg">
@@ -219,8 +225,8 @@ Step by step, with the files a room hands over: [docs/HOW-A-ROOM-IS-MADE.md](doc
 
 <!-- works:readme -->
 
-The list of the first part has **207 works** from 48 named holders: 150 under CC0 1.0 and 57 under CC BY 4.0.
-Most come from the Cleveland Museum of Art (56), the Minneapolis Institute of Art (30) and the The Hunt Museum, Limerick (15).
+The list of the first part has **252 works** from 72 named holders: 163 under CC0 1.0 and 89 under CC BY 4.0.
+Most come from the Cleveland Museum of Art (61), the Minneapolis Institute of Art (31) and the Hunt Museum, Limerick (23).
 
 <!-- /works:readme -->
 
@@ -229,8 +235,9 @@ label says what is not known. All counts, and the credits that CC BY asks for:
 [docs/WORKS-AND-LICENCES.md](docs/WORKS-AND-LICENCES.md).
 
 > [!NOTE]
-> The code and the drawings of this repository carry no licence yet. Until one is added, please ask before you
-> reuse them.
+> **All rights reserved.** No licence has been chosen yet for the program, the scripts, the drawings and the rooms, on
+> any branch. That one can read them here does not allow their use: please ask first. The works are not ours; each
+> keeps its own open licence, as listed above.
 
 ## <img src="docs/readme-kit/assets/icons/gauge.svg" width="32" align="top" alt="">&nbsp; Budgets
 
@@ -250,7 +257,7 @@ All budgets and how they were found: [docs/BUDGETS.md](docs/BUDGETS.md).
 | Question | Read |
 |---|---|
 | Where is what, and why is the folder called `outbox/9`? | [docs/README.md](docs/README.md) |
-| How do plan, rooms, releases and the later museum fit together? | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| How do plan, rooms, releases and the museum's program fit together? | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | How do I make a room? | [docs/HOW-A-ROOM-IS-MADE.md](docs/HOW-A-ROOM-IS-MADE.md) |
 | What did the first rooms teach? | [HOW-GOLD-WAS-MADE.md](outbox/9/design/HOW-GOLD-WAS-MADE.md) |
 | Which works, whose, under which licence? | [docs/WORKS-AND-LICENCES.md](docs/WORKS-AND-LICENCES.md) |
@@ -263,7 +270,7 @@ All budgets and how they were found: [docs/BUDGETS.md](docs/BUDGETS.md).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme-kit/assets/timeline-dark.svg">
-  <img src="docs/readme-kit/assets/timeline-light.svg" width="100%" alt="The museum so far: the plan on 24 December, first versions of the rooms and the light of the Gold and Brass Bells finished on 25 December, both now being tuned in the walking museum while other rooms are made anew, then the walkable museum and its opening">
+  <img src="docs/readme-kit/assets/timeline-light.svg" width="100%" alt="The museum so far: the plan on 24 December, first versions of the rooms on 25 December, the light of fourteen rooms finished on 26 December, all of them now being tuned in the program, then the last rooms and the opening">
 </picture>
 
 As of 26 December 2026:
@@ -271,13 +278,12 @@ As of 26 December 2026:
 | Part | State |
 |---|---|
 | Plan of all eleven levels | complete, tested by `check.mjs`; places of works still move while rooms are made |
-| Gold, Copper, Brass, Thread, Bidri, Bronze, Iron and Silver Bell, House, the Fire, Body, Lamp | **light finished**, with real works; now being tuned in the walking museum |
-| Voice | being made anew, with new places for its works; what is baked is an earlier version |
+| Gold, Copper, Brass, Thread, Bidri, Bronze, Iron and Silver Bell, House, the Fire, Voice, Body, Lamp, the Dancer in the crown | **light finished**, with real works; now being tuned in the program |
 | Sky | made anew; a first bake with six works is there for trying, the last one follows with the others |
 | Market, Field, the crossings between the bells | an earlier version is baked; many works in it are still plain stand-ins |
-| Round, shaft with the gong, crown, outside, the ways in the wall | in work, nothing baked here yet |
+| Round, shaft with the gong, outside, the ways in the wall | in work, nothing baked here yet |
 | The lip | planned and drawn |
-| The walking museum | being built and tuned, not in this repository and not open yet |
+| The museum's program | being built and tuned in public on [`site/take-over`](https://github.com/craftecosystem-ui/virtual-walkthrough-metal/tree/site/take-over/museum); comes to `main` with the release, not open yet |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme-kit/assets/footer-dark.svg">

@@ -27,8 +27,7 @@ On the last 7.7 m to the dancer the gong goes alone, and nobody sees the crown f
 | In a bell | its own works; the neighbours only under the lip | 245 | 727 |
 | The Round | the shaft upwards with the gong like a sun | 217 | 289 |
 | The fire | casting floor; the machines count as works | 120 | 508 |
-| The crown | the dancer; leaves shut | 175 | 523 |
-| The crown at night | leaves open, the ring of fire behind the dancer | 234 | 582 |
+| The crown | the dancer; the leaves are always open, by night the ring of fire behind him | 234 | 582 |
 
 The worst views are nearly always the same case: the visitor stands right in front of one work, which is then drawn with all its triangles.
 
