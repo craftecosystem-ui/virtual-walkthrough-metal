@@ -39,7 +39,7 @@ def channel(lights):
     for i in range(12):
         at = polar(i * 30 + 15, 11.55, .05)
         out = np.array([math.sin(math.radians(i * 30 + 15)), 1.3, -math.cos(math.radians(i * 30 + 15))])
-        lights.append(dict(name="channel", kind="AREA", at=at.tolist(), to=(at + out).tolist(), power=340, colour=(1.0, .52, .22), size=(5.6, .45), spread=165, dark=True))
+        lights.append(dict(name="channel", kind="AREA", at=at.tolist(), to=(at + out).tolist(), power=520, colour=(1.0, .62, .33), size=(5.6, .45), spread=165, dark=True))
 
 
 def pit_lamp(lights):

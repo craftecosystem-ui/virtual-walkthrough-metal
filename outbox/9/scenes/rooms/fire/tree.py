@@ -615,7 +615,7 @@ def stream(s, lip, c, tilt=24, R=.36, h=.74):
     wide = wide * (1 + .10 * np.sin(v * 23 + 1))
     P = np.stack([x[:, None] + thick[:, None] * np.cos(g), np.repeat(y[:, None], 17, 1), wide[:, None] * np.sin(g) + .003 * np.sin(v * 14)[:, None]], -1)
     N = np.broadcast_to(np.stack([np.cos(g), 0 * g, np.sin(g)], -1), P.shape)
-    grid(s, "stream", "molten", P, N, np.stack([np.repeat((g * .03)[None], 15, 0), np.repeat((low + 2 - y)[:, None], 17, 1)], -1))
+    grid(s, "stream", "pour", P, N, np.stack([np.repeat((g * .03)[None], 15, 0), np.repeat((low + 2 - y)[:, None], 17, 1)], -1))
     return np.array([x[0], y[0], 0])
 
 

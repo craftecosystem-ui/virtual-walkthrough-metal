@@ -411,6 +411,16 @@ def molten(t, n=1024, tile=1.2):
     save(ME, "molten", mix(V(.30, .16, .07), V(.03, .026, .025), raft), .30 + .5 * raft, 0, slope(wrap(h, 1), px), tile, t, glow=(np.clip(g, 0, 1) ** 1.6, V(1.0, .25, .024) * .9))
 
 
+def pour(t, n=256, tile=.1885):
+    """The falling stream: bronze ready for casting shines yellow by itself, a little darker where a skin of oxide is drawn out into threads."""
+    y, x = np.meshgrid(np.arange(n) / n, np.arange(n) / n, indexing="ij")
+    bend = .05 * np.sin(2 * np.pi * y + 1) + .02 * np.sin(6 * np.pi * y)
+    a = .5 + .5 * np.sin(2 * np.pi * (5 * (x + bend)) + 1.4 * np.sin(2 * np.pi * (2 * x + y)))
+    b = .5 + .5 * np.sin(2 * np.pi * (11 * (x + bend) + y) + 2)
+    g = 1 - .42 * a ** 6 - .16 * b ** 4
+    save(ME, "pour", V(.010, .008, .007), .6, 0, slope(.0012 * wrap(g, 2), tile / n), tile, t, glow=(np.clip(g, 0, 1), V(1.0, .42, .085) * 2.6))
+
+
 def gridfar(t, n=256, tile=.4):
     """The channel under its bars, from afar: four bars and the metal between them. The bars take more than their width, as one sees their flanks too."""
     y, x = np.meshgrid((np.arange(n) + .5) / n, (np.arange(n) + .5) / n, indexing="ij")
@@ -811,6 +821,7 @@ def all_skins():
     lining(t)
     molten(t)
     gridfar(t)
+    pour(t)
     charcoal(t)
     charcoal(t, "coal", 0)
     livecoal(t)
