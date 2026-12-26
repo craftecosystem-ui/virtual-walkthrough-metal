@@ -3,7 +3,7 @@ import math
 
 import numpy as np
 
-from base import BIG, BLIND, BLIND_R, BLIND_Y, C, FULL, GREAT, GROUPS, H, HALF, MOON, NEW, NEXT, NONE, OLD, TOP, TRUE, UP, frame, pos, q, ray
+from base import BIG, BLIND, BLIND_R, BLIND_Y, C, FULL, GREAT, GROUPS, H, HALF, LIFT, MOON, NEW, NEXT, NONE, OLD, TOP, TRUE, UP, frame, pos, q, ray
 from form import WORKS
 from parts import TAU, ball, curve, faces, soft, spun, top, tube, turned, unit, way
 from skins import LACE, edge_of
@@ -152,6 +152,26 @@ def easel(p, side, size, lean, t, apart=.16):
         tube(q, "holder", "arm", np.array([p + out * z + UP * y + side * e * apart * w for z, y in Q]), t, 10, up=side)
 
 
+def cradle(n, p, turn, k):
+    """What holds a horn that cannot stand: its underside, or its narrow neck, followed by a wire. Points in metres of the work itself."""
+    a = math.radians(turn)
+    R = np.array([[math.cos(a), 0, math.sin(a)], [0, 1, 0], [-math.sin(a), 0, math.cos(a)]])
+    up = LIFT[n]
+
+    def wire(L, r, m=6):
+        L = np.array(L, float)
+        tube(q, "holder", "arm", p + way(L, m) @ R.T * k + UP * up * k, r * k, 8, up=UP if n == 5 else R @ np.array([1.0, 0, 0]))
+
+    if n == 3:                                            # a forked saddle under the horn, and a small rest under its curve near the tip
+        wire([(-.02, .052, .0365), (-.02, .031, .0275), (-.02, .0200, .0165), (-.02, .0135, .006), (-.02, .0110, -.004), (-.02, .0108, -.014), (-.02, .0150, -.0265), (-.02, .032, -.0345)], .0022)
+        wire([(-.02, .0110, -.007), (-.02, .0, -.007), (-.02, -up, -.007)], .0032)
+        wire([(.05, .0090, -.053), (.05, .0002, -.043), (.05, -.0012, -.032), (.05, -.0004, -.022), (.05, .0045, -.0125)], .0020)
+        wire([(.05, -.0012, -.032), (.05, -.010, -.032), (.05, -up, -.032)], .0028)
+    else:                                                 # a fork from behind round the neck between the two heads
+        wire([(-.033, .068, -.012), (-.0365, .068, -.032), (-.0355, .068, -.049), (-.031, .068, -.060), (-.020, .068, -.0685), (-.008, .068, -.0705), (.004, .068, -.0685), (.0155, .068, -.060), (.0215, .068, -.049), (.0265, .068, -.032), (.0250, .068, -.012)], .0024)
+        wire([(-.008, .068, -.0705), (-.008, .066, -.080), (-.008, .056, -.088), (-.008, .030, -.090), (-.008, -up, -.090)], .0032)
+
+
 def lamp(p, aim, power, wide, name="work", stem=None):
     if stem is not None:
         tube(q, "arms", "arm", stem, np.interp(np.linspace(0, 1, len(stem)), [0, 1], [.013, .009]), 10)
@@ -203,15 +223,17 @@ def works_of(m):
             strap(at(u, behind(m, u, y0) - .008, y0), p - UP * .036, side)
             if n in (2, 6):
                 easel(p, side, size, 0, t)
+            if n in LIFT:
+                cradle(n, p, turn, t / .001)
             return p
 
-        p = put(u, w, y, size, .0028 if n in (2, 6) else .0010)
-        placed[n] = dict(y=y, turn=turn)
+        p = put(u, w, y, size, .0028 if n in (2, 6) else .001)
+        placed[n] = dict(y=y + LIFT.get(n, 0), turn=turn)
         aim = p + UP * size[1] * .55
         if n in BIG:
             s, (u2, w2, y2) = BIG[n]
-            b = put(u2, w2, y2, size * s, .0045)
-            larges.append(dict(spot=n, scale=s, x=float(b[0]), y=float(b[1]), z=float(b[2]), turn=turn, large=True, size=[float(x) for x in size * s]))
+            b = put(u2, w2, y2, size * s, .001 * s)
+            larges.append(dict(spot=n, scale=s, x=float(b[0]), y=float(b[1] + LIFT.get(n, 0) * s), z=float(b[2]), turn=turn, large=True, size=[float(x) for x in size * s]))
             aim = aim * .45 + (b + UP * size[1] * s * .5) * .55
         over(m, u * .85, aim, n, 24 if n in BIG else 18)
     return placed, larges

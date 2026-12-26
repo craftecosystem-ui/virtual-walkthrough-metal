@@ -51,9 +51,11 @@ def frame(m):
     return (lambda u, w, y: c + w * out + u * side + y * UP), out, side
 
 
-# the tureen, the beaker and the goblet of the tailors by their museum's own sizes, until the list of works holds them: width, height, depth
-NEXT = {7: (.379, .371, .451), 8: (.102, .102, .102), 10: (.20, .55, .20)}
+# the beaker and the goblet of the tailors by their museum's own sizes, until the list of works holds them: width, height, depth
+NEXT = {8: (.102, .102, .102), 10: (.20, .55, .20)}
 # a work without its file gets its holder but is not drawn; a place without a work gets no holder
-READY = 1, 2, 6
+READY = 1, 2, 3, 4, 5, 6, 7
+# what cannot stand by itself is lifted over its saucer, so that one sees what holds it
+LIFT = {3: .022, 5: .012}
 NONE = 9, 11
 SPOTS = {n: frame(m)[0](*p) for m, g in GROUPS.items() for n, p in g.items()}
