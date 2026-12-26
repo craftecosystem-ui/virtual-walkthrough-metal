@@ -219,8 +219,8 @@ Step by step, with the files a room hands over: [docs/HOW-A-ROOM-IS-MADE.md](doc
 
 <!-- works:readme -->
 
-The list of the first part has **176 works** from 39 named holders: 131 under CC0 1.0 and 45 under CC BY 4.0.
-Most come from the Cleveland Museum of Art (55), the Minneapolis Institute of Art (32) and the Jagiellonian University Museum, Collegium Maius (11).
+The list of the first part has **200 works** from 42 named holders: 144 under CC0 1.0 and 56 under CC BY 4.0.
+Most come from the Cleveland Museum of Art (56), the Minneapolis Institute of Art (32) and the Museum of Tarnów Land (13).
 
 <!-- /works:readme -->
 
@@ -271,9 +271,9 @@ As of 26 December 2026:
 | Part | State |
 |---|---|
 | Plan of all eleven levels | complete, tested by `check.mjs`; places of works still move while rooms are made |
-| Gold, Copper, Brass, Thread and Bidri Bell, House, the Fire | **light finished**, with real works; now being tuned in the walking museum |
+| Gold, Copper, Brass, Thread and Bidri Bell, House, the Fire, Body | **light finished**, with real works; now being tuned in the walking museum |
 | Iron Bell, Voice | being made anew, with new places for their works; what is baked is an earlier version |
-| Silver Bell, Market, Field, Body, Sky, the crossings between the bells | an earlier version is baked; many works in it are still plain stand-ins |
+| Silver Bell, Market, Field, Sky, the crossings between the bells | an earlier version is baked; many works in it are still plain stand-ins |
 | Round, shaft with the gong, crown, outside, the ways in the wall | in work, nothing baked here yet |
 | Bronze Bell, Lamp, the lip | planned and drawn; the bell and Lamp have a list of works |
 | The walking museum | being built and tuned, not in this repository and not open yet |

@@ -27,7 +27,8 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | The Dancer, crown | 13 | 12 | 1 | 6 |
 | House | 38 | 27 | 11 | 6 |
 | Fire | 8 | 6 | 2 | 0 |
-| **All** | **176** | **131** | **45** | **43** |
+| Body | 24 | 13 | 11 | 0 |
+| **All** | **200** | **144** | **56** | **43** |
 
 <!-- /works:count -->
 
@@ -88,6 +89,17 @@ Name the author, link the licence, say what was changed. These are the works und
 | House | [Frösch (frog) lamp](https://sketchfab.com/3d-models/dc37e9528d7e49229d37e4a57b4e16e6) | Anna Bashuk | Nederlands Mijnmuseum, Heerlen |
 | Fire | [Five crucibles that fit together](https://sketchfab.com/3d-models/744eb609e2984139a3357a8e202b0a20) | Museum Batavialand | Dutch National Maritime Archaeological Depot, Museum Batavialand |
 | Fire | [Field smithy](https://sketchfab.com/3d-models/f3d8ee856ce2472296ae13197ad61336) | Regional Digitalisation Lab, MIK, Virtual Museums of Małopolska project | Marcin Mikuła Locksmithing Museum, Świątniki Górne |
+| Body | [Mirror, with T, L, and V patterns](https://sketchfab.com/3d-models/1ce7763aebbb48ff8e77be6860af7b5d) | Princeton University Art Museum | Princeton University Art Museum |
+| Body | [Bronze Mirror, Han Dynasty](https://sketchfab.com/3d-models/c72816596b43401e97231e630ff1670c) | Bryn Mawr College | Bryn Mawr College |
+| Body | [Fibula with coiled spring](https://zenodo.org/records/18949287) | The Hunt Museum | The Hunt Museum, Limerick |
+| Body | [Fibula with hinge](https://zenodo.org/records/18949274) | The Hunt Museum | The Hunt Museum, Limerick |
+| Body | [Spectacle brooch](https://zenodo.org/records/18949204) | The Hunt Museum | The Hunt Museum, Limerick |
+| Body | [Torc](https://zenodo.org/records/18946607) | The Hunt Museum | The Hunt Museum, Limerick |
+| Body | [Knobbed armlet](https://zenodo.org/records/18947577) | The Hunt Museum | The Hunt Museum, Limerick |
+| Body | [Spectacle brooch with a long band](https://zenodo.org/records/18946766) | The Hunt Museum | The Hunt Museum, Limerick |
+| Body | [Belt buckle](https://zenodo.org/records/18946798) | The Hunt Museum | The Hunt Museum, Limerick |
+| Body | [Ring with the mask of a satyr](https://zenodo.org/records/18948056) | The Hunt Museum | The Hunt Museum, Limerick |
+| Body | [Round ornament (kinga) with engraving, cut-outs and gilding](https://zenodo.org/records/4560326) | Catherine Anne Cassidy, Skúli Gunnarsson, Alan Miller, Iain Oliver | National Museum of Iceland |
 
 <!-- /works:by -->
 

@@ -2,7 +2,7 @@
 import fs from 'node:fs'
 const root = new URL('../../', import.meta.url), read = (f) => fs.readFileSync(new URL(f, root), 'utf8').replace(/\r\n/g, '\n')
 const { works, totals } = JSON.parse(read('outbox/9/design/works.json')), list = works.filter((w) => !w.part_of)
-const NAMES = { copper: 'Copper Bell', bronze: 'Bronze Bell', brass: 'Brass Bell', thread: 'Thread Bell', iron: 'Iron Bell', bidri: 'Bidri Bell', silver: 'Silver Bell', gold: 'Gold Bell', lamp: 'Lamp', crown: 'The Dancer, crown', house: 'House', fire: 'Fire' }
+const NAMES = { copper: 'Copper Bell', bronze: 'Bronze Bell', brass: 'Brass Bell', thread: 'Thread Bell', iron: 'Iron Bell', bidri: 'Bidri Bell', silver: 'Silver Bell', gold: 'Gold Bell', lamp: 'Lamp', crown: 'The Dancer, crown', house: 'House', fire: 'Fire', body: 'Body' }
 const free = (w) => w.licence.startsWith('CC0'), by = (w) => w.licence === 'CC BY 4.0', odd = list.filter((w) => !free(w) && !by(w))
 if (odd.length) throw new Error(`another licence: ${odd.map((w) => `${w.id} ${w.licence}`).join(', ')}`)
 const row = (...c) => `| ${c.join(' | ')} |`, n = (v) => Math.round(v).toLocaleString('en'), cell = (s) => String(s).replace(/\|/g, '/').trim()
