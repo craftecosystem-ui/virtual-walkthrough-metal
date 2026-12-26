@@ -8,8 +8,9 @@ import * as FILM from '../content/film'
 import { get, set, subscribe, type Hour } from '../engine/state'
 import type { Piece } from '../world/collection'
 import { oursAt } from '../world/ours'
+import { MACHINE_BY_ID, thingOf, type Machine } from '../world/machines'
 import { MUSEUM, parted, SLOT_BY_ID, STATION_BY_ID, ZONES, zoneAt, type Station, type ZoneId } from '../world/plan'
-import { anyClosed, closed, pressOf, stationShown, stationsShown } from '../sutradhar/shown'
+import { anyClosed, closed, machinesShown, pressOf, stationShown, stationsShown, thingShown } from '../sutradhar/shown'
 import { onView } from './content'
 import { alongside, beside } from '../world/along'
 import { beforeStation, beforeWork, readPose, written, type Pose } from '../world/before'
@@ -102,14 +103,14 @@ export interface Link { piece?: string; station?: string; zone?: ZoneId; at?: Po
 export function readLink(): Link {
   const out: Link = {}, q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.replace(/^#\/?/, ''))
   const id = h.get('object') ?? h.get('piece') ?? q.get('piece'), z = h.get('zone') ?? q.get('room'), hr = q.get('hour')
-  if (id) out.piece = id
+  if (id && MACHINE_BY_ID[id]) out.station = id; else if (id) out.piece = id
   const act = h.get('do'); if (act && STATION_BY_ID[act]) out.station = act
   if (z && ZONES.some((k) => k.id === z)) out.zone = z as ZoneId
   if (hr === 'day' || hr === 'gold' || hr === 'night') out.hour = hr
   const at = (q.get('at') ?? '').split(',').map(Number)
   if (!out.piece && !out.zone && !out.station) out.at = readPose(at) ?? undefined
   // into a room that is closed, or to what is not offered now, no link leads
-  if (out.station && !stationShown(out.station)) delete out.station
+  if (out.station && !thingShown(out.station)) delete out.station
   if (anyClosed()) {
     if (out.zone && closed(out.zone)) delete out.zone
     if (out.at && closed(zoneAt(out.at[0], out.at[1], out.at[4]))) delete out.at
@@ -120,7 +121,7 @@ export function readLink(): Link {
 export function enter({ arrival = true }: { arrival?: boolean } = {}) {
   const e = engine; if (!e) return
   const l = readLink(); if (l.hour) holdHour(l.hour)
-  if (l.at || l.piece || l.zone || l.station) return cut(() => { walk(); if (l.at) e.teleport(...l.at); else if (l.piece && get().pieces.some((p) => p.id === l.piece)) { standBefore(l.piece); e.openPiece(l.piece) } else if (l.station) standAt(l.station); else goRoom(l.zone ?? 'link') })
+  if (l.at || l.piece || l.zone || l.station) return cut(() => { walk(); if (l.at) e.teleport(...l.at); else if (l.piece && get().pieces.some((p) => p.id === l.piece)) { standBefore(l.piece); e.openPiece(l.piece) } else if (l.station) { standAt(l.station); if (MACHINE_BY_ID[l.station]) openStation(l.station) } else goRoom(l.zone ?? 'link') })
   if (!arrival || getPrefs().still) return cut(() => { walk(); goRoom('link') })
   setPage({ film: 'arrival', paused: false }); e.film.play(Math.min(e.film.t, 4), Math.min(ARRIVED, filmEnd()))
 }
@@ -146,7 +147,7 @@ function placeOf(id: string) { const p = get().pieces.find((x) => x.id === id), 
 export function standBefore(id: string) {
   const p = get().pieces.find((x) => x.id === id), s = placeOf(id); if (p && s) face(beforeWork(engine!.obstacles(), s, engine!.placed.get(id)?.tall ?? p.height), s.zone)
 }
-function standAt(id: string) { const s = STATION_BY_ID[id]; if (s) face(beforeStation(engine!.obstacles(), id), s.zone) }
+function standAt(id: string) { const s = thingOf(id); if (s) face(beforeStation(engine!.obstacles(), id), s.zone) }
 function face(at: Pose | null, zone: ZoneId) { if (at) engine!.teleport(...at); else goRoom(zone) }
 export function visitPiece(id: string, open = false) { const s = placeOf(id); if (s && shut(s.zone)) return; travel(() => standBefore(id), open ? () => engine?.openPiece(id) : undefined); setPage({ sheet: null }) }
 let jumped = 0
@@ -158,26 +159,30 @@ export function walkWith(to: { x: number; y: number; z: number }) {
   const at = beside(to, obs, MUSEUM); if (at) { jumped = now; return cut(() => { walk(); e.teleport(...at) }) }
 }
 export function visitStation(id: string) { const s = STATION_BY_ID[id]; if ((s && shut(s.zone)) || !stationShown(id)) return; travel(() => standAt(id)); setPage({ sheet: null }) }
+/** Before a machine of ours, with its words open: as `visitPiece` does it for a work. */
+export function visitMachine(id: string) { const s = MACHINE_BY_ID[id]; if (!s || shut(s.zone) || !thingShown(id)) return; travel(() => standAt(id), () => openStation(id)); setPage({ sheet: null }) }
+/** The machines before and after it in the same room. */
+export function besideMachine(id: string): [Machine, Machine] | null { const room = machinesShown().filter((m) => m.room === MACHINE_BY_ID[id]?.room), i = room.findIndex((m) => m.id === id), n = room.length; return n < 2 || i < 0 ? null : [room[(i + n - 1) % n], room[(i + 1) % n]] }
 export function openPiece(id: string) { if (pressOf(id) === 'none') return; setPage({ station: null }); engine?.visitor.approach(id) }
 
 const REACH = 2.4
-export function stationHere(): Station | null {
+export function stationHere(): Station | Machine | null {
   const e = engine; if (!e || get().phase !== 'walk') return null
-  const { pos, yaw } = e.visitor; let best: Station | null = null, d0 = 1e9
-  for (const s of stationsShown()) { const dx = s.x - pos.x, dz = s.z - pos.z, d = Math.hypot(dx, dz); if (d < s.r + REACH && d < d0 && s.zone === get().zone && !parted(pos, s) && (dx * Math.sin(yaw) - dz * Math.cos(yaw)) / d > 0.35) { best = s; d0 = d } }
+  const { pos, yaw } = e.visitor; let best: Station | Machine | null = null, d0 = 1e9
+  for (const s of [...stationsShown(), ...machinesShown()]) { const dx = s.x - pos.x, dz = s.z - pos.z, d = Math.hypot(dx, dz); if (d < s.r + REACH && d < d0 && s.zone === get().zone && !parted(pos, s) && (dx * Math.sin(yaw) - dz * Math.cos(yaw)) / d > 0.35) { best = s; d0 = d } }
   return best
 }
 /** The thing made for this museum that the visitor stands before, if the pointer is on no work. */
 export function oursHere() { const e = engine; return e && get().phase === 'walk' && !e.visitor.over ? oursAt(e.visitor.pos, e.visitor.yaw, (room) => e.house.shows(room))?.says ?? null : null }
-export const stationAway = (s: Station) => { const p = engine?.visitor.pos; return p ? Math.hypot(s.x - p.x, s.z - p.z) - s.r : 1e9 }
+export const stationAway = (s: Station | Machine) => { const p = engine?.visitor.pos; return p ? Math.hypot(s.x - p.x, s.z - p.z) - s.r : 1e9 }
 export function nearest(): { station: string } | { piece: string } | null {
-  const w = get().near, over = engine?.visitor.aim, st = page.near ? STATION_BY_ID[page.near] : null, p = w ? get().pieces.find((x) => x.id === w && !x.held) : null, v = engine?.visitor.pos
+  const w = get().near, over = engine?.visitor.aim, st = page.near ? thingOf(page.near) : null, p = w ? get().pieces.find((x) => x.id === w && !x.held) : null, v = engine?.visitor.pos
   if (over?.k === 'station' && over.id === page.near) return { station: over.id }
   if (!st || (p && over?.k === 'work' && over.id === p.id)) return p ? { piece: p.id } : null
   const s = p && engine?.stood(p.id)?.slot; if (!p || !s || !v) return { station: st.id }
   return Math.hypot(s.x - v.x, s.z - v.z) - s.r < stationAway(st) ? { piece: p.id } : { station: st.id }
 }
-export function openStation(id: string) { if (STATION_BY_ID[id] && stationShown(id) && get().phase === 'walk') { cue('inspect-open'); setPage({ station: id, sheet: null }) } }
+export function openStation(id: string) { if (thingOf(id) && thingShown(id) && get().phase === 'walk') { cue('inspect-open'); setPage({ station: id, sheet: null }) } }
 export function closeStation() { if (page.station) { cue('inspect-close'); setPage({ station: null }) } }
 let turning = 0
 export function turnTo(x: number, z: number, pitch = -0.12) {
@@ -250,7 +255,7 @@ export function hereLink(): string {
   const e = engine; if (!e) return location.href
   const s = get(), v = e.visitor, deg = (r: number) => Math.round((r * 180) / Math.PI), u = new URL('/gallery', location.origin)
   if (!daylight().live) u.searchParams.set('hour', s.hour)
-  if (s.open) u.hash = `object=${encodeURIComponent(s.open)}`; else u.searchParams.set('at', written([v.pos.x, v.pos.z, ((deg(v.yaw) % 360) + 360) % 360, deg(v.pitch), v.pos.y]).map((n, i) => (i === 2 || i === 3 ? n : n.toFixed(1))).join(','))
+  if (s.open) u.hash = `object=${encodeURIComponent(s.open)}`; else if (page.station && MACHINE_BY_ID[page.station]) u.hash = `object=${encodeURIComponent(page.station)}`; else u.searchParams.set('at', written([v.pos.x, v.pos.z, ((deg(v.yaw) % 360) + 360) % 360, deg(v.pitch), v.pos.y]).map((n, i) => (i === 2 || i === 3 ? n : n.toFixed(1))).join(','))
   return u.href
 }
 export async function copyLink(href = hereLink()) { try { await navigator.clipboard.writeText(href); toast(tr().t('link.copied')) } catch { toast(href) } }

@@ -1,5 +1,6 @@
 /** What of the museum is offered: the curators can leave rooms, games, buttons and works out, or put them in another order. With nothing set every answer is what the code has. */
 import { arrival, type Pose, type Round } from '../world/before'
+import { MACHINES, type Machine } from '../world/machines'
 import { groundY, SLOT_BY_ID, STATIONS, walkable, ZONES, zoneAt, type Station, type ZoneId } from '../world/plan'
 import type { Row } from './reach'
 import { held, setting, settingIn, touched } from './lines'
@@ -34,6 +35,10 @@ export function arriveAt(id: ZoneId, obs?: Round): Pose {
 /* ---- things to do */
 export const stationsShown = (): readonly Station[] => (touched() || anyClosed() ? STATIONS.filter((s) => !closed(s.zone) && (s.kind !== 'market' || setting('bazaar', 'on'))) : STATIONS)
 export const stationShown = (id: string) => (!touched() && !anyClosed()) || stationsShown().some((s) => s.id === id)
+
+/** The great machines that stand in a room one can enter. The prompt, the click, the search, the map, the walks and the links all ask here. */
+export const machinesShown = (): readonly Machine[] => MACHINES.filter((m) => !closed(m.zone) && !SLOT_BY_ID[m.id].bare)
+export const thingShown = (id: string) => stationsShown().some((s) => s.id === id) || machinesShown().some((m) => m.id === id)
 
 /* ---- the entries of the side panel, and their buttons and keys */
 const WHEN: Partial<Record<string, () => boolean>> = {

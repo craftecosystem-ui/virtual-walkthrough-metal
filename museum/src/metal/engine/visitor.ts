@@ -1,5 +1,6 @@
 import * as THREE from 'three'
-import { EYE, groundY, parted, STATION_BY_ID, THE_GONG, zoneIn, type ZoneId } from '../world/plan'
+import { EYE, groundY, parted, THE_GONG, zoneIn, type ZoneId } from '../world/plan'
+import { thingOf } from '../world/machines'
 import { Stroll, Way, type Route, type Spot } from '../world/way'
 import { Body, HARD, type Ask } from '../world/body'
 import { twinId } from '../world/twins'
@@ -165,7 +166,7 @@ export class Visitor {
     this.stand(beforeWork(e.obstacles(), q.slot, q.tall), id, () => { if (near(7)) open() }, open)
   }
   approachStation(id: string) {
-    const s = STATION_BY_ID[id]; if (!s) return; const open = () => { buzz('work'); this.onStation(id) }, near = (r: number) => Math.hypot(s.x - this.pos.x, s.z - this.pos.z) - s.r < r && !parted(this.pos, s)
+    const s = thingOf(id); if (!s) return; const open = () => { buzz('work'); this.onStation(id) }, near = (r: number) => Math.hypot(s.x - this.pos.x, s.z - this.pos.z) - s.r < r && !parted(this.pos, s)
     if (this.trip?.id === id || near(REACH)) return open()
     this.stand(beforeStation(this.e.obstacles(), id), id, () => { if (near(5)) open() }, open)
   }

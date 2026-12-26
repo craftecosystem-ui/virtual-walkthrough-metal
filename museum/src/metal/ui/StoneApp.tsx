@@ -4,7 +4,8 @@ import type { Engine } from '../engine/engine'
 import { get, set, subscribe, useStone, type Tier } from '../engine/state'
 import { dress, speakIn, langInLink, tr, useT } from '../i18n'
 import { switches } from '../../museum/sutradhar/switches'
-import { MEANT, STATION_BY_ID, ZONES, type ZoneId } from '../world/plan'
+import { thingOf } from '../world/machines'
+import { MEANT, ZONES, type ZoneId } from '../world/plan'
 import { liveExists, openLive } from '../live-visitors/live'
 import { LiveSection, LiveWatch } from '../live-visitors/Panels'
 import { CardSheet } from './Card'
@@ -149,7 +150,7 @@ export default function StoneApp({ exhibition }: { exhibition?: string }) {
     if (ev.ctrlKey || ev.metaKey || ev.altKey || /INPUT|TEXTAREA|SELECT/.test(el.tagName) || covered()) return
     if (getPage().shoot) { if (k0(ev) === 'enter') { ev.preventDefault(); void capture() } else if (k0(ev) === 'escape' || k0(ev) === 'p') setPage({ shoot: false }); else if (k0(ev) === 'r' && !ev.repeat && s === 'walk') still(!getPage().live); else if ((k0(ev) === '[' || k0(ev) === ']') && !ev.repeat && s === 'walk') { const l = framesHere(), i = l.findIndex((f) => f.id === getPage().view), n = k0(ev) === ']' ? i + 1 : i < 0 ? l.length - 1 : i - 1; if (l.length) frame(l[(n + l.length) % l.length].id) }
       return }
-    const at = getPage().station; if (at && STATION_BY_ID[at].kind !== 'making') return
+    const at = getPage().station; if (at && !['making', 'ours'].includes(thingOf(at)?.kind ?? '')) return
     const e = current(), k = k0(ev)
     if (s === 'film') { if (k === 'escape') leaveFilm(); else if (k === ' ') { ev.preventDefault(); setPage({ paused: !getPage().paused }) } return }
     if (s === 'inspect') {

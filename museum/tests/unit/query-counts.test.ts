@@ -183,7 +183,9 @@ for (const dialect of DIALECTS) {
       const insertsOf = (s: string[]) => s.filter((sql) => /INSERT INTO content_items/.test(sql)).length
       assert.equal(insertsOf(original.statements), Math.ceil(items(seed) / 200), original.statements.join('\n'))
       assert.equal(insertsOf(big.statements), Math.ceil(items(grown) / 200))
-      assert.ok(big.statements.length <= original.statements.length + 2, `${big.statements.length} vs ${original.statements.length}`)
+      // 450 more items are two or three more inserts of 200, as the seed fills its last one or not; everything else stays the same
+      const more = insertsOf(big.statements) - insertsOf(original.statements)
+      assert.equal(big.statements.length, original.statements.length + more, `${big.statements.length} vs ${original.statements.length}`)
 
       for (const k of ['artworks', 'exhibits', 'infographics', 'videos', 'objects'] as const) {
         assert.deepEqual(contentAfterOriginal[k].map((i) => i.id), (seed[k] ?? []).map((i) => i.id), k)
