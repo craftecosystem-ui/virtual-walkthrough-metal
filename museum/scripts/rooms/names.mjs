@@ -57,5 +57,11 @@ export function faultsOf(dir, room, skins = true, works = [], choice = {}, besid
   return out
 }
 
+/** How much of what the lamps themselves would show in a skin is shown (`"gleam": 0.01` in the bake's skins, or later in scripts/rooms/skins/<room>-<bake>.json), for a room whose drawing keeps its lamps out of its mirrors. It is kept with the room, since a skin may belong to several. Only what is less than the whole is written down. */
+export const gleamsOf = (skins = {}) => {
+  const told = Object.entries(skins).filter(([, s]) => s.gleam !== undefined), wrong = told.filter(([, s]) => typeof s.gleam !== 'number' || !(s.gleam >= 0 && s.gleam <= 1)); if (wrong.length) throw new Error(`the share of the lamps' shine goes from 0 to 1: ${wrong.map(([k]) => k).join(', ')}`)
+  const less = told.filter(([, s]) => s.gleam < 1); return less.length ? Object.fromEntries(less.map(([k, s]) => [k, s.gleam])) : undefined
+}
+
 /** Skins of a room that have files for the helpers and none for the loader. A machine without the helpers would show them plain, and a pierced one not at all. */
 export const halfPacked = (names, skins) => [...new Set(Object.values(names))].flatMap((k) => { const s = skins[k], lacks = [['colour', 'colour'], ['normal', 'normal'], ['rm', 'orm']].filter(([own, other]) => s?.files?.[own] && !s[other]).map(([, other]) => other); return lacks.length ? [`${k}: ${lacks.join(', ')}`] : [] })
