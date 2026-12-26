@@ -99,7 +99,7 @@ def outside(q, name, wide, high, seed, green, deep, dark):
     c = mix(c, PALE, p * .45)
     c = mix(c, BLACK, .55 * smooth(.60, .86, .55 * runs(t, 6, .07, 14) + .45 * t.noise(.4, 8)))
     r = .42 + .26 * np.maximum(g, p) + .10 * (fine - .5)
-    save("lamp", name, t, c * deep, r, .6 - .48 * np.maximum(g, p), h + .0002 * fine * g, q)
+    save("lamp", name, t, c * deep, r, .8 - .66 * np.maximum(g, p), h + .0002 * fine * g, q)
 
 
 def oil(q):
@@ -114,16 +114,16 @@ def oil(q):
 
 def paint():
     q = {}
-    skins.LOOK |= {"lamp-rim": ((.80, .56, .28), (.30, .165, .075), (.030, .018, .011)), "lamp-dark": ((.105, .070, .048), (.045, .031, .023), (.010, .008, .007)), "lamp-night": ((.330, .195, .098), (.170, .096, .050), (.030, .019, .012)), "lamp-niche": ((.360, .205, .105), (.170, .092, .048), (.020, .013, .009))}
+    skins.LOOK |= {"lamp-rim": ((.80, .56, .28), (.30, .165, .075), (.030, .018, .011)), "lamp-dark": ((.105, .070, .048), (.045, .031, .023), (.010, .008, .007)), "lamp-night": ((.250, .160, .092), (.100, .062, .038), (.024, .016, .011)), "lamp-niche": ((.360, .205, .105), (.170, .092, .048), (.020, .013, .009))}
     bowl(q), bed(q), back(q), oil(q)
     outside(q, "l-wall", 3.2, 3.2, 74, .95, 1.5, .5)
     outside(q, "l-inner", 3.2, 3.2, 75, .42, 1.6, .5)
     hammered("lamp", "l-rim", "lamp-rim", q, 1.0, .032, .00050, px=.0009, seed=76, old=(.36, .95), rough=(.24, .38, .5))
     hammered("lamp", "l-niche", "lamp-niche", q, 2.4, .070, .0009, seed=78, old=(.25, .9), rough=(.36, .48, .6), wide=.0020)
-    hammered("lamp", "l-vault", "lamp-night", q, 2.4, .120, .0011, seed=79, old=(.25, .95), rough=(.44, .54, .62), wide=.0030)
+    hammered("lamp", "l-vault", "lamp-night", q, 3.2, .200, .0042, px=.0016, seed=79, old=(.15, 1.15), rough=(.34, .46, .56), wide=.0050)
     for name, look, size in (("l-dark", "lamp-dark", .024), ("l-top", "lamp-dark", .020), ("l-stand", "lamp-dark", .024), ("l-bronze", "lamp-niche", .026)):
         hammered("lamp", name, look, q, .9, size, .00030, px=.0009, seed=80, old=(.3, .95), rough=(.30, .42, .52))
-    q["l-vault"]["metal"], q["l-niche"]["metal"] = .5, .7  # dull skins that hold light
+    q["l-vault"]["metal"], q["l-niche"]["metal"] = .8, .85  # dull skins that hold light
     for name in ("l-brass", "l-line"):
         hammered("lamp", name, "lamp-rim", q, .6, .020, .00005, px=.0010, seed=81, old=(.3, .9), rough=(.24, .36, .48))
     petals("lamp", "l-petals", q)

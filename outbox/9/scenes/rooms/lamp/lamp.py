@@ -251,8 +251,8 @@ def works(R, side):
             guest(R, side, no, q, n)
             lit(R, q, w[1], w[2], n, 1 if k % 2 else -1, .9)
         if k:  # a little light runs down each pier from under the vault
-            light(R, pt(14.4, a - 6.96, Y + 5.6), pt(12.5, a - 6.96, Y + 1.6), 48, (1, .74, .46), 100, (.5, .05), True)
-        light(R, pt(12.45, a + 2.6, Y + 2.9), pt(11.5, a - .8, Y + 1.5), 18, (1, .70, .40), 110, (.10, .10), True)
+            light(R, pt(14.4, a - 6.96, Y + 5.6), pt(12.5, a - 6.96, Y + 1.6), 26, (1, .74, .46), 100, (.5, .05), True)
+        light(R, pt(12.45, a + 2.6, Y + 2.9), pt(11.5, a - .8, Y + 1.5), 15, (1, .70, .40), 110, (.10, .10), True)
 
 
 def glow(R):
@@ -260,10 +260,10 @@ def glow(R):
     for a in np.arange(A0 + 5, A1 - 3, 7.0):
         near = max(np.exp(-((a - s["a"]) / 11) ** 2) * (1.3 if k == 1 else .8) for k, s in enumerate(SPOUTS))
         h = float(rim(a))
-        light(R, pt(float(wall(h)) + .38, a, Y + h + .02), pt(21.5, a, Y + h + 1.1), 60 * (.45 + near) * float(np.clip((roof(21) - h - .55) / 1.1, 0, 1)), (1, .88, .70), 130, (1.6, .12), True)
-        light(R, pt(15.6, a, Y + 4.4), pt(19.4, a, Y + .6), 52 * (.7 + .3 * near), (1, .78, .52), 120, (1.9, 1.0), True)  # what the vault gives back on the vessel
-        light(R, pt(20.2, a, Y + min(h + .30, 2.6)), pt(16.6, a, Y + 6.1), 24, (1, .78, .54), 140, (1.9, .3), True)  # and what the vessel gives to the vault
-        light(R, pt(13.1, a, Y + 4.7), pt(15.4, a, Y + 7.2), 19, (1, .82, .60), 150, (1.9, .3), True)
+        light(R, pt(float(wall(h)) + .38, a, Y + h + .02), pt(21.5, a, Y + h + 1.1), 34 * (.40 + near) * float(np.clip((roof(21) - h - .55) / 1.1, 0, 1)), (1, .88, .70), 130, (1.6, .12), True)
+        light(R, pt(15.6, a, Y + 4.4), pt(19.4, a, Y + .6), 30 * (.55 + .45 * near), (1, .80, .56), 120, (1.9, 1.0), True)  # what the vault gives back on the vessel
+        light(R, pt(20.2, a, Y + min(h + .30, 2.6)), pt(18.0, a, Y + 5.4), 11, (1, .86, .68), 140, (1.9, .3), True)  # and what the vessel gives to the vault
+        light(R, pt(13.1, a, Y + 4.7), pt(15.4, a, Y + 7.2), 8, (1, .88, .72), 150, (1.9, .3), True)
 
 
 def wick(R):
