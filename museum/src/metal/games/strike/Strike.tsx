@@ -37,7 +37,7 @@ export default function Strike({ onDone }: GameProps) {
         <p className="gm-fact">{g(fact[0])} <a href={PAGE + fact[1]} target="_blank" rel="noreferrer">{g('game.source')}: Wikipedia, {fact[1].replace('_', ' ')}</a></p>
         <p className="gm-soft gm-num">{g('strike.tally', { heats: v.tally.heats, blows: v.tally.blows })}</p>
       </>}>
-      {done && scene && <div className="gm-card gk-end" role="status"><h3>{g('strike.end')} <span className="gm-num">{g('strike.marks', { n: sum })}</span></h3><p><b>{holds(scene.iron.q) ? g('strike.end.holds') : g('strike.end.slips')}</b> {found.map((f) => g(`find.${f}`)).join(' ')}</p>{top !== undefined && top > sum && <p className="gm-soft">{g('strike.best', { n: top })}</p>}
+      {done && scene && <div className="gm-card gk-end" role="status"><h3>{g('strike.end')} <span className="gm-num">{g('strike.marks', { n: sum })}</span></h3><p><b>{holds(scene.iron.q) ? g('strike.end.holds') : g('strike.end.slips')}</b> {found.map((f) => g(`find.${f}`)).join(' ')}</p>{top !== undefined && top > sum && <p className="gm-soft">{g('strike.best', { n: top })}</p>}<p className="gm-soft gk-small">{g('fact.hang')}</p>
         <div className="gm-row"><button type="button" className="st-btn" onClick={() => void scene.save()}>{g('game.save')}</button><button type="button" className="st-btn st-btn--lit" onClick={() => scene.again()}>{g('strike.again')}</button></div></div>}
     </Table>
   )

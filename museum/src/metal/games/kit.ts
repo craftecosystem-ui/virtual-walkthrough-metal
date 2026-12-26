@@ -74,7 +74,7 @@ const keepFile = (b: Blob, name: string) => { const a = document.createElement('
 /** A dim smithy for reflections: a warm door to the left, a cool window behind, the rest dark. */
 export function studio(r: THREE.WebGLRenderer): THREE.Texture {
   const s = new THREE.Scene(), g = new THREE.BoxGeometry(), mats: THREE.Material[] = [], box = (c: string, k: number, p: [number, number, number], z: [number, number, number]) => { const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); mats.push(m.material); m.position.set(...p); m.scale.set(...z); s.add(m) }
-  box('#2c2520', 0.5, [0, 0, 0], [20, 12, 20]); box('#ffd9a8', 9, [-9, 3.5, 4], [0.2, 4, 3]); box('#ffe9cc', 6, [2, 5.8, 3], [4, 0.1, 2.4]); box('#a9c2ff', 5, [8.5, 2.5, -4], [0.2, 4, 2.4]); box('#ff8a3c', 1.6, [-3, 0, -9], [4, 2, 0.2])
+  box('#2c2520', 0.5, [0, 0, 0], [20, 12, 20]); box('#ffd9a8', 6, [-9, 3.5, 4], [0.2, 4, 3]); box('#ffe9cc', 1.7, [0, 5.8, 0], [13, 0.1, 11]); box('#a9c2ff', 5, [8.5, 2.5, -4], [0.2, 4, 2.4]); box('#ff8a3c', 1.6, [-3, 0, -9], [4, 2, 0.2])
   const p = new THREE.PMREMGenerator(r), t = p.fromScene(s, 0.02).texture; p.dispose(); g.dispose(); mats.forEach((m) => m.dispose()); return t
 }
 

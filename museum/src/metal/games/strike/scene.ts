@@ -27,13 +27,13 @@ class Motes {
   constructor(private n: number, private kind: 'ember' | 'steam') {
     this.p = new Float32Array(n * 3); this.c = new Float32Array(n * 4); this.s = new Float32Array(n); this.v = new Float32Array(n * 3); this.life = new Float32Array(n); this.full = new Float32Array(n)
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(this.p, 3)); g.setAttribute('aColor', new THREE.BufferAttribute(this.c, 4)); g.setAttribute('aSize', new THREE.BufferAttribute(this.s, 1))
-    const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: kind === 'ember' ? THREE.AdditiveBlending : THREE.NormalBlending, uniforms: { uTall: { value: 800 } }, vertexShader: 'attribute vec4 aColor; attribute float aSize; uniform float uTall; varying vec4 vC; void main() { vC = aColor; vec4 e = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * e; gl_PointSize = clamp(aSize * uTall / -e.z, 0., 400.); }', fragmentShader: 'varying vec4 vC; void main() { float d = length(gl_PointCoord - .5) * 2.; float a = vC.a * (1. - smoothstep(0., 1., d)); if (a < .002) discard; gl_FragColor = vec4(vC.rgb, a); }' })
+    const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: kind === 'ember' ? THREE.AdditiveBlending : THREE.NormalBlending, uniforms: { uTall: { value: 800 } }, vertexShader: 'attribute vec4 aColor; attribute float aSize; uniform float uTall; varying vec4 vC; void main() { vC = aColor; vec4 e = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * e; gl_PointSize = clamp(aSize * uTall / -e.z, 0., 400.); }', fragmentShader: 'varying vec4 vC; void main() { float d = length(gl_PointCoord - .5) * 2.; float a = vC.a * (1. - smoothstep(0., 1., d)) * (1. - d * .4); if (a < .002) discard; gl_FragColor = vec4(vC.rgb, a); }' })
     this.points = new THREE.Points(g, m); this.points.frustumCulled = false; this.points.renderOrder = 5
   }
   add(p: THREE.Vector3, w: V, life: number, size: number, c: V, a = 1) { const i = this.next; this.next = (i + 1) % this.n; this.p.set([p.x, p.y, p.z], i * 3); this.v.set(w, i * 3); this.c.set([...c, a], i * 4); this.s[i] = size; this.life[i] = this.full[i] = life }
   run(dt: number, tall: number) {
     this.alive = 0; (this.points.material as THREE.ShaderMaterial).uniforms.uTall.value = tall
-    for (let i = 0; i < this.n; i++) { if (this.life[i] <= 0) { this.s[i] = 0; continue } this.alive++; this.life[i] -= dt; const k = clamp(this.life[i] / this.full[i]), o = i * 3; for (let j = 0; j < 3; j++) this.p[o + j] += this.v[o + j] * dt; if (this.kind === 'ember') { this.v[o] += (Math.random() - 0.5) * dt * 2.4; this.v[o + 2] += (Math.random() - 0.5) * dt * 2.4; const c = light(800 + 600 * k); this.c.set(c, i * 4); this.c[i * 4 + 3] = Math.min(1, k * 3) } else { this.v[o + 1] *= 1 - dt * 0.5; this.s[i] += dt * 0.09; this.c[i * 4 + 3] = 0.16 * Math.sin(Math.PI * k) } }
+    for (let i = 0; i < this.n; i++) { if (this.life[i] <= 0) { this.s[i] = 0; continue } this.alive++; this.life[i] -= dt; const k = clamp(this.life[i] / this.full[i]), o = i * 3; for (let j = 0; j < 3; j++) this.p[o + j] += this.v[o + j] * dt; if (this.kind === 'ember') { this.v[o] += (Math.random() - 0.5) * dt * 2.4; this.v[o + 2] += (Math.random() - 0.5) * dt * 2.4; const c = light(800 + 600 * k); this.c.set(c, i * 4); this.c[i * 4 + 3] = Math.min(1, k * 3) } else { this.v[o + 1] *= 1 - dt * 0.5; this.s[i] += dt * 0.16; this.c[i * 4 + 3] = 0.075 * Math.sin(Math.PI * k) } }
     const g = this.points.geometry; for (const k of ['position', 'aColor', 'aSize']) g.attributes[k].needsUpdate = true; this.points.visible = this.alive > 0
   }
 }
@@ -67,23 +67,23 @@ class Flakes {
 
 const SHOTS: Record<Place | 'horn' | 'hole', { from: V; at: V; wide: number; tall: number }> = {
   fire: { from: [0.42, 0.62, 0.95], at: [-0.5, 0.84, -1.13], wide: 0.74, tall: 0.62 }, anvil: { from: [0.3, 0.44, 1], at: [-0.03, FACE + 0.022, 0], wide: 0.42, tall: 0.36 }, horn: { from: [1, 0.36, 0.52], at: [HORN_X - 0.06, FACE - 0.03, 0.035], wide: 0.36, tall: 0.31 }, hole: { from: [0.14, 0.62, 1], at: [-0.115, FACE + 0.025, 0], wide: 0.33, tall: 0.3 },
-  tub: { from: [-0.18, 0.95, 1], at: [TUB.x - 0.03, 0.47, TUB.z], wide: 0.66, tall: 0.6 }, wall: { from: [0.82, 0.12, 1], at: [WALL.x, WALL.y - 0.17, 0.04], wide: 0.36, tall: 0.5 },
+  tub: { from: [-0.18, 0.95, 1], at: [TUB.x - 0.03, 0.47, TUB.z], wide: 0.66, tall: 0.6 }, wall: { from: [0.72, 0.1, 1], at: [WALL.x, WALL.y - 0.165, 0.03], wide: 0.3, tall: 0.46 },
 }
 export class SmithScene {
   readonly stage: Stage; readonly iron: { q: R.Iron } = { q: R.fresh() }
   step: R.Step = 'draw'; place: Place = 'fire'; fire = 0.3; blowing = false; turned = false; mm = REACH.draw[2]; tally: R.Tally = { heats: 1, blows: 0, cold: 0 }; ease = false
   onChange: () => void = () => {}
   private w = world(); private glow: ReturnType<typeof bloom>; private bar = new Bar(); private work: THREE.Mesh; private inner: THREE.Mesh; private tongs: THREE.Mesh; private hammer = new THREE.Group(); private punch: THREE.Mesh; private mark = new THREE.Group(); private lamp = new THREE.Group(); private nail: THREE.Mesh; private flames: THREE.Mesh[] = []; private key: THREE.SpotLight
-  private embers = new Motes(120, 'ember'); private steam = new Motes(90, 'steam'); private sparks = new Sparks(); private flakes = new Flakes()
+  private embers = new Motes(120, 'ember'); private steam = new Motes(260, 'steam'); private sparks = new Sparks(); private flakes = new Flakes()
   private time = 0; private pose: Pose = { p: v(0, 0, 0), q: new THREE.Quaternion() }; private was: Pose; private roll = 0; private go = 1; private eye = { from: v(0, 0, 0), at: v(0, 0, 0) }; private eyeWas = { from: v(0, 0, 0), at: v(0, 0, 0) }; private swing = -1; private hit = false; private queued = false; private shake = 0; private last = ''; private said: View['said'] = null; private rock = 0; private hold = false; private ringing = 0
   constructor(host: HTMLElement, label: string) {
     const st = (this.stage = new Stage(host, { shadows: true, label })), scene = st.scene; setLatest(this); this.glow = bloom(st); st.resized = () => this.glow.fit(); this.glow.fit()
-    scene.background = new THREE.Color(0.006, 0.0055, 0.006); scene.environment = studio(st.renderer); scene.environmentIntensity = 0.42
+    scene.background = new THREE.Color(0.006, 0.0055, 0.006); scene.environment = studio(st.renderer); scene.environmentIntensity = 0.62
     const key = (this.key = new THREE.SpotLight('#ffe2bd', 26, 9, 0.5, 0.7, 2)); key.castShadow = true; key.shadow.mapSize.set(st.low ? 1024 : 2048, st.low ? 1024 : 2048); key.shadow.camera.near = 0.6; key.shadow.camera.far = 6; key.shadow.bias = -0.0002; key.shadow.normalBias = 0.0012; key.shadow.radius = 3; scene.add(key, key.target)
     const cool = new THREE.DirectionalLight('#9db8ff', 0.22); cool.position.set(3, 2, -2.5); scene.add(cool)
     const put = (g: THREE.BufferGeometry, k: SkinName, o: Parameters<typeof this.w.skin>[1] = {}, to: THREE.Object3D = scene) => { const m = new THREE.Mesh(g, this.w.skin(k, o)); m.castShadow = m.receiveShadow = true; to.add(m); return m }
     // floor, wall and hearth
-    const floor = new THREE.PlaneGeometry(9, 7); floor.rotateX(-Math.PI / 2); put(floor, 'brick', { soot: 1 }); const back = new THREE.PlaneGeometry(6, 3.4); back.translate(-0.4, 1.7, -1.86); put(back, 'brick', { soot: 0.9 })
+    const floor = new THREE.PlaneGeometry(9, 7); floor.rotateX(-Math.PI / 2); put(floor, 'brick', { soot: 1 }); const back = new THREE.PlaneGeometry(6, 3.4); back.translate(-0.4, 1.7, -1.86); put(back, 'brick', { soot: 0.9 }); const side = new THREE.PlaneGeometry(6, 3.4); side.rotateY(Math.PI / 2); side.translate(-2.6, 1.7, 0.6); put(side, 'brick', { soot: 0.9 })
     const [px, pz] = [0.31, 0.27], X = 0.62, Z = 0.55, Y = 0.85; put(S.join([S.block(X * 2, 0.7, Z * 2, 0.008, [PIT.x, 0.35, PIT.z]), ...([[-1, 0], [1, 0], [0, -1], [0, 1]] as const).map(([a, b]) => (a ? S.block(X - px, Y - 0.7, Z * 2, 0.008, [PIT.x + a * (px + (X - px) / 2), 0.7 + (Y - 0.7) / 2, PIT.z]) : S.block(px * 2 + 0.004, Y - 0.7, Z - pz, 0.008, [PIT.x, 0.7 + (Y - 0.7) / 2, PIT.z + b * (pz + (Z - pz) / 2)])))]), 'brick', { soot: 0.55 })
     const hood = S.sheet([[[PIT.x - X - 0.06, 1.62, PIT.z + Z + 0.03], [PIT.x + X + 0.06, 1.62, PIT.z + Z + 0.03]], [[PIT.x - X - 0.06, 1.72, PIT.z + Z + 0.03], [PIT.x + X + 0.06, 1.72, PIT.z + Z + 0.03]], [[PIT.x - 0.26, 2.9, PIT.z - 0.2], [PIT.x + 0.26, 2.9, PIT.z - 0.2]]] as V[][]); put(hood, 'iron', { side: THREE.DoubleSide })
     put(S.rod([[PIT.x - X - 0.5, 0.79, PIT.z - 0.02], [PIT.x - X, 0.79, PIT.z - 0.02], [PIT.x - px + 0.02, 0.79, PIT.z]], 0.035, 18), 'iron')
@@ -110,8 +110,8 @@ export class SmithScene {
     const cone = new THREE.ConeGeometry(0.0026, 0.0085, 12), chalk = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.1, 1.06, 0.98) }); for (const k of [1, -1]) { const m = new THREE.Mesh(cone, chalk); m.rotation.x = k * -Math.PI / 2; m.position.z = k * 0.017; this.mark.add(m) } scene.add(this.mark)
     // lantern and nail for the end
     const lan = S.lantern(); put(lan.iron, 'iron', {}, this.lamp); const gl = new THREE.Mesh(lan.glass, new THREE.MeshPhysicalMaterial({ color: '#fff4e4', transparent: true, opacity: 0.16, roughness: 0.08, metalness: 0, side: THREE.DoubleSide, depthWrite: false })); gl.renderOrder = 3; this.lamp.add(gl)
-    const fg = new THREE.SphereGeometry(0.0065, 16, 20); fg.scale(1, 2.5, 1); const fl = new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ color: new THREE.Color(13, 6.6, 1.7) })); fl.position.set(...lan.flame); this.lamp.add(fl); this.lamp.visible = false; scene.add(this.lamp)
-    this.nail = put(S.turned([[0.003, -0.02], [0.003, 0], [0.0085, 0.0002], [0.0075, 0.0025], [0.004, 0.0042], [0, 0.0048]], 7), 'iron'); this.nail.rotation.x = Math.PI / 2; this.nail.visible = false
+    const fg = new THREE.SphereGeometry(0.0065, 16, 20); fg.scale(1, 2.5, 1); const fl = new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ color: new THREE.Color(13, 6.6, 1.7) })); fl.position.set(...lan.flame); this.lamp.add(fl); this.lamp.scale.setScalar(0.6); this.lamp.visible = false; scene.add(this.lamp)
+    this.nail = put(S.turned([[0.003, -0.02], [0.003, 0], [0.0074, 0.0002], [0.0072, 0.0012], [0.0058, 0.0027], [0.0034, 0.0037], [0, 0.0041]], 11), 'steel'); this.nail.rotation.x = Math.PI / 2; this.nail.visible = false
     scene.add(this.embers.points, this.steam.points, this.sparks.lines, this.flakes.mesh)
     this.reshape(); this.was = this.target(); this.pose = this.target(); this.look(true); st.tick = (dt) => this.tick(dt); st.paint = () => this.glow.paint(this.time)
     const c = st.canvas; c.addEventListener('pointermove', this.moved); c.addEventListener('pointerdown', this.pressed); c.addEventListener('pointerup', this.lifted); c.addEventListener('pointercancel', this.lifted); c.addEventListener('pointerleave', this.lifted)
@@ -156,10 +156,10 @@ export class SmithScene {
   /** The slice at which the bar leaves the horn: from there on it is bent. */
   private contact() { const q = this.iron.q; let turn = 0; for (let k = q.l.length - 1; k >= 0; k--) { turn += q.bend[k]; if (turn > 2) return k } return R.sliceAt(q, 90, false) }
   private look(now = false) {
-    const s = this.stage, o = SHOTS[this.place === 'anvil' && this.step === 'bend' ? 'horn' : this.place === 'anvil' && this.step === 'punch' ? 'hole' : this.place], f = 2 * Math.tan((s.camera.fov * Math.PI) / 360), d = Math.max((o.wide / f) * (s.h / s.open.w), (o.tall / f) * (s.h / s.open.h)), at = v(...o.at), from = v(...o.from).normalize()
+    const s = this.stage, under = this.place === 'wall' && s.inset.x ? Math.min(0.45, 215 / s.h) : 0 /* the card at the end covers the foot of the picture */, o = SHOTS[this.place === 'anvil' && this.step === 'bend' ? 'horn' : this.place === 'anvil' && this.step === 'punch' ? 'hole' : this.place], f = 2 * Math.tan((s.camera.fov * Math.PI) / 360), d = Math.max((o.wide / f) * (s.h / s.open.w), (o.tall / f / (1 - under)) * (s.h / s.open.h)), at = v(o.at[0], o.at[1] - (under / 2) * (o.tall / (1 - under)), o.at[2]), from = v(...o.from).normalize()
     from.multiplyScalar(d).add(at); if (now) { this.eye.from.copy(from); this.eye.at.copy(at) } else { const k = ease(this.go); this.eye.from.lerpVectors(this.eyeWas.from, from, k); this.eye.at.lerpVectors(this.eyeWas.at, at, k); if (this.place === 'wall' || this.eyeWas.at.x > 3) { this.eye.from.copy(from); this.eye.at.copy(at) } }
     const c = s.camera; c.position.copy(this.eye.from); if (this.shake > 0.001) { c.position.y += Math.sin(this.time * 95) * this.shake * 0.0016 } c.lookAt(this.eye.at)
-    const lit = this.place === 'wall' ? [v(WALL.x - 1.5, 2.5, 2.1), v(WALL.x, WALL.y - 0.1, 0)] : [v(1.05, 2.7, 1.25), v(this.eye.at.x * 0.5, 0.75, this.eye.at.z * 0.5)]; this.key.position.copy(lit[0]); this.key.target.position.copy(lit[1]); this.key.intensity = this.place === 'wall' ? 7 : 19
+    const lit = this.place === 'wall' ? [v(WALL.x - 1.5, 2.5, 2.1), v(WALL.x, WALL.y - 0.1, 0)] : [v(1.05, 2.7, 1.25), v(this.eye.at.x * 0.5, 0.75, this.eye.at.z * 0.5)]; this.key.position.copy(lit[0]); this.key.target.position.copy(lit[1]); this.key.intensity = this.place === 'wall' ? 7 : 25
   }
 
   /* ---- time */
@@ -173,7 +173,7 @@ export class SmithScene {
       if (this.time - this.ringing > 0.2 + Math.random() * 0.8) { this.ringing = this.time; noise.crackle(0.12 + this.fire * 0.2) } if (this.blowing) noise.bellows()
     }
     if (!calm && Math.random() < dt * (this.blowing ? 38 : 2 * this.fire)) this.embers.add(v(PIT.x + (Math.random() - 0.5) * 0.22, PIT.y + 0.06, PIT.z + (Math.random() - 0.5) * 0.2), [(Math.random() - 0.5) * 0.25, 0.45 + Math.random() * 0.8, (Math.random() - 0.5) * 0.25], 0.7 + Math.random() * 1.1, 0.0045 + Math.random() * 0.004, [5, 2, 0.4])
-    if (this.place === 'tub' && where === 'water' && hot > 110 && !calm) for (let i = 0; i < 2; i++) this.steam.add(v(TUB.x + (Math.random() - 0.5) * 0.16, 0.39, TUB.z + (Math.random() - 0.5) * 0.16), [(Math.random() - 0.5) * 0.12, 0.32 + Math.random() * 0.3, (Math.random() - 0.5) * 0.1], 1.1 + Math.random() * 0.9, 0.05 + Math.random() * 0.06, [0.62, 0.6, 0.58], 0.2)
+    if (this.place === 'tub' && where === 'water' && hot > 110 && !calm) for (let i = 0; i < 4; i++) this.steam.add(v(TUB.x + (Math.random() - 0.5) * 0.13, 0.385, TUB.z + (Math.random() - 0.5) * 0.13), [(Math.random() - 0.5) * 0.12, 0.32 + Math.random() * 0.3, (Math.random() - 0.5) * 0.1], 1.1 + Math.random() * 0.9, 0.07 + Math.random() * 0.1, [0.5, 0.485, 0.47], 0.05)
     // the bar goes to its place
     const to = this.target(), k = ease(this.go); if (this.go < 1) { this.pose.p.lerpVectors(this.was.p, to.p, k); this.pose.p.y += Math.sin(k * Math.PI) * 0.12; this.pose.q.slerpQuaternions(this.was.q, to.q, k) } else { const s = calm ? 1 : 1 - Math.exp(-dt * 20); this.pose.p.lerp(to.p, s); this.pose.q.slerp(to.q, s) } if (this.place === 'wall') { this.pose.p.copy(to.p); this.pose.q.copy(to.q) }
     const roll = this.turned ? -Math.PI / 2 : 0; this.roll += (roll - this.roll) * (calm ? 1 : 1 - Math.exp(-dt * 16)); this.work.quaternion.copy(this.pose.q).multiply(new THREE.Quaternion().setFromAxisAngle(v(1, 0, 0), this.roll)); this.work.position.copy(this.pose.p); this.work.updateMatrixWorld()
@@ -190,7 +190,7 @@ export class SmithScene {
   private spotAt(k: number, up = 0) { const s = this.bar.at(k); return v(s.x + Math.sin(s.turn) * up, s.y + Math.cos(s.turn) * up, s.z).applyMatrix4(this.work.matrixWorld) }
   private grip() {
     const wall = this.place === 'wall'; this.tongs.visible = !wall; if (wall) return; const punching = this.place === 'anvil' && this.step === 'punch', far = R.farEnd(this.step) || this.step === 'cool'; let at: THREE.Vector3, d: THREE.Vector3
-    if (punching) { at = this.punch.position.clone().add(v(0, 0.078, 0)); d = v(-0.9, 0.12, 0.42) } else { const q = this.iron.q; let k = R.sliceAt(q, 20, true); if (far) { let turn = 0; k = q.l.length - 1; let x = 0; while (k > 0 && turn < 3 && x < 150) { turn += q.bend[k]; x += q.l[k]; k-- } k = Math.min(q.l.length - 1, k + 10) } at = this.spotAt(k); d = v(far ? 1 : -1, 0, 0).applyQuaternion(this.pose.q); d.y += 0.07 }
+    if (punching) { at = this.punch.position.clone().add(v(0, 0.078, 0)); d = v(-0.9, 0.12, 0.42) } else { const q = this.iron.q; let k = R.sliceAt(q, 20, true); if (far) { let turn = 0; k = q.l.length - 1; let x = 0; while (k > 0 && turn < 3 && x < 150) { turn += q.bend[k]; x += q.l[k]; k-- } k = Math.min(q.l.length - 1, k + 17) } at = this.spotAt(k); d = v(far ? 1 : -1, 0, 0).applyQuaternion(this.pose.q); d.y += 0.07 }
     // the jaws lie on both sides of the bar, and the tongs run on in its line
     this.tongs.position.copy(at); this.tongs.quaternion.copy(frame(d.normalize().negate(), punching ? v(0.42, 0, 0.9) : v(0, 0, 1).applyQuaternion(this.pose.q)))
   }
@@ -209,7 +209,7 @@ export class SmithScene {
     const hint = this.step === 'bend' ? v(0.9, 0.1, 0.42) : v(0.5, 0.05, 0.86), z = hint.addScaledVector(n, -hint.dot(n)).normalize(), x = n.clone().cross(z), Q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, n, z)); Q.multiply(new THREE.Quaternion().setFromAxisAngle(v(1, 0, 0), -tip * 0.8)); this.hammer.quaternion.copy(Q); this.hammer.position.copy(top).addScaledVector(n, high)
   }
   private land(k: number, at: THREE.Vector3) {
-    const q = this.iron.q, heat = this.step === 'punch' && q.hole ? q.t[q.hole.slice] : R.heatAt(q, this.mm, R.farEnd(this.step)), crust = q.scale[k], b = R.strike(q, this.step, this.mm, this.turned); if (b.kind === 'done') { this.said = 'done'; noise.anvil(0.1, this.step); return }
+    const q = this.iron.q, heat = this.step === 'punch' && q.hole ? q.t[q.hole.slice] : R.heatAt(q, this.mm, R.farEnd(this.step)), crust = q.scale[k], through = q.hole?.depth === 1, b = R.strike(q, this.step, this.mm, this.turned); if (b.kind === 'done' && (through || this.step !== 'punch')) { this.said = 'done'; noise.anvil(0.1, this.step); return }
     this.tally.blows++; if (b.kind === 'cold') this.tally.cold++; this.said = b.kind; this.reshape(); this.shake = 1 - b.soft * 0.6; noise.anvil(b.soft, this.step); if (still()) return
     if (heat > 900) this.burst(at, Math.round(8 + 26 * R.smooth(950, 1250, heat)), heat, 1); const n = Math.round((3 + 13 * crust) * R.smooth(560, 900, heat)); for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, w = 0.25 + Math.random() * 0.8; this.flakes.add(at.clone().add(v(Math.cos(a) * 0.012, -0.003, Math.sin(a) * 0.01)), [Math.cos(a) * w, 0.2 + Math.random() * 0.8, Math.sin(a) * w], heat - 120 - Math.random() * 200, 0.0011 + Math.random() * 0.0025) }
   }
@@ -218,7 +218,7 @@ export class SmithScene {
   private hang(dt: number, calm: boolean) {
     const on = this.place === 'wall', q = this.iron.q, holds = R.holds(q); this.nail.visible = on; this.lamp.visible = on && holds; if (!on) { this.rock = 0.34; return }
     const h = this.bar.at(q.hole?.slice ?? q.l.length - 8), p = v(h.x, h.y - h.a / 2, 0).applyMatrix4(this.work.matrixWorld); this.nail.position.copy(p); if (!holds) return
-    let k = q.l.length - 1; while (k > 0 && this.bar.at(k).turn < Math.PI / 2) k--; const s = this.bar.at(k), low = v(s.x - s.a / 2 - 0.0016, s.y, s.z).applyMatrix4(this.work.matrixWorld); this.lamp.position.copy(low); this.rock *= Math.exp(-dt * 0.55); this.lamp.rotation.set(0, Math.PI / 2, calm ? 0 : this.rock * 0.5 * Math.cos(this.time * 5.6))
+    let k = q.l.length - 1; while (k > 0 && this.bar.at(k).turn < Math.PI / 2) k--; const s = this.bar.at(k), low = v(s.x - s.a / 2 - 0.0016, s.y, s.z).applyMatrix4(this.work.matrixWorld); low.z = Math.max(low.z, 0.034); this.lamp.position.copy(low); this.rock *= Math.exp(-dt * 0.55); this.lamp.rotation.set(0, 0, calm ? 0 : this.rock * 0.5 * Math.cos(this.time * 5.6))
   }
   save() { return this.stage.save('hook') }
   dispose() { if (latest === this) latest = null; noise.hush(); const c = this.stage.canvas; c.removeEventListener('pointermove', this.moved); c.removeEventListener('pointerdown', this.pressed); for (const k of ['pointerup', 'pointercancel', 'pointerleave'] as const) c.removeEventListener(k, this.lifted); drop(this.stage.scene); this.bar.dispose(); this.glow.dispose(); this.w.dispose(); this.stage.dispose() }

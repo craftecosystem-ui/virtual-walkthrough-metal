@@ -62,11 +62,11 @@ export function hammer() {
 }
 /** Tongs that hold at the origin; they run to -x, their jaws open towards +x. */
 export function tongs() {
-  const l: THREE.BufferGeometry[] = []; for (const m of [1, -1]) { l.push(rod([[0.028, m * 0.0135, 0], [0.004, m * 0.0125, 0], [-0.024, m * 0.017, 0], [-0.05, m * 0.013, 0], [-0.075, 0, m * 0.002], [-0.105, -m * 0.011, m * 0.002], [-0.2, -m * 0.017, 0], [-0.36, -m * 0.023, 0], [-0.52, -m * 0.026, 0]], (t) => (t < 0.14 ? 0.0058 : 0.0062 - 0.0014 * t), 10, 1.25)) }
+  const l: THREE.BufferGeometry[] = []; for (const m of [1, -1]) { l.push(rod([[0.028, m * 0.0135, 0], [0.004, m * 0.0125, 0], [-0.024, m * 0.017, 0], [-0.05, m * 0.013, 0], [-0.075, 0, m * 0.002], [-0.105, -m * 0.011, m * 0.002], [-0.2, -m * 0.017, 0], [-0.36, -m * 0.023, 0], [-0.54, -m * 0.027, 0], [-0.74, -m * 0.029, 0]], (t) => (t < 0.1 ? 0.0058 : 0.0062 - 0.0014 * t), 10, 1.25)) }
   const rivet = new THREE.CylinderGeometry(0.0085, 0.0085, 0.026, 16); rivet.rotateX(Math.PI / 2); rivet.translate(-0.075, 0, 0); l.push(rivet); return join(l)
 }
 export function lantern() {
-  const base = turned([[0, 0], [0.046, 0], [0.05, 0.004], [0.05, 0.012], [0.045, 0.02], [0.034, 0.028], [0.03, 0.034], [0, 0.034]]), cap = turned([[0, 0.196], [0.012, 0.195], [0.014, 0.186], [0.03, 0.176], [0.034, 0.166], [0.036, 0.152], [0.03, 0.15], [0.026, 0.146], [0, 0.146]]), l: THREE.BufferGeometry[] = [base, cap]
+  const base = turned([[0, 0], [0.046, 0], [0.05, 0.004], [0.05, 0.012], [0.045, 0.02], [0.034, 0.028], [0.03, 0.034], [0, 0.034]]), cap = turned([[0, 0.146], [0.026, 0.146], [0.03, 0.15], [0.036, 0.152], [0.034, 0.166], [0.03, 0.176], [0.014, 0.186], [0.012, 0.195], [0, 0.196]]), l: THREE.BufferGeometry[] = [base, cap]
   for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU + 0.4; l.push(rod([[Math.cos(a) * 0.041, 0.02, Math.sin(a) * 0.041], [Math.cos(a) * 0.046, 0.06, Math.sin(a) * 0.046], [Math.cos(a) * 0.045, 0.11, Math.sin(a) * 0.045], [Math.cos(a) * 0.032, 0.155, Math.sin(a) * 0.032]], 0.0017, 6)) }
   const ear = new THREE.TorusGeometry(0.0435, 0.0016, 8, 48); ear.rotateX(Math.PI / 2); ear.translate(0, 0.09, 0); l.push(ear)
   // the wire it hangs by: its top is the origin of the hanging thing

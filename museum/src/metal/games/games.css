@@ -30,6 +30,7 @@
 .gk-heat[data-glow='dull'] i { background: #5e1108; } .gk-heat[data-glow='red'] i { background: #c42a0c; } .gk-heat[data-glow='orange'] i { background: #f06a12; } .gk-heat[data-glow='yellow'] i { background: #ffc02e; } .gk-heat[data-glow='white'] i { background: #fff6d8; }
 .gk-do .st-btn { min-height: 48px; } .gk-blow { touch-action: none; } .gk-ease { display: flex; gap: 9px; align-items: center; cursor: pointer; min-height: 28px; } .gk-ease input { width: 18px; height: 18px; accent-color: var(--lamp); flex: none; }
 .gk-end h3 { display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: space-between; align-items: baseline; } .gk-end h3 span { font: 500 1.05rem var(--read); color: var(--lamp); }
-@media (max-width: 760px) { .gk-say { min-height: 2.6em; } .gm-bench__in > .gm-fact { order: 9; } }
+.gk-small { display: none; }
+@media (max-width: 760px) { .gk-end { inset: auto 0 0; min-height: 45%; z-index: 4; border-radius: 0; align-content: center; background: var(--solid); } .gk-small { display: block; } .gk-say { min-height: 2.6em; } .gm-bench__in > .gm-fact { order: 9; } }
 /* the visitor's own setting, as well as the system's */
 .gm[data-still] * { animation: none !important; transition: none !important; }

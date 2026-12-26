@@ -5,6 +5,8 @@ import { MOST, placeOf, SIDE, type Iron } from './rules'
 const MM = 0.001, AROUND = 20
 /** Where a slice lies: its middle, the way of the bar there, and how thick it is. */
 export interface Spot { x: number; y: number; z: number; turn: number; a: number; b: number }
+/** The iron flows: what one blow leaves as a step is seen a little rounded. */
+const soft = (l: readonly number[], k: number) => { let s = 0, w = 0; for (let j = -3; j <= 3; j++) { const v = l[k + j]; if (v !== undefined) { const g = 4 - Math.abs(j); s += v * g; w += g } } return s / w }
 export class Bar {
   readonly geometry = new THREE.BufferGeometry()
   private p = new Float32Array((MOST + 3) * AROUND * 3); private n = new Float32Array((MOST + 3) * AROUND * 3); private h = new Float32Array((MOST + 3) * AROUND * 3)
@@ -16,7 +18,7 @@ export class Bar {
   /** Rows run from the point (0) to the plate. */
   shape(q: Iron) {
     const n = q.l.length, S: Spot[] = new Array(n); let x = 0, y = 0, turn = 0
-    for (let k = n - 1; k >= 0; k--) { const l = q.l[k] * MM, mid = turn + (q.bend[k] * Math.PI) / 360, dx = Math.cos(mid), dy = -Math.sin(mid), side = k > n * 0.6 ? -1 : 1; S[k] = { x: x + (dx * l) / 2, y: y + (dy * l) / 2, z: Math.min(0, q.b[k] - SIDE) * 0.5 * MM, turn: mid, a: q.a[k] * MM, b: q.b[k] * MM }; const o = side * Math.min(0, q.a[k] - SIDE) * 0.5 * MM; S[k].x += Math.sin(mid) * o; S[k].y += Math.cos(mid) * o; x += dx * l; y += dy * l; turn += (q.bend[k] * Math.PI) / 180 }
+    for (let k = n - 1; k >= 0; k--) { const l = q.l[k] * MM, mid = turn + (q.bend[k] * Math.PI) / 360, dx = Math.cos(mid), dy = -Math.sin(mid), side = k > n * 0.6 ? -1 : 1; S[k] = { x: x + (dx * l) / 2, y: y + (dy * l) / 2, z: Math.min(0, soft(q.b, k) - SIDE) * 0.5 * MM, turn: mid, a: soft(q.a, k) * MM, b: soft(q.b, k) * MM }; const o = side * Math.min(0, soft(q.a, k) - SIDE) * 0.5 * MM; S[k].x += Math.sin(mid) * o; S[k].y += Math.cos(mid) * o; x += dx * l; y += dy * l; turn += (q.bend[k] * Math.PI) / 180 }
     this.spots = S; let long = 0; for (const v of q.l) long += v; this.long = long * MM
     let row = 0; const ring = (k: number, f: number, end: number) => {
       const s = S[k], L = q.l[k] * MM, cx = Math.cos(s.turn), cy = -Math.sin(s.turn), ux = Math.sin(s.turn), uy = Math.cos(s.turn), X = s.x + cx * L * f, Y = s.y + cy * L * f, a = s.a / 2, b = s.b / 2, c = Math.min(a, b) * 0.3 + 0.0003, up = S[Math.max(0, k - 1)], dn = S[Math.min(n - 1, k + 1)], run = Math.max(1e-6, Math.hypot(up.x - dn.x, up.y - dn.y)), ga = (dn.a - up.a) / 2 / run, gb = (dn.b - up.b) / 2 / run
