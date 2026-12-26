@@ -39,6 +39,13 @@ const shot = async (p, name, size = LARGE) => {
   await p.evaluate(() => { const s = game().stage; s.paint = window.real; s.scale = 1; s.top = Math.min(devicePixelRatio, 1.75); s.renderer.setPixelRatio(s.top); s.fit(); game().look(true); s.paint(); s.paint() }); await wait(500); await p.screenshot({ path: path.join(out, `${name}.jpg`), type: 'jpeg', quality: 90 })
   await p.setViewport(SMALL); await wait(200); await p.evaluate(() => { const s = game().stage; s.paint = () => {}; s.pause(false) }); say(`${name} at ${Math.round((Date.now() - start) / 1000)} s`)
 }
+/** The scene alone, 1280 by 720, for the card on the opening page. */
+const card = async (p, name) => {
+  const url = await p.evaluate(() => {
+    const g = game(), s = g.stage, was = s.inset, c = document.createElement('canvas'); s.paused = true; s.paint = window.real; s.inset = { x: 0, y: 0 }; s.w = c.width = 1280; s.h = c.height = 720; s.renderer.setPixelRatio(2); s.renderer.setSize(1280, 720, false); s.camera.aspect = 16 / 9; s.camera.clearViewOffset(); s.camera.updateProjectionMatrix(); s.resized(); g.look(true); s.paint(); s.paint()
+    const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(s.canvas, 0, 0, 1280, 720); s.paint = () => {}; s.inset = was; s.renderer.setPixelRatio(1); s.fit(); return c.toDataURL('image/webp', 0.86)
+  }); fs.writeFileSync(path.join(out, `${name}.webp`), Buffer.from(url.split(',')[1], 'base64')); say(`${name}, ${Math.round((url.length * 3) / 4096)} KB`)
+}
 /** Plays a step as somebody would, with the keys. Ends when it is finished, or at the blow `until`, just as the hammer lands. */
 const play = (p, places, turns, o = {}) => p.evaluate(async ({ places, turns, until, full, low }) => {
   const g = game(), R = rules, far = R.farEnd(g.step), key = (k, up = true) => { dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })); if (up) dispatchEvent(new KeyboardEvent('keyup', { key: k, bubbles: true })) }, frame = () => new Promise(requestAnimationFrame), step = g.step; let blows = 0, blowing = false
@@ -62,7 +69,7 @@ try {
   const p = await open(), D = [5, 13, 22, 31, 40, 49, 8, 17, 26], B = [26, 38, 50, 62, 74, 86], F = [6, 18, 30]; say(await p.evaluate(() => { const g = game().stage.renderer.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); return x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : 'a card without a name' }))
   await some(p, 3); await shot(p, '01-fire-low'); say(JSON.stringify(await play(p, D, true, { until: 'hot' }))); await shot(p, '02-fire-hot')
   say(JSON.stringify(await play(p, D, true, { until: 3 }))); await shot(p, '03-draw-blow'); say(JSON.stringify(await play(p, D, true, { full: 0.95 }))); await shot(p, '04-draw-done'); await shot(p, '04-draw-phone', PHONE)
-  await next(p); await settle(p); await shot(p, '05-bend-begins'); say(JSON.stringify(await play(p, B, false, { until: 4 }))); await shot(p, '06-bend-blow'); say(JSON.stringify(await play(p, B, false, { full: 0.95 }))); await shot(p, '07-bend-done')
+  await next(p); await settle(p); await shot(p, '05-bend-begins'); say(JSON.stringify(await play(p, B, false, { until: 4 }))); await card(p, 'f-games'); await shot(p, '06-bend-blow'); say(JSON.stringify(await play(p, B, false, { full: 0.95 }))); await shot(p, '07-bend-done')
   await next(p); say(JSON.stringify(await play(p, F, false, { until: 3 }))); await shot(p, '08-flatten-blow'); say(JSON.stringify(await play(p, F, false, { full: 0.95 }))); await shot(p, '09-flatten-done')
   await next(p); await settle(p); say(JSON.stringify(await play(p, [18], false, { until: 1, full: 1 }))); await shot(p, '10-punch-first-side'); say(JSON.stringify(await play(p, [18], false, { until: 'over', full: 1 }))); await p.evaluate(() => dispatchEvent(new KeyboardEvent('keydown', { key: 't', bubbles: true }))); await some(p, 30); await shot(p, '10-punch-turned-over'); say(JSON.stringify(await play(p, [18], false, { full: 1 }))); await some(p, 8); await shot(p, '11-punch-done')
   await next(p); await settle(p); await shot(p, '12-tub'); await p.evaluate(async () => { const g = game(); while (!g.enough) await new Promise(requestAnimationFrame) }); await next(p); await settle(p); await some(p, 4); await shot(p, '13-wall'); await shot(p, '13-wall-phone', PHONE)
