@@ -16,7 +16,7 @@ def vault(r):
 
 
 HERE_ = {k: v["work"] for k, v in json.loads((HERE / "field-works.json").read_text(encoding="utf-8")).items() if v.get("here")}
-BRIGHT = {"field-herald-north": 1.6, "field-west-4": 1.6, "field-west-6": 1.4, "field-east-6": 1.1}  # dark steel wants more light than wood or bronze
+BRIGHT = {"field-herald-north": 1.6, "field-west-4": 1.6, "field-west-6": 1.4, "field-east-6": 1.2, "field-east-7": 2.0, "field-east-2": 1.2}  # dark steel wants more light than wood or bronze
 POST = {"c4bd0761": (.25, .055, 0), "58b2ee67": (.115, .045, 0), "3056e857": (.33, .020, .11)}  # holders from inside: height, round head, half a bar for the shoulders
 RUN = 1.9  # so much of the picture of the heat lies in a metre of a plate
 WALK = lambda t: 15.2 + 3.7 * t  # the middle of the way through the grain, by the tooth of the folds: as in the plan
@@ -33,8 +33,14 @@ class Field(Ring):
     SMALL = (*Ring.SMALL, "stalks", "ears of the sheaves", "scale rims", "tufts", "worn borders", "inner frames")
     stop = 1.0  # drawn at exposure 0
 
+    # broad light of the evening against dark iron and polished plates; the works' own lamps stay as they are
+    BROAD = {"horizon": 6, "sky": 6, "band": 6, "inner": 6, "crest": 5, "vault": 4, "ceiling": 4, "hall": 3, "halls": 2}
+
     def __init__(self):
         super().__init__(ID)
+
+    def light(self, name, kind, at, power, *a, **k):
+        super().light(name, kind, at, power * self.BROAD.get(name, 1), *a, **k)
 
     def roof(self, a, r0, r1, high=lifted):
         r = np.linspace(r0, r1, 19)
@@ -114,6 +120,7 @@ class Field(Ring):
                 y_ = (y0 + H / 2) * (step / .78) + .52 * math.sin(3.7 * g + .6) + .30 * math.sin(9.1 * g + 2.0) + rng.normal(0, .13)
                 y_ = min(max(y_, .1), 8.2) + .70
                 T = np.stack([(X_ - x0) * RUN + rng.uniform(0, 1.2), np.clip(y_ + (Y - y0 - H / 2) * RUN - .20 * full ** 2, .02, 9.58)], -1)
+                T = T / RUN
                 M = smooth_grid(P, T, c)
                 # it catches the light as a plate beaten rounder than these few corners can say
                 n = smooth_grid(line.put(X_, Y, D + .040 * swell), T, c)[1]
@@ -191,7 +198,7 @@ class Field(Ring):
                 for side in (1, -1):
                     b = np.array([x, 0, z]) + n * .004 * side
                     P = np.stack([b + e * w * .31 + up * y + (e * lean[0] + n * lean[1]) * y for y in (0, h) for w in (-1, 1)]).reshape(2, 2, 3)
-                    T = np.array([[[0, 0], [.62, 0]], [[0, 1.2], [.62, 1.2]]])
+                    T = np.array([[[0, max(0, 1.2 - h)], [.62, max(0, 1.2 - h)]], [[0, 1.2], [.62, 1.2]]])
                     M = smooth_grid(P, T, b + n * 30 * side)
                     self.add("grain" if j == 0 and i % 4 == 0 else "grain", (M[0], np.broadcast_to(unit(n * side + up * .6), M[1].shape).copy(), *M[2:]), "grain" if j == 0 and i % 4 == 0 else "tufts of grain", .08)
         for x, z, h in near:
@@ -209,7 +216,7 @@ class Field(Ring):
         for step, turn in ((.040, .25), (.060, .45), (.065, .55)):
             a += nod * turn
             K.append(K[-1] + step * (math.cos(a) * up + math.sin(a) * e))
-        self.add("ear", swing.tube(np.array(K), np.array([.005, .0125, .0110, .0020]), 4), name, .25)
+        self.add("ear", swing.tube(np.array(K), np.array([.0075, .0125, .0110, .0055]), 4), name, .25)
 
     def ridge(self, s, k):
         """The edge between two folds: a blade of tin standing on the floor, light behind it on both sides."""
@@ -243,7 +250,7 @@ class Field(Ring):
                 self.add("iron", flat(line, [np.concatenate([[[0, -.02], [L, -.02]], np.stack([u, top], 1)[::-1]])], step=.8), "inner folds", .4)
                 w = np.linspace(0, L, 60)
                 self.scales(line, np.minimum(np.interp(w, u, top), 2.62), 900 + 10 * k + half + (s > 0) * 300, .58, 1.0)
-                for skin, z in (("edge", [(.02, 2.60), (.10, 2.60), (.10, 2.64)]), ("line", [(.075, 2.64), (.075, 2.86)]), ("edge", [(.10, 2.86), (.10, 2.90), (.02, 2.90)])):
+                for skin, z in (("edge", [(.02, 2.60), (.10, 2.60), (.10, 2.64)]), ("line", [(.075, 2.64), (.075, 2.76)]), ("edge", [(.10, 2.76), (.10, 2.80), (.02, 2.80)])):
                     for z_ in runs(z):
                         self.add(skin, swept(line, z_, np.linspace(0, L, 3)), "band of the last light", .5)
                 p, q = line.at(L / 2, .30), line.at(L / 2, 3.0)
@@ -324,7 +331,7 @@ class Field(Ring):
                 e = np.array([math.sin(v), 0, -math.cos(v)])
                 p = c + e * R * .90 + [0, h * .93, 0]
                 k = np.array([p, p + e * .050 + [0, .010, 0], p + e * .100 - [0, .010, 0], p + e * .135 - [0, .055, 0]])
-                self.add("ear", swing.tube(k, np.array([.005, .0125, .0110, .0020]), 4), "ears of the sheaves", .25)
+                self.add("ear", swing.tube(k, np.array([.0075, .0125, .0110, .0055]), 4), "ears of the sheaves", .25)
             for v in turned([(R * .80, h - .035), (R, h - .026), (R * .99, h - .004), (R * .93, h)], 40, tuple(c), size=R, turn=m):
                 self.add("iron", v, "sheaves", 1.2)
             self.add("iron", top(R * .932, h, tuple(c), 40), "sheaves", 1.2)

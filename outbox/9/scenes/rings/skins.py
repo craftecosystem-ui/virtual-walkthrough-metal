@@ -850,7 +850,7 @@ def blued(C, H=None, W=None, seed=0, deep=1.0):
     blue = mix(ramp(t, .90, 1.02) * .7, blue, V(.20, .135, .070))
     w = np.full(q.shape, .5, np.float32) if W is None else W
     rub = np.clip(ramp(w, .66, .88) + ramp(fine[..., 0] * .5 + mid[..., 0] * .5, .80, .95) * .5, 0, 1)
-    c = mix(np.clip(1 - rub, 0, 1) * deep, V(.40, .41, .43), blue)
+    c = mix(np.clip(1 - rub, 0, 1) * deep, V(.21, .215, .23), blue)
     dust = ramp(mid[..., 0] * .5 + fine[..., 1] * .5, .62, .95) * .35
     return mix(dust, c, V(.09, .075, .06)).astype(np.float32), np.clip(.20 + .20 * mid[..., 1] + .35 * dust, 0, 1), np.clip(m * (1 - dust), .2, 1), s, hollow
 
@@ -871,7 +871,7 @@ def market_cream(name):
 def market_wash(name):
     """Indigo wash over brown plaster: many coats, uneven, rubbed through where things lean."""
     C = cloth(2.4, 2.4, .0015, 52)
-    c, q, H, (big, mid, fine, tiny) = earth(C, (.016, .026, .066), (.034, .056, .128), (.058, .092, .185), (.66, .90), wave=.004, seed=16)
+    c, q, H, (big, mid, fine, tiny) = earth(C, (.017, .024, .050), (.034, .049, .098), (.056, .080, .140), (.66, .90), wave=.004, seed=16)
     flake = ramp(mid[..., 0] * .30 + fine[..., 1] * .25 + big[..., 1] * .45, .620, .660)
     c = mix(flake * .85, c, V(.110, .072, .046))
     brush = C.read("stain", .5, (0,), (.2, .9))[..., 0]
@@ -892,6 +892,7 @@ def market_steel(name):
     C = cloth(1.2, 1.2, .0014, 55)
     c, q, m, s, hollow = metal(C, "steel")
     s = s * .5 + C.slope("rub", .5, .08)[0]
+    c = (c * .34 + c.mean((0, 1)) * .26).astype(np.float32)  # quiet: a frame is not to be busier than what stands before it
     keep(name, (c, np.clip(q * .9 + .03, .1, 1), m, s, hollow), (1.2, 1.2))
 
 
@@ -1266,7 +1267,7 @@ def field_temper(name):
     c = c * (.97 + .06 * fine[..., 1])[..., None]
     rub, sb = C.slope("rub", .6, .07)[0], C.slope("beat", 1.2, .10)[0]
     q = np.clip(.15 + .04 * mid[..., 0] + .05 * (fine[..., 0] - .5), .11, .5)
-    keep(name, (np.clip(c, 0, 1).astype(np.float32), q.astype(np.float32), np.full(X.shape, .90, np.float32), (rub + sb).astype(np.float32), np.ones(X.shape, np.float32)), (w, h))
+    keep(name, (np.clip(c, 0, 1).astype(np.float32), q.astype(np.float32), np.full(X.shape, .90, np.float32), (rub + sb).astype(np.float32), np.ones(X.shape, np.float32)), (w / 1.9, h / 1.9))
 
 
 @skin("field")
@@ -1349,7 +1350,7 @@ def field_grain(name):
     full = np.maximum(a > .16, b > .16).astype(np.float32)
     ear = (b >= a).astype(np.float32) * (b > .1)
     c = mix(ear, np.broadcast_to(V(.075, .064, .056), a.shape + (3,)).astype(np.float32), V(.090, .077, .066)) * (.55 + .6 * np.maximum(a, b))[..., None]
-    c = mix(ear * smooth(.60, .92, b), c, V(.62, .52, .40))
+    c = mix(ear * smooth(.55, .85, b), c, V(.78, .66, .50))
     keep(name, (np.clip(c, 0, 1).astype(np.float32), np.full(a.shape, .38, np.float32), (.55 + .35 * ear).astype(np.float32), C.grad((gaussian_filter(np.maximum(a, b), 1) * .0016).astype(np.float32)), np.ones(a.shape, np.float32)), (w, h), cut=full)
 
 

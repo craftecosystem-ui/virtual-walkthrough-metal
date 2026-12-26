@@ -31,6 +31,8 @@ class Market(Ring):
 
     BROAD = {"counter": 4.5, "goods": 5, "cloth": 6, "lane": 6, "slits": 2, "ends": 5, "hall": 4, "lantern": 5, "row": 5}  # broad warm light against dark walls; the works' own lamps stay as they are
 
+    BRIGHT = {"market-east-8": .75, "market-east-9": .75, "market-west-8": 1.6, "market-west-2": 2.2, "market-east-2": 1.5}  # dark iron wants more light than bronze
+
     def __init__(self):
         super().__init__(ID)
 
@@ -579,9 +581,9 @@ class Market(Ring):
             self.light("shaft", "SPOT", (b + up * (4.02 - b[1]) - e * x * .45 + g * .12).tolist(), 260, (1, .78, .50), .10, (b + up * .1).tolist(), wide=30, blend=.5)
         s_ = 1 if m > 0 else -1
         p = mid + up * (3.02 - mid[1]) + e * 1.10 - g * s_ * 1.20  # below the cloths, or they catch it
-        self.light("works", "SPOT", p.tolist(), 400, (1, .93, .82), .05, mid.tolist(), wide=20, blend=.7)
+        self.light("works", "SPOT", p.tolist(), 400 * self.BRIGHT.get(q["id"], 1), (1, .93, .82), .05, mid.tolist(), wide=20, blend=.7)
         p = mid + up * (2.98 - mid[1]) + e * .7 + g * s_ * 1.45
-        self.light("works", "SPOT", p.tolist(), 150, (1, .84, .66), .05, mid.tolist(), wide=20, blend=.7)
+        self.light("works", "SPOT", p.tolist(), 150 * self.BRIGHT.get(q["id"], 1), (1, .84, .66), .05, mid.tolist(), wide=20, blend=.7)
 
     def cloths(self, s):
         """Thin dyed cloth slung low between the scales, in folds; where there is none, the last day falls through."""
@@ -647,7 +649,7 @@ class Market(Ring):
             self.tops[q["id"]] = {"top": h}
             f, g = np.array([math.sin(m), -math.cos(m)]), np.array([math.cos(m), math.sin(m)]) * (1 if m > 0 else -1)
             p = np.array([q["x"], q["z"]]) - f * 1.35 - g * 1.0
-            self.light("works", "SPOT", [p[0], 2.95, p[1]], 380, (1, .92, .80), .05, [q["x"], h + .12, q["z"]], wide=20, blend=.7)
+            self.light("works", "SPOT", [p[0], 2.95, p[1]], 380 * self.BRIGHT.get(q["id"], 1), (1, .92, .80), .05, [q["x"], h + .12, q["z"]], wide=20, blend=.7)
 
     def build(self):
         for s in (1, -1):
