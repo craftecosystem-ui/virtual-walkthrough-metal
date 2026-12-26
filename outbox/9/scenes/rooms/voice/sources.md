@@ -11,6 +11,13 @@ Opened on 25 and 26 December 2026. Only what the page says is used.
 
 The horns, gongs, sheaves and leaves are the museum's own drawing and copy no single instrument. The garland engraved round the mouths is our own pattern.
 
+## The works
+
+Holder, number, licence, stated size, date and the pages they come from stand for each work in `design/works.json`, room `voice`, as read in the records by the maker of the files. The room adds nothing to them.
+
+- The enlargements behind the true pieces are the museum's own way of showing; the label gives the number.
+- Hooks, posts, pins and sockets are the museum's own holders and no part of a work.
+
 ## Not said anywhere, so not in a label
 
 - That gongs are tuned by the hammer, or how kansa is beaten: no page of a museum, ministry or university that we could open says it.

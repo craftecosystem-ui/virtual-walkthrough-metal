@@ -14,10 +14,11 @@
 | Leaves | 846 in each half on four rails, 46 cm long |
 | Metals | spun and hammered brass and red bronze, kept deeper than the works; patina in folded sheets; leaves with chased ribs; tubes of the west in pale brass |
 | Stands | places in `design/plan.mjs` (`HORNS`), built by `scenes/rings-high/voice.py`. Figures stand on a round base of their own (`FIGURES`), never in a mouth |
-| Works | taken over from the archives by `scenes/rings-high/take.py`; what is chosen but not there yet stands in `HOPED` in `voice.py`. Small ones stand in true size before an enlargement |
+| Works | taken over from the archives by `scenes/rings-high/take.py`; all 22 places of the east have theirs. What is chosen for the west but not there yet stands in `HOPED` in `voice.py`. Small ones stand in true size before an enlargement. What cannot stand has a holder: `PINS`, `HOOKS`, `SOCKET`, `LIFT` |
+| Light on the works | one steep lamp and a weaker one from the side for each; the strength follows the measured brightness of its metal (`SHINE`, `LIGHT`), brown bronze gets a warmer lamp (`BROWN`) |
 | For the engine | each half is cut in three pieces, `*.east-1` to `*.east-3` and the same for the west, bearings in `parts` of `room.json`: draw only what is in sight. `v-leaf.*`, `v-horn.*`, `v-garland.*` carry `TEXCOORD_2` and `TEXCOORD_3`, explained at `wave` in `voice.py`; speed and swing in `leaves.py`. Eight places for panoramas in `captures`, globes under a shade in `shades` |
 | Joints | hall floor starts at r 11.30 under the threshold of the shaft's gate; the wall there is open along the scallops that the shaft's arch laps, the same in all six rings; door to the landing 2.90 by 2.35 m, inside the passage of the stairs; edge r 25.9 |
 
 Build: `bash scenes/rings-high/make.sh voice` (shapes only) or `rooms/voice/job.json` on GitHub.
 
-**State, 26 December 2026.** Drawn, not yet baked; the bake waits for the works. About 260,000 faces in all, about 152,000 at most in one look 80 degrees wide. The bake `voice-bb0bc91` in the release `metal-baked` shows the room as it was before.
+**State, 26 December 2026.** The east half is drawn with its real works and judged for light and dark (`tools/look.py`); a trial bake shows it in the engine before the west is built further. Open in the west: places 4, 11, 12, 16 and 20 have no work yet. 256,538 faces in all, 147,900 at most in one look 80 degrees wide. The bake `voice-bb0bc91` in the release `metal-baked` shows the room as it was before.
