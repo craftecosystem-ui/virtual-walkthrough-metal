@@ -71,7 +71,17 @@ def strokes(along, seed, width=.034, long=.13):
     return k(i) * (1 - f) + k(i + 1) * f
 
 
-def moon(t, m, n, seed):
+# a polished face: roughness, and how deep a dimple of 14 mm is, in mm
+FACE = .23, .4
+TILE = (.18, .3), (.18, .5), (.23, .4), (.28, .3), (.28, .5)
+
+
+def steep_of(mm, w=.014):
+    """A dimple w wide and d deep rises at its edge by 4 d / w; `blows` gives half of `steep` there."""
+    return 8 * mm / 1000 / w
+
+
+def moon(t, m, n, seed, tile=False):
     from moons import arc, outline
     R, half = MOON[m]["R"], arc(outline(m))[-1] + .03
     flat_ = R / (half - .03)                              # way along the wall to way in the disc
@@ -84,25 +94,28 @@ def moon(t, m, n, seed):
         j = slice(i, i + 256)
         X, Y = np.meshgrid(x, x[j])
         r, a = np.hypot(X, Y), np.arctan2(X, Y) % TAU
+        band = np.clip(((X / half + 1) * 2.5).astype(int), 0, 4)      # only for the trial: five strengths side by side
+        deep = np.array([steep_of(d) for _, d in TILE], np.float32)[band] if tile else steep_of(FACE[1])
         sa, sb, line = blows(a, np.maximum(r, 1e-3), .050 if m == FULL else .014, seed)
+        sa, sb = sa / .085 * deep, sb / .085 * deep
         if m == FULL:                                     # polished all over, long ago: a breath of film lies in clouds
             film_ = .05 * smooth(.45, .85, big[j]) + .04 * smooth(.55, .9, mid[j]) + .30 * smooth(half - .10, half, r)
-            glow = .70 + .24 * smooth(1.6, -1.2, X * .5 - Y)
+            glow = 1.0
         else:
             k, slant, side = PHASE[m]
             e = side * (X - edge_of(m, Y / 1.0 * flat_, R) / flat_)          # above nought: polished
             e = e + strokes(Y + .35 * side * X + .02 * mid[j], seed + 5) + .10 * (big[j] - .5) + .05 * (mid[j] - .5)
             film_ = .92 * smooth(.16, -1.05, e) + .34 * (big[j] - .5) * smooth(.05, -.40, e) + .06 * smooth(.6, .9, mid[j]) * (e > 0)
-            glow = .70 + .24 * smooth(-.05, .75, e)         # moonlight: fades towards the border
+            glow = 1.0
+            if tile:
+                film_ = np.zeros_like(film_)
         film_ = np.clip(film_ + .03 * (line - .5) * smooth(.05, .5, film_), 0, 1)
         clean = 1 - smooth(.05, .55, film_)
-        c[j] = SILVER * film(film_) * (glow * (.94 + .12 * fine[j]) )[..., None]
-        rough[j] = .25 + .05 * mid[j] + .14 * (1 - clean) + .03 * fine[j]
-        metal[j] = .97 - .32 * smooth(.7, 1, film_)
+        c[j] = .95 * film(film_) * glow
+        rough[j] = (np.array([r_ for r_, _ in TILE], np.float32)[band] if tile else FACE[0]) + .16 * (1 - clean)
+        metal[j] = 1 - .35 * smooth(.7, 1, film_)
         ca, sn = np.cos(a), np.sin(a)
         sl[j] = np.stack([sa * ca + sb * sn, sb * ca - sa * sn], -1)
-    A = Area(n, n, px)                                    # the sheet itself still swells a little from the raising
-    sl += A.slope("beat", 1.9, .30, .4)
     save(ME, m, c, rough, metal, sl, (2 * half, 2 * half), t)
 
 
@@ -184,7 +197,7 @@ def rest(t):
     """Water at night, blackened wood, dark arms."""
     A = Area(2048, 2048, 3.6 / 2048)
     a, b = A.stain(3.6, 0, (.2, .1)), A.stain(1.2, 0, (.1, .8))
-    save(ME, "water", mix(V(.0075, .0085, .0115), V(.016, .018, .024), a[..., 1] * .7), .235 + .05 * smooth(.35, .9, a[..., 0]) + .02 * b[..., 0], 0, slope(.0007 * gaussian_filter(a[..., 1], 16, mode="wrap"), A.px, True), (3.6, 3.6), t, f0=.022, **detail("water"))
+    save(ME, "water", mix(V(.0075, .0085, .0115), V(.016, .018, .024), a[..., 1] * .7), .235 + .05 * smooth(.35, .9, a[..., 0]) + .02 * b[..., 0], 0, slope(.0007 * gaussian_filter(a[..., 1], 16, mode="wrap"), A.px, True), (3.6, 3.6), t, f0=.010, **detail("water"))
     A = Area(1024, 1024, 1 / 1024)
     a = A.stain(1.0, 0, (.2, .3))
     m = smooth(.45, .95, a[..., 1])

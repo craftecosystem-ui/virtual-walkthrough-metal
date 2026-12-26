@@ -7,64 +7,24 @@
  "exposure": 0.6,
  "shots": [
   {
-   "name": "door",
-   "from": [
-    249.1,
-    11.6
-   ],
-   "az": 69.1,
-   "pitch": 8,
-   "fov": 80
-  },
-  {
-   "name": "middle",
-   "from": [
-    254.14,
-    3.413
-   ],
-   "az": 101.3,
-   "pitch": 7.1,
-   "fov": 84
-  },
-  {
-   "name": "second",
-   "from": [
-    335.9,
-    11.6
-   ],
-   "az": 155.9,
-   "pitch": 8,
-   "fov": 80
-  },
-  {
-   "name": "new",
-   "from": [
-    221.86,
-    5.725
-   ],
-   "az": 122.0,
-   "pitch": 0.0,
-   "fov": 64
-  },
-  {
-   "name": "half",
+   "name": "tile",
    "from": [
     112.23,
     3.467
    ],
    "az": 121.0,
    "pitch": 0.0,
-   "fov": 64
+   "fov": 78
   },
   {
-   "name": "old",
+   "name": "tile-close",
    "from": [
-    8.09,
-    5.672
+    112.23,
+    3.467
    ],
-   "az": 87.0,
+   "az": 121.0,
    "pitch": 0.0,
-   "fov": 64
+   "fov": 30
   },
   {
    "name": "fountain",
@@ -76,5 +36,6 @@
    "pitch": 4.0,
    "fov": 66
   }
- ]
+ ],
+ "tile": true
 }

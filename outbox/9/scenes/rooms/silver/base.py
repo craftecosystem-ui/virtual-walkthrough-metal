@@ -45,4 +45,6 @@ def frame(m):
     return (lambda u, w, y: c + w * out + u * side + y * UP), out, side
 
 
+# not shown: no public museum is named for the two coins and the Raft Cup is left out; their places stay free for others
+OUT = 7, 8, 9
 SPOTS = {n: frame(m)[0](*p) for m, g in GROUPS.items() for n, p in g.items()}

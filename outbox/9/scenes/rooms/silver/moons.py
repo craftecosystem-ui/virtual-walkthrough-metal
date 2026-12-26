@@ -3,7 +3,7 @@ import math
 
 import numpy as np
 
-from base import BIG, C, FULL, GROUPS, H, HALF, MOON, NEW, OLD, UP, frame, pos, q
+from base import BIG, C, FULL, GROUPS, H, HALF, MOON, NEW, OLD, OUT, UP, frame, pos, q
 from form import WORKS
 from parts import TAU, ball, curve, faces, soft, spun, top, tube, turned, unit, way
 from skins import LACE, edge_of
@@ -180,7 +180,7 @@ def works_of(m):
     placed, larges = {}, []
     turn = -MOON[m]["back"]
     for n, (u, w, y) in GROUPS[m].items():
-        if n not in WORKS["silver"]:
+        if n in OUT or n not in WORKS["silver"]:
             continue
         k = WORKS["silver"][n]
         size = np.array(LEANS.get(n) or [k["width"], k["height"], k["depth"]])
@@ -209,20 +209,21 @@ def works_of(m):
 
 def shine():
     """Moonlight: a lamp for each bright part, one for the full moon, and what the full moon sends down to the fountain."""
-    for m, x, power in ((NEW, 1.35, 110), (HALF, .85, 130), (OLD, -1.20, 95)):
+    for m in (NEW, HALF, OLD):                            # silver is seen by what it mirrors: a dark room, one narrow bright strip, a little blue from above
         at, out, side = frame(m)
-        aim = on(m, np.array(x * .95), np.array(.12))
-        H.light("moon", "SPOT", at(x * .4, -3.0, 4.9), power, MOONLIGHT, size=.35, to=aim, wide=38 if m == HALF else 32, blend=1.0)
-        # hollow silver shows what stands before it: a pale sheet of light, where the bright part mirrors it to the door and to one who stands near
-        H.light("sheen", "AREA", at(.1, -4.2, 3.15), 14, MOONLIGHT, size=(7.0, .95), to=at(.1, 0, 2.2), spread=180, seen=True)
+        H.light("sheen", "AREA", at(.1, -4.2, 3.15), 17, MOONLIGHT, size=(6.8, .26), to=at(.1, 0, 2.2), spread=120, seen=True)
+        H.light("sheen", "AREA", at(0, -2.6, 7.6), 2.6, (.30, .50, 1.0), size=(4.0, 1.6), to=at(0, 0, 2.0), spread=120, seen=True)
     o, n, v, side = axes(FULL)
     for e in (-1, 1):
-        H.light("moon", "SPOT", o + n * 2.6 - UP * 1.2 + side * e * 1.5, 85, MOONLIGHT, size=.35, to=o, wide=46, blend=1.0)
-    H.light("sheen", "AREA", frame(FULL)[0](.6, -4.2, 3.2), 22, MOONLIGHT, size=(9.0, 1.6), to=o, spread=180, seen=True)
-    H.light("full", "SPOT", o + n * .60 - UP * .5 - side * .5, 620, COOL, size=.12, to=np.array([C[0], 1.15, C[2]]), wide=14, blend=.8)
+        H.light("moon", "SPOT", o + n * 2.6 - UP * 1.2 + side * e * 1.5, 130, MOONLIGHT, size=.35, to=o, wide=46, blend=1.0)
+    H.light("full", "SPOT", o + n * .60 - UP * .5 - side * .5, 620, COOL, size=.12, to=np.array([C[0], 1.30, C[2]]), wide=14, blend=.8)
     w = WORKS["silver"][1]["height"]
     for a, r, power in ((-1.5, -2.9, 420), (-3.0, 1.3, 420), (2.6, -2.2, 260)):   # gilt silver shows its lamps: one from the side of each door, one across
-        H.light("work", "SPOT", pos(a, r, 3.3), power, COOL, size=.16, to=np.array([C[0], 1.0 + w / 2, C[2]]), wide=12, blend=.8)
+        H.light("work", "SPOT", pos(a, r, 3.3), power, COOL, size=.16, to=np.array([C[0], 1.15 + w / 2, C[2]]), wide=12, blend=.8)
+    for door in (249.1, 335.9):                           # and what its polished parts mirror to each door: two tall sheets of light
+        for e in (-42, 42):
+            t = math.radians(door + e)
+            H.light("sheen", "AREA", np.array([C[0] + 2.3 * math.sin(t), 2.75, C[2] - 2.3 * math.cos(t)]), 16, COOL, size=(.55, 1.1), to=np.array([C[0], 1.2, C[2]]), spread=70, seen=True)
 
 
 def all_of():

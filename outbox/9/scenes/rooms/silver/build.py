@@ -383,7 +383,7 @@ def floors():
         T[:] = P[:, [0, 2]] - [C[0], C[2]]
     loft(q, "dais", "block", soft([(1.10, 0), (1.10, .124), (1.086, .14)], .007), C, LEAF, H.az, 96)
     top(q, "dais", "block", 1.086, .14, C, LEAF, H.az, 96)
-    stand(q, C[0], C[2], .34, .86, 0, LEAF, (), H.az, "rim", "band", "felt", 72, y0=.14)      # polished: with the moon above it is one bright line in the dark
+    stand(q, C[0], C[2], .34, 1.01, 0, LEAF, (), H.az, "rim", "band", "felt", 72, y0=.14)      # polished: with the moon above it is one bright line in the dark
     glade()
     H.channel(10.55, "milk", w=.05, y=.006)
 
@@ -399,12 +399,12 @@ def glade():
         for _ in range(210):
             z = 1.62 + 8.2 * rng.random() ** 1.9
             x = rng.standard_t(4) * (.24 + .035 * z)
-            L = .030 + .075 * rng.random() ** 2
+            L = .045 + .095 * rng.random() ** 2
             p = np.array([C[0], 0, C[2]]) + z * d + x * s
             if abs(x) > 1.6 or any(abs((p - k) @ d) < .075 and abs((p - k) @ s) < L + m + .04 for k, m in kept) or np.hypot(*(p - C)[[0, 2]]) < 1.45:
                 continue
             kept.append((p, L))
-            w = .007 + .009 * rng.random()
+            w = .010 + .011 * rng.random()
             ring = p + (L * np.cos(a) * np.abs(np.cos(a)) ** .3)[:, None] * s + (w * np.sin(a))[:, None] * d + [0, .004, 0]
             P = np.concatenate([[p + [0, .004, 0]], ring])
             i = np.arange(12)
@@ -425,11 +425,11 @@ def lamps():
         at = lambda t: np.array([np.interp(t % s[-1], s, L[:, j]) for j in range(3)])
         p = at((i + .5) / n * s[-1])
         o = unit(p - np.array(C))
-        H.light("channel", "AREA", p + [0, .020, 0], 20, cool, size=(s[-1] / n * .9, .09), to=p + o * .42 + [0, 3.4, 0], spread=132)
+        H.light("channel", "AREA", p + [0, .020, 0], 11, cool, size=(s[-1] / n * .9, .09), to=p + o * .42 + [0, 3.4, 0], spread=132)
     # the path of the moon on still water, from the door to the fountain
     for door in (DOOR, 335.9):
         d = np.array([math.sin(math.radians(door)), 0, -math.cos(math.radians(door))])
-        for z, power in ((2.7, 170), (5.0, 75), (7.6, 28)):
+        for z, power in ((2.7, 620), (5.0, 260), (7.6, 100)):
             p = np.array([C[0], 0, C[2]]) + z * d
             H.light("path", "SPOT", p + [0, 5.2, 0], power, (.72, .85, 1.0), size=.4, to=p, wide=34, blend=1.0)
     H.light("crown", "SPOT", (C[0], 14.3, C[2]), 420, (.60, .76, 1.0), size=.4, to=(C[0], 0, C[2]), wide=120, blend=1.0)
@@ -449,7 +449,7 @@ def shapes():
     floors()
     lamps()
     placed, larges, blocked = moons.all_of()
-    placed[1] = dict(y=1.0, turn=math.degrees(H.az))
+    placed[1] = dict(y=1.15, turn=math.degrees(H.az))
     k = TALL / .98
     posts = soft([(.070, 0), (.070, .03), (.050, .05), (.032, .10), (.028, .48 * k), (.032, .84 * k), (.050, .90 * k), (.054, .96 * k), (.054, .98 * k + .04), (.030, .98 * k + .06)], .008)
     end = curve([(r, y + .98 * (k - 1)) for r, y in ((.030, 1.04), (.050, 1.07), (.058, 1.11), (.042, 1.155), (.013, 1.19), (.009, 1.215), (0, 1.23))], 4)
@@ -481,7 +481,7 @@ def shapes():
 
 def paint(t):
     for m, n, seed in (("new", 3072, 1100), ("half", 3072, 1200), ("old", 2560, 1300), ("full", 2560, 1400)):
-        skins.moon(t, m, n if FINE > 2000 else 900, seed)
+        skins.moon(t, m, n if FINE > 2000 else 900, seed, tile=bool(JOB.get("tile")) and m == "half")
     skins.back(t, 2048 if FINE > 2000 else 700)
     skins.lace(t)
     skins.rest(t)
