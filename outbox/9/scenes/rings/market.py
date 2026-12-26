@@ -581,7 +581,7 @@ class Market(Ring):
                 P = np.stack([xz[..., 0], y, xz[..., 1]], -1)
                 along = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P[:, 12], axis=0), axis=1))]
                 T = np.stack([np.repeat((u * 1.92 * 1.25)[None], 11, 0), np.repeat(along[:, None], 25, 1) + k * .37], -1)
-                self.add(dye, smooth_grid(P, T, P.mean((0, 1)) - [0, 30, 0]), "cloths", .5)
+                self.add(dye, smooth_grid(P, T, P.mean((0, 1)) - [0, 30, 0]), "cloths", .74)
             for q in (0, 1):
                 g = s * rad(A0 + (k + (.03, .97)[q]) * STEP)
                 L = np.array([[*polar(np.array(r_), g)] for r_ in np.linspace(12.0, 18.9, 5)])
