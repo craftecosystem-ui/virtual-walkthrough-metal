@@ -26,10 +26,11 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Lamp | 33 | 29 | 4 | 24 |
 | The Dancer, crown | 12 | 12 | 0 | 6 |
 | House | 37 | 26 | 11 | 6 |
-| Fire | 8 | 6 | 2 | 0 |
+| Fire | 9 | 6 | 3 | 0 |
 | Body | 24 | 13 | 11 | 0 |
 | Sky | 6 | 5 | 1 | 0 |
-| **All** | **207** | **150** | **57** | **47** |
+| Voice | 35 | 8 | 27 | 13 |
+| **All** | **243** | **158** | **85** | **60** |
 
 <!-- /works:count -->
 
@@ -90,6 +91,7 @@ Name the author, link the licence, say what was changed. These are the works und
 | House | [Frösch (frog) lamp](https://sketchfab.com/3d-models/dc37e9528d7e49229d37e4a57b4e16e6) | Anna Bashuk | Nederlands Mijnmuseum, Heerlen |
 | Fire | [Five crucibles that fit together](https://sketchfab.com/3d-models/744eb609e2984139a3357a8e202b0a20) | Museum Batavialand | Dutch National Maritime Archaeological Depot, Museum Batavialand |
 | Fire | [Field smithy](https://sketchfab.com/3d-models/f3d8ee856ce2472296ae13197ad61336) | Regional Digitalisation Lab, MIK, Virtual Museums of Małopolska project | Marcin Mikuła Locksmithing Museum, Świątniki Górne |
+| Fire | [Horse-drawn fire engine](https://sketchfab.com/3d-models/57d0d360d1c042d3a40b27c1778726ab) | Regional Digitisation Lab, Małopolska Institute of Culture in Kraków (visualisation Sebastian Woźniak) | Vistula Ethnographic Park Museum in Wygiełzów and Lipowiec Castle |
 | Body | [Mirror, with T, L, and V patterns](https://sketchfab.com/3d-models/1ce7763aebbb48ff8e77be6860af7b5d) | Princeton University Art Museum | Princeton University Art Museum |
 | Body | [Bronze Mirror, Han Dynasty](https://sketchfab.com/3d-models/c72816596b43401e97231e630ff1670c) | Bryn Mawr College | Bryn Mawr College |
 | Body | [Fibula with coiled spring](https://zenodo.org/records/18949287) | The Hunt Museum | The Hunt Museum, Limerick |
@@ -102,6 +104,33 @@ Name the author, link the licence, say what was changed. These are the works und
 | Body | [Ring with the mask of a satyr](https://zenodo.org/records/18948056) | The Hunt Museum | The Hunt Museum, Limerick |
 | Body | [Round ornament (kinga) with engraving, cut-outs and gilding](https://zenodo.org/records/4560326) | Catherine Anne Cassidy, Skúli Gunnarsson, Alan Miller, Iain Oliver | National Museum of Iceland |
 | Sky | [Hemispherical Sundial](https://sketchfab.com/3d-models/b7cc6215915443c6a40cf7b4b0c0c86f) | KOREA HERITAGE SERVICE [KHS] | National Palace Museum of Korea, Seoul |
+| Voice | [Hemispherical Bell](https://sketchfab.com/3d-models/84c1d0285e974953bb5f7c7bdf07b447) | Harvard Art Museums | Harvard Art Museums |
+| Voice | [Krishna as a child, dancing](https://sketchfab.com/3d-models/002635095eb14f929d74333806ab47d2) | Giravolt | Museu Etnològic i de Cultures del Món, Barcelona |
+| Voice | [Bell with an inscription](https://sketchfab.com/3d-models/21a87af89c6f47b8b77fb4db3e3b1312) | Museu Nacional Arqueològic de Tarragona (optimised by M. Mercè Grau Salvat from a model by Global Digital Heritage) | Museu Nacional Arqueològic de Tarragona |
+| Voice | [The Bell of Badoney](https://zenodo.org/records/18946620) | The Hunt Museum | The Hunt Museum, Limerick |
+| Voice | [Bronze bell, four-sided](https://zenodo.org/records/18949370) | The Hunt Museum | The Hunt Museum, Limerick |
+| Voice | [Bell of 1491](https://sketchfab.com/3d-models/e266855601374fbe872ca792a65092f2) | Sebastian Manolescu | Bistrița Monastery museum |
+| Voice | [Bronze bell](https://sketchfab.com/3d-models/1c03f9b597b4456db030dbf72401a876) | The Hunt Museum | The Hunt Museum, Limerick |
+| Voice | [Cashel Bell](https://sketchfab.com/3d-models/b44d77d257ae449ab35be6fd6dfc8e0d) | The Hunt Museum | The Hunt Museum, Limerick |
+| Voice | [Bell from Co. Westmeath](https://sketchfab.com/3d-models/29e485641a2a405d8574d625ee16d249) | The Hunt Museum | The Hunt Museum, Limerick |
+| Voice | [Bell from Co. Meath](https://sketchfab.com/3d-models/b2b009d7f3b44d9ea4c03549f03f901e) | The Hunt Museum | The Hunt Museum, Limerick |
+| Voice | [Bell from the cemetery chapel](https://sketchfab.com/3d-models/db1b5faa22d64d968ea465f6dfe31e2e) | Virtual Museums of Małopolska | Ignacy Łukasiewicz Regional Museum in Gorlice |
+| Voice | [Dōtaku, bell from the site Nishinotani (敷地３号銅鐸)](https://sketchfab.com/3d-models/88d8a0c15879446c9e064a5e9c2d2906) | 静岡県文化財課 (Shizuoka Prefecture, cultural properties section); made in March 2026 by sfm, 田村隆太郎 | 静岡県埋蔵文化財センター (Shizuoka Prefectural Center for Archaeology) |
+| Voice | [Pierced bell](https://zenodo.org/records/18949350) | The Hunt Museum | The Hunt Museum, Limerick |
+| Voice | [Small bell](https://sketchfab.com/3d-models/e264b3541c8c458daa503e8775512a39) | Global Digital Heritage and GDH-Afrika | Museum of National History and Archaeology, Constanța, Romania |
+| Voice | [Bell from Gandersum](https://sketchfab.com/3d-models/f76efbfca5574f38abc0269ec084023d) | Holger Buss | Ostfriesisches Landesmuseum Emden |
+| Voice | [Bell of HMS Roebuck](https://sketchfab.com/3d-models/213dd8e3988a4d82bee9b8a8bf1a1b62) | The Watt Institution | The Watt Institution |
+| Voice | [Hawk bell](https://sketchfab.com/3d-models/a27a3c53a6fd4d9ea5b3b2d09a9cbf52) | Florida Public Archaeology Network | City of St. Augustine |
+| Voice | [Small bronze bell](https://sketchfab.com/3d-models/454ea8be3d084e788ec0295fc636e2b7) | Nemuro City Museum of History and Nature | Nemuro City Museum of History and Nature |
+| Voice | [Bell of PS Orion](https://sketchfab.com/3d-models/c86d4e782a4240e5af001b0811a946cb) | The Watt Institution | The Watt Institution |
+| Voice | [Signaling whistle](https://sketchfab.com/3d-models/3c0f4b92d7ac42c2904de80aa3e96035) | Virtual Museums of Małopolska | Ignacy Łukasiewicz Regional Museum in Gorlice |
+| Voice | [Bell of the Masonic](https://sketchfab.com/3d-models/7e2a3e1ec5ae455e8c47d2b46ce6388b) | MSDS Marine and MSDS Heritage | Brightlingsea Museum |
+| Voice | [Bell of the Sepia](https://sketchfab.com/3d-models/48ced6a394ce4387b32e515705bd7426) | Patrick Morrison, Western Australian Museum | Western Australian Museum |
+| Voice | [Post horn](https://sketchfab.com/3d-models/a29553ec5f254c28a927223105c1ea00) | Finnish Postal Museum | Finnish Postal Museum |
+| Voice | [Mouthpiece of a brass instrument](https://sketchfab.com/3d-models/e4f8a84324164823be882ab9aaaa359b) | Finnish Heritage Agency (Museovirasto) | Maritime Museum of Finland, National Museum of Finland |
+| Voice | [Bell decorated with a cross](https://zenodo.org/records/18949582) | The Hunt Museum | The Hunt Museum, Limerick |
+| Voice | [Bell of HMS Caesar](https://sketchfab.com/3d-models/e5017ef3340949f9b2cb8ab27dd5d80c) | The Watt Institution | The Watt Institution |
+| Voice | [Telephone from a mine](https://sketchfab.com/3d-models/04de27224e30463485769211a2c92102) | Theresa Geulen, 3dnederlandsmijnmuseum | Nederlands Mijnmuseum, Heerlen |
 
 <!-- /works:by -->
 
