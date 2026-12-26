@@ -25,7 +25,8 @@ M = 1 / (19.5 * math.radians(1))  # degrees for a metre along the bowl
 # The goal is the second spout: the highest, the farthest into the room, before a sail of polished brass
 SPOUTS = [dict(a=a, w=w, y=y, h=h, tip=t, at=s) for a, w, y, h, t, s in (
     (21.6, .85, 1.08, 1.80, 17.90, 18.40), (37.0, 1.32, 1.55, 2.92, 17.25, 17.90), (68.0, 1.05, 1.12, 2.20, 17.80, 18.32), (93.0, .95, 1.08, 2.40, 17.84, 18.34), (119.0, 1.18, 1.06, 2.60, 17.72, 18.28), (145.5, .98, 1.12, 2.05, 17.82, 18.34))]
-LAMP = {"11c7bd3d": 1.2, "1946d782": .46, "c9244485": 4.2, "fcf2c297": 1.25}  # a work darker than the others has stronger lamps
+LAMP = {"11c7bd3d": 1.2, "1946d782": .46, "c9244485": 4.2, "fcf2c297": 1.25, "40c2bc86": 1.6, "1dbca904": 1.5, "576fcff6": 1.4,
+        "78cc9857": 1.5, "a1bda431": 1.5, "187cc45f": 1.25, "5f677163": 1.6, "cbf81e09": .75}  # a work darker than the others has stronger lamps
 BRIGHT = {"11c7bd3d"}  # St Fillan's Bell: a quiet niche of its own, one calm light, a brighter ground
 # stand: work, width, height, depth, sacred
 WORKS = {"east": {12: ("1946d782", .285, .182, .112, 0), 13: ("83f15d05", .270, .499, .183, 1), 14: ("eaf19353", .134, .338, .128, 0), 15: ("fcf2c297", .258, .309, .257, 0), 16: ("c6cbf2bb", .479, .723, .391, 0), 17: ("c0308e64", .181, .298, .181, 0),
@@ -39,6 +40,21 @@ HALLS = {"lamp-herald-north": ("5f677163", .146, .203, .140), "lamp-herald-south
 # The lock from the same house as the lamp lies before it, on its back, its works towards the visitor: work, size as it lies, turn (x, y, z, w) and shift of its upright file
 LOCK = ("98a093f6", (.272, .071, .230), (-.66834, -.02498, .02777, .74292), (.00114, .01633, .11566))
 READY = {w[0] for q in (WORKS["east"], WORKS["west"], HALLS) for w in q.values()} | {LOCK[0]}  # works whose files are here; every other stand stays empty and has no lamp of its own
+
+# Works that cannot stand by themselves, both in the west: how much higher the work stands, and the post under it: radius, top and place before the middle of the work, all measured on its file
+HOLD = {"07b33958": (.036, .0055, .036 + .060, -.004),  # a peg goes up into its hollow foot
+        "60c29a8c": (0, .030, .1230, -.036)}  # its seat is lost: a plain round post where the seat was
+
+
+def held(R, work, p, n):
+    """A plain dark post on a small foot; returns where the work stands."""
+    if work not in HOLD:
+        return p
+    up, r, top, z = HOLD[work]
+    q = p + n * z - [0, .002, 0]
+    foot = max(r + .014, .026)
+    R.turned("v-dark", soften([(foot, 0), (foot, .007, .002), (r + .002, .010, .002), (r, .016), (r, top + .002), (1e-9, top + .002)], .002, 2), q, 20, dens=2)
+    return p + [0, up, 0]
 
 
 def together(R, g):
@@ -401,7 +417,7 @@ def works(R, side):
         h = 1.22 if w and w[2] < .3 else 1.08
         base(R, f"lamp-{side}-{no}", p[0], p[2], h, r)
         if w:
-            q = p * [1, 0, 1] + [0, Y + h + .002, 0]
+            q = held(R, w[0], p * [1, 0, 1] + [0, Y + h + .002, 0], n)
             guest(R, side, no, q, n)
             lit(R, q, w[1], w[2], n, 1, .9, w[0], niche=True)
         if k:  # a little light runs down each pier from under the vault
@@ -574,6 +590,9 @@ def room():
         l["power"] *= .55 if l["kind"] == "lamp" else .45
     recesses(R)
     R.guests[n[1]:] = [{**g, "work": HALLS[g["stand"]][0], "size": list(HALLS[g["stand"]][1:]), "turn": 180 if g["at"][2] > 0 else 0} for g in R.guests[n[1]:] if HALLS[g["stand"]][0] in READY]
+    for l in R.lamps[n[0]:]:
+        near = [g for g in R.guests[n[1]:] if l["kind"] == "beam" and math.dist(l["to"], np.add(g["at"], [0, g["size"][1] / 2, 0])) < .4]
+        l["power"] *= LAMP.get(near[0]["work"], 1) if near else 1
     R.guests = [q for g in R.guests for q in (together(R, g) if g["stand"] == "lamp-herald-south" else [g])]
     return R
 
