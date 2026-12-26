@@ -32,7 +32,7 @@
   "bronze": { "outer": { "all": true } },
   "thread": { "outer": { "all": true } },
   "gold": { "outer": { "of": "deep", "wears": "sheet" }, "polished": { "skins": ["floor", "isle"], "y": 0 }, "wakes": { "glints": ["grains"] }, "disc": { "at": [14.6185, 5.2, 35.2922], "r": 0.75 }, "globe": { "at": [14.6185, 6.17, 35.2922], "r": 0.5 }, "rim": { "low": 1.05, "high": 2.15, "eye": [14.6185, 1.35, 35.2922] } },
-  "copper": { "outer": { "of": "ring", "wears": "stand" } },
+  "copper": { "polished": { "skins": ["floor"], "y": 0 }, "outer": { "of": "ring", "wears": "stand" } },
   "silver": { "aims": false, "outer": { "of": "sheet", "wears": "sheet" } },
   "iron": { "outer": { "of": "scale", "wears": "scale" } },
   "brass": { "polished": { "skins": ["floor"], "y": 0 }, "outer": { "of": "cast", "wears": "cast" } },
