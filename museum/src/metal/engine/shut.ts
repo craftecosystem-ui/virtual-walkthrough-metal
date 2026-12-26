@@ -18,7 +18,7 @@ export function ends(ways: readonly Way[], own: ReadonlySet<string>, built: (id:
   })
 }
 /** How much of its light the closed door keeps: it shows the metal of its room quietly and stays darker than the wall beside it. Told for an exposure of 0, and measured in the picture for each room, since their light differs. */
-const KEEPS: Readonly<Record<string, number>> = { copper: 0.42, gold: 0.2, brass: 0.72 }, USUAL = 0.4
+const KEEPS: Readonly<Record<string, number>> = { copper: 0.42, gold: 0.2, brass: 0.25 }, USUAL = 0.4
 export const keepsOf = (room: string, expose = 0) => (KEEPS[room] ?? USUAL) / 2 ** expose
 /** What one sees through the slits round its two leaves. */
 export const DARK = 0.02
