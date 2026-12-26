@@ -12,7 +12,7 @@ PANEL = 2.9  # metres of one of the two panels that show the making
 FACE = 3.072  # metres of one of the two gardens on the back
 SECTIONS = (("garden0", FACE), ("scales", 1.536), ("garden1", FACE), ("lattice", FACE), ("garden2", FACE), ("scales", 1.536), ("garden3", FACE), ("lattice", 1.7))
 # where the works lie along the stroke, as seen from the middle: bearing from the first door to the visitor's right
-ALONG = {2: 131, 5: 147, 7: 162, 6: 176, 4: 194, 3: 211, 8: 227, 9: 244}
+ALONG = {2: 131, 5: 147, 7: 156, 6: 168.5, 4: 194, 3: 211, 8: 227, 9: 244}
 # behind each work the back stays black, about as wide as two works; the number counts stations to either side
 CALM = {2: 3, 5: 3, 7: 3, 6: 4, 4: 4, 3: 3, 8: 3, 9: 3}
 FIELD = .684  # metres of the picture of such a field, its frame at both ends
