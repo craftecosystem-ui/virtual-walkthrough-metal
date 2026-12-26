@@ -95,10 +95,11 @@ def arm(R, t, high, x, wide=.05):
     g = np.linspace(0, TAU * 3.25, 53)
     d = unit(PIN.pinline(np.array([t + .1]))[0] - p)
     up = unit(UP - d * (UP @ d))
-    coil = p + d * (np.linspace(-.055, .055, 53))[:, None] + (r + .009) * (np.cos(g)[:, None] * up + np.sin(g)[:, None] * PIN.x)
-    top = p * [1, 0, 1] + [0, Y + high, 0] + PIN.x * x
+    X = PIN.x * (1 if x > 0 else -1)
+    coil = p + d * (np.linspace(-.055, .055, 53))[:, None] + (r + .009) * (np.cos(g)[:, None] * up + np.sin(g)[:, None] * X)
+    top = p * [1, 0, 1] + [0, Y + high, 0] + X * abs(x)
     a = coil[-1]
-    way = np.concatenate([coil, [a + PIN.x * .055 + d * .012 - UP * .004, a + PIN.x * (.6 * x + .02) + UP * .03, (a * [1, 0, 1] + top * [1, 0, 1]) / 2 + PIN.x * x * .35 + UP * (a[1] + (top[1] - a[1]) * .30), top - UP * (top[1] - a[1]) * .38, top - UP * .10, top]])
+    way = np.concatenate([coil, [a + X * .055 + d * .012 - UP * .004, a + X * (.6 * abs(x) + .02) + UP * .03, (a * [1, 0, 1] + top * [1, 0, 1]) / 2 + X * abs(x) * .35 + UP * (a[1] + (top[1] - a[1]) * .30), top - UP * (top[1] - a[1]) * .38, top - UP * .10, top]])
     from scipy.interpolate import CubicSpline
     k = way[52:]
     s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(k, axis=0), axis=1))]
@@ -152,6 +153,81 @@ def hairpin(R):
         beam(R, p + f * .55 + UP * .9 - side * 1.15, p, 1.1 * k / 7, (1, .80, .60), (.05, .05), 16 + wide * 45)
 
 
+# The other works on the pin: stand, work, place along the pin, side and height of its arm, size, how many times it is enlarged behind (0: not at all, its pictures are too coarse),
+# median brightness of its metal, and the points where it may be touched, in metres from the middle of its foot, z of its back there.
+HELD = [
+    ("body-east-6", "f35af8dc", 2.35, .40, 1.44, (.0091, .0520, .0032), 6, .254, [(0, .028, -.0010), (0, .003, -.0010)]),
+    ("body-east-4", "zen18949204", 4.55, .40, 1.44, (.0957, .0464, .0167), 2.5, .11, [(-.030, .0070, 0), (.0245, .0020, .002)]),
+    ("body-east-9", "zen18946798", 5.55, .42, 1.44, (.0302, .0532, .0136), 2, .33, [(0, .0115, -.002)]),
+    ("body-east-2", "zen18949287", 2.90, -.42, 1.44, (.0630, .0668, .0334), 0, .012, [(-.016, .055, -.015), (.017, .055, -.015)]),
+    ("body-east-3", "zen18949274", 3.95, -.42, 1.44, (.0578, .0766, .0310), 0, .0214, [(0, .020, -.011), (-.011, .070, -.004)]),
+    ("body-east-7", "zen18947577", 5.00, -.42, 1.44, (.0825, .0780, .0163), 0, .014, [(-.002, .0625, .007)]),
+    ("body-east-8", "zen18946766", 6.05, -.42, 1.44, (.1449, .0396, .0288), 0, .070, [(-.051, .024, .002), (.051, .024, .002)]),
+]
+
+
+def held(R, top, f, lean, work, stand, size, times, touch, ground):
+    """A work held from behind by thin pegs, on a pale disc or, enlarged, on a small boss with arms."""
+    c, s = math.cos(math.radians(lean)), math.sin(math.radians(lean))
+    face, rise, side = unit(f * c + UP * s), unit(UP * c - f * s), np.cross(UP, f)
+    w, h, d = (v * times for v in size)
+    k = min(times, 3)
+    gap = d / 2 + (.006 if ground else .022)
+    foot = top + face * gap - rise * h / 2
+    if ground:
+        r = .5 * math.hypot(w, h) + .010
+        R.turned("b-tin", [(1e-9, -.022), (.010, -.020), (.016, -.012), (r - .003, -.007), (r, -.003), (r, .002), (r - .004, .003)], top, 40, axis=face, dens=1.6)
+        R.turned("b-pale", [(r - .004, .0010), (1e-9, .0015)], top, 40, axis=face, dens=2.4)
+    else:
+        R.turned("b-tin", [(.010, -.014), (.014, -.004), (.011, .006), (1e-9, .007)], top, 16, axis=face, dens=.8)
+    for x, y, z in touch:
+        q = foot + side * x * times + rise * y * times + face * z * times
+        flat = q - face * ((q - top) @ face)
+        if ground:
+            way = [flat, q - face * .002, q + face * .001]
+        else:
+            way = [top, top + (flat - top) * .5 + face * .001, flat, q - face * .002, q + face * .001]
+        R.tube("b-tin", np.stack(way), .0011 * k, 7, dens=.8)
+    R.guests.append(dict(stand=stand, work=work, at=[float(v) for v in foot], size=[w, h, d], turn=turned_to(f), pose=tip(lean), **({"scale": times} if times != 1 else {})))
+
+
+def pieces(R):
+    for stand, work, t, x, high, size, times, shine, touch in HELD:
+        f = unit(PIN.x * np.sign(x) - PIN.u * .55)
+        side = np.cross(UP, f)
+        top = arm(R, t, high, x)
+        held(R, top + UP * .012, f, 20, work, stand, size, 1, touch, True)
+        R.stands[stand] = {"top": round(float(top[1]) + .012 - Y, 3)}
+        spots = [(top, max(size[:2]))]
+        if times:
+            big = arm(R, t + .20, high + .06 + size[1] * times * .5 + .10, x * .62)
+            held(R, big, f, 6, work, stand, size, times, touch, False)
+            spots.append((big, max(size[:2]) * times))
+        power = min((.25 / shine) ** .65, 3.2)
+        for p, wide in spots:
+            a = 15 + wide * 50
+            k = 1.9 * power * (a / 18) ** 2
+            if shine > .03:
+                beam(R, p + f * .95 + UP * 1.75 + side * .35, p, k, (1, .93, .84), (.05, .05), a)
+                beam(R, p + f * .55 + UP * .9 - side * 1.15, p, k * .55, (1, .80, .60), (.05, .05), a + 2)
+            else:  # dark patina: broad soft light from both sides and a little from behind, so that its edges shine; hardly any from the front
+                for e, back in ((1, .10), (-1, .10), (.5, -.55)):
+                    beam(R, p + side * 1.15 * e + f * back + UP * .75, p + f * .02, k * .60, (1, .93, .84), (.35, .35), a + 8)
+    # the ring with the mask sits on a rod as thick as a finger
+    x, t, size = .42, 6.55, (.0238, .0275, .0266)
+    f = unit(PIN.x - PIN.u * .55)
+    side = np.cross(UP, f)
+    top = arm(R, t, 1.47, x)
+    big = arm(R, t + .20, 1.60, x * .62)
+    for p, k in ((top, 1), (big, 2.5)):
+        R.turned("b-tin", [(.004, -.016), (.030 * k ** .5, -.006), (.031 * k ** .5, 0), (.029 * k ** .5, .001), (.0105 * k, .0015), (.0100 * k, .008 * k), (.0070 * k, .0085 * k), (.0066 * k, .036 * k), (.004 * k, .039 * k), (1e-9, .040 * k)], p, 24, dens=1.4)
+        R.guests.append(dict(stand="body-east-10", work="zen18948056", at=[float(v) for v in p + f * .003 * k], size=[v * k for v in size], turn=turned_to(f), **({"scale": k} if k != 1 else {})))
+        q = p + UP * .014 * k
+        beam(R, q + f * .95 + UP * 1.35 + side * .35, q, 2.6, (1, .93, .84), (.05, .05), 15 + 1.2 * k)
+        beam(R, q + f * .55 + UP * .7 - side * 1.15, q, 1.5, (1, .80, .60), (.05, .05), 16 + 1.2 * k)
+    R.stands["body-east-10"] = {"top": round(float(top[1]) - Y, 3)}
+
+
 def lights(R):
     c = WEAR + UP * 1.6
     beam(R, c + WHO.f * 3.6 + WHO.s * 1.3 + UP * 2.7, c + UP * .20, 105, (1, .90, .74), (.55, .55), 48)  # the ornaments: one strong lamp from the front
@@ -185,6 +261,7 @@ def gallery(R, west):
     clasp(R, PIN)
     wearer(R, WHO)
     hairpin(R)
+    pieces(R)
     lights(R)
 
 
@@ -208,7 +285,20 @@ def room():
 
 HULL = {"axis": [0, 0], "profile": [[25.2, round(Y, 2)], [25.2, round(Y + 4.9, 2)], [11.3, round(Y + 4.9, 2)]]}
 _near = PIN.at(3.55, 1.56, .56)
+def look_at(n, away=.62):
+    q = next(v for v in HELD if v[0] == n)
+    f = unit(PIN.x * np.sign(q[3]) - PIN.u * .55)
+    p = PIN.at(q[2], 0, q[3]) * [1, 0, 1] + UP * (Y + q[4] + (.10 if q[6] else .02))
+    return p + f * away + UP * .16, p, 52
+
+
 SHOTS = {
+    "row": (PIN.at(2.0, 1.62, 1.75), PIN.at(5.4, 1.35, .1), 70),
+    "row-wall": (PIN.at(1.9, 1.62, -1.75), PIN.at(5.4, 1.35, -.1), 70),
+    "spiral": look_at("body-east-4"),
+    "coil": look_at("body-east-2"),
+    "armlet": look_at("body-east-7"),
+    "ring": (PIN.at(6.55, 1.62, .42) + unit(PIN.x - PIN.u * .55) * .50, PIN.at(6.6, 1.55, .40), 46),
     "door": (EYE, WEAR + UP * 1.60 + _l * 2.3, 74),
     "middle": (WEAR - _l * 5.0 + _d * .2 + UP * 1.62, WEAR + UP * 1.55 + _d * .1, 72),
     "true": (EYE + _d * 8.2, WEAR + UP * 1.55, 60),
