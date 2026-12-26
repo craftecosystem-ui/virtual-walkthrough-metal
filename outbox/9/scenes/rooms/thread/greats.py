@@ -443,7 +443,7 @@ def net():
     high = 2.28 - .75 * np.abs(t) ** 2.4 + .16 * np.interp(t, np.linspace(-1, 1, 12), rng.uniform(-1, 1, 12)) + .05 * rng.uniform(-1, 1, m)
     k = np.linspace(0, 1, 12)[:, None]
     X = {}
-    for out, look, e in ((-.17, "warm", -1), (-.07, "earth", 1)):
+    for out, look, e in ((-.17, "calm", -1), (-.07, "earth", 1)):
         P, N = shape(np.repeat(f[None], 12, 0), k * high[None], out)
         q.add("rest", look, P, N * e, np.stack([np.repeat(f[None] * 1.4, 12, 0), k * high[None]], -1), faces(12, m))
         X[e] = P

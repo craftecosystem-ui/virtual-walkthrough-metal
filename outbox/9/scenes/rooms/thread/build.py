@@ -81,7 +81,7 @@ def pendant(b, u, w, y):
     return p
 
 
-MUCH = {1: 1.3, 2: 2.0, 6: 3.6, 7: .30, 8: 3.6, 9: 2.2, 3: 1.1, 4: 5.0, 5: 1.3, 10: 1.8, 11: 2.0, 12: 3.6}     # dark metal wants more light than bright
+MUCH = {1: 1.3, 2: 2.0, 6: 3.6, 7: .30, 8: 3.6, 9: 1.1, 3: 1.1, 4: 5.0, 5: 1.3, 10: 1.8, 11: 2.0, 12: 3.6}     # dark metal wants more light than bright
 
 
 def works_light(larges):
@@ -123,7 +123,7 @@ def light():
     cup = pendant(NET, 0, .10, 2.72)                      # one small lamp within the net: from the door it finds the works
     H.light("great", "SPOT", cup, 90, WARM, size=.06, to=at(NET, 0, -.85, 1.40), wide=84, blend=.9)
     side = pendant(NET, .98, -.44, 1.96)                  # from the side, almost along the vessel's face: it brings out the fine spirals
-    H.light("great", "SPOT", side, 120, WARM, size=.03, to=at(NET, 0, -.52, 1.51), wide=26, blend=.7)
+    H.light("great", "SPOT", side, 210, WARM, size=.03, to=at(NET, 0, -.52, 1.51), wide=26, blend=.7)
     H.light("belly", "AREA", at(MOULD, -2.3, 2.1, 1.6), 14, (1, .72, .44), size=(.6, .3), to=at(MOULD, -1.35, .9, 0), spread=70)   # its glow on the shards
     H.light("inside", "POINT", at(MOULD, 0, .30, 2.45), 45, WARM, size=.12)   # so that the hollow is warm, not black
     H.light("inside", "POINT", at(NET, 0, 0, 3.2), 9, WARM, size=.1)
@@ -163,7 +163,7 @@ def panoramas():
               (at(MOULD, 0, 2.30, 1.75), "before the window of the mould", ("cast",)),
               (at(NET, 0, .60, 1.45), "inside the net", ("ring",)),
               (at(CORE, -.5, 2.15, 1.7), "before the horse", ("wax", "strand", "pad", "earth")),
-              (H.at(math.radians(300) - H.az, 6.0, 7.5), "up in the coil of the thread", ("bronze", "warm", "soot")))
+              (H.at(math.radians(300) - H.az, 6.0, 7.5), "up in the coil of the thread", ("bronze", "warm", "calm", "soot")))
     p = BELLS / "shapes/thread/info.json"
     caps = [{"file": f"cap-{k + 1}.npy", "at": [round(float(v), 4) for v in a], "what": w, "for": list(f)} for k, (a, w, f) in enumerate(places)]
     p.write_text(json.dumps({**json.loads(p.read_text(encoding="utf-8")), "captures": caps}), encoding="utf-8")
