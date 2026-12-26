@@ -21,9 +21,9 @@
      "tris": 200000
     },
     "far": {
-     "tris": 4600
+     "tris": 4500
     },
-    "farError": 0.009
+    "farError": 0.014
    },
    "farGlass": {
     "tris": 150,
