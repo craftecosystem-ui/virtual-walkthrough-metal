@@ -20,7 +20,7 @@ def spaced(n):
 
 
 # how much of its lamp each work needs to be seen at 1.2 to 1.6 times the light of its own file, as measured in the drawing of 2026-12-26; bare metal mirrors a dark room and gets more
-BRIGHT = {"house-east-1": 1.2, "house-east-10": 0.85, "house-east-12": 2.0, "house-east-15": 0.77, "house-east-16": 1.56, "house-east-18": 2.0, "house-east-19": 0.47, "house-east-2": 2.5, "house-east-21": 2.0, "house-east-3": 1.65, "house-east-4": 1.73, "house-east-5": 2.0, "house-east-7": 1.73, "house-east-9": 1.13, "house-herald-south": 2.0, "house-west-1": 1.22, "house-west-10": 2.0, "house-west-11": 1.18, "house-west-12": 0.92, "house-west-13": 1.46, "house-west-14": 0.91, "house-west-15": 0.86, "house-west-16": 2.0, "house-west-17": 1.92, "house-west-18": 2.0, "house-west-19": 0.75, "house-west-2": 0.7, "house-west-20": 0.72, "house-west-21": 0.57, "house-west-3": 2.0, "house-west-5": 0.72, "house-west-6": 2.0, "house-west-8": 0.82}
+BRIGHT = {"house-east-1": 1.7, "house-east-10": 0.85, "house-east-12": 3.6, "house-east-15": 0.77, "house-east-16": 0.75, "house-east-18": 2.0, "house-east-19": 0.47, "house-east-2": 2.0, "house-east-21": 2.0, "house-east-3": 1.65, "house-east-4": 1.25, "house-east-5": 2.0, "house-east-7": 1.73, "house-east-9": 1.13, "house-herald-south": 7.0, "house-west-1": 1.22, "house-west-10": 12.0, "house-west-11": 1.18, "house-west-12": 0.92, "house-west-13": 1.46, "house-west-14": 0.91, "house-west-15": 0.56, "house-west-16": 2.4, "house-west-17": 1.31, "house-west-18": 7.0, "house-west-19": 0.75, "house-west-2": 0.7, "house-west-20": 0.72, "house-west-21": 0.57, "house-west-3": 6.0, "house-west-5": 0.72, "house-west-6": 3.6, "house-west-8": 0.82, "house-east-17": 0.45}
 
 
 class House(Ring):
@@ -195,7 +195,7 @@ class House(Ring):
             self.light("cove", "AREA", [p[0], 3.70, p[1]], 9, (1, .82, .60), [line.L * .28, .08], [q[0], 5.6, q[1]], 165)
         # light upon the wall and the floor of the bay, whiter than the fires, from behind the arch
         p, q = polar(RC - .5, mid), line.at(c, 0)
-        self.light("wash", "AREA", [p[0], 4.55, p[1]], 17 if kind != "shell" else 21, (1, .88, .72), [2.6, .5], [q[0], 1.1, q[1]], 150, dark=True)
+        self.light("wash", "AREA", [p[0], 4.55, p[1]], 36 if kind != "shell" else 42, (1, .82, .58), [2.6, .5], [q[0], 1.1, q[1]], 150, dark=True)
         # the house has all its lamps lit: broad soft light, down on the floor and up into the vault
         p = polar(15.3, mid)
         self.light("soft", "AREA", [p[0], 4.7, p[1]], 80, (1, .86, .66), [3.4, 2.2], [p[0], 0, p[1]], 170)
@@ -242,9 +242,9 @@ class House(Ring):
 
     def hang(self, p, r, R, y, lamp, power=20, colour=(1, .78, .52)):
         q = np.array([(R, 0), (R + .012, .012), (R * .985, .05), (R * .93, .32 * R), (R * .74, .60 * R), (R * .42, .80 * R), (.03, .87 * R)])
-        self.add("pot", turned(q, 9, (p[0], y, p[1]), size=R * .8), "hung bowls", .5)
+        self.add("pot", turned(q, 22, (p[0], y, p[1]), size=R * .8), "hung bowls", .5)
         q = np.array([(.028, .85 * R), (R * .41, .785 * R), (R * .725, .585 * R), (R * .91, .31 * R), (R * .965, .05), (R, 0)])
-        self.add("pot", turned(q, 9, (p[0], y, p[1]), size=R * .62), "hung bowls, inside", .5)
+        self.add("pot", turned(q, 22, (p[0], y, p[1]), size=R * .62), "hung bowls, inside", .5)
         q = np.array([(.012, .84 * R), (.012, float(vault(r)) - y + .02)])
         self.add("bronze", turned(q, 5, (p[0], y, p[1])), "hangers", .3)
         if lamp:
@@ -384,13 +384,13 @@ class House(Ring):
         t = np.concatenate([(k + spaced(11)[:-1]) for k in range(BAYS)] + [[BAYS]])
         a = np.radians(A0 + t / BAYS * (A1 - A0))
         o = 18.7 + 3.1 * np.sqrt(np.maximum(0, 1 - (2 * (t % 1) - 1) ** 2))
-        for skin, rs in (("floor", [np.full(len(t), JOIN), np.full(len(t), 14.103)]), ("strip", [np.full(len(t), 14.103), np.full(len(t), 14.117)]), ("floor", [np.full(len(t), 14.117), np.full(len(t), 18.473)]), ("strip", [np.full(len(t), 18.473), np.full(len(t), 18.487)]), ("floor", [np.full(len(t), 18.487), np.maximum(o + .06, 18.6)])):
+        for skin, rs in (("floor", [np.full(len(t), JOIN), np.full(len(t), 14.103)]), ("strip", [np.full(len(t), 14.103), np.full(len(t), 14.117)]), ("floorband", [np.full(len(t), 14.117), np.full(len(t), 14.417)]), ("floor", [np.full(len(t), 14.417), np.full(len(t), 18.173)]), ("floorband", [np.full(len(t), 18.173), np.full(len(t), 18.473)]), ("strip", [np.full(len(t), 18.473), np.full(len(t), 18.487)]), ("floor", [np.full(len(t), 18.487), np.maximum(o + .06, 18.6)])):
             r = np.stack(rs)
             xz = polar(r, s * a[None])
             P = np.stack([xz[..., 0], np.zeros(r.shape), xz[..., 1]], -1)
             N = np.zeros_like(P)
             N[..., 1] = 1
-            T = np.stack([np.repeat(a[None] * 16 * s, 2, 0), r], -1) if skin == "strip" else np.stack([P[..., 0], -P[..., 2]], -1)
+            T = np.stack([np.repeat(a[None] * (rs[0][0] + .15) * s, 2, 0), r - rs[0][0]], -1) if skin == "floorband" else np.stack([np.repeat(a[None] * 16 * s, 2, 0), r], -1) if skin == "strip" else np.stack([P[..., 0], -P[..., 2]], -1)
             m = grid(P, N, T)
             self.add(skin, m, "floor", chart="plan", L=np.stack([m[0][:, 0], -m[0][:, 2]], 1))
 
@@ -438,7 +438,8 @@ class House(Ring):
             self.hang(c0, rr, R, float(vault(rr)) - 1.35, True, 30, (1, .92, .80))
         for rr in (13.7, 16.6, 19.5):  # away from the walls and without light along the lamp's own plane: no edge is cut on a wall
             c0 = polar(rr, z)
-            self.light("hall", "AREA", [c0[0], 3.60, c0[1]], 70, (1, .92, .80), [2.0, 1.4], [c0[0], 6, c0[1]], 135)
+            self.light("hall", "AREA", [c0[0], 3.60, c0[1]], 95, (1, .90, .74), [2.0, 1.4], [c0[0], 6, c0[1]], 135)
+            self.light("hall floor", "AREA", [c0[0], 4.2, c0[1]], 150, (1, .86, .66), [2.2, 1.6], [c0[0], 0, c0[1]], 160)
         # towards the shaft
         k = 45
         line = Line(polar(np.full(k, RI), np.linspace(-rad(11.2), rad(11.2), k) + z), polar(15, z))
@@ -535,7 +536,7 @@ class House(Ring):
         self.more["panoramas"] = [{"name": n, "at": [round(float(v), 3) for v in (p[0], Y + 1.62, p[1])], "reach": reach} for n, p, reach in (("north hall", polar(16.0, 0.0), 4.5), ("south hall", polar(16.0, np.pi), 4.5), *((f"{side} {what}", polar(r, s * rad(a)), reach) for side, s in (("east", 1), ("west", -1)) for what, a, r, reach in (("swing by the north door", 24.5, 15.0, 5.5), ("great fire", 90.0, 15.6, 7.0), ("swing by the south door", 155.5, 15.0, 5.5))))]
         caps = [{"file": f"cap-{i + 1}.npy", **q} for i, q in enumerate(self.more["panoramas"])]
         self.more["expose"] = 0  # the exposure of the drawings, for the engine to show the same
-        self.more["polished"] = {"skins": [f"{ID}-floor", f"{ID}-strip"], "y": Y}  # what the mirror of the floor lies on
+        self.more["polished"] = {"skins": [f"{ID}-floor", f"{ID}-floorband", f"{ID}-strip"], "y": Y}  # what the mirror of the floor lies on
         return self.finish(hull, caps, self.plain())
 
 

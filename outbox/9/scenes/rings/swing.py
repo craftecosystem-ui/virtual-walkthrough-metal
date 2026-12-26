@@ -235,7 +235,7 @@ def chain(kind, A, B, face, flip=1, fine=False, keen=False):
         n = max(1, round((s1 - s0) / .20))
         p = (s1 - s0) / n
         for i in range(n):
-            out.append(("link", link(down(s0 + (i + .5) * p), z, (i % 2) * np.pi / 2, long=p + .030, n=20, sides=8) if kind == "elephant" else link(down(s0 + (i + .5) * p), z, (i % 2) * np.pi / 2, long=p + .030, n=16 if kind == "peacock" else 12)))
+            out.append(("link", link(down(s0 + (i + .5) * p), z, (i % 2) * np.pi / 2, long=p + .030, n=20, sides=8) if kind == "elephant" else link(down(s0 + (i + .5) * p), z, (i % 2) * np.pi / 2, long=p + .030, n=20 if kind == "peacock" else 16)))
     def rod(s0, s1):
         p = s1 - s0
         q = np.array([(.0, .0), (.024, .035), (.0135, .065), (.0135, p / 2 - .04), (.028, p / 2), (.0135, p / 2 + .04), (.0135, p - .065), (.024, p - .035), (0, p)])
