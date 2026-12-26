@@ -391,7 +391,7 @@ class Market(Ring):
         for x in (-.30, .30):
             self.add("blue", slab(line, c + x - .025, c + x + .025, lo - .30, lo - .055, 0, .34, 2, ("front", "left", "right")), "niche sill", .5)
         # behind the work a cloth of one colour, hung from the crown of the niche
-        dye = ("indigo", "madder")[(k // 2 + (s < 0)) % 2]
+        dye = ("madder", "indigo")[k // 2 % 2]  # polished silver mirrors it, so the silver coins have the blue
         u = np.linspace(-w - .01, w + .01, 13)  # it lies on the sill and rises at the back
         y_ = np.array([lo + .004, lo + .006, lo + .06, hi + .35])[:, None]
         D = np.array([.0, -.33, -.385, -.385])[:, None] + .016 * np.sin(u * 22 + k)[None] * np.array([0, .4, 1.3, .5])[:, None]
@@ -769,6 +769,9 @@ class Market(Ring):
                     f, g = np.array([math.sin(m), -math.cos(m)]), np.array([math.cos(m), math.sin(m)]) * (1 if m > 0 else -1)
                     p = np.array([q["x"], q["z"]]) - f * 1.35 - g * 1.0
                     self.light("works", "SPOT", [p[0], 2.75, p[1]], 330, (1, .92, .80), .05, [q["x"], h + (.16 if big else .02), q["z"]], wide=20, blend=.7)
+                    if q["id"] in ("market-east-4", "market-east-6"):  # polished silver shows only what it mirrors: a broad lamp where the eye meets it in the coin
+                        p = np.array([q["x"], q["z"]]) - f * 1.9
+                        self.light("works", "SPOT", [p[0], h + 1.07, p[1]], 130, (1, .96, .90), .30, [q["x"], h + .10, q["z"]], wide=16, blend=.8)
                     continue
                 self.add("blue", box((c[0], h, c[2]), (b, t, .17 if key else .12 if small else .24), m), "holders", 1)
                 h += t
