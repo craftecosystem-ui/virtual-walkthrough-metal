@@ -31,7 +31,7 @@ BRIGHT = {"11c7bd3d"}  # St Fillan's Bell: a quiet niche of its own, one calm li
 WORKS = {"east": {12: ("1946d782", .285, .182, .112, 0), 13: ("83f15d05", .270, .499, .183, 1), 14: ("eaf19353", .134, .338, .128, 0), 15: ("fcf2c297", .258, .309, .257, 0), 16: ("c6cbf2bb", .479, .723, .391, 0), 17: ("c0308e64", .181, .298, .181, 0),
                   1: ("1dbca904", .155, .461, .126, 1), 2: ("6ca1b0e9", .128, .292, .129, 1), 3: ("d2e466c9", .313, .483, .272, 1), 4: ("19f2d33e", .076, .181, .039, 1), 5: ("a2c46e73", .311, .426, .202, 1), 6: ("11c7bd3d", .200, .333, .160, 1),
                   7: ("eeccd2bb", .081, .123, .072, 1), 8: ("a1bda431", .094, .110, .055, 1), 9: ("c2de7dd4", .061, .1695, .033, 1), 10: ("c1c3d5a4", .470, .533, .266, 1), 11: ("2d214e38", .122, .224, .096, 1)},
-         "west": {12: ("1c7cbe00", .048, .124, .112, 0), 13: ("de8310ea", .292, .586, .170, 1), 14: ("1034cd8e", .225, .272, .152, 0), 15: ("c9244485", .143, .125, .080, 0), 16: ("b487349b", .142, .229, .141, 1), 17: ("260cdf80", .080, .118, .044, 0),
+         "west": {12: ("1c7cbe00", .048, .124, .112, 0), 13: ("de8310ea", .292, .586, .170, 1), 14: ("1034cd8e", .225, .272, .152, 0), 15: ("c9244485", .105, .125, .141, 0), 16: ("b487349b", .142, .229, .141, 1), 17: ("260cdf80", .080, .118, .044, 0),
                   1: ("40c2bc86", .540, .401, .156, 1), 2: ("576fcff6", .100, .183, .084, 1), 3: ("1a9fe5cc", .187, .416, .136, 1), 4: ("07b33958", .189, .396, .047, 1), 5: ("60c29a8c", .189, .494, .204, 1), 6: ("bcceaf7e", .301, .396, .206, 1),
                   7: ("d15b7543", .067, .208, .064, 1), 8: ("40fd0379", .066, .176, .065, 1), 9: ("187cc45f", .144, .172, .144, 1), 10: ("78cc9857", .068, .089, .076, 1), 11: ("d98fb929", .150, .110, .060, 0)}}  # its size is guessed until its file is here
 HALLS = {"lamp-herald-north": ("5f677163", .110, .203, .110), "lamp-herald-south": ("zen4573827", .110, .180, .110), "lamp-herald-south-2": ("cbf81e09", .090, .305, .090)}  # widths guessed
@@ -223,7 +223,7 @@ TILE = .20  # height of the pictures of the flames
 
 def blaze(P, high, lean, bend, n, cuts):
     """The body of a flame from its foot up: clear, yellow, orange at the tip; it leans and turns back a little."""
-    g = np.linspace(0, TAU, n + 1)[None]
+    g = np.linspace(-np.pi, np.pi, n + 1)[None]
     out = []
     for skin, v in cuts:
         v = np.asarray(v, float)[:, None]
@@ -232,7 +232,7 @@ def blaze(P, high, lean, bend, n, cuts):
         Q = P + np.stack(np.broadcast_arrays(r * np.sin(g) + x, high * v, r * np.cos(g) + z), -1)
         N = np.stack(np.broadcast_arrays(np.sin(g), .3 + 0 * v, np.cos(g)), -1)
         up = high * (v - v[0]) if skin != "v-tip" else TILE - high * (v[-1] - v)
-        out.append((skin, Q, N, np.stack(np.broadcast_arrays(high * .11 * g, up), -1)))
+        out.append((skin, Q, N, np.stack(np.broadcast_arrays(r * g, up), -1)))
     return out
 
 
@@ -243,11 +243,14 @@ def flame(R, p, high, lean, bend, n):
 
 def foot(R, p, high, out, run, near):
     """Black wick, the small blue foot of the flame, and the soot and oil that have run down below it."""
-    R.turned("v-wick", [(.0050, -.012), (.0030, .018)], p, 4, dens=.15)
+    g, y = np.linspace(-np.pi, np.pi, 5)[None], np.array([-.012, .018])[:, None]
+    r = np.array([.0050, .0032])[:, None]
+    P = p + np.stack(np.broadcast_arrays(r * np.sin(g), y, r * np.cos(g)), -1)
+    R.add("v-wick", P, np.stack(np.broadcast_arrays(np.sin(g), 0 * y, np.cos(g)), -1), np.stack(np.broadcast_arrays(r * g, y), -1), dens=.3)
     if near:
         R.turned("v-rim", [(.022, -.014), (.032, .003), (.010, .001)], p, 7, dens=.2)
         r = high * .096
-        R.turned("v-blue", [(.008, .004), (r * 1.12, .009 + high * .080)], p, 7, dens=.1)
+        R.turned("v-blue", [(.006, .006), (r * .92, .009 + high * .045)], p, 7, dens=.1)
     R.fires.append([float(v) for v in p])
     n = len(run)
     if n:
@@ -548,6 +551,9 @@ def blocked():
             a, _, _, r = lip(s, u)
             P = np.r_[pt(np.minimum(r, FOOT - .02), a, 0), pt(np.array([FOOT + .05] * 2), a[[-1, 0]], 0)]
             out.append({"what": f"spout {k + 1}, {side}", "floor": round(Y, 2), "high": 1.9, "poly": [[round(f * float(p[0]), 3), round(float(p[2]), 3)] for p in P]})
+    for part, f in (("north", -1), ("south", 1)):
+        for e in (-1, 1):  # the walls that stand forward in the halls, niches and all
+            out.append({"what": f"niche, {part}, {'east' if e > 0 else 'west'}", "floor": round(Y, 2), "high": 2.6, "poly": [[round(e * x, 3), round(f * z, 3)] for x, z in ((1.72, FACE), (4.12, FACE), (4.35, EDGE - .1), (1.72, EDGE))]})
     return out
 
 

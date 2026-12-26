@@ -14,7 +14,7 @@ from ring import OUT, PICS, smooth
 from skins import Tile, V, flat, hammered, mix, petals, save
 
 
-BRASS, POLISH, HOLLOW = V(.550, .370, .165), V(.710, .490, .225), V(.120, .062, .024)
+BRASS, POLISH, HOLLOW = V(.560, .355, .140), V(.710, .490, .225), V(.120, .062, .024)
 BLACK, GREEN, DEEP, BROWN = V(.012, .008, .006), V(.052, .150, .122), V(.026, .084, .070), V(.130, .086, .052)
 
 
@@ -25,7 +25,7 @@ def satin(t):
 
 def vessel(q):
     """Inside of the vessel: planished in broad planes, darker towards the oil, one level line where the oil once stood. The spouts are polished by the hands that filled them."""
-    for name, base, foot, rough, size, deep in (("l-bowl", BRASS, 1.25, .30, .17, .0021), ("l-spout", POLISH, .95, .25, .13, .0014)):
+    for name, base, foot, rough, size, deep in (("l-bowl", BRASS, 1.25, .30, .27, .0016), ("l-spout", POLISH, .95, .25, .20, .0011)):
         t = Tile(3.8, 3.8, .0019, 71)
         h, who = blows(t, size, deep, 21)
         rng = np.random.default_rng(22)
@@ -36,11 +36,11 @@ def vessel(q):
         soft = t.noise(1.6, 2, 1, 1) - .5
         up = smooth(-.10, foot, t.y) * smooth(3.8, 3.6, t.y)
         c = mix(np.broadcast_to(HOLLOW, (t.H, t.W, 3)), base, .10 + .90 * up)
-        c = mix(c, HOLLOW, .32 * ridge + .22 * smooth(.55, .85, t.noise(.5, 9, 1.6)) * (1 - .5 * up))
-        r = rough + .06 * (1 - up) + .02 * soft + .025 * own + .08 * ridge + shine
+        c = mix(c, HOLLOW, .07 * ridge + .20 * smooth(.55, .85, t.noise(.5, 9, 1.6)) * (1 - .5 * up))
+        r = rough + .06 * (1 - up) + .02 * soft + .012 * own + .05 * ridge + shine
         d = t.y - .34 - .010 * (t.noise(.6, 12) - .5)
         c = mix(c, BLACK, .50 * smooth(.010, -.010, d) + .30 * np.exp(-(d / .006) ** 2))
-        save("lamp", name, t, c * (1 + .05 * soft + .07 * own)[..., None], np.clip(r, .18, .50), np.ones_like(r), h + fine, q)
+        save("lamp", name, t, c * (1 + .05 * soft + .018 * own)[..., None], np.clip(r, .18, .50), np.ones_like(r), h + fine, q)
 
 
 def bed(q):
@@ -58,8 +58,8 @@ def back(q):
             c = mix(c, POLISH * 1.08, smooth(1.25, .45, np.hypot(x / .85, (y - .45) / .75)))
             r = r - .04 * smooth(1.25, .45, np.hypot(x / .85, (y - .45) / .75))
         else:
-            d = np.abs(x) / (.26 + .50 * np.clip(y, 0, 1) ** .7) + .45 * (t.noise(.45, 2) - .5) + .10 * (t.noise(.03, 3) - .5)
-            on = smooth(1.45, .15, d) * np.interp(y, [0, .12, .35, 1], [.55, .86, .78, .22])  # thick above the flame, thinner and thinner upwards
+            d = np.abs(x) / (.24 + .52 * np.clip(y, 0, 1) ** .8) + .55 * (t.noise(.40, 3) - .5) + .08 * (t.noise(.03, 3) - .5)
+            on = np.exp(-1.6 * np.clip(d, 0, 9) ** 2) * np.interp(y, [0, .12, .35, 1], [.55, .86, .78, .22])  # thick above the flame, thinner and thinner upwards
             c, r = mix(c, V(.034, .021, .013), on), r + .42 * on
         save("lamp", name, t, c, r, np.ones_like(r), satin(t), q)
 
@@ -77,8 +77,8 @@ def outside(q, name, seed, dim):
 
 def niche(q):
     """The niches: the same blows, smaller, on brighter brass."""
-    beaten("l-niche", Tile(2.4, 2.4, .0012, 78), V(.250, .150, .072), .095, .0011, 9, .34, q)
-    beaten("l-niche2", Tile(2.4, 2.4, .0012, 78), V(.430, .290, .140), .095, .0011, 9, .32, q)
+    beaten("l-niche", Tile(2.4, 2.4, .0012, 78), V(.250, .150, .072), .12, .0010, 9, .34, q)
+    beaten("l-niche2", Tile(2.4, 2.4, .0012, 78), V(.430, .290, .140), .12, .0010, 9, .32, q)
 
 
 def rims(q):
@@ -97,7 +97,7 @@ def blows(t, size, deep, seed, uneven=.42):
     i, j = np.meshgrid(np.arange(nx), np.arange(ny))
     c = np.stack([(i + .5 * (j % 2) + .25 + rng.uniform(-uneven, uneven, i.shape)) * t.w / nx, (j + .5 + rng.uniform(-uneven, uneven, i.shape)) * t.h / ny], -1).reshape(-1, 2) % [t.w, t.h]
     d, k = cKDTree(c, boxsize=[t.w, t.h]).query(np.stack([t.x.ravel(), t.y.ravel()], 1), k=7, workers=1)
-    low, wide = rng.uniform(-.55, .55, len(c)), rng.uniform(.62, 1.35, len(c))
+    low, wide = rng.uniform(-.55, .55, len(c)), rng.uniform(.80, 1.35, len(c))
     h = deep * ((d / (size * .55)) ** 2 / wide[k] ** 2 + low[k])
     m = h.argmin(1)
     who = np.take_along_axis(k, m[:, None], 1)[:, 0].reshape(t.H, t.W)
@@ -113,7 +113,7 @@ def cloth(t, seed, much=1.0):
     return (.000035 * a - .00005 * b * where) * much, (.018 * a + .05 * b * where) * much
 
 
-def beaten(name, t, colour, size, deep, seed, rough, q, dirt=.30, much=.5, tone=.10):
+def beaten(name, t, colour, size, deep, seed, rough, q, dirt=.24, much=.5, tone=.035):
     """A metal under the hammer: planes, a little dirt where they meet, each plane of its own tone."""
     h, who = blows(t, size, deep, seed)
     rng = np.random.default_rng(seed + 1)
@@ -122,11 +122,11 @@ def beaten(name, t, colour, size, deep, seed, rough, q, dirt=.30, much=.5, tone=
     ridge = smooth(.6, 2.6, ridge / ridge.std())
     fine, shine = cloth(t, 3, much)
     c = colour * (1 + tone * own + .06 * (t.noise(1.1, 2, 1, 1) - .5))[..., None]
-    save("lamp", name, t, mix(c, HOLLOW * .7, dirt * ridge), np.clip(rough + .025 * own + .12 * ridge + shine, .2, .6), np.ones_like(h), h + fine, q)
+    save("lamp", name, t, mix(c, HOLLOW * .7, dirt * ridge), np.clip(rough + .014 * own + .12 * ridge + shine, .2, .6), np.ones_like(h), h + fine, q)
 
 
 def vault(q):
-    beaten("l-vault", Tile(3.2, 3.2, .0016, 79), V(.150, .098, .056), .135, .0017, 5, .34, q)
+    beaten("l-vault", Tile(3.2, 3.2, .0016, 79), V(.150, .098, .056), .165, .0015, 5, .34, q)
 
 
 def oil(q):
@@ -140,7 +140,7 @@ def oil(q):
 
 def fire(q):
     """The three parts of a flame, one over the other, and its blue foot. A part ends as bright as the next begins."""
-    for name, colour, glow in (("l-fire", (5.2, 2.75, .88), ([0, .012, .035, .2], [.30, .55, 1, 1])), ("l-flame", (4.6, 2.05, .46), ([0, .2], [1, 1])), ("l-tip", (3.6, 1.15, .13), ([0, .13, .17, .2], [1, 1, .62, .22])), ("l-blue", (.035, .10, .42), ([0, .2], [1, 1]))):
+    for name, colour, glow in (("l-fire", (3.3, 1.55, .40), ([0, .012, .035, .2], [.42, .62, 1, 1])), ("l-flame", (3.1, 1.24, .22), ([0, .2], [1, 1])), ("l-tip", (2.8, .86, .085), ([0, .13, .17, .2], [1, 1, .62, .22])), ("l-blue", (.012, .035, .13), ([0, .2], [1, 1]))):
         t = Tile(.2, .2, .2 / 64)
         save("lamp", name, t, np.broadcast_to(V(.02, .012, .006), (t.H, t.W, 3)), .9 + 0 * t.x, 0 * t.x, 0 * t.x, q, colour)
         g = np.interp(t.y, *glow)

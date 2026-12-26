@@ -2,8 +2,10 @@
 import math
 import sys
 import time
+from pathlib import Path
 
 import numpy as np
+from PIL import Image
 from scipy.ndimage import zoom
 from scipy.spatial import cKDTree
 
@@ -114,7 +116,7 @@ def petal(t, kind, w=1536):
         d = np.abs(Y - y) / r
         z *= 1 - .85 * smooth(1.25, 1.0, d)
         z += r * .75 * np.sqrt(np.maximum(0, 1 - d * d)) + .00005 * np.sin(TAU * Y / .0125) * (d < 1)
-        p = np.where(d < 1, .92 - .42 * d ** 5 + .03 * cloud, p)
+        p = np.where(d < 1, (.94 if r == .022 else .56) - .42 * d ** 5 + .03 * cloud, p)
         dirt = np.where(d < 1, .10 * smooth(.8, 1, d), dirt + .5 * np.exp(-((d - 1.05) / .22) ** 2))
     if kind == 2:
         q, on, up = flute(X, Y)
@@ -123,7 +125,7 @@ def petal(t, kind, w=1536):
         on = on & (A > .02) & (np.abs(q) < .96 * end)
         k = np.sqrt(np.maximum(0, 1 - (q / np.maximum(end, .02) / .96) ** 2)) * on
         z += .15 * wide * k + .00012 * np.sin(TAU * X / .013) * on
-        p = np.where(on, .12 + .52 * smooth(.62, .98, k) * (1 - .45 * smooth(3, 10, Y)) + .06 * cloud, p)
+        p = np.where(on, .10 + .40 * smooth(.62, .98, k) * (1 - .45 * smooth(3, 10, Y)) + .06 * cloud, p)
         dirt = np.where(on, dirt * .6 + .7 * smooth(.55, .0, k), dirt)
     rng = np.random.default_rng(kind)
     for i, (cx, cy, r, s) in enumerate(low() + dishes(kind)):
@@ -138,9 +140,10 @@ def petal(t, kind, w=1536):
         on = smooth(r * 1.005, r * .985, d)
         tone = rng.normal(0, .05) - (.10 if rng.random() < .12 else 0)
         z[c] = z[c] * (1 - on) + on * (z[c].mean() + .004 + g + (dx * tilt[0] + dy * tilt[1]) * (s != 2))
-        p[c] = p[c] * (1 - on) + on * np.clip(.90 * q + tone + .03 * cloud[c] - .10 * smooth(5, 11, cy), 0, 1)
+        p[c] = p[c] * (1 - on) + on * np.clip(.48 * q + .7 * tone + .03 * cloud[c] - .16 * smooth(4, 10, cy), 0, 1)
         dirt[c] = dirt[c] * (1 - on) + (1 - on) * .75 * np.exp(-((d - r) / (.10 * r + .006)) ** 2) + on * .55 * smooth(.55, .1, q)
-    c, r, m = metal(np.clip(p, 0, 1), np.clip(dirt, 0, .92), .52 * mix(GROUND[kind], DULL, smooth(TIP - .3, H, Y)))
+    c, r, m = metal(np.clip(p, 0, 1), np.clip(dirt * .82, 0, .80), .98 * mix(GROUND[kind], DULL, smooth(TIP - .3, H, Y)))
+    c = c * V(1.22, 1.05, .80) * ((1 - .30 * smooth(3, 11, Y)) * (.40 + .60 * smooth(.7, 3.6, Y)))[..., None]
     save(ME, f"petal{kind}", c, r + .010 * mist, m, slope(z, px), (W, H), t)
 
 
@@ -158,7 +161,7 @@ def cap(t, n=2048):
         on = smooth(a - .012, a + .012, q) * smooth(b + .012, b - .012, q)
         mid = (q - a) / (b - a)
         z = z * (1 - .75 * on) + on * (.085 * (b - a) * np.sqrt(np.maximum(0, 1 - (2 * mid - 1) ** 2 * .96)) + .00034 * np.sin(TAU * q / .036) + .00055 * np.sin(TAU * q / .117) + .0006 * np.sin(A * 48 + 9 * q) * smooth(.5, 1.4, big))
-        p = p * (1 - on) + on * (k * .93 + .03 * cloud - .30 * smooth(.92, .99, np.abs(2 * mid - 1)))
+        p = p * (1 - on) + on * (k * .60 + .03 * cloud - .30 * smooth(.92, .99, np.abs(2 * mid - 1)))
         dirt = dirt * (1 - on) + .5 * np.exp(-((q - a) / .035) ** 2) + .5 * np.exp(-((q - b) / .035) ** 2)
     for rad, r, k in ((2.74, .255, 24), (4.89, .300, 36), (6.33, .145, 60)):
         for i in range(k):
@@ -174,7 +177,7 @@ def cap(t, n=2048):
             p[c] = p[c] * (1 - on) + on * u
             dirt[c] = dirt[c] * (1 - on) + (1 - on) * .6 * np.exp(-((d - r) / .03) ** 2)
     c, r, m = metal(np.clip(p, 0, 1), np.clip(dirt, 0, .9))
-    save(ME, "cap", c, r + .012 * mist, m, slope(z, px), (CAP, CAP), t)
+    save(ME, "cap", c * V(1.0, .84, .62), r + .012 * mist, m, slope(z, px), (CAP, CAP), t)
 
 
 def wrap(n, tile, a, b, k, seed):
@@ -208,7 +211,7 @@ def floor(t, n=2048, tile=4.8):
 
 
 def stone(t, n=2048, tile=4.8):
-    """Honey coloured stone in slabs, honed and worn, no mirror."""
+    """Pale brown stone in slabs, honed and worn; the way to the globe is one dark green stone without a joint."""
     px = tile / n
     x = (np.arange(n, dtype=np.float32) + .5) * px
     X, Y = np.meshgrid(x, x)
@@ -221,11 +224,12 @@ def stone(t, n=2048, tile=4.8):
     e = np.minimum(np.abs((U / g + .5) % 1 - .5), np.abs((Y / g + .5) % 1 - .5)) * g
     joint = smooth(.0042, .0018, e)
     vein = np.exp(-((np.sin(TAU * (Y / 4.8 * 6 + .35 * big + .16 * cloud) + 1.7 * G[j, i, 0])) / .16) ** 2)
-    c = mix(V(.225, .165, .105), V(.395, .310, .210), np.clip(.5 + .15 * cloud + .12 * big + .09 * grain, 0, 1))
-    c = mix(c, V(.205, .130, .075), .36 * vein * np.clip(.6 + .3 * mist, 0, 1)) * (1 + .10 * G[j, i, 0])[..., None]
-    c = c * (1 - .62 * joint)[..., None]
+    tone = np.clip(.5 + .15 * cloud + .12 * big + .09 * grain, 0, 1)
+    look = lambda a, b, v: mix(mix(a, b, tone), v, .36 * vein * np.clip(.6 + .3 * mist, 0, 1)) * (1 + .10 * G[j, i, 0])[..., None] * (1 - .62 * joint)[..., None]
     s = slope(-.0022 * joint + .00025 * cloud + .00004 * grain, px, True)
-    save(ME, "floor", c, np.clip(.47 + .04 * cloud + .03 * mist, .36, .62) + .2 * joint, 0, s, (tile, tile), t)
+    calm = np.clip(.5 + .10 * cloud + .10 * grain, 0, 1)
+    save(ME, "path", mix(V(.026, .036, .027), V(.046, .060, .043), calm), np.clip(.34 + .03 * cloud + .02 * mist, .28, .44), 0, slope(.00020 * cloud + .00004 * grain, px, True), (tile, tile), t)
+    save(ME, "floor", look(V(.078, .066, .046), V(.150, .127, .088), V(.205, .168, .108)), np.clip(.36 + .04 * cloud + .02 * mist, .28, .48) + .25 * joint, 0, s, (tile, tile), t)
 
 
 def write(text, size, w, h, x, y):
@@ -235,7 +239,7 @@ def write(text, size, w, h, x, y):
     return np.asarray(im.resize((w, h), Image.LANCZOS), np.float32)[::-1] / 255
 
 
-def cutin(name, W_, H_, on, t, polish=.86, deep=.0016, extra=0.0, seed=1, cut=None):
+def cutin(name, W_, H_, on, t, polish=.62, deep=.0016, extra=0.0, seed=1, cut=None):
     h, w = on.shape
     px = W_ / w
     cloud, mist = noise(h, w, px, .5, .06, 1.3, seed), noise(h, w, px, .08, .006, .9, seed + 1)
@@ -272,14 +276,14 @@ def bands(t):
     on = np.maximum(on, ((X / .032).astype(int) % 2 == 0) * smooth(.0235, .0245, Y) * smooth(.0450, .0440, Y) * .9)
     cutin("degree", W_, H_, on, t, seed=41)
 
-    h2 = int(round(.34 / px))
-    X2, Y2 = np.meshgrid((np.arange(w) + .5) * px, (np.arange(h2) + .5) * px)
+    h2 = 672
+    X2, Y2 = np.meshgrid((np.arange(w) + .5) * px, (np.arange(h2) + .5) * .34 / h2)
     on = np.zeros_like(X2)
     for y, r in ((.014, .0018), (.052, .0010), (.288, .0010), (.326, .0018)):
         on = np.maximum(on, line(Y2 - y, r))
     on = np.maximum(on, degrees(X2, Y2, .326, .026))
     on = np.maximum(on, ((X2 / .032).astype(int) % 2 == 0) * smooth(.0195, .0205, Y2) * smooth(.0470, .0460, Y2) * .85)
-    cutin("horizon", W_, .34, on, t, polish=.74, seed=43)
+    cutin("horizon", W_, .34, on, t, polish=.58, seed=43)
 
     u = (X / .16) % 1 - .5
     v = (Y - .080) / .16
@@ -292,7 +296,7 @@ def bands(t):
     hole = np.maximum.reduce([hole, small, side]) * .16
     rim = np.exp(-((hole + .003) / .0016) ** 2) * .5
     on = np.maximum(rim, np.maximum(line(Y - .012, .0014), line(Y - .148, .0014)))
-    cutin("pierced", W_, H_, on, t, polish=.88, seed=47, cut=smooth(.0008, -.0008, hole))
+    cutin("pierced", W_, H_, on, t, polish=.62, seed=47, cut=smooth(.0008, -.0008, hole))
 
 
 def strokes():
@@ -373,8 +377,8 @@ def degrees(t):
         rows.append(high)
     high, on, field = np.concatenate(rows), np.tile(on, (4, 1)), np.tile(field, (4, 1))
     cloud, mist = noise(4 * h, w, px, .5, .06, 1.3, 61), noise(4 * h, w, px, .08, .006, .9, 62)
-    p = np.clip(.90 - .44 * field * (1 - high) - .30 * on * (1 - field) + .04 * cloud, 0, 1)
-    dirt = np.clip(.04 + .24 * field * (1 - high) + .86 * on * (1 - field) + .06 * smooth(1, 2, -cloud), 0, .92)
+    p = np.clip(.82 - .36 * field * (1 - high) - .30 * on * (1 - field) + .04 * cloud, 0, 1)
+    dirt = np.clip(.05 + .24 * field * (1 - high) + .86 * on * (1 - field) + .06 * smooth(1, 2, -cloud), 0, .92)
     c, r, m = metal(p, dirt)
     save(ME, "degrees", c, r + .008 * mist, m, slope(.0034 * high * field - .0016 * on * (1 - field), px), (W_, 4 * H_), t)
 
@@ -383,8 +387,8 @@ def ticks(t):
     """A band of fine lines and stars, without figures, for the small rings round the poles."""
     W_, H_, w = .96, .16, 1280
     px = W_ / w
-    h = int(round(H_ / px))
-    X, Y = np.meshgrid((np.arange(w) + .5) * px, (np.arange(h) + .5) * px)
+    h = 208
+    X, Y = np.meshgrid((np.arange(w) + .5) * px, (np.arange(h) + .5) * H_ / h)
     line = lambda d, r: smooth(r + px, r - px * .2, np.abs(d))
     on = np.zeros_like(X)
     for y, r in ((.012, .0016), (.044, .0010), (.148, .0016)):
@@ -403,7 +407,7 @@ def discs(t, n=1024, S=.6):
     X, Y = np.meshgrid(x, x)
     d, a = np.hypot(X, Y) / (S / 2), np.arctan2(X, Y)
     cloud, mist = noise(n, n, px, .5, .05, 1.4, 51), noise(n, n, px, .08, .006, .9, 52)
-    c = mix(V(.0085, .030, .023), V(.020, .062, .046), np.clip(.45 + .22 * cloud + .10 * mist, 0, 1))
+    c = mix(V(.0032, .0115, .0088), V(.0075, .023, .0175), np.clip(.45 + .22 * cloud + .10 * mist, 0, 1))
     save(ME, "green", c, .66 + .05 * mist, 0, slope(.00012 * cloud, px, False), (S, S), t)
     line = np.zeros_like(d)
     for r, w in ((.95, .0045), (.86, .0025), (.62, .0018), (.38, .0018)):
@@ -411,7 +415,8 @@ def discs(t, n=1024, S=.6):
     tick = np.abs((a / TAU * 72) % 1 - .5) * TAU / 72 * d
     line = np.maximum(line, smooth(.0040, .0020, tick) * (d > .87) * (d < .945))
     line = line * .75
-    save(ME, "patina", mix(c, GOLD * .75, line), .66 + .05 * mist - .30 * line, line, slope(.00012 * cloud + .0003 * line, px), (S, S), t)
+    save(ME, "patina", mix(c, GOLD * .60, line), .66 + .05 * mist - .30 * line, line, slope(.00012 * cloud + .0003 * line, px), (S, S), t)
+    save(ME, "plate", mix(c * .55, GOLD * .60, line), .66 + .05 * mist - .30 * line, line, slope(.00012 * cloud + .0003 * line, 2 * px), (1.24, 1.24), t)
     body_ = np.zeros_like(d)
     for r, w in ((.94, .060), (.60, .030), (.20, .060)):
         body_ = np.maximum(body_, smooth(w * .5 + .006, w * .5 - .004, np.abs(d - r)))
@@ -423,13 +428,22 @@ def discs(t, n=1024, S=.6):
         e = np.abs((a - bend + math.pi) % TAU - math.pi) * d
         wide = np.interp(d, [.58, .66, .88], [.055, .034, .0]) if k % 3 else np.interp(d, [.20, .30, .58], [.050, .030, .020])
         body_ = np.maximum(body_, smooth(.006, -.004, e - wide) * ((d > .59) & (d < .87) if k % 3 else (d > .20) & (d < .92)))
-    c, r, m = metal(np.clip(.80 + .05 * cloud, 0, 1), np.full_like(d, .06))
+    c, r, m = metal(np.clip(.55 + .05 * cloud, 0, 1), np.full_like(d, .15))
     save(ME, "starnet", mix(V(.010, .034, .026), c, body_), .66 + (r - .66) * body_, body_ * m, slope(.0035 * body_, px), (S, S), t)
 
 
 def body(p, z, px, cloud, mist, dirt):
     c, r, m = metal(np.clip(p, 0, 1), np.clip(dirt, 0, .9))
     return c, r + .012 * mist, m, slope(z + .00005 * mist, px, True)
+
+
+def peacocks(t):
+    """The front of the sheet of place 9, laid flat from its scan, the gold and the engraved lines a little stronger."""
+    c = np.asarray(Image.open(Path(__file__).with_name("peacocks.jpg")).convert("RGB"), np.float32)[::-1] / 255
+    c = np.where(c > .04045, ((c + .055) / 1.055) ** 2.4, c / 12.92).astype(np.float32)
+    none = smooth(.012, .002, c.max(2))
+    gold = smooth(.06, .20, c[..., 0] - c[..., 2])
+    save(ME, "peacocks", mix(.42 * c ** 1.35, V(.020, .032, .026), none), .56 - .22 * gold, .55 * gold, np.zeros((*c.shape[:2], 2), np.float32), (.4576, .2288), t)
 
 
 def tiles(t):
@@ -440,7 +454,7 @@ def tiles(t):
     cloud, mist = wrap(n, S, 1.2, .2, 1.5, 21), wrap(n, S, .3, .02, 1.2, 22)
     big = np.sqrt(np.maximum(0, 1 - (((Y / .15) % 1 * 2 - 1) / .55) ** 2))
     z = .0050 * big + .00010 * np.sin(TAU * Y / .0075)
-    save(ME, "stand", *body(.30 + .55 * smooth(.3, .9, big) + .07 * cloud, z, px, cloud, mist, .15 + .4 * smooth(.25, 0, big)), (S, S), t)
+    save(ME, "stand", *body(.18 + .34 * smooth(.3, .9, big) + .07 * cloud, z, px, cloud, mist, .15 + .4 * smooth(.25, 0, big)), (S, S), t)
     k = .10
     r_ = (Y / (k * .866)).astype(int)
     m = round(S / (k * .866) / 2) * 2
@@ -453,7 +467,7 @@ def tiles(t):
     q = np.abs((X / S * 24) % 1 * 2 - 1)
     rib = np.sqrt(np.maximum(0, 1 - q ** 2))
     save(ME, "standc", *body(.12 + .74 * smooth(.6, 1, rib) + .06 * cloud, .0105 * rib, px, cloud, mist, .10 + .7 * smooth(.6, .1, rib)), (S, S), t)
-    save(ME, "cast", *body(.13 + .07 * cloud + .05 * mist, .0007 * cloud + .00025 * mist, px, cloud, mist, .26 + .12 * smooth(0, 2, -cloud)), (S, S), t)
+    save(ME, "cast", *body(.20 + .07 * cloud + .05 * mist, .0007 * cloud + .00025 * mist, px, cloud, mist, .15 + .12 * smooth(0, 2, -cloud)), (S, S), t)
     lay = np.where(wrap(n, S, .4, .1, 1, 25) > 0, X * 60 + Y * 40, X * 65 - Y * 45) / S * 1.2
     # the holders of the small works: dark and quiet, so that the work is the brighter of the two
     save(ME, "hold", *body(.20 + .05 * cloud, .00012 * cloud, px, cloud, mist, .55 + .06 * cloud), (S, S), t)
@@ -465,7 +479,10 @@ def tiles(t):
     cloud, mist = wrap(n, S, .6, .08, 1.4, 31), wrap(n, S, .1, .006, .8, 32)
     Y = np.meshgrid(np.arange(n) * px, np.arange(n) * px)[1].astype(np.float32)
     save(ME, "bright", *body(.90 + .04 * cloud - .08 * smooth(1.2, 2.2, -cloud), .000005 * np.sin(TAU * Y / .0050), px, cloud, mist * .6, .03 + .10 * smooth(1, 2, -cloud)), (S, S), t)
-    save(ME, "inlay", *body(.80 + .10 * cloud, .00002 * mist, px, cloud, mist, .05), (S, S), t)
+    save(ME, "worn", *body(.44 + .06 * cloud, .000005 * np.sin(TAU * Y / .0050), px, cloud, mist * .6, .24 + .10 * smooth(.8, 2, -cloud)), (S, S), t)
+    # trodden brass, brushed rather than polished: its lines are seen from everywhere, not only where they mirror a lamp
+    c, r, k, z = body(.80 + .10 * cloud, .00002 * mist, px, cloud, mist, .05)
+    save(ME, "inlay", c, np.clip(r + .16, 0, .60), k * .55, z, (S, S), t)
 
 
 def fence(t, w=768):
@@ -488,15 +505,18 @@ def fence(t, w=768):
     mist = noise(h, w, px, .2, .01, 1, 61)
     near = np.exp(-(hole / .0035) ** 2)
     z = .0030 * smooth(0, -.0045, hole)
-    c, r, k = metal(np.clip(.26 + .60 * near + .05 * mist, 0, 1), .22 * (1 - near))
+    c, r, k = metal(np.clip(.14 + .36 * near + .05 * mist, 0, 1), .45 - .25 * near)
     save(ME, "fence", c, r, k, slope(z, px), (Wd, Hg), t, cut=smooth(.0012, -.0012, hole))
-    flat(ME, "lampglow", (1, .86, .66), t, glow=(34, 28, 20))
-    flat(ME, "channel", (1, .78, .50), t, glow=(1.6, 1.4, 1.1))
+    flat(ME, "lampglow", (1, .86, .66), t, glow=(48.1, 39.6, 28.3))
+    flat(ME, "channel", (1, .78, .50), t, glow=(0.453, 0.269, 0.106))
+
+
+ALL = ["petal0", "petal1", "petal2", "petal3", "cap", "stone", "bands", "degrees", "ticks", "discs", "tiles", "peacocks", "fence"]
 
 
 if __name__ == "__main__":
     t = table(ME)
     z = time.time()
-    for what in sys.argv[1:] or ["petal0", "petal1", "petal2", "petal3", "cap", "stone", "bands", "degrees", "ticks", "discs", "tiles", "fence"]:
+    for what in sys.argv[1:] or ALL:
         petal(t, int(what[-1])) if what.startswith("petal") else globals()[what](t)
     print(round(time.time() - z, 1), "s")

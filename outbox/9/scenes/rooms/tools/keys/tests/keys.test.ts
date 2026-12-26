@@ -61,6 +61,10 @@ test('sparks stay inside the ball by which they are left out of the picture', ()
   const g = sparksOf([{ at: [1, 2, 3], wide: 0.2, count: 60, up: 2, spread: 0.6, fall: 3, life: 1.5, size: 0.004 }, { at: [5, 1, 0], wide: 0.1, count: 40, up: 0.5, spread: 1, fall: 9.8, life: 0.8, size: 0.004 }]), f = g.getAttribute('from'), v = g.getAttribute('go'), b = g.getAttribute('born'); assert.equal(g.instanceCount, 100)
   for (let i = 0; i < 100; i++) for (let t = 0; t <= 1; t += 0.1) { const s = t * b.getY(i); assert.ok(g.boundingSphere!.containsPoint(new THREE.Vector3(f.getX(i) + v.getX(i) * s, f.getY(i) + v.getY(i) * s - 0.5 * v.getW(i) * s * s, f.getZ(i) + v.getZ(i) * s))) }
 })
+test('sparks with `during` fly only then, all others always', () => {
+  const one = { at: [0, 0, 0], wide: 0.1, count: 3, up: 1, spread: 0.5, fall: 9.8, life: 0.5, size: 0.003 }, w = sparksOf([one, { ...one, count: 2, during: [48, 0.197, 0.565] }]).getAttribute('when')
+  near([w.count, w.getY(0), w.getZ(2)], [5, -1, 2]); near([w.getX(3), w.getY(4), w.getZ(4)], [48, 0.197, 0.565])
+})
 test('the air: stirred by walking, calm later, not by a jump to another place', () => { const a = new Air(); a.step(0, 0, 0, 0.1); for (let i = 1; i < 9; i++) a.step(i * 0.1, 0, 0, 0.1); near([a.stirred], [1], 1e-6); for (let i = 0; i < 60; i++) a.step(0.8, 0, 0, 0.1); assert.ok(a.stirred < 0.01); a.step(50, 0, 0, 0.016); assert.ok(a.stirred < 0.01) })
 test('buffers shared by several meshes are counted once', () => { const m = mesh('a'), one = bytesOf(group(m)); assert.equal(bytesOf(group(m.clone(), m.clone())), one); assert.equal(bytesOf(null), 0) })
 test('one program after the other, and none twice', async () => {
@@ -82,4 +86,10 @@ test('the engine stops the visitor at the same outline: no post reaches over it,
     for (const d of l) for (let k = 0; k < 24; k++) { const a = (k / 24) * 2 * Math.PI; assert.ok(fromSpot(poly, d.x + Math.cos(a) * d.r * 0.999, d.z + Math.sin(a) * d.r * 0.999) < 1e-6) }
     const xs = poly.map((p) => p[0]), zs = poly.map((p) => p[1]); for (let x = Math.min(...xs); x <= Math.max(...xs); x += 0.05) for (let z = Math.min(...zs); z <= Math.max(...zs); z += 0.05) if (inside(poly, x, z)) assert.ok(l.some((d) => Math.hypot(d.x - x, d.z - z) < d.r + BODY), `a visitor stands at ${x}, ${z}`)
   }
+})
+test('pour: the metal runs only while the ladle is over, and the cup cools slowly after it', () => {
+  for (let i = 0; i <= 480; i++) { const t = i / 480, run = EASE.stream(t); assert.ok(run >= 0 && run <= 1); if (run > 0) assert.ok(EASE.pour(t) > 0.85, `at ${t} metal falls from a ladle that hangs level`) }
+  assert.equal(EASE.stream(0.4), 1); assert.equal(EASE.stream(0), 0); assert.equal(EASE.pour(0), 0); assert.equal(EASE.pour(1), 0)
+  const p = { part: 'stream', kind: 'stretch' as const, at: [0, 0, 0], axis: [0, 1, 0], period: 48, low: 0.001, ease: 'stream', coals: { part: 'cup', low: 0.2, high: 1.6 } }
+  assert.ok(glowOf(p, 0.4 * 48) > 1.59); assert.ok(glowOf(p, 0.7 * 48) < 1); assert.ok(glowOf(p, 0.99 * 48) < 0.25)
 })

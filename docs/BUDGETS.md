@@ -32,7 +32,7 @@ more than 27,000. For rooms made of several halves it has wider limits, written 
 | Walk to a furniture outline | 0.45&nbsp;m |
 | Meant openings in the shell of a bell | 5 % |
 
-By the rule of the museum a room has at most 36 live lamps; all others are only in the baked light.
+The number of lamps is not limited: the museum melts all of them into one grid while loading. Every lamp of the scene therefore stands in `beams`, in `lamps` or in the panorama; the kit writes the list.
 
 ## Light and reflections
 
@@ -68,14 +68,14 @@ walk is in [`COST.md`](../outbox/9/design/COST.md).
 
 Their light is finished; they are now being tuned in the walking museum, so these figures may still change.
 
-| | Gold Bell | Brass Bell |
-|---|---:|---:|
-| Bake | `gold-9a7034b` | `brass-d26c9f4` |
-| Triangles, inside | 119,798 | 119,465 |
-| Triangles, middle distance | 102,152 | 102,710 |
-| Triangles, from its neighbours | 22,038 | 23,972 |
-| Live lamps | 32 | 31 |
-| Surface without light of its own | 0.00 % | 0.00 % |
-| Archive | 38.1 MB | 28.0 MB |
+| | Gold Bell | Copper Bell | Brass Bell |
+|---|---:|---:|---:|
+| Bake | `gold-9a7034b` | `copper-a1adaa4` | `brass-682f770` |
+| Triangles, inside | 119,798 | 117,693 | 119,567 |
+| Triangles, middle distance | 102,152 | 67,064 | 107,755 |
+| Triangles, from its neighbours | 22,038 | 21,565 | 23,972 |
+| Lamps that polished metal mirrors | 88 | 156 | 88 |
+| Surface without light of its own | 0.00 % | 0.00 % | 0.00 % |
+| Archive | 38.1 MB | 82.6 MB | 26.6 MB |
 
-The archive holds the light in full precision. What a visitor loads is packed smaller.
+The archive holds the light in full precision; that of the Copper Bell also seven panoramas for the reflections. What a visitor loads is packed smaller.
