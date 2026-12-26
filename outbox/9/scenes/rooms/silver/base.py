@@ -19,22 +19,26 @@ def pos(x, z, y=0.0):
 
 
 # four discs of raised silver: place, radius, depth of the hollow, height of the middle, how far the face looks up, bearing of the back.
+# a disc that nobody has polished stands behind the fountain for each door (BLIND): the new moon, dark behind the bright thing.
 # NEW hangs near the door at the side, HALF stands behind it, OLD deep in the room, FULL over the fountain
 NEW, HALF, OLD, FULL = "new", "half", "old", "full"
 MOON = {
     NEW: dict(at=(4.35, -3.7), R=1.75, D=.30, y=2.06, up=5, back=122),
     HALF: dict(at=(4.6, 3.9), R=1.62, D=.27, y=1.95, up=5, back=121),
     OLD: dict(at=(-4.4, 5.3), R=1.55, D=.25, y=1.88, up=5, back=87),
-    FULL: dict(at=(.30, 2.5), R=1.60, D=.24, y=4.70, up=-20, back=99),
+    FULL: dict(at=(.0, .55), R=1.60, D=.24, y=4.02, up=-10, back=99),
 }
 # works by stand: how far to the right of the disc's middle, how far behind its rim (below nought: before it), height of the foot
+BLIND = [((0, 6.3), 69.1), ((6.3, .35), 155.9)]
+BLIND_R, BLIND_Y = 1.34, 1.50
+TOP = 1.28                                                # where the fountain stands
 GROUPS = {
-    NEW: {4: (-1.02, -.06, 1.52), 3: (-.02, -.05, 1.74), 9: (.46, -.08, 1.38), 10: (-.52, -.05, 2.10)},
-    HALF: {7: (-1.26, -.16, 1.26), 8: (-.61, -.16, 1.26), 11: (-.93, -.05, 1.86)},
+    NEW: {4: (-1.14, -.06, 1.62), 3: (.66, -.05, 1.60), 9: (.32, -.10, 1.06), 10: (-.14, -.24, 1.40)},
+    HALF: {7: (-.78, -.40, 1.02), 8: (-.12, -.20, 1.42), 11: (-.93, -.05, 1.86)},
     OLD: {2: (.02, -.04, 1.62), 6: (.86, -.06, 1.56), 5: (.62, -.12, 1.08)},
 }
 # enlargements: how many times, and where
-BIG = {4: (2.2, (-.56, -.10, 1.16)), 9: (2.2, (.02, -.16, 1.00)), 7: (20, (-.93, -.10, 1.10)), 8: (15, (-.28, -.12, 1.10)), 5: (2.0, (.08, -.18, 1.00))}
+BIG = {4: (2.2, (-.74, -.14, 1.06)), 5: (2.0, (.08, -.18, 1.00))}
 
 
 def frame(m):
@@ -45,6 +49,9 @@ def frame(m):
     return (lambda u, w, y: c + w * out + u * side + y * UP), out, side
 
 
-# not shown: no public museum is named for the two coins and the Raft Cup is left out; their places stay free for others
-OUT = 7, 8, 9
+# the tureen, the beaker and the goblet of the tailors by their museum's own sizes, until the list of works holds them: width, height, depth
+NEXT = {7: (.379, .371, .451), 8: (.102, .102, .102), 10: (.20, .55, .20)}
+# a work without its file gets its holder but is not drawn; a place without a work gets no holder
+READY = 1, 2, 6
+NONE = 9, 11
 SPOTS = {n: frame(m)[0](*p) for m, g in GROUPS.items() for n, p in g.items()}

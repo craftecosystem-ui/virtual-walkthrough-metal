@@ -12,7 +12,7 @@ import drawing
 import web
 import moons
 import skins
-from base import C, DOOR, F, H, MOON, O, frame, pos, q
+from base import C, DOOR, F, H, READY, TOP, MOON, O, frame, pos, q
 from form import WORKS
 from paint import V, Area, flat, mix, save, slope, smooth
 from parts import TAU, arm, bead, below, cup, curve, faces, high, loft, rail, scallop, soft, stand, top, torus, tube, turned, unit, works
@@ -383,36 +383,25 @@ def floors():
         T[:] = P[:, [0, 2]] - [C[0], C[2]]
     loft(q, "dais", "block", soft([(1.10, 0), (1.10, .124), (1.086, .14)], .007), C, LEAF, H.az, 96)
     top(q, "dais", "block", 1.086, .14, C, LEAF, H.az, 96)
-    stand(q, C[0], C[2], .34, 1.01, 0, LEAF, (), H.az, "rim", "band", "felt", 72, y0=.14)      # polished: with the moon above it is one bright line in the dark
+    stand(q, C[0], C[2], .34, TOP - .14, 0, LEAF, (), H.az, "rim", "band", "felt", 72, y0=.14)      # polished: with the moon above it is one bright line in the dark
     glade()
     H.channel(10.55, "milk", w=.05, y=.006)
 
 
 def glade():
-    """The path of the moon on dark water: pale lenses let into the floor from each door to the fountain, close together there and scattered here."""
-    rng = np.random.default_rng(69)
-    a = np.linspace(0, TAU, 13)[:-1]
-    kept = []
+    """The way of the moon to each door: one line of silver let into the floor, whole at the door, broken more and more towards the fountain."""
     for door in (DOOR, 335.9):
         d = np.array([math.sin(math.radians(door)), 0, -math.cos(math.radians(door))])
         s = np.array([-d[2], 0, d[0]])
-        for _ in range(210):
-            z = 1.62 + 8.2 * rng.random() ** 1.9
-            x = rng.standard_t(4) * (.24 + .035 * z)
-            L = .045 + .095 * rng.random() ** 2
-            p = np.array([C[0], 0, C[2]]) + z * d + x * s
-            if abs(x) > 1.6 or any(abs((p - k) @ d) < .075 and abs((p - k) @ s) < L + m + .04 for k, m in kept) or np.hypot(*(p - C)[[0, 2]]) < 1.45:
-                continue
-            kept.append((p, L))
-            w = .010 + .011 * rng.random()
-            ring = p + (L * np.cos(a) * np.abs(np.cos(a)) ** .3)[:, None] * s + (w * np.sin(a))[:, None] * d + [0, .004, 0]
-            P = np.concatenate([[p + [0, .004, 0]], ring])
-            i = np.arange(12)
-            I = np.stack([0 * i, 1 + i, 1 + (i + 1) % 12], 1)
-            if np.cross(P[I[0, 1]] - P[0], P[I[0, 2]] - P[0])[1] < 0:
-                I = I[:, ::-1]
-            q.add("glade", "glade", P, np.tile([0, 1.0, 0], (13, 1)), P[:, [0, 2]] - [C[0], C[2]], I)
-    print("lenses in the floor", len(kept))
+        z, k = 9.9, 0
+        while z > 1.45:
+            near = min(1, (z - 1.2) / 8.7)
+            long = min(.05 + 1.5 * near ** 1.6, z - 1.3)
+            a, b, w = z, z - long, .016
+            P = np.array([[C[0], .004, C[2]] + a * d - w * s, [C[0], .004, C[2]] + a * d + w * s, [C[0], .004, C[2]] + b * d - w * s, [C[0], .004, C[2]] + b * d + w * s]).reshape(2, 2, 3)
+            q.add("glade", "glade", P, np.broadcast_to([0, 1.0, 0], P.shape), np.array([[(0, a), (2 * w, a)], [(0, b), (2 * w, b)]]), faces(2, 2))
+            z, k = z - long - (.035 + .16 * (1 - near) ** 1.3), k + 1
+        print("pieces of the line", k)
 
 
 def lamps():
@@ -429,15 +418,15 @@ def lamps():
     # the path of the moon on still water, from the door to the fountain
     for door in (DOOR, 335.9):
         d = np.array([math.sin(math.radians(door)), 0, -math.cos(math.radians(door))])
-        for z, power in ((2.7, 620), (5.0, 260), (7.6, 100)):
+        for z, power in ((2.7, 90), (5.0, 60), (7.6, 30)):
             p = np.array([C[0], 0, C[2]]) + z * d
             H.light("path", "SPOT", p + [0, 5.2, 0], power, (.72, .85, 1.0), size=.4, to=p, wide=34, blend=1.0)
     H.light("crown", "SPOT", (C[0], 14.3, C[2]), 420, (.60, .76, 1.0), size=.4, to=(C[0], 0, C[2]), wide=120, blend=1.0)
 
 
 NEAR = [("wall", .018), ("cap", .010), ("reveal", .006), ("slitrim", .005), ("seam", .005), ("boss", .004), ("moons", .0016), ("foot", .002), ("lace", .0012), ("lacewire", .0008), ("holder", .0006), ("felt", .0002), ("wires", .002), ("floor", .002), ("dais", .003), ("glade", .0002), ("channel", .004), ("cups", .003), ("rail", .0045), ("valance", .0002), ("stands", .002), ("arms", .0009), ("lip", .003), ("outer", .02), ("edge", .01)]
-FAR = [("wall", .07), ("cap", .06), ("reveal", .04), ("slitrim", .03), ("seam", .03), ("outer", .03), ("moons", .012), ("foot", .012), ("rail", .008), ("stands", .010), ("dais", .01), ("lip", .01), ("edge", .03)]
-DENSE = [("floor", 40), ("stands", 40), ("dais", 40), ("glade", 30), ("rail-panel", 18), ("rail", 20), ("valance", 18), ("lip", 20), ("wall", 21), ("cap", 14), ("reveal", 18), ("slitrim", 12), ("seam", 12), ("moons", 60), ("foot", 34), ("lace", 60), ("lacewire", 4), ("holder", 60), ("felt", 300), ("wires", 4), ("cups", 26), ("arms", 24), ("outer", 7), ("edge", 10), ("channel", 16)]
+FAR = [("wall", .07), ("cap", .06), ("reveal", .04), ("slitrim", .03), ("seam", .03), ("outer", .03), ("moons", .02), ("foot", .018), ("rail", .008), ("stands", .010), ("dais", .01), ("lip", .01), ("edge", .03)]
+DENSE = [("floor", 40), ("stands", 40), ("dais", 40), ("glade", 60), ("rail-panel", 18), ("rail", 20), ("valance", 18), ("lip", 20), ("wall", 21), ("cap", 14), ("reveal", 18), ("slitrim", 12), ("seam", 12), ("moons", 60), ("foot", 34), ("lace", 60), ("lacewire", 4), ("holder", 60), ("felt", 300), ("wires", 4), ("cups", 26), ("arms", 24), ("outer", 7), ("edge", 10), ("channel", 16)]
 
 
 def shapes():
@@ -449,7 +438,7 @@ def shapes():
     floors()
     lamps()
     placed, larges, blocked = moons.all_of()
-    placed[1] = dict(y=1.15, turn=math.degrees(H.az))
+    placed[1] = dict(y=TOP, turn=math.degrees(H.az))
     k = TALL / .98
     posts = soft([(.070, 0), (.070, .03), (.050, .05), (.032, .10), (.028, .48 * k), (.032, .84 * k), (.050, .90 * k), (.054, .96 * k), (.054, .98 * k + .04), (.030, .98 * k + .06)], .008)
     end = curve([(r, y + .98 * (k - 1)) for r, y in ((.030, 1.04), (.050, 1.07), (.058, 1.11), (.042, 1.155), (.013, 1.19), (.009, 1.215), (0, 1.23))], 4)
@@ -459,20 +448,21 @@ def shapes():
     F.stands = [{**s, **({"x": float(moons_at[n][0]), "z": float(moons_at[n][2])} if n in moons_at else {})} for s in F.stands if (n := int(s["id"].split("-")[-1]))]
     shown = works(F, tops)
     for v in shown:
-        v.update(placed[v["spot"]])
+        v.update(placed.get(v["spot"], {}))
     shown += [{**next(v for v in shown if v["spot"] == b["spot"]), **b} for b in larges]
+    shown = [v for v in shown if v["spot"] in READY]
     y = np.unique(np.r_[np.linspace(SLIT["lo"], SLIT["hi"], 60), heights()])
     y = y[(y >= SLIT["lo"]) & (y <= SLIT["hi"])]
     (HERE_OUT / "slits.json").write_text(json.dumps([{"az": k, "from": SLIT["lo"], "to": SLIT["hi"], "half": np.stack([y, half(y)], 1).round(3).tolist()} for k in (0, 90, 180, 270)]))
     r4 = lambda p: [round(float(v), 4) for v in p]
     before = lambda m, u, w: frame(m)[0](u, w, 1.7)
     places = (
-        (pos(-1.3, -1.6, 1.7), "before the fountain", ("water", "rim", "arm", "block", "glade")),
+        (pos(-1.5, -1.9, 1.7), "before the fountain", ("water", "rim", "arm", "block", "glade")),
         (before("new", -.2, -1.5), "before the disc next to the door", ("new", "lace")),
         (before("half", -.2, -1.5), "before the half disc", ("half",)),
         (before("old", .2, -1.5), "before the disc deep in the room", ("old",)),
-        (pos(-.4, .8, 3.6), "before the full moon", ("full",)),
-        (pos(0, 0, 9.0), "up in the bell", ("frontA", "frontB", "backA", "backB", "sheet", "ring", "back")),
+        (pos(-1.5, -1.6, 3.3), "before the full moon", ("full",)),
+        (pos(2.2, -2.2, 9.0), "up in the bell", ("frontA", "frontB", "backA", "backB", "sheet", "ring", "back")),
     )
     H.finish(shown, dict(tops=tops, blocked=blocked, captures=[{"file": f"cap-{i + 1}.npy", "at": r4(a), "what": b, "for": list(c)} for i, (a, b, c) in enumerate(places)]))
     middle = [(k, max(.006, v * 2)) for k, v in NEAR]
