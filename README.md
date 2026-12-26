@@ -219,7 +219,7 @@ Step by step, with the files a room hands over: [docs/HOW-A-ROOM-IS-MADE.md](doc
 
 <!-- works:readme -->
 
-The list of the first part has **206 works** from 47 named holders: 150 under CC0 1.0 and 56 under CC BY 4.0.
+The list of the first part has **207 works** from 48 named holders: 150 under CC0 1.0 and 57 under CC BY 4.0.
 Most come from the Cleveland Museum of Art (56), the Minneapolis Institute of Art (30) and the The Hunt Museum, Limerick (15).
 
 <!-- /works:readme -->
