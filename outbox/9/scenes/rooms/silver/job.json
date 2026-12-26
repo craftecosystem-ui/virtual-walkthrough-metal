@@ -85,5 +85,87 @@
  "sunPower": 0.758,
  "flame": 144,
  "round": 8,
- "judge": true
+ "bake": {
+  "samples": 64,
+  "size": 2048
+ },
+ "captures": [
+  {
+   "file": "cap-1.npy",
+   "at": [
+    32.9821,
+    1.7,
+    13.895
+   ],
+   "samples": 24,
+   "wide": 2048,
+   "strips": true
+  },
+  {
+   "file": "cap-2.npy",
+   "at": [
+    32.2214,
+    1.7,
+    19.0377
+   ],
+   "samples": 24,
+   "wide": 2048,
+   "strips": true
+  },
+  {
+   "file": "cap-3.npy",
+   "at": [
+    39.3938,
+    1.7,
+    16.5806
+   ],
+   "samples": 24,
+   "wide": 2048,
+   "strips": true
+  },
+  {
+   "file": "cap-4.npy",
+   "at": [
+    37.1864,
+    1.7,
+    8.8955
+   ],
+   "samples": 24,
+   "wide": 2048,
+   "strips": true
+  },
+  {
+   "file": "cap-5.npy",
+   "at": [
+    33.2624,
+    3.3,
+    13.788
+   ],
+   "samples": 24,
+   "wide": 2048,
+   "strips": true
+  },
+  {
+   "file": "cap-6.npy",
+   "at": [
+    34.0218,
+    9.0,
+    17.4586
+   ],
+   "samples": 24,
+   "wide": 2048,
+   "strips": false
+  },
+  {
+   "file": "cap-7.npy",
+   "at": [
+    32.9821,
+    1.7,
+    13.895
+   ],
+   "samples": 24,
+   "wide": 2048,
+   "strips": false
+  }
+ ]
 }
