@@ -904,13 +904,13 @@ def ware(name, colour, seed):
     line_ = gaussian_filter1d(rng.standard_normal(m), .8, mode="wrap")
     line_ = line_ / line_.std()
     f_ = np.interp(r, np.linspace(0, .75, m), line_).astype(np.float32)
-    H = (.000035 * f_).astype(np.float32)
+    H = (.000012 * f_).astype(np.float32)
     for q in (.045, .125, .131):  # rings cut on the lathe
         H = H - .0007 * np.exp(-((r - q) / .0022) ** 2).astype(np.float32)
     mid = C.read("stain", .5, (0, 1), (.2, .7))
-    c = V(*colour) * (.93 + .035 * f_ + .16 * (mid[..., 0] - .5))[..., None] * (1 - .22 * smooth(.14, .26, r))[..., None]
+    c = V(*colour) * (.93 + .012 * f_ + .16 * (mid[..., 0] - .5))[..., None] * (1 - .22 * smooth(.14, .26, r))[..., None]
     n = np.ones(X.shape, np.float32)
-    keep(name, (np.clip(c, 0, .95).astype(np.float32), np.clip(.27 + .025 * f_ + .10 * (mid[..., 1] - .5), .12, .6).astype(np.float32), n * .90, C.grad(H), n), (w, w))
+    keep(name, (np.clip(c, 0, .95).astype(np.float32), np.clip(.27 + .012 * f_ + .10 * (mid[..., 1] - .5), .12, .6).astype(np.float32), n * .90, C.grad(H), n), (w, w))
 
 
 @skin("market")
@@ -1468,7 +1468,7 @@ def field_line(name):
     C = cloth(.6, 1.2, .0060, 93)
     n = np.ones((C.H, C.W), np.float32)
     mid = C.read("stain", 1.2, (0,), (.3, .7))[..., 0]
-    keep(name, (np.broadcast_to(V(.6, .68, .75), n.shape + (3,)).astype(np.float32), n * .6, None, np.zeros(n.shape + (2,), np.float32), n), (.6, 1.2), glow=((.85 + .15 * mid).astype(np.float32), (.070, .042, .022)))
+    keep(name, (np.broadcast_to(V(.05, .05, .06), n.shape + (3,)).astype(np.float32), n * .6, None, np.zeros(n.shape + (2,), np.float32), n), (.6, 1.2), glow=((.85 + .15 * mid).astype(np.float32), (.070, .042, .022)))
 
 
 @skin("market")
@@ -1494,7 +1494,7 @@ def field_floor(name):
     """Black stone, honed, never polished, with fine grey veins."""
     C = cloth(2.4, 2.4, .0016, 97)
     big, mid, fine, tiny = C.read("stain", 2.4, (0, 1, 2), (.1, .1)), C.read("stain", .8, (0, 1, 2), (.2, .5)), C.read("stain", .24, (0, 1), (.7, .2)), C.read("stain", .08, (0, 1), (.5, .3))
-    c = mix(big[..., 0] * .5 + fine[..., 1] * .5, V(.085, .058, .038), V(.175, .125, .084))
+    c = mix(big[..., 0] * .5 + fine[..., 1] * .5, V(.062, .043, .029), V(.128, .092, .062))
     vein = ramp(np.abs(big[..., 1] + (mid[..., 0] - .5) * .35 - .52), .012, 0) * ramp(mid[..., 2], .35, .8)
     c = mix(vein * .25, c, V(.24, .18, .12))
     c = mix(ramp(tiny[..., 0], .80, .95) * .35, c, V(.11, .095, .088))

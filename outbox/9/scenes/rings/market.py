@@ -405,7 +405,7 @@ class Market(Ring):
         # the vessels, in rows like tiles
         shapes = {
             "bowl": [(1, -.14), (.90, .42), (.50, .78), (0, .84)],
-            "tray": [(1, -.12), (1, .20), (.88, .07), (0, .07)],
+            "tray": [(1, -.12), (1, .32), (.88, .20), (0, .20)],
             "pot": [(.97, -.12), (.92, .50), (.56, .84), (.57, .96), (.76, 1.06)],
             "mouth": [(.76, 1.06), (.50, .92), (.40, .60), (0, .50)],
             "tin": [(.92, -.12), (.92, .66), (.80, .76), (0, .70)],
@@ -441,7 +441,7 @@ class Market(Ring):
                     g = np.array([f_[1], 0, -f_[0]]) * rng.uniform(-.55, .55)
                     e = unit(np.array([0, 1.0, 0]) + g + np.array([f_[0], 0, f_[1]]) * rng.uniform(.15, .55))
                 for q in {"pot": ("pot", "mouth"), "side": ("side", "side in"), "nest": ("nest", "nest in", "nest 2")}.get(kind, (kind,)):
-                    prof = np.array(shapes[q] if full else [(1, -.14), (.74, .60), (0, .84)] if kind == "bowl" else [(1, .16), (.86, .05), (0, .05)]) * R
+                    prof = np.array(shapes[q] if full else [(1, -.14), (.74, .60), (0, .84)] if kind == "bowl" else [(1, .30), (.86, .19), (0, .19)]) * R
                     for v in swing.spun(prof, p, e, (24 if .5 < y < 2.2 else 16) if full else 16):
                         self.add(metal_, (v[0], v[1], self.beaten(v[0], p, e, prof, rng.uniform(0, TAU)), *v[3:]), "wares, rim to rim", .45)
             y += row

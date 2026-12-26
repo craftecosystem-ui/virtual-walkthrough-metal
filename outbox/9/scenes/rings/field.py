@@ -22,7 +22,7 @@ def vault(r):
 
 
 HERE_ = {k: v["work"] for k, v in json.loads((HERE / "field-works.json").read_text(encoding="utf-8")).items() if v.get("here")}
-BRIGHT = {"field-herald-north": 1.6, "field-west-4": 1.0, "field-west-2": 3.4, "field-west-6": 1.4, "field-east-6": 1.2, "field-east-7": 2.0, "field-east-2": .55}  # dark steel wants more light than wood or bronze
+BRIGHT = {"field-herald-north": 1.6, "field-west-2": .3, "field-west-4": 2.0, "field-west-6": 1.4, "field-east-6": .7, "field-east-7": 2.0, "field-east-2": .16}  # dark steel wants more light than wood or bronze
 POST = {"c4bd0761": (.25, .055, 0), "58b2ee67": (.115, .045, 0), "3056e857": (.33, .020, .11)}  # holders from inside: height, round head, half a bar for the shoulders
 POSE = {"80f66f2d": [[0, 0, 1], [1, 0, 0], [0, 1, 0]], "e18defa7": [[0, 0, -1], [-1, 0, 0], [0, 1, 0]]}  # the sword stands with its point down, at rest; the axe as the walking stick it was
 LOW = {"80f66f2d": .78, "e18defa7": .78}  # tall works stand on lower sheaves
@@ -39,7 +39,7 @@ def lifted(r):
 class Field(Ring):
     end = R0
     COARSE = .25
-    SMALL = (*Ring.SMALL, "stalks", "ears of the sheaves", "scale rims", "tufts", "worn borders", "inner frames")
+    SMALL = (*Ring.SMALL, "stalks", "ears of the sheaves", "scale rims", "tufts", "ground of the grain", "kerb of the grain", "worn borders", "inner frames")
     stop = 1.0  # drawn at exposure 0
 
     # broad light of the evening against dark iron and polished plates; the works' own lamps stay as they are
@@ -57,7 +57,7 @@ class Field(Ring):
         M = np.where(M[..., 1:2] > 0, -M, M)
         self.add("roof", grid(P, M, T), "ceiling")
         # a line of day along the crest, let into the roof between two edges of tin
-        for skin, q in (("line", [(18.56, 8.06), (18.34, 8.06)]), ("edge", [(18.72, 8.12), (18.70, 7.98), (18.60, 7.96), (18.56, 8.07)]), ("edge", [(18.34, 8.07), (18.30, 7.96), (18.20, 7.98), (18.18, 8.12)])):
+        for skin, q in (("line", [(18.56, 8.06), (18.34, 8.06)]), ("iron", [(18.72, 8.12), (18.70, 7.98), (18.60, 7.96), (18.56, 8.07)]), ("iron", [(18.34, 8.07), (18.30, 7.96), (18.20, 7.98), (18.18, 8.12)])):
             P, M, T = ring(np.array(q), len(a) - 1, a[0], a[-1], 18.4)
             for i in range(len(q) - 1):
                 rr = np.hypot(P[i:i + 2, :, 0], P[i:i + 2, :, 2])
@@ -137,7 +137,7 @@ class Field(Ring):
                 # it catches the light as a plate beaten rounder than these few corners can say
                 n = smooth_grid(line.put(X_, Y, D + .040 * swell), T, c)[1]
                 self.add("temper", (M[0], n, *M[2:]), "scales", .5)
-                if y0 > 3.3:
+                if y0 > 5.2:
                     continue
                 E = np.stack([line.put(X_[0], Y[0], D[0] - .030), P[0]])
                 self.add("edge", smooth_grid(E, np.stack([np.stack([X_[0], 0 * e], -1), np.stack([X_[0], 0 * e + .030], -1)]), P[0].mean(0) - [0, 30, 0]), "scale rims", .3)
@@ -167,13 +167,20 @@ class Field(Ring):
         to_ = np.concatenate([L[:, 1] - L[:, 0] for L, _ in lines])
         long_ = np.maximum((to_ ** 2).sum(-1), 1e-9)
 
+        lone = []
+
         def open_(r, g):
             """How far a point lies from everything that is kept mown."""
             r, g = np.broadcast_arrays(np.asarray(r, float), np.asarray(g, float))
             P = np.stack([r * np.sin(s * np.radians(g)), -r * np.cos(s * np.radians(g))], -1)
             v = P[..., None, :] - from_
             v = v - np.clip((v * to_).sum(-1) / long_, 0, 1)[..., None] * to_
-            return np.minimum(9.0, (np.hypot(v[..., 0], v[..., 1]) - wide_).min(-1))
+            d = np.minimum(9.0, (np.hypot(v[..., 0], v[..., 1]) - wide_).min(-1))
+            if lone:  # a patch too small to be a field stays mown
+                i = np.clip(np.rint((r - 11.3) / .1).astype(int), 0, lone[0].shape[0] - 1)
+                j = np.clip(np.rint((g - A0) / .3).astype(int), 0, lone[0].shape[1] - 1)
+                d = np.where(lone[0][i, j], np.minimum(d, -.10), d)
+            return d
 
         def free(r, g):
             """How far a point lies within the grain: from what is mown and from the walls."""
@@ -189,14 +196,22 @@ class Field(Ring):
                 k = min(k, float(np.interp(d, [.9, 2.1], [.40, 1.0])))
             return k
         # where grain stands nobody walks: told to the engine and to the check as planting
-        r_ = np.arange(11.4, 25.6, .05)
-        for g in np.arange(A0, A1, 2.0):
-            w = np.clip(np.linspace(g, g + 2, 9), A0 + .1, A1 - .1)
-            on = free(r_[:, None], w[None]).min(1) > .02
-            for i, j in runs_of(on):
-                if j - i >= 7:
-                    p = [polar(r_[q], s * rad(w)) for q, w in ((i, g), (j - 1, g), (j - 1, g + 2), (i, g + 2))]
-                    self.more.setdefault("planted", []).append({"what": "grain of iron", "floor": self.Y, "high": 1.3, "poly": [[round(float(v), 3) for v in w] for w in p]})
+        from scipy.ndimage import binary_dilation, label
+        rg, gg = np.meshgrid(np.arange(11.3, 25.7, .1), np.arange(A0, A1 + .15, .3), indexing="ij")
+        whole = (open_(rg, gg) > -.05) & (rg < outer(tooth_(gg))) & (rg > inner_(tooth_(gg)))
+        parts, n = label(whole)
+        size = np.bincount(parts.ravel(), (rg * .1 * rad(.3)).ravel(), n + 1)
+        lone.append(binary_dilation((size < 2.0)[parts] & whole, iterations=2) & ~((size >= 2.0)[parts] & whole))
+        # outlines of a degree each, their ends slanted as the edge of the grain runs
+        r_ = np.arange(11.4, 25.6, .02)
+        G_ = np.clip(np.arange(A0, A1 + .01, 1.0), A0 + .1, A1 - .1)
+        spans = [[(r_[i], r_[j - 1]) for i, j in runs_of(free(r_, g) > .03) if j - i > 12] for g in G_]
+        for g0, g1, p, q in zip(G_[:-1], G_[1:], spans[:-1], spans[1:]):
+            for a0, b0 in p:
+                for a1, b1 in q:
+                    if min(b0, b1) - max(a0, a1) > .15:
+                        poly = [polar(r, s * rad(g)) for r, g in ((a0, g0), (b0, g0), (b1, g1), (a1, g1))]
+                        self.more.setdefault("planted", []).append({"what": "grain of iron", "floor": self.Y, "high": 1.3, "poly": [[round(float(v), 3) for v in w] for w in poly]})
         self.soil(s, open_, inner_, outer, tooth_)
         far, near = [], []
         r = 11.7
@@ -230,7 +245,7 @@ class Field(Ring):
                     P = np.stack([b + e * w * .31 + up * y + (e * lean[0] + n * lean[1]) * y for y in (0, h) for w in (-1, 1)]).reshape(2, 2, 3)
                     T = np.array([[[0, max(0, 1.2 - h)], [.62, max(0, 1.2 - h)]], [[0, 1.2], [.62, 1.2]]])
                     M = smooth_grid(P, T, b + n * 30 * side)
-                    self.add("grain" if j == 0 and i % 4 == 0 else "grain", (M[0], np.broadcast_to(unit(n * side + up * .6), M[1].shape).copy(), *M[2:]), "grain" if j == 0 and i % 4 == 0 else "tufts of grain", .08)
+                    self.add("grain" if j == 0 and i % 6 == 0 else "grain", (M[0], np.broadcast_to(unit(n * side + up * .6), M[1].shape).copy(), *M[2:]), "grain" if j == 0 and i % 6 == 0 else "tufts of grain", .08)
         for x, z, h in near:
             w = blow(x, z)
             self.stalk(np.array([x, 0, z]), h, math.atan2(w[1], w[0]) + rng.normal(0, .35), rng.uniform(.10, .22), rng.uniform(.4, 1.1))
@@ -295,7 +310,7 @@ class Field(Ring):
         v = T.reshape(-1, 2)
         p = np.stack([v[:, 0], np.full(len(v), H), v[:, 1]], -1)
         uv = np.stack([v[:, 0], -v[:, 1]], -1)
-        self.add("earth", (p, np.broadcast_to([0, 1.0, 0], p.shape).copy(), uv, np.arange(len(v)).reshape(-1, 3)), "ground of the grain", chart="plan", L=uv)
+        self.add("earth", (p, np.broadcast_to([0, 1.0, 0], p.shape).copy(), uv, np.arange(len(v)).reshape(-1, 3)), "ground of the grain", .3, chart=f"earth-{s}", L=uv)
         for c, inside in kerb:
             if np.hypot(*(c[1] - c[0])) < .004:
                 continue

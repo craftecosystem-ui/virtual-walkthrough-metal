@@ -15884,67 +15884,13 @@
    "made": null
   },
   {
-   "id": "42c25921",
-   "model": null,
-   "title": "Bit for a horse",
-   "titleAsGiven": null,
-   "room": "field",
-   "spot": 25,
-   "where": "field-west-2",
-   "height": 0.0172,
-   "width": 0.1477,
-   "depth": 0.1234,
-   "sizeAsStated": "length 25.4, diameter of the ring 5.3 cm",
-   "sizeFrom": "scaled: outer diameter of the rings 5.3 cm",
-   "sacred": false,
-   "weapon": false,
-   "rest": "lies flat",
-   "below": 0,
-   "licence": "CC0 1.0",
-   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "the model's own record",
-   "author": "Virtual Museums of Małopolska",
-   "holder": "Museum of Tarnów Land",
-   "number": "MT-E/3587",
-   "link": "https://sketchfab.com/3d-models/42c25921412149fbaba056315ac36100",
-   "record": "https://muzea.malopolska.pl/en/objects-list/1438",
-   "date": "Second half of the 20th century",
-   "place": "Romania",
-   "material": "Brass",
-   "unknown": null,
-   "note": null,
-   "faults": null,
-   "mark": null,
-   "source": null,
-   "onDisk": null,
-   "sourceTriangles": null,
-   "files": {
-    "far": {
-     "file": "web/pieces/42c25921.far.glb",
-     "triangles": 4500,
-     "bytes": 156236
-    },
-    "near": {
-     "file": "web/pieces/42c25921.glb",
-     "triangles": 110000,
-     "bytes": 2301792
-    },
-    "full": {
-     "file": "web/pieces/42c25921.full.glb",
-     "triangles": 144948,
-     "bytes": 6895200
-    }
-   },
-   "made": null
-  },
-  {
    "id": "c4bd0761",
    "model": null,
    "title": "Closed helmet",
    "titleAsGiven": null,
    "room": "field",
-   "spot": 27,
-   "where": "field-west-4",
+   "spot": 25,
+   "where": "field-west-2",
    "height": 0.3893,
    "width": 0.2377,
    "depth": 0.3273,
@@ -15987,6 +15933,60 @@
      "file": "web/pieces/c4bd0761.full.glb",
      "triangles": 90000,
      "bytes": 5585508
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "42c25921",
+   "model": null,
+   "title": "Bit for a horse",
+   "titleAsGiven": null,
+   "room": "field",
+   "spot": 27,
+   "where": "field-west-4",
+   "height": 0.0172,
+   "width": 0.1477,
+   "depth": 0.1234,
+   "sizeAsStated": "length 25.4, diameter of the ring 5.3 cm",
+   "sizeFrom": "scaled: outer diameter of the rings 5.3 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies flat",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Museum of Tarnów Land",
+   "number": "MT-E/3587",
+   "link": "https://sketchfab.com/3d-models/42c25921412149fbaba056315ac36100",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1438",
+   "date": "Second half of the 20th century",
+   "place": "Romania",
+   "material": "Brass",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/42c25921.far.glb",
+     "triangles": 4500,
+     "bytes": 156236
+    },
+    "near": {
+     "file": "web/pieces/42c25921.glb",
+     "triangles": 110000,
+     "bytes": 2301792
+    },
+    "full": {
+     "file": "web/pieces/42c25921.full.glb",
+     "triangles": 144948,
+     "bytes": 6895200
     }
    },
    "made": null
