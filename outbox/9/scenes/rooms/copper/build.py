@@ -138,8 +138,23 @@ def steps():
     H.light("crown", "SPOT", (C[0], 10.7, C[2]), 45, (.86, .91, 1.0), size=.30, to=(C[0], F.lip + F.high, C[2]), wide=125, blend=1.0)
 
 
+def wash():
+    """Broad soft light on dome and floor, so that blows, rivets and stone can be read at once; no mirror and no panorama shows these sheets."""
+    for i in range(6):
+        a = TAU * (i + .5) / 6
+        H.light("wash", "AREA", H.at(a, 2.6, 6.4), 32, (1, .90, .78), size=(2.0, 2.6), to=H.at(a, 9.0, 9.0), spread=170, dark=True)
+        H.light("wash", "AREA", H.at(a, 5.0, 9.6), 46, (1, .90, .78), size=(2.4, 2.4), to=H.at(a, 6.2, 0), spread=150, dark=True)
+
+
+def rake():
+    """A ring of light just inside the hem, shining up along the wall: it grazes the blows and the bosses of the bands, so each has a bright and a dark side."""
+    for i in range(12):
+        a = TAU * (i + .5) / 12
+        H.light("rake", "AREA", H.at(a, 9.75, 2.5), 90, (1, .88, .74), size=(4.9, .12), to=H.at(a, 8.5, 9.0), spread=150, dark=True)
+
+
 def bands():
-    """Large, dim and as cool as the evening sky: only for the sheet to mirror, in the light picture and the panorama."""
+    """Large, dim and as cool as the evening sky: soft light, and the sheen on the round vessels. Dome, wall and floor get panoramas without them: they would show them as flat sheets with straight sides."""
     for n, r, y, w, h, power, way in ((12, 9.9, 3.10, 4.2, 1.3, 2.9, -1), (6, 1.9, 8.30, 1.6, 3.8, 3.8, 1)):
         for i in range(n):
             a = TAU * (i + .5) / n
@@ -203,6 +218,8 @@ if __name__ == "__main__":
     path()
     steps()
     bands()
+    wash()
+    rake()
     making()
     placed, larges, blocked = vessels.all_of()
     tops = {n: w["y"] for n, w in placed.items()}
@@ -214,19 +231,22 @@ if __name__ == "__main__":
     for w in shown:
         w.update(placed[w["spot"]])
     shown += [{**next(w for w in shown if w["spot"] == b["spot"]), **b} for b in larges]
+    for l in H.lights:                                    # drawn at exposure 0: the powers above were found at .6
+        l["power"] *= 2 ** .6
     H.finish(shown, dict(tops=tops, blocked=[dict(what="the great vessel on its block", floor=0, high=2.0, poly=[[round(float(v), 3) for v in H.at(k * TAU / 24, 1.47, 0)[[0, 2]]] for k in range(24)]), *blocked]), near, far, dense, skip=("channel", "cups", "wires", "arms", "hammer", "holder", "felt"), export=True, middle=middle)
     # seven places for the panoramas: metal should mirror what lies round it, not the middle of the hall
     r4 = lambda p: [round(float(v), 4) for v in p]
     walk = lambda world, r, y: H.at(math.radians(world) - H.az, r, y)
     places = (
-        ((C[0], 3.0, C[2]), "the middle, over the water vessel", ("vessel", "ring", "stand", "steel", "low", "floor", "isle")),
-        (frame(POT)[0](0, .3, 1.7), "inside the pot", ("tin",)),
-        (frame(BOWL)[0](0, -.95, 1.7), "before the bowl", ("bowlin",)),
-        (frame(DISH)[0](0, -1.12, 1.7), "before the dish", ("dishin",)),
-        (walk(52, 7.4, 1.7), "at eye height by the door at 66", ("dishout", "bowlout")),
-        (walk(225, 7.0, 1.7), "at eye height between bowl and pot", ("pot", "bowlout")),
-        (walk(22.5, 4.5, 9.0), "up in the dome", ("wall", "cap", "standb", "standc")),
+        ((C[0], 3.0, C[2]), "the middle, over the water vessel", ("vessel", "ring", "stand", "steel"), True),
+        (frame(POT)[0](0, .3, 1.7), "inside the pot", ("tin",), True),
+        (frame(BOWL)[0](0, -.95, 1.7), "before the bowl", ("bowlin",), True),
+        (frame(DISH)[0](0, -1.12, 1.7), "before the dish", ("dishin",), True),
+        (walk(52, 7.4, 1.7), "at eye height by the door at 66", ("dishout", "bowlout"), True),
+        (walk(225, 7.0, 1.7), "at eye height between bowl and pot", ("pot", "bowlout"), True),
+        (walk(22.5, 4.5, 9.0), "up in the dome", ("wall", "cap", "standb", "standc"), False),
+        ((C[0], 3.0, C[2]), "the middle again, without the sheets", ("low", "floor", "isle"), False),
     )
     p = BELLS / "shapes/copper/info.json"
-    caps = [{"file": f"cap-{k + 1}.npy", "at": r4(a), "what": w, "for": list(f)} for k, (a, w, f) in enumerate(places)]
+    caps = [{"file": f"cap-{k + 1}.npy", "at": r4(a), "what": w, "for": list(f), "strips": b} for k, (a, w, f, b) in enumerate(places)]
     p.write_text(json.dumps({**json.loads(p.read_text(encoding="utf-8")), "captures": caps}), encoding="utf-8")
