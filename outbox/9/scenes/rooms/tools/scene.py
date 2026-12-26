@@ -457,6 +457,35 @@ def lamp(kind, at, power, color, size=.1, to=None, wide=None, blend=.5, **k):
     return o
 
 
+def given(n, g, out):
+    """A sky from a file, laid like a capture: the middle looks north, east lies to the right, the horizon at half the height."""
+    f = BELLS / "sky" / Path(ARG["skyFile"]).name
+    if f.suffix == ".npy":
+        a = np.load(f, allow_pickle=False)[..., :3].astype(np.float32)
+        im = bpy.data.images.new("sky", a.shape[1], a.shape[0], alpha=False, float_buffer=True)
+        im.colorspace_settings.name = "Non-Color"
+        im.pixels.foreach_set(np.concatenate([a, np.ones((*a.shape[:2], 1), np.float32)], 2).ravel())
+        im.update()
+        im.pack()
+    else:
+        im = bpy.data.images.load(str(f))
+        im.colorspace_settings.name = "Non-Color"
+    if im.size[0] != 2 * im.size[1] or not im.size[1]:
+        raise SystemExit(f"{f.name}: a sky is twice as wide as high, this one is {tuple(im.size)}")
+    e = n.t.nodes.new("ShaderNodeTexEnvironment")
+    e.image, e.projection, e.interpolation = im, "EQUIRECTANGULAR", "Linear"
+    turn = n.t.nodes.new("ShaderNodeVectorRotate")            # Blender's own middle looks east
+    turn.rotation_type = "Z_AXIS"
+    turn.inputs["Angle"].default_value = -math.pi / 2
+    n.put(turn.inputs["Vector"], g)
+    n.link(turn.outputs[0], e.inputs["Vector"])
+    b = n.t.nodes.new("ShaderNodeBackground")
+    n.link(e.outputs[0], b.inputs[0])
+    n.put(b.inputs[1], ARG.get("sky", 1.0))
+    n.link(b.outputs[0], out.inputs[0])
+    print("sky from", f.name, tuple(im.size), flush=True)
+
+
 def world():
     W = bpy.data.worlds.new("dusk")
     S.world = W
@@ -466,6 +495,8 @@ def world():
     n.t.nodes.clear()
     out = n.t.nodes.new("ShaderNodeOutputWorld")
     g = n.t.nodes.new("ShaderNodeTexCoord").outputs["Generated"]
+    if ARG.get("skyFile"):
+        return given(n, g, out)
     s = n.t.nodes.new("ShaderNodeSeparateXYZ")
     n.put(s.inputs[0], g)
     e = n.math("ARCSINE", s.outputs[2])
@@ -512,7 +543,7 @@ for f in sorted(SHAPES.glob("*.npz")):
         o.visible_shadow = False
 for f in sorted((BELLS / "shapes/outside").glob("*.npz")):
     name = f.stem.split("--")[0]
-    if name.startswith(ME) or any(name.startswith(q) for q in ARG.get("without", [])):
+    if name.startswith(ME) or any(name.startswith(q) for q in [*ARG.get("without", []), *(["clouds"] if ARG.get("skyFile") else [])]):    # a sky from a file has its own clouds
         continue
     z = np.load(f)
     o = mesh("o-" + f.stem, z["P"], z["N"], z["T"], z["I"], mat(str(z["skin"])))
