@@ -12,8 +12,8 @@ from paint import F0, ROOMS, V, mix, smooth
 from tiles import cloud, dents
 
 
-# Painted at full size and stored at half: finer than 1 mm a point close to the way, or never seen from near (vault, upper wall, embers, the soft yellow of the melt).
-HALF = {"vaultbrick", "sootbrick", "firebrick", "ember", "heat", "castgold", "worn", "steel", "silver", "rolled", "copper", "bronze", "brass", "black", "handiron", "leather", "flames", "licks", "filed", "beaten", "seatcut", "clayrim", "cutbronze", "flange", "hotbell3"}
+# Painted at full size and stored at half: at the nearest the eye comes to them a screen of 1080 lines shows no point of what is left out; `heat` is a soft glow.
+HALF = {"sootbrick", "ironpipe", "brass", "leather", "clayfired", "licks", "heat"}
 
 
 def save(me, name, colour, rough, metal, sl, *a, glow=None, **k):
@@ -78,16 +78,16 @@ def bricks(t, name, wide=2.0, n=2048, long=.25, tall=.0833, joint=.010, tones=()
     lost = smooth(.80, .90, cloud(n, 1.3, seed + 9, 6)) * (1 - face)
     h -= lost * .006
     T = np.array([lin(*q) for q in tones])
-    T = T.mean(0) + .68 * (T - T.mean(0))  # from afar strong differences from brick to brick make a wall restless
+    T = T.mean(0) + .45 * (T - T.mean(0))  # from afar strong differences from brick to brick make a wall restless
     f = a * (len(T) - 1)
     i = np.minimum(f.astype(int), len(T) - 2)
     col = T[i] + (T[i + 1] - T[i]) * (f - i)[..., None]
     col = col * (.78 + .44 * mid)[..., None] * (1 - .35 * pit)[..., None]
     col = mix(col, col * 1.25 + .02, old * (.4 + .5 * crumb))
     new = (b > .955)[..., None]
-    col = np.where(new, col * .55 + lin(150, 96, 74) * .45, col)
-    burnt = (b < .11)[..., None]
-    col = np.where(burnt, col * .60 + lin(46, 42, 48) * .35, col)
+    col = np.where(new, col * .80 + lin(150, 96, 74) * .20, col)
+    burnt = (b < .08)[..., None]
+    col = np.where(burnt, col * .72 + lin(46, 42, 48) * .28, col)
     col = mix(lin(*mortar) * ((.7 + .5 * fine) * (1 - .6 * lost))[..., None], col, face)
     s = soot + .75 * (big - .5) * (soot > 0) + .16 * (mid - .5) - .22 * (b > .955)
     if rise:
@@ -211,7 +211,20 @@ def sand(t, n=2048, tile=2.5):
     col = mix(col, V(.020, .019, .020), grit * .7)
     col = mix(col, V(.10, .105, .12), scale * .85)
     h += .0016 * grit + .0018 * scale
+    col = col * .78  # burnt oil and soot in all of it
     save(ME, "sand", col, .93 - .05 * fine, 0, slope(wrap(h, .8), px), tile, t)
+
+
+def ash(t, n=1024, tile=1.6):
+    """Coal dust and ash trodden together: black, grey where the ash lies thicker, with crumbs of coal and clinker."""
+    px = tile / n
+    big, mid, fine = cloud(n, 1.6, 581, 2), cloud(n, 1.2, 582, 8), cloud(n, .5, 583, 70)
+    col = mix(V(.013, .012, .012), V(.034, .032, .030), smooth(.52, .85, .6 * big + .4 * mid)) * (.75 + .5 * fine)[..., None]
+    crumb = smooth(.79, .86, cloud(n, .4, 584, 45, 220))
+    clinker = smooth(.84, .89, cloud(n, .4, 585, 30, 120))
+    col = mix(mix(col, V(.007, .007, .008), crumb), V(.060, .042, .034), clinker * .8)
+    h = .006 * (mid - .5) + .0016 * (fine - .5) + .0030 * crumb + .0034 * clinker
+    save(ME, "ash", col, np.clip(.94 - .30 * crumb, .5, .97), 0, slope(wrap(h, .8), px), tile, t)
 
 
 def loam(t, name="loam", n=1024, tile=1.0, a=(118, 82, 55), b=(168, 126, 86), seed=90, f=1.0):
@@ -428,14 +441,22 @@ def molten(t, n=1024, tile=1.2):
     save(ME, "molten", mix(V(.30, .16, .07), V(.03, .026, .025), raft), .30 + .5 * raft, 0, slope(wrap(h, 1), px), tile, t, glow=(np.clip(g, 0, 1) ** 1.6, V(1.0, .25, .024) * .9))
 
 
-def pour(t, n=256, tile=.1885):
+def pour(t, n=256, tile=(.052, .1885)):
     """The falling stream: bronze ready for casting shines yellow by itself, a little darker where a skin of oxide is drawn out into threads."""
     y, x = np.meshgrid(np.arange(n) / n, np.arange(n) / n, indexing="ij")
     bend = .05 * np.sin(2 * np.pi * y + 1) + .02 * np.sin(6 * np.pi * y)
     a = .5 + .5 * np.sin(2 * np.pi * (5 * (x + bend)) + 1.4 * np.sin(2 * np.pi * (2 * x + y)))
     b = .5 + .5 * np.sin(2 * np.pi * (11 * (x + bend) + y) + 2)
     g = 1 - .50 * a ** 3 - .20 * b ** 2
-    save(ME, "pour", V(.010, .008, .007), .6, 0, slope(.0012 * wrap(g, 2), tile / n), tile, t, glow=(np.clip(g, 0, 1), V(1.0, .36, .055) * 1.15))
+    save(ME, "pour", V(.010, .008, .007), .6, 0, slope(.0004 * wrap(g, 2), tile[0] / n, tile[1] / n), tile, t, glow=(np.clip(g, 0, 1), V(1.0, .60, .20) * 3.2))
+
+
+def pouredge(t, n=256, tile=(.078, .1885)):
+    """The rim of the stream, yellow to orange. It is added to the picture; where only a cut-out can be drawn, a fine grain does it."""
+    y, x = np.meshgrid(np.arange(n) / n, np.arange(n) / n, indexing="ij")
+    g = .62 + .20 * np.sin(2 * np.pi * (3 * x + .12 * np.sin(2 * np.pi * y))) + .12 * np.sin(2 * np.pi * (7 * x + y) + 1)
+    grain = np.random.default_rng(77).random((n, n))
+    save(ME, "pouredge", V(.004, .003, .002), 1.0, 0, np.zeros((n, n, 2), np.float32), tile, t, glow=(np.clip(g, 0, 1), V(1.0, .27, .022) * 1.3), cut=(grain < .55).astype(np.float32), blend="add")
 
 
 def gridfar(t, n=256, tile=.4):
@@ -828,6 +849,7 @@ def all_skins():
     metalware(t, "silver", "silver", (.40, .37, .33), rough=(.14, .2), blows=.15, seed=176)
     metalware(t, "black", (.020, .019, .021), (.034, .031, .030), rough=(.34, .16), blows=.08, seed=179)
     sand(t)
+    ash(t)
     loam(t)
     loam(t, "clay", a=(112, 74, 57), b=(146, 100, 78), seed=95, f=.3)
     loam(t, "wax", a=(92, 46, 14), b=(128, 68, 24), seed=98, f=0)
@@ -839,6 +861,7 @@ def all_skins():
     molten(t)
     gridfar(t)
     pour(t)
+    pouredge(t)
     charcoal(t)
     charcoal(t, "coal", 0)
     livecoal(t)
