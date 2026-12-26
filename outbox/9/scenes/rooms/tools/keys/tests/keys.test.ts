@@ -93,3 +93,11 @@ test('pour: the metal runs only while the ladle is over, and the cup cools slowl
   const p = { part: 'stream', kind: 'stretch' as const, at: [0, 0, 0], axis: [0, 1, 0], period: 48, low: 0.001, ease: 'stream', coals: { part: 'cup', low: 0.2, high: 1.6 } }
   assert.ok(glowOf(p, 0.4 * 48) > 1.59); assert.ok(glowOf(p, 0.7 * 48) < 1); assert.ok(glowOf(p, 0.99 * 48) < 0.25)
 })
+
+test('what is planted leaves 1.5 m to the walk and to the works', () => {
+  const plan = { doors: [], voids: [], routes: { a: [[[0, 0], [10, 0]]] }, stands: [{ id: 'one', level: 'a', x: 5, z: 6, r: 0.3 }], play: [], floors: { a: 0 } } as unknown as Parameters<typeof touches>[1]
+  const bed = (x: number, z: number): Outline => ({ what: 'grain', floor: 0, high: 1, poly: [[x, z], [x + 1, z], [x + 1, z + 1], [x, z + 1]] })
+  assert.deepEqual(touches(bed(1, 0.8), plan, true), []); assert.equal(touches(bed(1, 0.6), plan, true).length, 1); assert.deepEqual(touches(bed(1, 0.6), plan), [])
+  assert.deepEqual(touches(bed(5.8, 2), plan, true), []); assert.match(touches(bed(5.5, 2), plan, true)[0], /in the way to "one"/); assert.deepEqual(touches(bed(5.5, 2), plan), [])
+  assert.match(touches(bed(5.5, 4), plan, true)[0], /where one looks at "one"/)
+})
