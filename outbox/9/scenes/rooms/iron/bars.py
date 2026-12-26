@@ -77,6 +77,15 @@ def coil(p, heading, side, r0=.125, r1=.032, turn=430):
     return np.array(p) + np.cumsum(np.stack([np.cos(a) * ds, np.sin(a) * ds], 1), 0)
 
 
+FINE = 3  # so many times the points of light of the list in shapes.py for all that stands near the visitor
+COUNT = [0]
+
+
+def chart_(what):
+    COUNT[0] += 1
+    return f"{what}~{COUNT[0]}"
+
+
 def bar(q, name, P, front, wide, deep, seed, twist=None, hot=None, edge=.015, plain="forged", rough=.030):
     """A square bar along P with four faces and four filed edges. hot: metres from the cut; where it is near, the skin shows the colours of the heat."""
     P = np.asarray(P, float)
@@ -105,6 +114,15 @@ def bar(q, name, P, front, wide, deep, seed, twist=None, hot=None, edge=.015, pl
     if h is not None and h.min() < 1.0:
         k = int(np.argmax(h > 1.0)) if h[0] < 1 and h.max() > 1.0 else 0
         parts = [("fork", 0, n)] if h.max() <= 1.0 or h[0] < 1 and h[-1] < 1 else [("fork", 0, k), (plain, k - 1, n)] if h[0] < 1 else [(plain, 0, int(np.argmax(h < 1.0)) + 1), ("fork", int(np.argmax(h < 1.0)), n)]
+    # the eight strips of a bar are one piece of the light picture, parted at an edge of its back
+    long = [np.linalg.norm(put(*corner(c1[0], bool(c1[1]))) - put(*corner(c0[0], bool(c0[1]))), axis=1) for c0, c1, _, _ in walls]
+    bevel = [np.linalg.norm(put(*corner(i, True)) - put(*corner(i, False)), axis=1) for i in range(4)]
+    x = np.cumsum([0 * s, long[1], bevel[2], long[2], bevel[3], long[3], bevel[0], long[0], bevel[1]], 0)
+    x = x - (x[5] + x[4]) / 2
+    side = {1: (x[0], x[1]), 2: (x[2], x[3]), 3: (x[4], x[5]), 0: (x[6], x[7])}
+    arris = {2: (x[1], x[2]), 3: (x[4], x[3]), 0: (x[5], x[6]), 1: (x[8], x[7])}
+    own = chart_("bar")
+    lie = lambda two, z: (1 if name == "tree" else FINE) * np.stack([np.stack([v[z], s[z]], 1) for v in two], 1)
     for i, (c0, c1, N, sign) in enumerate(walls):
         p0, p1 = put(*corner(c0[0], bool(c0[1]))), put(*corner(c1[0], bool(c1[1])))
         Q = np.stack([p0, p1], 1)
@@ -116,7 +134,7 @@ def bar(q, name, P, front, wide, deep, seed, twist=None, hot=None, edge=.015, pl
             v = np.clip(h[z], .008, .995) if skin == "fork" else s[z] + off[4]
             t = np.stack([np.stack([-w[z] / 2 + .25 + off[i], v], 1), np.stack([w[z] / 2 + .25 + off[i], v], 1)], 1)
             if hi - lo > 1:
-                q.add(name, skin, Q[z], np.stack([M[z], M[z]], 1), t, faces(hi - lo, 2))
+                q.add(name, skin, Q[z], np.stack([M[z], M[z]], 1), t, faces(hi - lo, 2), L=lie(side[i], z), chart=own)
     for i in range(4):  # the arris is worn round: its light goes over from one face to the next
         x0, y0 = corner(i, True)
         x1, y1 = corner(i, False)
@@ -126,7 +144,7 @@ def bar(q, name, P, front, wide, deep, seed, twist=None, hot=None, edge=.015, pl
             z = slice(lo, hi)
             v = np.clip(h[z], .008, .995) if skin == "fork" else s[z] + off[4]
             if hi - lo > 1:
-                q.add(name, skin, np.stack([p0, p1], 1)[z], np.stack([u0, u1], 1)[z], np.stack([np.stack([0 * v + off[i], v], 1), np.stack([0 * v + off[i] + 1.4 * edge, v], 1)], 1), faces(hi - lo, 2))
+                q.add(name, skin, np.stack([p0, p1], 1)[z], np.stack([u0, u1], 1)[z], np.stack([np.stack([0 * v + off[i], v], 1), np.stack([0 * v + off[i] + 1.4 * edge, v], 1)], 1), faces(hi - lo, 2), L=lie(arris[i], z), chart=own)
     for k, z in ((0, -1), (-1, 1)):
         C = np.array([put(*corner(i, j))[k] for i, j in ((0, False), (0, True), (1, True), (1, False), (2, False), (2, True), (3, True), (3, False))])
         q.add(name, plain, C, np.broadcast_to(T[k] * z, C.shape), np.stack([(C - P[k]) @ B[k], (C - P[k]) @ A[k]], 1) + .5, np.array([[0, j, j + 1] for j in range(1, 7)]))
@@ -155,14 +173,16 @@ def band(q, p, axis, front, wide, deep, high, seed, rivet=.020):
     a, b, c = wide / 2, deep / 2, .012
     o = np.array([(a - c, b), (-a + c, b), (-a, b - c), (-a, -b + c), (-a + c, -b), (a - c, -b), (a, -b + c), (a, b - c), (a - c, b)])
     m = np.array([(0, 1), (-1, 0), (-1, 0), (0, -1), (0, -1), (1, 0), (1, 0), (0, 1)], float)
+    own, ways = chart_("band"), np.linalg.norm(np.diff(o, axis=0), axis=1)
     for i in range(8):
         d = o[[i, i + 1]]
+        before = ways[4:i].sum() if i >= 4 else ways[4:].sum() + ways[:i].sum()  # parted at the back
         nn = unit(np.array([d[1, 1] - d[0, 1], -(d[1, 0] - d[0, 0])]))
         nn = nn * (1 if nn @ d.mean(0) > 0 else -1)
         N = nn[0] * B + nn[1] * A
         for lo, hi, k, sk in ((-high / 2 + .006, high / 2 - .006, 0, "forged"), (high / 2 - .006, high / 2, .6, "filed"), (-high / 2 + .006, -high / 2, -.6, "filed")):
             P = np.array([[p + (e[0] * (1 - (.004 / a if j and k else 0))) * B + e[1] * (1 - (.004 / b if j and k else 0)) * A + y * z for e in d] for j, y in enumerate((lo, hi))])
-            q.add("bars", sk, P, np.broadcast_to(unit(N + k * z), P.shape), np.array([[(np.linalg.norm(d[1] - d[0]) * e + i * .1, y + .3 * seed) for e in (0, 1)] for y in (lo, hi)]), faces(2, 2))
+            q.add("bars", sk, P, np.broadcast_to(unit(N + k * z), P.shape), np.array([[(np.linalg.norm(d[1] - d[0]) * e + i * .1, y + .3 * seed) for e in (0, 1)] for y in (lo, hi)]), faces(2, 2), L=FINE * np.array([[(before + ways[i] * e, y) for e in (0, 1)] for y in (lo, hi)]), chart=own)
     for e in (-1, 1):
         C = np.array([p + x * B + y * A + e * high / 2 * z for x, y in o[:-1]])
         q.add("bars", "forged", C, np.broadcast_to(e * z, C.shape), o[:-1] + .5, np.array([[0, j, j + 1] for j in range(1, 7)]))
@@ -177,6 +197,7 @@ def sprig(q, p, along, front, long, seed):
     w = long * .30 * np.sin(math.pi * np.clip(t * .96 + .04, 0, 1)) ** .8 * (1 - .35 * t)
     lift = .10 * long * t + .30 * long * t ** 4
     P = np.stack([p + x * (long * t)[:, None] + y * (e * w)[:, None] + front * (lift - abs(e) * w * .38)[:, None] for e in (-1, 0, 1)], 1)
+    fore, rear = chart_("sprig"), chart_("sprig")
     for i in (0, 1):
         Q = P[:, i:i + 2]
         N = np.cross(np.gradient(Q, axis=0), np.broadcast_to((Q[:, 1:] - Q[:, :1]), Q.shape))
@@ -184,8 +205,8 @@ def sprig(q, p, along, front, long, seed):
         N = unit(N)
         N = N * np.where(np.einsum("ijk,k->ij", N, front) < 0, -1, 1)[..., None]
         uv = np.stack([np.stack([(long * t), e * w + .3 * seed], 1) for e in (i - 1, i)], 1)
-        q.add("bars", "filed", Q + front * .003, N, uv, faces(8, 2))
-        q.add("bars", "forged", Q - front * .003, -N, uv, faces(8, 2))
+        q.add("bars", "filed", Q + front * .003, N, uv, faces(8, 2), L=uv * FINE, chart=fore)
+        q.add("bars", "forged", Q - front * .003, -N, uv, faces(8, 2), L=uv * FINE, chart=rear)
 
 
 def soft_(P, ref):
@@ -236,9 +257,10 @@ def petal(q, name, p, along, front, long, kind, seed):
     if seed < 900:  # high in the tree nobody sees the filed edge
         q.add(name, "leaf", P[:, k], N[:, k], uv[:, k], faces(len(t), 3), only="near")
     else:
+        own = chart_("petal")
         for skin, a, b in (("filed", 0, 2), ("leaf", 1, 4), ("filed", 3, 5)):
-            q.add(name, skin, P[:, a:b], N[:, a:b], uv[:, a:b], faces(len(t), b - a), only="near")
-    q.add(name, "leaf", P[:, k] - f * .004, -N[:, k], uv[:, k], faces(len(t), 3), only="near")
+            q.add(name, skin, P[:, a:b], N[:, a:b], uv[:, a:b], faces(len(t), b - a), L=uv[:, a:b] * FINE, chart=own, only="near")
+    q.add(name, "leaf", P[:, k] - f * .004, -N[:, k], uv[:, k], faces(len(t), 3), L=uv[:, k] * (1 if seed < 900 else FINE), only="near")
     m = [0, 3, len(t) - 1]
     for s in (0, 1):
         q.add(name, "leaf", P[np.ix_(m, k)] - f * .004 * s, N[np.ix_(m, k)] * (1 - 2 * s), uv[np.ix_(m, k)], faces(3, 3), only="far")
@@ -312,6 +334,7 @@ def blade(q, root, x, f, wide, tongue, high, form, seed, bar_=(.13, .11)):
     i0 = 3
     whole = [(0, i0 + 1, 0, m - 1), (i0, fold + 1, 0, a0), (i0, fold + 1, a1, m - 1), (fold, n, 0, m - 1)]
     water = lambda i, j: i >= i0 and i < n - 4 and 2 <= j < m - 3
+    own = chart_("blade"), chart_("blade")  # each side of the leaf is one piece of the light picture, whatever skins it wears: so it has no border, and twice the points are enough before, once behind
     for lo, hi, j0, j1 in whole:
         z = np.s_[lo:hi, j0:j1 + 1]
         for P, N, sign in ((I, soft_(I, inner), 1), (B, soft_(B, -inner), 0)):
@@ -321,8 +344,8 @@ def blade(q, root, x, f, wide, tongue, high, form, seed, bar_=(.13, .11)):
             row, colm = J.min(1) // w + lo, (J % w).min(1) + j0
             skin = np.array(["watered" if sign and water(i, j) else "table" if sign and i > 1 else "forged" for i, j in zip(row, colm)])
             for name in np.unique(skin):
-                own, K = np.unique(J[skin == name], return_inverse=True)
-                q.add("blades", str(name), *(v.reshape(-1, v.shape[-1])[own] for v in (G, N[z], uv[z])), K.reshape(-1, 3), only="near")
+                own_, K = np.unique(J[skin == name], return_inverse=True)
+                q.add("blades", str(name), *(v.reshape(-1, v.shape[-1])[own_] for v in (G, N[z], uv[z])), K.reshape(-1, 3), L=uv[z].reshape(-1, 2)[own_] * (2 if sign else 1), chart=own[1 - sign], only="near")
     # from across the room: the same leaf in few faces, its slit open
     R_ = np.unique(np.r_[0, i0, i0 + 3, fold, np.arange(fold, n, 3), n - 1])
     C_ = np.array([0, a0, c, a1, m - 1])
@@ -330,8 +353,8 @@ def blade(q, root, x, f, wide, tongue, high, form, seed, bar_=(.13, .11)):
     row, colm = R_[J.min(1) // 5], (J % 5).min(1)
     J = J[~((row >= i0) & (row < fold) & ((colm == 1) | (colm == 2)))]
     for P, N, skin in ((I, soft_(I, inner), "watered"), (B, soft_(B, -inner), "forged")):
-        own, K = np.unique(J, return_inverse=True)
-        q.add("blades", skin, *(v[np.ix_(R_, C_)].reshape(-1, v.shape[-1])[own] for v in (P, N, uv)), K.reshape(-1, 3), only="far")
+        own_, K = np.unique(J, return_inverse=True)
+        q.add("blades", skin, *(v[np.ix_(R_, C_)].reshape(-1, v.shape[-1])[own_] for v in (P, N, uv)), K.reshape(-1, 3), L=uv[np.ix_(R_, C_)].reshape(-1, 2)[own_] * (2 if skin == "watered" else 1), chart=own[skin == "forged"], only="far")
     for j, e in ((0, -1), (m - 1, 1)):
         rim(q, "rims", I[:, j], B[:, j], e * x)
     on = np.cos(lean_[-1]) * UP + np.sin(lean_[-1]) * f
@@ -359,7 +382,7 @@ def blade(q, root, x, f, wide, tongue, high, form, seed, bar_=(.13, .11)):
     Tuv = np.stack([X + .4 + .13 * seed, Z + .2], -1)
     up_ = np.broadcast_to(UP, top_.shape)
     TRAY.update(o=o, x=x, f=f, X=X, Z=Z, high=LinearNDInterpolator(np.stack([X.ravel(), Z.ravel()], 1), top_[..., 1].ravel()))
-    q.add("tables", "table", top_, soft_(top_, np.broadcast_to(UP, (len(top_), 3))), Tuv, faces(*top_.shape[:2]))
+    q.add("tables", "table", top_, soft_(top_, np.broadcast_to(UP, (len(top_), 3))), Tuv, faces(*top_.shape[:2]), L=Tuv * FINE)
     q.add("tables", "forged", low, -up_, Tuv, faces(*top_.shape[:2]))
     E = np.concatenate([top_[:, 0], top_[::-1, -1]])
     L = np.concatenate([low[:, 0], low[::-1, -1]])
@@ -485,8 +508,8 @@ class Group:
         f = fr.front(0.0)
         y = np.r_[0, .05, .11, WARM, CROTCH - np.array([.27, .20, .14, .09, .05, .02])]
         self.H.bodies[f"slit{self.b}"] = B = Body(fr.at(0, 0), f, THICK / 2, CROTCH, y, WARM, self.arms, corner=.018, swell=.012, open_=.022, m=2, foot=(.26, .07), seed=self.b + 7, long=.42, bend=2, blow=.046, deep=.6)
-        B.add(q, "split", f"slit{self.b}")
-        collar(q, "split", fr.at(0, WARM), f, THICK / 2 + .004, .022, .024, .085, self.b + 3)
+        B.add(q, "split", f"slit{self.b}", fine=FINE, back=-f)
+        collar(q, "split", fr.at(0, WARM), f, THICK / 2 + .004, .022, .024, .085, self.b + 3, fine=FINE)
         x = np.cross(UP, f)
         c = fr.at(0, 0)
         box(q, "bars", "forged", (c - x * .43)[[0, 2]], (c + x * .43)[[0, 2]], .86, .030, 0, .010)

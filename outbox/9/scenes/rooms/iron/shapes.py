@@ -4,6 +4,7 @@ import numpy as np
 
 import bars
 import layout as Y
+import rounds
 import tree
 from form import LISTED, WORKS
 from hall import Hall
@@ -481,4 +482,6 @@ def build():
     dense = [("floor", 40), ("bars", 40), ("blades", 60), ("rims", 40), ("split", 40), ("limb", 30), ("tree", 30), ("tendrils", 24), ("leaves", 30), ("tables", 60), ("holder", 60), ("inlay", 40), ("fire", 40), ("dais", 40), ("spot", 40), ("rail-panel", 18), ("rail", 18), ("lip", 18), ("hem", 24), ("wall", 21), ("cap", 16), ("lap", 21), ("strap", 21), ("heads", 40), ("holes", 40), ("patch", 14), ("basket", 14), ("core", 10), ("chain", 8), ("arms", 24), ("brackets", 24), ("outer", 7), ("edge", 10), ("hearth", 16), ("cold", 12), ("grate", 14)]
     for l in H.lights:  # the lamps are written for an exposure of .5; the museum draws every room at 0
         l["power"] *= 2 ** .5
+    away = lambda p: (p - np.array([H.C[0], p[1], H.C[2]])) if p[1] < 2.6 and np.hypot(p[0] - H.C[0], p[2] - H.C[2]) > 1.6 else np.array([0, 0, 0.0])
+    rounds.calm(H.q, away, ("holder", "arms", "bars", "rims", "tendrils", "split"), dict(dense))
     H.finish(spots, dict(lantern=LAMP, tops=tops, blocked=blocked, captures=[dict(file=f"cap-{i + 1}.npy", at=list(p)) for i, p in enumerate(Y.MIRRORS)]), near, far, dense, skip=("heads", "holes", "rims", "tendrils", "arms", "brackets", "holder", "grate", "hearthkerb", "coldkerb", "cold", "spot", "boss"), export=True, middle=middle, skip_middle=("heads", "holes"))
