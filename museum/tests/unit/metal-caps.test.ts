@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { test } from 'node:test'
-import { capFaults, capOf, capsOf, pairOf, type Cap } from '../../src/metal/engine/caps'
+import { capFaults, capOf, capsOf, pairOf, thirdOf, type Cap } from '../../src/metal/engine/caps'
 import { LOOK } from '../../src/metal/engine/metal'
 
 type V3 = [number, number, number]
@@ -44,4 +44,17 @@ test('point and ray are both turned, so height and distance still count', () => 
 test('where a room brings more panoramas by place, the two that are named serve its halves and the others are only kept', () => {
   const four = { captures: ['a', 'b', 'c', 'd'].map((f, i) => ({ file: `${f}.npy`, at: [i, 1, 0] as [number, number, number] })) }, pair = { pair: ['c.npy', 'b.npy'] as [string, string] }, caps = capsOf(four, pair)
   assert.deepEqual(caps.map((c) => [c.file, !!c.spare]), [['c.npy', false], ['b.npy', false], ['a.npy', true], ['d.npy', true]]); assert.equal(capOf(caps, 'wall'), 0); assert.equal(pairOf(caps), 1); assert.deepEqual(capFaults(four, pair), []); assert.match(capFaults(four, { pair: ['c.npy', 'x.npy'] }).join(), /x\.npy" is not in the room/); assert.equal(capFaults(four, { pair: ['c.npy', 'c.npy'] }).length, 1)
+})
+test('a third panorama serves the region that neither of the two lies near, and only a room that names it has one', () => {
+  const room = { captures: ['a', 'b', 'c', 'd'].map((f, i) => ({ file: `${f}.npy`, at: [i, 1, 0] as [number, number, number] })) }, trio = { pair: ['c.npy', 'b.npy', 'd.npy'] as [string, string, string] }, caps = capsOf(room, trio)
+  assert.deepEqual(caps.map((c) => [c.file, !!c.spare]), [['c.npy', false], ['b.npy', false], ['d.npy', false], ['a.npy', true]]); assert.equal(pairOf(caps), 1); assert.equal(thirdOf(caps), 2); assert.deepEqual(capFaults(room, trio), []); assert.equal(thirdOf(capsOf(room, { pair: ['c.npy', 'b.npy'] })), -1); assert.equal(thirdOf([]), -1)
+  assert.equal(capFaults(room, { pair: ['c.npy', 'b.npy', 'c.npy'] }).length, 1)
+})
+/** The shares as the shader has them, worked out by hand; its text is held to it below. */
+const soft_ = (x: number) => { const t = Math.min(1, Math.max(0, (x - 0.36) / 0.28)); return t * t * (3 - 2 * t) }
+const shares = (p: V3, at: V3[]) => { const d = at.map((a) => a.reduce((s, v, i) => s + (p[i] - v) ** 2, 1e-4)), w = d.map((x, i) => d.reduce((s, y, j) => (i === j ? s : s * soft_(y / (x + y))), 1)), sum = w.reduce((a, b) => a + b, 0); return w.map((x) => x / Math.max(sum, 1e-4)) }
+test('the shares of the three always make one whole and run without a step', () => {
+  assert.ok(LOOK.includes('w=smoothstep(.36,.64,e/(d+e))*smoothstep(.36,.64,f/(d+f));return w/max(w.x+w.y+w.z,1e-4);')); const at: V3[] = [[11.6, 57.7, -11.6], [-11.6, 57.7, -11.6], [0, 57.7, 16.8]]
+  assert.ok(shares([0, 57, 15], at)[2] > 0.99); assert.ok(shares([11, 57, -11], at)[0] > 0.99); let was: number[] | null = null
+  for (let a = 0; a <= 360; a += 0.25) { const w = shares([17 * Math.sin((a * Math.PI) / 180), 57, -17 * Math.cos((a * Math.PI) / 180)], at); assert.ok(Math.abs(w[0] + w[1] + w[2] - 1) < 1e-9, `${a}`); if (was) w.forEach((v, i) => assert.ok(Math.abs(v - was![i]) < 0.03, `${a}: ${v} after ${was![i]}`)); was = w }
 })
