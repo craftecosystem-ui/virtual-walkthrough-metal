@@ -129,9 +129,9 @@ def ornament(d0, out=.004):
 
 
 def shards():
-    """Pieces of the mould that lie where they fell."""
+    """Pieces of the mould, in one heap at its foot where they fell."""
     rng = np.random.default_rng(12)
-    for u, w, size in ((-1.35, 1.10, .34), (-1.05, 1.50, .22), (-1.62, .72, .20), (1.30, 1.22, .30), (1.62, .86, .22), (1.02, 1.62, .15), (-.72, 1.66, .13), (1.86, .40, .16), (-1.90, .30, .14)):
+    for u, w, size in ((-1.32, .56, .30), (-1.02, 1.04, .24), (-1.62, 1.00, .19), (-1.36, 1.36, .16), (-1.84, .56, .17), (-.70, 1.32, .14), (-1.90, .90, .11), (-1.06, 1.52, .11), (-.44, 1.48, .09)):
         n = int(rng.integers(5, 8))
         g = np.sort(rng.uniform(0, TAU, n) * .25 + np.arange(n) / n * TAU)
         k = size * rng.uniform(.65, 1.1, n)
@@ -227,12 +227,19 @@ class Limb:
             x = np.concatenate([[(j + v) * p + x0 for v in (0, .13, .5, .87)] for j in k] + [[x1]])
             u = (x - x0) / p
             u = np.where(np.abs(u - np.round(u)) < 1e-6, 0, u - np.floor(u))
-            out = p * .5 * np.sqrt(np.maximum(1 - (2 * u - 1) ** 2, 0)) + .004
+            out = p * .5 * np.sqrt(np.maximum(1 - (2 * u - 1) ** 2, 0))
         else:
             x = np.linspace(x0, x1, n)
             out = np.full(len(x), out)
         d = np.linspace(0, TAU, m + 1) - math.pi / 2
-        P, N0 = self.on(np.repeat(x[:, None], m + 1, 1), np.repeat(d[None], len(x), 0), np.repeat(out[:, None], m + 1, 1))
+        X, D, U = np.repeat(x[:, None], m + 1, 1), np.repeat(d[None], len(x), 0), np.repeat(out[:, None], m + 1, 1)
+        if pitch:                                         # rolled by hand: no strand as thick as the next, none quite straight
+            g = np.random.default_rng(len(x) + m)
+            j = np.minimum((x - x0) / p + 1e-6, len(k) - 1e-3).astype(int)
+            thick, f = g.uniform(.80, 1.10, len(k))[j][:, None], g.uniform(0, TAU, (len(k), 2))[j]
+            U = U * thick * (1 + .09 * np.sin(2 * D + f[:, :1]) + .07 * np.sin(5 * D + f[:, 1:])) + .004
+            X = X + .007 * np.sin(2 * D + 5 * X) * np.sin(math.pi * (X - x0) / (x1 - x0))
+        P, N0 = self.on(X, D, U)
         if pitch:
             N = normals(P)
             N = N * np.where(np.einsum("ijk,ijk->ij", N, N0) < 0, -1.0, 1.0)[..., None]
@@ -240,7 +247,7 @@ class Limb:
         else:
             N = N0
         R = max(.05, float(self.r(np.array([(x0 + x1) / 2]))[0]))
-        q.add(name, look, P, N, np.stack([np.repeat(x[:, None], m + 1, 1), np.repeat(d[None] * R, len(x), 0)], -1), faces(*P.shape[:2]))
+        q.add(name, look, P, N, np.stack([np.repeat((x[:, None] - x0) * (.06 / p if pitch else 1) + (0 if pitch else x0), m + 1, 1), np.repeat(d[None] * R, len(x), 0)], -1), faces(*P.shape[:2]))
 
     def band(self, x, long=None):
         """A strip round the limb at x."""
@@ -268,7 +275,7 @@ def horse():
     L, W = drum.long, "wax"
     x1 = .41 * L                                          # so far the thread is wound
     drum.skin("horse", "earth", x1 - .06, L, 32, 22)
-    drum.skin("wound", W, .10, x1 - .20, 28, pitch=.062)
+    drum.skin("wound", "strand", .10, x1 - .20, 28, pitch=.062)
     drum.skin("horse", "earth", .0, .12, 20, 6)
     drum.skin("horse", "earth", x1 - .22, x1 - .04, 32, 4)
     b = drum.band(x1 - .115)                              # the last band laid is a band of spirals between two plain threads
@@ -277,7 +284,7 @@ def horse():
         b.run(d, .013, W, .10)
     drum.band(x1 - .01).plait(0, .045, .15, .0125, W)
     neck.skin("horse", "earth", 0, neck.long, 24, 12)
-    neck.skin("wound", W, .34, .74, 20, pitch=.058)
+    neck.skin("wound", "strand", .34, .74, 20, pitch=.058)
     b = neck.band(.82)
     n = b.zigzag(0, .075, .11, .010, W)
     b.pearls(-.018, n, .013, W, 0)
@@ -307,7 +314,7 @@ def horse():
         leg = Limb([(x, y, z), (x - .02 * np.sign(x), .95, z * 1.04), (x, .40, z * 1.06), (x, .055, z * 1.06)], [.215, .175, .150, .150, .165, .20])
         leg.skin("horse", "earth", 0, leg.long, 18, 8)
         if x < 0:
-            leg.skin("wound", W, 0, leg.long - .20, 14, pitch=.058)
+            leg.skin("wound", "strand", 0, leg.long - .20, 14, pitch=.058)
             [leg.band(leg.long - .150).run(d_, .013, W, .09) for d_ in (-.02, .02)]
         else:
             for v in (.30, .335, .12):
@@ -442,7 +449,15 @@ def tray(p, r, tail, look, press=None):
     e = L[-1] + (L[-1] - L[-2]) * 2.4
     m = e * .45 + tail * .55 - UP * .05
     L = np.concatenate([L, way([L[-1], e, m, tail], 6)[1:]])
-    tube(q, "holder", look, L, (.0125 + .006 * np.clip(np.linspace(-1, 1, len(L)), 0, 1)) * np.minimum(1, .15 + np.arange(len(L)) / 9), 6)
+    r = (.0125 + .006 * np.clip(np.linspace(-1, 1, len(L)), 0, 1)) * np.minimum(1, .15 + np.arange(len(L)) / 9)
+    if look == "wax":                                     # rolled and laid by hand: thinner, uneven, its join pressed on with the thumb
+        g, i = np.random.default_rng(int(abs(p[0]) * 1e4) % 9973), np.arange(len(L))
+        a, b, c = g.uniform(0, TAU, 3)
+        r = r * .80 * (1 + .13 * np.sin(i * .9 + a) + .09 * np.sin(i * 2.1 + b))
+        L = L + (UP * .0022)[None] * np.sin(i * .7 + c)[:, None] * (i < 42)[:, None]
+        pearl("pearls", look, L[14] + UP * .004, UP, .019, 8)
+        pearl("pearls", look, L[40] + UP * .004, UP, .023, 8)
+    tube(q, "holder", look, L, r, 6)
     if press is not None:                                 # where the thread meets the clay or the metal, a ball of wax pressed flat
         pearl("pearls", look, press[0], press[1], .034, 12)
 

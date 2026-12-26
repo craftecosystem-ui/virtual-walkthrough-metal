@@ -64,9 +64,9 @@ def floors():
         q.add("floor", "floor", P, N, np.stack([P[..., 0] - C[0], C[2] - P[..., 2]], -1), faces(*P.shape[:2]), chart="floor")
 
 
-def work_lamp(b, aim, lamp, wide, much=1.0):
+def work_lamp(b, aim, lamp, wide, much=1.0, colour=None):
     d = float(np.linalg.norm(aim - lamp))
-    H.light("work", "SPOT", lamp, 26 * much * d * d, WARM, size=.08, to=aim, wide=wide, blend=.9)
+    H.light("work", "SPOT", lamp, 26 * much * d * d, colour or WARM, size=.08, to=aim, wide=wide, blend=.9)
 
 
 def pendant(b, u, w, y):
@@ -97,7 +97,7 @@ def works_light(larges):
         lamp, second = {MOULD: (at(b, .50, .96, 2.32), at(b, -.50, .96, 2.32)), NET: (at(b, .40, .30, 3.55), at(b, -.40, .30, 3.55))}.get(b) or cups[1 if w > 0 else -1]
         aim = (low + high) / 2
         wide = 2.6 * math.degrees(math.atan2(np.linalg.norm(high - low) / 2 + half * .35, np.linalg.norm(aim - lamp)))
-        work_lamp(b, aim, lamp, wide, MUCH.get(n, 1))
+        work_lamp(b, aim, lamp, wide, MUCH.get(n, 1), (1, .68, .36) if n == 7 else None)   # cast gold
         mid.setdefault((b, w > 0 or b != CORE), []).append((aim, second))
     for (b, _), g in mid.items():
         work_lamp(b, np.mean([a for a, _ in g], 0), g[0][1], 62, .45)
@@ -111,16 +111,17 @@ def light():
         H.light("foot", "AREA", H.at(a, 10.3, .02), .5, (1, .60, .30), size=(TAU * 10.3 / n, .12), to=H.at(a, 11.2, 3.4), spread=140)
     rail(q, F, O, F.floor_r - .16, "wall", "deep", "deep", 2.2, posts_n=8)
     c = frame(MOULD)[0]
-    H.light("melt", "POINT", c + UP * 4.50, 200, (1, .50, .18), size=.30)
-    for i in range(6):                                    # the pool throws its light on the floor round the mould
-        a = TAU * i / 6
-        H.light("pool", "SPOT", c + np.array([math.sin(a) * .5, 4.9, -math.cos(a) * .5]), 30, (1, .50, .18), size=.3, to=c + np.array([math.sin(a) * 2.3, 0, -math.cos(a) * 2.3]), wide=60, blend=1.0)
+    H.light("melt", "POINT", c + UP * 4.50, 42, (1, .50, .18), size=.30)
     for e in (-1, 1):                                     # high and to either side: for the threads and the broken clay
-        H.light("great", "SPOT", at(MOULD, e * 2.6, 4.4, 4.6), 1500 if e > 0 else 650, WARM, size=.10, to=at(MOULD, 0, .3, 2.1), wide=54, blend=.6)
+        H.light("great", "SPOT", at(MOULD, e * 2.8, 3.8, 5.4), 1100 if e > 0 else 480, WARM, size=.10, to=at(MOULD, 0, .3, 2.3), wide=40, blend=.7)
         H.light("great", "SPOT", at(CORE, e * 3.0, 3.4, 5.4), 900 if e < 0 else 320, WARM, size=.10, to=at(CORE, -e * .3, 0, 2.1), wide=64, blend=.8)
         H.light("great", "SPOT", at(NET, e * 3.0, 3.2, 5.6), 700 if e > 0 else 300, WARM, size=.10, to=at(NET, 0, 0, 3.1), wide=48, blend=.8)
-    for e in (-1, 1):                                     # low and wide, as from the glowing thread on the floor: the belly of the mould and its shards
-        H.light("belly", "AREA", at(MOULD, e * 1.7, 3.3, .25), 60, (1, .66, .38), size=(1.2, .3), to=at(MOULD, e * .7, .6, 1.3), spread=120)
+    low = at(MOULD, -1.74, 1.31, .30)                     # low from the left, out of a clay bowl among the shards: it rakes over the broken edges of the layers
+    turned(q, "lamps", "clayin", curve([(.05, -.30), (.13, -.27), (.17, -.16), (.15, -.08), (.13, -.09), (.0, -.17)], 3), low, 18)
+    H.light("great", "SPOT", low, 520, (1, .72, .44), size=.12, to=at(MOULD, -.35, .75, 2.05), wide=72, blend=.8)
+    cup = pendant(NET, 0, .10, 2.72)                      # one small lamp within the net: from the door it finds the three works
+    H.light("great", "SPOT", cup, 190, WARM, size=.06, to=at(NET, 0, -.85, 1.40), wide=84, blend=.9)
+    H.light("belly", "AREA", at(MOULD, -2.3, 2.1, 1.6), 14, (1, .72, .44), size=(.6, .3), to=at(MOULD, -1.35, .9, 0), spread=70)   # its glow on the shards
     H.light("inside", "POINT", at(MOULD, 0, .30, 2.45), 45, WARM, size=.12)   # so that the hollow is warm, not black
     H.light("inside", "POINT", at(NET, 0, 0, 3.2), 9, WARM, size=.1)
     for i in range(24):                                   # what makes the one thread shine: narrow light along the wall

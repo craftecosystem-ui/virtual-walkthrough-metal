@@ -56,6 +56,52 @@ def earth(t, name, size, w, h, a, b, seed, straws=900, husks=1600, fingers=9, so
     save(ME, name, c, rough[0] + (rough[1] - rough[0]) * f[..., 1], 0, sl.astype(np.float32), (size[0], h * px), t, f0=f0)
 
 
+def cloud(n, across, along, rng):
+    """Soft noise from 0 to 1 that repeats at the edges, with its own number of waves each way."""
+    g = rng.uniform(0, 1, (along, across))
+    def line(v, k):
+        x = np.arange(n) / n * k
+        i, f = x.astype(int), x % 1
+        f = f * f * (3 - 2 * f)
+        return i % k, (i + 1) % k, f
+    a, b, f = line(g, across)
+    c, d, h = line(g, along)
+    G = g[:, a] * (1 - f) + g[:, b] * f
+    return (G[c] * (1 - h)[:, None] + G[d] * h[:, None]).astype(np.float32)
+
+
+def wax(t, name, strands, n=2048, tile=.96):
+    """Beeswax with resin: amber to brown, each strand its own tone, pressed by thumbs, clay dust in the grooves."""
+    rng = np.random.default_rng(21 + strands)
+    A = Area(n, n, tile / n)
+    X = np.arange(n) / n
+    big, fine = cloud(n, 6, 6, rng), cloud(n, 60, 60, rng)
+    if strands:
+        i = (X * strands).astype(int)
+        tone = rng.uniform(0, 1, strands)[i][None] * .62 + cloud(n, strands, 5, rng) * .38
+        dust = np.abs((X * strands) % 1 * 2 - 1)[None] ** 5 * (.45 + .9 * cloud(n, 40, 24, rng))
+    else:
+        tone = .55 * cloud(n, 9, 9, rng) + .45 * cloud(n, 26, 26, rng)
+        dust = np.clip(cloud(n, 34, 34, rng) * 1.9 - 1.35, 0, 1) * .8
+    dust = np.clip(dust, 0, 1)
+    thumb = np.zeros((n, n), np.float32)
+    G = (np.arange(-70, 71) / 70)
+    gx, gy = np.meshgrid(G, G)
+    for _ in range(70):                                   # shallow ovals, where a thumb has pressed the thread down
+        x, y = rng.integers(0, n, 2)
+        a = rng.uniform(0, np.pi)
+        u, v = gx * np.cos(a) + gy * np.sin(a), gy * np.cos(a) - gx * np.sin(a)
+        s = np.clip(1 - (u / .62) ** 2 - (v / .92) ** 2, 0, 1) ** .7 * rng.uniform(.5, 1)
+        iy, ix = (y + np.arange(-70, 71)) % n, (x + np.arange(-70, 71)) % n
+        thumb[np.ix_(iy, ix)] = np.maximum(thumb[np.ix_(iy, ix)], s)
+    c = mix(V(.250, .092, .017), V(.070, .026, .009), np.clip(tone * 1.05 + .25 * (big - .5) + .16 * (fine - .5), 0, 1))
+    c = mix(c, c * 1.22, .8 * thumb)
+    c = mix(c, V(.115, .070, .042), .72 * dust)
+    rough = np.clip(.45 + .12 * fine + .08 * big - .07 * thumb + .28 * dust, 0, 1)
+    sl = A.slope("beat", tile / 4, .55) + A.relief((-.0011 * thumb + .0007 * fine).astype(np.float32))
+    save(ME, name, c, rough, 0, sl.astype(np.float32), (tile, tile), t)
+
+
 def paint():
     from greats import BODY, CLAY, ROUND, arc, P_
     t = {}
@@ -78,10 +124,8 @@ def paint():
     ring(ME, t, "ring", (.86, .60, .30), (.30, .165, .070), 1.0, 512, (.24, .44), (.35, .95))
     ring(ME, t, "body", (.50, .33, .17), (.12, .070, .036), 1.0, 1024, (.30, .50))
     ring(ME, t, "deep", (.150, .088, .044), (.045, .027, .016), 1.0, 1024, (.40, .60))
-    n = 1024
-    A = Area(n, n, 1.0 / n)
-    m = A.stain(1.0, 0, (.2, .6))
-    save(ME, "wax", mix(V(.46, .20, .040), V(.24, .085, .018), m[..., 1]), .34 + .16 * m[..., 0], 0, A.slope("beat", .5, .35), (1, 1), t)
+    wax(t, "strand", 16)
+    wax(t, "wax", 0)
     flat(ME, "felt", (.020, .016, .014), t, rough=.85)
     flat(ME, "melt", (1, .5, .15), t, glow=(9, 3.4, .55))
     flat(ME, "hot", (1, .5, .15), t, glow=(6, 2.3, .38))
