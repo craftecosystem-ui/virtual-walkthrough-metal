@@ -1,6 +1,7 @@
 import { finished } from '../sutradhar/light'
 import * as THREE from 'three'
 import { MOMENT_DROPS, MOMENT_GOLD } from './wake'
+import { PANED } from './panes'
 import { POLISH } from './polish'
 import { MERGED } from './beams'
 import { GIVE, HAZE, HEAD, raw, type Uniforms } from './glsl'
@@ -97,9 +98,23 @@ vec3 around(vec3 p,vec3 n,vec3 sky){float back=.5-.5*dot(n.xz,normalize(p.xz)),u
 vec2 girdles(float y){float w=fwidth(y),s=0.,shade=1.;const vec2 G[7]=vec2[7](vec2(2.50,.16),vec2(3.30,.07),vec2(3.62,.12),vec2(6.90,.07),vec2(7.25,.15),vec2(7.60,.07),vec2(12.4,.14));
   for(int i=0;i<7;i++){float k=(y-G[i].x)/G[i].y,on=clamp(G[i].y/max(w,1e-4)-.4,0.,1.);if(abs(k)<1.)s+=on*k/sqrt(max(1.-k*k,.12));shade*=1.-on*.45*exp(-pow((abs(k)-1.12)*5.,2.));}return vec2(s,shade);}
 `
+/** A lit ball is brightest in its middle and grows darker and warmer to its edge: what each colour keeps there. Its mean over the disc stays what it was. */
+export const EDGE = [0.55, 0.35, 0.2] as const
+const ROUND = `mix(vec3(${EDGE.join()}),vec3(${EDGE.map((a) => +(a + 1.5 * (1 - a)).toFixed(4)).join()}),clamp(dot(N,v),0.,1.))`
 const ROOM_FS = `${HEAD}in vec3 vP;in vec3 vN;in vec2 vUv;in vec2 vL;out vec4 o;uniform vec3 cameraPosition;uniform sampler2D uLight;uniform sampler2D uPart;uniform sampler2D uColour;uniform sampler2D uNormal;uniform sampler2D uOrm;uniform vec2 uTile;uniform vec4 uFlat;uniform vec3 uTint;uniform vec3 uGlow;uniform vec2 uCut;${GIVE}${LOOK}
 #if defined(BEAMS)||defined(FEW)
 uniform sampler3D uBeam;uniform sampler3D uBeamC;uniform vec3 uLow;uniform vec3 uPer;
+#endif
+#ifdef SHADED
+uniform sampler2D uShade;uniform vec4 uShadeAt;uniform vec4 uShadeOf;
+#endif
+#ifdef PANES
+uniform ivec2 uPanes;
+${PANED}
+#endif
+#ifdef APART
+uniform highp usampler3D uWho;uniform vec4 uApart;uniform highp sampler2D uLamps;
+float lampFall(float kind,float t,float b,float c){if(kind>.5){float f=clamp((t-c)/max(1e-4,b-c),0.,1.);return f*f*(3.-2.*f);}if(t<=0.)return 0.;return kind<-.5?t:t*max(0.,(b-sqrt(max(0.,1.-t*t))/t)*c);}
 #endif
 #ifdef MANY
 uniform vec4 uFarAt[${MERGED}];uniform vec3 uFarTone[${MERGED}];
@@ -175,11 +190,49 @@ void main(){
 #endif
 #endif
   vec3 F=vec3(0.);vec3 straight=vec3(0.);float turned=1.;
-#ifdef FEW
+#if defined(FEW)||defined(APART)
   vec3 rim=vec3(0.);
 #endif
 #ifdef BEAMS
-  vec3 g=(vP-uLow)*uPer;vec4 beam=texture(uBeam,g);float s=length(beam.xyz);if(s>1e-4){vec3 D=beam.xyz/s,tone=texture(uBeamC,g).rgb;float Nl=max(dot(N,D),0.),nl=max(dot(n,D),0.),Ed=s*Nl*.31831;float shade=clamp(lum(E)/max(Ed,1e-4),0.,1.);vec3 lit=tone*(s*shade);straight=min(lit*(Nl*.31831),E);turned=nl/max(Nl,.15);vec3 H=normalize(D+v);float al=min(sqrt(rough*rough*rough*rough+.35*beam.w+.0004),1.);F=lit*(nl*ggx(al,max(dot(n,H),0.))*seen(al,nl,nv));}
+  vec3 g=(vP-uLow)*uPer;vec4 beam=texture(uBeam,g);float s=length(beam.xyz);if(s>1e-4){vec3 D=beam.xyz/s,tone=texture(uBeamC,g).rgb;float Nl=max(dot(N,D),0.),nl=max(dot(n,D),0.),Ed=s*Nl*.31831;float shade=clamp(lum(E)/max(Ed,1e-4),0.,1.);vec3 lit=tone*(s*shade);straight=min(lit*(Nl*.31831),E);turned=nl/max(Nl,.15);vec3 H=normalize(D+v);float al=min(sqrt(rough*rough*rough*rough+.35*beam.w+.0004),1.);
+#ifndef APART
+  F=lit*(nl*ggx(al,max(dot(n,H),0.))*seen(al,nl,nv));}
+#else
+  float all=s/max(1.-beam.w,.02),whole=all,told=0.,edge=abs(uApart.w),r4=rough*rough*rough*rough+.0004;vec3 rest=beam.xyz;
+#ifdef SHADED
+  vec4 arrives=texture(uShade,(vL-uShadeAt.xy)*uShadeAt.zw);vec3 F9=vec3(0.),rim9=vec3(0.);float known=0.;
+#endif
+  if(uApart.x>.5){vec3 cell=clamp(g,0.,.99999)*vec3(textureSize(uWho,0));uvec4 who=texelFetch(uWho,ivec3(cell),0);cell=fract(cell);int names=int(uApart.x+.5);
+  for(int i=0;i<names;i++){uint name=(who[i>>1]>>uint(16*(i&1)))&65535u;if(name==65535u)break;int k=int(name&1023u),by=int(name>>10u);vec4 A=texelFetch(uLamps,ivec2(k,0),0),B=texelFetch(uLamps,ivec2(k,1),0),C=texelFetch(uLamps,ivec2(k,2),0),S=texelFetch(uLamps,ivec2(k,3),0);
+#ifdef SHADED
+    vec4 own9=vec4(equal(ivec4(uShadeOf+.5),ivec4(k)));float mine=dot(own9,vec4(1.)),come=dot(own9,arrives);
+#endif
+    vec3 d=A.xyz-vP;float dd=dot(d,d),far=dd+dot(S.xyz,S.xyz)+.04;far=lum(C.rgb)*lampFall(A.w,-dot(d,B.xyz)/sqrt(far),B.w,C.w)/far;float w=smoothstep(.03,.08,far/max(max(whole,far),1e-6));if(w<.01)continue;
+    vec3 dim=mix(vec3(1.),smoothstep(0.,edge,cell),vec3(by&1,(by>>1)&1,(by>>2)&1))*mix(vec3(1.),smoothstep(0.,edge,1.-cell),vec3((by>>3)&1,(by>>4)&1,(by>>5)&1));w*=dim.x*dim.y*dim.z;if(w<.01)continue;
+    float half_=length(S.xyz);if(half_>0.){w*=smoothstep(1.,3.,sqrt(dd)/half_);if(w<.01)continue;}ivec2 of=ivec2(1);vec3 over=vec3(0.);if(half_>0.){of=ivec2(clamp(ceil(2.*vec2(half_,S.w)/(.3*sqrt(max(dd,.25)))),vec2(1.),uApart.yz));over=cross(B.xyz,S.xyz/half_)*S.w;}int many=of.x*of.y;float own=max(.0025,(half_>0.?half_:S.w)*S.w/float(many));
+    for(int m=0;m<many;m++){vec3 D1=d+S.xyz*((float(m%of.x)+.5)/float(of.x)*2.-1.)+over*((float(m/of.x)+.5)/float(of.y)*2.-1.);float q=max(dot(D1,D1),.04);D1/=sqrt(q);float f=lampFall(A.w,-dot(D1,B.xyz),B.w,C.w);if(f<=0.)continue;vec3 hue=C.rgb*(f*w/(q*float(many)));float e=lum(hue);rest-=D1*e;all-=e;
+#ifdef SHADED
+      if(mine>.5)known+=come*e*max(dot(N,D1),0.);else
+#endif
+      told+=e*max(dot(N,D1),0.);
+      float n1=max(dot(n,D1),0.)*smoothstep(0.,.12,dot(N,D1));if(n1<=0.)continue;
+#ifdef PANES
+      if(k>=uPanes.x&&k<=uPanes.y)continue;
+#endif
+      float a1=min(sqrt(r4+own/q),1.);vec3 H1=normalize(D1+v),spot=hue*(n1*ggx(a1,max(dot(n,H1),0.))*seen(a1,max(n1,1e-3),nv));
+#ifdef SHADED
+      if(mine>.5){F9+=spot*come;rim9+=spot*(come*pow(1.-clamp(dot(v,H1),0.,1.),5.));continue;}
+#endif
+      F+=spot;rim+=spot*pow(1.-clamp(dot(v,H1),0.,1.),5.);}}}
+  float s3=min(length(rest),max(all,0.));if(uApart.x>.5){
+#ifdef SHADED
+  shade=clamp((lum(E)-known*.31831)/max((told+max(dot(N,rest),0.))*.31831,1e-4),0.,1.);F=F*shade+F9;rim=rim*shade+rim9;
+#else
+  if(uApart.w>0.)shade=clamp(lum(E)/max((told+max(dot(N,rest),0.))*.31831,1e-4),0.,1.);F*=shade;rim*=shade;
+#endif
+  }
+  if(s3>1e-4){D=normalize(rest);nl=max(dot(n,D),0.);al=min(sqrt(rough*rough*rough*rough+.35*clamp(1.-s3/all,0.,1.)+.0004),1.);vec3 H1=normalize(D+v),spot=tone*(s3*shade*nl*ggx(al,max(dot(n,H1),0.))*seen(al,nl,nv));F+=spot;if(uApart.x>.5)rim+=spot*pow(1.-clamp(dot(v,H1),0.,1.),5.);}}
+#endif
 #endif
 #ifdef MANY
   {float Ed=0.,flat_=0.;vec3 lit=vec3(0.);
@@ -207,18 +260,28 @@ void main(){
 #endif
 #endif
 #ifdef POLISHED
-  L=polished(L,re,nv,N,vP.y);
+  L=polished(L,re,nv,N,vP,eye);
 #endif
   vec2 ab=split(re,nv);float ess=ab.x+ab.y;vec3 more=1.+base*(1./max(ess,.2)-1.),o3=((base*ab.x+ab.y)*L+base*F)*more*metal;
-#ifdef FEW
+#if defined(FEW)||defined(APART)
   o3+=(1.-base)*rim*more*metal;
 #endif
   if(metal<.985){float f=uFlat.w*ab.x+ab.y;vec3 bent=(textureLod(uCap,soft(vP,n),7.).rgb+discOn(vP,n))/max(S7,vec3(1e-4));
 #ifdef OUTER
   bent=vec3(1.);
 #endif
-  o3+=(1.-metal)*(base*((E-straight)*clamp(bent,.25,2.5)+straight*min(turned,3.))*open*(1.-f)+f*L+uFlat.w*F);}
+  o3+=(1.-metal)*(base*((E-straight)*clamp(bent,.25,2.5)+straight*min(turned,3.))*open*(1.-f)+f*L+uFlat.w*F);
+#ifdef APART
+  o3+=(1.-metal)*(1.-uFlat.w)*rim;
+#endif
+#ifdef PANES
+  o3+=(1.-metal)*paned(vP,n,v,nv,rough,uFlat.w);
+#endif
+  }
   vec3 own=uGlow*(uCut.y>.5?max(1.016-c.a*1.032,0.):1.);
+#ifdef BALL
+  own*=${ROUND};
+#endif
 #ifdef BREATHES
   own*=breathe(vP,uTime);
 #endif
@@ -280,7 +343,7 @@ export const workMaterial = (u: Uniforms, s: Skin, finish: THREE.Vector4 | null 
 export const isGlass = (m: { name: string; transparent: boolean }) => m.name === 'glass' && m.transparent
 export const workGlass = (u: Uniforms) => glassMaterial(u, u as Lighting, new THREE.Vector2(-1, 0))
 
-export interface Cover { colour: THREE.IUniform | null; normal: THREE.IUniform | null; orm: THREE.IUniform | null; rm: boolean; metres: [number, number]; normalScale: number; tint: [number, number, number]; rough: number; metal: number; f0: number; cut: number; glow: [number, number, number] | null; glowAll: [number, number, number] | null; twoSided: boolean; adds?: boolean; breathes?: boolean }
+export interface Cover { colour: THREE.IUniform | null; normal: THREE.IUniform | null; orm: THREE.IUniform | null; rm: boolean; metres: [number, number]; normalScale: number; tint: [number, number, number]; rough: number; metal: number; f0: number; cut: number; glow: [number, number, number] | null; glowAll: [number, number, number] | null; twoSided: boolean; adds?: boolean; breathes?: boolean; /** Its glowing shapes are balls: they look round. */ ball?: boolean }
 export interface Kind { cut?: boolean; beams?: boolean; two?: boolean; few?: boolean }
 export const ALWAYS: readonly Kind[] = [{}, { cut: true }, { beams: true }, { beams: true, cut: true }, { two: true }, { two: true, cut: true }]
 /** The lowest floor has lamps and two panoramas at once. Its program is built with the others once that floor is open, and by nobody before. */
@@ -289,13 +352,13 @@ export const WITH_FIRE: readonly Kind[] = [{ beams: true, two: true }]
 export const WITH_AIR: readonly Kind[] = [{ few: true }, { few: true, cut: true }]
 export const kindsAt = (fire: boolean, air = false): readonly Kind[] => [...ALWAYS, ...(fire ? WITH_FIRE : []), ...(air ? WITH_AIR : [])]
 export function kindOf(s: Pick<Cover, 'colour' | 'normal' | 'orm' | 'rm' | 'cut'>, light: Record<string, unknown>): Record<string, string> {
-  const d: Record<string, string> = {}; for (const [name, on] of [['COLOUR', s.colour], ['NORMAL', s.normal], ['ORM', s.orm], ['RM', s.rm], ['CUT', s.cut], ['TWO', light.uCap2], ['BEAMS', light.uBeam && !light.uFew], ['FEW', light.uFew]] as const) if (on) d[name] = ''
+  const d: Record<string, string> = {}; for (const [name, on] of [['COLOUR', s.colour], ['NORMAL', s.normal], ['ORM', s.orm], ['RM', s.rm], ['CUT', s.cut], ['TWO', light.uCap2], ['BEAMS', light.uBeam && !light.uFew], ['APART', light.uWho], ['SHADED', light.uWho && light.uShade], ['FEW', light.uFew]] as const) if (on) d[name] = ''
   return d
 }
 const NO_FIRE: Uniforms = { uNear: { value: (() => { const t = new THREE.Data3DTexture(new Uint8Array(4), 1, 1, 1); t.needsUpdate = true; return t })() }, uNearLow: { value: new THREE.Vector3() }, uNearPer: { value: new THREE.Vector3() }, uNearTone: { value: new THREE.Vector3() } }
 export function roomMaterial(u: Uniforms, light: Lighting, map: THREE.IUniform, s: Cover, part: THREE.IUniform, shake: Uniforms | null = null, outer: { axis: readonly [number, number]; shell: boolean } | null = null, folk: Uniforms | null = null, floor: Uniforms | null = null, glints: Uniforms | null = null) {
   if (s.adds && s.colour) return raw(ROOM_VS, ADD_FS, { ...u, uFrame: light.uFrame, uColour: s.colour, uTile: { value: new THREE.Vector2(1 / s.metres[0], 1 / s.metres[1]) }, uGlow: { value: new THREE.Vector3(...(s.glow ?? [1, 1, 1])) } }, { side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcColorFactor })
-  const more = { ...(s.breathes && (s.glow || s.glowAll) ? { BREATHES: '' } : {}), ...(shake ? { SHAKES: '' } : {}), ...(folk ? { FOLK: '' } : {}), ...(floor ? { POLISHED: '', ...(floor.uFarAt && { MANY: '' }) } : {}), ...(glints ? { GLINTS: '' } : {}), ...(outer ? { OUTER: '', ...(outer.shell ? { SHELL: '' } : {}) } : {}) }
+  const more = { ...(s.breathes && (s.glow || s.glowAll) ? { BREATHES: '' } : {}), ...(s.ball && (s.glow || s.glowAll) ? { BALL: '' } : {}), ...(shake ? { SHAKES: '' } : {}), ...(folk ? { FOLK: '' } : {}), ...(floor ? { POLISHED: '', ...(floor.uFarAt && { MANY: '' }), ...(floor.uPanes && { PANES: (floor.uPaneAt.value as unknown[]).length, POINTS: floor.uPoints.value as number }) } : {}), ...(glints ? { GLINTS: '' } : {}), ...(outer ? { OUTER: '', ...(outer.shell ? { SHELL: '' } : {}) } : {}) }
   const byAlpha = !s.glowAll && !!s.glow && !!s.colour && !s.cut, g = s.glowAll ?? (byAlpha ? s.glow! : [0, 0, 0])
   return raw(ROOM_VS, ROOM_FS, { ...u, ...NO_FIRE, ...light, ...shake, ...folk, ...floor, ...glints, ...(outer && { uBell: { value: new THREE.Vector3(...outer.axis, outer.shell ? 0 : 1) } }), uLight: map, uPart: part, uColour: s.colour ?? NONE, uNormal: s.normal ?? NONE, uOrm: s.orm ?? NONE, uTile: { value: new THREE.Vector2(1 / s.metres[0], 1 / s.metres[1]) }, uFlat: { value: new THREE.Vector4(s.rough, s.metal, s.normalScale, s.f0) }, uTint: { value: new THREE.Vector3(...s.tint) }, uGlow: { value: new THREE.Vector3(...g) }, uCut: { value: new THREE.Vector2(s.cut, byAlpha ? 1 : 0) } }, { defines: { ...kindOf(s, light), ...(light.uDisc && { DISC: '' }), ...more }, side: s.twoSided ? THREE.DoubleSide : THREE.FrontSide, alphaToCoverage: !!s.cut })
 }

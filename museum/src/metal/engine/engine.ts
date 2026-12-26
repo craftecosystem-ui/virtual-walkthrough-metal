@@ -17,7 +17,9 @@ import { pick, shapeOf } from './nearby'
 import { tell } from './events'
 import type { Live, LiveMaker } from './live'
 import { Plain, theRough } from './plain'
-import { Polish } from './polish'
+import { ownGleam } from './beams'
+import { chipOf } from './cubes'
+import { LAYER, Polish } from './polish'
 import { Post } from './post'
 import { Ready } from './ready'
 import { Sky } from './sky'
@@ -93,10 +95,12 @@ export class Engine {
   private unwind = new Map<Placed, number>()
   private bound = -1
 
+  /** Whether each lamp of a room gives a highlight of its own: from the high step up, and not on Apple chips until the rooms have stood there. */
+  lone = false
   constructor(public canvas: HTMLCanvasElement, public tier: Tier) {
     this.gl = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false, alpha: false }); firstCorner(this.gl)
     this.gl.debug.checkShaderErrors = process.env.NODE_ENV !== 'production'; this.gl.outputColorSpace = THREE.LinearSRGBColorSpace; this.gl.toneMapping = THREE.NoToneMapping; this.gl.info.autoReset = false
-    this.post = new Post(this.gl, tier, TIERS[tier].samples); this.polish = new Polish(this.gl, tier); this.sky = new Sky(this.scene, this.u); this.house = new House(this); this.works = new Works(this); this.visitor = new Visitor(this); this.film = new Film(this)
+    this.lone = ownGleam(tier, chipOf(this.gl.getContext())); this.post = new Post(this.gl, tier, TIERS[tier].samples); this.polish = new Polish(this.gl, tier); this.sky = new Sky(this.scene, this.u); this.house = new House(this); this.works = new Works(this); this.visitor = new Visitor(this); this.film = new Film(this)
     this.works.onMoved = () => this.settlePosts()
     this.ro = new ResizeObserver(() => { this.resize(); if (this.blank && this.seenOnce && !this.paused) this.frame(0.0001); this.blank = false }); this.ro.observe(canvas.parentElement ?? canvas); this.resize()
   }
@@ -212,7 +216,7 @@ export class Engine {
     this.sight = P.SIGHT.look(c.position); const sees = this.sees(zone); if (step === undefined || this.eyes) { this.works.stream(sees, this.post.fade <= 0 ? 6 : 2); this.house.stream(sees, this.sight) }
     this.works.show(sees); this.house.show(sees, dt, this.sight); this.sky.show(this.house.sky, dt, BELLS.has(zone)); this.plain?.show(zone, sees, dt); this.signs?.show(sees); for (const f of this.onFrame) f(dt)
     const draw = (cam: THREE.PerspectiveCamera, to: THREE.WebGLRenderTarget | null) => { this.gl.setClearColor(0x020202, 1); this.gl.setRenderTarget(this.post.scene); this.gl.clear(); this.gl.render(this.scene, cam); this.post.lid = this.visitor.lid; this.post.run(to) }
-    const floor = this.eyes ? null : this.house.floorAt(zone); if (floor === null) this.polish.rest(); else this.polish.draw(this.scene, c, floor, this.post.scene.width, this.post.scene.height)
+    const floor = this.eyes ? null : this.house.floorAt(zone); if (!floor) this.polish.rest(); else { if (floor.open) this.sky.mesh.layers.enable(LAYER); else this.sky.mesh.layers.disable(LAYER); this.sky.above.value = 1; this.polish.draw(this.scene, c, floor, this.post.scene.width, this.post.scene.height); this.sky.above.value = 0 }
     if (this.eyes) for (const e of this.eyes) draw(e.cam, e.to); else draw(c, null)
     this.stats = { calls: this.gl.info.render.calls, triangles: this.gl.info.render.triangles, programs: this.gl.info.programs?.length ?? 0, ms: performance.now() - t0, scale: this.scale }
     this.seenOnce = true; if (step === undefined && real > 0) this.pace(real * 1000)

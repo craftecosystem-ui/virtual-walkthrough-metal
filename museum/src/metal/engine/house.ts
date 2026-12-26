@@ -8,7 +8,7 @@ import * as P from '../world/plan'
 import { TUBE, type Seen } from '../world/sight'
 import type { Crowd } from '../world/crowd'
 import { parted, unfinished, type Outer } from '../world/shell'
-import { gridOf, lampsOf, lampsOnly, merged, nearOf, pairAt, type Beam, type Grid } from './beams'
+import { DRAWN, apartOf, namesFrom, gridOf, lampsOf, lampsOnly, merged, nearOf, pairAt, type Apart, type Beam, type Grid } from './beams'
 import { Embers } from './embers'
 import { Folk } from './folk'
 import { atStand, capOf, pairOf, type Cap } from './caps'
@@ -23,6 +23,7 @@ import { BEYOND, faceNear, lightNear, panels } from './beyond'
 import { closet, DARK, dimmed, ends, inAir, keepsOf, leaves, LID, lid, plate, unbuilt } from './shut'
 import { levelAt } from './foot'
 import { LAYER, HIGH, mirrors, type Polished } from './polish'
+import { paneSeen, panesOf, panesShown } from './panes'
 import { Wake } from './wake'
 import { glowOf, Motion, type Moving } from './keys/motion'
 import type { Sparks } from './keys/sparks'
@@ -41,7 +42,9 @@ import { alongOf, nearestOf, Swing, type Ring } from './rings'
 import { get, type Tier } from './state'
 
 type V3 = [number, number, number]
-interface PackedSkin { metres: [number, number]; normalScale?: number; colour?: string; colourFactor?: V3; normal?: string; orm?: string; files?: { colour?: Files; normal?: Files; rm?: Files }; roughFactor?: number; metalFactor?: number; f0?: number; cut?: number; glowColour?: V3; glowFactor?: V3; twoSided?: boolean; blend?: string }
+/** Of how many lamps a point is lit one by one, into how many points a wide one is parted at most, along and across, and how much of a cell a lamp takes to fade. */
+export const APART = { value: new THREE.Vector4(DRAWN, 2, 2, 0.15) }
+interface PackedSkin { metres: [number, number]; normalScale?: number; colour?: string; colourFactor?: V3; normal?: string; orm?: string; files?: { colour?: Files; normal?: Files; rm?: Files }; roughFactor?: number; metalFactor?: number; f0?: number; ball?: boolean; cut?: number; glowColour?: V3; glowFactor?: V3; twoSided?: boolean; blend?: string }
 interface Moves { parts?: Moving[]; sparks?: Sparks[]; embers?: { skin: string } }
 interface Fanned { by: Moving; glow: THREE.Vector3; own: THREE.Vector3 }
 interface Shake extends Uniforms { uTime: THREE.IUniform<number>; uHang: THREE.IUniform<THREE.Vector3>; uVisitor: THREE.IUniform<THREE.Vector4> }
@@ -50,7 +53,7 @@ type Move = string | { at: V3; axis: V3; degrees: number; waits?: string }
 interface Turned { covers: string | string[]; az: number; centre: [number, number] }
 interface PackedRoom {
   waits?: boolean; outer?: Outer; polished?: Polished; wakes?: { glints: string[] }; aims?: boolean; disc?: { at: V3; r: number; tone: V3 }; crowd?: Crowd; covers: string[]; glb: string; mid?: string; distant?: string; far?: string; from?: ListInfo['from']; lists?: ListInfo['lists']; turns?: Record<string, Ring>; motion?: Moves; blocked?: Required<Post>[]; sees?: string[]; sky?: { file: string; size: number }; light?: string; captures?: Cap[]; hull?: { axis: [number, number]; profile: [number, number][] } | null
-  lamps?: Lamp[]; flames?: { file: string; count: number }; door?: Record<string, number | null>; lightParts?: { from: V3[]; file: string }[]; moves?: Record<string, Move>; turned?: Turned[]; stands?: Record<string, { top: number; at?: [number, number]; turn?: number; tilt?: P.Tilt; pose?: number[][]; shift?: number[]; case?: number[]; large?: P.Large }>; skins: Record<string, string>; bounds?: { min: V3; max: V3 }; expose?: number; above?: number; pit?: number; beams?: Beam[]
+  lamps?: Lamp[]; flames?: { file: string; count: number }; door?: Record<string, number | null>; lightParts?: { from: V3[]; file: string }[]; moves?: Record<string, Move>; turned?: Turned[]; stands?: Record<string, { top: number; at?: [number, number]; turn?: number; tilt?: P.Tilt; pose?: number[][]; shift?: number[]; case?: number[]; large?: P.Large }>; skins: Record<string, string>; bounds?: { min: V3; max: V3 }; expose?: number; above?: number; pit?: number; beams?: Beam[]; apart?: boolean; named?: string; /** Of a skin: how much of each of four lamps arrives, over a box of the light picture. */ shades?: Record<string, { file: string; size: number; box: [number, number, number, number]; beams: [number, number, number, number] }>
 }
 interface Index { rooms: Record<string, PackedRoom>; skins: Record<string, PackedSkin> }
 interface Points { colour: Picture[]; metres: [number, number]; at: Float32Array; door: number }
@@ -59,7 +62,7 @@ interface Gate { node: THREE.Object3D; base: THREE.Matrix4; id: string | null; s
 interface Cell { from: number[]; lists: THREE.Object3D[][]; box: THREE.Box3 | null; at: number; ring: Turning | null }
 interface Turning { ring: Ring; swing: Swing; nodes: { node: THREE.Object3D; base: THREE.Matrix4 }[]; way: THREE.Matrix4; back: THREE.Matrix4; at: number; along: Float32Array }
 interface Place { id: string; zones: Set<P.ZoneId>; covers: string[]; turn: THREE.Matrix4; root: THREE.Group; light: Lighting; others: Map<number, Lighting>; shapes: THREE.Object3D[]; cells: Cell[]; rings: Turning[]; motion: Motion | null; coals: Fanned[]; shake: Shake | null; wake: { m: Wake; u: Uniforms; x: number; z: number } | null; air: Air; sparks: THREE.Mesh | null; folk: Folk | null; flames: THREE.Mesh | null; glass: Glass | null; steps: THREE.Mesh[]; hinges: Hinge[]; gates: Gate[]; tray: THREE.Object3D[]; until: { node: THREE.Object3D; id: string; cell: Cell | null }[]; cubes: Picture[]; rides: boolean; called: number; open: boolean }
-interface Suite { ahead?: ReturnType<typeof merged>; id: string; info: PackedRoom; places: Place[]; state: 'away' | 'coming' | 'here'; pictures: Picture[]; light: Picture | null; lightMetres: number; points: Points[]; seen: number; lost: number; box: THREE.Box3; grids: Grid[]; sky: Picture | null; grain: number; solid: number; freed: number }
+interface Suite { paned?: Uint8Array | null; apart?: Apart; shades?: Record<string, { uShade: { value: THREE.DataTexture }; uShadeAt: THREE.IUniform; uShadeOf: THREE.IUniform }>; ahead?: ReturnType<typeof merged>; id: string; info: PackedRoom; places: Place[]; state: 'away' | 'coming' | 'here'; pictures: Picture[]; light: Picture | null; lightMetres: number; points: Points[]; seen: number; lost: number; box: THREE.Box3; grids: Grid[]; sky: Picture | null; grain: number; solid: number; freed: number }
 
 const RAD = Math.PI / 180, FACE: ((s: number, t: number) => V3)[] = [(s, t) => [1, -t, -s], (s, t) => [-1, -t, s], (s, t) => [s, 1, t], (s, t) => [s, -1, -t], (s, t) => [s, -t, 1], (s, t) => [-s, -t, -1]]
 const SHARP: Record<Tier, number> = { low: 4, medium: 8, high: 8 }
@@ -168,7 +171,8 @@ export class House {
     return l
   }
   /** The lighting of a skin: that of its place, or for a skin with a panorama of its own the same one with another mirror. */
-  private lit(s: Suite, p: Place, skin: string): Lighting {
+  private lit(s: Suite, p: Place, skin: string): Lighting { const l = this.lit_(s, p, skin), q = s.shades?.[skin]; return q ? { ...l, ...q } : l }
+  private lit_(s: Suite, p: Place, skin: string): Lighting {
     const k = capOf(s.info.captures ?? [], skin); if (!k) return p.light; let l = p.others.get(k); if (l) return l
     l = { ...p.light, uCap: { value: this.cubes.in }, uCapAt: { value: new THREE.Vector3() }, uTurn: { value: new THREE.Vector3() } }; for (const n of ['uCap2', 'uCapAt2', 'uMix']) delete l[n]
     p.others.set(k, l); return l
@@ -223,7 +227,7 @@ export class House {
   private picture(s: Suite, source: Source, kind: 'light' | 'cap' | 'skin') { const p = this.pictures.take(source, kind); s.pictures.push(p); return p }
   private cover(s: Suite, name: string): { cover: Cover; own: Picture[] } {
     const k: PackedSkin = this.index.skins[s.info.skins[name]] ?? { metres: [1, 1] }, own: Picture[] = [], f = this.pictures.helped ? k.files : undefined, pic = (source?: Source) => { if (!source) return null; const p = this.picture(s, source, 'skin'); own.push(p); return p.held }
-    return { own, cover: { colour: pic(f?.colour ?? k.colour), normal: pic(f?.normal ?? k.normal), orm: pic(f?.rm ?? k.orm), rm: !!f?.rm, metres: k.metres, normalScale: k.normalScale ?? 1, tint: k.colourFactor ?? [0.4, 0.36, 0.3], rough: k.roughFactor ?? 0.5, metal: k.metalFactor ?? 0, f0: k.f0 ?? 0.04, cut: k.cut ?? 0, glow: k.glowColour ?? null, glowAll: k.glowFactor ?? null, twoSided: !!k.twoSided || !!k.cut, adds: k.blend === 'add', breathes: s.info.motion?.embers?.skin === name } }
+    return { own, cover: { colour: pic(f?.colour ?? k.colour), normal: pic(f?.normal ?? k.normal), orm: pic(f?.rm ?? k.orm), rm: !!f?.rm, metres: k.metres, normalScale: k.normalScale ?? 1, tint: k.colourFactor ?? [0.4, 0.36, 0.3], rough: k.roughFactor ?? 0.5, metal: k.metalFactor ?? 0, f0: k.f0 ?? 0.04, cut: k.cut ?? 0, glow: k.glowColour ?? null, glowAll: k.glowFactor ?? null, twoSided: !!k.twoSided || !!k.cut, adds: k.blend === 'add', ball: !!k.ball, breathes: s.info.motion?.embers?.skin === name } }
   }
   /** The low steps in the cases of a place, in a skin of the room. Each takes the baked light of the felt it stands on, point for point. */
   private async step(s: Suite, p: Place, covers: Map<string, Cover>) {
@@ -283,17 +287,18 @@ export class House {
   }
   private dress(s: Suite, place: Place, from: THREE.Object3D, covers: Map<string, Cover>, made: Map<string, THREE.RawShaderMaterial>) {
     const floors = mirrors(this.e.tier, s.info.polished) ? s.info.polished : undefined, wakes = s.info.wakes, wake = wakes ? this.wakeOf(place) : null, o = from.clone(true), map = s.light?.held ?? { value: this.pictures.blank.light }, part = s.light?.mask ?? { value: this.pictures.whole }
-    o.traverse((n) => { n.matrixAutoUpdate = false; const m = n as THREE.Mesh; if (!m.isMesh) return; const name = nameOf(m), shake = this.shaken(s, place, m), by = s.info.motion?.parts?.find((q) => q.coals && partOf(m, q.coals.part)), key = `${name}${shake ? '~' : ''}${by ? `^${by.part}` : ''}`; let x = made.get(key); if (!x) made.set(key, (x = roomMaterial(this.given(place), this.lit(s, place, name), map, covers.get(name) ?? BLANK, part, shake && wake ? { ...shake, ...wake.u } : shake, null, null, floors?.skins.includes(name) ? { ...this.e.polish.own, ...this.ahead(s, floors) } : null, wake && wakes!.glints.includes(name) ? wake.u : null))); if (by && x.uniforms.uGlow && !place.coals.some((c) => c.glow === x.uniforms.uGlow.value)) { const glow = x.uniforms.uGlow.value as THREE.Vector3; place.coals.push({ by, glow, own: glow.clone() }) } x.userData.skin = name; m.material = x; m.renderOrder = covers.get(name)?.adds ? 11 : 2; if (floors && !floors.skins.includes(name) && !covers.get(name)?.adds) { const b = m.geometry.boundingBox ?? (m.geometry.computeBoundingBox(), m.geometry.boundingBox!); if (b.clone().applyMatrix4(m.matrixWorld).min.y < floors.y + (floors.high ?? HIGH)) m.layers.enable(LAYER) } })
+    o.traverse((n) => { n.matrixAutoUpdate = false; const m = n as THREE.Mesh; if (!m.isMesh) return; const name = nameOf(m), shake = this.shaken(s, place, m), by = s.info.motion?.parts?.find((q) => q.coals && partOf(m, q.coals.part)), key = `${name}${shake ? '~' : ''}${by ? `^${by.part}` : ''}`; let x = made.get(key); if (!x) made.set(key, (x = roomMaterial(this.given(place), this.lit(s, place, name), map, covers.get(name) ?? BLANK, part, shake && wake ? { ...shake, ...wake.u } : shake, null, null, floors?.skins.includes(name) ? { ...this.e.polish.own, ...this.ahead(s, floors) } : null, wake && wakes!.glints.includes(name) ? wake.u : null))); if (by && x.uniforms.uGlow && !place.coals.some((c) => c.glow === x.uniforms.uGlow.value)) { const glow = x.uniforms.uGlow.value as THREE.Vector3; place.coals.push({ by, glow, own: glow.clone() }) } x.userData.skin = name; m.material = x; m.renderOrder = covers.get(name)?.adds ? 11 : 2; if (floors && !floors.skins.includes(name) && !covers.get(name)?.adds) { const b = m.geometry.boundingBox ?? (m.geometry.computeBoundingBox(), m.geometry.boundingBox!); if (b.clone().applyMatrix4(m.matrixWorld).min.y < floors.y + (floors.high ?? (floors.open ? Infinity : HIGH))) m.layers.enable(LAYER) } })
     o.visible = false; this.airOf(s, o, covers); place.root.add(o); o.updateMatrixWorld(true); return o
   }
   private wakeOf(p: Place) { return (p.wake ??= { m: new Wake(), u: { uMoment: { value: new THREE.Vector4(-1, 0, 0, 0) } }, x: 1e3, z: 1e3 }) }
   /** The lamps that a rough floor in the open air mirrors from afar, few and wide. */
   private ahead(s: Suite, floor: Polished): Uniforms {
+    if (floor.panes && s.info.beams) { const [a, b] = floor.panes, own = this.e.tier !== 'high' ? {} : { uPanes: { value: new THREE.Vector2(a, b) }, uPoints: { value: 3 }, ...panesOf(s.info.beams.slice(a, b + 1), 3), ...paneSeen(b + 1 - a, s.paned ?? null, floor.open ?? [0, 0, 1]) }; if (s.apart) return own; const g = gridOf(s.info.beams.filter((_, i) => i < a || i > b), s.box); s.grids.push(g); return { ...own, uBeam: { value: g.vector }, uBeamC: { value: g.colour } } }
     if (!floor.across || !lampsOnly(s.info.beams)) return {}
     s.ahead ??= merged(s.info.beams, floor.across); return { uFarAt: { value: s.ahead.map((l) => new THREE.Vector4(...l.at, l.wide)) }, uFarTone: { value: s.ahead.map((l) => new THREE.Vector3(...l.tone)) } }
   }
   /** The height of the polished floor the visitor is over, if there is one here. */
-  floorAt(zone: P.ZoneId): number | null { for (const s of this.suites) if (mirrors(this.e.tier, s.info.polished) && s.state === 'here') for (const p of s.places) if (p.root.visible && p.zones.has(zone)) return s.info.polished.y; return null }
+  floorAt(zone: P.ZoneId): Polished | null { for (const s of this.suites) if (mirrors(this.e.tier, s.info.polished) && s.state === 'here') for (const p of s.places) if (p.root.visible && p.zones.has(zone)) return s.info.polished; return null }
   private awake(s: Suite, p: Place, local: THREE.Vector3, zone: boolean, dt: number, calm: boolean) {
     const w = p.wake!, axis = s.info.hull?.axis ?? [0, 0], x = zone ? local.x - axis[0] : 1e3, z = zone ? local.z - axis[1] : 1e3, pace = dt > 0 ? Math.hypot(x - w.x, z - w.z) / dt : 0; w.x = x; w.z = z
     const q = w.m.step(x, z, pace, dt, calm); if (q) { (w.u.uMoment.value as THREE.Vector4).set(q.time, q.strength, q.from, q.glow); tell({ k: 'wake', loud: q.tone }) }
@@ -367,11 +372,12 @@ export class House {
       if (s.info.sky) s.sky = this.picture(s, s.info.sky.file, 'cap'); if (s.info.light) s.light = this.picture(s, s.info.light, 'light'); const cubes = (s.info.captures ?? []).map((c) => this.picture(s, c.file, 'cap'))
       await rest(); this.measure(s, scene, own); if (s.box.isEmpty()) s.box.setFromObject(scene); if (worn) s.points.push({ colour: worn.own, metres: worn.cover.metres, at: Float32Array.from(s.info.crowd!.people.flatMap((p) => [p.at[0], p.at[1] + 1.2, p.at[2]])), door: 1e9 }); await rest()
       const fire = (list && (await list)) || flamesOf(s.info.lamps ?? [])
-      if (s.info.beams?.length) { const few = lampsOnly(s.info.beams), g = few ? lampsOf(s.info.beams, s.box) : gridOf(s.info.beams, s.box); s.grids.push(g); for (const p of s.places) Object.assign(p.light, { uBeam: { value: g.vector }, uBeamC: { value: g.colour }, uLow: { value: g.low }, uPer: { value: g.per }, ...(few && { uFew: { value: 1 } }) }); await rest() }
+      if (s.info.beams?.length) { const few = lampsOnly(s.info.beams), whole = !few && !!s.info.apart && this.e.lone, g = few ? lampsOf(s.info.beams, s.box) : gridOf(s.info.beams, s.box, undefined, whole); s.grids.push(g); const file = whole && s.info.named ? await fetch(s.info.named).then(async (r) => (r.ok ? namesFrom(await new Response(r.body!.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()) : null)).catch(() => null) : null, one = whole ? apartOf(s.info.beams, s.box, file) : null; if (one) s.apart = one; if (s.info.polished?.seen) s.paned = await fetch(s.info.polished.seen).then(async (r) => (r.ok ? new Uint8Array(await new Response(r.body!.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()) : null)).catch(() => null); if (one && s.info.shades) { s.shades = {}; for (const [skin, q] of Object.entries(s.info.shades)) { const r = await fetch(q.file); if (!r.ok) continue; const t = new THREE.DataTexture(new Uint8Array(await r.arrayBuffer()), q.size, q.size); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true; s.shades[skin] = { uShade: { value: t }, uShadeAt: { value: new THREE.Vector4(q.box[0], q.box[1], 1 / (q.box[2] - q.box[0]), 1 / (q.box[3] - q.box[1])) }, uShadeOf: { value: new THREE.Vector4(...q.beams) } } } } for (const p of s.places) Object.assign(p.light, { ...(one && { uWho: { value: one.who }, uApart: APART, uLamps: { value: one.list } }), uBeam: { value: g.vector }, uBeamC: { value: g.colour }, uLow: { value: g.low }, uPer: { value: g.per }, ...(few && { uFew: { value: 1 } }) }); await rest() }
       const small = smallFlames(fire); if (small.length) { const g = nearOf(small); s.grids.push(g); for (const p of s.places) Object.assign(p.light, { uNear: { value: g.vector }, uNearLow: { value: g.low }, uNearPer: { value: g.per }, uNearTone: { value: g.tone } }); await rest() }
       for (const p of s.places) {
         const made = new Map<string, THREE.RawShaderMaterial>(); p.cubes = cubes; p.shapes = scenes.map((o) => this.dress(s, p, o, covers, made)); this.sort(s, p, lists)
         const moves = s.info.motion; if (moves?.parts?.length) { p.motion = new Motion(moves.parts, p.shapes, partOf); if (p.motion.missing.length) console.warn('[metal] nothing is called', s.id, p.motion.missing) } if (moves?.sparks?.length && !get().still) { p.sparks = this.embers.rise(moves.sparks, p.id); p.root.add(p.sparks); p.sparks.updateMatrixWorld(true) }
+        const shown = this.e.tier !== 'high' && mirrors(this.e.tier, s.info.polished) ? s.info.polished.panes : undefined; if (shown && s.info.beams) { const m = panesShown(s.info.beams.slice(shown[0], shown[1] + 1), this.given(p)); p.steps.push(m); p.root.add(m); m.updateMatrixWorld(true) }
         if (fire.length) { p.flames = this.flames.light(fire, p.id, s.id === 'outside', s.info.expose); p.flames.visible = false; if (mirrors(this.e.tier, s.info.polished)) p.flames.traverse((n) => n.layers.enable(LAYER)); p.root.add(p.flames); p.flames.updateMatrixWorld(true) } const cased = Object.keys(s.info.stands ?? {}).map((k) => P.SLOT_BY_ID[k]).filter((q) => q?.case && p.covers.includes(q.room)); if (cased.length) { p.glass = new Glass(cased, p.turn, this.given(p), p.light); p.root.add(p.glass.mesh); p.glass.mesh.updateMatrixWorld(true) } await this.step(s, p, covers); this.hall(s, p, covers); this.close(s, p, covers); this.hang(s, p)
         if (folk && worn && s.info.crowd) { p.folk = new Folk(folk, s.info.crowd, roomMaterial(this.given(p), this.lit(s, p, skin), { value: this.pictures.blank.light }, worn.cover, { value: this.pictures.whole }, null, null, { uFade: { value: new THREE.Vector2(...s.info.crowd.fade) } }), named); p.root.add(p.folk.root); if (mirrors(this.e.tier, s.info.polished)) p.folk.root.traverse((o) => { if (o.name !== 'folk feet') o.layers.enable(LAYER) }) }
       }
@@ -394,7 +400,7 @@ export class House {
       p.others.clear(); p.glass?.dispose(); p.glass = null; for (const m of p.steps) { m.removeFromParent(); m.geometry.dispose(); (m.material as THREE.Material).dispose() } p.steps = []; if (p.flames) { p.flames.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); p.flames.removeFromParent() } if (p.sparks) { p.sparks.geometry.dispose(); p.sparks.removeFromParent() } p.folk?.dispose(); p.folk = null; p.flames = p.sparks = p.motion = p.shake = p.wake = null; p.air.rest(); p.coals = []; p.shapes = []; p.cells = []; p.rings = []; p.hinges = []; p.tray = []; p.until = []; p.gates = []; p.cubes = []; p.called = 0; p.open = false; p.root.visible = false; for (const k of ['uBeam', 'uBeamC', 'uLow', 'uPer', 'uNear', 'uNearLow', 'uNearPer', 'uNearTone']) delete p.light[k]
       p.light.uCap.value = this.cubes.in; if (p.light.uCap2) p.light.uCap2.value = this.cubes.in
     }
-    for (const g of shapes) g.dispose(); for (const m of stuffs) m.dispose(); for (const g of s.grids) { g.vector.dispose(); g.colour.dispose() } s.grids = []; for (const p of s.pictures) this.pictures.give(p); s.pictures = []; s.light = null; s.sky = null; s.points = []; s.solid = 0; s.state = 'away'
+    for (const g of shapes) g.dispose(); for (const m of stuffs) m.dispose(); for (const g of s.grids) { g.vector.dispose(); g.colour.dispose() } s.grids = []; s.apart?.who.dispose(); s.apart?.list.dispose(); s.apart = undefined; for (const q of Object.values(s.shades ?? {})) q.uShade.value.dispose(); s.shades = undefined; for (const p of s.pictures) this.pictures.give(p); s.pictures = []; s.light = null; s.sky = null; s.points = []; s.solid = 0; s.state = 'away'
   }
 
   aim() {

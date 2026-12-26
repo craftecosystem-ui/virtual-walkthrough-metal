@@ -22,7 +22,7 @@ test('every work, enlargements too, is made with the exposure of its room and th
 })
 test('an enlargement shares the lamps and the finish of its coin, steps, panes, the hall behind the door and a closed way the exposure of their room', () => {
   assert.match(src('engine/works.ts'), /q\.finish !== coin\.finish/); assert.match(src('engine/works.ts'), /q\.uniforms\.uKey = coin\.uniforms\.uKey; q\.uniforms\.uRim = coin\.uniforms\.uRim/)
-  assert.equal(src('engine/house.ts').split('this.given(p').length - 1, 7); assert.ok(!src('engine/house.ts').includes('roomMaterial(this.e.u'))
+  assert.equal(src('engine/house.ts').split('this.given(p').length - 1, 8); assert.ok(!src('engine/house.ts').includes('roomMaterial(this.e.u'))
 })
 test('a work that is not to be opened is not opened through its case either', () => { assert.match(src('engine/engine.ts'), /pickCase\(.*pressOf\(plainId\(q\.piece\.id\)\) !== 'none'/) })
 test('the flames keep their own loudness under what is set for the room', () => { assert.match(src('sound/index.ts'), /q\.loud \* this\.set\(l\)\.own/) })

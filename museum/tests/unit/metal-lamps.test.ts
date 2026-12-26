@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as THREE from 'three'
-import { lampsOf, lampsOnly, pairAt, strongest, type Beam } from '../../src/metal/engine/beams'
+import { lampsOf, lampsOnly, pairAt, strongest, type Beam, ownGleam } from '../../src/metal/engine/beams'
 import { FIRE_FROM, Flames, lowered, smallFlames } from '../../src/metal/engine/flames'
 
 const lamp = (x: number, y: number, z: number, p = 100): Beam => ({ at: [x, y, z], to: [x, y - 1, z], power: [p, p, p], round: 0.5 })
@@ -21,7 +21,7 @@ test('a tall fire does not light the things about it as if it were the flame of 
   assert.deepEqual([...smallFlames(Float32Array.from([1, 2, 3, 0.0625, 4, 5, 6, 7.5]))], [1, 2, 3, 0.0625]); assert.equal(smallFlames(new Float32Array(0)).length, 0); assert.match(readFileSync('src/metal/engine/house.ts', 'utf8'), /nearOf\(small\)/)
 })
 test('the evening air lies over the open air alone, and lamps brighten a metal toward its edge', () => {
-  const s = readFileSync('src/metal/engine/metal.ts', 'utf8'); assert.equal(s.split('hazed(').length, 2); assert.match(s, /#if defined\(FEW\)\|\|defined\(OUTER\)\n {2}o3=hazed\(o3,vP,eye\);\n#endif/); assert.match(s, /#ifdef FEW\n {2}o3\+=\(1\.-base\)\*rim\*more\*metal;\n#endif/)
+  const s = readFileSync('src/metal/engine/metal.ts', 'utf8'); assert.equal(s.split('hazed(').length, 2); assert.match(s, /#if defined\(FEW\)\|\|defined\(OUTER\)\n {2}o3=hazed\(o3,vP,eye\);\n#endif/); assert.match(s, /#if defined\(FEW\)\|\|defined\(APART\)\n {2}o3\+=\(1\.-base\)\*rim\*more\*metal;\n#endif/)
 })
 test('fires cover what is behind them, small flames shine through each other', () => {
   const f = new Flames({}, { value: 1 }), dst = (m: THREE.Object3D) => ((m as THREE.Mesh).material as THREE.Material).blendDst, small = [1, 2, 3, 0.06], big = [4, 5, 6, 7.5], one = f.light(Float32Array.from(big), 'a'), two = f.light(Float32Array.from([...small, ...big]), 'b')
@@ -36,6 +36,9 @@ test('a work has the lamps that its room aims at it, from where they hang', () =
 test('every room that tells of its lamps lights its works with them, one that says no does not', () => {
   const h = readFileSync('src/metal/engine/house.ts', 'utf8'), rooms = JSON.parse(readFileSync('public/rooms/index.json', 'utf8')).rooms as Record<string, { aims?: boolean; beams?: Beam[] }>, added = JSON.parse(readFileSync('scripts/rooms/added.json', 'utf8'))
   assert.match(h, /!s\?\.info\.beams\?\.length \|\| s\.info\.aims === false \|\| lampsOnly\(s\.info\.beams\)\) return null/); assert.deepEqual(Object.keys(rooms).filter((k) => rooms[k].aims === false), ['silver']); assert.equal(added.silver.aims, false)
+})
+test('each lamp has a highlight of its own on the high step alone, and not on Apple chips', () => {
+  assert.equal(ownGleam('high', 'ANGLE (NVIDIA GeForce)'), true); assert.equal(ownGleam('medium', 'ANGLE (NVIDIA GeForce)'), false); assert.equal(ownGleam('high', 'ANGLE (Apple, ANGLE Metal Renderer: Apple M2)'), false)
 })
 test('the fires under the Round burn half as high and none becomes a small flame', () => {
   assert.deepEqual([...lowered(Float32Array.from([1, 2, 3, 6, 4, 5, 6, 0.75]))], [1, 2, 3, 3, 4, 5, 6, FIRE_FROM]); assert.match(readFileSync('src/metal/engine/house.ts', 'utf8'), /flames\.light\(fire, p\.id, s\.id === 'outside', s\.info\.expose\)/)
