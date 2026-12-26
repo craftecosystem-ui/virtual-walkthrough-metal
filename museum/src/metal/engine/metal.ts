@@ -342,7 +342,18 @@ export const workMaterial = (u: Uniforms, s: Skin, finish: THREE.Vector4 | null 
 
 /** The glass of a work, such as that of a watch: known by the word on its material, for its mesh has the name of the whole work. Seen through, with the room mirrored in it. */
 export const isGlass = (m: { name: string; transparent: boolean }) => m.name === 'glass' && m.transparent
-export const workGlass = (u: Uniforms) => glassMaterial(u, u as Lighting, new THREE.Vector2(-1, 0))
+/** Clear glass has no picture and no colour of its own. */
+export const isClear = (m: { map: THREE.Texture | null; color: THREE.Color }) => !m.map && Math.min(m.color.r, m.color.g, m.color.b) > 0.98
+/** Coloured glass: as much of its own colour, picture and relief as it is opaque, lit as the work is; the rest is seen through, and the room is mirrored over both. Where its file calls it metal, the colour goes into the mirror. */
+const TINT_FS = `${HEAD}in vec3 vW;in vec3 vN;in vec2 vUv;in vec4 vC;out vec4 o;uniform vec3 cameraPosition;uniform sampler2D uMap;uniform sampler2D uNrm;uniform sampler2D uMR;uniform vec4 uHas;uniform vec4 uTone;uniform vec2 uGrain;uniform vec3 uKeyDir;uniform vec3 uRimDir;uniform vec3 uKey;uniform vec3 uRim;${GIVE}${LOOK}
+void main(){
+  vec3 v=normalize(cameraPosition-vW),N=normalize(vN);if(dot(N,v)<0.)N=-N;vec4 b=uHas.x>.5?texture(uMap,vUv):vec4(1.);vec2 m=(uHas.z>.5?texture(uMR,vUv).gb:vec2(1.))*uGrain;vec3 n=N,t=texture(uNrm,vUv).xyz*2.-1.;t.y*=uHas.w;
+  vec3 px=dFdx(vW),py=dFdy(vW);vec2 ux=dFdx(vUv),uy=dFdy(vUv);vec3 A=cross(py,N),C=cross(N,px),T=A*ux.x+C*uy.x,B=A*ux.y+C*uy.y;float k=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-20));if(uHas.y>.5)n=normalize(T*k*t.x+B*k*t.y+N*t.z);
+  vec3 base=(b.rgb*b.rgb*(b.rgb*.305306+.682171)+b.rgb*.012523)*uTone.rgb;float a=clamp(b.a*uTone.a,0.,1.),metal=clamp(m.y,0.,1.),rough=max(.0144,m.x*m.x),nv=clamp(dot(n,v),.03,1.),f=.04+.96*pow(1.-nv,5.);f=2.*f/(1.+f);
+  vec3 p=(uFrame*vec4(vW,1.)).xyz,M=mat3(uFrame)*n,R=mat3(uFrame)*reflect(-v,n);float wide;vec3 L=image(p,R,rough,wide)+disc(p,R,rough),lit=textureLod(uCap,soft(p,M),7.).rgb+discOn(p,M)+uKey*max(dot(n,uKeyDir),0.)+uRim*max(dot(n,uRimDir),0.);
+  vec3 back=mix(vec3(f),max(base,vec3(f)),a*metal);o=vec4(give(base*(1.-metal)*lit*a*(1.-f)+L*back).rgb,1.-(1.-a)*(1.-f));
+}`
+export const workGlass = (u: Uniforms, s: (Skin & { tone: THREE.Vector4 }) | null = null) => (s ? raw(WORK_VS, TINT_FS, { ...u, uMap: { value: s.map }, uNrm: { value: s.nrm }, uMR: { value: s.mr }, uHas: { value: new THREE.Vector4(s.map ? 1 : 0, s.nrm ? 1 : 0, s.mr ? 1 : 0, s.up ? 1 : -1) }, uTone: { value: s.tone }, uGrain: { value: s.own?.grain ?? new THREE.Vector2(0.04, 0) } }, { side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }) : glassMaterial(u, u as Lighting, new THREE.Vector2(-1, 0)))
 
 export interface Cover { colour: THREE.IUniform | null; normal: THREE.IUniform | null; orm: THREE.IUniform | null; rm: boolean; metres: [number, number]; normalScale: number; tint: [number, number, number]; rough: number; metal: number; f0: number; cut: number; glow: [number, number, number] | null; glowAll: [number, number, number] | null; twoSided: boolean; adds?: boolean; breathes?: boolean; /** Its glowing shapes are balls: they look round. */ ball?: boolean }
 export interface Kind { cut?: boolean; beams?: boolean; two?: boolean; few?: boolean }

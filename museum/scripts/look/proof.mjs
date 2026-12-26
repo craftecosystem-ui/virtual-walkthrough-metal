@@ -1,0 +1,58 @@
+/**
+ * Works whose archives are not proven yet (`-draw`), drawn once by the engine, each on its own stand in its own room. They come into this one look and never into
+ * the museum: sources.json refuses such archives, and nothing here is kept.
+ *   node scripts/look/proof.mjs lay <delivery>         fetches the archives of proof.json, compares their digests and lays their works into the checkout of this run
+ *   node scripts/look/proof.mjs draw <address> <out>   three pictures a work, and a sheet a room: from near, from 4 m, and from 4 m with the far file alone
+ */
+import { createHash } from 'node:crypto'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { fetched } from '../deploy/gather.mjs'
+
+const [what, a, b, tier = 'medium'] = process.argv.slice(2), read = (f) => JSON.parse(fs.readFileSync(f, 'utf8')), write = (f, v) => fs.writeFileSync(f, `${JSON.stringify(v, null, 1)}\n`), TOLD = path.join(os.tmpdir(), 'proof.json')
+const round = (v) => +v.toFixed(4)
+
+if (what === 'lay' && a) {
+  const F = { all: 'src/metal/world/collection.json', dims: 'src/metal/content/dims.json', works: 'scripts/deploy/works.json', index: 'public/rooms/index.json', plan: 'src/metal/world/drawn.json' }, all = read(F.all), dims = read(F.dims), works = read(F.works), index = read(F.index), plan = read(F.plan), told = []
+  for (const r of read(new URL('./proof.json', import.meta.url))) {
+    const to = fs.mkdtempSync(path.join(os.tmpdir(), 'proof-')); await fetched(r, to); const said = read(path.join(to, 'sources.json')), list = Array.isArray(said) ? said : said.works
+    for (const w of Array.isArray(list) ? list : Object.entries(list).map(([id, v]) => ({ id, ...v }))) {
+      const stand = plan.stands.find((s) => s.id === w.stand); if (!/^[0-9a-zA-Z_.-]{3,40}$/.test(w.id) || !stand) { console.log(`WRONG ${w.id}: no stand ${w.stand}`); process.exitCode = 1; continue }
+      const { width_x: x, height_y: h, depth_z: d } = w.size_m, area = 2.6 * (x * h + x * d + h * d) * 1e6, fine = [512, 1024, 2048].map((px, k) => round(Math.max([3, 0.5, 0.2][k], Math.sqrt(area / (px * px * 0.6)))))
+      for (const k of ['.far.glb', '.glb', '.full.glb']) { const f = path.join(to, 'works', w.id + k); if (!fs.existsSync(f)) continue; fs.copyFileSync(f, path.join(a, 'pieces', w.id + k)); works.files[w.id + k] = createHash('sha256').update(fs.readFileSync(f)).digest('hex') }
+      works.missing = works.missing.filter((m) => m.id !== w.id); if (!dims[w.id]) dims[w.id] = { w: round(x), h: round(h), d: round(d), triangles: 1, bytes: 1, fine }
+      const was = all.findIndex((p) => p.id === w.id), row = was >= 0 ? { ...all[was], slot: w.stand } : { id: w.id, title: w.title, place: '', date: '', material: '', text: '', slot: w.stand, height: round(h), real: round(h), model: `/pieces/${w.id}`, credit: w.credit ?? '', source: '', license: 'Workshop', confirmed: true, ...(w.below_m ? { below: w.below_m } : {}) }
+      if (was >= 0) all.splice(was, 1); for (let i = all.length - 1; i >= 0; i--) if (all[i].slot === w.stand) all.splice(i, 1); all.push(row)
+      const room = Object.entries(index.rooms).find(([, v]) => v.stands?.[w.stand]); if (room) index.rooms[room[0]].stands[w.stand].work = w.id
+      told.push({ id: w.id, title: w.title, stand: w.stand, room: w.stand.split('-')[0], zip: r.zip, packed: !!room }); console.log(`${w.id} ${w.title}: ${w.stand}${room ? '' : ', which its packed room does not have'}`)
+    }
+  }
+  plan.finished = [...new Set([...(plan.finished ?? []), ...told.map((t) => t.room)])]; write(F.all, all); write(F.dims, dims); write(F.works, works); write(F.index, index); fs.writeFileSync(F.plan, JSON.stringify(plan)); write(TOLD, told)
+} else if (what === 'draw' && a && b) {
+  const { default: pp } = await import('puppeteer-core'), { default: sharp } = await import('sharp'), all = read(TOLD), W = 960, H = 720, wait = (ms) => new Promise((f) => setTimeout(f, ms)); let wrong = 0; fs.mkdirSync(b, { recursive: true })
+  for (const room of [...new Set(all.map((w) => w.room))]) {
+    const mine = all.filter((w) => w.room === room), shots = []
+    const browser = await pp.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, protocolTimeout: 600000, defaultViewport: { width: W, height: H, deviceScaleFactor: 1 }, args: ['--mute-audio', '--no-sandbox', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', `--use-angle=${process.platform === 'darwin' ? 'metal' : 'default'}`] })
+    try {
+      const p = await browser.newPage(); p.on('pageerror', (e) => { wrong++; console.log(`WRONG ${room}: ${String(e.message ?? e).slice(0, 300)}`) })
+      await p.goto(`${a}/gallery?lang=en&noanalytics&nolive&quality=${tier}&autostart&noarrival&hour=day&room=link`, { waitUntil: 'domcontentloaded', timeout: 120000 }); await p.waitForFunction(() => window.__museum?.store.getState().phase === 'entered', { timeout: 420000, polling: 500 })
+      p.on('console', (m) => { if (/shader|program|GLSL/i.test(m.text())) { wrong++; console.log(`WRONG ${room}: ${m.text().slice(0, 1500)}`) } }); await p.evaluate(() => { window.__museum.engine.gl.debug.checkShaderErrors = true })
+      await p.addStyleTag({ content: 'body *:not(:has(canvas)):not(canvas) { visibility: hidden !important }' })
+      for (const w of mine) for (const [k, how] of ['near', '4 m', '4 m, far file'].entries()) {
+        const there = await p.evaluate((id, k) => {
+          const e = window.__museum.engine, q = e.placed.get(id); if (!q) return false; const size = Math.max(q.tall, q.radius * 2), far = k === 0 ? Math.max(0.35, size * 1.9) : 4, yaw = ((q.slot.yaw + (q.piece.turn ?? 0)) * Math.PI) / 180, mid = [q.slot.x, q.slot.y + q.tall / 2, q.slot.z], c = e.camera
+          if (k === 2) e.works.wants = () => 'far'; else delete e.works.wants
+          e.teleport(q.slot.x + Math.sin(yaw) * 1.3, q.slot.z - Math.cos(yaw) * 1.3, q.slot.yaw + 180, 0, q.slot.y - 1); e.fov = Math.min(60, Math.max(4, (2 * Math.atan((size * (k ? 1.7 : 0.75)) / far) * 180) / Math.PI))
+          e.rig = () => { c.position.set(mid[0] + Math.sin(yaw) * far * 0.97, mid[1] + far * 0.2, mid[2] - Math.cos(yaw) * far * 0.97); c.up.set(0, 1, 0); c.lookAt(...mid); c.updateMatrixWorld() }; return true
+        }, w.id, k); if (!there) { wrong++; console.log(`WRONG ${w.id}: not placed on ${w.stand}`); break }
+        await wait(1500); const rest = await p.waitForFunction((id) => { const e = window.__museum?.engine, q = e?.placed.get(id); return e?.house.idle && e.works.idle && e.whole && e.post.fade >= 1 && q?.far && q.root.visible }, { timeout: 180000, polling: 500 }, w.id).then(() => true, () => false); await wait(2500)
+        const step = await p.evaluate((id) => { const q = window.__museum.engine.placed.get(id); return ['far', 'near', 'full'].find((l) => q[l]?.visible) ?? 'none' }, w.id), file = path.join(b, `${room}-${w.id}-${k}.png`); await p.screenshot({ path: file }); shots.push({ file, k, w, text: `${how}: ${step}${rest ? '' : ' (not at rest)'}` }); if (!rest) wrong++; console.log(rest ? 'ok   ' : 'WRONG', w.id, how, step)
+      }
+    } catch (e) { wrong++; console.log(`WRONG ${room}: ${String(e.message ?? e).slice(0, 300)}`) } finally { await browser.close().catch(() => {}) }
+    const cw = 480, ch = 360, row = ch + 52, own = mine.filter((w) => shots.some((s) => s.w === w)), plain = (t) => t.replace(/[&<>]/g, ''); if (!own.length) continue
+    const parts = await Promise.all(shots.map(async (s) => ({ input: await sharp(s.file).resize(cw, ch).toBuffer(), left: s.k * cw, top: own.indexOf(s.w) * row }))), words = shots.map((s) => `<text x="${s.k * cw + 8}" y="${own.indexOf(s.w) * row + ch + 19}">${plain(s.text)}</text>${s.k ? '' : `<text x="8" y="${own.indexOf(s.w) * row + ch + 41}" font-weight="bold">${plain(`${s.w.id}  ${s.w.title}  (${s.w.stand}, ${s.w.zip})`)}</text>`}`).join('')
+    await sharp({ create: { width: cw * 3, height: own.length * row, channels: 3, background: '#fff' } }).composite([...parts, { input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${cw * 3}" height="${own.length * row}" font-family="Helvetica, Arial, sans-serif" font-size="15">${words}</svg>`), left: 0, top: 0 }]).jpeg({ quality: 88 }).toFile(path.join(b, `sheet-${room}.jpg`))
+  }
+  if (wrong) { console.error(`${wrong} wrong`); process.exitCode = 1 }
+} else { console.log('proof.mjs lay <delivery> | draw <address> <out>'); process.exitCode = 1 }
