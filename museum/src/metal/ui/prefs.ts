@@ -1,5 +1,6 @@
-import { useSyncExternalStore } from 'react'
+import * as React from 'react'
 import type { Tier } from '../engine/state'
+import { byName } from './chip'
 import { isLang, langsOffered, type Lang } from '../i18n/core'
 import { held, setting } from '../sutradhar/lines'
 
@@ -39,21 +40,27 @@ export function setPrefs(p: Partial<Prefs>) {
 }
 /** The map in the corner, shown or not, until the visitor says otherwise: open where there is room for it. */
 export const planShown = (plan: boolean | null) => plan ?? { wide: innerWidth > 900, open: true, closed: false }[setting('map', 'open')]
-export const usePrefs = () => useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f) } }, getPrefs, getPrefs)
+export const usePrefs = () => React.useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f) } }, getPrefs, getPrefs)
 
 const RANK: readonly Tier[] = ['low', 'medium', 'high'], onPhone = () => matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900
 /** The curators may begin lower than the device could go, never higher. */
 function atFirst(can: Tier): Tier { const want = onPhone() ? setting('quality', 'startPhone') : setting('quality', 'start'); return want === 'auto' ? can : RANK[Math.min(RANK.indexOf(want), RANK.indexOf(can))] }
 export const gradeOf = (q: Quality): Tier => (q === 'auto' ? atFirst(detectTier()) : q === 'ultra' ? 'high' : q)
 
+const LEVEL = 'metal.level', MONTH = 30 * 864e5
+let chip = ''
+export const lower = (t: Tier): Tier => RANK[Math.max(0, RANK.indexOf(t) - 1)]
+export function recalled(raw: string | null, name: string, now: number): Tier | null {
+  try { const k = JSON.parse(raw ?? 'null') as { chip?: string; tier?: Tier; at?: number } | null; return k && k.chip === name && RANK.includes(k.tier!) && now - k.at! >= 0 && now - k.at! < MONTH ? k.tier! : null } catch { return null }
+}
+export function begunTooHigh(t: Tier) { if (t !== 'low') try { localStorage.setItem(LEVEL, JSON.stringify({ chip, tier: lower(t), at: Date.now() })) } catch { } }
+
 export function detectTier(): Tier {
   const gl = document.createElement('canvas').getContext('webgl2')
   if (!gl) return 'low'
-  const x = gl.getExtension('WEBGL_debug_renderer_info'), name = String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)).toLowerCase(), big = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number
+  const x = gl.getExtension('WEBGL_debug_renderer_info'), name = String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)), big = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number; chip = name
   gl.getExtension('WEBGL_lose_context')?.loseContext()
-  const mem = (navigator as { deviceMemory?: number }).deviceMemory ?? 8, phone = onPhone()
-  if (/swiftshader|llvmpipe|softpipe|basic render/.test(name) || big < 8192) return 'low'
-  if (phone) return mem <= 4 || /mali-g[1-6]\d\b|adreno \(tm\) [1-6]/.test(name) ? 'low' : 'medium'
-  if (/nvidia|geforce|rtx|radeon rx|radeon pro|apple m\d|arc\(tm\) [ab]\d/.test(name)) return /(gt |gtx? ?[4-9]\d\d\b|mx\d)/.test(name) ? 'medium' : 'high'
-  return 'medium'
+  const can = byName(name, { phone: onPhone(), mem: (navigator as { deviceMemory?: number }).deviceMemory ?? 8, big }) ?? 'medium'
+  let was: Tier | null = null; try { was = recalled(localStorage.getItem(LEVEL), name, Date.now()) } catch { }
+  return was && RANK.indexOf(was) < RANK.indexOf(can) ? was : can
 }

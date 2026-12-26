@@ -18,7 +18,7 @@ import { GongCard } from './GongCard'
 import { Strike } from './Strike'
 import { Inspect, nextPiece } from './Inspect'
 import { MapCard } from './Map'
-import { getPrefs, gradeOf, planShown, setPrefs, usePrefs } from './prefs'
+import { begunTooHigh, getPrefs, gradeOf, planShown, setPrefs, usePrefs } from './prefs'
 import { onMoment } from '../engine/events'
 import { hold as holdValues, setting } from '../sutradhar/lines'
 import { dressPanels } from '../sutradhar/look'
@@ -82,7 +82,7 @@ export default function StoneApp({ exhibition }: { exhibition?: string }) {
         const [{ Engine: E }, { KEYS }, content] = await Promise.all([import('../engine/engine'), import('../engine/film'), loadStoneContent({ exhibition, preview: q.has('preview') && !asked?.preview, ...(asked && office ? { fetch: office.asking(asked) } : {}) })])
         if (dead) return
         if (content.values) { holdValues(content.values); dress(); dressPanels() } // with a curator's drafts in them, or newer than the page
-        const e = (engine = new E(canvas, tier)); e.fixedScale = hold.current
+        const e = (engine = new E(canvas, tier)); e.fixedScale = hold.current; e.tooMuch = () => { if (!hold.current && !forced && !shots) begunTooHigh(tier) }
         e.onSound = (c) => { atWork(); noise?.work(c) }
         applyFilm(KEYS, content.film); const pieces = onDays(content.pieces) as typeof content.pieces, detach = attach(e)
         const studio = connectStudio({ onContent: (c) => { applyFilm(KEYS, c.film); const l = onDays(c.pieces) as typeof c.pieces; set({ pieces: l }); e.setPieces(l) }, onShow: (id) => { if (get().phase !== 'loading') visitPiece(id) }, onFilm: (t) => { if (get().phase !== 'loading') playFrom(t) } })

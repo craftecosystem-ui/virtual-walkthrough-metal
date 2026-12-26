@@ -31,6 +31,9 @@ const V = THREE.Vector3
 export const TIERS: Record<Tier, { dpr: number; samples: number }> = { low: { dpr: 1, samples: 4 }, medium: { dpr: 1.25, samples: 4 }, high: { dpr: 2, samples: 4 } }
 const EXPO: Partial<Record<P.ZoneId, number>> = { link: 1.5, chain: 1.6, cymbals: 1.9 }, INSIDE = 2.2
 
+/** Milliseconds a picture from which the museum no longer moves but steps. */
+const CRAWL = 45
+
 export interface Signs { write(name: (z: P.ZoneId) => string, font: string): void; show(zones: readonly P.ZoneId[]): void; dispose(): void }
 interface Hand { piece: Placed; view: View; yaw: number; pitch: number; dist: number; spin: number; to: number; on: number; more: number; lamp: THREE.Vector2; back: { p: THREE.Vector3; yaw: number; pitch: number } }
 
@@ -130,7 +133,7 @@ export class Engine {
 
   openPiece(id: string) {
     const q = this.stood(id); if (!q) return
-    if (this.scale < 1 && !this.eyes) { this.scale = 1; this.times.length = 0; this.fit() }
+    if (this.scale < 1 && !this.eyes) { this.scale = 1; this.times.length = this.span = 0; this.fit() }
     const v = this.visitor, view = viewOf(q.tall, q.radius, this.fov, this.camera.aspect); this.last = q; this.inspect = { piece: q, view, yaw: ((q.slot.yaw + (q.piece.turn ?? 0)) * Math.PI) / 180, pitch: view.pitch, spin: 0, to: 0, on: 0, more: 0, dist: view.dist, lamp: new THREE.Vector2(-0.62, 0.42), back: { p: v.pos.clone(), yaw: v.yaw, pitch: v.pitch } }
     q.used = performance.now(); set({ open: plainId(id), phase: 'inspect' })
   }
@@ -163,13 +166,18 @@ export class Engine {
   private get least() { return Math.min(1, Math.max(1, this.canvas.clientWidth) / Math.max(1, this.canvas.width)) }
   private pace(ms: number) {
     if (this.fixedScale || this.eyes || this.inspect) return
-    this.times.push(ms); if (this.times.length < 50) return
-    const s = [...this.times].sort((a, b) => a - b)[25]; this.times.length = 0; let next = this.scale; const least = this.least
-    if (s > 21) { if (this.good < 0) this.most = Math.max(least, this.scale * 0.95); this.good = 0; next = Math.max(least, this.scale * 0.88) }
+    if (ms > 1000) return; this.times.push(ms); this.span += ms; if (this.times.length < 50 && (this.span < 1500 || this.times.length < 6)) return
+    const s = [...this.times].sort((a, b) => a - b)[this.times.length >> 1], crawls = s > CRAWL; this.times.length = this.span = 0; let next = this.scale; const least = this.least
+    if (s > 21) { if (this.good < 0) this.most = Math.max(least, this.scale * 0.95); this.good = 0; next = Math.max(least, this.scale * (crawls ? 0.75 : 0.88)) }
     else if (s < 17.8) { this.good = Math.abs(this.good) + 1; if (this.good % 60 === 0) this.most = 1; if (this.good % 3 === 0 && this.scale < this.most) { next = Math.min(this.most, this.scale * 1.08); this.good = -this.good } }
+    if (crawls && this.scale < least + 0.02 && this.stocked && !this.flight && this.house.idle && this.works.idle) { if (++this.heavy === 4) this.tooMuch() } else if (!crawls) this.heavy = 0
     if (Math.abs(next - this.scale) > 0.005) { this.scale = next; this.fit() }
   }
-  hold(on: boolean) { this.paused = on; this.times.length = 0 }
+  private span = 0
+  private heavy = 0
+  /** Told once a visit, when this level is more than the machine can carry. */
+  tooMuch: () => void = () => {}
+  hold(on: boolean) { this.paused = on; this.times.length = this.span = 0 }
   start() { this.clock.connect(document); const loop = () => { if (this.dead) return; this.raf = requestAnimationFrame(loop); this.frame() }; loop() }
 
   frame(step?: number) {
