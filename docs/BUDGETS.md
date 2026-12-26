@@ -32,7 +32,7 @@ more than 27,000. For rooms made of several halves it has wider limits, written 
 | Walk to a furniture outline | 0.45&nbsp;m |
 | Meant openings in the shell of a bell | 5 % |
 
-The number of lamps is not limited: the museum melts all of them into one grid while loading. Every lamp of the scene therefore stands in `beams`, in `lamps` or in the panorama; the kit writes the list.
+The number of lamps is not limited: the museum melts all of them into one grid while loading. Every lamp of the scene therefore stands in `beams` or in the panorama; the kit writes the list, and the room check says aloud when metal misses more than a tenth of the light that the drawing gives it.
 
 ## Light and reflections
 

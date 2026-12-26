@@ -5,18 +5,22 @@ python beams.py test       proves itself
 
 Metal shows only what it mirrors: the panorama and the gleam of `beams`. So every lamp stands in exactly one place:
   in the panorama          the scene's light has "seen"
-  in `lamps`               a lantern or flame with a body, at the same place
   in `beams`               all others; with `"gleam": false` where the scene lets no metal mirror the lamp ("dark" there: it lights, but gives no gleam)
+`lamps` is only where lanterns and flames hang: the page draws small flames there and takes no light from it, so a lamp named there stands in `beams` as well.
 The number is not limited: the museum melts them into one grid while loading.
+At the end the finished room is held against the scene: where metal misses more than a tenth of the light that the drawing lets it mirror, it says so in capitals.
 The table says how much of the lamps' own light on the room's faces comes from each name; shadows of the room count, light thrown back does not.
 """
 import json
 import math
+import os
+import re
 import sys
 from pathlib import Path
 
 import numpy as np
 
+OUT = Path(os.environ.get("METAL_OUT", Path(__file__).resolve().parents[1] / "_work")) / "out"
 LUMA = np.array([.2126, .7152, .0722])
 
 
@@ -30,12 +34,8 @@ def lights_of(info, job):
     return out
 
 
-def stands_in(q, lamps):
-    if q.get("seen"):
-        return "panorama"
-    if any(math.dist(q["at"], l["at"]) < max(.03, float(np.max(l.get("size", 0))) / 2) for l in lamps if l.get("kind") != "beam"):
-        return "lamps"
-    return "dark" if q.get("dark") else "beams"
+def stands_in(q):
+    return "panorama" if q.get("seen") else "dark" if q.get("dark") else "beams"
 
 
 def beam(q):
@@ -51,8 +51,36 @@ def beam(q):
     return {**b, "gleam": False} if q.get("dark") else b
 
 
-def listed(lights, lamps):
-    return [beam(q) for q in lights if stands_in(q, lamps) in ("beams", "dark")]
+def listed(lights):
+    return [beam(q) for q in lights if stands_in(q) != "panorama"]
+
+
+def skin_of(name, skins):
+    """A mesh is named after its skin, with its part behind it: "wall.east" or "wall-east"."""
+    fits = [k for k in skins if name == k or name.startswith((k + ".", k + "-"))]
+    return skins[max(fits, key=len)] if fits else {}
+
+
+def missed(lights, room, seen):
+    """Which lamps the drawing lets metal mirror and the finished room does not; `seen` is how many lamps the panoramas have caught, None where nothing was baked; a panorama may leave them out on purpose (`strips`), so the fullest one counts."""
+    key = lambda b: (*b["at"], *b["power"])
+    have = {key(b) for b in room.get("beams", []) if b.get("gleam") is not False}
+    short = seen is not None and seen < sum(bool(q.get("seen")) for q in lights)
+    return np.array([short if q.get("seen") else not q.get("dark") and key(beam(q)) not in have for q in lights])
+
+
+def verdict(me, lights, gone, E, metal):
+    """One line, in capitals where metal misses more than a tenth."""
+    part = E / np.maximum(E.sum(0), 1e-9)
+    on = metal & (E.sum(0) > 0)
+    share = lambda m: float(part[m][:, on].sum(0).mean()) if on.any() and m.any() else 0
+    dark = np.array([bool(q.get("dark") and not q.get("seen")) for q in lights])
+    a, b = share(gone), share(dark)
+    names = ", ".join(sorted({q["name"] for q, g in zip(lights, gone) if g}))
+    watts = sum(q["power"] for q, g in zip(lights, gone) if g)
+    said = f"{me}: metal misses {a * 100:.1f} % of the lamps' light: {int(gone.sum())} of {len(lights)} lamps, {watts:.0f} W" + (f" ({names})" if names else "")
+    note = f"{me}: {b * 100:.1f} % of the lamps' light on metal comes from lamps that the scene itself keeps out of the mirror (\"dark\"), as in the drawing"
+    return a, [f"::error title=LAMPS LOST TO THE METAL::THE METAL LOSES ITS LAMPS. {said}" if a > .1 else f"lamps: {said}", f"lamps: {note}"]
 
 
 def sent(q, P):
@@ -112,14 +140,14 @@ def reach(lights, P, N, block, n=128):
     return np.array(out)
 
 
-def table(lights, lamps, E, metal):
+def table(lights, E, metal):
     names = {}
     for q, e in zip(lights, E / np.maximum(E.sum(0), 1e-9)):
-        names.setdefault((q["name"], stands_in(q, lamps)), []).append(e)
+        names.setdefault((q["name"], stands_in(q)), []).append(e)
     lit = E.sum(0) > 0                                    # at each point the share, then the mean: else a lamp's own cup outweighs the room
     mean = lambda v, m: float(np.sum(v, 0)[m & lit].mean()) if (m & lit).any() else 0
     rows = [(mean(v, metal | True), mean(v, metal), len(v), *k) for k, v in names.items()]
-    say = {"panorama": "in the panorama", "lamps": "in `lamps`", "beams": "in `beams`", "dark": "in `beams`, without gleam"}
+    say = {"panorama": "in the panorama", "beams": "in `beams`", "dark": "in `beams`, without gleam"}
     return [f"  {name:12} {n:4} lamps  {a * 100:5.1f} % of the lamps' light on all faces, {m * 100:5.1f} % on metal  {say[at]}" for a, m, n, name, at in sorted(rows, reverse=True)]
 
 
@@ -128,25 +156,31 @@ def main(me):
     at, p = BELLS / "shapes" / me, ROOMS / me / "room.json"
     job = Path(__file__).resolve().parents[1] / me / "job.json"
     if not (at / "info.json").exists() or not p.exists():
-        return print("beams.py:", me, "has no info.json or no room.json, left alone")
+        return print(f"::error title=LAMPS NOT CHECKED::THE LAMPS ARE NOT CHECKED. {me} has no info.json or no room.json")
     info, room = (json.loads(f.read_text(encoding="utf-8")) for f in (at / "info.json", p))
-    lamps = room.get("lamps", [])
     lights = lights_of(info, json.loads(job.read_text(encoding="utf-8")) if job.exists() else {})
     if not lights:
-        return print("beams.py:", me, "names no lamps in info.json, left alone")
-    had, room["beams"] = len(room.get("beams", [])), listed(lights, lamps)
+        return print(f"::error title=LAMPS NOT CHECKED::THE LAMPS ARE NOT CHECKED. {me} names no lamps in info.json")
+    had, room["beams"] = len(room.get("beams", [])), listed(lights)
     p.write_text(json.dumps(room, indent=1), encoding="utf-8")
     print(f"beams.py: {me}: {len(lights)} lamps in the scene, {len(room['beams'])} in `beams` ({sum('gleam' in b for b in room['beams'])} of them without gleam), before {had}")
     z = np.load(at / "room.web")
     rng, P, N, I, M, k = np.random.default_rng(1), [], [], [], [], 0
     for s in [str(v) for v in z["names"]]:
         P.append(z[f"{s}/P"]), N.append(z[f"{s}/N"]), I.append(z[f"{s}/I"].reshape(-1, 3) + k)
-        M.append(np.full(len(P[-1]), bool((room["skins"].get(s) or room["skins"].get(s.split(".")[0], {})).get("metal"))))
+        M.append(np.full(len(P[-1]), bool(skin_of(s, room["skins"]).get("metal"))))
         k += len(P[-1])
     P, N, I, M = np.concatenate(P).astype(np.float32), np.concatenate(N).astype(np.float32), np.concatenate(I), np.concatenate(M)
     a, b = points(P, N, I, 20000, rng), points(P, np.repeat(M[:, None], 3, 1).astype(np.float32), I, 20000, np.random.default_rng(1))
     E = reach(lights, *a, points(P, N, I, 300000, rng)[0])
-    print("\n".join(table(lights, lamps, E, b[1][:, 0] > .3)))
+    metal = b[1][:, 0] > .3
+    if not metal.any():
+        print(f"::error title=NO METAL FOUND::NO METAL IS FOUND IN {me}: the names of the meshes fit no skin of room.json; reckoned on all faces instead")
+        metal[:] = True
+    print("\n".join(table(lights, E, metal)))
+    baked = OUT / me / "bake.txt"
+    seen = [int(n) for n in re.findall(r"^CAP .*lights seen (\d+)", baked.read_text(encoding="utf-8", errors="replace"), re.M)] if baked.exists() else []
+    print("\n".join(verdict(me, lights, missed(lights, json.loads(p.read_text(encoding="utf-8")), max(seen) if seen else None), E, metal)[1]))
 
 
 def test():
@@ -154,9 +188,16 @@ def test():
     strip = dict(name="b", kind="AREA", at=[0, 3, 0], to=[0, 0, 0], power=100, colour=[1, .5, 0], size=[1, .1], spread=120)
     lights = [spot, {**strip, "seen": True}, {**strip, "dark": True}, dict(name="c", kind="POINT", at=[5, 1, 0], power=9, colour=[1, 1, 1]), dict(name="off", kind="POINT", at=[0, 1, 0], power=9, colour=[1, 1, 1])]
     lights = lights_of(dict(lights=lights), {"light": {"off": 0, "a": .5}})
-    b = listed(lights, [{"at": [5, 1, 0.01], "size": .1}])
-    assert len(b) == 2 and b[0]["power"] == [50, 50, 50] and b[0]["cone"] == 60 and "gleam" not in b[0], b
+    b = listed(lights)
+    assert len(b) == 3 and b[2]["at"] == [5, 1, 0] and b[0]["power"] == [50, 50, 50] and b[0]["cone"] == 60 and "gleam" not in b[0], b
     assert b[1]["gleam"] is False and b[1]["size"] == [1, .1] and b[1]["power"] == [100, 50, 0], b
+    skins = {"l": {"metal": 0}, "l-wall": {"metal": "wall.png"}}
+    assert skin_of("l-wall-east", skins)["metal"] and skin_of("l-wall.2", skins)["metal"] and not skin_of("l-floor", skins)["metal"] and skin_of("lead", skins) == {}
+    n, on = len(lights), np.ones(4, bool)
+    say = lambda room, seen: verdict("room", lights, missed(lights, room, seen), np.ones((n, 4)), on)
+    assert not missed(lights, {"beams": b}, 1).any() and say({"beams": b}, 1)[0] == 0
+    assert missed(lights, {"beams": b[:2]}, 1).tolist() == [False, False, False, True] and say({"beams": b[:2]}, 1)[1][0].startswith("::error")
+    assert missed(lights, {"beams": b}, 0).tolist() == [False, True, False, False] and missed(lights, {}, None).tolist() == [True, False, False, True]
     P = np.array([[0, 0, 0], [0, 0, 2.5], [.2, 0, 0]], np.float32)
     up = np.repeat(np.array([[0, 1, 0]], np.float32), 3, 0)
     x = np.linspace(-.5, .5, 120)
@@ -168,7 +209,7 @@ def test():
     for s in (180, 120, 60):                              # a narrower lamp sends the same light, only closer together
         e, d, _ = sent({**strip, "spread": s}, P)
         assert .93 < (e * d[:, 1]).sum() * .04 / 100 < 1.05, (s, (e * d[:, 1]).sum() * .04)
-    print("beams.py: every lamp in one place only, those without gleam marked, those turned off left out; shadow and spread reckoned right")
+    print("beams.py: every lamp in one place only, those without gleam marked, those turned off left out, a lost one named aloud; shadow and spread reckoned right")
 
 
 if __name__ == "__main__":
