@@ -22,7 +22,7 @@ def vault(r):
 
 
 HERE_ = {k: v["work"] for k, v in json.loads((HERE / "field-works.json").read_text(encoding="utf-8")).items() if v.get("here")}
-BRIGHT = {"field-herald-north": 1.6, "field-west-2": .8, "field-west-4": 2.0, "field-west-6": .7, "field-east-6": .1, "field-east-7": 2.0, "field-east-2": .10, "field-west-1": 1.6, "field-west-5": .5, "field-east-5": .4, "field-herald-south": 1.3, "field-east-3": 1.4, "field-east-4": 1.2, "field-west-13": 1.4}  # dark steel wants more light than wood or bronze
+BRIGHT = {"field-east-24": .85, "field-herald-north": 1.6, "field-west-2": .8, "field-west-4": 2.0, "field-west-6": .7, "field-east-6": .1, "field-east-7": 2.0, "field-east-2": .10, "field-west-1": 1.6, "field-west-5": .5, "field-east-5": .4, "field-herald-south": 1.3, "field-east-3": 1.4, "field-east-4": 1.2, "field-west-13": 1.4}  # dark steel wants more light than wood or bronze
 POST = {"c4bd0761": (.25, .055, 0), "58b2ee67": (.115, .045, 0), "3056e857": (.33, .020, .11), "c1d459a7": (.16, .050, 0), "47bd6028": (.20, .050, 0)}  # holders from inside: height, round head, half a bar for the shoulders
 LIFT = {"47bd6028": .030}  # carried by its post alone, the rim free
 # upright before a dark rod: how the length of the file turns (1: its point, lying to the left, looks down, at rest; -1: the head of the axe comes up), how high it stands, and two hooks: where along it, from and to across it, its back and its front
@@ -536,7 +536,7 @@ class Field(Ring):
         for bearing in (52, 78):
             a = rad(bearing)
             p = c + np.array([math.sin(a), 0, -math.cos(a)]) * 3.0
-            self.light("each", "SPOT", [p[0], float(lifted(math.hypot(p[0], p[2]))) - .45, p[2]], 750, (.94, .96, 1.0), .34, [c[0], 1.5, c[2]], wide=38, blend=.8)
+            self.light("each", "SPOT", [p[0], float(lifted(math.hypot(p[0], p[2]))) - .45, p[2]], 750 * BRIGHT.get(q["id"], 1), (.94, .96, 1.0), .34, [c[0], 1.5, c[2]], wide=38, blend=.8)
 
     def held(self, work, name, c, front):
         """What does not stand by itself is held from inside: a dark post with a round head, for the breastplate a bar at the shoulders."""
