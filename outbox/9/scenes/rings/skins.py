@@ -119,6 +119,8 @@ def limed(C, pale, seed):
     base = V(.400, .325, .235) if pale else V(.390, .272, .158)
     close, sand = cloud(.030, 0, (.7, .4)), np.random.default_rng(seed + 40).random(big.shape).astype(np.float32)
     burnt = ramp(cloud(.055, 1, (.25, .55)) + .5 * marks, .5, 2.0)  # where the trowel pressed longest: darker, closed, shining
+    wide = cloud(.62, 2, (.5, .1))  # where the smoke of years gathered at all: a few broad places, the rest stays quiet
+    big = big * (.20 + .36 * ramp(wide, .1, 1.8)) + .30 * wide
     c = base * (1 + .100 * big + .026 * mid + .045 * close + .034 * marks + .050 * grain - .055 * burnt)[..., None]
     pit = gaussian_filter((sand > .9994).astype(np.float32), .9, mode="wrap") * 5 * ramp(-mid, -.3, 1.4)
     lump = gaussian_filter((sand < .00010).astype(np.float32), 1.7, mode="wrap") * 9 + gaussian_filter((sand > .5).astype(np.float32) * (sand < .5007), .7, mode="wrap") * 2  # grains of unburnt lime, few of them large

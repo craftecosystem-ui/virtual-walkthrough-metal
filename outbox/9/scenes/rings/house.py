@@ -195,7 +195,7 @@ class House(Ring):
             self.light("cove", "AREA", [p[0], 3.70, p[1]], 9, (1, .82, .60), [line.L * .28, .08], [q[0], 5.6, q[1]], 165)
         # light upon the wall and the floor of the bay, whiter than the fires, from behind the arch
         p, q = polar(RC - .5, mid), line.at(c, 0)
-        self.light("wash", "AREA", [p[0], 4.55, p[1]], 20 if kind != "shell" else 26, (1, .88, .72), [2.6, .5], [q[0], 1.1, q[1]], 150, dark=True)
+        self.light("wash", "AREA", [p[0], 4.55, p[1]], 17 if kind != "shell" else 21, (1, .88, .72), [2.6, .5], [q[0], 1.1, q[1]], 150, dark=True)
         # the house has all its lamps lit: broad soft light, down on the floor and up into the vault
         p = polar(15.3, mid)
         self.light("soft", "AREA", [p[0], 4.7, p[1]], 80, (1, .86, .66), [3.4, 2.2], [p[0], 0, p[1]], 170)
