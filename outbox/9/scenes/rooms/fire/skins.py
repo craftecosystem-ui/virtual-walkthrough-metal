@@ -434,11 +434,37 @@ def molten(t, n=1024, tile=1.2):
     d, i, tag = cells(n, tile, 90, 111)
     gap = d[..., 1] - d[..., 0]
     mid, fine, big = cloud(n, 1.3, 112, 3), cloud(n, .9, 113, 25), cloud(n, 1.6, 114, 2)
-    raft = smooth(.008, .024, gap) * (tag[i][..., 0] > .52) * smooth(.3, .5, mid)
+    raft = smooth(.004, .034, gap) * (tag[i][..., 0] > .52) * smooth(.3, .5, mid)
     g = .74 + .26 * mid - .10 * fine
     g = g * (1 - raft * (.72 + .2 * fine))
     h = .006 * raft + .002 * (mid - .5)
-    save(ME, "molten", mix(V(.30, .16, .07), V(.03, .026, .025), raft), .30 + .5 * raft, 0, slope(wrap(h, 1), px), tile, t, glow=(np.clip(g, 0, 1) ** 1.6, V(1.0, .25, .024) * .9))
+    save(ME, "molten", mix(V(.030, .018, .010), V(.022, .019, .018), raft), .30 + .5 * raft, 0, slope(wrap(h, 1), px), tile, t, glow=(np.clip(g, 0, 1) ** 1.6, V(1.0, .27, .030) * 1.35))
+
+
+def tapmelt(t, w=256, n=768, wide=.40, long=1.2):
+    """The metal fresh from the hole: whitest in the middle, where it runs fastest, orange to the clay; the thin crusts drift only along its edges."""
+    u, y = np.meshgrid((np.arange(w) + .5) / w * 2 - 1, (np.arange(n) + .5) / n, indexing="xy")
+    turn = 2 * np.pi * y
+    wind = .10 * np.sin(turn + 1) + .05 * np.sin(3 * turn + 2)
+    off = np.abs(u - wind * (1 - u ** 2))
+    thread = .5 + .5 * np.sin(2 * np.pi * (4.5 * u + .55 * np.sin(turn + 2 * u) + .18 * np.sin(4 * turn)))  # it is drawn out along the run
+    soft, crumbled = cloud(n, 1.3, 591, 4)[:, :w], cloud(n, 1.2, 593, 16)[:, :w]
+    fade = np.clip((1 - np.abs(u)) / .02, 0, 1)
+    g = 1 - .60 * smooth(.25, 1.0, off) - .10 * thread * smooth(.1, .6, off) - .08 * soft
+    rng = np.random.default_rng(592)
+    c = np.zeros((n, w))
+    X, Y = (u + 1) / 2 * wide, y * long
+    for i in range(46):  # crusts: drawn out along the run, the larger the nearer to the clay, with a glowing rim
+        s = rng.choice([-1, 1])
+        e = rng.uniform(.66, 1.02)
+        x0, y0 = (s * e + 1) / 2 * wide, rng.uniform(0, long)
+        a, b = rng.uniform(.006, .020) * (.4 + e), rng.uniform(.018, .060)
+        dy = (Y - y0 + long / 2) % long - long / 2
+        r = np.sqrt(((X - x0 + .12 * s * dy) / a) ** 2 + (dy / b) ** 2) + .5 * (soft - .5) + 1.1 * (crumbled - .5) + .25 * np.sin(60 * dy + i)
+        c = np.maximum(c, smooth(1.10, .55, r) * rng.uniform(.55, .95))
+    g = g * (1 - c * .88)
+    h = .0035 * c + .0012 * thread
+    save(ME, "tapmelt", mix(V(.020, .013, .009), V(.020, .017, .016), c), .45 + .4 * c, 0, slope(gaussian_filter(h, .8, mode=("wrap", "nearest")), wide / w, long / n), (wide, long), t, glow=(np.clip(g, 0, 1) ** 2.0, V(1.0, .42, .085) * 3.0))
 
 
 def pour(t, n=256, tile=(.052, .1885)):
@@ -861,6 +887,7 @@ def all_skins():
     molten(t)
     gridfar(t)
     pour(t)
+    tapmelt(t)
     pouredge(t)
     charcoal(t)
     charcoal(t, "coal", 0)

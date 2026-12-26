@@ -50,7 +50,7 @@ def part(q, still):
             az, wide = bearing((lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2) % 360, max(hi[0] - lo[0], hi[2] - lo[2])
             bars = name in ("grating", "gridfar")
             g = f"g{int(az * GRIDS / 360)}" if bars else next((g for g, (a, b) in GROUPS.items() if a <= az < b), None)
-            if g is None or not bars and (wide > 6 or math.hypot(lo[0] + hi[0], lo[2] + hi[2]) / 2 < R0 - .8 or m["only"]):
+            if g is None or not bars and (wide > 6 or math.hypot(lo[0] + hi[0], lo[2] + hi[2]) / 2 < R0 - .8 or m["only"] and name != "slag"):
                 stay.append((x, m))
                 continue
             q.p.setdefault((name, f"{skin}@{g}"), []).append(x)

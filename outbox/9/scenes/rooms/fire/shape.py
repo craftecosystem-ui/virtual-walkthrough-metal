@@ -44,7 +44,7 @@ def pulled(P, T, I, most=2.0):
     return float((s * bad).sum() / max(s.sum(), 1e-12))
 
 
-def true(q, but=("flames", "licks", "melt", "molten", "pour", "pouredge", "claywarm", "clayrim", "filed", "seatcut", "hotbell0", "hotbell1", "hotbell2", "hotbell3", "hotbell4", "hotbell5", "bellring"), only=None):
+def true(q, but=("flames", "licks", "melt", "molten", "tapmelt", "pour", "pouredge", "claywarm", "clayrim", "filed", "seatcut", "hotbell0", "hotbell1", "hotbell2", "hotbell3", "hotbell4", "hotbell5", "bellring"), only=None):
     """Grids that swell and taper (stems, cups, bells, hoops) get their picture in true metres: parted into bands of like width, each laid flat. Shape, normals and the way the picture runs stay; the pieces remain grids, so that they can be made lighter for the distance."""
     told = 0
     for key, ps in q.p.items():
@@ -286,8 +286,8 @@ ICO = unit(np.array([(-1, GOLD, 0), (1, GOLD, 0), (-1, -GOLD, 0), (1, -GOLD, 0),
 ICO_I = np.array([(0, 11, 5), (0, 5, 1), (0, 1, 7), (0, 7, 10), (0, 10, 11), (1, 5, 9), (5, 11, 4), (11, 10, 2), (10, 7, 6), (7, 1, 8), (3, 9, 4), (3, 4, 2), (3, 2, 6), (3, 6, 8), (3, 8, 9), (4, 9, 5), (2, 4, 11), (6, 2, 10), (8, 6, 7), (9, 8, 1)])
 
 
-def ball2():
-    P, I, key = [*ICO], [], {}
+def ball2(P0=ICO, I0=ICO_I):
+    P, I, key = [*P0], [], {}
 
     def mid(a, b):
         k = (min(a, b), max(a, b))
@@ -295,13 +295,14 @@ def ball2():
             key[k] = len(P)
             P.append(unit(P[a] + P[b]))
         return key[k]
-    for a, b, c in ICO_I:
+    for a, b, c in I0:
         d, e, f = mid(a, b), mid(b, c), mid(c, a)
         I += [(a, d, f), (d, b, e), (f, e, c), (d, e, f)]
     return np.array(P), np.array(I)
 
 
 FINE, FINE_I = ball2()
+FINEST, FINEST_I = ball2(FINE, FINE_I)
 
 
 class Heap:
@@ -318,6 +319,18 @@ class Heap:
             P = P @ np.linalg.qr(rng.standard_normal((3, 3)))[0].T
         P = P * np.asarray(size, float) + np.asarray(c, float)
         self.mesh(P, I, sharp)
+
+    def stone(self, c, size, seed, fine=2):
+        """A broken lump of slag: one side run smooth, the others broken off along uneven faces."""
+        from field import lumps
+        rng = self.rng
+        P, I = ((ICO, ICO_I), (FINE, FINE_I), (FINEST, FINEST_I))[fine]
+        n = unit(rng.standard_normal((9, 3)))
+        far = rng.uniform(.62, .95, 9)
+        k = 1 / np.maximum((np.maximum(P @ n.T, 1e-6) / far).max(1), 1)  # what stands out over a broken face is gone
+        P = P * k[:, None] * (1 + .055 * lumps(P + seed, seed, ((.9, 1.0), (.42, .8), (.22, .5))))[:, None]
+        P = P @ np.linalg.qr(rng.standard_normal((3, 3)))[0].T * np.asarray(size, float) + np.asarray(c, float)
+        self.mesh(P, I, .22)
 
     def stick(self, c, d, r, long, n=5, bent=.12):
         """A split stick of charcoal."""

@@ -461,7 +461,21 @@ def furnace(q, glow):
     arched(s, "furnace", "brickb", F0, -w, w, 0, 1.92, hole)
     reveal(s, "furnace", "slagged", F0, hole, 0, 0, .85, trim=(.26, .05, "firebrick"), floor=False)
     arched(s, "furnace", "slagged", Flat(-.80), tap - .8, tap + .8, 0, 1.6, (tap - .085, tap + .085, .10, .085))
-    plane(s, "taphole", "molten", (tap - .16, -.05, -.98), (.32, 0, 0), (0, .45, 0))
+    # the metal itself: it swells out of the hole and runs down the trough, higher in the middle than at the clay, which it wets unevenly
+    n, m = 23, 9
+    v, a = np.linspace(0, 1, n), np.linspace(-1, 1, m)
+    z = -.99 + 1.05 * v
+    half = np.interp(v, [0, .07, .16, 1], [.082, .10, .165, .205])
+    lap = 1 + .06 * np.sin(11 * v + 1) * v + .035 * np.sin(27 * v)
+    lap2 = 1 + .06 * np.sin(9 * v + 3) * v + .035 * np.sin(23 * v + 2)
+    level = np.interp(v, [0, .05, .16, .5, 1], [.150, .125, .040, -.004, -.050]) + .004 * np.sin(17 * v) * v
+    swell = np.interp(v, [0, .1, .3, 1], [.050, .046, .026, .017])
+    side = np.where(a < 0, lap[:, None], lap2[:, None]) * a
+    P = np.stack([tap + half[:, None] * side, level[:, None] + swell[:, None] * ((1 - a ** 2) ** .6 - .5) + .003 * np.sin(5 * a + 21 * v[:, None]) * (1 - a ** 2), np.repeat(z[:, None], m, 1)], -1)
+    N = unit(np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0)))
+    N = N * np.sign(N[..., 1:2])
+    along = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P[:, m // 2], axis=0), axis=1))])
+    grid(s, "melt", "tapmelt", P, N, np.stack([np.repeat((a[None] + 1) * .2, n, 0), np.repeat(along[:, None], m, 1)], -1))
     plane(s, "furnace", "loam", (tap - .8, -.10, 0), (1.6, 0, 0), (0, .10, -.85))
     F1 = Flat(-.09)
     door = (1.05, 2.15, 2.72, .30)
@@ -503,19 +517,27 @@ def furnace(q, glow):
     for x in (1.2, 2.0):
         rod(s, "furnaceiron", "blackiron", (x, 3.7, -.09), (1.6, 4.62, -.09), .014)
     rod(s, "furnaceiron", "blackiron", (1.6, 4.62, -.09), (1.6, 6.6, .02), .018)
-    # spout from the tapping hole
+    # the trough: two banks of clay, rounded by hand and burnt, from the tapping hole to the channel
     for k in (-1, 1):
-        P = np.array([[(tap + k * .22, 0.10, -.8), (tap + k * .24, .10, .05)], [(tap + k * .16, -.10, -.8), (tap + k * .2, -.14, .05)]], float)
-        grid(s, "furnace", "slagged", P, np.broadcast_to(unit(np.array([-k, .5, 0.])), P.shape), np.array([[(0, 0), (.85, 0)], [(0, .2), (.85, .2)]]))
-    P = np.array([[(tap - .17, .02, -.92), (tap + .17, .02, -.92)], [(tap - .2, -.052, .06), (tap + .2, -.052, .06)]], float)
-    grid(s, "melt", "molten", P, np.broadcast_to(unit(np.array([0, 1, .15])), P.shape), np.array([[(0, 0), (.36, 0)], [(0, 1), (.4, 1)]]))
-    H = Heap(21)
-    for i in range(46):
-        x = H.rng.choice([-1, 1]) * H.rng.uniform(.95, 2.9) + tap
-        z = H.rng.uniform(.10, .75)
-        k = H.rng.uniform(.5, 1.4) * (1.35 - z)
-        H.lump((x, .05 * k, z), np.array([.19, .11, .16]) * k, .32, fine=i % 3 == 0)
-    H.give(s, "slag", "slag")
+        g = np.linspace(0, math.pi, 7)
+        z = np.linspace(-.83, .07, 11)
+        inner = np.interp(z, [-.83, .07], [.150, .195])
+        wob = .010 * np.sin(13 * z + 2 * k) + .006 * np.sin(31 * z + k)
+        top, low = np.interp(z, [-.83, .07], [.105, .070]) + .008 * np.sin(19 * z + 3 * k), np.interp(z, [-.83, .07], [-.02, -.115])
+        c = .5 + .5 * np.cos(g)  # from the inside over the top to the outside
+        P = np.stack([tap + k * (inner[:, None] + wob[:, None] + .125 * (1 - c)), low[:, None] + (top - low)[:, None] * np.sin(g) ** .7, np.repeat(z[:, None], 7, 1)], -1)
+        N = unit(np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0)))
+        N = N * np.where((N * (P - np.array([1, 0, 1]) * P.mean((0, 1)) - [0, -.12, 0])).sum(-1).mean() < 0, -1, 1)
+        w_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P[5], axis=0), axis=1))])
+        grid(s, "furnace", "slagged", P if k > 0 else P, N, np.stack([np.repeat(z[:, None], 7, 1), np.repeat(w_[None], 11, 0)], -1))
+    for step in ("near", "middle"):  # the same stones, from afar with a quarter of the faces
+        H = Heap(21)
+        for i in range(46):
+            x = H.rng.choice([-1, 1]) * H.rng.uniform(.95, 2.9) + tap
+            z = H.rng.uniform(.10, .75)
+            k = H.rng.uniform(.5, 1.4) * (1.35 - z)
+            H.stone((x, .05 * k, z), np.array([.19, .11, .16]) * k * 1.12, 200 + i, 2 if step == "near" else int(k > 1.0))
+        H.give(s, "slag", "slag", only=step)
     # bars and ladle leaning at the side
     for i, (x, l) in enumerate(((2.55, 2.5), (2.72, 2.9), (2.9, 2.2))):
         rod(s, "furnacetools", "handiron", (x, .0, .55 + .05 * i), (x + .16, l, .10), .016, ends=True)
