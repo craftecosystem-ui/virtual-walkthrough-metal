@@ -32,7 +32,7 @@ def one_thread():
     y = y0 + (y1 - y0) * t ** .92
     a = math.radians(330) - H.az + TAU * turns * t
     # it does not follow every fold of the wall: it rests on the eight ribs and swings free between them
-    r = np.array([float(F.r(h)) for h in y]) * (.868 + .045 * np.sin(4 * a) ** 2)
+    r = np.array([float(F.r(h)) for h in y]) * (.868 + .045 * np.sin(4 * a) ** 2) * (1 - .05 * np.clip((t - .72) / .2, 0, 1))   # the folds reach further in near the crown
     P = np.stack([H.at(x, k, h) for x, k, h in zip(a, r, y)])
     k = np.linspace(0, 1, 40)[:-1]                        # it comes up out of the floor in one sweep
     rise = np.stack([H.at(x, r[0], h) for x, h in zip(a[0] - .75 * (1 - k), .02 + (y0 - .02) * k * k * (3 - 2 * k) * (.55 + .45 * k))])
@@ -81,7 +81,7 @@ def pendant(b, u, w, y):
     return p
 
 
-MUCH = {1: 1.3, 2: 2.0, 6: 3.6, 7: .45, 8: 3.6, 9: 1.6, 3: 1.1, 4: 5.0, 5: 1.3, 10: 1.8, 11: 2.0, 12: 3.6}     # dark metal wants more light than bright
+MUCH = {1: 1.3, 2: 2.0, 6: 3.6, 7: .30, 8: 3.6, 9: 2.2, 3: 1.1, 4: 5.0, 5: 1.3, 10: 1.8, 11: 2.0, 12: 3.6}     # dark metal wants more light than bright
 
 
 def works_light(larges):
@@ -98,7 +98,7 @@ def works_light(larges):
         lamp, second = {MOULD: (at(b, .50, .96, 2.32), at(b, -.50, .96, 2.32)), NET: (at(b, .40, .30, 3.55), at(b, -.40, .30, 3.55))}.get(b) or cups[1 if w > 0 else -1]
         aim = (low + high) / 2
         wide = 2.6 * math.degrees(math.atan2(np.linalg.norm(high - low) / 2 + half * .35, np.linalg.norm(aim - lamp)))
-        work_lamp(b, aim, lamp, wide, MUCH.get(n, 1), (1, .68, .36) if n == 7 else None)   # cast gold
+        work_lamp(b, aim, lamp, wide, MUCH.get(n, 1))
         mid.setdefault((b, w > 0 or b != CORE), []).append((aim, second))
     for (b, _), g in mid.items():
         work_lamp(b, np.mean([a for a, _ in g], 0), g[0][1], 62, .45)
@@ -122,6 +122,8 @@ def light():
     H.light("great", "SPOT", low, 520, (1, .72, .44), size=.12, to=at(MOULD, -.35, .75, 2.05), wide=72, blend=.8)
     cup = pendant(NET, 0, .10, 2.72)                      # one small lamp within the net: from the door it finds the works
     H.light("great", "SPOT", cup, 90, WARM, size=.06, to=at(NET, 0, -.85, 1.40), wide=84, blend=.9)
+    side = pendant(NET, .98, -.44, 1.96)                  # from the side, almost along the vessel's face: it brings out the fine spirals
+    H.light("great", "SPOT", side, 60, WARM, size=.03, to=at(NET, 0, -.52, 1.51), wide=26, blend=.7)
     H.light("belly", "AREA", at(MOULD, -2.3, 2.1, 1.6), 14, (1, .72, .44), size=(.6, .3), to=at(MOULD, -1.35, .9, 0), spread=70)   # its glow on the shards
     H.light("inside", "POINT", at(MOULD, 0, .30, 2.45), 45, WARM, size=.12)   # so that the hollow is warm, not black
     H.light("inside", "POINT", at(NET, 0, 0, 3.2), 9, WARM, size=.1)
@@ -148,7 +150,7 @@ def blocked():
             dict(what="pieces of the mould", floor=0, high=.5, poly=flat(MOULD, [(-.45, 1.40), (-.75, 1.52), (-1.25, 1.52), (-1.78, 1.36), (-1.96, .85), (-1.98, .45), (-1.40, .35)])),
             dict(what="the horse", floor=0, high=2.0, poly=flat(CORE, [(-1.02, -.86), (1.32, -.86), (1.42, .3), (1.32, .86), (-1.02, .86)])),
             dict(what="the net", floor=0, high=2.0, poly=flat(NET, turn(1.72, d, TAU - d, 30) + turn(1.44, d, TAU - d, 30)[::-1])),
-            dict(what="the dishes in the net", floor=0, high=2.0, poly=flat(NET, [(-.66, -.62), (-.30, -.40), (.30, -.40), (.66, -.62), (.62, -1.12), (-.62, -1.12)]))]
+            dict(what="the dishes in the net", floor=0, high=2.0, poly=flat(NET, [(-.66, -.62), (-.30, -.40), (.30, -.40), (.92, -.30), (1.14, -.50), (.62, -1.12), (-.62, -1.12)]))]
 
 
 def panoramas():

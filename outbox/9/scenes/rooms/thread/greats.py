@@ -491,18 +491,20 @@ def on_rest(u, y):
     return p, unit(at(NET, 0, 0, y - .16) - p)
 
 
-def hang(b, u, w, y, s):
-    """The vessel hangs from a thread of bronze that bends over from the rest behind it: two thin threads go down to the holes in its neck.
-    Alone they would let the heavy belly sink; a third holds the top of the mouth's rim back to the rest."""
-    foot, hook = on_rest(u, 2.10)[0], at(b, u, w - .05, y + .56)
-    L = way([foot, (foot + hook) / 2 + UP * .10, hook + UP * .03, hook + (hook - foot) * .10 - UP * .015, hook - (hook - foot) * .03 - UP * .035], 7)
+HOLES, RIM = ((.0905, .0878, -.0177), (-.0906, .0902, -.0143)), (0, .162, -.064)      # in the frame of the vessel's file
+
+
+def hang(b, u, w, y):
+    """The vessel hangs from a thread of bronze that bends over from the rest behind it. Two thin threads go down to the holes in its neck.
+    Alone they would let the heavy belly sink; a third holds the top of the mouth's rim back to the rest, and so the two lean 30 degrees to the front."""
+    foot, hook = on_rest(u, 2.10)[0], at(b, u, w + .256, y + .56)
+    L = way([foot, (foot + hook) / 2 + UP * .12, hook + UP * .03, hook + (hook - foot) * .07 - UP * .015, hook - (hook - foot) * .02 - UP * .035], 7)
     tube(q, "holder", "ring", L, .0125 + .003 * np.linspace(1, -1, len(L)), 6)
     pearl("pearls", "ring", L[-1], UP, .018, 14)
-    for e in (-1, 1):
-        ear = at(b, u + e * s[0] * .385, w - .05, y + s[1] * .40)
-        tube(q, "holder", "ring", way([hook - UP * .005, (hook + ear) / 2 - UP * .008, ear], 5), .0022, 5)
-    rim, tie = at(b, u, w - .09, y + s[1] * .70), on_rest(u, y + .56)[0]
-    tube(q, "holder", "ring", way([rim, (rim + tie) / 2 - UP * .004, tie], 5), .0018, 5)
+    for x, h, z in HOLES:
+        tube(q, "holder", "ring", np.array([hook - UP * .005, at(b, u + x, w + z, y + h)]), .0022, 5)
+    rim, tie = at(b, u + RIM[0], w + RIM[2], y + RIM[1]), on_rest(u, y + .45)[0]
+    tube(q, "holder", "ring", np.array([rim, tie]), .0018, 5)
     pearl("pearls", "ring", tie, unit(rim - tie), .016, 10)
 
 
@@ -514,7 +516,7 @@ def held():
     for n, (b, u, w, y) in SPOTS.items():
         s = size(n)
         if n in HANGS:
-            hang(b, u, w, y, s)
+            hang(b, u, w, y)
             continue
         end = lambda *k: ends[b](*k) if b != MOULD else (ends[b](*k), None)
         hold = lambda p, r, e: tray(p, r, e[0] if e[1] is None else e[0] - e[1] * .03, look[b], e if e[1] is not None else None)
