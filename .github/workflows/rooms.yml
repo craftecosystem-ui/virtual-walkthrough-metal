@@ -69,6 +69,15 @@ jobs:
           path: museum/node_modules/.cache/skins
           key: skins-${{ matrix.room }}-${{ github.run_id }}
           restore-keys: skins-${{ matrix.room }}-
+      # the cache of the repository is shared with the bakes and often emptied by them, so the pictures are also kept with the run
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(ls -A node_modules/.cache/skins 2>/dev/null)" ]; then
+            for r in $(gh run list -R "$GITHUB_REPOSITORY" -w rooms -b "$GITHUB_REF_NAME" -L 15 --json databaseId --jq '.[].databaseId'); do
+              if gh run download "$r" -R "$GITHUB_REPOSITORY" -n "skins-${{ matrix.room }}" -D node_modules/.cache/skins; then echo "pictures from run $r"; break; fi
+            done
+          fi
       - run: npx tsx scripts/deploy/rooms.mjs one ${{ matrix.room }} "$RUNNER_TEMP/part"
         env:
           PACK_HANDS: 4
@@ -79,6 +88,15 @@ jobs:
         with:
           path: museum/node_modules/.cache/skins
           key: skins-${{ matrix.room }}-${{ github.run_id }}
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: skins-${{ matrix.room }}
+          path: museum/node_modules/.cache/skins
+          compression-level: 0
+          if-no-files-found: ignore
+          include-hidden-files: true
+          retention-days: 30
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: room-${{ matrix.room }}
