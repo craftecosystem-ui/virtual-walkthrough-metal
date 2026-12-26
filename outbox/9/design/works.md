@@ -60,8 +60,8 @@ State of 24 December 2026, 10:12 UTC. The lists of the brass and the gold bell a
 | 8 | Figural Pendant | 400–700; Panama, Darién or Venado Beach region, Openwork style, 5th-8th Century | Cleveland Museum of Art, 1946.80 | CC0 1.0 | Cleveland Museum of Art | [model](https://sketchfab.com/3d-models/bb5d1a75ed0e4068b9b965e4b6eb5945), [record](https://clevelandart.org/art/1946.80) | 7.7 × 5.4 × 2.3 | – |
 | 9 | Round ornament (kinga) with engraving, cut-outs and gilding | just before the 14th century; probably of Icelandic origin; found at Skriðuklaustur | National Museum of Iceland, 7229 | CC BY 4.0 | Catherine Anne Cassidy, Skúli Gunnarsson, Alan Miller, Iain Oliver | [model](https://zenodo.org/records/4560326) | 4.3 × 4.4 × 1.0 | material |
 | 10 | Gold weight: two crossed crocodiles | Ghana, Ashanti | Pitt Rivers Museum, Oxford, 1987.33.99 | CC BY 4.0 | Louisa Minkin, Thomas Allison | [model](https://doi.org/10.25441/arts.25020983.v1) | 4.5 × 4.6 × 2.2 | date |
-| 11 | Gold weight: a knife with an animal's head | Ghana, Ashanti | Pitt Rivers Museum, Oxford, 1987.33.5 | CC BY 4.0 | Louisa Minkin, Thomas Allison | [model](https://doi.org/10.25441/arts.25020977.v1) | 2.0 × 10.0 × 1.8 | date |
-| 12 | Gold weight: two peanuts in the shell | Ghana, Ashanti | Pitt Rivers Museum, Oxford, 1987.33.35 | CC BY 4.0 | Louisa Minkin, Thomas Allison | [model](https://doi.org/10.25441/arts.25021100.v1) | 1.7 × 4.2 × 2.1 | date |
+| 11 | Gold weight: a knife with an animal's head | Ghana | Pitt Rivers Museum, Oxford, 1987.33.5 | CC BY 4.0 | Louisa Minkin, Thomas Allison | [model](https://doi.org/10.25441/arts.25020977.v1) | 2.0 × 10.0 × 1.8 | date |
+| 12 | Gold weight: two peanuts in the shell | Ghana | Pitt Rivers Museum, Oxford, 1987.33.35 | CC BY 4.0 | Louisa Minkin, Thomas Allison | [model](https://doi.org/10.25441/arts.25021100.v1) | 1.7 × 4.2 × 2.1 | date |
 
 ## Bell of iron
 
