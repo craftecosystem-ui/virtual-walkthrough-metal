@@ -5,3 +5,4 @@ export function unbaked(index: { rooms: object }, entered: object): string[]
 export function refused(command: readonly string[]): string
 export function placeOf(file: string, set: string): string
 export function faults(dir: string, r: Release, works: Works): string[]
+export const WORK_FILE: RegExp
