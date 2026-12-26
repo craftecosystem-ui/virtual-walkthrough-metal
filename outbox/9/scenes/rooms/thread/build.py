@@ -5,6 +5,7 @@ import sys
 import numpy as np
 
 import greats
+import rounds
 from base import SMALL, VOTIVE, C, COIL, CORE, F, H, MOULD, NET, O, PLACE, SPOTS, UP, XYZ, at, coil, frame, inlay, q, ray, SINK, back
 from form import BELLS, WORKS
 from parts import TAU, curve, faces, rail, top, tube, turned, works
@@ -148,6 +149,15 @@ def light():
         l["power"] *= 2 ** .6
 
 
+def behind(p):
+    """The way from the visitor to the wall: at a great thing towards its middle, elsewhere outwards."""
+    c, front, _ = min((frame(b) for b in PLACE), key=lambda f: np.hypot(*(f[0] - p)[[0, 2]]))
+    if np.hypot(*(c - p)[[0, 2]]) > 2.2 or p[1] > 4.5:
+        return (p - np.array([C[0], 0, C[2]])) * [1, 0, 1]
+    way = (c - p) * [1, 0, 1]
+    return way if np.linalg.norm(way) > .3 else -front
+
+
 def blocked():
     """Outlines on the floor where nobody walks."""
     flat = lambda b, uw: [[round(float(v), 3) for v in at(b, u, w, 0)[[0, 2]]] for u, w in uw]
@@ -206,8 +216,14 @@ if __name__ == "__main__":
     for w in shown:
         w["turn"] = (360 if back(w["spot"]) else 180) - PLACE[SPOTS[w["spot"]][0]][2]
     shown += [{**next(w for w in shown if w["spot"] == n), "scale": k, "x": float(p[0]), "y": float(p[1]) + .002, "z": float(p[2]), "large": True, "size": [float(v) for v in greats.size(n) * k]} for n, k, p in larges]
-    near = [("wall", .02), ("thread", .016), ("laid", .0018), ("spirals", .0018), ("plait", .0018), ("wound", .003), ("horse", .005), ("mane", .005), ("ball", .006), ("net", .0055), ("clay", .005), ("under", .01), ("coat", .003), ("rail", .02), ("lip", .02), ("boss", .01), ("holder", .0022), ("felt", .0003), ("hollow", .006), ("seat", .004), ("neck", .004)]
+    for w in shown:                                       # the scans of the two votive figures say nothing of metal; the museum says gold and other metal
+        if w["id"] in ("29da1ea9", "ea455bf6"):
+            w["look"] = {"metal": 1, "rough": .38}
+    near = [("wall", .02), ("thread", .016), ("laid", .0018), ("spirals", .0006), ("plait", .0006), ("wound", .003), ("horse", .005), ("mane", .005), ("ball", .006), ("net", .0055), ("clay", .005), ("under", .01), ("coat", .003), ("ground", .008), ("lamps", .004), ("rail", .02), ("lip", .02), ("boss", .01), ("holder", .0012), ("felt", .0003), ("hollow", .006), ("seat", .004), ("neck", .006)]
     far = [("wall", .05), ("thread", .02), ("wound", .04), ("horse", .012), ("mane", .03), ("ball", .02), ("net", .02), ("clay", .03), ("under", .03), ("coat", .02), ("clayedge", .02), ("rail", .03), ("outer", .04), ("boss", .03), ("lip", .02), ("hollow", .03), ("rims", .015), ("ground", .02), ("neck", .015), ("seat", .015), ("rest", .02), ("loose", .01), ("stream", .01), ("inlay", .01), ("floor", .01)]
-    dense = [("wall", 12), ("floor", 34), ("thread", 8), ("clay", 34), ("hollow", 20), ("felt", 250), ("holder", 50), ("horse", 34), ("wound", 34), ("laid", 24), ("spirals", 24), ("plait", 24), ("pearls", 12), ("net", 16), ("rail", 10), ("outer", 6), ("wires", 4)]
+    dense = [("wall", 12), ("floor", 34), ("thread", 8), ("clay", 34), ("hollow", 20), ("felt", 120), ("holder", 50), ("horse", 34), ("wound", 34), ("laid", 48), ("spirals", 96), ("plait", 96), ("pearls", 12), ("net", 16), ("rail", 10), ("outer", 6), ("wires", 4)]
+    level = dict(dense)
+    rounds.calm(q, behind, ("holder", "rest", "pearls", "lamps", "neck", "seat"), {k: level.get(k, 20) for k in ("holder", "rest", "pearls", "lamps", "neck", "seat")})
+    rounds.calm(q, behind, ("rims", "mane", "loose", "net", "thread"), {k: level.get(k, 20) for k in ("rims", "mane", "loose", "net", "thread")}, points=16)
     H.finish(shown, dict(tops=tops, blocked=blocked()), near, far, dense, skip=("channel", "wires", "holder", "felt", "laid", "spirals", "plait", "pearls", "tips", "shards", "lamps"), export=True)
     panoramas()

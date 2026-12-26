@@ -28,25 +28,25 @@
  },
  "totals": {
   "far": {
-   "works": 266,
-   "triangles": 954028,
-   "bytes": 50094168,
-   "pictureMemoryMB": 392.2,
-   "pictureMemoryOf": 129
+   "works": 269,
+   "triangles": 968414,
+   "bytes": 50799692,
+   "pictureMemoryMB": 400.2,
+   "pictureMemoryOf": 131
   },
   "near": {
-   "works": 294,
-   "triangles": 20092123,
-   "bytes": 632955136,
-   "pictureMemoryMB": 6096.3,
-   "pictureMemoryOf": 129
+   "works": 297,
+   "triangles": 20277203,
+   "bytes": 641692680,
+   "pictureMemoryMB": 6202.3,
+   "pictureMemoryOf": 131
   },
   "full": {
-   "works": 294,
-   "triangles": 88999408,
-   "bytes": 2113572888,
-   "pictureMemoryMB": 22866.6,
-   "pictureMemoryOf": 129
+   "works": 297,
+   "triangles": 89487898,
+   "bytes": 2146431132,
+   "pictureMemoryMB": 23403.6,
+   "pictureMemoryOf": 131
   }
  },
  "works": [
@@ -7159,6 +7159,138 @@
     "normals": "the source's own",
     "notes": [
      "near: with its own layout 64938 triangles"
+    ]
+   }
+  },
+  {
+   "id": "31768f77",
+   "model": "31768f77b3124bcd8f576308d9659306",
+   "title": "Portrait of Phagmo Drupa Dorje Gyalpo (1110–1170)",
+   "titleAsGiven": "1993.160 Portrait of Phagmo Drupa Dorje Gyalpo",
+   "room": "bidri",
+   "spot": 10,
+   "where": "around",
+   "height": 0.198385,
+   "width": 0.190006,
+   "depth": 0.142412,
+   "sizeAsStated": "overall: 13.5 x 12 x 8.5 cm; base: 8 x 19 x 14 cm",
+   "sizeFrom": "scaled to the stated width of the base, 19 cm; the scan was 19.07 cm",
+   "sacred": true,
+   "weapon": false,
+   "rest": "stands by itself",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "on the model's own record",
+   "author": "Cleveland Museum of Art",
+   "holder": "Cleveland Museum of Art",
+   "number": "1993.160",
+   "link": "https://sketchfab.com/3d-models/1993160-portrait-of-phagmo-drupa-dorje-gyalpo-31768f77b3124bcd8f576308d9659306",
+   "record": "https://www.clevelandart.org/art/1993.160",
+   "date": "1200s",
+   "place": "Central Tibet",
+   "material": "Gilt bronze with gold, silver, copper, turquoise, lapis, and coral inlay",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": "models/sketchfab/31768f77b3124bcd8f576308d9659306.gltf.zip",
+   "onDisk": false,
+   "sourceTriangles": 148408,
+   "files": {
+    "far": {
+     "file": "web/pieces/31768f77.far.glb",
+     "triangles": 4800,
+     "bytes": 357136,
+     "pictureMemoryMB": 5
+    },
+    "near": {
+     "file": "web/pieces/31768f77.glb",
+     "triangles": 89998,
+     "bytes": 3911136,
+     "pictureMemoryMB": 61
+    },
+    "full": {
+     "file": "web/pieces/31768f77.full.glb",
+     "triangles": 148408,
+     "bytes": 17279948,
+     "pictureMemoryMB": 358
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "d4317629",
+   "model": "d43176290cbf4318913c6defa64e1813",
+   "title": "Sword guard with a carp",
+   "titleAsGiven": "Tsuba 鍔 mit Karpfen",
+   "room": "bidri",
+   "spot": 11,
+   "where": "around",
+   "height": 0.088461,
+   "width": 0.080254,
+   "depth": 0.00663,
+   "sizeAsStated": "length 8.85 cm, width 8 cm",
+   "sizeFrom": "scaled to the stated length of 8.85 cm; the width then comes to 8.03 cm",
+   "sacred": false,
+   "weapon": true,
+   "rest": "needs a holder",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "http://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "on the model's own record",
+   "author": "Museum für Kunst und Gewerbe Hamburg",
+   "holder": "Museum für Kunst und Gewerbe Hamburg",
+   "number": "1892.458B",
+   "link": "https://sketchfab.com/3d-models/tsuba-mit-karpfen-d43176290cbf4318913c6defa64e1813",
+   "record": "https://www.mkg-hamburg.de/object/mkg-e00176291",
+   "date": "1863",
+   "place": "Tokyo, Japan",
+   "material": "Iron with inlays of gold and silver; shakudō",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": "models/sketchfab/d43176290cbf4318913c6defa64e1813.gltf.zip",
+   "onDisk": false,
+   "sourceTriangles": 1000000,
+   "files": {
+    "far": {
+     "file": "web/pieces/d4317629.far.glb",
+     "triangles": 4800,
+     "bytes": 108564,
+     "pictureMemoryMB": 3
+    },
+    "near": {
+     "file": "web/pieces/d4317629.glb",
+     "triangles": 34000,
+     "bytes": 1295844,
+     "pictureMemoryMB": 45
+    },
+    "full": {
+     "file": "web/pieces/d4317629.full.glb",
+     "triangles": 275000,
+     "bytes": 4916488,
+     "pictureMemoryMB": 179
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": "roughness is our estimate",
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
     ]
    }
   },
@@ -23569,6 +23701,66 @@
      "lighter",
      "turned"
     ]
+   }
+  },
+  {
+   "id": "ca77ae13",
+   "model": "ca77ae1351ca4b1c9a7d403e09e1c4af",
+   "title": "Zun wine vessel in the shape of an owl",
+   "titleAsGiven": null,
+   "room": "bronze",
+   "spot": 13,
+   "where": "around",
+   "height": 0.311,
+   "width": 0.1838,
+   "depth": 0.2146,
+   "sizeAsStated": "31.1 × 18.3 × 21 cm, 3.74 kg",
+   "sizeFrom": "scaled to the stated height of 31.1 cm; width and depth then come to 18.4 and 21.5 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its own two feet and its tail, no holder",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Minneapolis Institute of Art",
+   "holder": "Minneapolis Institute of Art",
+   "number": "50.46.116a, b",
+   "link": "https://sketchfab.com/3d-models/owl-zun-wine-vessel-13th-12th-century-bce-ca77ae1351ca4b1c9a7d403e09e1c4af",
+   "record": "https://collections.artsmia.org/art/827",
+   "date": "13th–12th century BCE",
+   "place": "China",
+   "material": "Bronze",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": false,
+   "sourceTriangles": 65082,
+   "files": {
+    "far": {
+     "file": "web/pieces/ca77ae13.far.glb",
+     "triangles": 4786,
+     "bytes": 239824
+    },
+    "near": {
+     "file": "web/pieces/ca77ae13.glb",
+     "triangles": 61082,
+     "bytes": 3530564
+    },
+    "full": {
+     "file": "web/pieces/ca77ae13.full.glb",
+     "triangles": 65082,
+     "bytes": 10661808
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": "the source's own",
+    "notes": []
    }
   }
  ]

@@ -488,7 +488,7 @@ def tray(p, r, tail, look, press=None):
         r = r * .80 * (1 + .13 * np.sin(i * .9 + a) + .09 * np.sin(i * 2.1 + b))
         L = L + (UP * .0022)[None] * np.sin(i * .7 + c)[:, None] * (i < 42)[:, None]
         pearl("pearls", look, L[40] + UP * .004, UP, .022, 14)
-    tube(q, "holder", look, L, r, 6)
+    tube(q, "holder", look, L, r, 8)
     if press is not None:                                 # where the thread meets the clay or the metal, a ball of wax pressed flat
         pearl("pearls", look, press[0], press[1], .034, 12)
 
@@ -589,7 +589,7 @@ def hang(b, u, w, y):
     Alone they would let the heavy belly sink; a third holds the top of the mouth's rim back to the rest, and so the two lean 30 degrees to the front."""
     foot, hook = on_rest(u, 2.10)[0], at(b, u, w + .256, y + .56)
     L = way([foot, (foot + hook) / 2 + UP * .12, hook + UP * .03, hook + (hook - foot) * .07 - UP * .015, hook - (hook - foot) * .02 - UP * .035], 7)
-    tube(q, "holder", "ring", L, .0125 + .003 * np.linspace(1, -1, len(L)), 6)
+    tube(q, "holder", "ring", L, .0125 + .003 * np.linspace(1, -1, len(L)), 8)
     pearl("pearls", "ring", L[-1], UP, .018, 14)
     for x, h, z in HOLES:
         tube(q, "holder", "ring", np.array([hook - UP * .005, at(b, u + x, w + z, y + h)]), .0022, 5)
