@@ -1,5 +1,6 @@
 {
  "room": "copper",
+ "shadows": ["dishin", "bowlin"],
  "web": true,
  "samples": 40,
  "seconds": 200,
