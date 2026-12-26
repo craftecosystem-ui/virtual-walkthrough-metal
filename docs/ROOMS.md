@@ -16,7 +16,7 @@ One line for each room of the plan. It is brought up to date with every room tha
 | Bronze | `bronze-001209f` | 10 | 2 (places 11 and 12) |
 | Iron | `iron-8a9852c` | 11 | 1 |
 | Silver | `silver-7a00c0e` | 8 | 3 (places 9 to 11, for the next bake) |
-| Fire | `fire-15f0b6a` | 8 | 1 (the fire engine, for a later bake) |
+| Fire | `fire-974944d` | 8 | 1 (the fire engine, for a later bake) |
 | House | `house-9094afa` | 38 | 9 |
 | Body | `body-df96af4` | 24 | 34 |
 | Lamp | `lamp-0c6c607` | 8 | 29 |
@@ -40,7 +40,7 @@ the light that the lamps themselves send to the metal of the room; light thrown 
 | Room | Lamps | In `beams`, mirrored | In the panoramas | Kept out | Lost | Lost lamps |
 |---|---|---|---|---|---|---|
 | **Lamp** | 499 | 24 | 0 | 9 % | **89 %** (of all faces) | 471 washes, 4,918 W; cured by the list `rooms/lamp/beams.json`, which holds in place of the one in the bake |
-| **Fire** | 96 | 55 | 0 | 49 % | **17 %** | 9 wall lamps and 3 at the benches, 1,890 W |
+| **Fire** | 100 | 55 | 0 | 48 % | **18 %** | 9 wall lamps and 3 at the benches, 1,890 W; cured by the list `rooms/fire/beams.json` |
 | **Market**, on trial | 362 | 72 | 0 | 83 % | **17 %** | 96 small lamps under the cloths, 3,264 W |
 | Gold | 89 | 32 | 44 | 34 % | 0.5 % | 12 niche lamps, 11 W |
 | Copper | 198 | 151 | 18 | 79 % | 0 | |
