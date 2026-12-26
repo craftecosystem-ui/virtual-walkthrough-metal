@@ -1,17 +1,19 @@
 # Card, House
 
-Not baked yet. What stands here is the shape, the skins and the light of the drawing; the figures of the packed room follow with the bake.
+Not baked yet. Drawn with 249,985 triangles near and about 23,000 far; at the door half of the picture is brighter than 40 of 255, and 16 % is darker than 16. The figures of the packed room follow with the bake.
 
 - **Idea:** a home at evening. The works lie on fourteen great swings, on cushions, as things lie at hand in a house. One of them carries nothing: it moves by itself, a few degrees, never twice the same.
 - **Metal:** brass beaten into the pots of the pillars, cast brass for the chains, green bronze scales under the half bowls. **Ground:** ochre lime, polished red oxide with thin brass strips.
 - **The first swing** (east, by the north door) is finished to be seen from half a metre: cast elephants with a chased cloth in chains of round links, a dark board with brass wire let into its edge, worn and in places sprung out; sewn cushions with folds, stitches and stripes; a chased betel box.
-- **Light:** each work has a narrow lamp from the left and a weaker one from the right, more than 35 degrees apart. The pillars have one tall line of light. The fires in six hearths give the red on wall and floor.
-- **Works:** 38 of 47 are entered, by name in `design/works.json` and `scenes/rings/house-works.json`. Open: east 6, 8, 11 and 13, west 4, the stand in the north hall, and the three new places east 22 to 24, whose works are not measured yet. These are plain stand-ins and must not be baked.
+- **The other swings** each have chains, board and cloth of their own: rosettes, twisted bars, cast peacocks, turned balls, peepul leaves, bells, horses. A shawl over the edge, a cushion pushed aside or a dent tells that somebody has just got up.
+- **Light:** all lamps of the house are lit: broad soft light on floor, wall and vault. Each work has a narrow lamp from the left and a weaker one from the right, more than 35 degrees apart. The pillars are lit by small round lamps in a row. Cool dusk comes through the pierced screens. Flat sheets of light are hidden from every mirror and panorama. The fires in six hearths give the red on wall and floor.
+- **Works:** 38 of 47 are entered, by name in `design/works.json` and `scenes/rings/house-works.json`. Open: east 6, 8, 11 and 13, west 4, the stand in the north hall, and the three new places east 22 to 24, whose works are not measured yet. Nothing stands in for them: a swing shows an empty cushion there, and the hall has no stand.
 - **How they lie:** the cloth gives under a work. What stands on feet has a small turned board, what is round below sits in a ring of wound cloth.
 - **Mirrors:** none of the building's metal needs a true one. The floor is polished; it holds as a dull red floor as well.
 
 ## For the engine, in `room.json`
 
+- `polished`: the skins of the lac floor and its strips, with the floor's height.
 - `panoramas`: eight places, both halls and, on each side, the swing by the north door, the great fire and the swing by the south door.
 - `shaded`: the 22 lamps under bowls, with their radius.
 - `blocked`: the outlines of the swings, so that nobody walks through a board.

@@ -528,9 +528,10 @@ class House(Ring):
         self.stands()
         hull = {"axis": [0, 0], "profile": [[21.8, 0], [21.6, 3.6], [18.6, 5.7], [15, 5.9], [11.3, 4.25]]}
         Y = self.Y
-        caps = [{"file": f"cap-{i + 1}.npy", "at": at} for i, at in enumerate(([15.8, Y + 1.9, 0], [-15.8, Y + 1.9, 0], [0, Y + 1.9, -16.4]))]
         # where a panorama serves what stands round it: both halls, before the four swings across the way, before the two great fires
         self.more["panoramas"] = [{"name": n, "at": [round(float(v), 3) for v in (p[0], Y + 1.62, p[1])], "reach": reach} for n, p, reach in (("north hall", polar(16.0, 0.0), 4.5), ("south hall", polar(16.0, np.pi), 4.5), *((f"{side} {what}", polar(r, s * rad(a)), reach) for side, s in (("east", 1), ("west", -1)) for what, a, r, reach in (("swing by the north door", 24.5, 15.0, 5.5), ("great fire", 90.0, 15.6, 7.0), ("swing by the south door", 155.5, 15.0, 5.5))))]
+        caps = [{"file": f"cap-{i + 1}.npy", **q} for i, q in enumerate(self.more["panoramas"])]
+        self.more["expose"] = 0  # the exposure of the drawings, for the engine to show the same
         self.more["polished"] = {"skins": [f"{ID}-floor", f"{ID}-strip"], "y": Y}  # what the mirror of the floor lies on
         return self.finish(hull, caps, self.plain())
 
