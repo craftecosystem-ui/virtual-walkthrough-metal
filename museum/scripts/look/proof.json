@@ -43,6 +43,5 @@
  { "from": "metal-works-2", "zip": "body-7-draw.zip", "sha256": "a30586bec00ef3bcf274a697f4259bed4f24f60e8216726c54f9b6c9984c037a" },
  { "from": "metal-works-2", "zip": "field-4-draw.zip", "sha256": "45569f93ff43e14faa563ed7e75e08de9758ea7965cdede8f38e88c214eacd12" },
  { "from": "metal-works-2", "zip": "field-7-draw.zip", "sha256": "6686b6e5c9d8ec13167b623d62082322b5cafea460dd3bab3c796d000900c3fb" },
- { "from": "metal-works-2", "zip": "market-9-draw.zip", "sha256": "a0ebc854d535c4bcad7291d14ac50f54f3d94ed9b35428c4d098e90e796e9ede" },
  { "from": "metal-works-2", "zip": "market-10-draw.zip", "sha256": "23733af2b389bd11bd670f09678b76090eca06bd442c26c1b0d71782053b6190" }
 ]
