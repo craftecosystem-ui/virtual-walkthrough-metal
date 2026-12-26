@@ -160,9 +160,9 @@ const madeOf = new Map(), finger = (kind, own, pics) => { const print = sha(JSON
 
 /** How much of a lamp arrives at each point of a skin, one layer a lamp, four to a picture. Only a room whose lamps are drawn one by one can use it. */
 if (room.apart && (want('light') || want('beams'))) for (const [name, { shadow: q }] of Object.entries(room.skins ?? {})) { if (!q) continue
-  const m = bytes(path.join(dir, q.file)), layers = Math.ceil(m.c / 4), out = Buffer.alloc(m.w * m.h * 4 * layers); if (m.c !== q.beams.length || m.c > 8 || m.w !== m.h) throw new Error(`${q.file}: ${m.w} x ${m.h} with ${m.c} lamps, named are ${q.beams.length}; at most 8, and square`)
+  const m = bytes(path.join(dir, q.file)), layers = Math.ceil(m.c / 4), out = Buffer.alloc(m.w * m.h * 4 * layers); if (m.c !== q.beams.length || m.c > 8) throw new Error(`${q.file}: ${m.w} x ${m.h} with ${m.c} lamps, named are ${q.beams.length}; at most 8`)
   for (let i = 0; i < m.w * m.h; i++) for (let k = 0; k < m.c; k++) out[((k >> 2) * m.w * m.h + i) * 4 + (k & 3)] = m.data[i * m.c + k]
-  const packed = gzipSync(out, { level: 9 }); (change.shades ??= {})[name] = { file: url(`rooms/${id}`, put(OUT, `shade-${name}`, 'bin', packed)), size: m.w, layers, box: q.box, beams: q.beams }; say(`shadows of ${q.beams.filter((n) => n >= 0).length} lamps on ${name}, ${mb(packed.length)}`)
+  const packed = gzipSync(out, { level: 9 }); (change.shades ??= {})[name] = { file: url(`rooms/${id}`, put(OUT, `shade-${name}`, 'bin', packed)), size: m.w, tall: m.h, layers, box: q.box, beams: q.beams }; say(`shadows of ${q.beams.filter((n) => n >= 0).length} lamps on ${name}, ${mb(packed.length)}`)
 }
 
 let round = null; const balls = async () => (round ??= has('room.glb') ? ballsOf((solid ??= facts(await io.read(path.join(dir, 'room.glb'))).solid).filter((s) => { const g = room.skins[s.skin]?.glow; return typeof g === 'string' || Array.isArray(g) })) : [])

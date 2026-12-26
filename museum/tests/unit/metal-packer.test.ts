@@ -42,3 +42,6 @@ test('every room whose bake tells its lamps shows each with a highlight of its o
   const pack = fs.readFileSync('scripts/rooms/pack.mjs', 'utf8'), rule = pack.indexOf('room.apart = isApart(room)'); assert.ok(rule > pack.indexOf("'added.json'") && rule < pack.indexOf('if (room.apart'))
   const added = JSON.parse(fs.readFileSync('scripts/rooms/added.json', 'utf8')) as Record<string, { apart?: boolean }>; assert.deepEqual(Object.keys(added).filter((k) => added[k].apart !== undefined), [])
 })
+test('the shadows of the lamps on a skin may lie in a picture that is not square: its height goes with it, and the engine reads it', () => {
+  const pack = fs.readFileSync('scripts/rooms/pack.mjs', 'utf8'), house = fs.readFileSync('src/metal/engine/house.ts', 'utf8'); assert.ok(pack.includes('size: m.w, tall: m.h, layers')); assert.ok(house.includes('q.size, q.tall ?? q.size, q.layers'))
+})
