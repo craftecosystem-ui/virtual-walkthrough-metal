@@ -25,7 +25,7 @@ M = 1 / (19.5 * math.radians(1))  # degrees for a metre along the bowl
 # The goal is the second spout: the highest, the farthest into the room, before a sail of polished brass
 SPOUTS = [dict(a=a, w=w, y=y, h=h, tip=t, at=s) for a, w, y, h, t, s in (
     (21.6, .85, 1.08, 1.80, 17.90, 18.40), (37.0, 1.32, 1.55, 2.92, 17.25, 17.90), (68.0, 1.05, 1.12, 2.20, 17.80, 18.32), (93.0, .95, 1.08, 2.40, 17.84, 18.34), (119.0, 1.18, 1.06, 2.60, 17.72, 18.28), (145.5, .98, 1.12, 2.05, 17.82, 18.34))]
-LAMP = {"11c7bd3d": 5.0, "1946d782": 2.6, "c9244485": 5.5}  # a work darker than the others has stronger lamps
+LAMP = {"11c7bd3d": 5.0, "1946d782": 1.05, "c9244485": 4.2, "fcf2c297": 1.25}  # a work darker than the others has stronger lamps
 BRIGHT = {"11c7bd3d"}  # St Fillan's Bell: a quiet niche of its own, one calm light, a brighter ground
 # stand: work, width, height, depth, sacred
 WORKS = {"east": {12: ("1946d782", .285, .182, .112, 0), 13: ("83f15d05", .270, .499, .183, 1), 14: ("eaf19353", .134, .338, .128, 0), 15: ("fcf2c297", .258, .309, .257, 0), 16: ("c6cbf2bb", .479, .723, .391, 0), 17: ("c0308e64", .181, .298, .181, 0),
@@ -232,7 +232,7 @@ def blaze(P, high, lean, bend, n, cuts):
         Q = P + np.stack(np.broadcast_arrays(r * np.sin(g) + x, high * v, r * np.cos(g) + z), -1)
         N = np.stack(np.broadcast_arrays(np.sin(g), .3 + 0 * v, np.cos(g)), -1)
         up = high * (v - v[0]) if skin != "v-tip" else TILE - high * (v[-1] - v)
-        out.append((skin, Q, N, np.stack(np.broadcast_arrays((np.maximum(r, r[0] * .45) if skin == "v-tip" else (r + r.mean()) / 2) * g, up), -1)))
+        out.append((skin, Q, N, np.stack(np.broadcast_arrays((np.maximum(r, r[0] * .45) if skin == "v-tip" else (r + r.mean()) * .44) * g, up), -1)))
     return out
 
 
@@ -250,7 +250,7 @@ def foot(R, p, high, out, run, near):
     if near:
         R.turned("v-rim", [(.022, -.014), (.032, .003), (.010, .001)], p, 7, dens=.2)
         r = high * .096
-        R.turned("v-blue", [(.006, .006), (r * 1.10, .009 + high * .045)], p, 7, dens=.1)
+        R.turned("v-blue", [(r * .84, .007), (r * 1.14, .009 + high * .050)], p, 7, dens=.1)
     R.fires.append([float(v) for v in p])
     n = len(run)
     if n:
@@ -264,7 +264,18 @@ def foot(R, p, high, out, run, near):
         R.add("v-drip", P, N, np.stack(np.broadcast_arrays(o[:, None] * w, L), -1), dens=.4)
 
 
-def fires(R):
+def clear(p, side):
+    """Is the goal free of this flame, half a metre on either hand, seen from the door and from the place before it?"""
+    o = pt(SPOUTS[1]["at"], SPOUTS[1]["a"], 0)
+    for e in (pt(16.9, 14.6, 0), pt(16.42, 32.9, 0) if side == "east" else pt(16.20, 34.6, 0)):
+        a, b = (o - e)[[0, 2]], (np.asarray(p) - e)[[0, 2]]
+        far = np.hypot(*a)
+        if b @ a > 0 and abs(a[0] * b[1] - a[1] * b[0]) / (b @ a) < .5 / far:
+            return False
+    return True
+
+
+def fires(R, side):
     """One flame lights the next: a row along the whole rim, larger in the spouts, most at the goal. None stands before a work, and none within half a metre of the goal."""
     even = np.random.default_rng(7)
     size = lambda h: h * float(np.clip(even.normal(1, .26), .52, 1.55))
@@ -278,9 +289,9 @@ def fires(R):
     while z < L[-1]:
         b, h_, k_ = (float(np.interp(z, L, q)) for q in (a, h, k))
         z += .31 * even.uniform(.86, 1.14)
-        if 49.6 < b < 53.4 or abs(b - 37) < 1.4:  # behind the Ganesha, seen from the door and from before him, the rim is empty
-            continue
         p = pt(wall(h_) + .02, b, Y + h_ + k_ - .004)
+        if not clear(p, side):
+            continue
         q, (l, m) = size(.105 if 33 < b < 56 else .088), lean()
         flame(R, p + [0, .010, 0], q, l, m, 5)
         t = np.linspace(.15, 2.0, 5)
@@ -302,6 +313,8 @@ def fires(R):
             t = unit(np.gradient(C, axis=0))
             for z in np.linspace(0, L[-1], 1 + int(L[-1] / (.165 if k == 1 else .24))):
                 p, d = (np.array([np.interp(z, L, q[:, i]) for i in range(3)]) for q in (C, t))
+                if k == 1 and not clear(p, side):
+                    continue
                 q, (l, b) = size(.150 if k == 1 else .125), lean()
                 flame(R, p + [0, .010, 0], q, l, b, 7)
                 x = unit(np.cross(d, [0, 1, 0]))
@@ -348,7 +361,7 @@ def works(R, side):
                 d = unit((pt(16.9, 14.6, 0) - pt(s["at"], s["a"], 0)))
                 look = unit(n * .55 + d * .45)
             guest(R, side, no, q, look)
-            lit(R, q, w[1], w[2], look, 1 if k % 2 else -1, (2.9 if side == "east" else 2.2) if k == 1 else 1.1, w[0])
+            lit(R, q, w[1], w[2], look, 1 if k % 2 else -1, (1.75 if side == "east" else 1.30) if k == 1 else 1.1, w[0])
         if k == 1:  # the flames of the goal are a live lamp too
             light(R, p + n * -.55 + [0, .55, 0], pt(20.3, s["a"], Y + s["y"] + .5), 3.5, (1, .66, .34), 150, (.3, .1))
         big = k == 1  # light of the flames on bowl and rubbed metal: in the bake alone
@@ -377,7 +390,7 @@ def glow(R):
     for a in np.arange(A0 + 2, A1 - 1, 4.2):
         h = float(rim(a))
         r = float(wall(h))
-        many = 1 + .7 * max(math.exp(-((a - s["a"]) / 4.5) ** 2) for s in SPOUTS) + .10 * float(smooth(27, 37, a) * smooth(62, 52, a))
+        many = 1 + .7 * max(math.exp(-((a - s["a"]) / 4.5) ** 2) for s in SPOUTS) - .55 * float(smooth(41, 47, a) * smooth(60, 55, a))  # calmer brass behind the goal
         room_ = float(np.clip((roof(r) - h) / 2.2, .12, 1))
         for b in (a - 1.05, a + 1.05):  # close together, or their mirror images in the brass show steps
             q = float(rim(b))
@@ -387,7 +400,7 @@ def glow(R):
     for a in np.arange(A0 + 5, A1 - 3, 7.0):
         light(R, pt(15.6, a, Y + 4.4), pt(19.4, a, Y + .6), 10.5, (1, .88, .70), 120, (1.9, 1.0), True)  # what the vault gives back on the vessel
         light(R, pt(13.1, a, Y + 4.7), pt(15.4, a, Y + 7.2), 7, (1, .86, .66), 150, (1.9, .3), True)
-    for a, y in ((56.0, 1.0), (59.5, 1.15), (63.0, 1.3)):  # the sail behind the goal is bright from the door: it mirrors these
+    for a, y in ((56.0, .45), (59.5, .6), (63.0, .9)):  # the sail behind the goal is bright from the door: it mirrors these
         light(R, pt(18.9, a, Y + y), pt(20.4, a - 8, Y + 2.2), 9, (1, .80, .52), 110, (1.0, .8), True)
 
 
@@ -431,7 +444,7 @@ def gallery(R, side):
     ends(R)
     wick(R)
     works(R, side)
-    fires(R)
+    fires(R, side)
     glow(R)
 
 

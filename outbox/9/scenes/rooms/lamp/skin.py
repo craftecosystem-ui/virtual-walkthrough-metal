@@ -58,7 +58,7 @@ def back(q):
             c = mix(c, POLISH * 1.08, smooth(1.25, .45, np.hypot(x / .85, (y - .45) / .75)))
             r = r - .04 * smooth(1.25, .45, np.hypot(x / .85, (y - .45) / .75))
         else:
-            d = np.abs(x) / (.24 + .52 * np.clip(y, 0, 1) ** .8) + .55 * (t.noise(.40, 3) - .5) + .08 * (t.noise(.03, 3) - .5)
+            d = np.abs(x) / (.42 + .55 * np.clip(y, 0, 1) ** .8) + .55 * (t.noise(.40, 3) - .5) + .08 * (t.noise(.03, 3) - .5)
             on = np.exp(-1.6 * np.clip(d, 0, 9) ** 2) * np.interp(y, [0, .12, .35, 1], [.70, .96, .88, .25])  # thick above the flame, thinner and thinner upwards
             c, r = mix(c, V(.022, .013, .008), on), r + .42 * on
         save("lamp", name, t, c, r, np.ones_like(r), satin(t), q)
