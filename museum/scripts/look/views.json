@@ -132,5 +132,7 @@
  {"room":"silver","name":"near-10","x":41.738,"z":12.157,"y":0,"yaw":249.094,"pitch":-14,"fov":50},
  {"room":"sky","name":"near-east-5","x":12.839,"z":5.042,"y":46.4,"yaw":285,"pitch":-14,"fov":50},
  {"room":"sky","name":"near-east-5-back","x":11.101,"z":4.576,"y":46.4,"yaw":105,"pitch":-14,"fov":50},
- {"room":"voice","name":"near-herald-south","x":-1.571,"z":21.413,"y":29.8,"yaw":285,"pitch":-14,"fov":50}
+ {"room":"voice","name":"near-herald-south","x":-1.571,"z":21.413,"y":29.8,"yaw":285,"pitch":-14,"fov":50},
+ {"room":"market","name":"vessels-east","x":8.96,"z":-15.75,"y":15.4,"yaw":0,"pitch":-34.019,"fov":50},
+ {"room":"market","name":"vessels-west","x":-10.9,"z":-14.49,"y":15.4,"yaw":0,"pitch":34.019,"fov":50}
 ]

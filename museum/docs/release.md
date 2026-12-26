@@ -27,7 +27,7 @@ A stand whose work is not proven stays empty. A room with fewer than half of its
 | Silver | bake `d561fb5`, ten works; its eleventh shelf is empty | a look; the bottle `8181fe0d` for the shelf |
 | Sky | bake `7b4d315` with the lamps its maker reckoned afterwards | a look at the strength of 40 lamps no picture was drawn with; its acceptance |
 | Gold | bake `9a7034b` | packed with the outside around it, a look; its next bake `gold-i` is being made |
-| Market | bake `3661932`, accepted; a round archive follows | packed, a look; the proof of its open works |
+| Market | bake `3661932`, accepted, in its second round archive | packed, a look; the proof of its open works |
 | Field | bake `83907fb`, accepted, 49 stands | packed, a look; the proof of its open works on the new stands; its lamp list and a mended light file may follow and do not hold it up |
 | Bidri | bake `abd9947`, eleven works on eleven places | a look |
 | Body | bake `df96af4`, 24 works at the places its maker gives | a look: pale patches in the ceiling and strips at the foot of the wall, seen in the drawing |
