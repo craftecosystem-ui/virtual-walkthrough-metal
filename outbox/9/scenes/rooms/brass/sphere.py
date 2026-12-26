@@ -253,17 +253,19 @@ def great(q, C):
 def disc(q, s, n, p, d, side, y, behind, foot=SHELF):
     R = DISC[n]
     o = p - d * behind + UP * (y + R * .86 + RAISE.get(n, 0))
-    g = np.linspace(0, TAU, 33)
+    big = R > .5
+    m = 65 if big else 33
+    g = np.linspace(0, TAU, m)
     e = np.cos(g)[:, None] * side + np.sin(g)[:, None] * UP
-    for skin, z, f in (("patina", .012, 1), ("starnet", -.012, -1)):
-        P = np.stack([np.repeat((o + d * z)[None], 33, 0), o + d * z + e * R])
-        T = .6 * np.stack([np.full((33, 2), .5), .5 + .5 * np.stack([np.cos(g), np.sin(g)], -1)])
-        q.add("disc", skin, P, np.broadcast_to(d * f, P.shape), T, faces(2, 33), out=d * f)
+    for skin, z, f in (("plate" if big else "patina", .012, 1), ("plate" if big else "starnet", -.012, -1)):
+        P = np.stack([np.repeat((o + d * z)[None], m, 0), o + d * z + e * R])
+        T = (1.24 if skin == "plate" else .6) * np.stack([np.full((m, 2), .5), .5 + .5 * np.stack([np.cos(g), np.sin(g)], -1)])
+        q.add("disc", skin, P, np.broadcast_to(d * f, P.shape), T, faces(2, m), out=d * f)
     rim = [(R - .004, -.014), (R + .004, -.024), (R + .026, -.012), (R + .026, .012), (R + .004, .024), (R - .004, .012)]
     e2 = np.cos(g)[:, None] * side + np.sin(g)[:, None] * UP
     P = np.stack([o + e2 * r + d * z for r, z in rim])
     N = np.stack([e2 * (r - R - .010) + d * z for r, z in rim])
-    q.add("disc", "bright", P, N / np.linalg.norm(N, axis=2, keepdims=True), np.stack([np.stack([g * R, 0 * g + i * .012], -1) for i in range(len(rim))]), faces(len(rim), 33))
+    q.add("disc", "bright", P, N / np.linalg.norm(N, axis=2, keepdims=True), np.stack([np.stack([g * R, 0 * g + i * .012], -1) for i in range(len(rim))]), faces(len(rim), m))
     t = o + UP * (R + .026)
     for v in (-1, 1):
         L = np.array([t + side * v * x + UP * h for x, h in curve([(R * .42, -R * .10), (R * .30, .012), (R * .12, .020), (R * .05, .065), (0, .085)], 2)])

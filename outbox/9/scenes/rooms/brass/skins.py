@@ -138,7 +138,7 @@ def petal(t, kind, w=1536):
         on = smooth(r * 1.005, r * .985, d)
         tone = rng.normal(0, .05) - (.10 if rng.random() < .12 else 0)
         z[c] = z[c] * (1 - on) + on * (z[c].mean() + .004 + g + (dx * tilt[0] + dy * tilt[1]) * (s != 2))
-        p[c] = p[c] * (1 - on) + on * np.clip(.54 * q + .7 * tone + .03 * cloud[c] - .16 * smooth(4, 10, cy), 0, 1)
+        p[c] = p[c] * (1 - on) + on * np.clip(.48 * q + .7 * tone + .03 * cloud[c] - .16 * smooth(4, 10, cy), 0, 1)
         dirt[c] = dirt[c] * (1 - on) + (1 - on) * .75 * np.exp(-((d - r) / (.10 * r + .006)) ** 2) + on * .55 * smooth(.55, .1, q)
     c, r, m = metal(np.clip(p, 0, 1), np.clip(dirt, 0, .92), .40 * mix(GROUND[kind], DULL, smooth(TIP - .3, H, Y)))
     c = c * V(1.32, 1.05, .74) * (1 - .50 * smooth(2.5, 10, Y))[..., None]
@@ -404,7 +404,7 @@ def discs(t, n=1024, S=.6):
     X, Y = np.meshgrid(x, x)
     d, a = np.hypot(X, Y) / (S / 2), np.arctan2(X, Y)
     cloud, mist = noise(n, n, px, .5, .05, 1.4, 51), noise(n, n, px, .08, .006, .9, 52)
-    c = mix(V(.0055, .020, .015), V(.013, .040, .030), np.clip(.45 + .22 * cloud + .10 * mist, 0, 1))
+    c = mix(V(.0032, .0115, .0088), V(.0075, .023, .0175), np.clip(.45 + .22 * cloud + .10 * mist, 0, 1))
     save(ME, "green", c, .66 + .05 * mist, 0, slope(.00012 * cloud, px, False), (S, S), t)
     line = np.zeros_like(d)
     for r, w in ((.95, .0045), (.86, .0025), (.62, .0018), (.38, .0018)):
@@ -413,6 +413,7 @@ def discs(t, n=1024, S=.6):
     line = np.maximum(line, smooth(.0040, .0020, tick) * (d > .87) * (d < .945))
     line = line * .75
     save(ME, "patina", mix(c, GOLD * .60, line), .66 + .05 * mist - .30 * line, line, slope(.00012 * cloud + .0003 * line, px), (S, S), t)
+    save(ME, "plate", mix(c, GOLD * .60, line), .66 + .05 * mist - .30 * line, line, slope(.00012 * cloud + .0003 * line, 2 * px), (1.24, 1.24), t)
     body_ = np.zeros_like(d)
     for r, w in ((.94, .060), (.60, .030), (.20, .060)):
         body_ = np.maximum(body_, smooth(w * .5 + .006, w * .5 - .004, np.abs(d - r)))
