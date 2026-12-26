@@ -81,7 +81,7 @@ def pendant(b, u, w, y):
     return p
 
 
-MUCH = {1: 1.3, 2: 2.0, 6: 3.6, 7: .45, 8: 3.6, 3: 1.1, 4: 3.0, 5: 1.3, 10: 1.8, 11: 2.0, 12: 2.2}     # dark metal wants more light than bright
+MUCH = {1: 1.3, 2: 2.0, 6: 3.6, 7: .45, 8: 3.6, 3: 1.1, 4: 5.0, 5: 1.3, 10: 1.8, 11: 2.0, 12: 3.6}     # dark metal wants more light than bright
 
 
 def works_light(larges):
@@ -134,7 +134,7 @@ def light():
     for i in range(n):                                    # the evening comes in under the rim, broad and soft, a little stronger from where the sun went down
         a = TAU * (i + .5) / n
         west = (1 + math.cos(a + H.az - math.radians(285))) / 2
-        H.light("evening", "AREA", H.at(a, F.floor_r - .3, F.lip - .55), 52 * (.7 + .6 * west), (1, .58 - .06 * west, .34 - .08 * west), size=(TAU * F.floor_r / n, .9), to=H.at(a, F.floor_r - 6.3, F.lip + 1.65), spread=170)
+        H.light("evening", "AREA", H.at(a, F.floor_r - .3, F.lip - .55), 58 * (.7 + .6 * west), (1, .58 - .06 * west, .34 - .08 * west), size=(TAU * F.floor_r / n, .9), to=H.at(a, F.floor_r - 6.3, F.lip + 1.65), spread=170)
     for l in H.lights:                                    # all were set by eye with the camera at 0.6; the museum shows every room at 0
         l["power"] *= 2 ** .6
 
