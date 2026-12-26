@@ -1,8 +1,13 @@
+import json
 import math
+import os
+from pathlib import Path
 
 import numpy as np
 
-from form import Wall
+from PIL import Image
+
+from form import ROOMS, Wall
 from paint import V, Area, black, wide, flat, mix, ring, save, smooth
 from parts import TAU
 
@@ -16,16 +21,20 @@ CENTRE = END - .62
 BELT = 1.72, 2.52
 MIDDLE = 2.12
 LIP = .62
+# burnished bands, metres along the wall from the lip; the hammered fields lie between them, each from another fire
+BANDS = (BELT, (5.90, 6.40), (9.60, 10.10), (13.60, 14.10), (16.70, 17.10))
+FIELDS = ((V(.36, .150, .090), .28), (V(.215, .083, .046), .31), (V(.50, .180, .095), .29), (V(.190, .068, .052), .32), (V(.105, .042, .032), .36), (V(.50, .48, .45), .32))
 GROOVES = (.050, .009), (LIP, .009), (CENTRE - .03, .009)
 ROWS = (1.56, 1.63, 2.61, 2.68)
 QM = float(F.q(F.y_of_s(MIDDLE))) * F.ref
-ROSE, SALMON, BROWN, DARK, VIOLET, GREEN = V(.93, .70, .62), V(.955, .76, .69), V(.80, .56, .47), V(.24, .13, .095), V(.37, .185, .27), V(.135, .36, .285)
+ROSE, SALMON, BROWN, DARK, VIOLET, GREEN = V(.93, .70, .62), V(.955, .76, .69), V(.80, .56, .47), V(.36, .135, .070), V(.37, .185, .27), V(.135, .36, .285)
 
 
 # the vessel in the middle: outline from the foot to the rim, metres; ROUND is the radius at which one turn of its picture has true length
 BODY = np.array([(0, .006), (.10, .012), (.185, .030), (.27, .070), (.36, .148), (.425, .255), (.450, .370), (.437, .475), (.385, .565), (.300, .630), (.226, .664), (.192, .695), (.197, .735), (.232, .775), (.262, .797), (.270, .808)])
 INNER = [(.16, .60), (.176, .66), (.181, .695), (.187, .735), (.223, .778), (.255, .803), (.270, .808)]
 ROUND = .36
+GREAT = 1.55                                              # how much larger the vessel stands than its outline is drawn
 BEATEN = .66
 
 
@@ -39,34 +48,57 @@ def dice(i, j, k):
     return (h - np.floor(h)).astype(np.float32)
 
 
-def dishes(a, s, r, pitch, rim, parts, seed, jig=.22, lines=False, lean=0, vary=False):
-    """Blows of the hammer. `vary`: some are two and a half times as wide as others, the small ones lie on the large. Gives the slopes, the lines of first blows and the edges between two blows."""
-    i0, piece = np.floor(s / pitch), TAU / parts
-    sa, sb, line, total, top, rand = (np.zeros(a.shape, np.float32) for _ in range(6))
-    near = (-2, -1, 0, 1, 2) if vary else (-1, 0, 1)
-    for di in near:
+# calmer marks, by the word "calm" in job.json: rim = slope at the edge of a blow, lean = how far a blow may tilt, soft = how round the ridge between two is, dull = more roughness, small = width of a blow at the lip, large = under the crown
+CALM = dict(
+    b=dict(rim=.045, lean=.010, soft=15, dull=.08, small=.085, large=.19),
+    d=dict(rim=.070, lean=.014, soft=16, dull=.08, small=.120, large=.28),
+    f=dict(rim=.070, lean=.012, soft=30, dull=.07, small=.105, large=.25, free=2.6),
+    h=dict(rim=.036, lean=.006, soft=14, dull=0, small=.12, large=.26, free=2.6),
+    g=dict(rim=.055, lean=.012, soft=30, dull=.07, small=.105, large=.25, free=3.4),
+)
+JOB = json.loads((Path(__file__).resolve().parent / "job.json").read_text(encoding="utf-8"))
+MARKS = CALM.get(os.environ.get("CALM", JOB.get("calm")))
+
+
+def courses(m):
+    """the number of the course at each height: narrow courses at the lip, wide ones under the crown"""
+    S = np.linspace(-1, END + 1, 4000)
+    w = m["small"] + (m["large"] - m["small"]) * smooth(0, 9, S)
+    return S, w, np.r_[0, np.cumsum((S[1] - S[0]) / w[:-1])]
+
+
+def rounds(a, s, r, m, parts, seed):
+    """Even courses of round, shallow blows that overlap like tiles: each course begins .382 of a blow further than the last. Gives the slopes, the line of first blows and how near the edge of a blow is."""
+    S, W, U = courses(m)
+    i0, piece = np.floor(np.interp(s, S, U)), TAU / parts
+    sa, sb, line, total, best, second = (np.zeros(a.shape, np.float32) for _ in range(6))
+    long = m.get("long", 1)                                # how much longer a blow is along its course than across
+    for di in (-1, 0, 1):
         i = i0 + di
-        rr = np.maximum(np.interp((i + .5) * pitch, F.S, F.Rr), .05)
-        n = np.maximum(np.round(piece * rr / pitch), 1)
-        x = a / piece * n - (i * TURN * pitch / ROW / piece * n if lines else i * .5 + .3 * dice(i, i * 0, seed + 9))
-        for dj in near:
+        mid = np.interp(i + .5, U, S)
+        w = np.interp(mid, S, W)
+        rr = np.maximum(np.interp(mid, F.S, F.Rr), .05)
+        n = np.maximum(np.round(piece * rr / (w * long)), 1)
+        x = a / piece * n - .382 * i                       # never half: two courses on would lie in one line again, and read as ribs
+        turn = np.floor(np.mod(mid * TURN / ROW / piece, 1) * n)
+        for dj in (-1, 0, 1):
             j = np.floor(x) + dj
-            m = np.mod(j, n)
-            free = (m > 0) if lines else 1
-            dx = (x - j - .5 - (dice(i, m, seed + 1) - .5) * 2 * jig * free) / n * piece * np.maximum(r, .05)
-            dy = s - (i + .5 + (dice(i, m, seed + 2) - .5) * 2 * jig * free) * pitch
-            wide_ = dice(i, m, seed + 3)
-            big = pitch * np.where(free, .58 + .87 * wide_ ** 1.4, .80) if vary else pitch * .80 * (1 + .12 * (wide_ - .5))
-            d = np.hypot(dx, dy)
-            first = dice(i, m, seed + 7) - (.45 * wide_ if vary else 0)
-            on = ((1 - smooth(big * (.88 if vary else .60), big, d)) * np.exp((60 if vary else 8) * np.where((m == 0) & lines, 1.1, first)) + 1e-6).astype(np.float32)
-            k = rim * (.80 + .40 * dice(i, m, seed + 4)) / big
-            sa += on * (dx * k + (dice(i, m, seed + 5) - .5) * (rim * .25 + lean))
-            sb += on * (dy * k + (dice(i, m, seed + 6) - .5) * (rim * .25 + lean))
-            line += on * (m == 0)
+            k = np.mod(j, n)
+            loose = m.get("free", 1)
+            dx = (x - j - .5 - (dice(i, k, seed + 1) - .5) * .14 * loose) / n * piece * np.maximum(r, .05)
+            dy = s - mid - (dice(i, k, seed + 2) - .5) * .10 * loose * w
+            d2 = (dx * dx / long ** 2 + dy * dy) / (w * w)
+            if loose > 1:                                 # each blow has a width of its own, so that they meet in arcs
+                d2 = d2 / (.84 + .32 * dice(i, k, seed + 7)) ** 2
+            on = np.exp(-m["soft"] * d2 + (1.0 if loose == 1 else 2.0) * dice(i, k, seed + 3)).astype(np.float32)
+            h = 2 * m["rim"] * (.85 + .30 * dice(i, k, seed + 4)) / w
+            sa += on * (dx * h / long ** 2 + (dice(i, k, seed + 5) - .5) * 2 * m["lean"])
+            sb += on * (dy * h + (dice(i, k, seed + 6) - .5) * 2 * m["lean"])
+            line += on * (k == turn) * (loose == 1)
             total += on
-            rand, top = np.where(on > top, smooth(.90, .985, d / big), rand), np.maximum(top, on)
-    return sa / total, sb / total, line / total, rand
+            second = np.where(on > best, best, np.maximum(second, on))
+            best = np.maximum(best, on)
+    return sa / total, sb / total, line / total, smooth(.55, 1.0, second / best)
 
 
 def dots(a, s, r, at, step=.050, size=.017):
@@ -78,49 +110,42 @@ def dots(a, s, r, at, step=.050, size=.017):
     return dx / size * .42 * on, dy / size * .42 * on, on
 
 
-def fold(a, s, seed):
-    p = np.random.default_rng(seed).uniform(0, TAU, 12)
-    out = sum(np.sin(4 * k * a + p[k] + .55 * k * np.sin(s * (.35 + .13 * k) + p[k + 5])) / k for k in range(1, 6))
-    return (out / 3.2).astype(np.float32)
+LONG = dict(rim=.115, lean=.012, soft=34, small=.150, large=.235, long=2.8, free=1.6)   # long, shallow courses of the fields
 
 
 def sheet(a, s, r, m, f):
-    burnt = smooth(BELT[0] - .02, BELT[0] + .02, s) * (1 - smooth(BELT[1] - .02, BELT[1] + .02, s))
-    above = s > (BELT[0] + BELT[1]) / 2
-    if above.any():
-        wa, wb, line, rand = dishes(a, s, r, ROW, .068, 4, 20, .16, lines=True, lean=.046, vary=True)
-        fa, fb, _, _ = dishes(a, s, r, .034, .016, 8, 40)
-    else:
-        wa, wb, line, rand = dishes(a, s, r, .150, .058, 8, 60, lean=.042, vary=True)
-        line = line * 0
-        fa, fb, _, _ = dishes(a, s, r, .044, .012, 8, 80)
-    way = s / CENTRE + .035 * fold(a, s, 3) + .05 * (m[..., 1] - .5)
-    c = mix(ROSE, SALMON, smooth(.10, .26, way) * (1 - smooth(.30, .44, way)))
-    c = mix(c, BROWN, smooth(.44, .64, way) * .55)
-    c = mix(c, VIOLET, smooth(.68, .86, way) * .80)
-    c = mix(c, DARK, smooth(.80, .97, way) * .70)
-    old = smooth(.68, .86, m[..., 1] * .72 + f[..., 1] * .28) * (1 - burnt)
-    low = (1 - smooth(.0, BELT[0], s)) * .30
-    c = mix(c, DARK, np.maximum(old * .20, low * .3))
-    rand = rand * (1 - burnt)
-    c = mix(c, DARK, rand * .30)
-    rough = .13 + .09 * old + .02 * f[..., 0] + .10 * low + .08 * rand
+    above = bool((s > (BELT[0] + BELT[1]) / 2).any())
+    sa, sb, _, edge = rounds(a, s, r, LONG, 4 if above else 8, 20)
+    c, rough = np.broadcast_to(FIELDS[0][0], (*s.shape, 3)), np.full(s.shape, FIELDS[0][1], np.float32)
+    band = np.zeros(s.shape, np.float32)
+    for (lo, hi), (colour, dull) in zip(BANDS, FIELDS[1:]):
+        k = smooth(lo + .1, hi - .1, s)
+        c, rough = mix(c, colour, k), rough + (dull - rough) * k
+        band = np.maximum(band, smooth(lo - .01, lo + .02, s) * (1 - smooth(hi - .02, hi + .01, s)))
+    c = c * (.90 + .20 * m[..., 1])[..., None]
+    up = np.where(s < BELT[0], (s - LIP) / (BELT[0] - LIP), (s - BELT[1]) / (BANDS[1][0] - BELT[1]))
+    near = 1 - smooth(.05, .75, up)                       # strong over the hem, a breath higher up
+    c = mix(c, c * .55, edge * (.10 + .22 * near))
+    rough = rough + .025 * f[..., 0]
+    calm = .22 + .78 * near
+    sa, sb = sa * calm, sb * calm
     first = smooth(CENTRE - .04, CENTRE + .02, s)
-    bright = np.maximum(smooth(.5, .9, line) * (s > BELT[1] + .1), first)
-    c = mix(c, V(.985, .74, .62), np.maximum(bright * .75, burnt * .85))
-    rough = rough + (.11 - rough) * np.maximum(bright * .85, burnt * .8)
-    soft_ = (1 - .93 * burnt) * (1 - first)
-    sa, sb = (wa + fa * (1 - .8 * bright)) * soft_, (wb + fb * (1 - .8 * bright)) * soft_
-    for at in ROWS:
-        da, db, on = dots(a, s, r, at)
-        sa, sb = sa * (1 - on) + da, sb * (1 - on) + db
-        c = mix(c, DARK, on * .25)
+    bright = np.maximum(band, first)
+    c, rough = mix(c, V(.84, .46, .32), bright), rough + (.24 - rough) * bright
+    sa, sb = sa * (1 - .94 * bright), sb * (1 - .94 * bright)
+    rows = [(at, .050, .017, .42) for at in ROWS] + [(e + d, .15, .042, .42) for lo, hi in BANDS[1:] for e, d in ((lo, .075), (hi, -.075))] + [((lo + hi) / 2, .34, .095, -.50) for lo, hi in BANDS[1:3]]
+    for at, step, size, deep in rows:
+        da, db, on = dots(a, s, r, at, step, size)
+        k = deep / .42
+        sa, sb = sa * (1 - on) + da * k, sb * (1 - on) + db * k
+        c = mix(c, DARK, on * .35 * (deep > 0))
     lip = 1 - smooth(LIP - .03, LIP + .03, s)
     if lip.any():
-        la, lb, _, edge = dishes(a, s, r, .150, .070, 8, 100, lean=.070, vary=True)
-        c = mix(c, mix(V(.965, .66, .55), V(.93, .60, .485), f[..., 1]), lip)
+        la, lb, _, edge = rounds(a, s, r, MARKS, 8, 100)
+        edge = edge * .25
+        c = mix(c, mix(V(.70, .34, .235), V(.62, .285, .19), f[..., 1]), lip)
         c = mix(c, DARK, edge * lip * .45)
-        rough = rough + (.13 + .03 * f[..., 0] + .10 * edge - rough) * lip
+        rough = rough + (.23 + (MARKS["dull"] if MARKS else 0) + .03 * f[..., 0] + .10 * edge - rough) * lip
         rough = rough * (1 + .25 * (1 - smooth(.14, .19, s)))
         sa, sb = sa + (la - sa) * lip, sb + (lb - sb) * lip
     crust = np.zeros(s.shape, np.float32)
@@ -186,33 +211,44 @@ def cap(t, n=4096):
     save("copper", "cap", c, rough, metal, sl, (size, size), t)
 
 
+def detail(name, side=1.1, n=1024):
+    """A small picture laid over a large one, for a look from under 1 m: the fine grain of honed stone, seamless, without direction and without one spot that the eye finds again. Relief, and roughness as a factor with 128 for no change."""
+    px = side / n
+    grain, hone = (wide(n, n, px, long, short, b, seed, wrap=True) for long, short, b, seed in ((.030, .004, .5, 401), (.009, .0024, .2, 402)))
+    sl = Area(n, n, px).relief(grain, True)
+    sl = sl / sl.std() * .016 + (lambda q: q / q.std() * .012)(Area(n, n, px).relief(hone, True))
+    k = float(np.percentile(np.abs(sl), 99.99) / .9)
+    q = np.dstack([-np.clip(sl, -k, k) / k, np.ones((n, n), np.float32)])
+    q /= np.linalg.norm(q, axis=2, keepdims=True)
+    out = ROOMS / "copper"
+    out.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(np.ascontiguousarray(((q * .5 + .5) * 255 + .5).astype(np.uint8)[::-1])).save(out / f"{name}-detail-normal.png")
+    f = np.clip(24 * (.7 * grain + .7 * hone), -90, 90)
+    for _ in range(4):
+        f += 128 - np.round(128 + f).clip(0, 255).mean()
+    r = np.round(128 + f).clip(0, 255).astype(np.uint8)
+    Image.fromarray(np.ascontiguousarray(r[::-1])).save(out / f"{name}-detail-rough.png")
+    print(f"{name}-detail  {n} x {n} metres {side} slope {np.degrees(np.arctan(np.percentile(np.hypot(sl[..., 0], sl[..., 1]), 99.9))):.1f} degrees at most, mean of the roughness {r.mean():.3f}", flush=True)
+    d = {"metres": [side, side], "normal": f"{name}-detail-normal.png", "rough": f"{name}-detail-rough.png", "normalScale": round(k, 4)}
+    return {"detail": d, "detailNormal": d["normal"], "detailRough": d["rough"]}   # named a second time so that the archive of the skins takes them in
+
+
 def floor(t, n=3072):
+    """Dark polished stone. Dots of copper run out from the middle like rings on water: close and large at first, then wide apart and small."""
     R = F.floor_r + .05
     px = R / n
     A = Area(n, n, px)
     m, f = A.stain(4.2), A.stain(1.1, 0, (.3, .7))
     X, Y = A.uv()
     q, a = np.hypot(X, Y), np.arctan2(X, Y)
-    row = .16
-    i = np.floor(q / row)
-    k = np.maximum(np.round(TAU / 4 * (i + .5) * row / .185), 1)
-    x = a / (TAU / 4) * k
-    j = np.floor(x)
-    dx, dy = (x - j - .5) / k * TAU / 4 * q, q - (i + .5) * row
-    d = np.hypot(dx, dy)
-    dent = 1 - smooth(.045, .062, d)
-    third = TAU / 12
-    to = np.mod(1.15 * np.log(np.maximum((i + .5) * row, .1) / 1.6), third)
-    line = sum((j == np.mod(np.floor((to + e * third) / (TAU / 4) * k), k)) * 1.0 for e in range(3)) * (q > 1.62)
-    c = mix(V(.018, .016, .015), V(.042, .036, .033), m[..., 1])
-    c = mix(c, V(.095, .066, .054), dent * .55)
-    c = mix(c, V(.90, .50, .37), dent * line)
-    rough = .42 + .10 * f[..., 0] - .10 * dent
-    s = np.where(d < .055, d / .55, 0) * dent
-    u = np.maximum(d, 1e-6)
-    ga, gq = s * dx / u, s * dy / u
-    ca, sa = np.cos(a), np.sin(a)
-    save("copper", "floor", c, rough, .25 + .75 * dent * line, np.stack([ga * ca + gq * sa, -ga * sa + gq * ca], -1) + A.slope("beat", 2.4, .10), (R, R), t)
+    on = np.zeros((n, n), np.float32)
+    for at, step, size in ((1.78, .115, .036), (2.02, .13, .034), (2.32, .15, .031), (2.70, .17, .028), (3.18, .20, .025), (7.90, .20, .025), (8.55, .17, .028), (9.10, .15, .031), (9.55, .13, .034), (9.92, .115, .036)):
+        k = round(TAU / 4 * at / step)
+        x = np.mod(a / (TAU / 4) * k, 1) - .5
+        on = np.maximum(on, 1 - smooth(size - .002, size + .002, np.hypot(x / k * TAU / 4 * at, q - at)))
+    c = mix(V(.080, .064, .056), V(.135, .108, .094), .65 * m[..., 1] + .35 * f[..., 1])
+    c = mix(c, V(.93, .60, .47), on)
+    save("copper", "floor", c, .19 + .05 * f[..., 0] + .06 * on, on, A.slope("beat", 2.4, .02), (R, R), t, f0=.05, **detail("floor"))
 
 
 def small(t):
@@ -237,7 +273,7 @@ def small(t):
     edge = np.stack(np.gradient(np.minimum(hole, .006), px)[::-1], -1) * .5
     save("copper", "fence", mix(V(.62, .32, .22), V(.18, .085, .06), smooth(.3, .9, m[..., 1])), .28 + .12 * m[..., 0], 1, edge + A.slope("rub", .4, .6), (.40, .80), t, cut=smooth(0, .0012, hole))
     flat("copper", "lampglow", (1, .7, .4), t, glow=(12, 8, 4.4))
-    flat("copper", "trough", (1, .8, .6), t, glow=(3.0, 2.5, 2.0))
+    flat("copper", "trough", (1, .8, .6), t, glow=(1.05, .60, .28))
 
 
 def blows(a, s, r, S, R, pitch, last, seed):
@@ -259,14 +295,14 @@ def blows(a, s, r, S, R, pitch, last, seed):
             d = np.hypot(dx, dy) / big
             key = np.where((d < 1) & (i >= 0) & (i <= last), 1.5 - d * .9 + .5 * dice(i, m, seed + 4), -1)
             on = key > best
-            k = .20 * (.8 + .4 * dice(i, m, seed + 5))
-            sa = np.where(on, dx / big * k + (dice(i, m, seed + 6) - .5) * .11, sa)
-            sb = np.where(on, dy / big * k + (dice(i, m, seed + 7) - .5) * .11, sb)
+            k = .30 * (.8 + .4 * dice(i, m, seed + 5))
+            sa = np.where(on, dx / big * k + (dice(i, m, seed + 6) - .5) * .07, sa)
+            sb = np.where(on, dy / big * k + (dice(i, m, seed + 7) - .5) * .07, sb)
             far, rand, best = np.where(on, d, far), np.where(on, dice(i, m, seed + 8), rand), np.maximum(best, key)
     return sa, sb, far, rand, best > 0
 
 
-def vessel(t, w=4096, pitch=.040):
+def vessel(t, w=4096, pitch=.032):
     p = outline(BODY[2:])
     S = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
     px = TAU * ROUND / w
@@ -289,7 +325,7 @@ def vessel(t, w=4096, pitch=.040):
     A = Area(w, h, px)
     still = (1 - on)[..., None]
     sl = np.stack([sa, sb], -1) * on[..., None] + wave(mid, px) * .0015 * still
-    save("copper", "vessel", c, rough, np.where(on, 1, .60 + .25 * smooth(.6, .3, big)), sl + A.slope("rub", TAU * ROUND / 4, .3), (TAU * ROUND, float(S[-1])), t)
+    save("copper", "vessel", c, rough, np.where(on, 1, .60 + .25 * smooth(.6, .3, big)), sl + A.slope("rub", TAU * ROUND / 4, .3), (TAU * ROUND * GREAT, float(S[-1]) * GREAT), t)
 
 
 def wave(h, px):
@@ -321,7 +357,9 @@ def wood(t):
 
 
 def paint():
+    from greats import greats
     t = {}
+    greats(t)
     wall(t, "low", QUARTER / 2, V0, QM, 31)
     wall(t, "wall", QUARTER, QM, V1, 1)
     cap(t)

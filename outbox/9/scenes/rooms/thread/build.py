@@ -130,6 +130,15 @@ def light():
         H.light("coil", "AREA", H.at(a, 7.2, 2.6), 9, (1, .80, .55), size=(1.6, .20), to=H.at(a, 9.5, 9.0), spread=110)
 
 
+    n = 24
+    for i in range(n):                                    # the evening comes in under the rim, broad and soft, a little stronger from where the sun went down
+        a = TAU * (i + .5) / n
+        west = (1 + math.cos(a + H.az - math.radians(285))) / 2
+        H.light("evening", "AREA", H.at(a, F.floor_r - .3, F.lip - .55), 52 * (.7 + .6 * west), (1, .58 - .06 * west, .34 - .08 * west), size=(TAU * F.floor_r / n, .9), to=H.at(a, F.floor_r - 6.3, F.lip + 1.65), spread=170)
+    for l in H.lights:                                    # all were set by eye with the camera at 0.6; the museum shows every room at 0
+        l["power"] *= 2 ** .6
+
+
 def blocked():
     """Outlines on the floor where nobody walks."""
     flat = lambda b, uw: [[round(float(v), 3) for v in at(b, u, w, 0)[[0, 2]]] for u, w in uw]

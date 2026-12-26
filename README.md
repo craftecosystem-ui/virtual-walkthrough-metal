@@ -74,7 +74,7 @@ the post and stops at every ring.
 
 ![Plan of the lowest level: eight bells round the shaft, each with another outline, joined by bridges, with the chain bridge and the gate in the south](docs/images/level-lowest.jpg)
 
-*First drawing. The works of the Gold and the Brass Bell stand in new places since; `plan.json` has them.*
+*First drawing. The works of the Gold, the Copper and the Brass Bell stand in new places since; `plan.json` has them.*
 
 | Bell | How metal is worked there |
 |---|---|
@@ -107,7 +107,7 @@ pendants: the furniture is itself a piece of goldsmith's work. That idea now lea
 | | |
 |---|---|
 | ![Three works in red pendants on one collar: chain, sceptre and badge](outbox/9/scenes/rooms/gold/pictures/worn-29.jpg) | ![The crown from the tomb Cheonmachong on its table between the wires of the pavilion](outbox/9/scenes/rooms/gold/pictures/crown-29.jpg) |
-| ![One of four gold coins from Witow, enlarged, with the four true coins before it](outbox/9/scenes/rooms/gold/pictures/coins-29.jpg) | ![The Brass Bell from the door: a great armillary sphere round a globe, three smaller spheres with works behind it](outbox/9/scenes/rooms/brass/pictures/door.jpg) |
+| ![The Copper Bell from the door: a bowl, a pot and a dish of hammered copper, each taller than a person, hold the works; a water vessel stands between them](outbox/9/scenes/rooms/copper/look-door.jpg) | ![The Brass Bell from the door: a great armillary sphere round a globe, three smaller spheres with works behind it](outbox/9/scenes/rooms/brass/pictures/door.jpg) |
 
 *Gold: things worn, the crown, a coin 12 times enlarged behind the true four. Last: the Brass Bell, where armillary
 spheres carry the works. Credits of all works shown: [Gold](outbox/9/scenes/rooms/gold/sources.md#the-eleven-works),
@@ -219,8 +219,8 @@ Step by step, with the files a room hands over: [docs/HOW-A-ROOM-IS-MADE.md](doc
 
 <!-- works:readme -->
 
-The list of the first part has **127 works** from 27 named holders: 95 under CC0 1.0 and 32 under CC BY 4.0.
-Most come from the Cleveland Museum of Art (50), the Minneapolis Institute of Art (20) and the Jagiellonian University Museum, Collegium Maius (9).
+The list of the first part has **127 works** from 28 named holders: 98 under CC0 1.0 and 29 under CC BY 4.0.
+Most come from the Cleveland Museum of Art (51), the Minneapolis Institute of Art (20) and the Jagiellonian University Museum, Collegium Maius (9).
 
 <!-- /works:readme -->
 
@@ -236,12 +236,12 @@ label says what is not known. All counts, and the credits that CC BY asks for:
 
 The museum has to run on the small graphics chip of an ordinary notebook, at 30 pictures a second.
 
-| | Budget | Gold Bell | Brass Bell |
-|---|---:|---:|---:|
-| Triangles, from inside | 120,000 | 119,798 | 119,465 |
-| Triangles, from its neighbours | 24,000 | 22,038 | 23,972 |
-| Live lamps | 36 | 32 | 31 |
-| Surface without light of its own | 1 % | 0.00 % | 0.00 % |
+| | Budget | Gold Bell | Copper Bell | Brass Bell |
+|---|---:|---:|---:|---:|
+| Triangles, from inside | 120,000 | 119,798 | 117,693 | 119,451 |
+| Triangles, from its neighbours | 24,000 | 22,038 | 21,565 | 23,972 |
+| Live lamps | 36 | 32 | 35 | 35 |
+| Surface without light of its own | 1 % | 0.00 % | 0.00 % | 0.00 % |
 
 All budgets and how they were found: [docs/BUDGETS.md](docs/BUDGETS.md).
 
@@ -271,8 +271,8 @@ As of 26 December 2026:
 | Part | State |
 |---|---|
 | Plan of all eleven levels | complete, tested by `check.mjs`; places of works still move while rooms are made |
-| Gold Bell, Brass Bell | **light finished**, with real works; now being tuned in the walking museum |
-| Copper Bell, Iron Bell, the Fire, House, Voice | being made anew, with new places for their works; what is baked is an earlier version |
+| Gold Bell, Copper Bell, Brass Bell | **light finished**, with real works; now being tuned in the walking museum |
+| Iron Bell, the Fire, House, Voice | being made anew, with new places for their works; what is baked is an earlier version |
 | Silver Bell, Market, Field, Body, Sky, the crossings between the bells | an earlier version is baked; many works in it are still plain stand-ins |
 | Round, shaft with the gong, crown, outside, the ways in the wall | in work, nothing baked here yet |
 | Bronze, Thread and Bidri Bell, Lamp, the lip | planned and drawn; the bells and Lamp have a list of works |

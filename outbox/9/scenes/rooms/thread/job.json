@@ -1,9 +1,8 @@
 {
  "room": "thread",
  "web": true,
- "samples": 40,
- "seconds": 200,
- "exposure": 0.6,
+ "samples": 48,
+ "seconds": 170,
  "shots": [
   {
    "name": "door",
@@ -33,7 +32,8 @@
    ],
    "az": 276,
    "pitch": 9,
-   "fov": 76
+   "fov": 76,
+   "judge": "middle"
   },
   {
    "name": "weights",
@@ -93,7 +93,8 @@
    ],
    "az": 12,
    "pitch": 4,
-   "fov": 56
+   "fov": 56,
+   "judge": "middle"
   },
   {
    "name": "second",
@@ -103,7 +104,8 @@
    ],
    "az": 21,
    "pitch": 6,
-   "fov": 80
+   "fov": 80,
+   "judge": "door"
   },
   {
    "name": "crown",
@@ -116,61 +118,6 @@
    "fov": 80
   }
  ],
- "bake": {
-  "samples": 64,
-  "size": 2048
- },
- "captures": [
-  {
-   "file": "cap-1.npy",
-   "at": [
-    -9.8681,
-    2.6,
-    -33.1772
-   ],
-   "samples": 24,
-   "wide": 2048
-  },
-  {
-   "file": "cap-2.npy",
-   "at": [
-    -14.0165,
-    1.75,
-    -34.7222
-   ],
-   "samples": 24,
-   "wide": 2048
-  },
-  {
-   "file": "cap-3.npy",
-   "at": [
-    -20.3518,
-    1.75,
-    -32.0658
-   ],
-   "samples": 24,
-   "wide": 2048
-  },
-  {
-   "file": "cap-4.npy",
-   "at": [
-    -10.2435,
-    1.7,
-    -37.7625
-   ],
-   "samples": 24,
-   "wide": 2048
-  },
-  {
-   "file": "cap-5.npy",
-   "at": [
-    -19.8147,
-    7.5,
-    -38.2922
-   ],
-   "samples": 24,
-   "wide": 2048
-  }
- ],
- "sunPower": 0
+ "sunPower": 0,
+ "judge": true
 }
