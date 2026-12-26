@@ -5,7 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 import { levels, weighed } from '../../scripts/deploy/count.mjs'
-import { archives, compared, faults, list, wanted } from '../../scripts/deploy/gather.mjs'
+import { archives, compared, faults, kept, list, wanted } from '../../scripts/deploy/gather.mjs'
 import { broken, files, joined, mirroredOnly, replaced, shared as onceOnly } from '../../scripts/deploy/rooms.mjs'
 import { fresh, shared } from '../../scripts/deploy/fresh.mjs'
 import { mine } from '../../scripts/rooms/shares.mjs'
@@ -74,4 +74,8 @@ test('the same picture of two rooms gets one address; another one that only shar
   const skins = { a: { colour: '/skins/a-colour.11111111.ktx2', files: { colour: { w: 4, steps: [[0, '/skins/a-colour-step0.22222222.skin']] } } }, b: { colour: '/skins/b-colour.11111111.ktx2', files: { colour: { w: 4, steps: [[0, '/skins/b-colour-step0.22222222.skin']] } } } }
   const r = onceOnly(skins, (_: string, b: string) => b.endsWith('.ktx2')); assert.deepEqual([...r.to], [['/skins/b-colour.11111111.ktx2', '/skins/a-colour.11111111.ktx2']])
   assert.deepEqual(r.skins, { a: skins.a, b: { ...skins.b, colour: '/skins/a-colour.11111111.ktx2' } })
+})
+test('a faulty file of a good archive is left out by name, and a name that is not there stops the work', () => {
+  const a = { zip: 'x.zip', without: { 'b.far.glb': 'too dark' } }; assert.deepEqual(kept(a, ['works/a.glb', 'works/b.far.glb', 'works/b.glb']), ['works/a.glb', 'works/b.glb']); assert.deepEqual(kept({ zip: 'y.zip' }, ['a.glb']), ['a.glb'])
+  assert.throws(() => kept(a, ['works/a.glb']), /x\.zip holds no b\.far\.glb/); for (const w of list().works) for (const why of Object.values(w.without ?? {})) assert.ok(why.length > 10, w.zip)
 })
