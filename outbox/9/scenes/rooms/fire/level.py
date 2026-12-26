@@ -101,68 +101,76 @@ class Radial:
 
 
 def floors(q):
-    run0, run1 = RUN["start"], RUN["end"] - 360
     h = RUN["half"]
-    cut = lambda az, r, s: az + s * np.degrees(np.asarray(r) * 0 + (h + .035) / np.asarray(r))
-    r0 = RUN["r"] - h - .035
+    cut = lambda az, s: (lambda r: az + s * np.degrees((h + .035) / np.asarray(r)))
     r1 = RUN["r"] + h + .035
 
-    def ring(ra, rb, a0, a1, skin, tile, seed=0, nr=1):
+    def ring(ra, rb, a0, a1, skin, tile, seed=0, nr=1, k=0):
         rm = (ra + rb) / 2
         n = max(2, int(round((np.mean(a1(rm)) - np.mean(a0(rm))) / 2.0)) + 1)
         r = np.linspace(ra, rb, nr + 1)[::-1]
         t = np.linspace(0, 1, n)
         A = np.stack([a0(x) + (a1(x) - a0(x)) * t for x in r])
         R = np.repeat(r[:, None], n, 1)
-        k = max(1, round(2 * np.pi * rm / tile))
+        k = k or max(1, round(2 * np.pi * rm / tile))
         T = np.stack([A / 360 * k * tile + seed * .37 * tile, R - ra + seed * 0], -1)
         P = polar(A, R)
         grid(q, "floor", skin, P, np.broadcast_to([0., 1, 0], P.shape), T, L=np.stack([np.radians(A - A.min()) * rm, R], -1))
     c = lambda v: (lambda r: v)
-    bands = np.linspace(r1, 17.0, 5)
-    gates = [(-6.4, 6.4), (173.6, 186.4)]
-    ring(KERB["r1"] - .06, r0, c(0), c(360), "plate", 2.68)
-    ring(r0, r1, c(run1), c(run0), "plate", 2.68, 1)
-    for i, (a, b) in enumerate(zip(bands[:-1], bands[1:])):
-        ring(a, b, lambda r: cut(run1, r, 1), lambda r: cut(run0, r, -1), "plate", 2.68, i)
-        ring(a, b, lambda r: cut(run0 - 360, r, 1), lambda r: cut(run1, r, -1), "plate", 2.68, i)
+    lo, hi = ARC["r"] - h - .035, ARC["r"] + h + .035
+    bands = [r1, (r1 + lo) / 2, lo, hi, 17.0]
+    ring(KERB["r1"] - .06, RUN["r"] - h - .035, c(0), c(360), "plate", 2.68)
+    for i, (a, b) in enumerate(zip(bands[:-1], bands[1:])):  # between the channels that go out to the trees and the bell
+        here = [g for g in CUTS if a < hi - .01 or g != ARC["a"]]
+        for u, v in zip(here, here[1:] + [here[0] + 360]):
+            if i != 2 or not ARC["a"] <= u < ARC["b"]:
+                ring(a, b, cut(u, 1), cut(v, -1), "plate", 2.68, i)
     out = np.append(np.linspace(17.0, OUTER, 5), 22.06)
     w = math.degrees(1.53 / OUTER)
     for i, (a, b) in enumerate(zip(out[:-1], out[1:])):
         for m in (0, 180):
             for u, v in ((-12.2, 12.2),) if b <= OUTER else ((-12.2, -w), (w, 12.2)):  # at the doors our floor ends where the landing's begins
                 ring(a, b, c(m + u), c(m + v), "plate", 2.68, i + 4)
-    for a, b in zip([17.0, 19.5], [19.5, 22.3]):
-        ring(a, b, c(12.2), c(167.8), "sand", 2.5, 1)
-        ring(a, b, c(192.2), lambda r: cut(run0, r, -1), "sand", 2.5, 2)
-        ring(a, b, lambda r: cut(run0, r, 1), c(347.8), "sand", 2.5, 3)
+    for a, b in zip([17.0, 19.5], [19.5, 22.3]):  # one picture 2.5 m deep, as often round the room in both rings: no seam between them; skins.ash reckons with it
+        ring(a, b, c(12.2), c(167.8), "sand", 2.5, 1, k=50)
+        ring(a, b, c(192.2), cut(RUN["start"], -1), "sand", 2.5, 2, k=50)
+        ring(a, b, cut(RUN["start"], 1), c(347.8), "sand", 2.5, 3, k=50)
 
 
 def runner(q):
-    """The metal's way: from the tapping hole to the pit, round its north side, out to the bell mould."""
+    """The metal's way: from the tapping hole to the pit, round it, and out to the foot of every tree and to the bell."""
     h, r = RUN["half"], RUN["r"]
-    a, b = RUN["start"], RUN["end"]
-    deep, melt = -.34, -.052  # the metal runs close under the bars
-    az = np.linspace(a, b, 47)
-    grid(q, "melt", "molten", np.stack([polar(az, r + h, melt), polar(az, r - h, melt)]), np.broadcast_to([0., 1, 0], (2, 47, 3)), np.stack([np.repeat((np.radians(az) * r)[None], 2, 0), np.repeat(np.array([[0.], [2 * h]]), 47, 1)], -1))
-    for s in (-1, 1):
-        band(q, "runner", "loam", [(r + s * (h + .04), 0), (r + s * h, melt - .02)], a, b, (r, .5), step=1.5)
+    deep, melt, step = -.34, -.034, .10  # the metal runs close under the bars
+    az = np.linspace(0, 360, 145)
+    grid(q, "melt", "molten", np.stack([polar(az, r + h, melt), polar(az, r - h, melt)]), np.broadcast_to([0., 1, 0], (2, 145, 3)), np.stack([np.repeat((az / 360 * 60 * 1.2)[None], 2, 0), np.repeat(np.array([[0.], [2 * h]]), 145, 1)], -1))
+    band(q, "runner", "loam", [(r - h - .04, 0), (r - h, melt - .02)], 0, 360, (r, .5), step=2.5)
+    for u, v in zip(CUTS, CUTS[1:] + [CUTS[0] + 360]):
+        e = math.degrees(h / (r + h))
+        band(q, "runner", "loam", [(r + h + .04, 0), (r + h, melt - .02)], u + e, v - e, (r, .5), step=2.5)
     bars = Bars()
 
-    def straight(az0, r0, r1, bars_to):
+    def straight(az0, r0, r1, bars_to, parts=None):
         ang = math.radians(az0)
         o, t = np.array([math.sin(ang), 0, -math.cos(ang)]), np.array([math.cos(ang), 0, math.sin(ang)])
         up = np.array([0, Y0, 0])
-        s = np.linspace(r0, r1, 6)
-        P = np.stack([o * s[:, None] + t * h * k + up + [0, melt, 0] for k in (-1, 1)])
-        grid(q, "melt", "molten", P, np.broadcast_to([0., 1, 0], P.shape), np.stack([np.repeat(s[None], 2, 0), np.repeat(np.array([[0.], [2 * h]]), 6, 1)], -1))
-        for k in (-1, 1):
+        ways = lambda k: [(r0, r1)] if parts is None else parts[k]
+        for a, b in ways(0):
+            s = np.linspace(a, b, 6)
+            P = np.stack([o * s[:, None] + t * h * k + up + [0, melt, 0] for k in (-1, 1)])
+            grid(q, "melt", "molten", P, np.broadcast_to([0., 1, 0], P.shape), np.stack([np.repeat(s[None], 2, 0), np.repeat(np.array([[0.], [2 * h]]), 6, 1)], -1))
+        for k, a, b in [(k, *w) for k in (-1, 1) for w in ways(k)]:
+            s = np.linspace(a, b, 6)
             P = np.stack([o * s[:, None] + t * k * (h + .04) + up, o * s[:, None] + t * k * h + up + [0, melt - .02, 0]])
-            grid(q, "runner", "loam", P, np.broadcast_to(unit(-t * k + np.array([0, .3, 0])), P.shape), np.stack([np.repeat(s[None], 2, 0), np.repeat(np.array([[0.], [.16]]), 6, 1)], -1))
-        n = int((bars_to - r0) / .065)
-        for i in range(n):
-            c = o * (r0 + .03 + i * .065) + up + [0, -.004, 0]
-            bars.bar(c - t * (h + .05), c + t * (h + .05), .022, .03)
+            grid(q, "runner", "loam", P, np.broadcast_to(unit(-t * k + np.array([0, .3, 0])), P.shape), np.stack([np.repeat(s[None], 2, 0), np.repeat(np.array([[0.], [.067]]), 6, 1)], -1))
+        if r1 <= bars_to and parts is None or parts is not None and az0 != ARC["a"]:  # where it ends
+            e = o * r1 + up
+            P = np.stack([np.stack([e - t * (h + .04), e + t * (h + .04)]), np.stack([e - t * h + [0, melt - .02, 0], e + t * h + [0, melt - .02, 0]])])
+            grid(q, "runner", "loam", P, np.broadcast_to(-o, P.shape), np.array([[(0, 0), (.52, 0)], [(0, .067), (.52, .067)]]))
+        for i in range(int((bars_to - r0) / step)):
+            if parts is not None and abs(r0 + .03 + i * step - ARC["r"]) < h + .05:
+                continue
+            c = o * (r0 + .03 + i * step) + up + [0, -.004, 0]
+            bars.bar(c - t * (h + .05), c + t * (h + .05), .018, .014)
         if r1 > bars_to:
             H = Heap(5)
             for i in range(int((r1 - bars_to) / .17) * 2):
@@ -170,13 +178,35 @@ def runner(q):
                 c = o * (bars_to + .1 + .085 * i) + t * k * (h + .13 + H.rng.uniform(0, .05)) + up + [0, .01, 0]
                 H.lump(c, H.rng.uniform(.6, 1.2, 3) * [.13, .075, .13], .2)
             H.give(q, "bank", "loam")
-    straight(a, r + h, RUN["back"], 17.0)
-    straight(b, r + h, RUN["out"], 16.98)
-    n = int(math.radians(b - a) * r / .065)
-    for i in range(n + 1):
-        g = a + (b - a) * i / n
-        bars.bar(polar(g, r - h - .05, -.004), polar(g, r + h + .05, -.004), .022, .03)
-    bars.give(q, "grating", "blackiron")
+    for a in CUTS:
+        first = a == RUN["start"]
+        lo, hi = ARC["r"] - h, ARC["r"] + h
+        if a == ARC["a"]:
+            straight(a, r + h, lo, lo, {0: [(r + h, lo + .01)], -1: [(r + h, hi)], 1: [(r + h, lo)]})
+            continue
+        if ARC["a"] < a < ARC["b"]:
+            straight(a, r + h, RUN["out"], 17.0, {k: [(r + h, lo + (.01 if k == 0 else 0)), (hi - (.01 if k == 0 else 0), RUN["out"])] for k in (-1, 0, 1)})
+            continue
+        straight(a, r + h, RUN["back"] if first else 17.0 if a == BELLAT["az"] else RUN["out"], 17.0)
+    # the bow to the bell
+    A = ARC["r"]
+    e = lambda x: math.degrees(h / x)
+    az = np.linspace(ARC["a"] - e(A), ARC["b"], 61)
+    grid(q, "melt", "molten", np.stack([polar(az, A + h, melt - .002), polar(az, A - h, melt - .002)]), np.broadcast_to([0., 1, 0], (2, 61, 3)), np.stack([np.repeat((np.radians(az) * A)[None], 2, 0), np.repeat(np.array([[0.], [2 * h]]), 61, 1)], -1))
+    inside = [g for g in CUTS if ARC["a"] < g < ARC["b"]]
+    for x, k, first in ((A - h, -1, ARC["a"] + e(A)), (A + h, 1, ARC["a"] - e(A))):
+        cuts = [first] + [g + s * e(x) for g in inside for s in (-1, 1)] + [ARC["b"]]
+        for u, v in zip(cuts[::2], cuts[1::2]):
+            band(q, "runner", "loam", [(x + k * .04, 0), (x, melt - .02)], u, v, (A, .5), step=2.5)
+    m = int(math.radians(ARC["b"] - ARC["a"]) * A / step)
+    for i in range(m):
+        g = ARC["a"] + (i + .5) * (ARC["b"] - ARC["a"]) / m
+        bars.bar(polar(g, A - h - .05, -.004), polar(g, A + h + .05, -.004), .018, .014)
+    n = int(2 * math.pi * r / step)
+    for i in range(n):
+        g = 360 * i / n
+        bars.bar(polar(g, r - h - .05, -.004), polar(g, r + h + .05, -.004), .018, .014)
+    bars.give(q, "grating", "blackiron", far=("gridfar", "gridfar"))
 
 
 def lip(q, name, skin, prof, a, b, mid, **k):
@@ -205,20 +235,20 @@ def pit(q):
             p = np.array([[polar(e, r, 0), polar(e, K["r1"], 0)], [polar(e, r, K["high"] - .03), polar(e, K["r1"], K["high"] - .03)]])
             grid(q, "kerb", "brickb", p, np.broadcast_to(w, p.shape), np.array([[(0, 0), (.22, 0)], [(0, .43), (.22, .43)]]))
         for y, rr in ((1.05, .024), (.86, .012), (.66, .012)):
-            g = np.radians(np.linspace(a + .25, b - .25, 85))
-            tube(q, "rail", "handiron" if y > 1 else "blackiron", np.stack([11.03 * np.sin(g), np.full(85, Y0 + y), -11.03 * np.cos(g)], 1), rr, 6, up=(0, 1, 0))
+            g = np.radians(np.linspace(a + .25, b - .25, 61))
+            tube(q, "rail", "handiron" if y > 1 else "blackiron", np.stack([11.03 * np.sin(g), np.full(61, Y0 + y), -11.03 * np.cos(g)], 1), rr, 6 if y > 1 else 4, up=(0, 1, 0))
         n = 26
         for i in range(n + 1):
             p = polar(a + .25 + (b - a - .5) * i / n, 11.03, K["high"])
             big = i in (0, n)
             k = 1.5 if big else 1
-            turned(q, "rail", "blackiron", [(.030 * k, 0), (.030 * k, .02), (.014 * k, .05), (.013 * k, .18), (.022 * k, .20), (.013 * k, .22), (.013 * k, .56), (.032 * k, .592), (.018 * k, .635 if not big else .68), (0, .64 if not big else .70)], tuple(p), 7)
+            turned(q, "rail", "blackiron", [(.030 * k, 0), (.030 * k, .02), (.014 * k, .05), (.013 * k, .18), (.022 * k, .20), (.013 * k, .22), (.013 * k, .56), (.032 * k, .592), (0, .64 if not big else .70)], tuple(p), 6)
     for m in (0, 180):
         band(q, "kerb", "handiron", [(r - .02, 0), (r - .02, .012), (K["r1"] + .02, .012)], m - 6.6, m + 6.6, (11, 1))
     rng = np.random.default_rng(3)
     rr = np.array([1.5, 1.9, 2.4, 3.0, 3.7, 4.4, 5.2, 6.0, 6.8, 7.6, 8.4, 9.1, 9.8, 10.4, 10.97])
-    a = np.linspace(0, 360, 97)
-    H = rng.normal(0, .05, (len(rr), 97))
+    a = np.linspace(0, 360, 73)
+    H = rng.normal(0, .05, (len(rr), 73))
     H[:, -1] = H[:, 0]
     H += .16 * np.exp(-((rr - 9.9) / .9) ** 2)[:, None] + .10 * np.exp(-((rr - 2.6) / 1) ** 2)[:, None]
     P = polar(a[None], rr[:, None], BED - .06 + H)
@@ -230,12 +260,12 @@ def pit(q):
     grid(q, "bed", "bed", P, N, uv)
     grid(q, "heat", "heat", (P + [0, .03, 0])[1:-1], N[1:-1], uv[1:-1])  # the yellow of the hottest places, added over the red (skins.bed)
     heap, dead = Heap(11), Heap(12)  # glowing pieces by the hot fields, burnt-out ones on the crust
-    for i in range(330):
+    for i in range(220):
         d, g = math.sqrt(rng.uniform(2.0 ** 2, 10.75 ** 2)), rng.uniform(0, 360)
         k = np.interp(d, rr, np.arange(len(rr)))
         y = BED - .02 + .16 * math.exp(-((d - 9.9) / .9) ** 2) + .10 * math.exp(-((d - 2.6)) ** 2)
         c = polar(g, d, y)
-        s = rng.uniform(.6, 1.5)
+        s = rng.uniform(.75, 1.7)
         near = min(np.linalg.norm((c - polar(w[0], w[1]))[[0, 2]]) / w[2] for w in WARM)
         on = heap if i % 9 == 0 or near < .75 else dead
         if i % 3:
@@ -335,37 +365,10 @@ def walls(q):
         block(s, "pier", "blackiron", (-.31, .31), (0, .34), (-.1, .29), .015)
         block(s, "pier", "brickb", (-.33, .33), (5.38, 5.62), (-.12, .32), .02)
         place(q, s, g, OUTER)
-    for a0, a1 in WALLS:
-        ra, rb = DOOR["r"]
-        hole = (ra, rb, DOOR["spring"], DOOR["rise"])
-        for az, s in ((a0, -1), (a1, 1)):
-            M = Radial(az, s)
-            arched(q, "partition", "brick", M, KERB["r0"] + .02, OUTER + .3, 0, 4.72, hole, n=20)
-            arched(q, "partition", "sootbrick", M, KERB["r0"] + .02, OUTER + .3, 4.72, 8.12)
-            P = polar
-            x = np.linspace(KERB["r0"] + .0, OUTER, 5)
-            t = np.array([math.cos(math.radians(az)), 0, math.sin(math.radians(az))]) * s
-            prof = [(0, 4.60), (.07, 4.66), (.07, 4.80), (0, 4.88)]
-            for (d0, y0), (d1, y1) in zip(prof[:-1], prof[1:]):
-                Q = np.stack([polar(az, x, y0) + t * d0, polar(az, x, y1) + t * d1])
-                m = unit(t * (y1 - y0) + np.array([0, d0 - d1, 0]))
-                grid(q, "string", "brickb", Q, np.broadcast_to(m, Q.shape), np.stack([np.repeat(x[None], 2, 0), np.repeat(np.array([[y0], [y0 + math.hypot(d1 - d0, y1 - y0)]]), 5, 1)], -1))
-        # the way through, from one face to the other
-        A = np.concatenate([[(ra, 0)], arch_line(*hole, 20), [(rb, 0)]])
-        l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(A, axis=0), axis=1))]
-        P = np.stack([polar(z, A[:, 0], A[:, 1]) for z in (a0, a1)])
-        N = unit(np.cross(np.gradient(P, axis=1), np.broadcast_to(P[1] - P[0], P.shape)))
-        e = polar((a0 + a1) / 2, 14, 1.5)
-        N *= np.where(np.einsum("ijk,ijk->ij", N, e - P) < 0, -1, 1)[..., None]
-        w = np.radians(a1 - a0) * A[:, 0]
-        grid(q, "doorway", "firebrick", P, N, np.stack([np.stack([0 * w, w]), np.repeat(l[None], 2, 0)], -1))
-        for az, s in ((a0, -1), (a1, 1)):
-            M = Radial(az, s)
-            reveal(q, "doorway", "firebrick", M, hole, 0, 0, .02, n=20, trim=(.36, .05, "firebrick"), floor=False)
-        # the free end towards the pit
-        P = np.array([[polar(z, KERB["r0"] + .02, y) for z in (a0, a1)] for y in (0, 8.12)])
-        t = unit(-(polar((a0 + a1) / 2, 1, 0) - [0, Y0, 0]))
-        grid(q, "partition", "brick", P, np.broadcast_to(t, P.shape), np.array([[(0, 0), (.46, 0)], [(0, 8.12), (.46, 8.12)]]))
+    for g in COLUMNS:
+        top = float(under(OUTER - COLUMN))
+        c = polar(g, COLUMN)
+        turned(q, "column", "castiron", [(.21, 0), (.21, .06), (.17, .09), (.165, .30), (.125, .36), (.115, 3.4), (.105, top - .62), (.13, top - .59), (.13, top - .54), (.105, top - .50), (.12, top - .30), (.19, top - .08), (.21, top - .06), (.21, top + .01)], tuple(c), 16)
 
 
 def under(z):
@@ -393,14 +396,14 @@ def girders(q):
             P = np.stack([np.stack([np.full(9, k * .17), y + d, z], -1) for d in (0, .045)])
             grid(s, "girder", "blackiron", P, np.broadcast_to([float(k), 0, 0], P.shape), np.stack([np.repeat(l[None], 2, 0), np.repeat(np.array([[0.], [.045]]), 9, 1)], -1))
         for zz in np.arange(1.3, 10.6, 1.55):
-            for k in (-1, 1):
-                block(s, "girder", "blackiron", (k * .085 - .065, k * .085 + .065), (float(under(zz)) + .04, 7.80), (zz - .012, zz + .012), .002)
+            y0 = float(under(zz)) + .04  # stiffeners: two plain sheets each
+            for sg in (-1, 1):
+                plane(s, "girder", "blackiron", (-.15 * sg, y0, zz + .012 * sg), (.30 * sg, 0, 0), (0, 7.80 - y0, 0))
         # brace from the pier, a ring in the corner
         t = np.linspace(0, 1, 9)
         c = np.stack([0 * t, 5.05 + 1.78 * np.sin(t * np.pi / 2), .22 + 3.0 * (1 - np.cos(t * np.pi / 2))], -1)
-        tube(s, "brace", "blackiron", c, .075, 6, up=(1, 0, 0), flat=1.0)
-        hoop(s, "brace", "blackiron", (0, 6.12, .80), .37, .035, 16, 5, axis=(1, 0, 0))
-        hoop(s, "brace", "blackiron", (0, 6.47, 1.62), .17, .028, 10, 4, axis=(1, 0, 0))
+        tube(s, "brace", "blackiron", c[::2], .075, 5, up=(1, 0, 0), flat=1.0)
+        hoop(s, "brace", "blackiron", (0, 6.12, .80), .37, .035, 12, 4, axis=(1, 0, 0))
         place(q, s, g, OUTER)
     # vaults
     for g in GIRDERS:
@@ -458,7 +461,21 @@ def furnace(q, glow):
     arched(s, "furnace", "brickb", F0, -w, w, 0, 1.92, hole)
     reveal(s, "furnace", "slagged", F0, hole, 0, 0, .85, trim=(.26, .05, "firebrick"), floor=False)
     arched(s, "furnace", "slagged", Flat(-.80), tap - .8, tap + .8, 0, 1.6, (tap - .085, tap + .085, .10, .085))
-    plane(s, "taphole", "molten", (tap - .16, -.05, -.98), (.32, 0, 0), (0, .45, 0))
+    # the metal itself: it swells out of the hole and runs down the trough, higher in the middle than at the clay, which it wets unevenly
+    n, m = 23, 9
+    v, a = np.linspace(0, 1, n), np.linspace(-1, 1, m)
+    z = -.99 + 1.05 * v
+    half = np.interp(v, [0, .07, .16, 1], [.082, .10, .165, .205])
+    lap = 1 + .06 * np.sin(11 * v + 1) * v + .035 * np.sin(27 * v)
+    lap2 = 1 + .06 * np.sin(9 * v + 3) * v + .035 * np.sin(23 * v + 2)
+    level = np.interp(v, [0, .05, .16, .5, 1], [.150, .125, .040, -.004, -.050]) + .004 * np.sin(17 * v) * v
+    swell = np.interp(v, [0, .1, .3, 1], [.050, .046, .026, .017])
+    side = np.where(a < 0, lap[:, None], lap2[:, None]) * a
+    P = np.stack([tap + half[:, None] * side, level[:, None] + swell[:, None] * ((1 - a ** 2) ** .6 - .5) + .003 * np.sin(5 * a + 21 * v[:, None]) * (1 - a ** 2), np.repeat(z[:, None], m, 1)], -1)
+    N = unit(np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0)))
+    N = N * np.sign(N[..., 1:2])
+    along = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P[:, m // 2], axis=0), axis=1))])
+    grid(s, "melt", "tapmelt", P, N, np.stack([np.repeat((a[None] + 1) * .2, n, 0), np.repeat(along[:, None], m, 1)], -1))
     plane(s, "furnace", "loam", (tap - .8, -.10, 0), (1.6, 0, 0), (0, .10, -.85))
     F1 = Flat(-.09)
     door = (1.05, 2.15, 2.72, .30)
@@ -500,19 +517,27 @@ def furnace(q, glow):
     for x in (1.2, 2.0):
         rod(s, "furnaceiron", "blackiron", (x, 3.7, -.09), (1.6, 4.62, -.09), .014)
     rod(s, "furnaceiron", "blackiron", (1.6, 4.62, -.09), (1.6, 6.6, .02), .018)
-    # spout from the tapping hole
+    # the trough: two banks of clay, rounded by hand and burnt, from the tapping hole to the channel
     for k in (-1, 1):
-        P = np.array([[(tap + k * .22, 0.10, -.8), (tap + k * .24, .10, .05)], [(tap + k * .16, -.10, -.8), (tap + k * .2, -.14, .05)]], float)
-        grid(s, "furnace", "slagged", P, np.broadcast_to(unit(np.array([-k, .5, 0.])), P.shape), np.array([[(0, 0), (.85, 0)], [(0, .2), (.85, .2)]]))
-    P = np.array([[(tap - .17, .02, -.92), (tap + .17, .02, -.92)], [(tap - .2, -.052, .06), (tap + .2, -.052, .06)]], float)
-    grid(s, "melt", "molten", P, np.broadcast_to(unit(np.array([0, 1, .15])), P.shape), np.array([[(0, 0), (.36, 0)], [(0, 1), (.4, 1)]]))
-    H = Heap(21)
-    for i in range(46):
-        x = H.rng.choice([-1, 1]) * H.rng.uniform(.95, 2.9) + tap
-        z = H.rng.uniform(.10, .75)
-        k = H.rng.uniform(.5, 1.4) * (1.35 - z)
-        H.lump((x, .05 * k, z), np.array([.19, .11, .16]) * k, .32, fine=i % 3 == 0)
-    H.give(s, "slag", "slag")
+        g = np.linspace(0, math.pi, 7)
+        z = np.linspace(-.83, .07, 11)
+        inner = np.interp(z, [-.83, .07], [.150, .195])
+        wob = .010 * np.sin(13 * z + 2 * k) + .006 * np.sin(31 * z + k)
+        top, low = np.interp(z, [-.83, .07], [.105, .070]) + .008 * np.sin(19 * z + 3 * k), np.interp(z, [-.83, .07], [-.02, -.115])
+        c = .5 + .5 * np.cos(g)  # from the inside over the top to the outside
+        P = np.stack([tap + k * (inner[:, None] + wob[:, None] + .125 * (1 - c)), low[:, None] + (top - low)[:, None] * np.sin(g) ** .7, np.repeat(z[:, None], 7, 1)], -1)
+        N = unit(np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0)))
+        N = N * np.where((N * (P - np.array([1, 0, 1]) * P.mean((0, 1)) - [0, -.12, 0])).sum(-1).mean() < 0, -1, 1)
+        w_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P[5], axis=0), axis=1))])
+        grid(s, "furnace", "slagged", P if k > 0 else P, N, np.stack([np.repeat(z[:, None], 7, 1), np.repeat(w_[None], 11, 0)], -1))
+    for step in ("near", "middle"):  # the same stones, from afar with a quarter of the faces
+        H = Heap(21)
+        for i in range(46):
+            x = H.rng.choice([-1, 1]) * H.rng.uniform(.95, 2.9) + tap
+            z = H.rng.uniform(.10, .75)
+            k = H.rng.uniform(.5, 1.4) * (1.35 - z)
+            H.stone((x, .05 * k, z), np.array([.19, .11, .16]) * k * 1.12, 200 + i, 2 if step == "near" else int(k > 1.0))
+        H.give(s, "slag", "slag", only=step)
     # bars and ladle leaning at the side
     for i, (x, l) in enumerate(((2.55, 2.5), (2.72, 2.9), (2.9, 2.2))):
         rod(s, "furnacetools", "handiron", (x, .0, .55 + .05 * i), (x + .16, l, .10), .016, ends=True)
