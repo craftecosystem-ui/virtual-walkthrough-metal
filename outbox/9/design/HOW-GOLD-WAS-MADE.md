@@ -78,7 +78,7 @@ Colours are linear, for metals the reflection seen straight on.
 
 - A flat bright thing that leans back throws the lamp straight at the visitor: begin with .3 to .5. A dark or rounded one begins with 2.5.
 - The main work is lit from the side its visitors come from. A light from above only lights the table under it. Turn its face there too; ours looks to the middle between the two entrances.
-- The rule of the museum is 36 live lamps in a room. We use 32.
+- The rule was then 36 live lamps in a room, and we used 32. Today there is no limit, and every lamp stands in `beams`.
 
 ### Enlargements
 
@@ -132,3 +132,38 @@ Gold itself was not made in this order, and it shows in what is left: from the d
 - Does every work touch what holds it?
 - Is there a plain back anywhere on the visitor's way?
 - Could this furniture stand in another bell? Then it is not finished.
+
+## 6. What the Brass Bell added
+
+Brass was made by this page. Its first drawing went out on 25 December at 18:59 UTC, its first bake at 20:19. The code is in `scenes/rooms/brass`, above all `sphere.py`.
+
+### What the order saved, and what it did not
+
+- **Two drawings without a bake settled the room.** The first put the great sphere at the edge, where nobody saw it from the door. One sentence of advice moved it round the globe in the middle. After a bake that would have cost an hour.
+- **The largest piece of furniture belongs round the main work,** if a visitor can walk into it. Its feet stand so that the wide opening faces the door.
+- **A third drawing with near pictures, before the bake,** found dark works, a hard shadow and lost true pieces. The first bake still showed a burnt dial on the globe, stray lines on green tops, and a sheet whose drawing nobody could see. So: draw every work near by before the bake, the main work too, and not only the new ones.
+- **Test the plan where it is written.** `check.mjs` reads `plan.mjs`, not `plan.json`. Put new places and the walk into `plan.mjs`, run `export.mjs`, then the check.
+
+### Forms
+
+- **Great rings need breadth:** 19 cm on a sphere of 3.2 m, 30 cm on one of 5.4 m, 5 to 10 cm thick. Thin rings looked like wire from the door.
+- **Turned work needs true mouldings in the shape.** Painted grooves on a flat band looked like the grain of wood.
+- **Figures on a circle run on.** Twelve parts of 30 degrees, each with its sign, 10, 20 and 30, fit one picture of four rows. Letters stand upright on both sides of a band only if one side is turned round.
+- **One metal before itself disappears.** A plate of dark green patina behind each work solved it for ten works at once. This form belongs to Brass; find your own ground.
+- **Everything that stands near a work looks to the same side as the work.** Turn the whole group to the door it is seen from first, so that no plain back comes first.
+
+### Light
+
+- **The bright room was changed into a dark one,** on 26 December. Pale stone and an evenly lit dome made everything alike. Now the floor is nearly black, the globe is the brightest thing, each work has its own light, and two sides of the dome out of twelve are lit. The shapes hardly changed.
+- **Measure before the bake:** `tools/look.py` says how much of the picture is darker than the works, and whether each is brighter than its ground.
+- **A main work before the open sky is lost.** A dark plate behind the globe cured it at once.
+- **A wide lamp instead of a small one** (35 cm instead of 10) calmed the white spots on polished bands; a thin streak is left. The shadows of the rings stay readable.
+- **Hang the work's lamp in front, 1.75 m away and 2.45 m up.** Closer and steeper, the furniture throws its shadow on the work.
+- **Look at each work's file before its holder is drawn.** The peacocks on the dark sheet could not be seen, neither with light from the front nor along the face. This is still open.
+- **Values here are watts by distance squared:** 34 for the main lamp of a work, 14 for the one from the other side, times .8 to 1 for pale brass and 2 to 4.2 for dark or small works.
+
+### Faces
+
+- What saved most: the 120 small dishes above the rim, from 17,280 faces to 6,000 with a simpler outline. Then ridges and railings with fewer sections, and rings of 64 parts instead of 84.
+- Bosses high in the dome are painted relief and cost nothing.
+- For the far list a moulded ring becomes a plain band.

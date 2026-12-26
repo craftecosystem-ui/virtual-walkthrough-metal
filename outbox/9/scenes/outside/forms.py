@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-BELL = Path("D:/agent/work/metal/design/bell")
+BELL = Path(__file__).resolve().parents[1]
 HERE = BELL / "outside"
 PLAN = json.loads((BELL / "plan.json").read_text(encoding="utf-8"))
 TEXT = (BELL / "section.mjs").read_text(encoding="utf-8")

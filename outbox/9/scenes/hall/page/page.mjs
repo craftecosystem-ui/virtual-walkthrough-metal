@@ -3,8 +3,8 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { pathToFileURL } from 'node:url';
-const ROOT = 'D:/agent/work/metal', HERE = ROOT + '/design/hall/page';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HERE, '../../..');
 const need = createRequire(ROOT + '/tools/sketch/package.json');
 export const sharp = need('sharp');
 const KINDS = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png' };
@@ -34,7 +34,7 @@ export async function serve(entry) {
 export async function chrome(flags = [], profile = 'profile') {
   if (os.freemem() < 3e9) { console.log('free memory', (os.freemem() / 1e9).toFixed(1), 'GB: not started'); process.exit(1); }
   const puppeteer = (await import(pathToFileURL(need.resolve('puppeteer-core')).href)).default;
-  const browser = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, userDataDir: `${HERE}/${profile}`, protocolTimeout: 1800000, args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--mute-audio', '--js-flags=--max-old-space-size=8192', ...flags] });
+  const browser = await puppeteer.launch({ executablePath: process.env.CHROME, headless: true, userDataDir: `${HERE}/${profile}`, protocolTimeout: 1800000, args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--mute-audio', '--js-flags=--max-old-space-size=8192', ...flags] });
   const page = await browser.newPage(), said = new Set();
   page.on('console', (m) => { const t = m.text().slice(0, 1500); if (!said.has(t)) { said.add(t); console.log('  page:', t); } });
   page.on('pageerror', (e) => console.log('  error:', String(e.stack ?? e).slice(0, 1500)));

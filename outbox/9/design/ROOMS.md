@@ -13,7 +13,7 @@ rooms/<room>/room.json    what belongs together
 
 **light.npy.** 16-bit floats, height × width × 3, linear, lowest row first. It holds what a white, matt surface would show in that place: baked in Cycles, diffuse, direct and bounced, without colour. Metal has no diffuse light of its own, so the baked surface is white and matt for the first hit only, and itself for all later bounces (Mix Shader: the skin and a white Diffuse, factor "Is Camera Ray"). With stands, without works. 2,048 × 2,048 for a bell or the gate, 4,096 × 4,096 for the Round, the ring of lamps, the crown.
 
-**cap-1.npy.** 16-bit floats, 2,048 × 1,024 × 3 (4,096 × 2,048 where polished metal is near), a panorama whose middle looks north, lowest row first. At eye height or a little higher, at least 1.5 m from any wall. Flames lit and visible, works hidden.
+**cap-1.npy.** 16-bit floats, 2,048 × 1,024 × 3 (4,096 × 2,048 where polished metal is near), a panorama whose middle looks north, lowest row first. At eye height or a little higher, at least 1.5 m from any wall. Flames lit and visible, works hidden. Under another sky the panoramas alone are drawn again by the workflow `metal panoramas`, see `scenes/rooms/tools/README.md`.
 
 **room.json.**
 
@@ -34,7 +34,7 @@ rooms/<room>/room.json    what belongs together
 }
 ```
 
-`covers` names the spaces of the plan that this room replaces. `metal` is a picture, or 0, or 1. The relief picture has green pointing up. `hull` is the simple outline used to put reflections in their right place: up to five points from the edge of the floor to the top round one axis, or a box. `stands` says for each stand of the plan how high its top lies above the floor of the room; the works are put there. `beams` lists every lamp of the scene that the camera does not see (hidden area lamps and spots; not flames, lanterns, the sky or anything that shows in the capture), with Blender's energy times its colour in watts. Metal shows only what it mirrors, so without this list the lamps would brighten the floor and leave the silver dull. `moves` names parts that move: `"gong"`, or an axis and degrees in a second for the seven rings outside. A room that runs round the axis, such as the ways in the wall, needs one capture only: `"turns": [0, 0]` beside its `at`, and the engine turns it by the angle. Skins used by several rooms lie in `skins/<skin>/` and are only named.
+`covers` names the spaces of the plan that this room replaces. `metal` is a picture, or 0, or 1. The relief picture has green pointing up. `hull` is the simple outline used to put reflections in their right place: up to five points from the edge of the floor to the top round one axis, or a box. `stands` says for each stand of the plan how high its top lies above the floor of the room; the works are put there. `beams` lists every lamp of the scene that the camera does not see (hidden area lamps and spots; not flames, lanterns, the sky or anything that shows in the capture), with Blender's energy times its colour in watts; the kit writes the list from the scene itself. `"gleam": false` marks a lamp that lights the room but that no metal may mirror. A skin with `"shadow": {"file", "box": [u0, v0, u1, v1], "beams": [7, 12]}` has a small file of whole numbers 0 to 255, rows x columns x lamps: how much of these lamps of `beams`, counted from 0, arrives at each point of that box of the light picture, first row at v0. Metal shows only what it mirrors, so without this list the lamps would brighten the floor and leave the silver dull. `moves` names parts that move: `"gong"`, or an axis and degrees in a second for the seven rings outside. A room that runs round the axis, such as the ways in the wall, needs one capture only: `"turns": [0, 0]` beside its `at`, and the engine turns it by the angle. Skins used by several rooms lie in `skins/<skin>/` and are only named.
 
 ## The check
 
@@ -46,7 +46,7 @@ Run it in the museum's own folder, after every export; it takes a second and wri
 
 ## Budget
 
-The small laptop chip decides. Measured on this machine's own small Radeon: 26 milliseconds for each million triangles as Chrome on Windows draws `flat` values by itself, about 5 to 6 with the first corner chosen or without `flat`. The metal museum is built the second way from its first day, and the whole frame has 33. So the budget below leaves room for the light, and it stays as it is: fewer triangles also mean less to load.
+The small laptop chip decides. Measured on a notebook's small Radeon: 26 milliseconds for each million triangles as Chrome on Windows draws `flat` values by itself, about 5 to 6 with the first corner chosen or without `flat`. The metal museum is built the second way from its first day, and the whole frame has 33. So the budget below leaves room for the light, and it stays as it is: fewer triangles also mean less to load.
 
 | | triangles |
 |---|---:|

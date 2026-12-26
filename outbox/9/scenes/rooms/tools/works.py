@@ -30,13 +30,16 @@ def pick(name, ids):
     f = PurePosixPath(name.replace("\\", "/"))
     if f.is_absolute() or ".." in f.parts or ":" in name or f.suffix != ".glb":
         return None
-    i, _, step = f.name[:-4].partition(".")
-    return (ids[i], step or "near") if i in ids and step in ("", "full") else None
+    i = f.name[:-4]                                       # a name may hold points itself, as pit-1987.33.1
+    if i in ids:
+        return ids[i], "near"
+    return (ids[i[:-5]], "full") if i.endswith(".full") and i[:-5] in ids else None
 
 
 def edition(f):
-    m = re.search(r"-(\d+)$", f.name.split(".")[0])
-    return int(m[1]) if m else 1
+    """copper.zip, copper-2.zip, silver-4a-draw.zip (a part, for drawing only): the later one first, and of the same number the proven one."""
+    m = re.search(r"-(\d+)([a-z]?)(-draw)?$", f.name.split(".")[0])
+    return (int(m[1]), m[2], not m[3]) if m else (1, "", True)
 
 
 def files(f):
@@ -55,7 +58,7 @@ def files(f):
 
 def gather(folder, ids, to, damaged=DAMAGED):
     seen, off = {}, set()
-    for f in sorted((f for f in folder.rglob("*") if f.is_file() and not f.is_symlink()), key=lambda f: (-edition(f), f.name)):
+    for f in sorted((f for f in folder.rglob("*") if f.is_file() and not f.is_symlink()), key=lambda f: (edition(f), f.name), reverse=True):
         full, here = {}, set()
         for name, size, read in files(f):
             i, step = pick(name, ids) or (None, None)
@@ -104,9 +107,9 @@ def main(folder, rooms):
 
 
 def proof():
-    ids = {i: i for i in ("00263509", "88b3bd9c", "55a10e60")} | {"si-c7c58ff8": "si-c7c58", "si-c7c58": "si-c7c58"}
-    bad = ["../00263509.glb", "/etc/00263509.glb", "C:/x/00263509.glb", "a\\..\\00263509.glb", "00263509.glb.sh", "00263509.far.glb", "other.glb"]
-    if any(pick(b, ids) for b in bad) or pick("near/00263509.glb", ids) != ("00263509", "near") or pick("works/si-c7c58ff8.full.glb", ids) != ("si-c7c58", "full"):
+    ids = {i: i for i in ("00263509", "88b3bd9c", "55a10e60")} | {"si-c7c58ff8": "si-c7c58", "si-c7c58": "si-c7c58", "pit-1987.33.1": "pit-1987.33.1"}
+    bad = ["../00263509.glb", "/etc/00263509.glb", "C:/x/00263509.glb", "a\\..\\00263509.glb", "00263509.glb.sh", "00263509.far.glb", "other.glb", "pit-1987.33.19.glb", "pit-1987.33.1.far.glb"]
+    if any(pick(b, ids) for b in bad) or pick("near/00263509.glb", ids) != ("00263509", "near") or pick("works/si-c7c58ff8.full.glb", ids) != ("si-c7c58", "full") or pick("works/pit-1987.33.1.glb", ids) != ("pit-1987.33.1", "near"):
         raise SystemExit("the works are not picked safely")
     sums = {hashlib.sha256(b"torn foot").hexdigest(): "full", hashlib.sha256(b"torn column").hexdigest(): "out"}
 
@@ -130,6 +133,12 @@ def proof():
         pack(t / "box/copper-2.zip", **{"_88b3bd9c": b"mended foot", "_55a10e60": b"mended column"})
         pack(t / "box/copper-10.zip", **{"_00263509": b"newest"})
         then = got(t / "box", t / "b")
+        pack(t / "box/copper-11a-draw.zip", **{"_00263509": b"drawing"})
+        pack(t / "box/copper-11b-draw.zip", **{"_88b3bd9c": b"drawing"})
+        pack(t / "box/copper-10-draw.zip", **{"_00263509": b"older drawing", "_55a10e60": b"drawing"})
+        draw = got(t / "box", t / "c")
+    if draw != {"00263509": b"drawing", "88b3bd9c": b"drawing", "55a10e60": b"drawing"}:
+        raise SystemExit(f"the archives for drawing are not taken in their order: {draw}")
     if first != {"00263509": b"old", "88b3bd9c": b"sound"} or then != {"00263509": b"newest", "88b3bd9c": b"mended foot", "55a10e60": b"mended column"}:
         raise SystemExit(f"the works are not taken from the right archive: {first} {then}")
 

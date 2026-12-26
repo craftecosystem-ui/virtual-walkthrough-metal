@@ -1,67 +1,139 @@
 {
  "room": "brass",
  "web": true,
- "samples": 32,
+ "samples": 56,
+ "shots": [
+  {
+   "name": "door",
+   "from": [
+    155.9,
+    11.2
+   ],
+   "az": 335.9,
+   "pitch": 7,
+   "fov": 84
+  },
+  {
+   "name": "near-4",
+   "from": [
+    221.98,
+    6.105
+   ],
+   "az": 261.07,
+   "pitch": -23.4,
+   "fov": 50
+  },
+  {
+   "name": "middle",
+   "from": [
+    156,
+    4.6
+   ],
+   "az": 336,
+   "pitch": 6,
+   "fov": 86
+  },
+  {
+   "name": "near-9",
+   "from": [
+    16.23,
+    4.433
+   ],
+   "az": 16.23,
+   "pitch": -18.4,
+   "fov": 46
+  },
+  {
+   "name": "heaven",
+   "from": [
+    207.07,
+    4.011
+   ],
+   "az": 274.0,
+   "pitch": -0.3,
+   "fov": 78
+  },
+  {
+   "name": "near-8",
+   "from": [
+    308.34,
+    5.099
+   ],
+   "az": 295.43,
+   "pitch": -7.1,
+   "fov": 62
+  },
+  {
+   "name": "sound",
+   "from": [
+    306.29,
+    2.841
+   ],
+   "az": 282.5,
+   "pitch": -0.3,
+   "fov": 78
+  },
+  {
+   "name": "near-1",
+   "from": [
+    156,
+    1.75
+   ],
+   "az": 336,
+   "pitch": 2,
+   "fov": 56
+  },
+  {
+   "name": "hand",
+   "from": [
+    22.5,
+    2.7
+   ],
+   "az": 22.5,
+   "pitch": -0.3,
+   "fov": 78
+  },
+  {
+   "name": "near-6",
+   "from": [
+    235.17,
+    4.259
+   ],
+   "az": 286.93,
+   "pitch": -15.9,
+   "fov": 44
+  },
+  {
+   "name": "near-11",
+   "from": [
+    36.51,
+    4.804
+   ],
+   "az": 36.51,
+   "pitch": -15.9,
+   "fov": 44
+  }
+ ],
+ "coreLamps": 63.6,
+ "exposure": 0,
+ "sky": 1.414,
+ "sunPower": 0.707,
+ "flame": 134,
+ "coreLight": 7.07,
  "bake": {
-  "samples": 64,
+  "samples": 20,
   "size": 2048
  },
  "captures": [
   {
    "file": "cap-1.npy",
    "at": [
-    -33.392,
-    2.4,
-    -12.719
+    -33.5422,
+    2.2,
+    -10.718499999999999
    ],
-   "samples": 24,
-   "wide": 4096
-  }
- ],
- "shots": [
-  {
-   "name": "door",
-   "from": [
-    137,
-    10.2
-   ],
-   "az": 312,
-   "pitch": 17,
-   "fov": 92,
-   "samples": 48
-  },
-  {
-   "name": "up",
-   "from": [
-    200,
-    4.2
-   ],
-   "az": 20,
-   "pitch": 62,
-   "fov": 96
-  },
-  {
-   "name": "globe",
-   "from": [
-    250,
-    5.2
-   ],
-   "high": 1.62,
-   "az": 92,
-   "pitch": 9,
-   "fov": 80,
-   "samples": 48
-  },
-  {
-   "name": "work",
-   "from": [
-    200,
-    2.7
-   ],
-   "az": 20,
-   "pitch": -3,
-   "fov": 56,
-   "samples": 48
+   "samples": 16,
+   "wide": 2048
   }
  ]
 }

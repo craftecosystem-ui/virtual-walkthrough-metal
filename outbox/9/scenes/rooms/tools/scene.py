@@ -15,6 +15,10 @@ TOOLS = Path(__file__).resolve().parent
 BELLS = Path(os.environ.get("METAL_OUT") or TOOLS.parent / "_work").resolve()
 ARG = {**json.loads((TOOLS / "sky.json").read_text(encoding="utf-8")), **json.loads(Path(sys.argv[sys.argv.index("--") + 1]).read_text(encoding="utf-8"))}
 ME = ARG["room"]
+sys.path.insert(0, str(TOOLS))
+from stages import exposure
+
+EXPOSURE = exposure(ME, ARG)
 DO, PART = os.environ.get("METAL_DO", "bake shots"), [int(v) for v in os.environ.get("METAL_PART", "0/1").split("/")]
 ROOM = BELLS / "rooms" / ME
 NEXT = BELLS / "shapes" / ME / "next"
@@ -161,14 +165,16 @@ class Nodes:
     def stain(self, uv, size, turn=0.0, move=(0, 0)):
         return self.split(self.tex(BELLS / "skins/common/stain.png", self.place(uv, size, turn, move)).outputs[0])
 
-    def bsdf(self, base, metal, rough, normal=None, ior=1.45, spec=0.5, alpha=None, emit=None, power=0):
+    def bsdf(self, base, metal, rough, normal=None, ior=1.45, spec=0.5, alpha=None, emit=None, power=0, tint=None):
         n = self.t.nodes.new("ShaderNodeBsdfPrincipled")
         self.put(n.inputs["Base Color"], base)
         self.put(n.inputs["Metallic"], metal)
         self.put(n.inputs["Roughness"], rough)
         self.put(n.inputs["Normal"], normal)
         n.inputs["IOR"].default_value = ior
-        n.inputs["Specular IOR Level"].default_value = spec
+        self.put(n.inputs["Specular IOR Level"], spec)
+        if tint is not None:
+            self.put(n.inputs["Specular Tint"], tint)
         if alpha is not None:
             self.put(n.inputs["Alpha"], alpha)
         if emit is not None:
@@ -369,7 +375,17 @@ def work(w):
             m = n.t.nodes.new("ShaderNodeNormalMap")
             n.link(z.outputs[0], m.inputs["Color"])
             normal = m.outputs[0]
-        n.bsdf(c, metal, rough, normal, alpha=q["base"][3] if q["alpha"] == "BLEND" else None)
+        s = q.get("shine")                                # a file may state how strongly, and in which colour, it shines where it is not metal
+        shine = {}
+        if s:
+            top = max(*s["colour"], 1e-6)                 # may lie far above 1: that part goes into the level, the tint stays a colour
+            tint, much = tuple(v / top for v in s["colour"]), .5 * .04 / .0337 * s["strength"] * top
+            if s.get("tint"):                             # its picture: the silver of a bidri box shines, the black beside it does not
+                tint = n.vec("MULTIPLY", n.tex(d / s["tint"], uv, False).outputs[0], tint)
+            if s.get("by"):                               # the strength belongs to the level: a tint alone leaves the shine at a flat angle
+                much = n.mul(n.split(n.tex(d / s["by"], uv).outputs[0])[0], much)
+            shine = dict(spec=much, tint=n.mix(metal, tint, (1, 1, 1)))    # on metal Blender's tint would colour the edge, which the file does not say
+        n.bsdf(c, metal, rough, normal, alpha=q["base"][3] if q["alpha"] == "BLEND" else None, **shine)
         M = np.array(w.get("pose", np.eye(3)), float)
         if M.shape != (3, 3) or np.abs(M @ M.T - np.eye(3)).max() > 1e-3 or np.linalg.det(M) < 0:
             raise SystemExit(f"{w['id']}: the pose is no turn (3x3, rows first)")
@@ -449,6 +465,35 @@ def lamp(kind, at, power, color, size=.1, to=None, wide=None, blend=.5, **k):
     return o
 
 
+def given(n, g, out):
+    """A sky from a file, laid like a capture: the middle looks north, east lies to the right, the horizon at half the height."""
+    f = BELLS / "sky" / Path(ARG["skyFile"]).name
+    if f.suffix == ".npy":
+        a = np.load(f, allow_pickle=False)[..., :3].astype(np.float32)
+        im = bpy.data.images.new("sky", a.shape[1], a.shape[0], alpha=False, float_buffer=True)
+        im.colorspace_settings.name = "Non-Color"
+        im.pixels.foreach_set(np.concatenate([a, np.ones((*a.shape[:2], 1), np.float32)], 2).ravel())
+        im.update()
+        im.pack()
+    else:
+        im = bpy.data.images.load(str(f))
+        im.colorspace_settings.name = "Non-Color"
+    if im.size[0] != 2 * im.size[1] or not im.size[1]:
+        raise SystemExit(f"{f.name}: a sky is twice as wide as high, this one is {tuple(im.size)}")
+    e = n.t.nodes.new("ShaderNodeTexEnvironment")
+    e.image, e.projection, e.interpolation = im, "EQUIRECTANGULAR", "Linear"
+    turn = n.t.nodes.new("ShaderNodeVectorRotate")            # Blender's own middle looks east
+    turn.rotation_type = "Z_AXIS"
+    turn.inputs["Angle"].default_value = -math.pi / 2
+    n.put(turn.inputs["Vector"], g)
+    n.link(turn.outputs[0], e.inputs["Vector"])
+    b = n.t.nodes.new("ShaderNodeBackground")
+    n.link(e.outputs[0], b.inputs[0])
+    n.put(b.inputs[1], ARG.get("sky", 1.0))
+    n.link(b.outputs[0], out.inputs[0])
+    print("sky from", f.name, tuple(im.size), flush=True)
+
+
 def world():
     W = bpy.data.worlds.new("dusk")
     S.world = W
@@ -458,6 +503,8 @@ def world():
     n.t.nodes.clear()
     out = n.t.nodes.new("ShaderNodeOutputWorld")
     g = n.t.nodes.new("ShaderNodeTexCoord").outputs["Generated"]
+    if ARG.get("skyFile"):
+        return given(n, g, out)
     s = n.t.nodes.new("ShaderNodeSeparateXYZ")
     n.put(s.inputs[0], g)
     e = n.math("ARCSINE", s.outputs[2])
@@ -504,7 +551,7 @@ for f in sorted(SHAPES.glob("*.npz")):
         o.visible_shadow = False
 for f in sorted((BELLS / "shapes/outside").glob("*.npz")):
     name = f.stem.split("--")[0]
-    if name.startswith(ME) or any(name.startswith(q) for q in ARG.get("without", [])):
+    if name.startswith(ME) or any(name.startswith(q) for q in [*ARG.get("without", []), *(["clouds"] if ARG.get("skyFile") else [])]):    # a sky from a file has its own clouds
         continue
     z = np.load(f)
     o = mesh("o-" + f.stem, z["P"], z["N"], z["T"], z["I"], mat(str(z["skin"])))
@@ -611,7 +658,7 @@ def capture(q):
     e = q["at"]
     o.location, o.rotation_euler = (e[0], -e[2], e[1]), (math.pi / 2, 0, 0)
     S.collection.objects.link(o)
-    seen = [x for x in bpy.data.objects if x.type == "LIGHT" and x.get("seen")]
+    seen = [x for x in bpy.data.objects if x.type == "LIGHT" and x.get("seen")] if q.get("strips", True) else []
     for x in seen:
         x.visible_camera = True
     S.render.resolution_x, S.render.resolution_y = q.get("wide", 4096), q.get("wide", 4096) // 2
@@ -719,6 +766,39 @@ def corners(b):
     return a.reshape(-1, 3).astype(float)
 
 
+FILES = {}
+
+
+def of_file(b, face, p):
+    """The colour, linear, that the work's own file has at a point of its surface."""
+    if b.name not in FILES:
+        _, i = b.name.removeprefix("work-").rsplit("-", 1)
+        d = BELLS / "works" / b.name.removeprefix("work-").rsplit("-", 1)[0]
+        q = json.loads((d / "info.json").read_text())[int(i)]
+        a = None
+        if q["colour"]:
+            k = bpy.data.images.load(str(d / q["colour"]), check_existing=False)
+            k.scale(min(1024, k.size[0]), min(1024, k.size[1]))
+            a = np.empty(k.size[0] * k.size[1] * 4, np.float32)
+            k.pixels.foreach_get(a)
+            a = a.reshape(k.size[1], k.size[0], 4)[..., :3]
+            a = np.where(a <= .04045, a / 12.92, ((a + .055) / 1.055) ** 2.4)
+            bpy.data.images.remove(k)
+        FILES[b.name] = a, np.array(q["base"][:3], float)
+    a, base = FILES[b.name]
+    if a is None:
+        return base
+    f = b.data.polygons[face]
+    x, y, z = (np.array(b.data.vertices[v].co) for v in f.vertices)
+    u, v, t = y - x, z - x, np.array(p) - x
+    n = np.cross(u, v)
+    n2 = max(n @ n, 1e-30)
+    s, r = np.cross(t, v) @ n / n2, np.cross(u, t) @ n / n2
+    uv = b.data.uv_layers["UVMap"].data
+    g = sum(w * np.array(uv[l].uv) for w, l in zip((1 - s - r, s, r), f.loop_indices)) % 1
+    return a[min(int(g[1] * len(a)), len(a) - 1), min(int(g[0] * a.shape[1]), a.shape[1] - 1)]
+
+
 def masks(o, name, kind):
     """Which points of the picture show which work, and what stands before the others. For look.py."""
     w, h = S.render.resolution_x, S.render.resolution_y
@@ -745,15 +825,15 @@ def masks(o, name, kind):
         if x0 >= x1 or y0 >= y1:
             continue
         k = max(1, math.ceil(math.sqrt((x1 - x0) * (y1 - y0) / 12000)))
-        would, seen, front = 0, 0, {}
+        would, seen, front, own_colour = 0, 0, {}, []
         for j in range(y0 + k // 2, y1, k):
             for i in range(x0 + k // 2, x1, k):
                 d = turn @ np.array([((i + .5) / w - .5 + shift[0]) * 2 * half, (.5 - (j + .5) / h + shift[1] * w / h) * 2 * half * h / w, -1.0])
                 d = Vector(d / np.linalg.norm(d))
-                own = [(p - Vector(eye)).length for b in mine for hit, p, _, _ in [b.ray_cast(Vector(eye), d)] if hit]
+                own = [((p - Vector(eye)).length, b.name, face, p) for b in mine for hit, p, _, face in [b.ray_cast(Vector(eye), d)] if hit]
                 if not own:
                     continue
-                would, own, at, stop = would + 1, min(own), .02, None
+                would, (own, whose, face, where), at, stop = would + 1, min(own, key=lambda v: v[0]), .02, None
                 while True:
                     hit, p, _, _, b, _ = S.ray_cast(deps, Vector(eye) + d * at, d, distance=max(own - at - .002, 1e-4))
                     if not hit:
@@ -768,11 +848,13 @@ def masks(o, name, kind):
                     front[stop] = front.get(stop, 0) + 1
                 else:
                     seen += 1
+                    if seen % 4 == 1 and (BELLS / "works" / q["id"] / "info.json").exists():
+                        own_colour.append(of_file(bpy.data.objects[whose], face, where))
                     a, b = slice(max(y0, j - k // 2), min(y1, j - k // 2 + k)), slice(max(x0, i - k // 2), min(x1, i - k // 2 + k))
                     closer = far[a, b] > own
                     ids[a, b][closer], far[a, b][closer] = n, own
         if would:
-            said.append(dict(n=n, id=(f"{ME}-{q['spot']} {q['id']}" if "spot" in q else q["id"]) + (f" x{q['scale']:g}" if q.get("scale", 1) > 1 else ""), stand=q.get("spot", q["id"]), seen=round(seen / would, 3), front=max(front, key=front.get).removeprefix("web-") if front else None))
+            said.append(dict(n=n, id=(f"{ME}-{q['spot']} {q['id']}" if "spot" in q else q["id"]) + (f" x{q['scale']:g}" if q.get("scale", 1) > 1 else ""), stand=q.get("spot", q["id"]), seen=round(seen / would, 3), file=np.mean(own_colour, 0).round(4).tolist() if own_colour else None, front=max(front, key=front.get).removeprefix("web-") if front else None))
     png(OUT / f"{name}.works.png", ids)
     (OUT / f"{name}.works.json").write_text(json.dumps(dict(kind=kind, works=said), indent=1), encoding="utf-8")
 
@@ -828,7 +910,7 @@ for q in SHOTS[PART[0]::PART[1]] if "shots" in DO else []:
     k = bpy.data.images.new("done", f.shape[1], f.shape[0], alpha=False, float_buffer=True)
     k.pixels.foreach_set(np.dstack([f, np.ones(f.shape[:2])]).astype(np.float32).ravel())
     im.file_format, im.color_mode, im.color_depth = "PNG", "RGB", "8"
-    S.view_settings.exposure = q.get("exposure", ARG.get("exposure", 0))
+    S.view_settings.exposure = EXPOSURE[q["name"]]
     k.save_render(str(OUT / f"{q['name']}.png"), scene=S)
     bpy.data.images.remove(k)
     if JUDGE(q) and INFO.get("works") and ARG.get("works", True):

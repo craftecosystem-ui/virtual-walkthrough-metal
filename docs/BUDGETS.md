@@ -1,0 +1,81 @@
+# Budgets
+
+The slowest machine decides: the small graphics chip of an ordinary notebook. One picture may take 33 ms there, which
+gives 30 a second.
+
+## Triangles
+
+| Part | Budget |
+|---|---:|
+| A bell from inside | 120,000 |
+| The same bell from its neighbours or from the bridge | 24,000 |
+| Half a ring | 70,000 |
+| The Round | 90,000 |
+| Shaft wall, gong, post | 70,000, 30,000, 24,000 |
+| Great bell from outside, its hollow, the seven outer rings | 90,000, 60,000, 56,000 |
+| Crown | 120,000 |
+| One view in all, with its works | 400,000, nowhere more than 650,000 |
+
+With the works of 26 December one worst view is still over the last limit: 727,000 in a bell, with one work
+close before the eyes. The chain and gate, where 66 works are counted from afar, came down to 573,000.
+
+These are the design's figures. `room-check.mjs` turns red when a bell has more than 132,000 triangles or its far shapes
+more than 27,000. For rooms made of several halves it has wider limits, written in the file.
+
+## What the room check allows
+
+| Measure | Limit |
+|---|---:|
+| Surface without light of its own | 1 % |
+| Black places in the looks | 1 % |
+| Floor taken by furniture | 15 % |
+| Walk to a furniture outline | 0.45&nbsp;m |
+| Meant openings in the shell of a bell | 5 % |
+
+The number of lamps is not limited: the museum melts all of them into one grid while loading. Every lamp of the scene therefore stands in `beams`, in `lamps` or in the panorama; the kit writes the list.
+
+## Light and reflections
+
+| File | Size |
+|---|---|
+| Light of a bell or the gate | 2,048 x 2,048 |
+| Light of the Round, the lamps, the crown | 4,096 x 4,096 |
+| Panorama | 2,048 x 1,024, or 4,096 x 2,048 near polished metal |
+
+## Works
+
+<!-- works:weight -->
+
+| Shape of a work | Triangles on average | All works together |
+|---|---:|---:|
+| From afar | 3,256 | 25 MB |
+| From near | 44,922 | 288 MB |
+| Right before the eyes | 273,023 | 1,037 MB |
+
+<!-- /works:weight -->
+
+A visitor is meant to see nearly all works in their far shape, a few near ones in the near shape, and only the one work right
+before the eyes in full.
+
+## What it costs
+
+Measured on the small Radeon chip of a notebook with the museum of stone: about 5 to 6 ms for each million triangles, and
+about 20 ms for the points of the picture. For the views of this museum that means about 21 to 24 ms. **This is an estimate
+until the rooms run in the museum**; no time is published here yet. The count for every place of the
+walk is in [`COST.md`](../outbox/9/design/COST.md).
+
+## The first rooms
+
+Their light is finished; they are now being tuned in the walking museum, so these figures may still change.
+
+| | Gold Bell | Copper Bell | Brass Bell |
+|---|---:|---:|---:|
+| Bake | `gold-9a7034b` | `copper-a1adaa4` | `brass-682f770` |
+| Triangles, inside | 119,798 | 117,693 | 119,567 |
+| Triangles, middle distance | 102,152 | 67,064 | 107,755 |
+| Triangles, from its neighbours | 22,038 | 21,565 | 23,972 |
+| Lamps that polished metal mirrors | 88 | 156 | 88 |
+| Surface without light of its own | 0.00 % | 0.00 % | 0.00 % |
+| Archive | 38.1 MB | 82.6 MB | 26.6 MB |
+
+The archive holds the light in full precision; that of the Copper Bell also seven panoramas for the reflections. What a visitor loads is packed smaller.

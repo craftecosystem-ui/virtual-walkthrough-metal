@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { serve, chrome, sharp } from './page.mjs';
-const HERE = 'D:/agent/work/metal/design/hall/page', D = HERE + '/data';
+import { fileURLToPath } from 'node:url';
+const HERE = fileURLToPath(new URL('.', import.meta.url)).replace(/[\\/]$/, ''), D = HERE + '/data';
 const want = process.argv.slice(2);
 const { server, url } = await serve('bake');
 const { browser, page } = await chrome(['--use-adapter-luid=0,64066']);
