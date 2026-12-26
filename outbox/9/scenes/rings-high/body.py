@@ -403,8 +403,8 @@ def mirror(R):
 
 def lights(R):
     c = WEAR + UP * 1.6
-    beam(R, c + WHO.f * 3.6 + WHO.s * 1.3 + UP * 2.7, c + UP * .20, 78, (1, .90, .74), (.55, .55), 48)  # the ornaments: one strong lamp from the front
-    beam(R, c + WHO.f * 2.8 - WHO.s * 2.4 + UP * 1.6, c + UP * .3, 34, (1, .84, .62), (.45, .45), 54)
+    beam(R, c + WHO.f * 3.6 + WHO.s * 1.3 + UP * 2.7, c + UP * .20, 56, (1, .87, .68), (.55, .55), 48)  # the ornaments: one strong lamp from the front
+    beam(R, c + WHO.f * 2.8 - WHO.s * 2.4 + UP * 1.6, c + UP * .3, 26, (1, .82, .58), (.45, .45), 54)
     beam(R, c + WHO.f * 2.2 + WHO.s * .5 - UP * 1.45, c - UP * .5, 16, (1, .88, .72), (.10, .10), 80)  # low: ankles and toes
 
 
@@ -421,7 +421,7 @@ def broad(R, warm):
         t = pt(1, a + 90, 0)
         more = 1 + .5 * (math.exp(-((a - FIELD - 26) / 13) ** 2))  # brighter beyond the dark field, behind the straight pin
         beam(R, pt(16.6, a, float(roof(16.6)) - .30), pt(OUTER, a, Y + 1.9), 88 * more, warm, (4.1, 1.3), 104, t)
-        beam(R, pt(20.6, a, float(roof(20.6)) - .30), pt(INNER, a, Y + 1.8), 40, warm, (4.9, 1.3), 110, t)
+        beam(R, pt(20.6, a, float(roof(20.6)) - .30), pt(INNER, a, Y + 1.8), 24, (1, .78, .58), (4.9, 1.3), 110, t)
         beam(R, pt(OUTER - .30, a, Y + .14), pt(19.0, a, Y + 5), 5, (1, .72, .50), (5.9, .05), 140, t)
 
 
