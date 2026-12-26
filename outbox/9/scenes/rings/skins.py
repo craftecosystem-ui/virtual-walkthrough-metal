@@ -224,18 +224,17 @@ def house_floor(name):
 
 @skin("house")
 def house_floorband(name):
-    """A border in the red floor, pressed into it while it was soft and rubbed dark: lozenges between two lines, a dot in each."""
+    """A border in the red floor, lines of lime laid into the red and rubbed with it: lozenges between two bands, a dot in each."""
     w, h = 1.2, .30
     C = cloth(w, h, .0012, 7)
     X, Y = plane(C)
     c, q, H, (big, mid, fine, tiny) = earth(C, (.150, .0330, .0210), (.205, .0480, .0300), (.265, .0700, .0430), (.12, .28), wave=0, seed=2)
-    u, v = ((X / .15 + .5) % 1 - .5) * .15, Y - h / 2
+    u, v = ((X / .30 + .5) % 1 - .5) * .30, Y - h / 2
     line = lambda d, wide: smooth(wide, wide * .45, np.abs(d))
-    loz = np.abs(u) / .070 + np.abs(v) / .085
-    half = np.abs(np.abs(u) - .075) / .070 + np.abs(v) / .085
-    m = np.maximum.reduce([line(v - .115, .0045), line(v + .115, .0045), line((loz - 1) * .055, .0042), line((loz - .62) * .055, .0028), smooth(.012, .007, np.hypot(u, v)), smooth(.007, .004, np.hypot(np.abs(u) - .075, np.abs(v) - .062)), smooth(.006, .003, np.abs(half * .055)) * 0])
+    loz = np.abs(u) / .140 + np.abs(v) / .098
+    m = np.maximum.reduce([line(v - .122, .0095), line(v + .122, .0095), line((loz - 1) * .080, .0085), line((loz - .60) * .080, .0060), smooth(.021, .015, np.hypot(u, v)), smooth(.014, .009, np.hypot(np.abs(u) - .150, np.abs(v) - .066))])
     m = (m * (.72 + .28 * ramp(mid[..., 0], .25, .6))).astype(np.float32)  # walked away here and there
-    c = mix(m * .80, c, V(.052, .017, .013))
+    c = mix(m * .62, c, V(.50, .33, .19))
     keep(name, (c.astype(np.float32), np.clip(q + .10 * m, 0, 1).astype(np.float32), None, C.grad((H - m * .0009).astype(np.float32)) * .8, np.ones_like(q)), (w, h))
 
 

@@ -20,7 +20,7 @@ def spaced(n):
 
 
 # how much of its lamp each work needs to be seen at 1.2 to 1.6 times the light of its own file, as measured in the drawing of 2026-12-26; bare metal mirrors a dark room and gets more
-BRIGHT = {"house-east-1": 3.2, "house-east-10": 0.85, "house-east-12": 5.0, "house-east-15": 0.77, "house-east-16": 1.56, "house-east-18": 2.0, "house-east-19": 0.47, "house-east-2": 2.5, "house-east-21": 2.0, "house-east-3": 1.65, "house-east-4": 1.73, "house-east-5": 2.0, "house-east-7": 1.73, "house-east-9": 1.13, "house-herald-south": 7.0, "house-west-1": 1.22, "house-west-10": 7.0, "house-west-11": 1.18, "house-west-12": 0.92, "house-west-13": 1.46, "house-west-14": 0.91, "house-west-15": 0.86, "house-west-16": 3.4, "house-west-17": 1.92, "house-west-18": 7.0, "house-west-19": 0.75, "house-west-2": 0.7, "house-west-20": 0.72, "house-west-21": 0.57, "house-west-3": 6.0, "house-west-5": 0.72, "house-west-6": 7.0, "house-west-8": 0.82, "house-east-17": 0.45}
+BRIGHT = {"house-east-1": 1.7, "house-east-10": 0.85, "house-east-12": 3.6, "house-east-15": 0.77, "house-east-16": 0.75, "house-east-18": 2.0, "house-east-19": 0.47, "house-east-2": 2.0, "house-east-21": 2.0, "house-east-3": 1.65, "house-east-4": 1.25, "house-east-5": 2.0, "house-east-7": 1.73, "house-east-9": 1.13, "house-herald-south": 7.0, "house-west-1": 1.22, "house-west-10": 12.0, "house-west-11": 1.18, "house-west-12": 0.92, "house-west-13": 1.46, "house-west-14": 0.91, "house-west-15": 0.56, "house-west-16": 2.4, "house-west-17": 1.31, "house-west-18": 7.0, "house-west-19": 0.75, "house-west-2": 0.7, "house-west-20": 0.72, "house-west-21": 0.57, "house-west-3": 6.0, "house-west-5": 0.72, "house-west-6": 3.6, "house-west-8": 0.82, "house-east-17": 0.45}
 
 
 class House(Ring):
