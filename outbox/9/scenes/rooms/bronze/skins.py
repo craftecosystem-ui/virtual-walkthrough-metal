@@ -6,9 +6,9 @@ import numpy as np
 from paint import V, Area, flat, mix, ring, save, smooth, wide
 
 ME = "bronze"
-FOLD, LONG = 1.6, 4.8                                     # one fold across, one picture down
+WIDE_, LONG = 3.2, 3.2                                    # metres across and down; the rubbed ridge lies in the middle
 SMALL = int(os.environ.get("SMALL", 1))
-DARK, BROWN, WARM = V(.040, .024, .015), V(.115, .064, .034), V(.215, .118, .056)
+DARK, BROWN, WARM = V(.066, .038, .023), V(.185, .100, .052), V(.330, .180, .084)
 BARE, GREEN, PALE = V(.80, .55, .29), V(.050, .125, .095), V(.150, .260, .205)
 
 
@@ -25,23 +25,22 @@ def cast(h, w, px, seed):
 
 
 def cloth(t, name, seed, rub, tone):
-    w = 1792 // SMALL
-    px = FOLD / w
+    w = 2048 // SMALL
+    px = WIDE_ / w
     h = round(LONG / px)
     x = ((np.arange(w) + .5) / w)[None].astype(np.float32)
     high, pit = cast(h, w, px, seed)
     big, mid = even(wide(h, w, px, 2.4, .25, 1.2, seed + 5, wrap=True)), even(wide(h, w, px, .5, .03, 1.1, seed + 6, wrap=True))
-    ridge_ = 1 - np.abs(2 * x - 1)                         # 0 in the hollow, 1 on the ridge
+    off = np.abs(x - .5) * WIDE_                            # metres from the ridge
+    ridge_ = 1 - np.clip(off / 1.2, 0, 1) if rub else .5
     c = mix(DARK * tone, BROWN * tone, smooth(.25, .85, .55 * big + .45 * mid + .22 * (ridge_ - .5)))
     c = mix(c, WARM * tone, smooth(.62, .95, mid) * smooth(.35, .9, ridge_) * .55)
-    worn = smooth(.80, .97, ridge_ + .20 * (mid - .5) + .10 * (big - .5)) * rub
+    worn = np.exp(-(off / (.10 + .12 * big)) ** 2) * smooth(.15, .75, mid + .35 * big) * rub if rub else smooth(.74, .98, mid) * .12
     c = mix(c, BARE, worn * (.55 + .45 * mid))
-    wet = smooth(.24, .05, ridge_ + .30 * (big - .42)) * smooth(.45, .72, .5 * big + .5 * mid)
-    c = mix(c, mix(GREEN, PALE, smooth(.5, .9, mid) * .6), wet * .85)
     lines = wide(h, w, px, .5, .004, .1, seed + 8, wrap=True) if SMALL > 9 else np.repeat(wide(8, w, px, .05, .0028, .1, seed + 8, wrap=True)[:1], h, 0)
     high = high + lines * .00016 * worn
     A = Area(w, h, px)
-    save(ME, name, c, np.clip(.47 - .20 * worn + .14 * (mid - .5) + .28 * wet + .12 * pit, .2, .9), np.clip(.92 + .08 * worn - .80 * wet - .3 * pit, 0, 1), A.relief(high, True), (FOLD, LONG), t, hollow=.45 + .55 * smooth(0, .30, ridge_ + 0 * mid))
+    save(ME, name, c, np.clip(.47 - .20 * worn + .14 * (mid - .5) + .12 * pit, .2, .9), np.clip(.92 + .08 * worn - .3 * pit, 0, 1), A.relief(high, True), (WIDE_, LONG), t)
 
 
 def sheet(t, name, seed, tone, tile=2.4, n=2048, worn=.0, green=.35, rough=.46):
@@ -63,7 +62,7 @@ def floor(t, tile=4.0, n=3072):
     big, mid = even(wide(n, n, px, 2.6, .3, 1.2, 81, wrap=True)), even(wide(n, n, px, .4, .02, 1.0, 82, wrap=True))
     fine = wide(n, n, px, .03, .004, .5, 83, wrap=True)
     c = mix(V(.017, .014, .013), V(.034, .027, .023), .6 * big + .4 * mid)
-    save(ME, "floor", c, .25 + .10 * mid, 0, Area(n, n, px).relief(fine * .00006, True), (tile, tile), t, f0=.05)
+    save(ME, "floor", c, .30 + .10 * mid, 0, Area(n, n, px).relief(fine * .00006, True), (tile, tile), t, f0=.05)
 
 
 def fence(t, w=512, h=1024):
@@ -78,15 +77,16 @@ def fence(t, w=512, h=1024):
 
 def paint():
     t = {}
-    for k, (rub, tone) in enumerate(((.10, 1.0), (.22, .82), (.12, 1.22))):
-        cloth(t, f"cloth{k}", 100 + 20 * k, rub, tone)
+    for k, tone in enumerate((1.0, .80)):
+        cloth(t, f"cloth{k}", 100 + 20 * k, 0, tone)
     cloth(t, "clothr", 200, .85, 1.12)
     sheet(t, "drawn", 300, 1.15, 1.6, 2048, .10, .25)
     sheet(t, "wall", 320, .62, 3.2, 2048, 0, .22, .56)
     sheet(t, "base", 340, 1.05, 1.2, 1024, .16, 0, .38)
     sheet(t, "patch", 360, 1.75, .8, 1024, .18, .1, .40)
     sheet(t, "seam", 380, 1.45, .6, 512, .30, .30, .48)
-    sheet(t, "hem", 400, .75, .8, 512, .06, .4, .52)
+    ring(ME, t, "hem", (.085, .050, .030), (.040, .024, .016), .8, 512, (.52, .70))
+    sheet(t, "verd", 420, .8, .8, 512, 0, 1.6, .62)
     ring(ME, t, "edge", (.86, .60, .33), (.20, .105, .050), .8, 1024 // SMALL, (.26, .42), (.38, .80))
     ring(ME, t, "line", (.90, .66, .38), (.52, .33, .17), .8, 512, (.24, .36))
     ring(ME, t, "ring", (.34, .20, .10), (.075, .042, .024), .8, 512, (.34, .48))

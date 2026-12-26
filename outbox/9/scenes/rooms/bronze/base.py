@@ -9,7 +9,7 @@ H = Hall("bronze", cap=6.5, cusps=(90, 270), cuts=(90, 270), n=180)
 F, O, q, C = H.F, H.O, H.q, H.C
 UP = np.array([0, 1.0, 0])
 END = math.radians(114)                                   # how far the cloth reaches to either side of the bell's own bearing
-BACK, DEEP = .64, 1.30                                    # from the wall to the middle of the folds; from there to a work
+BACK, DEEP = .35, 1.12                                    # from the wall to the middle of the folds; from there to a work
 BUDDHA, BASE = 2.2, .78                                   # metres outwards from the middle of the bell; height of the foot plate
 QUIET = 1.95                                              # the ring at which every line of the floor ends
 # works by stand: bearing from the bell's own, height of the seat
@@ -61,9 +61,13 @@ def bearing(k, t):
     return END * (top_ + (low - top_) * (1 - (1 - np.asarray(t, float)) ** 1.9))
 
 
+def crest(i, t):
+    return LEAN[i] + .09 * np.sin(3.1 * t + TURN[i, 0]) * t
+
+
 def ridge(i, p, t):
     """One fold: a hard ridge that wanders, a flank that is steep and one that is long, a second crease that dies away."""
-    m = LEAN[i] + .09 * np.sin(3.1 * t + TURN[i, 0]) * t
+    m = crest(i, t)
     u = np.where(p < m, p / m, (1 - p) / (1 - m))
     h = 1 - (1 - np.clip(u, 0, 1)) ** 1.32
     c = m + (.22 if LEAN[i] < .5 else -.22)
