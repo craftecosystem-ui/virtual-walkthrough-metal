@@ -69,7 +69,7 @@ def ground(A, seed, up=1.0):
     return up * mix(BLACK, SOOT, .65 * mid[..., 1] + .20 * fine[..., 0]), .43 + .13 * (mid[..., 0] - .3) + .07 * (fine[..., 1] - .5), A.slope("rub", .31, .8, .7) + A.slope("plan", 1.9, .035, seed)
 
 
-def inlaid(name, s, w, h, t, seed, wrap=False, wild=1.0, age=1.0, raised=.00055, up=1.0, **more):
+def inlaid(name, s, w, h, t, seed, wrap=False, wild=1.0, age=1.0, raised=.00055, up=1.0, sheen=0, **more):
     on, tag, wire, cut = pixels(s, w, h, wrap=wrap)
     A = Area(w, h, s.wide / w)
     # a few pieces have lost some of their silver, and the black bed shows
@@ -77,6 +77,7 @@ def inlaid(name, s, w, h, t, seed, wrap=False, wild=1.0, age=1.0, raised=.00055,
     on = on * (1 - gaussian_filter(lost.astype(np.float32), .7))
     c, r, q = silver(on, tag, wire, cut, A, seed, age, wild)
     g, gr, gs = ground(A, seed, up)
+    gr = gr + sheen
     k = on[..., None]
     save(ME, name, mix(g, c, on), gr * (1 - on) + r * on, on * (1 - .9 * np.clip(cut, 0, 1)), gs * (1 - k) + q + slope(rim(on, tag, cut, A, raised), A.px), (s.wide, s.high), t, **more)
 
@@ -173,7 +174,7 @@ def dome(t):
     half = lambda v: WIDE / 2 - .10 + 0 * np.asarray(v, float)
     for k in range(4):
         s = garden.dome(k, WIDE, TALL, half)
-        inlaid(f"dome{k}", s, 2048, int(round(TALL / WIDE * 2048)), t, .2 + k, wild=1.0, age=.7, raised=.0009, up=2.9)
+        inlaid(f"dome{k}", s, 2048, int(round(TALL / WIDE * 2048)), t, .2 + k, wild=1.0, age=.7, raised=.0009, up=2.5, sheen=.20)
     n, S = 1024, 14.1
     c, h = np.full((n, n), 0, np.float32), np.random.default_rng(8)
     px = S / n
@@ -183,8 +184,8 @@ def dome(t):
         i, j = int((r * math.cos(a) + S / 2) / px), int((r * math.sin(a) + S / 2) / px)
         c[i:i + 2, j:j + 2] = h.uniform(.4, 1)
     A = Area(n, n, px)
-    g, gr, gs = ground(A, .1, 2.9)
-    save(ME, "cap", mix(g, SILVER * .8, c), gr * (1 - c) + .3 * c, c, gs, (S, S), t)
+    g, gr, gs = ground(A, .1, 2.5)
+    save(ME, "cap", mix(g, SILVER * .8, c), (gr + .20) * (1 - c) + .3 * c, c, gs, (S, S), t)
 
 
 def floors(t):

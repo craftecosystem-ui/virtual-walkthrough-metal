@@ -140,13 +140,13 @@ def lights():
     lamp("make", at(88, .95, 2.9), at(92, 3.35, .60), 30, CLEAR, wide=60, size=.2)
     lamp("make", at(20, 7.6, 3.4), at(62, 2.8, .45), 20, CLEAR, wide=26, size=.3)
     # low over the middle, so that the silver on the back throws the light to whoever stands at the door or in the middle
-    for b, k in ((140, 21), (170, 19), (200, 17), (230, 21), (262, 22)):
+    for b, k in ((140, 17), (170, 15), (200, 13), (230, 17), (262, 18)):
         lamp("wash", at(b, .9, 3.0), at(b, 6.9, 1.45), k, CLEAR, wide=40, size=.6)
     # the flourish: its face from the middle, its edges from the door side
-    lamp("flourish", at(270, 1.6, 3.4), at(300, 5.9, 1.7), 17, CLEAR, wide=50, size=.25)
-    lamp("flourish", at(345, 8.4, 4.2), at(306, 5.7, 2.6), 34, CLEAR, wide=40, size=.3)
+    lamp("flourish", at(270, 1.6, 3.4), at(300, 5.9, 1.7), 11, CLEAR, wide=50, size=.25)
+    lamp("flourish", at(345, 8.4, 4.2), at(306, 5.7, 2.6), 20, CLEAR, wide=40, size=.3)
     # these four stand where the edge of the flourish mirrors them to whoever stands at the door: one line of light
-    for b, r, y, k, to, w in ((270, 9.0, 4.0, 110, (299, 5.9, 2.8), 30), (195, 5.0, .5, 120, (320, 4.85, 3.6), 26), (225, 7.8, .5, 110, (304, 5.75, 1.7), 20), (300, 9.0, 5.2, 90, (316, 5.4, 3.35), 34)):
+    for b, r, y, k, to, w in ((270, 9.0, 4.0, 60, (299, 5.9, 2.8), 30), (195, 5.0, .5, 45, (320, 4.85, 3.6), 26), (225, 7.8, .5, 60, (304, 5.75, 1.7), 20), (300, 9.0, 5.2, 50, (316, 5.4, 3.35), 34)):
         lamp("rimlight", at(b, r, y), at(*to), k, CLEAR, wide=w, size=.12)
     # one lamp over the far side of the middle: the line on the floor carries its light to the door
     lamp("line", at(180, 1.9, 3.9), at(0, 4.6, 0), 1.6, CLEAR, wide=40, size=.3)
@@ -155,8 +155,8 @@ def lights():
         lamp("field", at(b, 7.75, .9), at(b, 9.3, 7.4), k, (.90, .95, 1), size=.7, wide=54)
     # the black shows by its sheen: eight broad sheets turned to the dome, and one over the middle for the floor
     for k in range(8):
-        H.light("dome", "AREA", at(20 + k * 45, 2.6, 3.6), 175, (.86, .92, 1), size=2.6, to=at(20 + k * 45, 8.6, 6.2), spread=170)
-    H.light("floor", "AREA", at(0, 0, 6.6), 330, (.90, .94, 1), size=5.0, to=at(0, 0, 0), spread=175)
+        H.light("dome", "AREA", at(22.5 + k * 45, 3.4, 3.3), 150, (.86, .92, 1), size=3.0, to=at(22.5 + k * 45, 7.4, 9.4), spread=135)
+    H.light("floor", "AREA", at(0, 0, 6.6), 230, (.90, .94, 1), size=5.0, to=at(0, 0, 0), spread=175)
 
 
 def blocked():
