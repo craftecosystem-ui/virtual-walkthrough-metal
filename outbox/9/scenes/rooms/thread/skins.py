@@ -118,7 +118,7 @@ def cloud(n, across, along, rng):
     return (G[c] * (1 - h)[:, None] + G[d] * h[:, None]).astype(np.float32)
 
 
-def wax(t, name, strands, n=2048, tile=.96, light=(.66, .315, .050), dark=(.34, .125, .018), inside=.045):
+def wax(t, name, strands, n=2048, tile=.96, light=(.56, .245, .024), dark=(.30, .105, .010), inside=.040):
     """Beeswax, honey yellow to amber, each strand its own tone, pressed by thumbs, clay dust in the grooves."""
     rng = np.random.default_rng(21 + strands)
     A = Area(n, n, tile / n)

@@ -43,7 +43,8 @@
    ],
    "az": 339.3,
    "pitch": -6.2,
-   "fov": 46
+   "fov": 46,
+   "judge": "middle"
   },
   {
    "name": "throne",
@@ -53,7 +54,8 @@
    ],
    "az": 326.4,
    "pitch": -3.4,
-   "fov": 50
+   "fov": 50,
+   "judge": "middle"
   },
   {
    "name": "gold",
@@ -63,7 +65,8 @@
    ],
    "az": 304.1,
    "pitch": -10.1,
-   "fov": 50
+   "fov": 50,
+   "judge": "middle"
   },
   {
    "name": "wax",
@@ -109,7 +112,8 @@
     1.6,
     -32.648
    ],
-   "fov": 44
+   "fov": 44,
+   "judge": "middle"
   }
  ],
  "sunPower": 0
