@@ -22,29 +22,30 @@
   "light": "COLOR_0 is no colour but the baked light of the stone museum: red is the openness to the sky, green the main light from (-0.72, 0.78, 0.62), blue the rim light from (0.8, 0.55, -0.62), each in the file's own frame.",
   "glass": "Parts named glass are clear sheets, in the near and full files only.",
   "far": "Far files have a picture layout of their own, with colour, shine and relief carried over from the full work. Openwork needs more triangles than the 2,400 of the others. Where a wall is thinner than the far file is exact, its inner side stands a little deeper inside, so that it does not cut through the outer one.",
-  "originals": "No original was changed. What was done to a copy stands under made and note."
+  "originals": "No original was changed. What was done to a copy stands under made and note.",
+  "held": "A work with the field held keeps its data here, but is not uploaded, not shown and not counted."
  },
  "totals": {
   "far": {
-   "works": 202,
-   "triangles": 672317,
-   "bytes": 37130660,
-   "pictureMemoryMB": 374.1,
-   "pictureMemoryOf": 126
+   "works": 203,
+   "triangles": 687583,
+   "bytes": 37249560,
+   "pictureMemoryMB": 371.1,
+   "pictureMemoryOf": 128
   },
   "near": {
-   "works": 202,
-   "triangles": 11509393,
-   "bytes": 428275884,
-   "pictureMemoryMB": 5962.2,
-   "pictureMemoryOf": 126
+   "works": 203,
+   "triangles": 11709948,
+   "bytes": 427993864,
+   "pictureMemoryMB": 5914.2,
+   "pictureMemoryOf": 128
   },
   "full": {
-   "works": 202,
-   "triangles": 48301120,
-   "bytes": 1451186908,
-   "pictureMemoryMB": 22292.5,
-   "pictureMemoryOf": 126
+   "works": 203,
+   "triangles": 48186110,
+   "bytes": 1443993116,
+   "pictureMemoryMB": 22248.5,
+   "pictureMemoryOf": 128
   }
  },
  "works": [
@@ -4601,6 +4602,7 @@
    "licence": "CC0 1.0",
    "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
    "licenceRead": "in the museum's own open record",
+   "held": "Not to be uploaded or shown for now: the museum's record says CC0 1.0, the page of the model names a right of Rose Iron Works Collections. The museum has to answer first.",
    "author": "Cleveland Museum of Art",
    "holder": "Cleveland Museum of Art",
    "number": "2020.216",
@@ -5508,6 +5510,215 @@
     "notes": [
      "near: with its own layout 64102 triangles"
     ]
+   }
+  },
+  {
+   "id": "mon-ironhammerhead",
+   "model": "mon-ironhammerhead",
+   "title": "Head of a hammer from Monticello",
+   "titleAsGiven": null,
+   "room": "iron",
+   "spot": 10,
+   "where": "around",
+   "height": 0.021497,
+   "width": 0.11354,
+   "depth": 0.024394,
+   "sizeAsStated": null,
+   "sizeFrom": "the file's own numbers, read as millimetres; the page gives no measures",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies by itself",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "on the record of the data set",
+   "author": "University of Virginia Library and Thomas Jefferson Foundation at Monticello",
+   "holder": "Thomas Jefferson Foundation at Monticello",
+   "number": "16-2212T-DRS-00006",
+   "link": "https://doi.org/10.18130/V3/XOCSXO",
+   "record": null,
+   "date": null,
+   "place": "Monticello, Virginia, United States",
+   "material": "Iron",
+   "unknown": [
+    "date"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/mon-ironhammerhead.far.glb",
+     "triangles": 4000,
+     "bytes": 48948,
+     "pictureMemoryMB": null
+    },
+    "near": {
+     "file": "web/pieces/mon-ironhammerhead.glb",
+     "triangles": 50000,
+     "bytes": 328452,
+     "pictureMemoryMB": null
+    },
+    "full": {
+     "file": "web/pieces/mon-ironhammerhead.full.glb",
+     "triangles": 53330,
+     "bytes": 341108,
+     "pictureMemoryMB": null
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": 0.001,
+    "estimated": "the scan holds only the shape: its one brown is a setting of the program, roughness 0.8 and not metal are our estimate",
+    "normals": null,
+    "notes": []
+   }
+  },
+  {
+   "id": "1fce28ba",
+   "model": "1fce28ba",
+   "title": "Door lock from a burnt house",
+   "titleAsGiven": null,
+   "room": "iron",
+   "spot": 11,
+   "where": "around",
+   "height": 0.148197,
+   "width": 0.239991,
+   "depth": 0.062028,
+   "sizeAsStated": "length, 27.8 cm; width, 14.8 cm; thickness, 3.0 cm",
+   "sizeFrom": "estimated: 24 cm over all, the mean length of four door locks whose museums state a size; page and scan differ in their proportions",
+   "sacred": false,
+   "weapon": false,
+   "rest": "needs a holder: it was screwed to a door",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Abigail Gancz",
+   "holder": "North Carolina Archaeological Collection, Research Laboratories of Archaeology, University of North Carolina at Chapel Hill",
+   "number": "2583a155",
+   "link": "https://sketchfab.com/3d-models/1fce28ba5c2e499f920552fa856941d1",
+   "record": null,
+   "date": "19th century",
+   "place": "Second President's House, campus of the University of North Carolina, Chapel Hill, United States",
+   "material": "iron and brass",
+   "unknown": [],
+   "note": "The museum's page gives 27.8 x 14.8 x 3.0 cm, but the scan has other proportions. Shown here at about 24 cm, estimated from similar door locks.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/1fce28ba.far.glb",
+     "triangles": 25640,
+     "bytes": 514992,
+     "pictureMemoryMB": null
+    },
+    "near": {
+     "file": "web/pieces/1fce28ba.glb",
+     "triangles": 120000,
+     "bytes": 2954056,
+     "pictureMemoryMB": null
+    },
+    "full": {
+     "file": "web/pieces/1fce28ba.full.glb",
+     "triangles": 1157115,
+     "bytes": 11609736,
+     "pictureMemoryMB": null
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -0.271
+     ],
+     [
+      "y",
+      0.973
+     ],
+     [
+      "z",
+      -0.302
+     ]
+    ],
+    "scale": null,
+    "estimated": "the size",
+    "normals": null,
+    "notes": []
+   }
+  },
+  {
+   "id": "mon-ironanvilhardy",
+   "model": "mon-ironanvilhardy",
+   "title": "Hardy from a smith's shop",
+   "titleAsGiven": null,
+   "room": "iron",
+   "spot": 110,
+   "where": "around",
+   "height": 0.01734,
+   "width": 0.060877,
+   "depth": 0.037191,
+   "sizeAsStated": null,
+   "sizeFrom": "the file's own numbers, read as millimetres; the page gives no measures",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies by itself",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "on the record of the data set",
+   "author": "University of Virginia Library and Thomas Jefferson Foundation at Monticello",
+   "holder": "Thomas Jefferson Foundation at Monticello",
+   "number": "113-674AA-NOS-00323",
+   "link": "https://doi.org/10.18130/V3/XOCSXO",
+   "record": null,
+   "date": "The shop: about 1794 to the early 1800s",
+   "place": "Monticello, Virginia, United States",
+   "material": "Iron",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/mon-ironanvilhardy.far.glb",
+     "triangles": 5000,
+     "bytes": 110508,
+     "pictureMemoryMB": null
+    },
+    "near": {
+     "file": "web/pieces/mon-ironanvilhardy.glb",
+     "triangles": 100000,
+     "bytes": 1096000,
+     "pictureMemoryMB": null
+    },
+    "full": {
+     "file": "web/pieces/mon-ironanvilhardy.full.glb",
+     "triangles": 114822,
+     "bytes": 1220144,
+     "pictureMemoryMB": null
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      90
+     ]
+    ],
+    "scale": 0.001,
+    "estimated": "roughness 0.8 and not metal are our estimate",
+    "normals": null,
+    "notes": []
    }
   },
   {

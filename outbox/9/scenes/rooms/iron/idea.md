@@ -1,14 +1,20 @@
-# The Iron Bell: the idea
+# The Iron Bell anew: the idea
 
-1. **How it is made.** One stands inside a folded iron bell. Sheets are lapped in courses, creased at the four corners, folded shut at the crown and held by rivets, each struck by hand.
-2. **At the door.** Both doors lie in corners, and each looks at the corner opposite. One seam (local 45°) is being closed: its rivets cool from yellow above, through orange and dark red, to black below, and round them the sheet has run blue, purple, brown and straw. The other seam (local 315°) is still open: a double row of empty holes, and the cold evening stands in them.
-3. **Held back.** The walls have two skins. The holes of both were punched in line from one single spot. From everywhere else one sees dark, or a crescent of light; on the marked plate every hole opens at once.
+1. **The great split bar.** Behind the Muse a square bar, 74 cm thick, rises from the floor. It is slit hot with the chisel and opened: its four arms are the same body as the bar, with a round bottom to the cut and a swelling where the chisel drove the iron aside. Each arm bears two branches, and they spread over her up to 6.6 m, with scrolls, tendrils and hammered leaves, towards the lamp in its coil. It is open work: the wall is seen through it.
+2. **Its lower branches are the three groups.** Three branches come down like the hanging roots of a banyan. Each stands behind a square bar, 42 cm thick, that is split into three or four arms. The groups are turned so that one looks into their hollows from the doors.
+3. **What holds the works.** Each arm is hammered out at its end into one broad leaf, hollow like a hand, its edge drawn out thin and black. A tongue is slit out of the leaf and bent forward: on it stands the work. The pattern of watered steel lies only in the hollow, fine and faint. Small empty leaves and tendrils grow between.
+4. **What carries the light.** The heat glows only where the iron was split; inside the cut yellow, at its edges cherry within a hand's breadth, then black forge scale in thin plates that spring off; between them traces of straw, violet and blue. The blows of the hammer stand in the shape itself, up to 5 mm deep, and between them the edges of the bar stay square. The tip of each leaf curls over its work and carries its lamp, and a second light comes from the side. Two lamps high at the back draw a line of light round the trunk and the great arms. The lamp under the dome only glows like a banked fire. The iron between stays dark.
+5. **The way of the fire.** A riveted strap in the floor goes on from the hot seam of the dome to the great bar, under the Muse, and to the three groups.
+6. **The room round it.** The Muse stands free in the middle, on a dark iron block with the waist of an anvil. The folded dome, the hot seam and the spot where all holes open at once stay.
 
-## What follows from it
+It must look forged, never grown: square section, hammer blows, collars, rivets, plain stretches between the twists.
 
-- **Metal and ground.** Forge scale, blue-black, worn to bare grey iron on edges and rivet heads. Temper colours only near heat: blue next to the seam, then purple, brown, straw, then plain iron. The floor is the light part: beaten iron plates, grey and worn bright, riveted flush, running along the four walls and mitred at the corners.
-- **Light.** Cool, from steel slots in the floor along the four walls, grazing up over the laps. Warm, from two hearths under the two seams. In the middle hangs a clapper as a smith would make it: twelve bars untwisted into a basket, with an ember lamp inside.
-- **Rest.** The middle of each wall is quiet: large plates, only hammer and scale. Richness gathers at the seams, at the laps and in the crown.
-- **Stands.** Three kinds, never two alike side by side: a folded sheet with a riveted seam, a pile of flat pieces forged into one (the way the pillar of Delhi was built up) with its thin brown skin, and a square bar twisted while hot.
-- **Two stands without a work** (10 and 11): on 10 the room itself in the hand, a small folded bell; on 11 a rivet cut open between its two sheets, and beside it a bar with its layers. They are parts of the room, not works, and give way when a work comes.
-- **Not here:** no candles on the floor (bidri, bronze), no stars, no pattern of flowers, no lantern of pierced sheet.
+| Group | Bearing in the room | Work of the bar | Stands |
+|---|---|---|---|
+| Work and house | 0 | twisted | 2, 6, 7, 10 |
+| Arms | 90 | plain and strong | 3, 4, 8 |
+| Light, sound and lock | 270 | leaf and scroll | 5, 9, 11 |
+
+From the marked spot, 3 m from the middle, none of the 329 holes is hidden: every branch, leaf and tendril was given a way between the lines of sight. The ways of the branches were searched once and are kept in `ways.json`, so that every machine builds the same tree. Where people walk, no branch hangs lower than 2.10 m.
+
+`split.py` makes a bar and its arms in one body, `tree.py` holds the great bar, `bars.py` the groups, `layout.py` and `shapes.py` the bell.
