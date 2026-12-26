@@ -30,6 +30,7 @@
       {"what":"counter stall-8","floor":15.4,"high":1.2,"poly":[[-51.0416,-36.3821],[-52.8534,-33.696],[-53.7405,-34.2943],[-51.9287,-36.9804]]}
     ]
   },
+  "voice": { "unbuilt": { "bake": "4c7f8e3", "stands": ["voice-herald-south", "voice-west-3", "voice-west-5", "voice-west-11", "voice-west-22"] } },
   "sky": { "unbuilt": { "bake": "8f84b51", "stands": ["sky-east-1", "sky-east-2", "sky-east-3", "sky-east-4", "sky-east-5", "sky-east-6", "sky-east-7", "sky-east-9", "sky-east-10", "sky-east-11", "sky-west-1", "sky-west-2", "sky-west-3", "sky-west-4", "sky-west-5", "sky-west-6", "sky-west-7", "sky-west-8", "sky-west-9", "sky-west-11"] } },
   "bronze": { "outer": { "all": true } },
   "thread": { "outer": { "all": true } },
