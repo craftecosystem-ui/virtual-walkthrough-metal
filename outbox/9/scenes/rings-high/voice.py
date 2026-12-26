@@ -710,9 +710,9 @@ def blocked():
             P = P[np.hypot(P[:, 0] - q["x"], P[:, 1] - q["z"]) > q["r"] + (.75 if q["id"] in free else .35)]
         if len(P) < 20:
             continue
-        way = np.linalg.svd(P - P.mean(0), full_matrices=False)[2][0]  # cut across in six, so that an outline lies close round what it holds
+        way = np.linalg.svd(P - P.mean(0), full_matrices=False)[2][0]  # cut across in three, so that an outline lies close round what it holds
         k = (P - P.mean(0)) @ way
-        cut = np.linspace(k.min(), k.max(), 7)
+        cut = np.linspace(k.min(), k.max(), 4)
         for a, b in zip(cut, cut[1:]):
             Q = P[(k >= a) & (k <= b)]
             if len(Q) < 20 or np.linalg.matrix_rank(Q - Q[0], tol=.02) < 2:
