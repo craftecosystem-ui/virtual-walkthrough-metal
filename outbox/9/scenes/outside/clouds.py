@@ -6,7 +6,8 @@ from scipy.fft import irfftn, rfftn
 from scipy.ndimage import gaussian_filter
 from scipy.spatial import cKDTree
 
-sys.path.insert(0, "D:/agent/work/metal/design/bell/outside")
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from forms import HERE
 
 smooth = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))

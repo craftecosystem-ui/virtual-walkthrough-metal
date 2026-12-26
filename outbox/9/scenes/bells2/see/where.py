@@ -1,5 +1,6 @@
 import math, sys
-sys.path.insert(0, "D:/agent/work/metal/design/bell/bells2/make")
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "make"))
 from form import *
 me = sys.argv[1]
 F = Form(me)

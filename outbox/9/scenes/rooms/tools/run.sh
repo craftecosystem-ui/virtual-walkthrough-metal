@@ -73,6 +73,7 @@ shapes() {
   (cd "$TOOLS" && python3 lists_test.py | tail -1)
   python3 "$TOOLS/works.py"
   python3 "$TOOLS/baked.py" | tail -1
+  python3 "$TOOLS/paint.py"
   python3 "$TOOLS/look.py" test
   python3 "$ROOMS_AT/joins/unlit.py" test
   (cd "$TOOLS" && node --test --test-reporter=dot keys/tests/*.test.ts)
