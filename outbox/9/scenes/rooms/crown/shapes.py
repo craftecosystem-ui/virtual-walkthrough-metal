@@ -91,10 +91,10 @@ def ring():
     """Small oil lamps of brass, a full ring on the floor; the ring of flames he dances in is answered at his feet."""
     at = [polar((i + .5) * 360 / LAMPS, RING) for i in range(LAMPS)]
     for p in at:
-        turned(q, "lamps", "line", [(.020, 0), (.032, .006), (.045, .026), (.047, .033), (.042, .031), (.028, .016), (0, .013)], p, 12)
+        turned(q, "lamps", "line", [(.022, 0), (.038, .005), (.056, .020), (.060, .027), (.055, .026), (.036, .013), (0, .010)], p, 12)
     for i in range(8):                                              # what the ring gives: warm, low and from all sides
-        light("ring", polar(22.5 + 45 * i, RING, .09), [0, FLOOR + TOP + .5, 0], 32, (1, .62, .30), wide=16, size=.2)
-    return [(p + UP * .024).tolist() for p in at]
+        light("ring", polar(22.5 + 45 * i, RING, .09), [0, FLOOR + TOP + .5, 0], 20, (1, .62, .30), wide=16, size=.2)
+    return [(p * [1 - .046 / RING, 1, 1 - .046 / RING] + UP * .025).tolist() for p in at]          # the wick lies on the lip that looks to him
 
 
 def wall():
@@ -188,11 +188,12 @@ def stands():
         works.append(dict(spot=n, stand=n, id=w["id"], x=float(at[0]), y=FLOOR + top, z=float(at[2]), turn=round(math.degrees(math.atan2(face[0], face[2])), 3), size=[w["width"], w["height"], w["depth"]]))
         aim = at + UP * (FLOOR + top + w["height"] * .5)
         if n == 1:
-            for az, k in ((185.2, 170), (174.8, 110)):              # low on the wall beside the south door: the light runs out between two leaves into the sky and throws his shadow on nothing
+            for az, k in ((185.2, 62), (174.8, 42)):              # low on the wall beside the south door: the light runs out between two leaves into the sky and throws his shadow on nothing
                 light("dancer", polar(az, 12.2, 1.12), aim, k, (1, .84, .62), wide=9)
+            light("face", polar(180, 12.9, 2.95), at + UP * (FLOOR + TOP + .84), 62, (1, .86, .66), wide=5)          # from the lintel of the door, level with his face: no arm throws its shadow over it
         else:
             b = math.degrees(math.atan2(at[0], -at[2]))
-            for turn, k in ((13, 24), (-17, 10)):
+            for turn, k in ((13, 115), (-17, 48)):
                 a = b + turn if abs(((b + turn) % 180) - 90) < 86 else b + turn + 9
                 light("work", polar(a, 12.2, 1.12), aim, k, (1, .86, .66), wide=14)
     return tops, works

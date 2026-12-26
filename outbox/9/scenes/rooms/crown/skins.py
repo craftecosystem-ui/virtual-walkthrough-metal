@@ -20,7 +20,7 @@ def draw():
     save(ME, "floor", mix(V(.050, .040, .034), V(.074, .058, .046), m[..., 1]), .11 + .10 * f[..., 0], .5, A.slope("beat", 1.2, .035) + A.slope("rub", .6, .25), (2.4, 2.4), t)
     save(ME, "calyx", mix(V(.27, .165, .090), V(.21, .130, .074), m[..., 1]), .34 + .2 * f[..., 0], 1, A.slope("beat", .6, .30) + A.slope("rub", .6, .8), (2.4, 2.4), t)
     save(ME, "dark", mix(V(.030, .026, .024), V(.052, .042, .036), m[..., 1]), .34 + .14 * f[..., 0], .6, A.slope("rub", .6, 1.0), (2.4, 2.4), t)
-    save(ME, "sand", mix(V(.50, .36, .23), V(.38, .26, .16), f[..., 0]), .95, 0, A.slope("rub", .3, 4.0), (2.4, 2.4), t)
+    save(ME, "sand", mix(V(.72, .54, .35), V(.58, .42, .26), f[..., 0]), .95, 0, A.slope("rub", .3, 4.0), (2.4, 2.4), t)
     save(ME, "door", mix(V(.62, .42, .20), V(.46, .290, .135), m[..., 1]), .28 + .18 * f[..., 0], 1, A.slope("beat", .6, .34), (2.4, 2.4), t)
     flat(ME, "line", F0["brass"], t, rough=.24, metal=1)
     # what moves is a mesh of its own: the same pictures under its own name
