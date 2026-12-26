@@ -22,3 +22,7 @@ Baked: `house-6e36c45.zip` (133.0 MB) and `house-6e36c45-skins.zip` (164.7 MB) i
 - `shaded`: the 22 lamps under bowls, with their radius.
 - `blocked`: the outlines of the swings, so that nobody walks through a board.
 - `motion.json` and `swing.ts`: the empty swing. Its shadow is a soft patch that moves with it, not a baked one.
+
+## Pictures
+
+All five show the bake 6e36c45: `door` (from the north door, east side), `middle` (the first swing with the cast elephants), `west-north` and `west-south` (two swings of the west side) and `embers` (the kettle over its fire).
