@@ -237,8 +237,14 @@ def ringed(q, a, size, v0=0.0):
     return P, N, T
 
 
+AWAY = None  # a room may tell where people walk: the seam of what is turned then lies on the side they do not see
+
+
 def turned(q, n, at=(0, 0, 0), size=None, a0=0.0, a1=TAU, turn=0.0):
     out = []
+    if AWAY and turn == 0 and abs(a1 - a0 - TAU) < 1e-6:
+        a0 = AWAY(at)
+        a1 = a0 + TAU
     v = 0.0
     for r in runs(q, 50):
         P, N, T = rooms.ring(r, n, a0, a1, size or float(r[:, 0].max()), v)
@@ -387,7 +393,16 @@ class Ring:
                 out.append(dict(id=named.get(q["id"], {}).get("work") or f"plain-{q['id']}-{i + 1}", **getattr(self, "poses", {}).get(q["id"], {}), x=q["x"] + k * math.cos(m), y=self.tops[q["id"]]["top"], z=q["z"] + k * math.sin(m), size=v, turn=-math.degrees(m)))
         return out
 
+    def turned_to(self):
+        """How each work is turned about the upright, in degrees, as the drawings have it: 0 looks to +z. room.json tells it for every stand, so that nobody has to guess."""
+        for q in stands(self.me):
+            if q["id"] in self.tops:
+                m = getattr(self, "turns", {}).get(q["id"], math.atan2(q["x"], -q["z"]))
+                self.tops[q["id"]]["turn"] = round(-math.degrees(m) % 360, 2)
+        return {k: {"turn": v["turn"]} for k, v in sorted(self.tops.items())}
+
     def finish(self, hull, captures, works=()):
+        self.turned_to()
         r, me, Y = self.room, self.me, self.Y
         r.rows = [(m, sk, c, P + [0, Y, 0], *rest) for m, sk, c, P, *rest in r.rows]
         flames = np.concatenate([np.asarray(f, float).reshape(-1, 4) for f in r.flames]) + [0, Y, 0, 0] if r.flames else np.zeros((0, 4))

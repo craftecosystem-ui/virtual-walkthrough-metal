@@ -1,0 +1,149 @@
+{
+ "house-east-1": {
+  "turn": 234.71
+ },
+ "house-east-10": {
+  "turn": 270.0
+ },
+ "house-east-11": {
+  "top": 1.174,
+  "turn": 270.0
+ },
+ "house-east-12": {
+  "turn": 270.0
+ },
+ "house-east-13": {
+  "top": 1.114,
+  "turn": 248.11
+ },
+ "house-east-14": {
+  "turn": 248.11
+ },
+ "house-east-15": {
+  "turn": 248.11
+ },
+ "house-east-16": {
+  "turn": 305.29
+ },
+ "house-east-17": {
+  "turn": 305.29
+ },
+ "house-east-18": {
+  "top": 1.246,
+  "turn": 305.29
+ },
+ "house-east-19": {
+  "turn": 204.34
+ },
+ "house-east-2": {
+  "turn": 234.71
+ },
+ "house-east-20": {
+  "turn": 204.34
+ },
+ "house-east-21": {
+  "turn": 204.34
+ },
+ "house-east-22": {
+  "top": 1.248,
+  "turn": 291.89
+ },
+ "house-east-23": {
+  "top": 1.099,
+  "turn": 248.11
+ },
+ "house-east-24": {
+  "top": 1.247,
+  "turn": 305.29
+ },
+ "house-east-3": {
+  "turn": 234.71
+ },
+ "house-east-4": {
+  "turn": 335.66
+ },
+ "house-east-5": {
+  "turn": 335.66
+ },
+ "house-east-6": {
+  "top": 1.206,
+  "turn": 335.66
+ },
+ "house-east-7": {
+  "turn": 291.89
+ },
+ "house-east-8": {
+  "top": 1.274,
+  "turn": 291.89
+ },
+ "house-east-9": {
+  "turn": 291.89
+ },
+ "house-herald-south": {
+  "turn": 172.6
+ },
+ "house-west-1": {
+  "turn": 125.29
+ },
+ "house-west-10": {
+  "turn": 68.11
+ },
+ "house-west-11": {
+  "turn": 111.89
+ },
+ "house-west-12": {
+  "turn": 111.89
+ },
+ "house-west-13": {
+  "turn": 111.89
+ },
+ "house-west-14": {
+  "turn": 111.89
+ },
+ "house-west-15": {
+  "turn": 54.71
+ },
+ "house-west-16": {
+  "turn": 54.71
+ },
+ "house-west-17": {
+  "turn": 54.71
+ },
+ "house-west-18": {
+  "turn": 54.71
+ },
+ "house-west-19": {
+  "turn": 155.66
+ },
+ "house-west-2": {
+  "turn": 125.29
+ },
+ "house-west-20": {
+  "turn": 155.66
+ },
+ "house-west-21": {
+  "turn": 155.66
+ },
+ "house-west-3": {
+  "turn": 125.29
+ },
+ "house-west-4": {
+  "top": 1.138,
+  "turn": 24.34
+ },
+ "house-west-5": {
+  "turn": 24.34
+ },
+ "house-west-6": {
+  "turn": 24.34
+ },
+ "house-west-7": {
+  "turn": 68.11
+ },
+ "house-west-8": {
+  "turn": 68.11
+ },
+ "house-west-9": {
+  "turn": 68.11
+ }
+}

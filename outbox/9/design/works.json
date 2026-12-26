@@ -29,23 +29,23 @@
  },
  "totals": {
   "far": {
-   "works": 298,
-   "triangles": 1091986,
-   "bytes": 54532828,
+   "works": 304,
+   "triangles": 1126035,
+   "bytes": 55783436,
    "pictureMemoryMB": 392.2,
    "pictureMemoryOf": 129
   },
   "near": {
-   "works": 326,
-   "triangles": 23444848,
-   "bytes": 706088184,
+   "works": 332,
+   "triangles": 24103662,
+   "bytes": 724550556,
    "pictureMemoryMB": 6096.3,
    "pictureMemoryOf": 129
   },
   "full": {
-   "works": 326,
-   "triangles": 95970109,
-   "bytes": 2344392484,
+   "works": 332,
+   "triangles": 97463351,
+   "bytes": 2395661136,
    "pictureMemoryMB": 22866.6,
    "pictureMemoryOf": 129
   }
@@ -15992,7 +15992,7 @@
    "place": null,
    "material": "silver",
    "unknown": null,
-   "note": "Enlarged ten times, so that the relief can be read. The coin itself lies in front of it.",
+   "note": "Enlarged ten times, so that the relief can be read. The coin itself lies in front of it. Gloss lowered by us; the 3D model is smoother than worn silver.",
    "faults": [],
    "mark": null,
    "source": null,
@@ -16002,12 +16002,12 @@
     "near": {
      "file": "web/pieces/2d650f57.glb",
      "triangles": 100000,
-     "bytes": 2344264
+     "bytes": 3189408
     },
     "full": {
      "file": "web/pieces/2d650f57.full.glb",
      "triangles": 200000,
-     "bytes": 6201168
+     "bytes": 8801068
     }
    },
    "made": null
@@ -16041,7 +16041,7 @@
    "place": null,
    "material": "silver",
    "unknown": null,
-   "note": null,
+   "note": "Gloss lowered by us; the 3D model is smoother than worn silver.",
    "faults": [],
    "mark": null,
    "source": null,
@@ -16051,12 +16051,12 @@
     "near": {
      "file": "web/pieces/c740ee17.glb",
      "triangles": 100000,
-     "bytes": 2816920
+     "bytes": 3774788
     },
     "full": {
      "file": "web/pieces/c740ee17.full.glb",
      "triangles": 200000,
-     "bytes": 7818684
+     "bytes": 10959092
     }
    },
    "made": null
@@ -16090,7 +16090,7 @@
    "place": null,
    "material": "silver",
    "unknown": null,
-   "note": null,
+   "note": "Gloss lowered by us; the 3D model is smoother than worn silver.",
    "faults": [],
    "mark": null,
    "source": null,
@@ -16100,12 +16100,12 @@
     "near": {
      "file": "web/pieces/eac9af23.glb",
      "triangles": 99997,
-     "bytes": 2413760
+     "bytes": 3154912
     },
     "full": {
      "file": "web/pieces/eac9af23.full.glb",
      "triangles": 200000,
-     "bytes": 6433376
+     "bytes": 8252748
     }
    },
    "made": null
@@ -16237,7 +16237,7 @@
    "place": null,
    "material": "silver",
    "unknown": null,
-   "note": "Enlarged ten times, so that the relief can be read. The coin itself lies in front of it.",
+   "note": "Enlarged ten times, so that the relief can be read. The coin itself lies in front of it. Gloss lowered by us; the 3D model is smoother than worn silver.",
    "faults": [],
    "mark": null,
    "source": null,
@@ -16247,12 +16247,12 @@
     "near": {
      "file": "web/pieces/96fe1a40.glb",
      "triangles": 99990,
-     "bytes": 2780124
+     "bytes": 3795368
     },
     "full": {
      "file": "web/pieces/96fe1a40.full.glb",
      "triangles": 200000,
-     "bytes": 7140072
+     "bytes": 10008964
     }
    },
    "made": null
@@ -16405,6 +16405,114 @@
      "file": "web/pieces/50197334.full.glb",
      "triangles": 799996,
      "bytes": 12232956
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "cde7d7de",
+   "model": null,
+   "title": "Weight of the town scales",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 10,
+   "where": "market-east-10",
+   "height": 0.3354,
+   "width": 0.229,
+   "depth": 0.2329,
+   "sizeAsStated": "height 44 cm, width 20 cm, length 23 cm",
+   "sizeFrom": "the file has its true size: width and length fit the record; it is 33.5 cm high with its hook, not 44",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its base",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Regional Digitalisation Lab, Małopolska Institute of Culture in Kraków, Virtual Museums of Małopolska project",
+   "holder": "Antoni Minkiewicz Regional Museum in Olkusz",
+   "number": "MR PTTK Olkusz 11/67",
+   "link": "https://sketchfab.com/3d-models/cde7d7de1e4543b9954fc36faacc2226",
+   "record": "https://muzea.malopolska.pl/en/objects-list/198",
+   "date": "17th century",
+   "place": "Olkusz, Poland",
+   "material": "Iron, lead",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/cde7d7de.far.glb",
+     "triangles": 4798,
+     "bytes": 209632
+    },
+    "near": {
+     "file": "web/pieces/cde7d7de.glb",
+     "triangles": 40000,
+     "bytes": 2628248
+    },
+    "full": {
+     "file": "web/pieces/cde7d7de.full.glb",
+     "triangles": 61440,
+     "bytes": 7495180
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "84c848b1",
+   "model": null,
+   "title": "Box for writing things",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 13,
+   "where": "market-east-13",
+   "height": 0.1404,
+   "width": 0.335,
+   "depth": 0.265,
+   "sizeAsStated": "height 17 cm, length 33,5 cm, depth 26 cm",
+   "sizeFrom": "scaled to the length of the record; the depth fits, the height is 14.0 cm, not 17",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its four feet",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Regional Digitalisation Lab, Małopolska Institute of Culture in Kraków, Virtual Museums of Małopolska project",
+   "holder": "National Museum in Kraków",
+   "number": "MNK IV-Z-1085",
+   "link": "https://sketchfab.com/3d-models/84c848b1178148d29ed735f65d0f64a5",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2439",
+   "date": "1680s, base from the 19th century",
+   "place": "Probably Gdańsk",
+   "material": "Silver, brass",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/84c848b1.far.glb",
+     "triangles": 4780,
+     "bytes": 232956
+    },
+    "near": {
+     "file": "web/pieces/84c848b1.glb",
+     "triangles": 90000,
+     "bytes": 2620620
+    },
+    "full": {
+     "file": "web/pieces/84c848b1.full.glb",
+     "triangles": 290000,
+     "bytes": 9521104
     }
    },
    "made": null
@@ -17302,6 +17410,60 @@
    "made": null
   },
   {
+   "id": "3b1d3e40",
+   "model": null,
+   "title": "Pharmacy tin for lungwort lichen",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 23,
+   "where": "market-west-10",
+   "height": 0.2849,
+   "width": 0.1764,
+   "depth": 0.177,
+   "sizeAsStated": "height 28,5 cm, diameter 17,5 cm (base), diameter 11 cm (outlet)",
+   "sizeFrom": "scaled to the height of the record",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its base",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Regional Digitalisation Lab, Małopolska Institute of Culture in Kraków, Virtual Museums of Małopolska project",
+   "holder": "Pharmacy Museum, Jagiellonian University Medical College in Kraków",
+   "number": "KGZ 3177",
+   "link": "https://sketchfab.com/3d-models/3b1d3e406ea7423686bcea5b1e640d9d",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1978",
+   "date": "19th century",
+   "place": "Zamość, Poland",
+   "material": "Sheet metal, oil paint",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/3b1d3e40.far.glb",
+     "triangles": 4800,
+     "bytes": 123612
+    },
+    "near": {
+     "file": "web/pieces/3b1d3e40.glb",
+     "triangles": 26000,
+     "bytes": 1516684
+    },
+    "full": {
+     "file": "web/pieces/3b1d3e40.full.glb",
+     "triangles": 268956,
+     "bytes": 8730948
+    }
+   },
+   "made": null
+  },
+  {
    "id": "6b6ecc33",
    "model": null,
    "title": "Cash register",
@@ -17351,6 +17513,60 @@
      "file": "web/pieces/6b6ecc33.full.glb",
      "triangles": 104587,
      "bytes": 5085664
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "b20242a4",
+   "model": null,
+   "title": "Arithmometer, a calculating machine",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 27,
+   "where": "market-herald-north",
+   "height": 0.0978,
+   "width": 0.465,
+   "depth": 0.3605,
+   "sizeAsStated": "height 9 cm, width 46,5 cm, depth 17,5 cm",
+   "sizeFrom": "scaled to the width of the record; with the lid open it is 36 cm deep",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies on its base and on the open lid",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Regional Digitalisation Lab, Małopolska Institute of Culture in Kraków, Virtual Museums of Małopolska project",
+   "holder": "Jagiellonian University Museum, Collegium Maius",
+   "number": "17229; 2253/V",
+   "link": "https://sketchfab.com/3d-models/b20242a4d2e7445dbf3e6b03f59d554c",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2760",
+   "date": "About 1870",
+   "place": null,
+   "material": "Brass, wood, steel",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/b20242a4.far.glb",
+     "triangles": 4800,
+     "bytes": 196592
+    },
+    "near": {
+     "file": "web/pieces/b20242a4.glb",
+     "triangles": 59998,
+     "bytes": 2633320
+    },
+    "full": {
+     "file": "web/pieces/b20242a4.full.glb",
+     "triangles": 290000,
+     "bytes": 10367536
     }
    },
    "made": null
@@ -18100,6 +18316,60 @@
    }
   },
   {
+   "id": "b9766d88",
+   "model": null,
+   "title": "Helmet with a crown, of King Gustav Vasa",
+   "titleAsGiven": null,
+   "room": "field",
+   "spot": 13,
+   "where": "field-east-13",
+   "height": 0.4149,
+   "width": 0.2213,
+   "depth": 0.2386,
+   "sizeAsStated": "height about 41.5, width about 22, depth 22 cm; weight 2350 g",
+   "sizeFrom": "scaled: height 41.5 cm",
+   "sacred": false,
+   "weapon": true,
+   "rest": "stands on the front and back edge of its collar; tips by 14 degrees without a post",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Royal Armoury (Livrustkammaren)",
+   "holder": "The Royal Armoury (Livrustkammaren), Stockholm",
+   "number": "LRK 13843",
+   "link": "https://sketchfab.com/3d-models/b9766d88112141369b170070fb973c96",
+   "record": "https://samlingar.shm.se/object/63A976E5-79E2-479F-8A3B-5030A13E40AE",
+   "date": "About 1540",
+   "place": "Southern Germany",
+   "material": "Steel, gilding, brass",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/b9766d88.far.glb",
+     "triangles": 9939,
+     "bytes": 291120
+    },
+    "near": {
+     "file": "web/pieces/b9766d88.glb",
+     "triangles": 292816,
+     "bytes": 5691496
+    },
+    "full": {
+     "file": "web/pieces/b9766d88.full.glb",
+     "triangles": 292850,
+     "bytes": 8214308
+    }
+   },
+   "made": null
+  },
+  {
    "id": "2e3160e8",
    "model": "2e3160e891ac448b91056eeb6a1826f3",
    "title": "Copper dagger from a cave",
@@ -18267,7 +18537,7 @@
    "licenceRead": "the model's own record",
    "author": "Aleix Barberà, Giravolt",
    "holder": "Museu de Lleida",
-   "number": null,
+   "number": "MLDC 3027",
    "link": "https://sketchfab.com/3d-models/773b460c8caf4655a1afe58765d5f3eb",
    "record": "http://museudelleida.cat/collection/edat-del-ferro-i-estat-ilerget/",
    "date": "4th century BCE or early 3rd century BCE",
@@ -18426,7 +18696,7 @@
    "sacred": false,
    "game": false,
    "weapon": true,
-   "grave": false,
+   "grave": null,
    "rest": "lies flat, on the grip and the blade",
    "hold": "Under the blade near the hilt and under its last third; not at the spirals. In metres in the pose of the file: x -0.140: y 0.002 to 0.007, z -0.013 to 0.013; x 0.118: y 0.006 to 0.013, z -0.015 to 0.018.",
    "below": 0,
@@ -18589,7 +18859,7 @@
    "sacred": false,
    "game": false,
    "weapon": true,
-   "grave": false,
+   "grave": null,
    "rest": "stands on its collar and leans by 2 degrees",
    "hold": "Under the two arms, beside the collar.",
    "below": 0,
@@ -19785,6 +20055,60 @@
      "file": "web/pieces/c6e47822.full.glb",
      "triangles": 289315,
      "bytes": 12343700
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "ef4011ea",
+   "model": null,
+   "title": "Closed helmet from Augsburg",
+   "titleAsGiven": null,
+   "room": "field",
+   "spot": 39,
+   "where": "field-west-16",
+   "height": 0.3099,
+   "width": 0.2058,
+   "depth": 0.2918,
+   "sizeAsStated": "height about 31, length about 30, width about 22 cm; weight 2830 g",
+   "sizeFrom": "scaled: height 31 cm",
+   "sacred": false,
+   "weapon": true,
+   "rest": "stands on the edges of its collar; needs a post from inside",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Royal Armoury (Livrustkammaren)",
+   "holder": "The Royal Armoury (Livrustkammaren), Stockholm",
+   "number": "LRK 23376",
+   "link": "https://sketchfab.com/3d-models/ef4011ea81fd4720857b110172bff487",
+   "record": "https://samlingar.shm.se/object/ED43B32D-39DB-4A91-81D9-3995A10DDC93",
+   "date": "About 1540 to 1545",
+   "place": "Augsburg, Germany",
+   "material": "Steel",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/ef4011ea.far.glb",
+     "triangles": 4932,
+     "bytes": 196696
+    },
+    "near": {
+     "file": "web/pieces/ef4011ea.glb",
+     "triangles": 150000,
+     "bytes": 3372004
+    },
+    "full": {
+     "file": "web/pieces/ef4011ea.full.glb",
+     "triangles": 289996,
+     "bytes": 6939576
     }
    },
    "made": null

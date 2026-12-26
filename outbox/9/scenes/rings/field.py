@@ -1,9 +1,11 @@
 """Field: arms laid down in a field of iron grain, before walls of tempered steel that turn from straw to night blue like the sky at dawn."""
 import swing
+import lib
 from lib import *
 from rooms import grid, moved, ring
 
 ID = "field"
+lib.AWAY = lambda p: _away(p)  # the seams of what is turned lie on the side away from the walk
 N, STEP = 8, (A1 - A0) / 8
 EDGE = PLAN["lay"][ID]["edge"]
 R0, R1 = 19.6, 25.4
@@ -70,6 +72,15 @@ PLATE = {"8e42185b": .24, "3056e857": .20, "c1d459a7": .21, "47bd6028": .18, "42
 HORSEMAN, FACES, PLINTH_H = "faca2ad5", 350, .12  # the armour for man and horse looks almost along the ring: from the walk one meets it at three quarters, then passes its whole flank
 RUN = 1.9  # so much of the picture of the heat lies in a metre of a plate
 WALK = lambda t: 15.2 + 3.7 * t  # the middle of the way through the grain, by the tooth of the folds: as in the plan
+
+
+def _away(p):
+    """The bearing that leads from the walk to this place and on; the walk goes to and fro with the folds."""
+    m = math.atan2(p[0], -p[2])
+    t = 1 - abs((((abs(math.degrees(m)) - A0) / STEP) % 1) * 2 - 1)
+    return m + (0 if math.hypot(p[0], p[2]) > WALK(t) else math.pi)
+
+
 
 
 PARTS, NEAR, MIDDLE, MOST = 8, 12.0, 21.0, 150000
@@ -577,7 +588,7 @@ class Field(Ring):
             self.add("sheaf", M, "sheaves", .8)
             self.add("iron", top(.20, .72 * h, tuple(c), 24), "sheaves", .5)
             # one band of iron, its end turned through itself
-            for v in turned([(.150, tie - .026), (.163, tie - .024), (.163, tie + .024), (.150, tie + .026)], 28, tuple(c), size=.16, turn=m):
+            for v in turned([(.150, tie - .026), (.163, tie - .024), (.163, tie + .024), (.150, tie + .026)], 28, tuple(c), size=.16):
                 self.add("iron", v, "sheaves", 1)
             # ears by the handful, leaning out in two rings
             for count, r0, out, lift, tall in ((13, .20, .34, .62, .54), (10, .14, .20, .64, .50), (7, .07, .11, .70, .34)):
@@ -609,8 +620,8 @@ class Field(Ring):
                 self.add("ear", swing.tube(np.array(K), np.array([.0125, .0170, .0160, .0105]), 6), "ears of the sheaves", .33)
             # the plate on its stem
             Rp = PLATE.get(work, .19)
-            for v in turned([(.022, .71 * h), (.022, h - .030), (Rp * .55, h - .022), (Rp, h - .014), (Rp, h - .003), (Rp - .003, h), (0, h)], 40, tuple(c), size=Rp, turn=m):
-                self.add("iron", v, "plates", 1.2)
+            for v in turned([(.022, .71 * h), (.022, h - .030), (Rp * .55, h - .022), (Rp, h - .014), (Rp, h - .003), (Rp - .003, h), (0, h)], 40, tuple(c), size=Rp):
+                self.add("iron", v, "plates", 2.4)
             f = np.array([math.sin(m), -math.cos(m)]) * (1 if q["id"] not in self.turns else -1)
             sd = np.array([math.cos(m), math.sin(m)]) * (1 if m > 0 else -1)
             front = np.array([-f[0], 0, -f[1]])
@@ -655,12 +666,19 @@ class Field(Ring):
             self.tops[name].update(self.poses[name])
             back = c - front * .022
             ys = [mid + way * h[0] for h in hooks]
-            self.add("iron", swing.tube(np.array([back, back + up * (max(ys) + .012)]), .007, 8), "holders", 1)
+            # a leaf of dry black iron behind the rod: a narrow dark blade is found before it, not before gleaming stalks
+            w, tall, d = .070, 2 * mid + .025, back - front * .012
+            z = np.array([.0, .06, .5, .86, .95, 1.0]) * tall
+            half = np.array([.030, .048, w, w, .048, .012])
+            for off, face in ((0, 1), (-.006, -1)):
+                q = np.stack([np.stack([d + front * off + up * y + e * (k * b) for k in (-1, 0, 1)]) for y, b in zip(z, half)])
+                self.add("dull", smooth_grid(q, np.stack([np.stack([[k * b + w, y] for k in (-1, 0, 1)]) for y, b in zip(z, half)]), d + front * 5 * face), "holders", 1)
+            self.add("dull", swing.tube(np.array([back, back + up * (max(ys) + .012)]), .007, 8), "holders", 1)
             for y, (_, z0, z1, b0, b1) in zip(ys, hooks):
                 o = c + up * y + front * (b0 - .005)
                 for z in (z0 * way, z1 * way):
                     x = z + math.copysign(.004, z)
-                    self.add("iron", swing.tube(np.array([back + up * y, o, o + e * x, o + e * x + front * (b1 - b0 + .009) + up * .003]), .0028, 6), "holders", 1)
+                    self.add("dull", swing.tube(np.array([back + up * y, o, o + e * x, o + e * x + front * (b1 - b0 + .009) + up * .003]), .0028, 6), "holders", 1)
             return
         if work in DESK:  # small works lean on a dark desk, so that one sees them whole from the walk
             w, d, steep, pins = DESK[work]
@@ -673,28 +691,28 @@ class Field(Ring):
             P = lambda x, y, h: o + e * x + b * y + n * h
             for h, face in ((-.002, 1), (-.010, -1)):
                 q = np.stack([np.stack([P(x, y, h) for x in (-w, w)]) for y in (-d, d)])
-                self.add("iron", smooth_grid(q, np.array([[[0, 0], [2 * w, 0]], [[0, 2 * d], [2 * w, 2 * d]]]), o + n * 5 * face), "holders", 1)
+                self.add("dull", smooth_grid(q, np.array([[[0, 0], [2 * w, 0]], [[0, 2 * d], [2 * w, 2 * d]]]), o + n * 5 * face), "holders", 1)
             for u, v, L in ((e * w, b * d, 2 * d), (-e * w, b * d, 2 * d), (b * d, e * w, 2 * w), (-b * d, e * w, 2 * w)):  # its narrow edge
                 q = np.stack([np.stack([o + u + v * k + n * h for k in (-1, 1)]) for h in (-.010, -.002)])
-                self.add("iron", smooth_grid(q, np.array([[[0, 0], [L, 0]], [[0, .008], [L, .008]]]), o + u * 40), "holders", .5)
+                self.add("dull", smooth_grid(q, np.array([[[0, 0], [L, 0]], [[0, .008], [L, .008]]]), o + u * 40), "holders", .5)
             for x, z, h in pins:
-                self.add("iron", swing.tube(np.array([P(x, -z - .003, -.003), P(x, -z - .003, h + .004)]), .0030, 6), "holders", 1)
+                self.add("dull", swing.tube(np.array([P(x, -z - .003, -.003), P(x, -z - .003, h + .004)]), .0030, 6), "holders", 1)
             foot = c - front * .02
-            self.add("iron", swing.tube(np.array([foot, P(0, 0, -.010)]), .009, 8), "holders", 1)
+            self.add("dull", swing.tube(np.array([foot, P(0, 0, -.010)]), .009, 8), "holders", 1)
             return
         if work == "8e42185b":  # the hoe lies along a bar
             for x in (-.13, .13):
-                self.add("iron", swing.tube(np.array([c + e * x - [0, .02, 0], c + e * x + [0, .001, 0]]), .010, 8), "holders", 1)
+                self.add("dull", swing.tube(np.array([c + e * x - [0, .02, 0], c + e * x + [0, .001, 0]]), .010, 8), "holders", 1)
             return
         if work == SHIELD:
             y0, z = .016, -.128
             self.poses[name] = dict(pose=[[1, 0, 0], [0, 1, 0], [0, 0, 1]], shift=[0, y0, 0])
             self.tops[name].update(self.poses[name])
             P = lambda x, y, d: c + e * x + up * (y0 + y) + front * d
-            self.add("iron", swing.tube(np.array([P(0, -y0, z), P(0, .5865, z)]), .009, 8), "holders", 1)
-            self.add("iron", swing.tube(np.array([P(-.13, .022, z), P(.13, .022, z)]), .006, 8), "holders", 1)
+            self.add("dull", swing.tube(np.array([P(0, -y0, z), P(0, .5865, z)]), .009, 8), "holders", 1)
+            self.add("dull", swing.tube(np.array([P(-.13, .022, z), P(.13, .022, z)]), .006, 8), "holders", 1)
             for x, y, lip in ((-.13, .022, .014), (.13, .022, .014), (0, .5865, -.012)):
-                self.add("iron", swing.tube(np.array([P(x, y, z), P(x, y, -.074), P(x, y + lip, -.072)]), .0045, 8), "holders", 1)
+                self.add("dull", swing.tube(np.array([P(x, y, z), P(x, y, -.074), P(x, y + lip, -.072)]), .0045, 8), "holders", 1)
             return
         if work not in POST:
             return
@@ -704,12 +722,12 @@ class Field(Ring):
             self.tops[name].update(self.poses[name])
         p = c + front * (-.03 if bar else AHEAD.get(work, 0))
         for v in turned([(.055, 0), (.055, .006), (.012, .012), (.010, y - R * .9)], 20, tuple(p), size=.05):
-            self.add("iron", v, "holders", 1)
+            self.add("dull", v, "holders", 1)
         t = np.linspace(-.5, .5, 9) * np.pi
         for v in turned(np.stack([R * np.cos(t), y + R * np.sin(t)], 1), 20, tuple(p), size=R):
-            self.add("iron", v, "holders", 1)
+            self.add("dull", v, "holders", 1)
         if bar:
-            self.add("iron", swing.tube(p + [0, y, 0] + np.linspace(-bar, bar, 7)[:, None] * e, .010, 10), "holders", 1)
+            self.add("dull", swing.tube(p + [0, y, 0] + np.linspace(-bar, bar, 7)[:, None] * e, .010, 10), "holders", 1)
 
     def build(self):
         for s in (1, -1):

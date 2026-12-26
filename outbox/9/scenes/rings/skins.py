@@ -1346,6 +1346,14 @@ def field_iron(name):
 
 
 @skin("field")
+def field_dull(name):
+    """What holds the works: iron with its black scale, unpolished and dry; dark works stand out before it, no lamp gleams in it."""
+    C = cloth(.8, .8, .0016, 90)
+    c, q, m, s, o = metal(C, "iron")
+    keep(name, ((c * .075).astype(np.float32), np.clip(.78 + .3 * (q - q.mean()), .68, .95).astype(np.float32), m * .25, s * .5, o), (.8, .8))
+
+
+@skin("field")
 def field_roof(name):
     """Sheets of steel, lapped, in the last blue the heat gives."""
     C = cloth(2.4, 2.4, .0022, 91)
@@ -1420,7 +1428,7 @@ def field_stem(name):
     mid, fine = C.read("stain", .3, (0, 1), (.2, .7)), C.read("stain", .1, (0, 1), (.6, .1))
     c = mix(mid[..., 0], np.broadcast_to(V(.022, .028, .056), mid.shape[:2] + (3,)).astype(np.float32), V(.060, .070, .125))
     n = np.ones(mid.shape[:2], np.float32)
-    keep(name, (c.astype(np.float32), np.clip(.24 + .10 * fine[..., 1], 0, 1).astype(np.float32), n * .9, C.slope("beat", .6, .10)[0], n), (.6, .6))
+    keep(name, (c.astype(np.float32), np.clip(.40 + .12 * fine[..., 1], 0, 1).astype(np.float32), n * .9, C.slope("beat", .6, .10)[0], n), (.6, .6))
 
 
 @skin("field")
@@ -1449,7 +1457,7 @@ def field_sheaf(name):
     k = smooth(.2, .95, (Y % 1.12) / 1.12)
     c = mix(k, np.broadcast_to(V(.020, .026, .052), X.shape + (3,)).astype(np.float32), V(.045, .052, .092)) * (tone * (.25 + .75 * round_) * (.85 + .3 * fine[..., 1]))[..., None]
     c = mix(.75 * smooth(.94, 1.0, round_) * fine[..., 0], c, V(.36, .40, .52))
-    keep(name, (np.clip(c, 0, 1).astype(np.float32), np.full(X.shape, .34, np.float32), (.80 * round_).astype(np.float32), C.grad(H), (.4 + .6 * round_).astype(np.float32)), (w, 1.12))
+    keep(name, (np.clip(c, 0, 1).astype(np.float32), np.full(X.shape, .46, np.float32), (.80 * round_).astype(np.float32), C.grad(H), (.4 + .6 * round_).astype(np.float32)), (w, 1.12))
 
 
 @skin("field")

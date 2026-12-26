@@ -1,0 +1,86 @@
+{
+ "market-east-1": {
+  "turn": 328.92
+ },
+ "market-east-10": {
+  "turn": 270.0
+ },
+ "market-east-11": {
+  "turn": 66.43
+ },
+ "market-east-12": {
+  "turn": 222.86
+ },
+ "market-east-13": {
+  "turn": 340.71
+ },
+ "market-east-2": {
+  "turn": 305.35
+ },
+ "market-east-3": {
+  "turn": 281.78
+ },
+ "market-east-4": {
+  "turn": 258.22
+ },
+ "market-east-5": {
+  "turn": 234.65
+ },
+ "market-east-6": {
+  "turn": 211.08
+ },
+ "market-east-7": {
+  "turn": 199.29
+ },
+ "market-east-8": {
+  "turn": 137.14
+ },
+ "market-east-9": {
+  "turn": 293.57
+ },
+ "market-herald-north": {
+  "turn": 352.6
+ },
+ "market-herald-south": {
+  "turn": 172.6
+ },
+ "market-west-1": {
+  "turn": 31.08
+ },
+ "market-west-10": {
+  "turn": 90.0
+ },
+ "market-west-11": {
+  "turn": 293.57
+ },
+ "market-west-12": {
+  "turn": 137.14
+ },
+ "market-west-13": {
+  "turn": 19.29
+ },
+ "market-west-2": {
+  "turn": 54.65
+ },
+ "market-west-3": {
+  "turn": 78.22
+ },
+ "market-west-4": {
+  "turn": 101.78
+ },
+ "market-west-5": {
+  "turn": 125.35
+ },
+ "market-west-6": {
+  "turn": 148.92
+ },
+ "market-west-7": {
+  "turn": 160.71
+ },
+ "market-west-8": {
+  "turn": 222.86
+ },
+ "market-west-9": {
+  "turn": 66.43
+ }
+}

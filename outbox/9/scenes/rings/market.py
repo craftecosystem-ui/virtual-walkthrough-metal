@@ -1,9 +1,11 @@
 """Market: a covered bazaar at dusk where everything is weighed. Great scales hang from the vault across the lane; one walks under their beams, between the pans."""
 import swing
+import lib
 from lib import *
 from rooms import grid, moved, ring
 
 ID = "market"
+lib.AWAY = lambda p: math.atan2(p[0], -p[2]) + (0 if math.hypot(p[0], p[2]) > 15.5 else math.pi)  # one walks in the middle of the lane
 N, STEP = 13, (A1 - A0) / 13
 RI, FRONT, BACK, EDGE = 11.9, 18.9, 21.8, PLAN["lay"][ID]["edge"]
 PLINTH = [(.10, -.02), (.10, .26), (.075, .30), (-.02, .32)]
@@ -34,6 +36,7 @@ class Market(Ring):
 
     def __init__(self):
         super().__init__(ID)
+        self.turns = {}
 
     def light(self, name, kind, at, power, *a, **k):
         super().light(name, kind, at, power * self.BROAD.get(name, 1), *a, **k)
@@ -76,16 +79,16 @@ class Market(Ring):
             side = Line(polar(r, np.full(9, s * rad(a))), polar(20.4, s * rad(mid)))
             self.add(wall, swept(side, np.array([(0, -.02), (0, 4.55)]), side.s), "booth side")
             for p in runs(PLINTH):
-                self.add("blue", swept(side, p, np.linspace(.1, side.L, 3)), "plinth", .6)
+                self.add("blue", swept(side, p, np.linspace(.0, side.L, 3)), "plinth", .6)  # from within the post: its end is open
             for y in (1.36,):
                 self.add("blue", slab(side, .75, side.L - .1, y, y + .028, 0, .24, 2), "side shelves", .7)
                 self.stacks(side, .86, side.L - .18, y + .028, int(100 * y) + 10 * k + int(q > 0) + 500 * (s < 0))
         # counter with drawers
-        x0, x1 = .14, L - .14
+        x0, x1 = .07, L - .07  # into the walls at both ends, no slit is left
         self.add("drawers", swept(back, np.array([(.62, .10), (.62, .90)]), np.linspace(x0, x1, 7), v0=0), "drawers", 1)
         self.add("blue", swept(back, np.array([(.55, -.02), (.55, .12)]), np.linspace(x0, x1, 7)), "plinth", .5)
         for q in runs([(.60, .885), (.665, .885), (.685, .90), (.685, .925), (.665, .94), (-.02, .94)]):
-            self.add("steel", swept(back, q, np.linspace(x0 - .1, x1 + .1, 7)), "counter", 1)
+            self.add("steel", swept(back, q, np.linspace(x0 - .04, x1 + .04, 7)), "counter", 1)
         # the wall behind: pigeon holes on the counter's side of the ring, plates and hooks on the other
         if s > 0 or seven % 3 == 1:
             self.holes(back, .40, L - .40, seven * 2 + (s < 0))
@@ -394,7 +397,7 @@ class Market(Ring):
         dye = ("madder", "indigo")[k // 2 % 2]  # polished silver mirrors it, so the silver coins have the blue
         u = np.linspace(-w - .01, w + .01, 13)  # it lies on the sill and rises at the back
         y_ = np.array([lo + .004, lo + .006, lo + .06, hi + .35])[:, None]
-        D = np.array([.0, -.33, -.385, -.385])[:, None] + .016 * np.sin(u * 22 + k)[None] * np.array([0, .4, 1.3, .5])[:, None]
+        D = np.array([.035, -.33, -.385, -.385])[:, None] + .016 * np.sin(u * 22 + k)[None] * np.array([0, .4, 1.3, .5])[:, None]
         P = line.put(np.repeat(c + u[None], 4, 0), np.repeat(y_, 13, 1), D)
         v_ = np.array([.0, .33, .41, .41 + hi - lo + .29])[:, None]
         self.add(dye, smooth_grid(P, np.stack([np.repeat(u[None] * 1.1 + .96, 4, 0), np.repeat(v_, 13, 1)], -1), polar(12.0, s * rad((a0 + a1) / 2))[[0, 0, 1]] * [1, 0, 1] + [0, 1.4, 0]), "niche cloth", 1)
@@ -405,13 +408,13 @@ class Market(Ring):
         shapes = {
             "bowl": [(1, -.14), (.90, .42), (.50, .78), (0, .84)],
             "tray": [(1, -.12), (1, .32), (.88, .20), (0, .20)],
-            "pot": [(.97, -.12), (.92, .50), (.56, .84), (.57, .95), (.76, 1.04)],
+            "pot": [(.97, -.12), (.92, .50), (.56, .84), (.57, .92), (.76, 1.06)],  # the lip from without stays behind the mouth, else one sees its back, and no light
             "mouth": [(.76, 1.06), (.50, .92), (.40, .60), (0, .50)],
             "tin": [(.92, -.12), (.92, .66), (.80, .76), (0, .70)],
             "nest": [(.60, -.12), (1, .58)],
             "nest in": [(1, .58), (.80, .34), (0, .22)],
             "nest 2": [(.52, .30), (.74, .70), (.58, .50), (0, .40)],
-            "side": [(0, -.92), (.62, -.86), (.98, -.30), (.90, .22), (.52, .56), (.52, .70), (.72, .82)],
+            "side": [(0, -.92), (.62, -.86), (.98, -.30), (.90, .22), (.52, .54), (.52, .66), (.72, .82)],
             "side in": [(.72, .82), (.46, .66), (0, .50)],
         }
         step, row, j = .372, .322, 0
@@ -596,11 +599,11 @@ class Market(Ring):
         self.add("felt", moved(box((0, 0, 0), (w - 2 * b + .008, .008, w - 2 * b + .008))[4], (c[0], h, c[2]), m), "cases", 1.2)
         self.tops[i] = {"top": h + .008, "case": [round(w, 3), round(high + .009, 3), round(w, 3)]}
 
-    def weight(self, p, R, kind=0, n=14):
+    def weight(self, p, R, kind=0, n=14, dens=.8):
         """A plain brass weight with a knob, or a plain disc of steel."""
         q = [(R * .86, 0), (R, R * .10), (R, R * .95), (R * .90, R * 1.08), (R * .42, R * 1.18), (R * .30, R * 1.34), (R * .30, R * 1.46), (R * .46, R * 1.62), (R * .44, R * 1.80), (R * .24, R * 1.92), (0, R * 1.94)] if kind == 0 else [(R, 0), (R, R), (R * .34, R * 1.16), (R * .44, R * 1.72), (0, R * 1.90)] if kind == 2 else [(R, 0), (R, .074), (R * .95, .085), (0, .085)] if kind == 3 else [(R, 0), (R, R * .55), (R * .93, R * .62), (0, R * .60)]
         for v in turned(q, n, tuple(p), size=R):
-            self.add("steel" if kind == 1 else "brass", v, "weights", .6)
+            self.add("steel" if kind == 1 else "brass", v, "weights", dens)
 
     def hanging(self, q, k):
         """A great scale hung from the vault: its beam spans the lane, one walks between the pans. The work stands in one on a few old weights, higher than the rim; in the other a cone of weights."""
@@ -610,6 +613,8 @@ class Market(Ring):
         o = np.array([math.sin(m), 0, -math.cos(m)])       # outward
         way = 1 if math.hypot(q["x"], q["z"]) < 15.5 else -1  # from the work's pan to the other
         e = o * way
+        if way > 0:  # between the lane and the shaft: the work looks outwards, to those who walk
+            self.turns[q["id"]] = m + math.pi
         g = np.array([math.cos(m), 0, math.sin(m)])
         half, y = 2.15, 3.36
         lean = (.010, -.016, .014, -.010, .018, -.014)[k % 6]
@@ -669,7 +674,7 @@ class Market(Ring):
                 h = 0.0
                 for r in (.235, .195, .165):  # old weights, one on the other, not quite in line
                     d = rng.uniform(-.008, .008, 2)
-                    self.weight(b + [d[0], h, d[1]], r, 3, 30)
+                    self.weight(b + [d[0], h, d[1]], r, 3, 30, 1.8)
                     h += .085
                 self.tops[q["id"]] = {"top": round(float(b[1] + h) - (.02 if q["id"] == "market-east-8" else 0), 4)}  # the counterweight's modern filling goes into the uppermost weight
                 mid = b + up * (h + .14)
