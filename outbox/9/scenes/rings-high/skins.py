@@ -707,7 +707,7 @@ def tinned(me, name, table, thin=.0, rough=.27, wide=.36, high=1.44, px=.0006, s
     save(me, name, t, c, np.clip(r, .16, .8), 1 - .6 * pits, h.astype(np.float32), table)
 
 
-def wool(me, name, table, colour=(.150, .124, .094), px=.0005, seed=58):
+def wool(me, name, table, colour=(.066, .053, .040), px=.0005, seed=58):
     """Felt in the leaves behind the small works: grey-brown, of middle tone, with short hairs in every direction."""
     t = Tile(.3, .3, px, seed)
     soft, tuft, hair = t.noise(.05, 1), t.noise(.007, 2, 1.7), scratches(t, 1500, seed, .012)
@@ -728,7 +728,7 @@ def polished(me, name, table, wide=2.0, px=.0014, seed=91):
     s = scratches(t, 260, seed, .16)
     c = mix(np.broadcast_to(V(.80, .775, .72), (t.H, t.W, 3)), V(.60, .44, .28), .70 * bloom)
     c = mix(c, V(.16, .20, .14), .75 * spot) * (1 - .05 * s)[..., None]
-    save(me, name, t, c, np.clip(.200 + .025 * ring + .16 * bloom + .30 * spot + .05 * s, .19, .7), 1 - .8 * spot, (.0000040 * ring - .00001 * s + .00005 * spot).astype(np.float32), table)
+    save(me, name, t, c, np.clip(.235 + .008 * ring + .14 * bloom + .30 * spot + .05 * s, .19, .7), 1 - .8 * spot, (.0000008 * ring - .00001 * s + .00005 * spot).astype(np.float32), table)
 
 
 def lac(me, name, table, wide=2.4, high=2.4, px=.0012, seed=83, shade=None, colour=(.300, .040, .030), rough=.46, rise=False):

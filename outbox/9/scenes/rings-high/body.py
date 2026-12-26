@@ -197,9 +197,9 @@ HELD = [
 
 # West: the mirrors on the pin that is free.
 GLASS = [
-    (SPRUNG, "body-west-2", "e543b1b4", 3.10, .42, 1.42, (.1126, .1160, .0370), 3, .11, [(-.036, .058, -.004), (.036, .058, -.004)]),
-    (SPRUNG, "body-west-11", "c7281659", 4.70, .42, 1.42, (.1397, .1395, .0092), 2.5, .11, [(-.045, .070, -.001), (.045, .070, -.001)]),
-    (SPRUNG, "body-west-9", "1ce7763a", 6.10, .42, 1.42, (.1620, .1617, .0111), 0, .11, [(-.052, .080, -.001), (.052, .080, -.001)]),
+    (SPRUNG, "body-west-2", "e543b1b4", 4.75, .42, 1.42, (.1126, .1160, .0370), 3, .19, [(-.036, .058, -.004), (.036, .058, -.004)]),
+    (SPRUNG, "body-west-11", "c7281659", 5.95, .42, 1.42, (.1397, .1395, .0092), 2.5, .80, [(-.045, .070, -.001), (.045, .070, -.001)]),
+    (SPRUNG, "body-west-9", "1ce7763a", 7.25, .42, 1.42, (.1620, .1617, .0111), 0, .50, [(-.052, .080, -.001), (.052, .080, -.001)]),
 ]
 
 
@@ -309,7 +309,7 @@ def shown(R, row):
                 beam(R, p + f * .95 + UP * 1.75 + side * .35, p, k, (1, .90, .76), (.05, .05), a)
                 beam(R, p + f * .55 + UP * .9 - side * 1.15, p, k * .55, (1, .80, .60), (.05, .05), a + 2)
             else:  # dark patina: a broad weak light where its polish mirrors it to whoever bends over it, and one at each side from a little behind, so that the edges shine and the ground stays calm
-                beam(R, p + f * 1.55 + UP * 1.05, p, 3.4, (1, .92, .80), (.85, .85), 62)
+                beam(R, p + f * 1.55 + UP * 1.05, p, 7.0, (1, .92, .80), (1.2, 1.0), 66)
                 for e in (1, -1):
                     beam(R, p + side * 1.05 * e - f * .16 + UP * .62, p + f * .03, k * 1.5, (1, .90, .76), (.30, .30), a + 8)
 
@@ -363,8 +363,8 @@ def mirror(R):
     n = np.cos(g)[:, None] * _d + np.sin(g)[:, None] * _l
     for rad, wide in ((.62, .014), (.57, .005)):
         inlay(R, o + n * rad, n, wide)
-    beam(R, m + face * 2.6 + side * 2.0 + UP * 1.9, m, 44, (1, .93, .82), (.9, .9), 46)
-    beam(R, m + face * 1.6 - side * 2.6 + UP * .8, m, 20, (1, .80, .60), (.5, .9), 50)
+    beam(R, m + face * 2.6 + side * 2.0 + UP * 1.9, m, 15, (1, .93, .82), (1.6, 1.6), 60)
+    beam(R, m + face * 1.6 - side * 2.6 + UP * .8, m, 12, (1, .80, .60), (.9, 1.2), 60)
     beam(R, m - face * 1.0 + UP * 2.2, m - face * 2.4, 34, (1, .88, .74), (1.4, .2), 110)  # the wall behind it
 
 
@@ -472,9 +472,9 @@ _m = GLASS_AT + UP * 1.75
 SHOTS |= {k: (e * W_, a * W_, f) for k, (e, a, f) in {
     "west": (EYE, WEAR + UP * 1.60 + _l * .7, 74),
     "glass": (GLASS_AT - _d * 2.1 + UP * 1.62, _m, 62),
-    "free": (SPRUNG.at(2.0, 1.62, 3.4), SPRUNG.at(6.6, 1.55, .9), 74),
-    "athena": look_at("body-west-2", .85),
-    "han": look_at("body-west-11", .85),
+    "free": (SPRUNG.at(3.2, 1.62, 4.4), SPRUNG.at(7.4, 1.55, 1.5), 74),
+    "athena": look_at("body-west-2", 1.0),
+    "han": look_at("body-west-11", 1.0),
     "westback": (WEAR + _d * .6 - _l * 2.6 + UP * 1.62, SPRUNG.at(3.5, 1.6, .6), 80),
 }.items()}
 CAPTURES = [{"file": f"cap-{i + 1}.npy", "at": r3(p)} for i, p in enumerate((pt(17.6, 38, Y + 1.7), pt(17.6, 70, Y + 1.7), pt(18, 110, Y + 1.7), pt(18, 145, Y + 1.7), pt(18, 90, Y + 1.7) * W_, pt(18.2, 0, Y + 2.0), pt(18.2, 180, Y + 2.0)))]
