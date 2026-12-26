@@ -1,4 +1,4 @@
-# A release of the museum of metal: checks → database migration → Vercel builds main → the live site is checked.
+# A release of the museum of metal: checks → the store holds its rooms and works (workflow "store") → database migration → Vercel builds main → the live site is checked.
 # It never starts by itself: only by hand, on main (Actions → deploy → Run workflow). The site's address is the repository variable SITE_URL.
 # The database and the bucket are shared with three other live museums: migrations are additive, rows carry site='metal', and files go
 # under metal/. Settings come from museum/scripts/deploy/settings.mjs; Vercel's root directory is `museum`.
@@ -42,8 +42,21 @@ jobs:
           [ "$HOOK" = true ] || no="$no VERCEL_DEPLOY_HOOK_URL"
           if [ -n "$no" ]; then echo "::error::not set:$no"; exit 1; fi
 
-  verify:
+  delivered:
+    name: the store holds the rooms and works of this commit
     needs: ready
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: museum
+      - run: node scripts/deploy/pieces.mjs there
+        env:
+          S3_PUBLIC_BASE_URL: ${{ secrets.S3_PUBLIC_BASE_URL }}
+
+  verify:
+    needs: delivered
     uses: ./.github/workflows/site.yml
 
   migrate:
@@ -80,6 +93,9 @@ jobs:
       name: production
       url: ${{ vars.SITE_URL }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: museum/scripts/deploy
       - name: ask Vercel to build main
         env:
           HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
@@ -95,3 +111,8 @@ jobs:
       - name: every page answers
         run: |
           for p in / /gallery /bazaar /credits /privacy /guide /admin /api/market /api/content /brand/landing/bell.svg /rooms/index.json; do curl -fsS --max-time 60 --retry 3 -o /dev/null -w "%{http_code} %{time_total}s $p\n" "$SITE$p"; done
+      - name: a room and a work come from the store
+        run: |
+          room="$(curl -fsS --max-time 60 "$SITE/rooms/index.json" | jq -r '[.rooms[].glb][0]')"
+          work="$(jq -r '.files | keys[0]' museum/scripts/deploy/works.json)"
+          for p in "$room" "/pieces/$work"; do curl -fsSL --max-time 120 --retry 3 -o one.glb -w "%{http_code} %{size_download} $p\n" "$SITE$p"; [ "$(head -c 4 one.glb)" = glTF ]; done

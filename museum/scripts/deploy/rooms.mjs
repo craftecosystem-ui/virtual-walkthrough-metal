@@ -2,6 +2,7 @@
  * The rooms of the list (sources.json) as the museum serves them.
  *   npx tsx scripts/deploy/rooms.mjs one <id> <to> [--around=<folder>]   fetches one room, packs it by itself (scripts/rooms/pack.mjs, full quality) and lays it into <to>: rooms/, skins/, part.json
  *   npx tsx scripts/deploy/rooms.mjs join <parts>                 lays the rooms of every folder in <parts> into public/ and writes the index from nothing else, with the table of what a visitor downloads
+ *   node scripts/deploy/rooms.mjs works <folder>                  what the works of each room weigh, by their three steps
  * A room is packed against an empty index: in the committed one lie names of an older bake, and a file that is not there would weigh nothing.
  */
 import { spawnSync } from 'node:child_process'
@@ -51,9 +52,9 @@ async function one(id, to, more) {
   } finally { fs.writeFileSync(INDEX, was); fs.writeFileSync(CASES, cases); fs.rmSync(hold, { recursive: true, force: true }) }
 }
 
+const say = (text) => { console.log(`\n${text}`); if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${text}\n`) }
 function report(parts, folder) {
-  const at = (u) => path.join(folder, u), text = told(Object.fromEntries(parts.map((p) => [p.id, weighed(p.room, p.skins, { sizeOf: (u) => fs.statSync(at(u)).size, levelsOf: (u) => levels(head(at(u))), lightMetres: p.lightMetres })])))
-  console.log(`\n${text}`); if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${text}\n`)
+  const at = (u) => path.join(folder, u); say(told(Object.fromEntries(parts.map((p) => [p.id, weighed(p.room, p.skins, { sizeOf: (u) => fs.statSync(at(u)).size, levelsOf: (u) => levels(head(at(u))), lightMetres: p.lightMetres })]))))
 }
 
 function join(from) {
@@ -66,7 +67,14 @@ function join(from) {
   report(parts, PUBLIC)
 }
 
+/** From far every work of the room is there as its far step; who walks from work to work gets each nearer and then in full. The same at every quality. */
+function works(folder) {
+  const by = {}, size = (f) => { const at = path.join(folder, f); return fs.existsSync(at) ? fs.statSync(at).size / 1e6 : 0 }
+  for (const p of read(path.join(ROOT, 'src/metal/world/collection.json'))) { const r = (by[p.slot.split('-')[0]] ??= { n: 0, there: 0, far: 0, near: 0, full: 0 }), id = p.model.replace(/^\/pieces\//, ''); r.n++; if (size(`${id}.glb`)) r.there++; r.far += size(`${id}.far.glb`); r.near += size(`${id}.glb`) + size(`${id}.rest.glb`); r.full += size(`${id}.full.glb`) }
+  say(`| works | in an archive | far, MB | near, MB more | in full, MB more |\n|---|---|---|---|---|\n${Object.entries(by).map(([k, r]) => `| ${k} | ${r.there} of ${r.n} | ${r.far.toFixed(1)} | ${r.near.toFixed(1)} | ${r.full.toFixed(1)} |`).join('\n')}`)
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [what, a, b, ...more] = process.argv.slice(2)
-  if (what === 'one' && a && b) await one(a, path.resolve(b), more); else if (what === 'join' && a) join(path.resolve(a)); else { console.log('rooms.mjs one <id> <to> | join <parts>'); process.exitCode = 1 }
+  if (what === 'one' && a && b) await one(a, path.resolve(b), more); else if (what === 'join' && a) join(path.resolve(a)); else if (what === 'works' && a) works(path.resolve(a)); else { console.log('rooms.mjs one <id> <to> | join <parts> | works <folder>'); process.exitCode = 1 }
 }

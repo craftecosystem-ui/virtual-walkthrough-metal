@@ -1,0 +1,84 @@
+import assert from 'node:assert/strict'
+import { execFile, spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import fs from 'node:fs'
+import http from 'node:http'
+import { createRequire } from 'node:module'
+import type { AddressInfo } from 'node:net'
+import os from 'node:os'
+import path from 'node:path'
+import { test } from 'node:test'
+import { faults, placeOf, refused, release, type Works } from '../../scripts/deploy/pieces.mjs'
+
+const SCRIPT = path.resolve('scripts/deploy/pieces.mjs'), sha = (b: Buffer | string) => createHash('sha256').update(b).digest('hex')
+const glb = (word: string) => { const b = Buffer.alloc(24); b.write('glTF'); b.writeUInt32LE(2, 4); b.writeUInt32LE(24, 8); b.write(word, 12); return b }
+
+/** A small museum: one room with one skin, and one work in two steps. */
+function museum(word = 'one') {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'store-')), put = (f: string, b: Buffer) => { const at = path.join(dir, 'delivery', f); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, b) }
+  const room = glb(word), skin = Buffer.from('skin'), url = `/rooms/copper/room.${sha(room).slice(0, 8)}.glb`, own = `/skins/copper-low.${sha(skin).slice(0, 8)}.skin`, works: Works = { files: { 'a.far.glb': sha(glb('far')), 'a.glb': sha(glb('near')) } }, index = { rooms: { copper: { glb: url, skins: { low: 'low' } } }, skins: { low: { files: { colour: { steps: [[0, own]] } } } } }
+  put(url, room); put(own, skin); put('pieces/a.far.glb', glb('far')); put('pieces/a.glb', glb('near'))
+  for (const [f, v] of [['public/rooms/index.json', index], ['scripts/deploy/works.json', works]] as const) { fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.writeFileSync(path.join(dir, f), JSON.stringify(v)) }
+  return { dir, delivery: path.join(dir, 'delivery'), index, works, r: release(index, works), away: () => fs.rmSync(dir, { recursive: true, force: true }) }
+}
+const run = (dir: string, env: Record<string, string>, ...a: string[]) => new Promise<{ code: number; said: string }>((f) => execFile(process.execPath, [SCRIPT, ...a], { cwd: dir, env: { ...process.env, S3_PREFIX: 'metal/', DELIVERY: '', S3_BUCKET: '', S3_PUBLIC_BASE_URL: '', ...env } }, (e, out, err) => f({ code: e ? Number(e.code) : 0, said: out + err })))
+
+test('a release is known by its rooms and its works, and by nothing else', () => {
+  const m = museum(), other = museum('two'); try {
+    assert.equal(m.r.count, 4); assert.match(m.r.name, /^[0-9a-f]{12}$/); assert.notEqual(m.r.name, other.r.name); assert.equal(m.r.set, other.r.set); assert.equal(release(m.index, { files: { 'a.glb': m.works.files['a.glb'], 'a.far.glb': m.works.files['a.far.glb'] }, missing: [{ id: 'z' }] }).name, m.r.name)
+    assert.equal(placeOf('rooms/copper/x.glb', 's'), 'files/rooms/copper/x.glb'); assert.equal(placeOf('pieces/a.glb', 's'), 'works/s/a.glb')
+  } finally { m.away(); other.away() }
+})
+test('only the files of the release are sent, and each only as it was packed', () => {
+  const m = museum(); try {
+    assert.deepEqual(faults(m.delivery, m.r, m.works), []); fs.writeFileSync(path.join(m.delivery, 'skins/more.skin'), 'x'); fs.writeFileSync(path.join(m.delivery, 'pieces/a.glb'), glb('other')); fs.rmSync(path.join(m.delivery, 'pieces/a.far.glb')); const said = faults(m.delivery, m.r, m.works).join('\n')
+    assert.match(said, /more\.skin belongs to no room/); assert.match(said, /a\.glb is another file/); assert.match(said, /a\.far\.glb is not there/)
+  } finally { m.away() }
+})
+test('no command but a copy of new files into metal/ gets through', () => {
+  const to = 's3://b/metal/files/rooms', ok = ['--no-overwrite']; for (const a of [['cp', 'x', to, ...ok], ['cp', 'x', 's3://b/metal/files/skins', ...ok], ['cp', 'x', 's3://b/metal/works/0123456789ab', ...ok], ['cp', 'x', 's3://b/metal/complete/0123456789ab.txt', ...ok]]) assert.equal(refused(a), '')
+  for (const a of [['rm', to], ['mv', 'x', to, ...ok], ['sync', 'x', to, '--delete'], ['cp', 's3://b/x', to, ...ok], ['cp', 'x', to], ['cp', 'x', to, ...ok, '--acl', 'public-read'], ...['stone/files/rooms', 'clay/files/rooms', 'files/rooms', '', 'metal', 'metals/files/rooms', 'metal/files', 'metal/files/rooms/../../../stone', 'metal/uploads', 'stone/metal/files/rooms'].map((k) => ['cp', 'x', `s3://b/${k}`, ...ok])]) assert.notEqual(refused(a), '', a.join(' '))
+})
+test('a build asks the store for its own release, and stops when it is not there', async () => {
+  const m = museum(), asked: string[] = []; let answer = { status: 200, body: '4\n' }; const cdn = http.createServer((q, r) => { asked.push(q.url ?? ''); r.statusCode = answer.status; r.end(answer.body) }); await new Promise<void>((f) => cdn.listen(0, '127.0.0.1', f)); const env = { S3_PUBLIC_BASE_URL: `http://127.0.0.1:${(cdn.address() as AddressInfo).port}/` }, out = path.join(m.dir, 'assets.json')
+  try {
+    const good = await run(m.dir, env, 'build'); assert.equal(good.code, 0, good.said); assert.deepEqual(asked, [`/metal/complete/${m.r.name}.txt`]); const a = JSON.parse(fs.readFileSync(out, 'utf8')) as Record<string, string>; assert.match(a.files, /\/metal\/files$/); assert.ok(a.works.endsWith(`/metal/works/${m.r.set}`)); fs.rmSync(out)
+    for (const [next, why] of [[{ status: 404, body: '' }, /answers 404/], [{ status: 200, body: '3' }, /counts 3 files, this commit asks for 4/], [{ status: 503, body: '' }, /answers 503/]] as const) { answer = next; const r = await run(m.dir, env, 'build'); assert.equal(r.code, 1); assert.match(r.said, /STOPPED/); assert.match(r.said, why); assert.ok(!fs.existsSync(out)) }
+    const inside = await run(m.dir, { ...env, DELIVERY: 'inside' }, 'build'); assert.equal(inside.code, 0, inside.said); assert.ok(!fs.existsSync(out)); assert.match((await run(m.dir, {}, 'build')).said, /S3_PUBLIC_BASE_URL is not set/)
+  } finally { cdn.close(); m.away() }
+})
+
+const AWS = spawnSync('aws', ['--version']).status === 0
+/** The real copies against a bucket on this machine that, like the real one, refuses a name that is taken when it is asked to. */
+async function bucket(m: ReturnType<typeof museum>, held: Map<string, Buffer>, more: Record<string, string> = {}, ...args: string[]) {
+  const s3 = http.createServer((q, r) => { const all: Buffer[] = []; q.on('data', (b: Buffer) => all.push(b)); q.on('end', () => {
+    const p = decodeURIComponent((q.url ?? '').split('?')[0]); if (p.startsWith('/cdn/')) { const b = held.get(p.slice(5)); r.statusCode = b ? 200 : 404; if (b) r.setHeader('content-length', b.length); return r.end(q.method === 'HEAD' ? undefined : b) }
+    const k = p.replace(/^\/b\//, ''); if (q.method !== 'PUT') { r.statusCode = 405; return r.end() } if (q.headers['if-none-match'] === '*' && held.has(k)) { r.statusCode = 412; return r.end('<?xml version="1.0"?><Error><Code>PreconditionFailed</Code><Message>taken</Message></Error>') }
+    let b: Buffer = Buffer.concat(all); if (/aws-chunked/.test(String(q.headers['content-encoding'])) || /STREAMING/.test(String(q.headers['x-amz-content-sha256']))) { const at = b.indexOf('\r\n'), n = parseInt(b.toString('latin1', 0, at), 16); b = b.subarray(at + 2, at + 2 + n) } held.set(k, Buffer.from(b)); r.setHeader('ETag', '"e"'); r.end()
+  }) })
+  await new Promise<void>((f) => s3.listen(0, '127.0.0.1', f)); const at = `http://127.0.0.1:${(s3.address() as AddressInfo).port}`
+  try { return await run(m.dir, { AWS_ENDPOINT_URL: at, AWS_ACCESS_KEY_ID: 'x', AWS_SECRET_ACCESS_KEY: 'x', AWS_REGION: 'us-east-1', AWS_EC2_METADATA_DISABLED: 'true', S3_BUCKET: 'b', S3_PUBLIC_BASE_URL: `${at}/cdn`, ...more }, 'send', m.delivery, ...args) } finally { s3.close() }
+}
+test('two versions lie side by side in the store, and what was there stays as it was', { skip: AWS ? false : 'no aws command here' }, async () => {
+  const a = museum(), b = museum('two'), held = new Map<string, Buffer>([['stone/x', Buffer.from('stone')]]); try {
+    const first = await bucket(a, held); assert.equal(first.code, 0, first.said); const before = new Map(held), second = await bucket(b, held); assert.equal(second.code, 0, second.said)
+    for (const [k, v] of before) assert.deepEqual(held.get(k), v, k); for (const m of [a, b]) { assert.equal(String(held.get(`metal/complete/${m.r.name}.txt`)), '4'); for (const u of m.r.rooms) assert.ok(held.has(`metal/files${u}`), u) } assert.ok(held.has(`metal/works/${a.r.set}/a.glb`)); assert.equal(held.size, 1 + 4 + 1 + 1 + 1)
+    assert.match((await bucket(a, held)).said, /already in the store/)
+  } finally { a.away(); b.away() }
+})
+test('a file under the same name but of another size leaves the release unfinished; a wrong prefix and missing works send nothing', { skip: AWS ? false : 'no aws command here' }, async () => {
+  const m = museum(), held = new Map([[`metal/files${m.r.rooms[0]}`, Buffer.from('short')]]); try {
+    const r = await bucket(m, held); assert.notEqual(r.code, 0); assert.match(r.said, /stays unfinished/); assert.ok(![...held.keys()].some((k) => k.includes('complete')))
+    const none = new Map<string, Buffer>(); for (const p of ['stone/', '', 'metal/../stone/', 'metal']) assert.notEqual((await bucket(m, none, { S3_PREFIX: p })).code, 0, p)
+    fs.writeFileSync(path.join(m.dir, 'scripts/deploy/works.json'), JSON.stringify({ ...m.works, missing: [{ id: 'z' }] })); assert.match((await bucket(m, none)).said, /1 works of the collection are in no archive: z/); assert.equal(none.size, 0); assert.equal((await bucket(m, none, {}, '--incomplete')).code, 0)
+  } finally { m.away() }
+})
+test('names with a hash lead to the store, the index of the rooms does not', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'config-')), was = process.cwd(); fs.writeFileSync(path.join(dir, 'assets.json'), JSON.stringify({ files: 'https://s/metal/files', works: 'https://s/metal/works/0' }))
+  try {
+    process.chdir(dir); const { default: c } = (await import('../../next.config')) as unknown as { default: { redirects(): Promise<{ source: string; destination: string }[]> } }, all = await c.redirects(); process.chdir(was)
+    const { pathToRegexp, compile } = createRequire(import.meta.url)('next/dist/compiled/path-to-regexp') as { pathToRegexp: (s: string, k: { name: string }[]) => RegExp; compile: (s: string) => (v: object) => string }
+    const to = (u: string) => { for (const { source, destination } of all) { const keys: { name: string }[] = [], hit = pathToRegexp(source, keys).exec(u); if (hit) return compile(destination.replace('https://s', ''))(Object.fromEntries(keys.map((k, i) => [k.name, k.name === 'path' ? hit[i + 1].split('/') : hit[i + 1]]))) } return null }
+    assert.equal(to('/rooms/copper/light-north.0123abcd.part'), '/metal/files/rooms/copper/light-north.0123abcd.part'); assert.equal(to('/skins/copper-low-rm-step0.0123abcd.skin'), '/metal/files/skins/copper-low-rm-step0.0123abcd.skin'); assert.equal(to('/pieces/a.far.glb'), '/metal/works/0/a.far.glb'); assert.equal(to('/rooms/index.json'), null); assert.equal(to('/rooms/copper/x.glb'), null)
+  } finally { process.chdir(was); fs.rmSync(dir, { recursive: true, force: true }) }
+})

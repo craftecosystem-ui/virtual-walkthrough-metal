@@ -3,7 +3,7 @@
  *   node scripts/deploy/gather.mjs check            compares the list with what GitHub says of the releases: every archive is there with the digest that is
  *                                                   entered, nothing refused is in it, and what is newer and not entered is named. Downloads nothing
  *   node scripts/deploy/gather.mjs room <id> <to>   fetches one room with its skins into the folder <to>/<id>, which must not exist
- *   node scripts/deploy/gather.mjs works <to>       fetches the works that the collection names into <to>, and says which are not in any archive
+ *   node scripts/deploy/gather.mjs works <to>       fetches the works that the collection names into <to>, says which are not in any archive, and writes works.json
  * No key is needed: the repository is public. What was fetched is unpacked only after its digest has been compared.
  */
 import { spawnSync } from 'node:child_process'
@@ -104,6 +104,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     console.log(`${Object.keys(l.rooms).length} rooms and ${l.works.length} archives of works are entered, ${(size / 1e9).toFixed(2)} GB in ${all.length} files; refused by name: ${Object.keys(l.refused).join(', ')}`)
     for (const n of notes) console.log(`note: ${n}`); for (const w of wrong) console.log(`WRONG: ${w}`); if (wrong.length) process.exitCode = 1; else console.log('every archive is there with the digest that is entered')
   } else if (what === 'room' && a && b) await room(a, b)
-  else if (what === 'works' && a) { const { files, missing } = await works(a); console.log(`${files.length} files of works`); for (const m of missing) console.log(`missing: ${m.id} "${m.title}" on ${m.slot}: ${m.no.join(' ')}`) }
+  else if (what === 'works' && a) { const { files, missing } = await works(a); fs.writeFileSync(path.join(HERE, 'works.json'), `${JSON.stringify({ files: Object.fromEntries(files.sort().map((f) => [f, createHash('sha256').update(fs.readFileSync(path.join(a, f))).digest('hex')])), missing: missing.map(({ id, slot, no }) => ({ id, slot, no })) }, null, 1)}\n`); console.log(`${files.length} files of works`); for (const m of missing) console.log(`missing: ${m.id} "${m.title}" on ${m.slot}: ${m.no.join(' ')}`) }
   else { console.log('gather.mjs check | room <id> <folder> | works <folder>'); process.exitCode = 1 }
 }

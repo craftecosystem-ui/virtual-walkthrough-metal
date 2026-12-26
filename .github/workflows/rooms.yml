@@ -63,20 +63,56 @@ jobs:
           cache-dependency-path: museum/package-lock.json
       - run: npm ci
       # pictures that were packed before are not packed again: the packer knows each by what it is made of
-      - uses: actions/cache/restore@v6
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: museum/node_modules/.cache/skins
           key: skins-${{ matrix.room }}-${{ github.run_id }}
           restore-keys: skins-${{ matrix.room }}-
       - run: npx tsx scripts/deploy/rooms.mjs one ${{ matrix.room }} "$RUNNER_TEMP/part"
       - if: always()
-        uses: actions/cache/save@v6
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: museum/node_modules/.cache/skins
           key: skins-${{ matrix.room }}-${{ github.run_id }}
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: room-${{ matrix.room }}
           path: ${{ runner.temp }}/part
+          compression-level: 0
+          retention-days: 90
+
+  lay:
+    name: all of it together
+    needs: pack
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: museum
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: room-*
+          path: ${{ runner.temp }}/parts
+      - run: node scripts/deploy/rooms.mjs join "$RUNNER_TEMP/parts"
+      - run: node scripts/deploy/gather.mjs works "$RUNNER_TEMP/delivery/pieces"
+      - run: node scripts/deploy/rooms.mjs works "$RUNNER_TEMP/delivery/pieces"
+      # what the repository keeps of it: the index, the list of the works and what the staff pages know of the cases
+      - run: |
+          mkdir -p "$RUNNER_TEMP/kept"
+          cp public/rooms/index.json scripts/deploy/works.json src/metal/content/cases.json "$RUNNER_TEMP/kept/"
+          cp -r public/rooms public/skins "$RUNNER_TEMP/delivery/"
+          rm "$RUNNER_TEMP/delivery/rooms/index.json"
+      - run: node scripts/deploy/pieces.mjs dry "$RUNNER_TEMP/delivery"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kept
+          path: ${{ runner.temp }}/kept
+          retention-days: 90
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: delivery
+          path: ${{ runner.temp }}/delivery
           compression-level: 0
           retention-days: 90

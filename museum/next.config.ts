@@ -1,7 +1,9 @@
 import fs from 'node:fs'
 import type { NextConfig } from 'next'
 
-const cdn = fs.existsSync('assets.json') ? (JSON.parse(fs.readFileSync('assets.json', 'utf8')) as { base: string }).base : null
+/** Where rooms, skins and works lie, when they are not in public/: scripts/deploy/pieces.mjs writes it before the build. */
+const store = fs.existsSync('assets.json') ? (JSON.parse(fs.readFileSync('assets.json', 'utf8')) as { files: string; works: string }) : null
+const HASHED = ':file.:hash([0-9a-f]{8}).:kind'
 
 /**
  * Sutradhar, the museums' common office, under /sutradhar of this site when SUTRADHAR_URL names its deployment: https://<host> and
@@ -29,7 +31,12 @@ const nextConfig: NextConfig = {
     return { beforeFiles: office ? [{ source: '/sutradhar', destination: `${office}/sutradhar` }, { source: '/sutradhar/:path+', destination: `${office}/sutradhar/:path+` }] : [], afterFiles: [], fallback: origin ? [{ source: '/deepzoom/:path*', destination: `${origin}/deepzoom/:path*` }] : [] }
   },
   async redirects() {
-    return cdn ? [{ source: '/pieces/:path*', destination: `${cdn}/pieces/:path*`, permanent: false }] : []
+    // only names that carry a hash: /rooms/index.json is the site's own, and says which of them are of this version
+    return store ? [
+      { source: `/rooms/:room/${HASHED}`, destination: `${store.files}/rooms/:room/:file.:hash.:kind`, permanent: false },
+      { source: `/skins/${HASHED}`, destination: `${store.files}/skins/:file.:hash.:kind`, permanent: false },
+      { source: '/pieces/:path*', destination: `${store.works}/:path*`, permanent: false },
+    ] : []
   },
   async headers() {
     const security = [
@@ -48,12 +55,13 @@ const nextConfig: NextConfig = {
     return [
       // Sutradhar sends its own, which are stricter: this site's must not take their place
       { source: office ? '/((?!sutradhar(?:/|$)).*)' : '/:path*', headers: security },
-      { source: '/rooms/:room/:file.:hash([0-9a-f]{8}).:kind', headers: forever },
-      { source: '/skins/:file.:hash([0-9a-f]{8}).:kind', headers: forever },
+      { source: `/rooms/:room/${HASHED}`, headers: forever },
+      { source: `/skins/${HASHED}`, headers: forever },
       { source: '/basis/:path*', headers: immutable },
       { source: '/world/:file.webp', headers: immutable },
       { source: '/rooms/index.json', headers: [{ key: 'Cache-Control', value: 'no-cache' }] },
-      { source: '/pieces/:path*', headers: immutable },
+      // the way to the store leads to another folder with each new set of works; what lies there is kept for a year
+      { source: '/pieces/:path*', headers: store ? [{ key: 'Cache-Control', value: 'public, max-age=300' }] : immutable },
       { source: '/games/:path*', headers: immutable },
       { source: '/making/:path*', headers: immutable },
       { source: '/admin/:path*', headers: [{ key: 'X-Frame-Options', value: 'DENY' }, { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" }] },
