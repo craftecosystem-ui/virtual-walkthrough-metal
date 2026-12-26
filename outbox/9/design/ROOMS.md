@@ -51,7 +51,7 @@ The small laptop chip decides. Measured on a notebook's small Radeon: 26 millise
 | | triangles |
 |---|---:|
 | A bell from inside | 120,000 |
-| The same bell seen from its neighbours or from the chain | 24,000, a second mesh `far.glb` |
+| The same bell seen from its neighbours or from the chain | 24,000, a second mesh `far.glb`; the Voice ring 40,000 |
 | Half a ring | 70,000 |
 | Shaft wall, gong, post | 70,000, 30,000, 24,000 |
 | Great bell from outside, its hollow, the seven rings | 90,000, 60,000, 56,000 |
