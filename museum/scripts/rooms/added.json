@@ -1,7 +1,6 @@
 {
   "fire": {
-    "above": -2, "pit": -1, "sees": ["round"],
-    "dark": [{ "size": [15, 15], "count": 1 }, { "size": [6, 0.3], "count": 10 }, { "size": [1, 0.95], "power": [229.4, 296, 370], "count": 3 }]
+    "above": -2, "pit": -1, "sees": ["round"]
   },
   "house": {
     "dark": [

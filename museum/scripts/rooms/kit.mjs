@@ -4,7 +4,7 @@ import zlib from 'node:zlib'
 import { createHash } from 'node:crypto'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
-import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads'
+import { isMainThread, parentPort, threadId, Worker, workerData } from 'node:worker_threads'
 import { createDefaultContainer, read, write } from 'ktx-parse'
 import * as THREE from 'three'
 
@@ -21,7 +21,7 @@ export const basis = () => (ready ??= (async () => {
   fs.mkdirSync(HOLD, { recursive: true })
   for (const [name, sum] of Object.entries(SUMS)) {
     const at = path.join(HOLD, name)
-    if (!fs.existsSync(at)) { const r = await fetch(FROM + name); if (!r.ok) throw new Error(`${name}: ${r.status}`); fs.writeFileSync(at, Buffer.from(await r.arrayBuffer())) }
+    if (!fs.existsSync(at)) { const r = await fetch(FROM + name); if (!r.ok) throw new Error(`${name}: ${r.status}`); const own = `${at}.${process.pid}-${threadId}`; fs.writeFileSync(own, Buffer.from(await r.arrayBuffer())); fs.renameSync(own, at) } // several hands fetch it at once: nobody may see half of it
     if (sum && sha(fs.readFileSync(at)) !== sum) throw new Error(`${name} is not the file this was written for`)
   }
   const m = { exports: {} }, src = fs.readFileSync(path.join(HOLD, 'basis_encoder.js'), 'utf8')
