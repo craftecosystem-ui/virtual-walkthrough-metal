@@ -2,13 +2,16 @@ import * as THREE from 'three'
 import { EYE, groundY, parted, STATION_BY_ID, THE_GONG, zoneIn, type ZoneId } from '../world/plan'
 import { Stroll, Way, type Route, type Spot } from '../world/way'
 import { Body, HARD, type Ask } from '../world/body'
+import { twinId } from '../world/twins'
 import type { Engine } from './engine'
 import { tell, type Surface } from './events'
 import { buzz } from './buzz'
+import { closer, freeWay, LEAN, room, WITHIN } from './leaning'
 import { openPad } from './pad'
 import { beforeStation, beforeWork, type Pose } from '../world/before'
 import { aimAt, FloorMarks, type Aim } from './walkto'
 import { get, set, subscribe } from './state'
+import type { Placed } from './works'
 import { setting } from '../sutradhar/lines'
 import { anyClosed, arriveAt, closed } from '../sutradhar/shown'
 
@@ -44,6 +47,10 @@ export class Visitor {
   aim: Aim | null = null
   get over() { return this.aim?.k === 'work' ? this.aim.id : null }
   private lean2 = 1
+  private into = 0
+  private off_ = new THREE.Vector3()
+  readonly upright = new THREE.Vector3()
+  private leant: Placed | null = null
   private near = 1
   onStation: (id: string) => void = () => {}
   onGong: () => void = () => {}
@@ -100,7 +107,7 @@ export class Visitor {
     on(c, 'pointercancel', (ev) => { this.fingers.delete(ev.pointerId); this.pinch = 0; if (this.drag?.id === ev.pointerId) this.drag = null })
     on(c, 'pointerleave', () => { this.mouse = null })
     on(c, 'wheel', (ev) => { const p = get().phase; if (p !== 'inspect' && p !== 'walk') return; ev.preventDefault(); const k = Math.exp(Math.max(-120, Math.min(120, ev.deltaMode ? ev.deltaY * 30 : ev.deltaY)) * (ev.ctrlKey ? 0.01 : 0.001)); if (p === 'inspect') e.zoom(k); else this.closer(k) }, { passive: false })
-    this.off.push(openPad(e), subscribe(() => { const p = get().phase; if (p === this.phase) return; this.phase = p; if (p !== 'walk') { this.hold(false); this.halt(); this.point(null); this.marks?.clear(); this.lean2 = this.near = 1 } if (p === 'inspect') { this.opened = performance.now(); this.level() } }))
+    this.off.push(openPad(e), subscribe(() => { const p = get().phase; if (p === this.phase) return; this.phase = p; if (p !== 'walk') { this.hold(false); this.halt(); this.point(null); this.marks?.clear(); this.lean2 = this.near = 1; this.rise() } if (p === 'inspect') { this.opened = performance.now(); this.level() } }))
   }
   private phase = get().phase
   private level() { const c = this.e.camera, a = c.fov, t0 = performance.now(), run = () => { if (get().phase !== 'inspect') return; const k = Math.min(1, (performance.now() - t0) / 450); c.fov = a + (this.e.fov - a) * ease(k); c.updateProjectionMatrix(); if (k < 1) requestAnimationFrame(run) }; if (Math.abs(a - this.e.fov) > 0.1) run() }
@@ -108,7 +115,28 @@ export class Visitor {
   look(dyaw: number, dpitch: number) { this.to.yaw += dyaw / this.near; this.to.pitch = clampPitch(this.to.pitch + dpitch / this.near) }
   /** By hand: as quickly as the curators and the visitor want it. */
   private hand(dyaw: number, dpitch: number) { const k = get().sense * setting('walking', 'look'); this.look(dyaw * k, dpitch * k) }
-  private closer(k: number) { this.lean2 = Math.max(1, Math.min(2.5, this.lean2 / k)) }
+  /** Nearer or further: before a work first the eye moves and then the lens, elsewhere the lens alone. */
+  private closer(k: number) {
+    if (this.e.eyes) return; const q = k < 1 ? this.seen() : null; if (q) this.leant = q
+    const d = this.leant ? this.middle(this.leant).sub(this.upright) : null, away = d?.length() ?? 0, free = q && d ? freeWay(this.upright.toArray(), d.divideScalar(away || 1).toArray(), Math.min(LEAN, away), this.e.about(), this.space) : 0
+    const l = closer({ into: this.into, lens: this.lean2 }, k, away, free); this.into = l.into; this.lean2 = l.lens
+  }
+  private middle(q: Placed) { return new THREE.Vector3(q.slot.x, q.slot.y + q.tall / 2, q.slot.z) }
+  private get space() { return room(upright(this.e.camera.aspect, this.e.fov) + Math.max(0, this.wide), this.e.camera.aspect) }
+  /** The work that is looked at and within reach. An enlargement and its work share a name; the one nearer to the line of sight is meant. */
+  private seen(): Placed | null {
+    const at = this.mouse ?? new THREE.Vector2(), a = aimAt(this.e, at); if (a?.k !== 'work' || a.far) return null
+    const r = new THREE.Raycaster(); r.setFromCamera(at, this.e.camera); let best: Placed | null = null, least = Infinity
+    for (const q of this.e.works.aims) { if (q.piece.id !== a.id && q.piece.id !== twinId(a.id)) continue; const m = this.middle(q); if (m.distanceTo(this.upright) - q.radius > WITHIN) continue; const off = r.ray.distanceToPoint(m) / Math.max(q.radius, q.tall / 2); if (off < least) { least = off; best = q } }
+    return best
+  }
+  /** The eye leans from where it stands upright, along a way that is free. The way is asked for again at every picture, because the feet may move. */
+  private leaning(c: THREE.PerspectiveCamera, dt: number, calm: boolean) {
+    this.upright.copy(c.position); if (this.e.eyes) this.into = 0; const want = new THREE.Vector3(), o = this.off_
+    if (this.into && this.leant) { want.copy(this.middle(this.leant)).sub(this.upright); const away = want.length(); if (want.dot(c.getWorldDirection(new THREE.Vector3())) < away * 0.64) { this.into = 0; want.set(0, 0, 0) } else want.setLength(Math.min(this.into, away)) }
+    o.lerp(want, calm || this.e.eyes ? 1 : 1 - Math.exp(-dt * 8)); const l = o.length(); if (l < 0.001) { o.set(0, 0, 0); if (!this.into) this.leant = null; return }
+    o.setLength(Math.min(l, freeWay(this.upright.toArray(), o.clone().divideScalar(l).toArray(), l, this.e.about(), this.space))); c.position.add(o)
+  }
   private point(a: Aim | null) {
     const was = this.over; this.aim = a; if (this.over && this.over !== was) set({ near: this.over })
     const swims = !!this.body && this.body.wet !== 'dry', floor = a?.k === 'floor' && (!a.wet || swims) && setting('walking', 'click') ? a : null
@@ -173,7 +201,7 @@ export class Visitor {
     if (is === 'there' && (!t.face || Math.abs(around(t.face.yaw - this.yaw)) < 0.03)) { const then = t.then; this.halt(); then?.() }
   }
   place(x: number, z: number, yaw: number, pitch: number, y: number) {
-    this.yaw = (yaw * Math.PI) / 180; this.pitch = (pitch * Math.PI) / 180; this.halt(); this.lean2 = this.near = 1; this.dip = this.dipV = this.lean = this.down = 0; this.lid = 1; this.glide = null; this.eye = setting('walking', 'eyes'); this.inside = null
+    this.yaw = (yaw * Math.PI) / 180; this.pitch = (pitch * Math.PI) / 180; this.halt(); this.lean2 = this.near = 1; this.rise(); this.dip = this.dipV = this.lean = this.down = 0; this.lid = 1; this.glide = null; this.eye = setting('walking', 'eyes'); this.inside = null
     if (this.body) { this.body.place(x, y, z); this.pos.copy(this.body.p) } else this.pos.set(x, y, z)
     this.update(0)
   }
@@ -193,9 +221,9 @@ export class Visitor {
     const has = (...a: string[]) => a.some((q) => k.has(q)), fz = +has('KeyW', 'ArrowUp') - +has('KeyS', 'ArrowDown') - this.stick.y, fx = +has('KeyD') - +has('KeyA') + this.stick.x, len = Math.hypot(fx, fz)
     const turn = +has('ArrowRight') - +has('ArrowLeft'); if (turn) { this.halt(); this.look(turn * dt * setting('walking', 'turnKeys'), 0) }
     ask.run = has('ShiftLeft', 'ShiftRight') || Math.hypot(this.stick.x, this.stick.y) > 0.97; ask.jump = (has('Space') || this.hop) && setting('walking', 'jump'); ask.down = has('KeyC')
-    if (len > 0.05) { const a = Math.min(1, len) / len; this.halt(); this.lean2 = 1; ask.x = (Math.cos(this.yaw) * fx + Math.sin(this.yaw) * fz) * a; ask.z = (Math.sin(this.yaw) * fx - Math.cos(this.yaw) * fz) * a; if (fz < 0) ask.pitch = -ask.pitch }
+    if (len > 0.05) { const a = Math.min(1, len) / len; this.halt(); this.lean2 = 1; this.into = 0; ask.x = (Math.cos(this.yaw) * fx + Math.sin(this.yaw) * fz) * a; ask.z = (Math.sin(this.yaw) * fx - Math.cos(this.yaw) * fz) * a; if (fz < 0) ask.pitch = -ask.pitch }
     else if (ask.jump) this.halt()
-    else if (this.trip) { this.lean2 = 1; this.travel(this.trip, dt, ask) }
+    else if (this.trip) { this.lean2 = 1; this.into = 0; this.travel(this.trip, dt, ask) }
     return ask
   }
 
@@ -218,7 +246,7 @@ export class Visitor {
     const swim = b && (b.wet === 'swim' || b.wet === 'under'), t = performance.now() / 1000, float = swim && !calm ? Math.sin(t * 1.35) * 0.035 + Math.sin(t * 0.83 + 1) * 0.025 : 0
     const side = b ? (b.v.x * Math.cos(this.yaw) + b.v.z * Math.sin(this.yaw)) / 6 : 0, roll = calm ? 0 : swim ? Math.sin(t * 0.9) * 0.012 : -side * 0.018 + (b && b.climb >= 0 ? Math.sin(b.climb * Math.PI) * 0.045 : 0); this.lean += (roll - this.lean) * (1 - Math.exp(-dt * 7))
     c.position.set(this.pos.x + Math.cos(this.yaw) * Math.cos(ph) * 0.012 * amp, this.pos.y + this.eye + this.dip + float - Math.abs(Math.sin(ph)) * 0.024 * amp, this.pos.z + Math.sin(this.yaw) * Math.cos(ph) * 0.012 * amp)
-    c.rotation.set(this.pitch + (calm ? 0 : this.dip * 0.22), -this.yaw, this.lean, 'YXZ')
+    c.rotation.set(this.pitch + (calm ? 0 : this.dip * 0.22), -this.yaw, this.lean, 'YXZ'); this.leaning(c, dt, calm)
     if (this.glide) { const g = this.glide; g.k = Math.min(1, g.k + dt / 0.7); const q = ease(g.k); c.position.lerpVectors(g.p, c.position, q); c.quaternion.slerpQuaternions(g.q, c.quaternion, q); if (g.k >= 1) this.glide = null }
     const open = calm || !b ? 0 : Math.min(1, Math.max(0, (speed - 3.4) / 2.5)) * 5 + Math.min(9, Math.max(0, -b.v.y - 9) * 0.5); this.wide += (open - this.wide) * (1 - Math.exp(-dt * 4));
     this.near += (this.lean2 - this.near) * (calm ? 1 : 1 - Math.exp(-dt * 8)); const own = upright(c.aspect, this.e.usual ? this.e.fov + setting('walking', 'wide') - 60 : this.e.fov) + this.wide, fov = this.near > 1.001 ? (Math.atan(Math.tan((own * Math.PI) / 360) / this.near) * 360) / Math.PI : own; if (Math.abs(c.fov - fov) > 0.02) { c.fov = dt && !calm ? c.fov + (fov - c.fov) * (1 - Math.exp(-dt * 14)) : fov; c.updateProjectionMatrix() }
@@ -237,6 +265,7 @@ export class Visitor {
       tell(m)
     }
   }
+  private rise() { this.into = 0; this.off_.set(0, 0, 0); this.leant = null }
   get drip() { return Math.min(1, this.wetFeet / 24) }
   dispose() { this.off.forEach((f) => f()) }
 }

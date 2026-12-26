@@ -134,6 +134,13 @@ export class House {
   }
   /** Whether the true room is shown here, and not only plain walls. */
   shows(space: string) { return this.bySpace.has(space) }
+  /** The finest shape of every room about a point, as it is drawn. */
+  *drawn(at: THREE.Vector3): Generator<THREE.Mesh> {
+    for (const s of this.suites) if (s.state === 'here') for (const p of s.places) {
+      const from = p.root.visible ? p.shapes[Math.max(0, listsOf(s.info).findIndex((l) => l.file === s.info.glb))] : null; if (!from || (s.info.bounds && s.box.distanceToPoint(p.root.worldToLocal(at.clone())) > 2)) continue
+      const l: THREE.Mesh[] = []; from.traverse((n) => { if ((n as THREE.Mesh).isMesh) l.push(n as THREE.Mesh) }); yield* l
+    }
+  }
   /** Where furniture stands in the rooms, as posts: the visitor, the finder of ways and the map all ask here, whether the room is loaded or not. */
   readonly furniture: Post[] = []
   private lightOf(s: Suite, turn: THREE.Matrix4): Lighting {

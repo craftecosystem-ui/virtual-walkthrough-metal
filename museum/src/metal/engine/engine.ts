@@ -12,6 +12,8 @@ import { plainId } from '../world/twins'
 import { Film } from './film'
 import { firstCorner, type Uniforms } from './glsl'
 import { House } from './house'
+import type { About } from './leaning'
+import { pick, shapeOf } from './nearby'
 import { tell } from './events'
 import type { Live, LiveMaker } from './live'
 import { Plain, theRough } from './plain'
@@ -116,6 +118,19 @@ export class Engine {
   obstacles() { return [...this.works.obstacles(), ...this.house.furniture] }
   floorOf(q: Placed) { return this.works.floorOf(q) }
   stood(id: string) { return this.works.stood(id) }
+  private close = { at: new THREE.Vector3(1e9, 0, 0), when: 0, of: [] as THREE.Mesh[], shape: null as ReturnType<typeof shapeOf> }
+  /** All that an eye leaning in has to keep clear of: stands as they are drawn, furniture, works and the glass about them. */
+  about(): About {
+    const eye = this.visitor.upright, k = this.close, far = eye.distanceTo(k.at) > 0.25, now = performance.now()
+    if (far || now - k.when > 4000) { const l = [...this.house.drawn(eye)]; k.when = now; if (far || l.length !== k.of.length || l.some((m, i) => m !== k.of[i])) { k.at.copy(eye); k.of = l; k.shape = shapeOf(pick(l, eye, 1.1)) } }
+    const shape = k.shape, wall = (p: Spot3, most: number) => { at.set(...p); return Math.min(c ? c.away(at, most) : most, shape?.closestPointToPoint(at, undefined, 0, most)?.distance ?? most) }
+    const all = [...this.works.aims], own = [...this.placed.values()], c = this.visitor.body?.c, at = new THREE.Vector3()
+    return {
+      rounds: [...own.flatMap((q) => this.floorOf(q).map((o) => ({ ...o, r: o.r / 1.15, y1: q.slot.y }))), ...this.house.furniture],
+      works: all.map((q) => ({ x: q.slot.x, z: q.slot.z, r: q.radius, y0: q.slot.y, y1: q.slot.y + q.tall })),
+      cases: [...new Set(all.map((q) => P.SLOT_BY_ID[q.slot.id] ?? q.slot))].filter((s) => s.case), wall,
+    }
+  }
   pick(ndc: THREE.Vector2, max = 16) { return this.works.pick(ndc, this.sees(get().zone), max) }
   pickCase(o: Spot3, d: Spot3) { const sees = this.sees(get().zone); return pointed([...this.works.aims].filter((q) => sees.includes(q.slot.zone) && pressOf(plainId(q.piece.id)) !== 'none'), o, d, (q) => P.SLOT_BY_ID[q.slot.id] ?? q.slot) }
   /** Whether a point of the picture lies beside the work that is held close. */

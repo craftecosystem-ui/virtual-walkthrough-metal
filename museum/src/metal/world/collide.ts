@@ -92,5 +92,7 @@ export class Collider {
   }
   free(x: number, y: number, z: number, lo: number, hi: number, r: number): boolean { const t: Touch[] = []; this.push(this.fnp.set(x, y, z), lo, hi, r, t, 1); return !t.length || t[0].depth < 0.02 }
   private fnp = new V()
+  /** How far the nearest wall, floor or vault is from a point, up to `most`. */
+  away(p: THREE.Vector3, most: number): number { return this.bvh.closestPointToPoint(p, undefined, 0, most)?.distance ?? most }
 }
 const DOWN = new V(0, -1, 0)
