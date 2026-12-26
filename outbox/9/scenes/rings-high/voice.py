@@ -563,7 +563,7 @@ def halls(R):
         for u in (-5.5, 5.5):  # well under the vault, so that no lobe is burnt; each lights the far corner and the wall across
             beam(R, pt(15.5, z + u, Y + 3.1), pt(EDGE, z - u, Y + 6.0), 300, (1, .88, .72), (1.6, 1.0), 140)
             beam(R, pt(20.6, z + u, Y + 3.3), pt(12.0, z - u, Y + 2.0), 190, (1, .88, .72), (1.6, 1.0), 140)  # and back: whoever returns to the gate sees lit walls too
-        s = next(q for q in P_["stands"] if q["id"] == f"voice-herald-{part}")  # two horns wound round each other: one holds the herald, one sings above it
+        s = HERALDS[part]  # two horns wound round each other: one holds the herald, one sings above it
         p = np.array([s["x"], 0, s["z"]])
         fill(R, H.Group(R, p, pt(15.5, z, 0) - p, Y), [(H.crook, (.0, 1.46, .34, 0, 3), WIDE, part), (H.sigh, (-.55, 2.80, .2), HIGH, None)], "herald", 0)
 
@@ -615,8 +615,11 @@ def before(side, i, u, y, d, to=(0, 1.55)):
     return G.at([u, y, d]), G.at([to[0], to[1], 0])
 
 
+HERALDS = {"north": {"x": 2.885, "z": -22.2134}, "south": {"x": -2.885, "z": 22.2134}}  # the foot of each pair of horns; the plan has the place of the work
+
+
 def near_herald():
-    s = next(q for q in P_["stands"] if q["id"] == "voice-herald-north")
+    s = HERALDS["north"]
     p = np.array([s["x"], 0, s["z"]])
     f = unit(pt(15.5, 0, 0) - p)
     return p + f * 1.95 + [0, Y + 1.60, 0], p + f * .3 + [0, Y + 1.47, 0]
