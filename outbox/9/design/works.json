@@ -7120,31 +7120,30 @@
     "far": {
      "file": "web/pieces/d4317629.far.glb",
      "triangles": 4800,
-     "bytes": 111348,
+     "bytes": 108564,
      "pictureMemoryMB": 3
     },
     "near": {
      "file": "web/pieces/d4317629.glb",
      "triangles": 34000,
-     "bytes": 1344648,
-     "pictureMemoryMB": 50
+     "bytes": 1295844,
+     "pictureMemoryMB": 45
     },
     "full": {
      "file": "web/pieces/d4317629.full.glb",
      "triangles": 275000,
-     "bytes": 5167328,
-     "pictureMemoryMB": 268
+     "bytes": 4916488,
+     "pictureMemoryMB": 179
     }
    },
    "made": {
     "turn": [],
     "scale": null,
-    "estimated": "roughness is our estimate; the photograph made 1.6 times as bright",
+    "estimated": "roughness is our estimate",
     "normals": null,
     "notes": [
      "lighter",
-     "size",
-     "brighter"
+     "size"
     ]
    }
   },

@@ -22,8 +22,8 @@ BASE = {2: (.105, .035), 5: (.115, .030), 7: (.060, .170), 3: (.075, .150), 8: (
 # five works stand on columns, each before a black slab: bearing, metres from the middle, column, height. The portrait (10) stands highest and has its place to itself
 ALONE = {9: (334, 5.9, .165, 1.20), 6: (315, 3.5, .21, 1.05), 4: (35, 4.8, .22, 1.08), 10: (215, 3.6, .165, 1.42), 11: (146, 3.4, .165, 1.08)}
 LEAF = {10: (.38, 2.75), 11: (.36, 2.40)}  # slabs that differ from the common one: half width, height
-KEY = {2: 2.4, 5: 1.25, 7: 1.1, 3: 1.6, 8: 1.05}  # lamps set so that every work is about 1.2 to 1.6 times as bright as in its own file
-ON = {9: 84, 6: 92, 4: 54, 10: 60, 11: 56}
+KEY = {2: 3.6, 5: 1.25, 7: 1.1, 3: 1.6, 8: 1.05}  # lamps set so that every work is about 1.2 to 1.6 times as bright as in its own file
+ON = {9: 84, 6: 92, 4: 54, 10: 60, 11: 66}
 POOL = 7.7  # metres from the middle to where the polished floor ends and the matt border begins
 LIFT = {8: -.0203, 9: .055, 11: .040}  # the lowest two centimetres of 8 are a modern pin, that belongs in the stand
 MORE = {1: 4, 11: 3.5}
