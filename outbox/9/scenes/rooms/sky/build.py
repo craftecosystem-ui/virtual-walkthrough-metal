@@ -8,6 +8,7 @@ import numpy as np
 from scipy.interpolate import RegularGridInterpolator
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import form
 import skins
 from ring import TAU, A0, A1, LOBBY, OUT, PICS, Room, plan, pt, r3, smooth, soften, unit
 from slab import slab
@@ -302,14 +303,32 @@ MEASURED = {"sky-east-1": (.13, .08), "sky-east-2": (.12, .12), "sky-east-5": (.
 
 def cut(id_, r):
     """Half the width and depth of a block: a hand's breadth more than its work, never thinner than a post."""
-    if id_ not in MEASURED:
+    if id_ not in GUEST and id_ not in MEASURED:
         return .72 * r, .72 * r
-    return tuple(max(.13, v / 2 + .08) for v in MEASURED[id_])
+    w, _, d = GUEST[id_][1] if id_ in GUEST else (MEASURED[id_][0], 0, MEASURED[id_][1])
+    return tuple(max(.13, v / 2 + .08) for v in (w, d))
 
 
 LAMP = {"sky-west-12": 7.5, "sky-east-8": 6, "sky-west-10": 24}      # where the measured brightness asks for another lamp
-GUEST = {"sky-east-12": ("37fd0d10", (.257, .38, .196), None), "sky-east-8": ("ec93d69f", (.313, .49, .305), None), "sky-west-12": ("98b148ff", (.084, .092, .109), None),
-         "sky-west-10": ("b7cc6215", (.371, .182, .369), 0), "sky-herald-south": ("ef00e052", (.324, .206, .209), 180), "sky-herald-north": ("2ca7ae8b", (1.0, .77, .332), 0)}
+# which work stands where; west-9 waits for the enlarged dial of c5d25a49, which gets a row of its own
+PLACE = {"sky-herald-south": "ef00e052", "sky-herald-north": "2ca7ae8b",
+         **{f"sky-east-{k}": w for k, w in enumerate("45cf60e5 d15e8aac 526ba97f 0be9c38a 1cd8e324 47a8a79e bf69eb00 ec93d69f acefc3a7 41e23659 51fbdc98 37fd0d10".split(), 1)},
+         **{f"sky-west-{k}": w for k, w in enumerate("c8c5919f 4c5a3594 c5d25a49 06da2877 73481300 943e853d b955b057 b607847a - b7cc6215 12875262 98b148ff".split(), 1)}}
+TURNED = {"sky-west-10": 0, "sky-herald-south": 180, "sky-herald-north": 0}     # all others turn their front to the visitor
+
+
+def guests():
+    """A stand and its lamps come by themselves with their work: its row in works.json and its file in the releases. "skip" in job.json holds one back. Where no works are unpacked at all, as on a desk, the rows are enough."""
+    skip = json.loads((Path(__file__).resolve().parent / "job.json").read_text(encoding="utf-8")).get("skip", [])
+    rows, box, out = {w["id"]: w for w in form.LISTED.get(ME, [])}, form.BELLS / "works", {}
+    for id_, w in PLACE.items():
+        if w in rows and w not in skip and (not box.exists() or (box / w / "info.json").exists()):
+            out[id_] = (w, tuple(round(rows[w][k], 3) for k in ("width", "height", "depth")), TURNED.get(id_))
+    print("works here:", ", ".join(f"{k} {v[0]}" for k, v in out.items()), "| still to come:", ", ".join(k for k in STAND if k not in out))
+    return out
+
+
+GUEST = guests()
 
 
 def gallery(R, west):
@@ -331,6 +350,7 @@ def gallery(R, west):
         top = block(R, id_, high, .36 if k <= 7 else .56, 1 if k <= 7 else -1, cut(id_, .36 if k <= 7 else .56))
         if id_ not in GUEST:
             continue
+        tall = GUEST[id_][1][1]
         if id_ in FORKS:
             top = cradle(R, id_, top, 1 if k <= 7 else -1)
         for_work(R, top, tall, LAMP.get(id_, 4 if tall < .6 else 16), 1 if k <= 7 else -1, .8 if k % 2 else -.8)
@@ -456,7 +476,7 @@ def halls(R):
         evening(R, EDGE, -1, z - LOBBY + .2, z + LOBBY - .2, high - .07, 12)
         evening(R, IN, 1, z - LOBBY + .4, z + LOBBY - .4, 8.36, 8)
         for s in ("south", "north"):
-            if s == part:
+            if s == part and f"sky-herald-{s}" in GUEST:
                 top = block(R, f"sky-herald-{s}", .92 if s == "south" else .62, .36 if s == "south" else .50, -1, (.26, .22) if s == "south" else (.54, .25))
                 w, size, turn = GUEST[f"sky-herald-{s}"]
                 R.guests.append(dict(stand=f"sky-herald-{s}", work=w, at=[float(v) for v in top], size=size, turn=turn))
@@ -507,7 +527,7 @@ def room():
 
 
 HULL = {"axis": [0, 0], "profile": [[23, round(Y, 2)], [22.5, round(Y + 4, 2)], [18, round(Y + 6.9, 2)], [IN, round(Y + 8.6, 2)]]}
-CAPTURES = [{"file": f"cap-{i + 1}.npy", "at": [round(float(v), 2) for v in p]} for i, p in enumerate((pt(16.6, 52, Y + 2.2), pt(17.4, 118, Y + 2.2), pt(16.6, 308, Y + 2.2), pt(17.4, 242, Y + 2.2), pt(17.4, 0, Y + 2.4), pt(17.4, 180, Y + 2.4)))]
+CAPTURES = [{"file": f"cap-{i + 1}.npy", "at": [round(float(v), 2) for v in p]} for i, p in enumerate((pt(16.4, 48, Y + 2.2), pt(16.8, 98, Y + 2.2), pt(17.2, 143, Y + 2.2), pt(16.6, 308, Y + 2.2), pt(17.4, 242, Y + 2.2), pt(17.4, 0, Y + 2.4), pt(17.4, 180, Y + 2.4)))]
 
 
 def table():
