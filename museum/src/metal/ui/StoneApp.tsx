@@ -26,6 +26,7 @@ import { offered, onDays } from '../sutradhar/shown'
 import { bringBack, daylight, openDaylight } from './daylight'
 import * as Regain from './regain'
 import { loadStoneContent } from '../content/load'
+import { brought } from './brought'
 import { applyFilm, connectStudio } from '../content/preview'
 import { hourAt, lightAt } from '../sky/sun'
 import { attach, backdrop, closePiece, closeStation, covered, current, enter, getPage, leaveFilm, nearest, onCue, openPiece, openStation, playFilm, playFrom, readLink, setHour, setPage, toast, visitPiece } from './session'
@@ -79,7 +80,7 @@ export default function StoneApp({ exhibition }: { exhibition?: string }) {
       try {
         // a page Sutradhar opened with ?review or a signed ?preview; null for every visitor
         const asked = switches(), office = asked && (await import('../../museum/sutradhar/page')); if (asked) office?.begin(asked, () => [current(), get()], /* what Escape closes here */ () => { const p = getPage(); return covered() || p.shoot || !!p.station || !!p.guide })
-        const [{ Engine: E }, { KEYS }, content] = await Promise.all([import('../engine/engine'), import('../engine/film'), loadStoneContent({ exhibition, preview: q.has('preview') && !asked?.preview, ...(asked && office ? { fetch: office.asking(asked) } : {}) })])
+        const [{ Engine: E }, { KEYS }, content] = await Promise.all([brought(() => import('../engine/engine'), () => dead), brought(() => import('../engine/film'), () => dead), loadStoneContent({ exhibition, preview: q.has('preview') && !asked?.preview, ...(asked && office ? { fetch: office.asking(asked) } : {}) })])
         if (dead) return
         if (content.values) { holdValues(content.values); dress(); dressPanels() } // with a curator's drafts in them, or newer than the page
         const e = (engine = new E(canvas, tier)); e.fixedScale = hold.current; e.tooMuch = () => { if (!hold.current && !forced && !shots) begunTooHigh(tier) }
