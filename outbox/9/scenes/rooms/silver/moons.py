@@ -239,10 +239,10 @@ def blind():
     return out
 
 
-def strips(at, w, to, power, rows=(2.65, 3.45), long=8.0, high=.12):
-    """Two narrow bright strips, one over the other, before a dark room: silver is known by dark next to bright. Every eye height sees the discs mirror what
+def strips(at, w, to, power, rows=(3.05, 3.80), long=8.0, high=.12):
+    """A narrow bright strip and a faint one over it, before a dark room: silver is known by dark next to bright. Every eye height sees the discs mirror what
     hangs between 2.4 and 3.7 m there, so they show on each disc from every side."""
-    for y, k in zip(rows, (1.4, 1.1)):
+    for y, k in zip(rows, (1.6, .4)):
         H.light("sheen", "AREA", at(0, w, y), power * k, MOONLIGHT, size=(long, high), to=at(0, 0, to), spread=120, seen=True)
 
 
@@ -250,15 +250,15 @@ def shine():
     """Moonlight: a lamp for each bright part, one for the full moon, and what the full moon sends down to the fountain."""
     for m in (NEW, HALF, OLD):                            # silver is seen by what it mirrors: a dark room, one narrow bright strip, a little blue from above
         at, out, side = frame(m)
-        strips(at, -4.2, 2.1, 2.2)
+        strips(at, -4.2, 2.1, 1.0)
         H.light("sheen", "AREA", at(.1, -4.3, 3.15), .6, MOONLIGHT, size=(7.4, 2.2), to=at(.1, 0, 2.2), spread=120, seen=True)
         H.light("sheen", "AREA", at(0, -2.6, 7.6), 2.6, (.30, .50, 1.0), size=(4.0, 1.6), to=at(0, 0, 2.0), spread=120, seen=True)
     o, n, v, side = axes(FULL)
     for e in (-1, 1):
         H.light("moon", "SPOT", o + n * 2.6 - UP * 1.2 + side * e * 1.5, 110, MOONLIGHT, size=.35, to=o, wide=46, blend=1.0)
     at = frame(FULL)[0]                                   # the full moon has a wide soft sheet too: it is the one thing that glows
-    for u, w, y, wide, high, power in ((-2.6, -4.3, 3.6, 2.2, 1.3, .28), (-.8, -4.3, 4.9, 1.7, 1.2, .16), (5.4, -3.6, 4.2, 3.6, 1.6, .56)):     # what it mirrors to the first door, to the middle, to the second door
-        H.light("sheen", "AREA", at(u, w, y), power, MOONLIGHT, size=(wide, high), to=o, spread=38, seen=True)
+    for u, w, y, wide, high, power in ((-2.6, -4.3, 3.6, 2.2, 1.3, .45), (-.4, -2.1, 4.75, 1.1, .7, .22), (5.4, -3.6, 4.2, 3.6, 1.6, .80)):     # what it mirrors to the first door, to the middle, to the second door
+        H.light("sheen", "AREA", at(u, w, y), power, MOONLIGHT, size=(wide, high), to=o, spread=60 if w > -3 else 38, seen=True)
     H.light("full", "SPOT", o + n * .60 - UP * .7, 260, MOONLIGHT, size=.30, to=np.array([C[0], TOP, C[2]]), wide=22, blend=.8)
     w = WORKS["silver"][1]["height"]
     great = np.array([C[0], TOP + GREAT * w * .55, C[2]])
