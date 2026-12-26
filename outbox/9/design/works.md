@@ -1,6 +1,6 @@
 # The works of the first part
 
-State of 24 December 2026, 10:12 UTC. The lists of the brass and the gold bell are of 25 December 2026, that of the thread bell of 26 December 2026. The House was added on the same day. 168 places; 168 works are prepared in three files each (far, near, full). Sizes are height × width × depth in centimetres, as the work stands in the museum. Every licence was read on the model's own record. A dash in the last column means that none of these facts is missing. All other values are in works.json.
+State of 24 December 2026, 10:12 UTC. The lists of the brass and the gold bell are of 25 December 2026, that of the thread bell of 26 December 2026. The House was added on the same day. 168 places; 167 works are prepared in three files each (far, near, full). Sizes are height × width × depth in centimetres, as the work stands in the museum. Every licence was read on the model's own record. A dash in the last column means that none of these facts is missing. All other values are in works.json.
 
 ## Bell of copper
 
@@ -172,7 +172,7 @@ State of 24 December 2026, 10:12 UTC. The lists of the brass and the gold bell a
 | 2 | Shiva as Lord of Music | c. 1000; South India, Tamil Nadu, Chola period (900-13th century) | Cleveland Museum of Art, 1971.117 | CC0 1.0 | Cleveland Museum of Art | [model](https://sketchfab.com/3d-models/ec12fc2ce4a04405895ced9e33861cc2), [record](https://clevelandart.org/art/1971.117) | 76.1 × 43.0 × 26.0 | – |
 | 3 | Bronze Bo Bell | 5th century BC, Eastern Zhou dynasty; Henan, China | British Museum, London, 1965,0612.1 | CC BY 4.0 | artfletch | [model](https://sketchfab.com/3d-models/fc83df984c3848d98138fd52fc368bc7) | 55.0 × 41.9 × 34.8 | – |
 | 4 | Standing Buddha | c. 900; India, Kashmir | Cleveland Museum of Art, 1966.30 | CC0 1.0 | Cleveland Museum of Art | [model](https://sketchfab.com/3d-models/dbdf5dff485f47e48ea89aa558e1f79b), [record](https://clevelandart.org/art/1966.30) | 97.3 × 40.2 × 17.4 | – |
-| 5 | Indian tiffin carrier – dabba | 19th/20th century; Mumbai, India | Ethnographic Museum in Kraków, 83266/MEK | CC0 1.0 | Virtual Museums of Małopolska | [model](https://sketchfab.com/3d-models/8144158320254adf96afc644e740954a), [record](https://muzea.malopolska.pl/en/objects-list/1491) | 16.5 × 12.9 × 13.6 | – |
+| 5 | – (kept for a lion that is being prepared; the tiffin carrier of this place hangs in the House, 44) | – | – | – | – | – | – | – |
 | 6 | Bowl | not told | not told | CC0 1.0 | Världskulturmuseerna | [model](https://sketchfab.com/3d-models/7aae42d34c45432391eeae1a6b4069cb) | 8.0 × 12.3 × 12.4 | date, place of making, holder, inventory number |
 | 7 | Goddess Uma | 1000s; Nepal | Cleveland Museum of Art, 1982.49 | CC0 1.0 | Cleveland Museum of Art | [model](https://sketchfab.com/3d-models/596a42bd255340d5b61250c0cb873155), [record](https://clevelandart.org/art/1982.49) | 37.5 × 27.2 × 20.9 | – |
 | 8 | Square lidded ritual wine container (fangyi) | ca. 1050–975 BCE; Luoyang, Henan province, China | National Museum of Asian Art, Smithsonian, F1930.54a-b | CC0 1.0 | The Smithsonian Institution | [model](https://sketchfab.com/3d-models/804468123a8849108b83944ee1008aa5) | 35.3 × 23.3 × 24.7 | – |
