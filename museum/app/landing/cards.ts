@@ -12,8 +12,8 @@ export const CARDS: readonly Card[] = [
 ]
 /** Taken from the running museum. One whose picture is not `taken` yet is left out. */
 export const DOING: readonly { id: string; name: Key; line: Key; taken?: boolean }[] = [
-  { id: 'f-bell', name: 'do.bell', line: 'do.bell.line' }, { id: 'f-sound', name: 'do.sound', line: 'do.sound.line' }, { id: 'f-games', name: 'do.games', line: 'do.games.line' },
-  { id: 'f-map', name: 'do.map', line: 'do.map.line' }, { id: 'f-languages', name: 'do.languages', line: 'do.languages.line' }, { id: 'f-night', name: 'do.night', line: 'do.night.line' },
+  { id: 'f-bell', name: 'do.bell', line: 'do.bell.line', taken: true }, { id: 'f-sound', name: 'do.sound', line: 'do.sound.line', taken: true }, { id: 'f-games', name: 'do.games', line: 'do.games.line' },
+  { id: 'f-map', name: 'do.map', line: 'do.map.line' }, { id: 'f-languages', name: 'do.languages', line: 'do.languages.line', taken: true }, { id: 'f-night', name: 'do.night', line: 'do.night.line' },
 ]
 /** A packed room names the rooms of the plan it covers; a visitor goes to their zones. */
 const ZONE_OF: ReadonlyMap<string, ZoneId> = new Map(LAYOUT.rooms.map((r) => [r.id, r.zone]))
