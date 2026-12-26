@@ -16,7 +16,7 @@ sys.path.append(str(HERE.parent / "rooms/tools"))
 sys.path.append(str(HERE.parent / "bells/make"))
 TAU = 2 * math.pi
 A0, A1, LOBBY = 13.4, 166.6, 11.0
-r3 = lambda v: [round(float(x), 3) for x in v]
+r3 = lambda v: [round(float(x), 3) + 0.0 for x in v]
 unit = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-12)
 smooth = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
 
@@ -268,9 +268,9 @@ class Room:
                 continue
             k = g.get("scale", 1)
             x, y, z = g["at"]
-            w = {"file": g["work"], "at": [round(float(v), 4) for v in (x, y if k > 1 else y - floor, z)], "turn": round(float(g.get("turn", 0)) % 360, 2)}
+            w = {"file": g["work"], "at": [round(float(v), 4) + 0.0 for v in (x, y if k > 1 else y - floor, z)], "turn": round(float(g.get("turn", 0)) % 360, 2)}
             if g.get("pose") is not None:
-                w["pose"] = [[round(float(v), 6) for v in r] for r in g["pose"]]
+                w["pose"] = [[round(float(v), 6) + 0.0 for v in r] for r in g["pose"]]
             if k > 1:
                 w["scale"] = k
             s = out[g["stand"]]
