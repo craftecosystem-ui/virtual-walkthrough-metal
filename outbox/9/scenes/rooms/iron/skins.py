@@ -491,6 +491,7 @@ def fires(t, z):
     flat(ME, "cold", (.6, .5, .4), t, glow=(6.2, 4.0, 2.1))
     flat(ME, "lampglow", (1, .8, .6), t, glow=(34, 26, 17))
     flat(ME, "standin", (.20, .19, .18), t, metal=1, rough=.6)
+    flat(ME, "mark", (.52, .42, .25), t, metal=.15, rough=.55)
 
 
 def rivet(t, z):
@@ -619,13 +620,13 @@ def scaled(c, r, m, glow, d, edge, noise_, seed):
     s1, s2 = big + .22 * fine - most, two + .22 * fine - most - .65
     p1, p2 = np.clip(s1 / .07 + .5, 0, 1), np.clip(s2 / .07 + .5, 0, 1)
     lift = p1 * np.exp(-np.clip(s1, 0, 9) / .16) + p2 * np.exp(-np.clip(s2, 0, 9) / .16)
-    h = .0007 * p1 + .0006 * p2 + .0003 * lift
+    h = .0005 * p1 + .0004 * p2 + .0003 * lift
     blue = np.clip(.5 + .4 * bare_, 0, 1)
     plate = mix(V(.018, .021, .026), V(.030, .036, .048), blue)
     c = mix(c, plate, np.clip(p1 * .85 + p2 * .3, 0, 1))
     c = c * (1 + .9 * lift * p1 * smooth(.10, .2, d))[..., None]
     off = (1 - p1) * smooth(1.75, 1.95, bare_ + .15 * fine) * smooth(.14, .24, d)
-    worn = smooth(.0100, .0030, edge + .0030 * fine) * smooth(-.1, .5, bare_ + .4 * two) * smooth(.12, .22, d)
+    worn = smooth(.0075, .0025, edge + .0030 * fine) * smooth(-.1, .5, bare_ + .4 * two) * smooth(.12, .22, d)
     shine = np.clip(off * .45 + worn * .85, 0, 1)
     c = mix(c, V(.27, .275, .285), shine)
     r = r + .20 * p1 - .06 * p2 - .22 * shine

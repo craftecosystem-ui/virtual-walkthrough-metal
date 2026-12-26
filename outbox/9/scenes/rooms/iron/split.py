@@ -55,8 +55,45 @@ class Arm:
         self.A, self.b, self.a = np.asarray(A, float), np.asarray(b, float), np.asarray(a, float)
 
 
+def unroll(P, u, v, turns=12):
+    """Lays a grid of places flat with as little pull as can be, beginning from u, v: every triangle keeps its shape and may only turn."""
+    h, w = u.shape
+    F, X = faces(h, w), P.reshape(-1, 3)
+    x = np.stack([u, v], -1).reshape(-1, 2).astype(float)
+    e1, e2 = X[F[:, 1]] - X[F[:, 0]], X[F[:, 2]] - X[F[:, 0]]
+    l = np.maximum(np.linalg.norm(e1, axis=1), 1e-9)
+    c = np.einsum("ij,ij->i", e1, e2) / l
+    y = np.linalg.norm(np.cross(e1, e2), axis=1) / l
+    a, b = x[F[:, 1]] - x[F[:, 0]], x[F[:, 2]] - x[F[:, 0]]
+    y = y * (1 if np.median(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]) > 0 else -1)
+    q = np.stack([np.zeros((len(F), 2)), np.stack([l, 0 * l], 1), np.stack([c, y], 1)], 1)
+    M = np.zeros((len(x), len(x)))
+    M[0, 0] = 1
+    pairs = [(0, 1, 2), (1, 2, 0), (2, 0, 1)]
+    weight = []
+    for i, j, k in pairs:
+        d, e = q[:, i] - q[:, k], q[:, j] - q[:, k]
+        t = np.clip((d * e).sum(1) / np.maximum(abs(d[:, 0] * e[:, 1] - d[:, 1] * e[:, 0]), 1e-12), .05, 20)
+        weight.append(t)
+        for m, n, z in ((i, i, 1), (j, j, 1), (i, j, -1), (j, i, -1)):
+            np.add.at(M, (F[:, m], F[:, n]), z * t)
+    M = np.linalg.inv(M)
+    for _ in range(turns):
+        S = sum(t[:, None, None] * (q[:, i] - q[:, j])[:, :, None] * (x[F[:, i]] - x[F[:, j]])[:, None] for t, (i, j, _k) in zip(weight, pairs))
+        f = np.arctan2(S[:, 0, 1] - S[:, 1, 0], S[:, 0, 0] + S[:, 1, 1])
+        R = np.stack([np.cos(f), np.sin(f), -np.sin(f), np.cos(f)], 1).reshape(-1, 2, 2)
+        g = np.zeros_like(x)
+        for t, (i, j, _k) in zip(weight, pairs):
+            d = t[:, None] * np.einsum("ij,ijk->ik", q[:, i] - q[:, j], R)
+            np.add.at(g, F[:, i], d)
+            np.add.at(g, F[:, j], -d)
+        x = M @ g
+    x = x.reshape(h, w, 2)
+    return x[..., 0], x[..., 1]
+
+
 class Body:
-    def __init__(self, c, front, half, y0, bar_rows, warm, arms, corner=.022, swell=.026, open_=.032, m=4, turn=None, foot=(.30, .10), seed=1, long=.80, bend=4, cap=9.0, blow=.072, deep=1.0):
+    def __init__(self, c, front, half, y0, bar_rows, warm, arms, corner=.022, swell=.026, open_=.032, m=4, turn=None, foot=(.30, .10), seed=1, long=.80, bend=4, cap=9.0, blow=.072, deep=1.0, uneven=.0030):
         """c: the foot of the bar; y0: height of the bottom of the cut; bar_rows: heights below it; warm: height where the picture of the heat ends."""
         self.runs = []
         bar_rows = close(bar_rows, cap)
@@ -149,7 +186,7 @@ class Body:
                 t = np.linspace(0, 1, r["P"].shape[1])
                 np.maximum.at(inner, self.id[i], np.broadcast_to(smooth(0, .08, t * (1 - t)) * half / .28, self.id[i].shape))
         wave = lambda lo, hi, k: sum(np.sin(X @ (unit(k0.normal(0, 1, 3)) * 2 * math.pi / k0.uniform(lo, hi)) + k0.uniform(0, 6.3)) for _ in range(k)) / math.sqrt(k)
-        d = .0030 * wave(.13, .30, 9) + inner * .0042 * wave(.07, .13, 9)
+        d = uneven * wave(.13, .30, 9) + inner * .0042 * wave(.07, .13, 9)
         d[end] = 0
         self.X = X + N * d[:, None]
         N = self.normals()
@@ -183,6 +220,10 @@ class Body:
             y = self.X[self.id[i]][:, 0, 1]
             r["lo"] = int(np.argmin(np.abs(np.asarray(bar_rows) - warm))) if r["out"] else 0
             r["hi"] = r["first"] + self.hot
+            z = slice(r["lo"], r["hi"])
+            r["flat"] = r["u"][z], r["v"][z]
+            if not r["out"]:  # the two faces of a cut open unlike each other
+                r["flat"] = unroll(self.X[self.id[i]][z], *r["flat"])
         self.lay()
         # flat blows with crisp borders, 3 to 6 mm deep in true shape; the picture of the skin has the same blows, so the light of the body stays that of the smooth one
         self.smooth_ = self.X.copy()
@@ -249,20 +290,19 @@ class Body:
     def lay(self):
         """Every piece of the skin gets its place in the picture: the outer pieces in the lower row, those of the cut above."""
         x = {True: 0.0, False: 0.0}
-        tall = max(r["v"][r["hi"] - 1, 0] - r["v"][r["lo"], 0] for r in self.runs if r["out"]) + 2 * KEEP
+        tall = max(np.ptp(r["flat"][1]) for r in self.runs if r["out"]) + 2 * KEEP
         for r in self.runs:
-            u = r["u"][r["lo"]:r["hi"]]
-            w = u.max() - u.min() + 2 * KEEP
-            r["at"] = np.array([x[r["out"]] + KEEP - u.min(), (0 if r["out"] else tall) + KEEP - r["v"][r["lo"], 0]])
-            x[r["out"]] += w
-        up = max([r["v"][r["hi"] - 1, 0] for r in self.runs if not r["out"]]) + 2 * KEEP
+            u, v = r["flat"]
+            r["at"] = np.array([x[r["out"]] + KEEP - u.min(), (0 if r["out"] else tall) + KEEP - v.min()])
+            x[r["out"]] += np.ptp(u) + 2 * KEEP
+        up = max(np.ptp(r["flat"][1]) for r in self.runs if not r["out"]) + 2 * KEEP
         self.size = (max(x.values()), tall + up)
 
     def heat(self):
         """Places in the picture (metres) and how far each is from the bottom of the cut and from the next arris, piece by piece."""
         for r, h in zip(self.runs, self.D):
             z = slice(r["lo"], r["hi"])
-            yield r["u"][z] + r["at"][0], r["v"][z] + r["at"][1], h[z], r["edge"][z]
+            yield r["flat"][0] + r["at"][0], r["flat"][1] + r["at"][1], h[z], r["edge"][z]
 
     def add(self, q, name, skin, plain="forged", core=None):
         """core: the skin of the faces inside the cut, if it is another."""
@@ -272,7 +312,8 @@ class Body:
                 if hi - lo < 2:
                     continue
                 at = r["at"] if sk == skin else np.array([.6 + r["at"][0], .3])
-                q.add(name if sk == skin else "limb", core if core and sk == skin and not r["out"] else sk, P[lo:hi], N[lo:hi], np.stack([r["u"][lo:hi] + at[0], r["v"][lo:hi] + at[1]], -1), faces(hi - lo, P.shape[1]))
+                u, v = r["flat"] if sk == skin else (r["u"][lo:hi], r["v"][lo:hi])
+                q.add(name if sk == skin else "limb", core if core and sk == skin and not r["out"] else sk, P[lo:hi], N[lo:hi], np.stack([u + at[0], v + at[1]], -1), faces(hi - lo, P.shape[1]))
         for arm in {id(r["arm"]): r["arm"] for r in self.runs}.values():
             C = np.concatenate([self.X[i[-1]][:-1] for r, i in zip(self.runs, self.id) if r["arm"] is arm])
             t = unit(arm.L[-1] - arm.L[-2])

@@ -231,7 +231,7 @@ class Tree:
         c, h = self.at(x, 0, z), THICK / 2
         turn = lambda y: twisted(y, (.62, 1.56, 1)) - math.pi / 2
         y = np.r_[0, .05, .12, .22, .36, .50, np.linspace(.62, 1.56, 12), WARM, CROTCH - np.array([.34, .27, .20, .14, .09, .05, .02])]
-        self.H.bodies["slit"] = self.body = Body(c, -self.Z, h, CROTCH, y, WARM, self.arms, turn=turn, seed=390, m=8, cap=.040)
+        self.H.bodies["slit"] = self.body = Body(c, -self.Z, h, CROTCH, y, WARM, self.arms, turn=turn, seed=390, m=8, cap=.040, corner=.013, swell=.010, blow=.085, deep=.75, uneven=.0010)
         self.body.add(q, "split", "slit", core="core")
         for v, k in ((.36, 1.02), (WARM, 1.0)):
             collar(q, "split", c + UP * v, -self.Z, h * k + .004, .024, .030, .11, int(v * 10))
