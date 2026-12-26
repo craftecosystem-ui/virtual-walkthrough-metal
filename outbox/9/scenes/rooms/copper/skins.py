@@ -68,7 +68,7 @@ def courses(m):
 
 
 def rounds(a, s, r, m, parts, seed):
-    """Even courses of round, shallow blows that overlap like tiles: each course begins .382 of a blow further than the last. Gives the slopes, the line of first blows and how near the edge of a blow is."""
+    """Even courses of round, shallow blows that overlap like tiles: each course begins .382 of a blow further than the last. Gives the slopes, the line of first blows (in free courses: a tone for each blow) and how near the edge of a blow is."""
     S, W, U = courses(m)
     i0, piece = np.floor(np.interp(s, S, U)), TAU / parts
     sa, sb, line, total, best, second = (np.zeros(a.shape, np.float32) for _ in range(6))
@@ -94,7 +94,7 @@ def rounds(a, s, r, m, parts, seed):
             h = 2 * m["rim"] * (.85 + .30 * dice(i, k, seed + 4)) / w
             sa += on * (dx * h / long ** 2 + (dice(i, k, seed + 5) - .5) * 2 * m["lean"])
             sb += on * (dy * h + (dice(i, k, seed + 6) - .5) * 2 * m["lean"])
-            line += on * (k == turn) * (loose == 1)
+            line += on * ((k == turn) if loose == 1 else dice(i, k, seed + 8))
             total += on
             second = np.where(on > best, best, np.maximum(second, on))
             best = np.maximum(best, on)
@@ -110,12 +110,12 @@ def dots(a, s, r, at, step=.050, size=.017):
     return dx / size * .42 * on, dy / size * .42 * on, on
 
 
-LONG = dict(rim=.115, lean=.012, soft=34, small=.150, large=.235, long=2.8, free=1.6)   # long, shallow courses of the fields
+LONG = dict(rim=.100, lean=.016, soft=13, small=.170, large=.260, long=1.5, free=3.0)   # broad, shallow blows of the fields
 
 
 def sheet(a, s, r, m, f):
     above = bool((s > (BELT[0] + BELT[1]) / 2).any())
-    sa, sb, _, edge = rounds(a, s, r, LONG, 4 if above else 8, 20)
+    sa, sb, tone, edge = rounds(a, s, r, LONG, 4 if above else 8, 20)
     c, rough = np.broadcast_to(FIELDS[0][0], (*s.shape, 3)), np.full(s.shape, FIELDS[0][1], np.float32)
     band = np.zeros(s.shape, np.float32)
     for (lo, hi), (colour, dull) in zip(BANDS, FIELDS[1:]):
@@ -125,9 +125,10 @@ def sheet(a, s, r, m, f):
     c = c * (.90 + .20 * m[..., 1])[..., None]
     up = np.where(s < BELT[0], (s - LIP) / (BELT[0] - LIP), (s - BELT[1]) / (BANDS[1][0] - BELT[1]))
     near = 1 - smooth(.05, .75, up)                       # strong over the hem, a breath higher up
-    c = mix(c, c * .55, edge * (.10 + .22 * near))
-    rough = rough + .025 * f[..., 0]
-    calm = .22 + .78 * near
+    c = c * (.87 + .26 * tone)[..., None]                 # no two blows take the fire alike: so they are read from the door, whatever the light
+    c = mix(c, c * .55, edge * (.24 + .08 * near))
+    rough = rough + .025 * f[..., 0] - .05 * tone
+    calm = .80 + .20 * near
     sa, sb = sa * calm, sb * calm
     first = smooth(CENTRE - .04, CENTRE + .02, s)
     bright = np.maximum(band, first)

@@ -142,8 +142,15 @@ def wash():
     """Broad soft light on dome and floor, so that blows, rivets and stone can be read at once; no mirror and no panorama shows these sheets."""
     for i in range(6):
         a = TAU * (i + .5) / 6
-        H.light("wash", "AREA", H.at(a, 2.6, 6.4), 70, (1, .90, .78), size=(2.0, 2.6), to=H.at(a, 9.0, 9.0), spread=170, dark=True)
-        H.light("wash", "AREA", H.at(a, 5.0, 9.6), 60, (1, .90, .78), size=(2.4, 2.4), to=H.at(a, 6.2, 0), spread=150, dark=True)
+        H.light("wash", "AREA", H.at(a, 2.6, 6.4), 32, (1, .90, .78), size=(2.0, 2.6), to=H.at(a, 9.0, 9.0), spread=170, dark=True)
+        H.light("wash", "AREA", H.at(a, 5.0, 9.6), 46, (1, .90, .78), size=(2.4, 2.4), to=H.at(a, 6.2, 0), spread=150, dark=True)
+
+
+def rake():
+    """A ring of light just inside the hem, shining up along the wall: it grazes the blows and the bosses of the bands, so each has a bright and a dark side."""
+    for i in range(12):
+        a = TAU * (i + .5) / 12
+        H.light("rake", "AREA", H.at(a, 9.75, 2.5), 90, (1, .88, .74), size=(4.9, .12), to=H.at(a, 8.5, 9.0), spread=150, dark=True)
 
 
 def bands():
@@ -212,6 +219,7 @@ if __name__ == "__main__":
     steps()
     bands()
     wash()
+    rake()
     making()
     placed, larges, blocked = vessels.all_of()
     tops = {n: w["y"] for n, w in placed.items()}
