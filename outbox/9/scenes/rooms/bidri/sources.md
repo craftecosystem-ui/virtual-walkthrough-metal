@@ -18,3 +18,7 @@ Pages opened on 26 December 2026.
 **Ours, not taken from an old piece:** the drawing on the stroke and on the dome, and the irises in it. No source opened here names the iris. The pictures were drawn for this room and copy no object.
 
 **The other eight works** are not Bidri; they show inlay from Iran, China, Rome and Greece. Their dates, places, licences and records stand in `design/works.json`.
+
+## The colour of the pandan
+
+The scan is warmer and paler than the box in the [museum's own photograph](https://clevelandart.org/art/2020.206) (CC0): there the silver is grey-white and the lines and vines are nearly black. The file is not changed. In the room it stands in cool, low light from both sides, so that its silver looks grey. Its label should say how the box looks in life: grey-white silver on a black alloy of zinc.

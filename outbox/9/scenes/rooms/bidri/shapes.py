@@ -16,7 +16,7 @@ F, O, q, C = H.F, H.O, H.q, H.C
 R = Ribbon(C)
 STOP = 2 ** .5
 UP = np.array([0, 1.0, 0])
-LAMP, WARM, COOL, CLEAR = (1, .80, .56), (1, .90, .77), (.80, .89, 1), (.95, .97, 1)
+LAMP, WARM, COOL, CLEAR, SILVER = (1, .80, .56), (1, .90, .77), (.80, .89, 1), (.95, .97, 1), (.60, .78, 1)
 SHELF = 1.05
 BASE = {2: (.105, .035), 5: (.115, .030), 7: (.060, .170), 3: (.075, .150), 8: (.070, .160)}
 # three works stand on columns nearer to the door, each before a black slab: bearing, metres from the middle, column, height
@@ -129,10 +129,12 @@ def middle():
     column(tuple(LARGE), .34, 1.02)
     column(tuple(PLACE[1]), .115, TRUE)
     true = PLACE[1] + UP * (TRUE + .05)
-    lamp("work", true + FRONT * 1.2 - SIDE * .9 + UP * 1.7, true, 24, CLEAR, wide=16)
+    # the scan of the pandan is warmer and paler than the box itself (photograph: clevelandart.org/art/2020.206): cool, low light from both sides leaves its silver grey and its lines dark
+    lamp("work", true + FRONT * 1.2 + SIDE * 1.7 + UP * .95, true, 17, SILVER, wide=16)
     aim = LARGE + UP * (1.02 + .22)
-    lamp("work", aim + FRONT * 1.7 + SIDE * 1.05 + UP * 1.75, aim + FRONT * .16 - UP * .14, 34, CLEAR, wide=48)
-    lamp("edge", aim - FRONT * 1.15 - SIDE * 1.05 + UP * 1.25, aim, 26, WARM, wide=30)
+    for e in (-1, 1):
+        lamp("work", aim + FRONT * 1.15 + SIDE * e * 2.1 + UP * .95, aim, 21, SILVER, wide=30)
+    lamp("edge", aim - FRONT * 1.15 - SIDE * 1.05 + UP * 1.25, aim, 24, SILVER, wide=30)
     return {1: TRUE}
 
 
@@ -165,7 +167,7 @@ def alone():
         slab(p - d * (r + .10), d, s)
         tops[n] = y
         aim = p + UP * (y + LIFT.get(n, 0) + WORKS["bidri"][n]["height"] * .5)
-        lamp("work", aim + d * 1.15 + s * .55 + UP * 1.75, aim, {9: 84, 6: 66, 4: 66}[n], LAMP, wide=16)
+        lamp("work", aim + d * 1.15 + s * .55 + UP * 1.75, aim, {9: 84, 6: 46, 4: 66}[n], LAMP, wide=16)
         lamp("edge", aim - d * .05 - s * .95 + UP * 1.25, aim, 24, COOL, wide=26)
         # low and from both sides: the line round the strip mirrors them to whoever stands at the door
         for e in (-1, 1):
@@ -225,12 +227,12 @@ def lights():
     # two sides of the dome, lit from behind the stroke; the rest only glimmers
     for b, k in ((155.9, 9), (245.9, 7)):
         lamp("field", at(b, 7.75, .9), at(b, 9.3, 7.4), k, (.90, .95, 1), size=.7, wide=54)
-    # the black shows by its sheen: eight broad sheets turned to the dome, and one over the middle for the floor
+    # the black shows by its sheen: eight broad sheets turned to the dome, and one over the middle that lights but is not mirrored, or the lid of the pandan would show it
     for k in range(8):
         b = 22.5 + k * 45
         # the two beside the flourish stand only two metres from its silver: they light, but do not mirror in it
         H.light("dome", "AREA", at(b, 3.4, 3.3), 204, (.86, .92, 1), size=3.0, to=at(b, 7.4, 9.4), spread=135, **(dict(dark=True) if 270 < b < 350 else {}))
-    H.light("floor", "AREA", at(0, 0, 6.6), 275, (.90, .94, 1), size=5.0, to=at(0, 0, 0), spread=175)
+    H.light("floor", "AREA", at(0, 0, 6.6), 275, (.90, .94, 1), size=5.0, to=at(0, 0, 0), spread=175, dark=True)
 
 
 def blocked():

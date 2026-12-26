@@ -1,7 +1,7 @@
 {
  "room": "bidri",
  "web": true,
- "samples": 56,
+ "samples": 60,
  "shots": [
   {
    "name": "door",
