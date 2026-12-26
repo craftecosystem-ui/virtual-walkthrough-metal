@@ -63,7 +63,7 @@ def wall(name, look, out, w=None, n=40, m=64, rough=0.0, seed=1, inside=False, s
     return np.concatenate([ends[0][:, :1], ends[-1][:, -1:]], 1)
 
 
-def facets(name, look, G, out):
+def facets(name, look, G, out, soft_=0.0):
     """A grid of places as separate flat faces, as clay breaks. `out` is a direction, or a function of the place, that the faces look to."""
     a, b, c, d = G[:-1, :-1], G[:-1, 1:], G[1:, 1:], G[1:, :-1]
     for tri in ((a, b, c), (a, c, d)):
@@ -75,7 +75,7 @@ def facets(name, look, G, out):
         n = n * np.where((n * o).sum(1) < 0, -1.0, 1.0)[:, None]
         u = unit(np.cross(n, [.31, .9, .3]))
         v = np.cross(n, u)
-        q.add(name, look, P.reshape(-1, 3), np.repeat(n, 3, 0), np.stack([(P * u[:, None]).sum(-1), (P * v[:, None]).sum(-1)], -1).reshape(-1, 2), np.arange(len(P) * 3).reshape(-1, 3))
+        q.add(name, look, P.reshape(-1, 3), np.repeat(unit(n * (1 - soft_) + o * soft_), 3, 0), np.stack([(P * u[:, None]).sum(-1), (P * v[:, None]).sum(-1)], -1).reshape(-1, 2), np.arange(len(P) * 3).reshape(-1, 3))
 
 
 def edge(P, Q, name, look, seed, rows=5, much=.035):
@@ -93,7 +93,7 @@ def edge(P, Q, name, look, seed, rows=5, much=.035):
         G.append(A + (B - A) * (k + inside * rng.uniform(-.10, .10, len(A)))[:, None] + m * (np.asarray(off) * np.ones(len(A)))[:, None])
     G = np.array(G)
     mid = A.mean(0)
-    facets(name, look, G, lambda p: unit(mid - p))
+    facets(name, look, G, lambda p: unit(mid - p), .5)   # dry clay crumbles, its flakes are not sharp as stone
 
 
 def round_window(d):
