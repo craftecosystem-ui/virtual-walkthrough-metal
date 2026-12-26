@@ -68,11 +68,11 @@ export function ListingEditor({ row, start, market, onBack, onSaved }: { row: Ro
         <section className="card">
           <h2>Facts the workshop has confirmed</h2>
           <div className="market-cols">
-            <Field label="Stone" error={err('material')}><Input maxLength={LIMITS.material} value={l.material} onChange={(e) => put({ material: e.target.value })} /></Field>
+            <Field label="Metal" error={err('material')}><Input maxLength={LIMITS.material} value={l.material} onChange={(e) => put({ material: e.target.value })} /></Field>
             <Field label="Size" error={err('size')} hint="Its real size, not the height it is shown at in the museum."><Input maxLength={LIMITS.size} value={l.size} onChange={(e) => put({ size: e.target.value })} /></Field>
             <Field label="Maker" group error={err('maker')} hint={market.makers.length ? 'Stand-in profiles stay hidden from visitors.' : 'Add makers on the Makers page first.'}>{(w) => <Select {...w} clearable placeholder="Not stated" value={l.maker ?? ''} onChange={(x) => put({ maker: x || undefined })} options={market.makers.map((x) => ({ value: x.id, label: x.placeholder ? `${x.name} (stand-in)` : x.name }))} />}</Field>
           </div>
-          <Switch checked={l.confirmed} onChange={(confirmed) => put({ confirmed })} label="The workshop has confirmed the stone and the size" description="Visitors see them only when this is on." />
+          <Switch checked={l.confirmed} onChange={(confirmed) => put({ confirmed })} label="The workshop has confirmed the metal and the size" description="Visitors see them only when this is on." />
           {err('confirmed') ? <p className="field-error">{err('confirmed')}</p> : null}
         </section>
       </fieldset>

@@ -14,7 +14,7 @@ const SHAPE: Record<Wish['kind'], { w: number; d: string }> = {
   tablet: { w: 66, d: 'M0 18C10 18 14 4 33 0c19 4 23 18 33 18v82H0ZM12 34h42v3H12ZM12 46h42v3H12ZM12 58h42v3H12ZM12 70h28v3H12Z' },
   other: { w: 82, d: 'M8 30 30 6l34-4 16 26-4 40 4 32H2l8-34Z' },
 }
-const TINT: Record<Wish['stone'], [string, string]> = { sandstone: ['#b97c50', '.02 .16'], marble: ['#e9e4da', '.012 .03'], granite: ['#8b8582', '.7'], soapstone: ['#76837a', '.02 .05'], advise: ['#a08f7b', '.09'] }
+const TINT: Record<Wish['stone'], [string, string]> = { brass: ['#d3a548', '.06'], bronze: ['#9c6b35', '.08'], copper: ['#c87447', '.07'], iron: ['#5d6064', '.4'], silver: ['#d5d8da', '.05'], bidri: ['#2f3034', '.5'], advise: ['#a08f7b', '.09'] }
 const ROUGH: Record<Wish['finish'], number> = { tooled: 5, smooth: 1.4, polished: 0.5, advise: 2 }
 const PERSON = 170
 function Scale({ w }: { w: Wish }) {
@@ -36,7 +36,7 @@ function Scale({ w }: { w: Wish }) {
   )
 }
 
-const START: Wish = { kind: 'figure', stone: 'sandstone', height: 60, finish: 'smooth', inscription: '' }
+const START: Wish = { kind: 'figure', stone: 'brass', height: 60, finish: 'smooth', inscription: '' }
 function Choice<T extends string>({ name, label, list, value, set, note }: { name: string; label: string; list: readonly { id: T; label: string }[]; value: T; set: (v: T) => void; note?: string }) {
   return <fieldset className="mk-choice"><legend>{label}</legend>{list.map((o) => <label key={o.id}><input type="radio" name={name} checked={value === o.id} onChange={() => set(o.id)} /><span>{o.label}</span></label>)}{note && <p className="mk-soft">{note}</p>}</fieldset>
 }
@@ -53,10 +53,10 @@ export function Commission({ heading: H = 'h1' }: { heading?: 'h1' | 'h2' | 'h3'
         <H tabIndex={-1} data-head>Have something made</H>
         <p className="mk-lead">Say what you have in mind. The workshop answers whether it can be done, and what it would cost.</p>
         <Choice name="mk-kind" label="What is it?" list={offer.kinds} value={w.kind} set={(kind) => put({ kind })} />
-        <Choice name="mk-stone" label="Which stone would you like?" list={offer.stones} value={w.stone} set={(stone) => put({ stone })} note="This is your wish, not a list of what the workshop has." />
+        <Choice name="mk-stone" label="Which metal would you like?" list={offer.stones} value={w.stone} set={(stone) => put({ stone })} note="This is your wish, not a list of what the workshop has." />
         <Choice name="mk-finish" label="How should it feel?" list={offer.finishes} value={w.finish} set={(finish) => put({ finish })} />
-        <label className="mk-field"><span>Words to carve (you may leave this empty)</span><input maxLength={LIMITS.inscription} value={w.inscription} onChange={(e) => put({ inscription: e.target.value })} /></label>
-        {w.inscription.trim() && <p className="mk-cut" style={{ backgroundColor: tint }} aria-hidden="true">{w.inscription}</p>}
+        <label className="mk-field"><span>Words to engrave (you may leave this empty)</span><input maxLength={LIMITS.inscription} value={w.inscription} onChange={(e) => put({ inscription: e.target.value })} /></label>
+        {w.inscription.trim() && <p className="mk-cut" style={{ backgroundColor: tint, ...(w.stone === 'iron' || w.stone === 'bidri' ? { color: '#f1eadc', textShadow: '0 -1px 0 rgb(0 0 0 / .6)' } : null) }} aria-hidden="true">{w.inscription}</p>}
         <p className="mk-row"><button type="submit" className="mk-go">{saved ? 'Keep these changes' : 'Put it in my basket'}</button><Go to={{ at: 'browse' }} className="mk-btn">Back</Go></p>
       </div>
     </form>

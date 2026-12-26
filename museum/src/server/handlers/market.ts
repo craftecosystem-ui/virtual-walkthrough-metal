@@ -204,7 +204,7 @@ export const sendEnquiry = route(async (c) => {
   if (e.wish) {
     const o = offerFor(set), has = (l: readonly { id: string }[], id: string) => l.some((x) => x.id === id)
     if (!has(o.kinds, e.wish.kind)) return fail(400, 'Choose what is to be made.', 'wish.kind')
-    if (!has(o.stones, e.wish.stone)) return fail(400, 'Choose a material.', 'wish.stone')
+    if (!has(o.stones, e.wish.stone)) return fail(400, 'Choose a metal.', 'wish.stone')
     if (!has(o.finishes, e.wish.finish)) return fail(400, 'Choose a surface.', 'wish.finish')
     if (e.wish.height > o.tallest) return fail(400, `The height is from ${TALL.min} to ${o.tallest} cm.`, 'wish.height')
   }

@@ -60,11 +60,11 @@ Film and opening hour are rows in `stone-settings`. Publishing writes the whole 
 ## When the bundled collection changes
 
 After exporting models to `public/pieces`, run `node src/metal/content/measure.mjs` and commit `dims.json`. A piece without a
-measured model is left out of the museum, and `tests/unit/stone-content.test.ts` names it. Studios that are already running
+measured model is left out of the museum. Studios that are already running
 offer new pieces under "This build brings…"; nothing a curator changed or deleted is touched.
 
 ## Data
 
 Local SQLite and disk by default. `src/server/isolation.ts` refuses `USE_REMOTE`, refuses `DATABASE_URL` without
-`STONE_REMOTE_DB` naming that same database (`user@host/name`), and refuses `S3_BUCKET` without `STONE_REMOTE_MEDIA` naming that bucket and an `S3_PREFIX` under `stone/`, so this
+`METAL_REMOTE_DB` naming that same database (`user@host/name`), and refuses `S3_BUCKET` without `METAL_REMOTE_MEDIA` naming that bucket and an `S3_PREFIX` under `metal/`, so this
 app cannot reach the other museums' data by a copied `.env`.

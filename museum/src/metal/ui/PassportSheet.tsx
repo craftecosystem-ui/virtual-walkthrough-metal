@@ -32,7 +32,7 @@ export function PassportSheet() {
 }
 
 export async function drawPassport(): Promise<HTMLCanvasElement> {
-  const w = tr(), W = 1600, H = 1340, c = document.createElement('canvas'), g = c.getContext('2d')!, have = stamps(), seals = sealsShown(), css = getComputedStyle(document.querySelector('.st')!), cut = css.getPropertyValue('--cut'), readFace = css.getPropertyValue('--read'); c.width = W; c.height = H
+  const w = tr(), W = 1600, H = 350 + 330 * Math.max(3, Math.ceil(sealsShown().length / 7)), c = document.createElement('canvas'), g = c.getContext('2d')!, have = stamps(), seals = sealsShown(), css = getComputedStyle(document.querySelector('.st')!), cut = css.getPropertyValue('--cut'), readFace = css.getPropertyValue('--read'); c.width = W; c.height = H
   await Promise.all([document.fonts.load(`64px ${cut}`, w.room('round').name), document.fonts.load(`26px ${readFace}`, w.room('round').name)]).catch(() => {})
   g.fillStyle = '#e4d8c4'; g.fillRect(0, 0, W, H)
   let h = 11; const rnd = () => (h = (h * 16807) % 2147483647) / 2147483647
@@ -46,7 +46,7 @@ export async function drawPassport(): Promise<HTMLCanvasElement> {
     const on = s.id in have, x = x0 + (i % cols) * step, y = 370 + Math.floor(i / cols) * 330, m = MOTIF[s.id], tilt = on ? (rnd() - 0.5) * 0.12 : 0
     g.save(); g.translate(x, y); g.rotate(tilt); g.scale(size / 64, size / 64); g.translate(-32, -32)
     const body = new Path2D(edge(s.id, !!s.station))
-    if (on) { g.fillStyle = '#a02f1c'; g.fill(body); g.fillStyle = g.strokeStyle = '#eadfcc'; g.lineWidth = 2.1; g.lineCap = g.lineJoin = 'round'; g.fill(new Path2D(m.f), 'evenodd'); g.stroke(new Path2D(m.s)) } else { g.strokeStyle = 'rgb(70 48 32 / .3)'; g.lineWidth = 0.8; g.stroke(body) }
+    if (on) { g.fillStyle = '#a02f1c'; g.fill(body); g.fillStyle = g.strokeStyle = '#eadfcc'; g.lineWidth = 2.1; g.lineCap = g.lineJoin = 'round'; if (m) { g.fill(new Path2D(m.f), 'evenodd'); g.stroke(new Path2D(m.s)) } } else { g.strokeStyle = 'rgb(70 48 32 / .3)'; g.lineWidth = 0.8; g.stroke(body) }
     g.restore()
     g.fillStyle = on ? '#241b14' : 'rgb(91 74 59 / .75)'; g.font = `400 25px ${readFace}`
     const name = s.room ? w.room(s.room.id).name : w.station(s.id).name, words = name.split(' '), lines = ['']

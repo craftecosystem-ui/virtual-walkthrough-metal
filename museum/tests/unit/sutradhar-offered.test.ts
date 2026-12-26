@@ -87,7 +87,7 @@ it('lays the curators’ words over the museum’s and leaves the rest', () => {
   assert.equal(now.text['door.enter'], 'Come in'); assert.equal(now.text['walk.title'], ENGLISH.text['walk.title']); assert.equal(now.rooms.iron!.name, 'Iron'); assert.equal(now.rooms.iron!.line, ENGLISH.rooms.iron.line)
 })
 it('takes no order for what is not offered', () => {
-  const o = offerOf({ categories: ['gift'], orders: ['vessel'], stones: ['granite', 'marble'], finishes: [], tallest: 100, promise: 'Ask us.', asks: true })
-  assert.deepEqual([ids(o.categories), ids(o.kinds), ids(o.stones), o.finishes.length, o.promise], [['gift'], ['vessel'], ['granite', 'marble'], FINISHES.length, 'Ask us.'])
-  assert.deepEqual(fitting({ kind: 'figure', stone: 'marble', finish: 'smooth', height: 250, inscription: 'x' }, o), { kind: 'vessel', stone: 'marble', finish: 'smooth', height: 100, inscription: 'x' })
+  const o = offerOf({ categories: ['gift'], orders: ['vessel'], stones: ['silver', 'brass'], finishes: [], tallest: 100, promise: 'Ask us.', asks: true })
+  assert.deepEqual([ids(o.categories), ids(o.kinds), ids(o.stones), o.finishes.length, o.promise], [['gift'], ['vessel'], ['silver', 'brass'], FINISHES.length, 'Ask us.'])
+  assert.deepEqual(fitting({ kind: 'figure', stone: 'brass', finish: 'smooth', height: 250, inscription: 'x' }, o), { kind: 'vessel', stone: 'brass', finish: 'smooth', height: 100, inscription: 'x' })
 })

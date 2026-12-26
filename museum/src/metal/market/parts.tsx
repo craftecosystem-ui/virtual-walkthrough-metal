@@ -59,7 +59,7 @@ export function Browse({ listings }: { listings: PublicListing[] }) {
             <Go to={{ at: 'item', id: l.id }}><span className="mk-niche"><Picture l={l} eager={i < 4} /></span><span className="mk-card__name">{l.title}</span><span className="mk-card__line">{priceText(l.price, l.guide)}{l.availability !== 'ask' && <> · {labelOf(AVAILABILITY, l.availability)}</>}</span></Go>
           </li>
         ))}
-        {asks && kinds.length > 0 && <li className="mk-card mk-card--make"><Go to={{ at: 'commission' }}><span className="mk-niche"><svg className="mk-outline" viewBox="0 0 100 100" aria-hidden="true"><path d={OUTLINE.commission} fillRule="evenodd" /></svg></span><span className="mk-card__name">Have something made</span><span className="mk-card__line">Choose a kind, a stone and a size</span></Go></li>}
+        {asks && kinds.length > 0 && <li className="mk-card mk-card--make"><Go to={{ at: 'commission' }}><span className="mk-niche"><svg className="mk-outline" viewBox="0 0 100 100" aria-hidden="true"><path d={OUTLINE.commission} fillRule="evenodd" /></svg></span><span className="mk-card__name">Have something made</span><span className="mk-card__line">Choose a kind, a metal and a size</span></Go></li>}
       </ul>
     </div>
   )
@@ -67,7 +67,7 @@ export function Browse({ listings }: { listings: PublicListing[] }) {
 
 export function ItemView({ l, heading: H = 'h1' }: { l: PublicListing; heading?: 'h1' | 'h2' | 'h3' }) {
   const host = useHost(), { asks, promise } = useOffer(), b = useBasket(), inside = b.items.some((i) => i.id === l.id), buy = canBuy(l.availability), [full, setFull] = useState(false), [at, setAt] = useState(0)
-  const facts: [string, ReactNode][] = [['Price', priceText(l.price, l.guide)], ['Availability', labelOf(AVAILABILITY, l.availability)], ['Lead time', l.leadTime], ['Stone', l.material], ['Size', l.size], ['Maker', l.maker && (host.go ? l.maker.name : <a href={`/makers/${encodeURIComponent(l.maker.id)}`}>{l.maker.name}</a>)]]
+  const facts: [string, ReactNode][] = [['Price', priceText(l.price, l.guide)], ['Availability', labelOf(AVAILABILITY, l.availability)], ['Lead time', l.leadTime], ['Metal', l.material], ['Size', l.size], ['Maker', l.maker && (host.go ? l.maker.name : <a href={`/makers/${encodeURIComponent(l.maker.id)}`}>{l.maker.name}</a>)]]
   const photo = l.photos[at], main = <Picture key={photo?.src ?? 'still'} l={l} photo={photo} eager />
   return (
     <article className="mk-item">
@@ -80,7 +80,7 @@ export function ItemView({ l, heading: H = 'h1' }: { l: PublicListing; heading?:
         <H tabIndex={-1} data-head>{l.title}</H>
         {l.description.split(/\n+/).map((p, i) => <p key={i} className="mk-lead">{p}</p>)}
         <dl className="mk-facts">{facts.filter((f) => f[1]).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-        {l.piece && !l.material && !l.size && <p className="mk-soft">Its stone, size and maker are not stated here because the workshop has not confirmed them yet.</p>}
+        {l.piece && !l.material && !l.size && <p className="mk-soft">Its metal, size and maker are not stated here because the workshop has not confirmed them yet.</p>}
         <p className="mk-row">
           {!asks ? null : inside ? <Go to={{ at: 'basket' }} className="mk-go">In your basket: go and ask</Go> : <button type="button" className="mk-go" onClick={() => setFull(!add(l.id))}>{buy ? 'Add to basket' : 'Ask about this piece'}</button>}
           {l.piece && l.model && (host.see ? <button type="button" className="mk-btn" onClick={() => host.see!(l.piece!)}>See it in the museum</button> : <a className="mk-btn" href={`/gallery#object=${encodeURIComponent(l.piece)}`}>See it in the museum</a>)}

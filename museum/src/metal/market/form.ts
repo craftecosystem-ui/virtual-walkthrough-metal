@@ -18,7 +18,7 @@ export function normalizeWish(v: unknown): Wish {
   const height = v.height, inscription = clean(v.inscription)
   if (typeof height !== 'number' || !Number.isFinite(height) || height < TALL.min || height > TALL.max) return no('wish.height', `The height must be between ${TALL.min} and ${TALL.max} centimetres.`)
   if (inscription.length > LIMITS.inscription) return no('wish.inscription', `The words may have at most ${LIMITS.inscription} characters.`)
-  return { kind: pick('wish.kind', v.kind, KINDS, 'Choose a kind of piece.'), stone: pick('wish.stone', v.stone, STONES, 'Choose a stone.'), finish: pick('wish.finish', v.finish, FINISHES, 'Choose a finish.'), height: Math.round(height), inscription }
+  return { kind: pick('wish.kind', v.kind, KINDS, 'Choose a kind of piece.'), stone: pick('wish.stone', v.stone, STONES, 'Choose a metal.'), finish: pick('wish.finish', v.finish, FINISHES, 'Choose a finish.'), height: Math.round(height), inscription }
 }
 
 export function normalizeEnquiry(v: unknown): EnquiryInput {

@@ -16,7 +16,7 @@ export default async function ExhibitionPage({ params }: Props) {
   const ex = await exhibitionForPage((await params).slug)
   if (!ex) notFound()
   if (!ex.visible) return (
-    <main className="pg pg-notice"><h1>This exhibition is not open</h1><p>Its curators are still working on it. The museum’s main exhibition is open now.</p><p className="pg-row"><a className="pg-go" href="/gallery">Enter the mountain</a></p></main>
+    <main className="pg pg-notice"><h1>This exhibition is not open</h1><p>Its curators are still working on it. The museum’s main exhibition is open now.</p><p className="pg-row"><a className="pg-go" href="/gallery">Enter the bell</a></p></main>
   )
   return <StoneClient exhibition={ex.slug} id={ex.id} values={await doorValues()} />
 }

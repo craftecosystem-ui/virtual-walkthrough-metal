@@ -59,19 +59,21 @@ export const KINDS = [
   { id: 'animal', label: 'An animal' },
   { id: 'vessel', label: 'A bowl or vessel' },
   { id: 'screen', label: 'A pierced screen' },
-  { id: 'panel', label: 'A carved panel' },
+  { id: 'panel', label: 'A panel in relief' },
   { id: 'tablet', label: 'A tablet with words' },
   { id: 'other', label: 'Something else' },
 ] as const
 export const STONES = [
-  { id: 'sandstone', label: 'Sandstone' },
-  { id: 'marble', label: 'Marble' },
-  { id: 'granite', label: 'Granite' },
-  { id: 'soapstone', label: 'Soapstone' },
+  { id: 'brass', label: 'Brass' },
+  { id: 'bronze', label: 'Bronze' },
+  { id: 'copper', label: 'Copper' },
+  { id: 'iron', label: 'Iron' },
+  { id: 'silver', label: 'Silver' },
+  { id: 'bidri', label: 'Bidri' },
   { id: 'advise', label: 'Please advise me' },
 ] as const
 export const FINISHES = [
-  { id: 'tooled', label: 'Tool marks left showing' },
+  { id: 'tooled', label: 'Hammer marks left showing' },
   { id: 'smooth', label: 'Rubbed smooth' },
   { id: 'polished', label: 'Polished' },
   { id: 'advise', label: 'Please advise me' },
@@ -119,7 +121,7 @@ export function priceText(p?: Price, guide?: boolean): string {
   return new Intl.NumberFormat(p.currency === 'INR' ? 'en-IN' : 'en-GB', { style: 'currency', currency: p.currency, minimumFractionDigits: Number.isInteger(v) ? 0 : d }).format(v)
 }
 export const tallText = (cm: number) => (cm < 100 ? `${cm} cm` : `${(cm / 100).toFixed(2).replace(/0$/, '').replace(/\.0$/, '')} m`)
-export const wishText = (w: Wish) => [labelOf(KINDS, w.kind), w.stone === 'advise' ? 'stone to be advised' : `in ${labelOf(STONES, w.stone).toLowerCase()}`, `about ${tallText(w.height)} tall`, w.finish === 'advise' ? 'finish to be advised' : labelOf(FINISHES, w.finish).toLowerCase()].join(', ') + (w.inscription ? `, with the words “${w.inscription}”` : '')
+export const wishText = (w: Wish) => [labelOf(KINDS, w.kind), w.stone === 'advise' ? 'metal to be advised' : `in ${labelOf(STONES, w.stone).toLowerCase()}`, `about ${tallText(w.height)} tall`, w.finish === 'advise' ? 'finish to be advised' : labelOf(FINISHES, w.finish).toLowerCase()].join(', ') + (w.inscription ? `, with the words “${w.inscription}”` : '')
 
 export const GUIDE = 'This is a guide price, worked out by the museum from what similar work sells for. The workshop has not confirmed it, and gives the real price when it replies.'
 export const PAYABLE = 'You can pay for this now, on the payment company’s own page. This museum never sees a card number. Delivery is agreed with the workshop.'

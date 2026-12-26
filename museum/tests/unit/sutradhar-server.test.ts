@@ -26,7 +26,7 @@ before(async () => {
 })
 beforeEach(async () => { process.env.SUTRADHAR_VALUES = '1'; await db.run('DELETE FROM sd_values'); forget() })
 after(async () => { await db.close(); fs.rmSync(dir, { recursive: true, force: true }) })
-const enquiry = (more: object) => ({ purpose: 'commission', name: 'A', email: 'a@example.org', message: 'x', items: [], consent: true, ...more }), wish = { kind: 'figure', stone: 'marble', finish: 'smooth', height: 200, inscription: '' }
+const enquiry = (more: object) => ({ purpose: 'commission', name: 'A', email: 'a@example.org', message: 'x', items: [], consent: true, ...more }), wish = { kind: 'figure', stone: 'brass', finish: 'smooth', height: 200, inscription: '' }
 
 it('sends the walk only what it needs, of this museum and of all', async () => {
   await put('home.news', 'A notice'); await put('front.about.title', 'x'); await put('search.title', 'x'); await put('visitors.commentsHeld', false); await put('no.such', 1); await put('walking.speed', 2, 'museum', 'clay')
@@ -52,10 +52,10 @@ it('takes for the bazaar only what is offered, and nothing when it is closed', a
   for (const [i, id] of ['a-bell', 'a-bowl', 'a-lamp'].entries()) { const l = JSON.stringify({ id, title: id, description: '', category: 'gift', photos: [], material: '', size: '', confirmed: false, availability: 'ask', leadTime: '' }); await db.run('INSERT INTO market_listings (site, id, draft, live, sort, created_at, updated_at, published_at) VALUES ($1, $2, $3, $3, $4, $5, $5, $5)', [SITE.id, id, l, i, new Date().toISOString()]) }
   const all = (await call(market.publicMarket, null)).body.listings.map((l) => l.id); assert.ok(all.length > 2)
   await put('bazaar.order', -1, `work:listings/${all[2]}`); assert.deepEqual((await call(market.publicMarket, null)).body.listings.map((l) => l.id), [all[2], ...all.filter((x) => x !== all[2])])
-  await put('bazaar.stones', ['granite']); await put('bazaar.tallest', 100)
+  await put('bazaar.stones', ['silver']); await put('bazaar.tallest', 100)
   const no = async (w: object) => { const r = await call(market.sendEnquiry, null, enquiry({ wish: w })); return [r.status, r.body.field] }
-  assert.deepEqual(await no(wish), [400, 'wish.stone']); assert.deepEqual(await no({ ...wish, stone: 'granite' }), [400, 'wish.height']); assert.deepEqual(await no({ ...wish, stone: 'granite', height: 90 }), [201, undefined])
-  await put('visitors.enquiries', false); assert.deepEqual(await no({ ...wish, stone: 'granite', height: 90 }), [403, undefined]); assert.ok((await call(market.publicMarket, null)).body.listings.length)
+  assert.deepEqual(await no(wish), [400, 'wish.stone']); assert.deepEqual(await no({ ...wish, stone: 'silver' }), [400, 'wish.height']); assert.deepEqual(await no({ ...wish, stone: 'silver', height: 90 }), [201, undefined])
+  await put('visitors.enquiries', false); assert.deepEqual(await no({ ...wish, stone: 'silver', height: 90 }), [403, undefined]); assert.ok((await call(market.publicMarket, null)).body.listings.length)
   await put('bazaar.on', false); assert.deepEqual((await call(market.publicMarket, null)).body.listings, [])
 })
 it('leads an old address to a page of this site and nowhere else', async () => {
