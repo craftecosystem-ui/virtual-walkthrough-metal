@@ -8,7 +8,7 @@ from scipy.interpolate import RegularGridInterpolator
 from base import BASE, BAYS, BIG, BUDDHA, C, END, F, H, K, N, O, QUIET, RUB, SPOTS, TALL, UP, VERD, WET, WIDE, bearing, crest, edge, face, ground, q
 from form import BELLS, WORKS
 from parts import TAU, ball, bead, curve, faces, rail, soft, top, tube, turned, unit, works
-from skins import DRIP, LONG, paint
+from skins import paint
 from solid import Parts, normals
 from unroll import unroll
 
@@ -138,17 +138,11 @@ def joined():
         if i == N - 1:                                    # nothing on the field behind the Nataraja
             continue
         ways = [v + .012 * np.sin(p * 9 + i) + .016 * (p - .5) for v in cuts[cuts < .93]]
-        if i in VERD:                                     # where the skin lets green run down, there lies a joint
-            V_ = np.stack([np.interp(p, ACROSS, row) for row in LAID[i][..., 1]])
-            if V_[0].mean() > V_[-1].mean():
-                ways = []
-                for k in range(-2, 9):
-                    at = DRIP + LONG * k
-                    if (at < V_[1]).all() and (at > V_[-3]).all():
-                        ways.append(np.array([np.interp(-at, -c, DOWN) for c in V_.T]))
+        if i in VERD:                                     # the green has long grown over them
+            ways = []
         for t in ways:
             flash(i, p, t, .0022)
-        if i % 3 == 1:
+        if i % 3 == 1 and i not in VERD:
             v = np.linspace(cuts[0] + .01, cuts[2] - .01, 40)
             flash(i, np.full(40, .27 if i % 2 else .73), v, .0022)
         for _ in range(2 if i % 2 else 1):
@@ -254,13 +248,13 @@ def bays():
         aim = at + UP * (h + size[1] * .55)
         wide = 2 * math.degrees(math.atan(.62 * math.hypot(size[0], size[1]) / 3.6)) + 1.6
         e = -1 if BAYS[n][0] > 0 or n == 5 else 1    # no lamp hangs before or over the Buddha
-        k = {10: 3.7, 2: .9, 4: 1.0, 9: 1.25, 3: 1.0, 6: 1.3}.get(n, 1.15)   # by the median of each work's colour: Nataraja .03, mule's head .04, shengding .10; the others until their files are here
+        k = {10: 1.45, 2: .9, 4: .72, 9: .72, 3: 1.0, 6: 1.3}.get(n, 1.15)   # by the median of each work's colour: Nataraja .03, mule's head .04, shengding .10; the others until their files are here
         if n == 10:                                       # his own light, from low on the left: his shadow stands large on the calm field
             p = at - out * 1.42 + side * .85 + UP * (h + .11)
             to = at + UP * (h + .11) - (p - at - UP * (h + .11)) * 1.0 + UP * 1.70   # its lower edge ends at his feet: the block throws no shadow
             turned(q, "holders", "iron", soft([(.10, -h - .11), (.10, -h - .09), (.035, -h - .05), (.018, -h + .1), (.014, -.06), (.014, -.02)], .004), p, 20)
             hood(p, unit(to - p))
-            H.light("work", "SPOT", p + unit(to - p) * .06, 200, (1, .90, .76), size=.045, to=to, wide=74, blend=1.0)
+            H.light("work", "SPOT", p + unit(to - p) * .06, 95, (1, .90, .76), size=.045, to=to, wide=74, blend=1.0)
             lamp(at - out * 2.2 - side * 1.5 + UP * (h + 2.4), aim, k, wide)
             continue
         lamp(at - out * 2.35 + side * e * 1.35 + UP * (h + 2.7), aim, k, wide)
@@ -323,11 +317,11 @@ def buddha():
     mid = s + UP * (BASE + .74)
     ins = unit(H.at(math.pi, 1.0) - H.at(0, 0.0))
     side = np.cross(UP, ins)
-    lamp(s + ins * 3.0 + side * 1.5 + UP * 5.1, mid, 1.25, 19, (1, .86, .68), size=.09)
-    lamp(s + ins * 2.2 - side * 2.9 + UP * 4.2, mid, .36, 19, (1, .80, .58), size=.05, body=False)
-    lamp(s - ins * 1.9 + side * 1.3 + UP * 5.9, head, .8, 9, (.92, .96, 1.0), size=.03, body=False)    # steep: it ends at the foot of the base, not before it
+    lamp(s + ins * 3.0 + side * 1.5 + UP * 5.1, mid, .80, 19, (1, .86, .68), size=.09)
+    lamp(s + ins * 2.2 - side * 2.9 + UP * 4.2, mid, .25, 19, (1, .80, .58), size=.05, body=False)
+    lamp(s - ins * 1.9 + side * 1.3 + UP * 5.9, head, .6, 9, (.92, .96, 1.0), size=.03, body=False)    # steep: it ends at the foot of the base, not before it
     # one soft pool on the cloth, behind head and shoulders seen from both doors
-    for g, k in ((-26, 620), (0, 520), (26, 620)):       # low, like a glow round him, from each door and from the front
+    for g, k in ((-26, 400), (0, 340), (26, 400)):       # low, like a glow round him, from each door and from the front
         a = math.radians(g)
         H.light("pool", "SPOT", H.at(a * .8, 4.3, 3.6), k, (1, .84, .62), size=.30, to=H.at(a, float(ground(a, 1.0)), 1.05), wide=66, blend=1.0)
 
