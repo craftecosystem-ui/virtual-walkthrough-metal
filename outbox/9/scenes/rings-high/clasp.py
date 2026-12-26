@@ -60,6 +60,7 @@ class Clasp:
     """Everything is told in the clasp's own measures: t along the pin, h above the floor, x to the side where one walks."""
     L, HIGH, R0, W, TURNS = 9.2, 1.25, 1.02, .112, 3
 
+    swing = 0.0  # how far the pin has sprung out of the catch, to the side where one walks
     K = L / 11  # the measures along the bow were found on a clasp of 11 m
 
     def __init__(s, foot, to, side):
@@ -106,17 +107,25 @@ BOW_ = np.array([(0, .112, .112, 2), (.42, .112, .112, 2), (.62, .118, .118, 7),
 TWISTS_ = ((.70, 2.05, 12), (7.24, 8.36, 10))  # from, to, quarter turns: together a number that brings the wire back upright
 
 
+def pinway(F, t):
+    """The middle of the pin: in the catch it runs straight; set free it springs aside in one long soft bend."""
+    t = np.asarray(t, float)
+    d = np.maximum(t - F.t0, 0)
+    side = .44 + F.swing * d * d / (d + 1.6) if F.swing else .44 * (1 - smooth(F.t0, 6.5, t))
+    return F.at(t, F.pin(t), side)
+
+
 def clasp(R, F, tin="b-tin", worn="b-worn", dark="b-cradle"):
     K, BOW, TWISTS = F.K, BOW_ * [F.K, 1, 1, 1], [(i * F.K, j * F.K, k) for i, j, k in TWISTS_]
     coil, radial = F.shape()
     # the pin: drawn round, hammered to a point, rubbed bright where a thumb pressed it into the catch
     t = np.r_[np.linspace(F.t0, F.L - 2.1, 22), np.linspace(F.L - 1.8, F.L + .30, 16)]
     r = np.interp(t, [F.t0, 1.4, F.L - 3, F.L - .9, F.L + .30], [F.W, .088, .074, .070, .010])
-    C = F.at(t, F.pin(t), .44 * (1 - smooth(F.t0, 6.5, t)))
+    C = pinway(F, t)
     m = 22
     bar(R, tin, C[:m], UP, r[:m], r[:m], n=14)
     bar(R, worn, C[m - 1:], UP, r[m - 1:], r[m - 1:], n=14, caps=(False, True))
-    F.pinline = lambda v: F.at(v, F.pin(v), .44 * (1 - smooth(F.t0, 6.5, v)))
+    F.pinline = lambda v: pinway(F, v)
     F.pinr = lambda v, t=t, r=r: float(np.interp(v, t, r))
     bar(R, "b-coil", F.world(coil), F.dirs(radial), F.W, F.W, n=16)
     # the bow

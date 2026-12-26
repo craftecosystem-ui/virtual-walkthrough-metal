@@ -12970,73 +12970,6 @@
    }
   },
   {
-   "id": "8b342c6a",
-   "model": "8b342c6a5b054bf88bfad2f7837588b2",
-   "title": "Hairpin",
-   "titleAsGiven": null,
-   "room": "body",
-   "spot": "east-1",
-   "where": "as placed",
-   "height": 0.0115,
-   "width": 0.052,
-   "depth": 0.0048,
-   "sizeAsStated": "width 1 cm, length 5,2 cm",
-   "sizeFrom": "scaled: length 5.2 cm",
-   "sizeNote": null,
-   "sacred": false,
-   "game": null,
-   "weapon": false,
-   "rest": "needs a holder: shown upright",
-   "hold": null,
-   "below": 0,
-   "enlarged": null,
-   "licence": "CC0 1.0",
-   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "the model's own record",
-   "author": "Virtual Museums of Małopolska",
-   "holder": "Museum of Tarnów Land",
-   "number": "MT-E/3685",
-   "link": "https://sketchfab.com/3d-models/8b342c6a5b054bf88bfad2f7837588b2",
-   "record": "https://muzea.malopolska.pl/en/objects-list/1286",
-   "date": "ca. 2000",
-   "place": "Hampi, India",
-   "material": "metal",
-   "unknown": [],
-   "note": "wire loops in front",
-   "faults": "grain of the relief picture is stronger than on the real pin",
-   "mark": 3,
-   "source": null,
-   "onDisk": true,
-   "sourceTriangles": 85056,
-   "files": {
-    "far": {
-     "file": "web/pieces/8b342c6a.far.glb",
-     "triangles": 2400,
-     "bytes": 216132
-    },
-    "near": {
-     "file": "web/pieces/8b342c6a.glb",
-     "triangles": 34000,
-     "bytes": 3430252
-    },
-    "full": {
-     "file": "web/pieces/8b342c6a.full.glb",
-     "triangles": 85056,
-     "bytes": 11711816
-    }
-   },
-   "made": {
-    "turn": [],
-    "scale": 1,
-    "estimated": null,
-    "normals": null,
-    "notes": [
-     "lighter",
-     "size"
-    ]
-   }
-  },
-  {
    "id": "zen18949287",
    "model": "18949287",
    "title": "Fibula with coiled spring",
@@ -13679,6 +13612,292 @@
     "notes": [
      "lighter",
      "size"
+    ]
+   }
+  },
+  {
+   "id": "8b342c6a",
+   "model": "8b342c6a5b054bf88bfad2f7837588b2",
+   "title": "Hairpin",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "east-1",
+   "where": "as placed",
+   "height": 0.0115,
+   "width": 0.052,
+   "depth": 0.0048,
+   "sizeAsStated": "width 1 cm, length 5,2 cm",
+   "sizeFrom": "scaled: length 5.2 cm",
+   "sizeNote": null,
+   "sacred": false,
+   "game": null,
+   "weapon": false,
+   "rest": "needs a holder: shown upright",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Museum of Tarnów Land",
+   "number": "MT-E/3685",
+   "link": "https://sketchfab.com/3d-models/8b342c6a5b054bf88bfad2f7837588b2",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1286",
+   "date": "ca. 2000",
+   "place": "Hampi, India",
+   "material": "metal",
+   "unknown": [],
+   "note": "wire loops in front",
+   "faults": "grain of the relief picture is stronger than on the real pin",
+   "mark": 3,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 85056,
+   "files": {
+    "far": {
+     "file": "web/pieces/8b342c6a.far.glb",
+     "triangles": 2400,
+     "bytes": 216132
+    },
+    "near": {
+     "file": "web/pieces/8b342c6a.glb",
+     "triangles": 34000,
+     "bytes": 3430252
+    },
+    "full": {
+     "file": "web/pieces/8b342c6a.full.glb",
+     "triangles": 85056,
+     "bytes": 11711816
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "e543b1b4",
+   "model": "e543b1b4f50f446e9aa3049f5ddb7fbb",
+   "title": "Box Mirror with Head of Athena",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "west-2",
+   "where": "as placed",
+   "height": 0.116,
+   "width": 0.1126,
+   "depth": 0.0369,
+   "sizeAsStated": "Diameter: 11.3 cm (4 7/16 in.)",
+   "sizeFrom": "the file's own scale, checked: diameter 11.3 cm",
+   "sizeNote": "Mirror and cover stand 1 cm apart, as in the original file.",
+   "sacred": false,
+   "game": null,
+   "weapon": false,
+   "rest": "needs a holder: shown upright",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Cleveland Museum of Art",
+   "holder": "Cleveland Museum of Art",
+   "number": "1972.66",
+   "link": "https://sketchfab.com/3d-models/e543b1b4f50f446e9aa3049f5ddb7fbb",
+   "record": "https://clevelandart.org/art/1972.66",
+   "date": "330–270 BCE",
+   "place": "Greece, Hellenistic period",
+   "material": "bronze, partially gilt",
+   "unknown": [],
+   "note": "helmeted head in front",
+   "faults": "none seen",
+   "mark": 5,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 161858,
+   "files": {
+    "far": {
+     "file": "web/pieces/e543b1b4.far.glb",
+     "triangles": 5000,
+     "bytes": 325704
+    },
+    "near": {
+     "file": "web/pieces/e543b1b4.glb",
+     "triangles": 89998,
+     "bytes": 3946804
+    },
+    "full": {
+     "file": "web/pieces/e543b1b4.full.glb",
+     "triangles": 161858,
+     "bytes": 12343992
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter"
+    ]
+   }
+  },
+  {
+   "id": "1ce7763a",
+   "model": "1ce7763aebbb48ff8e77be6860af7b5d",
+   "title": "Mirror, with T, L, and V patterns",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "west-9",
+   "where": "as placed",
+   "height": 0.1617,
+   "width": 0.162,
+   "depth": 0.0111,
+   "sizeAsStated": "2 x 16.2 cm",
+   "sizeFrom": "the file's own scale, checked: diameter 16.2 cm",
+   "sizeNote": null,
+   "sacred": false,
+   "game": null,
+   "weapon": false,
+   "rest": "needs a holder: shown upright",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Princeton University Art Museum",
+   "holder": "Princeton University Art Museum",
+   "number": "y1965-49",
+   "link": "https://sketchfab.com/3d-models/1ce7763aebbb48ff8e77be6860af7b5d",
+   "record": null,
+   "date": "early 1st century",
+   "place": "China",
+   "material": "bronze",
+   "unknown": [],
+   "note": "decorated back in front; which way is up is not known",
+   "faults": "the relief of the back is mostly in the picture, not in the shape; a museum number in red on the front",
+   "mark": 4,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 764360,
+   "files": {
+    "far": {
+     "file": "web/pieces/1ce7763a.far.glb",
+     "triangles": 2400,
+     "bytes": 77376
+    },
+    "near": {
+     "file": "web/pieces/1ce7763a.glb",
+     "triangles": 33998,
+     "bytes": 989676
+    },
+    "full": {
+     "file": "web/pieces/1ce7763a.full.glb",
+     "triangles": 764360,
+     "bytes": 6158884
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -86.8
+     ],
+     [
+      "y",
+      -3.2
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "c7281659",
+   "model": "c72816596b43401e97231e630ff1670c",
+   "title": "Bronze Mirror, Han Dynasty",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "west-11",
+   "where": "as placed",
+   "height": 0.1395,
+   "width": 0.1397,
+   "depth": 0.0092,
+   "sizeAsStated": "0.64 cm x 13.97 cm",
+   "sizeFrom": "scaled: diameter 13.97 cm",
+   "sizeNote": null,
+   "sacred": false,
+   "game": null,
+   "weapon": false,
+   "rest": "needs a holder: shown upright",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Bryn Mawr College",
+   "holder": "Bryn Mawr College",
+   "number": "82.47.a-c",
+   "link": "https://sketchfab.com/3d-models/c72816596b43401e97231e630ff1670c",
+   "record": null,
+   "date": "206 BCE - 200 CE",
+   "place": "China",
+   "material": "bronze",
+   "unknown": [],
+   "note": "decorated back in front; which way is up is not known",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 594672,
+   "files": {
+    "far": {
+     "file": "web/pieces/c7281659.far.glb",
+     "triangles": 2398,
+     "bytes": 95280
+    },
+    "near": {
+     "file": "web/pieces/c7281659.glb",
+     "triangles": 33998,
+     "bytes": 1133592
+    },
+    "full": {
+     "file": "web/pieces/c7281659.full.glb",
+     "triangles": 594672,
+     "bytes": 5465780
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -93.2
+     ],
+     [
+      "y",
+      -3.2
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
     ]
    }
   }

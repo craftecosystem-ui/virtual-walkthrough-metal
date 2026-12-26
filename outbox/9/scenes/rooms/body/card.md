@@ -13,7 +13,7 @@
 | Nobody | 1.65 times life size, from the floor to 2.95 m; gold and silver, made by the museum, after no single work; no face, no name. Each piece is held from below and behind by a gilded reed that stands on the floor; nothing hangs, and there is no figure and no shadow of one |
 | Walls, floor | red lac over felted cloth, in upright lengths, darker upwards; behind the ornaments it grows dark. Floor of dark polished stone, dark ceiling |
 | The straight pin | right of the way, 6.5 m, without spring and catch, the older kind; its head is wound flat like the spring of the clasp, and it points to the same place |
-| Works | on small arms of drawn wire, the true piece near the eye on linen: the hairpin from Hampi, its sister and a ring on the clasp, seven on the straight pin. Enlarged behind are only those whose scan is fine enough. Ten brooches from the Arctic University Museum of Norway follow on both; places without a work are not built |
-| West | envelope only, until the east is accepted |
+| Works | on small arms of drawn wire, the true piece near the eye before a cupped leaf of silver lined with felt: the hairpin from Hampi, its sister and a ring on the clasp, seven on the straight pin. Enlarged behind are only those whose scan is fine enough. Ten brooches from the Arctic University Museum of Norway follow on both; places without a work are not built |
+| West, the mirror | the same clasp, open: the pin has sprung out of the catch and swings aside. Where in the east somebody is missing, a hand mirror of polished bronze stands taller than a person, and a circle on the floor before it: here it is whoever comes in. Its face is a little round and holds the room, not a likeness. On the free pin three bronze mirrors, from Greece and China, their worked backs to the front; two are shown larger behind |
 
 **State, 26 December 2026.** Drawing without a bake. The places in `design/plan.json` are still those of the old room of seven beads.
