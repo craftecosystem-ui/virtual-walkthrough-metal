@@ -90,7 +90,8 @@
     { "from": "metal-works-2", "zip": "field-1.zip", "sha256": "b26f743846299492bfccf4a67bda7a252ca98e580c95e4741b6c9c6603f4578d" },
     { "from": "metal-works-2", "zip": "far-mended-2.zip", "sha256": "8b39ab2ef436e360ea72bf5f946e61a7d68af991dcf25c7e0b4b607b770895ea" },
     { "from": "metal-works-2", "zip": "far-mended-3.zip", "sha256": "90fb913b77ff0009705b001667df056df6e030b7c5fcc97b7072b8965a4b7079", "without": { "80446812.far.glb": "treated partly as metal, drawn about 30 % too dark", "f3d8ee85.far.glb": "lost its setting for no reflection; the one of fire-3.zip stays" } },
-    { "from": "metal-works-2", "zip": "lamp-2d.zip", "sha256": "304e69ae0d75824ae2d6866a064bdf72ddb4f547fffba055d21028ba33287ba4" }
+    { "from": "metal-works-2", "zip": "lamp-2d.zip", "sha256": "304e69ae0d75824ae2d6866a064bdf72ddb4f547fffba055d21028ba33287ba4" },
+    { "from": "metal-works-2", "zip": "far-mended-5.zip", "sha256": "19601819547ccce8471d0f8a613b67957e2c117f1b82a3b1a2fdbeb30d3f0797" }
   ],
   "far": { "most": 5000, "named": { "si-c7c58ff8": 10000, "d9b3c2dd": 10000, "55a10e60": 10000 } },
   "refused": {
