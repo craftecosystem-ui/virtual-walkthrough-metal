@@ -42,7 +42,7 @@ jobs:
   look:
     name: the site in a browser, ${{ matrix.part }}
     runs-on: macos-15
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -70,7 +70,7 @@ jobs:
           cp "$RUNNER_TEMP/kept/works.json" scripts/deploy/works.json
           cp "$RUNNER_TEMP/kept/cases.json" src/metal/content/cases.json
           # floors that are not open to visitors yet; here they are, so that their rooms can be seen
-          node -e 'const f = "src/metal/world/drawn.json", fs = require("fs"), v = JSON.parse(fs.readFileSync(f)); v.finished = [...new Set([...(v.finished ?? []), "fire", "house", "voice"])]; fs.writeFileSync(f, JSON.stringify(v))'
+          node -e 'const f = "src/metal/world/drawn.json", fs = require("fs"), v = JSON.parse(fs.readFileSync(f)); v.finished = [...new Set([...(v.finished ?? []), "fire", "house", "voice", "body", "lamp"])]; fs.writeFileSync(f, JSON.stringify(v))'
       - name: a store on this machine, and the site built for it
         run: |
           nohup node scripts/look/store.mjs "$RUNNER_TEMP/delivery" 4100 > store.log 2>&1 &

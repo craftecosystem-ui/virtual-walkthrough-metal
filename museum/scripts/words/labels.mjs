@@ -1,14 +1,17 @@
 import fs from 'node:fs'
+import { heldBack, licenceFaults } from '../pieces/licence.mjs'
 
-const [, , lang, from] = process.argv, OUT = new URL('../../src/metal/i18n/labels/', import.meta.url), at = (f) => new URL(f, OUT)
-if (!['en', 'hi', 'bn'].includes(lang) || !from) { console.log('node scripts/words/labels.mjs <en|hi|bn> <labels.json | labels.hi.json | labels.bn.json>'); process.exit(1) }
-const FIELDS = ['title', 'making', 'text', 'found', 'unknown', 'maker', 'date', 'place', 'material', 'changed'], given = JSON.parse(fs.readFileSync(from, 'utf8')), wrong = [], look = [], OWED = ['credit', 'licence', 'licenceLink', 'link']
+const [, , lang, ...from] = process.argv, OUT = new URL('../../src/metal/i18n/labels/', import.meta.url), at = (f) => new URL(f, OUT)
+if (!['en', 'hi', 'bn'].includes(lang) || !from.length) { console.log('node scripts/words/labels.mjs <en|hi|bn> <labels.json | labels.hi.json | labels.bn.json> [another lot of the same language ...]: all lots in one call, for each call writes the labels anew'); process.exit(1) }
+/** Lots that come in files of their own are read as one. What two of them tell differently stops the import. */
+const twice = [], join = (files) => files.map((f) => JSON.parse(fs.readFileSync(f, 'utf8'))).reduce((all, lot) => { for (const part of ['words', 'works', 'facts']) for (const [k, v] of Object.entries(lot[part] ?? {})) { if (Object.hasOwn(all[part], k) && JSON.stringify(all[part][k]) !== JSON.stringify(v)) twice.push(`${k}: told in two ways in the ${part} of these files`); all[part][k] = v } return all }, { words: {}, works: {}, facts: {} })
+const FIELDS = ['title', 'making', 'text', 'found', 'unknown', 'maker', 'date', 'place', 'material', 'changed'], given = join(from), wrong = [...twice], look = [], OWED = ['credit', 'licence', 'licenceLink', 'link']
 const save = (f, v) => fs.writeFileSync(at(f), JSON.stringify(v, null, 0).replace(/("[^"]+":\{"(?:title|size)")/g, '\n$1') + '\n')
 const only = (o, keys) => Object.fromEntries(keys.filter((k) => o[k]).map((k) => [k, o[k]]))
 if (lang === 'en') {
   const cases = new Set(Object.values(given.facts).map((f) => f.case).filter(Boolean)) // a case that several works share has a label of its own, and no facts
   for (const c of cases) if (!given.works[c]?.title) wrong.push(`${c}: a case without a label`)
-  for (const [id, w] of Object.entries(given.works)) { for (const k of Object.keys(w)) if (k !== 'note' && !FIELDS.includes(k)) wrong.push(`${id}: “${k}” is not a field the page knows`); const f = given.facts[id]; if (!f) { if (!cases.has(id)) wrong.push(`${id}: no facts`) } else for (const k of OWED) if (!f[k]) wrong.push(`${id}: no ${k}`); for (const c of f?.changes ?? []) if (!given.words[`change.${c}`]) wrong.push(`${id}: no word for the change “${c}”`) }
+  for (const [id, w] of Object.entries(given.works)) { const f = given.facts[id]; wrong.push(...heldBack(id, w, f)); for (const k of Object.keys(w)) if (k !== 'note' && k !== 'held' && !FIELDS.includes(k)) wrong.push(`${id}: “${k}” is not a field the page knows`); if (!f) { if (!cases.has(id)) wrong.push(`${id}: no facts`) } else for (const k of OWED) if (!f[k]) wrong.push(`${id}: no ${k}`); if (f?.licence) wrong.push(...licenceFaults(id, f)); for (const c of f?.changes ?? []) if (!given.words[`change.${c}`]) wrong.push(`${id}: no word for the change “${c}”`) }
   if (wrong.length) { console.log(wrong.join('\n')); process.exit(1) }
   save('en.json', { words: Object.fromEntries(Object.entries(given.words).map(([k, v]) => [k, v.en])), works: Object.fromEntries(Object.entries(given.works).map(([id, w]) => [id, only(w, FIELDS)])) })
   save('facts.json', Object.fromEntries(Object.entries(given.facts).map(([id, f]) => [id, { size: f.size, holder: f.holder, number: f.number, author: f.author, changes: f.changes, sources: f.sources, ...Object.fromEntries(['sacred', 'weapon', 'grave'].filter((k) => typeof f[k] === 'boolean').map((k) => [k, f[k]])), ...(f.game === false && { game: false }), ...(f.case && { case: f.case }), ...Object.fromEntries(OWED.map((k) => [k, f[k]])) }])))
