@@ -1,7 +1,9 @@
 import { createRequire } from 'node:module'
 import { readFileSync } from 'node:fs'
-const sharp = createRequire('D:/agent/work/metal/virtual-walkthrough-metal/package.json')('sharp')
-const from = 'D:/agent/work/stone/stone/public/brand/', to = 'D:/agent/work/metal/design/bell/outside/gate/'
+import { fileURLToPath } from 'node:url'
+// node logos.mjs <folder with the two logos>/
+const sharp = createRequire(import.meta.url)('sharp')
+const from = process.argv[2], to = fileURLToPath(new URL('./', import.meta.url))
 const svg = readFileSync(from + 'iit-kharagpur.svg')
 const m = await sharp(svg).metadata()
 console.log('iit', m.width, m.height, svg.toString('utf8').slice(0, 400))

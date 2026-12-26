@@ -12,10 +12,11 @@ from PIL import Image
 from scipy.fft import irfft2, next_fast_len, rfft2
 from scipy.ndimage import gaussian_filter, map_coordinates, zoom
 
-sys.path.insert(0, "D:/agent/work/metal/design/bell/outside")
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from forms import HERE, SPHERE, rad
 
-LUT = np.fromfile(BASE := "D:/agent/work/metal/design/hall/page/data/lut.f16", np.float16).reshape(48, 48, 48, 4)[..., :3].astype(np.float32)
+LUT = np.fromfile(BASE := str(HERE.parents[1] / "hall/page/data/lut.f16"), np.float16).reshape(48, 48, 48, 4)[..., :3].astype(np.float32)
 LO, HI = -12.0, 9.0
 smooth = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 

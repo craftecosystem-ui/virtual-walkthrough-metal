@@ -1,0 +1,61 @@
+{
+  "hero": {
+    "eyebrow": "DC Handicrafts · IIT Kharagpur",
+    "name": "The Great Bell, a museum of metal",
+    "titleWrap": 17,
+    "tagline": "A museum shaped as one great bell above the clouds: eight bells say what metal is, seven rings say what it is for. In building.",
+    "chips": ["Plan as data", "Blender 5.2", "Python", "glTF", "GitHub Actions"],
+    "motifCaption": "fire · bells · rings · dancer",
+    "label": "The Great Bell, a museum of metal: one great bell above the clouds, with eight bells for the metals and seven rings for their uses, in building"
+  },
+  "cards": {
+    "label": "What the museum will hold: the arrival, eight bells, seven rings, the fire, the crown and the works",
+    "columns": 3,
+    "items": [
+      { "icon": "compass", "tag": "Arrive", "title": "A bridge of great links", "body": "From a round in the clouds over the Chain to the Cymbals, a gate of two brass discs." },
+      { "icon": "landmark", "tag": "Metal", "title": "Eight bells, eight crafts", "body": "Copper, bronze, brass, thread, iron, bidri, silver and gold, each a hall made in its own craft." },
+      { "icon": "layers", "tag": "Use", "title": "Seven rings above", "body": "House, Market, Field, Voice, Body, Sky and Lamp, one over the other round a pierced shaft." },
+      { "icon": "zap", "tag": "Make", "title": "The Fire below", "body": "A casting floor, great machines at true size and eight games of making." },
+      { "icon": "sparkles", "tag": "Crown", "title": "The Dancer at the top", "body": "Eight leaves of eight metals round one figure. By night they open to the sky." },
+      { "icon": "badge-check", "tag": "Works", "title": "Open scans, true size", "body": "Works from museums that share them under open licences, with what is not known said openly." }
+    ]
+  },
+  "pipeline": {
+    "label": "How a room is made: plan, shapes, bake, check, keep, draw",
+    "stages": [
+      { "icon": "map", "title": "Plan", "sub": "Places and walk as data" },
+      { "icon": "pen-tool", "title": "Shapes", "sub": "A Python script per room" },
+      { "icon": "cpu", "title": "Bake", "sub": "Blender on GitHub's machines" },
+      { "icon": "shield-check", "title": "Check", "sub": "Shape, light, floor, budget" },
+      { "icon": "archive", "title": "Keep", "sub": "A release, with its SHA-256" },
+      { "icon": "camera", "title": "Draw", "sub": "Pictures to judge it by" }
+    ]
+  },
+  "stats": {
+    "label": "At a glance: eleven levels, eight bells of metal, seven rings, a shaft of 56 metres",
+    "tiles": [
+      { "icon": "layers", "kicker": "Levels", "value": "11", "label": "From the Fire to the Dancer" },
+      { "icon": "landmark", "kicker": "Bells", "value": "8", "label": "One metal and craft in each" },
+      { "icon": "workflow", "kicker": "Rings", "value": "7", "label": "What metal is for" },
+      { "icon": "building-2", "kicker": "Shaft", "value": "56", "unit": "m", "label": "The gong rises through it" }
+    ]
+  },
+  "timeline": {
+    "label": "The museum so far: the plan on 24 December, first versions of the rooms and the light of the Gold and Brass Bells finished on 25 December, both now being tuned in the walking museum while other rooms are made anew, then the walkable museum and its opening",
+    "items": [
+      { "date": "24 Dec", "title": "The plan", "sub": "Eleven levels, tested" },
+      { "date": "25 Dec", "title": "First rooms", "sub": "Baked, not yet final" },
+      { "date": "25 Dec", "title": "Gold and Brass", "sub": "Light finished" },
+      { "date": "Now", "title": "Tuning, rooms anew", "sub": "Gold, Brass in the walk", "now": true },
+      { "date": "Next", "title": "Other rooms", "sub": "Bells, Round, shaft, crown" },
+      { "date": "Later", "title": "A walk", "sub": "The museum in a browser" }
+    ]
+  },
+  "divider": { "label": "Section divider" },
+  "footer": {
+    "title": "Made for the people who work metal by hand.",
+    "sub": "DC Handicrafts · IIT Kharagpur · The Great Bell",
+    "label": "Made for the people who work metal by hand. DC Handicrafts, IIT Kharagpur, The Great Bell."
+  },
+  "icons": "all"
+}
