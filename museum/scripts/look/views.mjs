@@ -20,7 +20,7 @@ for (const room of rooms) {
     const go = (v) => p.evaluate((q, fov) => { const e = window.__museum.engine; e.teleport(q.x, q.z, q.yaw, q.pitch, q.y); e.fov = fov }, v, (2 * Math.atan(Math.tan((v.fov * Math.PI) / 360) / (W / H)) * 180) / Math.PI)
     await go(first)
     for (const v of all.filter((q) => q.room === room)) {
-      await go(v); await wait(1200); const rest = await p.waitForFunction(() => { const e = window.__museum?.engine; return e?.house.idle && e.works.idle }, { timeout: 240000, polling: 500 }).then(() => true, () => false); await wait(v.name.startsWith('stroke') ? 600 : 2500)
+      await go(v); await wait(1200); const rest = await p.waitForFunction(() => { const e = window.__museum?.engine; return e?.house.idle && e.works.idle && e.whole }, { timeout: 240000, polling: 500 }).then(() => true, () => false); await wait(v.name.startsWith('stroke') ? 600 : 2500)
       const s = await p.evaluate(() => { const e = window.__museum?.engine, c = e?.camera; return e ? { zone: window.__museum.store.getState().zone, eye: c.position.toArray().map((n) => +n.toFixed(2)), here: e.house.suites.filter((q) => q.state === 'here').map((q) => q.id), triangles: e.stats.triangles, calls: e.stats.calls } : null })
       const off = s ? Math.hypot(s.eye[0] - v.x, s.eye[2] - v.z) : 9, ok = rest && s && s.here.includes(room) && off < 0.3; if (!ok) wrong++; console.log(ok ? 'ok   ' : 'WRONG', `${room}-${v.name}`, JSON.stringify(s), off < 0.3 ? '' : `stands ${off.toFixed(1)} m from its place`); await p.screenshot({ path: path.join(out, `${room}-${v.name}.png`) })
     }
