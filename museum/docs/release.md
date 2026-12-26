@@ -15,7 +15,7 @@ State of 26 December 2026.
 | Copper | bake `6ee3cbb`; the one before it was seen in a browser | a look; its shadow maps, which the engine cannot read yet |
 | Brass | bake `aa2724c` | a look at it in a browser |
 | Iron | bake `8a9852c` | a look; 89 MB when one stands close, over the 60 MB we aim at |
-| House, a later floor | bake `9094afa` | a look; its works and labels; `1817e17` is refused, its lamps make the works white |
+| House, a later floor | bake `6e36c45` | a look; its works and labels; `1817e17` is refused, its lamps make the works white |
 | Voice, a later floor | bake `c4530c7`, from a run that keeps it until 9 January 2027 | a look; its works and labels; the next bake in the release |
 | Silver | bake `7a00c0e`, eight works | a look; the entries of the works at silver-7 and -8 |
 | Gold | bake `9a7034b` | packed with the outside around it, a look; its next bake `gold-i` is being made |
