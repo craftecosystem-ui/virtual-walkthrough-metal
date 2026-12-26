@@ -226,7 +226,7 @@ def block(R, id_, high, r, sign, half):
     x, z = abs(s["x"]) if "herald" not in id_ else s["x"], s["z"]
     R.stands[id_] = {"top": round(high, 3)}
     at = np.array([x, Y, z])
-    if id_ not in GUEST:                             # no work yet: its place is known, but nothing stands there
+    if id_ not in GUEST and not ALL:                 # no work yet: its place is known, but nothing stands there
         return at + [0, high, 0]
     n = unit(np.array([x, 0, z])) * sign
     t = np.cross([0, 1.0, 0], n)
@@ -265,8 +265,8 @@ def block(R, id_, high, r, sign, half):
     return at + [0, high, 0]
 
 
-# where the forks take the tube: along it from its middle, half its thickness there. To be measured on the scan when it is packed; until then half its greatest measure
-FORKS = {"sky-east-7": ((-.13, .0505), (.13, .0505))}
+# where the forks take the tube, measured on the model: along it from its middle, half its thickness there, how high its axis lies over its lowest point and how far behind the middle
+FORKS = {"sky-east-7": ((-.05, .0422, .0523, -.0003), (.16, .0467, .0508, -.0028))}
 RISE = .075
 
 
@@ -275,19 +275,35 @@ def cradle(R, id_, top, sign):
     n = unit(np.array([top[0], 0, top[2]])) * sign
     t = np.cross([0, 1.0, 0], n)
     up = np.array([0, 1.0, 0])
-    most = max(q[1] for q in FORKS[id_])
-    for u, half in FORKS[id_]:
-        c = top + t * u + up * (RISE + most)         # the axis of the tube
+    for u, half, axis, back in FORKS[id_]:
+        foot = top + t * u + n * back
+        c = foot + up * (RISE + axis)
         w = half + .0065
-        R.turned("iron", soften([(.030, 0), (.030, .005, .002), (.012, .010, .004), (.0075, .024)], .002, 2), top + t * u, 16, dens=1.5)
-        R.tube("iron", [top + t * u + up * .008, top + t * u + up * (RISE + most - w) * .5, c - up * w], [.0080, .0062, .0075], 8, dens=1.2)
+        R.turned("iron", soften([(.030, 0), (.030, .005, .002), (.012, .010, .004), (.0075, .024)], .002, 2), foot, 16, dens=1.5)
+        R.tube("iron", [foot + up * .008, foot + up * (RISE + axis - w) * .5, c - up * w], [.0080, .0062, .0075], 8, dens=1.2)
         for e in (-1, 1):                            # an arm goes round to a little over the middle and curls away from the work
-            g = np.linspace(0, math.radians(108), 11)
+            g = np.linspace(0, math.radians(100), 11)
             arc = c + w * (np.sin(g)[:, None] * n * e - np.cos(g)[:, None] * up)
             k = np.linspace(.35, math.radians(200), 7)
             tip = arc[-1] + .010 * ((1 - np.cos(k))[:, None] * n * e + np.sin(k)[:, None] * up)
             R.tube("iron", np.r_[arc, tip], np.r_[np.linspace(.0070, .0046, 11), np.linspace(.0042, .0026, 7)], 8, dens=1.2)
     return top + up * RISE
+
+
+def holder(R, id_, top, sign):
+    """What keeps a work from rolling or falling: a collar on three legs round the upright tube, two low arcs beside the round back of the watch."""
+    n = unit(np.array([top[0], 0, top[2]])) * sign
+    t, up = np.cross([0, 1.0, 0], n), np.array([0, 1.0, 0])
+    way = lambda g, r: r * (np.sin(g)[:, None] * t + np.cos(g)[:, None] * n)
+    if id_ == "sky-east-9":
+        c, r = top + t * .0004 - n * .0065, .0255 + .0038
+        R.tube("iron", c + up * .118 + way(np.linspace(0, TAU, 33), r), .0028, 8, dens=1.2)
+        for g in np.radians([60, 180, 300]):
+            f = way(np.array([g]), 1.0)[0]
+            R.tube("iron", [c + f * .062 + up * .004, c + f * .040 + up * .060, c + f * r + up * .118], [.0042, .0032, .0028], 8, dens=1.2)
+    if id_ == "sky-west-7":
+        for g in (90, 270):
+            R.tube("iron", top + n * .006 + up * .0032 + way(np.radians(np.linspace(g - 42, g + 42, 13)), .0355), .0032, 8, dens=1.2)
 
 
 def beam(R, at, to, power, colour, size=(.3, .3), spread=120, axis=None, gleam=True):
@@ -305,10 +321,10 @@ def for_work(R, top, high, power, sign=1, side=.8):
 
 # what is known of each stand: height of the drum for the work that is to come there, height of the work, its lamp
 SIZES = {"east": {1: (1.12, .073), 2: (.98, .265), 3: (.95, .34), 4: (.98, .275), 5: (.92, .40), 6: (.90, .43), 7: (1.05, .20), 8: (.82, .49), 9: (.95, .40), 10: (.80, .51), 11: (.16, 1.79), 12: (.82, .38)},
-         "west": {1: (1.12, .06), 2: (1.08, .01), 3: (1.10, .116), 4: (1.10, .034), 5: (1.12, .06), 6: (1.12, .055), 7: (1.10, .125), 8: (1.10, .08), 9: (.85, .35), 10: (.88, .19), 11: (.92, .35), 12: (1.10, .092)}}
-# width and depth of the works as measured (issue 9, 8086672573, 8086744239, 8086928199); their blocks are cut to them. Only the enlarged dial (west-9) is open
+         "west": {1: (1.12, .06), 2: (1.08, .01), 3: (1.10, .116), 4: (1.10, .034), 5: (1.12, .06), 6: (1.12, .055), 7: (1.10, .125), 8: (1.10, .08), 9: (.85, .51), 10: (.88, .19), 11: (.92, .35), 12: (1.10, .092)}}
+# width and depth of the works as measured (issue 9, 8086672573, 8086744239, 8086928199); their blocks are cut to them. The sizes of works that are not packed yet come from their records
 MEASURED = {"sky-east-1": (.13, .08), "sky-east-2": (.12, .12), "sky-east-5": (.385, .253), "sky-east-6": (.49, .48), "sky-east-7": (.46, .11), "sky-east-8": (.313, .305), "sky-east-9": (.07, .06),
-            "sky-east-10": (.414, .304), "sky-east-11": (.76, .67), "sky-east-12": (.20, .26), "sky-east-3": (.332, .175), "sky-east-4": (.09, .08), "sky-west-1": (.042, .064), "sky-west-2": (.355, .08), "sky-west-3": (.21, .19), "sky-west-4": (.151, .056),
+            "sky-east-10": (.414, .304), "sky-east-11": (.76, .67), "sky-east-12": (.20, .26), "sky-east-3": (.332, .175), "sky-east-4": (.09, .08), "sky-west-1": (.042, .064), "sky-west-2": (.355, .30), "sky-west-9": (.17, .17), "sky-west-3": (.21, .19), "sky-west-4": (.151, .056),
             "sky-west-5": (.06, .02), "sky-west-6": (.05, .03), "sky-west-7": (.087, .051), "sky-west-8": (.13, .13), "sky-west-10": (.371, .369), "sky-west-11": (.18, .12), "sky-west-12": (.084, .109)}
 
 
@@ -316,30 +332,44 @@ def cut(id_, r):
     """Half the width and depth of a block: a hand's breadth more than its work, never thinner than a post."""
     if id_ not in GUEST and id_ not in MEASURED:
         return .72 * r, .72 * r
-    w, _, d = GUEST[id_][1] if id_ in GUEST else (MEASURED[id_][0], 0, MEASURED[id_][1])
+    w, _, d = GUEST[id_][1] if id_ in GUEST and id_ not in SECOND else (MEASURED[id_][0], 0, MEASURED[id_][1])
     return tuple(max(.13, v / 2 + .08) for v in (w, d))
 
 
-LAMP = {"sky-west-12": 7.5, "sky-east-8": 6, "sky-west-10": 24}      # where the measured brightness asks for another lamp
-# which work stands where; west-9 waits for the enlarged dial of c5d25a49, which gets a row of its own
+LAMP = {"sky-west-12": 7.5, "sky-east-8": 6, "sky-west-10": 34}      # where the measured brightness asks for another lamp
+# which work stands where
 PLACE = {"sky-herald-south": "ef00e052", "sky-herald-north": "2ca7ae8b",
          **{f"sky-east-{k}": w for k, w in enumerate("45cf60e5 d15e8aac 526ba97f 0be9c38a 1cd8e324 47a8a79e bf69eb00 ec93d69f acefc3a7 41e23659 51fbdc98 37fd0d10".split(), 1)},
-         **{f"sky-west-{k}": w for k, w in enumerate("c8c5919f 4c5a3594 c5d25a49 06da2877 73481300 943e853d b955b057 b607847a - b7cc6215 12875262 98b148ff".split(), 1)}}
+         **{f"sky-west-{k}": w for k, w in enumerate("c8c5919f 4c5a3594 c5d25a49 06da2877 73481300 943e853d b955b057 b607847a 677d8dac b7cc6215 12875262 98b148ff".split(), 1)}}
+SECOND = {"sky-west-2": ("7ecf05ed", .10, -.065)}       # a stand with two works: the second one, how far the first stands before the middle, and the second behind it
 TURNED = {"sky-west-10": 0, "sky-herald-south": 180, "sky-herald-north": 0}     # all others turn their front to the visitor
+
+
+JOB = json.loads((Path(__file__).resolve().parent / "job.json").read_text(encoding="utf-8"))
+ALL, skip = JOB.get("all", False), JOB.get("skip", [])      # "all": also the blocks whose works are not here yet, for a drawing
 
 
 def guests():
     """A stand and its lamps come by themselves with their work: its row in works.json and its file in the releases. "skip" in job.json holds one back. Where no works are unpacked at all, as on a desk, the rows are enough."""
-    skip = json.loads((Path(__file__).resolve().parent / "job.json").read_text(encoding="utf-8")).get("skip", [])
     rows, box, out = {w["id"]: w for w in form.LISTED.get(ME, [])}, form.BELLS / "works", {}
     for id_, w in PLACE.items():
         if w in rows and w not in skip and (not box.exists() or (box / w / "info.json").exists()):
+            if id_ in SECOND and (SECOND[id_][0] not in rows or box.exists() and not (box / SECOND[id_][0] / "info.json").exists()):
+                print(id_, "without its second work", SECOND[id_][0])
             out[id_] = (w, tuple(round(rows[w][k], 3) for k in ("width", "height", "depth")), TURNED.get(id_))
     print("works here:", ", ".join(f"{k} {v[0]}" for k, v in out.items()), "| still to come:", ", ".join(k for k in STAND if k not in out))
     return out
 
 
 GUEST = guests()
+
+
+def second(id_):
+    """The size of the second work of a stand, if it is here."""
+    w = SECOND[id_][0]
+    row = next((q for q in form.LISTED.get(ME, []) if q["id"] == w), None)
+    box = form.BELLS / "works"
+    return tuple(round(row[k], 3) for k in ("width", "height", "depth")) if row and w not in skip and (not box.exists() or (box / w / "info.json").exists()) else None
 
 
 def gallery(R, west):
@@ -359,9 +389,12 @@ def gallery(R, west):
     for k, (high, tall) in SIZES[side].items():
         id_ = f"sky-{side}-{k}"
         top = block(R, id_, high, .36 if k <= 7 else .56, 1 if k <= 7 else -1, cut(id_, .36 if k <= 7 else .56))
-        if id_ not in GUEST:
+        if id_ not in GUEST and not ALL:
             continue
-        tall = GUEST[id_][1][1]
+        sign = 1 if k <= 7 else -1
+        if id_ in GUEST:
+            tall = GUEST[id_][1][1]
+            holder(R, id_, top, sign)
         if id_ in FORKS:
             top = cradle(R, id_, top, 1 if k <= 7 else -1)
         for_work(R, top, tall, LAMP.get(id_, 4 if tall < .6 else 16), 1 if k <= 7 else -1, .8 if k % 2 else -.8)
@@ -370,57 +403,53 @@ def gallery(R, west):
             if turn is None:                         # its front to the visitor, who stands farther out before the inner stands, farther in before the outer ones
                 e = 1 if k <= 7 else -1
                 turn = round(math.degrees(math.atan2(e * STAND[id_]["x"], e * STAND[id_]["z"])), 1)
-            R.guests.append(dict(stand=id_, work=w, at=[float(v) for v in top], size=size, turn=turn))
-    warm = 1.0 if not west else .85
+            n = unit(np.array([top[0], 0, top[2]])) * sign
+            two = second(id_) if id_ in SECOND else None
+            R.guests.append(dict(stand=id_, work=w, at=[float(v) for v in top + (n * SECOND[id_][1] if id_ in SECOND else 0)], size=size, turn=turn))
+            if two:
+                R.guests.append(dict(stand=id_, work=SECOND[id_][0], at=[float(v) for v in top + n * SECOND[id_][2]], size=two, turn=turn))
+    warm = .85
     for a in np.linspace(22, 158, 8):                # broad and soft, from under the vault: along the outer wall, and back to the shaft's
         ro = float(outer(a))
         t = unit(pt(1, a + 90, 0))
-        beam(R, pt(ro - 3.4, a, float(vault(ro - 3.4)) - .35), pt(ro, a, Y + 1.7), 26 if not west else 95, SOFT if not west else MOON, (3.6, .5), 120, t)
+        mild = 1 if west else .35 if BAY[0] - 4 < a < BAY[1] + 4 else .8      # before the window the wall itself stays dark
+        beam(R, pt(ro - 3.4, a, float(vault(ro - 3.4)) - .35), pt(ro, a, Y + 1.7), 95 * mild, MOON, (3.6, .5), 120, t)
         beam(R, pt(IN + .12, a, Y + LEDGE + .16), pt(IN + 2.2, a, Y + 8.0), 40 * warm, COOL, (2.6, .05), 150, t)
-        beam(R, pt(IN + .15, a, Y + LEDGE - .03), pt(IN + .02, a, Y + 1.2), 9 * warm, WARM if not west else SOFT, (2.6, .04), 130, t)
-        beam(R, pt(15.8, a, float(vault(15.8)) - .4), pt(IN, a, Y + 1.8), 34 * warm, SOFT if not west else MOON, (2.8, .4), 110, t)
+        beam(R, pt(IN + .15, a, Y + LEDGE - .03), pt(IN + .02, a, Y + 1.2), 9 * warm, SOFT, (2.6, .04), 130, t)
+        beam(R, pt(15.8, a, float(vault(15.8)) - .4), pt(IN, a, Y + 1.8), 34 * warm, MOON, (2.8, .4), 110, t)
     if west:
         star_plate(R)
     else:
         window_light(R)
         door_light(R)
-        river_light(R)
         for a in np.linspace(20, 160, 10):           # along the polished iron, close: every plate answers in its own way
             ro = float(outer(a))
             h = float(vault(ro - 1.65)) - Y
-            beam(R, pt(ro - .85, a, Y + h - .9), pt(ro - .10, a, Y + 1.0), 13, WARM, (3.6, .06), 110, unit(pt(1, a + 90, 0)))
+            beam(R, pt(ro - .85, a, Y + h - .9), pt(ro - .10, a, Y + 1.0), 13, SOFT, (3.6, .06), 110, unit(pt(1, a + 90, 0)))
+
+
+HONEY, GREEN, AMBER = (1, .56, .10), (.42, 1, .15), (1, .36, .05)
 
 
 def window_light(R):
-    """The window throws its colours into the room: broad light on the floor, the vault and the iron across, and pools of honey and green on the floor before it."""
-    H_, G_, A_ = (1, .62, .17), (.60, .92, .22), (1, .44, .09)
-    for i, a in enumerate(np.linspace(BAY[0] + 3, BAY[1] - 3, 7)):
-        for y, power in ((1.5, 230), (3.3, 150)):
-            P, N = WALL.world(np.array([[float(WALL.place(a)), y, .18]]), np.array([[0., 0, 1]]))
-            beam(R, P[0], P[0] + N[0] * 3 + [0, -.9 if y < 2 else -.6, 0], power, (G_, G_, H_, H_, A_, H_, G_)[i], (1.8, 1.6), 140, unit(pt(1, a + 90, 0)), gleam=False)
-    for i, a in enumerate(np.linspace(BAY[0] + 2, BAY[1] - 2, 11)):      # one stone, one pool
-        P, N = WALL.world(np.array([[float(WALL.place(a)), 2.9 + .8 * (i % 3), .25]]), np.array([[0., 0, 1]]))
-        flat_ = unit(N[0] * [1, 0, 1])
-        beam(R, P[0], [*(P[0] + flat_ * (1.6 + 1.25 * (i * 2 % 5) / 2))[[0]], Y, (P[0] + flat_ * (1.6 + 1.25 * (i * 2 % 5) / 2))[2]], 150, (H_, G_, A_, H_, G_)[i % 5], (.35, .35), 34, gleam=False)
+    """The stones throw their colours: single pools on the floor and streaks on the wall beside, green next to honey, each with its own edge. No broad coloured light anywhere: the iron stays grey."""
+    for i, a in enumerate(np.linspace(BAY[0] + 2, BAY[1] - 2, 15)):
+        P, N = WALL.world(np.array([[float(WALL.place(a)), 2.4 + .7 * (i % 3), .25]]), np.array([[0., 0, 1]]))
+        q = P[0] + unit(N[0] * [1, 0, 1]) * (1.1, 3.0, 1.9, 4.1)[i % 4]
+        beam(R, P[0], [q[0], Y, q[2]], (45, 85, 60, 100)[i % 4], (HONEY, GREEN, AMBER, GREEN, HONEY)[i % 5], (.10, .10), (26, 20, 24, 17)[i % 4], gleam=False)
+    for end, d in ((BAY[0] + 1, -1), (BAY[1] - 1, 1)):                    # along the wall, away from the window
+        for y, far, c in ((.9, 1.5, HONEY), (1.9, 2.1, GREEN), (3.0, 1.7, AMBER), (3.9, 2.3, GREEN)):
+            s = float(WALL.place(end))
+            P, _ = WALL.world(np.array([[s, y, .42], [s + d * far, y + .25, 0]]), np.array([[0., 0, 1]] * 2))
+            beam(R, P[0], P[1], 9, c, (.06, .06), 24, gleam=False)
 
 
 def door_light(R):
     """The stones beside the way in throw their light on the floor of the southern hall."""
-    for a, power, colour in ((173.0, 60, (1, .60, .16)), (170.4, 60, (.60, .92, .22))):
+    for a, far, power, colour in ((173.0, 1.5, 22, HONEY), (171.0, 2.6, 30, GREEN), (170.0, 1.0, 16, AMBER)):
         p = pt(EDGE - .25, a, Y + 1.5)
-        beam(R, p, [*(p + unit(-pt(1, a, 0)) * 1.7)[[0]], Y, (p + unit(-pt(1, a, 0)) * 1.7)[2]], power, colour, (.5, .5), 70, gleam=False)
-
-
-def river_light(R):
-    """What comes through the stones lies on floor, vault and the wall across: honey where the river is low, greener where it climbs."""
-    for arm in np.split(RIVER, len(DRIFTS)):
-        go = np.r_[0, np.cumsum(np.hypot(*np.diff(arm[:, :2], axis=0).T))]
-        for g in np.arange(1.0, go[-1], 2.1):
-            s, y, w = (float(np.interp(g, go, arm[:, i])) for i in range(3))
-            a = float(WALL.bearing(s))
-            P, N = WALL.world(np.array([[s, y, .16]]), np.array([[0., 0, 1]]))
-            k = float(smooth(1.2, 3.2, y))
-            beam(R, P[0], P[0] + N[0] * 3 + [0, -.4 + .8 * k, 0], 165 * min(1, w / .7), (1 - .12 * k, .66 + .13 * k, .25 + .06 * k), (1.5, 1.1), 165, unit(pt(1, a + 90, 0)), gleam=False)      # the stones themselves are mirrored, not these lamps
+        q = p - unit(pt(1, a, 0)) * far
+        beam(R, p, [q[0], Y, q[2]], power, colour, (.10, .10), 28, gleam=False)
 
 
 def evening(R, r, sign, a0, a1, y, n):
@@ -464,7 +493,7 @@ def halls(R):
             b, b2 = z + s * LOBBY, z + s * A0
             f, g = (lambda r, y, b=b: pt(r, b, y + Y)), (lambda r, y, b2=b2: pt(r, b2, y + Y))
             n = unit(pt(1, b - 90 * s, 0))
-            pierced(R, "dark", f, IN - .02, EDGE + .1, c, DOOR["w"], DOOR["spring"], DOOR["rise"], lambda x: vault(x) - Y + .30, n, side=4, rows=(2, 3), n=16)
+            pierced(R, "dusk", f, IN - .02, EDGE + .1, c, DOOR["w"], DOOR["spring"], DOOR["rise"], lambda x: vault(x) - Y + .30, n, side=4, rows=(2, 3), n=16)
             a, x = np.linspace(b, b2, 3), np.linspace(c - DOOR["w"], c + DOOR["w"], 4)
             P = pt(x[:, None], a[None], Y + .001)            # the floor goes on through the thickness of the wall
             R.add("floor", P, np.broadcast_to([0, 1, 0], P.shape), flat(P), look=(0, 1, 0))
@@ -475,12 +504,12 @@ def halls(R):
                 R.swept("steel", C, np.repeat(n[None], 3, 0), soften([(.055, -.01), (.055, KERB, .012), (-.02, KERB + .004)], .012), dens=.6)
         arc = lambda r: (lambda x, y: pt(r, z + np.degrees(x / r), y + Y))
         n = pt(1, z, 0)
-        gate_wall(R, "dark", z, Y, float(vault(IN)) - Y + .3, math.radians(LOBBY + .2) * IN)
+        gate_wall(R, "dusk", z, Y, float(vault(IN)) - Y + .3, math.radians(LOBBY + .2) * IN)
         x1 = math.radians(LOBBY + .2) * EDGE
         high = float(vault(EDGE)) - Y
         cut = 1.95 if part == "south" else x1
         # the river begins beside the way in: in the south the left part of the end wall is pallasite already
-        pierced(R, "iron", arc(EDGE), -cut if part == "south" else -x1, x1, 0, *PASS, lambda x: 0 * x + high + .3, -n, side=3, rows=(2, 3), n=8)
+        pierced(R, "gate", arc(EDGE), -cut if part == "south" else -x1, x1, 0, *PASS, lambda x: 0 * x + high + .3, -n, side=3, rows=(2, 3), n=8)
         reveal(R, "steel", arc(EDGE), arc(EDGE + .05), 0, *PASS, n=8, rows=2)
         if part == "south":
             wide = x1 - cut
@@ -491,7 +520,7 @@ def halls(R):
                 a = a0 + np.degrees(p[:, 0] / EDGE)
                 out, along = -pt(1, a, 0), pt(1, a + 90, 0)
                 return pt(EDGE, a, Y + p[:, 1]) + out * p[:, 2:], n[:, :1] * along + n[:, 1:2] * [0, 1, 0] + n[:, 2:] * out
-            stones(R, slab(wide, high + .1, full, lambda s, y: .42, lambda s, y: (max(1.02, river(s, y)[0]), river(s, y)[1]), seed=21, tries=7000), world, lambda p: p[:, :2], 1.3)
+            stones(R, slab(wide, high + .1, full, lambda s, y: .42, lambda s, y: (max(1.02, river(s, y)[0]), river(s, y)[1]), seed=21, tries=7000), world, lambda p: p[:, :2], 1.3, skin="gate")
         evening(R, EDGE, -1, z - LOBBY + .2, z + LOBBY - .2, high - .07, 12)
         evening(R, IN, 1, z - LOBBY + .4, z + LOBBY - .4, 8.36, 8)
         for s in ("south", "north"):
@@ -554,9 +583,11 @@ def table():
     skins.olivine(ME, t, TINTS, n=n)
     for k in TINTS:
         q = t.pop(k)
-        t.update({f"{k}-{c}": {**q, "metres": [round(m * mid / (skins.REACH * skins.CELL), 5) for m in q["metres"]]} for c, mid in CLASSES})
+        t.update({f"{k}-{c}": {**q, "glowColour": [round(v * (1.0 if k == "night" else {"c": 1.3, "d": 1.7}.get(c, 1.0)), 3) for v in q["glowColour"]], "metres": [round(m * mid / (skins.REACH * skins.CELL), 5) for m in q["metres"]]} for c, mid in CLASSES})
     skins.etched(ME, "iron", t, n=n, metal=.86, calm=1.15, paint=.16, rusty=.25, bars=((70, .35, 1.1, .009, .018), (260, .12, .5, .005, .009)))
     skins.etched(ME, "dark", t, n=n, seed=8, wide=6.4, tone=.80, dull=.06, metal=.72, calm=1.0, paint=.14, rusty=0, bars=((60, .8, 2.6, .013, .026), (150, .3, 1.2, .007, .012)))
+    t["gate"] = {**t["iron"], "metres": [round(v * .6, 3) for v in t["iron"]["metres"]]}      # the same etched iron, finer, for the walls of the two halls
+    t["dusk"] = {**t["dark"], "metres": [round(v * .5, 3) for v in t["dark"]["metres"]]}
     skins.etched(ME, "vault", t, n=n // 2, seed=11, wide=6.4, tone=.80, dull=.06, metal=.72, calm=.25, paint=.1, rusty=0, bars=((7, 1.6, 3.0, .026, .045),))
     skins.lit(ME, "evening", t, (.62, .74, 1.0), 1.2)
     skins.plain(ME, "steel", t, (.155, .150, .146), rough=.32, seed=22, n=512, wide=.8, metal=.6, cloud=.14, worn=.12)

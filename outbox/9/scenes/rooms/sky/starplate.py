@@ -15,7 +15,7 @@ K = RIM / math.tan(math.radians(90 - LOW) / 2)
 
 def holes():
     q = [(math.radians(ra), K * math.tan(math.radians(90 - de) / 2), m) for _, ra, de, m, _ in STARS if de > LOW + .8]
-    return np.array([(r * math.cos(a), r * math.sin(a)) for a, r, _ in q]), np.array([min(.028, max(.0095, .040 * 10 ** (-.2 * m))) for *_, m in q])
+    return np.array([(r * math.cos(a), r * math.sin(a)) for a, r, _ in q]), np.array([min(.023, max(.0095, .040 * 10 ** (-.2 * m))) for *_, m in q])
 
 
 def plate(R, skin, at, e1, e2, thick=.014):
