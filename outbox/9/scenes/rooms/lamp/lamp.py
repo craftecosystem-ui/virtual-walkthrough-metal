@@ -231,7 +231,7 @@ def blaze(P, high, lean, bend, n, cuts):
         x, z = (high * (lean[i] * v ** 1.6 + bend[i] * np.sin(np.pi * v) * v) for i in (0, 1))
         Q = P + np.stack(np.broadcast_arrays(r * np.sin(g) + x, high * v, r * np.cos(g) + z), -1)
         N = np.stack(np.broadcast_arrays(np.sin(g), .3 + 0 * v, np.cos(g)), -1)
-        up = high * (v - v[0]) if skin != "v-tip" else TILE - high * (v[-1] - v)
+        up = high * (v - v[0]) if skin == "v-fire" else TILE - high * (v[-1] - v)
         out.append((skin, Q, N, np.stack(np.broadcast_arrays((np.maximum(r, r[0] * .45) if skin == "v-tip" else (r + r.mean()) * .44) * g, up), -1)))
     return out
 
