@@ -1020,7 +1020,7 @@ def market_day(name):
     C = cloth(1.2, .40, .0040, 61)
     mid = C.read("stain", 1.2, (0,), (.3, .3))[..., 0]
     n = np.ones((C.H, C.W), np.float32)
-    keep(name, (np.broadcast_to(V(.60, .68, .75), n.shape + (3,)).astype(np.float32), n * .6, None, np.zeros(n.shape + (2,), np.float32), n), (1.2, .40), glow=((.82 + .18 * mid).astype(np.float32), (.46, .31, .19)))
+    keep(name, (np.broadcast_to(V(.10, .12, .15), n.shape + (3,)).astype(np.float32), n * .6, None, np.zeros(n.shape + (2,), np.float32), n), (1.2, .40), glow=((.82 + .18 * mid).astype(np.float32), (.060, .085, .125)))  # dusk
 
 
 def sunlit(name, colour, stripe, seed):
@@ -1208,7 +1208,7 @@ def market_floor(name):
     jn = smooth(.009, .004, e + wob)
     H = H + .006 * smooth(.003, .035, e + wob) + rng.uniform(0, .0016, 24)[num.astype(int)]
     # what falls from the file and the lathe gathers in the joints and is trodden in: dust of brass
-    dust = np.clip(.8 * jn * smooth(.50, .74, tiny[..., 0] * .4 + fine[..., 1] * .6) + .35 * smooth(.034, .006, e) * smooth(.60, .78, tiny[..., 1]), 0, 1)
+    dust = np.clip(.5 * jn * smooth(.56, .80, tiny[..., 0] * .4 + fine[..., 1] * .6) + .35 * smooth(.034, .006, e) * smooth(.60, .78, tiny[..., 1]), 0, 1)
     c = mix(jn, c * t[..., None], V(.030, .025, .020))
     c = mix(dust, c, V(.78, .52, .19))
     keep(name, (c.astype(np.float32), np.clip(mix(dust, q + jn * .4, .34), 0, 1).astype(np.float32), (.9 * dust).astype(np.float32), C.grad(gaussian_filter(H, .8)) * .8 + C.slope("rub", .5, .05)[0], np.ones_like(q)), (w, w))
