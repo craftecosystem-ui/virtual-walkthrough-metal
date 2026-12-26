@@ -19,8 +19,8 @@ WEST = {0: ("bells", "clad", 3.20, .88, .98, 0, ("madder", "indigo", "ochre")), 
 ACROSS = {(1, 1): ("elephant", "inlay", 3.70, .98, 1.02, 0, ("indigo", "ochre", "madder")), (1, 6): ("bells", "teak", 3.30, .88, 1.08, 0, ("indigo", "madder", "ochre")),
           (-1, 1): ("horse", "teak", 3.40, .92, 1.04, 0, ("madder", "indigo", "ochre")), (-1, 6): ("rosettes", "clad", 3.30, .86, 1.00, 0, ("indigo", "ochre", "madder"))}
 # which stands lie on which swing, counted as one walks; the bay of the great fire in the west keeps an empty one
-ON = {1: {0: (4, 5, 6), 2: (7, 8, 9), 3: (10, 11, 12), 4: (13, 14, 15), 6: (19, 20, 21)}, -1: {0: (4, 5, 6), 2: (7, 8, 9, 10), 3: (), 4: (11, 12, 13, 14), 6: (19, 20, 21)}}
-ON_ACROSS = {(1, 1): (1, 2, 3), (1, 6): (16, 17, 18), (-1, 1): (1, 2, 3), (-1, 6): (15, 16, 17, 18)}
+ON = {1: {0: (4, 5, 6), 2: (7, 8, 9, 22), 3: (10, 11, 12), 4: (13, 14, 15, 23), 6: (19, 20, 21)}, -1: {0: (4, 5, 6), 2: (7, 8, 9, 10), 3: (), 4: (11, 12, 13, 14), 6: (19, 20, 21)}}
+ON_ACROSS = {(1, 1): (1, 2, 3), (1, 6): (16, 17, 18, 24), (-1, 1): (1, 2, 3), (-1, 6): (15, 16, 17, 18)}
 BEAM = 3.42
 # round below: where the rings of cloth lie (from the middle, radius)
 RINGS = {"house-east-7": [(0, .165)], "house-east-21": [(-.064, .030), (.064, .030)], "house-west-3": [(0, .040)], "house-west-11": [(0, .075)], "house-west-12": [(0, .052)]}

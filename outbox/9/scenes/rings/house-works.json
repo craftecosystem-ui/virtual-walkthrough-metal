@@ -41,6 +41,9 @@
  "house-west-19": {"work": "12073fde", "size": [0.302, 0.158, 0.224], "here": true},
  "house-west-20": {"work": "3186ab05", "size": [0.155, 0.187, 0.154], "here": true},
  "house-west-21": {"work": "dc37e952", "size": [0.144, 0.097, 0.106], "here": true},
+ "house-east-22": {"work": "6d3936d7", "size": [0.2, 0.26, 0.2]},
+ "house-east-23": {"work": "zen18946876", "size": [0.2, 0.26, 0.2]},
+ "house-east-24": {"work": "zen18946908", "size": [0.2, 0.26, 0.2]},
  "house-herald-north": {"work": "24943783", "size": [0.305, 0.02, 0.04]},
  "house-herald-south": {"work": "81441583", "size": [0.129, 0.165, 0.136], "here": true}
 }

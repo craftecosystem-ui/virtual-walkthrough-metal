@@ -11,7 +11,7 @@ HERE = Path(__file__).resolve().parent
 SCENES = HERE.parent
 DESIGN = SCENES.parent / "design"
 OUT = Path(os.environ.get("METAL_OUT") or SCENES / "rooms/_work").resolve()
-if not (SCENES / "plan.json").exists():
+if not (SCENES / "plan.json").exists() or (SCENES / "plan.json").read_bytes() != (DESIGN / "plan.json").read_bytes():  # always the plan as it stands
     shutil.copy(DESIGN / "plan.json", SCENES / "plan.json")
 for p in (SCENES / "bells/make", SCENES / "shaft"):
     sys.path.insert(0, str(p))

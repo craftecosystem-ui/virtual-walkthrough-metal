@@ -12,7 +12,7 @@ H.build()
 at = {s["id"]: s for s in house.stands("house")}
 rows = {"east": [], "west": []}
 for side, out in rows.items():
-    for n in range(1, 22):
+    for n in range(1, 1 + sum(k.startswith(f"house-{side}-") for k in size)):
         s = at[f"house-{side}-{n}"]
         w = size[s["id"]][0]
         out.append([round(s["x"], 3), round(s["z"], 3), round(max(w[0], w[2], .16) / 2, 3), H.swing_of[s["id"]]])
