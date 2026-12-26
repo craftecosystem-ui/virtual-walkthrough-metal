@@ -13244,6 +13244,168 @@
     }
    },
    "made": null
+  },
+  {
+   "id": "37fd0d10",
+   "model": "37fd0d100a3246f2892ece5f8d178c06",
+   "title": "Iron meteorite from Morasko",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 12,
+   "where": "east, stand 12",
+   "height": 0.38,
+   "width": 0.256735,
+   "depth": 0.196477,
+   "sizeAsStated": "height 38, diameter 32 cm",
+   "sizeFrom": "scaled: height 38 cm. The scan is slimmer than the record says: 25.7 x 19.7 cm, at most 26.7 cm across.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its flat face",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Geological Museum, Institute of Geological Sciences, Polish Academy of Sciences",
+   "number": "ZNG PAN B-V-57/28.1",
+   "link": "https://sketchfab.com/3d-models/37fd0d100a3246f2892ece5f8d178c06",
+   "record": "https://muzea.malopolska.pl/en/objects-list/796",
+   "date": "Fell about 5,000 years ago",
+   "place": "Morasko, Poznań, Poland",
+   "material": "Iron",
+   "unknown": [],
+   "note": "The broad side is in front.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/37fd0d10.far.glb",
+     "triangles": 4320,
+     "bytes": 189644
+    },
+    "near": {
+     "file": "works/37fd0d10.glb",
+     "triangles": 60000,
+     "bytes": 1332688
+    },
+    "full": {
+     "file": "works/37fd0d10.full.glb",
+     "triangles": 64000,
+     "bytes": 5446696
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "ec93d69f",
+   "model": "ec93d69f8c2843008781bf42740872b9",
+   "title": "Model of the planet Saturn",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 8,
+   "where": "east, stand 8",
+   "height": 0.49,
+   "width": 0.312989,
+   "depth": 0.305033,
+   "sizeAsStated": "49 x 35 x 32 cm",
+   "sizeFrom": "scaled: height 49 cm. The scan is then 31.3 x 30.5 cm, 11 and 5 % under the record. Another tilt of the arm does not explain it.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its foot",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum, Collegium Maius",
+   "number": "4081; 81/V",
+   "link": "https://sketchfab.com/3d-models/ec93d69f8c2843008781bf42740872b9",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2782",
+   "date": "1869",
+   "place": "Kraków, Poland",
+   "material": "Wood, brass, ebonite, lead",
+   "unknown": [],
+   "note": "The ring leans to the right.",
+   "faults": "the ring, the moon with its rod and the pin at the pole are probably rebuilt, not scanned",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/ec93d69f.far.glb",
+     "triangles": 4896,
+     "bytes": 181068
+    },
+    "near": {
+     "file": "works/ec93d69f.glb",
+     "triangles": 200378,
+     "bytes": 2251776
+    },
+    "full": {
+     "file": "works/ec93d69f.full.glb",
+     "triangles": 289996,
+     "bytes": 4340288
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "98b148ff",
+   "model": "98b148ffdc574b1a8e1eaab01b4821ce",
+   "title": "Sundial that tells the minutes",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 24,
+   "where": "west, stand 12",
+   "height": 0.091604,
+   "width": 0.083809,
+   "depth": 0.1086,
+   "sizeAsStated": "11.5 x 7.5 x 10.6 cm",
+   "sizeFrom": "scaled: base plate 7.5 x 10.6 cm. The scan is 9.2 cm high; the 11.5 cm of the record do not fit it as it stands.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on three screws",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum, Collegium Maius",
+   "number": "4056; 56/V",
+   "link": "https://sketchfab.com/3d-models/98b148ffdc574b1a8e1eaab01b4821ce",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2740",
+   "date": "Late 18th century",
+   "place": "Kraków, Poland",
+   "material": "Brass, glass, steel",
+   "unknown": [],
+   "note": "The ring of hours leans back, the small lyre stands in front of it.",
+   "faults": "the glass of the compass is rebuilt",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/98b148ff.far.glb",
+     "triangles": 4996,
+     "bytes": 285208
+    },
+    "near": {
+     "file": "works/98b148ff.glb",
+     "triangles": 202288,
+     "bytes": 3851628
+    },
+    "full": {
+     "file": "works/98b148ff.full.glb",
+     "triangles": 292288,
+     "bytes": 9487532
+    }
+   },
+   "made": null
   }
  ]
 }

@@ -282,8 +282,9 @@ def cut(id_, r):
     return tuple(max(.19, v / 2 + .09) for v in MEASURED[id_])
 
 
-LAMP = {"sky-west-10": 15}      # where the measured brightness asks for another lamp
-GUEST = {"sky-west-10": ("b7cc6215", (.371, .182, .369), 0), "sky-herald-south": ("ef00e052", (.324, .206, .209), 180), "sky-herald-north": ("2ca7ae8b", (1.0, .77, .332), 0)}
+LAMP = {"sky-west-10": 19, "sky-west-12": 12}      # where the measured brightness asks for another lamp
+GUEST = {"sky-east-12": ("37fd0d10", (.257, .38, .196), None), "sky-east-8": ("ec93d69f", (.313, .49, .305), None), "sky-west-12": ("98b148ff", (.084, .092, .109), None),
+         "sky-west-10": ("b7cc6215", (.371, .182, .369), 0), "sky-herald-south": ("ef00e052", (.324, .206, .209), 180), "sky-herald-north": ("2ca7ae8b", (1.0, .77, .332), 0)}
 
 
 def gallery(R, west):
@@ -310,6 +311,9 @@ def gallery(R, west):
         for_work(R, top, tall, LAMP.get(id_, 4 if tall < .6 else 16), 1 if k <= 7 else -1, .8 if k % 2 else -.8)
         if id_ in GUEST:
             w, size, turn = GUEST[id_]
+            if turn is None:                         # its front to the visitor, who stands farther out before the inner stands, farther in before the outer ones
+                e = 1 if k <= 7 else -1
+                turn = round(math.degrees(math.atan2(e * STAND[id_]["x"], e * STAND[id_]["z"])), 1)
             R.guests.append(dict(stand=id_, work=w, at=[float(v) for v in top], size=size, turn=turn))
     warm = 1.0 if not west else .85
     for a in np.linspace(22, 158, 8):                # broad and soft, from under the vault: along the outer wall, and back to the shaft's
@@ -338,12 +342,12 @@ def river_light(R):
             a = float(WALL.bearing(s))
             P, N = WALL.world(np.array([[s, y, .16]]), np.array([[0., 0, 1]]))
             k = float(smooth(1.2, 3.2, y))
-            beam(R, P[0], P[0] + N[0] * 3 + [0, -.4 + .8 * k, 0], 70 * min(1, w / .7), (1 - .16 * k, .66 + .12 * k, .20 + .05 * k), (1.5, 1.1), 165, unit(pt(1, a + 90, 0)), gleam=False)      # the stones themselves are mirrored, not these lamps
+            beam(R, P[0], P[0] + N[0] * 3 + [0, -.4 + .8 * k, 0], 165 * min(1, w / .7), (1 - .14 * k, .70 + .10 * k, .27 + .05 * k), (1.5, 1.1), 165, unit(pt(1, a + 90, 0)), gleam=False)      # the stones themselves are mirrored, not these lamps
 
 
 def evening(R, r, sign, a0, a1, y, n):
     """A narrow pale line of evening under the vault: it tells how the room bends and where one is."""
-    swept(R, "evening", lambda a: r + 0 * np.asarray(a, float), sign, [(.012, y - .022), (.012, y + .022)], n=n, a0=a0, a1=a1, dens=.3)
+    swept(R, "evening", lambda a: r + 0 * np.asarray(a, float), sign, [(.012, y - .013), (.012, y + .013)], n=n, a0=a0, a1=a1, dens=.3)
 
 
 PLATE = dict(a=105.0, r=16.1, y=3.95, lean=28.0)
@@ -417,7 +421,7 @@ def halls(R):
                 top = block(R, f"sky-herald-{s}", .92 if s == "south" else .62, .36 if s == "south" else .50, -1, (.26, .22) if s == "south" else (.54, .25))
                 w, size, turn = GUEST[f"sky-herald-{s}"]
                 R.guests.append(dict(stand=f"sky-herald-{s}", work=w, at=[float(v) for v in top], size=size, turn=turn))
-                for_work(R, top, size[1], 3.6 if s == "south" else 17, -1, .8)
+                for_work(R, top, size[1], 4.6 if s == "south" else 17, -1, .8)
         for r, to, y, p, col in ((15.0, 23.4, 1.6, 90, SOFT), (18.6, 11.4, 2.0, 80, SOFT)):
             beam(R, pt(r, z, float(vault(r)) - .4), pt(to, z, Y + y), p, col, (3.0, .5), 130)
         for q in (-1, 1):                            # the side walls with the ways to the galleries, and the vault from above the gates
@@ -448,11 +452,11 @@ CAPTURES = [{"file": f"cap-{i + 1}.npy", "at": [round(float(v), 2) for v in p]} 
 def table():
     t, n = {}, 1024 if "small" in sys.argv else 2048
     skins.olivine(ME, t, TINTS, n=n)
-    skins.etched(ME, "iron", t, n=n, metal=.80, calm=.60, bars=((34, .5, 1.5, .020, .042), (40, .25, .9, .008, .015)))
-    skins.etched(ME, "dark", t, n=n, seed=8, wide=6.4, tone=.80, dull=.06, metal=.72, calm=.60, bars=((22, .9, 3.0, .026, .050), (16, .5, 1.6, .010, .018)))
-    skins.lit(ME, "evening", t, (.62, .74, 1.0), 1.5)
-    skins.plain(ME, "steel", t, (.25, .24, .23), rough=.32, seed=22, n=512, wide=.8, metal=.6)
-    skins.plain(ME, "floor", t, (.105, .099, .093), rough=.22, seed=23, metal=0.0, worn=.7)
+    skins.etched(ME, "iron", t, n=n, metal=.80, calm=.85, rusty=.5, bars=((34, .5, 1.5, .020, .042), (40, .25, .9, .008, .015)))
+    skins.etched(ME, "dark", t, n=n, seed=8, wide=6.4, tone=.80, dull=.06, metal=.72, calm=.60, rusty=0, bars=((22, .9, 3.0, .026, .050), (16, .5, 1.6, .010, .018)))
+    skins.lit(ME, "evening", t, (.62, .74, 1.0), 1.2)
+    skins.plain(ME, "steel", t, (.155, .150, .146), rough=.32, seed=22, n=512, wide=.8, metal=.6, cloud=.14, worn=.12)
+    skins.plain(ME, "floor", t, (.108, .103, .098), rough=.22, seed=23, wide=4.8, n=2048, cloud=.30, metal=0.0, worn=.35)
     return t
 
 

@@ -64,7 +64,7 @@ def save(me, name, t, c, r, m, h, table, glow=None, lean=(0, 0), **more):
 WAYS = [math.radians(14 + 60 * k) for k in range(3)]     # a cut along a face of the octahedron: three families of plates at sixty degrees
 
 
-def etched(me, name, table, tone=1.0, seed=3, wide=3.2, n=2048, big=1.0, dull=0.0, metal=1.0, calm=1.0, bars=None):
+def etched(me, name, table, tone=1.0, seed=3, wide=3.2, n=2048, big=1.0, dull=0.0, metal=1.0, calm=1.0, bars=None, rusty=1.0):
     """The bands that acid brings out in iron that cooled slowly: long plates in three directions, finer ones between them, thin bright skins along their edges.
     The face is polished flat. Nothing stands out: each plate leans by a hair and shines at its own angle."""
     t = Tile(wide, wide, n, seed)
@@ -101,7 +101,7 @@ def etched(me, name, table, tone=1.0, seed=3, wide=3.2, n=2048, big=1.0, dull=0.
     lit = 1 + calm * (np.choose(way.astype(int), [.96, .86, 1.05]) - 1)
     c = V(.360, .352, .342) * (np.where(plate, lit * (.98 + .16 * calm * (own - .5)), 1 - .24 * calm) * (.93 + .14 * mid))[..., None]
     c = mix(c, V(.56, .53, .48), .30 * edge)
-    rust = smooth(.66, .95, .6 * broad + .4 * mid) * (.3 + .7 * (1 - plate))
+    rust = smooth(.66, .95, .6 * broad + .4 * mid) * (.3 + .7 * (1 - plate)) * rusty
     c = mix(c, V(.20, .125, .075), .22 * rust) * tone
     r = np.where(plate, .32 + calm * (np.choose(way.astype(int), [-.02, .09, -.07]) + .07 * (own - .5)), .32 + .15 * calm) + .05 * (fine - .5) + .14 * rust - .03 * edge + dull
     h = .00010 * big * (fine - .5) + .0011 * big * (mid - .5)
@@ -188,8 +188,8 @@ def lit(me, name, table, colour, power):
     save(me, name, t, V(.3, .3, .3) * a[..., None], .6 * a, 0 * a, 0 * a, table, glow=a, glowColour=[power * c for c in colour])
 
 
-def plain(me, name, table, colour, rough=.34, wide=1.6, n=1024, seed=21, worn=.4, metal=1.0):
+def plain(me, name, table, colour, rough=.34, wide=1.6, n=1024, seed=21, worn=.4, metal=1.0, cloud=.56):
     t = Tile(wide, wide, n, seed)
     a, b, f = t.noise(.5, 1, 3), t.noise(.06, 2), t.noise(.004, 3)
-    c = V(*colour) * (.72 + .56 * (.6 * a + .4 * b))[..., None]
+    c = V(*colour) * (1 + cloud * (.6 * a + .4 * b - .5))[..., None]
     save(me, name, t, c, np.clip(rough + .16 * (a - .5) * worn * 2 + .10 * (f - .5), .1, .8), np.full_like(a, metal), .0010 * a + .0004 * b + .00006 * f, table)
