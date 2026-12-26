@@ -79,8 +79,8 @@ def spout(R, s, clean):
         q = y + (rim(a) - y) * v
         return pt(wall(q), a, Y + q)
     to = -pt(1, s["a"], 0)
-    R.surface("v-bowl", hull, us, np.linspace(0, 1, 13), to, dens=1.0, shift=(s["a"] * .37, 0), middle=False)
-    R.surface("v-bed", bed, us, np.linspace(0, 1, 9), (0, 1, 0), dens=1.4, T=lambda P: np.stack([P[..., 0], -P[..., 2]], -1))
+    R.surface("v-bowl", hull, us, np.linspace(0, 1, 13), to, dens=1.0, shift=(s["a"] * .37, 0), middle=True)
+    R.surface("v-bed", bed, us, np.linspace(0, 1, 9), (0, 1, 0), dens=1.4, middle=True)
     U, V = np.meshgrid(us, np.linspace(0, 1, 11))
     H = back(U, V)[..., 1] - Y
     R.surface("v-clean" if clean else "v-soot", back, us, np.linspace(0, 1, 11), to, dens=1.4, T=np.stack([(U * .5 + .5) * 2.4, np.clip((H - s["y"]) / (s["h"] - s["y"]), 0, 1) * 1.6], -1))
@@ -156,7 +156,7 @@ def niches(R):
         R.add("v-inner", P, np.broadcast_to(n, P.shape), np.stack([np.broadcast_to(a / m + x, P.shape[:2]), P[..., 1] - Y], -1), look=n, dens=.7)
         lo, hi = (A0 - .3 if i == 0 else a - 153.2 / 22), (A1 + .3 if i == 10 else a + 153.2 / 22)
         for b, c in ((lo, a - NW * m), (a + NW * m, hi)):
-            u, v = np.meshgrid(np.linspace(b, c, 4), np.r_[-.02, np.linspace(SPRING, top, 4)])
+            u, v = np.meshgrid(np.linspace(b, c, 4), np.r_[np.linspace(0, SPRING, 5), np.linspace(SPRING, top, 4)[1:]])
             R.add("v-inner", pt(12.5, u, Y + v), pt(1, u, 0), np.stack([u / m, v], -1), look=n, dens=.7)
         s = np.r_[0, 0, q, np.pi, np.pi][1:-1]
         X = np.r_[NW, x, -NW]
@@ -234,7 +234,7 @@ def works(R, side):
                 flame(R, pt(float(x) + .055, float(a), Y + float(y) + .055))
         big = k == 1  # light of the flames on bowl and rubbed metal: in the bake alone
         for e in (-1, 1):
-            light(R, p + n * -.15 + t * e * .75 + [0, .30, 0], pt(20.4, s["a"] + e * s["w"] * M * .4, Y + s["y"] + .75), (46 if big else 24) * (.45 if k == 0 else 1), (1, .62, .30), 150, (.12, .12), True)
+            light(R, p + n * -.15 + t * e * .75 + [0, .30, 0], pt(20.4, s["a"] + e * s["w"] * M * .4, Y + s["y"] + .75), (26 if big else 17) * (.45 if k == 0 else 1), (1, .62, .30), 150, (.12, .12), True)
         light(R, p + n * 1.7 + [0, .9, 0], p + [0, -.45, 0], (20 if big else 10) * (.5 if k == 0 else 1), (1, .72, .44), 90, (.9, .25), True)
     for k, a in enumerate(NICHES):
         no = k + 1
@@ -248,6 +248,8 @@ def works(R, side):
             q = p * [1, 0, 1] + [0, Y + h + .002, 0]
             guest(R, side, no, q, n)
             lit(R, q, w[1], w[2], n, 1 if k % 2 else -1, .9)
+        if k:  # a little light climbs each pier from its foot
+            light(R, pt(13.0, a - 6.96, Y + .12), pt(12.5, a - 6.96, Y + 1.9), 2.6, (1, .74, .46), 100, (.5, .05), True)
         light(R, pt(12.45, a + 2.6, Y + 2.9), pt(11.5, a - .8, Y + 1.5), 7, (1, .70, .40), 110, (.10, .10), True)
 
 
@@ -256,8 +258,8 @@ def glow(R):
     for a in np.arange(A0 + 5, A1 - 3, 7.0):
         near = max(np.exp(-((a - s["a"]) / 11) ** 2) * (1.9 if k == 1 else 0 if k == 0 else .8) for k, s in enumerate(SPOUTS))
         h = float(rim(a))
-        light(R, pt(float(wall(h)) + .38, a, Y + h + .02), pt(21.5, a, Y + h + 1.1), 20 * (.10 + near), (1, .76, .48), 130, (1.6, .12), True)
-        light(R, pt(16.2, a, Y + 4.6), pt(19.6, a, Y + .7), 7 * (.25 + near), (.86, .92, 1), 110, (1.8, .8), True)  # what the vault gives back, almost white
+        light(R, pt(float(wall(h)) + .38, a, Y + h + .02), pt(21.5, a, Y + h + 1.1), 24 * (.10 + near) * float(np.clip((roof(21) - h - .15) / 2.2, .10, 1)), (1, .76, .48), 130, (1.6, .12), True)
+        light(R, pt(16.2, a, Y + 4.6), pt(19.6, a, Y + .7), 4.5 * (.30 + near), (1, .84, .64), 110, (1.8, .8), True)  # what the vault gives back, almost white
 
 
 def wick(R):
@@ -325,6 +327,7 @@ SHOTS = {
     "sword": (v(16.75, SPOUTS[2]["a"] - 1.6, 1.60), v(18.6, SPOUTS[2]["a"] + .3, 1.38), 66),
     "ganesha": (v(16.55, G_["a"] + 1.8, 1.62), v(18.6, G_["a"] - .3, 1.62), 70),
     "west": (v(16.9, 14.6, 1.62) * W_, v(18.3, 50, 1.72) * W_, 84),
+    "buddha": (v(16.45, G_["a"] - 2.4, 1.62) * W_, v(18.6, G_["a"] + .3, 1.60) * W_, 70),
     "tree": (v(16.5, SPOUTS[3]["a"] + 1.5, 1.60), v(18.6, SPOUTS[3]["a"] - .2, 1.50), 62),
     "censer": (v(16.6, SPOUTS[2]["a"] - 1.5, 1.60) * W_, v(18.6, SPOUTS[2]["a"] + .2, 1.36) * W_, 60),
     "niche": (v(15.2, NICHES[2] + 5, 1.62), v(12.0, NICHES[2] - .5, 1.5), 72),

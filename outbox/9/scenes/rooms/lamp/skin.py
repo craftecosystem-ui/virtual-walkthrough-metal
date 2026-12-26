@@ -12,7 +12,7 @@ from ring import OUT, smooth
 from skins import Tile, V, flat, hammered, mix, petals, save
 
 
-def beaten(t, great=.21, small=.040, deep=.0042, fine=.00035):
+def beaten(t, great=.21, small=.040, deep=.0028, fine=.00035):
     """Great soft blows that raised the vessel, and the small hammer that closed its skin."""
     a, ridge = t.beat(great, 0, deep)
     b, r2 = t.beat(small, 1, fine)
@@ -23,7 +23,7 @@ def runs(t, seed, wide=.05, long=14):
     return t.noise(wide, seed, long)
 
 
-BRASS, BROWN, BLACK, GREEN, PALE = V(.52, .325, .150), V(.120, .082, .042), V(.016, .011, .008), V(.034, .105, .088), V(.085, .190, .155)
+BRASS, BROWN, BLACK, GREEN, PALE = V(.50, .285, .112), V(.120, .064, .028), V(.016, .011, .008), V(.034, .105, .088), V(.085, .190, .155)
 
 
 def bowl(q):
@@ -38,7 +38,7 @@ def bowl(q):
     r = .31 + .16 * old + .08 * (fine - .5)
     m = np.ones_like(r)
     g = smooth(.60, .86, run) * smooth(.42, .70, mid) * smooth(.9, 1.5, t.y)
-    c, r, m = mix(c, GREEN, g * .7), r + .22 * g, m - .7 * g
+    c, r, m = mix(c, GREEN * .6, g * .5), r + .16 * g, m - .4 * g
     wave = lambda s, k: k * (t.noise(.8, s) - .5) + .02 * (t.noise(.12, s + 9) - .5)
     for y, k, s in ((.62, .10, 21), (.43, .08, 22), (.27, .06, 23), (.15, .04, 24)):  # where the oil once stood
         d = t.y - y - wave(s, k)
@@ -72,7 +72,7 @@ def back(q):
         if clean:
             d = np.hypot(x / .62, (y - .42) / .56) + .22 * (mid - .5) + .05 * (fine - .5)
             on = smooth(1.05, .62, d)
-            c = mix(c, V(.78, .555, .270) * (1 - .10 * mid)[..., None], on)
+            c = mix(c, V(.60, .370, .150) * (1 - .10 * mid)[..., None], on)
             r, h = r + (.27 + .05 * mid - r) * on, h * (1 - .45 * on)
             c = mix(c, BLACK, .45 * smooth(1.0, 1.7, d))
             m = np.ones_like(r)
@@ -80,8 +80,8 @@ def back(q):
             w = .30 + .42 * np.clip(y, 0, 1) ** .7  # widens as it climbs
             d = np.abs(x) / w + .55 * (mid - .5) + .14 * (fine - .5)
             on = smooth(1.35, .55, d)
-            c = mix(c, V(.010, .009, .009), on * .97)
-            r, m = r + (.90 - r) * on, 1 - .85 * on
+            c = mix(c, V(.006, .005, .005), on * .985)
+            r, m = r + (.80 - r) * on, np.ones_like(r)  # as a metal, or it is grey under the lamps
         save("lamp", name, t, c, r, m, h, q)
 
 
@@ -92,11 +92,12 @@ def outside(q, name, wide, high, seed, green, deep, dark):
     big, mid, fine = t.noise(1.2, 1), t.noise(.26, 2), t.noise(.025, 3)
     run, thin = runs(t, 4, .10, 12), runs(t, 5, .022, 26)
     c = mix(np.broadcast_to(BROWN * .8, (t.H, t.W, 3)), BLACK, smooth(.25, .75, .5 * big + .5 * mid) * dark)
-    g = smooth(.44, .74, .40 * run + .35 * big + .25 * mid) * green
+    cloud = t.noise(.55, 7, 1.6)
+    g = smooth(.42, .78, .24 * run + .30 * big + .20 * mid + .26 * cloud) * green
     c = mix(c, GREEN, g)
-    p = smooth(.60, .82, thin) * smooth(.35, .75, run) * green
-    c = mix(c, PALE, p * .6)
-    c = mix(c, BLACK, .75 * smooth(.58, .80, runs(t, 6, .05, 20)))
+    p = smooth(.62, .86, .6 * thin + .4 * cloud) * smooth(.40, .75, .5 * run + .5 * mid) * green
+    c = mix(c, PALE, p * .45)
+    c = mix(c, BLACK, .55 * smooth(.60, .86, .55 * runs(t, 6, .07, 14) + .45 * t.noise(.4, 8)))
     r = .42 + .26 * np.maximum(g, p) + .10 * (fine - .5)
     save("lamp", name, t, c * deep, r, 1 - .80 * np.maximum(g, p), h + .0002 * fine * g, q)
 
