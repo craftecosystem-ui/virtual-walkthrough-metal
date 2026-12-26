@@ -399,11 +399,11 @@ def floors():
     block()
 
 
-# What stands in the middle. The Muse is held back until her museum has answered; "muse" brings back her work, her block and her lamps as they were in the bake 8a9852c.
+# What stands in the middle. The Muse is held back until her museum has answered; "muse" brings back her work, her block and her lamps as they were in the bake 8a9852c, once works.json no longer holds her back.
 MIDDLE = "anchor"
 CENTRE = dict(
     muse=dict(id="b18ec4cc", block=(1.10, .62), aim=1.42, lamps=((159, 3.00, 18.0, (1, .80, .56)), (222, 3.40, 14.0, (1, .86, .70)))),
-    anchor=dict(id="6acb87f8", block=(.82, .70), aim=1.28, lamps=((159, 3.00, 34.0, (1, .82, .60)), (222, 3.40, 24.0, (1, .88, .74)))),
+    anchor=dict(id="6acb87f8", block=(.76, .62), aim=1.20, lamps=((262, 3.20, 72.0, (1, .84, .64)), (143, 3.20, 60.0, (1, .88, .74)))),
 )[MIDDLE]
 BLOCK = CENTRE["block"]
 
