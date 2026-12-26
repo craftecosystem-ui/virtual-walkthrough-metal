@@ -19,3 +19,5 @@ The works stand before dark clay. The small ones are there twice: the true piece
 > The museum's record calls the turning figure in the middle a kind of swastika. The word is Sanskrit for good fortune; in India such signs still mark houses and temples. Here it is an ornament of the Bronze Age, over 2,500 years old.
 
 The vessel is in no game, and its middle is never shown alone as a picture.
+
+**State on 26 December 2026.** Baked as `thread-b35a57d-check-open` in the release `metal-baked`: 119,777 triangles near, 22,468 far, exposure 0, 149 lamps in `beams`, five panoramas. The two open lines of its check are explained under `known` in `room.json`. The next bake gives the room a second colour, a horse laid full of threads and larger works in the window, and it adds places 13 to 15.
