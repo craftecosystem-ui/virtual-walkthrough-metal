@@ -14,15 +14,15 @@ State of 26 December 2026.
 | Crossings between the bells | bake `2` | a look |
 | Copper | bake `6ee3cbb`; the one before it was seen in a browser | a look; its shadow maps, which the engine cannot read yet |
 | Brass | bake `aa2724c` | a look at it in a browser |
-| Iron | bake `8a9852c` | a look; 89 MB when one stands close, over the 60 MB we aim at |
+| Iron | bake `2007665`, twelve works | a look; the proof of the anchor `6acb87f8` in its middle; its weight when one stands close, 89 MB in the bake before, over the 60 MB we aim at |
 | House, a later floor | bake `6e36c45` | a look; its works and labels; `1817e17` is refused, its lamps make the works white |
 | Voice | bake `8fb80bb`, takes the place of the accepted `4c7f8e3`, with the lamps and places its maker listed after the bake; no longer waits | packed, its line in the index committed together with `finished: ["voice"]` in drawn.json |
 | Silver | bake `7a00c0e`, eight works | a look; the entries of the works at silver-7 and -8 |
 | Gold | bake `9a7034b` | packed with the outside around it, a look; its next bake `gold-i` is being made |
-| Bidri | bake `db6333e`, nine works on nine places | a look; its places in the plan of `main` (`639ed5e9`) |
+| Bidri | bake `abd9947`, eleven works on eleven places | a look; the proof of `31768f77` and `d4317629` |
 | Body | bake `df96af4`, 24 works at the places its maker gives | a look: pale patches in the ceiling and strips at the foot of the wall, seen in the drawing |
-| Bronze | bake `001209f`, its ten works | a look: the cloth from far away, the shadow of the dancer |
-| Thread (Dhokra) | bake `eb59a4a`, its check left open with its reasons | a look; the entries and labels of the works at thread-9, -13, -14 and -15 |
+| Bronze | bake `017c8ee`, thirteen works | a look: the cloth from far away, the arcs on the floor; the proof of the owl `ca77ae13` |
+| Thread (Dhokra) | bake `7bdfe11`, its check left open with its reasons | a look |
 | Lamp | bake `a85d468`; it names its 530 lamps itself, a place for each of its 37 stands | the proof of `9f109d60` and `98a093f6` on one column in the south hall, which is taken out until then (`without` in `scripts/rooms/added.json`); both halls look dark while the shaft behind their doors is not built |
 | Crown | bake `460a50e`, accepted; twelve works on twelve places, each turned to the walk | packed, a look; the proof of its twelve files; `fc83df98` (place 3) is out until its museum has answered |
 | The Fire, if it opens too | bake `974944d`; an earlier one was seen in a browser | a look with the gong's shaft hidden (patch 0022); one more bake with small mends at the tapping hole and the stream; its works in `collection.json` |

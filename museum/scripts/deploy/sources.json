@@ -1,7 +1,7 @@
 {
   "what": "The only place where a new bake of a room or a new archive of works is entered. Rooms: release metal-baked, <room>-<bake>.zip and <room>-<bake>-skins.zip. Works: a later archive lies over an earlier one, file by file, in the order of this list. The digests are those of the archives (sha256).",
   "rooms": {
-    "bidri": { "bake": "db6333e", "expose": 0, "zip": "e1528d4e58e67b25cfd41491b214dc2002e77e53f056069605be26bcf370b02e", "skins": "b0ed502c6c42f61b098262b8326e069f54b917d74a4b08e07edcbb1374aa0a2f" },
+    "bidri": { "bake": "abd9947", "expose": 0, "zip": "a2972aa9487e9c20a334b9ef1fe2d75845f570ca7ce2333a85e2bdcf79afc64e", "skins": "57cd077b73c3b0a2e781e67016800e245a250ce791f53ef8346f19960637429f" },
     "body": { "bake": "df96af4", "expose": 0, "zip": "22be0602b738e350da3ab54ff352ebcefc74e76e276de87f6b2166bd785885f7", "skins": "0045345b5328104b6739f37ce74113874a99fdadb9904c1a508445d4510d0b7f" },
     "brass": { "bake": "aa2724c", "expose": 0, "zip": "5cb7ad2371137293c4902d236abbf37461b9ca2e43024858e0e28eaad76a544e", "skins": "1cf3e288dc155275fc9b4be84221cc98465091ced0039cab512ded64842064a4" },
     "bronze": { "bake": "017c8ee", "expose": 0, "zip": "a948b90ad4260a81886d706ca019d1efb1bfa6a9d390c636904636085a170cde", "skins": "541d723223d3afb78246e1271556412a51e5b41f3d474a5cd2c381dc15326a20" },
@@ -18,7 +18,7 @@
     "market": { "bake": "b3d010b", "expose": 0.5, "zip": "17b5a53a45a38c34b1b80c1b15e0d6285d230c576d3528fe3be873dc9133e8f6", "skins": "e9c96479f8409b84252cb38b86ca6e4e55efa29d73f1a1fcef9a360f38ed9e99" },
     "silver": { "bake": "7a00c0e", "expose": 0, "zip": "b9f4b366abf638d5e887f0242411321ed9290e842c958e51ad6b6f8331011a81", "skins": "3b6f8bc1497b851f780ea366b163151eb7130da2e5036abd94b1480763e58c80" },
     "sky": { "bake": "8f84b51", "expose": 0, "zip": "495e0370ac9138607298fab04215dc12364d40279c91b3671d2305f28cf89dba", "skins": "aba2295ed6e912376db203e04b362dff97135210363e08fe452e5536bcd23796" },
-    "thread": { "bake": "eb59a4a", "expose": 0, "open": "the wall's picture is drawn together under the crown, and beside the net's door there is less than 2.1 m of headroom; its middle is free", "zip": "df545540a79237756e77380cb6606af67c39221f8868da56a8165e17a4344c6c", "skins": "2f640450f989c89576024aee6ce22032afd78fdf38d03d7a2620f60e0f52fa42" },
+    "thread": { "bake": "7bdfe11", "expose": 0, "open": "149,345 triangles where the check asks for fewer, and the light on the rings of the stands still jumps; no line shows in the pictures", "zip": "1666e0a996124bba9464d5741e7101f5edf7be17e0113d155f5ddf799c0e4884", "skins": "5145ce25ff34e23ac6a8de7bbde2c92d46fa9aab2b28ff3f4bf5913dd1525edc" },
     "voice": { "bake": "8fb80bb", "expose": 0, "zip": "5a2c99da11c515fb8cb3dc1f1ae0b450e10ecb05e880095ea47ed43f278d9d67", "skins": "b25f0c3d1ce7d826796e32770579eb67041f78c0b2f57ea98d6a7c027df85404" }
   },
   "works": [
