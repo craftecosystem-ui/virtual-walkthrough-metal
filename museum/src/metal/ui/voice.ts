@@ -14,7 +14,7 @@ const ears = new Set<(on: boolean) => void>()
 export const onTalk = (f: (on: boolean) => void) => { ears.add(f); return () => { ears.delete(f) } }
 export function talk(text: string, l: Lang, done: () => void): (() => void) | null {
   const s = synth(), v = pick(l); if (!s || !Speaker.available || !hasVoice(l)) return null
-  const parts = text.match(/[^.!?।]+[.!?।]*\s*/g) ?? [text]; let on = true, i = 0
+  const parts = text.match(/[^.!?।۔؟꯫᱾]+[.!?।۔؟꯫᱾]*\s*/g) ?? [text]; let on = true, i = 0
   const end = () => { if (!on) return; on = false; ears.forEach((f) => f(false)); done() }
   const say = () => { if (!on) return; if (i >= parts.length) return end(); const u = new SpeechSynthesisUtterance(parts[i++].trim()); if (v) u.voice = v; u.lang = bcp47(l); u.rate = 0.95 * setting('sound', 'pace', { lang: l }); u.onend = say; u.onerror = end; s.speak(u) }
   s.cancel(); ears.forEach((f) => f(true)); say()

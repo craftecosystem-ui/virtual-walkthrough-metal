@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { isLang, langsOffered, load } from '../../src/metal/i18n/core'
+import { bcp47, dirOf, isLang, langsOffered, load } from '../../src/metal/i18n/core'
 import '../../src/metal/i18n/fonts.css'
 import { roomsFor, stationsFor } from '../../src/metal/sutradhar/pages'
 import { pageValues } from '../../src/server/sutradhar'
@@ -23,7 +23,7 @@ export default async function GuidePage({ searchParams }: { searchParams: Promis
   return (
     <div className="pg">
       <Head w={w} />
-      <main id="main" className="pg-doc st-tongue" lang={lang}>
+      <main id="main" className="pg-doc st-tongue" lang={bcp47(lang)} dir={dirOf(lang)}>
         <header><h1>{t('guide.title')}</h1><p className="pg-lead">{(lang === 'en' && texts?.intro) || t('guide.lead')} {t('guide.count', { works: pieces.length, rooms: rooms.length })}</p>
           <p className="pg-row pg-noprint"><PrintButton label={t('guide.print')} />{langsOffered(rows).filter((l) => l.id !== lang).map((l) => <a key={l.id} href={l.id === 'en' ? '/guide' : `/guide?lang=${l.id}`} lang={l.id} hrefLang={l.id} className="st-native">{l.native}</a>)}</p>
           {w.draft && <p className="pg-small">{t('guide.labels')}</p>}

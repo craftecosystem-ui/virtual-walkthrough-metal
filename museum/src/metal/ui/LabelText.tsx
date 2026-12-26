@@ -7,6 +7,8 @@ import { enlargedSays } from '../world/beside'
 import { scaleNote } from './content'
 
 const host = (link: string) => { try { return new URL(link).hostname.replace(/^www\./, '') } catch { return '' } }
+/** Where a label has no words in the visitor's language yet, one line in that language says that they follow. */
+const Follows = ({ of, w }: { of: Said | undefined; w: Tongue }) => (w.lang !== 'en' && of?.lang === 'en' ? <p className="st-hint st-follows">{w.t('lang.follows')}</p> : null)
 export const Say = ({ of }: { of: Said }) => <span lang={of.lang}>{of.s}</span>
 
 /** One label for a whole case: its title and words, then a line for each work in it; the one that was chosen is marked. */
@@ -45,6 +47,7 @@ export function LabelText({ piece: p, book, w, head: H = 'h3' }: { piece: Piece;
   ]
   return (
     <>
+      <Follows of={said.text ?? said.making ?? said.title} w={w} />
       {shared && <Case stand={shared} id={p.id} book={book} H={H} />}
       {ours && said.making ? <section className="st-making"><H>{word('head.making')}</H><p className="ui-info__text" lang={said.making.lang}>{said.making.s}</p></section> : p.text && !shared && <p className="ui-info__text" lang={w.reads(p.text)}>{own.text}</p>}
       {ours && !shared && said.text && <p className="st-text" lang={said.text.lang}>{said.text.s}</p>}
@@ -64,6 +67,7 @@ export function OursLabel({ m, book, w }: { m: Machine; book: Book | null; w: To
   if (!book || !said || !known) return <p className="ui-info__text" lang={w.reads(m.text)}>{w.work(m).text}</p>
   return (
     <>
+      <Follows of={said.text ?? said.making ?? said.title} w={w} />
       {said.making && <section className="st-making"><h3><Say of={book.word('head.making')} /></h3><p className="ui-info__text" lang={said.making.lang}>{said.making.s}</p></section>}
       {said.text && <p className="st-text" lang={said.text.lang}>{said.text.s}</p>}
       {said.unknown && <p className="st-text" lang={said.unknown.lang}>{said.unknown.s}</p>}

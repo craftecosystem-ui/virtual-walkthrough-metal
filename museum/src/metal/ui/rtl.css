@@ -1,0 +1,36 @@
+/*
+ * Kashmiri, Sindhi and Urdu run from right to left. Most of it comes by itself: the stylesheets speak of start and end, not of left and right.
+ * Here is what a browser cannot know: what is about a place and stays (the plan, the sun's day, left and right of a work), and what points along the line and turns round.
+ */
+html[dir='rtl'] { --turn: -1; --safe-r: env(safe-area-inset-left, 0px); --safe-l: env(safe-area-inset-right, 0px); }
+
+/* stays as it is */
+html[dir='rtl'] :is(.ui-daydial, .st-planbox, .st-disc, .st-round, .st-place, .ui-help__keys, .st-rownote) { direction: ltr; }
+html[dir='rtl'] :is(.ui-daydial small, .ui-help__gesture, .st-floors, .st-place > *) { direction: rtl; }
+html[dir='rtl'] .st-place > input { direction: ltr; }
+html[dir='rtl'] :is(kbd, .ui-kbd) { unicode-bidi: isolate; }
+/* English that has no translation, credits and addresses: read from the left, but standing where the others stand */
+html[dir='rtl'] .st [lang|='en'], [dir='rtl'].st-tongue [lang|='en'] { direction: ltr; unicode-bidi: isolate; text-align: right; }
+html[dir='rtl'] :is(input[type='email'], input[type='password'], input[type='url'], input[type='tel']) { direction: ltr; text-align: right; }
+
+/* turns round */
+html[dir='rtl'] .ui-switch.is-on .ui-switch__knob, html[dir='rtl'] .st-switch input:checked + span::after { transform: translateX(-16px); }
+html[dir='rtl'] .ui-atmos__switch[aria-checked='true'] .ui-atmos__knob::after { transform: translateX(-14px); }
+html[dir='rtl'] :is(.ui-progress__bar, .ui-tour__bar-fill) { transform-origin: 100% 50%; }
+html[dir='rtl'] .ui-progress__bar::after { animation-direction: reverse; }
+:is(html[dir='rtl'], [dir='rtl'].st-tongue) .st-onward { display: inline-block; transform: scaleX(-1); }
+html[dir='rtl'] .st-back svg { rotate: none; }
+html[dir='rtl'] .ui-tour__transport .ui-icon-btn:not(.ui-tour__play, [aria-pressed]) svg { transform: scaleX(-1); }
+html[dir='rtl'] .ui-hud [data-panel] svg { transform: scaleX(-1); }
+@media (max-width: 640px) { html[dir='rtl'] :is(.ui-hint, .ui-prompt) { left: auto; } html[dir='rtl'] .st-frames { mask-image: linear-gradient(270deg, #000 calc(100% - 36px), transparent); } }
+@media (max-width: 720px) { html[dir='rtl'] .st-heard { left: auto; } }
+/* what stands in the middle between the open map and an open panel: these have changed sides */
+@media (min-width: 641px) { html[dir='rtl'] .st:has(.ui-map:not([hidden]) .ui-map__card) .ui-prompt.is-visible { transform: translate(min(-50%, calc(50vw - var(--clear) - 100%)), 0); } }
+
+/* Urdu and Kashmiri: Nastaliq for the headings that have room for it, the plain hand where a line is low, on the plan and in lists */
+html:is(:lang(ur), :lang(ks)) .st :is(.ui-favs__title, .ui-prompt__title, .st-next .st-btn, .st-todo b, .ui-map__label.st-name, .ui-daydial__time) { font-family: var(--font-ui); }
+html:is(:lang(ur), :lang(ks)) .st :is(.ui-entry__title, .ui-entry__subtitle, .ui-info__title, .ui-drawer__title, .ui-tour__title, .ui-arrival__title, .ui-arrival__sub, .ui-arrival__say span, .st-sheet__head h2, .st-closer__head h2, .st-where p) { line-height: 1.95; }
+html:is(:lang(ur), :lang(ks)) .st .ui-info__text { line-height: 2.1; }
+html:is(:lang(ur), :lang(ks)) .st :is(.ui-info__title, .ui-drawer__title, .st-sheet__head h2) { font-size: 24px; margin-top: 0; }
+/* a small line over such a heading stands clear of its tall letters */
+html:is(:lang(ur), :lang(ks)) .st .ui-kicker + :is(h1, h2, .ui-info__title, .ui-drawer__title, .ui-arrival__title), html:is(:lang(ur), :lang(ks)) .st :is(.ui-tour__title, .ui-arrival__title) { padding-top: .42em; }

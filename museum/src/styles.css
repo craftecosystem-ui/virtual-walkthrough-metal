@@ -266,8 +266,8 @@ button {
     transition-delay: 0.35s;
   }
   .ui-hud__actions .ui-icon-btn[data-tip]:last-child::after {
-    left: auto;
-    right: 0;
+    inset-inline-start: auto;
+    inset-inline-end: 0;
     transform: translate(0, -3px);
   }
   .ui-hud__actions .ui-icon-btn[data-tip]:last-child:hover::after {
@@ -328,7 +328,7 @@ button {
 .ui-hud__title {
   position: absolute;
   top: calc(var(--edge) + var(--safe-t));
-  left: calc(var(--edge) + var(--safe-l));
+  inset-inline-start: calc(var(--edge) + var(--safe-l));
   padding: 10px 16px 11px;
   max-width: calc(100vw - 2 * var(--edge) - 260px);
   border-radius: 14px;
@@ -377,7 +377,7 @@ button {
 .ui-hud__actions {
   position: absolute;
   top: calc(var(--edge) + var(--safe-t));
-  right: calc(var(--edge) + var(--safe-r));
+  inset-inline-end: calc(var(--edge) + var(--safe-r));
   display: flex;
   align-items: center;
   gap: 2px;
@@ -441,7 +441,7 @@ button {
 .ui-quality__menu {
   position: absolute;
   top: calc(100% + 8px);
-  right: 0;
+  inset-inline-end: 0;
   min-width: 190px;
   margin: 0;
   padding: 6px;
@@ -466,7 +466,7 @@ button {
   background: transparent;
   cursor: pointer;
   font-size: 13px;
-  text-align: left;
+  text-align: start;
   color: var(--ink);
 }
 
@@ -530,7 +530,7 @@ button {
   .ui-hud__fold.is-open {
     position: absolute;
     top: calc(100% + 6px);
-    right: 0;
+    inset-inline-end: 0;
     display: grid;
     grid-template-columns: repeat(4, 40px);
     gap: 2px;
@@ -544,7 +544,7 @@ button {
   }
   .ui-quality__menu {
     top: calc(100% + 6px);
-    right: 0;
+    inset-inline-end: 0;
   }
   .ui-icon-btn {
     width: 40px;
@@ -555,7 +555,7 @@ button {
 .ui-info {
   position: fixed;
   top: calc(var(--edge) + var(--safe-t) + 64px);
-  right: calc(var(--edge) + var(--safe-r));
+  inset-inline-end: calc(var(--edge) + var(--safe-r));
   bottom: calc(var(--edge) + var(--safe-b));
   width: min(400px, calc(100vw - 2 * var(--edge)));
   display: flex;
@@ -595,7 +595,7 @@ button {
 .ui-info__close {
   position: absolute;
   top: 12px;
-  right: 12px;
+  inset-inline-end: 12px;
 }
 
 .ui-info__title {
@@ -729,7 +729,7 @@ button {
   content: counter(step) ' ';
   color: var(--accent);
   font-weight: 600;
-  margin-right: 4px;
+  margin-inline-end: 4px;
 }
 
 .ui-info__link {
@@ -766,8 +766,8 @@ button {
 @media (max-width: 720px) {
   .ui-info {
     top: auto;
-    left: calc(var(--safe-l) + 8px);
-    right: calc(var(--safe-r) + 8px);
+    inset-inline-start: calc(var(--safe-l) + 8px);
+    inset-inline-end: calc(var(--safe-r) + 8px);
     bottom: 0;
     width: auto;
     max-height: min(64vh, 64dvh);
@@ -817,7 +817,7 @@ button {
 
 .ui-map {
   position: fixed;
-  left: calc(var(--edge) + var(--safe-l));
+  inset-inline-start: calc(var(--edge) + var(--safe-l));
   bottom: calc(var(--edge) + var(--safe-b));
   z-index: 2;
   transition: opacity 0.4s var(--ease);
@@ -1095,7 +1095,7 @@ button {
 .ui-help__close {
   position: absolute;
   top: 12px;
-  right: 12px;
+  inset-inline-end: 12px;
 }
 
 .ui-help__title {
@@ -1249,7 +1249,7 @@ button {
   .ui-hint {
     top: calc(var(--edge) + var(--safe-t) + 70px);
     bottom: auto;
-    left: calc(var(--edge) + var(--safe-l));
+    inset-inline-start: calc(var(--edge) + var(--safe-l));
     max-width: calc(100vw - 2 * var(--edge) - 56px - var(--safe-l) - var(--safe-r));
     transform: translateY(-6px);
     font-size: 11.5px;
@@ -1337,12 +1337,12 @@ button {
   .ui-prompt {
     top: calc(var(--edge) + var(--safe-t) + 70px);
     bottom: auto;
-    left: calc(var(--edge) + var(--safe-l));
+    inset-inline-start: calc(var(--edge) + var(--safe-l));
     max-width: calc(100vw - 2 * var(--edge) - 56px - var(--safe-l) - var(--safe-r));
     transform: translateY(-6px);
     font-size: 12px;
     white-space: normal;
-    text-align: left;
+    text-align: start;
   }
   .ui-prompt.is-visible {
     transform: none;
@@ -1354,7 +1354,7 @@ button {
 
 .ui-joy {
   position: fixed;
-  right: calc(var(--edge) + var(--safe-r) + 8px);
+  inset-inline-end: calc(var(--edge) + var(--safe-r) + 8px);
   bottom: calc(var(--edge) + var(--safe-b) + 8px);
   width: 124px;
   height: 124px;
@@ -1470,7 +1470,7 @@ button {
   margin: 18px auto 22px;
   padding: 0;
   list-style: none;
-  text-align: left;
+  text-align: start;
   display: inline-block;
   font-size: 13.5px;
   color: #3e372f;
@@ -1485,7 +1485,7 @@ button {
 .ui-nogl li::before {
   content: '';
   position: absolute;
-  left: 4px;
+  inset-inline-start: 4px;
   top: 16px;
   width: 8px;
   height: 1px;
@@ -1515,7 +1515,7 @@ button {
 .ui-hud__right {
   position: absolute;
   top: calc(var(--edge) + var(--safe-t));
-  right: calc(var(--edge) + var(--safe-r));
+  inset-inline-end: calc(var(--edge) + var(--safe-r));
   display: flex;
   align-items: flex-start;
   gap: 8px;
@@ -1524,7 +1524,7 @@ button {
 .ui-hud__right .ui-hud__actions {
   position: relative;
   top: auto;
-  right: auto;
+  inset-inline-end: auto;
 }
 
 .ui-icon-btn:disabled {
@@ -1615,7 +1615,7 @@ button {
 }
 
 .ui-account__chip.is-signed-in {
-  padding-left: 6px;
+  padding-inline-start: 6px;
 }
 
 .ui-account__name {
@@ -1687,7 +1687,7 @@ button {
 }
 
 .ui-account__indent {
-  padding-left: 26px;
+  padding-inline-start: 26px;
   color: var(--muted);
 }
 
@@ -1722,18 +1722,18 @@ button {
   }
   .ui-account__menu {
     top: 0;
-    right: calc(100% + 8px);
+    inset-inline-end: calc(100% + 8px);
   }
 }
 
 .ui-info__head {
-  padding-right: 96px;
+  padding-inline-end: 96px;
 }
 
 .ui-info__fav {
   position: absolute;
   top: 12px;
-  right: 52px;
+  inset-inline-end: 52px;
   color: var(--muted);
 }
 
@@ -1771,7 +1771,7 @@ button {
 
 @media (max-width: 720px) {
   .ui-info__head {
-    padding-right: 92px;
+    padding-inline-end: 92px;
   }
   .ui-info__fav {
     top: 8px;
@@ -1858,7 +1858,7 @@ button {
   color: var(--accent);
   font-size: 12.5px;
   cursor: pointer;
-  text-align: left;
+  text-align: start;
   transition: background 0.2s var(--ease), border-color 0.2s var(--ease);
 }
 
@@ -2022,7 +2022,7 @@ button {
 .ui-drawer {
   position: fixed;
   top: calc(var(--edge) + var(--safe-t) + 64px);
-  right: calc(var(--edge) + var(--safe-r));
+  inset-inline-end: calc(var(--edge) + var(--safe-r));
   width: min(380px, calc(100vw - 2 * var(--edge)));
   max-height: calc(100vh - 2 * var(--edge) - 64px - var(--safe-t) - var(--safe-b));
   max-height: calc(100dvh - 2 * var(--edge) - 64px - var(--safe-t) - var(--safe-b));
@@ -2052,7 +2052,7 @@ button {
 .ui-drawer__close {
   position: absolute;
   top: 12px;
-  right: 12px;
+  inset-inline-end: 12px;
 }
 
 .ui-drawer__body {
@@ -2121,7 +2121,7 @@ button {
   border: 0;
   background: none;
   cursor: pointer;
-  text-align: left;
+  text-align: start;
 }
 
 .ui-favs__thumb {
@@ -2197,8 +2197,8 @@ button {
 @media (max-width: 720px) {
   .ui-drawer {
     top: auto;
-    left: calc(var(--safe-l) + 8px);
-    right: calc(var(--safe-r) + 8px);
+    inset-inline-start: calc(var(--safe-l) + 8px);
+    inset-inline-end: calc(var(--safe-r) + 8px);
     bottom: 0;
     width: auto;
     max-height: min(70vh, 70dvh);
@@ -2247,7 +2247,7 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-right: -6px;
+  margin-inline-end: -6px;
 }
 
 .ui-tour__top .ui-kicker {
@@ -2337,7 +2337,7 @@ button {
   justify-content: space-between;
   gap: 8px;
   flex-wrap: wrap;
-  margin-left: -8px;
+  margin-inline-start: -8px;
 }
 
 .ui-tour__transport {
@@ -2373,7 +2373,7 @@ button {
 
 .ui-tour__controls > .ui-btn:only-child,
 .ui-tour__controls > .ui-btn + .ui-btn {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 @media (min-width: 641px) {
@@ -2387,8 +2387,8 @@ button {
     width: auto;
     min-width: 0;
     max-width: 520px;
-    margin-left: auto;
-    margin-right: 0;
+    margin-inline-start: auto;
+    margin-inline-end: 0;
   }
   .ui-tour.has-map {
     --tour-map: calc(min(380px, 30vw, calc((46vh - 40px) * 1.32)) + 22px);
@@ -2407,7 +2407,7 @@ button {
     left: var(--tour-side);
     right: var(--tour-side);
     max-width: 540px;
-    margin-right: auto;
+    margin-inline-end: auto;
   }
   .ui-tour.has-panel {
     --tour-side: max(var(--tour-clear-l), var(--tour-clear-r), calc(var(--edge) + var(--safe-r) + 416px));
@@ -2427,8 +2427,8 @@ button {
 
 @media (max-width: 640px) {
   .ui-tour {
-    left: calc(var(--edge) + var(--safe-l));
-    right: auto;
+    inset-inline-start: calc(var(--edge) + var(--safe-l));
+    inset-inline-end: auto;
     top: calc(var(--edge) + var(--safe-t) + 66px);
     bottom: auto;
     translate: none;
@@ -2577,8 +2577,8 @@ button {
 
 @media (max-width: 640px) {
   .ui-photo__hint {
-    left: calc(var(--edge) + var(--safe-l));
-    right: calc(var(--edge) + var(--safe-r));
+    inset-inline-start: calc(var(--edge) + var(--safe-l));
+    inset-inline-end: calc(var(--edge) + var(--safe-r));
     translate: none;
     width: fit-content;
     max-width: none;

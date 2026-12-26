@@ -9,7 +9,7 @@ body.ui-atmos-open .ui-hud {
 .ui-atmos__live {
   position: absolute;
   top: 7px;
-  right: 7px;
+  inset-inline-end: 7px;
   width: 5px;
   height: 5px;
   border-radius: 50%;
@@ -119,7 +119,7 @@ body.ui-atmos-open .ui-hud {
   color: var(--ink);
   font: inherit;
   font-size: 13px;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -144,7 +144,7 @@ body.ui-atmos-open .ui-hud {
   content: '';
   position: absolute;
   top: 3px;
-  left: 3px;
+  inset-inline-start: 3px;
   width: 14px;
   height: 14px;
   border-radius: 50%;

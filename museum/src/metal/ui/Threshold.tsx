@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } fro
 import type { Key } from '../i18n/en'
 import { useStone } from '../engine/state'
 import { useFit } from '../../museum/ui/useFit'
-import { useT } from '../i18n'
+import { bcp47, dirOf, useT } from '../i18n'
 import { setting } from '../sutradhar/lines'
 import { offered } from '../sutradhar/shown'
 import { Mark } from './Mark'
@@ -82,7 +82,7 @@ export const Applying = ({ lost }: { lost?: boolean }) => { const { t } = useT()
 export function Trouble({ kind, least, retry }: { kind: 'nogl' | 'lost' | 'load'; least?: boolean; retry: () => void }) {
   const { t, lang } = useT()
   return (
-    <main className="st" lang={lang}><div className="ui-root"><Frame state=" is-ready" label="st-trouble">
+    <main className="st" lang={bcp47(lang)} dir={dirOf(lang)}><div className="ui-root"><Frame state=" is-ready" label="st-trouble">
       <div className="ui-kicker">{t('entry.name')}</div><div role="alert"><h1 id="st-trouble" className="ui-entry__title st-trouble">{t(`trouble.${kind}`)}</h1>{!(kind === 'lost' && least) && <p className="st-trouble__text">{t(`trouble.${kind}.text`)}</p>}</div><div className="ui-entry__rule" />
       <div className="ui-entry__actions"><a className="ui-btn" href={lang === 'en' ? '/guide' : `/guide?lang=${lang}`}>{t('trouble.read')}</a><button type="button" className="ui-btn ui-btn--ghost" onClick={retry}>{t(kind === 'nogl' ? 'trouble.check' : 'trouble.again')}</button></div>
     </Frame></div></main>

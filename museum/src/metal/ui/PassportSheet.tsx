@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import { brush } from '../i18n/paint'
 import { SITE } from '../../site'
 import { bcp47, tr, useT } from '../i18n'
 import { Drawer } from './Drawer'
@@ -34,7 +35,7 @@ export function PassportSheet() {
 export async function drawPassport(): Promise<HTMLCanvasElement> {
   const w = tr(), W = 1600, H = 350 + 330 * Math.max(3, Math.ceil(sealsShown().length / 7)), c = document.createElement('canvas'), g = c.getContext('2d')!, have = stamps(), seals = sealsShown(), css = getComputedStyle(document.querySelector('.st')!), cut = css.getPropertyValue('--cut'), readFace = css.getPropertyValue('--read'); c.width = W; c.height = H
   await Promise.all([document.fonts.load(`64px ${cut}`, w.room('round').name), document.fonts.load(`26px ${readFace}`, w.room('round').name)]).catch(() => {})
-  g.fillStyle = '#e4d8c4'; g.fillRect(0, 0, W, H)
+  c.width = W; c.height = H; brush(g, w.lang); g.fillStyle = '#e4d8c4'; g.fillRect(0, 0, W, H)
   let h = 11; const rnd = () => (h = (h * 16807) % 2147483647) / 2147483647
   for (let i = 0; i < 26000; i++) { g.fillStyle = rnd() > 0.5 ? 'rgb(255 250 238 / .16)' : 'rgb(80 58 40 / .09)'; const r = 0.5 + rnd() * 1.6; g.fillRect(rnd() * W, rnd() * H, r, r) }
   g.strokeStyle = 'rgb(70 48 32 / .55)'; g.lineWidth = 2; g.strokeRect(46, 46, W - 92, H - 92); g.strokeStyle = 'rgb(255 252 244 / .8)'; g.strokeRect(48.5, 48.5, W - 92, H - 92)

@@ -4,9 +4,10 @@ import type { Row } from '../sutradhar/reach'
 import { NAMES, type ZoneId } from '../world/base'
 import { STATIONS } from '../world/plan'
 import { en, ROOMS, type Dict, type Key } from './en'
+import { LANGUAGES, languageOf, type AltLang, type Lang, type Language } from './languages'
+import { MORE } from './words'
 
-export type Lang = 'en' | 'hi' | 'bn'
-export type AltLang = Exclude<Lang, 'en'>
+export type { AltLang, Lang } from './languages'
 export interface RoomWords { name: string; line: string; about: string }
 export interface Words {
   text: Partial<Dict>
@@ -18,14 +19,16 @@ export interface Words {
   draft?: boolean
 }
 export interface Label { title: string; text: string; place: string; date: string; material: string }
-export const LANGS: { id: Lang; native: string; name: string; bcp47: string }[] = [
-  { id: 'en', native: 'English', name: 'English', bcp47: 'en-IN' },
-  { id: 'hi', native: 'हिन्दी', name: 'Hindi', bcp47: 'hi-IN' },
-  { id: 'bn', native: 'বাংলা', name: 'Bengali', bcp47: 'bn-IN' },
-]
-export const DRAFTS: readonly Lang[] = ['hi', 'bn']
-export const isLang = (v: unknown): v is Lang => v === 'en' || v === 'hi' || v === 'bn'
-export const bcp47 = (l: Lang) => LANGS.find((k) => k.id === l)!.bcp47
+const withLabels = async (l: AltLang, own: Promise<Words>): Promise<Words> => { const [w, works] = await Promise.all([own, import('./labels').then((m) => m.stringsOf(l))]); return { ...w, works } }
+export const WORDS: Partial<Record<AltLang, () => Promise<Words>>> = {
+  hi: () => withLabels('hi', import('./hi').then((m) => m.hi)), bn: () => withLabels('bn', import('./bn').then((m) => m.bn)),
+  ...Object.fromEntries(Object.entries(MORE).map(([l, of]) => [l, async (): Promise<Words> => { const { text, rooms, stations, film } = await of(); return { text, rooms, stations, film, works: {} } }])),
+}
+/** The languages a visitor may choose: those that have their words. */
+export const LANGS: (Language & { id: Lang; bcp47: string })[] = LANGUAGES.filter((l) => l.id === 'en' || WORDS[l.id]).map((l) => ({ ...l, bcp47: l.tag }))
+export const isLang = (v: unknown): v is Lang => LANGS.some((l) => l.id === v)
+export const bcp47 = (l: Lang) => languageOf(l).tag
+export const dirOf = (l: Lang) => languageOf(l).dir
 
 export const ENGLISH: Words & { rooms: Record<ZoneId, RoomWords> } = {
   text: en, film: {}, works: {},
@@ -34,9 +37,10 @@ export const ENGLISH: Words & { rooms: Record<ZoneId, RoomWords> } = {
 }
 
 export type Vars = Record<string, string | number>
-export const fill = (s: string, vars: Vars | undefined, lang: Lang) => (vars ? s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? (typeof vars[k] === 'number' ? vars[k].toLocaleString(bcp47(lang), { useGrouping: false }) : String(vars[k])) : m)) : s)
+export const fill = (s: string, vars: Vars | undefined, lang: Lang) => (vars ? s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? (typeof vars[k] === 'number' ? vars[k].toLocaleString(bcp47(lang), { useGrouping: false, numberingSystem: languageOf(lang).digits }) : String(vars[k])) : m)) : s)
 export interface Tongue {
   lang: Lang
+  dir: 'ltr' | 'rtl'
   t: (k: Key, vars?: Vars) => string
   room: (id: ZoneId) => RoomWords
   station: (id: string) => { name: string; line: string }
@@ -47,7 +51,7 @@ export interface Tongue {
   draft: boolean
 }
 export const tongue = (lang: Lang, w: Words): Tongue => ({
-  lang, draft: w.draft ?? DRAFTS.includes(lang), t: (k, vars) => fill(w.text[k] ?? en[k] ?? k, vars, lang), room: (id) => w.rooms[id] ?? ENGLISH.rooms[id],
+  lang, dir: dirOf(lang), draft: w.draft ?? languageOf(lang).draft, t: (k, vars) => fill(w.text[k] ?? en[k] ?? k, vars, lang), room: (id) => w.rooms[id] ?? ENGLISH.rooms[id],
   station: (id) => w.stations[id] ?? ENGLISH.stations[id] ?? { name: id, line: '' }, say: (s) => w.film[s] ?? s, reads: (s) => (w.works[s] ? lang : 'en'),
   work: (p) => { const f = (s: string) => w.works[s] ?? s; return { ...p, title: f(p.title), text: f(p.text), place: f(p.place), date: f(p.date), material: f(p.material) } },
 })
@@ -70,9 +74,7 @@ export function langsOffered(rows: readonly Row[], exhibition?: string) {
   const some = only.flatMap((id) => LANGS.filter((l) => l.id === id)); return some.some((l) => l.id === 'en') ? some : [LANGS[0], ...some]
 }
 export const filmIn = (stops: readonly FilmStop[], w: Tongue): FilmStop[] => stops.map((k) => (k.say ? { ...k, say: w.say(k.say) } : k))
-const withLabels = async (l: AltLang, own: Promise<Words>): Promise<Words> => { const [w, works] = await Promise.all([own, import('./labels').then((m) => m.stringsOf(l))]); return { ...w, works } }
-export const WORDS: Record<AltLang, () => Promise<Words>> = { hi: () => withLabels('hi', import('./hi').then((m) => m.hi)), bn: () => withLabels('bn', import('./bn').then((m) => m.bn)) }
-export const wordsOf = async (l: Lang): Promise<Words> => (l === 'en' ? ENGLISH : WORDS[l]())
+export const wordsOf = async (l: Lang): Promise<Words> => (l === 'en' ? ENGLISH : (await WORDS[l]?.()) ?? ENGLISH)
 /** For a page the server writes: `rows` is what the curators have set. */
 export const load = async (l: Lang, rows: readonly Row[] = []): Promise<Tongue> => tongue(l, relaid(await wordsOf(l), rows, l))
 export type { Dict, Key }

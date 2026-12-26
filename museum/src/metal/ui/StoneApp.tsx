@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Engine } from '../engine/engine'
 import { get, set, subscribe, useStone, type Tier } from '../engine/state'
-import { dress, speakIn, langInLink, tr, useT } from '../i18n'
+import { bcp47, dirOf, dress, speakIn, langInLink, tr, useT } from '../i18n'
 import { switches } from '../../museum/sutradhar/switches'
 import { thingOf } from '../world/machines'
 import { MEANT, ZONES, type ZoneId } from '../world/plan'
@@ -128,7 +128,7 @@ export default function StoneApp({ exhibition }: { exhibition?: string }) {
     const at = standing(); if (at) { back = at; setAgain('quality') }
     setPage({ sheet: null }); setTier(want); if (want === tier) setRound((n) => n + 1)
   }, [prefs.quality, forced, tier, pinned])
-  useEffect(() => { const h = document.documentElement, was = h.lang; h.lang = lang; return () => { h.lang = was } }, [lang])
+  useEffect(() => { const h = document.documentElement, was = h.lang; h.lang = bcp47(lang); h.dir = dirOf(lang); return () => { h.lang = was; h.removeAttribute('dir') } }, [lang])
   useEffect(() => { const c = document.documentElement.classList; c.toggle('a11y-contrast', prefs.contrast); c.toggle('a11y-large', prefs.large); c.toggle('a11y-reduce-motion', prefs.still); return () => c.remove('a11y-contrast', 'a11y-large', 'a11y-reduce-motion') }, [prefs.contrast, prefs.large, prefs.still])
   const built = phase !== 'loading'
   useEffect(() => {
@@ -180,7 +180,7 @@ export default function StoneApp({ exhibition }: { exhibition?: string }) {
     setTrouble('none'); setRound(round + 1) }} />
   const inside = phase === 'walk' || phase === 'inspect'
   return (
-    <main className="st" lang={lang} data-phase={phase} data-shoot={page.shoot || undefined}>
+    <main className="st" lang={bcp47(lang)} dir={dirOf(lang)} data-phase={phase} data-shoot={page.shoot || undefined}>
       <div ref={host} className="st-canvas" />
       {!shots && <>
         <div className={`ui-root${page.shoot ? ' is-photo' : page.closer ? ' is-closer' : ''}`} data-ui onClick={(e) => { if (e.detail && (e.target as Element).closest('.ui-hud__actions > .ui-icon-btn, .ui-hud__fold > .ui-icon-btn, .ui-map')) host.current?.querySelector('canvas')?.focus({ preventScroll: true }) }}>

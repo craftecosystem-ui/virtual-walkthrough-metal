@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
-import { isLang, langsOffered, load } from '../src/metal/i18n/core'
+import { bcp47, dirOf, isLang, langsOffered, load } from '../src/metal/i18n/core'
 import '../src/metal/i18n/fonts.css'
+import { LangMenu } from './landing/LangMenu'
 import { onView } from '../src/metal/ui/content'
 import { SITE } from '../src/site'
 import { pageValues } from '../src/server/sutradhar'
@@ -30,12 +31,12 @@ export default async function LandingPage({ searchParams }: Props) {
     facts: <ul className="lp-facts"><li>{t('land.works', { n })}</li><li>{t('land.free')}</li><li>{t('land.part')}</li></ul>,
   }
   return (
-    <div className="lp st-tongue" lang={lang}>
+    <div className="lp st-tongue" lang={bcp47(lang)} dir={dirOf(lang)}>
       {is.news && <p className="lp-news" role="note">{is.news.link ? <a href={is.news.link}>{is.news.text}</a> : is.news.text}</p>}
       <div className="lp-first">
       <img className="lp-sky" src={is.picture || '/brand/landing/bell.svg'} alt={t('land.picture')} width={1600} height={1000} fetchPriority="high" />
       <header className="lp-top"><span className="lp-logos" role="group" aria-label={t('entry.presentedBy')}><img src={marks.one || '/brand/dc-handicrafts.png'} width={642} height={240} alt="DC Handicrafts" /><img src={marks.two || '/brand/iit-kharagpur.svg'} width={268} height={300} alt={t('entry.logoIit')} /></span>
-        <nav className="lp-langs" aria-label="Language">{langsOffered(rows).map((l) => <a key={l.id} href={l.id === 'en' ? '/' : `/?lang=${l.id}`} lang={l.id} hrefLang={l.id} className="st-native" aria-current={l.id === lang ? 'true' : undefined}>{l.native}</a>)}</nav></header>
+        <LangMenu lang={lang} label={t('more.language')} langs={langsOffered(rows).map((l) => l.id)} /></header>
       <main className="lp-main">
         <h1>{(lang === 'en' && texts?.title) || t('entry.name')}</h1>
         {is.parts.map((k) => <Fragment key={k}>{part[k]}</Fragment>)}

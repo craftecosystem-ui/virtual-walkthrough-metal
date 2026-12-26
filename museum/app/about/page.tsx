@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { isLang, langsOffered, load, type Key } from '../../src/metal/i18n/core'
+import { bcp47, dirOf, isLang, langsOffered, load, type Key } from '../../src/metal/i18n/core'
 import '../../src/metal/i18n/fonts.css'
 import { marksFor } from '../../src/metal/sutradhar/pages'
 import { pageValues } from '../../src/server/sutradhar'
@@ -14,7 +14,7 @@ export default async function AboutPage({ searchParams }: { searchParams: Promis
   return (
     <div className="pg">
       <Head w={w} />
-      <main id="main" className="pg-doc st-tongue" lang={lang}>
+      <main id="main" className="pg-doc st-tongue" lang={bcp47(lang)} dir={dirOf(lang)}>
         <header><p className="pg-of">{t('entry.full')}</p><h1>{t('about.title')}</h1><p className="pg-lead">{t('about.form')}</p>
           <p className="pg-row pg-noprint">{langsOffered(rows).filter((l) => l.id !== lang).map((l) => <a key={l.id} href={l.id === 'en' ? '/about' : `/about?lang=${l.id}`} lang={l.id} hrefLang={l.id} className="st-native">{l.native}</a>)}</p></header>
         <div className="pg-text">{PARTS.map((k) => <p key={k}>{t(k)}</p>)}</div>

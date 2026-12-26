@@ -1,4 +1,5 @@
 import type { AltLang, Lang } from './core'
+import { MORE } from './words'
 
 export type Field = 'title' | 'making' | 'text' | 'found' | 'unknown' | 'maker' | 'date' | 'place' | 'material' | 'changed'
 export type Written = Partial<Record<Field, string>>
@@ -11,18 +12,20 @@ export interface Said { s: string; lang: Lang }
 export interface Book { word: (k: string) => Said; work: (id: string) => Partial<Record<Field, Said>> | null; facts: (id: string) => Facts | null; /** The same for what we built ourselves; `facts` knows nothing of it. */ ours: (id: string) => Ours | null; body: (id: string) => string | null; /** The works that share this case, in the order of their label. */ inCase: (stand: string) => string[] }
 
 const EN = () => import('./labels/en.json').then((m) => m.default as Labels)
-const ALT: Record<AltLang, () => Promise<Labels>> = { hi: () => import('./labels/hi.json').then((m) => m.default as Labels), bn: () => import('./labels/bn.json').then((m) => m.default as Labels) }
+/** The labels of the works are there in Hindi and Bengali; the other languages have the fixed words so far. */
+const ALT: Partial<Record<AltLang, () => Promise<Labels>>> = { hi: () => import('./labels/hi.json').then((m) => m.default as Labels), bn: () => import('./labels/bn.json').then((m) => m.default as Labels) }
+const labelsIn = async (l: AltLang): Promise<Labels> => (await ALT[l]?.()) ?? { words: (await MORE[l]?.())?.words ?? {}, works: {} }
 const FACTS = () => import('./labels/facts.json').then((m) => m.default as unknown as Record<string, Facts | Ours>)
 const BODY: Field[] = ['title', 'place', 'date', 'material']
 export const bodyOf = (w: Written) => [w.making, w.text].filter(Boolean).join(' ')
 
 export async function stringsOf(l: AltLang): Promise<Record<string, string>> {
-  const [en, own] = await Promise.all([EN(), ALT[l]()]), out: Record<string, string> = {}
+  const [en, own] = await Promise.all([EN(), labelsIn(l)]), out: Record<string, string> = {}
   for (const [id, w] of Object.entries(own.works)) { const e = en.works[id]; if (!e) continue; for (const k of BODY) if (e[k] && w[k]) out[e[k]!] = w[k]!; if (w.making && w.text) out[bodyOf(e)] = bodyOf(w) }
   return out
 }
 export async function bookIn(l: Lang): Promise<Book> {
-  const [en, own, facts] = await Promise.all([EN(), l === 'en' ? null : ALT[l](), FACTS()]), of = (id: string) => { const f = facts[id]; return f && !('ours' in f) ? f : null }, say = (e: string, s?: string): Said => (s ? { s, lang: l } : { s: e, lang: 'en' })
+  const [en, own, facts] = await Promise.all([EN(), l === 'en' ? null : labelsIn(l), FACTS()]), of = (id: string) => { const f = facts[id]; return f && !('ours' in f) ? f : null }, say = (e: string, s?: string): Said => (s ? { s, lang: l } : { s: e, lang: 'en' })
   return {
     inCase: (stand) => Object.keys(facts).filter((id) => of(id)?.case === stand && en.works[id]),
     word: (k) => say(en.words[k] ?? k, own?.words[k]), facts: of, ours: (id) => { const f = facts[id]; return f && 'ours' in f ? f : null }, body: (id) => (en.works[id] ? bodyOf(en.works[id]) : null),

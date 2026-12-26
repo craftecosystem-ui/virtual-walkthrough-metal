@@ -13,6 +13,7 @@
  * curator's drafts in them, with the content (tests/unit/sutradhar-settings.test.ts).
  */
 import * as goods from '../market/types'
+import { LANGUAGES } from '../i18n/languages'
 import { NAMES } from '../world/base'
 import { nearest, readScope, type At, type Row } from './reach'
 
@@ -56,7 +57,7 @@ const WARM = 'Below 0 whiter, above 0 more golden. 0: as made.'
 const ROOMS = (['link', 'chain', 'cymbals', 'round', 'copper', 'bronze', 'brass', 'thread', 'iron', 'bidri', 'silver', 'gold', 'gong', 'treasury', 'drawers', 'lamps', 'images', 'steps', 'dancer', 'bazaar'] as const).map((id) => [id, NAMES[id]] as const)
 /** Whoever comes in passes through these, and the way up goes through the gong; everything else can be reached without the others. */
 const THROUGH = ['link', 'chain', 'cymbals', 'round', 'gong']
-const TONGUES = [['en', 'English'], ['hi', 'Hindi'], ['bn', 'Bengali']] as const
+const TONGUES = LANGUAGES.map((l) => [l.id, l.name] as const)
 const named = (l: readonly { id: string; label: string }[]) => l.map((x) => [x.id, x.label] as const)
 const CATEGORIES = named(goods.CATEGORIES), KINDS = named(goods.KINDS), STONES = named(goods.STONES), FINISHES = named(goods.FINISHES)
 const WALK = 'Rooms and works by their ids, one under the other, in their order: copper, gong, 6862a3c6, dancer.'
