@@ -25,7 +25,7 @@ M = 1 / (19.5 * math.radians(1))  # degrees for a metre along the bowl
 # The goal is the second spout: the highest, the farthest into the room, before a sail of polished brass
 SPOUTS = [dict(a=a, w=w, y=y, h=h, tip=t, at=s) for a, w, y, h, t, s in (
     (21.6, .85, 1.08, 1.80, 17.90, 18.40), (37.0, 1.32, 1.55, 2.92, 17.25, 17.90), (68.0, 1.05, 1.12, 2.20, 17.80, 18.32), (93.0, .95, 1.08, 2.40, 17.84, 18.34), (119.0, 1.18, 1.06, 2.60, 17.72, 18.28), (145.5, .98, 1.12, 2.05, 17.82, 18.34))]
-LAMP = {"11c7bd3d": 5.0, "1946d782": .46, "c9244485": 4.2, "fcf2c297": 1.25}  # a work darker than the others has stronger lamps
+LAMP = {"11c7bd3d": 1.7, "1946d782": .46, "c9244485": 4.2, "fcf2c297": 1.25}  # a work darker than the others has stronger lamps
 BRIGHT = {"11c7bd3d"}  # St Fillan's Bell: a quiet niche of its own, one calm light, a brighter ground
 # stand: work, width, height, depth, sacred
 WORKS = {"east": {12: ("1946d782", .285, .182, .112, 0), 13: ("83f15d05", .270, .499, .183, 1), 14: ("eaf19353", .134, .338, .128, 0), 15: ("fcf2c297", .258, .309, .257, 0), 16: ("c6cbf2bb", .479, .723, .391, 0), 17: ("c0308e64", .181, .298, .181, 0),
@@ -384,6 +384,10 @@ def works(R, side):
             lit(R, q, w[1], w[2], n, 1 if k % 2 else -1, .9, w[0])
         if k:  # a little light runs down each pier from under the vault
             light(R, pt(14.4, a - 6.96, Y + 5.6), pt(12.5, a - 6.96, Y + 1.6), 44, (1, .74, .46), 100, (.5, .05), True)
+        if w and w[0] in BRIGHT:  # its ground is lit from behind the stand, unseen, so that the dark bell stands before a calm glow
+            light(R, pt(11.80, a, Y + 1.02), pt(11.42, a, Y + 1.50), 9, (1, .74, .44), 140, (.30, .06), True)
+            light(R, pt(12.45, a, Y + 2.9), pt(11.42, a, Y + 1.5), 10, (1, .74, .44), 80, (.10, .10), True)
+            continue
         light(R, pt(12.45, a + 2.6, Y + 2.9), pt(11.5, a - .8, Y + 1.5), 30, (1, .70, .40), 110, (.10, .10), True)
 
 
@@ -538,7 +542,7 @@ v = lambda r, a, y: pt(r, a, Y + y)
 W_ = np.array([-1, 1, 1])
 G_ = SPOUTS[1]
 SHOTS = {
-    "bell": (v(15.0, NICHES[5] + 5, 1.62), v(12.0, NICHES[5] - .3, 1.45), 62),
+    "bell": (v(14.3, NICHES[5] + 3.5, 1.62), v(12.0, NICHES[5] - .2, 1.38), 56),
     "door": (v(16.9, 14.6, 1.62), v(18.3, 44, 1.80), 84),
     "middle": (v(15.6, 24.5, 1.62), v(18.3, 41, 1.85), 78),
     "sword": (v(16.75, SPOUTS[2]["a"] - 1.6, 1.60), v(18.6, SPOUTS[2]["a"] + .3, 1.38), 66),
