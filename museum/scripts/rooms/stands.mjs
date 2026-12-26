@@ -36,12 +36,19 @@ export function placed(plan, room, list, told) {
 
 /** Some rooms give the height of a work over their floor, some in the measure of the whole plan (The Fire, whose floor lies at -9 m). The engine wants it over the floor: what lies nearer to the top of the stand is meant. */
 const over = (y, top, floor) => { const own = Math.round((y - floor) * 1e4) / 1e4, off = (v) => (Number.isFinite(top) ? Math.abs(v - top) : v >= -0.001 && v < 6 ? 0 : 9); return off(own) < off(y) ? own : y }
+/** The height of a second work or an enlargement, which the engine wants in the measure of the whole plan: a room may give it over its floor. */
+const whole = ([x, y, z], floor) => [x, y >= floor - 0.05 && y < floor + 6 ? y : Math.round((y + floor) * 1e4) / 1e4, z]
 /** A stand may tell the place of its work in `small` and that of an enlargement in `large`. The engine reads the work's place from the stand itself. `floors`: how high the floor of each stand lies. */
 export const levelled = (stands, floors = {}) => stands && Object.fromEntries(Object.entries(stands).map(([k, s]) => {
-  const { small, large, ...more } = s; if (!small) return [k, s]
+  const { small, large, ...more } = s, floor = floors[k] ?? 0; if (!small) return [k, s.second && !s.second.at && s.at ? { ...s, open: true, second: { ...s.second, at: [s.at[0], Math.round((floor + s.top) * 1e4) / 1e4, s.at[1]] } } : s]
   const clean = (q) => ({ turn: q.turn, ...(q.pose && { pose: q.pose }), ...(q.shift && { shift: q.shift }) }), { pose: _, shift: __, ...rest } = more
-  const second = more.second?.small && { work: more.second.small.file, at: more.second.small.at, ...clean(more.second.small), ...(more.second.large && { large: { file: more.second.large.file, at: more.second.large.at, ...clean(more.second.large), scale: more.second.large.scale } }) }
-  return [k, { ...rest, ...(second && { second }), top: over(small.at[1], s.top, floors[k] ?? 0), at: [small.at[0], small.at[2]], ...clean(small), work: small.file, ...(large && { large: { file: large.file, at: large.at, ...clean(large), scale: large.scale } }) }]
+  const second = more.second?.small && { work: more.second.small.file, at: whole(more.second.small.at, floor), ...clean(more.second.small), ...(more.second.large && { large: { file: more.second.large.file, at: whole(more.second.large.at, floor), ...clean(more.second.large), scale: more.second.large.scale } }) }
+  return [k, { ...rest, ...(second && { ...(!rest.case && { open: true }), second }), top: over(small.at[1], s.top, floor), at: [small.at[0], small.at[2]], ...clean(small), work: small.file, ...(large && { large: { file: large.file, at: whole(large.at, floor), ...clean(large), scale: large.scale } }) }]
+}))
+/** The cases that a bake builds towards the middle of the museum and tells no turn of (`radial`: a pattern of their names). The works in a case and what is enlarged beside them come from the collection and from beside.json, not from the room. `drawn`: the stands of the plan. */
+export const radial = (stands, pattern, drawn) => stands && Object.fromEntries(Object.entries(stands).map(([k, q]) => {
+  const s = new RegExp(`^(?:${pattern})$`).test(k) && drawn.find((d) => d.id === k); if (!s) return [k, q]
+  const { works, large, ...one } = q; return [k, { ...(works ? one : q), turn: q.turn ?? Math.round((-Math.atan2(s.x, -s.z) * 18000) / Math.PI) / 100 }]
 }))
 /** The stands without the names of works that are not to be shown (`refused`): such a stand stays empty, and nothing tells the visitor's machine what the room was built for. A stand that waits (`waiting`) is not there at all. */
 export const unnamed = (stands, refused) => stands && Object.fromEntries(Object.entries(stands).filter(([, q]) => !q.waiting).map(([k, q]) => { const { second, ...one } = q, s = second && refused.includes(second.work) ? one : q; if (!refused.includes(s.work)) return [k, s]; const { work: _, large: __, ...rest } = s; return [k, rest] }))

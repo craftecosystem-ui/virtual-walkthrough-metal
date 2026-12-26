@@ -25,7 +25,7 @@
  { "from": "metal-works-2", "zip": "bronze-2-draw.zip", "sha256": "f8031e363c9dfdbc79109dfea4d0dcbda4776f874a7a5dcd7f35fa78600d3d6e" },
  { "from": "metal-works-2", "zip": "voice-10-draw.zip", "sha256": "f619f880350e9088b56c89d55dd4079154e7a14139b482d1e068f56556e59d3f" },
  { "from": "metal-works-2", "zip": "field-3-draw.zip", "sha256": "d0f67139d92e9da5e999a8d5a72debe04720e4c1280f4d9ba6c2b448feb73c56" },
- { "from": "metal-works-2", "zip": "fire-9-draw.zip", "sha256": "c0f367da4198cc57b602a11fc80a9d870b5f37b74dc5d197fae7ae1b95ea18c7" },
+ { "from": "metal-works-2", "zip": "fire-10-draw.zip", "sha256": "ed3dfa5583e37773c46a14e0de6a56cc12f1a83a97505cac88a9abc8fc6e8a0e" },
  { "from": "metal-works-2", "zip": "market-7-draw.zip", "sha256": "9cb80768311253a8b94f84c671a0bff0251e62f9b3ec44bc9a46b04897cb6020" },
  { "from": "metal-works-2", "zip": "lamp-8-draw.zip", "sha256": "e7d9badaafa907992e44ed0fe4f847bb1c109933d5ca9eeb55befeef828532ff" },
  { "from": "metal-works-2", "zip": "body-6-draw.zip", "sha256": "38fecddcbc9c586e269a729b37c71e2aeecc182205001ac6de89f35adc8337dc" },
@@ -41,7 +41,7 @@
  { "from": "metal-works-2", "zip": "lip-21-draw.zip", "sha256": "c3f7aa7bb84601c470969ebcb5bec02b718c5113ea5c2273c080516ef38b7e8c" },
  { "from": "metal-works-2", "zip": "bronze-1d-draw.zip", "sha256": "4acbcfbacbfbd0ce249d65a089a288145612c1a142d806e00fae482c8a741846" },
  { "from": "metal-works-2", "zip": "body-7-draw.zip", "sha256": "a30586bec00ef3bcf274a697f4259bed4f24f60e8216726c54f9b6c9984c037a" },
- { "from": "metal-works-2", "zip": "field-4-draw.zip", "sha256": "45569f93ff43e14faa563ed7e75e08de9758ea7965cdede8f38e88c214eacd12" },
+ { "from": "metal-works-2", "zip": "field-4-draw.zip", "sha256": "3512fe15da88a053f89ec427692a92ed35a0ce2cfbede5a4e43cd374ab50768c" },
  { "from": "metal-works-2", "zip": "field-7-draw.zip", "sha256": "6686b6e5c9d8ec13167b623d62082322b5cafea460dd3bab3c796d000900c3fb" },
  { "from": "metal-works-2", "zip": "market-10-draw.zip", "sha256": "23733af2b389bd11bd670f09678b76090eca06bd442c26c1b0d71782053b6190" }
 ]

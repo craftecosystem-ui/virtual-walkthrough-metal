@@ -29,3 +29,7 @@ test('a glowing, a pierced and a plain surface keep their own look in the values
   assert.deepEqual(of({}), [0, 0, 0, THREE.FrontSide]); assert.deepEqual(of({ glow: [7, 5, 3] }), [7, 0, 1, THREE.FrontSide]); assert.deepEqual(of({ glowAll: [2, 2, 2] }), [2, 0, 0, THREE.FrontSide]); assert.deepEqual(of({ cut: 0.5, glow: [7, 5, 3], twoSided: true }), [0, 0.5, 0, THREE.DoubleSide])
 })
 test('broken on purpose: a new kind of surface that nobody announced is caught', () => assert.ok(unready((s, l) => ({ ...kindOf(s, l), ...((s as Cover).glow ? { GLOW: '' } : {}) })).length > 0))
+test('no surface of a room reads more than 16 pictures, the third panorama counted with them', () => {
+  const m = fs.readFileSync('src/metal/engine/metal.ts', 'utf8') + ['polish', 'panes'].map((f) => fs.readFileSync(`src/metal/engine/${f}.ts`, 'utf8').split('export const OPENED')[0]).join(''), names = new Set([...m.matchAll(/uniform (?:highp )?u?sampler\w+ (\w+);/g)].map((q) => q[1])); for (const n of ['uMap', 'uNrm', 'uMR']) names.delete(n)
+  assert.ok(names.size <= 16, `${names.size}: ${[...names].join(', ')}`)
+})

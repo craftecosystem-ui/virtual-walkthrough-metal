@@ -6,22 +6,24 @@ export interface Cap { /** Packed for later, not used. */ spare?: boolean; file:
 export const capOf = (caps: readonly Cap[], skin: string) => Math.max(0, caps.findIndex((c) => c.parts?.includes(skin)))
 /** The second panorama that serves the whole room, which is mixed with the first by distance; -1 where there is none. */
 export const pairOf = (caps: readonly Cap[]) => caps.findIndex((c, i) => i > 0 && !c.parts && !c.works)
+/** The third one, for a part of the room that neither of the two lies near; -1 where there is none. */
+export const thirdOf = (caps: readonly Cap[]) => caps.findIndex((c, i) => i > pairOf(caps) && pairOf(caps) > 0 && !c.parts && !c.works && !c.spare)
 /** The panorama taken at a stand for its own work; -1 where there is none. */
 export const atStand = (caps: readonly Cap[], stand: string) => caps.findIndex((c) => c.works?.includes(stand))
 
 interface Told { hull?: { axis: [number, number] } | null; skins?: object; captures?: (Omit<Cap, 'turns'> & { turns?: [number, number] | boolean })[] }
-/** `pair` names the two that serve the whole room, one for each half of it, where a room brings more of them by place; the others are packed and kept as `more`, and nobody loads them. */
+/** `pair` names the two that serve the whole room, one for each half of it, or three, one for each region, where a room brings more of them by place; the others are packed and kept as `more`, and nobody loads them. */
 type Choice = { [file: string]: { parts?: string[]; turns?: [number, number] | boolean } } & { pair?: never }
-interface Pair { pair: [string, string] }
+interface Pair { pair: [string, string] | [string, string, string] }
 /** The panoramas of a room.json. What the room says itself counts; a room that says nothing takes the choice kept for it here. `turns: true` means the axis of the room. */
 export function capsOf(room: Told, choice: Choice | Pair = {}) {
-  const all = room.captures ?? [], two = choice.pair, caps = all; if (two) return [...two.flatMap((f) => all.filter((c) => c.file === f)), ...all.filter((c) => !two.includes(c.file)).map((c) => ({ ...c, spare: true }))] as Cap[]
+  const all = room.captures ?? [], two = choice.pair, caps = all; if (two) return [...(two as string[]).flatMap((f) => all.filter((c) => c.file === f)), ...all.filter((c) => !(two as string[]).includes(c.file)).map((c) => ({ ...c, spare: true }))] as Cap[]
   const silent = !caps.some((c) => c.parts || c.turns)
   return caps.map((c) => { const { turns, ...more } = { ...c, ...(silent ? (choice as Choice)[c.file] : undefined) }, axis = turns === true ? room.hull?.axis : turns || undefined; return { ...more, ...(axis && { turns: axis }) } as Cap })
 }
 /** Why the panoramas of a room cannot be used as told; empty when all is well. */
 export function capFaults(room: Told, choice: Choice | Pair = {}) {
-  if (choice.pair) { const files = (room.captures ?? []).filter((c) => !c.parts && !c.works).map((c) => c.file), [a, b] = choice.pair; return a === b || choice.pair.length !== 2 ? ['the pair of panoramas names two different ones'] : choice.pair.filter((f) => !files.includes(f)).map((f) => `panorama "${f}" is not in the room, or serves only a part of it`) }
+  if (choice.pair) { const files = (room.captures ?? []).filter((c) => !c.parts && !c.works).map((c) => c.file), n: number = choice.pair.length; return new Set<string>(choice.pair).size !== n || n < 2 || n > 3 ? ['the pair of panoramas names two or three different ones'] : (choice.pair as string[]).filter((f) => !files.includes(f)).map((f) => `panorama "${f}" is not in the room, or serves only a part of it`) }
   const caps = capsOf(room, choice), out: string[] = [], by = new Map<string, string>()
   for (const f of Object.keys(choice)) if (!caps.some((c) => c.file === f)) out.push(`panorama "${f}" is not in the room, but a choice is kept for it`)
   for (const [i, c] of caps.entries()) {

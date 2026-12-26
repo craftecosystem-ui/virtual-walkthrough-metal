@@ -1,0 +1,194 @@
+{
+ "field-east-1": {
+  "top": 0.73,
+  "turn": 337.02
+ },
+ "field-east-2": {
+  "top": 0.95,
+  "turn": 157.02
+ },
+ "field-east-3": {
+  "top": 0.73,
+  "turn": 317.88
+ },
+ "field-east-4": {
+  "top": 0.85,
+  "turn": 327.45
+ },
+ "field-east-5": {
+  "top": 0.95,
+  "turn": 137.87
+ },
+ "field-east-6": {
+  "top": 0.73,
+  "turn": 298.73
+ },
+ "field-east-7": {
+  "top": 0.85,
+  "turn": 308.3
+ },
+ "field-east-8": {
+  "top": 0.95,
+  "turn": 118.72
+ },
+ "field-east-9": {
+  "top": 0.73,
+  "turn": 279.58
+ },
+ "field-east-10": {
+  "top": 0.85,
+  "turn": 289.15
+ },
+ "field-east-11": {
+  "top": 0.95,
+  "turn": 99.57
+ },
+ "field-east-12": {
+  "top": 0.73,
+  "turn": 260.42
+ },
+ "field-east-13": {
+  "top": 0.85,
+  "turn": 270.0
+ },
+ "field-east-14": {
+  "top": 0.95,
+  "turn": 80.43
+ },
+ "field-east-15": {
+  "top": 0.73,
+  "turn": 241.27
+ },
+ "field-east-16": {
+  "top": 0.85,
+  "turn": 250.85
+ },
+ "field-east-17": {
+  "top": 0.95,
+  "turn": 61.28
+ },
+ "field-east-18": {
+  "top": 0.73,
+  "turn": 222.12
+ },
+ "field-east-19": {
+  "top": 0.85,
+  "turn": 231.7
+ },
+ "field-east-20": {
+  "top": 0.95,
+  "turn": 42.13
+ },
+ "field-east-21": {
+  "top": 0.73,
+  "turn": 202.98
+ },
+ "field-east-22": {
+  "top": 0.85,
+  "turn": 212.55
+ },
+ "field-east-23": {
+  "top": 0.95,
+  "turn": 22.98
+ },
+ "field-west-1": {
+  "top": 0.73,
+  "turn": 22.98
+ },
+ "field-west-2": {
+  "top": 0.95,
+  "turn": 202.98
+ },
+ "field-west-3": {
+  "top": 0.73,
+  "turn": 42.12
+ },
+ "field-west-4": {
+  "top": 0.85,
+  "turn": 32.55
+ },
+ "field-west-5": {
+  "top": 0.95,
+  "turn": 222.13
+ },
+ "field-west-6": {
+  "top": 0.73,
+  "turn": 61.27
+ },
+ "field-west-7": {
+  "top": 0.85,
+  "turn": 51.7
+ },
+ "field-west-8": {
+  "top": 0.95,
+  "turn": 241.28
+ },
+ "field-west-9": {
+  "top": 0.73,
+  "turn": 80.42
+ },
+ "field-west-10": {
+  "top": 0.85,
+  "turn": 70.85
+ },
+ "field-west-11": {
+  "top": 0.95,
+  "turn": 260.43
+ },
+ "field-west-12": {
+  "top": 0.73,
+  "turn": 99.58
+ },
+ "field-west-13": {
+  "top": 0.85,
+  "turn": 90.0
+ },
+ "field-west-14": {
+  "top": 0.95,
+  "turn": 279.57
+ },
+ "field-west-15": {
+  "top": 0.73,
+  "turn": 118.73
+ },
+ "field-west-16": {
+  "top": 0.85,
+  "turn": 109.15
+ },
+ "field-west-17": {
+  "top": 0.95,
+  "turn": 298.72
+ },
+ "field-west-18": {
+  "top": 0.73,
+  "turn": 137.88
+ },
+ "field-west-19": {
+  "top": 0.85,
+  "turn": 128.3
+ },
+ "field-west-20": {
+  "top": 0.95,
+  "turn": 317.87
+ },
+ "field-west-21": {
+  "top": 0.73,
+  "turn": 157.02
+ },
+ "field-west-22": {
+  "top": 0.85,
+  "turn": 147.45
+ },
+ "field-west-23": {
+  "top": 0.95,
+  "turn": 337.02
+ },
+ "field-herald-north": {
+  "top": 0.85,
+  "turn": 352.6
+ },
+ "field-herald-south": {
+  "top": 0.85,
+  "turn": 172.6
+ }
+}
