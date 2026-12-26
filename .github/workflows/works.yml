@@ -1,0 +1,54 @@
+name: works
+on:
+  push:
+    branches: ['works/9-*']
+permissions:
+  contents: read
+jobs:
+  list:
+    runs-on: ubuntu-24.04
+    outputs:
+      ids: ${{ steps.i.outputs.ids }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: i
+        run: echo "ids=$(jq -c .now works.json)" >> "$GITHUB_OUTPUT"
+  build:
+    needs: list
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      max-parallel: 15
+      matrix:
+        id: ${{ fromJson(needs.list.outputs.ids) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          package-manager-cache: false
+      - run: pip install -q -r requirements.txt && npm ci --silent
+        working-directory: tools-9
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          ID: ${{ matrix.id }}
+        run: |
+          S=$(jq -r --arg i "$ID" '.works[$i].source' works.json)
+          mkdir -p "$(dirname "$S")"
+          gh release download metal-works-2 -R "$GITHUB_REPOSITORY" -p "raw-${GITHUB_REF_NAME#works/9-}-$ID.${S##*.}" -O "$S"
+          cd tools-9
+          GB=12 python -X utf8 run.py ../works.json ../out "$ID" 2>&1 | tee ../out.log
+          exit "${PIPESTATUS[0]}"
+        shell: bash
+      - if: always()
+        run: mkdir -p out && rm -rf out/.work && mv out.log "out/${{ matrix.id }}.log"
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.id }}
+          path: out
+          retention-days: 3
