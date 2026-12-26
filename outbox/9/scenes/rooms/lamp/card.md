@@ -21,4 +21,14 @@
 
 Build: `rooms/lamp/job.json` on GitHub. `python rough_look.py door` draws the bare shapes in seconds.
 
-**State.** Baked anew on this branch; eight works are in, the other stands wait for their files.
+**State.** Baked: `lamp-0c6c607` in the release `metal-baked` (SHA-256 e6c8c573b603c5523d963993feb9b1b31a12de3750ea7351567efc0c8240a225), its skins beside it; the room check holds. Exposure 0. 164,685 triangles near (east 76,693, west 76,185, north 13,057, south 11,186), 23,481 far. The pictures in `pictures/` show this bake.
+
+**Works in the bake.** Ganesha `83f15d05`, Buddha on the naga `de8310ea`, oil lamp `1946d782`, sword bearer `eaf19353`, Tree of Heaven `fcf2c297`, eagle `c9244485`, candle holder `c0308e64`, Saint Fillan's bell `11c7bd3d`. The other 29 stands are empty: hide a stand until its work is there. For 26 of them the work's own lamps stand in `beams-later.json`, in the form of `beams` in `room.json`, so that a work can be added without a new bake; the three in the halls already have a lamp. Their strength is reckoned only: hold each work against its own file.
+
+## Small faults
+
+- The Ganesha is small from the door: 50 cm at 7 m.
+- The flames stand still. Seen from half a metre their blue foot is a plain ring.
+- In the halls only a few flames on the rail are seen from inside; a post hides the others.
+- 411 pairs of faces lie closer than 5 mm to each other, nearly all in the flames, body and blue foot. If something flickers there, leave out `l-blue` from afar.
+- One point of the stored light is 3.5 cm wide near by, 5.9 cm for the coarsest tenth.
