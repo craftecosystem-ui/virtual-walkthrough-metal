@@ -1,0 +1,102 @@
+"""The opened lotus: eight leaves round the dancer, each in the metal of the bell that hangs below it. Heights are metres above the hall's floor."""
+import math
+
+import numpy as np
+from scipy.interpolate import PchipInterpolator
+
+from form import PLAN
+from solid import faces, normals
+
+FLOOR = PLAN["floors"]["crown"]
+WALL_AT = 12.24                                                     # the low wall: nobody falls
+FOOT = 12.30
+RIM = 67.2                                                          # here the great bell's shoulder ends
+AZ = {b["id"]: b["az"] for b in PLAN["bells"]}
+LINE = np.array([(12.30, .02), (12.75, 1.5), (14.3, 3.3), (17.3, 5.0), (20.9, 6.6), (24.2, 8.6), (26.2, 10.9), (27.7, 13.2), (29.5, 14.5)])    # climbs in the eye of a visitor up to the tip, which turns outward
+WIDE = np.array([(0, 2.45), (.12, 3.25), (.28, 4.35), (.42, 4.70), (.58, 4.25), (.74, 2.95), (.88, 1.30), (.96, .38), (1, .015)])
+# length, height, turn of the tip in degrees, belly, breadth, curl of the tip: no two alike
+OWN = dict(
+    copper=(1.02, 1.03, 1.6, .92, 1.00, 1.05), bronze=(.97, .98, -1.2, 1.05, .98, .85), brass=(1.03, .95, .7, .85, 1.02, 1.15), thread=(.98, 1.05, -2.0, 1.00, .96, .95),
+    iron=(1.01, .99, 1.3, 1.10, .99, .80), bidri=(.96, 1.04, -.8, .95, 1.01, 1.10), silver=(1.04, 1.00, 2.1, .90, .97, 1.00), gold=(.99, .96, -1.5, 1.02, 1.02, .90))
+VEINS = (0, .21, .41, .59, .75)
+
+
+def across():
+    """Points across the leaf: close together at the veins, so that each stands up as a round ridge."""
+    u = [0, .012, .030, .10]
+    for v in VEINS[1:]:
+        u += [v - .030, v - .013, v, v + .013, v + .030, v + .085]
+    u = np.unique(np.round([q for q in u if q < .93] + [.93, .975, 1], 4))
+    return np.r_[-u[:0:-1], u]
+
+
+class Leaf:
+    def __init__(self, me, rows=52):
+        self.me, self.az = me, AZ[me]
+        long, high, turn, belly, broad, curl = OWN[me]
+        k = LINE.copy()
+        k[:, 0] = FOOT + (k[:, 0] - FOOT) * long
+        k[1:, 1] *= high
+        k[6:, 1] = k[5, 1] + (k[6:, 1] - k[5, 1]) * curl
+        g = np.r_[0, np.cumsum(np.hypot(*np.diff(k, axis=0).T))]
+        self.long = g[-1]
+        t = np.linspace(0, 1, rows)
+        self.t, s = t, t * g[-1]
+        r, y = PchipInterpolator(g, k[:, 0])(s), PchipInterpolator(g, k[:, 1])(s)
+        a = np.radians(self.az + turn * t ** 2)
+        self.mid = np.stack([r * np.sin(a), FLOOR + y, -r * np.cos(a)], -1)
+        along = np.gradient(self.mid, axis=0)
+        along /= np.linalg.norm(along, axis=1, keepdims=True)
+        b = math.radians(self.az)
+        side = np.array([math.cos(b), 0, math.sin(b)])
+        self.side = side - (along @ side)[:, None] * along
+        self.side /= np.linalg.norm(self.side, axis=1, keepdims=True)
+        self.up = np.cross(self.side, along)
+        self.up *= np.sign(self.up[rows // 2, 1])
+        self.half = np.maximum(broad * PchipInterpolator(*WIDE.T)(t), .015)
+        self.belly = belly * .92 * np.sin(np.pi * np.clip(t, 0, 1) ** .8) ** .7
+        self.belly *= np.minimum(1, self.half / self.half.max() * 1.15) ** 1.5
+        self.s = s
+
+    def place(self, u, lift=0.0, veins=1.0):
+        u = np.asarray(u, float)
+        w = np.minimum(1, self.half / 1.6)
+        z = self.belly[:, None] * np.abs(u) ** 2.1
+        tall = .034 * np.clip(self.t / .04, 0, 1) * np.clip((1 - self.t) / .10, 0, 1) * w
+        for v in VEINS:
+            z = z + veins * (1.7 if v == 0 else 1.0) * tall[:, None] * np.exp(-((np.abs(u) - v) / .0135) ** 2)
+        wave = .055 * np.sin(self.s[:, None] * 1.15 + 3 * u + self.az) * np.abs(u) ** 5 * w[:, None]
+        return self.mid[:, None] + self.side[:, None] * (u[None] * self.half[:, None])[..., None] + self.up[:, None] * (z + wave + lift)[..., None]
+
+    def build(self, q, fine=True):
+        u = across() if fine else np.linspace(-1, 1, 13)
+        me = self.me
+        P = self.place(u)
+        T = np.stack([u[None] * self.half[:, None], np.repeat(self.s[:, None], len(u), 1)], -1)
+        up = np.repeat(self.up[:, None], len(u), 1)
+        q.add(f"leaf-{me}", me, P, normals(P), T, faces(*P.shape[:2]), out=up.reshape(-1, 3), L=T)
+        b = np.linspace(-1, 1, 15)
+        B = self.place(b, -.045, 0)[::2]
+        T = np.stack([b[None] * self.half[::2, None], np.repeat(self.s[::2, None], 15, 1)], -1)
+        q.add(f"back-{me}", me, B, normals(B), T, faces(*B.shape[:2]), out=-np.repeat(self.up[::2, None], 15, 1).reshape(-1, 3), L=T)
+        self.rim(q)
+
+    def rim(self, q):
+        """A thin bead round the whole edge: it is what catches the evening."""
+        e = self.place(np.array([-1.0, 1.0]), -.018, 0)
+        C = np.concatenate([e[1:, 0], e[::-1][1:-1, 1]])
+        d = np.gradient(C, axis=0)
+        d /= np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-9)
+        n = np.concatenate([self.up[1:], self.up[::-1][1:-1]])
+        n = n - (n * d).sum(1, keepdims=True) * d
+        n /= np.linalg.norm(n, axis=1, keepdims=True)
+        m = np.cross(d, n)
+        a = np.linspace(0, 2 * np.pi, 9)
+        r = np.interp(np.linspace(0, 1, len(C)), [0, .5, 1], [.052, .026, .052])
+        N = np.cos(a)[None, :, None] * n[:, None] + np.sin(a)[None, :, None] * m[:, None]
+        s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]
+        T = np.stack(np.broadcast_arrays(s[:, None], (a * .045)[None]), -1)
+        q.add(f"rim-{self.me}", f"rim-{self.me}", C[:, None] + N * r[:, None, None], N, T, faces(len(C), 9), out=N.reshape(-1, 3), L=T)
+
+
+LEAVES = list(AZ)

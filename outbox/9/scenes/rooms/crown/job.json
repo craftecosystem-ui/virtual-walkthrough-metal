@@ -1,0 +1,58 @@
+{
+ "room": "crown",
+ "exposure": 0,
+ "samples": 96,
+ "seconds": 420,
+ "sun": [
+  285,
+  3
+ ],
+ "sunPower": 1.6,
+ "sky": 0.62,
+ "vignette": 0.12,
+ "look": "AgX - Medium High Contrast",
+ "shots": [
+  {
+   "name": "south-door",
+   "eye": [
+    0,
+    66.44,
+    9.9
+   ],
+   "at": [
+    0,
+    67.16999999999999,
+    0
+   ],
+   "fov": 78
+  },
+  {
+   "name": "beside",
+   "eye": [
+    2.9,
+    66.44,
+    2.3
+   ],
+   "at": [
+    -6,
+    67.82,
+    -1.2
+   ],
+   "fov": 82
+  },
+  {
+   "name": "outside",
+   "eye": [
+    -62,
+    86,
+    58
+   ],
+   "at": [
+    0,
+    68,
+    0
+   ],
+   "fov": 58
+  }
+ ]
+}
