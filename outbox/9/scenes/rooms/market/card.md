@@ -2,6 +2,8 @@
 
 Baked: `market-3661932.zip` (83.5 MB) and `market-3661932-skins.zip` (66.2 MB) in the release `metal-baked`; the room check holds. It replaces `market-b3d010b`.
 
+**Rounder vessels.** `market-3661932-round.zip` (85.8 MB, SHA-256 a4ac874a9efb7b4fbab684fa6477b7bc74e26456e274bda960e4e9dab39af647) in the same release is the same bake with rounder vessels and takes the place of `market-3661932.zip`. Only `room.glb` and the two check texts differ; the skins stay `market-3661932-skins.zip`. 283,000 triangles near instead of 274,619; the room check holds. `python scenes/rings/outlines.py market-3661932.zip market-3661932-round.zip` makes the shape: it halves only outlines and rims that one sees from before the twelve niches, the coarsest first. Some corners are left on the vessels. It was compared with the bake in the baked light at three niches, not yet in a full drawing.
+
 - 274,619 triangles near in 21 meshes, 20,646 far; light picture 4096 × 4096, one point of it 2.8 cm in the middle; three panoramas; exposure 0.
 - At the door half of the picture is brighter than 51 of 255, and 15 % is darker than 16.
 - SHA-256: `2afe55bdbfebb55be469f29f74a30172bfb4b7583c81c356ba0d0badcc8a4556` for the room, `15695d284fc41bf68b37e8ee0825c80cd3fe406140e76646fd43ff6ff354933e` for the skins.

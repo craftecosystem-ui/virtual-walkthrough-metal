@@ -23,7 +23,7 @@ One line for each room of the plan. It is brought up to date with every room tha
 | Crown | `crown-460a50e-sewn`, with the skins `crown-460a50e-skins` | 12 | 1 (the bo bell, held back) |
 | Sky | `sky-7b4d315` | 27, two of them on one stand | none |
 | Voice | `voice-8fb80bb` | 42 | 1 (west 8, kept for a clock) |
-| Market | `market-3661932` | 39, on 21 stands | 7 (east 9 and 12, west 8, 9, 11 and 12, and the south hall) |
+| Market | `market-3661932-round`, with the skins `market-3661932-skins` | 39, on 21 stands | 7 (east 9 and 12, west 8, 9, 11 and 12, and the south hall) |
 | Field | not baked yet | 0 | 48, and one more place reserved |
 | Round | drawn | 0 | 6, and three more places waiting |
 | Lip | drawn | 0 | 8 |
