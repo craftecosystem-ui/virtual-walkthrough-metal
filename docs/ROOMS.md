@@ -24,7 +24,7 @@ One line for each room of the plan. It is brought up to date with every room tha
 | Sky | `sky-7b4d315` | 27, two of them on one stand | none |
 | Voice | `voice-8fb80bb` | 42 | 1 (west 8, kept for a clock) |
 | Market | `market-3661932-round`, with the skins `market-3661932-skins` | 39, on 21 stands | 7 (east 9 and 12, west 8, 9, 11 and 12, and the south hall) |
-| Field | not baked yet | 0 | 48, and one more place reserved |
+| Field | `field-83907fb` | 49 | none |
 | Round | drawn | 0 | 6, and three more places waiting |
 | Lip | drawn | 0 | 8 |
 
@@ -55,7 +55,7 @@ the light that the lamps themselves send to the metal of the room; light thrown 
 | Lamp | 530 | 526 | 0 | 9 % | 0 | use the list `rooms/lamp/beams.json`: three lamps on two works are mended |
 | Voice | 524 | 508 | 0 | about 23 % in the bake, 0 with the list | 0 | the list `rooms/voice/beams.json` lets the 16 hall lamps gleam as well |
 | Crown | 52 | 52 | 0 | 0 | 0 | |
-| Field, on trial | 242 | 18 | 0 | almost all | 0 | |
+| Field | 329 | 105 | 0 | 99 % | 0 | a corrected list follows: eight works are too bright, three too dark |
 
 A lost lamp needs no new bake: the light stored on the walls already holds it, and only the list of lamps is written anew.
 Every new run reckons these figures itself and writes them at the end of `check.txt`.

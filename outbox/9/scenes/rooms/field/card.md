@@ -1,57 +1,31 @@
 # Card, Field
 
-- **Metal:** tin over iron, black waxed iron. **Ground:** red ochre in oil, black honed stone.
-- **Shape:** eight folds a side, like a blade bent to and fro. A line of light stands in each hollow and one runs along the crest of the roof. The two middle folds are plain tin.
-- **The maker's trace:** upright rows of the hammer under the red, the drag of the cloth in the tin.
-- **No glory:** no weapon crossed or raised, no trophy. Works lie on felt, low, before the visitor.
-- **Seen from:** the two halls and the shaft's gates; along the ring two or three ridges at a time, never the end.
-- **Works:** every stand has a work: 49 works on 48 stands proposed in `scenes/rings/proposals.md`, each read at its source; where a source gives no size, the label says so. Plain stand-ins of true size, none hung yet.
-- **Mirrors:** none; polished metal reads three stored views.
-- **Joints:** the walls lap the stairs' door lining by 6 cm above and on both sides.
+Baked: `field-83907fb.zip` (109.6 MB) and `field-83907fb-skins.zip` (44.4 MB) in the release `metal-baked`. It replaces `field-ba0a117`.
 
-## Counted by the machines
+- The room check holds, with one allowance made for this room only: on the grain one point of the light picture is 9.4 cm wide, where 9 is the limit elsewhere.
+- 299,367 triangles near, 25,060 far; the near shape comes in 20 parts by distance (`steps.json`); light picture 4096 × 4096, one point of it 3.1 cm in the middle; four panoramas; exposure 0.
+- At the door half of the picture is brighter than 54 of 255, and 3 % is darker than 16.
+- SHA-256: `d7d303c3eb97504432ed0309e913ec7ed9499ff8a4e410558264e8243ee69786` for the room, `0f3ed9cfc74b895c7ae2985541914357c42dd0e495d1b2273ba9325b017bb6e9` for the skins.
 
-- Triangles: 62,276 in the whole ring and both halls; 23,506 in the copy for far away.
-- View door: 15,462 triangles, 10 draws, 22% of them smaller than 4 points at 1080 lines
-- View fold: 2,117 triangles, 10 draws, 5% of them smaller than 4 points at 1080 lines
-- View middle: 2,634 triangles, 7 draws, 8% of them smaller than 4 points at 1080 lines
-- View hall: 41,897 triangles, 11 draws, 34% of them smaller than 4 points at 1080 lines
-- View panel: 26,741 triangles, 11 draws, 31% of them smaller than 4 points at 1080 lines
-- View landing: 2,704 triangles, 10 draws, 9% of them smaller than 4 points at 1080 lines
-- Materials: 11, one picture set each. Shape: 2.94 MB before packing.
-- T-joints: 16 (field-worn 8, field-edge 4, field-floor 4) near -1, 21, -26 (2); -1, 21, 26 (2); 1, 21, -26 (2); 1, 21, 26 (2)
-- Needles: 0 of 62276
-- Faces in one plane: 0 pairs
-- `room-check.mjs`:
+- **Idea:** a hall of arms without the glory of war. Iron grain stands on both sides of the path, and the tools of the field lie among the arms.
+- **The walls:** plates of iron in the colours that heated steel takes, straw at the foot, then brown and purple, dark blue above, like an evening sky.
+- **The stands:** sheaves of iron grain, bound, each with a small round table. No weapon is crossed or raised, there is no trophy.
+- **The horseman:** the armour for man and horse stands on a low round plinth in a clearing, where the walk turns (`field-east-24`).
+- **Works:** 49 on 49 stands, by name in `design/works.json`. Tools of the field, arms and armour.
+- **Light:** a low band behind the grain, a line along the crest of the roof, small lamps over the stands. 329 lamps in all.
 
-```
-field: holds
+## For the engine, in `room.json`
 
-triangles: 62,276 in 11 meshes
-far.glb: 23,506 triangles
-light: 2048 × 2048
-surface: 6,689 m², 0 triangles without a surface
-light picture used: 42.3 %
-looked from 94 places in 420 directions; 0.7 % go out into the open: 0, 0 (24); 180, 0 (16); 0, -15 (13); -180, -15 (13) (direction°, height°)
-light seen: mean 0.600
-one point of the light picture near by: 5.9 cm in the middle, 6.6 cm for the coarsest tenth
-```
+- `stands`: `top` and `turn` of every stand; supports are built at that `turn`.
+- `planted`: 614 outlines of the grain.
+- `beams.json` beside this card: the lamps the page lights the works by, for now as in the bake.
 
-## Pictures looked at
+## Pictures
 
-| Picture | Darkest tenth, up to (0 to 255) | Middle value | Burnt out, % |
-| --- | --- | --- | --- |
-| door | 23 | 65 | 0.1 |
-| middle | 25 | 120 | 0.5 |
-| panel | 31 | 47 | 0.0 |
-| fold | 20 | 69 | 0.3 |
-| hall | 22 | 60 | 0.0 |
-| landing | 9 | 43 | 0.0 |
-
-Time on the Radeon: not timed yet.
+Drawn by the path tracer from the bake 83907fbf, with the lamps as baked: `door`, `west` and `south` (the walk), `middle`, `arrive` and `flank` (the horseman), `fold` (a fold of the walls), `sword`, `sabre`, `dagger`, `bit`, `stick`, `herald` and `beak` (single works).
 
 ## The three weakest things left
 
-1. In the gate halls the lamp mirrors in the black ceiling as one bright patch, and the ceiling round it stays nearly black.
-2. Which works stand here is not settled for the arms; 19 stands hold tools and do not depend on it.
-3. Two swords of 118 and 119 cm do not fit the largest stands; the narrow tin edges look speckled from near by.
+1. The lamps on some works are wrong: eight are more than 1.8 times as bright as their files, three less than 0.6 times. A new list of lamps follows.
+2. Right under some of the small tables a few ears of grain are too bright, almost white.
+3. The grain near the path is made of flat pieces, which one sees from close by.
