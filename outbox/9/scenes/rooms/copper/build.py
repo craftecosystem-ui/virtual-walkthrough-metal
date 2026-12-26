@@ -139,11 +139,11 @@ def steps():
 
 
 def bands():
-    """Large, dim and as cool as the evening sky: soft light for the light picture only. Neither the panoramas nor a mirror may show them: the dome mirrored them as a bright patch with straight sides."""
+    """Large, dim and as cool as the evening sky: soft light, and the sheen on the round vessels. Dome, wall and floor get panoramas without them: they would show them as flat sheets with straight sides."""
     for n, r, y, w, h, power, way in ((12, 9.9, 3.10, 4.2, 1.3, 2.9, -1), (6, 1.9, 8.30, 1.6, 3.8, 3.8, 1)):
         for i in range(n):
             a = TAU * (i + .5) / n
-            H.light("band", "AREA", H.at(a, r, y), power, (.72, .92, 1.0), size=(w, h), to=H.at(a, r + way, y), spread=180, dark=True)
+            H.light("band", "AREA", H.at(a, r, y), power, (.72, .92, 1.0), size=(w, h), to=H.at(a, r + way, y), spread=180, seen=True)
 
 
 VESSEL_AT = .42
@@ -219,14 +219,15 @@ if __name__ == "__main__":
     r4 = lambda p: [round(float(v), 4) for v in p]
     walk = lambda world, r, y: H.at(math.radians(world) - H.az, r, y)
     places = (
-        ((C[0], 3.0, C[2]), "the middle, over the water vessel", ("vessel", "ring", "stand", "steel", "low", "floor", "isle")),
-        (frame(POT)[0](0, .3, 1.7), "inside the pot", ("tin",)),
-        (frame(BOWL)[0](0, -.95, 1.7), "before the bowl", ("bowlin",)),
-        (frame(DISH)[0](0, -1.12, 1.7), "before the dish", ("dishin",)),
-        (walk(52, 7.4, 1.7), "at eye height by the door at 66", ("dishout", "bowlout")),
-        (walk(225, 7.0, 1.7), "at eye height between bowl and pot", ("pot", "bowlout")),
-        (walk(22.5, 4.5, 9.0), "up in the dome", ("wall", "cap", "standb", "standc")),
+        ((C[0], 3.0, C[2]), "the middle, over the water vessel", ("vessel", "ring", "stand", "steel"), True),
+        (frame(POT)[0](0, .3, 1.7), "inside the pot", ("tin",), True),
+        (frame(BOWL)[0](0, -.95, 1.7), "before the bowl", ("bowlin",), True),
+        (frame(DISH)[0](0, -1.12, 1.7), "before the dish", ("dishin",), True),
+        (walk(52, 7.4, 1.7), "at eye height by the door at 66", ("dishout", "bowlout"), True),
+        (walk(225, 7.0, 1.7), "at eye height between bowl and pot", ("pot", "bowlout"), True),
+        (walk(22.5, 4.5, 9.0), "up in the dome", ("wall", "cap", "standb", "standc"), False),
+        ((C[0], 3.0, C[2]), "the middle again, without the sheets", ("low", "floor", "isle"), False),
     )
     p = BELLS / "shapes/copper/info.json"
-    caps = [{"file": f"cap-{k + 1}.npy", "at": r4(a), "what": w, "for": list(f)} for k, (a, w, f) in enumerate(places)]
+    caps = [{"file": f"cap-{k + 1}.npy", "at": r4(a), "what": w, "for": list(f), "strips": b} for k, (a, w, f, b) in enumerate(places)]
     p.write_text(json.dumps({**json.loads(p.read_text(encoding="utf-8")), "captures": caps}), encoding="utf-8")

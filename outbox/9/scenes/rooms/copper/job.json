@@ -46,16 +46,6 @@
    "fov": 64
   },
   {
-   "name": "pot",
-   "from": [
-    275.0,
-    2.25
-   ],
-   "az": 275.0,
-   "pitch": 1.0,
-   "fov": 70
-  },
-  {
    "name": "crown",
    "from": [
     246,
@@ -64,83 +54,17 @@
    "az": 66,
    "pitch": 66,
    "fov": 80
+  },
+  {
+   "name": "near-mirror",
+   "from": [
+    9.15,
+    4.443
+   ],
+   "az": 308.0,
+   "pitch": 8.8,
+   "fov": 50
   }
  ],
- "calm": "h",
- "captures": [
-  {
-   "file": "cap-1.npy",
-   "at": [
-    -14.6185,
-    3.0,
-    35.2922
-   ],
-   "samples": 24,
-   "wide": 2048
-  },
-  {
-   "file": "cap-2.npy",
-   "at": [
-    -20.2968,
-    1.7,
-    34.7954
-   ],
-   "samples": 24,
-   "wide": 2048
-  },
-  {
-   "file": "cap-3.npy",
-   "at": [
-    -10.9053,
-    1.7,
-    38.0291
-   ],
-   "samples": 24,
-   "wide": 2048
-  },
-  {
-   "file": "cap-4.npy",
-   "at": [
-    -13.1315,
-    1.7,
-    30.8761
-   ],
-   "samples": 24,
-   "wide": 2048
-  },
-  {
-   "file": "cap-5.npy",
-   "at": [
-    -8.7872,
-    1.7,
-    30.7363
-   ],
-   "samples": 24,
-   "wide": 2048
-  },
-  {
-   "file": "cap-6.npy",
-   "at": [
-    -19.5682,
-    1.7,
-    40.2419
-   ],
-   "samples": 24,
-   "wide": 2048
-  },
-  {
-   "file": "cap-7.npy",
-   "at": [
-    -12.8964,
-    9.0,
-    31.1347
-   ],
-   "samples": 24,
-   "wide": 2048
-  }
- ],
- "kept": {
-  "file": "copper-a1adaa4.zip",
-  "sha256": "2ff8a156e0d426b28591fc0c55fa46a99e4702f74d0f93efbabbeceb203129ad"
- }
+ "calm": "h"
 }
