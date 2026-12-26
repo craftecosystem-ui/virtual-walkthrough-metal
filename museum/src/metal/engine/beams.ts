@@ -56,6 +56,8 @@ export const DRAWN = 6
 export const NAMED = 24
 /** The numbers of a cell: eight with three names each, then six with the corners of four names each, and two that say nothing. */
 export const WORDS = 16
+/** Texels of the table that make one cell: they lie side by side along x. */
+export const TEXELS = WORDS / 4
 const BITS = 8
 export interface Apart { who: THREE.Data3DTexture; list: THREE.DataTexture; seen: number[][] | null }
 export const cellsIn = (box: THREE.Box3, cell = 0.5) => { const low = box.min.clone().subScalar(0.25), size = box.max.clone().addScalar(0.25).sub(low), [X, Y, Z] = [size.x, size.y, size.z].map((s) => Math.min(56, Math.max(4, Math.ceil(s / cell)))); return { low, size, cells: [X, Y, Z] as V3 } }
@@ -113,7 +115,7 @@ export function apartOf(beams: readonly Beam[], box: THREE.Box3, given?: Named |
   const list = listOf(lampsWhole(beams)), n = beams.length, fits = !!given && given.of === sumOf(list) && given.cells.join() === cellsIn(box).cells.join() && given.who.length === given.cells[0] * given.cells[1] * given.cells[2] * WORDS
   if (given && !fits) console.warn('[metal] the names of the lamps belong to another list; they are reckoned here')
   const got = fits ? given! : namesOf(beams, box), { who, cells: [X, Y, Z] } = got
-  const w = block(who, X * (WORDS / 4), Y, Z, THREE.UnsignedIntType), t = new THREE.DataTexture(list, n, 4, THREE.RGBAFormat, THREE.FloatType); w.format = THREE.RGBAIntegerFormat; w.internalFormat = 'RGBA32UI'; w.minFilter = w.magFilter = THREE.NearestFilter; t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return { who: w, list: t, seen: seenIn(got) }
+  const w = block(who, X * TEXELS, Y, Z, THREE.UnsignedIntType), t = new THREE.DataTexture(list, n, 4, THREE.RGBAFormat, THREE.FloatType); w.format = THREE.RGBAIntegerFormat; w.internalFormat = 'RGBA32UI'; w.minFilter = w.magFilter = THREE.NearestFilter; t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return { who: w, list: t, seen: seenIn(got) }
 }
 const FLAME: V3 = [1, 0.6, 0.25], FLAME_POWER = 12.3
 export function nearOf(list: Float32Array, reach = 1.6, cell = 0.25): Grid & { tone: THREE.Vector3 } {
