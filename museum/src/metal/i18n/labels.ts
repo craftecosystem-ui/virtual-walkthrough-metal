@@ -4,9 +4,9 @@ export type Field = 'title' | 'making' | 'text' | 'found' | 'unknown' | 'maker' 
 export type Written = Partial<Record<Field, string>>
 export interface Labels { words: Record<string, string>; works: Record<string, Written> }
 export type Measure = 'height' | 'width' | 'depth' | 'length' | 'diameter' | 'thickness' | 'grams' | 'kilograms'
-export interface Facts { size: [Measure, number][]; holder: string | null; number: string | null; author: string; changes: string[]; /** Whether it may appear in a game is told by mayPlay in world/play.ts, and only there. */ sacred?: boolean; weapon?: boolean; grave?: boolean; game?: false; sources: [name: string, link: string][]; /** The whole line owed to the makers and the museum, shown word for word. */ credit: string; licence: string; licenceLink: string; link: string }
+export interface Facts { size: [Measure, number][]; holder: string | null; number: string | null; author: string; changes: string[]; /** Whether it may appear in a game is told by mayPlay in world/play.ts, and only there. */ sacred?: boolean; weapon?: boolean; grave?: boolean; game?: false; sources: [name: string, link: string][]; /** The whole line owed to the makers and the museum, shown word for word. */ credit: string; licence: string; licenceLink: string; link: string; /** The stand whose case this work shares with others: they have one label together, with a line for each. */ case?: string }
 export interface Said { s: string; lang: Lang }
-export interface Book { word: (k: string) => Said; work: (id: string) => Partial<Record<Field, Said>> | null; facts: (id: string) => Facts | null; body: (id: string) => string | null }
+export interface Book { word: (k: string) => Said; work: (id: string) => Partial<Record<Field, Said>> | null; facts: (id: string) => Facts | null; body: (id: string) => string | null; /** The works that share this case, in the order of their label. */ inCase: (stand: string) => string[] }
 
 const EN = () => import('./labels/en.json').then((m) => m.default as Labels)
 const ALT: Record<AltLang, () => Promise<Labels>> = { hi: () => import('./labels/hi.json').then((m) => m.default as Labels), bn: () => import('./labels/bn.json').then((m) => m.default as Labels) }
@@ -22,6 +22,7 @@ export async function stringsOf(l: AltLang): Promise<Record<string, string>> {
 export async function bookIn(l: Lang): Promise<Book> {
   const [en, own, facts] = await Promise.all([EN(), l === 'en' ? null : ALT[l](), FACTS()]), say = (e: string, s?: string): Said => (s ? { s, lang: l } : { s: e, lang: 'en' })
   return {
+    inCase: (stand) => Object.keys(facts).filter((id) => facts[id].case === stand && en.works[id]),
     word: (k) => say(en.words[k] ?? k, own?.words[k]), facts: (id) => facts[id] ?? null, body: (id) => (en.works[id] ? bodyOf(en.works[id]) : null),
     work: (id) => { const e = en.works[id]; return e ? (Object.fromEntries(Object.entries(e).map(([k, s]) => [k, say(s, own?.works[id]?.[k as Field])])) as Partial<Record<Field, Said>>) : null },
   }

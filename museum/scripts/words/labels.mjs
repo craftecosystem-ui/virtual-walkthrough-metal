@@ -6,10 +6,12 @@ const FIELDS = ['title', 'making', 'text', 'found', 'unknown', 'maker', 'date', 
 const save = (f, v) => fs.writeFileSync(at(f), JSON.stringify(v, null, 0).replace(/("[^"]+":\{"(?:title|size)")/g, '\n$1') + '\n')
 const only = (o, keys) => Object.fromEntries(keys.filter((k) => o[k]).map((k) => [k, o[k]]))
 if (lang === 'en') {
-  for (const [id, w] of Object.entries(given.works)) { for (const k of Object.keys(w)) if (k !== 'note' && !FIELDS.includes(k)) wrong.push(`${id}: “${k}” is not a field the page knows`); const f = given.facts[id]; if (!f) wrong.push(`${id}: no facts`); else for (const k of OWED) if (!f[k]) wrong.push(`${id}: no ${k}`); for (const c of f?.changes ?? []) if (!given.words[`change.${c}`]) wrong.push(`${id}: no word for the change “${c}”`) }
+  const cases = new Set(Object.values(given.facts).map((f) => f.case).filter(Boolean)) // a case that several works share has a label of its own, and no facts
+  for (const c of cases) if (!given.works[c]?.title) wrong.push(`${c}: a case without a label`)
+  for (const [id, w] of Object.entries(given.works)) { for (const k of Object.keys(w)) if (k !== 'note' && !FIELDS.includes(k)) wrong.push(`${id}: “${k}” is not a field the page knows`); const f = given.facts[id]; if (!f) { if (!cases.has(id)) wrong.push(`${id}: no facts`) } else for (const k of OWED) if (!f[k]) wrong.push(`${id}: no ${k}`); for (const c of f?.changes ?? []) if (!given.words[`change.${c}`]) wrong.push(`${id}: no word for the change “${c}”`) }
   if (wrong.length) { console.log(wrong.join('\n')); process.exit(1) }
   save('en.json', { words: Object.fromEntries(Object.entries(given.words).map(([k, v]) => [k, v.en])), works: Object.fromEntries(Object.entries(given.works).map(([id, w]) => [id, only(w, FIELDS)])) })
-  save('facts.json', Object.fromEntries(Object.entries(given.facts).map(([id, f]) => [id, { size: f.size, holder: f.holder, number: f.number, author: f.author, changes: f.changes, sources: f.sources, ...Object.fromEntries(['sacred', 'weapon', 'grave'].filter((k) => typeof f[k] === 'boolean').map((k) => [k, f[k]])), ...(f.game === false && { game: false }), ...Object.fromEntries(OWED.map((k) => [k, f[k]])) }])))
+  save('facts.json', Object.fromEntries(Object.entries(given.facts).map(([id, f]) => [id, { size: f.size, holder: f.holder, number: f.number, author: f.author, changes: f.changes, sources: f.sources, ...Object.fromEntries(['sacred', 'weapon', 'grave'].filter((k) => typeof f[k] === 'boolean').map((k) => [k, f[k]])), ...(f.game === false && { game: false }), ...(f.case && { case: f.case }), ...Object.fromEntries(OWED.map((k) => [k, f[k]])) }])))
   console.log(`en: ${Object.keys(given.works).length} labels, ${Object.keys(given.words).length} words`)
 } else {
   const EN = JSON.parse(fs.readFileSync(at('en.json'), 'utf8')), braces = (s) => (s.match(/\{\w+\}/g) ?? []).sort().join(' '), out = { words: {}, works: {} }
