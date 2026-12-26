@@ -384,9 +384,8 @@ def works(R, side):
             lit(R, q, w[1], w[2], n, 1 if k % 2 else -1, .9, w[0])
         if k:  # a little light runs down each pier from under the vault
             light(R, pt(14.4, a - 6.96, Y + 5.6), pt(12.5, a - 6.96, Y + 1.6), 44, (1, .74, .46), 100, (.5, .05), True)
-        if w and w[0] in BRIGHT:  # its ground is lit from behind the stand, unseen, so that the dark bell stands before a calm glow
-            light(R, pt(11.80, a, Y + 1.02), pt(11.42, a, Y + 1.50), 9, (1, .74, .44), 140, (.30, .06), True)
-            light(R, pt(12.45, a, Y + 2.9), pt(11.42, a, Y + 1.5), 10, (1, .74, .44), 80, (.10, .10), True)
+        if w and w[0] in BRIGHT:  # its ground is lit from under the arch by a broad lamp, so that the dark bell stands before a calm glow
+            light(R, pt(12.40, a, Y + 2.95), pt(11.42, a, Y + 1.35), 18, (1, .74, .44), 85, (.60, .30), True)
             continue
         light(R, pt(12.45, a + 2.6, Y + 2.9), pt(11.5, a - .8, Y + 1.5), 30, (1, .70, .40), 110, (.10, .10), True)
 

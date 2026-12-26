@@ -37,7 +37,7 @@ def vessel(q):
         up = smooth(-.10, foot, t.y) * smooth(3.8, 3.6, t.y)
         c = mix(np.broadcast_to(HOLLOW, (t.H, t.W, 3)), base, .10 + .90 * up)
         c = mix(c, HOLLOW, .07 * ridge + .20 * smooth(.55, .85, t.noise(.5, 9, 1.6)) * (1 - .5 * up))
-        r = rough + .06 * (1 - up) + .02 * soft + .012 * own + .05 * ridge + shine
+        r = rough + .06 * (1 - up) + .02 * soft + .010 * own + .015 * ridge + shine
         d = t.y - .34 - .010 * (t.noise(.6, 12) - .5)
         c = mix(c, BLACK, .50 * smooth(.010, -.010, d) + .30 * np.exp(-(d / .006) ** 2))
         save("lamp", name, t, c * (1 + .05 * soft + .018 * own)[..., None], np.clip(r, .18, .50), np.ones_like(r), h + fine, q)
@@ -113,7 +113,7 @@ def cloth(t, seed, much=1.0):
     return (.000035 * a - .00005 * b * where) * much, (.018 * a + .05 * b * where) * much
 
 
-def beaten(name, t, colour, size, deep, seed, rough, q, dirt=.24, much=.5, tone=.035):
+def beaten(name, t, colour, size, deep, seed, rough, q, dirt=.16, much=.5, tone=.022):
     """A metal under the hammer: planes, a little dirt where they meet, each plane of its own tone."""
     h, who = blows(t, size, deep, seed)
     rng = np.random.default_rng(seed + 1)
@@ -122,7 +122,7 @@ def beaten(name, t, colour, size, deep, seed, rough, q, dirt=.24, much=.5, tone=
     ridge = smooth(.6, 2.6, ridge / ridge.std())
     fine, shine = cloth(t, 3, much)
     c = colour * (1 + tone * own + .06 * (t.noise(1.1, 2, 1, 1) - .5))[..., None]
-    save("lamp", name, t, mix(c, HOLLOW * .7, dirt * ridge), np.clip(rough + .014 * own + .12 * ridge + shine, .2, .6), np.ones_like(h), h + fine, q)
+    save("lamp", name, t, mix(c, HOLLOW * .7, dirt * ridge), np.clip(rough + .010 * own + .025 * ridge + shine, .2, .6), np.ones_like(h), h + fine, q)
 
 
 def vault(q):
