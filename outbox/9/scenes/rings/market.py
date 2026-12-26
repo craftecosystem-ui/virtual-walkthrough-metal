@@ -476,7 +476,9 @@ class Market(Ring):
                 self.add("brass", v, "scale chains", .5)
             dish = [(0, 0), (R * .52, .002), (R * .74, .012), (R * .92, .045), (R * .985, .078), (R * 1.012, .080), (R * 1.012, .090), (R * .985, .092)]
             for v in turned(dish, 56, tuple(b), size=R * .8):
-                self.add("brass", v, "scale pans", 1.4)
+                self.add("brass", v, "goods, pans", 1.4)
+            for v in turned([(0, 0), (R, .09)], 14, tuple(b), size=R * .8):
+                self.instead("brass", v, "pans from afar")
             for v in turned([(R * .985, .092), (R * .965, .082), (R * .90, .052), (R * .72, .020), (R * .50, .010)], 56, tuple(b), size=R * .8):
                 self.add("brass", v, "goods, pan insides", 1.4)
             self.add("felt", top(R * .505, .011, tuple(b), 40), "goods, pan insides", 1.4)
