@@ -529,6 +529,28 @@ def world():
     n.link(b.outputs[0], out.inputs[0])
 
 
+def narrow(P, L, I, n, most=64):
+    """Which faces lie on pieces of the light picture that are at most so many points wide: there one noisy point shows as a cloud."""
+    _, v = np.unique(np.concatenate([np.round(P, 4), np.round(L, 6)], 1), axis=0, return_inverse=True)
+    v = v.reshape(-1)[I]
+    root = np.arange(v.max() + 1)
+    while True:
+        low, new = root[v].min(1), root.copy()
+        for k in range(3):
+            np.minimum.at(new, v[:, k], low)
+            np.minimum.at(new, root[v[:, k]], low)
+        new = new[new]
+        if (new == root).all():
+            break
+        root = new
+    w = root[v[:, 0]]
+    lo, hi = np.full((len(root), 2), 9.0), np.full((len(root), 2), -9.0)
+    for k in range(3):
+        np.minimum.at(lo, w, L[I[:, k]])
+        np.maximum.at(hi, w, L[I[:, k]])
+    return ((hi - lo).min(1) * n)[w] <= most
+
+
 for k, v in dict(horizonNear=(1.0, .50, .17), horizonFar=(.92, .46, .27), middleNear=(.86, .44, .25), middleFar=(.60, .34, .33), violet=(.22, .17, .27), blue=(.030, .055, .135), below=(.40, .25, .22), streakNear=(1.0, .60, .30), streakFar=(.95, .55, .42), cloudHaze=(.20, .13, .20), cloud=(.80, .78, .80)).items():
     ARG.setdefault(k, v)
 t0 = time.time()
@@ -537,8 +559,14 @@ if ARG.get("web"):
     z = np.load(SHAPES / "room.web")
     for s in [str(v) for v in z["names"]]:
         P, N, T, L, I = (z[f"{s}/{k}"] for k in "PNTLI")
-        o = mesh("web-" + s, P, N, T, I, mat(s), L)
-        o.visible_shadow = s not in INFO.get("ghosts", [])
+        shares = [("web-" + s, I)]
+        if "bake" in DO and ARG.get("bake"):              # narrow pieces of metal get a pass with more samples: scene and light stay the same
+            k = TABLE.get(s, {}).get("metal", 0)
+            few = narrow(P, L, I, ARG["bake"].get("size", 2048)) if isinstance(k, str) or k >= .5 else np.zeros(len(I), bool)
+            shares = [(name, I[m]) for name, m in (("web-" + s, ~few), (f"web-{s}~fine", few)) if m.any()]
+        for name, some in shares:
+            o = mesh(name, P, N, T, some, mat(s), L)
+            o.visible_shadow = s not in INFO.get("ghosts", [])
 for f in sorted(SHAPES.glob("*.npz")):
     name = f.stem.split("--")[0]
     if ARG.get("web") and not name.startswith("only") or any(name.startswith(q) for q in ARG.get("hide", [])):
@@ -671,6 +699,23 @@ def capture(q):
     print("CAP", q["file"], a.shape, round(time.time() - t, 1), "s", "mean", a.mean((0, 1)).round(3), "max", round(float(a.max()), 1), "lights seen", len(seen), flush=True)
 
 
+def rims(a, have, wide=3):
+    """The points round each piece take the light of their neighbours, as Blender's own margin does."""
+    a, have = a.copy(), have.copy()
+    h, w = have.shape
+    for _ in range(wide):
+        s, k = np.zeros_like(a), np.zeros((h, w), np.float32)
+        for i, j in ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+            to = np.s_[max(0, i):h + min(0, i), max(0, j):w + min(0, j)]
+            of = np.s_[max(0, -i):h + min(0, -i), max(0, -j):w + min(0, -j)]
+            s[to] += a[of] * have[of][..., None]
+            k[to] += have[of]
+        new = ~have & (k > 0)
+        a[new] = s[new] / k[new][:, None]
+        have |= new
+    return a
+
+
 def bake(q):
     n = q.get("size", 2048)
     im = bpy.data.images.new("light", n, n, alpha=False, float_buffer=True)
@@ -691,17 +736,29 @@ def bake(q):
         tr.nodes.active = k
         undo.append((tr, old, a))
         o.data.uv_layers.active = o.data.uv_layers["light"]
-    c.samples, c.use_adaptive_sampling = q.get("samples", 256), False
-    c.use_denoising = False
-    t = time.time()
-    bpy.ops.object.select_all(action="DESELECT")
-    for o in objs:
-        o.select_set(True)
-    bpy.context.view_layer.objects.active = objs[0]
-    bpy.ops.object.bake(type="DIFFUSE", pass_filter={"DIRECT", "INDIRECT"}, margin=3, margin_type="EXTEND", use_clear=True)
+    c.use_adaptive_sampling, c.use_denoising = False, False
+    im.pixels.foreach_set(np.full(n * n * 4, -1, np.float32))          # what keeps -1 belongs to no piece
+    im.update()
+    t, much = time.time(), max(q.get("samples", 256), q.get("fine", 256))
+    for fine in (False, True):
+        some = [o for o in objs if o.name.endswith("~fine") == fine]
+        if not some:
+            continue
+        t1 = time.time()
+        c.samples = much if fine else q.get("samples", 256)
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in some:
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = some[0]
+        bpy.ops.object.bake(type="DIFFUSE", pass_filter={"DIRECT", "INDIRECT"}, margin=0, use_clear=False)
+        print("light of the", "narrow metal pieces" if fine else "other pieces", c.samples, "samples", round(time.time() - t1, 1), "s", flush=True)
     a = np.empty(len(im.pixels), np.float32)
     im.pixels.foreach_get(a)
     a = a.reshape(n, n, -1)[..., :3]
+    have = a[..., 0] >= 0
+    if have.all() or not have.any():
+        raise SystemExit("the light picture does not tell its pieces from the ground")
+    a = rims(np.where(have[..., None], a, 0), have)
     print("BAKE", a.shape, round(time.time() - t, 1), "s", "percentiles", np.percentile(a[a.sum(2) > 0], [5, 50, 95, 99.9]).round(3), flush=True)
     np.save(BELLS / "shapes" / ME / "light-raw.npy", a.astype(np.float16))
     for (tr, old, k), o in zip(undo, objs):
@@ -859,7 +916,7 @@ def masks(o, name, kind):
                     closer = far[a, b] > own
                     ids[a, b][closer], far[a, b][closer] = n, own
         if would:
-            said.append(dict(n=n, id=(f"{ME}-{q['spot']} {q['id']}" if "spot" in q else q["id"]) + (f" x{q['scale']:g}" if q.get("scale", 1) > 1 else ""), stand=q.get("spot", q["id"]), seen=round(seen / would, 3), file=np.mean(own_colour, 0).round(4).tolist() if own_colour else None, front=max(front, key=front.get).removeprefix("web-") if front else None))
+            said.append(dict(n=n, id=(f"{ME}-{q['spot']} {q['id']}" if "spot" in q else q["id"]) + (f" x{q['scale']:g}" if q.get("scale", 1) > 1 else ""), stand=q.get("spot", q["id"]), seen=round(seen / would, 3), file=np.mean(own_colour, 0).round(4).tolist() if own_colour else None, front=max(front, key=front.get).removeprefix("web-").removesuffix("~fine") if front else None))
     png(OUT / f"{name}.works.png", ids)
     (OUT / f"{name}.works.json").write_text(json.dumps(dict(kind=kind, works=said), indent=1), encoding="utf-8")
 
