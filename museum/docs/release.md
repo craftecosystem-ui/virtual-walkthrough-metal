@@ -23,7 +23,7 @@ State of 26 December 2026.
 | Body | bake `df96af4`, 24 works at the places its maker gives | a look: pale patches in the ceiling and strips at the foot of the wall, seen in the drawing |
 | Bronze | bake `001209f`, its ten works | a look: the cloth from far away, the shadow of the dancer |
 | Thread (Dhokra) | bake `eb59a4a`, its check left open with its reasons | a look; the entries and labels of the works at thread-9, -13, -14 and -15 |
-| Lamp | bake `0c6c607`; whole works for lamp-east-6 and lamp-east-17 only | 30 works of the list; its columns without a work must not be shown, they are part of one mesh; lamps for later works lie in `beams-later.json` on `rooms/9-lamp-anew` |
+| Lamp | bake `a85d468`; it names its 530 lamps itself, a place for each of its 37 stands | the proof of `9f109d60` and `98a093f6` on one column in the south hall, which is taken out until then (`without` in `scripts/rooms/added.json`); both halls look dark while the shaft behind their doors is not built |
 | Crown | bake `460a50e`, accepted; twelve works on twelve places, each turned to the walk | packed, a look; the proof of its twelve files; `fc83df98` (place 3) is out until its museum has answered |
 | The Fire, if it opens too | bake `974944d`; an earlier one was seen in a browser | a look with the gong's shaft hidden (patch 0022); one more bake with small mends at the tapping hole and the stream; its works in `collection.json` |
 | Closed doors | a shut door in the metal of the room one stands in, which tells its name; no door in the open air before a bell without a bake | a look |
