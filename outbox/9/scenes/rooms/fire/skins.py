@@ -564,7 +564,7 @@ def hotbell(t):
     from tree import bell_line, hot_bands
     parts = hot_bands(bell_line()[0])
     whole, below = sum(p[3] for p in parts), 0.0
-    heat = lambda v: np.interp(v, [0, .015, .05, .16, .45, .66, .80, .92, 1], [.45, .80, 1, .92, .50, .52, .66, .26, .05])
+    heat = lambda v: np.interp(v, [0, .015, .05, .16, .32, .50, .62, .72, .79, .86, .91, 1], [.40, .75, 1, .85, .50, .34, .40, .62, .52, .20, .07, .03])
     for k, (_, _, mid, high) in enumerate(parts):
         times = max(1, round(2 * math.pi * mid / 1.9))
         wide = 2 * math.pi * mid / times
@@ -580,16 +580,16 @@ def hotbell(t):
             a = zoom(a, (hh / a.shape[0], w / a.shape[1]), order=1, mode="grid-wrap", grid_mode=True)
             return a / a.std()
         big, mids, small, fine = field(.16, 470 + k), field(.045, 480 + k), field(.011, 490 + k), field(.0016, 500 + k)
-        h = .0011 * mids + .00022 * small + .00006 * fine
+        h = .0011 * mids + .00034 * small + .00009 * fine
         # flakes that fell off, each with a sharp rim, in groups where the skin was loose
-        many = int(260 * wide * high)
+        many = int(330 * wide * high)
         c = rng.random((many, 2)) * [wide, high]
         loose = smooth(.5, 1.7, field(.10, 510 + k))
         c = np.concatenate([c - [wide, 0], c, c + [wide, 0]])
         tag = np.tile(rng.random((many, 2)), (3, 1))
-        d, i = cKDTree(c).query(np.stack([(X + .004 * small + .0012 * fine).ravel(), (Y * 1.25 + .004 * field(.011, 520 + k)).ravel()], 1))
+        d, i = cKDTree(c).query(np.stack([(X + .0050 * field(.007, 530 + k) + .0011 * fine).ravel(), (Y * 1.25 + .0050 * field(.007, 520 + k) + .0011 * field(.0016, 540 + k)).ravel()], 1))
         d, i = d.reshape(hh, w), i.reshape(hh, w)
-        size = (.003 + .017 * tag[i, 0] ** 3) * (tag[i, 1] < .10 + .75 * loose)
+        size = (.002 + .015 * tag[i, 0] ** 3) * (tag[i, 1] < .05 + .60 * loose)
         gone = smooth(0, .0011, size - d)
         # loam that burnt on
         clay = smooth(.0, .22, .55 * big + .45 * mids + .16 * small - 1.02 - (.25 if k == 0 else 0))
@@ -606,16 +606,16 @@ def hotbell(t):
             rel = rel * ((v > 0) & (v < 1))
             rel = gaussian_filter(rel, 1.6, mode=("nearest", "wrap"))
         h = h + .0032 * rel - .0007 * gone + clay * (.0030 + .0012 * small + .0005 * fine)
-        g = heat((below + Y) / whole) * np.clip(1 + .16 * big + .10 * mids + .05 * small, .3, 1.6)
-        g = g * (.40 - .10 * rel) * (1 + 1.15 * gone) * (1 - .94 * clay)
-        col = V(.074, .058, .048) * np.clip(1 + .16 * mids + .13 * small + .06 * fine, .4, 1.8)[..., None]
+        g = heat((below + Y) / whole) * np.clip(np.exp(.22 * big + .24 * mids + .20 * small + .10 * fine), .25, 2.2)  # where the scale is thick less comes through
+        g = g * (.36 - .16 * np.clip(rel, -.5, 1)) * (1 + .9 * gone) * (1 - .94 * clay)
+        col = V(.092, .070, .056) * np.clip(1 + .20 * mids + .22 * small + .10 * fine, .35, 2.0)[..., None]
         col = mix(col, V(.040, .027, .022), .8 * gone)
         col = mix(col, V(.150, .118, .092) * np.clip(1 + .22 * small + .14 * fine, .4, 1.7)[..., None], clay)
-        save(ME, f"hotbell{k}", col, np.clip(.74 - .16 * gone + .16 * clay + .02 * fine, .4, .97), 0, slope(h, wide / w, high / hh), (wide, high), t, glow=(np.clip(g, 0, 1), V(.95, .066, .0055)))
+        save(ME, f"hotbell{k}", col, np.clip(.74 - .16 * gone + .16 * clay + .02 * fine, .4, .97), 0, slope(h, wide / w, high / hh), (wide, high), t, glow=(np.clip(g, 0, 1), V(.27, .0125, .0008)))
         below += high
     n, tile = 512, .4
     fine, mids = cloud(n, .5, 521, 40), cloud(n, 1.3, 522, 3)
-    save(ME, "bellring", V(.074, .058, .048) * (.6 + .8 * mids)[..., None], .72, 0, slope(wrap(.0010 * mids + .00012 * fine, .5), tile / n), tile, t, glow=(np.clip(.13 + .16 * mids, 0, 1), V(.95, .066, .0055)))
+    save(ME, "bellring", V(.074, .058, .048) * (.6 + .8 * mids)[..., None], .72, 0, slope(wrap(.0010 * mids + .00012 * fine, .5), tile / n), tile, t, glow=(np.clip(.13 + .16 * mids, 0, 1), V(.27, .0125, .0008)))
 
 
 def claywarm(t, n=512):
@@ -625,7 +625,7 @@ def claywarm(t, n=512):
     u, v = np.meshgrid((np.arange(n) + .5) / n * 2 - 1, (np.arange(n) + .5) / n * 2 - 1)
     mid, fine = cloud(n, 1.2, 501, 3), cloud(n, .7, 502, 24)
     g = np.clip(1 - np.sqrt((u / .72) ** 2 + ((v + .16) / .75) ** 2), 0, 1) ** 1.3 * (.75 + .5 * mid)
-    save(ME, "claywarm", lin(13, 11, 11) * (.8 + .7 * mid)[..., None], .46 + .16 * (mid - .5), 0, slope(wrap(.0004 * (.7 * mid + .3 * fine), .8), w / n, h / n), (w, h), t, glow=(np.clip(g, 0, 1), V(1.0, .36, .10) * .14))
+    save(ME, "claywarm", lin(13, 11, 11) * (.8 + .7 * mid)[..., None], .86 + .10 * (mid - .5), 0, slope(wrap(.0004 * (.7 * mid + .3 * fine), .8), w / n, h / n), (w, h), t, glow=(np.clip(g, 0, 1), V(1.0, .36, .10) * .14))
 
 
 def leather(t, n=1024, tile=.6):
@@ -674,7 +674,7 @@ def all_skins():
     sawncut(t)
     clayrim(t)
     loam(t, "clayfired", a=(92, 40, 25), b=(122, 58, 36), seed=425, f=.2)
-    plain(t, "claydark", (13, 11, 11), .46, tile=.8, seed=431, deep=.0004, dark=.8)
+    plain(t, "claydark", (13, 11, 11), .88, tile=.8, seed=431, deep=.0004, dark=.8)
     flat(ME, "seam", (.05, .02, .01), t, glow=(2.2, .95, .30), rough=.8)
     iron(t, "ironweb", tile=1.2, rust=.30, rivets=(.12, (.06, 1.14), .013), seed=56, dent=.12)
     iron(t, "flange", tile=.34, n=512, rust=.25, rivets=(.34 / 3, (.05, .29), .014), seed=60, dent=.10)

@@ -404,14 +404,42 @@ def lean(deg):
     return np.array([[1, 0, 0], [0, math.cos(a), -math.sin(a)], [0, math.sin(a), math.cos(a)]])
 
 
+def plug(s, a, b, n, r, seed=0):
+    """A rough stub of cast bronze from the foot of the mould up to a work, in one piece: it ends flat under the work, with a worn round edge."""
+    a, b, n = (np.asarray(v, float) for v in (a, b, n))
+    k, high = 48, float(np.linalg.norm(b - a))
+    g = np.linspace(0, 2 * np.pi, k + 1)
+    bow = min(.007, .2 * high)
+    t = np.r_[np.linspace(0, 1, max(4, int(round(high / .040)) + 1))]
+    ring, H, U = [], [], [0.0]
+    for q in t:
+        d = unit(np.array([0, 1.0, 0]) * (1 - q) + n * q)
+        ring.append((a + (b - n * bow - a) * q, d, r * (1 + .10 * (1 - q) ** 3)))
+    for q in (35, 65, 90):  # the edge
+        ring.append((b - n * bow * (1 - math.sin(math.radians(q))), n, r - bow * (1 - math.cos(math.radians(q)))))
+    ring += [(b, n, (r - bow) * q) for q in (.66, .33, 0)]
+    side = lambda d: unit(np.cross(d, [0, 0, 1.0]))
+    P = np.stack([c + R * (np.cos(g)[:, None] * side(d) + np.sin(g)[:, None] * np.cross(side(d), d)) for c, d, R in ring])
+    m, f = len(t), lumps(P, seed + 60, ((.13, 1.0), (.055, .7), (.024, .35)))
+    f[:, -1] = f[:, 0]
+    e = np.stack([unit(P[i] - ring[i][0]) if i < len(ring) - 1 else 0 * P[i] for i in range(len(ring))])
+    P = P + e * (min(.0055, .07 * r) * f * np.r_[np.ones(m + 1), .8, .5, 0, 0, 0][:, None])[..., None]
+    P[m + 2:] -= n * .0009 * np.clip(f[m + 2:], 0, 1)[..., None]  # never above the plane on which the work stands
+    N = unit(np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0)))
+    N = N * (1 if (N[1] * e[1]).sum(-1).mean() > 0 else -1)
+    N[:, 0] = N[:, -1] = unit(N[:, 0] + N[:, -1])
+    N[-1] = n
+    up = np.concatenate([np.zeros((1, k + 1)), np.cumsum(np.linalg.norm(np.diff(P[:m + 2], axis=0), axis=2), axis=0)])
+    grid(s, "tree", "seatcut", P[:m + 2], N[:m + 2], np.stack([np.repeat((g * r)[None], m + 2, 0), up], -1))
+    flat_ = np.stack([np.stack([np.cos(g), np.sin(g)], -1) * ring[i][2] for i in range(m + 1, len(ring))])
+    grid(s, "tree", "seatcut", P[m + 1:], N[m + 1:], flat_)
+
+
 def gate(s, a, b, tilt, head, r=.050, size=None, claws=False, ring=None, seed=0):
-    """The gate a work stands on: a stub of metal from the foot of the mould, spread at the top and sawn off flat; for a leaning work the cut leans too, and claws or a ring hold it."""
+    """The gate a work stands on: a plain stub of metal from the foot of the mould; for a leaning work its end leans too, and claws or a ring hold it."""
     M = lean(tilt)
-    r = min(r, head * 1.25)
     n = M @ [0, 1, 0]
-    top = b - n * .006
-    flow(s, [a, a * .5 + top * .5 + [0, 0, -.02], top], min(r * 1.1, head * .95), head * .97, 11, .04, root=.5 * min(r, head), seed=seed, seam=False, close=9)
-    sawn(s, b - n * .0005, n, head * .985, seed, skin="seatcut")
+    plug(s, a, b - n * .0004, n, head, seed)
     if ring:
         hoop(s, "tree", GOLD_, b + n * .004, ring, .0035, 48, 6, axis=n)
     if claws:
@@ -564,7 +592,7 @@ def bell(s, lights, R=1.40, base=1.05):
         d = np.array([math.sin(g), 0, -math.cos(g)])
         rod(s, "bellmould", "castgold", d * .40 + [0, y - .10, 0], d * .40 + [0, y + .42 + .06 * math.sin(3 * g), 0], .013, 6)
     g = math.radians(240)  # its light falls out of the open side on the brick, the cope and the ladle above
-    lights.append(dict(name="bellglow", kind="AREA", at=(1.75 * math.sin(g), base + .55, -1.75 * math.cos(g)), to=(3.2 * math.sin(g), base + .2, -3.2 * math.cos(g)), power=120, colour=(1, .15, .018), size=(1.3, .5), spread=175))
+    lights.append(dict(name="bellglow", kind="AREA", at=(1.75 * math.sin(g), base + .55, -1.75 * math.cos(g)), to=(3.2 * math.sin(g), base + .2, -3.2 * math.cos(g)), power=85, colour=(1, .12, .012), size=(1.3, .5), spread=175))
     return y + .48
 
 
@@ -687,11 +715,11 @@ def build(q, lights):
     WORKS.append(dict(id="f3d8ee85", spot="field-smithy", x=float(p[0]), y=float(p[1]), z=float(p[2]), turn=-w["az"], size=[.600, 1.000, .560], sacred=False))
     tops["field-smithy"] = 0.0
     from level import under
-    c, up = polar(15.0, 16.95, 0), float(under(OUTER - 16.95))  # its lamp hangs from the girder over the way in, on the visitor's side
-    aim = unit(np.array([p[0], F + .55, p[2]]) - c - [0, 2.95, 0])
-    rod(q, "walllamp", "blackiron", c + [0, 3.02, 0], c + [0, up + .02, 0], .012, 8)
-    spun(q, "walllamp", "blackiron", [(.095, 0), (.088, -.06), (.045, -.13), (.016, -.16), (0, -.16)], c + [0, 2.95, 0] + aim * .10, aim, 24)
-    lights.append(dict(name="work", kind="SPOT", at=c + [0, 2.95, 0] + aim * .05, to=c + [0, 2.95, 0] + aim * 3, power=170, colour=(1, .92, .80), size=.04, wide=34, blend=.7))
+    c, up = polar(5.0, 19.0, 0), float(under(OUTER - 19.0))  # its lamp hangs from the first girder over the way in, on the side of the door, and lights what one sees from there
+    aim = unit(np.array([p[0], F + .55, p[2]]) - c - [0, 3.45, 0])
+    rod(q, "walllamp", "blackiron", c + [0, 3.52, 0], c + [0, up + .02, 0], .012, 8)
+    spun(q, "walllamp", "blackiron", [(.095, 0), (.088, -.06), (.045, -.13), (.016, -.16), (0, -.16)], c + [0, 3.45, 0] + aim * .10, aim, 24)
+    lights.append(dict(name="work", kind="SPOT", at=c + [0, 3.45, 0] + aim * .05, to=c + [0, 3.45, 0] + aim * 3, power=560, colour=(1, .92, .80), size=.04, wide=19, blend=.8))
     s, L = Parts(), []
     lip = bell(s, L)
     ladle(s, L, lip)
