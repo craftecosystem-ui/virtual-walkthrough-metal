@@ -26,6 +26,7 @@ M = 1 / (19.5 * math.radians(1))  # degrees for a metre along the bowl
 SPOUTS = [dict(a=a, w=w, y=y, h=h, tip=t, at=s) for a, w, y, h, t, s in (
     (21.6, .85, 1.08, 1.80, 17.90, 18.40), (37.0, 1.32, 1.55, 2.92, 17.25, 17.90), (68.0, 1.05, 1.12, 2.20, 17.80, 18.32), (93.0, .95, 1.08, 2.40, 17.84, 18.34), (119.0, 1.18, 1.06, 2.60, 17.72, 18.28), (145.5, .98, 1.12, 2.05, 17.82, 18.34))]
 LAMP = {"11c7bd3d": 1.7, "1946d782": .46, "c9244485": 4.2, "fcf2c297": 1.25}  # a work darker than the others has stronger lamps
+READY = {"83f15d05", "de8310ea", "1946d782", "eaf19353", "fcf2c297", "c9244485", "c0308e64", "11c7bd3d"}  # works whose files are here; every other stand stays empty and has no lamp of its own
 BRIGHT = {"11c7bd3d"}  # St Fillan's Bell: a quiet niche of its own, one calm light, a brighter ground
 # stand: work, width, height, depth, sacred
 WORKS = {"east": {12: ("1946d782", .285, .182, .112, 0), 13: ("83f15d05", .270, .499, .183, 1), 14: ("eaf19353", .134, .338, .128, 0), 15: ("fcf2c297", .258, .309, .257, 0), 16: ("c6cbf2bb", .479, .723, .391, 0), 17: ("c0308e64", .181, .298, .181, 0),
@@ -197,12 +198,16 @@ def light(R, at, to, power, colour, spread, size=(.05, .05), baked=False):
     R.lamps.append(dict(at=[float(v) for v in at], to=[float(v) for v in to], power=power, colour=list(colour), size=list(size), spread=spread, kind="wash" if baked else "beam"))
 
 
-def lit(R, p, w, h, n, side, value=1.0, work=None):
-    """Two lamps for each work: one steep from before it, one weaker from its other side, almost white, so that the metal keeps its own colour."""
+def lit(R, p, w, h, n, side, value=1.0, work=None, niche=False):
+    """Two lamps for each work: one steep from before it, one weaker from its other side, almost white, so that the metal keeps its own colour. In a niche one alone, from above, at the same place in all; at the bell it stands on the left, so that one flank is light."""
+    if work not in READY:
+        return
     t = np.cross([0, 1, 0], n)
     c = p + [0, h * .55, 0]
     value = value * LAMP.get(work, 1)
-    for off, power, colour in ((n * 1.15 + t * .55 * side + [0, 1.55, 0], 2.3, (1, .90, .76)), (n * .75 - t * 1.05 * side + [0, .95, 0], .85, (1, .80, .58)))[:1 if work in BRIGHT else 2]:
+    two = ((n * 1.15 + t * .55 * side + [0, 1.55, 0], 2.3, (1, .90, .76)), (n * .75 - t * 1.05 * side + [0, .95, 0], .85, (1, .80, .58)))
+    one = ((n * .45 - t * 1.05 + [0, .95, 0], 2.3, (1, .88, .72)),) if work in BRIGHT else ((n * .95 + [0, 1.50, 0], 2.9, (1, .89, .74)),)
+    for off, power, colour in one if niche else two:
         d = float(np.linalg.norm(off))
         a = float(np.clip(2 * math.degrees(math.atan(max(w, h) * .80 / d)), 8, 40))
         light(R, c + off, c, power * value * (a / 25) ** 2 * d * d / 4, colour, a)
@@ -210,14 +215,14 @@ def lit(R, p, w, h, n, side, value=1.0, work=None):
 
 def guest(R, side, no, p, n):
     w = WORKS[side].get(no)
-    if w:
+    if w and w[0] in READY:
         R.guests.append(dict(stand=f"lamp-{side}-{no}", work=w[0], at=[float(v) for v in p], size=list(w[1:4]), turn=math.degrees(math.atan2(n[0], n[2]))))
     return w
 
 
 PARTS = (("v-fire", (0, .10, .24, .36)), ("v-flame", (.36, .60)), ("v-tip", (.60, .80, 1.0)))
 SMALL = (("v-fire", (0, .13, .36)), ("v-flame", (.36, .60)), ("v-tip", (.60, 1.0)))
-BELLY = lambda v: np.interp(v, [0, .05, .13, .24, .36, .48, .60, .73, .87, 1], [.050, .088, .122, .142, .137, .115, .086, .055, .026, 1e-9])
+BELLY = lambda v: .80 * np.interp(v, [0, .05, .13, .24, .36, .48, .60, .73, .87, 1], [.050, .088, .122, .142, .137, .115, .086, .055, .026, 1e-9])
 TILE = .20  # height of the pictures of the flames
 
 
@@ -227,7 +232,7 @@ def blaze(P, high, lean, bend, n, cuts):
     out = []
     for skin, v in cuts:
         v = np.asarray(v, float)[:, None]
-        r = high * BELLY(v)
+        r = high * BELLY(v ** (1 + 1.6 * float(np.clip(bend[0], -.12, .12)))) * (1 + .9 * float(np.clip(bend[1], -.12, .12)))  # none has its belly where the next has it
         x, z = (high * (lean[i] * v ** 1.6 + bend[i] * np.sin(np.pi * v) * v) for i in (0, 1))
         Q = P + np.stack(np.broadcast_arrays(r * np.sin(g) + x, high * v, r * np.cos(g) + z), -1)
         N = np.stack(np.broadcast_arrays(np.sin(g), .3 + 0 * v, np.cos(g)), -1)
@@ -249,7 +254,7 @@ def foot(R, p, high, out, run, near):
     R.add("v-wick", P, np.stack(np.broadcast_arrays(np.sin(g), 0 * y, np.cos(g)), -1), np.stack(np.broadcast_arrays(r * g, y), -1), dens=.3)
     if near:
         R.turned("v-rim", [(.022, -.014), (.032, .003), (.010, .001)], p, 7, dens=.2)
-        r = high * .096
+        r = high * .078
         R.turned("v-blue", [(r * .84, .007), (r * 1.14, .009 + high * .050)], p, 7, dens=.1)
     R.fires.append([float(v) for v in p])
     n = len(run)
@@ -279,7 +284,8 @@ def fires(R, side):
     """One flame lights the next: a row along the whole rim, larger in the spouts, most at the goal. None stands before a work, and none within half a metre of the goal."""
     even = np.random.default_rng(7)
     size = lambda h: h * float(np.clip(even.normal(1, .26), .52, 1.55))
-    lean = lambda: (even.normal(0, .13, 2), even.normal(0, .10, 2))
+    breath = lambda b: (.17 + .07 * math.sin(b * .23)) * pt(1, b + 90, 0)[[0, 2]]  # one breath of air goes along the whole row
+    lean = lambda b: (breath(b) + even.normal(0, .045, 2), -.35 * breath(b) + even.normal(0, .06, 2))
     a = np.linspace(A0 + 1.2, A1 - 1.2, 3000)
     h = rim(a)
     k = .070 + .022 * smooth(1.2, 2.4, h)
@@ -292,7 +298,7 @@ def fires(R, side):
         p = pt(wall(h_) + .02, b, Y + h_ + k_ - .004)
         if not clear(p, side):
             continue
-        q, (l, m) = size(.105 if 33 < b < 56 else .088), lean()
+        q, (l, m) = size(.105 if 33 < b < 56 else .088), lean(b)
         flame(R, p + [0, .010, 0], q, l, m, 5)
         t = np.linspace(.15, 2.0, 5)
         e = -pt(1, b, 0)
@@ -315,7 +321,7 @@ def fires(R, side):
                 p, d = (np.array([np.interp(z, L, q[:, i]) for i in range(3)]) for q in (C, t))
                 if k == 1 and not clear(p, side):
                     continue
-                q, (l, b) = size(.150 if k == 1 else .125), lean()
+                q, (l, b) = size(.150 if k == 1 else .125), lean(s["a"])
                 flame(R, p + [0, .010, 0], q, l, b, 7)
                 x = unit(np.cross(d, [0, 1, 0]))
                 x = x * np.sign(x @ (p - o))  # outwards, away from the work
@@ -381,13 +387,14 @@ def works(R, side):
         if w:
             q = p * [1, 0, 1] + [0, Y + h + .002, 0]
             guest(R, side, no, q, n)
-            lit(R, q, w[1], w[2], n, 1 if k % 2 else -1, .9, w[0])
+            lit(R, q, w[1], w[2], n, 1, .9, w[0], niche=True)
         if k:  # a little light runs down each pier from under the vault
             light(R, pt(14.4, a - 6.96, Y + 5.6), pt(12.5, a - 6.96, Y + 1.6), 44, (1, .74, .46), 100, (.5, .05), True)
         if w and w[0] in BRIGHT:  # its ground is lit from under the arch by a broad lamp, so that the dark bell stands before a calm glow
-            light(R, pt(12.40, a, Y + 2.95), pt(11.42, a, Y + 1.35), 18, (1, .74, .44), 85, (.60, .30), True)
+            light(R, pt(12.40, a, Y + 2.80), pt(11.42, a, Y + 1.40), 20, (1, .74, .44), 120, (1.1, .5), True)
+            light(R, pt(13.6, a, Y + .9), pt(11.42, a, Y + 1.5), 9, (1, .74, .44), 60, (1.4, .8), True)
             continue
-        light(R, pt(12.45, a + 2.6, Y + 2.9), pt(11.5, a - .8, Y + 1.5), 30, (1, .70, .40), 110, (.10, .10), True)
+        light(R, pt(12.40, a, Y + 2.90), pt(11.5, a, Y + 1.4), 26, (1, .70, .40), 110, (.7, .25), True)
 
 
 def glow(R):
@@ -494,6 +501,16 @@ def recesses(R):
         for d, y, t, power in ((14.2, 5.6, 11.4, 60), (18.4, 3.9, 20.8, 34)):
             for e in (-1, 1):
                 light(R, at(e * .9, d, y), at(e * 3.2, t if t > 15 else d, 1.4), power, (1, .84, .62), 150, (1.4, .5), True)
+        even = np.random.default_rng(5 if z else 4)
+        for e in (-1, 1):  # flames on the rail too: the hall belongs to the room
+            n = pt(1, z + e * (11 - 90), 0)
+            for r in (12.75, 13.45, 14.2, 18.95, 19.75):
+                p = pt(r + float(even.uniform(-.1, .1)), z + e * 11, Y + .585) + n * .055
+                h = float(even.uniform(.085, .15))
+                flame(R, p + [0, .010, 0], h, .16 * o[[0, 2]] + even.normal(0, .045, 2), even.normal(0, .06, 2), 7)
+                foot(R, p, h, None, (), True)
+            for r in (13.5, 19.4):
+                light(R, pt(r, z + e * 11, Y + .85) + n * .16, pt(r, z + e * 11, Y + 1.5), 3.5, (1, .66, .36), 160, (.8, .08), True)
         if part == "north":  # no work: a bowl of oil with seven flames
             q = at(-2.90, m + .12, 0)
             base(R, "lamp-fire-north", q[0], q[2], .86, .24)
@@ -531,9 +548,7 @@ def room():
     for l in R.lamps[n[0]:]:
         l["power"] *= .55 if l["kind"] == "lamp" else .45
     recesses(R)
-    for g in R.guests[n[1]:]:
-        w = HALLS[g["stand"]]
-        g |= dict(work=w[0], size=list(w[1:]), turn=180 if g["at"][2] > 0 else 0)
+    R.guests[n[1]:] = [{**g, "work": HALLS[g["stand"]][0], "size": list(HALLS[g["stand"]][1:]), "turn": 180 if g["at"][2] > 0 else 0} for g in R.guests[n[1]:] if HALLS[g["stand"]][0] in READY]
     return R
 
 

@@ -140,7 +140,7 @@ def oil(q):
 
 def fire(q):
     """The three parts of a flame, one over the other, and its blue foot. A part ends as bright as the next begins."""
-    for name, colour, glow in (("l-fire", (3.0, 2.2, .50), ([0, .012, .035, .2], [.46, .66, 1, 1])), ("l-flame", (3.4, 1.98, .19), ([0, .155, .2], [1, 1, .62])), ("l-tip", (2.8, 1.05, .035), ([0, .13, .17, .2], [1, .95, .62, .28])), ("l-blue", (.012, .035, .13), ([0, .2], [1, 1]))):
+    for name, colour, glow in (("l-fire", (3.0, 2.2, .50), ([0, .010, .030, .2], [.22, .55, 1, 1])), ("l-flame", (3.4, 1.98, .19), ([0, .155, .2], [1, 1, .62])), ("l-tip", (2.8, 1.05, .035), ([0, .125, .17, .188, .2], [1, .92, .52, .22, .08])), ("l-blue", (.016, .045, .17), ([0, .006, .016, .2], [.15, .5, 1, 1]))):
         t = Tile(.2, .2, .2 / 64)
         save("lamp", name, t, np.broadcast_to(V(.02, .012, .006), (t.H, t.W, 3)), .9 + 0 * t.x, 0 * t.x, 0 * t.x, q, colour)
         g = np.interp(t.y, *glow)
