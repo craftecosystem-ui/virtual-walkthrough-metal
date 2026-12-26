@@ -21,7 +21,7 @@
      "tris": 200000
     },
     "far": {
-     "tris": 4500
+     "tris": 3900
     },
     "farError": 0.014
    },
@@ -35,8 +35,7 @@
     ]
    },
    "note": "surface and colour as in the original",
-   "fullMap": 4096,
-   "farLost": 3
+   "fullMap": 4096
   }
  },
  "now": [
