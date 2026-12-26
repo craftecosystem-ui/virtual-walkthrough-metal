@@ -3,7 +3,7 @@ import type { AltLang, Lang } from './core'
 export type Field = 'title' | 'making' | 'text' | 'found' | 'unknown' | 'maker' | 'date' | 'place' | 'material' | 'changed'
 export type Written = Partial<Record<Field, string>>
 export interface Labels { words: Record<string, string>; works: Record<string, Written> }
-export type Measure = 'height' | 'width' | 'depth' | 'length' | 'diameter' | 'thickness' | 'grams' | 'kilograms'
+export type Measure = 'height' | 'width' | 'depth' | 'length' | 'diameter' | 'thickness' | `${'length' | 'width'} of the ${string}` | 'grams' | 'kilograms'
 export interface Facts { size: [Measure, number][]; holder: string | null; number: string | null; author: string; changes: string[]; /** Whether it may appear in a game is told by mayPlay in world/play.ts, and only there. */ sacred?: boolean; weapon?: boolean; grave?: boolean; game?: false; sources: [name: string, link: string][]; /** The whole line owed to the makers and the museum, shown word for word. */ credit: string; licence: string; licenceLink: string; link: string; /** The stand whose case this work shares with others: they have one label together, with a line for each. */ case?: string }
 export interface Said { s: string; lang: Lang }
 export interface Book { word: (k: string) => Said; work: (id: string) => Partial<Record<Field, Said>> | null; facts: (id: string) => Facts | null; body: (id: string) => string | null; /** The works that share this case, in the order of their label. */ inCase: (stand: string) => string[] }
