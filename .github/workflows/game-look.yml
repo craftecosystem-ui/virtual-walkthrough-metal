@@ -4,7 +4,7 @@ name: game look
 on:
   push:
     branches: ['game-*']
-    paths: ['.github/workflows/game-look.yml', 'museum/scripts/look/game.mjs', 'museum/src/metal/games/**']
+    paths: ['.github/workflows/game-look.yml', 'museum/scripts/look/game.mjs', 'museum/src/metal/games/**', 'museum/app/landing/**']
 
 permissions:
   contents: read

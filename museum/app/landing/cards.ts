@@ -10,11 +10,12 @@ export const CARDS: readonly Card[] = [
   { room: 'iron', line: 'card.iron' }, { room: 'bidri', line: 'card.bidri' }, { room: 'silver', line: 'card.silver' }, { room: 'gold', line: 'card.gold', wide: true }, { room: 'fire', line: 'card.fire' },
   { room: 'house', line: 'card.house' }, { room: 'voice', line: 'card.voice', name: 'floor.voice' }, { room: 'body', line: 'card.body', name: 'card.name.body' }, { room: 'lamp', line: 'card.lamp', name: 'card.name.lamp' }, { room: 'crown', line: 'card.crown', name: 'floor.crown' },
 ]
-/** Taken from the running museum. One whose picture is not `taken` yet is left out. */
-export const DOING: readonly { id: string; name: Key; line: Key; taken?: boolean }[] = [
-  { id: 'f-bell', name: 'do.bell', line: 'do.bell.line', taken: true }, { id: 'f-sound', name: 'do.sound', line: 'do.sound.line', taken: true }, { id: 'f-games', name: 'do.games', line: 'do.games.line' },
+/** Taken from the running museum. One whose picture is not `taken` yet is left out, and one that belongs to a `zone` while that is closed. */
+export const DOING: readonly { id: string; name: Key; line: Key; taken?: boolean; zone?: ZoneId }[] = [
+  { id: 'f-bell', name: 'do.bell', line: 'do.bell.line', taken: true }, { id: 'f-sound', name: 'do.sound', line: 'do.sound.line', taken: true }, { id: 'f-games', name: 'do.games', line: 'do.games.line', taken: true, zone: 'fire' },
   { id: 'f-map', name: 'do.map', line: 'do.map.line' }, { id: 'f-languages', name: 'do.languages', line: 'do.languages.line', taken: true }, { id: 'f-night', name: 'do.night', line: 'do.night.line' },
 ]
+export const doingFor = (open: ReadonlySet<string>) => DOING.filter((d) => d.taken && (!d.zone || open.has(d.zone)))
 /** A packed room names the rooms of the plan it covers; a visitor goes to their zones. */
 const ZONE_OF: ReadonlyMap<string, ZoneId> = new Map(LAYOUT.rooms.map((r) => [r.id, r.zone]))
 interface Packed { covers?: string[]; waits?: boolean }
