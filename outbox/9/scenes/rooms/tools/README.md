@@ -64,6 +64,8 @@ A room can hold every check and still fail, because everything in it shines alik
 | restless | share of the picture where small light stands beside small dark | fewer edges, strips and ropes that shine; calm faces between |
 | hidden by | the skin that stands before a work, and how much of the work it hides | turn or open the furniture, move the eye's place at the door |
 
+**Dark is not black.** For the door `look.txt` also gives the median brightness (aim 32 to 60 of 255) and the share of the picture under 16 (aim at most 25 %), and warns outside; nothing stops. Stone's Hall has 54 and 15 %. Light the wall, the roof and the floor broadly and softly, or give them lighter skins; do not raise `exposure`. The works stay the brightest. For any picture: `python look.py dark picture.jpg`.
+
 **The measure is stone's Hall,** five pictures of it from the walking museum, in `look-stone.json`. A figure on the wrong side of the Hall's own range comes under `TO LOOK AT`. Five pictures are few, so it is a hint and no law. In the Hall, too, the brightest spots are seldom the works: from the door they are the white way and the light behind the figure, and both lead to it.
 
 Not covered: colour, sharpness, and whether the room is beautiful. Things that are only partly solid, such as pierced skins and beams of light, count as if one saw through them. Pictures from Blender are not the engine's: judge the engine's own pictures too.
