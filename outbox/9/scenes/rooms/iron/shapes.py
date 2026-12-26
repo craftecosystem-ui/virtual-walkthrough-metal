@@ -4,8 +4,9 @@ import numpy as np
 
 import bars
 import layout as Y
+import rounds
 import tree
-from form import WORKS
+from form import LISTED, WORKS
 from hall import Hall
 from parts import (TAU, arm, ball, below, box, bracket, curve, faces, high, loft, normals, rail, soft, square, top, torus, tube, turned, unit, works)
 from solid import Outline
@@ -366,8 +367,7 @@ def floors():
             N = np.zeros_like(P)
             N[..., 1] = 1
             f = F.factor(a)[None] * r[:, None]
-            b = a - math.radians(90 * k)
-            T = np.stack([f * np.sin(b) + 1.7 * k, f * np.cos(b)], -1)
+            T = np.stack([f * np.sin(a), f * np.cos(a)], -1)  # one laying for the whole floor: no line on which the plates turn
             q.add("floor", "floor", P, N, T, faces(*P.shape[:2]), L=np.stack([P[..., 0] - C[0], C[2] - P[..., 2]], -1), chart="floor")
     below(q, O, F, "scale", "layers")
     for g in (Y.HOT, Y.OPEN):
@@ -399,11 +399,17 @@ def floors():
     block()
 
 
-BLOCK = (1.10, .62)
+# What stands in the middle. The Muse is held back until her museum has answered; "muse" brings back her work, her block and her lamps as they were in the bake 8a9852c, once works.json no longer holds her back.
+MIDDLE = "anchor"
+CENTRE = dict(
+    muse=dict(id="b18ec4cc", block=(1.10, .62), aim=1.42, lamps=((159, 3.00, 18.0, (1, .80, .56)), (222, 3.40, 14.0, (1, .86, .70)))),
+    anchor=dict(id="6acb87f8", block=(.76, .62), aim=1.20, lamps=((262, 3.20, 58.0, (1, .92, .82)), (159, 3.00, 30.0, (1, .94, .87)))),
+)[MIDDLE]
+BLOCK = CENTRE["block"]
 
 
 def fire():
-    """The fire that split the bars: a riveted strap in the floor goes on from the seam of the bell to the great bar behind the Muse, and from there to each fork and under her to the marked spot; the colours of the heat run along it."""
+    """The fire that split the bars: a riveted strap in the floor goes on from the seam of the bell to the great bar behind the work in the middle, and from there to each fork and under it to the marked spot; the colours of the heat run along it."""
     X, Z = np.array([math.cos(H.az), 0, math.sin(H.az)]), np.array([math.sin(H.az), 0, -math.cos(H.az)])
     at = lambda p: np.array([C[0], 0, C[2]]) + p[0] * X + p[1] * Z
     P0 = at(tree.FOOT)
@@ -425,7 +431,7 @@ def fire():
 
 
 def block():
-    """The Muse stands on one block of iron with the waist of an anvil, its edges filed by hand."""
+    """The great work stands on one block of iron with the waist of an anvil, its edges filed by hand."""
     r, h = BLOCK
     forged = [(r + .010, 0), (r, .03), (r, .105), (r - .016, .120)]
     waist = curve([(r - .10, .120), (r - .19, .20), (r - .22, .30), (r - .19, .40), (r - .10, .475), (r - .06, .50)], 4)
@@ -447,14 +453,15 @@ def build():
     clapper()
     floors()
     placed, blocked = bars.everything(H)
-    # her iron is smooth and dark and shows a lamp only where it throws it back: the main one stands where she mirrors it to the door, from the side, so that her openwork throws its shadow; the other a little beside those who stand before her
-    H.toward("figure", (159,), 3.00, (C[0], 1.42, C[2]), 18.0, 13, "bar", colour=(1, .80, .56), blend=.4)
-    H.toward("figure", (222,), 3.40, (C[0], 1.42, C[2]), 14.0, 13, "bar", colour=(1, .86, .70), blend=.4)
+    # dark iron shows a lamp only where it throws it back: the main one comes from the side of a door, so that the work throws its own shadow; the other from a little beside those who stand before it
+    for bearing, high, power, colour in CENTRE["lamps"]:
+        H.toward("figure", (bearing,), high, (C[0], CENTRE["aim"], C[2]), power, 13, "bar", colour=colour, blend=.4)
     # a broad weak light from over each door: the tree, the arms and the floor stay readable
     for b in (245, 160):
         H.toward("fill", (b,), 3.35, (C[0], 2.20, C[2]), 15.0, 76, "bar", colour=(1, .82, .62), blend=1.0)
         H.lights[-1]["size"] = 1.0  # wide, so that the tree draws no hard shadow on the wall
     rail(q, F, O, F.floor_r - .20, "fence", "worn", "bar", 1.32, posts=soft([(.055, 0), (.055, .02), (.034, .035), (.030, .48), (.036, .50), (.030, .52), (.030, .97), (.040, 1.0)], .006), cap=curve([(.040, 1.0), (.052, 1.03), (.050, 1.07), (.028, 1.10), (0, 1.11)], 3), posts_n=6)
+    WORKS["iron"][1] = next(w for w in LISTED["iron"] if w["id"] == CENTRE["id"])
     tops = {1: BLOCK[1], **{n: float(p["at"][1]) for n, p in placed.items()}}
     F.stands = [{**s, **({"x": float(placed[n]["at"][0]), "z": float(placed[n]["at"][2])} if (n := int(s["id"].split("-")[-1])) in placed else {})} for s in F.stands]
     spots = works(F, tops, {1: -math.degrees(H.az), **{n: p["turn"] for n, p in placed.items()}})
@@ -475,4 +482,6 @@ def build():
     dense = [("floor", 40), ("bars", 40), ("blades", 60), ("rims", 40), ("split", 40), ("limb", 30), ("tree", 30), ("tendrils", 24), ("leaves", 30), ("tables", 60), ("holder", 60), ("inlay", 40), ("fire", 40), ("dais", 40), ("spot", 40), ("rail-panel", 18), ("rail", 18), ("lip", 18), ("hem", 24), ("wall", 21), ("cap", 16), ("lap", 21), ("strap", 21), ("heads", 40), ("holes", 40), ("patch", 14), ("basket", 14), ("core", 10), ("chain", 8), ("arms", 24), ("brackets", 24), ("outer", 7), ("edge", 10), ("hearth", 16), ("cold", 12), ("grate", 14)]
     for l in H.lights:  # the lamps are written for an exposure of .5; the museum draws every room at 0
         l["power"] *= 2 ** .5
+    away = lambda p: (p - np.array([H.C[0], p[1], H.C[2]])) if p[1] < 2.6 and np.hypot(p[0] - H.C[0], p[2] - H.C[2]) > 1.6 else np.array([0, 0, 0.0])
+    rounds.calm(H.q, away, ("holder", "arms", "bars", "rims", "tendrils", "split"), dict(dense))
     H.finish(spots, dict(lantern=LAMP, tops=tops, blocked=blocked, captures=[dict(file=f"cap-{i + 1}.npy", at=list(p)) for i, p in enumerate(Y.MIRRORS)]), near, far, dense, skip=("heads", "holes", "rims", "tendrils", "arms", "brackets", "holder", "grate", "hearthkerb", "coldkerb", "cold", "spot", "boss"), export=True, middle=middle, skip_middle=("heads", "holes"))

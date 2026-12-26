@@ -27,25 +27,25 @@
  },
  "totals": {
   "far": {
-   "works": 245,
-   "triangles": 862547,
-   "bytes": 45789824,
-   "pictureMemoryMB": 392.2,
-   "pictureMemoryOf": 129
+   "works": 255,
+   "triangles": 911728,
+   "bytes": 48035616,
+   "pictureMemoryMB": 400.2,
+   "pictureMemoryOf": 131
   },
   "near": {
-   "works": 245,
-   "triangles": 15597339,
-   "bytes": 526517960,
-   "pictureMemoryMB": 6096.3,
-   "pictureMemoryOf": 129
+   "works": 255,
+   "triangles": 16340492,
+   "bytes": 550264512,
+   "pictureMemoryMB": 6202.3,
+   "pictureMemoryOf": 131
   },
   "full": {
-   "works": 245,
-   "triangles": 71559253,
-   "bytes": 1787219476,
-   "pictureMemoryMB": 22866.6,
-   "pictureMemoryOf": 129
+   "works": 255,
+   "triangles": 72933516,
+   "bytes": 1859143160,
+   "pictureMemoryMB": 23403.6,
+   "pictureMemoryOf": 131
   }
  },
  "works": [
@@ -7162,6 +7162,138 @@
    }
   },
   {
+   "id": "31768f77",
+   "model": "31768f77b3124bcd8f576308d9659306",
+   "title": "Portrait of Phagmo Drupa Dorje Gyalpo (1110–1170)",
+   "titleAsGiven": "1993.160 Portrait of Phagmo Drupa Dorje Gyalpo",
+   "room": "bidri",
+   "spot": 10,
+   "where": "around",
+   "height": 0.198385,
+   "width": 0.190006,
+   "depth": 0.142412,
+   "sizeAsStated": "overall: 13.5 x 12 x 8.5 cm; base: 8 x 19 x 14 cm",
+   "sizeFrom": "scaled to the stated width of the base, 19 cm; the scan was 19.07 cm",
+   "sacred": true,
+   "weapon": false,
+   "rest": "stands by itself",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "on the model's own record",
+   "author": "Cleveland Museum of Art",
+   "holder": "Cleveland Museum of Art",
+   "number": "1993.160",
+   "link": "https://sketchfab.com/3d-models/1993160-portrait-of-phagmo-drupa-dorje-gyalpo-31768f77b3124bcd8f576308d9659306",
+   "record": "https://www.clevelandart.org/art/1993.160",
+   "date": "1200s",
+   "place": "Central Tibet",
+   "material": "Gilt bronze with gold, silver, copper, turquoise, lapis, and coral inlay",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": "models/sketchfab/31768f77b3124bcd8f576308d9659306.gltf.zip",
+   "onDisk": false,
+   "sourceTriangles": 148408,
+   "files": {
+    "far": {
+     "file": "web/pieces/31768f77.far.glb",
+     "triangles": 4800,
+     "bytes": 357136,
+     "pictureMemoryMB": 5
+    },
+    "near": {
+     "file": "web/pieces/31768f77.glb",
+     "triangles": 89998,
+     "bytes": 3911136,
+     "pictureMemoryMB": 61
+    },
+    "full": {
+     "file": "web/pieces/31768f77.full.glb",
+     "triangles": 148408,
+     "bytes": 17279948,
+     "pictureMemoryMB": 358
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "d4317629",
+   "model": "d43176290cbf4318913c6defa64e1813",
+   "title": "Sword guard with a carp",
+   "titleAsGiven": "Tsuba 鍔 mit Karpfen",
+   "room": "bidri",
+   "spot": 11,
+   "where": "around",
+   "height": 0.088461,
+   "width": 0.080254,
+   "depth": 0.00663,
+   "sizeAsStated": "length 8.85 cm, width 8 cm",
+   "sizeFrom": "scaled to the stated length of 8.85 cm; the width then comes to 8.03 cm",
+   "sacred": false,
+   "weapon": true,
+   "rest": "needs a holder",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "http://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "on the model's own record",
+   "author": "Museum für Kunst und Gewerbe Hamburg",
+   "holder": "Museum für Kunst und Gewerbe Hamburg",
+   "number": "1892.458B",
+   "link": "https://sketchfab.com/3d-models/tsuba-mit-karpfen-d43176290cbf4318913c6defa64e1813",
+   "record": "https://www.mkg-hamburg.de/object/mkg-e00176291",
+   "date": "1863",
+   "place": "Tokyo, Japan",
+   "material": "Iron with inlays of gold and silver; shakudō",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": "models/sketchfab/d43176290cbf4318913c6defa64e1813.gltf.zip",
+   "onDisk": false,
+   "sourceTriangles": 1000000,
+   "files": {
+    "far": {
+     "file": "web/pieces/d4317629.far.glb",
+     "triangles": 4800,
+     "bytes": 108564,
+     "pictureMemoryMB": 3
+    },
+    "near": {
+     "file": "web/pieces/d4317629.glb",
+     "triangles": 34000,
+     "bytes": 1295844,
+     "pictureMemoryMB": 45
+    },
+    "full": {
+     "file": "web/pieces/d4317629.full.glb",
+     "triangles": 275000,
+     "bytes": 4916488,
+     "pictureMemoryMB": 179
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": "roughness is our estimate",
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
    "id": "c03c9b68",
    "model": "c03c9b6836aa42328803baeef085be40",
    "title": "Table Fountain",
@@ -8011,6 +8143,114 @@
     "normals": "rebuilt",
     "notes": []
    }
+  },
+  {
+   "id": "390cf67a",
+   "model": "390cf67af5144ea287a25eab60210058",
+   "title": "Beer mug with Neptune, Ceres and Pomona",
+   "titleAsGiven": null,
+   "room": "silver",
+   "spot": 9,
+   "where": "around",
+   "height": 0.234925,
+   "width": 0.220615,
+   "depth": 0.170822,
+   "sizeAsStated": "height 23.5 cm, width 18 cm",
+   "sizeFrom": "scaled to the stated height. The stated width of 18 cm is about that of the foot, 17.1 cm in the scan; with the handle the mug is 22.1 cm wide.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself on its foot",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "National Museum in Kraków",
+   "number": "MNK IV-Z-2019",
+   "link": "https://sketchfab.com/3d-models/390cf67af5144ea287a25eab60210058",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2438",
+   "date": "1689 to 1699",
+   "place": "Gdańsk, Poland",
+   "material": "Silver, gilding",
+   "unknown": [],
+   "note": "The handle to the right.",
+   "faults": null,
+   "mark": null,
+   "source": "silver-4c-draw.zip",
+   "onDisk": false,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/390cf67a.far.glb",
+     "triangles": 3996,
+     "bytes": 187440
+    },
+    "near": {
+     "file": "works/390cf67a.glb",
+     "triangles": 33998,
+     "bytes": 2642612
+    },
+    "full": {
+     "file": "works/390cf67a.full.glb",
+     "triangles": 290000,
+     "bytes": 11267704
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "ae959a02",
+   "model": "ae959a020f0a492989f42568186e8581",
+   "title": "Welcome goblet of the tailors’ guild",
+   "titleAsGiven": null,
+   "room": "silver",
+   "spot": 10,
+   "where": "around",
+   "height": 0.549998,
+   "width": 0.173306,
+   "depth": 0.173978,
+   "sizeAsStated": "height 55 cm, width 15.7 cm",
+   "sizeFrom": "scaled to the stated height. At this height the scan is 17.3 cm wide; the record says 15.7 cm.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself on its foot",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "National Museum in Kraków",
+   "number": "MNK ND-782/a-b",
+   "link": "https://sketchfab.com/3d-models/ae959a020f0a492989f42568186e8581",
+   "record": "https://muzea.malopolska.pl/en/objects-list/282",
+   "date": "1766",
+   "place": "Kraków, Poland",
+   "material": "Silver",
+   "unknown": [],
+   "note": "The figure of the saint on the lid looks to the front. Still the property of the guild: in no game and not for sale.",
+   "faults": null,
+   "mark": null,
+   "source": "silver-4e-draw.zip",
+   "onDisk": false,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/ae959a02.far.glb",
+     "triangles": 3998,
+     "bytes": 217796
+    },
+    "near": {
+     "file": "works/ae959a02.glb",
+     "triangles": 173052,
+     "bytes": 3178028
+    },
+    "full": {
+     "file": "works/ae959a02.full.glb",
+     "triangles": 209554,
+     "bytes": 8667388
+    }
+   },
+   "made": null
   },
   {
    "id": "d9b3c2dd",
@@ -16119,7 +16359,7 @@
    "material": "Wood, brass, sheet metal",
    "unknown": [],
    "note": "Over all, with the pump handles: 3.230 m long. The label gives the 220 cm of the record and says why.",
-   "faults": "Colour, metal and roughness are those of the scan. The light of the day it was taken is still in the colour: the top looks pink and pale, some shadows are painted in.",
+   "faults": "Some shadows of the day it was taken are still painted into the colour.",
    "mark": null,
    "source": null,
    "onDisk": true,
@@ -16128,20 +16368,29 @@
     "far": {
      "file": "works/57d0d360.far.glb",
      "triangles": 15702,
-     "bytes": 533732
+     "bytes": 548584
     },
     "near": {
      "file": "works/57d0d360.glb",
      "triangles": 90000,
-     "bytes": 3548980
+     "bytes": 3454280
     },
     "full": {
      "file": "works/57d0d360.full.glb",
      "triangles": 160996,
-     "bytes": 10896388
+     "bytes": 10338780
     }
    },
-   "made": null
+   "made": {
+    "turn": [],
+    "scale": 1,
+    "estimated": null,
+    "normals": "the source's own",
+    "notes": [
+     "colours corrected after the museum's photographs: the red paint deeper, the iron darker, by one even curve for each; the ring of the coupling and the maker's plate left alone",
+     "files from fire-10-draw.zip in the release metal-works-2"
+    ]
+   }
   },
   {
    "id": "8b342c6a",
@@ -20939,112 +21188,559 @@
    }
   },
   {
-   "id": "390cf67a",
-   "model": "390cf67af5144ea287a25eab60210058",
-   "title": "Beer mug with Neptune, Ceres and Pomona",
+   "id": "90e60b55",
+   "model": "90e60b55f99c40dda4c9901c950b194e",
+   "title": "Iron clock bell of the town church of Celle",
    "titleAsGiven": null,
-   "room": "silver",
-   "spot": 9,
-   "where": "around",
-   "height": 0.234925,
-   "width": 0.220615,
-   "depth": 0.170822,
-   "sizeAsStated": "height 23.5 cm, width 18 cm",
-   "sizeFrom": "scaled to the stated height. The stated width of 18 cm is about that of the foot, 17.1 cm in the scan; with the handle the mug is 22.1 cm wide.",
+   "room": "voice",
+   "spot": "herald-south",
+   "where": "as placed",
+   "height": 0.7724,
+   "width": 0.8751,
+   "depth": 0.876,
+   "sizeAsStated": "about 90 cm high and 80 cm wide",
+   "sizeFrom": "scaled by one factor to 90 cm across the rim",
+   "sizeNote": "The two sizes of the page do not fit the form of the scan, which is wider than high; they fit when exchanged, 90 cm wide and 80 cm high, and so it was scaled. The file is 77 cm high because the lowest 3 cm or so of the rim are cut away.",
    "sacred": false,
+   "game": false,
+   "weapon": false,
+   "rest": "open below, with nothing inside: it must stand flat on the ground or on a flat plinth and is never seen from below",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "KAV-Gymnasium Celle",
+   "holder": "Stadtkirche St. Marien, Celle",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/eiserne-glocke-der-stadtkirche-st-marien-celle-90e60b55f99c40dda4c9901c950b194e",
+   "record": null,
+   "date": "1918",
+   "place": "Celle, Germany",
+   "material": "iron",
+   "unknown": [],
+   "note": "The raised year 1918 looks to the front.",
+   "faults": "The lowest 3 cm or so of the rim stood in ground and plants and are cut off straight. The surface has lichen and rust.",
+   "mark": 3,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 45678,
+   "files": {
+    "far": {
+     "file": "web/pieces/90e60b55.far.glb",
+     "triangles": 4695,
+     "bytes": 160156
+    },
+    "near": {
+     "file": "web/pieces/90e60b55.glb",
+     "triangles": 45000,
+     "bytes": 2156960
+    },
+    "full": {
+     "file": "web/pieces/90e60b55.full.glb",
+     "triangles": 45678,
+     "bytes": 3876804
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      -39
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "cut"
+    ]
+   }
+  },
+  {
+   "id": "ec83c593",
+   "model": "ec83c5935b7341788775f856f268ac61",
+   "title": "Table clock in the form of a monstrance",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "west-3",
+   "where": "as placed",
+   "height": 0.94,
+   "width": 0.3499,
+   "depth": 0.3482,
+   "sizeAsStated": "94 x 35.1 x 45 cm, diameter 22 cm, 20.3 kg",
+   "sizeFrom": "scaled by one factor to the height given by the museum; the scan itself is 94.06 cm high",
+   "sizeNote": "22 cm is the great dial. The foot is an octagon 35 cm across. The 45 cm of the museum are not found in the scan.",
+   "sacred": false,
+   "game": true,
    "weapon": false,
    "rest": "stands by itself on its foot",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska (RDW MIC)",
+   "holder": "Wawel Royal Castle, State Art Collection",
+   "number": "ZKnW-PZS 1282",
+   "link": "https://sketchfab.com/3d-models/astronomical-monstrance-clock-ec83c5935b7341788775f856f268ac61",
+   "record": "https://cyfrowy.wawel.krakow.pl/obiekt/6114dab770d6cc8c1206e027",
+   "date": "third quarter of the 17th century",
+   "place": "Toruń, Poland",
+   "material": "brass, copper, silver, steel, ebony",
+   "unknown": [],
+   "note": "The silvered dial and the small dial of the tower look to the front, as in the museum's photograph.",
+   "faults": "The page of the model gives the number as Lap. 185, the museum's own catalogue as ZKnW-PZS 1282.",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 289998,
+   "files": {
+    "far": {
+     "file": "web/pieces/ec83c593.far.glb",
+     "triangles": 4962,
+     "bytes": 304852
+    },
+    "near": {
+     "file": "web/pieces/ec83c593.glb",
+     "triangles": 110076,
+     "bytes": 2726112
+    },
+    "full": {
+     "file": "web/pieces/ec83c593.full.glb",
+     "triangles": 289998,
+     "bytes": 8204264
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      180
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "roughness"
+    ]
+   }
+  },
+  {
+   "id": "7d05cf76",
+   "model": "7d05cf766c42442d95271e07fc8fced7",
+   "title": "Tenora",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "west-5",
+   "where": "as placed",
+   "height": 0.853,
+   "width": 0.1229,
+   "depth": 0.1229,
+   "sizeAsStated": "85.3 x 12.8 cm",
+   "sizeFrom": "scaled by one factor to the length given by the museum",
+   "sizeNote": "The bell then measures 12.3 cm across.",
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands on its bell; it is slim and needs a thin holder at its back",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Giravolt (Aleix Barberà)",
+   "holder": "Museu de la Mediterrània, Torroella de Montgrí",
+   "number": "1250",
+   "link": "https://sketchfab.com/3d-models/tenora-museu-de-la-mediterrania-7d05cf766c42442d95271e07fc8fced7",
+   "record": "https://www.museudelamediterrania.cat/ca/artistes/l/1191-tenora.html",
+   "date": "about 1980",
+   "place": "Figueres, Catalonia",
+   "material": "bell, crook and keys of metal; body of jujube wood; reed of cane",
+   "unknown": [],
+   "note": "Finger holes and most keys look to the front.",
+   "faults": "The scan states no metal. Where the museum names metal (bell, crook, keys) the surface is drawn as metal by our rule from the colour picture: bright and grey is metal, brown is wood. That is our estimate.",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 199999,
+   "files": {
+    "far": {
+     "file": "web/pieces/7d05cf76.far.glb",
+     "triangles": 4657,
+     "bytes": 237612
+    },
+    "near": {
+     "file": "web/pieces/7d05cf76.glb",
+     "triangles": 89999,
+     "bytes": 2342936
+    },
+    "full": {
+     "file": "web/pieces/7d05cf76.full.glb",
+     "triangles": 199999,
+     "bytes": 4407732
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      180
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "fb4a138f",
+   "model": "fb4a138f8bed4086a57e928fda999889",
+   "title": "Wall clock with a bell",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "west-11",
+   "where": "as placed",
+   "height": 0.315,
+   "width": 0.2243,
+   "depth": 0.1578,
+   "sizeAsStated": "height 31.5 cm, width 23 cm, depth 12 cm, dial 18.5 cm",
+   "sizeFrom": "scaled by one factor to the height given by the museum",
+   "sizeNote": "The file is 22.4 cm wide and with its hands and back board 15.8 cm deep.",
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "hangs on a wall by the hole at the top of its back board; the dial reaches below the case, so it cannot stand",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska (RDW MIC)",
+   "holder": "Orava Ethnographic Park Museum, Zubrzyca Górna",
+   "number": "Z–1703",
+   "link": "https://sketchfab.com/3d-models/orava-clock-fb4a138f8bed4086a57e928fda999889",
+   "record": "https://muzea.malopolska.pl/en/objects-list/680",
+   "date": "about 1900",
+   "place": "Black Forest, Germany",
+   "material": "painted wood; hands and bell of metal",
+   "unknown": [],
+   "note": "The painted dial looks to the front.",
+   "faults": "The page gives no year for this clock: it says that clocks of this type were popular in Orava around 1900.",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 75612,
+   "files": {
+    "far": {
+     "file": "web/pieces/fb4a138f.far.glb",
+     "triangles": 4700,
+     "bytes": 198448
+    },
+    "near": {
+     "file": "web/pieces/fb4a138f.glb",
+     "triangles": 70000,
+     "bytes": 1521492
+    },
+    "full": {
+     "file": "web/pieces/fb4a138f.full.glb",
+     "triangles": 75612,
+     "bytes": 7107772
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "d0948991",
+   "model": "d09489912431491dbf99e760f21df430",
+   "title": "Clock for a Garniture Set",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "west-22",
+   "where": "as placed",
+   "height": 0.5268,
+   "width": 0.2163,
+   "depth": 0.2156,
+   "sizeAsStated": "54 x 20.2 x 20.2 cm",
+   "sizeFrom": "the file's own scale, in metres",
+   "sizeNote": "The scan is 52.7 cm high and 21.6 cm wide. It is a little lower and a little wider than the museum's size, so no single factor fits both.",
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands by itself on its four feet",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Cleveland Museum of Art",
+   "holder": "Cleveland Museum of Art",
+   "number": "2020.421.1",
+   "link": "https://sketchfab.com/3d-models/20204211-clock-for-a-garniture-set-d09489912431491dbf99e760f21df430",
+   "record": "https://www.clevelandart.org/art/2020.421.1",
+   "date": "1736–1770",
+   "place": "porcelain: China",
+   "material": "Chinese hard-paste porcelain, gilt bronze, enameled metal",
+   "unknown": [],
+   "note": "The head of the snake, which points to the hour, looks to the front.",
+   "faults": "The museum names no place for the clock and its mounts. The openings of the lattices in the foot are drawn as dark spots, not cut out; the scan had them as transparency.",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 114486,
+   "files": {
+    "far": {
+     "file": "web/pieces/d0948991.far.glb",
+     "triangles": 6385,
+     "bytes": 325512
+    },
+    "near": {
+     "file": "web/pieces/d0948991.glb",
+     "triangles": 90000,
+     "bytes": 3675860
+    },
+    "full": {
+     "file": "web/pieces/d0948991.full.glb",
+     "triangles": 114486,
+     "bytes": 11731236
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "holes drawn"
+    ]
+   }
+  },
+  {
+   "id": "a4d46e57",
+   "model": "a4d46e57929f438bb445a289b97b2330",
+   "title": "Town crier's bell of Ballarat",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "west-15",
+   "where": "as placed",
+   "height": 0.3,
+   "width": 0.1424,
+   "depth": 0.1422,
+   "sizeAsStated": null,
+   "sizeFrom": "size estimated: about 30 cm high with its handle, reckoned from the grip of a hand",
+   "sizeNote": "The page gives no size. The label must say \"size estimated\".",
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "the clapper hangs out about 1 cm below the rim on the left; it needs a hold at the neck from behind, or an open ring under the rim",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "City of Ballarat, developed by Digital Heritage Australia",
+   "holder": "City of Ballarat, Ballarat Town Hall collection",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/ballarat-town-criers-bell-a4d46e57929f438bb445a289b97b2330",
+   "record": null,
+   "date": "19th century",
+   "place": "Ballarat, Australia",
+   "material": "metal, not named; handle of wood",
+   "unknown": [],
+   "note": "The engraved lines look to the front.",
+   "faults": "The tip of the handle is torn open in the scan. The page does not name the metal.",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 60000,
+   "files": {
+    "far": {
+     "file": "web/pieces/a4d46e57.far.glb",
+     "triangles": 4696,
+     "bytes": 154948
+    },
+    "near": {
+     "file": "web/pieces/a4d46e57.glb",
+     "triangles": 57998,
+     "bytes": 917700
+    },
+    "full": {
+     "file": "web/pieces/a4d46e57.full.glb",
+     "triangles": 60000,
+     "bytes": 1229612
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "ad399a15",
+   "model": "ad399a15ec484cd18fdbe4f96c65c7d0",
+   "title": "Bell of the ship Mary Rose",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "west-20",
+   "where": "as placed",
+   "height": 0.2188,
+   "width": 0.2028,
+   "depth": 0.2021,
+   "sizeAsStated": null,
+   "sizeFrom": "the file's own scale, in metres",
+   "sizeNote": "No official size was found: neither the museum, nor MicroPasts, nor the reports we could read give one. The scan is 21.9 cm high and 20.2 cm wide. The label should say \"about 22 cm high, measured on the scan\".",
+   "sacred": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands by itself on its rim",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "MicroPasts, with the Mary Rose Trust",
+   "holder": "Mary Rose Museum, Portsmouth",
+   "number": "82A2297",
+   "link": "https://sketchfab.com/3d-models/mary-rose-bell-ad399a15ec484cd18fdbe4f96c65c7d0",
+   "record": "https://maryrose.org/artefacts/the-ships-bell",
+   "date": "1510",
+   "place": "probably cast in Flanders; found with the wreck of the Mary Rose",
+   "material": "bronze (copper 82 %, tin 15 %, lead 1.7 %)",
+   "unknown": [],
+   "note": "The loop is seen broadside.",
+   "faults": "The clapper did not survive and is not in the scan.",
+   "mark": 4,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 100000,
+   "files": {
+    "far": {
+     "file": "web/pieces/ad399a15.far.glb",
+     "triangles": 4700,
+     "bytes": 143888
+    },
+    "near": {
+     "file": "web/pieces/ad399a15.glb",
+     "triangles": 95000,
+     "bytes": 1762648
+    },
+    "full": {
+     "file": "web/pieces/ad399a15.full.glb",
+     "triangles": 100000,
+     "bytes": 3065628
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      -119.6
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "ca77ae13",
+   "model": "ca77ae1351ca4b1c9a7d403e09e1c4af",
+   "title": "Zun wine vessel in the shape of an owl",
+   "titleAsGiven": null,
+   "room": "bronze",
+   "spot": 13,
+   "where": "around",
+   "height": 0.311,
+   "width": 0.1838,
+   "depth": 0.2146,
+   "sizeAsStated": "31.1 × 18.3 × 21 cm, 3.74 kg",
+   "sizeFrom": "scaled to the stated height of 31.1 cm; width and depth then come to 18.4 and 21.5 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its own two feet and its tail, no holder",
    "below": 0,
    "licence": "CC0 1.0",
    "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
    "licenceRead": "the model's own record",
-   "author": "Virtual Museums of Małopolska",
-   "holder": "National Museum in Kraków",
-   "number": "MNK IV-Z-2019",
-   "link": "https://sketchfab.com/3d-models/390cf67af5144ea287a25eab60210058",
-   "record": "https://muzea.malopolska.pl/en/objects-list/2438",
-   "date": "1689 to 1699",
-   "place": "Gdańsk, Poland",
-   "material": "Silver, gilding",
+   "author": "Minneapolis Institute of Art",
+   "holder": "Minneapolis Institute of Art",
+   "number": "50.46.116a, b",
+   "link": "https://sketchfab.com/3d-models/owl-zun-wine-vessel-13th-12th-century-bce-ca77ae1351ca4b1c9a7d403e09e1c4af",
+   "record": "https://collections.artsmia.org/art/827",
+   "date": "13th–12th century BCE",
+   "place": "China",
+   "material": "Bronze",
    "unknown": [],
-   "note": "The handle to the right.",
+   "note": null,
    "faults": null,
    "mark": null,
-   "source": "silver-4c-draw.zip",
+   "source": null,
    "onDisk": false,
-   "sourceTriangles": null,
+   "sourceTriangles": 65082,
    "files": {
     "far": {
-     "file": "works/390cf67a.far.glb",
-     "triangles": 3996,
-     "bytes": 187440
+     "file": "web/pieces/ca77ae13.far.glb",
+     "triangles": 4786,
+     "bytes": 239824
     },
     "near": {
-     "file": "works/390cf67a.glb",
-     "triangles": 33998,
-     "bytes": 2642612
+     "file": "web/pieces/ca77ae13.glb",
+     "triangles": 61082,
+     "bytes": 3530564
     },
     "full": {
-     "file": "works/390cf67a.full.glb",
-     "triangles": 290000,
-     "bytes": 11267704
+     "file": "web/pieces/ca77ae13.full.glb",
+     "triangles": 65082,
+     "bytes": 10661808
     }
    },
-   "made": null
-  },
-  {
-   "id": "ae959a02",
-   "model": "ae959a020f0a492989f42568186e8581",
-   "title": "Welcome goblet of the tailors’ guild",
-   "titleAsGiven": null,
-   "room": "silver",
-   "spot": 10,
-   "where": "around",
-   "height": 0.549998,
-   "width": 0.173306,
-   "depth": 0.173978,
-   "sizeAsStated": "height 55 cm, width 15.7 cm",
-   "sizeFrom": "scaled to the stated height. At this height the scan is 17.3 cm wide; the record says 15.7 cm.",
-   "sacred": false,
-   "weapon": false,
-   "rest": "stands by itself on its foot",
-   "below": 0,
-   "licence": "CC BY 4.0",
-   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
-   "licenceRead": "the model's own record",
-   "author": "Virtual Museums of Małopolska",
-   "holder": "National Museum in Kraków",
-   "number": "MNK ND-782/a-b",
-   "link": "https://sketchfab.com/3d-models/ae959a020f0a492989f42568186e8581",
-   "record": "https://muzea.malopolska.pl/en/objects-list/282",
-   "date": "1766",
-   "place": "Kraków, Poland",
-   "material": "Silver",
-   "unknown": [],
-   "note": "The figure of the saint on the lid looks to the front. Still the property of the guild: in no game and not for sale.",
-   "faults": null,
-   "mark": null,
-   "source": "silver-4e-draw.zip",
-   "onDisk": false,
-   "sourceTriangles": null,
-   "files": {
-    "far": {
-     "file": "works/ae959a02.far.glb",
-     "triangles": 3998,
-     "bytes": 217796
-    },
-    "near": {
-     "file": "works/ae959a02.glb",
-     "triangles": 173052,
-     "bytes": 3178028
-    },
-    "full": {
-     "file": "works/ae959a02.full.glb",
-     "triangles": 209554,
-     "bytes": 8667388
-    }
-   },
-   "made": null
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": "the source's own",
+    "notes": []
+   }
   }
  ]
 }

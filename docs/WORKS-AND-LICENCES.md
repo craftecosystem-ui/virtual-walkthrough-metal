@@ -16,11 +16,11 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Room | Works | CC0 1.0 | CC BY 4.0 | Sacred |
 |---|---:|---:|---:|---:|
 | Copper Bell | 11 | 8 | 3 | 0 |
-| Bronze Bell | 12 | 12 | 0 | 6 |
+| Bronze Bell | 13 | 13 | 0 | 6 |
 | Brass Bell | 11 | 6 | 5 | 0 |
 | Thread Bell | 15 | 5 | 10 | 5 |
 | Iron Bell | 12 | 8 | 4 | 0 |
-| Bidri Bell | 9 | 9 | 0 | 0 |
+| Bidri Bell | 11 | 10 | 1 | 1 |
 | Silver Bell | 8 | 8 | 0 | 0 |
 | Gold Bell | 11 | 5 | 6 | 0 |
 | Lamp | 33 | 29 | 4 | 24 |
@@ -29,8 +29,8 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Fire | 9 | 6 | 3 | 0 |
 | Body | 24 | 13 | 11 | 0 |
 | Sky | 6 | 5 | 1 | 0 |
-| Voice | 35 | 8 | 27 | 13 |
-| **All** | **245** | **160** | **85** | **60** |
+| Voice | 42 | 11 | 31 | 13 |
+| **All** | **255** | **165** | **90** | **61** |
 
 <!-- /works:count -->
 
@@ -68,6 +68,7 @@ Name the author, link the licence, say what was changed. These are the works und
 | Iron Bell | [Sword guard with Yoshitsune, Benkei and a plum tree](https://sketchfab.com/3d-models/05ba93c652524bd3a31d57306e84835b) | Museum für Kunst und Gewerbe Hamburg | Museum für Kunst und Gewerbe Hamburg |
 | Iron Bell | [Iron with a rooster, filled with coals](https://zenodo.org/records/17749998) | Miladinov, Peter, Kamburov, Cyril | Specialized Museum of Carving and Iconography, Tryavna, Bulgaria (Raykova House) |
 | Iron Bell | [Door lock from a burnt house](https://sketchfab.com/3d-models/1fce28ba5c2e499f920552fa856941d1) | Abigail Gancz | North Carolina Archaeological Collection, Research Laboratories of Archaeology, University of North Carolina at Chapel Hill |
+| Bidri Bell | [Sword guard with a carp](https://sketchfab.com/3d-models/tsuba-mit-karpfen-d43176290cbf4318913c6defa64e1813) | Museum für Kunst und Gewerbe Hamburg | Museum für Kunst und Gewerbe Hamburg |
 | Gold Bell | [Gold crown from the Cheonmachong tomb](https://sketchfab.com/3d-models/d9b3c2ddf8464605a8dd9e9b0f2b5f3e) | KOREA HERITAGE SERVICE [KHS] | not told |
 | Gold Bell | [Chain of Alexandra, rector's chain of the university in Kraków](https://sketchfab.com/3d-models/c0ee4ef32ba044d893f96214712221f1) | Virtual Museums of Małopolska | Jagiellonian University Museum, Collegium Maius |
 | Gold Bell | [Gold solidus of Valentinian I, 1 of 21 in the Kapulukaya hoard](https://zenodo.org/records/20371912) | Baker, May, Cizmeli Ogun, Zeynep, Aslan, Sinem | Erimtan Archaeology and Arts Museum |
@@ -131,6 +132,10 @@ Name the author, link the licence, say what was changed. These are the works und
 | Voice | [Bell decorated with a cross](https://zenodo.org/records/18949582) | The Hunt Museum | The Hunt Museum, Limerick |
 | Voice | [Bell of HMS Caesar](https://sketchfab.com/3d-models/e5017ef3340949f9b2cb8ab27dd5d80c) | The Watt Institution | The Watt Institution |
 | Voice | [Telephone from a mine](https://sketchfab.com/3d-models/04de27224e30463485769211a2c92102) | Theresa Geulen, 3dnederlandsmijnmuseum | Nederlands Mijnmuseum, Heerlen |
+| Voice | [Iron clock bell of the town church of Celle](https://sketchfab.com/3d-models/eiserne-glocke-der-stadtkirche-st-marien-celle-90e60b55f99c40dda4c9901c950b194e) | KAV-Gymnasium Celle | Stadtkirche St. Marien, Celle |
+| Voice | [Tenora](https://sketchfab.com/3d-models/tenora-museu-de-la-mediterrania-7d05cf766c42442d95271e07fc8fced7) | Giravolt (Aleix Barberà) | Museu de la Mediterrània, Torroella de Montgrí |
+| Voice | [Town crier's bell of Ballarat](https://sketchfab.com/3d-models/ballarat-town-criers-bell-a4d46e57929f438bb445a289b97b2330) | City of Ballarat, developed by Digital Heritage Australia | City of Ballarat, Ballarat Town Hall collection |
+| Voice | [Bell of the ship Mary Rose](https://sketchfab.com/3d-models/mary-rose-bell-ad399a15ec484cd18fdbe4f96c65c7d0) | MicroPasts, with the Mary Rose Trust | Mary Rose Museum, Portsmouth |
 
 <!-- /works:by -->
 
