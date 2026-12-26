@@ -25,7 +25,7 @@ export const archives = (l) => [...Object.entries(l.rooms).flatMap(([id, r]) => 
 /** What is wrong with the list itself. */
 export function faults(l) {
   const out = [], seen = new Set()
-  for (const [id, r] of Object.entries(l.rooms)) if (!/^[a-z]+$/.test(id) || !/^([0-9a-f]{7}|\d{1,3})$/.test(r.bake)) out.push(`${id}: "${r.bake}" is no bake`)
+  for (const [id, r] of Object.entries(l.rooms)) if (!/^[a-z]+$/.test(id) || !/^([0-9a-f]{7}|\d{1,3})$/.test(r.bake)) out.push(`${id}: "${r.bake}" is no bake`); else if (typeof r.expose !== 'number' || !(Math.abs(r.expose) <= 4)) out.push(`${id}: its exposure is not told ("expose", in stops; 0 for a bake that is bright by itself)`)
   for (const a of archives(l)) {
     if (Object.hasOwn(l.refused, a.zip)) out.push(`${a.zip} is REFUSED: ${l.refused[a.zip]}`)
     if (/-draw\.zip$/.test(a.zip)) out.push(`${a.zip} is REFUSED: an archive for drawing never goes into the museum`)

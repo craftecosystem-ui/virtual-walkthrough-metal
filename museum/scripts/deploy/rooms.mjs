@@ -35,6 +35,11 @@ async function lightMetres(file) {
 }
 /** The lamps of a bake, or, in their place, as its maker listed them later (scripts/rooms/beams/<room>-<bake>.json). `gleam: false` lights the room but is never mirrored; `dark` there only says that the lamp itself is not seen. */
 export const mirroredOnly = (beams) => beams.filter((b) => b.gleam !== false).map((b) => Object.fromEntries(Object.entries(b).filter(([k]) => !['name', 'dark', 'gleam'].includes(k))))
+/** The exposure stands in the list, beside the bake it was found for: a new bake needs a new one. */
+function exposed(id, file) {
+  const room = read(file), mine = list().rooms[id].expose; if (room.expose !== undefined && room.expose !== mine) throw new Error(`${id}: the bake asks for an exposure of ${room.expose} stops, entered is ${mine}`)
+  fs.writeFileSync(file, JSON.stringify({ ...room, expose: mine }))
+}
 function lit(id, file) {
   const at = path.join(ROOT, 'scripts/rooms/beams', `${id}-${list().rooms[id].bake}.json`), room = read(file), all = fs.existsSync(at) ? read(at) : room.beams; if (!all?.length) return
   const was = room.beams?.length ?? 0; room.beams = mirroredOnly(all); fs.writeFileSync(file, JSON.stringify(room)); console.log(`${id}: ${room.beams.length} lamps are mirrored, ${was} in the bake; ${all.length - room.beams.length} only give light`)
@@ -45,7 +50,7 @@ async function one(id, to, more) {
   if (fs.existsSync(path.join(to, 'part.json'))) throw new Error(`${to} holds a room already`)
   const hold = fs.mkdtempSync(path.join(os.tmpdir(), 'bake-')), was = fs.readFileSync(INDEX), cases = fs.readFileSync(CASES), old = JSON.parse(was).rooms[id]
   try {
-    const at = await fetchRoom(id, hold); lit(id, path.join(at, 'room.json'));
+    const at = await fetchRoom(id, hold); exposed(id, path.join(at, 'room.json')); lit(id, path.join(at, 'room.json'));
     // a room that is open to the sky is packed with what one sees from it
     if (read(path.join(ROOT, 'scripts/rooms/added.json'))[id]?.rim && !more.some((a) => a.startsWith('--around='))) more = [...more, `--around=${await fetchRoom('outside', path.join(hold, 'around'))}`]
     fs.writeFileSync(INDEX, '{ "rooms": {}, "skins": {} }\n')

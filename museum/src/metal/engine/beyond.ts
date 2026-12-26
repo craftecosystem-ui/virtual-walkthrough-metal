@@ -20,14 +20,16 @@ export function panels(): Panel[] {
   return out
 }
 /** The middle of the lit face nearest to a point: from there a panel has its light. */
-export function lightNear(meshes: readonly THREE.Mesh[], at: V3, face: V3): [number, number] | null {
-  let best = Infinity, got: [number, number] | null = null; const p = [0, 1, 2].map(() => new THREE.Vector3()), n = new THREE.Vector3(), e = new THREE.Vector3(), want = new THREE.Vector3(...face), to = new THREE.Vector3(...at), mid = new THREE.Vector3()
+export const lightNear = (meshes: readonly THREE.Mesh[], at: V3, face: V3): [number, number] | null => faceNear(meshes, at, face)?.light ?? null
+/** The same, and the mesh it belongs to. */
+export function faceNear(meshes: readonly THREE.Mesh[], at: V3, face: V3): { mesh: THREE.Mesh; light: [number, number] } | null {
+  let best = Infinity, got: { mesh: THREE.Mesh; light: [number, number] } | null = null; const p = [0, 1, 2].map(() => new THREE.Vector3()), n = new THREE.Vector3(), e = new THREE.Vector3(), want = new THREE.Vector3(...face), to = new THREE.Vector3(...at), mid = new THREE.Vector3()
   for (const m of meshes) {
     const a = m.geometry.getAttribute('position'), l = m.geometry.getAttribute('uv1'), ix = m.geometry.getIndex(); if (!l) continue
     for (let i = 0, count = ix ? ix.count : a.count; i < count; i += 3) {
       const k = [0, 1, 2].map((j) => (ix ? ix.getX(i + j) : i + j)); k.forEach((q, j) => p[j].fromBufferAttribute(a, q).applyMatrix4(m.matrixWorld)); mid.copy(p[0]).add(p[1]).add(p[2]).divideScalar(3)
       const d = mid.distanceToSquared(to); if (d >= best) continue; n.subVectors(p[1], p[0]).cross(e.subVectors(p[2], p[0])); if (n.lengthSq() < 1e-6 || n.normalize().dot(want) < 0.6) continue
-      best = d; got = [(l.getX(k[0]) + l.getX(k[1]) + l.getX(k[2])) / 3, (l.getY(k[0]) + l.getY(k[1]) + l.getY(k[2])) / 3]
+      best = d; got = { mesh: m, light: [(l.getX(k[0]) + l.getX(k[1]) + l.getX(k[2])) / 3, (l.getY(k[0]) + l.getY(k[1]) + l.getY(k[2])) / 3] }
     }
   }
   return got

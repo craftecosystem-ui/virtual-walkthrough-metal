@@ -20,9 +20,9 @@ test('the common exposure is shared until a brightness is set for the rooms, the
 test('every work, enlargements too, is made with the exposure of its room and the lamps as they were', () => {
   const s = src('engine/works.ts'); assert.equal(s.split('private made(').length - 1, 1); assert.match(s, /private made\(.*\n.*\n.*uExpo: this\.e\.lights\.expo\(slot\.zone, this\.e\.u\.uExpo\).*KEY_LIGHT.*RIM_LIGHT.*finish.*dims: null/); assert.deepEqual([KEY_LIGHT, RIM_LIGHT], [[1.5, 1.24, 0.92], [0.2, 0.24, 0.32]])
 })
-test('an enlargement shares the lamps and the finish of its coin, steps, panes and the hall behind the door the exposure of their room', () => {
+test('an enlargement shares the lamps and the finish of its coin, steps, panes, the hall behind the door and a closed way the exposure of their room', () => {
   assert.match(src('engine/works.ts'), /q\.finish !== coin\.finish/); assert.match(src('engine/works.ts'), /q\.uniforms\.uKey = coin\.uniforms\.uKey; q\.uniforms\.uRim = coin\.uniforms\.uRim/)
-  assert.equal(src('engine/house.ts').split('this.given(p').length - 1, 6); assert.ok(!src('engine/house.ts').includes('roomMaterial(this.e.u'))
+  assert.equal(src('engine/house.ts').split('this.given(p').length - 1, 7); assert.ok(!src('engine/house.ts').includes('roomMaterial(this.e.u'))
 })
 test('a work that is not to be opened is not opened through its case either', () => { assert.match(src('engine/engine.ts'), /pickCase\(.*pressOf\(plainId\(q\.piece\.id\)\) !== 'none'/) })
 test('the flames keep their own loudness under what is set for the room', () => { assert.match(src('sound/index.ts'), /q\.loud \* this\.set\(l\)\.own/) })

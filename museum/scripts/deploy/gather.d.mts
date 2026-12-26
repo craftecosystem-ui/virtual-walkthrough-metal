@@ -1,5 +1,5 @@
 export interface Archive { from: string; zip: string; sha256: string }
-export interface List { rooms: Record<string, { bake: string; zip: string; skins?: string }>; works: Archive[]; refused: Record<string, string> }
+export interface List { rooms: Record<string, { bake: string; expose: number; zip: string; skins?: string }>; works: Archive[]; refused: Record<string, string> }
 export interface Asset { name: string; digest: string; updated_at: string; size?: number }
 export interface Missing { id: string; title: string; slot: string; no: string[] }
 export function list(): List

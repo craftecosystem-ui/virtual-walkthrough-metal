@@ -106,7 +106,7 @@ export class Engine {
   async load(pieces: Piece[], onProgress: (n: number) => void) {
     onProgress(0.02); await Promise.all([MeshoptDecoder.ready, this.house.open(), this.post.develop().catch((x) => console.warn('[metal] film', x))]); if (this.dead) return
     const rough = theRough(); onProgress(0.12); await breath(); if (this.dead) return
-    const collider = colliderOf(rough); collider.movers = [this.gong]; this.plain = new Plain(this.scene, this.u, rough); this.visitor.attach(new Body(collider)); onProgress(0.3); await breath(); if (this.dead) return
+    const collider = colliderOf(rough); collider.movers = [this.gong, this.house.barred]; this.plain = new Plain(this.scene, this.u, rough); this.visitor.attach(new Body(collider)); onProgress(0.3); await breath(); if (this.dead) return
     this.ready = new Ready(this.gl, this.u, this.house.first, this.house.pictures.helped, [this.house.flames.light(new Float32Array([0, 0, 0, 0.06]), 'first')]); await this.ready.draw(this.post.scene); if (this.dead) return; this.post.run(null); onProgress(0.4)
     this.works.set(pieces); await this.gl.compileAsync(this.scene, this.camera).catch(() => {}); if (this.dead) return; onProgress(0.5)
     const first = [...this.placed.values()].filter((q) => FIRST_SEEN.includes(q.slot.zone)); await this.works.furnish(first, (k) => onProgress(0.5 + 0.48 * k)); if (this.dead) return

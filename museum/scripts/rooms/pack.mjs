@@ -33,6 +33,7 @@ const META = path.join(here, '../../src/metal'), table = (f) => JSON.parse(fs.re
 if (room.captures) room.captures = capsOf(room, choice)
 if (has('people.json')) room.skins[JSON.parse(fs.readFileSync(path.join(dir, 'people.json'), 'utf8')).skin] ??= {}
 for (const [k, v] of Object.entries(JSON.parse(fs.readFileSync(path.join(here, 'added.json'), 'utf8'))[id] ?? {})) room[k] ??= v
+if (typeof room.expose !== 'number') { console.error(`${id} is NOT packed: its exposure is not told ("expose" in room.json, in stops; 0 for a bake that is bright by itself). Without it the museum would take 0.5.`); process.exit(1) }
 if (room.beams) { const all = room.beams.length; room.beams = mirrored(room.beams, chosen(room.dark, args.filter((a) => a.startsWith('--try=')).flatMap((a) => a.slice(6).split(',')))); if (room.beams.length < all) say(`${all - room.beams.length} of ${all} lamps give light but no highlight`) }
 await MeshoptEncoder.ready; await MeshoptDecoder.ready
 const waiting = JSON.parse(fs.readFileSync(path.join(here, 'waiting.json'), 'utf8')) // packed, but not shown to visitors until it has been seen

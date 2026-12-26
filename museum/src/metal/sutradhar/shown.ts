@@ -13,8 +13,11 @@ export const first = <T>(all: readonly T[], ids: readonly string[], id: (x: T) =
 /** The way into these leads only through another room. */
 const BEHIND: Partial<Record<string, string>> = { images: 'lamps', steps: 'lamps', dancer: 'steps', bazaar: 'treasury' }
 export const closedIn = (l: readonly string[], id: string): boolean => l.length > 0 && (l.includes(id) || (id in BEHIND && closedIn(l, BEHIND[id]!)))
-export const closed = (id: string): boolean => touched() && closedIn(setting('rooms', 'closed'), id)
-export const anyClosed = () => touched() && setting('rooms', 'closed').length > 0
+let missing: ReadonlySet<string> = new Set()
+/** The rooms that are not built, as the list of the packed rooms tells. Nobody is led into one, whatever the curators set. */
+export const notBuilt = (ids: Iterable<string>) => { missing = new Set(ids) }
+export const closed = (id: string): boolean => missing.has(id) || (touched() && closedIn(setting('rooms', 'closed'), id))
+export const anyClosed = () => missing.size > 0 || (touched() && setting('rooms', 'closed').length > 0)
 export const roomsShown = () => first(ZONES, setting('rooms', 'order'), (z) => z.id).filter((z) => !closed(z.id))
 /** A room's short name on the map, or nothing. */
 export const shortOf = (id: ZoneId, lang: string) => setting('map', 'label', { room: id, lang })
@@ -27,8 +30,8 @@ export function arriveAt(id: ZoneId, obs?: Round): Pose {
 }
 
 /* ---- things to do */
-export const stationsShown = (): readonly Station[] => (touched() ? STATIONS.filter((s) => !closed(s.zone) && (s.kind !== 'market' || setting('bazaar', 'on'))) : STATIONS)
-export const stationShown = (id: string) => !touched() || stationsShown().some((s) => s.id === id)
+export const stationsShown = (): readonly Station[] => (touched() || anyClosed() ? STATIONS.filter((s) => !closed(s.zone) && (s.kind !== 'market' || setting('bazaar', 'on'))) : STATIONS)
+export const stationShown = (id: string) => (!touched() && !anyClosed()) || stationsShown().some((s) => s.id === id)
 
 /* ---- the entries of the side panel, and their buttons and keys */
 const WHEN: Partial<Record<string, () => boolean>> = {

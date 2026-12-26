@@ -8,11 +8,11 @@ import { levels, weighed } from '../../scripts/deploy/count.mjs'
 import { archives, compared, faults, list, wanted } from '../../scripts/deploy/gather.mjs'
 import { broken, files, joined, mirroredOnly } from '../../scripts/deploy/rooms.mjs'
 
-const D = 'a'.repeat(64), l = () => ({ rooms: { brass: { bake: 'fc594d2', zip: D, skins: D } }, works: [{ from: 'metal-works-1', zip: 'brass.zip', sha256: D }], refused: { 'body-2.zip': 'withdrawn' } })
+const D = 'a'.repeat(64), l = () => ({ rooms: { brass: { bake: 'fc594d2', expose: 0, zip: D, skins: D } }, works: [{ from: 'metal-works-1', zip: 'brass.zip', sha256: D }], refused: { 'body-2.zip': 'withdrawn' } })
 const there = () => ({ 'metal-baked': [{ name: 'brass-fc594d2.zip', digest: `sha256:${D}`, updated_at: '2026-01-02' }, { name: 'brass-fc594d2-skins.zip', digest: `sha256:${D}`, updated_at: '2026-01-02' }], 'metal-works-1': [{ name: 'brass.zip', digest: `sha256:${D}`, updated_at: '2026-01-01' }] })
 
 test('the list that is committed is sound, and holds none of the two archives that were withdrawn', () => {
-  const v = list(); assert.deepEqual(faults(v), []); assert.deepEqual(Object.keys(v.refused), ['body-2.zip', 'thread-2.zip', 'house-1817e17.zip']); assert.ok(archives(v).length > 70); assert.deepEqual(archives(v).filter((a) => /^crossings-/.test(a.zip)).map((a) => a.zip), ['crossings-2.zip']) // a bake may bring its skins with it
+  const v = list(); assert.deepEqual(faults(v), []); assert.match(faults({ ...v, rooms: { brass: { ...v.rooms.brass, expose: undefined as never } } }).join(), /exposure is not told/); assert.equal(v.rooms.brass.expose, 0); assert.deepEqual(Object.keys(v.refused), ['body-2.zip', 'thread-2.zip', 'house-1817e17.zip']); assert.ok(archives(v).length > 70); assert.deepEqual(archives(v).filter((a) => /^crossings-/.test(a.zip)).map((a) => a.zip), ['crossings-2.zip']) // a bake may bring its skins with it
 })
 test('an archive that was withdrawn is refused by its name', () => {
   const v = l(); v.works.push({ from: 'metal-works-2', zip: 'body-2.zip', sha256: D }); assert.match(faults(v).join(), /body-2\.zip is REFUSED: withdrawn/)
