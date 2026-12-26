@@ -177,7 +177,7 @@ def doors(R):
 def drum(R, id_, high, r):
     """A stand: a plain drum of dark steel, a polished edge, a shadow line at the foot."""
     s = STAND[id_]
-    x, z = abs(s["x"]) if "hall" not in id_ else s["x"], s["z"]
+    x, z = abs(s["x"]) if "herald" not in id_ else s["x"], s["z"]
     R.turned("steel", soften([(r * .93, 0), (r * .93, .045), (r, .05, .006), (r * .955, high - .03, .0), (r * .985, high - .022, .004), (r * .985, high, .006), (r * .96, high)], .008, 3), (x, Y, z), 32, dens=1.1)
     R.turned("steel", [(r * .965, high), (1e-9, high)], (x, Y, z), 32, dens=1.6, flat=True)
     R.stands[id_] = {"top": round(high, 3)}
