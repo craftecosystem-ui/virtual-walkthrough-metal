@@ -22074,6 +22074,1014 @@
      "turned"
     ]
    }
+  },
+  {
+   "id": "75c91dcc",
+   "model": "75c91dccd4414ba5b321c05ba89f687d",
+   "title": "Comb from a sunken ship",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "west-6",
+   "where": "as placed",
+   "height": 0.0454,
+   "width": 0.06,
+   "depth": 0.0039,
+   "sizeAsStated": "not told",
+   "sizeFrom": "estimated from like combs: width 6 cm",
+   "sizeNote": "Estimated: the page gives no size.",
+   "sacred": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its teeth: must be held",
+   "hold": "Two hooks under the outer teeth and a leaf behind.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Museovirasto Museiverket Finnish Heritage Agency",
+   "holder": "Finnish Heritage Agency, Helsinki",
+   "number": "H62100:98",
+   "link": "https://sketchfab.com/3d-models/75c91dccd4414ba5b321c05ba89f687d",
+   "record": null,
+   "date": "Before 1790",
+   "place": "Found in the sea off Finland",
+   "material": "Metal",
+   "unknown": [],
+   "note": "Upright, flat to the front, the teeth below.",
+   "faults": "Colour, metal and roughness are those of the 3D model. Median colour of the surface, linear: [0.1384, 0.117, 0.0976].",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 290000,
+   "files": {
+    "far": {
+     "file": "web/pieces/75c91dcc.far.glb",
+     "triangles": 4800,
+     "bytes": 161984
+    },
+    "near": {
+     "file": "web/pieces/75c91dcc.glb",
+     "triangles": 89998,
+     "bytes": 1579124
+    },
+    "full": {
+     "file": "web/pieces/75c91dcc.full.glb",
+     "triangles": 290000,
+     "bytes": 4122284
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      0.12
+     ],
+     [
+      "y",
+      -0.61
+     ],
+     [
+      "z",
+      1.53
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "9115e130",
+   "model": "9115e1300bb94857b7ad05ad416b7d9e",
+   "title": "Ring that hides a scent",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "west-7",
+   "where": "as placed",
+   "height": 0.024,
+   "width": 0.0228,
+   "depth": 0.03,
+   "sizeAsStated": "height 3 cm",
+   "sizeFrom": "scaled: greatest measure 3 cm",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "must be held",
+   "hold": "A small leaf behind and a peg through the band.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Museum Collection of the Sosenko Family Foundation, Kraków",
+   "number": "FZRS/113",
+   "link": "https://sketchfab.com/3d-models/9115e1300bb94857b7ad05ad416b7d9e",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1593",
+   "date": "",
+   "place": "",
+   "material": "Metal, gilding, pearl",
+   "unknown": [
+    "date",
+    "place"
+   ],
+   "note": "The top of the ring looks to the front.",
+   "faults": "Colour, metal and roughness are those of the 3D model. Median colour of the surface, linear: [0.4621, 0.2705, 0.0976].",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 290000,
+   "files": {
+    "far": {
+     "file": "web/pieces/9115e130.far.glb",
+     "triangles": 2500,
+     "bytes": 114144
+    },
+    "near": {
+     "file": "web/pieces/9115e130.glb",
+     "triangles": 90000,
+     "bytes": 1719212
+    },
+    "full": {
+     "file": "web/pieces/9115e130.full.glb",
+     "triangles": 290000,
+     "bytes": 4817848
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      -90.0
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "739ba0a3",
+   "model": "739ba0a3034941a68fb252a88c7a5ac4",
+   "title": "Belt with plates of brass",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "west-17",
+   "where": "as placed",
+   "height": 0.0749,
+   "width": 0.3525,
+   "depth": 0.3516,
+   "sizeAsStated": "width 7.5 cm, length 109 cm",
+   "sizeFrom": "scaled: width of the belt 7.5 cm",
+   "sizeNote": null,
+   "sacred": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands level by itself on its edge, closed as if worn",
+   "hold": "A round top 40 cm across.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Museum of the Academy of Fine Arts in Kraków",
+   "number": "Rz A 123",
+   "link": "https://sketchfab.com/3d-models/739ba0a3034941a68fb252a88c7a5ac4",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2290",
+   "date": "17th or 18th century",
+   "place": "Kept in Kraków, Poland",
+   "material": "Leather, brass",
+   "unknown": [],
+   "note": "The row of plates looks to the front; the two buckles are at the side.",
+   "faults": "Colour, metal and roughness are those of the 3D model. Median colour of the surface, linear: [0.2051, 0.1046, 0.0467].",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 290000,
+   "files": {
+    "far": {
+     "file": "web/pieces/739ba0a3.far.glb",
+     "triangles": 4498,
+     "bytes": 255340
+    },
+    "near": {
+     "file": "web/pieces/739ba0a3.glb",
+     "triangles": 109998,
+     "bytes": 3030712
+    },
+    "full": {
+     "file": "web/pieces/739ba0a3.full.glb",
+     "triangles": 290000,
+     "bytes": 8976264
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "62b95f1a",
+   "model": "62b95f1a1bbb47cc8855d690bfaf3497",
+   "title": "Etruscan mirror with the twins",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "west-20",
+   "where": "as placed",
+   "height": 0.1757,
+   "width": 0.0857,
+   "depth": 0.009,
+   "sizeAsStated": "not told",
+   "sizeFrom": "the measure of the 3D model itself, in metres: height 0.176; estimated",
+   "sizeNote": "Estimated: the file measures 0.176 m, the usual size of such mirrors.",
+   "sacred": false,
+   "game": false,
+   "weapon": false,
+   "rest": "must be held",
+   "hold": "Two hooks under the disc and a leaf behind.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Global Digital Heritage and GDH-Afrika",
+   "holder": "Museo Civico Archeologico e d’Arte Sacra Palazzo Corboli, Asciano",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/62b95f1a1bbb47cc8855d690bfaf3497",
+   "record": null,
+   "date": "4th century BCE",
+   "place": "Poggio Pinci, Asciano, Italy",
+   "material": "Bronze",
+   "unknown": [],
+   "note": "Upright, the handle below.",
+   "faults": "Colour, metal and roughness are those of the 3D model. Median colour of the surface, linear: [0.0513, 0.0865, 0.0844].",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 93426,
+   "files": {
+    "far": {
+     "file": "web/pieces/62b95f1a.far.glb",
+     "triangles": 2500,
+     "bytes": 124596
+    },
+    "near": {
+     "file": "web/pieces/62b95f1a.glb",
+     "triangles": 90000,
+     "bytes": 2379372
+    },
+    "full": {
+     "file": "web/pieces/62b95f1a.full.glb",
+     "triangles": 93426,
+     "bytes": 10653192
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      0.78
+     ],
+     [
+      "y",
+      -0.99
+     ],
+     [
+      "z",
+      -0.01
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "7c42c53b",
+   "model": "7c42c53bc50a4acc998becd3d3e26b12",
+   "title": "Gilded plate of a buckle with two birds",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "west-21",
+   "where": "as placed",
+   "height": 0.0265,
+   "width": 0.102,
+   "depth": 0.0141,
+   "sizeAsStated": "not told",
+   "sizeFrom": "the measure of the 3D model itself, read as millimetres: 102; estimated",
+   "sizeNote": "Estimated: the file counts 102 x 26 x 14, read as millimetres.",
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "must be held, or lies on a slope",
+   "hold": "Two hooks below and a leaf behind.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Arkeologisk Museum - University of Stavanger",
+   "holder": "Arkeologisk museum, University of Stavanger",
+   "number": "S11313b",
+   "link": "https://sketchfab.com/3d-models/7c42c53bc50a4acc998becd3d3e26b12",
+   "record": null,
+   "date": "800 to 850",
+   "place": "Suldal, Rogaland, Norway",
+   "material": "Bronze, gilding",
+   "unknown": [],
+   "note": "Lies along x, the gilded side to the front.",
+   "faults": "Colour, metal and roughness are those of the 3D model. Median colour of the surface, linear: [0.0704, 0.0742, 0.0273].",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 290000,
+   "files": {
+    "far": {
+     "file": "web/pieces/7c42c53b.far.glb",
+     "triangles": 2496,
+     "bytes": 204568
+    },
+    "near": {
+     "file": "web/pieces/7c42c53b.glb",
+     "triangles": 110000,
+     "bytes": 2978180
+    },
+    "full": {
+     "file": "web/pieces/7c42c53b.full.glb",
+     "triangles": 290000,
+     "bytes": 6967120
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      15.51
+     ],
+     [
+      "y",
+      7.3
+     ],
+     [
+      "z",
+      -6.14
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "36c682be",
+   "model": "36c682bed2524bafb2589647bdadd88f",
+   "title": "Belt fitting with leaves of silver",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "west-22",
+   "where": "as placed",
+   "height": 0.0429,
+   "width": 0.0276,
+   "depth": 0.0188,
+   "sizeAsStated": "length 9.2, width 2.65 cm",
+   "sizeFrom": "scaled by the 3D model itself: height 4.3 cm at a width of 2.76 cm",
+   "sizeNote": "The page gives 9.2 cm of length; the 3D model has the width of the page but only 4.3 cm of height, and its own measure was kept.",
+   "sacred": false,
+   "game": false,
+   "weapon": false,
+   "rest": "must be held, or lies on a slope",
+   "hold": "A leaf behind, with room for the two loops.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "LWL-Archäologie für Westfalen/Florian Westphal",
+   "holder": "LWL-Archäologie für Westfalen, Münster",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/36c682bed2524bafb2589647bdadd88f",
+   "record": null,
+   "date": "9th century",
+   "place": "Brilon-Alme, Germany",
+   "material": "Non-ferrous metal, gilding, silvering",
+   "unknown": [],
+   "note": "Upright, the silver leaves to the front.",
+   "faults": "Colour, metal and roughness are those of the 3D model. Median colour of the surface, linear: [0.0356, 0.0331, 0.0185].",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 289990,
+   "files": {
+    "far": {
+     "file": "web/pieces/36c682be.far.glb",
+     "triangles": 3000,
+     "bytes": 286452
+    },
+    "near": {
+     "file": "web/pieces/36c682be.glb",
+     "triangles": 109990,
+     "bytes": 5286672
+    },
+    "full": {
+     "file": "web/pieces/36c682be.full.glb",
+     "triangles": 289990,
+     "bytes": 11251200
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      2.11
+     ],
+     [
+      "y",
+      4.42
+     ],
+     [
+      "z",
+      0.08
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "6ac15e87",
+   "model": "6ac15e8707ad4f59a7ce272132962d39",
+   "title": "Bracelet with stamped rings",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "east-23",
+   "where": "as placed",
+   "height": 0.0268,
+   "width": 0.0647,
+   "depth": 0.069,
+   "sizeAsStated": "not told",
+   "sizeFrom": "the measure of the 3D model itself, read as millimetres: 69; estimated",
+   "sizeNote": "Estimated: the file counts 69 at its longest, which read as millimetres suits a bracelet.",
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands level by itself on its rim",
+   "hold": "A small flat plate.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Satakunta Museum | Satakunnan Museo",
+   "holder": "Satakunta Museum, Pori",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/6ac15e8707ad4f59a7ce272132962d39",
+   "record": null,
+   "date": "",
+   "place": "Finland (kept there)",
+   "material": "Bronze",
+   "unknown": [
+    "date"
+   ],
+   "note": "Lies on its rim, the opening to the side.",
+   "faults": "Colour, metal and roughness are those of the 3D model. Median colour of the surface, linear: [0.1274, 0.0331, 0.0103].",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 183714,
+   "files": {
+    "far": {
+     "file": "web/pieces/6ac15e87.far.glb",
+     "triangles": 2500,
+     "bytes": 102140
+    },
+    "near": {
+     "file": "web/pieces/6ac15e87.glb",
+     "triangles": 90000,
+     "bytes": 1566752
+    },
+    "full": {
+     "file": "web/pieces/6ac15e87.full.glb",
+     "triangles": 183714,
+     "bytes": 12654132
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      7.83
+     ],
+     [
+      "y",
+      -0.03
+     ],
+     [
+      "z",
+      0.43
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "a962c9c8",
+   "model": "a962c9c8127f44b0a2cab53c906d6ae9",
+   "title": "Bracelet from the Balkans, with star and crescent",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "east-24",
+   "where": "as placed",
+   "height": 0.0705,
+   "width": 0.0887,
+   "depth": 0.0806,
+   "sizeAsStated": "not told",
+   "sizeFrom": "the measure of the 3D model itself, in metres: 0.076 across; estimated",
+   "sizeNote": "Estimated: the file measures 0.076 m, which suits a bracelet.",
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands on its two ends",
+   "hold": "A small flat plate for both bracelets.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Global Digital Heritage and GDH-Afrika",
+   "holder": "Princely Court National Museum Complex, Târgoviște",
+   "number": "58608_AD",
+   "link": "https://sketchfab.com/3d-models/a962c9c8127f44b0a2cab53c906d6ae9",
+   "record": null,
+   "date": "18th century",
+   "place": "Balkans",
+   "material": "Metal",
+   "unknown": [],
+   "note": "Stands open side down, half turned to the visitor.",
+   "faults": "Colour, metal and roughness are those of the 3D model. Median colour of the surface, linear: [0.1529, 0.117, 0.0513].",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 150000,
+   "files": {
+    "far": {
+     "file": "web/pieces/a962c9c8.far.glb",
+     "triangles": 4054,
+     "bytes": 164776
+    },
+    "near": {
+     "file": "web/pieces/a962c9c8.glb",
+     "triangles": 90000,
+     "bytes": 2884440
+    },
+    "full": {
+     "file": "web/pieces/a962c9c8.full.glb",
+     "triangles": 150000,
+     "bytes": 6763928
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      55
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "3cdd8a20",
+   "model": "3cdd8a20791b45b384a8120aea7a969d",
+   "title": "Second bracelet from the Balkans",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "east-24",
+   "where": "as placed",
+   "height": 0.0705,
+   "width": 0.0879,
+   "depth": 0.0716,
+   "sizeAsStated": "not told",
+   "sizeFrom": "the measure of the 3D model itself, in metres: 0.076 across; estimated",
+   "sizeNote": "Estimated: the file measures 0.076 m, which suits a bracelet.",
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands on its two ends",
+   "hold": "A small flat plate for both bracelets.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Global Digital Heritage and GDH-Afrika",
+   "holder": "Princely Court National Museum Complex, Târgoviște",
+   "number": "392_2468",
+   "link": "https://sketchfab.com/3d-models/3cdd8a20791b45b384a8120aea7a969d",
+   "record": null,
+   "date": "18th century",
+   "place": "Balkans",
+   "material": "Metal",
+   "unknown": [],
+   "note": "Stands open side down, half turned to the visitor.",
+   "faults": "Colour, metal and roughness are those of the 3D model. Median colour of the surface, linear: [0.0685, 0.0648, 0.0497].",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 150000,
+   "files": {
+    "far": {
+     "file": "web/pieces/3cdd8a20.far.glb",
+     "triangles": 4436,
+     "bytes": 179664
+    },
+    "near": {
+     "file": "web/pieces/3cdd8a20.glb",
+     "triangles": 90000,
+     "bytes": 2765664
+    },
+    "full": {
+     "file": "web/pieces/3cdd8a20.full.glb",
+     "triangles": 150000,
+     "bytes": 6400148
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      55
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "55f80738",
+   "model": "55f80738fa0a4a9d96a7eb9cb5deb867",
+   "title": "Twisted arm ring of silver",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "east-25",
+   "where": "as placed",
+   "height": 0.0643,
+   "width": 0.08,
+   "depth": 0.0074,
+   "sizeAsStated": "not told",
+   "sizeFrom": "estimated from like arm rings: 8 cm across",
+   "sizeNote": "Estimated: the page gives no size.",
+   "sacred": false,
+   "game": false,
+   "weapon": false,
+   "rest": "must be held, or lies on a slope",
+   "hold": "Two hooks below and a leaf behind.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Museovirasto Museiverket Finnish Heritage Agency",
+   "holder": "Finnish Heritage Agency, Helsinki",
+   "number": "KM41847:1",
+   "link": "https://sketchfab.com/3d-models/55f80738fa0a4a9d96a7eb9cb5deb867",
+   "record": null,
+   "date": "About 800 to 1050",
+   "place": "Pohjola, Lieto, Finland",
+   "material": "Silver",
+   "unknown": [],
+   "note": "The ring faces the front.",
+   "faults": "Colour, metal and roughness are those of the 3D model. Median colour of the surface, linear: [0.15, 0.0953, 0.0887].",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 290000,
+   "files": {
+    "far": {
+     "file": "web/pieces/55f80738.far.glb",
+     "triangles": 2500,
+     "bytes": 126440
+    },
+    "near": {
+     "file": "web/pieces/55f80738.glb",
+     "triangles": 90000,
+     "bytes": 1557544
+    },
+    "full": {
+     "file": "web/pieces/55f80738.full.glb",
+     "triangles": 290000,
+     "bytes": 3621404
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      89.63
+     ],
+     [
+      "y",
+      -0.47
+     ],
+     [
+      "z",
+      5.4
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "eca69b5a",
+   "model": "eca69b5af4c44fb0bf968b343efad030",
+   "title": "Ribbed collar for the neck",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "east-26",
+   "where": "as placed",
+   "height": 0.0603,
+   "width": 0.1469,
+   "depth": 0.15,
+   "sizeAsStated": "not told",
+   "sizeFrom": "estimated from like collars: 15 cm across",
+   "sizeNote": "Estimated: the page gives no size.",
+   "sacred": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its lower rim",
+   "hold": "A small flat plate.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Annette G. Øvrelid/Arkeologisk Museum - University of Stavanger",
+   "holder": "Arkeologisk museum, University of Stavanger",
+   "number": "S1272",
+   "link": "https://sketchfab.com/3d-models/eca69b5af4c44fb0bf968b343efad030",
+   "record": null,
+   "date": "Bronze Age",
+   "place": "Sør-Braut, Klepp, Rogaland, Norway",
+   "material": "Bronze",
+   "unknown": [],
+   "note": "In the file the opening lies to the front right. Turned by +135 degrees about y the high ribbed side looks to the visitor and the opening lies behind.",
+   "faults": "Colour, metal and roughness are those of the 3D model. Median colour of the surface, linear: [0.0452, 0.0395, 0.0319].",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 235103,
+   "files": {
+    "far": {
+     "file": "web/pieces/eca69b5a.far.glb",
+     "triangles": 2997,
+     "bytes": 166756
+    },
+    "near": {
+     "file": "web/pieces/eca69b5a.glb",
+     "triangles": 109998,
+     "bytes": 2162460
+    },
+    "full": {
+     "file": "web/pieces/eca69b5a.full.glb",
+     "triangles": 235103,
+     "bytes": 7292460
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -15.0
+     ],
+     [
+      "y",
+      -60.4
+     ],
+     [
+      "z",
+      -6.06
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "5b2d3257",
+   "model": "5b2d32574a574074a3a4612388fce020",
+   "title": "Loop bracelet from Sussex",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "east-27",
+   "where": "as placed",
+   "height": 0.1183,
+   "width": 0.0997,
+   "depth": 0.1168,
+   "sizeAsStated": "not told",
+   "sizeFrom": "the measure of the 3D model itself, in metres: 0.118; estimated",
+   "sizeNote": "Estimated: the file measures 0.118 m.",
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands on its loop, touching the ground at three points",
+   "hold": "A small flat plate.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "MicroPasts/The British Museum",
+   "holder": "The British Museum, London",
+   "number": "1903 6-25.2",
+   "link": "https://sketchfab.com/3d-models/5b2d32574a574074a3a4612388fce020",
+   "record": null,
+   "date": "1400 to 1200 BCE",
+   "place": "Sussex, England",
+   "material": "Bronze",
+   "unknown": [],
+   "note": "The hook looks to the front.",
+   "faults": "Colour, metal and roughness are those of the 3D model. Median colour of the surface, linear: [0.1559, 0.1274, 0.0595].",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 100000,
+   "files": {
+    "far": {
+     "file": "web/pieces/5b2d3257.far.glb",
+     "triangles": 2868,
+     "bytes": 130200
+    },
+    "near": {
+     "file": "web/pieces/5b2d3257.glb",
+     "triangles": 70000,
+     "bytes": 1509516
+    },
+    "full": {
+     "file": "web/pieces/5b2d3257.full.glb",
+     "triangles": 100000,
+     "bytes": 2441800
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "0756bdac",
+   "model": "0756bdac0c1a4e4ab92d24f0890bb7e9",
+   "title": "Bracelet from the hoard of Pawłowice",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "east-28",
+   "where": "as placed",
+   "height": 0.066,
+   "width": 0.07,
+   "depth": 0.0154,
+   "sizeAsStated": "diameter about 7 cm",
+   "sizeFrom": "scaled: greatest width 7 cm",
+   "sizeNote": null,
+   "sacred": false,
+   "game": false,
+   "weapon": false,
+   "rest": "must be held, or lies on a slope",
+   "hold": "Two hooks below and a leaf behind.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Archaeological Museum in Kraków",
+   "number": "PAW 1/97/2",
+   "link": "https://sketchfab.com/3d-models/0756bdac0c1a4e4ab92d24f0890bb7e9",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1473",
+   "date": "About 900 BCE",
+   "place": "Pawłowice, Poland",
+   "material": "Bronze",
+   "unknown": [],
+   "note": "The ring faces the front.",
+   "faults": "Colour, metal and roughness are those of the 3D model. Median colour of the surface, linear: [0.0823, 0.0887, 0.0802].",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 289935,
+   "files": {
+    "far": {
+     "file": "web/pieces/0756bdac.far.glb",
+     "triangles": 2500,
+     "bytes": 81368
+    },
+    "near": {
+     "file": "web/pieces/0756bdac.glb",
+     "triangles": 89999,
+     "bytes": 1672532
+    },
+    "full": {
+     "file": "web/pieces/0756bdac.full.glb",
+     "triangles": 289935,
+     "bytes": 7904468
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      90.78
+     ],
+     [
+      "y",
+      4.32
+     ],
+     [
+      "z",
+      -5.81
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
   }
  ]
 }

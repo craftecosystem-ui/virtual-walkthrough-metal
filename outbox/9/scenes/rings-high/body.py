@@ -303,10 +303,15 @@ def cup(R, at, face, rise, r, skin="b-pale", hollow=.026):
     T = lambda P: np.stack([(P - at) @ side, (P - at) @ rise], -1)
     R.add(skin, P[:5], N[:5], T(P[:5]), look=face, dens=2.0)
     R.add("b-tin", P[4:], N[4:], T(P[4:]), look=face, dens=1.4)
-    Q = np.stack([way(v, deep(v) - .0035) for v in s[[0, 3, 5]]])  # its back, against the wall
-    R.add("b-tin", Q, -N[[0, 3, 5]], T(Q), look=-face, dens=1.0)
+    rear(R, np.stack([way(v, deep(v) - .0035) for v in s]), -N, T, face)
     R.tube("b-tin", way(1.0, deep(1.0) - .0017), .0028, 7, dens=1.0)
     R.turned("b-tin", [(1e-9, -.026), (.010, -.024), (.016, -.012), (.013, -.004)], at, 14, axis=face, dens=.8)
+
+
+def rear(R, Q, N, T, face):
+    """The back of a leaf, by itself: thinned for afar it must never come through the front."""
+    k = [0, 2, 5]
+    R.add("b-tin", Q[k], N[k], T(Q[k]), look=-face, dens=1.0)
 
 
 def held(R, top, f, lean, work, stand, size, times, touch, ground, skin="b-pale"):
@@ -614,7 +619,7 @@ def broad(R, warm):
         t = pt(1, a + 90, 0)
         more = 1 + .5 * (math.exp(-((a - FIELD - 26) / 13) ** 2))  # brighter beyond the dark field, behind the straight pin
         beam(R, pt(16.6, a, float(roof(16.6)) - .30), pt(OUTER, a, Y + 1.9), 88 * more, warm, (4.1, 1.3), 104, t)
-        beam(R, pt(20.6, a, float(roof(20.6)) - .30), pt(INNER, a, Y + 1.8), 24, (1, .78, .58), (4.9, 1.3), 110, t)
+        beam(R, pt(20.6, a, float(roof(20.6)) - .30), pt(INNER, a, Y + 1.8), 24 if a < 88 else 44, (1, .78, .58), (4.9, 1.3), 110, t)
         beam(R, pt(OUTER - .30, a, Y + .14), pt(19.0, a, Y + 5), 5, (1, .72, .50), (5.9, .05), 140, t)
 
 
@@ -664,7 +669,7 @@ def lead(R, part, z):
 
 
 # times its file, from the drawings of 67420e2, b8ab592 and 20742fb, carried over to these lamps; the first four, very dark bronzes, are given more light on purpose
-SEEN = {"zen18946607": .5, "zen18947577": .5, "zen18949287": .5, "zen18949274": .5, "zen18948056": .9, "zen18948056 x4": .9, "8b342c6a": 2.0, "8b342c6a x6": 2.0, "c7281659": 2.0, "c7281659 x2.5": 1.45,
+SEEN = {"88c18407": .95, "675678f1": 1.1, "zen18946607": .5, "zen18947577": .5, "zen18949287": .5, "zen18949274": .5, "zen18948056": .9, "zen18948056 x4": .9, "8b342c6a": 2.0, "8b342c6a x6": 2.0, "c7281659": 2.0, "c7281659 x2.5": 1.45,
         "1ce7763a": 1.5, "zen18946766": 1.9, "zen18949204": 2.85, "zen18949204 x3": 1.85, "zen4560326": 2.7, "zen4560326 x6": 2.6, "zen18946798": 1.1, "zen18946798 x5": .95, "f35af8dc x6": .75, "tro-TS1130": .75, "e543b1b4": 1.7, "e543b1b4 x3": 1.1}
 
 
@@ -687,6 +692,9 @@ def room():
     both(R, gallery)
     halls(R, P_, "body", Y, EDGE, vault, ENTRY, DOOR, ceiling, side="b-wall", end="b-wall", post=(12.4, 15.2, 21.6, 24.2), lampy=(3.15, 3.15), win=None, extra=lead, parts=(3, 6))
     figures(R)
+    for l in R.lamps:
+        if l["kind"] == "lamp":
+            l["power"] *= 1.5  # the red walls of the halls swallow much
     settle(R, seen=SEEN)
     R.rows = [near_by(q) for q in R.rows]
     return R
@@ -811,7 +819,7 @@ def blocked():
 
 def export():
     R = room()
-    R.export(skins.table("body"), covers=["body-hall-north", "body-hall-south", "body-east", "body-west"], captures=CAPTURES, hull=HULL, blocked=blocked(), near=lambda who: (.0022, 30) if who == "bar" else (.0015, 30) if who in STOUT else (.0007, 16), middle=(.007, 75, 6, 18), far=("ball", "drops", "held", "leant", "inlay", "arm", "second"), coarse=lambda who: (.020, 150) if who in ("hoop", "cup") else (.029, 180),
+    R.export(skins.table("body"), covers=["body-hall-north", "body-hall-south", "body-east", "body-west"], captures=CAPTURES, hull=HULL, blocked=blocked(), near=lambda who: (.0022, 30) if who == "bar" else (.0015, 30) if who in STOUT else (.0007, 16), middle=(lambda who: (.0012, 40) if who in ("cup", "rear") else (.007, 75), 6, 18), far=("ball", "drops", "held", "leant", "rear", "inlay", "arm", "second"), coarse=lambda who: (.020, 150) if who in ("hoop", "cup") else (.029, 180),
              shots=[dict(name=k, eye=r3(e), at=r3(a), fov=f) for k, (e, a, f) in SHOTS.items()])
 
 
