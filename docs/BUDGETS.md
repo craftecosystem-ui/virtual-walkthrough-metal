@@ -48,9 +48,9 @@ By the rule of the museum a room has at most 36 live lamps; all others are only 
 
 | Shape of a work | Triangles on average | All works together |
 |---|---:|---:|
-| From afar | 4,947 | 28 MB |
-| From near | 44,459 | 282 MB |
-| Right before the eyes | 276,904 | 1,024 MB |
+| From afar | 4,776 | 28 MB |
+| From near | 46,254 | 287 MB |
+| Right before the eyes | 265,425 | 1,031 MB |
 
 <!-- /works:weight -->
 

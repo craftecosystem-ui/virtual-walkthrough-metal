@@ -4,7 +4,7 @@ import sys
 import numpy as np
 
 import greats
-from base import C, CORE, F, H, MOULD, NET, O, PLACE, SPOTS, UP, XYZ, at, frame, q, ray
+from base import C, CORE, F, H, MOULD, NET, O, PLACE, SPOTS, UP, XYZ, at, frame, q, ray, SINK, back
 from form import WORKS
 from parts import TAU, curve, faces, rail, top, tube, turned, works
 from skins import paint
@@ -82,7 +82,7 @@ def pendant(b, u, w, y):
 
 def works_light(larges):
     big = {n: (k, p) for n, k, p in larges}
-    cups = [pendant(CORE, u, 2.55, 3.35) for u in (-.55, .45)]
+    cups = {e: [pendant(CORE, u, e * 2.55, 3.35) for u in (-.55, .45)] for e in (1, -1)}
     for n, (b, u, w, y) in SPOTS.items():
         s = greats.size(n)
         aim = XYZ[n] + UP * s[1] * .5
@@ -95,7 +95,7 @@ def works_light(larges):
                 lamps = [at(b, u * .8 + (.30 if u <= 0 else -.30), .98, 2.40)]
                 wide = 26
             elif b == CORE:
-                lamps = cups
+                lamps = cups[1 if w > 0 else -1]
             else:                                         # high in the net, above the belt
                 lamps = [at(b, e * .42, .46, 4.05) for e in (-1, 1)]
             for i, l in enumerate(lamps):
@@ -113,11 +113,12 @@ def light():
     H.light("melt", "POINT", c + UP * 4.50, 320, (1, .50, .18), size=.30)
     for i in range(6):                                    # the pool throws its light on the floor round the mould
         a = TAU * i / 6
-        H.light("melt", "SPOT", c + np.array([math.sin(a) * .5, 4.9, -math.cos(a) * .5]), 55, (1, .50, .18), size=.3, to=c + np.array([math.sin(a) * 2.3, 0, -math.cos(a) * 2.3]), wide=60, blend=1.0)
+        H.light("melt", "SPOT", c + np.array([math.sin(a) * .5, 4.9, -math.cos(a) * .5]), 30, (1, .50, .18), size=.3, to=c + np.array([math.sin(a) * 2.3, 0, -math.cos(a) * 2.3]), wide=60, blend=1.0)
     for e in (-1, 1):                                     # high and to either side: for the threads and the broken clay
         H.light("great", "SPOT", at(MOULD, e * 2.8, 3.6, 5.6), 1000 if e > 0 else 420, WARM, size=.10, to=at(MOULD, 0, .3, 1.75), wide=40, blend=.8)
         H.light("great", "SPOT", at(CORE, e * 3.0, 3.4, 5.4), 900 if e < 0 else 320, WARM, size=.10, to=at(CORE, -e * .3, 0, 2.35), wide=52, blend=.8)
         H.light("great", "SPOT", at(NET, e * 3.0, 3.2, 5.6), 700 if e > 0 else 300, WARM, size=.10, to=at(NET, 0, 0, 2.7), wide=56, blend=.8)
+    H.light("inside", "POINT", at(MOULD, 0, .55, 2.50), 14, WARM, size=.12)   # so that the hollow is warm, not black
     H.light("inside", "POINT", at(NET, 0, 0, 4.4), 30, WARM, size=.1)
     for i in range(24):                                   # what makes the one thread shine: narrow light along the wall
         a = TAU * (i + .5) / 24
@@ -138,12 +139,12 @@ if __name__ == "__main__":
     larges = greats.held()
     works_light(larges)
     light()
-    tops = {n: float(p[1]) for n, p in XYZ.items()}
+    tops = {n: float(p[1]) - SINK.get(n, 0) for n, p in XYZ.items()}
     shown = works(F, tops)
     for w in shown:
-        w["turn"] = 180 - PLACE[SPOTS[w["spot"]][0]][2]
+        w["turn"] = (360 if back(w["spot"]) else 180) - PLACE[SPOTS[w["spot"]][0]][2]
     shown += [{**next(w for w in shown if w["spot"] == n), "scale": k, "x": float(p[0]), "y": float(p[1]) + .002, "z": float(p[2]), "large": True, "size": [float(v) for v in greats.size(n) * k]} for n, k, p in larges]
-    near = [("wall", .014), ("thread", .009), ("laid", .0014), ("spirals", .001), ("plait", .0014), ("wound", .003), ("horse", .005), ("mane", .004), ("ball", .004), ("net", .0045), ("clay", .005), ("under", .01), ("coat", .003), ("rail", .014), ("lip", .012), ("boss", .006), ("holder", .0016), ("felt", .0003), ("hollow", .006), ("seat", .004), ("neck", .004)]
+    near = [("wall", .02), ("thread", .009), ("laid", .0014), ("spirals", .001), ("plait", .0014), ("wound", .003), ("horse", .005), ("mane", .004), ("ball", .006), ("net", .0045), ("clay", .005), ("under", .01), ("coat", .003), ("rail", .014), ("lip", .012), ("boss", .006), ("holder", .0016), ("felt", .0003), ("hollow", .006), ("seat", .004), ("neck", .004)]
     far = [("wall", .05), ("thread", .02), ("wound", .04), ("horse", .012), ("mane", .03), ("ball", .02), ("net", .02), ("clay", .03), ("under", .03), ("coat", .02), ("clayedge", .02), ("rail", .03), ("outer", .04), ("boss", .03), ("lip", .02), ("hollow", .03), ("rims", .015), ("ground", .02), ("neck", .015), ("seat", .015), ("rest", .02), ("loose", .01), ("stream", .01), ("inlay", .01), ("floor", .01)]
     dense = [("wall", 12), ("floor", 34), ("thread", 8), ("clay", 34), ("hollow", 20), ("felt", 250), ("holder", 50), ("horse", 34), ("wound", 34), ("laid", 24), ("spirals", 24), ("plait", 24), ("pearls", 12), ("net", 16), ("rail", 10), ("outer", 6), ("wires", 4)]
     ring = lambda b, r, u=0, w=0, n=16, ru=None: [[round(float(v), 3) for v in at(b, u + (ru or r) * math.sin(TAU * k / n), w + r * math.cos(TAU * k / n), 0)[[0, 2]]] for k in range(n)]

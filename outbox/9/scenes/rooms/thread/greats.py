@@ -63,6 +63,21 @@ def wall(name, look, out, w=None, n=40, m=64, rough=0.0, seed=1, inside=False, s
     return np.concatenate([ends[0][:, :1], ends[-1][:, -1:]], 1)
 
 
+def facets(name, look, G, out):
+    """A grid of places as separate flat faces, as clay breaks. `out` is a direction, or a function of the place, that the faces look to."""
+    a, b, c, d = G[:-1, :-1], G[:-1, 1:], G[1:, 1:], G[1:, :-1]
+    for tri in ((a, b, c), (a, c, d)):
+        P = np.stack([t.reshape(-1, 3) for t in tri], 1)
+        n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
+        ok = np.linalg.norm(n, axis=1) > 1e-9
+        P, n = P[ok], unit(n[ok])
+        o = out(P.mean(1)) if callable(out) else np.broadcast_to(out, n.shape)
+        n = n * np.where((n * o).sum(1) < 0, -1.0, 1.0)[:, None]
+        u = unit(np.cross(n, [.31, .9, .3]))
+        v = np.cross(n, u)
+        q.add(name, look, P.reshape(-1, 3), np.repeat(n, 3, 0), np.stack([(P * u[:, None]).sum(-1), (P * v[:, None]).sum(-1)], -1).reshape(-1, 2), np.arange(len(P) * 3).reshape(-1, 3))
+
+
 def edge(P, Q, name, look, seed, rows=5, much=.035):
     """The broken face between an outer and an inner wall: flakes, no smooth cut."""
     A, B = (np.concatenate([X[:, 0], X[::-1, -1]]) for X in (P, Q))
@@ -74,10 +89,8 @@ def edge(P, Q, name, look, seed, rows=5, much=.035):
         off = 0 if k in (0, 1) else much * np.interp(x, np.arange(0, len(A) + 2, 2), rng.uniform(-.7, 1, len(np.arange(0, len(A) + 2, 2))))
         G.append(A + (B - A) * k + m * (np.asarray(off) * np.ones(len(A)))[:, None])
     G = np.array(G)
-    N = normals(G)
-    N = N * np.where(np.einsum("ijk,jk->ij", N, m) < 0, -1.0, 1.0)[..., None]
-    s, d = arc(A), np.linalg.norm(A - B, axis=1)
-    q.add(name, look, G, N, np.stack([np.stack([s] * rows), np.linspace(0, 1, rows)[:, None] * d], -1), faces(rows, len(A)))
+    mid = A.mean(0)
+    facets(name, look, G, lambda p: unit(mid - p))
 
 
 def round_window(d):
@@ -130,16 +143,10 @@ def shards():
             Z = mid + (X - mid)[None] * K
             Y = np.stack([y * 0 + .085 + .05, y * .35 + (.085 + .035) * .65, y])
             P = at(MOULD, Z[..., 0], Z[..., 1], Y)
-            N = normals(P)
-            N[0] = [0, 1, 0]
-            N = N * np.where(N[..., 1:2] < 0, -1.0, 1.0)
-            q.add("shards", "clayin", P, N, Z + 3, faces(3, n + 1))
+            facets("shards", "clayin", P, np.array([0, 1.0, 0]))
         P = np.stack([at(MOULD, X[:, 0] * 1.0, X[:, 1], low), at(MOULD, X[:, 0], X[:, 1], hi)])
         c = at(MOULD, u, w, .04)
-        N = normals(P)
-        N = N * np.where(np.einsum("ijk,ijk->ij", N, P - c) < 0, -1.0, 1.0)[..., None]
-        s = arc(X)
-        q.add("shards", "clayin", P, N, np.stack([np.stack([s, s]), np.stack([low, hi])], -1), faces(2, n + 1))
+        facets("shards", "clayin", P, lambda p: p - c)
 
 
 def mould():
@@ -421,18 +428,18 @@ def net():
 # --- how the works are held ----------------------------------------------------------------------------------------------
 def tray(p, r, tail, look):
     """A small dark dish; the thread that holds it rolls itself once and a half round its edge."""
-    turned(q, "holder", "deep", curve([(.02, -.030), (r * .7, -.022), (r, -.004), (r + .002, .002)], 1), p, 26)
-    top(q, "felt", "felt", r + .002, .002, p, n=26)
+    turned(q, "holder", "deep", curve([(.02, -.030), (r * .7, -.022), (r, -.004), (r + .002, .002)], 1), p, 20)
+    top(q, "felt", "felt", r + .002, .002, p, n=20)
     d = tail - p
     a1 = math.atan2(d[0], -d[2]) - .9
-    t = np.linspace(0, 1, 26)
+    t = np.linspace(0, 1, 22)
     a = a1 - TAU * 1.35 * (1 - t)
     k = r + .010 + .016 * np.clip((t * 1.35 - .35) / 1.0, 0, 1)
     L = np.stack([p[0] + k * np.sin(a), p[1] + .004 - .018 * np.clip((t * 1.35 - .35) / 1.0, 0, 1), p[2] - k * np.cos(a)], -1)
     e = L[-1] + (L[-1] - L[-2]) * 2.4
-    m = e * .45 + tail * .55 - UP * .10
+    m = e * .45 + tail * .55 - UP * .05
     L = np.concatenate([L, way([L[-1], e, m, tail], 6)[1:]])
-    tube(q, "holder", look, L, .0125 + .006 * np.clip(np.linspace(-1, 1, len(L)), 0, 1), 5)
+    tube(q, "holder", look, L, (.0125 + .006 * np.clip(np.linspace(-1, 1, len(L)), 0, 1)) * np.minimum(1, .15 + np.arange(len(L)) / 5), 5)
 
 
 def size(n):
@@ -440,10 +447,18 @@ def size(n):
     return np.array([w["width"], w["height"], w["depth"]])
 
 
+def on_rim(u):
+    """The place on the lower edge of the mould's window below u."""
+    a, lo, hi = WINDOW
+    f = math.asin(u / 1.25)
+    y = (lo + hi) / 2 - (hi - lo) / 2 * (1 - (f / a) ** 2) ** (1 / 2.3)
+    return body(-f, np.array(y), .0)[0]
+
+
 def held():
     """Trays of all works; gives the enlargements: number, scale, place."""
     larges = []
-    ends = {MOULD: lambda u, w, y: at(MOULD, np.sign(u) * max(abs(u), .25) * 1.3, w - .55, y - .52), CORE: lambda u, w, y: DRUM[0].on(np.array([1.2 - u * .8]), np.array([-.30 - .15 * (w > 1)]), -.012)[0][0], NET: lambda u, w, y: at(NET, u * 1.45, -1.05 if abs(u) < .4 else -.86, y - .30)}
+    ends = {MOULD: lambda u, w, y: on_rim(u), CORE: lambda u, w, y: DRUM[0].on(np.array([1.2 - u * .8]), np.array([(math.pi if w < 0 else 0) - np.sign(w) * (.30 + .15 * (abs(w) > 1))]), -.06)[0][0], NET: lambda u, w, y: at(NET, u * 1.3, -math.sqrt(1.47 ** 2 - (u * 1.3) ** 2), y - .16)}
     look = {MOULD: "bronze", CORE: "wax", NET: "bronze"}
     for n, (b, u, w, y) in SPOTS.items():
         s = size(n)

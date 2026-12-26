@@ -37,7 +37,7 @@ class Band:
     def __init__(self, on, long, closed=True):
         self.on, self.long, self.closed = on, long, closed
 
-    def run(self, d, r, skin, step=.05, x0=0.0, x1=None, name="laid", m=5):
+    def run(self, d, r, skin, step=.05, x0=0.0, x1=None, name="laid", m=4):
         x1 = self.long if x1 is None else x1
         x = np.linspace(x0, x1, max(4, int((x1 - x0) / step)) + 1)
         lay(name, skin, *self.on(x, 0 * x + d), r, m, self.closed and x1 - x0 > self.long - 1e-6)
@@ -55,14 +55,14 @@ class Band:
         for p, k in zip(*self.on(x, 0 * x + d)):
             pearl(name, skin, p + k * r * .1, k, r)
 
-    def spirals(self, d, size, r, skin, turns=1.9, step=None, name="spirals", seg=7, flip=True):
+    def spirals(self, d, size, r, skin, turns=1.9, step=None, name="spirals", seg=10, flip=True):
         """Threads rolled up to small discs, every second one the other way round."""
         n = max(1, round(self.long / (step or size * 1.06)))
         for i in range(n):
             t = np.linspace(0, 1, int(turns * seg) + 1)
             a = TAU * turns * t * (-1 if flip and i % 2 else 1) + math.pi / 2
             k = r * .9 + (size / 2 - r * 1.9) * t
-            lay(name, skin, *self.on((i + .5) / n * self.long + k * np.cos(a), d + k * np.sin(a)), r, 4)
+            lay(name, skin, *self.on((i + .5) / n * self.long + k * np.cos(a), d + k * np.sin(a)), r, 3)
 
     def plait(self, d, wide, period, r, skin, name="plait", seg=7):
         """Three strands that truly pass over and under each other."""

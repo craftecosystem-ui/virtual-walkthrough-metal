@@ -1,7 +1,11 @@
-{"room": "thread", "web": true, "judge": true, "samples": 40, "seconds": 150, "exposure": 0.6,
+{"room": "thread", "web": true, "judge": true, "samples": 48, "seconds": 170, "exposure": 0.6,
  "shots": [
   {"name": "door", "from": [114, 11.4], "az": 294, "pitch": 7, "fov": 80},
   {"name": "middle", "from": [143, 4.6], "az": 323, "pitch": 3, "fov": 74},
-  {"name": "horse", "from": [104, 4.0], "az": 359, "pitch": 6, "fov": 74},
-  {"name": "net", "from": [200, 3.9], "az": 289, "pitch": 9, "fov": 76}
+  {"name": "horse", "judge": "middle", "from": [104, 4.0], "az": 359, "pitch": 6, "fov": 74},
+  {"name": "net", "judge": "middle", "from": [192, 4.4], "az": 276, "pitch": 9, "fov": 76},
+  {"name": "weights", "from": [62.8, 5.44], "az": 339.3, "pitch": -6.2, "fov": 46},
+  {"name": "flank", "from": [28.9, 7.56], "az": 170.8, "pitch": -5.7, "fov": 54},
+  {"name": "throne", "from": [143.5, 1.47], "az": 326.4, "pitch": -3.4, "fov": 50},
+  {"name": "gold", "from": [236.4, 6.29], "az": 304.1, "pitch": -10.1, "fov": 58}
  ]}
