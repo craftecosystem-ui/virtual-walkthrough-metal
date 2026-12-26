@@ -7,5 +7,11 @@
  { "from": "metal-works-2", "zip": "market-6-draw.zip", "sha256": "15234d9e663aee6ef4f83aa255fb817579f82190fd9441178f8b2a153b4c9357" },
  { "from": "metal-works-2", "zip": "voice-7b-draw.zip", "sha256": "5f5232be38a5a8250cda2eb686ef82863eafd7db320f04e858a9fdd3f3697488" },
  { "from": "metal-works-2", "zip": "crown-1-draw.zip", "sha256": "ca5a1c37ee8e903456ed0d7a55e2230b1e47a6b8ae0331d443e0f56806b15f53" },
- { "from": "metal-works-2", "zip": "crown-1b-draw.zip", "sha256": "6b30926835c8242750ac5561ce500fb0217e24a163881e5910395fdfe642669d" }
+ { "from": "metal-works-2", "zip": "crown-1b-draw.zip", "sha256": "6b30926835c8242750ac5561ce500fb0217e24a163881e5910395fdfe642669d" },
+ { "from": "metal-works-2", "zip": "sky-9-draw.zip", "sha256": "3b0c2541f89c02c8f2bb78a2c1496caac2593fc4ec2dca467a98794aa8da62b0" },
+ { "from": "metal-works-2", "zip": "sky-12-draw.zip", "sha256": "b618387a4bf59bedb9301b55017987fdd395550e9ebb2bfdbf0e95ac4f0cb125" },
+ { "from": "metal-works-2", "zip": "field-2-draw.zip", "sha256": "b6eed5f951f6b28ca0479beddc60f5742474ea1f8341275077ad0ac313b9bc81" },
+ { "from": "metal-works-2", "zip": "voice-9-draw.zip", "sha256": "6a9d92542ff7d79290d61ea796bddbfb1cd62bd1c4e12e792a4549d9a9f50a59" },
+ { "from": "metal-works-2", "zip": "body-9-draw.zip", "sha256": "25afff8685b2637cb02db4e454f46c9301881b39aaa2d3a071146a879a2c2264" },
+ { "from": "metal-works-2", "zip": "silver-7-draw.zip", "sha256": "79e3fdf2991165b062354f0bbeb0b23f1bf8e5e92ec71ef8b93e72989d113132" }
 ]
