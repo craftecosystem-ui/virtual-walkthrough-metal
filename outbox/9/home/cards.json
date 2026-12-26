@@ -1,0 +1,251 @@
+{
+ "rooms": [
+  {
+   "id": "copper",
+   "file": "copper.webp",
+   "size": [
+    1280,
+    720
+   ],
+   "source": "outbox/9/scenes/rooms/copper/look-vessel.jpg",
+   "kind": "detail",
+   "name": "The Copper Bell",
+   "line": "Every blow of the hammer is left standing and catches the light.",
+   "alt": "A large round copper vessel covered in hammer marks, shining under a wide copper dome, with evening hills behind it"
+  },
+  {
+   "id": "bronze",
+   "file": "bronze.webp",
+   "size": [
+    1280,
+    720
+   ],
+   "source": "outbox/9/scenes/rooms/bronze/pictures/middle.jpg",
+   "kind": "wide view",
+   "name": "The Bronze Bell",
+   "line": "Bronze walls fall in folds, brown where they are bare and green where age has touched them.",
+   "alt": "A slender standing Buddha of bronze on a pillar, before tall folded walls of brown and green bronze"
+  },
+  {
+   "id": "brass",
+   "file": "brass.webp",
+   "size": [
+    1280,
+    720
+   ],
+   "source": "outbox/9/scenes/rooms/brass/pictures/middle.jpg",
+   "kind": "wide view",
+   "name": "The Brass Bell",
+   "line": "Brass rings more than five metres high turn about a single globe.",
+   "alt": "A copper-coloured globe on a stepped stand, seen through the great brass rings of an armillary sphere"
+  },
+  {
+   "id": "thread",
+   "file": "thread.webp",
+   "size": [
+    1280,
+    720
+   ],
+   "source": "outbox/9/scenes/rooms/thread/look-door.jpg",
+   "kind": "wide view",
+   "name": "The Thread Bell",
+   "line": "Wax thread, clay and fire: how a metal figure begins as something soft.",
+   "alt": "A net of cast bronze, a broken clay mould with a bright round window, and a tall clay horse half wound with threads of wax"
+  },
+  {
+   "id": "iron",
+   "file": "iron.webp",
+   "size": [
+    1280,
+    720
+   ],
+   "source": "outbox/9/scenes/rooms/iron/look-helmet.jpg",
+   "kind": "work",
+   "name": "The Iron Bell",
+   "line": "Dark, heavy and exact: a helmet, a lock, a hammer, a pair of candlesticks.",
+   "alt": "A black and white steel helmet with a high comb and a pointed peak, before a dark iron shield"
+  },
+  {
+   "id": "bidri",
+   "file": "bidri.webp",
+   "size": [
+    1280,
+    720
+   ],
+   "source": "outbox/9/scenes/rooms/bidri/pictures/make.jpg",
+   "kind": "detail",
+   "name": "The Bidri Bell",
+   "line": "Flowers of silver let into black metal, so fine that they look drawn.",
+   "alt": "A long curved band of black metal inlaid with silver flowers, leaves and small stars"
+  },
+  {
+   "id": "silver",
+   "file": "silver.webp",
+   "size": [
+    1280,
+    720
+   ],
+   "source": "outbox/9/scenes/rooms/silver/look-fountain.jpg",
+   "kind": "work",
+   "name": "The Silver Bell",
+   "line": "Moonlight on beaten silver, and a fountain made for a table in Paris 700 years ago.",
+   "alt": "A tall gilded table fountain with towers and small figures, before polished discs of silver and dark blue"
+  },
+  {
+   "id": "gold",
+   "file": "gold.webp",
+   "size": [
+    1280,
+    720
+   ],
+   "source": "outbox/9/scenes/rooms/gold/pictures/coins-29.jpg",
+   "kind": "work",
+   "name": "The Gold Bell",
+   "line": "Four coins no wider than a thumb, and behind them one of them many times as large.",
+   "alt": "A greatly enlarged Roman gold coin with an emperor in armour, above four real ones in their true size"
+  },
+  {
+   "id": "fire",
+   "file": "fire.webp",
+   "size": [
+    1280,
+    720
+   ],
+   "source": "outbox/9/scenes/rooms/fire/pictures/stream.jpg",
+   "kind": "craft",
+   "name": "The Fire",
+   "line": "Metal runs from the ladle into the mould, and a bell begins.",
+   "alt": "A bright stream of molten metal pours from a hanging ladle into a clay bell mould, in a hall of brick"
+  },
+  {
+   "id": "house",
+   "file": "house.webp",
+   "size": [
+    1280,
+    720
+   ],
+   "source": "outbox/9/scenes/rooms/house/pictures/west-south.jpg",
+   "kind": "wide view",
+   "name": "The House",
+   "line": "A home at evening, where the pots and jugs lie on swings among cushions.",
+   "alt": "Metal vessels on cushions along a wide swing hung from chains, in a red-floored room with small fires glowing in the walls"
+  },
+  {
+   "id": "voice",
+   "file": "voice.webp",
+   "size": [
+    1280,
+    720
+   ],
+   "source": "outbox/9/scenes/rooms/voice/pictures/door.jpg",
+   "kind": "wide view",
+   "name": "The Voice",
+   "line": "Bells stand and hang in the mouths of great brass horns, and golden leaves run along the wall.",
+   "alt": "A large hammered gong on a blue-green wall under rows of golden leaves; at the right, great horns with bells standing in their mouths"
+  },
+  {
+   "id": "body",
+   "file": "body.webp",
+   "size": [
+    1280,
+    720
+   ],
+   "source": "outbox/9/scenes/rooms/body/pictures/door.jpg",
+   "kind": "wide view",
+   "name": "The Body",
+   "line": "A dress pin grown larger than a person, for all that metal has held and adorned.",
+   "alt": "A giant spring of silvery wire in a dark red room, with gold ornaments standing behind it where a body would wear them"
+  },
+  {
+   "id": "lamp",
+   "file": "lamp.webp",
+   "size": [
+    1280,
+    720
+   ],
+   "source": "outbox/9/scenes/rooms/lamp/pictures/first.jpg",
+   "kind": "work",
+   "name": "The Lamp",
+   "line": "A whole room shaped like an oil lamp, with small flames along its rim.",
+   "alt": "An old oil lamp of bronze with a curling handle, on a round stand between two rows of small flames"
+  },
+  {
+   "id": "crown",
+   "file": "crown.webp",
+   "size": [
+    1280,
+    720
+   ],
+   "source": "outbox/9/scenes/rooms/crown/pictures/door.jpg",
+   "kind": "wide view",
+   "name": "The Crown",
+   "line": "A lotus of eight metals opens above the clouds, and in a ring of small flames Shiva dances.",
+   "alt": "A bronze Nataraja on a high stand in a ring of small oil lamps, before great open leaves of worked metal and an evening sky"
+  }
+ ],
+ "later": [
+  {
+   "id": "round",
+   "name": "The Round",
+   "why": "gets its card with its last bake"
+  },
+  {
+   "id": "sky",
+   "name": "The Sky",
+   "why": "gets its card with its last bake"
+  },
+  {
+   "id": "market",
+   "name": "The Market",
+   "why": "gets its card with its last bake"
+  },
+  {
+   "id": "field",
+   "name": "The Field",
+   "why": "gets its card with its last bake"
+  },
+  {
+   "id": "lip",
+   "name": "The Lip",
+   "why": "gets its card with its last bake"
+  }
+ ],
+ "features": [
+  {
+   "id": "f-bell",
+   "file": null,
+   "name": "Walk up to the Great Bell",
+   "take": "The whole bell from outside, from where the visit starts, with a person on the path for its size."
+  },
+  {
+   "id": "f-sound",
+   "file": null,
+   "name": "Sounds",
+   "take": "A visitor striking one of the works that may be rung, close by, in the Brass Bell or at the gong."
+  },
+  {
+   "id": "f-games",
+   "file": null,
+   "name": "Games",
+   "take": "A game open in the Fire, with its place of work behind it."
+  },
+  {
+   "id": "f-map",
+   "file": null,
+   "name": "Map",
+   "take": "The map open in a room, with the own place marked on it."
+  },
+  {
+   "id": "f-languages",
+   "file": null,
+   "name": "Languages",
+   "take": "The list of languages open over a room, with names in their own scripts."
+  },
+  {
+   "id": "f-night",
+   "file": null,
+   "name": "Night",
+   "take": "The bell under the night sky with the large moon, lamps lit inside."
+  }
+ ]
+}

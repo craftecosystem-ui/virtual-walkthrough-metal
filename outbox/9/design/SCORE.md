@@ -16,7 +16,7 @@ Both plans measured by the same script on 24 December.
 | Usual longest view from a spot, m | 74 | 29 | well under half the building |
 | Curved share of the walls | 61 % | 81 % | by the idea |
 | Walls on the two main axes | 11 % | 6 % | under 40 % |
-| Stands | 190 | 419 | |
+| Stands | 190 | 422 | |
 | Stands per named space | 9.0 | 11.9 | 3 to 10 |
 
 **Where it is worse than the rule.** 35 names are more than a visitor keeps in mind, and 12 stands for each are above the advice. So the map shows ten floors and eight bells only; the names of the two halves of a ring stand over their doors and nowhere else. The whole walk is long, 3.9 km, of it 1.5 km in the two ways inside the wall. Nobody has to walk it: the gong joins all floors, and every ring is a round of its own of 127 to 194 m.
