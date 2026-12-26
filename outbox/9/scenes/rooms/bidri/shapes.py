@@ -13,6 +13,7 @@ CUSP = [k * 45 for k in range(8)]
 H = Hall("bidri", cap=6.5, cusps=CUSP, cuts=CUSP, n=96)
 F, O, q, C = H.F, H.O, H.q, H.C
 R = Ribbon(C)
+STOP = 2 ** .5
 UP = np.array([0, 1.0, 0])
 WARM, COOL, CLEAR = (1, .90, .77), (.80, .89, 1), (.95, .97, 1)
 SHELF = 1.05
@@ -188,6 +189,9 @@ def main(export=False):
     near = [("wall", .012), ("cap", .012), ("edge2", .05), ("ribs", .006), ("ribbon-edge", .0008), ("ribbon", .0006), ("line", .003), ("rim", .003), ("floor", .002), ("rail", .016), ("stands", .0012), ("bases", .0006), ("holders", .0008), ("lip", .005), ("outer", .02), ("edge", .01), ("lid", .002), ("boss", .006)]
     far = [("wall", .06), ("cap", .06), ("outer", .03), ("ribs", .03), ("ribbon", .010), ("rail", .030), ("stands", .010), ("lip", .01), ("edge", .03), ("line", .01)]
     dense = [("floor", 40), ("ribbon", 40), ("stands", 36), ("bases", 40), ("holders", 30), ("rail-panel", 18), ("rail", 20), ("lip", 18), ("wall", 20), ("cap", 14), ("ribs", 12), ("line", 24), ("rim", 14), ("outer", 7), ("edge", 10)]
+    # drawn and baked at exposure 0: every lamp carries the half stop that the picture was judged with
+    for l in H.lights:
+        l["power"] *= STOP
     H.finish(spots, dict(tops=tops, blocked=blocked(), captures=[{"file": "cap-1.npy", "at": [float(v) for v in spot(200, 2.2, 1.9, C)]}]), near, far, dense, skip=("bases", "holders", "rim", "boss"), export=export, turn=9)
     print("live lamps", sum(l["name"] in LIVE for l in H.lights), "of", len(H.lights))
 

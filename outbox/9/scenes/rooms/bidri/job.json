@@ -53,5 +53,11 @@
    "pitch": -22.8,
    "fov": 46
   }
- ]
+ ],
+ "exposure": 0,
+ "sky": 1.414,
+ "sunPower": 0.707,
+ "flame": 134,
+ "coreLamps": 127.3,
+ "coreLight": 7.07
 }

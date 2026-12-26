@@ -206,7 +206,7 @@ def plain(t):
     paint.ring(ME, t, tile=.6, n=512, rough=(.20, .38))
     paint.ring(ME, t, name="filed", metal=(.55, .56, .575), old=(.34, .345, .35), tile=.6, n=512, rough=(.30, .48))
     paint.ring(ME, t, name="edge", metal=(.90, .895, .875), old=(.66, .65, .63), tile=.6, n=512, rough=(.34, .46))
-    flat(ME, "lampglow", (1, .9, .78), t, glow=(16, 14, 11))
+    flat(ME, "lampglow", (1, .9, .78), t, glow=(22.6, 19.8, 15.6))
     w, W_, H_ = 512, .40, .80
     px = W_ / w
     X, Y = np.meshgrid((np.arange(w) + .5) * px, (np.arange(2 * w) + .5) * px)
