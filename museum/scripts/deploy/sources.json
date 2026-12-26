@@ -19,7 +19,7 @@
     "silver": { "bake": "7a00c0e", "expose": 0, "zip": "b9f4b366abf638d5e887f0242411321ed9290e842c958e51ad6b6f8331011a81", "skins": "3b6f8bc1497b851f780ea366b163151eb7130da2e5036abd94b1480763e58c80" },
     "sky": { "bake": "8f84b51", "expose": 0, "zip": "495e0370ac9138607298fab04215dc12364d40279c91b3671d2305f28cf89dba", "skins": "aba2295ed6e912376db203e04b362dff97135210363e08fe452e5536bcd23796" },
     "thread": { "bake": "eb59a4a", "expose": 0, "open": "the wall's picture is drawn together under the crown, and beside the net's door there is less than 2.1 m of headroom; its middle is free", "zip": "df545540a79237756e77380cb6606af67c39221f8868da56a8165e17a4344c6c", "skins": "2f640450f989c89576024aee6ce22032afd78fdf38d03d7a2620f60e0f52fa42" },
-    "voice": { "bake": "4c7f8e3", "expose": 0, "zip": "515cdcbf67f4192980232a8e36945b65536bd3fd290280bda45d660952a80dd3", "skins": "3a961347d12f95808244c9af3dd152fe07361ccf323905ce11bd69d386c8bbd5" }
+    "voice": { "bake": "8fb80bb", "expose": 0, "zip": "5a2c99da11c515fb8cb3dc1f1ae0b450e10ecb05e880095ea47ed43f278d9d67", "skins": "b25f0c3d1ce7d826796e32770579eb67041f78c0b2f57ea98d6a7c027df85404" }
   },
   "works": [
     { "from": "metal-works-1", "zip": "brass.zip", "sha256": "64daeeb7d68b1aa086e7b005c2fede0dbf6778880944568ff7ab753495dca126" },
