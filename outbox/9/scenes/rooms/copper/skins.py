@@ -68,7 +68,7 @@ def courses(m):
 
 
 def rounds(a, s, r, m, parts, seed):
-    """Even courses of round, shallow blows that overlap like tiles: each course begins .382 of a blow further than the last. Gives the slopes, the line of first blows and how near the edge of a blow is."""
+    """Even courses of round, shallow blows that overlap like tiles: each course begins .382 of a blow further than the last. Gives the slopes, the line of first blows (in free courses: a tone for each blow) and how near the edge of a blow is."""
     S, W, U = courses(m)
     i0, piece = np.floor(np.interp(s, S, U)), TAU / parts
     sa, sb, line, total, best, second = (np.zeros(a.shape, np.float32) for _ in range(6))
@@ -94,7 +94,7 @@ def rounds(a, s, r, m, parts, seed):
             h = 2 * m["rim"] * (.85 + .30 * dice(i, k, seed + 4)) / w
             sa += on * (dx * h / long ** 2 + (dice(i, k, seed + 5) - .5) * 2 * m["lean"])
             sb += on * (dy * h + (dice(i, k, seed + 6) - .5) * 2 * m["lean"])
-            line += on * (k == turn) * (loose == 1)
+            line += on * ((k == turn) if loose == 1 else dice(i, k, seed + 8))
             total += on
             second = np.where(on > best, best, np.maximum(second, on))
             best = np.maximum(best, on)
@@ -110,12 +110,12 @@ def dots(a, s, r, at, step=.050, size=.017):
     return dx / size * .42 * on, dy / size * .42 * on, on
 
 
-LONG = dict(rim=.115, lean=.012, soft=34, small=.150, large=.235, long=2.8, free=1.6)   # long, shallow courses of the fields
+LONG = dict(rim=.100, lean=.016, soft=13, small=.170, large=.260, long=1.5, free=3.0)   # broad, shallow blows of the fields
 
 
 def sheet(a, s, r, m, f):
     above = bool((s > (BELT[0] + BELT[1]) / 2).any())
-    sa, sb, _, edge = rounds(a, s, r, LONG, 4 if above else 8, 20)
+    sa, sb, tone, edge = rounds(a, s, r, LONG, 4 if above else 8, 20)
     c, rough = np.broadcast_to(FIELDS[0][0], (*s.shape, 3)), np.full(s.shape, FIELDS[0][1], np.float32)
     band = np.zeros(s.shape, np.float32)
     for (lo, hi), (colour, dull) in zip(BANDS, FIELDS[1:]):
@@ -125,9 +125,10 @@ def sheet(a, s, r, m, f):
     c = c * (.90 + .20 * m[..., 1])[..., None]
     up = np.where(s < BELT[0], (s - LIP) / (BELT[0] - LIP), (s - BELT[1]) / (BANDS[1][0] - BELT[1]))
     near = 1 - smooth(.05, .75, up)                       # strong over the hem, a breath higher up
-    c = mix(c, c * .55, edge * (.10 + .22 * near))
-    rough = rough + .025 * f[..., 0]
-    calm = .22 + .78 * near
+    c = c * (.87 + .26 * tone)[..., None]                 # no two blows take the fire alike: so they are read from the door, whatever the light
+    c = mix(c, c * .55, edge * (.24 + .08 * near))
+    rough = rough + .025 * f[..., 0] - .05 * tone
+    calm = .80 + .20 * near
     sa, sb = sa * calm, sb * calm
     first = smooth(CENTRE - .04, CENTRE + .02, s)
     bright = np.maximum(band, first)
@@ -159,7 +160,8 @@ def sheet(a, s, r, m, f):
         crust = np.maximum(crust, (np.abs(e + .5 * (f[..., 2] - .5)) < 2.1 * (ragged - .42)) * (ragged > .56))
     c = mix(c, mix(V(.035, .150, .140), V(.075, .270, .245), f[..., 0]), crust * .92)
     rough = np.where(crust > 0, .72, rough)
-    return c, rough, 1 - .85 * crust, np.stack([sa, sb], -1).astype(np.float32)
+    # the dull oxide of the fields takes the soft light of the room, bare copper only mirrors: so the blows can be read at once
+    return c, rough, (.50 + .50 * bright) * (1 - .85 * crust), np.stack([sa, sb], -1).astype(np.float32)
 
 
 def spots(h, w, px, seed=1):
@@ -175,19 +177,20 @@ def spots(h, w, px, seed=1):
 
 def wall(t, name, size, v0, v1, seed, n=4096):
     px = size / n
-    h = int(round((v1 - v0) / px))
+    h = 16 * int(round((v1 - v0) / px / 16))              # sides in multiples of 16, for the packed pictures
+    py = (v1 - v0) / h
     A = Area(n, h, px)
     out = [np.empty((h, n, 3), np.float32), np.empty((h, n), np.float32), np.empty((h, n), np.float32), np.empty((h, n, 2), np.float32)]
     m, f = spots(h, n, px, seed), A.stain(QUARTER / 12, 0, (.3, .6), (0, 1, 2))
     a = F.angle((np.arange(n) + .5) * px / F.ref)
     for i in range(0, h, 256):
-        v = v0 + (np.arange(i, min(h, i + 256)) + .5) * px
+        v = v0 + (np.arange(i, min(h, i + 256)) + .5) * py
         y = F.y_of_q(v / F.ref)
         q = np.meshgrid(a, F.s(y))
         r = np.repeat(F.r(y)[:, None], n, 1)
         for o, k in zip(out, sheet(*q, r, m[i:i + 256], f[i:i + 256])):
             o[i:i + 256] = k
-    save("copper", name, out[0], out[1], out[2], out[3] + A.slope("rub", QUARTER / 12, .18), (size, h * px), t)
+    save("copper", name, out[0], out[1], out[2], out[3] + A.slope("rub", QUARTER / 12, .18), (size, v1 - v0), t)
 
 
 def cap(t, n=4096):
@@ -246,7 +249,7 @@ def floor(t, n=3072):
         k = round(TAU / 4 * at / step)
         x = np.mod(a / (TAU / 4) * k, 1) - .5
         on = np.maximum(on, 1 - smooth(size - .002, size + .002, np.hypot(x / k * TAU / 4 * at, q - at)))
-    c = mix(V(.080, .064, .056), V(.135, .108, .094), .65 * m[..., 1] + .35 * f[..., 1])
+    c = mix(V(.125, .102, .090), V(.200, .163, .144), .65 * m[..., 1] + .35 * f[..., 1])
     c = mix(c, V(.93, .60, .47), on)
     save("copper", "floor", c, .19 + .05 * f[..., 0] + .06 * on, on, A.slope("beat", 2.4, .02), (R, R), t, f0=.05, **detail("floor"))
 
@@ -272,8 +275,8 @@ def small(t):
     m = A.stain(.4, 0, (.1, .6))
     edge = np.stack(np.gradient(np.minimum(hole, .006), px)[::-1], -1) * .5
     save("copper", "fence", mix(V(.62, .32, .22), V(.18, .085, .06), smooth(.3, .9, m[..., 1])), .28 + .12 * m[..., 0], 1, edge + A.slope("rub", .4, .6), (.40, .80), t, cut=smooth(0, .0012, hole))
-    flat("copper", "lampglow", (1, .7, .4), t, glow=(12, 8, 4.4))
-    flat("copper", "trough", (1, .8, .6), t, glow=(1.05, .60, .28))
+    flat("copper", "lampglow", (1, .7, .4), t, glow=(18.2, 12.1, 6.7))
+    flat("copper", "trough", (1, .8, .6), t, glow=(1.59, .91, .42))
 
 
 def blows(a, s, r, S, R, pitch, last, seed):

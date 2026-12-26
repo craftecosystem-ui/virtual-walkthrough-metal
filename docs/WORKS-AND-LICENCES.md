@@ -18,14 +18,16 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Copper Bell | 11 | 8 | 3 | 0 |
 | Bronze Bell | 9 | 9 | 0 | 2 |
 | Brass Bell | 11 | 6 | 5 | 0 |
-| Thread Bell | 9 | 5 | 4 | 3 |
+| Thread Bell | 12 | 5 | 7 | 3 |
 | Iron Bell | 9 | 7 | 2 | 0 |
 | Bidri Bell | 9 | 9 | 0 | 0 |
 | Silver Bell | 9 | 7 | 2 | 0 |
 | Gold Bell | 11 | 5 | 6 | 0 |
 | Lamp | 36 | 30 | 6 | 26 |
 | The Dancer, crown | 13 | 12 | 1 | 6 |
-| **All** | **127** | **98** | **29** | **37** |
+| House | 38 | 27 | 11 | 6 |
+| Fire | 8 | 6 | 2 | 0 |
+| **All** | **176** | **131** | **45** | **43** |
 
 <!-- /works:count -->
 
@@ -52,7 +54,10 @@ Name the author, link the licence, say what was changed. These are the works und
 | Thread Bell | [Openwork throne with a sun disc bearing the sign Om](https://sketchfab.com/3d-models/8aed09780cf840de8ba7634b2f7174f7) | Världskulturmuseerna | Världskulturmuseet, Gothenburg |
 | Thread Bell | [Gold weight: a pair of sandals](https://figshare.arts.ac.uk/articles/media/Pitt_Rivers_Museum_1987_33_1_Copper_alloy_weight_for_weighing_gold_in_the_shape_of_a_pair_of_sandals/25020770) | Louisa Minkin, Thomas Allison | Pitt Rivers Museum, Oxford |
 | Thread Bell | [Gold weight: a stool](https://figshare.arts.ac.uk/articles/media/Pitt_Rivers_Museum_Object_number1987_33_19_Copper_alloy_weight_for_weighing_gold_in_the_shape_of_a_stool/25021121) | Louisa Minkin, Thomas Allison | Pitt Rivers Museum, Oxford |
-| Thread Bell | [Round ornament (kinga) with engraving, cut-outs and gilding](https://zenodo.org/records/4560326) | Catherine Anne Cassidy, Skúli Gunnarsson, Alan Miller, Iain Oliver | National Museum of Iceland |
+| Thread Bell | [Hanging vessel](https://sketchfab.com/3d-models/19882e1bd4fb4c6ebf37ee713d4f9c91) | Historiska | Historiska museet, Stockholm |
+| Thread Bell | [Gold weight: two crossed crocodiles](https://doi.org/10.25441/arts.25020983.v1) | Louisa Minkin, Thomas Allison | Pitt Rivers Museum, Oxford |
+| Thread Bell | [Gold weight: a knife with an animal's head](https://doi.org/10.25441/arts.25020977.v1) | Louisa Minkin, Thomas Allison | Pitt Rivers Museum, Oxford |
+| Thread Bell | [Gold weight: two peanuts in the shell](https://doi.org/10.25441/arts.25021100.v1) | Louisa Minkin, Thomas Allison | Pitt Rivers Museum, Oxford |
 | Iron Bell | [Sword guard with Yoshitsune, Benkei and a plum tree](https://sketchfab.com/3d-models/05ba93c652524bd3a31d57306e84835b) | Museum für Kunst und Gewerbe Hamburg | Museum für Kunst und Gewerbe Hamburg |
 | Iron Bell | [Iron with a rooster, filled with coals](https://zenodo.org/records/17749998) | Miladinov, Peter, Kamburov, Cyril | Specialized Museum of Carving and Iconography, Tryavna, Bulgaria (Raykova House) |
 | Silver Bell | [Punch-marked silver coin, Mauryan](https://sketchfab.com/3d-models/928b298099a2411a89d4a5946c197b34) | Frank McMains | not told |
@@ -70,6 +75,19 @@ Name the author, link the licence, say what was changed. These are the works und
 | Lamp | [Lamp stand with a youth](https://sketchfab.com/3d-models/024b32dbda7f4e8685979af2bb5446a7) | Giravolt | not told |
 | Lamp | [Oil lamp in the shape of a head](https://sketchfab.com/3d-models/52a0567cbd5d4d6b859ade1ce730d089) | Museu Nacional Arqueològic de Tarragona | Museu Nacional Arqueològic de Tarragona |
 | The Dancer, crown | [Bronze Bo Bell](https://sketchfab.com/3d-models/fc83df984c3848d98138fd52fc368bc7) | artfletch | British Museum, London |
+| House | [Silver Teapot](https://sketchfab.com/3d-models/4216d52b3b004472a2ee7ceeb04b7eee) | Kargil Museum | Munshi Aziz Bhat Museum of Central Asian and Kargil Trade Artefacts, Kargil |
+| House | [Copper and glass hand lamp](https://sketchfab.com/3d-models/991c65a148c34c8183a84fecc2c9f99b) | Portland Museum | Portland Museum |
+| House | [Candle mould](https://sketchfab.com/3d-models/79558351e3474fcabf5681d9ebadfeb0) | Storiel | Storiel, Bangor |
+| House | [Etruscan jug or oinochoe](https://zenodo.org/records/18948352) | The Hunt Museum | The Hunt Museum, Limerick |
+| House | [Copper kettle with lid](https://zenodo.org/records/17669269) | Peter Miladinov, Cyril Kamburov | Specialized Museum of Carving and Iconography, Tryavna (Raykova House) |
+| House | [Davy lamp](https://sketchfab.com/3d-models/f9d8dcff422946ba80c7789d2045a69c) | Ruqin Hu | Nederlands Mijnmuseum, Heerlen |
+| House | [Iron cooking pot](https://sketchfab.com/3d-models/228ad23724b04e92b141a8f569e366aa) | Museum Batavialand | Dutch National Maritime Archaeological Depot, Museum Batavialand |
+| House | [Wine strainer](https://zenodo.org/records/18946892) | The Hunt Museum | The Hunt Museum, Limerick |
+| House | [Pewter pitcher or jug](https://sketchfab.com/3d-models/30ac56b56aea41488574a55a43776d4f) | Museum Batavialand | Dutch National Maritime Archaeological Depot, Museum Batavialand |
+| House | [Pewter flagon](https://sketchfab.com/3d-models/bd536f7c23664ef288c44ea5173b92d6) | Museum Batavialand | Dutch National Maritime Archaeological Depot, Museum Batavialand |
+| House | [Frösch (frog) lamp](https://sketchfab.com/3d-models/dc37e9528d7e49229d37e4a57b4e16e6) | Anna Bashuk | Nederlands Mijnmuseum, Heerlen |
+| Fire | [Five crucibles that fit together](https://sketchfab.com/3d-models/744eb609e2984139a3357a8e202b0a20) | Museum Batavialand | Dutch National Maritime Archaeological Depot, Museum Batavialand |
+| Fire | [Field smithy](https://sketchfab.com/3d-models/f3d8ee856ce2472296ae13197ad61336) | Regional Digitalisation Lab, MIK, Virtual Museums of Małopolska project | Marcin Mikuła Locksmithing Museum, Świątniki Górne |
 
 <!-- /works:by -->
 

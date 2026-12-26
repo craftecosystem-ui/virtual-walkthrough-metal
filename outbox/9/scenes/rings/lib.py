@@ -11,7 +11,7 @@ HERE = Path(__file__).resolve().parent
 SCENES = HERE.parent
 DESIGN = SCENES.parent / "design"
 OUT = Path(os.environ.get("METAL_OUT") or SCENES / "rooms/_work").resolve()
-if not (SCENES / "plan.json").exists():
+if not (SCENES / "plan.json").exists() or (SCENES / "plan.json").read_bytes() != (DESIGN / "plan.json").read_bytes():  # always the plan as it stands
     shutil.copy(DESIGN / "plan.json", SCENES / "plan.json")
 for p in (SCENES / "bells/make", SCENES / "shaft"):
     sys.path.insert(0, str(p))
@@ -37,6 +37,14 @@ OUT_AT = {"house": 21.9, "market": 21.9, "field": 25.6}
 A0, A1 = 13.4, 166.6
 polar = lambda r, a: np.stack([np.asarray(r) * np.sin(a), -np.asarray(r) * np.cos(a)], -1)
 stands = lambda me: [s for s in PLAN["stands"] if s["level"] == me]
+
+
+def sizes(me):
+    """Width, height and depth in metres of the works of each stand: from `<ring>-works.json`, which names the works themselves, or else from works.json."""
+    f = HERE / f"{me}-works.json"
+    if f.exists():
+        return {k: [v["size"]] for k, v in json.loads(f.read_text(encoding="utf-8")).items()}
+    return json.loads((HERE / "works.json").read_text(encoding="utf-8"))[me]
 
 
 class Line:
@@ -239,6 +247,15 @@ def turned(q, n, at=(0, 0, 0), size=None, a0=0.0, a1=TAU, turn=0.0):
     return out
 
 
+def top(r, y, at, n=32):
+    """A round table top, its skin laid flat on it by place in metres: no wedge shows."""
+    a = np.linspace(0, TAU, n, endpoint=False)
+    p = np.concatenate([[[0, 0]], np.stack([np.cos(a), np.sin(a)], 1) * r])
+    i = np.arange(n)
+    F = np.stack([0 * i, (i + 1) % n + 1, i + 1], 1)
+    return np.stack([at[0] + p[:, 0], np.full(n + 1, at[1] + y), at[2] + p[:, 1]], 1), np.tile([0, 1.0, 0], (n + 1, 1)), p * [1, -1], F
+
+
 def gate_arch(k=1.0):
     """The gate of the shaft as cut: 9.17 degrees to each side, open to 3.50 m; its own bronze arch frames it, so no frame of ours."""
     half = GATE * FACE
@@ -267,7 +284,7 @@ class Ring:
     def __init__(self, me):
         self.me, self.Y = me, PLAN["floors"][me]
         self.room = rooms.Room(me, 4096)
-        self.lights, self.tops, self.props = [], {}, []
+        self.lights, self.tops, self.props, self.afar, self.ghosts, self.motion, self.more = [], {}, [], [], [], {}, {}
 
     def add(self, skin, M, name, dens=1.0, chart=None, L=None):
         for m in M if isinstance(M, list) else [M]:
@@ -279,16 +296,28 @@ class Ring:
                 at = lo + (at - lo) * np.where(wide > 1e-9, np.maximum(THREE / dens / np.maximum(wide, 1e-9), 1), 1)
             self.room.add(f"{self.me}-{skin}", f"{self.me}-{skin}", m, chart=chart, L=at, dens=dens, name=name)
 
+    def instead(self, skin, M, name):
+        """A plain shape that stands in the far copy for what was added last; it takes its light from the middle of that part."""
+        if not self.room.rows:  # faults.py gathers the shapes elsewhere
+            return
+        r = self.room.rows[-1]
+        P, N, T, I = rooms.right(*[np.asarray(q) for q in M])
+        self.afar.append((*r[:2], r[2], P, unit(N), T, np.repeat(r[6].mean(0, keepdims=True), len(P), 0), I, r[8], name, True))
+
     def flame(self, p, k=1.0):
         self.room.flames.append([[float(v) for v in p] + [k]])
 
+    stop = 1.0  # all light of a ring times this; 1.41 stands for the half stop the shared sky.json adds where a job names no exposure
+
     def light(self, name, kind, at, power, colour, size=.1, to=None, spread=None, **k):
         f = lambda p: [float(p[0]), float(p[1] + self.Y), float(p[2])]
-        q = dict(name=name, kind=kind, at=f(at), power=power, colour=list(colour), size=[float(v) for v in size] if hasattr(size, "__len__") else size, **k)
+        q = dict(name=name, kind=kind, at=f(at), power=round(power * self.stop, 2), colour=list(colour), size=[float(v) for v in size] if hasattr(size, "__len__") else size, **k)
         if to is not None:
             q["to"] = f(to)
         if spread:
             q["spread"] = spread
+        if kind == "AREA":
+            q["dark"] = True  # flat sheets of light are never mirrored and never seen: neither in a drawing nor in a panorama
         self.lights.append(q)
 
     def beams(self):
@@ -308,7 +337,7 @@ class Ring:
         return out
 
     # what nobody misses from afar
-    SMALL = ("chains", "hangers", "hook", "goods", "weights", "bowls", "lamp cups", "shelf lamps", "lantern", "awning stays", "awning lip", "window frame", "lock", "bars", "hung pans", "hung bowls, inside", "small shell", "small frame", "seams", "rims", "slit frame", "plinth", "door posts", "rib feet", "cauldrons", "bar holds", "goods rail")
+    SMALL = ("chains", "hangers", "hook", "goods", "weights", "bowls", "lamp cups", "shelf lamps", "lantern", "awning stays", "awning lip", "window frame", "lock", "bars", "hung pans", "hung bowls, inside", "small shell", "small frame", "seams", "rims", "slit frame", "plinth", "door posts", "rib feet", "undersides", "cauldrons", "bar holds", "goods rail")
 
     COARSE = .03
 
@@ -324,7 +353,7 @@ class Ring:
         charts = {c: (a, b, d * 20) for c, (a, b, d) in charts.items()}
         at, _ = web.pack(charts, r.size)
         got, tally = {}, {}
-        for mesh, skin, chart, P, N, T, L, I, dens, name, own in r.rows:
+        for mesh, skin, chart, P, N, T, L, I, dens, name, own in [*r.rows, *((*q[:3], q[3] + [0, self.Y, 0], *q[4:]) for q in self.afar)]:
             if name.startswith(self.SMALL) and not name.startswith(("bars of", "seams of the roof")):
                 continue
             q = web.thin((P, N, T, I), {"L": L, "grid": lattice(len(P), I)}, .012 if name in ("inner wall", "floor", "ceiling") else self.COARSE, rad(75))
@@ -337,10 +366,13 @@ class Ring:
 
     def plain(self):
         """Simple stand-ins of true size, by works.json: the works proposed for the stands."""
-        out = []
+        out, f = [], HERE / f"{self.me}-works.json"
+        named = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
         for q in stands(self.me):
-            m = math.atan2(q["x"], -q["z"])
-            b = json.loads((HERE / "works.json").read_text(encoding="utf-8"))[self.me].get(q["id"], [])
+            if named and not named.get(q["id"], {}).get("here"):  # no stand-in: a place stays empty until its work is in the archives
+                continue
+            m = getattr(self, "turns", {}).get(q["id"], math.atan2(q["x"], -q["z"]))
+            b = sizes(self.me).get(q["id"], [])
             if self.me == "field":  # blades lie, none is raised
                 b = [[v[1], v[2], v[0]] if v[1] > 2.2 * v[0] else v for v in b]
             gap = .03 if b and max(v[0] for v in b) < .1 else .06
@@ -348,7 +380,7 @@ class Ring:
             for i, v in enumerate(b):
                 k = u + v[0] / 2
                 u += v[0] + gap
-                out.append(dict(id=f"plain-{q['id']}-{i + 1}", x=q["x"] + k * math.cos(m), y=self.tops[q["id"]]["top"], z=q["z"] + k * math.sin(m), size=v, turn=-math.degrees(m)))
+                out.append(dict(id=named.get(q["id"], {}).get("work") or f"plain-{q['id']}-{i + 1}", x=q["x"] + k * math.cos(m), y=self.tops[q["id"]]["top"], z=q["z"] + k * math.sin(m), size=v, turn=-math.degrees(m)))
         return out
 
     def finish(self, hull, captures, works=()):
@@ -360,15 +392,17 @@ class Ring:
         table = json.loads(f.read_text()) if f.exists() else {}
         r.table.update(table)
         halls = [v["id"] for v in PLAN["voids"] if v["level"] == me and not v.get("way")]
-        out = r.export(hull=hull, covers=halls, beams=self.beams(), stands=self.tops, captures=captures, lamps=[{"at": [round(float(v), 3) for v in q[:3]], "size": .04, "power": .5, "kind": "flame"} for q in flames])
+        out = r.export(hull=hull, covers=halls, beams=self.beams(), stands=self.tops, **({"motion": "motion.json"} if self.motion else {}), **self.more, captures=captures, lamps=[{"at": [round(float(v), 3) for v in q[:3]], "size": .04, "power": round(.5 * self.stop, 2), "kind": "flame"} for q in flames])
         self.far()
+        if self.motion:
+            (r.dir / "motion.json").write_text(json.dumps(self.motion, indent=1), encoding="utf-8")
         d = OUT / "shapes" / me
         d.mkdir(parents=True, exist_ok=True)
         with open(d / "room.web", "wb") as g:
             np.savez(g, names=list(out), **{f"{n}/{q}": a for n, v in out.items() for q, a in zip("PNTLI", v[1:])})
         for n, sk, M in self.props:
             np.savez(d / f"only-{n}.npz", skin=sk, P=M[0] + [0, Y, 0], N=M[1], T=M[2], I=rooms.right(*M)[3])
-        (d / "info.json").write_text(json.dumps(dict(centre=[0, 0], lamps=flames[:, :3].tolist(), works=[{**w, "y": w["y"] + Y} for w in works], lights=self.lights, floor=1, lip=0, high=1, entrances=[], ghosts=[], tops={})), encoding="utf-8")
+        (d / "info.json").write_text(json.dumps(dict(centre=[0, 0], lamps=flames[:, :3].tolist(), works=[{**w, "y": w["y"] + Y} for w in works], lights=self.lights, floor=1, lip=0, high=1, entrances=[], ghosts=self.ghosts, tops={})), encoding="utf-8")
         return out
 
 

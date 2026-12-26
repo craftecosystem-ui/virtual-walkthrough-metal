@@ -21,7 +21,8 @@
    ],
    "az": 261.07,
    "pitch": -23.4,
-   "fov": 50
+   "fov": 50,
+   "judge": "middle"
   },
   {
    "name": "middle",
@@ -41,7 +42,8 @@
    ],
    "az": 16.23,
    "pitch": -18.4,
-   "fov": 46
+   "fov": 46,
+   "judge": "middle"
   },
   {
    "name": "heaven",
@@ -61,7 +63,8 @@
    ],
    "az": 295.43,
    "pitch": -7.1,
-   "fov": 62
+   "fov": 62,
+   "judge": "middle"
   },
   {
    "name": "sound",
@@ -81,7 +84,8 @@
    ],
    "az": 336,
    "pitch": 2,
-   "fov": 56
+   "fov": 56,
+   "judge": "middle"
   },
   {
    "name": "hand",
@@ -101,7 +105,8 @@
    ],
    "az": 286.93,
    "pitch": -15.9,
-   "fov": 44
+   "fov": 44,
+   "judge": "middle"
   },
   {
    "name": "near-11",
@@ -111,7 +116,8 @@
    ],
    "az": 36.51,
    "pitch": -15.9,
-   "fov": 44
+   "fov": 44,
+   "judge": "middle"
   }
  ],
  "coreLamps": 63.6,
