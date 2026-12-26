@@ -11,6 +11,7 @@ LOOK = dict(floor="floor", wall="cream", reveal="blue", trim="steel", plinth="bl
 
 
 SMALL_WORKS = json.loads((HERE / "works.json").read_text(encoding="utf-8"))[ID]
+NAMED = json.loads((HERE / "market-works.json").read_text(encoding="utf-8"))
 
 
 def vault(r):
@@ -29,9 +30,9 @@ class Market(Ring):
     COARSE = .09
     stop = 1.0  # drawn at exposure 0
 
-    BROAD = {"counter": 2.8, "goods": 3, "cloth": 6, "lane": 6, "slits": 2, "ends": 5, "hall": 4, "lantern": 5, "row": 5}  # broad warm light against dark walls; the works' own lamps stay as they are
+    BROAD = {"counter": 2.0, "goods": 2.2, "cloth": 6, "lane": 6, "slits": 2, "ends": 5, "hall": 4, "lantern": 5, "row": 5}  # broad warm light against dark walls; the works' own lamps stay as they are
 
-    BRIGHT = {"market-east-8": .58, "market-east-9": .78, "market-west-8": 1.6, "market-west-2": 2.0, "market-east-2": 1.5}  # dark iron wants more light than bronze
+    BRIGHT = {"market-west-1": .75, "market-east-8": .78, "market-east-1": 1.7, "market-west-2": 1.6, "market-east-2": 1.5}  # dark iron wants more light than bronze
 
     def __init__(self):
         super().__init__(ID)
@@ -181,7 +182,7 @@ class Market(Ring):
         u = a
         while u < b - .06:
             R = rng.uniform(.072, .115)
-            t = int(rng.integers(2, 4))
+            t = 2
             h = R * .26
             p = line.put(np.array(u + R), y, np.array(d + rng.uniform(-.012, .012)))
             q = [(R * .45, 0)]
@@ -387,50 +388,80 @@ class Market(Ring):
         # the niche: smoke-brown, bare
         self.add("cream", reveal(line, np.concatenate([hole, hole[:1]]), .01, -.44), "niche", 1)
         self.add("cream", swept(line, np.array([(-.43, lo - .02), (-.43, hi + .38)]), np.linspace(c - w - .02, c + w + .02, 4)), "niche", 1)
-        self.add("steel", frame(line, hole, [(-.006, -.02), (-.006, .05), (.012, .062), (.034, .05), (.034, -.02)]), "niche frame", .8)
+        self.add("blue", frame(line, hole, [(-.006, -.02), (-.006, .05), (.012, .062), (.034, .05), (.034, -.02)]), "niche frame", .8)
         self.add("blue", slab(line, c - w - .05, c + w + .05, lo - .055, lo, -.43, .46, 3, ("top", "front", "bottom", "left", "right")), "niche sill", 1)
         for x in (-.30, .30):
             self.add("blue", slab(line, c + x - .025, c + x + .025, lo - .30, lo - .055, 0, .34, 2, ("front", "left", "right")), "niche sill", .5)
+        # behind the work a cloth of one colour, hung from the crown of the niche
+        dye = ("indigo", "madder", "turmeric")[(k // 2 + (s < 0)) % 3]
+        u = np.linspace(-w + .05, w - .05, 21)
+        y_ = np.array([lo + .02, lo + .5, hi + .05])[:, None]
+        D = -.385 + .016 * np.sin(u * 27 + k)[None] * np.array([1.3, 1.0, .5])[:, None]
+        P = line.put(np.repeat(c + u[None], 3, 0), np.repeat(y_, 21, 1), D)
+        self.add(dye, smooth_grid(P, np.stack([np.repeat(u[None] * 1.1 + .96, 3, 0), np.repeat(y_, 21, 1)], -1), polar(12.0, s * rad((a0 + a1) / 2))[[0, 0, 1]] * [1, 0, 1] + [0, 1.4, 0]), "niche cloth", 1)
+        p = line.put(np.array(c), hi + .16, np.array(-.12))
+        self.light("niche", "POINT", p.tolist(), 16, (1, .74, .46), .03, dark=True)
+        full = k in (1, 5, 11)
         # the vessels, in rows like tiles
         shapes = {
-            "bowl": [(1, .02), (.87, .48), (.47, .80), (0, .88)],
-            "tray": [(1, .16), (.97, .24), (.86, .10), (0, .10)],
-            "pot": [(1, .10), (.94, .46), (.60, .82), (.72, 1.0)],
-            "mouth": [(.72, 1.0), (.46, .72), (0, .62)],
-            "tin": [(.90, 0), (.90, .62), (.82, .70), (0, .64)],
+            "bowl": [(1, .02), (.90, .42), (.50, .78), (0, .84)],
+            "tray": [(1, .0), (1, .20), (.88, .07), (0, .07)],
+            "pot": [(.97, .05), (.92, .50), (.56, .84), (.57, .96), (.76, 1.06)],
+            "mouth": [(.76, 1.06), (.50, .92), (.40, .60), (0, .50)],
+            "tin": [(.92, 0), (.92, .66), (.80, .76), (0, .70)],
+            "nest": [(.60, .0), (1, .58)],
+            "nest in": [(1, .58), (.80, .34), (0, .22)],
+            "nest 2": [(.52, .30), (.74, .70), (.58, .50), (0, .40)],
+            "side": [(0, -.92), (.62, -.86), (.98, -.30), (.90, .22), (.52, .56), (.52, .70), (.72, .82)],
+            "side in": [(.72, .82), (.46, .66), (0, .50)],
         }
-        step, row, j = .345, .300, 0
-        y = .11 + step / 2
-        while y < 2.75:
-            n = int((L - .10) / step)
+        step, row, j = .372, .322, 0
+        y = .12 + step / 2
+        while y < 2.78:
+            n = int((L - .06) / step)
             x0 = (L - (n - 1) * step) / 2 + (step / 2 if j % 2 else 0)
-            metal_ = ("brass", "copper", "brass", "tin")[int(rng.integers(0, 4))]
-            left = int(rng.integers(3, 7))
+            metal_, left = ("lota", "tamba", "lota", "thali")[int(rng.integers(0, 4))], int(rng.integers(3, 6))
             for i in range(n - (j % 2)):
                 u = x0 + i * step
                 left -= 1
                 if left < 0:  # the smith hangs like with like, a few side by side
-                    metal_, left = ("brass", "copper", "brass", "tin", "copper")[int(rng.integers(0, 5))], int(rng.integers(3, 7))
-                if abs(u - c) < w + .19 and lo - .21 < y < hi + .52:
+                    metal_, left = ("lota", "tamba", "lota", "thali", "tamba")[int(rng.integers(0, 5))], int(rng.integers(2, 5))
+                if abs(u - c) < w + .19 and lo - .21 < y < hi + .54:
                     continue
-                R = step / 2 * rng.uniform(.93, 1.04)
-                kind = ("bowl", "bowl", "tray", "pot", "tin")[int(rng.integers(0, 5))]
+                if rng.random() < .06:  # sold: one sees into the depth
+                    continue
+                R = step / 2 * rng.uniform(.90, 1.03)
+                kind = str(rng.choice(["bowl", "tray", "pot", "side", "nest", "tin"], p=[.30, .16, .20, .12, .12, .10])) if full else "bowl"
                 f_ = line.face(u)
-                p = line.put(np.array(u), y + rng.uniform(-.008, .008), np.array(rng.uniform(.015, .05)))
-                e = unit(np.array([f_[0], rng.uniform(-.10, .06), f_[1]]) + rng.normal(0, .035, 3))
-                n_ = 12 if y < 2.3 else 10
-                for q in (("pot", "mouth") if kind == "pot" else (kind,)):
-                    for v in swing.spun(np.array(shapes[q]) * R, p, e, n_):
-                        self.add(metal_, (v[0], v[1], self.beaten(v[0], p, e, np.array(shapes["pot"] + shapes["mouth"][1:] if kind == "pot" else shapes[kind]) * R), *v[3:]), "wares, rim to rim", .45)
+                p = line.put(np.array(u), y + rng.uniform(-.010, .010), np.array(rng.uniform(.015, .06)))
+                e = unit(np.array([f_[0], rng.uniform(-.10, .06), f_[1]]) + rng.normal(0, .04, 3))
+                if kind == "side":  # hung by its neck, its belly to the lane
+                    R *= .90
+                    p = p + np.array([f_[0], 0, f_[1]]) * R * .62
+                    g = np.array([f_[1], 0, -f_[0]]) * rng.uniform(-.55, .55)
+                    e = unit(np.array([0, 1.0, 0]) + g + np.array([f_[0], 0, f_[1]]) * rng.uniform(.15, .55))
+                for q in {"pot": ("pot", "mouth"), "side": ("side", "side in"), "nest": ("nest", "nest in", "nest 2")}.get(kind, (kind,)):
+                    prof = np.array(shapes[q] if full else [(1, .02), (.72, .62), (0, .84)]) * R
+                    for v in swing.spun(prof, p, e, (24 if .5 < y < 2.2 else 16) if full else 9):
+                        self.add(metal_, (v[0], v[1], self.beaten(v[0], p, e, prof, rng.uniform(0, TAU)), *v[3:]), "wares, rim to rim", .45)
             y += row
             j += 1
-        # two oil lamps before it
-        for x in (-1.12, 1.12):
-            self.stick(line.put(np.array(c + x), 3.0, np.array(.0)), line.put(np.array(c + x), 3.0, np.array(.52)), .008)
-            self.oil(line, c + x, 2.12, .50, 115)
+        # close under the cloth a rod with small lamps, one beside the other: they graze the wall, and every belly holds them all
+        self.add("steel", self.rod(line, .12, L - .12, 3.10, .46, .008, 7), "lamp rod", .4)
+        for u in (.14, c, L - .14):
+            self.stick(line.put(np.array(u), 3.50, np.array(.0)), line.put(np.array(u), 3.10, np.array(.46)), .007)
+        for u in np.linspace(.32, L - .32, 8):
+            o = line.put(np.array(u), 3.0, np.array(.46))
+            self.add("brass", turned([(0, -.030), (.036, -.016), (.050, .014)], 8, tuple(o), size=.04), "oil lamps", .4)
+            self.stick(o + [0, .0, 0], o + [0, .10, 0], .003, "brass", 3, "oil lamps")
+            self.flame((o[0], o[1] + .012, o[2]), .9)
+            self.light("graze", "POINT", [o[0], o[1] + .05, o[2]], 62, (1, .66, .34), .035)
+        for x in (-1.12, 1.12):  # and two low before it
+            self.stick(line.put(np.array(c + x), 3.10, np.array(.46)), line.put(np.array(c + x), 3.0, np.array(.52)), .005)
+            self.oil(line, c + x, 1.72, .52, 95)
 
     @staticmethod
-    def beaten(P, p, e, q):
+    def beaten(P, p, e, q, turn=0.0):
         """The picture on a vessel starts at its middle and runs outwards along the metal, so that nothing is drawn out."""
         s = np.r_[0, np.cumsum(np.hypot(*np.diff(q[::-1], axis=0).T))][::-1]
         x, y, _ = swing.axes(e)
@@ -439,7 +470,8 @@ class Market(Ring):
         r = np.hypot(a, b)
         i = np.argmin((r[:, None] - q[None, :, 0]) ** 2 + (z[:, None] - q[None, :, 1]) ** 2, 1)
         k = s[i] / np.maximum(r, 1e-6)
-        return np.stack([a * k + p[0] * 3.1, b * k + p[1] * 2.7], -1)
+        a, b = a * k, b * k
+        return np.stack([a * math.cos(turn) - b * math.sin(turn), a * math.sin(turn) + b * math.cos(turn)], -1) + .5  # the picture's middle lies half a metre in
 
     def shop(self, s, k):
         """A closed shop: two riveted leaves, a bar and a lock, light through the pierced plate above."""
@@ -561,7 +593,7 @@ class Market(Ring):
         self.add("felt", moved(box((0, 0, 0), (w - 2 * b + .008, .008, w - 2 * b + .008))[4], (c[0], h, c[2]), m), "cases", 1.2)
         self.tops[i] = {"top": h + .008, "case": [round(w, 3), round(high + .009, 3), round(w, 3)]}
 
-    def weight(self, p, R, kind=0, n=20):
+    def weight(self, p, R, kind=0, n=14):
         """A plain brass weight with a knob, or a plain disc of steel."""
         q = [(R * .86, 0), (R, R * .10), (R, R * .95), (R * .90, R * 1.08), (R * .42, R * 1.18), (R * .30, R * 1.34), (R * .30, R * 1.46), (R * .46, R * 1.62), (R * .44, R * 1.80), (R * .24, R * 1.92), (0, R * 1.94)] if kind == 0 else [(R, 0), (R, R), (R * .34, R * 1.16), (R * .44, R * 1.72), (0, R * 1.90)] if kind == 2 else [(R, 0), (R, .074), (R * .95, .085), (0, .085)] if kind == 3 else [(R, 0), (R, R * .55), (R * .93, R * .62), (0, R * .60)]
         for v in turned(q, n, tuple(p), size=R):
@@ -616,17 +648,17 @@ class Market(Ring):
             for v in turned([(0, -.03), (.045, -.018), (.052, 0), (.028, .040), (0, .050)], 24, tuple(N_), size=.04):
                 self.add("brass", v, "scale chains", .5)
             dish = [(0, -.012), (R * .30, -.012), (R * .55, .004), (R * .78, .045), (R * .93, .105), (R * .985, .150), (R * 1.012, .152), (R * 1.012, .166), (R * .985, .168)]
-            for v in turned(dish, 48, tuple(b), size=R * .7):
+            for v in turned(dish, 38, tuple(b), size=R * .7):
                 self.add("brass", v, "goods, pans", 2)
             for v in turned([(0, 0), (R, .15)], 14, tuple(b), size=R * .7):
                 self.instead("brass", v, "pans from afar")
-            for v in turned([(R * .985, .168), (R * .955, .150), (R * .90, .105), (R * .75, .055), (R * .52, .014), (R * .28, 0), (0, 0)], 48, tuple(b), size=R * .7):
+            for v in turned([(R * .985, .168), (R * .955, .150), (R * .90, .105), (R * .75, .055), (R * .52, .014), (R * .28, 0), (0, 0)], 38, tuple(b), size=R * .7):
                 self.add("brass", v, "goods, pan insides", 2)
             for j in range(3):
                 h = TAU * j / 3 + m + (.5 if x < 0 else 1.2)
                 E = b + [R * .995 * math.sin(h), .165, -R * .995 * math.cos(h)]
                 d = unit(N_ - E)
-                self.add("steel", swing.tube(np.array([E + d * .12, N_]), .0070, 7), "scale chains", .5)
+                self.add("steel", swing.tube(np.array([E + d * .12, N_]), .0070, 5), "scale chains", .5)
                 for i in range(1):
                     self.add("brass", swing.link(E + up * .008 + d * .045, d, h, long=.110, wide=.055, thick=.0070, n=8, sides=4), "scale chains", .5)
             if x < 0:
@@ -634,18 +666,18 @@ class Market(Ring):
                 h = 0.0
                 for r in (.235, .195, .165):  # old weights, one on the other, not quite in line
                     d = rng.uniform(-.008, .008, 2)
-                    self.weight(b + [d[0], h, d[1]], r, 3, 36)
+                    self.weight(b + [d[0], h, d[1]], r, 3, 30)
                     h += .085
-                self.tops[q["id"]] = {"top": round(float(b[1] + h) - (.02 if q["id"] == "market-east-9" else 0), 4)}  # the counterweight's modern filling goes into the uppermost weight
+                self.tops[q["id"]] = {"top": round(float(b[1] + h) - (.02 if q["id"] == "market-east-8" else 0), 4)}  # the counterweight's modern filling goes into the uppermost weight
                 mid = b + up * (h + .14)
             else:
                 rng = np.random.default_rng(300 + k)
                 h = 0.012
-                for n, r, w in ((8, .40, .130), (4, .20, .120), (1, 0, .120)):
+                for n, r, w in ((7, .40, .135), (3, .17, .125), (1, 0, .120)):
                     for i in range(n):
                         a = TAU * (i + .5 * (n % 3)) / n + m
                         z = w * rng.uniform(.95, 1.0)
-                        self.weight(b + [r * math.sin(a), h, -r * math.cos(a)], z, 0 if n == 1 else 3, 24 if n == 1 else 9)
+                        self.weight(b + [r * math.sin(a), h, -r * math.cos(a)], z, 0 if n == 1 else 3, 14 if n == 1 else 9)
                     h += .085
             self.more.setdefault("blocked", []).append({"what": "pan of a scale", "floor": self.Y, "high": 1.2, "poly": poly(b)})
             # one shaft of the last day falls on each pan
@@ -723,6 +755,20 @@ class Market(Ring):
               self.add("blue", box(c, (w - .06, .09, w - .06), m)[:4], "stands", .6)
             if not niche:
               self.add("steel", box((c[0], h - .05, c[2]), (w + .05, .05, w + .05), m), "stands", 1.2)
+            if niche:  # a low block on the sill, so that the work stands forward and free
+                work = NAMED.get(q["id"], {}).get("work")
+                key = work == "11e31180"
+                b, t = (.24, .045) if key else (.32, .085)
+                self.add("blue", box((c[0], h, c[2]), (b, t, .17 if key else .24), m), "holders", 1)
+                h += t
+                if key:  # the key lies level on two forks
+                    e_, o_ = np.array([math.cos(m), 0, math.sin(m)]), np.array([math.sin(m), 0, -math.cos(m)])
+                    for x in (-.045, .045):
+                        a = np.array([c[0], h, c[2]]) + e_ * x
+                        self.add("steel", swing.tube(np.array([a, a + [0, .150, 0]]), .004, 8), "holders", 1)
+                        for y in (-1, 1):
+                            self.add("steel", swing.tube(np.array([a + [0, .146, 0], a + [0, .150, 0] + o_ * y * .013, a + [0, .166, 0] + o_ * y * .015]), .0025, 6), "holders", 1)
+                    h += .152
             self.tops[q["id"]] = {"top": h}
             f, g = np.array([math.sin(m), -math.cos(m)]), np.array([math.cos(m), math.sin(m)]) * (1 if m > 0 else -1)
             p = np.array([q["x"], q["z"]]) - f * 1.35 - g * 1.0

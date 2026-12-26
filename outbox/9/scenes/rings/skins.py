@@ -859,9 +859,9 @@ def blued(C, H=None, W=None, seed=0, deep=1.0):
 def market_cream(name):
     """Earth plaster browned by lamps and smoke, flaking a little, darker where shoulders pass."""
     C = cloth(2.4, 2.4, .0015, 51)
-    c, q, H, (big, mid, fine, tiny) = earth(C, (.052, .034, .023), (.098, .064, .042), (.150, .100, .066), (.66, .90), wave=.004, seed=6)
+    c, q, H, (big, mid, fine, tiny) = earth(C, (.030, .026, .024), (.056, .049, .044), (.088, .076, .067), (.66, .90), wave=.004, seed=6)
     flake = ramp(mid[..., 0] * .30 + fine[..., 1] * .25 + big[..., 1] * .45, .700, .722)
-    c = mix(flake * .75, c, V(.185, .125, .080))
+    c = mix(flake * .6, c, V(.105, .088, .074))
     brush = C.read("stain", .5, (0,), (.2, .9))[..., 0]
     H = H - flake * .0009 + brush * .0006
     keep(name, (c.astype(np.float32), q, None, C.grad(H), np.ones_like(q)), (2.4, 2.4))
@@ -882,9 +882,51 @@ def market_wash(name):
 
 @skin("market")
 def market_blue(name):
+    """Posts, beams and frames: blackened iron, waxed and even; quiet beside the wares."""
     C = cloth(1.6, 1.6, .0016, 53)
-    c, q, m, s, o = blued(C, seed=1)
-    keep(name, ((c * .30 + c.mean((0, 1)) * .34).astype(np.float32), (q * .4 + float(q.mean()) * .6).astype(np.float32), np.full(q.shape, float(m.mean()), np.float32), s, o), (1.6, 1.6))
+    fine = C.read("stain", .4, (0, 1), (.3, .6))
+    c = V(.030, .026, .023) * (.90 + .20 * fine[..., 0])[..., None]
+    n = np.ones(fine.shape[:2], np.float32)
+    keep(name, (c.astype(np.float32), np.clip(.44 + .08 * fine[..., 1], 0, 1).astype(np.float32), n * .55, C.slope("beat", 1.6, .16)[0], n), (1.6, 1.6))
+
+
+def ware(name, colour, seed):
+    """Metal turned and scoured in circles about its middle: the marks of the cloth run round, a ring here and there, a little tarnish towards the edge."""
+    w = 1.0
+    C = cloth(w, w, .0016, seed)
+    X, Y = plane(C)
+    Y = Y - Y.mean()
+    r = np.hypot(X, Y)
+    rng = np.random.default_rng(seed)
+    m = 900
+    line_ = gaussian_filter1d(rng.standard_normal(m), .8, mode="wrap")
+    line_ = line_ / line_.std()
+    f_ = np.interp(r, np.linspace(0, .75, m), line_).astype(np.float32)
+    H = (.000035 * f_).astype(np.float32)
+    for q in (.045, .125, .131):  # rings cut on the lathe
+        H = H - .0007 * np.exp(-((r - q) / .0022) ** 2).astype(np.float32)
+    mid = C.read("stain", .5, (0, 1), (.2, .7))
+    c = V(*colour) * (.93 + .035 * f_ + .16 * (mid[..., 0] - .5))[..., None] * (1 - .22 * smooth(.14, .26, r))[..., None]
+    n = np.ones(X.shape, np.float32)
+    keep(name, (np.clip(c, 0, .95).astype(np.float32), np.clip(.27 + .025 * f_ + .10 * (mid[..., 1] - .5), .12, .6).astype(np.float32), n * .90, C.grad(H), n), (w, w))
+
+
+@skin("market")
+def market_lota(name):
+    """Brass of the wares."""
+    ware(name, (.86, .63, .27), 151)
+
+
+@skin("market")
+def market_tamba(name):
+    """Copper of the wares."""
+    ware(name, (.84, .42, .26), 152)
+
+
+@skin("market")
+def market_thali(name):
+    """Steel of the wares, brushed in circles."""
+    ware(name, (.60, .59, .56), 153)
 
 
 @skin("market")
