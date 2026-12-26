@@ -155,12 +155,24 @@ bake() {
   ls -l "$p/shapes/$ROOM/next"
 }
 
+# a bake of which a piece is missing counts as none; the other rooms of the run are kept all the same
+whole() {
+  local at=$METAL_OUT/shapes/$1/next f lack=()
+  for f in $(python3 "$TOOLS/stages.py" "$1" "$ROOMS_AT/$1/job.json" | python3 -c "import json,sys; print(*(('light.npy' if q == 'light' else q) for s in sys.stdin for q in json.loads(s)['do'].split(',')))"); do
+    [[ -s $at/$f ]] || lack+=("$f")
+  done
+  [[ ${#lack[@]} == 0 ]] && return
+  echo "::error::$1: THE BAKE IS NOT WHOLE, ${lack[*]} missing; its other pieces lie in the artifacts of this run"
+  rm -f "$at"/light.npy "$at"/cap-*.npy
+}
+
 join() {
   ready
   local r d
   for r in $ROOMS; do
     d=$OUT/$r
     mkdir -p "$d"
+    whole "$r"
     cat "$d"/bake-*.txt > "$d/bake.txt" 2> /dev/null || rm -f "$d/bake.txt"
     (cd "$ROOMS_AT/$r" && if [[ -f finish.py ]]; then python3 finish.py; else python3 "$TOOLS/finish.py" "$r"; fi) 2>&1 | tee "$d/finish.txt"
     { python3 "$TOOLS/beams.py" "$r"; python3 "$TOOLS/shadows.py" "$r"; } 2>&1 | tee "$d/lamps.txt"
