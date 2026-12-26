@@ -8,7 +8,7 @@ from paint import V, Area, flat, mix, ring, save, smooth, wide
 ME = "bronze"
 WIDE_, LONG = 3.2, 3.2                                    # metres across and down; the rubbed ridge lies in the middle
 SMALL = int(os.environ.get("SMALL", 1))
-DARK, BROWN, WARM = V(.060, .037, .024), V(.150, .086, .050), V(.255, .148, .078)
+DARK, BROWN, WARM = V(.095, .058, .036), V(.215, .125, .072), V(.330, .195, .105)
 BARE, GREEN, PALE = V(.80, .55, .29), V(.050, .125, .095), V(.150, .260, .205)
 
 
@@ -61,7 +61,7 @@ def floor(t, tile=4.0, n=3072):
     px = tile / n
     big, mid = even(wide(n, n, px, 2.6, .3, 1.2, 81, wrap=True)), even(wide(n, n, px, .4, .02, 1.0, 82, wrap=True))
     fine = wide(n, n, px, .03, .004, .5, 83, wrap=True)
-    c = mix(V(.017, .014, .013), V(.034, .027, .023), .6 * big + .4 * mid)
+    c = mix(V(.034, .028, .025), V(.062, .049, .041), .6 * big + .4 * mid)
     save(ME, "floor", c, .30 + .10 * mid, 0, Area(n, n, px).relief(fine * .00006, True), (tile, tile), t, f0=.05)
 
 
@@ -81,7 +81,7 @@ def paint():
         cloth(t, f"cloth{k}", 100 + 20 * k, 0, tone)
     cloth(t, "clothr", 200, .85, 1.12)
     sheet(t, "drawn", 300, 1.15, 1.6, 2048, .10, .25)
-    sheet(t, "wall", 320, .62, 3.2, 2048, 0, .22, .56)
+    sheet(t, "wall", 320, 1.0, 3.2, 2048, 0, .22, .56)
     sheet(t, "base", 340, 1.05, 1.2, 1024, .10, 0, .50)
     sheet(t, "patch", 360, 1.75, .8, 1024, .18, .1, .40)
     sheet(t, "seam", 380, 1.45, .6, 512, .30, .30, .48)
