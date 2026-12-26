@@ -24,7 +24,7 @@ vault = lambda r: Y + 8.6 - 4.4 * (np.maximum(np.asarray(r, float) - IN, 0) / 12
 into = lambda a: unit(pt(1, a, 0))
 DOOR = dict(w=1.5, spring=2.15, rise=1.45)
 DOORS = {"north": float((IN + outer(13.6)) / 2), "south": float((IN + outer(166.4)) / 2)}
-WARM, SOFT, COOL = (1, .80, .58), (1, .90, .78), (.82, .90, 1.0)
+WARM, SOFT, COOL, MOON = (1, .80, .58), (1, .90, .78), (.82, .90, 1.0), (.88, .94, 1.0)
 HIGH = 6.2      # the pallasite is laid out on a flat sheet this high; the wall itself is 5.3 m high in the south, 7.4 in the north
 # colour and strength of the light in the stone: it reaches the eye through a hand's breadth of olivine
 TINTS = {"honey": (1.15, .70, .085), "olive": (.82, .63, .075), "amber": (.86, .45, .045), "night": (.40, .335, .055)}
@@ -180,7 +180,7 @@ def doors(R):
     for a, s, c in ((A0, 1, DOORS["north"]), (A1, -1, DOORS["south"])):
         f = lambda r, y, a=a: pt(r, a, y + Y)
         n = unit(pt(1, a + 90 * s, 0))
-        pierced(R, "dark", f, IN - .02, float(outer(a)) + .1, c, DOOR["w"], DOOR["spring"], DOOR["rise"], lambda x: vault(x) - Y + .30, n, side=3, rows=(2, 3), n=8)
+        pierced(R, "dark", f, IN - .02, float(outer(a)) + .1, c, DOOR["w"], DOOR["spring"], DOOR["rise"], lambda x: vault(x) - Y + .30, n, side=3, rows=(2, 3), n=16)
 
 
 def block(R, id_, high, r, sign, half):
@@ -253,8 +253,8 @@ def cradle(R, id_, top, sign):
     return top + up * RISE
 
 
-def beam(R, at, to, power, colour, size=(.3, .3), spread=120, axis=None):
-    R.lamps.append(dict(at=[float(v) for v in at], to=[float(v) for v in to], power=power, colour=list(colour), size=list(size), spread=spread, kind="beam", **({"long": [float(v) for v in axis]} if axis is not None else {})))
+def beam(R, at, to, power, colour, size=(.3, .3), spread=120, axis=None, gleam=True):
+    R.lamps.append(dict(at=[float(v) for v in at], to=[float(v) for v in to], power=power, colour=list(colour), size=list(size), spread=spread, kind="beam", **({} if gleam else {"dark": True}), **({"long": [float(v) for v in axis]} if axis is not None else {})))
 
 
 def for_work(R, top, high, power, sign=1, side=.8):
@@ -282,6 +282,7 @@ def cut(id_, r):
     return tuple(max(.19, v / 2 + .09) for v in MEASURED[id_])
 
 
+LAMP = {"sky-west-10": 15}      # where the measured brightness asks for another lamp
 GUEST = {"sky-west-10": ("b7cc6215", (.371, .182, .369), 0), "sky-herald-south": ("ef00e052", (.324, .206, .209), 180), "sky-herald-north": ("2ca7ae8b", (1.0, .77, .332), 0)}
 
 
@@ -306,7 +307,7 @@ def gallery(R, west):
             continue
         if id_ in FORKS:
             top = cradle(R, id_, top, 1 if k <= 7 else -1)
-        for_work(R, top, tall, 4 if tall < .6 else 16, 1 if k <= 7 else -1, .8 if k % 2 else -.8)
+        for_work(R, top, tall, LAMP.get(id_, 4 if tall < .6 else 16), 1 if k <= 7 else -1, .8 if k % 2 else -.8)
         if id_ in GUEST:
             w, size, turn = GUEST[id_]
             R.guests.append(dict(stand=id_, work=w, at=[float(v) for v in top], size=size, turn=turn))
@@ -314,10 +315,10 @@ def gallery(R, west):
     for a in np.linspace(22, 158, 8):                # broad and soft, from under the vault: along the outer wall, and back to the shaft's
         ro = float(outer(a))
         t = unit(pt(1, a + 90, 0))
-        beam(R, pt(ro - 3.4, a, float(vault(ro - 3.4)) - .35), pt(ro, a, Y + 1.7), 26 if not west else 90, SOFT, (3.6, .5), 120, t)
+        beam(R, pt(ro - 3.4, a, float(vault(ro - 3.4)) - .35), pt(ro, a, Y + 1.7), 26 if not west else 95, SOFT if not west else MOON, (3.6, .5), 120, t)
         beam(R, pt(IN + .12, a, Y + LEDGE + .16), pt(IN + 2.2, a, Y + 8.0), 40 * warm, COOL, (2.6, .05), 150, t)
-        beam(R, pt(IN + .15, a, Y + LEDGE - .03), pt(IN + .02, a, Y + 1.2), 9 * warm, WARM, (2.6, .04), 130, t)
-        beam(R, pt(15.8, a, float(vault(15.8)) - .4), pt(IN, a, Y + 1.8), 34 * warm, SOFT, (2.8, .4), 110, t)
+        beam(R, pt(IN + .15, a, Y + LEDGE - .03), pt(IN + .02, a, Y + 1.2), 9 * warm, WARM if not west else SOFT, (2.6, .04), 130, t)
+        beam(R, pt(15.8, a, float(vault(15.8)) - .4), pt(IN, a, Y + 1.8), 34 * warm, SOFT if not west else MOON, (2.8, .4), 110, t)
     if west:
         star_plate(R)
     else:
@@ -337,7 +338,7 @@ def river_light(R):
             a = float(WALL.bearing(s))
             P, N = WALL.world(np.array([[s, y, .16]]), np.array([[0., 0, 1]]))
             k = float(smooth(1.2, 3.2, y))
-            beam(R, P[0], P[0] + N[0] * 3 + [0, -.4 + .8 * k, 0], 70 * min(1, w / .7), (1 - .16 * k, .66 + .12 * k, .20 + .05 * k), (1.5, 1.1), 165, unit(pt(1, a + 90, 0)))
+            beam(R, P[0], P[0] + N[0] * 3 + [0, -.4 + .8 * k, 0], 70 * min(1, w / .7), (1 - .16 * k, .66 + .12 * k, .20 + .05 * k), (1.5, 1.1), 165, unit(pt(1, a + 90, 0)), gleam=False)      # the stones themselves are mirrored, not these lamps
 
 
 def evening(R, r, sign, a0, a1, y, n):
@@ -365,7 +366,8 @@ def star_plate(R):
     lamp = c + up_ * 3.9
     lamp[1] = min(lamp[1], float(vault(math.hypot(lamp[0], lamp[2]))) - .12)
     beam(R, lamp, c, 1150, (1, .88, .70), (.020, .020), 63)
-    beam(R, c - up_ * 1.0 + t * 3.4 - [0, 1.2, 0], c, 90, COOL, (1.2, .5), 80)      # its underside is seen from the south
+    beam(R, c + up_ * .25, c + up_ * 3, 130, (1, .92, .80), (2.4, 2.4), 150, e1, gleam=False)      # and the vault over it is bright, so its stars shine from every side
+    beam(R, c - up_ * 1.0 + t * 3.4 - [0, 1.2, 0], c, 34, COOL, (1.2, .5), 80)      # its underside is seen from the south
 
 
 def halls(R):
@@ -380,8 +382,11 @@ def halls(R):
             b, b2 = z + s * LOBBY, z + s * A0
             f, g = (lambda r, y, b=b: pt(r, b, y + Y)), (lambda r, y, b2=b2: pt(r, b2, y + Y))
             n = unit(pt(1, b - 90 * s, 0))
-            pierced(R, "dark", f, IN - .02, EDGE + .1, c, DOOR["w"], DOOR["spring"], DOOR["rise"], lambda x: vault(x) - Y + .30, n, side=4, rows=(2, 3), n=8)
-            reveal(R, "steel", f, g, c, DOOR["w"], DOOR["spring"], DOOR["rise"], n=8, rows=2)
+            pierced(R, "dark", f, IN - .02, EDGE + .1, c, DOOR["w"], DOOR["spring"], DOOR["rise"], lambda x: vault(x) - Y + .30, n, side=4, rows=(2, 3), n=16)
+            a, x = np.linspace(b, b2, 3), np.linspace(c - DOOR["w"], c + DOOR["w"], 4)
+            P = pt(x[:, None], a[None], Y + .001)            # the floor goes on through the thickness of the wall
+            R.add("floor", P, np.broadcast_to([0, 1, 0], P.shape), flat(P), look=(0, 1, 0))
+            reveal(R, "steel", f, g, c, DOOR["w"], DOOR["spring"], DOOR["rise"], n=16, rows=2)
             k = np.linspace(b - s * .02, b2 + s * .02, 4)
             for x0, x1 in ((IN + .02, c - DOOR["w"] - .02), (c + DOOR["w"] + .02, EDGE)):
                 C = pt(np.linspace(x0, x1, 3), b, Y)
@@ -412,13 +417,13 @@ def halls(R):
                 top = block(R, f"sky-herald-{s}", .92 if s == "south" else .62, .36 if s == "south" else .50, -1, (.26, .22) if s == "south" else (.54, .25))
                 w, size, turn = GUEST[f"sky-herald-{s}"]
                 R.guests.append(dict(stand=f"sky-herald-{s}", work=w, at=[float(v) for v in top], size=size, turn=turn))
-                for_work(R, top, size[1], 4.2 if s == "south" else 17, -1, .8)
+                for_work(R, top, size[1], 3.6 if s == "south" else 17, -1, .8)
         for r, to, y, p, col in ((15.0, 23.4, 1.6, 90, SOFT), (18.6, 11.4, 2.0, 80, SOFT)):
             beam(R, pt(r, z, float(vault(r)) - .4), pt(to, z, Y + y), p, col, (3.0, .5), 130)
         for q in (-1, 1):                            # the side walls with the ways to the galleries, and the vault from above the gates
             beam(R, pt(17.2, z - q * 3, float(vault(17.2)) - .5), pt(17.2, z + q * LOBBY, Y + 2.0), 45, SOFT, (3.0, .5), 140, pt(1, z, 0))
         for r, to in ((IN + .35, 15.5), (EDGE - .35, 18.5)):
-            beam(R, pt(r, z, Y + 3.75), pt(to, z, float(vault(to))), 40, COOL, (2.4, .1), 150, unit(pt(1, z + 90, 0)))
+            beam(R, pt(r, z, Y + 3.75), pt(to, z, float(vault(to))), 22, COOL, (2.4, .1), 165, unit(pt(1, z + 90, 0)), gleam=False)
 
 
 def room():
@@ -444,7 +449,7 @@ def table():
     t, n = {}, 1024 if "small" in sys.argv else 2048
     skins.olivine(ME, t, TINTS, n=n)
     skins.etched(ME, "iron", t, n=n, metal=.80, calm=.60, bars=((34, .5, 1.5, .020, .042), (40, .25, .9, .008, .015)))
-    skins.etched(ME, "dark", t, n=n, seed=8, wide=6.4, tone=.80, dull=.06, metal=.60, calm=.34, bars=((22, .9, 3.0, .026, .050), (16, .5, 1.6, .010, .018)))
+    skins.etched(ME, "dark", t, n=n, seed=8, wide=6.4, tone=.80, dull=.06, metal=.72, calm=.60, bars=((22, .9, 3.0, .026, .050), (16, .5, 1.6, .010, .018)))
     skins.lit(ME, "evening", t, (.62, .74, 1.0), 1.5)
     skins.plain(ME, "steel", t, (.25, .24, .23), rough=.32, seed=22, n=512, wide=.8, metal=.6)
     skins.plain(ME, "floor", t, (.105, .099, .093), rough=.22, seed=23, metal=0.0, worn=.7)

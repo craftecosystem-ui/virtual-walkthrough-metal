@@ -99,10 +99,10 @@ def etched(me, name, table, tone=1.0, seed=3, wide=3.2, n=2048, big=1.0, dull=0.
     fine, mid, broad = t.noise(.006 * big, 1), t.noise(.09 * big, 2), t.noise(.9 * big, 3)
     edge = np.exp(-(ridge / max(.0009 * big, .8 * t.px)) ** 2)
     lit = 1 + calm * (np.choose(way.astype(int), [.96, .86, 1.05]) - 1)
-    c = V(.37, .345, .315) * (np.where(plate, lit * (.98 + .16 * calm * (own - .5)), 1 - .24 * calm) * (.93 + .14 * mid))[..., None]
+    c = V(.360, .352, .342) * (np.where(plate, lit * (.98 + .16 * calm * (own - .5)), 1 - .24 * calm) * (.93 + .14 * mid))[..., None]
     c = mix(c, V(.56, .53, .48), .30 * edge)
     rust = smooth(.66, .95, .6 * broad + .4 * mid) * (.3 + .7 * (1 - plate))
-    c = mix(c, V(.20, .115, .060), .40 * rust) * tone
+    c = mix(c, V(.20, .125, .075), .22 * rust) * tone
     r = np.where(plate, .32 + calm * (np.choose(way.astype(int), [-.02, .09, -.07]) + .07 * (own - .5)), .32 + .15 * calm) + .05 * (fine - .5) + .14 * rust - .03 * edge + dull
     h = .00010 * big * (fine - .5) + .0011 * big * (mid - .5)
     soft = lambda a: gaussian_filter(a, .8, mode="wrap")

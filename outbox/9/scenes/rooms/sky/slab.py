@@ -127,7 +127,7 @@ def slab(wide, high, dense, big, light, seed=5, step=lambda y: .125 if y < 2.8 e
             continue
         back = min(.075, .030 + .10 * float(r.mean()))
         e = (b - c) / far[:, None]
-        put(np.concatenate([np.c_[b, np.zeros(n)], np.c_[c + e * r[:, None], np.full(n, -.0005)]]), np.concatenate([flat, np.c_[-e * .22, np.full(n, .975)]]), ring_faces(2, n))
+        put(np.concatenate([np.c_[b, np.zeros(n)], np.c_[c + e * r[:, None], np.full(n, -.0005)]]), np.concatenate([flat, np.c_[-e * .07, np.full(n, .9975)]]), ring_faces(2, n))
         # the iron going down: its picture runs along the edge and into the wall
         u = np.r_[0, np.cumsum(np.hypot(*np.diff(np.concatenate([c + e * r[:, None], (c + e * r[:, None])[:1]]), axis=0).T))]
         k = np.r_[np.arange(n), 0]
