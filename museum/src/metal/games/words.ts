@@ -86,6 +86,6 @@ export const GAME_WORDS = {
 export type GameKey = keyof typeof GAME_WORDS
 export type GameWords = Record<GameKey, string>
 /** The languages that have words of their own. */
-export const OTHERS: Partial<Record<Lang, () => Promise<{ words: Partial<GameWords> }>>> = {}
+export const OTHERS: Partial<Record<Lang, () => Promise<{ words: Partial<GameWords> }>>> = { hi: () => import('./words.hi'), bn: () => import('./words.bn') }
 export type Say = ((k: GameKey, vars?: Vars) => string) & { lang: Lang }
 export const sayIn = (lang: Lang, own: Partial<GameWords> | null): Say => Object.assign((k: GameKey, vars?: Vars) => (own?.[k] ? fill(own[k], vars, lang) : fill(GAME_WORDS[k], vars, 'en')), { lang: own ? lang : ('en' as Lang) })
