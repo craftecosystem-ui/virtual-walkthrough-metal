@@ -39,7 +39,7 @@ the light that the lamps themselves send to the metal of the room; light thrown 
 
 | Room | Lamps | In `beams`, mirrored | In the panoramas | Kept out | Lost | Lost lamps |
 |---|---|---|---|---|---|---|
-| **Lamp** | 499 | 24 | 0 | 9 % | **89 %** (of all faces) | 471 washes, 4,918 W |
+| **Lamp** | 499 | 24 | 0 | 9 % | **89 %** (of all faces) | 471 washes, 4,918 W; cured by the list `rooms/lamp/beams.json`, which holds in place of the one in the bake |
 | **Fire** | 96 | 55 | 0 | 49 % | **17 %** | 9 wall lamps and 3 at the benches, 1,890 W |
 | **Market**, on trial | 362 | 72 | 0 | 83 % | **17 %** | 96 small lamps under the cloths, 3,264 W |
 | Gold | 89 | 32 | 44 | 34 % | 0.5 % | 12 niche lamps, 11 W |
