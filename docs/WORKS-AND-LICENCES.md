@@ -16,19 +16,20 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Room | Works | CC0 1.0 | CC BY 4.0 | Sacred |
 |---|---:|---:|---:|---:|
 | Copper Bell | 11 | 8 | 3 | 0 |
-| Bronze Bell | 9 | 9 | 0 | 2 |
+| Bronze Bell | 10 | 10 | 0 | 6 |
 | Brass Bell | 11 | 6 | 5 | 0 |
 | Thread Bell | 12 | 5 | 7 | 3 |
 | Iron Bell | 9 | 7 | 2 | 0 |
 | Bidri Bell | 9 | 9 | 0 | 0 |
 | Silver Bell | 9 | 7 | 2 | 0 |
 | Gold Bell | 11 | 5 | 6 | 0 |
-| Lamp | 36 | 30 | 6 | 26 |
+| Lamp | 33 | 29 | 4 | 24 |
 | The Dancer, crown | 12 | 11 | 1 | 6 |
 | House | 38 | 27 | 11 | 6 |
 | Fire | 8 | 6 | 2 | 0 |
 | Body | 24 | 13 | 11 | 0 |
-| **All** | **199** | **143** | **56** | **43** |
+| Sky | 6 | 5 | 1 | 0 |
+| **All** | **203** | **148** | **55** | **45** |
 
 <!-- /works:count -->
 
@@ -69,12 +70,10 @@ Name the author, link the licence, say what was changed. These are the works und
 | Gold Bell | [Snuff Box (Tabatière)](https://sketchfab.com/3d-models/3864c01474c24d2cbb5ad5e62fe37677) | Cleveland Museum of Art | Cleveland Museum of Art |
 | Gold Bell | [Badge of a navigator](https://sketchfab.com/3d-models/f694a5ea765c44dca8bdbd60cd0d803e) | Virtual Museums of Małopolska | Polish Aviation Museum |
 | Gold Bell | [Rector's ring of the university in Kraków](https://sketchfab.com/3d-models/12ae155953274f87b905054120722d24) | Virtual Museums of Małopolska | Jagiellonian University Museum, Collegium Maius |
-| Lamp | [Baby Krishna, the butter thief](https://sketchfab.com/3d-models/9fde8186d8df41aabf8ac5ce5335c94b) | Tyler Jackson | not told |
+| Lamp | [Hand-bell from the church of Saint Fillan](https://sketchfab.com/3d-models/11c7bd3d777c4406a63054a529fe89c2) | Open Virtual Worlds | Perth Museum & Art Gallery |
 | Lamp | [Gau, amulet box](https://sketchfab.com/3d-models/a1bda431e4e741f7a87ad75ec8ecc6fd) | Museo de Zaragoza | Museo de Zaragoza |
 | Lamp | [Tree of Heaven hanging oil lamp](https://sketchfab.com/3d-models/fcf2c29732344185be88e08dfff0a3cc) | Princeton University Art Museum | Princeton University Art Museum |
 | Lamp | [Lamp with a sword bearer](https://sketchfab.com/3d-models/eaf19353cd904f28851d10a481ebbfb4) | Princeton University Art Museum | Princeton University Art Museum |
-| Lamp | [Lamp stand with a youth](https://sketchfab.com/3d-models/024b32dbda7f4e8685979af2bb5446a7) | Giravolt | not told |
-| Lamp | [Oil lamp in the shape of a head](https://sketchfab.com/3d-models/52a0567cbd5d4d6b859ade1ce730d089) | Museu Nacional Arqueològic de Tarragona | Museu Nacional Arqueològic de Tarragona |
 | The Dancer, crown | [Bronze Bo Bell](https://sketchfab.com/3d-models/fc83df984c3848d98138fd52fc368bc7) | artfletch | British Museum, London |
 | House | [Silver Teapot](https://sketchfab.com/3d-models/4216d52b3b004472a2ee7ceeb04b7eee) | Kargil Museum | Munshi Aziz Bhat Museum of Central Asian and Kargil Trade Artefacts, Kargil |
 | House | [Copper and glass hand lamp](https://sketchfab.com/3d-models/991c65a148c34c8183a84fecc2c9f99b) | Portland Museum | Portland Museum |
@@ -100,6 +99,7 @@ Name the author, link the licence, say what was changed. These are the works und
 | Body | [Belt buckle](https://zenodo.org/records/18946798) | The Hunt Museum | The Hunt Museum, Limerick |
 | Body | [Ring with the mask of a satyr](https://zenodo.org/records/18948056) | The Hunt Museum | The Hunt Museum, Limerick |
 | Body | [Round ornament (kinga) with engraving, cut-outs and gilding](https://zenodo.org/records/4560326) | Catherine Anne Cassidy, Skúli Gunnarsson, Alan Miller, Iain Oliver | National Museum of Iceland |
+| Sky | [Hemispherical Sundial](https://sketchfab.com/3d-models/b7cc6215915443c6a40cf7b4b0c0c86f) | KOREA HERITAGE SERVICE [KHS] | National Palace Museum of Korea, Seoul |
 
 <!-- /works:by -->
 
