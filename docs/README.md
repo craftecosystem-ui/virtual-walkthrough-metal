@@ -6,6 +6,7 @@
 | How do I make a room? | [HOW-A-ROOM-IS-MADE.md](HOW-A-ROOM-IS-MADE.md) |
 | Which works, whose, under which licence? | [WORKS-AND-LICENCES.md](WORKS-AND-LICENCES.md) |
 | What may a room weigh? | [BUDGETS.md](BUDGETS.md) |
+| Which room is how far, and does its metal get its light? | [ROOMS.md](ROOMS.md) |
 | How is the README built? | [readme-kit/README_STYLE.md](readme-kit/README_STYLE.md) |
 
 ## Where is what
