@@ -206,6 +206,8 @@ export const PLAY = ['strike', 'pour', 'raise', 'chase', 'lay the thread', 'let 
 const MAKING = [[10.6592, -14.8491], [10.1457, -13.4079], [10.5142, -11.6758], [11.7442, 7.683], [10.0619, 7.9092], [8.6278, 8.8173], [10.4205, -11.444]]
 MAKING.forEach((p, k) => stand('fire', 'fire-east', `making-${k + 1}`, p, k === 2 || k === 6 ? 0.12 : 0.5, { on: k > 2 && k < 6 ? 'tree-2' : 'tree-1' }))
 stand('fire', 'fire-east', 'field-smithy', [4.8923, -18.1195], 0.42)
+// kept free until its work is there. The wagon stands along the way in; its handles reach to 3.23 m, more than the circle says
+stand('fire', 'fire-hall-north', 'fire-engine', [-2.1, -18.2], 1.29, { long: 3.23, turn: 90, waiting: true })
 for (let k = 0; k < 8; k++) stand('lip', k < 4 ? 'lip-east' : 'lip-west', `lip-${k + 1}`, at(O, 63.4, 22.5 + k * 45), 0.6)
 JSON.parse(fs.readFileSync(new URL('./crown.json', import.meta.url), 'utf8')).forEach((w) => stand('crown', 'crown', `crown-${w.key}`, [w.x, w.z], w.r, { sacred: true, image: !!w.image }))
 export const STALLS = [...Array(9)].map((_, k) => at(O, 63.2, 236 + k * 8.5))

@@ -3,5 +3,5 @@
  "market-east-2": {"work": "11e31180", "size": [0.158, 0.051, 0.031], "here": true},
  "market-east-8": {"work": "50197334", "size": [0.201, 0.391, 0.147], "here": true},
  "market-west-1": {"work": "bd1e9053", "size": [0.144, 0.23, 0.161], "here": true},
- "market-west-2": {"work": "98a093f6", "size": [0.27, 0.229, 0.094], "here": true}
+ "market-west-2": {"work": null, "size": [0.27, 0.229, 0.094], "here": false}
 }

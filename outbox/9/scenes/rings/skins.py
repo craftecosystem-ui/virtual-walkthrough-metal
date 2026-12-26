@@ -150,11 +150,24 @@ def dirtied(C, pics, foot=False, soot=False, y0=0.0):
     return c.astype(np.float32), q.astype(np.float32), H
 
 
+def washed(C, wall):
+    """What is left of a coat of lime wash laid on with a broad brush years ago: pale strokes, thin, rubbed through in soft places down to the ochre."""
+    c, q, H = wall
+    def cloud(r, ch, move):
+        k = C.blur(C.read("stain", 3.2, (ch,), move)[..., 0], r)
+        return (k - k.mean()) / k.std()
+    brush = .6 * strokes(q.shape, C.px, .26, .0035, 1.42, 501) + .4 * strokes(q.shape, C.px, .16, .0060, 1.75, 502)
+    left = ramp(cloud(.20, 1, (.8, .4)) + .45 * cloud(.055, 0, (.2, .9)) + .28 * brush, -.9, 1.5)
+    thick = .34 * left * (.80 + .20 * np.clip(brush * .5 + .5, 0, 1))
+    c = mix(thick, c, V(.66, .545, .375))
+    return c.astype(np.float32), np.clip(q + .16 * left, 0, .8).astype(np.float32), (H + .00018 * thick * (1 + .4 * brush)).astype(np.float32)
+
+
 @skin("house")
 def house_lime(name):
     """Ochre lime, polished with the trowel."""
     C = cloth(LIME, LIME, .0016, 3)
-    c, q, H = limed(C, False, 31)
+    c, q, H = washed(C, limed(C, False, 31))
     keep(name, (c, q, None, C.grad(H), None), (LIME, LIME))
 
 
@@ -162,7 +175,7 @@ def house_lime(name):
 def house_limefoot(name):
     """The lowest metre of the same wall, worn where backs and hands touch it."""
     C = cloth(LIME, LIME, .0016, 3)
-    c, q, H = dirtied(C, limed(C, False, 31), foot=True)
+    c, q, H = dirtied(C, washed(C, limed(C, False, 31)), foot=True)
     n = 16 * math.ceil(C.H * LOW / LIME / 16)
     keep(name, (c[:n], q[:n], None, C.grad(H)[:n], None), (LIME, n / C.H * LIME))
 
@@ -171,7 +184,7 @@ def house_limefoot(name):
 def house_limesoot(name):
     """The same wall over a hearth, smoked."""
     C = cloth(LIME, LIME, .0016, 3)
-    c, q, H = dirtied(C, limed(C, False, 31), soot=True)
+    c, q, H = dirtied(C, washed(C, limed(C, False, 31)), soot=True)
     keep(name, (c, q, None, C.grad(H), None), (LIME, LIME))
 
 
@@ -207,6 +220,22 @@ def house_floor(name):
     sr, _ = C.slope("rub", .5, .03)
     crack = ramp(np.abs(big[..., 0] - mid[..., 0] * .3 - .35), .0025, 0) * ramp(mid[..., 1], .6, .85)
     keep(name, (c * (1 - .5 * crack)[..., None], np.clip(q + crack * .4, 0, 1), None, C.grad(H - crack * .0006) * .5 + sr, np.ones_like(q)), (2.4, 2.4))
+
+
+@skin("house")
+def house_floorband(name):
+    """A border in the red floor, lines of lime laid into the red and rubbed with it: lozenges between two bands, a dot in each."""
+    w, h = 1.2, .30
+    C = cloth(w, h, .0012, 7)
+    X, Y = plane(C)
+    c, q, H, (big, mid, fine, tiny) = earth(C, (.150, .0330, .0210), (.205, .0480, .0300), (.265, .0700, .0430), (.12, .28), wave=0, seed=2)
+    u, v = ((X / .30 + .5) % 1 - .5) * .30, Y - h / 2
+    line = lambda d, wide: smooth(wide, wide * .45, np.abs(d))
+    loz = np.abs(u) / .140 + np.abs(v) / .098
+    m = np.maximum.reduce([line(v - .122, .0095), line(v + .122, .0095), line((loz - 1) * .080, .0085), line((loz - .60) * .080, .0060), smooth(.021, .015, np.hypot(u, v)), smooth(.014, .009, np.hypot(np.abs(u) - .150, np.abs(v) - .066))])
+    m = (m * (.72 + .28 * ramp(mid[..., 0], .25, .6))).astype(np.float32)  # walked away here and there
+    c = mix(m * .62, c, V(.50, .33, .19))
+    keep(name, (c.astype(np.float32), np.clip(q + .10 * m, 0, 1).astype(np.float32), None, C.grad((H - m * .0009).astype(np.float32)) * .8, np.ones_like(q)), (w, h))
 
 
 @skin("house")
