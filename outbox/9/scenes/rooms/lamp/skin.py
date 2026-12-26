@@ -101,7 +101,7 @@ def blows(t, size, deep, seed, uneven=.42):
     h = deep * ((d / (size * .55)) ** 2 / wide[k] ** 2 + low[k])
     m = h.argmin(1)
     who = np.take_along_axis(k, m[:, None], 1)[:, 0].reshape(t.H, t.W)
-    return gaussian_filter(h.min(1).reshape(t.H, t.W).astype(np.float32), size * .035 / t.px, mode="wrap"), who
+    return gaussian_filter(h.min(1).reshape(t.H, t.W).astype(np.float32), size * .085 / t.px, mode="wrap"), who
 
 
 def cloth(t, seed, much=1.0):
@@ -126,7 +126,7 @@ def beaten(name, t, colour, size, deep, seed, rough, q, dirt=.24, much=.5, tone=
 
 
 def vault(q):
-    beaten("l-vault", Tile(3.2, 3.2, .0016, 79), V(.150, .098, .056), .165, .0015, 5, .34, q)
+    beaten("l-vault", Tile(3.2, 3.2, .0016, 79), V(.150, .098, .056), .21, .0012, 5, .34, q)
 
 
 def oil(q):

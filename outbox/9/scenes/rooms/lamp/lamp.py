@@ -25,16 +25,16 @@ M = 1 / (19.5 * math.radians(1))  # degrees for a metre along the bowl
 # The goal is the second spout: the highest, the farthest into the room, before a sail of polished brass
 SPOUTS = [dict(a=a, w=w, y=y, h=h, tip=t, at=s) for a, w, y, h, t, s in (
     (21.6, .85, 1.08, 1.80, 17.90, 18.40), (37.0, 1.32, 1.55, 2.92, 17.25, 17.90), (68.0, 1.05, 1.12, 2.20, 17.80, 18.32), (93.0, .95, 1.08, 2.40, 17.84, 18.34), (119.0, 1.18, 1.06, 2.60, 17.72, 18.28), (145.5, .98, 1.12, 2.05, 17.82, 18.34))]
-LAMP = {"11c7bd3d": 5.0, "1946d782": .56, "c9244485": 4.2, "fcf2c297": 1.25}  # a work darker than the others has stronger lamps
+LAMP = {"11c7bd3d": 5.0, "1946d782": .46, "c9244485": 4.2, "fcf2c297": 1.25}  # a work darker than the others has stronger lamps
 BRIGHT = {"11c7bd3d"}  # St Fillan's Bell: a quiet niche of its own, one calm light, a brighter ground
 # stand: work, width, height, depth, sacred
 WORKS = {"east": {12: ("1946d782", .285, .182, .112, 0), 13: ("83f15d05", .270, .499, .183, 1), 14: ("eaf19353", .134, .338, .128, 0), 15: ("fcf2c297", .258, .309, .257, 0), 16: ("c6cbf2bb", .479, .723, .391, 0), 17: ("c0308e64", .181, .298, .181, 0),
-                  1: ("1dbca904", .155, .461, .126, 1), 2: ("6ca1b0e9", .128, .292, .129, 1), 3: ("d2e466c9", .313, .483, .272, 1), 4: ("19f2d33e", .076, .181, .039, 1), 5: ("a2c46e73", .311, .426, .202, 1), 6: ("11c7bd3d", .200, .333, .160, 1),
+                  1: ("1dbca904", .155, .461, .126, 1), 2: ("6ca1b0e9", .128, .292, .129, 1), 3: ("d2e466c9", .313, .483, .272, 1), 4: ("19f2d33e", .076, .181, .039, 1), 5: ("a2c46e73", .311, .426, .202, 1), 6: ("11c7bd3d", .181, .339, .150, 1),
                   7: ("eeccd2bb", .081, .123, .072, 1), 8: ("a1bda431", .094, .110, .055, 1), 9: ("c2de7dd4", .061, .1695, .033, 1), 10: ("c1c3d5a4", .470, .533, .266, 1), 11: ("2d214e38", .122, .224, .096, 1)},
          "west": {12: ("1c7cbe00", .048, .124, .112, 0), 13: ("de8310ea", .292, .586, .170, 1), 14: ("1034cd8e", .225, .272, .152, 0), 15: ("c9244485", .105, .125, .141, 0), 16: ("b487349b", .142, .229, .141, 1), 17: ("260cdf80", .080, .118, .044, 0),
                   1: ("40c2bc86", .540, .401, .156, 1), 2: ("576fcff6", .100, .183, .084, 1), 3: ("1a9fe5cc", .187, .416, .136, 1), 4: ("07b33958", .189, .396, .047, 1), 5: ("60c29a8c", .189, .494, .204, 1), 6: ("bcceaf7e", .301, .396, .206, 1),
-                  7: ("d15b7543", .067, .208, .064, 1), 8: ("40fd0379", .066, .176, .065, 1), 9: ("187cc45f", .144, .172, .144, 1), 10: ("78cc9857", .068, .089, .076, 1), 11: ("d98fb929", .150, .110, .060, 0)}}  # its size is guessed until its file is here
-HALLS = {"lamp-herald-north": ("5f677163", .110, .203, .110), "lamp-herald-south": ("zen4573827", .110, .180, .110), "lamp-herald-south-2": ("cbf81e09", .090, .305, .090)}  # widths guessed
+                  7: ("d15b7543", .067, .208, .064, 1), 8: ("40fd0379", .066, .176, .065, 1), 9: ("187cc45f", .144, .172, .144, 1), 10: ("78cc9857", .068, .089, .076, 1), 11: ("d98fb929", .167, .204, .242, 0)}}
+HALLS = {"lamp-herald-north": ("5f677163", .146, .203, .140), "lamp-herald-south": ("zen4573827", .150, .205, .159), "lamp-herald-south-2": ("cbf81e09", .152, .305, .101)}
 
 def rim(a):
     """Height of the rim: low between the spouts, high behind them."""
@@ -363,7 +363,7 @@ def works(R, side):
                 d = unit((pt(16.9, 14.6, 0) - pt(s["at"], s["a"], 0)))
                 look = unit(n * .55 + d * .45)
             guest(R, side, no, q, look)
-            lit(R, q, w[1], w[2], look, 1 if k % 2 else -1, (1.20 if side == "east" else .85) if k == 1 else 1.1, w[0])
+            lit(R, q, w[1], w[2], look, 1 if k % 2 else -1, (1.20 if side == "east" else .68) if k == 1 else 1.1, w[0])
         if k == 1:  # the flames of the goal are a live lamp too
             light(R, p + n * -.55 + [0, .55, 0], pt(20.3, s["a"], Y + s["y"] + .5), 3.5, (1, .66, .34), 150, (.3, .1))
         big = k == 1  # light of the flames on bowl and rubbed metal: in the bake alone

@@ -10,6 +10,21 @@
  "vignette": 0.1,
  "shots": [
   {
+   "name": "lamp-bell",
+   "eye": [
+    14.943,
+    57.62,
+    1.307
+   ],
+   "at": [
+    12.0,
+    57.45,
+    -0.063
+   ],
+   "fov": 62,
+   "judge": "middle"
+  },
+  {
    "name": "door",
    "eye": [
     4.26,
@@ -68,31 +83,16 @@
    "judge": "middle"
   },
   {
-   "name": "lamp-first",
-   "eye": [
-    6.495,
-    57.6,
-    -15.602
-   ],
-   "at": [
-    6.817,
-    57.42,
-    -17.306
-   ],
-   "fov": 54,
-   "judge": "middle"
-  },
-  {
-   "name": "lamp-north",
+   "name": "lamp-hall",
    "eye": [
     -0.916,
     57.62,
-    -14.972
+    14.972
    ],
    "at": [
     1.172,
     57.35,
-    -20.967
+    20.967
    ],
    "fov": 72,
    "judge": "middle"

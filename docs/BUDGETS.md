@@ -8,7 +8,7 @@ gives 30 a second.
 | Part | Budget |
 |---|---:|
 | A bell from inside | 120,000 |
-| The same bell from its neighbours or from the bridge | 24,000 |
+| The same bell from its neighbours or from the bridge | 24,000; the Voice ring 40,000 |
 | Half a ring | 70,000 |
 | The Round | 90,000 |
 | Shaft wall, gong, post | 70,000, 30,000, 24,000 |
@@ -48,9 +48,9 @@ The number of lamps is not limited: the museum melts all of them into one grid w
 
 | Shape of a work | Triangles on average | All works together |
 |---|---:|---:|
-| From afar | 3,256 | 25 MB |
-| From near | 44,922 | 288 MB |
-| Right before the eyes | 273,023 | 1,037 MB |
+| From afar | 3,132 | 26 MB |
+| From near | 46,088 | 292 MB |
+| Right before the eyes | 259,860 | 1,043 MB |
 
 <!-- /works:weight -->
 
