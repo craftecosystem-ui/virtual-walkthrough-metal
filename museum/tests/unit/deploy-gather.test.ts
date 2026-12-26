@@ -5,7 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 import { levels, weighed } from '../../scripts/deploy/count.mjs'
-import { archives, called, compared, faults, kept, list, wanted } from '../../scripts/deploy/gather.mjs'
+import { archives, called, compared, faults, kept, list, sorted, wanted } from '../../scripts/deploy/gather.mjs'
 import { broken, files, joined, lampsIn, mirroredOnly, replaced, shared as onceOnly, toned } from '../../scripts/deploy/rooms.mjs'
 import { fresh, shared } from '../../scripts/deploy/fresh.mjs'
 import { WORK_FILE } from '../../scripts/deploy/pieces.mjs'
@@ -47,7 +47,7 @@ test('a file of a room must be there and be what its name says', () => {
 })
 test('the lamps a maker listed later: what gives no gleam is not mirrored, and a lamp that is only hidden is', () => {
   assert.deepEqual(mirroredOnly([{ at: [0, 1, 2], dark: true, name: 'dome' }, { at: [1, 1, 1], gleam: false }] as object[]), [{ at: [0, 1, 2] }])
-  const v = list(); for (const f of fs.existsSync('scripts/rooms/beams') ? fs.readdirSync('scripts/rooms/beams') : []) { const m = /^([a-z]+)-([0-9a-f]{7})\.json$/.exec(f); assert.ok(m, f); const l = JSON.parse(fs.readFileSync(`scripts/rooms/beams/${f}`, 'utf8')) as { at: number[]; to: number[]; power: number[] }[]; assert.ok(l.length > 20 && l.every((b) => b.at.length === 3 && b.to.length === 3 && b.power.length === 3), f); if (v.rooms[m[1]]?.bake !== m[2]) console.log(`${f} belongs to a bake that is not entered`) }
+  const v = list(); for (const f of fs.existsSync('scripts/rooms/beams') ? fs.readdirSync('scripts/rooms/beams') : []) { const m = /^([a-z]+(?:-[a-z]+)?)-([0-9a-f]{7})\.json$/.exec(f); assert.ok(m, f); const l = JSON.parse(fs.readFileSync(`scripts/rooms/beams/${f}`, 'utf8')) as { at: number[]; to: number[]; power: number[] }[]; assert.ok(l.length > 20 && l.every((b) => b.at.length === 3 && b.to.length === 3 && b.power.length === 3), f); if (v.rooms[m[1]]?.bake !== m[2]) console.log(`${f} belongs to a bake that is not entered`) }
 })
 test('parts become one index; a skin that differs between two rooms stops it', () => {
   const p = (id: string, skin: number) => ({ id, room: { glb: id }, skins: { stone: skin } }); assert.deepEqual(joined([p('b', 1), p('a', 1)]), { index: { rooms: { a: { glb: 'a' }, b: { glb: 'b' } }, skins: { stone: 1 } }, wrong: [] })
@@ -98,4 +98,10 @@ test('a work whose file is called otherwise in its archive is served under the n
   const { names } = list(), ids = new Set((JSON.parse(fs.readFileSync('src/metal/world/collection.json', 'utf8')) as { id: string }[]).map((p) => p.id))
   assert.equal(called('si-c7c58ff8.far.glb', names), 'si-c7c58.far.glb'); assert.equal(called('6e008199-flower.glb', names), '6e008199-flower.glb'); assert.equal(called('pit-1987.33.1.full.glb', names), 'pit-1987.33.1.full.glb')
   for (const [from, to] of Object.entries(names ?? {})) assert.ok(ids.has(to) && !ids.has(from), `${from} -> ${to}`)
+})
+test('skins that lie beside a room in its archive go where the packer looks for them', () => {
+  const at = fs.mkdtempSync(path.join(os.tmpdir(), 'sorted-')), put = (f: string) => { fs.mkdirSync(path.dirname(path.join(at, f)), { recursive: true }); fs.writeFileSync(path.join(at, f), '{}') }, is = (f: string) => fs.existsSync(path.join(at, f))
+  try {
+    put('iron/room.json'); sorted('iron', at); assert.ok(is('iron/room.json')); put('shaft-mouth/room.json'); put('shaft-bowl/skin.json'); sorted('shaft-mouth', at); assert.ok(is('rooms/shaft-mouth/room.json') && is('skins/shaft-bowl/skin.json') && is('iron/room.json') && !is('shaft-bowl'))
+  } finally { fs.rmSync(at, { recursive: true, force: true }) }
 })

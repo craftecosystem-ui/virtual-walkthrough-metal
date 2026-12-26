@@ -7,3 +7,4 @@ export function joined(parts: readonly Part[]): { index: { rooms: Record<string,
 export function replaced<T extends { stands?: object }>(room: T, stands: Record<string, object>): T & { stands: Record<string, object> }
 export function toned<T extends { skins?: Record<string, object> }>(room: T, skins: Record<string, object>): T & { skins: Record<string, object> }
 export function shared<T extends object>(skins: T, same: (a: string, b: string) => boolean): { skins: T; to: Map<string, string> }
+export function shownOnly<R extends { waits?: boolean; stands?: Record<string, { bare?: boolean; second?: unknown }> }>(rooms: Record<string, R>, pieces: readonly { id: string; slot: string; model: string }[], files: Record<string, string>): { rooms: Record<string, R>; told: string[] }

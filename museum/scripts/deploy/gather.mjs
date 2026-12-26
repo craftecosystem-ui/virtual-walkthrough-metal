@@ -21,6 +21,8 @@ import { fileURLToPath } from 'node:url'
 const HERE = path.dirname(fileURLToPath(import.meta.url)), META = path.join(HERE, '../../src/metal'), REPO = 'craftecosystem-ui/virtual-walkthrough-metal', BAKED = 'metal-baked', DIGEST = /^[0-9a-f]{64}$/
 const table = (f) => JSON.parse(fs.readFileSync(f, 'utf8'))
 export const list = () => table(path.join(HERE, 'sources.json'))
+/** The works that may be served out of an archive for drawing: each was drawn by the engine, somebody looked at the picture, and its files are told by their sums (scripts/look/prove.mjs writes the lines). */
+export const provenList = () => table(path.join(HERE, 'proven.json'))
 
 /** Every archive of the list: the release it lies in, its name and its digest. */
 export const archives = (l) => [...Object.entries(l.rooms).flatMap(([id, r]) => { const from = r.run ? `run-${r.run}` : BAKED, name = `${id}-${r.bake}${r.open ? '-check-open' : ''}`; return [{ from, zip: `${name}${r.form ? `-${r.form}` : ''}.zip`, sha256: r.zip }, ...(r.skins ? [{ from, zip: `${name}-skins.zip`, sha256: r.skins }] : [])] }), ...l.works]
@@ -28,7 +30,7 @@ export const archives = (l) => [...Object.entries(l.rooms).flatMap(([id, r]) => 
 /** What is wrong with the list itself. */
 export function faults(l) {
   const out = [], seen = new Set()
-  for (const [id, r] of Object.entries(l.rooms)) if (!/^[a-z]+$/.test(id) || !/^([0-9a-f]{7}|\d{1,3})$/.test(r.bake)) out.push(`${id}: "${r.bake}" is no bake`); else if (typeof r.expose !== 'number' || !(Math.abs(r.expose) <= 4)) out.push(`${id}: its exposure is not told ("expose", in stops; 0 for a bake that is bright by itself)`); else if ((r.run !== undefined && !Number.isSafeInteger(r.run)) || ((r.run !== undefined || r.open !== undefined) && !(r.open?.length > 20))) out.push(`${id}: a bake whose check is open tells why it is taken ("open"), and its run by number if it is not in the release ("run")`)
+  for (const [id, r] of Object.entries(l.rooms)) if (!/^[a-z]+(-[a-z]+)?$/.test(id) || !/^([0-9a-f]{7}|\d{1,3})$/.test(r.bake)) out.push(`${id}: "${r.bake}" is no bake`); else if (typeof r.expose !== 'number' || !(Math.abs(r.expose) <= 4)) out.push(`${id}: its exposure is not told ("expose", in stops; 0 for a bake that is bright by itself)`); else if ((r.run !== undefined && !Number.isSafeInteger(r.run)) || ((r.run !== undefined || r.open !== undefined) && !(r.open?.length > 20))) out.push(`${id}: a bake whose check is open tells why it is taken ("open"), and its run by number if it is not in the release ("run")`)
   for (const [id, r] of Object.entries(l.rooms)) if (r.form !== undefined && !/^[a-z]+$/.test(r.form)) out.push(`${id}: "${r.form}" is no form of a bake`)
   for (const a of archives(l)) {
     const plain = a.zip.replace('-check-open', ''); if (Object.hasOwn(l.refused, plain)) out.push(`${a.zip} is REFUSED: ${l.refused[plain]}`)
@@ -40,6 +42,23 @@ export function faults(l) {
   return out
 }
 
+/** What is wrong with the list of the proven works. `held`: the works that are never shown. */
+export function unproven(proven, pieces, held = []) {
+  const out = [], sums = new Map(), seen = new Set()
+  for (const p of proven) {
+    const no = (why) => out.push(`${p.id} of ${p.zip}: ${why}`), own = pieces.find((q) => q.id === p.id)
+    if (seen.has(p.id)) no('it is in the list twice'); seen.add(p.id); if (held.includes(p.id)) no('it is not to be shown'); if (!own) no('the collection does not name it'); else if (own.slot !== p.stand) no(`it was drawn on ${p.stand}, the collection has it on ${own.slot}`)
+    if (!/^[a-z0-9-]+\.zip$/.test(p.zip) || !/^metal-works-\d+$/.test(p.from) || !DIGEST.test(p.sha256)) no('its archive is not named with a digest'); else if (sums.has(p.zip) && sums.get(p.zip) !== p.sha256) no('its archive has two digests'); sums.set(p.zip, p.sha256)
+    if (!Number.isSafeInteger(p.run) || p.run <= 0) no('the run that drew it is not told'); if (p.looked !== true) no('nobody has looked at its picture')
+    const names = Object.keys(p.files ?? {}); if (!names.includes(`${p.id}.glb`)) no('its near file has no sum'); for (const n of names) if (![`${p.id}.far.glb`, `${p.id}.glb`, `${p.id}.full.glb`].includes(n) || !DIGEST.test(p.files[n])) no(`${n} is no file of it, or has no sum`)
+  }
+  return out
+}
+/** The files of one work out of its unpacked archive, `there`: { name: path }. One that is another file than the one that was drawn stops everything. */
+export function drawn(p, there) {
+  return Object.entries(p.files).map(([n, sum]) => { const at = there[n]; if (!at) throw new Error(`${p.zip} holds no ${n}`); const is = createHash('sha256').update(fs.readFileSync(at)).digest('hex'); if (is !== sum) throw new Error(`${n} of ${p.zip} is another file than the one that was proven`); return [n, at] })
+}
+
 /** The list against what GitHub says: `there` is { release: [{ name, digest, updated_at }] }. */
 export function compared(l, there) {
   const wrong = faults(l), notes = [], own = new Set(archives(l).map((a) => a.zip))
@@ -47,7 +66,7 @@ export function compared(l, there) {
   for (const [tag, files] of Object.entries(there)) if (!tag.startsWith('run-')) for (const g of files) {
     if (!g.name.endsWith('.zip') || own.has(g.name) || /-draw\.zip$/.test(g.name) || Object.hasOwn(l.refused, g.name)) continue
     if (tag !== BAKED) { notes.push(`${tag}/${g.name} (${g.updated_at}) is not entered`); continue }
-    const m = /^([a-z]+)-([0-9a-f]{7}|\d{1,3})\.zip$/.exec(g.name); if (!m) continue
+    const m = /^([a-z]+(?:-[a-z]+)?)-([0-9a-f]{7}|\d{1,3})\.zip$/.exec(g.name); if (!m) continue
     const mine = l.rooms[m[1]], was = mine && files.find((x) => x.name === `${m[1]}-${mine.bake}.zip`); if (!mine || !was || g.updated_at > was.updated_at) notes.push(`${m[1]}: bake ${m[2]} (${g.updated_at}) is ${mine ? 'newer than the one entered' : 'not entered'}`)
   }
   return { wrong, notes }
@@ -107,10 +126,17 @@ export async function fetched({ from, zip, sha256 }, to) {
   } finally { fs.rmSync(hold, { recursive: true, force: true }) }
 }
 
+/** Shared skins that lie beside the room in its archives, each in a folder with a skin.json, are put where the packer looks for them: rooms/<id> and skins/<name>. */
+export function sorted(id, to) {
+  const shared = fs.readdirSync(to).filter((d) => d !== id && fs.existsSync(path.join(to, d, 'skin.json'))); if (!shared.length || !fs.existsSync(path.join(to, id))) return
+  for (const d of ['rooms', 'skins']) fs.mkdirSync(path.join(to, d), { recursive: true }); for (const d of shared) fs.renameSync(path.join(to, d), path.join(to, 'skins', d)); fs.renameSync(path.join(to, id), path.join(to, 'rooms', id))
+}
+
 /** Fetches a room and says in which folder it lies: by itself, or under rooms/ with the skins it shares beside it under skins/. */
 export async function room(id, to) {
   const l = list(), r = l.rooms[id], bad = faults(l); if (bad.length) throw new Error(bad.join('\n')); if (!r) throw new Error(`no bake of "${id}" is entered`); if (fs.existsSync(path.join(to, id))) throw new Error(`${path.join(to, id)} is there already`)
   for (const a of archives({ rooms: { [id]: r }, works: [] })) await fetched(a, to)
+  sorted(id, to)
   const own = path.join(to, 'rooms', id), at = fs.existsSync(own) ? own : path.join(to, id), said = table(path.join(at, 'room.json')).id; if (said !== id) throw new Error(`the archive of ${id} holds the room ${said}`)
   return at
 }
@@ -120,7 +146,9 @@ export async function works(to) {
   const hold = fs.mkdtempSync(path.join(os.tmpdir(), 'works-')), last = new Map()
   try {
     for (const [k, a] of l.works.entries()) { const at = path.join(hold, String(k)); await fetched(a, at); for (const f of kept(a, fs.readdirSync(at, { recursive: true }).map(String).filter((f) => f.endsWith('.glb')))) last.set(called(path.basename(f), l.names), path.join(at, f)) }
-    const pieces = table(path.join(META, 'world/collection.json')), dims = table(path.join(META, 'content/dims.json')), { files, missing } = wanted(pieces, dims, last)
+    const pieces = table(path.join(META, 'world/collection.json')), proven = provenList(), no = unproven(proven, pieces, table(path.join(HERE, '../pieces/refused.json'))); if (no.length) throw new Error(no.join('\n'))
+    for (const [k, a] of [...new Map(proven.map((p) => [p.zip, p])).values()].entries()) { const at = path.join(hold, `proven-${k}`); await fetched(a, at); const there = Object.fromEntries(fs.readdirSync(at, { recursive: true }).map(String).filter((f) => f.endsWith('.glb')).map((f) => [path.basename(f), path.join(at, f)])); for (const p of proven.filter((q) => q.zip === a.zip)) { for (const k of ['.far.glb', '.glb', '.full.glb', '.rest.glb']) last.delete(p.id + k); for (const [n, file] of drawn(p, there)) last.set(n, file) } }
+    const dims = table(path.join(META, 'content/dims.json')), { files, missing } = wanted(pieces, dims, last)
     fs.mkdirSync(to, { recursive: true }); for (const f of files) fs.copyFileSync(last.get(f), path.join(to, f))
     return { files, missing, stale: stale(pieces, dims, Object.fromEntries(files.map((f) => [f, fs.statSync(path.join(to, f)).size]))), heavy: heavyFar(Object.fromEntries(files.filter((f) => f.endsWith('.far.glb')).map((f) => [f.slice(0, -8), trianglesOf(fs.readFileSync(path.join(to, f)))])), l.far) }
   } finally { fs.rmSync(hold, { recursive: true, force: true }) }

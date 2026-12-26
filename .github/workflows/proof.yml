@@ -1,18 +1,12 @@
-# Works whose archives are not proven yet, drawn once by the engine on their own stands: scripts/look/proof.mjs. Nothing of it is kept but the pictures.
+# Works whose archives are not proven yet, drawn once by the engine on their own stands: scripts/look/proof.mjs. Nothing of it is kept but the pictures and what
+# scripts/look/prove.mjs enters into proven.json once somebody has looked at them. It listens to branches of its own (proof/**), so that it neither waits for the rooms nor stops them.
 name: proof of works
 
 on:
   push:
-    branches: ['site/**']
+    branches: ['proof/**']
     paths: ['.github/workflows/proof.yml', 'museum/scripts/look/proof.mjs', 'museum/scripts/look/proof.json']
-  workflow_call: # after every run of "rooms"
-    inputs:
-      run: { type: string, default: '' }
   workflow_dispatch:
-    inputs:
-      run:
-        description: 'number of the run of "rooms" (empty: the last one of this branch)'
-        default: ''
 
 permissions:
   contents: read
@@ -24,38 +18,48 @@ concurrency:
 
 env:
   NEXT_TELEMETRY_DISABLED: 1
+  ROOMS: '' # nothing: all that are there
 
 defaults:
   run:
     working-directory: museum
 
 jobs:
-  needed:
-    name: is it needed
+  lay:
+    name: the packed rooms that are there
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      go: ${{ steps.ask.outputs.go }}
-    defaults:
-      run:
-        working-directory: .
+    timeout-minutes: 40
     steps:
-      # a push that also changes the rooms gets its proof from "rooms", with the new ones; here the last ones would stand beside a newer list of works
-      - id: ask
-        env:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: museum
+      - env:
           GH_TOKEN: ${{ github.token }}
-          OWN: ${{ github.workflow == 'proof of works' && github.event_name == 'push' }}
         run: |
-          go=1
-          if [ "$OWN" = true ]; then
-            sleep 30
-            n=$(gh run list -R "$GITHUB_REPOSITORY" -w rooms -c "$GITHUB_SHA" --json databaseId --jq length)
-            if [ "$n" -gt 0 ]; then go=0; echo "rooms makes this proof itself"; fi
-          fi
-          echo "go=$go" >> "$GITHUB_OUTPUT"
+          runs=$(gh run list -R "$GITHUB_REPOSITORY" -w rooms -L 12 --json databaseId --jq '.[].databaseId') # the first that has the entered bake
+          for id in $(node -p 'Object.entries(JSON.parse(fs.readFileSync("scripts/deploy/sources.json")).rooms).map(([k, r]) => `${k}:${r.bake}`).join(" ")'); do
+            k=${id%%:*}; b=${id##*:}; to="$RUNNER_TEMP/parts/room-$k"
+            for r in $runs; do
+              rm -rf "$to"; gh run download "$r" -R "$GITHUB_REPOSITORY" -n "room-$k" -D "$to" || continue
+              if [ "$(node -p "JSON.parse(fs.readFileSync('$to/part.json')).bake")" = "$b" ]; then echo "$k $b from run $r"; break; fi
+              rm -rf "$to"
+            done
+            [ -d "$to" ] || echo "::notice::$k $b is not packed yet"
+          done
+      - run: node scripts/deploy/rooms.mjs join "$RUNNER_TEMP/parts"
+      - run: node scripts/deploy/gather.mjs works "$RUNNER_TEMP/delivery/pieces"
+      - run: |
+          mkdir -p "$RUNNER_TEMP/kept"
+          cp public/rooms/index.json scripts/deploy/works.json src/metal/content/cases.json "$RUNNER_TEMP/kept/"
+          cp -r public/rooms public/skins "$RUNNER_TEMP/delivery/"
+          rm "$RUNNER_TEMP/delivery/rooms/index.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: kept, path: '${{ runner.temp }}/kept', retention-days: 14 }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: delivery, path: '${{ runner.temp }}/delivery', compression-level: 0, retention-days: 5 }
+
   proof:
-    needs: needed
-    if: needs.needed.outputs.go == '1'
+    needs: lay
     name: the works that are not proven yet, ${{ matrix.part }}
     strategy:
       fail-fast: false
@@ -76,7 +80,7 @@ jobs:
       - name: the last rooms and works that were laid together
         env:
           GH_TOKEN: ${{ github.token }}
-          RUN: ${{ inputs.run }}
+          RUN: ${{ github.run_id }}
         run: |
           for r in ${RUN:-$(gh run list -R "$GITHUB_REPOSITORY" -w rooms -b "$GITHUB_REF_NAME" -L 20 --json databaseId --jq '.[].databaseId')}; do
             if gh run download "$r" -R "$GITHUB_REPOSITORY" -n kept -D "$RUNNER_TEMP/kept"; then gh run download "$r" -R "$GITHUB_REPOSITORY" -n delivery -D "$RUNNER_TEMP/delivery"; echo "from run $r"; break; fi

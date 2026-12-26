@@ -15,3 +15,8 @@ export function heavyFar(counts: Record<string, number>, far: Far): { id: string
 export function wanted(pieces: readonly { id: string; title: string; slot: string; model: string }[], dims: Record<string, { alone?: boolean }>, have: ReadonlySet<string> | ReadonlyMap<string, string>): { files: string[]; missing: Missing[] }
 export function room(id: string, to: string): Promise<string>
 export function works(to: string): Promise<{ files: string[]; missing: Missing[]; heavy: { id: string; triangles: number; most: number }[] }>
+export function sorted(id: string, to: string): void
+export interface Proven { id: string; stand: string; from: string; zip: string; sha256: string; files: Record<string, string>; run: number; looked: true }
+export function provenList(): Proven[]
+export function unproven(proven: readonly Proven[], pieces: readonly { id: string; slot: string }[], held?: readonly string[]): string[]
+export function drawn(p: Proven, there: Record<string, string>): [string, string][]
