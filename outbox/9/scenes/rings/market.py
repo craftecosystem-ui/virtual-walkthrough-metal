@@ -570,7 +570,7 @@ class Market(Ring):
         c = tuple(C)
         # shackle and chain up to the vault
         for i in range(6):
-            self.add("steel", swing.link(C + up * (4.42 - .125 * i), up, i * np.pi / 2 + m, long=.165, wide=.090, thick=.0125, n=12, sides=5), "scale chains", .6)
+            self.add("steel", swing.link(C + up * (4.42 - .125 * i), up, i * np.pi / 2 + m, long=.165, wide=.090, thick=.0125, n=10, sides=4), "scale chains", .6)
         for v in turned([(.13, 4.53), (.13, 4.50), (.05, 4.47), (.03, 4.44), (0, 4.44)], 24, c, size=.08):
             self.add("steel", v, "scale beams", .6)
         t = np.linspace(-1, 1, 17)
@@ -599,7 +599,7 @@ class Market(Ring):
             H = C + up * (y - .03) + half * x * (e + lean * up)
             b = H - up * (y - .03 - Y0)
             for i in range(3):
-                self.add("steel", swing.link(H - up * (.045 + .100 * i), up, i * np.pi / 2 + m, long=.135, wide=.075, thick=.010, n=10, sides=5), "scale chains", .5)
+                self.add("steel", swing.link(H - up * (.045 + .100 * i), up, i * np.pi / 2 + m, long=.135, wide=.075, thick=.010, n=9, sides=4), "scale chains", .5)
             N_ = H - up * .36
             for v in turned([(0, -.03), (.045, -.018), (.052, 0), (.028, .040), (0, .050)], 24, tuple(N_), size=.04):
                 self.add("brass", v, "scale chains", .5)
