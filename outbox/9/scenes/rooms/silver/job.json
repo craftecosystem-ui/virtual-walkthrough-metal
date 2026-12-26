@@ -79,5 +79,6 @@
  ],
  "sky": 1.516,
  "sunPower": 0.758,
- "flame": 144
+ "flame": 144,
+ "round": 8
 }

@@ -11,7 +11,7 @@ from solid import normals
 
 THICK = .012
 COOL, MOONLIGHT = (.90, .95, 1.0), (.74, .86, 1.0)
-LAMP = {2: 1.9, 3: 4, 4: 4, 5: 4, 6: 4.5, 7: 5, 8: 4.5, 10: 7}
+LAMP = {2: 1.9, 3: 4, 4: 4, 5: 4, 6: 10, 7: 5, 8: 4.5, 10: 7}
 # plate and dish lean back in their files: width, height and depth as they stand, from the release's sources.json
 LEANS = {2: (.3199, .2907, .1477), 6: (.2060, .1967, .0856)}
 SIDE = {NEW: 1.9, HALF: 1.9, OLD: 1.9}
@@ -226,6 +226,10 @@ def works_of(m):
             strap(at(u, behind(m, u, y0) - .008, y0), p - UP * .036, side)
             if n in (2, 6):
                 easel(p, side, size, 0, t)
+            if n == 6:                                    # the scan is dark by itself: a dull black plate behind it keeps the shining disc from drowning it
+                c = at(u, w + .058, y + t + size[1] * .5)
+                spun(q, "holder", "arm", curve([(.158, .004), (.164, .001), (.164, -.005), (.158, -.009), (0, -.009)], 3), c, -out, 48)
+                spun(q, "felt", "felt", [(.158, .004), (.08, .004), (0, .004)], c, -out, 48)
             if n in LIFT:
                 cradle(n, p, turn, t / .001)
             return p
@@ -285,7 +289,7 @@ def shine():
     for e in (-1, 1):
         H.light("moon", "SPOT", o + n * 2.6 - UP * 1.2 + side * e * 1.5, 110, MOONLIGHT, size=.35, to=o, wide=46, blend=1.0)
     at = frame(FULL)[0]                                   # the full moon has a wide soft sheet too: it is the one thing that glows
-    for u, w, y, wide, high, power in ((-2.6, -4.3, 3.6, 2.2, 1.3, .45), (-.4, -2.1, 4.75, 1.1, .7, .22), (5.4, -3.6, 4.2, 3.6, 1.6, .80)):     # what it mirrors to the first door, to the middle, to the second door
+    for u, w, y, wide, high, power in ((-2.6, -4.3, 3.6, 2.2, 1.3, .45), (-.4, -2.1, 4.75, 1.3, .8, .13), (5.4, -3.6, 4.2, 3.6, 1.6, .80)):     # what it mirrors to the first door, to the middle, to the second door
         H.light("sheen", "AREA", at(u, w, y), power, MOONLIGHT, size=(wide, high), to=o, spread=60 if w > -3 else 38, seen=True)
     H.light("full", "SPOT", o + n * .60 - UP * .7, 260, MOONLIGHT, size=.30, to=np.array([C[0], TOP, C[2]]), wide=22, blend=.8, dark=True)   # on the fountain
     # its light on the floor: a wide pale pool with a soft edge, in which the fountain stands and throws its shadow; no metal shows the lamp itself
