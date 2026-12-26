@@ -16,7 +16,7 @@ One line for each room of the plan. It is brought up to date with every room tha
 | Bronze | `bronze-001209f` | 10 | 2 (places 11 and 12) |
 | Iron | `iron-8a9852c` | 11 | 1 |
 | Silver | `silver-7a00c0e` | 8 | 3 (places 9 to 11, for the next bake) |
-| Fire | `fire-15f0b6a` | 8 | 1 (the fire engine, for the next bake) |
+| Fire | `fire-15f0b6a` | 8 | 1 (the fire engine, for a later bake) |
 | House | `house-9094afa` | 38 | 9 |
 | Body | `body-df96af4` | 24 | 34 |
 | Lamp | `lamp-0c6c607` | 8 | 29 |
