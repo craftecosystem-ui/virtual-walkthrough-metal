@@ -4,7 +4,7 @@ import { MOMENT_DROPS, MOMENT_GOLD } from './wake'
 import { PANED } from './panes'
 import { POLISH } from './polish'
 import { MERGED, TEXELS } from './beams'
-import { GIVE, HAZE, HEAD, raw, type Uniforms } from './glsl'
+import { GIVE, HAZE, HEAD, raw, type Uniforms, ONLY } from './glsl'
 import { gleamDefines, gleaming, gleamUniforms, type Gleam } from './gleam'
 import { EMBERS } from './keys/motion'
 import { TREMBLE } from './keys/tremble'
@@ -316,8 +316,8 @@ void main(){
 #endif
 }`
 
-const ADD_FS = `${HEAD}in vec2 vUv;out vec4 o;uniform sampler2D uColour;uniform vec2 uTile;uniform vec3 uGlow;${GIVE}
-void main(){o=give(uGlow*max(1.016-texture(uColour,vUv*uTile).a*1.032,0.));}`
+const ADD_FS = `${HEAD}in vec2 vUv;out vec4 o;uniform sampler2D uColour;uniform vec2 uTile;uniform vec3 uGlow;${GIVE}${ONLY}
+void main(){o=only(give(uGlow*max(1.016-texture(uColour,vUv*uTile).a*1.032,0.)));}`
 
 const WORK_VS = `${HEAD}in vec3 position;in vec3 normal;in vec2 uv;in vec4 color;uniform mat4 modelMatrix;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;out vec3 vW;out vec3 vN;out vec2 vUv;out vec4 vC;
 void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=mat3(modelMatrix)*normal;vUv=uv;vC=color;gl_Position=projectionMatrix*viewMatrix*w;}`
