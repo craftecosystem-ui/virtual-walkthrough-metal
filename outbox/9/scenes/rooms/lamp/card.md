@@ -24,10 +24,13 @@ Build: `rooms/lamp/job.json` on GitHub. `python rough_look.py door` draws the ba
 
 **State.** Baked: `lamp-a85d468` in the release `metal-baked` (SHA-256 be397d499846c471bc90bc1b30d6a886eb2db9ac205f62735cd4dcef535bb1df), its skins beside it; the room check holds. It replaces `lamp-0c6c607`. Exposure 0. 131,864 triangles near (east 61,363, west 61,535, north 11,398, south 10,164), 14,876 far. The pictures in `pictures/` show this bake. Middle brightness of the drawings, 0 to 255: door 49, middle 54, west 49, Ganesha 58, Buddha 62, bell 54, south hall 33.
 
+**Rounder stands.** `lamp-a85d468-round2` in the same release (SHA-256 6569fc352a744ace757d33be7695bd6dcc8c662aaf747950a14ae8555c5a08ce) is the same bake with rounder stands; only `room.glb` and the two check texts differ, the skins stay those of `lamp-a85d468`. The stands in the niches have 40 sides instead of 20, those in the halls 40 and more; the ones in the spouts keep their 32. 168,000 triangles near; the room check holds. Made with `rooms/tools/facets.py`, `--sides 36 --most 168000`, in four steps: in the halls, 0.6 m round each stand, `l-top l-dark l-stand l-brass` with `--upright`, then `l-rim` without it; in the niches, 0.45 m, `l-top l-dark` with `--upright`, then `l-rim` without it. No shaft is drawn in: measured at every new corner against the old surface. `pictures/rounder.jpg` shows four stands before and after, the bare shape alone.
+Do not use `lamp-a85d468-round`: made without `--upright`, it draws the tall shafts in at half height by up to 21 mm.
+
 **Works.** All 37 stands have a work, and the lock `98a093f6` lies beside the lamp `9f109d60`: 38 works. Place, turn and file of each stand in `stands.json`, the same as in `room.json`. At `lamp-herald-south` the kerosene lamp and the lock from the same house stand together and nothing else, in no game: show both or neither.
 
 **For the engine.**
-- `room.json` of this bake names all its lamps itself: the 526 of `beams.json`, and four lamps of the halls that have no gleam. The lists of an older commit do not fit it.
+- `room.json` of this bake names all its lamps itself: the 526 of `beams.json`, and four lamps of the halls that have no gleam. The lists of an older commit do not fit it. `beams.json` has since been mended by three lamps, without a bake: take it in place of the 526. The Ganesha has less light (reckoned 1.5 times its own file from the middle of the walk, 1.4 from the door), the rushlight holder more (drawn 1.1 times).
 - `flames.json`: 567 flames with foot, height, lean, bend and colours. The flames are no longer meshes of the room.
 - The six panoramas stand where they stood before.
 
@@ -41,5 +44,3 @@ Build: `rooms/lamp/job.json` on GitHub. `python rough_look.py door` draws the ba
 - Six pairs of faces lie closer than 5 mm to each other, in the runs of oil below the flames.
 - One point of the stored light is 3.8 cm wide near by, 6.5 cm for the coarsest tenth.
 - The great rim is one strip with coarse light: beside the flames of the spouts it still jumps in short pieces, about 20 cm at each spout.
-- The Ganesha comes out at 2.0 times its own file seen from the middle of the walk, 1.7 times from the door; the aim is 1.2 to 1.6. Its lamps are live, so this can be changed without a bake.
-- The rushlight holder `5f677163` stays very dark.

@@ -144,6 +144,19 @@
    "alt": "A curved lane paved with stone between walls of stacked brass, copper and tinned vessels, under hanging cloths of orange, blue and red; small works stand in lit niches"
   },
   {
+   "id": "field",
+   "file": "field.webp",
+   "size": [
+    1280,
+    720
+   ],
+   "source": "outbox/9/scenes/rooms/field/pictures/middle.jpg",
+   "kind": "wide view",
+   "name": "The Field",
+   "line": "A field of iron grain, where the hoe and the axe lie as carefully as the sword.",
+   "alt": "The armour of a rider and a horse on a round plinth among iron grain, before walls of metal plates that turn from straw yellow to purple and dark blue"
+  },
+  {
    "id": "sky",
    "file": "sky.webp",
    "size": [
@@ -214,15 +227,6 @@
    "id": "round",
    "name": "The Round",
    "why": "gets its card with its last bake"
-  },
-  {
-   "id": "field",
-   "name": "The Field",
-   "why": "picture with its accepted bake",
-   "kind": "wide view",
-   "line": "Between red walls folded like a blade, the sickle lies as carefully as the sword.",
-   "alt": "Tall red walls in sharp folds with bands of pale metal stars, and dark stands with works between them",
-   "take": "pictures/door.jpg of the last bake, with real works on the stands; no blade raised or crossed."
   },
   {
    "id": "lip",

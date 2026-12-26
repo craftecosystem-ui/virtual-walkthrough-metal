@@ -27,11 +27,12 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | The Dancer, crown | 12 | 12 | 0 | 6 |
 | House | 41 | 26 | 15 | 6 |
 | Market | 11 | 8 | 3 | 0 |
+| Field | 49 | 26 | 23 | 0 |
 | Fire | 9 | 6 | 3 | 0 |
 | Body | 24 | 13 | 11 | 0 |
 | Sky | 27 | 20 | 7 | 0 |
 | Voice | 42 | 11 | 31 | 13 |
-| **All** | **298** | **189** | **109** | **61** |
+| **All** | **347** | **215** | **132** | **61** |
 
 <!-- /works:count -->
 
@@ -148,6 +149,29 @@ Name the author, link the licence, say what was changed. These are the works und
 | Market | [Counterweight (aequipondium) of a large public balance](https://sketchfab.com/3d-models/501973340f474d82b456721e4fb7f00d) | Museu Nacional Arqueològic de Tarragona (optimised by M. Mercè Grau Salvat from a model by Global Digital Heritage) | Museu Nacional Arqueològic de Tarragona |
 | Market | [Wawel padlock](https://sketchfab.com/3d-models/bd1e90530ce9466eac232534cdaa05f8) | Virtual Museums of Małopolska | Marcin Mikuła Locksmithing Museum in Świątniki Górne |
 | Market | [Arithmometer, a calculating machine](https://sketchfab.com/3d-models/b20242a4d2e7445dbf3e6b03f59d554c) | Regional Digitalisation Lab, Małopolska Institute of Culture in Kraków, Virtual Museums of Małopolska project | Jagiellonian University Museum, Collegium Maius |
+| Field | [Saw for cutting metal](https://sketchfab.com/3d-models/b30df99f3f5a4e608672da5e2ca7b49f) | Virtual Museums of Małopolska | Marcin Mikuła Locksmithing Museum in Świątniki Górne |
+| Field | [Spur of a rider](https://sketchfab.com/3d-models/e35f1b04326e480fbe3568d64362b4ce) | LWL-Archaeologie | Gustav-Lübcke-Museum, Hamm |
+| Field | [Hoe](https://sketchfab.com/3d-models/8e42185b8ba64a28af6a0ad55a14dd60) | Galo Bertran, Burzon*Comenge, Giravolt | Museu Terra |
+| Field | [Spadroon, a sword for cutting and thrusting](https://sketchfab.com/3d-models/f701fd9c63e84c9295b19845046059d6) | The Oakeshott Institute | The Oakeshott Institute |
+| Field | [Smallsword with a silver hilt](https://sketchfab.com/3d-models/4c7b26c836da4de6b71750f2fc030411) | The Oakeshott Institute | The Oakeshott Institute |
+| Field | [Helmet with a crown, of King Gustav Vasa](https://sketchfab.com/3d-models/b9766d88112141369b170070fb973c96) | The Royal Armoury (Livrustkammaren) | The Royal Armoury (Livrustkammaren), Stockholm |
+| Field | [Copper dagger from a cave](https://sketchfab.com/3d-models/2e3160e891ac448b91056eeb6a1826f3) | Virtual Museums of Małopolska | Archaeological Museum in Kraków |
+| Field | [Parade shield of King Erik XIV](https://sketchfab.com/3d-models/ef735474305b4d3593c9d47ebd823f13) | The Royal Armoury (Livrustkammaren) | The Royal Armoury (Livrustkammaren), Stockholm |
+| Field | [Iron helmet with a neck guard](https://sketchfab.com/3d-models/773b460c8caf4655a1afe58765d5f3eb) | Aleix Barberà, Giravolt | Museu de Lleida |
+| Field | [Japanese helmet with horns](https://sketchfab.com/3d-models/ed68431d6da048b5ba472c1de987e08f) | The Watt Institution | The Watt Institution, Greenock |
+| Field | [English hanger in its scabbard](https://sketchfab.com/3d-models/b52dd3d83d44491fadd4261b533a3c4d) | The Oakeshott Institute | The Oakeshott Institute |
+| Field | [Double axe from Crete](https://sketchfab.com/3d-models/420f3f0eb81a4510a9ee16916c9e8ed7) | Jennifer Wexler, for the Fitzwilliam Museum | Fitzwilliam Museum, Cambridge |
+| Field | [Sword of the Bronze Age](https://sketchfab.com/3d-models/7c0316ffbfd34c2393fbb4e7663e11aa) | The Oakeshott Institute | The Oakeshott Institute |
+| Field | [Hatchet of the pioneers, model 1889](https://sketchfab.com/3d-models/1a1dd0efe1cc4a5384f50351b9af5b16) | Virtual Museums of Małopolska | Ignacy Łukasiewicz Regional Museum in Gorlice |
+| Field | [Winged helmet of a Polish hussar](https://sketchfab.com/3d-models/2a38228eba00455b8024b2da324366d7) | Virtual Museums of Małopolska | Wawel Royal Castle – National Art Collection |
+| Field | [Helmet of the young Ivan the Terrible](https://sketchfab.com/3d-models/74da2505ff2240a19217150c555a9e82) | The Royal Armoury (Livrustkammaren) | The Royal Armoury (Livrustkammaren), Stockholm |
+| Field | [Double axe from Crete](https://sketchfab.com/3d-models/96015e3fba7f4231992269d7f75d2d5e) | Jennifer Wexler/Fitzwilliam Museum | Fitzwilliam Museum, Cambridge |
+| Field | [Closed helmet with fourteen flutes](https://sketchfab.com/3d-models/030abbcd9cf548968ae5b5204210ab6b) | The Royal Armoury (Livrustkammaren) | The Royal Armoury (Livrustkammaren), Stockholm |
+| Field | [Dagger with a rider on its pommel](https://sketchfab.com/3d-models/c6e478226f4c4338b2a0511ea90153f0) | Germanisches Nationalmuseum | Germanisches Nationalmuseum, Nuremberg |
+| Field | [Closed helmet from Augsburg](https://sketchfab.com/3d-models/ef4011ea81fd4720857b110172bff487) | The Royal Armoury (Livrustkammaren) | The Royal Armoury (Livrustkammaren), Stockholm |
+| Field | [Pickaxe with two edges](https://sketchfab.com/3d-models/2ed564450c124992bc738307396f37bb) | The Hunt Museum | The Hunt Museum, Limerick |
+| Field | [Axe head from Egypt](https://sketchfab.com/3d-models/979a4bfd8ba24cbca22e2593f7c74a8c) | The Egypt Centre | The Egypt Centre, Swansea University |
+| Field | [Helmet with a beak](https://sketchfab.com/3d-models/47bd6028d3244fa5b698388a9a6dda38) | The Royal Armoury (Livrustkammaren) | The Royal Armoury (Livrustkammaren), Stockholm |
 | House | [Water pipe (huqqa)](https://sketchfab.com/3d-models/81407a21dfd443da896fcea1520ff86c) | hadassahphoto | L.A. Mayer Museum for Islamic Art, Jerusalem |
 | Sky | [Telescope for finding comets](https://sketchfab.com/3d-models/51fbdc98be7c4c968c43bcc6a7526f7f) | Virtual Museums of Małopolska | Jagiellonian University Museum, Collegium Maius |
 | Sky | [Folding sundial with a pope's portrait](https://sketchfab.com/3d-models/c8c5919f96fd4b11925e688f6724a8d7) | Germanisches Nationalmuseum | Germanisches Nationalmuseum, Nuremberg |

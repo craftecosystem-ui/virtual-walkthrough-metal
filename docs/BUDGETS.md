@@ -21,7 +21,8 @@ close before the eyes. The chain and gate, where 66 works are counted from afar,
 
 These are the design's figures. `room-check.mjs` turns red when a bell has more than 132,000 triangles or its far shapes
 more than 27,000. For rooms made of several halves it has wider limits, written in the file. The Field and the Body
-may have 300,000 near by, both halves together, as long as no view draws more than 150,000 of them at once.
+may have 300,000 near by, both halves together, as long as no view draws more than 150,000 of them at once. The Market may have
+283,000, for its rounder vessels.
 
 ## What the room check allows
 
@@ -49,9 +50,9 @@ The number of lamps is not limited: the museum melts all of them into one grid w
 
 | Shape of a work | Triangles on average | All works together |
 |---|---:|---:|
-| From afar | 3,786 | 57 MB |
-| From near | 73,214 | 669 MB |
-| Right before the eyes | 280,596 | 2,172 MB |
+| From afar | 3,894 | 65 MB |
+| From near | 77,485 | 789 MB |
+| Right before the eyes | 271,000 | 2,526 MB |
 
 <!-- /works:weight -->
 

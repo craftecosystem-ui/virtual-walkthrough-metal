@@ -1,6 +1,7 @@
 """The list of lamps for the packer, after the bake: python lamps.py <room.json of the bake> <list to write> [<number of a lamp>=<how many times its power> ...]
 `beams` of a bake holds the lamps that aim at something. The bell-shaped hall lamps stand in `lamps` alone, so no metal shows their gleam, and a work beside them gets no light of its own.
-Here they follow at the end of the list, so that the numbers of the others stay: each as a wide cone downwards, because its bell shuts off what goes up. The stored light has them already."""
+Here they follow at the end of the list, so that the numbers of the others stay: each as a wide cone downwards, because its bell shuts off what goes up. The stored light has them already.
+The Voice: 268=2.2 269=2.2 279=1.4 280=1.4 502=.4 504=.4 506=.15 507=.15"""
 import json
 import sys
 
