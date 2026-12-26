@@ -23,6 +23,7 @@ import { Ready } from './ready'
 import { Sky } from './sky'
 import { get, set, type Hour, type Tier } from './state'
 import { Visitor } from './visitor'
+import { percent, SAY, SLOW } from './cover'
 import { Works, type Placed } from './works'
 import { ofGrade, RoomLight } from '../sutradhar/light'
 import { setting, stand, touched } from '../sutradhar/lines'
@@ -142,10 +143,17 @@ export class Engine {
   setHour(h: Hour) { if (get().hour !== h) set({ hour: h }) }
   shine(_light: Light, name: Hour, _slow = true) { this.setHour(name) }
 
+  /** Where the visitor last walked in a room that was all here: the way back from one that is not. */
+  get stoodWhole() { return this.dark ? this.stood_ : null }
+  private stood_: [number, number, number, number, number] | null = null
+  private stoodAt = 0
+
   get whole() {
     if (this.film.playing || this.flight) return true
-    const e = this.visitor.pos, sees = this.sees(P.zoneIn(e.x, e.y + 1, e.z)); return !this.works.bare(sees) && !this.house.bare([P.zoneIn(e.x, e.y + 1, e.z)])
+    const e = this.visitor.pos, sees = this.sees(P.zoneIn(e.x, e.y + 1, e.z)); return !this.works.bare(sees) && this.house.there(P.zoneIn(e.x, e.y + 1, e.z))
   }
+  /** How much of the room around the visitor is here, 0 to 1. */
+  get share() { const e = this.visitor.pos; return this.house.share(P.zoneIn(e.x, e.y + 1, e.z)) }
 
   openPiece(id: string) {
     const q = this.stood(id); if (!q) return
@@ -199,8 +207,8 @@ export class Engine {
   frame(step?: number) {
     if (this.paused && step === undefined) { this.clock.update(); return }
     this.clock.update(); const real = this.clock.getDelta(), t0 = performance.now(), s = get(), at = this.flight || s.zone
-    const lack = this.stocked && step === undefined && !this.film.playing && this.works.bare([at]), dt = step ?? (lack ? 0 : Math.min(0.05, real))
-    if (lack) { this.post.shut = 0; this.dark ||= t0; if (t0 - this.dark > 600 && !s.bringing) set({ bringing: true }) } else { if (this.dark) { this.dark = 0; if (s.bringing) set({ bringing: false }) } this.post.shut = step === undefined ? Math.min(1, this.post.shut + dt * 3) : 1 }
+    const lack = this.stocked && step === undefined && !this.film.playing && (this.works.bare([at]) || !this.house.there(at)), dt = step ?? (lack ? 0 : Math.min(0.05, real))
+    if (lack) { this.post.shut = 0; this.dark ||= t0; const long = t0 - this.dark, share = long >= SLOW ? percent(this.house.share(at)) : null; if (long > SAY && (!s.bringing || (s.share !== share && share !== null))) set({ bringing: true, share: share ?? s.share }) } else { if (this.dark) { this.dark = 0; if (s.bringing) set({ bringing: false, share: null }) } if (s.phase === 'walk' && step === undefined && !this.flight && t0 - this.stoodAt > 500) { const v = this.visitor; this.stoodAt = t0; this.stood_ = [v.pos.x, v.pos.z, (v.yaw * 180) / Math.PI, (v.pitch * 180) / Math.PI, v.pos.y] } this.post.shut = step === undefined ? Math.min(1, this.post.shut + dt * 3) : 1 }
     this.gl.info.reset(); this.u.uTime.value = (this.u.uTime.value as number) + (s.still ? 0 : dt)
     this.gong.pace = setting('walking', 'gong')
     { const p = this.visitor.pos, here = s.phase === 'walk'; let left = dt; while (left > 1e-6) { const k = Math.min(left, 1 / 30); this.gong.step(k, { aboard: here && this.gong.aboard(p), between: here && this.gong.between(p) }); this.step(k); left -= k } if (!dt) this.step(0) }

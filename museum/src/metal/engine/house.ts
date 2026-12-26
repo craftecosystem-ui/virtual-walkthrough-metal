@@ -36,7 +36,8 @@ import { Barred } from '../world/barred'
 import { notBuilt } from '../sutradhar/shown'
 import { outline } from '../world/outline'
 import { blocksOf, stepOf } from '../world/cases'
-import { awaitedIn, seen, standFirst, standsIn, under, usable } from './until'
+import { smaller } from './sharp'
+import { awaitedIn, onlyFarther, seen, shareOf, standFirst, standsIn, under, usable } from './until'
 import { roomMaterial, type Cover, type Lighting } from './metal'
 import { alongOf, nearestOf, Swing, type Ring } from './rings'
 import { get, type Tier } from './state'
@@ -60,7 +61,7 @@ interface Gate { node: THREE.Object3D; base: THREE.Matrix4; id: string | null; s
 interface Cell { from: number[]; lists: THREE.Object3D[][]; box: THREE.Box3 | null; at: number; ring: Turning | null }
 interface Turning { ring: Ring; swing: Swing; nodes: { node: THREE.Object3D; base: THREE.Matrix4 }[]; way: THREE.Matrix4; back: THREE.Matrix4; at: number; along: Float32Array }
 interface Place { id: string; zones: Set<P.ZoneId>; covers: string[]; turn: THREE.Matrix4; root: THREE.Group; light: Lighting; others: Map<number, Lighting>; shapes: THREE.Object3D[]; cells: Cell[]; rings: Turning[]; motion: Motion | null; coals: Fanned[]; shake: Shake | null; wake: { m: Wake; u: Uniforms; x: number; z: number } | null; air: Air; sparks: THREE.Mesh | null; folk: Folk | null; flames: THREE.Mesh | null; glass: Glass | null; steps: THREE.Mesh[]; hinges: Hinge[]; gates: Gate[]; tray: THREE.Object3D[]; until: { node: THREE.Object3D; id: string; cell: Cell | null }[]; cubes: Picture[]; rides: boolean; called: number; open: boolean }
-interface Suite { ahead?: ReturnType<typeof merged>; id: string; info: PackedRoom; places: Place[]; state: 'away' | 'coming' | 'here'; pictures: Picture[]; light: Picture | null; lightMetres: number; points: Points[]; seen: number; lost: number; box: THREE.Box3; grids: Grid[]; sky: Picture | null; grain: number; solid: number; freed: number }
+interface Suite { ahead?: ReturnType<typeof merged>; id: string; info: PackedRoom; places: Place[]; state: 'away' | 'coming' | 'here'; pictures: Picture[]; light: Picture | null; lightMetres: number; points: Points[]; seen: number; lost: number; box: THREE.Box3; grids: Grid[]; sky: Picture | null; grain: number; solid: number; freed: number; got: number }
 
 const RAD = Math.PI / 180, FACE: ((s: number, t: number) => V3)[] = [(s, t) => [1, -t, -s], (s, t) => [-1, -t, s], (s, t) => [s, 1, t], (s, t) => [s, -1, -t], (s, t) => [s, -t, 1], (s, t) => [-s, -t, -1]]
 const SHARP: Record<Tier, number> = { low: 4, medium: 8, high: 8 }
@@ -122,7 +123,7 @@ export class House {
       const covers = info.covers?.length ? info.covers : id === GONG ? [GONG] : []; if (!covers.some((c) => zoneOf.has(c)) || !info.glb) continue
       for (const [slot, s] of Object.entries(info.stands ?? {})) P.raise(slot, s.top, s.at, s.turn, s.tilt, s)
       leaveBare(info.stands, covers)
-      const suite: Suite = { id, info, places: [], state: 'away', pictures: [], light: null, lightMetres: 0.02, points: [], seen: 0, lost: -1e9, box: info.bounds ? new THREE.Box3(new THREE.Vector3(...info.bounds.min), new THREE.Vector3(...info.bounds.max)) : new THREE.Box3(), grids: [], sky: null, grain: 0.625, solid: 0, freed: 0 }
+      const suite: Suite = { id, info, places: [], state: 'away', got: 0, pictures: [], light: null, lightMetres: 0.02, points: [], seen: 0, lost: -1e9, box: info.bounds ? new THREE.Box3(new THREE.Vector3(...info.bounds.min), new THREE.Vector3(...info.bounds.max)) : new THREE.Box3(), grids: [], sky: null, grain: 0.625, solid: 0, freed: 0 }
       const add = (covers: string[], turn: THREE.Matrix4) => {
         const place: Place = { id: covers[0], covers, zones: new Set(covers.flatMap((c) => zoneOf.get(c) ?? [])), turn, root: new THREE.Group(), light: this.lightOf(suite, turn), others: new Map(), shapes: [], cells: [], rings: [], motion: null, coals: [], shake: null, wake: null, air: new Air(), sparks: null, folk: null, flames: null, glass: null, steps: [], hinges: [], tray: [], until: [], gates: [], cubes: [], rides: covers.includes(GONG), called: 0, open: false }
         place.root.name = `room ${covers[0]}`; place.root.matrixAutoUpdate = false; place.root.matrix.copy(turn); place.root.updateMatrixWorld(true); this.root.add(place.root); suite.places.push(place); for (const z of place.zones) this.byZone.set(z, [...(this.byZone.get(z) ?? []), { s: suite, p: place }]); for (const c of covers) if (c !== TUBE || !this.bySpace.has(c)) this.bySpace.set(c, place)
@@ -307,14 +308,14 @@ export class House {
     if (!m.userData.wider) { m.userData.wider = true; if (!g.boundingSphere) g.computeBoundingSphere(); g.boundingSphere = g.boundingSphere!.clone(); g.boundingSphere.radius += 0.12 / Math.max(1e-6, m.matrixWorld.getMaxScaleOnAxis()) }
     return p.shake
   }
-  private measure(s: Suite, scene: THREE.Object3D, own: Map<string, Picture[]>) {
+  private measure(s: Suite, scenes: readonly THREE.Object3D[], near: number, own: Map<string, Picture[]>) {
     const v = [0, 1, 2].map(() => new THREE.Vector3()), t = [0, 1, 2].map(() => new THREE.Vector2()), c = new THREE.Vector3(), cells = new Map<string, Map<string, V3>>(); let area = 0, flat = 0
-    const grain = (s.grain = Math.max(0.625, s.box.isEmpty() ? 0 : s.box.getSize(new THREE.Vector3()).length() / 240)); scene.traverse((n) => {
-      const m = n as THREE.Mesh; if (!m.isMesh) return; const g = m.geometry, a = g.getAttribute('position'), l = g.getAttribute('uv1'), ix = g.getIndex(), name = nameOf(m), mine = cells.get(name) ?? new Map<string, V3>(); cells.set(name, mine); const count = ix ? ix.count : a.count
+    const grain = (s.grain = Math.max(0.625, s.box.isEmpty() ? 0 : s.box.getSize(new THREE.Vector3()).length() / 240)); const pieces = scenes.map((o) => { const list: THREE.Mesh[] = []; o.traverse((n) => { if ((n as THREE.Mesh).isMesh) list.push(n as THREE.Mesh) }); return list }), farther = new Set(onlyFarther(pieces, near, nameOf)); [...pieces[near], ...farther].forEach((m) => {
+      const g = m.geometry, a = g.getAttribute('position'), l = farther.has(m) ? undefined : g.getAttribute('uv1'), ix = g.getIndex(), name = nameOf(m), mine = cells.get(name) ?? new Map<string, V3>(); cells.set(name, mine); const count = ix ? ix.count : a.count
       const put = (p: THREE.Vector3) => { const k = `${Math.round(p.x / grain)},${Math.round(p.y / grain)},${Math.round(p.z / grain)}`; if (!mine.has(k)) mine.set(k, [p.x, p.y, p.z]) }
       for (let i = 0; i < count; i += 3) {
         for (let k = 0; k < 3; k++) { const j = ix ? ix.getX(i + k) : i + k; v[k].fromBufferAttribute(a as THREE.BufferAttribute, j).applyMatrix4(m.matrixWorld); if (l) t[k].fromBufferAttribute(l as THREE.BufferAttribute, j) }
-        const e1 = v[1].clone().sub(v[0]), e2 = v[2].clone().sub(v[0]); area += e1.clone().cross(e2).length() / 2; if (l) flat += Math.abs((t[1].x - t[0].x) * (t[2].y - t[0].y) - (t[2].x - t[0].x) * (t[1].y - t[0].y)) / 2
+        const e1 = v[1].clone().sub(v[0]), e2 = v[2].clone().sub(v[0]); if (!farther.has(m)) area += e1.clone().cross(e2).length() / 2; if (l) flat += Math.abs((t[1].x - t[0].x) * (t[2].y - t[0].y) - (t[2].x - t[0].x) * (t[1].y - t[0].y)) / 2
         const n0 = Math.min(40, Math.ceil(Math.max(e1.length(), e2.length(), v[1].distanceTo(v[2])) / (grain * 0.96))); for (let x = 0; x <= n0; x++) for (let y = 0; x + y <= n0; y++) put(c.copy(v[0]).addScaledVector(e1, x / n0).addScaledVector(e2, y / n0))
       }
     })
@@ -359,7 +360,7 @@ export class House {
   private async bring(s: Suite) {
     s.state = 'coming'; this.count++
     try {
-      const list = s.info.flames ? bytes(s.info.flames.file, { signal: this.leave.signal }).then((b) => new Float32Array(b), (x) => { if (x instanceof Lost && !x.passing) return null; throw x }) : null, lists = listsOf(s.info), scenes = await Promise.all(lists.map((l) => this.shape(l.file))), scene = scenes[Math.max(0, lists.findIndex((l) => l.file === s.info.glb))], names = new Set<string>(); if (this.dead) return
+      const list = s.info.flames ? bytes(s.info.flames.file, { signal: this.leave.signal }).then((b) => new Float32Array(b), (x) => { if (x instanceof Lost && !x.passing) return null; throw x }) : null, lists = listsOf(s.info); s.got = 0; const scenes = await Promise.all(lists.map((l) => this.shape(l.file).then((o) => { s.got++; return o }))), scene = scenes[Math.max(0, lists.findIndex((l) => l.file === s.info.glb))], names = new Set<string>(); if (this.dead) return
       const folk = s.info.crowd ? await this.shape(s.info.crowd.file) : null; if (this.dead) return; s.solid = bytesOf(...scenes, folk); let skin = ''; folk?.traverse((n) => { if ((n as THREE.Mesh).isMesh) skin = nameOf(n as THREE.Mesh) })
       for (const o of scenes) o.traverse((n) => { if ((n as THREE.Mesh).isMesh) names.add(nameOf(n as THREE.Mesh)) })
       const covers = new Map<string, Cover>(), own = new Map<string, Picture[]>(); for (const n of names) { const c = this.cover(s, n); covers.set(n, c.cover); own.set(n, c.own) }
@@ -367,7 +368,7 @@ export class House {
       const out = s.info.outer; if (out && 'of' in out) { if (s.info.skins[out.wears] && !covers.has(out.wears)) { const c = this.cover(s, out.wears); covers.set(out.wears, c.cover); own.set(out.wears, c.own) } if (out.of !== out.wears) own.set(out.of, [...(own.get(out.of) ?? []), ...(own.get(out.wears) ?? [])]) }
       const worn = folk ? this.cover(s, skin) : null
       if (s.info.sky) s.sky = this.picture(s, s.info.sky.file, 'cap'); if (s.info.light) s.light = this.picture(s, s.info.light, 'light'); const cubes = (s.info.captures ?? []).map((c) => this.picture(s, c.file, 'cap'))
-      await rest(); this.measure(s, scene, own); if (s.box.isEmpty()) s.box.setFromObject(scene); if (worn) s.points.push({ colour: worn.own, metres: worn.cover.metres, at: Float32Array.from(s.info.crowd!.people.flatMap((p) => [p.at[0], p.at[1] + 1.2, p.at[2]])), door: 1e9 }); await rest()
+      await rest(); this.measure(s, scenes, scenes.indexOf(scene), own); if (s.box.isEmpty()) s.box.setFromObject(scene); if (worn) s.points.push({ colour: worn.own, metres: worn.cover.metres, at: Float32Array.from(s.info.crowd!.people.flatMap((p) => [p.at[0], p.at[1] + 1.2, p.at[2]])), door: 1e9 }); await rest()
       const fire = (list && (await list)) || flamesOf(s.info.lamps ?? [])
       if (s.info.beams?.length) { const few = lampsOnly(s.info.beams), g = few ? lampsOf(s.info.beams, s.box) : gridOf(s.info.beams, s.box); s.grids.push(g); for (const p of s.places) Object.assign(p.light, { uBeam: { value: g.vector }, uBeamC: { value: g.colour }, uLow: { value: g.low }, uPer: { value: g.per }, ...(few && { uFew: { value: 1 } }) }); await rest() }
       const small = smallFlames(fire); if (small.length) { const g = nearOf(small); s.grids.push(g); for (const p of s.places) Object.assign(p.light, { uNear: { value: g.vector }, uNearLow: { value: g.low }, uNearPer: { value: g.per }, uNearTone: { value: g.tone } }); await rest() }
@@ -406,7 +407,7 @@ export class House {
       for (const q of s.points) {
         let best = 1e9; for (const p of s.places) { if (!p.root.visible && s.state === 'here') continue; eye.copy(c.position).applyMatrix4(p.light.uFrame.value as THREE.Matrix4); for (let i = 0; i < q.at.length; i += 3) { const d = (q.at[i] - eye.x) ** 2 + (q.at[i + 1] - eye.y) ** 2 + (q.at[i + 2] - eye.z) ** 2; if (d < best) best = d } }
         const d = Math.max(0.3, Math.sqrt(best) - s.grain * 0.56), px = d * k; least = Math.min(least, d)
-        for (const p of q.colour) { if (early && q.door < 1e8) { const g = step(q.door, Math.min(q.metres[0] / p.w, q.metres[1] / p.h)); p.gate = p.gateRound === this.round ? Math.min(p.gate, g) : g; p.gateRound = this.round } const w = best > 1e8 ? 99 : p.known ? Math.max(0, Math.floor(Math.log2(px / Math.min(q.metres[0] / p.w, q.metres[1] / p.h)) + 0.2)) : 5; p.near = p.round === this.round ? Math.min(p.near, d) : d; p.want = p.round === this.round ? Math.min(p.want, w) : w; p.round = this.round }
+        for (const p of q.colour) { if (early && q.door < 1e8) { const g = step(q.door, Math.min(q.metres[0] / p.w, q.metres[1] / p.h)) + smaller(this.e.tier, p.files !== null); p.gate = p.gateRound === this.round ? Math.min(p.gate, g) : g; p.gateRound = this.round } const w = best > 1e8 ? 99 : p.known ? Math.max(0, Math.floor(Math.log2(px / Math.min(q.metres[0] / p.w, q.metres[1] / p.h)) + 0.2)) + smaller(this.e.tier, p.files !== null) : 5; p.near = p.round === this.round ? Math.min(p.near, d) : d; p.want = p.round === this.round ? Math.min(p.want, w) : w; p.round = this.round }
       }
       if (s.light) { s.light.near = least * 0.5; s.light.want = least > 1e4 ? 99 : s.light.known ? Math.max(0, Math.floor(Math.log2((least * k) / (s.lightMetres / s.light.w)) + 0.4)) : 2 }
       if (s.sky) { s.sky.near = 1e6; s.sky.want = s.state === 'coming' ? 2 : s.places.some((p) => p.root.visible) ? 0 : 99 }
@@ -469,6 +470,10 @@ export class House {
   }
   exposure(zone: P.ZoneId): number | null { let best = 1e9, e: number | null = null; for (const { s, p } of this.byZone.get(zone) ?? []) { if (s.state !== 'here') continue; const d = this.away(s, p); if (d < best) { best = d; e = 2 ** (s.info.expose ?? 0.5) } } return e }
   bare(sees: readonly P.ZoneId[], sight: Seen | null = null) { const now = performance.now(); return this.suites.some((s) => s.state !== 'here' && now - s.lost > 15000 && s.places.some((p) => this.seen(s, p, sees, sight))) }
+  /** Whether the room of a zone is all here. One that failed to come is not here either: it is asked for again, and nobody sees its plain walls meanwhile. */
+  there(zone: P.ZoneId) { return this.suites.every((s) => s.state === 'here' || !s.places.some((p) => this.seen(s, p, [zone], null))) }
+  /** How much of it is here, 0 to 1. */
+  share(zone: P.ZoneId) { const need = this.suites.filter((s) => s.places.some((p) => this.seen(s, p, [zone], null))); return need.length ? need.reduce((n, s) => n + (s.state === 'here' ? 1 : s.state === 'away' ? 0 : shareOf({ files: listsOf(s.info).length, got: s.got, pictures: s.pictures.filter((p) => p.want < 90).length, held: s.pictures.filter((p) => p.want < 90 && usable(p)).length })), 0) / need.length : 1 }
   get sky() { for (const s of this.suites) if (s.sky && s.state === 'here' && s.sky.top < 90) return s.sky.held.value; return null }
   get idle() { return !this.count && this.pictures.idle && !this.pictures.list.some((p) => p.want < 90 && p.lacks && !p.failed) }
   dispose() { this.dead = true; this.leave.abort(); this.next.stop(); for (const s of this.suites) this.clear(s); this.root.removeFromParent(); this.pictures.dispose(); this.flames.dispose(); this.embers.dispose(); for (const t of Object.values(this.cubes)) t.dispose() }

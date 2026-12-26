@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import { test } from 'node:test'
+import { ClampToEdgeWrapping, RepeatWrapping } from 'three'
+import { onlyFarther, shareOf } from '../../src/metal/engine/until'
+import { smaller, wrapOf } from '../../src/metal/engine/sharp'
+import { coverOf, percent, SLOW } from '../../src/metal/engine/cover'
+import { ENGLISH, wordsOf } from '../../src/metal/i18n/core'
+
+test('the cover stays until the room is whole, however long that takes', () => {
+  for (const ms of [0, 601, SLOW, 10 * SLOW, 1e9]) { assert.equal(coverOf(false, ms).stays, true); assert.deepEqual(coverOf(true, ms), { stays: false, says: false, tells: false }) }
+  assert.equal(coverOf(false, SLOW - 1).tells, false); assert.equal(coverOf(false, SLOW).tells, true)
+  const s = fs.readFileSync('src/metal/ui/session.ts', 'utf8'); assert.doesNotMatch(s, /waited < \d/, 'no time limit lifts the cover')
+})
+test('a room that is not whole is never said to be all here', () => { assert.equal(percent(1), 99); assert.equal(percent(0.424), 42); assert.equal(percent(-1), 0) })
+test('the share counts shapes first, then pictures', () => {
+  assert.equal(shareOf({ files: 3, got: 0, pictures: 0, held: 0 }), 0); assert.ok(shareOf({ files: 3, got: 2, pictures: 0, held: 0 }) < shareOf({ files: 3, got: 3, pictures: 40, held: 0 }) + 1e-9)
+  assert.ok(shareOf({ files: 3, got: 3, pictures: 40, held: 20 }) < shareOf({ files: 3, got: 3, pictures: 40, held: 40 })); assert.equal(shareOf({ files: 3, got: 3, pictures: 40, held: 40 }), 1)
+})
+test('a skin that stands only in a farther step is measured there, once, and no other is', () => {
+  // the gratings of the Fire: bars of iron near by, one sheet with a picture of bars from five metres on
+  const of = (x: string) => x.split(':')[0], near = ['bars:0', 'plate:0'], middle = ['grid:1', 'grid:2', 'plate:1'], far = ['grid:3', 'flames:3']
+  assert.deepEqual(onlyFarther([near, middle, far], 0, of), ['grid:1', 'grid:2', 'flames:3']); assert.deepEqual(onlyFarther([near], 0, of), []); assert.deepEqual(onlyFarther([far, near], 1, of), far)
+})
+test('every skin repeats, whose coordinates may leave 0 to 1, and no light or panorama does', () => {
+  assert.equal(wrapOf('skin'), RepeatWrapping); assert.equal(wrapOf('light'), ClampToEdgeWrapping); assert.equal(wrapOf('cap'), ClampToEdgeWrapping)
+  assert.match(fs.readFileSync('src/metal/engine/light.ts', 'utf8'), /t\.wrapS = t\.wrapT = wrapOf\(p\.kind\)/, 'both ways a picture comes go through this one line')
+})
+test('only a machine that cannot take the small files gets the next smaller step, and only on Low and Medium', () => {
+  for (const tier of ['low', 'medium']) { assert.equal(smaller(tier, false), 1); assert.equal(smaller(tier, true), 0) }
+  for (const tier of ['high', 'ultra']) { assert.equal(smaller(tier, false), 0); assert.equal(smaller(tier, true), 0) }
+})
+test('what the cover says is there in every language of the museum', async () => {
+  for (const l of ['en', 'hi', 'bn'] as const) { const w = (await wordsOf(l)) as unknown as { ui: Record<string, string> }; for (const k of ['room.share', 'room.back', 'room.entrance']) { const s = JSON.stringify(w).includes(`"${k}"`); assert.ok(s, `${l} ${k}`) } }
+  assert.ok(ENGLISH)
+})
