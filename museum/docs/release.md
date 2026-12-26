@@ -21,9 +21,9 @@ State of 26 December 2026.
 | Bidri | nine works | the bake |
 | Bronze | its nine works | the bake |
 | Thread (Dhokra) | works | the bake; `36c0227` was for judging only |
-| Lamp | one work | the bake; 34 works of the present list, or the new list of works in its place |
-| Crown | one work | the bake; the hall is being thought out anew, twelve works |
-| The Fire, if it opens too | bake `e0fcbbe`, seen in a browser | a look with the gong's shaft hidden (patch 0022); its next bake; its works in `collection.json` |
+| Lamp | one work | the bake; 31 works of the present list, or the new list of works in its place; `11c7bd3d` and `c9244485` for two stands left free |
+| Crown | one work | the bake; the hall is being thought out anew, twelve works; `fc83df98` is out until its museum has answered |
+| The Fire, if it opens too | bake `7835d9d`; the one before it was seen in a browser | a look with the gong's shaft hidden (patch 0022); the next bake with the stand of Vaca Muerta (making-1 is empty until then); its works in `collection.json` |
 | Closed doors | patch 0022: a shut door in the metal of the room one stands in, a quiet dark metal for all that has no bake | a look |
 | `public/rooms/index.json`, `scripts/deploy/works.json`, `src/metal/content/cases.json` | made by the workflow `rooms`, artifact `kept` | committed together, when the rooms of the release are chosen |
 | Rooms that wait | `scripts/rooms/waiting.json` | taken out one by one after a look |

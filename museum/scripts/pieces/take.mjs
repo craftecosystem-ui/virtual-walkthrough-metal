@@ -13,9 +13,12 @@ const grain = (w, f) => { const area = 2.6 * (w.width * w.height + w.width * w.d
 const LICENCE = { 'CC0 1.0': 'CC0', CC0: 'CC0', 'CC BY 4.0': 'CC BY 4.0' }, round = (v, n = 4) => +v.toFixed(n), pieces = [], dims = {}, left = []
 const untold = list.filter((w) => w.files && ['far', 'near', 'full'].some((k) => w.files[k] && !w.files[k].pictures?.colour?.length)); if (untold.length) throw new Error(`the size of the pictures is not told, so no step can be chosen by it: ${untold.map((w) => w.id).join(' ')}`)
 const out = path.resolve(import.meta.dirname, '../../src/metal'), bare = leftOut(given, JSON.parse(fs.readFileSync(path.join(out, 'world/rests.json'), 'utf8'))); if (bare.length) throw new Error(bare.join('\n'))
+/** Works that are not to be shown, whatever a list of works says. */
+const refused = new Set(JSON.parse(fs.readFileSync(new URL('refused.json', import.meta.url), 'utf8')))
 const nobody = ownerless(list, JSON.parse(fs.readFileSync(new URL('owner-untold.json', import.meta.url), 'utf8')), said)
 for (const w of list) {
   const slot = slotOf(w), licence = LICENCE[w.licence]
+  if (refused.has(w.id)) { left.push(`${w.id} ${w.room} ${w.spot}: not to be shown`); continue }
   if (nobody.has(w.id)) { left.push(`${w.id} ${w.room} ${w.spot}: its source names no owner`); continue }
   if (!w.files || !ids.has(slot) || !licence) { left.push(`${w.id} ${w.room} ${w.spot}: ${!w.files ? 'no files' : !licence ? `licence ${w.licence}` : `no stand ${slot}`}`); continue }
   const l = said[w.id]; if (!l) throw new Error(`${w.id} ${w.title} has no label`); const { credit } = facts[w.id] ?? {}; if (!credit) throw new Error(`${w.id} ${w.title}: its label has no credit`); if (w.credit && w.credit !== credit) throw new Error(`${w.id}: the credit in the list and the one in the label differ`)

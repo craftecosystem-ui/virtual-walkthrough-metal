@@ -12,9 +12,9 @@ import { roomMaterial, type Cover } from '../../src/metal/engine/metal'
 
 /** The files in engine/keys are copies of the shared key animations, which are tested and run in Chrome by themselves. Change them there, copy them, then change the sums here. */
 const SUMS: Record<string, string> = {
-  'motion.ts': '9d4341b1fa990af8',
+  'motion.ts': '79e154ce52936229',
   'pose.ts': '2a644dd6829cc84e',
-  'sparks.ts': '8b29ce26826af5c0',
+  'sparks.ts': 'b0312cfcdb3b97bd',
   'tremble.ts': 'cbfff6d1c654daea',
   'warm.ts': '23683b361294f855',
 }

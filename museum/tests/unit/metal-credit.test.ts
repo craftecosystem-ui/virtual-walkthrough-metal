@@ -15,7 +15,7 @@ function owed(p: Piece, k: Facts | undefined) {
   if (!k) out.push('no facts'); else { if (!k.author || !p.credit?.includes(k.author)) out.push('its author is not in the credit'); if (k.holder && !p.credit?.includes(k.holder)) out.push('its museum is not in the credit'); if (!k.credit) out.push('no credit on its label'); else if (p.credit !== k.credit) out.push('its credit is not the one on its label, word for word'); if (p.license === 'CC BY 4.0' && k.licence !== 'CC BY 4.0') out.push('two different licences'); if (k.licenceLink?.replace(/^http:/, 'https:') !== licenceUrl(p.license)) out.push('two different links to its licence'); if (k.link !== p.source) out.push('two different sources'); if (!k.changes.length) out.push('no note of changes'); for (const c of k.changes) if (!said.words[`change.${c}`]) out.push(`no words for the change "${c}"`) }
   return out.map((s) => `${p.id}: ${s}`)
 }
-test('every work names its author, its museum, its licence, its source and what was changed', () => { assert.ok(pieces.length >= 117); assert.deepEqual(pieces.flatMap((p) => owed(p, facts[p.id])), []) })
+test('every work names its author, its museum, its licence, its source and what was changed', () => { assert.ok(pieces.length >= 115); assert.deepEqual(pieces.flatMap((p) => owed(p, facts[p.id])), []) })
 test('a CC BY work without credit, licence, source, author or changes is found', () => {
   const p = pieces.find((q) => q.license === 'CC BY 4.0')!, k = facts[p.id], say = (q: object, f: Facts = k) => owed({ ...p, ...q } as Piece, f).join('; ')
   assert.equal(say({}), ''); assert.match(say({ credit: '' }), /no credit/); assert.match(say({ license: undefined }), /no licence/); assert.match(say({ source: undefined }), /source/); assert.match(say({ credit: 'Somebody' }), /author/); assert.match(say({}, { ...k, changes: [] }), /changes/)
@@ -31,7 +31,7 @@ test('nothing of the credit is lost on the way to the visitor, and its licence i
   assert.equal(creditLine({ credit: 'Somebody', license: 'CC BY 4.0' }), 'Somebody, CC BY 4.0.'); assert.equal(creditLine({ credit: 'Our workshop', license: 'Workshop' }), 'Our workshop')
 })
 test('broken on purpose: a CC BY credit that is shortened or built anew is found', () => {
-  const by = pieces.filter((p) => p.license === 'CC BY 4.0'); assert.ok(by.length >= 25)
+  const by = pieces.filter((p) => p.license === 'CC BY 4.0'); assert.ok(by.length >= 22)
   for (const p of by) { const k = facts[p.id]; assert.match(owed({ ...p, credit: p.credit.slice(0, -12) }, k).join(), /word for word/); assert.match(owed({ ...p, credit: [k.author, k.holder, k.number].filter(Boolean).join(', ') }, k).join(), /word for word/); assert.match(owed(p, { ...k, licenceLink: '' }).join(), /links to its licence/) }
 })
 test('the import carries the credit over and stops where one is missing', () => {

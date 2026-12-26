@@ -36,7 +36,7 @@ test('a file of a room must be there and be what its name says', () => {
 })
 test('the lamps a maker listed later: what gives no gleam is not mirrored, and a lamp that is only hidden is', () => {
   assert.deepEqual(mirroredOnly([{ at: [0, 1, 2], dark: true, name: 'dome' }, { at: [1, 1, 1], gleam: false }] as object[]), [{ at: [0, 1, 2] }])
-  const v = list(); for (const f of fs.readdirSync('scripts/rooms/beams')) { const m = /^([a-z]+)-([0-9a-f]{7})\.json$/.exec(f); assert.ok(m, f); const l = JSON.parse(fs.readFileSync(`scripts/rooms/beams/${f}`, 'utf8')) as { at: number[]; to: number[]; power: number[] }[]; assert.ok(l.length > 20 && l.every((b) => b.at.length === 3 && b.to.length === 3 && b.power.length === 3), f); if (v.rooms[m[1]]?.bake !== m[2]) console.log(`${f} belongs to a bake that is not entered`) }
+  const v = list(); for (const f of fs.existsSync('scripts/rooms/beams') ? fs.readdirSync('scripts/rooms/beams') : []) { const m = /^([a-z]+)-([0-9a-f]{7})\.json$/.exec(f); assert.ok(m, f); const l = JSON.parse(fs.readFileSync(`scripts/rooms/beams/${f}`, 'utf8')) as { at: number[]; to: number[]; power: number[] }[]; assert.ok(l.length > 20 && l.every((b) => b.at.length === 3 && b.to.length === 3 && b.power.length === 3), f); if (v.rooms[m[1]]?.bake !== m[2]) console.log(`${f} belongs to a bake that is not entered`) }
 })
 test('parts become one index; a skin that differs between two rooms stops it', () => {
   const p = (id: string, skin: number) => ({ id, room: { glb: id }, skins: { stone: skin } }); assert.deepEqual(joined([p('b', 1), p('a', 1)]), { index: { rooms: { a: { glb: 'a' }, b: { glb: 'b' } }, skins: { stone: 1 } }, wrong: [] })
