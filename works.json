@@ -1,0 +1,40 @@
+{
+ "works": {
+  "2b2dbd1a": {
+   "hall": "body",
+   "kind": "new",
+   "source": "scan/2b2dbd1a.glb",
+   "turn": [
+    [
+     "x",
+     90.287
+    ],
+    [
+     "z",
+     180
+    ]
+   ],
+   "fit": [
+    "y",
+    0.495
+   ],
+   "measures": [],
+   "front": "",
+   "more": {
+    "near": {
+     "tris": 200000
+    },
+    "far": {
+     "tris": 4950
+    },
+    "farError": 0.007,
+    "relay": true
+   },
+   "fullMap": 4096,
+   "fullTris": 290000
+  }
+ },
+ "now": [
+  "2b2dbd1a"
+ ]
+}
