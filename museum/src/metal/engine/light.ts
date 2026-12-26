@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { ZSTDDecoder } from 'three/examples/jsm/libs/zstddec.module.js'
 import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js'
+import { bytes, part } from './again'
 import { Helpers, stepsOf, type Files } from './helpers'
 
 export type Kind = 'light' | 'cap' | 'skin'
@@ -90,6 +91,7 @@ export class Pictures {
   private empty = { skin: plain(false, [128, 128, 128, 255]), light: plain(false, [40, 36, 32, 255]), cap: plain(true, [40, 36, 32, 255]) }
   private busy = 0
   private dead = false
+  private leave = new AbortController()
   private line: Promise<unknown> = Promise.resolve()
   sent = 0
   private helpers: Helpers | null = null
@@ -109,15 +111,14 @@ export class Pictures {
   private unmask(p: Picture, to: THREE.Texture) { const old = p.mask.value; p.mask.value = to; if (old !== WHOLE) old.dispose() }
 
   private async part(url: string, from: number, to: number): Promise<{ from: number; b: Uint8Array }> {
-    const r = await fetch(url, { headers: { Range: `bytes=${from}-${to - 1}` } }); if (!r.ok) throw new Error(`${r.status} ${url}`)
-    const b = new Uint8Array(await r.arrayBuffer()); this.sent += b.length; return { from: r.status === 206 ? from : 0, b }
+    const r = await part(url, from, to, { signal: this.leave.signal }); this.sent += r.b.length; return r
   }
   private async reach(p: Picture, to: number) {
     const had = p.got?.length ?? 0; if (had >= to) return
     const { from, b } = await this.part(p.url, had, to); if (!from) { p.got = b; return }
     const all = new Uint8Array(from + b.length); all.set(p.got!); all.set(b, from); p.got = all
   }
-  private async whole_(url: string) { const r = await fetch(url); if (!r.ok) throw new Error(`${r.status} ${url}`); const b = new Uint8Array(await r.arrayBuffer()); this.sent += b.length; return b }
+  private async whole_(url: string) { const b = new Uint8Array(await bytes(url, { signal: this.leave.signal })); this.sent += b.length; return b }
   private async made(p: Picture, lower?: number): Promise<{ t: THREE.Texture; k: number } | null> {
     const f = p.files, k = lower ?? (p.top > 90 ? p.aim(p.gate) : p.aim(p.want)); if (lower === undefined && k >= p.top) return null
     return { t: await this.helpers!.texture(f!, k), k }
@@ -137,7 +138,7 @@ export class Pictures {
       await (this.line = this.line.then(next)); if (this.dead || !p.users) { t.dispose(); return }
       this.gl.initTexture(t); this.lighten(t); const old = p.held.value, was = p.top, cut = p.cut; p.held.value = t; p.top = k; if (mask || cut) this.unmask(p, mask ? masked(mask) : WHOLE); if (old && old !== p.empty) old.dispose(); if (was < 90 && k < was && !cut && !mask) { p.open = was - k; this.soften(p) } p.loose = 0
       p.failed = 0
-    } catch (x) { p.failed = performance.now(); console.warn('[metal] picture not here', p.url, x) } finally { p.busy = false; this.busy-- }
+    } catch (x) { p.failed = performance.now(); if (!this.dead) console.warn('[metal] picture not here', p.url, x) } finally { p.busy = false; this.busy-- }
   }
   private lighten(t: THREE.Texture) { const c = t as THREE.CompressedTexture; if (Array.isArray(c.mipmaps)) c.mipmaps = []; if (Array.isArray(t.image)) for (const f of t.image as { mipmaps?: unknown[] }[]) f.mipmaps = [] }
   private soften(p: Picture) {
@@ -159,7 +160,7 @@ export class Pictures {
   get idle() { return !this.busy }
   get weight() { let n = 0; for (const p of this.all.values()) n += p.bytes; return n }
   get list() { return [...this.all.values()] }
-  dispose() { this.dead = true; for (const p of this.all.values()) this.free(p); this.all.clear(); for (const t of Object.values(this.empty)) t.dispose(); this.ktx.dispose(); this.helpers?.stop() }
+  dispose() { this.dead = true; this.leave.abort(); for (const p of this.all.values()) this.free(p); this.all.clear(); for (const t of Object.values(this.empty)) t.dispose(); this.ktx.dispose(); this.helpers?.stop() }
   get blank() { return this.empty }
   get whole() { return WHOLE }
 }

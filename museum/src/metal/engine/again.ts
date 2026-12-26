@@ -1,0 +1,74 @@
+
+const PAUSES = [400, 1200, 3000]
+const SILENT = 15000, QUEUED = 45000
+
+export interface Asking {
+  /** Only these bytes of the file: from the first up to, but not with, the second. The whole file may come all the same: `from` of the answer says so. */
+  only?: [from: number, to: number]
+  signal?: AbortSignal
+  within?: number
+  silent?: number
+  queued?: number
+  hangs?: number
+  pauses?: number[]
+  get?: typeof fetch
+}
+const cutOff = (b: Uint8Array, n: number) => { if (n < 12) return false; const v = new DataView(b.buffer, b.byteOffset); return v.getUint32(0, true) === 0x46546c67 && v.getUint32(8, true) > n }
+export class Lost extends Error {
+  constructor(readonly url: string, readonly status: number, why: string, readonly mute = false) { super(`${url} ${why}`); this.name = 'Lost' }
+  get passing() { return this.status === 0 || this.status === 408 || this.status === 429 || this.status >= 500 }
+}
+const ended = (s: AbortSignal) => (s.reason instanceof Error ? s.reason : new DOMException('stopped', 'AbortError'))
+let heard = 0
+export const lastByte = () => heard
+
+async function once(url: string, o: Asking, past: boolean): Promise<{ body: ArrayBuffer; type: string; from: number }> {
+  const stop = new AbortController(), off = () => stop.abort(ended(o.signal!)), silent = o.silent ?? SILENT, queued = Math.max(silent, o.queued ?? QUEUED)
+  let last = performance.now(), bell: ReturnType<typeof setTimeout> | undefined
+  const watch = () => { const t = performance.now(), left = Math.min(Math.max(last, heard) + silent, last + queued) - t; if (left <= 0) stop.abort(new Lost(url, 0, 'went silent', true)); else bell = setTimeout(watch, left + 5) }
+  o.signal?.addEventListener('abort', off, { once: true }); bell = setTimeout(watch, silent)
+  const over = new Promise<never>((_, no) => stop.signal.addEventListener('abort', () => no(ended(stop.signal)), { once: true })); over.catch(() => {})
+  try {
+    const r = await Promise.race([(o.get ?? fetch)(url, { signal: stop.signal, ...(past ? { cache: 'reload' as const } : {}), ...(o.only ? { headers: { Range: `bytes=${o.only[0]}-${o.only[1] - 1}` } } : {}) }), over]); last = heard = performance.now()
+    if (!r.ok) { void r.body?.cancel().catch(() => {}); throw new Lost(url, r.status, String(r.status)) }
+    const from = o.only && r.status === 206 ? o.only[0] : 0, type = r.headers.get('content-type') ?? '', packed = !!r.headers.get('content-encoding'), whole = packed ? 0 : Number(r.headers.get('content-length')) || 0
+    if (!r.body) { const body = await Promise.race([r.arrayBuffer(), over]); return { body, type, from } }
+    const source = r.body.getReader(); let to = new Uint8Array(whole || 65536), n = 0
+    for (;;) {
+      const { done, value } = await Promise.race([source.read(), over]); if (done) break
+      last = heard = performance.now(); if (n + value.length > to.length) { const more = new Uint8Array(Math.max(to.length * 2, n + value.length)); more.set(to.subarray(0, n)); to = more }
+      to.set(value, n); n += value.length
+    }
+    if (cutOff(to, n)) throw new Lost(url, 0, `broke off at ${n}`)
+    if (n < whole) throw new Lost(url, 0, `broke off at ${n} of ${whole}`)
+    return { body: n === to.length ? to.buffer : to.buffer.slice(0, n), type, from }
+  } catch (e) {
+    if (stop.signal.aborted) throw ended(stop.signal)
+    throw e instanceof Lost ? e : new Lost(url, 0, String(e))
+  } finally { clearTimeout(bell); o.signal?.removeEventListener('abort', off) }
+}
+const pause = (ms: number, s?: AbortSignal) => new Promise<void>((ok, no) => { const off = () => { clearTimeout(t); no(ended(s!)) }, t = setTimeout(() => { s?.removeEventListener('abort', off); ok() }, ms); s?.addEventListener('abort', off, { once: true }) })
+
+async function asked(url: string, o: Asking) {
+  const pauses = o.pauses ?? PAUSES; let hangs = 0
+  for (let k = 0; ; k++) {
+    if (o.signal?.aborted) throw ended(o.signal)
+    try { return await once(url, o, k > 0) } catch (e) { if (o.signal?.aborted || !(e instanceof Lost) || !e.passing || k >= pauses.length || (e.mute && ++hangs >= (o.hangs ?? Infinity))) throw e }
+    await pause(pauses[k] * (1 + 0.3 * Math.random()), o.signal)
+  }
+}
+async function fetched(url: string, o: Asking = {}) {
+  if (!o.within) return asked(url, o)
+  const stop = new AbortController(), off = () => stop.abort(ended(o.signal!)), bell = setTimeout(() => stop.abort(new Lost(url, 0, 'took too long')), o.within); if (o.signal?.aborted) off(); o.signal?.addEventListener('abort', off, { once: true })
+  try { return await asked(url, { ...o, signal: stop.signal }) } finally { clearTimeout(bell); o.signal?.removeEventListener('abort', off) }
+}
+
+export const bytes = async (url: string, o?: Asking): Promise<ArrayBuffer> => (await fetched(url, o)).body
+export const part = async (url: string, from: number, to: number, o?: Asking): Promise<{ from: number; b: Uint8Array }> => { const r = await fetched(url, { ...o, only: [from, to] }); return { from: r.from, b: new Uint8Array(r.body) } }
+export const json = async <T>(url: string, o?: Asking): Promise<T> => JSON.parse(new TextDecoder().decode(await bytes(url, o))) as T
+export const blob = async (url: string, o?: Asking): Promise<Blob> => { const { body, type } = await fetched(url, o); return new Blob([body], { type }) }
+export async function image(url: string, o?: Asking): Promise<HTMLImageElement> {
+  const at = URL.createObjectURL(await blob(url, o)), i = new Image()
+  try { i.src = at; await i.decode(); return i } finally { URL.revokeObjectURL(at) }
+}
+export const parsed = async <T>(by: { parseAsync(b: ArrayBuffer, path: string): Promise<T> }, url: string, o?: Asking): Promise<T> => by.parseAsync(await bytes(url, o), url.slice(0, url.lastIndexOf('/') + 1))

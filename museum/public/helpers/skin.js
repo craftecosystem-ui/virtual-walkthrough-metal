@@ -168,10 +168,22 @@ if (typeof importScripts === 'function') {
     return all
   }
 
+  /** As in src/metal/engine/again.ts: what is lost on the way, or goes silent, is asked for again up to three times, past every store. */
+  const PAUSES = [400, 1200, 3000], SILENT = 45000
+  const once = async (f, past) => {
+    const stop = new AbortController(); let bell = 0; const wait = () => { clearTimeout(bell); bell = setTimeout(() => stop.abort(), SILENT) }; wait()
+    try {
+      const r = await fetch(f, past ? { signal: stop.signal, cache: 'reload' } : { signal: stop.signal }); if (!r.ok) throw Object.assign(new Error(`${f}: ${r.status}`), { gone: r.status < 500 && r.status !== 408 && r.status !== 429 })
+      const all = [], from = r.body.getReader(); for (;;) { const { done, value } = await from.read(); if (done) break; wait(); all.push(value) }
+      return await new Blob(all).arrayBuffer()
+    } finally { clearTimeout(bell) }
+  }
+  const asked = async (f) => { for (let k = 0; ; k++) try { return await once(f, k > 0) } catch (e) { if (e.gone || k >= PAUSES.length) throw e; await new Promise((ok) => setTimeout(ok, PAUSES[k] * (1 + 0.3 * Math.random()))) } }
+
   self.onmessage = async ({ data }) => {
     if (data.ask) { postMessage({ up: true, can: typeof OffscreenCanvas === 'function' && typeof createImageBitmap === 'function' }); return }
     try {
-      const t = performance.now(), files = await Promise.all(data.files.map(async (f) => { const r = await fetch(f); if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.arrayBuffer() })), t1 = performance.now()
+      const t = performance.now(), files = await Promise.all(data.files.map(asked)), t1 = performance.now()
       let levels = [], kind = ''
       for (const f of files) {
         const long = new DataView(f).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(f, 4, long)))

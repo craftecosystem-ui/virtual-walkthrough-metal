@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { graded } from '../sutradhar/light'
 import { setting } from '../sutradhar/lines'
+import { bytes } from './again'
 import { HEAD } from './glsl'
 import type { Tier } from './state'
 
@@ -47,7 +48,7 @@ export class Post {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); this.quad = new THREE.Mesh(g, this.film); this.quad.frustumCulled = false; this.s.add(this.quad)
   }
   async develop() {
-    const r = await fetch(FILM_AT); if (!r.ok) throw new Error(`film ${r.status}`); const b = new Uint8Array(await r.arrayBuffer()); if (b.length !== 48 ** 3 * 4) throw new Error('film size')
+    const b = new Uint8Array(await bytes(FILM_AT)); if (b.length !== 48 ** 3 * 4) throw new Error('film size')
     this.table.image.data = b; this.table.needsUpdate = true
   }
   size(w: number, h: number) { const r = (x: number) => Math.max(4, Math.round(x)); w = r(w); h = r(h); this.scene.setSize(w, h); this.glow.forEach((m, i) => m.setSize(Math.max(2, w >> (i + 1)), Math.max(2, h >> (i + 1)))) }

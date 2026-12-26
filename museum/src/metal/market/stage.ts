@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { parsed } from '../engine/again'
 import type { PublicListing } from './types'
 
 export interface Stage { canvas: HTMLCanvasElement; turn: (radians: number) => void; spin: (on: boolean) => void; size: (w: number, h: number) => void; run: (on: boolean) => void; dispose: () => void }
@@ -16,7 +17,7 @@ function room(r: THREE.WebGLRenderer): THREE.Texture {
 }
 
 export async function openStage(model: NonNullable<PublicListing['model']>, o: { alive?: () => boolean; onLost?: () => void } = {}): Promise<Stage | null> {
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), gltf = await loader.loadAsync(/\.glb$/i.test(model.src) ? model.src : `${model.src}.glb`)
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), gltf = await parsed(loader, /\.glb$/i.test(model.src) ? model.src : `${model.src}.glb`)
   const body = gltf.scene, meshes: THREE.Mesh[] = []
   body.traverse((x) => { if (x instanceof THREE.Mesh) meshes.push(x) })
   if (model.src.includes('/pieces/')) for (const x of new Set(meshes.flatMap((m) => [m.material].flat() as THREE.MeshStandardMaterial[]))) if (x.normalMap) x.normalScale.y *= -1

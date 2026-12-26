@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import type { Post } from '../world/collide'
+import { bytes, json, Lost, parsed } from './again'
 import * as P from '../world/plan'
 import { TUBE, type Seen } from '../world/sight'
 import type { Crowd } from '../world/crowd'
@@ -96,11 +97,12 @@ export class House {
   private cubes = { in: painted(indoors), out: painted(outdoors) }
   private storeys: { y: number; s: Suite; p: Place }[] = []
   private dead = false
+  private leave = new AbortController()
   private count = 0
   constructor(private e: Engine) { this.root.name = 'house'; e.scene.add(this.root); this.pictures = new Pictures(e.gl, SHARP[e.tier]); this.flames = new Flames(e.u, this.tall); this.embers = new Embers(e.u) }
 
   async open() {
-    try { const [r] = await Promise.all([fetch('/rooms/index.json', { cache: 'no-cache' }), this.pictures.ready]); if (r.ok) this.index = (await r.json()) as Index } catch (x) { console.warn('[metal] no list of rooms', x) }
+    try { [this.index] = await Promise.all([json<Index>('/rooms/index.json', { signal: this.leave.signal }), this.pictures.ready]) } catch (x) { console.warn('[metal] no list of rooms', x) }
     this.index = { ...this.index, rooms: seen(this.index.rooms) }; this.awaited = awaitedIn(this.index.rooms); this.raw = unfinished(P.PLAN.bells.map((b) => b.id), this.index.rooms)
     const zoneOf = new Map<string, P.ZoneId>(P.LAYOUT.rooms.map((r) => [r.id, r.zone])); zoneOf.set('shaft', 'gong')
     for (const [id, info] of Object.entries(this.index.rooms)) {
@@ -218,7 +220,7 @@ export class House {
       const m = new THREE.Mesh(g, roomMaterial(this.given(p), this.lit(s, p, q.skin), s.light?.held ?? { value: this.pictures.blank.light }, cover, s.light?.mask ?? { value: this.pictures.whole })); m.name = 'hall behind the door'; m.userData.beyond = true; m.renderOrder = 2; p.steps.push(m); p.root.add(m); m.updateMatrixWorld(true)
     }
   }
-  private async shape(url: string) { const { scene } = await this.loader.loadAsync(url); scene.updateMatrixWorld(true); return scene }
+  private async shape(url: string) { const { scene } = await parsed(this.loader, url, { signal: this.leave.signal }); scene.updateMatrixWorld(true); return scene }
   /** The engine's values with the exposure of the room a part belongs to. */
   private given(p: Place): Uniforms { return { ...this.e.u, uExpo: this.e.lights.expo([...p.zones][0], this.e.u.uExpo) } }
   /** The outer skin of a bell is a mesh of its own, lit and mirrored by the open air. */
@@ -310,7 +312,7 @@ export class House {
   private async bring(s: Suite) {
     s.state = 'coming'; this.count++
     try {
-      const list = s.info.flames ? fetch(s.info.flames.file).then(async (r) => (r.ok ? new Float32Array(await r.arrayBuffer()) : null)) : null, lists = listsOf(s.info), scenes = await Promise.all(lists.map((l) => this.shape(l.file))), scene = scenes[Math.max(0, lists.findIndex((l) => l.file === s.info.glb))], names = new Set<string>(); if (this.dead) return
+      const list = s.info.flames ? bytes(s.info.flames.file, { signal: this.leave.signal }).then((b) => new Float32Array(b), (x) => { if (x instanceof Lost && !x.passing) return null; throw x }) : null, lists = listsOf(s.info), scenes = await Promise.all(lists.map((l) => this.shape(l.file))), scene = scenes[Math.max(0, lists.findIndex((l) => l.file === s.info.glb))], names = new Set<string>(); if (this.dead) return
       const folk = s.info.crowd ? await this.shape(s.info.crowd.file) : null; if (this.dead) return; s.solid = bytesOf(...scenes, folk); let skin = ''; folk?.traverse((n) => { if ((n as THREE.Mesh).isMesh) skin = nameOf(n as THREE.Mesh) })
       for (const o of scenes) o.traverse((n) => { if ((n as THREE.Mesh).isMesh) names.add(nameOf(n as THREE.Mesh)) })
       const covers = new Map<string, Cover>(), own = new Map<string, Picture[]>(); for (const n of names) { const c = this.cover(s, n); covers.set(n, c.cover); own.set(n, c.own) }
@@ -334,7 +336,7 @@ export class House {
       this.lend(); for (const p of s.places) await oneByOne(this.e.gl, p.root, this.e.camera, this.e.scene, picture, () => this.dead, recipe); if (this.dead) return
       for (const m of this.e.fresh(s.places.map((p) => p.root))) { this.e.drawOnce(m); await picture(); if (this.dead) return }
       s.state = 'here'; s.freed = 0; s.seen = performance.now(); for (const p of s.places) this.stands(s, p, true)
-    } catch (x) { console.warn('[metal] room not here', s.id, x); this.clear(s); s.lost = performance.now() } finally { this.count-- }
+    } catch (x) { if (!this.dead) console.warn('[metal] room not here', s.id, x); this.clear(s); s.lost = performance.now() } finally { this.count-- }
   }
   /** A true room takes the place of what stood in for it, or gives it back. Of the shaft only as high as the room reaches. */
   private stands(s: Suite, p: Place, on: boolean) {
@@ -419,7 +421,7 @@ export class House {
   bare(sees: readonly P.ZoneId[], sight: Seen | null = null) { const now = performance.now(); return this.suites.some((s) => s.state !== 'here' && now - s.lost > 15000 && s.places.some((p) => this.seen(s, p, sees, sight))) }
   get sky() { for (const s of this.suites) if (s.sky && s.state === 'here' && s.sky.top < 90) return s.sky.held.value; return null }
   get idle() { return !this.count && this.pictures.idle && !this.pictures.list.some((p) => p.want < 90 && p.lacks && !p.failed) }
-  dispose() { this.dead = true; for (const s of this.suites) this.clear(s); this.root.removeFromParent(); this.pictures.dispose(); this.flames.dispose(); this.embers.dispose(); for (const t of Object.values(this.cubes)) t.dispose() }
+  dispose() { this.dead = true; this.leave.abort(); for (const s of this.suites) this.clear(s); this.root.removeFromParent(); this.pictures.dispose(); this.flames.dispose(); this.embers.dispose(); for (const t of Object.values(this.cubes)) t.dispose() }
 }
 const named = (o: THREE.Object3D | null) => (o ? ((o.userData as { name?: string }).name ?? o.name) : '')
 const rest = () => new Promise((r) => setTimeout(r, 0))

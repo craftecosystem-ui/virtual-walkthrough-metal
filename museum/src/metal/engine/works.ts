@@ -10,6 +10,7 @@ import { BELOW, blocksOf, larger, layOut, propOf, roomOver } from '../world/case
 import { RESTS } from '../world/rests'
 import { rounds, standOf } from '../world/stand'
 import { placesOf, plainId, twinId } from '../world/twins'
+import { parsed } from './again'
 import type { Engine } from './engine'
 import type { Uniforms } from './glsl'
 import { sizeOf } from './keys/pose'
@@ -45,6 +46,7 @@ export class Works {
   private loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   private busy = 0
   private dead = false
+  private leave = new AbortController()
   onMoved: () => void = () => {}
   constructor(private e: Engine) { if (!aside) { aside = true; try { MeshoptDecoder['useWorkers'](2) } catch { } } }
 
@@ -122,7 +124,7 @@ export class Works {
   /** The support under a work, with its soft shadow. An enlargement lies on blocks of its own. If the file does not come, the work is shown without it and the next step of the work asks again. */
   private async support(q: Placed, gone: () => boolean) {
     if (q.rest || !RESTS.has(plainId(q.piece.id)) || this.placed.get(q.piece.id) !== q) return
-    try { const { scene } = await this.loader.loadAsync(`${q.piece.model}.rest.glb`); if (gone()) return; const o = dress(scene, q.root, q.uniforms); await this.e.gl.compileAsync(o, this.e.camera, this.e.scene).catch(() => {}); if (gone()) this.free(o); else { q.rest = o; q.root.add(o) } } catch (x) { console.warn('[metal] support not here', q.piece.id, x) }
+    try { const { scene } = await parsed(this.loader, `${q.piece.model}.rest.glb`, { signal: this.leave.signal }); if (gone()) return; const o = dress(scene, q.root, q.uniforms); await this.e.gl.compileAsync(o, this.e.camera, this.e.scene).catch(() => {}); if (gone()) this.free(o); else { q.rest = o; q.root.add(o) } } catch (x) { console.warn('[metal] support not here', q.piece.id, x) }
   }
 
   private pixel(q: Placed, metres: number) { return (Math.max(0.12, metres - q.radius * TALLEST) * 2000 * Math.tan((this.e.camera.fov * Math.PI) / 360)) / this.e.canvas.height }
@@ -165,7 +167,7 @@ export class Works {
   async fetch(q: Placed, l: Lod) {
     this.busy++; const prev = q.state; q.state = 3
     try {
-      const { scene } = await this.loader.loadAsync(this.url(q, l)), gone = () => this.dead || !this.all.includes(q); if (gone()) return
+      const { scene } = await parsed(this.loader, this.url(q, l), { signal: this.leave.signal }), gone = () => this.dead || !this.all.includes(q); if (gone()) return
       const maps = new Set<THREE.Texture>(), bb = new THREE.Box3(); scene.updateMatrixWorld(true)
       scene.traverse((o) => {
         const m = o as THREE.Mesh; if (!m.isMesh) return; const std = m.material as THREE.MeshStandardMaterial
@@ -178,7 +180,7 @@ export class Works {
       if (!table[plainId(q.piece.id)]) { this.size(q, bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z); this.turn(q, 0); this.lay(); this.onMoved() }
       await this.support(q, gone); if (gone()) { this.free(scene); return }
       if (q[l]) this.free(q[l]!); scene.traverse((o) => o.layers.enable(LAYER)); q[l] = scene; q.root.add(scene); q.root.updateMatrixWorld(true); q.used = performance.now(); this.present(q, this.wants(q)); q.state = q.near || q.full ? 2 : 1
-    } catch (x) { console.warn('[metal] work not here', q.piece.id, l, x); q.state = prev; q.lost = performance.now() } finally { this.busy-- }
+    } catch (x) { if (!this.dead) console.warn('[metal] work not here', q.piece.id, l, x); q.state = prev; q.lost = performance.now() } finally { this.busy-- }
   }
   get idle() { return !this.busy }
   async furnish(list: Placed[], onProgress: (k: number) => void) { let i = 0, done = 0; const one = async () => { while (i < list.length && !this.dead) { const q = list[i++]; if (!q.far && q.state !== 3) await this.fetch(q, 'far'); onProgress(++done / list.length) } }; await Promise.all([one(), one(), one(), one()]) }
@@ -191,5 +193,5 @@ export class Works {
     for (const q of this.placed.values()) { if (!sees.includes(q.slot.zone)) continue; const rr = q.radius * 0.9 + 0.05; b.min.set(q.slot.x - rr, q.slot.y - 0.1, q.slot.z - rr); b.max.set(q.slot.x + rr, q.slot.y + q.tall, q.slot.z + rr); if (r.ray.intersectBox(b, h)) { const d = h.distanceTo(r.ray.origin); if (d < bd) { bd = d; best = q } } }
     return best
   }
-  dispose() { this.dead = true; for (const q of this.all) this.drop(q); for (const id of [...this.props.keys()]) this.unprop(id); this.placed.clear(); this.large.clear() }
+  dispose() { this.dead = true; this.leave.abort(); for (const q of this.all) this.drop(q); for (const id of [...this.props.keys()]) this.unprop(id); this.placed.clear(); this.large.clear() }
 }

@@ -13,9 +13,9 @@ const REVALIDATE_MS = 6 * 60 * 60 * 1000
 const IMMUTABLE_PREFIXES = ['/_next/static/', '/fonts/', '/videos/']
 const SWR_PREFIXES = ['/artworks/', '/models/', '/textures/', '/decor/', '/brand/', '/audio/']
 
-const SENT_ON = '/pieces/'
-
-const ROOM = /^\/(rooms|skins|world)\/[\w./-]+\.[0-9a-f]{8}\.(glb|bin|ktx2|webp)$/
+/** The works, the rooms and their skins are sent on to another address, and they are large. They are left to the browser, whose own store keeps them by their names:
+    WebKit closes a worker that has lived for a while, and with it dies every download it was passing on; and in Firefox one that was sent on was seen never to finish. */
+const SENT_ON = /^\/(pieces|rooms|skins)\//
 const WORLD_IMAGE = /^\/world\/[\w.-]+\.webp$/
 const NEVER_API = ['/api/admin', '/api/auth', '/api/me', '/api/live', '/api/errors', '/api/analytics']
 
@@ -96,10 +96,13 @@ async function networkFirst(req, cacheName, max, fallbackUrl) {
 self.addEventListener('fetch', (event) => {
   const req = event.request
   if (req.method !== 'GET' || req.headers.has('range')) return
+  // a download that was lost once, asked for again (src/metal/engine/again.ts)
+  if (req.cache === 'reload' && req.mode !== 'navigate') return
   const url = new URL(req.url)
   const sameOrigin = url.origin === self.location.origin
   const isFont = req.destination === 'font' || /^https:\/\/fonts\.(gstatic|googleapis)\.com$/.test(url.origin)
 
+  if (sameOrigin && SENT_ON.test(url.pathname)) return
   // Sutradhar is another program under this address: neither kept nor answered from here
   if (sameOrigin && (url.pathname === '/sutradhar' || url.pathname.startsWith('/sutradhar/'))) return
   if (sameOrigin && url.pathname.startsWith('/api/')) {
@@ -111,8 +114,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(cacheFirst(req, TILES, MAX_TILES))
     return
   }
-  if (sameOrigin && url.pathname.startsWith(SENT_ON)) return
-  if ((sameOrigin && (ROOM.test(url.pathname) || IMMUTABLE_PREFIXES.some((p) => url.pathname.startsWith(p)))) || isFont) {
+  if ((sameOrigin && IMMUTABLE_PREFIXES.some((p) => url.pathname.startsWith(p))) || isFont) {
     event.respondWith(cacheFirst(req, STATIC, MAX_STATIC))
     return
   }
