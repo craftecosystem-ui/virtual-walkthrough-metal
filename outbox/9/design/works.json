@@ -27,25 +27,25 @@
  },
  "totals": {
   "far": {
-   "works": 252,
-   "triangles": 897342,
-   "bytes": 47330092,
-   "pictureMemoryMB": 392.2,
-   "pictureMemoryOf": 129
+   "works": 255,
+   "triangles": 911728,
+   "bytes": 48035616,
+   "pictureMemoryMB": 400.2,
+   "pictureMemoryOf": 131
   },
   "near": {
-   "works": 252,
-   "triangles": 16155412,
-   "bytes": 541526968,
-   "pictureMemoryMB": 6096.3,
-   "pictureMemoryOf": 129
+   "works": 255,
+   "triangles": 16340492,
+   "bytes": 550264512,
+   "pictureMemoryMB": 6202.3,
+   "pictureMemoryOf": 131
   },
   "full": {
-   "works": 252,
-   "triangles": 72445026,
-   "bytes": 1826284916,
-   "pictureMemoryMB": 22866.6,
-   "pictureMemoryOf": 129
+   "works": 255,
+   "triangles": 72933516,
+   "bytes": 1859143160,
+   "pictureMemoryMB": 23403.6,
+   "pictureMemoryOf": 131
   }
  },
  "works": [
@@ -21572,6 +21572,66 @@
      "lighter",
      "turned"
     ]
+   }
+  },
+  {
+   "id": "ca77ae13",
+   "model": "ca77ae1351ca4b1c9a7d403e09e1c4af",
+   "title": "Zun wine vessel in the shape of an owl",
+   "titleAsGiven": null,
+   "room": "bronze",
+   "spot": 13,
+   "where": "around",
+   "height": 0.311,
+   "width": 0.1838,
+   "depth": 0.2146,
+   "sizeAsStated": "31.1 × 18.3 × 21 cm, 3.74 kg",
+   "sizeFrom": "scaled to the stated height of 31.1 cm; width and depth then come to 18.4 and 21.5 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its own two feet and its tail, no holder",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Minneapolis Institute of Art",
+   "holder": "Minneapolis Institute of Art",
+   "number": "50.46.116a, b",
+   "link": "https://sketchfab.com/3d-models/owl-zun-wine-vessel-13th-12th-century-bce-ca77ae1351ca4b1c9a7d403e09e1c4af",
+   "record": "https://collections.artsmia.org/art/827",
+   "date": "13th–12th century BCE",
+   "place": "China",
+   "material": "Bronze",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": false,
+   "sourceTriangles": 65082,
+   "files": {
+    "far": {
+     "file": "web/pieces/ca77ae13.far.glb",
+     "triangles": 4786,
+     "bytes": 239824
+    },
+    "near": {
+     "file": "web/pieces/ca77ae13.glb",
+     "triangles": 61082,
+     "bytes": 3530564
+    },
+    "full": {
+     "file": "web/pieces/ca77ae13.full.glb",
+     "triangles": 65082,
+     "bytes": 10661808
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": "the source's own",
+    "notes": []
    }
   }
  ]
