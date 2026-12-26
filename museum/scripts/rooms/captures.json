@@ -1,4 +1,5 @@
 {
+  "iron": { "cap-2.npy": { "parts": ["wall0", "slit0", "seam", "strap", "layers", "watered", "table", "forged", "leaf", "cap", "coals", "hotgold", "hotred", "evening", "mark", "lampglow"] }, "cap-3.npy": { "parts": ["wall1", "slit90"] }, "cap-4.npy": { "parts": ["slit270"] }, "cap-5.npy": { "parts": ["wall2"] }, "cap-6.npy": { "parts": ["hem", "fence", "inlay", "worn", "rivet", "cold", "scale"] } },
   "copper": {
     "cap-2.npy": { "parts": ["tin"] },
     "cap-3.npy": { "parts": ["bowlin"] },

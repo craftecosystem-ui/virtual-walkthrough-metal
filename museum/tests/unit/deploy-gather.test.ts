@@ -25,9 +25,9 @@ test('another file under the same name, or none, is wrong; a newer bake is only 
   const more = there(); more['metal-baked'].push({ name: 'brass-0000001.zip', digest: '', updated_at: '2026-01-03' }, { name: 'brass-0000002.zip', digest: '', updated_at: '2026-01-01' }, { name: 'iron-0000003.zip', digest: '', updated_at: '2026-01-01' }); more['metal-works-1'].push({ name: 'body-2.zip', digest: '', updated_at: '2026-01-09' })
   const r = compared(l(), more); assert.deepEqual(r.wrong, []); assert.equal(r.notes.length, 2); assert.match(r.notes[0], /brass: bake 0000001 .* newer/); assert.match(r.notes[1], /iron: bake 0000003 .* not entered/)
 })
-test('a work is missing unless every step that is asked for is there; its support comes along', () => {
-  const p = (id: string) => ({ id, title: id, slot: 'x-1', model: `/pieces/${id}` }), r = wanted([p('a'), p('b'), p('c')], { b: { alone: true } }, new Set(['a.far.glb', 'a.glb', 'a.full.glb', 'a.rest.glb', 'b.glb', 'c.far.glb', 'z.glb']))
-  assert.deepEqual(r.files, ['a.far.glb', 'a.glb', 'a.full.glb', 'a.rest.glb', 'b.glb', 'c.far.glb']); assert.deepEqual(r.missing.map((m) => [m.id, m.no]), [['c', ['.glb', '.full.glb']]])
+test('a work is missing unless every step that is asked for is there; its support and its enlargement come along', () => {
+  const p = (id: string) => ({ id, title: id, slot: 'x-1', model: `/pieces/${id}` }), r = wanted([p('a'), p('b'), p('c')], { b: { alone: true } }, new Set(['a.far.glb', 'a.glb', 'a.full.glb', 'a.rest.glb', 'b.glb', 'c.far.glb', 'z.glb', 'a-large.glb', 'a-large.far.glb', 'z-large.glb']))
+  assert.deepEqual(r.files, ['a.far.glb', 'a.glb', 'a.full.glb', 'a.rest.glb', 'a-large.far.glb', 'a-large.glb', 'b.glb', 'c.far.glb']); assert.deepEqual(r.missing.map((m) => [m.id, m.no]), [['c', ['.glb', '.full.glb']]])
 })
 test('a file of a room must be there and be what its name says', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'parts-')), h = createHash('sha256').update('x').digest('hex').slice(0, 8); fs.mkdirSync(path.join(dir, 'skins')); fs.writeFileSync(path.join(dir, `skins/a.${h}.skin`), 'x'); fs.writeFileSync(path.join(dir, 'skins/b.00000000.skin'), 'x')

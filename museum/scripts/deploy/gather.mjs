@@ -55,6 +55,8 @@ export function wanted(pieces, dims, have) {
   for (const p of pieces) {
     const id = p.model.replace(/^\/pieces\//, ''), need = dims[p.id]?.alone ? ['.glb'] : ['.far.glb', '.glb', '.full.glb'], no = need.filter((k) => !have.has(id + k))
     for (const k of ['.far.glb', '.glb', '.full.glb', '.rest.glb']) if (have.has(id + k)) files.push(id + k)
+    // an enlargement with a file of its own is called after its work: <work>-large.glb
+    files.push(...[...have].filter((n) => n.startsWith(`${id}-`)).sort())
     if (no.length) missing.push({ id, title: p.title, slot: p.slot, no })
   }
   return { files, missing }

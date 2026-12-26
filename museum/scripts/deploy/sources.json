@@ -10,7 +10,7 @@
     "fire": { "bake": "7835d9d", "expose": 0, "zip": "1240c2637c1aa6c648f3dfcbb354a80a0c75197528490d1d3f987924eea9bebc", "skins": "ee4b055192b5d39ea60852108bccbea504cd38506d7aa94dfa5bb8e74e60e78d" },
     "gold": { "bake": "9a7034b", "expose": 0.5, "zip": "952e9bfa20017edaaa84e5932ac0794110de71e6e1bd7d25189b2252e031272c", "skins": "77ab20287fc259d59499e401bf2f75b6622750162151d9e5085775ddf044e541" },
     "house": { "bake": "e8edd7b", "expose": 0.5, "zip": "b3398b02b7876bba1d07b0d244e835b287ba8451aef8f98db04a5144927827a2", "skins": "b3874a21d3183c958122475a2a5e5b509cbaa62bc85061f76533fe920c05be3f" },
-    "iron": { "bake": "8354723", "expose": 0.5, "zip": "7c9d0e9a924ef20fbc81e429f9e8f7c4be16c802f9fcc82148bed09fe31b7f41", "skins": "d1bea0cc2eeaed06ebb31830e04f2349e84b70c88f15b980277088b30ca04d02" },
+    "iron": { "bake": "bc912a0", "expose": 0, "zip": "2c777700e800ee3a7816f455d7eef08815e68e51dd865b8079ff4beb905c306b", "skins": "5f5f47fe51d1b1fee75f0e4d6da71085012da2998aabee5a7f6cc546310ed0ad" },
     "market": { "bake": "b3d010b", "expose": 0.5, "zip": "17b5a53a45a38c34b1b80c1b15e0d6285d230c576d3528fe3be873dc9133e8f6", "skins": "e9c96479f8409b84252cb38b86ca6e4e55efa29d73f1a1fcef9a360f38ed9e99" },
     "silver": { "bake": "0c19645", "expose": 0.5, "zip": "b449f5e22aea6c36338a472fb03c0aef4e3eb13368f0f9545db5ff08c6e458d8", "skins": "dc3a3ca3b7845a10054aff2c1c0cf3858570d4a27df5b8768089fd6ebc9dbc20" },
     "sky": { "bake": "2bba301", "expose": 0.5, "zip": "a89cd76bcdd706f6b4f1c13734dcf5cd6b3c584394915778e6bdb4ae526db6d4", "skins": "1f4256211355e12e20b2da249849b6f9e34a985b847e15da2bc4ea6f5a83afdf" },

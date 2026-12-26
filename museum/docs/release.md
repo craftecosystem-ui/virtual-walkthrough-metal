@@ -14,10 +14,10 @@ State of 26 December 2026.
 | Crossings between the bells | bake `2` | a look |
 | Copper | bake `6ee3cbb`; the one before it was seen in a browser | a look; its shadow maps, which the engine cannot read yet |
 | Brass | bake `682f770` | a look at it in a browser |
-| Iron | bake `8354723` | a look; 89 MB when one stands close, over the 60 MB we aim at |
+| Iron | bake `bc912a0` | a look; 89 MB when one stands close, over the 60 MB we aim at |
 | House, a later floor | bake `e8edd7b` | a new bake; `1817e17` is refused, its lamps make the works white |
 | Silver | bake `0c19645` | a look; works at silver-3, -4, -5 and -9 |
-| Gold | bake `9a7034b` | packed with the outside around it, a look; its next bake `gold-i`, with another work in the middle: `d9b3c2dd` is out, its page names no holder |
+| Gold | bake `9a7034b` | packed with the outside around it, a look; its next bake `gold-i` is being made |
 | Bidri | nine works | the bake |
 | Bronze | its nine works | the bake |
 | Thread (Dhokra) | works | the bake; `36c0227` was for judging only |
