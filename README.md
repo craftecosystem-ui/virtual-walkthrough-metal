@@ -238,9 +238,9 @@ The museum has to run on the small graphics chip of an ordinary notebook, at 30 
 
 | | Budget | Gold Bell | Copper Bell | Brass Bell |
 |---|---:|---:|---:|---:|
-| Triangles, from inside | 120,000 | 119,798 | 117,693 | 119,567 |
+| Triangles, from inside | 120,000 | 119,798 | 117,693 | 126,895 (agreed for this room) |
 | Triangles, from its neighbours | 24,000 | 22,038 | 21,565 | 23,972 |
-| Lamps that polished metal mirrors | no limit | 88 | 156 | 88 |
+| Lamps that polished metal mirrors | no limit | 88 | 151 | 76 |
 | Surface without light of its own | 1 % | 0.00 % | 0.00 % | 0.00 % |
 
 All budgets and how they were found: [docs/BUDGETS.md](docs/BUDGETS.md).
@@ -271,8 +271,8 @@ As of 26 December 2026:
 | Part | State |
 |---|---|
 | Plan of all eleven levels | complete, tested by `check.mjs`; places of works still move while rooms are made |
-| Gold, Copper, Brass, Thread and Bidri Bell, House | **light finished**, with real works; now being tuned in the walking museum |
-| Iron Bell, the Fire, Voice | being made anew, with new places for their works; what is baked is an earlier version |
+| Gold, Copper, Brass, Thread and Bidri Bell, House, the Fire | **light finished**, with real works; now being tuned in the walking museum |
+| Iron Bell, Voice | being made anew, with new places for their works; what is baked is an earlier version |
 | Silver Bell, Market, Field, Body, Sky, the crossings between the bells | an earlier version is baked; many works in it are still plain stand-ins |
 | Round, shaft with the gong, crown, outside, the ways in the wall | in work, nothing baked here yet |
 | Bronze Bell, Lamp, the lip | planned and drawn; the bell and Lamp have a list of works |
