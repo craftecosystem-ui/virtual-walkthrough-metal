@@ -254,7 +254,7 @@ def blind():
         for d, s in ((0, 1), (-THICK, -1)):
             P = o + r[:, None, None] * ring[None] + d * n
             q.add("moons", "back", P, np.broadcast_to(n * s, P.shape), np.stack([r[:, None] * np.sin(a) + half, r[:, None] * np.cos(a) + half], -1), faces(9, 73))
-        tube(q, "moons", "arm", o + (BLIND_R + .006) * ring - THICK / 2 * n, .018, 8, up=n, closed=True)
+        tube(q, "moons", "rim", o + (BLIND_R + .006) * ring - THICK / 2 * n, .020, 8, up=n, closed=True)
         low = BLIND_Y - BLIND_R
         p = pos(x, z)
         turned(q, "foot", "block", soft([(.50, 0), (.50, low + .09), (.48, low + .11)], .010), p, 48)
@@ -287,7 +287,9 @@ def shine():
     at = frame(FULL)[0]                                   # the full moon has a wide soft sheet too: it is the one thing that glows
     for u, w, y, wide, high, power in ((-2.6, -4.3, 3.6, 2.2, 1.3, .45), (-.4, -2.1, 4.75, 1.1, .7, .22), (5.4, -3.6, 4.2, 3.6, 1.6, .80)):     # what it mirrors to the first door, to the middle, to the second door
         H.light("sheen", "AREA", at(u, w, y), power, MOONLIGHT, size=(wide, high), to=o, spread=60 if w > -3 else 38, seen=True)
-    H.light("full", "SPOT", o + n * .60 - UP * .7, 260, MOONLIGHT, size=.30, to=np.array([C[0], TOP, C[2]]), wide=22, blend=.8)
+    H.light("full", "SPOT", o + n * .60 - UP * .7, 260, MOONLIGHT, size=.30, to=np.array([C[0], TOP, C[2]]), wide=22, blend=.8, dark=True)   # on the fountain
+    # its light on the floor: a wide pale pool with a soft edge, in which the fountain stands and throws its shadow; no metal shows the lamp itself
+    H.light("full", "SPOT", o + n * .45 - UP * .4, 900, MOONLIGHT, size=.90, to=np.array([C[0], 0, C[2]]), wide=104, blend=1.0, dark=True)
     w = WORKS["silver"][1]["height"]
     great = np.array([C[0], TOP + GREAT * w * .55, C[2]])
     true = np.array(C) * [1, 0, 1] + TRUE["r"] * ray(TRUE["back"]) + UP * (TRUE["y"] + w * .55)

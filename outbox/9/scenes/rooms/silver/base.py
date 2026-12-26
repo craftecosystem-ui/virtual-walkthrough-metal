@@ -59,5 +59,5 @@ READY = 1, 2, 3, 4, 5, 6, 7, 8
 LOOK = {5: dict(metal=.9, gain=1.7)}
 # what cannot stand by itself is lifted over its saucer, so that one sees what holds it
 LIFT = {3: .022, 5: .012}
-NONE = 9, 11
+NONE = 9, 10, 11
 SPOTS = {n: frame(m)[0](*p) for m, g in GROUPS.items() for n, p in g.items()}

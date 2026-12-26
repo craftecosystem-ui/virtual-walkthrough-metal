@@ -122,7 +122,7 @@ def moon(t, m, n, seed, tile=False):
 
 
 def back(t, n=2048):
-    """The outer side of every disc: never polished."""
+    """The outer side of every disc: never polished. Blue-black, with a breath of violet; hands have rubbed a few chased rings bright."""
     half = 1.86
     px = 2 * half / n
     f = lambda long, short, b, k: np.clip(wide(n, n, px, long, short, b, 900 + k) * .22 + .5, 0, 1).astype(np.float32)
@@ -131,9 +131,16 @@ def back(t, n=2048):
     X, Y = np.meshgrid(x, x)
     r, a = np.hypot(X, Y), np.arctan2(X, Y) % TAU
     sa, sb, line = blows(a, np.maximum(r, 1e-3), .060, 910, .10)
-    k = np.clip(.66 + .55 * (big - .5) + .20 * (mid - .5) + .12 * line, .36, 1)
+    k = np.clip(.77 - .26 * (big - .5) + .10 * (mid - .5), .58, .98)
+    rub = np.zeros_like(k)
+    for at, w in ((.40, .010), (.44, .006), (.84, .010), (.88, .006), (1.20, .014)):    # chased rings: the hand has met their crests, not everywhere alike
+        e = (r - at) / w
+        sb = np.where(np.abs(e) < 2, -.55 * np.sin(np.pi * np.clip(e / 2, -1, 1)), sb)
+        rub = np.maximum(rub, np.exp(-(e / .8) ** 2) * (.30 + .70 * smooth(.35, .70, .5 * big + .5 * mid)))
+    c = SILVER * film(k) * np.array([.62, .62, .74], np.float32) * (.80 + .55 * smooth(.2, .85, big))[..., None]
+    c = c + (SILVER * .9 - c) * rub[..., None]
     ca, sn = np.cos(a), np.sin(a)
-    save(ME, "back", SILVER * film(k) * .7, .38 + .10 * mid, .80, np.stack([sa * ca + sb * sn, sb * ca - sa * sn], -1), (2 * half, 2 * half), t)
+    save(ME, "back", c, .38 + .10 * mid - .16 * rub, .45 + .5 * rub, np.stack([sa * ca + sb * sn, sb * ca - sa * sn], -1), (2 * half, 2 * half), t)
 
 
 def wire(points, r, twist=.009):
