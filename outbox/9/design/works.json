@@ -20737,6 +20737,848 @@
      "shine"
     ]
    }
+  },
+  {
+   "id": "8c4c382f",
+   "model": "8c4c382f0a8c4303ba91748bc5a48312",
+   "title": "Mirror after a Chinese model",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "west-3",
+   "where": "as placed",
+   "height": 0.0707,
+   "width": 0.071,
+   "depth": 0.0071,
+   "sizeAsStated": "diameter 7.1, thickness 0.8 cm; weight 46.8 g",
+   "sizeFrom": "scaled: diameter 7.1 cm",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands on its edge: must be held",
+   "hold": "From behind, at these points (x, y, z in metres, the foot at y 0, the middle at x 0 and z 0): 0.0, 0.0142, -0.003; 0.0, 0.0389, -0.0034; 0.0, 0.0601, -0.0026.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Kelsey Museum of Archaeology",
+   "holder": "Kelsey Museum of Archaeology, University of Michigan",
+   "number": "0000.01.8162",
+   "link": "https://sketchfab.com/3d-models/8c4c382f0a8c4303ba91748bc5a48312",
+   "record": "https://quod.lib.umich.edu/k/kelsey/x-0000.01.8162",
+   "date": "150 BCE to 200 CE",
+   "place": "Seleucia on the Tigris, Iraq",
+   "material": "Copper alloy",
+   "unknown": [],
+   "note": "The decorated back with the knob looks to the front.",
+   "faults": "Colour, metal and roughness are those of the 3D model. Median colour of the surface, linear: [0.117, 0.0307, 0.0048].",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 200000,
+   "files": {
+    "far": {
+     "file": "web/pieces/8c4c382f.far.glb",
+     "triangles": 3838,
+     "bytes": 338060
+    },
+    "near": {
+     "file": "web/pieces/8c4c382f.glb",
+     "triangles": 110000,
+     "bytes": 4250408
+    },
+    "full": {
+     "file": "web/pieces/8c4c382f.full.glb",
+     "triangles": 200000,
+     "bytes": 17540988
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -0.54
+     ],
+     [
+      "y",
+      0.5
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "1944d4e2",
+   "model": "1944d4e20b104626b7e470ce5225b48d",
+   "title": "Strigil, a scraper for the bath",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "west-4",
+   "where": "as placed",
+   "height": 0.172,
+   "width": 0.064,
+   "depth": 0.0486,
+   "sizeAsStated": "17.7 x 5.5 x 2.5 cm; weight 25.53 g",
+   "sizeFrom": "scaled: length 17.7 cm, measured along the work, which stands a little aslant",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands on the tip: must be held",
+   "hold": "From behind, at these points (x, y, z in metres, the foot at y 0, the middle at x 0 and z 0): -0.0021, 0.0344, -0.0129; -0.0043, 0.0946, -0.0134; -0.0197, 0.1462, -0.0193.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Kelsey Museum of Archaeology",
+   "holder": "Kelsey Museum of Archaeology, University of Michigan",
+   "number": "0000.08.0676",
+   "link": "https://sketchfab.com/3d-models/1944d4e20b104626b7e470ce5225b48d",
+   "record": "https://quod.lib.umich.edu/k/kelsey/x-0000.08.0676",
+   "date": "Greek or Roman time",
+   "place": "Greek or Roman world",
+   "material": "Bronze",
+   "unknown": [],
+   "note": "Upright, the handle above; the hollow of the blade looks to the side.",
+   "faults": "Colour, metal and roughness are those of the 3D model. Median colour of the surface, linear: [0.2542, 0.2307, 0.1248].",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 200000,
+   "files": {
+    "far": {
+     "file": "web/pieces/1944d4e2.far.glb",
+     "triangles": 3500,
+     "bytes": 130248
+    },
+    "near": {
+     "file": "web/pieces/1944d4e2.glb",
+     "triangles": 110000,
+     "bytes": 2413240
+    },
+    "full": {
+     "file": "web/pieces/1944d4e2.full.glb",
+     "triangles": 200000,
+     "bytes": 5827092
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      55.0
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "4bfb7b8e",
+   "model": "4bfb7b8ef1a643f588f7be3bff975378",
+   "title": "Razor from the Bronze Age",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "west-1",
+   "where": "as placed",
+   "height": 0.131,
+   "width": 0.0575,
+   "depth": 0.0052,
+   "sizeAsStated": "length 13.1 cm, width of the handle 2.4 cm",
+   "sizeFrom": "scaled: length 13.1 cm",
+   "sizeNote": null,
+   "sacred": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on the edge of the blade: must be held",
+   "hold": "From behind, at these points (x, y, z in metres, the foot at y 0, the middle at x 0 and z 0): -0.0201, 0.0262, -0.0005; -0.0053, 0.0721, -0.001; -0.0005, 0.1114, -0.0014.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "LWL-Archäologie für Westfalen/Florian Westphal",
+   "holder": "LWL-Museum für Archäologie, Herne",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/4bfb7b8ef1a643f588f7be3bff975378",
+   "record": null,
+   "date": "About 1000 BCE",
+   "place": "Southern Germany",
+   "material": "Bronze",
+   "unknown": [],
+   "note": "Upright, the ring above, the flat side to the front.",
+   "faults": "Colour, metal and roughness are those of the 3D model. Median colour of the surface, linear: [0.2051, 0.2831, 0.2232].",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 290000,
+   "files": {
+    "far": {
+     "file": "web/pieces/4bfb7b8e.far.glb",
+     "triangles": 3500,
+     "bytes": 134604
+    },
+    "near": {
+     "file": "web/pieces/4bfb7b8e.glb",
+     "triangles": 110000,
+     "bytes": 2911024
+    },
+    "full": {
+     "file": "web/pieces/4bfb7b8e.full.glb",
+     "triangles": 290000,
+     "bytes": 7074072
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "z",
+      90.0
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "8fa42b3a",
+   "model": "8fa42b3ae6444ed5925342d7ef718f35",
+   "title": "Iron for waving hair",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "west-19",
+   "where": "as placed",
+   "height": 0.2191,
+   "width": 0.1215,
+   "depth": 0.1001,
+   "sizeAsStated": "not told",
+   "sizeFrom": "the measure of the 3D model itself, in metres: height 0.219; estimated",
+   "sizeNote": "Estimated: the file measures 0.219 m in height, which suits a hair iron.",
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands on the ends of its plates: must be held",
+   "hold": "From behind, at these points (x, y, z in metres, the foot at y 0, the middle at x 0 and z 0): -0.0324, 0.0438, 0.0175; 0.001, 0.1205, -0.0055; 0.0425, 0.1862, -0.0379.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Giravolt/Fantastic Scan",
+   "holder": "Museu d’Història de Catalunya, Barcelona",
+   "number": "MHC10756-1",
+   "link": "https://sketchfab.com/3d-models/8fa42b3ae6444ed5925342d7ef718f35",
+   "record": "https://bit.ly/mhc107561",
+   "date": "Middle of the 19th century",
+   "place": "Catalonia, Spain (kept there)",
+   "material": "Metal, wood",
+   "unknown": [],
+   "note": "Upright and open, the wooden handle above.",
+   "faults": "Colour, metal and roughness are those of the 3D model. Median colour of the surface, linear: [0.063, 0.0612, 0.0595].",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 213082,
+   "files": {
+    "far": {
+     "file": "web/pieces/8fa42b3a.far.glb",
+     "triangles": 3500,
+     "bytes": 141588
+    },
+    "near": {
+     "file": "web/pieces/8fa42b3a.glb",
+     "triangles": 110000,
+     "bytes": 1995664
+    },
+    "full": {
+     "file": "web/pieces/8fa42b3a.full.glb",
+     "triangles": 213082,
+     "bytes": 5751000
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      35.0
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "cdb70a7b",
+   "model": "cdb70a7b487e460da563941e439f6980",
+   "title": "Bracelet of a Banjara woman",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "east-11",
+   "where": "as placed",
+   "height": 0.0608,
+   "width": 0.075,
+   "depth": 0.0093,
+   "sizeAsStated": "width 6 to 7.5 cm",
+   "sizeFrom": "scaled: greatest width 7.5 cm",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands on its two ends: must be held",
+   "hold": "From behind, at these points (x, y, z in metres, the foot at y 0, the middle at x 0 and z 0): -0.0275, 0.0122, -0.0029; -0.035, 0.0334, -0.0011; -0.0219, 0.0517, -0.0009.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Museum of Tarnów Land",
+   "number": "MT-E/3689",
+   "link": "https://sketchfab.com/3d-models/cdb70a7b487e460da563941e439f6980",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1291",
+   "date": "Before 2001",
+   "place": "Hampi, Karnataka, India",
+   "material": "Metal",
+   "unknown": [],
+   "note": "Upright, the opening below.",
+   "faults": "Colour, metal and roughness are those of the 3D model. Median colour of the surface, linear: [0.3813, 0.3515, 0.2664].",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 47768,
+   "files": {
+    "far": {
+     "file": "web/pieces/cdb70a7b.far.glb",
+     "triangles": 3500,
+     "bytes": 77768
+    },
+    "near": {
+     "file": "web/pieces/cdb70a7b.glb",
+     "triangles": 45000,
+     "bytes": 761000
+    },
+    "full": {
+     "file": "web/pieces/cdb70a7b.full.glb",
+     "triangles": 47768,
+     "bytes": 1633456
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -1.77
+     ],
+     [
+      "y",
+      0.64
+     ],
+     [
+      "z",
+      -0.01
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "e187aaa0",
+   "model": "e187aaa009134fb1ad92c633253cc74b",
+   "title": "Buckle with a star of eight points",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "west-14",
+   "where": "as placed",
+   "height": 0.0692,
+   "width": 0.072,
+   "depth": 0.0179,
+   "sizeAsStated": "height 6.8, length 7.2 cm",
+   "sizeFrom": "scaled: length 7.2 cm",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "must be held, or lies on a slope",
+   "hold": "From behind, at these points (x, y, z in metres, the foot at y 0, the middle at x 0 and z 0): -0.0114, 0.0138, -0.0042; -0.012, 0.0381, -0.0048; -0.0114, 0.0588, -0.0051.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Archaeological Museum in Kraków",
+   "number": "KK-9/1045",
+   "link": "https://sketchfab.com/3d-models/e187aaa009134fb1ad92c633253cc74b",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1523",
+   "date": "Late 4th or early 5th century",
+   "place": "Found at Kraków, Poland",
+   "material": "Bronze, gilding, silver",
+   "unknown": [],
+   "note": "Upright, the star to the front.",
+   "faults": "Colour, metal and roughness are those of the 3D model. Median colour of the surface, linear: [0.0865, 0.0844, 0.0595].",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 290000,
+   "files": {
+    "far": {
+     "file": "web/pieces/e187aaa0.far.glb",
+     "triangles": 3500,
+     "bytes": 277716
+    },
+    "near": {
+     "file": "web/pieces/e187aaa0.glb",
+     "triangles": 110000,
+     "bytes": 3240860
+    },
+    "full": {
+     "file": "web/pieces/e187aaa0.full.glb",
+     "triangles": 290000,
+     "bytes": 9154520
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      92.7
+     ],
+     [
+      "y",
+      -0.27
+     ],
+     [
+      "z",
+      32.99
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "3e78238d",
+   "model": "3e78238d16aa4ed28c551237e4b492ce",
+   "title": "Shoe buckle from a sunken ship",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "west-18",
+   "where": "as placed",
+   "height": 0.0453,
+   "width": 0.075,
+   "depth": 0.028,
+   "sizeAsStated": "not told",
+   "sizeFrom": "estimated from like buckles: length 7.5 cm",
+   "sizeNote": "Estimated: shoe buckles of the 18th century are mostly 6 to 9 cm long.",
+   "sacred": false,
+   "game": false,
+   "weapon": false,
+   "rest": "must be held, or lies on a slope",
+   "hold": "From behind, at these points (x, y, z in metres, the foot at y 0, the middle at x 0 and z 0): 0.0, 0.0091, 0.0119; -0.0331, 0.0249, -0.0129; 0.0, 0.0385, 0.0116.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Museovirasto Museiverket Finnish Heritage Agency",
+   "holder": "Maritime Museum of Finland, National Museum of Finland",
+   "number": "SMM184:2c",
+   "link": "https://sketchfab.com/3d-models/3e78238d16aa4ed28c551237e4b492ce",
+   "record": null,
+   "date": "Before 1790",
+   "place": "Found in the sea off Finland",
+   "material": "Brass",
+   "unknown": [],
+   "note": "The outside of the curve to the front.",
+   "faults": "The 3D model gives only a photograph, no metal and no shine. Metal 0.6 and roughness 0.5 are ours, for old brass; the colour is untouched. Median colour of the surface, linear: [0.1274, 0.0976, 0.063].",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 290000,
+   "files": {
+    "far": {
+     "file": "web/pieces/3e78238d.far.glb",
+     "triangles": 3500,
+     "bytes": 113788
+    },
+    "near": {
+     "file": "web/pieces/3e78238d.glb",
+     "triangles": 110000,
+     "bytes": 2300872
+    },
+    "full": {
+     "file": "web/pieces/3e78238d.full.glb",
+     "triangles": 290000,
+     "bytes": 5024444
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      90.0
+     ],
+     [
+      "z",
+      90.0
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "46e55882",
+   "model": "46e5588285384d14a50473d09a8548ce",
+   "title": "Belt fitting like a propeller",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "west-16",
+   "where": "as placed",
+   "height": 0.0176,
+   "width": 0.0855,
+   "depth": 0.0083,
+   "sizeAsStated": "length 8.55, width 1.75, thickness 0.8 cm; weight 12.7 g",
+   "sizeFrom": "scaled: length 8.55 cm",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "must be held, or lies on a slope",
+   "hold": "From behind, at these points (x, y, z in metres, the foot at y 0, the middle at x 0 and z 0): 0.0, 0.0035, -0.0037; 0.0, 0.0097, -0.0035; -0.0249, 0.015, -0.0037.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Archaeological Museum in Kraków",
+   "number": "MAK/7696",
+   "link": "https://sketchfab.com/3d-models/46e5588285384d14a50473d09a8548ce",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1567",
+   "date": "8th century",
+   "place": "Avar Khaganate",
+   "material": "Bronze",
+   "unknown": [],
+   "note": "Lies along x, the ribbed front to the visitor.",
+   "faults": "Colour, metal and roughness are those of the 3D model. Median colour of the surface, linear: [0.1195, 0.0844, 0.063].",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 272952,
+   "files": {
+    "far": {
+     "file": "web/pieces/46e55882.far.glb",
+     "triangles": 3498,
+     "bytes": 198376
+    },
+    "near": {
+     "file": "web/pieces/46e55882.glb",
+     "triangles": 110000,
+     "bytes": 3774360
+    },
+    "full": {
+     "file": "web/pieces/46e55882.full.glb",
+     "triangles": 272952,
+     "bytes": 16327192
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      1.59
+     ],
+     [
+      "y",
+      -0.1
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "3b8423c2",
+   "model": "3b8423c2c1824f1cac09ba563de3db6e",
+   "title": "Small round comb",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "west-5",
+   "where": "as placed",
+   "height": 0.0444,
+   "width": 0.0422,
+   "depth": 0.0032,
+   "sizeAsStated": "not told",
+   "sizeFrom": "the numbers of the 3D model itself, read as millimetres: height 44.4; estimated",
+   "sizeNote": "Estimated: the file counts 42.15 x 44.4 x 3.2, which read as millimetres suits a small comb. The page calls it the comb of Rieskaronmäki and says no more about the finding.",
+   "sacred": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its teeth: must be held",
+   "hold": "From behind, at these points (x, y, z in metres, the foot at y 0, the middle at x 0 and z 0): 0.0063, 0.0089, -0.0008; 0.0, 0.0244, -0.0014; -0.0077, 0.0377, -0.0008.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Satakunta Museum | Satakunnan Museo",
+   "holder": "Satakunta Museum, Pori",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/3b8423c2c1824f1cac09ba563de3db6e",
+   "record": null,
+   "date": "",
+   "place": "Finland (kept there)",
+   "material": "Bronze",
+   "unknown": [
+    "date"
+   ],
+   "note": "Upright, the teeth below.",
+   "faults": "Colour, metal and roughness are those of the 3D model. Median colour of the surface, linear: [0.0307, 0.0887, 0.0437].",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 126514,
+   "files": {
+    "far": {
+     "file": "web/pieces/3b8423c2.far.glb",
+     "triangles": 4800,
+     "bytes": 155320
+    },
+    "near": {
+     "file": "web/pieces/3b8423c2.glb",
+     "triangles": 110000,
+     "bytes": 1877692
+    },
+    "full": {
+     "file": "web/pieces/3b8423c2.full.glb",
+     "triangles": 126514,
+     "bytes": 3890324
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      99.06
+     ],
+     [
+      "y",
+      3.7
+     ],
+     [
+      "z",
+      30.29
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "88c18407",
+   "model": "88c184078caa45da98c21cfe5f1d6845",
+   "title": "The Age of Bronze",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "herald-north",
+   "where": "as placed",
+   "height": 1.822,
+   "width": 0.6715,
+   "depth": 0.5263,
+   "sizeAsStated": "with base: 182.2 x 66.4 x 47 cm",
+   "sizeFrom": "scaled: height with its base 182.2 cm; the scan's own numbers read as metres are 0.9 % smaller",
+   "sizeNote": "Scaled by the stated height. The model then measures 67.2 cm across and 52.6 cm deep with the chest to the front; the museum states 66.4 and 47 cm. The label gives the museum's figures.",
+   "sacred": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands by itself on its bronze base",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Cleveland Museum of Art",
+   "holder": "Cleveland Museum of Art",
+   "number": "1918.328",
+   "link": "https://sketchfab.com/3d-models/88c184078caa45da98c21cfe5f1d6845",
+   "record": "https://clevelandart.org/art/1918.328",
+   "date": "1875 to 1876; this cast was ordered in 1916",
+   "place": "Paris, France",
+   "material": "Bronze",
+   "unknown": [],
+   "note": "Chest and face look to the front; one can walk round it.",
+   "faults": "Nearly black bronze with red-brown places: middle colour 0.027, 0.018, 0.014 (linear). The model says no metal and carries its own picture of the sheen; both are kept.",
+   "mark": 5,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 78096,
+   "files": {
+    "far": {
+     "file": "web/pieces/88c18407.far.glb",
+     "triangles": 8998,
+     "bytes": 207288
+    },
+    "near": {
+     "file": "web/pieces/88c18407.glb",
+     "triangles": 78000,
+     "bytes": 2410452
+    },
+    "full": {
+     "file": "web/pieces/88c18407.full.glb",
+     "triangles": 78096,
+     "bytes": 18054084
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      -40.25
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "675678f1",
+   "model": "675678f1e3b3425dba685f5421f57cd4",
+   "title": "Anatomical figure",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "herald-south",
+   "where": "as placed",
+   "height": 0.47,
+   "width": 0.2694,
+   "depth": 0.1869,
+   "sizeAsStated": "height 47 cm with its pedestal, width 26 cm, depth 17.5 cm",
+   "sizeFrom": "scaled: height with its pedestal 47 cm",
+   "sizeNote": "Scaled by the stated height. The model then measures 26.9 cm across and 18.7 cm deep; the museum states 26 and 17.5 cm. The label gives the museum's figures.",
+   "sacred": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands by itself on its wooden pedestal",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum, Collegium Maius",
+   "number": "3917; 20/III",
+   "link": "https://sketchfab.com/3d-models/675678f1e3b3425dba685f5421f57cd4",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2850",
+   "date": "Late 16th century",
+   "place": "Florence, Italy",
+   "material": "Bronze, on a wooden pedestal",
+   "unknown": [],
+   "note": "Chest and belly look to the front; the raised arm reaches to the side.",
+   "faults": "Brown bronze: middle colour 0.087, 0.058, 0.037 (linear). The model says no metal; kept so.",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 299954,
+   "files": {
+    "far": {
+     "file": "web/pieces/675678f1.far.glb",
+     "triangles": 4800,
+     "bytes": 187652
+    },
+    "near": {
+     "file": "web/pieces/675678f1.glb",
+     "triangles": 149999,
+     "bytes": 3121240
+    },
+    "full": {
+     "file": "web/pieces/675678f1.full.glb",
+     "triangles": 299954,
+     "bytes": 9997200
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      90
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
   }
  ]
 }

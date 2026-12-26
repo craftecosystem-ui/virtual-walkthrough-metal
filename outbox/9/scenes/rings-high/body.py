@@ -97,7 +97,7 @@ def rope(R, r, sign, y, thick, n):
     """A cord of twisted wire, laid along the wall."""
     a = np.linspace(A0 + .02, A1 - .02, n + 1)
     C, _ = line(lambda q: 0 * q + r, A0 + .02, A1 - .02, n, y, thick * .8, sign)
-    R.tube("b-rope", C, thick, 8, dens=.5)
+    R.tube("b-rope", C, thick, 7, dens=.5)
 
 
 def ends(R):
@@ -138,19 +138,19 @@ def arm(R, t, high, x, rod=None):
     """A small arm of the clasp's own wire: wound round the pin, it rises like a thorn and carries a dish."""
     rod = rod or PIN
     p, r = rod.pinline(np.array([t]))[0], rod.pinr(t)
-    g = np.linspace(0, TAU * 3.25, 33)
+    g = np.linspace(0, TAU * 3.25, 27)
     d = unit(rod.pinline(np.array([t + .1]))[0] - p)
     up = unit(UP - d * (UP @ d))
     X = rod.x * (1 if x > 0 else -1)
-    coil = p + d * (np.linspace(-.055, .055, 33))[:, None] + (r + .009) * (np.cos(g)[:, None] * up + np.sin(g)[:, None] * X)
+    coil = p + d * (np.linspace(-.055, .055, 27))[:, None] + (r + .009) * (np.cos(g)[:, None] * up + np.sin(g)[:, None] * X)
     top = p * [1, 0, 1] + [0, Y + high, 0] + X * abs(x)
     a = coil[-1]
     way = np.concatenate([coil, [a + X * .055 + d * .012 - UP * .004, a + X * (.6 * abs(x) + .02) + UP * .03, (a * [1, 0, 1] + top * [1, 0, 1]) / 2 + X * abs(x) * .35 + UP * (a[1] + (top[1] - a[1]) * .30), top - UP * (top[1] - a[1]) * .38, top - UP * .10, top]])
     from scipy.interpolate import CubicSpline
-    k = way[32:]
+    k = way[26:]
     s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(k, axis=0), axis=1))]
-    way = np.concatenate([way[:32], CubicSpline(s, k)(np.linspace(0, s[-1], 20))])
-    R.tube("b-tin", way, np.r_[np.linspace(.004, .009, 9), np.full(23, .009), np.linspace(.009, .0065, 20)], 6, dens=.7)
+    way = np.concatenate([way[:26], CubicSpline(s, k)(np.linspace(0, s[-1], 14))])
+    R.tube("b-tin", way, np.r_[np.linspace(.004, .009, 7), np.full(19, .009), np.linspace(.009, .0065, 14)], 5, dens=.7)
     return top
 
 
@@ -210,6 +210,7 @@ HELD = [
     (OLD, "body-east-5", "zen4560326", 3.90, .40, 1.44, (.0443, .0430, .0097), 6, .11, [(-.0195, .0125, -.001), (.0195, .0125, -.001), (0, .0415, -.001)]),
     (OLD, "body-east-7", "zen18947577", 4.65, .40, 1.44, (.0825, .0780, .0163), 0, .015, [(-.002, .0625, .007)]),
     (OLD, "body-east-8", "zen18946766", 5.35, .40, 1.44, (.1449, .0396, .0288), 0, .16, [(-.051, .024, .002), (.051, .024, .002)]),
+    (PIN, "body-east-11", "cdb70a7b", 6.05, .42, 1.44, (.0750, .0608, .0093), 0, .35, [(-.0275, .0122, -.0029), (-.0350, .0334, -.0011), (-.0219, .0517, -.0009)]),
 ]
 
 # West: the mirrors on the pin that is free.
@@ -217,7 +218,21 @@ GLASS = [
     (SPRUNG, "body-west-2", "e543b1b4", 4.75, .42, 1.42, (.1126, .1160, .0370), 3, .11, [(-.036, .058, -.004), (.036, .058, -.004)]),
     (SPRUNG, "body-west-11", "c7281659", 5.95, .42, 1.42, (.1397, .1395, .0092), 2.5, .16, [(-.045, .070, -.001), (.045, .070, -.001)]),
     (SPRUNG, "body-west-9", "1ce7763a", 7.25, .42, 1.42, (.1620, .1617, .0111), 0, .16, [(-.052, .080, -.001), (.052, .080, -.001)]),
+    (SPRUNG, "body-west-1", "4bfb7b8e", 2.35, .42, 1.42, (.0575, .1310, .0052), 0, .26, [(-.0201, .0262, -.0005), (-.0053, .0721, -.0010), (-.0005, .1114, -.0014)]),
+    (SPRUNG, "body-west-3", "8c4c382f", 3.10, .42, 1.42, (.0710, .0707, .0071), 2.5, .047, [(0, .0142, -.0030), (0, .0389, -.0034), (0, .0601, -.0026)]),
+    (SPRUNG, "body-west-4", "1944d4e2", 3.95, .42, 1.42, (.0640, .1720, .0486), 0, .23, [(-.0021, .0344, -.0129), (-.0043, .0946, -.0134), (-.0197, .1462, -.0193)]),
+    (SPRUNG, "body-west-5", "3b8423c2", 5.35, .42, 1.42, (.0422, .0444, .0032), 3, .073, [(.0063, .0089, -.0008), (0, .0244, -.0014), (-.0077, .0377, -.0008)]),
 ]
+
+# West, along the inner wall: what stands on a wire of its own. Bearing in degrees, then as above.
+FREE = [
+    ("body-west-14", "e187aaa0", 92.60, 1.40, (.0720, .0692, .0179), 3, .083, [(-.0114, .0138, -.0042), (-.0120, .0381, -.0048), (-.0114, .0588, -.0051)]),
+    ("body-west-16", "46e55882", 110.30, 1.40, (.0855, .0176, .0083), 3, .090, [(0, .0097, -.0035), (-.0249, .0150, -.0037)]),
+    ("body-west-18", "3e78238d", 128.00, 1.40, (.0750, .0453, .0280), 3, .101, [(0, .0091, .0119), (-.0331, .0249, -.0129), (0, .0385, .0116)]),
+    ("body-west-19", "8fa42b3a", 136.85, 1.40, (.1215, .2191, .1001), 0, .061, [(-.0324, .0438, .0175), (.0010, .1205, -.0055), (.0425, .1862, -.0379)]),
+]
+# The two figures of the halls: work, size, turn
+HALLS = {"body-herald-north": ("88c18407", (.6715, 1.8220, .5263), -34.5), "body-herald-south": ("675678f1", (.2694, .4700, .1869), 145.5)}
 
 
 # South: brooches and pins of one time from the north of Norway, by size on the second pin
@@ -250,9 +265,9 @@ def cup(R, at, face, rise, r, skin="b-pale"):
     T = lambda P: np.stack([(P - at) @ side, (P - at) @ rise], -1)
     R.add(skin, P[:5], N[:5], T(P[:5]), look=face, dens=2.0)
     R.add("b-tin", P[4:], N[4:], T(P[4:]), look=face, dens=1.4)
-    Q = np.stack([way(v, deep(v) - .0035) for v in s])
-    R.add("b-tin", Q, -N, T(Q), look=-face, dens=1.0)
-    R.tube("b-tin", way(1.0, deep(1.0) - .0017), .0028, 7, dens=1.0)
+    Q = np.stack([way(v, deep(v) - .0035) for v in s[[0, 3, 5]]])
+    R.add("b-tin", Q, -N[[0, 3, 5]], T(Q), look=-face, dens=1.0)
+    R.tube("b-tin", way(1.0, deep(1.0) - .0017), .0028, 5, dens=1.0)
     R.turned("b-tin", [(1e-9, -.026), (.010, -.024), (.016, -.012), (.013, -.004)], at, 14, axis=face, dens=.8)
 
 
@@ -333,17 +348,64 @@ def shown(R, row):
             big = arm(R, t + .20, high + .06 + size[1] * times * .5 + .10, x * .62, rod)
             held(R, big, f, 6, work, stand, size, times, touch, False)
             spots.append((big, max(size[:2]) * times))
-        power = min((.25 / shine) ** .65, 3.2)
         for p, wide in spots:
-            a = 15 + wide * 50
-            k = 1.9 * power * (a / 18) ** 2 * (.18 if p is top else .38)
-            if shine > .03:
-                beam(R, p + f * .95 + UP * 1.75 + side * .35, p, k, (1, .90, .76), (.05, .05), a)
-                beam(R, p + f * .55 + UP * .9 - side * 1.15, p, k * .55, (1, .80, .60), (.05, .05), a + 2)
-            else:  # dark patina: a broad weak light where its polish mirrors it to whoever bends over it, and one at each side from a little behind, so that the edges shine and the ground stays calm
-                beam(R, p + f * 1.55 + UP * 1.05, p, 7.0, (1, .92, .80), (1.2, 1.0), 66)
-                for e in (1, -1):
-                    beam(R, p + side * 1.05 * e - f * .16 + UP * .62, p + f * .03, k * 1.5, (1, .90, .76), (.30, .30), a + 8)
+            lit(R, p, f, side, wide, shine, p is top)
+
+
+def lit(R, p, f, side, wide, shine, true):
+    """The lamps of one piece."""
+    a = 15 + wide * 50
+    k = 1.9 * min((.25 / shine) ** .65, 3.2) * (a / 18) ** 2 * (.18 if true else .38)
+    if shine > .03:
+        beam(R, p + f * .95 + UP * 1.75 + side * .35, p, k, (1, .90, .76), (.05, .05), a)
+        beam(R, p + f * .55 + UP * .9 - side * 1.15, p, k * .55, (1, .80, .60), (.05, .05), a + 2)
+    else:  # dark patina: a broad weak light where its polish mirrors it to whoever bends over it, and one at each side from a little behind, so that the edges shine and the ground stays calm
+        beam(R, p + f * 1.55 + UP * 1.05, p, 7.0, (1, .92, .80), (1.2, 1.0), 66)
+        for e in (1, -1):
+            beam(R, p + side * 1.05 * e - f * .16 + UP * .62, p + f * .03, k * 1.5, (1, .90, .76), (.30, .30), a + 8)
+
+
+def free(R):
+    """Small dress along the inner wall. Each stands on one drawn wire: wound flat on a dark foot, it rises as a stem and bends forward to a leaf; a second wire, wound round the first, carries the enlargement above and behind."""
+    from scipy.interpolate import CubicSpline
+    bow = lambda P, n: CubicSpline(np.linspace(0, 1, len(P)), np.stack(P))(np.linspace(0, 1, n))
+    for stand, work, a, high, size, times, shine, touch in FREE:
+        n = unit(pt(1, a, 0))
+        o = pt(12.6, a, Y)
+        f = unit(n + np.cross(UP, n) * np.sign(np.cross(UP, n) @ (pt(12.6, a - 5, 0) - pt(12.6, a, 0))) * .45)  # a little towards whoever comes from the north
+        side = np.cross(UP, f)
+        R.turned("b-cradle", [(.27, -.01), (.27, .010), (.255, .018), (.10, .021), (1e-9, .022)], o, 32, dens=.7, cuts=(2, 3))
+        g = np.linspace(TAU * 4.0, 0, 84)
+        rad = .020 + .205 * g / g[0]
+        wound = o + (rad * np.cos(g))[:, None] * f + (rad * np.sin(g))[:, None] * side + UP * .031
+        top = o + f * .13 + UP * high
+        stem = bow([wound[-1], o - f * .012 + UP * .20, o - f * .035 + UP * .62, o - f * .030 + UP * (high - .33), o + f * .055 + UP * (high - .13), top - UP * .012], 22)
+        way = np.concatenate([wound, stem[1:]])
+        R.tube("b-tin", way, np.r_[np.linspace(.004, .0125, 12), np.full(72, .0125), np.linspace(.0125, .0065, 21)], 6, dens=.7)
+        held(R, top, f, 20, work, stand, size, 1, touch, True, "b-pale")
+        R.stands[stand] = {"top": round(float(top[1]) - Y, 3)}
+        lit(R, top, f, side, max(size[:2]), shine, True)
+        if times:
+            big = o - f * .10 + UP * (high + .20 + size[1] * times * .5)
+            g = np.linspace(0, TAU * 3.25, 27)
+            c = o - f * .034 + UP * .70
+            coil = c + UP * np.linspace(-.05, .05, 27)[:, None] + .020 * (np.cos(g)[:, None] * f + np.sin(g)[:, None] * side)
+            R.tube("b-tin", np.concatenate([coil, bow([coil[-1], coil[-1] + side * .03 - f * .04 + UP * .12, big - UP * .28 - f * .02, big], 12)[1:]]), np.r_[np.linspace(.004, .009, 7), np.full(20, .009), np.linspace(.009, .0065, 11)], 5, dens=.7)
+            held(R, big, f, 6, work, stand, size, times, touch, False)
+            lit(R, big, f, side, max(size[:2]) * times, shine, False)
+
+
+def figures(R):
+    """The two figures of the halls, and their lamps: the standing one is lit from the feet to the head."""
+    for g in R.guests:
+        if g["stand"] in HALLS:
+            work, size, turn = HALLS[g["stand"]]
+            g |= dict(work=work, size=list(size), turn=turn)
+            lamp = min((l for l in R.lamps if l["kind"] == "beam" and l["spread"] == 32), key=lambda l: np.linalg.norm(np.array(l["to"]) - g["at"]))
+            if size[1] > 1:
+                lamp["to"], lamp["spread"], lamp["power"] = [g["at"][0], Y + 1.8, g["at"][2]], 44, 14
+            else:
+                lamp["power"] = 6.3
 
 
 def pieces(R):
@@ -377,7 +439,7 @@ def mirror(R):
     R.turned("b-tin", [(1e-9, -.042), (r * .5, -.040), (r + .004, -.032), (r + .030, -.024), (r + .040, -.006), (r + .030, .012), (r + .010, .018), (r - .006, .012), (r - .012, -.004)], m, 72, axis=face, dens=.8, cuts=(1, 2))
     n = 128
     for g in np.arange(n) * TAU / n:
-        ball(R, "b-tin", m + (side * math.cos(g) + rise * math.sin(g)) * (r + .012) + face * .017, .0135, face, 8, 4, .8, .5)
+        ball(R, "b-tin", m + (side * math.cos(g) + rise * math.sin(g)) * (r + .012) + face * .017, .0135, face, 7, 3, .8, .5)
     # the handle: a leaf where it meets the disc, a drawn shaft with three rolls, and a dark foot that lets it stand
     q = m - rise * (r + .02)
     h = float(q[1]) - Y
@@ -430,8 +492,8 @@ def gallery(R, west):
     wall(R, west)
     dome_(R, "b-vault", roof, inner, outer, A0 - .1, A1 + .1, 10, na=6, nr=14)
     for r, s in ((OUTER, -1), (INNER, 1)):
-        rope(R, r, s, Y + .045, .045, 96)
-        rope(R, r, s, float(roof(r)) - .05, .050, 96)
+        rope(R, r, s, Y + .045, .045, 80)
+        rope(R, r, s, float(roof(r)) - .05, .050, 80)
     ends(R)
     broad(R, (1, .86, .70) if west else (1, .90, .78))
     if west:
@@ -440,6 +502,7 @@ def gallery(R, west):
         fork(R, SPRUNG, 6.6)
         mirror(R)
         shown(R, GLASS)
+        free(R)
         south.torc(R, TORC)
         south.before(R, TORC, TRUE, "body-west-13", "zen18946607", (.1578, .1406, .0156))
         south.torclight(R, TORC)
@@ -477,6 +540,7 @@ def room():
     R.pre = "b-"
     both(R, gallery)
     halls(R, P_, "body", Y, EDGE, vault, ENTRY, DOOR, ceiling, side="b-wall", end="b-wall", post=(12.4, 15.2, 21.6, 24.2), lampy=(3.15, 3.15), win=None, extra=lead, parts=(3, 6))
+    figures(R)
     settle(R, seen=SEEN)
     return R
 
@@ -519,8 +583,21 @@ SHOTS = {
     "family": (SISTER.at(1.7, 1.62, 1.35), SISTER.at(2.6, 1.46, .4), 66),
     "cruciform": look_at("body-east-13", .55),
     "bird": look_at("body-east-21"),
+    "bracelet": look_at("body-east-11"),
+    "bronze-age": (pt(17.6, 0, Y + 1.62), np.array([2.885, Y + 1.75, -22.213]), 60),
+    "anatomy": (pt(20.4, 180, Y + 1.62), np.array([-2.885, Y + 1.2, 22.213]), 50),
 }
 W_ = np.array([-1, 1, 1])
+
+
+def before(stand, away=1.0):
+    a, high, size, times = next((v[2], v[3], v[4], v[5]) for v in FREE if v[0] == stand)
+    o, n = pt(12.6, a, Y), unit(pt(1, a, 0))
+    f = unit(n + (pt(12.6, a - 5, 0) - pt(12.6, a, 0)) / 1.0997 * .45)
+    p = o + UP * (high + (.09 + size[1] * times * .5 if times else .02))
+    return p + f * away + UP * .06, p, 54
+
+
 _m = GLASS_AT + UP * 1.75
 SHOTS |= {k: (e * W_, a * W_, f) for k, (e, a, f) in {
     "west": (EYE, WEAR + UP * 1.60 + _l * .7, 74),
@@ -531,6 +608,16 @@ SHOTS |= {k: (e * W_, a * W_, f) for k, (e, a, f) in {
     "torc": (TORC.at(1.0, 1.62, -5.6), TORC.at(0, 1.9, 0), 74),
     "true-torc": (TRUE - TORC.u * .75 + UP * 1.62 + TORC.side * .05, TRUE + UP * 1.60, 60),
     "through": (TORC.at(.9, 1.62, -1.6), TORC.at(-1.4, 1.5, .3), 74),
+    "comb": look_at("body-west-5", 1.0),
+    "parthian": look_at("body-west-3", 1.0),
+    "strigil": look_at("body-west-4"),
+    "razor": look_at("body-west-1"),
+    "glasses": (SPRUNG.at(1.6, 1.62, 2.3), SPRUNG.at(4.3, 1.45, .4), 74),
+    "star": before("body-west-14"),
+    "propeller": before("body-west-16"),
+    "shoe": before("body-west-18"),
+    "iron": before("body-west-19", .8),
+    "wall": (pt(16.6, 88, Y + 1.62), pt(12.8, 112, Y + 1.35), 74),
     "westback": (WEAR + _d * .6 - _l * 2.6 + UP * 1.62, SPRUNG.at(3.5, 1.6, .6), 80),
 }.items()}
 PLACES = (EYE + _d * 5.6 - _l * .3, WEAR - _d * 3.0 + UP * 1.7, pt(18, 100, Y + 1.7), pt(18, 145, Y + 1.7), pt(14.8, 32, Y + 1.7) * W_, (GLASS_AT - _d * 2.1 + UP * 1.7) * W_, pt(18, 100, Y + 1.7) * W_, pt(18, 145, Y + 1.7) * W_, pt(18.2, 0, Y + 2.0), pt(18.2, 180, Y + 2.0))
