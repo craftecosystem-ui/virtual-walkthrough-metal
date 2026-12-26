@@ -21,7 +21,7 @@ SHELF = 1.05
 BASE = {2: (.105, .035), 5: (.115, .030), 7: (.060, .170), 3: (.075, .150), 8: (.070, .160)}
 # three works stand on columns nearer to the door, each before a black slab: bearing, metres from the middle, column, height
 ALONE = {9: (334, 5.9, .165, 1.20), 6: (315, 3.5, .21, 1.05), 4: (35, 4.8, .22, 1.08)}
-KEY = {2: 1.6, 5: 1.8, 7: 2.6, 6: 1.15, 4: 1.9, 3: 2.3, 8: 2.4, 9: 1.8}
+KEY = {2: 2.4, 5: 1.25, 7: 1.4, 3: 1.6, 8: 1.45}  # lamps set so that every work is about 1.2 to 1.6 times as bright as in its own file
 POOL = 7.7  # metres from the middle to where the polished floor ends and the matt border begins
 LIFT = {8: -.0203, 9: .055}  # the lowest two centimetres of 8 are a modern pin, that belongs in the stand
 MORE = {1: 4}
@@ -129,9 +129,9 @@ def middle():
     column(tuple(LARGE), .34, 1.02)
     column(tuple(PLACE[1]), .115, TRUE)
     true = PLACE[1] + UP * (TRUE + .05)
-    lamp("work", true + FRONT * 1.2 - SIDE * .9 + UP * 1.7, true, 30, CLEAR, wide=16)
+    lamp("work", true + FRONT * 1.2 - SIDE * .9 + UP * 1.7, true, 24, CLEAR, wide=16)
     aim = LARGE + UP * (1.02 + .22)
-    lamp("work", aim + FRONT * 1.7 + SIDE * 1.05 + UP * 1.75, aim + FRONT * .16 - UP * .14, 42, CLEAR, wide=48)
+    lamp("work", aim + FRONT * 1.7 + SIDE * 1.05 + UP * 1.75, aim + FRONT * .16 - UP * .14, 34, CLEAR, wide=48)
     lamp("edge", aim - FRONT * 1.15 - SIDE * 1.05 + UP * 1.25, aim, 26, WARM, wide=30)
     return {1: TRUE}
 
@@ -165,7 +165,7 @@ def alone():
         slab(p - d * (r + .10), d, s)
         tops[n] = y
         aim = p + UP * (y + LIFT.get(n, 0) + WORKS["bidri"][n]["height"] * .5)
-        lamp("work", aim + d * 1.15 + s * .55 + UP * 1.75, aim, {9: 84, 6: 54, 4: 92}[n], LAMP, wide=16)
+        lamp("work", aim + d * 1.15 + s * .55 + UP * 1.75, aim, {9: 84, 6: 66, 4: 66}[n], LAMP, wide=16)
         lamp("edge", aim - d * .05 - s * .95 + UP * 1.25, aim, 24, COOL, wide=26)
         # low and from both sides: the line round the strip mirrors them to whoever stands at the door
         for e in (-1, 1):
@@ -229,7 +229,7 @@ def lights():
     for k in range(8):
         b = 22.5 + k * 45
         # the two beside the flourish stand only two metres from its silver: they light, but do not mirror in it
-        H.light("dome", "AREA", at(b, 3.4, 3.3), 192, (.86, .92, 1), size=3.0, to=at(b, 7.4, 9.4), spread=135, **(dict(dark=True) if 270 < b < 350 else {}))
+        H.light("dome", "AREA", at(b, 3.4, 3.3), 204, (.86, .92, 1), size=3.0, to=at(b, 7.4, 9.4), spread=135, **(dict(dark=True) if 270 < b < 350 else {}))
     H.light("floor", "AREA", at(0, 0, 6.6), 275, (.90, .94, 1), size=5.0, to=at(0, 0, 0), spread=175)
 
 

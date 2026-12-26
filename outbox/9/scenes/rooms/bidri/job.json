@@ -24,6 +24,16 @@
    "fov": 86
   },
   {
+   "name": "make",
+   "from": [
+    228.89,
+    1.15
+   ],
+   "az": 228.89,
+   "pitch": -24,
+   "fov": 98
+  },
+  {
    "name": "near-1",
    "from": [
     287.6,
@@ -128,5 +138,21 @@
  "sunPower": 0.707,
  "flame": 134,
  "coreLamps": 127.3,
- "coreLight": 7.07
+ "coreLight": 7.07,
+ "bake": {
+  "samples": 20,
+  "size": 2048
+ },
+ "captures": [
+  {
+   "file": "cap-1.npy",
+   "at": [
+    37.4919,
+    1.9,
+    -14.5843
+   ],
+   "samples": 16,
+   "wide": 2048
+  }
+ ]
 }
