@@ -8,92 +8,6 @@
  "flame": 134,
  "sunPower": 0,
  "clamp": 8.5,
- "bake": {
-  "samples": 24,
-  "size": 4096
- },
- "captures": [
-  {
-   "file": "cap-1.npy",
-   "at": [
-    0.0,
-    10.22,
-    -16.0
-   ],
-   "samples": 20,
-   "wide": 2048
-  },
-  {
-   "file": "cap-2.npy",
-   "at": [
-    0.0,
-    10.22,
-    16.0
-   ],
-   "samples": 20,
-   "wide": 2048
-  },
-  {
-   "file": "cap-3.npy",
-   "at": [
-    6.22,
-    10.22,
-    -13.649
-   ],
-   "samples": 20,
-   "wide": 2048
-  },
-  {
-   "file": "cap-4.npy",
-   "at": [
-    15.6,
-    10.22,
-    -0.0
-   ],
-   "samples": 20,
-   "wide": 2048
-  },
-  {
-   "file": "cap-5.npy",
-   "at": [
-    6.22,
-    10.22,
-    13.649
-   ],
-   "samples": 20,
-   "wide": 2048
-  },
-  {
-   "file": "cap-6.npy",
-   "at": [
-    -6.22,
-    10.22,
-    -13.649
-   ],
-   "samples": 20,
-   "wide": 2048
-  },
-  {
-   "file": "cap-7.npy",
-   "at": [
-    -15.6,
-    10.22,
-    -0.0
-   ],
-   "samples": 20,
-   "wide": 2048
-  },
-  {
-   "file": "cap-8.npy",
-   "at": [
-    -6.22,
-    10.22,
-    13.649
-   ],
-   "samples": 20,
-   "wide": 2048
-  }
- ],
  "shots": [
   {
    "name": "door",
@@ -334,5 +248,6 @@
    "fov": 60,
    "judge": "middle"
   }
- ]
+ ],
+ "judge": true
 }
