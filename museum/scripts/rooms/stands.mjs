@@ -14,7 +14,7 @@ export function rowsOf(list) {
 
 /** Everything wrong with a list, and the plan with the new places. `told`: the stands as the room's own file has them. */
 export function placed(plan, room, list, told) {
-  const own = plan.stands.filter((s) => s.room === room), names = own.map((s) => s.id), all = rowsOf(list), other = new Set(plan.stands.filter((s) => s.room !== room).map((s) => s.id)), rows = all.filter((r) => !other.has(r.id)), faults = [], notes = [], seen = new Map()
+  const own = plan.stands.filter((s) => s.room === room), names = own.map((s) => s.id), all = rowsOf(list).filter((r) => !r.waiting), other = new Set(plan.stands.filter((s) => s.room !== room).map((s) => s.id)), rows = all.filter((r) => !other.has(r.id)), faults = [], notes = [], seen = new Map()
   if (!own.length) return { faults: [`the plan has no stands in "${room}"`], notes, plan }
   for (const [i, r] of rows.entries()) { if (typeof r.id !== 'string' || !r.id) { faults.push(`row ${i + 1} has no name (id)`); continue } if (!names.includes(r.id)) { faults.push(`${r.id}: no such stand in ${room}; known are ${names.join(', ')}`); continue } if (seen.has(r.id)) { faults.push(`${r.id}: named twice`); continue } seen.set(r.id, r) }
   const outline = plan.rooms.find((v) => v.id === room)?.p, next = []
@@ -28,7 +28,7 @@ export function placed(plan, room, list, told) {
   }
   if (told) {
     for (const n of names) if (!told[n]) faults.push(`${n}: missing from the stands of room.json`); else { if (!Number.isFinite(told[n].top)) faults.push(`${n}: room.json does not say how high its top is`); const q = next.find((s) => s.id === n), at = told[n].at; if (q && at && Math.hypot(at[0] - q.x, at[1] - q.z) > (told[n].work ? 0.15 : 0.05)) faults.push(`${n}: room.json puts it at (${at.join(', ')}), the list at (${q.x}, ${q.z})`) }
-    for (const n of Object.keys(told)) if (!names.includes(n)) faults.push(`${n}: in room.json, but the plan has no such stand`)
+    for (const n of Object.keys(told)) if (!names.includes(n) && !told[n].waiting) faults.push(`${n}: in room.json, but the plan has no such stand`)
   }
   for (const [i, a] of next.entries()) for (const b of next.slice(i + 1)) if (Math.hypot(a.x - b.x, a.z - b.z) < 0.02) faults.push(`${a.id} and ${b.id} stand at the same place`)
   const by = new Map(next.map((s) => [s.id, s])); return { faults, notes, moved: next.map((s) => { const w = own.find((o) => o.id === s.id); return { id: s.id, by: Math.hypot(s.x - w.x, s.z - w.z) } }), plan: { ...plan, stands: plan.stands.map((s) => by.get(s.id) ?? s) } }
@@ -43,8 +43,8 @@ export const levelled = (stands, floors = {}) => stands && Object.fromEntries(Ob
   const second = more.second?.small && { work: more.second.small.file, at: more.second.small.at, ...clean(more.second.small), ...(more.second.large && { large: { file: more.second.large.file, at: more.second.large.at, ...clean(more.second.large), scale: more.second.large.scale } }) }
   return [k, { ...rest, ...(second && { second }), top: over(small.at[1], s.top, floors[k] ?? 0), at: [small.at[0], small.at[2]], ...clean(small), work: small.file, ...(large && { large: { file: large.file, at: large.at, ...clean(large), scale: large.scale } }) }]
 }))
-/** The stands without the names of works that are not to be shown (`refused`): such a stand stays empty, and nothing tells the visitor's machine what the room was built for. */
-export const unnamed = (stands, refused) => stands && Object.fromEntries(Object.entries(stands).map(([k, q]) => { const { second, ...one } = q, s = second && refused.includes(second.work) ? one : q; if (!refused.includes(s.work)) return [k, s]; const { work: _, large: __, ...rest } = s; return [k, rest] }))
+/** The stands without the names of works that are not to be shown (`refused`): such a stand stays empty, and nothing tells the visitor's machine what the room was built for. A stand that waits (`waiting`) is not there at all. */
+export const unnamed = (stands, refused) => stands && Object.fromEntries(Object.entries(stands).filter(([, q]) => !q.waiting).map(([k, q]) => { const { second, ...one } = q, s = second && refused.includes(second.work) ? one : q; if (!refused.includes(s.work)) return [k, s]; const { work: _, large: __, ...rest } = s; return [k, rest] }))
 /** What is wrong between the stands of a room and the works that belong on them. `says`: the words of a work. */
 export function strangers(stands, works, says = () => '') {
   const WORDS = ['', '', 'twice|two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen'], out = []

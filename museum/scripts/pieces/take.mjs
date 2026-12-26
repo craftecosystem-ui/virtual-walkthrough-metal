@@ -7,7 +7,7 @@ import { ownOf, ownerless } from './rows.mjs'
 
 const [works, plan, labels] = process.argv.slice(2)
 if (!works || !plan || !labels) throw new Error('usage: node scripts/pieces/take.mjs <works.json> <plan.json> <labels.json>')
-const given = JSON.parse(fs.readFileSync(works, 'utf8')), { works: list } = given, { stands } = JSON.parse(fs.readFileSync(plan, 'utf8')), ids = new Set(stands.map((s) => s.id)), { works: said, facts } = JSON.parse(fs.readFileSync(labels, 'utf8'))
+const given = JSON.parse(fs.readFileSync(works, 'utf8')), { works: list } = given, { stands } = JSON.parse(fs.readFileSync(plan, 'utf8')), ids = new Set(stands.filter((s) => !s.waiting).map((s) => s.id)), { works: said, facts } = JSON.parse(fs.readFileSync(labels, 'utf8'))
 const lamp = (n) => (n <= 11 ? `lamp-west-${n}` : n <= 22 ? `lamp-east-${n - 11}` : n <= 28 ? `lamp-west-${n - 11}` : n <= 34 ? `lamp-east-${n - 17}` : n === 35 ? 'lamp-herald-south' : 'lamp-herald-north')
 const slotOf = (w) => (w.room === 'lamp' ? lamp(w.spot) : w.room === 'crown' ? `crown-${w.id}` : `${w.room}-${w.spot}`)
 const grain = (w, f) => { const area = 2.6 * (w.width * w.height + w.width * w.depth + w.height * w.depth) * 1e6, px = Math.max(...(f.pictures?.colour ?? ['512x512']).map((s) => +s.split('x')[0])); return round(Math.max(2 * (f.movedMm ?? 0), Math.sqrt(area / (px * px * 0.6))), 2) }
