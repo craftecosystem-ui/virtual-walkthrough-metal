@@ -14,7 +14,7 @@ NAMES = {"light.npy", "room.glb", "far.glb", "middle.glb", "room.json", "steps.j
 
 def pack(work, me, commit, to):
     d, o = work / "rooms" / me, work / "out" / me
-    files = {p.name: p for p in d.glob("*") if p.name in NAMES or re.fullmatch(r"cap-[\w-]+\.npy", p.name)}
+    files = {p.name: p for p in d.glob("*") if p.name in NAMES or re.fullmatch(r"(cap|shadow)-[\w-]+\.npy", p.name)}
     files |= {n: o / n for n in ("count.txt", "bake.txt") if (o / n).exists()}
     told = json.loads((d / "room.json").read_text(encoding="utf-8")).get("captures", []) if "room.json" in files else []
     lack = [n for n in ["light.npy", "room.glb", "room.json", "check.txt", *(c["file"] for c in told)] if n not in files]

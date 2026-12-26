@@ -173,8 +173,11 @@ for (const b of BELLS) { if (b.id !== 'copper') stand('mouth', b.id, `${b.id}-1`
 for (let k = 0; k < 6; k++) stand('mouth', 'round', `round-${k + 1}`, at(O, 17.2, 30 + k * 60), 0.8)
 const MACHINES = [['trip hammer', 203, 18.7, 2.3], ['mumbling hammer', 222, 18.9, 2.1], ['Lancashire hearth', 241, 18.9, 2.2], ['steam hammer', 260, 18.9, 2.2], ['blowing engine', 280, 18.7, 2.4], ['rolling mill', 300, 18.7, 2.5], ['heavy rolling mill', 320, 18.7, 2.5], ['shear', 338, 18.9, 1.8]]
 MACHINES.forEach(([n, a, r, size]) => stand('fire', 'fire-west', n, at(O, r, a), size))
-export const PLAY = ['strike', 'pour', 'raise', 'chase', 'lay the thread', 'let in the silver', 'draw the wire', 'strike the coin'].map((name, k) => ({ name, level: 'fire', p: at(O, 18.6, 20 + k * 20) }))
-for (let k = 0; k < 6; k++) stand('fire', 'fire-east', `making-${k + 1}`, at(O, 13.4, 30 + k * 24), 0.5)
+export const PLAY = ['strike', 'pour', 'raise', 'chase', 'lay the thread', 'let in the silver', 'draw the wire', 'strike the coin'].map((name, k) => ({ name, level: 'fire', p: name === 'pour' ? at(O, 13.85, 90) : at(O, 18.6, 20 + k * 20) })) // the pour stands between the two casting trees, at the bell
+// the works hang in opened moulds on two casting trees; places from scenes/rooms/fire/tree.py. 3 and 7 lie in one mould, each with its own radius
+const MAKING = [[10.6592, -14.8491], [10.1457, -13.4079], [10.5142, -11.6758], [11.7442, 7.683], [10.0619, 7.9092], [8.6278, 8.8173], [10.4205, -11.444]]
+MAKING.forEach((p, k) => stand('fire', 'fire-east', `making-${k + 1}`, p, k === 2 || k === 6 ? 0.12 : 0.5, { on: k > 2 && k < 6 ? 'tree-2' : 'tree-1' }))
+stand('fire', 'fire-east', 'field-smithy', [4.8923, -18.1195], 0.42)
 for (let k = 0; k < 8; k++) stand('lip', k < 4 ? 'lip-east' : 'lip-west', `lip-${k + 1}`, at(O, 63.4, 22.5 + k * 45), 0.6)
 JSON.parse(fs.readFileSync(new URL('./crown.json', import.meta.url), 'utf8')).forEach((w) => stand('crown', 'crown', `crown-${w.key}`, [w.x, w.z], w.r, { sacred: true, image: !!w.image }))
 export const STALLS = [...Array(9)].map((_, k) => at(O, 63.2, 236 + k * 8.5))
@@ -191,7 +194,7 @@ const INNER = new Set(['gold', 'copper'])
 const loop = BELLS.flatMap((b) => { const from = at(O, GAP.d, b.az - 22.5), to = at(O, GAP.d, b.az + 22.5), a = bearing(b.c, from), z = bearing(b.c, to), turn = ((z - a) % 360 + 360) % 360, over = ((b.az - a) % 360 + 360) % 360; return [from, at(b.c, 9.4, a), ...(b.id === 'brass' ? brassWay(b.c, a, z) : arc(b.c, INNER.has(b.id) ? 3.2 : 6.8, a, (over < turn ? a + turn : a + turn - 360) + (INNER.has(b.id) ? (over < turn ? 360 : -360) : 0), INNER.has(b.id) ? 90 : 36)), at(b.c, 9.4, z), to] })
 walk('mouth', [[0, START.z], [0, GATE.z], [0, GAP.d]], loop, [[0, 19]], arcAt(19, 180, 360))
 walk('mouth', [[0, -19]], arcAt(19, 0, 180))
-walk('fire', [[0, -23.9], [0, -16]], arcAt(16, 4, 176), [[0, 16], [0, 23.9]]); walk('fire', [[0, 23.9], [0, 13.6]], arcAt(13.6, 184, 356), [[0, -13.6], [0, -23.9]])
+walk('fire', [[0, -23.9], [0, -16], [8.97, -15.15], [8.84, -11.35]], arcAt(15, 50, 58), arcAt(16, 64, 176), [[0, 16], [0, 23.9]]); walk('fire', [[0, 23.9], [0, 13.6]], arcAt(13.6, 184, 356), [[0, -13.6], [0, -23.9]])
 for (const r of RINGS) for (const s of [1, -1]) walk(r.id, [[0, -LAY[r.id].ramp + 0.6]], [[0, -17]], middle(r.id, s, 8, 172), [[0, 17]], [[0, LAY[r.id].ramp - 0.6]])
 walk('crown', [[0, 14.8], [0, 9.6]], arc(O, 9.4, 180, 360), [[0, -14.8]]); walk('crown', [[0, 14.8], [0, 9.6]], arc(O, 9.4, 180, 0), [[0, -14.8]])
 walk('lip', [[0, 27], [0, 57.6]], [at(O, 61.4, 181.8)], arcAt(61.4, 183, 531), [at(O, 61.4, 178.4)])
