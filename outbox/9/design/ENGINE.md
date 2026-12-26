@@ -14,7 +14,7 @@ State: 24 December, 10:20 UTC. Rough hours; a second version follows when the ma
 
 | What | Number |
 | --- | --- |
-| Rooms and stands reached on foot, whole plan | 102 rooms, 418 stands |
+| Rooms and stands reached on foot, whole plan | 102 rooms, 421 stands |
 | First part | 64 rooms of the plan, 35,507 places half a metre apart |
 | One way up inside the wall, floor to lamps | 581 m each |
 | Gong, floor to lamps | 24.1 s, feet 0.0 mm off its floor |
