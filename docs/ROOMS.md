@@ -44,7 +44,7 @@ the light that the lamps themselves send to the metal of the room; light thrown 
 | Brass | 88 | 76 | 0 | 0.2 % | 0 | |
 | Thread | 167 | 167 | 0 | 0 | 0 | |
 | Bidri | 68 | 57 | 0 | 39 % | 0 | |
-| Bronze | 47 | 47 | 0 | 0 | 0 | |
+| Bronze | 47 | 47 | 0 | 0 | 0 | use the list `rooms/bronze/beams.json`: seven lamps are weaker than in the bake |
 | Iron | 41 | 39 | 0 | 29 % | 0 | |
 | Silver | 86 | 55 | 23 | 64 % | 0 | |
 | Fire | 101 | 68 | 0 | 48 % | 0 | |
