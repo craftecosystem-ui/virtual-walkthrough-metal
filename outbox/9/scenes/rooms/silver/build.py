@@ -32,6 +32,7 @@ COOL = V(.80, .87, .95)
 YELLOW, VIOLET, BLUE = V(.90, .80, .53), V(.60, .42, .58), V(.30, .42, .66)
 # which drawing hangs on which lobe, and from which side one sees it (bearing in the bell of its middle)
 LOBES = [("A", 1), ("B", -1), ("A", -1), ("B", 1)]   # 45, 135, 225, 315
+TALL, VALANCE = 1.36, .33                                 # the railing and the leaves under the hem
 SLIT = dict(lo=3.42, hi=11.25, half=.29, eye=.50)
 
 
@@ -182,29 +183,55 @@ def tiles(t):
     flat(ME, "milk", (.8, .9, 1), t, glow=(.34, .44, .62))
 
 
+def pierced(name, W, Hh, holes, lines, t):
+    """Sheet with leaf-shaped holes; each hole has a raised, rubbed edge. holes: x, y, direction, length, width. A little more than three quarters stays shut."""
+    n = 640
+    px = W / n
+    m = int(round(Hh / px))
+    X, Y = np.meshgrid((np.arange(n) + .5) * px, (np.arange(m) + .5) * px)
+    d = np.full(X.shape, 1.0)
+    for x, y, a, L, w in holes:
+        for k in (-W, 0, W):
+            u, v = (X - x - k) * math.cos(a) + (Y - y) * math.sin(a), (Y - y) * math.cos(a) - (X - x - k) * math.sin(a)
+            r = (L * L + w * w) / (4 * w)                 # a leaf is where two circles meet
+            d = np.minimum(d, np.maximum(np.hypot(u, v - (r - w / 2)), np.hypot(u, v + (r - w / 2))) - r)
+    h = .0035 * np.exp(-((d - .007) / .0035) ** 2)
+    for y in lines:
+        h = np.maximum(h, .004 * np.exp(-((Y - y) / .006) ** 2))
+    h = h.astype(np.float32)
+    r = smooth(.001, .0035, h)
+    save(ME, name, mix(V(.055, .060, .078), WHITE * .85, r), .42 - .20 * r, 1, slope(h, px), (W, Hh), t, cut=smooth(-.0008, .0008, d).astype(np.float32))
+
+
 def fence(t):
-    W, Hh = .44, .87
-    S = Relief(W, Hh, 640)
-    for x in (.012, W - .012):
-        S.stem(np.array([(x, -.1), (x, .5), (x, 1.0)]), .030, .030, .006, .001)
-    for y in (.016, Hh - .016):
-        S.stem(np.array([(-.1, y), (.2, y), (.6, y)]), .030, .030, .006, .001)
-    for n, (x, y) in enumerate(((.22, .232), (.22, .638))):
-        for i in range(4):
-            a = (i + .5) * TAU / 4
-            S.stem(np.array([(x + k * math.cos(a), y + k * math.sin(a)) for k in np.linspace(.04, .192, 12)]), .011, .017, .006, .001)
-        S.ring(x, y, .190, .018, .008)
-        S.flower(x, y, .078, 8, .011, n * .2, 2, fine=.0011)
-    for y, up in ((.012, 1), (.858, -1)):
-        for x, e in ((.012, 1), (.428, -1)):
-            S.leaf(x, y, math.atan2(up, e), .088, .008, .50, .2 * e * up, 0, 3, fine=.0012)
-    for x in (.030, .410):
-        S.flower(x, .435, .036, 6, .009, 0, 1, fine=.001)
-    S.ball(.22, .435, .024, .009)
-    on = gaussian_filter(S.on.astype(np.float32), .8)
-    h = gaussian_filter(S.H, .8)
-    r = smooth(.001, .006, h)
-    save(ME, "fence", mix(V(.10, .105, .115), WHITE, r), .40 - .22 * r, 1, slope(h, S.px), (W, Hh), t, cut=on)
+    W, Hh = .44, TALL - .105
+    holes, step = [], (Hh - .02) / 3
+    for k in range(3):
+        y = .01 + (k + .5) * step
+        for i in range(8):
+            a = (i + .5) * TAU / 8
+            holes.append((W / 2 + .115 * math.cos(a), y + .115 * math.sin(a), a, .105, .034))
+        for i in range(4):                                # and a small cross between four roses
+            a = i * TAU / 4 + TAU / 8
+            holes.append((.034 * math.cos(a), y + .034 * math.sin(a), a, .046, .017))
+    pierced("fence", W, Hh, holes, (.012, *(.01 + k * step for k in (1, 2)), Hh - .012), t)
+    W, Hh = .48, VALANCE                                  # leaves that hang, a long one and a short one in turn
+    n = 640
+    px = W / n
+    X, Y = np.meshgrid((np.arange(n) + .5) * px, (np.arange(int(round(Hh / px))) + .5) * px)
+    d = np.full(X.shape, 1.0)
+    v = Hh - Y                                            # way down from the hem
+    for x, L in ((0, .31), (.12, .235), (.24, .31), (.36, .235), (.48, .31)):
+        w = .064 * np.sqrt(np.clip(1 - v / L, 0, 1)) * (1 + .25 * np.sin(np.pi * np.clip(v / L, 0, 1)))
+        d = np.minimum(d, np.where(v < L, abs(X - x) - w, np.hypot(X - x, v - L)))
+    d = np.minimum(d, v - .11)
+    hole = np.full(X.shape, 1.0)
+    for x, L in ((0, .19), (.12, .13), (.24, .19), (.36, .13), (.48, .19)):
+        r = (.09 ** 2 + .022 ** 2) / (4 * .022)
+        hole = np.minimum(hole, np.maximum(np.hypot(v - L, X - x - (r - .011)), np.hypot(v - L, X - x + (r - .011))) - r)
+    h = (.0035 * np.exp(-((d + .006) / .0035) ** 2) + .003 * np.exp(-((hole - .006) / .003) ** 2) + .004 * np.exp(-((v - .03) / .008) ** 2)).astype(np.float32)
+    r = smooth(.001, .0035, h)
+    save(ME, "valance", mix(V(.055, .060, .078), WHITE * .85, r), .42 - .20 * r, 1, slope(h, px), (W, Hh), t, cut=(smooth(.0008, -.0008, d) * smooth(-.0008, .0008, hole)).astype(np.float32))
 
 
 # ---- shapes --------------------------------------------------------------
@@ -306,6 +333,27 @@ def outer():
         q.add("outer", "sheet", P, N, np.stack([(F.along(A) - F.along(np.array(a0))) * 9.0, F.s(np.minimum(Y, F.lip + F.high))], -1), faces(*P.shape[:2]), only="far")
 
 
+def valance():
+    """Leaves of pierced silver that hang from the hem, except over the doors: they take the glare off the edge of the sky."""
+    a = np.linspace(0, TAU, 289)
+    P = F.point(a, F.r(F.lip) - .07, F.lip + .02)
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
+    s *= round(s[-1] / .48) * .48 / s[-1]
+    gate = [math.radians(b) - H.az for b in F.entrances()]
+    drop = np.array([0, -VALANCE, 0])
+    for i in range(288):
+        if any(abs((a[i] + a[i + 1]) / 2 - g - TAU * round(((a[i] + a[i + 1]) / 2 - g) / TAU)) < .16 for g in gate):
+            continue
+        n = np.array([C[0], P[i, 1], C[2]]) - P[i]
+        n /= np.linalg.norm(n)
+        for f in (1, -1):
+            Q = np.stack([P[i:i + 2] + drop, P[i:i + 2]]) + n * .004 * f
+            T = np.array([[(s[i], 0), (s[i + 1], 0)], [(s[i], VALANCE), (s[i + 1], VALANCE)]])
+            if f < 0:
+                T[..., 0] = -T[..., 0]
+            q.add("valance", "valance", Q, np.broadcast_to(n * f, (2, 2, 3)), T, faces(2, 2))
+
+
 def seams():
     """the sheets are joined where the slits end: a rolled wire over every joint"""
     for k in range(4):
@@ -335,7 +383,7 @@ def floors():
         T[:] = P[:, [0, 2]] - [C[0], C[2]]
     loft(q, "dais", "block", soft([(1.10, 0), (1.10, .124), (1.086, .14)], .007), C, LEAF, H.az, 96)
     top(q, "dais", "block", 1.086, .14, C, LEAF, H.az, 96)
-    stand(q, C[0], C[2], .34, .86, 0, LEAF, (), H.az, "arm", "band", "felt", 72, y0=.14)
+    stand(q, C[0], C[2], .34, .86, 0, LEAF, (), H.az, "rim", "band", "felt", 72, y0=.14)      # polished: with the moon above it is one bright line in the dark
     glade()
     H.channel(10.55, "milk", w=.05, y=.006)
 
@@ -348,15 +396,15 @@ def glade():
     for door in (DOOR, 335.9):
         d = np.array([math.sin(math.radians(door)), 0, -math.cos(math.radians(door))])
         s = np.array([-d[2], 0, d[0]])
-        for _ in range(900):
-            z = 1.62 + 8.2 * rng.random() ** 1.25
-            x = rng.normal() * (.20 + .055 * z)
-            L = (.075 + .10 * rng.random()) * (1.25 - .06 * z)
+        for _ in range(210):
+            z = 1.62 + 8.2 * rng.random() ** 1.9
+            x = rng.standard_t(4) * (.24 + .035 * z)
+            L = .030 + .075 * rng.random() ** 2
             p = np.array([C[0], 0, C[2]]) + z * d + x * s
-            if len(kept) > 230 or any(abs((p - k) @ d) < .075 and abs((p - k) @ s) < L + m + .04 for k, m in kept) or np.hypot(*(p - C)[[0, 2]]) < 1.45:
+            if abs(x) > 1.6 or any(abs((p - k) @ d) < .075 and abs((p - k) @ s) < L + m + .04 for k, m in kept) or np.hypot(*(p - C)[[0, 2]]) < 1.45:
                 continue
             kept.append((p, L))
-            w = .013 + .010 * rng.random()
+            w = .007 + .009 * rng.random()
             ring = p + (L * np.cos(a) * np.abs(np.cos(a)) ** .3)[:, None] * s + (w * np.sin(a))[:, None] * d + [0, .004, 0]
             P = np.concatenate([[p + [0, .004, 0]], ring])
             i = np.arange(12)
@@ -381,15 +429,15 @@ def lamps():
     # the path of the moon on still water, from the door to the fountain
     for door in (DOOR, 335.9):
         d = np.array([math.sin(math.radians(door)), 0, -math.cos(math.radians(door))])
-        for z in (3.2, 5.6, 8.0):
+        for z, power in ((2.7, 170), (5.0, 75), (7.6, 28)):
             p = np.array([C[0], 0, C[2]]) + z * d
-            H.light("path", "SPOT", p + [0, 5.2, 0], 150, (.72, .85, 1.0), size=.4, to=p, wide=34, blend=1.0)
+            H.light("path", "SPOT", p + [0, 5.2, 0], power, (.72, .85, 1.0), size=.4, to=p, wide=34, blend=1.0)
     H.light("crown", "SPOT", (C[0], 14.3, C[2]), 420, (.60, .76, 1.0), size=.4, to=(C[0], 0, C[2]), wide=120, blend=1.0)
 
 
-NEAR = [("wall", .018), ("cap", .010), ("reveal", .006), ("slitrim", .005), ("seam", .005), ("boss", .004), ("moons", .0016), ("foot", .002), ("lace", .0012), ("lacewire", .0008), ("holder", .0006), ("felt", .0002), ("wires", .002), ("floor", .002), ("dais", .003), ("glade", .0002), ("channel", .004), ("cups", .003), ("rail", .0045), ("stands", .002), ("arms", .0009), ("lip", .003), ("outer", .02), ("edge", .01)]
+NEAR = [("wall", .018), ("cap", .010), ("reveal", .006), ("slitrim", .005), ("seam", .005), ("boss", .004), ("moons", .0016), ("foot", .002), ("lace", .0012), ("lacewire", .0008), ("holder", .0006), ("felt", .0002), ("wires", .002), ("floor", .002), ("dais", .003), ("glade", .0002), ("channel", .004), ("cups", .003), ("rail", .0045), ("valance", .0002), ("stands", .002), ("arms", .0009), ("lip", .003), ("outer", .02), ("edge", .01)]
 FAR = [("wall", .07), ("cap", .06), ("reveal", .04), ("slitrim", .03), ("seam", .03), ("outer", .03), ("moons", .012), ("foot", .012), ("rail", .008), ("stands", .010), ("dais", .01), ("lip", .01), ("edge", .03)]
-DENSE = [("floor", 40), ("stands", 40), ("dais", 40), ("glade", 30), ("rail-panel", 18), ("rail", 20), ("lip", 20), ("wall", 21), ("cap", 14), ("reveal", 18), ("slitrim", 12), ("seam", 12), ("moons", 60), ("foot", 34), ("lace", 60), ("lacewire", 4), ("holder", 60), ("felt", 300), ("wires", 4), ("cups", 26), ("arms", 24), ("outer", 7), ("edge", 10), ("channel", 16)]
+DENSE = [("floor", 40), ("stands", 40), ("dais", 40), ("glade", 30), ("rail-panel", 18), ("rail", 20), ("valance", 18), ("lip", 20), ("wall", 21), ("cap", 14), ("reveal", 18), ("slitrim", 12), ("seam", 12), ("moons", 60), ("foot", 34), ("lace", 60), ("lacewire", 4), ("holder", 60), ("felt", 300), ("wires", 4), ("cups", 26), ("arms", 24), ("outer", 7), ("edge", 10), ("channel", 16)]
 
 
 def shapes():
@@ -402,7 +450,11 @@ def shapes():
     lamps()
     placed, larges, blocked = moons.all_of()
     placed[1] = dict(y=1.0, turn=math.degrees(H.az))
-    rail(q, F, O, F.floor_r - .20, "fence", "dark", "dark", 1.32, size=(.44, .87))
+    k = TALL / .98
+    posts = soft([(.070, 0), (.070, .03), (.050, .05), (.032, .10), (.028, .48 * k), (.032, .84 * k), (.050, .90 * k), (.054, .96 * k), (.054, .98 * k + .04), (.030, .98 * k + .06)], .008)
+    end = curve([(r, y + .98 * (k - 1)) for r, y in ((.030, 1.04), (.050, 1.07), (.058, 1.11), (.042, 1.155), (.013, 1.19), (.009, 1.215), (0, 1.23))], 4)
+    rail(q, F, O, F.floor_r - .20, "fence", "dark", "dark", 1.32, tall=TALL, size=(.44, TALL - .105), posts=posts, cap=end)
+    valance()
     tops = {n: v["y"] for n, v in placed.items()}
     F.stands = [{**s, **({"x": float(moons_at[n][0]), "z": float(moons_at[n][2])} if n in moons_at else {})} for s in F.stands if (n := int(s["id"].split("-")[-1]))]
     shown = works(F, tops)

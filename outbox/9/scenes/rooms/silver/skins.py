@@ -36,8 +36,9 @@ def film(t):
     return np.stack([np.interp(t, FILM_AT, FILM[:, i]) for i in range(3)], -1).astype(np.float32)
 
 
-def blows(a, r, w, seed, rim=.085, lean=.010, soft=34, lap=.16, even=.5):
-    """Blows in rings round the middle; none lies in line with those of the ring before."""
+def blows(a, r, w, seed, steep=.085, soft=5.5):
+    """A planished face: shallow round dimples in rings round the middle, uneven in size, depth, direction and place. The later blow presses the edge of the one
+    before flat, so they overlap without a joint. Slope along the ring and outwards, and how near a point is to an edge between two, 0 to 1."""
     i0 = np.floor(r / w)
     sa, sb, total, best, second = (np.zeros(a.shape, np.float32) for _ in range(5))
     for di in (-1, 0, 1):
@@ -48,18 +49,17 @@ def blows(a, r, w, seed, rim=.085, lean=.010, soft=34, lap=.16, even=.5):
         for dj in (-1, 0, 1):
             j = np.floor(x) + dj
             k = np.mod(j, n)
-            dx = (x - j - .5 - (dice(i, k, seed + 1) - .5) * .36 * even) / n * TAU * r
-            dy = r - mid - (dice(i, k, seed + 2) - .5) * .26 * even * w
-            d2 = (dx * dx + dy * dy) / (w * w) / (1 - lap / 2 + lap * dice(i, k, seed + 7)) ** 2
-            on = np.exp(-soft * d2 + 2 * dice(i, k, seed + 3)).astype(np.float32)
-            h = 2 * rim * (.8 + .4 * dice(i, k, seed + 4)) / w
-            sa += on * (dx * h + (dice(i, k, seed + 5) - .5) * 2 * lean)
-            sb += on * (dy * h + (dice(i, k, seed + 6) - .5) * 2 * lean)
+            dx = ((x - j - .5 - (dice(i, k, seed + 1) - .5) * .62) / n * TAU * r / w).astype(np.float32)
+            dy = ((r - mid) / w - (dice(i, k, seed + 2) - .5) * .62).astype(np.float32)
+            on = np.exp(-soft * (dx * dx + dy * dy) * (.75 + .5 * dice(i, k, seed + 7)) + 3.2 * dice(i, k, seed + 3))
+            deep = steep * (.55 + .9 * dice(i, k, seed + 4))
+            sa += on * (dx * deep + (dice(i, k, seed + 5) - .5) * steep * .45)
+            sb += on * (dy * deep + (dice(i, k, seed + 6) - .5) * steep * .45)
             total += on
             second = np.where(on > best, best, np.maximum(second, on))
             best = np.maximum(best, on)
     total = np.maximum(total, 1e-9)
-    return sa / total, sb / total, smooth(.6, 1.0, second / np.maximum(best, 1e-9))
+    return sa / total, sb / total, second / np.maximum(best, 1e-9)
 
 
 def strokes(along, seed, width=.034, long=.13):
@@ -84,7 +84,7 @@ def moon(t, m, n, seed):
         j = slice(i, i + 256)
         X, Y = np.meshgrid(x, x[j])
         r, a = np.hypot(X, Y), np.arctan2(X, Y) % TAU
-        sa, sb, line = blows(a, np.maximum(r, 1e-3), .118 if m == FULL else .096, seed)
+        sa, sb, line = blows(a, np.maximum(r, 1e-3), .050 if m == FULL else .014, seed)
         if m == FULL:                                     # polished all over, long ago: a breath of film lies in clouds
             film_ = .05 * smooth(.45, .85, big[j]) + .04 * smooth(.55, .9, mid[j]) + .30 * smooth(half - .10, half, r)
             glow = .70 + .24 * smooth(1.6, -1.2, X * .5 - Y)
@@ -94,13 +94,15 @@ def moon(t, m, n, seed):
             e = e + strokes(Y + .35 * side * X + .02 * mid[j], seed + 5) + .10 * (big[j] - .5) + .05 * (mid[j] - .5)
             film_ = .92 * smooth(.16, -1.05, e) + .34 * (big[j] - .5) * smooth(.05, -.40, e) + .06 * smooth(.6, .9, mid[j]) * (e > 0)
             glow = .70 + .24 * smooth(-.05, .75, e)         # moonlight: fades towards the border
-        film_ = np.clip(film_ + .10 * line * smooth(.05, .5, film_), 0, 1)  # the cloth does not reach the seams between the blows
+        film_ = np.clip(film_ + .03 * (line - .5) * smooth(.05, .5, film_), 0, 1)
         clean = 1 - smooth(.05, .55, film_)
-        c[j] = SILVER * film(film_) * (glow * (.94 + .12 * fine[j]) * (1 - .10 * line))[..., None]
+        c[j] = SILVER * film(film_) * (glow * (.94 + .12 * fine[j]) )[..., None]
         rough[j] = .25 + .05 * mid[j] + .14 * (1 - clean) + .03 * fine[j]
         metal[j] = .97 - .32 * smooth(.7, 1, film_)
         ca, sn = np.cos(a), np.sin(a)
-        sl[j] = np.stack([sa * ca + sb * sn, sb * ca - sa * sn], -1) * (.70 if m == FULL else .85)
+        sl[j] = np.stack([sa * ca + sb * sn, sb * ca - sa * sn], -1)
+    A = Area(n, n, px)                                    # the sheet itself still swells a little from the raising
+    sl += A.slope("beat", 1.9, .30, .4)
     save(ME, m, c, rough, metal, sl, (2 * half, 2 * half), t)
 
 
@@ -113,7 +115,7 @@ def back(t, n=2048):
     x = (np.arange(n) + .5) * px - half
     X, Y = np.meshgrid(x, x)
     r, a = np.hypot(X, Y), np.arctan2(X, Y) % TAU
-    sa, sb, line = blows(a, np.maximum(r, 1e-3), .10, 910)
+    sa, sb, line = blows(a, np.maximum(r, 1e-3), .060, 910, .10)
     k = np.clip(.66 + .55 * (big - .5) + .20 * (mid - .5) + .12 * line, .36, 1)
     ca, sn = np.cos(a), np.sin(a)
     save(ME, "back", SILVER * film(k) * .7, .38 + .10 * mid, .80, np.stack([sa * ca + sb * sn, sb * ca - sa * sn], -1), (2 * half, 2 * half), t)
