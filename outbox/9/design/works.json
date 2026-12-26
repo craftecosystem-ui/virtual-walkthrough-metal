@@ -21439,6 +21439,276 @@
     }
    },
    "made": "Jeremias Kögeler"
+  },
+  {
+   "id": "677d8dac",
+   "model": "677d8dacb3364ee0afbcddc5806fd282",
+   "title": "Wind gauge (anemometer)",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 21,
+   "where": "west, stand 9",
+   "height": 0.512975,
+   "width": 0.162141,
+   "depth": 0.163895,
+   "sizeAsStated": "51.3 x 16.8 x 16.8 cm",
+   "sizeFrom": "scaled: height 51.3 cm. The scan is then about 16 cm wide and deep, as recorded.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its three feet",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum, Collegium Maius",
+   "number": "16285; 1865/V",
+   "link": "https://sketchfab.com/3d-models/677d8dacb3364ee0afbcddc5806fd282",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2776",
+   "date": "Mid-19th century",
+   "place": "Poland",
+   "material": "Brass, iron, glass, wood",
+   "unknown": [],
+   "note": "The dial is in front, the wind wheel above looks the same way.",
+   "faults": "the glass of the dial is probably rebuilt",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/677d8dac.far.glb",
+     "triangles": 4736,
+     "bytes": 247756
+    },
+    "near": {
+     "file": "works/677d8dac.glb",
+     "triangles": 212594,
+     "bytes": 3325244
+    },
+    "full": {
+     "file": "works/677d8dac.full.glb",
+     "triangles": 296594,
+     "bytes": 8017448
+    }
+   },
+   "made": "Izrael Abraham Staffel"
+  },
+  {
+   "id": "7ecf05ed",
+   "model": "7ecf05ed0db045dfbfedd256d08f1d0d",
+   "title": "Graphometer",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 14,
+   "where": "west, stand 2",
+   "height": 0.164978,
+   "width": 0.314988,
+   "depth": 0.174783,
+   "sizeAsStated": "12 x 31.5 x 16.5 cm",
+   "sizeFrom": "scaled: width 31.5 cm. It stands on the straight edge of its half circle, as in the picture of its page; it is then 16.5 cm high and 17.5 cm deep. The record gives 12 cm as the height.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its straight edge, the socket behind; a small rest under the socket holds it",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum, Collegium Maius",
+   "number": "17158; 2233/V",
+   "link": "https://sketchfab.com/3d-models/7ecf05ed0db045dfbfedd256d08f1d0d",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2733",
+   "date": "1730 to 1750",
+   "place": "Paris, France",
+   "material": "Brass, glass, steel, magnetic steel",
+   "unknown": [],
+   "note": "The compass and the scale look to the front, the socket for the tripod points back.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/7ecf05ed.far.glb",
+     "triangles": 4798,
+     "bytes": 251924
+    },
+    "near": {
+     "file": "works/7ecf05ed.glb",
+     "triangles": 205470,
+     "bytes": 3553320
+    },
+    "full": {
+     "file": "works/7ecf05ed.full.glb",
+     "triangles": 295470,
+     "bytes": 8143324
+    }
+   },
+   "made": "Claude Langlois"
+  },
+  {
+   "id": "b607847a",
+   "model": "b607847af39f4ef5a99f8f341ba480f4",
+   "title": "Table clock from Gdańsk",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 20,
+   "where": "west, stand 8",
+   "height": 0.079989,
+   "width": 0.128999,
+   "depth": 0.113551,
+   "sizeAsStated": "8 x 13 x 11.6 cm",
+   "sizeFrom": "scaled: height 8 cm. The case is then 12.9 cm from corner to corner and 11.4 cm across, as recorded.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on four turned feet",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum, Collegium Maius",
+   "number": "1681; 1401/V",
+   "link": "https://sketchfab.com/3d-models/b607847af39f4ef5a99f8f341ba480f4",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2737",
+   "date": "About 1700",
+   "place": "Gdańsk, Poland",
+   "material": "Brass, copper, glass",
+   "unknown": [],
+   "note": "A flat side with its window is in front; the XII of the dial lies away from the visitor.",
+   "faults": "the panes in the windows are rebuilt; the feet are of the 19th century and the hand of the 21st, says the museum",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/b607847a.far.glb",
+     "triangles": 4142,
+     "bytes": 284200
+    },
+    "near": {
+     "file": "works/b607847a.glb",
+     "triangles": 200823,
+     "bytes": 4884564
+    },
+    "full": {
+     "file": "works/b607847a.full.glb",
+     "triangles": 290815,
+     "bytes": 13496704
+    }
+   },
+   "made": "Georg Merckel"
+  },
+  {
+   "id": "c5d25a49",
+   "model": "c5d25a4967894a1683afeb3533658d5b",
+   "title": "Table clock of Wolfgang Prenner",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 15,
+   "where": "west, stand 3",
+   "height": 0.116959,
+   "width": 0.205976,
+   "depth": 0.182717,
+   "sizeAsStated": "11.6 x 20.6 x 17.8 cm",
+   "sizeFrom": "scaled: width 20.6 cm. The scan is then 11.7 cm high and 18.3 cm deep.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its six feet",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "National Museum in Kraków",
+   "number": "MNK IV-Zeg-11",
+   "link": "https://sketchfab.com/3d-models/c5d25a4967894a1683afeb3533658d5b",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2435",
+   "date": "About 1670",
+   "place": "Kraków, Poland",
+   "material": "Bronze, steel, copper",
+   "unknown": [],
+   "note": "A flat side with its window is in front; the XII of the dial lies away from the visitor.",
+   "faults": "the panes in the windows are probably rebuilt",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/c5d25a49.far.glb",
+     "triangles": 4880,
+     "bytes": 305104
+    },
+    "near": {
+     "file": "works/c5d25a49.glb",
+     "triangles": 223098,
+     "bytes": 3664632
+    },
+    "full": {
+     "file": "works/c5d25a49.full.glb",
+     "triangles": 292580,
+     "bytes": 9035036
+    }
+   },
+   "made": "Wolfgang Prenner"
+  },
+  {
+   "id": "526ba97f",
+   "model": "526ba97fdc124ccfb8967cbfeca2822e",
+   "title": "Pyrometer, to measure how metal expands",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 3,
+   "where": "east, stand 3",
+   "height": 0.34,
+   "width": 0.331574,
+   "depth": 0.174633,
+   "sizeAsStated": "34 x 32.3 x 17.7 cm",
+   "sizeFrom": "scaled: height 34 cm. With the knob of the drawer it is 33.2 cm wide, 17.5 cm deep.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its wooden base",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum, Collegium Maius",
+   "number": "4985; 990/V",
+   "link": "https://sketchfab.com/3d-models/526ba97fdc124ccfb8967cbfeca2822e",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2762",
+   "date": "About 1830",
+   "place": "Paris, France",
+   "material": "Brass, wood, marble",
+   "unknown": [],
+   "note": "The dial is in front, the metal rod lies before it.",
+   "faults": "rebuilt model, not a scan",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/526ba97f.far.glb",
+     "triangles": 4316,
+     "bytes": 226076
+    },
+    "near": {
+     "file": "works/526ba97f.glb",
+     "triangles": 180000,
+     "bytes": 2573768
+    },
+    "full": {
+     "file": "works/526ba97f.full.glb",
+     "triangles": 215974,
+     "bytes": 5103292
+    }
+   },
+   "made": "Hippolyte Pixii"
   }
  ]
 }

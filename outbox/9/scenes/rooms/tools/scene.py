@@ -274,6 +274,35 @@ def beam(kind):
     return n.m
 
 
+def thrown(n, share, floor, beam=0, down=55, narrow=120, reach=4.5):
+    """What the eye sees of a glowing thing, and what the floor gets of it, is the whole; every other surface gets the share, and so does the panorama, which is the mirror of the walls. floor: its height; a ray that left it is known by the height of its origin.
+    beam: besides, the thing throws its own picture on the floor, so many times brighter, slanting down by that angle to the axis of the house: narrow is the sharpness, reach the height at which it has faded."""
+    way, g = n.t.nodes.new("ShaderNodeLightPath"), n.t.nodes.new("ShaderNodeNewGeometry")
+    P, I = (n.t.nodes.new("ShaderNodeSeparateXYZ") for _ in range(2))
+    n.link(g.outputs["Position"], P.inputs[0])
+    n.link(g.outputs["Incoming"], I.inputs[0])
+    start = n.add(P.outputs[2], n.mul(I.outputs[2], way.outputs["Ray Length"]))
+    eye = n.t.nodes.new("ShaderNodeValue")
+    eye.label, eye.outputs[0].default_value = "eye", 1.0
+    low = n.math("LESS_THAN", start, floor + .03)
+    k = n.lerp(n.math("MAXIMUM", n.mul(way.outputs["Is Camera Ray"], eye.outputs[0]), low), share, 1.0)
+    if beam:
+        a = math.radians(down)
+        far_ = n.math("SQRT", n.add(n.mul(P.outputs[0], P.outputs[0]), n.mul(P.outputs[1], P.outputs[1])))
+        to = n.math("DIVIDE", n.add(n.mul(P.outputs[0], I.outputs[0]), n.mul(P.outputs[1], I.outputs[1])), far_)
+        along = n.math("MAXIMUM", n.sub(n.mul(to, -math.cos(a)), n.mul(I.outputs[2], math.sin(a))), 0.0)
+        fade = n.math("MAXIMUM", n.sub(1.0, n.math("DIVIDE", n.sub(P.outputs[2], floor), reach)), 0.0)
+        k = n.add(k, n.mul(n.mul(low, fade), n.mul(n.math("POWER", along, narrow), beam)))
+    return k
+
+
+def eyes(v):
+    for m in bpy.data.materials:
+        for x in m.node_tree.nodes if m.node_tree else ():
+            if x.label == "eye":
+                x.outputs[0].default_value = v
+
+
 def tiled(kind, q):
     n = Nodes(kind)
     v = n.t.nodes.new("ShaderNodeUVMap")
@@ -678,35 +707,6 @@ def still(o, samples, noise):
     a = pixels(f)[..., :3]
     f.unlink()
     return a
-
-
-def thrown(n, share, floor, beam=0, down=55, narrow=120, reach=4.5):
-    """What the eye sees of a glowing thing, and what the floor gets of it, is the whole; every other surface gets the share, and so does the panorama, which is the mirror of the walls. floor: its height; a ray that left it is known by the height of its origin.
-    beam: besides, the thing throws its own picture on the floor, so many times brighter, slanting down by that angle to the axis of the house: narrow is the sharpness, reach the height at which it has faded."""
-    way, g = n.t.nodes.new("ShaderNodeLightPath"), n.t.nodes.new("ShaderNodeNewGeometry")
-    P, I = (n.t.nodes.new("ShaderNodeSeparateXYZ") for _ in range(2))
-    n.link(g.outputs["Position"], P.inputs[0])
-    n.link(g.outputs["Incoming"], I.inputs[0])
-    start = n.add(P.outputs[2], n.mul(I.outputs[2], way.outputs["Ray Length"]))
-    eye = n.t.nodes.new("ShaderNodeValue")
-    eye.label, eye.outputs[0].default_value = "eye", 1.0
-    low = n.math("LESS_THAN", start, floor + .03)
-    k = n.lerp(n.math("MAXIMUM", n.mul(way.outputs["Is Camera Ray"], eye.outputs[0]), low), share, 1.0)
-    if beam:
-        a = math.radians(down)
-        far_ = n.math("SQRT", n.add(n.mul(P.outputs[0], P.outputs[0]), n.mul(P.outputs[1], P.outputs[1])))
-        to = n.math("DIVIDE", n.add(n.mul(P.outputs[0], I.outputs[0]), n.mul(P.outputs[1], I.outputs[1])), far_)
-        along = n.math("MAXIMUM", n.sub(n.mul(to, -math.cos(a)), n.mul(I.outputs[2], math.sin(a))), 0.0)
-        fade = n.math("MAXIMUM", n.sub(1.0, n.math("DIVIDE", n.sub(P.outputs[2], floor), reach)), 0.0)
-        k = n.add(k, n.mul(n.mul(low, fade), n.mul(n.math("POWER", along, narrow), beam)))
-    return k
-
-
-def eyes(v):
-    for m in bpy.data.materials:
-        for x in m.node_tree.nodes if m.node_tree else ():
-            if x.label == "eye":
-                x.outputs[0].default_value = v
 
 
 def capture(q):
