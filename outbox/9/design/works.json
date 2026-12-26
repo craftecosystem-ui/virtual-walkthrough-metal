@@ -9311,188 +9311,123 @@
   {
    "id": "d2e466c9",
    "model": "d2e466c95b49453e9fb5858f54a92474",
-   "title": "Sgrol-ljang (Green Tara)",
+   "title": "Green Tara",
    "titleAsGiven": null,
    "room": "lamp",
-   "spot": 6,
-   "where": "inner side",
+   "spot": "east-3",
+   "where": "as placed",
    "height": 0.483,
    "width": 0.313,
    "depth": 0.2723,
    "sizeAsStated": "18 13/16 x 11 1/2 x 10 3/4in. (47.8 x 29.2 x 27.3cm)",
    "sizeFrom": "the file has its true size, checked against the text",
+   "sizeNote": null,
    "sacred": true,
+   "game": false,
    "weapon": false,
    "rest": "stands by itself",
+   "hold": null,
    "below": 0,
+   "enlarged": null,
    "licence": "CC0 1.0",
-   "licenceLink": "http://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "on the model's own record",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
    "author": "Minneapolis Institute of Art",
    "holder": "Minneapolis Institute of Art",
    "number": "99.124.2",
    "link": "https://sketchfab.com/3d-models/d2e466c95b49453e9fb5858f54a92474",
    "record": "https://collections.artsmia.org/art/31183",
-   "date": "14th-15th century",
+   "date": "14th to 15th century",
    "place": "Tibet",
-   "material": "Bronze with turquoise and gold",
+   "material": "Copper sheet, turquoise, gold",
    "unknown": [],
-   "note": null,
+   "note": "As in the first files.",
    "faults": "The lotus seat is lost. On the real statue the upper legs are open; the museum closed them in its model.",
    "mark": 4,
-   "source": "models/sketchfab/d2e466c95b49453e9fb5858f54a92474.gltf.zip",
+   "source": null,
    "onDisk": true,
    "sourceTriangles": 65218,
    "files": {
     "far": {
      "file": "web/pieces/d2e466c9.far.glb",
-     "triangles": 2400,
-     "bytes": 195360,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 3.06
+     "triangles": 4490,
+     "bytes": 232968
     },
     "near": {
      "file": "web/pieces/d2e466c9.glb",
-     "triangles": 33999,
-     "bytes": 2935800,
-     "pictureMemoryMB": 48,
-     "pictures": {
-      "colour": [
-       "2048x2048"
-      ],
-      "shade, roughness, metalness": [
-       "1024x1024"
-      ],
-      "relief": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": 0.94
+     "triangles": 65212,
+     "bytes": 2589740
     },
     "full": {
      "file": "web/pieces/d2e466c9.full.glb",
      "triangles": 65218,
-     "bytes": 5480260,
-     "pictureMemoryMB": 106.7,
-     "pictures": {
-      "colour": [
-       "4096x4096"
-      ],
-      "shade, roughness, metalness": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": null
+     "bytes": 5480276
     }
    },
    "made": {
     "turn": [],
     "scale": 1,
     "estimated": null,
-    "normals": "rebuilt",
-    "notes": []
+    "normals": null,
+    "notes": [
+     "lighter"
+    ]
    }
   },
   {
    "id": "a2c46e73",
    "model": "a2c46e73a9294f32ab12520c6b87a079",
-   "title": "Sangay Donyotrubpa",
+   "title": "Amoghasiddhi, Buddha of the north",
    "titleAsGiven": null,
    "room": "lamp",
-   "spot": 7,
-   "where": "inner side",
+   "spot": "east-5",
+   "where": "as placed",
    "height": 0.4262,
    "width": 0.3111,
    "depth": 0.202,
    "sizeAsStated": "16 5/8 x 12 7/16 x 5 1/2in. (42.2 x 31.6 x 14cm)",
    "sizeFrom": "the file has its true size, checked against the text",
+   "sizeNote": null,
    "sacred": true,
+   "game": false,
    "weapon": false,
    "rest": "stands by itself",
+   "hold": null,
    "below": 0,
+   "enlarged": null,
    "licence": "CC0 1.0",
-   "licenceLink": "http://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "on the model's own record",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
    "author": "Minneapolis Institute of Art",
    "holder": "Minneapolis Institute of Art",
    "number": "99.124.1",
    "link": "https://sketchfab.com/3d-models/a2c46e73a9294f32ab12520c6b87a079",
    "record": "https://collections.artsmia.org/art/31182",
-   "date": "13th-14th century",
+   "date": "13th to 14th century",
    "place": "Tibet",
-   "material": "Brass with pigment, gilding, and silver inlay",
+   "material": "Brass, silver, gilding, paint",
    "unknown": [],
-   "note": null,
+   "note": "As in the first files.",
    "faults": "The file has only 64,000 triangles. The red plinth looks modern; two small white spots behind the head.",
    "mark": 4,
-   "source": "models/sketchfab/a2c46e73a9294f32ab12520c6b87a079.gltf.zip",
+   "source": null,
    "onDisk": true,
    "sourceTriangles": 64000,
    "files": {
     "far": {
      "file": "web/pieces/a2c46e73.far.glb",
-     "triangles": 2358,
-     "bytes": 218400,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 2.82
+     "triangles": 4474,
+     "bytes": 258248
     },
     "near": {
      "file": "web/pieces/a2c46e73.glb",
-     "triangles": 33992,
-     "bytes": 2703992,
-     "pictureMemoryMB": 48,
-     "pictures": {
-      "colour": [
-       "2048x2048"
-      ],
-      "shade, roughness, metalness": [
-       "1024x1024"
-      ],
-      "relief": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": 0.59
+     "triangles": 63798,
+     "bytes": 2906796
     },
     "full": {
      "file": "web/pieces/a2c46e73.full.glb",
      "triangles": 64000,
-     "bytes": 10379916,
-     "pictureMemoryMB": 192,
-     "pictures": {
-      "colour": [
-       "4096x4096 as it was"
-      ],
-      "shade, roughness, metalness": [
-       "2048x2048"
-      ],
-      "relief": [
-       "4096x4096"
-      ]
-     },
-     "movedMm": null
+     "bytes": 10379936
     }
    },
    "made": {
@@ -9508,8 +9443,11 @@
     ],
     "scale": 1,
     "estimated": null,
-    "normals": "rebuilt",
-    "notes": []
+    "normals": null,
+    "notes": [
+     "lighter",
+     "turned"
+    ]
    }
   },
   {
@@ -9581,92 +9519,57 @@
   {
    "id": "eeccd2bb",
    "model": "eeccd2bb134645b7a612520fded12ce0",
-   "title": "Portrait of Dharmakirti",
+   "title": "The teacher Dharmakirti",
    "titleAsGiven": null,
    "room": "lamp",
-   "spot": 9,
-   "where": "inner side",
+   "spot": "east-7",
+   "where": "as placed",
    "height": 0.1226,
    "width": 0.0811,
    "depth": 0.0724,
    "sizeAsStated": "Overall: 12.5 x 8 x 6.5 cm (4 15/16 x 3 1/8 x 2 9/16 in.)",
    "sizeFrom": "the file has its true size, checked against the text",
+   "sizeNote": null,
    "sacred": true,
+   "game": false,
    "weapon": false,
    "rest": "stands by itself",
+   "hold": null,
    "below": 0,
+   "enlarged": null,
    "licence": "CC0 1.0",
-   "licenceLink": "http://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "on the model's own record",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
    "author": "Cleveland Museum of Art",
    "holder": "Cleveland Museum of Art",
    "number": "2010.474",
    "link": "https://sketchfab.com/3d-models/eeccd2bb134645b7a612520fded12ce0",
    "record": "https://clevelandart.org/art/2010.474",
-   "date": "c. 1400s–1500s",
+   "date": "15th or 16th century",
    "place": "Tibet",
-   "material": "silver-copper alloy and gold",
+   "material": "Silver and copper alloy, gold",
    "unknown": [],
-   "note": null,
+   "note": "As in the first files.",
    "faults": null,
    "mark": 5,
-   "source": "models/sketchfab/eeccd2bb134645b7a612520fded12ce0.gltf.zip",
+   "source": null,
    "onDisk": true,
    "sourceTriangles": 80000,
    "files": {
     "far": {
      "file": "web/pieces/eeccd2bb.far.glb",
-     "triangles": 2400,
-     "bytes": 177632,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 0.61
+     "triangles": 3000,
+     "bytes": 192704
     },
     "near": {
      "file": "web/pieces/eeccd2bb.glb",
-     "triangles": 34000,
-     "bytes": 1783476,
-     "pictureMemoryMB": 48,
-     "pictures": {
-      "colour": [
-       "2048x2048"
-      ],
-      "shade, roughness, metalness": [
-       "1024x1024"
-      ],
-      "relief": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": 0.06
+     "triangles": 76788,
+     "bytes": 2549044
     },
     "full": {
      "file": "web/pieces/eeccd2bb.full.glb",
      "triangles": 80000,
-     "bytes": 5486840,
-     "pictureMemoryMB": 192,
-     "pictures": {
-      "colour": [
-       "4096x4096"
-      ],
-      "shade, roughness, metalness": [
-       "2048x2048"
-      ],
-      "relief": [
-       "4096x4096"
-      ]
-     },
-     "movedMm": null
+     "bytes": 5486840
     }
    },
    "made": {
@@ -9682,9 +9585,10 @@
     ],
     "scale": 1,
     "estimated": null,
-    "normals": "the source's own",
+    "normals": null,
     "notes": [
-     "near: with its own layout 56572 triangles"
+     "lighter",
+     "turned"
     ]
    }
   },
@@ -10201,316 +10105,200 @@
   {
    "id": "07b33958",
    "model": "07b339582572450b9bdebe5c2255747a",
-   "title": "Portable icon of Shakyamuni Buddha in the Earth-touching gesture",
+   "title": "Buddha who touches the earth",
    "titleAsGiven": null,
    "room": "lamp",
-   "spot": 15,
-   "where": "inner side",
+   "spot": "west-4",
+   "where": "as placed",
    "height": 0.3962,
-   "width": 0.1887,
+   "width": 0.1789,
    "depth": 0.047,
    "sizeAsStated": "Overall: 42 x 18.5 x 3 cm (16 9/16 x 7 5/16 x 1 3/16 in.)",
    "sizeFrom": "the file has its true size, checked against the text",
+   "sizeNote": null,
    "sacred": true,
+   "game": false,
    "weapon": false,
    "rest": "needs a holder",
+   "hold": null,
    "below": 0,
+   "enlarged": null,
    "licence": "CC0 1.0",
-   "licenceLink": "http://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "on the model's own record",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
    "author": "Cleveland Museum of Art",
    "holder": "Cleveland Museum of Art",
    "number": "1964.93",
    "link": "https://sketchfab.com/3d-models/07b339582572450b9bdebe5c2255747a",
    "record": "https://clevelandart.org/art/1964.93",
-   "date": "late 1100s–early 1200s",
-   "place": "Cambodia, reign of Jayavarman 7th",
+   "date": "Late 12th to early 13th century",
+   "place": "Cambodia",
    "material": "Bronze",
    "unknown": [],
-   "note": null,
+   "note": "As in the first files.",
    "faults": null,
    "mark": 5,
-   "source": "models/sketchfab/07b339582572450b9bdebe5c2255747a.gltf.zip",
+   "source": null,
    "onDisk": true,
-   "sourceTriangles": 170000,
+   "sourceTriangles": 169996,
    "files": {
     "far": {
      "file": "web/pieces/07b33958.far.glb",
-     "triangles": 2378,
-     "bytes": 255460,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 2.08
+     "triangles": 4884,
+     "bytes": 292812
     },
     "near": {
      "file": "web/pieces/07b33958.glb",
-     "triangles": 34000,
-     "bytes": 2769060,
-     "pictureMemoryMB": 48,
-     "pictures": {
-      "colour": [
-       "1456x1456",
-       "1440x1440"
-      ],
-      "shade, roughness, metalness": [
-       "728x728",
-       "720x720"
-      ],
-      "relief": [
-       "1456x1456",
-       "1440x1440"
-      ]
-     },
-     "movedMm": 0.32
+     "triangles": 146742,
+     "bytes": 3830796
     },
     "full": {
      "file": "web/pieces/07b33958.full.glb",
-     "triangles": 170000,
-     "bytes": 9151996,
-     "pictureMemoryMB": 192,
-     "pictures": {
-      "colour": [
-       "2916x2916",
-       "2876x2876"
-      ],
-      "shade, roughness, metalness": [
-       "1460x1460",
-       "1440x1440"
-      ],
-      "relief": [
-       "2916x2916",
-       "2876x2876"
-      ]
-     },
-     "movedMm": null
+     "triangles": 169996,
+     "bytes": 9151992
     }
    },
    "made": {
     "turn": [],
     "scale": 1,
     "estimated": null,
-    "normals": "rebuilt",
-    "notes": []
+    "normals": null,
+    "notes": [
+     "lighter"
+    ]
    }
   },
   {
    "id": "576fcff6",
    "model": "576fcff691294074b6a7a64a44d69c51",
-   "title": "Vajrasattva",
+   "title": "Vajrasattva with thunderbolt and bell",
    "titleAsGiven": null,
    "room": "lamp",
-   "spot": 16,
-   "where": "inner side",
-   "height": 0.1832,
+   "spot": "west-2",
+   "where": "as placed",
+   "height": 0.1831,
    "width": 0.0995,
-   "depth": 0.0843,
+   "depth": 0.0842,
    "sizeAsStated": "Overall: 18.5 cm (7 5/16 in.)",
    "sizeFrom": "the file has its true size, checked against the text",
+   "sizeNote": null,
    "sacred": true,
+   "game": false,
    "weapon": false,
    "rest": "stands by itself",
+   "hold": null,
    "below": 0,
+   "enlarged": null,
    "licence": "CC0 1.0",
-   "licenceLink": "http://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "on the model's own record",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
    "author": "Cleveland Museum of Art",
    "holder": "Cleveland Museum of Art",
    "number": "1947.494",
    "link": "https://sketchfab.com/3d-models/576fcff691294074b6a7a64a44d69c51",
    "record": "https://clevelandart.org/art/1947.494",
-   "date": "1100s–1200s",
-   "place": "Cambodia, style of Angkor Thom, 12th-13th century",
-   "material": "bronze",
+   "date": "12th to 13th century",
+   "place": "Cambodia",
+   "material": "Bronze",
    "unknown": [],
-   "note": null,
+   "note": "As in the first files.",
    "faults": "very dark in the hollows",
    "mark": 4,
-   "source": "models/sketchfab/576fcff691294074b6a7a64a44d69c51.gltf.zip",
+   "source": null,
    "onDisk": true,
    "sourceTriangles": 115716,
    "files": {
     "far": {
      "file": "web/pieces/576fcff6.far.glb",
-     "triangles": 2400,
-     "bytes": 166600,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 0.93
+     "triangles": 3000,
+     "bytes": 210576
     },
     "near": {
      "file": "web/pieces/576fcff6.glb",
      "triangles": 34000,
-     "bytes": 1791956,
-     "pictureMemoryMB": 48,
-     "pictures": {
-      "colour": [
-       "2048x2048"
-      ],
-      "shade, roughness, metalness": [
-       "1024x1024"
-      ],
-      "relief": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": 0.14
+     "bytes": 1951128
     },
     "full": {
      "file": "web/pieces/576fcff6.full.glb",
      "triangles": 115716,
-     "bytes": 6448168,
-     "pictureMemoryMB": 192,
-     "pictures": {
-      "colour": [
-       "4096x4096"
-      ],
-      "shade, roughness, metalness": [
-       "2048x2048"
-      ],
-      "relief": [
-       "4096x4096"
-      ]
-     },
-     "movedMm": null
+     "bytes": 6980328
     }
    },
    "made": {
     "turn": [],
     "scale": 1,
-    "estimated": "no spot smoother than roughness 0.38",
-    "normals": "the source's own",
-    "notes": []
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter"
+    ]
    }
   },
   {
    "id": "1a9fe5cc",
    "model": "1a9fe5cc98134e1fb3bfb8f8eab9315b",
-   "title": "Naga-enthroned Buddha",
+   "title": "Buddha under the hood of the serpent",
    "titleAsGiven": null,
    "room": "lamp",
-   "spot": 17,
-   "where": "inner side",
+   "spot": "west-3",
+   "where": "as placed",
    "height": 0.4159,
    "width": 0.1872,
-   "depth": 0.1355,
+   "depth": 0.1354,
    "sizeAsStated": "16 3/8 x 6 5/8 x 3 13/16 in. (41.59 x 16.83 x 9.68 cm)",
    "sizeFrom": "scaled to the height given by the museum",
+   "sizeNote": null,
    "sacred": true,
+   "game": false,
    "weapon": false,
    "rest": "stands by itself",
+   "hold": null,
    "below": 0,
+   "enlarged": null,
    "licence": "CC0 1.0",
-   "licenceLink": "http://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "on the model's own record",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
    "author": "Minneapolis Institute of Art",
    "holder": "Minneapolis Institute of Art",
    "number": "99.216.3a-c",
    "link": "https://sketchfab.com/3d-models/1a9fe5cc98134e1fb3bfb8f8eab9315b",
    "record": "https://collections.artsmia.org/art/8146",
-   "date": "12th-13th century",
+   "date": "12th to 13th century",
    "place": "Cambodia",
    "material": "Bronze",
    "unknown": [],
-   "note": null,
+   "note": "As in the first files.",
    "faults": null,
    "mark": null,
-   "source": "models/sketchfab/1a9fe5cc98134e1fb3bfb8f8eab9315b.gltf.zip",
+   "source": null,
    "onDisk": true,
    "sourceTriangles": 63345,
    "files": {
     "far": {
      "file": "web/pieces/1a9fe5cc.far.glb",
-     "triangles": 2396,
-     "bytes": 184120,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 1.94
+     "triangles": 4886,
+     "bytes": 215036
     },
     "near": {
      "file": "web/pieces/1a9fe5cc.glb",
-     "triangles": 33985,
-     "bytes": 2345656,
-     "pictureMemoryMB": 48,
-     "pictures": {
-      "colour": [
-       "1012x1012",
-       "1336x1336",
-       "1176x1176"
-      ],
-      "shade, roughness, metalness": [
-       "508x508",
-       "668x668",
-       "588x588"
-      ],
-      "relief": [
-       "1012x1012",
-       "1336x1336",
-       "1176x1176"
-      ]
-     },
-     "movedMm": 0.47
+     "triangles": 50719,
+     "bytes": 2442596
     },
     "full": {
      "file": "web/pieces/1a9fe5cc.full.glb",
      "triangles": 63345,
-     "bytes": 6558468,
-     "pictureMemoryMB": 192,
-     "pictures": {
-      "colour": [
-       "2020x2020",
-       "2676x2676",
-       "2352x2352"
-      ],
-      "shade, roughness, metalness": [
-       "1012x1012",
-       "1340x1340",
-       "1176x1176"
-      ],
-      "relief": [
-       "2020x2020",
-       "2676x2676",
-       "2352x2352"
-      ]
-     },
-     "movedMm": null
+     "bytes": 6558524
     }
    },
    "made": {
     "turn": [],
-    "scale": 1.039516112478924,
+    "scale": 1,
     "estimated": null,
-    "normals": "the source's own",
-    "notes": []
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
    }
   },
   {
@@ -10623,119 +10411,91 @@
    "title": "Vishnu on Garuda",
    "titleAsGiven": null,
    "room": "lamp",
-   "spot": 19,
-   "where": "inner side",
+   "spot": "east-4",
+   "where": "as placed",
    "height": 0.181,
    "width": 0.0765,
    "depth": 0.0392,
    "sizeAsStated": "7 1/8 x 3 1/8 x 1 7/16 in. (18.1 x 7.94 x 3.65 cm)",
    "sizeFrom": "scaled to the height given by the museum",
+   "sizeNote": null,
    "sacred": true,
+   "game": false,
    "weapon": false,
    "rest": "stands by itself",
+   "hold": null,
    "below": 0,
+   "enlarged": null,
    "licence": "CC0 1.0",
-   "licenceLink": "http://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "on the model's own record",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
    "author": "Minneapolis Institute of Art",
    "holder": "Minneapolis Institute of Art",
    "number": "99.216.7",
    "link": "https://sketchfab.com/3d-models/19f2d33eb9d44d1fa8551b7d95929b0f",
    "record": "https://collections.artsmia.org/art/8321",
-   "date": "12th-13th century",
+   "date": "12th to 13th century",
    "place": "Cambodia",
    "material": "Bronze",
    "unknown": [],
-   "note": null,
+   "note": "As in the first files.",
    "faults": "Stands on a block that looks modern; the block is part of the file.",
    "mark": null,
-   "source": "models/sketchfab/19f2d33eb9d44d1fa8551b7d95929b0f.gltf.zip",
+   "source": null,
    "onDisk": true,
    "sourceTriangles": 64000,
    "files": {
     "far": {
      "file": "web/pieces/19f2d33e.far.glb",
-     "triangles": 2400,
-     "bytes": 186336,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 0.64
+     "triangles": 2998,
+     "bytes": 186576
     },
     "near": {
      "file": "web/pieces/19f2d33e.glb",
      "triangles": 34000,
-     "bytes": 1776492,
-     "pictureMemoryMB": 48,
-     "pictures": {
-      "colour": [
-       "2048x2048"
-      ],
-      "shade, roughness, metalness": [
-       "1024x1024"
-      ],
-      "relief": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": 0.08
+     "bytes": 1776512
     },
     "full": {
      "file": "web/pieces/19f2d33e.full.glb",
      "triangles": 64000,
-     "bytes": 6162488,
-     "pictureMemoryMB": 192,
-     "pictures": {
-      "colour": [
-       "4096x4096 as it was"
-      ],
-      "shade, roughness, metalness": [
-       "2048x2048"
-      ],
-      "relief": [
-       "4096x4096"
-      ]
-     },
-     "movedMm": null
+     "bytes": 6162508
     }
    },
    "made": {
     "turn": [],
-    "scale": 0.4973065165535649,
+    "scale": 1,
     "estimated": null,
-    "normals": "the source's own",
-    "notes": []
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
    }
   },
   {
    "id": "bcceaf7e",
    "model": "bcceaf7ec75644ed94e30d88d02cdc0c",
-   "title": "Figure of seated arhat with a vase",
+   "title": "Seated arhat with a vase",
    "titleAsGiven": null,
    "room": "lamp",
-   "spot": 20,
-   "where": "inner side",
+   "spot": "west-6",
+   "where": "as placed",
    "height": 0.3958,
    "width": 0.3015,
    "depth": 0.2058,
    "sizeAsStated": "height 39 cm, width 27,7 cm, depth 19 cm",
    "sizeFrom": "the file has its true size, checked against the text",
+   "sizeNote": null,
    "sacred": true,
+   "game": false,
    "weapon": false,
    "rest": "stands by itself",
+   "hold": null,
    "below": 0,
+   "enlarged": null,
    "licence": "CC0 1.0",
-   "licenceLink": "http://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "on the model's own record",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
    "author": "Virtual Museums of Małopolska",
    "holder": "National Museum in Kraków",
    "number": "MNK VI-7853",
@@ -10743,65 +10503,29 @@
    "record": "https://muzea.malopolska.pl/en/objects-list/2488",
    "date": "18th century",
    "place": "China",
-   "material": "bronze; gold",
+   "material": "Bronze, enamel, gilding",
    "unknown": [],
-   "note": null,
+   "note": "As in the first files.",
    "faults": null,
    "mark": 5,
-   "source": "models/sketchfab/bcceaf7ec75644ed94e30d88d02cdc0c.gltf.zip",
+   "source": null,
    "onDisk": true,
-   "sourceTriangles": 358748,
+   "sourceTriangles": 290000,
    "files": {
     "far": {
      "file": "web/pieces/bcceaf7e.far.glb",
-     "triangles": 2400,
-     "bytes": 167176,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 1.52
+     "triangles": 4500,
+     "bytes": 186556
     },
     "near": {
      "file": "web/pieces/bcceaf7e.glb",
-     "triangles": 34000,
-     "bytes": 1671116,
-     "pictureMemoryMB": 48,
-     "pictures": {
-      "colour": [
-       "2048x2048"
-      ],
-      "shade, roughness, metalness": [
-       "1024x1024"
-      ],
-      "relief": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": 0.29
+     "triangles": 165764,
+     "bytes": 2553988
     },
     "full": {
      "file": "web/pieces/bcceaf7e.full.glb",
-     "triangles": 358748,
-     "bytes": 5740556,
-     "pictureMemoryMB": 106.7,
-     "pictures": {
-      "colour": [
-       "4096x4096"
-      ],
-      "shade, roughness, metalness": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": null
+     "triangles": 290000,
+     "bytes": 5985020
     }
    },
    "made": {
@@ -10819,110 +10543,79 @@
       -10.71
      ]
     ],
-    "scale": 0.01,
+    "scale": 1,
     "estimated": null,
-    "normals": "the source's own",
-    "notes": []
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
    }
   },
   {
    "id": "60c29a8c",
    "model": "60c29a8c17404a6091342637987e2713",
-   "title": "Buddha of the Future (Miroku Bosatsu)",
+   "title": "Miroku, the Buddha of the future",
    "titleAsGiven": null,
    "room": "lamp",
-   "spot": 21,
-   "where": "inner side",
+   "spot": "west-5",
+   "where": "as placed",
    "height": 0.4937,
    "width": 0.1888,
-   "depth": 0.2044,
+   "depth": 0.2045,
    "sizeAsStated": "Overall: 45.8 cm (18 1/16 in.); Figure: 39.4 cm (15 1/2 in.)",
    "sizeFrom": "the file has its true size, checked against the text",
+   "sizeNote": null,
    "sacred": true,
+   "game": false,
    "weapon": false,
    "rest": "needs a holder: its seat is lost; the underside of the figure is about 12.8 cm above the stand; the modern rod of the halo goes into the stand",
+   "hold": null,
    "below": 0.0388,
+   "enlarged": null,
    "licence": "CC0 1.0",
-   "licenceLink": "http://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "on the model's own record",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
    "author": "Cleveland Museum of Art",
    "holder": "Cleveland Museum of Art",
    "number": "1950.86",
    "link": "https://sketchfab.com/3d-models/60c29a8c17404a6091342637987e2713",
    "record": "https://clevelandart.org/art/1950.86",
-   "date": "late 600s",
-   "place": "Japan, Asuka period (538–710)",
-   "material": "cast bronze, incised, with traces of gilding",
+   "date": "Late 7th century",
+   "place": "Japan",
+   "material": "Bronze, traces of gilding",
    "unknown": [],
-   "note": null,
+   "note": "As in the first files.",
    "faults": "Very dark. The seat is lost; the halo stands on a rod that looks modern.",
    "mark": 5,
-   "source": "models/sketchfab/60c29a8c17404a6091342637987e2713.gltf.zip",
+   "source": null,
    "onDisk": true,
    "sourceTriangles": 171710,
    "files": {
     "far": {
      "file": "web/pieces/60c29a8c.far.glb",
-     "triangles": 4964,
-     "bytes": 267404,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 1.87
+     "triangles": 4456,
+     "bytes": 265808
     },
     "near": {
      "file": "web/pieces/60c29a8c.glb",
-     "triangles": 34000,
-     "bytes": 2496784,
-     "pictureMemoryMB": 48,
-     "pictures": {
-      "colour": [
-       "2048x2048"
-      ],
-      "shade, roughness, metalness": [
-       "1024x1024"
-      ],
-      "relief": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": 0.4
+     "triangles": 153866,
+     "bytes": 3383460
     },
     "full": {
      "file": "web/pieces/60c29a8c.full.glb",
      "triangles": 171710,
-     "bytes": 8735964,
-     "pictureMemoryMB": 192,
-     "pictures": {
-      "colour": [
-       "4096x4096"
-      ],
-      "shade, roughness, metalness": [
-       "2048x2048"
-      ],
-      "relief": [
-       "4096x4096"
-      ]
-     },
-     "movedMm": null
+     "bytes": 8735984
     }
    },
    "made": {
     "turn": [],
     "scale": 1,
     "estimated": null,
-    "normals": "the source's own",
+    "normals": null,
     "notes": [
-     "the lowest 3.9 cm, a pin or tang, lies below height 0, inside the stand"
+     "lighter"
     ]
    }
   },
@@ -20917,6 +20610,234 @@
     "estimated": null,
     "normals": null,
     "notes": []
+   }
+  },
+  {
+   "id": "d98fb929",
+   "model": "d98fb929837f4020bc9530197cab47ea",
+   "title": "Oil lamp with a theatre mask",
+   "titleAsGiven": null,
+   "room": "lamp",
+   "spot": "west-11",
+   "where": "as placed",
+   "height": 0.2036,
+   "width": 0.1669,
+   "depth": 0.2423,
+   "sizeAsStated": null,
+   "sizeFrom": "size after a lamp of the same form in Tarragona: scaled to its length of 27 cm",
+   "sizeNote": "The page of the model gives no size.",
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands by itself on its foot",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Giravolt",
+   "holder": "Museu d'Història de Cambrils",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/d98fb929837f4020bc9530197cab47ea",
+   "record": null,
+   "date": "1st to 2nd century CE",
+   "place": null,
+   "material": "Bronze",
+   "unknown": [
+    "place"
+   ],
+   "note": "The mask and the spout look to the front, turned a little so that both are seen.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 241233,
+   "files": {
+    "far": {
+     "file": "web/pieces/d98fb929.far.glb",
+     "triangles": 3500,
+     "bytes": 136188
+    },
+    "near": {
+     "file": "web/pieces/d98fb929.glb",
+     "triangles": 33998,
+     "bytes": 1730704
+    },
+    "full": {
+     "file": "web/pieces/d98fb929.full.glb",
+     "triangles": 241233,
+     "bytes": 6323900
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      30
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "5f677163",
+   "model": "5f677163ba284fc39351dacfd80a311d",
+   "title": "Holder for a rushlight",
+   "titleAsGiven": null,
+   "room": "lamp",
+   "spot": "herald-north",
+   "where": "as placed",
+   "height": 0.203,
+   "width": 0.1463,
+   "depth": 0.1398,
+   "sizeAsStated": "height 20.3 cm",
+   "sizeFrom": "scaled to the stated height",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands by itself on its three feet",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Storiel",
+   "holder": "Storiel, Bangor",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/5f677163ba284fc39351dacfd80a311d",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": null,
+   "unknown": [
+    "date",
+    "place",
+    "material"
+   ],
+   "note": "The counterweight to the right.",
+   "faults": "A scale bar beside it in the scan was left out.",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 51052,
+   "files": {
+    "far": {
+     "file": "web/pieces/5f677163.far.glb",
+     "triangles": 3000,
+     "bytes": 132388
+    },
+    "near": {
+     "file": "web/pieces/5f677163.glb",
+     "triangles": 34000,
+     "bytes": 911620
+    },
+    "full": {
+     "file": "web/pieces/5f677163.full.glb",
+     "triangles": 51052,
+     "bytes": 852712
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      -15
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "cbf81e09",
+   "model": "cbf81e09fcf34b64b2e744ab9f3affc3",
+   "title": "Miner's safety lamp with a firestone",
+   "titleAsGiven": null,
+   "room": "lamp",
+   "spot": "herald-south-2",
+   "where": "as placed",
+   "height": 0.305,
+   "width": 0.1522,
+   "depth": 0.1007,
+   "sizeAsStated": "30.5 x 10 cm",
+   "sizeFrom": "scaled to the stated 30.5 cm, taken with the ring on top; the foot of the scan is then 10.1 cm wide",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands by itself on its foot; the hook and ring are not needed",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Anna Bashuk",
+   "holder": "Nederlands Mijnmuseum, Heerlen",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/cbf81e09fcf34b64b2e744ab9f3affc3",
+   "record": null,
+   "date": "1910",
+   "place": "Germany",
+   "material": null,
+   "unknown": [
+    "material"
+   ],
+   "note": "The plate with the number to the front, the hook to the left.",
+   "faults": "The glass is missing in the scan: between the gauze and the foot only the posts are left.",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 295260,
+   "files": {
+    "far": {
+     "file": "web/pieces/cbf81e09.far.glb",
+     "triangles": 4467,
+     "bytes": 211572
+    },
+    "near": {
+     "file": "web/pieces/cbf81e09.glb",
+     "triangles": 172713,
+     "bytes": 2850908
+    },
+    "full": {
+     "file": "web/pieces/cbf81e09.full.glb",
+     "triangles": 295260,
+     "bytes": 4625896
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      -90
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "surface"
+    ]
    }
   }
  ]
