@@ -25,7 +25,7 @@ M = 1 / (19.5 * math.radians(1))  # degrees for a metre along the bowl
 # The goal is the second spout: the highest, the farthest into the room, before a sail of polished brass
 SPOUTS = [dict(a=a, w=w, y=y, h=h, tip=t, at=s) for a, w, y, h, t, s in (
     (21.6, .85, 1.08, 1.80, 17.90, 18.40), (37.0, 1.32, 1.55, 2.92, 17.25, 17.90), (68.0, 1.05, 1.12, 2.20, 17.80, 18.32), (93.0, .95, 1.08, 2.40, 17.84, 18.34), (119.0, 1.18, 1.06, 2.60, 17.72, 18.28), (145.5, .98, 1.12, 2.05, 17.82, 18.34))]
-LAMP = {"11c7bd3d": 1.2, "83f15d05": .74, "1946d782": .46, "c9244485": 4.2, "fcf2c297": 1.25, "40c2bc86": 1.6, "1dbca904": 1.5, "576fcff6": 1.4,
+LAMP = {"11c7bd3d": 1.2, "83f15d05": .65, "1946d782": .46, "c9244485": 4.2, "fcf2c297": 1.25, "40c2bc86": 1.6, "1dbca904": 1.5, "576fcff6": 1.4,
         "78cc9857": 1.5, "a1bda431": 1.5, "187cc45f": 1.25, "5f677163": 4.0, "cbf81e09": .75}  # a work darker than the others has stronger lamps
 BRIGHT = {"11c7bd3d"}  # St Fillan's Bell: a quiet niche of its own, one calm light, a brighter ground
 # stand: work, width, height, depth, sacred
