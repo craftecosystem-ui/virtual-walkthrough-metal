@@ -131,6 +131,18 @@ def keep(me, t):
     f.write_text(json.dumps(t, indent=1))
 
 
+def whole(im, step=16):
+    """The picture with sides that are multiples of 16, rounded up: the museum loads it in steps, and its half and quarter must divide by four. It still covers the same metres, and its edges still meet."""
+    w, h = im.size
+    to = tuple(-(-v // step) * step for v in (w, h))
+    if to == (w, h):
+        return im
+    a = np.asarray(im)
+    p = min(8, w, h)
+    a = np.pad(a, ((p, p), (p, p)) + ((0, 0),) * (a.ndim - 2), mode="wrap")
+    return Image.fromarray(a).resize(to, Image.BICUBIC, box=(p, p, p + w, p + h))
+
+
 def save(me, name, colour, rough, metal, sl, metres, t, glow=None, cut=None, hollow=None, **more):
     out = ROOMS / me
     out.mkdir(parents=True, exist_ok=True)
@@ -142,8 +154,8 @@ def save(me, name, colour, rough, metal, sl, metres, t, glow=None, cut=None, hol
         c[i:i + 512, :, :3] = np.clip(srgb(colour[i:i + 512]), 0, 1) * 255 + .5
     if cut is not None:
         c[..., 3] = np.clip(cut, 0, 1) * 255 + .5
-    Image.fromarray(np.ascontiguousarray(c[::-1])).save(out / f"{name}-colour.png", compress_level=2)
-    grey = lambda a: Image.fromarray(np.ascontiguousarray((np.clip(full(a), 0, 1) * 255 + .5).astype(np.uint8)[::-1]))
+    whole(Image.fromarray(np.ascontiguousarray(c[::-1]))).save(out / f"{name}-colour.png", compress_level=2)
+    grey = lambda a: whole(Image.fromarray(np.ascontiguousarray((np.clip(full(a), 0, 1) * 255 + .5).astype(np.uint8)[::-1])))
     grey(rough).save(out / f"{name}-rough.png", compress_level=2)
     k = float(np.clip(np.percentile(np.abs(sl[::3, ::3]), 99.9) / .9, .004, 1.6))
     n = np.empty((h, w, 3), np.uint8)
@@ -151,7 +163,7 @@ def save(me, name, colour, rough, metal, sl, metres, t, glow=None, cut=None, hol
         q = np.dstack([-sl[i:i + 512] / k, np.ones(sl[i:i + 512].shape[:2], np.float32)])
         q /= np.linalg.norm(q, axis=2, keepdims=True)
         n[i:i + 512] = (q * .5 + .5) * 255 + .5
-    Image.fromarray(np.ascontiguousarray(n[::-1])).save(out / f"{name}-normal.png", compress_level=2)
+    whole(Image.fromarray(np.ascontiguousarray(n[::-1]))).save(out / f"{name}-normal.png", compress_level=2)
     metres = metres if hasattr(metres, "__len__") else (metres, metres)
     q = {"metres": [round(float(m), 5) for m in metres], "colour": f"{name}-colour.png", "rough": f"{name}-rough.png", "normal": f"{name}-normal.png", "normalScale": round(k, 4)}
     for what, v in (("metal", metal), ("hollow", hollow)):
@@ -223,3 +235,19 @@ def ring(me, t, name="ring", metal="silver", old=(.46, .42, .37), tile=1.0, n=10
 
 def soft(a, s):
     return gaussian_filter(a, s, mode="wrap")
+
+
+def proof():
+    x, y = np.meshgrid(np.arange(100), np.arange(40))
+    a = (127 + 100 * np.sin(2 * np.pi * x / 100) * np.cos(2 * np.pi * y / 40)).astype(np.uint8)
+    for q in (a, np.dstack([a] * 3), np.dstack([a] * 4)):
+        b = np.asarray(whole(Image.fromarray(q)))
+        assert b.shape[:2] == (48, 112) and b.shape[2:] == q.shape[2:]
+        assert np.abs(b[:, 0].astype(int) - b[:, -1]).max() < 12 and abs(float(b.mean()) - float(q.mean())) < .5
+    even = Image.fromarray(np.zeros((32, 48), np.uint8))
+    assert whole(even) is even
+    print("paint.py: sides in steps of 16, good")
+
+
+if __name__ == "__main__":
+    proof()

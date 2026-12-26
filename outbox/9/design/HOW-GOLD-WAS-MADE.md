@@ -78,7 +78,7 @@ Colours are linear, for metals the reflection seen straight on.
 
 - A flat bright thing that leans back throws the lamp straight at the visitor: begin with .3 to .5. A dark or rounded one begins with 2.5.
 - The main work is lit from the side its visitors come from. A light from above only lights the table under it. Turn its face there too; ours looks to the middle between the two entrances.
-- The rule of the museum is 36 live lamps in a room. We use 32.
+- The rule was then 36 live lamps in a room, and we used 32. Today there is no limit, and every lamp stands in `beams`.
 
 ### Enlargements
 
