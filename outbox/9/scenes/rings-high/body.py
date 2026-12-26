@@ -493,8 +493,10 @@ def desk(R, stand, work, a, ring, high, q, slope, size, shine):
     c, s = math.cos(math.radians(slope)), math.sin(math.radians(slope))
     face, rise, side = unit(UP * c + f * s), unit(UP * s - f * c), np.cross(UP, f)
     m = o + UP * high
-    low = high - .055
-    R.turned("b-cradle", [(.215, 0), (.220, .012), (.200, .030), (.150, .075), (.105, .16), (.085, low * .55), (.090, low - .10), (.125, low - .02), (1e-9, low)], o, 40, dens=.9, cuts=(3, 5))
+    neck = m - face * .055  # a ball in the neck, so that nothing of the foot comes through the sloping felt
+    low, o = neck[1] - Y, neck * [1, 0, 1] + UP * Y
+    R.turned("b-cradle", [(.215, 0), (.220, .012), (.200, .030), (.150, .075), (.105, .16), (.074, low * .55), (.060, low - .12), (.050, low - .035), (.046, low - .01)], o, 40, dens=.9, cuts=(3, 5))
+    ball(R, "b-cradle", neck, .052, face, 24, 7)
     R.turned("b-cradle", [(1e-9, -.052), (.13, -.050), (.19, -.034), (q - .030, -.022), (q - .008, -.016)], m, 64, axis=face, dens=1.4)
     R.turned("b-tin", [(q - .008, -.016), (q, -.012), (q + .002, -.004), (q, .003), (q - .005, .005), (q - .009, .001)], m, 64, axis=face, dens=1.8)
     R.turned("b-pale", [(q - .009, 0), (q * .5, 0), (1e-9, 0)], m, 64, axis=face, dens=3.0)
@@ -556,7 +558,8 @@ def coming(R, half):
             for y in (.040, high - .104):  # a wire laid round it twice, below and above; it follows the outline of the drum
                 g = np.linspace(0, TAU * 2, 73)
                 h = y + .0165 * g / TAU
-                r = np.interp(h, [v for _, v in line], [v for v, _ in line]) + .0045
+                r = np.interp(h, [v for _, v in line], [v for v, _ in line]) + .0045 - .010 * np.r_[1, np.zeros(71), 1]
+                g = g + math.pi  # both ends lie behind and dive into the metal
                 R.tube("b-tin", o + (r * np.cos(g))[:, None] * f + (r * np.sin(g))[:, None] * np.cross(UP, f) + UP * h[:, None], np.r_[.002, np.full(71, .008), .002], 6, dens=.8)
             up, side = RAISED.get(stand, 0), np.cross(UP, f)
             for x, y, z0, z1 in FORKS.get(stand, []):
@@ -872,7 +875,7 @@ def blocked():
 
 def export():
     R = room()
-    R.export(skins.table("body"), covers=["body-hall-north", "body-hall-south", "body-east", "body-west"], captures=CAPTURES, hull=HULL, blocked=blocked(), near=lambda who: (.0025, 32) if who[:4] == "high" else (.0022, 30) if who == "bar" else (.0018, 30) if who == "hoop" else (.0015, 30) if who in STOUT else (.0004, 11) if who == "cup" else (.0012, 28) if who == "rear" else (.0007, 14) if who == "bell_lamp" else (.0007, 16), middle=(lambda who: (.0012, 40) if who in ("cup", "rear") else (.007, 75), 6, 18), far=("ball", "high ball", "drops", "held", "leant", "rear", "inlay", "arm", "second"), coarse=lambda who: (.020, 150) if who in ("hoop", "cup") else (.029, 180),
+    R.export(skins.table("body"), covers=["body-hall-north", "body-hall-south", "body-east", "body-west"], captures=CAPTURES, hull=HULL, blocked=blocked(), near=lambda who: (.0025, 32) if who[:4] == "high" else (.0024, 30) if who == "bar" else (.0018, 30) if who == "hoop" else (.0015, 30) if who in STOUT else (.0004, 11) if who in ("cup", "desk", "small_desk") else (.0012, 28) if who == "rear" else (.0007, 14) if who == "bell_lamp" else (.0007, 16), middle=(lambda who: (.0012, 40) if who in ("cup", "rear") else (.007, 75), 6, 18), far=("ball", "high ball", "drops", "held", "leant", "rear", "inlay", "arm", "second"), coarse=lambda who: (.020, 150) if who in ("hoop", "cup") else (.029, 180),
              shots=[dict(name=k, eye=r3(e), at=r3(a), fov=f) for k, (e, a, f) in SHOTS.items()])
 
 
