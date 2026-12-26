@@ -23,6 +23,10 @@ def vault(r):
 CASES = json.loads((HERE / "market-cases.json").read_text(encoding="utf-8"))  # coins and a key on felt under a brass frame; one coin of each set stands behind them ten times enlarged
 
 
+LEAN = {"market-east-9": (.10, 45, .10), "market-west-12": (.095, 60, .105)}  # half its width, how steep, how long up the slope
+LEDGE = .012  # so high above the uppermost weight the foot of a leaning piece stands
+
+
 class Market(Ring):
     COARSE = .045
     SMALL = (*Ring.SMALL, "wares, rim to rim", "oil lamps", "cases", "hand scales", "scale chains", "weights", "goods")
@@ -605,6 +609,27 @@ class Market(Ring):
         for v in turned(q, n, tuple(p), size=R):
             self.add("steel" if kind == 1 else "brass", v, "weights", dens)
 
+    def lean(self, c, front, w, steep, long):
+        """A small dark block with a felt slope, `long` up the slope, and a ledge of 10 mm at its foot; it looks to the lane."""
+        up = np.array([0, 1.0, 0])
+        x = np.cross(up, front)
+        z1, y1 = long * math.cos(rad(steep)), LEDGE + long * math.sin(rad(steep))
+        zf = z1 / 2
+        P = lambda u, z, y: c + x * u + front * z + up * y
+        line = [(zf + .008, -.004), (zf + .008, LEDGE + .010), (zf, LEDGE + .010), (zf, LEDGE), (zf - z1, y1), (zf - z1 - .010, y1), (zf - z1 - .010, -.004)]
+        inner = c + up * .03
+        for i, ((za, ya), (zb, yb)) in enumerate(zip(line, line[1:])):
+            G = np.stack([np.stack([P(u, z, y) for u in np.linspace(-w, w, 3)]) for z, y in ((za, ya), (zb, yb))])
+            L = math.hypot(zb - za, yb - ya)
+            n = -front * (yb - ya) * -1 + up * (za - zb)  # out of the block
+            self.add("felt" if i == 3 else "blue", smooth_grid(G, np.stack([np.stack([[u + w, v] for u in np.linspace(-w, w, 3)]) for v in (0, L)]), G.mean((0, 1)) + n * 100), "stands", 2.5)
+        z = [zf - z1 - .010, zf - z1, zf, zf + .008]
+        for k in (-1, 1):
+            G = np.stack([np.stack([P(k * w, a, y) for a, y in zip(z, t)]) for t in ([-.004] * 4, [y1, y1, LEDGE, LEDGE])])[:, ::-k]
+            self.add("blue", smooth_grid(G, np.stack([np.stack([[a, y] for a, y in zip(z, t)]) for t in ([-.004] * 4, [y1, y1, LEDGE, LEDGE])]), inner + x * k * 50), "stands", 2.5)
+            G = np.stack([np.stack([P(k * w, a, y) for a in (zf, zf + .008)]) for y in (LEDGE, LEDGE + .010)])[:, ::-k]
+            self.add("blue", smooth_grid(G, np.stack([np.stack([[a, y] for a in (zf, zf + .008)]) for y in (LEDGE, LEDGE + .010)]), inner + x * k * 50), "stands", 2)
+
     def hanging(self, q, k):
         """A great scale hung from the vault: its beam spans the lane, one walks between the pans. The work stands in one on a few old weights, higher than the rim; in the other a cone of weights."""
         m = math.atan2(q["x"], -q["z"])
@@ -678,6 +703,9 @@ class Market(Ring):
                     h += .085
                 self.tops[q["id"]] = {"top": round(float(b[1] + h) - (.02 if q["id"] == "market-east-8" else 0), 4)}  # the counterweight's modern filling goes into the uppermost weight
                 mid = b + up * (h + .14)
+                if q["id"] in LEAN:  # small flat pieces lean on a desk of their own and stand on its ledge
+                    self.lean(b + up * h, e, *LEAN[q["id"]])
+                    mid = b + up * (h + .05)
             else:
                 rng = np.random.default_rng(300 + k)
                 h = 0.012
