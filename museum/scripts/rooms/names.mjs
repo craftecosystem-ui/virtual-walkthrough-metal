@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { capFaults } from '../../src/metal/engine/caps.ts'
+import { capFaults, hullFaults } from '../../src/metal/engine/caps.ts'
 import { faultsIn, isCase, isOwn, roomOver } from '../../src/metal/world/cases.ts'
 
 const PICTURES = ['colour', 'rough', 'metal', 'normal', 'hollow', 'glow', 'deep']
@@ -52,7 +52,7 @@ export const chosen = (dark = [], tries = []) => dark.filter((d) => !d.try || tr
 export function faultsOf(dir, room, skins = true, works = [], choice = {}, beside = { enlarged: [], steps: [] }) {
   const stray = [...beside.enlarged, ...beside.steps].filter((e) => room.stands?.[e.stand] && !isCase(room.stands[e.stand].case) && !isCase(e.room)).map((e) => `stand "${e.stand}": an enlargement or a step needs a case`), bare = beside.steps.filter((e) => room.stands?.[e.stand] && !room.skins?.[e.skin]).map((e) => `stand "${e.stand}": the room has no skin "${e.skin}" for its step`)
   const cases = Object.entries(room.stands ?? {}).filter(([, s]) => s.case !== undefined && !(Array.isArray(s.case) && s.case.length === 3 && s.case.every((v) => Number.isFinite(v) && v > 0 && v < 3) && s.top >= 0 && s.top < 6)).map(([k]) => `stand "${k}": a case is [width, height, depth] in metres on a stand with a top`)
-  const out = Object.entries(room.stands ?? {}).filter(([, s]) => (s.scale ?? 1) !== 1).map(([k, s]) => `stand "${k}": scale ${s.scale} is not known here; give the work its true height in the collection`).concat(cases, crowds(room, works, beside), stray, bare, capFaults(room, choice)); if (!skins) return out
+  const out = Object.entries(room.stands ?? {}).filter(([, s]) => (s.scale ?? 1) !== 1).map(([k, s]) => `stand "${k}": scale ${s.scale} is not known here; give the work its true height in the collection`).concat(cases, crowds(room, works, beside), stray, bare, capFaults(room, choice), hullFaults(room)); if (!skins) return out
   for (const [name, entry] of Object.entries(room.skins ?? {})) { const { lacks } = skinOf(dir, room.id, name, entry); if (lacks.length) out.push(`skin "${name}": ${lacks.join(', ')} missing`) }
   return out
 }

@@ -23,6 +23,12 @@ export function capsOf(room: Told, choice: Choice | Pair = {}) {
   const meant = (c: { for?: string[] }, i: number) => { const l = own && i ? (c.for ?? []).filter((p) => p in (room.skins ?? {})) : []; return l.length ? { parts: l } : undefined }
   return caps.map(({ for: f, ...c }, i) => { const { turns, ...more } = { ...c, ...meant({ for: f }, i), ...(silent ? (choice as Choice)[c.file] : undefined) }, axis = turns === true ? room.hull?.axis : turns || undefined; return { ...more, ...(axis && { turns: axis }) } as Cap })
 }
+/** The lowest and the highest point of the walls that a room mirrors. A vault may come down again towards its middle: its highest point is then not its last. */
+export const heightsOf = (profile: readonly (readonly [number, number])[]): [number, number] => [Math.min(...profile.map((p) => p[1])), Math.max(...profile.map((p) => p[1]))]
+/** The heights of the walls are those of the museum, as all else in a bake. Told from the room's own floor, every reflection of an upper room would be aimed at nothing: the panoramas then lie outside their own walls. */
+export function hullFaults(room: { hull?: { profile?: readonly (readonly [number, number])[] } | null; captures?: readonly { file: string; at: readonly number[] }[] }): string[] {
+  const p = room.hull?.profile; if (!p?.length) return []; const [low, high] = heightsOf(p); return (room.captures ?? []).filter((c) => c.at[1] < low - 0.5 || c.at[1] > high + 0.5).map((c) => `panorama "${c.file}" was taken at ${c.at[1]} m, but the walls it is mirrored on go from ${low} to ${high} m: are they told from the room's own floor?`)
+}
 /** Why the panoramas of a room cannot be used as told; empty when all is well. */
 export function capFaults(room: Told, choice: Choice | Pair = {}) {
   if (choice.pair) { const files = (room.captures ?? []).filter((c) => !c.parts && !c.works).map((c) => c.file), n: number = choice.pair.length; return new Set<string>(choice.pair).size !== n || n < 2 || n > 3 ? ['the pair of panoramas names two or three different ones'] : (choice.pair as string[]).filter((f) => !files.includes(f)).map((f) => `panorama "${f}" is not in the room, or serves only a part of it`) }

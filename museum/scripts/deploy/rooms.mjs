@@ -52,10 +52,12 @@ async function lightMetres(file) {
 }
 /** The lamps of a bake, or, in their place, as its maker listed them later (scripts/rooms/beams/<room>-<bake>.json). `gleam: false` lights the room but is never mirrored; `dark` there only says that the lamp itself is not seen. */
 export const mirroredOnly = (beams) => beams.filter((b) => b.gleam !== false).map((b) => Object.fromEntries(Object.entries(b).filter(([k]) => !['name', 'dark', 'gleam'].includes(k))))
+/** `hullFrom` in the list: the height of the floor from which a bake told the heights of its walls. In the engine they are heights of the museum. */
+export const raised = (room, from = 0) => (from && room.hull?.profile ? { ...room, hull: { ...room.hull, profile: room.hull.profile.map(([r, y]) => [r, +(y + from).toFixed(3)]) } } : room)
 /** The exposure stands in the list, beside the bake it was found for: a new bake needs a new one. */
 function exposed(id, file) {
   const room = read(file), mine = list().rooms[id].expose; if (room.expose !== undefined && room.expose !== mine) throw new Error(`${id}: the bake asks for an exposure of ${room.expose} stops, entered is ${mine}`)
-  fs.writeFileSync(file, JSON.stringify({ ...room, expose: mine }))
+  fs.writeFileSync(file, JSON.stringify(raised({ ...room, expose: mine }, list().rooms[id].hullFrom)))
 }
 /** A room with the lamps that metal mirrors, out of `all`, and the shadow maps of its skins with their new numbers. `shadows`: shadow.json of the bake, which holds over what the room itself says. `lights`: every lamp that gives light, for the packer alone: their shadows lie in the stored light, mirrored or not. */
 export function lampsIn(room, all, shadows = {}) {

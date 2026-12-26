@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { raised } from '../../scripts/deploy/rooms.mjs'
+import { heightsOf, hullFaults } from '../../src/metal/engine/caps'
+
+// Reflections are aimed at the walls of a room. Three bakes told the heights of their walls from their own floor, and every mirror in those rooms was aimed at nothing.
+const field = { hull: { axis: [0, 0], profile: [[25.4, 0], [25.4, 3.2], [22.4, 6.6], [18.4, 8.1], [11.4, 3.1]] as [number, number][] }, captures: [{ file: 'cap-1.npy', at: [0, 22.7, 21] }] }
+test('walls told from the own floor of a room are found and not packed', () => { assert.equal(hullFaults(field).length, 1); assert.match(hullFaults(field)[0], /cap-1\.npy.*22\.7 m.*0 to 8\.1 m/); assert.deepEqual(hullFaults({ hull: null, captures: field.captures }), []) })
+test('the list raises them to the heights of the museum', () => {
+  const r = raised(field, 20.8); assert.deepEqual(r.hull.profile, [[25.4, 20.8], [25.4, 24], [22.4, 27.4], [18.4, 28.9], [11.4, 23.9]]); assert.deepEqual(hullFaults(r), []); assert.equal(raised(field), field)
+  const list = JSON.parse(readFileSync('scripts/deploy/sources.json', 'utf8')).rooms; for (const [k, bake, from] of [['field', '83907fb', 20.8], ['house', '6e36c45', 8.6], ['market', '3661932', 15.4]] as const) if (list[k].bake === bake) assert.equal(list[k].hullFrom, from, k)
+})
+test('a vault that comes down again is as high as its highest point', () => { assert.deepEqual(heightsOf(raised(field, 20.8).hull.profile), [20.8, 28.9]); assert.match(readFileSync('src/metal/engine/house.ts', 'utf8'), /h\.axis\[1\], \.\.\.heightsOf\(p\)\)/) })
