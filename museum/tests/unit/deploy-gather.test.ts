@@ -90,3 +90,7 @@ test('the shadow maps of a skin follow their lamps when others leave the list', 
   const l = lampsIn({ skins: { dish: { shadow: { beams: [0] } }, wall: {} } }, [{ gleam: false }, {}, { gleam: false }, {}], { dish: { shadow: { beams: [3, 1, 2] } } })
   assert.equal(l.beams.length, 2); assert.equal(l.lights.length, 4); assert.deepEqual(l.skins.dish.shadow?.beams, [1, 0, -1]); assert.deepEqual(l.skins.wall, {})
 })
+test('a bake that was only mended has a word behind its name, its skins keep theirs', () => {
+  const d = 'a'.repeat(64), l = (form?: string) => ({ rooms: { crown: { bake: '460a50e', expose: 0, zip: d, skins: 'b'.repeat(64), form } }, works: [], refused: {} }) as never
+  assert.deepEqual(archives(l('sewn')).map((a) => a.zip), ['crown-460a50e-sewn.zip', 'crown-460a50e-skins.zip']); assert.deepEqual(faults(l('sewn')), []); assert.match(faults(l('../x')).join(), /no form/)
+})
