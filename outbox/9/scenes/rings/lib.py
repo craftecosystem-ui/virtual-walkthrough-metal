@@ -237,8 +237,14 @@ def ringed(q, a, size, v0=0.0):
     return P, N, T
 
 
+AWAY = None  # a room may tell where people walk: the seam of what is turned then lies on the side they do not see
+
+
 def turned(q, n, at=(0, 0, 0), size=None, a0=0.0, a1=TAU, turn=0.0):
     out = []
+    if AWAY and turn == 0 and abs(a1 - a0 - TAU) < 1e-6:
+        a0 = AWAY(at)
+        a1 = a0 + TAU
     v = 0.0
     for r in runs(q, 50):
         P, N, T = rooms.ring(r, n, a0, a1, size or float(r[:, 0].max()), v)
@@ -341,8 +347,9 @@ class Ring:
 
     COARSE = .03
 
-    def far(self):
-        """far.glb: the same room for eyes a hall away, on the same light picture."""
+    def far(self, file="far.glb", small=None, coarse=None, plain=.012, instead=True):
+        """far.glb: the same room for eyes a hall away, on the same light picture; or a step between the two, under another name."""
+        small, coarse = self.SMALL if small is None else small, self.COARSE if coarse is None else coarse
         r, charts = self.room, {}
         for q in r.rows:
             lo, hi, d = q[6].min(0), q[6].max(0), q[8]
@@ -353,16 +360,16 @@ class Ring:
         charts = {c: (a, b, d * 20) for c, (a, b, d) in charts.items()}
         at, _ = web.pack(charts, r.size)
         got, tally = {}, {}
-        for mesh, skin, chart, P, N, T, L, I, dens, name, own in [*r.rows, *((*q[:3], q[3] + [0, self.Y, 0], *q[4:]) for q in self.afar)]:
-            if name.startswith(self.SMALL) and not name.startswith(("bars of", "seams of the roof")):
+        for mesh, skin, chart, P, N, T, L, I, dens, name, own in [*r.rows, *((*q[:3], q[3] + [0, self.Y, 0], *q[4:]) for q in (self.afar if instead else []))]:
+            if name.startswith(small) and not name.startswith(("bars of", "seams of the roof")):
                 continue
-            q = web.thin((P, N, T, I), {"L": L, "grid": lattice(len(P), I)}, .012 if name in ("inner wall", "floor", "ceiling") else self.COARSE, rad(75))
+            q = web.thin((P, N, T, I), {"L": L, "grid": None if name.startswith("ground of") else lattice(len(P), I)}, plain if name in ("inner wall", "floor", "ceiling") else coarse, rad(75))
             if not len(q[4]):
                 continue
-            got.setdefault(skin, []).append((*q[:3], web.light(q[3].astype(np.float64), charts[chart], at[chart], r.size), q[4]))
+            got.setdefault(mesh, (skin, []))[1].append((*q[:3], web.light(q[3].astype(np.float64), charts[chart], at[chart], r.size), q[4]))
             tally[name] = tally.get(name, 0) + len(q[4])
-        web.glb(r.dir / "far.glb", {s: (s, *web.order(web.weld(v))) for s, v in sorted(got.items())})
-        print(f"  far.glb: {sum(tally.values()):,} triangles, {(r.dir / 'far.glb').stat().st_size / 1e6:.2f} MB, " + ", ".join(f"{a} {b:,}" for a, b in sorted(tally.items(), key=lambda q: -q[1])[:12]))
+        web.glb(r.dir / file, {m: (s, *web.order(web.weld(v))) for m, (s, v) in sorted(got.items())})
+        print(f"  {file}: {sum(tally.values()):,} triangles, {(r.dir / file).stat().st_size / 1e6:.2f} MB, " + ", ".join(f"{a} {b:,}" for a, b in sorted(tally.items(), key=lambda q: -q[1])[:12]))
 
     def plain(self):
         """Simple stand-ins of true size, by works.json: the works proposed for the stands."""
@@ -386,7 +393,16 @@ class Ring:
                 out.append(dict(id=named.get(q["id"], {}).get("work") or f"plain-{q['id']}-{i + 1}", **getattr(self, "poses", {}).get(q["id"], {}), x=q["x"] + k * math.cos(m), y=self.tops[q["id"]]["top"], z=q["z"] + k * math.sin(m), size=v, turn=-math.degrees(m)))
         return out
 
+    def turned_to(self):
+        """How each work is turned about the upright, in degrees, as the drawings have it: 0 looks to +z. room.json tells it for every stand, so that nobody has to guess."""
+        for q in stands(self.me):
+            if q["id"] in self.tops:
+                m = getattr(self, "turns", {}).get(q["id"], math.atan2(q["x"], -q["z"]))
+                self.tops[q["id"]]["turn"] = round(-math.degrees(m) % 360, 2)
+        return {k: {"turn": v["turn"]} for k, v in sorted(self.tops.items())}
+
     def finish(self, hull, captures, works=()):
+        self.turned_to()
         r, me, Y = self.room, self.me, self.Y
         r.rows = [(m, sk, c, P + [0, Y, 0], *rest) for m, sk, c, P, *rest in r.rows]
         flames = np.concatenate([np.asarray(f, float).reshape(-1, 4) for f in r.flames]) + [0, Y, 0, 0] if r.flames else np.zeros((0, 4))

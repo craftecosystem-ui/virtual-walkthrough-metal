@@ -230,6 +230,8 @@ class Room:
         B = np.cross(t, A)
         g = np.linspace(0, TAU, n + 1)[None, :, None]
         r = np.broadcast_to(np.asarray(r, float), (len(C),))
+        if self.back and .02 < r.max() < .15:  # a rim: finer light, and its border underneath instead of along the top; whole steps, so that its corners stay
+            g, dens = g + TAU * (n // 2) / n, dens * (3 if dens < .8 else 1)
         N = np.cos(g) * A[:, None] + np.sin(g) * B[:, None]
         P = C[:, None] + r[:, None, None] * (np.cos(g) * A[:, None] * flat + np.sin(g) * B[:, None])
         slope = np.gradient(r) / np.maximum(np.linalg.norm(np.gradient(C, axis=0), axis=1), 1e-9)
@@ -259,7 +261,7 @@ class Room:
         (at / "room.npz.tmp.npz").replace(at / "room.web")
         (skin / "table.json").write_text(json.dumps({m: table[v[0]] for m, v in mesh.items()}), encoding="utf-8")
         lights = [dict(name=l.get("name", l["kind"]), kind="POINT" if l["kind"] == "lamp" else "AREA", at=l["at"], power=l["power"], colour=l["colour"], size=l["size"], **({"to": l["to"], "spread": l["spread"]} if "to" in l else {"dark": True})) for l in self.lamps]
-        works = [dict(id=g.get("work", g["stand"]), x=g["at"][0], y=g["at"][1], z=g["at"][2], size=g["size"], turn=g.get("turn", 0), **{k: g[k] for k in ("scale", "pose", "look") if k in g}) for g in self.guests]
+        works = [dict(id=g.get("work", g["stand"]), x=g["at"][0], y=g["at"][1], z=g["at"][2], size=g["size"], turn=g.get("turn", 0), **{k: g[k] for k in ("scale", "pose", "shift", "look") if k in g}) for g in self.guests]
         ghosts = [m for m, v in mesh.items() if "glowColour" in table[v[0]]]
         (at / "info.json").write_text(json.dumps(dict(centre=[0, 0], lights=lights, works=works, ghosts=ghosts, tops={k: v["top"] for k, v in self.stands.items()})), encoding="utf-8")
 
@@ -276,10 +278,15 @@ class Room:
             w = {"file": g["work"], "at": [round(float(v), 4) + 0.0 for v in (x, y if k > 1 else y - floor, z)], "turn": round(float(g.get("turn", 0)) % 360, 2)}
             if g.get("pose") is not None:
                 w["pose"] = [[round(float(v), 6) + 0.0 for v in r] for r in g["pose"]]
+            if g.get("shift") is not None:
+                w["shift"] = [round(float(v), 5) + 0.0 for v in g["shift"]]
             if k > 1:
                 w["scale"] = k
             s = out[g["stand"]]
-            s["large" if k > 1 else "second" if s.get("small", w)["file"] != w["file"] else "small"] = w  # two works may share a stand
+            if g.get("second"):  # two works may share a stand
+                s.setdefault("second", {})["large" if k > 1 else "small"] = w
+            else:
+                s["large" if k > 1 else "second" if s.get("small", w)["file"] != w["file"] else "small"] = w
         (HERE.parent / "rooms" / self.me / "stands.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8", newline="\n")
         return out
 

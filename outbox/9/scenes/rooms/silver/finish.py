@@ -4,6 +4,7 @@ import inspect
 import json
 from pathlib import Path
 
+import base
 import form
 
 spec = importlib.util.spec_from_file_location("finish_bell", Path(form.__file__).with_name("finish.py"))
@@ -31,5 +32,8 @@ for w in info["works"]:                                   # each work in its tru
         s.pop(k, None)
     more = {"at": [round(w[k], 4) for k in "xyz"], "turn": round(w["turn"], 2)}
     s["large" if w.get("large") else "small"] = {"file": w["id"], **more, **({"scale": w["scale"]} if w.get("large") else {})}
+for n, w in base.SOON.items():                            # a place that waits for its work: where it will stand, and which
+    if n not in [v["spot"] for v in info["works"]]:
+        q["stands"][f"silver-{n}"]["place"] = {"file": w["id"], "at": [round(float(v), 4) for v in base.SPOTS[n]], "turn": round(-base.BLIND[base.GUESTS[n][1]][1], 2)}
 p.write_text(json.dumps(q, indent=1), encoding="utf-8")
 print("live lamps", len(q["beams"]), "of", len(info["lights"]))
