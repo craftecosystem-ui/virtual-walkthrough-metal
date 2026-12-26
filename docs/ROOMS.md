@@ -46,7 +46,7 @@ the light that the lamps themselves send to the metal of the room; light thrown 
 | Bidri | 68 | 57 | 0 | 39 % | 0 | |
 | Bronze | 47 | 47 | 0 | 0 | 0 | use the list `rooms/bronze/beams.json`: seven lamps are weaker than in the bake |
 | Iron | 46 | 44 | 0 | 29 % in the bake, with the list not reckoned anew | 0 | use the list `rooms/iron/beams.json`: five lamps more than in the bake |
-| Silver | 86 | 55 | 23 | 64 % | 0 | |
+| Silver | 89 | 58 | 23 | 64 % in the bake | 0 | use the list `rooms/silver/beams-d561fb5.json` (66 lamps): horn, tureen and goblet were too dark in the bake |
 | Fire | 101 | 68 | 0 | 48 % | 0 | |
 | House | 372 | 154 | 0 | 97 % | 0 | |
 | Body | 179 | 175 | 0 | 16 % | 0 | |
