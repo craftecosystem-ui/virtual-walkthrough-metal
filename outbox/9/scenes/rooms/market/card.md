@@ -26,6 +26,6 @@ Drawn by the path tracer from the bake 3661932, with the lamps as baked: `door`,
 
 ## The three weakest things left
 
-1. In the wide view two enlarged coins on the west side are still dull.
+1. In the wide view two enlarged coins on the east side (`2d650f57`, `96fe1a40`) are still dull.
 2. Close by, some of the vessels in the walls show their corners.
 3. The real coins stay tiny; the enlarged one carries them.
