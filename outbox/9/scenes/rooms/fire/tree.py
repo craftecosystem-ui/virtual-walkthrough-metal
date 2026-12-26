@@ -6,6 +6,7 @@ import numpy as np
 import layout
 from layout import *
 from shape import *
+from field import lumps
 
 # the outline of a mould: half width and height, mouth down, like a bell
 BELL = np.array([(.485, 0), (.525, .010), (.547, .036), (.545, .070), (.520, .120), (.470, .27), (.425, .55), (.395, .90), (.365, 1.17), (.315, 1.33), (.220, 1.44), (.100, 1.485), (0, 1.495)])
@@ -39,17 +40,6 @@ LIP = .024
 RIM = .1440  # width of the picture of the broken clay: over the outer edge, across the face (WIDE), over the inner edge
 
 
-def lumps(P, seed, sizes=((.16, 1.0), (.070, .55), (.032, .30))):
-    """A soft uneven field in the room itself, about -1 to 1: waves of these lengths in all directions."""
-    rng = np.random.default_rng(seed)
-    out, all_ = 0.0, 0.0
-    for long, much in sizes:
-        d = unit(rng.standard_normal((7, 3)))
-        out = out + much * np.sin(P @ d.T * (2 * math.pi / long * rng.uniform(.7, 1.3, 7)) + rng.uniform(0, 6.28, 7)).sum(-1) / 2.6
-        all_ += much
-    return out / all_
-
-
 def broken(s, name, a, b, n, seed=0, step=.045, across=6):
     """The face where clay was parted, between its outer line a and its inner line b (same number of places): a shallow, uneven swelling, so that no edge is sharp and nothing is flat."""
     n = np.asarray(n, float)
@@ -76,7 +66,7 @@ def rim(s, a, b, k, seed=0):
     la, lb = (np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))] for q in (a, b))
     key = .30 if seed % 2 else .70  # where the mortice sits, of the way round
     d = np.array([-.045, -.036, -.029, 0, .029, .036, .045]) / la[-1]
-    t = np.unique(np.r_[la / la[-1], np.linspace(0, 1, int(la[-1] / .055)), key + d])
+    t = np.unique(np.r_[la / la[-1], np.linspace(0, 1, int(la[-1] / .076)), key + d])
     t = t[np.r_[True, np.diff(t) > .0016]]
     t[-1] = 1
     line = lambda q, l: np.stack([np.interp(t, l / l[-1], q[:, i]) for i in (0, 1)] + [0 * t], -1)
@@ -206,33 +196,41 @@ def skinned(s, name, C, r, seed=0, n=26, step=.030, seam=.55, laps=1.0, runs=0):
     grid(s, name, GOLD_, P, N, np.stack([around, np.broadcast_to(t[:, None], P.shape[:2])], -1))
 
 
-def sawn(s, at, d, r, seed=0, name="tree", skin="sawncut"):
-    """Where a runner was cut off: an even bright face with the strokes of the saw, its edge bevelled and a little torn."""
-    d = unit(np.asarray(d, float))
-    k = 48
-    u = unit(np.cross([0, 1, 0] if abs(d[1]) < .9 else [1, 0, 0], d))
-    v = np.cross(d, u)
-    g = np.linspace(0, 2 * np.pi, k + 1)
-    e = np.cos(g)[:, None] * u + np.sin(g)[:, None] * v
-    wob = 1 + .05 * np.sin(2 * g + seed) + .03 * np.sin(5 * g + 2 * seed)
-    ring = lambda q, h: np.asarray(at, float) + e * (r * q * wob)[:, None] + d * h
-    flat_ = np.stack([np.stack([np.cos(g), np.sin(g)], -1) * (r * wob)[:, None] * q for q in (0, .90)])
-    grid(s, name, skin, np.stack([ring(0, 0), ring(.90, 0)]), np.broadcast_to(d, (2, k + 1, 3)), flat_)
-    P = np.stack([ring(.90, 0), ring(.97, -.0022), ring(1.0, -.007)])
-    grid(s, name, GOLD_, P, np.stack([unit(d + .35 * e), unit(d + e), e]), np.stack([np.stack([np.cos(g), np.sin(g)], -1) * r * q for q in (.90, .97, 1.05)]))
-
-
 def stub(s, C, r, y, way, seed=0, R=.036, long=.075):
-    """What is left of a side runner on the stem."""
+    """What is left of a side runner on the stem: not quite round, knocked off a little askew, its burrs taken down with a file, so that it has flats, and worn by hands."""
+    rng = np.random.default_rng(seed + 900)
     i = int(np.argmin(np.abs(C[:, 1] - y)))
-    d = unit(np.array([math.sin(way), .10, math.cos(way)]))
-    a = C[i] + d * r[i] * .80
-    b = C[i] + d * (r[i] + long)
-    rr = np.linspace(0, 1, 7)
-    c = a + (b - a) * rr[:, None]
-    q = R * (1 + 1.1 * np.exp(-(rr * np.linalg.norm(b - a) - .15 * r[i]).clip(0) / .022))
-    skinned(s, "tree", c, q, seed, n=44, step=.036, laps=0, seam=.3)
-    sawn(s, b, d, R, seed)
+    d = unit(np.array([math.sin(way), .10 + rng.uniform(-.12, .10), math.cos(way)]))
+    a, b = C[i] + d * r[i] * .80, C[i] + d * (r[i] + long * rng.uniform(.75, 1.15))
+    u = unit(np.cross([0, 1, 0], d))
+    v = np.cross(d, u)
+    n, whole = 32, float(np.linalg.norm(b - a))
+    g = np.linspace(0, 2 * np.pi, n + 1)
+    t = np.r_[np.linspace(0, .93, 7), 1.0]
+    oval = 1 + rng.uniform(.10, .17) * np.cos(2 * (g - rng.uniform(0, np.pi)))
+    q = R * oval * (1 + .85 * np.exp(-(t * whole - .15 * r[i]).clip(0) / .022))[:, None]
+    e = np.cos(g)[:, None] * u + np.sin(g)[:, None] * v
+    q = q * (1 + .07 * lumps(a + (b - a) * t[:, None, None] + e * q[..., None], seed, ((.060, 1.0), (.026, .6))))
+    for _ in range(4):  # flats of the file, each from some way in to the end
+        to, deep, start = rng.uniform(0, 2 * np.pi), rng.uniform(.80, .92), rng.uniform(.35, .75)
+        cut = R * (deep + 1.6 * np.clip(start - t, 0, 1))[:, None] / np.maximum(np.cos(g - to), .2)
+        q = np.minimum(q, cut)
+    q[-1] *= .90  # the edge is worn round
+    lean_ = .22 * (np.cos(g - rng.uniform(0, 2 * np.pi)) * q[-2])  # the end is not square to it
+    P = a + d * (whole * t)[:, None, None] + e * q[..., None] + d * (lean_[None] * np.clip((t - .5) / .5, 0, 1)[:, None])[..., None]
+    P[:, -1] = P[:, 0]
+    N = unit(np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0)))
+    N = N * np.sign((N[2] * e).sum(-1).mean())
+    N[:, 0] = N[:, -1] = unit(N[:, 0] + N[:, -1])
+    way_ = np.concatenate([np.zeros((1, n + 1)), np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=2), axis=0)])
+    grid(s, "tree", "filed", P, N, np.stack([np.repeat((g * R * 1.35)[None], len(t), 0), way_], -1))
+    mid = P[-1, :-1].mean(0)
+    end = np.stack([mid + (P[-1] - mid) * k for k in (1, .5, 0)])
+    end[1] += d * .0012 * lumps(end[1], seed + 3, ((.03, 1.0),))[:, None]
+    face = unit(np.cross(P[-1, n // 4] - mid, P[-1, 0] - mid))
+    face = face * np.sign(face @ d)
+    flat_ = np.stack([(end - mid) @ u, (end - mid) @ v], -1)
+    grid(s, "tree", "filed", end, np.broadcast_to(face, end.shape), flat_)
 
 
 def flow(s, pts, r0, r1, n=10, step=.16, root=0.0, tip=0.0, swell=(), seed=0, seam=True, drips=0, name="tree", cap=False, close=None):
@@ -300,7 +298,7 @@ def piece(s, kind, p, d, k=1.0, seed=0):
         disc(s, "twig", GOLD_, p + down * .112 * k, (0, -1, 0), .047 * k, 10)
     elif kind == 1:  # coin
         c = p + down * .050 * k
-        spun(s, "twig", GOLD_, np.array([(0, -.007), (.040, -.007), (.043, -.010), (.050, -.008), (.050, .008), (.043, .010), (.040, .007), (0, .007)]) * k, c, unit(d + .35 * e), 14)
+        spun(s, "twig", GOLD_, np.array([(0, -.007), (.040, -.007), (.043, -.010), (.050, -.008), (.050, .008), (.043, .010), (.040, .007), (0, .007)]) * k, c, unit(d + .35 * e), 10)
     elif kind == 2:  # leaf
         v, u = np.linspace(0, 1, 7), np.linspace(-1, 1, 5)
         w = .042 * k * np.array([.12, .62, .95, 1, .78, .42, .02])
@@ -328,10 +326,10 @@ def twig(s, a, d, L, r, kind, seed=0, lift=.30, k=2.9):
     a = np.asarray(a, float)
     p = [a, a + d * L * .42 + y * L * lift, a + d * L * .82 + y * L * lift * .85, a + d * L - y * L * .05]
     if kind is None:  # sawn off
-        C, q = flow(s, p[:2], r, r * .85, 7, .12, root=r * .9, seed=seed, seam=False, name="twig")
-        disc(s, "twig", "cutbronze", C[-1] + unit(C[-1] - C[-2]) * .0005, C[-1] - C[-2], q[-1], 7)
+        C, q = flow(s, p[:2], r, r * .85, 6, .16, root=r * .9, seed=seed, seam=False, name="twig")
+        disc(s, "twig", "cutbronze", C[-1] + unit(C[-1] - C[-2]) * .0005, C[-1] - C[-2], q[-1], 6)
         return
-    C, q = flow(s, p, r, r * .62, 7, .13, root=r * .9, tip=r * .5, seed=seed, seam=False, name="twig")
+    C, q = flow(s, p, r, r * .62, 6, .19, root=r * .9, tip=r * .5, seed=seed, seam=False, name="twig")
     piece(s, kind, C[-1] - [0, q[-1] * .3, 0], d, k, seed)
 
 
@@ -466,11 +464,11 @@ def east(seed=0, high=7.25, channel=(0, 0, 1)):
         if x:  # up, out and down into the crown of the mould, as a thick runner bends
             g = math.copysign(1, x)
             p = [(0, 4.55, 0), (g * .48, 5.05, .06), (g * 1.05, 5.20, .20), (top[0] * .93, 4.55, top[2] * .85), (top[0], 3.55, top[2]), top]
-            B, b = flow(s, p, .098, .080, 13, .15, root=.075, tip=.085, swell=((.32, .022), (.66, .026)), seed=seed + 7 + i, drips=9)
+            B, b = flow(s, p, .098, .080, 11, .19, root=.075, tip=.085, swell=((.32, .022), (.66, .026)), seed=seed + 7 + i, drips=9)
             along(s, B, b, (.16, .27, .38, .50, .62), .50, seed + 3 * i)
         else:
             p = [(0, 3.95, 0), (0, 4.42, .34), (0, 4.28, top[2] * .88), (0, 3.55, top[2] * 1.04), top]
-            B, b = flow(s, p, .105, .090, 13, .14, root=.075, tip=.095, swell=((.45, .025),), seed=seed + 5, drips=5)
+            B, b = flow(s, p, .105, .090, 11, .18, root=.075, tip=.095, swell=((.45, .025),), seed=seed + 5, drips=5)
             along(s, B, b, (.40, .60), .42, seed + 1)
         for a, h in ((-.7, .11), (.5, .16), (1.9, .08)):  # it ran over the crown and froze there
             q = top + np.array([math.sin(a) * .16, .02, -abs(math.cos(a)) * .16]) * k
@@ -559,7 +557,7 @@ def bell(s, lights, R=1.40, base=1.05):
     m *= np.sign(m[len(m) // 2, 0])
     O = M + m * .085
     O[0] = (R + .085, base)
-    # the bell, just cast: dark red at the rim, orange at the crown, under a thin skin of slag that cracks
+    # the bell, still glowing: hottest where it is thick, nearly black at the crown, with plates of scale (skins.hotbell)
     a = np.linspace(0, 2 * np.pi, n + 1)
     for i, (u, v, mid, high) in enumerate(hot_bands(M)):
         P = np.stack([M[u:v + 1, :1] * np.sin(a), np.repeat(M[u:v + 1, 1:], n + 1, 1), -M[u:v + 1, :1] * np.cos(a)], -1)
@@ -592,7 +590,9 @@ def bell(s, lights, R=1.40, base=1.05):
         d = np.array([math.sin(g), 0, -math.cos(g)])
         rod(s, "bellmould", "castgold", d * .40 + [0, y - .10, 0], d * .40 + [0, y + .42 + .06 * math.sin(3 * g), 0], .013, 6)
     g = math.radians(262)  # its light falls out of the open side on the brick, the cope and the ladle above
-    lights.append(dict(name="bellglow", kind="AREA", at=(1.75 * math.sin(g), base + .60, -1.75 * math.cos(g)), to=(3.2 * math.sin(g), base + .45, -3.2 * math.cos(g)), power=85, colour=(1, .12, .012), size=(1.3, .5), spread=175))
+    lights.append(dict(name="bellglow", kind="AREA", at=(1.75 * math.sin(g), base + .60, -1.75 * math.cos(g)), to=(3.2 * math.sin(g), base + .45, -3.2 * math.cos(g)), power=110, colour=(1, .12, .012), size=(1.3, .5), spread=175))
+    # and back on the lip of the pit, the broken faces of the cope and its foot
+    lights.append(dict(name="bellrim", kind="AREA", at=(1.95 * math.sin(g), base + .30, -1.95 * math.cos(g)), to=(.6 * math.sin(g), base + .55, -.6 * math.cos(g)), power=55, colour=(1, .12, .012), size=(1.9, .4), spread=165))
     a = math.radians(298)  # and on the arches beside it, as far as the cope lets it out
     lights.append(dict(name="bellbrick", kind="AREA", at=(1.8 * math.sin(g), base + .9, -1.8 * math.cos(g)), to=(1.8 * math.sin(g) + 10 * math.sin(a), base + 2.3, -1.8 * math.cos(g) - 10 * math.cos(a)), power=400, colour=(1, .12, .012), size=(1.1, .5), spread=80))
     return y + .48

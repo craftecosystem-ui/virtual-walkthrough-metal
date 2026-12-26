@@ -14,8 +14,7 @@ from count import read
 import web
 
 ME = "fire"
-SHOWN = ("bench", "wall", "probe", "landing")  # these show themselves (`lamps`), so they are no beams
-BAKED = ("rim", "inner", "hearth", "hearthfire", "charge", "treefoot", "embers", "sky", "ladle", "bellbrick")  # only in the baked light: the engine carries 36 lamps, no more
+SHOWN = ("bench", "wall", "probe", "landing", "inner")  # the first two show themselves (`lamps`), the last ones burn inside closed ovens: a beam knows no walls and would shine through the brick
 NOTES = [
     "The pit and its mouth are open to the Round above: gaps there are the plan's own.",
     "Eight places of work stand on the floor (plan: play); their benches count as floor of another height.",
@@ -48,9 +47,9 @@ def main():
     names = {n for f in ("room", "middle", "far") for n, _, _ in read(to / f"{f}.glb")}
     caps = [{"file": c["file"], "at": c["at"]} for c in job.get("captures", []) if not c["file"].startswith("probe")]
     lamps = [{"at": l["at"], "size": .13, "kind": "lantern"} for l in info["lights"] if l["name"] in ("bench", "wall")]
-    live = [l for l in info["lights"] if l["name"] not in SHOWN + BAKED and not (l["name"] == "window" and l.get("dark"))]
-    if len(live) + len(lamps) > 36:
-        raise SystemExit(f"{len(live)} + {len(lamps)} lamps, 36 are allowed")
+    # every lamp is named, for the engine gathers all of them into one grid; `dark` marks those whose gleam nobody may see, because what glows there stands in the panoramas
+    live = [l for l in info["lights"] if l["name"] not in SHOWN]
+    rays = [{**b, "dark": True} if l.get("dark") else b for l, b in zip(live, beams(live))]
     stands = {k: {"top": round(v, 3)} for k, v in info["tops"].items()}
     for w in info["works"]:
         stands[w["spot"]]["large" if w.get("large") else "small"] = {"file": w["id"], "at": [round(w[k], 4) for k in "xyz"], "turn": round(w["turn"], 2), **{k: w[k] for k in ("pose", "scale") if k in w}}
@@ -60,7 +59,7 @@ def main():
     web.room(ME, {k: v for k, v in table.items() if k in names}, caps, hull, lamps,
              covers=["fire-hall-north", "fire-hall-south", "fire-east", "fire-west"],
              stands=stands,
-             beams=beams(live), open=True, mirrors=[c["at"] for c in job.get("mirrors", [])], blocked=blocked(), known=NOTES)
+             beams=rays, open=True, mirrors=[c["at"] for c in job.get("mirrors", [])], blocked=blocked(), known=NOTES)
     mb = lambda g: round(sum(f.stat().st_size for f in to.glob(g)) / 1e6, 1)
     print("MB: shapes", mb("room.glb"), "far", mb("far.glb"), "skins as PNG", mb("*.png"), "light", mb("light.npy"), "captures", mb("cap-*.npy"))
     print("room.json", len(lamps), "lamps", len(live), "beams", sorted(names - set(table)), "without pictures")

@@ -7,19 +7,132 @@ import numpy as np
 from layout import *
 from shape import *
 import smith
+from field import lumps
 from level import lick, mouth
 
 BACK = -(OUTER - 18.6)
 MOVES = []
 
 
+def plank(s, name, skin, x0, x1, z0, z1, y0, y1, seed=0, worn=1.0):
+    """A board along x as an adze and years leave it: edges worn round, one longer than the next, hollowed where hands and work lie."""
+    rng = np.random.default_rng(seed)
+    n = max(5, int(round((x1 - x0) / .24)) + 1)
+    x = np.linspace(x0 + rng.uniform(-.012, .012), x1 + rng.uniform(-.012, .012), n)
+    r = min(.011, (y1 - y0) * .3)
+    sec = np.array([(z0 + .004, y0), (z0, y0 + r), (z0, y1 - r), (z0 + r * .35, y1 - r * .35), (z0 + r * 1.2, y1), ((z0 + z1) / 2, y1), (z1 - r * 1.2, y1), (z1 - r * .35, y1 - r * .35), (z1, y1 - r), (z1, y0 + r), (z1 - .004, y0), (z0 + .004, y0)])
+    P = np.stack([np.repeat(x[:, None], len(sec), 1), np.repeat(sec[None, :, 1], n, 0), np.repeat(sec[None, :, 0], n, 0)], -1)
+    f = lumps(P, seed, ((.55, 1.0), (.21, .6)))
+    top, front = sec[:, 1] > y1 - r * .5, (sec[:, 0] > z1 - r) & (sec[:, 1] > y0 + r * .5)
+    P[..., 1] += worn * (.0022 * f - .0016) * top
+    P[..., 2] -= worn * .0045 * np.clip(lumps(P, seed + 1, ((.33, 1.0), (.12, .7))) + .25, 0, 1) * front
+    P[..., 2] += .0016 * f * (sec[:, 1] > y0 + r * .5) * (sec[:, 0] < z0 + r)
+    P[:, -1] = P[:, 0]
+    P[[0, -1], :, 1] -= .004 * top  # the ends of the top are worn down
+    c = P.mean((0, 1))
+    way = np.r_[0, np.cumsum(np.linalg.norm(np.diff(sec, axis=0), axis=1))]
+    N = unit(np.cross(np.gradient(P, axis=0), np.gradient(P, axis=1)))
+    N[:, 0] = N[:, -1] = [0, -1, 0]
+    N *= np.sign((N * (P - c))[..., 1:].sum())
+    u = rng.uniform(0, 1.5)
+    grid(s, name, skin, P, N, np.stack([P[..., 0] + u, np.repeat((way + rng.uniform(0, 1))[None], n, 0)], -1))
+    for k, g in ((0, -1), (-1, 1)):
+        E = np.stack([P[k, :-1], np.broadcast_to(P[k, :-1].mean(0), P[k, :-1].shape)])
+        E = np.concatenate([E, E[:, :1]], 1)
+        grid(s, name, skin, E, np.broadcast_to([g, 0, 0.], E.shape), E[..., [1, 2]] + u)
+
+
 def bench(s, x0, x1, z0, z1, h, skin="wood", leg=.09, shelf=True):
-    block(s, "bench", skin, (x0, x1), (h - .07, h), (z0, z1), .012, under=True)
-    for x in (x0 + .10, x1 - .10):
-        for z in (z0 + .10, z1 - .10):
-            block(s, "bench", "darkwood", (x - leg / 2, x + leg / 2), (0, h - .07), (z - leg / 2, z + leg / 2), .006)
+    """A workman's bench: two or three thick boards with gaps, legs a little splayed, rails with pegged tenons."""
+    seed = int(abs(x0 * 100) + abs(z0 * 1000) + h * 100)
+    rng = np.random.default_rng(seed)
+    k = max(2, int(round((z1 - z0) / .30)))
+    cut = np.r_[z0, np.sort(z0 + (z1 - z0) * (np.arange(1, k) / k + rng.uniform(-.05, .05, k - 1))), z1]
+    for i in range(k):
+        plank(s, "bench", skin, x0, x1, cut[i] + .0025, cut[i + 1] - .0025, h - .07 + rng.uniform(-.004, .004), h - (.0012 * i if i else 0), seed + i)
+    P = {}
+    for a, x in enumerate((x0 + .12, x1 - .12)):
+        for b, z in enumerate((z0 + .09, z1 - .09)):
+            o = np.array([(-1, 1)[a] * .035, 0, (-1, 1)[b] * .018])
+            foot, head = np.array([x, 0, z]) + o, np.array([x, h - .068, z])
+            w = leg / 2 * rng.uniform(.93, 1.05)
+            c = .20 * w
+            q = np.array([(-w, -w + c), (-w + c, -w), (w - c, -w), (w, -w + c), (w, w - c), (w - c, w), (-w + c, w), (-w, w - c), (-w, -w + c)])  # its corners planed off
+            t = np.array([0, .06, .5, 1])
+            C = foot + (head - foot) * t[:, None]
+            f = np.array([.95, 1.0, .985, 1.0])
+            G = C[:, None] + np.stack([q[None, :, 0] * f[:, None], 0 * q[None, :, 0] * f[:, None], q[None, :, 1] * f[:, None]], -1)
+            mid = (q[:-1] + q[1:]) / 2
+            for m in range(8):
+                nn = unit(np.array([mid[m, 0], 0, mid[m, 1]]))
+                V = G[:, m:m + 2]
+                l = np.linalg.norm(q[m + 1] - q[m])
+                grid(s, "bench", "darkwood", V, np.broadcast_to(nn, V.shape), np.stack([np.repeat((t * h)[:, None], 2, 1), np.repeat(np.array([[.13 * m, .13 * m + l]]), 4, 0)], -1))
+            P[a, b] = (foot, head)
+    at = lambda a, b, y: P[a, b][0] + (P[a, b][1] - P[a, b][0]) * (y / (h - .068))
+    y = min(.20, h * .36)
+    for a in (0, 1):  # rails from front to back, their tenons come through the legs
+        A, B = at(a, 0, y), at(a, 1, y)
+        block(s, "bench", "darkwood", (A[0] - .017, A[0] + .017), (y - .035, y + .035), (A[2] - leg / 2 - .022, B[2] + leg / 2 + .022), .004)
+        rod(s, "bench", "wood", (A[0] + (-1, 1)[a] * (leg / 2 + .004), y, B[2]), (A[0] - (-1, 1)[a] * .02, y, B[2]), .007, 6, ends=True)
     if shelf:
-        block(s, "bench", "darkwood", (x0 + .08, x1 - .08), (.22, .25), (z0 + .08, z1 - .08), .006, under=True)
+        z = np.linspace(z0 + .11, z1 - .11, k + 1)
+        for i in range(k):
+            plank(s, "bench", "darkwood", x0 + .07, x1 - .07, z[i] + .004, z[i + 1] - .004, y + .035, y + .060, seed + 20 + i, .8)
+
+
+def log(s, name, at, r, h, seed=0, spread=1.12, hoops=()):
+    """A block sawn from a trunk: not round, a little wider at the foot, cracked from the rim; the grain stands upright."""
+    x, _, z = at
+    n = 44
+    g = np.linspace(0, 2 * np.pi, n + 1)
+    t = np.array([0, .10, .45, .86, .965, 1.0])
+    k = np.interp(t, [0, .3, .965, 1], [spread, 1.02, 1.0, .965])
+    out = 1 + .030 * np.sin(2 * g + seed) + .022 * np.sin(3 * g + 2 * seed) + .010 * np.sin(7 * g + 3 * seed)
+    rng = np.random.default_rng(seed + 5)
+    for c in rng.choice(n - 2, 4, replace=False) + 1:
+        out[c] -= .055
+    R = r * k[:, None] * out[None]
+    P = np.stack([x + R * np.sin(g), np.repeat((t * h)[:, None], n + 1, 1), z - R * np.cos(g)], -1)
+    P[:, -1] = P[:, 0]
+    N = unit(np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0)))
+    N *= np.sign((N[2] * (P[2] - [x, t[2] * h, z])).sum(-1).mean())
+    N[:, 0] = N[:, -1] = unit(N[:, 0] + N[:, -1])
+    grid(s, name, "darkwood", P, N, np.stack([P[..., 1], np.repeat((g * r)[None], len(t), 0)], -1))
+    wall = lambda y: (r * np.interp(y / h, t, k) * np.maximum(out, 1 + .03 * np.sin(2 * g + seed) + .022 * np.sin(3 * g + 2 * seed) - .004))
+    for y in hoops:  # iron bands, driven on hot: they follow the wood
+        Q = np.stack([np.stack([x + (wall(v) + o) * np.sin(g), np.full(n + 1, v), z - (wall(v) + o) * np.cos(g)], -1) for v, o in ((y, -.004), (y + .001, .0055), (y + .044, .0055), (y + .045, -.004))])
+        e = np.stack([np.sin(g), 0 * g, -np.cos(g)], -1)
+        for i, m in ((0, [0, -1.0, 0]), (1, None), (2, [0, 1.0, 0])):
+            grid(s, name, "blackiron", Q[i:i + 2], np.stack([e, e]) if m is None else np.broadcast_to(m, (2, n + 1, 3)), np.stack([np.repeat((g * r)[None], 2, 0), np.repeat(np.array([[0.], [.045 if m is None else .01]]), n + 1, 1)], -1))
+    top = np.stack([[x, h, z] + (P[-1] - [x, h, z]) * q for q in (1, .55, 0)])
+    top[1, :, 1] -= .003
+    grid(s, name, "darkwood", top, np.broadcast_to([0, 1.0, 0], top.shape), np.stack([np.repeat((g * r * .5)[None], 3, 0), np.repeat(np.array([[r], [.55 * r], [0]]), n + 1, 1)], -1))
+
+
+def vessel(s, name, skin, prof, at, seed=0, n=48, tilt=(0, 1, 0), dents=1.0):
+    """Beaten metal: turned by eye on a stake, so not quite round, its belly a little uneven, a few dents."""
+    q = np.asarray(prof, float)
+    ax = unit(np.asarray(tilt, float))
+    a = unit(np.cross(ax, [0, 0, 1.0]))
+    b = np.cross(ax, a)
+    g = np.linspace(0, 2 * np.pi, n + 1)
+    e = np.cos(g)[:, None] * a + np.sin(g)[:, None] * b
+    P = np.asarray(at, float) + e[None] * q[:, None, :1] + ax * q[:, None, 1:]
+    big = q[:, 0].max()
+    f = lumps(P, 300 + seed, ((1.3 * big, 1.0), (.6 * big, .7)))
+    f = f + .8 * np.cos(2 * g + seed)
+    P = P + e[None] * (dents * .013 * f * q[:, None, 0])[..., None]
+    P[:, -1] = P[:, 0]
+    N = unit(np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0)))
+    d = np.gradient(q, axis=0)
+    want = e[None] * d[:, None, 1:] - ax * d[:, None, :1]
+    N = N * np.where((N * want).sum(-1) < 0, -1, 1)[..., None]
+    flat_ = np.linalg.norm(np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0)), axis=-1) < 1e-9
+    N = np.where(flat_[..., None], unit(want + 1e-9), N)
+    N[:, 0] = N[:, -1] = unit(N[:, 0] + N[:, -1])
+    way = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]
+    grid(s, name, skin, P, N, np.stack([np.repeat((g * big * .8)[None], len(q), 0), np.repeat(way[:, None], n + 1, 1)], -1))
 
 
 def hammer(s, at, d, up=(0, 1, 0), long=.36, head=.11, k=1.0, skin="handiron", kind=0):
@@ -176,9 +289,7 @@ def strike(s, L):
     y = bellows(s, (-1.62, 0, BACK + 1.25), 1.5, .8, turn=-62)
     MOVES.append(("bellows", "strike", (-1.62, y, BACK + 1.25)))
     # anvil on its block
-    turned(s, "anvil", "darkwood", soft([(.36, 0), (.33, .10), (.31, .50), (.31, .53)], .01) if False else [(.36, 0), (.325, .10), (.31, .50), (.29, .52), (0, .52)], n=20)
-    for y in (.10, .40):
-        turned(s, "anvil", "blackiron", [(.325, y), (.338, y), (.332, y + .05), (.31, y + .05)], n=20)
+    log(s, "anvil", (0, 0, 0), .315, .52, 1, hoops=(.10, .40))
     smith.anvil(s, (0, .52, 0))
     for k in (-1, 1):  # spikes with bent heads hold the feet
         for m in (-1, 1):
@@ -250,31 +361,29 @@ def pour(s, L):
     L.append(("inner", (1.0, 1.0, z + .62), 26))
 
 
-def pot(s, at, r, h, glow=False):
+def pot(s, at, r, h, glow=False, n=28):
     """Clay crucible."""
     pr = [(r * .72, 0), (r * .95, h * .3), (r, h * .55), (r * .90, h * .9), (r * .93, h), (r * .80, h), (r * .78, h * .86)]
-    turned(s, "crucible", "clay" if not glow else "incandescent", pr if not glow else pr[2:], at, 14)
-    disc(s, "crucible", "molten" if glow else "charcoal", np.array(at) + [0, h * .87, 0], (0, 1, 0), r * .80, 14)
+    turned(s, "crucible", "clay" if not glow else "incandescent", pr if not glow else pr[2:], at, n)
+    disc(s, "crucible", "molten" if glow else "charcoal", np.array(at) + [0, h * .87, 0], (0, 1, 0), r * .80, n)
 
 
 def raise_(s, L):
     fire = hearth(s, 1.7, 1.0, .78, BACK + .05, flue=.17)
     # one sheet, five steps: disc, dish, bowl, pot, finished water pot
     bench(s, -1.62, -.42, -.42, .38, .62)
-    steps = [([(.21, .006), (0, .006)], (-1.36, .62, .10)), ([(.205, .045), (.17, .018), (.10, .005), (0, .003)], (-.92, .62, -.18)), ([(.185, .10), (.165, .045), (.11, .012), (0, .003)], (-.68, .62, .18))]
-    for pr, at in steps:
-        turned(s, "raising", "copper", pr[::-1], at, 24, outward=False)
-        turned(s, "raising", "copper", [(r * 1.004, y - .003) for r, y in pr[::-1]], at, 24)
-    big = lambda k: [(0, .0), (.10 * k, .004), (.18 * k, .05), (.215 * k, .13), (.20 * k, .21), (.13 * k, .275), (.092 * k, .30), (.095 * k, .33), (.135 * k, .365), (.128 * k, .367), (.086 * k, .33)]
-    turned(s, "raising", "copper", [(0, 0), (.09, .003), (.165, .05), (.185, .14), (.165, .23), (.155, .23)], (-.05, .0, .75), 28)
-    turned(s, "raising", "copper", big(1.05), (1.38, 0, .55), 32)
-    turned(s, "raising", "copper", big(.72), (1.02, 0, .86), 28)
+    two = lambda pr, t=.0022: [(r, y) for r, y in pr] + [(max(r - t, 0), y + (t if r < .6 * max(q for q, _ in pr) else 0)) for r, y in pr[::-1]]  # outside, over the edge, inside
+    for i, (pr, at) in enumerate([([(0, 0), (.10, .001), (.21, .0)], (-1.36, .6205, .10)), ([(0, 0), (.09, .004), (.16, .018), (.205, .047)], (-.92, .6205, -.18)), ([(0, 0), (.10, .010), (.158, .045), (.185, .102)], (-.72, .6205, .19))]):
+        vessel(s, "raising", "beaten", two(pr), at, i, dents=.6)
+    big = lambda k: [(0, 0), (.095 * k, .003), (.155 * k, .030), (.200 * k, .085), (.215 * k, .145), (.200 * k, .205), (.155 * k, .255), (.108 * k, .285), (.092 * k, .305), (.095 * k, .330), (.128 * k, .360), (.137 * k, .366), (.137 * k, .371), (.126 * k, .370), (.092 * k, .335), (.086 * k, .305), (.12 * k, .275)]
+    vessel(s, "raising", "beaten", two([(0, 0), (.09, .003), (.150, .035), (.180, .095), (.185, .145), (.168, .215), (.157, .235)]), (-.05, 0, .75), 11)
+    vessel(s, "raising", "beaten", big(1.05), (1.38, 0, .55), 12)
+    vessel(s, "raising", "beaten", big(.72), (1.02, 0, .86), 13)
     # stake in its stump, a pot half raised on it
-    turned(s, "stump", "darkwood", [(.30, 0), (.27, .08), (.26, .50), (.24, .52), (0, .52)], (.42, 0, 0), 18)
-    turned(s, "stump", "blackiron", [(.27, .40), (.282, .40), (.278, .45), (.26, .45)], (.42, 0, 0), 18)
+    log(s, "stump", (.42, 0, 0), .265, .52, 3, hoops=(.40,))
     tube(s, "stake", "handiron", np.array([(.42, .50, 0), (.42, .78, 0), (.44, .90, 0), (.52, .985, 0), (.68, 1.00, 0)]), np.array([.026, .024, .026, .03, .036]), 8, up=(0, 0, 1))
-    spun(s, "stake", "steel", [(.036, 0), (.048, .02), (.046, .045), (.03, .062), (0, .067)], (.665, 1.0, 0), (1, 0, 0), 12)
-    spun(s, "raising", "copper", [(0, .008), (.09, 0), (.155, -.05), (.17, -.12), (.155, -.17), (.150, -.17), (.163, -.12), (.15, -.053)], (.74, 1.01, 0), (1, .05, 0), 28)
+    spun(s, "stake", "steel", [(.036, 0), (.048, .02), (.046, .045), (.03, .062), (0, .067)], (.665, 1.0, 0), (1, 0, 0), 20)
+    vessel(s, "raising", "beaten", [(0, .008), (.055, .005), (.10, -.006), (.145, -.040), (.166, -.085), (.170, -.125), (.157, -.17), (.153, -.171), (.153, -.168), (.166, -.125), (.162, -.087), (.141, -.044), (.097, -.010), (0, .004)][::-1], (.74, 1.01, 0), 14, tilt=(1, .05, 0))
     hammer(s, (.15, .53, .10), (.2, 0, .95), (0, 1, 0), .34, .15, 1.0, kind=1)
     hammer(s, (-1.45, .632, -.28), (1, 0, -.12), (0, 1, 0), .30, .16, 1.0, kind=2)
     basin(s, 1.45, -1.35, .5, 1.0, .5)
@@ -290,13 +399,38 @@ def shelves(s, ys, w=1.3, skin="darkwood"):
     return z + .19
 
 
+def cushion(s, at, a, b, h):
+    """A seat of hide stuffed with straw: fat in the middle, pressed in where one sat, a seam all round."""
+    g, t = np.linspace(0, 2 * np.pi, 41), np.linspace(-1, 1, 11) * np.pi / 2
+    pw = lambda v, p: np.sign(v) * np.abs(v) ** p
+    G, T = np.meshgrid(g, t)
+    x, z, y = pw(np.cos(T), .55) * pw(np.cos(G), .55) * a, pw(np.cos(T), .55) * pw(np.sin(G), .55) * b, pw(np.sin(T), .75) * h / 2
+    P = np.stack([x, y, z], -1)
+    f = lumps(P, 77, ((.24, 1.0), (.09, .6)))
+    P[..., 1] += .010 * f * np.cos(T) ** .3 - .030 * np.clip(np.sin(T), 0, 1) * np.exp(-((x / a) ** 2 + (z / b) ** 2) * 2.2)
+    P[..., 1] = np.maximum(P[..., 1] + h / 2, .002)
+    P[:, -1] = P[:, 0]
+    N = unit(np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0)) + 1e-12)
+    N *= np.where((N * (P - [0, h / 2, 0])).sum(-1) < 0, -1, 1)[..., None]
+    N[0], N[-1] = [0, -1, 0], [0, 1, 0]
+    N[:, 0] = N[:, -1] = unit(N[:, 0] + N[:, -1])
+    P = P + np.asarray(at, float)
+    up = np.sin(T) > .35
+    flat_ = P[..., [0, 2]]
+    way = np.concatenate([np.zeros((1, 41)), np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=2), axis=0)])
+    round_ = np.stack([np.repeat(np.r_[0, np.cumsum(np.linalg.norm(np.diff(P[5], axis=0), axis=1))][None], 11, 0), way], -1)
+    grid(s, "seat", "leather", P[:9], N[:9], round_[:9])
+    grid(s, "seat", "leather", P[8:], N[8:], flat_[8:])
+    tube(s, "seat", "leather", P[5] * [1, 0, 1] + [0, float(P[5, :, 1].mean()), 0], .006, 5)
+
+
 def chase(s, L):
     # low bench with the bowl of pitch, a plate set in it, punches in rows
     bench(s, -.95, .95, -.35, .42, .56)
-    turned(s, "pitch", "leather", [(.13, .56), (.17, .575), (.155, .60), (.10, .60)], (0, 0, .02), 20)
-    spun(s, "pitch", "blackiron", [(0, -.150), (.08, -.135), (.15, -.075), (.178, 0), (.172, .004), (.165, 0)], (0, .735, .02), (0, .96, .28), 28)
+    turned(s, "pitch", "leather", [(.13, .56), (.17, .575), (.155, .60), (.10, .60)], (0, 0, .02), 40)
+    spun(s, "pitch", "blackiron", [(0, -.150), (.08, -.135), (.15, -.075), (.178, 0), (.172, .004), (.165, 0)], (0, .735, .02), (0, .96, .28), 48)
     c, w = np.array([0, .736, .021]), unit(np.array([0, .96, .28]))
-    spun(s, "pitch", "charcoal", [(.166, -.004), (.10, .010), (0, .012)], c, w, 24)
+    spun(s, "pitch", "charcoal", [(.166, -.004), (.10, .010), (0, .012)], c, w, 48)
     # the plate: a lotus of eight leaves pushed up from behind
     rr, g = np.linspace(0, .118, 12), np.linspace(0, 2 * np.pi, 65)
     R, G = np.meshgrid(rr, g, indexing="ij")
@@ -315,9 +449,9 @@ def chase(s, L):
     for i in range(7):
         a = i * .9
         rod(s, "punch", "steel", (.55 + .03 * math.cos(a), .56, -.05 + .03 * math.sin(a)), (.55 + .05 * math.cos(a), .70, -.05 + .05 * math.sin(a)), .005, 5, ends=True)
-    turned(s, "punch", "clay", [(.045, .56), (.055, .60), (.05, .66), (.046, .66)], (.55, 0, -.05), 12)
+    turned(s, "punch", "clay", [(.045, .56), (.055, .60), (.05, .66), (.046, .66)], (.55, 0, -.05), 32)
     hammer(s, (.30, .575, .30), (.55, 0, -.45), (0, 1, 0), .22, .07, .8)
-    block(s, "seat", "leather", (-.35, .35), (0, .16), (.72, 1.15), .05)
+    cushion(s, (0, 0, .94), .36, .23, .15)
     # shelves of plates, dishes and pitch bowls
     z = shelves(s, (1.35, 2.05, 2.75))
     rng = np.random.default_rng(14)
@@ -341,7 +475,7 @@ def chase(s, L):
 def thread(s, L):
     # a round pit hearth in the floor's sand, and the oven of the moulds at the wall
     C = (-.85, 0, .15)
-    turned(s, "pithearth", "clay", [(.52, 0), (.50, .10), (.44, .16), (.37, .16), (.33, .08), (.33, .02)], C, 26)
+    turned(s, "pithearth", "clay", [(.52, 0), (.50, .10), (.44, .16), (.37, .16), (.33, .08), (.33, .02)], C, 48)
     disc(s, "pithearth", "ember", (C[0], .045, C[2]), (0, 1, 0), .345, 22)
     H = Heap(41)
     for i in range(16):
@@ -349,7 +483,7 @@ def thread(s, L):
         H.stick((C[0] + r * math.cos(g), .085, C[2] + r * math.sin(g)), [H.rng.normal(), H.rng.normal(0, .3), H.rng.normal()], .030, .17)
     H.give(s, "coals", "charcoal")
     for i, (x, z, r) in enumerate(((-.95, .08, .085), (-.72, .26, .075))):
-        turned(s, "threadmould", "clay", [(r * .6, .06), (r, .12), (r * 1.05, .20), (r * .8, .29), (r * .42, .33), (r * .5, .37), (r * .3, .37)], (x, 0, z), 14)
+        turned(s, "threadmould", "clay", [(r * .6, .06), (r, .12), (r * 1.05, .20), (r * .8, .29), (r * .42, .33), (r * .5, .37), (r * .3, .37)], (x, 0, z), 32)
     # low table: clay core, core half wound with wax thread, core wound, the cast in brass
     bench(s, .10, 1.55, -.35, .35, .50)
     y = .50
@@ -358,14 +492,14 @@ def thread(s, L):
     r, h = .095, .27
     pr = np.array(core(r, h))
     for i, a in enumerate(at):
-        turned(s, "threadcore", "clay" if i < 3 else "brass", core(r, h) if i < 2 else [(q * .99, w) for q, w in core(r, h)], a, 18)
+        turned(s, "threadcore", "clay" if i < 3 else "brass", core(r, h) if i < 2 else [(q * .99, w) for q, w in core(r, h)], a, 32)
         if i in (1, 2, 3):
             top = .52 if i == 1 else .84
             n = int(top * h / .0088)
-            t = np.linspace(0, n * 2 * np.pi, n * 14 + 1)
+            t = np.linspace(0, n * 2 * np.pi, n * 11 + 1)
             yy = .006 + t / (2 * np.pi) * .0088
             rr = np.interp(yy, pr[:, 1], pr[:, 0]) + .0028
-            tube(s, "wax" if i < 3 else "thread", "wax" if i < 3 else "brass", np.stack([a[0] + rr * np.sin(t), a[1] + yy, a[2] - rr * np.cos(t)], 1), .0042, 4, up=(0, 1, 0))
+            tube(s, "wax" if i < 3 else "thread", "wax" if i < 3 else "brass", np.stack([a[0] + rr * np.sin(t), a[1] + yy, a[2] - rr * np.cos(t)], 1), .0042, 3, up=(0, 1, 0))
             if i > 1:
                 for k in range(8):
                     g = k * math.pi / 4
@@ -373,10 +507,10 @@ def thread(s, L):
                     t = np.linspace(0, 4 * np.pi, 22)
                     q = np.linspace(.022, .004, 22)
                     e = np.array([math.cos(g), 0, math.sin(g)])
-                    tube(s, "wax" if i < 3 else "thread", "wax" if i < 3 else "brass", p + (q * np.cos(t))[:, None] * e + (q * np.sin(t))[:, None] * np.array([0, 1, 0]), .0035, 4, up=(math.sin(g), 0, -math.cos(g)))
+                    tube(s, "wax" if i < 3 else "thread", "wax" if i < 3 else "brass", p + (q * np.cos(t))[:, None] * e + (q * np.sin(t))[:, None] * np.array([0, 1, 0]), .0035, 3, up=(math.sin(g), 0, -math.cos(g)))
     t = np.linspace(0, 8 * np.pi, 80)
     q = np.linspace(.02, .075, 80)
-    tube(s, "wax", "wax", np.stack([1.20 + q * np.cos(t), np.full(80, y + .006), .24 + q * np.sin(t)], 1), .0045, 4, up=(0, 1, 0))
+    tube(s, "wax", "wax", np.stack([1.20 + q * np.cos(t), np.full(80, y + .006), .24 + q * np.sin(t)], 1), .0045, 3, up=(0, 1, 0))
     block(s, "wax", "wax", (.18, .34), (y, y + .05), (.18, .29), .012, turn=12)
     bellows_hand(s, (-1.55, 0, .45))
     # oven
@@ -451,7 +585,7 @@ def silver(s, L):
     bench(s, -1.15, 1.15, -.38, .38, .74)
     y = .74
     # the pot being inlaid, on a turning post
-    turned(s, "bidri", "wood", [(.07, y), (.085, y + .02), (.05, y + .05), (.06, y + .10), (0, y + .10)], (0, 0, 0), 14)
+    turned(s, "bidri", "wood", [(.07, y), (.085, y + .02), (.05, y + .05), (.06, y + .10), (0, y + .10)], (0, 0, 0), 32)
     pr = [(.045, 0), (.10, .035), (.135, .10), (.13, .17), (.075, .235), (.05, .26), (.052, .33), (.078, .355), (.07, .356)]
     turned(s, "bidri", "black", [(r, y + .10 + v) for r, v in pr], (0, 0, 0), 40)
     R = np.array(pr)
@@ -462,19 +596,19 @@ def silver(s, L):
         da = (.26 * np.cos(t) * (1 - .25 * np.sin(t))) * (.115 / np.interp(v, R[:, 1], R[:, 0]))
         rr = np.interp(v, R[:, 1], R[:, 0]) + .0012
         p = np.stack([rr * np.sin(a + da), y + .10 + v, -rr * np.cos(a + da)], 1)
-        tube(s, "bidri", "silver", p, .0022, 4, up=np.stack([np.sin(a + da), 0 * da, -np.cos(a + da)], 1), closed=True)
+        tube(s, "bidri", "silver", p, .0022, 3, up=np.stack([np.sin(a + da), 0 * da, -np.cos(a + da)], 1), closed=True)
     for v in (.036, .172, .185, .255, .335):
         rr = float(np.interp(v, R[:, 1], R[:, 0])) + .0008
-        hoop(s, "bidri", "silver", (0, y + .10 + v, 0), rr, .0022, 40, 4)
+        hoop(s, "bidri", "silver", (0, y + .10 + v, 0), rr, .0022, 40, 3)
     # wire, chisels, a dish of soil, pieces waiting
     t = np.linspace(0, 10 * np.pi, 110)
-    tube(s, "wire", "silver", np.stack([-.62 + .07 * np.cos(t), y + .006 + .012 * t / t[-1], .10 + .07 * np.sin(t)], 1), .0022, 4, up=(0, 1, 0))
+    tube(s, "wire", "silver", np.stack([-.62 + .07 * np.cos(t), y + .006 + .012 * t / t[-1], .10 + .07 * np.sin(t)], 1), .0022, 3, up=(0, 1, 0))
     for i in range(9):
         rod(s, "punch", "steel", (.36 + .032 * i, y + .008, .05), (.375 + .032 * i, y + .008, .19), .0048, 5, ends=True)
     hammer(s, (.75, y + .012, .26), (-.4, 0, .05), (0, 1, 0), .20, .07, .75)
-    turned(s, "soil", "clay", [(.10, y), (.15, y + .035), (.155, y + .05), (.145, y + .05), (.13, y + .035)], (.82, 0, -.12), 18)
+    turned(s, "soil", "clay", [(.10, y), (.15, y + .035), (.155, y + .05), (.145, y + .05), (.13, y + .035)], (.82, 0, -.12), 40)
     disc(s, "soil", "loam", (.82, y + .036, -.12), (0, 1, 0), .135, 16)
-    turned(s, "bidri", "black", [(0, y + .012), (.11, y + .010), (.135, y + .022), (.133, y + .026), (.11, y + .015)], (-.28, 0, .22), 24)
+    turned(s, "bidri", "black", [(0, y + .012), (.11, y + .010), (.135, y + .022), (.133, y + .026), (.11, y + .015)], (-.28, 0, .22), 48)
     block(s, "bidri", "black", (-.98, -.80), (y, y + .07), (-.22, -.10), .006, turn=14)
     bench(s, -.35, .35, .72, 1.02, .42, shelf=False)
     # shelves: black ware, all shapes
@@ -491,7 +625,7 @@ def silver(s, L):
                 h = f[-2][1] * v
                 r = float(np.interp(h, [q[1] for q in f[:-1]], [q[0] for q in f[:-1]]))
                 if (i + j) % 4:
-                    hoop(s, "ware", "silver", (x, yy + h * k, z), r * k + .0006, .0028, 16, 4)
+                    hoop(s, "ware", "silver", (x, yy + h * k, z), r * k + .0006, .0028, 16, 3)
     L.append(("lamp", (-.75, 1.72, -.05), .55))
 
 
@@ -567,9 +701,7 @@ def wire(s, L):
 
 def coin(s, L):
     # post with the lower die, the upper one standing on a blank
-    turned(s, "coin", "darkwood", [(.28, 0), (.25, .06), (.24, .60), (.22, .62), (0, .62)], (0, 0, 0), 18)
-    for y in (.08, .50):
-        turned(s, "coin", "blackiron", [(.25, y), (.262, y), (.258, y + .05), (.24, y + .05)], (0, 0, 0), 18)
+    log(s, "coin", (0, 0, 0), .245, .62, 6, hoops=(.08, .50))
     block(s, "coin", "handiron", (-.07, .07), (.62, .69), (-.07, .07), .008, taper=.2)
     turned(s, "coin", "steel", [(.032, .69), (.030, .725), (0, .726)], (0, 0, 0), 14)
     turned(s, "coin", "silver", [(.020, .726), (.020, .729), (0, .729)], (0, 0, 0), 14)
@@ -580,7 +712,7 @@ def coin(s, L):
     H = [(-1.30, "copper"), (-1.0, "silver"), (-.70, "brass")]
     rng = np.random.default_rng(9)
     for x, sk in H:
-        turned(s, "coin", "wood", [(.10, .72), (.115, .75), (.108, .75), (.095, .728), (0, .728)], (x, 0, -.10), 16)
+        turned(s, "coin", "wood", [(.10, .72), (.115, .75), (.108, .75), (.095, .728), (0, .728)], (x, 0, -.10), 40)
         for i in range(11):
             r, g = .07 * math.sqrt(rng.random()), rng.uniform(0, 6.28)
             c = (x + r * math.cos(g), .732 + .004 * (i % 4), -.10 + r * math.sin(g))
@@ -721,7 +853,7 @@ def crucibles(s):
     rng = np.random.default_rng(23)
     for y in (1.45, 2.25):
         for i in range(8):
-            pot(s, (-1.10 + .315 * i + rng.uniform(-.02, .02), y, z + rng.uniform(-.03, .05)), rng.uniform(.075, .12), rng.uniform(.17, .30))
+            pot(s, (-1.10 + .315 * i + rng.uniform(-.02, .02), y, z + rng.uniform(-.03, .05)), rng.uniform(.075, .12), rng.uniform(.17, .30), n=16)
 
 
 def ingots(s):

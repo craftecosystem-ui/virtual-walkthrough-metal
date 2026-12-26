@@ -247,8 +247,8 @@ def pit(q):
         band(q, "kerb", "handiron", [(r - .02, 0), (r - .02, .012), (K["r1"] + .02, .012)], m - 6.6, m + 6.6, (11, 1))
     rng = np.random.default_rng(3)
     rr = np.array([1.5, 1.9, 2.4, 3.0, 3.7, 4.4, 5.2, 6.0, 6.8, 7.6, 8.4, 9.1, 9.8, 10.4, 10.97])
-    a = np.linspace(0, 360, 97)
-    H = rng.normal(0, .05, (len(rr), 97))
+    a = np.linspace(0, 360, 73)
+    H = rng.normal(0, .05, (len(rr), 73))
     H[:, -1] = H[:, 0]
     H += .16 * np.exp(-((rr - 9.9) / .9) ** 2)[:, None] + .10 * np.exp(-((rr - 2.6) / 1) ** 2)[:, None]
     P = polar(a[None], rr[:, None], BED - .06 + H)

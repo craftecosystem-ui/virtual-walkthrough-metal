@@ -44,7 +44,7 @@ def pulled(P, T, I, most=2.0):
     return float((s * bad).sum() / max(s.sum(), 1e-12))
 
 
-def true(q, but=("flames", "licks", "melt", "molten", "claywarm", "clayrim", "sawncut", "seatcut", "hotbell0", "hotbell1", "hotbell2", "hotbell3", "hotbell4", "hotbell5", "bellring"), only=None):
+def true(q, but=("flames", "licks", "melt", "molten", "claywarm", "clayrim", "filed", "seatcut", "hotbell0", "hotbell1", "hotbell2", "hotbell3", "hotbell4", "hotbell5", "bellring"), only=None):
     """Grids that swell and taper (stems, cups, bells, hoops) get their picture in true metres: parted into bands of like width, each laid flat. Shape, normals and the way the picture runs stay; the pieces remain grids, so that they can be made lighter for the distance."""
     told = 0
     for key, ps in q.p.items():
@@ -319,7 +319,7 @@ class Heap:
         P = P * np.asarray(size, float) + np.asarray(c, float)
         self.mesh(P, I, sharp)
 
-    def stick(self, c, d, r, long, n=6, bent=.12):
+    def stick(self, c, d, r, long, n=5, bent=.12):
         """A split stick of charcoal."""
         rng = self.rng
         d = unit(np.asarray(d, float))
@@ -398,4 +398,8 @@ class Bars:
 
     def give(self, q, name, skin):
         P = np.array(self.P)
-        q.add(name, skin, P, np.array(self.N), np.array(self.T), np.arange(len(P)).reshape(-1, 3), L=np.array(self.L))
+        I = np.arange(len(P)).reshape(-1, 3)
+        top = np.arange(len(I)) // 2 % 3 == 1
+        for n, k in ((name, top), (name + "side", ~top)):  # the flanks by themselves: from afar only the tops are drawn
+            u = I[k].ravel()
+            q.add(n, skin, P[u], np.array(self.N)[u], np.array(self.T)[u], np.arange(len(u)).reshape(-1, 3), L=np.array(self.L)[u], chart=name)
