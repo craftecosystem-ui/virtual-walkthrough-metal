@@ -78,7 +78,7 @@ Colours are linear, for metals the reflection seen straight on.
 
 - A flat bright thing that leans back throws the lamp straight at the visitor: begin with .3 to .5. A dark or rounded one begins with 2.5.
 - The main work is lit from the side its visitors come from. A light from above only lights the table under it. Turn its face there too; ours looks to the middle between the two entrances.
-- The rule of the museum is 36 live lamps in a room. We use 32.
+- The rule was then 36 live lamps in a room, and we used 32. Today there is no limit, and every lamp stands in `beams`.
 
 ### Enlargements
 
@@ -154,11 +154,13 @@ Brass was made by this page. Its first drawing went out on 25 December at 18:59 
 
 ### Light
 
-- **A bright room is made by its floor and by one clear lamp,** not by lighting the walls. The dome took half its light away and became better; between the bosses it is dark now.
+- **The bright room was changed into a dark one,** on 26 December. Pale stone and an evenly lit dome made everything alike. Now the floor is nearly black, the globe is the brightest thing, each work has its own light, and two sides of the dome out of twelve are lit. The shapes hardly changed.
+- **Measure before the bake:** `tools/look.py` says how much of the picture is darker than the works, and whether each is brighter than its ground.
+- **A main work before the open sky is lost.** A dark plate behind the globe cured it at once.
 - **A wide lamp instead of a small one** (35 cm instead of 10) calmed the white spots on polished bands; a thin streak is left. The shadows of the rings stay readable.
 - **Hang the work's lamp in front, 1.75 m away and 2.45 m up.** Closer and steeper, the furniture throws its shadow on the work.
 - **Look at each work's file before its holder is drawn.** The peacocks on the dark sheet could not be seen, neither with light from the front nor along the face. This is still open.
-- **Values here are watts by distance squared times 16:** pale brass .8 to 1, dark bronze 2.2 to 3, the small pair of bells 2.4.
+- **Values here are watts by distance squared:** 34 for the main lamp of a work, 14 for the one from the other side, times .8 to 1 for pale brass and 2 to 4.2 for dark or small works.
 
 ### Faces
 

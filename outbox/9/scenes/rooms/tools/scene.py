@@ -15,6 +15,10 @@ TOOLS = Path(__file__).resolve().parent
 BELLS = Path(os.environ.get("METAL_OUT") or TOOLS.parent / "_work").resolve()
 ARG = {**json.loads((TOOLS / "sky.json").read_text(encoding="utf-8")), **json.loads(Path(sys.argv[sys.argv.index("--") + 1]).read_text(encoding="utf-8"))}
 ME = ARG["room"]
+sys.path.insert(0, str(TOOLS))
+from stages import exposure
+
+EXPOSURE = exposure(ME, ARG)
 DO, PART = os.environ.get("METAL_DO", "bake shots"), [int(v) for v in os.environ.get("METAL_PART", "0/1").split("/")]
 ROOM = BELLS / "rooms" / ME
 NEXT = BELLS / "shapes" / ME / "next"
@@ -161,7 +165,7 @@ class Nodes:
     def stain(self, uv, size, turn=0.0, move=(0, 0)):
         return self.split(self.tex(BELLS / "skins/common/stain.png", self.place(uv, size, turn, move)).outputs[0])
 
-    def bsdf(self, base, metal, rough, normal=None, ior=1.45, spec=0.5, alpha=None, emit=None, power=0):
+    def bsdf(self, base, metal, rough, normal=None, ior=1.45, spec=0.5, alpha=None, emit=None, power=0, tint=None):
         n = self.t.nodes.new("ShaderNodeBsdfPrincipled")
         self.put(n.inputs["Base Color"], base)
         self.put(n.inputs["Metallic"], metal)
@@ -169,6 +173,8 @@ class Nodes:
         self.put(n.inputs["Normal"], normal)
         n.inputs["IOR"].default_value = ior
         n.inputs["Specular IOR Level"].default_value = spec
+        if tint is not None:
+            n.inputs["Specular Tint"].default_value = (*tint, 1)
         if alpha is not None:
             self.put(n.inputs["Alpha"], alpha)
         if emit is not None:
@@ -369,7 +375,9 @@ def work(w):
             m = n.t.nodes.new("ShaderNodeNormalMap")
             n.link(z.outputs[0], m.inputs["Color"])
             normal = m.outputs[0]
-        n.bsdf(c, metal, rough, normal, alpha=q["base"][3] if q["alpha"] == "BLEND" else None)
+        s = q.get("shine")                                # a file may state how strongly, and in which colour, it shines where it is not metal
+        shine = dict(spec=.5 * .04 / .0337 * s["strength"], tint=s["colour"]) if s else {}
+        n.bsdf(c, metal, rough, normal, alpha=q["base"][3] if q["alpha"] == "BLEND" else None, **shine)
         M = np.array(w.get("pose", np.eye(3)), float)
         if M.shape != (3, 3) or np.abs(M @ M.T - np.eye(3)).max() > 1e-3 or np.linalg.det(M) < 0:
             raise SystemExit(f"{w['id']}: the pose is no turn (3x3, rows first)")
@@ -611,7 +619,7 @@ def capture(q):
     e = q["at"]
     o.location, o.rotation_euler = (e[0], -e[2], e[1]), (math.pi / 2, 0, 0)
     S.collection.objects.link(o)
-    seen = [x for x in bpy.data.objects if x.type == "LIGHT" and x.get("seen")]
+    seen = [x for x in bpy.data.objects if x.type == "LIGHT" and x.get("seen")] if q.get("strips", True) else []
     for x in seen:
         x.visible_camera = True
     S.render.resolution_x, S.render.resolution_y = q.get("wide", 4096), q.get("wide", 4096) // 2
@@ -828,7 +836,7 @@ for q in SHOTS[PART[0]::PART[1]] if "shots" in DO else []:
     k = bpy.data.images.new("done", f.shape[1], f.shape[0], alpha=False, float_buffer=True)
     k.pixels.foreach_set(np.dstack([f, np.ones(f.shape[:2])]).astype(np.float32).ravel())
     im.file_format, im.color_mode, im.color_depth = "PNG", "RGB", "8"
-    S.view_settings.exposure = q.get("exposure", ARG.get("exposure", 0))
+    S.view_settings.exposure = EXPOSURE[q["name"]]
     k.save_render(str(OUT / f"{q['name']}.png"), scene=S)
     bpy.data.images.remove(k)
     if JUDGE(q) and INFO.get("works") and ARG.get("works", True):
