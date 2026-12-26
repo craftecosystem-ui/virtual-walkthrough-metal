@@ -18,7 +18,7 @@ Baked: `field-83907fb.zip` (109.6 MB) and `field-83907fb-skins.zip` (44.4 MB) in
 
 - `stands`: `top` and `turn` of every stand; supports are built at that `turn`.
 - `planted`: 614 outlines of the grain.
-- `beams.json` beside this card: the lamps the page lights the works by, for now as in the bake.
+- `beams.json` beside this card: the lamps the page lights the works by, written by `scenes/rings/aim.py`. Only the pairs over single stands differ from the bake; the baked light stays.
 
 ## Pictures
 
@@ -26,6 +26,6 @@ Drawn by the path tracer from the bake 83907fbf, with the lamps as baked: `door`
 
 ## The three weakest things left
 
-1. The lamps on some works are wrong: eight are more than 1.8 times as bright as their files, three less than 0.6 times. A new list of lamps follows.
-2. Right under some of the small tables a few ears of grain are too bright, almost white.
+1. The lamps over the works are set by reckoning, checked on 21 works in pictures of the page before this bake; the page has not yet drawn the works with this list. A single work may be off by about a factor of two. Bare smooth blades and helmets stay darker than their files, because they mirror a dark red room. Four works with dark files or a flat face to the lamps (west 4, 8, 12 and 22) may be brighter than theirs.
+2. Right under some of the small tables a few ears of grain are almost white in the drawings. The baked light there is ordinary, so it is a gleam of lamps. The rings of light over west 3, west 4 and herald south are narrower for it; whether that is enough, the page has to show.
 3. The grain near the path is made of flat pieces, which one sees from close by.

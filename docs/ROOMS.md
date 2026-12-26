@@ -19,11 +19,11 @@ One line for each room of the plan. It is brought up to date with every room tha
 | Fire | `fire-caa2140` | 9 | none |
 | House | `house-6e36c45` | 41 | 6 |
 | Body | `body-df96af4` | 24 | 34 |
-| Lamp | `lamp-a85d468-round`, with the skins `lamp-a85d468-skins` | 38, two of them on one stand | none |
+| Lamp | `lamp-a85d468-round2`, with the skins `lamp-a85d468-skins` | 38, two of them on one stand | none |
 | Crown | `crown-460a50e-sewn`, with the skins `crown-460a50e-skins` | 12 | 1 (the bo bell, held back) |
 | Sky | `sky-7b4d315` | 27, two of them on one stand | none |
-| Voice | `voice-8fb80bb` | 42 | 1 (west 8, kept for a clock) |
-| Market | `market-3661932-round`, with the skins `market-3661932-skins` | 39, on 21 stands | 7 (east 9 and 12, west 8, 9, 11 and 12, and the south hall) |
+| Voice | `voice-8fb80bb-round`, with the skins `voice-8fb80bb-skins` | 42 | 1 (west 8, kept for a clock) |
+| Market | `market-3661932` | 39, on 21 stands | 7 (east 9 and 12, west 8, 9, 11 and 12, and the south hall) |
 | Field | `field-83907fb` | 49 | none |
 | Round | drawn | 0 | 6, and three more places waiting |
 | Lip | drawn | 0 | 8 |
@@ -46,16 +46,16 @@ the light that the lamps themselves send to the metal of the room; light thrown 
 | Bidri | 68 | 57 | 0 | 39 % | 0 | |
 | Bronze | 47 | 47 | 0 | 0 | 0 | use the list `rooms/bronze/beams.json`: seven lamps are weaker than in the bake |
 | Iron | 46 | 44 | 0 | 29 % in the bake, with the list not reckoned anew | 0 | use the list `rooms/iron/beams.json`: five lamps more than in the bake |
-| Silver | 86 | 55 | 23 | 64 % | 0 | |
+| Silver | 89 | 58 | 23 | 64 % in the bake | 0 | use the list `rooms/silver/beams-d561fb5.json` (66 lamps): horn, tureen and goblet were too dark in the bake |
 | Fire | 101 | 68 | 0 | 48 % | 0 | |
 | House | 372 | 154 | 0 | 97 % | 0 | |
 | Body | 179 | 175 | 0 | 16 % | 0 | |
-| Sky | 213 | 150 | 4 | 9 % | 0 | use the list `rooms/sky/beams-7b4d315.json`: its works were too dark in the bake |
+| Sky | 214 | 151 | 4 | 9 % in the bake | 0 | use the list `rooms/sky/beams-7b4d315.json` (210 lamps): the works were too dark in the bake |
 | Market | 364 | 170 | 0 | 83 % in the bake | 0 | use the list `rooms/market/beams.json`: weaker lamps on two pale works |
 | Lamp | 530 | 526 | 0 | 9 % | 0 | use the list `rooms/lamp/beams.json`: three lamps on two works are mended |
-| Voice | 524 | 508 | 0 | about 23 % in the bake, 0 with the list | 0 | the list `rooms/voice/beams.json` lets the 16 hall lamps gleam as well |
+| Voice | 524 | 508 | 0 | about 23 % in the bake, 0 with the list | 0 | the list `rooms/voice/beams.json` lets the 16 hall lamps gleam as well and is quieter on the iron bell of Celle |
 | Crown | 52 | 52 | 0 | 0 | 0 | |
-| Field | 329 | 105 | 0 | 99 % | 0 | a corrected list follows: eight works are too bright, three too dark |
+| Field | 329 | 105 | 0 | 99 % | 0 | use the list `rooms/field/beams.json`: 41 pairs of lamps differ from the bake, set by reckoning; not final, pictures of the program are being measured |
 
 A lost lamp needs no new bake: the light stored on the walls already holds it, and only the list of lamps is written anew.
 Every new run reckons these figures itself and writes them at the end of `check.txt`.

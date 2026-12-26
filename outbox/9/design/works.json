@@ -31,21 +31,21 @@
   "far": {
    "works": 347,
    "triangles": 1351128,
-   "bytes": 65376872,
+   "bytes": 65376964,
    "pictureMemoryMB": 415.2,
    "pictureMemoryOf": 136
   },
   "near": {
    "works": 347,
    "triangles": 26887272,
-   "bytes": 789045920,
+   "bytes": 789046212,
    "pictureMemoryMB": 6426.5,
    "pictureMemoryOf": 136
   },
   "full": {
    "works": 347,
    "triangles": 94037163,
-   "bytes": 2526146852,
+   "bytes": 2526146428,
    "pictureMemoryMB": 24743.4,
    "pictureMemoryOf": 136
   }
@@ -21335,7 +21335,7 @@
     "far": {
      "file": "web/pieces/9f109d60.far.glb",
      "triangles": 9875,
-     "bytes": 267488
+     "bytes": 267504
     },
     "near": {
      "file": "web/pieces/9f109d60.glb",
@@ -21852,17 +21852,17 @@
     "far": {
      "file": "web/pieces/c708ba67.far.glb",
      "triangles": 4712,
-     "bytes": 194296
+     "bytes": 194404
     },
     "near": {
      "file": "web/pieces/c708ba67.glb",
      "triangles": 139698,
-     "bytes": 1911408
+     "bytes": 1911784
     },
     "full": {
      "file": "web/pieces/c708ba67.full.glb",
      "triangles": 286416,
-     "bytes": 4603520
+     "bytes": 4603176
     }
    },
    "made": null
@@ -27220,17 +27220,17 @@
     "far": {
      "file": "works/b955b057.far.glb",
      "triangles": 4890,
-     "bytes": 261680
+     "bytes": 261684
     },
     "near": {
      "file": "works/b955b057.glb",
      "triangles": 161660,
-     "bytes": 3621896
+     "bytes": 3621900
     },
     "full": {
      "file": "works/b955b057.full.glb",
      "triangles": 291660,
-     "bytes": 10013952
+     "bytes": 10013956
     }
    },
    "made": "Piotr Jakub Ris"
@@ -27382,17 +27382,17 @@
     "far": {
      "file": "works/12875262.far.glb",
      "triangles": 9844,
-     "bytes": 405872
+     "bytes": 405852
     },
     "near": {
      "file": "works/12875262.glb",
      "triangles": 203795,
-     "bytes": 4418520
+     "bytes": 4418452
     },
     "full": {
      "file": "works/12875262.full.glb",
      "triangles": 293795,
-     "bytes": 9315824
+     "bytes": 9315756
     }
    },
    "made": null
@@ -27436,7 +27436,7 @@
     "far": {
      "file": "works/47a8a79e.far.glb",
      "triangles": 4700,
-     "bytes": 216824
+     "bytes": 216828
     },
     "near": {
      "file": "works/47a8a79e.glb",
@@ -27446,7 +27446,7 @@
     "full": {
      "file": "works/47a8a79e.full.glb",
      "triangles": 290108,
-     "bytes": 6781496
+     "bytes": 6781500
     }
    },
    "made": null
@@ -27922,17 +27922,17 @@
     "far": {
      "file": "works/1cd8e324.far.glb",
      "triangles": 4926,
-     "bytes": 252208
+     "bytes": 252188
     },
     "near": {
      "file": "works/1cd8e324.glb",
      "triangles": 112338,
-     "bytes": 1653476
+     "bytes": 1653456
     },
     "full": {
      "file": "works/1cd8e324.full.glb",
      "triangles": 290070,
-     "bytes": 4004552
+     "bytes": 4004532
     }
    },
    "made": null
