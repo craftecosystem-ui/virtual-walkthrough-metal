@@ -151,9 +151,9 @@ def hairpin(R):
     """First at the door: the hairpin from Hampi. The true piece on a small tilted dish, above it the same six times larger."""
     n, times = "body-east-1", 6
     f = unit(PIN.x - PIN.u * .55)  # towards whoever comes from the door along the pin
-    lean = 24
+    lean = 34
     c, s = math.cos(math.radians(lean)), math.sin(math.radians(lean))
-    top = arm(R, 3.45, 1.44, .36)
+    top = arm(R, 3.45, 1.44, .50)
     face = unit(f * c + UP * s)  # the dish looks up at the visitor
     rise = unit(UP * c - f * s)
     dish = top + UP * .012
@@ -178,36 +178,36 @@ def hairpin(R):
         q = big + side * e * .105 + f * .004
         R.tube("b-tin", [q, q + f * .030 - UP * .004, q + f * .054 - UP * .001, q + f * .058 + UP * .018], [.0055, .0055, .0045, .002], 8, dens=.7)
     for p, k, wide in ((dish, 7.0, .10), (big + UP * .05, 11, .22)):
-        beam(R, p + f * .95 + UP * 1.75 + side * .35, p, (.45 if p is dish else .9) * k / 7, (1, .93, .84), (.05, .05), 14 + wide * 45)
-        beam(R, p + f * .55 + UP * .9 - side * 1.15, p, (.3 if p is dish else .6) * k / 7, (1, .80, .60), (.05, .05), 16 + wide * 45)
+        beam(R, p + f * .95 + UP * 1.75 + side * .35, p, (.40 if p is dish else .53) * k / 7, (1, .93, .84), (.05, .05), 14 + wide * 45)
+        beam(R, p + f * .55 + UP * .9 - side * 1.15, p, (.25 if p is dish else .35) * k / 7, (1, .80, .60), (.05, .05), 16 + wide * 45)
 
 
 # The other works on the pin: stand, work, place along the pin, side and height of its arm, size, how many times it is enlarged behind (0: not at all, its pictures are too coarse),
 # median brightness of its metal, and the points where it may be touched, in metres from the middle of its foot, z of its back there.
 HELD = [
-    (PIN, "body-east-6", "f35af8dc", 2.35, .40, 1.44, (.0091, .0520, .0032), 6, .254, [(0, .028, -.0010), (0, .003, -.0010)]),
+    (PIN, "body-east-6", "f35af8dc", 2.35, .40, 1.44, (.0091, .0520, .0032), 6, .12, [(0, .028, -.0010), (0, .003, -.0010)]),
     (OLD, "body-east-4", "zen18949204", 1.00, .40, 1.44, (.0957, .0464, .0167), 3, .11, [(-.030, .0070, 0), (.0245, .0020, .002)]),
     (OLD, "body-east-2", "zen18949287", 1.75, .40, 1.44, (.0630, .0668, .0334), 0, .0112, [(-.016, .055, -.015), (.017, .055, -.015)]),
-    (OLD, "body-east-9", "zen18946798", 2.45, .40, 1.44, (.0302, .0532, .0136), 5, .33, [(0, .0115, -.002)]),
+    (OLD, "body-east-9", "zen18946798", 2.45, .40, 1.44, (.0302, .0532, .0136), 5, .20, [(0, .0115, -.002)]),
     (OLD, "body-east-3", "zen18949274", 3.20, .40, 1.44, (.0578, .0766, .0310), 0, .0214, [(0, .020, -.011), (-.011, .070, -.004)]),
-    (OLD, "body-east-5", "zen4560326", 3.90, .40, 1.44, (.0443, .0430, .0097), 6, .073, [(-.0195, .0125, -.001), (.0195, .0125, -.001), (0, .0415, -.001)]),
+    (OLD, "body-east-5", "zen4560326", 3.90, .40, 1.44, (.0443, .0430, .0097), 6, .11, [(-.0195, .0125, -.001), (.0195, .0125, -.001), (0, .0415, -.001)]),
     (OLD, "body-east-7", "zen18947577", 4.65, .40, 1.44, (.0825, .0780, .0163), 0, .015, [(-.002, .0625, .007)]),
-    (OLD, "body-east-8", "zen18946766", 5.35, .40, 1.44, (.1449, .0396, .0288), 0, .070, [(-.051, .024, .002), (.051, .024, .002)]),
+    (OLD, "body-east-8", "zen18946766", 5.35, .40, 1.44, (.1449, .0396, .0288), 0, .16, [(-.051, .024, .002), (.051, .024, .002)]),
 ]
 
 # West: the mirrors on the pin that is free.
 GLASS = [
-    (SPRUNG, "body-west-2", "e543b1b4", 4.75, .42, 1.42, (.1126, .1160, .0370), 3, .19, [(-.036, .058, -.004), (.036, .058, -.004)]),
-    (SPRUNG, "body-west-11", "c7281659", 5.95, .42, 1.42, (.1397, .1395, .0092), 2.5, .80, [(-.045, .070, -.001), (.045, .070, -.001)]),
-    (SPRUNG, "body-west-9", "1ce7763a", 7.25, .42, 1.42, (.1620, .1617, .0111), 0, .50, [(-.052, .080, -.001), (.052, .080, -.001)]),
+    (SPRUNG, "body-west-2", "e543b1b4", 4.75, .42, 1.42, (.1126, .1160, .0370), 3, .11, [(-.036, .058, -.004), (.036, .058, -.004)]),
+    (SPRUNG, "body-west-11", "c7281659", 5.95, .42, 1.42, (.1397, .1395, .0092), 2.5, .16, [(-.045, .070, -.001), (.045, .070, -.001)]),
+    (SPRUNG, "body-west-9", "1ce7763a", 7.25, .42, 1.42, (.1620, .1617, .0111), 0, .16, [(-.052, .080, -.001), (.052, .080, -.001)]),
 ]
 
 
-def cup(R, at, face, rise, r):
+def cup(R, at, face, rise, r, skin="b-pale"):
     """A leaf of silver, cupped by the hammer and lined with felt; its tip points up. What it holds stands before it and throws a shadow into it."""
     side = np.cross(rise, face)
     g = np.linspace(0, TAU, 41)
-    far = r * (1 + .30 * np.exp(-(np.minimum(g, TAU - g) / .30) ** 2) + .03 * np.cos(g))
+    far = r * (1 + .40 * np.exp(-(np.minimum(g, TAU - g) / .26) ** 1.5) + .03 * np.cos(g))
     way = lambda v, z: at + (v * far * np.sin(g))[:, None] * side + (v * far * np.cos(g))[:, None] * rise + face * z
     deep = lambda v: .026 * v ** 2.2
     s = np.array([1e-6, .3, .55, .76, .91, 1.0])
@@ -216,7 +216,7 @@ def cup(R, at, face, rise, r):
     N = unit(N * np.sign(N @ face)[..., None] + face * 1e-9)
     N[:, -1] = N[:, 0]
     T = lambda P: np.stack([(P - at) @ side, (P - at) @ rise], -1)
-    R.add("b-pale", P[:5], N[:5], T(P[:5]), look=face, dens=2.0)
+    R.add(skin, P[:5], N[:5], T(P[:5]), look=face, dens=2.0)
     R.add("b-tin", P[4:], N[4:], T(P[4:]), look=face, dens=1.4)
     Q = np.stack([way(v, deep(v) - .0035) for v in s])
     R.add("b-tin", Q, -N, T(Q), look=-face, dens=1.0)
@@ -224,7 +224,7 @@ def cup(R, at, face, rise, r):
     R.turned("b-tin", [(1e-9, -.026), (.010, -.024), (.016, -.012), (.013, -.004)], at, 14, axis=face, dens=.8)
 
 
-def held(R, top, f, lean, work, stand, size, times, touch, ground):
+def held(R, top, f, lean, work, stand, size, times, touch, ground, skin="b-pale"):
     """A work held from behind by thin pegs: before a cupped leaf or, enlarged, on a small boss with arms."""
     c, s = math.cos(math.radians(lean)), math.sin(math.radians(lean))
     face, rise, side = unit(f * c + UP * s), unit(UP * c - f * s), np.cross(UP, f)
@@ -233,7 +233,7 @@ def held(R, top, f, lean, work, stand, size, times, touch, ground):
     gap = d / 2 + (.038 if ground else .022)
     foot = top + face * gap - rise * h / 2
     if ground:
-        cup(R, top, face, rise, .5 * math.hypot(w, h) + .020)
+        cup(R, top, face, rise, .5 * math.hypot(w, h) + .020, skin)
     else:
         R.turned("b-tin", [(.010, -.014), (.014, -.004), (.011, .006), (1e-9, .007)], top, 16, axis=face, dens=.8)
     for x, y, z in touch:
@@ -294,7 +294,7 @@ def shown(R, row):
         f = unit(rod.x * np.sign(x) - rod.u * (.55 if rod is PIN else .95))
         side = np.cross(UP, f)
         top = arm(R, t, high, x, rod)
-        held(R, top + UP * .012, f, 20, work, stand, size, 1, touch, True)
+        held(R, top + UP * .012, f, 20, work, stand, size, 1, touch, True, "b-pale" if shine > .03 else "b-linen")  # only what is nearly black stands before something pale
         R.stands[stand] = {"top": round(float(top[1]) + .012 - Y, 3)}
         spots = [(top, max(size[:2]))]
         if times:
@@ -304,7 +304,7 @@ def shown(R, row):
         power = min((.25 / shine) ** .65, 3.2)
         for p, wide in spots:
             a = 15 + wide * 50
-            k = 1.9 * power * (a / 18) ** 2 * (.34 if p is top else .55)
+            k = 1.9 * power * (a / 18) ** 2 * (.18 if p is top else .38)
             if shine > .03:
                 beam(R, p + f * .95 + UP * 1.75 + side * .35, p, k, (1, .90, .76), (.05, .05), a)
                 beam(R, p + f * .55 + UP * .9 - side * 1.15, p, k * .55, (1, .80, .60), (.05, .05), a + 2)
@@ -329,6 +329,7 @@ def pieces(R):
         q = p + UP * .014 * k
         beam(R, q + f * .95 + UP * 1.35 + side * .35, q, 1.3, (1, .90, .76), (.05, .05), 15 + 1.2 * k)
         beam(R, q + f * .55 + UP * .7 - side * 1.15, q, .8, (1, .80, .60), (.05, .05), 16 + 1.2 * k)
+        beam(R, q + f * 1.5 + UP * .55, q, 2.2, (1, .92, .80), (1.0, .8), 66)  # what the gold mirrors
     R.stands["body-east-10"] = {"top": round(float(top[1]) - Y, 3)}
 
 
@@ -447,8 +448,9 @@ def pinway_(rod, t):
 def look_at(n, away=.74):
     rod, _, _, t, x, high, size, times, *_ = next(v for v in HELD + GLASS if v[1] == n)
     f = unit(rod.x * np.sign(x) - rod.u * (.55 if rod is PIN else .95))
-    p = (rod.at(t, 0, x) if rod is PIN else pinway_(rod, t) + rod.x * x) * [1, 0, 1] + UP * (Y + high + (.10 + .28 * size[1] * times if times else .02))
-    return p + f * away + UP * .16, p, 52
+    big = .17 + size[1] * times  # the true piece and the large one, both whole
+    p = (rod.at(t, 0, x) if rod is PIN else pinway_(rod, t) + rod.x * x) * [1, 0, 1] + UP * (Y + high + (.5 * big - .04 if times else .02))
+    return p + f * max(away, 1.05 * big + .45 if times else 0) + UP * (.05 if times else .16), p, 54
 
 
 SHOTS = {
@@ -457,11 +459,11 @@ SHOTS = {
     "spiral": look_at("body-east-4"),
     "coil": look_at("body-east-2"),
     "armlet": look_at("body-east-7"),
-    "ring": (PIN.at(4.75, 1.62, .42) + unit(PIN.x - PIN.u * .55) * .50, PIN.at(4.8, 1.55, .40), 46),
+    "ring": (PIN.at(4.85, 1.66, .42) + unit(PIN.x - PIN.u * .55) * .75, PIN.at(4.87, 1.57, .38), 46),
     "door": (EYE, WEAR + UP * 1.60 + _l * 2.3, 74),
     "middle": (WEAR - _l * 5.0 + _d * .2 + UP * 1.62, WEAR + UP * 1.55 + _d * .1, 72),
     "true": (EYE + _d * 8.2, WEAR + UP * 1.55, 60),
-    "near": (_near + unit(PIN.x - PIN.u * .55) * .80 + UP * .16, _near - UP * .0, 52),
+    "near": (_near + unit(PIN.x - PIN.u * .55) * .80 + UP * .16, _near - UP * .0, 56),
     "catch": (PIN.at(PIN.L - 1.6, 1.62, 1.75), PIN.at(PIN.L - .15, 1.42, -.1), 60),
     "spring": (PIN.at(-2.2, 1.62, 2.7), PIN.at(1.2, 1.75, -.2), 74),
     "bow": (PIN.at(3.6, 1.62, 3.2), PIN.at(4.6, 2.45, -.2), 78),

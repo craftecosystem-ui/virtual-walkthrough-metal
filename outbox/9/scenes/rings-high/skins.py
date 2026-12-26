@@ -707,7 +707,7 @@ def tinned(me, name, table, thin=.0, rough=.27, wide=.36, high=1.44, px=.0006, s
     save(me, name, t, c, np.clip(r, .16, .8), 1 - .6 * pits, h.astype(np.float32), table)
 
 
-def wool(me, name, table, colour=(.066, .053, .040), px=.0005, seed=58):
+def wool(me, name, table, colour=(.024, .020, .0165), px=.0005, seed=58):
     """Felt in the leaves behind the small works: grey-brown, of middle tone, with short hairs in every direction."""
     t = Tile(.3, .3, px, seed)
     soft, tuft, hair = t.noise(.05, 1), t.noise(.007, 2, 1.7), scratches(t, 1500, seed, .012)
@@ -716,19 +716,17 @@ def wool(me, name, table, colour=(.066, .053, .040), px=.0005, seed=58):
 
 
 def polished(me, name, table, wide=2.0, px=.0014, seed=91):
-    """The face of a bronze mirror of much tin: silver-white, rubbed in circles by hand, a warm bloom and small green spots creeping in from the rim. Its middle lies at the corner of the tile."""
+    """The face of a bronze mirror of much tin:  calm and warm, with a few clouds of tarnish creeping in from the rim. Its middle lies at the corner of the tile."""
     t = Tile(wide, wide, px, seed)
     x, y = (t.x + wide / 2) % wide - wide / 2, (t.y + wide / 2) % wide - wide / 2
     r = np.hypot(x, y)
-    line = gaussian_filter(np.random.default_rng(seed).standard_normal(1200), 1.0)
-    ring = np.interp(r * 800, np.arange(1200), line / line.std()).astype(np.float32) * t.noise(.20, 3)
     cloud, fine = t.noise(.22, 1), t.noise(.03, 2)
-    bloom = smooth(.50, 1.05, r / .95 * .75 + .55 * (cloud - .35) + .22 * (fine - .5))
+    bloom = smooth(.80, 1.12, r / .95 + .42 * (cloud - .5) + .14 * (fine - .5)) * smooth(.55, .80, r / .95)
     spot = smooth(.80, .92, t.noise(.012, 5)) * smooth(.45, .9, bloom)
     s = scratches(t, 260, seed, .16)
-    c = mix(np.broadcast_to(V(.80, .775, .72), (t.H, t.W, 3)), V(.60, .44, .28), .70 * bloom)
+    c = mix(np.broadcast_to(V(.80, .70, .53), (t.H, t.W, 3)), V(.46, .30, .17), .62 * bloom)
     c = mix(c, V(.16, .20, .14), .75 * spot) * (1 - .05 * s)[..., None]
-    save(me, name, t, c, np.clip(.235 + .008 * ring + .14 * bloom + .30 * spot + .05 * s, .19, .7), 1 - .8 * spot, (.0000008 * ring - .00001 * s + .00005 * spot).astype(np.float32), table)
+    save(me, name, t, c, np.clip(.21 + .16 * bloom + .30 * spot + .05 * s, .19, .7), 1 - .8 * spot, (-.000004 * s + .00005 * spot).astype(np.float32), table)
 
 
 def lac(me, name, table, wide=2.4, high=2.4, px=.0012, seed=83, shade=None, colour=(.300, .040, .030), rough=.46, rise=False):
@@ -796,6 +794,7 @@ def body(q):
     hammered(me, "b-cradle", "bronze", q, .8, .022, .00020, px=.0010, seed=88, old=(.1, .7), rough=(.34, .46, .6))
     even(me, "b-felt", q, (.030, .012, .010), .95, 0)
     wool(me, "b-pale", q)
+    wool(me, "b-linen", q, (.125, .104, .080), seed=59)  # only behind the three works that are nearly black
     polished(me, "b-mirror", q)
     hammered(me, "b-gold", "gold", q, .3, .009, .00005, px=.0005, seed=53, old=(.45, 1.0), rough=(.24, .35, .46))
     hammered(me, "b-silver", "silver", q, .3, .009, .00005, px=.0005, seed=57, old=(.5, 1.1), rough=(.22, .36, .48))
@@ -810,7 +809,7 @@ def body(q):
     flat(me, "b-glow", q, (.9, .8, .7), .4, 0, (22, 17, 11))
 
 
-NAMES = {"body": ["b-tin", "b-coil", "b-worn", "b-solder", "b-wall", "b-shade", "b-rope", "b-vault", "b-stalk", "b-cradle", "b-felt", "b-pale", "b-mirror", "b-gold", "b-silver", "b-brass", "b-bronze", "b-line", "b-stand", "b-top", "b-petals", "b-floor", "b-lit", "b-glow"], "sky": ["s-night", "s-dusk", "s-deep", "s-face", "s-milk", "s-star", "s-scale", "s-brass", "s-bronze", "s-lapis", "s-silver", "s-gold", "s-moons", "s-line", "s-floor", "s-petals", "s-trough", "s-bossed", "s-stand", "s-top", "s-lit", "s-glow", "s-cool", "s-sun"], "voice": ["v-horn", "v-bell", "v-tube", "v-draw", "v-cone", "v-boss", "v-pale", "v-leaf", "v-throat", "v-felt", "v-garland", "v-wall", "v-old", "v-gold", "v-bronze", "v-brass", "v-petals", "v-trough", "v-wave", "v-gong", "v-disc", "v-pipe", "v-dark", "v-deep", "v-vault", "v-floor", "v-line", "v-bossed", "v-stand", "v-top", "v-lit", "v-cool", "v-glow"]}
+NAMES = {"body": ["b-tin", "b-coil", "b-worn", "b-solder", "b-wall", "b-shade", "b-rope", "b-vault", "b-stalk", "b-cradle", "b-felt", "b-pale", "b-linen", "b-mirror", "b-gold", "b-silver", "b-brass", "b-bronze", "b-line", "b-stand", "b-top", "b-petals", "b-floor", "b-lit", "b-glow"], "sky": ["s-night", "s-dusk", "s-deep", "s-face", "s-milk", "s-star", "s-scale", "s-brass", "s-bronze", "s-lapis", "s-silver", "s-gold", "s-moons", "s-line", "s-floor", "s-petals", "s-trough", "s-bossed", "s-stand", "s-top", "s-lit", "s-glow", "s-cool", "s-sun"], "voice": ["v-horn", "v-bell", "v-tube", "v-draw", "v-cone", "v-boss", "v-pale", "v-leaf", "v-throat", "v-felt", "v-garland", "v-wall", "v-old", "v-gold", "v-bronze", "v-brass", "v-petals", "v-trough", "v-wave", "v-gong", "v-disc", "v-pipe", "v-dark", "v-deep", "v-vault", "v-floor", "v-line", "v-bossed", "v-stand", "v-top", "v-lit", "v-cool", "v-glow"]}
 
 
 def table(me):
