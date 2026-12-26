@@ -26,25 +26,25 @@
  },
  "totals": {
   "far": {
-   "works": 199,
-   "triangles": 641618,
-   "bytes": 36192088,
-   "pictureMemoryMB": 383.1,
-   "pictureMemoryOf": 129
+   "works": 203,
+   "triangles": 674717,
+   "bytes": 37320224,
+   "pictureMemoryMB": 377.1,
+   "pictureMemoryOf": 127
   },
   "near": {
-   "works": 199,
-   "triangles": 10837788,
-   "bytes": 418295176,
-   "pictureMemoryMB": 6107.2,
-   "pictureMemoryOf": 129
+   "works": 203,
+   "triangles": 11569387,
+   "bytes": 431298096,
+   "pictureMemoryMB": 6010.2,
+   "pictureMemoryOf": 127
   },
   "full": {
-   "works": 199,
-   "triangles": 48828149,
-   "bytes": 1430684892,
-   "pictureMemoryMB": 22444.7,
-   "pictureMemoryOf": 129
+   "works": 203,
+   "triangles": 48700164,
+   "bytes": 1458436768,
+   "pictureMemoryMB": 22387.3,
+   "pictureMemoryOf": 127
   }
  },
  "works": [
@@ -1488,7 +1488,7 @@
    "depth": 0.6467,
    "sizeAsStated": "20 7/8 × 24 × 26 3/4 in., 101 lb. (53.02 × 60.96 × 68 cm, 45.8 kg) 19 1/4 in. (48.9 cm) (object part, mouth)",
    "sizeFrom": "the file has its true size, checked against the text",
-   "sacred": false,
+   "sacred": true,
    "weapon": false,
    "rest": "stands by itself",
    "below": 0,
@@ -1596,7 +1596,7 @@
    "depth": 0.203,
    "sizeAsStated": "Overall: 24.5 x 20 cm (9 5/8 x 7 7/8 in.)",
    "sizeFrom": "the file has its true size, checked against the text",
-   "sacred": false,
+   "sacred": true,
    "weapon": false,
    "rest": "stands by itself",
    "below": 0,
@@ -1794,7 +1794,7 @@
    "depth": 0.1027,
    "sizeAsStated": "7 × 9 5/16 × 2 1/16 in., 2.9 lb. (17.78 × 23.65 × 5.24 cm, 1.3 kg) 3 7/8 × 3 1/16 in. (9.84 × 7.78 cm) (object part, foot)",
    "sizeFrom": "the file must be scaled to the size in the text",
-   "sacred": false,
+   "sacred": true,
    "weapon": false,
    "rest": "stands by itself",
    "below": 0,
@@ -2087,6 +2087,190 @@
      "near: with its own layout 68302 triangles"
     ]
    }
+  },
+  {
+   "id": "5bc151d9",
+   "model": "5bc151d954f74b238079726bf2205c23",
+   "title": "Shiva Nataraja (Lord of the Dance)",
+   "titleAsGiven": null,
+   "room": "bronze",
+   "spot": 10,
+   "where": "a wide bay of its own",
+   "height": 0.7281,
+   "width": 0.5075,
+   "depth": 0.2969,
+   "sizeAsStated": "28 in. (71.12 cm)",
+   "sizeFrom": "the file has its true size, checked against the text",
+   "sacred": true,
+   "weapon": false,
+   "rest": "stands by itself",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "on the model's own record",
+   "author": "Minneapolis Institute of Art",
+   "holder": "Minneapolis Institute of Art",
+   "number": "29.2",
+   "link": "https://sketchfab.com/3d-models/5bc151d954f74b238079726bf2205c23",
+   "record": "https://collections.artsmia.org/art/376",
+   "date": "c. 1100",
+   "place": "India",
+   "material": "Bronze",
+   "unknown": [],
+   "note": null,
+   "faults": "underside closed flat; very dark colour",
+   "mark": 4,
+   "source": "models/sketchfab/5bc151d954f74b238079726bf2205c23.gltf.zip",
+   "onDisk": true,
+   "sourceTriangles": 64000,
+   "files": {
+    "far": {
+     "file": "web/pieces/5bc151d9.far.glb",
+     "triangles": 2394,
+     "bytes": 204564,
+     "pictureMemoryMB": 3,
+     "pictures": {
+      "colour": [
+       "512x512"
+      ],
+      "shade, roughness, metalness": [
+       "256x256"
+      ],
+      "relief": [
+       "512x512"
+      ]
+     },
+     "movedMm": 3.83
+    },
+    "near": {
+     "file": "web/pieces/5bc151d9.glb",
+     "triangles": 34000,
+     "bytes": 2453168,
+     "pictureMemoryMB": 48,
+     "pictures": {
+      "colour": [
+       "2048x2048"
+      ],
+      "shade, roughness, metalness": [
+       "1024x1024"
+      ],
+      "relief": [
+       "2048x2048"
+      ]
+     },
+     "movedMm": 0.49
+    },
+    "full": {
+     "file": "web/pieces/5bc151d9.full.glb",
+     "triangles": 64000,
+     "bytes": 10939168,
+     "pictureMemoryMB": 184.3,
+     "pictures": {
+      "colour": [
+       "4096x4096 as it was"
+      ],
+      "shade, roughness, metalness": [
+       "1640x1640"
+      ],
+      "relief": [
+       "4096x4096"
+      ]
+     },
+     "movedMm": null
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -1.81
+     ],
+     [
+      "z",
+      0.57
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": "the source's own",
+    "notes": []
+   }
+  },
+  {
+   "id": "cba029e2",
+   "model": "cba029e262bd4f22a7ee4fcf064e22ee",
+   "title": "Buddha under the naga",
+   "titleAsGiven": null,
+   "room": "bronze",
+   "spot": 11,
+   "where": "before the cloth",
+   "height": 0.2413,
+   "width": 0.108,
+   "depth": 0.108,
+   "sizeAsStated": "Overall: 9 1/2 x 4 1/4 in.",
+   "sizeFrom": "height and width as the museum gives them; the depth is a guess until the file is here",
+   "sacred": true,
+   "weapon": false,
+   "rest": "not known until the file is here",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "on the model's own record",
+   "author": "Mount Holyoke College Art Museum",
+   "holder": "Mount Holyoke College Art Museum",
+   "number": "MH 1996.9.14",
+   "link": "https://sketchfab.com/3d-models/cba029e262bd4f22a7ee4fcf064e22ee",
+   "record": null,
+   "date": "late 13th to mid-15th century",
+   "place": "Thailand",
+   "material": "Bronze",
+   "unknown": [],
+   "note": "How it left Thailand is not told.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": false,
+   "sourceTriangles": null,
+   "files": {},
+   "made": null
+  },
+  {
+   "id": "df8af5ab",
+   "model": "df8af5ab883847c0bca9574d98d7cf91",
+   "title": "Hanuman",
+   "titleAsGiven": null,
+   "room": "bronze",
+   "spot": 12,
+   "where": "before the cloth",
+   "height": 0.2667,
+   "width": 0.2223,
+   "depth": 0.14,
+   "sizeAsStated": "Overall: 10 1/2 x 8 3/4 in.",
+   "sizeFrom": "height and width as the museum gives them; the depth is a guess until the file is here",
+   "sacred": true,
+   "weapon": false,
+   "rest": "not known until the file is here",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "on the model's own record",
+   "author": "Mount Holyoke College Art Museum",
+   "holder": "Mount Holyoke College Art Museum",
+   "number": "MH 1996.9.13",
+   "link": "https://sketchfab.com/3d-models/df8af5ab883847c0bca9574d98d7cf91",
+   "record": null,
+   "date": "late 19th century",
+   "place": "Thailand",
+   "material": "Bronze",
+   "unknown": [],
+   "note": "How it left Thailand is not told.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": false,
+   "sourceTriangles": null,
+   "files": {},
+   "made": null
   },
   {
    "id": "e78b31c8",
@@ -8565,114 +8749,6 @@
    }
   },
   {
-   "id": "5bc151d9",
-   "model": "5bc151d954f74b238079726bf2205c23",
-   "title": "Shiva Nataraja (Lord of the Dance)",
-   "titleAsGiven": null,
-   "room": "lamp",
-   "spot": 3,
-   "where": "inner side",
-   "height": 0.7281,
-   "width": 0.5075,
-   "depth": 0.2969,
-   "sizeAsStated": "28 in. (71.12 cm)",
-   "sizeFrom": "the file has its true size, checked against the text",
-   "sacred": true,
-   "weapon": false,
-   "rest": "stands by itself",
-   "below": 0,
-   "licence": "CC0 1.0",
-   "licenceLink": "http://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "on the model's own record",
-   "author": "Minneapolis Institute of Art",
-   "holder": "Minneapolis Institute of Art",
-   "number": "29.2",
-   "link": "https://sketchfab.com/3d-models/5bc151d954f74b238079726bf2205c23",
-   "record": "https://collections.artsmia.org/art/376",
-   "date": "c. 1100",
-   "place": "India",
-   "material": "Bronze",
-   "unknown": [],
-   "note": null,
-   "faults": "underside closed flat; very dark colour",
-   "mark": 4,
-   "source": "models/sketchfab/5bc151d954f74b238079726bf2205c23.gltf.zip",
-   "onDisk": true,
-   "sourceTriangles": 64000,
-   "files": {
-    "far": {
-     "file": "web/pieces/5bc151d9.far.glb",
-     "triangles": 2394,
-     "bytes": 204564,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 3.83
-    },
-    "near": {
-     "file": "web/pieces/5bc151d9.glb",
-     "triangles": 34000,
-     "bytes": 2453168,
-     "pictureMemoryMB": 48,
-     "pictures": {
-      "colour": [
-       "2048x2048"
-      ],
-      "shade, roughness, metalness": [
-       "1024x1024"
-      ],
-      "relief": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": 0.49
-    },
-    "full": {
-     "file": "web/pieces/5bc151d9.full.glb",
-     "triangles": 64000,
-     "bytes": 10939168,
-     "pictureMemoryMB": 184.3,
-     "pictures": {
-      "colour": [
-       "4096x4096 as it was"
-      ],
-      "shade, roughness, metalness": [
-       "1640x1640"
-      ],
-      "relief": [
-       "4096x4096"
-      ]
-     },
-     "movedMm": null
-    }
-   },
-   "made": {
-    "turn": [
-     [
-      "x",
-      -1.81
-     ],
-     [
-      "z",
-      0.57
-     ]
-    ],
-    "scale": 1,
-    "estimated": null,
-    "normals": "the source's own",
-    "notes": []
-   }
-  },
-  {
    "id": "6ca1b0e9",
    "model": "6ca1b0e974fb45deb964ba10c240d67b",
    "title": "Miniature Votive Stupa",
@@ -8781,107 +8857,6 @@
     ],
     "scale": 1,
     "estimated": null,
-    "normals": "the source's own",
-    "notes": []
-   }
-  },
-  {
-   "id": "9fde8186",
-   "model": "9fde8186d8df41aabf8ac5ce5335c94b",
-   "title": "Baby Krishna, the butter thief",
-   "titleAsGiven": "“Baby Krishna, The Butter Thief” Figurine",
-   "room": "lamp",
-   "spot": 5,
-   "where": "inner side",
-   "height": 0.1016,
-   "width": 0.098,
-   "depth": 0.0827,
-   "sizeAsStated": "about 3 x 3.5 x 4 inches",
-   "sizeFrom": "the size in the text and the file disagree, though the maker's other files are true",
-   "sacred": true,
-   "weapon": false,
-   "rest": "stands by itself",
-   "below": 0,
-   "licence": "CC BY 4.0",
-   "licenceLink": "http://creativecommons.org/licenses/by/4.0/",
-   "licenceRead": "on the model's own record",
-   "author": "Tyler Jackson",
-   "holder": null,
-   "number": null,
-   "link": "https://sketchfab.com/3d-models/9fde8186d8df41aabf8ac5ce5335c94b",
-   "record": null,
-   "date": null,
-   "place": null,
-   "material": "bronze, cast",
-   "unknown": [
-    "date",
-    "place",
-    "holder",
-    "number"
-   ],
-   "note": null,
-   "faults": "age and origin are not stated; the hollows are dark from the picture",
-   "mark": 4,
-   "source": "models/sketchfab/9fde8186d8df41aabf8ac5ce5335c94b.gltf.zip",
-   "onDisk": true,
-   "sourceTriangles": 200000,
-   "files": {
-    "far": {
-     "file": "web/pieces/9fde8186.far.glb",
-     "triangles": 2400,
-     "bytes": 155176,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 0.73
-    },
-    "near": {
-     "file": "web/pieces/9fde8186.glb",
-     "triangles": 34000,
-     "bytes": 1598140,
-     "pictureMemoryMB": 48,
-     "pictures": {
-      "colour": [
-       "2048x2048"
-      ],
-      "shade, roughness, metalness": [
-       "1024x1024"
-      ],
-      "relief": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": 0.14
-    },
-    "full": {
-     "file": "web/pieces/9fde8186.full.glb",
-     "triangles": 200000,
-     "bytes": 3731248,
-     "pictureMemoryMB": 106.7,
-     "pictures": {
-      "colour": [
-       "4096x4096"
-      ],
-      "shade, roughness, metalness": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": null
-    }
-   },
-   "made": {
-    "turn": [],
-    "scale": 0.7028,
-    "estimated": "metalness and roughness are our estimate from the photograph",
     "normals": "the source's own",
     "notes": []
    }
@@ -10904,114 +10879,6 @@
     ],
     "scale": 1,
     "estimated": null,
-    "normals": "the source's own",
-    "notes": []
-   }
-  },
-  {
-   "id": "024b32db",
-   "model": "024b32dbda7f4e8685979af2bb5446a7",
-   "title": "Lamp stand with a youth",
-   "titleAsGiven": "Lampadari",
-   "room": "lamp",
-   "spot": 26,
-   "where": "outer side",
-   "height": 0.64,
-   "width": 0.2732,
-   "depth": 0.2759,
-   "sizeAsStated": "64 cm high; base 26 x 26 x 16.7 cm",
-   "sizeFrom": "scaled to the height given in the text",
-   "sacred": false,
-   "weapon": false,
-   "rest": "stands by itself",
-   "below": 0,
-   "licence": "CC BY 4.0",
-   "licenceLink": "http://creativecommons.org/licenses/by/4.0/",
-   "licenceRead": "on the model's own record",
-   "author": "Giravolt",
-   "holder": null,
-   "number": "2341",
-   "link": "https://sketchfab.com/3d-models/024b32dbda7f4e8685979af2bb5446a7",
-   "record": null,
-   "date": "1st to 2nd century CE",
-   "place": null,
-   "material": "bronze, cast by the lost-wax method",
-   "unknown": [
-    "place",
-    "holder"
-   ],
-   "note": null,
-   "faults": null,
-   "mark": null,
-   "source": "models/sketchfab/024b32dbda7f4e8685979af2bb5446a7.gltf.zip",
-   "onDisk": true,
-   "sourceTriangles": 580664,
-   "files": {
-    "far": {
-     "file": "web/pieces/024b32db.far.glb",
-     "triangles": 2396,
-     "bytes": 159300,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 2.65
-    },
-    "near": {
-     "file": "web/pieces/024b32db.glb",
-     "triangles": 34000,
-     "bytes": 1467056,
-     "pictureMemoryMB": 48,
-     "pictures": {
-      "colour": [
-       "2048x2048"
-      ],
-      "shade, roughness, metalness": [
-       "1024x1024"
-      ],
-      "relief": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": 0.78
-    },
-    "full": {
-     "file": "web/pieces/024b32db.full.glb",
-     "triangles": 580664,
-     "bytes": 6170688,
-     "pictureMemoryMB": 99,
-     "pictures": {
-      "colour": [
-       "4096x4096"
-      ],
-      "shade, roughness, metalness": [
-       "1640x1640"
-      ]
-     },
-     "movedMm": null
-    }
-   },
-   "made": {
-    "turn": [
-     [
-      "x",
-      4.35
-     ],
-     [
-      "z",
-      4.35
-     ]
-    ],
-    "scale": 0.10715389542179188,
-    "estimated": "metalness and roughness are our estimate from the photograph; the photograph made 1.6 times as bright",
     "normals": "the source's own",
     "notes": []
    }
@@ -17546,6 +17413,330 @@
      "size"
     ]
    }
+  },
+  {
+   "id": "ef00e052",
+   "model": "ef00e0522790402f8184d0d26abf4fea",
+   "title": "Imilac meteorite",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 26,
+   "where": "herald, south",
+   "height": 0.206,
+   "width": 0.3243,
+   "depth": 0.209,
+   "sizeAsStated": "height 34 cm, width 15 cm, length 24 cm",
+   "sizeFrom": "the museum measured it upright; upright the scan is then 33.2 x 23.4 x 15.4 cm, at most 2.6 % from the page. Its greatest length in any direction is 34.3 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies by itself",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "on the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Geological Museum, Institute of Geological Sciences, Polish Academy of Sciences",
+   "number": "ZNG PAN B-V-57/17.1",
+   "link": "https://sketchfab.com/3d-models/ef00e0522790402f8184d0d26abf4fea",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1145",
+   "date": null,
+   "place": "Atacama Desert, Chile",
+   "material": "Meteorite of iron and stone (pallasite)",
+   "unknown": [],
+   "note": "It lies here, so its box is not the museum's: 20.6 cm high, 32.4 wide, 20.9 deep.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/ef00e052.far.glb",
+     "triangles": 6000,
+     "bytes": 216996
+    },
+    "near": {
+     "file": "works/ef00e052.glb",
+     "triangles": 57960,
+     "bytes": 1264528
+    },
+    "full": {
+     "file": "works/ef00e052.full.glb",
+     "triangles": 57960,
+     "bytes": 2081284
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "2ca7ae8b",
+   "model": "2ca7ae8bcc7e481684d532bf33ae0708",
+   "title": "Hatch, Crew, Apollo 11",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 25,
+   "where": "herald, north",
+   "height": 0.769744,
+   "width": 0.999969,
+   "depth": 0.332184,
+   "sizeAsStated": "75 × 100 × 27 cm; 129.7 kg",
+   "sizeFrom": "scaled: longest side 100 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "needs a holder: shown upright",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Smithsonian Institution",
+   "holder": "National Air and Space Museum",
+   "number": "A19791810000",
+   "link": "https://sketchfab.com/3d-models/2ca7ae8bcc7e481684d532bf33ae0708",
+   "record": null,
+   "date": null,
+   "place": "United States of America",
+   "material": "metal; glass",
+   "unknown": [],
+   "note": "The page's depth is 27 cm. The file is 33 cm deep with the outer handle, about 28 cm without it: the stand must give 33 cm. Its height is 77 cm, the page says 75 cm.",
+   "faults": "scorched outside, so little bare metal",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/2ca7ae8b.far.glb",
+     "triangles": 8592,
+     "bytes": 374908
+    },
+    "near": {
+     "file": "works/2ca7ae8b.glb",
+     "triangles": 59994,
+     "bytes": 3027076
+    },
+    "full": {
+     "file": "works/2ca7ae8b.full.glb",
+     "triangles": 150000,
+     "bytes": 10953424
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "b7cc6215",
+   "model": "b7cc6215915443c6a40cf7b4b0c0c86f",
+   "title": "Hemispherical Sundial",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 22,
+   "where": "west, stand 10",
+   "height": 0.182201,
+   "width": 0.371073,
+   "depth": 0.368898,
+   "sizeAsStated": "35.2 cm across, 14 cm high",
+   "sizeFrom": "the file's own scale, checked: 35.2 cm across the rim; the cross under it is wider 37.11 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "KOREA HERITAGE SERVICE [KHS]",
+   "holder": "National Palace Museum of Korea, Seoul",
+   "number": "Treasure No. 845-1",
+   "link": "https://sketchfab.com/3d-models/b7cc6215915443c6a40cf7b4b0c0c86f",
+   "record": null,
+   "date": "between 1654 and 1713",
+   "place": "Korea",
+   "material": "bronze",
+   "unknown": [],
+   "note": "35.2 cm is the rim; the cross below is wider, so the file is 37.1 cm wide. With its stand the file is 18.2 cm high.",
+   "faults": "the silver characters and hour lines are blurred and cannot be read; the shape was cleaned by its makers and shows small flat faces",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/b7cc6215.far.glb",
+     "triangles": 6000,
+     "bytes": 178852
+    },
+    "near": {
+     "file": "works/b7cc6215.glb",
+     "triangles": 34000,
+     "bytes": 1413968
+    },
+    "full": {
+     "file": "works/b7cc6215.full.glb",
+     "triangles": 82920,
+     "bytes": 3614780
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "37fd0d10",
+   "model": "37fd0d100a3246f2892ece5f8d178c06",
+   "title": "Iron meteorite from Morasko",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 12,
+   "where": "east, stand 12",
+   "height": 0.38,
+   "width": 0.256735,
+   "depth": 0.196477,
+   "sizeAsStated": "height 38, diameter 32 cm",
+   "sizeFrom": "scaled: height 38 cm. The scan is slimmer than the record says: 25.7 x 19.7 cm, at most 26.7 cm across.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its flat face",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Geological Museum, Institute of Geological Sciences, Polish Academy of Sciences",
+   "number": "ZNG PAN B-V-57/28.1",
+   "link": "https://sketchfab.com/3d-models/37fd0d100a3246f2892ece5f8d178c06",
+   "record": "https://muzea.malopolska.pl/en/objects-list/796",
+   "date": "Fell about 5,000 years ago",
+   "place": "Morasko, Poznań, Poland",
+   "material": "Iron",
+   "unknown": [],
+   "note": "The broad side is in front.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/37fd0d10.far.glb",
+     "triangles": 4320,
+     "bytes": 189644
+    },
+    "near": {
+     "file": "works/37fd0d10.glb",
+     "triangles": 60000,
+     "bytes": 1332688
+    },
+    "full": {
+     "file": "works/37fd0d10.full.glb",
+     "triangles": 64000,
+     "bytes": 5446696
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "ec93d69f",
+   "model": "ec93d69f8c2843008781bf42740872b9",
+   "title": "Model of the planet Saturn",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 8,
+   "where": "east, stand 8",
+   "height": 0.49,
+   "width": 0.312989,
+   "depth": 0.305033,
+   "sizeAsStated": "49 x 35 x 32 cm",
+   "sizeFrom": "scaled: height 49 cm. The scan is then 31.3 x 30.5 cm, 11 and 5 % under the record. Another tilt of the arm does not explain it.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its foot",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum, Collegium Maius",
+   "number": "4081; 81/V",
+   "link": "https://sketchfab.com/3d-models/ec93d69f8c2843008781bf42740872b9",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2782",
+   "date": "1869",
+   "place": "Kraków, Poland",
+   "material": "Wood, brass, ebonite, lead",
+   "unknown": [],
+   "note": "The ring leans to the right.",
+   "faults": "the ring, the moon with its rod and the pin at the pole are probably rebuilt, not scanned",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/ec93d69f.far.glb",
+     "triangles": 4896,
+     "bytes": 181068
+    },
+    "near": {
+     "file": "works/ec93d69f.glb",
+     "triangles": 200378,
+     "bytes": 2251776
+    },
+    "full": {
+     "file": "works/ec93d69f.full.glb",
+     "triangles": 289996,
+     "bytes": 4340288
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "98b148ff",
+   "model": "98b148ffdc574b1a8e1eaab01b4821ce",
+   "title": "Sundial that tells the minutes",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 24,
+   "where": "west, stand 12",
+   "height": 0.091604,
+   "width": 0.083809,
+   "depth": 0.1086,
+   "sizeAsStated": "11.5 x 7.5 x 10.6 cm",
+   "sizeFrom": "scaled: base plate 7.5 x 10.6 cm. The scan is 9.2 cm high; the 11.5 cm of the record do not fit it as it stands.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on three screws",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum, Collegium Maius",
+   "number": "4056; 56/V",
+   "link": "https://sketchfab.com/3d-models/98b148ffdc574b1a8e1eaab01b4821ce",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2740",
+   "date": "Late 18th century",
+   "place": "Kraków, Poland",
+   "material": "Brass, glass, steel",
+   "unknown": [],
+   "note": "The ring of hours leans back, the small lyre stands in front of it.",
+   "faults": "the glass of the compass is rebuilt",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/98b148ff.far.glb",
+     "triangles": 4996,
+     "bytes": 285208
+    },
+    "near": {
+     "file": "works/98b148ff.glb",
+     "triangles": 202288,
+     "bytes": 3851628
+    },
+    "full": {
+     "file": "works/98b148ff.full.glb",
+     "triangles": 292288,
+     "bytes": 9487532
+    }
+   },
+   "made": null
   }
  ]
 }
