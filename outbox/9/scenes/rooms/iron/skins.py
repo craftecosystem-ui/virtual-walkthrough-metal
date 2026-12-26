@@ -586,7 +586,7 @@ def cooling(d):
     return glow, band, smooth(.355, .40, d) * smooth(.55, .485, d)
 
 
-GLOW = V(1.75, .42, .012)
+GLOW = V(1.6, .36, .008)
 
 
 def heated(c, r, m, d, a):
@@ -633,9 +633,12 @@ def slits(t, z):
         c, r, m, sl = hammered(w, h, px, 871 + 7 * i, int(150 * on.sum() * px * px), place_, on)
         # the chisel went through in short steps and tore the last of it: low ridges across the cut, and a rough grain
         rough = (.00042 * step + .00016 * b) * cut
-        sl = sl * (1 - .55 * cut)[..., None] + slope(rough, px)
+        crust = smooth(.2, 1.3, b + .4 * a) * smooth(.10, .26, D) * (1 - cut)  # loose scale stands up in thin flakes where the iron is no longer red
+        sl = sl * (1.7 - 1.2 * cut)[..., None] + slope(rough + .00035 * crust, px)
         c, r, m, glow = heated(c, r + .05 * cut, m, np.maximum(D * (1 if name == "slit" else 1.7) + .006 * a, 0), a)
         scale = smooth(.9, 2.0, b + .5 * a) * smooth(.05, .30, D)
+        c = c * (1 - .30 * crust[..., None])
+        r = r + .10 * crust
         glow = glow * (1 - .35 * scale) * (1 + .05 * step * cut)
         save(ME, name, np.clip(c, 0, 1), np.clip(r, .2, .9), m, sl, (W, h * px), t, glow=(np.clip(glow, 0, 1), GLOW))
 

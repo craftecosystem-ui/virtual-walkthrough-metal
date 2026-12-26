@@ -26,7 +26,7 @@ GROUPS = {
 }
 # the same work once more behind the true one, so many times its size
 LARGE = {4: 5, 2: 2.6, 9: 2, 10: 3}
-LAMP = {3: 20, 4: 17, 5: 26, 8: 18, 10: 18, 9: 22}
+LAMP = {3: 20, 4: 17, 5: 32, 8: 21, 10: 15, 9: 22}
 # the second work on a stand: the number of the stand and a hundred
 
 
@@ -228,9 +228,12 @@ def petal(q, name, p, along, front, long, kind, seed):
     P = p + x * (long * t)[:, None, None] + (half[:, None] * v)[..., None] * y + (bow[:, None] + .32 * half[:, None] * np.abs(v) ** 1.5)[..., None] * f
     uv = np.stack([half[:, None] * v + .5 + .17 * seed, np.repeat((long * t)[:, None], 5, 1) + .23 * seed], -1)
     N = soft_(P, np.broadcast_to(f, (len(t), 3)))
-    for skin, a, b in (("filed", 0, 2), ("leaf", 1, 4), ("filed", 3, 5)):
-        q.add(name, skin, P[:, a:b], N[:, a:b], uv[:, a:b], faces(len(t), b - a), only="near")
     k = [0, 2, 4]
+    if seed < 900:  # high in the tree nobody sees the filed edge
+        q.add(name, "leaf", P[:, k], N[:, k], uv[:, k], faces(len(t), 3), only="near")
+    else:
+        for skin, a, b in (("filed", 0, 2), ("leaf", 1, 4), ("filed", 3, 5)):
+            q.add(name, skin, P[:, a:b], N[:, a:b], uv[:, a:b], faces(len(t), b - a), only="near")
     q.add(name, "leaf", P[:, k] - f * .004, -N[:, k], uv[:, k], faces(len(t), 3), only="near")
     m = [0, 3, len(t) - 1]
     for s in (0, 1):
@@ -264,7 +267,7 @@ def blade(q, root, x, f, wide, tongue, high, form, seed, bar_=(.13, .11)):
     S = flat + curl * end
     s1, s0 = up, up - deep
     k = np.array([1, .997, .986, .965, .935, .89, .83, .75, .65, .52, .36, .18, 0])
-    s = np.r_[0, s0 * .35, s0 * .7, s1 - deep * k, np.linspace(s1, flat, 22 if form == "leaf" else 16)[1:], flat + curl * end * np.linspace(0, 1, 13)[1:]]
+    s = np.r_[0, s0 * .35, s0 * .7, s1 - deep * k, np.linspace(s1, flat, 19 if form == "leaf" else 13)[1:], flat + curl * end * np.linspace(0, 1, 10)[1:]]
     fold = 2 + len(k)
     n = len(s)
     lean_ = np.radians(-9 * np.sin(math.pi * np.clip(s / flat, 0, 1)) * (1 - 2 * np.clip(s / flat, 0, 1))) + np.clip((s - flat) / curl, 0, end)
@@ -471,7 +474,7 @@ class Group:
             self.place(n, fold, tip, along, f, x, broad, deep)
         self.trunk()
         self.shoots(form)
-        p = fr.at(5.4, 4.6, -R + .25)  # from the side and steep: what misses the works falls on the floor and out of the mouth of the bell, not on its wall
+        p = fr.at(-5.4 if self.b == 90 else 5.4, 4.6, -R + .25)  # from the side and steep: what misses the works falls on the floor and out of the mouth of the bell, not on its wall
         aim = fr.at(0, .50, -.8)
         self.H.light("wash", "SPOT", p, 9 * float(np.linalg.norm(aim - p)) ** 2, (1, .86, .68), size=.35, to=aim, wide=42, blend=1.0)
         plan = lambda P: [[round(float(v), 3) for v in p[[0, 2]]] for p in P]
