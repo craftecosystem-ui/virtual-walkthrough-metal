@@ -38,3 +38,9 @@
 @media (min-width: 641px) and (min-height: 561px) and (max-height: 740px) and (pointer: coarse) { .gc { right: calc(var(--edge) + var(--safe-r) + var(--stick) - 4px); } }
 @media (max-height: 560px) and (min-width: 641px) and (pointer: coarse) { .gc { right: calc(var(--edge) + var(--safe-r) + var(--stick) - 4px); top: auto; bottom: calc(var(--edge) + var(--safe-b)); translate: none; padding-block: 8px; gap: 5px 12px; } .gc header { display: flex; align-items: baseline; gap: 10px; } .gc header p { min-height: 0; } .gc-run .gc-stop { height: 28px; padding-left: 37px; } .gc-run:is([data-shut], .gc-run--crown) .gc-stop { height: 21px; } .gc-run > small { width: 62px; padding-left: 7px; font-size: 11px; } }
 html.a11y-reduce-motion :is(.gc, .gc-wave) { animation: none !important; } @media (prefers-reduced-motion: reduce) { .gc, .gc-wave { animation: none !important; } }
+/* on a small screen with a mouse only where the gong is and its disc stand there; the floors open when the card is pointed at, stepped into, or a floor is chosen by key. */
+@media (min-width: 641px) and (min-height: 561px) and (hover: hover) and (pointer: fine) and (max-width: 1440px), (min-width: 641px) and (min-height: 561px) and (hover: hover) and (pointer: fine) and (max-height: 860px) {
+  .st { --gc-w: 132px; } .gc:is(:hover, :focus-within, [data-told]) { width: 232px; }
+  .gc:not(:hover, :focus-within, [data-told]) { padding: 10px; gap: 8px; } .gc:not(:hover, :focus-within, [data-told]) :is(header h2, .gc-stops, .gc-fade) { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .gc:not(:hover, :focus-within, [data-told]) header p { min-height: 0; text-align: center; } .gc:not(:hover, :focus-within, [data-told]) .gc-strike { width: 92px; height: 92px; padding: 0 10px; } .gc:not(:hover, :focus-within, [data-told]) .gc-strike b { font-size: 13px; }
+}

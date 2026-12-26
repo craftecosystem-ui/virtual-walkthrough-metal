@@ -14,9 +14,9 @@ html:has(.lp), body:has(.lp) { height: auto; overflow: auto; background: #0e1017
 .lp-tour { min-height: 44px; display: inline-flex; align-items: center; text-underline-offset: .3em; text-decoration-color: var(--gold); }
 .lp-facts { list-style: none; padding: 0; display: grid; gap: 2px; font-size: .9375rem; color: var(--soft); }
 .lp-foot nav { display: flex; flex-wrap: wrap; gap: 0 26px; } .lp-foot a { min-height: 44px; display: inline-flex; align-items: center; font-size: .9375rem; color: var(--soft); text-decoration: none; text-shadow: 0 1px 10px #0e1017; } .lp-foot a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .3em; }
-@media (max-width: 760px) { .lp-sky { object-position: 60% 0; height: 62svh; mask-image: linear-gradient(#000 62%, transparent); } .lp-main { align-content: end; padding-top: 34svh; } .lp-logos img { height: 30px; } }
-/* the rings of the picture begin at about 43 of 100 of the width: the words end before them */
-@media (min-width: 761px) { .lp-text { max-width: min(33rem, 35vw); } }
+@media (max-width: 760px), (max-aspect-ratio: 1/1) { .lp-sky { object-position: 60% 0; height: 62svh; mask-image: linear-gradient(#000 62%, transparent); } .lp-main { align-content: end; padding-top: 34svh; } .lp-logos img { height: 30px; } }
+/* the rings of the picture begin at 43 of 100 of the width, on a squarer window at 38: the words end before them */
+@media (min-width: 761px) and (min-aspect-ratio: 1/1) { .lp-text { max-width: min(33rem, 35vw); } } @media (min-width: 761px) and (min-aspect-ratio: 1/1) and (max-aspect-ratio: 3/2) { .lp-text { max-width: 31vw; } }
 @media (max-height: 520px) and (min-width: 761px) { .lp-main { gap: 10px; padding-block: 0; } .lp h1 { font-size: 2.6rem; } .lp-facts { display: none; } }
 @media (prefers-contrast: more) { .lp { --soft: #f4ead9; } }
 .lp-news { position: relative; z-index: 2; margin: 0; padding: .6em 1.2em; background: #15120f; color: #fff4dc; text-align: center; } .lp-news a { color: inherit; }

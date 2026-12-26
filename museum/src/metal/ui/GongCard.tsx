@@ -64,7 +64,7 @@ function Card({ now }: { now: Now }) {
   const says = blocked ? t('gong.blocked') : state === 'closing' ? t('gong.closing') : state === 'moving' ? (!aboard && to === floor ? t('gong.coming') : aboard ? t(FLOORS[to!] > THE_GONG.y ? 'gong.up' : 'gong.down', { floor: name(to) }) : t('gong.busy')) : state === 'opening' ? t('gong.opening') : aboard ? t('gong.where') : at === floor ? t('gong.step') : t('gong.at', { floor: name(at) })
   const step = (e: KeyboardEvent) => { const by = e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : 0; if (!by) return; e.preventDefault(); e.stopPropagation(); pick(by); requestAnimationFrame(() => list.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus()) }
   return (
-    <section className="gc ui-panel ui-interactive" data-ui data-still={still || undefined} aria-label={t('gong.title')}>
+    <section className="gc ui-panel ui-interactive" data-ui data-still={still || undefined} data-told={asked || undefined} aria-label={t('gong.title')}>
       <header><h2>{t('gong.title')}</h2><p role="status">{says}</p></header>
       <div ref={list} className="gc-stops" role="radiogroup" aria-label={t('gong.stops')} onKeyDown={step}>
         <span className="gc-post" aria-hidden="true" />

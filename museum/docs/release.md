@@ -15,6 +15,7 @@ State of 26 December 2026.
 | Copper | bake `a1adaa4`, seen in a browser | the brighter bake that is being made |
 | Brass | bake `682f770` | a look at it in a browser |
 | Iron | bake `8354723` | a look; 89 MB when one stands close, over the 60 MB we aim at |
+| House, a later floor | bake `e8edd7b` | a new bake; `1817e17` is refused, its lamps make the works white |
 | Silver | bake `0c19645` | a look; works at silver-3, -4, -5 and -9 |
 | Gold | bake `9a7034b` | cannot be packed without the bake of the outside; its next bake `gold-i` is being made |
 | Bidri | nine works | the bake |
@@ -33,7 +34,7 @@ State of 26 December 2026.
 |---|---|---|
 | Checks, build, Postgres | green on GitHub for every push | |
 | Apple graphics | packed panoramas go through a buffer; proven on a hosted Mac, up to the size of the sky | a real Mac, iPhone and iPad; the road of ASTC HDR |
-| Phones | a walk round the Fire, counted: 123 MB until all of it is there, 162 MB more on 93 metres | Silver, which nobody sees from there, takes 93 of the 162: rooms on another floor should stay at a coarse step; a look on a real phone |
+| Phones | a walk round the Fire, counted: 123 MB until all of it is there, 162 MB more on 93 metres | a phone's pictures weigh two to three times those of a computer, which has a helper to unpack smaller ones; Silver takes 93 of the 162, although one walks in the Fire; a look on a real phone (this one was put on, on a hosted Mac) |
 | Languages | English, Hindi, Bengali | the other twenty of the 22 scheduled languages, after the English stands |
 | `/brand/landing/bell.svg` | a stand-in, drawn here | a true picture of the Bell |
 | Opening page | works | the number of works it names must be that of the release |
@@ -46,13 +47,16 @@ State of 26 December 2026.
 |---|---|
 | GitHub, variable | `SITE_URL` (https and the host, nothing behind it) |
 | GitHub, secrets for `deploy` | `DIRECT_DATABASE_URL` `METAL_REMOTE_DB` `VERCEL_DEPLOY_HOOK_URL` `S3_PUBLIC_BASE_URL` |
-| GitHub, secrets for `store` | `S3_BUCKET` `S3_PREFIX` (exactly `metal/`) `S3_PUBLIC_BASE_URL` `AWS_REGION` `AWS_ACCESS_KEY_ID` `AWS_SECRET_ACCESS_KEY` |
+| GitHub, secrets for `store` | `S3_BUCKET` `S3_PREFIX` (this museum's own folder; `settings.mjs` checks it) `S3_PUBLIC_BASE_URL` `AWS_REGION` `AWS_ACCESS_KEY_ID` `AWS_SECRET_ACCESS_KEY` |
 | Vercel, the site | `DATABASE_URL` `METAL_REMOTE_DB` `S3_BUCKET` `S3_PREFIX` `S3_PUBLIC_BASE_URL` `METAL_REMOTE_MEDIA` `AWS_REGION` `AWS_ACCESS_KEY_ID` `AWS_SECRET_ACCESS_KEY` `MASTER_ADMIN_EMAILS` `GOOGLE_CLIENT_ID` `GOOGLE_CLIENT_SECRET` `NEXT_PUBLIC_SITE_URL` `CRON_SECRET` |
 | Vercel, visitors together | `NEXT_PUBLIC_SUPABASE_URL` `NEXT_PUBLIC_SUPABASE_ANON_KEY` `LIVE_TOKEN_SECRET` |
 | Vercel, Sutradhar | `SUTRADHAR_URL` `NEXT_PUBLIC_SUTRADHAR_ORIGIN` `SUTRADHAR_VALUES` `SUTRADHAR_PREVIEW_SECRET` |
 | Vercel, only when the shop takes money | `STRIPE_…` `RAZORPAY_…` `PAYPAL_…` as listed in `settings.mjs` |
 
-On 26 December GitHub holds none of these names yet. Also to be set by hand:
+Not needed, with a sensible value when left out: `DATABASE_SSL` `DATABASE_CA_CERT` `DATABASE_POOL_MAX` `COOKIE_SECURE` `ALLOWED_ORIGINS` `DEEPZOOM_ORIGIN` `NEXT_PUBLIC_LIVE_ROOM`
+`NEXT_PUBLIC_SENTRY_DSN` `ERROR_SAMPLE_RATE` `NEXT_PUBLIC_ERROR_SAMPLE_RATE`. `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` and `ELEVENLABS_API_KEY` are carried by `settings.mjs`, but no workflow reads them today.
+
+On 26 December the repository holds no secret and no variable yet. Also to be set by hand:
 
 - Vercel: root directory `museum`, a production deploy hook for `main`; building by itself is off in `vercel.json`.
 - The bucket: `GET` and `HEAD` allowed from the site's address (CORS). The key for `store` needs to add files under `metal/` and nothing else.
