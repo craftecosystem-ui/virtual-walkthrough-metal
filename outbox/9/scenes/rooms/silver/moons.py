@@ -11,7 +11,7 @@ from solid import normals
 
 THICK = .012
 COOL, MOONLIGHT = (.90, .95, 1.0), (.74, .86, 1.0)
-LAMP = {2: 1.9, 3: 4, 4: 4, 5: 4, 6: 10, 7: 5, 8: 4.5, 10: 7}
+LAMP = {2: 0.85, 3: 10.8, 4: 10.4, 5: 8.4, 6: 26.0, 7: 14.0, 8: 17.1, 10: 7}
 # plate and dish lean back in their files: width, height and depth as they stand, from the release's sources.json
 LEANS = {2: (.3199, .2907, .1477), 6: (.2060, .1967, .0856)}
 SIDE = {NEW: 1.9, HALF: 1.9, OLD: 1.9}
@@ -300,7 +300,7 @@ def shine():
     for a, r, power in ((-1.9, -3.2, 900), (-3.4, 1.5, 900), (2.6, -2.2, 560)):   # gilt silver shows its lamps: one from the side of each door, one across
         H.light("work", "SPOT", pos(a, r, 3.3), power, (1, .80, .54), size=.10, to=great, wide=24, blend=.7)
     for e in (-38, 38):                                   # the true piece has two of its own
-        H.light("work", "SPOT", true + 2.2 * ray(TRUE["back"] + e) + UP * 1.7, 330, (1, .84, .62), size=.06, to=true, wide=13, blend=.7)
+        H.light("work", "SPOT", true + 2.2 * ray(TRUE["back"] + e) + UP * 1.7, 1050, (1, .84, .62), size=.06, to=true, wide=13, blend=.7)
     for door in (249.1, 335.9):                           # and what the polished parts mirror to each door: two tall sheets of light
         for e in (-42, 42):
             H.light("sheen", "AREA", np.array(C) * [1, 0, 1] + 2.1 * ray(door + e) + UP * 3.7, 2.4, (1, .82, .58), size=(.34, 1.2), to=great, spread=40, seen=True)
