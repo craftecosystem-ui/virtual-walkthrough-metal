@@ -95,7 +95,7 @@
     { "from": "metal-works-2", "zip": "far-mended-5.zip", "sha256": "19601819547ccce8471d0f8a613b67957e2c117f1b82a3b1a2fdbeb30d3f0797" },
     { "from": "metal-works-2", "zip": "thread-4.zip", "sha256": "98150823cec517dcff0897fe74a12f99ef579d53797690207b65bf65979175bc" }
   ],
-  "far": { "most": 5000, "named": { "si-c7c58ff8": 10000, "d9b3c2dd": 10000, "55a10e60": 10000, "57d0d360": 16000, "88c18407": 9000, "ec83c593": 8000, "d0948991": 8000 } },
+  "far": { "most": 5000, "named": { "si-c7c58ff8": 10000, "d9b3c2dd": 10000, "55a10e60": 10000, "9f109d60": 10000, "12875262": 10000, "a8255220": 10000, "57d0d360": 16000, "88c18407": 9000, "ec83c593": 8000, "d0948991": 8000 } },
   "refused": {
     "body-2.zip": "withdrawn, not to be used",
     "thread-2.zip": "withdrawn, not to be used",

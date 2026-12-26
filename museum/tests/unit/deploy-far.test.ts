@@ -2,10 +2,10 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { heavyFar, list, trianglesOf } from '../../scripts/deploy/gather.mjs'
 
-const far = list().far!, three = ['si-c7c58ff8', 'd9b3c2dd', '55a10e60'], more = { '57d0d360': 16000, '88c18407': 9000, ec83c593: 8000, d0948991: 8000 }
-test('a far file has 5,000 triangles at most; three works by name have up to 10,000, four more a number of their own', () => {
-  assert.equal(far.most, 5000); assert.deepEqual(far.named, { ...Object.fromEntries(three.map((id) => [id, 10000])), ...more })
-  assert.deepEqual(heavyFar({ a: 5000, ...Object.fromEntries(three.map((id) => [id, 10000])), ...more }, far), [])
+const far = list().far!, fine = ['si-c7c58ff8', 'd9b3c2dd', '55a10e60', '9f109d60', '12875262', 'a8255220'], more = { '57d0d360': 16000, '88c18407': 9000, ec83c593: 8000, d0948991: 8000 }
+test('a far file has 5,000 triangles at most; works of fine shape have up to 10,000 by name, four more a number of their own', () => {
+  assert.equal(far.most, 5000); assert.deepEqual(far.named, { ...Object.fromEntries(fine.map((id) => [id, 10000])), ...more })
+  assert.deepEqual(heavyFar({ a: 5000, ...Object.fromEntries(fine.map((id) => [id, 10000])), ...more }, far), [])
   assert.deepEqual(heavyFar({ a: 5001, constructor: 5001 }, far).map((h) => h.id), ['a', 'constructor']); assert.deepEqual(heavyFar({ d9b3c2dd: 10001 }, far), [{ id: 'd9b3c2dd', triangles: 10001, most: 10000 }])
 })
 test('the triangles are read from the file, a shape that is used twice counts twice', () => {
