@@ -70,12 +70,12 @@ Their light is finished; they are now being tuned in the walking museum, so thes
 
 | | Gold Bell | Copper Bell | Brass Bell | Bidri Bell |
 |---|---:|---:|---:|---:|
-| Bake | `gold-9a7034b` | `copper-6ee3cbb` | `brass-682f770` | `bidri-db6333e` |
-| Triangles, inside | 119,798 | 117,693 | 119,567 | 66,662 |
-| Triangles, middle distance | 102,152 | 67,064 | 107,755 | none |
+| Bake | `gold-9a7034b` | `copper-6ee3cbb` | `brass-aa2724c` | `bidri-db6333e` |
+| Triangles, inside | 119,798 | 117,693 | 126,895 | 66,662 |
+| Triangles, middle distance | 102,152 | 67,064 | 107,049 | none |
 | Triangles, from its neighbours | 22,038 | 21,565 | 23,972 | 12,391 |
-| Lamps that polished metal mirrors | 88 | 151 | 88 | 49 |
+| Lamps that polished metal mirrors | 88 | 151 | 76 | 49 |
 | Surface without light of its own | 0.00 % | 0.00 % | 0.00 % | 0.00 % |
-| Archive | 38.1 MB | 91.2 MB | 26.6 MB | 22.8 MB |
+| Archive | 38.1 MB | 91.2 MB | 28.1 MB | 22.8 MB |
 
 The archive holds the light in full precision; that of the Copper Bell also eight panoramas for the reflections. What a visitor loads is packed smaller.
