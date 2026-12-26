@@ -30,7 +30,7 @@
       {"what":"counter stall-8","floor":15.4,"high":1.2,"poly":[[-51.0416,-36.3821],[-52.8534,-33.696],[-53.7405,-34.2943],[-51.9287,-36.9804]]}
     ]
   },
-  "voice": { "unbuilt": { "bake": "4c7f8e3", "stands": ["voice-herald-south", "voice-west-3", "voice-west-5", "voice-west-11", "voice-west-22"] } },
+  "voice": { "unbuilt": { "bake": "4c7f8e3", "stands": ["voice-herald-south", "voice-west-3", "voice-west-5", "voice-west-11", "voice-west-15", "voice-west-20", "voice-west-22"] } },
   "sky": { "unbuilt": { "bake": "8f84b51", "stands": ["sky-east-1", "sky-east-2", "sky-east-3", "sky-east-4", "sky-east-5", "sky-east-6", "sky-east-7", "sky-east-9", "sky-east-10", "sky-east-11", "sky-west-1", "sky-west-2", "sky-west-3", "sky-west-4", "sky-west-5", "sky-west-6", "sky-west-7", "sky-west-8", "sky-west-9", "sky-west-11"] } },
   "bronze": { "outer": { "of": "wall", "wears": "wall" } },
   "thread": { "outer": { "of": "body", "wears": "body" } },
@@ -40,8 +40,8 @@
   "iron": { "outer": { "of": "scale", "wears": "scale" } },
   "brass": { "expose": 0, "polished": { "skins": ["floor"], "y": 0, "open": [-35.292, -14.618, 12.2], "panes": { "count": 8, "size": [3.4, 0.7] } }, "seams": { "worn": 26 },
     "calm": [{ "reach": 0.25, "skins": ["bright", "cut", "degree", "degrees", "hold", "horizon", "inlay", "patina", "pierced", "stand", "ticks", "worn"] }, { "reach": 0.3, "wild": 1000, "told": 1.4, "skins": ["peacocks"] }], "outer": { "of": "cast", "wears": "cast" } },
-  "body": { "polished": { "skins": ["b-floor"], "y": 0 } },
-  "lamp": { "without": [
+  "body": { "polished": { "skins": ["b-floor"], "y": 40.4 } },
+  "lamp": { "polished": { "skins": ["l-floor"], "y": 56, "high": 9, "lamps": true }, "without": [
     { "what": "the bare column in the hall north", "skins": ["l-stand", "l-brass", "l-top"], "box": [[2.540, 55.99, -21.583], [3.260, 57, -20.863]] },
     { "what": "the bare column in the hall south", "skins": ["l-stand", "l-brass", "l-top"], "box": [[-3.260, 55.99, 20.863], [-2.540, 57, 21.583]] },
     { "what": "the bare column in the hall south, the second", "skins": ["l-stand", "l-brass", "l-top"], "box": [[2.540, 55.99, 20.863], [3.260, 57, 21.583]] }

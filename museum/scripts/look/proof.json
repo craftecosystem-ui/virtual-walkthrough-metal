@@ -13,5 +13,15 @@
  { "from": "metal-works-2", "zip": "field-2-draw.zip", "sha256": "b6eed5f951f6b28ca0479beddc60f5742474ea1f8341275077ad0ac313b9bc81" },
  { "from": "metal-works-2", "zip": "voice-9-draw.zip", "sha256": "6a9d92542ff7d79290d61ea796bddbfb1cd62bd1c4e12e792a4549d9a9f50a59" },
  { "from": "metal-works-2", "zip": "body-9-draw.zip", "sha256": "25afff8685b2637cb02db4e454f46c9301881b39aaa2d3a071146a879a2c2264" },
- { "from": "metal-works-2", "zip": "silver-7-draw.zip", "sha256": "79e3fdf2991165b062354f0bbeb0b23f1bf8e5e92ec71ef8b93e72989d113132" }
+ { "from": "metal-works-2", "zip": "silver-7-draw.zip", "sha256": "79e3fdf2991165b062354f0bbeb0b23f1bf8e5e92ec71ef8b93e72989d113132" },
+ { "from": "metal-works-2", "zip": "sky-10-draw.zip", "sha256": "0f4359edc75bd7f50314bad69d5d357842bf1e170d4cd0a5a996b9e34377e2f6" },
+ { "from": "metal-works-2", "zip": "lamp-5-draw.zip", "sha256": "168c4582ac9e6daa4a02b767a343379732a7bc162cd532bfb322494fa940f26e" },
+ { "from": "metal-works-2", "zip": "body-5-draw.zip", "sha256": "a76abd23abe6f25228be2d1f191d10d1725c0754bcee58ffb5c0adedce5c16e3" },
+ { "from": "metal-works-2", "zip": "gold-7-draw.zip", "sha256": "dd0c0d5bf5331811f415db034e9b403a1c1d310927cc48cd22b22df1a2203de7" },
+ { "from": "metal-works-2", "zip": "bidri-2-draw.zip", "sha256": "21750214c9d42e060eb0396eeb9996e16dbc253ea521fc662b2f283fecd8da71" },
+ { "from": "metal-works-2", "zip": "bronze-2-draw.zip", "sha256": "f8031e363c9dfdbc79109dfea4d0dcbda4776f874a7a5dcd7f35fa78600d3d6e" },
+ { "from": "metal-works-2", "zip": "voice-10-draw.zip", "sha256": "f619f880350e9088b56c89d55dd4079154e7a14139b482d1e068f56556e59d3f" },
+ { "from": "metal-works-2", "zip": "field-3-draw.zip", "sha256": "d0f67139d92e9da5e999a8d5a72debe04720e4c1280f4d9ba6c2b448feb73c56" },
+ { "from": "metal-works-2", "zip": "fire-9-draw.zip", "sha256": "c0f367da4198cc57b602a11fc80a9d870b5f37b74dc5d197fae7ae1b95ea18c7" },
+ { "from": "metal-works-2", "zip": "market-7-draw.zip", "sha256": "9cb80768311253a8b94f84c671a0bff0251e62f9b3ec44bc9a46b04897cb6020" }
 ]

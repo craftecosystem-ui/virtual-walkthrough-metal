@@ -34,6 +34,8 @@ const VS = `${HEAD}in vec3 position;in vec3 aTo;in vec3 aTone;in vec2 aFall;unif
 void main(){vec4 p=modelMatrix*vec4(position,1.);vP=p.xyz;vTo=mat3(modelMatrix)*aTo;vTone=aTone;vFall=aFall;gl_Position=projectionMatrix*viewMatrix*p;}`
 const FS = `${HEAD}${GIVE}in vec3 vP;in vec3 vTo;in vec3 vTone;in vec2 vFall;uniform vec3 cameraPosition;out vec4 o;
 void main(){float t=dot(normalize(cameraPosition-vP),normalize(vTo));if(t<=0.)discard;float f=vFall.y>0.?max(0.,(vFall.x-sqrt(max(0.,1.-t*t))/t)*vFall.y):1.;if(f<=0.)discard;o=give(vTone*f);}`
+/** Lamps that are large enough to be seen as shapes in a small mirrored picture; a point of light would only flicker there. */
+export const wideOf = (beams: readonly Beam[]) => beams.filter((b) => !!b.size && b.size[0] * b.size[1] > 0.012)
 /** For a small chip the same lamps stand as bright shapes in the floor's mirrored picture and nowhere else. That costs next to nothing, and brings a part of their gleam. */
 export function panesShown(beams: readonly Beam[], u: Uniforms) {
   const at: number[] = [], to: number[] = [], tone: number[] = [], fall: number[] = [], index: number[] = [], V = THREE.Vector3, g = new THREE.BufferGeometry(), put = (k: string, a: number[], n: number) => g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(a), n)), all = panesOf(beams, 1)

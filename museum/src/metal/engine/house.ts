@@ -24,7 +24,7 @@ import { BEYOND, faceNear, lightNear, panels } from './beyond'
 import { closet, DARK, dimmed, ends, inAir, keepsOf, leaves, LID, lid, plate, unbuilt } from './shut'
 import { levelAt } from './foot'
 import { LAYER, HIGH, mirrors, type Polished } from './polish'
-import { paneSeen, panesOf, panesShown } from './panes'
+import { paneSeen, panesOf, panesShown, wideOf } from './panes'
 import { Wake } from './wake'
 import { glowOf, Motion, type Moving } from './keys/motion'
 import type { Sparks } from './keys/sparks'
@@ -300,6 +300,7 @@ export class House {
   /** The lamps that a rough floor in the open air mirrors from afar, few and wide. */
   private ahead(s: Suite, floor: Polished): Uniforms {
     if (floor.panes && s.info.beams) { const [a, b] = floor.panes, own = this.e.tier !== 'high' ? {} : { uPanes: { value: new THREE.Vector2(a, b) }, uPoints: { value: 3 }, ...panesOf(s.info.beams.slice(a, b + 1), 3), ...paneSeen(b + 1 - a, s.paned ?? null, floor.open ?? [0, 0, 1]) }; if (s.apart) return own; const g = gridOf(s.info.beams.filter((_, i) => i < a || i > b), s.box); s.grids.push(g); return { ...own, uBeam: { value: g.vector }, uBeamC: { value: g.colour } } }
+    if (floor.lamps) return { uMirrored: { value: 1 } }
     if (!floor.across || !lampsOnly(s.info.beams)) return {}
     s.ahead ??= merged(s.info.beams, floor.across); return { uFarAt: { value: s.ahead.map((l) => new THREE.Vector4(...l.at, l.wide)) }, uFarTone: { value: s.ahead.map((l) => new THREE.Vector3(...l.tone)) } }
   }
@@ -383,7 +384,7 @@ export class House {
       for (const p of s.places) {
         const made = new Map<string, THREE.RawShaderMaterial>(); p.cubes = cubes; p.shapes = scenes.map((o) => this.dress(s, p, o, covers, made)); this.sort(s, p, lists)
         const moves = s.info.motion; if (moves?.parts?.length) { p.motion = new Motion(moves.parts, p.shapes, partOf); if (p.motion.missing.length) console.warn('[metal] nothing is called', s.id, p.motion.missing) } if (moves?.sparks?.length && !get().still) { p.sparks = this.embers.rise(moves.sparks, p.id); p.root.add(p.sparks); p.sparks.updateMatrixWorld(true) }
-        const shown = this.e.tier !== 'high' && mirrors(this.e.tier, s.info.polished) ? s.info.polished.panes : undefined; if (shown && s.info.beams) { const m = panesShown(s.info.beams.slice(shown[0], shown[1] + 1), this.given(p)); p.steps.push(m); p.root.add(m); m.updateMatrixWorld(true) }
+        const floor = mirrors(this.e.tier, s.info.polished) ? s.info.polished : null, shown = this.e.tier !== 'high' ? floor?.panes : undefined, wide = floor?.lamps ? wideOf(s.info.beams ?? []) : shown ? (s.info.beams ?? []).slice(shown[0], shown[1] + 1) : []; if (wide.length) { const m = panesShown(wide, this.given(p)); p.steps.push(m); p.root.add(m); m.updateMatrixWorld(true) }
         if (fire.length) { p.flames = this.flames.light(fire, p.id, s.id === 'outside', s.info.expose); p.flames.visible = false; if (mirrors(this.e.tier, s.info.polished)) p.flames.traverse((n) => n.layers.enable(LAYER)); p.root.add(p.flames); p.flames.updateMatrixWorld(true) } const cased = Object.keys(s.info.stands ?? {}).map((k) => P.SLOT_BY_ID[k]).filter((q) => q?.case && p.covers.includes(q.room)); if (cased.length) { p.glass = new Glass(cased, p.turn, this.given(p), p.light); p.root.add(p.glass.mesh); p.glass.mesh.updateMatrixWorld(true) } await this.step(s, p, covers); this.hall(s, p, covers); this.close(s, p, covers); this.hang(s, p)
         if (folk && worn && s.info.crowd) { p.folk = new Folk(folk, s.info.crowd, roomMaterial(this.given(p), this.lit(s, p, skin), { value: this.pictures.blank.light }, worn.cover, { value: this.pictures.whole }, null, null, { uFade: { value: new THREE.Vector2(...s.info.crowd.fade) } }), named); p.root.add(p.folk.root); if (mirrors(this.e.tier, s.info.polished)) p.folk.root.traverse((o) => { if (o.name !== 'folk feet') o.layers.enable(LAYER) }) }
       }

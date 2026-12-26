@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as THREE from 'three'
+import { wideOf } from '../../src/metal/engine/panes'
 import { below, mirrors, OPENED, POLISH, SHARE } from '../../src/metal/engine/polish'
 
 const eye = () => { const c = new THREE.PerspectiveCamera(60, 16 / 9, 0.12, 14000); c.position.set(3, 1.62, 5); c.lookAt(1, 0.9, -2); c.updateMatrixWorld(true); return c }
@@ -18,4 +20,13 @@ test('the smallest step of quality draws nothing twice', () => { assert.equal(SH
 test('the smaller steps of the mirrored picture are made from true light', () => {
   assert.ok(OPENED.includes('1.-max(c.r,max(c.g,c.b))') && !POLISH.includes('1.-max(')); const squeezed = (x: number) => x / (1 + x), open = (x: number) => x / (1 - x), dark = 0.1, lamp = 50
   const right = 0.99 * dark + 0.01 * lamp, wrong = open(0.99 * squeezed(dark) + 0.01 * squeezed(lamp)); assert.ok(wrong < right / 4, String([right, wrong]))
+})
+
+test('a polished floor lies where its room lies, or it would mirror nothing', () => {
+  const added = JSON.parse(readFileSync('scripts/rooms/added.json', 'utf8')) as Record<string, { polished?: { y: number } }>, rooms = JSON.parse(readFileSync('public/rooms/index.json', 'utf8')).rooms as Record<string, { bounds?: { min: number[]; max: number[] } }>
+  for (const [id, a] of Object.entries(added)) { const b = rooms[id]?.bounds; if (a.polished && b) assert.ok(a.polished.y >= b.min[1] - 0.05 && a.polished.y <= b.max[1], `${id}: ${a.polished.y} is not in ${b.min[1]} to ${b.max[1]}`) }
+})
+test('lamps that stand in the mirrored picture give the floor no second gleam, and small ones stay out of it', () => {
+  const b = (l: number, w: number) => ({ at: [0, 2, 0], to: [0, 0, 0], power: [9, 9, 9], size: [l, w], spread: 120 }) as never; assert.equal(wideOf([b(1, 0.3), b(0.05, 0.05), b(0.12, 0.12)]).length, 2)
+  const m = readFileSync('src/metal/engine/metal.ts', 'utf8'); assert.match(m, /#ifdef MIRRORED\n {2}\{float seen_=1\.-step\(\.5,uBelowAt\.z\)/)
 })

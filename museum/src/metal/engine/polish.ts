@@ -8,7 +8,7 @@ export const LAYER = 5
 /** What begins above this height is shown well enough by the panorama and is not drawn a second time. */
 export const HIGH = 3.5
 /** `across`: points on a rough floor in the open air, from where its lamps are merged into a few. `high`: up to where things begin that are drawn a second time. `from`: the first step of quality that draws them. `panes`: the first and the last of the room's wide lamps whose gleam the floor reckons from their true shape; it gets no other gleam of them. `open`: the sky stands low about the floor, so it is mirrored too, and with it the whole room, or the sky would show where the room is left out: the middle of the round floor and how far off its fence stands. */
-export interface Polished { skins: string[]; y: number; high?: number; from?: 'medium' | 'high'; across?: [number, number, number][]; open?: [number, number, number]; panes?: [number, number]; seen?: string }
+export interface Polished { skins: string[]; y: number; high?: number; from?: 'medium' | 'high'; across?: [number, number, number][]; open?: [number, number, number]; panes?: [number, number]; seen?: string; /** The room's wide lamps stand in the mirrored picture with their true shape and brightness, and the floor gets no other gleam of a lamp. For a smooth floor under hundreds of lamps: it mirrors those across the hall, which no list for a place holds. */ lamps?: true }
 export const mirrors = (tier: Tier, p?: Polished): p is Polished => !!p && SHARE[tier] > 0 && (p.from !== 'high' || tier === 'high')
 /** So high above a polished floor nobody looks into it any more. */
 const ABOVE = 6
