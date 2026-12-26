@@ -39,7 +39,7 @@ export default async function GuidePage({ searchParams }: { searchParams: Promis
                 const src = sourceLink(p), lic = licenceUrl(p.license), owed = creditParts(p)
                 return (
                   <li key={p.id} id={p.id}><h3 lang={w.reads(q.title)}>{p.title}</h3><div className="pg-label"><LabelText piece={q} book={book} w={w} head="h4" /></div>{!p.confirmed && <p className="pg-small">{t('guide.unconfirmed')}</p>}
-                    <p className="pg-small"><span lang="en">{owed[0]}{lic && owed[1] ? <a href={lic}>{owed[1]}</a> : owed[1]}{owed[2]}</span>{src && <> <a href={src}>{t('guide.scan')}</a>.</>} <a className="pg-noprint" href={`/gallery${to}#object=${encodeURIComponent(p.id)}`} aria-label={t('guide.seeName', { title: p.title })}>{t('guide.see')}</a></p></li>
+                    <p className="pg-small"><span lang="en" dir="ltr">{owed[0]}{lic && owed[1] ? <a href={lic}>{owed[1]}</a> : owed[1]}{owed[2]}</span>{src && <> <a href={src}>{t('guide.scan')}</a>.</>} <a className="pg-noprint" href={`/gallery${to}#object=${encodeURIComponent(p.id)}`} aria-label={t('guide.seeName', { title: p.title })}>{t('guide.see')}</a></p></li>
                 )
               })}</ul>}
             </section>

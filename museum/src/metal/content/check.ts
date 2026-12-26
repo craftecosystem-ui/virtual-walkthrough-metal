@@ -104,6 +104,7 @@ export function checkRecord(p: StonePiece): Problem[] {
   if (!p.license) out.push(block(p.id, 'license', 'Choose its licence.'))
   if (!p.credit) out.push(block(p.id, 'credit', 'Credit whoever made or scanned it.'))
   if (p.license === 'CC BY 4.0' && !p.source) out.push(block(p.id, 'source', 'CC BY needs a link to the original.'))
+  if (p.license === 'Public domain' && !p.source) out.push(block(p.id, 'source', '“Public domain” needs a link to the page of the museum that holds the work and says so.'))
   if (p.license === 'CC0' && !p.source) out.push(warn(p.id, 'source', 'Add a link to the original, so others can find it.'))
   if (NOT_METAL.test(p.material)) out.push(block(p.id, 'material', `“${p.material}” is not metal, so it cannot be shown here.`))
   if (heldModels.has(p.model)) { const why = holdReason(p); if (why) out.push(block(p.id, why.field, why.message)) }

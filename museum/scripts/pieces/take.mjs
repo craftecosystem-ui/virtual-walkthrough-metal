@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { oldPlaces } from '../plan/moving.mjs'
+import { heldBack, licenceFaults, licenceOf } from './licence.mjs'
 import { leftOut } from './rests.mjs'
 import { ownOf, ownerless } from './rows.mjs'
 
@@ -10,18 +11,20 @@ const given = JSON.parse(fs.readFileSync(works, 'utf8')), { works: list } = give
 const lamp = (n) => (n <= 11 ? `lamp-west-${n}` : n <= 22 ? `lamp-east-${n - 11}` : n <= 28 ? `lamp-west-${n - 11}` : n <= 34 ? `lamp-east-${n - 17}` : n === 35 ? 'lamp-herald-south' : 'lamp-herald-north')
 const slotOf = (w) => (w.room === 'lamp' ? lamp(w.spot) : w.room === 'crown' ? `crown-${w.id}` : `${w.room}-${w.spot}`)
 const grain = (w, f) => { const area = 2.6 * (w.width * w.height + w.width * w.depth + w.height * w.depth) * 1e6, px = Math.max(...(f.pictures?.colour ?? ['512x512']).map((s) => +s.split('x')[0])); return round(Math.max(2 * (f.movedMm ?? 0), Math.sqrt(area / (px * px * 0.6))), 2) }
-const LICENCE = { 'CC0 1.0': 'CC0', CC0: 'CC0', 'CC BY 4.0': 'CC BY 4.0' }, round = (v, n = 4) => +v.toFixed(n), pieces = [], dims = {}, left = []
+const round = (v, n = 4) => +v.toFixed(n), pieces = [], dims = {}, left = []
 const untold = list.filter((w) => w.files && ['far', 'near', 'full'].some((k) => w.files[k] && !w.files[k].pictures?.colour?.length)); if (untold.length) throw new Error(`the size of the pictures is not told, so no step can be chosen by it: ${untold.map((w) => w.id).join(' ')}`)
 const out = path.resolve(import.meta.dirname, '../../src/metal'), bare = leftOut(given, JSON.parse(fs.readFileSync(path.join(out, 'world/rests.json'), 'utf8'))); if (bare.length) throw new Error(bare.join('\n'))
 /** Works that are not to be shown, whatever a list of works says. */
 const refused = new Set(JSON.parse(fs.readFileSync(new URL('refused.json', import.meta.url), 'utf8')))
 const nobody = ownerless(list, JSON.parse(fs.readFileSync(new URL('owner-untold.json', import.meta.url), 'utf8')), said)
 for (const w of list) {
-  const slot = slotOf(w), licence = LICENCE[w.licence]
+  const slot = slotOf(w), licence = licenceOf(w.licence)
   if (refused.has(w.id)) { left.push(`${w.id} ${w.room} ${w.spot}: not to be shown`); continue }
   if (nobody.has(w.id)) { left.push(`${w.id} ${w.room} ${w.spot}: its source names no owner`); continue }
+  const held = heldBack(w.id, w, said[w.id], facts[w.id]); if (held.length) throw new Error(held.join('\n'))
   if (!w.files || !ids.has(slot) || !licence) { left.push(`${w.id} ${w.room} ${w.spot}: ${!w.files ? 'no files' : !licence ? `licence ${w.licence}` : `no stand ${slot}`}`); continue }
   const l = said[w.id]; if (!l) throw new Error(`${w.id} ${w.title} has no label`); const { credit } = facts[w.id] ?? {}; if (!credit) throw new Error(`${w.id} ${w.title}: its label has no credit`); if (w.credit && w.credit !== credit) throw new Error(`${w.id}: the credit in the list and the one in the label differ`)
+  const wrong = licenceFaults(w.id, facts[w.id]); if (wrong.length) throw new Error(wrong.join('\n')); if (licenceOf(facts[w.id].licence) !== licence) throw new Error(`${w.id}: the list says ${w.licence}, its label ${facts[w.id].licence}`)
   pieces.push({ id: w.id, title: l.title, place: l.place ?? '', date: l.date ?? '', material: l.material ?? '', text: `${l.making} ${l.text}`, slot, height: round(w.height), real: round(w.height), model: `/pieces/${w.id}`, credit, source: w.link, license: licence, confirmed: true, ...(w.sacred ? { sacred: true } : {}), ...(w.below ? { below: round(w.below) } : {}), ...(w.mirror ? { mirror: true } : {}), ...(w.centre ? { own: ownOf(w) } : {}) })
   dims[w.id] = { w: round(w.width), h: round(w.height), d: round(w.depth), triangles: w.files.near.triangles, bytes: w.files.near.bytes, fine: ['far', 'near', 'full'].map((k) => grain(w, w.files[k] ?? w.files.near)), ...(!w.files.far && { alone: true }) }
 }

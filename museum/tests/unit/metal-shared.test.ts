@@ -6,8 +6,8 @@ import path from 'node:path'
 import { test } from 'node:test'
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'metal-shared-')), out = path.join(root, 'src/metal/i18n/labels'); fs.mkdirSync(path.join(root, 'scripts/words'), { recursive: true }); fs.mkdirSync(out, { recursive: true })
-fs.copyFileSync('scripts/words/labels.mjs', path.join(root, 'scripts/words/labels.mjs')); test.after(() => fs.rmSync(root, { recursive: true, force: true }))
-const owed = { size: [], holder: null, number: null, author: 'A', changes: [], sources: [], credit: 'c', licence: 'l', licenceLink: 'k', link: 'n' }
+fs.copyFileSync('scripts/words/labels.mjs', path.join(root, 'scripts/words/labels.mjs')); fs.mkdirSync(path.join(root, 'scripts/pieces')); fs.copyFileSync('scripts/pieces/licence.mjs', path.join(root, 'scripts/pieces/licence.mjs')); test.after(() => fs.rmSync(root, { recursive: true, force: true }))
+const owed = { size: [], holder: null, number: null, author: 'A', changes: [], sources: [], credit: 'c', licence: 'CC0 1.0', licenceLink: 'https://creativecommons.org/publicdomain/zero/1.0/', link: 'n' }
 const set = { words: {}, works: { a: { title: 'Owl', text: 'From Athens.' }, b: { title: 'Bull', text: 'From Thurii.' }, 'market-east-1': { title: 'Three coins', text: 'All struck.' } }, facts: { a: { ...owed, case: 'market-east-1' }, b: { ...owed, case: 'market-east-1' } } }
 const take = (v: object) => { const f = path.join(root, 'in.json'); fs.writeFileSync(f, JSON.stringify(v)); return execFileSync(process.execPath, [path.join(root, 'scripts/words/labels.mjs'), 'en', f], { encoding: 'utf8', stdio: 'pipe' }) }
 
