@@ -465,11 +465,6 @@ def build():
     for w in spots:
         if w["spot"] in placed:
             w.update(placed[w["spot"]]["lay"])
-    for w in spots:
-        if w["spot"] == 10:   # the scan holds only the shape: plain dark iron, .065 .060 .057 in linear light
-            w["look"] = {"gain": (4.27, 6.17, 7.60), "metal": .65, "rough": .52}
-        if w["spot"] == 110:  # its own picture of the colours stays
-            w["look"] = {"metal": .55, "rough": .52}
     for n, p in placed.items():
         if p["big"] is not None:
             w = next(v for v in spots if v["spot"] == n and not v.get("large"))

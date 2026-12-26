@@ -495,7 +495,7 @@ class Group:
         self.H.light("wash", "SPOT", p, 9 * float(np.linalg.norm(aim - p)) ** 2, (1, .93, .84) if self.b == 0 else (1, .86, .68), size=.18, to=aim, wide=42, blend=1.0)
         plan = lambda P: [[round(float(v), 3) for v in p[[0, 2]]] for p in P]
         w = max(abs(v[0]) for v in stands.values())
-        d = np.linspace(-w - 9, w + 9, 7)
+        d = np.linspace(-w - 5, w + 5, 7)
         return [plan([fr.at(i * .46, 0, j * .46) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))])] + [plan([fr.on(d[i], 0, -.20), fr.on(d[i + 1], 0, -.20), fr.on(d[i + 1], 0, .12), fr.on(d[i], 0, .12)]) for i in range(6)]
 
     def shoots(self, form):
