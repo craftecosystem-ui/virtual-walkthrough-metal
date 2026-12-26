@@ -1,6 +1,7 @@
 """Leads the works of a finished bake to 1.4 times their file by their own lamps in the program's list.
-python settle_list.py <beams.json from lamps.py> <light.json> <drawn.json> <new list>
+python settle_list.py <beams.json from lamps.py> <light.json> <drawn.json> <new list> [<the program's film> [<lamp>=<times> ...]]
 light.json: from lights.mts, which asks the program itself; drawn.json (body-drawn.json): {"id" or "id x3": [times its file in a drawing, its file's brightness there]}
+body-drawn.json leaves out what a drawing shows only small and from the side. The Body: 196=.6 197=1.9 (light from the side on the engraved mirror) 220=1.25 221=1.25.
 Works that no drawing shows near are reckoned: painted or tarnished ones look as bright as the light that arrives over pi, bare metal half of that."""
 import json
 import math
@@ -22,7 +23,7 @@ def curve(path=None):
     return np.arange(48) / 47 * 21 - 12, np.where(v <= .04045, v / 12.92, ((v + .055) / 1.055) ** 2.4)
 
 
-def main(beams, light, drawn, out, film=None):
+def main(beams, light, drawn, out, film=None, *more):
     S, V = curve(film)
     need = lambda t: float(2 ** np.interp(t, V, S))
     B, D, Q = (json.load(open(f, encoding="utf-8")) for f in (beams, light, drawn))
@@ -56,6 +57,9 @@ def main(beams, light, drawn, out, film=None):
     show = lambda r, c: float(np.interp(math.log2(max(r * c, 1e-5)), S, V)) / c
     for name, i, c, now, want, e, own, sure in rows:
         print(f"{name:26s}{i:16s}{'drawn' if sure else 'reckoned':9s} {show(now, c):5.2f} -> {show(now * (e * k).sum() / e.sum(), c):5.2f} times its file; lamps {', '.join(f'{j} x{k[j]:.2f}' for j in np.flatnonzero(own))}")
+    for v in more:  # by hand: 196=.6
+        i, by = v.split("=")
+        k[int(i)] *= float(by)
     for j, b in enumerate(B):
         b["power"] = [round(v * float(k[j]), 3) for v in b["power"]]
     open(out, "w", encoding="utf-8", newline="\n").write("[\n" + ",\n".join(json.dumps(b) for b in B) + "\n]\n")
