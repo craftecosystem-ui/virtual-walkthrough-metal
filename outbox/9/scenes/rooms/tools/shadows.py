@@ -231,7 +231,7 @@ def main(me, named):
         return
     t0 = time.time()
     info, room, z = json.loads((at / "info.json").read_text(encoding="utf-8")), json.loads(p.read_text(encoding="utf-8")), np.load(at / "room.web")
-    lights = [q for q in lights_of(info, job) if stands_in(q, room.get("lamps", [])) in ("beams", "dark")]
+    lights = [q for q in lights_of(info, job) if stands_in(q) != "panorama"]
     if len(lights) != len(room["beams"]):
         raise SystemExit(f"shadows.py: {len(room['beams'])} beams in room.json, {len(lights)} in the scene: run beams.py first")
     ghosts = set(info.get("ghosts", []))

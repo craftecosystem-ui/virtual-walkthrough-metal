@@ -15,7 +15,7 @@ env:
 jobs:
   shapes:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 90
     outputs:
       rooms: ${{ steps.rooms.outputs.rooms }}
       parts: ${{ steps.rooms.outputs.parts }}
@@ -51,10 +51,16 @@ jobs:
           WORKS_RELEASE: metal-works-1 metal-works-2
         run: bash outbox/9/scenes/rooms/tools/run.sh shapes
       - if: steps.rooms.outputs.parts != '[]'
-        uses: actions/cache/save@v6
+        run: tar -C "$METAL_OUT" --zstd -cf "$RUNNER_TEMP/work.tar.zst" . && ls -lh "$RUNNER_TEMP/work.tar.zst"
+      - if: steps.rooms.outputs.parts != '[]'
+        uses: actions/upload-artifact@v7
         with:
-          path: outbox/9/scenes/rooms/_work
-          key: metal-room-${{ github.run_id }}
+          name: work
+          path: ${{ runner.temp }}/work.tar.zst
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+          overwrite: true
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
@@ -67,7 +73,7 @@ jobs:
     needs: shapes
     if: needs.shapes.outputs.bakes != '[]'
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 200
     strategy:
       fail-fast: false
       max-parallel: 2
@@ -83,11 +89,11 @@ jobs:
         with:
           path: ~/blender
           key: blender-${{ env.BLENDER_VERSION }}-linux-x64
-      - uses: actions/cache/restore@v6
+      - uses: actions/download-artifact@v8
         with:
-          path: outbox/9/scenes/rooms/_work
-          key: metal-room-${{ github.run_id }}
-          fail-on-cache-miss: true
+          name: work
+          path: ${{ runner.temp }}/work
+      - run: mkdir -p "$METAL_OUT" && tar -C "$METAL_OUT" --zstd -xf "$RUNNER_TEMP/work/work.tar.zst" && rm -r "$RUNNER_TEMP/work"
       - env:
           ROOM: ${{ matrix.bake.room }}
           METAL_BAKE: ${{ matrix.bake.do }}
@@ -103,7 +109,7 @@ jobs:
     needs: [shapes, bake]
     if: ${{ !cancelled() && needs.shapes.result == 'success' && needs.shapes.outputs.parts != '[]' && needs.bake.result != 'failure' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 90
     outputs:
       holds: ${{ steps.baked.outputs.holds }}
     steps:
@@ -121,11 +127,11 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      - uses: actions/cache/restore@v6
+      - uses: actions/download-artifact@v8
         with:
-          path: outbox/9/scenes/rooms/_work
-          key: metal-room-${{ github.run_id }}
-          fail-on-cache-miss: true
+          name: work
+          path: ${{ runner.temp }}/work
+      - run: mkdir -p "$METAL_OUT" && tar -C "$METAL_OUT" --zstd -xf "$RUNNER_TEMP/work/work.tar.zst" && rm -r "$RUNNER_TEMP/work"
       - if: needs.bake.result == 'success'
         uses: actions/download-artifact@v8
         with:
@@ -198,7 +204,7 @@ jobs:
     needs: [shapes, join, keep]
     if: ${{ !cancelled() && needs.join.result == 'success' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       max-parallel: 2
@@ -214,11 +220,11 @@ jobs:
         with:
           path: ~/blender
           key: blender-${{ env.BLENDER_VERSION }}-linux-x64
-      - uses: actions/cache/restore@v6
+      - uses: actions/download-artifact@v8
         with:
-          path: outbox/9/scenes/rooms/_work
-          key: metal-room-${{ github.run_id }}
-          fail-on-cache-miss: true
+          name: work
+          path: ${{ runner.temp }}/work
+      - run: mkdir -p "$METAL_OUT" && tar -C "$METAL_OUT" --zstd -xf "$RUNNER_TEMP/work/work.tar.zst" && rm -r "$RUNNER_TEMP/work"
       - uses: actions/download-artifact@v8
         with:
           name: joined
