@@ -137,6 +137,18 @@ def back(t, n=2048):
         e = (r - at) / w
         sb = np.where(np.abs(e) < 2, -.55 * np.sin(np.pi * np.clip(e / 2, -1, 1)), sb)
         rub = np.maximum(rub, np.exp(-(e / .8) ** 2) * (.30 + .70 * smooth(.35, .70, .5 * big + .5 * mid)))
+    orbit = 1.04                                          # the way of the moon round the ring between, engraved, and on it her twelve faces, laid in bright
+    line_ = np.exp(-((r - orbit) / .0035) ** 2)
+    for i in range(12):
+        phase = TAU * i / 12
+        dx, dy = X - orbit * math.sin(phase), Y + orbit * math.cos(phase)
+        R = .098
+        d = np.hypot(dx, dy)
+        edge = math.cos(phase) * np.sqrt(np.clip(R * R - dy * dy, 0, None))
+        lit = smooth(-px, px, (dx - edge) if i <= 6 else (-dx - edge)) * smooth(R + px, R - px, d)
+        line_ = np.where(d < R + .006, np.exp(-((d - R) / .0030) ** 2), line_)
+        rub = np.maximum(rub, lit * (.72 + .28 * mid))
+    rub = np.maximum(rub, line_ * .85)
     c = SILVER * film(k) * np.array([.62, .62, .74], np.float32) * (.80 + .55 * smooth(.2, .85, big))[..., None]
     c = c + (SILVER * .9 - c) * rub[..., None]
     ca, sn = np.cos(a), np.sin(a)

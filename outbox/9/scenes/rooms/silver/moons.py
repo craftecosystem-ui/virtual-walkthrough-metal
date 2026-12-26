@@ -242,7 +242,7 @@ def works_of(m):
             b = put(u2, w2, y2, size * s, .001 * s)
             larges.append(dict(spot=n, scale=s, x=float(b[0]), y=float(b[1] + LIFT.get(n, 0) * s), z=float(b[2]), turn=turn, large=True, size=[float(x) for x in size * s]))
             aim = aim * .45 + (b + UP * size[1] * s * .5) * .55
-        over(m, u * .85, aim, n, 24 if n in BIG else 18)
+        over(m, u * .85, aim, n, 42 if n in BIG else 18)
     return placed, larges
 
 

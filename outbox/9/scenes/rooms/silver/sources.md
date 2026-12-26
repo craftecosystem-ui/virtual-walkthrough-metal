@@ -27,3 +27,6 @@ Sizes, places and licences: `design/works.json`. The credit is shown beside each
 - e116b0be, Beaker (silver-8): c. late 600s–early 700s, Central Asia (Sogdiana) or Tibet, silver with gilding. Cleveland Museum of Art, 1988.67.2. 3D model: Cleveland Museum of Art, CC0 1.0, changed: its surface is set as metal throughout. [Model](https://sketchfab.com/3d-models/e116b0be4ad74b729a3574773ba0ae5f), [record](https://clevelandart.org/art/1988.67.2), [licence](https://creativecommons.org/publicdomain/zero/1.0/).
 
 The fountain is shown twice: the true piece on its slender stand, and three and a half times enlarged on the column in the middle. The label of the enlargement: "Enlarged three and a half times. The true fountain stands before it."
+
+Four works stand beside their own enlargement, each label names it: the vase three times, the horn 2.2 times, the beaker 3.2 times, the woman and buffalo two and a half times. "Enlarged ... times. The true work stands beside it."
+The two dark discs show the twelve faces of the moon on her way: new below, full above. An ornament made for this room, no work of the collection.
