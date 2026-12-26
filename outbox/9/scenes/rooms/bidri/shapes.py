@@ -3,6 +3,7 @@ import math
 import sys
 
 import numpy as np
+from scipy.interpolate import PchipInterpolator
 
 from form import WORKS
 from hall import Hall, faces
@@ -166,16 +167,19 @@ def alone():
         aim = p + UP * (y + LIFT.get(n, 0) + WORKS["bidri"][n]["height"] * .5)
         lamp("work", aim + d * 1.15 + s * .55 + UP * 1.75, aim, {9: 84, 6: 54, 4: 92}[n], LAMP, wide=16)
         lamp("edge", aim - d * .05 - s * .95 + UP * 1.25, aim, 24, COOL, wide=26)
+        # low and from both sides: the line round the strip mirrors them to whoever stands at the door
+        for e in (-1, 1):
+            lamp("strip", p + s * e * 2.0 + d * .7 + UP * 1.45, p - d * (r + .10) + UP * 1.35, 13, CLEAR, wide=44, size=.10)
     return tops
 
 
-def slab(p, d, s, w=.37, h=2.02, t=.020):
-    """A short stroke of the same pen: a black strip behind the work that narrows, bends forward at its end and has a line of silver round it."""
-    g = np.linspace(0, 1, 26)
+def slab(p, d, s, w=.36, h=2.25, t=.020):
+    """A short stroke of the same pen: a black strip behind the work with a thin foot, widest at the work, that ends in a point, bent forward and aside and has a line of silver round it."""
+    g = np.linspace(0, 1, 34)
     y = h * (g - .10 * np.clip((g - .62) / .38, 0, 1) ** 2.2)
     z = .30 * np.clip((g - .52) / .48, 0, 1) ** 2.2 - .05 * np.sin(g * math.pi)
-    v = w * (1 - .34 * g ** 2.6) * (.90 + .10 * np.cos(g * 2.6))
-    M = p + d * z[:, None] + UP * y[:, None]
+    v = w * PchipInterpolator([0, .25, .56, .80, .93, 1], [.30, .55, 1, .62, .24, .03])(g)
+    M = p + d * z[:, None] + UP * y[:, None] + s * (.20 * np.clip((g - .55) / .45, 0, 1) ** 2)[:, None]
     T = np.gradient(M, axis=0)
     T /= np.linalg.norm(T, axis=1, keepdims=True)
     N = np.cross(s, T)
@@ -225,7 +229,7 @@ def lights():
     for k in range(8):
         b = 22.5 + k * 45
         # the two beside the flourish stand only two metres from its silver: they light, but do not mirror in it
-        H.light("dome", "AREA", at(b, 3.4, 3.3), 178, (.86, .92, 1), size=3.0, to=at(b, 7.4, 9.4), spread=135, **(dict(dark=True) if 270 < b < 350 else {}))
+        H.light("dome", "AREA", at(b, 3.4, 3.3), 192, (.86, .92, 1), size=3.0, to=at(b, 7.4, 9.4), spread=135, **(dict(dark=True) if 270 < b < 350 else {}))
     H.light("floor", "AREA", at(0, 0, 6.6), 275, (.90, .94, 1), size=5.0, to=at(0, 0, 0), spread=175)
 
 
@@ -240,7 +244,7 @@ def blocked():
         out.append(dict(what="stroke", floor=0, high=2.0, poly=[[round(float(x), 3), round(float(z), 3)] for x, _, z in P]))
     for n, (_, _, r, _) in ALONE.items():
         P = [PLACE[n] + WAY[n] * x + FACE[n] * z for x, z in ((-.39, -r - .19), (.39, -r - .19), (.39, -r - .08), (r + .03, 0), (r * .6, r + .03), (-r * .6, r + .03), (-r - .03, 0), (-.39, -r - .08))]
-        out.append(dict(what=f"stand {n}", floor=0, high=1.9, poly=[[round(float(v[0]), 3), round(float(v[2]), 3)] for v in P]))
+        out.append(dict(what=f"stand {n}", floor=0, high=2.3, poly=[[round(float(v[0]), 3), round(float(v[2]), 3)] for v in P]))
     p = [np.array(C) + FRONT * f + SIDE * e for f, e in ((-.52, -.26), (-.28, -.46), (.10, -.46), (.62, -.02), (.82, .14), (.82, .46), (.62, .50), (.10, .50), (-.28, .46), (-.52, .26))]
     return out + [dict(what="columns", floor=0, high=1.7, poly=[[round(float(v[0]), 3), round(float(v[2]), 3)] for v in p])]
 
@@ -268,7 +272,7 @@ def main(export=False):
     print("live lamps", sum(l["name"] in LIVE for l in H.lights), "of", len(H.lights))
 
 
-LIVE = ("work", "edge", "make", "wash", "flourish", "rimlight", "line", "field", "dome", "floor")
+LIVE = ("work", "edge", "strip", "make", "wash", "flourish", "rimlight", "line", "field", "dome", "floor")
 
 
 if __name__ == "__main__":

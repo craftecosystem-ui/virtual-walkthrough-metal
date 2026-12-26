@@ -31,7 +31,8 @@
    ],
    "az": 110.89,
    "pitch": -9.7,
-   "fov": 40
+   "fov": 40,
+   "judge": "middle"
   },
   {
    "name": "near-4",
@@ -41,7 +42,8 @@
    ],
    "az": 137.2,
    "pitch": -13.5,
-   "fov": 50
+   "fov": 50,
+   "judge": "middle"
   },
   {
    "name": "near-6",
@@ -51,7 +53,8 @@
    ],
    "az": 91.48,
    "pitch": -14.4,
-   "fov": 50
+   "fov": 50,
+   "judge": "middle"
   },
   {
    "name": "near-9",
@@ -61,7 +64,63 @@
    ],
    "az": 79.25,
    "pitch": -9.7,
-   "fov": 50
+   "fov": 50,
+   "judge": "middle"
+  },
+  {
+   "name": "near-2",
+   "from": [
+    152.59,
+    4.196
+   ],
+   "az": 192.69,
+   "pitch": -22.8,
+   "fov": 46,
+   "judge": "middle"
+  },
+  {
+   "name": "near-3",
+   "from": [
+    82.93,
+    6.07
+   ],
+   "az": 83.41,
+   "pitch": -22.8,
+   "fov": 46,
+   "judge": "middle"
+  },
+  {
+   "name": "near-5",
+   "from": [
+    138.94,
+    5.029
+   ],
+   "az": 169.7,
+   "pitch": -22.8,
+   "fov": 46,
+   "judge": "middle"
+  },
+  {
+   "name": "near-7",
+   "from": [
+    124.54,
+    5.588
+   ],
+   "az": 140.84,
+   "pitch": -22.8,
+   "fov": 46,
+   "judge": "middle"
+  },
+  {
+   "name": "near-8",
+   "from": [
+    59.94,
+    6.024
+   ],
+   "az": 57.29,
+   "pitch": -22.8,
+   "fov": 46,
+   "judge": "middle"
   }
  ],
  "exposure": 0,
