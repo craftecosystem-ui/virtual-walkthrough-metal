@@ -12,23 +12,28 @@ import { fetched } from '../deploy/gather.mjs'
 
 const [what, a, b, tier = 'medium'] = process.argv.slice(2), read = (f) => JSON.parse(fs.readFileSync(f, 'utf8')), write = (f, v) => fs.writeFileSync(f, `${JSON.stringify(v, null, 1)}\n`), TOLD = path.join(os.tmpdir(), 'proof.json')
 const round = (v) => +v.toFixed(4)
+/** The two works of coral: whether they are shown is not decided yet. */
+const HELD = ['27834259', '31768f77']
 
 if (what === 'lay' && a) {
-  const F = { all: 'src/metal/world/collection.json', dims: 'src/metal/content/dims.json', works: 'scripts/deploy/works.json', index: 'public/rooms/index.json', plan: 'src/metal/world/drawn.json' }, all = read(F.all), dims = read(F.dims), works = read(F.works), index = read(F.index), plan = read(F.plan), told = []
+  const F = { all: 'src/metal/world/collection.json', dims: 'src/metal/content/dims.json', works: 'scripts/deploy/works.json', index: 'public/rooms/index.json', plan: 'src/metal/world/drawn.json' }, all = read(F.all), dims = read(F.dims), works = read(F.works), index = read(F.index), plan = read(F.plan), told = [], left = []
   for (const r of read(new URL('./proof.json', import.meta.url))) {
-    const to = fs.mkdtempSync(path.join(os.tmpdir(), 'proof-')); await fetched(r, to); const said = read(path.join(to, 'sources.json')), list = Array.isArray(said) ? said : said.works
+    const to = fs.mkdtempSync(path.join(os.tmpdir(), 'proof-')); try { await fetched(r, to) } catch (x) { console.log(`::warning::${r.zip} is left out: ${x.message}`); left.push(r.zip); continue }
+    const said = read(path.join(to, 'sources.json')), list = Array.isArray(said) ? said : said.works
     for (const w of Array.isArray(list) ? list : Object.entries(list).map(([id, v]) => ({ id, ...v }))) {
-      const stand = plan.stands.find((s) => s.id === w.stand); if (!/^[0-9a-zA-Z_.-]{3,40}$/.test(w.id) || !stand) { console.log(`WRONG ${w.id}: no stand ${w.stand}`); process.exitCode = 1; continue }
+      if (HELD.includes(w.id)) { console.log(`${w.id} ${w.title}: held back`); continue }
+      const stand = plan.stands.find((s) => s.id === w.stand); if (!/^[0-9a-zA-Z_.-]{3,40}$/.test(w.id) || !stand) { console.log(`WRONG ${w.id}: no stand ${w.stand}`); left.push(`${w.id}: ${w.stand}`); continue }
       const { width_x: x, height_y: h, depth_z: d } = w.size_m, area = 2.6 * (x * h + x * d + h * d) * 1e6, fine = [512, 1024, 2048].map((px, k) => round(Math.max([3, 0.5, 0.2][k], Math.sqrt(area / (px * px * 0.6)))))
       for (const k of ['.far.glb', '.glb', '.full.glb']) { const f = path.join(to, 'works', w.id + k); if (!fs.existsSync(f)) continue; fs.copyFileSync(f, path.join(a, 'pieces', w.id + k)); works.files[w.id + k] = createHash('sha256').update(fs.readFileSync(f)).digest('hex') }
       works.missing = works.missing.filter((m) => m.id !== w.id); if (!dims[w.id]) dims[w.id] = { w: round(x), h: round(h), d: round(d), triangles: 1, bytes: 1, fine }
       const was = all.findIndex((p) => p.id === w.id), row = was >= 0 ? { ...all[was], slot: w.stand } : { id: w.id, title: w.title, place: '', date: '', material: '', text: '', slot: w.stand, height: round(h), real: round(h), model: `/pieces/${w.id}`, credit: w.credit ?? '', source: '', license: 'Workshop', confirmed: true, ...(w.below_m ? { below: w.below_m } : {}) }
       if (was >= 0) all.splice(was, 1); for (let i = all.length - 1; i >= 0; i--) if (all[i].slot === w.stand) all.splice(i, 1); all.push(row)
       const own = index.rooms[w.stand.split('-')[0]], room = !!own?.stands?.[w.stand]; if (own) { own.stands ??= {}; own.stands[w.stand] = { top: 1.1, ...own.stands[w.stand], work: w.id } }
+      for (let i = told.length - 1; i >= 0; i--) if (told[i].id === w.id || told[i].stand === w.stand) told.splice(i, 1)
       told.push({ id: w.id, title: w.title, stand: w.stand, room: w.stand.split('-')[0], zip: r.zip, packed: room }); console.log(`${w.id} ${w.title}: ${w.stand}${room ? '' : ', which its packed room does not have'}`)
     }
   }
-  plan.finished = [...new Set([...(plan.finished ?? []), ...told.map((t) => t.room)])]; write(F.all, all); write(F.dims, dims); write(F.works, works); write(F.index, index); fs.writeFileSync(F.plan, JSON.stringify(plan)); write(TOLD, told)
+  plan.finished = [...new Set([...(plan.finished ?? []), ...told.map((t) => t.room)])]; write(F.all, all); write(F.dims, dims); write(F.works, works); write(F.index, index); fs.writeFileSync(F.plan, JSON.stringify(plan)); write(TOLD, told); if (left.length) console.log(`::warning::not drawn: ${left.join(', ')}`)
 } else if (what === 'draw' && a && b) {
   const { default: pp } = await import('puppeteer-core'), { default: sharp } = await import('sharp'), all = read(TOLD), W = 960, H = 720, wait = (ms) => new Promise((f) => setTimeout(f, ms)); let wrong = 0; fs.mkdirSync(b, { recursive: true })
   for (const room of [...new Set(all.map((w) => w.room))]) {

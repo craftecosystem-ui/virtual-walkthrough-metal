@@ -2,8 +2,9 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as THREE from 'three'
-import { lampsOf, lampsOnly, pairAt, shareAt, strongest, type Beam, ownGleam } from '../../src/metal/engine/beams'
+import { apartOf, cellsIn, lampsOf, lampsOnly, pairAt, shareAt, strongest, type Beam, ownGleam } from '../../src/metal/engine/beams'
 import { FIRE_FROM, Flames, lowered, smallFlames } from '../../src/metal/engine/flames'
+import { ROOM_FS } from '../../src/metal/engine/metal'
 
 const lamp = (x: number, y: number, z: number, p = 100): Beam => ({ at: [x, y, z], to: [x, y - 1, z], power: [p, p, p], round: 0.5 })
 test('a cell names the four lamps that light it most, the strongest first', () => {
@@ -48,4 +49,10 @@ test('a narrow lamp that aims at the middle of a tall work gives its foot and it
   const spot = { at: [0, 1, 3], to: [0, 1, 0], power: [100, 100, 100], cone: 20, blend: 0.5 } as unknown as Beam, wide = { ...spot, at: [3, 1, 0], cone: 120 } as unknown as Beam, l = pairAt([spot, wide], 0, 1, 0), heads = l.map((q) => q.from)
   const [mid, top, foot] = [1, 1.6, 0.4].map((y) => shareAt([spot, wide], 0, y, 0, heads)), k = heads.findIndex((f) => f[2] > 0.9); assert.equal(heads.length, 2)
   assert.ok(top[k] < 0.1 * mid[k] && foot[k] < 0.1 * mid[k]); assert.ok(top[1 - k] > 0.8 * mid[1 - k]); assert.ok(Math.abs(mid[0] - Math.max(...l[0].light)) < 0.01 * mid[0])
+})
+test('the shader finds the names of every cell where the table holds them', () => {
+  const box = new THREE.Box3(new THREE.Vector3(0, 0, 0), new THREE.Vector3(9, 4, 6)), [X, Y, Z] = cellsIn(box).cells, a = apartOf([lamp(2, 3, 2), lamp(7, 3, 4)], box)!, { width, height, depth } = a.who.image as unknown as { width: number; height: number; depth: number }
+  const s = ROOM_FS.match(/textureSize\(uWho,0\)\/ivec3\((\d+),1,1\)\);ivec3 own3=ivec3\(cell\)\*ivec3\((\d+),1,1\);uvec4 who\[(\d+)\]/); assert.ok(s); const [part, step, reads] = s.slice(1).map(Number)
+  assert.deepEqual([height, depth], [Y, Z]); assert.equal(reads, width / X)
+  for (let c = 0; c < X; c++) assert.equal(Math.floor(((c + 0.5) / X) * (width / part)) * step, c * (width / X), `cell ${c}`)
 })

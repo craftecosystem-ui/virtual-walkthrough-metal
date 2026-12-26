@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import { MOMENT_DROPS, MOMENT_GOLD } from './wake'
 import { PANED } from './panes'
 import { POLISH } from './polish'
-import { MERGED } from './beams'
+import { MERGED, TEXELS } from './beams'
 import { GIVE, HAZE, HEAD, raw, type Uniforms } from './glsl'
 import { gleamDefines, gleaming, gleamUniforms, type Gleam } from './gleam'
 import { EMBERS } from './keys/motion'
@@ -101,7 +101,7 @@ vec2 girdles(float y){float w=fwidth(y),s=0.,shade=1.;const vec2 G[7]=vec2[7](ve
 /** A lit ball is brightest in its middle and grows darker and warmer to its edge: what each colour keeps there. Its mean over the disc stays what it was. */
 export const EDGE = [0.55, 0.35, 0.2] as const
 const ROUND = `mix(vec3(${EDGE.join()}),vec3(${EDGE.map((a) => +(a + 1.5 * (1 - a)).toFixed(4)).join()}),clamp(dot(N,v),0.,1.))`
-const ROOM_FS = `${HEAD}in vec3 vP;in vec3 vN;in vec2 vUv;in vec2 vL;out vec4 o;uniform vec3 cameraPosition;uniform sampler2D uLight;uniform sampler2D uPart;uniform sampler2D uColour;uniform sampler2D uNormal;uniform sampler2D uOrm;uniform vec2 uTile;uniform vec4 uFlat;uniform vec3 uTint;uniform vec3 uGlow;uniform vec2 uCut;${GIVE}${LOOK}
+export const ROOM_FS = `${HEAD}in vec3 vP;in vec3 vN;in vec2 vUv;in vec2 vL;out vec4 o;uniform vec3 cameraPosition;uniform sampler2D uLight;uniform sampler2D uPart;uniform sampler2D uColour;uniform sampler2D uNormal;uniform sampler2D uOrm;uniform vec2 uTile;uniform vec4 uFlat;uniform vec3 uTint;uniform vec3 uGlow;uniform vec2 uCut;${GIVE}${LOOK}
 #if defined(BEAMS)||defined(FEW)
 uniform sampler3D uBeam;uniform sampler3D uBeamC;uniform vec3 uLow;uniform vec3 uPer;
 #endif
@@ -202,7 +202,7 @@ void main(){
 #ifdef SHADED
   vec2 at9=(vL-uShadeAt.xy)*uShadeAt.zw;vec4 arrives=texture(uShade,vec3(at9,0.)),later=texture(uShade,vec3(at9,1.));vec3 F9=vec3(0.),rim9=vec3(0.);float known=0.;
 #endif
-  if(uApart.x>.5){vec3 cell=clamp(g,0.,.99999)*vec3(textureSize(uWho,0));ivec3 own3=ivec3(cell)*ivec3(4,1,1);uvec4 who[4];for(int i=0;i<4;i++)who[i]=texelFetch(uWho,own3+ivec3(i,0,0),0);float fine=1.-smoothstep(.45,.6,rough);cell=fract(cell);cell*=cell*(3.-2.*cell);int names=int(uApart.x+.5);
+  if(uApart.x>.5){vec3 cell=clamp(g,0.,.99999)*vec3(textureSize(uWho,0)/ivec3(${TEXELS},1,1));ivec3 own3=ivec3(cell)*ivec3(${TEXELS},1,1);uvec4 who[4];for(int i=0;i<4;i++)who[i]=texelFetch(uWho,own3+ivec3(i,0,0),0);float fine=1.-smoothstep(.45,.6,rough);cell=fract(cell);cell*=cell*(3.-2.*cell);int names=int(uApart.x+.5);
   for(int i=0;i<24;i++){if(i>=names&&fine<=0.)break;uint name=(who[i/12][(i/3)&3]>>uint(10*(i%3)))&1023u,by=(who[2+(i>>4)][(i>>2)&3]>>uint(8*(i&3)))&255u;if(name==1023u)break;if(by==0u)continue;int k=int(name);vec4 A=texelFetch(uLamps,ivec2(k,0),0),B=texelFetch(uLamps,ivec2(k,1),0),C=texelFetch(uLamps,ivec2(k,2),0),S=texelFetch(uLamps,ivec2(k,3),0);
 #ifdef SHADED
     vec4 own9=vec4(equal(uShadeOf[0],vec4(k))),far9=vec4(equal(uShadeOf[1],vec4(k)));float mine=dot(own9+far9,vec4(1.)),come=dot(own9,arrives)+dot(far9,later);
@@ -246,7 +246,11 @@ void main(){
   if(Ed>1e-5){float shade=clamp(lum(E)/Ed,0.,1.);straight=min(lit*shade,E);turned=min(flat_/Ed,6.);F*=shade;rim*=shade;}else{F=vec3(0.);rim=F;}}
 #endif
 #ifdef MIRRORED
-  {float seen_=1.-step(.5,uBelowAt.z);F*=seen_;rim*=seen_;}
+  {float seen_=1.-step(.5,uBelowAt.z);F*=seen_;
+#if defined(FEW)||defined(APART)
+  rim*=seen_;
+#endif
+  }
 #endif
   vec3 h=(vP-uNearLow)*uNearPer;vec4 fire=texture(uNear,h);vec3 in_=step(vec3(0.),h)*step(h,vec3(1.));float s2=length(fire.xyz)*in_.x*in_.y*in_.z;if(s2>1e-3&&rough>.07){vec3 D=normalize(fire.xyz);float Nl=max(dot(N,D),0.),nl=max(dot(n,D),0.),Ed=s2*max(Nl,.05)*.31831*lum(uNearTone),k=clamp((lum(E-straight)-.7*lum(S7))/max(Ed,1e-4),0.,3.);vec3 H=normalize(D+v);float al=min(sqrt(rough*rough*rough*rough+.3*fire.w+.0025),1.);F+=uNearTone*(s2*k*smoothstep(.07,.2,rough)*nl*ggx(al,max(dot(n,H),0.))*seen(al,nl,nv));}
 #ifdef OUTER
