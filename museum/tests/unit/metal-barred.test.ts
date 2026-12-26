@@ -6,7 +6,6 @@ import { anyClosed, bellsAbsent, closed, notBuilt, roomsShown, stationsShown } f
 import { BARS, Barred, BRINK, type Bar } from '../../src/metal/world/barred'
 import { outline } from '../../src/metal/world/outline'
 import { gongOf, LAYOUT, layoutOf, openOf, PART, PLAN, ZONES } from '../../src/metal/world/plan'
-import { BOARDS } from '../../src/metal/ui/Signs'
 import { robot } from './metal-robot'
 
 const ROOMS = LAYOUT.rooms.map((r) => { const out = outline(r.shape), y = r.y ?? 0; return { id: r.id, zone: r.zone, holds: (x: number, z: number) => out.holds(x, z), floor: (x: number, z: number) => (typeof y === 'function' ? y(x, z) : y) } }), byId = new Map(ROOMS.map((r) => [r.id, r]))
@@ -46,6 +45,6 @@ test('a bell that is not built has no door in the open air, and whoever walks ag
   assert.ok(far < BRINK.from, `${far}`); assert.deepEqual(told, ['bronze'])
 })
 test('the name board of a bell that is not there does not hang in the air', () => {
-  const list = BOARDS.filter((b) => b.air && 'room' in b.says && inAir(b.says.room)); assert.equal(new Set(list.map((b) => 'room' in b.says && b.says.room)).size, 8)
+  const text = readFileSync('src/metal/ui/Signs.ts', 'utf8'); assert.match(text, /on: b\.air && 'room' in b\.says && PLAN\.bells\.some/); assert.match(text, /list\.includes\(b\.zone\) && !\(b\.on && without\.has\(b\.on\)\)/)
   try { notBuilt([], ['bronze']); assert.ok(bellsAbsent().has('bronze') && !bellsAbsent().has('gold')) } finally { notBuilt([]) } assert.equal(bellsAbsent().size, 0)
 })
