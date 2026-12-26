@@ -201,13 +201,13 @@ class Field(Ring):
         far, near = [], []
         r = 11.7
         while r < 25.2:
-            for g in np.arange(A0 + .2, A1 - .2, math.degrees(.29 / r)):
+            for g in np.arange(A0 + .2, A1 - .2, math.degrees(.26 / r)):
                 q, a = r + rng.uniform(-.09, .09), g + rng.uniform(-.35, .35)
                 d = free(q, a)
-                if d < .10 or rng.random() < (.42 if d < .7 else .50):
+                if d < .10 or rng.random() < (.12 if d < .7 else .30):
                     continue
                 far.append((*polar(q, s * rad(a)), low(q, a) * (1.18 + .10 * min(d, 1)) * float(rng.choice([.76, .94, 1.12])) * rng.uniform(.95, 1.05)))
-            r += .29
+            r += .26
         # single stalks along the edge of the grain
         while r > 11.6:
             r -= .16
