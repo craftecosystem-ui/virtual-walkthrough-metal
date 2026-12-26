@@ -144,15 +144,15 @@ def lights():
         lamp("wash", at(b, .9, 3.0), at(b, 6.9, 1.45), k, CLEAR, wide=36, size=.25)
     # the flourish: its face from the middle, its edges from the door side
     lamp("flourish", at(270, 1.6, 3.4), at(300, 5.9, 1.7), 17, CLEAR, wide=50, size=.25)
-    lamp("flourish", at(345, 8.4, 4.2), at(306, 5.7, 2.6), 22, CLEAR, wide=40, size=.3)
-    lamp("flourish", at(300, 9.4, 6.4), at(314, 5.2, 3.6), 16, CLEAR, wide=40, size=.3)
+    lamp("flourish", at(345, 8.4, 4.2), at(306, 5.7, 2.6), 34, CLEAR, wide=40, size=.3)
+    lamp("flourish", at(300, 9.4, 6.4), at(314, 5.2, 3.6), 26, CLEAR, wide=40, size=.3)
     # one lamp over the far side of the middle: the line on the floor carries its light to the door
-    lamp("line", at(180, 1.9, 3.9), at(0, 6.2, 0), 7, CLEAR, wide=52, size=.3)
+    lamp("line", at(180, 1.9, 3.9), at(0, 4.6, 0), 1.6, CLEAR, wide=40, size=.3)
     # two sides of the dome, lit from behind the stroke; the rest only glimmers
-    for b, k in ((155.9, 30), (245.9, 22)):
-        lamp("field", at(b, 7.95, 1.1), at(b, 9.6, 6.2), k, (.90, .95, 1), size=.7, wide=80)
+    for b, k in ((155.9, 11), (245.9, 8)):
+        lamp("field", at(b, 7.75, .9), at(b, 9.3, 7.4), k, (.90, .95, 1), size=.7, wide=80)
     for b in (20, 110, 200, 290):
-        H.light("dome", "AREA", at(b, 3.2, 4.4), 75, (.84, .91, 1), size=2.6, to=at(b, 8.6, 7.4), spread=150)
+        H.light("dome", "AREA", at(b, 3.2, 4.4), 34, (.84, .91, 1), size=2.6, to=at(b, 8.6, 7.4), spread=150)
 
 
 def blocked():
@@ -181,10 +181,10 @@ def main(export=False):
     for n, k in MORE.items():
         w = next(v for v in spots if v["spot"] == n)
         spots.append({**w, "x": float(LARGE[0]), "y": 1.18, "z": float(LARGE[2]), "scale": k, "size": [v * k for v in w["size"]], "large": True})
-    near = [("wall", .012), ("cap", .012), ("edge2", .05), ("ribs", .006), ("ribbon-edge", .0008), ("ribbon", .0012), ("line", .003), ("rim", .003), ("floor", .002), ("rail", .016), ("stands", .0012), ("bases", .0006), ("holders", .0008), ("lip", .005), ("outer", .02), ("edge", .01), ("lid", .002), ("boss", .006)]
+    near = [("wall", .012), ("cap", .012), ("edge2", .05), ("ribs", .006), ("ribbon-edge", .0008), ("ribbon", .0006), ("line", .003), ("rim", .003), ("floor", .002), ("rail", .016), ("stands", .0012), ("bases", .0006), ("holders", .0008), ("lip", .005), ("outer", .02), ("edge", .01), ("lid", .002), ("boss", .006)]
     far = [("wall", .06), ("cap", .06), ("outer", .03), ("ribs", .03), ("ribbon", .010), ("rail", .030), ("stands", .010), ("lip", .01), ("edge", .03), ("line", .01)]
     dense = [("floor", 40), ("ribbon", 40), ("stands", 36), ("bases", 40), ("holders", 30), ("rail-panel", 18), ("rail", 20), ("lip", 18), ("wall", 20), ("cap", 14), ("ribs", 12), ("line", 24), ("rim", 14), ("outer", 7), ("edge", 10)]
-    H.finish(spots, dict(tops=tops, blocked=blocked(), captures=[{"file": "cap-1.npy", "at": [float(v) for v in spot(200, 2.2, 1.9, C)]}]), near, far, dense, skip=("bases", "holders", "rim", "boss"), export=export)
+    H.finish(spots, dict(tops=tops, blocked=blocked(), captures=[{"file": "cap-1.npy", "at": [float(v) for v in spot(200, 2.2, 1.9, C)]}]), near, far, dense, skip=("bases", "holders", "rim", "boss"), export=export, turn=9)
     print("live lamps", sum(l["name"] in LIVE for l in H.lights), "of", len(H.lights))
 
 

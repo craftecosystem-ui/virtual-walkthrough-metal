@@ -168,7 +168,7 @@ def build(q, R):
                 q.add(f"ribbon-{name}", skin, P[:, g:h], N[a:b, g:h], T[:, g:h], faces(b - a, h - g), L=L[:, g:h], chart=f"ribbon-{name}-{g}")
     rear = whole - N * THICK
     s = np.r_[np.zeros((1, R.n)), np.cumsum(np.linalg.norm(np.diff(rear, axis=0), axis=2), axis=0)]
-    for x, y, skin in ((0, m, "makeback"), (m, R.n - 1, "satin")):
+    for x, y, skin in ((0, m, "makeback"), (m, tail, "satin"), (tail, R.n - 1, "chevron")):
         for g, h in cut(x, y, R):
             q.add("ribbon-rear", skin, rear[:, g:h], -N[:, g:h], np.stack([U[:, g:h], s[:, g:h]], -1), faces(len(whole), h - g), chart=f"ribbon-rear-{g}")
     # the edge goes round the strip and lies a finger wide on its face: filed zinc where the strip is raw, silver from the third step on
