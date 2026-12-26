@@ -227,9 +227,9 @@
    "id": "f-bell",
    "file": null,
    "name": "Walk up to the great bell",
-   "take": "The whole bell from outside, from where the visit starts, with a person on the path for its size.",
+   "take": "The whole bell from outside, from where the visit starts, with the chain leading in. Without a person: the program draws none there.",
    "line": "You cross a long chain to reach it, high above the clouds.",
-   "alt": "The great bell above the clouds, with the chain that leads in and a person on it, small beside the bell"
+   "alt": "The great bell with its rings above the clouds, and the long chain that leads in"
   },
   {
    "id": "f-sound",
