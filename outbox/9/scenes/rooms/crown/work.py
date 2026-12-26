@@ -136,43 +136,97 @@ def iron(t, n=2048 // SHRINK):
     save(ME, "iron", mix(V(.23, .215, .20), V(.047, .037, .035), w), .36 + .24 * w, 1 - .90 * w, s + np.clip(slope(h, SIDE / n, True), -1.4, 1.4) + A.slope("forge", 1.2, .16), (SIDE, SIDE), t)
 
 
-def vine(X, Y):
-    """An ogee trellis with a poppy in every mesh, as distances: how far a point lies from the silver, negative inside."""
-    a, b = SIDE / 6, SIDE / 4
-    out = np.full(X.shape, 9.0, np.float32)
-    for o in (0, .5):
-        x = ((X / a + o) % 1 - .5) * a
-        y = ((Y / b + o) % 1 - .5) * b
-        r, g = np.hypot(x, y), np.arctan2(x, y)
-        petals = (r - (.066 + .013 * np.abs(np.cos(g * 2.5)))) * .8
-        between = np.abs(np.sin(g * 2.5 + np.pi / 2)) * r / 2.5            # five petals, kept apart by black
-        flower = np.maximum(np.maximum(petals, .0026 - between), .021 - r)
-        flower = np.maximum(flower, .0016 - np.abs(np.sin(g * 2.5)) * r / 2.5 + np.maximum(r - .056, 0) * .2)   # a vein in each
-        heart = np.minimum(r - .010, np.abs(r - .0155) - .0012)
-        out = np.minimum(out, np.minimum(flower, heart))
-        for e in (-1, 1):                                          # two leaves and their stalk under each flower
-            u, v = x * e, y + .108
-            c_, s_ = np.cos(.75), np.sin(.75)
-            p, q = (u - .044) * c_ + (v) * s_, -(u - .044) * s_ + v * c_
-            out = np.minimum(out, np.maximum(np.hypot(p / 2.6, q * 1.05) - .0165, .0011 - np.abs(q)))
-        out = np.minimum(out, np.maximum(np.abs(x) - .0028, np.maximum(y + .072, -y - .165)))
-    w = a / 2 * (.5 + .5 * np.cos(Y / b * TAU))
-    x = np.abs(((X / a + .5) % 1 - .5) * a)
-    d = np.abs(x - w) * .72
-    out = np.minimum(out, d - .0062)
-    out = np.minimum(out, np.maximum(np.abs(d - .0125) - .0013, .0095 - d))
+def almond(p, q, long, wide):
+    """A pointed leaf along p, as a distance."""
+    return np.maximum(np.abs(q) - wide * (1 - (p / long) ** 2), np.abs(p) - long) * .8
+
+
+def turn(x, y, at, by):
+    c, s = np.cos(by), np.sin(by)
+    return (x - at[0]) * c + (y - at[1]) * s, -(x - at[0]) * s + (y - at[1]) * c
+
+
+def leaves(x, y, places):
+    out = np.full(x.shape, 9.0, np.float32)
+    for cx, cy, by, long, wide in places:
+        p, q = turn(x, y, (cx, cy), by)
+        out = np.minimum(out, np.maximum(almond(p, q, long, wide), .0011 - np.abs(q) + np.maximum(p - long * .5, 0) * .08))
     return out
 
 
+def poppy(x, y):
+    y = y - .012
+    r, g = np.hypot(x, y), np.arctan2(x, y)
+    petals = (r - (.066 + .013 * np.abs(np.cos(g * 2.5)))) * .8
+    between = np.abs(np.cos(g * 2.5)) * r / 2.5                    # five petals, kept apart by black, a vein in each
+    flower = np.maximum(np.maximum(petals, .0026 - between), .021 - r)
+    flower = np.maximum(flower, .0016 - np.abs(np.sin(g * 2.5)) * r / 2.5 + np.maximum(r - .056, 0) * .2)
+    heart = np.minimum(r - .010, np.abs(r - .0155) - .0012)
+    stalk = np.maximum(np.abs(x) - .0028, np.maximum(y + .072, -y - .178))
+    return np.minimum(np.minimum(flower, heart), np.minimum(stalk, leaves(x, y, [(e * .046, -.118, (np.pi - .75) if e < 0 else .75, .044, .017) for e in (-1, 1)])))
+
+
+def lily(x, y):
+    """Three petals up, two that hang, seen from the side."""
+    up = leaves(x, y, [(0, .052, np.pi / 2, .056, .019), (-.040, .036, np.pi / 2 + .72, .052, .016), (.040, .036, np.pi / 2 - .72, .052, .016), (-.055, -.022, np.pi + .50, .038, .012), (.055, -.022, -.50, .038, .012)])
+    cup = np.maximum(np.hypot(x, (y + .020) * .8) - .015, -np.hypot(x, (y + .020) * .8) + .004)
+    stalk = np.maximum(np.abs(x - .010 * np.sin((y + .03) * 28)) - .0028, np.maximum(y + .034, -y - .175))
+    return np.minimum(np.minimum(up, cup), np.minimum(stalk, leaves(x, y, [(-.034, -.112, np.pi / 2 + .42, .056, .0125), (.034, -.104, np.pi / 2 - .42, .056, .0125)])))
+
+
+def spray(x, y):
+    """A twig with buds and small leaves in pairs."""
+    bend = x - .012 * np.sin((y + .05) * 20)
+    out = np.maximum(np.abs(bend) - .0026, np.abs(y + .035) - .125)
+    for h, size in ((-.115, 1.0), (-.062, .95), (-.010, .82), (.036, .66)):
+        out = np.minimum(out, leaves(bend, y, [(e * .040 * size, h + .022 * size, (np.pi - .62) if e < 0 else .62, .037 * size, .0125 * size) for e in (-1, 1)]))
+    for cx, cy, k in ((0, .112, 1.0), (-.048, .080, .72), (.048, .080, .72)):
+        r = np.hypot(bend - cx, (y - cy) * .82)
+        out = np.minimum(out, np.maximum(r - .019 * k, .0014 - np.abs(np.abs(bend - cx) - .007 * k) + np.maximum(cy - y, 0) * .2))
+        out = np.minimum(out, np.maximum(np.abs(bend - cx * np.clip((y - .03) / max(cy - .03, .01), 0, 1)) - .0018, np.abs(y - (.03 + cy) / 2) - (cy - .03) / 2))
+    return out
+
+
+def vine(X, Y):
+    """An ogee trellis; in its meshes three kinds of flowers, each a little larger, smaller or more bent than the next. Distances: how far a point lies from the silver, negative inside."""
+    a, b = SIDE / 6, SIDE / 4
+    rng = np.random.default_rng(31)
+    out = np.full(X.shape, 9.0, np.float32)
+    for half, o in enumerate((0, .5)):
+        i, j = np.floor(X / a + o).astype(int) % 6, np.floor(Y / b + o).astype(int) % 4
+        size, lean = rng.uniform(.98, 1.20, (4, 6)).astype(np.float32)[j, i], rng.uniform(-.13, .13, (4, 6)).astype(np.float32)[j, i]
+        x, y = ((X / a + o) % 1 - .5) * a, ((Y / b + o) % 1 - .5) * b
+        x, y = turn(x, y, (0, 0), lean)
+        x, y = x / size, y / size + .012
+        kind = (i + 2 * j + half) % 3
+        for k, f in enumerate((poppy, lily, spray)):
+            out = np.where(kind == k, np.minimum(out, f(x, y) * size), out)
+    w = a / 2 * (.5 + .5 * np.cos(Y / b * TAU))
+    d = np.abs(np.abs(((X / a + .5) % 1 - .5) * a) - w) * .72
+    out = np.minimum(out, d - .0056)
+    return np.minimum(out, np.maximum(np.abs(d - .0125) - .0012, .0095 - d))
+
+
+def shaken(n, long, short, seed):
+    """Soft unevenness that closes on itself."""
+    f = np.hypot(np.fft.fftfreq(n, SIDE / n)[:, None], np.fft.rfftfreq(n, SIDE / n)[None])
+    g = np.fft.irfft2(np.fft.rfft2(np.random.default_rng(seed).standard_normal((n, n))) * ((f > 1 / long) & (f < 1 / short)), (n, n)).astype(np.float32)
+    return g / g.std()
+
+
 def bidri(t, n=4096 // SHRINK):
-    """Silver wire and sheet hammered into black metal."""
+    """Silver wire and sheet hammered into black metal by hand: no line is quite even, the silver has dulled as on an old vessel."""
     A, m, X, Y = ground(n)
-    d = vine(X, Y)
-    on = smooth(.0007, -.0007, d)
-    old = smooth(.6, 1.0, m) * .3
+    small = n // 4
+    big = lambda q: np.repeat(np.repeat(q, 4, 0), 4, 1)
+    move = [gaussian_filter(big(shaken(small, .50, .09, k)), 2, mode="wrap") for k in (3, 4)]
+    line = gaussian_filter(big(shaken(small, .08, .015, 5)), 2, mode="wrap")
+    d = vine((X + .0014 * move[0]) % SIDE, (Y + .0014 * move[1]) % SIDE) + .00055 * line
+    on = smooth(.0008, -.0008, d)
+    old = np.clip(.45 + .22 * m + .16 * line + .35 * smooth(-.004, 0, d), 0, 1)
     h = gaussian_filter(.0006 * on, 1.0, mode="wrap").astype(np.float32)
     black = mix(V(.040, .037, .042), V(.022, .020, .024), .5 + .5 * m)
-    save(ME, "bidri", mix(black, mix(V(.90, .88, .84), V(.45, .43, .40), old), on), (.36 + .05 * m) * (1 - on) + (.30 + .15 * old) * on, .25 + .45 * on, slope(h, SIDE / n, True) + A.slope("rub", .8, .7), (SIDE, SIDE), t)
+    save(ME, "bidri", mix(black, mix(V(.66, .64, .60), V(.27, .255, .235), old), on), (.36 + .05 * m) * (1 - on) + (.34 + .16 * old) * on, .25 + .45 * on, slope(h, SIDE / n, True) + A.slope("rub", .8, .9), (SIDE, SIDE), t)
 
 
 def silver(t, n=4096 // SHRINK):

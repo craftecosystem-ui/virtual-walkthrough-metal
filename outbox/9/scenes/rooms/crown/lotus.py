@@ -74,7 +74,12 @@ class Leaf:
         P = self.place(u)
         T = np.stack([u[None] * self.half[:, None], np.repeat(self.s[:, None], len(u), 1)], -1)
         up = np.repeat(self.up[:, None], len(u), 1)
-        q.add(f"leaf-{me}", me, P, normals(P), T, faces(*P.shape[:2]), out=up.reshape(-1, 3), L=T)
+        W = T
+        if me == "bidri":                                          # the vine grows with the leaf: small at the foot, large where the leaf is broad, small again towards the tip
+            k = 2.85 / np.maximum(self.half, .55)
+            v = np.r_[0, np.cumsum((k[1:] + k[:-1]) / 2 * np.diff(self.s))]
+            W = np.stack([T[..., 0] * k[:, None], np.repeat(v[:, None], len(u), 1)], -1)
+        q.add(f"leaf-{me}", me, P, normals(P), W, faces(*P.shape[:2]), out=up.reshape(-1, 3), L=T)
         b = np.linspace(-1, 1, 15)
         B = self.place(b, -.012 if me == "thread" else -.045, 0)[::2]   # through the net one sees the sky, so its two sides lie close
         T = np.stack([b[None] * self.half[::2, None], np.repeat(self.s[::2, None], 15, 1)], -1)
