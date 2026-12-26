@@ -149,8 +149,8 @@ def lights():
     # one lamp over the far side of the middle: the line on the floor carries its light to the door
     lamp("line", at(180, 1.9, 3.9), at(0, 4.6, 0), 1.6, CLEAR, wide=40, size=.3)
     # two sides of the dome, lit from behind the stroke; the rest only glimmers
-    for b, k in ((155.9, 11), (245.9, 8)):
-        lamp("field", at(b, 7.75, .9), at(b, 9.3, 7.4), k, (.90, .95, 1), size=.7, wide=80)
+    for b, k in ((155.9, 9), (245.9, 7)):
+        lamp("field", at(b, 7.75, .9), at(b, 9.3, 7.4), k, (.90, .95, 1), size=.7, wide=54)
     for b in (20, 110, 200, 290):
         H.light("dome", "AREA", at(b, 3.2, 4.4), 34, (.84, .91, 1), size=2.6, to=at(b, 8.6, 7.4), spread=150)
 
