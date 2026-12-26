@@ -25,21 +25,21 @@
  },
  "totals": {
   "far": {
-   "works": 152,
-   "triangles": 726811,
-   "bytes": 32305484,
+   "works": 163,
+   "triangles": 724055,
+   "bytes": 33643352,
    "pictureMemoryMB": 370.2
   },
   "near": {
-   "works": 152,
-   "triangles": 6572091,
-   "bytes": 328980040,
+   "works": 163,
+   "triangles": 7156703,
+   "bytes": 346273408,
    "pictureMemoryMB": 5888.3
   },
   "full": {
-   "works": 152,
-   "triangles": 38265426,
-   "bytes": 1207090344,
+   "works": 163,
+   "triangles": 40459400,
+   "bytes": 1260112540,
    "pictureMemoryMB": 21513.6
   }
  },
@@ -12929,8 +12929,8 @@
    "files": {
     "far": {
      "file": "web/pieces/eab2fdae.far.glb",
-     "triangles": 6000,
-     "bytes": 155448
+     "triangles": 3000,
+     "bytes": 121816
     },
     "near": {
      "file": "web/pieces/eab2fdae.glb",
@@ -13037,8 +13037,8 @@
    "files": {
     "far": {
      "file": "web/pieces/4216d52b.far.glb",
-     "triangles": 9596,
-     "bytes": 207172
+     "triangles": 2996,
+     "bytes": 130156
     },
     "near": {
      "file": "web/pieces/4216d52b.glb",
@@ -13049,6 +13049,60 @@
      "file": "web/pieces/4216d52b.full.glb",
      "triangles": 73292,
      "bytes": 3344880
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "e116b0be",
+   "model": null,
+   "title": "Beaker",
+   "titleAsGiven": null,
+   "room": "house",
+   "spot": 6,
+   "where": "house-east-6",
+   "height": 0.1019,
+   "width": 0.1377,
+   "depth": 0.1073,
+   "sizeAsStated": "diameter 10.2 cm; overall 10.2 cm",
+   "sizeFrom": "scaled by one factor to the height",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself on its base",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Cleveland Museum of Art",
+   "holder": "Cleveland Museum of Art",
+   "number": "1988.67.2",
+   "link": "https://sketchfab.com/3d-models/e116b0be4ad74b729a3574773ba0ae5f",
+   "record": "https://clevelandart.org/art/1988.67.2",
+   "date": "c. late 600s–early 700s",
+   "place": "Central Asia (Sogdiana) or Tibet",
+   "material": "Silver with gilding",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/e116b0be.far.glb",
+     "triangles": 2999,
+     "bytes": 186828
+    },
+    "near": {
+     "file": "web/pieces/e116b0be.glb",
+     "triangles": 34687,
+     "bytes": 2209336
+    },
+    "full": {
+     "file": "web/pieces/e116b0be.full.glb",
+     "triangles": 295636,
+     "bytes": 8084236
     }
    },
    "made": null
@@ -13103,6 +13157,114 @@
      "file": "web/pieces/712d1e5c.full.glb",
      "triangles": 215968,
      "bytes": 6163572
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "991c65a1",
+   "model": null,
+   "title": "Copper and glass hand lamp",
+   "titleAsGiven": null,
+   "room": "house",
+   "spot": 9,
+   "where": "house-east-9",
+   "height": 0.23,
+   "width": 0.1547,
+   "depth": 0.1664,
+   "sizeAsStated": "height 230 mm, diameter 140 mm",
+   "sizeFrom": "scaled by one factor to the height",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself on its flat base",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Portland Museum",
+   "holder": "Portland Museum",
+   "number": "EOA:2022.155.01",
+   "link": "https://sketchfab.com/3d-models/991c65a148c34c8183a84fecc2c9f99b",
+   "record": null,
+   "date": null,
+   "place": "Wreck of the Earl of Abergavenny",
+   "material": "Copper, glass",
+   "unknown": null,
+   "note": null,
+   "faults": "The glass is a solid surface in the scan; one cannot look through it.",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/991c65a1.far.glb",
+     "triangles": 2983,
+     "bytes": 183372
+    },
+    "near": {
+     "file": "web/pieces/991c65a1.glb",
+     "triangles": 24999,
+     "bytes": 1069404
+    },
+    "full": {
+     "file": "web/pieces/991c65a1.full.glb",
+     "triangles": 24999,
+     "bytes": 2130584
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "79558351",
+   "model": null,
+   "title": "Candle mould",
+   "titleAsGiven": null,
+   "room": "house",
+   "spot": 10,
+   "where": "house-east-10",
+   "height": 0.3971,
+   "width": 0.46,
+   "depth": 0.1239,
+   "sizeAsStated": "46 cm x 39 cm x 16 cm",
+   "sizeFrom": "scaled by one factor to the width",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself on its frame",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Storiel",
+   "holder": "Storiel, Bangor",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/79558351e3474fcabf5681d9ebadfeb0",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": "Wood; the 12 moulds perhaps pewter",
+   "unknown": null,
+   "note": "The museum gives a depth of 16 cm; the 3D model is 12.4 cm deep.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/79558351.far.glb",
+     "triangles": 3000,
+     "bytes": 189212
+    },
+    "near": {
+     "file": "web/pieces/79558351.glb",
+     "triangles": 39999,
+     "bytes": 1654424
+    },
+    "full": {
+     "file": "web/pieces/79558351.full.glb",
+     "triangles": 61402,
+     "bytes": 5247928
     }
    },
    "made": null
@@ -13199,8 +13361,8 @@
    "files": {
     "far": {
      "file": "web/pieces/81983aad.far.glb",
-     "triangles": 4800,
-     "bytes": 197052
+     "triangles": 3000,
+     "bytes": 174140
     },
     "near": {
      "file": "web/pieces/81983aad.glb",
@@ -13211,6 +13373,60 @@
      "file": "web/pieces/81983aad.full.glb",
      "triangles": 63936,
      "bytes": 13352696
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "7538d3df",
+   "model": null,
+   "title": "Cauldron",
+   "titleAsGiven": null,
+   "room": "house",
+   "spot": 15,
+   "where": "house-east-15",
+   "height": 0.2274,
+   "width": 0.1781,
+   "depth": 0.1681,
+   "sizeAsStated": "height 17.5 cm, diameter 11.5 cm (mouth), 14.5 cm (belly)",
+   "sizeFrom": "scaled by one factor to the height of the rim",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself on its three legs",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Museum of Nowy Sącz Land",
+   "number": "MNS/MS/5 - Ar",
+   "link": "https://sketchfab.com/3d-models/7538d3df39d94683a6739bbd7e2e30b6",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2442",
+   "date": "13th–15th century",
+   "place": null,
+   "material": "Bronze; a piece of an iron hanger",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/7538d3df.far.glb",
+     "triangles": 3000,
+     "bytes": 174312
+    },
+    "near": {
+     "file": "web/pieces/7538d3df.glb",
+     "triangles": 53466,
+     "bytes": 1467276
+    },
+    "full": {
+     "file": "web/pieces/7538d3df.full.glb",
+     "triangles": 298000,
+     "bytes": 5254816
     }
    },
    "made": null
@@ -13307,8 +13523,8 @@
    "files": {
     "far": {
      "file": "web/pieces/480433c2.far.glb",
-     "triangles": 4800,
-     "bytes": 192608
+     "triangles": 1500,
+     "bytes": 152684
     },
     "near": {
      "file": "web/pieces/480433c2.glb",
@@ -13361,8 +13577,8 @@
    "files": {
     "far": {
      "file": "web/pieces/d9b242ce.far.glb",
-     "triangles": 4798,
-     "bytes": 184808
+     "triangles": 3000,
+     "bytes": 159992
     },
     "near": {
      "file": "web/pieces/d9b242ce.glb",
@@ -13373,6 +13589,60 @@
      "file": "web/pieces/d9b242ce.full.glb",
      "triangles": 273144,
      "bytes": 6770624
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "zen17669269",
+   "model": null,
+   "title": "Copper kettle with lid",
+   "titleAsGiven": null,
+   "room": "house",
+   "spot": 19,
+   "where": "house-east-19",
+   "height": 0.3714,
+   "width": 0.2093,
+   "depth": 0.1827,
+   "sizeAsStated": "height 33 cm, bottom diameter 15 cm",
+   "sizeFrom": "the scan's own size",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself on its foot, about 15 cm wide",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record on Zenodo",
+   "author": "Peter Miladinov, Cyril Kamburov",
+   "holder": "Specialized Museum of Carving and Iconography, Tryavna (Raykova House)",
+   "number": null,
+   "link": "https://zenodo.org/records/17669269",
+   "record": null,
+   "date": "19th century",
+   "place": null,
+   "material": "Copper",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/zen17669269.far.glb",
+     "triangles": 3000,
+     "bytes": 111776
+    },
+    "near": {
+     "file": "web/pieces/zen17669269.glb",
+     "triangles": 34000,
+     "bytes": 872220
+    },
+    "full": {
+     "file": "web/pieces/zen17669269.full.glb",
+     "triangles": 298000,
+     "bytes": 3409956
     }
    },
    "made": null
@@ -13432,6 +13702,60 @@
    "made": null
   },
   {
+   "id": "ff2a57c5",
+   "model": null,
+   "title": "Button-based situlas",
+   "titleAsGiven": null,
+   "room": "house",
+   "spot": 21,
+   "where": "house-east-21",
+   "height": 0.13,
+   "width": 0.1829,
+   "depth": 0.0613,
+   "sizeAsStated": "diameter 5.9 cm, overall 13 cm",
+   "sizeFrom": "scaled by one factor to the height",
+   "sacred": false,
+   "weapon": false,
+   "rest": "Round below with a button: they cannot stand by themselves, each needs a ring or a holder.",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Cleveland Museum of Art",
+   "holder": "Cleveland Museum of Art",
+   "number": "1960.35",
+   "link": "https://sketchfab.com/3d-models/ff2a57c5e506402eb51de800024f3ea0",
+   "record": "https://clevelandart.org/art/1960.35",
+   "date": "900–700 BCE",
+   "place": "Luristan, Iran",
+   "material": "Bronze",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/ff2a57c5.far.glb",
+     "triangles": 3000,
+     "bytes": 189676
+    },
+    "near": {
+     "file": "web/pieces/ff2a57c5.glb",
+     "triangles": 35624,
+     "bytes": 2451100
+    },
+    "full": {
+     "file": "web/pieces/ff2a57c5.full.glb",
+     "triangles": 297998,
+     "bytes": 10018228
+    }
+   },
+   "made": null
+  },
+  {
    "id": "d968b149",
    "model": null,
    "title": "Tankard with a biblical scene",
@@ -13469,8 +13793,8 @@
    "files": {
     "far": {
      "file": "web/pieces/d968b149.far.glb",
-     "triangles": 9600,
-     "bytes": 315520
+     "triangles": 2998,
+     "bytes": 223720
     },
     "near": {
      "file": "web/pieces/d968b149.glb",
@@ -13631,8 +13955,8 @@
    "files": {
     "far": {
      "file": "web/pieces/1ebe80a5.far.glb",
-     "triangles": 4800,
-     "bytes": 189840
+     "triangles": 2996,
+     "bytes": 167148
     },
     "near": {
      "file": "web/pieces/1ebe80a5.glb",
@@ -13643,6 +13967,60 @@
      "file": "web/pieces/1ebe80a5.full.glb",
      "triangles": 24830,
      "bytes": 6067916
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "741303dd",
+   "model": null,
+   "title": "Bowl",
+   "titleAsGiven": null,
+   "room": "house",
+   "spot": 27,
+   "where": "house-west-6",
+   "height": 0.0504,
+   "width": 0.232,
+   "depth": 0.2282,
+   "sizeAsStated": "diameter 23.2 cm",
+   "sizeFrom": "scaled by one factor to the diameter",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself on its base, about 10 cm wide",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Cleveland Museum of Art",
+   "holder": "Cleveland Museum of Art",
+   "number": "2023.107",
+   "link": "https://sketchfab.com/3d-models/741303dd82554c45b9ce7b7bc9ef804d",
+   "record": "https://clevelandart.org/art/2023.107",
+   "date": "c. 100–300 CE",
+   "place": "Roman",
+   "material": "Silver",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/741303dd.far.glb",
+     "triangles": 3000,
+     "bytes": 100704
+    },
+    "near": {
+     "file": "web/pieces/741303dd.glb",
+     "triangles": 34000,
+     "bytes": 1182156
+    },
+    "full": {
+     "file": "web/pieces/741303dd.full.glb",
+     "triangles": 56796,
+     "bytes": 3718156
     }
    },
    "made": null
@@ -13685,8 +14063,8 @@
    "files": {
     "far": {
      "file": "web/pieces/2aebdd2a.far.glb",
-     "triangles": 4798,
-     "bytes": 158632
+     "triangles": 2998,
+     "bytes": 143496
     },
     "near": {
      "file": "web/pieces/2aebdd2a.glb",
@@ -13697,6 +14075,168 @@
      "file": "web/pieces/2aebdd2a.full.glb",
      "triangles": 58914,
      "bytes": 7084896
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "f9d8dcff",
+   "model": null,
+   "title": "Davy lamp",
+   "titleAsGiven": null,
+   "room": "house",
+   "spot": 29,
+   "where": "house-west-8",
+   "height": 0.242,
+   "width": 0.0825,
+   "depth": 0.1014,
+   "sizeAsStated": "height 23 cm, diameter 8.4 cm",
+   "sizeFrom": "scaled by one factor to the height without the hook",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself on its base",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Ruqin Hu",
+   "holder": "Nederlands Mijnmuseum, Heerlen",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/f9d8dcff422946ba80c7789d2045a69c",
+   "record": null,
+   "date": "1890",
+   "place": "England",
+   "material": null,
+   "unknown": null,
+   "note": "Part of the hook is missing in the 3D model.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/f9d8dcff.far.glb",
+     "triangles": 2984,
+     "bytes": 165004
+    },
+    "near": {
+     "file": "web/pieces/f9d8dcff.glb",
+     "triangles": 62114,
+     "bytes": 1573388
+    },
+    "full": {
+     "file": "web/pieces/f9d8dcff.full.glb",
+     "triangles": 195734,
+     "bytes": 2882416
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "228ad237",
+   "model": null,
+   "title": "Iron cooking pot",
+   "titleAsGiven": null,
+   "room": "house",
+   "spot": 30,
+   "where": "house-west-9",
+   "height": 0.1457,
+   "width": 0.22,
+   "depth": 0.185,
+   "sizeAsStated": "largest width 22 cm, height 15 cm",
+   "sizeFrom": "scaled by one factor to the largest width",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its three legs; in the scan one leg ends a few millimetres higher",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Museum Batavialand",
+   "holder": "Dutch National Maritime Archaeological Depot, Museum Batavialand",
+   "number": "SO1-1509",
+   "link": "https://sketchfab.com/3d-models/228ad23724b04e92b141a8f569e366aa",
+   "record": null,
+   "date": "before 1593",
+   "place": "Shipwreck Scheurrak SO1, Wadden Sea near Texel",
+   "material": "Iron",
+   "unknown": null,
+   "note": null,
+   "faults": "The underside is distorted, says the museum, since the pot lay on a platform when it was scanned. Part of the rim is broken off on the pot itself.",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/228ad237.far.glb",
+     "triangles": 2994,
+     "bytes": 119412
+    },
+    "near": {
+     "file": "web/pieces/228ad237.glb",
+     "triangles": 59998,
+     "bytes": 737184
+    },
+    "full": {
+     "file": "web/pieces/228ad237.full.glb",
+     "triangles": 92766,
+     "bytes": 1446948
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "eb7a757d",
+   "model": null,
+   "title": "Cape Castle bucket",
+   "titleAsGiven": null,
+   "room": "house",
+   "spot": 31,
+   "where": "house-west-10",
+   "height": 0.455,
+   "width": 0.4063,
+   "depth": 0.3918,
+   "sizeAsStated": "H 45.5 cm, diam 36 cm",
+   "sizeFrom": "scaled by one factor to the height",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself on its base, about 20 cm wide",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Hunt Museum",
+   "holder": "The Hunt Museum, Limerick",
+   "number": "HCA 460",
+   "link": "https://sketchfab.com/3d-models/eb7a757d1cb0497ba3463fc21af1240c",
+   "record": null,
+   "date": "Bronze Age",
+   "place": "Cape Castle Bog, Armoy, County Antrim",
+   "material": "Bronze",
+   "unknown": null,
+   "note": null,
+   "faults": "The inside is almost black in the scan's picture.",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/eb7a757d.far.glb",
+     "triangles": 2996,
+     "bytes": 153316
+    },
+    "near": {
+     "file": "web/pieces/eb7a757d.glb",
+     "triangles": 171726,
+     "bytes": 2407320
+    },
+    "full": {
+     "file": "web/pieces/eb7a757d.full.glb",
+     "triangles": 274646,
+     "bytes": 5110808
     }
    },
    "made": null
@@ -13955,8 +14495,8 @@
    "files": {
     "far": {
      "file": "web/pieces/30ac56b5.far.glb",
-     "triangles": 4800,
-     "bytes": 134556
+     "triangles": 3000,
+     "bytes": 117112
     },
     "near": {
      "file": "web/pieces/30ac56b5.glb",
@@ -14009,8 +14549,8 @@
    "files": {
     "far": {
      "file": "web/pieces/2db287b7.far.glb",
-     "triangles": 4800,
-     "bytes": 125448
+     "triangles": 3000,
+     "bytes": 109396
     },
     "near": {
      "file": "web/pieces/2db287b7.glb",
@@ -14117,8 +14657,8 @@
    "files": {
     "far": {
      "file": "web/pieces/4655f17b.far.glb",
-     "triangles": 4800,
-     "bytes": 113140
+     "triangles": 3000,
+     "bytes": 91228
     },
     "near": {
      "file": "web/pieces/4655f17b.glb",
@@ -14171,8 +14711,8 @@
    "files": {
     "far": {
      "file": "web/pieces/12073fde.far.glb",
-     "triangles": 4800,
-     "bytes": 170832
+     "triangles": 3000,
+     "bytes": 151872
     },
     "near": {
      "file": "web/pieces/12073fde.glb",
@@ -14225,8 +14765,8 @@
    "files": {
     "far": {
      "file": "web/pieces/3186ab05.far.glb",
-     "triangles": 4800,
-     "bytes": 136352
+     "triangles": 3000,
+     "bytes": 117904
     },
     "near": {
      "file": "web/pieces/3186ab05.glb",
@@ -14237,6 +14777,60 @@
      "file": "web/pieces/3186ab05.full.glb",
      "triangles": 64000,
      "bytes": 6310848
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "dc37e952",
+   "model": null,
+   "title": "Frösch (frog) lamp",
+   "titleAsGiven": null,
+   "room": "house",
+   "spot": 42,
+   "where": "house-west-21",
+   "height": 0.0969,
+   "width": 0.1442,
+   "depth": 0.1057,
+   "sizeAsStated": "height 9.7 cm, diameter 8.25 cm",
+   "sizeFrom": "scaled by one factor to the height",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself on its base",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Anna Bashuk",
+   "holder": "Nederlands Mijnmuseum, Heerlen",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/dc37e9528d7e49229d37e4a57b4e16e6",
+   "record": null,
+   "date": "1870",
+   "place": "Germany",
+   "material": null,
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/dc37e952.far.glb",
+     "triangles": 2992,
+     "bytes": 185000
+    },
+    "near": {
+     "file": "web/pieces/dc37e952.glb",
+     "triangles": 33999,
+     "bytes": 1669560
+    },
+    "full": {
+     "file": "web/pieces/dc37e952.full.glb",
+     "triangles": 297997,
+     "bytes": 5718120
     }
    },
    "made": null

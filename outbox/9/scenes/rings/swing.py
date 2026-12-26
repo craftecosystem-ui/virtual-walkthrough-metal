@@ -22,8 +22,10 @@ ACROSS = {(1, 1): ("elephant", "inlay", 3.70, .98, 1.02, 0, ("indigo", "ochre", 
 ON = {1: {0: (4, 5, 6), 2: (7, 8, 9), 3: (10, 11, 12), 4: (13, 14, 15), 6: (19, 20, 21)}, -1: {0: (4, 5, 6), 2: (7, 8, 9, 10), 3: (), 4: (11, 12, 13, 14), 6: (19, 20, 21)}}
 ON_ACROSS = {(1, 1): (1, 2, 3), (1, 6): (16, 17, 18), (-1, 1): (1, 2, 3), (-1, 6): (15, 16, 17, 18)}
 BEAM = 3.42
-FEET = ("house-west-14", "house-east-12", "house-east-17", "house-east-20", "house-west-2", "house-west-20")
-HIGH = {"house-east-1": 1.165, "house-east-16": 1.354}  # one looks down into the pan; the scan closes the mouth of the jug, so that stands above the eye's way into it
+# round below: where the rings of cloth lie (from the middle, radius)
+RINGS = {"house-east-7": [(0, .165)], "house-east-21": [(-.064, .030), (.064, .030)], "house-west-3": [(0, .040)], "house-west-11": [(0, .075)], "house-west-12": [(0, .052)]}
+FEET = ("house-west-9", "house-west-14", "house-east-12", "house-east-15", "house-east-17", "house-east-20", "house-west-2", "house-west-20")
+HIGH = {"house-east-1": 1.165, "house-east-16": 1.454}  # one looks down into the pan; the scan closes the mouth of the jug, so that stands above the eye's way into it
 AT_HAND = {("e1", -1): "betel", ("e1", 1): "bolster", ("e3", 1): "cloth", ("w0", 1): "cloth", ("w4", 1): "betel"}  # by swing and end
 
 SHAPES = {
@@ -343,6 +345,17 @@ def bolster(c, r, long, dye, n=28):
     return out
 
 
+def coil(c, R, dye, n=20, sides=8):
+    """A cloth wound into a ring: what is round below sits in it."""
+    r = float(np.clip(.30 * R, .011, .034))
+    a, b = np.linspace(0, TAU, n + 1)[:, None], np.linspace(0, TAU, sides + 1)[None]
+    fat = r * (1 + .07 * np.sin(a * 5 + b) + .05 * np.sin(a * 3 - 2 * b))  # wound, so never quite even
+    N = np.stack([np.cos(a) * np.cos(b), np.sin(b) + 0 * a, -np.sin(a) * np.cos(b)], -1)
+    P = np.asarray(c) + np.stack([R * np.cos(a) + 0 * b, .78 * r + 0 * a * b, -R * np.sin(a) + 0 * b], -1) + fat[..., None] * N * [1, .85, 1]
+    T = np.stack([a / TAU * .66 * max(1, round(R * TAU / .66)) + 0 * b, .30 + r * b + 0 * a], -1)
+    return [(f"roll-{dye}", grid(P, N, T))]
+
+
 def lamp(at, y):
     """A small oil lamp on a rod, its spout towards the visitor. Gives the shape and where it burns."""
     x, top, d = at
@@ -522,6 +535,10 @@ def swing(R, at, m, L, look, works, empty=False, seed=0, name="", fine=False, sh
             P = np.concatenate(seat)
             on = (np.abs(P[:, 0] - u) < v[0] / 2) & (np.abs(P[:, 2] - z) < v[2] / 2)
             top = max(top, float(P[on, 1].max()) + .001) if on.any() else top
+        for s_, R_ in RINGS.get(n, ()):
+            for k, M in coil((u + s_, top - .004, z), R_, "madder" if (i + seed) % 2 == 0 else "ochre", 40 if near else 20):
+                lay(k, M, "swing cushions")
+        top += .010 if n in RINGS else 0
         p = tw(np.array([u, top - .004, z]))
         p = base + p[0] * X + p[2] * F
         tops[n] = (float(p[0]), top + (.002 if n in FEET else -.004), float(p[2]))
