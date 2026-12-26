@@ -55,7 +55,7 @@ the light that the lamps themselves send to the metal of the room; light thrown 
 | Lamp | 530 | 526 | 0 | 9 % | 0 | use the list `rooms/lamp/beams.json`: three lamps on two works are mended |
 | Voice | 524 | 508 | 0 | about 23 % in the bake, 0 with the list | 0 | the list `rooms/voice/beams.json` lets the 16 hall lamps gleam as well and is quieter on the iron bell of Celle |
 | Crown | 52 | 52 | 0 | 0 | 0 | |
-| Field | 329 | 105 | 0 | 99 % | 0 | use the list `rooms/field/beams.json`: 41 pairs of lamps differ from the bake, set by reckoning and not yet seen in the program |
+| Field | 329 | 105 | 0 | 99 % | 0 | use the list `rooms/field/beams.json`: 41 pairs of lamps differ from the bake, set by reckoning; not final, pictures of the program are being measured |
 
 A lost lamp needs no new bake: the light stored on the walls already holds it, and only the list of lamps is written anew.
 Every new run reckons these figures itself and writes them at the end of `check.txt`.
