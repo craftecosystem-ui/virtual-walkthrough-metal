@@ -1,0 +1,27 @@
+{
+ "works": {
+  "42c25921": {
+   "hall": "field",
+   "kind": "new",
+   "source": "scan/42c25921.glb",
+   "turn": [],
+   "fit": [
+    "max",
+    0.1477
+   ],
+   "measures": [],
+   "front": "lies flat, the joint away from the visitor; seen from above",
+   "more": {
+    "near": {
+     "tris": 110000
+    },
+    "far": {
+     "tris": 4500
+    },
+    "farError": 0.004
+   },
+   "note": "surface and colour as in the original",
+   "fullMap": 4096
+  }
+ }
+}
