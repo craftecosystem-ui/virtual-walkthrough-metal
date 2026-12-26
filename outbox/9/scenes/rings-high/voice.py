@@ -582,7 +582,7 @@ def room():
     R.guests += [{**g, "at": flip(g["at"]), "turn": -g["turn"]} for g in W.guests]
     R.spots |= {k: (i, p * [-1, 1, 1], r) for k, (i, p, r) in W.spots.items()}
     halls(R)
-    settle(R, near=.4, seen={"48ced6a3": 1.8, "a29553ec": .8})  # as drawn at fbad3a1; the post horn is bare metal, its middle value says little
+    settle(R, near=.4, seen={"48ced6a3": 1.8, "a29553ec": .6, "zen18946620": .55, "zen18949350": .5, "db1b5faa": .75})  # as drawn at fbad3a1 and c4530c7; the post horn is bare metal, its middle value says little
     R.rows = [q for r in R.rows for q in thirds(r)]
     return R
 
@@ -631,6 +631,9 @@ SHOTS = {
     "gong4": (pt(outer(59.4) - 4.6, 56.5, Y + 1.62), pt(outer(59.4), 59.4, Y + 2.6), 74),
     "sheaf": (*close("east", 0, (.55, 1.62, 2.1), (.30, 1.45, .4)), 72),
     "hunt": (*close("east", 0, (.10, 1.66, 1.75), (-.06, 1.56, .83)), 52),
+    "badoney": (*close("east", 0, (-1.65, 1.60, 1.55), (-1.23, 1.38, .60)), 46),
+    "pierced": (*close("east", 2, (1.70, 1.60, 1.50), (1.29, 1.37, .60)), 46),
+    "chapel": (*close("east", 2, (-1.92, 1.62, 1.68), (-1.51, 1.52, .67)), 46),
     "skin": (pt(outer(61) - 1.75, 61.6, Y + 1.75), pt(outer(60.2) - .8, 60.2, Y + 2.15), 58),
     "roman": (*before("east", 2, .2, 1.62, 1.7, (.08, 1.55)), 58),
     "hook": (*before("east", 3, .12, 1.60, 1.35, (.02, 1.50)), 44),

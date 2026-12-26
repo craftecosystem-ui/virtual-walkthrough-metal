@@ -142,7 +142,7 @@ def horn(G, pts, k, long, r0=.028, r1=.062, dark=.27, joints=(.22, .48, .74), sh
     R.turned("v-throat", [(d * .966 + .002, zd + .006), (d * .966 - .007, zd + .015), (d * .966 - .022, zd - .002)], p0, 56 if not sing else back, axis=ax, dens=.3)
     R.turned(G.tube, soften([(r0 + .030, -.02), (r0 + .030, .03, .01), (r0 + .004, .06)], .01, 3), C[0], 9, axis=T[0], dens=.4)
     D = path(pts, .03)
-    return dict(line=D[0], r=np.interp(D[1], s, r), ax=ax, rim=p0 + ax * long, mouth=p0 + ax * long, k=k, inside=lambda b: float(np.interp(long - b, zz, inn[:, 0])))
+    return dict(line=D[0], r=np.interp(D[1], s, r), ax=ax, rim=p0 + ax * long, mouth=p0 + ax * long, k=k, throat=(p0 + ax * zd, d), inside=lambda b: float(np.interp(long - b, zz, inn[:, 0])))
 
 
 def stay(G, a, b, r=.008):
@@ -196,6 +196,10 @@ def lamp(G, h, to, value=1.0, up=.17, out=.44, wide=.3, colour=(1, .92, .80)):
     q, k = h["mouth"] + d * 1.0 + s * -.35 + [0, .12, 0], float(h["k"])
     a = math.degrees(2 * math.atan(k * .92 / 1.0))
     beam(R, q, h["mouth"] - d * k * .6, .9 * (a / 25) ** 2, (1, .80, .56), (.05, .05), a)  # the third is for the horn itself: the inside of its mouth, warm and well below the work
+    t, r = h["throat"]  # and a trace of light just behind the ring of the throat, above: the dark there is a horn, no hole
+    v = unit(np.array([0, 1, 0.]) - d * d[1])
+    q, e = t - v * r * .35 + d * .02, t + v * r * .95 - d * r * .55
+    beam(R, q, e, 1.5 * (100 / 25) ** 2 * float(np.sum((e - q) ** 2)), (1, .74, .48), (.05, .05), 100)
 
 
 def foot(G, r=.30):
