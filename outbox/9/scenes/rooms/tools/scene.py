@@ -611,7 +611,7 @@ def capture(q):
     e = q["at"]
     o.location, o.rotation_euler = (e[0], -e[2], e[1]), (math.pi / 2, 0, 0)
     S.collection.objects.link(o)
-    seen = [x for x in bpy.data.objects if x.type == "LIGHT" and x.get("seen")]
+    seen = [x for x in bpy.data.objects if x.type == "LIGHT" and x.get("seen")] if q.get("strips", True) else []
     for x in seen:
         x.visible_camera = True
     S.render.resolution_x, S.render.resolution_y = q.get("wide", 4096), q.get("wide", 4096) // 2
