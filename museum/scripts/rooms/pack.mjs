@@ -111,7 +111,7 @@ if (room.polished?.panes && !flag('as-baked') && (want('light') || want('beams')
 }
 
 if (room.apart && room.beams?.length && !lampsOnly(room.beams) && (want('shape') || want('beams'))) {
-  const r = await namesOfRoom(dir, room.beams, change.bounds ?? facts(await io.read(path.join(dir, 'room.glb'))).bounds, room.skins); change.apart = true; change.named = url(`rooms/${id}`, put(OUT, 'named', 'bin', r.file)); say(`${room.beams.length} lamps with a highlight of their own, named for ${r.named.cells.join(' × ')} cells, ${mb(r.file.length)}`)
+  const r = await namesOfRoom(dir, room.beams, change.bounds ?? facts(await io.read(path.join(dir, 'room.glb'))).bounds, room.skins, room.moves); change.apart = true; change.named = url(`rooms/${id}`, put(OUT, 'named', 'bin', r.file)); say(`${room.beams.length} lamps with a highlight of their own, named for ${r.named.cells.join(' × ')} cells, ${mb(r.file.length)}`)
 } else if (want('shape') || want('beams')) { change.apart = undefined; change.named = undefined }
 
 if (room.ways && (want('light') || want('parts'))) {
