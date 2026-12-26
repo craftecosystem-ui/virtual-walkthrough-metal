@@ -11,7 +11,8 @@
   "silver": "silver",
   "gold": "gold",
   "lamp": "spots 1 to 22 sacred images on the inner side, 23 to 36 lamps, censers and vessels of worship on the outer side",
-  "crown": "the thirteen that are already there"
+  "crown": "the thirteen that are already there",
+  "sky": "what fell from the sky, and how people measured heaven, hour and way: 1 to 12 east, 13 to 24 west, 25 and 26 the heralds north and south"
  },
  "files": {
   "place": "web/pieces: <id>.far.glb, <id>.glb (near), <id>.full.glb",
@@ -13081,6 +13082,168 @@
     "normals": "the source's own",
     "notes": []
    }
+  },
+  {
+   "id": "ef00e052",
+   "model": "ef00e0522790402f8184d0d26abf4fea",
+   "title": "Imilac meteorite",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 26,
+   "where": "herald, south",
+   "height": 0.206,
+   "width": 0.3243,
+   "depth": 0.209,
+   "sizeAsStated": "height 34 cm, width 15 cm, length 24 cm",
+   "sizeFrom": "the museum measured it upright; upright the scan is then 33.2 x 23.4 x 15.4 cm, at most 2.6 % from the page. Its greatest length in any direction is 34.3 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies by itself",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "on the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Geological Museum, Institute of Geological Sciences, Polish Academy of Sciences",
+   "number": "ZNG PAN B-V-57/17.1",
+   "link": "https://sketchfab.com/3d-models/ef00e0522790402f8184d0d26abf4fea",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1145",
+   "date": null,
+   "place": "Atacama Desert, Chile",
+   "material": "Meteorite of iron and stone (pallasite)",
+   "unknown": [],
+   "note": "It lies here, so its box is not the museum's: 20.6 cm high, 32.4 wide, 20.9 deep.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/ef00e052.far.glb",
+     "triangles": 6000,
+     "bytes": 216996
+    },
+    "near": {
+     "file": "works/ef00e052.glb",
+     "triangles": 57960,
+     "bytes": 1264528
+    },
+    "full": {
+     "file": "works/ef00e052.full.glb",
+     "triangles": 57960,
+     "bytes": 2081284
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "2ca7ae8b",
+   "model": "2ca7ae8bcc7e481684d532bf33ae0708",
+   "title": "Hatch, Crew, Apollo 11",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 25,
+   "where": "herald, north",
+   "height": 0.769744,
+   "width": 0.999969,
+   "depth": 0.332184,
+   "sizeAsStated": "75 × 100 × 27 cm; 129.7 kg",
+   "sizeFrom": "scaled: longest side 100 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "needs a holder: shown upright",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Smithsonian Institution",
+   "holder": "National Air and Space Museum",
+   "number": "A19791810000",
+   "link": "https://sketchfab.com/3d-models/2ca7ae8bcc7e481684d532bf33ae0708",
+   "record": null,
+   "date": null,
+   "place": "United States of America",
+   "material": "metal; glass",
+   "unknown": [],
+   "note": "The page's depth is 27 cm. The file is 33 cm deep with the outer handle, about 28 cm without it: the stand must give 33 cm. Its height is 77 cm, the page says 75 cm.",
+   "faults": "scorched outside, so little bare metal",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/2ca7ae8b.far.glb",
+     "triangles": 8592,
+     "bytes": 374908
+    },
+    "near": {
+     "file": "works/2ca7ae8b.glb",
+     "triangles": 59994,
+     "bytes": 3027076
+    },
+    "full": {
+     "file": "works/2ca7ae8b.full.glb",
+     "triangles": 150000,
+     "bytes": 10953424
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "b7cc6215",
+   "model": "b7cc6215915443c6a40cf7b4b0c0c86f",
+   "title": "Hemispherical Sundial",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 22,
+   "where": "west, stand 10",
+   "height": 0.182201,
+   "width": 0.371073,
+   "depth": 0.368898,
+   "sizeAsStated": "35.2 cm across, 14 cm high",
+   "sizeFrom": "the file's own scale, checked: 35.2 cm across the rim; the cross under it is wider 37.11 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "KOREA HERITAGE SERVICE [KHS]",
+   "holder": "National Palace Museum of Korea, Seoul",
+   "number": "Treasure No. 845-1",
+   "link": "https://sketchfab.com/3d-models/b7cc6215915443c6a40cf7b4b0c0c86f",
+   "record": null,
+   "date": "between 1654 and 1713",
+   "place": "Korea",
+   "material": "bronze",
+   "unknown": [],
+   "note": "35.2 cm is the rim; the cross below is wider, so the file is 37.1 cm wide. With its stand the file is 18.2 cm high.",
+   "faults": "the silver characters and hour lines are blurred and cannot be read; the shape was cleaned by its makers and shows small flat faces",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/b7cc6215.far.glb",
+     "triangles": 6000,
+     "bytes": 178852
+    },
+    "near": {
+     "file": "works/b7cc6215.glb",
+     "triangles": 34000,
+     "bytes": 1413968
+    },
+    "full": {
+     "file": "works/b7cc6215.full.glb",
+     "triangles": 82920,
+     "bytes": 3614780
+    }
+   },
+   "made": null
   }
  ]
 }
