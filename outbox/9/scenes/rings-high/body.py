@@ -178,8 +178,8 @@ def hairpin(R):
         q = big + side * e * .105 + f * .004
         R.tube("b-tin", [q, q + f * .030 - UP * .004, q + f * .054 - UP * .001, q + f * .058 + UP * .018], [.0055, .0055, .0045, .002], 8, dens=.7)
     for p, k, wide in ((dish, 7.0, .10), (big + UP * .05, 11, .22)):
-        beam(R, p + f * .95 + UP * 1.75 + side * .35, p, .9 * k / 7, (1, .93, .84), (.05, .05), 14 + wide * 45)
-        beam(R, p + f * .55 + UP * .9 - side * 1.15, p, .6 * k / 7, (1, .80, .60), (.05, .05), 16 + wide * 45)
+        beam(R, p + f * .95 + UP * 1.75 + side * .35, p, (.45 if p is dish else .9) * k / 7, (1, .93, .84), (.05, .05), 14 + wide * 45)
+        beam(R, p + f * .55 + UP * .9 - side * 1.15, p, (.3 if p is dish else .6) * k / 7, (1, .80, .60), (.05, .05), 16 + wide * 45)
 
 
 # The other works on the pin: stand, work, place along the pin, side and height of its arm, size, how many times it is enlarged behind (0: not at all, its pictures are too coarse),
@@ -323,7 +323,7 @@ def pieces(R):
     top = arm(R, t, 1.47, x)
     big = arm(R, t + .20, 1.62, x * .62)
     for p, k in ((top, 1), (big, 4)):
-        R.turned("b-tin", [(.004, -.016), (.030 * k ** .5, -.006), (.031 * k ** .5, 0), (.029 * k ** .5, .001), (.0105 * k, .0015), (.0100 * k, .008 * k), (1e-9, .0082 * k)], p, 24, dens=1.4)
+        R.turned("b-tin", [(.004, -.016), (.022 * k ** .5, -.006), (.023 * k ** .5, 0), (.021 * k ** .5, .001), (.0105 * k, .0015), (.0100 * k, .008 * k), (1e-9, .0082 * k)], p, 24, dens=1.4)
         R.turned("b-cradle", [(.0070 * k, .0080 * k), (.0066 * k, .0215 * k), (.0045 * k, .0240 * k), (1e-9, .0245 * k)], p, 20, dens=1.4)  # the finger: dark, and no higher than the hoop
         R.guests.append(dict(stand="body-east-10", work="zen18948056", at=[float(v) for v in p + f * .003 * k], size=[v * k for v in size], turn=turned_to(f), **({"scale": k} if k != 1 else {})))
         q = p + UP * .014 * k
