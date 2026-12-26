@@ -90,7 +90,9 @@ if (what === 'lay' && a) {
           if (k === 2) e.works.wants = () => 'far'; else delete e.works.wants
           e.teleport(q.slot.x + Math.sin(yaw) * 1.3, q.slot.z - Math.cos(yaw) * 1.3, q.slot.yaw + 180, 0, q.slot.y - 1); e.fov = Math.min(60, Math.max(4, (2 * Math.atan((size * (k ? 1.7 : 0.75)) / far) * 180) / Math.PI))
           const lift = q.tall < q.radius * 0.7 ? 0.707 : 0.2, out = Math.sqrt(1 - lift * lift) // what lies flat is seen from 45 degrees above
-          e.rig = () => { c.position.set(mid[0] + Math.sin(yaw) * far * out, mid[1] + far * lift, mid[2] - Math.cos(yaw) * far * out); c.up.set(0, 1, 0); c.lookAt(...mid); c.updateMatrixWorld() }; return true
+          let way = yaw // from 4 m only from where a visitor can stand: round the work until there is a floor and not the open eye
+          if (k) { const y = e.visitor.pos.y, on = [0, 25, -25, 50, -50, 75, -75, 100, -100].map((a) => yaw + (a * Math.PI) / 180).find((a) => { const x = q.slot.x + Math.sin(a) * far * out, z = q.slot.z - Math.cos(a) * far * out; e.teleport(x, z, q.slot.yaw + 180, 0, q.slot.y - 1); const v = e.visitor.pos; return Math.abs(v.y - y) < 0.7 && Math.hypot(v.x - x, v.z - z) < 0.6 }); if (on === undefined) e.teleport(q.slot.x + Math.sin(yaw) * 1.3, q.slot.z - Math.cos(yaw) * 1.3, q.slot.yaw + 180, 0, q.slot.y - 1); else way = on }
+          e.rig = () => { c.position.set(mid[0] + Math.sin(way) * far * out, mid[1] + far * lift, mid[2] - Math.cos(way) * far * out); c.up.set(0, 1, 0); c.lookAt(...mid); c.updateMatrixWorld() }; return true
         }, w.id, k); if (!there) { wrong++; console.log(`WRONG ${w.id}: not placed on ${w.stand}`); break }
         await wait(1500); let rest = await still(p, w.id, k ? 180000 : 120000)
         if (!rest && k === 0) { // the camera may stand inside something: then from where a visitor stands
