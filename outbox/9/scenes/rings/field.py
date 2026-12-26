@@ -8,11 +8,14 @@ N, STEP = 8, (A1 - A0) / 8
 EDGE = PLAN["lay"][ID]["edge"]
 R0, R1 = 19.6, 25.4
 PLINTH = [(.07, -.02), (.07, .20), (.045, .24), (-.02, .25)]
-LOOK = dict(floor="floor", wall="red", foot="worn", reveal="tin", trim="edge", plinth="iron")
+LOOK = dict(floor="floor", wall="dusk", foot="worn", reveal="tin", trim="edge", plinth="iron")
 
 
 def vault(r):
     return 3 + 5.1 * (1 - np.abs((np.asarray(r, float) - 18.45) / 7.15) ** 1.5)
+
+
+WALK = lambda t: 15.2 + 3.7 * t  # the middle of the way through the grain, by the tooth of the folds: as in the plan
 
 
 def lifted(r):
@@ -23,7 +26,7 @@ def lifted(r):
 class Field(Ring):
     end = R0
     COARSE = .25
-    SMALL = (*Ring.SMALL, "stalks", "scale rims", "tufts", "worn borders", "inner frames")
+    SMALL = (*Ring.SMALL, "stalks", "ears of the sheaves", "scale rims", "tufts", "worn borders", "inner frames")
     stop = 1.41  # drawn at exposure 0
 
     def __init__(self):
@@ -60,13 +63,17 @@ class Field(Ring):
             self.add("iron", swept(line, z, np.linspace(0, L, 5)), "plinth", .7)
         self.add("iron", flat(line, [loop], step=.8), "folds", .6)
         self.scales(line, np.interp(np.linspace(0, L, 80), u, top), 100 * k + 10 * half + (s > 0))
-        # the light of the horizon, low behind the grain, up along the plates
-        p, q = line.at(L / 2, .42), line.at(L / 2, .10)
-        self.light("horizon", "AREA", [p[0], .34, p[1]], 62, (1, .60, .27), [L * .86, .10], [q[0], 3.2, q[1]], 165)
-    def scales(self, line, top_, seed):
+        # the last sun, low behind the grain: a long soft band at the foot, up along the plates
+        p, q = line.at(L / 2, .62), line.at(L / 2, .0)
+        self.light("horizon", "AREA", [p[0], .42, p[1]], 230, (1, .60, .25), [L * .92, .22], [q[0], 3.0, q[1]], 170)
+        # and the pale sky opposite, broad, for the plates above
+        p, q = line.at(L / 2, 5.2), line.at(L / 2, .0)
+        self.light("sky", "AREA", [p[0], 3.4, p[1]], 210, (.92, .90, .96), [L * .8, 1.2], [q[0], 4.6, q[1]], 150)
+
+    def scales(self, line, top_, seed, H=.62, step=.78):
         """Plates of steel lapped like the scales of a coat of mail, each tempered a little hotter than the one below."""
         rng = np.random.default_rng(seed)
-        L, W, H = line.L, .90, .62
+        L, W = line.L, .90
         row = 0
         while True:
             y0 = .30 + row * H
@@ -81,55 +88,76 @@ class Field(Ring):
                 roof = np.interp([x0, (x0 + x1) / 2, x1], np.linspace(0, L, len(top_)), top_)
                 if roof.max() < y0 + .10:
                     continue
-                e = np.linspace(0, 1, 7)
+                e = np.linspace(0, 1, 6)
                 x = x0 + (x1 - x0) * e
                 full = (x - (i + .5 * (row % 2)) * w) / w * 2 - 1
                 low = y0 - .16 * (1 - np.abs(np.clip(full, -1, 1)) ** 2.2)
                 high = np.minimum(y0 + H + .02, np.interp(x, np.linspace(0, L, len(top_)), top_))
                 high = np.maximum(high, low + .01)
-                v = np.array([0, .30, .72, 1])[:, None]
+                v = np.array([0, .45, 1])[:, None]
                 Y = low + (high - low) * v
                 tilt = rng.uniform(.040, .060)
                 D = .012 + tilt * (1 - v) + .024 * (1 - full ** 2) * np.sin(np.pi * np.minimum(1, .15 + v * .8))
-                X_ = np.repeat((x0 + .004 + (x1 - x0 - .008) * e)[None], 4, 0)
+                X_ = np.repeat((x0 + .004 + (x1 - x0 - .008) * e)[None], 3, 0)
                 P = line.put(X_, Y, D)
                 f = line.face((x0 + x1) / 2)
                 c = P.mean((0, 1)) + np.array([f[0], 0, f[1]]) * 30
-                heat = int(np.clip(row * .78 + rng.normal(0, .42), 0, 7))
+                heat = int(np.clip(row * step + rng.normal(0, .42), 0, 7))
                 skin = f"heat{heat}"
                 T = np.stack([X_ + rng.uniform(0, 1.2), Y + rng.uniform(0, 1.2)], -1)
                 self.add(skin, smooth_grid(P, T, c), "scales", .5)
+                if y0 > 4.4:
+                    continue
                 E = np.stack([line.put(X_[0], Y[0], D[0] - .022), P[0]])
                 self.add("edge", smooth_grid(E, np.stack([np.stack([X_[0], 0 * e], -1), np.stack([X_[0], 0 * e + .022], -1)]), P[0].mean(0) - [0, 30, 0]), "scale rims", .3)
             row += 1
 
     def grain(self, s):
-        """Iron stalks with brass ears, higher than a hip, in every hollow; a way is mown to each work that lies in it."""
+        """Iron stalks with bronze ears, shoulder-high, on both sides of the walk; a narrow way is mown to each work that lies in it."""
         rng = np.random.default_rng(21 + s)
-        tooth_ = lambda a: 1 - abs((((a - A0) / STEP) % 1) * 2 - 1)
-        near, far = [], []
-        for k in range(N):
-            for g in np.arange(A0 + k * STEP + .3, A0 + (k + 1) * STEP - .3, .30 / 21 * 180 / np.pi):
-                t = tooth_(g)
-                for r0, r1 in ((19.75, 19.6 + 5.8 * t - .52), (11.4 + 2.6 * t + .45, 13.9)):
-                    for r in np.arange(r0, r1, .33):
-                        a, q = rad(g + rng.uniform(-.35, .35)), r + rng.uniform(-.10, .10)
-                        off = (g - (A0 + (k + .5) * STEP)) * rad(1) * q
-                        out = r0 > 15
-                        d = min(abs(off) - .80, 9) if q < 22.4 else math.hypot(off, q - 22.4) - 1.0
-                        if out and d < .12:
-                            continue
-                        edge = min(d if out else 9, q - r0 if out else 13.95 - q)
-                        far.append((*polar(q, s * a), np.clip(.70 + .22 * edge, .70, 1.16) * rng.uniform(.90, 1.08) * (1 if out else .84)))
-            # single stalks along the mown way and along the walk
-            c = A0 + (k + .5) * STEP
-            for q in np.arange(19.7, 23.3, .150):
+        tooth_ = lambda g: 1 - np.abs((((np.asarray(g, float) - A0) / STEP) % 1) * 2 - 1)
+        outer, inner_ = lambda t: 19.6 + 5.8 * t, lambda t: 11.4 + 2.6 * t
+        places = [(math.hypot(q["x"], q["z"]), s * math.degrees(math.atan2(q["x"], -q["z"]))) for q in stands(ID) if "herald" not in q["id"] and s * q["x"] > 0]
+
+        def free(r, g):
+            """How far a point lies within the grain: from the walk, from every way, from the walls."""
+            t = tooth_(g)
+            w = WALK(t)
+            d = abs(r - w) - 1.02
+            for R, G in places:
+                off = (g - G) * rad(1) * r
+                W = WALK(tooth_(G))
+                lo, hi = min(R, W), max(R, W)
+                d = min(d, abs(off) - .58 if lo < r < hi else math.hypot(off, r - R) - .92)
+            return min(d, outer(t) - .34 - r, r - inner_(t) - .20)
+        far, near = [], []
+        r = 11.7
+        while r < 25.2:
+            for g in np.arange(A0 + .2, A1 - .2, math.degrees(.29 / r)):
+                q, a = r + rng.uniform(-.09, .09), g + rng.uniform(-.35, .35)
+                d = free(q, a)
+                if d < .10 or (d > .75 and rng.random() < .48):
+                    continue
+                far.append((*polar(q, s * rad(a)), (1.30 + .16 * min(d, 1)) * rng.uniform(.90, 1.06)))
+            r += .29
+        # single stalks along the walk and the ways
+        for g in np.arange(A0 + .3, A1 - .3, .90):
+            for x in (-1, 1):
+                q = WALK(tooth_(g)) + x * (1.02 + rng.uniform(-.02, .20))
+                if free(q + x * .06, g) > -.03:
+                    near.append((q, g + rng.uniform(-.2, .2)))
+        for R, G in places:
+            W = WALK(tooth_(G))
+            for q in np.arange(min(R, W), max(R, W), .25):
                 for x in (-1, 1):
-                    w = .82 if q < 22.0 else 1.02 * math.sqrt(max(0, 1 - ((q - 22.4) / 1.0) ** 2)) + .04
-                    near.append((*polar(q + rng.uniform(-.04, .04), s * rad(c + x * (w + rng.uniform(-.03, .16)) / q / rad(1))), rng.uniform(.55, .95)))
-            for g in np.arange(A0 + k * STEP + .8, A0 + (k + 1) * STEP - .8, .42):
-                if abs(g - c) * rad(1) * 19.7 > .85:
-                    near.append((*polar(19.68 + rng.uniform(-.08, .12), s * rad(g)), rng.uniform(.55, .95)))
+                    g = G + x * (.58 + rng.uniform(-.02, .14)) / q / rad(1)
+                    if free(q, g) > -.05:
+                        near.append((q, g))
+            for v in np.arange(0, TAU, .36):
+                q, g = R + .95 * math.cos(v), G + .95 * math.sin(v) / R / rad(1)
+                if free(q, g) > -.02:
+                    near.append((q, g))
+        near = [(*polar(q, s * rad(g)), rng.uniform(1.18, 1.42)) for q, g in near]
         up = np.array([0, 1.0, 0])
         for i, (x, z, h) in enumerate(far):
             g = rng.uniform(0, np.pi)
@@ -140,18 +168,24 @@ class Field(Ring):
                 for side in (1, -1):
                     b = np.array([x, 0, z]) + n * .004 * side
                     P = np.stack([b + e * w * .31 + up * y + (e * lean[0] + n * lean[1]) * y for y in (0, h) for w in (-1, 1)]).reshape(2, 2, 3)
-                    T = np.array([[[0, 1.2 - h], [.62, 1.2 - h]], [[0, 1.2], [.62, 1.2]]])
+                    T = np.array([[[0, 0], [.62, 0]], [[0, 1.2], [.62, 1.2]]])
                     M = smooth_grid(P, T, b + n * 30 * side)
-                    self.add("grain", (M[0], np.broadcast_to(unit(n * side + up * .6), M[1].shape).copy(), *M[2:]), "grain" if j == 0 and i % 2 == 0 else "tufts of grain", .08)
+                    self.add("grain" if j == 0 and i % 4 == 0 else "grain", (M[0], np.broadcast_to(unit(n * side + up * .6), M[1].shape).copy(), *M[2:]), "grain" if j == 0 and i % 4 == 0 else "tufts of grain", .08)
         for x, z, h in near:
-            m, bow = rng.uniform(0, TAU), rng.uniform(.05, .20)
-            e = np.array([math.cos(m), 0, math.sin(m)])
-            t = np.array([0, .45, .80, 1.0])
-            L = np.array([x, 0, z]) + (t * h)[:, None] * up + (bow * h * t ** 2.4)[:, None] * e
-            self.add("iron", swing.tube(L, np.array([.0060, .0054, .0046, .0038]), 3), "stalks", .25)
-            d = unit(L[-1] - L[-2])
-            K = L[-1] + d * np.array([0, .030, .085, .135])[:, None] + e * np.array([0, .003, .016, .036])[:, None]
-            self.add("ear", swing.tube(K, np.array([.005, .0125, .0110, .0020]), 4), "stalks", .25)
+            self.stalk(np.array([x, 0, z]), h, rng.uniform(0, TAU), rng.uniform(.06, .20), rng.uniform(.3, 1.1))
+
+    def stalk(self, foot, h, m, bow, nod, name="stalks"):
+        """One stalk with its ear, the ear nodding."""
+        up, e = np.array([0, 1.0, 0]), np.array([math.cos(m), 0, math.sin(m)])
+        t = np.array([0, .50, .84, 1.0])
+        L = foot + (t * h)[:, None] * up + (bow * h * t ** 2.6)[:, None] * e
+        self.add("iron", swing.tube(L, np.array([.0060, .0054, .0046, .0038]), 3), name, .25)
+        K, d = [L[-1]], unit(L[-1] - L[-2])
+        a = math.atan2(d @ e, d[1])
+        for step, turn in ((.040, .25), (.060, .45), (.065, .55)):
+            a += nod * turn
+            K.append(K[-1] + step * (math.cos(a) * up + math.sin(a) * e))
+        self.add("ear", swing.tube(np.array(K), np.array([.005, .0125, .0110, .0020]), 4), name, .25)
 
     def ridge(self, s, k):
         """The edge between two folds: a blade of tin standing on the floor, light behind it on both sides."""
@@ -169,10 +203,6 @@ class Field(Ring):
                 l = Line(np.stack([p + (q - p) * t for t in np.linspace(0, 1, n)]), c + side * x * 6 + out * (-2 if skin == "edge" else 3))
                 y = np.array([-.02, 1.1, 2.6, 4.4, 6.2, h])
                 self.add(skin, swept(l, np.stack([np.zeros(6), y], 1), l.s), "ridges", 1)
-        # tilt lamps, warm, high on the ridge, each on the work before it
-        p = c - out * .62
-        g = polar(17.6, a)
-        self.light("works", "SPOT", [p[0], 6.6, p[1]], 1100, (1, .80, .58), .05, [g[0], .9, g[1]], wide=30, blend=.6)
 
     def inner(self, s):
         """The wall towards the shaft follows the plan's inner folds, low ones, with the shaft's screens on them."""
@@ -186,12 +216,16 @@ class Field(Ring):
                 rr = np.hypot(*line.P.T)
                 top = vault(np.maximum(rr, 11.3)) + .06
                 L, u = line.L, line.s
-                x0, x1 = .30, L - .30
-                y1 = 2.62
-                hole = np.array([(x0, .92), (x1, .92), (x1, y1), (x0, y1)])
-                footed(self, LOOK, line, np.concatenate([[[0, -.02], [L, -.02]], np.stack([u, top], 1)[::-1]]), "inner folds", .4, [rubbed(self, "worn", line, hole, "worn borders", .4)[1]])
-                self.add("stars", swept(line, np.array([(-.05, .90), (-.05, y1 + .02)]), np.linspace(x0 - .02, x1 + .02, 3)), "inner screens", .9)
-                self.add("edge", frame(line, near_corners(hole), [(-.012, -.07), (-.012, .025), (.0, .035), (.05, .035), (.06, .02), (.06, -.02)], closed=True), "inner frames", .6)
+                self.add("iron", flat(line, [np.concatenate([[[0, -.02], [L, -.02]], np.stack([u, top], 1)[::-1]])], step=.8), "inner folds", .4)
+                w = np.linspace(0, L, 60)
+                self.scales(line, np.minimum(np.interp(w, u, top), 2.62), 900 + 10 * k + half + (s > 0) * 300, .58, 1.0)
+                for skin, z in (("edge", [(.02, 2.60), (.10, 2.60), (.10, 2.64)]), ("line", [(.075, 2.64), (.075, 2.86)]), ("edge", [(.10, 2.86), (.10, 2.90), (.02, 2.90)])):
+                    for z_ in runs(z):
+                        self.add(skin, swept(line, z_, np.linspace(0, L, 3)), "band of the last light", .5)
+                p, q = line.at(L / 2, .30), line.at(L / 2, 3.0)
+                self.light("band", "AREA", [p[0], 2.75, p[1]], 60, (1, .84, .60), [L * .9, .2], [q[0], 2.2, q[1]], 170)
+                p, q = line.at(L / 2, .50), line.at(L / 2, .0)
+                self.light("horizon", "AREA", [p[0], .40, p[1]], 60, (1, .60, .25), [L * .9, .18], [q[0], 2.0, q[1]], 170)
                 for z in runs(PLINTH):
                     self.add("iron", swept(line, z, np.linspace(0, L, 3)), "plinth", .6)
             c = polar(14.0, s * rad(A0 + (k + .5) * STEP))
@@ -235,42 +269,46 @@ class Field(Ring):
             self.add("edge" if skin == "strip" else skin, g, "floor", chart="plan", L=np.stack([g[0][:, 0], -g[0][:, 2]], 1))
 
     def lay(self):
-        """Low folded stands, wide enough to lay a blade on; a sheet of felt under each work."""
-        for q in stands(ID):
+        """Bound sheaves of the same grain, wide enough at the head to lay a blade on; a dark cloth under each work, a small lamp above it."""
+        for n, q in enumerate(stands(ID)):
             r = math.hypot(q["x"], q["z"])
-            R, h = {.55: (.50, .74), .5: (.46, .86), .4: (.36, .96)}[q["r"]]
+            R, h = {.55: (.50, 1.00), .5: (.46, 1.05), .4: (.37, 1.08)}[q["r"]]
             m = math.atan2(q["x"], -q["z"])
-            n = 8
-            c = (q["x"], 0, q["z"])
-            a = np.linspace(0, TAU, n + 1) + TAU / 16
-            rows = [(R * .78, -.02), (R * .70, .10), (R * .52, h * .48), (R * .92, h - .09)]
-            for (r0, y0), (r1, y1) in zip(rows[:-1], rows[1:]):
-                for i in range(n):
-                    g = lambda rr, y, b: np.array([rr * math.sin(b), y, -rr * math.cos(b)])
-                    # each side is broken once more, so that it folds
-                    b = (a[i] + a[i + 1]) / 2
-                    k0, k1 = r0 * (.90 if i % 2 else .98), r1 * (.90 if i % 2 else .98)
-                    P = np.array([[g(r0, y0, a[i]), g(k0, y0, b), g(r0, y0, a[i + 1])], [g(r1, y1, a[i]), g(k1, y1, b), g(r1, y1, a[i + 1])]])
-                    for j in range(2):
-                        Q = P[:, j:j + 2]
-                        w = np.linalg.norm(Q[0, 1] - Q[0, 0])
-                        nn = np.cross(Q[0, 1] - Q[0, 0], Q[1, 0] - Q[0, 0])
-                        nn = nn / np.linalg.norm(nn)
-                        mid_ = Q.mean((0, 1))
-                        nn = nn if nn @ [mid_[0], 0, mid_[2]] > 0 else -nn
-                        T = np.array([[[0, y0], [w, y0]], [[0, y1], [w, y1]]]) + [i * .13, 0]
-                        self.add("iron", moved(grid(Q, np.broadcast_to(nn, Q.shape), T), c, m), "stands", 1.2)
-            rim = [(R * .90, h - .095), (R, h - .085), (R, h - .012), (R - .012, h), (R - .045, h), (R - .050, h - .012)]
-            for v in turned(rim, 8, c, size=R, turn=m + TAU / 16):
-                self.add("edge", v, "stands", 1.2)
-            for v in turned([(R - .049, h - .010), (0, h - .010)], 8, c, size=R, turn=m + TAU / 16):
-                p = v[0]
-                self.add("felt", (p, v[1], np.stack([p[:, 0], -p[:, 2]], 1), v[3]), "stands", 1.2)
-            self.tops[q["id"]] = {"top": h - .010}
-            # a small lamp of its own for every work, from above the walk, so that it is seen from the door
+            c = np.array([q["x"], 0, q["z"]])
+            rng = np.random.default_rng(600 + n)
+            a = np.linspace(0, TAU, 41)
+            y = np.array([-.01, .10, .26, .42, .50, .58, .74, .88, .965]) * h
+            b = np.array([.80, .70, .54, .42, .395, .43, .60, .80, .93]) * R
+            wave = .035 * np.sin(5 * a + rng.uniform(0, 6)) + .028 * np.sin(9 * a + rng.uniform(0, 6))
+            wave[-1] = wave[0]
+            twist = rng.uniform(-.25, .25)
+            g = a[None] + twist * (y / h)[:, None]
+            rad_ = b[:, None] * (1 + wave[None] * np.array([1, 1, .9, .6, .45, .6, .9, 1, 1])[:, None])
+            P = np.stack([rad_ * np.sin(g), np.repeat(y[:, None], 41, 1), -rad_ * np.cos(g)], -1) + c
+            T = np.stack([np.repeat((a * R * .62)[None], 9, 0), np.repeat(y[:, None], 41, 1)], -1)
+            M = smooth_grid(P, T, c + [0, .5, 0])
+            if ((M[0] - c) * M[1])[:, [0, 2]].sum() < 0:
+                M = (M[0], -M[1], *M[2:])
+            self.add("sheaf", M, "sheaves", .8)
+            # the band: a strap of tin with its ends turned under
+            z = R * .43
+            for v in turned([(z, .455 * h), (z + .014, .465 * h), (z + .014, .535 * h), (z, .545 * h)], 28, tuple(c), size=z, turn=m):
+                self.add("edge", v, "sheaves", .8)
+            for i in range(12):
+                v = TAU * (i + rng.uniform(-.3, .3)) / 12
+                e = np.array([math.sin(v), 0, -math.cos(v)])
+                p = c + e * R * .90 + [0, h * .93, 0]
+                k = np.array([p, p + e * .050 + [0, .010, 0], p + e * .100 - [0, .010, 0], p + e * .135 - [0, .055, 0]])
+                self.add("ear", swing.tube(k, np.array([.005, .0125, .0110, .0020]), 4), "ears of the sheaves", .25)
+            for v in turned([(R * .80, h - .035), (R, h - .026), (R * .99, h - .004), (R * .93, h)], 40, tuple(c), size=R, turn=m):
+                self.add("edge", v, "sheaves", 1.2)
+            self.add("felt", top(R * .932, h, tuple(c), 40), "sheaves", 1.2)
+            self.tops[q["id"]] = {"top": h}
             f = np.array([math.sin(m), -math.cos(m)]) * (1 if r > 17 else -1)
-            p = np.array([q["x"], q["z"]]) - f * 1.7
-            self.light("each", "SPOT", [p[0], min(5.6, float(lifted(math.hypot(*p))) - .25), p[1]], 520, (1, .90, .76), .04, [q["x"], h + .08, q["z"]], wide=15, blend=.6)
+            sd = np.array([math.cos(m), math.sin(m)]) * (1 if m > 0 else -1)
+            for way, off, P_, w in ((1.5, -1.0, 640, 15), (1.1, 1.3, 230, 15)):
+                p = np.array([q["x"], q["z"]]) - f * way + sd * off
+                self.light("each", "SPOT", [p[0], min(4.4, float(lifted(math.hypot(*p))) - .25), p[1]], P_, (1, .92, .80), .04, [q["x"], h + .10, q["z"]], wide=w, blend=.7)
 
     def build(self):
         for s in (1, -1):
@@ -285,10 +323,9 @@ class Field(Ring):
             self.grain(s)
             self.roof(s * np.radians(np.linspace(A0 - .3, A1 + .3, 97)), 11.24, R1 + .05, vault)
             for k in range(N):
-                p, g = polar(20.0, s * rad(A0 + (k + .5) * STEP)), polar(22.4, s * rad(A0 + (k + .5) * STEP))
                 q = polar(18.45, s * rad(A0 + (k + .5) * STEP))
-                self.light("crest", "AREA", [q[0], 7.9, q[1]], 190, (.82, .91, 1.0), [.9, .9], [q[0], 0, q[1]], 175)
-                self.light("works", "SPOT", [p[0], 6.9, p[1]], 1000, (1, .80, .58), .05, [g[0], .8, g[1]], wide=26, blend=.6)
+                self.light("crest", "AREA", [q[0], 7.9, q[1]], 60, (.82, .88, 1.0), [.9, .9], [q[0], 0, q[1]], 175)
+                self.light("vault", "AREA", [q[0], 3.2, q[1]], 150, (.62, .74, 1.0), [3.2, 3.2], [q[0], 9, q[1]], 165)
             # soft light on the inner folds and just inside the doors
             for k in range(N):
                 a = s * rad(A0 + (k + .5) * STEP)

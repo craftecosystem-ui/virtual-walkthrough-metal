@@ -1,7 +1,7 @@
 {
- "market-east-1": {"work": "98a093f6", "size": [0.27, 0.229, 0.094], "here": true},
- "market-east-8": {"work": "c708ba67", "size": [0.184, 0.532, 0.162], "here": true},
- "market-east-9": {"work": "bd1e9053", "size": [0.144, 0.23, 0.161], "here": true},
- "market-east-10": {"work": "11e31180", "size": [0.158, 0.051, 0.031], "here": true},
- "market-herald-north": {"work": "50197334", "size": [0.201, 0.391, 0.147], "here": true}
+ "market-east-2": {"work": "11e31180", "size": [0.158, 0.051, 0.031], "here": true},
+ "market-east-3": {"work": "98a093f6", "size": [0.27, 0.229, 0.094], "here": true},
+ "market-east-8": {"work": "bd1e9053", "size": [0.144, 0.23, 0.161], "here": true},
+ "market-east-9": {"work": "50197334", "size": [0.201, 0.391, 0.147], "here": true},
+ "market-east-10": {"work": "c708ba67", "size": [0.184, 0.532, 0.162], "here": true}
 }
