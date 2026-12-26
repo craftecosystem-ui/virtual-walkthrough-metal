@@ -1,0 +1,97 @@
+# A release of the museum of metal: checks → database migration → Vercel builds main → the live site is checked.
+# It never starts by itself: only by hand, on main (Actions → deploy → Run workflow). The site's address is the repository variable SITE_URL.
+# The database and the bucket are shared with three other live museums: migrations are additive, rows carry site='metal', and files go
+# under metal/. Settings come from museum/scripts/deploy/settings.mjs; Vercel's root directory is `museum`.
+name: deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  NEXT_TELEMETRY_DISABLED: 1
+  SITE: ${{ vars.SITE_URL }}
+
+defaults:
+  run:
+    working-directory: museum
+
+jobs:
+  ready:
+    name: everything a release needs is set
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - working-directory: .
+        env:
+          DB: ${{ secrets.DIRECT_DATABASE_URL != '' }}
+          NAME: ${{ secrets.METAL_REMOTE_DB != '' }}
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK_URL != '' }}
+        run: |
+          no=""
+          [[ "$SITE" =~ ^https://[a-z0-9.-]+$ ]] || no="$no SITE_URL (variable, https://<host> with nothing behind it)"
+          [ "$DB" = true ] || no="$no DIRECT_DATABASE_URL"
+          [ "$NAME" = true ] || no="$no METAL_REMOTE_DB"
+          [ "$HOOK" = true ] || no="$no VERCEL_DEPLOY_HOOK_URL"
+          if [ -n "$no" ]; then echo "::error::not set:$no"; exit 1; fi
+
+  verify:
+    needs: ready
+    uses: ./.github/workflows/site.yml
+
+  migrate:
+    name: database migrations
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    concurrency: db-migrate-production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: museum
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: museum/package-lock.json
+      - run: npm ci
+      - run: npm run db:migrate -- --schema-only
+        env:
+          DATABASE_URL: ${{ secrets.DIRECT_DATABASE_URL }}
+          METAL_REMOTE_DB: ${{ secrets.METAL_REMOTE_DB }}
+          NODE_ENV: production
+
+  production:
+    name: Vercel builds, then the live site is checked
+    needs: migrate
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: .
+    environment:
+      name: production
+      url: ${{ vars.SITE_URL }}
+    steps:
+      - name: ask Vercel to build main
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: curl -fsS --max-time 60 -o /dev/null -X POST "$HOOK"
+      - name: wait for this commit to be live, on the shared database
+        run: |
+          for i in $(seq 1 90); do
+            body="$(curl -fsS --max-time 20 "$SITE/api/health" || true)"
+            if echo "$body" | grep -q '"commit":"${{ github.sha }}"' && echo "$body" | grep -q '"db":"postgres"'; then echo "$body"; exit 0; fi
+            sleep 10
+          done
+          echo "::error::the live site never reported commit ${{ github.sha }} on postgres. Last answer: $body"; exit 1
+      - name: every page answers
+        run: |
+          for p in / /gallery /bazaar /credits /privacy /guide /admin /api/market /api/content /brand/landing/bell.svg /rooms/index.json; do curl -fsS --max-time 60 --retry 3 -o /dev/null -w "%{http_code} %{time_total}s $p\n" "$SITE$p"; done
