@@ -11,6 +11,7 @@ const R = P.SHAFT.r, OUT = R + P.SHAFT.wall, STOPS = (['mouth', 'house', 'market
 const walls = colliderOf(roughOf(P.MUSEUM, { r: R, wall: P.SHAFT.wall, low: -1, high: P.FLOORS.crown, gong: P.THE_GONG, stops: STOPS }))
 type Space = (typeof P.MUSEUM.spaces)[number]
 const ROOM = new Map(P.LAYOUT.rooms.map((r) => [r.id, r])), EYE = 1.65
+const DOORS = P.MUSEUM.spaces.filter((q) => q.kind === 'door').map((q) => q.out)
 type Look = (e: { x: number; y: number; z: number }) => Seen | null
 
 function spaceAt(x: number, y: number, z: number) {
@@ -31,7 +32,7 @@ function missed(look: Look, eyes: THREE.Vector3[], turns: number, tilts: number[
         if (roof && p.y >= roof.top - 0.15) break
         const s = spaceAt(p.x, p.y, p.z)
         // out of a doorway into nothing: that is the rock beside it, over the low walls the rough model gives a door
-        if (!s) { gap += 0.35; if (gap > 1.3 || roof?.kind === 'door') break; continue }
+        if (!s) { gap += 0.35; p.addScaledVector(d, -0.35); if (gap > 1.3 || DOORS.some((q) => q.holds(p.x, p.z))) break; continue }
         gap = 0; roof = s; if (s.kind !== 'room') continue
         found++; if (!seen.rooms.has(s.id)) { lost.add(`${s.id} from ${e.toArray().map((v) => v.toFixed(1)).join()}`); break }
       }

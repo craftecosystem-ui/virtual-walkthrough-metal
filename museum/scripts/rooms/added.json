@@ -38,5 +38,10 @@
   "brass": { "expose": 0, "apart": true, "polished": { "skins": ["floor"], "y": 0, "open": [-35.292, -14.618, 12.2], "panes": { "count": 8, "size": [3.4, 0.7] } }, "seams": { "worn": 26 },
     "calm": [{ "reach": 0.25, "skins": ["bright", "cut", "degree", "degrees", "hold", "horizon", "inlay", "patina", "pierced", "stand", "ticks", "worn"] }, { "reach": 0.3, "wild": 1000, "told": 1.4, "skins": ["peacocks"] }], "outer": { "of": "cast", "wears": "cast" } },
   "body": { "polished": { "skins": ["b-floor"], "y": 0 } },
+  "lamp": { "without": [
+    { "what": "the bare column in the hall north", "skins": ["l-stand", "l-brass", "l-top"], "box": [[2.540, 55.99, -21.583], [3.260, 57, -20.863]] },
+    { "what": "the bare column in the hall south", "skins": ["l-stand", "l-brass", "l-top"], "box": [[-3.260, 55.99, 20.863], [-2.540, 57, 21.583]] },
+    { "what": "the bare column in the hall south, the second", "skins": ["l-stand", "l-brass", "l-top"], "box": [[2.540, 55.99, 20.863], [3.260, 57, 21.583]] }
+  ] },
   "bidri": { "outer": { "of": "black", "wears": "black" } }
 }
