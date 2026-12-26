@@ -15,7 +15,9 @@ def vault(r):
     return 3 + 5.1 * (1 - np.abs((np.asarray(r, float) - 18.45) / 7.15) ** 1.5)
 
 
-HERE_ = {k for k, v in json.loads((HERE / "field-works.json").read_text(encoding="utf-8")).items() if v.get("here")}
+HERE_ = {k: v["work"] for k, v in json.loads((HERE / "field-works.json").read_text(encoding="utf-8")).items() if v.get("here")}
+BRIGHT = {"field-herald-north": 1.6, "field-west-4": 1.6, "field-west-6": 1.4, "field-east-6": 1.1}  # dark steel wants more light than wood or bronze
+POST = {"c4bd0761": (.25, .055, 0), "58b2ee67": (.115, .045, 0), "3056e857": (.33, .020, .11)}  # holders from inside: height, round head, half a bar for the shoulders
 RUN = 1.9  # so much of the picture of the heat lies in a metre of a plate
 WALK = lambda t: 15.2 + 3.7 * t  # the middle of the way through the grain, by the tooth of the folds: as in the plan
 
@@ -292,6 +294,7 @@ class Field(Ring):
 
     def lay(self):
         """Bound sheaves of the same grain, wide enough at the head to lay a blade on; a dark cloth under each work, a small lamp above it."""
+        self.turns = {}
         for n, q in enumerate(stands(ID)):
             r = math.hypot(q["x"], q["z"])
             R, h = {.55: (.50, 1.14), .5: (.46, 1.18), .4: (.37, 1.22)}[q["r"]]
@@ -328,11 +331,30 @@ class Field(Ring):
             self.tops[q["id"]] = {"top": h}
             f = np.array([math.sin(m), -math.cos(m)]) * (1 if r > 17 else -1)
             sd = np.array([math.cos(m), math.sin(m)]) * (1 if m > 0 else -1)
+            if r < 17 and "herald" not in q["id"]:  # it looks to the walk, which passes outside of it
+                self.turns[q["id"]] = m + math.pi
             if q["id"] not in HERE_:  # no work yet, no lamp
                 continue
+            self.held(HERE_[q["id"]], q["id"], c + [0, h, 0], np.array([-f[0], 0, -f[1]]))
             for way, off, P_, w in ((1.5, -1.0, 640, 15), (1.1, 1.3, 230, 15)):
+                P_ *= BRIGHT.get(q["id"], 1)
                 p = np.array([q["x"], q["z"]]) - f * way + sd * off
                 self.light("each", "SPOT", [p[0], min(4.4, float(lifted(math.hypot(*p))) - .25), p[1]], P_, (1, .92, .80), .04, [q["x"], h + .10, q["z"]], wide=w, blend=.7)
+
+    def held(self, work, name, c, front):
+        """What does not stand by itself is held from inside: a dark post with a round head, for the breastplate a bar at the shoulders."""
+        if work not in POST:
+            return
+        y, R, bar = POST[work]
+        p = c - front * (.03 if bar else 0)
+        for v in turned([(.055, 0), (.055, .006), (.012, .012), (.010, y - R * .9)], 20, tuple(p), size=.05):
+            self.add("iron", v, "holders", 1)
+        t = np.linspace(-.5, .5, 9) * np.pi
+        for v in turned(np.stack([R * np.cos(t), y + R * np.sin(t)], 1), 20, tuple(p), size=R):
+            self.add("iron", v, "holders", 1)
+        if bar:
+            e = np.array([front[2], 0, -front[0]])
+            self.add("iron", swing.tube(p + [0, y, 0] + np.linspace(-bar, bar, 7)[:, None] * e, .010, 10), "holders", 1)
 
     def build(self):
         for s in (1, -1):
