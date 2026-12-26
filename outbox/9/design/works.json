@@ -12,7 +12,7 @@
   "gold": "gold",
   "lamp": "spots 1 to 22 sacred images on the inner side, 23 to 36 lamps, censers and vessels of worship on the outer side",
   "crown": "the thirteen that are already there",
-  "house": "household things on twelve swings; spots 1 to 21 east, 22 to 42 west, 43 and 44 the two in the halls"
+  "house": "household things on fourteen swings; spots 1 to 21 east, 22 to 42 west, 43 and 44 the two in the halls"
  },
  "files": {
   "place": "web/pieces: <id>.far.glb, <id>.glb (near), <id>.full.glb",

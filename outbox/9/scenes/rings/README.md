@@ -4,7 +4,7 @@ Shapes, skins, light and pictures of three ring galleries, one room each (`house
 
 ## Ideas
 
-**House, a home at evening.** The works lie on twelve great swings, on cushions, as things lie at hand in a house. Seven bays a side, each under half a beaten bowl whose scales are the fans of the shaft's own panel; the fires in the hearths are the light of the room, on a floor of polished red oxide.
+**House, a home at evening.** The works lie on fourteen great swings, on cushions, as things lie at hand in a house. Seven bays a side, each under half a beaten bowl whose scales are the fans of the shaft's own panel; the fires in the hearths are the light of the room, on a floor of polished red oxide.
 At each of the four doors one looks first at a whole swing with its works, hung across the ring from a beam between a pillar and a post; behind it the others follow, each with its own chains and its own board.
 Held back: before the great fire of the west hangs a thirteenth swing in its true size, empty, still moving.
 
