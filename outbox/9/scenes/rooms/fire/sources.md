@@ -7,7 +7,9 @@ Read on 25 December 2026 unless the first column says otherwise. "House list" is
 | Furnace with a tapping arch and an air channel | fire box and melting chamber, walls about 1 m thick, a tapping arch in front, a casting pit before it, an air channel below (Jaigarh, Jaipur) | [Gunpowder Guns newsletter 14](https://ahc.leeds.ac.uk/download/downloads/id/88/no_14_early_gunpowder_guns_and_gunnery_march_2016.pdf) (house list) |
 | Bell mould, strickle, core and cope | the core is formed over a hollow brick core or an iron frame; the cope in an iron shell; both faced with loam, "traditionally mixed with clay, horsehair and manure"; the strickle is "a board cut to the cross section of the bell"; the bell cools for several days | [Tower Handbook 5.7](https://jaharrison.me.uk/thb/5-7.html) |
 | Hot mould buried beside the furnace | "the searing hot mould is buried in the ground next to it to keep it stable while the molten metal is poured inside" | [Sahapedia, Chola-style bronzes](https://www.sahapedia.org/casting-divine-making-chola-style-bronzes-pondicherry) |
+| Casting tree | in lost-wax casting the paths for the metal are "a treelike structure of wax", which usually begins at the top with a cup; the sprues are cut off afterwards and used again | [Lost-wax casting](https://en.wikipedia.org/wiki/Lost-wax_casting) |
 | Two-part boxes, runner, sprue | the sand is held in a flask, its halves are cope and drag; the paths for the metal are the runner system with the sprue | [Sand casting](https://en.wikipedia.org/wiki/Sand_casting) |
+| Bronze cast in a mould of clay, in sections | "First, a clay mould is formed around the model of the object to be cast and then removed in sections"; the number of parts depends on the shape; a core is made as well. The zun is listed as wine vessel and sacrificial vessel, the jue as a wine cup with three legs | [Chinese ritual bronzes](https://en.wikipedia.org/wiki/Chinese_ritual_bronzes), read 26 December 2026 |
 | Pit hearth of the Dhokra casters | a round pit about one foot deep, 2 to 2.5 feet across; clay core, wax threads, the mould turned over when red hot | [KalaVigyan, Bastar Dhokra](https://kalavigyan.vercel.app/crafts/Bastar-Dhokra) (house list) |
 | Stove in the earth with hand bellows | "tiny wood-fired stoves (aided by hand-held bellows) buried in the earth" | [UNESCO, Thatheras](https://ich.unesco.org/en/RL/traditional-brass-and-copper-craft-of-utensil-making-among-the-thatheras-of-jandiala-guru-punjab-india-00845) (house list) |
 | Bellows | two rigid boards joined by leather sides, with a valve; the double kind blows a more constant blast | [Bellows](https://en.wikipedia.org/wiki/Bellows) |
@@ -32,3 +34,20 @@ Read on 25 December 2026 unless the first column says otherwise. "House list" is
 ## Not said by any page read, so not on a label
 
 The size and the outline of the anvil (753 mm long, 335 mm high: our own drawing, no measured one was found); that these three crucible furnaces, this lathe and this anvil ever stood together; the plates of the old books were not seen, only their texts read. That a shear, a steam hammer, a blowing engine, a hearth and a mumbling hammer had just these forms and sizes: they are ours. Sizes of runner, gratings and girders; the shape of the furnace mouth; that hot iron plates lay on a foundry floor. These are the museum's own building, not history.
+
+## The works
+
+Licences and sizes were read on the models' and the museums' own pages; all numbers are in `design/works.json`.
+
+| Stand | Work | Holder, number | Licence | Pages |
+|---|---|---|---|---|
+| making-1 | Vaca Muerta meteorite, found in 1861 | Geological Museum, Institute of Geological Sciences, Polish Academy of Sciences, ZNG PAN B-V-57/38.1. Gift of Ignacy Domeyko, 1884 | CC0 1.0 | [record](https://muzea.malopolska.pl/en/objects-list/647), [model](https://sketchfab.com/3d-models/72aede6b479c4ded86fa9553542278bf) |
+| making-2 | Five crucibles that fit together | Museum Batavialand, S.T24I-11 to 15 | CC BY 4.0 | [model](https://sketchfab.com/3d-models/744eb609e2984139a3357a8e202b0a20) |
+| making-3 | Mould for ring brooches | The Hunt Museum, HCA 686 | CC0 1.0 | [model](https://sketchfab.com/3d-models/360532e622024d008b885a843c6cc423) |
+| making-7 | Mould for small ornaments | The Hunt Museum, HCA 688 | CC0 1.0 | [model](https://sketchfab.com/3d-models/f5870eccec0d4ed98a1f82151caecda4) |
+| making-4 | Tiger | Minneapolis Institute of Art, 50.46.36 | CC0 1.0 | [record](https://collections.artsmia.org/art/1035), [model](https://sketchfab.com/3d-models/8fe05f974a004d348d75ef76e045946b) |
+| making-5 | Zun wine vessel | Minneapolis Institute of Art, 50.46.95 | CC0 1.0 | [record](https://collections.artsmia.org/art/1158), [model](https://sketchfab.com/3d-models/c051970c446b4ae6aa9b98764f9d473a) |
+| making-6 | Jue wine vessel | Minneapolis Institute of Art, 50.46.84 | CC0 1.0 | [record](https://collections.artsmia.org/art/1146), [model](https://sketchfab.com/3d-models/aaacea984640414e8afedbb9370c3455) |
+| field-smithy | Field smithy | Marcin Mikuła Locksmithing Museum, M-N/52 | CC BY 4.0 | [record](https://muzea.malopolska.pl/en/objects-list/88), [model](https://sketchfab.com/3d-models/f3d8ee856ce2472296ae13197ad61336) |
+
+The museum files the jue among ceremonial objects: its label says so, and neither the jue nor the zun is part of a game. The two moulds are cut in stone, not made of clay: a label must not call them clay moulds. The records of the three bronzes name no place of finding, so the labels name none. The enlargements of the crucibles (3.4 times) and of the brooch mould (4 times) are second things with a line of their own.

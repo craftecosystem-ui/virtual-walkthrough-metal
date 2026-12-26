@@ -20,4 +20,16 @@ The works stand before dark clay. The small ones are there twice: the true piece
 
 The vessel is in no game, and its middle is never shown alone as a picture.
 
-**State on 26 December 2026.** Baked as `thread-b35a57d-check-open` in the release `metal-baked`: 119,777 triangles near, 22,468 far, exposure 0, 149 lamps in `beams`, five panoramas. The two open lines of its check are explained under `known` in `room.json`. The next bake gives the room a second colour, a horse laid full of threads and larger works in the window, and it adds places 13 to 15.
+![The Thread Bell from the door: a net of cast bronze, a broken mould with a bright window, a small horse on a wound pillar, a votive figure before a piece of mould, and a tall horse of clay half laid with threads of wax](look-door.jpg)
+
+**State on 26 December 2026.** Baked and accepted as `thread-eb59a4a`, in the file `thread-eb59a4a-check-open` of the release `metal-baked` (SHA-256 df545540a79237756e77380cb6606af67c39221f8868da56a8165e17a4344c6c; skins 2f640450f989c89576024aee6ce22032afd78fdf38d03d7a2620f60e0f52fa42): 119,425 triangles near, 22,332 far, exposure 0, 167 lamps in `beams`, five panoramas. It replaces `thread-b35a57d-check-open`.
+
+**Open lines of its check, left on purpose.** The skin of the wall is drawn together under the crown, 12 m up. The wax threads of the horse are pulled along their length on 8 % of their surface; it follows the thread. At both sides of the net's round door the headroom is under 2.1 m; its middle is free.
+
+**Enlargements.** Label each one as an enlargement, with its number: throne 4.2 times, sandals and stool 6.5, insect 9, figure of gold 3.6, crocodiles 5, knife 3.2, peanuts 4.5, votive figure 7.
+
+**Places 13 to 15.** A small horse stands on a pillar of wound clay before the mould. Two votive figures of the Muisca stand before a piece of mould. These two are in no game.
+
+**What can still be better.** The hanging vessel takes a broad gleam from its lamp. The insect is a little pale.
+
+Pictures, all from this bake: `look-door`, `look-middle`, `look-throne`, `look-horse`, `look-weights`, `look-flank`, `look-gold`, `look-small`, `look-votive`.

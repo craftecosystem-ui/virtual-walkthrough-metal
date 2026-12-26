@@ -82,10 +82,15 @@ jobs:
           echo "captures=$caps" >> "$GITHUB_OUTPUT"
           bash now/outbox/9/scenes/rooms/tools/run.sh again "$PWD/then" "$ROOM"
           python3 now/outbox/9/scenes/rooms/tools/panoramas.py same "kept/$BAKE.zip" "$METAL_OUT/shapes/$ROOM/next/room.glb" | tee -a "$GITHUB_STEP_SUMMARY"
-      - uses: actions/cache/save@v6
+      - run: tar -C work --zstd -cf "$RUNNER_TEMP/work.tar.zst" .
+      - uses: actions/upload-artifact@v7
         with:
-          path: work
-          key: metal-panoramas-${{ github.run_id }}
+          name: work
+          path: ${{ runner.temp }}/work.tar.zst
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+          overwrite: true
   draw:
     needs: shapes
     runs-on: ubuntu-24.04
@@ -111,11 +116,11 @@ jobs:
         with:
           path: ~/blender
           key: blender-${{ env.BLENDER_VERSION }}-linux-x64
-      - uses: actions/cache/restore@v6
+      - uses: actions/download-artifact@v8
         with:
-          path: work
-          key: metal-panoramas-${{ github.run_id }}
-          fail-on-cache-miss: true
+          name: work
+          path: ${{ runner.temp }}/work
+      - run: mkdir -p work && tar -C work --zstd -xf "$RUNNER_TEMP/work/work.tar.zst" && rm -r "$RUNNER_TEMP/work"
       - env:
           ROOM: ${{ needs.shapes.outputs.room }}
           METAL_BAKE: ${{ matrix.cap }}
