@@ -1,11 +1,16 @@
-# Drawings of Voice, bake 31aba9c
+# Pictures of Voice
 
-Drawn in Blender by the lamps of the bake, exposure 0, no sun, works of `voice-3.zip`. Places x, y, z in metres as in `job.json` of that commit; `fov` is the width of the view in degrees.
+From the bake of `c4530c7`, 26 December 2026, drawn by the path tracer with the room's own lamps, 64 samples.
 
-| Picture | Eye | Looks at | fov |
-|---|---|---|---:|
-| [door.jpg](door.jpg) | [4.971, 31.42, -17.924] | [13.713, 32.05, -12.566] | 80 |
-| [middle.jpg](middle.jpg) | [19.754, 31.42, -3.129] | [14.421, 31.9, 1.516] | 84 |
-| [krishna.jpg](krishna.jpg) | [7.856, 31.42, -14.218] | [9.748, 31.3, -13.737] | 56 |
-| [gong4.jpg](gong4.jpg) | [17.428, 31.42, -11.535] | [21.949, 32.4, -12.981] | 74 |
-| [hunt.jpg](hunt.jpg) | [7.341, 31.46, -12.908] | [8.082, 31.36, -12.34] | 52 |
+| Picture | What it shows |
+|---|---|
+| `door.jpg` | East, from the door |
+| `west-door.jpg` | West, from the door |
+| `middle.jpg` | From the middle of the east half |
+| `krishna.jpg` | Krishna as a child, dancing, before the first gong |
+| `hunt.jpg` | Bronze bell in its mouth, 0.7 m away |
+| `gong4.jpg` | A gong |
+| `sepia.jpg`, `caesar.jpg` | Bells of the Sepia and of HMS Caesar |
+| `frigate.jpg` | The mouthpiece in true size, and three times larger behind |
+
+Median brightness and share under 16: door 47 and 10 %, west door 43 and 12 %, middle 45 and 11 %.

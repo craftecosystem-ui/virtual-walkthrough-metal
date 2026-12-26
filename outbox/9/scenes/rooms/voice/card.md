@@ -22,4 +22,4 @@
 
 Build: `bash scenes/rings-high/make.sh voice` (shapes only) or `rooms/voice/job.json` on GitHub.
 
-**State, 26 December 2026.** The east half is drawn with its real works and judged for light and dark (`tools/look.py`); a trial bake shows it in the engine before the west is built further. In the west places 4, 12 and 16 have gone to the House; 11 waits for a proof that its clock strikes; 20 has no work and is not built. 256,538 faces in all, 147,900 at most in one look 80 degrees wide. The bake `voice-bb0bc91` in the release `metal-baked` shows the room as it was before.
+**State, 26 December 2026.** Baked whole, east and west, as `voice-c4530c7`; its pictures are in `pictures/`. Each work's lamps are set from the brightness of its own file (`measure.py`): the works seen near stand between 0.9 and 1.5 times their file. The stored light of small parts is smoothed piece by piece (`calm.py`). 248,975 faces; far model 39,981. The room check has no remark but the far model, whose limit has been raised to 40,000 since. In the west places 4, 12 and 16 have gone to the House; 3, 5 to 8, 11, 15, 20 and 22 have no work yet and are not built.
