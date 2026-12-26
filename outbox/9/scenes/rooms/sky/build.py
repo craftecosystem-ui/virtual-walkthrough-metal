@@ -491,7 +491,7 @@ def halls(R):
                 a = a0 + np.degrees(p[:, 0] / EDGE)
                 out, along = -pt(1, a, 0), pt(1, a + 90, 0)
                 return pt(EDGE, a, Y + p[:, 1]) + out * p[:, 2:], n[:, :1] * along + n[:, 1:2] * [0, 1, 0] + n[:, 2:] * out
-            stones(R, slab(wide, high + .1, full, lambda s, y: .42, river, seed=21, tries=7000), world, lambda p: p[:, :2], 1.3)
+            stones(R, slab(wide, high + .1, full, lambda s, y: .42, lambda s, y: (max(1.02, river(s, y)[0]), river(s, y)[1]), seed=21, tries=7000), world, lambda p: p[:, :2], 1.3)
         evening(R, EDGE, -1, z - LOBBY + .2, z + LOBBY - .2, high - .07, 12)
         evening(R, IN, 1, z - LOBBY + .4, z + LOBBY - .4, 8.36, 8)
         for s in ("south", "north"):

@@ -3,7 +3,7 @@ import math
 
 import numpy as np
 
-from base import BIG, C, CORE, H, HANGS, MOULD, NET, SPOTS, UP, at, frame, q
+from base import BIG, C, CORE, H, HANGS, MOULD, NET, SMALL, SPOTS, VOTIVE, UP, at, frame, q
 from form import WORKS
 from laid import Band, lay, pearl
 from parts import TAU, ball, curve, faces, soft, spun, top, torus, tube, turned, unit, way
@@ -238,7 +238,7 @@ class Limb:
         c, front, side = frame(CORE)
         return at(CORE, X[..., 0], X[..., 1], X[..., 2]), side * n[..., :1] + front * n[..., 1:2] + UP * n[..., 2:]
 
-    def skin(self, name, look, x0, x1, m=28, n=24, pitch=0.0, out=0.0):
+    def skin(self, name, look, x0, x1, m=28, n=24, pitch=0.0, out=0.0, part=(-math.pi / 2, TAU - math.pi / 2)):
         if pitch:
             k = np.arange(round((x1 - x0) / pitch))
             p = (x1 - x0) / len(k)
@@ -250,7 +250,7 @@ class Limb:
         else:
             x = np.linspace(x0, x1, n)
             out = np.full(len(x), out)
-        d = np.linspace(0, TAU, m + 1) - math.pi / 2
+        d = np.linspace(*part, m + 1)
         X, D, U = np.repeat(x[:, None], m + 1, 1), np.repeat(d[None], len(x), 0), np.repeat(out[:, None], m + 1, 1)
         if pitch:                                         # rolled by hand: no strand as thick as the next, none quite straight
             g = np.random.default_rng(len(x) + m)
@@ -293,16 +293,25 @@ def horse():
     head = Limb([(1.16, 3.52, 0), (1.40, 3.50, 0), (1.70, 3.26, 0), (1.93, 3.00, 0)], [(0, .02), (.05, .13), (.16, .20), (.35, .215), (.62, .145), (.80, .130), (.93, .140), (.985, .10), (1, .01)], .86)
     L, W = drum.long, "wax"
     x1 = .41 * L                                          # so far the thread is wound
-    drum.skin("horse", "earth", x1 - .06, L, 32, 22)
+    half = math.pi / 2                                    # one flank is still bare clay, the other is laid full of threads
+    drum.skin("horse", "earth", x1 - .06, L, 20, 22, part=(-half, half))
+    drum.skin("horse", "wound", x1 - .06, L, 20, 22, part=(half, 3 * half))
+    for a, x in ((half, .74), (-half, 1.15)):             # where the two meet, a plait along the back and under the belly
+        b = drum.side(x1 + .03, x1 + x, a)
+        b.plait(0, .045, .15, .0125, W)
+    for i in range(9):                                    # the next threads, begun from the back and not yet laid down to the belly
+        d = np.linspace(half - .06, half - (1.95 - .19 * i + .13 * math.sin(2.7 * i)), 14 - i // 2)
+        lay("laid", W, *drum.on(x1 + .062 + .034 * i + .006 * np.sin(3 * d + i), d, .003), .0155, 5)
     drum.skin("wound", "strand", .10, x1 - .20, 28, pitch=.062)
-    drum.skin("horse", "earth", .0, .12, 20, 6)
+    drum.skin("horse", "wound", .0, .12, 20, 6)
     drum.skin("horse", "earth", x1 - .22, x1 - .04, 32, 4)
     b = drum.band(x1 - .115)                              # the last band laid is a band of spirals between two plain threads
     b.spirals(0, .120, .0115, W, 2.0, seg=17)
     for d in (-.078, .078):
         b.run(d, .013, W, .10)
     drum.band(x1 - .01).plait(0, .045, .15, .0125, W)
-    neck.skin("horse", "earth", 0, neck.long, 24, 12)
+    neck.skin("horse", "wound", 0, .37, 24, 7)
+    neck.skin("horse", "earth", .72, neck.long, 24, 6)
     neck.skin("wound", "strand", .34, .74, 20, pitch=.058)
     b = neck.band(.82)
     n = b.zigzag(0, .075, .11, .010, W)
@@ -310,7 +319,8 @@ def horse():
     b.pearls(.018, n, .013, W, .5)
     for x in (.765, .875, .905):
         neck.band(x).run(0, .012, W, .10)
-    head.skin("horse", "earth", 0, head.long, 20, 22)
+    head.skin("horse", "wound", 0, .67 * head.long, 20, 16)
+    head.skin("horse", "earth", .67 * head.long, head.long, 20, 8)
     for x, r in ((.32, .012), (.35, .012), (.66, .011), (.69, .011)):
         head.band(x).run(0, r, W, .07)
     for e in (0, math.pi):                                # eyes: a rolled thread with a ball in it
@@ -321,25 +331,28 @@ def horse():
     for e in (-1, 1):                                     # ears
         E = np.array([(1.30, 3.64, .09), (1.27, 3.78, .12), (1.27, 3.91, .13), (1.30, 4.00, .12)])
         tube(q, "horse", "earth", up(E[:, 0], E[:, 1], E[:, 2] * e), [.050, .062, .040, .006], 8)
-    # the mane: one thick thread that runs to and fro over the crest
-    t = np.linspace(0, 1, 15 * 10 + 1)
-    s = t * (neck.long - .10) + .10
-    a = math.pi / 2 + .0 * s
-    P, N = neck.on(s, a, .045 + .085 * (1 - np.cos(TAU * 15 * t)) / 2 * (.75 + .25 * np.sin(math.pi * t)))
-    P = P + (frame(CORE)[1] * .035) * np.sin(TAU * 15 * t)[:, None]
-    tube(q, "mane", W, P, .021, 6)
+    # the mane: a comb of threads rolled up to discs, upright on the crest
+    n = 13
+    for i in range(n):
+        x = .13 + (neck.long - .17) * i / (n - 1)
+        size = .080 * (.72 + .28 * math.sin(math.pi * (i + 1.5) / (n + 2)))
+        (p, p1), (u, _) = neck.on(np.array([x, x + .02]), np.array([half, half]), .0)
+        t_ = unit(p1 - p)
+        k = np.linspace(0, 1, 23)
+        a = -half + TAU * 1.9 * (k - 1) * (1 if i % 2 else -1)      # its end lies at the foot of the disc
+        r = .016 + (size - .016) * k
+        tube(q, "mane", W, p + u * (size * .93) + r[:, None] * (np.cos(a)[:, None] * t_ + np.sin(a)[:, None] * u), .0150, 5)
     for x, z in ((-.80, -.33), (-.80, .33), (.66, -.33), (.66, .33)):
-        y = 1.62 if x < 0 else 1.76
-        leg = Limb([(x, y, z), (x - .02 * np.sign(x), .95, z * 1.04), (x, .40, z * 1.06), (x, .055, z * 1.06)], [.215, .175, .150, .150, .165, .20])
-        leg.skin("horse", "earth", 0, leg.long, 18, 8)
-        if x < 0:
-            leg.skin("wound", "strand", 0, leg.long - .20, 14, pitch=.058)
-            [leg.band(leg.long - .150).run(d_, .013, W, .09) for d_ in (-.02, .02)]
-        else:
-            for v in (.30, .335, .12):
-                leg.band(leg.long - v).run(0, .013, W, .09)
+        y = 1.62 if x < 0 else 1.76                       # full at the shoulder, a knee, a thin shank, a hoof
+        bend = -.045 if x < 0 else .030
+        leg = Limb([(x, y, z), (x + bend * .5, 1.05, z * 1.03), (x + bend, .78, z * 1.05), (x + bend * .3, .42, z * 1.06), (x, .125, z * 1.06)], [(0, .05), (.06, .130), (.14, .165), (.22, .165), (.42, .112), (.53, .106), (.60, .112), (.68, .092), (.88, .078), (.96, .088), (1, .100)], n=80)
+        bare = x > 0 and z > 0
+        leg.skin("horse", "earth" if bare else "wound", 0, leg.long, 18, 20)
+        for v in (.040, .068) if not bare else (.040,):
+            leg.band(leg.long - v).run(0, .012, W, .07)
+        leg.band(leg.long * .575).run(0, .012, W, .08)
         p = up(x, 0, z * 1.06)
-        turned(q, "horse", "earth", soft([(.215, 0), (.215, .05), (.185, .075)], .012), p, 20)
+        turned(q, "horse", "earth", curve([(.158, 0), (.156, .022), (.130, .085), (.108, .135), (.090, .150)], 2), p, 20)
     # the tail, a plait of three threads
     T = way([(-1.17, 1.80, 0), (-1.42, 1.78, 0), (-1.58, 1.45, 0), (-1.60, 1.00, 0), (-1.52, .62, 0)], 12)
     B = unit(np.cross(np.gradient(T, axis=0), [0, 0, 1.0]))
@@ -480,6 +493,64 @@ def tray(p, r, tail, look, press=None):
         pearl("pearls", look, press[0], press[1], .034, 12)
 
 
+def pillar():
+    """Under the small horse: a core of clay, wound with threads from its foot almost to its top."""
+    c, _, _ = frame(SMALL)
+    P_ = curve([(.255, 0), (.235, .05), (.185, .30), (.172, .55), (.195, .85), (.232, 1.00), (.238, 1.045)], 4)
+    s, a = arc(P_), np.linspace(0, TAU, 29)
+    e = unit(np.gradient(P_, axis=0))
+    G = np.stack([c[0] + P_[:, :1] * np.sin(a), np.repeat(P_[:, 1:], 29, 1), c[2] - P_[:, :1] * np.cos(a)], -1)
+    N = np.stack([e[:, 1:] * np.sin(a), np.repeat(-e[:, :1], 29, 1), -e[:, 1:] * np.cos(a)], -1)
+    T = np.stack([np.repeat(s[:, None], 29, 1), np.repeat(a[None] * .2, len(s), 0)], -1)
+    i, j = int(np.argmin(np.abs(P_[:, 1] - .08))), int(np.argmin(np.abs(P_[:, 1] - .86)))
+    for look, u, v in (("earth", 0, i + 1), ("wound", i, j + 1), ("earth", j, len(s))):
+        q.add("horse", look, G[u:v], N[u:v], T[u:v], faces(v - u, 29))
+    for k, w in ((i, .013), (j, .013), (j + 2, .010)):
+        a_ = np.linspace(0, TAU, 41)
+        lay("laid", "wax", np.stack([c[0] + P_[k, 0] * np.sin(a_), 0 * a_ + P_[k, 1], c[2] - P_[k, 0] * np.cos(a_)], -1), np.stack([np.sin(a_), 0 * a_, -np.cos(a_)], -1), w, 5, True)
+    top(q, "horse", "earth", .239, 1.045, c, n=28)
+    turned(q, "holder", "deep", [(.205, 1.044), (.205, 1.058), (.200, 1.0585)], c, 32)
+    top(q, "felt", "felt", .201, 1.0585, c, n=28)
+
+
+SLAB = .46
+
+
+def slab(u, y=0.0, out=0.0):
+    """The front of the half mould behind the two votive figures: hollowed a little, its sides nearer to the visitor."""
+    return at(VOTIVE, u, -.66 + .13 * (np.asarray(u, float) / SLAB) ** 2 + out, y)
+
+
+def valve():
+    """One half of an opened mould stands behind the two small figures and the enlargement: a dark hollow with a broken edge."""
+    c, front, side = frame(VOTIVE)
+    rng = np.random.default_rng(14)
+    m, k = 29, np.linspace(0, 1, 10)[:, None]
+    t = np.linspace(-1, 1, m)
+    high = 2.16 - .62 * np.abs(t) ** 2.6 + .11 * np.interp(t, np.linspace(-1, 1, 9), rng.uniform(-1, 1, 9)) + .03 * rng.uniform(-1, 1, m)
+    u = t[None] * SLAB * (1 - .06 * k ** 2)
+    g = 2 * .13 * u / SLAB ** 2
+    N = unit(front - side * g[..., None])
+    X = {}
+    for e, look, out in ((1, "calm", 0.0), (-1, "earth", -.085)):
+        P = slab(u, k * high[None], out - (.05 * (1 - k) ** 3 if e < 0 else 0 * k))
+        q.add("rest", look, P, N * e, np.stack([u, k * high[None]], -1), faces(10, m))
+        X[e] = P
+    for A, D, o in ((X[1][-1], X[-1][-1], UP), (X[1][:, 0], X[-1][:, 0], -side), (X[1][:, -1], X[-1][:, -1], side)):
+        P = np.stack([A, (A + D) / 2 + o * .02 * rng.uniform(.2, 1, len(A))[:, None], D])
+        M = normals(P)
+        M = M * np.where((M @ o) < 0, -1.0, 1.0)[..., None]
+        q.add("rest", "clayin", P, M, np.stack([np.stack([arc(A)] * 3), np.repeat(np.array([[0], [.045], [.09]]), len(A), 1)], -1), faces(3, len(A)))
+
+
+def pin(n, k, u, w, y):
+    """A thin pin of bronze behind a flat figure that does not stand by itself."""
+    s = size(n) * k
+    r = .0011 * max(1, k * .6)
+    b = w - s[2] / 2 - r
+    tube(q, "holder", "ring", at(VOTIVE, np.array([u, u, u]), np.array([b, b, b]), np.array([y - .004, y + s[1] * .3, y + s[1] * .62])), r, 5)
+
+
 def size(n):
     w = WORKS["thread"][n]
     return np.array([w["width"], w["height"], w["depth"]])
@@ -530,13 +601,19 @@ def hang(b, u, w, y):
 def held():
     """Trays of all works; gives the enlargements: number, scale, place."""
     larges = []
-    ends = {MOULD: lambda u, w, y: on_rim(u), CORE: lambda u, w, y: on_horse(u, w, y), NET: lambda u, w, y: on_rest(u, y)}
-    look = {MOULD: "cast", CORE: "pad", NET: "ring"}
+    ends = {MOULD: lambda u, w, y: on_rim(u), CORE: lambda u, w, y: on_horse(u, w, y), NET: lambda u, w, y: on_rest(u, y), VOTIVE: lambda u, w, y: (slab(u * 1.5, y - .16), unit(frame(VOTIVE)[1]))}
+    look = {MOULD: "cast", CORE: "pad", NET: "ring", VOTIVE: "ring"}
+    pillar()
+    valve()
     for n, (b, u, w, y) in SPOTS.items():
         s = size(n)
         if n in HANGS:
             hang(b, u, w, y)
             continue
+        if b == SMALL:
+            continue
+        if b == VOTIVE:
+            pin(n, 1, u, w, y)
         end = lambda *k: ends[b](*k) if b != MOULD else (ends[b](*k), None)
         hold = lambda p, r, e: tray(p, r, e[0] if e[1] is None else e[0] - e[1] * .03, look[b], e if e[1] is not None else None)
         hold(at(b, u, w, y), max(.055, .5 * math.hypot(s[0], s[2]) + .025) * (1.33 if b == MOULD else 1), end(u, w, y))
@@ -545,4 +622,6 @@ def held():
             p = at(b, u, w, y)
             hold(p, .5 * k * math.hypot(s[0], s[2]) + .03, end(u + (.24 if b == MOULD else 0), w, y))   # in the mould its arm passes beside the true piece
             larges.append((n, k, p))
+            if b == VOTIVE:
+                pin(n, k, u, w, y)
     return larges

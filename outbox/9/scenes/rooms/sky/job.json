@@ -1,7 +1,7 @@
 {
  "room": "sky",
  "web": true,
- "samples": 69,
+ "samples": 70,
  "seconds": 260,
  "exposure": 0.0,
  "sunPower": 0,
@@ -158,6 +158,89 @@
     1600,
     900
    ]
+  }
+ ],
+ "bake": {
+  "samples": 64,
+  "size": 2048
+ },
+ "captures": [
+  {
+   "file": "cap-1.npy",
+   "at": [
+    12.19,
+    48.6,
+    -10.97
+   ],
+   "samples": 24,
+   "wide": 2048,
+   "strips": true
+  },
+  {
+   "file": "cap-2.npy",
+   "at": [
+    16.64,
+    48.6,
+    2.34
+   ],
+   "samples": 24,
+   "wide": 2048,
+   "strips": true
+  },
+  {
+   "file": "cap-3.npy",
+   "at": [
+    10.35,
+    48.6,
+    13.74
+   ],
+   "samples": 24,
+   "wide": 2048,
+   "strips": true
+  },
+  {
+   "file": "cap-4.npy",
+   "at": [
+    -13.08,
+    48.6,
+    -10.22
+   ],
+   "samples": 24,
+   "wide": 2048,
+   "strips": true
+  },
+  {
+   "file": "cap-5.npy",
+   "at": [
+    -15.36,
+    48.6,
+    8.17
+   ],
+   "samples": 24,
+   "wide": 2048,
+   "strips": true
+  },
+  {
+   "file": "cap-6.npy",
+   "at": [
+    0.0,
+    48.8,
+    -17.4
+   ],
+   "samples": 24,
+   "wide": 2048,
+   "strips": true
+  },
+  {
+   "file": "cap-7.npy",
+   "at": [
+    0.0,
+    48.8,
+    17.4
+   ],
+   "samples": 24,
+   "wide": 2048,
+   "strips": true
   }
  ]
 }

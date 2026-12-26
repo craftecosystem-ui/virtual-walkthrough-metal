@@ -1,4 +1,5 @@
 """The drawn elevation: python sheet.py -> elevation.svg (all four walls unrolled at the middle radius, the crown from below, the section)."""
+import json
 import math
 from pathlib import Path
 
@@ -103,6 +104,22 @@ for i in range(12):
     line([(ox + m * .52 * math.sin(math.pi * u) ** .8 * math.sin(u * 3.6 + i * math.pi / 6), oy - m * (6.4 + 2.3 * u)) for u in t], stroke="#c9ced6", stroke_width=2)
 dot(ox, oy - 7.5 * m, 11, "#ffb05a")
 dot(ox, oy - 6.0 * m, .30 * m, "#3b4048", stroke="#aab2bb", stroke_width=1.5)
+# the great bar with its arms and branches, seen across the line from the back wall to the marked spot
+from scipy.interpolate import PchipInterpolator
+C0 = np.array([14.6185, -35.2922])
+side_ = np.array([-math.sin(math.radians(22.5)), math.cos(math.radians(22.5))])
+flat_ = lambda P: [(ox + m * float((p[[0, 2]] - C0) @ side_), oy - m * float(p[1])) for p in P]
+ways = {k: np.array(v[0], float) for k, v in json.loads((HERE / "ways.json").read_text(encoding="utf-8")).items() if not k.endswith("start")}
+for k, P in ways.items():
+    d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
+    Q = PchipInterpolator(d, P)(np.linspace(0, d[-1], 40))
+    wide = .24 if k in ("west", "east", "back west", "back east") else .16 if k.startswith("root") else .09
+    line(flat_(Q), stroke="#77808b", stroke_width=round(wide * m, 1), stroke_linecap="round", stroke_linejoin="round")
+bx = ox - 1.90 * m
+poly([(bx - .37 * m, oy), (bx + .37 * m, oy), (bx + .37 * m, oy - 2.14 * m), (bx - .37 * m, oy - 2.14 * m)], fill="#77808b", stroke="#c2c9d1", stroke_width=1)
+line([(bx, oy - 2.14 * m), (bx, oy - 2.02 * m)], stroke="#ff9a35", stroke_width=4)
+poly([(ox - .5 * m, oy), (ox + .5 * m, oy), (ox + .42 * m, oy - .45 * m), (ox - .42 * m, oy - .45 * m)], fill="#24282e", stroke="#c2c9d1", stroke_width=1)
+poly([(ox - .08 * m, oy - .45 * m), (ox + .08 * m, oy - .45 * m), (ox + .08 * m, oy - 1.75 * m), (ox - .08 * m, oy - 1.75 * m)], fill="#e2c98e")
 sp = (ox + 3.0 * m, oy - 1.62 * m)
 for r in Y.rows(F):
     if r["hole"] and r["k"] in (1, 3) and abs(r["f"] - .5) < .12:
@@ -110,6 +127,6 @@ for r in Y.rows(F):
         y = float(F.y_of_s(r["s"]))
         line([(ox + e * m * float(F.r(y)) * .86, oy - m * y), sp], stroke="#7fa6d8", stroke_width=.8, opacity=.8)
 line([(sp[0], oy), (sp[0], sp[1] - 8)], stroke="#e8e0d0", stroke_width=5)
-text(ox, 1258, "Section: every hole is punched in line with one spot; the clapper is a basket of twelve twisted bars with an ember in it", 15, a="middle")
+text(ox, 1258, "Section: every hole is punched in line with one spot; the clapper is a basket of twelve twisted bars with an ember in it; behind the Muse the great split bar", 15, a="middle")
 (HERE / "elevation.svg").write_text(f"<svg xmlns='http://www.w3.org/2000/svg' width='{W:.0f}' height='{H}' viewBox='0 0 {W:.0f} {H}'><rect width='100%' height='100%' fill='#101215'/>" + "".join(g) + "</svg>", encoding="utf-8")
 print("elevation.svg", (HERE / "elevation.svg").stat().st_size // 1000, "kB; rivets on laps", len(Y.rows(F)), "holes", sum(r["hole"] for r in Y.rows(F)), "seams", len(Y.seam(F)))

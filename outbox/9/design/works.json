@@ -11,7 +11,7 @@
   "silver": "silver",
   "gold": "gold",
   "lamp": "spots 1 to 22 sacred images on the inner side, 23 to 36 lamps, censers and vessels of worship on the outer side",
-  "crown": "twelve of the thirteen that are already there; spot 5 waits for a lion",
+  "crown": "twelve of the thirteen; spot 3 is free for now",
   "house": "household things on fourteen swings; spots 1 to 21 east, 22 to 42 west, 43 and 44 the two in the halls, 45 to 47 the three that came later in the east",
   "fire": "how a casting begins (metal, crucibles, moulds) and what comes out of a mould of clay; a field smithy"
  },
@@ -22,29 +22,30 @@
   "light": "COLOR_0 is no colour but the baked light of the stone museum: red is the openness to the sky, green the main light from (-0.72, 0.78, 0.62), blue the rim light from (0.8, 0.55, -0.62), each in the file's own frame.",
   "glass": "Parts named glass are clear sheets, in the near and full files only.",
   "far": "Far files have a picture layout of their own, with colour, shine and relief carried over from the full work. Openwork needs more triangles than the 2,400 of the others. Where a wall is thinner than the far file is exact, its inner side stands a little deeper inside, so that it does not cut through the outer one.",
-  "originals": "No original was changed. What was done to a copy stands under made and note."
+  "originals": "No original was changed. What was done to a copy stands under made and note.",
+  "held": "A work with the field held keeps its data here, but is not uploaded, not shown and not counted."
  },
  "totals": {
   "far": {
-   "works": 199,
-   "triangles": 641618,
-   "bytes": 36192088,
-   "pictureMemoryMB": 383.1,
-   "pictureMemoryOf": 129
+   "works": 206,
+   "triangles": 705386,
+   "bytes": 38558008,
+   "pictureMemoryMB": 389.2,
+   "pictureMemoryOf": 131
   },
   "near": {
-   "works": 199,
-   "triangles": 10837788,
-   "bytes": 418295176,
-   "pictureMemoryMB": 6107.2,
-   "pictureMemoryOf": 129
+   "works": 206,
+   "triangles": 12108327,
+   "bytes": 435792572,
+   "pictureMemoryMB": 6048.3,
+   "pictureMemoryOf": 131
   },
   "full": {
-   "works": 199,
-   "triangles": 48828149,
-   "bytes": 1430684892,
-   "pictureMemoryMB": 22444.7,
-   "pictureMemoryOf": 129
+   "works": 206,
+   "triangles": 49543763,
+   "bytes": 1467131520,
+   "pictureMemoryMB": 22598.6,
+   "pictureMemoryOf": 131
   }
  },
  "works": [
@@ -1488,7 +1489,7 @@
    "depth": 0.6467,
    "sizeAsStated": "20 7/8 × 24 × 26 3/4 in., 101 lb. (53.02 × 60.96 × 68 cm, 45.8 kg) 19 1/4 in. (48.9 cm) (object part, mouth)",
    "sizeFrom": "the file has its true size, checked against the text",
-   "sacred": false,
+   "sacred": true,
    "weapon": false,
    "rest": "stands by itself",
    "below": 0,
@@ -1596,7 +1597,7 @@
    "depth": 0.203,
    "sizeAsStated": "Overall: 24.5 x 20 cm (9 5/8 x 7 7/8 in.)",
    "sizeFrom": "the file has its true size, checked against the text",
-   "sacred": false,
+   "sacred": true,
    "weapon": false,
    "rest": "stands by itself",
    "below": 0,
@@ -1794,7 +1795,7 @@
    "depth": 0.1027,
    "sizeAsStated": "7 × 9 5/16 × 2 1/16 in., 2.9 lb. (17.78 × 23.65 × 5.24 cm, 1.3 kg) 3 7/8 × 3 1/16 in. (9.84 × 7.78 cm) (object part, foot)",
    "sizeFrom": "the file must be scaled to the size in the text",
-   "sacred": false,
+   "sacred": true,
    "weapon": false,
    "rest": "stands by itself",
    "below": 0,
@@ -2086,6 +2087,114 @@
     "notes": [
      "near: with its own layout 68302 triangles"
     ]
+   }
+  },
+  {
+   "id": "5bc151d9",
+   "model": "5bc151d954f74b238079726bf2205c23",
+   "title": "Shiva Nataraja (Lord of the Dance)",
+   "titleAsGiven": null,
+   "room": "bronze",
+   "spot": 10,
+   "where": "a wide bay of its own",
+   "height": 0.7281,
+   "width": 0.5075,
+   "depth": 0.2969,
+   "sizeAsStated": "28 in. (71.12 cm)",
+   "sizeFrom": "the file has its true size, checked against the text",
+   "sacred": true,
+   "weapon": false,
+   "rest": "stands by itself",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "on the model's own record",
+   "author": "Minneapolis Institute of Art",
+   "holder": "Minneapolis Institute of Art",
+   "number": "29.2",
+   "link": "https://sketchfab.com/3d-models/5bc151d954f74b238079726bf2205c23",
+   "record": "https://collections.artsmia.org/art/376",
+   "date": "c. 1100",
+   "place": "India",
+   "material": "Bronze",
+   "unknown": [],
+   "note": null,
+   "faults": "underside closed flat; very dark colour",
+   "mark": 4,
+   "source": "models/sketchfab/5bc151d954f74b238079726bf2205c23.gltf.zip",
+   "onDisk": true,
+   "sourceTriangles": 64000,
+   "files": {
+    "far": {
+     "file": "web/pieces/5bc151d9.far.glb",
+     "triangles": 2394,
+     "bytes": 204564,
+     "pictureMemoryMB": 3,
+     "pictures": {
+      "colour": [
+       "512x512"
+      ],
+      "shade, roughness, metalness": [
+       "256x256"
+      ],
+      "relief": [
+       "512x512"
+      ]
+     },
+     "movedMm": 3.83
+    },
+    "near": {
+     "file": "web/pieces/5bc151d9.glb",
+     "triangles": 34000,
+     "bytes": 2453168,
+     "pictureMemoryMB": 48,
+     "pictures": {
+      "colour": [
+       "2048x2048"
+      ],
+      "shade, roughness, metalness": [
+       "1024x1024"
+      ],
+      "relief": [
+       "2048x2048"
+      ]
+     },
+     "movedMm": 0.49
+    },
+    "full": {
+     "file": "web/pieces/5bc151d9.full.glb",
+     "triangles": 64000,
+     "bytes": 10939168,
+     "pictureMemoryMB": 184.3,
+     "pictures": {
+      "colour": [
+       "4096x4096 as it was"
+      ],
+      "shade, roughness, metalness": [
+       "1640x1640"
+      ],
+      "relief": [
+       "4096x4096"
+      ]
+     },
+     "movedMm": null
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -1.81
+     ],
+     [
+      "z",
+      0.57
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": "the source's own",
+    "notes": []
    }
   },
   {
@@ -4474,6 +4583,284 @@
    }
   },
   {
+   "id": "1eb5391a",
+   "model": "1eb5391a2e024243847caf107b39e5a8",
+   "title": "Bronze horse",
+   "titleAsGiven": null,
+   "room": "thread",
+   "spot": 13,
+   "where": "around",
+   "height": 0.2746,
+   "width": 0.3193,
+   "depth": 0.1815,
+   "sizeAsStated": "no size on the page",
+   "sizeFrom": "Size from the scan; the page gives no size. The numbers of the file were taken as millimetres, unchanged; the scanner named on the page measures in millimetres",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself on its four feet",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "on the model's own record",
+   "author": "Global Digital Heritage and GDH-Afrika",
+   "holder": "Museum of Archaeology, Paleontology, and Science (MAPS)",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/1eb5391a2e024243847caf107b39e5a8",
+   "record": null,
+   "date": null,
+   "place": "Burkina Faso, Bobo peoples",
+   "material": "bronze",
+   "unknown": [
+    "number",
+    "maker",
+    "date",
+    "size on the page"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "onDisk": false,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/1eb5391a.far.glb",
+     "triangles": 4500,
+     "bytes": 128532,
+     "pictureMemoryMB": 2.7,
+     "pictures": {
+      "colour": [
+       "512x512"
+      ],
+      "shade, roughness, metalness": [
+       "16x16"
+      ],
+      "relief": [
+       "512x512"
+      ]
+     },
+     "movedMm": null
+    },
+    "near": {
+     "file": "web/pieces/1eb5391a.glb",
+     "triangles": 34000,
+     "bytes": 1359044,
+     "pictureMemoryMB": 42.7,
+     "pictures": {
+      "colour": [
+       "2048x2048"
+      ],
+      "shade, roughness, metalness": [
+       "16x16"
+      ],
+      "relief": [
+       "2048x2048"
+      ]
+     },
+     "movedMm": null
+    },
+    "full": {
+     "file": "web/pieces/1eb5391a.full.glb",
+     "triangles": 290000,
+     "bytes": 4722608,
+     "pictureMemoryMB": 170.7,
+     "pictures": {
+      "colour": [
+       "4096x4096"
+      ],
+      "shade, roughness, metalness": [
+       "16x16"
+      ],
+      "relief": [
+       "4096x4096"
+      ]
+     },
+     "movedMm": null
+    }
+   }
+  },
+  {
+   "id": "29da1ea9",
+   "model": "29da1ea9761d4eaea1a181abe225727d",
+   "title": "Tunjo, votive figure",
+   "titleAsGiven": null,
+   "room": "thread",
+   "spot": 14,
+   "where": "around",
+   "height": 0.0589,
+   "width": 0.0222,
+   "depth": 0.0063,
+   "sizeAsStated": "length 5.9 cm, width 2.1 cm",
+   "sizeFrom": "scaled to the stated length of 5.9 cm",
+   "sacred": true,
+   "weapon": false,
+   "rest": "needs a holder; it is flat and thin and does not stand by itself",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "on the model's own record",
+   "author": "The Hunt Museum",
+   "holder": "The Hunt Museum, Limerick",
+   "number": "HCM 310",
+   "link": "https://sketchfab.com/3d-models/29da1ea9761d4eaea1a181abe225727d",
+   "record": null,
+   "date": "7th to 17th century",
+   "place": "Colombia, Muisca culture",
+   "material": "gold and other metal",
+   "unknown": [],
+   "note": "The enlargement behind the two figures shows this one, seven times its size.",
+   "faults": "A paper label and the museum's number are on the back.",
+   "mark": null,
+   "onDisk": false,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/29da1ea9.far.glb",
+     "triangles": 1498,
+     "bytes": 157496,
+     "pictureMemoryMB": 2.7,
+     "pictures": {
+      "colour": [
+       "512x512"
+      ],
+      "shade, roughness, metalness": [
+       "16x16"
+      ],
+      "relief": [
+       "512x512"
+      ]
+     },
+     "movedMm": null
+    },
+    "near": {
+     "file": "web/pieces/29da1ea9.glb",
+     "triangles": 34000,
+     "bytes": 1033268,
+     "pictureMemoryMB": 42.7,
+     "pictures": {
+      "colour": [
+       "2048x2048"
+      ],
+      "shade, roughness, metalness": [
+       "16x16"
+      ],
+      "relief": [
+       "2048x2048"
+      ]
+     },
+     "movedMm": null
+    },
+    "full": {
+     "file": "web/pieces/29da1ea9.full.glb",
+     "triangles": 290000,
+     "bytes": 3250148,
+     "pictureMemoryMB": 42.7,
+     "pictures": {
+      "colour": [
+       "2048x2048"
+      ],
+      "shade, roughness, metalness": [
+       "16x16"
+      ],
+      "relief": [
+       "2048x2048"
+      ]
+     },
+     "movedMm": null
+    }
+   }
+  },
+  {
+   "id": "ea455bf6",
+   "model": "ea455bf6fc7e49e696dfa01da65d8303",
+   "title": "Tunjo, votive figure",
+   "titleAsGiven": null,
+   "room": "thread",
+   "spot": 15,
+   "where": "around",
+   "height": 0.045,
+   "width": 0.0123,
+   "depth": 0.0039,
+   "sizeAsStated": "length 4.5 cm, width 1.6 cm",
+   "sizeFrom": "scaled to the stated length of 4.5 cm; at this length the scan is 1.24 cm wide; the page says 1.6 cm. The two differ",
+   "sacred": true,
+   "weapon": false,
+   "rest": "needs a holder; it is flat and thin and does not stand by itself",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "on the model's own record",
+   "author": "The Hunt Museum",
+   "holder": "The Hunt Museum, Limerick",
+   "number": "HCM 309",
+   "link": "https://sketchfab.com/3d-models/ea455bf6fc7e49e696dfa01da65d8303",
+   "record": null,
+   "date": "7th to 17th century",
+   "place": "Colombia, Muisca culture",
+   "material": "gold and other metal",
+   "unknown": [],
+   "note": null,
+   "faults": "The museum's number is written on the back; some places of the scan are filled in plainly.",
+   "mark": null,
+   "onDisk": false,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/ea455bf6.far.glb",
+     "triangles": 1500,
+     "bytes": 111368,
+     "pictureMemoryMB": 2.7,
+     "pictures": {
+      "colour": [
+       "512x512"
+      ],
+      "shade, roughness, metalness": [
+       "16x16"
+      ],
+      "relief": [
+       "512x512"
+      ]
+     },
+     "movedMm": null
+    },
+    "near": {
+     "file": "web/pieces/ea455bf6.glb",
+     "triangles": 34000,
+     "bytes": 1286220,
+     "pictureMemoryMB": 42.7,
+     "pictures": {
+      "colour": [
+       "2048x2048"
+      ],
+      "shade, roughness, metalness": [
+       "16x16"
+      ],
+      "relief": [
+       "2048x2048"
+      ]
+     },
+     "movedMm": null
+    },
+    "full": {
+     "file": "web/pieces/ea455bf6.full.glb",
+     "triangles": 290000,
+     "bytes": 3637672,
+     "pictureMemoryMB": 42.7,
+     "pictures": {
+      "colour": [
+       "2048x2048"
+      ],
+      "shade, roughness, metalness": [
+       "16x16"
+      ],
+      "relief": [
+       "2048x2048"
+      ]
+     },
+     "movedMm": null
+    }
+   }
+  },
+  {
    "id": "b18ec4cc",
    "model": "b18ec4ccf2f54e19b424c36e2526e406",
    "title": "Muse with Violin Screen",
@@ -4493,6 +4880,7 @@
    "licence": "CC0 1.0",
    "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
    "licenceRead": "in the museum's own open record",
+   "held": "Not to be uploaded or shown for now: the museum's record says CC0 1.0, the page of the model names a right of Rose Iron Works Collections. The museum has to answer first.",
    "author": "Cleveland Museum of Art",
    "holder": "Cleveland Museum of Art",
    "number": "2020.216",
@@ -5400,6 +5788,215 @@
     "notes": [
      "near: with its own layout 64102 triangles"
     ]
+   }
+  },
+  {
+   "id": "mon-ironhammerhead",
+   "model": "mon-ironhammerhead",
+   "title": "Head of a hammer from Monticello",
+   "titleAsGiven": null,
+   "room": "iron",
+   "spot": 10,
+   "where": "around",
+   "height": 0.021497,
+   "width": 0.11354,
+   "depth": 0.024394,
+   "sizeAsStated": null,
+   "sizeFrom": "the file's own numbers, read as millimetres; the page gives no measures",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies by itself",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "on the record of the data set",
+   "author": "University of Virginia Library and Thomas Jefferson Foundation at Monticello",
+   "holder": "Thomas Jefferson Foundation at Monticello",
+   "number": "16-2212T-DRS-00006",
+   "link": "https://doi.org/10.18130/V3/XOCSXO",
+   "record": null,
+   "date": null,
+   "place": "Monticello, Virginia, United States",
+   "material": "Iron",
+   "unknown": [
+    "date"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/mon-ironhammerhead.far.glb",
+     "triangles": 4000,
+     "bytes": 48948,
+     "pictureMemoryMB": null
+    },
+    "near": {
+     "file": "web/pieces/mon-ironhammerhead.glb",
+     "triangles": 50000,
+     "bytes": 328452,
+     "pictureMemoryMB": null
+    },
+    "full": {
+     "file": "web/pieces/mon-ironhammerhead.full.glb",
+     "triangles": 53330,
+     "bytes": 341108,
+     "pictureMemoryMB": null
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": 0.001,
+    "estimated": "the scan holds only the shape: its one brown is a setting of the program, roughness 0.8 and not metal are our estimate",
+    "normals": null,
+    "notes": []
+   }
+  },
+  {
+   "id": "1fce28ba",
+   "model": "1fce28ba",
+   "title": "Door lock from a burnt house",
+   "titleAsGiven": null,
+   "room": "iron",
+   "spot": 11,
+   "where": "around",
+   "height": 0.148197,
+   "width": 0.239991,
+   "depth": 0.062028,
+   "sizeAsStated": "length, 27.8 cm; width, 14.8 cm; thickness, 3.0 cm",
+   "sizeFrom": "estimated: 24 cm over all, the mean length of four door locks whose museums state a size; page and scan differ in their proportions",
+   "sacred": false,
+   "weapon": false,
+   "rest": "needs a holder: it was screwed to a door",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Abigail Gancz",
+   "holder": "North Carolina Archaeological Collection, Research Laboratories of Archaeology, University of North Carolina at Chapel Hill",
+   "number": "2583a155",
+   "link": "https://sketchfab.com/3d-models/1fce28ba5c2e499f920552fa856941d1",
+   "record": null,
+   "date": "19th century",
+   "place": "Second President's House, campus of the University of North Carolina, Chapel Hill, United States",
+   "material": "iron and brass",
+   "unknown": [],
+   "note": "The museum's page gives 27.8 x 14.8 x 3.0 cm, but the scan has other proportions. Shown here at about 24 cm, estimated from similar door locks.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/1fce28ba.far.glb",
+     "triangles": 25640,
+     "bytes": 514992,
+     "pictureMemoryMB": null
+    },
+    "near": {
+     "file": "web/pieces/1fce28ba.glb",
+     "triangles": 120000,
+     "bytes": 2954056,
+     "pictureMemoryMB": null
+    },
+    "full": {
+     "file": "web/pieces/1fce28ba.full.glb",
+     "triangles": 1157115,
+     "bytes": 11609736,
+     "pictureMemoryMB": null
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -0.271
+     ],
+     [
+      "y",
+      0.973
+     ],
+     [
+      "z",
+      -0.302
+     ]
+    ],
+    "scale": null,
+    "estimated": "the size",
+    "normals": null,
+    "notes": []
+   }
+  },
+  {
+   "id": "mon-ironanvilhardy",
+   "model": "mon-ironanvilhardy",
+   "title": "Hardy from a smith's shop",
+   "titleAsGiven": null,
+   "room": "iron",
+   "spot": 110,
+   "where": "around",
+   "height": 0.01734,
+   "width": 0.060877,
+   "depth": 0.037191,
+   "sizeAsStated": null,
+   "sizeFrom": "the file's own numbers, read as millimetres; the page gives no measures",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies by itself",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "on the record of the data set",
+   "author": "University of Virginia Library and Thomas Jefferson Foundation at Monticello",
+   "holder": "Thomas Jefferson Foundation at Monticello",
+   "number": "113-674AA-NOS-00323",
+   "link": "https://doi.org/10.18130/V3/XOCSXO",
+   "record": null,
+   "date": "The shop: about 1794 to the early 1800s",
+   "place": "Monticello, Virginia, United States",
+   "material": "Iron",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/mon-ironanvilhardy.far.glb",
+     "triangles": 5000,
+     "bytes": 110508,
+     "pictureMemoryMB": null
+    },
+    "near": {
+     "file": "web/pieces/mon-ironanvilhardy.glb",
+     "triangles": 100000,
+     "bytes": 1096000,
+     "pictureMemoryMB": null
+    },
+    "full": {
+     "file": "web/pieces/mon-ironanvilhardy.full.glb",
+     "triangles": 114822,
+     "bytes": 1220144,
+     "pictureMemoryMB": null
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      90
+     ]
+    ],
+    "scale": 0.001,
+    "estimated": "roughness 0.8 and not metal are our estimate",
+    "normals": null,
+    "notes": []
    }
   },
   {
@@ -6928,207 +7525,136 @@
    }
   },
   {
-   "id": "928b2980",
-   "model": "928b298099a2411a89d4a5946c197b34",
-   "title": "Punch-marked silver coin, Mauryan",
-   "titleAsGiven": "Mauryan Period Purana, Silver Coin",
+   "id": "a8255220",
+   "model": "a8255220644f492a992d80986b1da8d2",
+   "title": "Covered Tureen on Stand (Pot-à-oille)",
+   "titleAsGiven": "1977.182 Covered Tureen on Stand (Pot-à-oille)",
    "room": "silver",
    "spot": 7,
    "where": "around",
-   "height": 0.0122,
-   "width": 0.0133,
-   "depth": 0.0027,
-   "sizeAsStated": "12.34 x 13.31 mm, 3.3 g",
-   "sizeFrom": "the file must be scaled to the size in the text",
+   "height": 0.3761,
+   "width": 0.4537,
+   "depth": 0.3796,
+   "sizeAsStated": "37.1 x 37.9 x 45.1 cm",
+   "sizeFrom": "the file's own scale, in metres; it agrees with the museum's record within 1.5 per cent",
    "sacred": false,
    "weapon": false,
-   "rest": "needs a holder",
+   "rest": "stands by itself",
    "below": 0,
-   "licence": "CC BY 4.0",
-   "licenceLink": "http://creativecommons.org/licenses/by/4.0/",
-   "licenceRead": "on the model's own record",
-   "author": "Frank McMains",
-   "holder": null,
-   "number": null,
-   "link": "https://sketchfab.com/3d-models/928b298099a2411a89d4a5946c197b34",
-   "record": null,
-   "date": "322 to 185 BCE",
-   "place": "India",
-   "material": "silver",
-   "unknown": [
-    "holder",
-    "number"
-   ],
-   "note": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Cleveland Museum of Art",
+   "holder": "Cleveland Museum of Art",
+   "number": "1977.182",
+   "link": "https://sketchfab.com/3d-models/a8255220644f492a992d80986b1da8d2",
+   "record": "https://www.clevelandart.org/art/1977.182",
+   "date": "1735–38",
+   "place": "France, Paris",
+   "material": "Silver",
+   "unknown": [],
+   "note": "Sold to an anonymous buyer in 1925/26; the record names no owner until the dealer of 1977.",
    "faults": null,
-   "mark": 5,
-   "source": "models/sketchfab/928b298099a2411a89d4a5946c197b34.gltf.zip",
-   "onDisk": true,
-   "sourceTriangles": 200000,
+   "mark": 4,
+   "source": "silver-4a-draw.zip",
+   "onDisk": false,
+   "sourceTriangles": 1107801,
    "files": {
     "far": {
-     "file": "web/pieces/928b2980.far.glb",
-     "triangles": 2400,
-     "bytes": 131092,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 0.03
+     "file": "web/pieces/a8255220.far.glb",
+     "triangles": 9994,
+     "bytes": 1035456,
+     "pictureMemoryMB": 13
     },
     "near": {
-     "file": "web/pieces/928b2980.glb",
-     "triangles": 34000,
-     "bytes": 2203332,
-     "pictureMemoryMB": 48,
-     "pictures": {
-      "colour": [
-       "2048x2048"
-      ],
-      "shade, roughness, metalness": [
-       "1024x1024"
-      ],
-      "relief": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": 0.01
+     "file": "web/pieces/a8255220.glb",
+     "triangles": 234256,
+     "bytes": 5970396,
+     "pictureMemoryMB": 50
     },
     "full": {
-     "file": "web/pieces/928b2980.full.glb",
-     "triangles": 200000,
-     "bytes": 7807552,
-     "pictureMemoryMB": 192,
-     "pictures": {
-      "colour": [
-       "4096x4096"
-      ],
-      "shade, roughness, metalness": [
-       "2048x2048"
-      ],
-      "relief": [
-       "4096x4096"
-      ]
-     },
-     "movedMm": null
+     "file": "web/pieces/a8255220.full.glb",
+     "triangles": 376801,
+     "bytes": 16877664,
+     "pictureMemoryMB": 201
     }
    },
    "made": {
-    "turn": [],
-    "scale": 0.0168,
+    "turn": [
+     [
+      "y",
+      -90
+     ]
+    ],
+    "scale": 1,
     "estimated": null,
     "normals": "the source's own",
     "notes": []
    }
   },
   {
-   "id": "19d374be",
-   "model": "19d374beda1f4e88a34f8e829f3c6e45",
-   "title": "Silver rupee in the name of Shah Alam II, Chhatarpur",
-   "titleAsGiven": "Silver Rupee of Shah Alam II",
+   "id": "e116b0be",
+   "model": "e116b0be4ad74b729a3574773ba0ae5f",
+   "title": "Beaker",
+   "titleAsGiven": "Silver Vessels",
    "room": "silver",
    "spot": 8,
    "where": "around",
-   "height": 0.0193,
-   "width": 0.02,
-   "depth": 0.0044,
-   "sizeAsStated": "19.97 mm, 11.2 g",
-   "sizeFrom": "the file must be scaled to the size in the text",
+   "height": 0.1019,
+   "width": 0.1377,
+   "depth": 0.1073,
+   "sizeAsStated": "diameter 10.2 cm; overall 10.2 cm",
+   "sizeFrom": "scaled by one factor to the height",
    "sacred": false,
    "weapon": false,
-   "rest": "needs a holder",
+   "rest": "stands by itself",
    "below": 0,
-   "licence": "CC BY 4.0",
-   "licenceLink": "http://creativecommons.org/licenses/by/4.0/",
-   "licenceRead": "on the model's own record",
-   "author": "Frank McMains",
-   "holder": null,
-   "number": null,
-   "link": "https://sketchfab.com/3d-models/19d374beda1f4e88a34f8e829f3c6e45",
-   "record": null,
-   "date": "1767 to 1771, year 11",
-   "place": "Chhatarpur",
-   "material": "silver",
-   "unknown": [
-    "holder",
-    "number"
-   ],
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Cleveland Museum of Art",
+   "holder": "Cleveland Museum of Art",
+   "number": "1988.67.2",
+   "link": "https://sketchfab.com/3d-models/e116b0be4ad74b729a3574773ba0ae5f",
+   "record": "https://clevelandart.org/art/1988.67.2",
+   "date": "c. late 600s–early 700s",
+   "place": "Central Asia (Sogdiana) or Tibet",
+   "material": "Silver with gilding",
+   "unknown": [],
    "note": null,
    "faults": null,
    "mark": 5,
-   "source": "models/sketchfab/19d374beda1f4e88a34f8e829f3c6e45.gltf.zip",
-   "onDisk": true,
-   "sourceTriangles": 200000,
+   "source": "silver-4b-draw.zip",
+   "onDisk": false,
+   "sourceTriangles": 295636,
    "files": {
     "far": {
-     "file": "web/pieces/19d374be.far.glb",
-     "triangles": 2400,
-     "bytes": 135836,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 0.06
+     "file": "web/pieces/e116b0be.far.glb",
+     "triangles": 2999,
+     "bytes": 182804,
+     "pictureMemoryMB": 3
     },
     "near": {
-     "file": "web/pieces/19d374be.glb",
-     "triangles": 34000,
-     "bytes": 1956152,
-     "pictureMemoryMB": 48,
-     "pictures": {
-      "colour": [
-       "2048x2048"
-      ],
-      "shade, roughness, metalness": [
-       "1024x1024"
-      ],
-      "relief": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": 0.02
+     "file": "web/pieces/e116b0be.glb",
+     "triangles": 34687,
+     "bytes": 2151696,
+     "pictureMemoryMB": 50
     },
     "full": {
-     "file": "web/pieces/19d374be.full.glb",
-     "triangles": 200000,
-     "bytes": 6878208,
-     "pictureMemoryMB": 192,
-     "pictures": {
-      "colour": [
-       "4096x4096"
-      ],
-      "shade, roughness, metalness": [
-       "2048x2048"
-      ],
-      "relief": [
-       "4096x4096"
-      ]
-     },
-     "movedMm": null
+     "file": "web/pieces/e116b0be.full.glb",
+     "triangles": 295636,
+     "bytes": 7857104,
+     "pictureMemoryMB": 201
     }
    },
    "made": {
     "turn": [],
-    "scale": 0.03292,
-    "estimated": "metalness and roughness are our estimate from the photograph; the photograph made 1.7 times as bright",
+    "scale": 1,
+    "estimated": null,
     "normals": "the source's own",
-    "notes": []
+    "notes": [
+     "Changed by us: the scan gives the beaker only in part as metal, on average about 45 %. In the hall it did not look like silver. Its whole surface is now set as metal, because it is silver with gilding. Colour, relief and roughness are the scan's own."
+    ]
    }
   },
   {
@@ -7137,7 +7663,7 @@
    "title": "Raft Cup",
    "titleAsGiven": null,
    "room": "silver",
-   "spot": 9,
+   "spot": 11,
    "where": "around",
    "height": 0.1616,
    "width": 0.1912,
@@ -7151,6 +7677,7 @@
    "licence": "CC0 1.0",
    "licenceLink": "http://creativecommons.org/publicdomain/zero/1.0/",
    "licenceRead": "on the model's own record",
+   "held": "Waiting, not shown yet: its model is being prepared anew and the room has no stand for it so far.",
    "author": "Cleveland Museum of Art",
    "holder": "Cleveland Museum of Art",
    "number": "1977.7",
@@ -8565,114 +9092,6 @@
    }
   },
   {
-   "id": "5bc151d9",
-   "model": "5bc151d954f74b238079726bf2205c23",
-   "title": "Shiva Nataraja (Lord of the Dance)",
-   "titleAsGiven": null,
-   "room": "lamp",
-   "spot": 3,
-   "where": "inner side",
-   "height": 0.7281,
-   "width": 0.5075,
-   "depth": 0.2969,
-   "sizeAsStated": "28 in. (71.12 cm)",
-   "sizeFrom": "the file has its true size, checked against the text",
-   "sacred": true,
-   "weapon": false,
-   "rest": "stands by itself",
-   "below": 0,
-   "licence": "CC0 1.0",
-   "licenceLink": "http://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "on the model's own record",
-   "author": "Minneapolis Institute of Art",
-   "holder": "Minneapolis Institute of Art",
-   "number": "29.2",
-   "link": "https://sketchfab.com/3d-models/5bc151d954f74b238079726bf2205c23",
-   "record": "https://collections.artsmia.org/art/376",
-   "date": "c. 1100",
-   "place": "India",
-   "material": "Bronze",
-   "unknown": [],
-   "note": null,
-   "faults": "underside closed flat; very dark colour",
-   "mark": 4,
-   "source": "models/sketchfab/5bc151d954f74b238079726bf2205c23.gltf.zip",
-   "onDisk": true,
-   "sourceTriangles": 64000,
-   "files": {
-    "far": {
-     "file": "web/pieces/5bc151d9.far.glb",
-     "triangles": 2394,
-     "bytes": 204564,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 3.83
-    },
-    "near": {
-     "file": "web/pieces/5bc151d9.glb",
-     "triangles": 34000,
-     "bytes": 2453168,
-     "pictureMemoryMB": 48,
-     "pictures": {
-      "colour": [
-       "2048x2048"
-      ],
-      "shade, roughness, metalness": [
-       "1024x1024"
-      ],
-      "relief": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": 0.49
-    },
-    "full": {
-     "file": "web/pieces/5bc151d9.full.glb",
-     "triangles": 64000,
-     "bytes": 10939168,
-     "pictureMemoryMB": 184.3,
-     "pictures": {
-      "colour": [
-       "4096x4096 as it was"
-      ],
-      "shade, roughness, metalness": [
-       "1640x1640"
-      ],
-      "relief": [
-       "4096x4096"
-      ]
-     },
-     "movedMm": null
-    }
-   },
-   "made": {
-    "turn": [
-     [
-      "x",
-      -1.81
-     ],
-     [
-      "z",
-      0.57
-     ]
-    ],
-    "scale": 1,
-    "estimated": null,
-    "normals": "the source's own",
-    "notes": []
-   }
-  },
-  {
    "id": "6ca1b0e9",
    "model": "6ca1b0e974fb45deb964ba10c240d67b",
    "title": "Miniature Votive Stupa",
@@ -8781,107 +9200,6 @@
     ],
     "scale": 1,
     "estimated": null,
-    "normals": "the source's own",
-    "notes": []
-   }
-  },
-  {
-   "id": "9fde8186",
-   "model": "9fde8186d8df41aabf8ac5ce5335c94b",
-   "title": "Baby Krishna, the butter thief",
-   "titleAsGiven": "“Baby Krishna, The Butter Thief” Figurine",
-   "room": "lamp",
-   "spot": 5,
-   "where": "inner side",
-   "height": 0.1016,
-   "width": 0.098,
-   "depth": 0.0827,
-   "sizeAsStated": "about 3 x 3.5 x 4 inches",
-   "sizeFrom": "the size in the text and the file disagree, though the maker's other files are true",
-   "sacred": true,
-   "weapon": false,
-   "rest": "stands by itself",
-   "below": 0,
-   "licence": "CC BY 4.0",
-   "licenceLink": "http://creativecommons.org/licenses/by/4.0/",
-   "licenceRead": "on the model's own record",
-   "author": "Tyler Jackson",
-   "holder": null,
-   "number": null,
-   "link": "https://sketchfab.com/3d-models/9fde8186d8df41aabf8ac5ce5335c94b",
-   "record": null,
-   "date": null,
-   "place": null,
-   "material": "bronze, cast",
-   "unknown": [
-    "date",
-    "place",
-    "holder",
-    "number"
-   ],
-   "note": null,
-   "faults": "age and origin are not stated; the hollows are dark from the picture",
-   "mark": 4,
-   "source": "models/sketchfab/9fde8186d8df41aabf8ac5ce5335c94b.gltf.zip",
-   "onDisk": true,
-   "sourceTriangles": 200000,
-   "files": {
-    "far": {
-     "file": "web/pieces/9fde8186.far.glb",
-     "triangles": 2400,
-     "bytes": 155176,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 0.73
-    },
-    "near": {
-     "file": "web/pieces/9fde8186.glb",
-     "triangles": 34000,
-     "bytes": 1598140,
-     "pictureMemoryMB": 48,
-     "pictures": {
-      "colour": [
-       "2048x2048"
-      ],
-      "shade, roughness, metalness": [
-       "1024x1024"
-      ],
-      "relief": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": 0.14
-    },
-    "full": {
-     "file": "web/pieces/9fde8186.full.glb",
-     "triangles": 200000,
-     "bytes": 3731248,
-     "pictureMemoryMB": 106.7,
-     "pictures": {
-      "colour": [
-       "4096x4096"
-      ],
-      "shade, roughness, metalness": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": null
-    }
-   },
-   "made": {
-    "turn": [],
-    "scale": 0.7028,
-    "estimated": "metalness and roughness are our estimate from the photograph",
     "normals": "the source's own",
     "notes": []
    }
@@ -9091,108 +9409,69 @@
    }
   },
   {
-   "id": "a0f8ccfe",
-   "model": "a0f8ccfed40846c1acdca303a7c94909",
-   "title": "Rta mgrin (Hayagriva)",
+   "id": "11c7bd3d",
+   "model": "11c7bd3d777c4406a63054a529fe89c2",
+   "title": "Hand-bell from the church of Saint Fillan",
    "titleAsGiven": null,
    "room": "lamp",
    "spot": 8,
    "where": "inner side",
-   "height": 0.2161,
-   "width": 0.1668,
-   "depth": 0.0808,
-   "sizeAsStated": "9 × 6 11/16 × 3 5/8 in. (22.86 × 16.99 × 9.21 cm)",
-   "sizeFrom": "the file has its true size, checked against the text",
+   "height": 0.3389,
+   "width": 0.1814,
+   "depth": 0.1502,
+   "sizeAsStated": "height 33.3 cm",
+   "sizeFrom": "the file's own scale; 33.9 cm with the handle, the page says 33.3",
    "sacred": true,
    "weapon": false,
-   "rest": "stands by itself",
+   "rest": "stands, does not hang: by itself on its lower edge; raised, never on the floor",
    "below": 0,
-   "licence": "CC0 1.0",
-   "licenceLink": "http://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "on the model's own record",
-   "author": "Minneapolis Institute of Art",
-   "holder": "Minneapolis Institute of Art",
-   "number": "2019.50",
-   "link": "https://sketchfab.com/3d-models/a0f8ccfed40846c1acdca303a7c94909",
-   "record": "https://collections.artsmia.org/art/132174",
-   "date": "18th century",
-   "place": "Tibet",
-   "material": "Copper alloy, semi-precious stones",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Open Virtual Worlds",
+   "holder": "Perth Museum & Art Gallery",
+   "number": "PERGM 3/1939",
+   "link": "https://sketchfab.com/3d-models/11c7bd3d777c4406a63054a529fe89c2",
+   "record": null,
+   "date": "Early Christian, perhaps 8th century",
+   "place": "Kept at Struan, Perthshire, Scotland",
+   "material": "Iron, bronze",
    "unknown": [],
-   "note": null,
-   "faults": "Dark. Only one photograph; the relief is made from the shape alone.",
-   "mark": 4,
-   "source": "models/sketchfab/a0f8ccfed40846c1acdca303a7c94909.gltf.zip",
-   "onDisk": true,
-   "sourceTriangles": 62792,
+   "note": "The colour is untouched and very dark: the bell needs a lamp of its own. The scan states metal 0 and roughness 0.6, unchanged.",
+   "faults": "99 floating crumbs of the scan (833 triangles), which hung free in the air, are left out of all three files; all 1,373 other loose crumbs are kept in near and full. In the far file only, 1,347 pinholes of up to 5 mm are closed; it is not known whether they come from the scanning or from rust. Near and full keep every hole. The near file (152,990 triangles) lies at most 0.572 mm from the scan, the full one (288,313) 0.565 mm, each at one spot; 99.9 % lies within 0.21 mm. The far file (4,888 triangles) has lost many of the loose crumbs: its worst spot, 8.482 mm, is a missing crumb of 80 triangles. Without the crumbs it lies at most 5.16 mm from the scan; our usual limit is 4 mm.",
+   "mark": null,
+   "source": null,
+   "onDisk": false,
+   "sourceTriangles": null,
    "files": {
     "far": {
-     "file": "web/pieces/a0f8ccfe.far.glb",
-     "triangles": 2398,
-     "bytes": 202756,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 1.54
+     "file": "web/pieces/11c7bd3d.far.glb",
+     "triangles": 4888,
+     "bytes": 209456,
+     "pictureMemoryMB": 3
     },
     "near": {
-     "file": "web/pieces/a0f8ccfe.glb",
-     "triangles": 34000,
-     "bytes": 1694424,
-     "pictureMemoryMB": 48,
-     "pictures": {
-      "colour": [
-       "2048x2048"
-      ],
-      "shade, roughness, metalness": [
-       "1024x1024"
-      ],
-      "relief": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": 0.19
+     "file": "web/pieces/11c7bd3d.glb",
+     "triangles": 152990,
+     "bytes": 3025496,
+     "pictureMemoryMB": 45
     },
     "full": {
-     "file": "web/pieces/a0f8ccfe.full.glb",
-     "triangles": 62792,
-     "bytes": 5378064,
-     "pictureMemoryMB": 106.7,
-     "pictures": {
-      "colour": [
-       "4096x4096 as it was"
-      ],
-      "shade, roughness, metalness": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": null
+     "file": "web/pieces/11c7bd3d.full.glb",
+     "triangles": 288313,
+     "bytes": 7679736,
+     "pictureMemoryMB": 179
     }
    },
    "made": {
-    "turn": [
-     [
-      "x",
-      -3.58
-     ],
-     [
-      "z",
-      -1.27
-     ]
-    ],
+    "turn": [],
     "scale": 1,
-    "estimated": "metalness and roughness are our estimate from the photograph",
-    "normals": "the source's own",
-    "notes": []
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
    }
   },
   {
@@ -10948,223 +11227,74 @@
    }
   },
   {
-   "id": "024b32db",
-   "model": "024b32dbda7f4e8685979af2bb5446a7",
-   "title": "Lamp stand with a youth",
-   "titleAsGiven": "Lampadari",
-   "room": "lamp",
-   "spot": 26,
-   "where": "outer side",
-   "height": 0.64,
-   "width": 0.2732,
-   "depth": 0.2759,
-   "sizeAsStated": "64 cm high; base 26 x 26 x 16.7 cm",
-   "sizeFrom": "scaled to the height given in the text",
-   "sacred": false,
-   "weapon": false,
-   "rest": "stands by itself",
-   "below": 0,
-   "licence": "CC BY 4.0",
-   "licenceLink": "http://creativecommons.org/licenses/by/4.0/",
-   "licenceRead": "on the model's own record",
-   "author": "Giravolt",
-   "holder": null,
-   "number": "2341",
-   "link": "https://sketchfab.com/3d-models/024b32dbda7f4e8685979af2bb5446a7",
-   "record": null,
-   "date": "1st to 2nd century CE",
-   "place": null,
-   "material": "bronze, cast by the lost-wax method",
-   "unknown": [
-    "place",
-    "holder"
-   ],
-   "note": null,
-   "faults": null,
-   "mark": null,
-   "source": "models/sketchfab/024b32dbda7f4e8685979af2bb5446a7.gltf.zip",
-   "onDisk": true,
-   "sourceTriangles": 580664,
-   "files": {
-    "far": {
-     "file": "web/pieces/024b32db.far.glb",
-     "triangles": 2396,
-     "bytes": 159300,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 2.65
-    },
-    "near": {
-     "file": "web/pieces/024b32db.glb",
-     "triangles": 34000,
-     "bytes": 1467056,
-     "pictureMemoryMB": 48,
-     "pictures": {
-      "colour": [
-       "2048x2048"
-      ],
-      "shade, roughness, metalness": [
-       "1024x1024"
-      ],
-      "relief": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": 0.78
-    },
-    "full": {
-     "file": "web/pieces/024b32db.full.glb",
-     "triangles": 580664,
-     "bytes": 6170688,
-     "pictureMemoryMB": 99,
-     "pictures": {
-      "colour": [
-       "4096x4096"
-      ],
-      "shade, roughness, metalness": [
-       "1640x1640"
-      ]
-     },
-     "movedMm": null
-    }
-   },
-   "made": {
-    "turn": [
-     [
-      "x",
-      4.35
-     ],
-     [
-      "z",
-      4.35
-     ]
-    ],
-    "scale": 0.10715389542179188,
-    "estimated": "metalness and roughness are our estimate from the photograph; the photograph made 1.6 times as bright",
-    "normals": "the source's own",
-    "notes": []
-   }
-  },
-  {
-   "id": "52a0567c",
-   "model": "52a0567cbd5d4d6b859ade1ce730d089",
-   "title": "Oil lamp in the shape of a head",
-   "titleAsGiven": "Llàntia - MNAT 2865",
+   "id": "c9244485",
+   "model": "c924448579f5415dbfb1825b985fccb4",
+   "title": "Roman lamp in the form of an eagle",
+   "titleAsGiven": null,
    "room": "lamp",
    "spot": 27,
    "where": "outer side",
-   "height": 0.0486,
-   "width": 0.0428,
-   "depth": 0.0798,
-   "sizeAsStated": "8,5 x 4,3 x 5,5 cm",
-   "sizeFrom": "scaled to the size given by the museum",
+   "height": 0.1247,
+   "width": 0.1049,
+   "depth": 0.1407,
+   "sizeAsStated": "length 14.3 cm, height 12.5 cm",
+   "sizeFrom": "the file's own scale, in metres; it agrees with the stated size",
    "sacred": false,
    "weapon": false,
-   "rest": "stands by itself",
+   "rest": "stands by itself on its two feet",
    "below": 0,
-   "licence": "CC BY 4.0",
-   "licenceLink": "http://creativecommons.org/licenses/by/4.0/",
-   "licenceRead": "on the model's own record",
-   "author": "Museu Nacional Arqueològic de Tarragona",
-   "holder": "Museu Nacional Arqueològic de Tarragona",
-   "number": "MNAT 2865",
-   "link": "https://sketchfab.com/3d-models/52a0567cbd5d4d6b859ade1ce730d089",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "LWL-Archaeologie",
+   "holder": "LWL-Römermuseum, Haltern am See",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/c924448579f5415dbfb1825b985fccb4",
    "record": null,
-   "date": "1st century CE",
-   "place": "found in a house of the Roman town Tarraco, Tarragona, Spain",
+   "date": "About the birth of Christ",
+   "place": "Found at Haltern am See, Germany",
    "material": "Bronze",
    "unknown": [],
-   "note": "Found in a house in Tarraco. The museum calls it the head of an Ethiopian.",
+   "note": "Metal, roughness and reflection are the scan's own statements, unchanged: metal about 0.4, roughness about 0.3. It may look a little wet in hard light.",
    "faults": null,
    "mark": null,
-   "source": "models/sketchfab/52a0567cbd5d4d6b859ade1ce730d089.gltf.zip",
-   "onDisk": true,
-   "sourceTriangles": 800000,
+   "source": null,
+   "onDisk": false,
+   "sourceTriangles": null,
    "files": {
     "far": {
-     "file": "web/pieces/52a0567c.far.glb",
-     "triangles": 2399,
-     "bytes": 147608,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 0.38
+     "file": "web/pieces/c9244485.far.glb",
+     "triangles": 3000,
+     "bytes": 156844,
+     "pictureMemoryMB": 3
     },
     "near": {
-     "file": "web/pieces/52a0567c.glb",
-     "triangles": 33999,
-     "bytes": 1768112,
-     "pictureMemoryMB": 48,
-     "pictures": {
-      "colour": [
-       "2048x2048"
-      ],
-      "shade, roughness, metalness": [
-       "1024x1024"
-      ],
-      "relief": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": 0.08
+     "file": "web/pieces/c9244485.glb",
+     "triangles": 99988,
+     "bytes": 3363492,
+     "pictureMemoryMB": 50
     },
     "full": {
-     "file": "web/pieces/52a0567c.full.glb",
-     "triangles": 800000,
-     "bytes": 9283872,
-     "pictureMemoryMB": 192,
-     "pictures": {
-      "colour": [
-       "4096x4096"
-      ],
-      "shade, roughness, metalness": [
-       "2048x2048"
-      ],
-      "relief": [
-       "4096x4096"
-      ]
-     },
-     "movedMm": null
+     "file": "web/pieces/c9244485.full.glb",
+     "triangles": 289994,
+     "bytes": 8712008,
+     "pictureMemoryMB": 268
     }
    },
    "made": {
     "turn": [
      [
-      "x",
-      -50
-     ],
-     [
-      "x",
-      -6.98
-     ],
-     [
-      "z",
-      1.67
+      "y",
+      -20
      ]
     ],
-    "scale": 0.15,
-    "estimated": "metalness and roughness are our estimate from the photograph",
-    "normals": "the source's own",
-    "notes": []
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "turned"
+    ]
    }
   },
   {
@@ -12294,102 +12424,6 @@
    }
   },
   {
-   "id": "fc83df98",
-   "model": "fc83df984c3848d98138fd52fc368bc7",
-   "title": "Bronze Bo Bell",
-   "titleAsGiven": null,
-   "room": "crown",
-   "spot": 3,
-   "where": "as placed",
-   "height": 0.55,
-   "width": 0.4189,
-   "depth": 0.3477,
-   "sizeAsStated": "55 cm high, 42 cm wide, 33 cm deep, 33.50 kg",
-   "sizeFrom": "the file must be scaled to the size in the text",
-   "sacred": false,
-   "weapon": false,
-   "rest": "stands by itself",
-   "below": 0,
-   "licence": "CC BY 4.0",
-   "licenceLink": "http://creativecommons.org/licenses/by/4.0/",
-   "licenceRead": "on the model's own record",
-   "author": "artfletch",
-   "holder": "British Museum, London",
-   "number": "1965,0612.1",
-   "link": "https://sketchfab.com/3d-models/fc83df984c3848d98138fd52fc368bc7",
-   "record": null,
-   "date": "5th century BC, Eastern Zhou dynasty",
-   "place": "Henan, China",
-   "material": "bronze",
-   "unknown": [],
-   "note": null,
-   "faults": null,
-   "mark": 5,
-   "source": "models/sketchfab/fc83df984c3848d98138fd52fc368bc7.gltf.zip",
-   "onDisk": true,
-   "sourceTriangles": 399044,
-   "files": {
-    "far": {
-     "file": "web/pieces/fc83df98.far.glb",
-     "triangles": 2400,
-     "bytes": 189564,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 4.01
-    },
-    "near": {
-     "file": "web/pieces/fc83df98.glb",
-     "triangles": 59994,
-     "bytes": 3022212,
-     "pictureMemoryMB": 48,
-     "pictures": {
-      "colour": [
-       "2048x2048"
-      ],
-      "shade, roughness, metalness": [
-       "1024x1024"
-      ],
-      "relief": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": 0.74
-    },
-    "full": {
-     "file": "web/pieces/fc83df98.full.glb",
-     "triangles": 399044,
-     "bytes": 7249860,
-     "pictureMemoryMB": 94.8,
-     "pictures": {
-      "colour": [
-       "4096x4096"
-      ],
-      "shade, roughness, metalness": [
-       "1364x1364"
-      ]
-     },
-     "movedMm": null
-    }
-   },
-   "made": {
-    "turn": [],
-    "scale": 0.02003,
-    "estimated": null,
-    "normals": "the source's own",
-    "notes": []
-   }
-  },
-  {
    "id": "dbdf5dff",
    "model": "dbdf5dff485f47e48ea89aa558e1f79b",
    "title": "Standing Buddha",
@@ -12486,6 +12520,82 @@
     "estimated": null,
     "normals": "the source's own",
     "notes": []
+   }
+  },
+  {
+   "id": "d84f0239",
+   "model": "d84f02395b9b412a836afb20eaadcfd1",
+   "title": "Ink dish in the shape of a lion with a cub",
+   "titleAsGiven": null,
+   "room": "crown",
+   "spot": 5,
+   "where": "as placed",
+   "height": 0.229,
+   "width": 0.184216,
+   "depth": 0.094075,
+   "sizeAsStated": "height 22,9 cm, length 18,9 cm, diameter 8 cm (ball)",
+   "sizeFrom": "scaled by one factor to the stated height",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself on its base",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "on the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "National Museum in Kraków",
+   "number": "MNK VI-7857/a-b",
+   "link": "https://sketchfab.com/3d-models/d84f02395b9b412a836afb20eaadcfd1",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2489",
+   "date": "18th century",
+   "place": "China",
+   "material": "bronze and gold; enamelled, gilded, patinated",
+   "unknown": [],
+   "note": "The lion lies on its back with its head to the left and holds the ball with its paws; the cub stands on the lid.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/d84f0239.far.glb",
+     "triangles": 4494,
+     "bytes": 209112,
+     "pictureMemoryMB": 3
+    },
+    "near": {
+     "file": "web/pieces/d84f0239.glb",
+     "triangles": 129434,
+     "bytes": 2646188,
+     "pictureMemoryMB": 50
+    },
+    "full": {
+     "file": "web/pieces/d84f0239.full.glb",
+     "triangles": 290000,
+     "bytes": 9644308,
+     "pictureMemoryMB": 268
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -10.9
+     ],
+     [
+      "z",
+      -2
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
    }
   },
   {
