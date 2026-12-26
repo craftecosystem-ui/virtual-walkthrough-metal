@@ -233,11 +233,11 @@ def bays():
         aim = at + UP * (h + size[1] * .55)
         wide = 2 * math.degrees(math.atan(.62 * math.hypot(size[0], size[1]) / 3.6)) + 1.6
         e = -1 if BAYS[n][0] > 0 or n == 5 else 1    # no lamp hangs before or over the Buddha
-        k = {10: 4.8, 4: 1.0, 9: 1.25, 3: 1.0, 6: 1.3}.get(n, 1.15)   # by the median of each work's colour: Nataraja .03, mule's head .04, shengding .10; the others until their files are here
+        k = {10: 2.7, 4: 1.0, 9: 1.25, 3: 1.0, 6: 1.3}.get(n, 1.15)   # by the median of each work's colour: Nataraja .03, mule's head .04, shengding .10; the others until their files are here
         if n == 10:                                       # his own light, from low on the left: his shadow stands large on the calm field
             p = at - out * 1.45 + side * 1.45 + UP * .76
             turned(q, "holders", "iron", soft([(.095, -.76), (.095, -.74), (.040, -.70), (.030, -.12), (.066, -.03), (.066, .0), (.050, .004)], .004), p, 24)
-            H.light("work", "SPOT", p + UP * .05, 760, NEAR_WHITE, size=.022, to=aim + UP * .10, wide=58, blend=1.0)
+            H.light("work", "SPOT", p + UP * .05, 330, (1, .90, .76), size=.022, to=aim + UP * .10, wide=58, blend=1.0)
             lamp(at - out * 2.2 - side * 1.5 + UP * (h + 2.4), aim, k, wide)
             continue
         lamp(at - out * 2.35 + side * e * 1.35 + UP * (h + 2.7), aim, k, wide)
@@ -287,9 +287,9 @@ def buddha():
     mid = s + UP * (BASE + .74)
     ins = unit(H.at(math.pi, 1.0) - H.at(0, 0.0))
     side = np.cross(UP, ins)
-    lamp(s + ins * 3.0 + side * 1.5 + UP * 5.1, mid, 2.0, 19, (1, .98, .95), size=.09)
-    lamp(s + ins * 2.2 - side * 2.9 + UP * 4.2, mid, .75, 19, (1, .84, .64), size=.05)
-    lamp(s - ins * 1.9 + side * 1.3 + UP * 5.9, head, 1.0, 9, (.92, .96, 1.0), size=.03)    # steep: it ends at the foot of the base, not before it
+    lamp(s + ins * 3.0 + side * 1.5 + UP * 5.1, mid, 1.55, 19, (1, .86, .68), size=.09)
+    lamp(s + ins * 2.2 - side * 2.9 + UP * 4.2, mid, .60, 19, (1, .80, .58), size=.05)
+    lamp(s - ins * 1.9 + side * 1.3 + UP * 5.9, head, .8, 9, (.92, .96, 1.0), size=.03)    # steep: it ends at the foot of the base, not before it
     # one soft pool on the cloth, behind head and shoulders seen from both doors
     for g in (-.26, .26):                                 # two lamps, one pool; it ends at the edge of the cloth
         H.light("pool", "SPOT", H.at(g, 3.5, 4.7), 1100, (1, .86, .68), size=.30, to=H.at(1.2 * g, float(ground(1.2 * g, 1.6)), 1.6), wide=70, blend=1.0)
@@ -298,7 +298,7 @@ def buddha():
 def rake():
     """Light along the cloth, from the pool outwards to both ends: one flank of every fold is lit, the other falls away."""
     for e, high in ((1, 1.0), (-1, .82)):
-        for g, y, k in ((16, 5.0, 380), (40, 5.8, 640), (64, 6.8, 800), (86, 7.8, 740)):
+        for g, y, k in ((16, 5.0, 330), (40, 5.8, 560), (64, 6.8, 700), (86, 7.8, 660)):
             a, b, low = math.radians(e * g), math.radians(e * (g + 27)), 1.9 + .012 * g
             H.light("rake", "SPOT", H.at(a, float(ground(a, y * high)) - 1.7, y * high), k, WARM, size=.25, to=H.at(b, float(ground(b, low)) - .1, low), wide=84, blend=1.0)
 

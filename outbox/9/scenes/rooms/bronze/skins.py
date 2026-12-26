@@ -18,7 +18,7 @@ def even(a):
     return np.clip(a * .22 + .5, 0, 1).astype(np.float32)
 
 
-def cast(h, w, px, seed, lump=.0016):
+def cast(h, w, px, seed, lump=.0008):
     """The skin that the mould leaves: the grain of the clay, soft swells, here and there a pit."""
     grain = wide(h, w, px, .02, .0026, .35, seed, wrap=True)
     swell = wide(h, w, px, .60, .045, 1.35, seed + 1, wrap=True)
@@ -105,7 +105,7 @@ def paint():
     t = {}
     cloth(t, "cloth0", 100, 1.0)
     cloth(t, "cloth1", 120, .84)
-    cloth(t, "clothr", 200, 1.05, rub=.9)
+    cloth(t, "clothr", 200, 1.05, rub=.62)
     cloth(t, "clothv", 240, .94, green=True)
     sheet(t, "wall", 320, .72, 3.2, 2048, rough=.56)
     sheet(t, "base", 340, .95, 1.2, 1024, rough=.46)
