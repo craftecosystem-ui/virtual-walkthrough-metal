@@ -221,7 +221,7 @@ def bidri(t, n=4096 // SHRINK):
     big = lambda q: np.repeat(np.repeat(q, 4, 0), 4, 1)
     move = [gaussian_filter(big(shaken(small, .50, .09, k)), 2, mode="wrap") for k in (3, 4)]
     line = gaussian_filter(big(shaken(small, .08, .015, 5)), 2, mode="wrap")
-    d = vine((X + .0014 * move[0]) % SIDE, (Y + .0014 * move[1]) % SIDE) + .00055 * line
+    d = vine((X + .0014 * move[0]) % SIDE, (Y + .0014 * move[1]) % SIDE) + .00032 * line
     on = smooth(.0008, -.0008, d)
     old = np.clip(.45 + .22 * m + .16 * line + .35 * smooth(-.004, 0, d), 0, 1)
     h = gaussian_filter(.0006 * on, 1.0, mode="wrap").astype(np.float32)

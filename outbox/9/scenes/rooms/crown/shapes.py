@@ -22,6 +22,7 @@ q = Parts()
 LIGHTS = []
 RING, LAMPS = 4.72, 72                                               # the ring of oil lamps round the sand: on fixed floor, clear of the gong's table and of every stand
 TIFFIN, LION = "81441583", dict(id="d84f0239", width=.184, height=.229, depth=.094)
+LEVEL = {2: .46, 4: .68, 5: .72, 6: .84, 7: .45, 8: .70, 10: .60, 11: .72, 12: .86, 13: .74}    # measured on the drawing: with it each work stands at about 1.4 times its file
 HELD = {3}                                                          # the bo bell, until its question is answered
 JOB = json.loads((Path(__file__).resolve().parent / "job.json").read_text(encoding="utf-8"))
 unit = lambda v: np.asarray(v, float) / np.linalg.norm(v)
@@ -93,7 +94,7 @@ def ring():
     for p in at:
         turned(q, "lamps", "line", [(.022, 0), (.038, .005), (.056, .020), (.060, .027), (.055, .026), (.036, .013), (0, .010)], p, 12)
     for i in range(8):                                              # what the ring gives: warm, low and from all sides
-        light("ring", polar(22.5 + 45 * i, RING, .09), [0, FLOOR + TOP + .5, 0], 20, (1, .62, .30), wide=16, size=.2)
+        light("ring", polar(22.5 + 45 * i, RING, .09), [0, FLOOR + TOP + .5, 0], 24, (1, .62, .30), wide=16, size=.2)
     return [(p * [1 - .046 / RING, 1, 1 - .046 / RING] + UP * .025).tolist() for p in at]          # the wick lies on the lip that looks to him
 
 
@@ -188,14 +189,14 @@ def stands():
         works.append(dict(spot=n, stand=n, id=w["id"], x=float(at[0]), y=FLOOR + top, z=float(at[2]), turn=round(math.degrees(math.atan2(face[0], face[2])), 3), size=[w["width"], w["height"], w["depth"]]))
         aim = at + UP * (FLOOR + top + w["height"] * .5)
         if n == 1:
-            for az, k in ((185.2, 62), (174.8, 42)):              # low on the wall beside the south door: the light runs out between two leaves into the sky and throws his shadow on nothing
+            for az, k in ((185.2, 54), (174.8, 37), (5.2, 40), (95, 40), (265, 40)):              # low on the wall, two beside the south door, one for his back, one for each side: each runs out between two leaves into the sky and throws his shadow on nothing
                 light("dancer", polar(az, 12.2, 1.12), aim, k, (1, .84, .62), wide=9)
-            light("face", polar(180, 12.9, 2.95), at + UP * (FLOOR + TOP + .84), 62, (1, .86, .66), wide=5)          # from the lintel of the door, level with his face: no arm throws its shadow over it
+            light("face", polar(180, 12.9, 2.95), at + UP * (FLOOR + TOP + .84), 95, (1, .86, .66), wide=5)          # from the lintel of the door, level with his face: no arm throws its shadow over it
         else:
             b = math.degrees(math.atan2(at[0], -at[2]))
             for turn, k in ((13, 115), (-17, 48)):
                 a = b + turn if abs(((b + turn) % 180) - 90) < 86 else b + turn + 9
-                light("work", polar(a, 12.2, 1.12), aim, k, (1, .86, .66), wide=14)
+                light("work", polar(a, 12.2, 1.12), aim, k * LEVEL.get(n, 1), (1, .86, .66), wide=14)
     return tops, works
 
 
