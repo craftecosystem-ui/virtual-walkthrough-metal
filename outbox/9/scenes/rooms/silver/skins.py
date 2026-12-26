@@ -36,9 +36,9 @@ def film(t):
     return np.stack([np.interp(t, FILM_AT, FILM[:, i]) for i in range(3)], -1).astype(np.float32)
 
 
-def blows(a, r, w, seed, steep=.085, soft=6, loose=.8, press=2.4):
-    """A planished face: shallow round dimples in rings round the middle, uneven in size, depth, direction and place. The later blow presses the edge of the one
-    before flat, so they overlap without a joint. Slope along the ring and outwards, and how near a point is to an edge between two, 0 to 1."""
+def blows(a, r, w, seed, steep=.085, lean=.22, soft=15, lap=.32, even=1.15):
+    """A planished face: courses of round, shallow blows round the middle, laid close and even, none in line with those of the course before; smooth inside, with soft
+    edges. Slope along the ring and outwards (half of `steep` at the edge of a blow), and how near a point is to an edge between two, 0 to 1."""
     i0 = np.floor(r / w)
     sa, sb, total, best, second = (np.zeros(a.shape, np.float32) for _ in range(5))
     for di in (-1, 0, 1):
@@ -49,17 +49,17 @@ def blows(a, r, w, seed, steep=.085, soft=6, loose=.8, press=2.4):
         for dj in (-1, 0, 1):
             j = np.floor(x) + dj
             k = np.mod(j, n)
-            dx = ((x - j - .5 - (dice(i, k, seed + 1) - .5) * loose) / n * TAU * r / w).astype(np.float32)
-            dy = ((r - mid) / w - (dice(i, k, seed + 2) - .5) * loose).astype(np.float32)
-            on = np.exp(-soft * (dx * dx + dy * dy) * (.75 + .5 * dice(i, k, seed + 7)) + press * dice(i, k, seed + 3))
-            deep = steep * (.55 + .9 * dice(i, k, seed + 4))
-            sa += on * (dx * deep + (dice(i, k, seed + 5) - .5) * steep * .3)
-            sb += on * (dy * deep + (dice(i, k, seed + 6) - .5) * steep * .3)
+            dx = ((x - j - .5 - (dice(i, k, seed + 1) - .5) * .36 * even) / n * TAU * r / w).astype(np.float32)
+            dy = ((r - mid) / w - (dice(i, k, seed + 2) - .5) * .26 * even).astype(np.float32)
+            on = np.exp(-soft * (dx * dx + dy * dy) / (1 - lap / 2 + lap * dice(i, k, seed + 7)) ** 2 + 2 * dice(i, k, seed + 3))
+            deep = steep * (.8 + .4 * dice(i, k, seed + 4))
+            sa += on * (dx * deep + (dice(i, k, seed + 5) - .5) * steep * lean)
+            sb += on * (dy * deep + (dice(i, k, seed + 6) - .5) * steep * lean)
             total += on
             second = np.where(on > best, best, np.maximum(second, on))
             best = np.maximum(best, on)
     total = np.maximum(total, 1e-9)
-    return sa / total, sb / total, second / np.maximum(best, 1e-9)
+    return sa / total, sb / total, smooth(.6, 1.0, second / np.maximum(best, 1e-9))
 
 
 def strokes(along, seed, width=.034, long=.13):
@@ -72,8 +72,8 @@ def strokes(along, seed, width=.034, long=.13):
 
 
 # a polished face: roughness, how deep a blow is in mm, how wide in m; the full moon has wider ones
-FACE = .17, .40, .034
-FACE_FULL = .24, .80, .060
+FACE = .14, .24, .044
+FACE_FULL = .16, .45, .070
 TILE = (.18, .3), (.18, .5), (.23, .4), (.28, .3), (.28, .5)
 
 
@@ -98,7 +98,7 @@ def moon(t, m, n, seed, tile=False):
         band = np.clip(((X / half + 1) * 2.5).astype(int), 0, 4)      # only for the trial: five strengths side by side
         fine_ = FACE_FULL if m == FULL else FACE
         deep = np.array([steep_of(d) for _, d in TILE], np.float32)[band] if tile else steep_of(*fine_[1:])
-        sa, sb, line = blows(a, np.maximum(r, 1e-3), .014 if tile else fine_[2], seed, soft=9, loose=.55, press=1.0)
+        sa, sb, line = blows(a, np.maximum(r, 1e-3), .014 if tile else fine_[2], seed)
         sa, sb = sa / .085 * deep, sb / .085 * deep
         if m == FULL:                                     # polished all over, long ago: a breath of film lies in clouds
             film_ = .05 * smooth(.45, .85, big[j]) + .04 * smooth(.55, .9, mid[j]) + .30 * smooth(half - .10, half, r)
@@ -113,7 +113,7 @@ def moon(t, m, n, seed, tile=False):
                 film_ = np.zeros_like(film_)
         film_ = np.clip(film_ + .03 * (line - .5) * smooth(.05, .5, film_), 0, 1)
         clean = 1 - smooth(.05, .55, film_)
-        c[j] = .95 * film(film_) * glow
+        c[j] = .95 * film(film_) * (1 + .6 * smooth(.25, .65, film_))[..., None]
         rough[j] = (np.array([r_ for r_, _ in TILE], np.float32)[band] if tile else fine_[0]) + .16 * (1 - clean)
         metal[j] = 1 - .35 * smooth(.7, 1, film_)
         ca, sn = np.cos(a), np.sin(a)
@@ -172,7 +172,7 @@ def lace(t, h=512):
     z = np.where(d < r, r * np.sqrt(1 - v * v) * cord, 0).astype(np.float32)
     on = smooth(1.05, .85, d / r).astype(np.float32)
     shade = np.exp(-np.maximum(d - r, 0) / .002)
-    c = mix(V(.030, .032, .042) * (1 - .6 * shade[..., None]), SILVER * (.45 + .45 * cord)[..., None], on)
+    c = mix(V(.26, .28, .32) * (1 - .6 * shade[..., None]), SILVER * (.45 + .45 * cord)[..., None], on)
     save(ME, "lace", c, .46 - .18 * on, .55 + .40 * on, slope(gaussian_filter(z, .8, mode="wrap"), px, True), (L, W), t)
 
 

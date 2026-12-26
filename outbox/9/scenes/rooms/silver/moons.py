@@ -3,7 +3,7 @@ import math
 
 import numpy as np
 
-from base import BIG, BLIND, BLIND_R, BLIND_Y, C, FULL, GROUPS, H, HALF, MOON, NEW, NEXT, NONE, OLD, TOP, UP, frame, pos, q, ray
+from base import BIG, BLIND, BLIND_R, BLIND_Y, C, FULL, GREAT, GROUPS, H, HALF, MOON, NEW, NEXT, NONE, OLD, TOP, TRUE, UP, frame, pos, q, ray
 from form import WORKS
 from parts import TAU, ball, curve, faces, soft, spun, top, tube, turned, unit, way
 from skins import LACE, edge_of
@@ -96,6 +96,16 @@ def hang():
         p = o + R * (math.cos(f) * v + math.sin(f) * side) - .02 * n
         ball(q, "moons", "rim", p, .045, 16, 9)
         tube(q, "wires", "iron", np.array([p, [C[0] + .10 * e, 14.7, C[2]]]), .012, 8)
+
+
+def halo():
+    """A ring of soft light behind the rim of the full moon."""
+    o, n, v, side = axes(FULL)
+    a = np.linspace(0, TAU, 97)
+    ring = np.cos(a)[:, None] * v + np.sin(a)[:, None] * side
+    R = MOON[FULL]["R"]
+    P = np.stack([o - .05 * n + (R + x) * ring for x in (-.04, .035)])
+    q.add("halo", "halo", P, np.broadcast_to(n, P.shape), np.stack([np.stack([a, a * 0 + x], -1) for x in (0, 1)]), faces(2, 97))
 
 
 def lace():
@@ -229,34 +239,37 @@ def blind():
     return out
 
 
-def strips(at, w, y, to, power, long=1.4, high=.16, spread=120):
-    """Four short bright strips in a row: every dimple of the hammer holds a small bent picture of them."""
-    for i in range(4):
-        u = .1 + (i - 1.5) * (long + .45)
-        H.light("sheen", "AREA", at(u, w, y), power, MOONLIGHT, size=(long, high), to=at(u * .3, 0, to), spread=spread, seen=True)
+def strips(at, w, to, power, rows=(2.65, 3.45), long=8.0, high=.12):
+    """Two narrow bright strips, one over the other, before a dark room: silver is known by dark next to bright. Every eye height sees the discs mirror what
+    hangs between 2.4 and 3.7 m there, so they show on each disc from every side."""
+    for y, k in zip(rows, (1.4, 1.1)):
+        H.light("sheen", "AREA", at(0, w, y), power * k, MOONLIGHT, size=(long, high), to=at(0, 0, to), spread=120, seen=True)
 
 
 def shine():
     """Moonlight: a lamp for each bright part, one for the full moon, and what the full moon sends down to the fountain."""
     for m in (NEW, HALF, OLD):                            # silver is seen by what it mirrors: a dark room, one narrow bright strip, a little blue from above
         at, out, side = frame(m)
-        strips(at, -4.2, 3.15, 2.2, .65, high=.30)
-        H.light("sheen", "AREA", at(.1, -4.3, 3.15), 2.9, MOONLIGHT, size=(7.4, 2.2), to=at(.1, 0, 2.2), spread=120, seen=True)
+        strips(at, -4.2, 2.1, 2.2)
+        H.light("sheen", "AREA", at(.1, -4.3, 3.15), .6, MOONLIGHT, size=(7.4, 2.2), to=at(.1, 0, 2.2), spread=120, seen=True)
         H.light("sheen", "AREA", at(0, -2.6, 7.6), 2.6, (.30, .50, 1.0), size=(4.0, 1.6), to=at(0, 0, 2.0), spread=120, seen=True)
     o, n, v, side = axes(FULL)
     for e in (-1, 1):
         H.light("moon", "SPOT", o + n * 2.6 - UP * 1.2 + side * e * 1.5, 110, MOONLIGHT, size=.35, to=o, wide=46, blend=1.0)
     at = frame(FULL)[0]                                   # the full moon has a wide soft sheet too: it is the one thing that glows
-    strips(at, -4.2, 3.75, MOON[FULL]["y"], .32, 2.0, spread=56)
-    H.light("sheen", "AREA", at(.4, -4.3, 4.3), 4.5, MOONLIGHT, size=(7.0, 3.4), to=at(.2, 0, 4.0), spread=56, seen=True)
+    for u, w, y, wide, high, power in ((-2.6, -4.3, 3.6, 2.2, 1.3, .28), (-.8, -4.3, 4.9, 1.7, 1.2, .16), (5.4, -3.6, 4.2, 3.6, 1.6, .56)):     # what it mirrors to the first door, to the middle, to the second door
+        H.light("sheen", "AREA", at(u, w, y), power, MOONLIGHT, size=(wide, high), to=o, spread=38, seen=True)
     H.light("full", "SPOT", o + n * .60 - UP * .7, 260, MOONLIGHT, size=.30, to=np.array([C[0], TOP, C[2]]), wide=22, blend=.8)
     w = WORKS["silver"][1]["height"]
-    for a, r, power in ((-1.5, -2.9, 900), (-3.0, 1.3, 900), (2.6, -2.2, 560)):   # gilt silver shows its lamps: one from the side of each door, one across
-        H.light("work", "SPOT", pos(a, r, 3.0), power, (1, .80, .54), size=.10, to=np.array([C[0], TOP + w / 2, C[2]]), wide=9, blend=.7)
-    for door in (249.1, 335.9):                           # and what its polished parts mirror to each door: two tall sheets of light
+    great = np.array([C[0], TOP + GREAT * w * .55, C[2]])
+    true = np.array(C) * [1, 0, 1] + TRUE["r"] * ray(TRUE["back"]) + UP * (TRUE["y"] + w * .55)
+    for a, r, power in ((-1.9, -3.2, 900), (-3.4, 1.5, 900), (2.6, -2.2, 560)):   # gilt silver shows its lamps: one from the side of each door, one across
+        H.light("work", "SPOT", pos(a, r, 3.3), power, (1, .80, .54), size=.10, to=great, wide=24, blend=.7)
+    for e in (-38, 38):                                   # the true piece has two of its own
+        H.light("work", "SPOT", true + 2.2 * ray(TRUE["back"] + e) + UP * 1.7, 330, (1, .84, .62), size=.06, to=true, wide=13, blend=.7)
+    for door in (249.1, 335.9):                           # and what the polished parts mirror to each door: two tall sheets of light
         for e in (-42, 42):
-            t = math.radians(door + e)
-            H.light("sheen", "AREA", np.array([C[0] + 1.9 * math.sin(t), 3.35, C[2] - 1.9 * math.cos(t)]), 2.5, (1, .82, .58), size=(.30, 1.0), to=np.array([C[0], TOP + .1, C[2]]), spread=36, seen=True)
+            H.light("sheen", "AREA", np.array(C) * [1, 0, 1] + 2.1 * ray(door + e) + UP * 3.7, 3.4, (1, .82, .58), size=(.34, 1.2), to=great, spread=40, seen=True)
 
 
 def all_of():
@@ -264,6 +277,7 @@ def all_of():
     for m in MOON:
         disc(m)
     hang()
+    halo()
     lace()
     for m, e in ((NEW, 1), (HALF, 1), (OLD, -1)):         # the second lamp stands at the bright side: the shadows fall into the dark
         foot(m)

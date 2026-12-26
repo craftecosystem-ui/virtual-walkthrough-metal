@@ -12,7 +12,7 @@ import drawing
 import web
 import moons
 import skins
-from base import C, DOOR, F, H, READY, TOP, MOON, O, frame, pos, q
+from base import C, DOOR, F, GREAT, H, READY, TOP, TRUE, MOON, O, frame, pos, q, ray
 from form import WORKS
 from paint import V, Area, flat, mix, save, slope, smooth
 from parts import TAU, arm, bead, below, cup, curve, faces, high, loft, rail, scallop, soft, stand, top, torus, tube, turned, unit, works
@@ -181,6 +181,7 @@ def tiles(t):
     flat(ME, "lampglow", (1, .93, .84), t, glow=(13.6, 14.6, 15.9))
     if JOB.get("grey"):
         flat(ME, "grey", (.18, .18, .18), t)
+    flat(ME, "halo", (.8, .9, 1), t, glow=(1.5, 1.8, 2.3))
     flat(ME, "milk", (.8, .9, 1), t, glow=(.52, .67, .94))
 
 
@@ -384,7 +385,9 @@ def floors():
         T[:] = P[:, [0, 2]] - [C[0], C[2]]
     loft(q, "dais", "block", soft([(1.10, 0), (1.10, .124), (1.086, .14)], .007), C, LEAF, H.az, 96)
     top(q, "dais", "block", 1.086, .14, C, LEAF, H.az, 96)
-    stand(q, C[0], C[2], .34, TOP - .14, 0, LEAF, (), H.az, "rim", "band", "felt", 72, y0=.14)      # polished: with the moon above it is one bright line in the dark
+    stand(q, C[0], C[2], .46, TOP - .14, 0, LEAF, (), H.az, "rim", "band", "felt", 72, y0=.14)      # polished: with the moon above it is one bright line in the dark
+    t = np.array(C) + TRUE["r"] * ray(TRUE["back"])
+    stand(q, float(t[0]), float(t[2]), .17, TRUE["y"] - .14, 0, LEAF, (), H.az, "rim", "band", "felt", 48, y0=.14)
     glade()
     H.channel(10.55, "milk", w=.05, y=.006)
 
@@ -428,9 +431,9 @@ def lamps():
     H.light("crown", "SPOT", (C[0], 14.3, C[2]), 1600, (.60, .76, 1.0), size=.4, to=(C[0], 0, C[2]), wide=120, blend=1.0)
 
 
-NEAR = [("wall", .018), ("cap", .010), ("reveal", .006), ("slitrim", .005), ("seam", .005), ("boss", .004), ("moons", .0016), ("foot", .002), ("lace", .0012), ("lacewire", .0008), ("holder", .0006), ("felt", .0002), ("wires", .002), ("floor", .002), ("dais", .003), ("glade", .0002), ("channel", .004), ("cups", .003), ("rail", .0045), ("valance", .0002), ("stands", .002), ("arms", .0009), ("lip", .003), ("outer", .02), ("edge", .01)]
-FAR = [("wall", .07), ("cap", .06), ("reveal", .04), ("slitrim", .03), ("seam", .03), ("outer", .03), ("moons", .02), ("foot", .018), ("rail", .008), ("stands", .010), ("dais", .01), ("lip", .01), ("edge", .03)]
-DENSE = [("floor", 40), ("stands", 40), ("dais", 40), ("glade", 60), ("rail-panel", 18), ("rail", 20), ("valance", 18), ("lip", 20), ("wall", 21), ("cap", 14), ("reveal", 18), ("slitrim", 12), ("seam", 12), ("moons", 60), ("foot", 34), ("lace", 60), ("lacewire", 4), ("holder", 60), ("felt", 300), ("wires", 4), ("cups", 26), ("arms", 24), ("outer", 7), ("edge", 10), ("channel", 16)]
+NEAR = [("wall", .018), ("halo", .002), ("cap", .010), ("reveal", .006), ("slitrim", .005), ("seam", .005), ("boss", .004), ("moons", .0016), ("foot", .002), ("lace", .0012), ("lacewire", .0008), ("holder", .0006), ("felt", .0002), ("wires", .002), ("floor", .002), ("dais", .003), ("glade", .0002), ("channel", .004), ("cups", .003), ("rail", .0045), ("valance", .0002), ("stands", .002), ("arms", .0009), ("lip", .003), ("outer", .02), ("edge", .01)]
+FAR = [("wall", .07), ("halo", .01), ("cap", .06), ("reveal", .04), ("slitrim", .03), ("seam", .03), ("outer", .03), ("moons", .02), ("foot", .018), ("rail", .008), ("stands", .010), ("dais", .01), ("lip", .01), ("edge", .03)]
+DENSE = [("floor", 40), ("halo", 20), ("stands", 40), ("dais", 40), ("glade", 60), ("rail-panel", 18), ("rail", 20), ("valance", 18), ("lip", 20), ("wall", 21), ("cap", 14), ("reveal", 18), ("slitrim", 12), ("seam", 12), ("moons", 60), ("foot", 34), ("lace", 60), ("lacewire", 4), ("holder", 60), ("felt", 300), ("wires", 4), ("cups", 26), ("arms", 24), ("outer", 7), ("edge", 10), ("channel", 16)]
 
 
 def shapes():
@@ -442,7 +445,10 @@ def shapes():
     floors()
     lamps()
     placed, larges, blocked = moons.all_of()
-    placed[1] = dict(y=TOP, turn=math.degrees(H.az))
+    t = np.array(C) + TRUE["r"] * ray(TRUE["back"])
+    placed[1] = dict(y=TRUE["y"], turn=math.degrees(H.az), x=float(t[0]), z=float(t[2]))
+    w = WORKS["silver"][1]
+    larges.append(dict(spot=1, scale=GREAT, x=float(C[0]), y=TOP, z=float(C[2]), turn=math.degrees(H.az), large=True, size=[round(GREAT * w[k], 4) for k in ("width", "height", "depth")]))
     k = TALL / .98
     posts = soft([(.070, 0), (.070, .03), (.050, .05), (.032, .10), (.028, .48 * k), (.032, .84 * k), (.050, .90 * k), (.054, .96 * k), (.054, .98 * k + .04), (.030, .98 * k + .06)], .008)
     end = curve([(r, y + .98 * (k - 1)) for r, y in ((.030, 1.04), (.050, 1.07), (.058, 1.11), (.042, 1.155), (.013, 1.19), (.009, 1.215), (0, 1.23))], 4)

@@ -26,12 +26,14 @@ MOON = {
     NEW: dict(at=(4.35, -3.7), R=1.75, D=.30, y=2.06, up=5, back=122),
     HALF: dict(at=(4.6, 3.9), R=1.62, D=.27, y=1.95, up=5, back=121),
     OLD: dict(at=(-4.4, 5.3), R=1.55, D=.25, y=1.88, up=5, back=87),
-    FULL: dict(at=(.0, .55), R=1.60, D=.24, y=4.02, up=-10, back=99),
+    FULL: dict(at=(.0, .55), R=1.60, D=.24, y=4.15, up=-10, back=99),
 }
 # works by stand: how far to the right of the disc's middle, how far behind its rim (below nought: before it), height of the foot
 BLIND = [((0, 6.3), 69.1), ((6.3, .35), 155.9)]
 BLIND_R, BLIND_Y = 1.34, 1.50
-TOP = 1.28                                                # where the fountain stands
+# the fountain three times as large on the column in the middle, as the goal of both doors; the true piece before it on a slender stand, seen from each door beside it
+TOP, GREAT = 1.02, 3.0
+TRUE = dict(back=292.5, r=.84, y=1.12)
 GROUPS = {
     NEW: {4: (-1.14, -.06, 1.62), 3: (.66, -.05, 1.60), 9: (.32, -.10, 1.06), 10: (-.14, -.24, 1.40)},
     HALF: {7: (-.78, -.40, 1.02), 8: (-.12, -.20, 1.42), 11: (-.93, -.05, 1.86)},
