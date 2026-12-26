@@ -63,22 +63,22 @@
   "here": true
  },
  "field-east-8": {
-  "work": null,
+  "work": "ad883c25",
   "size": [
-   0.2,
-   0.08,
-   0.2
+   0.25,
+   0.317,
+   0.395
   ],
-  "here": false
+  "here": true
  },
  "field-east-9": {
-  "work": null,
+  "work": "f701fd9c",
   "size": [
-   0.052,
-   0.86,
-   0.02
+   0.975,
+   0.062,
+   0.113
   ],
-  "here": false
+  "here": true
  },
  "field-east-10": {
   "work": "f29de046",
@@ -99,112 +99,112 @@
   "here": true
  },
  "field-east-12": {
-  "work": null,
+  "work": "4c7b26c8",
   "size": [
-   0.78,
-   0.18,
-   0.04
+   0.915,
+   0.065,
+   0.082
   ],
-  "here": false
+  "here": true
  },
  "field-east-13": {
-  "work": null,
+  "work": "b9766d88",
   "size": [
-   0.21,
-   0.3,
-   0.21
+   0.221,
+   0.415,
+   0.238
   ],
-  "here": false
+  "here": true
  },
  "field-east-14": {
-  "work": null,
+  "work": "2e3160e8",
   "size": [
-   0.135,
-   0.01,
-   0.03
+   0.15,
+   0.006,
+   0.044
   ],
-  "here": false
+  "here": true
  },
  "field-east-15": {
-  "work": null,
+  "work": "ef735474",
   "size": [
-   0.65,
-   0.65,
-   0.05
+   0.579,
+   0.58,
+   0.222
   ],
-  "here": false
+  "here": true
  },
  "field-east-16": {
-  "work": null,
+  "work": "773b460c",
   "size": [
-   0.2,
-   0.25,
-   0.108
+   0.209,
+   0.22,
+   0.255
   ],
-  "here": false
+  "here": true
  },
  "field-east-17": {
-  "work": null,
+  "work": "9ee22268",
   "size": [
-   0.08,
-   0.08,
-   0.006
+   0.229,
+   0.037,
+   0.109
   ],
-  "here": false
+  "here": true
  },
  "field-east-18": {
-  "work": null,
+  "work": "5ac9bfc3",
   "size": [
-   0.205,
-   0.34,
-   0.485
+   0.537,
+   0.024,
+   0.067
   ],
-  "here": false
+  "here": true
  },
  "field-east-19": {
-  "work": null,
+  "work": "ed68431d",
   "size": [
-   0.215,
-   0.265,
-   0.28
+   0.44,
+   0.328,
+   0.356
   ],
-  "here": false
+  "here": true
  },
  "field-east-20": {
-  "work": null,
+  "work": "b1a48313",
   "size": [
-   0.077,
-   0.01,
-   0.025
+   0.15,
+   0.044,
+   0.049
   ],
-  "here": false
+  "here": true
  },
  "field-east-21": {
-  "work": null,
+  "work": "b52dd3d8",
   "size": [
-   0.45,
-   0.04,
-   0.14
+   0.865,
+   0.107,
+   0.12
   ],
-  "here": false
+  "here": true
  },
  "field-east-22": {
-  "work": null,
+  "work": "5f95983e",
   "size": [
-   0.18,
-   0.215,
-   0.26
+   0.198,
+   0.252,
+   0.27
   ],
-  "here": false
+  "here": true
  },
  "field-east-23": {
-  "work": null,
+  "work": "420f3f0e",
   "size": [
-   0.055,
-   0.056,
-   0.055
+   0.175,
+   0.027,
+   0.057
   ],
-  "here": false
+  "here": true
  },
  "field-west-1": {
   "work": "7c0316ff",
@@ -261,58 +261,58 @@
   "here": true
  },
  "field-west-7": {
-  "work": null,
+  "work": "83653ded",
   "size": [
-   0.332,
-   0.02,
-   0.12
+   0.5,
+   0.063,
+   0.161
   ],
-  "here": false
+  "here": true
  },
  "field-west-8": {
-  "work": null,
+  "work": "788f7de1",
   "size": [
-   0.155,
-   0.025,
-   0.04
+   0.35,
+   0.052,
+   0.16
   ],
-  "here": false
+  "here": true
  },
  "field-west-9": {
-  "work": null,
+  "work": "db804e94",
   "size": [
-   0.039,
-   0.8,
-   0.02
+   0.15,
+   0.036,
+   0.032
   ],
-  "here": false
+  "here": true
  },
  "field-west-10": {
-  "work": null,
+  "work": "2a38228e",
   "size": [
-   0.22,
-   0.24,
-   0.3
+   0.298,
+   0.415,
+   0.485
   ],
-  "here": false
+  "here": true
  },
  "field-west-11": {
-  "work": null,
+  "work": "74da2505",
   "size": [
-   0.148,
-   0.052,
-   0.053
+   0.205,
+   0.38,
+   0.223
   ],
-  "here": false
+  "here": true
  },
  "field-west-12": {
-  "work": null,
+  "work": "96015e3f",
   "size": [
-   0.13,
-   0.03,
-   0.725
+   0.22,
+   0.035,
+   0.072
   ],
-  "here": false
+  "here": true
  },
  "field-west-13": {
   "work": "be56fa25",
@@ -324,94 +324,94 @@
   "here": true
  },
  "field-west-14": {
-  "work": null,
+  "work": "030abbcd",
   "size": [
-   0.03,
-   0.03,
-   0.1
+   0.212,
+   0.26,
+   0.259
   ],
-  "here": false
+  "here": true
  },
  "field-west-15": {
-  "work": null,
+  "work": "c6e47822",
   "size": [
-   0.039,
-   0.537,
-   0.02
+   0.343,
+   0.022,
+   0.071
   ],
-  "here": false
+  "here": true
  },
  "field-west-16": {
-  "work": null,
+  "work": "ef4011ea",
   "size": [
-   0.24,
-   0.28,
-   0.265
+   0.206,
+   0.31,
+   0.292
   ],
-  "here": false
+  "here": true
  },
  "field-west-17": {
-  "work": null,
+  "work": "2ed56445",
   "size": [
-   0.06,
-   0.015,
-   0.08
+   0.265,
+   0.058,
+   0.071
   ],
-  "here": false
+  "here": true
  },
  "field-west-18": {
-  "work": null,
+  "work": "f9d5423d",
   "size": [
-   0.06,
-   0.464,
-   0.03
+   0.36,
+   0.35,
+   0.223
   ],
-  "here": false
+  "here": true
  },
  "field-west-19": {
-  "work": null,
+  "work": "b8724346",
   "size": [
-   0.05,
-   0.266,
-   0.005
+   0.201,
+   0.014,
+   0.048
   ],
-  "here": false
+  "here": true
  },
  "field-west-20": {
-  "work": null,
+  "work": "19bedba1",
   "size": [
-   0.017,
-   0.017,
-   0.073
+   0.253,
+   0.195,
+   0.253
   ],
-  "here": false
+  "here": true
  },
  "field-west-21": {
-  "work": null,
+  "work": "7e52d0f8",
   "size": [
-   0.128,
-   0.425,
-   0.005
+   0.266,
+   0.014,
+   0.051
   ],
-  "here": false
+  "here": true
  },
  "field-west-22": {
-  "work": null,
+  "work": "979a4bfd",
   "size": [
-   0.24,
-   0.08,
-   0.1
+   0.119,
+   0.014,
+   0.099
   ],
-  "here": false
+  "here": true
  },
  "field-west-23": {
-  "work": null,
+  "work": "63ccedae",
   "size": [
-   0.018,
-   0.018,
-   0.046
+   0.145,
+   0.014,
+   0.044
   ],
-  "here": false
+  "here": true
  },
  "field-herald-north": {
   "work": "3056e857",

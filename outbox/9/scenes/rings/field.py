@@ -23,7 +23,10 @@ def vault(r):
 
 HERE_ = {k: v["work"] for k, v in json.loads((HERE / "field-works.json").read_text(encoding="utf-8")).items() if v.get("here")}
 BRIGHT = {"field-east-24": .85, "field-herald-north": 1.6, "field-west-2": .8, "field-west-4": 2.0, "field-west-6": .7, "field-east-6": .1, "field-east-7": 2.0, "field-east-2": .10, "field-west-1": 1.6, "field-west-5": .5, "field-east-5": .4, "field-herald-south": 1.3, "field-east-3": 1.4, "field-east-4": 1.2, "field-west-13": 1.4}  # dark steel wants more light than wood or bronze
-POST = {"c4bd0761": (.25, .055, 0), "58b2ee67": (.115, .045, 0), "3056e857": (.33, .020, .11), "c1d459a7": (.16, .050, 0), "47bd6028": (.20, .050, 0)}  # holders from inside: height, round head, half a bar for the shoulders
+POST = {"c4bd0761": (.25, .055, 0), "58b2ee67": (.115, .045, 0), "3056e857": (.33, .020, .11), "c1d459a7": (.16, .050, 0), "47bd6028": (.20, .050, 0),
+        "5f95983e": (.200, .045, 0), "ed68431d": (.190, .045, 0), "ad883c25": (.243, .045, 0), "773b460c": (.150, .030, 0), "b9766d88": (.265, .030, 0), "030abbcd": (.139, .011, 0), "ef4011ea": (.149, .011, 0),
+        "f9d5423d": (.26, .020, .11), "2a38228e": (.262, .045, 0)}  # holders from inside: height, round head, half a bar for the shoulders
+AHEAD = {"5f95983e": -.01, "ed68431d": .01, "ad883c25": -.01, "b9766d88": -.01, "030abbcd": -.03, "ef4011ea": -.03, "2a38228e": .01}  # the post stands so far before the middle, where the bowl is highest or the helmet would tip
 LIFT = {"47bd6028": .030}  # carried by its post alone, the rim free
 # upright before a dark rod: how the length of the file turns (1: its point, lying to the left, looks down, at rest; -1: the head of the axe comes up), how high it stands, and two hooks: where along it, from and to across it, its back and its front
 UP = {
@@ -33,6 +36,10 @@ UP = {
     "7c0316ff": (1, .375, ((-.200, -.022, .022, .004, .011), (.205, -.018, .018, .016, .027))),
     "1a1dd0ef": (1, .323, ((-.200, -.029, .022, .001, .008), (.105, -.030, .027, .006, .015))),
     "be56fa25": (-1, .363, ((.250, -.006, .011, .000, .012), (-.160, -.009, .012, .000, .015))),
+    "f701fd9c": (1, .488, ((-.292, .004, .020, .007, .014), (.214, -.008, .015, .030, .040))),
+    "4c7b26c8": (1, .458, ((-.275, -.007, -.001, .005, .009), (.238, -.009, .002, .023, .031))),
+    "b52dd3d8": (1, .433, ((-.225, -.015, .022, .001, .019), (.086, -.007, .031, .016, .035))),
+    "5ac9bfc3": (1, .269, ((-.140, -.013, .013, .002, .007), (.118, -.015, .018, .006, .013))),
 }
 # laid on a small dark desk that leans to the visitor: half its width, half its height, how steep, and two pins under the lower edge: where along the work, how low its edge lies there, how thick it is
 DESK = {
@@ -42,12 +49,71 @@ DESK = {
     "f29de046": (.246, .050, 58, ((-.100, .019, .016), (.085, .031, .022))),
     "24943783": (.166, .034, 58, ((-.008, .016, .012), (.099, .018, .020))),
     "e35f1b04": (.062, .084, 40, ((-.022, .049, .044), (.022, .027, .026))),
+    "83653ded": (.262, .094, 56, ((-.170, .019, .043), (.070, -.019, .030))),
+    "788f7de1": (.188, .092, 56, ((-.105, -.035, .036), (.105, .011, .040))),
+    "9ee22268": (.128, .068, 52, ((-.078, .020, .014), (.014, .007, .019))),
+    "2e3160e8": (.090, .034, 58, ((-.033, .013, .005), (.027, .022, .006))),
+    "b1a48313": (.090, .038, 46, ((-.050, .010, .037), (.050, .018, .037))),
+    "420f3f0e": (.102, .042, 50, ((-.052, .027, .022), (.052, .025, .020))),
+    "db804e94": (.090, .030, 50, ((-.0375, .0108, .025), (.0375, .0124, .027))),
+    "96015e3f": (.125, .050, 50, ((-.055, .0314, .022), (.055, .0313, .022))),
+    "c6e47822": (.186, .049, 58, ((-.0858, .0137, .013), (.0858, .0052, .017))),
+    "2ed56445": (.148, .050, 50, ((-.0662, .0234, .045), (.0662, .0119, .046))),
+    "b8724346": (.116, .038, 56, ((-.0503, .0107, .009), (.0503, .0067, .014))),
+    "7e52d0f8": (.148, .040, 56, ((-.0665, .0139, .009), (.0665, .0176, .010))),
+    "979a4bfd": (.074, .062, 50, ((-.0298, .0401, .012), (.0298, .0473, .014))),
+    "63ccedae": (.088, .036, 56, ((-.0362, .0071, .010), (.0362, .0140, .014))),
 }
-LOW = {k: .78 for k in UP}  # tall works stand on lower sheaves
-PLATE = {"8e42185b": .24, "3056e857": .20, "c1d459a7": .21, "47bd6028": .18, "42c25921": .15, "b30df99f": .17, "a991ac44": .15, "f29de046": .16, "24943783": .14, "e35f1b04": .12} | {k: .13 for k in UP}
+SHIELD = "ef735474"  # it stands on its rim before a rod with three small claws, its spike towards the walk
+LOW = {k: .78 for k in UP} | {SHIELD: .82}  # tall works stand on lower sheaves
+PLATE = {"8e42185b": .24, "3056e857": .20, "c1d459a7": .21, "47bd6028": .18, "42c25921": .15, "b30df99f": .17, "a991ac44": .15, "f29de046": .16, "24943783": .14, "e35f1b04": .12, SHIELD: .20, "83653ded": .17, "788f7de1": .16} | {k: .19 for k in POST if k in ("ed68431d", "ad883c25", "f9d5423d", "2a38228e")} | {k: .13 for k in ("9ee22268", "2e3160e8", "b1a48313", "420f3f0e", "db804e94", "96015e3f", "b8724346", "979a4bfd", "63ccedae")} | {k: .13 for k in UP}
 HORSEMAN, FACES, PLINTH_H = "faca2ad5", 350, .12  # the armour for man and horse looks almost along the ring: from the walk one meets it at three quarters, then passes its whole flank
 RUN = 1.9  # so much of the picture of the heat lies in a metre of a plate
 WALK = lambda t: 15.2 + 3.7 * t  # the middle of the way through the grain, by the tooth of the folds: as in the plan
+
+
+PARTS, NEAR, MIDDLE, MOST = 8, 8.0, 21.0, 150000
+
+
+def views(folder, steps, hold=.8):
+    """The most triangles in any one picture 90 degrees wide, every half metre along the walk, before every work and at the doors: a mesh counts whole when its box is in the picture, and walls hide nothing."""
+    import struct
+    M = []
+    for k in ("room", "middle", "far"):
+        b = (folder / f"{k}.glb").read_bytes()
+        g = json.loads(b[20:20 + struct.unpack("<I", b[12:16])[0]])
+        for m in g["meshes"]:
+            q = m["primitives"][0]
+            v = g["accessors"][q["attributes"]["POSITION"]]
+            part = m["name"].split("@")[1] if "@" in m["name"] else None
+            M.append((k, part, np.array(v["min"]), np.array(v["max"]), g["accessors"][q["indices"]]["count"] // 3))
+    C, H, T = np.array([(m[2] + m[3]) / 2 for m in M]), np.array([(m[3] - m[2]) / 2 for m in M]), np.array([m[4] for m in M])
+    eyes = [q["p"] for q in PLAN["doors"] if q["level"] == ID]
+    for l in PLAN["routes"][ID]:
+        for a, b in zip(l, l[1:]):
+            n = max(1, math.ceil(math.dist(a, b) / .5))
+            eyes += [np.array(a) + (np.array(b) - a) * t / n for t in range(n)]
+    for q in stands(ID):
+        eyes += [np.array([q["x"], q["z"]]) * k for k in (.93, 1.07)]
+    sums, worst = [], (0, "")
+    for x, z in eyes:
+        for more in (0, hold):
+            use = {}
+            for s in steps:
+                a, b, r0, r1 = s["sector"]
+                g, r = np.meshgrid(np.radians(np.linspace(a, b if b > a else b + 360, 32)), np.linspace(r0, r1, 15))
+                d = np.hypot(r * np.sin(g) - x, -r * np.cos(g) - z).min()
+                use[s["part"]] = "room" if d < s["near"] + more else "middle" if d < s["middle"] + more else "far"
+            on = np.array([m[0] == (use[m[1]] if m[1] else "room") for m in M])
+            e = np.array([x, PLAN["floors"][ID] + 1.62, z])
+            for t in range(0, 360, 15):
+                f = np.array([math.sin(rad(t)), 0, -math.cos(rad(t))])
+                o = np.array([-f[2], 0, f[0]])
+                planes = np.array([f, f + o, f - o])
+                n = int(T[on & (((C - e) @ planes.T + H @ np.abs(planes).T) > 0).all(1)].sum())
+                sums.append(n)
+                worst = max(worst, (n, f"x {x:.1f}, z {z:.1f}, looking to {t}"))
+    return *worst, float(np.median(sums))
 
 
 def lifted(r):
@@ -58,7 +124,7 @@ def lifted(r):
 class Field(Ring):
     end = R0
     COARSE = .25
-    SMALL = (*Ring.SMALL, "stalks", "ears of the sheaves", "scale rims", "tufts", "ground of the grain", "kerb of the grain", "worn borders", "inner frames")
+    SMALL = (*Ring.SMALL, "stalks", "ears of the sheaves", "scale rims", "tufts", "ground of the grain", "kerb of the grain", "worn borders", "inner frames", "holders")
     stop = 1.0  # drawn at exposure 0
 
     # broad light of the evening against dark iron and polished plates; the works' own lamps stay as they are
@@ -69,6 +135,47 @@ class Field(Ring):
 
     def light(self, name, kind, at, power, *a, **k):
         super().light(name, kind, at, power * self.BROAD.get(name, 1), *a, **k)
+
+    def finish(self, hull, captures, works=()):
+        """Each side is cut into eight parts by its bearing, one for each fold. The part one stands in and its neighbours are drawn in full, the next ones a little plainer, those behind the shaft as from afar: so no view holds more than MOST triangles. The light picture and the bake know nothing of it."""
+        wide = (A1 - A0) / PARTS
+        for i, row in enumerate(self.room.rows):
+            x, z = (row[3][:, 0].min() + row[3][:, 0].max()) / 2, (row[3][:, 2].min() + row[3][:, 2].max()) / 2
+            g = abs(math.degrees(math.atan2(x, -z)))
+            side = "e" if x > 0 else "w"
+            if np.ptp(row[3][:, [0, 2]], 0).max() > 13:  # floor, ground and ceiling run through a whole side
+                part = f"side-{side}" if np.ptp(row[3][:, 0]) < 28 else None
+            else:
+                part = f"{side}{int((g - A0) / wide)}" if A0 <= g < A1 else "hall-n" if g < A0 else "hall-s"
+            if part:
+                self.room.rows[i] = (f"{row[0]}@{part}", *row[1:])
+        steps = [{"part": f"side-{s}", "sector": [round(v, 2) for v in ((A0, A1) if s == "e" else (360 - A1, 360 - A0))] + [11.4, 25.4], "near": 2.0, "middle": 12.0} for s in "ew"]
+        steps += [{"part": f"hall-{s}", "sector": [round(v, 2) for v in ((360 - A0, A0) if s == "n" else (A1, 360 - A1))] + [11.4, 28.0], "near": NEAR, "middle": 14.0} for s in "ns"]
+        for s in "ew":
+            for k in range(PARTS):
+                a, b = A0 + k * wide, A0 + (k + 1) * wide
+                steps.append({"part": f"{s}{k}", "sector": [round(v, 2) for v in ((a, b) if s == "e" else (360 - b, 360 - a))] + [11.4, 25.4], "near": NEAR, "middle": MIDDLE})
+        self.more |= {"middle": "middle.glb", "steps": "steps.json"}
+        super().finish(hull, captures, works)
+        d = self.room.dir
+        self.far("middle.glb", ("kerb of the grain", "plinth", "line of the crest"), .030, .022, False)
+        (d / "steps.json").write_text(json.dumps(steps, indent=1), encoding="utf-8")
+        f = OUT / "shapes" / ID / "room.web"  # the bake sees one mesh for each skin
+        with np.load(f) as z:
+            sets = {}
+            for n in map(str, z["names"]):
+                sets.setdefault(n.split("@")[0], []).append(n)
+            new = {}
+            for k, ns in sets.items():
+                at = np.cumsum([0] + [len(z[f"{n}/P"]) for n in ns])
+                new |= {f"{k}/{q}": np.concatenate([z[f"{n}/{q}"] for n in ns]) for q in "PNTL"}
+                new[f"{k}/I"] = np.concatenate([z[f"{n}/I"] + j for n, j in zip(ns, at)])
+        with open(f, "wb") as g:
+            np.savez(g, names=list(sets), **new)
+        most, where, mean = views(d, steps)
+        print(f"  most drawn at once: {most:,} at {where}; in the middle {mean:,.0f}")
+        if most > MOST:
+            raise SystemExit(f"{most} triangles in one view, {MOST} are allowed")
 
     def roof(self, a, r0, r1, high=lifted):
         r = np.linspace(r0, r1, 19)
@@ -130,7 +237,7 @@ class Field(Ring):
                 roof = np.interp([x0, (x0 + x1) / 2, x1], np.linspace(0, L, len(top_)), top_)
                 if roof.max() < y0 + .10:
                     continue
-                e = np.linspace(0, 1, 6)
+                e = np.linspace(0, 1, 6 if y0 < 5.2 else 4)
                 x = x0 + (x1 - x0) * e
                 full = (x - (i + .5 * (row % 2)) * w) / w * 2 - 1
                 low = y0 - .16 * (1 - np.abs(np.clip(full, -1, 1)) ** 2.2)
@@ -156,7 +263,7 @@ class Field(Ring):
                 # it catches the light as a plate beaten rounder than these few corners can say
                 n = smooth_grid(line.put(X_, Y, D + .040 * swell), T, c)[1]
                 self.add("temper", (M[0], n, *M[2:]), "scales", .5)
-                if y0 > 5.2:
+                if y0 > 4.4:
                     continue
                 E = np.stack([line.put(X_[0], Y[0], D[0] - .030), P[0]])
                 self.add("edge", smooth_grid(E, np.stack([np.stack([X_[0], 0 * e], -1), np.stack([X_[0], 0 * e + .030], -1)]), P[0].mean(0) - [0, 30, 0]), "scale rims", .3)
@@ -241,7 +348,7 @@ class Field(Ring):
                 q, a = r + rng.uniform(-.09, .09), g + rng.uniform(-.35, .35)
                 d = free(q, a)
                 o = open_(q, a)
-                if d < .10 or rng.random() < (.42 if o < .85 else .22):  # few and strong beside the walk, dense behind
+                if d < .10 or rng.random() < (.42 if o < .85 else .22 if o < 1.10 else .42):  # few and strong beside the walk, dense behind, a little thinner from the fifth row on
                     continue
                 far.append((*polar(q, s * rad(a)), min(d, 1.0), o < .85, low(q, a) * (1.18 + .10 * min(d, 1)) * float(rng.choice([.76, .94, 1.12])) * rng.uniform(.95, 1.05)))
             r += .26
@@ -579,13 +686,23 @@ class Field(Ring):
             for x in (-.13, .13):
                 self.add("iron", swing.tube(np.array([c + e * x - [0, .02, 0], c + e * x + [0, .001, 0]]), .010, 8), "holders", 1)
             return
+        if work == SHIELD:
+            y0, z = .016, -.128
+            self.poses[name] = dict(pose=[[1, 0, 0], [0, 1, 0], [0, 0, 1]], shift=[0, y0, 0])
+            self.tops[name].update(self.poses[name])
+            P = lambda x, y, d: c + e * x + up * (y0 + y) + front * d
+            self.add("iron", swing.tube(np.array([P(0, -y0, z), P(0, .5865, z)]), .009, 8), "holders", 1)
+            self.add("iron", swing.tube(np.array([P(-.13, .022, z), P(.13, .022, z)]), .006, 8), "holders", 1)
+            for x, y, lip in ((-.13, .022, .014), (.13, .022, .014), (0, .5865, -.012)):
+                self.add("iron", swing.tube(np.array([P(x, y, z), P(x, y, -.074), P(x, y + lip, -.072)]), .0045, 8), "holders", 1)
+            return
         if work not in POST:
             return
         y, R, bar = POST[work]
         if work in LIFT:
             self.poses[name] = dict(pose=[[1, 0, 0], [0, 1, 0], [0, 0, 1]], shift=[0, LIFT[work], 0])
             self.tops[name].update(self.poses[name])
-        p = c - front * (.03 if bar else 0)
+        p = c + front * (-.03 if bar else AHEAD.get(work, 0))
         for v in turned([(.055, 0), (.055, .006), (.012, .012), (.010, y - R * .9)], 20, tuple(p), size=.05):
             self.add("iron", v, "holders", 1)
         t = np.linspace(-.5, .5, 9) * np.pi
