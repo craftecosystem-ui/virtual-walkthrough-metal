@@ -30,11 +30,11 @@ def at(b, u, w, y):
 
 
 # works by stand: great thing, right, forward, height of the foot; and how many times enlarged, right, forward, height of the enlargement
-SPOTS = {1: (MOULD, .02, .62, 1.34), 2: (MOULD, -.46, .36, 1.40), 6: (MOULD, .46, .46, 1.44),
+SPOTS = {1: (MOULD, .02, .82, 1.30), 2: (MOULD, -.48, .70, 1.38), 6: (MOULD, .48, .74, 1.42),
          3: (CORE, -.34, 1.12, 1.40), 4: (CORE, .06, 1.12, 1.36), 5: (CORE, -.74, 1.02, 1.42),
          10: (CORE, -.34, -1.12, 1.40), 11: (CORE, .10, -1.14, 1.36), 12: (CORE, -.76, -1.04, 1.42),   # on its other flank
          7: (NET, -.30, -.52, 1.22), 8: (NET, .30, -.52, 1.20), 9: (NET, 0, -.62, 1.40)}
-BIG = {3: (6.5, -.40, .84, 1.54), 4: (6.5, .03, .84, 1.50),
+BIG = {1: (2.8, .02, .22, 1.62), 3: (6.5, -.40, .84, 1.54), 4: (6.5, .03, .84, 1.50),
        10: (5, -.40, -.84, 1.54), 11: (3.2, .06, -.84, 1.50), 12: (4.5, -.82, -.76, 1.54),
        7: (9, -.34, -.88, 1.34), 8: (3.6, .34, -.88, 1.32)}
 XYZ = {n: at(*p) for n, p in SPOTS.items()}
@@ -43,3 +43,19 @@ SINK = {2: .0187}                                         # what lies below the 
 back = lambda n: SPOTS[n][0] == CORE and SPOTS[n][2] < 0    # looks to the other side
 F.stands += [{**F.stands[-1], "id": f"thread-{n}"} for n in SPOTS if not any(s["id"] == f"thread-{n}" for s in F.stands)]
 F.stands = [{**s, "x": float(XYZ[n][0]), "z": float(XYZ[n][2])} for s in F.stands if (n := int(s["id"].split("-")[-1])) in XYZ]
+
+
+def coil(h, a):
+    """How far from the middle the thread hangs on the wall: it rests on the eight ribs and swings free between them; near the crown the folds reach further in."""
+    k = min(max(((h - F.lip) / F.high - .67) / .17, 0), 1)
+    return float(F.r(h)) * (.868 + .045 * math.sin(4 * a) ** 2) * (1 - .05 * k)
+
+
+COIL = (math.radians(330) - H.az, F.lip + .10)            # where it leaves the wall for the floor
+
+
+def inlay(n=260):
+    """The way of the thread in the floor: from the wall round past both doors to the mould."""
+    a, y = COIL
+    w, r = np.linspace(0, 1, n), coil(y, a)
+    return np.stack([H.at(x, k)[[0, 2]] for x, k in zip(a - .75 - math.tau * 1.25 * w, r - (r - 2.2) * w ** 1.6)])

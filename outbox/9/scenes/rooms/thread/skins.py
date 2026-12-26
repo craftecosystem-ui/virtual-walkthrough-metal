@@ -1,6 +1,9 @@
 import numpy as np
 
-from paint import V, Area, flat, mix, ring, save, smooth, soft
+from PIL import Image
+
+from form import ROOMS
+from paint import V, Area, flat, mix, ring, save, smooth, soft, wide
 
 ME = "thread"
 
@@ -56,6 +59,51 @@ def earth(t, name, size, w, h, a, b, seed, straws=900, husks=1600, fingers=9, so
     save(ME, name, c, rough[0] + (rough[1] - rough[0]) * f[..., 1], 0, sl.astype(np.float32), (size[0], h * px), t, f0=f0)
 
 
+def grain(name, side=1.1, n=1024):
+    """For a look from under a metre: grains of sand in the beaten earth, seamless, laid over the large picture. 128 in the roughness is no change."""
+    px = side / n
+    coarse, fine = (wide(n, n, px, long, short, b, seed, wrap=True) for long, short, b, seed in ((.045, .006, .6, 71), (.010, .0024, .2, 72)))
+    A = Area(n, n, px)
+    sl = sum((lambda s: s / s.std() * k)(A.relief(h, True)) for h, k in ((coarse, .030), (fine, .022)))
+    k = float(np.percentile(np.abs(sl), 99.99) / .9)
+    v = np.dstack([-np.clip(sl, -k, k) / k, np.ones((n, n), np.float32)])
+    v /= np.linalg.norm(v, axis=2, keepdims=True)
+    out = ROOMS / ME
+    out.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(np.ascontiguousarray(((v * .5 + .5) * 255 + .5).astype(np.uint8)[::-1])).save(out / f"{name}-detail-normal.png")
+    f = np.clip(20 * (.7 * coarse + .7 * fine), -90, 90)
+    for _ in range(4):
+        f += 128 - np.round(128 + f).clip(0, 255).mean()
+    Image.fromarray(np.ascontiguousarray(np.round(128 + f).clip(0, 255).astype(np.uint8)[::-1])).save(out / f"{name}-detail-rough.png")
+    d = {"metres": [side, side], "normal": f"{name}-detail-normal.png", "rough": f"{name}-detail-rough.png", "normalScale": round(k, 4)}
+    return {"detail": d, "detailNormal": d["normal"], "detailRough": d["rough"]}
+
+
+def beaten(t, n=4096):
+    """The floor: red earth beaten and rubbed by hand, one picture for the whole room, so nothing comes twice. The thread lies in a groove of its own."""
+    from scipy.ndimage import distance_transform_edt
+    from PIL import ImageDraw
+    from base import C, F, inlay
+    R = 2 * (F.floor_r + .06)
+    px = R / n
+    roll = lambda a: np.roll(a, (n // 2, n // 2), (0, 1))     # the picture begins in the middle of the room
+    w = lambda long, short, b, seed: wide(n, n, px, long, short, b, seed)
+    big, mid, fine, dents = w(9, 1.2, 1.2, 61), w(1.6, .22, 1.0, 62), w(.20, .02, .6, 63), w(2.6, .13, 1.1, 64)
+    I = (inlay(1200) - [C[0], C[2]]) * [1, -1] / px + n / 2
+    line = Image.new("L", (n, n), 255)
+    ImageDraw.Draw(line).line([tuple(v) for v in I], fill=0, width=1)
+    far = distance_transform_edt(np.asarray(line)) * px
+    lip = np.exp(-((far - .075) / .030) ** 2) + .35 * np.exp(-((far - .15) / .07) ** 2)
+    in_ = 1 - smooth(.040, .066, far)
+    pale, dent = strokes(n, n, px, 65, 26, 0, 0)          # here and there a straw
+    c = mix(V(.205, .083, .044), V(.335, .148, .084), np.clip(.5 + .20 * big + .15 * mid + .07 * fine, 0, 1))
+    c = mix(c, c * 1.35 + V(.03, .022, .012), .5 * np.clip(pale * 2.2, 0, 1)) * (1 - .35 * in_ + .10 * lip)[..., None]
+    h = .0022 * dents + .0011 * mid + .00022 * fine + .0022 * lip - .0035 * in_
+    rough = np.clip(.62 + .05 * mid + .04 * fine - .06 * big + .05 * lip, .42, .85)
+    A = Area(n, n, px)
+    save(ME, "floor", roll(c), roll(rough), 0, roll(A.relief(h.astype(np.float32))).astype(np.float32), (R, R), t, **grain("floor"))
+
+
 def cloud(n, across, along, rng):
     """Soft noise from 0 to 1 that repeats at the edges, with its own number of waves each way."""
     g = rng.uniform(0, 1, (along, across))
@@ -70,8 +118,8 @@ def cloud(n, across, along, rng):
     return (G[c] * (1 - h)[:, None] + G[d] * h[:, None]).astype(np.float32)
 
 
-def wax(t, name, strands, n=2048, tile=.96):
-    """Beeswax with resin: amber to brown, each strand its own tone, pressed by thumbs, clay dust in the grooves."""
+def wax(t, name, strands, n=2048, tile=.96, light=(.66, .315, .050), dark=(.34, .125, .018), inside=.045):
+    """Beeswax, honey yellow to amber, each strand its own tone, pressed by thumbs, clay dust in the grooves."""
     rng = np.random.default_rng(21 + strands)
     A = Area(n, n, tile / n)
     X = np.arange(n) / n
@@ -94,12 +142,16 @@ def wax(t, name, strands, n=2048, tile=.96):
         s = np.clip(1 - (u / .62) ** 2 - (v / .92) ** 2, 0, 1) ** .7 * rng.uniform(.5, 1)
         iy, ix = (y + np.arange(-70, 71)) % n, (x + np.arange(-70, 71)) % n
         thumb[np.ix_(iy, ix)] = np.maximum(thumb[np.ix_(iy, ix)], s)
-    c = mix(V(.250, .092, .017), V(.070, .026, .009), np.clip(tone * 1.05 + .25 * (big - .5) + .16 * (fine - .5), 0, 1))
+    c = mix(V(*light), V(*dark), np.clip(tone * 1.05 + .25 * (big - .5) + .16 * (fine - .5), 0, 1))
     c = mix(c, c * 1.22, .8 * thumb)
-    c = mix(c, V(.115, .070, .042), .72 * dust)
+    thin = np.zeros((n, n), np.float32)
+    if strands:                                           # where a strand is thin, at both its edges, the light goes through it
+        thin = smooth(.45, .92, np.abs((X * strands) % 1 * 2 - 1))[None] * (.6 + .4 * cloud(n, 30, 12, rng))
+        c = mix(c, V(.78, .270, .022), .6 * thin)
+    c = mix(c, V(.34, .20, .10), .45 * dust)
     rough = np.clip(.45 + .12 * fine + .08 * big - .07 * thumb + .28 * dust, 0, 1)
     sl = A.slope("beat", tile / 4, .55) + A.relief((-.0011 * thumb + .0007 * fine).astype(np.float32))
-    save(ME, name, c, rough, 0, sl.astype(np.float32), (tile, tile), t)
+    save(ME, name, c, rough, 0, sl.astype(np.float32), (tile * (1.5 if strands else 1), tile), t, glow=(np.clip(.25 + .75 * thin, 0, 1), inside * V(1, .36, .035)) if inside else None)
 
 
 def paint():
@@ -117,9 +169,10 @@ def paint():
     earth(t, "clayin", (1.2, 1.2), 1024, 1024, (.300, .118, .052), (.180, .070, .034), 5, 600, 1800, 0)
     earth(t, "coat", (1.4, 1.4), 1024, 1024, (.130, .112, .062), (.072, .062, .036), 7, 200, 500, 10)
     earth(t, "earth", (2.0, 2.0), 2048, 2048, (.175, .108, .064), (.105, .064, .040), 9, 500, 1500, 12)
-    clay(t, "wall", (.190, .088, .052), (.280, .135, .082), 2.4, coil=.12, rough=(.62, .85), deep=.4)
+    clay(t, "wall", (.190, .088, .052), (.280, .135, .082), 2.16, coil=.12, rough=(.62, .85), deep=.4)
     clay(t, "soot", (.038, .023, .015), (.062, .037, .024), 1.8, 1024, deep=.6)
-    clay(t, "floor", (.220, .092, .050), (.320, .138, .078), 3.0, rough=(.48, .62), deep=.12)
+    clay(t, "warm", (.074, .040, .022), (.112, .061, .034), 1.8, 1024, deep=.6)
+    beaten(t)
     ring(ME, t, "bronze", (.86, .60, .30), (.30, .165, .070), 1.0, 1024, (.24, .44), (.35, .95))
     ring(ME, t, "cast", (.86, .60, .30), (.30, .165, .070), 1.0, 1024, (.24, .44), (.35, .95))
     ring(ME, t, "ring", (.86, .60, .30), (.30, .165, .070), 1.0, 512, (.24, .44), (.35, .95))
@@ -127,6 +180,7 @@ def paint():
     ring(ME, t, "deep", (.150, .088, .044), (.045, .027, .016), 1.0, 1024, (.40, .60))
     wax(t, "strand", 16)
     wax(t, "wax", 0)
+    wax(t, "pad", 0, 1024, .48, (.250, .092, .017), (.070, .026, .009), 0)
     flat(ME, "felt", (.020, .016, .014), t, rough=.85)
     flat(ME, "melt", (1, .5, .15), t, glow=(13.7, 5.2, .84))
     flat(ME, "hot", (1, .5, .15), t, glow=(9.1, 3.5, .58))

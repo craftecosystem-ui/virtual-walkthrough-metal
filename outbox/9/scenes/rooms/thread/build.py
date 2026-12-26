@@ -5,7 +5,7 @@ import sys
 import numpy as np
 
 import greats
-from base import C, CORE, F, H, MOULD, NET, O, PLACE, SPOTS, UP, XYZ, at, frame, q, ray, SINK, back
+from base import C, COIL, CORE, F, H, MOULD, NET, O, PLACE, SPOTS, UP, XYZ, at, coil, frame, inlay, q, ray, SINK, back
 from form import BELLS, WORKS
 from parts import TAU, curve, faces, rail, top, tube, turned, works
 from skins import paint
@@ -22,17 +22,16 @@ def walls():
         A, Y, P = F.grid(a, y)
         N = H.inward(P)
         N[-1] = [0, -1, 0]
-        q.add("wall", "wall", P, N, np.stack([(A - a[0]) * 9, np.repeat(s[:, None], 49, 1)], -1), faces(*P.shape[:2]), chart=f"wall{k}")
+        q.add("wall", "wall", P, N, np.stack([(A - a[0]) * 10.8 / (TAU / 4), np.repeat(s[:, None], 49, 1)], -1), faces(*P.shape[:2]), chart=f"wall{k}")
 
 
 def one_thread():
     """One thread: inlaid in the floor from door to door, up the wall in one long coil, out from under the crown and down into the mould."""
-    turns, y0, y1 = 4.6, F.lip + .10, F.lip + F.high - 1.3
+    turns, y0, y1 = 4.6, COIL[1], F.lip + F.high - 1.3
     t = np.linspace(0, 1, 720)
     y = y0 + (y1 - y0) * t ** .92
-    a = math.radians(330) - H.az + TAU * turns * t
-    # it does not follow every fold of the wall: it rests on the eight ribs and swings free between them
-    r = np.array([float(F.r(h)) for h in y]) * (.868 + .045 * np.sin(4 * a) ** 2) * (1 - .05 * np.clip((t - .72) / .2, 0, 1))   # the folds reach further in near the crown
+    a = COIL[0] + TAU * turns * t
+    r = np.array([coil(h, x) for h, x in zip(y, a)]) * (1 - .05 * np.clip((t - .72) / .2, 0, 1))   # the folds reach further in near the crown
     P = np.stack([H.at(x, k, h) for x, k, h in zip(a, r, y)])
     k = np.linspace(0, 1, 40)[:-1]                        # it comes up out of the floor in one sweep
     rise = np.stack([H.at(x, r[0], h) for x, h in zip(a[0] - .75 * (1 - k), .02 + (y0 - .02) * k * k * (3 - 2 * k) * (.55 + .45 * k))])
@@ -43,17 +42,18 @@ def one_thread():
     sm = k * k * (3 - 2 * k)
     f, h = math.atan2(e[0], -e[2]) + TAU * .75 * k, y1 + .30 * np.sin(k * math.pi) - .25 * k ** 5
     L = np.stack([c[0] + math.hypot(e[0], e[2]) * (1 - sm) * np.sin(f), h, c[2] - math.hypot(e[0], e[2]) * (1 - sm) * np.cos(f)], -1)
-    tube(q, "thread", "bronze", np.concatenate([P, L]), .055, 8, up=UP)
+    P = np.concatenate([P, L])
+    for i in range(0, len(P) - 1, 90):                    # in pieces, so that each has points enough in the light picture
+        tube(q, "thread", "bronze", P[i:i + 91], .055, 8, up=UP)
     v = np.linspace(0, 1, 56)                             # poured: it wavers, swells a little and grows thicker where it is slowed
     y = L[-1][1] + (4.2 - L[-1][1]) * v
     sway = .030 * v ** .6
     X = c[0] + sway * (np.sin(5.1 * v + 1) + .5 * np.sin(13 * v)) - sway[0]
     Z = c[2] + sway * (np.sin(6.3 * v + 2.6) + .5 * np.sin(11 * v + 1))
     tube(q, "stream", "hot", np.stack([X, y, Z], -1), (.034 + .030 * v ** 2.2) * (1 + .13 * np.sin(17 * v) + .08 * np.sin(41 * v + 1)) + .035 * np.clip((v - .95) / .05, 0, 1), 9)
-    w = np.linspace(0, 1, 260)                            # on the floor: from the wall round past both doors to the mould
-    r = r[0] - (r[0] - 2.2) * w ** 1.6
-    b = a[0] - .75 - TAU * 1.25 * w
-    H.strip("inlay", "bronze", np.stack([H.at(x, k)[[0, 2]] for x, k in zip(b, r)]), .085, 0, lift=.003)
+    I = inlay()                                           # and on along the floor
+    for i in range(0, len(I) - 1, 52):
+        H.strip("inlay", "bronze", I[i:i + 53], .085, 0, lift=.003)
 
 
 def floors():
@@ -123,7 +123,7 @@ def light():
     cup = pendant(NET, 0, .10, 2.72)                      # one small lamp within the net: from the door it finds the works
     H.light("great", "SPOT", cup, 90, WARM, size=.06, to=at(NET, 0, -.85, 1.40), wide=84, blend=.9)
     side = pendant(NET, .98, -.44, 1.96)                  # from the side, almost along the vessel's face: it brings out the fine spirals
-    H.light("great", "SPOT", side, 60, WARM, size=.03, to=at(NET, 0, -.52, 1.51), wide=26, blend=.7)
+    H.light("great", "SPOT", side, 120, WARM, size=.03, to=at(NET, 0, -.52, 1.51), wide=26, blend=.7)
     H.light("belly", "AREA", at(MOULD, -2.3, 2.1, 1.6), 14, (1, .72, .44), size=(.6, .3), to=at(MOULD, -1.35, .9, 0), spread=70)   # its glow on the shards
     H.light("inside", "POINT", at(MOULD, 0, .30, 2.45), 45, WARM, size=.12)   # so that the hollow is warm, not black
     H.light("inside", "POINT", at(NET, 0, 0, 3.2), 9, WARM, size=.1)
@@ -145,22 +145,25 @@ def blocked():
     """Outlines on the floor where nobody walks."""
     flat = lambda b, uw: [[round(float(v), 3) for v in at(b, u, w, 0)[[0, 2]]] for u, w in uw]
     turn = lambda r, a0, a1, n: [(-r * math.sin(a), r * math.cos(a)) for a in np.linspace(a0, a1, n)]
-    d = greats.DOOR + .09
-    return [dict(what="the mould", floor=0, high=2.0, poly=flat(MOULD, turn(1.42, 0, TAU, 25)[:-1])),
+    d = greats.DOOR + .085
+    a, k = COIL[0], np.linspace(.42, .97, 12)             # where the thread climbs from the floor to the wall
+    climb = [H.at(x, coil(COIL[1], a) + e, 0)[[0, 2]] for e, s in ((-.16, 1), (.16, -1)) for x in (a - .75 * (1 - k))[::s]]
+    return [dict(what="the thread that climbs to the wall", floor=0, high=2.0, poly=[[round(float(v), 3) for v in p] for p in climb]),
+            dict(what="the mould", floor=0, high=2.0, poly=flat(MOULD, turn(1.42, 0, TAU, 25)[:-1])),
             dict(what="pieces of the mould", floor=0, high=.5, poly=flat(MOULD, [(-.45, 1.40), (-.75, 1.52), (-1.25, 1.52), (-1.78, 1.36), (-1.96, .85), (-1.98, .45), (-1.40, .35)])),
             dict(what="the horse", floor=0, high=2.0, poly=flat(CORE, [(-1.02, -.86), (1.32, -.86), (1.42, .3), (1.32, .86), (-1.02, .86)])),
             dict(what="the net", floor=0, high=2.0, poly=flat(NET, turn(1.72, d, TAU - d, 30) + turn(1.44, d, TAU - d, 30)[::-1])),
-            dict(what="the dishes in the net", floor=0, high=2.0, poly=flat(NET, [(-.66, -.62), (-.30, -.40), (.30, -.40), (.92, -.30), (1.14, -.50), (.62, -1.12), (-.62, -1.12)]))]
+            dict(what="the dishes in the net", floor=0, high=2.0, poly=flat(NET, [(-1.30, -.30), (-.66, -.62), (-.30, -.40), (.30, -.40), (.92, -.30), (1.30, -.30)] + turn(1.44, math.pi - 1.30, math.pi + 1.30, 14)))]
 
 
 def panoramas():
     """Metal mirrors what lies round it: five places, and the skins each is meant for."""
     hall = H.at(math.radians(114) - H.az, 5.2, 2.6)
     places = ((hall, "between the door and the mould", ("floor", "deep", "wall", "body", "clayin", "mould", "coat")),
-              (at(MOULD, 0, 1.35, 1.75), "before the window of the mould", ("cast",)),
-              (at(NET, 0, .30, 1.75), "inside the net", ("ring",)),
-              (at(CORE, -.5, 2.0, 1.7), "before the horse", ("wax", "strand", "earth")),
-              (H.at(math.radians(300) - H.az, 6.0, 7.5), "up in the coil of the thread", ("bronze", "soot")))
+              (at(MOULD, 0, 2.30, 1.75), "before the window of the mould", ("cast",)),
+              (at(NET, 0, .60, 1.45), "inside the net", ("ring",)),
+              (at(CORE, -.5, 2.15, 1.7), "before the horse", ("wax", "strand", "pad", "earth")),
+              (H.at(math.radians(300) - H.az, 6.0, 7.5), "up in the coil of the thread", ("bronze", "warm", "soot")))
     p = BELLS / "shapes/thread/info.json"
     caps = [{"file": f"cap-{k + 1}.npy", "at": [round(float(v), 4) for v in a], "what": w, "for": list(f)} for k, (a, w, f) in enumerate(places)]
     p.write_text(json.dumps({**json.loads(p.read_text(encoding="utf-8")), "captures": caps}), encoding="utf-8")
@@ -173,6 +176,15 @@ if __name__ == "__main__":
     H.band = .06
     floors()
     H.lip("body", "bronze")
+    for k, (P, N, T, I) in enumerate(q.p[("lip", "body")]):   # under the deep claws the lip is as wide as it is, not as its section says
+        G = P.reshape(*q.m[("lip", "body")][k]["grid"], 3)
+        T, along = T.reshape(*G.shape[:2], 2).copy(), greats.unit(np.gradient(G, axis=1))
+        for i in range(1, len(G)):
+            d = G[i] - G[i - 1]
+            slip = (d * along[i - 1]).sum(-1)
+            T[i, :, 0], T[i, :, 1] = T[i - 1, :, 0] + slip, T[i - 1, :, 1] + np.sqrt(np.maximum((d * d).sum(-1) - slip ** 2, 0))
+        T = T.reshape(-1, 2)
+        q.p[("lip", "body")][k] = (P, N, T, I)
     one_thread()
     greats.mould()
     greats.horse()

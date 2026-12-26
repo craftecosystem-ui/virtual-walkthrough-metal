@@ -12,7 +12,7 @@ from solid import normals
 BODY = np.array([(.50, .42), (.80, .55), (1.14, .95), (1.30, 1.45), (1.33, 1.95), (1.20, 2.50), (.92, 2.98), (.60, 3.30), (.44, 3.48)])
 WINDOW = (.80, .96, 2.50)                                 # half its width as an angle, lowest and highest point
 CLAY, COAT = (1.36, .47, 3.08), (1.24, .60, 2.94)         # the openings broken into the two coats of clay
-ROUND = 1.3                                               # radius at which one turn of the mould's picture has true length
+ROUND = 1.15                                              # radius at which one turn of the mould's picture has true length
 
 
 def arc(p):
@@ -65,17 +65,20 @@ def wall(name, look, out, w=None, n=40, m=64, rough=0.0, seed=1, inside=False, s
 
 def facets(name, look, G, out, soft_=0.0):
     """A grid of places as separate flat faces, as clay breaks. `out` is a direction, or a function of the place, that the faces look to."""
-    a, b, c, d = G[:-1, :-1], G[:-1, 1:], G[1:, 1:], G[1:, :-1]
-    for tri in ((a, b, c), (a, c, d)):
-        P = np.stack([t.reshape(-1, 3) for t in tri], 1)
-        n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
-        ok = np.linalg.norm(n, axis=1) > 1e-9
-        P, n = P[ok], unit(n[ok])
-        o = out(P.mean(1)) if callable(out) else np.broadcast_to(out, n.shape)
-        n = n * np.where((n * o).sum(1) < 0, -1.0, 1.0)[:, None]
-        u = unit(np.cross(n, [.31, .9, .3]))
-        v = np.cross(n, u)
-        q.add(name, look, P.reshape(-1, 3), np.repeat(unit(n * (1 - soft_) + o * soft_), 3, 0), np.stack([(P * u[:, None]).sum(-1), (P * v[:, None]).sum(-1)], -1).reshape(-1, 2), np.arange(len(P) * 3).reshape(-1, 3))
+    along = np.r_[0, np.cumsum(np.linalg.norm(np.diff(G.mean(0), axis=0), axis=1))]
+    down = np.r_[0, np.cumsum(np.linalg.norm(np.diff(G, axis=0), axis=2).mean(1))]
+    L = np.stack(np.broadcast_arrays(along[None], down[:, None]), -1)          # for the light one sheet, unrolled
+    four = lambda V: (V[:-1, :-1], V[:-1, 1:], V[1:, 1:], V[1:, :-1])
+    pick = lambda V: np.concatenate([np.stack([t.reshape(-1, V.shape[-1]) for t in s], 1) for a, b, c, d in [four(V)] for s in ((a, b, c), (a, c, d))])
+    P, L = pick(G), pick(L)
+    n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
+    ok = np.linalg.norm(n, axis=1) > 1e-9
+    P, L, n = P[ok], L[ok], unit(n[ok])
+    o = out(P.mean(1)) if callable(out) else np.broadcast_to(out, n.shape)
+    n = n * np.where((n * o).sum(1) < 0, -1.0, 1.0)[:, None]
+    u = unit(np.cross(n, [.31, .9, .3]))
+    v = np.cross(n, u)
+    q.add(name, look, P.reshape(-1, 3), np.repeat(unit(n * (1 - soft_) + o * soft_), 3, 0), np.stack([(P * u[:, None]).sum(-1), (P * v[:, None]).sum(-1)], -1).reshape(-1, 2), np.arange(len(P) * 3).reshape(-1, 3), L=L.reshape(-1, 2))
 
 
 def edge(P, Q, name, look, seed, rows=5, much=.035):
@@ -128,28 +131,43 @@ def ornament(d0, out=.004):
     return Band(on, float(s0[-1]))
 
 
+def sherd(u, w, size, bend, turn_, lean, up, rng, n=10):
+    """One piece of the broken mould: thin, curved as the body it came from, its layers seen at the edge. `up`: the inner side with the greenish coat lies upwards."""
+    g = (np.arange(n) + rng.uniform(-.32, .32, n)) / n * TAU
+    k = size * rng.uniform(.62, 1.12, n) * (1 + .28 * np.cos(2 * (g - turn_)))
+    g, k = np.r_[g, g[0] + TAU], np.r_[k, k[0]]
+    e = 1 if up else -1
+    ca, sa, cl, sl = math.cos(turn_), math.sin(turn_), math.cos(lean), math.sin(lean)
+    def face(K, deep, crumble=0.0):
+        r = np.asarray(K)[:, None] * k * (1 - crumble * rng.uniform(0, 1, len(k)) * (np.arange(len(k)) < len(k) - 1))
+        r[:, -1] = r[:, 0]
+        x, z = r * np.cos(g), r * np.sin(g)
+        y = e * (x * x + z * z) / (2 * bend)
+        N = unit(np.stack([-e * x / bend, 0 * x + 1, -e * z / bend], -1))
+        return np.stack([x, y, z], -1) - N * deep, N, np.stack([x, z], -1)
+    skins = ("coat", "clayin", "clayin") if up else ("mould", "clayin", "coat")
+    A, NA, LA = face([0, .55, 1], 0)
+    B, _, _ = face([0, .55, 1], .016 if up else .030, .05)
+    D, ND, LD = face([0, 1], .046, .09)
+    rows = [("shards", skins[0], A, NA, LA), ("shards", skins[2], D, -ND, LD)]
+    along = np.r_[0, np.cumsum(np.linalg.norm(np.diff(A[-1], axis=0), axis=1))]
+    for skin, p, q_ in ((skins[0], A[-1], B[-1]), (skins[1], B[-1], D[-1])):
+        G = np.stack([p, q_])
+        out = np.stack([np.cos(g), 0 * g, np.sin(g)], -1)
+        rows.append(("shards", skin, G, np.repeat(unit(out + [0, .15, 0])[None], 2, 0), np.stack([np.stack([along] * 2), np.repeat([[0.0], [.03]], len(g), 1)], -1)))
+    M = np.array([[ca, 0, sa], [0, 1, 0], [-sa, 0, ca]]) @ np.array([[1, 0, 0], [0, cl, -sl], [0, sl, cl]])
+    low = min((r[2] @ M.T)[..., 1].min() for r in rows)
+    c, front, side = frame(MOULD)
+    W = np.stack([side, UP, front], 1)
+    for name, skin, P, N, T in rows:
+        q.add(name, skin, at(MOULD, u, w, .003 - low) + P @ M.T @ W.T, N @ M.T @ W.T, T, faces(*P.shape[:2]))
+
+
 def shards():
-    """Pieces of the mould, in one heap at its foot where they fell."""
+    """Pieces of the mould, in one heap at its foot where they fell: some on their back, some with the sooty side up."""
     rng = np.random.default_rng(12)
-    for u, w, size in ((-1.32, .56, .30), (-1.02, 1.04, .24), (-1.62, 1.00, .19), (-1.36, 1.36, .16), (-1.84, .56, .17), (-.70, 1.32, .14), (-1.90, .90, .11), (-1.06, 1.52, .11), (-.44, 1.48, .09)):
-        n = int(rng.integers(5, 8))
-        g = np.sort(rng.uniform(0, TAU, n) * .25 + np.arange(n) / n * TAU)
-        k = size * rng.uniform(.65, 1.1, n)
-        tilt = rng.uniform(-.10, .10, 2)
-        X = np.stack([u + k * np.cos(g), w + k * np.sin(g)], 1)
-        X = np.concatenate([X, X[:1]])
-        low = np.full(n + 1, .004)
-        hi = .085 + (X - [u, w]) @ tilt
-        mid = np.array([u, w])
-        for skin, y, up in (("clayin", hi, 1),):
-            K = np.array([0, .55, 1])[:, None, None]
-            Z = mid + (X - mid)[None] * K
-            Y = np.stack([y * 0 + .085 + .05, y * .35 + (.085 + .035) * .65, y])
-            P = at(MOULD, Z[..., 0], Z[..., 1], Y)
-            facets("shards", "clayin", P, np.array([0, 1.0, 0]))
-        P = np.stack([at(MOULD, X[:, 0] * 1.0, X[:, 1], low), at(MOULD, X[:, 0], X[:, 1], hi)])
-        c = at(MOULD, u, w, .04)
-        facets("shards", "clayin", P, lambda p: p - c)
+    for u, w, size, bend, lean, up in ((-1.30, .58, .31, .46, .16, 1), (-.98, 1.06, .25, .40, -.22, 0), (-1.60, .98, .21, .36, .30, 1), (-1.33, 1.34, .16, .30, -.12, 1), (-1.80, .60, .18, .34, .20, 0), (-.72, 1.34, .14, .28, .10, 1), (-1.18, .92, .15, .26, .62, 0), (-1.06, 1.46, .10, .20, 0, 0), (-1.52, .34, .12, .22, -.2, 1)):
+        sherd(u, w, size, bend, rng.uniform(0, TAU), lean, up, rng)
 
 
 def mould():
@@ -178,7 +196,7 @@ def mould():
     b.pearls(.320, n, .0105, r, .5)
     for d in (.349, .372, .395, .418):
         b.run(d, .0105, r, .08)
-    wall("hollow", "soot", -.03, WINDOW, 30, 48, inside=True)
+    wall("hollow", "warm", -.03, WINDOW, 30, 48, inside=True)
     neck = [(.62, 3.36), (.50, 3.62), (.46, 3.74), (.62, 3.98), (.80, 4.18), (.84, 4.30), (.76, 4.31), (.55, 4.10), (0, 3.98)]
     turned(q, "neck", "clayin", curve(neck, 4), c, 48)
     top(q, "pool", "melt", .66, 4.20, c, n=40)
@@ -225,8 +243,9 @@ class Limb:
             k = np.arange(round((x1 - x0) / pitch))
             p = (x1 - x0) / len(k)
             x = np.concatenate([[(j + v) * p + x0 for v in (0, .13, .5, .87)] for j in k] + [[x1]])
-            u = (x - x0) / p
-            u = np.where(np.abs(u - np.round(u)) < 1e-6, 0, u - np.floor(u))
+            u_ = (x - x0) / p
+            u = np.where(np.abs(u_ - np.round(u_)) < 1e-6, 0, u_ - np.floor(u_))
+            u_ = np.floor(u_ + 1e-6)
             out = p * .5 * np.sqrt(np.maximum(1 - (2 * u - 1) ** 2, 0))
         else:
             x = np.linspace(x0, x1, n)
@@ -247,7 +266,7 @@ class Limb:
         else:
             N = N0
         R = max(.05, float(self.r(np.array([(x0 + x1) / 2]))[0]))
-        q.add(name, look, P, N, np.stack([np.repeat((x[:, None] - x0) * (.06 / p if pitch else 1) + (0 if pitch else x0), m + 1, 1), np.repeat(d[None] * R, len(x), 0)], -1), faces(*P.shape[:2]))
+        q.add(name, look, P, N, np.stack([np.repeat(((np.round(u_) + np.arccos(np.clip(1 - 2 * u, -1, 1)) / math.pi) * .09 if pitch else x)[:, None], m + 1, 1), np.repeat(d[None] * R, len(x), 0)], -1), faces(*P.shape[:2]))
 
     def band(self, x, long=None):
         """A strip round the limb at x."""
@@ -424,7 +443,7 @@ def net():
     high = 2.28 - .75 * np.abs(t) ** 2.4 + .16 * np.interp(t, np.linspace(-1, 1, 12), rng.uniform(-1, 1, 12)) + .05 * rng.uniform(-1, 1, m)
     k = np.linspace(0, 1, 12)[:, None]
     X = {}
-    for out, look, e in ((-.17, "soot", -1), (-.07, "earth", 1)):
+    for out, look, e in ((-.17, "warm", -1), (-.07, "earth", 1)):
         P, N = shape(np.repeat(f[None], 12, 0), k * high[None], out)
         q.add("rest", look, P, N * e, np.stack([np.repeat(f[None] * 1.4, 12, 0), k * high[None]], -1), faces(12, m))
         X[e] = P
@@ -450,7 +469,7 @@ def tray(p, r, tail, look, press=None):
     m = e * .45 + tail * .55 - UP * .05
     L = np.concatenate([L, way([L[-1], e, m, tail], 6)[1:]])
     r = (.0125 + .006 * np.clip(np.linspace(-1, 1, len(L)), 0, 1)) * np.minimum(1, .15 + np.arange(len(L)) / 9)
-    if look == "wax":                                     # rolled and laid by hand: thinner, uneven, its join pressed on with the thumb
+    if look == "pad":                                     # rolled and laid by hand: thinner, uneven, its join pressed on with the thumb
         g, i = np.random.default_rng(int(abs(p[0]) * 1e4) % 9973), np.arange(len(L))
         a, b, c = g.uniform(0, TAU, 3)
         r = r * .80 * (1 + .13 * np.sin(i * .9 + a) + .09 * np.sin(i * 2.1 + b))
@@ -512,7 +531,7 @@ def held():
     """Trays of all works; gives the enlargements: number, scale, place."""
     larges = []
     ends = {MOULD: lambda u, w, y: on_rim(u), CORE: lambda u, w, y: on_horse(u, w, y), NET: lambda u, w, y: on_rest(u, y)}
-    look = {MOULD: "cast", CORE: "wax", NET: "ring"}
+    look = {MOULD: "cast", CORE: "pad", NET: "ring"}
     for n, (b, u, w, y) in SPOTS.items():
         s = size(n)
         if n in HANGS:
@@ -520,10 +539,10 @@ def held():
             continue
         end = lambda *k: ends[b](*k) if b != MOULD else (ends[b](*k), None)
         hold = lambda p, r, e: tray(p, r, e[0] if e[1] is None else e[0] - e[1] * .03, look[b], e if e[1] is not None else None)
-        hold(at(b, u, w, y), max(.055, .5 * math.hypot(s[0], s[2]) + .025), end(u, w, y))
+        hold(at(b, u, w, y), max(.055, .5 * math.hypot(s[0], s[2]) + .025) * (1.33 if b == MOULD else 1), end(u, w, y))
         if n in BIG:
             k, u, w, y = BIG[n]
             p = at(b, u, w, y)
-            hold(p, .5 * k * math.hypot(s[0], s[2]) + .03, end(u, w, y))
+            hold(p, .5 * k * math.hypot(s[0], s[2]) + .03, end(u + (.24 if b == MOULD else 0), w, y))   # in the mould its arm passes beside the true piece
             larges.append((n, k, p))
     return larges
