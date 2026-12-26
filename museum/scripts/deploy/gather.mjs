@@ -58,6 +58,9 @@ export const trianglesOf = (b) => { const g = JSON.parse(b.subarray(20, 20 + b.r
 /** The far files with more triangles than a far file may have: `far.most`, or the number that `far.named` gives to a work whose fine shape needs more. */
 export const heavyFar = (counts, { most, named = {} }) => Object.entries(counts).filter(([id, n]) => n > (Object.hasOwn(named, id) ? named[id] : most)).map(([id, n]) => ({ id, triangles: n, most: Object.hasOwn(named, id) ? named[id] : most }))
 
+/** The name a file of a work has in the museum. A work whose scan has a longer name in the archives than in the collection stands under `names`. */
+export const called = (file, names = {}) => { const [, id, rest] = /^(.+?)((?:-large)?(?:\.(?:far|full|rest))?\.glb)$/.exec(file) ?? [, file, '']; return (Object.hasOwn(names, id) ? names[id] : id) + rest }
+
 /** The files of an archive that are taken: all but those that `without` names, each with the reason. A name that is not in the archive is a slip of the list. */
 export function kept({ zip, without = {} }, files) {
   const names = new Set(files.map((f) => path.basename(f))), lost = Object.keys(without).filter((n) => !names.has(n)); if (lost.length) throw new Error(`${zip} holds no ${lost.join(', ')}, which the list leaves out`)
@@ -116,7 +119,7 @@ export async function works(to) {
   const l = list(), bad = faults(l); if (bad.length) throw new Error(bad.join('\n')); if (fs.existsSync(to)) throw new Error(`${to} is there already`)
   const hold = fs.mkdtempSync(path.join(os.tmpdir(), 'works-')), last = new Map()
   try {
-    for (const [k, a] of l.works.entries()) { const at = path.join(hold, String(k)); await fetched(a, at); for (const f of kept(a, fs.readdirSync(at, { recursive: true }).map(String).filter((f) => f.endsWith('.glb')))) last.set(path.basename(f), path.join(at, f)) }
+    for (const [k, a] of l.works.entries()) { const at = path.join(hold, String(k)); await fetched(a, at); for (const f of kept(a, fs.readdirSync(at, { recursive: true }).map(String).filter((f) => f.endsWith('.glb')))) last.set(called(path.basename(f), l.names), path.join(at, f)) }
     const pieces = table(path.join(META, 'world/collection.json')), dims = table(path.join(META, 'content/dims.json')), { files, missing } = wanted(pieces, dims, last)
     fs.mkdirSync(to, { recursive: true }); for (const f of files) fs.copyFileSync(last.get(f), path.join(to, f))
     return { files, missing, stale: stale(pieces, dims, Object.fromEntries(files.map((f) => [f, fs.statSync(path.join(to, f)).size]))), heavy: heavyFar(Object.fromEntries(files.filter((f) => f.endsWith('.far.glb')).map((f) => [f.slice(0, -8), trianglesOf(fs.readFileSync(path.join(to, f)))])), l.far) }

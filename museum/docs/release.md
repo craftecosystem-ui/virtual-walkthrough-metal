@@ -7,7 +7,7 @@ a room named in `scripts/rooms/waiting.json` is packed but not shown until someb
 State of 27 December 2026, shortly after midnight.
 
 **The longest way:** the collection names 403 works, and by the last whole packing (`67b0a85f`) 178 of them had no file that may be served: Field 41, Lamp 35, Body 32, Sky 24, Crown 12, Voice 9, Market 7, Silver 6, House 4, Lip 3, Bronze 2, Brass, Thread and Iron 1 each.
-All but the saxophone `si-c7c58` lie in archives for drawing, which are proven by `scripts/look/proof.json`. An archive for drawing never goes into the museum: after its proof its maker puts the work up in one that may, and that one is entered in `scripts/deploy/sources.json`.
+The saxophone `si-c7c58` was there under a longer name and is taken in now (`names` in `sources.json`). All others lie in archives for drawing, which are proven by `scripts/look/proof.json`. An archive for drawing never goes into the museum: after its proof its maker puts the work up in one that may, and that one is entered in `scripts/deploy/sources.json`.
 
 ## Rooms and works
 

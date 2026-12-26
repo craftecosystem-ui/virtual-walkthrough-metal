@@ -5,7 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 import { levels, weighed } from '../../scripts/deploy/count.mjs'
-import { archives, compared, faults, kept, list, wanted } from '../../scripts/deploy/gather.mjs'
+import { archives, called, compared, faults, kept, list, wanted } from '../../scripts/deploy/gather.mjs'
 import { broken, files, joined, lampsIn, mirroredOnly, replaced, shared as onceOnly, toned } from '../../scripts/deploy/rooms.mjs'
 import { fresh, shared } from '../../scripts/deploy/fresh.mjs'
 import { WORK_FILE } from '../../scripts/deploy/pieces.mjs'
@@ -93,4 +93,9 @@ test('the shadow maps of a skin follow their lamps when others leave the list', 
 test('a bake that was only mended has a word behind its name, its skins keep theirs', () => {
   const d = 'a'.repeat(64), l = (form?: string) => ({ rooms: { crown: { bake: '460a50e', expose: 0, zip: d, skins: 'b'.repeat(64), form } }, works: [], refused: {} }) as never
   assert.deepEqual(archives(l('sewn')).map((a) => a.zip), ['crown-460a50e-sewn.zip', 'crown-460a50e-skins.zip']); assert.deepEqual(faults(l('sewn')), []); assert.match(faults(l('../x')).join(), /no form/)
+})
+test('a work whose file is called otherwise in its archive is served under the name of the collection', () => {
+  const { names } = list(), ids = new Set((JSON.parse(fs.readFileSync('src/metal/world/collection.json', 'utf8')) as { id: string }[]).map((p) => p.id))
+  assert.equal(called('si-c7c58ff8.far.glb', names), 'si-c7c58.far.glb'); assert.equal(called('6e008199-flower.glb', names), '6e008199-flower.glb'); assert.equal(called('pit-1987.33.1.full.glb', names), 'pit-1987.33.1.full.glb')
+  for (const [from, to] of Object.entries(names ?? {})) assert.ok(ids.has(to) && !ids.has(from), `${from} -> ${to}`)
 })
