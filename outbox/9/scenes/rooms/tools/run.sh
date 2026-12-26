@@ -67,20 +67,7 @@ ready() {
   (cd "$TOOLS" && npm ci --ignore-scripts --no-audit --no-fund)
 }
 
-shapes() {
-  ready
-  python3 "$TOOLS/count.py"
-  (cd "$TOOLS" && python3 shell_test.py copper | tail -2)
-  (cd "$TOOLS" && python3 lists_test.py | tail -1)
-  python3 "$TOOLS/works.py"
-  python3 "$TOOLS/baked.py" | tail -1
-  python3 "$TOOLS/stages.py" test
-  python3 "$TOOLS/beams.py" test
-  python3 "$TOOLS/shadows.py" test
-  python3 "$TOOLS/paint.py"
-  python3 "$TOOLS/look.py" test
-  python3 "$ROOMS_AT/joins/unlit.py" test
-  (cd "$TOOLS" && node --test --test-reporter=dot keys/tests/*.test.ts)
+works() {
   if [[ -n ${WORKS_TOKEN:-} ]]; then
     local box r want=(); box=$(mktemp -d)
     for r in $ROOMS; do want+=(--pattern "$r.zip" --pattern "$r-[0-9]*.zip"); done
@@ -95,6 +82,53 @@ shapes() {
     rm -rf "$box" "$box.err"
     unset WORKS_TOKEN
   fi
+}
+
+sky() {
+  [[ $1 =~ ^clouds-[a-z0-9-]+\.(exr|hdr|npy)$ ]] || { echo "a sky file is named clouds-<name>.exr, .hdr or .npy, not $1"; exit 1; }
+  mkdir -p "$METAL_OUT/sky"
+  gh release download metal-baked --repo "${GH_REPO:-$GITHUB_REPOSITORY}" --dir "$METAL_OUT/sky" --clobber --pattern "$1" --pattern "$1.sha256"
+  (cd "$METAL_OUT/sky" && sha256sum --check --strict "$1.sha256")
+}
+
+# the room of an older commit: its own shapes, lamps and sky.json, drawn by the scene of today
+lay() {
+  local at=$1/outbox/9/scenes/rooms
+  cp "$TOOLS"/{run.sh,scene.py,stages.py,works.py,unpack.mjs,blender.sha256} "$at/tools/"
+  python3 "$TOOLS/panoramas.py" job "$at/$2/job.json" "${SKY:-}"
+}
+
+again() {
+  local at=$1/outbox/9/scenes/rooms token=${GH_TOKEN:-}
+  lay "$1" "$2"
+  [[ -z ${SKY:-} ]] || sky "$SKY"
+  unset GH_TOKEN
+  (cd "$at/tools" && npm ci --ignore-scripts --no-audit --no-fund)
+  (export PYTHONPATH=$at/tools ROOMS=$2 WORKS_TOKEN=$token GITHUB_REPOSITORY=$GH_REPO; TOOLS=$at/tools; works)
+  (export PYTHONPATH=$at/tools; cd "$at/$2" && time python3 build.py) 2>&1 | tail -40
+  if PYTHONPATH=$at/tools python3 -c "import sys; from form import PLAN; sys.exit(sys.argv[1] not in [b['id'] for b in PLAN['bells']])" "$2"; then
+    PYTHONPATH=$at/tools python3 "$at/tools/outside.py" | tail -1
+  fi
+}
+
+shapes() {
+  ready
+  python3 "$TOOLS/count.py"
+  (cd "$TOOLS" && python3 shell_test.py copper | tail -2)
+  (cd "$TOOLS" && python3 lists_test.py | tail -1)
+  python3 "$TOOLS/works.py"
+  python3 "$TOOLS/baked.py" | tail -1
+  python3 "$TOOLS/stages.py" test
+  python3 "$TOOLS/beams.py" test
+  python3 "$TOOLS/shadows.py" test
+  python3 "$TOOLS/panoramas.py" test
+  python3 "$TOOLS/paint.py"
+  python3 "$TOOLS/look.py" test
+  python3 "$ROOMS_AT/joins/unlit.py" test
+  (cd "$TOOLS" && node --test --test-reporter=dot keys/tests/*.test.ts)
+  local s
+  for s in $(cd "$ROOMS_AT" && for r in $ROOMS; do python3 -c "import json,sys; print(json.load(open(sys.argv[1])).get('skyFile',''))" "$r/job.json"; done | sort -u); do GH_TOKEN=${WORKS_TOKEN:-} sky "$s"; done
+  works
   local r d
   for r in $ROOMS; do
     d=$OUT/$r
@@ -173,5 +207,7 @@ case "${1:-}" in
   join) join ;;
   build) shapes; for ROOM in $ROOMS; do NAME=1 METAL_BAKE= bake; cp -r "$METAL_OUT/piece/." "$METAL_OUT/"; rm -rf "$METAL_OUT/piece"; done; COMMIT=${COMMIT:-here} join ;;
   draw) draw ;;
+  lay) lay "$2" "$3" ;;
+  again) again "$2" "$3" ;;
   *) echo "which, shapes, bake, join, build (all three; ROOMS=\"copper\"), or draw (ROOM=copper METAL_PART=0/1)"; exit 1 ;;
 esac
