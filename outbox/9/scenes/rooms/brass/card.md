@@ -6,8 +6,8 @@ State on 26 December 2026. The bake is `brass-682f770.zip` in the release `metal
 |---|---|
 | Metal, ground, shape | Brass: engraved, turned, pierced; floor of pale brown stone with brass hour lines, one way of dark green stone to the globe; twelve-petalled flower |
 | Furniture | Four armillary spheres: three of 3.2 m with the works on their horizon rings, one of 5.4 m round the globe |
-| Places | Eleven works, four of them with an enlargement (ring, block, bells, weights); no stand-in, no empty stand |
-| Triangles | near 119,567 of 120,000; middle step 107,755; far 23,972 of 24,000 |
+| Places | Eleven works, three of them with an enlargement (ring, bells, weights); no stand-in, no empty stand |
+| Triangles | near 126,895 (more than 120,000 is agreed for this room); middle step 107,049; far 23,972 of 24,000 |
 | Meshes | 27 near |
 | Seen from the door | 97,004 triangles, 26 draws |
 | Lights | 88 in the list `beams` of the bake, 12 of them without a gleam |
@@ -22,7 +22,7 @@ State on 26 December 2026. The bake is `brass-682f770.zip` in the release `metal
 - **Great sphere:** in the middle, open to both doors, two upright rings, one tilted band above the head, a small ring round the pole. The bands show twelve parts of 30 degrees with their signs. Lowest band over the way about 2.2 m.
 - **Heaven** (bearing 240, turned to the first door): astrolabe 4, spectroscope 5, theodolite 6.
 - **Sound** (292.5): trumpet 3, saxophone 7, bells 8 with an enlargement of 3 times.
-- **Hand** (22.5): ring 2 with an enlargement of 5 times, sheet with peacocks 9 with its two peacocks 4 times as large on the disc above it, printing block 10 with one flower of its pins 5 times, nested weights 11 with 3 times.
+- **Hand** (22.5): ring 2 with an enlargement of 5 times, sheet with peacocks 9 with its two peacocks 4 times as large on the disc above it, printing block 10 alone, leaning in its holder, nested weights 11 with 3 times.
 
 ## Works
 
