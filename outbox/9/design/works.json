@@ -7016,6 +7016,139 @@
    }
   },
   {
+   "id": "31768f77",
+   "model": "31768f77b3124bcd8f576308d9659306",
+   "title": "Portrait of Phagmo Drupa Dorje Gyalpo (1110–1170)",
+   "titleAsGiven": "1993.160 Portrait of Phagmo Drupa Dorje Gyalpo",
+   "room": "bidri",
+   "spot": 10,
+   "where": "around",
+   "height": 0.198385,
+   "width": 0.190006,
+   "depth": 0.142412,
+   "sizeAsStated": "overall: 13.5 x 12 x 8.5 cm; base: 8 x 19 x 14 cm",
+   "sizeFrom": "scaled to the stated width of the base, 19 cm; the scan was 19.07 cm",
+   "sacred": true,
+   "weapon": false,
+   "rest": "stands by itself",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "on the model's own record",
+   "author": "Cleveland Museum of Art",
+   "holder": "Cleveland Museum of Art",
+   "number": "1993.160",
+   "link": "https://sketchfab.com/3d-models/1993160-portrait-of-phagmo-drupa-dorje-gyalpo-31768f77b3124bcd8f576308d9659306",
+   "record": "https://www.clevelandart.org/art/1993.160",
+   "date": "1200s",
+   "place": "Central Tibet",
+   "material": "Gilt bronze with gold, silver, copper, turquoise, lapis, and coral inlay",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": "models/sketchfab/31768f77b3124bcd8f576308d9659306.gltf.zip",
+   "onDisk": false,
+   "sourceTriangles": 148408,
+   "files": {
+    "far": {
+     "file": "web/pieces/31768f77.far.glb",
+     "triangles": 4800,
+     "bytes": 357136,
+     "pictureMemoryMB": 5
+    },
+    "near": {
+     "file": "web/pieces/31768f77.glb",
+     "triangles": 89998,
+     "bytes": 3911136,
+     "pictureMemoryMB": 61
+    },
+    "full": {
+     "file": "web/pieces/31768f77.full.glb",
+     "triangles": 148408,
+     "bytes": 17279948,
+     "pictureMemoryMB": 358
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "d4317629",
+   "model": "d43176290cbf4318913c6defa64e1813",
+   "title": "Sword guard with a carp",
+   "titleAsGiven": "Tsuba 鍔 mit Karpfen",
+   "room": "bidri",
+   "spot": 11,
+   "where": "around",
+   "height": 0.088461,
+   "width": 0.080254,
+   "depth": 0.00663,
+   "sizeAsStated": "length 8.85 cm, width 8 cm",
+   "sizeFrom": "scaled to the stated length of 8.85 cm; the width then comes to 8.03 cm",
+   "sacred": false,
+   "weapon": true,
+   "rest": "needs a holder",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "http://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "on the model's own record",
+   "author": "Museum für Kunst und Gewerbe Hamburg",
+   "holder": "Museum für Kunst und Gewerbe Hamburg",
+   "number": "1892.458B",
+   "link": "https://sketchfab.com/3d-models/tsuba-mit-karpfen-d43176290cbf4318913c6defa64e1813",
+   "record": "https://www.mkg-hamburg.de/object/mkg-e00176291",
+   "date": "1863",
+   "place": "Tokyo, Japan",
+   "material": "Iron with inlays of gold and silver; shakudō",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": "models/sketchfab/d43176290cbf4318913c6defa64e1813.gltf.zip",
+   "onDisk": false,
+   "sourceTriangles": 1000000,
+   "files": {
+    "far": {
+     "file": "web/pieces/d4317629.far.glb",
+     "triangles": 4800,
+     "bytes": 111348,
+     "pictureMemoryMB": 3
+    },
+    "near": {
+     "file": "web/pieces/d4317629.glb",
+     "triangles": 34000,
+     "bytes": 1344648,
+     "pictureMemoryMB": 50
+    },
+    "full": {
+     "file": "web/pieces/d4317629.full.glb",
+     "triangles": 275000,
+     "bytes": 5167328,
+     "pictureMemoryMB": 268
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": "roughness is our estimate; the photograph made 1.6 times as bright",
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "brighter"
+    ]
+   }
+  },
+  {
    "id": "c03c9b68",
    "model": "c03c9b6836aa42328803baeef085be40",
    "title": "Table Fountain",

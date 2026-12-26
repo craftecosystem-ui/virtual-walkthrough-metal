@@ -19,12 +19,15 @@ UP = np.array([0, 1.0, 0])
 LAMP, WARM, COOL, CLEAR, SILVER = (1, .80, .56), (1, .90, .77), (.80, .89, 1), (.95, .97, 1), (.60, .78, 1)
 SHELF = 1.05
 BASE = {2: (.105, .035), 5: (.115, .030), 7: (.060, .170), 3: (.075, .150), 8: (.070, .160)}
-# three works stand on columns nearer to the door, each before a black slab: bearing, metres from the middle, column, height
-ALONE = {9: (334, 5.9, .165, 1.20), 6: (315, 3.5, .21, 1.05), 4: (35, 4.8, .22, 1.08)}
-KEY = {2: 2.4, 5: 1.25, 7: 1.4, 3: 1.6, 8: 1.45}  # lamps set so that every work is about 1.2 to 1.6 times as bright as in its own file
+# five works stand on columns, each before a black slab: bearing, metres from the middle, column, height. The portrait (10) stands highest and has its place to itself
+ALONE = {9: (334, 5.9, .165, 1.20), 6: (315, 3.5, .21, 1.05), 4: (35, 4.8, .22, 1.08), 10: (215, 3.6, .165, 1.42), 11: (152, 3.4, .165, 1.08)}
+LEAF = {10: (.38, 2.75), 11: (.36, 2.40)}  # slabs that differ from the common one: half width, height
+KEY = {2: 2.4, 5: 1.25, 7: 1.1, 3: 1.6, 8: 1.05}  # lamps set so that every work is about 1.2 to 1.6 times as bright as in its own file
+ON = {9: 84, 6: 92, 4: 54, 10: 60, 11: 70}
 POOL = 7.7  # metres from the middle to where the polished floor ends and the matt border begins
-LIFT = {8: -.0203, 9: .055}  # the lowest two centimetres of 8 are a modern pin, that belongs in the stand
-MORE = {1: 4}
+LIFT = {8: -.0203, 9: .055, 11: .040}  # the lowest two centimetres of 8 are a modern pin, that belongs in the stand
+MORE = {1: 4, 11: 3.5}
+GUARD = (.075, -.075, .205)  # the sword guard itself stands in front, the enlargement behind it and above: metres before the middle of the column, behind it, and the lower edge of the enlargement
 TRUE = 1.10
 FRONT = spot(0, 1.0)
 SIDE = np.array([-FRONT[2], 0, FRONT[0]])
@@ -40,6 +43,7 @@ for n, (b, r, _, _) in ALONE.items():
     FACE[n] = d / np.linalg.norm(d)
     WAY[n] = np.array([-FACE[n][2], 0, FACE[n][0]])
 LARGE = np.array(C) - FRONT * .10
+OVER = {1: LARGE + np.array([0, 1.02, 0]), 11: PLACE[11] + FACE[11] * GUARD[1] + np.array([0, ALONE[11][3] + GUARD[2], 0])}
 
 
 def lamp(name, at, aim, k, colour, size=.04, wide=24, blend=1.0, **more):
@@ -164,10 +168,12 @@ def alone():
     for n, (_, _, r, y) in ALONE.items():
         p, d, s = PLACE[n], FACE[n], WAY[n]
         column(tuple(p), r, y)
-        slab(p - d * (r + .10), d, s)
+        slab(p - d * (r + .10), d, s, *LEAF.get(n, ()))
         tops[n] = y
         aim = p + UP * (y + LIFT.get(n, 0) + WORKS["bidri"][n]["height"] * .5)
-        lamp("work", aim + d * 1.15 + s * .55 + UP * 1.75, aim, {9: 84, 6: 46, 4: 66}[n], LAMP, wide=16)
+        if n == 11:
+            aim = p + UP * (y + .19)
+        lamp("work", aim + d * 1.15 + s * .55 + UP * 1.75, aim, ON[n], LAMP if n != 10 else WARM, wide=16)
         lamp("edge", aim - d * .05 - s * .95 + UP * 1.25, aim, 24, COOL, wide=26)
         # low and from both sides: the line round the strip mirrors them to whoever stands at the door
         for e in (-1, 1):
@@ -207,6 +213,25 @@ def holder():
         ball(q, "holders", "satin", at(x, LIFT[n] + .012, .034), .0034, 10, 7)
 
 
+def guard():
+    """The sword guard and its enlargement stand upright on their edge, each in two thin forks of black metal."""
+    n = 11
+    w = WORKS["bidri"][n]
+    d, s = FACE[n], WAY[n]
+    o = PLACE[n] + UP * ALONE[n][3]
+    for k, z, y, t in ((1, GUARD[0], LIFT[n], .0017), (MORE[n], GUARD[1], GUARD[2], .0040)):
+        a, b = w["width"] * k * .26, w["depth"] * k / 2 + t
+        e = w["height"] * k * EDGE
+        for x in (-a, a):
+            at = lambda q, v: o + s * x + UP * v + d * (z + q)
+            tube(q, "holders", "satin", np.array([at(-b, 0), at(-b, y * .6), at(-b, y + e), at(-b, y + w["height"] * k * .42)]), t, 8, up=s)
+            tube(q, "holders", "satin", np.array([at(-b, y + e - t), at(0, y + e - t * 1.2), at(b, y + e - t), at(b, y + e + w["height"] * k * .055)]), t, 8, up=s)
+            ball(q, "holders", "satin", at(b, y + e + w["height"] * k * .055), t * 1.25, 10, 7)
+
+
+EDGE = .012  # the lower edge curves: at the forks it is this part of the height above the lowest point
+
+
 def lights():
     at = lambda b, r, y: spot(b, r, y, C)
     # the making: from inside over the middle, and from the door side along the raw metal
@@ -231,7 +256,7 @@ def lights():
     for k in range(8):
         b = 22.5 + k * 45
         # the two beside the flourish stand only two metres from its silver: they light, but do not mirror in it
-        H.light("dome", "AREA", at(b, 3.4, 3.3), 204, (.86, .92, 1), size=3.0, to=at(b, 7.4, 9.4), spread=135, **(dict(dark=True) if 270 < b < 350 else {}))
+        H.light("dome", "AREA", at(b, 3.4, 3.3), 232, (.86, .92, 1), size=3.0, to=at(b, 7.4, 9.4), spread=135, **(dict(dark=True) if 270 < b < 350 else {}))
     H.light("floor", "AREA", at(0, 0, 6.6), 275, (.90, .94, 1), size=5.0, to=at(0, 0, 0), spread=175, dark=True)
 
 
@@ -257,13 +282,16 @@ def main(export=False):
     build(q, R)
     tops = middle() | shelf() | alone()
     holder()
+    guard()
     lights()
     rail(q, F, O, F.floor_r - .20, "jali", "ring", "satin", 1.30, posts_n=8)
     F.stands = [{**s, "x": float(PLACE[n][0]), "z": float(PLACE[n][2])} for s in F.stands for n in [int(s["id"].split("-")[-1])] if n in PLACE]
     spots = works(F, tops, {n: math.degrees(math.atan2(-d[0], -d[2])) + 180 for n, d in FACE.items()}, hold=LIFT)
     for n, k in MORE.items():
         w = next(v for v in spots if v["spot"] == n)
-        spots.append({**w, "x": float(LARGE[0]), "y": 1.02, "z": float(LARGE[2]), "scale": k, "size": [v * k for v in w["size"]], "large": True})
+        if n == 11:
+            w["x"], w["z"] = (float(v) for v in (PLACE[n] + FACE[n] * GUARD[0])[[0, 2]])
+        spots.append({**w, **dict(zip("xyz", map(float, OVER[n]))), "scale": k, "size": [v * k for v in w["size"]], "large": True})
     near = [("wall", .012), ("cap", .012), ("edge2", .05), ("ribs", .006), ("ribbon-edge", .0008), ("ribbon", .0006), ("line", .003), ("rim", .003), ("floor", .002), ("rail", .016), ("stands", .0012), ("bases", .0006), ("holders", .0008), ("lip", .005), ("outer", .02), ("edge", .01), ("lid", .002), ("boss", .006)]
     far = [("wall", .06), ("cap", .06), ("outer", .03), ("ribs", .03), ("ribbon", .010), ("rail", .030), ("stands", .010), ("lip", .01), ("edge", .03), ("line", .01)]
     dense = [("floor", 40), ("ribbon", 40), ("stands", 36), ("bases", 40), ("holders", 30), ("rail-panel", 18), ("rail", 20), ("lip", 18), ("wall", 20), ("cap", 14), ("ribs", 12), ("line", 24), ("rim", 14), ("outer", 7), ("edge", 10)]
