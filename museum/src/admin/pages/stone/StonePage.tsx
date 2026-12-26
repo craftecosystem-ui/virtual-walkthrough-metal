@@ -95,7 +95,7 @@ function PieceList({ s, onOpen, onNew, onSync }: { s: Studio; onOpen: (id: strin
       {s.newInBuild.length ? <div className="card stone-new"><span><strong>This build brings {s.newInBuild.length} new {s.newInBuild.length === 1 ? 'piece' : 'pieces'}.</strong> <span className="muted">{s.newInBuild.slice(0, 4).map((p) => p.title).join(', ')}{s.newInBuild.length > 4 ? '…' : ''}</span></span><Button onClick={onSync}>Add to the draft</Button></div> : null}
       {s.broken.map((b) => <p key={b.id} className="alert" role="alert"><strong>{b.id}</strong> cannot be read: {b.message}</p>)}
       <div className="stone-tools">
-        <SearchInput value={q} onChange={setQ} placeholder="Search sculptures" label="Search sculptures" />
+        <SearchInput value={q} onChange={setQ} placeholder="Search works" label="Search works" />
         <Select aria-label="Room" value={room} onChange={setRoom} clearable placeholder="Every room" options={ZONES.map((z) => ({ value: z.id as string, label: z.name }))} />
         <Segmented label="Show" value={show} onChange={setShow} options={[{ value: 'all', label: 'All' }, { value: 'attention', label: 'To check' }, { value: 'hidden', label: 'Off show' }]} />
         <Button icon="plus" variant="primary" onClick={onNew}>Add a work</Button>
