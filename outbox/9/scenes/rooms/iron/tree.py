@@ -15,7 +15,7 @@ from parts import box, unit, way
 from split import Arm, Body, collar
 
 # the bar stands a little to one side: so its arms cross the lowest row of holes in the two widest gaps
-FOOT, SPLIT, THICK = (.40, 1.85), 2.14, .56
+FOOT, SPLIT, THICK = (.40, 1.90), 2.14, .74
 HEADROOM = 2.10
 CROTCH, WARM = 2.12, 1.66  # the bottom of the cut, and the collar under which the heat ends
 NEAR = math.radians(.12)  # a quarter of a degree is kept free round every hole; half of that may go
@@ -231,14 +231,14 @@ class Tree:
         c, h = self.at(x, 0, z), THICK / 2
         turn = lambda y: twisted(y, (.62, 1.56, 1)) - math.pi / 2
         y = np.r_[0, .05, .12, .22, .36, .50, np.linspace(.62, 1.56, 12), WARM, CROTCH - np.array([.34, .27, .20, .14, .09, .05, .02])]
-        self.H.bodies["slit"] = self.body = Body(c, -self.Z, h, CROTCH, y, WARM, self.arms, turn=turn, seed=390)
+        self.H.bodies["slit"] = self.body = Body(c, -self.Z, h, CROTCH, y, WARM, self.arms, turn=turn, seed=390, m=8, cap=.040)
         self.body.add(q, "split", "slit")
         for v, k in ((.36, 1.02), (WARM, 1.0)):
             collar(q, "split", c + UP * v, -self.Z, h * k + .004, .070, .030, .11, int(v * 10))
-        box(q, "tree", "forged", (c - self.X * .52)[[0, 2]], (c + self.X * .52)[[0, 2]], 1.04, .034, 0, .010)
+        box(q, "tree", "forged", (c - self.X * .66)[[0, 2]], (c + self.X * .66)[[0, 2]], 1.32, .034, 0, .010)
         for i in (-1, 1):
             for j in (-1, 1):
-                head(q, c + self.X * i * .43 + self.Z * j * .43 + UP * .034, UP, .042, 5 * i + j)
+                head(q, c + self.X * i * .57 + self.Z * j * .57 + UP * .034, UP, .046, 5 * i + j)
 
     def firsts(self):
         x, z = FOOT
@@ -249,7 +249,7 @@ class Tree:
                 ("east", 1, -1, [(.82, 2.66, 1.60), (1.45, 3.26, .95), (2.25, 4.20, .10)]),
                 ("back west", -1, 1, [(-.01, 2.80, 2.14), (-.62, 3.55, 2.75), (-1.45, 4.40, 3.45)]),
                 ("back east", 1, 1, [(.92, 2.80, 2.16), (1.35, 3.55, 2.85), (1.85, 4.50, 3.30)])):
-            first[name] = self.limb([(x + i * o, SPLIT - .02, z + j * o), (x + i * (o + .02), SPLIT + .10, z + j * (o + .02)), *way_], h, .155, name, fixed=2, cell=CELL[(i, j)])
+            first[name] = self.limb([(x + i * o, SPLIT - .02, z + j * o), (x + i * (o + .02), SPLIT + .10, z + j * (o + .02)), *way_], h, .205, name, fixed=2, cell=CELL[(i, j)])
         return first
 
     def build(self):
@@ -269,7 +269,7 @@ class Tree:
             p, b = np.array(end(start)), np.array(end(start, 2))
             d = (p - b) / np.linalg.norm(p - b)
             s = np.cross(d, (0, 1, 0)) * .047 * i
-            l = self.limb([tuple(p + s - d * .02), tuple(p + s * 1.2 + d * .12), *way_], .098, .040, name, curl=curl, hot=(True, False), fixed=2, twist=[(.55, 1.15, 3)] if i > 0 else None)
+            l = self.limb([tuple(p + s - d * .02), tuple(p + s * 1.2 + d * .12), *way_], .128, .050, name, curl=curl, hot=(True, False), fixed=2, twist=[(.55, 1.15, 3)] if i > 0 else None)
             self.dress(l, .55, l[1][-1] - 2.2 * curl, .22, .47, (.8, 1.5))
         for n, l in first.items():
             at = [v * l[1][-1] for v in (.52, .46, .58, .40, .64, .34)]
@@ -290,7 +290,7 @@ class Tree:
                 g = u - v
                 h = max(3.80, p[1] - .10)
                 way_ = [tuple(p), tuple(p + d * .22 + np.array([g[0], .5, g[1]]) * .03), (v[0] + g[0] * .34, h + .12, v[1] + g[1] * .34), (v[0] + g[0] * .68, h, v[1] + g[1] * .68), (u[0] - g[0] * .07, 2.95, u[1] - g[1] * .07), (u[0], 1.60, u[1]), (u[0], .75, u[1]), (u[0], 0, u[1])]
-                return self.limb(way_, .150, .135, name, hot=(True, False), low=True, fixed=2, twist=[(1.1, 1.8, 3), (3.4, 4.1, 3)], step=.19, **k)
+                return self.limb(way_, .175, .150, name, hot=(True, False), low=True, fixed=2, twist=[(1.1, 1.8, 3), (3.4, 4.1, 3)], step=.19, **k)
 
             if self.search:
                 best = None
@@ -307,13 +307,16 @@ class Tree:
             self.tie(*l, 1.95)
             self.tie(*l, z_ - .20, .09)
             self.dress(l, .8, z_ - 2.55, .25, .46, (1.3, 2.4, 3.3))
-        self.H.light("tree", "POINT", self.at(x, SPLIT + .34, z), 13, (1, .38, .10), size=.10)
+        self.H.light("tree", "POINT", self.at(x, SPLIT + .34, z), 6, (1, .30, .04), size=.10)
+        # two lamps high at the back draw a line of light round the trunk and the great arms
+        for u, v, k in ((5.2, 1.0, 1.0), (-.6, 6.2, 1.0)):
+            self.H.light("rim", "SPOT", self.at(u, 5.4, v), 900 * k, (1, .74, .46), size=.10, to=self.at(x, 2.9, z), wide=46, blend=.8)
         # soft lights on the wall behind the crown: the tree stands before it as a dark drawing
-        self.H.light("tree", "SPOT", self.at(4.5, 2.3, 4.8), 420, (1, .78, .56), size=.60, to=self.at(6.6, 5.9, 7.0), wide=128, blend=1.0)
-        self.H.light("tree", "SPOT", self.at(.9, 3.0, 5.5), 320, (1, .78, .56), size=.60, to=self.at(1.9, 6.3, 9.0), wide=120, blend=1.0)
+        self.H.light("tree", "SPOT", self.at(4.5, 2.3, 4.8), 210, (1, .78, .56), size=.60, to=self.at(6.6, 5.9, 7.0), wide=128, blend=1.0)
+        self.H.light("tree", "SPOT", self.at(.9, 3.0, 5.5), 210, (1, .78, .56), size=.60, to=self.at(1.9, 6.3, 9.0), wide=120, blend=1.0)
         print("tree:", self.leaves, "leaves; places that hide a hole:", self.missed or "none")
         c = lambda x, z, r: [[round(float(v), 3) for v in self.at(x + i * r, 0, z + j * r)[[0, 2]]] for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-        return [{"what": "great split bar", "floor": 0, "high": 2.2, "poly": c(*FOOT, .54)}] + [{"what": "split bar", "floor": 0, "high": 2.2, "poly": c(*v, .16)} for v in self.lands.values()]
+        return [{"what": "great split bar", "floor": 0, "high": 2.2, "poly": c(*FOOT, .68)}] + [{"what": "split bar", "floor": 0, "high": 2.2, "poly": c(*v, .16)} for v in self.lands.values()]
 
     def local(self, p):
         d = p - self.c

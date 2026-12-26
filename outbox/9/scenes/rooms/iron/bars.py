@@ -222,6 +222,9 @@ def petal(q, name, p, along, front, long, kind, seed):
     y = np.cross(f, x)
     t = np.array([0, .10, .24, .40, .58, .78, 1.0]) if kind != 1 else np.array([0, .10, .24, .36, .46, .60, .70, .86, 1.0])
     half = {0: np.interp(t, [0, .10, .24, .40, .58, .78, 1], [.03, .10, .21, .245, .20, .11, .004]), 1: np.array([.03, .11, .24, .27, .17, .22, .11, .10, .004]), 2: np.interp(t, [0, .10, .24, .40, .58, .78, 1], [.03, .17, .30, .335, .30, .18, .004])}[kind] * long
+    if seed < 900:  # far up a few faces are enough
+        few = [0, 1, 3, 4, 5, 6] if kind != 1 else [0, 2, 3, 4, 5, 6, 8]
+        t, half = t[few], half[few]
     half = half * (1 + r.normal(0, .04, len(t)))
     bow = r.uniform(.10, .34) * long * t ** 2.4 - .10 * long * np.sin(math.pi * t)
     v = np.array([-1, -.92, 0, .92, 1])
@@ -315,7 +318,7 @@ def blade(q, root, x, f, wide, tongue, high, form, seed, bar_=(.13, .11)):
             J = faces(hi - lo, j1 - j0 + 1)
             w = j1 - j0 + 1
             row, colm = J.min(1) // w + lo, (J % w).min(1) + j0
-            skin = np.array(["watered" if sign and water(i, j) else "filed" if sign and j in (0, m - 2) and i > 1 else "forged" for i, j in zip(row, colm)])
+            skin = np.array(["watered" if sign and water(i, j) else "forged" for i, j in zip(row, colm)])
             for name in np.unique(skin):
                 own, K = np.unique(J[skin == name], return_inverse=True)
                 q.add("blades", str(name), *(v.reshape(-1, v.shape[-1])[own] for v in (G, N[z], uv[z])), K.reshape(-1, 3), only="near")
@@ -343,15 +346,20 @@ def blade(q, root, x, f, wide, tongue, high, form, seed, bar_=(.13, .11)):
     X = np.stack([(V * side)[i, a0:a1 + 1] for i in rows])
     Z = d[:, None] + off[None] * np.clip(1 - d / (deep * .6), 0, 1)[:, None]
     o = I[fold, c]
-    top_ = o + X[..., None] * x + Z[..., None] * f
-    low = top_ - UP * .017
+    # beaten out thin towards its edge, which is nowhere straight
+    e_ = np.abs(X) / np.maximum(np.abs(X).max(1), 1e-6)[:, None]
+    out_ = np.clip(d / (deep * .25), 0, 1)
+    X = X * (1 + .035 * np.convolve(r.normal(0, 1, len(d) + 2), [.25, .5, .25], "valid") * out_)[:, None]
+    dip = -.0045 * out_[:, None] * np.maximum(e_ ** 3, np.clip((d / d.max() - .6) / .4, 0, 1)[:, None] ** 2) * (1 + .5 * r.normal(0, 1, X.shape))
+    top_ = o + X[..., None] * x + Z[..., None] * f + dip[..., None] * UP
+    low = o + X[..., None] * x + Z[..., None] * f - (.0055 + .0125 * (1 - np.maximum(e_ ** 4, np.clip(d / d.max(), 0, 1)[:, None] ** 6)))[..., None] * UP
     Tuv = np.stack([X + .4 + .13 * seed, Z + .2], -1)
     up_ = np.broadcast_to(UP, top_.shape)
-    q.add("blades", "table", top_, up_, Tuv, faces(*top_.shape[:2]))
+    q.add("blades", "table", top_, soft_(top_, np.broadcast_to(UP, (len(top_), 3))), Tuv, faces(*top_.shape[:2]))
     q.add("blades", "forged", low, -up_, Tuv, faces(*top_.shape[:2]))
     E = np.concatenate([top_[:, 0], top_[::-1, -1]])
     L = np.concatenate([low[:, 0], low[::-1, -1]])
-    rim(q, "rims", E, L, unit(E - (o + f * deep * .3)))
+    rim(q, "rims", E, L, unit((E - (o + f * deep * .3)) * [1, 0, 1]))
     return o, I[-1, c], on
 
 
@@ -384,6 +392,14 @@ def easel(q, at, f, x, box_, lean, t):
         tube(q, "holder", "filed", np.array(P), t, 5, up=x)
 
 
+def post(q, c, f, x, high, deep, seed):
+    """A forged upright: its foot beaten broad, drawn thin upwards, the end bent forward under the work with a small lip."""
+    P = [c - f * deep * .5, c - f * deep * .5 + UP * high * .30, c - f * deep * .5 + UP * high * .68, c - f * deep * .46 + UP * (high - .022), c - f * deep * .20 + UP * (high - .006), c + f * deep * .28 + UP * (high - .006), c + f * deep * .52 + UP * (high + .008)]
+    L, s = even(np.array(P), .012, 20)
+    t = s / s[-1]
+    bar(q, "holder", L, x * .02 + f, np.interp(t, [0, .05, .16, .5, .8, 1], [.040, .034, .017, .013, .015, .020]), np.interp(t, [0, .05, .16, .5, .8, 1], [.022, .018, .015, .012, .008, .005]), seed, edge=.003, rough=.09)
+
+
 class Group:
     def __init__(self, H, b):
         self.H, self.b, self.g = H, b, GROUPS[b]
@@ -404,7 +420,7 @@ class Group:
         q, fr = self.q, self.fr
         f = fr.front(0.0)
         y = np.r_[0, .05, .11, WARM, CROTCH - np.array([.27, .20, .14, .09, .05, .02])]
-        self.H.bodies[f"slit{self.b}"] = B = Body(fr.at(0, 0), f, THICK / 2, CROTCH, y, WARM, self.arms, corner=.060, swell=.017, open_=.022, m=2, foot=(.26, .07), seed=self.b + 7, long=.42, bend=2)
+        self.H.bodies[f"slit{self.b}"] = B = Body(fr.at(0, 0), f, THICK / 2, CROTCH, y, WARM, self.arms, corner=.060, swell=.017, open_=.022, m=2, foot=(.26, .07), seed=self.b + 7, long=.42, bend=2, blow=.046, deep=.6)
         B.add(q, "split", f"slit{self.b}")
         collar(q, "split", fr.at(0, WARM), f, THICK / 2 + .004, .056, .024, .085, self.b + 3)
         x = np.cross(UP, f)
@@ -476,7 +492,7 @@ class Group:
         self.shoots(form)
         p = fr.at(-5.4 if self.b == 90 else 5.4, 4.6, -R + .25)  # from the side and steep: what misses the works falls on the floor and out of the mouth of the bell, not on its wall
         aim = fr.at(0, .50, -.8)
-        self.H.light("wash", "SPOT", p, 9 * float(np.linalg.norm(aim - p)) ** 2, (1, .86, .68), size=.35, to=aim, wide=42, blend=1.0)
+        self.H.light("wash", "SPOT", p, 9 * float(np.linalg.norm(aim - p)) ** 2, (1, .93, .84) if self.b == 0 else (1, .86, .68), size=.18, to=aim, wide=42, blend=1.0)
         plan = lambda P: [[round(float(v), 3) for v in p[[0, 2]]] for p in P]
         w = max(abs(v[0]) for v in stands.values())
         d = np.linspace(-w - 9, w + 9, 7)
@@ -515,7 +531,7 @@ class Group:
                 b_ = fold + f * big[0] + UP * big[1]
                 for e in (-1, 1):
                     c = b_ + x * e * .28 * room2[0]
-                    box(q, "tables", "forged", (c - x * .008)[[0, 2]], (c + x * .008)[[0, 2]], .050, big[1], float(fold[1]), .003)
+                    post(q, c - UP * big[1], f, x, big[1], .055, 40 + i + e)
                 self.placed[i] = dict(at=at, big=b_, k=k, lay=lay, lay2=lay2, turn=math.degrees(math.atan2(f[0], f[2])), size=size, f=f, x=x)
             lamp(H, tip, along, f, x, fold + f * deep * .45 + UP * .11, LAMP.get(n, 17), .40)
             return
@@ -529,7 +545,8 @@ class Group:
             high = room[1] + .03
             big = fold + f * (room2[2] / 2 + .035) + UP * high
             c = big - UP * high
-            box(q, "tables", "forged", (c - x * .055)[[0, 2]], (c + x * .055)[[0, 2]], .042, high, float(c[1]), .004)
+            for e in (-1, 1):
+                post(q, c + x * e * .28 * room2[0], f, x, high, min(.05, room2[2] + .02), 60 + n + e)
             easel(q, big, f, x, room2, 10, .005)
         if n in (4, 2, 9, 11, 7):
             easel(q, spot, f, x, room, lean, max(.0014, .010 * room[1]))

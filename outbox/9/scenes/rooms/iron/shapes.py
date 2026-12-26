@@ -315,9 +315,9 @@ def clapper():
         P[-1] = P[0]
         tube(q, "chain", "scale", P, .034, 7, closed=True)
     H.ghosts += ["ember"]
-    H.light("ember", "POINT", (C[0], LAMP, C[2]), 360, (1, .60, .30), size=.42, dark=True)
-    H.light("pool", "SPOT", (C[0], 5.0, C[2]), 170, (1, .74, .50), size=.38, to=(C[0], 0, C[2]), wide=158, blend=1.0, dark=True)
-    H.light("crown", "AREA", (C[0], y1 + .7, C[2]), 90, (.86, .90, 1.0), size=1.4, to=(C[0], 15, C[2]), spread=165)
+    H.light("ember", "POINT", (C[0], LAMP, C[2]), 120, (1, .46, .16), size=.42, dark=True)
+    H.light("pool", "SPOT", (C[0], 5.0, C[2]), 55, (1, .66, .40), size=.38, to=(C[0], 0, C[2]), wide=158, blend=1.0, dark=True)
+    H.light("crown", "AREA", (C[0], y1 + .7, C[2]), 45, (1, .82, .62), size=1.4, to=(C[0], 15, C[2]), spread=165)
     H.lamps.append(dict(at=[C[0], LAMP, C[2]], size=1.0, kind="lantern"))
 
 
@@ -448,8 +448,8 @@ def build():
     floors()
     placed, blocked = bars.everything(H)
     # one warm lamp from the side, so that her openwork throws its shadow; a weak one opposite
-    H.toward("figure", (260,), 3.30, (C[0], 1.42, C[2]), 17, 70.0, "bar", colour=(1, .80, .56), blend=.4)
-    H.toward("figure", (152,), 2.70, (C[0], 1.42, C[2]), 17, 11.0, "bar", colour=(1, .86, .70), blend=.4)
+    H.toward("figure", (260,), 3.30, (C[0], 1.42, C[2]), 17, 165.0, "bar", colour=(1, .80, .56), blend=.4)
+    H.toward("figure", (152,), 2.70, (C[0], 1.42, C[2]), 17, 34.0, "bar", colour=(1, .86, .70), blend=.4)
     rail(q, F, O, F.floor_r - .20, "fence", "worn", "bar", 1.32, posts=soft([(.055, 0), (.055, .02), (.034, .035), (.030, .48), (.036, .50), (.030, .52), (.030, .97), (.040, 1.0)], .006), cap=curve([(.040, 1.0), (.052, 1.03), (.050, 1.07), (.028, 1.10), (0, 1.11)], 3), posts_n=6)
     tops = {1: BLOCK[1], **{n: float(p["at"][1]) for n, p in placed.items()}}
     F.stands = [{**s, **({"x": float(placed[n]["at"][0]), "z": float(placed[n]["at"][2])} if (n := int(s["id"].split("-")[-1])) in placed else {})} for s in F.stands]
@@ -461,6 +461,9 @@ def build():
     for w in spots:
         if w["spot"] in placed:
             w.update(placed[w["spot"]]["lay"])
+    for w in spots:
+        if w["spot"] in (10, 110):  # the two scans hold only the shape; their even brown is a setting of the program, so here they are drawn as plain dark iron
+            w["look"] = {"gain": (.40, .50, .62), "metal": .55, "rough": .52}
     for n, p in placed.items():
         if p["big"] is not None:
             w = next(v for v in spots if v["spot"] == n and not v.get("large"))

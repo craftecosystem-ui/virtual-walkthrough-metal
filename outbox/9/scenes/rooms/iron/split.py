@@ -41,6 +41,12 @@ def outline(box, r, m, BEND=4):
     return np.array(out), np.array(mid)
 
 
+def close(v, cap):
+    """The same rows, with more between them where they lie further apart than cap."""
+    v = np.asarray(v, float)
+    return np.concatenate([np.linspace(a, b, max(1, math.ceil((b - a) / cap - 1e-6)) + 1)[:-1] for a, b in zip(v[:-1], v[1:])] + [v[-1:]])
+
+
 class Arm:
     """L, s: the way of the arm from the bottom of the cut; A: the way its face looks; b, a: its breadth and depth along s; cell: its part of the bar, (b0, b1, a0, a1); f: how far it is twisted."""
     def __init__(self, L, s, A, b, a, cell, f=None):
@@ -50,9 +56,10 @@ class Arm:
 
 
 class Body:
-    def __init__(self, c, front, half, y0, bar_rows, warm, arms, corner=.075, swell=.026, open_=.032, m=4, turn=None, foot=(.30, .10), seed=1, long=.80, bend=4):
+    def __init__(self, c, front, half, y0, bar_rows, warm, arms, corner=.075, swell=.026, open_=.032, m=4, turn=None, foot=(.30, .10), seed=1, long=.80, bend=4, cap=9.0, blow=.072, deep=1.0):
         """c: the foot of the bar; y0: height of the bottom of the cut; bar_rows: heights below it; warm: height where the picture of the heat ends."""
         self.runs = []
+        bar_rows = close(bar_rows, cap)
         A0 = unit(np.asarray(front, float))
         B0 = np.cross(UP, A0)
         k0 = Y.rng(79, seed)
@@ -65,7 +72,7 @@ class Body:
             outer = [abs(b1 - half) < 1e-6, abs(a0 + half) < 1e-6, abs(b0 + half) < 1e-6, abs(a1 - half) < 1e-6]  # sides after the corners 0, 1, 2, 3
             kinds = [(outer[3], outer[0]), (outer[0], outer[1]), (outer[1], outer[2]), (outer[2], outer[3])]
             near = np.r_[R * (1 - np.cos(bow)), .055, .085, .125, .17, .225, .29, .36, .44, .53, .63, .73, 9]
-            near = np.r_[near[near < long - .04], long]
+            near = close(np.r_[near[near < long - .04], long], cap)
             start = c + UP * y0 + (b0 + b1) / 2 * B0 + (a0 + a1) / 2 * A0
             arm.L = arm.L + (start - arm.L[0]) * smooth(.25, 0, arm.s)[:, None]
             arm.A = unit(arm.A + (A0 - arm.A) * smooth(.15, 0, arm.s)[:, None])
@@ -114,7 +121,7 @@ class Body:
                 col = np.arange(k, e + 1 + (n if e <= k else 0)) % n
                 out = kinds[int(mid[k])][1]
                 Q = np.concatenate([low[:, col], P[:, col]]) if out else P[:, col]
-                self.runs.append(dict(P=Q, out=out, first=len(low) if out else 0, arm=arm))
+                self.runs.append(dict(P=Q, mid=np.nonzero(mid[col] >= 0)[0], out=out, first=len(low) if out else 0, arm=arm))
         self.weld()
         X = self.X
         floor = np.concatenate([self.id[i][r["first"]] for i, r in enumerate(self.runs) if not r["out"]])
@@ -157,6 +164,7 @@ class Body:
         # metres from the bottom of the cut; the outer faces cool sooner
         far = cKDTree(np.concatenate([self.X[floor], (self.X[floor][1:] + self.X[floor][:-1]) / 2])).query(self.X)[0]
         self.D = []
+        cool = np.zeros(len(self.X))
         for i, r in enumerate(self.runs):
             Q = self.X[self.id[i]]
             a = np.concatenate([np.zeros((len(Q), 1)), np.cumsum(np.linalg.norm(np.diff(Q, axis=1), axis=2), 1)], 1)
@@ -165,6 +173,8 @@ class Body:
                 down = np.maximum(self.X[floor][:, 1].min() - Q[..., 1], 0)
                 h = h + .055 * smooth(0, .10, np.hypot(np.minimum(a, a[:, -1:] - a), down))
             self.D.append(h)
+            cool[self.id[i]] = h
+            r["edge"] = np.abs(a[:, :, None] - a[:, None, r["mid"]]).min(2)
             m_ = Q.shape[1] // 2
             v = np.r_[0, np.cumsum(np.linalg.norm(np.diff(Q[:, m_], axis=0), axis=1))]
             r["u"], r["v"] = a - a[:, m_:m_ + 1], np.broadcast_to(v[:, None], a.shape)
@@ -174,6 +184,31 @@ class Body:
             r["lo"] = int(np.argmin(np.abs(np.asarray(bar_rows) - warm))) if r["out"] else 0
             r["hi"] = r["first"] + self.hot
         self.lay()
+        # flat blows with crisp borders, 3 to 6 mm deep in true shape; the picture of the skin has the same blows, so the light of the body stays that of the smooth one
+        self.smooth_ = self.X.copy()
+        tri = np.concatenate(self.F)
+        tri = tri[cool[tri].min(1) < 1.0]
+        v = self.X[tri]
+        area = np.linalg.norm(np.cross(v[:, 1] - v[:, 0], v[:, 2] - v[:, 0]), axis=1) / 2
+        n = int(area.sum() / blow ** 2 / .8)
+        at, w = k0.choice(len(tri), 6 * n, p=area / area.sum()), np.sort(k0.random((6 * n, 2)), 1)
+        p = np.einsum("ij,ijk->ik", np.stack([w[:, 0], w[:, 1] - w[:, 0], 1 - w[:, 1]], 1), v[at])
+        keep, free = [], np.full(len(p), 9.0)
+        for _ in range(n):
+            i = int(np.argmax(free)) if keep else 0
+            keep.append(i)
+            free = np.minimum(free, np.linalg.norm(p - p[i], axis=1) * k0.uniform(.7, 1.3, len(p)))
+        self.blow = cKDTree(p[keep]), k0.uniform(0, .0030, n) * deep, k0.uniform(.24, .42, n) * blow / .072 / deep
+        off = (self.dish(self.smooth_)[0] - .0022 * deep) * smooth(1.0, .85, cool) * (1 - .85 * np.clip(inner, 0, 1))
+        off[end] = 0
+        self.X = self.X + self.N * off[:, None]
+
+    def dish(self, P):
+        """How high the iron stands over the bottom of the blows at the places P, and how far the next blow is above it: 0 on the crisp border of two."""
+        tree, lift, way = self.blow
+        d, i = tree.query(P, k=4)
+        h = np.sort(d ** 2 / (2 * way[i]) + lift[i], 1)
+        return h[:, 0], h[:, 1] - h[:, 0]
 
     def weld(self):
         """Places that lie on each other are one place."""
@@ -224,10 +259,10 @@ class Body:
         self.size = (max(x.values()), tall + up)
 
     def heat(self):
-        """Places in the picture (metres) and how far each is from the bottom of the cut, piece by piece."""
+        """Places in the picture (metres) and how far each is from the bottom of the cut and from the next arris, piece by piece."""
         for r, h in zip(self.runs, self.D):
             z = slice(r["lo"], r["hi"])
-            yield r["u"][z] + r["at"][0], r["v"][z] + r["at"][1], h[z]
+            yield r["u"][z] + r["at"][0], r["v"][z] + r["at"][1], h[z], r["edge"][z]
 
     def add(self, q, name, skin, plain="forged"):
         for r, i in zip(self.runs, self.id):

@@ -396,7 +396,7 @@ def floor(t, z):
     s = slope(gaussian_filter(h, 1.2, mode="wrap"), A.px, True) + A.slope("forge", 3.6, .22) + A.slope("rub", 1.2, .8)
     s[..., 0] += (Y.rng(7).random(6)[plate] - .5) * .022
     s[..., 1] += (Y.rng(8).random(6)[plate] - .5) * .014
-    save(ME, "floor", c, rough, .55 * (1 - joint), s, (tile, tile), t)
+    save(ME, "floor", c * .40, rough, .55 * (1 - joint), s, (tile, tile), t)
     n = 512
     A = Area(n, n, .92 / n)
     m, f = noise(n, n, A.px, .5, .06, 1.5, 411), noise(n, n, A.px, .06, .008, 1.1, 412)
@@ -468,7 +468,7 @@ def fires(t, z):
     gap, mid, i = cells(n, n, px, 46, 73)
     a, b = noise(n, n, px, .5, .08, 1.4, 503), noise(n, n, px, .05, .008, 1.0, 504)
     glow = np.clip(.62 + .16 * a + .06 * b - .30 * smooth(.012, .0, gap), .12, 1)
-    save(ME, "ember", mix(V(.5, .26, .12), V(.2, .09, .05), glow), .6, 0, slope(.0006 * b, px, True), (.8, .8), t, glow=(glow, V(13, 5.6, 1.75)))
+    save(ME, "ember", mix(V(.5, .26, .12), V(.2, .09, .05), glow), .6, 0, slope(.0006 * b, px, True), (.8, .8), t, glow=(glow ** 2.2, V(1.5, .40, .03)))
     for name, colour, levels in (("hotgold", V(2.9, 1.75, .56), (1, .42, .3, .2)), ("hotred", V(1.05, .17, .016), (1, .38, .11, .05)), ("evening", V(3.0, 4.0, 5.2), (1, .55, .28, .09))):
         n = 64
         a = noise(n, 4 * n, .1 / n, .06, .008, 1.2, len(name))
@@ -580,22 +580,44 @@ def hammered(w, h, px, seed, n, P=None, on=None):
 
 
 def cooling(d):
-    """What the heat left at d metres from the bottom of the cut: how strongly it glows, and the narrow colours after it. Even, without flames."""
-    glow = np.interp(d, [0, .03, .07, .12, .17, .22, .27, .32, .38], [1, .78, .50, .29, .150, .068, .026, .007, 0])
-    band = np.interp(d, [.37, .405, .43, .455, .48, .505, .54], [2.15, 2.15, 1.75, 1.42, 1.22, .95, .60])
-    return glow, band, smooth(.355, .40, d) * smooth(.55, .485, d)
+    """What the heat left at d metres from the bottom of the cut: how strongly it glows, and the narrow colours after it."""
+    glow = np.interp(d, [0, .025, .055, .090, .125, .165, .215, .27], [1, .84, .46, .20, .085, .030, .008, 0])
+    band = np.interp(d, [.30, .335, .36, .385, .41, .435, .47], [2.15, 2.15, 1.75, 1.42, 1.22, .95, .60])
+    return glow, band, smooth(.285, .33, d) * smooth(.48, .415, d)
 
 
-GLOW = V(1.6, .36, .008)
+GLOW = V(1.15, .36, .006)
 
 
 def heated(c, r, m, d, a):
     """Hammered iron with the heat on it: under the glow a dull red skin, then straw, violet and blue in a narrow band, then black scale."""
     glow, band, k = cooling(d)
-    red = smooth(.36, .16, d)
+    red = smooth(.24, .10, d)
     c = mix(c, V(.050, .012, .006), red * .95)
-    c = mix(c, Y.temper(band).astype(np.float32) * .50, k * np.clip(.62 + .10 * a, 0, 1))
-    return c, r + .26 * red - .06 * k, np.clip(m * (1 - .75 * red) + .20 * k, 0, 1), glow
+    c = mix(c, Y.temper(band).astype(np.float32) * .42, k * np.clip(.50 + .16 * a, 0, 1))
+    return c, r + .32 * red - .06 * k, np.clip(m * (1 - .85 * red) + .20 * k, 0, 1), glow
+
+
+def scaled(c, r, m, glow, d, edge, noise_, seed):
+    """Forge scale as it is: thin plates with sharp edges, lifted at the rim, black and blue; where one has just sprung off the iron lies bare. Returns the height of it too."""
+    big, fine = noise_(.11, .014, 1.0, seed), noise_(.016, .004, .6, seed + 1)
+    two, bare_ = noise_(.070, .012, .9, seed + 2), noise_(.16, .03, 1.2, seed + 3)
+    most = np.interp(d, [0, .05, .12, .25], [1.7, .95, .10, -.35])
+    s1, s2 = big + .22 * fine - most, two + .22 * fine - most - .65
+    p1, p2 = np.clip(s1 / .07 + .5, 0, 1), np.clip(s2 / .07 + .5, 0, 1)
+    lift = p1 * np.exp(-np.clip(s1, 0, 9) / .16) + p2 * np.exp(-np.clip(s2, 0, 9) / .16)
+    h = .0009 * p1 + .0008 * p2 + .0006 * lift
+    blue = np.clip(.5 + .4 * bare_, 0, 1)
+    plate = mix(V(.016, .018, .023), V(.027, .033, .046), blue)
+    c = mix(c, plate, np.clip(p1 * .85 + p2 * .3, 0, 1))
+    c = c * (1 + .9 * lift * p1 * smooth(.10, .2, d))[..., None]
+    off = (1 - p1) * smooth(1.15, 1.35, bare_ + .15 * fine) * smooth(.14, .24, d)
+    worn = smooth(.0075, .0020, edge + .0030 * fine) * smooth(-.1, .5, bare_ + .4 * two) * smooth(.12, .22, d)
+    shine = np.clip(off * .45 + worn * .85, 0, 1)
+    c = mix(c, V(.27, .275, .285), shine)
+    r = r + .10 * p1 - .06 * p2 - .22 * shine
+    m = np.clip(m + (.95 - m) * shine - .20 * p1 * (1 - shine), 0, 1)
+    return c, r, m, glow * (1 - np.clip(.72 * p1 + .2 * p2, 0, .9)), h * (1 - worn)
 
 
 def slits(t, z):
@@ -606,40 +628,45 @@ def slits(t, z):
     made.everything(H)
     for i, (name, body) in enumerate(H.bodies.items()):
         W, T = body.size
-        w = (3072 if name == "slit" else 2048) // z
+        w = (4096 if name == "slit" else 2048) // z
         px = W / w
         h = int(round(T / px / 4)) * 4
         x, y = np.meshgrid((np.arange(w) + .5) * px, (np.arange(h) + .5) * px)
-        D, cut = np.zeros((h, w), np.float32), np.zeros((h, w), np.float32)
+        D, cut, edge = (np.zeros((h, w), np.float32) for _ in range(3))
         near, place_ = np.full((h, w), 9e9), np.zeros((h, w, 3), np.float32)
-        for r, i_, (u, v, d) in zip(body.runs, body.id, body.heat()):
+        for r, i_, (u, v, d, e) in zip(body.runs, body.id, body.heat()):
             i0, i1, j0, j1 = int(max(v.min() - .02, 0) / px), min(h, int((v.max() + .02) / px) + 1), int(max(u.min() - .02, 0) / px), min(w, int((u.max() + .02) / px) + 1)
             P = np.stack([u.ravel(), v.ravel()], 1)
             _, one = np.unique(np.round(P, 5), axis=0, return_index=True)
-            P, d = P[one], np.concatenate([d.reshape(-1, 1), body.X[i_[r["lo"]:r["hi"]]].reshape(-1, 3)], 1)[one]
+            P, d = P[one], np.concatenate([d.reshape(-1, 1), body.smooth_[i_[r["lo"]:r["hi"]]].reshape(-1, 3), e.reshape(-1, 1)], 1)[one]
             X = np.stack([x[i0:i1, j0:j1].ravel(), y[i0:i1, j0:j1].ravel()], 1)
             inside = LinearNDInterpolator(P, d)(X)
             out = np.isnan(inside[:, 0])
             far, k = cKDTree(P).query(X)
-            q = np.where(out[:, None], d[k], inside).reshape(i1 - i0, j1 - j0, 4)
+            q = np.where(out[:, None], d[k], inside).reshape(i1 - i0, j1 - j0, 5)
             far = np.where(out, far, 0).reshape(i1 - i0, j1 - j0)
             s_ = np.s_[i0:i1, j0:j1]
             new = far < near[s_]
             near[s_][new], D[s_][new], cut[s_][new] = far[new], q[new][:, 0], float(not r["out"])
-            place_[s_][new] = q[new][:, 1:]
-        on = near < 1
+            place_[s_][new], edge[s_][new] = q[new][:, 1:4], q[new][:, 4]
+        on = near < .011  # a little more than the pieces themselves; the rest of the sheet stays empty
+        full = lambda v: (lambda q: (q.__setitem__(on, v), q)[1])(np.zeros((h, w), np.float32))
+        some = place_[on]
         D = np.where(on, D, .6)
-        a, b, step = (within(place_, *v, 875 + 10 * i + n) for n, v in enumerate(((.30, .05, 1.5), (.05, .006, 1.0), (.045, .012, 1.2))))
-        c, r, m, sl = hammered(w, h, px, 871 + 7 * i, int(150 * on.sum() * px * px), place_, on)
+        a, b, step = (full(within(some, *v, 875 + 10 * i + n)) for n, v in enumerate(((.30, .05, 1.5), (.05, .006, 1.0), (.045, .012, 1.2))))
+        noise_ = lambda big, small, beta, k: full(within(some, big, small, beta, 911 + 10 * i + k))
+        fine = noise_(.06, .008, 1.1, 0)
+        deep, gap = body.dish(some)
+        deep, ridge = full(deep) * (1 - .85 * cut), full(smooth(.0007, 0, gap)) * (1 - cut)
+        c = mix(V(.050, .055, .066), V(.105, .112, .130), np.clip(.45 + .14 * a + .10 * fine, 0, 1))
+        c, r, m = mix(c, V(.30, .31, .33), ridge * .10), .46 + .03 * fine - .06 * ridge, .60 + .15 * ridge
+        heat = np.maximum(D * (1 if name == "slit" else 1.7) + .010 * a + 1.2 * (deep - .0025), 0)
+        c, r, m, glow = heated(c, r + .05 * cut, m, heat, a)
+        c, r, m, glow, thick = scaled(c, r, m, glow, heat + .05 * cut * smooth(.0, .1, heat), edge, noise_, 1)
         # the chisel went through in short steps and tore the last of it: low ridges across the cut, and a rough grain
-        rough = (.00042 * step + .00016 * b) * cut
-        crust = smooth(.2, 1.3, b + .4 * a) * smooth(.10, .26, D) * (1 - cut)  # loose scale stands up in thin flakes where the iron is no longer red
-        sl = sl * (1.7 - 1.2 * cut)[..., None] + slope(rough + .00035 * crust, px)
-        c, r, m, glow = heated(c, r + .05 * cut, m, np.maximum(D * (1 if name == "slit" else 1.7) + .006 * a, 0), a)
-        scale = smooth(.9, 2.0, b + .5 * a) * smooth(.05, .30, D)
-        c = c * (1 - .30 * crust[..., None])
-        r = r + .10 * crust
-        glow = glow * (1 - .35 * scale) * (1 + .05 * step * cut)
+        rough = (.0016 * step + .0005 * b) * cut
+        sl = slope(gaussian_filter(deep, .0022 / px), px) + slope(gaussian_filter(thick + rough + .00004 * fine, .0009 / px), px)
+        glow = glow * (1 + .16 * step * cut + .05 * b)
         save(ME, name, np.clip(c, 0, 1), np.clip(r, .2, .9), m, sl, (W, h * px), t, glow=(np.clip(glow, 0, 1), GLOW))
 
 
@@ -661,7 +688,7 @@ def bars(t, z):
     a = noise(n, n, px, .3, .03, 1.4, 841)
     cut = np.repeat(noise(n, n, px, .02, .0022, .5, 842)[:, :n // 16], 16, 1)[:, :n]
     cut = gaussian_filter1d(cut, 14, axis=1, mode="wrap") * 2.2
-    save(ME, "filed", mix(V(.250, .258, .272), V(.135, .142, .155), np.clip(.45 + .28 * a, 0, 1)), .40 + .04 * a + .008 * cut, .88, slope(.00002 * cut, px, True), (.5, .5), t)
+    save(ME, "filed", mix(V(.170, .175, .184), V(.085, .090, .099), np.clip(.45 + .28 * a, 0, 1)), .40 + .04 * a + .008 * cut, .88, slope(.00002 * cut, px, True), (.5, .5), t)
 
     n = 2048 // z
     px = 1.1 / n
@@ -671,7 +698,7 @@ def bars(t, z):
     f2 = TAU * (87 * y - 5 * x) + 3.0 * a + .8 * b
     line = .5 + .5 * np.sin(f)
     water = np.clip(.58 * line ** 2.4 + .30 * (.5 + .5 * np.sin(f2)) ** 2 + .10 * d, 0, 1)
-    c = mix(V(.024, .027, .034), V(.046, .051, .062), water)
+    c = mix(V(.013, .015, .019), V(.034, .038, .046), water)
     save(ME, "watered", c * (1 + .03 * a)[..., None], .58 - .06 * water, .30, slope(.000035 * water, px, True), (1.1, 1.1), t)
 
     n = 1024 // z
@@ -680,12 +707,13 @@ def bars(t, z):
     vein = smooth(.10, .02, np.abs(((v * 9 + 2.2 * np.abs((u * 2) % 1 - .5)) % 1) - .5))
     save(ME, "leaf", mix(c * 1.12, V(.40, .42, .47), vein * .06), r - .04, m, s * .6, (1.0, 1.0), t)
     c, r, m, s = hammered(n, n, 1.0 / n, 891, 150)
-    save(ME, "block", c * V(.46, .44, .41), r + .10, m * .75, s, (1.0, 1.0), t)
+    save(ME, "block", c * V(.32, .30, .28), r + .08, m * .75, s, (1.0, 1.0), t)
 
     n = 512 // z
     px = .8 / n
     a, b = noise(n, n, px, .4, .04, 1.4, 861), noise(n, n, px, .03, .004, 1.0, 862)
-    save(ME, "table", mix(V(.026, .029, .036), V(.052, .057, .068), np.clip(.45 + .2 * a + .1 * b, 0, 1)), .60 + .03 * b, .35, slope(.00005 * b, px, True), (.8, .8), t)
+    c, r, m, s = hammered(n, n, px, 863, 420)  # black oiled iron, beaten thin
+    save(ME, "table", c * .34, r - .06 + .03 * b, m * .8, s * .8 + slope(.00006 * b, px, True), (.8, .8), t)
 
 
 def everything(z=1, *what):
