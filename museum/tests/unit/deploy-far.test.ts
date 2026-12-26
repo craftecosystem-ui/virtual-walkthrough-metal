@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { heavyFar, list, trianglesOf } from '../../scripts/deploy/gather.mjs'
 
-const far = list().far, three = ['si-c7c58ff8', 'd9b3c2dd', '55a10e60']
+const far = list().far!, three = ['si-c7c58ff8', 'd9b3c2dd', '55a10e60']
 test('a far file has 5,000 triangles at most; three works by name have up to 10,000', () => {
   assert.equal(far.most, 5000); assert.deepEqual(far.named, Object.fromEntries(three.map((id) => [id, 10000])))
   assert.deepEqual(heavyFar({ a: 5000, ...Object.fromEntries(three.map((id) => [id, 10000])) }, far), [])

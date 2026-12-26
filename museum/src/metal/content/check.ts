@@ -3,7 +3,7 @@ import { hourAt, sunHeight } from '../sky/sun'
 import { isOwn } from '../world/cases'
 import { PIECES } from '../world/collection'
 import { NEAR } from '../world/layout'
-import { groundY, PLANNED, SLOT_BY_ID } from '../world/plan'
+import { groundY, PLANNED } from '../world/plan'
 import { checkFit, unreachable } from './fit'
 import { LICENSES, type Dims, type FilmStop, type Hour, type OpeningHour, type Problem, type StonePiece } from './types'
 

@@ -1,5 +1,5 @@
 export interface Archive { from: string; zip: string; sha256: string }
-export interface List { rooms: Record<string, { bake: string; expose: number; zip: string; skins?: string }>; works: Archive[]; refused: Record<string, string>; far: Far }
+export interface List { rooms: Record<string, { bake: string; expose: number; zip: string; skins?: string }>; works: Archive[]; refused: Record<string, string>; far?: Far }
 /** How many triangles a far file may have, and the works that may have more. */
 export interface Far { most: number; named?: Record<string, number> }
 export interface Asset { name: string; digest: string; updated_at: string; size?: number }
