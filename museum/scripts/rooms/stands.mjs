@@ -43,6 +43,11 @@ export const levelled = (stands, floors = {}) => stands && Object.fromEntries(Ob
   const second = more.second?.small && { work: more.second.small.file, at: more.second.small.at, ...clean(more.second.small), ...(more.second.large && { large: { file: more.second.large.file, at: more.second.large.at, ...clean(more.second.large), scale: more.second.large.scale } }) }
   return [k, { ...rest, ...(second && { second }), top: over(small.at[1], s.top, floors[k] ?? 0), at: [small.at[0], small.at[2]], ...clean(small), work: small.file, ...(large && { large: { file: large.file, at: large.at, ...clean(large), scale: large.scale } }) }]
 }))
+/** The cases that a bake builds towards the middle of the museum and tells no turn of (`radial`: a pattern of their names). The works in a case and what is enlarged beside them come from the collection and from beside.json, not from the room. `drawn`: the stands of the plan. */
+export const radial = (stands, pattern, drawn) => stands && Object.fromEntries(Object.entries(stands).map(([k, q]) => {
+  const s = new RegExp(`^(?:${pattern})$`).test(k) && drawn.find((d) => d.id === k); if (!s) return [k, q]
+  const { works, large, ...one } = q; return [k, { ...(works ? one : q), turn: q.turn ?? Math.round((-Math.atan2(s.x, -s.z) * 18000) / Math.PI) / 100 }]
+}))
 /** The stands without the names of works that are not to be shown (`refused`): such a stand stays empty, and nothing tells the visitor's machine what the room was built for. A stand that waits (`waiting`) is not there at all. */
 export const unnamed = (stands, refused) => stands && Object.fromEntries(Object.entries(stands).filter(([, q]) => !q.waiting).map(([k, q]) => { const { second, ...one } = q, s = second && refused.includes(second.work) ? one : q; if (!refused.includes(s.work)) return [k, s]; const { work: _, large: __, ...rest } = s; return [k, rest] }))
 /** What is wrong between the stands of a room and the works that belong on them. `says`: the words of a work. */

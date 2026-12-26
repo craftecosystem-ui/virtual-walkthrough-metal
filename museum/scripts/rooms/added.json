@@ -31,6 +31,7 @@
   },
   "voice": { "unbuilt": { "bake": "4c7f8e3", "stands": ["voice-herald-south", "voice-west-3", "voice-west-5", "voice-west-11", "voice-west-15", "voice-west-20", "voice-west-22"] } },
   "sky": { "unbuilt": { "bake": "8f84b51", "stands": ["sky-east-1", "sky-east-2", "sky-east-3", "sky-east-4", "sky-east-5", "sky-east-6", "sky-east-7", "sky-east-9", "sky-east-10", "sky-east-11", "sky-west-1", "sky-west-2", "sky-west-3", "sky-west-4", "sky-west-5", "sky-west-6", "sky-west-7", "sky-west-8", "sky-west-9", "sky-west-11"] } },
+  "market": { "radial": "market-(?:east|west)-[1-7]", "unbuilt": { "bake": "b3d010b", "stands": ["market-east-4", "market-east-5", "market-east-6", "market-east-7", "market-west-3", "market-west-4", "market-west-5", "market-west-6", "market-west-7"] } },
   "bronze": { "outer": { "of": "wall", "wears": "wall" } },
   "thread": { "outer": { "of": "body", "wears": "body" } },
   "gold": { "outer": { "of": "deep", "wears": "sheet" }, "polished": { "skins": ["floor", "isle"], "y": 0 }, "wakes": { "glints": ["grains"] }, "disc": { "at": [14.6185, 5.2, 35.2922], "r": 0.75 }, "globe": { "at": [14.6185, 6.17, 35.2922], "r": 0.5 }, "rim": { "low": 1.05, "high": 2.15, "eye": [14.6185, 1.35, 35.2922] } },
