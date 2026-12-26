@@ -409,7 +409,7 @@ def lights(R):
 
 
 def clasplight(R):
-    beam(R, PIN.at(-2.3, .9, -1.6), PIN.at(-.3, .12, -.3), 9, (1, .86, .72), (.5, .3), 76)  # the wedge under the spring, else a black hole at the door
+    beam(R, PIN.at(-2.3, .9, -1.6), PIN.at(-.3, .12, -.3), 4, (1, .86, .72), (.5, .3), 76)  # the wedge under the spring, else a black hole at the door
     # the clasp: one long cool light from the side of the shaft, one warm from behind, each on its own part
     for t, h, x, to, power, spread, colour in ((-1.9, 4.45, 2.6, (0, 1.2, 0), 40, 52, (1, .95, .88)), (.9, 4.45, -2.4, (.1, 1.3, -.2), 18, 56, (1, .70, .46)), (3.6, 2.6, 3.2, (4.4, 3.3, -.2), 52, 66, (1, .95, .88)), (6.2, 4.4, 2.6, (6.4, 2.3, 0), 58, 60, (1, .95, .88)), (8.2, 4.45, 1.9, (8.9, 1.5, 0), 40, 40, (1, .93, .84)), (5.4, 4.45, -2.6, (5.2, 1.4, 0), 30, 64, (1, .72, .48))):
         beam(R, PIN.at(t, h, x), PIN.at(*to), power, colour, (.22, .22), spread)
@@ -468,8 +468,9 @@ def lead(R, part, z):
 
 
 # times its file, in the drawing of 67420e2
-# below 1.4 without a drawing: very dark bronzes, given more light from the start
-SEEN = {"zen18946607": .5, "zen18947577": .5, "zen18949287": .5, "zen18949274": .5, "zen18948056": .9, "zen18948056 x4": .9, "8b342c6a": 2.0, "8b342c6a x6": 2.0, "c7281659": 3.1, "c7281659 x2.5": 2.3, "1ce7763a": 2.3, "zen18946766": 2.4, "zen18949204": 1.9, "zen18949204 x3": 1.0, "e543b1b4": 1.7, "e543b1b4 x3": 1.1}
+# times its file, from the drawings of 67420e2 and b8ab592, carried over to these lamps; the first four, very dark bronzes, are given more light on purpose
+SEEN = {"zen18946607": .5, "zen18947577": .5, "zen18949287": .5, "zen18949274": .5, "zen18948056": .9, "zen18948056 x4": .9, "8b342c6a": 2.0, "8b342c6a x6": 2.0, "c7281659": 2.0, "c7281659 x2.5": 1.45,
+        "1ce7763a": 1.5, "zen18946766": 1.9, "zen18949204": 2.85, "zen18949204 x3": 1.85, "zen4560326": 1.9, "zen4560326 x6": 1.95, "zen18946798": 1.1, "zen18946798 x5": .95, "f35af8dc x6": 1.0, "e543b1b4": 1.7, "e543b1b4 x3": 1.1}
 
 
 def room():
