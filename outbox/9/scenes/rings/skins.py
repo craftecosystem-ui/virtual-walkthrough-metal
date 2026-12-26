@@ -284,6 +284,52 @@ def house_elephant(name):
 
 
 @skin("house")
+def house_peacock(name):
+    """What is chased into the peacock, seen from its side: scales on neck and breast, long feathers on the wing, eyes along the train."""
+    tall = .205
+    w, h = 2.0 * tall, 1.25 * tall
+    C = cloth(w, h, .0004, 38, wrap=(False, False))
+    x, y = (np.arange(C.W) + .5) / C.W * 2.0, (np.arange(C.H) + .5) / C.H * 1.25
+    x = np.where(x > .95, x - 2.0, x)
+    y = np.where(y > 1.21, y - 1.25, y)
+    X, Y = np.meshgrid(x, y)
+    line = lambda d, r=.0055: np.exp(-(d / r) ** 2)
+    H = np.zeros(X.shape)
+    # scales, each over the next one below
+    def scales(u, v, p, on):
+        row = np.floor(v / p)
+        a, b = (u / p + .5 * (row % 2)) % 1 - .5, (v / p) % 1
+        return on * (.0009 * np.sqrt(np.clip(1 - (a / .52) ** 2 - ((1 - b) * .62) ** 2, 0, 1)) - .0005 * line(np.abs(a) * .9 - .47 * np.sqrt(np.clip(b, 0, 1)), .05))
+    breast = ((X > .02) & (Y > .40) & (Y < .96)) * ramp(X - .12 + .30 * (Y - .60), -.04, .04)
+    H += scales(X * .9 + Y * .25, Y - X * .25, .046, breast)
+    collar = Y - .94 + .30 * (X - .30)
+    H += ((X > .18) & (X < .42)) * .0010 * ramp(np.abs(collar), .016, .010)
+    # the wing
+    q = (Y - .52) * .97 - (X + .02) * .26
+    f = (X * .97 + (Y - .52) * .26)
+    wing = ramp(np.abs(q), .092, .084) * ramp(f, .19, .15) * ramp(f, -.32, -.28)
+    short = ramp(f, .015, .025)
+    H += wing * short * scales(q, -f, .036, 1.0) + wing * (1 - short) * .0008 * np.abs(np.cos(q / .028 * np.pi)) ** .5 - .0006 * line(np.abs(q) - .088, .005) * (f > -.30) * (f < .17)
+    # the train
+    dx, dy = -.878, -.478
+    s, v = (X + .16) * dx + (Y - .50) * dy, -(X + .16) * dy + (Y - .50) * dx
+    train = ramp(s, .06, .10)
+    p = .098
+    row = np.floor(s / p)
+    a, b = ((v / (p * .92) + .5 * (row % 2)) % 1 - .5) * p * .92, ((s / p) % 1 - .5) * p
+    rr = np.hypot(a, b * .86)
+    H += train * (.0011 * ramp(rr, .040, .036) - .0010 * ramp(rr, .029, .026) + .0012 * np.sqrt(np.clip(1 - (rr / .018) ** 2, 0, 1)))
+    H -= train * .0004 * line(((a * .8 + np.abs(b) * .5) / .0125 + .5) % 1 - .5, .18) * ramp(rr, .041, .046)
+    # the eye
+    r_ = np.hypot(X - .352, Y - 1.040)
+    H += .0010 * np.sqrt(np.clip(1 - (r_ / .011) ** 2, 0, 1)) + .0009 * line(r_ - .021, .005)
+    big = C.read("stain", .16, (0, 1), (.2, .7))
+    H = gaussian_filter(H, .8) + .00010 * C.read("stain", .05, (0,), (.4, .2))[..., 0]
+    rub = ramp(H - C.blur(H.astype(np.float32), .004), .0001, .0006) * .7 + .3 * ramp(big[..., 1], .5, .8)
+    keep(name, chased(C, H.astype(np.float32), .22 * ramp(big[..., 0], .5, .85), rub), (w, h))
+
+
+@skin("house")
 def house_box(name):
     """The side of the betel box, chased: a row of petals between two rows of beads, a scroll above; brown in the lines."""
     w, h = .604, .100
@@ -422,7 +468,7 @@ def woven(name, colour, line, seed):
     keep(name, (c.astype(np.float32), np.full(X.shape, .93, np.float32), None, C.grad((t * .00022 + row * .00006).astype(np.float32)), np.ones(X.shape, np.float32)), (.48, .48))
 
 
-DYES = {"indigo": ((.014, .021, .052), (.042, .058, .105), (.34, .27, .17)), "madder": ((.082, .011, .009), (.150, .040, .028), (.40, .25, .10)), "ochre": ((.170, .083, .019), (.260, .155, .058), (.12, .020, .014))}  # cloth, where it is rubbed pale, its stripes
+DYES = {"indigo": ((.014, .021, .052), (.042, .058, .105), (.34, .27, .17)), "madder": ((.082, .011, .009), (.150, .040, .028), (.40, .25, .10)), "ochre": ((.170, .083, .019), (.260, .155, .058), (.12, .020, .014)), "leaf": ((.013, .032, .019), (.038, .070, .040), (.40, .27, .10)), "check": ((.060, .012, .011), (.120, .038, .030), (.30, .17, .05))}  # cloth, where it is rubbed pale, its stripes
 
 
 def loom(U, V_, px, seed):
@@ -479,6 +525,21 @@ def cushioned(name, form):
         across, w = (U, W) if form != "pad" else (V_, D)
         e = np.minimum(across, w - across) - (.060 if form != "small" else .045)
         bands = np.maximum(ramp(np.abs(e), .0046, .0040), np.maximum(ramp(np.abs(e - .012), .0024, .0018), ramp(np.abs(e - .019), .0013, .0008)))
+        if dyed == "check":  # squares woven in: dark threads both ways, no border and no pale line
+            m = lambda q: np.abs((q / .034) % 1 - .5) * .034
+            dark_ = np.clip(ramp(m(U), .0090, .0080) * .5 + ramp(m(V_), .0090, .0080) * .5, 0, 1)
+            c = mix(dark_ * .90, c, V(.012, .013, .024) * (1 + .13 * dye)[..., None])
+            bands = 0 * bands
+        if dyed == "leaf":  # small flowers printed in rows by hand, never quite in line
+            p = .058
+            row = np.floor(V_ / p)
+            col_ = np.floor(U / p + .5 * (row % 2))
+            jit = lambda k: np.sin(row * 12.9898 * k + col_ * 78.233) * .0022
+            fu, fv = (U / p + .5 * (row % 2)) % 1 - .5, (V_ / p) % 1 - .5
+            fu, fv = fu * p + jit(1), fv * p + jit(1.7)
+            rr, an = np.hypot(fu, fv), np.arctan2(fv, fu)
+            flower = np.maximum(ramp(rr, .0088 + .0034 * np.cos(5 * an + 1.5), .0076 + .0034 * np.cos(5 * an + 1.5)) - ramp(rr, .0030, .0024), ramp(np.hypot(fu - .013, fv + .013), .0026, .0018))
+            bands = np.maximum(bands, np.clip(flower, 0, 1) * ramp(e, .022, .026) * (.62 + .25 * mid[..., 0]))
         c = mix(bands * .80, c, V(*line) * (1 + .13 * dye)[..., None])
         c = mix(np.maximum(stitch, knot) * .9, c, V(.46, .37, .24))
         c = np.clip(c * (1 - .30 * hollow)[..., None], .002, 1).astype(np.float32)
@@ -608,15 +669,15 @@ def house_pot(name):
     # blow beside blow, by hand: the rows wander, a blow falls short or strikes twice, and between them stand low ridges
     from scipy.spatial import cKDTree
     rng = np.random.default_rng(13)
-    at = [(i * 1.2 / 41 + rng.normal(0, .0065) + (j % 2) * .015, j * .60 / 23 + .004 * math.sin(i * .5 + j) + rng.normal(0, .0050)) for j in range(23) for i in range(41) if rng.random() > .06]
+    at = [(i * 1.2 / 80 + rng.normal(0, .0034) + (j % 2) * .0075, j * .60 / 45 + .0022 * math.sin(i * .5 + j) + rng.normal(0, .0026)) for j in range(45) for i in range(80) if rng.random() > .06]
     at = np.array(at) % [1.2, .60]
     hard = rng.uniform(.55, 1.25, len(at))
     all_ = np.concatenate([at + [a * 1.2, b * .60] for a in (-1, 0, 1) for b in (-1, 0, 1)])
     d, i = cKDTree(all_).query(np.stack([(X.ravel() + .6), Y.ravel()], 1), k=2)
-    bowl_ = lambda k: (d[:, k] / .0165) ** 2 * .00085 * hard[i[:, k] % len(at)] - .0009 * hard[i[:, k] % len(at)]
+    bowl_ = lambda k: (d[:, k] / .0085) ** 2 * .00030 * hard[i[:, k] % len(at)] - .00032 * hard[i[:, k] % len(at)]
     a_, b_ = bowl_(0), bowl_(1)
-    H = (-np.logaddexp(-a_ / .00009, -b_ / .00009) * .00009).reshape(X.shape)
-    H = gaussian_filter(H * .86, .0015 / C.px, mode="wrap") + .0010 * C.read("stain", .6, (0,), (.3, .1))[..., 0]
+    H = (-np.logaddexp(-a_ / .00004, -b_ / .00004) * .00004).reshape(X.shape)
+    H = gaussian_filter(H, .0011 / C.px, mode="wrap") + .0010 * C.read("stain", .6, (0,), (.3, .1))[..., 0]
     H = H.astype(np.float32)
     # brass that has stood by a fire for years: deep brown gold, darker in the hollows of the blows, a little green low down in them
     big, fine = C.read("stain", 1.2, (0, 1), (.3, .6)), C.read("stain", .15, (0, 1), (.7, .2))
@@ -736,11 +797,13 @@ def house_coal(name):
     H = grain * .00035 + mid[..., 0] * .003 - crack * .0014 + fine[..., 0] * .0008
     top = np.clip(np.cos((t - .25) * TAU), 0, 1) ** .7
     under = np.clip(-np.cos((t - .25) * TAU), 0, 1)
-    ash = top * ramp(mid[..., 0] * .55 + fine[..., 1] * .45, .34, .66) * (1 - .5 * crack)
+    ash = np.clip(np.cos((t - .25) * TAU) * .8 + .35, 0, 1) ** .7 * ramp(mid[..., 0] * .35 + fine[..., 1] * .65, .30, .62) * (1 - .5 * crack)
     col = mix(ash * .80, V(.0165, .0160, .0165) * (1 + .22 * np.clip(grain, -2, 2))[..., None], V(.270, .258, .245))
     heat = C.read("stain", .64, (2,), (.2, .8))[..., 0]
     heat = ramp((heat - heat.mean()) / heat.std(), .1, 1.6)
-    hot = under ** 1.6 * heat * (.30 + .70 * crack + .40 * fine[..., 0])
+    split = np.maximum(ramp(across, 1.25, 2.0), ramp(grain, 1.7, 2.6) * .8)
+    low = np.clip(.30 + .70 * -np.cos((t - .25) * TAU), 0, 1)  # none on the back of the lump
+    hot = gaussian_filter(split, 1.1, mode="wrap") * low * (.25 + .75 * heat) * 1.3 + .10 * under ** 3 * heat
     keep(name, (col.astype(np.float32), np.clip(.80 + .14 * ash - .10 * (1 - ash) * fine[..., 0], 0, 1).astype(np.float32), None, C.grad(gaussian_filter(H, .8, mode="wrap")), None), (w, h), glow=(np.clip(hot, 0, 1).astype(np.float32), RED))
 
 

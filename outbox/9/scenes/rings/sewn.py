@@ -158,7 +158,7 @@ def net(name, under=False, coarse=False):
     n, m = len(u), len(v)
     i, j = np.meshgrid(np.arange(n - 1), np.arange(m - 1), indexing="ij")
     if under:
-        b = 1 if coarse else 2
+        b = 1  # what lies further in rests on something
         on = (np.minimum(i, n - 2 - i) < b) | (np.minimum(j, m - 2 - j) < b)
         i, j = i[on], j[on]
     i, j = i.ravel(), j.ravel()

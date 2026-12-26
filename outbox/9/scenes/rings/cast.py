@@ -76,6 +76,14 @@ def horse(p):
     return join(d, limb(q, [(-.04, .75, 0), (-.04, .82, 0)], (.085, .056)), .025)
 
 
+def peacock(p):
+    """A peacock that stands with its train laid down behind it; the ring rises from its back."""
+    q = np.stack([p[..., 0], p[..., 1], np.abs(p[..., 2])], -1)
+    d = egg(q, (.03, .50, 0), (.27, .185, .150))
+    d = join(d, egg(q, (.17, .545, 0), (.150, .165, .130)), .06)
+    return join(d, limb(q, [(-.03, .64, 0), (-.03, .945, 0)], (.075, .052)), .035)
+
+
 def tubed(pts, radii, k, n=6, up=(0, 0, 1), shut=(False, True)):
     """A round part along a line: points, normals, faces."""
     c = curve(pts, k) if k > 1 else np.array(pts, float)
@@ -161,6 +169,21 @@ def parts(kind, full=True):
         if full:
             out.append(tubed([(.405, .44, 0), (.402, .41, 0), (.400, .37, 0), (.399, .345, 0)], (.010, .030, .040, .044), 1, 8))
             out.append(tubed([(.300, .47, 0), (.405, .447, 0), (.500, .50, 0)], (.014, .014, .014), 2, 5))  # the cord it hangs from
+    elif kind == "peacock":
+        flat = lambda M, k: (M[0] * [1, 1, k], unit(M[1] * [1, 1, 1 / k]), M[2])
+        out.append(tubed([(.150, .56, 0), (.262, .68, 0), (.292, .80, 0), (.280, .91, 0), (.312, 1.00, 0), (.362, 1.045, 0), (.415, 1.036, 0)], (.140, .092, .062, .048, .052, .064, .034), 2, 10))
+        out.append(flat(tubed([(-.02, .52, 0), (-.18, .485, 0), (-.38, .405, 0), (-.60, .290, 0), (-.80, .165, 0), (-.90, .100, 0)], (.120, .158, .168, .160, .110, .035), 2, 12), .62))
+        for s in (1, -1):
+            out.append(tubed([(.010, .42, .064 * s), (.050, .20, .066 * s), (.035, .02, .066 * s)], (.062, .026, .028), 1, 6))
+            for e in (-.5, 0, .5):
+                out.append(tubed([(.030, .018, .066 * s), (.110, .012, (.066 + .070 * e) * s)], (.018, .008), 1, 4))
+        out.append(tubed([(.395, 1.035, 0), (.440, 1.030, 0), (.475, 1.005, 0)], (.032, .020, .004), 2, 6))
+        for a in (-.42, 0, .42):  # the crest: three stalks with a drop at the end
+            u = np.array([-.28 + np.sin(a) * .9, 1.0, 0]) / 1.25
+            b = np.array([.335, 1.085, 0])
+            out.append(tubed([b - u * .02, b + u * .075, b + u * .100, b + u * .130], (.009, .007, .022, .006), 1, 5))
+        for s in (1, -1):  # the wing lies on the body
+            out.append(tubed([(.165, .565, .118 * s), (.06, .555, .150 * s), (-.10, .515, .140 * s), (-.27, .455, .092 * s)], (.045, .075, .062, .012), 2, 6))
     else:
         for s in (1, -1):
             out.append(tubed([(-.370, .36, .092 * s), (-.350, .20, .092 * s), (-.362, .080, .092 * s), (-.348, .0, .092 * s)], (.060, .033, .034, .056), 2 if full else 1, 6, up=(1, 0, 0)))
@@ -171,7 +194,7 @@ def parts(kind, full=True):
     return out
 
 
-FORMS = {"elephant": (elephant, (-.56, -.04, -.32), (.70, 1.06, .32)), "horse": (horse, (-.56, .20, -.24), (.80, 1.16, .24))}
+FORMS = {"elephant": (elephant, (-.56, -.04, -.32), (.70, 1.06, .32)), "peacock": (peacock, (-.96, -.03, -.26), (.48, 1.12, .26)), "horse": (horse, (-.56, .20, -.24), (.80, 1.16, .24))}
 
 
 def skinned(f, lo, hi, step):

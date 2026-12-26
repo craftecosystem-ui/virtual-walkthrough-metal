@@ -314,6 +314,8 @@ class Ring:
             q["to"] = f(to)
         if spread:
             q["spread"] = spread
+        if kind == "AREA":
+            q["dark"] = True  # flat sheets of light are never mirrored and never seen: neither in a drawing nor in a panorama
         self.lights.append(q)
 
     def beams(self):

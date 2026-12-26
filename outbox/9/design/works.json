@@ -25,21 +25,21 @@
  },
  "totals": {
   "far": {
-   "works": 163,
-   "triangles": 724055,
-   "bytes": 33643352,
+   "works": 162,
+   "triangles": 721058,
+   "bytes": 33455252,
    "pictureMemoryMB": 370.2
   },
   "near": {
-   "works": 163,
-   "triangles": 7156703,
-   "bytes": 346273408,
+   "works": 162,
+   "triangles": 7122026,
+   "bytes": 344074332,
    "pictureMemoryMB": 5888.3
   },
   "full": {
-   "works": 163,
-   "triangles": 40459400,
-   "bytes": 1260112540,
+   "works": 162,
+   "triangles": 40163764,
+   "bytes": 1252071692,
    "pictureMemoryMB": 21513.6
   }
  },
@@ -13054,60 +13054,6 @@
    "made": null
   },
   {
-   "id": "e116b0be",
-   "model": null,
-   "title": "Beaker",
-   "titleAsGiven": null,
-   "room": "house",
-   "spot": 6,
-   "where": "house-east-6",
-   "height": 0.1019,
-   "width": 0.1377,
-   "depth": 0.1073,
-   "sizeAsStated": "diameter 10.2 cm; overall 10.2 cm",
-   "sizeFrom": "scaled by one factor to the height",
-   "sacred": false,
-   "weapon": false,
-   "rest": "stands by itself on its base",
-   "below": 0,
-   "licence": "CC0 1.0",
-   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "the model's own record",
-   "author": "Cleveland Museum of Art",
-   "holder": "Cleveland Museum of Art",
-   "number": "1988.67.2",
-   "link": "https://sketchfab.com/3d-models/e116b0be4ad74b729a3574773ba0ae5f",
-   "record": "https://clevelandart.org/art/1988.67.2",
-   "date": "c. late 600s–early 700s",
-   "place": "Central Asia (Sogdiana) or Tibet",
-   "material": "Silver with gilding",
-   "unknown": null,
-   "note": null,
-   "faults": null,
-   "mark": null,
-   "source": null,
-   "onDisk": null,
-   "sourceTriangles": null,
-   "files": {
-    "far": {
-     "file": "web/pieces/e116b0be.far.glb",
-     "triangles": 2999,
-     "bytes": 186828
-    },
-    "near": {
-     "file": "web/pieces/e116b0be.glb",
-     "triangles": 34687,
-     "bytes": 2209336
-    },
-    "full": {
-     "file": "web/pieces/e116b0be.full.glb",
-     "triangles": 295636,
-     "bytes": 8084236
-    }
-   },
-   "made": null
-  },
-  {
    "id": "712d1e5c",
    "model": null,
    "title": "Cauldron",
@@ -13440,13 +13386,13 @@
    "spot": 16,
    "where": "house-east-16",
    "height": 0.245,
-   "width": 0.1736,
-   "depth": 0.1403,
+   "width": 0.1403,
+   "depth": 0.1736,
    "sizeAsStated": "H 24.5 x D (of base) 8.25",
    "sizeFrom": "scaled by one factor to the height",
    "sacred": false,
    "weapon": false,
-   "rest": "stands by itself on its base, about 8 cm wide",
+   "rest": "stands by itself on its base, about 8 cm wide; planned with its foot at 1.45 m",
    "below": 0,
    "licence": "CC BY 4.0",
    "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
@@ -13460,8 +13406,8 @@
    "place": "Etruscan",
    "material": "Bronze",
    "unknown": null,
-   "note": "The museum's page does not say where it was found.",
-   "faults": "Inside the mouth the scan is closed by a smooth grey surface. It shows as soon as the eye is about 23 cm above the foot of the jug: for eyes at 1.6 m the foot must stand at 1.35 m or higher. Turning the spout to the visitor hides most of it up to about 30 degrees from above, not beyond.",
+   "note": "The museum's page does not say where it was found. The inside of the mouth was not scanned; it is shown dark in the 3D model.",
+   "faults": "The scanner could not look into the mouth. A smooth surface closes it there and runs out into the channel of the spout; it is not the real inside.",
    "mark": null,
    "source": null,
    "onDisk": null,
@@ -13469,18 +13415,18 @@
    "files": {
     "far": {
      "file": "web/pieces/zen18948352.far.glb",
-     "triangles": 2994,
-     "bytes": 125296
+     "triangles": 2996,
+     "bytes": 124024
     },
     "near": {
      "file": "web/pieces/zen18948352.glb",
-     "triangles": 89982,
-     "bytes": 1856016
+     "triangles": 89992,
+     "bytes": 1866276
     },
     "full": {
      "file": "web/pieces/zen18948352.full.glb",
      "triangles": 298000,
-     "bytes": 5281128
+     "bytes": 5324516
     }
    },
    "made": null
