@@ -771,7 +771,7 @@ class Market(Ring):
                     self.light("works", "SPOT", [p[0], 2.75, p[1]], 330, (1, .92, .80), .05, [q["x"], h + (.16 if big else .02), q["z"]], wide=20, blend=.7)
                     if q["id"] in ("market-east-4", "market-east-6"):  # polished silver shows only what it mirrors: a broad lamp where the eye meets it in the coin
                         p = np.array([q["x"], q["z"]]) - f * 1.9
-                        self.light("works", "SPOT", [p[0], h + 1.07, p[1]], 130, (1, .96, .90), .30, [q["x"], h + .10, q["z"]], wide=16, blend=.8)
+                        self.light("works", "SPOT", [p[0], h + 1.07, p[1]], 60, (1, .96, .90), .30, [q["x"], h + .10, q["z"]], wide=16, blend=.8)
                     continue
                 self.add("blue", box((c[0], h, c[2]), (b, t, .17 if key else .12 if small else .24), m), "holders", 1)
                 h += t
