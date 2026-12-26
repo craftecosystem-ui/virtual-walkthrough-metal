@@ -247,7 +247,7 @@ def bays():
         hold(n, at, h, size, side, out)
         aim = at + UP * (h + size[1] * .55)
         wide = 2 * math.degrees(math.atan(.62 * math.hypot(size[0], size[1]) / 3.6)) + 1.6
-        e = -1 if (BAYS[n][0] > 0 or n in (5, 12)) and n != 11 else 1    # no lamp hangs before or over the Buddha
+        e = -1 if (BAYS[n][0] > 0 or n in (5, 12)) and n != 11 else 1    # away from the axis of the Buddha
         k = {10: 1.5, 2: .52, 3: .40, 4: .63, 5: .75, 6: .48}.get(n, .64)                 # measured by look.py: each work 1.2 to 1.6 times as light as its own file
         if n == 10:                                       # his own light, from low on the left: his shadow stands large on the calm field
             p = at - out * 1.42 + side * .85 + UP * (h + .11)
@@ -324,7 +324,7 @@ def buddha():
     for g, k in ((-26, 300), (0, 270), (26, 300)):       # low, like a glow round him, from each door and from the front
         a = math.radians(g)
         H.light("pool", "SPOT", H.at(a * .8, 4.3, 3.6), k, (1, .84, .62), size=.30, to=H.at(a, float(ground(a, 1.0)), 1.05), wide=66, blend=1.0)
-    for n, turn_, k in ((2, -13, 580), (3, -13, 640), (11, 13, 620), (12, 20, 620)):    # and one behind the finials, the bells and the two figures from Thailand: narrow, it passes above them
+    for n, turn_, k in ((2, -13, 580), (3, -13, 640), (11, 13, 620), (12, 20, 620)):    # and one behind the finials, the bells and the ewer and the kneeling man: narrow, it passes above them
         a = math.radians(BAYS[n][0])
         H.light("pool", "SPOT", H.at(a + math.radians(turn_), 5.0, 2.5), k, (1, .84, .62), size=.25, to=H.at(a, float(ground(a, 1.0)), BAYS[n][1] + .68), wide=32, blend=1.0)
 
