@@ -1,10 +1,10 @@
-# Where the graphics of a browser are lost, if they are: one room at Low in a small window, in several ways side by side, and the live stone museum as a control.
+# Where the graphics of a browser are lost, if they are: one room at Low in a small window, in several ways side by side. The live stone museum stood here as a control.
 name: alone
 
 on:
   push:
     branches: ['site/**']
-    paths: ['.github/workflows/alone.yml', 'museum/scripts/look/alone.mjs']
+    paths: ['.github/workflows/alone.yml', 'museum/scripts/look/alone.mjs', 'museum/scripts/look/formats.mjs']
   workflow_dispatch:
     inputs:
       run:
@@ -36,9 +36,9 @@ jobs:
       matrix:
         include:
           - { name: copper by link, only: '' }
-          - { name: copper without walkways and outside, only: copper }
-          - { name: plain walls only, only: '-' }
-          - { name: stone as it is live, only: '', address: 'https://carved-mountain.vercel.app/gallery?lang=en&noanalytics&nolive&quality=low&autostart&noarrival&hour=day' }
+          - { name: copper without BC6H and BC7, only: copper, hide: bptc }
+          - { name: copper without any BC form, only: copper, hide: 'bptc|rgtc|s3tc' }
+          - { name: each form by itself, only: forms, address: '-' }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -75,10 +75,16 @@ jobs:
           nohup npm run start -- -p 3000 > start.log 2>&1 &
           for i in $(seq 1 60); do curl -fsS -o /dev/null http://localhost:3000/ && exit 0; sleep 2; done
           cat start.log; exit 1
-      - run: node scripts/look/alone.mjs "${ADDRESS:-http://localhost:3000/gallery?lang=en&noanalytics&nolive&quality=low&autostart&noarrival&hour=day&room=copper}" "$RUNNER_TEMP/out" "$ONLY"
+      - if: ${{ matrix.only == 'forms' }}
+        run: node scripts/look/formats.mjs
+        env:
+          CHROME_PATH: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+      - if: ${{ matrix.only != 'forms' }}
+        run: node scripts/look/alone.mjs "${ADDRESS:-http://localhost:3000/gallery?lang=en&noanalytics&nolive&quality=low&autostart&noarrival&hour=day&room=copper}" "$RUNNER_TEMP/out" "$ONLY" "$HIDE"
         env:
           ADDRESS: ${{ matrix.address }}
           ONLY: ${{ matrix.only }}
+          HIDE: ${{ matrix.hide }}
           CHROME_PATH: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
