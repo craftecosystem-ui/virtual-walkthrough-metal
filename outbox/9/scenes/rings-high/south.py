@@ -118,6 +118,7 @@ def before(R, T, held_at, stand, work, size):
     m = q + UP * .08
     beam(R, m + f * 1.0 + UP * 1.7 + T.side * .45, m, 1.2, (1, .92, .80), (.06, .06), 24)
     beam(R, m + f * .5 + UP * .8 - T.side * 1.2, m, .7, (1, .80, .60), (.06, .06), 26)
+    beam(R, m + f * 1.5 + UP * .95, m, 3.0, (1, .92, .80), (1.0, .8), 66)  # broad: what its dark polish mirrors
 
 
 def torclight(R, T):

@@ -468,7 +468,8 @@ def lead(R, part, z):
 
 
 # times its file, in the drawing of 67420e2
-SEEN = {"zen18948056": .9, "zen18948056 x4": .9, "8b342c6a": 2.0, "8b342c6a x6": 2.0, "c7281659": 3.1, "c7281659 x2.5": 2.3, "1ce7763a": 2.3, "zen18946766": 2.4, "zen18949204": 1.9, "zen18949204 x3": 1.0, "e543b1b4": 1.7, "e543b1b4 x3": 1.1}
+# below 1.4 without a drawing: very dark bronzes, given more light from the start
+SEEN = {"zen18946607": .5, "zen18947577": .5, "zen18949287": .5, "zen18949274": .5, "zen18948056": .9, "zen18948056 x4": .9, "8b342c6a": 2.0, "8b342c6a x6": 2.0, "c7281659": 3.1, "c7281659 x2.5": 2.3, "1ce7763a": 2.3, "zen18946766": 2.4, "zen18949204": 1.9, "zen18949204 x3": 1.0, "e543b1b4": 1.7, "e543b1b4 x3": 1.1}
 
 
 def room():
