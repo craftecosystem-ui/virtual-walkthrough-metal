@@ -585,7 +585,7 @@ def bell(s, lights, R=1.40, base=1.05):
     # crown, cup and vents
     y = base + top + .06
     turned(s, "bellmould", "claycoat", [(.30, y - .03), (.27, y + .10), (.16, y + .20), (.15, y + .30), (.24, y + .44), (.25, y + .48), (.20, y + .48), (.16, y + .42)], n=20)
-    disc(s, "melt", "molten", (0, y + .425, 0), (0, 1, 0), .165, 18)
+    disc(s, "poured", "molten", (0, y + .425, 0), (0, 1, 0), .165, 24)
     for g in np.radians((20, 95, 165, 250, 320)):
         d = np.array([math.sin(g), 0, -math.cos(g)])
         rod(s, "bellmould", "castgold", d * .40 + [0, y - .10, 0], d * .40 + [0, y + .42 + .06 * math.sin(3 * g), 0], .013, 6)
@@ -596,6 +596,27 @@ def bell(s, lights, R=1.40, base=1.05):
     a = math.radians(298)  # and on the arches beside it, as far as the cope lets it out
     lights.append(dict(name="bellbrick", kind="AREA", at=(1.8 * math.sin(g), base + .9, -1.8 * math.cos(g)), to=(1.8 * math.sin(g) + 10 * math.sin(a), base + 2.3, -1.8 * math.cos(g) - 10 * math.cos(a)), power=400, colour=(1, .12, .012), size=(1.1, .5), spread=80))
     return y + .48
+
+
+POUR = 5  # so many degrees more the ladle tips when it pours
+
+
+def stream(s, lip, c, tilt=24, R=.36, h=.74):
+    """The metal on its way from the spout into the cup: wide and flat where it leaves the lip, drawn together by its fall. Returns its upper end, where it comes from and breaks off."""
+    t = math.radians(tilt + POUR)
+    lipat = c + np.array([-math.sin(t), math.cos(t), 0]) * (h * .5 + .02) - np.array([math.cos(t), math.sin(t), 0]) * (R + .02)
+    low = lip - .058
+    v = np.linspace(0, 1, 15)
+    y = lipat[1] + .012 - (lipat[1] + .012 - low) * v ** 1.15
+    fall = np.sqrt(.012 / (.012 + (lipat[1] + .012 - y)) )
+    x = lipat[0] - .035 - .035 * v ** .5 + .004 * np.sin(v * 9)
+    g = np.linspace(0, 2 * np.pi, 17)
+    wide, thick = .019 + .036 * fall, .017 + .008 * fall
+    wide = wide * (1 + .10 * np.sin(v * 23 + 1))
+    P = np.stack([x[:, None] + thick[:, None] * np.cos(g), np.repeat(y[:, None], 17, 1), wide[:, None] * np.sin(g) + .003 * np.sin(v * 14)[:, None]], -1)
+    N = np.broadcast_to(np.stack([np.cos(g), 0 * g, np.sin(g)], -1), P.shape)
+    grid(s, "stream", "molten", P, N, np.stack([np.repeat((g * .03)[None], 15, 0), np.repeat((low + 2 - y)[:, None], 17, 1)], -1))
+    return np.array([x[0], y[0], 0])
 
 
 def ladle(s, lights, lip, top=7.0, tilt=24):
@@ -647,7 +668,7 @@ def into(q, s, tag, *a, **k):
     """Puts a tree into the room as a part of its own, so that it can change with distance."""
     o = Parts()
     for (name, skin), ps in s.p.items():
-        key = (name, skin if name.startswith("only") else f"{skin}@{'ladle' if name == 'ladletip' else tag}")
+        key = (name, skin if name.startswith("only") else f"{skin}@{dict(ladletip='ladle', stream='stream', poured='cup').get(name, tag)}")
         o.p[key], o.m[key] = ps, s.m[(name, skin)]
     return place(q, o, *a, **k)
 
@@ -726,8 +747,10 @@ def build(q, lights):
     s, L = Parts(), []
     lip = bell(s, L)
     c = ladle(s, L, lip)
+    start = stream(s, lip, c)
     to = into(q, s, "bell", BELLAT["az"], BELLAT["r"])
-    TIPS.append(dict(part="ladle", kind="swing", at=to(c).round(4).tolist(), axis=(to((0, 0, 1)) - to((0, 0, 0))).round(5).tolist(), period=48, angle=5, ease="pour"))
+    TIPS.append(dict(part="ladle", kind="swing", at=to(c).round(4).tolist(), axis=(to((0, 0, 1)) - to((0, 0, 0))).round(5).tolist(), period=48, angle=POUR, ease="pour"))
+    TIPS.append(dict(part="stream", kind="stretch", at=to(start).round(4).tolist(), axis=[0, 1, 0], period=48, low=.001, ease="stream", coals=dict(part="cup", low=.35, high=1.6)))
     for l in L:
         l["at"] = to(l["at"]).tolist()
         if "to" in l:

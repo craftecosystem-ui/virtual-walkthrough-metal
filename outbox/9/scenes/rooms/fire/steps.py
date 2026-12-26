@@ -58,7 +58,7 @@ def part(q, still):
             del q.p[(name, skin)], q.m[(name, skin)]
     out = [dict(part=NAME[m["id"]], at=[round(m["x"], 3), F + 1.2, round(m["z"], 3)], near=NEAR, middle=HALF) for m in MACHINES if m["id"] in NAME]
     out += [dict(part=f"t{j + 1}", at=[round(t["r"] * math.sin(math.radians(t["az"])), 3), F + 3.5, round(-t["r"] * math.cos(math.radians(t["az"])), 3)], near=4.6, middle=13.5) for j, t in enumerate(TREES + GREAT)]
-    out += [dict(part=p, at=[BELLAT["r"], F + 2, 0], near=6.5, middle=14.0) for p in ("bell", "ladle")]
+    out += [dict(part=p, at=[BELLAT["r"], F + 2, 0], near=6.5, middle=14.0) for p in ("bell", "ladle", "stream", "cup")]
     return out + [dict(part=g, sector=[a, b, R0, R1], near=BACK, middle=99) for g, (a, b) in GROUPS.items()]
 
 
