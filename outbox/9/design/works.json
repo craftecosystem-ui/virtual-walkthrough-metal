@@ -11,7 +11,7 @@
   "silver": "silver",
   "gold": "gold",
   "lamp": "spots 1 to 22 sacred images on the inner side, 23 to 36 lamps, censers and vessels of worship on the outer side",
-  "crown": "twelve of the thirteen that are already there; spot 5 waits for a lion",
+  "crown": "eleven of the thirteen that are already there; spots 3 and 5 are free for now",
   "house": "household things on fourteen swings; spots 1 to 21 east, 22 to 42 west, 43 and 44 the two in the halls, 45 to 47 the three that came later in the east",
   "fire": "how a casting begins (metal, crucibles, moulds) and what comes out of a mould of clay; a field smithy"
  },
@@ -26,25 +26,25 @@
  },
  "totals": {
   "far": {
-   "works": 203,
-   "triangles": 674717,
-   "bytes": 37320224,
-   "pictureMemoryMB": 377.1,
-   "pictureMemoryOf": 127
+   "works": 202,
+   "triangles": 672317,
+   "bytes": 37130660,
+   "pictureMemoryMB": 374.1,
+   "pictureMemoryOf": 126
   },
   "near": {
-   "works": 203,
-   "triangles": 11569387,
-   "bytes": 431298096,
-   "pictureMemoryMB": 6010.2,
-   "pictureMemoryOf": 127
+   "works": 202,
+   "triangles": 11509393,
+   "bytes": 428275884,
+   "pictureMemoryMB": 5962.2,
+   "pictureMemoryOf": 126
   },
   "full": {
-   "works": 203,
-   "triangles": 48700164,
-   "bytes": 1458436768,
-   "pictureMemoryMB": 22387.3,
-   "pictureMemoryOf": 127
+   "works": 202,
+   "triangles": 48301120,
+   "bytes": 1451186908,
+   "pictureMemoryMB": 22292.5,
+   "pictureMemoryOf": 126
   }
  },
  "works": [
@@ -2195,82 +2195,6 @@
     "normals": "the source's own",
     "notes": []
    }
-  },
-  {
-   "id": "cba029e2",
-   "model": "cba029e262bd4f22a7ee4fcf064e22ee",
-   "title": "Buddha under the naga",
-   "titleAsGiven": null,
-   "room": "bronze",
-   "spot": 11,
-   "where": "before the cloth",
-   "height": 0.2413,
-   "width": 0.108,
-   "depth": 0.108,
-   "sizeAsStated": "Overall: 9 1/2 x 4 1/4 in.",
-   "sizeFrom": "height and width as the museum gives them; the depth is a guess until the file is here",
-   "sacred": true,
-   "weapon": false,
-   "rest": "not known until the file is here",
-   "below": 0,
-   "licence": "CC BY 4.0",
-   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
-   "licenceRead": "on the model's own record",
-   "author": "Mount Holyoke College Art Museum",
-   "holder": "Mount Holyoke College Art Museum",
-   "number": "MH 1996.9.14",
-   "link": "https://sketchfab.com/3d-models/cba029e262bd4f22a7ee4fcf064e22ee",
-   "record": null,
-   "date": "late 13th to mid-15th century",
-   "place": "Thailand",
-   "material": "Bronze",
-   "unknown": [],
-   "note": "How it left Thailand is not told.",
-   "faults": null,
-   "mark": null,
-   "source": null,
-   "onDisk": false,
-   "sourceTriangles": null,
-   "files": {},
-   "made": null
-  },
-  {
-   "id": "df8af5ab",
-   "model": "df8af5ab883847c0bca9574d98d7cf91",
-   "title": "Hanuman",
-   "titleAsGiven": null,
-   "room": "bronze",
-   "spot": 12,
-   "where": "before the cloth",
-   "height": 0.2667,
-   "width": 0.2223,
-   "depth": 0.14,
-   "sizeAsStated": "Overall: 10 1/2 x 8 3/4 in.",
-   "sizeFrom": "height and width as the museum gives them; the depth is a guess until the file is here",
-   "sacred": true,
-   "weapon": false,
-   "rest": "not known until the file is here",
-   "below": 0,
-   "licence": "CC BY 4.0",
-   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
-   "licenceRead": "on the model's own record",
-   "author": "Mount Holyoke College Art Museum",
-   "holder": "Mount Holyoke College Art Museum",
-   "number": "MH 1996.9.13",
-   "link": "https://sketchfab.com/3d-models/df8af5ab883847c0bca9574d98d7cf91",
-   "record": null,
-   "date": "late 19th century",
-   "place": "Thailand",
-   "material": "Bronze",
-   "unknown": [],
-   "note": "How it left Thailand is not told.",
-   "faults": null,
-   "mark": null,
-   "source": null,
-   "onDisk": false,
-   "sourceTriangles": null,
-   "files": {},
-   "made": null
   },
   {
    "id": "e78b31c8",
@@ -12075,102 +11999,6 @@
    "made": {
     "turn": [],
     "scale": 1,
-    "estimated": null,
-    "normals": "the source's own",
-    "notes": []
-   }
-  },
-  {
-   "id": "fc83df98",
-   "model": "fc83df984c3848d98138fd52fc368bc7",
-   "title": "Bronze Bo Bell",
-   "titleAsGiven": null,
-   "room": "crown",
-   "spot": 3,
-   "where": "as placed",
-   "height": 0.55,
-   "width": 0.4189,
-   "depth": 0.3477,
-   "sizeAsStated": "55 cm high, 42 cm wide, 33 cm deep, 33.50 kg",
-   "sizeFrom": "the file must be scaled to the size in the text",
-   "sacred": false,
-   "weapon": false,
-   "rest": "stands by itself",
-   "below": 0,
-   "licence": "CC BY 4.0",
-   "licenceLink": "http://creativecommons.org/licenses/by/4.0/",
-   "licenceRead": "on the model's own record",
-   "author": "artfletch",
-   "holder": "British Museum, London",
-   "number": "1965,0612.1",
-   "link": "https://sketchfab.com/3d-models/fc83df984c3848d98138fd52fc368bc7",
-   "record": null,
-   "date": "5th century BC, Eastern Zhou dynasty",
-   "place": "Henan, China",
-   "material": "bronze",
-   "unknown": [],
-   "note": null,
-   "faults": null,
-   "mark": 5,
-   "source": "models/sketchfab/fc83df984c3848d98138fd52fc368bc7.gltf.zip",
-   "onDisk": true,
-   "sourceTriangles": 399044,
-   "files": {
-    "far": {
-     "file": "web/pieces/fc83df98.far.glb",
-     "triangles": 2400,
-     "bytes": 189564,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 4.01
-    },
-    "near": {
-     "file": "web/pieces/fc83df98.glb",
-     "triangles": 59994,
-     "bytes": 3022212,
-     "pictureMemoryMB": 48,
-     "pictures": {
-      "colour": [
-       "2048x2048"
-      ],
-      "shade, roughness, metalness": [
-       "1024x1024"
-      ],
-      "relief": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": 0.74
-    },
-    "full": {
-     "file": "web/pieces/fc83df98.full.glb",
-     "triangles": 399044,
-     "bytes": 7249860,
-     "pictureMemoryMB": 94.8,
-     "pictures": {
-      "colour": [
-       "4096x4096"
-      ],
-      "shade, roughness, metalness": [
-       "1364x1364"
-      ]
-     },
-     "movedMm": null
-    }
-   },
-   "made": {
-    "turn": [],
-    "scale": 0.02003,
     "estimated": null,
     "normals": "the source's own",
     "notes": []
