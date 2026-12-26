@@ -17,7 +17,9 @@ STOP = 2 ** .5
 UP = np.array([0, 1.0, 0])
 LAMP, WARM, COOL, CLEAR = (1, .80, .56), (1, .90, .77), (.80, .89, 1), (.95, .97, 1)
 SHELF = 1.05
-BASE = {2: (.105, .035), 5: (.115, .030), 7: (.060, .170), 6: (.125, .030), 4: (.150, .025), 3: (.075, .150), 8: (.070, .160), 9: (.115, .040)}
+BASE = {2: (.105, .035), 5: (.115, .030), 7: (.060, .170), 3: (.075, .150), 8: (.070, .160)}
+# three works stand on columns nearer to the door, each before a black slab: bearing, metres from the middle, column, height
+ALONE = {9: (334, 5.9, .165, 1.20), 6: (315, 3.5, .21, 1.05), 4: (35, 4.8, .22, 1.08)}
 KEY = {2: 1.6, 5: 1.8, 7: 2.6, 6: 1.15, 4: 1.9, 3: 2.3, 8: 2.4, 9: 1.8}
 POOL = 7.7  # metres from the middle to where the polished floor ends and the matt border begins
 LIFT = {8: -.0203, 9: .055}  # the lowest two centimetres of 8 are a modern pin, that belongs in the stand
@@ -31,6 +33,11 @@ PLACE, FACE, WAY = {1: np.array(C) + FRONT * .62 + SIDE * .30}, {1: FRONT}, {1: 
 for n, b in ALONG.items():
     i = R.at(b)
     PLACE[n], FACE[n], WAY[n] = R.M[i] - R.N[i] * .035, -R.N[i], R.T[i]
+for n, (b, r, _, _) in ALONE.items():
+    PLACE[n] = spot(b, r, 0, C)
+    d = spot(0, 9.5, 0, C) - PLACE[n]
+    FACE[n] = d / np.linalg.norm(d)
+    WAY[n] = np.array([-FACE[n][2], 0, FACE[n][0]])
 LARGE = np.array(C) - FRONT * .10
 
 
@@ -124,7 +131,7 @@ def middle():
     lamp("work", true + FRONT * 1.2 - SIDE * .9 + UP * 1.7, true, 30, CLEAR, wide=16)
     aim = LARGE + UP * (1.02 + .22)
     lamp("work", aim + FRONT * 1.7 + SIDE * 1.05 + UP * 1.75, aim + FRONT * .16 - UP * .14, 42, CLEAR, wide=48)
-    lamp("edge", aim - FRONT * 1.15 - SIDE * 1.05 + UP * 1.25, aim, 46, LAMP, wide=30)
+    lamp("edge", aim - FRONT * 1.15 - SIDE * 1.05 + UP * 1.25, aim, 26, WARM, wide=30)
     return {1: TRUE}
 
 
@@ -143,17 +150,49 @@ def shelf():
         base(p, r, h)
         tops[n] = round(SHELF + h, 4)
         aim = PLACE[n] + UP * (tops[n] + LIFT.get(n, 0) + w["height"] * .5)
-        lamp("work", aim + FACE[n] * 1.25 + WAY[n] * .62 + UP * 1.75, aim, 42 * KEY[n], LAMP, wide=21)
+        lamp("work", aim + FACE[n] * 1.25 + WAY[n] * .62 + UP * 1.75, aim, 42 * KEY[n], WARM, wide=21)
         # from behind and from the other side, over the edge of the back: it draws the outline of the work and wakes the silver on the black
         lamp("edge", aim - FACE[n] * .10 - WAY[n] * .95 + UP * 1.25, aim, 21, COOL, wide=30)
     return tops
+
+
+def alone():
+    tops = {}
+    for n, (_, _, r, y) in ALONE.items():
+        p, d, s = PLACE[n], FACE[n], WAY[n]
+        column(tuple(p), r, y)
+        slab(p - d * (r + .10), d, s)
+        tops[n] = y
+        aim = p + UP * (y + LIFT.get(n, 0) + WORKS["bidri"][n]["height"] * .5)
+        lamp("work", aim + d * 1.15 + s * .55 + UP * 1.75, aim, {9: 84, 6: 54, 4: 92}[n], LAMP, wide=16)
+        lamp("edge", aim - d * .05 - s * .95 + UP * 1.25, aim, 24, COOL, wide=26)
+    return tops
+
+
+def slab(p, d, s, w=.37, h=2.02, t=.020):
+    """A short stroke of the same pen: a black strip behind the work that narrows, bends forward at its end and has a line of silver round it."""
+    g = np.linspace(0, 1, 26)
+    y = h * (g - .10 * np.clip((g - .62) / .38, 0, 1) ** 2.2)
+    z = .30 * np.clip((g - .52) / .48, 0, 1) ** 2.2 - .05 * np.sin(g * math.pi)
+    v = w * (1 - .34 * g ** 2.6) * (.90 + .10 * np.cos(g * 2.6))
+    M = p + d * z[:, None] + UP * y[:, None]
+    T = np.gradient(M, axis=0)
+    T /= np.linalg.norm(T, axis=1, keepdims=True)
+    N = np.cross(s, T)
+    N *= np.sign((N @ d).sum())
+    u = np.linspace(-1, 1, 5)
+    for k, o in ((0, 1), (-t, -1)):
+        P = M[:, None] + s * (v[:, None] * u)[..., None] + N[:, None] * k
+        q.add("stands", "satin", P, np.broadcast_to(N[:, None] * o, P.shape), np.stack([v[:, None] * u + w, np.broadcast_to(h * g[:, None], P.shape[:2])], -1), faces(len(g), len(u)), out=o * d)
+    m = M - N * t / 2
+    tube(q, "stands", "edge", np.concatenate([m - s * v[:, None], (m[-1] + s * (v[-1] * np.linspace(-1, 1, 7)[1:-1])[:, None]), (m + s * v[:, None])[::-1]]), t * .50, 8, up=d)
 
 
 def holder():
     """The applique leans in two hooks against a rest."""
     n = 9
     d, s = FACE[n], WAY[n]
-    o = PLACE[n] + UP * (SHELF + BASE[n][1])
+    o = PLACE[n] + UP * ALONE[n][3]
     at = lambda x, y, z: o + s * x + UP * y + d * z
     rod = lambda pts, w: tube(q, "holders", "satin", np.array([at(*p) for p in pts]), w, 8, up=s)
     for x in (-.055, .055):
@@ -199,6 +238,9 @@ def blocked():
         w = (R.d[i] / 2 + np.array([R.flare(j) for j in i]) + .10)[:, None]
         P = np.concatenate([R.M[i] - R.N[i] * w, (R.M[i] + R.N[i] * (R.d[i, None] / 2 + .16))[::-1]])
         out.append(dict(what="stroke", floor=0, high=2.0, poly=[[round(float(x), 3), round(float(z), 3)] for x, _, z in P]))
+    for n, (_, _, r, _) in ALONE.items():
+        P = [PLACE[n] + WAY[n] * x + FACE[n] * z for x, z in ((-.39, -r - .19), (.39, -r - .19), (.39, -r - .08), (r + .03, 0), (r * .6, r + .03), (-r * .6, r + .03), (-r - .03, 0), (-.39, -r - .08))]
+        out.append(dict(what=f"stand {n}", floor=0, high=1.9, poly=[[round(float(v[0]), 3), round(float(v[2]), 3)] for v in P]))
     p = [np.array(C) + FRONT * f + SIDE * e for f, e in ((-.52, -.26), (-.28, -.46), (.10, -.46), (.62, -.02), (.82, .14), (.82, .46), (.62, .50), (.10, .50), (-.28, .46), (-.52, .26))]
     return out + [dict(what="columns", floor=0, high=1.7, poly=[[round(float(v[0]), 3), round(float(v[2]), 3)] for v in p])]
 
@@ -207,7 +249,7 @@ def main(export=False):
     walls()
     way()
     build(q, R)
-    tops = middle() | shelf()
+    tops = middle() | shelf() | alone()
     holder()
     lights()
     rail(q, F, O, F.floor_r - .20, "jali", "ring", "satin", 1.30, posts_n=8)
