@@ -2,7 +2,167 @@
  "room": "iron",
  "web": true,
  "samples": 64,
- "exposure": 0.25,
+ "exposure": 0,
+ "shots": [
+  {
+   "name": "door",
+   "from": [
+    245.9,
+    10.2
+   ],
+   "az": 65.9,
+   "pitch": 8,
+   "fov": 86
+  },
+  {
+   "name": "middle",
+   "eye": [
+    12.091,
+    1.62,
+    -33.633
+   ],
+   "at": [
+    9.174,
+    1.25,
+    -38.089
+   ],
+   "fov": 80
+  },
+  {
+   "name": "under",
+   "from": [
+    202.5,
+    3.4
+   ],
+   "az": 22.5,
+   "pitch": 34,
+   "fov": 88
+  },
+  {
+   "name": "front",
+   "from": [
+    202.5,
+    9.6
+   ],
+   "az": 22.5,
+   "pitch": 8,
+   "fov": 80
+  },
+  {
+   "name": "arms",
+   "eye": [
+    8.851,
+    1.62,
+    -34.434
+   ],
+   "at": [
+    9.329,
+    1.1,
+    -37.808
+   ],
+   "fov": 88
+  },
+  {
+   "name": "near-bar",
+   "eye": [
+    14.1347,
+    1.7,
+    -36.7373
+   ],
+   "at": [
+    15.6629,
+    2.06,
+    -36.8728
+   ],
+   "fov": 62
+  },
+  {
+   "name": "near-leaf",
+   "eye": [
+    19.772,
+    1.55,
+    -33.049
+   ],
+   "at": [
+    20.576,
+    1.45,
+    -33.604
+   ],
+   "fov": 60
+  },
+  {
+   "name": "near-floor",
+   "eye": [
+    11.839,
+    0.95,
+    -32.763
+   ],
+   "at": [
+    11.371,
+    0,
+    -32.416
+   ],
+   "fov": 62
+  },
+  {
+   "name": "near-tools",
+   "eye": [
+    14.678,
+    1.62,
+    -40.138
+   ],
+   "at": [
+    14.241,
+    1.32,
+    -40.731
+   ],
+   "fov": 60
+  },
+  {
+   "name": "near-helmet",
+   "eye": [
+    20.816,
+    1.62,
+    -31.231
+   ],
+   "at": [
+    21.612,
+    1.38,
+    -31.14
+   ],
+   "fov": 60
+  },
+  {
+   "name": "work-1",
+   "eye": [
+    13.777,
+    1.62,
+    -33.26
+   ],
+   "at": [
+    14.618,
+    1.35,
+    -35.292
+   ],
+   "fov": 60,
+   "judge": "middle"
+  },
+  {
+   "name": "work-4",
+   "eye": [
+    18.268,
+    1.62,
+    -32.907
+   ],
+   "at": [
+    17.869,
+    1.332,
+    -33.824
+   ],
+   "fov": 60,
+   "judge": "middle"
+  }
+ ],
  "bake": {
   "samples": 64,
   "size": 2048
@@ -11,61 +171,114 @@
   {
    "file": "cap-1.npy",
    "at": [
-    14.6185,
-    3.0,
-    -35.2922
+    13.624,
+    1.8,
+    -32.89
    ],
-   "samples": 32,
-   "wide": 2048
-  }
- ],
- "skip": [
-  "b18ec4cc"
- ],
- "shots": [
-  {
-   "name": "door-hot",
-   "from": [
-    246,
-    9.6
-   ],
-   "az": 70,
-   "pitch": 17,
-   "fov": 92
+   "samples": 24,
+   "wide": 2048,
+   "for": [
+    "slit",
+    "core",
+    "block",
+    "spot",
+    "fork",
+    "ember",
+    "bar",
+    "filed",
+    "floor",
+    "heatway"
+   ]
   },
   {
-   "name": "door-open",
-   "from": [
-    159,
-    9.6
-   ],
-   "az": 335,
-   "pitch": 17,
-   "fov": 92
-  },
-  {
-   "name": "walk",
-   "from": [
-    300,
-    3.4
-   ],
-   "az": 165,
-   "pitch": -2,
-   "fov": 84
-  },
-  {
-   "name": "feet",
-   "eye": [
-    18.459,
-    1.16,
-    -29.025
-   ],
+   "file": "cap-2.npy",
    "at": [
-    18.746,
-    1.075,
-    -28.556
+    16.034,
+    1.8,
+    -38.711
    ],
-   "fov": 50
+   "samples": 24,
+   "wide": 2048,
+   "for": [
+    "wall0",
+    "slit0",
+    "seam",
+    "strap",
+    "layers",
+    "watered",
+    "table",
+    "forged",
+    "leaf",
+    "cap",
+    "coals",
+    "hotgold",
+    "hotred",
+    "evening",
+    "mark",
+    "lampglow"
+   ]
+  },
+  {
+   "file": "cap-3.npy",
+   "at": [
+    18.88,
+    1.8,
+    -31.47
+   ],
+   "samples": 24,
+   "wide": 2048,
+   "for": [
+    "wall1",
+    "slit90"
+   ]
+  },
+  {
+   "file": "cap-4.npy",
+   "at": [
+    8.902,
+    1.8,
+    -35.603
+   ],
+   "samples": 24,
+   "wide": 2048,
+   "for": [
+    "slit270"
+   ]
+  },
+  {
+   "file": "cap-5.npy",
+   "at": [
+    7.448,
+    2.0,
+    -32.093
+   ],
+   "samples": 24,
+   "wide": 2048,
+   "for": [
+    "wall2"
+   ]
+  },
+  {
+   "file": "cap-6.npy",
+   "at": [
+    17.426,
+    2.0,
+    -27.96
+   ],
+   "samples": 24,
+   "wide": 2048,
+   "for": [
+    "hem",
+    "fence",
+    "inlay",
+    "worn",
+    "rivet",
+    "cold",
+    "scale"
+   ]
   }
+ ],
+ "shadows": [
+  "floor"
  ]
 }
