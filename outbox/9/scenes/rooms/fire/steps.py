@@ -4,16 +4,42 @@ import json
 import numpy as np
 
 from layout import *
+from shape import unit
 
 NAME = {"mumbling hammer": "mumbling", "Lancashire hearth": "hearth", "steam hammer": "steam", "blowing engine": "engine", "rolling mill": "mill", "heavy rolling mill": "heavymill", "shear": "shear"}
-GROUPS = {"ne": (5, 90), "se": (90, 175), "w": (185, 355)}
+GROUPS = {"e1": (5, 30), "e2": (30, 60), "e3": (60, 90), "e4": (90, 118), "e5": (118, 147), "e6": (147, 175), "w1": (185, 230), "w2": (230, 270), "w3": (270, 310), "w4": (310, 355)}
 R0, R1 = 11.0, 21.9
-WHOLE = ("wall", "pier", "root", "pithearth", "slit", "fire", "embers", "taphole", "machine", "lod", "only", "coalsbed")
-NEAR, HALF, BACK = 7.0, 24.0, 8.0
+WHOLE = ("wall", "pier", "root", "pithearth", "slit", "fire", "embers", "taphole", "machine", "lod", "only", "coalsbed", "tree", "mould", "seam", "greatbell", "bellmould", "ladle", "column")
+NEAR, HALF, BACK = 6.0, 20.0, 2.6
+GRIDS = 12  # the gratings change in twelve pieces
+
+
+def cut(q, names):
+    """What runs round the whole pit in one piece, the bars of the gratings, is cut by quarters, so that only the near ones are drawn in full. The light picture keeps one place for the whole."""
+    for (name, skin), ps in list(q.p.items()):
+        if name not in names or "@" in skin:
+            continue
+        P2, M2 = [], []
+        for i, (x, m) in enumerate(zip(ps, q.m[(name, skin)])):
+            P, I = x[0], x[-1]
+            c = P[I].mean(1)
+            az = np.degrees(np.arctan2(c[:, 0], -c[:, 2])) % 360
+            of = np.full(len(I), -1)
+            for k in range(GRIDS):
+                a, b = 360 / GRIDS * k, 360 / GRIDS * (k + 1)
+                of[(az >= a) & (az < b)] = k
+            for k in np.unique(of):
+                J = I[of == k]
+                use, new = np.unique(J, return_inverse=True)
+                y = [v[use] if isinstance(v, np.ndarray) and len(v) == len(P) and v is not I else v for v in x[:-1]] + [new.reshape(-1, 3).astype(I.dtype)]
+                P2.append(type(x)(y))
+                M2.append({**m, "L": (m["L"] if m["L"] is not None else x[2])[use], "chart": m["chart"] or f"cut|{name}|{skin}|{i}"})
+        q.p[(name, skin)], q.m[(name, skin)] = P2, M2
 
 
 def part(q, still):
     """Loose things go to the group of their quarter, by the middle of each piece."""
+    cut(q, ("grating", "gridfar"))
     for (name, skin), ps in list(q.p.items()):
         if "@" in skin or name.startswith(still + WHOLE):
             continue
@@ -22,8 +48,9 @@ def part(q, still):
         for x, m in zip(ps, ms):
             lo, hi = x[0].min(0), x[0].max(0)
             az, wide = bearing((lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2) % 360, max(hi[0] - lo[0], hi[2] - lo[2])
-            g = next((g for g, (a, b) in GROUPS.items() if a <= az < b), None)
-            if g is None or wide > 6 or math.hypot(lo[0] + hi[0], lo[2] + hi[2]) / 2 < R0 - .8 or m["only"]:
+            bars = name in ("grating", "gridfar")
+            g = f"g{int(az * GRIDS / 360)}" if bars else next((g for g, (a, b) in GROUPS.items() if a <= az < b), None)
+            if g is None or not bars and (wide > 6 or math.hypot(lo[0] + hi[0], lo[2] + hi[2]) / 2 < R0 - .8 or m["only"] and name != "slag"):
                 stay.append((x, m))
                 continue
             q.p.setdefault((name, f"{skin}@{g}"), []).append(x)
@@ -33,6 +60,9 @@ def part(q, still):
         else:
             del q.p[(name, skin)], q.m[(name, skin)]
     out = [dict(part=NAME[m["id"]], at=[round(m["x"], 3), F + 1.2, round(m["z"], 3)], near=NEAR, middle=HALF) for m in MACHINES if m["id"] in NAME]
+    out += [dict(part=f"t{j + 1}", at=[round(t["r"] * math.sin(math.radians(t["az"])), 3), F + 3.5, round(-t["r"] * math.cos(math.radians(t["az"])), 3)], near=4.6, middle=13.5) for j, t in enumerate(TREES + GREAT)]
+    out += [dict(part=p, at=[BELLAT["r"], F + 2, 0], near=6.5, middle=14.0) for p in ("bell", "ladle", "stream", "cup")]
+    out += [dict(part=f"g{k}", sector=[360 / GRIDS * k, 360 / GRIDS * (k + 1), R0, 14.0], near=5.0, middle=99) for k in range(GRIDS)]
     return out + [dict(part=g, sector=[a, b, R0, R1], near=BACK, middle=99) for g, (a, b) in GROUPS.items()]
 
 
@@ -63,38 +93,56 @@ def away(s, e):
     return float(np.hypot(r * np.sin(g) - e[0], -r * np.cos(g) - e[2]).min())
 
 
-def most(folder, steps):
-    """Stands on the walk every ten degrees, on three rings, looking in twelve directions, 90 degrees wide. A mesh counts whole when any of its box is in the picture, as an engine draws it; walls hide nothing."""
+def ways():
+    """A place every half metre along the walk of the plan."""
+    out = []
+    for line in PLAN["routes"]["fire"]:
+        for a, b in zip(line, line[1:]):
+            n = max(1, math.ceil(math.dist(a, b) / .5))
+            out += [(a[0] + (b[0] - a[0]) * t / n, a[1] + (b[1] - a[1]) * t / n) for t in range(n)]
+    return out
+
+
+def most(folder, steps, hold=.8, fov=90):
+    """Every half metre along the walk, in 24 directions, looking a little down, level and up. A mesh counts whole when any of its box is in the picture, as an engine draws it; walls hide nothing. A step holds on for `hold` metres as one walks away, so both cases are counted."""
     from count import read
-    files = {k: [(n, P[I], (P.min(0) + P.max(0)) / 2, (P.max(0) - P.min(0)) / 2) for n, P, I in read(folder / f"{k}.glb")] for k in ("room", "middle", "far")}
+    M = [(k, n.split("@")[1] if "@" in n else None, P[I].reshape(-1, 3).min(0), P[I].reshape(-1, 3).max(0), len(I)) for k in ("room", "middle", "far") for n, P, I in read(folder / f"{k}.glb")]
     by = {s["part"]: s for s in steps}
-    group = lambda n: n.split("@")[1] if "@" in n and n.split("@")[1] in by else None
-    worst, tops = {"drawn": (0,), "meshes": (0,)}, []
-    for az in range(0, 360, 10):
-        for r in (12.2, 14.6, 17.4):
-            e = np.array([r * math.sin(math.radians(az)), F + 1.62, -r * math.cos(math.radians(az))])
+    part = [m[1] if m[1] in by else None for m in M]
+    C, H, N = np.array([(m[2] + m[3]) / 2 for m in M]), np.array([(m[3] - m[2]) / 2 for m in M]), np.array([m[4] for m in M])
+    has = {p: {M[i][0] for i in range(len(M)) if part[i] == p} for p in by}
+    looks = []
+    t = math.tan(math.radians(fov) / 2)
+    for az in range(0, 360, 15):
+        for up in (-10, 0, 15):
+            g, h = math.radians(az), math.radians(up)
+            z = np.array([math.sin(g) * math.cos(h), math.sin(h), -math.cos(g) * math.cos(h)])
+            x = unit(np.cross(z, [0., 1, 0]))
+            y = np.cross(x, z)
+            looks.append((az, up, np.array([z, z * t + x, z * t - x, z * t * .5625 + y, z * t * .5625 - y])))
+    worst, over, views, meshes = (0,), 0, 0, 0
+    for x, z in ways():
+        e = np.array([x, F + 1.62, z])
+        for extra in (0, hold):
             use = {}
             for p, s in by.items():
                 d = away(s, e)
-                use[p] = "room" if d < s["near"] else "middle" if d < s["middle"] else "far"
-            show = [m for k, ms in files.items() for m in ms if use.get(group(m[0]), "room") == k]
-            whole = sum(len(m[1]) for m in show)
-            tops.append(whole)
-            for t in range(0, 360, 30):
-                z = np.array([math.sin(math.radians(t)), 0, -math.cos(math.radians(t))])
-                x = np.array([-z[2], 0, z[0]])
-                planes = np.array([z, z + x, z - x, z * .5625 + [0, 1, 0], z * .5625 - [0, 1, 0]])
-                seen = [m for m in show if ((planes @ (m[2] - e)) + np.abs(planes) @ m[3] > 0).all()]
-                drawn = sum(len(m[1]) for m in seen)
-                at = (az, r, t)
-                if drawn > worst["drawn"][0]:
-                    worst["drawn"], crowd = (drawn, *at), (seen, e, planes)
-                worst["meshes"] = max(worst["meshes"], (len(seen), *at))
-    seen, e, planes = crowd
-    worst["of these in the picture"] = (sum(int((~((m[1] - e) @ planes.T < 0).all(1).any(1)).sum()) for m in seen), *worst["drawn"][1:])
-    lines = [f"steps by distance, {len(tops)} stands: all meshes together at most {max(tops):,} faces, {sum(sorted(tops)) // len(tops):,} on average"]
-    return lines + [f"most {k}: {v[0]:,} standing at {v[1]}° r {v[2]} looking to {v[3]}°" for k, v in worst.items()]
-
+                k = "room" if d < s["near"] + extra else "middle" if d < s["middle"] + extra else "far"
+                use[p] = k if k in has[p] else "middle" if k == "far" and "middle" in has[p] else "room"
+            on = np.array([m[0] == (use[p] if p else "room") for m, p in zip(M, part)])
+            for az, up, planes in looks:
+                see = on & (((C - e) @ planes.T + H @ np.abs(planes).T) > 0).all(1)
+                n, views = int(N[see].sum()), views + 1
+                over += n > 150000
+                meshes = max(meshes, int(see.sum()))
+                if n > worst[0]:
+                    worst, crowd = (n, x, z, az, up, extra), see
+    tell = {}
+    for i in np.flatnonzero(crowd):
+        k = f"{part[i] or 'without a step'} {M[i][0]}"
+        tell[k] = tell.get(k, 0) + int(N[i])
+    return [f"most drawn: {worst[0]:,} at x {worst[1]:.2f}, z {worst[2]:.2f}, looking to {worst[3]}\u00b0, {worst[4]}\u00b0 up, step held on for {worst[5]} m; {over} of {views} views are over 150,000",
+            f"most meshes at once: {meshes}", "in that picture: " + ", ".join(f"{k} {v:,}" for k, v in sorted(tell.items(), key=lambda q: -q[1])[:12])]
 
 
 def lit(folder, steps, light):

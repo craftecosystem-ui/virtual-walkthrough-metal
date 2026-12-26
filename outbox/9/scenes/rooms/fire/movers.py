@@ -184,7 +184,7 @@ def litter(q):
     spots = [(20, 1), (40, .8), (60, .7), (100, .8), (140, .5), (203, 1.4), (222, 1), (241, 1.2), (260, 1), (300, .6), (330, 1.2)]
     H, C = Heap(405), Heap(406)
     for az, k in spots:
-        for i in range(int(17 * k)):
+        for i in range(int(10 * k)):
             a, r = az + rng.normal(0, 3.4), 18.0 + abs(rng.normal(0, 1.3))
             if az > 190:
                 r = rng.choice([16.7, 17.4]) + rng.uniform(-.4, .4)
