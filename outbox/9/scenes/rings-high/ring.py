@@ -230,6 +230,8 @@ class Room:
         B = np.cross(t, A)
         g = np.linspace(0, TAU, n + 1)[None, :, None]
         r = np.broadcast_to(np.asarray(r, float), (len(C),))
+        if self.back and .02 < r.max() < .15:  # a rim: finer light, and its border underneath instead of along the top; whole steps, so that its corners stay
+            g, dens = g + TAU * (n // 2) / n, dens * (3 if dens < .8 else 1)
         N = np.cos(g) * A[:, None] + np.sin(g) * B[:, None]
         P = C[:, None] + r[:, None, None] * (np.cos(g) * A[:, None] * flat + np.sin(g) * B[:, None])
         slope = np.gradient(r) / np.maximum(np.linalg.norm(np.gradient(C, axis=0), axis=1), 1e-9)
