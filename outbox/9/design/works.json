@@ -11,7 +11,7 @@
   "silver": "silver",
   "gold": "gold",
   "lamp": "spots 1 to 22 sacred images on the inner side, 23 to 36 lamps, censers and vessels of worship on the outer side",
-  "crown": "the thirteen that are already there",
+  "crown": "twelve of the thirteen that are already there; spot 5 waits for a lion",
   "house": "household things on fourteen swings; spots 1 to 21 east, 22 to 42 west, 43 and 44 the two in the halls, 45 to 47 the three that came later in the east",
   "fire": "how a casting begins (metal, crucibles, moulds) and what comes out of a mould of clay; a field smithy"
  },
@@ -26,25 +26,25 @@
  },
  "totals": {
   "far": {
-   "works": 200,
-   "triangles": 644018,
-   "bytes": 36342628,
-   "pictureMemoryMB": 386.1,
-   "pictureMemoryOf": 130
+   "works": 199,
+   "triangles": 641618,
+   "bytes": 36192088,
+   "pictureMemoryMB": 383.1,
+   "pictureMemoryOf": 129
   },
   "near": {
-   "works": 200,
-   "triangles": 10871788,
-   "bytes": 420306980,
-   "pictureMemoryMB": 6155.2,
-   "pictureMemoryOf": 130
+   "works": 199,
+   "triangles": 10837788,
+   "bytes": 418295176,
+   "pictureMemoryMB": 6107.2,
+   "pictureMemoryOf": 129
   },
   "full": {
-   "works": 200,
-   "triangles": 48954937,
-   "bytes": 1438631240,
-   "pictureMemoryMB": 22636.7,
-   "pictureMemoryOf": 130
+   "works": 199,
+   "triangles": 48828149,
+   "bytes": 1430684892,
+   "pictureMemoryMB": 22444.7,
+   "pictureMemoryOf": 129
   }
  },
  "works": [
@@ -12483,105 +12483,6 @@
    "made": {
     "turn": [],
     "scale": 1,
-    "estimated": null,
-    "normals": "the source's own",
-    "notes": []
-   }
-  },
-  {
-   "id": "81441583",
-   "model": "8144158320254adf96afc644e740954a",
-   "title": "Indian tiffin carrier – dabba",
-   "titleAsGiven": null,
-   "room": "crown",
-   "spot": 5,
-   "where": "as placed",
-   "height": 0.165,
-   "width": 0.1291,
-   "depth": 0.1358,
-   "sizeAsStated": "height 16,5 cm, diameter 13,5 cm",
-   "sizeFrom": "the file must be scaled to the size in the text",
-   "sacred": false,
-   "weapon": false,
-   "rest": "stands by itself",
-   "below": 0,
-   "licence": "CC0 1.0",
-   "licenceLink": "http://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "on the model's own record",
-   "author": "Virtual Museums of Małopolska",
-   "holder": "Ethnographic Museum in Kraków",
-   "number": "83266/MEK",
-   "link": "https://sketchfab.com/3d-models/8144158320254adf96afc644e740954a",
-   "record": "https://muzea.malopolska.pl/en/objects-list/1491",
-   "date": "19th/20th century",
-   "place": "Mumbai, India",
-   "material": "copper sheet; brass",
-   "unknown": [],
-   "note": null,
-   "faults": null,
-   "mark": 5,
-   "source": "models/sketchfab/8144158320254adf96afc644e740954a.gltf.zip",
-   "onDisk": true,
-   "sourceTriangles": 126788,
-   "files": {
-    "far": {
-     "file": "web/pieces/81441583.far.glb",
-     "triangles": 2400,
-     "bytes": 150540,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 0.39
-    },
-    "near": {
-     "file": "web/pieces/81441583.glb",
-     "triangles": 34000,
-     "bytes": 2011804,
-     "pictureMemoryMB": 48,
-     "pictures": {
-      "colour": [
-       "2048x2048"
-      ],
-      "shade, roughness, metalness": [
-       "1024x1024"
-      ],
-      "relief": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": 0.04
-    },
-    "full": {
-     "file": "web/pieces/81441583.full.glb",
-     "triangles": 126788,
-     "bytes": 7946348,
-     "pictureMemoryMB": 192,
-     "pictures": {
-      "colour": [
-       "4096x4096"
-      ],
-      "shade, roughness, metalness": [
-       "2048x2048"
-      ],
-      "relief": [
-       "4096x4096"
-      ]
-     },
-     "movedMm": null
-    }
-   },
-   "made": {
-    "turn": [],
-    "scale": 0.008096,
     "estimated": null,
     "normals": "the source's own",
     "notes": []

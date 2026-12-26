@@ -24,11 +24,11 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Silver Bell | 9 | 7 | 2 | 0 |
 | Gold Bell | 11 | 5 | 6 | 0 |
 | Lamp | 36 | 30 | 6 | 26 |
-| The Dancer, crown | 13 | 12 | 1 | 6 |
+| The Dancer, crown | 12 | 11 | 1 | 6 |
 | House | 38 | 27 | 11 | 6 |
 | Fire | 8 | 6 | 2 | 0 |
 | Body | 24 | 13 | 11 | 0 |
-| **All** | **200** | **144** | **56** | **43** |
+| **All** | **199** | **143** | **56** | **43** |
 
 <!-- /works:count -->
 
