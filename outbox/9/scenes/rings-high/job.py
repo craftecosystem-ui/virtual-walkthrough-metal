@@ -1,4 +1,4 @@
-"""Writes rooms/<room>/job.json from the views of the room: python job.py voice door,gong samples=32 bake=1024 [exposure=.5]
+"""Writes rooms/<room>/job.json from the views of the room: python job.py voice door,gong samples=32 bake=1024 [light=21] [exposure=.5]
 With judge=1 the views are drawn small by the lamps alone and judged for light and dark (tools/look.py). A bake is judged too, in its finished pictures."""
 import importlib
 import json
