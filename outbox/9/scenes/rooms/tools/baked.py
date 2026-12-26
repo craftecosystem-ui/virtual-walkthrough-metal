@@ -42,7 +42,8 @@ def sign(me, z, n):
 def skins(room, d, bake, to, kept):
     """The pictures that the skins in room.json name, and nothing else."""
     me = room["id"]
-    names = sorted({v for q in room.get("skins", {}).values() for v in q.values() if isinstance(v, str) and re.fullmatch(r"[\w@.-]+\.(png|jpg|webp)", v)})
+    entries = [e for q in room.get("skins", {}).values() for e in (q, q.get("detail")) if isinstance(e, dict)]    # a floor may carry a second, small picture under "detail"
+    names = sorted({v for e in entries for v in e.values() if isinstance(v, str) and re.fullmatch(r"[\w@.-]+\.(png|jpg|webp)", v)})
     lack = [n for n in names if not (d / n).is_file()]
     if lack or not names:
         print(f"{me}: no archive of skins, {', '.join(lack) or 'room.json names no picture'}{' missing' if lack else ''}")
@@ -87,16 +88,17 @@ def proof():
         d.mkdir(parents=True)
         for n in ("light.npy", "room.glb", "cap-1.npy", "work-123.glb"):
             (d / n).write_bytes(b"1")
-        told = {"id": "x", "captures": [{"file": "cap-1.npy"}], "skins": {"x": {"colour": "x-colour.png", "metal": 1, "blend": "add"}}}
+        told = {"id": "x", "captures": [{"file": "cap-1.npy"}], "skins": {"x": {"colour": "x-colour.png", "metal": 1, "blend": "add", "detail": {"metres": [1.1, 1.1], "normal": "x-detail-normal.png"}}}}
         (d / "room.json").write_text(json.dumps(told))
         (d / "x-colour.png").write_bytes(b"2")
+        (d / "x-detail-normal.png").write_bytes(b"4")
         (d / "work-1.png").write_bytes(b"3")
         (d / "check.txt").write_text("x: 2 to put right\n- a\n")
         assert pack(w, "x", "abc", w / "a").name == "x-abc-check-open.zip"
         (d / "check.txt").write_text("x: holds\n\n")
         z = pack(w, "x", "abc", w / "a")
         assert z.name == "x-abc.zip" and not any("work" in n for n in zipfile.ZipFile(z).namelist())
-        assert zipfile.ZipFile(w / "a" / "x-abc-skins.zip").namelist() == ["x/x-colour.png"] and (w / "a" / "x-abc-check-open-skins.zip.sha256").exists()
+        assert zipfile.ZipFile(w / "a" / "x-abc-skins.zip").namelist() == ["x/x-colour.png", "x/x-detail-normal.png"] and (w / "a" / "x-abc-check-open-skins.zip.sha256").exists()
         (w / "skins" / "x").mkdir(parents=True)
         (w / "skins" / "x" / "table.json").write_text(json.dumps(told["skins"]))
         assert again(z, w, w / "b").name == "x-abc-skins.zip"
