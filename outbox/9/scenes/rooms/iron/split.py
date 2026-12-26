@@ -151,7 +151,7 @@ class Body:
         for _ in range(6):
             S = N.copy()
             for u, v in (self.E, self.E[::-1]):
-                np.add.at(S, u, N[v] * w * (np.einsum("ij,ij->i", N[u], N[v]) > .6)[:, None])
+                np.add.at(S, u, N[v] * w * (np.einsum("ij,ij->i", N[u], N[v]) > .88)[:, None])
             N = unit(S)
         self.N = N
         # metres from the bottom of the cut; the outer faces cool sooner

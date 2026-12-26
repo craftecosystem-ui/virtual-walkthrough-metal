@@ -20,13 +20,13 @@ CROTCH, WARM = .53, .19  # the bottom of the cut; the collar under which the hea
 # at: the bar in the room, metres towards local 90 and local 0; face: the local bearing the group looks to, so that both doors see into the leaves
 # stand: bearing on the circle, height of the tongue, breadth of the leaf, breadth and depth of the tongue, height of the leaf over the tongue before it curls
 GROUPS = {
-    0: dict(form="twist", at=(0, 6.35), face=180, stands={10: (-62, 1.30, .80, .34, .24, .54), 6: (-21, 1.30, .82, .32, .26, .62), 7: (21, 1.28, .84, .36, .26, .60), 2: (62, 1.32, .78, .30, .22, .52)}),
-    90: dict(form="plain", at=(6.10, .75), face=194, stands={4: (-60, 1.18, .96, .42, .30, .68), 3: (0, 1.16, .96, .30, .25, .82), 8: (60, 1.24, .98, .38, .30, .62)}),
-    270: dict(form="leaf", at=(-6.10, .75), face=166, stands={9: (-60, 1.26, .84, .28, .24, .58), 5: (0, 1.18, 1.18, .60, .38, .66), 11: (60, 1.28, .88, .38, .24, .56)}),
+    0: dict(form="twist", at=(0, 6.35), face=180, stands={10: (-62, 1.30, .64, .40, .27, .46), 6: (-21, 1.30, .60, .30, .26, .46), 7: (21, 1.28, .62, .36, .26, .46), 2: (62, 1.32, .64, .36, .25, .44)}),
+    90: dict(form="plain", at=(6.10, .75), face=194, stands={4: (-60, 1.18, .70, .40, .30, .56), 3: (0, 1.16, .64, .27, .23, .78), 8: (60, 1.24, .68, .36, .29, .50)}),
+    270: dict(form="leaf", at=(-6.10, .75), face=166, stands={9: (-60, 1.26, .62, .28, .25, .52), 5: (0, 1.18, .94, .62, .38, .58), 11: (60, 1.28, .66, .36, .24, .46)}),
 }
-LARGE = {4: 5}
+# the same work once more behind the true one, so many times its size
+LARGE = {4: 5, 2: 2.6, 9: 2, 10: 3}
 LAMP = {3: 20, 4: 17, 5: 26, 8: 18, 10: 18, 9: 22}
-EXTRA = {11: dict(id="iron-11", title="door lock", size=(.278, .148, .030))}
 # the second work on a stand: the number of the stand and a hundred
 
 
@@ -259,7 +259,7 @@ def blade(q, root, x, f, wide, tongue, high, form, seed, bar_=(.13, .11)):
     Returns the middle of the fold of the tongue, the point of the tip and the way the tip looks."""
     r = Y.rng(79, seed)
     up, broad, deep = tongue
-    curl, end = .35, math.radians(138)
+    curl, end = .29, math.radians(138)
     flat = up + high
     S = flat + curl * end
     s1, s0 = up, up - deep
@@ -362,7 +362,7 @@ def lamp(H, tip, along, f, x, aim, value, across):
     spun(q, "arms", "filed", [(.042, .022), (.038, .022), (.032, .004)], p, d, 24)
     spun(q, "arms", "lampglow", [(.033, .006), (0, .007)], p, d, 10)
     L = float(np.linalg.norm(aim - p))
-    H.light("work", "SPOT", p + d * .03, value * L * L / .12, (1, .90, .76), size=.025, to=aim, wide=round(max(24, math.degrees(2 * math.atan(.62 * across / L)) + 10), 1), blend=.7)
+    H.light("work", "SPOT", p + d * .03, value * L * L / .12, (1, .86, .68), size=.025, to=aim, wide=round(max(24, math.degrees(2 * math.atan(.62 * across / L)) + 10), 1), blend=.7)
 
 
 def leaning(size, lean):
@@ -471,9 +471,9 @@ class Group:
             self.place(n, fold, tip, along, f, x, broad, deep)
         self.trunk()
         self.shoots(form)
-        p = fr.at(4.6, 4.5, -R - .4)  # from the side: the second light of each work, well apart from its own lamp
-        aim = fr.at(0, 1.10, -.4)
-        self.H.light("wash", "SPOT", p, 9 * float(np.linalg.norm(aim - p)) ** 2, (1, .86, .68), size=.35, to=aim, wide=52, blend=1.0)
+        p = fr.at(5.4, 4.6, -R + .25)  # from the side and steep: what misses the works falls on the floor and out of the mouth of the bell, not on its wall
+        aim = fr.at(0, .50, -.8)
+        self.H.light("wash", "SPOT", p, 9 * float(np.linalg.norm(aim - p)) ** 2, (1, .86, .68), size=.35, to=aim, wide=42, blend=1.0)
         plan = lambda P: [[round(float(v), 3) for v in p[[0, 2]]] for p in P]
         w = max(abs(v[0]) for v in stands.values())
         d = np.linspace(-w - 9, w + 9, 7)
@@ -499,21 +499,22 @@ class Group:
     def place(self, n, fold, tip, along, f, x, broad, deep):
         """A work on the tongue of its leaf, with the holder it needs."""
         q, H = self.q, self.H
-        w = WORKS["iron"].get(n)
-        size = (w["width"], w["height"], w["depth"]) if w else EXTRA[n]["size"]
+        w = WORKS["iron"][n]
+        size = (w["width"], w["height"], w["depth"])
         if n == 10:
-            # two tools of one smithy: the head of the hammer behind on a rest, the hardy before it
-            h = WORKS["iron"][110]
-            for i, w, back, high in ((10, w, -.035, .022), (110, h, .040, 0)):
+            # two tools of one smithy, side by side in their true size; behind them, three times as large, first the hardy, then the head of the hammer
+            k = LARGE[10]
+            for i, w, side, big in ((10, w, -.075, (.035, .165)), (110, WORKS["iron"][110], .085, (.105, .070))):
                 size = (w["width"], w["height"], w["depth"])
-                lay, room = leaning(size, 0)
-                at = fold + f * (deep * .50 + back) + UP * high
-                if high:
-                    for e in (-1, 1):
-                        c = at + x * e * .034
-                        box(q, "tables", "forged", (c - x * .007)[[0, 2]], (c + x * .007)[[0, 2]], .020, high, float(fold[1]), .002)
-                self.placed[i] = dict(at=at, big=None, k=None, lay=lay, lay2=None, turn=math.degrees(math.atan2(f[0], f[2])), size=size, f=f, x=x)
-            lamp(H, tip, along, f, x, fold + f * deep * .50 + UP * .02, LAMP.get(n, 17), .17)
+                lay, _ = leaning(size, 12)
+                lay2, room2 = leaning([v * k for v in size], 12)
+                at = fold + f * (deep - .055) + x * side
+                b_ = fold + f * big[0] + UP * big[1]
+                for e in (-1, 1):
+                    c = b_ + x * e * .28 * room2[0]
+                    box(q, "tables", "forged", (c - x * .008)[[0, 2]], (c + x * .008)[[0, 2]], .050, big[1], float(fold[1]), .003)
+                self.placed[i] = dict(at=at, big=b_, k=k, lay=lay, lay2=lay2, turn=math.degrees(math.atan2(f[0], f[2])), size=size, f=f, x=x)
+            lamp(H, tip, along, f, x, fold + f * deep * .45 + UP * .11, LAMP.get(n, 17), .40)
             return
         lean = {4: 12, 2: 14, 7: -62, 9: 14, 11: 8}.get(n, 0)
         lay, room = leaning(size, lean)

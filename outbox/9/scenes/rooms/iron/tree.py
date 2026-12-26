@@ -155,7 +155,8 @@ class Tree:
         L, s = even(P, step, 29)
         z = s[-1]
         self.seed += 1
-        w = np.interp(s, [0, .10, .42, z], [a, a, a * .68, b])
+        # a later branch is welded on: it begins thin within the arm that bears it
+        w = np.interp(s, [0, .10, .42, z], [a, a, a * .68, b]) * (1 if cell else np.interp(s, [0, .16], [.45, 1]))
         T = unit(np.gradient(L, axis=0))
         ref = unit(np.cross(T[len(T) // 2], UP) + 1e-3)
         front = np.zeros_like(L)
@@ -308,7 +309,7 @@ class Tree:
             self.dress(l, .8, z_ - 2.55, .25, .46, (1.3, 2.4, 3.3))
         self.H.light("tree", "POINT", self.at(x, SPLIT + .34, z), 13, (1, .38, .10), size=.10)
         # a soft light on the wall behind the crown: the tree stands before it as a dark drawing
-        self.H.light("tree", "SPOT", self.at(4.5, 2.3, 4.8), 46, (1, .78, .56), size=.60, to=self.at(6.6, 5.9, 7.0), wide=128, blend=1.0)
+        self.H.light("tree", "SPOT", self.at(4.5, 2.3, 4.8), 240, (1, .78, .56), size=.60, to=self.at(6.6, 5.9, 7.0), wide=128, blend=1.0)
         print("tree:", self.leaves, "leaves; places that hide a hole:", self.missed or "none")
         c = lambda x, z, r: [[round(float(v), 3) for v in self.at(x + i * r, 0, z + j * r)[[0, 2]]] for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
         return [{"what": "great split bar", "floor": 0, "high": 2.2, "poly": c(*FOOT, .54)}] + [{"what": "split bar", "floor": 0, "high": 2.2, "poly": c(*v, .16)} for v in self.lands.values()]

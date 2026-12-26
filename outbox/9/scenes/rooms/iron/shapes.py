@@ -447,7 +447,9 @@ def build():
     clapper()
     floors()
     placed, blocked = bars.everything(H)
-    H.toward("figure", (163, 202.5, 242), 2.70, (C[0], 1.42, C[2]), 30, 46.0, "bar")
+    # one warm lamp from the side, so that her openwork throws its shadow; a weak one opposite
+    H.toward("figure", (260,), 3.30, (C[0], 1.42, C[2]), 34, 74.0, "bar", colour=(1, .80, .56))
+    H.toward("figure", (152,), 2.70, (C[0], 1.42, C[2]), 30, 9.0, "bar", colour=(1, .86, .70))
     rail(q, F, O, F.floor_r - .20, "fence", "worn", "bar", 1.32, posts=soft([(.055, 0), (.055, .02), (.034, .035), (.030, .48), (.036, .50), (.030, .52), (.030, .97), (.040, 1.0)], .006), cap=curve([(.040, 1.0), (.052, 1.03), (.050, 1.07), (.028, 1.10), (0, 1.11)], 3), posts_n=6)
     tops = {1: BLOCK[1], **{n: float(p["at"][1]) for n, p in placed.items()}}
     F.stands = [{**s, **({"x": float(placed[n]["at"][0]), "z": float(placed[n]["at"][2])} if (n := int(s["id"].split("-")[-1])) in placed else {})} for s in F.stands]
@@ -463,11 +465,6 @@ def build():
         if p["big"] is not None:
             w = next(v for v in spots if v["spot"] == n and not v.get("large"))
             spots.append({**w, "x": float(p["big"][0]), "y": float(p["big"][1]), "z": float(p["big"][2]), "scale": p["k"], **p["lay2"], "size": [v * p["k"] for v in w["size"]], "large": True})
-    for n, p in placed.items():
-        if n in bars.EXTRA:
-            bars.body(q, n, p)
-            if p["big"] is not None:
-                bars.body(q, n, {**p, "at": p["big"], "lay": p["lay2"], "size": [v * p["k"] for v in p["size"]]})
     near = [("hem", .005), ("wall", .010), ("cap", .012), ("lap", .007), ("strap", .008), ("patch", .01), ("lid", .002), ("boss", .004), ("chain", .006), ("basket", .008), ("core", .004), ("collar", .003), ("clapper", .003), ("floor", .002), ("hearth", .004), ("cold", .004), ("grate", .002), ("dais", .002), ("spot", .001), ("bars", .0018), ("blades", .0023), ("rims", .0016), ("split", 0), ("limb", .0022), ("tree", .0030), ("tendrils", .0048), ("leaves", .0024), ("tables", .001), ("holder", .0005), ("inlay", .0025), ("fire", .002), ("arms", .0018), ("brackets", .003), ("rail", .0055), ("lip", .003), ("outer", .02), ("edge", .02)]
     far = [("hem", .05), ("wall", .05), ("cap", .06), ("strap", .05), ("patch", .06), ("lap", .05), ("outer", .03), ("basket", .03), ("core", .03), ("clapper", .03), ("chain", .02), ("collar", .02), ("rail", .015), ("bars", .03), ("blades", .06), ("split", .03), ("limb", .035), ("tree", .035), ("leaves", .05), ("tables", .008), ("inlay", .02), ("fire", .004), ("dais", .01), ("lip", .01), ("edge", .03)]
     middle = [("hem", .015), ("wall", .015), ("cap", .02), ("lap", .012), ("strap", .010), ("patch", .02), ("boss", .010), ("chain", .008), ("basket", .006), ("core", .010), ("collar", .008), ("clapper", .008), ("lid", .02), ("floor", .002), ("hearth", .004), ("cold", .004), ("grate", .006), ("dais", .005), ("spot", .004), ("bars", .004), ("blades", .004), ("rims", .004), ("split", .006), ("limb", .006), ("tree", .006), ("tendrils", .008), ("leaves", .005), ("tables", .004), ("holder", .002), ("inlay", .006), ("fire", .004), ("arms", .004), ("brackets", .004), ("rail", .004), ("lip", .008), ("outer", .02), ("edge", .02)]

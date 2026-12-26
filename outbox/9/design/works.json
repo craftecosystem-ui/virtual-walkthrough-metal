@@ -4649,6 +4649,82 @@
    }
   },
   {
+   "id": "1fce28ba",
+   "model": "1fce28ba",
+   "title": "Door lock from a burnt house",
+   "titleAsGiven": null,
+   "room": "iron",
+   "spot": 11,
+   "where": "around",
+   "height": 0.148197,
+   "width": 0.239991,
+   "depth": 0.062028,
+   "sizeAsStated": "length, 27.8 cm; width, 14.8 cm; thickness, 3.0 cm",
+   "sizeFrom": "estimated: 24 cm over all, the mean length of four door locks whose museums state a size; page and scan differ in their proportions",
+   "sacred": false,
+   "weapon": false,
+   "rest": "needs a holder: it was screwed to a door",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Abigail Gancz",
+   "holder": "North Carolina Archaeological Collection, Research Laboratories of Archaeology, University of North Carolina at Chapel Hill",
+   "number": "2583a155",
+   "link": "https://sketchfab.com/3d-models/1fce28ba5c2e499f920552fa856941d1",
+   "record": null,
+   "date": "19th century",
+   "place": "Second President's House, campus of the University of North Carolina, Chapel Hill, United States",
+   "material": "iron and brass",
+   "unknown": [],
+   "note": "The museum's page gives 27.8 x 14.8 x 3.0 cm, but the scan has other proportions. Shown here at about 24 cm, estimated from similar door locks.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/1fce28ba.far.glb",
+     "triangles": 25640,
+     "bytes": 514992,
+     "pictureMemoryMB": null
+    },
+    "near": {
+     "file": "web/pieces/1fce28ba.glb",
+     "triangles": 120000,
+     "bytes": 2954056,
+     "pictureMemoryMB": null
+    },
+    "full": {
+     "file": "web/pieces/1fce28ba.full.glb",
+     "triangles": 1157115,
+     "bytes": 11609736,
+     "pictureMemoryMB": null
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -0.271
+     ],
+     [
+      "y",
+      0.973
+     ],
+     [
+      "z",
+      -0.302
+     ]
+    ],
+    "scale": null,
+    "estimated": "the size",
+    "normals": null,
+    "notes": []
+   }
+  },
+  {
    "id": "mon-ironanvilhardy",
    "model": "mon-ironanvilhardy",
    "title": "Hardy from a smith's shop",

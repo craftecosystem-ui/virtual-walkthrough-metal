@@ -581,21 +581,21 @@ def hammered(w, h, px, seed, n, P=None, on=None):
 
 def cooling(d):
     """What the heat left at d metres from the bottom of the cut: how strongly it glows, and the narrow colours after it. Even, without flames."""
-    glow = np.interp(d, [0, .03, .07, .12, .17, .22, .27, .32, .38], [1, .84, .56, .31, .150, .064, .023, .006, 0])
+    glow = np.interp(d, [0, .03, .07, .12, .17, .22, .27, .32, .38], [1, .78, .50, .29, .150, .068, .026, .007, 0])
     band = np.interp(d, [.37, .405, .43, .455, .48, .505, .54], [2.15, 2.15, 1.75, 1.42, 1.22, .95, .60])
     return glow, band, smooth(.355, .40, d) * smooth(.55, .485, d)
 
 
-GLOW = V(3.4, .92, .055)
+GLOW = V(1.75, .42, .012)
 
 
 def heated(c, r, m, d, a):
     """Hammered iron with the heat on it: under the glow a dull red skin, then straw, violet and blue in a narrow band, then black scale."""
     glow, band, k = cooling(d)
     red = smooth(.36, .16, d)
-    c = mix(c, V(.095, .021, .009), red * .92)
+    c = mix(c, V(.050, .012, .006), red * .95)
     c = mix(c, Y.temper(band).astype(np.float32) * .50, k * np.clip(.62 + .10 * a, 0, 1))
-    return c, r + .14 * red - .06 * k, np.clip(m * (1 - .75 * red) + .20 * k, 0, 1), glow
+    return c, r + .26 * red - .06 * k, np.clip(m * (1 - .75 * red) + .20 * k, 0, 1), glow
 
 
 def slits(t, z):
@@ -634,7 +634,7 @@ def slits(t, z):
         # the chisel went through in short steps and tore the last of it: low ridges across the cut, and a rough grain
         rough = (.00042 * step + .00016 * b) * cut
         sl = sl * (1 - .55 * cut)[..., None] + slope(rough, px)
-        c, r, m, glow = heated(c, r + .05 * cut, m, np.maximum(D + .006 * a, 0), a)
+        c, r, m, glow = heated(c, r + .05 * cut, m, np.maximum(D * (1 if name == "slit" else 1.7) + .006 * a, 0), a)
         scale = smooth(.9, 2.0, b + .5 * a) * smooth(.05, .30, D)
         glow = glow * (1 - .35 * scale) * (1 + .05 * step * cut)
         save(ME, name, np.clip(c, 0, 1), np.clip(r, .2, .9), m, sl, (W, h * px), t, glow=(np.clip(glow, 0, 1), GLOW))
@@ -677,7 +677,7 @@ def bars(t, z):
     vein = smooth(.10, .02, np.abs(((v * 9 + 2.2 * np.abs((u * 2) % 1 - .5)) % 1) - .5))
     save(ME, "leaf", mix(c * 1.12, V(.40, .42, .47), vein * .06), r - .04, m, s * .6, (1.0, 1.0), t)
     c, r, m, s = hammered(n, n, 1.0 / n, 891, 150)
-    save(ME, "block", c * V(.80, .78, .74), r + .10, m * .75, s, (1.0, 1.0), t)
+    save(ME, "block", c * V(.46, .44, .41), r + .10, m * .75, s, (1.0, 1.0), t)
 
     n = 512 // z
     px = .8 / n
