@@ -225,19 +225,27 @@
  "features": [
   {
    "id": "f-bell",
-   "file": null,
+   "file": "f-bell.webp",
    "name": "Walk up to the great bell",
-   "take": "The whole bell from outside, from where the visit starts, with the chain leading in. Without a person: the program draws none there.",
+   "take": "The whole bell from outside, from where the visit starts, with visitors on the bridge.",
    "line": "You cross a long chain to reach it, high above the clouds.",
-   "alt": "The great bell with its rings above the clouds, and the long chain that leads in"
+   "alt": "The great bell above the clouds at dusk with seven rings round it; visitors stand at a rail and walk towards it over a long bridge",
+   "size": [
+    1280,
+    720
+   ]
   },
   {
    "id": "f-sound",
-   "file": null,
+   "file": "f-sound.webp",
    "name": "Make metal ring",
    "take": "Inside the Brass Bell, just after the strike, with the button and the note in view.",
    "line": "Strike the bell you stand in: each of the eight has a note of its own, and others answer softly.",
-   "alt": "Inside the Brass Bell, with the round button that strikes it and the name of its note"
+   "alt": "Inside the Brass Bell: great rings round a globe, and a round button that says Strike the bell",
+   "size": [
+    1280,
+    720
+   ]
   },
   {
    "id": "f-games",
@@ -253,15 +261,21 @@
    "name": "Find your way",
    "take": "The map open in a room, with the own place marked on it.",
    "line": "The map shows where you are and takes you to any room that is open.",
-   "alt": "The map of the museum open over a room, with the visitor’s place marked on it"
+   "alt": "The map of the museum open over a room, with the visitor’s place marked on it",
+   "waits": "to be taken in the version that opens: today it still marks Sky, Field, Market and the Round as closed"
   },
   {
    "id": "f-languages",
-   "file": null,
+   "file": "f-languages.webp",
    "name": "Read in your language",
    "take": "The list of languages open over a room, with names in their own scripts.",
    "line": "Change the language at any time, in the middle of the visit.",
-   "alt": "A list of languages open over a room, each name in its own script"
+   "alt": "The Copper Bell with its great hammered bowl and water vessel, and an open list of languages: English, Hindi and Bengali",
+   "size": [
+    1280,
+    720
+   ],
+   "waits": "take it again if more languages are in at the release"
   },
   {
    "id": "f-night",

@@ -11,10 +11,10 @@ One line for each room of the plan. It is brought up to date with every room tha
 | Gold | `gold-9a7034b` | 11 | none |
 | Copper | `copper-6ee3cbb` | 11 | none |
 | Brass | `brass-aa2724c` | 11 | none |
-| Thread | `thread-eb59a4a` | 15 | none |
-| Bidri | `bidri-db6333e` | 9 | none |
-| Bronze | `bronze-d25af6c` | 12 | none |
-| Iron | `iron-8a9852c` | 11 | 1 (the anchor in the middle, for the next bake) |
+| Thread | `thread-7bdfe11` | 15 | none |
+| Bidri | `bidri-abd9947` | 11 | none |
+| Bronze | `bronze-017c8ee` | 13 | none |
+| Iron | `iron-2007665` | 12 | none |
 | Silver | `silver-7a00c0e` | 8 | 3 (places 9 to 11, for the next bake) |
 | Fire | `fire-caa2140` | 9 | none |
 | House | `house-6e36c45` | 37 | 10 |
@@ -45,15 +45,15 @@ the light that the lamps themselves send to the metal of the room; light thrown 
 | Copper | 198 | 151 | 18 | 79 % | 0 | |
 | Brass | 88 | 76 | 0 | 0.2 % | 0 | |
 | Thread | 167 | 167 | 0 | 0 | 0 | |
-| Bidri | 60 | 49 | 0 | 39 % | 0 | |
-| Bronze | 45 | 45 | 0 | 0 | 0 | |
-| Iron | 41 | 39 | 0 | 30 % | 0 | |
+| Bidri | 68 | 57 | 0 | 39 % | 0 | |
+| Bronze | 47 | 47 | 0 | 0 | 0 | |
+| Iron | 41 | 39 | 0 | 29 % | 0 | |
 | Silver | 81 | 52 | 21 | 63 % | 0 | |
 | Fire | 101 | 68 | 0 | 48 % | 0 | |
 | House | 372 | 154 | 0 | 97 % | 0 | |
 | Body | 179 | 175 | 0 | 16 % | 0 | |
 | Sky | 154 | 110 | 4 | 29 % | 0 | |
-| Voice | 524 | 508 | 0 | about 19 % in the bake, 0 with the list | 0 | the list `rooms/voice/beams.json` lets the 16 hall lamps gleam as well |
+| Voice | 524 | 508 | 0 | about 23 % in the bake, 0 with the list | 0 | the list `rooms/voice/beams.json` lets the 16 hall lamps gleam as well |
 | Crown | 52 | 52 | 0 | 0 | 0 | |
 | Field, on trial | 242 | 18 | 0 | almost all | 0 | |
 
