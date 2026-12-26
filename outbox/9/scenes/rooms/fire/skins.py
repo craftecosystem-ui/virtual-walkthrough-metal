@@ -494,22 +494,22 @@ def tapmelt(t, w=256, n=768, wide=.40, long=1.2):
     save(ME, "tapmelt", mix(V(.020, .013, .009), V(.020, .017, .016), c), .45 + .4 * c, 0, slope(gaussian_filter(h, .8, mode=("wrap", "nearest")), wide / w, long / n), (wide, long), t, glow=(np.clip(g, 0, 1) ** 2.0, V(1.0, .42, .085) * 3.0))
 
 
-def pour(t, n=256, tile=(.10, .1885)):
+def pour(t, n=256, tile=(.15, .1885)):
     """The falling stream: bronze ready for casting shines yellow by itself, a little darker where a skin of oxide is drawn out into threads."""
     y, x = np.meshgrid(np.arange(n) / n, np.arange(n) / n, indexing="ij")
     bend = .05 * np.sin(2 * np.pi * y + 1) + .02 * np.sin(6 * np.pi * y)
     a = .5 + .5 * np.sin(2 * np.pi * (5 * (x + bend)) + 1.4 * np.sin(2 * np.pi * (2 * x + y)))
     b = .5 + .5 * np.sin(2 * np.pi * (11 * (x + bend) + y) + 2)
-    g = 1 - .50 * a ** 3 - .20 * b ** 2
-    save(ME, "pour", V(.010, .008, .007), .6, 0, slope(.0004 * wrap(g, 2), tile[0] / n, tile[1] / n), tile, t, glow=(np.clip(g, 0, 1), V(1.0, .50, .022) * 4.6))
+    g = 1 - .22 * a ** 3 - .10 * b ** 2
+    save(ME, "pour", V(.010, .008, .007), .6, 0, slope(.0004 * wrap(g, 2), tile[0] / n, tile[1] / n), tile, t, glow=(np.clip(g, 0, 1), V(1.0, .52, .028) * 8))
 
 
-def pouredge(t, name="pouredge", colour=(.30, .030, .0009), round_=.20, n=256):
-    """The rim of the stream, yellow and outside orange. It is added to the picture; where only a cut-out can be drawn, a fine grain does it."""
+def pouredge(t, tile=(.20, .1885), n=256):
+    """The rim of the stream, orange. It is added to the picture; where only a cut-out can be drawn, a fine grain does it."""
     y, x = np.meshgrid(np.arange(n) / n, np.arange(n) / n, indexing="ij")
     g = .62 + .20 * np.sin(2 * np.pi * (3 * x + .12 * np.sin(2 * np.pi * y))) + .12 * np.sin(2 * np.pi * (7 * x + y) + 1)
     grain = np.random.default_rng(77).random((n, n))
-    save(ME, name, V(.004, .003, .002), 1.0, 0, np.zeros((n, n, 2), np.float32), (round_, .1885), t, glow=(np.clip(g, 0, 1), V(*colour)), cut=(grain < .55).astype(np.float32), blend="add")
+    save(ME, "pouredge", V(.004, .003, .002), 1.0, 0, np.zeros((n, n, 2), np.float32), tile, t, glow=(np.clip(g, 0, 1), V(1.0, .24, .008) * 1.3), cut=(grain < .42).astype(np.float32), blend="add")
 
 
 def gridfar(t, n=256, tile=.4):
@@ -915,7 +915,6 @@ def all_skins():
     pour(t)
     tapmelt(t)
     pouredge(t)
-    pouredge(t, "pourmid", (.80, .27, .009), .15)
     charcoal(t)
     charcoal(t, "coal", 0)
     livecoal(t)

@@ -620,7 +620,7 @@ def stream(s, lip, c, tilt=24, R=.36, h=.74):
     sway = .005 * v * np.sin(9 * v)
     g = np.linspace(0, 2 * np.pi, m + 1)
     N = np.broadcast_to(np.stack([np.cos(g), 0 * g, np.sin(g)], -1), (n, m + 1, 3))
-    for name, skin, k, round_ in (("stream", "pour", .56, .10), ("streamedge", "pourmid", .78, .15), ("streamedge", "pouredge", 1.0, .20)):  # nearly white in the core, then yellow; the edge, where one looks through less metal, orange
+    for name, skin, k, round_ in (("stream", "pour", .80, .15), ("streamedge", "pouredge", 1.0, .20)):  # nearly white; the edge, where one looks through less metal, orange
         P = np.stack([x[:, None] + k * thick[:, None] * np.cos(g), np.repeat(y[:, None], m + 1, 1), k * wide[:, None] * np.sin(g) + sway[:, None]], -1)
         grid(s, name, skin, P, N, np.stack([np.repeat((g / 2 / np.pi * round_)[None], n, 0), np.repeat((low + 2 - y)[:, None], m + 1, 1)], -1))
     return np.array([x[0], y[0], 0])
@@ -803,7 +803,7 @@ def build(q, lights):
     mid = to((start[0], (start[1] + lip) / 2, 0))  # the falling metal lights the wall behind it
     far = polar(BELLAT["az"], OUTER, 1.8)
     away = unit((far - mid) * [1, .3, 1])
-    lights.append(dict(name="pourwall", kind="AREA", at=(mid + .12 * away).tolist(), to=(mid + 2 * away).tolist(), power=420, colour=(1, .46, .13), size=(.10, .8), spread=150, dark=True))
+    lights.append(dict(name="pourwall", kind="AREA", at=(mid + .12 * away).tolist(), to=(mid + 2 * away).tolist(), power=700, colour=(1, .46, .13), size=(.10, .8), spread=150, dark=True))
     TIPS.append(dict(part="ladle", kind="swing", at=to(c).round(4).tolist(), axis=(to((0, 0, 1)) - to((0, 0, 0))).round(5).tolist(), period=48, angle=POUR, ease="pour"))
     TIPS.append(dict(part="stream", kind="stretch", at=to(start).round(4).tolist(), axis=[0, 1, 0], period=48, low=.001, ease="stream", cup=to((0, lip - .05, 0)).round(4).tolist(), coals=dict(part="cup", low=.35, high=1.6)))
     for l in L:
