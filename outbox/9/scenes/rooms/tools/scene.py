@@ -161,7 +161,7 @@ class Nodes:
     def stain(self, uv, size, turn=0.0, move=(0, 0)):
         return self.split(self.tex(BELLS / "skins/common/stain.png", self.place(uv, size, turn, move)).outputs[0])
 
-    def bsdf(self, base, metal, rough, normal=None, ior=1.45, spec=0.5, alpha=None, emit=None, power=0):
+    def bsdf(self, base, metal, rough, normal=None, ior=1.45, spec=0.5, alpha=None, emit=None, power=0, tint=None):
         n = self.t.nodes.new("ShaderNodeBsdfPrincipled")
         self.put(n.inputs["Base Color"], base)
         self.put(n.inputs["Metallic"], metal)
@@ -169,6 +169,8 @@ class Nodes:
         self.put(n.inputs["Normal"], normal)
         n.inputs["IOR"].default_value = ior
         n.inputs["Specular IOR Level"].default_value = spec
+        if tint is not None:
+            n.inputs["Specular Tint"].default_value = (*tint, 1)
         if alpha is not None:
             self.put(n.inputs["Alpha"], alpha)
         if emit is not None:
@@ -369,7 +371,9 @@ def work(w):
             m = n.t.nodes.new("ShaderNodeNormalMap")
             n.link(z.outputs[0], m.inputs["Color"])
             normal = m.outputs[0]
-        n.bsdf(c, metal, rough, normal, alpha=q["base"][3] if q["alpha"] == "BLEND" else None)
+        s = q.get("shine")                                # a file may state how strongly, and in which colour, it shines where it is not metal
+        shine = dict(spec=.5 * .04 / .0337 * s["strength"], tint=s["colour"]) if s else {}
+        n.bsdf(c, metal, rough, normal, alpha=q["base"][3] if q["alpha"] == "BLEND" else None, **shine)
         M = np.array(w.get("pose", np.eye(3)), float)
         if M.shape != (3, 3) or np.abs(M @ M.T - np.eye(3)).max() > 1e-3 or np.linalg.det(M) < 0:
             raise SystemExit(f"{w['id']}: the pose is no turn (3x3, rows first)")
