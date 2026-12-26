@@ -21,17 +21,17 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Thread Bell | 15 | 5 | 10 | 5 |
 | Iron Bell | 12 | 8 | 4 | 0 |
 | Bidri Bell | 11 | 10 | 1 | 1 |
-| Silver Bell | 8 | 8 | 0 | 0 |
+| Silver Bell | 10 | 9 | 1 | 0 |
 | Gold Bell | 11 | 5 | 6 | 0 |
 | Lamp | 38 | 29 | 9 | 24 |
 | The Dancer, crown | 12 | 12 | 0 | 6 |
-| House | 40 | 26 | 14 | 6 |
+| House | 41 | 26 | 15 | 6 |
 | Market | 11 | 8 | 3 | 0 |
 | Fire | 9 | 6 | 3 | 0 |
 | Body | 24 | 13 | 11 | 0 |
-| Sky | 6 | 5 | 1 | 0 |
+| Sky | 27 | 20 | 7 | 0 |
 | Voice | 42 | 11 | 31 | 13 |
-| **All** | **274** | **173** | **101** | **61** |
+| **All** | **298** | **189** | **109** | **61** |
 
 <!-- /works:count -->
 
@@ -148,6 +148,14 @@ Name the author, link the licence, say what was changed. These are the works und
 | Market | [Counterweight (aequipondium) of a large public balance](https://sketchfab.com/3d-models/501973340f474d82b456721e4fb7f00d) | Museu Nacional Arqueològic de Tarragona (optimised by M. Mercè Grau Salvat from a model by Global Digital Heritage) | Museu Nacional Arqueològic de Tarragona |
 | Market | [Wawel padlock](https://sketchfab.com/3d-models/bd1e90530ce9466eac232534cdaa05f8) | Virtual Museums of Małopolska | Marcin Mikuła Locksmithing Museum in Świątniki Górne |
 | Market | [Arithmometer, a calculating machine](https://sketchfab.com/3d-models/b20242a4d2e7445dbf3e6b03f59d554c) | Regional Digitalisation Lab, Małopolska Institute of Culture in Kraków, Virtual Museums of Małopolska project | Jagiellonian University Museum, Collegium Maius |
+| House | [Water pipe (huqqa)](https://sketchfab.com/3d-models/81407a21dfd443da896fcea1520ff86c) | hadassahphoto | L.A. Mayer Museum for Islamic Art, Jerusalem |
+| Sky | [Telescope for finding comets](https://sketchfab.com/3d-models/51fbdc98be7c4c968c43bcc6a7526f7f) | Virtual Museums of Małopolska | Jagiellonian University Museum, Collegium Maius |
+| Sky | [Folding sundial with a pope's portrait](https://sketchfab.com/3d-models/c8c5919f96fd4b11925e688f6724a8d7) | Germanisches Nationalmuseum | Germanisches Nationalmuseum, Nuremberg |
+| Sky | [Armillary sphere with a hidden clock](https://sketchfab.com/3d-models/41e23659c75241459eec6477d9e77c93) | Virtual Museums of Małopolska | Jagiellonian University Museum, Collegium Maius |
+| Sky | [Instrument with two circles](https://sketchfab.com/3d-models/47a8a79e89bc46e3a2c456f328f330d5) | Virtual Museums of Małopolska | Jagiellonian University Museum, Collegium Maius |
+| Sky | [Table clock from Gdańsk](https://sketchfab.com/3d-models/b607847af39f4ef5a99f8f341ba480f4) | Virtual Museums of Małopolska | Jagiellonian University Museum, Collegium Maius |
+| Sky | [Pyrometer, to measure how metal expands](https://sketchfab.com/3d-models/526ba97fdc124ccfb8967cbfeca2822e) | Virtual Museums of Małopolska | Jagiellonian University Museum, Collegium Maius |
+| Silver Bell | [Welcome goblet of the tailors’ guild](https://sketchfab.com/3d-models/ae959a020f0a492989f42568186e8581) | Virtual Museums of Małopolska | National Museum in Kraków |
 
 <!-- /works:by -->
 

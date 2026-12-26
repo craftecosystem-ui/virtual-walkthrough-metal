@@ -144,6 +144,19 @@
    "alt": "A curved lane paved with stone between walls of stacked brass, copper and tinned vessels, under hanging cloths of orange, blue and red; small works stand in lit niches"
   },
   {
+   "id": "sky",
+   "file": "sky.webp",
+   "size": [
+    1280,
+    720
+   ],
+   "source": "outbox/9/scenes/rooms/sky/pictures/window.jpg",
+   "kind": "detail",
+   "name": "The Sky",
+   "line": "Walls like a meteorite cut open, its green and golden stones lit from behind.",
+   "alt": "A wall of dark iron opened into a great window of glowing green and honey-coloured stones, their light spread over the floor"
+  },
+  {
    "id": "voice",
    "file": "voice.webp",
    "size": [
@@ -201,15 +214,6 @@
    "id": "round",
    "name": "The Round",
    "why": "gets its card with its last bake"
-  },
-  {
-   "id": "sky",
-   "name": "The Sky",
-   "why": "picture with its accepted bake",
-   "kind": "detail",
-   "line": "Walls like a meteorite cut open, its green and golden stones lit from behind.",
-   "alt": "A wall of dark iron opened into a great window of glowing green and honey-coloured stones, their light spread over the floor",
-   "take": "pictures/window.jpg of the last bake."
   },
   {
    "id": "field",

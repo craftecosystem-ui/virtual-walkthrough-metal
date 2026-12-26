@@ -15,13 +15,13 @@ One line for each room of the plan. It is brought up to date with every room tha
 | Bidri | `bidri-abd9947` | 11 | none |
 | Bronze | `bronze-017c8ee` | 13 | none |
 | Iron | `iron-2007665` | 12 | none |
-| Silver | `silver-7a00c0e` | 8 | 3 (places 9 to 11, for the next bake) |
+| Silver | `silver-d561fb5` | 10 | 1 (place 11, its bottle is on the way) |
 | Fire | `fire-caa2140` | 9 | none |
-| House | `house-6e36c45` | 40 | 7 |
+| House | `house-6e36c45` | 41 | 6 |
 | Body | `body-df96af4` | 24 | 34 |
 | Lamp | `lamp-a85d468` | 38, two of them on one stand | none |
 | Crown | `crown-460a50e` | 12 | 1 (the bo bell, held back) |
-| Sky | `sky-8f84b51`, for trying | 6 | 20 (for the last bake, when their files are proven) |
+| Sky | `sky-7b4d315` | 27, two of them on one stand | none |
 | Voice | `voice-8fb80bb` | 42 | 1 (west 8, kept for a clock) |
 | Market | `market-3661932` | 39, on 21 stands | 7 (east 9 and 12, west 8, 9, 11 and 12, and the south hall) |
 | Field | not baked yet | 0 | 48, and one more place reserved |
@@ -46,11 +46,11 @@ the light that the lamps themselves send to the metal of the room; light thrown 
 | Bidri | 68 | 57 | 0 | 39 % | 0 | |
 | Bronze | 47 | 47 | 0 | 0 | 0 | |
 | Iron | 41 | 39 | 0 | 29 % | 0 | |
-| Silver | 81 | 52 | 21 | 63 % | 0 | |
+| Silver | 86 | 55 | 23 | 64 % | 0 | |
 | Fire | 101 | 68 | 0 | 48 % | 0 | |
 | House | 372 | 154 | 0 | 97 % | 0 | |
 | Body | 179 | 175 | 0 | 16 % | 0 | |
-| Sky | 154 | 110 | 4 | 29 % | 0 | |
+| Sky | 213 | 150 | 4 | 9 % | 0 | use the list `rooms/sky/beams-7b4d315.json`: its works were too dark in the bake |
 | Market | 364 | 170 | 0 | 83 % | 0 | |
 | Lamp | 530 | 526 | 0 | 9 % | 0 | |
 | Voice | 524 | 508 | 0 | about 23 % in the bake, 0 with the list | 0 | the list `rooms/voice/beams.json` lets the 16 hall lamps gleam as well |

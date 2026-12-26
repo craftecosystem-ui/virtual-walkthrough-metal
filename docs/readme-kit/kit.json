@@ -41,13 +41,13 @@
     ]
   },
   "timeline": {
-    "label": "The museum so far: the plan on 24 December, first versions of the rooms on 25 December, the light of fifteen rooms finished on 26 December, all of them now being tuned in the program, then the last rooms and the opening",
+    "label": "The museum so far: the plan on 24 December, first versions of the rooms on 25 December, the light of sixteen rooms finished on 26 December, all of them now being tuned in the program, then the last rooms and the opening",
     "items": [
       { "date": "24 Dec", "title": "The plan", "sub": "Eleven levels, tested" },
       { "date": "25 Dec", "title": "First rooms", "sub": "Baked, not yet final" },
-      { "date": "26 Dec", "title": "Fifteen rooms", "sub": "Light finished" },
+      { "date": "26 Dec", "title": "Sixteen rooms", "sub": "Light finished" },
       { "date": "Now", "title": "Tuning", "sub": "Rooms in the program", "now": true },
-      { "date": "Next", "title": "The last rooms", "sub": "Sky, Field, Round, lip" },
+      { "date": "Next", "title": "The last rooms", "sub": "Field, Round, the lip" },
       { "date": "Later", "title": "The opening", "sub": "Program on main" }
     ]
   },
