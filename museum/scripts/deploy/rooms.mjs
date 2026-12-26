@@ -33,11 +33,11 @@ async function lightMetres(file) {
     for (let i = 0; i < count; i += 3) { for (let k = 0; k < 3; k++) { const j = ix ? ix.getScalar(i + k) : i + k; v[k].fromArray(a.getElement(j, e)).applyMatrix4(m); u.getElement(j, t[k]) } area += v[1].sub(v[0]).cross(v[2].sub(v[0])).length() / 2; flat += Math.abs((t[1][0] - t[0][0]) * (t[2][1] - t[0][1]) - (t[2][0] - t[0][0]) * (t[1][1] - t[0][1])) / 2 } } }
   return Math.sqrt(area / Math.max(flat, 1e-6))
 }
-/** The lamps of a bake as its maker listed them later (scripts/rooms/beams/<room>-<bake>.json), in place of those in the bake. `gleam: false` lights the room but is never mirrored; `dark` there only says that the lamp itself is not seen. */
+/** The lamps of a bake, or, in their place, as its maker listed them later (scripts/rooms/beams/<room>-<bake>.json). `gleam: false` lights the room but is never mirrored; `dark` there only says that the lamp itself is not seen. */
 export const mirroredOnly = (beams) => beams.filter((b) => b.gleam !== false).map((b) => Object.fromEntries(Object.entries(b).filter(([k]) => !['name', 'dark', 'gleam'].includes(k))))
 function lit(id, file) {
-  const at = path.join(ROOT, 'scripts/rooms/beams', `${id}-${list().rooms[id].bake}.json`); if (!fs.existsSync(at)) return
-  const room = read(file), was = room.beams?.length ?? 0, all = read(at); room.beams = mirroredOnly(all); fs.writeFileSync(file, JSON.stringify(room)); console.log(`${id}: ${room.beams.length} lamps are mirrored, ${was} before; ${all.length - room.beams.length} only give light`)
+  const at = path.join(ROOT, 'scripts/rooms/beams', `${id}-${list().rooms[id].bake}.json`), room = read(file), all = fs.existsSync(at) ? read(at) : room.beams; if (!all?.length) return
+  const was = room.beams?.length ?? 0; room.beams = mirroredOnly(all); fs.writeFileSync(file, JSON.stringify(room)); console.log(`${id}: ${room.beams.length} lamps are mirrored, ${was} in the bake; ${all.length - room.beams.length} only give light`)
 }
 const head = (f) => { const b = Buffer.alloc(1024), h = fs.openSync(f, 'r'); fs.readSync(h, b, 0, 1024, 0); fs.closeSync(h); return b }
 
