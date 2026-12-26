@@ -41,8 +41,9 @@ def bar(R, skin, C, A, a, b, p=2.0, twist=0.0, n=16, dens=.8, off=0.0, caps=(Fal
     q = np.c_[np.zeros(m), np.cumsum(np.linalg.norm(np.diff(P, axis=1), axis=2), axis=1)] / per[:, None]
     for i, j in runs(per, 1.5):
         h = slice(i, j + 1)
-        k = max(1, round(per[h].mean() / wide))
-        R.add(skin, P[h], N[h], np.stack([q[h] * k * wide, np.broadcast_to(along[h, None], q[h].shape)], -1), dens=dens)
+        turn = per[h].mean()
+        turn = turn if turn < .7 * wide else max(1, round(turn / wide)) * wide  # a thin wire takes a strip of the skin, not the whole width pressed together; where it is twisted the marks turn half as fast
+        R.add(skin, P[h], N[h], np.stack([(q[h] + .5 * w[h, None] / TAU) * turn, np.broadcast_to(along[h, None], q[h].shape)], -1), dens=dens)
     for on, i, e in ((caps[0], 0, -1), (caps[1], m - 1, 1)):
         if on:
             Q = np.stack([np.repeat(C[i][None], n + 1, 0), P[i]])
@@ -196,6 +197,11 @@ def clasp(R, F, tin="b-tin", worn="b-worn", dark="b-cradle"):
     K = np.concatenate([F.world(k), wind[:1] + d_[:1] * .28 + up_[:1] * .05])
     q = np.r_[0, np.cumsum(np.linalg.norm(np.diff(K, axis=0), axis=1))]
     way = np.concatenate([CubicSpline(q, K)(np.linspace(0, q[-1], 46)), wind])
+    soft = way.copy()  # the wire takes no corner where it begins to wind
+    for _ in range(60):
+        soft[1:-1] = (soft[:-2] + 2 * soft[1:-1] + soft[2:]) / 4
+    near = np.exp(-((np.arange(len(way)) - 45) / 7.0) ** 2)[:, None]
+    way = way * (1 - near) + soft * near
     r = np.interp(np.arange(len(way)), [0, 5, 10, 16, 40, 60, len(way) - 1], [.012, .020, .040, .054, .036, .030, .022])
     R.tube(worn, way, r, 10, dens=.8)
     # what carries it: two wedges under the spring, a forked post under the catch, both dark
@@ -208,9 +214,11 @@ def clasp(R, F, tin="b-tin", worn="b-worn", dark="b-cradle"):
             R.add(dark, Q, np.broadcast_to(np.cross(B_ - A_, D_ - A_), Q.shape), np.array([[(0, 0), (h[0], 0)], [(0, h[1]), (h[0], h[1])]]), look=look, dens=.6)
     o = F.at(F.L - .20, 0, 0)
     top = float(F.pin(F.L - .20)) - .145
-    R.turned(dark, [(.24, -.01), (.24, .014), (.225, .022), (.05, .030), (.030, .06), (.026, .5), (.026, top - .10), (.040, top - .06), (1e-9, top - .03)], o, 24, dens=.7)
+    R.turned(dark, [(.24, -.01), (.24, .014), (.225, .022), (.150, .025), (.090, .028), (.05, .030), (.030, .06), (.026, .5), (.026, top - .10), (.040, top - .06), (1e-9, top - .03)], o, 24, dens=.7, cuts=(2, 3, 4, 5))
     g = np.radians(np.linspace(200, 340, 11))
     R.tube(dark, F.at(F.L - .20, top + .145 + .160 * np.sin(g), .160 * np.cos(g)), .016, 8, dens=.5)
+    for v in (g[0], g[-1]):
+        ball(R, dark, F.at(F.L - .20, top + .145 + .160 * math.sin(v), .160 * math.cos(v)), .019, UP, 10, 6)
 
 
 # ------------------------------------------------------------ the one who is not there
@@ -220,13 +228,13 @@ def hoop(R, skin, c, axis, rad, r, kind="plain", front=None, n=40, k=8, squash=1
     ax = unit(np.asarray(axis, float))
     f = unit(np.asarray(front, float) - ax * (np.asarray(front, float) @ ax))
     s = np.cross(ax, f)
-    g = np.linspace(0, TAU * share, n + 1) + (1 - share) * math.pi
+    g = np.linspace(-share, share, n + 1) * math.pi  # what is open is open behind
     way = lambda g, d=0.0: np.asarray(c, float) + ((rad * squash + d) * np.cos(g))[:, None] * f + ((rad + d) * np.sin(g))[:, None] * s
     if kind == "plain":
         R.tube(skin, way(g), r, k, dens=1.0)
     elif kind == "twist":
         turns = max(5, round(TAU * rad / (r * 7)))
-        g = np.linspace(0, TAU * share, turns * 9 + 1) + (1 - share) * math.pi
+        g = np.linspace(-share, share, turns * 9 + 1) * math.pi
         o = way(g) - np.asarray(c, float)
         out = unit(o)
         for i in range(3):
@@ -235,7 +243,7 @@ def hoop(R, skin, c, axis, rad, r, kind="plain", front=None, n=40, k=8, squash=1
     elif kind == "grain":
         R.tube(skin, way(g), r * .55, 6, dens=1.0)
         m = max(12, round(TAU * rad / (r * 1.9)))
-        for q in way(np.arange(m) * TAU / m):
+        for q in way(np.arange(m) * TAU / m if share == 1 else np.linspace(-share, share, round(m * share)) * math.pi):
             ball(R, skin, q, r, ax, 7, 5)
     elif kind == "band":  # r is half its height
         q = np.array([(0, -1), (.0045, -.97), (.0065, -.82), (.0030, -.76), (.0030, -.40), (.0050, -.33), (.0050, -.25), (.0030, -.18), (.0030, .18), (.0050, .25), (.0050, .33), (.0030, .40), (.0030, .76), (.0065, .82), (.0045, .97), (0, 1)]) * [1, r]
@@ -289,8 +297,18 @@ def wearer(R, B, gold="b-gold", silver="b-silver"):
         p, k = B.at(x, y, z, deep)
         ax = unit(B.s * tilt[0] + UP * tilt[1] + B.f * tilt[2])
         hoop(R, skin, p, ax, rad * k, r * k, kind, B.f, **q)
+        open_ = q.get("share", 1.0)
+        if open_ < 1:  # a necklace is open at the nape; its ends are small balls
+            f = unit(B.f - ax * (B.f @ ax))
+            g = np.cross(ax, f)
+            for e in (-1, 1):
+                a = open_ * math.pi * e
+                ball(R, silver if skin == gold else gold, p + (f * math.cos(a) + g * math.sin(a)) * rad * k, r * 1.25 * k, B.f, 10, 6)
         if lean is not None:
             behind = -unit(B.f - ax * (B.f @ ax)) * rad * q.get("squash", 1.0)
+            if open_ < 1:
+                a = open_ * math.pi * (1 if (g @ B.s) * lean > 0 else -1)
+                behind = (f * math.cos(a) + g * math.sin(a)) * rad
             stalk(R, B, p + (behind - UP * r * .8) * k, lean, back)
         return p, k, ax
 
@@ -330,11 +348,11 @@ def wearer(R, B, gold="b-gold", silver="b-silver"):
         ball(R, silver, p + (B.s * math.cos(a) + UP * math.sin(a)) * .042 * k + B.f * .010 * k, .0052 * k, B.f, 7, 4)
     # neck and breast: from the narrowest to the widest, as they are put on
     ring(0, 1.448, .0, -1.10, gold, .066, .0140, "twist", (0, 1, .14), lean=.95)
-    ring(0, 1.414, .012, .55, silver, .090, .0110, "grain", (0, 1, .26), lean=-.70)
-    ring(0, 1.372, .030, -.20, gold, .118, .0150, "twist", (0, 1, .40), lean=.60, n=48)
-    p, k, ax = ring(0, 1.318, .052, 1.05, gold, .150, .0105, "grain", (0, 1, .54), lean=-1.00, n=48)
+    ring(0, 1.414, .012, .55, silver, .090, .0110, "grain", (0, 1, .26), lean=-.70, share=.70)
+    ring(0, 1.372, .030, -.20, gold, .118, .0150, "twist", (0, 1, .40), lean=.60, n=48, share=.64)
+    p, k, ax = ring(0, 1.318, .052, 1.05, gold, .150, .0105, "grain", (0, 1, .54), lean=-1.00, n=48, share=.58)
     drops(p, k, ax, .150, 6, .165, .022, .004, silver)
-    p, k, ax = ring(0, 1.255, .080, -.75, gold, .186, .0100, "plain", (0, 1, .70), lean=.75, n=48)
+    p, k, ax = ring(0, 1.255, .080, -.75, gold, .186, .0100, "plain", (0, 1, .70), lean=.75, n=48, share=.54)
     drops(p, k, ax, .186, 7, .135, .034, .009)
     for e, d in ((-1, .15), (1, -.90)):  # ears
         p, k, _ = ring(e * .100, 1.548, .0, d, gold, .032, .0060, "plain", (e * .80, 0, .60), lean=e * .52, n=28)

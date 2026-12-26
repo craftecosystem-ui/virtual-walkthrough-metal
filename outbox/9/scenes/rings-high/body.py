@@ -154,7 +154,7 @@ def hairpin(R):
     rise = unit(UP * c - f * s)
     dish = top + UP * .012
     R.turned("b-tin", [(.010, -.020), (.016, -.012), (.050, -.007), (.053, -.002), (.053, .004), (.049, .005)], dish, 40, axis=face, dens=1.6)
-    R.turned("b-felt", [(.049, .0045), (1e-9, .0050)], dish, 40, axis=face, dens=2.4)
+    R.turned("b-pale", [(.049, .0045), (1e-9, .0050)], dish, 40, axis=face, dens=2.4)
     at = dish + face * (.0055 + .0025) - rise * .0058
     R.guests.append(dict(stand=n, work="8b342c6a", at=[float(v) for v in at], size=[.052, .0115, .0048], turn=turned_to(f), pose=tip(lean)))
     side = np.cross(UP, f)
@@ -235,9 +235,11 @@ def straight(R, F):
     for v in (.62, F.L - 1.0):
         p, q = F.pinline(v), F.pinr(v)
         top = float(p[1]) - Y - q
-        R.turned("b-cradle", [(.20, -.01), (.20, .012), (.185, .020), (.045, .028), (.026, .055), (.022, .4), (.022, top - .09), (.034, top - .055), (1e-9, top - .03)], p * [1, 0, 1] + [0, Y, 0], 24, dens=.7)
+        R.turned("b-cradle", [(.20, -.01), (.20, .012), (.185, .020), (.125, .023), (.080, .0255), (.045, .028), (.026, .055), (.022, .4), (.022, top - .09), (.034, top - .055), (1e-9, top - .03)], p * [1, 0, 1] + [0, Y, 0], 24, dens=.7, cuts=(2, 3, 4, 5))
         g = np.radians(np.linspace(200, 340, 11))
         R.tube("b-cradle", p + F.x * (np.cos(g) * (q + .020))[:, None] + UP * (np.sin(g) * (q + .020))[:, None], .013, 8, dens=.5)
+        for v in (g[0], g[-1]):
+            ball(R, "b-cradle", p + (F.x * math.cos(v) + UP * math.sin(v)) * (q + .020), .016, UP, 10, 6)
     # its light: the head looks to the door and is seen from there at once
     h = c - F.u * .02
     beam(R, h - F.u * 1.7 + F.x * 1.5 + UP * 2.6, h, 26, (1, .94, .85), (.18, .18), 34)
@@ -262,11 +264,11 @@ def pieces(R):
             a = 15 + wide * 50
             k = 1.9 * power * (a / 18) ** 2
             if shine > .03:
-                beam(R, p + f * .95 + UP * 1.75 + side * .35, p, k, (1, .93, .84), (.05, .05), a)
+                beam(R, p + f * .95 + UP * 1.75 + side * .35, p, k, (1, .90, .76), (.05, .05), a)
                 beam(R, p + f * .55 + UP * .9 - side * 1.15, p, k * .55, (1, .80, .60), (.05, .05), a + 2)
             else:  # dark patina: broad soft light from both sides and a little from behind, so that its edges shine; hardly any from the front
                 for e, back in ((1, .10), (-1, .10), (.5, -.55)):
-                    beam(R, p + side * 1.15 * e + f * back + UP * .75, p + f * .02, k * .60, (1, .93, .84), (.35, .35), a + 8)
+                    beam(R, p + side * 1.15 * e + f * back + UP * .75, p + f * .02, k * 1.05, (1, .93, .84), (.35, .35), a + 8)
     # the ring with the mask sits on a rod as thick as a finger
     x, t, size = .42, 4.75, (.0238, .0275, .0266)
     f = unit(PIN.x - PIN.u * .55)
@@ -274,7 +276,8 @@ def pieces(R):
     top = arm(R, t, 1.47, x)
     big = arm(R, t + .20, 1.60, x * .62)
     for p, k in ((top, 1), (big, 2.5)):
-        R.turned("b-tin", [(.004, -.016), (.030 * k ** .5, -.006), (.031 * k ** .5, 0), (.029 * k ** .5, .001), (.0105 * k, .0015), (.0100 * k, .008 * k), (.0070 * k, .0085 * k), (.0066 * k, .036 * k), (.004 * k, .039 * k), (1e-9, .040 * k)], p, 24, dens=1.4)
+        R.turned("b-tin", [(.004, -.016), (.030 * k ** .5, -.006), (.031 * k ** .5, 0), (.029 * k ** .5, .001), (.0105 * k, .0015), (.0100 * k, .008 * k), (1e-9, .0082 * k)], p, 24, dens=1.4)
+        R.turned("b-cradle", [(.0070 * k, .0080 * k), (.0066 * k, .0215 * k), (.0045 * k, .0240 * k), (1e-9, .0245 * k)], p, 20, dens=1.4)  # the finger: dark, and no higher than the hoop
         R.guests.append(dict(stand="body-east-10", work="zen18948056", at=[float(v) for v in p + f * .003 * k], size=[v * k for v in size], turn=turned_to(f), **({"scale": k} if k != 1 else {})))
         q = p + UP * .014 * k
         beam(R, q + f * .95 + UP * 1.35 + side * .35, q, 2.6, (1, .93, .84), (.05, .05), 15 + 1.2 * k)
@@ -284,8 +287,8 @@ def pieces(R):
 
 def lights(R):
     c = WEAR + UP * 1.6
-    beam(R, c + WHO.f * 3.6 + WHO.s * 1.3 + UP * 2.7, c + UP * .20, 105, (1, .90, .74), (.55, .55), 48)  # the ornaments: one strong lamp from the front
-    beam(R, c + WHO.f * 2.8 - WHO.s * 2.4 + UP * 1.6, c + UP * .3, 42, (1, .84, .62), (.45, .45), 54)
+    beam(R, c + WHO.f * 3.6 + WHO.s * 1.3 + UP * 2.7, c + UP * .20, 78, (1, .90, .74), (.55, .55), 48)  # the ornaments: one strong lamp from the front
+    beam(R, c + WHO.f * 2.8 - WHO.s * 2.4 + UP * 1.6, c + UP * .3, 34, (1, .84, .62), (.45, .45), 54)
     beam(R, c + WHO.f * 2.2 + WHO.s * .5 - UP * 1.45, c - UP * .5, 16, (1, .88, .72), (.10, .10), 80)  # low: ankles and toes
     # the clasp: one long cool light from the side of the shaft, one warm from behind, each on its own part
     for t, h, x, to, power, spread, colour in ((-1.9, 4.45, 2.6, (0, 1.2, 0), 40, 52, (1, .95, .88)), (.9, 4.45, -2.4, (.1, 1.3, -.2), 18, 56, (1, .70, .46)), (3.6, 2.6, 3.2, (4.4, 3.3, -.2), 52, 66, (1, .95, .88)), (6.2, 4.4, 2.6, (6.4, 2.3, 0), 58, 60, (1, .95, .88)), (8.2, 4.45, 1.9, (8.9, 1.5, 0), 40, 40, (1, .93, .84)), (5.4, 4.45, -2.6, (5.2, 1.4, 0), 30, 64, (1, .72, .48))):
@@ -296,8 +299,8 @@ def broad(R, warm):
     """One soft light for the whole ring: on the red walls, up to the ceiling, back to the inner wall. No corner stays black."""
     for a in np.linspace(21, 159, 11):
         t = pt(1, a + 90, 0)
-        beam(R, pt(16.6, a, float(roof(16.6)) - .30), pt(OUTER, a, Y + 1.9), 58, warm, (4.1, 1.3), 104, t)
-        beam(R, pt(20.6, a, float(roof(20.6)) - .30), pt(INNER, a, Y + 1.8), 26, warm, (4.9, 1.3), 110, t)
+        beam(R, pt(16.6, a, float(roof(16.6)) - .30), pt(OUTER, a, Y + 1.9), 88, warm, (4.1, 1.3), 104, t)
+        beam(R, pt(20.6, a, float(roof(20.6)) - .30), pt(INNER, a, Y + 1.8), 40, warm, (4.9, 1.3), 110, t)
         beam(R, pt(OUTER - .30, a, Y + .14), pt(19.0, a, Y + 5), 5, (1, .72, .50), (5.9, .05), 140, t)
 
 
@@ -340,10 +343,10 @@ def room():
 
 HULL = {"axis": [0, 0], "profile": [[25.2, round(Y, 2)], [25.2, round(Y + 4.9, 2)], [11.3, round(Y + 4.9, 2)]]}
 _near = PIN.at(3.55, 1.56, .56)
-def look_at(n, away=.62):
-    rod, _, _, t, x, high, _, times, *_ = next(v for v in HELD if v[1] == n)
+def look_at(n, away=.74):
+    rod, _, _, t, x, high, size, times, *_ = next(v for v in HELD if v[1] == n)
     f = unit(rod.x * np.sign(x) - rod.u * (.55 if rod is PIN else .95))
-    p = rod.at(t, 0, x) * [1, 0, 1] + UP * (Y + high + (.10 if times else .02))
+    p = rod.at(t, 0, x) * [1, 0, 1] + UP * (Y + high + (.10 + .5 * size[1] * times if times else .02))
     return p + f * away + UP * .16, p, 52
 
 

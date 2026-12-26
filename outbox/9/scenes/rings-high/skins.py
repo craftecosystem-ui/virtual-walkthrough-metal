@@ -740,7 +740,7 @@ def slabs(me, name, table, size=1.2, seed=55):
     c = V(.050, .043, .039)[None, None] * (tone * (1 + .55 * (fine - .5) + .30 * (big - .5)))[..., None]
     c = mix(c, V(.12, .105, .092), .16 * vein)
     c = mix(c, V(.012, .010, .009), joint)
-    save(me, name, t, c, .25 + .09 * smooth(.35, .75, walk) + .08 * (fine - .5) + .4 * joint, np.zeros_like(fine), (-.0012 * joint + .00002 * (fine - .5) + t.rub(3, "x", .00001)).astype(np.float32), table, f0=.05)
+    save(me, name, t, c, .27 + .035 * smooth(.35, .75, walk) + .05 * (fine - .5) + .4 * joint, np.zeros_like(fine), (-.0012 * joint + .00002 * (fine - .5) + t.rub(3, "x", .00001)).astype(np.float32), table, f0=.05)
 
 
 def cord_(me, name, table, wide=.28, high=.14, seed=85):
@@ -768,11 +768,11 @@ def body(q):
     lac(me, "b-shade", q, wide=9.6, high=4.9, px=.0024, shade=quiet, rise=True)
     cord_(me, "b-rope", q)
     lac(me, "b-vault", q, colour=(.034, .021, .017), seed=87, rough=.50)  # the ceiling: the same cloth, nearly black, so that only the walls are red
-    hammered(me, "b-stalk", "gold", q, .4, .014, .00005, px=.0008, seed=54, old=(.05, .75), rough=(.40, .50, .6))
+    hammered(me, "b-stalk", "gold", q, .4, .014, .00005, px=.0008, seed=54, old=(.03, .42), rough=(.42, .52, .6))
     hammered(me, "b-cradle", "bronze", q, .8, .022, .00020, px=.0010, seed=88, old=(.1, .7), rough=(.34, .46, .6))
     even(me, "b-felt", q, (.030, .012, .010), .95, 0)
-    even(me, "b-pale", q, (.40, .35, .28), .95, 0)  # linen under the small works: most of them are dark
-    hammered(me, "b-gold", "gold", q, .3, .009, .00005, px=.0005, seed=53, old=(.55, 1.15), rough=(.20, .33, .45))
+    even(me, "b-pale", q, (.150, .128, .100), .95, 0)  # linen under the small works: most of them are dark
+    hammered(me, "b-gold", "gold", q, .3, .009, .00005, px=.0005, seed=53, old=(.45, 1.0), rough=(.24, .35, .46))
     hammered(me, "b-silver", "silver", q, .3, .009, .00005, px=.0005, seed=57, old=(.5, 1.1), rough=(.22, .36, .48))
     hammered(me, "b-brass", "brass", q, 1.2, .022, .00008, px=.0010, seed=4, old=(.44, 1.0), rough=(.18, .34, .45))
     hammered(me, "b-bronze", "dim", q, 1.2, .030, .00030, px=.0010, seed=3, old=(.24, .85), rough=(.25, .40, .5))
