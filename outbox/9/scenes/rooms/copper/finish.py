@@ -8,7 +8,7 @@ import zipfile
 from form import BELLS, ROOMS, __file__ as form_at
 from pathlib import Path
 
-LIVE = ("work", "side", "sheet", "steps", "crown", "under", "ember", "inside", "making")
+LIVE = ("work", "side", "back", "sheet", "steps", "crown", "under", "ember", "inside", "making")
 
 
 KEPT = "https://github.com/craftecosystem-ui/virtual-walkthrough-metal/releases/download/metal-baked/"
