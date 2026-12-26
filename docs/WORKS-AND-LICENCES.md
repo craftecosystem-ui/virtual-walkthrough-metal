@@ -21,7 +21,7 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Thread Bell | 15 | 5 | 10 | 5 |
 | Iron Bell | 11 | 8 | 3 | 0 |
 | Bidri Bell | 9 | 9 | 0 | 0 |
-| Silver Bell | 9 | 9 | 0 | 0 |
+| Silver Bell | 8 | 8 | 0 | 0 |
 | Gold Bell | 11 | 5 | 6 | 0 |
 | Lamp | 33 | 29 | 4 | 24 |
 | The Dancer, crown | 12 | 12 | 0 | 6 |
@@ -29,7 +29,7 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Fire | 8 | 6 | 2 | 0 |
 | Body | 24 | 13 | 11 | 0 |
 | Sky | 6 | 5 | 1 | 0 |
-| **All** | **207** | **151** | **56** | **47** |
+| **All** | **206** | **150** | **56** | **47** |
 
 Works that lie in two rooms: 1. They stand in the row of each room and count once in all.
 

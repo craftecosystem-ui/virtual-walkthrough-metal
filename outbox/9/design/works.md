@@ -112,7 +112,7 @@ State of 24 December 2026, 10:12 UTC. The lists of the brass and the gold bell a
 | 6 | Dish with King Hormizd II or Hormizd III Hunting Lions | 400–600 CE; Iran, Sasanian Empire (224–651 CE) | Cleveland Museum of Art, 1962.150 | CC0 1.0 | Cleveland Museum of Art | [model](https://sketchfab.com/3d-models/57ba611b823b4f9691262876d3ebb9a3), [record](https://clevelandart.org/art/1962.150) | 4.6 × 20.6 × 20.7 | – |
 | 7 | Covered Tureen on Stand (Pot-à-oille) | 1735–38; France, Paris | Cleveland Museum of Art, 1977.182 | CC0 1.0 | Cleveland Museum of Art | [model](https://sketchfab.com/3d-models/a8255220644f492a992d80986b1da8d2), [record](https://www.clevelandart.org/art/1977.182) | 37.6 × 45.4 × 38.0 | – |
 | 8 | Beaker | c. late 600s–early 700s; Central Asia (Sogdiana) or Tibet | Cleveland Museum of Art, 1988.67.2 | CC0 1.0 | Cleveland Museum of Art | [model](https://sketchfab.com/3d-models/e116b0be4ad74b729a3574773ba0ae5f), [record](https://clevelandart.org/art/1988.67.2) | 10.2 × 13.8 × 10.7 | – |
-| 9 | Raft Cup | 1300s–1400s; China, Yuan (1271-1368) or early Ming dynasty (1368-1644) | Cleveland Museum of Art, 1977.7 | CC0 1.0 | Cleveland Museum of Art | [model](https://sketchfab.com/3d-models/a254ffe2ee5f4512a034e666b5eee4bd), [record](https://clevelandart.org/art/1977.7) | 16.2 × 19.1 × 9.9 | – |
+| 9 | (waiting, not shown yet) Raft Cup | 1300s–1400s; China, Yuan (1271-1368) or early Ming dynasty (1368-1644) | Cleveland Museum of Art, 1977.7 | CC0 1.0 | Cleveland Museum of Art | [model](https://sketchfab.com/3d-models/a254ffe2ee5f4512a034e666b5eee4bd), [record](https://clevelandart.org/art/1977.7) | 16.2 × 19.1 × 9.9 | – |
 
 ## Bell of gold
 

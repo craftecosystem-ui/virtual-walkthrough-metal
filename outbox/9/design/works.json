@@ -27,25 +27,25 @@
  },
  "totals": {
   "far": {
-   "works": 207,
-   "triangles": 707768,
-   "bytes": 38807400,
-   "pictureMemoryMB": 392.2,
-   "pictureMemoryOf": 132
+   "works": 206,
+   "triangles": 705386,
+   "bytes": 38558008,
+   "pictureMemoryMB": 389.2,
+   "pictureMemoryOf": 131
   },
   "near": {
-   "works": 207,
-   "triangles": 12142325,
-   "bytes": 438281192,
-   "pictureMemoryMB": 6096.3,
-   "pictureMemoryOf": 132
+   "works": 206,
+   "triangles": 12108327,
+   "bytes": 435792572,
+   "pictureMemoryMB": 6048.3,
+   "pictureMemoryOf": 131
   },
   "full": {
-   "works": 207,
-   "triangles": 49618547,
-   "bytes": 1475296860,
-   "pictureMemoryMB": 22790.6,
-   "pictureMemoryOf": 132
+   "works": 206,
+   "triangles": 49543763,
+   "bytes": 1467131520,
+   "pictureMemoryMB": 22598.6,
+   "pictureMemoryOf": 131
   }
  },
  "works": [
@@ -7677,6 +7677,7 @@
    "licence": "CC0 1.0",
    "licenceLink": "http://creativecommons.org/publicdomain/zero/1.0/",
    "licenceRead": "on the model's own record",
+   "held": "Waiting, not shown yet: its model is being prepared anew and the room has no stand for it so far.",
    "author": "Cleveland Museum of Art",
    "holder": "Cleveland Museum of Art",
    "number": "1977.7",
