@@ -1,3 +1,4 @@
+import { nears, type Corner } from './plot'
 import { azimuth, outline, polar, type Box, type Outline, type Pt, type Shape } from './outline'
 
 export type High = number | ((x: number, z: number) => number)
@@ -33,7 +34,7 @@ export interface Layout<Z extends string = string> {
   state?: () => number
   lands?: readonly Land<Z>[]
 }
-export interface Disc { x: number; z: number; r: number; y0?: number; y1?: number }
+export interface Disc { x: number; z: number; r: number; y0?: number; y1?: number; poly?: readonly Corner[] }
 export interface Place { x: number; y: number; z: number }
 export interface Climb { id: string; path: Place[] }
 
@@ -114,7 +115,7 @@ export function lay<Z extends string>(layout: Layout<Z>): Ground<Z> {
   const blocked = (s: Space<Z>, x: number, z: number, q: typeof solids) => { for (const o of q) if ((o.in ? o.in.has(s.id) : !s.raised) && o.out.holds(x, z, -o.gap) && !o.but.some(([b, p]) => b.holds(x, z, p))) return true; return false }
   const under = (l: readonly number[], y: number) => { let f = -Infinity; for (const v of l) if (v <= y + NEAR && v > f) f = v; return f }
 
-  const free = (x: number, z: number, obstacles: readonly Disc[], f: number | undefined) => { for (const o of obstacles) if (Math.hypot(x - o.x, z - o.z) < o.r + 0.3 && (f === undefined || o.y0 === undefined || o.y1 === undefined || (f + TALL > o.y0 && f < o.y1))) return false; return true }
+  const free = (x: number, z: number, obstacles: readonly Disc[], f: number | undefined) => { for (const o of obstacles) if (nears(o, x, z, 0.3) && (f === undefined || o.y0 === undefined || o.y1 === undefined || (f + TALL > o.y0 && f < o.y1))) return false; return true }
   function walkable(x: number, z: number, y?: number, obstacles: readonly Disc[] = []): boolean {
     const c = cell(x, z)
     for (const s of c.s) {
@@ -203,7 +204,7 @@ export function lay<Z extends string>(layout: Layout<Z>): Ground<Z> {
 
 export function flood(g: Pick<Ground, 'walkable' | 'groundY' | 'stairs'>, from: readonly Place[], step = 0.5, obstacles: readonly Disc[] = []) {
   const key = (i: number, j: number, y: number) => ((i + 1024) * 2048 + j + 1024) * 256 + Math.round(y / NEAR) + 64, B = 6, discs = new Map<number, Disc[]>(), at = (x: number, z: number) => Math.floor(x / B + 200) * 1000 + Math.floor(z / B + 200)
-  for (const o of obstacles) for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const k = at(o.x + a * B, o.z + b * B), l = discs.get(k); if (l) l.push(o); else discs.set(k, [o]) }
+  for (const o of obstacles) for (let n = Math.max(1, Math.ceil((o.r + 0.3) / B)), a = -n; a <= n; a++) for (let b = -n; b <= n; b++) { const k = at(o.x + a * B, o.z + b * B), l = discs.get(k); if (l) l.push(o); else discs.set(k, [o]) }
   const seen = new Set<number>(), all: Place[] = [], ends = g.stairs.flatMap((c) => [[c.path[0], c.path[c.path.length - 1]], [c.path[c.path.length - 1], c.path[0]]] as const), columns = new Map<number, number[]>()
   const visit = (i: number, j: number, y: number) => {
     const x = i * step, z = j * step, f = g.groundY(x, z, y); if (Math.abs(f - y) > 0.55 || !g.walkable(x, z, f, discs.get(at(x, z)))) return

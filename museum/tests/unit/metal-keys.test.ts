@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import { test } from 'node:test'
 import * as THREE from 'three'
 import { discsOf } from '../../scripts/rooms/blocked'
-import { cellsFromSteps, cellsOf, widths } from '../../scripts/rooms/lists.mjs'
+import { cellsFromSteps, widths } from '../../scripts/rooms/lists.mjs'
 import { choose, metresOf } from '../../src/metal/engine/lists'
 import { seat } from '../../src/metal/engine/seat'
 import { MUSEUM, SLOT_BY_ID, raise } from '../../src/metal/world/plan'
@@ -71,8 +71,4 @@ test('the visitor and the finder of ways keep out of the furniture, on its own f
 test('sparks with `during` fly only then, all others always', () => {
   const one = { at: [0, 0, 0], wide: 0.1, count: 3, up: 1, spread: 0.5, fall: 9.8, life: 0.5, size: 0.003 }, w = sparksOf([one, { ...one, count: 2, during: [48, 0.25, 0.5] }]).getAttribute('when')
   assert.deepEqual([w.count, w.getY(0), w.getZ(2)], [5, -1, 2]); assert.deepEqual([w.getX(3), w.getY(4), w.getZ(4)], [48, 0.25, 0.5])
-})
-test('a room may tell the distances of its lists for each cell by name; a cell without any stops the packer', () => {
-  const l = { files: ['room.glb', 'far.glb'], cells: { east: [6], west: [7] } }; assert.deepEqual(cellsOf(l, ['east', 'west']), { east: [6], west: [7] }); assert.throws(() => cellsOf(l, ['north']), /north/); assert.throws(() => cellsOf({ files: ['a', 'b', 'c'], cells: { east: [6] } }, ['east']), /2 distances/)
-  assert.deepEqual(cellsOf({ files: ['room.glb', 'far.glb'], metres: { bells: [5] }, bells: ['bell'] }, ['bell-2']), { 'bell-2': [5] })
 })

@@ -1,6 +1,7 @@
 import type { Cased, Spot3 } from '../world/cases'
 import { BELOW } from '../world/cases'
 import type { Post } from '../world/collide'
+import { outOf } from '../world/plot'
 
 /** Leaning in: while a work is looked at, the eye goes nearer before the lens does. The feet stay where they are. */
 export const LEAN = 0.47, LEAST = 0.3, WITHIN = 2.3
@@ -14,7 +15,7 @@ export function closer({ into, lens }: Lean, k: number, away = 0, free = 0): Lea
 
 /** What stands about: `rounds` are stands and furniture, `works` the works themselves, `wall` tells how far the nearest wall is, up to `most`. */
 export interface About { rounds: Iterable<Post>; works: Iterable<Post>; cases: Iterable<Cased>; wall?: (p: Spot3, most: number) => number }
-const toRound = (p: Spot3, q: Post) => Math.hypot(Math.max(0, Math.hypot(p[0] - q.x, p[2] - q.z) - q.r), Math.max(0, q.y0 - p[1], p[1] - q.y1))
+const toRound = (p: Spot3, q: Post) => Math.hypot(Math.max(0, q.poly ? outOf(q, p[0], p[2]).gap : Math.hypot(p[0] - q.x, p[2] - q.z) - q.r), Math.max(0, q.y0 - p[1], p[1] - (q.top ?? q.y1)))
 function toCase(p: Spot3, s: Cased): number {
   const [w, h, l] = s.case!, a = (s.yaw * Math.PI) / 180, c = -Math.cos(a), n = Math.sin(a), x = p[0] - s.x, z = p[2] - s.z, lo = s.y - BELOW
   return Math.hypot(Math.max(0, Math.abs(x * c - z * n) - w / 2), Math.max(0, lo - p[1], p[1] - lo - h), Math.max(0, Math.abs(x * n + z * c) - l / 2))

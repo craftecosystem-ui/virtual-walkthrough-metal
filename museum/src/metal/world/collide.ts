@@ -1,9 +1,10 @@
 import * as THREE from 'three'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { ExtendedTriangle, MeshBVH, type SerializedBVH } from 'three-mesh-bvh'
+import { outOf, type Corner } from './plot'
 
 const V = THREE.Vector3
-export interface Post { x: number; z: number; r: number; y0: number; y1: number }
+export interface Post { x: number; z: number; r: number; y0: number; y1: number; poly?: readonly Corner[]; /** The true top, where nobody shall jump onto it and `y1` is higher. */ top?: number }
 export interface Mover {
   readonly y: number; readonly dy: number
   holds(x: number, z: number): boolean
@@ -83,7 +84,7 @@ export class Collider {
       })
       for (const c of this.posts) {
         if (p.y + hi < c.y0 || p.y > c.y1) continue
-        const dx = p.x - c.x, dz = p.z - c.z, q = Math.hypot(dx, dz), dep = c.r + r - q; if (dep > best) { best = dep; if (q > 1e-4) { nx = dx / q; nz = dz / q } else { nx = 1; nz = 0 } ny = 0 }
+        const dx = p.x - c.x, dz = p.z - c.z, q = Math.hypot(dx, dz); let dep = c.r + r - q; if (c.poly) { if (dep <= best) continue; const o = outOf(c, p.x, p.z); dep = r - o.gap; if (dep > best) { best = dep; nx = o.nx; ny = 0; nz = o.nz } continue } if (dep > best) { best = dep; if (q > 1e-4) { nx = dx / q; nz = dz / q } else { nx = 1; nz = 0 } ny = 0 }
       }
       for (const m of this.movers) { const q = m.shove(p, lo, hi, r); if (q && q.dep > best) { best = q.dep; nx = q.x; ny = 0; nz = q.z } }
       if (best <= 1e-4) return

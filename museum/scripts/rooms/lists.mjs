@@ -15,11 +15,14 @@ export function widths(nodes) {
   return Object.fromEntries(Object.entries(box).map(([k, b]) => [k, Math.min(b[2] - b[0], b[3] - b[1]) / 2]))
 }
 
-/** The distances of every cell: a room gives them for each cell by its name (`cells`), or for groups of cells (`metres`). */
+/** The distances of each cell from the lists of a room: told for groups of names (`metres` beside the groups), or for each cell by its own name (`cells`). */
 export function cellsOf(lists, cells) {
-  const out = {}, own = lists.cells
+  const out = {}
+  if (lists.cells) {
+    for (const cell of new Set([...cells, ...Object.keys(lists.cells)])) { const m = lists.cells[cell]; if (!cells.includes(cell)) throw new Error(`lists: no mesh belongs to the cell ${cell}`); if (!m) throw new Error(`lists: no distances for the cell ${cell}`); if (m.length !== lists.files.length - 1 || m.some((v, i) => !(v > (m[i - 1] ?? 0)))) throw new Error(`lists: ${cell} needs ${lists.files.length - 1} distances that grow`); out[cell] = m }
+    return out
+  }
   for (const cell of cells) {
-    if (own) { const m = own[cell]; if (!m) throw new Error(`lists: no distances for the cell ${cell}`); if (m.length !== lists.files.length - 1 || m.some((v, i) => !(v > (m[i - 1] ?? 0)))) throw new Error(`lists: ${cell} needs ${lists.files.length - 1} distances that grow`); out[cell] = m; continue }
     const [group] = Object.keys(lists.metres).flatMap((g) => (lists[g] ?? []).filter((p) => cell.startsWith(p)).map((p) => [g, p.length])).sort((a, b) => b[1] - a[1])[0] ?? []
     if (!group) throw new Error(`lists: no distances for the cell ${cell}`)
     const m = lists.metres[group]; if (m.length !== lists.files.length - 1 || m.some((v, i) => !(v > (m[i - 1] ?? 0)))) throw new Error(`lists: ${group} needs ${lists.files.length - 1} distances that grow`)
