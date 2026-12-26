@@ -75,6 +75,9 @@ export function wanted(pieces, dims, have) {
   return { files, missing }
 }
 
+/** The works whose measures are of another file than the one that is shown: `sizes` are the bytes of the files that were taken. Their new measures wait in measures.json, or have still to be written. */
+export const stale = (pieces, dims, sizes) => pieces.flatMap((p) => { const id = p.model.replace(/^\/pieces\//, ''), is = sizes[`${id}.glb`], told = dims[p.id]?.bytes; return is !== undefined && told !== undefined && is !== told ? [{ id: p.id, is, told }] : [] })
+
 const github = (u) => fetch(`https://api.github.com/repos/${REPO}/${u}`, { headers: { accept: 'application/vnd.github+json', ...(process.env.GITHUB_TOKEN && { authorization: `Bearer ${process.env.GITHUB_TOKEN}` }) } })
 const ask = async (u) => { const r = await github(u); if (!r.ok) throw new Error(`GitHub answers ${r.status} for ${u}`); return r.json() }
 async function assets(tag) {
@@ -112,9 +115,9 @@ export async function works(to) {
   const hold = fs.mkdtempSync(path.join(os.tmpdir(), 'works-')), last = new Map()
   try {
     for (const [k, a] of l.works.entries()) { const at = path.join(hold, String(k)); await fetched(a, at); for (const f of kept(a, fs.readdirSync(at, { recursive: true }).map(String).filter((f) => f.endsWith('.glb')))) last.set(path.basename(f), path.join(at, f)) }
-    const { files, missing } = wanted(table(path.join(META, 'world/collection.json')), table(path.join(META, 'content/dims.json')), last)
+    const pieces = table(path.join(META, 'world/collection.json')), dims = table(path.join(META, 'content/dims.json')), { files, missing } = wanted(pieces, dims, last)
     fs.mkdirSync(to, { recursive: true }); for (const f of files) fs.copyFileSync(last.get(f), path.join(to, f))
-    return { files, missing, heavy: heavyFar(Object.fromEntries(files.filter((f) => f.endsWith('.far.glb')).map((f) => [f.slice(0, -8), trianglesOf(fs.readFileSync(path.join(to, f)))])), l.far) }
+    return { files, missing, stale: stale(pieces, dims, Object.fromEntries(files.map((f) => [f, fs.statSync(path.join(to, f)).size]))), heavy: heavyFar(Object.fromEntries(files.filter((f) => f.endsWith('.far.glb')).map((f) => [f.slice(0, -8), trianglesOf(fs.readFileSync(path.join(to, f)))])), l.far) }
   } finally { fs.rmSync(hold, { recursive: true, force: true }) }
 }
 
@@ -125,6 +128,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     console.log(`${Object.keys(l.rooms).length} rooms and ${l.works.length} archives of works are entered, ${(size / 1e9).toFixed(2)} GB in ${all.length} files; refused by name: ${Object.keys(l.refused).join(', ')}`)
     for (const n of notes) console.log(`note: ${n}`); for (const w of wrong) console.log(`WRONG: ${w}`); if (wrong.length) process.exitCode = 1; else console.log('every archive is there with the digest that is entered')
   } else if (what === 'room' && a && b) await room(a, b)
-  else if (what === 'works' && a) { const { files, missing, heavy } = await works(a); fs.writeFileSync(path.join(HERE, 'works.json'), `${JSON.stringify({ files: Object.fromEntries(files.sort().map((f) => [f, createHash('sha256').update(fs.readFileSync(path.join(a, f))).digest('hex')])), missing: missing.map(({ id, slot, no }) => ({ id, slot, no })) }, null, 1)}\n`); console.log(`${files.length} files of works`); for (const m of missing) console.log(`missing: ${m.id} "${m.title}" on ${m.slot}: ${m.no.join(' ')}`); for (const h of heavy) console.log(`note: the far file of ${h.id} has ${h.triangles} triangles, the limit is ${h.most}`) }
+  else if (what === 'works' && a) { const { files, missing, heavy, stale: old } = await works(a); fs.writeFileSync(path.join(HERE, 'works.json'), `${JSON.stringify({ files: Object.fromEntries(files.sort().map((f) => [f, createHash('sha256').update(fs.readFileSync(path.join(a, f))).digest('hex')])), missing: missing.map(({ id, slot, no }) => ({ id, slot, no })) }, null, 1)}\n`); console.log(`${files.length} files of works`); for (const m of missing) console.log(`missing: ${m.id} "${m.title}" on ${m.slot}: ${m.no.join(' ')}`); for (const h of heavy) console.log(`note: the far file of ${h.id} has ${h.triangles} triangles, the limit is ${h.most}`); for (const o of old) console.log(`WRONG: the measures of ${o.id} are of a file of ${o.told} bytes, the one shown has ${o.is}: run node scripts/deploy/measures.mjs`); if (old.length) process.exitCode = 1 }
   else { console.log('gather.mjs check | room <id> <folder> | works <folder>'); process.exitCode = 1 }
 }
