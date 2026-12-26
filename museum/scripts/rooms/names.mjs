@@ -42,6 +42,9 @@ export function mirrored(beams, dark = []) {
   return beams.filter((b) => !out.has(b))
 }
 
+/** The shadow maps of the skins name their lamps by number. When lamps leave the list the numbers move: `place` tells for each old number the new one, -1 for a lamp that is gone. Its layer stays and serves nobody. */
+export const renumbered = (skins, place) => Object.fromEntries(Object.entries(skins ?? {}).map(([k, s]) => [k, s.shadow ? { ...s, shadow: { ...s.shadow, beams: s.shadow.beams.map((n) => (n < 0 ? -1 : place[n] ?? -1)) } } : s]))
+
 /** The lamps to leave out of the highlights: those with the word `try` only when that word is asked for. */
 export const chosen = (dark = [], tries = []) => dark.filter((d) => !d.try || tries.includes(d.try)).map(({ try: _, ...what }) => what)
 

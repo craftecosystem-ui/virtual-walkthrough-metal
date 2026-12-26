@@ -6,6 +6,7 @@ export interface Work { id: string; title: string; slot: string; turn?: number; 
 export function worksOf(list: readonly object[], sizes: object): Work[]
 export function casesOf(room: { stands?: object }): Record<string, { case: number[]; open?: boolean; pose?: number[][]; shift?: number[] }>
 export function chosen(dark?: readonly object[], tries?: readonly string[]): object[]
+export function renumbered<S extends { shadow?: { file: string; box: number[]; beams: number[] } }>(skins: Record<string, S> | undefined, place: readonly number[]): Record<string, S>
 export function mirrored<T extends object>(beams: readonly T[], dark?: readonly object[]): T[]
 export function halfPacked(names: Record<string, string>, skins: Record<string, { files?: object; colour?: string; normal?: string; orm?: string }>): string[]
 export function panesIn(beams: readonly object[], what: { count: number; size: number[] }): [number, number]

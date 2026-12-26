@@ -14,6 +14,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { levels, told, weighed } from './count.mjs'
 import { list, room as fetchRoom } from './gather.mjs'
+import { renumbered } from '../rooms/names.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), PUBLIC = path.join(ROOT, 'public'), INDEX = path.join(PUBLIC, 'rooms/index.json'), CASES = path.join(ROOT, 'src/metal/content/cases.json'), read = (f) => JSON.parse(fs.readFileSync(f, 'utf8'))
 /** Every address of a file in an entry of the index. */
@@ -48,9 +49,14 @@ function exposed(id, file) {
   const room = read(file), mine = list().rooms[id].expose; if (room.expose !== undefined && room.expose !== mine) throw new Error(`${id}: the bake asks for an exposure of ${room.expose} stops, entered is ${mine}`)
   fs.writeFileSync(file, JSON.stringify({ ...room, expose: mine }))
 }
+/** A room with the lamps that metal mirrors, out of `all`, and the shadow maps of its skins with their new numbers. `shadows`: shadow.json of the bake, which holds over what the room itself says. `lights`: every lamp that gives light, for the packer alone: their shadows lie in the stored light, mirrored or not. */
+export function lampsIn(room, all, shadows = {}) {
+  let n = 0; const place = all.map((b) => (b.gleam === false ? -1 : n++))
+  return { ...room, beams: mirroredOnly(all), lights: all, skins: renumbered(Object.fromEntries(Object.entries(room.skins ?? {}).map(([k, s]) => [k, shadows[k] ? { ...s, ...shadows[k] } : s])), place) }
+}
 function lit(id, file) {
   const at = path.join(ROOT, 'scripts/rooms/beams', `${id}-${list().rooms[id].bake}.json`), room = read(file), all = fs.existsSync(at) ? read(at) : room.beams; if (!all?.length) return
-  const was = room.beams?.length ?? 0; room.beams = mirroredOnly(all); fs.writeFileSync(file, JSON.stringify(room)); console.log(`${id}: ${room.beams.length} lamps are mirrored, ${was} in the bake; ${all.length - room.beams.length} only give light`)
+  const was = room.beams?.length ?? 0, shadows = path.join(path.dirname(file), 'shadow.json'), now = lampsIn(room, all, fs.existsSync(shadows) ? read(shadows) : {}); fs.writeFileSync(file, JSON.stringify(now)); console.log(`${id}: ${now.beams.length} lamps are mirrored, ${was} in the bake; ${all.length - now.beams.length} only give light`)
 }
 const head = (f) => { const b = Buffer.alloc(1024), h = fs.openSync(f, 'r'); fs.readSync(h, b, 0, 1024, 0); fs.closeSync(h); return b }
 

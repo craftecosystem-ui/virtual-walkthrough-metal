@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { test } from 'node:test'
+import zlib from 'node:zlib'
+import { Document, NodeIO } from '@gltf-transform/core'
+import { ESLint } from 'eslint'
+import { Box3, Vector3 } from 'three'
+import { DRAWN, namesFrom, namesOf, seenIn, type Beam, type Named } from '../../src/metal/engine/beams'
+import { namesOfRoom } from '../../scripts/rooms/names-of'
+
+/** The lamps a cell names, each with the bits of its corners, read as the shader reads them. */
+const known = ({ who }: Named, c: number) => Array.from({ length: DRAWN }, (_, m) => [(who[c * 4 + Math.floor(m / 3)] >>> (10 * (m % 3))) & 1023, (who[c * 4 + 2 + (m >> 2)] >>> (8 * (m & 3))) & 255]).filter(([n]) => n !== 1023)
+
+test('no script of the packer uses a name that it does not have', async () => {
+  const found = await new ESLint({ overrideConfig: { rules: { 'no-undef': 'error' } } }).lintFiles(['scripts/rooms/*.mjs', 'scripts/deploy/*.mjs', 'scripts/pieces/*.mjs', 'scripts/plan/*.mjs'])
+  assert.ok(found.some((f) => f.filePath.endsWith('pack.mjs'))); assert.deepEqual(found.flatMap((f) => f.messages.filter((m) => m.ruleId === 'no-undef' || m.fatal).map((m) => `${path.basename(f.filePath)}:${m.line} ${m.message}`)), [])
+})
+test('the lamps of a small room are named for its cells, and a lamp behind a wall is not', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'names-')); t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  const doc = new Document(), buffer = doc.createBuffer(), wall = doc.createMaterial('wall'), floor = [-4, 0, -4, 4, 0, 4, 4, 0, -4, -4, 0, -4, -4, 0, 4, 4, 0, 4], between = [0, 0, -4, 0, 3, -4, 0, 3, 4, 0, 0, -4, 0, 3, 4, 0, 0, 4]
+  const place = doc.createAccessor().setType('VEC3').setArray(Float32Array.from([...floor, ...between])).setBuffer(buffer)
+  doc.createScene().addChild(doc.createNode('room').setMesh(doc.createMesh().addPrimitive(doc.createPrimitive().setAttribute('POSITION', place).setMaterial(wall)))); await new NodeIO().write(path.join(dir, 'room.glb'), doc)
+  const lamp = (x: number) => ({ at: [x, 2.5, 0], to: [x, 0, 0], power: [50, 50, 50], size: [0.3, 0.3] }) as unknown as Beam, r = await namesOfRoom(dir, [lamp(-2), lamp(2)], { min: [-4, 0, -4], max: [4, 3, 4] }, { wall: {} })
+  const file = zlib.gunzipSync(r.file), back = namesFrom(file.buffer.slice(file.byteOffset, file.byteOffset + file.length) as ArrayBuffer)
+  assert.ok(back); assert.deepEqual(back.cells, r.named.cells); assert.deepEqual(back.who, r.named.who); assert.deepEqual(back.more, r.named.more); assert.ok(seenIn(back)!.some((l) => l.length === 1)); const [X, Y, Z] = back.cells, at = (x: number) => known(back, Math.floor(Z / 2) * X * Y + x).map(([n]) => n)
+  assert.equal(at(Math.floor(X / 4))[0], 0); assert.equal(at(Math.floor((X * 3) / 4))[0], 1); const far = Math.floor(Z / 2) * X * Y; assert.ok(known(back, far + 1).every(([n, by]) => n === 0 || by === 0)); assert.ok(seenIn(back)!.length === X * Y * Z)
+})
+test('no lamp ends at the wall of a cell: at a corner all cells that meet there and face it give it the same share', () => {
+  let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, lamps = Array.from({ length: 40 }, () => ({ at: [rnd() * 6, 1 + rnd() * 2, rnd() * 6], to: [rnd() * 6, 0, rnd() * 6], power: [20 + rnd() * 80, 50, 50], cone: 40 + rnd() * 60, blend: 0.5 })) as unknown as Beam[]
+  const sees = (lamp: number, cell: number) => (lamp * 7 + cell * 13) % 5 > 0, named = namesOf(lamps, new Box3(new Vector3(0, 0, 0), new Vector3(6, 3, 6)), sees), [X, Y, Z] = named.cells; let whole = 0, ends = 0
+  for (let k = 1; k < Z; k++) for (let j = 1; j < Y; j++) for (let l = 1; l < X; l++) {
+    const cells = Array.from({ length: 8 }, (_, q) => ((k - (q & 4 ? 1 : 0)) * Y + j - (q & 2 ? 1 : 0)) * X + l - (q & 1 ? 1 : 0)), round = cells.map((c, q) => new Map(known(named, c).map(([n, by]) => [n, (by >> q) & 1])))
+    for (const n of new Set(round.flatMap((m) => [...m.keys()]))) { const all = round.flatMap((m) => m.get(n) ?? []); assert.equal(new Set(all).size, 1, `lamp ${n} at the corner ${l}, ${j}, ${k}: ${all}`); if (all[0]) whole++; else ends++ }
+  }
+  assert.ok(whole > 100 && ends > 100)
+})

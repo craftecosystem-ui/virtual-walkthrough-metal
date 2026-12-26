@@ -1,21 +1,20 @@
 # Body
 
-**Idea.** The room is shaped like a bead: two cups that meet at a seam, strung on a wire. This is our own picture, not a claim about how any bead is made. The wire is a line of gold in the floor that runs through all seven necks.
+**Idea.** The pin leads to the one it held, and nobody is there. Metal holds on to us by three small things: a spring, a pin, a catch. East they are one great clasp of tinned bronze wire, and behind its catch stand ornaments where they are worn.
 
-**At the door.** A small round room of copper, one lit jewel, and through the neck the colour of the next.
+**At the door.** The spring stands close by, taller than a person. Under its bow the pin runs away, and at its end gold rings stand on thin reeds, each where it is worn: someone, and nobody.
 
-**Held back.** Every next bead; the fourth is the largest. East, The Necklace: grains and rosettes, a flower for the ear as large as a shield. West, The Mirror: plain metal and enamel, and a round mirror in every bead.
+**Held back.** The one who is not there. Each ornament stands at a depth of its own along the line from the door: from there they are a person; a step aside, and they are rings, spread over three metres.
 
 | | |
 |---|---|
-| Floor, height | 40.40; 4.86 m under the eye of each cup |
-| Metals | every bead its own. East: copper, blue enamel with gold grains, silver, green enamel with gold rosettes, iron, wine-red enamel with silver grains, bell metal. West: bell metal, blue enamel, copper, wine-red enamel with silver rosettes, silver, green enamel, iron. Gold wire and a string of pearls join them |
-| Pattern | the rosette of the shaft's own lattice for this storey, in the fourth bead and on the halls' outer wall |
-| Light | the jewel, a faint glow from the foot, one small lamp for each piece |
-| Stands | places and radii from `design/plan.json`; works are plain stand-ins |
-| Necks | 2.0 m wide, 2.48 m high |
-| Joints | hall floor starts at r 11.30 under the threshold of the shaft's gate; the wall there is open along the scallops that the shaft's arch laps, the same in all six rings; door to the landing 2.90 by 2.35 m, inside the passage of the stairs; edge r 25.2 |
+| Floor, height | 40.40; 4.52 to 4.82 m under the ceiling |
+| The clasp | one wire, 9.2 m long: pin drawn round and hammered to a point, spring of three turns, bow twisted square, beaten broad with ridges and bosses, twisted again, wound round with its own end; the catch beaten thin and bent under the pin. Tin worn off where hands came |
+| Nobody | 1.65 times life size, from the floor to 2.95 m; gold and silver, made by the museum, after no single work; no face, no name. Each piece is held from below and behind by a gilded reed that stands on the floor; nothing hangs, and there is no figure and no shadow of one |
+| Walls, floor | red lac over felted cloth, in upright lengths, darker upwards; behind the ornaments it grows dark. Floor of dark polished stone, dark ceiling |
+| The straight pin | right of the way, 6.5 m, without spring and catch, the older kind; its head is wound flat like the spring of the clasp, and it points to the same place |
+| Works | on small arms of drawn wire, the true piece near the eye before a cupped leaf of silver lined with felt: the hairpin from Hampi, its sister and a ring on the clasp, seven on the straight pin. Enlarged behind are only those whose scan is fine enough. Places without a work are not built |
+| West, the mirror | the same clasp, open: the pin has sprung out of the catch and swings aside. Where in the east somebody is missing, a hand mirror of polished bronze stands taller than a person, and a circle on the floor before it: here it is whoever comes in. Its face is a little round and holds the room, not a likeness. On the free pin three bronze mirrors, from Greece and China, their worked backs to the front; two are shown larger behind |
+| South, no pin at all | in the south the way leads through a torc of three twisted bronze wires, 5.2 m wide and 4.3 m high, 2.6 m clear between its two scrolls: a ring that holds by its own spring. Its shape follows the true torc from the Hunt Museum, which stands before it in the same axis. In the east a second straight pin, thinner and with a small head, carries ten brooches and pins of one time from the north of Norway, by size |
 
-Build: `bash scenes/rings-high/make.sh body` (shapes only) or `rooms/body/job.json` on GitHub.
-
-**State, 25 December 2026.** Finished and baked: `body-2bba301.zip` in the release `metal-baked`, its skins beside it. `room-check` holds, with stored light and eight captures; 159,380 triangles; 0.00 % of the surface is without light of its own. `pictures/`: gate and rosettes show this bake, the others older rounds (a shinier floor, another lamp in the halls). Weakest: two soft bright spots on the wall on either side of the shaft's gate. No lists for middle and far: they are asked of the bells only.
+**State, 26 December 2026.** Baked as `df96af4`: release `metal-baked`, `body-df96af4.zip` and `body-df96af4-skins.zip`. The room holds: 274,655 triangles near, 11,900 far, exposure 0. Pictures in [pictures](pictures/README.md). Places 1 to 22 in the east and 1 to 13 in the west are those of the room; the numbers after them are kept free along the walls and are not built. Where each work stands, how it is turned and how much it is enlarged is in `stands.json`.
