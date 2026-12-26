@@ -546,11 +546,19 @@ def ceiling(R, a, b):
     lid(R, 11.27, EDGE + .1, a, b, 1)
 
 
+def back(at):
+    """Where nobody stands: at the inner niches toward the shaft, at the spouts and in the halls toward the outer wall."""
+    p = unit(np.array([at[0], 0, at[2]], float))
+    return -p if math.hypot(at[0], at[2]) < 14 else p
+
+
 def room():
     R = Room("lamp")
+    R.back = back
     R.pre, R.part = "l-", "east"
     gallery(R, "east")
     W = Room("w")
+    W.back = back
     W.pre = "l-"
     gallery(W, "west")
     R.mirrored(W.rows, "west")
