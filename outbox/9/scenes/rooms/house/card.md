@@ -1,6 +1,10 @@
 # Card, House
 
-Not baked yet. Drawn with 257,009 triangles near and about 23,000 far; at the door half of the picture is brighter than 40 of 255, and 16 % is darker than 16. The figures of the packed room follow with the bake.
+Baked: `house-6e36c45.zip` (133.0 MB) and `house-6e36c45-skins.zip` (164.7 MB) in the release `metal-baked`; the room check holds.
+
+- 268,085 triangles near in 57 meshes, 23,398 far; light picture 4096 × 4096, one point of it 2.2 cm in the middle; eight panoramas.
+- At the door half of the picture is brighter than 45 of 255, and 14 % is darker than 16.
+- SHA-256: `211ba494e83df154253e2f3d55115322c9237a07978fab16cb69abe99063ee9e` for the room, `90a194755f13c74f1d6efb83c96adc593f400e7fa5c74eaa302cb0b0663924ce` for the skins.
 
 - **Idea:** a home at evening. The works lie on fourteen great swings, on cushions, as things lie at hand in a house. One of them carries nothing: it moves by itself, a few degrees, never twice the same.
 - **Metal:** brass beaten into the pots of the pillars, cast brass for the chains, green bronze scales under the half bowls. **Ground:** ochre lime, polished red oxide with thin brass strips.
