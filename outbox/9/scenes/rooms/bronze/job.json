@@ -1,7 +1,7 @@
 {
  "room": "bronze",
  "web": true,
- "samples": 43,
+ "samples": 42,
  "seconds": 200,
  "exposure": 0,
  "shots": [
@@ -12,6 +12,16 @@
     8.8
    ],
    "az": 282.6,
+   "pitch": 5,
+   "fov": 80
+  },
+  {
+   "name": "second",
+   "from": [
+    24.11,
+    8.8
+   ],
+   "az": 212.4,
    "pitch": 5,
    "fov": 80
   },
@@ -48,6 +58,17 @@
    "judge": "middle"
   },
   {
+   "name": "buddha",
+   "from": [
+    16.16,
+    0.64
+   ],
+   "az": 236.6,
+   "pitch": 3,
+   "fov": 54,
+   "judge": "middle"
+  },
+  {
    "name": "bells",
    "from": [
     181.09,
@@ -57,7 +78,82 @@
    "pitch": -8,
    "fov": 54,
    "judge": "middle"
+  },
+  {
+   "name": "mirror",
+   "from": [
+    203.21,
+    6.689
+   ],
+   "az": 193.4,
+   "pitch": -4,
+   "fov": 54,
+   "judge": "middle"
   }
  ],
- "judge": true
+ "bake": {
+  "samples": 64,
+  "size": 2048
+ },
+ "captures": [
+  {
+   "file": "cap-1.npy",
+   "at": [
+    -35.8465,
+    2.6,
+    14.8481
+   ],
+   "samples": 24,
+   "wide": 2048
+  },
+  {
+   "file": "cap-2.npy",
+   "at": [
+    -36.8956,
+    1.7,
+    8.8367
+   ],
+   "samples": 24,
+   "wide": 2048
+  },
+  {
+   "file": "cap-3.npy",
+   "at": [
+    -36.1237,
+    1.2,
+    14.9629
+   ],
+   "samples": 24,
+   "wide": 2048
+  },
+  {
+   "file": "cap-4.npy",
+   "at": [
+    -36.6341,
+    1.5,
+    20.6715
+   ],
+   "samples": 24,
+   "wide": 2048
+  },
+  {
+   "file": "cap-5.npy",
+   "at": [
+    -35.2922,
+    7.0,
+    14.6185
+   ],
+   "samples": 24,
+   "wide": 2048
+  }
+ ],
+ "shadows": [
+  "clothn",
+  "floor"
+ ],
+ "shadowLamps": {
+  "clothn": [
+   "dance"
+  ]
+ }
 }
