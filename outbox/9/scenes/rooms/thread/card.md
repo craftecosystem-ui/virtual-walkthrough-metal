@@ -22,7 +22,7 @@ The vessel is in no game, and its middle is never shown alone as a picture.
 
 ![The Thread Bell from the door: a net of cast bronze, a broken mould with a bright window, a small horse on a wound pillar, a votive figure before a piece of mould, and a tall horse of clay half laid with threads of wax](look-door.jpg)
 
-**State on 26 December 2026.** Baked as `thread-eb59a4a-check-open` in the release `metal-baked` (SHA-256 df545540a79237756e77380cb6606af67c39221f8868da56a8165e17a4344c6c; skins 2f640450f989c89576024aee6ce22032afd78fdf38d03d7a2620f60e0f52fa42): 119,425 triangles near, 22,332 far, exposure 0, 167 lamps in `beams`, five panoramas. It replaces `thread-b35a57d-check-open`.
+**State on 26 December 2026.** Baked and accepted as `thread-eb59a4a`, in the file `thread-eb59a4a-check-open` of the release `metal-baked` (SHA-256 df545540a79237756e77380cb6606af67c39221f8868da56a8165e17a4344c6c; skins 2f640450f989c89576024aee6ce22032afd78fdf38d03d7a2620f60e0f52fa42): 119,425 triangles near, 22,332 far, exposure 0, 167 lamps in `beams`, five panoramas. It replaces `thread-b35a57d-check-open`.
 
 **Open lines of its check, left on purpose.** The skin of the wall is drawn together under the crown, 12 m up. The wax threads of the horse are pulled along their length on 8 % of their surface; it follows the thread. At both sides of the net's round door the headroom is under 2.1 m; its middle is free.
 
