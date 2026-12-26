@@ -202,7 +202,7 @@ void main(){
 #ifdef SHADED
   vec2 at9=(vL-uShadeAt.xy)*uShadeAt.zw;vec4 arrives=texture(uShade,vec3(at9,0.)),later=texture(uShade,vec3(at9,1.));vec3 F9=vec3(0.),rim9=vec3(0.);float known=0.;
 #endif
-  if(uApart.x>.5){vec3 cell=clamp(g,0.,.99999)*vec3(textureSize(uWho,0));ivec3 own3=ivec3(cell)*ivec3(4,1,1);uvec4 who[4];for(int i=0;i<4;i++)who[i]=texelFetch(uWho,own3+ivec3(i,0,0),0);float fine=1.-smoothstep(.45,.6,rough);cell=fract(cell);cell*=cell*(3.-2.*cell);int names=int(uApart.x+.5);
+  if(uApart.x>.5){vec3 cell=clamp(g,0.,.99999)*vec3(textureSize(uWho,0)/ivec3(4,1,1));ivec3 own3=ivec3(cell)*ivec3(4,1,1);uvec4 who[4];for(int i=0;i<4;i++)who[i]=texelFetch(uWho,own3+ivec3(i,0,0),0);float fine=1.-smoothstep(.45,.6,rough);cell=fract(cell);cell*=cell*(3.-2.*cell);int names=int(uApart.x+.5);
   for(int i=0;i<24;i++){if(i>=names&&fine<=0.)break;uint name=(who[i/12][(i/3)&3]>>uint(10*(i%3)))&1023u,by=(who[2+(i>>4)][(i>>2)&3]>>uint(8*(i&3)))&255u;if(name==1023u)break;if(by==0u)continue;int k=int(name);vec4 A=texelFetch(uLamps,ivec2(k,0),0),B=texelFetch(uLamps,ivec2(k,1),0),C=texelFetch(uLamps,ivec2(k,2),0),S=texelFetch(uLamps,ivec2(k,3),0);
 #ifdef SHADED
     vec4 own9=vec4(equal(uShadeOf[0],vec4(k))),far9=vec4(equal(uShadeOf[1],vec4(k)));float mine=dot(own9+far9,vec4(1.)),come=dot(own9,arrives)+dot(far9,later);
