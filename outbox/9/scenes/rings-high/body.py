@@ -691,8 +691,19 @@ def near_by(row):
 STOUT = ("bar", "clasp", "hoop", "ball", "strand", "stalk")
 
 
+def back(at):
+    """Which way a visitor looks at a thing from the walk on this side, and on: there its light picture begins and ends."""
+    w = np.concatenate([np.linspace(a, b, max(2, int(math.dist(a, b) / .2)), endpoint=False) for line in plan()["routes"]["body"] for a, b in zip(line, line[1:])])
+    d = np.array([at[0], at[2]]) - w  # the west is built as the east: the walk is the same on both sides
+    d = d[w[:, 0] * at[0] >= -.5]
+    far = np.maximum(np.hypot(*d.T), .3)
+    v = (d / far[:, None] ** 3).sum(0)
+    return unit(np.array([v[0], 0, v[1]]))
+
+
 def room():
     R = Room("body")
+    R.back = back
     R.pre, R.tie = "b-", "@"
     both(R, gallery)
     halls(R, P_, "body", Y, EDGE, vault, ENTRY, DOOR, ceiling, side="b-wall", end="b-wall", post=(12.4, 15.2, 21.6, 24.2), lampy=(3.15, 3.15), win=None, extra=lead, parts=(3, 6))

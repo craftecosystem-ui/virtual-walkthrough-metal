@@ -129,6 +129,8 @@ def thinner(shared, q, tol, ang, drop=False):
 class Room:
     """Pieces are grids or triangle lists; `part` (east, west, north, south) keeps what is hidden together apart from the rest."""
 
+    back = None  # a room may tell for a place which way its back is: small round parts then get finer light, with the border of their light picture there
+
     def __init__(self, me):
         self.pre, self.me, self.rows, self.part, self.lamps, self.stands, self.guests, self.spots, self.tie = "v-", me, [], "east", [], {}, [], {}, "."
 
@@ -173,6 +175,9 @@ class Room:
         """prof: (radius, height along the axis)."""
         q = np.asarray(prof, float)
         ax = unit(np.asarray(axis, float))
+        if self.back and share == 1 and not a0 and ax[1] > .99 and up is None and .10 < q[:, 0].max() < .45:  # a stand, a foot: finer light, and its border where nobody stands
+            d = self.back(at)
+            a0, dens = math.atan2(d[0], -d[2]), dens * 3
         b = np.asarray(up if up is not None else ((0, 0, -1) if abs(ax[1]) > .9 else (0, 1, 0)), float)
         b = unit(b - ax * (b @ ax))
         c = np.cross(b, ax)

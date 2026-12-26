@@ -283,7 +283,7 @@ def both(R, gallery):
     R.part = "east"
     gallery(R, False)
     W = Room("w")
-    W.pre = R.pre
+    W.pre, W.back = R.pre, R.back
     gallery(W, True)
     R.mirrored(W.rows, "west")
     R.stands |= W.stands
