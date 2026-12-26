@@ -29,7 +29,7 @@ async function welcome(user: User) {
 const why = (e: unknown): Key => { const s = e instanceof ApiError ? e.status : 0; return s === 401 ? 'account.wrong' : s === 409 ? 'account.taken' : s === 429 ? 'account.many' : s === 0 || s >= 500 ? 'account.offline' : 'account.failed' }
 const attempt = async (f: () => Promise<User>): Promise<Key | null> => { try { await welcome(await f()); return null } catch (e) { return why(e) } }
 export const signIn = (email: string, password: string) => attempt(() => api.auth.login(email.trim(), password))
-export const join = (email: string, password: string, name: string) => attempt(() => api.auth.register(email.trim(), password, name.trim()))
+export const join = (email: string, password: string, name: string) => attempt(async () => { await api.auth.register(email.trim(), password, name.trim()); return api.auth.login(email.trim(), password) })
 export const signInWithGoogle = (credential: string) => attempt(() => api.auth.google(credential))
 export async function signOut() { try { await api.auth.logout() } catch { } googleSignedOut(); store([]); put({ user: null, kept: new Set() }) }
 

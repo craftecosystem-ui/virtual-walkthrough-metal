@@ -38,7 +38,9 @@ export interface UserRow {
   last_login_at: string | null
 }
 
-export const toUser = (r: UserRow): User => ({ id: r.id, email: r.email, displayName: r.display_name, role: r.role, createdAt: r.created_at })
+export const roleOf = (r: Pick<UserRow, 'role' | 'email_verified'>): Role => (Number(r.email_verified) === 1 ? r.role : 'visitor')
+
+export const toUser = (r: UserRow): User => ({ id: r.id, email: r.email, displayName: r.display_name, role: roleOf(r), createdAt: r.created_at })
 
 const SCRYPT = { N: 16384, r: 8, p: 1, keylen: 64 }
 
@@ -156,15 +158,15 @@ export async function syncMasterEntries(db: Db) {
 }
 
 export async function computeRole(db: Db, u: Pick<UserRow, 'email' | 'email_verified' | 'manual_role'>): Promise<Role> {
-  const verified = Number(u.email_verified) === 1
-  if (verified && isMasterEmail(u.email)) return 'master'
-  return maxRole(verified ? await accessRoleFor(db, u.email) : null, u.manual_role)
+  if (Number(u.email_verified) !== 1) return 'visitor'
+  if (isMasterEmail(u.email)) return 'master'
+  return maxRole(await accessRoleFor(db, u.email), u.manual_role)
 }
 
 export function computeRoleFromList(list: AccessList, u: Pick<UserRow, 'email' | 'email_verified' | 'manual_role'>): Role {
-  const verified = Number(u.email_verified) === 1
-  if (verified && isMasterEmail(u.email)) return 'master'
-  return maxRole(verified ? accessRoleFromList(list, u.email) : null, u.manual_role)
+  if (Number(u.email_verified) !== 1) return 'visitor'
+  if (isMasterEmail(u.email)) return 'master'
+  return maxRole(accessRoleFromList(list, u.email), u.manual_role)
 }
 
 export async function syncRole(db: Db, userId: string): Promise<Role | undefined> {

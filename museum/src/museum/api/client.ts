@@ -163,7 +163,7 @@ export const api = {
 
   auth: {
     register: (email: string, password: string, displayName: string) =>
-      request<User>('POST', '/auth/register', { email, password, displayName }),
+      request<{ ok: true }>('POST', '/auth/register', { email, password, displayName }),
     login: (email: string, password: string) => request<User>('POST', '/auth/login', { email, password }),
     google: (credential: string) => request<User>('POST', '/auth/google', { credential }),
     logout: () => request<{ ok: true }>('POST', '/auth/logout'),

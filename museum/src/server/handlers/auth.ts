@@ -1,10 +1,12 @@
 import 'server-only'
 import { createRemoteJWKSet, errors as joseErrors, jwtVerify, type JWTPayload } from 'jose'
+import { audit } from '../audit'
 import {
   createUser,
   endSession,
   findUserByEmail,
   getUserRow,
+  hashPassword,
   isEmail,
   recordSignIn,
   startSession,
@@ -12,6 +14,7 @@ import {
   type UserRow,
 } from '../auth'
 import { config } from '../config'
+import type { Db } from '../db'
 import { route } from '../http'
 import { createRateLimiter, fail, isRecord } from '../util'
 
@@ -29,11 +32,15 @@ export const register = route(async (c) => {
   if (!isEmail(email)) return fail(400, 'A valid email is required')
   if (password.length < 8 || password.length > 200) return fail(400, 'Password must be at least 8 characters')
   if (!displayName || displayName.length > 60) return fail(400, 'Display name is required (max 60 characters)')
-  if (await findUserByEmail(c.db, email)) return fail(409, 'An account with this email already exists')
-  const created = await createUser(c.db, email, password, displayName)
-  await startSession(c.db, c.headers, created.id)
-  c.status = 201
-  return recordSignIn(c.db, created.id)
+  if (await findUserByEmail(c.db, email)) await hashPassword(password)
+  else {
+    try {
+      await createUser(c.db, email, password, displayName)
+    } catch (err) {
+      if (!(await findUserByEmail(c.db, email))) throw err
+    }
+  }
+  return { ok: true }
 })
 
 export const login = route(async (c) => {
@@ -86,6 +93,53 @@ async function verifyGoogleIdToken(credential: string): Promise<GoogleClaims> {
   }
 }
 
+export interface GoogleIdentity {
+  sub: string
+  email: string
+  name: string
+}
+
+export async function googleAccount(db: Db, { sub, email, name }: GoogleIdentity): Promise<UserRow | undefined> {
+  const user = await db.one<UserRow>('SELECT * FROM users WHERE google_sub = $1', [sub])
+  if (user?.email === email) {
+    if (Number(user.email_verified) !== 1) await db.run('UPDATE users SET email_verified = 1 WHERE id = $1', [user.id])
+    return user
+  }
+  const byEmail = await db.one<UserRow>('SELECT * FROM users WHERE email = $1', [email])
+  if (user && !byEmail) {
+    await db.run("UPDATE users SET email = $1, email_verified = 1, manual_role = NULL, role = 'visitor' WHERE id = $2", [email, user.id])
+    if (user.manual_role && user.manual_role !== 'visitor') {
+      await audit(db, null, {
+        action: 'users.role',
+        targetKind: 'user',
+        targetId: user.id,
+        summary: `${user.email} is now ${email} at Google: the ${user.manual_role} role given to the old address has ended`,
+        detail: { email, role: 'visitor', before: user.manual_role },
+        shared: true,
+      })
+    }
+    return user
+  }
+  if (byEmail?.google_sub) return fail(409, 'This email is linked to a different Google account')
+  if (byEmail) {
+    await db.tx(async (q) => {
+      if (user) await q.run("UPDATE users SET google_sub = NULL, email_verified = 0, role = 'visitor' WHERE id = $1", [user.id])
+      if (Number(byEmail.email_verified) !== 1) {
+        await q.run("UPDATE users SET password_hash = '' WHERE id = $1", [byEmail.id])
+        await q.run('DELETE FROM sessions WHERE user_id = $1', [byEmail.id])
+      }
+      const linked = await q.run('UPDATE users SET google_sub = $1, email_verified = 1 WHERE id = $2 AND google_sub IS NULL', [sub, byEmail.id])
+      if (!linked) fail(409, 'This email is linked to a different Google account')
+    })
+    return byEmail
+  }
+  try {
+    return await getUserRow(db, (await createUser(db, email, null, (name.trim() || email.slice(0, email.indexOf('@'))).slice(0, 60), { emailVerified: true, googleSub: sub })).id)
+  } catch {
+    return db.one<UserRow>('SELECT * FROM users WHERE google_sub = $1', [sub])
+  }
+}
+
 export const google = route(async (c) => {
   if (!config.googleClientId) return fail(503, 'Google sign-in isn’t available here. Use your email and password instead.')
   if (!googleLimit(c.ip)) return fail(429, 'Too many sign-in attempts, try again in a minute')
@@ -99,32 +153,8 @@ export const google = route(async (c) => {
   if (!email || !isEmail(email)) return fail(400, 'Your Google account has no usable email address')
   if (claims.email_verified !== true && claims.email_verified !== 'true') return fail(403, 'Your Google email address is not verified')
 
-  const db = c.db
-  let user = await db.one<UserRow>('SELECT * FROM users WHERE google_sub = $1', [sub])
-  if (!user) {
-    const byEmail = await db.one<UserRow>('SELECT * FROM users WHERE email = $1', [email])
-    if (byEmail) {
-      if (byEmail.google_sub && byEmail.google_sub !== sub) return fail(409, 'This email is linked to a different Google account')
-      const takeover = Number(byEmail.email_verified) !== 1
-      if (takeover) {
-        await db.run("UPDATE users SET password_hash = '' WHERE id = $1", [byEmail.id])
-        await db.run('DELETE FROM sessions WHERE user_id = $1', [byEmail.id])
-      }
-      await db.run('UPDATE users SET google_sub = $1, email_verified = 1 WHERE id = $2', [sub, byEmail.id])
-      user = await getUserRow(db, byEmail.id)
-    } else {
-      const name = (typeof claims.name === 'string' && claims.name.trim()) || email.slice(0, email.indexOf('@'))
-      try {
-        const created = await createUser(db, email, null, name.slice(0, 60), { emailVerified: true, googleSub: sub })
-        user = await getUserRow(db, created.id)
-      } catch {
-        user = await db.one<UserRow>('SELECT * FROM users WHERE google_sub = $1', [sub])
-      }
-    }
-  } else if (user.email !== email && !(await findUserByEmail(db, email))) {
-    await db.run('UPDATE users SET email = $1, email_verified = 1 WHERE id = $2', [email, user.id])
-  }
+  const user = await googleAccount(c.db, { sub, email, name: typeof claims.name === 'string' ? claims.name : '' })
   if (!user) return fail(500, 'Could not create the account, please try again')
-  await startSession(db, c.headers, user.id)
-  return recordSignIn(db, user.id)
+  await startSession(c.db, c.headers, user.id)
+  return recordSignIn(c.db, user.id)
 })
