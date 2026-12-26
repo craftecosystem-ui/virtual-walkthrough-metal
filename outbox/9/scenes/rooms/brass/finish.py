@@ -21,6 +21,7 @@ def main():
         s["large" if w.get("large") else "small"] = {"file": w["id"], **more, **({"scale": w["scale"]} if w.get("large") else {})}
     for s in q["stands"].values():
         s.update({k: s["small"][k] for k in ("pose", "shift") if s.get("small", {}).get(k)})
+    q["polished"] = {"skins": ["floor"], "y": 0}
     p.write_text(json.dumps(q, indent=1), encoding="utf-8")
 
 
