@@ -22,5 +22,5 @@ test('two works that belong on one stand are drawn together, any other is taken 
 })
 test('a picture is final when it no longer changes, and a black one never is', () => {
   const grey = (v: number, off = 0) => Buffer.from(Array.from({ length: 5000 }, (_, i) => (i < off ? v + 40 : v)))
-  assert.ok(sameShot(grey(90), grey(90))); assert.ok(sameShot(grey(90), grey(94))); assert.ok(sameShot(grey(90), grey(90, 10))); assert.ok(!sameShot(grey(90), grey(90, 11))); assert.ok(!sameShot(grey(0), grey(0))); assert.ok(!sameShot(grey(90), Buffer.alloc(9))); assert.match(text, /await still\(p, w\.id\)/)
+  assert.ok(sameShot(grey(90), grey(90))); assert.ok(sameShot(grey(90), grey(94))); assert.ok(sameShot(grey(90), grey(90, 10))); assert.ok(!sameShot(grey(90), grey(90, 11))); assert.ok(!sameShot(grey(0), grey(0))); assert.ok(!sameShot(grey(90), Buffer.alloc(9))); assert.match(text, /await still\(p, w\.id, /)
 })

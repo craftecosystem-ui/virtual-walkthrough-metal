@@ -64,8 +64,8 @@ if (what === 'lay' && a) {
 } else if (what === 'draw' && a && b) {
   const { default: pp } = await import('puppeteer-core'), { default: sharp } = await import('sharp'), only = process.env.ROOMS?.split(' ').filter(Boolean) ?? [], all = read(TOLD).filter((w) => !only.length || only.includes(w.room)), W = 960, H = 720, wait = (ms) => new Promise((f) => setTimeout(f, ms)); let wrong = 0; fs.mkdirSync(b, { recursive: true }); write(path.join(b, 'told.json'), all) // what proven.json is written from
   // a picture is final when the work shows the file it asks for and two pictures ten seconds apart are the same and not black, whatever else in the room still loads
-  const still = async (p, id) => {
-    const end = Date.now() + 180000, look = async () => sharp(await p.screenshot()).greyscale().raw().toBuffer(), done = () => p.evaluate((id) => { const e = window.__museum.engine, q = e.placed.get(id), l = q && e.works.wants(q), mine = !!q?.root.visible && !!(q[l] || (l === 'near' && q.full)) && e.post.fade >= 1; return { mine, all: mine && e.house.idle && e.works.idle && e.whole } }, id)
+  const still = async (p, id, most) => {
+    const end = Date.now() + most, look = async () => sharp(await p.screenshot()).greyscale().raw().toBuffer(), done = () => p.evaluate((id) => { const e = window.__museum.engine, q = e.placed.get(id), l = q && e.works.wants(q), mine = !!q?.root.visible && !!(q[l] || (l === 'near' && q.full)) && e.post.fade >= 1; return { mine, all: mine && e.house.idle && e.works.idle && e.whole } }, id)
     while (Date.now() < end) {
       const q = await done(); if (!q.mine) { await wait(500); continue }
       const one = await look(); await wait(q.all ? 2500 : 10000); if (sameShot(one, await look()) && (await done()).mine) return true
@@ -85,9 +85,14 @@ if (what === 'lay' && a) {
           const e = window.__museum.engine, q = e.placed.get(id); if (!q) return false; const size = Math.max(q.tall, q.radius * 2), far = k === 0 ? Math.max(0.35, size * 1.9) : 4, yaw = ((q.slot.yaw + (q.piece.turn ?? 0)) * Math.PI) / 180, mid = [q.slot.x, q.slot.y + q.tall / 2, q.slot.z], c = e.camera
           if (k === 2) e.works.wants = () => 'far'; else delete e.works.wants
           e.teleport(q.slot.x + Math.sin(yaw) * 1.3, q.slot.z - Math.cos(yaw) * 1.3, q.slot.yaw + 180, 0, q.slot.y - 1); e.fov = Math.min(60, Math.max(4, (2 * Math.atan((size * (k ? 1.7 : 0.75)) / far) * 180) / Math.PI))
-          e.rig = () => { c.position.set(mid[0] + Math.sin(yaw) * far * 0.97, mid[1] + far * 0.2, mid[2] - Math.cos(yaw) * far * 0.97); c.up.set(0, 1, 0); c.lookAt(...mid); c.updateMatrixWorld() }; return true
+          const lift = q.tall < q.radius * 0.7 ? 0.707 : 0.2, out = Math.sqrt(1 - lift * lift) // what lies flat is seen from 45 degrees above
+          e.rig = () => { c.position.set(mid[0] + Math.sin(yaw) * far * out, mid[1] + far * lift, mid[2] - Math.cos(yaw) * far * out); c.up.set(0, 1, 0); c.lookAt(...mid); c.updateMatrixWorld() }; return true
         }, w.id, k); if (!there) { wrong++; console.log(`WRONG ${w.id}: not placed on ${w.stand}`); break }
-        await wait(1500); const rest = await still(p, w.id); if (!rest) console.log('not at rest', w.id, await p.evaluate((id) => { const e = window.__museum.engine, q = e.placed.get(id); return JSON.stringify({ house: e.house.idle, works: e.works.idle, whole: e.whole, fade: e.post.fade, wants: q && e.works.wants(q), seen: q?.root.visible }) }, w.id))
+        await wait(1500); let rest = await still(p, w.id, k ? 180000 : 120000)
+        if (!rest && k === 0) { // the camera may stand inside something: then from where a visitor stands
+          await p.evaluate((id) => { const e = window.__museum.engine, q = e.placed.get(id), yaw = ((q.slot.yaw + (q.piece.turn ?? 0)) * Math.PI) / 180, c = e.camera, size = Math.max(q.tall, q.radius * 2), at = [q.slot.x + Math.sin(yaw) * 1.3, e.visitor.pos.y + 1.6, q.slot.z - Math.cos(yaw) * 1.3], mid = [q.slot.x, q.slot.y + q.tall / 2, q.slot.z]; e.fov = Math.min(60, Math.max(4, (2 * Math.atan((size * 0.75) / Math.hypot(at[0] - mid[0], at[1] - mid[1], at[2] - mid[2])) * 180) / Math.PI)); e.rig = () => { c.position.set(...at); c.up.set(0, 1, 0); c.lookAt(...mid); c.updateMatrixWorld() } }, w.id); console.log('from where a visitor stands', w.id); rest = await still(p, w.id, 60000)
+        }
+        if (!rest) console.log('not at rest', w.id, await p.evaluate((id) => { const e = window.__museum.engine, q = e.placed.get(id); return JSON.stringify({ house: e.house.idle, works: e.works.idle, whole: e.whole, fade: e.post.fade, wants: q && e.works.wants(q), seen: q?.root.visible }) }, w.id))
         const step = await p.evaluate((id) => { const q = window.__museum.engine.placed.get(id); return ['far', 'near', 'full'].find((l) => q[l]?.visible) ?? 'none' }, w.id), file = path.join(b, `${room}-${w.id}-${k}.png`); await p.screenshot({ path: file }); shots.push({ file, k, w, text: `${how}: ${step}${rest ? '' : ' (not at rest)'}` }); if (!rest) wrong++; console.log(rest ? 'ok   ' : 'WRONG', w.id, how, step)
       }
     } catch (e) { wrong++; console.log(`WRONG ${room}: ${String(e.message ?? e).slice(0, 300)}`) } finally { await browser.close().catch(() => {}) }
