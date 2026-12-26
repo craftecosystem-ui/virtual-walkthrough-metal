@@ -102,7 +102,7 @@ class Body:
         k0 = Y.rng(79, seed)
         turn = turn or (lambda y: 0 * y)
         R = open_
-        bow = np.radians([0, 24, 46, 68, 90])
+        bow = np.radians([0, 13, 27, 41, 55, 72, 90])
         for arm in arms:
             b0, b1, a0, a1 = arm.cell
             z = arm.s[-1]
@@ -187,6 +187,10 @@ class Body:
                 np.maximum.at(inner, self.id[i], np.broadcast_to(smooth(0, .08, t * (1 - t)) * half / .28, self.id[i].shape))
         wave = lambda lo, hi, k: sum(np.sin(X @ (unit(k0.normal(0, 1, 3)) * 2 * math.pi / k0.uniform(lo, hi)) + k0.uniform(0, 6.3)) for _ in range(k)) / math.sqrt(k)
         d = uneven * wave(.13, .30, 9) + inner * .0042 * wave(.07, .13, 9)
+        d[end] = 0
+        # the edges of the cut are torn, not cut with a knife
+        torn = np.exp(-(cKDTree(mouth).query(X)[0] / .016) ** 2) * half / .37
+        d = d + torn * .0030 * wave(.020, .045, 9)
         d[end] = 0
         self.X = X + N * d[:, None]
         N = self.normals()

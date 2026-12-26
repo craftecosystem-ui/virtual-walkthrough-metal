@@ -491,7 +491,7 @@ def fires(t, z):
     flat(ME, "cold", (.6, .5, .4), t, glow=(6.2, 4.0, 2.1))
     flat(ME, "lampglow", (1, .8, .6), t, glow=(34, 26, 17))
     flat(ME, "standin", (.20, .19, .18), t, metal=1, rough=.6)
-    flat(ME, "mark", (.52, .42, .25), t, metal=.15, rough=.55)
+    flat(ME, "mark", (.30, .27, .22), t, metal=.6, rough=.6)
 
 
 def rivet(t, z):
@@ -600,7 +600,7 @@ def cooling(d):
 
 
 GLOW = V(1.25, .29, .004)
-CORE = V(1.75, .82, .035)
+CORE = V(2.6, 1.45, .16)
 
 
 def heated(c, r, m, d, a):
@@ -614,17 +614,17 @@ def heated(c, r, m, d, a):
 
 def scaled(c, r, m, glow, d, edge, noise_, seed):
     """Forge scale as it is: thin plates with sharp edges, lifted at the rim, black and blue; where one has just sprung off the iron lies bare. Returns the height of it too."""
-    big, fine = noise_(.052, .012, .9, seed), noise_(.016, .004, .6, seed + 1)
-    two, bare_ = noise_(.040, .012, .9, seed + 2), noise_(.075, .02, 1.1, seed + 3)
+    big, fine = noise_(.026, .006, .9, seed), noise_(.009, .003, .6, seed + 1)
+    two, bare_ = noise_(.019, .005, .9, seed + 2), noise_(.045, .010, 1.1, seed + 3)
     most = np.interp(d, [0, .05, .12, .25], [2.0, 1.45, .85, .62])
     s1, s2 = big + .22 * fine - most, two + .22 * fine - most - .65
     p1, p2 = np.clip(s1 / .07 + .5, 0, 1), np.clip(s2 / .07 + .5, 0, 1)
-    lift = p1 * np.exp(-np.clip(s1, 0, 9) / .16) + p2 * np.exp(-np.clip(s2, 0, 9) / .16)
-    h = .0005 * p1 + .0004 * p2 + .0003 * lift
+    lift = p1 * np.exp(-np.clip(s1, 0, 9) / .20) + p2 * np.exp(-np.clip(s2, 0, 9) / .20)
+    h = .0005 * p1 + .0004 * p2 + .0007 * lift
     blue = np.clip(.5 + .4 * bare_, 0, 1)
-    plate = mix(V(.018, .021, .026), V(.030, .036, .048), blue)
+    plate = mix(V(.024, .027, .032), V(.034, .039, .049), blue)
     c = mix(c, plate, np.clip(p1 * .85 + p2 * .3, 0, 1))
-    c = c * (1 + .9 * lift * p1 * smooth(.10, .2, d))[..., None]
+    c = c * (1 + 1.3 * lift * p1 * smooth(.10, .2, d))[..., None]
     off = (1 - p1) * smooth(1.75, 1.95, bare_ + .15 * fine) * smooth(.14, .24, d)
     worn = smooth(.0075, .0025, edge + .0030 * fine) * smooth(-.1, .5, bare_ + .4 * two) * smooth(.12, .22, d)
     shine = np.clip(off * .45 + worn * .85, 0, 1)
@@ -672,15 +672,17 @@ def slits(t, z):
         fine = noise_(.06, .008, 1.1, 0)
         deep, gap = body.dish(some)
         deep, ridge = full(deep) * (1 - .85 * cut), full(smooth(.0007, 0, gap)) * (1 - cut)
-        c = mix(V(.036, .040, .048), V(.078, .084, .098), np.clip(.45 + .14 * a + .10 * fine, 0, 1))
+        c = mix(V(.030, .033, .039), V(.058, .062, .072), np.clip(.45 + .14 * a + .10 * fine, 0, 1))
         c, r, m = mix(c, V(.30, .31, .33), ridge * .02), .46 + .03 * fine - .06 * ridge, .60 + .15 * ridge
         heat = np.maximum(D * (.80 if name == "slit" else 1.05) + .010 * a + 1.2 * (deep - .0025), 0)
         c, r, m, glow = heated(c, r + .22 * cut, m * (1 - .5 * cut), heat, a)
         c, r, m, glow, thick = scaled(c, r, m, glow, heat + .05 * cut * smooth(.0, .1, heat), edge, noise_, 1)
         # the chisel went through in short steps and tore the last of it: low ridges across the cut, and a rough grain
-        rough = (.0016 * step + .0005 * b) * cut
-        sl = slope(gaussian_filter(deep, .0022 / px), px) + slope(gaussian_filter(thick + rough + .00004 * fine, .0015 / px), px)
-        glow = glow * (1 + .16 * step * cut + .05 * b)
+        rough = (.0034 * step + .0008 * b) * cut
+        sl = slope(gaussian_filter(deep, .0022 / px), px) + slope(gaussian_filter(thick + rough + .00004 * fine, .0010 / px), px)
+        # deep in the cut it is hottest; its torn edges have cooled to cherry
+        deepest = smooth(.002, .050, edge + .010 * a)
+        glow = glow * (1 + .34 * step * cut + .05 * b) * np.where(cut > .5, .16 + .95 * deepest ** 1.4, 1 - .55 * np.exp(-(edge / .007) ** 2))
         if name == "slit":  # the faces inside the cut wear the skin "core": the same picture, but its glow is yellow, and it falls off sooner
             glow = np.clip(glow, 0, 1) ** (1 + .5 * cut)
         save(ME, name, np.clip(c, 0, 1), np.clip(r, .2, .9), m, sl, (W, h * px), t, glow=(np.clip(glow, 0, 1), GLOW))

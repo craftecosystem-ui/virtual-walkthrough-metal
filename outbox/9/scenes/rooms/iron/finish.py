@@ -30,6 +30,8 @@ def main():
         del q["stands"][k]
     for s in q["stands"].values():
         s.update({k: s["small"][k] for k in ("pose", "shift") if s.get("small", {}).get(k)})
+    # hammer and hardy share one stand: the room they take, across, upward and forward, round the place of the stand in the way of its works. Data only, the stand is open and has no panes.
+    q["stands"]["iron-10"].update(case=[.42, .28, .42], open=True)
     p.write_text(json.dumps(q, indent=1), encoding="utf-8")
     print("live lamps", len(q["beams"]), "of", len(lights), "; seen in the panoramas", sum(bool(l.get("seen")) for l in lights), "; the others only in the light picture")
 
