@@ -20,8 +20,8 @@ def main():
         s["large" if w.get("large") else "small"] = {"file": w["id"], "at": [round(w[k], 4) for k in "xyz"], "turn": round(w["turn"], 2), "pose": w.get("pose"), "shift": w.get("shift"), **({"scale": w["scale"]} if w.get("large") else {})}
     for s in room["stands"].values():
         s.update({k: s["small"][k] for k in ("pose", "shift") if s.get("small", {}).get(k)})
+    room["polished"] = {"skins": ["floor"], "y": 0}
     p.write_text(json.dumps(room, indent=1), encoding="utf-8")
-    print("live lamps", len(room["beams"]))
 
 
 if __name__ == "__main__":
