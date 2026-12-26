@@ -6,7 +6,7 @@ import path from 'node:path'
 import { test } from 'node:test'
 import { levels, weighed } from '../../scripts/deploy/count.mjs'
 import { archives, compared, faults, list, wanted } from '../../scripts/deploy/gather.mjs'
-import { broken, files, joined, mirroredOnly } from '../../scripts/deploy/rooms.mjs'
+import { broken, files, joined, mirroredOnly, replaced } from '../../scripts/deploy/rooms.mjs'
 import { fresh, shared } from '../../scripts/deploy/fresh.mjs'
 import { mine } from '../../scripts/rooms/shares.mjs'
 
@@ -37,6 +37,7 @@ test('a bake whose check is open is taken only from the run that is named, with 
 test('a work is missing unless every step that is asked for is there; its support and its enlargement come along', () => {
   const p = (id: string) => ({ id, title: id, slot: 'x-1', model: `/pieces/${id}` }), r = wanted([p('a'), p('b'), p('c')], { b: { alone: true } }, new Set(['a.far.glb', 'a.glb', 'a.full.glb', 'a.rest.glb', 'b.glb', 'c.far.glb', 'z.glb', 'a-large.glb', 'a-large.far.glb', 'z-large.glb']))
   assert.deepEqual(r.files, ['a.far.glb', 'a.glb', 'a.full.glb', 'a.rest.glb', 'a-large.far.glb', 'a-large.glb', 'b.glb', 'c.far.glb']); assert.deepEqual(r.missing.map((m) => [m.id, m.no]), [['c', ['.glb', '.full.glb']]])
+  assert.deepEqual(wanted([p('a')], {}, new Map([['a.glb', '/x/a.glb'], ['a-large.glb', '/x/a-large.glb']])).files, ['a.glb', 'a-large.glb'])
 })
 test('a file of a room must be there and be what its name says', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'parts-')), h = createHash('sha256').update('x').digest('hex').slice(0, 8); fs.mkdirSync(path.join(dir, 'skins')); fs.writeFileSync(path.join(dir, `skins/a.${h}.skin`), 'x'); fs.writeFileSync(path.join(dir, 'skins/b.00000000.skin'), 'x')
@@ -64,4 +65,8 @@ test('the pictures of a new bake are shared out: each is made exactly once, and 
 test('only a room whose bake no earlier run has packed counts as new', () => {
   const now = { rooms: { brass: { bake: 'b' }, iron: { bake: 'c' }, copper: { bake: 'd' } } } as never, runs = [{ kept: ['room-brass'], rooms: { brass: { bake: 'b' }, copper: { bake: 'd' } } }, { kept: ['room-iron', 'skins-copper'], rooms: { iron: { bake: 'a' } } }]
   assert.deepEqual(fresh(['brass', 'iron', 'copper'], now, runs), ['iron', 'copper']); assert.deepEqual(shared(['iron'], 2), [{ room: 'iron', share: '1/2', name: 'iron-1' }, { room: 'iron', share: '2/2', name: 'iron-2' }])
+})
+test('corrected places stand in place of those of the bake, but never name another stand; those that are kept belong to a bake of the list', () => {
+  assert.deepEqual(replaced({ id: 'voice', stands: { a: { top: 1 } } }, { a: { top: 2 } }), { id: 'voice', stands: { a: { top: 2 } } }); assert.throws(() => replaced({ stands: { a: {} } }, { b: {} }), /other stands/)
+  const v = list().rooms, dir = new URL('../../scripts/rooms/stands/', import.meta.url); for (const f of fs.readdirSync(dir)) { const [room, bake] = f.replace('.json', '').split('-'); assert.equal(v[room].bake, bake, `${f} belongs to no bake of the list`) }
 })

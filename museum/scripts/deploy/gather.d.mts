@@ -6,6 +6,6 @@ export function list(): List
 export function archives(l: Pick<List, 'rooms' | 'works'>): Archive[]
 export function faults(l: List): string[]
 export function compared(l: List, there: Record<string, Asset[]>): { wrong: string[]; notes: string[] }
-export function wanted(pieces: readonly { id: string; title: string; slot: string; model: string }[], dims: Record<string, { alone?: boolean }>, have: { has(name: string): boolean }): { files: string[]; missing: Missing[] }
+export function wanted(pieces: readonly { id: string; title: string; slot: string; model: string }[], dims: Record<string, { alone?: boolean }>, have: ReadonlySet<string> | ReadonlyMap<string, string>): { files: string[]; missing: Missing[] }
 export function room(id: string, to: string): Promise<string>
 export function works(to: string): Promise<{ files: string[]; missing: Missing[] }>

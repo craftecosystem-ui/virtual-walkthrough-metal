@@ -47,6 +47,13 @@ function lit(id, file) {
 }
 const head = (f) => { const b = Buffer.alloc(1024), h = fs.openSync(f, 'r'); fs.readSync(h, b, 0, 1024, 0); fs.closeSync(h); return b }
 
+/** The places of the works, where their maker corrected them after the bake (scripts/rooms/stands/<room>-<bake>.json). They stand in place of those of the bake, and name the same stands. */
+export function replaced(room, stands) {
+  const a = Object.keys(room.stands ?? {}).sort().join(), b = Object.keys(stands).sort().join(); if (a !== b) throw new Error(`the corrected places name other stands than the bake: ${b} instead of ${a}`)
+  return { ...room, stands }
+}
+function corrected(id, file) { const at = path.join(ROOT, 'scripts/rooms/stands', `${id}-${list().rooms[id].bake}.json`); if (fs.existsSync(at)) { fs.writeFileSync(file, JSON.stringify(replaced(read(file), read(at)))); console.log(`${id}: the places of its works are the corrected ones`) } }
+
 async function share(id, to, which) {
   const hold = fs.mkdtempSync(path.join(os.tmpdir(), 'bake-')), was = fs.readFileSync(INDEX), KEPT = path.join(ROOT, 'node_modules/.cache/skins'), there = () => (fs.existsSync(KEPT) ? fs.readdirSync(KEPT, { withFileTypes: true }).filter((f) => f.isFile()).map((f) => f.name) : []), before = new Set(there())
   try {
@@ -60,7 +67,7 @@ async function one(id, to, more) {
   if (fs.existsSync(path.join(to, 'part.json'))) throw new Error(`${to} holds a room already`)
   const hold = fs.mkdtempSync(path.join(os.tmpdir(), 'bake-')), was = fs.readFileSync(INDEX), cases = fs.readFileSync(CASES), old = JSON.parse(was).rooms[id]
   try {
-    const at = await fetchRoom(id, hold); exposed(id, path.join(at, 'room.json')); lit(id, path.join(at, 'room.json'));
+    const at = await fetchRoom(id, hold); exposed(id, path.join(at, 'room.json')); lit(id, path.join(at, 'room.json')); corrected(id, path.join(at, 'room.json'))
     // a room that is open to the sky is packed with what one sees from it
     if (read(path.join(ROOT, 'scripts/rooms/added.json'))[id]?.rim && !more.some((a) => a.startsWith('--around='))) more = [...more, `--around=${await fetchRoom('outside', path.join(hold, 'around'))}`]
     fs.writeFileSync(INDEX, '{ "rooms": {}, "skins": {} }\n')
