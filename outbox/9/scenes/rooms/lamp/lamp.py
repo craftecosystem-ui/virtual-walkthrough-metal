@@ -656,7 +656,7 @@ def export():
         (Path(WORK) / "shapes" / "lamp" / "next").mkdir(parents=True, exist_ok=True)
         told = apart(R, table)
     R.tie = "@"  # each quarter is a piece of its own for the engine: one near, the others from the far file
-    R.export(table, far=("foot", "<lambda>"), near=("l-inner", "l-wall", "l-rim", "l-bronze", "l-niche", "l-niche2", "l-dark", "l-top", "l-stand", "l-brass", "l-bed", "l-soot", "l-clean", "l-vault"), few={f"l-{k[2:]}": (lambda q, k=k: afar(k, q)) for k in ("v-fire", "v-flame", "v-tip")}, lists={"files": ["room.glb", "far.glb"], "cells": {k: [6] for k in ("east", "west", "north", "south")}}, covers=["lamp-hall-north", "lamp-hall-south", "lamp-east", "lamp-west"], captures=CAPTURES, hull=HULL, blocked=blocked(), shots=[dict(name=k, eye=r3(e), at=r3(a), fov=f) for k, (e, a, f) in SHOTS.items()], flames="flames.npy" if WORK else [], apart=True)
+    R.export(table, polished={"skins": ["l-floor"], "y": Y}, far=("foot", "<lambda>"), near=("l-inner", "l-wall", "l-rim", "l-bronze", "l-niche", "l-niche2", "l-dark", "l-top", "l-stand", "l-brass", "l-bed", "l-soot", "l-clean", "l-vault"), few={f"l-{k[2:]}": (lambda q, k=k: afar(k, q)) for k in ("v-fire", "v-flame", "v-tip")}, lists={"files": ["room.glb", "far.glb"], "cells": {k: [6] for k in ("east", "west", "north", "south")}}, covers=["lamp-hall-north", "lamp-hall-south", "lamp-east", "lamp-west"], captures=CAPTURES, hull=HULL, blocked=blocked(), shots=[dict(name=k, eye=r3(e), at=r3(a), fov=f) for k, (e, a, f) in SHOTS.items()], flames="flames.npy" if WORK else [], apart=True)
     if WORK:
         told()
 
