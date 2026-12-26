@@ -133,6 +133,12 @@ export function pairAt(beams: readonly Beam[], x: number, y: number, z: number):
   for (const g of all) { const k = heads.length > 1 && cos(g.v, heads[1].v) > cos(g.v, heads[0].v) ? 1 : 0; for (let i = 0; i < 3; i++) { sums[k].from[i] += g.v[i]; sums[k].light[i] += g.c[i] * g.all } }
   return sums.map((s) => ({ from: one(s.from), light: s.light }))
 }
+/** How strong the lamps are at a place, each counted to that of the given directions it comes nearest to. */
+export function shareAt(beams: readonly Beam[], x: number, y: number, z: number, heads: readonly V3[]): number[] {
+  const sum = heads.map(() => 0), cos = (a: V3, b: V3) => (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / (long(a) * long(b) || 1)
+  for (const s of sparksOf(beams)) { const g = gather([s], x, y, z); if (g.all > 0) sum[heads.length > 1 && cos(g.v, heads[1]) > cos(g.v, heads[0]) ? 1 : 0] += g.all }
+  return sum
+}
 function meanOf(wide: readonly Spark[], few: readonly Spark[], x: number, y: number, z: number, half: V3) {
   const a = gather(wide, x, y, z), v = [...a.v] as V3, c: V3 = [a.c[0] * a.all, a.c[1] * a.all, a.c[2] * a.all]; let all = a.all; if (!few.length) return a
   for (let i = 0; i < 27; i++) { const b = gather(few, x + ((i % 3) - 1) * half[0] * (2 / 3), y + ((Math.floor(i / 3) % 3) - 1) * half[1] * (2 / 3), z + (Math.floor(i / 9) - 1) * half[2] * (2 / 3)); if (!b.all) continue; all += b.all / 27; for (let m = 0; m < 3; m++) { v[m] += b.v[m] / 27; c[m] += (b.c[m] * b.all) / 27 } }

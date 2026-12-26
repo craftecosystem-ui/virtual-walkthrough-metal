@@ -25,6 +25,8 @@ import { stepOf, type Lod } from './step'
 
 const V = THREE.Vector3
 export type { Lod } from './step'
+/** Above this height, in metres, a work is lit by what reaches it at five heights, from its foot to its top. */
+const TALL = 0.6
 export interface Placed { piece: Piece; slot: P.Slot; root: THREE.Group; far: THREE.Object3D | null; near: THREE.Object3D | null; full: THREE.Object3D | null; rest: THREE.Object3D | null; uniforms: Uniforms; state: 0 | 1 | 2 | 3; radius: number; foot: [number, number, number, number] | null; height: number; tall: number; fade: number; used: number; lost: number; foot_?: { mesh: THREE.Mesh | null; tries: number; next: number }; finish: THREE.Vector4 | null; lamps?: { uKey: [number, number, number]; uRim: [number, number, number] }; fine: [number, number, number]; dims: { w: number; h: number; d: number } | null; /** it has no file for far away: its near file is the first step */ alone: boolean }
 const LEVELS: Lod[] = ['far', 'near', 'full'], FOOT = 5, LOST = 15000, SIGHT = 95, TALLEST = 0.7
 export const REACH: Record<Tier, { full: number; keepFull: number; keepNear: number }> = { low: { full: 1.6, keepFull: 1, keepNear: 9 }, medium: { full: 2.6, keepFull: 2, keepNear: 16 }, high: { full: 4.5, keepFull: 4, keepNear: 28 } }
@@ -66,7 +68,7 @@ export class Works {
   }
   private made(pc: Piece, slot: P.Slot, finish: THREE.Vector4 | null): Placed {
     const root = new THREE.Group(), s = table[plainId(pc.id)]; root.name = pc.id; this.e.scene.add(root)
-    return { piece: pc, slot, root, far: null, near: null, full: null, rest: null, uniforms: { ...this.e.u, ...this.e.house.ofSlot(slot), uExpo: this.e.lights.expo(slot.zone, this.e.u.uExpo), uKeyDir: { value: new V() }, uRimDir: { value: new V() }, uKey: { value: new V(...KEY_LIGHT) }, uRim: { value: new V(...RIM_LIGHT) }, uLampOn: { value: 0 }, uLampP: { value: new V() }, uDull: { value: 1 } }, state: 0, radius: 0.5, foot: null, height: s?.h ?? pc.height, tall: pc.height, fade: 1, used: 0, lost: -1e9, finish, fine: (s?.fine as [number, number, number]) ?? [6, 1.2, 0.4], dims: null, alone: !!s?.alone }
+    return { piece: pc, slot, root, far: null, near: null, full: null, rest: null, uniforms: { ...this.e.u, ...this.e.house.ofSlot(slot), uExpo: this.e.lights.expo(slot.zone, this.e.u.uExpo), uKeyDir: { value: new V() }, uRimDir: { value: new V() }, uKey: { value: new V(...KEY_LIGHT) }, uRim: { value: new V(...RIM_LIGHT) }, uLampOn: { value: 0 }, uLampP: { value: new V() }, uDull: { value: 1 }, uKeyAt: { value: new THREE.Vector4(1, 1, 1, 1) }, uRimAt: { value: new THREE.Vector4(1, 1, 1, 1) }, uSpan: { value: new THREE.Vector2() } }, state: 0, radius: 0.5, foot: null, height: s?.h ?? pc.height, tall: pc.height, fade: 1, used: 0, lost: -1e9, finish, fine: (s?.fine as [number, number, number]) ?? [6, 1.2, 0.4], dims: null, alone: !!s?.alone }
   }
   /** Works that share a case lie in it side by side, and a work with a turn or a shift of its own lies by them. All others keep to their stand. */
   private lay() {
@@ -101,9 +103,10 @@ export class Works {
   private unprop(id: string) { const m = this.props.get(id); if (m) { this.free(m); this.props.delete(id) } }
   /** How high and how wide it stands, once it is posed. */
   private size(q: Placed, w: number, h: number, d: number) { const [x, y, z] = sizeOf(w, h, d, { pose: q.slot.pose }); q.dims = { w, h, d }; q.height = h || 1; q.radius = Math.max(x, z) / 2; q.tall = (y * q.piece.height) / q.height }
-  /** Where a room tells of its lamps, they are these two lamps, in their true places. */
+  /** Where a room tells of its lamps, they are these two lamps, in their true places. A tall work gets at every height what they give there. */
   private aimed(q: Placed) {
-    const l = this.e.house.lampsOn(q.slot, q.slot.y + q.tall / 2), u = q.uniforms; if (!l) return; const none = new V()
+    const half = q.tall > TALL ? q.tall / 2 : 0, mid = q.slot.y + q.tall / 2, l = this.e.house.lampsOn(q.slot, mid, half), u = q.uniforms; if (!l) return; const none = new V()
+    ;(u.uKeyAt.value as THREE.Vector4).fromArray(l[0].gets); (u.uRimAt.value as THREE.Vector4).fromArray(l[1]?.gets ?? [1, 1, 1, 1]); (u.uSpan.value as THREE.Vector2).set(mid, half && 1 / half)
     q.lamps = { uKey: l[0].light, uRim: l[1]?.light ?? [0, 0, 0] }; u.uDull.value = 1 / Math.PI; for (const [k, i] of [['uKey', 0], ['uRim', 1]] as const) { (u[k].value as THREE.Vector3).fromArray(q.lamps[k]); (u[`${k}Dir`].value as THREE.Vector3).copy(l[i]?.from ?? none.set(0, 1, 0)) }
   }
   turn(q: Placed, spin: number) {

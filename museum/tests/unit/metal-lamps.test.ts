@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as THREE from 'three'
-import { lampsOf, lampsOnly, pairAt, strongest, type Beam, ownGleam } from '../../src/metal/engine/beams'
+import { lampsOf, lampsOnly, pairAt, shareAt, strongest, type Beam, ownGleam } from '../../src/metal/engine/beams'
 import { FIRE_FROM, Flames, lowered, smallFlames } from '../../src/metal/engine/flames'
 
 const lamp = (x: number, y: number, z: number, p = 100): Beam => ({ at: [x, y, z], to: [x, y - 1, z], power: [p, p, p], round: 0.5 })
@@ -43,4 +43,9 @@ test('each lamp has a highlight of its own on the high step alone, and not on Ap
 test('the fires under the Round burn half as high and none becomes a small flame', () => {
   assert.deepEqual([...lowered(Float32Array.from([1, 2, 3, 6, 4, 5, 6, 0.75]))], [1, 2, 3, 3, 4, 5, 6, FIRE_FROM]); assert.match(readFileSync('src/metal/engine/house.ts', 'utf8'), /flames\.light\(fire, p\.id, s\.id === 'outside', s\.info\.expose\)/)
   const at = (low: boolean) => [...((new Flames({}, { value: 1 }).light(Float32Array.from([4, 5, 6, 6]), 'a', low).geometry.getAttribute('at') as THREE.BufferAttribute).array)][3]; assert.equal(at(true), 3); assert.equal(at(false), 6)
+})
+test('a narrow lamp that aims at the middle of a tall work gives its foot and its top less', () => {
+  const spot = { at: [0, 1, 3], to: [0, 1, 0], power: [100, 100, 100], cone: 20, blend: 0.5 } as unknown as Beam, wide = { ...spot, at: [3, 1, 0], cone: 120 } as unknown as Beam, l = pairAt([spot, wide], 0, 1, 0), heads = l.map((q) => q.from)
+  const [mid, top, foot] = [1, 1.6, 0.4].map((y) => shareAt([spot, wide], 0, y, 0, heads)), k = heads.findIndex((f) => f[2] > 0.9); assert.equal(heads.length, 2)
+  assert.ok(top[k] < 0.1 * mid[k] && foot[k] < 0.1 * mid[k]); assert.ok(top[1 - k] > 0.8 * mid[1 - k]); assert.ok(Math.abs(mid[0] - Math.max(...l[0].light)) < 0.01 * mid[0])
 })

@@ -9,7 +9,7 @@ import * as P from '../world/plan'
 import { TUBE, type Seen } from '../world/sight'
 import type { Crowd } from '../world/crowd'
 import { parted, unfinished, type Outer } from '../world/shell'
-import { DRAWN, apartOf, namesFrom, gridOf, lampsOf, lampsOnly, merged, nearOf, pairAt, type Apart, type Beam, type Grid } from './beams'
+import { DRAWN, apartOf, namesFrom, gridOf, lampsOf, lampsOnly, merged, nearOf, pairAt, shareAt, type Apart, type Beam, type Grid } from './beams'
 import { Embers } from './embers'
 import { Folk } from './folk'
 import { atStand, capOf, pairOf, type Cap } from './caps'
@@ -191,10 +191,12 @@ export class House {
     const mine = this.atWork(slot); if (mine) return mine
     const key = this.bySpace.has(slot.room) ? slot.room : `zone ${slot.zone}`; let l = this.own.get(key); if (!l) { this.own.set(key, (l = lighting(OUT_OF_DOORS.includes(slot.zone) ? this.cubes.out : this.cubes.in))); const p = this.bySpace.get(slot.room), s = p && this.suites.find((q) => q.places.includes(p)); if (s) discIn(l, s.info) } return l
   }
-  /** The lamps of a room as they reach a work at its place in the museum, without what may stand between: null where a room tells of none, or says `aims: false`, and the work keeps the two lamps of the engine. */
-  lampsOn(slot: P.Slot, y: number): { from: THREE.Vector3; light: V3 }[] | null {
+  /** The lamps of a room as they reach a work at its place in the museum, without what may stand between: null where a room tells of none, or says `aims: false`, and the work keeps the two lamps of the engine. `half`: how far the work reaches up and down from there; `gets` then says how much of each lamp reaches its foot, its lower and its upper quarter and its top. */
+  lampsOn(slot: P.Slot, y: number, half = 0): { from: THREE.Vector3; light: V3; gets: number[] }[] | null {
     const p = this.bySpace.get(slot.room), s = p && this.suites.find((q) => q.places.includes(p)); if (!p || !s?.info.beams?.length || s.info.aims === false || lampsOnly(s.info.beams)) return null
-    const back = p.turn.clone().invert(), at = new THREE.Vector3(slot.x, y, slot.z).applyMatrix4(back), l = pairAt(s.info.beams, at.x, at.y, at.z); return l.length ? l.map((q) => ({ from: new THREE.Vector3(...q.from).transformDirection(p.turn), light: q.light })) : null
+    const back = p.turn.clone().invert(), at = new THREE.Vector3(slot.x, y, slot.z).applyMatrix4(back), l = pairAt(s.info.beams, at.x, at.y, at.z); if (!l.length) return null
+    const [here, ...parts] = half ? [0, -half, -half / 2, half / 2, half].map((d) => shareAt(s.info.beams!, at.x, at.y + d, at.z, l.map((q) => q.from))) : []
+    return l.map((q, i) => ({ from: new THREE.Vector3(...q.from).transformDirection(p.turn), light: q.light, gets: here?.[i] ? parts.map((e) => Math.min(2, e[i] / here[i])) : [1, 1, 1, 1] }))
   }
   /** Whether the true room round a stand is here. */
   ready(slot: P.Slot) { const p = this.bySpace.get(slot.room); return !!p && this.suites.some((q) => q.state === 'here' && q.places.includes(p)) }
