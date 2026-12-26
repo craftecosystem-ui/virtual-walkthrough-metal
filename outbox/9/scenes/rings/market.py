@@ -633,7 +633,7 @@ class Market(Ring):
                     for i in range(n):
                         a = TAU * (i + .5 * (n % 3)) / n + m
                         z = w * rng.uniform(.95, 1.0)
-                        self.weight(b + [r * math.sin(a), h, -r * math.cos(a)], z, 0 if n == 1 else 3, 24 if n == 1 else 10)
+                        self.weight(b + [r * math.sin(a), h, -r * math.cos(a)], z, 0 if n == 1 else 3, 24 if n == 1 else 9)
                     h += .085
             self.more.setdefault("blocked", []).append({"what": "pan of a scale", "floor": self.Y, "high": 1.2, "poly": poly(b)})
             # one shaft of the last day falls on each pan
