@@ -11,7 +11,7 @@ State on 26 December 2026. The bake is `iron-2007665.zip` in the release `metal-
 | Triangles | near 131,629 of 132,000; middle step 91,403; far 22,698 |
 | Meshes | 37 near |
 | Seen from the door | 96,889 triangles, 37 draws, without the works |
-| Lights | 41 beams, two of them without a gleam; the lamp under the dome stands in `lamps` |
+| Lights | 46 beams in `beams.json`, two of them without a gleam; the bake itself holds 41; the lamp under the dome stands in `lamps` |
 | Light picture | 2048 x 2048; one point is 2.7 cm in the middle, 5.5 cm for the coarsest tenth; 256 samples for every piece |
 | Shadow map | the floor, four lamps |
 | Room check | holds, with light and six panoramas; 0.00 % of the surface has no light of its own |
@@ -35,6 +35,7 @@ An enlargement is not a work. A small plate before it names the number of times,
 
 ## For the engine
 
+- **`beams.json` is the whole list of lamps and holds in place of the one in the bake.** No new bake goes with it: the light stored on walls, floor and leaves stays as it was, only the works and the gleam on the metal change.
 - **Exposure 0.** Lamps and glow carry their full strength.
 - **Panoramas:** six; `for` in `job.json` names the skins each is meant for. 1 before the anchor. 2 before the leaves at the back. 3 before the eastern leaves. 4 before the western leaves. 5 inside the western door. 6 inside the eastern door.
 - **Skin `core`** takes the pictures of `slit` with a glow colour of its own.
@@ -43,7 +44,24 @@ An enlargement is not a work. A small plate before it names the number of times,
 ## The anchor
 
 - `6acb87f8` stands at iron-1 in place of the Muse, which is held back and stands in no picture of this bake. Its scan has no colour: the forged iron is made here, darker in the hollows, without runs of rust. The label says so. It is in no game.
-- Seen near it is 0.96 times as bright as its own file and stands out from what is round it by 6.
+- How bright it is, says the next part.
+
+## The lamps after the bake
+
+Drawn twice without a bake and measured against each work's own file; the last trim of the sword guard, the hardy and the anchor is reckoned from the two drawings, not drawn.
+
+| Work | In the bake | With `beams.json` |
+|---|---|---|
+| Anchor from the door, against what is round it | 2 darker | about 9 brighter |
+| Anchor against its file | 1.10 from the door, 0.96 near | about 1.8 from the door, 1.1 near |
+| Sword guard, 5 times | 3.3 | about 1.7 |
+| Lamellophone, 2 times | 2.2 | 1.65 |
+| Lamellophone, true size | 0.4 | 1.17 near |
+| Hardy, 3 times, from the middle | 9.3 | about 1.7 |
+| Hammer, 3 times, near | not measured | 1.45 |
+| Hammer, true size | 2.1 from the middle | 1.03 near |
+
+The hardy is nearly black in its own file; near by it is at 0.5 of it and reads as a dark piece. More light would whiten it from the middle again. The full picture of the bake shows small far works lighter than a quick drawing does; the hardy is reckoned with that.
 
 ## Changed since 29e252b
 
@@ -55,15 +73,15 @@ An enlargement is not a work. A small plate before it names the number of times,
 
 1. The great bar from one metre: the scale lifts at its edges, but its flakes are all of one kind and size, and the cut is brown rather than red above its glowing depth.
 2. The dome is one brown grey from the door; only the seams and the lower courses stand out.
-3. The enlarged sword guard is 3.3 times as bright as its own picture, the enlarged lamellophone 2.2 times. The true lamellophone below it is dark.
+3. The hardy is dark near by, in both sizes. The areca nut scissors, seen from the side, are at 0.2 to 0.7 of their file.
 4. The numbers sit a little left on their plates, and the one before the sword guard touches the edge of its table.
 5. The near list has no room left: 371 triangles under its limit. The file of the lock (`1fce28ba`) is over the limits for works: far 25,640, full 1,157,115 triangles.
 6. Of the borders on the stands 8.4 m still jump by more than 1.3 times, most on stand 7 (2.0 m), stand 3 (1.9 m) and stand 5 (1.8 m). The highest figures are at the ring that holds the mace and other thin pieces; in the pictures of the arms and the mace no border shows.
 7. On the arms the skin of the hot end stops with a hard edge about 42 cm from the cut. It is an edge of the skin, not of the light, and was there before.
-8. From the door the anchor does not stand out: it is 2 darker than what is round it.
+8. The lamp list has been proven in drawings, not yet in the engine.
 9. To give the stands finer light, the hall has 13 % fewer points for each metre than in 29e252b; no difference was seen in the pictures compared (arms, middle).
 10. No time on a graphics card.
 
 ## Pictures
 
-All are from this bake: `look-middle`, `look-door`, `look-anchor`, `look-arms`, `look-bar`, `look-tools`, `look-guard`, `look-mace`, `look-helmet`, `look-floor`.
+All are from this bake, with its own lamps, before `beams.json`: `look-middle`, `look-door`, `look-anchor`, `look-arms`, `look-bar`, `look-tools`, `look-guard`, `look-mace`, `look-helmet`, `look-floor`.
