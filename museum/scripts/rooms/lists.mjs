@@ -15,9 +15,11 @@ export function widths(nodes) {
   return Object.fromEntries(Object.entries(box).map(([k, b]) => [k, Math.min(b[2] - b[0], b[3] - b[1]) / 2]))
 }
 
+/** The distances of every cell: a room gives them for each cell by its name (`cells`), or for groups of cells (`metres`). */
 export function cellsOf(lists, cells) {
-  const out = {}
+  const out = {}, own = lists.cells
   for (const cell of cells) {
+    if (own) { const m = own[cell]; if (!m) throw new Error(`lists: no distances for the cell ${cell}`); if (m.length !== lists.files.length - 1 || m.some((v, i) => !(v > (m[i - 1] ?? 0)))) throw new Error(`lists: ${cell} needs ${lists.files.length - 1} distances that grow`); out[cell] = m; continue }
     const [group] = Object.keys(lists.metres).flatMap((g) => (lists[g] ?? []).filter((p) => cell.startsWith(p)).map((p) => [g, p.length])).sort((a, b) => b[1] - a[1])[0] ?? []
     if (!group) throw new Error(`lists: no distances for the cell ${cell}`)
     const m = lists.metres[group]; if (m.length !== lists.files.length - 1 || m.some((v, i) => !(v > (m[i - 1] ?? 0)))) throw new Error(`lists: ${group} needs ${lists.files.length - 1} distances that grow`)

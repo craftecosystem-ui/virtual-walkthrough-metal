@@ -20,7 +20,7 @@ test('a label that says so is known by its words, and the visitor reads that lin
   assert.match(fs.readFileSync('src/metal/ui/LabelText.tsx', 'utf8'), /part\('unknown'\)/)
 })
 test('works that are not to be shown are named nowhere in what the site reads', () => {
-  const no: string[] = json('scripts/pieces/refused.json'); assert.deepEqual([...no].sort(), ['024b32db', '52a0567c', 'a0f8ccfe', 'a84c35cb', 'fc83df98'])
+  const no: string[] = json('scripts/pieces/refused.json'); assert.deepEqual([...no].sort(), ['024b32db', '52a0567c', 'a0f8ccfe', 'a84c35cb', 'b18ec4cc', 'fc83df98'])
   for (const dir of ['src', 'app', 'public']) for (const f of fs.readdirSync(dir, { recursive: true, encoding: 'utf8' })) {
     for (const id of no) assert.ok(!f.includes(id), `${dir}/${f}`)
     if (/\.(json|ts|tsx|css|svg|txt|md|html|xml)$/.test(f)) { const text = fs.readFileSync(`${dir}/${f}`, 'utf8'); for (const id of no) assert.ok(!text.includes(id), `${id} in ${dir}/${f}`) }
