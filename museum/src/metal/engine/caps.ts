@@ -11,15 +11,17 @@ export const thirdOf = (caps: readonly Cap[]) => caps.findIndex((c, i) => i > pa
 /** The panorama taken at a stand for its own work; -1 where there is none. */
 export const atStand = (caps: readonly Cap[], stand: string) => caps.findIndex((c) => c.works?.includes(stand))
 
-interface Told { hull?: { axis: [number, number] } | null; skins?: object; captures?: (Omit<Cap, 'turns'> & { turns?: [number, number] | boolean })[] }
+interface Told { hull?: { axis: [number, number] } | null; skins?: object; captures?: (Omit<Cap, 'turns'> & { turns?: [number, number] | boolean; /** The skins it was taken for, in the words of a room's maker. */ for?: string[] })[] }
 /** `pair` names the two that serve the whole room, one for each half of it, or three, one for each region, where a room brings more of them by place; the others are packed and kept as `more`, and nobody loads them. */
 type Choice = { [file: string]: { parts?: string[]; turns?: [number, number] | boolean } } & { pair?: never }
 interface Pair { pair: [string, string] | [string, string, string] }
 /** The panoramas of a room.json. What the room says itself counts; a room that says nothing takes the choice kept for it here. `turns: true` means the axis of the room. */
 export function capsOf(room: Told, choice: Choice | Pair = {}) {
   const all = room.captures ?? [], two = choice.pair, caps = all; if (two) return [...(two as string[]).flatMap((f) => all.filter((c) => c.file === f)), ...all.filter((c) => !(two as string[]).includes(c.file)).map((c) => ({ ...c, spare: true }))] as Cap[]
-  const silent = !caps.some((c) => c.parts || c.turns)
-  return caps.map((c) => { const { turns, ...more } = { ...c, ...(silent ? (choice as Choice)[c.file] : undefined) }, axis = turns === true ? room.hull?.axis : turns || undefined; return { ...more, ...(axis && { turns: axis }) } as Cap })
+  const silent = !caps.some((c) => c.parts || c.turns), own = silent && !Object.keys(choice).length
+  /* the first one serves whatever no other names; a skin of the room's drawing that the room does not have is passed over */
+  const meant = (c: { for?: string[] }, i: number) => { const l = own && i ? (c.for ?? []).filter((p) => p in (room.skins ?? {})) : []; return l.length ? { parts: l } : undefined }
+  return caps.map(({ for: f, ...c }, i) => { const { turns, ...more } = { ...c, ...meant({ for: f }, i), ...(silent ? (choice as Choice)[c.file] : undefined) }, axis = turns === true ? room.hull?.axis : turns || undefined; return { ...more, ...(axis && { turns: axis }) } as Cap })
 }
 /** Why the panoramas of a room cannot be used as told; empty when all is well. */
 export function capFaults(room: Told, choice: Choice | Pair = {}) {

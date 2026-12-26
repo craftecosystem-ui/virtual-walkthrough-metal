@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { GIVE, HAZE, HEAD, raw, type Uniforms } from './glsl'
+import { GIVE, HAZE, HEAD, raw, type Uniforms, ONLY } from './glsl'
 
 /** From this height on a flame is a fire: it has tongues and no halo, and its light on the things about it is that of the lamps of its room. */
 export const FIRE_FROM = 0.5
@@ -13,7 +13,7 @@ const VS = `${HEAD}in vec3 position;in vec4 at;in float lit;uniform mat4 modelMa
 void main(){own=lit;at_=(modelMatrix*vec4(at.xyz+vec3(0.,at.w*.5,0.),1.)).xyz;fire=step(${FIRE_FROM.toFixed(2)},at.w);id=fract(dot(at.xz,vec2(.7549,.5698))+at.y*.31);float tall=at.w*(1.+.07*sin(uTime*6.3+id*41.)+.05*sin(uTime*11.7+id*97.));vec4 c=viewMatrix*modelMatrix*vec4(at.xyz,1.);vec3 up=normalize(mat3(viewMatrix)*vec3(0.,1.,0.)),side=normalize(cross(up,-c.xyz)),lean=side*(.05*sin(uTime*3.1+id*63.)+.03*sin(uTime*7.9+id*29.))*tall;
 float px=2.*-c.z/(projectionMatrix[1][1]*uTall),wide=max(tall,px*1.6);k=tall/wide;k*=k;q=mix(vec2(position.x*2.6,position.y*3.6-1.3),vec2(position.x*1.3,position.y*1.16-.04),fire);
 vec3 p=c.xyz+side*(q.x*wide)+up*(tall*.5+(q.y-.5)*wide)+lean*max(q.y,0.);gl_Position=projectionMatrix*vec4(p,1.);vec4 z=projectionMatrix*vec4(p*(1.-min(.45,1.1*wide/max(-c.z,.1))),1.);gl_Position.z=z.z/z.w*gl_Position.w;}`
-const FS = `${HEAD}in vec2 q;in float k;flat in float id;flat in float fire;flat in float own;in vec3 at_;out vec4 o;uniform float uTime;uniform vec3 cameraPosition;${GIVE}${HAZE}uniform vec3 uFlame;
+const FS = `${HEAD}in vec2 q;in float k;flat in float id;flat in float fire;flat in float own;in vec3 at_;out vec4 o;uniform float uTime;uniform vec3 cameraPosition;${GIVE}${ONLY}${HAZE}uniform vec3 uFlame;
 float dot_(vec2 p){vec3 a=fract(p.xyx*vec3(.1031,.1030,.0973));a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
 float grain(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(dot_(i),dot_(i+vec2(1.,0.)),f.x),mix(dot_(i+vec2(0.,1.)),dot_(i+vec2(1.,1.)),f.x),f.y);}
 void main(){
@@ -31,7 +31,7 @@ void main(){
   c*=uFlame.x*mix(.55,1.,deep)*soft;c*=1.-wick;
   vec2 g=vec2(q.x,q.y-.42);float d=length(g),halo=max(1.-d/1.8,0.);
   c+=vec3(1.,.56,.22)*uFlame.y*halo*halo*halo/(1.+d*d*22.);
-  o=give(c*k*own);
+  o=only(give(c*k*own));
 }`
 
 /** A list in two: the small flames, which shine through each other, and the fires. Light alone would turn them white before a bright sky, so they also cover what is behind them; their colours are told as they appear, whatever the exposure of the room. */

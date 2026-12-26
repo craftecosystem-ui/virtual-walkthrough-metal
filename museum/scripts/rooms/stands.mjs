@@ -50,8 +50,8 @@ export const radial = (stands, pattern, drawn) => stands && Object.fromEntries(O
   const s = new RegExp(`^(?:${pattern})$`).test(k) && drawn.find((d) => d.id === k); if (!s) return [k, q]
   const { works, large, ...one } = q; return [k, { ...(works ? one : q), turn: q.turn ?? Math.round((-Math.atan2(s.x, -s.z) * 18000) / Math.PI) / 100 }]
 }))
-/** The stands without the names of works that are not to be shown (`refused`): such a stand stays empty, and nothing tells the visitor's machine what the room was built for. A stand that waits (`waiting`) is not there at all. */
-export const unnamed = (stands, refused) => stands && Object.fromEntries(Object.entries(stands).filter(([, q]) => !q.waiting).map(([k, q]) => { const { second, ...one } = q, s = second && refused.includes(second.work) ? one : q; if (!refused.includes(s.work)) return [k, s]; const { work: _, large: __, ...rest } = s; return [k, rest] }))
+/** The stands without the names of works that are not to be shown (`refused`): such a stand stays empty, and nothing tells the visitor's machine what the room was built for. A stand that waits (`waiting`) is not there at all; one with a `place` is an empty shelf for a work still to come. */
+export const unnamed = (stands, refused) => stands && Object.fromEntries(Object.entries(stands).filter(([, q]) => !q.waiting).map(([k, { place: _place, ...q }]) => { const { second, ...one } = q, s = second && refused.includes(second.work) ? one : q; if (!refused.includes(s.work)) return [k, s]; const { work: _, large: __, ...rest } = s; return [k, rest] }))
 /** What is wrong between the stands of a room and the works that belong on them. `says`: the words of a work. */
 export function strangers(stands, works, says = () => '') {
   const WORDS = ['', '', 'twice|two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen'], out = []
