@@ -29,7 +29,9 @@ function missed(look: Look, eyes: THREE.Vector3[], turns: number, tilts: number[
         if (r < R) { if (p.y > P.FLOORS.crown || p.y < 0 || (r < P.GONG.edge && (was - P.THE_GONG.y) * (p.y - P.THE_GONG.y) <= 0)) break; was = p.y; gap = 0; found++; if (!seen.rooms.has('shaft') || p.y < seen.low || p.y > seen.high) { lost.add(`shaft at ${p.y.toFixed(0)} m from ${e.toArray().map((v) => v.toFixed(1)).join()}`); break } continue }
         was = p.y; if (r < OUT + 0.6 && Math.abs(p.x) < 1.2 && STOPS.some((s) => p.y > s.y && p.y < s.y + 2.6)) { gap = 0; continue }
         if (roof && p.y >= roof.top - 0.15) break
-        const s = spaceAt(p.x, p.y, p.z); if (!s) { gap += 0.35; if (gap > 1.3) break; continue }
+        const s = spaceAt(p.x, p.y, p.z)
+        // out of a doorway into nothing: that is the rock beside it, over the low walls the rough model gives a door
+        if (!s) { gap += 0.35; if (gap > 1.3 || roof?.kind === 'door') break; continue }
         gap = 0; roof = s; if (s.kind !== 'room') continue
         found++; if (!seen.rooms.has(s.id)) { lost.add(`${s.id} from ${e.toArray().map((v) => v.toFixed(1)).join()}`); break }
       }
