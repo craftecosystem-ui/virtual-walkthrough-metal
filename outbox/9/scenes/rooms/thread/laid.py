@@ -62,16 +62,16 @@ class Band:
             t = np.linspace(0, 1, int(turns * seg) + 1)
             a = TAU * turns * t * (-1 if flip and i % 2 else 1) + math.pi / 2
             k = r * .9 + (size / 2 - r * 1.9) * t
-            lay(name, skin, *self.on((i + .5) / n * self.long + k * np.cos(a), d + k * np.sin(a)), r, 3)
+            lay(name, skin, *self.on((i + .5) / n * self.long + k * np.cos(a), d + k * np.sin(a)), r, 5)
 
-    def plait(self, d, wide, period, r, skin, name="plait", seg=7):
+    def plait(self, d, wide, period, r, skin, name="plait", seg=12):
         """Three strands that truly pass over and under each other."""
         n = max(3, round(self.long / period))
         x = np.linspace(0, self.long, n * seg + 1)
         for k in range(3):
             f = TAU * (x / self.long * n + k / 3)
             L, N = self.on(x, d + wide / 2 * np.sin(f))
-            lay(name, skin, L + N * (r * .55 * (1 + np.cos(2 * f)))[:, None], N, r, 4, self.closed)
+            lay(name, skin, L + N * (r * .55 * (1 + np.cos(2 * f)))[:, None], N, r, 5, self.closed)
 
     def net(self, d0, d1, step, r, skin, name="laid", seg=4):
         n = max(3, round(self.long / step))
