@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
-import { isLang, langsOffered, load } from '../../src/metal/i18n/core'
+import { bcp47, dirOf, isLang, langsOffered, load } from '../../src/metal/i18n/core'
 import { bookIn } from '../../src/metal/i18n/labels'
 import '../../src/metal/i18n/fonts.css'
+import { TYPEFACES } from '../../src/metal/i18n/typefaces'
 import { pageValues } from '../../src/server/sutradhar'
 import { MADE_HERE, SOUND_CREDITS } from '../../src/metal/sound/credits'
 import { creditParts, licenceUrl, onView, sourceLink } from '../../src/metal/ui/content'
@@ -15,7 +16,7 @@ export const dynamic = 'force-dynamic'
 const BY = 'https://creativecommons.org/licenses/by/4.0/'
 const TOOLS: [title: string, by: string, url: string, licence: string][] = [
   ['Cormorant Garamond', 'Christian Thalmann', 'https://fonts.google.com/specimen/Cormorant+Garamond', 'SIL OFL'], ['Inter', 'Rasmus Andersson', 'https://fonts.google.com/specimen/Inter', 'SIL OFL'], ['Marcellus', 'Brian J. Bonislawsky', 'https://fonts.google.com/specimen/Marcellus', 'SIL OFL'],
-  ['Tiro Devanagari Hindi, Tiro Bangla', 'Tiro Typeworks', 'https://fonts.google.com/specimen/Tiro+Devanagari+Hindi', 'SIL OFL'], ['Mukta', 'Ek Type', 'https://fonts.google.com/specimen/Mukta', 'SIL OFL'], ['Hind Siliguri', 'Indian Type Foundry', 'https://fonts.google.com/specimen/Hind+Siliguri', 'SIL OFL'],
+  ...TYPEFACES.map(({ name, by, href }): [string, string, string, string] => [name, by, href, 'SIL OFL']),
   ['three.js', 'three.js authors', 'https://threejs.org', 'MIT'], ['meshoptimizer', 'Arseny Kapoulkine', 'https://meshoptimizer.org', 'MIT'],
 ]
 
@@ -24,7 +25,7 @@ export default async function CreditsPage({ searchParams }: { searchParams: Prom
   return (
     <div className="pg">
       <Head w={w} />
-      <main id="main" className="pg-doc st-tongue" lang={lang}>
+      <main id="main" className="pg-doc st-tongue" lang={bcp47(lang)} dir={dirOf(lang)}>
         <header><p className="pg-of">{t('entry.full')}</p><h1>{t('credits.title')}</h1><p className="pg-lead">{t('credits.lead')}</p>
           <p className="pg-row pg-noprint">{langsOffered(rows).filter((l) => l.id !== lang).map((l) => <a key={l.id} href={l.id === 'en' ? '/credits' : `/credits?lang=${l.id}`} lang={l.id} hrefLang={l.id} className="st-native">{l.native}</a>)}</p></header>
         <section aria-labelledby="c-works"><h2 id="c-works">{t('credits.works')}</h2><p>{t('credits.works.text')}</p>

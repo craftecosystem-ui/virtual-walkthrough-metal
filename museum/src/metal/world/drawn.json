@@ -618,6 +618,7 @@
 {"level":"fire","room":"fire-west","id":"rolling mill","x":-16.195,"z":-9.35,"r":2.5,"floor":-9},
 {"level":"fire","room":"fire-west","id":"heavy rolling mill","x":-12.02,"z":-14.325,"r":2.5,"floor":-9},
 {"level":"fire","room":"fire-west","id":"shear","x":-7.08,"z":-17.524,"r":1.8,"floor":-9},
+{"level":"fire","room":"fire-hall-north","id":"fire-engine","x":-2.1,"z":-18.2,"r":1.7,"floor":-9},
 {"level":"fire","room":"fire-east","id":"making-1","x":10.659,"z":-14.849,"r":0.5,"floor":-9,"on":"tree-1"},
 {"level":"fire","room":"fire-east","id":"making-2","x":10.146,"z":-13.408,"r":0.5,"floor":-9,"on":"tree-1"},
 {"level":"fire","room":"fire-east","id":"making-3","x":10.514,"z":-11.676,"r":0.12,"floor":-9,"on":"tree-1"},

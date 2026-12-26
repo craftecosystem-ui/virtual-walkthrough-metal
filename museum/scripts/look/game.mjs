@@ -12,14 +12,16 @@ const [out = 'out', tier = 'medium'] = process.argv.slice(2), wait = (ms) => new
 const css = [...fs.readFileSync('app/layout.tsx', 'utf8').matchAll(/^import '([^']+\.css)'/gm)].map((m) => (m[1].startsWith('.') ? `import ${JSON.stringify(path.posix.join('./app', m[1]).replace(/^(?!\.)/, './'))}` : `import '${m[1]}'`)).join('\n')
 await build({ stdin: { resolveDir: process.cwd(), loader: 'tsx', contents: `${css}
 import './src/metal/ui/stone-ui.css'
+import './src/metal/i18n/fonts.css'
 import { createRoot } from 'react-dom/client'
 import { StationPanel } from './src/metal/ui/StationPanel'
 import { set } from './src/metal/engine/state'
 import * as rules from './src/metal/games/strike/rules'
-import { speakIn } from './src/metal/i18n'
+import { bcp47, speakIn } from './src/metal/i18n'
+import { dirOf } from './src/metal/i18n/core'
 import { running } from './src/metal/games/strike/scene'
 set({ tier: '${tier}' } as never)
-Object.assign(window, { game: running, rules, speakIn })
+Object.assign(window, { game: running, rules, speak: async (l) => { await speakIn(l); document.documentElement.lang = bcp47(l); document.documentElement.dir = dirOf(l) } })
 createRoot(document.getElementById('root')!).render(<div className="st"><StationPanel id="game-strike" /></div>)` }, bundle: true, format: 'esm', splitting: true, outdir: site, entryNames: 'page', jsx: 'automatic', target: 'es2022', loader: { '.woff2': 'file', '.woff': 'file', '.svg': 'file', '.jpg': 'file', '.webp': 'file' }, define: { 'process.env.NODE_ENV': '"production"', 'process.env': '{}' }, external: ['/fonts/*'], logLevel: 'warning',
   // a game opens with its room; here every room counts as open
   plugins: [{ name: 'open', setup: (x) => x.onLoad({ filter: /drawn\.json$/ }, (a) => ({ loader: 'json', contents: JSON.stringify({ ...JSON.parse(fs.readFileSync(a.path, 'utf8')), finished: ['fire', 'house', 'voice', 'body', 'lamp'] }) })) }] })
@@ -41,7 +43,7 @@ const shot = async (p, name, size = LARGE) => {
   await p.setViewport(SMALL); await wait(200); await p.evaluate(() => { const s = game().stage; s.paint = () => {}; s.pause(false) }); say(`${name} at ${Math.round((Date.now() - start) / 1000)} s`)
 }
 /** The same moment in the other languages of the game, on a wide screen and on a phone: the words have to fit their buttons. */
-const tongues = async (p, name) => { for (const l of ['hi', 'bn', 'en']) { await p.evaluate(async (l) => { game().stage.paused = true; await speakIn(l); document.documentElement.lang = l; await document.fonts.ready }, l); await wait(500); if (l !== 'en') { await shot(p, `${name}-${l}`); await shot(p, `${name}-${l}-phone`, PHONE) } } }
+const tongues = async (p, name) => { for (const l of ['hi', 'bn', 'en']) { await p.evaluate(async (l) => { game().stage.paused = true; await speak(l) }, l); await wait(500); await p.evaluate(async () => { await document.fonts.ready }); if (l !== 'en') { await shot(p, `${name}-${l}`); await shot(p, `${name}-${l}-phone`, PHONE) } } }
 /** The scene alone, 1280 by 720, for the card on the opening page. */
 const card = async (p, name) => {
   const url = await p.evaluate(() => {

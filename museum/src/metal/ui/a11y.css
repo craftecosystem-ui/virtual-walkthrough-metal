@@ -5,25 +5,19 @@
   --font-ui: 'Inter', var(--font-indic-sans), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
-html:lang(hi) .ui-root,
-html:lang(bn) .ui-root,
-html:lang(hi) .inspect-root,
-html:lang(bn) .inspect-root {
+html:not(:lang(en)) .ui-root,
+html:not(:lang(en)) .inspect-root{
   line-height: 1.6;
 }
-html:lang(hi) .ui-root *,
-html:lang(bn) .ui-root *,
-html:lang(hi) .inspect-root *,
-html:lang(bn) .inspect-root * {
+html:not(:lang(en)) .ui-root *,
+html:not(:lang(en)) .inspect-root *{
   letter-spacing: normal !important;
 }
-html:lang(hi) .ui-kicker,
-html:lang(bn) .ui-kicker {
+html:not(:lang(en)) .ui-kicker{
   text-transform: none;
   font-size: 12.5px;
 }
-html:lang(hi) .ui-entry__title,
-html:lang(bn) .ui-entry__title {
+html:not(:lang(en)) .ui-entry__title{
   line-height: 1.25;
 }
 
@@ -100,7 +94,7 @@ html:lang(bn) .ui-entry__title {
 
 .ui-entry__lang {
   position: absolute;
-  right: calc(var(--edge) + var(--safe-r));
+  inset-inline-end: calc(var(--edge) + var(--safe-r));
   bottom: calc(var(--edge) + var(--safe-b) + 28px);
   z-index: 2;
 }
@@ -118,8 +112,8 @@ html:lang(bn) .ui-entry__title {
 }
 @media (max-width: 640px) {
   .ui-entry__lang {
-    right: 50%;
-    transform: translateX(50%);
+    inset-inline-end: 50%;
+    transform: translateX(calc(50% * var(--turn, 1)));
     bottom: calc(var(--edge) + var(--safe-b) + 22px);
   }
 }
@@ -181,7 +175,7 @@ html:lang(bn) .ui-entry__title {
 .ui-switch__knob {
   position: absolute;
   top: 2px;
-  left: 2px;
+  inset-inline-start: 2px;
   width: 16px;
   height: 16px;
   border-radius: 50%;
@@ -277,15 +271,10 @@ html.a11y-large .ui-info__sheet {
   max-height: calc(100% / var(--a11y-zoom));
 }
 
-html:lang(hi) .ui-root em,
-html:lang(hi) .ui-root i,
-html:lang(hi) .ui-entry__subtitle,
-html:lang(bn) .ui-root em,
-html:lang(bn) .ui-root i,
-html:lang(bn) .ui-entry__subtitle,
-html:lang(hi) .ui-thread__empty,
-html:lang(bn) .ui-thread__empty,
-html:lang(hi) .ui-tour__text--muted,
-html:lang(bn) .ui-tour__text--muted {
+html:not(:lang(en)) .ui-root em,
+html:not(:lang(en)) .ui-root i,
+html:not(:lang(en)) .ui-entry__subtitle,
+html:not(:lang(en)) .ui-thread__empty,
+html:not(:lang(en)) .ui-tour__text--muted{
   font-style: normal;
 }

@@ -1,5 +1,11 @@
-Tiro Devanagari Hindi and Tiro Bangla: Copyright 2020 The Indigo Project Authors (https://github.com/TiroTypeworks/Indigo)
+Tiro Devanagari Hindi, Tiro Devanagari Marathi, Tiro Devanagari Sanskrit, Tiro Bangla, Tiro Gurmukhi, Tiro Kannada, Tiro Tamil and Tiro Telugu: Copyright 2020 The Indigo Project Authors (https://github.com/TiroTypeworks/Indigo)
 Mukta: Copyright (c) 2014, Girish Dalvi, Ek Type
+Mukta Mahee: Copyright (c) 2017, Ek Type
+Mukta Malar: Copyright (c) 2016, Ek Type
+Anek Gujarati, Anek Kannada, Anek Malayalam, Anek Odia and Anek Telugu: Copyright 2021 The Anek Project Authors (https://github.com/EkType/Anek)
+Noto Serif Gujarati, Noto Serif Malayalam, Noto Serif Oriya, Noto Sans Meetei Mayek, Noto Sans Ol Chiki, Noto Nastaliq Urdu and Noto Naskh Arabic: Copyright 2022 The Noto Project Authors (https://github.com/notofonts)
+sindhi-heads-400.woff2 is cut from Lateef and renamed: Copyright (c) 1994-2025, SIL Global (https://www.sil.org/), with Reserved Font Names "Lateef" and "SIL"
+names-500.woff2 holds a few letters each of Mukta, Hind Siliguri, Mukta Mahee, Mukta Malar, the Anek and the Noto Sans and Naskh families above
 Hind Siliguri: Copyright (c) 2015 Indian Type Foundry
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
