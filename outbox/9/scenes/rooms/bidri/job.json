@@ -162,7 +162,7 @@
  "coreLamps": 127.3,
  "coreLight": 7.07,
  "bake": {
-  "samples": 20,
+  "samples": 256,
   "size": 2048
  },
  "captures": [

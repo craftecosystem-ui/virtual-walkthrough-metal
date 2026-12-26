@@ -5,6 +5,7 @@ import sys
 import numpy as np
 from scipy.interpolate import PchipInterpolator
 
+import rounds
 from form import WORKS
 from hall import Hall, faces
 from parts import TAU, ball, bead, below, curve, rail, soft, top, tube, turned, unit, works
@@ -277,6 +278,12 @@ def blocked():
     return out + [dict(what="columns", floor=0, high=1.7, poly=[[round(float(v[0]), 3), round(float(v[2]), 3)] for v in p])]
 
 
+def behind(p):
+    """The way from the visitor to the wall: behind a work's stand away from the side it shows, elsewhere outwards."""
+    n = min(PLACE, key=lambda k: np.hypot(*(PLACE[k] - p)[[0, 2]]))
+    return -FACE[n] if np.hypot(*(PLACE[n] - p)[[0, 2]]) < 1.0 else (p - np.array(C)) * [1, 0, 1]
+
+
 def main(export=False):
     walls()
     way()
@@ -296,6 +303,9 @@ def main(export=False):
     near = [("wall", .012), ("cap", .012), ("edge2", .05), ("ribs", .006), ("ribbon-edge", .0008), ("ribbon", .0006), ("line", .003), ("rim", .003), ("floor", .002), ("rail", .016), ("stands", .0012), ("bases", .0006), ("holders", .0008), ("lip", .005), ("outer", .02), ("edge", .01), ("lid", .002), ("boss", .006)]
     far = [("wall", .06), ("cap", .06), ("outer", .03), ("ribs", .03), ("ribbon", .010), ("rail", .030), ("stands", .010), ("lip", .01), ("edge", .03), ("line", .01)]
     dense = [("floor", 40), ("ribbon", 40), ("stands", 36), ("bases", 40), ("holders", 30), ("rail-panel", 18), ("rail", 20), ("lip", 18), ("wall", 20), ("cap", 14), ("ribs", 12), ("line", 24), ("rim", 14), ("outer", 7), ("edge", 10)]
+    level = dict(dense)
+    rounds.calm(q, behind, ("stands", "bases", "holders"), level)
+    rounds.calm(q, behind, ("ribs",), level, points=24)
     # drawn and baked at exposure 0: every lamp carries the half stop that the picture was judged with
     for l in H.lights:
         l["power"] *= STOP
