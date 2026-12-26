@@ -1,44 +1,5 @@
 {
  "works": {
-  "677d8dac": {
-   "hall": "sky",
-   "kind": "new",
-   "source": "scan/677d8dac.glb",
-   "turn": [
-    [
-     "y",
-     -60
-    ]
-   ],
-   "fit": [
-    "y",
-    0.513
-   ],
-   "measures": [],
-   "front": "the dial",
-   "more": {
-    "near": {
-     "tris": 200000
-    },
-    "far": {
-     "tris": 4300
-    },
-    "farError": 0.006
-   },
-   "farGlass": {
-    "tris": 200,
-    "colour": [
-     1,
-     1,
-     1,
-     0.22
-    ]
-   },
-   "note": "surface and colour as in the original",
-   "fullMap": 4096,
-   "fullTris": 284000,
-   "farLost": 3
-  },
   "b607847a": {
    "hall": "sky",
    "kind": "new",
@@ -60,9 +21,9 @@
      "tris": 200000
     },
     "far": {
-     "tris": 3900
+     "tris": 4600
     },
-    "farError": 0.014
+    "farError": 0.009
    },
    "farGlass": {
     "tris": 150,
@@ -74,36 +35,11 @@
     ]
    },
    "note": "surface and colour as in the original",
-   "fullMap": 4096
-  },
-  "526ba97f": {
-   "hall": "sky",
-   "kind": "new",
-   "source": "scan/526ba97f.glb",
-   "turn": [],
-   "fit": [
-    "y",
-    0.34
-   ],
-   "measures": [],
-   "front": "the dial, the metal rod before it",
-   "more": {
-    "near": {
-     "tris": 180000
-    },
-    "far": {
-     "tris": 4300
-    },
-    "farError": 0.01
-   },
-   "note": "surface and colour as in the original",
    "fullMap": 4096,
    "farLost": 3
   }
  },
  "now": [
-  "677d8dac",
-  "b607847a",
-  "526ba97f"
+  "b607847a"
  ]
 }
