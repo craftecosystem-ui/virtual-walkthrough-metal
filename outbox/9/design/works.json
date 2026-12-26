@@ -29,21 +29,21 @@
   "far": {
    "works": 252,
    "triangles": 897342,
-   "bytes": 47315240,
+   "bytes": 47330092,
    "pictureMemoryMB": 392.2,
    "pictureMemoryOf": 129
   },
   "near": {
    "works": 252,
    "triangles": 16155412,
-   "bytes": 541621668,
+   "bytes": 541526968,
    "pictureMemoryMB": 6096.3,
    "pictureMemoryOf": 129
   },
   "full": {
    "works": 252,
    "triangles": 72445026,
-   "bytes": 1826842524,
+   "bytes": 1826284916,
    "pictureMemoryMB": 22866.6,
    "pictureMemoryOf": 129
   }
@@ -16119,7 +16119,7 @@
    "material": "Wood, brass, sheet metal",
    "unknown": [],
    "note": "Over all, with the pump handles: 3.230 m long. The label gives the 220 cm of the record and says why.",
-   "faults": "Colour, metal and roughness are those of the scan. The light of the day it was taken is still in the colour: the top looks pink and pale, some shadows are painted in.",
+   "faults": "Some shadows of the day it was taken are still painted into the colour.",
    "mark": null,
    "source": null,
    "onDisk": true,
@@ -16128,20 +16128,29 @@
     "far": {
      "file": "works/57d0d360.far.glb",
      "triangles": 15702,
-     "bytes": 533732
+     "bytes": 548584
     },
     "near": {
      "file": "works/57d0d360.glb",
      "triangles": 90000,
-     "bytes": 3548980
+     "bytes": 3454280
     },
     "full": {
      "file": "works/57d0d360.full.glb",
      "triangles": 160996,
-     "bytes": 10896388
+     "bytes": 10338780
     }
    },
-   "made": null
+   "made": {
+    "turn": [],
+    "scale": 1,
+    "estimated": null,
+    "normals": "the source's own",
+    "notes": [
+     "colours corrected after the museum's photographs: the red paint deeper, the iron darker, by one even curve for each; the ring of the coupling and the maker's plate left alone",
+     "files from fire-10-draw.zip in the release metal-works-2"
+    ]
+   }
   },
   {
    "id": "8b342c6a",

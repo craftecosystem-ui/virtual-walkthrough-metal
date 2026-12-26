@@ -51,7 +51,7 @@ The number of lamps is not limited: the museum melts all of them into one grid w
 |---|---:|---:|
 | From afar | 3,561 | 47 MB |
 | From near | 64,109 | 542 MB |
-| Right before the eyes | 287,480 | 1,827 MB |
+| Right before the eyes | 287,480 | 1,826 MB |
 
 <!-- /works:weight -->
 
