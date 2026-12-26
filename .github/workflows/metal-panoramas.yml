@@ -7,13 +7,17 @@ on:
         type: string
         required: true
       sky:
-        description: Sky file in the release metal-baked, such as clouds-2.exr; empty draws the old sky again, only to compare
+        description: Sky file in the release metal-baked, such as clouds-2.exr; empty keeps the sky of the bake
         type: string
         default: ''
       captures:
         description: Which panoramas, such as "cap-1 cap-3"; empty for all
         type: string
         default: ''
+      keep:
+        description: Without a sky file, keep the new panoramas in the release as <bake>-panoramas.zip; off only compares
+        type: boolean
+        default: false
 permissions:
   contents: read
 defaults:
@@ -27,6 +31,7 @@ env:
   GH_REPO: ${{ github.repository }}
   BAKE: ${{ inputs.bake }}
   SKY: ${{ inputs.sky }}
+  ANEW: ${{ inputs.keep && 'anew' || '' }}
   TOOLS: ${{ github.workspace }}/then/outbox/9/scenes/rooms/tools
 jobs:
   shapes:
@@ -81,7 +86,9 @@ jobs:
           caps=$(python3 now/outbox/9/scenes/rooms/tools/panoramas.py list "kept/$BAKE.zip" "$job" "$WANT")
           echo "captures=$caps" >> "$GITHUB_OUTPUT"
           bash now/outbox/9/scenes/rooms/tools/run.sh again "$PWD/then" "$ROOM"
-          python3 now/outbox/9/scenes/rooms/tools/panoramas.py same "kept/$BAKE.zip" "$METAL_OUT/shapes/$ROOM/next/room.glb" | tee -a "$GITHUB_STEP_SUMMARY"
+          glb=$METAL_OUT/shapes/$ROOM/next/room.glb
+          [[ -f $glb ]] || glb=$METAL_OUT/rooms/$ROOM/room.glb          # the rooms of the rings write it here
+          python3 now/outbox/9/scenes/rooms/tools/panoramas.py same "kept/$BAKE.zip" "$glb" | tee -a "$GITHUB_STEP_SUMMARY"
       - run: tar -C work --zstd -cf "$RUNNER_TEMP/work.tar.zst" .
       - uses: actions/upload-artifact@v7
         with:
@@ -158,6 +165,6 @@ jobs:
           mkdir -p kept
           gh release download metal-baked --pattern "$BAKE.zip" --dir kept
           python3 -m pip install -q numpy
-          python3 outbox/9/scenes/rooms/tools/panoramas.py pack "kept/$BAKE.zip" drawn "$SKY" packed | tee -a "$GITHUB_STEP_SUMMARY"
-          [[ -n $SKY && $SKY != clouds-trial* ]] || { echo "a trial, nothing is kept"; exit 0; }
+          python3 outbox/9/scenes/rooms/tools/panoramas.py pack "kept/$BAKE.zip" drawn "$SKY" packed "$ANEW" | tee -a "$GITHUB_STEP_SUMMARY"
+          [[ -n $SKY$ANEW && $SKY != clouds-trial* ]] || { echo "a trial, nothing is kept"; exit 0; }
           gh release upload metal-baked packed/* --clobber
