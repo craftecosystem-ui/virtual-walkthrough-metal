@@ -56,7 +56,7 @@ class Arm:
 
 
 class Body:
-    def __init__(self, c, front, half, y0, bar_rows, warm, arms, corner=.075, swell=.026, open_=.032, m=4, turn=None, foot=(.30, .10), seed=1, long=.80, bend=4, cap=9.0, blow=.072, deep=1.0):
+    def __init__(self, c, front, half, y0, bar_rows, warm, arms, corner=.022, swell=.026, open_=.032, m=4, turn=None, foot=(.30, .10), seed=1, long=.80, bend=4, cap=9.0, blow=.072, deep=1.0):
         """c: the foot of the bar; y0: height of the bottom of the cut; bar_rows: heights below it; warm: height where the picture of the heat ends."""
         self.runs = []
         bar_rows = close(bar_rows, cap)
@@ -97,7 +97,7 @@ class Body:
                 d = [more if o else -g for o in outer]
                 box = (-hb - d[2], hb + d[0], -ha - d[1], ha + d[3])
                 full = min(hb, ha)
-                r = [corner * (1 - e) + e * min(corner, (.46 - .14 * smooth(.35, .8, v)) * full) if all(q) else min(.30 * full, .9 * v) if not any(q) else min(.22 * full, .45 * v) for q in kinds]
+                r = [corner * (1 - e) + e * min(corner, (.46 - .14 * smooth(.35, .8, v)) * full) if all(q) else min(.18 * full, .9 * v) if not any(q) else min(.12 * full, .45 * v) for q in kinds]
                 o, mid = outline(box, r, m, bend)
                 P.append(p + o[:, :1] * x + o[:, 1:] * f)
             P = np.array(P)
@@ -158,7 +158,7 @@ class Body:
         for _ in range(6):
             S = N.copy()
             for u, v in (self.E, self.E[::-1]):
-                np.add.at(S, u, N[v] * w * (np.einsum("ij,ij->i", N[u], N[v]) > .88)[:, None])
+                np.add.at(S, u, N[v] * w * (np.einsum("ij,ij->i", N[u], N[v]) > .955)[:, None])
             N = unit(S)
         self.N = N
         # metres from the bottom of the cut; the outer faces cool sooner
@@ -264,14 +264,15 @@ class Body:
             z = slice(r["lo"], r["hi"])
             yield r["u"][z] + r["at"][0], r["v"][z] + r["at"][1], h[z], r["edge"][z]
 
-    def add(self, q, name, skin, plain="forged"):
+    def add(self, q, name, skin, plain="forged", core=None):
+        """core: the skin of the faces inside the cut, if it is another."""
         for r, i in zip(self.runs, self.id):
             P, N = self.X[i], self.N[i]
             for lo, hi, sk in ((0, r["lo"] + 1, plain), (r["lo"], r["hi"], skin), (r["hi"] - 1, len(P), plain)):
                 if hi - lo < 2:
                     continue
                 at = r["at"] if sk == skin else np.array([.6 + r["at"][0], .3])
-                q.add(name if sk == skin else "limb", sk, P[lo:hi], N[lo:hi], np.stack([r["u"][lo:hi] + at[0], r["v"][lo:hi] + at[1]], -1), faces(hi - lo, P.shape[1]))
+                q.add(name if sk == skin else "limb", core if core and sk == skin and not r["out"] else sk, P[lo:hi], N[lo:hi], np.stack([r["u"][lo:hi] + at[0], r["v"][lo:hi] + at[1]], -1), faces(hi - lo, P.shape[1]))
         for arm in {id(r["arm"]): r["arm"] for r in self.runs}.values():
             C = np.concatenate([self.X[i[-1]][:-1] for r, i in zip(self.runs, self.id) if r["arm"] is arm])
             t = unit(arm.L[-1] - arm.L[-2])
@@ -279,22 +280,34 @@ class Body:
             q.add("limb", plain, C, np.broadcast_to(t, C.shape), np.stack([(C - C[0]) @ x, (C - C[0]) @ np.cross(t, x)], 1) + .5, np.array([[0, j, j + 1] for j in range(1, len(C) - 1)]))
 
 
-def collar(q, name, p, front, half, corner, thick, high, seed, skin="forged"):
-    """A flat bar laid hot round the bar and hammered down: it follows the round corners; its own edges are round too."""
+def collar(q, name, p, front, half, corner, thick, high, seed, skin="forged", step=.030, blow=.045):
+    """A flat bar laid hot round the bar and hammered down, blow beside blow; its own edges are drawn a little round."""
     f, x = unit(np.asarray(front, float)), np.cross(UP, unit(np.asarray(front, float)))
     r = Y.rng(80, seed)
-    o, _ = outline((-1, 1, -1, 1), [corner / half] * 4, 4)
+    o, _ = outline((-1, 1, -1, 1), [corner / half] * 4, max(2, round(2 * half / step)), 2)
     o = np.concatenate([o, o[:1]]) * half
     d = unit(np.roll(o[:-1], -1, 0) - np.roll(o[:-1], 1, 0))
     n = np.stack([-d[:, 1], d[:, 0]], 1)
     n = np.concatenate([n, n[:1]]) * np.sign((n * o[:-1]).sum())
-    b = .011
-    prof = np.array([(0, -high / 2), (thick - b, -high / 2), (thick - b * .3, -high / 2 + b * .3), (thick, -high / 2 + b), (thick, high / 2 - b), (thick - b * .3, high / 2 - b * .3), (thick - b, high / 2), (0, high / 2)])
-    way = np.array([(0, -1), (.38, -.92), (.7, -.7), (.95, -.3), (.95, .3), (.7, .7), (.38, .92), (0, 1)])
-    blow = np.convolve(np.tile(r.normal(0, .0035, len(o) - 1), 3), [.25, .5, .25], "same")[len(o) - 1:2 * len(o) - 2]
-    blow = np.r_[blow, blow[0]]
-    P = p + ((o + n * (prof[:, None, :1] + blow[None, :, None] * (prof[:, None, :1] > 0)))[..., None] * np.array([x, f])).sum(2) + prof[:, None, 1:] * UP
-    N = unit((n[None] * way[:, None, :1])[..., :1] * x + (n[None] * way[:, None, :1])[..., 1:] * f + way[:, None, 1:] * UP)
+    b = .009
+    face = np.linspace(-high / 2 + b, high / 2 - b, max(3, round(high / step) + 1))
+    prof = np.array([(0, -high / 2), (thick - b, -high / 2), *((thick, v) for v in face), (thick - b, high / 2), (0, high / 2)])
     u = np.r_[0, np.cumsum(np.linalg.norm(np.diff(o, axis=0), axis=1))]
+    P = p + ((o + n * prof[:, None, :1])[..., None] * np.array([x, f])).sum(2) + prof[:, None, 1:] * UP
+    N0 = (n[..., None] * np.array([x, f])).sum(1)
+    # the blows: flat hollows that meet in crisp borders
+    k = int(1.5 * u[-1] * high / blow ** 2)
+    c = np.stack([r.uniform(0, u[-1], k), r.uniform(-high / 2, high / 2, k)], 1)
+    lift = r.uniform(0, .0030, k)
+    c, lift = np.concatenate([c, c + [u[-1], 0], c - [u[-1], 0]]), np.tile(lift, 3)
+    at = np.stack(np.broadcast_arrays(u[None], prof[:, None, 1]), -1)
+    dish = (((at[:, :, None] - c) ** 2).sum(-1) / .22 + lift).min(-1) - .002
+    dish[:, -1] = dish[:, 0]
+    P = P + (dish * (prof[:, :1] > 0))[..., None] * N0
+    G = np.cross(np.gradient(P, axis=0), np.gradient(P, axis=1))
+    G = unit(G)
+    G[:, 0] = G[:, -1] = unit(G[:, 0] + G[:, -1])
+    G = G * np.sign((G * N0).sum(-1).mean())
+    G[0], G[-1] = -UP, UP
     v = np.r_[0, np.cumsum(np.linalg.norm(np.diff(prof, axis=0), axis=1))]
-    q.add(name, skin, P, N, np.stack(np.broadcast_arrays(u[None], v[:, None] + .1 * seed), -1), faces(len(prof), len(o)))
+    q.add(name, skin, P, G, np.stack(np.broadcast_arrays(u[None], v[:, None] + .1 * seed), -1), faces(len(prof), len(o)))

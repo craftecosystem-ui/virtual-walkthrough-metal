@@ -232,9 +232,9 @@ class Tree:
         turn = lambda y: twisted(y, (.62, 1.56, 1)) - math.pi / 2
         y = np.r_[0, .05, .12, .22, .36, .50, np.linspace(.62, 1.56, 12), WARM, CROTCH - np.array([.34, .27, .20, .14, .09, .05, .02])]
         self.H.bodies["slit"] = self.body = Body(c, -self.Z, h, CROTCH, y, WARM, self.arms, turn=turn, seed=390, m=8, cap=.040)
-        self.body.add(q, "split", "slit")
+        self.body.add(q, "split", "slit", core="core")
         for v, k in ((.36, 1.02), (WARM, 1.0)):
-            collar(q, "split", c + UP * v, -self.Z, h * k + .004, .070, .030, .11, int(v * 10))
+            collar(q, "split", c + UP * v, -self.Z, h * k + .004, .024, .030, .11, int(v * 10))
         box(q, "tree", "forged", (c - self.X * .66)[[0, 2]], (c + self.X * .66)[[0, 2]], 1.32, .034, 0, .010)
         for i in (-1, 1):
             for j in (-1, 1):

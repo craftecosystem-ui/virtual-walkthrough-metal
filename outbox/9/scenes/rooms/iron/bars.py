@@ -26,7 +26,7 @@ GROUPS = {
 }
 # the same work once more behind the true one, so many times its size
 LARGE = {4: 5, 2: 2.6, 9: 2, 10: 3}
-LAMP = {3: 20, 4: 17, 5: 32, 8: 21, 10: 10, 9: 22, 11: 9}
+LAMP = {3: 20, 4: 17, 5: 32, 8: 21, 10: 5.5, 9: 22, 11: 9}
 # the second work on a stand: the number of the stand and a hundred
 
 
@@ -400,6 +400,31 @@ def post(q, c, f, x, high, deep, seed):
     bar(q, "holder", L, x * .02 + f, np.interp(t, [0, .05, .16, .5, .8, 1], [.030, .026, .016, .012, .014, .019]), np.interp(t, [0, .05, .16, .5, .8, 1], [.022, .018, .015, .012, .008, .005]), seed, edge=.003, rough=.09, plain="table")
 
 
+SEGMENTS = {"1": "bc", "2": "abged", "3": "abgcd", "5": "afgcd", "6": "afgedc", ".": ".", ":": ":"}
+
+
+def mark(q, at, f, x, text, high=.020):
+    """How many times its true size a piece has, in small bright strokes laid into the tray: 1:1 before the work itself, 3:1 before its enlargement."""
+    w, t = high * .55, high * .15
+    s = {"a": (0, 1, w, 1), "g": (0, .5, w, .5), "d": (0, 0, w, 0), "f": (0, .5, 0, 1), "b": (w, .5, w, 1), "e": (0, 0, 0, .5), "c": (w, 0, w, .5)}
+    wide = lambda c: t * 2.4 if c in ".:" else t * 1.4 if c == "1" else w + t * 1.6
+    u = -sum(wide(c) for c in text) / 2
+    for c in text:
+        parts = [(0, v, 0, v) for v in ((.28, .72) if c == ":" else (.02,))] if c in ".:" else [s[k] for k in SEGMENTS[c]]
+        for a, b, d, e in parts:
+            back = w if c == "1" else 0
+            m = at + x * (u + (a + d) / 2 - back) - f * high * ((b + e) / 2 - .5)
+            h = np.array([abs(d - a) / 2 + t / 2, abs(e - b) * high / 2 + t / 2])
+            P = np.array([m + x * i * h[0] - f * j * h[1] + UP * .0022 for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+            q.add("holder", "filed", P, np.broadcast_to(UP, P.shape), np.stack([(P - at) @ x, (P - at) @ f], 1) + .2, np.array([[0, 1, 2], [0, 2, 3]]))
+            L = P - UP * .008
+            for i in range(4):
+                E = np.array([L[i], L[(i + 1) % 4], P[(i + 1) % 4], P[i]])
+                o = unit((E[0] + E[1]) / 2 - m - UP * ((E[0] + E[1]) / 2 - m)[1])
+                q.add("holder", "filed", E, np.broadcast_to(o, E.shape), np.array([(0, 0), (.01, 0), (.01, .007), (0, .007)]), np.array([[0, 1, 2], [0, 2, 3]]))
+        u += wide(c)
+
+
 class Group:
     def __init__(self, H, b):
         self.H, self.b, self.g = H, b, GROUPS[b]
@@ -420,9 +445,9 @@ class Group:
         q, fr = self.q, self.fr
         f = fr.front(0.0)
         y = np.r_[0, .05, .11, WARM, CROTCH - np.array([.27, .20, .14, .09, .05, .02])]
-        self.H.bodies[f"slit{self.b}"] = B = Body(fr.at(0, 0), f, THICK / 2, CROTCH, y, WARM, self.arms, corner=.060, swell=.017, open_=.022, m=2, foot=(.26, .07), seed=self.b + 7, long=.42, bend=2, blow=.046, deep=.6)
+        self.H.bodies[f"slit{self.b}"] = B = Body(fr.at(0, 0), f, THICK / 2, CROTCH, y, WARM, self.arms, corner=.018, swell=.012, open_=.022, m=2, foot=(.26, .07), seed=self.b + 7, long=.42, bend=2, blow=.046, deep=.6)
         B.add(q, "split", f"slit{self.b}")
-        collar(q, "split", fr.at(0, WARM), f, THICK / 2 + .004, .056, .024, .085, self.b + 3)
+        collar(q, "split", fr.at(0, WARM), f, THICK / 2 + .004, .022, .024, .085, self.b + 3)
         x = np.cross(UP, f)
         c = fr.at(0, 0)
         box(q, "bars", "forged", (c - x * .43)[[0, 2]], (c + x * .43)[[0, 2]], .86, .030, 0, .010)
@@ -532,8 +557,13 @@ class Group:
                 for e in (-1, 1):
                     c = b_ + x * e * .28 * room2[0]
                     post(q, c - UP * big[1], f, x, big[1], .055, 40 + i + e)
+                mark(q, fold + f * (deep - .029) + x * side, f, x, "1:1")
+                mark(q, fold + f * .165 + x * (side * 1.9 + .01), f, x, "3:1")
                 self.placed[i] = dict(at=at, big=b_, k=k, lay=lay, lay2=lay2, turn=math.degrees(math.atan2(f[0], f[2])), size=size, f=f, x=x)
             lamp(H, tip, along, f, x, fold + f * deep * .45 + UP * .11, LAMP.get(n, 17), .40)
+            aim = fold + f * .10 + x * .10 + UP * .10  # the hardy is dark: it reads only with light from above and the side
+            p = fold + f * .16 + x * .36 + UP * .56
+            H.light("work", "SPOT", p, 22 * float(np.linalg.norm(aim - p)) ** 2 / .12, (1, .90, .76), size=.03, to=aim, wide=22, blend=.8)
             return
         lean = {4: 12, 2: 14, 7: -62, 9: 14, 11: 8}.get(n, 0)
         lay, room = leaning(size, lean)
@@ -548,6 +578,8 @@ class Group:
             for e in (-1, 1):
                 post(q, c + x * e * .28 * room2[0], f, x, high, min(.05, room2[2] + .02), 60 + n + e)
             easel(q, big, f, x, room2, 10, .005)
+            mark(q, fold + f * (deep - .029), f, x, "1:1")
+            mark(q, fold + f * (deep - .029) + x * broad * .30, f, x, f"{k:g}:1")
         if n in (4, 2, 9, 11, 7):
             easel(q, spot, f, x, room, lean, max(.0014, .010 * room[1]))
         if n == 3:

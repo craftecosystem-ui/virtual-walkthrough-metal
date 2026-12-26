@@ -233,7 +233,7 @@ def rivets():
         P, N = on(a, r["s"], d)
         if r["hole"]:
             v = Y.rng(47, n[0]).random(2)
-            spout(P, N, unit(spot - P), .028 + .011 * v[0], .105, 2.5, 6 if c <= 1 else 5 if c <= 3 else 4, dim=int(np.searchsorted((.22, .55, .82), v[1])))
+            spout(P, N, unit(spot - P), .028 + .011 * v[0], .105, 2.5, 6 if c <= 1 else 5 if c <= 3 else 4, dim=1 + int(np.searchsorted((.14, .50), v[1])))
             n[0] += 1
         elif c == 0 and not r.get("up"):
             head(P, N, r["r"], r["turn"], r["lean"], "rivet")
