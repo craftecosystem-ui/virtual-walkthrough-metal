@@ -271,9 +271,9 @@ def dome(k, wide, high, half):
     for i in range(5200):
         y = .35 + (high - .6) * rng.random() ** 1.5
         x = rng.uniform(-1, 1) * (float(half(y)) - .05)
-        if rng.random() > np.interp(y, [.4, 2, 5, high], [.60, .34, .13, .05]):
+        if rng.random() > np.interp(y, [.4, 2, 5, high], [.80, .55, .32, .16]):
             continue
-        r = float(np.clip(np.exp(rng.normal(math.log(np.interp(y, [.4, 3, high], [.030, .022, .014])), .40)), .011, .055))
+        r = float(np.clip(np.exp(rng.normal(math.log(np.interp(y, [.4, 3, high], [.032, .025, .018])), .40)), .011, .055))
         if s.free(K * r * 3.2 + (x, y)) < .999:
             continue
         if r > .030:

@@ -63,20 +63,20 @@ def rim(on, tag, cut, A, deep):
     return gaussian_filter(on * way, max(.6, .0009 / A.px)) * deep - gaussian_filter(cut * on, max(.5, .0005 / A.px)) * deep * .9
 
 
-def ground(A, seed):
-    """The black of Bidri: matt and deep, with a soft sheen where hands and oil have been."""
+def ground(A, seed, up=1.0):
+    """The black of Bidri: matt and deep, with a soft sheen where hands and oil have been; `up` makes it the grey of graphite where it is far away and large."""
     mid, fine = A.stain(.73, .9 + seed, (.31, .17)), A.stain(.061, .2 + seed, (.7, .1))
-    return mix(BLACK, SOOT, .65 * mid[..., 1] + .20 * fine[..., 0]), .43 + .13 * (mid[..., 0] - .3) + .07 * (fine[..., 1] - .5), A.slope("rub", .31, .8, .7) + A.slope("plan", 1.9, .035, seed)
+    return up * mix(BLACK, SOOT, .65 * mid[..., 1] + .20 * fine[..., 0]), .43 + .13 * (mid[..., 0] - .3) + .07 * (fine[..., 1] - .5), A.slope("rub", .31, .8, .7) + A.slope("plan", 1.9, .035, seed)
 
 
-def inlaid(name, s, w, h, t, seed, wrap=False, wild=1.0, age=1.0, raised=.00055, **more):
+def inlaid(name, s, w, h, t, seed, wrap=False, wild=1.0, age=1.0, raised=.00055, up=1.0, **more):
     on, tag, wire, cut = pixels(s, w, h, wrap=wrap)
     A = Area(w, h, s.wide / w)
     # a few pieces have lost some of their silver, and the black bed shows
     lost = ((tag * 29.7) % 1 > .955) * smooth(.60, .67, A.stain(.11, .7 + seed, (.6, .2))[..., 0]) * (1 - wire)
     on = on * (1 - gaussian_filter(lost.astype(np.float32), .7))
     c, r, q = silver(on, tag, wire, cut, A, seed, age, wild)
-    g, gr, gs = ground(A, seed)
+    g, gr, gs = ground(A, seed, up)
     k = on[..., None]
     save(ME, name, mix(g, c, on), gr * (1 - on) + r * on, on * (1 - .9 * np.clip(cut, 0, 1)), gs * (1 - k) + q + slope(rim(on, tag, cut, A, raised), A.px), (s.wide, s.high), t, **more)
 
@@ -173,7 +173,7 @@ def dome(t):
     half = lambda v: WIDE / 2 - .10 + 0 * np.asarray(v, float)
     for k in range(4):
         s = garden.dome(k, WIDE, TALL, half)
-        inlaid(f"dome{k}", s, 2048, int(round(TALL / WIDE * 2048)), t, .2 + k, wild=1.0, age=1.6, raised=.0009)
+        inlaid(f"dome{k}", s, 2048, int(round(TALL / WIDE * 2048)), t, .2 + k, wild=1.0, age=.7, raised=.0009, up=2.9)
     n, S = 1024, 14.1
     c, h = np.full((n, n), 0, np.float32), np.random.default_rng(8)
     px = S / n
@@ -183,7 +183,7 @@ def dome(t):
         i, j = int((r * math.cos(a) + S / 2) / px), int((r * math.sin(a) + S / 2) / px)
         c[i:i + 2, j:j + 2] = h.uniform(.4, 1)
     A = Area(n, n, px)
-    g, gr, gs = ground(A, .1)
+    g, gr, gs = ground(A, .1, 2.9)
     save(ME, "cap", mix(g, SILVER * .8, c), gr * (1 - c) + .3 * c, c, gs, (S, S), t)
 
 
@@ -193,8 +193,8 @@ def floors(t):
     big, mid, fine = A.stain(4.8, 0, (.2, .5)), A.stain(1.2, 0, (.6, .1)), A.stain(.3, 0, (.3, .3))
     X, Y = A.uv()
     joint = smooth(.0022, .0010, np.minimum(np.abs((X / 1.2 + .5) % 1 - .5), np.abs((Y / 1.2 + .5) % 1 - .5)) * 1.2)
-    c = mix(V(.0075, .0073, .0070), V(.0135, .0130, .0125), .6 * big[..., 1] + .4 * mid[..., 0])
-    save(ME, "floor", c * (1 - .4 * joint)[..., None], .80 + .10 * mid[..., 1] + .06 * fine[..., 0], 0, A.slope("rub", 1.2, .5) + A.relief(-.0004 * joint), (S, S), t, f0=.018)
+    c = mix(V(.031, .031, .033), V(.052, .052, .055), .6 * big[..., 1] + .4 * mid[..., 0])
+    save(ME, "floor", c * (1 - .4 * joint)[..., None], .56 + .10 * mid[..., 1] + .06 * fine[..., 0], 0, A.slope("rub", 1.2, .5) + A.relief(-.0004 * joint), (S, S), t, f0=.03)
 
 
 def plain(t):

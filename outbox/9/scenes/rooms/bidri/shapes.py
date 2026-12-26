@@ -114,7 +114,7 @@ def shelf():
         base(p, r, h)
         tops[n] = round(SHELF + h, 4)
         aim = PLACE[n] + UP * (tops[n] + LIFT.get(n, 0) + w["height"] * .5)
-        lamp("work", aim + FACE[n] * 1.25 + WAY[n] * .62 + UP * 1.75, aim, 30 * KEY[n], WARM, wide=21)
+        lamp("work", aim + FACE[n] * 1.25 + WAY[n] * .62 + UP * 1.75, aim, 42 * KEY[n], WARM, wide=21)
         # from behind and from the other side, over the edge of the back: it draws the outline of the work and wakes the silver on the black
         lamp("edge", aim - FACE[n] * .10 - WAY[n] * .95 + UP * 1.25, aim, 19 * KEY[n], COOL, wide=30)
     return tops
@@ -140,7 +140,7 @@ def lights():
     lamp("make", at(88, .95, 2.9), at(92, 3.35, .60), 30, CLEAR, wide=60, size=.2)
     lamp("make", at(20, 7.6, 3.4), at(62, 2.8, .45), 20, CLEAR, wide=26, size=.3)
     # low over the middle, so that the silver on the back throws the light to whoever stands at the door or in the middle
-    for b, k in ((140, 13), (170, 12), (200, 10), (230, 13), (262, 14)):
+    for b, k in ((140, 21), (170, 19), (200, 17), (230, 21), (262, 22)):
         lamp("wash", at(b, .9, 3.0), at(b, 6.9, 1.45), k, CLEAR, wide=40, size=.6)
     # the flourish: its face from the middle, its edges from the door side
     lamp("flourish", at(270, 1.6, 3.4), at(300, 5.9, 1.7), 17, CLEAR, wide=50, size=.25)
@@ -151,10 +151,12 @@ def lights():
     # one lamp over the far side of the middle: the line on the floor carries its light to the door
     lamp("line", at(180, 1.9, 3.9), at(0, 4.6, 0), 1.6, CLEAR, wide=40, size=.3)
     # two sides of the dome, lit from behind the stroke; the rest only glimmers
-    for b, k in ((155.9, 5), (245.9, 4)):
+    for b, k in ((155.9, 9), (245.9, 7)):
         lamp("field", at(b, 7.75, .9), at(b, 9.3, 7.4), k, (.90, .95, 1), size=.7, wide=54)
-    for b in (20, 110, 200, 290):
-        H.light("dome", "AREA", at(b, 3.2, 4.4), 24, (.84, .91, 1), size=2.6, to=at(b, 8.6, 7.4), spread=150)
+    # the black shows by its sheen: eight broad sheets turned to the dome, and one over the middle for the floor
+    for k in range(8):
+        H.light("dome", "AREA", at(20 + k * 45, 2.6, 3.6), 175, (.86, .92, 1), size=2.6, to=at(20 + k * 45, 8.6, 6.2), spread=170)
+    H.light("floor", "AREA", at(0, 0, 6.6), 330, (.90, .94, 1), size=5.0, to=at(0, 0, 0), spread=175)
 
 
 def blocked():
@@ -190,7 +192,7 @@ def main(export=False):
     print("live lamps", sum(l["name"] in LIVE for l in H.lights), "of", len(H.lights))
 
 
-LIVE = ("work", "edge", "make", "wash", "flourish", "rimlight", "line", "field")
+LIVE = ("work", "edge", "make", "wash", "flourish", "rimlight", "line", "field", "dome", "floor")
 
 
 if __name__ == "__main__":
