@@ -13,7 +13,7 @@ SPHERES = {
     "sound": dict(at=292.5, turn=-10, far=6.6, R=1.62, high=1.76, make="lathe", works={3: -48, 7: 0, 8: 48}, planes=(24, -24), lean=((50, 180), (24, 60)), pole=60),
     "hand": dict(at=22.5, turn=0, far=6.6, R=1.62, high=1.76, make="pierced", works={2: -57, 9: -19, 10: 19, 11: 57}, planes=(38, -38), lean=((42, 0), (-58, 24)), pole=60),
 }
-DISC = {1: .62, 2: .27, 3: .33, 4: .30, 5: .38, 6: .33, 7: .43, 8: .34, 9: .26, 10: .30, 11: .27}
+DISC = {1: .62, 2: .27, 3: .33, 4: .30, 5: .38, 6: .33, 7: .43, 8: .34, 9: .36, 10: .30, 11: .27}
 RAISE = {8: .13}
 
 
@@ -254,18 +254,18 @@ def disc(q, s, n, p, d, side, y, behind, foot=SHELF):
     R = DISC[n]
     o = p - d * behind + UP * (y + R * .86 + RAISE.get(n, 0))
     big = R > .5
-    m = 65 if big else 33
+    m = 97 if big else 49
     g = np.linspace(0, TAU, m)
     e = np.cos(g)[:, None] * side + np.sin(g)[:, None] * UP
     for skin, z, f in (("plate" if big else "patina", .012, 1), ("plate" if big else "starnet", -.012, -1)):
         P = np.stack([np.repeat((o + d * z)[None], m, 0), o + d * z + e * R])
         T = (1.24 if skin == "plate" else .6) * np.stack([np.full((m, 2), .5), .5 + .5 * np.stack([np.cos(g), np.sin(g)], -1)])
         q.add("disc", skin, P, np.broadcast_to(d * f, P.shape), T, faces(2, m), out=d * f)
-    rim = [(R - .004, -.014), (R + .004, -.024), (R + .026, -.012), (R + .026, .012), (R + .004, .024), (R - .004, .012)]
+    rim = [(R + .013 - .017 * math.cos(v), -.024 * math.sin(v)) for v in np.linspace(.0, TAU, 7)][::-1]
     e2 = np.cos(g)[:, None] * side + np.sin(g)[:, None] * UP
     P = np.stack([o + e2 * r + d * z for r, z in rim])
-    N = np.stack([e2 * (r - R - .010) + d * z for r, z in rim])
-    q.add("disc", "bright", P, N / np.linalg.norm(N, axis=2, keepdims=True), np.stack([np.stack([g * R, 0 * g + i * .012], -1) for i in range(len(rim))]), faces(len(rim), m))
+    N = np.stack([e2 * (r - R - .013) * 1.4 + d * z for r, z in rim])
+    q.add("disc", "bright", P, N / np.linalg.norm(N, axis=2, keepdims=True), np.stack([np.stack([g * R, 0 * g + i * .016], -1) for i in range(len(rim))]), faces(len(rim), m))
     t = o + UP * (R + .026)
     for v in (-1, 1):
         L = np.array([t + side * v * x + UP * h for x, h in curve([(R * .42, -R * .10), (R * .30, .012), (R * .12, .020), (R * .05, .065), (0, .085)], 2)])
@@ -277,13 +277,13 @@ def disc(q, s, n, p, d, side, y, behind, foot=SHELF):
         tube(q, "disc", "bright", L, .013, 5, up=d)
         turned(q, "disc", "bright", [(.034, 0), (.034, .008), (.016, .018)], b, 12)
     for v in (-1, 1):
-        k = curve([(.98, .10), (1.16, .30), (1.18, .58), (1.02, .82), (1.10, 1.06), (1.30, 1.16)], 3)
+        k = curve([(.98, .10), (1.16, .30), (1.18, .58), (1.02, .82), (1.10, 1.06), (1.30, 1.16)], 5)
         L = np.array([o + side * v * R * x + UP * R * h for x, h in k])
-        tube(q, "pointers", "bright", L, np.interp(np.linspace(0, 1, len(L)), [0, .35, 1], [.010, .019, .002]) * (R / .3), 4, up=d, flat=.55)
+        tube(q, "pointers", "bright", L, np.interp(np.linspace(0, 1, len(L)), [0, .35, 1], [.010, .019, .002]) * (R / .3), 6, up=d, flat=.62)
 
 
 def drum(q, p, r, y, body="cast"):
-    turned(q, "drums", "bright", curve([(r + .012, 0), (r + .014, .010), (r, .022)], 2), p + UP * SHELF, 18)
-    turned(q, "drums", body, [(r, .022), (r - .008, y - SHELF - .022)], p + UP * SHELF, 18)
-    turned(q, "drums", "bright", [(r - .008, y - SHELF - .022), (r + .006, y - SHELF - .014), (r + .006, y - SHELF - .003), (r, y - SHELF)], p + UP * SHELF, 18)
-    top(q, "drums", "green", r, y, p * [1, 0, 1], n=18)
+    turned(q, "drums", "bright", curve([(r + .012, 0), (r + .014, .010), (r, .022)], 2), p + UP * SHELF, 24)
+    turned(q, "drums", body, [(r, .022), (r - .008, y - SHELF - .022)], p + UP * SHELF, 24)
+    turned(q, "drums", "bright", [(r - .008, y - SHELF - .022), (r + .006, y - SHELF - .014), (r + .006, y - SHELF - .003), (r, y - SHELF)], p + UP * SHELF, 24)
+    top(q, "drums", "green", r, y, p * [1, 0, 1], n=24)
