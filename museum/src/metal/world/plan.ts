@@ -133,6 +133,8 @@ const faces = (s: DrawnStand): number => {
 }
 export const SLOTS: Slot[] = PLAN.stands.filter((s) => roomBy.has(s.room)).map((s) => ({ id: s.id, room: s.room, zone: roomBy.get(s.room)!.zone, x: s.x, z: s.z, yaw: ((faces(s) % 360) + 360) % 360, stand: 'plinth', y: s.floor + PLINTH, r: s.r, ...(s.sacred ? { sacred: true } : {}), ...(s.image ? { image: true } : {}), ...(s.herald ? { herald: true } : {}) }))
 export const SLOT_BY_ID: Record<string, Slot> = Object.fromEntries(SLOTS.map((s) => [s.id, s]))
+/** Every stand of the plan, also those in rooms that are not open yet. */
+export const PLANNED: ReadonlySet<string> = new Set(PLAN.stands.map((s) => s.id))
 /** The beds of the great machines. The machines belong to the room and not to the collection, so they stand in the way whether or not a work is named for the place. */
 export const bedsOf = (part: Part) => PLAN.stands.filter((s) => s.level === 'fire' && s.r > 1.5 && part(s.room)).map((s) => ({ room: s.room, x: s.x, z: s.z, r: s.r, y0: s.floor - 0.2, y1: s.floor + 3 }))
 const FOOT: Record<string, number> = Object.fromEntries(PLAN.stands.map((s) => [s.id, s.floor]))

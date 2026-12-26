@@ -1,6 +1,6 @@
 import { flood, type Disc } from '../world/layout'
 import { outline, roomLeft } from '../world/outline'
-import { groundY, LAYOUT, MUSEUM, SLOTS, SLOT_BY_ID, ZONES, type Slot } from '../world/plan'
+import { groundY, LAYOUT, MUSEUM, PLANNED, SLOTS, SLOT_BY_ID, ZONES, type Slot } from '../world/plan'
 import { rounds, standOf, type Foot } from '../world/stand'
 import { placesOf } from '../world/twins'
 import { faultsIn, MOST, roomOver, type Held, type Size3 } from '../world/cases'
@@ -66,7 +66,7 @@ function inCase(p: Placed, others: readonly Placed[]): string[] {
 
 export function checkFit(p: Placed, others: readonly Placed[]): Problem[] {
   const out: Problem[] = [], add = (level: Problem['level'], field: string, message: string) => out.push({ level, on: p.id, field, message }), s = SLOT_BY_ID[p.slot]
-  if (!s) { add('block', 'slot', p.slot ? `“${p.slot}” is not a place in this building.` : 'Choose where it stands.'); return out }
+  if (!s) { if (!PLANNED.has(p.slot)) add('block', 'slot', p.slot ? `“${p.slot}” is not a place in this building.` : 'Choose where it stands.'); return out }
   if (!caseOf(p.slot) && !(open(p.slot) && others.filter((o) => o.id !== p.id && o.slot === p.slot).length < 2)) for (const o of others) if (o.id !== p.id && o.slot === p.slot) add('block', 'slot', `“${o.title}” already stands here.`)
   for (const text of inCase(p, others)) add('block', 'slot', `In the case: ${text}.`)
   const top = ceilingAt(s) - s.y - p.height
