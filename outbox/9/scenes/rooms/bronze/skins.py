@@ -61,7 +61,7 @@ def floor(t, tile=4.0, n=3072):
     px = tile / n
     big, mid = even(wide(n, n, px, 2.6, .3, 1.2, 81, wrap=True)), even(wide(n, n, px, .4, .02, 1.0, 82, wrap=True))
     fine = wide(n, n, px, .03, .004, .5, 83, wrap=True)
-    c = mix(V(.027, .022, .020), V(.044, .035, .030), .6 * big + .4 * mid)
+    c = mix(V(.040, .033, .029), V(.064, .051, .043), .6 * big + .4 * mid)
     save(ME, "floor", c, .30 + .10 * mid, 0, Area(n, n, px).relief(fine * .00006, True), (tile, tile), t, f0=.05)
 
 

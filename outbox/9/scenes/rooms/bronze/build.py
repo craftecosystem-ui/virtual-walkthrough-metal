@@ -290,7 +290,7 @@ def buddha():
     lamp(s - ins * 1.9 + side * 1.3 + UP * 5.9, head, .55, 9, (.92, .96, 1.0), size=.03)    # steep: it ends at the foot of the base, not before it
     # one soft pool on the cloth, behind head and shoulders seen from both doors
     for g in (-.26, .26):                                 # two lamps, one pool; it ends at the edge of the cloth
-        H.light("pool", "SPOT", H.at(g, 3.5, 4.7), 900, (1, .86, .68), size=.30, to=H.at(1.2 * g, float(ground(1.2 * g, 1.6)), 1.6), wide=70, blend=1.0)
+        H.light("pool", "SPOT", H.at(g, 3.5, 4.7), 1100, (1, .86, .68), size=.30, to=H.at(1.2 * g, float(ground(1.2 * g, 1.6)), 1.6), wide=70, blend=1.0)
     g = math.radians(BAYS[10][0])                         # a faint one behind the Nataraja
     H.light("pool", "SPOT", H.at(g - .12, 5.0, 4.8), 420, (1, .84, .66), size=.25, to=H.at(g - .04, float(ground(g, 2.0)), 2.0), wide=64, blend=1.0)
 
@@ -298,17 +298,17 @@ def buddha():
 def rake():
     """Light along the cloth, from the pool outwards to both ends: one flank of every fold is lit, the other falls away."""
     for e, high in ((1, 1.0), (-1, .82)):
-        for g, y, k in ((16, 5.0, 300), (40, 5.8, 520), (64, 6.8, 640), (86, 7.8, 620)):
+        for g, y, k in ((16, 5.0, 380), (40, 5.8, 640), (64, 6.8, 800), (86, 7.8, 740)):
             a, b, low = math.radians(e * g), math.radians(e * (g + 27)), 1.9 + .012 * g
             H.light("rake", "SPOT", H.at(a, float(ground(a, y * high)) - 1.7, y * high), k, WARM, size=.25, to=H.at(b, float(ground(b, low)) - .1, low), wide=84, blend=1.0)
 
 
 def sheen():
     """Broad and faint: something for the metal to mirror, so that every fold is seen as a form."""
-    for g, k in ((180, 170), (125, 110), (-125, 110)):
+    for g, k in ((180, 380), (125, 250), (-125, 250)):
         a = math.radians(g)
         H.light("sheen", "AREA", H.at(a, 5.2, 9.0), k, (1, .88, .72), size=(6.0, 2.2), to=H.at(a + math.pi, 3.5, 1.5), spread=150)
-    H.light("vault", "AREA", H.at(0, 0, 5.6), 85, (1, .84, .66), size=(5.0, 5.0), to=H.at(0, .01, 12.0), spread=170)
+    H.light("vault", "AREA", H.at(0, 0, 5.6), 210, (1, .84, .66), size=(5.0, 5.0), to=H.at(0, .01, 12.0), spread=170)
 
 
 def floors():

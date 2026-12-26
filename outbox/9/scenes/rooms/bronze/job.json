@@ -1,7 +1,7 @@
 {
  "room": "bronze",
  "web": true,
- "samples": 44,
+ "samples": 48,
  "seconds": 200,
  "exposure": 0.6,
  "shots": [
@@ -65,6 +65,5 @@
    "pitch": -9,
    "fov": 56
   }
- ],
- "judge": true
+ ]
 }
