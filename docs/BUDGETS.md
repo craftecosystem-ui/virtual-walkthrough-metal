@@ -48,9 +48,9 @@ The number of lamps is not limited: the museum melts all of them into one grid w
 
 | Shape of a work | Triangles on average | All works together |
 |---|---:|---:|
-| From afar | 3,256 | 25 MB |
-| From near | 44,922 | 288 MB |
-| Right before the eyes | 273,023 | 1,037 MB |
+| From afar | 3,064 | 31 MB |
+| From near | 45,242 | 354 MB |
+| Right before the eyes | 235,770 | 1,275 MB |
 
 <!-- /works:weight -->
 
@@ -68,14 +68,14 @@ walk is in [`COST.md`](../outbox/9/design/COST.md).
 
 Their light is finished; they are now being tuned in the walking museum, so these figures may still change.
 
-| | Gold Bell | Copper Bell | Brass Bell |
-|---|---:|---:|---:|
-| Bake | `gold-9a7034b` | `copper-a1adaa4` | `brass-682f770` |
-| Triangles, inside | 119,798 | 117,693 | 119,567 |
-| Triangles, middle distance | 102,152 | 67,064 | 107,755 |
-| Triangles, from its neighbours | 22,038 | 21,565 | 23,972 |
-| Lamps that polished metal mirrors | 88 | 156 | 88 |
-| Surface without light of its own | 0.00 % | 0.00 % | 0.00 % |
-| Archive | 38.1 MB | 82.6 MB | 26.6 MB |
+| | Gold Bell | Copper Bell | Brass Bell | Bidri Bell |
+|---|---:|---:|---:|---:|
+| Bake | `gold-9a7034b` | `copper-a1adaa4` | `brass-682f770` | `bidri-db6333e` |
+| Triangles, inside | 119,798 | 117,693 | 119,567 | 66,662 |
+| Triangles, middle distance | 102,152 | 67,064 | 107,755 | none |
+| Triangles, from its neighbours | 22,038 | 21,565 | 23,972 | 12,391 |
+| Lamps that polished metal mirrors | 88 | 156 | 88 | 49 |
+| Surface without light of its own | 0.00 % | 0.00 % | 0.00 % | 0.00 % |
+| Archive | 38.1 MB | 82.6 MB | 26.6 MB | 22.8 MB |
 
 The archive holds the light in full precision; that of the Copper Bell also seven panoramas for the reflections. What a visitor loads is packed smaller.
