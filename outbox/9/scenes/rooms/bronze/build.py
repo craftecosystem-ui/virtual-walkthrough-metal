@@ -254,7 +254,7 @@ def bays():
             to = at + UP * (h + .11) - (p - at - UP * (h + .11)) * 1.0 + UP * 1.70   # its lower edge ends at his feet: the block throws no shadow
             turned(q, "holders", "iron", soft([(.10, -h - .11), (.10, -h - .09), (.035, -h - .05), (.018, -h + .1), (.014, -.06), (.014, -.02)], .004), p, 20)
             hood(p, unit(to - p))
-            H.light("dance", "SPOT", p + unit(to - p) * .06, 66, (1, .90, .76), size=.045, to=to, wide=74, blend=1.0)
+            H.light("dance", "SPOT", p + unit(to - p) * .06, 82, (1, .90, .76), size=.045, to=to, wide=74, blend=1.0)
             lamp(at - out * 2.2 - side * 1.5 + UP * (h + 2.4), aim, k, wide)
             continue
         lamp(at - out * 2.35 + side * e * 1.35 + UP * (h + 2.7), aim, k, wide)
@@ -324,9 +324,9 @@ def buddha():
     for g, k in ((-26, 300), (0, 270), (26, 300)):       # low, like a glow round him, from each door and from the front
         a = math.radians(g)
         H.light("pool", "SPOT", H.at(a * .8, 4.3, 3.6), k, (1, .84, .62), size=.30, to=H.at(a, float(ground(a, 1.0)), 1.05), wide=66, blend=1.0)
-    for n, turn_, k in ((2, -13, 95), (3, 13, 95)):      # and one low behind the finials and behind the bells
+    for n, turn_, k in ((2, -13, 900), (3, 13, 900)):    # and one behind the finials and behind the bells: narrow, it passes above them
         a = math.radians(BAYS[n][0])
-        H.light("pool", "SPOT", H.at(a + math.radians(turn_), 5.0, 2.5), k, (1, .84, .62), size=.25, to=H.at(a, float(ground(a, 1.0)), BAYS[n][1] + .12), wide=56, blend=1.0)
+        H.light("pool", "SPOT", H.at(a + math.radians(turn_), 5.0, 2.5), k, (1, .84, .62), size=.25, to=H.at(a, float(ground(a, 1.0)), BAYS[n][1] + .68), wide=32, blend=1.0)
 
 
 def rake():
