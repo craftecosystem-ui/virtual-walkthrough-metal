@@ -1,5 +1,5 @@
 .gc { --step: 29px; position: fixed; inset-inline-end: calc(var(--edge) + var(--safe-r)); top: 50%; translate: 0 -50%; z-index: 3; box-sizing: border-box; padding: 16px 18px 14px; display: grid; justify-items: center; gap: 12px; color: var(--ink); pointer-events: auto; animation: gc-in .35s cubic-bezier(.2, .8, .3, 1) both; }
-@keyframes gc-in { from { opacity: 0; transform: translateX(18px); } }
+@keyframes gc-in { from { opacity: 0; transform: translateX(calc(18px * var(--turn, 1))); } }
 .gc header { justify-self: stretch; display: grid; gap: 2px; } .gc h2 { font: 500 1.45rem/1.15 var(--font-display); margin: 0; } .gc header p { margin: 0; min-height: 1.4em; color: var(--muted); font: 400 13px/1.4 var(--font-ui); }
 .gc-stops { position: relative; justify-self: stretch; display: grid; }
 .gc-post { position: absolute; inset-inline-start: 15px; top: calc(var(--step) * .5); bottom: calc(var(--step) * .3); width: 4px; border-radius: 2px; background: linear-gradient(90deg, #7d5620, #f2d58f 45%, #9a6c22); }

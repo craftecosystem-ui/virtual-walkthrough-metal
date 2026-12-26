@@ -16,7 +16,7 @@ html[dir='rtl'] :is(input[type='email'], input[type='password'], input[type='url
 /* turns round */
 html[dir='rtl'] .ui-switch.is-on .ui-switch__knob, html[dir='rtl'] .st-switch input:checked + span::after { transform: translateX(-16px); }
 html[dir='rtl'] .ui-atmos__switch[aria-checked='true'] .ui-atmos__knob::after { transform: translateX(-14px); }
-html[dir='rtl'] :is(.ui-progress__bar, .ui-tour__bar-fill) { transform-origin: 100% 50%; }
+html[dir='rtl'] :is(.ui-progress__bar, .ui-tour__bar-fill, .gm-meter i) { transform-origin: 100% 50%; }
 html[dir='rtl'] .ui-progress__bar::after { animation-direction: reverse; }
 :is(html[dir='rtl'], [dir='rtl'].st-tongue) .st-onward { display: inline-block; transform: scaleX(-1); }
 html[dir='rtl'] .st-back svg { rotate: none; }
