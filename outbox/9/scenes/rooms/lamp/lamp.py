@@ -25,7 +25,7 @@ M = 1 / (19.5 * math.radians(1))  # degrees for a metre along the bowl
 # The goal is the second spout: the highest, the farthest into the room, before a sail of polished brass
 SPOUTS = [dict(a=a, w=w, y=y, h=h, tip=t, at=s) for a, w, y, h, t, s in (
     (21.6, .85, 1.08, 1.80, 17.90, 18.40), (37.0, 1.32, 1.55, 2.92, 17.25, 17.90), (68.0, 1.05, 1.12, 2.20, 17.80, 18.32), (93.0, .95, 1.08, 2.40, 17.84, 18.34), (119.0, 1.18, 1.06, 2.60, 17.72, 18.28), (145.5, .98, 1.12, 2.05, 17.82, 18.34))]
-LAMP = {"11c7bd3d": 1.7, "1946d782": .46, "c9244485": 4.2, "fcf2c297": 1.25}  # a work darker than the others has stronger lamps
+LAMP = {"11c7bd3d": 1.2, "1946d782": .46, "c9244485": 4.2, "fcf2c297": 1.25}  # a work darker than the others has stronger lamps
 READY = {"83f15d05", "de8310ea", "1946d782", "eaf19353", "fcf2c297", "c9244485", "c0308e64", "11c7bd3d"}  # works whose files are here; every other stand stays empty and has no lamp of its own
 BRIGHT = {"11c7bd3d"}  # St Fillan's Bell: a quiet niche of its own, one calm light, a brighter ground
 # stand: work, width, height, depth, sacred
@@ -254,7 +254,7 @@ def foot(R, p, high, out, run, near):
     R.add("v-wick", P, np.stack(np.broadcast_arrays(np.sin(g), 0 * y, np.cos(g)), -1), np.stack(np.broadcast_arrays(r * g, y), -1), dens=.3)
     if near:
         R.turned("v-rim", [(.022, -.014), (.032, .003), (.010, .001)], p, 7, dens=.2)
-        r = high * .078
+        r = high * .084
         R.turned("v-blue", [(r * .84, .007), (r * 1.14, .009 + high * .050)], p, 7, dens=.1)
     R.fires.append([float(v) for v in p])
     n = len(run)
@@ -392,7 +392,7 @@ def works(R, side):
             light(R, pt(14.4, a - 6.96, Y + 5.6), pt(12.5, a - 6.96, Y + 1.6), 44, (1, .74, .46), 100, (.5, .05), True)
         if w and w[0] in BRIGHT:  # its ground is lit from under the arch by a broad lamp, so that the dark bell stands before a calm glow
             light(R, pt(12.40, a, Y + 2.80), pt(11.42, a, Y + 1.40), 20, (1, .74, .44), 120, (1.1, .5), True)
-            light(R, pt(13.6, a, Y + .9), pt(11.42, a, Y + 1.5), 9, (1, .74, .44), 60, (1.4, .8), True)
+            light(R, pt(13.6, a, Y + .9), pt(11.42, a, Y + 1.5), 2.6, (1, .74, .44), 70, (2.0, 1.7), True)
             continue
         light(R, pt(12.40, a, Y + 2.90), pt(11.5, a, Y + 1.4), 26, (1, .70, .40), 110, (.7, .25), True)
 
@@ -572,7 +572,7 @@ SHOTS = {
     "north": (v(15.0, -3.5, 1.62), v(21.0, 3.2, 1.35), 72),
     "back": (v(16.9, 165.4, 1.62), v(18.3, 130, 1.72), 84),
 }
-CAPTURES = [{"file": f"cap-{i + 1}.npy", "at": [round(float(x), 2) for x in p]} for i, p in enumerate((v(16.4, 45, 1.7), v(16.4, 110, 1.7), v(16.4, 45, 1.7) * W_, v(16.4, 110, 1.7) * W_))]
+CAPTURES = [{"file": f"cap-{i + 1}.npy", "at": [round(float(x), 2) for x in p]} for i, p in enumerate((v(16.4, 45, 1.7), v(16.4, 110, 1.7), v(16.4, 45, 1.7) * W_, v(16.4, 110, 1.7) * W_, v(16.8, 0, 1.7), v(16.8, 180, 1.7)))]
 HULL = {"axis": [0, 0], "profile": [[19.4, round(Y, 2)], [21.4, round(Y + 2.9, 2)], [17.0, round(Y + 5.9, 2)], [12.5, round(Y + 7.5, 2)]]}
 
 

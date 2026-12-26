@@ -1,13 +1,79 @@
 {
  "room": "lamp",
  "web": true,
- "samples": 32,
+ "samples": 64,
  "seconds": 240,
  "exposure": 0.0,
  "sunPower": 0,
  "sky": 0.6,
  "look": "AgX - Medium High Contrast",
  "vignette": 0.1,
+ "bake": {
+  "samples": 32,
+  "size": 2048
+ },
+ "captures": [
+  {
+   "file": "cap-1.npy",
+   "at": [
+    11.6,
+    57.7,
+    -11.6
+   ],
+   "samples": 12,
+   "wide": 2048
+  },
+  {
+   "file": "cap-2.npy",
+   "at": [
+    15.41,
+    57.7,
+    5.61
+   ],
+   "samples": 12,
+   "wide": 2048
+  },
+  {
+   "file": "cap-3.npy",
+   "at": [
+    -11.6,
+    57.7,
+    -11.6
+   ],
+   "samples": 12,
+   "wide": 2048
+  },
+  {
+   "file": "cap-4.npy",
+   "at": [
+    -15.41,
+    57.7,
+    5.61
+   ],
+   "samples": 12,
+   "wide": 2048
+  },
+  {
+   "file": "cap-5.npy",
+   "at": [
+    0.0,
+    57.7,
+    -16.8
+   ],
+   "samples": 12,
+   "wide": 2048
+  },
+  {
+   "file": "cap-6.npy",
+   "at": [
+    0.0,
+    57.7,
+    16.8
+   ],
+   "samples": 12,
+   "wide": 2048
+  }
+ ],
  "shots": [
   {
    "name": "lamp-bell",
@@ -21,8 +87,21 @@
     57.38,
     -0.042
    ],
-   "fov": 56,
-   "judge": "middle"
+   "fov": 56
+  },
+  {
+   "name": "door",
+   "eye": [
+    4.26,
+    57.62,
+    -16.354
+   ],
+   "at": [
+    12.712,
+    57.8,
+    -13.164
+   ],
+   "fov": 84
   },
   {
    "name": "middle",
@@ -50,8 +129,35 @@
     58.02,
     -14.201
    ],
-   "fov": 66,
-   "judge": "middle"
+   "fov": 66
+  },
+  {
+   "name": "lamp-west",
+   "eye": [
+    -4.26,
+    57.62,
+    -16.354
+   ],
+   "at": [
+    -12.712,
+    57.8,
+    -13.164
+   ],
+   "fov": 84
+  },
+  {
+   "name": "lamp-buddha",
+   "eye": [
+    -9.199,
+    57.62,
+    -13.335
+   ],
+   "at": [
+    -11.271,
+    58.0,
+    -14.796
+   ],
+   "fov": 70
   },
   {
    "name": "lamp-first",
@@ -65,23 +171,7 @@
     57.42,
     -17.306
    ],
-   "fov": 54,
-   "judge": "middle"
-  },
-  {
-   "name": "lamp-niche",
-   "eye": [
-    12.174,
-    57.62,
-    -9.101
-   ],
-   "at": [
-    8.878,
-    57.5,
-    -8.073
-   ],
-   "fov": 72,
-   "judge": "middle"
+   "fov": 54
   },
   {
    "name": "lamp-hall",
@@ -95,9 +185,7 @@
     57.35,
     20.967
    ],
-   "fov": 72,
-   "judge": "middle"
+   "fov": 72
   }
- ],
- "judge": true
+ ]
 }
