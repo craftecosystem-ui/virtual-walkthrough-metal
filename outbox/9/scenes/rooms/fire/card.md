@@ -1,6 +1,6 @@
 # Card of The Fire and The Ironworks
 
-**State of 26 December 2026: baked as `fire-15f0b6a`** (both archives in the release `metal-baked`). The room check holds. It replaces `fire-7835d9d`. Pictures of this bake are in `pictures/`.
+**State of 26 December 2026: baked as `fire-974944d`** (both archives in the release `metal-baked`). The room check holds. It replaces `fire-15f0b6a`. Pictures of this bake are in `pictures/`.
 
 Rooms `fire-hall-north`, `fire-east`, `fire-hall-south`, `fire-west`: one file, `covers` all four. The idea is in `idea.md`, every claim with its link in `sources.md`.
 
@@ -10,10 +10,10 @@ Rooms `fire-hall-north`, `fire-east`, `fire-hall-south`, `fire-west`: one file, 
 | Golden | Only the five casting trees and the shaft |
 | Places | Seven places of making in six open moulds on two trees, and the field smithy on the floor beside the anvil. No stand-in, no empty stand |
 | Machines | Eight, shapes of our own after the way such machines are built, not copies: a label must not name a maker or a works |
-| Triangles | near 363,184, middle 139,494, far 24,022: 22 more than the 24,000 allowed |
-| Drawn at once | at most 149,549 without the works, counted every half metre along the walk, in 24 directions and three heights of the eyes, with the steps held on for 0.8 m; `finish.py` stops above 150,000 |
+| Triangles | near 363,204, middle 139,274, far 23,768 |
+| Drawn at once | at most 149,329 without the works, counted every half metre along the walk, in 24 directions and three heights of the eyes, with the steps held on for 0.8 m; `finish.py` stops above 150,000 |
 | Steps by distance | 38 parts in `steps.json`: trees, machines, the bell with ladle, stream and cup, three groups of loose things, and the gratings in twelve pieces |
-| Lamps | 84 in `beams`, every lamp of the bake; 29 of them carry `"gleam": false`, bare metal does not mirror those. 12 more with a body one sees stand in `lamps` |
+| Lamps | 88 in `beams`, every lamp of the bake; 33 of them carry `"gleam": false`, bare metal does not mirror those. 12 more with a body one sees stand in `lamps` |
 | Exposure | 0, in the bake and in the engine |
 | Blocked | 35 outlines, 7.7 % of the floor |
 
@@ -21,13 +21,13 @@ Rooms `fire-hall-north`, `fire-east`, `fire-hall-south`, `fire-west`: one file, 
 
 | What | Value | How known |
 |---|---|---|
-| Door | median 44 of 255, 20 % under 16 | the drawing |
-| Other views | median 38 to 57; the tapping hole 34 | the drawings |
-| Works against their own files | from near and in the middle of the room 1.1 to 1.8 times as bright, linear | `look.txt` |
-| Works above their ground | 13 to 48 steps of lightness; the field smithy only 2 from the door and 7 from near | `look.txt` |
+| Door | median 44 of 255, 21 % under 16 | the drawing |
+| Other views | median 38 to 56, the field smithy on its pale ground 85; the tapping hole 27 | the drawings |
+| Works against their own files | from near and in the middle of the room 1.1 to 1.76 times as bright, linear | `look.txt` |
+| Works above their ground | 13 to 47 steps of lightness; the field smithy is dark before a pale ground, 10 steps from the door and 21 from near | `look.txt` |
 | Small light beside small dark | 26 % of the picture at the door, 24 and 25 % before the trees; stone's Hall 10 to 24 % | `look.txt` |
 | Light picture | 2048, 37.4 % used, 5.3 cm a point near by; 0.03 % of the surface has no light of its own | room check |
-| Samples | 64 on wide pieces, 256 on small metal; 19 minutes | the bake's own report |
+| Samples | 64 on wide pieces, 256 on small metal; 22 minutes | the bake's own report |
 | Needles, T-joints | 50 and 1,341, mostly inside joints of timber, iron and brick | `count.py`; not looked at one by one |
 | Skins at half their side | `sootbrick`, `ironpipe`, `brass`, `leather`, `clayfired`, `licks`, `heat`; all others at full side | `skins.py` |
 
@@ -46,6 +46,11 @@ Rooms `fire-hall-north`, `fire-east`, `fire-hall-south`, `fire-west`: one file, 
 - The bed of embers, its lining up to y -0.9 and the lamps over it are this room's. The lamp of the shaft's own bake sends the same light through the mouth, reckoned over a million paths, not measured. Use one of the two, never both.
 - The post in our pictures is a stand-in for the real one. `python fire/postskin.py` paints its skin alone and writes `post.json` with hoops, rivets and the lamps of its orange foot.
 - With the gong docked the light of the mouth was not reckoned.
+- Two of the twelve light strips in the floor, before the casting trees, shine more steeply and narrowly, so that they do not light the moulds; they have 45 % of the power of the others. By reckoning, direct light only, the underside of the ring of the mouth gets 0.99 of what it had in `fire-fccb16f`, as a mean.
+
+## A place kept free
+
+The horse-drawn fire engine from Lviv, `57d0d360`: x -3.0, z -17.05 on the floor, turn -10, west of the north door. Its place and lamp are in the script (`ENGINE` in `layout.py`) and are built only when its file is proven. It is not in this bake.
 
 ## Held against what the engine can show
 
@@ -54,11 +59,9 @@ Rooms `fire-hall-north`, `fire-east`, `fire-hall-south`, `fire-west`: one file, 
 - Round things seen from under 1 m have 44 to 64 corners; the small pots on the shelves have 16.
 - The bell shines by itself: its base colour is nearly black, the glow is in the skin, and lamps beside it light its pit, the cope and the floor.
 
-## Weakest now
-
-1. **The ground before the tapping hole is burnt out:** its lamp is too strong, the iron cover and the stones beside it are white without any drawing. The far end of the metal there looks like a rounded finger.
-2. **The stream from the ladle** is bright and thick enough, but its orange edge is only a thin line and the core is cream rather than yellow. In our pictures the edge is a fine cut-out; in the engine it is added to the picture and should look softer. That has not been seen yet.
-3. **The field smithy** hardly stands out from its ground when one comes in. Black iron on a dark floor: a stronger lamp would make it brighter than its file.
+1. **The stream and the metal of the tapping hole** lean a little to a greenish brass yellow at their darker edges; real iron is more orange there. The colour is two numbers, `glowColour` of `pour@stream` and `tapmelt` in `room.json`; nothing else depends on them.
+2. **The iron cover before the tapping hole** is still nearly white where the lamp is nearest; the stones beside it have their drawing.
+3. **The drops beside the stream** are few and even in shape.
 4. **The lumps of slag** at the furnace shine like wet stones.
 5. **The benches** have sharp, even edges and one kind of grain; from under 1 m they look made by a computer.
-6. **The far file** is 22 triangles over its limit.
+6. **The vault near the ring of the mouth** shows, seen straight from below, that its rust and its bricks repeat.
