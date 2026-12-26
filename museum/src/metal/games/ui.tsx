@@ -2,10 +2,18 @@
 /** The frame a game is drawn in: the picture, the bench of tools beside it, a line on how to play, and a pause. After the games of the stone museum. */
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { still, type Stage } from './kit'
-import { useWords } from './words'
+import { useT, type Lang } from '../i18n'
+import { OTHERS, sayIn, type GameWords } from './words'
 
 export interface GameProps { onDone: () => void }
 export type Keys = (e: KeyboardEvent) => boolean | void
+
+/** The words of the games in the visitor's language, and the museum's own. */
+export function useWords() {
+  const w = useT(), [own, set] = useState<{ lang: Lang; words: Partial<GameWords> } | null>(null)
+  useEffect(() => { let on = true; const get = OTHERS[w.lang]; if (get) get().then((m) => { if (on) set({ lang: w.lang, words: m.words }) }, () => {}); return () => { on = false } }, [w.lang])
+  return { w, g: sayIn(w.lang, own?.lang === w.lang ? own.words : null) }
+}
 
 /** Makes a game's scene once its box is on the page, and frees it again. React's strict mode runs this twice, so it must hold no state outside. */
 export function useScene<T extends { stage: Stage; dispose: () => void }>(make: (host: HTMLElement) => T): { host: RefObject<HTMLDivElement | null>; scene: T | null; trouble: boolean; again: () => void } {

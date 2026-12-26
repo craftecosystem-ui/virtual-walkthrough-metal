@@ -2,6 +2,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as R from '../../src/metal/games/strike/rules'
+import { before } from '../../src/metal/world/before'
+import { lay } from '../../src/metal/world/layout'
+import * as P from '../../src/metal/world/plan'
 
 const volume = (q: R.Iron) => q.l.reduce((s, l, i) => s + l * q.a[i] * q.b[i], 0), DT = 1 / 30
 /** Blows the fire and waits until the worked end glows yellow. */
@@ -9,7 +12,7 @@ function heat(q: R.Iron, far: boolean, to = 1180) { let fire = 0.3, s = 0; while
 /** Plays a step as somebody would: heats when the iron is no longer orange, strikes every 0.7 s. */
 function work(q: R.Iron, step: R.Step, n: R.Tally, place: (blow: number) => number, turns = false) {
   const far = R.farEnd(step); let blow = 0
-  while (R.progress(q, step) < R.ENOUGH + (step === 'punch' ? 0.28 : 0.1) && blow < 200) {
+  while (R.progress(q, step) < R.ENOUGH + (step === 'punch' ? 0.28 : step === 'draw' ? 0.22 : 0.1) && blow < 200) {
     const mm = place(blow); if (R.heatAt(q, mm, far) < 900) { heat(q, far); n.heats++ }
     const b = R.strike(q, step, mm, turns && blow % 2 === 1); n.blows++; if (b.kind === 'cold') n.cold++; blow++; for (let t = 0; t < 0.7; t += DT) R.pass(q, 'anvil', { dt: DT, far })
   }
@@ -48,11 +51,12 @@ test('nothing in it ever becomes a broken number', () => {
   for (const k of ['l', 'a', 'b', 'bend', 't', 'scale', 'burnt'] as const) for (const v of q[k]) assert.ok(Number.isFinite(v) && v >= 0, k); assert.ok(R.hottest(q) < 1600)
 })
 test('the anvil can be walked to, and has a station, words and a source for each step', async () => {
-  const { STATION_BY_ID, MUSEUM } = await import('../../src/metal/world/plan'), { beforeStation } = await import('../../src/metal/world/before'), s = STATION_BY_ID['game-strike']
-  assert.equal(MUSEUM.zoneAt(s.x, s.z, s.y), s.zone); const p = beforeStation([], s.id); assert.ok(p, 'nowhere to stand'); assert.ok(p[4] === s.y && Math.hypot(p[0] - s.x, p[1] - s.z) < 2.6, `${p}`)
+  const part = P.openOf({ rooms: P.PLAN.rooms, finished: ['fire'] }), plan = lay(P.layoutOf(part, P.gongOf(part))), s = P.EVERY_STATION.find((q) => q.id === 'game-strike')!
+  assert.equal(P.STATIONS.includes(s), P.ZONES.some((z) => z.id === 'fire'), 'it opens with its room')
+  assert.equal(plan.zoneAt(s.x, s.z, s.y), s.zone); const p = before([], s, s.r + 1.2, 1.1, plan); assert.ok(p, 'nowhere to stand'); assert.ok(p[4] === s.y && Math.hypot(p[0] - s.x, p[1] - s.z) < 2.6, `${p}`)
   const { GAME_WORDS, sayIn } = await import('../../src/metal/games/words'); for (const k of [...R.STEPS, 'black', 'dull', 'red', 'orange', 'yellow', 'white', 'how.fire', ...R.STEPS.map((t) => `how.${t}`)]) assert.ok(`strike.${k}` in GAME_WORDS, k)
   const some = sayIn('hi', { 'strike.hit': 'मारो' }); assert.equal(some('strike.hit'), 'मारो'); assert.equal(some('strike.count', { n: 2, all: 6 }), 'Step 2 of 6'); assert.equal(sayIn('hi', null).lang, 'en')
-  const { toneOf } = await import('../../src/metal/games/strike/sounds'); assert.ok(toneOf(0, 'draw').long > 3 * toneOf(1, 'draw').long && toneOf(0, 'draw').ring > toneOf(1, 'draw').ring && toneOf(1, 'draw').thud > toneOf(0, 'draw').thud)
+  const { toneOf } = R; assert.ok(toneOf(0, 'draw').long > 3 * toneOf(1, 'draw').long && toneOf(0, 'draw').ring > toneOf(1, 'draw').ring && toneOf(1, 'draw').thud > toneOf(0, 'draw').thud)
 })
 test('the skin of the bar follows the iron: no broken point, and the hook curls round', async () => {
   const { Bar } = await import('../../src/metal/games/strike/bar'), q = R.fresh(), b = new Bar(), n: R.Tally = { heats: 0, blows: 0, cold: 0 }

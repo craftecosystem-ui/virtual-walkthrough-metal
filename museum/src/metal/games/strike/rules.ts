@@ -66,7 +66,8 @@ function part(q: Iron) {
     q.l[i] /= 2; q.bend[i] /= 2; for (const k of [q.l, q.a, q.b, q.bend, q.t, q.scale, q.burnt]) k.splice(i, 0, k[i]); if (q.hole && q.hole.slice >= i) q.hole.slice++
   }
 }
-const FOOT = 13, THIN = 2.2
+/** No blow makes the iron thinner than this: the point grows from the end backwards, the plate stays thick enough to carry. */
+const FOOT = 13, thinnest = (step: Step, x: number) => (step === 'draw' ? 2.4 + x * 0.11 : 3.2)
 /** One blow, `mm` from the worked end. `turned`: the bar lies on its other side. Volume is kept: what is pressed thinner grows longer and wider. */
 export function strike(q: Iron, step: Step, mm: number, turned = false): Blow {
   const n = q.l.length, far = farEnd(step), heat = heatAt(q, mm, far), soft = softness(heat), knock = 1 - 0.55 * smooth(0.15, 0.9, soft); let x = 0
@@ -82,10 +83,10 @@ export function strike(q: Iron, step: Step, mm: number, turned = false): Blow {
     const more = Math.min(24 * soft, TURN - turnOf(q)); if (all > 0) for (let k = 0; k < n; k++) q.bend[k] += (more * w[k]) / all
     return { soft, kind: soft < 0.12 ? 'cold' : soft < 0.45 ? 'stiff' : 'good' }
   }
-  const [h, w] = turned ? [q.b, q.a] : [q.a, q.b], long = step === 'draw' ? 0.72 : 0.34; let thin = 0, under = 0
+  const [h, w] = turned ? [q.b, q.a] : [q.a, q.b], long = step === 'draw' ? 0.9 : 0.34; let thin = 0, under = 0
   for (let i = 0; i < n; i++) {
-    const k = at(i, far, n), d = Math.abs(x + q.l[k] / 2 - mm); x += q.l[k]; if (d >= FOOT) continue
-    const on = 1 - smooth(6, FOOT, d), room = smooth(THIN, THIN + 3.2, h[k]), r = 0.165 * on * softness(q.t[k]) * room, s = 1 - r
+    const k = at(i, far, n), here = x + q.l[k] / 2, d = step === 'draw' && here < mm && mm < 15 ? 0 : Math.abs(here - mm); x += q.l[k]; if (d >= FOOT) continue // near the end the face covers it whole
+    const on = 1 - smooth(6, FOOT, d), low = thinnest(step, here), room = smooth(low, low + 1.8, h[k]), r = 0.165 * on * softness(q.t[k]) * room, s = 1 - r
     h[k] *= s; q.l[k] *= s ** -long; w[k] *= s ** -(1 - long); if (d < 6) { under++; if (room < 0.2) thin++ }
     q.scale[k] *= 1 - 0.6 * on * knock * smooth(600, 900, q.t[k]) - 0.1 * on
   }
@@ -102,7 +103,7 @@ export const plateWidth = (q: Iron) => along(q, 0, PLATE, true, (k) => q.b[k])
 /** 0 to 1. From ENOUGH on one may go to the next step, or stay and make it better. */
 export const ENOUGH = 0.72
 export function progress(q: Iron, step: Step): number {
-  if (step === 'draw') return clamp(0.45 * clamp((1 - tipOf(q)) / 0.78) + 0.55 * along(q, 0, TAPER - 10, false, (k, mm) => clamp((1 - (q.a[k] * q.b[k]) / AREA) / (1 - ((0.2 + (0.8 * mm) / TAPER) ** 2)))))
+  if (step === 'draw') return clamp(0.45 * clamp((1 - tipOf(q)) / 0.88) + 0.55 * along(q, 0, TAPER - 10, false, (k, mm) => clamp((1 - (q.a[k] * q.b[k]) / AREA) / (1 - ((0.2 + (0.8 * mm) / TAPER) ** 2)))))
   if (step === 'bend') return clamp(turnOf(q) / 168)
   if (step === 'flatten') return clamp((plateWidth(q) - SIDE) / 11)
   if (step === 'punch') return q.hole?.depth ?? 0
@@ -116,7 +117,7 @@ export function judge(q: Iron, n: Tally): Finding[] {
   let steep = 0; for (let x = 0; x < long; x += 4) steep = Math.max(steep, along(q, x, x + 13, false, (k) => q.bend[k] / q.l[k]))
   const h = [0, 7, 14].map((x) => along(q, x, x + 9, true, (k) => q.a[k])), hole = q.hole ? placeOf(q, q.hole.slice, true) : 0
   return [
-    q.burnt.some((v) => v > 0.25) ? 'point.burnt' : flat > 2 ? 'point.flat' : tip < 0.3 ? 'point.fine' : 'point.blunt',
+    q.burnt.some((v) => v > 0.25) ? 'point.burnt' : flat > 2 ? 'point.flat' : tip < 0.25 ? 'point.fine' : 'point.blunt',
     turn < 118 ? 'curve.open' : steep > 5.2 ? 'curve.kink' : turn > 190 ? 'curve.shut' : 'curve.round',
     plateWidth(q) < 20 ? 'plate.narrow' : Math.max(...h) / Math.min(...h) > 1.6 ? 'plate.uneven' : 'plate.broad',
     hole > 8 && hole < 30 ? 'hole.middle' : 'hole.edge', n.heats <= FEW ? 'heats.few' : 'heats.many', n.cold ? 'cold.some' : 'cold.none',
@@ -126,3 +127,5 @@ export function judge(q: Iron, n: Tally): Finding[] {
 export const holds = (q: Iron) => turnOf(q) >= 118
 /** For the best result: a hundred at most. */
 export const marks = (l: readonly Finding[]) => 40 + 12 * l.filter((f) => /fine|round|broad|middle|few/.test(f)).length - (l.includes('cold.some') ? 6 : 0) - (l.includes('point.burnt') ? 10 : 0)
+/** How a blow sounds. 0 cold to 1 like clay: how high it rings (hertz), how long (seconds), how loud the ring and the thud. */
+export function toneOf(soft: number, step: Step) { const s = Math.max(0, Math.min(1, soft)), horn = step === 'bend' ? 0.84 : 1; return { ring: (1480 - 260 * s) * horn, long: 1.7 - 1.35 * s, bright: 0.5 - 0.41 * s, thud: 0.3 + 0.5 * s, low: 150 - 40 * s } }

@@ -19,21 +19,25 @@ import * as rules from './src/metal/games/strike/rules'
 import { running } from './src/metal/games/strike/scene'
 set({ tier: '${tier}' } as never)
 Object.assign(window, { game: running, rules })
-createRoot(document.getElementById('root')!).render(<div className="st"><StationPanel id="game-strike" /></div>)` }, bundle: true, format: 'esm', splitting: true, outdir: site, entryNames: 'page', jsx: 'automatic', target: 'es2022', loader: { '.woff2': 'file', '.woff': 'file', '.svg': 'file', '.jpg': 'file', '.webp': 'file' }, define: { 'process.env.NODE_ENV': '"production"', 'process.env': '{}' }, external: ['/fonts/*'], logLevel: 'warning' })
+createRoot(document.getElementById('root')!).render(<div className="st"><StationPanel id="game-strike" /></div>)` }, bundle: true, format: 'esm', splitting: true, outdir: site, entryNames: 'page', jsx: 'automatic', target: 'es2022', loader: { '.woff2': 'file', '.woff': 'file', '.svg': 'file', '.jpg': 'file', '.webp': 'file' }, define: { 'process.env.NODE_ENV': '"production"', 'process.env': '{}' }, external: ['/fonts/*'], logLevel: 'warning',
+  // a game opens with its room; here every room counts as open
+  plugins: [{ name: 'open', setup: (x) => x.onLoad({ filter: /drawn\.json$/ }, (a) => ({ loader: 'json', contents: JSON.stringify({ ...JSON.parse(fs.readFileSync(a.path, 'utf8')), finished: ['fire', 'house', 'voice', 'body', 'lamp'] }) })) }] })
 fs.writeFileSync(path.join(site, 'index.html'), '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="page.css"><div id="root"></div><script type="module" src="page.js"></script></html>')
 const types = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.woff2': 'font/woff2' }, server = http.createServer((q, r) => { const u = decodeURIComponent(new URL(q.url, 'http://x').pathname), f = [path.join(site, u === '/' ? 'index.html' : u), path.join('public', u)].find((k) => fs.existsSync(k) && fs.statSync(k).isFile()); if (!f) { r.writeHead(404); return r.end() } r.writeHead(200, { 'content-type': types[path.extname(f)] ?? 'application/octet-stream' }); fs.createReadStream(f).pipe(r) }); await new Promise((f) => server.listen(4200, f))
 
 const b = await pp.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, protocolTimeout: 900000, args: ['--mute-audio', '--no-sandbox', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', `--use-angle=${mac ? 'metal' : 'swiftshader'}`] })
-const log = [], say = (s) => { log.push(s); console.log(s) }, faults = [], start = Date.now(), SMALL = { width: 900, height: 560, deviceScaleFactor: 1 }, LARGE = { width: 1440, height: 900, deviceScaleFactor: 1 }, PHONE = { width: 390, height: 844, deviceScaleFactor: 2, isMobile: false, hasTouch: true }
+const log = [], say = (s) => { log.push(s); console.log(s) }, faults = [], start = Date.now(), SMALL = { width: 900, height: 560, deviceScaleFactor: 1 }, LARGE = { width: 1440, height: 900, deviceScaleFactor: 1 }, PHONE = { width: 390, height: 844, deviceScaleFactor: 2 }
 const open = async (query = '') => {
   const p = await b.newPage(); p.on('console', (m) => { if (['error', 'warn'].includes(m.type()) && !/Failed to load|GPU stall|GroupMarker/.test(m.text())) { faults.push(m.text().slice(0, 1500)); say(`page: ${m.text().slice(0, 1500)}`) } }); p.on('pageerror', (e) => { faults.push(String(e)); say(`page: ${String(e.stack ?? e).slice(0, 900)}`) })
-  await p.setViewport(SMALL); if (query === 'still') await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); await p.goto('http://localhost:4200/', { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => window.game?.(), { timeout: 120000 }); return p
+  await p.setViewport(SMALL); if (query === 'still') await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); await p.goto('http://localhost:4200/', { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => window.game?.(), { timeout: 120000 })
+  // this machine draws slowly: between the pictures the game runs without being drawn
+  await p.evaluate(() => { const s = game().stage; window.real = s.paint; s.paint = () => {} }); return p
 }
 /** A picture of this very moment: time stands still while the page is made large. */
 const shot = async (p, name, size = LARGE) => {
   await p.evaluate(() => { const s = game().stage; s.paused = true }); await p.setViewport(size); await wait(400)
-  await p.evaluate(() => { const s = game().stage; s.scale = 1; s.top = Math.min(devicePixelRatio, 1.75); s.renderer.setPixelRatio(s.top); s.fit(); game().look(true); s.paint(); s.paint() }); await wait(500); await p.screenshot({ path: path.join(out, `${name}.jpg`), type: 'jpeg', quality: 90 })
-  await p.setViewport(SMALL); await wait(200); await p.evaluate(() => { const s = game().stage; s.pause(false) }); say(`${name} at ${Math.round((Date.now() - start) / 1000)} s`)
+  await p.evaluate(() => { const s = game().stage; s.paint = window.real; s.scale = 1; s.top = Math.min(devicePixelRatio, 1.75); s.renderer.setPixelRatio(s.top); s.fit(); game().look(true); s.paint(); s.paint() }); await wait(500); await p.screenshot({ path: path.join(out, `${name}.jpg`), type: 'jpeg', quality: 90 })
+  await p.setViewport(SMALL); await wait(200); await p.evaluate(() => { const s = game().stage; s.paint = () => {}; s.pause(false) }); say(`${name} at ${Math.round((Date.now() - start) / 1000)} s`)
 }
 /** Plays a step as somebody would, with the keys. Ends when it is finished, or at the blow `until`, just as the hammer lands. */
 const play = (p, places, turns, o = {}) => p.evaluate(async ({ places, turns, until, full }) => {
@@ -57,7 +61,7 @@ let bad = 0
 try {
   const p = await open(), D = [5, 13, 22, 31, 40, 49, 8, 17, 26], B = [26, 38, 50, 62, 74, 86], F = [6, 18, 30]; say(await p.evaluate(() => { const g = game().stage.renderer.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); return x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : 'a card without a name' }))
   await some(p, 3); await shot(p, '01-fire-low'); say(JSON.stringify(await play(p, D, true, { until: 'hot' }))); await shot(p, '02-fire-hot')
-  say(JSON.stringify(await play(p, D, true, { until: 3 }))); await shot(p, '03-draw-blow'); say(JSON.stringify(await play(p, D, true))); await shot(p, '04-draw-done'); await shot(p, '04-draw-phone', PHONE)
+  say(JSON.stringify(await play(p, D, true, { until: 3 }))); await shot(p, '03-draw-blow'); say(JSON.stringify(await play(p, D, true, { full: 0.95 }))); await shot(p, '04-draw-done'); await shot(p, '04-draw-phone', PHONE)
   await next(p); await settle(p); await shot(p, '05-bend-begins'); say(JSON.stringify(await play(p, B, false, { until: 4 }))); await shot(p, '06-bend-blow'); say(JSON.stringify(await play(p, B, false, { full: 0.95 }))); await shot(p, '07-bend-done')
   await next(p); say(JSON.stringify(await play(p, F, false, { until: 3 }))); await shot(p, '08-flatten-blow'); say(JSON.stringify(await play(p, F, false, { full: 0.95 }))); await shot(p, '09-flatten-done')
   await next(p); await settle(p); say(JSON.stringify(await play(p, [18], false, { until: 2, full: 1 }))); await shot(p, '10-punch-blow'); say(JSON.stringify(await play(p, [18], false, { full: 1 }))); await some(p, 8); await shot(p, '11-punch-done')

@@ -148,10 +148,13 @@ export function slotOf(p: { id: string; slot: string }): Slot | undefined {
 }
 
 export interface Station { id: string; kind: 'making' | 'game' | 'market'; zone: ZoneId; x: number; z: number; y: number; yaw: number; r: number; name: string; line: string }
-export const STATIONS: Station[] = [
+/** Every place to play that is built, whether its room is open or not. */
+export const EVERY_STATION: Station[] = [
   // the anvil of the smithy in the Fire (outbox/9/scenes/rooms/fire/places.py, strike)
   { id: 'game-strike', kind: 'game', zone: 'fire', x: 6.36, z: -17.48, y: -9, yaw: 200, r: 0.55, name: 'Strike', line: 'Make an iron hook at the anvil and hang a lantern on it.' },
 ]
+/** Those whose room is part of the museum now. One opens with its room. */
+export const STATIONS: Station[] = EVERY_STATION.filter((s) => here.has(s.zone))
 export const STATION_BY_ID: Record<string, Station> = Object.fromEntries(STATIONS.map((s) => [s.id, s]))
 export const STATION_TOP = { making: 0.35, game: 1, market: 1.06 }
 

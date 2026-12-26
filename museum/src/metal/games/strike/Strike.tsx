@@ -2,8 +2,8 @@
 /** Strike: a plain iron hook, from the fire to the wall. */
 import { useCallback, useEffect, useState } from 'react'
 import { best, score } from '../kit'
-import { Table, useScene, type GameProps } from '../ui'
-import { useWords, type GameKey } from '../words'
+import { Table, useScene, useWords, type GameProps } from '../ui'
+import type { GameKey } from '../words'
 import { judge, marks, STEPS, holds, type Step } from './rules'
 import { SmithScene, type View } from './scene'
 

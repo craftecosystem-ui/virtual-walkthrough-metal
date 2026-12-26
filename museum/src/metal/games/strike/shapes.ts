@@ -1,6 +1,6 @@
 /** The things of the smithy as shapes, in metres. The anvil is the one that stands in the Fire (outbox/9/scenes/rooms/fire/smith.py), measure for measure, with a finer skin. */
 import * as THREE from 'three'
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 type V = [number, number, number]
 const TAU = Math.PI * 2
@@ -34,7 +34,7 @@ function hornR(t: number) { let i = 0; while (i < HT.length - 2 && t > HT[i + 1]
 export const SQUARE = -0.229, ROUND = -0.185
 /** London pattern: feet cut in on all four sides, waist, heel, struck face with a square and a round hole, a softer step, a round horn. Horn to +x, 0 under the feet. */
 export function anvil(): { body: THREE.BufferGeometry; face: THREE.BufferGeometry; dark: THREE.BufferGeometry } {
-  const rows = [[0, 0.18, 0.122, 0.02, 0.016], [0.03, 0.18, 0.122, 0.02, 0.016], [0.034, 0.177, 0.119, 0.0195, 0.0155], [0.046, 0.17, 0.112, 0.018, 0.014], [0.06, 0.15, 0.098, 0.014, 0.01], [0.08, 0.132, 0.084, 0.01, 0.006], [0.1, 0.115, 0.073, 0.006, 0.003], [0.12, 0.104, 0.066, 0.003, 0.001], [0.165, 0.096, 0.058, 0, 0], [0.205, 0.108, 0.056, 0, 0], [0.232, 0.134, 0.056, 0, 0], [0.248, 0.15, 0.05, 0, 0]]
+  const rows = [[0, 0.18, 0.122, 0.02, 0.016], [0.03, 0.18, 0.122, 0.02, 0.016], [0.034, 0.177, 0.119, 0.0195, 0.0155], [0.046, 0.17, 0.112, 0.018, 0.014], [0.06, 0.15, 0.098, 0.014, 0.01], [0.08, 0.132, 0.084, 0.01, 0.006], [0.1, 0.115, 0.073, 0.006, 0.003], [0.12, 0.104, 0.066, 0.003, 0.001], [0.165, 0.096, 0.058, 0, 0], [0.205, 0.108, 0.056, 0, 0], [0.232, 0.134, 0.056, 0, 0], [0.248, 0.15, 0.05, 0, 0], [0.275, 0.146, 0.046, 0, 0]]
   const ring = rows.map(([y, hx, hz, dx, dz]) => { const c = 0.012, l: V[] = [], a: V[] = [], b: V[] = []; for (let i = 0; i <= 10; i++) { const t = -1 + i / 5, d = (1 + Math.cos(t * Math.PI)) / 2; a.push([t * (hx - c), y, hz - dz * d]); b.push([hx - dx * d, y, -t * (hz - c)]) } l.push(...a, ...b, ...a.map((v) => [-v[0], y, -v[2]] as V), ...b.map((v) => [-v[0], y, -v[2]] as V)); return l })
   const body: THREE.BufferGeometry[] = [outward(sheet(ring, true), [0, 0.12, 0])], face: THREE.BufferGeometry[] = [], dark: THREE.BufferGeometry[] = []
   /** A bar of the top; `under`: its lower edge. The struck one has no lid: that is the face, with its holes. */
@@ -81,7 +81,7 @@ export function log(r = 0.315, h = 0.52) {
   return { wood: join([side, top]), hoops: join([hoop(0.1), hoop(0.4)]) }
 }
 /** One lump of coal, out of shape. */
-export function lump() { const g = new THREE.IcosahedronGeometry(1, 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + 0.17 * Math.sin(x * 4.1 + y * 2.7) + 0.13 * Math.sin(y * 5.3 - z * 4.4) + 0.08 * Math.sin(z * 9 + x * 7); p.setXYZ(i, x * k, y * k * 0.8, z * k) } g.computeVertexNormals(); return plain(g) }
+export function lump() { const raw = new THREE.IcosahedronGeometry(1, 2); raw.deleteAttribute('uv'); raw.deleteAttribute('normal'); const g = mergeVertices(raw, 1e-4), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + 0.17 * Math.sin(x * 4.1 + y * 2.7) + 0.13 * Math.sin(y * 5.3 - z * 4.4) + 0.08 * Math.sin(z * 9 + x * 7); p.setXYZ(i, x * k, y * k * 0.8, z * k) } g.computeVertexNormals(); return g }
 /** The round tub of staves, open at the top: staves, hoops, and how high the water stands. */
 export function tub(r = 0.25, h = 0.44) {
   const n = 22, l: THREE.BufferGeometry[] = []; for (let i = 0; i < n; i++) { const g = block((TAU * r) / n - 0.0016, h, 0.026, 0.004); g.translate(0, h / 2, r); g.rotateY((i / n) * TAU); l.push(g) }
