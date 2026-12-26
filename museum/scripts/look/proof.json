@@ -46,5 +46,18 @@
  { "from": "metal-works-2", "zip": "market-10-draw.zip", "sha256": "23733af2b389bd11bd670f09678b76090eca06bd442c26c1b0d71782053b6190" },
  { "from": "metal-works-2", "zip": "iron-8.zip", "sha256": "34bbd9b3dca47643a2defe804d4eaf2888dcffad065880d4f859e5908fc45b31" },
  { "from": "metal-works-2", "zip": "market-11-draw.zip", "sha256": "1c2dc7d5d2f5c58cd2b2050d8a5b7beb72a3052e6d3a015c1ad667c627d8d661" },
- { "from": "metal-works-2", "zip": "body-10-draw.zip", "sha256": "a990897a0d2a4d6ab235cf523b7718aca56159cc04cab406d04a862a2f905b44" }
+ { "from": "metal-works-2", "zip": "body-10-draw.zip", "sha256": "a990897a0d2a4d6ab235cf523b7718aca56159cc04cab406d04a862a2f905b44" },
+ { "from": "metal-works-2", "zip": "lamp-2a-draw.zip", "sha256": "74b3e5ff2f0c6628e1d38f384eda07f66c8ebfb4ffb8af77d1172a27be4c0ed9" },
+ { "from": "metal-works-2", "zip": "lamp-2b-draw.zip", "sha256": "77dccb133a7100c05c8c3317fc2f1409e7cdf6f8fe3796ea612ae87b10d3e400" },
+ { "from": "metal-works-2", "zip": "lamp-2n-draw.zip", "sha256": "b03a37f7fb5061fce6e601674d7e8773428f9e2f431dcf5ba0041b6db138304d" },
+ { "from": "metal-works-2", "zip": "silver-4a-draw.zip", "sha256": "b16279c9766be2bac37542ae3f8d9144e890f77bf6288e4ce7409f899ebaf9fd" },
+ { "from": "metal-works-2", "zip": "silver-4c-draw.zip", "sha256": "5ed1e9df908450c8f3d2eba6b4586a636a78f95391c3eaa5a19ff36d61943828" },
+ { "from": "metal-works-2", "zip": "silver-4d-draw.zip", "sha256": "26071ff7d890782626391a1944961915d93057943d23634345a818476e41afd8" },
+ { "from": "metal-works-2", "zip": "silver-4e-draw.zip", "sha256": "ae2e48ff61b1e6e3174d18aab4a033e6d8e57e2218944fbd05e2502e11d23d6c" },
+ { "from": "metal-works-2", "zip": "sky-6-draw.zip", "sha256": "f5899c19e2b798623520ab27caf2988825bd7b893f9f6ea11f487e71efdb4aa2" },
+ { "from": "metal-works-2", "zip": "thread-9b-draw.zip", "sha256": "d974629538b1a43b0a7778cfe0400af3458bcef4dd44531d065d1ffee932f44d" },
+ { "from": "metal-works-2", "zip": "field-hussar-draw.zip", "sha256": "f64e67bd52d5514ba8a7b33ae1960229b3c183a06e7cae29d1daf0a3cbe864b4" },
+ { "from": "metal-works-2", "zip": "house-9-draw.zip", "sha256": "5b56e7cfae31089ec22a8301183503d45301295ad305bd3a79c1f5c8bf34b9d9" },
+ { "from": "metal-works-2", "zip": "house-10-draw.zip", "sha256": "fc24e64e83144a4c4d4d0bbcd1f435efce22b3801ad3ebcf1681530aeb8274cd" },
+ { "from": "metal-works-2", "zip": "body-21-draw.zip", "sha256": "1b0ff8ccd0c35730f9b4552cf4548e1710f81126c039a88e3d3b36e9bcd41327" }
 ]

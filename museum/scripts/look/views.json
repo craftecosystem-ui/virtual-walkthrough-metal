@@ -91,5 +91,10 @@
  {"room":"sky","name":"n-west2","x":-9.961,"z":-9.335,"y":46.4,"yaw":122.47,"pitch":-34.94,"fov":44},
  {"room":"sky","name":"n-west4","x":-13.4,"z":0.1,"y":46.4,"yaw":78.69,"pitch":-44.61,"fov":38},
  {"room":"lamp","name":"peg","x":-9.611,"z":-5.079,"y":56,"yaw":297.85,"pitch":-17.83,"fov":46},
- {"room":"lamp","name":"post","x":-10.55,"z":-2.616,"y":56,"yaw":283.93,"pitch":-19.31,"fov":46}
+ {"room":"lamp","name":"post","x":-10.55,"z":-2.616,"y":56,"yaw":283.93,"pitch":-19.31,"fov":46},
+ {"room":"lamp","name":"near-west-2","x":-7.478,"z":-11.139,"y":56,"yaw":150,"pitch":-14,"fov":56},
+ {"room":"lamp","name":"near-herald","x":1.774,"z":-20.573,"y":56,"yaw":60,"pitch":-14,"fov":56},
+ {"room":"iron","name":"near-4","x":18.895,"z":-33.289,"y":0,"yaw":295.0933489698343,"pitch":-14,"fov":56},
+ {"room":"iron","name":"near-9","x":7.888,"z":-36.96,"y":0,"yaw":283.9203687963793,"pitch":-14,"fov":56},
+ {"room":"iron","name":"near-10","x":14.253,"z":-41.636,"y":0,"yaw":176.69436625738194,"pitch":-14,"fov":56}
 ]

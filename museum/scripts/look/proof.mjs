@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { fetched } from '../deploy/gather.mjs'
+import { fetched, trianglesOf } from '../deploy/gather.mjs'
 
 const [what, a, b, tier = 'medium'] = process.argv.slice(2), read = (f) => JSON.parse(fs.readFileSync(f, 'utf8')), write = (f, v) => fs.writeFileSync(f, `${JSON.stringify(v, null, 1)}\n`), TOLD = path.join(os.tmpdir(), 'proof.json')
 const round = (v) => +v.toFixed(4)
@@ -16,12 +16,16 @@ const round = (v) => +v.toFixed(4)
 const HELD = read(new URL('../pieces/refused.json', import.meta.url))
 
 /** The works an archive tells of, as a list or by their names. */
-/** The rooms one machine of several draws (`part`: "2-3", the second of three; nothing: all of them), so that each has about as many works to draw. `rooms`: the room of every work. */
-export function parted(rooms, part) {
-  const n = new Map(); for (const r of rooms) n.set(r, (n.get(r) ?? 0) + 1); if (!part) return [...n.keys()]
+/** Whether a work stays on its stand when another is laid there: only where the room was built for the two of them together. */
+export const stays = (stand, id, other) => !!stand?.second && [stand.work, stand.second.work].includes(id) && [stand.work, stand.second.work].includes(other)
+/** What one machine of several draws (`part`: "2-3", the second of three; nothing: all of it), so that each has about as many works. `rooms`: the room of every work.
+ *  A room with many works is shared out in pieces of at most `most`: { room, from, to, piece }; `piece` is 0 for a room that is whole. Entering a room takes as long as three works. */
+export function parted(rooms, part, most = 14) {
+  const n = new Map(); for (const r of rooms) n.set(r, (n.get(r) ?? 0) + 1)
+  const all = [...n].flatMap(([room, k]) => { const c = part ? Math.ceil(k / most) : 1; return Array.from({ length: c }, (_, i) => ({ room, from: Math.round((k * i) / c), to: Math.round((k * (i + 1)) / c), piece: c > 1 ? i + 1 : 0 })) }); if (!part) return all
   const m = /^([1-9])-([1-9])$/.exec(part); if (!m || +m[1] > +m[2]) throw new Error(`PART: ${part}`)
-  const heaps = Array.from({ length: +m[2] }, () => ({ of: 0, rooms: [] })); for (const [r, k] of [...n].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))) { const h = heaps.reduce((a, b) => (b.of < a.of ? b : a)); h.of += k; h.rooms.push(r) }
-  return heaps[+m[1] - 1].rooms
+  const heaps = Array.from({ length: +m[2] }, () => ({ of: 0, own: [] })); for (const q of all.sort((a, b) => b.to - b.from - (a.to - a.from) || (a.room < b.room ? -1 : a.room > b.room ? 1 : a.from - b.from))) { const h = heaps.reduce((a, b) => (b.of < a.of ? b : a)); h.of += q.to - q.from + 3; h.own.push(q) }
+  return heaps[+m[1] - 1].own
 }
 export function listed(said) {
   const l = Array.isArray(said) ? said : said?.works ?? said; if (!l || typeof l !== 'object') throw new Error('it names no works'); return Array.isArray(l) ? l : Object.entries(l).map(([id, v]) => ({ id, ...v }))
@@ -39,25 +43,26 @@ if (what === 'lay' && a) {
     for (const w of l) try {
       if (HELD.includes(w.id)) { console.log(`${w.id} ${w.title}: not to be shown`); continue }
       const [x, h, d] = sized(w), at = (k) => path.join(to, 'works', w.id + k); if (!plan.stands.some((s) => s.id === w.stand)) throw new Error(`no stand ${w.stand}`); if (!['.far.glb', '.glb', '.full.glb'].some((k) => fs.existsSync(at(k)))) throw new Error('no file of it')
-      const area = 2.6 * (x * h + x * d + h * d) * 1e6, fine = [512, 1024, 2048].map((px, k) => round(Math.max([3, 0.5, 0.2][k], Math.sqrt(area / (px * px * 0.6)))))
-      for (const k of ['.far.glb', '.glb', '.full.glb']) { const f = at(k); if (!fs.existsSync(f)) continue; fs.copyFileSync(f, path.join(a, 'pieces', w.id + k)); works.files[w.id + k] = createHash('sha256').update(fs.readFileSync(f)).digest('hex') }
+      const area = 2.6 * (x * h + x * d + h * d) * 1e6, sums = {}, fine = [512, 1024, 2048].map((px, k) => round(Math.max([3, 0.5, 0.2][k], Math.sqrt(area / (px * px * 0.6)))))
+      for (const k of ['.far.glb', '.glb', '.full.glb']) { const f = at(k); if (!fs.existsSync(f)) continue; fs.copyFileSync(f, path.join(a, 'pieces', w.id + k)); sums[w.id + k] = works.files[w.id + k] = createHash('sha256').update(fs.readFileSync(f)).digest('hex') }
       works.missing = works.missing.filter((m) => m.id !== w.id); if (!dims[w.id]) dims[w.id] = { w: round(x), h: round(h), d: round(d), triangles: 1, bytes: 1, fine }
       const was = all.findIndex((p) => p.id === w.id), row = was >= 0 ? { ...all[was], slot: w.stand } : { id: w.id, title: w.title, place: '', date: '', material: '', text: '', slot: w.stand, height: round(h), real: round(h), model: `/pieces/${w.id}`, credit: w.credit ?? '', source: '', license: 'Workshop', confirmed: true, ...(w.below_m ? { below: w.below_m } : {}) }
-      if (was >= 0) all.splice(was, 1); for (let i = all.length - 1; i >= 0; i--) if (all[i].slot === w.stand) all.splice(i, 1); all.push(row)
-      const own = index.rooms[w.stand.split('-')[0]], room = !!own?.stands?.[w.stand]; if (own) { own.stands ??= {}; own.stands[w.stand] = { top: 1.1, ...own.stands[w.stand], work: w.id } }
-      for (let i = told.length - 1; i >= 0; i--) if (told[i].id === w.id || told[i].stand === w.stand) told.splice(i, 1)
-      told.push({ id: w.id, title: w.title, stand: w.stand, room: w.stand.split('-')[0], zip: r.zip, packed: room }); console.log(`${w.id} ${w.title}: ${w.stand}${room ? '' : ', which its packed room does not have'}`)
+      if (was >= 0) all.splice(was, 1); for (let i = all.length - 1; i >= 0; i--) if (all[i].slot === w.stand && !stays(index.rooms[w.stand.split('-')[0]]?.stands?.[w.stand], w.id, all[i].id)) all.splice(i, 1); all.push(row)
+      const own = index.rooms[w.stand.split('-')[0]], room = !!own?.stands?.[w.stand]; if (own) { own.stands ??= {}; if (own.stands[w.stand]?.second?.work !== w.id) own.stands[w.stand] = { top: 1.1, ...own.stands[w.stand], work: w.id } }
+      for (let i = told.length - 1; i >= 0; i--) if (told[i].id === w.id || (told[i].stand === w.stand && !stays(own?.stands?.[w.stand], w.id, told[i].id))) told.splice(i, 1)
+      const near = fs.existsSync(at('.glb')) ? fs.readFileSync(at('.glb')) : null
+      told.push({ id: w.id, title: w.title, stand: w.stand, room: w.stand.split('-')[0], from: r.from, zip: r.zip, sha256: r.sha256, files: sums, dims: { w: round(x), h: round(h), d: round(d), triangles: near ? trianglesOf(near) : 0, bytes: near?.length ?? 0, fine }, packed: room }); console.log(`${w.id} ${w.title}: ${w.stand}${room ? '' : ', which its packed room does not have'}`)
     } catch (x) { console.log(`WRONG ${w?.id} of ${r.zip}: ${x.message}`); left.push(`${w?.id} (${r.zip}): ${x.message}`) }
   }
   plan.finished = [...new Set([...(plan.finished ?? []), ...told.map((t) => t.room)])]; write(F.all, all); write(F.dims, dims); write(F.works, works); write(F.index, index); fs.writeFileSync(F.plan, JSON.stringify(plan)); write(TOLD, told); if (left.length) console.log(`::warning::not drawn: ${left.join(', ')}`)
 } else if (what === 'draw' && a && b) {
-  const { default: pp } = await import('puppeteer-core'), { default: sharp } = await import('sharp'), all = read(TOLD), W = 960, H = 720, wait = (ms) => new Promise((f) => setTimeout(f, ms)); let wrong = 0; fs.mkdirSync(b, { recursive: true })
-  for (const room of parted(all.map((w) => w.room), process.env.PART)) {
-    const mine = all.filter((w) => w.room === room), shots = []
+  const { default: pp } = await import('puppeteer-core'), { default: sharp } = await import('sharp'), only = process.env.ROOMS?.split(' ').filter(Boolean) ?? [], all = read(TOLD).filter((w) => !only.length || only.includes(w.room)), W = 960, H = 720, wait = (ms) => new Promise((f) => setTimeout(f, ms)); let wrong = 0; fs.mkdirSync(b, { recursive: true }); write(path.join(b, 'told.json'), all) // what proven.json is written from
+  for (const { room, from, to, piece } of parted(all.map((w) => w.room), process.env.PART)) {
+    const mine = all.filter((w) => w.room === room).slice(from, to), shots = []
     const browser = await pp.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, protocolTimeout: 600000, defaultViewport: { width: W, height: H, deviceScaleFactor: 1 }, args: ['--mute-audio', '--no-sandbox', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', `--use-angle=${process.platform === 'darwin' ? 'metal' : 'default'}`] })
     try {
       const p = await browser.newPage(); p.on('pageerror', (e) => { wrong++; console.log(`WRONG ${room}: ${String(e.message ?? e).slice(0, 300)}`) })
-      await p.goto(`${a}/gallery?lang=en&noanalytics&nolive&quality=${tier}&autostart&noarrival&hour=day&room=link`, { waitUntil: 'domcontentloaded', timeout: 120000 }); await p.waitForFunction(() => window.__museum?.store.getState().phase === 'entered', { timeout: 420000, polling: 500 })
+      await p.goto(`${a}/gallery?lang=en&noanalytics&nolive&quality=${tier}${process.env.GLEAM ? `&gleam=${process.env.GLEAM}` : ''}&autostart&noarrival&hour=day&room=link`, { waitUntil: 'domcontentloaded', timeout: 120000 }); await p.waitForFunction(() => window.__museum?.store.getState().phase === 'entered', { timeout: 420000, polling: 500 })
       p.on('console', (m) => { if (/shader|program|GLSL/i.test(m.text())) { wrong++; console.log(`WRONG ${room}: ${m.text().slice(0, 1500)}`) } }); await p.evaluate(() => { window.__museum.engine.gl.debug.checkShaderErrors = true })
       await p.addStyleTag({ content: 'body *:not(:has(canvas)):not(canvas) { visibility: hidden !important }' })
       for (const w of mine) for (const [k, how] of ['near', '4 m', '4 m, far file'].entries()) {
@@ -73,7 +78,7 @@ if (what === 'lay' && a) {
     } catch (e) { wrong++; console.log(`WRONG ${room}: ${String(e.message ?? e).slice(0, 300)}`) } finally { await browser.close().catch(() => {}) }
     const cw = 480, ch = 360, row = ch + 52, own = mine.filter((w) => shots.some((s) => s.w === w)), plain = (t) => t.replace(/[&<>]/g, ''); if (!own.length) continue
     try { const parts = await Promise.all(shots.map(async (s) => ({ input: await sharp(s.file).resize(cw, ch).toBuffer(), left: s.k * cw, top: own.indexOf(s.w) * row }))), words = shots.map((s) => `<text x="${s.k * cw + 8}" y="${own.indexOf(s.w) * row + ch + 19}">${plain(s.text)}</text>${s.k ? '' : `<text x="8" y="${own.indexOf(s.w) * row + ch + 41}" font-weight="bold">${plain(`${s.w.id}  ${s.w.title}  (${s.w.stand}, ${s.w.zip})`)}</text>`}`).join('')
-    await sharp({ create: { width: cw * 3, height: own.length * row, channels: 3, background: '#fff' } }).composite([...parts, { input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${cw * 3}" height="${own.length * row}" font-family="Helvetica, Arial, sans-serif" font-size="15">${words}</svg>`), left: 0, top: 0 }]).jpeg({ quality: 88 }).toFile(path.join(b, `sheet-${room}.jpg`)) } catch (x) { wrong++; console.log(`WRONG ${room}: no sheet: ${x.message}`) }
+    await sharp({ create: { width: cw * 3, height: own.length * row, channels: 3, background: '#fff' } }).composite([...parts, { input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${cw * 3}" height="${own.length * row}" font-family="Helvetica, Arial, sans-serif" font-size="15">${words}</svg>`), left: 0, top: 0 }]).jpeg({ quality: 88 }).toFile(path.join(b, `sheet-${room}${piece ? `-${piece}` : ''}.jpg`)) } catch (x) { wrong++; console.log(`WRONG ${room}: no sheet: ${x.message}`) }
   }
   if (wrong) { console.error(`${wrong} wrong`); process.exitCode = 1 }
 } else if (process.argv[1]?.endsWith('proof.mjs')) { console.log('proof.mjs lay <delivery> | draw <address> <out>'); process.exitCode = 1 }

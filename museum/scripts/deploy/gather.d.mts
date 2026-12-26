@@ -1,6 +1,7 @@
 export interface Archive { from: string; zip: string; sha256: string; /** Files of it that are not taken, each with the reason. */ without?: Record<string, string> }
 export function kept(a: Pick<Archive, 'zip' | 'without'>, files: string[]): string[]
-export interface List { rooms: Record<string, { bake: string; expose: number; zip: string; skins?: string }>; works: Archive[]; refused: Record<string, string>; far?: Far }
+export function called(file: string, names?: Record<string, string>): string
+export interface List { rooms: Record<string, { bake: string; expose: number; zip: string; skins?: string }>; works: Archive[]; refused: Record<string, string>; far?: Far; names?: Record<string, string> }
 /** How many triangles a far file may have, and the works that may have more. */
 export interface Far { most: number; named?: Record<string, number> }
 export interface Asset { name: string; digest: string; updated_at: string; size?: number }
@@ -14,3 +15,8 @@ export function heavyFar(counts: Record<string, number>, far: Far): { id: string
 export function wanted(pieces: readonly { id: string; title: string; slot: string; model: string }[], dims: Record<string, { alone?: boolean }>, have: ReadonlySet<string> | ReadonlyMap<string, string>): { files: string[]; missing: Missing[] }
 export function room(id: string, to: string): Promise<string>
 export function works(to: string): Promise<{ files: string[]; missing: Missing[]; heavy: { id: string; triangles: number; most: number }[] }>
+export function sorted(id: string, to: string): void
+export interface Proven { id: string; stand: string; from: string; zip: string; sha256: string; files: Record<string, string>; run: number; looked: true }
+export function provenList(): Proven[]
+export function unproven(proven: readonly Proven[], pieces: readonly { id: string; slot: string }[], held?: readonly string[]): string[]
+export function drawn(p: Proven, there: Record<string, string>): [string, string][]
