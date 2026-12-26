@@ -1,0 +1,110 @@
+{
+ "works": {
+  "2b2dbd1a": {
+   "hall": "body",
+   "kind": "new",
+   "source": "scan/2b2dbd1a.glb",
+   "turn": [
+    [
+     "x",
+     90.287
+    ],
+    [
+     "z",
+     180
+    ]
+   ],
+   "fit": [
+    "y",
+    0.495
+   ],
+   "measures": [],
+   "front": "",
+   "more": {
+    "near": {
+     "tris": 150000
+    },
+    "far": {
+     "tris": 4900
+    },
+    "farError": 0.004,
+    "relay": true
+   },
+   "fullMap": 4096,
+   "fullTris": 290000
+  },
+  "de271b80": {
+   "hall": "house",
+   "kind": "new",
+   "source": "scan/de271b80.glb",
+   "turn": [
+    [
+     "x",
+     87.14
+    ],
+    [
+     "y",
+     2.26
+    ],
+    [
+     "z",
+     88.87
+    ],
+    [
+     "y",
+     180
+    ]
+   ],
+   "fit": [
+    "x",
+    0.17
+   ],
+   "measures": [],
+   "front": "",
+   "more": {
+    "near": {
+     "tris": 70000
+    },
+    "far": {
+     "tris": 2500
+    },
+    "farError": 0.004
+   },
+   "fullMap": 4096
+  },
+  "81407a21": {
+   "hall": "bidri",
+   "kind": "new",
+   "source": "scan/81407a21.glb",
+   "turn": [
+    [
+     "y",
+     180
+    ]
+   ],
+   "fit": [
+    "y",
+    0.2
+   ],
+   "measures": [],
+   "front": "",
+   "more": {
+    "near": {
+     "tris": 130000
+    },
+    "far": {
+     "tris": 4500
+    },
+    "farError": 0.008,
+    "relay": true
+   },
+   "fullMap": 4096,
+   "fullTris": 290000
+  }
+ },
+ "now": [
+  "2b2dbd1a",
+  "de271b80",
+  "81407a21"
+ ]
+}
