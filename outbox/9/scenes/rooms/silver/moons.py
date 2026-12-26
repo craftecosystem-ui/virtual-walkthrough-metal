@@ -11,7 +11,7 @@ from solid import normals
 
 THICK = .012
 COOL, MOONLIGHT = (.90, .95, 1.0), (.74, .86, 1.0)
-LAMP = {2: .4, 3: 18, 4: 22, 5: 17, 6: 26, 7: 27, 8: 40, 9: 12, 10: 7, 11: 12}        # 9, 10 and 11 are not measured yet
+LAMP = {2: .4, 3: 18, 4: 22, 5: 17, 6: 32, 7: 27, 8: 40, 9: 17, 10: 16, 11: 12}        # 11 is not measured yet
 # plate and dish lean back in their files: width, height and depth as they stand, from the release's sources.json
 LEANS = {2: (.3199, .2907, .1477), 6: (.2060, .1967, .0856)}
 SIDE = {NEW: 1.9, HALF: 1.9, OLD: 1.9}
@@ -233,10 +233,10 @@ def works_of(m):
                 easel(p, side, size, 0, t)
             if n == 6:                                    # the scan is dark by itself: a dull black plate behind it keeps the shining disc from drowning it
                 c = at(u, w + .058, y + t + size[1] * .5)
-                for g, fine in (([(.158, .004), (.164, .001), (.164, -.005), (.158, -.009)], 5), ([(.158, -.009), (.08, -.009), (0, -.009)], 1)):
+                for g, fine in (([(.134, .004), (.140, .001), (.140, -.005), (.134, -.009)], 5), ([(.134, -.009), (.07, -.009), (0, -.009)], 1)):
                     spun(q, "holder", "arm", curve(g, 3) if fine > 1 else g, c, -out, 48)      # its narrow edge has points of light of its own: with the dark back in one piece it took the shade of the back
                     q.m[("holder", "arm")][-1]["L"] = q.p[("holder", "arm")][-1][2] * fine
-                spun(q, "felt", "felt", [(.158, .004), (.08, .004), (0, .004)], c, -out, 48)
+                spun(q, "felt", "felt", [(.134, .004), (.07, .004), (0, .004)], c, -out, 48)
             if n in LIFT:
                 cradle(n, p, turn, t / .001)
             return p
@@ -249,7 +249,7 @@ def works_of(m):
             b = put(u2, w2, y2, size * s, .001 * s)
             larges.append(dict(spot=n, scale=s, x=float(b[0]), y=float(b[1] + LIFT.get(n, 0) * s), z=float(b[2]), turn=turn, large=True, size=[float(x) for x in size * s]))
             aim = aim * .45 + (b + UP * size[1] * s * .5) * .55
-        over(m, u * .85, aim, n, 24 if n == 5 else 36 if n in BIG else 18)      # the lamp of the heads is narrow: the bright plate stands close above them
+        over(m, u * .85, aim, n, 24 if n == 5 else 13 if n == 6 else 36 if n in BIG else 18)      # the lamp of the heads is narrow: the bright plate stands close above them
     return placed, larges
 
 
@@ -312,6 +312,12 @@ def shine():
     for m, n_, u, w, y in ((HALF, 7, -1.5, -1.7, 1.75), (OLD, 6, .95, -1.9, 1.95)):   # tureen and hunting dish are polished and dark: each mirrors a small sheet of its own
         at, (a, b, c) = frame(m)[0], GROUPS[m][n_]
         H.light("sheen", "AREA", at(u, w, y), .16, COOL, size=(.5, .7), to=at(a, b, c + (.18 if n_ == 7 else .10)), spread=50, seen=True)
+    for n_, e in ((9, -1), (10, 1)):                      # mug and goblet too, before their dark discs
+        if n_ in COME:
+            _, i, u, y = GUESTS[n_]
+            (x, z), back = BLIND[i]
+            p = pos(x, z) + u * ray(back + 90) - BEFORE * ray(back) + (y + .5 * WORKS["silver"][n_]["height"]) * UP
+            H.light("sheen", "AREA", p - 1.5 * ray(back) + .95 * e * ray(back + 90) + .35 * UP, .16, COOL, size=(.5, .9), to=p, spread=50, seen=True)
     o, n, v, side = axes(FULL)
     for e in (-1, 1):
         H.light("moon", "SPOT", o + n * 2.6 - UP * 1.2 + side * e * 1.5, 110, MOONLIGHT, size=.35, to=o, wide=46, blend=1.0)

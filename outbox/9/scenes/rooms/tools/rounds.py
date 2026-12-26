@@ -5,7 +5,8 @@
 
 `q` holds the parts. `back(p)` gives for a place [x, y, z] the way from the visitor to the wall. The names are those of the parts, or their beginnings.
 The last argument repeats what `dense` says for them: points for each metre. A piece gets as many as put ROUND points round its girth, at least what it had, at most MOST for each metre;
-an open sheet wider than FLAT metres keeps what it had.
+an open sheet wider than FLAT metres keeps what it had. No piece gets longer than LONG points by it, or it would press the whole picture together;
+`points=0` only moves the borders.
 A piece that shares its chart with others keeps it. Shapes, triangles and pictures of the skins stay as they are; only the seam of the skin moves with the border.
 
 Pieces that become wider than 64 points leave the pass with 256 samples (`narrow` in scene.py). Give the job 256 for all, "bake": {"samples": 256}, or they are finer but noisier.
@@ -18,7 +19,7 @@ import sys
 
 import numpy as np
 
-ROUND, MOST, FLAT = 96, 120, .30
+ROUND, MOST, FLAT, LONG = 96, 120, .30, 900
 
 
 def turn(x, m, axis, way):
@@ -62,9 +63,9 @@ def calm(q, back, names, dense, points=ROUND, most=MOST):
                 x, m, shut = turn(x, m, axis, way)
                 turned, closed = turned + shut, closed or shut
             L = x[2] if m["L"] is None else m["L"]
-            girth = float((L.max(0) - L.min(0)).min())
+            girth, long = (float(v) for v in sorted(L.max(0) - L.min(0)))
             now = dense[name]
-            want = float(np.clip(points / max(girth, 1e-6), now, max(most, now)))
+            want = max(now, min(points / max(girth, 1e-6), most, LONG / max(long, 1e-6)))
             if want > now and (closed or girth < FLAT):
                 m["L"] = (L * (want / now)).astype(np.float32)
                 finer += 1
