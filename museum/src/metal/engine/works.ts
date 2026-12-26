@@ -55,7 +55,7 @@ export class Works {
   set(list: Piece[]) {
     const keep = new Set<string>()
     for (const pc of list.flatMap((p) => { const at = p.held ? [] : placesOf(p, list); return at.length < 2 ? [p] : [p, { ...p, id: twinId(p.id), slot: at.find((s) => s.id !== p.slot)!.id }] })) {
-      const slot = P.SLOT_BY_ID[pc.slot]; if (!slot || slot.bare || (pc.held && !get().studio)) continue
+      const slot = P.slotOf({ id: plainId(pc.id), slot: pc.slot }); if (!slot || slot.bare || (pc.held && !get().studio)) continue
       keep.add(pc.id); let q = this.placed.get(pc.id); const finish = finishOf(plainId(pc.id)); if (q && (q.piece.model !== pc.model || (q.finish !== finish && !(q.finish && finish?.equals(q.finish))))) { this.drop(q); q = undefined }
       if (!q) { q = this.made(pc, slot, finish); this.placed.set(pc.id, q) }
       q.piece = pc; q.slot = slot; { const s = table[plainId(pc.id)]; if (s) this.size(q, s.w, s.h, s.d); else q.tall = pc.height } this.turn(q, 0)
@@ -86,7 +86,7 @@ export class Works {
       q.piece = pc; q.slot = slot; this.size(q, d.w, d.h, d.d); q.tall = takes[1]; q.radius = Math.max(takes[0], takes[2]) / 2; this.turn(q, 0); this.unprop(id); this.props.set(id, this.prop(q, s, boxes))
     }
     for (const work of this.placed.values()) {
-      const s = P.SLOT_BY_ID[work.piece.slot], b = s?.large; if (!b || work.slot.id !== s.id) continue
+      const s = P.slotOf({ id: plainId(work.piece.id), slot: work.piece.slot }), b = s?.large; if (!b || work.slot.id !== s.id) continue
       const id = `${work.piece.id}*`, slot: P.Slot = { ...s, x: b.at[0], y: b.at[1], z: b.at[2], yaw: (((180 - b.turn) % 360) + 360) % 360, pose: b.pose, shift: b.shift, tilt: undefined, large: undefined }, pc: Piece = { ...work.piece, model: work.piece.model.replace(/[^/]+$/, b.file), height: work.piece.height * b.scale, own: undefined, turn: undefined }, d = work.dims
       keep.add(id); let q = this.large.get(id); if (q && (q.piece.model !== pc.model || q.finish !== work.finish)) { this.drop(q); q = undefined }
       if (!q) { q = this.made(pc, slot, work.finish); q.fine = q.fine.map((v) => v * b.scale) as Placed['fine']; q.root.name = id; this.large.set(id, q) }
