@@ -262,7 +262,7 @@ def glow(R):
         h = float(rim(a))
         light(R, pt(float(wall(h)) + .38, a, Y + h + .02), pt(21.5, a, Y + h + 1.1), 34 * (.40 + near) * float(np.clip((roof(21) - h - .55) / 1.1, 0, 1)), (1, .88, .70), 130, (1.6, .12), True)
         light(R, pt(15.6, a, Y + 4.4), pt(19.4, a, Y + .6), 30 * (.55 + .45 * near), (1, .80, .56), 120, (1.9, 1.0), True)  # what the vault gives back on the vessel
-        light(R, pt(20.2, a, Y + min(h + .30, 2.6)), pt(18.0, a, Y + 5.4), 11, (1, .86, .68), 140, (1.9, .3), True)  # and what the vessel gives to the vault
+        light(R, pt(20.2, a, Y + min(h + .30, 2.6)), pt(18.0, a, Y + 5.4), 14, (1, .86, .68), 140, (1.9, .3), True)  # and what the vessel gives to the vault
         light(R, pt(13.1, a, Y + 4.7), pt(15.4, a, Y + 7.2), 8, (1, .88, .72), 150, (1.9, .3), True)
 
 
