@@ -398,7 +398,7 @@ def molten(t, n=1024, tile=1.2):
     g = .74 + .26 * mid - .10 * fine
     g = g * (1 - raft * (.72 + .2 * fine))
     h = .006 * raft + .002 * (mid - .5)
-    save(ME, "molten", mix(V(.30, .16, .07), V(.03, .026, .025), raft), .30 + .5 * raft, 0, slope(wrap(h, 1), px), tile, t, glow=(np.clip(g, 0, 1) ** 1.6, V(1.0, .25, .024) * 1.25))
+    save(ME, "molten", mix(V(.30, .16, .07), V(.03, .026, .025), raft), .30 + .5 * raft, 0, slope(wrap(h, 1), px), tile, t, glow=(np.clip(g, 0, 1) ** 1.6, V(1.0, .25, .024) * .9))
 
 
 def charcoal(t, name="charcoal", lit=.8, n=512, tile=.6):
@@ -480,8 +480,24 @@ def castgold(t, n=2048, tile=1.2):
     d, i, tag = cells(n, tile, 900, 445)
     size = .0010 + .0042 * tag[i][..., 0] ** 5
     dome = np.sqrt(np.maximum(0, 1 - (d[..., 0] / size) ** 2)) * size
-    sign = np.where(tag[i][..., 1] > .62, .5, -.8) * (tag[i][..., 2] > .80)
-    h = .0016 * mid + .000075 * (fine - .5) + .000030 * (grain - .5) + gaussian_filter(.32 * dome * sign, 1.2, mode="wrap")
+    sign = np.where(tag[i][..., 1] > .62, .5, -.8) * (tag[i][..., 2] > .77)
+    h = .0016 * mid + .000075 * (fine - .5) + .000030 * (grain - .5) + gaussian_filter(.45 * dome * sign, 1.2, mode="wrap")
+    # cold laps: the metal stopped, froze at its edge, and the next came over it; tongues with a round lower edge, in patches
+    Y, X = np.meshgrid((np.arange(n) + .5) / n, (np.arange(n) + .5) / n, indexing="ij")
+    for k, (many, much, edge) in enumerate(((5, .0016, .075), (8, .0009, .09))):
+        side = .16 * (cloud(n, 1.8, 449 + k, 1, 4) - .5)
+        s = (many * Y + 1.1 * (cloud(n, 2.0, 460 + k, 1, 3) - .5) + .34 * np.abs(np.sin(np.pi * (4 + 3 * k) * (X + side))) + .05 * mid) % 1
+        here = smooth(.42, .72, cloud(n, 1.8, 452 + k, 2, 6))
+        h = h + much * here * s ** 1.6 * smooth(1, 1 - edge, s)
+    # runs: a little metal that ran down and stopped as a drop
+    rng = np.random.default_rng(454)
+    for _ in range(7):
+        x0, y0, long, w = rng.random(), rng.random(), rng.uniform(.10, .28), rng.uniform(.0045, .0085)
+        u = ((X - x0 - .010 * np.sin(2 * np.pi * (2 * Y + x0)) - .003 * np.sin(2 * np.pi * (7 * Y + 3 * x0)) + .5) % 1 - .5) * tile
+        v = ((Y - y0) % 1) * tile  # 0 at the drop
+        fat = w * (1 + .7 * np.exp(-((v - .012) / .014) ** 2))
+        body = np.sqrt(np.clip(1 - (u / fat) ** 2, 0, 1)) * np.sqrt(np.clip(v / .010, 0, 1)) * np.clip((long - v) / (.5 * long), 0, 1)
+        h = h + .0015 * gaussian_filter(body * (.75 + .5 * mid), 3, mode="wrap")
     tone = .34 * mid + .26 * big + .40 * cloud(n, 1.45, 448, 3)  # the skin follows the relief, but not to the letter
     deep = smooth(.60, .18, tone)  # 1 in the hollows
     rub = smooth(.42, .82, tone)  # 1 where it stands out
@@ -605,7 +621,7 @@ def hotbell(t):
             rel = np.maximum(rel, .7 * leaf((u + 1) % 1 - .5, (v - .30) / .62, .20) * (np.abs(u) > .25))
             rel = rel * ((v > 0) & (v < 1))
             rel = gaussian_filter(rel, 1.0, mode=("nearest", "wrap"))
-        h = h + .0060 * rel - .0007 * gone + clay * (.0030 + .0012 * small + .0005 * fine)
+        h = h + .0028 * rel - .0007 * gone + clay * (.0030 + .0012 * small + .0005 * fine)
         g = heat((below + Y) / whole) * np.clip(np.exp(.13 * big + .09 * mids + .11 * small + .09 * fine), .35, 1.8)  # where the scale is thick less comes through
         g = g * (.34 - .20 * np.clip(rel, -.5, 1)) * (1 + 1.3 * gone) * (1 - .94 * clay)
         col = V(.092, .070, .056) * np.clip(1 + .20 * mids + .22 * small + .10 * fine, .35, 2.0)[..., None]
@@ -709,7 +725,7 @@ def all_skins():
     cloth(t)
     flat(ME, "incandescent", (.3, .15, .05), t, glow=(4.4, 1.35, .20), rough=.8)
     flat(ME, "lampglass", (.4, .3, .2), t, glow=(7, 4.7, 2.5), rough=.4)
-    flat(ME, "skylight", (.02, .03, .04), t, glow=(1.2, 1.7, 2.4), rough=.9)
+    flat(ME, "skylight", (.02, .03, .04), t, glow=(.8, 1.15, 1.6), rough=.9)
     alias(t)
     return t
 

@@ -591,8 +591,8 @@ def bell(s, lights, R=1.40, base=1.05):
     for g in np.radians((20, 95, 165, 250, 320)):
         d = np.array([math.sin(g), 0, -math.cos(g)])
         rod(s, "bellmould", "castgold", d * .40 + [0, y - .10, 0], d * .40 + [0, y + .42 + .06 * math.sin(3 * g), 0], .013, 6)
-    g = math.radians(240)  # its light falls out of the open side on the brick, the cope and the ladle above
-    lights.append(dict(name="bellglow", kind="AREA", at=(1.75 * math.sin(g), base + .55, -1.75 * math.cos(g)), to=(3.2 * math.sin(g), base + .2, -3.2 * math.cos(g)), power=85, colour=(1, .12, .012), size=(1.3, .5), spread=175))
+    g = math.radians(262)  # its light falls out of the open side on the brick, the cope and the ladle above
+    lights.append(dict(name="bellglow", kind="AREA", at=(1.75 * math.sin(g), base + .95, -1.75 * math.cos(g)), to=(3.2 * math.sin(g), base + 1.75, -3.2 * math.cos(g)), power=260, colour=(1, .12, .012), size=(1.3, .5), spread=175))
     return y + .48
 
 
@@ -699,7 +699,7 @@ def build(q, lights):
             n = t["works"][i]
             lights.append(dict(name="work", kind="SPOT", at=to(seat["lamp"]), to=to(seat["at"] + seat["R"] @ [0, REST[n]["foot"] + .12, 0]), power=LIT.get(n, 40), colour=(1, .92, .80), size=.02, wide=62, blend=.8))
         lights.append(dict(name="treelight", kind="AREA", at=to((-1.4, 5.6, 4.2)), to=to((0, 4.3, 0)), power=75, colour=(1, .86, .66), size=(2.2, 1.0), spread=120))
-        lights.append(dict(name="treefoot", kind="AREA", at=to((.6, .10, 1.9)), to=to((0, 4.2, .2)), power=45, colour=(1, .50, .18), size=(2.6, .5), spread=140))
+        lights.append(dict(name="treefoot", kind="AREA", at=to((.6, .10, 1.9)), to=to((0, 4.2, .2)), power=32, colour=(1, .50, .18), size=(2.6, .5), spread=140))
     for j, t in enumerate(GREAT):
         ex, ez, out = frame(t)
         here = out * t["r"]
