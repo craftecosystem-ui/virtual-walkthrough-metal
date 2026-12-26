@@ -455,8 +455,7 @@ def tray(p, r, tail, look, press=None):
         a, b, c = g.uniform(0, TAU, 3)
         r = r * .80 * (1 + .13 * np.sin(i * .9 + a) + .09 * np.sin(i * 2.1 + b))
         L = L + (UP * .0022)[None] * np.sin(i * .7 + c)[:, None] * (i < 42)[:, None]
-        pearl("pearls", look, L[14] + UP * .004, UP, .019, 8)
-        pearl("pearls", look, L[40] + UP * .004, UP, .023, 8)
+        pearl("pearls", look, L[40] + UP * .004, UP, .022, 14)
     tube(q, "holder", look, L, r, 6)
     if press is not None:                                 # where the thread meets the clay or the metal, a ball of wax pressed flat
         pearl("pearls", look, press[0], press[1], .034, 12)

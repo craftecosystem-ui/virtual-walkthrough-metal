@@ -1,13 +1,176 @@
-{"room": "thread", "web": true, "judge": true, "samples": 48, "seconds": 170, "exposure": 0.6,
+{
+ "room": "thread",
+ "web": true,
+ "samples": 40,
+ "seconds": 200,
+ "exposure": 0.6,
  "shots": [
-  {"name": "door", "from": [114, 11.4], "az": 294, "pitch": 7, "fov": 80},
-  {"name": "second", "judge": "middle", "from": [201, 11.4], "az": 21, "pitch": 6, "fov": 80},
-  {"name": "middle", "from": [143, 4.6], "az": 323, "pitch": 3, "fov": 74},
-  {"name": "net", "judge": "middle", "from": [192, 4.4], "az": 276, "pitch": 9, "fov": 76},
-  {"name": "weights", "from": [62.8, 5.44], "az": 339.3, "pitch": -6.2, "fov": 46, "judge": "middle"},
-  {"name": "flank", "from": [28.9, 7.56], "az": 170.8, "pitch": -5.7, "fov": 54, "judge": "middle"},
-  {"name": "throne", "from": [143.5, 1.47], "az": 326.4, "pitch": -3.4, "fov": 50, "judge": "middle"},
-  {"name": "gold", "from": [236.4, 6.29], "az": 304.1, "pitch": -10.1, "fov": 58, "judge": "middle"},
-  {"name": "clay", "judge": "middle", "from": [122, 2.5], "az": 333, "pitch": -3, "fov": 62},
-  {"name": "wax", "judge": "middle", "from": [72, 3.2], "az": 12, "pitch": 4, "fov": 56}
- ]}
+  {
+   "name": "door",
+   "from": [
+    114,
+    11.4
+   ],
+   "az": 294,
+   "pitch": 7,
+   "fov": 80
+  },
+  {
+   "name": "middle",
+   "from": [
+    143,
+    4.6
+   ],
+   "az": 323,
+   "pitch": 3,
+   "fov": 74
+  },
+  {
+   "name": "net",
+   "from": [
+    192,
+    4.4
+   ],
+   "az": 276,
+   "pitch": 9,
+   "fov": 76
+  },
+  {
+   "name": "weights",
+   "from": [
+    62.8,
+    5.44
+   ],
+   "az": 339.3,
+   "pitch": -6.2,
+   "fov": 46
+  },
+  {
+   "name": "flank",
+   "from": [
+    28.9,
+    7.56
+   ],
+   "az": 170.8,
+   "pitch": -5.7,
+   "fov": 54
+  },
+  {
+   "name": "throne",
+   "from": [
+    143.5,
+    1.47
+   ],
+   "az": 326.4,
+   "pitch": -3.4,
+   "fov": 50
+  },
+  {
+   "name": "gold",
+   "from": [
+    236.4,
+    6.29
+   ],
+   "az": 304.1,
+   "pitch": -10.1,
+   "fov": 58
+  },
+  {
+   "name": "clay",
+   "from": [
+    122,
+    2.5
+   ],
+   "az": 333,
+   "pitch": -3,
+   "fov": 62
+  },
+  {
+   "name": "wax",
+   "from": [
+    72,
+    3.2
+   ],
+   "az": 12,
+   "pitch": 4,
+   "fov": 56
+  },
+  {
+   "name": "second",
+   "from": [
+    201,
+    11.4
+   ],
+   "az": 21,
+   "pitch": 6,
+   "fov": 80
+  },
+  {
+   "name": "crown",
+   "from": [
+    114,
+    6.0
+   ],
+   "az": 294,
+   "pitch": 58,
+   "fov": 80
+  }
+ ],
+ "bake": {
+  "samples": 64,
+  "size": 2048
+ },
+ "captures": [
+  {
+   "file": "cap-1.npy",
+   "at": [
+    -9.8681,
+    2.6,
+    -33.1772
+   ],
+   "samples": 24,
+   "wide": 2048
+  },
+  {
+   "file": "cap-2.npy",
+   "at": [
+    -14.0165,
+    1.75,
+    -34.7222
+   ],
+   "samples": 24,
+   "wide": 2048
+  },
+  {
+   "file": "cap-3.npy",
+   "at": [
+    -20.3518,
+    1.75,
+    -32.0658
+   ],
+   "samples": 24,
+   "wide": 2048
+  },
+  {
+   "file": "cap-4.npy",
+   "at": [
+    -10.2435,
+    1.7,
+    -37.7625
+   ],
+   "samples": 24,
+   "wide": 2048
+  },
+  {
+   "file": "cap-5.npy",
+   "at": [
+    -19.8147,
+    7.5,
+    -38.2922
+   ],
+   "samples": 24,
+   "wide": 2048
+  }
+ ],
+ "sunPower": 0
+}
