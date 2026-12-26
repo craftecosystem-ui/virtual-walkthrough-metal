@@ -1,15 +1,50 @@
-# The Copper Bell, card
+# Card of the Copper Bell
 
-- **Metal, ground, shape:** copper; dark oxidised copper floor with four times three turning lines of polished blows; round pot, note Sa, 14.6 m high, lip at 2.2 m.
-- **The maker's trace:** flat facets of the hammer, the largest two and a half times as wide as the smallest (9 to 22 cm on the lower wall and the lip, 12 to 30 cm above), with a fine edge, each leaning its own way so that it catches another part of the room, gentler in the bright rings, a burnished belt between two double rows of dents, fire colours rising from rose to violet, a clean, hand-polished lip with verdigris only as a thin broken crust in its two grooves and in the one under the crown, four lines of polished blows meeting at the first blow. No seam is drawn, because it is one sheet.
-- **The middle:** no work, but the last step of raising, made for the museum: a water vessel 90 cm wide, top at 1.43 m, on a coppersmith's stake and a low wooden block, two thirds beaten bright in rows of blows, the last third dull and stained by the fire, with the raising hammer across the block. The sheet, the shallow bowl, the deep bowl and the pot hang exactly over it. Its label: "Made for this museum to show how a vessel is raised; not a historical object." The disc under it is named in `blocked`: one walks round it, not onto it.
-- **Works:** eleven stands, copper-2 to copper-12, places and numbers from `design/works.json`; there is no copper-1. Eight hold a work, credits in `sources.md`. Five are drawn in the pictures (copper-2, 4, 5, 6, 9). The axe blade (copper-3), the mess tin (copper-7) and the cauldron (copper-8) came after the bake: the pictures still show plain stand-ins there, and the axe's holder and the cauldron's ring are not in the room. Copper-10, 11 and 12 are empty. Copper-12 is new, on the inner side of the walk before copper-9, 2.4 m free round it and clear of the vessel from both doors, and its own lamp, which is set for a work of about 35 cm.
-- **Triangles, draws, joints, needles, same plane, per view:** 119,174 triangles near, 38,637 middle, 17,245 far; 33 T-joints (18 of them on the vessel) and 1 pair in one plane; no needles. From the door 72,979 triangles in 16 draws, 59 % smaller than 4 points; from the middle list 23,975 and 42 %. Walls hide nothing in this count, and the works are not in it.
-- **Looks into pictures per point:** wall 3 (colour, roughness, relief), others the same; verdigris adds a picture for metal.
-- **Mirrors:** none real; one stored panorama from the middle at 3 m.
-- **Can be seen from:** the crossings 4 and 5 and the neighbouring bells under the rim, by `far.glb`. Not tested in the engine.
-- **Time on the graphics card aimed at:** not timed yet. **Megabytes before the door:** not weighed yet as packed files. **Darkest tenth:** not measured in the engine.
-- **Light:** the final bake, `copper-ee5b86b.zip` in the release `metal-baked`, 2,048 points and 64 samples; one point near by is 1.8 cm in the middle, 4.5 cm for the coarsest tenth. Room-check holds; no surface is without its own light; the shell is shut in 126,364 looks. Cool evening bands (`seen` lights in build.py) are only in the bake and in the panorama.
-- **Colour of the wall from the door:** hue 16 to 17 degrees and saturation .44 to .56 as means of the shoulder, the rings and the lip.
-- **Weakest now:** (1) three stands are empty, and three works are not yet seen in a picture; (2) from the door the lowest row of facets on the lip shines as a line of pale pebbles, on the far shoulders the facets draw out long, and the flat sheet is the quietest of the five steps; (3) the picture of the stands has a seam that shows close by as an upright edge between dark and light; (4) no time on a graphics card.
-- **Pictures:** `look-door.jpg`, `look-inward.jpg`, `look-vessel.jpg`, `look-marks.jpg`, `look-stand.jpg` (final bake); `look-up.jpg`, `look-lip.jpg`, `look-globe.jpg` (round fourteen, before the vessel).
+State on 26 December 2026. The bake is `copper-a1adaa4.zip` in the release `metal-baked` (SHA-256 2ff8a156e0d426b28591fc0c55fa46a99e4702f74d0f93efbabbeceb203129ad), its skins are `copper-a1adaa4-skins.zip` (d65d8bc891d012fdfb85e1abee4fde15b84ff0a41f8a5fe46409d24aa07f551c). The two belong together; `copper-ee5b86b` and every older bake of this room are out of date.
+
+| | |
+|---|---|
+| Metal, ground, shape | Copper raised with the hammer; dark polished stone with rings of copper points; round pot |
+| Furniture | Three vessels taller than a person: dish 2.9 m, bowl 3.1 m, pot 3.4 m high; the water vessel in the middle; sheet, dish, bowl and pot hanging over it |
+| Places | Eleven works, copper-2 to copper-12, five of them with an enlargement; no stand-in, no empty stand |
+| Triangles | near 117,693 of 120,000; middle step 67,064; far 21,565 |
+| Meshes | 28 near |
+| Seen from the door | 95,951 triangles, 27 draws |
+| Lights | 35 live beams of 36 allowed; 174 are drawn, the others are only in the light picture |
+| Light picture | 2048 x 2048; one point is 2.1 cm in the middle, 5.1 cm for the coarsest tenth |
+| Room check | holds, with light and seven panoramas; no surface without its own light |
+| Light judged from the door | 11 of 11 works seen; the middle one 18 brighter than its ground; nothing to say against it |
+| Joints | 63 T-joints, 50 needle faces (wires), 1,480 pairs of faces in one plane, nearly all between the flat discs under the vessels and the floor |
+| Blocked | four outlines, the three vessels and the disc in the middle: 4.4 % of the floor |
+| Weight | shapes, light and panoramas 82.6 MB, skins 131.7 MB, as they lie in the release, not yet packed for the web |
+| Time on the graphics card | not timed yet |
+
+## Enlargements
+
+An enlargement is not a work. Its label names the number of times and the true piece beside it. `room.json` gives `small` and `large` for each stand.
+
+| Stand | Work | Enlarged |
+|---|---|---|
+| copper-2 | Jagiellonian Globe | 2 times |
+| copper-3 | Axe blade | 4.5 times |
+| copper-7 | Mess tin | 2.4 times |
+| copper-11 | Snuff bottle | 3 times |
+| copper-12 | Folding mirror with two medallions of Nero | 3 times |
+
+## For the engine
+
+- **Panoramas:** seven, in `captures`; `for` names the skins each is meant for. 1 the middle: water vessel, floor, stands. 2 inside the pot: tin. 3 before the bowl: its inside. 4 before the dish: its inside. 5 by the door at 66: outsides of dish and bowl. 6 between bowl and pot: outsides of pot and bowl. 7 up in the dome: wall, crown, the hanging pieces.
+- **Floor:** a second small pattern in `detail` (1.1 m, `normalScale` .0866) lies over the large picture.
+- **Two doors:** from the door at 66 all three vessels are open to the visitor. From the door at 339 one sees the back of the dish, the closed side of the pot, and as the goal the water vessel with the glowing bowl behind it.
+
+## Weakest now
+
+1. From the door at 339 most of the works are hidden. The water vessel carries that view alone.
+2. The pierced fence to the right of the door at 66 glitters. That light is baked.
+3. The two vases with cranes are dark purple before lighter tin. From one metre the cranes read clearly, from three metres only as pale strokes.
+4. Closer than 60 cm the blows behind the works in the dish are soft.
+5. No time on a graphics card.
+
+## Pictures
+
+All are from this bake: `look-door`, `look-second`, `look-bowl`, `look-dish`, `look-pot`, `look-still`, `look-vases`, `look-mirror`, `look-up`.
