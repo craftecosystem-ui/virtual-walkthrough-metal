@@ -162,8 +162,8 @@ def reed(G, h, low=.17, reach=.02, dish=.10, back=.30):
     side = np.repeat(np.cross([0, 1, 0], ax)[None], 5, 0)
     R.swept(G.bright, P, side, [(-.030, 0), (-.022, -.012), (.022, -.012), (.030, 0), (0, .004), (-.030, 0)], dens=.4)
     top = end + ax * dish * .6
-    R.turned(G.bright, soften([(1e-9, -.075), (.024, -.062, .01), (.037, -.036, .01), (dish * .96, -.012, .01), (dish, 0, .004), (dish - .008, .001)], .01, 2), top, 18, dens=.7)
-    R.turned("v-felt", [(dish - .007, .001), (1e-9, .001)], top, 18, dens=FELT)
+    R.turned(G.bright, soften([(1e-9, -.075), (.024, -.062, .01), (.037, -.036, .01), (dish * .96, -.012, .01), (dish, 0, .004), (dish - .008, .001)], .01, 2), top, 28, dens=.7)
+    R.turned("v-felt", [(dish - .007, .001), (1e-9, .001)], top, 28, dens=FELT)
     return top
 
 

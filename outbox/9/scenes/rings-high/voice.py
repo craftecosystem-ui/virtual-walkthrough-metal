@@ -287,7 +287,7 @@ LOOP = {("east", 12): (.618, .012, 0, 0), ("east", 6): (.4775, .027, .006, 0), (
 # Figures that make music: they stand upright on a base of their own under the arch of a horn, never in a mouth.
 FIGURES = {("east", 2), ("east", 13), ("east", 20), ("east", 22)}
 WIDE = {**FLAT, "k": .46}
-# bearing, wall, turned (degrees), mirrored, horns: kind, place of the mouth, bell, number of the stand. A mouth whose stand has no work stays dark and only sings.
+# bearing, wall, turned (degrees), mirrored, horns: kind, place of the mouth, bell, number of the stand. A mouth whose stand has no work stays dark and only sings. West 4, 12 and 16 went to the House; 20 has no work and is not built.
 SHEAVES = {"east": [
     (41, "inner", -60, True, [(H.straight, (-.02, 1.55, .10, -4, 5), LONG, 7), (H.crook, (-1.10, 1.44, .30, -24, 0), FLAT, 4), (H.ram, (1.08, 1.62, .10, 12, 0), RAM, 5), (H.bearer, (2.36, 3.04, .30, .42), BEAR, 2)]),
     (72, "outer", 22, True, [(H.ram, (.0, 1.60, .30, 0, 4), RAM, 8), (H.straight, (-1.24, 1.52, .0, -22, 4), LONG, 9), (H.crook, (1.02, 1.44, .30, 20, 0), FLAT, 10), (H.bearer, (-2.46, 3.14, .30, .30), BEAR, 12), (H.bearer, (2.36, 3.04, .30, .42), BEAR, 13)]),
@@ -295,11 +295,11 @@ SHEAVES = {"east": [
     (108, "outer", -22, False, [(H.ram, (.0, 1.60, .30, 0, 4), RAM, 15), (H.straight, (-1.24, 1.52, .0, -22, 4), LONG, 17), (H.crook, (1.02, 1.44, .30, 20, 0), FLAT, 18), (H.bearer, (-2.46, 3.14, .30, .30), {**BEAR, "r1": .085}, 6), (H.bearer, (2.44, 3.10, .30, .42), BEAR, 20)]),
     (139, "inner", 60, False, [(H.crook, (-.02, 1.46, .30, 4, 3), WIDE, 1), (H.straight, (-1.16, 1.52, .0, -20, 4), LONG, 21), (H.ram, (1.08, 1.62, .10, 12, 0), RAM, 19), (H.bearer, (2.36, 3.04, .30, .42), BEAR, 22)]),
 ], "west": [
-    (41, "inner", -60, True, [(H.crook, (.02, 1.46, .34, -2, 3), WIDE, 9), (H.straight, (-1.22, 1.52, .0, -20, 4), LONG, 2), (H.ram, (1.20, 1.66, .10, 38, 34), RAM, 1), (H.sigh, (-.62, 2.74, .22), HIGH, 3), (H.bearer, (2.30, 3.04, .30), BEAR, 4)]),
+    (41, "inner", -60, True, [(H.crook, (.02, 1.46, .34, -2, 3), WIDE, 9), (H.straight, (-1.22, 1.52, .0, -20, 4), LONG, 2), (H.ram, (1.20, 1.66, .10, 38, 34), RAM, 1), (H.sigh, (-.62, 2.74, .22), HIGH, 3)]),
     (72, "outer", 22, True, [(H.crook, (.0, 1.46, .36, 0, 3), WIDE, 13), (H.straight, (-1.24, 1.52, .0, -22, 4), LONG, 5), (H.ram, (1.20, 1.66, .10, 38, 34), RAM, 6), (H.sigh, (-.60, 2.98, .18), HIGH, 7), (H.bearer, (2.30, 3.04, .30), BEAR, 8)]),
-    (90, "inner", 0, False, [(H.straight, (.0, 1.52, .16, 0, 4), LONG, 21), (H.crook, (-1.16, 1.44, .30, -24, 0), FLAT, 10), (H.ram, (1.20, 1.66, .10, 38, 34), RAM, 11), (H.bearer, (2.30, 3.04, .30), BEAR, 12)]),
-    (108, "outer", -22, False, [(H.crook, (.0, 1.46, .36, 0, 3), WIDE, 17), (H.straight, (-1.24, 1.52, .0, -22, 4), LONG, 15), (H.crook, (1.04, 1.44, .30, 20, 0), FLAT, 14), (H.bearer, (2.30, 3.04, .30), BEAR, 16)]),
-    (139, "inner", 60, False, [(H.crook, (.0, 1.46, .34, 2, 3), WIDE, 19), (H.crook, (-1.16, 1.44, .30, -24, 0), FLAT, 18), (H.ram, (1.20, 1.66, .10, 38, 34), RAM, 20), (H.bearer, (2.30, 3.04, .30), BEAR, 22)]),
+    (90, "inner", 0, False, [(H.straight, (.0, 1.52, .16, 0, 4), LONG, 21), (H.crook, (-1.16, 1.44, .30, -24, 0), FLAT, 10), (H.ram, (1.20, 1.66, .10, 38, 34), RAM, 11)]),
+    (108, "outer", -22, False, [(H.crook, (.0, 1.46, .36, 0, 3), WIDE, 17), (H.straight, (-1.24, 1.52, .0, -22, 4), LONG, 15), (H.crook, (1.04, 1.44, .30, 20, 0), FLAT, 14)]),
+    (139, "inner", 60, False, [(H.crook, (.0, 1.46, .34, 2, 3), WIDE, 19), (H.crook, (-1.16, 1.44, .30, -24, 0), FLAT, 18), (H.bearer, (2.30, 3.04, .30), BEAR, 22)]),
 ]}
 SEAT = {("east", 3): dict(turn=-90), ("east", 6): dict(turn=100), ("east", 16): dict(turn=25)}  # the clearest words of the Roman bell to the front; the crowns of the two great bells open to it
 # How much light the metal of each work throws back: the median of the colour in its prepared file, linear, 0 to 1. A lamp of one strength for all burns the pale bells white and dark bronze to plaster.
