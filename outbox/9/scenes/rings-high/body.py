@@ -5,6 +5,7 @@ import numpy as np
 
 import skins
 from clasp import UP, Clasp, Wearer, clasp, pinway, wearer, ball, bar
+from measure import settle
 from parts import *
 from ring import A0, A1, Room, plan, pt, r3, smooth, soften, unit
 
@@ -434,6 +435,7 @@ def room():
     R.pre = "b-"
     both(R, gallery)
     halls(R, P_, "body", Y, EDGE, vault, ENTRY, DOOR, ceiling, side="b-wall", end="b-wall", post=(12.4, 15.2, 21.6, 24.2), lampy=(3.15, 3.15), win=None, extra=lead, parts=(3, 6))
+    settle(R)
     return R
 
 
