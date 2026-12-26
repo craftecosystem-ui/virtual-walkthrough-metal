@@ -105,6 +105,27 @@ def runs(r, most=1.7):
     return out + [(a, len(r) - 1)]
 
 
+def grid(P, I):
+    """Rows and columns of a piece that was made as a grid; None for a loose list of triangles."""
+    n = int((I.max(1) - I.min(1)).max()) if len(I) else 0
+    for c in (n, n - 1):
+        if c > 1 and len(P) % c == 0:
+            key = lambda q: np.sort(q, 1) @ [len(P) ** 2, len(P), 1]
+            if np.isin(key(I.astype(np.int64)), key(faces(len(P) // c, c).astype(np.int64))).all():
+                return len(P) // c, c
+    return None
+
+
+def thinner(shared, q, tol, ang, drop=False):
+    """The same piece with the rows and columns left out that nobody misses at this tolerance. drop: a wire thinner than that goes altogether."""
+    P, N, T, L, I = q
+    g = grid(P, I)
+    if g is None:
+        return q
+    out = shared.thin((P, N, T, I), {"L": L, "grid": g}, tol, math.radians(ang))
+    return out if drop or len(out[4]) else q
+
+
 class Room:
     """Pieces are grids or triangle lists; `part` (east, west, north, south) keeps what is hidden together apart from the rest."""
 
@@ -235,21 +256,37 @@ class Room:
         ghosts = [m for m, v in mesh.items() if "glowColour" in table[v[0]]]
         (at / "info.json").write_text(json.dumps(dict(centre=[0, 0], lights=lights, works=works, ghosts=ghosts, tops={k: v["top"] for k, v in self.stands.items()})), encoding="utf-8")
 
-    def export(self, table, size=2048, more=None, **info):
+    def export(self, table, size=2048, more=None, near=(), far=None, few=None, **info):
+        """near: skins thinned by less than a millimetre. far: pieces that the far model leaves out; None: no far model. few: skin -> what takes the place of a piece of it there."""
         import web as shared
         out = OUT / self.me
         out.mkdir(parents=True, exist_ok=True)
         PICS(self.me).mkdir(parents=True, exist_ok=True)
-        charts, bits, got = {}, [], {}
+        charts, raw, got = {}, {}, {}
         for k, (part, skin, P, N, T, L, I, dens, who) in enumerate(self.rows):
             charts[k] = (L.min(0), L.max(0), dens * 20)
         at, k_ = shared.pack(charts, size)
         for k, (part, skin, P, N, T, L, I, dens, who) in enumerate(self.rows):
-            got.setdefault((part, skin), []).append((P, N, T, shared.light(L, charts[k], at[k], size), I))
+            q = (P, N, T, shared.light(L, charts[k], at[k], size), I)
+            raw.setdefault((part, skin), []).append(q)
+            got.setdefault((part, skin), []).append(thinner(shared, q, .0007, 16) if skin in near else q)
         mesh = {f"{s}.{p}": (s, *shared.order(shared.weld(v))) for (p, s), v in sorted(got.items())}
         shared.glb((PICS(self.me) if WORK else out) / "room.glb", mesh)
         if more:
             ways((PICS(self.me) if WORK else out) / "room.glb", more(self, mesh, got))
+        if far is not None:
+            less = {}
+            i = {}
+            for part, skin, *_, who in self.rows:
+                k = i[part, skin] = i.get((part, skin), -1) + 1
+                if who not in far:
+                    less.setdefault((part, skin), []).append(few[skin](raw[part, skin][k]) if skin in (few or {}) else thinner(shared, raw[part, skin][k], .029, 180, True))
+            less = {k: [q for q in v if len(q[4])] for k, v in less.items()}
+            there = {f"{s}.{p}": (s, *shared.order(shared.weld(v))) for (p, s), v in sorted(less.items()) if v}
+            shared.glb((PICS(self.me) if WORK else out) / "far.glb", there)
+            if more:
+                ways((PICS(self.me) if WORK else out) / "far.glb", more(self, there, less))
+            print(f"{self.me}, far: {sum(len(v[5]) for v in there.values()):,} triangles")
         np.savez(out / "room.npz", names=list(mesh), skins=[v[0] for v in mesh.values()], **{f"{m}/{q}": a.astype(np.int32 if q == "I" else np.float32) for m, v in mesh.items() for q, a in zip("PNTLI", v[1:])})
         used = {v[0] for v in mesh.values()}
         lost = used - set(table)

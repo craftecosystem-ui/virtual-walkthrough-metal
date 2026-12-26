@@ -481,12 +481,35 @@ SHOTS |= {k: (e * W_, a * W_, f) for k, (e, a, f) in {
     "han": look_at("body-west-11", 1.0),
     "westback": (WEAR + _d * .6 - _l * 2.6 + UP * 1.62, SPRUNG.at(3.5, 1.6, .6), 80),
 }.items()}
-CAPTURES = [{"file": f"cap-{i + 1}.npy", "at": r3(p)} for i, p in enumerate((pt(17.6, 38, Y + 1.7), pt(17.6, 70, Y + 1.7), pt(18, 110, Y + 1.7), pt(18, 145, Y + 1.7), pt(18, 90, Y + 1.7) * W_, pt(18.2, 0, Y + 2.0), pt(18.2, 180, Y + 2.0)))]
+PLACES = (EYE + _d * 5.6 - _l * .3, WEAR - _d * 3.0 + UP * 1.7, pt(18, 100, Y + 1.7), pt(18, 145, Y + 1.7), pt(14.8, 32, Y + 1.7) * W_, (GLASS_AT - _d * 2.1 + UP * 1.7) * W_, pt(18, 100, Y + 1.7) * W_, pt(18, 145, Y + 1.7) * W_, pt(18.2, 0, Y + 2.0), pt(18.2, 180, Y + 2.0))
+CAPTURES = [{"file": f"cap-{i + 1}.npy", "at": r3(p)} for i, p in enumerate(PLACES)]
+
+
+def blocked():
+    """Outlines on the floor of what is lower than 2.1 m: nobody walks through a pin or into the place where nobody stands."""
+    out = []
+
+    def add(what, side, P):
+        out.append({"what": f"{what}, {side}", "floor": round(Y, 2), "high": 2.1, "poly": [[round(float(p[0]) * (1 if side == "east" else -1), 3), round(float(p[2]), 3)] for p in P]})
+    strip = lambda C, X, w: [*(C + X * w), *(C - X * w)[::-1]]
+    for side, F in (("east", PIN), ("west", SPRUNG)):
+        add("the spring", side, [F.at(t, 0, x) for t, x in ((-1.15, -.62), (1.15, -.62), (1.15, .62), (-1.15, .62))])
+        t = np.array([1.15, 2.6, 4.2, 5.8, 7.4, 9.5])
+        C = pinway(F, t)
+        T = np.gradient(C * [1, 0, 1], axis=0)
+        add("the pin", side, strip(C, unit(np.cross(T, UP)), .13))
+    add("the catch", "west", [SPRUNG.at(t, 0, x) for t, x in ((7.9, -.28), (9.7, -.28), (9.7, .25), (7.9, .25))])
+    add("the straight pin", "east", strip(OLD.at(np.array([0, OLD.L]), 0, 0), OLD.x, .12))
+    add("the wound head", "east", [OLD.at(t, 0, x) for t, x in ((-.12, -.50), (.12, -.50), (.12, .50), (-.12, .50))])
+    g = np.linspace(0, TAU, 17)[:-1]
+    add("the place where nobody stands", "east", WEAR + _d * .15 + (2.35 * np.cos(g))[:, None] * _d + (1.30 * np.sin(g))[:, None] * _l)
+    add("the great mirror", "west", [GLASS_AT + _d * a + _l * b for a, b in ((-.46, -.5), (-.12, -.97), (.12, -.97), (.46, -.4), (.46, .4), (.12, .97), (-.12, .97), (-.46, .5))])
+    return out
 
 
 def export():
     R = room()
-    R.export(skins.table("body"), covers=["body-hall-north", "body-hall-south", "body-east", "body-west"], captures=CAPTURES, hull=HULL,
+    R.export(skins.table("body"), covers=["body-hall-north", "body-hall-south", "body-east", "body-west"], captures=CAPTURES, hull=HULL, blocked=blocked(), near=("b-tin", "b-worn", "b-gold", "b-silver"), far=("ball", "drops", "cup", "held", "inlay", "arm"),
              shots=[dict(name=k, eye=r3(e), at=r3(a), fov=f) for k, (e, a, f) in SHOTS.items()])
 
 

@@ -41,7 +41,7 @@ export const RINGS = [
   { id: 'market', name: 'Market', east: 'The Counter', west: 'The Scales', note: 'Re', shape: 'street of booths', high: 4.5 },
   { id: 'field', name: 'Field', east: 'The Blade', west: 'The Shield', note: 'Ga', shape: 'star ring', high: 8.1 },
   { id: 'voice', name: 'Voice', east: 'The Struck', west: 'The Blown', note: 'Ma', shape: 'waving ring', high: 9.6 },
-  { id: 'body', name: 'Body', east: 'The Necklace', west: 'The Mirror', note: 'Pa', shape: 'string of beads', high: 4.9 },
+  { id: 'body', name: 'Body', east: 'The Necklace', west: 'The Mirror', note: 'Pa', shape: 'open ring', high: 4.9 },
   { id: 'sky', name: 'Sky', east: 'The Heavens', west: 'The Hours', note: 'Dha', shape: 'tapering crescent', high: 8.6 },
   { id: 'lamp', name: 'Lamp', east: 'The Lamps', west: 'The Images', note: 'Ni', shape: 'ring of niches', high: 7.6 },
 ]
@@ -79,8 +79,7 @@ const FORM = {
   lamp: { inner: (a) => { const t = ((a - 13.4) / 153.2) * 11, u = Math.abs(t - Math.floor(Math.min(10.999, t)) - 0.5); return u < 0.33 ? 11.3 : 12.5 }, outer: () => 21.6, step: 0.5 },
 }
 const BEADS = { d: 18.6, r: [3.4, 3.75, 3.6, 4.35, 3.6, 3.75, 3.4], az: [24, 45, 67, 90, 113, 135, 156] }
-const bead = (a, side) => { let o = -Infinity, i = Infinity; BEADS.az.forEach((z, k) => { const q = rad(a - z), s = BEADS.d * Math.sin(q), R = BEADS.r[k]; if (Math.abs(s) >= R || Math.abs(a - z) > 60) return; const w = Math.sqrt(R * R - s * s), m = BEADS.d * Math.cos(q); o = Math.max(o, m + w); i = Math.min(i, m - w) }); if (o < i) { o = BEADS.d + 1; i = BEADS.d - 1 } const neck = 1.05; return side ? Math.max(o, BEADS.d + neck) : Math.min(i, BEADS.d - neck) }
-FORM.body = { inner: (a) => bead(a, 0), outer: (a) => bead(a, 1), step: 0.5 }
+FORM.body = { inner: () => 11.8, outer: () => 24.85 } // one open room, no beads any more
 
 const landing = (level, side) => { const z = side === 'south' ? 180 : 0, r = LAY[level].ramp; return sector(O, r - WIDE / 2, r + WIDE / 2, z - 5.4, z + 5.4) }
 export const TURN = 0.43
@@ -156,7 +155,12 @@ both('house', (s) => { for (let k = 0; k < 7; k++) { s(share(7, k), 19.6, 0.55);
 both('market', (s) => { for (let k = 0; k < 13; k += 2) s(share(13, k), 20.2, 0.5); for (let k = 0; k < 6; k++) s(share(6, k), 14.6, 0.5) })
 both('field', (s) => { for (let k = 0; k < 8; k++) { s(share(8, k), 22.4, 0.55); if (k) s(13.4 + (k * 153.2) / 8, 17.6, 0.5); s(share(8, k), 15.4, 0.4) } })
 both('voice', (s) => { for (let k = 0; k < 11; k++) { const a = share(11, k); s(a, FORM.voice.inner(a) + 1.25, 0.45); s(a, FORM.voice.outer(a) - 1.35, 0.55) } })
-both('body', (s) => BEADS.az.forEach((a, k) => { const c = at(O, BEADS.d, a), R = BEADS.r[k]; for (const q of [55, 125, 235, 305]) { const p = at(c, R - 1, a + q); s((Math.atan2(p[0], -p[1]) * 180) / Math.PI, Math.hypot(...p), 0.35) } }))
+// Body: numbers 1 to 12 stand on the pins of the great clasps; [east of the middle, south of it, pin]; 13 to 28 keep the places of the old ring of beads in the south half. scenes/rings-high/body.py builds them there
+const PINS = { east: [[11.83, -15.75, 1], [9.49, -14.07, 2], [10.79, -13.43, 2], [8.82, -14.39, 2], [11.42, -13.1, 2], [10.82, -16.22, 1], [12.09, -12.78, 2], [12.72, -12.47, 2], [10.12, -13.75, 2], [13.09, -15.35, 1], [14.24, -14.86, 1], [15.05, -14.46, 1]], west: [[10.49, -15.63, 1], [12.17, -13.63, 1], [11.03, -15.04, 1], [11.64, -14.35, 1], [12.66, -13.16, 1], [13.53, -12.11, 1], [14.47, -10.98, 1], [20.9, -7.2], [13.92, -11.55, 1], [16.58, -4.72], [13.02, -12.64, 1], [21.4, -4.9]] }
+for (const [side, s] of [['east', 1], ['west', -1]]) {
+  PINS[side].forEach(([x, z, pin], k) => stand('body', `body-${side}`, `body-${side}-${k + 1}`, [s * x, z], pin ? 0.12 : 0.35, pin ? { on: `body-${side}-pin-${pin}` } : {}))
+  BEADS.az.slice(3).forEach((a, i) => { const c = at(O, BEADS.d, a), R = BEADS.r[i + 3]; [55, 125, 235, 305].forEach((q, k) => { const p = i === 3 && k === 1 ? [12.3, 19] : at(c, R - 1, a + q); stand('body', `body-${side}`, `body-${side}-${13 + i * 4 + k}`, [s * p[0], p[1]], 0.35) }) })
+}
 both('sky', (s) => { for (let k = 0; k < 7; k++) s(share(7, k), 12.9, 0.5); for (let k = 0; k < 5; k++) { const a = share(5, k); s(a, FORM.sky.outer(a) - 1.9, 0.7) } })
 both('lamp', (s) => { for (let k = 0; k < 11; k++) s(share(11, k), 12.55, 0.5, { sacred: true }); for (let k = 0; k < 6; k++) s(share(6, k), 19.7, 0.5) })
 for (const r of RINGS) for (const [side, z] of [['north', 0], ['south', 180]]) stand(r.id, `${r.id}-hall-${side}`, `${r.id}-herald-${side}`, at(O, { house: 19.4, market: 19.4, field: 21.6, voice: 22.4, body: 22.4, sky: 19.6, lamp: 19.9 }[r.id], z + 7.4), 0.5, { herald: true })
@@ -192,7 +196,10 @@ const loop = BELLS.flatMap((b) => { const from = at(O, GAP.d, b.az - 22.5), to =
 walk('mouth', [[0, START.z], [0, GATE.z], [0, GAP.d]], loop, [[0, 19]], arcAt(19, 180, 360))
 walk('mouth', [[0, -19]], arcAt(19, 0, 180))
 walk('fire', [[0, -23.9], [0, -16]], arcAt(16, 4, 176), [[0, 16], [0, 23.9]]); walk('fire', [[0, 23.9], [0, 13.6]], arcAt(13.6, 184, 356), [[0, -13.6], [0, -23.9]])
-for (const r of RINGS) for (const s of [1, -1]) walk(r.id, [[0, -LAY[r.id].ramp + 0.6]], [[0, -17]], middle(r.id, s, 8, 172), [[0, 17]], [[0, LAY[r.id].ramp - 0.6]])
+// Body: east between the two pins to the one who is not there and on; west round the point of the free pin to the place before the mirror and out again
+const CLASP = { east: [[2.53, -18.02], [4.36, -17.77], [6.98, -16.88], [9.53, -15.82], [11.23, -15.1], [12.06, -14.69], [12.84, -14.18], [13.53, -13.55], [14, -12.77], [14.25, -11.87], [14.47, -10.97], [14.87, -10.17], [15.47, -9.47], [16.12, -8.79], [16.7, -8.05], [17.17, -7.26], [17.55, -6.42], [17.85, -5.53], [18.25, -3.68], [18.47, -1.81], [18.6, 0]], west: [[2.53, -18.02], [3.54, -17.89], [4.39, -17.52], [5.1, -16.94], [6.27, -15.43], [7.31, -13.75], [8.43, -12.19], [9.64, -10.76], [11.02, -9.49], [12.71, -8.38], [13.66, -8], [14.59, -7.89], [15.43, -8.2], [16.12, -8.9], [16.59, -9.85], [16.8, -10.9], [16.69, -11.9], [16.21, -12.69], [15.99, -11.36], [16.27, -10.21], [16.85, -9.17], [17.51, -8.17], [18.05, -7.12], [18.4, -4.78], [18.34, -2.32], [18.6, 0]] }
+const clasped = (s) => [...CLASP[s > 0 ? 'east' : 'west'].map(([x, z]) => [s * x, z]), ...middle('body', s, 90, 172).slice(1)]
+for (const r of RINGS) for (const s of [1, -1]) walk(r.id, [[0, -LAY[r.id].ramp + 0.6]], [[0, -17]], r.id === 'body' ? clasped(s) : middle(r.id, s, 8, 172), [[0, 17]], [[0, LAY[r.id].ramp - 0.6]])
 walk('crown', [[0, 14.8], [0, 9.6]], arc(O, 9.4, 180, 360), [[0, -14.8]]); walk('crown', [[0, 14.8], [0, 9.6]], arc(O, 9.4, 180, 0), [[0, -14.8]])
 walk('lip', [[0, 27], [0, 57.6]], [at(O, 61.4, 181.8)], arcAt(61.4, 183, 531), [at(O, 61.4, 178.4)])
 walk('mouth', [at(O, 57, 170)], [[6.9, 55.4], [5.3, 52.3], [1.2, 51.8], [1.2, START.z]])
