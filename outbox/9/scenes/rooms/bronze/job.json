@@ -1,7 +1,7 @@
 {
  "room": "bronze",
  "web": true,
- "samples": 46,
+ "samples": 40,
  "seconds": 200,
  "exposure": 0,
  "shots": [
@@ -87,6 +87,50 @@
     6.06
    ],
    "az": 246.6,
+   "pitch": -8,
+   "fov": 54,
+   "judge": "middle"
+  },
+  {
+   "name": "bells",
+   "from": [
+    181.09,
+    7.122
+   ],
+   "az": 194.1,
+   "pitch": -8,
+   "fov": 54,
+   "judge": "middle"
+  },
+  {
+   "name": "mirror",
+   "from": [
+    203.21,
+    6.689
+   ],
+   "az": 193.4,
+   "pitch": -4,
+   "fov": 54,
+   "judge": "middle"
+  },
+  {
+   "name": "gong",
+   "from": [
+    144.37,
+    8.072
+   ],
+   "az": 159.5,
+   "pitch": -8,
+   "fov": 54,
+   "judge": "middle"
+  },
+  {
+   "name": "lion",
+   "from": [
+    290.06,
+    6.727
+   ],
+   "az": 273.5,
    "pitch": -8,
    "fov": 54,
    "judge": "middle"
