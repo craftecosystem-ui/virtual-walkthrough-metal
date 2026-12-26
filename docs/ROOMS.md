@@ -20,7 +20,7 @@ One line for each room of the plan. It is brought up to date with every room tha
 | House | `house-6e36c45` | 37 | 10 |
 | Body | `body-df96af4` | 24 | 34 |
 | Lamp | `lamp-0c6c607` | 8 | 29 |
-| Crown | not baked yet | 0 | 13 |
+| Crown | `crown-460a50e` | 12 | 1 (the bo bell, held back) |
 | Sky | `sky-8f84b51`, for trying | 6 | 20 (for the last bake, when their files are proven) |
 | Voice | not baked yet | 0 | 43 |
 | Market | not baked yet | 0 | 28 |
@@ -54,7 +54,7 @@ the light that the lamps themselves send to the metal of the room; light thrown 
 | Body | 179 | 175 | 0 | 16 % | 0 | |
 | Sky | 154 | 110 | 4 | 29 % | 0 | |
 | Voice, on trial | 502 | 486 | 0 | 23 % | 0 | |
-| Crown, on trial | 46 | 46 | 0 | 0 | 0 | |
+| Crown | 52 | 52 | 0 | 0 | 0 | |
 | Field, on trial | 242 | 18 | 0 | almost all | 0 | |
 
 A lost lamp needs no new bake: the light stored on the walls already holds it, and only the list of lamps is written anew.

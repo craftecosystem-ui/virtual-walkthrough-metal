@@ -155,6 +155,19 @@
    "name": "The Lamp",
    "line": "A whole room shaped like an oil lamp, with small flames along its rim.",
    "alt": "An old oil lamp of bronze with a curling handle, on a round stand between two rows of small flames"
+  },
+  {
+   "id": "crown",
+   "file": "crown.webp",
+   "size": [
+    1280,
+    720
+   ],
+   "source": "outbox/9/scenes/rooms/crown/pictures/door.jpg",
+   "kind": "wide view",
+   "name": "The Crown",
+   "line": "A lotus of eight metals opens above the clouds, and in a ring of small flames Shiva dances.",
+   "alt": "A bronze Nataraja on a high stand in a ring of small oil lamps, before great open leaves of worked metal and an evening sky"
   }
  ],
  "later": [
@@ -166,11 +179,6 @@
   {
    "id": "sky",
    "name": "The Sky",
-   "why": "gets its card with its last bake"
-  },
-  {
-   "id": "crown",
-   "name": "The Crown",
    "why": "gets its card with its last bake"
   },
   {
