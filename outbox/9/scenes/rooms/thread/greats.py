@@ -88,8 +88,9 @@ def edge(P, Q, name, look, seed, rows=5, much=.035):
     knots[0] = 0
     G = []
     for k in np.linspace(0, 1, rows):
+        inside = k not in (0, 1)
         off = 0 if k in (0, 1) else much * np.interp(x, knots, rng.uniform(-.7, 1, len(knots)))
-        G.append(A + (B - A) * k + m * (np.asarray(off) * np.ones(len(A)))[:, None])
+        G.append(A + (B - A) * (k + inside * rng.uniform(-.10, .10, len(A)))[:, None] + m * (np.asarray(off) * np.ones(len(A)))[:, None])
     G = np.array(G)
     mid = A.mean(0)
     facets(name, look, G, lambda p: unit(mid - p))
@@ -169,7 +170,7 @@ def mould():
     b.run(.046, .009, r, .07)
     b.run(.130, .009, r, .07)
     b = ornament(.200)
-    b.spirals(.197, .118, .0100, r, 2.1)
+    b.spirals(.197, .118, .0100, r, 2.1, seg=12)
     b.run(.263, .009, r, .07)
     b = ornament(.300)
     n = b.zigzag(.306, .056, .085, .0085, r)
@@ -271,7 +272,7 @@ def horse():
     drum.skin("horse", "earth", .0, .12, 20, 6)
     drum.skin("horse", "earth", x1 - .22, x1 - .04, 32, 4)
     b = drum.band(x1 - .115)                              # the last band laid is a band of spirals between two plain threads
-    b.spirals(0, .120, .0115, W, 2.0)
+    b.spirals(0, .120, .0115, W, 2.0, seg=17)
     for d in (-.078, .078):
         b.run(d, .013, W, .10)
     drum.band(x1 - .01).plait(0, .045, .15, .0125, W)
@@ -395,7 +396,7 @@ def net():
         P, N = shape(np.stack([a, a]), np.stack([0 * a + y - half - .03, 0 * a + y + half + .03]), -.026)
         q.add("ground", "deep", P, -N, np.stack([np.stack([a, a]) * R, np.stack([0 * a, 0 * a + 2 * half])], -1), faces(2, 65))
         if y < 3:
-            b.spirals(0, half * 2, .0125, B, 1.6)
+            b.spirals(0, half * 2, .0125, B, 1.6, seg=9)
         else:
             m_ = b.zigzag(0, half * 1.5, .16, .012, B)
             b.pearls(-half * .35, m_, .016, B, 0)
@@ -428,20 +429,22 @@ def net():
 
 
 # --- how the works are held ----------------------------------------------------------------------------------------------
-def tray(p, r, tail, look):
+def tray(p, r, tail, look, press=None):
     """A small dark dish; the thread that holds it rolls itself once and a half round its edge."""
-    turned(q, "holder", "deep", curve([(.02, -.030), (r * .7, -.022), (r, -.004), (r + .002, .002)], 1), p, 20)
-    top(q, "felt", "felt", r + .002, .002, p, n=20)
+    turned(q, "holder", "deep", [(.02, -.026), (r, -.012), (r + .002, .002)], p, 28)
+    top(q, "felt", "felt", r + .002, .002, p, n=28)
     d = tail - p
     a1 = math.atan2(d[0], -d[2]) - .9
-    t = np.linspace(0, 1, 22)
+    t = np.linspace(0, 1, 42)
     a = a1 - TAU * 1.35 * (1 - t)
     k = r + .010 + .016 * np.clip((t * 1.35 - .35) / 1.0, 0, 1)
     L = np.stack([p[0] + k * np.sin(a), p[1] + .004 - .018 * np.clip((t * 1.35 - .35) / 1.0, 0, 1), p[2] - k * np.cos(a)], -1)
     e = L[-1] + (L[-1] - L[-2]) * 2.4
     m = e * .45 + tail * .55 - UP * .05
     L = np.concatenate([L, way([L[-1], e, m, tail], 6)[1:]])
-    tube(q, "holder", look, L, (.0125 + .006 * np.clip(np.linspace(-1, 1, len(L)), 0, 1)) * np.minimum(1, .15 + np.arange(len(L)) / 5), 5)
+    tube(q, "holder", look, L, (.0125 + .006 * np.clip(np.linspace(-1, 1, len(L)), 0, 1)) * np.minimum(1, .15 + np.arange(len(L)) / 9), 6)
+    if press is not None:                                 # where the thread meets the clay or the metal, a ball of wax pressed flat
+        pearl("pearls", look, press[0], press[1], .034, 12)
 
 
 def size(n):
@@ -457,17 +460,36 @@ def on_rim(u):
     return body(-f, np.array(y), .0)[0]
 
 
+def on_horse(u, w, y):
+    e = np.sign(w)
+    if u < -.7:                                           # on the fore leg
+        side, front = frame(CORE)[2], frame(CORE)[1]
+        n = unit(front * e - side * .35)
+        return at(CORE, -.66, e * .345, y + .07) + n * .178, n
+    p, n = DRUM[0].on(np.array([1.2 - u * .8]), np.array([(math.pi if e < 0 else 0) - e * (.30 + .15 * (abs(w) > 1))]), .0)
+    return p[0], n[0]
+
+
+def on_rest(u, y):
+    r = 1.6 - .175
+    x = u * 1.3
+    p = at(NET, x, -math.sqrt(r ** 2 - x ** 2), y - .16)
+    return p, unit(at(NET, 0, 0, y - .16) - p)
+
+
 def held():
     """Trays of all works; gives the enlargements: number, scale, place."""
     larges = []
-    ends = {MOULD: lambda u, w, y: on_rim(u), CORE: lambda u, w, y: at(CORE, -.66, np.sign(w) * .45, y + .07) if u < -.7 else DRUM[0].on(np.array([1.2 - u * .8]), np.array([(math.pi if w < 0 else 0) - np.sign(w) * (.30 + .15 * (abs(w) > 1))]), -.06)[0][0], NET: lambda u, w, y: at(NET, u * 1.3, -math.sqrt(1.47 ** 2 - (u * 1.3) ** 2), y - .16)}
+    ends = {MOULD: lambda u, w, y: on_rim(u), CORE: lambda u, w, y: on_horse(u, w, y), NET: lambda u, w, y: on_rest(u, y)}
     look = {MOULD: "bronze", CORE: "wax", NET: "bronze"}
     for n, (b, u, w, y) in SPOTS.items():
         s = size(n)
-        tray(at(b, u, w, y), max(.055, .5 * math.hypot(s[0], s[2]) + .025), ends[b](u, w, y), look[b])
+        end = lambda *k: ends[b](*k) if b != MOULD else (ends[b](*k), None)
+        hold = lambda p, r, e: tray(p, r, e[0] if e[1] is None else e[0] - e[1] * .03, look[b], e if e[1] is not None else None)
+        hold(at(b, u, w, y), max(.055, .5 * math.hypot(s[0], s[2]) + .025), end(u, w, y))
         if n in BIG:
             k, u, w, y = BIG[n]
             p = at(b, u, w, y)
-            tray(p, .5 * k * math.hypot(s[0], s[2]) + .03, ends[b](u, w, y), look[b])
+            hold(p, .5 * k * math.hypot(s[0], s[2]) + .03, end(u, w, y))
             larges.append((n, k, p))
     return larges
