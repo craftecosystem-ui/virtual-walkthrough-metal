@@ -99,7 +99,7 @@ def steps(U, A, seed):
     big, mid = A.stain(.9, .6 + seed, (.8, .2)), A.stain(.13, .3 + seed, (.2, .6))
     ragged = .16 * (big[..., 0] - .5) + .07 * (mid[..., 1] - .5)
     ease = lambda a, b: smooth(a, b, U + ragged)
-    return ease(1.18, 1.30) * (1 - ease(3.62, 3.86)), smooth(2.28, 2.36, U), smooth(3.02, 3.10, U), ease(4.62, 4.72), ease(4.46, 4.60) * (1 - ease(4.72, 4.98))
+    return ease(.86, .98) * (1 - ease(3.40, 3.52)), smooth(2.10, 2.18, U), smooth(2.86, 2.94, U), ease(3.92, 4.02), ease(3.72, 3.86) * (1 - ease(4.02, 4.26))
 
 
 def making(t):
@@ -117,13 +117,13 @@ def making(t):
         m = np.full_like(o, .55)
         fine = A.stain(.09, .5, (.4, .9))
         # the coat that only serves to make the drawn line seen
-        c = mix(c, V(.030, .031, .035) * (1 + .8 * fine[..., 0:1]), .90 * coat)
-        r = mix(r, .60 + .1 * fine[..., 1], coat)
-        m = m * (1 - .85 * coat)
+        c = mix(c, V(.0105, .0105, .0115) * (1 + .8 * fine[..., 0:1]), .97 * coat)
+        r = mix(r, .66 + .1 * fine[..., 1], coat)
+        m = m * (1 - coat)
         # the line of the point: bright, a hair wide, not quite steady
         edge = np.clip(1 - np.abs(gaussian_filter(o, 1.1) - .5) / .34, 0, 1) * (.55 + .45 * smooth(.2, .6, fine[..., 0]))
         inner = np.clip(cu * 1.0, 0, 1)
-        line = np.clip(edge + .5 * inner, 0, 1) * smooth(1.24, 1.36, U) * (1 - chisel)
+        line = np.clip(edge + .5 * inner, 0, 1) * smooth(1.06, 1.18, U) * (1 - chisel)
         c = mix(c, FRESH, line)
         r = r + (.34 - r) * line
         m = np.maximum(m, line)
@@ -194,8 +194,8 @@ def floors(t):
     big, mid, fine = A.stain(4.8, 0, (.2, .5)), A.stain(1.2, 0, (.6, .1)), A.stain(.3, 0, (.3, .3))
     X, Y = A.uv()
     joint = smooth(.0022, .0010, np.minimum(np.abs((X / 1.2 + .5) % 1 - .5), np.abs((Y / 1.2 + .5) % 1 - .5)) * 1.2)
-    c = mix(V(.031, .031, .033), V(.052, .052, .055), .6 * big[..., 1] + .4 * mid[..., 0])
-    save(ME, "floor", c * (1 - .4 * joint)[..., None], .56 + .10 * mid[..., 1] + .06 * fine[..., 0], 0, A.slope("rub", 1.2, .5) + A.relief(-.0004 * joint), (S, S), t, f0=.03)
+    c = mix(V(.0125, .0125, .0140), V(.0215, .0215, .0235), .6 * big[..., 1] + .4 * mid[..., 0])
+    save(ME, "floor", c * (1 - .4 * joint)[..., None], .105 + .035 * mid[..., 1] + .02 * fine[..., 0], 0, A.slope("rub", 1.2, .10) + A.relief(-.0004 * joint), (S, S), t, f0=.075)
 
 
 def plain(t):

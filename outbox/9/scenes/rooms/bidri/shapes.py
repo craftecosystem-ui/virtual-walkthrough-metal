@@ -5,7 +5,7 @@ import sys
 import numpy as np
 
 from form import WORKS
-from hall import Hall
+from hall import Hall, faces
 from parts import TAU, ball, bead, below, curve, rail, soft, top, tube, turned, unit, works
 from ribbon import DOOR, HIGH, PANEL, Ribbon, build, spot
 
@@ -15,13 +15,13 @@ F, O, q, C = H.F, H.O, H.q, H.C
 R = Ribbon(C)
 STOP = 2 ** .5
 UP = np.array([0, 1.0, 0])
-WARM, COOL, CLEAR = (1, .90, .77), (.80, .89, 1), (.95, .97, 1)
+LAMP, WARM, COOL, CLEAR = (1, .80, .56), (1, .90, .77), (.80, .89, 1), (.95, .97, 1)
 SHELF = 1.05
 # where the works lie along the stroke, as seen from the middle: bearing from the first door to the visitor's right
 ALONG = {2: 131, 5: 147, 7: 162, 6: 176, 4: 194, 3: 211, 8: 227, 9: 244}
 BASE = {2: (.105, .035), 5: (.115, .030), 7: (.060, .045), 6: (.125, .030), 4: (.150, .025), 3: (.075, .045), 8: (.070, .055), 9: (.115, .040)}
 KEY = {2: 1.0, 5: 1.0, 7: 1.3, 6: .9, 4: 1.0, 3: 1.1, 8: 1.2, 9: 1.0}
-LIFT = {9: .055}
+LIFT = {8: -.0203, 9: .055}  # the lowest two centimetres of 8 are a modern pin, that belongs in the stand
 MORE = {1: 4}
 TRUE = 1.10
 FRONT = spot(0, 1.0)
@@ -76,9 +76,34 @@ def way():
     for r, w in ((11.30, .030), (11.20, .010)):
         for k in range(8):
             H.strip("rim", "ring", np.array([H.at(x, float(F.factor(x)) * r)[[0, 2]] for x in (k * TAU / 8, (k + 1) * TAU / 8)]), w, .0055, .0030)
+    stars()
     for r, k in zip(np.arange(3.2, 10.6, 1.05), np.linspace(520, 190, 8)):
         o = spot(0, r, 6.4, C)
         H.light("path", "SPOT", o, k, CLEAR, size=.12, to=o * [1, 0, 1], wide=13, blend=1.0, dark=True)
+
+
+def stars():
+    """The same pen once more: from the way a thin line swings out to the fence, follows it and dissolves into stars."""
+    rng = np.random.default_rng(12)
+    g = np.linspace(0, 1, 90)
+    L = np.array([spot(x, y, 0, C)[[0, 2]] for x, y in zip(168 * g ** 1.9, 4.9 + 4.75 * np.sin(g * math.pi / 2) ** .75 + .22 * np.sin(g * 11) * g)])
+    n = 66
+    H.strip("line", "ring", L[:n], np.interp(g[:n], [0, .12, .73], [.010, .030, .004]), .0055, .0030)
+    for _ in range(420):
+        h = .16 + .84 * rng.random() ** .85
+        p = np.array([np.interp(h, g, L[:, 0]), np.interp(h, g, L[:, 1])]) + rng.normal(0, .06 + .55 * h ** 1.5, 2)
+        d = p - np.array(C)[[0, 2]]
+        if np.linalg.norm(d) / float(F.factor(math.atan2(d[0], -d[1]) - H.az)) < 10.6:
+            star(p, float(np.clip(np.exp(rng.normal(math.log(.030), .45)), .013, .075)), rng.uniform(0, TAU))
+
+
+def star(p, r, turn):
+    """Five petals of silver in the floor."""
+    k = 5 if r > .024 else 3
+    a = np.linspace(0, TAU, 5 * 2 * (k // 2) + 1) + turn
+    e = r * (.62 + .38 * np.cos(5 * (a - turn)))
+    P = np.stack([np.repeat([[p[0], .0074, p[1]]], len(a), 0), np.stack([p[0] + e * np.sin(a), np.full(len(a), .0066), p[1] - e * np.cos(a)], -1)])
+    q.add("line", "ring", P, np.broadcast_to(UP, P.shape), np.stack([np.stack([.3 + 0 * a, .3 + 0 * a], -1), np.stack([.3 + e * np.sin(a), .3 + e * np.cos(a)], -1)]), faces(2, len(a)), out=UP)
 
 
 def column(at, r, y, skin="satin"):
@@ -93,9 +118,9 @@ def middle():
     column(tuple(LARGE), .34, 1.02)
     column(tuple(PLACE[1]), .115, TRUE)
     true = PLACE[1] + UP * (TRUE + .05)
-    lamp("work", true + FRONT * 1.2 - SIDE * .9 + UP * 1.7, true, 34, WARM, wide=16)
+    lamp("work", true + FRONT * 1.2 - SIDE * .9 + UP * 1.7, true, 62, LAMP, wide=16)
     aim = LARGE + UP * (1.02 + .22)
-    lamp("work", aim + FRONT * 1.7 + SIDE * 1.05 + UP * 1.75, aim + FRONT * .16 - UP * .14, 46, WARM, wide=48)
+    lamp("work", aim + FRONT * 1.7 + SIDE * 1.05 + UP * 1.75, aim + FRONT * .16 - UP * .14, 84, LAMP, wide=48)
     lamp("edge", aim - FRONT * 1.15 - SIDE * 1.05 + UP * 1.25, aim, 40, COOL, wide=30)
     return {1: TRUE}
 
@@ -147,7 +172,7 @@ def lights():
     lamp("flourish", at(270, 1.6, 3.4), at(300, 5.9, 1.7), 11, CLEAR, wide=50, size=.25)
     lamp("flourish", at(345, 8.4, 4.2), at(306, 5.7, 2.6), 20, CLEAR, wide=40, size=.3)
     # these four stand where the edge of the flourish mirrors them to whoever stands at the door: one line of light
-    for b, r, y, k, to, w in ((270, 9.0, 4.0, 60, (299, 5.9, 2.8), 30), (195, 5.0, .5, 45, (320, 4.85, 3.6), 26), (225, 7.8, .5, 60, (304, 5.75, 1.7), 20), (300, 9.0, 5.2, 50, (316, 5.4, 3.35), 34)):
+    for b, r, y, k, to, w in ((270, 9.0, 4.0, 10, (299, 5.9, 2.8), 30), (195, 5.0, .5, 45, (320, 4.85, 3.6), 26), (225, 7.8, .5, 60, (304, 5.75, 1.7), 20), (300, 9.0, 5.2, 38, (316, 5.4, 3.35), 34)):
         lamp("rimlight", at(b, r, y), at(*to), k, CLEAR, wide=w, size=.12)
     # one lamp over the far side of the middle: the line on the floor carries its light to the door
     lamp("line", at(180, 1.9, 3.9), at(0, 4.6, 0), 1.6, CLEAR, wide=40, size=.3)
