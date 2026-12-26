@@ -16,6 +16,13 @@ const round = (v) => +v.toFixed(4)
 const HELD = read(new URL('../pieces/refused.json', import.meta.url))
 
 /** The works an archive tells of, as a list or by their names. */
+/** The rooms one machine of several draws (`part`: "2-3", the second of three; nothing: all of them), so that each has about as many works to draw. `rooms`: the room of every work. */
+export function parted(rooms, part) {
+  const n = new Map(); for (const r of rooms) n.set(r, (n.get(r) ?? 0) + 1); if (!part) return [...n.keys()]
+  const m = /^([1-9])-([1-9])$/.exec(part); if (!m || +m[1] > +m[2]) throw new Error(`PART: ${part}`)
+  const heaps = Array.from({ length: +m[2] }, () => ({ of: 0, rooms: [] })); for (const [r, k] of [...n].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))) { const h = heaps.reduce((a, b) => (b.of < a.of ? b : a)); h.of += k; h.rooms.push(r) }
+  return heaps[+m[1] - 1].rooms
+}
 export function listed(said) {
   const l = Array.isArray(said) ? said : said?.works ?? said; if (!l || typeof l !== 'object') throw new Error('it names no works'); return Array.isArray(l) ? l : Object.entries(l).map(([id, v]) => ({ id, ...v }))
 }
@@ -45,7 +52,7 @@ if (what === 'lay' && a) {
   plan.finished = [...new Set([...(plan.finished ?? []), ...told.map((t) => t.room)])]; write(F.all, all); write(F.dims, dims); write(F.works, works); write(F.index, index); fs.writeFileSync(F.plan, JSON.stringify(plan)); write(TOLD, told); if (left.length) console.log(`::warning::not drawn: ${left.join(', ')}`)
 } else if (what === 'draw' && a && b) {
   const { default: pp } = await import('puppeteer-core'), { default: sharp } = await import('sharp'), all = read(TOLD), W = 960, H = 720, wait = (ms) => new Promise((f) => setTimeout(f, ms)); let wrong = 0; fs.mkdirSync(b, { recursive: true })
-  for (const room of [...new Set(all.map((w) => w.room))]) {
+  for (const room of parted(all.map((w) => w.room), process.env.PART)) {
     const mine = all.filter((w) => w.room === room), shots = []
     const browser = await pp.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, protocolTimeout: 600000, defaultViewport: { width: W, height: H, deviceScaleFactor: 1 }, args: ['--mute-audio', '--no-sandbox', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', `--use-angle=${process.platform === 'darwin' ? 'metal' : 'default'}`] })
     try {

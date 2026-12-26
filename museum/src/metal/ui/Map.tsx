@@ -5,7 +5,7 @@ import { get, useStone } from '../engine/state'
 import { useT, type Key, type Lang } from '../i18n'
 import { live, useLive } from '../live-visitors/live'
 import { setting } from '../sutradhar/lines'
-import { closed, roomsShown, shortOf, stationsShown } from '../sutradhar/shown'
+import { closed, machinesShown, roomsShown, shortOf, stationsShown } from '../sutradhar/shown'
 import { NAMES, THE_GONG, type ZoneId } from '../world/plan'
 import { placesOf } from '../world/twins'
 import { onView } from './content'
@@ -13,12 +13,12 @@ import { SheetFrame } from './Frame'
 import { IconMap, IconMinus } from './icons'
 import { BELLS, FLOOR, floorAt, frameOf, GROUND, LISTED, onDark, OPEN, PLACES, RIM, SECTION, type FloorId, type Frame, type Place } from './plan2d'
 import { planShown, setPrefs, usePrefs } from './prefs'
-import { current, setPage, toast, visitPiece, visitRoom, visitSpot, visitStation } from './session'
+import { current, setPage, toast, visitMachine, visitPiece, visitRoom, visitSpot, visitStation } from './session'
 import { useStamps } from './Todo'
 
 type Kind = 'whole' | 'round' | 'full'
 interface Hot { zone?: ZoneId; work?: string }
-interface Shown { id: string; key: string; title: string; lang: Lang; x: number; z: number; zone: ZoneId; floor: FloorId }
+interface Shown { id: string; key: string; title: string; lang: Lang; x: number; z: number; zone: ZoneId; floor: FloorId; /** a machine of ours: it has its place on the map, but is not counted among the works */ ours?: boolean }
 interface Other { id: string; x: number; y: number; z: number; docent: boolean }
 
 const TURN = 360 / RIM.length, INDEX = Object.fromEntries(RIM.map((f, i) => [f.id, i])) as Record<FloorId, number>
@@ -57,8 +57,11 @@ function useOthers(): Other[] {
 }
 function useWorks(): Shown[] {
   const pieces = useStone((s) => s.pieces), { work, reads } = useT()
-  return useMemo(() => onView(pieces).flatMap((p) => placesOf(p, get().pieces).map((s) => ({ key: p.id + s.id, id: p.id, title: work(p).title, lang: reads(p.title), x: s.x, z: s.z, zone: s.zone, floor: floorAt(s.x, s.z, s.y) }))), [pieces, work, reads])
+  return useMemo(() => [...onView(pieces).flatMap((p) => placesOf(p, get().pieces).map((s) => ({ key: p.id + s.id, id: p.id, title: work(p).title, lang: reads(p.title), x: s.x, z: s.z, zone: s.zone, floor: floorAt(s.x, s.z, s.y) }))), ...machinesShown().map((m) => ({ key: m.id, id: m.id, title: work(m).title, lang: reads(m.title), x: m.x, z: m.z, zone: m.zone, floor: floorAt(m.x, m.z, m.y), ours: true }))], [pieces, work, reads])
 }
+const visit = (w: Shown) => (w.ours ? visitMachine(w.id) : visitPiece(w.id, true))
+/** “12 works · 8 reconstructions of ours” */
+function useCount() { const { t } = useT(); return (l: readonly Shown[]) => { const ours = l.filter((w) => w.ours).length, n = l.length - ours; return [...(n ? [n === 1 ? t('count.work') : t('count.works', { n })] : []), ...(ours ? [ours === 1 ? t('count.ours1') : t('count.ours', { n: ours })] : [])].join(' · ') } }
 type Went = 'gone' | 'shut' | 'busy'
 function goTo(p: Place): Went {
   if (!isOpen(p)) return 'shut'
@@ -134,7 +137,7 @@ function Astrolabe({ kind, here, shown, choose, works, hot, onHot, go }: { kind:
                   role="button" tabIndex={full ? -1 : 0} aria-disabled={!open || undefined} aria-label={say(p, name)} aria-current={on ? 'location' : undefined}
                   onClick={() => go(p)} onPointerEnter={() => onHot({ zone: p.id })} onPointerLeave={() => onHot(null)} onFocus={() => onHot({ zone: p.id })} onBlur={() => onHot(null)}
                   onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); go(p) } }} />) })}
-              {works.map((w) => w.floor === shown && <circle key={w.key} className="mm-work" data-light={onDark(w.x, w.z) || undefined} data-hot={hot?.work === w.id || undefined} cx={w.x} cy={w.z} r={dot * (hot?.work === w.id ? 1.7 : 1)} {...(full ? { onClick: () => visitPiece(w.id, true), onPointerEnter: () => onHot({ zone: w.zone, work: w.id }), onPointerLeave: () => onHot(null) } : {})} />)}
+              {works.map((w) => w.floor === shown && <circle key={w.key} className="mm-work" data-light={onDark(w.x, w.z) || undefined} data-hot={hot?.work === w.id || undefined} cx={w.x} cy={w.z} r={dot * (hot?.work === w.id ? 1.7 : 1)} {...(full ? { onClick: () => visit(w), onPointerEnter: () => onHot({ zone: w.zone, work: w.id }), onPointerLeave: () => onHot(null) } : {})} />)}
               {stationsShown().filter((s) => floorAt(s.x, s.z, s.y) === shown).map((s) => { const r = dot * 1.7; return <path key={s.id} className="mm-do" data-done={s.id in done || undefined} d={`M${s.x} ${s.z - r}l${r} ${r}-${r} ${r}-${r}-${r}Z`} {...(full ? { onClick: () => visitStation(s.id) } : {})}><title>{station(s.id).name}</title></path> })}
               {shown === GROUND && BELLS.map((b) => <text key={b.id} className="mm-name" data-metal={b.id} data-here={zone === b.id || undefined} x={b.x} y={b.z} style={{ fontSize: letters }} aria-hidden="true">{(full ? '' : shortOf(b.id, lang)) || t(`map.short.${b.id}` as Key)}</text>)}
               {others.map((o) => floorAt(o.x, o.z, o.y) === shown && <circle key={o.id} className="mm-other" data-docent={o.docent || undefined} cx={o.x} cy={o.z} r={dot * 1.6}><title>{t(o.docent ? 'live.guide' : 'live.visitor')}</title></circle>)}
@@ -212,7 +215,7 @@ function Bell({ here, shown, choose }: { here: FloorId; shown: FloorId; choose: 
 }
 
 function Rooms({ here, shown, works, hot, onHot, go }: { here: FloorId; shown: FloorId; works: Shown[]; hot: Hot | null; onHot: (h: Hot | null) => void; go: (p: Place) => void }) {
-  const zone = useStone((s) => s.zone), { t, room } = useT(), nameOf = useNames(), say = useShut(), uid = useId(), order = roomsShown().map((z) => z.id), rank = (p: Place) => { const i = order.indexOf(p.id); return i < 0 ? order.length : i }, listed = setting('rooms', 'order').length ? [...LISTED[shown]].sort((a, b) => rank(a) - rank(b)) : LISTED[shown], [unfolded, unfold] = useState<ReadonlySet<ZoneId>>(() => new Set([zone]))
+  const zone = useStone((s) => s.zone), { t, room } = useT(), nameOf = useNames(), say = useShut(), count = useCount(), uid = useId(), order = roomsShown().map((z) => z.id), rank = (p: Place) => { const i = order.indexOf(p.id); return i < 0 ? order.length : i }, listed = setting('rooms', 'order').length ? [...LISTED[shown]].sort((a, b) => rank(a) - rank(b)) : LISTED[shown], [unfolded, unfold] = useState<ReadonlySet<ZoneId>>(() => new Set([zone]))
   const by = useMemo(() => { const m = new Map<ZoneId, Shown[]>(); for (const w of works) if (w.floor === shown) m.set(w.zone, [...(m.get(w.zone) ?? []), w]); return m }, [works, shown])
   const toggle = (z: ZoneId) => unfold((was) => { const next = new Set(was); if (!next.delete(z)) next.add(z); return next })
   return (
@@ -225,9 +228,9 @@ function Rooms({ here, shown, works, hot, onHot, go }: { here: FloorId; shown: F
               <button type="button" className="mm-room__go" aria-disabled={!free || undefined} aria-current={on ? 'location' : undefined} aria-label={say(p, name)} onClick={() => go(p)} onPointerEnter={() => onHot({ zone: p.id })} onPointerLeave={() => onHot(null)} onFocus={() => onHot({ zone: p.id })} onBlur={() => onHot(null)}>
                 <span className="mm-room__name">{name}</span><span className="mm-room__line">{on ? t('plan.here') : free ? room(p.id)?.line : p.open ? t('room.closed', { room: name }) : t('map.shut')}</span>
               </button>
-              {list.length > 0 && <button type="button" className="mm-room__n" aria-expanded={open} aria-controls={id} aria-label={`${t('map.worksIn', { room: name })}, ${list.length === 1 ? t('count.work') : t('count.works', { n: list.length })}`} onClick={() => toggle(p.id)}><span>{list.length === 1 ? t('count.work') : t('count.works', { n: list.length })}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" /></svg></button>}
+              {list.length > 0 && <button type="button" className="mm-room__n" aria-expanded={open} aria-controls={id} aria-label={`${t('map.worksIn', { room: name })}, ${count(list)}`} onClick={() => toggle(p.id)}><span>{count(list)}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" /></svg></button>}
             </div>
-            {open && <ul id={id} className="mm-list">{list.map((w) => <li key={w.key}><button type="button" data-hot={hot?.work === w.id || undefined} onClick={() => visitPiece(w.id, true)} onPointerEnter={() => onHot({ zone: p.id, work: w.id })} onPointerLeave={() => onHot(null)} onFocus={() => onHot({ zone: p.id, work: w.id })} onBlur={() => onHot(null)} lang={w.lang}>{w.title}</button></li>)}</ul>}
+            {open && <ul id={id} className="mm-list">{list.map((w) => <li key={w.key}><button type="button" data-hot={hot?.work === w.id || undefined} onClick={() => visit(w)} onPointerEnter={() => onHot({ zone: p.id, work: w.id })} onPointerLeave={() => onHot(null)} onFocus={() => onHot({ zone: p.id, work: w.id })} onBlur={() => onHot(null)} lang={w.lang}>{w.title}</button></li>)}</ul>}
           </li>
         )
       })}
@@ -236,7 +239,7 @@ function Rooms({ here, shown, works, hot, onHot, go }: { here: FloorId; shown: F
 }
 
 export function MapSheet() {
-  const { t } = useT(), { here, shown, choose } = useFloors(), works = useWorks(), others = useOthers(), nameOf = useNames(), go = useGo(), [hot, setHot] = useState<Hot | null>(null), n = works.filter((w) => w.floor === shown).length
+  const { t } = useT(), { here, shown, choose } = useFloors(), works = useWorks(), others = useOthers(), nameOf = useNames(), go = useGo(), [hot, setHot] = useState<Hot | null>(null), counted = useCount()(works.filter((w) => w.floor === shown))
   const said = hot?.work ? works.find((w) => w.id === hot.work)?.title : hot?.zone ? nameOf(hot.zone) : null
   return (
     <SheetFrame title={t('plan.title')} kicker={t('map.button')} full>
@@ -244,7 +247,7 @@ export function MapSheet() {
         <div className="mm-big"><Astrolabe kind="full" here={here} shown={shown} choose={choose} works={works} hot={hot} onHot={setHot} go={go} /><p className="mm-said" data-on={said ? '' : undefined} aria-hidden="true">{said ?? ' '}</p></div>
         <Bell here={here} shown={shown} choose={choose} />
         <section className="mm-side" aria-label={t(floorKey(shown))}>
-          <header><h3>{t(floorKey(shown))}</h3><p>{!OPEN[shown] ? t('map.shut') : n === 1 ? t('count.work') : n ? t('count.works', { n }) : t('map.noWorks')}</p></header>
+          <header><h3>{t(floorKey(shown))}</h3><p>{!OPEN[shown] ? t('map.shut') : counted || t('map.noWorks')}</p></header>
           <p className="mm-note">{OPEN[shown] ? t('plan.key') : t('map.ways')}{others.length > 0 && <span className="mm-live"><i />{t('live.title')}</span>}</p>
           <Rooms key={shown} here={here} shown={shown} works={works} hot={hot} onHot={setHot} go={go} />
         </section>

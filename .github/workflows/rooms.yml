@@ -193,3 +193,10 @@ jobs:
     uses: ./.github/workflows/look.yml
     with:
       run: ${{ github.run_id }}
+
+  proof:
+    needs: lay
+    if: ${{ !cancelled() && needs.lay.result == 'success' }}
+    uses: ./.github/workflows/proof.yml
+    with:
+      run: ${{ github.run_id }}

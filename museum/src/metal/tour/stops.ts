@@ -1,14 +1,15 @@
 import type { Key, Lang, Tongue } from '../i18n/core'
 import type { Pose } from '../world/before'
 import type { Piece } from '../world/collection'
-import { arriveAt, closed, spokenRoom, spokenWork } from '../sutradhar/shown'
+import { arriveAt, closed, machinesShown, spokenRoom, spokenWork } from '../sutradhar/shown'
+import { MACHINE_BY_ID } from '../world/machines'
 import { FLOORS, ZONES, type ZoneId } from '../world/plan'
-import { beforeWork, type Round } from '../world/before'
+import { beforeStation, beforeWork, type Round } from '../world/before'
 import { placesOf } from '../world/twins'
 
 export interface Look { at: number; yaw: number; pitch: number; over?: number }
 export type Deed = 'cymbals' | 'copper'
-export interface Stop { id: string; zone: ZoneId; at: [x: number, z: number, y: number]; looks: [Look, ...Look[]]; title?: Key; text?: Key; deed?: { at: number; what: Deed }; hush?: number; least?: number; ride?: string; gaze?: number; piece?: string; /** a curators' stop: what is told is the text of the room, or of the work */ about?: boolean; work?: boolean }
+export interface Stop { id: string; zone: ZoneId; at: [x: number, z: number, y: number]; looks: [Look, ...Look[]]; title?: Key; text?: Key; deed?: { at: number; what: Deed }; hush?: number; least?: number; ride?: string; gaze?: number; piece?: string; /** a machine of ours */ machine?: string; /** a curators' stop: what is told is the text of the room, or of the work */ about?: boolean; work?: boolean }
 export interface Place { stop: Stop; zone: ZoneId; pose: Pose; piece?: string }
 
 const LAMP = FLOORS.lamp, CROWN = FLOORS.crown
@@ -28,10 +29,11 @@ export const STOPS: Stop[] = [
 ]
 /** The stops of a walk, without rooms that are closed at present. */
 export const placesFor = (pieces: readonly Piece[], stops: readonly Stop[] = STOPS): Place[] => stops.filter((s) => ZONES.some((z) => z.id === s.zone) && !closed(s.zone)).map((s) => ({ stop: s, zone: s.zone, pose: [s.at[0], s.at[1], s.looks[0].yaw, s.looks[0].pitch, s.at[2]], ...(s.piece && pieces.some((p) => p.id === s.piece && !p.held) ? { piece: s.piece } : {}) }))
-/** Stops for a walk of the curators': a line is one of the museum's own stops, a room or a work. What is none of these is put away, and is passed over. */
+/** Stops for a walk of the curators': a line is one of the museum's own stops, a room, a work or a machine of ours. What is none of these is put away, and is passed over. */
 export function stopsOf(lines: readonly string[], pieces: readonly Piece[], obs: Round): Stop[] {
   return lines.flatMap((id): Stop[] => {
     const own = STOPS.find((s) => s.id === id); if (own) return [own]
+    const m = machinesShown().find((q) => q.id === id); if (m) { const at = beforeStation(obs, id); return at ? [{ id, zone: m.zone, at: [at[0], at[1], at[4]], looks: [{ at: 0, yaw: at[2], pitch: at[3] }], machine: id }] : [] }
     const room = ZONES.find((z) => z.id === id), p = pieces.find((q) => q.id === id && !q.held), slot = p && placesOf(p, pieces).find((s) => !closed(s.zone)), pose = room ? arriveAt(room.id, obs) : slot && beforeWork(obs, slot, p.height)
     return pose ? [{ id, zone: room?.id ?? slot!.zone, at: [pose[0], pose[1], pose[4]], looks: [{ at: 0, yaw: pose[2], pitch: pose[3] }], ...(room ? { about: true } : { piece: id, work: true }) }] : []
   })
@@ -41,7 +43,7 @@ export const recordingAt = (p: Place, lang: string) => (p.piece && p.stop.work ?
 /** The words of a stop. A work whose label is not translated keeps the English one; `langs` says so, and `aloud` is what a voice reads: whole in one language. */
 export interface StopWords { title: string; text: string; langs?: { title: Lang; text: Lang }; aloud?: { lang: Lang; text: string } }
 const spoken = (...parts: string[]) => parts.filter(Boolean).join('. ')
-export const wordsAt = (p: Place, w: Tongue, pieces: readonly Piece[] = []): StopWords => { const q = p.stop.work && pieces.find((x) => x.id === p.piece); if (q) { const l = w.work(q), langs = { title: w.reads(q.title), text: q.text ? w.reads(q.text) : w.lang }, whole = langs.title === w.lang && langs.text === w.lang; return { title: l.title, text: l.text, langs, aloud: whole ? { lang: w.lang, text: spoken(l.title, l.text) } : { lang: 'en', text: spoken(q.title, q.text) } } } return { title: p.stop.title ? w.t(p.stop.title) : w.room(p.zone).name, text: p.stop.text ? w.t(p.stop.text) : p.stop.about ? w.room(p.zone).about : '' } }
+export const wordsAt = (p: Place, w: Tongue, pieces: readonly Piece[] = []): StopWords => { const q = p.stop.machine ? MACHINE_BY_ID[p.stop.machine] : p.stop.work && pieces.find((x) => x.id === p.piece); if (q) { const l = w.work(q), langs = { title: w.reads(q.title), text: q.text ? w.reads(q.text) : w.lang }, whole = langs.title === w.lang && langs.text === w.lang; return { title: l.title, text: l.text, langs, aloud: whole ? { lang: w.lang, text: spoken(l.title, l.text) } : { lang: 'en', text: spoken(q.title, q.text) } } } return { title: p.stop.title ? w.t(p.stop.title) : w.room(p.zone).name, text: p.stop.text ? w.t(p.stop.text) : p.stop.about ? w.room(p.zone).about : '' } }
 export const staying = (p: Place, text: string) => Math.max(p.stop.least ?? 0, Math.min(26, Math.max(8, 4 + text.length / 15)))
 
 const smooth = (k: number) => { const c = Math.min(1, Math.max(0, k)); return c * c * (3 - 2 * c) }, round = (d: number) => ((((d + 180) % 360) + 360) % 360) - 180

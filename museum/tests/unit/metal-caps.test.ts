@@ -31,6 +31,11 @@ const round = (p: V3, r: V3, at: V3): V3 => {
   const s = new Function('a', 'b', `return ${body[1]}`)(a, b) as number; return new Function('c', 's', 'r', `return [${body[2]}]`)(c, s, { x: r[0], y: r[1], z: r[2] }) as V3
 }
 const near = (a: V3, b: V3, what: string) => a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < 1e-9, `${what}: ${a} is not ${b}`))
+test('the skins a maker names for a panorama are its parts; the first serves the rest, and a choice kept here goes before', () => {
+  const r = { skins: { floor: {}, clothn: {}, lampglow: {} }, captures: [{ file: 'cap-1.npy', at: [0, 1, 0], for: ['floor'] }, { file: 'cap-2.npy', at: [1, 1, 0], for: ['clothn', 'gone'] }] } as never
+  const c = capsOf(r); assert.equal(c[0].parts, undefined); assert.deepEqual(c[1].parts, ['clothn']); assert.equal(pairOf(c), -1); assert.equal(capOf(c, 'lampglow'), 0); assert.ok(!('for' in c[0])); assert.deepEqual(capFaults(r), [])
+  assert.deepEqual(capsOf(r, { 'cap-2.npy': { parts: ['floor'] } })[1].parts, ['floor'])
+})
 test('a point of the wall sees the panorama from the bearing where it was taken', () => {
   const at = two.at, out = (az: number): V3 => [Math.sin(az * RAD), 0, -Math.cos(az * RAD)], along = (az: number): V3 => [Math.cos(az * RAD), 0, Math.sin(az * RAD)]
   for (const az of [0, 45, 100, 225, 330]) {

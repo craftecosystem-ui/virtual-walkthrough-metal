@@ -2,6 +2,7 @@ import { Fragment, type ReactNode } from 'react'
 import { fill, type Tongue } from '../i18n/core'
 import type { Book, Field, Said } from '../i18n/labels'
 import type { Piece } from '../world/collection'
+import type { Machine } from '../world/machines'
 import { enlargedSays } from '../world/beside'
 import { scaleNote } from './content'
 
@@ -53,6 +54,20 @@ export function LabelText({ piece: p, book, w, head: H = 'h3' }: { piece: Piece;
       <Larger id={p.id} />
       <details className="st-notes st-source"><summary>{word('head.changes')}</summary><ul>{known.changes.map((c) => <li key={c}>{word(`change.${c}`)}</li>)}{said.changed && <li lang={said.changed.lang}>{said.changed.s}</li>}</ul></details>
       <details className="st-notes st-source"><summary>{word('head.sources')}</summary><ul>{known.sources.map(([name, link]) => <li key={name + link}><a href={link} target="_blank" rel="noopener noreferrer" lang="en">{name}</a> <small>{host(link)}</small></li>)}</ul></details>
+    </>
+  )
+}
+
+/** The words of a machine of ours. It has no holder, no maker and no licence, and nothing is said of them; where its form comes from is told in plain sight. */
+export function OursLabel({ m, book, w }: { m: Machine; book: Book | null; w: Tongue }) {
+  const said = book?.work(m.id), known = book?.ours(m.id)
+  if (!book || !said || !known) return <p className="ui-info__text" lang={w.reads(m.text)}>{w.work(m).text}</p>
+  return (
+    <>
+      {said.making && <section className="st-making"><h3><Say of={book.word('head.making')} /></h3><p className="ui-info__text" lang={said.making.lang}>{said.making.s}</p></section>}
+      {said.text && <p className="st-text" lang={said.text.lang}>{said.text.s}</p>}
+      {said.unknown && <p className="st-text" lang={said.unknown.lang}>{said.unknown.s}</p>}
+      <section className="st-said st-source"><h3><Say of={book.word('head.sources')} /></h3><ul>{known.sources.map(([name, link]) => <li key={name + link}><a href={link} target="_blank" rel="noopener noreferrer" lang="en">{name}</a> <small>{host(link)}</small></li>)}</ul></section>
     </>
   )
 }

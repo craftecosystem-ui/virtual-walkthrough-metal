@@ -5,7 +5,7 @@ import { set, useStone } from '../engine/state'
 import { useT } from '../i18n'
 import { setting } from '../sutradhar/lines'
 import { offered, pressOf } from '../sutradhar/shown'
-import { STATION_BY_ID } from '../world/plan'
+import { thingOf } from '../world/machines'
 import { IconCamera, IconClose, IconFullscreen, IconFullscreenExit, IconHelp, IconInfo, IconMap, IconMore, IconReset, IconSoundOff, IconSoundOn, IconTour } from './icons'
 import { Keys } from './Frame'
 import { AccountMenu, AtmosphereMenu, LanguageMenu, QualityMenu } from './Menus'
@@ -93,9 +93,9 @@ function useOurs() { const [says, setSays] = useState<ReturnType<typeof oursHere
 const VERB = { making: 'near.watch', game: 'near.play', market: 'near.browse' } as const
 export function Prompt() {
   const p = useStone((s) => s.pieces.find((x) => x.id === s.near)), { labels } = usePrefs(), { near } = usePage(), { t, station, work, reads } = useT(), [touch] = useState(coarse), ours = useOurs()
-  const what = nearest(), s = what && 'station' in what && near ? STATION_BY_ID[near] : null
-  const show = s ? { title: station(s.id).name, lang: undefined, act: t(VERB[s.kind]), icon: <IconTodo />, go: () => openStation(s.id) }
-      : labels && p && !p.held && pressOf(p.id) !== 'none' ? { title: work(p).title, lang: reads(p.title), act: touch ? t('prompt.tap') : null, icon: <IconInfo />, go: () => openPiece(p.id) } : null
+  const what = nearest(), s = what && 'station' in what && near ? thingOf(near) : null, press = touch ? t('prompt.tap') : null
+  const show = s?.kind === 'ours' ? (labels ? { title: work(s).title, lang: reads(s.title), act: press, icon: <IconInfo />, go: () => openStation(s.id) } : null) : s ? { title: station(s.id).name, lang: undefined, act: t(VERB[s.kind]), icon: <IconTodo />, go: () => openStation(s.id) }
+      : labels && p && !p.held && pressOf(p.id) !== 'none' ? { title: work(p).title, lang: reads(p.title), act: press, icon: <IconInfo />, go: () => openPiece(p.id) } : null
   if (ours && !s) return <div role="status" className="st-prompt"><p className="ui-prompt ui-panel is-visible st-ours"><span className="ui-prompt__title">{t(ours)}</span></p></div>
   return (
     <div role="status" className="st-prompt">{show && <button type="button" className="ui-prompt ui-panel is-visible" aria-keyshortcuts="E Enter" onClick={show.go}>

@@ -39,7 +39,32 @@ defaults:
     working-directory: museum
 
 jobs:
+  needed:
+    name: is it needed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.ask.outputs.go }}
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      # a push that also changes the rooms gets its look from "rooms", with the new ones; here the last ones would stand beside a newer list of works
+      - id: ask
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWN: ${{ github.workflow == 'look' && github.event_name == 'push' }}
+        run: |
+          go=1
+          if [ "$OWN" = true ]; then
+            sleep 30
+            n=$(gh run list -R "$GITHUB_REPOSITORY" -w rooms -c "$GITHUB_SHA" --json databaseId --jq length)
+            if [ "$n" -gt 0 ]; then go=0; echo "rooms makes this look itself"; fi
+          fi
+          echo "go=$go" >> "$GITHUB_OUTPUT"
   look:
+    needs: needed
+    if: needs.needed.outputs.go == '1'
     name: the site in a browser, ${{ matrix.part }}
     runs-on: macos-15
     timeout-minutes: 90
@@ -71,7 +96,7 @@ jobs:
           cp "$RUNNER_TEMP/kept/works.json" scripts/deploy/works.json
           cp "$RUNNER_TEMP/kept/cases.json" src/metal/content/cases.json
           # floors that are not open to visitors yet; here they are, so that their rooms can be seen
-          node -e 'const f = "src/metal/world/drawn.json", fs = require("fs"), v = JSON.parse(fs.readFileSync(f)); v.finished = [...new Set([...(v.finished ?? []), "fire", "house", "voice", "body", "lamp"])]; fs.writeFileSync(f, JSON.stringify(v))'
+          node -e 'const f = "src/metal/world/drawn.json", fs = require("fs"), v = JSON.parse(fs.readFileSync(f)); v.finished = [...new Set([...(v.finished ?? []), "fire", "house", "voice", "body", "lamp", "market", "sky"])]; fs.writeFileSync(f, JSON.stringify(v))'
       - name: a store on this machine, and the site built for it
         run: |
           nohup node scripts/look/store.mjs "$RUNNER_TEMP/delivery" 4100 > store.log 2>&1 &
@@ -93,7 +118,7 @@ jobs:
         env:
           CHROME_PATH: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
       - if: matrix.part == 'times'
-        run: node scripts/look/times.mjs http://localhost:3000 "$RUNNER_TEMP/out" ${{ inputs.quality || 'medium' }} bronze-door,thread-door,lamp-door,copper-door,fire-door,crown-door,house-door,body-door
+        run: node scripts/look/times.mjs http://localhost:3000 "$RUNNER_TEMP/out" ${{ inputs.quality || 'medium' }} bronze-door,thread-door,lamp-door,copper-door,fire-door,crown-door,house-door,body-door,voice-door,voice-west7
         env:
           CHROME_PATH: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
       - if: matrix.part == 'opens'

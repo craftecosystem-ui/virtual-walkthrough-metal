@@ -22,6 +22,11 @@ test('the smaller steps of the mirrored picture are made from true light', () =>
   const right = 0.99 * dark + 0.01 * lamp, wrong = open(0.99 * squeezed(dark) + 0.01 * squeezed(lamp)); assert.ok(wrong < right / 4, String([right, wrong]))
 })
 
+test('a flame covers in the mirrored picture no more than it shines, and shines there as bright as it is', () => {
+  const glsl = readFileSync('src/metal/engine/glsl.ts', 'utf8'), flames = readFileSync('src/metal/engine/flames.ts', 'utf8'); assert.ok(glsl.includes('min(1.25*sqrt(max(l.r,max(l.g,l.b))),1.)') && flames.includes('o=only(give(c*k*own));'))
+  /* as OPENED takes it out again */ const cover = (m: number) => Math.min(1.25 * Math.sqrt(m), 1), out = (m: number) => { const a = cover(m), c = Math.min(m / a, 0.985); return (c / (1 - c)) * a }
+  assert.equal(cover(0), 0); for (const light of [0.01, 0.05, 0.3, 1, 4, 20]) { const m = light / (1 + light); assert.ok(out(m) >= light * 0.99 && out(m) < light * 1.3, `${light}: ${out(m)}`) }
+})
 test('a polished floor lies where its room lies, or it would mirror nothing', () => {
   const added = JSON.parse(readFileSync('scripts/rooms/added.json', 'utf8')) as Record<string, { polished?: { y: number } }>, rooms = JSON.parse(readFileSync('public/rooms/index.json', 'utf8')).rooms as Record<string, { bounds?: { min: number[]; max: number[] } }>
   for (const [id, a] of Object.entries(added)) { const b = rooms[id]?.bounds; if (a.polished && b) assert.ok(a.polished.y >= b.min[1] - 0.05 && a.polished.y <= b.max[1], `${id}: ${a.polished.y} is not in ${b.min[1]} to ${b.max[1]}`) }
