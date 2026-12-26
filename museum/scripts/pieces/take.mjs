@@ -11,6 +11,7 @@ const lamp = (n) => (n <= 11 ? `lamp-west-${n}` : n <= 22 ? `lamp-east-${n - 11}
 const slotOf = (w) => (w.room === 'lamp' ? lamp(w.spot) : w.room === 'crown' ? `crown-${w.id}` : `${w.room}-${w.spot}`)
 const grain = (w, f) => { const area = 2.6 * (w.width * w.height + w.width * w.depth + w.height * w.depth) * 1e6, px = Math.max(...(f.pictures?.colour ?? ['512x512']).map((s) => +s.split('x')[0])); return round(Math.max(2 * (f.movedMm ?? 0), Math.sqrt(area / (px * px * 0.6))), 2) }
 const LICENCE = { 'CC0 1.0': 'CC0', CC0: 'CC0', 'CC BY 4.0': 'CC BY 4.0' }, round = (v, n = 4) => +v.toFixed(n), pieces = [], dims = {}, left = []
+const untold = list.filter((w) => w.files && ['far', 'near', 'full'].some((k) => w.files[k] && !w.files[k].pictures?.colour?.length)); if (untold.length) throw new Error(`the size of the pictures is not told, so no step can be chosen by it: ${untold.map((w) => w.id).join(' ')}`)
 const out = path.resolve(import.meta.dirname, '../../src/metal'), bare = leftOut(given, JSON.parse(fs.readFileSync(path.join(out, 'world/rests.json'), 'utf8'))); if (bare.length) throw new Error(bare.join('\n'))
 const nobody = ownerless(list, JSON.parse(fs.readFileSync(new URL('owner-untold.json', import.meta.url), 'utf8')), said)
 for (const w of list) {

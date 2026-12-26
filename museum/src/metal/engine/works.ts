@@ -20,9 +20,10 @@ import { footMesh, footOf } from './foot'
 import { dress } from './rest'
 import { seat } from './seat'
 import { get, type Tier } from './state'
+import { stepOf, type Lod } from './step'
 
 const V = THREE.Vector3
-export type Lod = 'far' | 'near' | 'full'
+export type { Lod } from './step'
 export interface Placed { piece: Piece; slot: P.Slot; root: THREE.Group; far: THREE.Object3D | null; near: THREE.Object3D | null; full: THREE.Object3D | null; rest: THREE.Object3D | null; uniforms: Uniforms; state: 0 | 1 | 2 | 3; radius: number; foot: [number, number, number, number] | null; height: number; tall: number; fade: number; used: number; lost: number; foot_?: { mesh: THREE.Mesh | null; tries: number; next: number }; finish: THREE.Vector4 | null; lamps?: { uKey: [number, number, number]; uRim: [number, number, number] }; fine: [number, number, number]; dims: { w: number; h: number; d: number } | null; /** it has no file for far away: its near file is the first step */ alone: boolean }
 const LEVELS: Lod[] = ['far', 'near', 'full'], FOOT = 5, LOST = 15000, SIGHT = 95, TALLEST = 0.7
 export const REACH: Record<Tier, { full: number; keepFull: number; keepNear: number }> = { low: { full: 1.6, keepFull: 1, keepNear: 9 }, medium: { full: 2.6, keepFull: 2, keepNear: 16 }, high: { full: 4.5, keepFull: 4, keepNear: 28 } }
@@ -131,8 +132,7 @@ export class Works {
   private apart(q: Placed) { const p = this.e.camera.position; return Math.hypot(q.slot.x - p.x, q.slot.y + q.tall / 2 - p.y, q.slot.z - p.z) }
   wants(q: Placed, d = this.apart(q)): Lod {
     const T = REACH[this.e.tier], px = this.pixel(q, d) * (this.e.tier === 'low' ? 1.1 : 1); if (this.e.held === q) return 'full'
-    /* Beside its own enlargement a work needs no finest step: who wants the last grain looks at the large one. */
-    return q.fine[0] <= px ? 'far' : q.fine[1] <= px || d - q.radius * TALLEST > T.full || (this.placed.get(q.piece.id) === q && this.large.has(`${q.piece.id}*`)) ? (q.alone ? 'far' : 'near') : 'full'
+    return stepOf(q.fine, px, d - q.radius * TALLEST <= T.full, q.alone)
   }
   private present(q: Placed, want: Lod) {
     const order: Lod[] = want === 'far' ? ['far', 'near', 'full'] : want === 'near' ? ['near', 'full', 'far'] : ['full', 'near', 'far'], on = order.find((l) => q[l]) ?? null
