@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { test } from 'node:test'
-import { listed, sized, parted } from '../../scripts/look/proof.mjs'
+import { listed, sized, parted, stays } from '../../scripts/look/proof.mjs'
 
 const text = fs.readFileSync('scripts/look/proof.mjs', 'utf8')
 test('both ways of telling a size are read, and a work without one is named', () => {
@@ -15,4 +15,7 @@ test('a fault costs its own archive, work or sheet and never the run', () => { a
 test('three machines share the rooms: each room once, and none has much more to draw', () => {
   const works = ['a', 'a', 'a', 'a', 'b', 'b', 'b', 'c', 'c', 'd', 'e'], parts = ['1-3', '2-3', '3-3'].map((p) => parted(works, p)); assert.deepEqual(parts.flat().sort(), ['a', 'b', 'c', 'd', 'e'])
   for (const p of parts) assert.ok(works.filter((w) => p.includes(w)).length <= 4); assert.deepEqual(parted(works), ['a', 'b', 'c', 'd', 'e']); assert.throws(() => parted(works, '4-3'))
+})
+test('two works that belong on one stand are drawn together, any other is taken off', () => {
+  const pair = { work: '9f109d60', second: { work: '98a093f6' } }; assert.ok(stays(pair, '98a093f6', '9f109d60') && stays(pair, '9f109d60', '98a093f6')); assert.ok(!stays(pair, '98a093f6', '11111111') && !stays({ work: '9f109d60' }, '9f109d60', '98a093f6') && !stays(undefined, 'a', 'b'))
 })

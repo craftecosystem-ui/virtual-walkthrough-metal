@@ -16,6 +16,8 @@ const round = (v) => +v.toFixed(4)
 const HELD = read(new URL('../pieces/refused.json', import.meta.url))
 
 /** The works an archive tells of, as a list or by their names. */
+/** Whether a work stays on its stand when another is laid there: only where the room was built for the two of them together. */
+export const stays = (stand, id, other) => !!stand?.second && [stand.work, stand.second.work].includes(id) && [stand.work, stand.second.work].includes(other)
 /** The rooms one machine of several draws (`part`: "2-3", the second of three; nothing: all of them), so that each has about as many works to draw. `rooms`: the room of every work. */
 export function parted(rooms, part) {
   const n = new Map(); for (const r of rooms) n.set(r, (n.get(r) ?? 0) + 1); if (!part) return [...n.keys()]
@@ -43,9 +45,9 @@ if (what === 'lay' && a) {
       for (const k of ['.far.glb', '.glb', '.full.glb']) { const f = at(k); if (!fs.existsSync(f)) continue; fs.copyFileSync(f, path.join(a, 'pieces', w.id + k)); works.files[w.id + k] = createHash('sha256').update(fs.readFileSync(f)).digest('hex') }
       works.missing = works.missing.filter((m) => m.id !== w.id); if (!dims[w.id]) dims[w.id] = { w: round(x), h: round(h), d: round(d), triangles: 1, bytes: 1, fine }
       const was = all.findIndex((p) => p.id === w.id), row = was >= 0 ? { ...all[was], slot: w.stand } : { id: w.id, title: w.title, place: '', date: '', material: '', text: '', slot: w.stand, height: round(h), real: round(h), model: `/pieces/${w.id}`, credit: w.credit ?? '', source: '', license: 'Workshop', confirmed: true, ...(w.below_m ? { below: w.below_m } : {}) }
-      if (was >= 0) all.splice(was, 1); for (let i = all.length - 1; i >= 0; i--) if (all[i].slot === w.stand) all.splice(i, 1); all.push(row)
-      const own = index.rooms[w.stand.split('-')[0]], room = !!own?.stands?.[w.stand]; if (own) { own.stands ??= {}; own.stands[w.stand] = { top: 1.1, ...own.stands[w.stand], work: w.id } }
-      for (let i = told.length - 1; i >= 0; i--) if (told[i].id === w.id || told[i].stand === w.stand) told.splice(i, 1)
+      if (was >= 0) all.splice(was, 1); for (let i = all.length - 1; i >= 0; i--) if (all[i].slot === w.stand && !stays(index.rooms[w.stand.split('-')[0]]?.stands?.[w.stand], w.id, all[i].id)) all.splice(i, 1); all.push(row)
+      const own = index.rooms[w.stand.split('-')[0]], room = !!own?.stands?.[w.stand]; if (own) { own.stands ??= {}; if (own.stands[w.stand]?.second?.work !== w.id) own.stands[w.stand] = { top: 1.1, ...own.stands[w.stand], work: w.id } }
+      for (let i = told.length - 1; i >= 0; i--) if (told[i].id === w.id || (told[i].stand === w.stand && !stays(own?.stands?.[w.stand], w.id, told[i].id))) told.splice(i, 1)
       told.push({ id: w.id, title: w.title, stand: w.stand, room: w.stand.split('-')[0], zip: r.zip, packed: room }); console.log(`${w.id} ${w.title}: ${w.stand}${room ? '' : ', which its packed room does not have'}`)
     } catch (x) { console.log(`WRONG ${w?.id} of ${r.zip}: ${x.message}`); left.push(`${w?.id} (${r.zip}): ${x.message}`) }
   }
