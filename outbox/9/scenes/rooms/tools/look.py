@@ -2,6 +2,7 @@
 
 python look.py <folder>                 every <name>.png there that has its <name>.works.png and .works.json (scene.py writes them)
 python look.py <picture> <places.json>  any picture, also one from the engine: {"works": [{"id": "gold-1", "poly": [[x, y], ...]}]}, x and y as shares of width and height
+python look.py dark <picture> ...       only how dark they are: the median and the share of black, for any picture
 python look.py test                     proves itself on made pictures
 
 Brightness is L*: 0 black, 100 white, equal steps look equal. The measure is stone's Hall (look-stone.json), measured by this same file.
@@ -15,6 +16,8 @@ from PIL import Image, ImageDraw, ImageFilter
 
 HERE = Path(__file__).resolve().parent
 SMALL, TOP = 24, .01
+WHITE, DULL = 1.8, .6                                 # how much brighter or darker than its own file a work may look, linear; the aim is 1.2 to 1.6
+MEDIAN, BLACK, SHARE = (32, 60), 16, .25               # the aim from the door, brightness 0 to 255 as the screen has it; stone's Hall: 54 and 15 %
 
 
 def even(im, ids):
@@ -28,6 +31,29 @@ def lightness(im):
     a = np.asarray(im, np.float32) / 255
     a = np.where(a <= .04045, a / 12.92, ((a + .055) / 1.055) ** 2.4) @ np.array([.2126, .7152, .0722], np.float32)
     return np.where(a <= .008856, a * 903.3, 116 * np.cbrt(a) - 16)
+
+
+def shade(im):
+    """The median brightness, 0 to 255, and the share of the picture that is as good as black."""
+    a = np.asarray(im.convert("RGB").resize((480, 270), Image.Resampling.LANCZOS), np.float32) @ np.array([.2126, .7152, .0722], np.float32)
+    return float(np.median(a)), float((a < BLACK).mean())
+
+
+def tell_shade(name, median, black):
+    t = [f"{name}: median brightness {median:.0f} (aim {MEDIAN[0]} to {MEDIAN[1]}), {pct(black)} of the picture under {BLACK} (aim at most {pct(SHARE)})"]
+    if round(median) < MEDIAN[0] or round(black, 2) > SHARE:
+        t.append("  WARNING: too dark. Broad soft light on wall, roof and floor or lighter skins there, not more exposure; the works stay the brightest")
+    elif round(median) > MEDIAN[1]:
+        t.append("  WARNING: too bright. The works need calmer walls round them")
+    return "\n".join(t)
+
+
+def against(im, m, file):
+    """How bright a work is in the picture, against the same part of it in its own file; both linear, 1 is alike."""
+    a = np.asarray(im, np.float32)[m] / 255
+    a = np.where(a <= .04045, a / 12.92, ((a + .055) / 1.055) ** 2.4)
+    k = np.array([.2126, .7152, .0722])
+    return float(a.mean(0) @ k / max(float(np.asarray(file) @ k), .002))
 
 
 def grown(m, r):
@@ -61,6 +87,8 @@ def judge(im, ids, info):
             near, all_ = m[y0:y1, x0:x1], every[y0:y1, x0:x1]
             ring = grown(near, k) & ~grown(near, 1) & ~all_
             r["light"] = float(np.median(L[m]))
+            if q.get("file"):
+                r["against"] = against(im, m, q["file"])
             r["ground"] = float(np.median(L[y0:y1, x0:x1][ring])) if ring.any() else None
         out.append(r)
     lit = [r for r in out if "light" in r]
@@ -133,7 +161,16 @@ def tell(name, r, stone):
             a += f", light {q['light']:.0f}" + (f" on {q['ground']:.0f} ({q['light'] - q['ground']:+.0f})" if q["ground"] is not None else "")
         if q["seen"] is not None and q["seen"] < .9:
             a += f", {pct(1 - q['seen'])} hidden" + (f" by {q['front']}" if q["front"] else "")
+        if "against" in q:
+            v = q["against"]
+            a += f", {v:.2f} times its file" + (" TOO WHITE" if v > WHITE else " TOO DULL" if v < DULL else "")
         t.append(a)
+    near = lambda bad_: ", ".join(f"{q['id']} {q['against']:.1f}" for q in sorted(bad_, key=lambda q: -q["points"]))
+    white, dull = ([q for q in r["works"] if test_(q.get("against", 1))] for test_ in (lambda v: v > WHITE, lambda v: v < DULL))
+    if white:
+        bad.append(f"WARNING: {len(white)} works are brighter than {WHITE} times their own file (aim 1.2 to 1.6), their lamps are too strong ({near(white)})")
+    if dull:
+        bad.append(f"WARNING: {len(dull)} works are darker than {DULL} times their own file: too little light, or metal that mirrors something dark ({near(dull)})")
     if hidden:
         bad.append(f"{len(hidden)} works are hidden behind something")
     t.append("  TO LOOK AT: " + "; ".join(bad) if bad else "  nothing to say against it" if stone else "")
@@ -170,6 +207,9 @@ def test():
     b[100:160, 100:160] = 60
     bad = judge(Image.fromarray(b), ids, one)
     assert bad["darker"] < .01 and bad["works"][0]["light"] < bad["works"][0]["ground"] and bad["top"] < .2, bad
+    file = [((200 / 255 + .055) / 1.055) ** 2.4] * 3
+    said = [tell("x", judge(Image.fromarray(a), ids, [dict(one[0], file=[v * k for v in file])]), None) for k in (1, .25, 4)]
+    assert ["WARNING" in s for s in said] == [False, True, True] and "TOO WHITE" in said[1] and "TOO DULL" in said[2], said
     c = a.copy()
     c[300:340, 560:620] = 255
     r = judge(Image.fromarray(c), ids, one)
@@ -179,13 +219,20 @@ def test():
     edge = np.indices((360, 640)).sum(0) // 8 % 2 * 160 + 30
     assert judge(Image.fromarray(np.repeat(edge[..., None], 3, 2).astype(np.uint8)), ids, one)["busy"] > .5 > .1 > good["busy"]
     assert (places(Image.fromarray(a), [dict(poly=[[0, 0], [.5, 0], [.5, .5], [0, .5]])]) > 0).mean() > .2
-    print("look.py: works brighter, works darker, a foreign bright spot and a hidden work are told apart")
+    grey = lambda v: Image.fromarray(np.full((270, 480, 3), v, np.uint8))
+    half = np.full((270, 480, 3), 45, np.uint8)
+    half[:, :240] = 4
+    assert [("WARNING: too " + w in tell_shade("x", *shade(g))) for g, w in ((grey(20), "dark"), (Image.fromarray(half), "dark"), (grey(90), "bright"))] == [True] * 3
+    assert "WARNING" not in tell_shade("x", *shade(grey(45))) and abs(shade(Image.fromarray(half))[1] - .5) < .01
+    print("look.py: works brighter, works darker, a foreign bright spot and a hidden work are told apart, and so are a picture too dark, right and too bright")
 
 
 def main(a):
     sys.stdout.reconfigure(encoding="utf-8")
     if a == ["test"]:
         return test()
+    if a[0] == "dark":
+        return print("\n".join(tell_shade(Path(f).stem, *shade(Image.open(f))) for f in a[1:]))
     f = HERE / "look-stone.json"
     stone = json.loads(f.read_text(encoding="utf-8"))["ranges"]
     p, text = Path(a[0]), []
@@ -195,6 +242,8 @@ def main(a):
             info = json.loads(q.read_text(encoding="utf-8"))
             im, ids = Image.open(p / f"{name}.png"), np.asarray(Image.open(p / f"{name}.works.png").convert("L"))
             text.append(tell(name, judge(im, ids, info["works"]), stone))
+            if info.get("kind") == "door":
+                text.append(tell_shade(name, *shade(im)))
             sheet(im, ids, p / f"{name}.look.jpg")
         if not text:
             text = ["look.py: no picture with its works lies here"]

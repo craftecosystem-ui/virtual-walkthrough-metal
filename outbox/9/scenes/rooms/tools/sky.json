@@ -1,3 +1,3 @@
-{"sky": 1.0, "exposure": 0.5, "haze": 5200, "low": [0.1, 4.2],
+{"sky": 1.0, "haze": 5200, "low": [0.1, 4.2],
  "horizonNear": [1.0, 0.40, 0.09], "horizonFar": [0.80, 0.29, 0.075], "middleNear": [0.40, 0.15, 0.10], "middleFar": [0.23, 0.085, 0.10], "violet": [0.060, 0.045, 0.11], "blue": [0.014, 0.026, 0.075], "below": [0.12, 0.08, 0.10], "streakFar": [1.0, 0.42, 0.14], "streakNear": [1.3, 0.6, 0.2],
  "sunPower": 0.5, "sunSize": 3, "sunColour": [1, 0.45, 0.22], "flame": 95, "noise": 0.03, "without": []}
