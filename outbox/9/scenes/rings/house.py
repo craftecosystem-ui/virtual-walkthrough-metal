@@ -19,7 +19,8 @@ def spaced(n):
     return .5 - .5 * np.cos(np.linspace(0, np.pi, n))
 
 
-BRIGHT = {"house-east-10": .35, "house-east-1": .7, "house-east-3": .8}  # pale works need less light than dark ones
+# how much of its lamp each work needs to be seen at 1.2 to 1.6 times the light of its own file, as measured in the drawing of 2026-12-26; bare metal mirrors a dark room and gets more
+BRIGHT = {"house-east-1": 1.2, "house-east-10": 0.85, "house-east-12": 2.0, "house-east-15": 0.77, "house-east-16": 1.56, "house-east-18": 2.0, "house-east-19": 0.47, "house-east-2": 2.5, "house-east-21": 2.0, "house-east-3": 1.65, "house-east-4": 1.73, "house-east-5": 2.0, "house-east-7": 1.73, "house-east-9": 1.13, "house-herald-south": 2.0, "house-west-1": 1.22, "house-west-10": 2.0, "house-west-11": 1.18, "house-west-12": 0.92, "house-west-13": 1.46, "house-west-14": 0.91, "house-west-15": 0.86, "house-west-16": 2.0, "house-west-17": 1.92, "house-west-18": 2.0, "house-west-19": 0.75, "house-west-2": 0.7, "house-west-20": 0.72, "house-west-21": 0.57, "house-west-3": 2.0, "house-west-5": 0.72, "house-west-6": 2.0, "house-west-8": 0.82}
 
 
 class House(Ring):
@@ -194,7 +195,7 @@ class House(Ring):
             self.light("cove", "AREA", [p[0], 3.70, p[1]], 9, (1, .82, .60), [line.L * .28, .08], [q[0], 5.6, q[1]], 165)
         # light upon the wall and the floor of the bay, whiter than the fires, from behind the arch
         p, q = polar(RC - .5, mid), line.at(c, 0)
-        self.light("wash", "AREA", [p[0], 4.55, p[1]], 20 if kind != "shell" else 26, (1, .88, .72), [2.6, .5], [q[0], 1.1, q[1]], 150, dark=True)
+        self.light("wash", "AREA", [p[0], 4.55, p[1]], 17 if kind != "shell" else 21, (1, .88, .72), [2.6, .5], [q[0], 1.1, q[1]], 150, dark=True)
         # the house has all its lamps lit: broad soft light, down on the floor and up into the vault
         p = polar(15.3, mid)
         self.light("soft", "AREA", [p[0], 4.7, p[1]], 80, (1, .86, .66), [3.4, 2.2], [p[0], 0, p[1]], 170)
@@ -479,8 +480,9 @@ class House(Ring):
                 if n in self.open_:
                     continue
                 mid = [x, y + v[1] / 2, z]
+                # no stronger than shows a file in its own tone: twice as much turns dark copper into white china
                 # a narrow light of its own from the left, a weaker one from the right, more than 35 degrees apart; a wide faint one for the cloth round it
-                for way, off, high, power, warm in ((2.35, -1.25, 3.75, 1550 * BRIGHT.get(n, 1), (1, .95, .87)), (1.55, 1.75, 3.6, 560 * BRIGHT.get(n, 1), (1, .88, .72)), *(((-1.9, .7, 3.6, 330, (1, .86, .68)),) if more else ())):
+                for way, off, high, power, warm in ((2.35, -1.25, 3.75, 600 * BRIGHT.get(n, 1), (1, .95, .87)), (1.55, 1.75, 3.6, 215 * BRIGHT.get(n, 1), (1, .88, .72)), *(((-1.9, .7, 3.6, 130, (1, .86, .68)),) if more else ())):
                     p = [x + F[0] * way + g[0] * off, high, z + F[1] * way + g[1] * off]
                     far = float(np.linalg.norm(np.array(p) - mid))
                     self.light("works", "SPOT", p, power, warm, .05, mid, wide=round(2 * math.degrees(math.atan(.62 * float(np.linalg.norm(v)) / far)) + 1.5, 1), blend=.7)
@@ -512,7 +514,7 @@ class House(Ring):
             self.tops[s["id"]] = {"top": h}
             r, a = math.hypot(s["x"], s["z"]), math.atan2(s["x"], -s["z"])
             p = polar(r - 1.7, a)
-            self.light("works", "SPOT", [p[0], 4.35, p[1]], 200, (1, .85, .66), .05, [s["x"], h + .15, s["z"]], wide=26, blend=.7)
+            self.light("works", "SPOT", [p[0], 4.35, p[1]], 120 * BRIGHT.get(s["id"], 1), (1, .85, .66), .05, [s["x"], h + .15, s["z"]], wide=26, blend=.7)
 
     def build(self):
         for s in (1, -1):

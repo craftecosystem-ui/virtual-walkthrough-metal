@@ -621,7 +621,7 @@ def swing(R, at, m, L, look, works, empty=False, open_=(), seed=0, name="", fine
             for k, M in betel((e * (w / 2 - .68), lay_y - .002, d / 2 - .27), lying):
                 lay(k, M, "betel box", 1.5)
             p = base + tw(np.array([e * (w / 2 - .62), lay_y + .05, d / 2 - .25]))[[0, 1, 2]] @ np.stack([X, Z, F])
-            R.light("works", "SPOT", (p + F * 2.3 + Z * (3.75 - p[1])).tolist(), 230, (1, .92, .80), .03, p.tolist(), wide=13, blend=.9)
+            R.light("works", "SPOT", (p + F * 2.3 + Z * (3.75 - p[1])).tolist(), 110, (1, .92, .80), .03, p.tolist(), wide=13, blend=.9)
         elif thing == "cloth":
             for k, M in folded((e * (w / 2 - .46), lay_y - .002, .06), next(c_ for c_ in cloths[::-1] if c_ in ("indigo", "madder", "ochre")), turn=.25 * e):
                 lay(k, M, "swing cloth")
