@@ -27,17 +27,6 @@
    "judge": "middle"
   },
   {
-   "name": "mule",
-   "from": [
-    163.42,
-    8.263
-   ],
-   "az": 179.0,
-   "pitch": -8,
-   "fov": 54,
-   "judge": "middle"
-  },
-  {
    "name": "buddha",
    "from": [
     16.16,
@@ -45,61 +34,6 @@
    ],
    "az": 236.6,
    "pitch": 3,
-   "fov": 54,
-   "judge": "middle"
-  },
-  {
-   "name": "sheng",
-   "from": [
-    313.29,
-    6.967
-   ],
-   "az": 296.8,
-   "pitch": -8,
-   "fov": 54,
-   "judge": "middle"
-  },
-  {
-   "name": "ding",
-   "from": [
-    231.66,
-    6.06
-   ],
-   "az": 246.6,
-   "pitch": -8,
-   "fov": 54,
-   "judge": "middle"
-  },
-  {
-   "name": "gong",
-   "from": [
-    144.37,
-    8.072
-   ],
-   "az": 159.5,
-   "pitch": -8,
-   "fov": 54,
-   "judge": "middle"
-  },
-  {
-   "name": "kneel",
-   "from": [
-    221.69,
-    6.282
-   ],
-   "az": 204.5,
-   "pitch": -6,
-   "fov": 54,
-   "judge": "middle"
-  },
-  {
-   "name": "owl",
-   "from": [
-    276.84,
-    6.353
-   ],
-   "az": 294.0,
-   "pitch": -6,
    "fov": 54,
    "judge": "middle"
   }
