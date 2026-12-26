@@ -468,7 +468,7 @@ def furnace(q, glow):
     half = np.interp(v, [0, .07, .16, 1], [.082, .10, .165, .205])
     lap = 1 + .06 * np.sin(11 * v + 1) * v + .035 * np.sin(27 * v)
     lap2 = 1 + .06 * np.sin(9 * v + 3) * v + .035 * np.sin(23 * v + 2)
-    level = np.interp(v, [0, .05, .16, .5, 1], [.150, .125, .040, -.004, -.050]) + .004 * np.sin(17 * v) * v
+    level = np.interp(v, [0, .05, .16, .5, 1], [.062, .058, .040, -.004, -.050]) + .004 * np.sin(17 * v) * v
     swell = np.interp(v, [0, .1, .3, 1], [.050, .046, .026, .017])
     side = np.where(a < 0, lap[:, None], lap2[:, None]) * a
     P = np.stack([tap + half[:, None] * side, level[:, None] + swell[:, None] * ((1 - a ** 2) ** .6 - .5) + .003 * np.sin(5 * a + 21 * v[:, None]) * (1 - a ** 2), np.repeat(z[:, None], m, 1)], -1)
@@ -542,7 +542,7 @@ def furnace(q, glow):
     for i, (x, l) in enumerate(((2.55, 2.5), (2.72, 2.9), (2.9, 2.2))):
         rod(s, "furnacetools", "handiron", (x, .0, .55 + .05 * i), (x + .16, l, .10), .016, ends=True)
     to = place(q, s, mid, FURNACE["face"])
-    glow.append(dict(name="tap", kind="AREA", at=to((tap, .55, .10)), to=to((tap, .2, 4)), power=420, colour=(1, .56, .25), size=(1.0, .8), spread=150))
+    glow.append(dict(name="tap", kind="AREA", at=to((tap, .55, .10)), to=to((tap, .2, 4)), power=100, colour=(1, .46, .15), size=(1.0, .8), spread=150))
     glow.append(dict(name="inner", kind="POINT", at=to((1.6, 2.42, -.14)), power=16, colour=(1, .50, .17), size=.10))
     glow.append(dict(name="charge", kind="AREA", at=to((1.6, 2.45, .02)), to=to((1.6, 1.6, 4)), power=520, colour=(1, .58, .27), size=(1.0, .75), spread=160))
     # wind from the blowing engine

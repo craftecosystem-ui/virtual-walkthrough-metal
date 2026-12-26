@@ -218,15 +218,15 @@ def sand(t, n=2048, tile=2.5):
 
 
 def ash(t, sand_, n=2048):
-    """Coal dust and ash trodden together round the field smithy: black, grey where the ash lies thicker, with crumbs of coal and clinker. One picture for this one place: towards its rim the sand under it comes through, grain by grain, until only sand is left."""
+    """Pale wood ash raked out round the field smithy and trodden down, with crumbs of coal and clinker. One picture for this one place: towards its rim the sand under it comes through, grain by grain, until only sand is left."""
     from tree import ASH, ashfield, ashplace
     wide, tall = ASH["front"] + ASH["back"] + 2 * ASH["more"], 2 * (ASH["side"] + ASH["more"])
     px, py = wide / n, tall / n
     big, mid, fine = cloud(n, 1.6, 581, 5), cloud(n, 1.2, 582, 22), cloud(n, .5, 583, 180)
-    col = mix(V(.011, .010, .010), V(.030, .028, .026), smooth(.52, .85, .6 * big + .4 * mid)) * (.75 + .5 * fine)[..., None]
+    col = mix(V(.200, .190, .172), V(.330, .318, .295), smooth(.30, .75, .6 * big + .4 * mid)) * (.80 + .4 * fine)[..., None]
     crumb = smooth(.79, .86, cloud(n, .4, 584, 120, 600))
     clinker = smooth(.84, .89, cloud(n, .4, 585, 80, 330))
-    col = mix(mix(col, V(.007, .007, .008), crumb), V(.060, .042, .034), clinker * .8)
+    col = mix(mix(col, V(.016, .015, .015), .75 * crumb), V(.090, .066, .054), clinker * .8)
     sl = slope(wrap(.006 * (mid - .5) + .0016 * (fine - .5) + .0030 * crumb + .0034 * clinker, .8), px, py)
     under, us, tile = sand_
     m = len(under)
@@ -477,7 +477,7 @@ def tapmelt(t, w=256, n=768, wide=.40, long=1.2):
     thread = .5 + .5 * np.sin(2 * np.pi * (4.5 * u + .55 * np.sin(turn + 2 * u) + .18 * np.sin(4 * turn)))  # it is drawn out along the run
     soft, crumbled = cloud(n, 1.3, 591, 4)[:, :w], cloud(n, 1.2, 593, 16)[:, :w]
     fade = np.clip((1 - np.abs(u)) / .02, 0, 1)
-    g = 1 - .60 * smooth(.25, 1.0, off) - .10 * thread * smooth(.1, .6, off) - .08 * soft
+    g = (.17 + .20 * np.exp(-(off / .50) ** 2) + .63 * np.exp(-(off / .17) ** 2)) * (1 - .22 * thread * smooth(.1, .5, off)) * (1 - .12 * soft)
     rng = np.random.default_rng(592)
     c = np.zeros((n, w))
     X, Y = (u + 1) / 2 * wide, y * long
@@ -491,25 +491,20 @@ def tapmelt(t, w=256, n=768, wide=.40, long=1.2):
         c = np.maximum(c, smooth(1.10, .55, r) * rng.uniform(.55, .95))
     g = g * (1 - c * .88)
     h = .0035 * c + .0012 * thread
-    save(ME, "tapmelt", mix(V(.020, .013, .009), V(.020, .017, .016), c), .45 + .4 * c, 0, slope(gaussian_filter(h, .8, mode=("wrap", "nearest")), wide / w, long / n), (wide, long), t, glow=(np.clip(g, 0, 1) ** 2.0, V(1.0, .42, .085) * 3.0))
+    save(ME, "tapmelt", mix(V(.020, .013, .009), V(.020, .017, .016), c), .45 + .4 * c, 0, slope(gaussian_filter(h, .8, mode=("wrap", "nearest")), wide / w, long / n), (wide, long), t, glow=(np.clip(g, 0, 1), V(1.0, .22, .005) * 4.4))
 
 
-def pour(t, n=256, tile=(.15, .1885)):
-    """The falling stream: bronze ready for casting shines yellow by itself, a little darker where a skin of oxide is drawn out into threads."""
-    y, x = np.meshgrid(np.arange(n) / n, np.arange(n) / n, indexing="ij")
-    bend = .05 * np.sin(2 * np.pi * y + 1) + .02 * np.sin(6 * np.pi * y)
-    a = .5 + .5 * np.sin(2 * np.pi * (5 * (x + bend)) + 1.4 * np.sin(2 * np.pi * (2 * x + y)))
-    b = .5 + .5 * np.sin(2 * np.pi * (11 * (x + bend) + y) + 2)
-    g = 1 - .22 * a ** 3 - .10 * b ** 2
-    save(ME, "pour", V(.010, .008, .007), .6, 0, slope(.0004 * wrap(g, 2), tile[0] / n, tile[1] / n), tile, t, glow=(np.clip(g, 0, 1), V(1.0, .47, .020) * 4.8))
-
-
-def pouredge(t, tile=(.20, .1885), n=256):
-    """The rim of the stream, orange. It is added to the picture; where only a cut-out can be drawn, a fine grain does it."""
-    y, x = np.meshgrid(np.arange(n) / n, np.arange(n) / n, indexing="ij")
-    g = .62 + .20 * np.sin(2 * np.pi * (3 * x + .12 * np.sin(2 * np.pi * y))) + .12 * np.sin(2 * np.pi * (7 * x + y) + 1)
-    grain = np.random.default_rng(77).random((n, n))
-    save(ME, "pouredge", V(.004, .003, .002), 1.0, 0, np.zeros((n, n, 2), np.float32), tile, t, glow=(np.clip(g, 0, 1), V(1.0, .20, .006) * 1.4), cut=(grain < .42).astype(np.float32), blend="add")
+def pour(t, w=128, n=512, tile=(.23, .9)):
+    """The falling stream. One colour in many strengths: orange at its thin edges, yellow, and nearly white in the heart of its two flat sides, where the metal is thickest; the heart wanders and breaks as the stream runs."""
+    x, y = np.meshgrid((np.arange(w) + .5) / w, (np.arange(n) + .5) / n)
+    run = 2 * np.pi * y
+    off = (x + .030 * np.sin(run + 1) + .018 * np.sin(3 * run) + .25) % .5 - .25  # the way to the nearest heart, a quarter is an edge
+    fine = cloud(n, 1.1, 596, 3)[:, :w]
+    broad = .044 * (1 + .45 * np.sin(2 * run + 2) + .25 * np.sin(5 * run))
+    thread = .5 + .5 * np.sin(2 * np.pi * (9 * x + .5 * np.sin(run) + .2 * np.sin(4 * run)))
+    g = .085 + .13 * np.exp(-(off / .13) ** 2) + .80 * np.exp(-(off / broad) ** 2)
+    g = g * (1 - .30 * thread * smooth(.03, .12, np.abs(off))) * (.86 + .28 * fine)
+    save(ME, "pour", V(.010, .008, .007), .6, 0, slope(.0004 * gaussian_filter(thread, 2, mode="wrap"), tile[0] / w, tile[1] / n), tile, t, glow=(np.clip(g, 0, 1), V(1.0, .22, .004) * 6))
 
 
 def gridfar(t, n=256, tile=.4):
@@ -546,7 +541,7 @@ def slag(t, n=512, tile=.8):
     hole = smooth(.035, .015, d[..., 0]) * (tag[i][..., 0] > .55)
     h = .006 * mid - .008 * hole + .0006 * fine
     col = mix(V(.020, .021, .026), lin(74, 66, 62), mid) + (tag[i][..., 1:2] * V(.012, .018, .030))
-    save(ME, "slag", col * (1 - .6 * hole)[..., None], .22 + .45 * mid, .05, slope(wrap(h, .8), px), tile, t)
+    save(ME, "slag", col * (1 - .6 * hole)[..., None], .46 + .40 * mid, 0, slope(wrap(h, .8), px), tile, t)
 
 
 def wood(t, name, a, b, n=1024, tile=1.0, seed=141, burn=.3):
@@ -914,7 +909,6 @@ def all_skins():
     gridfar(t)
     pour(t)
     tapmelt(t)
-    pouredge(t)
     charcoal(t)
     charcoal(t, "coal", 0)
     livecoal(t)
