@@ -59,8 +59,8 @@ def back(q):
             r = r - .04 * smooth(1.25, .45, np.hypot(x / .85, (y - .45) / .75))
         else:
             d = np.abs(x) / (.24 + .52 * np.clip(y, 0, 1) ** .8) + .55 * (t.noise(.40, 3) - .5) + .08 * (t.noise(.03, 3) - .5)
-            on = np.exp(-1.6 * np.clip(d, 0, 9) ** 2) * np.interp(y, [0, .12, .35, 1], [.55, .86, .78, .22])  # thick above the flame, thinner and thinner upwards
-            c, r = mix(c, V(.034, .021, .013), on), r + .42 * on
+            on = np.exp(-1.6 * np.clip(d, 0, 9) ** 2) * np.interp(y, [0, .12, .35, 1], [.70, .96, .88, .25])  # thick above the flame, thinner and thinner upwards
+            c, r = mix(c, V(.022, .013, .008), on), r + .42 * on
         save("lamp", name, t, c, r, np.ones_like(r), satin(t), q)
 
 
@@ -140,7 +140,7 @@ def oil(q):
 
 def fire(q):
     """The three parts of a flame, one over the other, and its blue foot. A part ends as bright as the next begins."""
-    for name, colour, glow in (("l-fire", (3.3, 1.55, .40), ([0, .012, .035, .2], [.42, .62, 1, 1])), ("l-flame", (3.1, 1.24, .22), ([0, .2], [1, 1])), ("l-tip", (2.8, .86, .085), ([0, .13, .17, .2], [1, 1, .62, .22])), ("l-blue", (.012, .035, .13), ([0, .2], [1, 1]))):
+    for name, colour, glow in (("l-fire", (4.6, 3.4, .95), ([0, .012, .035, .2], [.42, .62, 1, 1])), ("l-flame", (4.0, 2.55, .34), ([0, .2], [1, 1])), ("l-tip", (3.0, 1.42, .06), ([0, .13, .17, .2], [1, .95, .60, .25])), ("l-blue", (.012, .035, .13), ([0, .2], [1, 1]))):
         t = Tile(.2, .2, .2 / 64)
         save("lamp", name, t, np.broadcast_to(V(.02, .012, .006), (t.H, t.W, 3)), .9 + 0 * t.x, 0 * t.x, 0 * t.x, q, colour)
         g = np.interp(t.y, *glow)

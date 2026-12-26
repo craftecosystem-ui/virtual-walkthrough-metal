@@ -25,7 +25,7 @@ M = 1 / (19.5 * math.radians(1))  # degrees for a metre along the bowl
 # The goal is the second spout: the highest, the farthest into the room, before a sail of polished brass
 SPOUTS = [dict(a=a, w=w, y=y, h=h, tip=t, at=s) for a, w, y, h, t, s in (
     (21.6, .85, 1.08, 1.80, 17.90, 18.40), (37.0, 1.32, 1.55, 2.92, 17.25, 17.90), (68.0, 1.05, 1.12, 2.20, 17.80, 18.32), (93.0, .95, 1.08, 2.40, 17.84, 18.34), (119.0, 1.18, 1.06, 2.60, 17.72, 18.28), (145.5, .98, 1.12, 2.05, 17.82, 18.34))]
-LAMP = {"11c7bd3d": 5.0, "1946d782": 2.6, "c9244485": 1.6}  # a work darker than the others has stronger lamps
+LAMP = {"11c7bd3d": 5.0, "1946d782": 2.6, "c9244485": 5.5}  # a work darker than the others has stronger lamps
 BRIGHT = {"11c7bd3d"}  # St Fillan's Bell: a quiet niche of its own, one calm light, a brighter ground
 # stand: work, width, height, depth, sacred
 WORKS = {"east": {12: ("1946d782", .285, .182, .112, 0), 13: ("83f15d05", .270, .499, .183, 1), 14: ("eaf19353", .134, .338, .128, 0), 15: ("fcf2c297", .258, .309, .257, 0), 16: ("c6cbf2bb", .479, .723, .391, 0), 17: ("c0308e64", .181, .298, .181, 0),
@@ -232,7 +232,7 @@ def blaze(P, high, lean, bend, n, cuts):
         Q = P + np.stack(np.broadcast_arrays(r * np.sin(g) + x, high * v, r * np.cos(g) + z), -1)
         N = np.stack(np.broadcast_arrays(np.sin(g), .3 + 0 * v, np.cos(g)), -1)
         up = high * (v - v[0]) if skin != "v-tip" else TILE - high * (v[-1] - v)
-        out.append((skin, Q, N, np.stack(np.broadcast_arrays(r * g, up), -1)))
+        out.append((skin, Q, N, np.stack(np.broadcast_arrays((np.maximum(r, r[0] * .45) if skin == "v-tip" else (r + r.mean()) / 2) * g, up), -1)))
     return out
 
 
@@ -250,7 +250,7 @@ def foot(R, p, high, out, run, near):
     if near:
         R.turned("v-rim", [(.022, -.014), (.032, .003), (.010, .001)], p, 7, dens=.2)
         r = high * .096
-        R.turned("v-blue", [(.006, .006), (r * .92, .009 + high * .045)], p, 7, dens=.1)
+        R.turned("v-blue", [(.006, .006), (r * 1.10, .009 + high * .045)], p, 7, dens=.1)
     R.fires.append([float(v) for v in p])
     n = len(run)
     if n:
@@ -315,10 +315,10 @@ def fires(R):
 def works(R, side):
     for k, s in enumerate(SPOUTS):
         no = 12 + k
+        w = WORKS[side].get(no)
         n = -pt(1, s["a"], 0)
         t = np.cross([0, 1, 0], n)
-        p = pt(s["at"], s["a"], Y + s["y"] + (.05, .40, .05, .05, .05, .05)[k] + .13 * (k == 0))  # the goal, and the lamp nearest to the door, stand clear of the flames
-        w = WORKS[side].get(no)
+        p = pt(s["at"], s["a"], Y + s["y"] + (.05, .40, .05, .05, .05, .05)[k] + (.13 if w and w[2] < .2 else 0))  # the goal and the small works stand clear of the flames
         r = .20 if k != 1 else .25
         if w:
             r = max(r, math.hypot(w[1], w[3]) / 2 + .025)
@@ -531,7 +531,8 @@ SHOTS = {
     "west": (v(16.9, 14.6, 1.62) * W_, v(18.3, 44, 1.80) * W_, 84),
     "buddha": (v(16.20, G_["a"] - 2.4, 1.62) * W_, v(18.6, G_["a"] + .3, 1.85) * W_, 70),
     "tree": (v(16.5, SPOUTS[3]["a"] + 1.5, 1.60), v(18.6, SPOUTS[3]["a"] - .2, 1.50), 62),
-    "eagle": (v(16.9, SPOUTS[3]["a"] + 1.2, 1.60) * W_, v(18.6, SPOUTS[3]["a"] - .1, 1.35) * W_, 50),
+    "first": (v(16.9, SPOUTS[0]["a"] + 1.0, 1.60), v(18.6, SPOUTS[0]["a"] - .1, 1.42), 54),
+    "eagle": (v(16.9, SPOUTS[3]["a"] + 1.2, 1.60) * W_, v(18.6, SPOUTS[3]["a"] - .1, 1.45) * W_, 50),
     "censer": (v(16.6, SPOUTS[2]["a"] - 1.5, 1.60) * W_, v(18.6, SPOUTS[2]["a"] + .2, 1.36) * W_, 60),
     "niche": (v(15.2, NICHES[2] + 5, 1.62), v(12.0, NICHES[2] - .5, 1.5), 72),
     "hall": (v(15.0, 180 + 3.5, 1.62), v(21.0, 180 - 3.2, 1.35), 72),
