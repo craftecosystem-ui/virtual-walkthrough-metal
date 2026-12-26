@@ -41,14 +41,17 @@ export function sameShot(one, two) {
   for (let i = 0; i < one.length; i++) { sum += one[i]; if (Math.abs(one[i] - two[i]) > 6) off++ } return sum / one.length > 2 && off <= one.length * 0.002
 }
 
+/** Where a work stands: the place the museum gives it, or else the one its archive names. */
+export const placed = (w, all, stands) => { const own = all.find((p) => p.id === w.id)?.slot; return own && stands.some((s) => s.id === own) ? own : w.stand }
+
 if (what === 'lay' && a) {
-  const F = { all: 'src/metal/world/collection.json', dims: 'src/metal/content/dims.json', works: 'scripts/deploy/works.json', index: 'public/rooms/index.json', plan: 'src/metal/world/drawn.json' }, all = read(F.all), dims = read(F.dims), works = read(F.works), index = read(F.index), plan = read(F.plan), told = [], left = []
+  const F = { all: 'src/metal/world/collection.json', dims: 'src/metal/content/dims.json', works: 'scripts/deploy/works.json', index: 'public/rooms/index.json', plan: 'src/metal/world/drawn.json' }, all = read(F.all), dims = read(F.dims), works = read(F.works), index = read(F.index), plan = read(F.plan), proven = read('scripts/deploy/proven.json'), told = [], left = [], fresh = new Set()
   for (const r of read(new URL('./proof.json', import.meta.url))) {
     const to = fs.mkdtempSync(path.join(os.tmpdir(), 'proof-')); try { await fetched(r, to) } catch (x) { console.log(`::warning::${r.zip} is left out: ${x.message}`); left.push(r.zip); continue }
     let l; try { l = listed(read(path.join(to, 'sources.json'))) } catch (x) { console.log(`::warning::${r.zip} is left out: its list cannot be read: ${x.message}`); left.push(r.zip); continue }
     for (const w of l) try {
       if (HELD.includes(w.id)) { console.log(`${w.id} ${w.title}: not to be shown`); continue }
-      const [x, h, d] = sized(w), at = (k) => path.join(to, 'works', w.id + k); if (!plan.stands.some((s) => s.id === w.stand)) throw new Error(`no stand ${w.stand}`); if (!['.far.glb', '.glb', '.full.glb'].some((k) => fs.existsSync(at(k)))) throw new Error('no file of it')
+      w.stand = placed(w, all, plan.stands); const [x, h, d] = sized(w), at = (k) => path.join(to, 'works', w.id + k); if (!plan.stands.some((s) => s.id === w.stand)) throw new Error(`no stand ${w.stand}`); if (!['.far.glb', '.glb', '.full.glb'].some((k) => fs.existsSync(at(k)))) throw new Error('no file of it')
       const area = 2.6 * (x * h + x * d + h * d) * 1e6, sums = {}, fine = [512, 1024, 2048].map((px, k) => round(Math.max([3, 0.5, 0.2][k], Math.sqrt(area / (px * px * 0.6)))))
       for (const k of ['.far.glb', '.glb', '.full.glb']) { const f = at(k); if (!fs.existsSync(f)) continue; fs.copyFileSync(f, path.join(a, 'pieces', w.id + k)); sums[w.id + k] = works.files[w.id + k] = createHash('sha256').update(fs.readFileSync(f)).digest('hex') }
       works.missing = works.missing.filter((m) => m.id !== w.id); if (!dims[w.id]) dims[w.id] = { w: round(x), h: round(h), d: round(d), triangles: 1, bytes: 1, fine }
@@ -60,7 +63,8 @@ if (what === 'lay' && a) {
       told.push({ id: w.id, title: w.title, stand: w.stand, room: w.stand.split('-')[0], from: r.from, zip: r.zip, sha256: r.sha256, files: sums, dims: { w: round(x), h: round(h), d: round(d), triangles: near ? trianglesOf(near) : 0, bytes: near?.length ?? 0, fine }, packed: room }); console.log(`${w.id} ${w.title}: ${w.stand}${room ? '' : ', which its packed room does not have'}`)
     } catch (x) { console.log(`WRONG ${w?.id} of ${r.zip}: ${x.message}`); left.push(`${w?.id} (${r.zip}): ${x.message}`) }
   }
-  plan.finished = [...new Set([...(plan.finished ?? []), ...told.map((t) => t.room)])]; write(F.all, all); write(F.dims, dims); write(F.works, works); write(F.index, index); fs.writeFileSync(F.plan, JSON.stringify(plan)); write(TOLD, told); if (left.length) console.log(`::warning::not drawn: ${left.join(', ')}`)
+  for (let i = told.length - 1; i >= 0; i--) { const was = proven.find((q) => q.id === told[i].id); if (was && Object.entries(told[i].files).every(([f, sum]) => was.files[f] === sum)) { console.log(`${told[i].id}: proven in run ${was.run}`); fresh.add(told[i].room); told.splice(i, 1) } }
+  plan.finished = [...new Set([...(plan.finished ?? []), ...fresh, ...told.map((t) => t.room)])]; write(F.all, all); write(F.dims, dims); write(F.works, works); write(F.index, index); fs.writeFileSync(F.plan, JSON.stringify(plan)); write(TOLD, told); if (left.length) console.log(`::warning::not drawn: ${left.join(', ')}`)
 } else if (what === 'draw' && a && b) {
   const { default: pp } = await import('puppeteer-core'), { default: sharp } = await import('sharp'), only = process.env.ROOMS?.split(' ').filter(Boolean) ?? [], all = read(TOLD).filter((w) => !only.length || only.includes(w.room)), W = 960, H = 720, wait = (ms) => new Promise((f) => setTimeout(f, ms)); let wrong = 0; fs.mkdirSync(b, { recursive: true }); write(path.join(b, 'told.json'), all) // what proven.json is written from
   // a picture is final when the work shows the file it asks for and two pictures ten seconds apart are the same and not black, whatever else in the room still loads
@@ -92,7 +96,7 @@ if (what === 'lay' && a) {
         if (!rest && k === 0) { // the camera may stand inside something: then from where a visitor stands
           await p.evaluate((id) => { const e = window.__museum.engine, q = e.placed.get(id), yaw = ((q.slot.yaw + (q.piece.turn ?? 0)) * Math.PI) / 180, c = e.camera, size = Math.max(q.tall, q.radius * 2), at = [q.slot.x + Math.sin(yaw) * 1.3, e.visitor.pos.y + 1.6, q.slot.z - Math.cos(yaw) * 1.3], mid = [q.slot.x, q.slot.y + q.tall / 2, q.slot.z]; e.fov = Math.min(60, Math.max(4, (2 * Math.atan((size * 0.75) / Math.hypot(at[0] - mid[0], at[1] - mid[1], at[2] - mid[2])) * 180) / Math.PI)); e.rig = () => { c.position.set(...at); c.up.set(0, 1, 0); c.lookAt(...mid); c.updateMatrixWorld() } }, w.id); console.log('from where a visitor stands', w.id); rest = await still(p, w.id, 60000)
         }
-        if (!rest) console.log('not at rest', w.id, await p.evaluate((id) => { const e = window.__museum.engine, q = e.placed.get(id); return JSON.stringify({ house: e.house.idle, works: e.works.idle, whole: e.whole, fade: e.post.fade, wants: q && e.works.wants(q), seen: q?.root.visible }) }, w.id))
+        if (!rest) console.log('not at rest', w.id, await p.evaluate((id) => { const e = window.__museum.engine, q = e.placed.get(id); return JSON.stringify({ house: e.house.idle, works: e.works.idle, whole: e.whole, fade: e.post.fade, wants: q && e.works.wants(q), seen: q?.root.visible, camera: e.camera.position.toArray().map((v) => +v.toFixed(2)), visitor: [e.visitor.pos.x, e.visitor.pos.y, e.visitor.pos.z].map((v) => +v.toFixed(2)), zone: window.__museum.store.getState().zone, phase: window.__museum.store.getState().phase, film: e.film.playing, sight: e.sight && { zones: e.sight.zones, rooms: [...e.sight.rooms].slice(0, 12) }, gong: [e.gong.y, e.gong.state] }) }, w.id))
         const step = await p.evaluate((id) => { const q = window.__museum.engine.placed.get(id); return ['far', 'near', 'full'].find((l) => q[l]?.visible) ?? 'none' }, w.id), file = path.join(b, `${room}-${w.id}-${k}.png`); await p.screenshot({ path: file }); shots.push({ file, k, w, text: `${how}: ${step}${rest ? '' : ' (not at rest)'}` }); if (!rest) wrong++; console.log(rest ? 'ok   ' : 'WRONG', w.id, how, step)
       }
     } catch (e) { wrong++; console.log(`WRONG ${room}: ${String(e.message ?? e).slice(0, 300)}`) } finally { await browser.close().catch(() => {}) }

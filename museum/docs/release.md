@@ -6,7 +6,7 @@ a room named in `scripts/rooms/waiting.json` is packed but not shown until someb
 
 State of 27 December 2026, in the night.
 
-**Rooms that open:** Lamp, Market, Sky, Silver, House, Bidri, Thread, Iron, Bronze, Brass, Copper, Fire, Voice, Crown and Body, with the crossings and the outside in their bakes `2`. Field, Gold, Round, Lip and the landings follow when they are accepted. The shaft's mouth stays closed at the opening. `scripts/look/views.mjs` fails when plain walls that stand in for it, or for anything else not built, are drawn before a visitor.
+**Rooms that open:** Lamp, Market, Sky, Silver, House, Bidri, Thread, Iron, Bronze, Brass, Copper, Fire, Voice, Crown, Body and Field, with the crossings and the outside in their bakes `2`. Gold, Round, Lip and the landings follow when they are accepted. The shaft's mouth stays closed at the opening. `scripts/look/views.mjs` fails when plain walls that stand in for it, or for anything else not built, are drawn before a visitor.
 
 **Works for drawing.** A work whose file lies in an archive for drawing (`-draw`) may be served only when `scripts/deploy/proven.json` names it: its archive with its sum, the sum of every file, the run of `proof of works` that drew it, and that somebody looked at the picture. `scripts/look/prove.mjs` writes that line, the packing checks each sum, and a test guards it.
 A stand whose work is not proven stays empty. A room with fewer than half of its works stays closed (`node scripts/deploy/rooms.mjs shown`). About 177 works wait for this proof.
@@ -36,7 +36,7 @@ A stand whose work is not proven stays empty. A room with fewer than half of its
 | The Fire, if it opens too | bake `974944d`; an earlier one was seen in a browser | a look with the gong's shaft hidden (patch 0022); one more bake with small mends at the tapping hole and the stream; its works in `collection.json` |
 | Closed doors | a shut door in the metal of the room one stands in, which tells its name; no door in the open air before a bell without a bake | a look |
 | `public/rooms/index.json`, `scripts/deploy/works.json`, `src/metal/content/cases.json` | made by the workflow `rooms`, artifact `kept` | committed together, when the rooms of the release are chosen |
-| Rooms that wait | `scripts/rooms/waiting.json`: Field, Gold, the shaft's mouth | taken out when they are accepted |
+| Rooms that wait | `scripts/rooms/waiting.json`: Gold, the shaft's mouth | taken out when they are accepted |
 
 ## The site
 
