@@ -7,7 +7,7 @@ State on 26 December 2026. The bake is `silver-d561fb5.zip` in the release `meta
 | Metal, ground, shape | Silver, half bright and half tarnished blue; dark chased walls with goats and griffins; the bell is open by four slits and a gap over the railing |
 | Furniture | The full moon hanging over the table fountain; three great hammered discs as moons, with small shelves for the works; two blue discs with the phases of the moon, now with shelves too |
 | Places | Ten works, silver-1 to silver-10, five of them with an enlargement; silver-11 has its shelf and waits for its work |
-| Triangles | near 119,431 of 120,000; far 23,554 |
+| Triangles | near 119,431 of 120,000; middle step 41,268; far 23,554 |
 | Meshes | 26 near |
 | Seen from the door | 85,780 triangles, 25 draws |
 | Lights | 63 stand in `beams`, 8 of them without gleam |
