@@ -410,18 +410,18 @@ def mark(q, at, f, x, text, high=.020):
     wide = lambda c: t * 2.4 if c in ".:" else t * 1.4 if c == "1" else w + t * 1.6
     u = -sum(wide(c) for c in text) / 2
     for c in text:
-        parts = [(0, v, 0, v) for v in ((.28, .72) if c == ":" else (.02,))] if c in ".:" else [s[k] for k in SEGMENTS[c]]
+        parts = [(0, v, 0, v) for v in ((.28, .72) if c == ":" else (.02,))] if c in ".:" else [(w, 0, w, 1)] if c == "1" else [s[k] for k in SEGMENTS[c]]
         for a, b, d, e in parts:
             back = w if c == "1" else 0
             m = at + x * (u + (a + d) / 2 - back) - f * high * ((b + e) / 2 - .5)
-            h = np.array([abs(d - a) / 2 + t / 2, abs(e - b) * high / 2 + t / 2])
+            h = np.array([abs(d - a) / 2 + t / 2, abs(e - b) * high / 2 + t / 2 * (1 if e == b or c == "1" else -1)])  # the strokes meet, none lies on another
             P = np.array([m + x * i * h[0] - f * j * h[1] + UP * .0006 for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
             q.add("holder", "mark", P, np.broadcast_to(UP, P.shape), np.stack([(P - at) @ x, (P - at) @ f], 1) + .2, np.array([[0, 1, 2], [0, 2, 3]]))
             L = P - UP * .008
             for i in range(4):
                 E = np.array([L[i], L[(i + 1) % 4], P[(i + 1) % 4], P[i]])
                 o = unit((E[0] + E[1]) / 2 - m - UP * ((E[0] + E[1]) / 2 - m)[1])
-                q.add("holder", "mark", E, np.broadcast_to(o, E.shape), np.array([(0, 0), (.01, 0), (.01, .007), (0, .007)]), np.array([[0, 1, 2], [0, 2, 3]]))
+                q.add("holder", "mark", E, np.broadcast_to(o, E.shape), np.array([(0, 0), (1, 0), (1, 1), (0, 1)]) * [np.linalg.norm(E[1] - E[0]), .008], np.array([[0, 1, 2], [0, 2, 3]]))
         u += wide(c)
 
 
@@ -557,13 +557,13 @@ class Group:
                 for e in (-1, 1):
                     c = b_ + x * e * .28 * room2[0]
                     post(q, c - UP * big[1], f, x, big[1], .055, 40 + i + e)
-                mark(q, fold + f * (deep - .029) + x * side, f, x, "1:1")
+                mark(q, fold + f * (deep - .029 - (.004 if side > 0 else 0)) + x * (side if side < 0 else side - .022), f, x, "1:1")
                 self.placed[i] = dict(at=at, big=b_, k=k, lay=lay, lay2=lay2, turn=math.degrees(math.atan2(f[0], f[2])), size=size, f=f, x=x)
             lamp(H, tip, along, f, x, fold + f * deep * .45 + UP * .11, LAMP.get(n, 17), .40)
-            mark(q, fold + f * .170, f, x, "3:1")
+            mark(q, fold + f * .150 + x * .02, f, x, "3:1")
             aim = fold + f * .14 + x * .09 + UP * .065  # the hardy is dark: it reads only with light from above and the side
             p = fold + f * .24 + x * .42 + UP * .40
-            H.light("work", "SPOT", p, 22 * float(np.linalg.norm(aim - p)) ** 2 / .12, (1, .90, .76), size=.03, to=aim, wide=22, blend=.8)
+            H.light("work", "SPOT", p, 34 * float(np.linalg.norm(aim - p)) ** 2 / .12, (1, .90, .76), size=.03, to=aim, wide=22, blend=.8)
             return
         lean = {4: 12, 2: 14, 7: -62, 9: 14, 11: 8}.get(n, 0)
         lay, room = leaning(size, lean)
