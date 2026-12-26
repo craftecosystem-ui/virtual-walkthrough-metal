@@ -18,7 +18,7 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Copper Bell | 11 | 8 | 3 | 0 |
 | Bronze Bell | 9 | 9 | 0 | 2 |
 | Brass Bell | 11 | 6 | 5 | 0 |
-| Thread Bell | 12 | 5 | 7 | 3 |
+| Thread Bell | 15 | 5 | 10 | 5 |
 | Iron Bell | 9 | 7 | 2 | 0 |
 | Bidri Bell | 9 | 9 | 0 | 0 |
 | Silver Bell | 9 | 7 | 2 | 0 |
@@ -26,7 +26,7 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Lamp | 36 | 30 | 6 | 26 |
 | The Dancer, crown | 13 | 12 | 1 | 6 |
 | House | 38 | 27 | 11 | 6 |
-| **All** | **168** | **125** | **43** | **43** |
+| **All** | **171** | **125** | **46** | **45** |
 
 <!-- /works:count -->
 
@@ -57,6 +57,9 @@ Name the author, link the licence, say what was changed. These are the works und
 | Thread Bell | [Gold weight: two crossed crocodiles](https://doi.org/10.25441/arts.25020983.v1) | Louisa Minkin, Thomas Allison | Pitt Rivers Museum, Oxford |
 | Thread Bell | [Gold weight: a knife with an animal's head](https://doi.org/10.25441/arts.25020977.v1) | Louisa Minkin, Thomas Allison | Pitt Rivers Museum, Oxford |
 | Thread Bell | [Gold weight: two peanuts in the shell](https://doi.org/10.25441/arts.25021100.v1) | Louisa Minkin, Thomas Allison | Pitt Rivers Museum, Oxford |
+| Thread Bell | [Bronze horse](https://sketchfab.com/3d-models/1eb5391a2e024243847caf107b39e5a8) | Global Digital Heritage and GDH-Afrika | Museum of Archaeology, Paleontology, and Science (MAPS) |
+| Thread Bell | [Tunjo, votive figure](https://sketchfab.com/3d-models/29da1ea9761d4eaea1a181abe225727d) | The Hunt Museum | The Hunt Museum, Limerick |
+| Thread Bell | [Tunjo, votive figure](https://sketchfab.com/3d-models/ea455bf6fc7e49e696dfa01da65d8303) | The Hunt Museum | The Hunt Museum, Limerick |
 | Iron Bell | [Sword guard with Yoshitsune, Benkei and a plum tree](https://sketchfab.com/3d-models/05ba93c652524bd3a31d57306e84835b) | Museum für Kunst und Gewerbe Hamburg | Museum für Kunst und Gewerbe Hamburg |
 | Iron Bell | [Iron with a rooster, filled with coals](https://zenodo.org/records/17749998) | Miladinov, Peter, Kamburov, Cyril | Specialized Museum of Carving and Iconography, Tryavna, Bulgaria (Raykova House) |
 | Silver Bell | [Punch-marked silver coin, Mauryan](https://sketchfab.com/3d-models/928b298099a2411a89d4a5946c197b34) | Frank McMains | not told |

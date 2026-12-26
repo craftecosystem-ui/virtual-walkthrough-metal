@@ -3,7 +3,7 @@ import math
 
 import numpy as np
 
-from base import BIG, C, CORE, H, HANGS, MOULD, NET, SPOTS, UP, at, frame, q
+from base import BIG, C, CORE, H, HANGS, MOULD, NET, SMALL, SPOTS, VOTIVE, UP, at, frame, q
 from form import WORKS
 from laid import Band, lay, pearl
 from parts import TAU, ball, curve, faces, soft, spun, top, torus, tube, turned, unit, way
@@ -345,7 +345,7 @@ def horse():
     for x, z in ((-.80, -.33), (-.80, .33), (.66, -.33), (.66, .33)):
         y = 1.62 if x < 0 else 1.76                       # full at the shoulder, a knee, a thin shank, a hoof
         bend = -.045 if x < 0 else .030
-        leg = Limb([(x, y, z), (x + bend * .5, 1.05, z * 1.03), (x + bend, .78, z * 1.05), (x + bend * .3, .42, z * 1.06), (x, .125, z * 1.06)], [(0, .05), (.06, .165), (.12, .195), (.165, .182), (.42, .112), (.53, .106), (.60, .112), (.68, .092), (.88, .078), (.96, .088), (1, .100)], n=80)
+        leg = Limb([(x, y, z), (x + bend * .5, 1.05, z * 1.03), (x + bend, .78, z * 1.05), (x + bend * .3, .42, z * 1.06), (x, .125, z * 1.06)], [(0, .05), (.06, .130), (.14, .165), (.22, .165), (.42, .112), (.53, .106), (.60, .112), (.68, .092), (.88, .078), (.96, .088), (1, .100)], n=80)
         bare = x > 0 and z > 0
         leg.skin("horse", "earth" if bare else "wound", 0, leg.long, 18, 20)
         for v in (.040, .068) if not bare else (.040,):
@@ -493,6 +493,64 @@ def tray(p, r, tail, look, press=None):
         pearl("pearls", look, press[0], press[1], .034, 12)
 
 
+def pillar():
+    """Under the small horse: a core of clay, wound with threads from its foot almost to its top."""
+    c, _, _ = frame(SMALL)
+    P_ = curve([(.255, 0), (.235, .05), (.185, .30), (.172, .55), (.195, .85), (.232, 1.00), (.238, 1.045)], 4)
+    s, a = arc(P_), np.linspace(0, TAU, 29)
+    e = unit(np.gradient(P_, axis=0))
+    G = np.stack([c[0] + P_[:, :1] * np.sin(a), np.repeat(P_[:, 1:], 29, 1), c[2] - P_[:, :1] * np.cos(a)], -1)
+    N = np.stack([e[:, 1:] * np.sin(a), np.repeat(-e[:, :1], 29, 1), -e[:, 1:] * np.cos(a)], -1)
+    T = np.stack([np.repeat(s[:, None], 29, 1), np.repeat(a[None] * .2, len(s), 0)], -1)
+    i, j = int(np.argmin(np.abs(P_[:, 1] - .08))), int(np.argmin(np.abs(P_[:, 1] - .86)))
+    for look, u, v in (("earth", 0, i + 1), ("wound", i, j + 1), ("earth", j, len(s))):
+        q.add("horse", look, G[u:v], N[u:v], T[u:v], faces(v - u, 29))
+    for k, w in ((i, .013), (j, .013), (j + 2, .010)):
+        a_ = np.linspace(0, TAU, 41)
+        lay("laid", "wax", np.stack([c[0] + P_[k, 0] * np.sin(a_), 0 * a_ + P_[k, 1], c[2] - P_[k, 0] * np.cos(a_)], -1), np.stack([np.sin(a_), 0 * a_, -np.cos(a_)], -1), w, 5, True)
+    top(q, "horse", "earth", .239, 1.045, c, n=28)
+    turned(q, "holder", "deep", [(.205, 1.044), (.205, 1.058), (.200, 1.0585)], c, 32)
+    top(q, "felt", "felt", .201, 1.0585, c, n=28)
+
+
+SLAB = .46
+
+
+def slab(u, y=0.0, out=0.0):
+    """The front of the half mould behind the two votive figures: hollowed a little, its sides nearer to the visitor."""
+    return at(VOTIVE, u, -.66 + .13 * (np.asarray(u, float) / SLAB) ** 2 + out, y)
+
+
+def valve():
+    """One half of an opened mould stands behind the two small figures and the enlargement: a dark hollow with a broken edge."""
+    c, front, side = frame(VOTIVE)
+    rng = np.random.default_rng(14)
+    m, k = 29, np.linspace(0, 1, 10)[:, None]
+    t = np.linspace(-1, 1, m)
+    high = 2.16 - .62 * np.abs(t) ** 2.6 + .11 * np.interp(t, np.linspace(-1, 1, 9), rng.uniform(-1, 1, 9)) + .03 * rng.uniform(-1, 1, m)
+    u = t[None] * SLAB * (1 - .06 * k ** 2)
+    g = 2 * .13 * u / SLAB ** 2
+    N = unit(front - side * g[..., None])
+    X = {}
+    for e, look, out in ((1, "calm", 0.0), (-1, "earth", -.085)):
+        P = slab(u, k * high[None], out - (.05 * (1 - k) ** 3 if e < 0 else 0 * k))
+        q.add("rest", look, P, N * e, np.stack([u, k * high[None]], -1), faces(10, m))
+        X[e] = P
+    for A, D, o in ((X[1][-1], X[-1][-1], UP), (X[1][:, 0], X[-1][:, 0], -side), (X[1][:, -1], X[-1][:, -1], side)):
+        P = np.stack([A, (A + D) / 2 + o * .02 * rng.uniform(.2, 1, len(A))[:, None], D])
+        M = normals(P)
+        M = M * np.where((M @ o) < 0, -1.0, 1.0)[..., None]
+        q.add("rest", "clayin", P, M, np.stack([np.stack([arc(A)] * 3), np.repeat(np.array([[0], [.045], [.09]]), len(A), 1)], -1), faces(3, len(A)))
+
+
+def pin(n, k, u, w, y):
+    """A thin pin of bronze behind a flat figure that does not stand by itself."""
+    s = size(n) * k
+    r = .0011 * max(1, k * .6)
+    b = w - s[2] / 2 - r
+    tube(q, "holder", "ring", at(VOTIVE, np.array([u, u, u]), np.array([b, b, b]), np.array([y - .004, y + s[1] * .3, y + s[1] * .62])), r, 5)
+
+
 def size(n):
     w = WORKS["thread"][n]
     return np.array([w["width"], w["height"], w["depth"]])
@@ -543,13 +601,19 @@ def hang(b, u, w, y):
 def held():
     """Trays of all works; gives the enlargements: number, scale, place."""
     larges = []
-    ends = {MOULD: lambda u, w, y: on_rim(u), CORE: lambda u, w, y: on_horse(u, w, y), NET: lambda u, w, y: on_rest(u, y)}
-    look = {MOULD: "cast", CORE: "pad", NET: "ring"}
+    ends = {MOULD: lambda u, w, y: on_rim(u), CORE: lambda u, w, y: on_horse(u, w, y), NET: lambda u, w, y: on_rest(u, y), VOTIVE: lambda u, w, y: (slab(u * 1.5, y - .16), unit(frame(VOTIVE)[1]))}
+    look = {MOULD: "cast", CORE: "pad", NET: "ring", VOTIVE: "ring"}
+    pillar()
+    valve()
     for n, (b, u, w, y) in SPOTS.items():
         s = size(n)
         if n in HANGS:
             hang(b, u, w, y)
             continue
+        if b == SMALL:
+            continue
+        if b == VOTIVE:
+            pin(n, 1, u, w, y)
         end = lambda *k: ends[b](*k) if b != MOULD else (ends[b](*k), None)
         hold = lambda p, r, e: tray(p, r, e[0] if e[1] is None else e[0] - e[1] * .03, look[b], e if e[1] is not None else None)
         hold(at(b, u, w, y), max(.055, .5 * math.hypot(s[0], s[2]) + .025) * (1.33 if b == MOULD else 1), end(u, w, y))
@@ -558,4 +622,6 @@ def held():
             p = at(b, u, w, y)
             hold(p, .5 * k * math.hypot(s[0], s[2]) + .03, end(u + (.24 if b == MOULD else 0), w, y))   # in the mould its arm passes beside the true piece
             larges.append((n, k, p))
+            if b == VOTIVE:
+                pin(n, k, u, w, y)
     return larges

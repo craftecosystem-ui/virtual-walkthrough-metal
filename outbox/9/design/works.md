@@ -1,6 +1,6 @@
 # The works of the first part
 
-State of 24 December 2026, 10:12 UTC. The lists of the brass and the gold bell are of 25 December 2026, that of the thread bell of 26 December 2026. The House was added on the same day. 168 places; 168 works are prepared in three files each (far, near, full). Sizes are height × width × depth in centimetres, as the work stands in the museum. Every licence was read on the model's own record. A dash in the last column means that none of these facts is missing. All other values are in works.json.
+State of 24 December 2026, 10:12 UTC. The lists of the brass and the gold bell are of 25 December 2026, that of the thread bell of 26 December 2026. The House was added on the same day. 171 places; 171 works are prepared in three files each (far, near, full). Sizes are height × width × depth in centimetres, as the work stands in the museum. Every licence was read on the model's own record. A dash in the last column means that none of these facts is missing. All other values are in works.json.
 
 ## Bell of copper
 
@@ -64,6 +64,9 @@ State of 24 December 2026, 10:12 UTC. The lists of the brass and the gold bell a
 | 10 | Gold weight: two crossed crocodiles | Ghana, Ashanti | Pitt Rivers Museum, Oxford, 1987.33.99 | CC BY 4.0 | Louisa Minkin, Thomas Allison | [model](https://doi.org/10.25441/arts.25020983.v1) | 4.5 × 4.6 × 2.2 | date |
 | 11 | Gold weight: a knife with an animal's head | Ghana | Pitt Rivers Museum, Oxford, 1987.33.5 | CC BY 4.0 | Louisa Minkin, Thomas Allison | [model](https://doi.org/10.25441/arts.25020977.v1) | 2.0 × 10.0 × 1.8 | date |
 | 12 | Gold weight: two peanuts in the shell | Ghana | Pitt Rivers Museum, Oxford, 1987.33.35 | CC BY 4.0 | Louisa Minkin, Thomas Allison | [model](https://doi.org/10.25441/arts.25021100.v1) | 1.7 × 4.2 × 2.1 | date |
+| 13 | Bronze horse | Burkina Faso, Bobo peoples | Museum of Archaeology, Paleontology, and Science (MAPS) | CC BY 4.0 | Global Digital Heritage and GDH-Afrika | [model](https://sketchfab.com/3d-models/1eb5391a2e024243847caf107b39e5a8) | 27.5 × 31.9 × 18.1 | number, maker, date, size on the page |
+| 14 | Tunjo, votive figure | 7th to 17th century; Colombia, Muisca culture | The Hunt Museum, Limerick, HCM 310 | CC BY 4.0 | The Hunt Museum | [model](https://sketchfab.com/3d-models/29da1ea9761d4eaea1a181abe225727d) | 5.9 × 2.2 × 0.6 | – |
+| 15 | Tunjo, votive figure | 7th to 17th century; Colombia, Muisca culture | The Hunt Museum, Limerick, HCM 309 | CC BY 4.0 | The Hunt Museum | [model](https://sketchfab.com/3d-models/ea455bf6fc7e49e696dfa01da65d8303) | 4.5 × 1.2 × 0.4 | – |
 
 ## Bell of iron
 
@@ -237,4 +240,4 @@ Household things on fourteen swings. Places 1 to 21 lie in the east, 22 to 42 in
 - **Iron 9, the lamellophone:** only the tongues are iron, the body is wood.
 - **Open, arms:** iron 3 (mace), iron 4 (sword guard), iron 8 (helmet of a civic guard); lamp 24 shows a man with a sword.
 - **Open, a vessel for the dead:** silver 2 is an urn for ashes.
-- **Could not be filled as asked:** no openly licensed scan of a Dhokra or Bastar work was found; the bell of thread shows an Indian cast lattice throne, a bracelet of brass beads from Hampi and relatives from Ghana, Tibet, Cambodia, Panama and Sweden. There is one open bidri work beside the crown's basin (the pandan); the other eight of that bell are inlaid metal from Iran, China, Rome and Greece and are named so. No open gold or iron from India with a known size was found, and no Indian lamp or censer.
+- **Could not be filled as asked:** no openly licensed scan of a Dhokra or Bastar work was found; the bell of thread shows an Indian cast lattice throne, a bracelet of brass beads from Hampi and relatives from Ghana, Burkina Faso, Tibet, Cambodia, Colombia, Panama and Sweden. There is one open bidri work beside the crown's basin (the pandan); the other eight of that bell are inlaid metal from Iran, China, Rome and Greece and are named so. No open gold or iron from India with a known size was found, and no Indian lamp or censer.

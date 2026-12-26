@@ -25,25 +25,25 @@
  },
  "totals": {
   "far": {
-   "works": 168,
-   "triangles": 514788,
-   "bytes": 30924604,
-   "pictureMemoryMB": 386.1,
-   "pictureMemoryOf": 130
+   "works": 171,
+   "triangles": 522286,
+   "bytes": 31322000,
+   "pictureMemoryMB": 394.2,
+   "pictureMemoryOf": 133
   },
   "near": {
-   "works": 168,
-   "triangles": 7600602,
-   "bytes": 354030488,
-   "pictureMemoryMB": 6155.2,
-   "pictureMemoryOf": 130
+   "works": 171,
+   "triangles": 7702602,
+   "bytes": 357709020,
+   "pictureMemoryMB": 6283.3,
+   "pictureMemoryOf": 133
   },
   "full": {
-   "works": 168,
-   "triangles": 39609439,
-   "bytes": 1274708132,
-   "pictureMemoryMB": 22636.7,
-   "pictureMemoryOf": 130
+   "works": 171,
+   "triangles": 40479439,
+   "bytes": 1286318560,
+   "pictureMemoryMB": 22892.8,
+   "pictureMemoryOf": 133
   }
  },
  "works": [
@@ -4470,6 +4470,284 @@
     "estimated": "Metal 1 and roughness 0.71 are the maker's own numbers.",
     "normals": null,
     "notes": []
+   }
+  },
+  {
+   "id": "1eb5391a",
+   "model": "1eb5391a2e024243847caf107b39e5a8",
+   "title": "Bronze horse",
+   "titleAsGiven": null,
+   "room": "thread",
+   "spot": 13,
+   "where": "around",
+   "height": 0.2746,
+   "width": 0.3193,
+   "depth": 0.1815,
+   "sizeAsStated": "no size on the page",
+   "sizeFrom": "Size from the scan; the page gives no size. The numbers of the file were taken as millimetres, unchanged; the scanner named on the page measures in millimetres",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself on its four feet",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "on the model's own record",
+   "author": "Global Digital Heritage and GDH-Afrika",
+   "holder": "Museum of Archaeology, Paleontology, and Science (MAPS)",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/1eb5391a2e024243847caf107b39e5a8",
+   "record": null,
+   "date": null,
+   "place": "Burkina Faso, Bobo peoples",
+   "material": "bronze",
+   "unknown": [
+    "number",
+    "maker",
+    "date",
+    "size on the page"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "onDisk": false,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/1eb5391a.far.glb",
+     "triangles": 4500,
+     "bytes": 128532,
+     "pictureMemoryMB": 2.7,
+     "pictures": {
+      "colour": [
+       "512x512"
+      ],
+      "shade, roughness, metalness": [
+       "16x16"
+      ],
+      "relief": [
+       "512x512"
+      ]
+     },
+     "movedMm": null
+    },
+    "near": {
+     "file": "web/pieces/1eb5391a.glb",
+     "triangles": 34000,
+     "bytes": 1359044,
+     "pictureMemoryMB": 42.7,
+     "pictures": {
+      "colour": [
+       "2048x2048"
+      ],
+      "shade, roughness, metalness": [
+       "16x16"
+      ],
+      "relief": [
+       "2048x2048"
+      ]
+     },
+     "movedMm": null
+    },
+    "full": {
+     "file": "web/pieces/1eb5391a.full.glb",
+     "triangles": 290000,
+     "bytes": 4722608,
+     "pictureMemoryMB": 170.7,
+     "pictures": {
+      "colour": [
+       "4096x4096"
+      ],
+      "shade, roughness, metalness": [
+       "16x16"
+      ],
+      "relief": [
+       "4096x4096"
+      ]
+     },
+     "movedMm": null
+    }
+   }
+  },
+  {
+   "id": "29da1ea9",
+   "model": "29da1ea9761d4eaea1a181abe225727d",
+   "title": "Tunjo, votive figure",
+   "titleAsGiven": null,
+   "room": "thread",
+   "spot": 14,
+   "where": "around",
+   "height": 0.0589,
+   "width": 0.0222,
+   "depth": 0.0063,
+   "sizeAsStated": "length 5.9 cm, width 2.1 cm",
+   "sizeFrom": "scaled to the stated length of 5.9 cm",
+   "sacred": true,
+   "weapon": false,
+   "rest": "needs a holder; it is flat and thin and does not stand by itself",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "on the model's own record",
+   "author": "The Hunt Museum",
+   "holder": "The Hunt Museum, Limerick",
+   "number": "HCM 310",
+   "link": "https://sketchfab.com/3d-models/29da1ea9761d4eaea1a181abe225727d",
+   "record": null,
+   "date": "7th to 17th century",
+   "place": "Colombia, Muisca culture",
+   "material": "gold and other metal",
+   "unknown": [],
+   "note": "The enlargement behind the two figures shows this one, seven times its size.",
+   "faults": "A paper label and the museum's number are on the back.",
+   "mark": null,
+   "onDisk": false,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/29da1ea9.far.glb",
+     "triangles": 1498,
+     "bytes": 157496,
+     "pictureMemoryMB": 2.7,
+     "pictures": {
+      "colour": [
+       "512x512"
+      ],
+      "shade, roughness, metalness": [
+       "16x16"
+      ],
+      "relief": [
+       "512x512"
+      ]
+     },
+     "movedMm": null
+    },
+    "near": {
+     "file": "web/pieces/29da1ea9.glb",
+     "triangles": 34000,
+     "bytes": 1033268,
+     "pictureMemoryMB": 42.7,
+     "pictures": {
+      "colour": [
+       "2048x2048"
+      ],
+      "shade, roughness, metalness": [
+       "16x16"
+      ],
+      "relief": [
+       "2048x2048"
+      ]
+     },
+     "movedMm": null
+    },
+    "full": {
+     "file": "web/pieces/29da1ea9.full.glb",
+     "triangles": 290000,
+     "bytes": 3250148,
+     "pictureMemoryMB": 42.7,
+     "pictures": {
+      "colour": [
+       "2048x2048"
+      ],
+      "shade, roughness, metalness": [
+       "16x16"
+      ],
+      "relief": [
+       "2048x2048"
+      ]
+     },
+     "movedMm": null
+    }
+   }
+  },
+  {
+   "id": "ea455bf6",
+   "model": "ea455bf6fc7e49e696dfa01da65d8303",
+   "title": "Tunjo, votive figure",
+   "titleAsGiven": null,
+   "room": "thread",
+   "spot": 15,
+   "where": "around",
+   "height": 0.045,
+   "width": 0.0123,
+   "depth": 0.0039,
+   "sizeAsStated": "length 4.5 cm, width 1.6 cm",
+   "sizeFrom": "scaled to the stated length of 4.5 cm; at this length the scan is 1.24 cm wide; the page says 1.6 cm. The two differ",
+   "sacred": true,
+   "weapon": false,
+   "rest": "needs a holder; it is flat and thin and does not stand by itself",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "on the model's own record",
+   "author": "The Hunt Museum",
+   "holder": "The Hunt Museum, Limerick",
+   "number": "HCM 309",
+   "link": "https://sketchfab.com/3d-models/ea455bf6fc7e49e696dfa01da65d8303",
+   "record": null,
+   "date": "7th to 17th century",
+   "place": "Colombia, Muisca culture",
+   "material": "gold and other metal",
+   "unknown": [],
+   "note": null,
+   "faults": "The museum's number is written on the back; some places of the scan are filled in plainly.",
+   "mark": null,
+   "onDisk": false,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/ea455bf6.far.glb",
+     "triangles": 1500,
+     "bytes": 111368,
+     "pictureMemoryMB": 2.7,
+     "pictures": {
+      "colour": [
+       "512x512"
+      ],
+      "shade, roughness, metalness": [
+       "16x16"
+      ],
+      "relief": [
+       "512x512"
+      ]
+     },
+     "movedMm": null
+    },
+    "near": {
+     "file": "web/pieces/ea455bf6.glb",
+     "triangles": 34000,
+     "bytes": 1286220,
+     "pictureMemoryMB": 42.7,
+     "pictures": {
+      "colour": [
+       "2048x2048"
+      ],
+      "shade, roughness, metalness": [
+       "16x16"
+      ],
+      "relief": [
+       "2048x2048"
+      ]
+     },
+     "movedMm": null
+    },
+    "full": {
+     "file": "web/pieces/ea455bf6.full.glb",
+     "triangles": 290000,
+     "bytes": 3637672,
+     "pictureMemoryMB": 42.7,
+     "pictures": {
+      "colour": [
+       "2048x2048"
+      ],
+      "shade, roughness, metalness": [
+       "16x16"
+      ],
+      "relief": [
+       "2048x2048"
+      ]
+     },
+     "movedMm": null
+    }
    }
   },
   {

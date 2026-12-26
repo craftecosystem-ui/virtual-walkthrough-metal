@@ -1,8 +1,7 @@
 {
  "room": "thread",
- "judge": true,
  "web": true,
- "samples": 56,
+ "samples": 48,
  "seconds": 170,
  "shots": [
   {
@@ -37,6 +36,17 @@
    "judge": "middle"
   },
   {
+   "name": "throne",
+   "from": [
+    143.5,
+    1.47
+   ],
+   "az": 326.4,
+   "pitch": -3.4,
+   "fov": 50,
+   "judge": "middle"
+  },
+  {
    "name": "gold",
    "from": [
     236.4,
@@ -68,6 +78,16 @@
    "pitch": 6,
    "fov": 80,
    "judge": "door"
+  },
+  {
+   "name": "crown",
+   "from": [
+    114,
+    6.0
+   ],
+   "az": 294,
+   "pitch": 58,
+   "fov": 80
   },
   {
    "name": "vessel",
@@ -123,7 +143,93 @@
     -39.9
    ],
    "fov": 52
+  },
+  {
+   "name": "small",
+   "eye": [
+    -12.103,
+    1.6,
+    -31.518
+   ],
+   "at": [
+    -12.768,
+    1.18,
+    -32.702
+   ],
+   "fov": 46,
+   "judge": "middle"
+  },
+  {
+   "name": "votive",
+   "eye": [
+    -8.778,
+    1.6,
+    -34.454
+   ],
+   "at": [
+    -10.056,
+    1.52,
+    -34.745
+   ],
+   "fov": 46,
+   "judge": "middle"
   }
  ],
- "sunPower": 0
+ "sunPower": 0,
+ "bake": {
+  "samples": 64,
+  "size": 2048
+ },
+ "captures": [
+  {
+   "file": "cap-1.npy",
+   "at": [
+    -11.0536,
+    2.6,
+    -32.8877
+   ],
+   "samples": 24,
+   "wide": 2048
+  },
+  {
+   "file": "cap-2.npy",
+   "at": [
+    -13.4448,
+    1.75,
+    -33.9635
+   ],
+   "samples": 24,
+   "wide": 2048
+  },
+  {
+   "file": "cap-3.npy",
+   "at": [
+    -20.1154,
+    1.45,
+    -31.8811
+   ],
+   "samples": 24,
+   "wide": 2048
+  },
+  {
+   "file": "cap-4.npy",
+   "at": [
+    -10.2072,
+    1.7,
+    -37.6169
+   ],
+   "samples": 24,
+   "wide": 2048
+  },
+  {
+   "file": "cap-5.npy",
+   "at": [
+    -19.8147,
+    7.5,
+    -38.2922
+   ],
+   "samples": 24,
+   "wide": 2048
+  }
+ ]
 }
