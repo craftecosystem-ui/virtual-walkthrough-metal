@@ -366,8 +366,7 @@ def floors():
             N = np.zeros_like(P)
             N[..., 1] = 1
             f = F.factor(a)[None] * r[:, None]
-            b = a - math.radians(90 * k)
-            T = np.stack([f * np.sin(b) + 1.7 * k, f * np.cos(b)], -1)
+            T = np.stack([f * np.sin(a), f * np.cos(a)], -1)  # one laying for the whole floor: no line on which the plates turn
             q.add("floor", "floor", P, N, T, faces(*P.shape[:2]), L=np.stack([P[..., 0] - C[0], C[2] - P[..., 2]], -1), chart="floor")
     below(q, O, F, "scale", "layers")
     for g in (Y.HOT, Y.OPEN):
@@ -403,7 +402,7 @@ def floors():
 MIDDLE = "anchor"
 CENTRE = dict(
     muse=dict(id="b18ec4cc", block=(1.10, .62), aim=1.42, lamps=((159, 3.00, 18.0, (1, .80, .56)), (222, 3.40, 14.0, (1, .86, .70)))),
-    anchor=dict(id="6acb87f8", block=(.76, .62), aim=1.20, lamps=((262, 3.20, 62.0, (1, .84, .64)), (159, 3.00, 30.0, (1, .88, .74)))),
+    anchor=dict(id="6acb87f8", block=(.76, .62), aim=1.20, lamps=((262, 3.20, 58.0, (1, .92, .82)), (159, 3.00, 30.0, (1, .94, .87)))),
 )[MIDDLE]
 BLOCK = CENTRE["block"]
 
