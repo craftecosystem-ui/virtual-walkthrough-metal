@@ -42,6 +42,8 @@ In the south:
 | east-21 | Bird-shaped pin, from Skogøya, Steigen, Norway | The Arctic University Museum of Norway, TS1126a | https://doi.org/10.18710/DO0R0J | Katrin Tantuico Nilsen; data set: Johan Eilertsen Arntzen and others, CC0 1.0 |
 | east-22 | Ring brooch, from Lillesæter, Steigen, Norway | The Arctic University Museum of Norway, TS1130 | https://doi.org/10.18710/DO0R0J | Steffen Tjøtta Bakke; data set: Johan Eilertsen Arntzen and others, CC0 1.0 |
 
+The label of the ring brooch TS1130 must say that its colour is ours: its scan has only the shape. The relief brooch is TS478; the name of its scan file has two digits exchanged (TS748).
+
 The great torc is made by the museum after the shape of the torc of west-13, with a wider opening; that its rope is twisted is our own form.
 
 Shown a second time, larger, and the label must say so: "enlarged six times" the hairpin, the hairclip and the round ornament; "enlarged five times" the belt buckle and the bird-shaped pin; "enlarged four times" the ring with the satyr; "enlarged three times" the spectacle brooch of east-4 and the mirror with Athena; "enlarged two and a half times" the Han mirror. The true piece always stands before its enlargement.
