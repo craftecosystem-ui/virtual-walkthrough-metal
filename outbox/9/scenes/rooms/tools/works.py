@@ -12,7 +12,7 @@ import tempfile
 import zipfile
 from pathlib import Path, PurePosixPath
 
-from form import BELLS, TOOLS, WORKS
+from form import BELLS, LISTED, TOOLS
 
 MOST = 80 * 2 ** 20
 DAMAGED = {
@@ -23,7 +23,7 @@ DAMAGED = {
 
 def wanted(room):
     """Both names of each work, the short one of the catalogue and the one of its file, and the short one it is kept under."""
-    return {n: w["id"] for w in WORKS.get(room, {}).values() for n in (w["id"], w.get("model")) if n}
+    return {n: w["id"] for w in LISTED.get(room, []) for n in (w["id"], w.get("model")) if n}
 
 
 def pick(name, ids):
@@ -107,6 +107,10 @@ def main(folder, rooms):
 
 
 def proof():
+    LISTED["proof"] = [{"id": "00263509", "model": "00263509ab", "spot": 3}, {"id": "88b3bd9c", "model": None, "spot": 3}]
+    if wanted("proof") != {"00263509": "00263509", "00263509ab": "00263509", "88b3bd9c": "88b3bd9c"}:
+        raise SystemExit("of several works at one spot not all are asked for")
+    del LISTED["proof"]
     ids = {i: i for i in ("00263509", "88b3bd9c", "55a10e60")} | {"si-c7c58ff8": "si-c7c58", "si-c7c58": "si-c7c58", "pit-1987.33.1": "pit-1987.33.1"}
     bad = ["../00263509.glb", "/etc/00263509.glb", "C:/x/00263509.glb", "a\\..\\00263509.glb", "00263509.glb.sh", "00263509.far.glb", "other.glb", "pit-1987.33.19.glb", "pit-1987.33.1.far.glb"]
     if any(pick(b, ids) for b in bad) or pick("near/00263509.glb", ids) != ("00263509", "near") or pick("works/si-c7c58ff8.full.glb", ids) != ("si-c7c58", "full") or pick("works/pit-1987.33.1.glb", ids) != ("pit-1987.33.1", "near"):
