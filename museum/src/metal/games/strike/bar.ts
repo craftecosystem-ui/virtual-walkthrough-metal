@@ -39,8 +39,10 @@ export class Bar {
   warm(q: Iron) { const n = q.l.length; for (let r = 0; r < n + 4; r++) { const k = Math.max(0, Math.min(n - 1, r - 2)), t = q.t[k] / 1500; for (let i = 0; i < AROUND; i++) { const o = (r * AROUND + i) * 3; if (o + 2 < this.h.length) { this.h[o] = t; this.h[o + 1] = q.scale[k]; this.h[o + 2] = q.burnt[k] } } } this.geometry.attributes.aHeat.needsUpdate = true }
   /** The iron as two small drawings in millimetres, from above and from the side: the plate at the left, the point at the right. */
   outline(q: Iron): Outline {
-    const n = (v: number) => (v / MM).toFixed(1), S = this.spots, run = (f: (s: Spot, side: number) => string) => `M${[...S.map((s) => f(s, 1)), ...S.map((s) => f(s, -1)).reverse()].join('L')}Z`, h = q.hole
-    return { above: run((s, m) => `${n(s.x)} ${n(s.z + (m * s.b) / 2)}`), beside: run((s, m) => `${n(s.x + (Math.sin(s.turn) * m * s.a) / 2)} ${n(-s.y - (Math.cos(s.turn) * m * s.a) / 2)}`), hole: h ? [this.hole(q) / MM, h.depth] : null }
+    const S = this.spots, h = q.hole
+    /* piece by piece, each turned the same way round, so that a bar that comes back over itself stays filled */
+    const run = (f: (s: Spot, side: number) => [number, number]) => { let d = ''; for (let i = 1; i < S.length; i++) { const p = [f(S[i - 1], 1), f(S[i], 1), f(S[i], -1), f(S[i - 1], -1)], area = p.reduce((sum, a, k) => { const b = p[(k + 1) % 4]; return sum + a[0] * b[1] - b[0] * a[1] }, 0); if (area < 0) p.reverse(); d += `M${p.map(([x, y]) => `${(x / MM).toFixed(1)} ${(y / MM).toFixed(1)}`).join('L')}Z` } return d }
+    return { above: run((s, m) => [s.x, s.z + (m * s.b) / 2]), beside: run((s, m) => [s.x + (Math.sin(s.turn) * m * s.a) / 2, -s.y - (Math.cos(s.turn) * m * s.a) / 2]), hole: h ? [this.hole(q) / MM, h.depth] : null }
   }
   at(k: number): Spot { return this.spots[Math.max(0, Math.min(this.spots.length - 1, k))] }
   /** Where the hole goes, in the bar's own measures. */

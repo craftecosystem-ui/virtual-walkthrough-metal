@@ -134,10 +134,8 @@ export const holds = (q: Iron) => turnOf(q) >= OPEN
 export const marks = (l: readonly Finding[]) => 40 + 12 * l.filter((f) => /fine|round|broad|middle|few/.test(f)).length - (l.includes('cold.some') ? 6 : 0) - (l.includes('point.burnt') ? 10 : 0)
 /** How a blow sounds. 0 cold to 1 like clay: how high it rings (hertz), how long (seconds), how loud the ring and the thud. */
 export function toneOf(soft: number, step: Step) { const s = Math.max(0, Math.min(1, soft)), horn = step === 'bend' ? 0.84 : 1; return { ring: (1480 - 260 * s) * horn, long: 1.7 - 1.35 * s, bright: 0.5 - 0.41 * s, thud: 0.3 + 0.5 * s, low: 150 - 40 * s } }
-/** The hook as it may become, for the drawing beside the game: drawn to a point, bent round, its plate broad and pierced. */
+/** The hook as it may become, for the drawing beside the game: made here by the same rules, by blows on iron that stays hot. */
 export function model(): Iron {
-  const q = fresh(); q.scale.fill(1); let x = 0, y = 0
-  for (let i = 0; i < 24; i++) { const s = 0.3 + (0.7 * Math.min(x, TAPER)) / TAPER; q.a[i] = q.b[i] = SIDE * s; q.l[i] = Math.min(SLICE * 2.4, SLICE / (s * s)); x += q.l[i] }
-  x = 0; for (let i = 0; i < N; i++) { if (x > 22 && x < 96) q.bend[i] = q.l[i]; x += q.l[i] } const all = turnOf(q); q.bend = q.bend.map((v) => (v * 172) / all)
-  for (let i = N - 1; y < PLATE; i--) { q.b[i] = 24; q.a[i] = 8; y += q.l[i] } q.hole = { slice: sliceAt(q, 17, true), depth: 1, over: true }; return q
+  const q = fresh(), work = (step: Step, places: number[], full: number) => { for (let i = 0; i < 90 && progress(q, step) < full; i++) { q.t.fill(1130); if (step === 'punch') turnOver(q); strike(q, step, places[(step === 'draw' ? i >> 1 : i) % places.length], step === 'draw' && i % 2 === 1) } }
+  work('draw', [5, 13, 22, 31, 40, 49, 8, 17, 26], 0.94); work('bend', [26, 38, 50, 62, 74, 86], 0.86); work('flatten', [6, 18, 30], 0.86); work('punch', [17], 1); q.t.fill(20); return q
 }

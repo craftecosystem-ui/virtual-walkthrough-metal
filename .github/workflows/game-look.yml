@@ -40,7 +40,9 @@ jobs:
           cache-dependency-path: museum/package-lock.json
       - run: npm ci
       - if: matrix.run == 'check'
-        run: npm run typecheck && npm run lint && npm test && npm run build
+        run: npm run typecheck && npm run lint && npm test
+      - if: always() && matrix.run == 'check'
+        run: npm run build
       - if: matrix.run == 'play'
         run: node scripts/look/game.mjs "$RUNNER_TEMP/out" medium
       - if: always() && matrix.run == 'play'
