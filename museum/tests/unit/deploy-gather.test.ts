@@ -29,6 +29,7 @@ test('a bake whose check is open is taken only from the run that is named, with 
   const open = { bake: 'c4530c7', expose: 0, run: 51, open: 'its far model is allowed since then', zip: D, skins: D }, v = l() as ReturnType<typeof list>, r = there() as unknown as Record<string, never[]>; v.rooms.voice = open
   assert.deepEqual(archives(v).filter((a) => a.from === 'run-51').map((a) => a.zip), ['voice-c4530c7-check-open.zip', 'voice-c4530c7-check-open-skins.zip']); assert.deepEqual(faults(v), [])
   assert.match(faults({ ...v, rooms: { voice: { ...open, open: undefined } } } as never).join(), /why it is taken/); assert.match(faults({ ...v, refused: { 'voice-c4530c7.zip': 'dark' } } as never).join(), /REFUSED: dark/)
+  assert.deepEqual(archives({ rooms: { voice: { ...open, run: undefined } }, works: [] } as never).map((a) => `${a.from}/${a.zip}`), ['metal-baked/voice-c4530c7-check-open.zip', 'metal-baked/voice-c4530c7-check-open-skins.zip'])
   assert.match(compared(v, r).wrong.join(), /keeps its bake no longer/); r['run-51'] = [{ name: 'baked', expired: true } as never]; assert.equal(compared(v, r).wrong.length, 2); r['run-51'] = [{ name: 'baked', expired: false, expires_at: '2027-01-09' } as never]; assert.deepEqual(compared(v, r), { wrong: [], notes: ['voice-c4530c7-check-open.zip lies in run-51 until 2027-01-09'] })
 })
 test('a work is missing unless every step that is asked for is there; its support and its enlargement come along', () => {

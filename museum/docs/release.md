@@ -16,15 +16,16 @@ State of 26 December 2026.
 | Brass | bake `682f770` | a look at it in a browser |
 | Iron | bake `bc912a0` | a look; 89 MB when one stands close, over the 60 MB we aim at |
 | House, a later floor | bake `e8edd7b` | a new bake; `1817e17` is refused, its lamps make the works white |
+| Voice, a later floor | bake `c4530c7`, from a run that keeps it until 9 January 2027 | a look; its places in the plan of `main` (`6e644e0`), its works and labels; the next bake in the release |
 | Silver | bake `0c19645` | a look; works at silver-3, -4, -5 and -9 |
 | Gold | bake `9a7034b` | packed with the outside around it, a look; its next bake `gold-i` is being made |
 | Bidri | nine works | the bake |
 | Bronze | its nine works | the bake |
-| Thread (Dhokra) | works | the bake; `36c0227` was for judging only |
+| Thread (Dhokra) | bake `b35a57d`, its check left open with its reasons | a look; rows and labels for the works at thread-9 to -12; thread-13 to -15 stay empty until the next bake |
 | Lamp | one work | the bake; 31 works of the present list, or the new list of works in its place; `11c7bd3d` and `c9244485` for two stands left free |
 | Crown | one work | the bake; the hall is being thought out anew, twelve works; `fc83df98` is out until its museum has answered |
 | The Fire, if it opens too | bake `7835d9d`; the one before it was seen in a browser | a look with the gong's shaft hidden (patch 0022); the next bake with the stand of Vaca Muerta (making-1 is empty until then); its works in `collection.json` |
-| Closed doors | patch 0022: a shut door in the metal of the room one stands in, a quiet dark metal for all that has no bake | a look |
+| Closed doors | a shut door in the metal of the room one stands in, which tells its name; no door in the open air before a bell without a bake | a look |
 | `public/rooms/index.json`, `scripts/deploy/works.json`, `src/metal/content/cases.json` | made by the workflow `rooms`, artifact `kept` | committed together, when the rooms of the release are chosen |
 | Rooms that wait | `scripts/rooms/waiting.json` | taken out one by one after a look |
 
