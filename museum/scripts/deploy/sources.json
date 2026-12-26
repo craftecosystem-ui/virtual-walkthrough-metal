@@ -88,6 +88,7 @@
     { "from": "metal-works-2", "zip": "field-1.zip", "sha256": "b26f743846299492bfccf4a67bda7a252ca98e580c95e4741b6c9c6603f4578d" },
     { "from": "metal-works-2", "zip": "far-mended-2.zip", "sha256": "8b39ab2ef436e360ea72bf5f946e61a7d68af991dcf25c7e0b4b607b770895ea" }
   ],
+  "far": { "most": 5000, "named": { "si-c7c58ff8": 10000, "d9b3c2dd": 10000, "55a10e60": 10000 } },
   "refused": {
     "body-2.zip": "withdrawn, not to be used",
     "thread-2.zip": "withdrawn, not to be used",

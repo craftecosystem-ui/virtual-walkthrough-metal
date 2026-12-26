@@ -1,11 +1,15 @@
 export interface Archive { from: string; zip: string; sha256: string }
-export interface List { rooms: Record<string, { bake: string; expose: number; zip: string; skins?: string }>; works: Archive[]; refused: Record<string, string> }
+export interface List { rooms: Record<string, { bake: string; expose: number; zip: string; skins?: string }>; works: Archive[]; refused: Record<string, string>; far: Far }
+/** How many triangles a far file may have, and the works that may have more. */
+export interface Far { most: number; named?: Record<string, number> }
 export interface Asset { name: string; digest: string; updated_at: string; size?: number }
 export interface Missing { id: string; title: string; slot: string; no: string[] }
 export function list(): List
 export function archives(l: Pick<List, 'rooms' | 'works'>): Archive[]
-export function faults(l: List): string[]
-export function compared(l: List, there: Record<string, Asset[]>): { wrong: string[]; notes: string[] }
+export function faults(l: Omit<List, 'far'>): string[]
+export function compared(l: Omit<List, 'far'>, there: Record<string, Asset[]>): { wrong: string[]; notes: string[] }
+export function trianglesOf(glb: Buffer): number
+export function heavyFar(counts: Record<string, number>, far: Far): { id: string; triangles: number; most: number }[]
 export function wanted(pieces: readonly { id: string; title: string; slot: string; model: string }[], dims: Record<string, { alone?: boolean }>, have: ReadonlySet<string> | ReadonlyMap<string, string>): { files: string[]; missing: Missing[] }
 export function room(id: string, to: string): Promise<string>
-export function works(to: string): Promise<{ files: string[]; missing: Missing[] }>
+export function works(to: string): Promise<{ files: string[]; missing: Missing[]; heavy: { id: string; triangles: number; most: number }[] }>
