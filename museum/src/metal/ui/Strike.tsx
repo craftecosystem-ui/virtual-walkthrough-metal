@@ -25,8 +25,9 @@ function Card({ at }: { at: Metal }) {
     document.addEventListener('keydown', f); return () => document.removeEventListener('keydown', f)
   }, [strike])
   const name = room(at).name
+  const [told, tellIt] = useState(false); useEffect(() => { if (!hits) return; const on = setTimeout(() => tellIt(true)), off = setTimeout(() => tellIt(false), 9000); return () => { clearTimeout(on); clearTimeout(off) } }, [hits]) // on a small screen the card opens for what it says
   return (
-    <section className="sk ui-panel ui-interactive" data-ui data-metal={at} data-close={!!nearest() || undefined} aria-label={name}>
+    <section className="sk ui-panel ui-interactive" data-ui data-metal={at} data-told={told || undefined} data-close={!!nearest() || undefined} aria-label={name}>
       <header><h2>{name}</h2><p role="status">{hits > 0 && (bell ? <>{t('bell.note', { name, note: t(`note.${NOTE[bell]}` as Key) })}<small>{t('bell.answer', { names: answers(bell).map((b) => room(b).name).join(', ') })}</small></> : t('cymbals.note'))}</p></header>
       <button type="button" className="gc-strike" aria-keyshortcuts="B" onClick={strike}><span key={hits} className="gc-wave" data-hit={hits > 0 || undefined} aria-hidden="true" /><b>{t(bell ? 'bell.strike' : 'cymbals.strike')}</b><kbd className="ui-kbd" aria-hidden="true">B</kbd></button>
       {!sound && <button type="button" className="ui-info__link" onClick={() => setPrefs({ sound: true })}>{t('hud.soundPlay')}</button>}

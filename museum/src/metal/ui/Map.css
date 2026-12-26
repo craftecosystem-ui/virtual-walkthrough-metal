@@ -51,6 +51,11 @@ html:is(:lang(hi), :lang(bn)) .mm-field text { font-size: 7.4px !important; text
 .mm-tools--kind button { appearance: none; border: 0; background: none; color: var(--ink); font: 500 11px/1.2 var(--font-ui); min-height: 26px; padding: 3px 9px; border-radius: 999px; cursor: pointer; } .mm-tools--kind button:hover { background: rgb(43 38 33 / .08); } .mm-tools--kind button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
 .mm-caption { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 8px; width: fit-content; max-width: 100%; margin: 8px auto 0; padding: 3px 12px 4px; border-radius: 999px; font: 500 12px/1.4 var(--font-ui); color: var(--ink); } .mm-caption b { font-weight: 700; } .mm-caption i { font-style: normal; color: var(--muted); }
 @media (max-width: 900px) { .st { --mm-w: min(250px, 34vw, 46vh); } }
+/* on a small screen with a mouse the map takes a third less room, and is itself again while one points at it or steps into it */
+@media (min-width: 641px) and (hover: hover) and (pointer: fine) and (max-width: 1440px), (min-width: 641px) and (hover: hover) and (pointer: fine) and (max-height: 860px) {
+  .st { --mm-w: min(200px, 18vw, 31vh); } .mm-corner .mm-card { transition: width .22s cubic-bezier(.2, .8, .3, 1); } .mm-corner .mm-card:is(:hover, :focus-within) { --map-w: min(300px, 27vw, 46vh); }
+}
+html.a11y-reduce-motion .mm-corner .mm-card { transition: none; } @media (prefers-reduced-motion: reduce) { .mm-corner .mm-card { transition: none; } }
 @media (pointer: coarse) { .mm-tools .ui-icon-btn { width: 36px; height: 34px; } .mm-tools--kind button { min-height: 34px; } }
 @media (max-width: 640px) { .st { --mm-w: min(214px, calc(100vw - 2 * var(--edge) - 172px)); } .mm-corner .mm-card { padding-top: 22px; } .mm-corner .mm { --drop: 28px; } .mm-tools--kind button { padding: 3px 7px; font-size: 10.5px; } }
 

@@ -8,3 +8,8 @@
 @media (pointer: coarse) { .sk .ui-kbd { display: none; } .sk .ui-info__link { min-height: 44px; } }
 @media (max-width: 640px) { .sk { width: 148px; padding: 10px 12px; gap: 8px; top: calc(50% - 40px); } .sk h2 { font-size: 1.1rem; } .sk .gc-strike { width: 96px; height: 96px; } .sk .gc-strike b { font-size: 13.5px; } }
 @media (max-height: 560px) { .sk { gap: 8px; padding: 8px 12px; } .sk .gc-strike { width: 88px; height: 88px; } }
+/* on a small screen with a mouse only the disc stands there; pointed at or stepped into, the whole card. Its words stay for screen readers. */
+@media (min-width: 641px) and (hover: hover) and (pointer: fine) and (max-width: 1440px), (min-width: 641px) and (hover: hover) and (pointer: fine) and (max-height: 860px) {
+  .sk:not(:hover, :focus-within, [data-told]) { width: auto; padding: 8px; gap: 0; } .sk:not(:hover, :focus-within, [data-told]) > :not(.gc-strike) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .sk:not(:hover, :focus-within, [data-told]) .gc-strike { width: 88px; height: 88px; padding: 0 10px; gap: 2px; } .sk:not(:hover, :focus-within, [data-told]) .gc-strike b { font-size: 12.5px; }
+}
