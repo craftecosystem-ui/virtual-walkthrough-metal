@@ -28,23 +28,23 @@
  },
  "totals": {
   "far": {
-   "works": 274,
-   "triangles": 1009038,
-   "bytes": 52064784,
+   "works": 275,
+   "triangles": 1013538,
+   "bytes": 52296628,
    "pictureMemoryMB": 370.2,
    "pictureMemoryOf": 121
   },
   "near": {
-   "works": 274,
-   "triangles": 18590048,
-   "bytes": 598804072,
+   "works": 275,
+   "triangles": 18719969,
+   "bytes": 602339780,
    "pictureMemoryMB": 5722.3,
    "pictureMemoryOf": 121
   },
   "full": {
-   "works": 274,
-   "triangles": 77686346,
-   "bytes": 1989181168,
+   "works": 275,
+   "triangles": 77975549,
+   "bytes": 1998025908,
    "pictureMemoryMB": 21666.1,
    "pictureMemoryOf": 121
   }
@@ -23774,6 +23774,60 @@
      "file": "web/pieces/b20242a4.full.glb",
      "triangles": 290000,
      "bytes": 10367536
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "81407a21",
+   "model": null,
+   "title": "Water pipe (huqqa)",
+   "titleAsGiven": null,
+   "room": "house",
+   "spot": 18,
+   "where": "house-east-18",
+   "height": 0.2,
+   "width": 0.1274,
+   "depth": 0.1118,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: height 20 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "rests on its rounded bottom, in the hollow of the cushion",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "hadassahphoto",
+   "holder": "L.A. Mayer Museum for Islamic Art, Jerusalem",
+   "number": "M 302-89",
+   "link": "https://sketchfab.com/3d-models/81407a21dfd443da896fcea1520ff86c",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": null,
+   "unknown": null,
+   "note": "The page tells no size. 20 cm is an estimate, from like vessels.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/81407a21.far.glb",
+     "triangles": 4500,
+     "bytes": 231844
+    },
+    "near": {
+     "file": "web/pieces/81407a21.glb",
+     "triangles": 129921,
+     "bytes": 3535708
+    },
+    "full": {
+     "file": "web/pieces/81407a21.full.glb",
+     "triangles": 289203,
+     "bytes": 8844740
     }
    },
    "made": null
