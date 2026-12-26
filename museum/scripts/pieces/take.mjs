@@ -20,6 +20,7 @@ const nobody = ownerless(list, JSON.parse(fs.readFileSync(new URL('owner-untold.
 for (const w of list) {
   const slot = slotOf(w), licence = licenceOf(w.licence)
   if (refused.has(w.id)) { left.push(`${w.id} ${w.room} ${w.spot}: not to be shown`); continue }
+  if (w.held) { left.push(`${w.id} ${w.room} ${w.spot}: held back, ${w.held}`); continue }
   if (nobody.has(w.id)) { left.push(`${w.id} ${w.room} ${w.spot}: its source names no owner`); continue }
   const held = heldBack(w.id, w, said[w.id], facts[w.id]); if (held.length) throw new Error(held.join('\n'))
   if (!w.files || !ids.has(slot) || !licence) { left.push(`${w.id} ${w.room} ${w.spot}: ${!w.files ? 'no files' : !licence ? `licence ${w.licence}` : `no stand ${slot}`}`); continue }
