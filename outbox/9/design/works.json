@@ -29,23 +29,23 @@
  },
  "totals": {
   "far": {
-   "works": 230,
-   "triangles": 806751,
-   "bytes": 42342268,
+   "works": 232,
+   "triangles": 815065,
+   "bytes": 42825304,
    "pictureMemoryMB": 392.2,
    "pictureMemoryOf": 129
   },
   "near": {
-   "works": 258,
-   "triangles": 17289937,
-   "bytes": 544976048,
+   "works": 260,
+   "triangles": 17439931,
+   "bytes": 550037140,
    "pictureMemoryMB": 6096.3,
    "pictureMemoryOf": 129
   },
   "full": {
-   "works": 258,
-   "triangles": 67867056,
-   "bytes": 1799237248,
+   "works": 260,
+   "triangles": 67916869,
+   "bytes": 1814162796,
    "pictureMemoryMB": 22866.6,
    "pictureMemoryOf": 129
   }
@@ -16523,18 +16523,18 @@
    "files": {
     "far": {
      "file": "web/pieces/c708ba67.far.glb",
-     "triangles": 5998,
-     "bytes": 212356
+     "triangles": 4712,
+     "bytes": 194296
     },
     "near": {
      "file": "web/pieces/c708ba67.glb",
      "triangles": 139698,
-     "bytes": 1642528
+     "bytes": 1911408
     },
     "full": {
      "file": "web/pieces/c708ba67.full.glb",
-     "triangles": 411184,
-     "bytes": 4814664
+     "triangles": 286416,
+     "bytes": 4603520
     }
    },
    "made": null
@@ -17285,6 +17285,60 @@
      "file": "web/pieces/bd1e9053.full.glb",
      "triangles": 410574,
      "bytes": 5056408
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "eb4366bd",
+   "model": null,
+   "title": "Head of Herakles refashioned as a weight",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 15,
+   "where": "market-west-2",
+   "height": 0.1108,
+   "width": 0.0522,
+   "depth": 0.0616,
+   "sizeAsStated": "Overall: 9.5 cm (3 3/4 in.)",
+   "sizeFrom": "scaled to the record: without the modern mount the scan was 9.8 cm high, now 9.5",
+   "sacred": false,
+   "weapon": false,
+   "rest": "rests on the lead; the modern mount, a brass block and a pin, lies below height 0 and goes into the stand",
+   "below": 0.01575,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Cleveland Museum of Art",
+   "holder": "Cleveland Museum of Art",
+   "number": "1971.71",
+   "link": "https://sketchfab.com/3d-models/eb4366bd955c4da181c4fac320cae971",
+   "record": "https://clevelandart.org/art/1971.71",
+   "date": "300–200 BCE",
+   "place": "Greece",
+   "material": "Bronze, lead",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/eb4366bd.far.glb",
+     "triangles": 4800,
+     "bytes": 256508
+    },
+    "near": {
+     "file": "web/pieces/eb4366bd.glb",
+     "triangles": 69994,
+     "bytes": 2718628
+    },
+    "full": {
+     "file": "web/pieces/eb4366bd.full.glb",
+     "triangles": 69994,
+     "bytes": 10051028
     }
    },
    "made": null
@@ -18069,6 +18123,60 @@
      "file": "web/pieces/a208074d.full.glb",
      "triangles": 300000,
      "bytes": 5628372
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "6b6ecc33",
+   "model": null,
+   "title": "Cash register",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": 26,
+   "where": "market-west-13",
+   "height": 0.512,
+   "width": 0.4839,
+   "depth": 0.3797,
+   "sizeAsStated": "height 51 cm, width 38 cm, length 47 cm",
+   "sizeFrom": "the file has its true size, checked against the record; with the crank it is 48.4 cm wide",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its base",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Regional Digitalisation Lab, MIK, Virtual Museums of Małopolska project",
+   "holder": "Museum of the Biecz Land",
+   "number": "KW/3434",
+   "link": "https://sketchfab.com/3d-models/6b6ecc33993d49939bd4c7633c795577",
+   "record": "https://muzea.malopolska.pl/en/objects-list/293",
+   "date": "Early 20th century",
+   "place": "Most probably Vienna, Austria",
+   "material": "Metal, nickel plating",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/6b6ecc33.far.glb",
+     "triangles": 4800,
+     "bytes": 244588
+    },
+    "near": {
+     "file": "web/pieces/6b6ecc33.glb",
+     "triangles": 80000,
+     "bytes": 2073584
+    },
+    "full": {
+     "file": "web/pieces/6b6ecc33.full.glb",
+     "triangles": 104587,
+     "bytes": 5085664
     }
    },
    "made": null

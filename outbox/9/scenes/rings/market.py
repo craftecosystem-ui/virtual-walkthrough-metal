@@ -30,7 +30,7 @@ class Market(Ring):
 
     BROAD = {"counter": 2.0, "goods": 2.2, "cloth": 6, "lane": 6, "slits": 1, "ends": 5, "hall": 4, "lantern": 5, "row": 5}  # broad warm light against dark walls; the works' own lamps stay as they are
 
-    BRIGHT = {"market-west-1": .75, "market-east-8": .78, "market-east-1": 3.4, "market-west-2": 1.45, "market-east-2": 1.5}  # dark iron wants more light than bronze
+    BRIGHT = {"market-west-1": .75, "market-east-8": .78, "market-east-1": 3.4, "market-west-2": 1.5, "market-east-2": 1.5}  # dark iron wants more light than bronze
 
     def __init__(self):
         super().__init__(ID)
@@ -761,7 +761,8 @@ class Market(Ring):
             if niche:  # a low block on the sill, so that the work stands forward and free
                 work = NAMED.get(q["id"], {}).get("work")
                 key = work == "11e31180"
-                b, t = (.24, .045) if key else (.32, .085)
+                small = work == "eb4366bd"  # a head as high as a hand stands on a slim dark post of its own; the modern mount below it goes into the post
+                b, t = (.24, .045) if key else (.12, .19) if small else (.32, .085)
                 if q["id"] in CASES:
                     big = any(v.get("scale", 1) > 1 for v in CASES[q["id"]])
                     self.case(q["id"], c, m, h, .46, .40 if big else .13)
@@ -769,7 +770,7 @@ class Market(Ring):
                     p = np.array([q["x"], q["z"]]) - f * 1.35 - g * 1.0
                     self.light("works", "SPOT", [p[0], 2.75, p[1]], 330, (1, .92, .80), .05, [q["x"], h + (.16 if big else .02), q["z"]], wide=20, blend=.7)
                     continue
-                self.add("blue", box((c[0], h, c[2]), (b, t, .17 if key else .24), m), "holders", 1)
+                self.add("blue", box((c[0], h, c[2]), (b, t, .17 if key else .12 if small else .24), m), "holders", 1)
                 h += t
                 if key:  # the key lies level on two forks
                     e_, o_ = np.array([math.cos(m), 0, math.sin(m)]), np.array([math.sin(m), 0, -math.cos(m)])
@@ -787,7 +788,7 @@ class Market(Ring):
                 self.tops[q["id"]] = {"top": h}
             f, g = np.array([math.sin(m), -math.cos(m)]), np.array([math.cos(m), math.sin(m)]) * (1 if m > 0 else -1)
             p = np.array([q["x"], q["z"]]) - f * 1.35 - g * 1.0
-            self.light("works", "SPOT", [p[0], 2.95, p[1]], 380 * self.BRIGHT.get(q["id"], 1), (1, .92, .80), .05, [q["x"], h + .12, q["z"]], wide=20, blend=.7)
+            self.light("works", "SPOT", [p[0], 2.95, p[1]], 380 * self.BRIGHT.get(q["id"], 1), (1, .92, .80), .05, [q["x"], h + (.26 if q["id"] == "market-west-13" else .05 if q["id"] == "market-west-2" else .12), q["z"]], wide=30 if q["id"] == "market-west-13" else 20, blend=.7)
 
     def plain(self):
         out = super().plain()
