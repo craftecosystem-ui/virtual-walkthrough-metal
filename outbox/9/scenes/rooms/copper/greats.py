@@ -217,7 +217,7 @@ def roll(t, name, look, w, seed):
     p = curve(POT_OUT, 4)
     S, R = arc(p), p[:, 0]
     px = TAU * ROLL / w
-    h = int(round(S[-1] / px))
+    h = 16 * int(round(S[-1] / px / 16))
     big, mid, fine = clouds(h, w, px, seed, True)
     a = (np.arange(w) + .5) / w * TAU
     v = (np.arange(h) + .5) * S[-1] / h

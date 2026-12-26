@@ -39,7 +39,7 @@ def main():
     p = ROOMS / "copper/room.json"
     q = json.loads(p.read_text(encoding="utf-8"))
     assert len(lights) == len(q["beams"])
-    q["beams"] = [b for b, l in zip(q["beams"], lights) if l["name"] in LIVE]
+    q["beams"] = [{**b, **({"dark": True} if l.get("dark") else {})} for b, l in zip(q["beams"], lights) if l["name"] in LIVE]
     for w in info["works"]:                               # each work in its true size, and its enlargement where it has one
         s = q["stands"][f"copper-{w['spot']}"]
         for k in ("scale", "pose", "shift"):
