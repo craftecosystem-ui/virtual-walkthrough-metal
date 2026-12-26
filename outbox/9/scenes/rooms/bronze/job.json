@@ -47,14 +47,14 @@
    "judge": "middle"
   },
   {
-   "name": "bay",
+   "name": "mule",
    "from": [
-    326.09,
-    7.736
+    163.42,
+    8.263
    ],
-   "az": 310.4,
+   "az": 179.0,
    "pitch": -8,
-   "fov": 56,
+   "fov": 54,
    "judge": "middle"
   },
   {

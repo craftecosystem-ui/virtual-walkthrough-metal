@@ -123,7 +123,7 @@ def flash(i, p, t, high):
         A, n = on(i, p[j], t[j], np.zeros(j.stop - j.start))
         e = high * np.sin(np.linspace(.12, math.pi - .12, len(A))) ** .6 * dice.uniform(.6, 1.1)
         way = unit(np.cross(n, unit(np.gradient(A, axis=0))))
-        G = np.stack([A + way * (w * .011) + n * (l * e[:, None] - (.004 if abs(w) > 1 else 0)) for w, l in ((-1.2, 0), (-.5, .6), (-.12, 1), (.12, 1), (.5, .6), (1.2, 0))])
+        G = np.stack([A + way * (w * .017) + n * (l * e[:, None] - (.004 if abs(w) > 1 else 0)) for w, l in ((-1.2, 0), (-.5, .6), (-.12, 1), (.12, 1), (.5, .6), (1.2, 0))])
         G[:, [0, -1]] -= n[[0, -1]] * .005
         N_ = normals(G)
         N_ = N_ * np.where(np.einsum("ijk,jk->ij", N_, n) < 0, -1.0, 1.0)[..., None]
@@ -141,10 +141,10 @@ def joined():
         if i in VERD:                                     # the green has long grown over them
             ways = []
         for t in ways:
-            flash(i, p, t, .0022)
+            flash(i, p, t, .0014)
         if i % 3 == 1 and i not in VERD:
             v = np.linspace(cuts[0] + .01, cuts[2] - .01, 40)
-            flash(i, np.full(40, .27 if i % 2 else .73), v, .0022)
+            flash(i, np.full(40, .27 if i % 2 else .73), v, .0014)
         for _ in range(2 if i % 2 else 1):
             wide, high = dice.uniform(.05, .11, 2)
             p0, t0 = dice.uniform(.16, .84), dice.uniform(.18, .86)
@@ -175,12 +175,12 @@ def riser(s, side, out, y0, y1, half, deep, seed, name="bays"):
     rnd = np.random.default_rng(seed)
     turn_ = rnd.uniform(0, 6.28, 6)
     tall = y1 - y0
-    v = np.r_[0, .012 / tall, np.linspace(.07, .93, 8), 1 - .022 / tall, 1 - .010 / tall, 1 - .003 / tall, 1]
+    v = np.r_[0, .012 / tall, np.linspace(.07, min(.93, 1 - .045 / tall), 8), 1 - .022 / tall, 1 - .010 / tall, 1 - .003 / tall, 1]
     inset = np.r_[-.004, .0, np.zeros(8), 0, .0015, .0075, .012]
     P = []
     for j, (h, i_) in enumerate(zip(v, inset)):
         rough = .006 * np.sin(2 * f + turn_[0] + 3 * h) + .004 * np.sin(5 * f + turn_[1] - 5 * h) + .005 * math.sin(9 * h + turn_[2])
-        g = k * (1 + .10 * (1 - h) ** 1.4) + (rough * (j < 11) - i_) / half
+        g = k * (1 + .10 * (1 - h) ** 1.4) + (rough * (1 if j < 9 else .5 if j == 9 else 0) - i_) / half
         P.append(s + (c * g * half)[:, None] * side + (d * g * deep)[:, None] * out + UP * (y0 + tall * h))
     P = np.array(P)
     n = normals(P)
@@ -248,13 +248,13 @@ def bays():
         aim = at + UP * (h + size[1] * .55)
         wide = 2 * math.degrees(math.atan(.62 * math.hypot(size[0], size[1]) / 3.6)) + 1.6
         e = -1 if BAYS[n][0] > 0 or n == 5 else 1    # no lamp hangs before or over the Buddha
-        k = {10: 1.0, 2: .88, 3: .60, 4: .63, 5: .75, 6: .55}.get(n, .64)                 # measured by look.py: each work 1.2 to 1.6 times as light as its own file
+        k = {10: 1.5, 2: .88, 3: .60, 4: .63, 5: .75, 6: .48}.get(n, .64)                 # measured by look.py: each work 1.2 to 1.6 times as light as its own file
         if n == 10:                                       # his own light, from low on the left: his shadow stands large on the calm field
             p = at - out * 1.42 + side * .85 + UP * (h + .11)
             to = at + UP * (h + .11) - (p - at - UP * (h + .11)) * 1.0 + UP * 1.70   # its lower edge ends at his feet: the block throws no shadow
             turned(q, "holders", "iron", soft([(.10, -h - .11), (.10, -h - .09), (.035, -h - .05), (.018, -h + .1), (.014, -.06), (.014, -.02)], .004), p, 20)
             hood(p, unit(to - p))
-            H.light("work", "SPOT", p + unit(to - p) * .06, 95, (1, .90, .76), size=.045, to=to, wide=74, blend=1.0)
+            H.light("work", "SPOT", p + unit(to - p) * .06, 66, (1, .90, .76), size=.045, to=to, wide=74, blend=1.0)
             lamp(at - out * 2.2 - side * 1.5 + UP * (h + 2.4), aim, k, wide)
             continue
         lamp(at - out * 2.35 + side * e * 1.35 + UP * (h + 2.7), aim, k, wide)
@@ -317,11 +317,11 @@ def buddha():
     mid = s + UP * (BASE + .74)
     ins = unit(H.at(math.pi, 1.0) - H.at(0, 0.0))
     side = np.cross(UP, ins)
-    lamp(s + ins * 3.0 + side * 1.5 + UP * 5.1, mid, .60, 19, (1, .86, .68), size=.09)
+    lamp(s + ins * 3.0 + side * 1.5 + UP * 5.1, mid, .52, 19, (1, .86, .68), size=.09)
     lamp(s + ins * 2.2 - side * 2.9 + UP * 4.2, mid, .20, 19, (1, .80, .58), size=.05, body=False)
     lamp(s - ins * 1.9 + side * 1.3 + UP * 5.9, head, .6, 9, (.92, .96, 1.0), size=.03, body=False)    # steep: it ends at the foot of the base, not before it
     # one soft pool on the cloth, behind head and shoulders seen from both doors
-    for g, k in ((-26, 330), (0, 290), (26, 330)):       # low, like a glow round him, from each door and from the front
+    for g, k in ((-26, 300), (0, 270), (26, 300)):       # low, like a glow round him, from each door and from the front
         a = math.radians(g)
         H.light("pool", "SPOT", H.at(a * .8, 4.3, 3.6), k, (1, .84, .62), size=.30, to=H.at(a, float(ground(a, 1.0)), 1.05), wide=66, blend=1.0)
 
