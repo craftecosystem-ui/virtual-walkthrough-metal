@@ -620,7 +620,7 @@ def stream(s, lip, c, tilt=24, R=.36, h=.74):
     sway = .005 * v * np.sin(9 * v)
     g = np.linspace(0, 2 * np.pi, m + 1)
     N = np.broadcast_to(np.stack([np.cos(g), 0 * g, np.sin(g)], -1), (n, m + 1, 3))
-    for name, skin, k, round_ in (("stream", "pour", .80, .15), ("streamedge", "pouredge", 1.0, .20)):  # nearly white; the edge, where one looks through less metal, orange
+    for name, skin, k, round_ in (("stream", "pour", .72, .15), ("streamedge", "pouredge", 1.0, .20)):  # nearly white; the edge, where one looks through less metal, orange
         P = np.stack([x[:, None] + k * thick[:, None] * np.cos(g), np.repeat(y[:, None], m + 1, 1), k * wide[:, None] * np.sin(g) + sway[:, None]], -1)
         grid(s, name, skin, P, N, np.stack([np.repeat((g / 2 / np.pi * round_)[None], n, 0), np.repeat((low + 2 - y)[:, None], m + 1, 1)], -1))
     return np.array([x[0], y[0], 0])
@@ -773,7 +773,7 @@ def build(q, lights):
             n = t["works"][i]
             lights.append(dict(name="work", kind="SPOT", at=to(seat["lamp"]), to=to(seat["at"] + seat["R"] @ [0, REST[n]["foot"] + .12, 0]), power=LIT.get(n, 40), colour=(1, .92, .80), size=.02, wide=62, blend=.8))
         lights.append(dict(name="treelight", kind="AREA", at=to((-1.4, 5.6, 4.2)), to=to((0, 4.3, 0)), power=75, colour=(1, .86, .66), size=(2.2, 1.0), spread=120))
-        lights.append(dict(name="treefoot", kind="AREA", at=to((.6, .10, 1.9)), to=to((0, 4.2, .2)), power=32, colour=(1, .50, .18), size=(2.6, .5), spread=140))
+        lights.append(dict(name="treefoot", kind="AREA", at=to((.6, .10, 1.9)), to=to((0, 4.2, .2)), power=(32, 58)[j], colour=((1, .50, .18), (1, .62, .34))[j], size=(2.6, .5), spread=140))
     for j, t in enumerate(GREAT):
         ex, ez, out = frame(t)
         here = out * t["r"]

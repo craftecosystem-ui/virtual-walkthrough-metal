@@ -501,7 +501,7 @@ def pour(t, n=256, tile=(.15, .1885)):
     a = .5 + .5 * np.sin(2 * np.pi * (5 * (x + bend)) + 1.4 * np.sin(2 * np.pi * (2 * x + y)))
     b = .5 + .5 * np.sin(2 * np.pi * (11 * (x + bend) + y) + 2)
     g = 1 - .22 * a ** 3 - .10 * b ** 2
-    save(ME, "pour", V(.010, .008, .007), .6, 0, slope(.0004 * wrap(g, 2), tile[0] / n, tile[1] / n), tile, t, glow=(np.clip(g, 0, 1), V(1.0, .52, .028) * 8))
+    save(ME, "pour", V(.010, .008, .007), .6, 0, slope(.0004 * wrap(g, 2), tile[0] / n, tile[1] / n), tile, t, glow=(np.clip(g, 0, 1), V(1.0, .47, .020) * 4.8))
 
 
 def pouredge(t, tile=(.20, .1885), n=256):
@@ -509,7 +509,7 @@ def pouredge(t, tile=(.20, .1885), n=256):
     y, x = np.meshgrid(np.arange(n) / n, np.arange(n) / n, indexing="ij")
     g = .62 + .20 * np.sin(2 * np.pi * (3 * x + .12 * np.sin(2 * np.pi * y))) + .12 * np.sin(2 * np.pi * (7 * x + y) + 1)
     grain = np.random.default_rng(77).random((n, n))
-    save(ME, "pouredge", V(.004, .003, .002), 1.0, 0, np.zeros((n, n, 2), np.float32), tile, t, glow=(np.clip(g, 0, 1), V(1.0, .24, .008) * 1.3), cut=(grain < .42).astype(np.float32), blend="add")
+    save(ME, "pouredge", V(.004, .003, .002), 1.0, 0, np.zeros((n, n, 2), np.float32), tile, t, glow=(np.clip(g, 0, 1), V(1.0, .20, .006) * 1.4), cut=(grain < .42).astype(np.float32), blend="add")
 
 
 def gridfar(t, n=256, tile=.4):
