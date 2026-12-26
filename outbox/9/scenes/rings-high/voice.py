@@ -582,7 +582,7 @@ def room():
     R.guests += [{**g, "at": flip(g["at"]), "turn": -g["turn"]} for g in W.guests]
     R.spots |= {k: (i, p * [-1, 1, 1], r) for k, (i, p, r) in W.spots.items()}
     halls(R)
-    settle(R, near=.4)
+    settle(R, near=.4, seen={"48ced6a3": 1.8, "a29553ec": .8})  # as drawn at fbad3a1; the post horn is bare metal, its middle value says little
     R.rows = [q for r in R.rows for q in thirds(r)]
     return R
 
@@ -640,7 +640,7 @@ SHOTS = {
     "mikiphone": (*(p * [-1, 1, 1] for p in before("west", 2, .2, 1.60, 1.6, (.02, 1.47))), 50),
     "masonic": (*(p * [-1, 1, 1] for p in before("west", 2, -1.35, 1.60, 1.6, (-1.16, 1.42))), 54),
     "posthorn": (*(p * [-1, 1, 1] for p in before("west", 0, -1.05, 1.62, 1.75, (-1.22, 1.44))), 46),
-    "sepia": (*(p * [-1, 1, 1] for p in before("west", 0, 1.45, 1.62, 1.8, (1.2, 1.55))), 46),
+    "sepia": (*(p * [-1, 1, 1] for p in before("west", 0, 1.45, 1.62, 1.8, (1.2, 1.86))), 46),
     "frigate": (*(p * [-1, 1, 1] for p in before("west", 1, 0.15, 1.6, 1.6, (0, 1.38))), 46),
     "cross": (*(p * [-1, 1, 1] for p in before("west", 3, 1.2, 1.62, 1.7, (1.04, 1.42))), 46),
     "caesar": (*(p * [-1, 1, 1] for p in before("west", 4, -1.3, 1.62, 1.9, (-1.16, 1.45))), 50),

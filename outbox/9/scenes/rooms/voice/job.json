@@ -1,44 +1,110 @@
 {
  "room": "voice",
  "web": true,
- "samples": 40,
+ "samples": 64,
  "seconds": 240,
  "exposure": 0.0,
  "sunPower": 0,
  "sky": 0.6,
  "look": "AgX - Medium High Contrast",
  "vignette": 0.1,
+ "bake": {
+  "samples": 21,
+  "size": 2048
+ },
+ "captures": [
+  {
+   "file": "cap-1.npy",
+   "at": [
+    11.45,
+    31.7,
+    -14.66
+   ],
+   "samples": 12,
+   "wide": 2048
+  },
+  {
+   "file": "cap-2.npy",
+   "at": [
+    18.39,
+    31.7,
+    -0.64
+   ],
+   "samples": 12,
+   "wide": 2048
+  },
+  {
+   "file": "cap-3.npy",
+   "at": [
+    11.96,
+    31.7,
+    14.25
+   ],
+   "samples": 12,
+   "wide": 2048
+  },
+  {
+   "file": "cap-4.npy",
+   "at": [
+    -11.45,
+    31.7,
+    -14.66
+   ],
+   "samples": 12,
+   "wide": 2048
+  },
+  {
+   "file": "cap-5.npy",
+   "at": [
+    -18.39,
+    31.7,
+    -0.64
+   ],
+   "samples": 12,
+   "wide": 2048
+  },
+  {
+   "file": "cap-6.npy",
+   "at": [
+    -11.96,
+    31.7,
+    14.25
+   ],
+   "samples": 12,
+   "wide": 2048
+  },
+  {
+   "file": "cap-7.npy",
+   "at": [
+    0.0,
+    32.0,
+    -18.2
+   ],
+   "samples": 12,
+   "wide": 2048
+  },
+  {
+   "file": "cap-8.npy",
+   "at": [
+    0.0,
+    32.0,
+    18.2
+   ],
+   "samples": 12,
+   "wide": 2048
+  },
+  {
+   "file": "cap-9.npy",
+   "at": [
+    19.71,
+    33.04,
+    -11.66
+   ],
+   "samples": 12,
+   "wide": 2048
+  }
+ ],
  "shots": [
-  {
-   "name": "voice-group",
-   "eye": [
-    4.93,
-    31.42,
-    -14.449
-   ],
-   "at": [
-    9.054,
-    31.55,
-    -12.407
-   ],
-   "fov": 62,
-   "judge": "middle"
-  },
-  {
-   "name": "voice-mouth",
-   "eye": [
-    7.275,
-    31.42,
-    -12.998
-   ],
-   "at": [
-    8.855,
-    31.3,
-    -12.026
-   ],
-   "fov": 58,
-   "judge": "middle"
-  },
   {
    "name": "door",
    "eye": [
@@ -98,6 +164,21 @@
    "judge": "middle"
   },
   {
+   "name": "voice-gong4",
+   "eye": [
+    17.428,
+    31.42,
+    -11.535
+   ],
+   "at": [
+    21.949,
+    32.4,
+    -12.981
+   ],
+   "fov": 74,
+   "judge": "middle"
+  },
+  {
    "name": "voice-hunt",
    "eye": [
     7.341,
@@ -136,7 +217,7 @@
    ],
    "at": [
     -9.401,
-    31.35,
+    31.66,
     -13.072
    ],
    "fov": 46,
@@ -187,6 +268,5 @@
    "fov": 50,
    "judge": "middle"
   }
- ],
- "judge": true
+ ]
 }
