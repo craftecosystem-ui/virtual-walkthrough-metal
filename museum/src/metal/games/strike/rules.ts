@@ -130,8 +130,8 @@ export function judge(q: Iron, n: Tally): Finding[] {
 }
 /** Whether a lantern stays on it. */
 export const holds = (q: Iron) => turnOf(q) >= OPEN
-/** For the best result: a hundred at most. */
-export const marks = (l: readonly Finding[]) => 40 + 12 * l.filter((f) => /fine|round|broad|middle|few/.test(f)).length - (l.includes('cold.some') ? 6 : 0) - (l.includes('point.burnt') ? 10 : 0)
+/** For the best result: a hundred at most, and under fifty for a hook too open to hold the lantern. */
+export const marks = (l: readonly Finding[]) => Math.min(l.includes('curve.open') ? 49 : 100, 40 + 12 * l.filter((f) => /fine|round|broad|middle|few/.test(f)).length - (l.includes('cold.some') ? 6 : 0) - (l.includes('point.burnt') ? 10 : 0))
 /** How a blow sounds. 0 cold to 1 like clay: how high it rings (hertz), how long (seconds), how loud the ring and the thud. */
 export function toneOf(soft: number, step: Step) { const s = Math.max(0, Math.min(1, soft)), horn = step === 'bend' ? 0.84 : 1; return { ring: (1480 - 260 * s) * horn, long: 1.7 - 1.35 * s, bright: 0.5 - 0.41 * s, thud: 0.3 + 0.5 * s, low: 150 - 40 * s } }
 /** The hook as it may become, for the drawing beside the game: made here by the same rules, by blows on iron that stays hot. */

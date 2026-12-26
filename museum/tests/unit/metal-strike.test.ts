@@ -49,6 +49,7 @@ test('the punch comes through only from the other side', () => {
   const q = R.fresh(); for (let i = 0; i < 9; i++) { heat(q, true); R.strike(q, 'punch', 17) } assert.equal(q.hole!.depth, R.HALF); assert.equal(R.strike(q, 'punch', 17).kind, 'over'); R.turnOver(q); assert.ok(!R.canTurnOver(q)); heat(q, true); for (let i = 0; i < 9; i++) R.strike(q, 'punch', 17); assert.equal(q.hole!.depth, 1)
   const early = R.fresh(); R.strike(early, 'punch', 17); R.turnOver(early); assert.ok(!early.hole!.over, 'not before the punch feels the anvil')
 })
+test('a hook that cannot hold the lantern stays under fifty', () => { assert.equal(R.marks(['point.fine', 'curve.open', 'plate.broad', 'hole.middle', 'heats.few', 'cold.none']), 49); assert.equal(R.judge(R.fresh(), { heats: 1, blows: 0, cold: 0 })[1], 'curve.open') })
 test('the drawing beside the game shows a good hook', () => { const f = R.judge(R.model(), { heats: 3, blows: 40, cold: 0 }); assert.equal(R.marks(f), 100, `${f}`) })
 test('nothing in it ever becomes a broken number', () => {
   const q = R.fresh(); let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647
