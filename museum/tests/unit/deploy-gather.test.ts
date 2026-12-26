@@ -26,10 +26,10 @@ test('another file under the same name, or none, is wrong; a newer bake is only 
   const r = compared(l(), more); assert.deepEqual(r.wrong, []); assert.equal(r.notes.length, 2); assert.match(r.notes[0], /brass: bake 0000001 .* newer/); assert.match(r.notes[1], /iron: bake 0000003 .* not entered/)
 })
 test('a bake whose check is open is taken only from the run that is named, with its reason, and while it is kept there', () => {
-  const open = { bake: 'c4530c7', expose: 0, run: 51, open: 'its far model is allowed since then', zip: D, skins: D }, v = l() as ReturnType<typeof list>, r = there() as Record<string, object[]>; v.rooms.voice = open
+  const open = { bake: 'c4530c7', expose: 0, run: 51, open: 'its far model is allowed since then', zip: D, skins: D }, v = l() as ReturnType<typeof list>, r = there() as unknown as Record<string, never[]>; v.rooms.voice = open
   assert.deepEqual(archives(v).filter((a) => a.from === 'run-51').map((a) => a.zip), ['voice-c4530c7-check-open.zip', 'voice-c4530c7-check-open-skins.zip']); assert.deepEqual(faults(v), [])
   assert.match(faults({ ...v, rooms: { voice: { ...open, open: undefined } } } as never).join(), /why it is taken/); assert.match(faults({ ...v, refused: { 'voice-c4530c7.zip': 'dark' } } as never).join(), /REFUSED: dark/)
-  assert.match(compared(v, r).wrong.join(), /keeps its bake no longer/); r['run-51'] = [{ name: 'baked', expired: true }]; assert.equal(compared(v, r).wrong.length, 2); r['run-51'] = [{ name: 'baked', expired: false, expires_at: '2027-01-09' }]; assert.deepEqual(compared(v, r), { wrong: [], notes: ['voice-c4530c7-check-open.zip lies in run-51 until 2027-01-09'] })
+  assert.match(compared(v, r).wrong.join(), /keeps its bake no longer/); r['run-51'] = [{ name: 'baked', expired: true } as never]; assert.equal(compared(v, r).wrong.length, 2); r['run-51'] = [{ name: 'baked', expired: false, expires_at: '2027-01-09' } as never]; assert.deepEqual(compared(v, r), { wrong: [], notes: ['voice-c4530c7-check-open.zip lies in run-51 until 2027-01-09'] })
 })
 test('a work is missing unless every step that is asked for is there; its support and its enlargement come along', () => {
   const p = (id: string) => ({ id, title: id, slot: 'x-1', model: `/pieces/${id}` }), r = wanted([p('a'), p('b'), p('c')], { b: { alone: true } }, new Set(['a.far.glb', 'a.glb', 'a.full.glb', 'a.rest.glb', 'b.glb', 'c.far.glb', 'z.glb', 'a-large.glb', 'a-large.far.glb', 'z-large.glb']))
