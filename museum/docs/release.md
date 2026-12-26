@@ -12,14 +12,14 @@ State of 26 December 2026.
 |---|---|---|
 | The outside: sky, great Bell, chain | bake `2` | a look; its mirror panoramas still show the old rooms; the sky with hills |
 | Crossings between the bells | bake `2` | a look |
-| Copper | bake `a1adaa4`, seen in a browser | the brighter bake that is being made |
+| Copper | bake `6ee3cbb`; the one before it was seen in a browser | a look; its shadow maps, which the engine cannot read yet |
 | Brass | bake `682f770` | a look at it in a browser |
 | Iron | bake `8354723` | a look; 89 MB when one stands close, over the 60 MB we aim at |
 | House, a later floor | bake `e8edd7b` | a new bake; `1817e17` is refused, its lamps make the works white |
 | Silver | bake `0c19645` | a look; works at silver-3, -4, -5 and -9 |
 | Gold | bake `9a7034b` | packed with the outside around it, a look; its next bake `gold-i` is being made |
 | Bidri | nine works | the bake |
-| Bronze | | the bake and its nine works |
+| Bronze | its nine works | the bake |
 | Thread (Dhokra) | works | the bake; `36c0227` was for judging only |
 | Lamp | one work | the bake; 34 works of the present list, or the new list of works in its place |
 | Crown | one work | the bake; the hall is being thought out anew, twelve works |

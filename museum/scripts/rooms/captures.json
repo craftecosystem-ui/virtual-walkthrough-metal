@@ -5,7 +5,7 @@
     "cap-4.npy": { "parts": ["dishin"] },
     "cap-5.npy": { "parts": ["dishout", "bowlout"] },
     "cap-6.npy": { "parts": ["pot"] },
-    "cap-7.npy": { "parts": ["wall", "cap", "standb", "standc"] }
+    "cap-7.npy": { "parts": ["wall", "cap", "standb", "standc"] }, "cap-8.npy": { "parts": ["low", "floor", "isle"] }
   },
   "gold": { "cap-2.npy": { "parts": ["hem", "night", "dome", "panel"], "turns": true } }
 }
