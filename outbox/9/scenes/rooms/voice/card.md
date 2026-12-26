@@ -14,7 +14,7 @@
 | Leaves | 846 in each half on four rails, 46 cm long |
 | Metals | spun and hammered brass and red bronze, kept deeper than the works; patina in folded sheets; leaves with chased ribs; tubes of the west in pale brass |
 | Stands | places in `design/plan.mjs` (`HORNS`), built by `scenes/rings-high/voice.py`. Figures stand on a round base of their own (`FIGURES`), never in a mouth |
-| Works | taken over from the archives by `scenes/rings-high/take.py`; all 22 places of the east have theirs, and ten of the west with one herald. A place whose work has no file yet stays empty; nothing stands in for it. Small ones stand in true size before an enlargement. What cannot stand has a holder: `PINS`, `HOOKS`, `SOCKET`, `LIFT` |
+| Works | taken over from the archives by `scenes/rings-high/take.py`; all 22 places of the east have theirs, and twelve of the west with one herald. A place whose work has no file yet stays empty; nothing stands in for it. Small ones stand in true size before an enlargement. What cannot stand has a holder: `PINS`, `HOOKS`, `SOCKET`, `LIFT` |
 | Light on the works | one steep lamp and a weaker one from the side for each; the strength follows the measured brightness of its metal (`SHINE`, `LIGHT`), brown bronze gets a warmer lamp (`BROWN`) |
 | For the engine | each half is cut in three pieces, `*.east-1` to `*.east-3` and the same for the west, bearings in `parts` of `room.json`: draw only what is in sight. `v-leaf.*`, `v-horn.*`, `v-garland.*` carry `TEXCOORD_2` and `TEXCOORD_3`, explained at `wave` in `voice.py`; speed and swing in `leaves.py`. Eight places for panoramas in `captures`, globes under a shade in `shades` |
 | Where nobody walks | `blocked` in `room.json`: outlines round the feet and tubes of the sheaves, the gongs and the great horns, reckoned from the shapes |
@@ -22,4 +22,9 @@
 
 Build: `bash scenes/rings-high/make.sh voice` (shapes only) or `rooms/voice/job.json` on GitHub.
 
-**State, 26 December 2026.** Baked whole, east and west, as `voice-c4530c7`; its pictures are in `pictures/`. Each work's lamps are set from the brightness of its own file (`measure.py`): the works seen near stand between 0.9 and 1.5 times their file. The stored light of small parts is smoothed piece by piece (`calm.py`). 248,975 faces; far model 39,981. The room check has no remark but the far model, whose limit has been raised to 40,000 since. In the west places 4, 12 and 16 have gone to the House; 3, 5 to 8, 11, 15, 20 and 22 have no work yet and are not built.
+**State, 26 December 2026.** Baked whole, east and west, as `voice-4c7f8e3`; its pictures are in `pictures/`. 250,275 faces; far model 39,903 of 40,000; the room check holds. Each work's lamps are set from the brightness of its own file (`measure.py`), and the small works seen near stand between 0.8 and 2 times their file; only the telegraph key is too dark in the stored picture (0.4 times).
+
+- `beams.json` is the whole list of lamps for the engine, made from the bake by `lamps.py`: the 491 lamps of the bake in their order, the two of the key (275 and 276) twice as strong, then the 16 bell-shaped hall lamps as wide cones.
+- The telephone has no back in its scan: it hangs before a pale disc that shuts the throat of its horn. Its height of 35 cm is an estimate, and its label must say so.
+- In the west 3, 5, 8, 11, 15, 20 and 22, and the south place of the hall, have no work in this bake; 4, 12 and 16 have gone to the House.
+- `voice.py` already has the supports for works to come at 3, 5, 11, 22 and in the south of the hall (`PLACED`, `RODS`, `NAILED`, `FIGURES`); each is built only when its work stands in `design/works.json`, and needs a new bake. The plan has their places. The next bake also sets the hooks of the telephone 2.4 cm higher.

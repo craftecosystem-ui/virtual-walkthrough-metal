@@ -19,7 +19,7 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Bronze Bell | 10 | 10 | 0 | 6 |
 | Brass Bell | 11 | 6 | 5 | 0 |
 | Thread Bell | 15 | 5 | 10 | 5 |
-| Iron Bell | 11 | 8 | 3 | 0 |
+| Iron Bell | 12 | 8 | 4 | 0 |
 | Bidri Bell | 9 | 9 | 0 | 0 |
 | Silver Bell | 8 | 8 | 0 | 0 |
 | Gold Bell | 11 | 5 | 6 | 0 |
@@ -29,7 +29,7 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Fire | 8 | 6 | 2 | 0 |
 | Body | 24 | 13 | 11 | 0 |
 | Sky | 6 | 5 | 1 | 0 |
-| **All** | **206** | **150** | **56** | **47** |
+| **All** | **207** | **150** | **57** | **47** |
 
 Works that lie in two rooms: 1. They stand in the row of each room and count once in all.
 
@@ -65,6 +65,7 @@ Name the author, link the licence, say what was changed. These are the works und
 | Thread Bell | [Bronze horse](https://sketchfab.com/3d-models/1eb5391a2e024243847caf107b39e5a8) | Global Digital Heritage and GDH-Afrika | Museum of Archaeology, Paleontology, and Science (MAPS) |
 | Thread Bell | [Tunjo, votive figure](https://sketchfab.com/3d-models/29da1ea9761d4eaea1a181abe225727d) | The Hunt Museum | The Hunt Museum, Limerick |
 | Thread Bell | [Tunjo, votive figure](https://sketchfab.com/3d-models/ea455bf6fc7e49e696dfa01da65d8303) | The Hunt Museum | The Hunt Museum, Limerick |
+| Iron Bell | [Anchor of the USS Monitor](https://sketchfab.com/3d-models/6acb87f879cf4475b9fd3798bf0e3fb0) | NOAA's Monitor National Marine Sanctuary | Raised by NOAA, shown at The Mariners' Museum and Park, Newport News |
 | Iron Bell | [Sword guard with Yoshitsune, Benkei and a plum tree](https://sketchfab.com/3d-models/05ba93c652524bd3a31d57306e84835b) | Museum für Kunst und Gewerbe Hamburg | Museum für Kunst und Gewerbe Hamburg |
 | Iron Bell | [Iron with a rooster, filled with coals](https://zenodo.org/records/17749998) | Miladinov, Peter, Kamburov, Cyril | Specialized Museum of Carving and Iconography, Tryavna, Bulgaria (Raykova House) |
 | Iron Bell | [Door lock from a burnt house](https://sketchfab.com/3d-models/1fce28ba5c2e499f920552fa856941d1) | Abigail Gancz | North Carolina Archaeological Collection, Research Laboratories of Archaeology, University of North Carolina at Chapel Hill |
