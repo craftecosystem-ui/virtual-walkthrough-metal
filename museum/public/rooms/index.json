@@ -21501,6 +21501,7 @@
    }
   },
   "silver": {
+   "waits": true,
    "aims": false,
    "covers": [
     "silver"

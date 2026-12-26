@@ -11,7 +11,7 @@ const R = P.SHAFT.r, OUT = R + P.SHAFT.wall, STOPS = (['mouth', 'house', 'market
 const walls = colliderOf(roughOf(P.MUSEUM, { r: R, wall: P.SHAFT.wall, low: -1, high: P.FLOORS.crown, gong: P.THE_GONG, stops: STOPS }))
 type Space = (typeof P.MUSEUM.spaces)[number]
 const ROOM = new Map(P.LAYOUT.rooms.map((r) => [r.id, r])), EYE = 1.65
-const DOORS = P.MUSEUM.spaces.filter((q) => q.kind === 'door'), inDoor = (p: THREE.Vector3) => DOORS.some((q) => q.out.holds(p.x, p.z) && q.floors(p.x, p.z).some((f) => p.y > f - 0.5 && p.y < f + 3))
+const DOORS = P.MUSEUM.spaces.filter((q) => q.kind === 'door'), inDoor = (p: THREE.Vector3, by = 0) => DOORS.some((q) => q.out.holds(p.x, p.z, -by) && q.floors(p.x, p.z).some((f) => p.y > f - 0.5 && p.y < f + 3))
 type Look = (e: { x: number; y: number; z: number }) => Seen | null
 
 function spaceAt(x: number, y: number, z: number) {
@@ -34,7 +34,7 @@ function missed(look: Look, eyes: THREE.Vector3[], turns: number, tilts: number[
         // out of a doorway into nothing: that is the rock beside it, over the low walls the rough model gives a door
         if (!s) { gap += 0.35; p.addScaledVector(d, -0.35); if (gap > 1.3 || inDoor(p)) break; continue }
         gap = 0; roof = s; if (s.kind !== 'room') continue
-        found++; if (!seen.rooms.has(s.id)) { if (inDoor(p)) continue; // still in the doorway, whose jambs two rooms share
+        found++; if (!seen.rooms.has(s.id)) { if (inDoor(p, 0.35)) continue; // still at the doorway, whose jambs two rooms share; the table knows it to the same 0.35 m
           lost.add(`${s.id} from ${e.toArray().map((v) => v.toFixed(1)).join()}`); break }
       }
     }
