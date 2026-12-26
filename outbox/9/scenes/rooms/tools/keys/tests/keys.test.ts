@@ -83,3 +83,9 @@ test('the engine stops the visitor at the same outline: no post reaches over it,
     const xs = poly.map((p) => p[0]), zs = poly.map((p) => p[1]); for (let x = Math.min(...xs); x <= Math.max(...xs); x += 0.05) for (let z = Math.min(...zs); z <= Math.max(...zs); z += 0.05) if (inside(poly, x, z)) assert.ok(l.some((d) => Math.hypot(d.x - x, d.z - z) < d.r + BODY), `a visitor stands at ${x}, ${z}`)
   }
 })
+test('pour: the metal runs only while the ladle is over, and the cup cools slowly after it', () => {
+  for (let i = 0; i <= 480; i++) { const t = i / 480, run = EASE.stream(t); assert.ok(run >= 0 && run <= 1); if (run > 0) assert.ok(EASE.pour(t) > 0.85, `at ${t} metal falls from a ladle that hangs level`) }
+  assert.equal(EASE.stream(0.4), 1); assert.equal(EASE.stream(0), 0); assert.equal(EASE.pour(0), 0); assert.equal(EASE.pour(1), 0)
+  const p = { part: 'stream', kind: 'stretch' as const, at: [0, 0, 0], axis: [0, 1, 0], period: 48, low: 0.001, ease: 'stream', coals: { part: 'cup', low: 0.2, high: 1.6 } }
+  assert.ok(glowOf(p, 0.4 * 48) > 1.59); assert.ok(glowOf(p, 0.7 * 48) < 1); assert.ok(glowOf(p, 0.99 * 48) < 0.25)
+})
