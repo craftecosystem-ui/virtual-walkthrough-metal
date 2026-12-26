@@ -209,7 +209,7 @@ def build(q, R):
         o = A - whole[-4 if row else 3]
         o /= np.maximum(np.linalg.norm(o, axis=1, keepdims=True), 1e-9)
         w = ((.016 + .020 * R.square) * np.minimum(1, np.linalg.norm(whole[-1] - whole[0], axis=1) / .30))[:, None]
-        prof = [(-1, 0, .0006), (-.9, 0, .0030), (0, .0005, .0030), (0, .0035, .0015), (0, .0048, -.004), (0, .0048, -THICK + .004), (0, .0035, -THICK - .0015), (0, .0005, -THICK - .0030), (-.9, 0, -THICK - .0030), (-1, 0, -THICK - .0006)]
+        prof = [(-1, 0, .0020), (-.9, 0, .0038), (0, .0005, .0038), (0, .0035, .0015), (0, .0048, -.004), (0, .0048, -THICK + .004), (0, .0035, -THICK - .0015), (0, .0005, -THICK - .0038), (-.9, 0, -THICK - .0038), (-1, 0, -THICK - .0020)]
         P = np.stack([A + o * (k * w + p) + nn * z for k, p, z in prof])
         M = smooth_normals(P)
         if (M[4, R.n // 2] * o[R.n // 2]).sum() < 0:
