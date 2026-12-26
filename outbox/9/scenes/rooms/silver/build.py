@@ -456,15 +456,17 @@ def shapes():
     (HERE_OUT / "slits.json").write_text(json.dumps([{"az": k, "from": SLIT["lo"], "to": SLIT["hi"], "half": np.stack([y, half(y)], 1).round(3).tolist()} for k in (0, 90, 180, 270)]))
     r4 = lambda p: [round(float(v), 4) for v in p]
     before = lambda m, u, w: frame(m)[0](u, w, 1.7)
+    # only what is hammered bright mirrors the strips of light; wall, floor, fence and dark metal get panoramas without them, or they show flat sheets with straight sides
     places = (
-        (pos(-1.5, -1.9, 1.7), "before the fountain", ("water", "rim", "arm", "block", "glade")),
-        (before("new", -.2, -1.5), "before the disc next to the door", ("new", "lace")),
-        (before("half", -.2, -1.5), "before the half disc", ("half",)),
-        (before("old", .2, -1.5), "before the disc deep in the room", ("old",)),
-        (pos(-1.5, -1.6, 3.3), "before the full moon", ("full",)),
-        (pos(2.2, -2.2, 9.0), "up in the bell", ("frontA", "frontB", "backA", "backB", "sheet", "ring", "back")),
+        (pos(-1.5, -1.9, 1.7), "before the fountain", ("water", "rim"), True),
+        (before("new", -.2, -1.5), "before the disc next to the door", ("new", "lace"), True),
+        (before("half", -.2, -1.5), "before the half disc", ("half",), True),
+        (before("old", .2, -1.5), "before the disc deep in the room", ("old",), True),
+        (pos(-1.5, -1.6, 3.3), "before the full moon", ("full",), True),
+        (pos(2.2, -2.2, 9.0), "up in the bell", ("frontA", "frontB", "backA", "backB", "sheet", "ring"), False),
+        (pos(-1.5, -1.9, 1.7), "the floor and all that stands dark on it", ("back", "dark", "darkb", "darkc", "band", "block", "arm", "glade", "fence", "valance", "iron"), False),
     )
-    H.finish(shown, dict(tops=tops, blocked=blocked, captures=[{"file": f"cap-{i + 1}.npy", "at": r4(a), "what": b, "for": list(c)} for i, (a, b, c) in enumerate(places)]))
+    H.finish(shown, dict(tops=tops, blocked=blocked, captures=[{"file": f"cap-{i + 1}.npy", "at": r4(a), "what": b, "for": list(c), "strips": d} for i, (a, b, c, d) in enumerate(places)]))
     middle = [(k, max(.006, v * 2)) for k, v in NEAR]
     web.export(ME, q, NEAR, FAR, DENSE, skip_far=("glade", "cups", "arms", "boss", "channel", "lace", "lacewire", "holder", "felt", "wires"), middle=middle, skip_middle=("lacewire",))
 
