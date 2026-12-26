@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { afterEach, it } from 'node:test'
 import { ENGLISH, langsOffered, LANGS, relaid } from '../../src/metal/i18n/core'
+import { LANGUAGES } from '../../src/metal/i18n/languages'
 import { ALL, fitting, offerOf } from '../../src/metal/market/offer'
 import { CATEGORIES, FINISHES, KINDS, STONES, TALL } from '../../src/metal/market/types'
 import { hold, setting, SETTINGS, stand } from '../../src/metal/sutradhar/settings'
@@ -28,7 +29,7 @@ afterEach(() => { hold(undefined); stand({ room: undefined, lang: undefined, qua
 
 it('offers what the museum has, by its own names', () => {
   const same = (a: readonly string[], b: readonly string[], what: string) => assert.deepEqual([...a].sort(), [...b].sort(), what)
-  same(options('games', 'stamps'), ids(SEALS), 'seals'); same(options('walks', 'moments'), ids(MOMENTS), 'moments'); same(options('walks', 'photoPlaces'), ids(FRAMES), 'views'); same(options('rooms', 'order'), ids(ZONES), 'rooms'); same(options('languages', 'list'), ids(LANGS), 'languages')
+  same(options('games', 'stamps'), ids(SEALS), 'seals'); same(options('walks', 'moments'), ids(MOMENTS), 'moments'); same(options('walks', 'photoPlaces'), ids(FRAMES), 'views'); same(options('rooms', 'order'), ids(ZONES), 'rooms'); same(options('languages', 'list'), ids(LANGUAGES), 'languages')
   same(options('home', 'tips'), [...fs.readFileSync('src/metal/ui/Threshold.tsx', 'utf8').match(/const TIPS = (.*)/)![1].matchAll(/'(\w+)'/g)].map((m) => m[1]), 'tips')
   same(options('bazaar', 'categories'), ids(CATEGORIES), 'goods'); same(options('bazaar', 'orders'), ids(KINDS), 'orders'); same(options('bazaar', 'stones'), ids(STONES), 'materials'); same(options('bazaar', 'finishes'), ids(FINISHES), 'surfaces')
   const panel = fs.readFileSync('src/metal/ui/Panel.tsx', 'utf8'), from = panel.indexOf('export const ENTRIES'), entries = [...panel.slice(from, panel.indexOf('\n]', from)).matchAll(/^ {2}\{ id: '(\w+)'/gm)].map((m) => m[1])
