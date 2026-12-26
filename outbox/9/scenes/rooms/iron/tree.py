@@ -12,10 +12,12 @@ import numpy as np
 import layout as Y
 from bars import UP, band, bar, coil, even, head, petal, twisted, wire
 from parts import box, unit, way
+from split import Arm, Body, collar
 
 # the bar stands a little to one side: so its arms cross the lowest row of holes in the two widest gaps
 FOOT, SPLIT, THICK = (.40, 1.85), 2.14, .56
 HEADROOM = 2.10
+CROTCH, WARM = 2.12, 1.66  # the bottom of the cut, and the collar under which the heat ends
 NEAR = math.radians(.12)  # a quarter of a degree is kept free round every hole; half of that may go
 
 
@@ -28,6 +30,11 @@ def holes(H):
             y = float(F.y_of_s(r["s"]))
             out.append(F.point(float(F.angle(x0 + r["f"] * wq)), F.r(y), y))
     return H.at(math.radians(Y.SPOT[0]), Y.SPOT[1], 1.62), np.array(out)
+
+
+_h = THICK / 2
+# the four parts of the bar, as seen by the smith who stands before it: breadth and depth of each
+CELL = {(i, j): (*((0, _h) if i > 0 else (-_h, 0)), *((0, _h) if j < 0 else (-_h, 0))) for i in (-1, 1) for j in (-1, 1)}
 
 
 class Tree:
@@ -121,7 +128,7 @@ class Tree:
             self.missed.append((name, best[0]))
         return best[1]
 
-    def limb(self, way_, a, b, name, hot=(True, True), curl=0, twist=None, low=False, step=.17, fixed=1, dry=False):
+    def limb(self, way_, a, b, name, hot=(True, True), curl=0, twist=None, low=False, step=.17, fixed=1, dry=False, cell=None):
         """A square branch through the places way_, a thick where it begins and b where it ends."""
         W = np.array([self.at(*p) for p in way_])
         n = len(W)
@@ -152,13 +159,16 @@ class Tree:
         T = unit(np.gradient(L, axis=0))
         ref = unit(np.cross(T[len(T) // 2], UP) + 1e-3)
         front = np.zeros_like(L)
-        f = unit(ref - T[0] * (ref @ T[0]))
+        f = -self.Z if cell else unit(ref - T[0] * (ref @ T[0]))
         for i in range(len(L)):
             f = unit(f - T[i] * (f @ T[i]))
             front[i] = f
+        if cell:
+            self.arms.append(Arm(L, s, front, w, w, cell))
+            return L, s, front, w
         h = None
         if hot[0] or hot[1]:
-            up, down = .012 + .85 * s, .012 + .85 * (z - s)
+            up, down = .012 + s, .012 + (z - s)
             h = up if not hot[1] else down if not hot[0] else np.minimum(up, down)
             if hot[0] and hot[1]:
                 h = np.minimum(h, .985)
@@ -214,32 +224,37 @@ class Tree:
                 wire(self.q, "tendrils", P, unit(np.cross(g[0], g[4]) + 1e-4), .042, .018)
 
     def trunk(self):
+        """The bar and its four arms are one body: slit crosswise and opened."""
         q = self.q
         x, z = FOOT
-        y = np.r_[0, .06, .14, .24, np.linspace(.40, SPLIT, 14)]
-        f = -self.Z
-        P = np.array([self.at(x, v, z) for v in y])
-        g = THICK * (1 + .30 * np.exp(-y / .10))
-        bar(q, "tree", P, f, g, g, 390, twisted(y, (.62, 1.62, 1)), hot=.012 + .80 * (SPLIT - y), edge=.017, rough=.018)
-        for h, k in ((.36, 1.10), (1.86, 1.08)):
-            band(q, self.at(x, h, z), UP, f, THICK * k, THICK * k, .11, int(h * 10), rivet=.045)
-        c = self.at(x, 0, z)
+        c, h = self.at(x, 0, z), THICK / 2
+        turn = lambda y: twisted(y, (.62, 1.56, 1)) - math.pi / 2
+        y = np.r_[0, .05, .12, .22, .36, .50, np.linspace(.62, 1.56, 12), WARM, CROTCH - np.array([.34, .27, .20, .14, .09, .05, .02])]
+        self.H.bodies["slit"] = self.body = Body(c, -self.Z, h, CROTCH, y, WARM, self.arms, turn=turn, seed=390)
+        self.body.add(q, "split", "slit")
+        for v, k in ((.36, 1.02), (WARM, 1.0)):
+            collar(q, "split", c + UP * v, -self.Z, h * k + .004, .070, .030, .11, int(v * 10))
         box(q, "tree", "forged", (c - self.X * .52)[[0, 2]], (c + self.X * .52)[[0, 2]], 1.04, .034, 0, .010)
         for i in (-1, 1):
             for j in (-1, 1):
                 head(q, c + self.X * i * .43 + self.Z * j * .43 + UP * .034, UP, .042, 5 * i + j)
 
-    def build(self):
+    def firsts(self):
         x, z = FOOT
-        self.trunk()
-        o, a = THICK / 4, THICK / 2 * .97
-        first = {}
+        h = THICK / 2
+        o, first, self.arms = h / 2, {}, []
         for name, i, j, way_ in (
                 ("west", -1, -1, [(0, 2.66, 1.58), (-.62, 3.26, 1.20), (-1.95, 4.15, .30)]),
                 ("east", 1, -1, [(.82, 2.66, 1.60), (1.45, 3.26, .95), (2.25, 4.20, .10)]),
                 ("back west", -1, 1, [(-.01, 2.80, 2.14), (-.62, 3.55, 2.75), (-1.45, 4.40, 3.45)]),
                 ("back east", 1, 1, [(.92, 2.80, 2.16), (1.35, 3.55, 2.85), (1.85, 4.50, 3.30)])):
-            first[name] = self.limb([(x + i * o, SPLIT - .02, z + j * o), (x + i * (o + .02), SPLIT + .10, z + j * (o + .02)), *way_], a, .155, name, fixed=2)
+            first[name] = self.limb([(x + i * o, SPLIT - .02, z + j * o), (x + i * (o + .02), SPLIT + .10, z + j * (o + .02)), *way_], h, .155, name, fixed=2, cell=CELL[(i, j)])
+        return first
+
+    def build(self):
+        x, z = FOOT
+        first = self.firsts()
+        self.trunk()
         end = lambda n, back=0: self.local(first[n][0][-1 - back])
         for name, start, i, curl, way_ in (
                 ("over west", "west", -1, .26, [(-1.95, 4.75, -.65), (-1.65, 5.15, -1.75)]),
@@ -291,8 +306,9 @@ class Tree:
             self.tie(*l, 1.95)
             self.tie(*l, z_ - .20, .09)
             self.dress(l, .8, z_ - 2.55, .25, .46, (1.3, 2.4, 3.3))
-        self.H.light("tree", "POINT", self.at(x, SPLIT + .42, z), 26, (1, .40, .13), size=.10)
-        self.H.light("tree", "SPOT", self.at(.0, .10, 3.05), 130, (1, .80, .56), size=.20, to=self.at(0, 5.0, .9), wide=92, blend=1.0)
+        self.H.light("tree", "POINT", self.at(x, SPLIT + .34, z), 13, (1, .38, .10), size=.10)
+        # a soft light on the wall behind the crown: the tree stands before it as a dark drawing
+        self.H.light("tree", "SPOT", self.at(4.5, 2.3, 4.8), 46, (1, .78, .56), size=.60, to=self.at(6.6, 5.9, 7.0), wide=128, blend=1.0)
         print("tree:", self.leaves, "leaves; places that hide a hole:", self.missed or "none")
         c = lambda x, z, r: [[round(float(v), 3) for v in self.at(x + i * r, 0, z + j * r)[[0, 2]]] for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
         return [{"what": "great split bar", "floor": 0, "high": 2.2, "poly": c(*FOOT, .54)}] + [{"what": "split bar", "floor": 0, "high": 2.2, "poly": c(*v, .16)} for v in self.lands.values()]

@@ -11,10 +11,12 @@ from scipy.interpolate import PchipInterpolator
 
 import layout as Y
 from form import WORKS
+from split import Arm, Body, collar
 from parts import TAU, box, faces, spun, torus, tube, turned, unit, way
 
 UP = np.array([0, 1.0, 0])
 R, FORK, THICK = 2.75, .55, .42
+CROTCH, WARM = .53, .19  # the bottom of the cut; the collar under which the heat ends
 # at: the bar in the room, metres towards local 90 and local 0; face: the local bearing the group looks to, so that both doors see into the leaves
 # stand: bearing on the circle, height of the tongue, breadth of the leaf, breadth and depth of the tongue, height of the leaf over the tongue before it curls
 GROUPS = {
@@ -114,15 +116,19 @@ def bar(q, name, P, front, wide, deep, seed, twist=None, hot=None, edge=.015, pl
             t = np.stack([np.stack([-w[z] / 2 + .25 + off[i], v], 1), np.stack([w[z] / 2 + .25 + off[i], v], 1)], 1)
             if hi - lo > 1:
                 q.add(name, skin, Q[z], np.stack([M[z], M[z]], 1), t, faces(hi - lo, 2))
-    for i in range(4):
+    for i in range(4):  # the arris is worn round: its light goes over from one face to the next
         x0, y0 = corner(i, True)
         x1, y1 = corner(i, False)
         p0, p1 = put(x0, y0), put(x1, y1)
-        d = unit(ring[i][2] * B + ring[i][3] * A)
-        q.add(name, "filed", np.stack([p0, p1], 1), np.stack([d, d], 1), np.stack([np.stack([s + off[i], 0 * s], 1), np.stack([s + off[i], 0 * s + 1.4 * edge], 1)], 1), faces(n, 2))
+        u0, u1 = unit(ring[i][3] * A * .97 + ring[i][2] * B * .26), unit(ring[i][2] * B * .97 + ring[i][3] * A * .26)
+        for skin, lo, hi in parts:
+            z = slice(lo, hi)
+            v = np.clip(h[z], .008, .995) if skin == "fork" else s[z] + off[4]
+            if hi - lo > 1:
+                q.add(name, skin, np.stack([p0, p1], 1)[z], np.stack([u0, u1], 1)[z], np.stack([np.stack([0 * v + off[i], v], 1), np.stack([0 * v + off[i] + 1.4 * edge, v], 1)], 1), faces(hi - lo, 2))
     for k, z in ((0, -1), (-1, 1)):
         C = np.array([put(*corner(i, j))[k] for i, j in ((0, False), (0, True), (1, True), (1, False), (2, False), (2, True), (3, True), (3, False))])
-        q.add(name, "filed", C, np.broadcast_to(T[k] * z, C.shape), np.stack([(C - P[k]) @ B[k], (C - P[k]) @ A[k]], 1) + .5, np.array([[0, j, j + 1] for j in range(1, 7)]))
+        q.add(name, plain, C, np.broadcast_to(T[k] * z, C.shape), np.stack([(C - P[k]) @ B[k], (C - P[k]) @ A[k]], 1) + .5, np.array([[0, j, j + 1] for j in range(1, 7)]))
     return s
 
 
@@ -137,7 +143,7 @@ def twisted(s, *stretches):
 
 def head(q, p, n, r, seed, m=14):
     g = Y.rng(78, int(abs(seed)) + 60 * (seed < 0))
-    spun(q, "bars", "filed", np.array([(r * 1.05, -.004), (r, r * .20), (r * .62, r * .46), (r * .28, r * .512), (0, r * .52)]) * [1, 1], p, unit(np.asarray(n) + g.normal(0, .05, 3)), m)
+    spun(q, "bars", "forged", np.array([(r * 1.05, -.004), (r, r * .20), (r * .62, r * .46), (r * .28, r * .512), (0, r * .52)]) * [1, 1], p, unit(np.asarray(n) + g.normal(0, .05, 3)), m)
 
 
 def band(q, p, axis, front, wide, deep, high, seed, rivet=.020):
@@ -380,7 +386,7 @@ class Group:
         self.H, self.b, self.g = H, b, GROUPS[b]
         self.fr, self.q, self.seed = Frame(H, b), H.q, b + 1
 
-    def arm(self, P, deg, a, square, end, twist=(), rough=.045):
+    def arm(self, P, deg, cell, square, end, twist=()):
         """An arm from the cut to the root of its leaf: first a third of the bar, then drawn out square."""
         self.seed += 1
         L, s = even(P, .050 if twist else .085)
@@ -388,16 +394,16 @@ class Group:
         stay = min(.60, z * .55)
         k = lambda v: np.interp(s, [0, .07, stay, max(z * .8, stay), z], [v[0], v[0], v[1], v[1], v[2]])
         f = self.fr.front(np.interp(s, [0, z * .85, z], [0, deg, deg]))
-        bar(self.q, "bars", L, f, k((a, square, end[0])), k((THICK * .97, square, end[1])), self.seed, twisted(s, *twist) if twist else None, hot=.012 + .95 * s, edge=.019, rough=rough)
+        self.arms.append(Arm(L, s, f, k((cell[1] - cell[0], square, end[0])), k((THICK, square, end[1])), cell, twisted(s, *twist) if twist else None))
         return L, s, f
 
     def trunk(self):
         q, fr = self.q, self.fr
-        y = np.r_[0, .05, .11, .18, .25, .32, .39, .46, .51, FORK]
-        grow = 1 + .26 * np.exp(-y / .07)
         f = fr.front(0.0)
-        bar(q, "bars", fr.at(0 * y, y), f, THICK * grow, THICK * grow, self.seed + 40, hot=.012 + 1.25 * (FORK - y), edge=.014, rough=.022)
-        band(q, fr.at(0, .20), UP, f, THICK * 1.09, THICK * 1.09, .085, self.seed, rivet=.036)
+        y = np.r_[0, .05, .11, WARM, CROTCH - np.array([.27, .20, .14, .09, .05, .02])]
+        self.H.bodies[f"slit{self.b}"] = B = Body(fr.at(0, 0), f, THICK / 2, CROTCH, y, WARM, self.arms, corner=.060, swell=.017, open_=.022, m=2, foot=(.26, .07), seed=self.b + 7, long=.42, bend=2)
+        B.add(q, "split", f"slit{self.b}")
+        collar(q, "split", fr.at(0, WARM), f, THICK / 2 + .004, .056, .024, .085, self.b + 3)
         x = np.cross(UP, f)
         c = fr.at(0, 0)
         box(q, "bars", "forged", (c - x * .43)[[0, 2]], (c + x * .43)[[0, 2]], .86, .030, 0, .010)
@@ -430,11 +436,13 @@ class Group:
         form, stands = g["form"], g["stands"]
         four = len(stands) == 4
         a = THICK / len(stands)
-        self.trunk()
-        self.placed = {}
+        self.placed, self.arms = {}, []
         square = {"plain": .185, "twist": .150, "leaf": .140}[form]
         for n, (deg, high, wide, broad, deep, over) in stands.items():
             e = 1 if deg > 0 else -1
+            u = 0 if deg == 0 else e * a * (1 if not four else .5 if abs(deg) < 30 else 1.5)
+            cell = (u - a / 2, u + a / 2, -THICK / 2, THICK / 2)
+            cell = tuple(math.copysign(THICK / 2, v) if abs(abs(v) - THICK / 2) < 1e-6 else v for v in cell)
             low = {0: .10}.get(deg, .13)
             root = high - deep - low
             f, x = fr.front(deg), np.cross(UP, fr.front(deg))
@@ -452,7 +460,7 @@ class Group:
             else:
                 P = [fr.at(e * a, FORK - .02), fr.at(e * (a + .015), FORK + .05), fr.at(e * .34, .735, .02), *(fr.on(e * v, y, .02) for v, y in ((14, .775), (28, .700), (42, .640), (52, .665))), *(fr.on(e * v, y) for v, y in ((58.6, .77), (60, root + .02)))]
                 twist = [(.66, 1.22, 3)] if form == "leaf" else ()
-            L, s, F = self.arm(P, deg, a * .985, square, end, twist, .055 if form == "plain" else .03)
+            L, s, F = self.arm(P, deg, cell, square, end, twist)
             if form == "plain" and deg:
                 self.tie(L, s, F, .80, square, n, .095, .034)
                 self.tie(L, s, F, 1.95, square * .98, n + 3, .095, .034)
@@ -461,6 +469,7 @@ class Group:
             fold, tip, along = blade(q, fr.on(deg, root), x, f, wide, (deep + low, broad, deep), over, form, n, end)
             band(q, fr.on(deg, root + .005), UP, f, end[0] * 1.30, end[1] * 1.36, .060, n + 20, rivet=.022)
             self.place(n, fold, tip, along, f, x, broad, deep)
+        self.trunk()
         self.shoots(form)
         p = fr.at(4.6, 4.5, -R - .4)  # from the side: the second light of each work, well apart from its own lamp
         aim = fr.at(0, 1.10, -.4)
@@ -534,7 +543,7 @@ class Group:
 
 
 def everything(H):
-    placed, blocked = {}, []
+    placed, blocked, H.bodies = {}, [], {}
     for b in GROUPS:
         G = Group(H, b)
         blocked += [{"what": "split bar", "floor": 0, "high": 1.0, "poly": p} for p in G.build()]

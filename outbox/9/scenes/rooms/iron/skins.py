@@ -3,7 +3,8 @@ import sys
 import time
 
 import numpy as np
-from scipy.ndimage import gaussian_filter, gaussian_filter1d
+from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates
+from scipy.interpolate import LinearNDInterpolator
 from scipy.spatial import cKDTree
 
 import layout as Y
@@ -12,6 +13,7 @@ from paint import V, Area, Field, flat, mix, noise, save, slope, smooth
 
 ME, TAU = "iron", 2 * math.pi
 CAPW = 13.6
+WALLS = .52  # the bell is the dark ground of everything in it
 F = Wall(ME, **Y.WALL)
 B = Y.course(F)
 SCALE, GREY, IRON, EDGE, RUST, SOOT = V(.106, .115, .132), V(.172, .181, .197), V(.300, .305, .312), V(.520, .520, .515), V(.150, .066, .032), V(.022, .022, .024)
@@ -52,7 +54,8 @@ def forged(A, clouds, tone, low, up, right, left, hot, dome, worn, ring, streak,
         t = Y.temper(np.maximum(d, 0)).astype(np.float32) * 1.10
         t = t * (1 + .05 * dust + .05 * fine)[..., None]
         left_ = smooth(1.15, 1.75, mid + .5 * fine) * .75
-        k = clean * (1 - left_)
+        t = mix(t.mean(-1, keepdims=True) * V(1.10, .98, .90), t, .30) * .8  # the bell cooled long ago: hardly more than a warmer grey
+        k = clean * (1 - left_) * .55
         c = mix(c, t, k)
         metal = metal + (1 - metal) * k
         rough = rough * (1 - k) + (.305 + .02 * mid + .012 * dust) * k
@@ -62,9 +65,9 @@ def forged(A, clouds, tone, low, up, right, left, hot, dome, worn, ring, streak,
     dirt = np.clip(near * .62 + ring * .60, 0, .85)
     c = mix(c, SOOT, dirt)
     metal, rough = metal * (1 - .5 * dirt), rough + .10 * dirt
-    show = np.clip(np.maximum(rim * .80, worn), 0, 1)
-    c = mix(c, EDGE * (1 - .10 * np.abs(mid))[..., None], show * .86)
-    metal, rough = metal + (1 - metal) * show, rough + (.27 - rough) * show * .85
+    show = np.clip(np.maximum(rim * .45, worn * .12), 0, 1)
+    c = mix(c, EDGE * (1 - .10 * np.abs(mid))[..., None], show * .70) * WALLS
+    metal, rough = metal + (1 - metal) * show, rough + .05 + (.38 - rough) * show * .6
     h = dome - .0009 * bare + .0004 * lip + .00030 * fine + .00008 * dust - .0022 * rim
     s = slope(h, A.px) / m[..., None]
     calm = (1 - .92 * np.clip(dome / .004, 0, 1))[..., None]
@@ -276,8 +279,8 @@ def seam(t, z):
     line = np.exp(-d / .010) * np.clip(.75 + .3 * mid, 0, 1)
     c = mix(c, V(.300, .135, .070), warm * .8)
     c = mix(c, SOOT * 1.6, soot * (1 - warm * .6))
-    c = mix(c, EDGE, line * .8)
-    rough = .40 - .03 * mid + .02 * dust - .12 * line + .12 * soot
+    c = mix(c, EDGE, line * .35) * V(.50, .47, .45)
+    rough = .46 - .03 * mid + .02 * dust - .12 * line + .12 * soot
     sl = slope(.0004 * fine + .0001 * dust, px) + A.slope("beat", 1.5, .55, .3) + A.slope("rub", 1.1, .6)
     save(ME, "seam", c, rough, np.clip(.86 + .14 * line - .35 * soot, 0, 1), sl, (w * px, h * px), t)
 
@@ -473,7 +476,7 @@ def fires(t, z):
         x, y = np.meshgrid((np.arange(4 * n) % n + .5) / n - .5, (np.arange(n) + .5) / n - .5)
         g = g * (.30 + .70 * smooth(.46, .16, np.hypot(x, y))) * (1 - .55 * smooth(1.0, 2.2, a))
         save(ME, name, np.broadcast_to(V(.12, .06, .045), (n, 4 * n, 3)), .6, .2, slope(.0003 * a, .1 / n, True), (.4, .1), t, glow=(np.clip(g, 0, 1), colour))
-    flat(ME, "cold", (.6, .7, .8), t, glow=(7.0, 9.6, 13.0))
+    flat(ME, "cold", (.6, .5, .4), t, glow=(6.2, 4.0, 2.1))
     flat(ME, "lampglow", (1, .8, .6), t, glow=(34, 26, 17))
     flat(ME, "standin", (.20, .19, .18), t, metal=1, rough=.6)
 
@@ -489,8 +492,8 @@ def rivet(t, z):
     spot = smooth(.26, .05, np.hypot(x - .13 * np.cos(g), y - .13 * np.sin(g)) + .035 * a) * (.25 + .60 * r[:, 1])
     ring = smooth(.30, .44, np.hypot(x, y))
     c = mix(SCALE * .95, GREY * .85, np.clip(.4 + .22 * a + .12 * b, 0, 1))
-    c = mix(mix(c, IRON * 1.05, spot * .75), SOOT, ring * .45)
-    save(ME, "rivet", c, .50 - .14 * spot + .03 * b + .10 * ring, np.clip(.62 + .33 * spot, 0, 1), slope(.0005 * a * (1 - ring) + .00002 * b, px), (.8, .1), t)
+    c = mix(mix(c, IRON * .70, spot * .35), SOOT, ring * .45) * .75
+    save(ME, "rivet", c, .72 - .05 * spot + .03 * b + .08 * ring, np.clip(.40 + .10 * spot, 0, 1), slope(.0005 * a * (1 - ring) + .00002 * b, px), (.8, .1), t)
 
 
 def fence(t, z):
@@ -516,55 +519,146 @@ def fence(t, z):
     save(ME, "fence", c, .44 - .15 * show, .75 + .25 * show, slope(hgt, px, True) + A.slope("rub", .4, .8), (.4, .8), t, cut=(a | b | frame).astype(np.float32))
 
 
+def blows(w, h, px, n, seed, tilt):
+    """The face of the hammer leaves shallow round dishes that run into each other; where two meet stands a soft ridge."""
+    W, H = w * px, h * px
+    k = max(2, int(round(math.sqrt(n * W / H))))
+    m = max(2, int(round(n / k)))
+    r = Y.rng(seed + 1)
+    g = np.stack(np.meshgrid((np.arange(k) + .5) * W / k, (np.arange(m) + .5) * H / m), -1)
+    g[1::2, :, 0] += .5 * W / k
+    p = (g + r.uniform(-.34, .34, g.shape) * [W / k, H / m]).reshape(-1, 2) % [W, H]
+    x, y = np.meshgrid((np.arange(w) + .5) * px, (np.arange(h) + .5) * px)
+    d, i = cKDTree(p, boxsize=[W, H]).query(np.stack([x.ravel(), y.ravel()], 1), k=3)
+    lift = r.uniform(0, .0011, len(p))
+    dish = np.sort(d ** 2 / (2 * .80) + lift[i], 1).reshape(h, w, 3)
+    low = gaussian_filter(dish[..., 0], .0045 / px, mode="wrap")
+    return slope(low * tilt / .085, px, True), smooth(.0012, .0, dish[..., 1] - dish[..., 0]), gaussian_filter(r.random(len(p))[i[:, 0]].reshape(h, w), .010 / px, mode="wrap")
+
+
+def within(P, big, small, beta, seed):
+    """Noise that lives in space and not on the sheet: at the joint of two pieces of a picture it goes on unbroken."""
+    r, out, all_, cell, k = Y.rng(seed, 5), 0, 0, big / 2, 0
+    while cell > small / 2.2 and k < 6:
+        box = gaussian_filter(r.normal(0, 1, (48, 48, 48)).astype(np.float32), .7, mode="wrap")
+        box /= box.std()
+        amp = cell ** (beta / 2)
+        out = out + amp * map_coordinates(box, [(P[..., i] / cell + 17.3 * k) % 48 for i in range(3)], order=1, mode="grid-wrap")
+        all_, cell, k = all_ + amp ** 2, cell / 2, k + 1
+    return (out / math.sqrt(all_)).astype(np.float32) * 1.15
+
+
+def hammered(w, h, px, seed, n, P=None, on=None):
+    """Black forge scale under the blows of the hammer. P: where in the room every place of the picture lies."""
+    if P is None:
+        noise_ = lambda big, small, beta, k: noise(h, w, px, big, small, beta, seed + k)
+        s, ridge, tone = blows(w, h, px, n, seed + 3, .085)
+    else:
+        noise_ = lambda big, small, beta, k: within(P, big, small, beta, seed + k)
+        r = Y.rng(seed + 4)
+        at = np.argwhere(on)
+        p = P[tuple(at[r.integers(0, len(at), 6 * n)].T)]
+        # blows never fall twice on one place
+        keep, far = [], np.full(len(p), 9.0)
+        for _ in range(n):
+            i = int(np.argmax(far)) if keep else 0
+            keep.append(i)
+            far = np.minimum(far, np.linalg.norm(p - p[i], axis=1) * r.uniform(.75, 1.25, len(p)))
+        p = p[keep]
+        d, i = cKDTree(p).query(P[on], k=3)
+        lift = r.uniform(0, .0011, len(p))
+        dish = np.sort(d ** 2 / (2 * .80) + lift[i], 1)
+        full = lambda v: (lambda q: (q.__setitem__(on, v), q)[1])(np.zeros((h, w), np.float32))
+        s = slope(gaussian_filter(full(dish[:, 0]), .0045 / px), px)
+        ridge, tone = smooth(.0012, .0, full(dish[:, 1] - dish[:, 0]) + (~on)), gaussian_filter(full(r.random(len(p))[i[:, 0]]), .010 / px)
+    a, b, d = noise_(.5, .05, 1.4, 0), noise_(.06, .008, 1.1, 1), noise_(.012, .002, .9, 2)
+    ridge = ridge * np.clip(.55 + .3 * a, 0, 1)
+    c = mix(V(.052, .060, .078), V(.118, .130, .158), np.clip(.42 + .10 * a + .07 * b + .12 * (tone - .5) + .05 * d, 0, 1))
+    c = c * (1 + .10 * np.clip(noise_(.45, .16, 1.8, 9), -1.6, 1.6)[..., None] * V(.30, -.05, .40))
+    c = mix(c, V(.30, .31, .33), ridge * .05)
+    return np.clip(c, 0, 1), .44 + .02 * b + .02 * d - .06 * ridge + .06 * (tone - .5), np.clip(.62 + .15 * ridge, 0, 1), s + slope(.000022 * b + .00001 * d, px, P is None)
+
+
+def cooling(d):
+    """What the heat left at d metres from the bottom of the cut: how strongly it glows, and the narrow colours after it. Even, without flames."""
+    glow = np.interp(d, [0, .03, .07, .12, .17, .22, .27, .32, .38], [1, .84, .56, .31, .150, .064, .023, .006, 0])
+    band = np.interp(d, [.37, .405, .43, .455, .48, .505, .54], [2.15, 2.15, 1.75, 1.42, 1.22, .95, .60])
+    return glow, band, smooth(.355, .40, d) * smooth(.55, .485, d)
+
+
+GLOW = V(3.4, .92, .055)
+
+
+def heated(c, r, m, d, a):
+    """Hammered iron with the heat on it: under the glow a dull red skin, then straw, violet and blue in a narrow band, then black scale."""
+    glow, band, k = cooling(d)
+    red = smooth(.36, .16, d)
+    c = mix(c, V(.095, .021, .009), red * .92)
+    c = mix(c, Y.temper(band).astype(np.float32) * .50, k * np.clip(.62 + .10 * a, 0, 1))
+    return c, r + .14 * red - .06 * k, np.clip(m * (1 - .75 * red) + .20 * k, 0, 1), glow
+
+
+def slits(t, z):
+    """The great bar and the three bars of the groups, each with its own picture: the shape itself says how far every place is from the cut."""
+    import bars as made
+    from hall import Hall
+    H = Hall(ME, cuts=(0, 90, 180, 270), n=184, **Y.WALL)
+    made.everything(H)
+    for i, (name, body) in enumerate(H.bodies.items()):
+        W, T = body.size
+        w = (3072 if name == "slit" else 2048) // z
+        px = W / w
+        h = int(round(T / px / 4)) * 4
+        x, y = np.meshgrid((np.arange(w) + .5) * px, (np.arange(h) + .5) * px)
+        D, cut = np.zeros((h, w), np.float32), np.zeros((h, w), np.float32)
+        near, place_ = np.full((h, w), 9e9), np.zeros((h, w, 3), np.float32)
+        for r, i_, (u, v, d) in zip(body.runs, body.id, body.heat()):
+            i0, i1, j0, j1 = int(max(v.min() - .02, 0) / px), min(h, int((v.max() + .02) / px) + 1), int(max(u.min() - .02, 0) / px), min(w, int((u.max() + .02) / px) + 1)
+            P = np.stack([u.ravel(), v.ravel()], 1)
+            _, one = np.unique(np.round(P, 5), axis=0, return_index=True)
+            P, d = P[one], np.concatenate([d.reshape(-1, 1), body.X[i_[r["lo"]:r["hi"]]].reshape(-1, 3)], 1)[one]
+            X = np.stack([x[i0:i1, j0:j1].ravel(), y[i0:i1, j0:j1].ravel()], 1)
+            inside = LinearNDInterpolator(P, d)(X)
+            out = np.isnan(inside[:, 0])
+            far, k = cKDTree(P).query(X)
+            q = np.where(out[:, None], d[k], inside).reshape(i1 - i0, j1 - j0, 4)
+            far = np.where(out, far, 0).reshape(i1 - i0, j1 - j0)
+            s_ = np.s_[i0:i1, j0:j1]
+            new = far < near[s_]
+            near[s_][new], D[s_][new], cut[s_][new] = far[new], q[new][:, 0], float(not r["out"])
+            place_[s_][new] = q[new][:, 1:]
+        on = near < 1
+        D = np.where(on, D, .6)
+        a, b, step = (within(place_, *v, 875 + 10 * i + n) for n, v in enumerate(((.30, .05, 1.5), (.05, .006, 1.0), (.045, .012, 1.2))))
+        c, r, m, sl = hammered(w, h, px, 871 + 7 * i, int(150 * on.sum() * px * px), place_, on)
+        # the chisel went through in short steps and tore the last of it: low ridges across the cut, and a rough grain
+        rough = (.00042 * step + .00016 * b) * cut
+        sl = sl * (1 - .55 * cut)[..., None] + slope(rough, px)
+        c, r, m, glow = heated(c, r + .05 * cut, m, np.maximum(D + .006 * a, 0), a)
+        scale = smooth(.9, 2.0, b + .5 * a) * smooth(.05, .30, D)
+        glow = glow * (1 - .35 * scale) * (1 + .05 * step * cut)
+        save(ME, name, np.clip(c, 0, 1), np.clip(r, .2, .9), m, sl, (W, h * px), t, glow=(np.clip(glow, 0, 1), GLOW))
+
+
 def bars(t, z):
     """The skins of the split bars: hammered iron, the colours the heat left beside the cut, the filed edge, the watered plate and the table."""
-    def blows(w, h, px, n, seed, tilt):
-        """The face of the hammer leaves shallow round dishes that run into each other; where two meet stands a soft ridge."""
-        W, H = w * px, h * px
-        k = max(2, int(round(math.sqrt(n * W / H))))
-        m = max(2, int(round(n / k)))
-        r = Y.rng(seed + 1)
-        g = np.stack(np.meshgrid((np.arange(k) + .5) * W / k, (np.arange(m) + .5) * H / m), -1)
-        g[1::2, :, 0] += .5 * W / k
-        p = (g + r.uniform(-.34, .34, g.shape) * [W / k, H / m]).reshape(-1, 2) % [W, H]
-        x, y = np.meshgrid((np.arange(w) + .5) * px, (np.arange(h) + .5) * px)
-        d, i = cKDTree(p, boxsize=[W, H]).query(np.stack([x.ravel(), y.ravel()], 1), k=3)
-        lift = r.uniform(0, .0011, len(p))
-        dish = np.sort(d ** 2 / (2 * .80) + lift[i], 1).reshape(h, w, 3)
-        low = gaussian_filter(dish[..., 0], .0045 / px, mode="wrap")
-        return slope(low * tilt / .085, px, True), smooth(.0012, .0, dish[..., 1] - dish[..., 0]), gaussian_filter(r.random(len(p))[i[:, 0]].reshape(h, w), .010 / px, mode="wrap")
-
-    def iron(w, h, px, seed, n):
-        a, b, d = noise(h, w, px, .5, .05, 1.4, seed), noise(h, w, px, .06, .008, 1.1, seed + 1), noise(h, w, px, .012, .002, .9, seed + 2)
-        s, ridge, tone = blows(w, h, px, n, seed + 3, .085)
-        ridge = ridge * np.clip(.55 + .3 * a, 0, 1)
-        c = mix(V(.052, .060, .078), V(.118, .130, .158), np.clip(.42 + .10 * a + .07 * b + .12 * (tone - .5) + .05 * d, 0, 1))
-        c = c * (1 + .10 * np.clip(noise(h, w, px, .45, .16, 1.8, seed + 9), -1.6, 1.6)[..., None] * V(.30, -.05, .40))
-        c = mix(c, V(.42, .43, .45), ridge * .16)
-        return np.clip(c, 0, 1), .44 + .02 * b + .02 * d - .06 * ridge + .06 * (tone - .5), np.clip(.62 + .15 * ridge, 0, 1), s + slope(.000022 * b + .00001 * d, px, True)
-
     n = 1024 // z
-    c, r, m, s = iron(n, n, 1.0 / n, 801, 170)
+    c, r, m, s = hammered(n, n, 1.0 / n, 801, 170)
     save(ME, "forged", c, r, m, s, (1.0, 1.0), t)
 
     w, h = 512 // z, 1024 // z
     px = 1.024 / h
-    c, r, m, s = iron(w, h, px, 821, 90)
-    v = ((np.arange(h) + .5) * px)[:, None] + .010 * noise(h, w, px, .12, .02, 1.3, 831)
-    heat = np.interp(v, [.10, .17, .25, .33, .41, .50, .62], [0, .95, 1.25, 1.50, 1.75, 2.15, 2.70])
-    k = smooth(.06, .16, v) * smooth(.80, .52, v)
-    c = mix(c, Y.temper(heat).astype(np.float32) * .95, k * .72)
-    c = mix(c, V(.070, .062, .064), smooth(.15, .06, v))
-    m = np.clip(m + .5 * (1 - m) * k - .7 * smooth(.15, .06, v), 0, 1)
-    glow = np.clip(np.interp(v, [0, .030, .055, .085, .115], [1, .50, .16, .03, 0]) * (1 + .12 * noise(h, w, px, .05, .008, 1.2, 833)), 0, 1)
-    save(ME, "fork", c, r * (1 - .25 * k), m, s, (w * px, h * px), t, glow=(glow, V(4.4, 1.30, .11)))
+    c, r, m, s = hammered(w, h, px, 821, 90)
+    v = ((np.arange(h) + .5) * px)[:, None] + .004 * noise(h, w, px, .30, .08, 1.6, 831)
+    c, r, m, glow = heated(c, r, m, np.maximum(v, 0), 0)
+    save(ME, "fork", c, r, m, s, (w * px, h * px), t, glow=(np.clip(glow, 0, 1), GLOW))
 
     n = 512 // z
     px = .5 / n
     a = noise(n, n, px, .3, .03, 1.4, 841)
     cut = np.repeat(noise(n, n, px, .02, .0022, .5, 842)[:, :n // 16], 16, 1)[:, :n]
     cut = gaussian_filter1d(cut, 14, axis=1, mode="wrap") * 2.2
-    save(ME, "filed", mix(V(.50, .515, .54), V(.30, .312, .335), np.clip(.45 + .28 * a, 0, 1)), .36 + .04 * a + .008 * cut, .90, slope(.00002 * cut, px, True), (.5, .5), t)
+    save(ME, "filed", mix(V(.250, .258, .272), V(.135, .142, .155), np.clip(.45 + .28 * a, 0, 1)), .40 + .04 * a + .008 * cut, .88, slope(.00002 * cut, px, True), (.5, .5), t)
 
     n = 2048 // z
     px = 1.1 / n
@@ -578,11 +672,11 @@ def bars(t, z):
     save(ME, "watered", c * (1 + .03 * a)[..., None], .58 - .06 * water, .30, slope(.000035 * water, px, True), (1.1, 1.1), t)
 
     n = 1024 // z
-    c, r, m, s = iron(n, n, 1.0 / n, 881, 420)
+    c, r, m, s = hammered(n, n, 1.0 / n, 881, 420)
     u, v = Area(n, n, 1.0 / n).uv()
     vein = smooth(.10, .02, np.abs(((v * 9 + 2.2 * np.abs((u * 2) % 1 - .5)) % 1) - .5))
     save(ME, "leaf", mix(c * 1.12, V(.40, .42, .47), vein * .06), r - .04, m, s * .6, (1.0, 1.0), t)
-    c, r, m, s = iron(n, n, 1.0 / n, 891, 150)
+    c, r, m, s = hammered(n, n, 1.0 / n, 891, 150)
     save(ME, "block", c * V(.80, .78, .74), r + .10, m * .75, s, (1.0, 1.0), t)
 
     n = 512 // z
@@ -596,7 +690,7 @@ def everything(z=1, *what):
     if what:
         from paint import table
         t = table(ME)
-    for f in what or ("bars", "sheets", "layers", "floor", "inlay", "heatway", "fires", "rivet", "fence", "seam", "hem", "cap", "wall"):
+    for f in what or ("slits", "bars", "sheets", "layers", "floor", "inlay", "heatway", "fires", "rivet", "fence", "seam", "hem", "cap", "wall"):
         a = time.time()
         globals()[f](t, z)
         print(f, round(time.time() - a, 1), "s", flush=True)

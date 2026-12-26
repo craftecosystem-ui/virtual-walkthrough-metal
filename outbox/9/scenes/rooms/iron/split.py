@@ -1,0 +1,265 @@
+"""One thick bar, slit hot with the chisel and opened: the arms are the same body as the bar.
+
+The bar and its arms are one skin of places that hang together: the outer faces run from the bar into each arm without a joint, the inner faces come down both sides of the cut and meet in a round bottom.
+Where the chisel drove the iron aside the bar swells a little. The heat is counted from the bottom of the cut, so that the picture of the skin follows the shape.
+"""
+import math
+
+import numpy as np
+from scipy.spatial import cKDTree
+
+import layout as Y
+from parts import faces, unit
+
+UP = np.array([0, 1.0, 0])
+KEEP = .012  # metres left empty round every piece of the picture
+
+
+def smooth(a, b, x):
+    t = np.clip((np.asarray(x, float) - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def outline(box, r, m, BEND=4):
+    """A square with rounded corners as places (b, a), and for each place the corner it is the middle of, or -1."""
+    b0, b1, a0, a1 = box
+    c = [(b1, a1, 90, -1), (b1, a0, 0, -1), (b0, a0, -90, -1), (b0, a1, 180, -1)]
+    out, mid = [], []
+    for i, (x, y, g, w) in enumerate(c):
+        k = r[i]
+        x, y = x - math.copysign(k, x - (b0 + b1) / 2), y - math.copysign(k, y - (a0 + a1) / 2)
+        for j in range(BEND + 1):
+            t = math.radians(g + w * 90 * j / BEND)
+            out.append((x + k * math.cos(t), y + k * math.sin(t)))
+            mid.append(i if j == BEND // 2 else -1)
+        nx, ny, ng, _ = c[(i + 1) % 4]
+        k = r[(i + 1) % 4]
+        nx, ny = nx - math.copysign(k, nx - (b0 + b1) / 2) + k * math.cos(math.radians(ng)), ny - math.copysign(k, ny - (a0 + a1) / 2) + k * math.sin(math.radians(ng))
+        for j in range(1, m):
+            out.append((out[-1 if j == 1 else -j][0] + (nx - out[-1 if j == 1 else -j][0]) * j / m, out[-1 if j == 1 else -j][1] + (ny - out[-1 if j == 1 else -j][1]) * j / m))
+            mid.append(-1)
+    return np.array(out), np.array(mid)
+
+
+class Arm:
+    """L, s: the way of the arm from the bottom of the cut; A: the way its face looks; b, a: its breadth and depth along s; cell: its part of the bar, (b0, b1, a0, a1); f: how far it is twisted."""
+    def __init__(self, L, s, A, b, a, cell, f=None):
+        self.L, self.s, self.cell = np.asarray(L, float), np.asarray(s, float), cell
+        self.f = np.zeros(len(self.s)) if f is None else np.asarray(f, float)
+        self.A, self.b, self.a = np.asarray(A, float), np.asarray(b, float), np.asarray(a, float)
+
+
+class Body:
+    def __init__(self, c, front, half, y0, bar_rows, warm, arms, corner=.075, swell=.026, open_=.032, m=4, turn=None, foot=(.30, .10), seed=1, long=.80, bend=4):
+        """c: the foot of the bar; y0: height of the bottom of the cut; bar_rows: heights below it; warm: height where the picture of the heat ends."""
+        self.runs = []
+        A0 = unit(np.asarray(front, float))
+        B0 = np.cross(UP, A0)
+        k0 = Y.rng(79, seed)
+        turn = turn or (lambda y: 0 * y)
+        R = open_
+        bow = np.radians([0, 24, 46, 68, 90])
+        for arm in arms:
+            b0, b1, a0, a1 = arm.cell
+            z = arm.s[-1]
+            outer = [abs(b1 - half) < 1e-6, abs(a0 + half) < 1e-6, abs(b0 + half) < 1e-6, abs(a1 - half) < 1e-6]  # sides after the corners 0, 1, 2, 3
+            kinds = [(outer[3], outer[0]), (outer[0], outer[1]), (outer[1], outer[2]), (outer[2], outer[3])]
+            near = np.r_[R * (1 - np.cos(bow)), .055, .085, .125, .17, .225, .29, .36, .44, .53, .63, .73, 9]
+            near = np.r_[near[near < long - .04], long]
+            start = c + UP * y0 + (b0 + b1) / 2 * B0 + (a0 + a1) / 2 * A0
+            arm.L = arm.L + (start - arm.L[0]) * smooth(.25, 0, arm.s)[:, None]
+            arm.A = unit(arm.A + (A0 - arm.A) * smooth(.15, 0, arm.s)[:, None])
+            rows = np.r_[near, arm.s[arm.s > long + .06]]
+            rows[-1] = z
+            self.hot = len(near)
+            at = lambda v, q: np.stack([np.interp(v, arm.s, q[:, i]) for i in range(3)], -1)
+            T = unit(np.gradient(arm.L, arm.s, axis=0))
+            T = unit(T + (UP - T) * smooth(.30, 0, arm.s)[:, None])
+            P = []
+            for i, v in enumerate(rows):
+                p, t, f = at(v, arm.L), unit(at(v, T)), at(v, arm.A)
+                f = unit(f - t * (f @ t))
+                x = np.cross(t, f)
+                w = float(np.interp(v, arm.s, arm.f))
+                f, x = math.cos(w) * f + math.sin(w) * x, math.cos(w) * x - math.sin(w) * f
+                g = R * math.sin(bow[i]) if i < len(bow) else R
+                hb, ha = np.interp(v, arm.s, arm.b) / 2, np.interp(v, arm.s, arm.a) / 2
+                e = smooth(0, .14, v)
+                hb, ha = hb * e + (1 - e) * (b1 - b0) / 2, ha * e + (1 - e) * (a1 - a0) / 2
+                more = swell * math.exp(-((v + .05) / .14) ** 2)
+                d = [more if o else -g for o in outer]
+                box = (-hb - d[2], hb + d[0], -ha - d[1], ha + d[3])
+                full = min(hb, ha)
+                r = [corner * (1 - e) + e * min(corner, (.46 - .14 * smooth(.35, .8, v)) * full) if all(q) else min(.30 * full, .9 * v) if not any(q) else min(.22 * full, .45 * v) for q in kinds]
+                o, mid = outline(box, r, m, bend)
+                P.append(p + o[:, :1] * x + o[:, 1:] * f)
+            P = np.array(P)
+            # the bar below: the outer faces go on downwards
+            low = []
+            for y in bar_rows:
+                w = half * (1 + foot[0] * math.exp(-y / foot[1])) + swell * math.exp(-((y0 - y - .05) / .14) ** 2)
+                box = tuple(v if abs(abs(v) - half) > 1e-6 else math.copysign(w, v) for v in arm.cell)
+                cb, ca = (box[0] + box[1]) / 2, (box[2] + box[3]) / 2
+                o, _ = outline(tuple(v - q for v, q in zip(box, (cb, cb, ca, ca))), [corner if all(q) else 0 for q in kinds], m, bend)
+                o = o + [cb, ca]
+                f = float(turn(np.array([y]))[0])
+                b, a = math.cos(f) * B0 - math.sin(f) * A0, math.cos(f) * A0 + math.sin(f) * B0
+                low.append(c + UP * y + o[:, :1] * b + o[:, 1:] * a)
+            low = np.array(low)
+            # the ring is parted at the middle of every corner between an outer face and the cut
+            n = P.shape[1]
+            cut = [int(np.nonzero(mid == i)[0][0]) for i in range(4) if kinds[i][0] != kinds[i][1]]
+            for i, k in enumerate(cut):
+                e = cut[(i + 1) % len(cut)]
+                col = np.arange(k, e + 1 + (n if e <= k else 0)) % n
+                out = kinds[int(mid[k])][1]
+                Q = np.concatenate([low[:, col], P[:, col]]) if out else P[:, col]
+                self.runs.append(dict(P=Q, out=out, first=len(low) if out else 0, arm=arm))
+        self.weld()
+        X = self.X
+        floor = np.concatenate([self.id[i][r["first"]] for i, r in enumerate(self.runs) if not r["out"]])
+        mouth = np.array([X[self.id[i][0][j]] for i, r in enumerate(self.runs) if not r["out"] for j in (0, -1)])
+        # the mouth of the cut is worn round
+        soft = np.exp(-(cKDTree(mouth).query(X)[0] / .030) ** 2)[:, None] * .5
+        end = np.zeros(len(X), bool)
+        for i, r in enumerate(self.runs):
+            end[self.id[i][-1]] = True
+            if r["out"]:
+                end[self.id[i][0]] = True
+        soft[end] = 0
+        for _ in range(3):
+            S, k = np.zeros_like(X), np.zeros(len(X))
+            for u, v in (self.E, self.E[::-1]):
+                np.add.at(S, u, X[v])
+                np.add.at(k, u, 1)
+            X = X + soft * (S / k[:, None] - X)
+        self.X = X
+        N = self.normals()
+        # the blows of the hammer in true shape; inside the cut the chisel left it rougher
+        inner = np.zeros(len(X))
+        for i, r in enumerate(self.runs):
+            if not r["out"]:
+                t = np.linspace(0, 1, r["P"].shape[1])
+                np.maximum.at(inner, self.id[i], np.broadcast_to(smooth(0, .08, t * (1 - t)) * half / .28, self.id[i].shape))
+        wave = lambda lo, hi, k: sum(np.sin(X @ (unit(k0.normal(0, 1, 3)) * 2 * math.pi / k0.uniform(lo, hi)) + k0.uniform(0, 6.3)) for _ in range(k)) / math.sqrt(k)
+        d = .0030 * wave(.13, .30, 9) + inner * .0042 * wave(.07, .13, 9)
+        d[end] = 0
+        self.X = X + N * d[:, None]
+        N = self.normals()
+        # where the rows lie close together the light goes over softly from one to the next
+        w = np.exp(-(np.linalg.norm(self.X[self.E[0]] - self.X[self.E[1]], axis=1) / .022) ** 2)[:, None]
+        for _ in range(6):
+            S = N.copy()
+            for u, v in (self.E, self.E[::-1]):
+                np.add.at(S, u, N[v] * w * (np.einsum("ij,ij->i", N[u], N[v]) > .6)[:, None])
+            N = unit(S)
+        self.N = N
+        # metres from the bottom of the cut; the outer faces cool sooner
+        far = cKDTree(np.concatenate([self.X[floor], (self.X[floor][1:] + self.X[floor][:-1]) / 2])).query(self.X)[0]
+        self.D = []
+        for i, r in enumerate(self.runs):
+            Q = self.X[self.id[i]]
+            a = np.concatenate([np.zeros((len(Q), 1)), np.cumsum(np.linalg.norm(np.diff(Q, axis=1), axis=2), 1)], 1)
+            h = far[self.id[i]]
+            if r["out"]:
+                down = np.maximum(self.X[floor][:, 1].min() - Q[..., 1], 0)
+                h = h + .055 * smooth(0, .10, np.hypot(np.minimum(a, a[:, -1:] - a), down))
+            self.D.append(h)
+            m_ = Q.shape[1] // 2
+            v = np.r_[0, np.cumsum(np.linalg.norm(np.diff(Q[:, m_], axis=0), axis=1))]
+            r["u"], r["v"] = a - a[:, m_:m_ + 1], np.broadcast_to(v[:, None], a.shape)
+        # which rows wear the picture of the heat
+        for i, r in enumerate(self.runs):
+            y = self.X[self.id[i]][:, 0, 1]
+            r["lo"] = int(np.argmin(np.abs(np.asarray(bar_rows) - warm))) if r["out"] else 0
+            r["hi"] = r["first"] + self.hot
+        self.lay()
+
+    def weld(self):
+        """Places that lie on each other are one place."""
+        A = np.concatenate([r["P"].reshape(-1, 3) for r in self.runs])
+        key = np.round(A / 2e-4).astype(np.int64)
+        _, first, back = np.unique(key, axis=0, return_index=True, return_inverse=True)
+        back = back.reshape(-1)
+        self.X, self.id, k, F = A[first], [], 0, []
+        for r in self.runs:
+            h, w = r["P"].shape[:2]
+            self.id.append(back[k:k + h * w].reshape(h, w))
+            k += h * w
+            f = self.id[-1].ravel()[faces(h, w)]
+            F.append(f)
+        self.F = F
+        e = np.concatenate([np.concatenate([i[:, :-1].ravel()[None], i[:, 1:].ravel()[None]]) for i in self.id] + [np.concatenate([i[:-1].ravel()[None], i[1:].ravel()[None]]) for i in self.id], 1)
+        e = np.unique(np.sort(e[:, e[0] != e[1]], 0), axis=1)
+        self.E = e
+
+    def normals(self):
+        N = np.zeros_like(self.X)
+        for f, i, r in zip(self.F, self.id, self.runs):
+            q = self.X[f]
+            g = np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0])
+            # all rows run up and all columns run the same way round, so one sign serves the whole body
+            for k in range(3):
+                np.add.at(N, f[:, k], g)
+        return unit(N) * self.sign()
+
+    def sign(self):
+        r = next(k for k, r in enumerate(self.runs) if r["out"])
+        i = self.id[r]
+        j = i.shape[1] // 2
+        a, b, c = self.X[i[0, j]], self.X[i[0, j + 1]], self.X[i[1, j]]
+        mid = np.mean([self.X[q[0]].mean(0) for q, w in zip(self.id, self.runs) if w["out"]], 0)
+        return 1.0 if np.cross(b - a, c - a) @ (a - mid) * 1 > 0 else -1.0
+
+    def lay(self):
+        """Every piece of the skin gets its place in the picture: the outer pieces in the lower row, those of the cut above."""
+        x = {True: 0.0, False: 0.0}
+        tall = max(r["v"][r["hi"] - 1, 0] - r["v"][r["lo"], 0] for r in self.runs if r["out"]) + 2 * KEEP
+        for r in self.runs:
+            u = r["u"][r["lo"]:r["hi"]]
+            w = u.max() - u.min() + 2 * KEEP
+            r["at"] = np.array([x[r["out"]] + KEEP - u.min(), (0 if r["out"] else tall) + KEEP - r["v"][r["lo"], 0]])
+            x[r["out"]] += w
+        up = max([r["v"][r["hi"] - 1, 0] for r in self.runs if not r["out"]]) + 2 * KEEP
+        self.size = (max(x.values()), tall + up)
+
+    def heat(self):
+        """Places in the picture (metres) and how far each is from the bottom of the cut, piece by piece."""
+        for r, h in zip(self.runs, self.D):
+            z = slice(r["lo"], r["hi"])
+            yield r["u"][z] + r["at"][0], r["v"][z] + r["at"][1], h[z]
+
+    def add(self, q, name, skin, plain="forged"):
+        for r, i in zip(self.runs, self.id):
+            P, N = self.X[i], self.N[i]
+            for lo, hi, sk in ((0, r["lo"] + 1, plain), (r["lo"], r["hi"], skin), (r["hi"] - 1, len(P), plain)):
+                if hi - lo < 2:
+                    continue
+                at = r["at"] if sk == skin else np.array([.6 + r["at"][0], .3])
+                q.add(name if sk == skin else "limb", sk, P[lo:hi], N[lo:hi], np.stack([r["u"][lo:hi] + at[0], r["v"][lo:hi] + at[1]], -1), faces(hi - lo, P.shape[1]))
+        for arm in {id(r["arm"]): r["arm"] for r in self.runs}.values():
+            C = np.concatenate([self.X[i[-1]][:-1] for r, i in zip(self.runs, self.id) if r["arm"] is arm])
+            t = unit(arm.L[-1] - arm.L[-2])
+            x = unit(C[0] - C.mean(0))
+            q.add("limb", plain, C, np.broadcast_to(t, C.shape), np.stack([(C - C[0]) @ x, (C - C[0]) @ np.cross(t, x)], 1) + .5, np.array([[0, j, j + 1] for j in range(1, len(C) - 1)]))
+
+
+def collar(q, name, p, front, half, corner, thick, high, seed, skin="forged"):
+    """A flat bar laid hot round the bar and hammered down: it follows the round corners; its own edges are round too."""
+    f, x = unit(np.asarray(front, float)), np.cross(UP, unit(np.asarray(front, float)))
+    r = Y.rng(80, seed)
+    o, _ = outline((-1, 1, -1, 1), [corner / half] * 4, 4)
+    o = np.concatenate([o, o[:1]]) * half
+    d = unit(np.roll(o[:-1], -1, 0) - np.roll(o[:-1], 1, 0))
+    n = np.stack([-d[:, 1], d[:, 0]], 1)
+    n = np.concatenate([n, n[:1]]) * np.sign((n * o[:-1]).sum())
+    b = .011
+    prof = np.array([(0, -high / 2), (thick - b, -high / 2), (thick - b * .3, -high / 2 + b * .3), (thick, -high / 2 + b), (thick, high / 2 - b), (thick - b * .3, high / 2 - b * .3), (thick - b, high / 2), (0, high / 2)])
+    way = np.array([(0, -1), (.38, -.92), (.7, -.7), (.95, -.3), (.95, .3), (.7, .7), (.38, .92), (0, 1)])
+    blow = np.convolve(np.tile(r.normal(0, .0035, len(o) - 1), 3), [.25, .5, .25], "same")[len(o) - 1:2 * len(o) - 2]
+    blow = np.r_[blow, blow[0]]
+    P = p + ((o + n * (prof[:, None, :1] + blow[None, :, None] * (prof[:, None, :1] > 0)))[..., None] * np.array([x, f])).sum(2) + prof[:, None, 1:] * UP
+    N = unit((n[None] * way[:, None, :1])[..., :1] * x + (n[None] * way[:, None, :1])[..., 1:] * f + way[:, None, 1:] * UP)
+    u = np.r_[0, np.cumsum(np.linalg.norm(np.diff(o, axis=0), axis=1))]
+    v = np.r_[0, np.cumsum(np.linalg.norm(np.diff(prof, axis=0), axis=1))]
+    q.add(name, skin, P, N, np.stack(np.broadcast_arrays(u[None], v[:, None] + .1 * seed), -1), faces(len(prof), len(o)))
