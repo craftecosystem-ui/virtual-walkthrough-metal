@@ -22,11 +22,29 @@ def vault(r):
 
 
 HERE_ = {k: v["work"] for k, v in json.loads((HERE / "field-works.json").read_text(encoding="utf-8")).items() if v.get("here")}
-BRIGHT = {"field-herald-north": 1.6, "field-west-2": .8, "field-west-4": 2.0, "field-west-6": 1.4, "field-east-6": .1, "field-east-7": 2.0, "field-east-2": .10}  # dark steel wants more light than wood or bronze
-POST = {"c4bd0761": (.25, .055, 0), "58b2ee67": (.115, .045, 0), "3056e857": (.33, .020, .11)}  # holders from inside: height, round head, half a bar for the shoulders
-POSE = {"80f66f2d": [[0, 0, 1], [1, 0, 0], [0, 1, 0]], "e18defa7": [[0, 0, -1], [-1, 0, 0], [0, 1, 0]]}  # the sword stands with its point down, at rest; the axe as the walking stick it was
-LOW = {"80f66f2d": .78, "e18defa7": .78}  # tall works stand on lower sheaves
-PLATE = {"8e42185b": .24, "3056e857": .20, "80f66f2d": .13, "e18defa7": .13, "42c25921": .15}
+BRIGHT = {"field-herald-north": 1.6, "field-west-2": .8, "field-west-4": 2.0, "field-west-6": .7, "field-east-6": .1, "field-east-7": 2.0, "field-east-2": .10, "field-west-1": 1.6, "field-west-5": .5, "field-east-5": .4, "field-herald-south": 1.3, "field-east-3": 1.4, "field-east-4": 1.2, "field-west-13": 1.4}  # dark steel wants more light than wood or bronze
+POST = {"c4bd0761": (.25, .055, 0), "58b2ee67": (.115, .045, 0), "3056e857": (.33, .020, .11), "c1d459a7": (.16, .050, 0), "47bd6028": (.20, .050, 0)}  # holders from inside: height, round head, half a bar for the shoulders
+LIFT = {"47bd6028": .030}  # carried by its post alone, the rim free
+# upright before a dark rod: how the length of the file turns (1: its point, lying to the left, looks down, at rest; -1: the head of the axe comes up), how high it stands, and two hooks: where along it, from and to across it, its back and its front
+UP = {
+    "80f66f2d": (1, .456, ((-.296, -.030, .030, .006, .012), (.244, -.030, .030, .006, .012))),
+    "e18defa7": (-1, .456, ((.296, -.030, .030, .006, .012), (-.244, -.030, .030, .006, .012))),
+    "e8c4a700": (1, .447, ((-.250, -.012, .016, .001, .005), (.222, -.010, .023, .008, .014))),
+    "7c0316ff": (1, .375, ((-.200, -.022, .022, .004, .011), (.205, -.018, .018, .016, .027))),
+    "1a1dd0ef": (1, .323, ((-.200, -.029, .022, .001, .008), (.105, -.030, .027, .006, .015))),
+    "be56fa25": (-1, .363, ((.250, -.006, .011, .000, .012), (-.160, -.009, .012, .000, .015))),
+}
+# laid on a small dark desk that leans to the visitor: half its width, half its height, how steep, and two pins under the lower edge: where along the work, how low its edge lies there, how thick it is
+DESK = {
+    "42c25921": (.095, .082, 58, ((-.045, .0625, .020), (.045, .0625, .020))),
+    "b30df99f": (.305, .052, 56, ((-.200, .037, .024), (.100, .036, .024))),
+    "a991ac44": (.190, .056, 58, ((-.110, .011, .014), (.0965, .006, .016))),
+    "f29de046": (.246, .050, 58, ((-.100, .019, .016), (.085, .031, .022))),
+    "24943783": (.166, .034, 58, ((-.008, .016, .012), (.099, .018, .020))),
+    "e35f1b04": (.062, .084, 40, ((-.022, .049, .044), (.022, .027, .026))),
+}
+LOW = {k: .78 for k in UP}  # tall works stand on lower sheaves
+PLATE = {"8e42185b": .24, "3056e857": .20, "c1d459a7": .21, "47bd6028": .18, "42c25921": .15, "b30df99f": .17, "a991ac44": .15, "f29de046": .16, "24943783": .14, "e35f1b04": .12} | {k: .13 for k in UP}
 RUN = 1.9  # so much of the picture of the heat lies in a metre of a plate
 WALK = lambda t: 15.2 + 3.7 * t  # the middle of the way through the grain, by the tooth of the folds: as in the plan
 
@@ -185,7 +203,7 @@ class Field(Ring):
         def free(r, g):
             """How far a point lies within the grain: from what is mown and from the walls."""
             t = tooth_(g)
-            return np.minimum(open_(r, g), np.minimum(outer(t) - .34 - r, np.asarray(r) - inner_(t) - .20))
+            return np.minimum(open_(r, g), np.minimum(outer(t) - .62 - r, np.asarray(r) - inner_(t) - .20))
 
         def low(r, g):
             """Round a work, and most before it towards the walk, the grain is no higher than the knee, and rises from there."""
@@ -333,7 +351,7 @@ class Field(Ring):
         for step, turn in ((.042, .25), (.062, .45), (.070, .55)):
             a += nod * turn
             K.append(K[-1] + step * (math.cos(a) * up + math.sin(a) * e))
-        self.add("ear", swing.tube(np.array(K), np.array([.0110, .0175, .0160, .0070]), 5), name, .25)
+        self.add("ear", swing.tube(np.array(K), np.array([.0125, .0175, .0165, .0105]), 5), name, .25)
 
     def ridge(self, s, k):
         """The edge between two folds: a blade of tin standing on the floor, light behind it on both sides."""
@@ -474,7 +492,7 @@ class Field(Ring):
                 for step, turn in ((.038, .3), (.055, .5), (.060, .6)):
                     ang += turn
                     K.append(K[-1] + step * (math.cos(ang) * up + math.sin(ang) * e))
-                self.add("ear", swing.tube(np.array(K), np.array([.0110, .0170, .0155, .0070]), 6), "ears of the sheaves", .25)
+                self.add("ear", swing.tube(np.array(K), np.array([.0125, .0170, .0160, .0105]), 6), "ears of the sheaves", .25)
             # the plate on its stem
             Rp = PLATE.get(work, .19)
             for v in turned([(.022, .71 * h), (.022, h - .030), (Rp * .55, h - .022), (Rp, h - .014), (Rp, h - .003), (Rp - .003, h), (0, h)], 40, tuple(c), size=Rp, turn=m):
@@ -486,44 +504,56 @@ class Field(Ring):
             for way, off, P_, w in ((1.5, -1.0, 640, 17), (1.1, 1.3, 230, 17)):
                 P_ *= BRIGHT.get(q["id"], 1)
                 p = np.array([q["x"], q["z"]]) - f * way + sd * off
-                mid = h + (.46 if work in POSE else .12)
+                mid = h + (UP[work][1] if work in UP else .12)
                 self.light("each", "SPOT", [p[0], min(4.4, float(lifted(math.hypot(*p))) - .25), p[1]], P_, (1, .92, .80), .04, [q["x"], mid, q["z"]], wide=w, blend=.7)
 
     def held(self, work, name, c, front):
         """What does not stand by itself is held from inside: a dark post with a round head, for the breastplate a bar at the shoulders."""
-        if work in POSE:  # upright: a dark rod behind it with two hooks
-            back, hooks = c - front * .030, (.16, .70)
-            self.poses[name] = dict(pose=POSE[work], shift=[0, .456, 0])
+        e = np.array([front[2], 0, -front[0]])
+        up = np.array([0, 1.0, 0])
+        if work in UP:  # upright: a dark rod behind it with two forked hooks
+            way, mid, hooks = UP[work]
+            self.poses[name] = dict(pose=[[0, 0, way], [way, 0, 0], [0, 1, 0]], shift=[0, mid, 0])
             self.tops[name].update(self.poses[name])
-            e = np.array([front[2], 0, -front[0]])
-            self.add("iron", swing.tube(np.array([back, back + [0, .78, 0]]), .008, 8), "holders", 1)
-            for y in hooks:
-                for x in (-1, 1):
-                    self.add("iron", swing.tube(np.array([back + [0, y, 0], back + [0, y, 0] + e * x * .030, back + [0, y + .004, 0] + e * x * .034 + front * .036]), .0035, 6), "holders", 1)
+            back = c - front * .022
+            ys = [mid + way * h[0] for h in hooks]
+            self.add("iron", swing.tube(np.array([back, back + up * (max(ys) + .012)]), .007, 8), "holders", 1)
+            for y, (_, z0, z1, b0, b1) in zip(ys, hooks):
+                o = c + up * y + front * (b0 - .005)
+                for z in (z0 * way, z1 * way):
+                    x = z + math.copysign(.004, z)
+                    self.add("iron", swing.tube(np.array([back + up * y, o, o + e * x, o + e * x + front * (b1 - b0 + .009) + up * .003]), .0028, 6), "holders", 1)
             return
-        if work == "42c25921":  # the bit leans on a small dark desk, so that one sees it whole from the walk
-            t = rad(58)
-            n, b = np.array([0, math.cos(t), 0]) + front * math.sin(t), np.array([0, math.sin(t), 0]) - front * math.cos(t)
-            e = np.array([front[2], 0, -front[0]])
-            self.poses[name] = dict(pose=[[1, 0, 0], [0, math.cos(t), -math.sin(t)], [0, math.sin(t), math.cos(t)]], shift=[0, .074, 0])
+        if work in DESK:  # small works lean on a dark desk, so that one sees them whole from the walk
+            w, d, steep, pins = DESK[work]
+            t = rad(steep)
+            n, b = up * math.cos(t) + front * math.sin(t), up * math.sin(t) - front * math.cos(t)
+            mid = d * math.sin(t) + .006
+            self.poses[name] = dict(pose=[[1, 0, 0], [0, math.cos(t), -math.sin(t)], [0, math.sin(t), math.cos(t)]], shift=[0, mid, 0])
             self.tops[name].update(self.poses[name])
-            o = c + [0, .074, 0]
+            o = c + up * mid
+            P = lambda x, y, h: o + e * x + b * y + n * h
             for h, face in ((-.002, 1), (-.010, -1)):
-                q = np.stack([np.stack([o + e * x + b * y + n * h for x in (-.095, .095)]) for y in (-.082, .082)])
-                self.add("iron", smooth_grid(q, np.array([[[0, 0], [.19, 0]], [[0, .164], [.19, .164]]]), o + n * 5 * face), "holders", 1)
-            for x in (-.045, .045):  # two pins at its foot
-                p = o + e * x - b * .066
-                self.add("iron", swing.tube(np.array([p, p + n * .024]), .0035, 6), "holders", 1)
-            self.add("iron", swing.tube(np.array([c - front * .02, o - n * .010]), .009, 8), "holders", 1)
+                q = np.stack([np.stack([P(x, y, h) for x in (-w, w)]) for y in (-d, d)])
+                self.add("iron", smooth_grid(q, np.array([[[0, 0], [2 * w, 0]], [[0, 2 * d], [2 * w, 2 * d]]]), o + n * 5 * face), "holders", 1)
+            for u, v, L in ((e * w, b * d, 2 * d), (-e * w, b * d, 2 * d), (b * d, e * w, 2 * w), (-b * d, e * w, 2 * w)):  # its narrow edge
+                q = np.stack([np.stack([o + u + v * k + n * h for k in (-1, 1)]) for h in (-.010, -.002)])
+                self.add("iron", smooth_grid(q, np.array([[[0, 0], [L, 0]], [[0, .008], [L, .008]]]), o + u * 40), "holders", .5)
+            for x, z, h in pins:
+                self.add("iron", swing.tube(np.array([P(x, -z - .003, -.003), P(x, -z - .003, h + .004)]), .0030, 6), "holders", 1)
+            foot = c - front * .02
+            self.add("iron", swing.tube(np.array([foot, P(0, 0, -.010)]), .009, 8), "holders", 1)
             return
         if work == "8e42185b":  # the hoe lies along a bar
-            e = np.array([front[2], 0, -front[0]])
             for x in (-.13, .13):
                 self.add("iron", swing.tube(np.array([c + e * x - [0, .02, 0], c + e * x + [0, .001, 0]]), .010, 8), "holders", 1)
             return
         if work not in POST:
             return
         y, R, bar = POST[work]
+        if work in LIFT:
+            self.poses[name] = dict(pose=[[1, 0, 0], [0, 1, 0], [0, 0, 1]], shift=[0, LIFT[work], 0])
+            self.tops[name].update(self.poses[name])
         p = c - front * (.03 if bar else 0)
         for v in turned([(.055, 0), (.055, .006), (.012, .012), (.010, y - R * .9)], 20, tuple(p), size=.05):
             self.add("iron", v, "holders", 1)
@@ -531,7 +561,6 @@ class Field(Ring):
         for v in turned(np.stack([R * np.cos(t), y + R * np.sin(t)], 1), 20, tuple(p), size=R):
             self.add("iron", v, "holders", 1)
         if bar:
-            e = np.array([front[2], 0, -front[0]])
             self.add("iron", swing.tube(p + [0, y, 0] + np.linspace(-bar, bar, 7)[:, None] * e, .010, 10), "holders", 1)
 
     def build(self):
@@ -572,7 +601,7 @@ class Field(Ring):
         self.lay()
         hull = {"axis": [0, 0], "profile": [[25.4, 0], [25.4, 3.2], [22.4, 6.6], [18.4, 8.1], [11.4, 3.1]]}
         Y = self.Y
-        caps = [{"file": f"cap-{i + 1}.npy", "at": at} for i, at in enumerate(([17.6, Y + 1.9, 1.9], [-17.6, Y + 1.9, 1.9], [0, Y + 1.9, -17.5]))]
+        caps = [{"file": f"cap-{i + 1}.npy", "at": at} for i, at in enumerate(([15.97, Y + 2.1, .6], [-15.97, Y + 2.1, .6], [0, Y + 1.9, -17.5]))]
         self.more["expose"] = 0
         return self.finish(hull, caps, self.plain())
 

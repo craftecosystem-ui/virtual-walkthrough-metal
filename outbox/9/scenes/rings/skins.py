@@ -1514,20 +1514,20 @@ def field_line(name):
 
 @skin("market")
 def market_felt(name):
-    """The bed of the cases for coins."""
-    field_felt(name)
+    """The bed of the cases for coins: dark blue-grey felt, darker than any coin on it."""
+    field_felt(name, V(.011, .013, .020), V(.028, .032, .046))
 
 
 @skin("field")
-def field_felt(name):
+def field_felt(name, a=V(.040, .030, .022), b=V(.088, .066, .046)):
     """Dark felt, one thickness, under the work."""
     C = cloth(.6, .6, .0010, 95)
     rng = np.random.default_rng(4)
-    a = gaussian_filter(rng.standard_normal((C.H, C.W)), (.7, 2.2), mode="wrap") + gaussian_filter(rng.standard_normal((C.H, C.W)), (2.2, .7), mode="wrap")
-    a = (a / a.std()).astype(np.float32)
+    t = gaussian_filter(rng.standard_normal((C.H, C.W)), (.7, 2.2), mode="wrap") + gaussian_filter(rng.standard_normal((C.H, C.W)), (2.2, .7), mode="wrap")
+    t = (t / t.std()).astype(np.float32)
     mid = C.read("stain", .6, (0,), (.1, .1))[..., 0]
-    c = mix(np.clip(.5 + a * .16 + (mid - .5) * .5, 0, 1), V(.040, .030, .022), V(.088, .066, .046))
-    keep(name, (c.astype(np.float32), np.full(a.shape, .96, np.float32), None, C.grad(a * .00016), np.ones(a.shape, np.float32)), (.6, .6))
+    c = mix(np.clip(.5 + t * .16 + (mid - .5) * .5, 0, 1), a, b)
+    keep(name, (c.astype(np.float32), np.full(t.shape, .96, np.float32), None, C.grad(t * .00016), np.ones(t.shape, np.float32)), (.6, .6))
 
 
 @skin("field")

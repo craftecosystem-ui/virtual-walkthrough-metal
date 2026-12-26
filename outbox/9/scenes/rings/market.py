@@ -392,11 +392,12 @@ class Market(Ring):
             self.add("blue", slab(line, c + x - .025, c + x + .025, lo - .30, lo - .055, 0, .34, 2, ("front", "left", "right")), "niche sill", .5)
         # behind the work a cloth of one colour, hung from the crown of the niche
         dye = ("indigo", "madder")[(k // 2 + (s < 0)) % 2]
-        u = np.linspace(-w - .01, w + .01, 17)
-        y_ = np.array([lo + .02, lo + .5, hi + .35])[:, None]
-        D = -.385 + .016 * np.sin(u * 27 + k)[None] * np.array([1.3, 1.0, .5])[:, None]
-        P = line.put(np.repeat(c + u[None], 3, 0), np.repeat(y_, 17, 1), D)
-        self.add(dye, smooth_grid(P, np.stack([np.repeat(u[None] * 1.1 + .96, 3, 0), np.repeat(y_, 17, 1)], -1), polar(12.0, s * rad((a0 + a1) / 2))[[0, 0, 1]] * [1, 0, 1] + [0, 1.4, 0]), "niche cloth", 1)
+        u = np.linspace(-w - .01, w + .01, 13)  # it lies on the sill and rises at the back
+        y_ = np.array([lo + .004, lo + .006, lo + .06, hi + .35])[:, None]
+        D = np.array([.0, -.33, -.385, -.385])[:, None] + .016 * np.sin(u * 22 + k)[None] * np.array([0, .4, 1.3, .5])[:, None]
+        P = line.put(np.repeat(c + u[None], 4, 0), np.repeat(y_, 13, 1), D)
+        v_ = np.array([.0, .33, .41, .41 + hi - lo + .29])[:, None]
+        self.add(dye, smooth_grid(P, np.stack([np.repeat(u[None] * 1.1 + .96, 4, 0), np.repeat(v_, 13, 1)], -1), polar(12.0, s * rad((a0 + a1) / 2))[[0, 0, 1]] * [1, 0, 1] + [0, 1.4, 0]), "niche cloth", 1)
         p = line.put(np.array(c), hi + .16, np.array(-.12))
         self.light("niche", "POINT", p.tolist(), 11, (1, .74, .46), .03, dark=True)
         full = k in (1, 5, 11)
@@ -461,11 +462,11 @@ class Market(Ring):
     @staticmethod
     def beaten(P, p, e, q, turn=0.0):
         """The picture on a vessel starts at its middle and runs outwards along the metal, so that nothing is drawn out."""
-        s = q[-1, 0] + np.r_[0, np.cumsum(np.hypot(*np.diff(q[::-1], axis=0).T))][::-1]
+        s = .6 * q[-1, 0] + np.r_[0, np.cumsum(np.hypot(*np.diff(q[::-1], axis=0).T))][::-1]
         if q[0, 0] == 0:  # a whole belly, hung on its side: from its bottom to the widest place and back towards the neck
             s = np.r_[0, np.cumsum(np.hypot(*np.diff(q, axis=0).T))]
             m = int(np.argmax(q[:, 0]))
-            s[m + 1:] = 2 * s[m] - s[m + 1:]
+            s[m + 1:] = s[m] - .6 * (s[m + 1:] - s[m])
         x, y, _ = swing.axes(e)
         d = P - p
         a, b, z = d @ x, d @ y, d @ unit(e)
