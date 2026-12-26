@@ -212,7 +212,7 @@ def floors():
     # the evening over the fence: its blue lies on the outer floor
     for k in range(8):
         a = (k + .5) * TAU / 8
-        H.light("evening", "AREA", H.at(a, 10.2, 2.1), 26, (.34, .46, 1), size=(3.4, .7), to=H.at(a, 7.6, 0), spread=120)
+        H.light("evening", "AREA", H.at(a, 10.2, 2.1), 13, (.34, .46, 1), size=(3.4, .7), to=H.at(a, 7.6, 0), spread=120)
     n = 24
     for k in range(n):
         a = (k + .5) * TAU / n

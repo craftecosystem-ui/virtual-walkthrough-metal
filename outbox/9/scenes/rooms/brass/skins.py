@@ -443,7 +443,7 @@ def peacocks(t):
     c = np.where(c > .04045, ((c + .055) / 1.055) ** 2.4, c / 12.92).astype(np.float32)
     none = smooth(.012, .002, c.max(2))
     gold = smooth(.06, .20, c[..., 0] - c[..., 2])
-    save(ME, "peacocks", mix(np.clip(c * 1.5, 0, .9), V(.020, .032, .026), none), .56 - .22 * gold, .55 * gold, np.zeros((*c.shape[:2], 2), np.float32), (.4576, .2288), t)
+    save(ME, "peacocks", mix(.42 * c ** 1.35, V(.020, .032, .026), none), .56 - .22 * gold, .55 * gold, np.zeros((*c.shape[:2], 2), np.float32), (.4576, .2288), t)
 
 
 def tiles(t):
