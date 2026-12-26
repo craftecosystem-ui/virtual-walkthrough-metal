@@ -22,7 +22,7 @@ One line for each room of the plan. It is brought up to date with every room tha
 | Lamp | `lamp-a85d468` | 38, two of them on one stand | none |
 | Crown | `crown-460a50e-sewn`, with the skins `crown-460a50e-skins` | 12 | 1 (the bo bell, held back) |
 | Sky | `sky-7b4d315` | 27, two of them on one stand | none |
-| Voice | `voice-8fb80bb` | 42 | 1 (west 8, kept for a clock) |
+| Voice | `voice-8fb80bb-round`, with the skins `voice-8fb80bb-skins` | 42 | 1 (west 8, kept for a clock) |
 | Market | `market-3661932-round`, with the skins `market-3661932-skins` | 39, on 21 stands | 7 (east 9 and 12, west 8, 9, 11 and 12, and the south hall) |
 | Field | `field-83907fb` | 49 | none |
 | Round | drawn | 0 | 6, and three more places waiting |
@@ -53,7 +53,7 @@ the light that the lamps themselves send to the metal of the room; light thrown 
 | Sky | 214 | 151 | 4 | 9 % in the bake | 0 | use the list `rooms/sky/beams-7b4d315.json` (210 lamps): the works were too dark in the bake |
 | Market | 364 | 170 | 0 | 83 % in the bake | 0 | use the list `rooms/market/beams.json`: weaker lamps on two pale works |
 | Lamp | 530 | 526 | 0 | 9 % | 0 | use the list `rooms/lamp/beams.json`: three lamps on two works are mended |
-| Voice | 524 | 508 | 0 | about 23 % in the bake, 0 with the list | 0 | the list `rooms/voice/beams.json` lets the 16 hall lamps gleam as well |
+| Voice | 524 | 508 | 0 | about 23 % in the bake, 0 with the list | 0 | the list `rooms/voice/beams.json` lets the 16 hall lamps gleam as well and is quieter on the iron bell of Celle |
 | Crown | 52 | 52 | 0 | 0 | 0 | |
 | Field | 329 | 105 | 0 | 99 % | 0 | a corrected list follows: eight works are too bright, three too dark |
 
