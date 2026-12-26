@@ -4,7 +4,7 @@ import math
 import numpy as np
 
 import skins
-from clasp import UP, Clasp, Wearer, clasp, wearer
+from clasp import UP, Clasp, Wearer, clasp, wearer, ball, bar
 from parts import *
 from ring import A0, A1, Room, plan, pt, r3, smooth, soften, unit
 
@@ -26,6 +26,30 @@ _l = np.cross(UP, _d)  # to the left hand of whoever comes in, towards the outer
 FOOT = EYE * [1, 0, 1] + [0, Y, 0] + _d * 4.0 + _l * 2.0
 PIN = Clasp(FOOT, WEAR + _l * 1.45, -_l)  # its point ends beside the ornaments, so that nothing stands before them
 WHO = Wearer(EYE, WEAR, 1.65)  # the ornaments stand from the floor to 2.95 m
+
+
+class Straight:
+    """The older sister of the clasp: a straight pin with a head of wound wire, without spring and without catch. It lies on two forks and points to the same place."""
+    L, HEAD, TIP = 6.5, 1.02, .88
+
+    def __init__(s, foot, to, side):
+        s.o, s.u = np.asarray(foot, float), unit((np.asarray(to, float) - foot) * [1, 0, 1])
+        s.x = np.cross(s.u, UP)
+        s.x = s.x * np.sign(s.x @ side)
+
+    def at(s, t, h, x=0.0):
+        t, h, x = np.broadcast_arrays(*(np.asarray(v, float) for v in (t, h, x)))
+        return s.o + t[..., None] * s.u + h[..., None] * UP + x[..., None] * s.x
+
+    def pinline(s, t):
+        t = np.asarray(t, float)
+        return s.at(t, s.HEAD + (s.TIP - s.HEAD) * t / s.L)
+
+    def pinr(s, t):
+        return float(np.interp(t, [0, .5, s.L - 1.4, s.L], [.050, .044, .034, .006]))
+
+
+OLD = Straight(EYE * [1, 0, 1] + [0, Y, 0] + _d * 5.5 - _l * 2.25, WEAR - _l * 2.1, _l)
 PANELS = 84  # sheets of the outer wall, each as wide as a third of its picture
 SHEET = (A1 - A0) / PANELS
 
@@ -89,13 +113,14 @@ def floor(R, west):
     inlay(R, c + q * .965, n, .005)
 
 
-def arm(R, t, high, x, wide=.05):
+def arm(R, t, high, x, rod=None):
     """A small arm of the clasp's own wire: wound round the pin, it rises like a thorn and carries a dish."""
-    p, r = PIN.pinline(np.array([t]))[0], PIN.pinr(t)
+    rod = rod or PIN
+    p, r = rod.pinline(np.array([t]))[0], rod.pinr(t)
     g = np.linspace(0, TAU * 3.25, 53)
-    d = unit(PIN.pinline(np.array([t + .1]))[0] - p)
+    d = unit(rod.pinline(np.array([t + .1]))[0] - p)
     up = unit(UP - d * (UP @ d))
-    X = PIN.x * (1 if x > 0 else -1)
+    X = rod.x * (1 if x > 0 else -1)
     coil = p + d * (np.linspace(-.055, .055, 53))[:, None] + (r + .009) * (np.cos(g)[:, None] * up + np.sin(g)[:, None] * X)
     top = p * [1, 0, 1] + [0, Y + high, 0] + X * abs(x)
     a = coil[-1]
@@ -156,13 +181,14 @@ def hairpin(R):
 # The other works on the pin: stand, work, place along the pin, side and height of its arm, size, how many times it is enlarged behind (0: not at all, its pictures are too coarse),
 # median brightness of its metal, and the points where it may be touched, in metres from the middle of its foot, z of its back there.
 HELD = [
-    ("body-east-6", "f35af8dc", 2.35, .40, 1.44, (.0091, .0520, .0032), 6, .254, [(0, .028, -.0010), (0, .003, -.0010)]),
-    ("body-east-4", "zen18949204", 4.55, .40, 1.44, (.0957, .0464, .0167), 2.5, .11, [(-.030, .0070, 0), (.0245, .0020, .002)]),
-    ("body-east-9", "zen18946798", 5.55, .42, 1.44, (.0302, .0532, .0136), 2, .33, [(0, .0115, -.002)]),
-    ("body-east-2", "zen18949287", 2.90, -.42, 1.44, (.0630, .0668, .0334), 0, .012, [(-.016, .055, -.015), (.017, .055, -.015)]),
-    ("body-east-3", "zen18949274", 3.95, -.42, 1.44, (.0578, .0766, .0310), 0, .0214, [(0, .020, -.011), (-.011, .070, -.004)]),
-    ("body-east-7", "zen18947577", 5.00, -.42, 1.44, (.0825, .0780, .0163), 0, .014, [(-.002, .0625, .007)]),
-    ("body-east-8", "zen18946766", 6.05, -.42, 1.44, (.1449, .0396, .0288), 0, .070, [(-.051, .024, .002), (.051, .024, .002)]),
+    (PIN, "body-east-6", "f35af8dc", 2.35, .40, 1.44, (.0091, .0520, .0032), 6, .254, [(0, .028, -.0010), (0, .003, -.0010)]),
+    (OLD, "body-east-4", "zen18949204", 1.00, .40, 1.44, (.0957, .0464, .0167), 2.5, .11, [(-.030, .0070, 0), (.0245, .0020, .002)]),
+    (OLD, "body-east-2", "zen18949287", 1.75, .40, 1.44, (.0630, .0668, .0334), 0, .0112, [(-.016, .055, -.015), (.017, .055, -.015)]),
+    (OLD, "body-east-9", "zen18946798", 2.45, .40, 1.44, (.0302, .0532, .0136), 2, .33, [(0, .0115, -.002)]),
+    (OLD, "body-east-3", "zen18949274", 3.20, .40, 1.44, (.0578, .0766, .0310), 0, .0214, [(0, .020, -.011), (-.011, .070, -.004)]),
+    (OLD, "body-east-5", "zen4560326", 3.90, .40, 1.44, (.0443, .0430, .0097), 5, .073, [(-.0195, .0125, -.001), (.0195, .0125, -.001), (0, .0415, -.001)]),
+    (OLD, "body-east-7", "zen18947577", 4.65, .40, 1.44, (.0825, .0780, .0163), 0, .015, [(-.002, .0625, .007)]),
+    (OLD, "body-east-8", "zen18946766", 5.35, .40, 1.44, (.1449, .0396, .0288), 0, .070, [(-.051, .024, .002), (.051, .024, .002)]),
 ]
 
 
@@ -191,16 +217,44 @@ def held(R, top, f, lean, work, stand, size, times, touch, ground):
     R.guests.append(dict(stand=stand, work=work, at=[float(v) for v in foot], size=[w, h, d], turn=turned_to(f), pose=tip(lean), **({"scale": times} if times != 1 else {})))
 
 
+def straight(R, F):
+    """The straight pin: drawn wire, its end wound flat to a head as large as a shield, a cord of finer wire where head and shaft meet, and the two forks it lies on."""
+    t = np.linspace(-.02, F.L, 30)
+    bar(R, "b-tin", F.pinline(t), UP, [F.pinr(v) for v in t], [F.pinr(v) for v in t], n=14, caps=(False, True))
+    turns = 5
+    g = np.linspace(0, TAU * turns, 40 * turns + 1)
+    rad = np.interp(g, [0, TAU * .5, TAU * turns], [.0, .070, .50])
+    thick = np.interp(g, [0, TAU * (turns - .5), TAU * turns], [.041, .041, .012])
+    c = F.pinline(0.0)
+    C = c - F.u * (.020 + .05 * (1 - rad / .5))[:, None] + F.x * (rad * np.cos(g))[:, None] + UP * (rad * np.sin(g))[:, None]  # a little domed towards the door
+    bar(R, "b-tin", C[6:], F.u, thick[6:], thick[6:], n=12, caps=(True, True))
+    ball(R, "b-gold", c - F.u * .070, .094, -F.u, 28, 9, .50, .5)
+    g = np.linspace(0, TAU * 7, 113)
+    way = F.pinline(np.linspace(.06, .24, 113)) + .059 * (np.cos(g)[:, None] * UP + np.sin(g)[:, None] * F.x)
+    R.tube("b-gold", way, .010, 7, dens=.8)
+    for v in (.62, F.L - 1.0):
+        p, q = F.pinline(v), F.pinr(v)
+        top = float(p[1]) - Y - q
+        R.turned("b-cradle", [(.20, -.01), (.20, .012), (.185, .020), (.045, .028), (.026, .055), (.022, .4), (.022, top - .09), (.034, top - .055), (1e-9, top - .03)], p * [1, 0, 1] + [0, Y, 0], 24, dens=.7)
+        g = np.radians(np.linspace(200, 340, 11))
+        R.tube("b-cradle", p + F.x * (np.cos(g) * (q + .020))[:, None] + UP * (np.sin(g) * (q + .020))[:, None], .013, 8, dens=.5)
+    # its light: the head looks to the door and is seen from there at once
+    h = c - F.u * .02
+    beam(R, h - F.u * 1.7 + F.x * 1.5 + UP * 2.6, h, 26, (1, .94, .85), (.18, .18), 34)
+    m = F.pinline(4.0)
+    beam(R, m + F.x * 2.0 + UP * 3.0, m, 16, (1, .92, .80), (1.6, .15), 70, F.u)
+
+
 def pieces(R):
-    for stand, work, t, x, high, size, times, shine, touch in HELD:
-        f = unit(PIN.x * np.sign(x) - PIN.u * .55)
+    for rod, stand, work, t, x, high, size, times, shine, touch in HELD:
+        f = unit(rod.x * np.sign(x) - rod.u * (.55 if rod is PIN else .95))
         side = np.cross(UP, f)
-        top = arm(R, t, high, x)
+        top = arm(R, t, high, x, rod)
         held(R, top + UP * .012, f, 20, work, stand, size, 1, touch, True)
         R.stands[stand] = {"top": round(float(top[1]) + .012 - Y, 3)}
         spots = [(top, max(size[:2]))]
         if times:
-            big = arm(R, t + .20, high + .06 + size[1] * times * .5 + .10, x * .62)
+            big = arm(R, t + .20, high + .06 + size[1] * times * .5 + .10, x * .62, rod)
             held(R, big, f, 6, work, stand, size, times, touch, False)
             spots.append((big, max(size[:2]) * times))
         power = min((.25 / shine) ** .65, 3.2)
@@ -214,7 +268,7 @@ def pieces(R):
                 for e, back in ((1, .10), (-1, .10), (.5, -.55)):
                     beam(R, p + side * 1.15 * e + f * back + UP * .75, p + f * .02, k * .60, (1, .93, .84), (.35, .35), a + 8)
     # the ring with the mask sits on a rod as thick as a finger
-    x, t, size = .42, 6.55, (.0238, .0275, .0266)
+    x, t, size = .42, 4.75, (.0238, .0275, .0266)
     f = unit(PIN.x - PIN.u * .55)
     side = np.cross(UP, f)
     top = arm(R, t, 1.47, x)
@@ -242,8 +296,8 @@ def broad(R, warm):
     """One soft light for the whole ring: on the red walls, up to the ceiling, back to the inner wall. No corner stays black."""
     for a in np.linspace(21, 159, 11):
         t = pt(1, a + 90, 0)
-        beam(R, pt(16.6, a, float(roof(16.6)) - .30), pt(OUTER, a, Y + 1.9), 58, warm, (3.6, .5), 104, t)
-        beam(R, pt(20.6, a, float(roof(20.6)) - .30), pt(INNER, a, Y + 1.8), 26, warm, (3.0, .5), 110, t)
+        beam(R, pt(16.6, a, float(roof(16.6)) - .30), pt(OUTER, a, Y + 1.9), 58, warm, (4.1, 1.3), 104, t)
+        beam(R, pt(20.6, a, float(roof(20.6)) - .30), pt(INNER, a, Y + 1.8), 26, warm, (4.9, 1.3), 110, t)
         beam(R, pt(OUTER - .30, a, Y + .14), pt(19.0, a, Y + 5), 5, (1, .72, .50), (5.9, .05), 140, t)
 
 
@@ -260,6 +314,7 @@ def gallery(R, west):
         return
     clasp(R, PIN)
     wearer(R, WHO)
+    straight(R, OLD)
     hairpin(R)
     pieces(R)
     lights(R)
@@ -286,19 +341,19 @@ def room():
 HULL = {"axis": [0, 0], "profile": [[25.2, round(Y, 2)], [25.2, round(Y + 4.9, 2)], [11.3, round(Y + 4.9, 2)]]}
 _near = PIN.at(3.55, 1.56, .56)
 def look_at(n, away=.62):
-    q = next(v for v in HELD if v[0] == n)
-    f = unit(PIN.x * np.sign(q[3]) - PIN.u * .55)
-    p = PIN.at(q[2], 0, q[3]) * [1, 0, 1] + UP * (Y + q[4] + (.10 if q[6] else .02))
+    rod, _, _, t, x, high, _, times, *_ = next(v for v in HELD if v[1] == n)
+    f = unit(rod.x * np.sign(x) - rod.u * (.55 if rod is PIN else .95))
+    p = rod.at(t, 0, x) * [1, 0, 1] + UP * (Y + high + (.10 if times else .02))
     return p + f * away + UP * .16, p, 52
 
 
 SHOTS = {
-    "row": (PIN.at(2.0, 1.62, 1.75), PIN.at(5.4, 1.35, .1), 70),
-    "row-wall": (PIN.at(1.9, 1.62, -1.75), PIN.at(5.4, 1.35, -.1), 70),
+    "row": (OLD.at(-1.0, 1.62, 1.9), OLD.at(3.0, 1.30, .1), 72),
+    "head": (OLD.at(-1.7, 1.62, .9), OLD.at(.3, 1.02, 0), 58),
     "spiral": look_at("body-east-4"),
     "coil": look_at("body-east-2"),
     "armlet": look_at("body-east-7"),
-    "ring": (PIN.at(6.55, 1.62, .42) + unit(PIN.x - PIN.u * .55) * .50, PIN.at(6.6, 1.55, .40), 46),
+    "ring": (PIN.at(4.75, 1.62, .42) + unit(PIN.x - PIN.u * .55) * .50, PIN.at(4.8, 1.55, .40), 46),
     "door": (EYE, WEAR + UP * 1.60 + _l * 2.3, 74),
     "middle": (WEAR - _l * 5.0 + _d * .2 + UP * 1.62, WEAR + UP * 1.55 + _d * .1, 72),
     "true": (EYE + _d * 8.2, WEAR + UP * 1.55, 60),

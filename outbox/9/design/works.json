@@ -4045,119 +4045,6 @@
    }
   },
   {
-   "id": "zen4560326",
-   "model": "zen4560326",
-   "title": "Round ornament (kinga) with engraving, cut-outs and gilding",
-   "titleAsGiven": null,
-   "room": "thread",
-   "spot": 9,
-   "where": "around",
-   "height": 0.043,
-   "width": 0.0443,
-   "depth": 0.0097,
-   "sizeAsStated": "4.5 cm in diameter, 0.9 cm thick",
-   "sizeFrom": "the file must be scaled to the size in the text",
-   "sacred": false,
-   "weapon": false,
-   "rest": "needs a holder",
-   "below": 0,
-   "licence": "CC BY 4.0",
-   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
-   "licenceRead": "on the model's own record",
-   "author": "Catherine Anne Cassidy, Skúli Gunnarsson, Alan Miller, Iain Oliver",
-   "holder": "National Museum of Iceland",
-   "number": "7229",
-   "link": "https://zenodo.org/records/4560326",
-   "record": null,
-   "date": "just before the 14th century",
-   "place": "probably of Icelandic origin; found at Skriðuklaustur",
-   "material": null,
-   "unknown": [
-    "material"
-   ],
-   "note": null,
-   "faults": "the small chains are cut short",
-   "mark": 4,
-   "source": "models/stores/zen4560326/metal_decoration_4.3.glb",
-   "onDisk": true,
-   "sourceTriangles": 494335,
-   "files": {
-    "far": {
-     "file": "web/pieces/zen4560326.far.glb",
-     "triangles": 2382,
-     "bytes": 223068,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 0.27
-    },
-    "near": {
-     "file": "web/pieces/zen4560326.glb",
-     "triangles": 33993,
-     "bytes": 2322572,
-     "pictureMemoryMB": 47.9,
-     "pictures": {
-      "colour": [
-       "1028x1028",
-       "1028x1028",
-       "1028x1028",
-       "1008x1008"
-      ],
-      "shade, roughness, metalness": [
-       "516x516",
-       "516x516",
-       "516x516",
-       "504x504"
-      ],
-      "relief": [
-       "1028x1028",
-       "1028x1028",
-       "1028x1028",
-       "1008x1008"
-      ]
-     },
-     "movedMm": 0.14
-    },
-    "full": {
-     "file": "web/pieces/zen4560326.full.glb",
-     "triangles": 494335,
-     "bytes": 6051704,
-     "pictureMemoryMB": 106.7,
-     "pictures": {
-      "colour": [
-       "2060x2060",
-       "2060x2060",
-       "2056x2056",
-       "2016x2016"
-      ],
-      "shade, roughness, metalness": [
-       "1032x1032",
-       "1032x1032",
-       "1028x1028",
-       "1008x1008"
-      ]
-     },
-     "movedMm": null
-    }
-   },
-   "made": {
-    "turn": [],
-    "scale": 0.01533,
-    "estimated": "metalness and roughness are our estimate from the photograph; the photograph made 1.25 times as bright",
-    "normals": "the source's own",
-    "notes": []
-   }
-  },
-  {
    "id": "b18ec4cc",
    "model": "b18ec4ccf2f54e19b424c36e2526e406",
    "title": "Muse with Violin Screen",
@@ -13725,6 +13612,73 @@
      "lighter",
      "size",
      "turned"
+    ]
+   }
+  },
+  {
+   "id": "zen4560326",
+   "model": "4560326",
+   "title": "Round ornament (kinga) with engraving, cut-outs and gilding",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "east-5",
+   "where": "as placed",
+   "height": 0.043,
+   "width": 0.0443,
+   "depth": 0.0097,
+   "sizeAsStated": "4.5 cm in diameter, 0.9 cm thick",
+   "sizeFrom": "the stated diameter",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "needs a holder",
+   "hold": "The rim, from behind at three places; the front with its cut-outs stays free.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Catherine Anne Cassidy, Skúli Gunnarsson, Alan Miller, Iain Oliver",
+   "holder": "National Museum of Iceland",
+   "number": "7229",
+   "link": "https://zenodo.org/records/4560326",
+   "record": null,
+   "date": "just before the 14th century",
+   "place": "probably of Icelandic origin; found at Skriðuklaustur",
+   "material": "metal, not named; gilding in some places",
+   "unknown": [],
+   "note": "A flat side looks to the front.",
+   "faults": "tiny loose crumbs of the scan, of 8 triangles and the like, are partly missing in the near file",
+   "mark": 4,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 289997,
+   "files": {
+    "far": {
+     "file": "web/pieces/zen4560326.far.glb",
+     "triangles": 2378,
+     "bytes": 197976
+    },
+    "near": {
+     "file": "web/pieces/zen4560326.glb",
+     "triangles": 99997,
+     "bytes": 2633172
+    },
+    "full": {
+     "file": "web/pieces/zen4560326.full.glb",
+     "triangles": 289997,
+     "bytes": 5986468
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
     ]
    }
   }

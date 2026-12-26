@@ -117,7 +117,7 @@ def clasp(R, F, tin="b-tin", worn="b-worn", dark="b-cradle"):
     bar(R, worn, C[m - 1:], UP, r[m - 1:], r[m - 1:], n=14, caps=(False, True))
     F.pinline = lambda v: F.at(v, F.pin(v), .44 * (1 - smooth(F.t0, 6.5, v)))
     F.pinr = lambda v, t=t, r=r: float(np.interp(v, t, r))
-    bar(R, tin, F.world(coil), F.dirs(radial), F.W, F.W, n=16)
+    bar(R, "b-coil", F.world(coil), F.dirs(radial), F.W, F.W, n=16)
     # the bow
     keep = [np.linspace(0, .7 * K, 6)]
     for a, b, q in TWISTS:
