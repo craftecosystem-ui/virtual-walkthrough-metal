@@ -59,9 +59,9 @@ An enlargement is not a work. A small plate before it names the number of times,
 4. The numbers sit a little left on their plates, and the one before the sword guard touches the edge of its table.
 5. The near list has no room left: 371 triangles under its limit. The file of the lock (`1fce28ba`) is over the limits for works: far 25,640, full 1,157,115 triangles.
 6. Of the borders on the stands 8.4 m still jump by more than 1.3 times, most on stand 7 (2.0 m), stand 3 (1.9 m) and stand 5 (1.8 m). The highest figures are at the ring that holds the mace and other thin pieces; in the pictures of the arms and the mace no border shows.
-7. On the arms the skin of the hot end stops with a hard edge about 30 cm from the cut. It is an edge of the skin, not of the light, and was there before.
+7. On the arms the skin of the hot end stops with a hard edge about 42 cm from the cut. It is an edge of the skin, not of the light, and was there before.
 8. From the door the anchor does not stand out: it is 2 darker than what is round it.
-9. To give the stands finer light, the hall has 13 % fewer points for each metre than in 29e252b; no difference was seen in the pictures.
+9. To give the stands finer light, the hall has 13 % fewer points for each metre than in 29e252b; no difference was seen in the pictures compared (arms, middle).
 10. No time on a graphics card.
 
 ## Pictures
