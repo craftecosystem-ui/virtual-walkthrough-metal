@@ -11,7 +11,7 @@ from solid import normals
 
 THICK = .012
 COOL, MOONLIGHT = (.90, .95, 1.0), (.74, .86, 1.0)
-LAMP = {2: 4.5, 3: 4, 4: 4, 5: 4, 6: 4.5, 7: 5, 8: 4.5, 10: 7}
+LAMP = {2: 3.0, 3: 4, 4: 4, 5: 4, 6: 4.5, 7: 5, 8: 4.5, 10: 7}
 # plate and dish lean back in their files: width, height and depth as they stand, from the release's sources.json
 LEANS = {2: (.3199, .2907, .1477), 6: (.2060, .1967, .0856)}
 SIDE = {NEW: 1.9, HALF: 1.9, OLD: 1.9}
@@ -240,18 +240,18 @@ def shine():
     """Moonlight: a lamp for each bright part, one for the full moon, and what the full moon sends down to the fountain."""
     for m in (NEW, HALF, OLD):                            # silver is seen by what it mirrors: a dark room, one narrow bright strip, a little blue from above
         at, out, side = frame(m)
-        strips(at, -4.2, 3.15, 2.2, 4.2, high=.50)
+        strips(at, -4.2, 3.15, 2.2, .65, high=.30)
         H.light("sheen", "AREA", at(.1, -4.3, 3.15), 2.9, MOONLIGHT, size=(7.4, 2.2), to=at(.1, 0, 2.2), spread=120, seen=True)
         H.light("sheen", "AREA", at(0, -2.6, 7.6), 2.6, (.30, .50, 1.0), size=(4.0, 1.6), to=at(0, 0, 2.0), spread=120, seen=True)
     o, n, v, side = axes(FULL)
     for e in (-1, 1):
         H.light("moon", "SPOT", o + n * 2.6 - UP * 1.2 + side * e * 1.5, 110, MOONLIGHT, size=.35, to=o, wide=46, blend=1.0)
     at = frame(FULL)[0]                                   # the full moon has a wide soft sheet too: it is the one thing that glows
-    strips(at, -4.2, 3.75, MOON[FULL]["y"], .22, 2.0, spread=56)
-    H.light("sheen", "AREA", at(.4, -4.3, 4.3), 1.2, MOONLIGHT, size=(7.0, 3.4), to=at(.2, 0, 4.0), spread=56, seen=True)
+    strips(at, -4.2, 3.75, MOON[FULL]["y"], .32, 2.0, spread=56)
+    H.light("sheen", "AREA", at(.4, -4.3, 4.3), 4.5, MOONLIGHT, size=(7.0, 3.4), to=at(.2, 0, 4.0), spread=56, seen=True)
     H.light("full", "SPOT", o + n * .60 - UP * .7, 260, MOONLIGHT, size=.30, to=np.array([C[0], TOP, C[2]]), wide=22, blend=.8)
     w = WORKS["silver"][1]["height"]
-    for a, r, power in ((-1.5, -2.9, 420), (-3.0, 1.3, 420), (2.6, -2.2, 260)):   # gilt silver shows its lamps: one from the side of each door, one across
+    for a, r, power in ((-1.5, -2.9, 900), (-3.0, 1.3, 900), (2.6, -2.2, 560)):   # gilt silver shows its lamps: one from the side of each door, one across
         H.light("work", "SPOT", pos(a, r, 3.0), power, (1, .80, .54), size=.10, to=np.array([C[0], TOP + w / 2, C[2]]), wide=9, blend=.7)
     for door in (249.1, 335.9):                           # and what its polished parts mirror to each door: two tall sheets of light
         for e in (-42, 42):

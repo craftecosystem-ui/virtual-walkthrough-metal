@@ -178,10 +178,10 @@ def tiles(t):
         save(ME, name, mix(V(.017, .018, .021) * (1 + .7 * g[..., :1]), COOL, on), .50 - .15 * on + .06 * g[..., 0], .95 * on, slope(gaussian_filter(h, .7, mode="wrap").astype(np.float32), S.px, True), (W, W), t, f0=.03)
     A = Area(1024, 1024, 1 / 1024)
     save(ME, "band", mix(COOL * .42, COOL * .22, m), .27 + .12 * m, 1, A.slope("rub", .5, .6), (1, 1), t)
-    flat(ME, "lampglow", (1, .93, .84), t, glow=(9, 9.6, 10.5))
+    flat(ME, "lampglow", (1, .93, .84), t, glow=(13.6, 14.6, 15.9))
     if JOB.get("grey"):
         flat(ME, "grey", (.18, .18, .18), t)
-    flat(ME, "milk", (.8, .9, 1), t, glow=(.34, .44, .62))
+    flat(ME, "milk", (.8, .9, 1), t, glow=(.52, .67, .94))
 
 
 def pierced(name, W, Hh, holes, lines, t):
@@ -418,14 +418,14 @@ def lamps():
         H.light("channel", "AREA", p + [0, .020, 0], 20, cool, size=(s[-1] / n * .9, .09), to=p + o * .42 + [0, 3.4, 0], spread=132)
     for i in range(6):                                    # broad soft moonlight on the walls, from the middle outwards: no mirror shows these sheets, no panorama either
         a = TAU * (i + .5) / 6
-        H.light("wash", "AREA", H.at(a, 2.2, 6.2), 130, (.74, .86, 1.0), size=(2.0, 3.0), to=H.at(a, 9.0, 6.8), spread=170, dark=True)
+        H.light("wash", "AREA", H.at(a, 2.2, 6.2), 240, (.74, .86, 1.0), size=(2.0, 3.0), to=H.at(a, 9.0, 6.8), spread=170, dark=True)
     # the path of the moon on still water, from the door to the fountain
     for door in (DOOR, 335.9):
         d = np.array([math.sin(math.radians(door)), 0, -math.cos(math.radians(door))])
         for z, power in ((2.7, 90), (5.0, 60), (7.6, 30)):
             p = np.array([C[0], 0, C[2]]) + z * d
             H.light("path", "SPOT", p + [0, 5.2, 0], power, (.72, .85, 1.0), size=.4, to=p, wide=34, blend=1.0)
-    H.light("crown", "SPOT", (C[0], 14.3, C[2]), 1000, (.60, .76, 1.0), size=.4, to=(C[0], 0, C[2]), wide=120, blend=1.0)
+    H.light("crown", "SPOT", (C[0], 14.3, C[2]), 1600, (.60, .76, 1.0), size=.4, to=(C[0], 0, C[2]), wide=120, blend=1.0)
 
 
 NEAR = [("wall", .018), ("cap", .010), ("reveal", .006), ("slitrim", .005), ("seam", .005), ("boss", .004), ("moons", .0016), ("foot", .002), ("lace", .0012), ("lacewire", .0008), ("holder", .0006), ("felt", .0002), ("wires", .002), ("floor", .002), ("dais", .003), ("glade", .0002), ("channel", .004), ("cups", .003), ("rail", .0045), ("valance", .0002), ("stands", .002), ("arms", .0009), ("lip", .003), ("outer", .02), ("edge", .01)]
@@ -470,6 +470,8 @@ def shapes():
         (pos(2.2, -2.2, 9.0), "up in the bell", ("frontA", "frontB", "backA", "backB", "sheet", "ring"), False),
         (pos(-1.5, -1.9, 1.7), "the floor and all that stands dark on it", ("water", "back", "dark", "darkb", "darkc", "band", "block", "arm", "glade", "fence", "valance", "iron"), False),
     )
+    for l in H.lights:                                    # drawn at exposure 0: the powers above were found at .6
+        l["power"] *= 2 ** .6
     H.finish(shown, dict(tops=tops, blocked=blocked, captures=[{"file": f"cap-{i + 1}.npy", "at": r4(a), "what": b, "for": list(c), "strips": d} for i, (a, b, c, d) in enumerate(places)]))
     middle = [(k, max(.006, v * 2)) for k, v in NEAR]
     web.export(ME, q, NEAR, FAR, DENSE, skip_far=("glade", "cups", "arms", "boss", "channel", "lace", "lacewire", "holder", "felt", "wires"), middle=middle, skip_middle=("lacewire",))

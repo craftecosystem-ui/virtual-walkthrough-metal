@@ -4,7 +4,7 @@
  "fine": 3072,
  "samples": 48,
  "seconds": 200,
- "exposure": 0.6,
+ "exposure": 0.0,
  "shots": [
   {
    "name": "door",
@@ -76,5 +76,8 @@
    "pitch": 4.0,
    "fov": 66
   }
- ]
+ ],
+ "sky": 1.516,
+ "sunPower": 0.758,
+ "flame": 144
 }

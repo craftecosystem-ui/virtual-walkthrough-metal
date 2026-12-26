@@ -199,7 +199,7 @@ def rest(t):
     """Water at night, blackened wood, dark arms."""
     A = Area(2048, 2048, 3.6 / 2048)
     a, b = A.stain(3.6, 0, (.2, .1)), A.stain(1.2, 0, (.1, .8))
-    save(ME, "water", mix(V(.040, .049, .066), V(.072, .086, .110), a[..., 1] * .7), .235 + .05 * smooth(.35, .9, a[..., 0]) + .02 * b[..., 0], 0, slope(.0007 * gaussian_filter(a[..., 1], 16, mode="wrap"), A.px, True), (3.6, 3.6), t, f0=.020, **detail("water"))
+    save(ME, "water", mix(V(.055, .068, .090), V(.098, .118, .150), a[..., 1] * .7), .235 + .05 * smooth(.35, .9, a[..., 0]) + .02 * b[..., 0], 0, slope(.0007 * gaussian_filter(a[..., 1], 16, mode="wrap"), A.px, True), (3.6, 3.6), t, f0=.020, **detail("water"))
     A = Area(1024, 1024, 1 / 1024)
     a = A.stain(1.0, 0, (.2, .3))
     m = smooth(.45, .95, a[..., 1])
