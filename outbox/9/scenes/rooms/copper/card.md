@@ -45,6 +45,13 @@ An enlargement is not a work. Its label names the number of times and the true p
 4. Closer than 60 cm the blows behind the works in the dish are soft.
 5. No time on a graphics card.
 
+## If it is baked again for another reason
+
+- The tin behind the vases with cranes darker by half again.
+- The fence at the first door calmer.
+- The shine at the upper right in the bowl a little weaker.
+- The bent edge line at the hem of the wall on the right straight.
+
 ## Pictures
 
 All are from this bake: `look-door`, `look-second`, `look-bowl`, `look-dish`, `look-pot`, `look-still`, `look-vases`, `look-mirror`, `look-up`.
