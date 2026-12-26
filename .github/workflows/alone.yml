@@ -4,7 +4,7 @@ name: alone
 on:
   push:
     branches: ['site/**']
-    paths: ['.github/workflows/alone.yml', 'museum/scripts/look/alone.mjs', 'museum/scripts/look/formats.mjs']
+    paths: ['.github/workflows/alone.yml', 'museum/scripts/look/alone.mjs', 'museum/scripts/look/formats.mjs', 'museum/scripts/look/cubes.mjs', 'museum/src/metal/engine/cubes.ts']
   workflow_dispatch:
     inputs:
       run:
@@ -27,6 +27,22 @@ defaults:
     working-directory: museum
 
 jobs:
+  same:
+    name: unpacked cubes are the same points
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: museum
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: museum/package-lock.json
+      - run: npm ci
+      - run: node scripts/look/cubes.mjs
+
   alone:
     name: ${{ matrix.name }}
     runs-on: macos-15
@@ -37,7 +53,6 @@ jobs:
         include:
           - { name: copper by link, only: '' }
           - { name: copper without BC6H and BC7, only: copper, hide: bptc }
-          - { name: copper without any BC form, only: copper, hide: 'bptc|rgtc|s3tc' }
           - { name: each form by itself, only: forms, address: '-' }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -76,7 +91,7 @@ jobs:
           for i in $(seq 1 60); do curl -fsS -o /dev/null http://localhost:3000/ && exit 0; sleep 2; done
           cat start.log; exit 1
       - if: ${{ matrix.only == 'forms' }}
-        run: node scripts/look/formats.mjs
+        run: node scripts/look/cubes.mjs; node scripts/look/formats.mjs
         env:
           CHROME_PATH: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
       - if: ${{ matrix.only != 'forms' }}

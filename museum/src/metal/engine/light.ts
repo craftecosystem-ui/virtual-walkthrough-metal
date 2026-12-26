@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { ZSTDDecoder } from 'three/examples/jsm/libs/zstddec.module.js'
 import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js'
 import { bytes, part } from './again'
+import { chipOf, noPackedCubes, packedCube, Unpacker } from './cubes'
 import { Helpers, stepsOf, type Files } from './helpers'
 
 export type Kind = 'light' | 'cap' | 'skin'
@@ -63,6 +64,8 @@ export class Picture {
   open = 0
   loose = 0
   round = 0
+  /** How many bytes a point takes: one packed, eight unpacked. */
+  heavy = 1
   gateRound = 0
   readonly url: string
   readonly files: Files | null
@@ -75,7 +78,7 @@ export class Picture {
   get short() { return this.top > 90 || this.top > this.aim(this.gate) }
   get lacks() { return !this.known || this.aim(this.want) < this.top }
   get cut() { return this.mask.value !== WHOLE }
-  get bytes() { const top = this.cut ? 0 : this.top; return top > 90 ? 0 : (4 / 3) * (this.w >> top) * (this.h >> top) * (this.kind === 'cap' ? 6 : 1) }
+  get bytes() { const top = this.cut ? 0 : this.top; return top > 90 ? 0 : (4 / 3) * (this.w >> top) * (this.h >> top) * (this.kind === 'cap' ? 6 : 1) * this.heavy }
 }
 
 const plain = (cube: boolean, v: [number, number, number, number]) => {
@@ -95,9 +98,10 @@ export class Pictures {
   private line: Promise<unknown> = Promise.resolve()
   sent = 0
   private helpers: Helpers | null = null
+  private unpacker: Unpacker | null = null
   readonly ready: Promise<void>
   constructor(private gl: THREE.WebGLRenderer, private sharp: number) {
-    this.ktx = new KTX2Loader().setTranscoderPath('/basis/').setWorkerLimit(3).detectSupport(gl)
+    this.ktx = new KTX2Loader().setTranscoderPath('/basis/').setWorkerLimit(3).detectSupport(gl); if (noPackedCubes(chipOf(gl.getContext()))) this.unpacker = new Unpacker(gl)
     const h = Helpers.can(gl) ? new Helpers() : null; this.ready = h ? h.up.then((ok) => { if (ok && !this.dead) this.helpers = h; else h.stop() }) : Promise.resolve()
   }
   get helped() { return this.helpers !== null }
@@ -133,10 +137,11 @@ export class Pictures {
   private async bring(p: Picture, lower?: number) {
     p.busy = true; this.busy++
     try {
-      const got = await (p.files ? this.made(p, lower) : this.unpacked(p, lower)); if (!got) return; const { t, k } = got, mask = (got as { mask?: Mask }).mask; if (this.dead || !p.users) { t.dispose(); return }
+      const got = await (p.files ? this.made(p, lower) : this.unpacked(p, lower)); if (!got) return; const { k } = got, mask = (got as { mask?: Mask }).mask; let t = got.t; if (this.dead || !p.users) { t.dispose(); return }
       t.wrapS = t.wrapT = p.kind === 'skin' ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.anisotropy = p.kind === 'skin' ? this.sharp : 1; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter
       await (this.line = this.line.then(next)); if (this.dead || !p.users) { t.dispose(); return }
-      this.gl.initTexture(t); this.lighten(t); const old = p.held.value, was = p.top, cut = p.cut; p.held.value = t; p.top = k; if (mask || cut) this.unmask(p, mask ? masked(mask) : WHOLE); if (old && old !== p.empty) old.dispose(); if (was < 90 && k < was && !cut && !mask) { p.open = was - k; this.soften(p) } p.loose = 0
+      if (this.unpacker && packedCube(t)) { t = this.unpacker.cube(t); p.heavy = 8 } else this.gl.initTexture(t)
+      this.lighten(t); const old = p.held.value, was = p.top, cut = p.cut; p.held.value = t; p.top = k; if (mask || cut) this.unmask(p, mask ? masked(mask) : WHOLE); if (old && old !== p.empty) old.dispose(); if (was < 90 && k < was && !cut && !mask) { p.open = was - k; this.soften(p) } p.loose = 0
       p.failed = 0
     } catch (x) { p.failed = performance.now(); if (!this.dead) console.warn('[metal] picture not here', p.url, x) } finally { p.busy = false; this.busy-- }
   }
@@ -160,7 +165,7 @@ export class Pictures {
   get idle() { return !this.busy }
   get weight() { let n = 0; for (const p of this.all.values()) n += p.bytes; return n }
   get list() { return [...this.all.values()] }
-  dispose() { this.dead = true; this.leave.abort(); for (const p of this.all.values()) this.free(p); this.all.clear(); for (const t of Object.values(this.empty)) t.dispose(); this.ktx.dispose(); this.helpers?.stop() }
+  dispose() { this.dead = true; this.leave.abort(); for (const p of this.all.values()) this.free(p); this.all.clear(); for (const t of Object.values(this.empty)) t.dispose(); this.ktx.dispose(); this.unpacker?.dispose(); this.helpers?.stop() }
   get blank() { return this.empty }
   get whole() { return WHOLE }
 }

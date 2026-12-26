@@ -5,7 +5,7 @@ name: look
 on:
   push:
     branches: ['site/**']
-    paths: ['.github/workflows/look.yml', 'museum/scripts/look/opens.mjs', 'museum/scripts/look/store.mjs']
+    paths: ['.github/workflows/look.yml', 'museum/scripts/look/opens.mjs', 'museum/scripts/look/store.mjs', 'museum/src/metal/engine/cubes.ts']
   workflow_call: # after every run of "rooms"
     inputs:
       run: { type: string, default: '' }
