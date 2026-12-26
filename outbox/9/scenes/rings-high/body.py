@@ -467,7 +467,6 @@ def lead(R, part, z):
     beam(R, pt(16.6, z, Y + 3.0), pt(11.3, z, Y + 2.6), 45, (1, .90, .76), (2.4, .5), 120)
 
 
-# times its file, in the drawing of 67420e2
 # times its file, from the drawings of 67420e2 and b8ab592, carried over to these lamps; the first four, very dark bronzes, are given more light on purpose
 SEEN = {"zen18946607": .5, "zen18947577": .5, "zen18949287": .5, "zen18949274": .5, "zen18948056": .9, "zen18948056 x4": .9, "8b342c6a": 2.0, "8b342c6a x6": 2.0, "c7281659": 2.0, "c7281659 x2.5": 1.45,
         "1ce7763a": 1.5, "zen18946766": 1.9, "zen18949204": 2.85, "zen18949204 x3": 1.85, "zen4560326": 1.9, "zen4560326 x6": 1.95, "zen18946798": 1.1, "zen18946798 x5": .95, "f35af8dc x6": 1.0, "e543b1b4": 1.7, "e543b1b4 x3": 1.1}

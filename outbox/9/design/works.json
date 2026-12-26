@@ -24,22 +24,22 @@
  },
  "totals": {
   "far": {
-   "works": 127,
-   "triangles": 413480,
-   "bytes": 25433528,
-   "pictureMemoryMB": 378.9
+   "works": 130,
+   "triangles": 407156,
+   "bytes": 25533888,
+   "pictureMemoryMB": 386.1
   },
   "near": {
-   "works": 127,
-   "triangles": 5705059,
-   "bytes": 287714244,
-   "pictureMemoryMB": 6037.6
+   "works": 130,
+   "triangles": 5991443,
+   "bytes": 291603244,
+   "pictureMemoryMB": 6155.2
   },
   "full": {
-   "works": 127,
-   "triangles": 34673927,
-   "bytes": 1036687336,
-   "pictureMemoryMB": 21895.3
+   "works": 130,
+   "triangles": 33781762,
+   "bytes": 1042842660,
+   "pictureMemoryMB": 22636.7
   }
  },
  "works": [
@@ -3280,44 +3280,53 @@
    "files": {
     "far": {
      "file": "web/pieces/8aed0978.far.glb",
-     "triangles": 15716,
-     "bytes": 486320,
-     "pictureMemoryMB": 3,
+     "triangles": 4982,
+     "bytes": 332928,
+     "pictureMemoryMB": 2.7,
      "pictures": {
       "colour": [
        "512x512"
       ],
       "shade, roughness, metalness": [
-       "256x256"
+       "16x16"
       ],
       "relief": [
        "512x512"
       ]
      },
-     "movedMm": 0.61
+     "movedMm": null
     },
     "near": {
      "file": "web/pieces/8aed0978.glb",
-     "triangles": 33963,
-     "bytes": 3168608,
+     "triangles": 89901,
+     "bytes": 3713952,
      "pictureMemoryMB": 42.7,
      "pictures": {
       "colour": [
        "2048x2048"
       ],
+      "shade, roughness, metalness": [
+       "16x16"
+      ],
       "relief": [
        "2048x2048"
       ]
      },
-     "movedMm": 0.71
+     "movedMm": null
     },
     "full": {
      "file": "web/pieces/8aed0978.full.glb",
-     "triangles": 393834,
-     "bytes": 7246752,
-     "pictureMemoryMB": 85.3,
+     "triangles": 290000,
+     "bytes": 9178780,
+     "pictureMemoryMB": 170.7,
      "pictures": {
       "colour": [
+       "4096x4096"
+      ],
+      "shade, roughness, metalness": [
+       "16x16"
+      ],
+      "relief": [
        "4096x4096"
       ]
      },
@@ -3370,8 +3379,8 @@
    "files": {
     "far": {
      "file": "web/pieces/8dec5f5b.far.glb",
-     "triangles": 3998,
-     "bytes": 341852,
+     "triangles": 4994,
+     "bytes": 352992,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -3384,12 +3393,12 @@
        "512x512"
       ]
      },
-     "movedMm": 2.73
+     "movedMm": null
     },
     "near": {
      "file": "web/pieces/8dec5f5b.glb",
-     "triangles": 33999,
-     "bytes": 3406160,
+     "triangles": 108631,
+     "bytes": 3952980,
      "pictureMemoryMB": 48,
      "pictures": {
       "colour": [
@@ -3405,12 +3414,12 @@
        "1508x1508"
       ]
      },
-     "movedMm": 0.87
+     "movedMm": null
     },
     "full": {
      "file": "web/pieces/8dec5f5b.full.glb",
-     "triangles": 648539,
-     "bytes": 15076824,
+     "triangles": 289997,
+     "bytes": 11837496,
      "pictureMemoryMB": 192.1,
      "pictures": {
       "colour": [
@@ -3477,33 +3486,33 @@
    "files": {
     "far": {
      "file": "web/pieces/pit-1987.33.1.far.glb",
-     "triangles": 2400,
-     "bytes": 127640,
-     "pictureMemoryMB": 3,
+     "triangles": 1500,
+     "bytes": 126636,
+     "pictureMemoryMB": 2.7,
      "pictures": {
       "colour": [
        "512x512"
       ],
       "shade, roughness, metalness": [
-       "256x256"
+       "16x16"
       ],
       "relief": [
        "512x512"
       ]
      },
-     "movedMm": 0.13
+     "movedMm": null
     },
     "near": {
      "file": "web/pieces/pit-1987.33.1.glb",
      "triangles": 10220,
-     "bytes": 596532,
-     "pictureMemoryMB": 48,
+     "bytes": 760908,
+     "pictureMemoryMB": 42.7,
      "pictures": {
       "colour": [
        "2048x2048"
       ],
       "shade, roughness, metalness": [
-       "1024x1024"
+       "16x16"
       ],
       "relief": [
        "2048x2048"
@@ -3514,14 +3523,17 @@
     "full": {
      "file": "web/pieces/pit-1987.33.1.full.glb",
      "triangles": 10220,
-     "bytes": 1307000,
-     "pictureMemoryMB": 106.7,
+     "bytes": 1928700,
+     "pictureMemoryMB": 170.7,
      "pictures": {
       "colour": [
        "4096x4096"
       ],
       "shade, roughness, metalness": [
-       "2048x2048"
+       "16x16"
+      ],
+      "relief": [
+       "4096x4096"
       ]
      },
      "movedMm": null
@@ -3581,51 +3593,51 @@
    "files": {
     "far": {
      "file": "web/pieces/pit-1987.33.19.far.glb",
-     "triangles": 2400,
-     "bytes": 140176,
-     "pictureMemoryMB": 3,
+     "triangles": 1500,
+     "bytes": 118836,
+     "pictureMemoryMB": 2.7,
      "pictures": {
       "colour": [
        "512x512"
       ],
       "shade, roughness, metalness": [
-       "256x256"
+       "16x16"
       ],
       "relief": [
        "512x512"
       ]
      },
-     "movedMm": 0.15
+     "movedMm": null
     },
     "near": {
      "file": "web/pieces/pit-1987.33.19.glb",
-     "triangles": 34000,
-     "bytes": 945456,
-     "pictureMemoryMB": 48,
+     "triangles": 57260,
+     "bytes": 868904,
+     "pictureMemoryMB": 42.7,
      "pictures": {
       "colour": [
        "2048x2048"
       ],
       "shade, roughness, metalness": [
-       "1024x1024"
+       "16x16"
       ],
       "relief": [
        "2048x2048"
       ]
      },
-     "movedMm": 0.01
+     "movedMm": null
     },
     "full": {
      "file": "web/pieces/pit-1987.33.19.full.glb",
      "triangles": 57260,
-     "bytes": 999968,
-     "pictureMemoryMB": 26.7,
+     "bytes": 1037468,
+     "pictureMemoryMB": 21.3,
      "pictures": {
       "colour": [
        "2048x2048"
       ],
       "shade, roughness, metalness": [
-       "1024x1024"
+       "16x16"
       ]
      },
      "movedMm": null
@@ -3677,8 +3689,8 @@
    "files": {
     "far": {
      "file": "web/pieces/ed831937.far.glb",
-     "triangles": 2400,
-     "bytes": 169236,
+     "triangles": 2500,
+     "bytes": 167240,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -3691,12 +3703,12 @@
        "512x512"
       ]
      },
-     "movedMm": 0.21
+     "movedMm": null
     },
     "near": {
      "file": "web/pieces/ed831937.glb",
-     "triangles": 34000,
-     "bytes": 2727528,
+     "triangles": 80000,
+     "bytes": 3105516,
      "pictureMemoryMB": 48,
      "pictures": {
       "colour": [
@@ -3709,12 +3721,12 @@
        "2048x2048"
       ]
      },
-     "movedMm": 0.03
+     "movedMm": null
     },
     "full": {
      "file": "web/pieces/ed831937.full.glb",
      "triangles": 142716,
-     "bytes": 8939656,
+     "bytes": 9040648,
      "pictureMemoryMB": 192,
      "pictures": {
       "colour": [
@@ -3785,8 +3797,8 @@
    "files": {
     "far": {
      "file": "web/pieces/db9e1456.far.glb",
-     "triangles": 3492,
-     "bytes": 267172,
+     "triangles": 3596,
+     "bytes": 269660,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -3799,12 +3811,12 @@
        "512x512"
       ]
      },
-     "movedMm": 0.81
+     "movedMm": null
     },
     "near": {
      "file": "web/pieces/db9e1456.glb",
-     "triangles": 33995,
-     "bytes": 2329672,
+     "triangles": 63996,
+     "bytes": 2457588,
      "pictureMemoryMB": 48,
      "pictures": {
       "colour": [
@@ -3817,7 +3829,7 @@
        "2048x2048"
       ]
      },
-     "movedMm": 0.14
+     "movedMm": null
     },
     "full": {
      "file": "web/pieces/db9e1456.full.glb",
@@ -3884,8 +3896,8 @@
    "files": {
     "far": {
      "file": "web/pieces/ab195eaf.far.glb",
-     "triangles": 2398,
-     "bytes": 187648,
+     "triangles": 2200,
+     "bytes": 187952,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -3898,12 +3910,12 @@
        "512x512"
       ]
      },
-     "movedMm": 0.17
+     "movedMm": null
     },
     "near": {
      "file": "web/pieces/ab195eaf.glb",
-     "triangles": 34000,
-     "bytes": 1666300,
+     "triangles": 60000,
+     "bytes": 1984856,
      "pictureMemoryMB": 48,
      "pictures": {
       "colour": [
@@ -3916,12 +3928,12 @@
        "2048x2048"
       ]
      },
-     "movedMm": 0.02
+     "movedMm": null
     },
     "full": {
      "file": "web/pieces/ab195eaf.full.glb",
      "triangles": 250988,
-     "bytes": 6131928,
+     "bytes": 6363520,
      "pictureMemoryMB": 192,
      "pictures": {
       "colour": [
@@ -3983,8 +3995,8 @@
    "files": {
     "far": {
      "file": "web/pieces/bb5d1a75.far.glb",
-     "triangles": 2400,
-     "bytes": 219672,
+     "triangles": 2500,
+     "bytes": 224956,
      "pictureMemoryMB": 3,
      "pictures": {
       "colour": [
@@ -3997,7 +4009,7 @@
        "512x512"
       ]
      },
-     "movedMm": 0.44
+     "movedMm": null
     },
     "near": {
      "file": "web/pieces/bb5d1a75.glb",
@@ -4041,6 +4053,418 @@
     "scale": 1,
     "estimated": null,
     "normals": "the source's own",
+    "notes": []
+   }
+  },
+  {
+   "id": "19882e1b",
+   "model": "19882e1bd4fb4c6ebf37ee713d4f9c91",
+   "title": "Hanging vessel",
+   "titleAsGiven": "Hanging-vessel",
+   "room": "thread",
+   "spot": 9,
+   "where": "around",
+   "height": 0.1887,
+   "width": 0.208,
+   "depth": 0.1394,
+   "sizeAsStated": "Diameter 210 mm, Höjd 90 mm",
+   "sizeFrom": "the greatest diameter of the scan brought to the 210 mm of the museum's record; the box is that of the vessel as it hangs, its underside to the front and leaning back by 30 degrees",
+   "sacred": false,
+   "weapon": false,
+   "rest": "hangs on two threads through the holes of its neck; a third holds the rim of its mouth back",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "http://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "on the model's own record",
+   "author": "Historiska",
+   "holder": "Historiska museet, Stockholm",
+   "number": "4323",
+   "link": "https://sketchfab.com/3d-models/19882e1bd4fb4c6ebf37ee713d4f9c91",
+   "record": "https://samlingar.shm.se/object/AACFA295-E6C3-474E-8EF0-8947F94CF866",
+   "date": "900 to 700 BC in the museum's record, about 700 to 500 BC on the model's page",
+   "place": "found at Bjurvik, Hjorted parish, Småland, Sweden",
+   "material": "bronze",
+   "unknown": [],
+   "note": "The model's page: made by lost-wax casting, the ornament most likely already in the wax, worn at the back in a belt. The museum's record calls the ornament punched.",
+   "faults": "along its own axis the scan is 103 mm high, the museum's record says 90 mm",
+   "mark": 5,
+   "onDisk": false,
+   "sourceTriangles": 24994,
+   "files": {
+    "far": {
+     "file": "web/pieces/19882e1b.far.glb",
+     "triangles": 2990,
+     "bytes": 109204,
+     "pictureMemoryMB": 2.7,
+     "pictures": {
+      "colour": [
+       "512x512"
+      ],
+      "shade, roughness, metalness": [
+       "16x16"
+      ],
+      "relief": [
+       "512x512"
+      ]
+     },
+     "movedMm": null
+    },
+    "near": {
+     "file": "web/pieces/19882e1b.glb",
+     "triangles": 24994,
+     "bytes": 1365504,
+     "pictureMemoryMB": 42.7,
+     "pictures": {
+      "colour": [
+       "2048x2048"
+      ],
+      "shade, roughness, metalness": [
+       "16x16"
+      ],
+      "relief": [
+       "2048x2048"
+      ]
+     },
+     "movedMm": null
+    },
+    "full": {
+     "file": "web/pieces/19882e1b.full.glb",
+     "triangles": 24994,
+     "bytes": 4886016,
+     "pictureMemoryMB": 170.7,
+     "pictures": {
+      "colour": [
+       "4096x4096"
+      ],
+      "shade, roughness, metalness": [
+       "16x16"
+      ],
+      "relief": [
+       "4096x4096"
+      ]
+     },
+     "movedMm": null
+    }
+   }
+  },
+  {
+   "id": "pit-1987.33.99",
+   "model": "pit-1987.33.99",
+   "title": "Gold weight: two crossed crocodiles",
+   "titleAsGiven": null,
+   "room": "thread",
+   "spot": 10,
+   "where": "around",
+   "height": 0.0449,
+   "width": 0.0458,
+   "depth": 0.0216,
+   "sizeAsStated": "width 56 mm, length 58 mm, 54 g",
+   "sizeFrom": "the stated length of 58 mm; the scan is then 54 mm wide",
+   "sacred": false,
+   "weapon": false,
+   "rest": "needs a holder: it is tilted by 57 degrees, or a slope of its own",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "on the model's own record",
+   "author": "Louisa Minkin, Thomas Allison",
+   "holder": "Pitt Rivers Museum, Oxford",
+   "number": "1987.33.99",
+   "link": "https://doi.org/10.25441/arts.25020983.v1",
+   "record": null,
+   "date": null,
+   "place": "Ghana, Ashanti",
+   "material": "copper alloy",
+   "unknown": [
+    "date"
+   ],
+   "note": null,
+   "faults": "the scan is coarse, 8,208 triangles; the relief picture carries the detail",
+   "mark": 3,
+   "source": null,
+   "onDisk": false,
+   "sourceTriangles": 8208,
+   "files": {
+    "far": {
+     "file": "web/pieces/pit-1987.33.99.far.glb",
+     "triangles": 1500,
+     "bytes": 149836,
+     "pictureMemoryMB": 3,
+     "pictures": {
+      "colour": [
+       "512x512"
+      ],
+      "shade, roughness, metalness": [
+       "256x256"
+      ],
+      "relief": [
+       "512x512"
+      ]
+     },
+     "movedMm": null
+    },
+    "near": {
+     "file": "web/pieces/pit-1987.33.99.glb",
+     "triangles": 8208,
+     "bytes": 924940,
+     "pictureMemoryMB": 48,
+     "pictures": {
+      "colour": [
+       "2048x2048"
+      ],
+      "shade, roughness, metalness": [
+       "1024x1024"
+      ],
+      "relief": [
+       "2048x2048"
+      ]
+     },
+     "movedMm": null
+    },
+    "full": {
+     "file": "web/pieces/pit-1987.33.99.full.glb",
+     "triangles": 8208,
+     "bytes": 2337324,
+     "pictureMemoryMB": 192,
+     "pictures": {
+      "colour": [
+       "4096x4096"
+      ],
+      "shade, roughness, metalness": [
+       "2048x2048"
+      ],
+      "relief": [
+       "4096x4096"
+      ]
+     },
+     "movedMm": null
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      45
+     ],
+     [
+      "x",
+      57
+     ]
+    ],
+    "scale": null,
+    "estimated": "Metal and roughness are the maker's own pictures, with no shine beside that of the metal (KHR_materials_specular).",
+    "normals": null,
+    "notes": []
+   }
+  },
+  {
+   "id": "pit-1987.33.5",
+   "model": "pit-1987.33.5",
+   "title": "Gold weight: a knife with an animal's head",
+   "titleAsGiven": null,
+   "room": "thread",
+   "spot": 11,
+   "where": "around",
+   "height": 0.0197,
+   "width": 0.0995,
+   "depth": 0.0181,
+   "sizeAsStated": "length 100 mm, width 15 mm, 43 g",
+   "sizeFrom": "the stated length of 100 mm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "needs a holder: it is tilted by 57 degrees",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "on the model's own record",
+   "author": "Louisa Minkin, Thomas Allison",
+   "holder": "Pitt Rivers Museum, Oxford",
+   "number": "1987.33.5",
+   "link": "https://doi.org/10.25441/arts.25020977.v1",
+   "record": null,
+   "date": null,
+   "place": "Ghana",
+   "material": "copper alloy",
+   "unknown": [
+    "date"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": 3,
+   "source": null,
+   "onDisk": false,
+   "sourceTriangles": 25392,
+   "files": {
+    "far": {
+     "file": "web/pieces/pit-1987.33.5.far.glb",
+     "triangles": 1500,
+     "bytes": 118404,
+     "pictureMemoryMB": 2.7,
+     "pictures": {
+      "colour": [
+       "512x512"
+      ],
+      "shade, roughness, metalness": [
+       "16x16"
+      ],
+      "relief": [
+       "512x512"
+      ]
+     },
+     "movedMm": null
+    },
+    "near": {
+     "file": "web/pieces/pit-1987.33.5.glb",
+     "triangles": 25392,
+     "bytes": 907368,
+     "pictureMemoryMB": 42.7,
+     "pictures": {
+      "colour": [
+       "2048x2048"
+      ],
+      "shade, roughness, metalness": [
+       "16x16"
+      ],
+      "relief": [
+       "2048x2048"
+      ]
+     },
+     "movedMm": null
+    },
+    "full": {
+     "file": "web/pieces/pit-1987.33.5.full.glb",
+     "triangles": 25392,
+     "bytes": 2310640,
+     "pictureMemoryMB": 170.7,
+     "pictures": {
+      "colour": [
+       "4096x4096"
+      ],
+      "shade, roughness, metalness": [
+       "16x16"
+      ],
+      "relief": [
+       "4096x4096"
+      ]
+     },
+     "movedMm": null
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      -3
+     ],
+     [
+      "x",
+      57
+     ]
+    ],
+    "scale": null,
+    "estimated": "Metal 1 and roughness 0.51 are the maker's own numbers.",
+    "normals": null,
+    "notes": []
+   }
+  },
+  {
+   "id": "pit-1987.33.35",
+   "model": "pit-1987.33.35",
+   "title": "Gold weight: two peanuts in the shell",
+   "titleAsGiven": null,
+   "room": "thread",
+   "spot": 12,
+   "where": "around",
+   "height": 0.0167,
+   "width": 0.042,
+   "depth": 0.0206,
+   "sizeAsStated": "length 42 mm, 40 g",
+   "sizeFrom": "the stated length of 42 mm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies by itself; a small support keeps it from rolling",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "on the model's own record",
+   "author": "Louisa Minkin, Thomas Allison",
+   "holder": "Pitt Rivers Museum, Oxford",
+   "number": "1987.33.35",
+   "link": "https://doi.org/10.25441/arts.25021100.v1",
+   "record": null,
+   "date": null,
+   "place": "Ghana",
+   "material": "copper alloy",
+   "unknown": [
+    "date"
+   ],
+   "note": null,
+   "faults": "the scan is coarse, 5,952 triangles; the relief picture carries the detail",
+   "mark": 3,
+   "source": null,
+   "onDisk": false,
+   "sourceTriangles": 5952,
+   "files": {
+    "far": {
+     "file": "web/pieces/pit-1987.33.35.far.glb",
+     "triangles": 1500,
+     "bytes": 104500,
+     "pictureMemoryMB": 2.7,
+     "pictures": {
+      "colour": [
+       "512x512"
+      ],
+      "shade, roughness, metalness": [
+       "16x16"
+      ],
+      "relief": [
+       "512x512"
+      ]
+     },
+     "movedMm": null
+    },
+    "near": {
+     "file": "web/pieces/pit-1987.33.35.glb",
+     "triangles": 5952,
+     "bytes": 1009312,
+     "pictureMemoryMB": 42.7,
+     "pictures": {
+      "colour": [
+       "2048x2048"
+      ],
+      "shade, roughness, metalness": [
+       "16x16"
+      ],
+      "relief": [
+       "2048x2048"
+      ]
+     },
+     "movedMm": null
+    },
+    "full": {
+     "file": "web/pieces/pit-1987.33.35.full.glb",
+     "triangles": 5952,
+     "bytes": 2988564,
+     "pictureMemoryMB": 170.7,
+     "pictures": {
+      "colour": [
+       "4096x4096"
+      ],
+      "shade, roughness, metalness": [
+       "16x16"
+      ],
+      "relief": [
+       "4096x4096"
+      ]
+     },
+     "movedMm": null
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": "Metal 1 and roughness 0.71 are the maker's own numbers.",
+    "normals": null,
     "notes": []
    }
   },
