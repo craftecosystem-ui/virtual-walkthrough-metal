@@ -98,6 +98,8 @@ export const MUSEUM: Ground<ZoneId> = lay(LAYOUT)
 export const MEANT = MUSEUM.meant
 export const { walkable, groundY, zoneAt, zoneUnder, parted } = MUSEUM
 export const zoneIn = (x: number, y: number, z: number): ZoneId => zoneUnder(x, z, y)
+/** The room one is in. Who walks is where the feet are, however low the eyes go: bent over a work in the Crown one is not yet in the hall below. A camera that flies, in the film or from a rig, is over the floor under it. */
+export const zoneOf = (eye: { x: number; y: number; z: number }, feet: { x: number; y: number; z: number } | null): ZoneId => (feet ? zoneIn(feet.x, feet.y + 0.2, feet.z) : zoneIn(eye.x, eye.y, eye.z))
 export const FLIGHTS: Place[][] = []
 
 export interface Zone { id: ZoneId; name: string; line: string; arrive: [x: number, z: number, yaw: number]; floor: number }
