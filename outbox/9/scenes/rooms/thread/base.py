@@ -30,7 +30,7 @@ def at(b, u, w, y):
 
 
 # works by stand: great thing, right, forward, height of the foot; and how many times enlarged, right, forward, height of the enlargement
-SPOTS = {1: (MOULD, 0, .42, 1.26), 2: (MOULD, -.60, .10, 1.50), 6: (MOULD, .60, .20, 1.42),
+SPOTS = {1: (MOULD, .02, .62, 1.34), 2: (MOULD, -.46, .36, 1.40), 6: (MOULD, .46, .46, 1.44),
          3: (CORE, -.34, 1.12, 1.40), 4: (CORE, .06, 1.12, 1.36), 5: (CORE, -.74, 1.02, 1.42),
          10: (CORE, -.34, -1.12, 1.40), 11: (CORE, .10, -1.14, 1.36), 12: (CORE, -.76, -1.04, 1.42),   # on its other flank
          7: (NET, -.56, -.40, 1.22), 8: (NET, 0, -.56, 1.20), 9: (NET, .56, -.40, 1.22)}

@@ -26,7 +26,7 @@ def hole(y, w, rough=0.0, seed=1):
     k = a * np.sqrt(1 - np.abs(t) ** 2.3)
     if rough:
         r = np.random.default_rng(seed)
-        j = [sum(v * np.interp(t, np.r_[-1.05, np.sort(r.uniform(-1, 1, m)), 1.05], r.uniform(-1, 1, m + 2)) for m, v in ((6, .7), (17, .8), (48, .55))) for _ in range(2)]
+        j = [sum(v * np.interp(t, np.r_[-1.05, np.sort(r.uniform(-1, 1, m)), 1.05], r.uniform(-1, 1, m + 2)) for m, v in ((5, .8), (13, .9), (31, .30))) for _ in range(2)]
         return k * (1 + rough * j[0]), k * (1 + rough * j[1])
     return k, k
 
@@ -84,9 +84,11 @@ def edge(P, Q, name, look, seed, rows=5, much=.035):
     rng = np.random.default_rng(seed)
     m = unit(A.mean(0) - A)                               # towards the middle of the opening
     x = np.arange(len(A))
+    knots = np.r_[np.sort(rng.choice(len(A), len(A) // 6, replace=False)), len(A)]    # broad flakes of uneven length
+    knots[0] = 0
     G = []
     for k in np.linspace(0, 1, rows):
-        off = 0 if k in (0, 1) else much * np.interp(x, np.arange(0, len(A) + 2, 2), rng.uniform(-.7, 1, len(np.arange(0, len(A) + 2, 2))))
+        off = 0 if k in (0, 1) else much * np.interp(x, knots, rng.uniform(-.7, 1, len(knots)))
         G.append(A + (B - A) * k + m * (np.asarray(off) * np.ones(len(A)))[:, None])
     G = np.array(G)
     mid = A.mean(0)
@@ -458,7 +460,7 @@ def on_rim(u):
 def held():
     """Trays of all works; gives the enlargements: number, scale, place."""
     larges = []
-    ends = {MOULD: lambda u, w, y: on_rim(u), CORE: lambda u, w, y: DRUM[0].on(np.array([1.2 - u * .8]), np.array([(math.pi if w < 0 else 0) - np.sign(w) * (.30 + .15 * (abs(w) > 1))]), -.06)[0][0], NET: lambda u, w, y: at(NET, u * 1.3, -math.sqrt(1.47 ** 2 - (u * 1.3) ** 2), y - .16)}
+    ends = {MOULD: lambda u, w, y: on_rim(u), CORE: lambda u, w, y: at(CORE, -.66, np.sign(w) * .45, y + .07) if u < -.7 else DRUM[0].on(np.array([1.2 - u * .8]), np.array([(math.pi if w < 0 else 0) - np.sign(w) * (.30 + .15 * (abs(w) > 1))]), -.06)[0][0], NET: lambda u, w, y: at(NET, u * 1.3, -math.sqrt(1.47 ** 2 - (u * 1.3) ** 2), y - .16)}
     look = {MOULD: "bronze", CORE: "wax", NET: "bronze"}
     for n, (b, u, w, y) in SPOTS.items():
         s = size(n)

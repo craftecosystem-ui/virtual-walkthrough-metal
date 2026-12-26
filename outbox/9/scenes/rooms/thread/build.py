@@ -66,7 +66,7 @@ def floors():
 
 def work_lamp(b, aim, lamp, wide, much=1.0):
     d = float(np.linalg.norm(aim - lamp))
-    H.light("work", "SPOT", lamp, 26 * much * d * d, WARM, size=.03, to=aim, wide=wide, blend=.9)
+    H.light("work", "SPOT", lamp, 26 * much * d * d, WARM, size=.08, to=aim, wide=wide, blend=.9)
 
 
 def pendant(b, u, w, y):
@@ -80,26 +80,27 @@ def pendant(b, u, w, y):
     return p
 
 
+MUCH = {1: 1.5, 2: 1.9, 6: 2.8, 7: .75, 8: 3.0, 9: 1.7, 12: 1.4}     # dark metal wants more light than bright
+
+
 def works_light(larges):
+    """For each work one lamp, which also takes its enlargement; and for each group one weaker lamp from the other side."""
     big = {n: (k, p) for n, k, p in larges}
-    cups = {e: [pendant(CORE, u, e * 2.55, 3.35) for u in (-.55, .45)] for e in (1, -1)}
+    cups = {e: [pendant(CORE, u, e * 2.55, 3.35) for u in (-.85, .75)] for e in (1, -1)}
+    mid = {}
     for n, (b, u, w, y) in SPOTS.items():
         s = greats.size(n)
-        aim = XYZ[n] + UP * s[1] * .5
-        spots = [(aim, max(5, 2.2 * math.degrees(math.atan2(max(s) * .7 + .05, 1.6))))]
+        low, high, half = XYZ[n], XYZ[n] + UP * s[1], max(s)
         if n in big:
             k, p = big[n]
-            spots.append((p + UP * s[1] * k * .5, 2.2 * math.degrees(math.atan2(max(s) * k * .7, 1.8))))
-        for aim, wide in spots:
-            if b == MOULD:                                # behind the upper edge of the window, out of sight
-                lamps = [at(b, u * .8 + (.30 if u <= 0 else -.30), .98, 2.40)]
-                wide = 26
-            elif b == CORE:
-                lamps = cups[1 if w > 0 else -1]
-            else:                                         # high in the net, above the belt
-                lamps = [at(b, e * .42, .46, 4.05) for e in (-1, 1)]
-            for i, l in enumerate(lamps):
-                work_lamp(b, aim, l, wide, (1, .5)[(i + (u > 0)) % 2] if len(lamps) > 1 else 1)
+            high, half = p + UP * s[1] * k, max(s) * k
+        lamp, second = {MOULD: (at(b, .50, .96, 2.32), at(b, -.50, .96, 2.32)), NET: (at(b, .40, .30, 3.55), at(b, -.40, .30, 3.55))}.get(b) or cups[1 if w > 0 else -1]
+        aim = (low + high) / 2
+        wide = 2.6 * math.degrees(math.atan2(np.linalg.norm(high - low) / 2 + half * .35, np.linalg.norm(aim - lamp)))
+        work_lamp(b, aim, lamp, wide, MUCH.get(n, 1))
+        mid.setdefault((b, w > 0 or b != CORE), []).append((aim, second))
+    for (b, _), g in mid.items():
+        work_lamp(b, np.mean([a for a, _ in g], 0), g[0][1], 62, .45)
 
 
 def light():
@@ -110,16 +111,16 @@ def light():
         H.light("foot", "AREA", H.at(a, 10.3, .02), .5, (1, .60, .30), size=(TAU * 10.3 / n, .12), to=H.at(a, 11.2, 3.4), spread=140)
     rail(q, F, O, F.floor_r - .16, "wall", "deep", "deep", 2.2, posts_n=8)
     c = frame(MOULD)[0]
-    H.light("melt", "POINT", c + UP * 4.50, 320, (1, .50, .18), size=.30)
+    H.light("melt", "POINT", c + UP * 4.50, 200, (1, .50, .18), size=.30)
     for i in range(6):                                    # the pool throws its light on the floor round the mould
         a = TAU * i / 6
-        H.light("melt", "SPOT", c + np.array([math.sin(a) * .5, 4.9, -math.cos(a) * .5]), 30, (1, .50, .18), size=.3, to=c + np.array([math.sin(a) * 2.3, 0, -math.cos(a) * 2.3]), wide=60, blend=1.0)
+        H.light("pool", "SPOT", c + np.array([math.sin(a) * .5, 4.9, -math.cos(a) * .5]), 30, (1, .50, .18), size=.3, to=c + np.array([math.sin(a) * 2.3, 0, -math.cos(a) * 2.3]), wide=60, blend=1.0)
     for e in (-1, 1):                                     # high and to either side: for the threads and the broken clay
         H.light("great", "SPOT", at(MOULD, e * 2.8, 3.6, 5.6), 1000 if e > 0 else 420, WARM, size=.10, to=at(MOULD, 0, .3, 1.75), wide=40, blend=.8)
         H.light("great", "SPOT", at(CORE, e * 3.0, 3.4, 5.4), 900 if e < 0 else 320, WARM, size=.10, to=at(CORE, -e * .3, 0, 2.35), wide=52, blend=.8)
         H.light("great", "SPOT", at(NET, e * 3.0, 3.2, 5.6), 700 if e > 0 else 300, WARM, size=.10, to=at(NET, 0, 0, 2.7), wide=56, blend=.8)
-    H.light("inside", "POINT", at(MOULD, 0, .55, 2.50), 14, WARM, size=.12)   # so that the hollow is warm, not black
-    H.light("inside", "POINT", at(NET, 0, 0, 4.4), 30, WARM, size=.1)
+    H.light("inside", "POINT", at(MOULD, 0, .30, 2.45), 45, WARM, size=.12)   # so that the hollow is warm, not black
+    H.light("inside", "POINT", at(NET, 0, 0, 3.2), 9, WARM, size=.1)
     for i in range(24):                                   # what makes the one thread shine: narrow light along the wall
         a = TAU * (i + .5) / 24
         H.light("coil", "AREA", H.at(a, 7.2, 2.6), 9, (1, .80, .55), size=(1.6, .20), to=H.at(a, 9.5, 9.0), spread=110)
