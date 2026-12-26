@@ -30,7 +30,6 @@
     ]
   },
   "voice": { "polished": { "skins": ["v-floor"], "y": 29.8 }, "unbuilt": { "bake": "8fb80bb", "stands": ["voice-west-8"] } },
-  "sky": { "unbuilt": { "bake": "8f84b51", "stands": ["sky-east-1", "sky-east-2", "sky-east-3", "sky-east-4", "sky-east-5", "sky-east-6", "sky-east-7", "sky-east-9", "sky-east-10", "sky-east-11", "sky-west-1", "sky-west-2", "sky-west-3", "sky-west-4", "sky-west-5", "sky-west-6", "sky-west-7", "sky-west-8", "sky-west-9", "sky-west-11"] } },
   "market": { "radial": "market-(?:east|west)-[1-7]" },
   "bronze": { "outer": { "of": "wall", "wears": "wall" } },
   "thread": { "outer": { "of": "body", "wears": "body" } },

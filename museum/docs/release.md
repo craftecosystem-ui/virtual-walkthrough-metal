@@ -17,7 +17,8 @@ State of 26 December 2026.
 | Iron | bake `2007665`, twelve works | a look; the proof of the anchor `6acb87f8` in its middle; its weight when one stands close, 89 MB in the bake before, over the 60 MB we aim at |
 | House, a later floor | bake `6e36c45` | a look; its works and labels; `1817e17` is refused, its lamps make the works white |
 | Voice | bake `8fb80bb`, takes the place of the accepted `4c7f8e3`, with the lamps and places its maker listed after the bake; no longer waits | packed, its line in the index committed together with `finished: ["voice"]` in drawn.json |
-| Silver | bake `7a00c0e`, eight works | a look; the entries of the works at silver-7 and -8 |
+| Silver | bake `d561fb5`, ten works; its eleventh shelf is empty | a look; the bottle `8181fe0d` for the shelf |
+| Sky | bake `7b4d315` with the lamps its maker reckoned afterwards | a look at the strength of 40 lamps no picture was drawn with; its acceptance |
 | Gold | bake `9a7034b` | packed with the outside around it, a look; its next bake `gold-i` is being made |
 | Bidri | bake `abd9947`, eleven works on eleven places | a look; the proof of `31768f77` and `d4317629` |
 | Body | bake `df96af4`, 24 works at the places its maker gives | a look: pale patches in the ceiling and strips at the foot of the wall, seen in the drawing |

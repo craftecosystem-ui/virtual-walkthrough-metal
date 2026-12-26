@@ -61,3 +61,4 @@ test('two works on one stand: the second has its own place, in the measure of th
   assert.deepEqual(s['lamp-1'], { top: 0.95, open: true, second: { work: 'lock', at: [-2.9, 56.95, 21.19], turn: 180, shift: [0, 0.01, 0.1] }, at: [-2.8, 21.3], turn: 180, work: 'lamp' })
   assert.deepEqual(s['sky-1'].second, { work: 'b', turn: 40, shift: [0.2, 0, 0], at: [3, 47.9, 4] }); assert.deepEqual([s['fire-1'].top, s['fire-1'].large!.at], [1.2, [1, -7.5, 3]])
 })
+test('a shelf for a work still to come stays empty and does not name it', () => { const r = unnamed({ a: { top: 1.4, place: { file: '8181fe0d', at: [1, 2, 3] } } } as never, []) as Record<string, object>; assert.deepEqual(r, { a: { top: 1.4 } }) })

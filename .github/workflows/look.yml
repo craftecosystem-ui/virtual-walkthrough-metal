@@ -118,7 +118,7 @@ jobs:
         env:
           CHROME_PATH: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
       - if: matrix.part == 'times'
-        run: node scripts/look/times.mjs http://localhost:3000 "$RUNNER_TEMP/out" ${{ inputs.quality || 'medium' }} bronze-door,thread-door,lamp-door,copper-door,fire-door,crown-door,house-door,body-door,voice-door
+        run: node scripts/look/times.mjs http://localhost:3000 "$RUNNER_TEMP/out" ${{ inputs.quality || 'medium' }} bronze-door,thread-door,lamp-door,copper-door,fire-door,crown-door,house-door,body-door,voice-door,voice-west7
         env:
           CHROME_PATH: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
       - if: matrix.part == 'opens'

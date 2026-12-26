@@ -16,8 +16,8 @@
     "iron": { "bake": "2007665", "expose": 0, "zip": "27e6a4a14e78f36322251471817111b3d79b02854a5400fe7f7418f6adf74c6d", "skins": "acf7e21737efa68ee6d52630d4c72f7ffa52a06fa1ee8f949ad268eebb83756c" },
     "lamp": { "bake": "a85d468", "expose": 0, "zip": "be397d499846c471bc90bc1b30d6a886eb2db9ac205f62735cd4dcef535bb1df", "skins": "65b6000f1ccf12eaa8344b36b9216e2e3b8c4352a150ff2ae7a486982370ae1f" },
     "market": { "bake": "3661932", "expose": 0, "zip": "2afe55bdbfebb55be469f29f74a30172bfb4b7583c81c356ba0d0badcc8a4556", "skins": "15695d284fc41bf68b37e8ee0825c80cd3fe406140e76646fd43ff6ff354933e" },
-    "silver": { "bake": "7a00c0e", "expose": 0, "zip": "b9f4b366abf638d5e887f0242411321ed9290e842c958e51ad6b6f8331011a81", "skins": "3b6f8bc1497b851f780ea366b163151eb7130da2e5036abd94b1480763e58c80" },
-    "sky": { "bake": "8f84b51", "expose": 0, "zip": "495e0370ac9138607298fab04215dc12364d40279c91b3671d2305f28cf89dba", "skins": "aba2295ed6e912376db203e04b362dff97135210363e08fe452e5536bcd23796" },
+    "silver": { "bake": "d561fb5", "expose": 0, "zip": "da3627e148c0d20b2cb8cf25265851a46862467b2118c8cf113fcfac2e512005", "skins": "99559924511ea2ba529af6c57e483f54e3c36271a65981156c579e5414a6d434" },
+    "sky": { "bake": "7b4d315", "expose": 0, "zip": "105605c4411c4273b78fe02931cd6f57453c13851a44fade32797270087f77a8", "skins": "c2fbde6fe1269272a28c7052d22170654fbff3e01d341cdeb2745408d1508fbe" },
     "thread": { "bake": "7bdfe11", "expose": 0, "open": "149,345 triangles where the check asks for fewer, and the light on the rings of the stands still jumps; no line shows in the pictures", "zip": "1666e0a996124bba9464d5741e7101f5edf7be17e0113d155f5ddf799c0e4884", "skins": "5145ce25ff34e23ac6a8de7bbde2c92d46fa9aab2b28ff3f4bf5913dd1525edc" },
     "voice": { "bake": "8fb80bb", "expose": 0, "zip": "5a2c99da11c515fb8cb3dc1f1ae0b450e10ecb05e880095ea47ed43f278d9d67", "skins": "b25f0c3d1ce7d826796e32770579eb67041f78c0b2f57ea98d6a7c027df85404" }
   },
