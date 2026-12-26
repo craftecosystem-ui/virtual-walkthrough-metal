@@ -117,5 +117,15 @@
  {"room": "outside", "name": "core", "x": 0, "z": 44, "y": 0, "yaw": 0, "pitch": 8, "fov": 84},
  {"room": "voice", "name": "clock", "x": -20.3, "z": -10.35, "y": 29.8, "yaw": 301.7, "pitch": -10, "fov": 50},
  {"room": "fire", "name": "engine", "x": 1.7, "z": -19.6, "y": -9, "yaw": 290, "pitch": -9, "fov": 72},
- {"room": "fire", "name": "strike", "x": 7.35, "z": -15.6, "y": -9, "yaw": 332, "pitch": -16, "fov": 72}
+ {"room": "fire", "name": "strike", "x": 7.35, "z": -15.6, "y": -9, "yaw": 332, "pitch": -16, "fov": 72},
+ {"room":"field","name":"near-west-17","x":-15.377,"z":8.458,"y":20.8,"yaw":60,"pitch":-14,"fov":56},
+ {"room":"field","name":"near-east-22","x":10.069,"z":13.796,"y":20.8,"yaw":210,"pitch":-14,"fov":56},
+ {"room":"field","name":"near-herald-south","x":-1.623,"z":21.731,"y":20.8,"yaw":285,"pitch":-14,"fov":56},
+ {"room":"field","name":"floor-herald-south","x":-0.754,"z":21.964,"y":20.8,"yaw":285,"pitch":-34,"fov":60},
+ {"room":"field","name":"near-west-4","x":-10.069,"z":-13.796,"y":20.8,"yaw":30,"pitch":-14,"fov":56},
+ {"room":"field","name":"floor-west-4","x":-10.519,"z":-13.016,"y":20.8,"yaw":30,"pitch":-34,"fov":60},
+ {"room":"field","name":"near-west-3","x":-12.935,"z":-14.393,"y":20.8,"yaw":315,"pitch":-14,"fov":56},
+ {"room":"field","name":"floor-west-3","x":-12.299,"z":-13.757,"y":20.8,"yaw":315,"pitch":-34,"fov":60},
+ {"room":"field","name":"near-east-17","x":15.377,"z":8.458,"y":20.8,"yaw":300,"pitch":-14,"fov":56},
+ {"room":"field","name":"near-east-21","x":7.71,"z":17.761,"y":20.8,"yaw":165,"pitch":-14,"fov":56}
 ]
