@@ -491,7 +491,7 @@ def tapmelt(t, w=256, n=768, wide=.40, long=1.2):
         c = np.maximum(c, smooth(1.10, .55, r) * rng.uniform(.55, .95))
     g = g * (1 - c * .88)
     h = .0035 * c + .0012 * thread
-    save(ME, "tapmelt", mix(V(.020, .013, .009), V(.020, .017, .016), c), .45 + .4 * c, 0, slope(gaussian_filter(h, .8, mode=("wrap", "nearest")), wide / w, long / n), (wide, long), t, glow=(np.clip(g, 0, 1), V(1.0, .34, .004) * 3.4))
+    save(ME, "tapmelt", mix(V(.020, .013, .009), V(.020, .017, .016), c), .45 + .4 * c, 0, slope(gaussian_filter(h, .8, mode=("wrap", "nearest")), wide / w, long / n), (wide, long), t, glow=(np.clip(g, 0, 1), V(1.0, .28, .004) * 3.9))
 
 
 def pour(t, w=128, n=512, tile=(.23, .9)):
@@ -504,7 +504,7 @@ def pour(t, w=128, n=512, tile=(.23, .9)):
     thread = .5 + .5 * np.sin(2 * np.pi * (9 * x + .5 * np.sin(run) + .2 * np.sin(4 * run)))
     g = .085 + .13 * np.exp(-(off / .13) ** 2) + .80 * np.exp(-(off / broad) ** 2)
     g = g * (1 - .30 * thread * smooth(.03, .12, np.abs(off))) * (.86 + .28 * fine)
-    save(ME, "pour", V(.010, .008, .007), .6, 0, slope(.0004 * gaussian_filter(thread, 2, mode="wrap"), tile[0] / w, tile[1] / n), tile, t, glow=(np.clip(g, 0, 1), V(1.0, .42, .004) * 4.4))
+    save(ME, "pour", V(.010, .008, .007), .6, 0, slope(.0004 * gaussian_filter(thread, 2, mode="wrap"), tile[0] / w, tile[1] / n), tile, t, glow=(np.clip(g, 0, 1), V(1.0, .31, .004) * 5.1))
 
 
 def gridfar(t, n=256, tile=.4):
