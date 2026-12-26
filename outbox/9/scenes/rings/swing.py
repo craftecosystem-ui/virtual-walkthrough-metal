@@ -235,7 +235,7 @@ def chain(kind, A, B, face, flip=1, fine=False, keen=False):
         n = max(1, round((s1 - s0) / .20))
         p = (s1 - s0) / n
         for i in range(n):
-            out.append(("link", link(down(s0 + (i + .5) * p), z, (i % 2) * np.pi / 2, long=p + .030, n=20, sides=8) if kind == "elephant" else link(down(s0 + (i + .5) * p), z, (i % 2) * np.pi / 2, long=p + .030, n=12)))
+            out.append(("link", link(down(s0 + (i + .5) * p), z, (i % 2) * np.pi / 2, long=p + .030, n=20, sides=8) if kind == "elephant" else link(down(s0 + (i + .5) * p), z, (i % 2) * np.pi / 2, long=p + .030, n=16 if kind == "peacock" else 12)))
     def rod(s0, s1):
         p = s1 - s0
         q = np.array([(.0, .0), (.024, .035), (.0135, .065), (.0135, p / 2 - .04), (.028, p / 2), (.0135, p / 2 + .04), (.0135, p - .065), (.024, p - .035), (0, p)])
@@ -643,7 +643,7 @@ def swing(R, at, m, L, look, works, empty=False, open_=(), seed=0, name="", fine
         for j in range(n_):
             t = up / n_
             g = 1 + .16 * (n_ - 1 - j)
-            sunk = .32 * t * j  # the upper one sinks into the lower
+            sunk = .18 * t * j  # the upper one sinks into the lower
             for k, M in cushion((u, lay_y + j * t - sunk, z), min(cw * g, wide[i] + gap + .06), min(cd * g, d - .10), t + sunk, (("indigo", "madder") if near else cloths[1:])[(i + seed) % 2] if j == n_ - 1 else ("ochre" if near else cloths[1:][(i + seed + 1) % 2]), rad([4, -3, 5, -6][(i + j + seed) % 4]), seed + i * 3 + j, coarse=not near and j < n_ - 1):
                 if j == n_ - 1 and n not in FEET and n not in RINGS and M[1][:, 1].mean() > 0:  # the weight of the work presses the cloth down under it
                     P = M[0].copy()

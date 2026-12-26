@@ -33,13 +33,13 @@
   "near": {
    "works": 165,
    "triangles": 7314218,
-   "bytes": 349873028,
+   "bytes": 350141488,
    "pictureMemoryMB": 6037.6
   },
   "full": {
    "works": 165,
    "triangles": 40501604,
-   "bytes": 1264913756,
+   "bytes": 1268552808,
    "pictureMemoryMB": 21895.3
   }
  },
@@ -13775,12 +13775,12 @@
     "near": {
      "file": "web/pieces/480433c2.glb",
      "triangles": 34000,
-     "bytes": 1455316
+     "bytes": 1723776
     },
     "full": {
      "file": "web/pieces/480433c2.full.glb",
      "triangles": 64172,
-     "bytes": 3302008
+     "bytes": 6941060
     }
    },
    "made": null

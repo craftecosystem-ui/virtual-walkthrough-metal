@@ -178,7 +178,7 @@ class House(Ring):
                 self.add("bronze", swept(line, q, uu), "hearth lip", .8)
             # the fire's own light upon its back and the arch
             p, q = line.at(c, -.17), line.at(c, -.30)
-            self.light("glow", "AREA", [p[0], sill + .34, p[1]], 34 if great else 24, (1, .27, .06), [w * .75, .16], [q[0], sill + 2.2, q[1]], 175, dark=True)
+            self.light("glow", "AREA", [p[0], sill + .12, p[1]], 34 if great else 24, (1, .27, .06), [w * .75, .16], [q[0], sill + 2.2, q[1]], 175, dark=True)
             p, f = line.at(c, .28), line.face(c)
             b = line.at(c, 2.2)
             self.light("hearth", "AREA", [p[0], sill + .22, p[1]], 110 if great else 75, (1, .50, .22), [w * .8, .25], [b[0], 1.5, b[1]], 165, dark=True)
@@ -290,7 +290,7 @@ class House(Ring):
             p = polar(18.86, s * a)
             m = math.atan2(-p[0], p[1])
             by = k in (1, 6)  # the walk passes these at arm's length: round, and their pots curved
-            self.add("pot", turned(cutdown(curve(q[5:-5], 5), .0032) if by else lower, 34 if by else 13, (p[0], 0, p[1]), size=.31, a0=m - rad(118), a1=m + rad(118)), "pillars", .6)
+            self.add("pot", turned(cutdown(curve(q[5:-5], 5), .0032) if by else lower, 48 if by else 13, (p[0], 0, p[1]), size=.31, a0=m - rad(118), a1=m + rad(118)), "pillars", .6)
             f = polar(17.2, s * a + .055)  # one tall narrow light down the front of each pillar
             for y in (1.0, 1.8, 2.6, 3.4):  # small round lamps in a row: a flat sheet would show its straight edges in every smooth surface
                 self.light("pillars", "SPOT", [f[0], y, f[1]], 9, (1, .74, .46), .03, [p[0], y, p[1]], wide=100, blend=1.0)

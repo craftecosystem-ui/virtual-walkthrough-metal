@@ -1,6 +1,6 @@
 # Card, House
 
-Not baked yet. Drawn with 249,985 triangles near and about 23,000 far; at the door half of the picture is brighter than 40 of 255, and 16 % is darker than 16. The figures of the packed room follow with the bake.
+Not baked yet. Drawn with 257,009 triangles near and about 23,000 far; at the door half of the picture is brighter than 40 of 255, and 16 % is darker than 16. The figures of the packed room follow with the bake.
 
 - **Idea:** a home at evening. The works lie on fourteen great swings, on cushions, as things lie at hand in a house. One of them carries nothing: it moves by itself, a few degrees, never twice the same.
 - **Metal:** brass beaten into the pots of the pillars, cast brass for the chains, green bronze scales under the half bowls. **Ground:** ochre lime, polished red oxide with thin brass strips.
