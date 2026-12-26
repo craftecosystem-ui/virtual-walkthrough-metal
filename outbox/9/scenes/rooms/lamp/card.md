@@ -36,7 +36,7 @@ Build: `rooms/lamp/job.json` on GitHub. `python rough_look.py door` draws the ba
 ## Small faults
 
 - The Ganesha is small from the door: 50 cm at 7 m.
-- Seen from half a metre their blue foot is a plain ring.
+- Seen from half a metre the blue foot of a flame is a plain ring.
 - In the halls only a few flames on the rail are seen from inside; a post hides the others.
 - Six pairs of faces lie closer than 5 mm to each other, in the runs of oil below the flames.
 - One point of the stored light is 3.8 cm wide near by, 6.5 cm for the coarsest tenth.
