@@ -76,11 +76,13 @@ class Leaf:
         up = np.repeat(self.up[:, None], len(u), 1)
         q.add(f"leaf-{me}", me, P, normals(P), T, faces(*P.shape[:2]), out=up.reshape(-1, 3), L=T)
         b = np.linspace(-1, 1, 15)
-        B = self.place(b, -.045, 0)[::2]
+        B = self.place(b, -.012 if me == "thread" else -.045, 0)[::2]   # through the net one sees the sky, so its two sides lie close
         T = np.stack([b[None] * self.half[::2, None], np.repeat(self.s[::2, None], 15, 1)], -1)
         q.add(f"back-{me}", me, B, normals(B), T, faces(*B.shape[:2]), out=-np.repeat(self.up[::2, None], 15, 1).reshape(-1, 3), L=T)
         self.rim(q)
         self.ridges(q)
+        if me == "brass" and fine:
+            self.bosses(q)
 
     def ridges(self, q):
         """The tops of the veins are rubbed bright, as on a thing that was chased from behind and polished in front."""
@@ -92,6 +94,32 @@ class Leaf:
                 P = np.stack([self.place(u[:, i], .007)[np.arange(len(u)), np.arange(len(u))] for i in range(3)], 1)[on]
                 T = np.stack([(u * self.half[:, None])[on], np.repeat(self.s[:, None], 3, 1)[on]], -1)
                 q.add(f"vein-{self.me}", f"rim-{self.me}", P, normals(P), T, faces(*P.shape[:2]), out=np.repeat(self.up[on][:, None], 3, 1).reshape(-1, 3), L=T)
+
+    def bosses(self, q):
+        """Great domes between the veins, in rows that grow smaller towards the tip."""
+        a = np.linspace(0, 2 * np.pi, 13)
+        d = np.radians([88, 66, 42, 18, 0])
+        N = np.stack([np.sin(d)[:, None] * np.cos(a), np.sin(d)[:, None] * np.sin(a), np.repeat(np.cos(d)[:, None], 13, 1)], -1)
+        s = 1.9
+        while s < self.long * .80:
+            half = np.interp(s, self.s, self.half)
+            for u in (.105, .31, .50):
+                R = min(.17, half * .052)
+                for e in (-1, 1):
+                    P0 = self.place(np.array([u * e - .01, u * e, u * e + .01]), 0, 0)
+                    at = np.array([[np.interp(s, self.s, P0[:, j, i]) for i in range(3)] for j in range(3)])
+                    x = at[2] - at[0]
+                    x /= np.linalg.norm(x)
+                    y = np.array([np.interp(s + .1, self.s, P0[:, 1, i]) for i in range(3)]) - at[1]
+                    y -= x * (x @ y)
+                    y /= np.linalg.norm(y)
+                    z = np.cross(x, y)
+                    z *= np.sign(z @ self.up[np.searchsorted(self.s, s)])
+                    M = N[..., :1] * x + N[..., 1:2] * y + N[..., 2:] * z
+                    P = at[1] - z * .012 + (N[..., :1] * x + N[..., 1:2] * y) * R + N[..., 2:] * z * R * .62
+                    T = np.stack([(d * R)[:, None] * np.cos(a), (d * R)[:, None] * np.sin(a)], -1)
+                    q.add("boss-brass", "rim-brass", P, M, T, faces(5, 13), out=M.reshape(-1, 3), L=T)
+            s += max(.62, half * .235)
 
     def rim(self, q):
         """A thin bead round the whole edge: it is what catches the evening."""

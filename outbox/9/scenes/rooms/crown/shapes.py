@@ -13,12 +13,15 @@ from solid import Parts, curve, faces, normals, soft, tube, turned
 ME = "crown"
 TAU = 2 * math.pi
 UP = np.array([0, 1.0, 0])
+TOP = 2.28                                                          # from the door his ring stands clear of the hood over the landing behind him
 STOP = 2 ** .5
 WALL, HIGH = WALL_AT, 1.05
 DOOR, TALL = .70, 2.40                                               # as the doors' outer faces in the last steps
 SIDES = {"north-left": (-1, -1), "north-right": (-1, 1), "south-left": (1, -1), "south-right": (1, 1)}
 q = Parts()
 LIGHTS = []
+RING, LAMPS = 4.72, 72                                               # the ring of oil lamps round the sand: on fixed floor, clear of the gong's table and of every stand
+COME = {1}                                                          # works that are here; an empty stand is not shown
 unit = lambda v: np.asarray(v, float) / np.linalg.norm(v)
 polar = lambda az, r, y=0.0: np.stack(np.broadcast_arrays(r * np.sin(np.radians(az)), FLOOR + y, -r * np.cos(np.radians(az))), -1)
 
@@ -72,12 +75,24 @@ def floor():
     gap = math.degrees(math.asin((DOOR + .02) / 11.86))
     for a in (gap, 180 + gap):                                      # behind the doors the floor belongs to the last steps
         flatly("floor", "floor", [11.86, WALL + .02], np.linspace(a, a + 180 - 2 * gap, 97), 0, "floor")
-    for r in (4.72, 7.2, 9.9):
+    for r in (7.2, 9.9):
         turned(q, "floorlines", "line", [(r - .022, .0), (r - .018, .006), (r + .018, .006), (r + .022, .0)], (0, FLOOR, 0), 192, outward=False)
     # the sand and its two rims come up with the gong
-    flatly("tray", "tray", np.linspace(1.64, 4.395, 7), az, -.03, "tray")
+    flatly("tray", "tray", np.linspace(1.64, 3.90, 6), az, -.03, "tray")
+    flatly("trayband", "trayband", np.linspace(3.89, 4.395, 3), az, 0, "tray")        # dark and polished: in it the far half of the lamps stands a second time
+    turned(q, "trayrim", "trayrim", [(3.885, -.05), (3.885, .006), (3.915, .006), (3.915, -.02)], (0, FLOOR, 0), 192, outward=False)
     turned(q, "trayrim", "trayrim", [(4.385, -.05), (4.385, .010), (4.436, .010), (4.436, -.06)], (0, FLOOR, 0), 192, outward=False)
     turned(q, "trayrim", "trayrim", [(1.602, -.06), (1.602, .010), (1.65, .010), (1.65, -.05)], (0, FLOOR, 0), 128, outward=False)
+
+
+def ring():
+    """Small oil lamps of brass, a full ring on the floor; the ring of flames he dances in is answered at his feet."""
+    at = [polar((i + .5) * 360 / LAMPS, RING) for i in range(LAMPS)]
+    for p in at:
+        turned(q, "lamps", "line", [(.020, 0), (.032, .006), (.045, .026), (.047, .033), (.042, .031), (.028, .016), (0, .013)], p, 12)
+    for i in range(8):                                              # what the ring gives: warm, low and from all sides
+        light("ring", polar(22.5 + 45 * i, RING, .09), [0, FLOOR + TOP + .5, 0], 9, (1, .60, .28), wide=16, size=.2)
+    return [(p + UP * .024).tolist() for p in at]
 
 
 def wall():
@@ -137,20 +152,20 @@ def stands():
     """Low and slim, one foot, one disc: they carry and say nothing."""
     tops, works = {}, []
     lathe("plinth", "dark", soft([(1.585, -.06), (1.585, .05), (1.53, .09), (.90, .09), (.52, .09)], .02, 3), (0, FLOOR, 0), 96)
-    lathe("plinth", "dark", curve([(.525, .09), (.34, .14), (.18, .34), (.130, .75), (.120, 1.40), (.16, 1.72), (.265, 1.83), (.28, 1.85)], 5), (0, FLOOR, 0), 72)
-    turned(q, "plinth", "line", soft([(.28, 1.85), (.290, 1.865), (.290, 1.89), (.28, 1.90), (0, 1.90)], .005, 3), (0, FLOOR, 0), 72)
+    lathe("plinth", "dark", curve([(.525, .09), (.36, .14), (.21, .36), (.150, .80), (.135, 1.60), (.17, TOP - .20), (.265, TOP - .07), (.28, TOP - .05)], 5), (0, FLOOR, 0), 72)
+    turned(q, "plinth", "line", soft([(.28, TOP - .05), (.290, TOP - .035), (.290, TOP - .01), (.28, TOP), (0, TOP)], .005, 3), (0, FLOOR, 0), 72)
     for s in PLAN["stands"]:
         if s["level"] != ME:
             continue
         key = s["id"].split("-")[1]
         n, w = next((n, w) for n, w in WORKS[ME].items() if w["id"].startswith(key))
-        if n == 3:                                                  # the bo bell is held back: its place stays empty
+        if n not in COME:
             continue
         if n == 5:                                                  # the lion comes later, the tiffin carrier stays in the House
             w = dict(id="d84f0239", width=.184, height=.229, depth=.094)
         at = np.array([s["x"], 0, s["z"]], float)
         if n == 1:
-            top, face = 1.90, np.array([0, 0, 1.0])
+            top, face = TOP, np.array([0, 0, 1.0])
         else:
             face = unit(at) if n != 2 else np.array([0, 0, 1.0])
             top = .82 if w["height"] > .45 else .92 if w["height"] > .3 else 1.0
@@ -161,7 +176,7 @@ def stands():
         works.append(dict(spot=n, stand=n, id=w["id"], x=float(at[0]), y=FLOOR + top, z=float(at[2]), turn=round(math.degrees(math.atan2(face[0], face[2])), 3), size=[w["width"], w["height"], w["depth"]]))
         aim = at + UP * (FLOOR + top + w["height"] * .5)
         if n == 1:
-            light("dancer", polar(202.5, 12.5, 3.35), aim + UP * .12, 44, (1, .86, .66), wide=8)          # at the foot of the leaf of copper, a little above his face
+            light("dancer", polar(202.5, 12.45, TOP + 1.40), aim + UP * .12, 60, (1, .86, .66), wide=8)          # at the foot of the leaf of copper, a little above his face
         else:
             b = math.degrees(math.atan2(at[0], -at[2]))
             for turn, k in ((13, 24), (-17, 10)):
@@ -175,7 +190,7 @@ def leaves(fine=True):
         Leaf(me).build(q, fine)
     # the evening runs up the inner faces on its own side: long low light from the wall's top
     warm, plain, cool = (1, .70, .44), (1, .88, .74), (.86, .90, 1)
-    for me, k, c in (("copper", 24, plain), ("bronze", 25, plain), ("brass", 22, warm), ("thread", 19, plain), ("iron", 13, plain), ("bidri", 15, cool), ("silver", 13, plain), ("gold", 16, warm)):
+    for me, k, c in (("copper", 24, plain), ("bronze", 25, plain), ("brass", 22, warm), ("thread", 13, plain), ("iron", 9, plain), ("bidri", 15, cool), ("silver", 13, plain), ("gold", 16, warm)):
         for e in (-150, 150):                                       # from the wall across, high over the hall: a near lamp burns the foot and leaves the tip dark
             light("leaf", polar(AZ[me] + e, 12.2, 1.12), polar(AZ[me], 22.0, 9.2), k, c, wide=25, size=.12)
 
@@ -236,7 +251,7 @@ def outside():
 
 def moves():
     q_ = {"door-" + n: {"at": [round(side * -s * DOOR, 3), FLOOR, round(s * 11.86, 3)], "axis": [0, 1, 0], "degrees": -side * 92, "waits": "last-steps"} for n, (s, side) in SIDES.items()}
-    return {"tray": "gong", "trayrim": "gong", **q_}
+    return {"tray": "gong", "trayrim": "gong", "trayband": "gong", **q_}
 
 
 def main():
@@ -245,15 +260,16 @@ def main():
     portal(1)
     portal(-1)
     tops, works = stands()
+    flames = ring()
     leaves()
     out = BELLS / "shapes" / ME
     q.save(out)
-    info = dict(centre=[0, 0], lamps=[], works=works, lights=LIGHTS, tops=tops, ghosts=[], big=[], moves=moves(), captures=[{"file": "cap-1.npy", "at": [0, FLOOR + 2.2, 5.6]}])
+    info = dict(centre=[0, 0], lamps=flames, works=works, lights=LIGHTS, tops=tops, ghosts=[], big=[], moves=moves(), captures=[{"file": "cap-1.npy", "at": [0, FLOOR + 2.2, 5.6]}])
     (out / "info.json").write_text(json.dumps(info), encoding="utf-8")
-    near = [("leaf", .003), ("back", .02), ("rim", .003), ("vein", .004), ("wall", .003), ("floor", .002), ("stands", .0012), ("plinth", .0015), ("portal", .002), ("door", .002), ("tray", .002)]
+    near = [("leaf", .003), ("back", .02), ("rim", .003), ("vein", .004), ("boss", .003), ("lamps", .0006), ("wall", .003), ("floor", .002), ("stands", .0012), ("plinth", .0015), ("portal", .002), ("door", .002), ("tray", .002)]
     far = [("leaf", .05), ("back", .05), ("rim", .012), ("wall", .03)]
-    dense = [("leaf", 22), ("back", 9), ("rim", 14), ("vein", 13), ("floor", 34), ("tray", 34), ("wall", 26), ("stands", 40), ("plinth", 40), ("portal", 26), ("door", 26)]
-    web.export(ME, q, near, far, dense, skip_far=("vein", "floor", "tray", "stands", "plinth", "portal", "door"))
+    dense = [("leaf", 22), ("back", 9), ("rim", 14), ("vein", 13), ("boss", 13), ("lamps", 26), ("floor", 34), ("tray", 34), ("wall", 26), ("stands", 40), ("plinth", 40), ("portal", 26), ("door", 26)]
+    web.export(ME, q, near, far, dense, skip_far=("vein", "boss", "lamps", "floor", "tray", "stands", "plinth", "portal", "door"))
 
 
 if __name__ == "__main__":
