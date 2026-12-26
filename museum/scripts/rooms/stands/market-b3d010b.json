@@ -1,0 +1,184 @@
+{
+ "market-east-1": {
+  "top": 0.92,
+  "turn": -19.29
+ },
+ "market-east-2": {
+  "top": 0.92,
+  "turn": -42.86
+ },
+ "market-east-3": {
+  "top": 0.928,
+  "case": [
+   0.52,
+   0.069,
+   0.52
+  ],
+  "turn": -66.43
+ },
+ "market-east-4": {
+  "top": 0.92,
+  "turn": -90.0
+ },
+ "market-east-5": {
+  "top": 0.92,
+  "turn": -113.57
+ },
+ "market-east-6": {
+  "top": 0.92,
+  "turn": -137.14
+ },
+ "market-east-7": {
+  "top": 0.92,
+  "turn": -160.71
+ },
+ "market-east-8": {
+  "top": 0.988,
+  "case": [
+   0.52,
+   0.101,
+   0.52
+  ],
+  "turn": 153.84
+ },
+ "market-east-9": {
+  "top": 0.988,
+  "case": [
+   0.52,
+   0.089,
+   0.52
+  ],
+  "turn": -51.7
+ },
+ "market-east-10": {
+  "top": 0.988,
+  "case": [
+   0.52,
+   0.064,
+   0.52
+  ],
+  "turn": -77.23
+ },
+ "market-east-11": {
+  "top": 0.988,
+  "case": [
+   0.52,
+   0.43,
+   0.52
+  ],
+  "turn": 77.23
+ },
+ "market-east-12": {
+  "top": 0.988,
+  "case": [
+   0.52,
+   0.43,
+   0.52
+  ],
+  "turn": -128.3
+ },
+ "market-east-13": {
+  "top": 0.988,
+  "case": [
+   0.52,
+   0.43,
+   0.52
+  ],
+  "turn": -63.84
+ },
+ "market-west-1": {
+  "top": 0.92,
+  "turn": 19.29
+ },
+ "market-west-2": {
+  "top": 0.928,
+  "case": [
+   0.52,
+   0.064,
+   0.52
+  ],
+  "turn": 42.86
+ },
+ "market-west-3": {
+  "top": 0.92,
+  "turn": 66.43
+ },
+ "market-west-4": {
+  "top": 0.92,
+  "turn": 90.0
+ },
+ "market-west-5": {
+  "top": 0.92,
+  "turn": 113.57
+ },
+ "market-west-6": {
+  "top": 0.92,
+  "turn": 137.14
+ },
+ "market-west-7": {
+  "top": 0.92,
+  "turn": 160.71
+ },
+ "market-west-8": {
+  "top": 0.988,
+  "case": [
+   0.52,
+   0.43,
+   0.52
+  ],
+  "turn": -153.84
+ },
+ "market-west-9": {
+  "top": 0.988,
+  "case": [
+   0.52,
+   0.43,
+   0.52
+  ],
+  "turn": 51.7
+ },
+ "market-west-10": {
+  "top": 0.988,
+  "case": [
+   0.52,
+   0.43,
+   0.52
+  ],
+  "turn": 77.23
+ },
+ "market-west-11": {
+  "top": 0.988,
+  "case": [
+   0.52,
+   0.43,
+   0.52
+  ],
+  "turn": -77.23
+ },
+ "market-west-12": {
+  "top": 0.988,
+  "case": [
+   0.52,
+   0.43,
+   0.52
+  ],
+  "turn": 128.3
+ },
+ "market-west-13": {
+  "top": 0.988,
+  "case": [
+   0.52,
+   0.43,
+   0.52
+  ],
+  "turn": 63.84
+ },
+ "market-herald-north": {
+  "top": 0.92,
+  "turn": -7.4
+ },
+ "market-herald-south": {
+  "top": 0.92,
+  "turn": 172.6
+ }
+}
