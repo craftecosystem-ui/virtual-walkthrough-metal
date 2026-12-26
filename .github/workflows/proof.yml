@@ -60,7 +60,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ['1-3', '2-3', '3-3'] # the rooms, shared out by their number of works
+        part: ['1-5', '2-5', '3-5', '4-5', '5-5'] # the works, shared out
     runs-on: macos-15
     timeout-minutes: 170
     steps:
@@ -100,6 +100,7 @@ jobs:
       - run: node scripts/look/proof.mjs draw http://localhost:3000 "$RUNNER_TEMP/out"
         env:
           PART: ${{ matrix.part }}
+          GLEAM: one # what a work looks like does not hang on the lamps' own highlights, and one for all of them is quicker
           CHROME_PATH: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
       - if: always()
         run: tail -n 30 start.log

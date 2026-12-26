@@ -12,9 +12,10 @@ test('a list of works is read as a list or by names, and anything else is a faul
   assert.deepEqual(listed([{ id: 'a' }]), [{ id: 'a' }]); assert.deepEqual(listed({ works: { a: { n: 1 } } }), [{ id: 'a', n: 1 }]); for (const w of [null, 3, { works: 'x' }]) assert.throws(() => listed(w), /no works/)
 })
 test('a fault costs its own archive, work or sheet and never the run', () => { assert.equal(text.match(/catch \(x\)/g)?.length, 4); assert.match(text, /for \(const w of l\) try \{/) })
-test('three machines share the rooms: each room once, and none has much more to draw', () => {
-  const works = ['a', 'a', 'a', 'a', 'b', 'b', 'b', 'c', 'c', 'd', 'e'], parts = ['1-3', '2-3', '3-3'].map((p) => parted(works, p)); assert.deepEqual(parts.flat().sort(), ['a', 'b', 'c', 'd', 'e'])
-  for (const p of parts) assert.ok(works.filter((w) => p.includes(w)).length <= 4); assert.deepEqual(parted(works), ['a', 'b', 'c', 'd', 'e']); assert.throws(() => parted(works, '4-3'))
+test('several machines share the works: each once, large rooms in pieces, and none has much more to draw', () => {
+  const works = [...Array(41).fill('field'), ...Array(35).fill('lamp'), ...Array(9).fill('voice'), 'iron'], parts = [1, 2, 3, 4, 5].map((p) => parted(works, `${p}-5`)), of = (p: ReturnType<typeof parted>) => p.reduce((n, q) => n + q.to - q.from, 0)
+  for (const room of new Set(works)) { const own = parts.flat().filter((q) => q.room === room).sort((x, y) => x.from - y.from); assert.equal(own[0].from, 0); assert.equal(own.at(-1)!.to, works.filter((w) => w === room).length); own.forEach((q, i) => { if (i) assert.equal(q.from, own[i - 1].to) }) }
+  for (const p of parts) assert.ok(of(p) <= 28 && of(p) >= 10); assert.deepEqual(parted(works).map((q) => q.room), ['field', 'lamp', 'voice', 'iron']); assert.throws(() => parted(works, '4-3'))
 })
 test('two works that belong on one stand are drawn together, any other is taken off', () => {
   const pair = { work: '9f109d60', second: { work: '98a093f6' } }; assert.ok(stays(pair, '98a093f6', '9f109d60') && stays(pair, '9f109d60', '98a093f6')); assert.ok(!stays(pair, '98a093f6', '11111111') && !stays({ work: '9f109d60' }, '9f109d60', '98a093f6') && !stays(undefined, 'a', 'b'))

@@ -18,12 +18,14 @@ const HELD = read(new URL('../pieces/refused.json', import.meta.url))
 /** The works an archive tells of, as a list or by their names. */
 /** Whether a work stays on its stand when another is laid there: only where the room was built for the two of them together. */
 export const stays = (stand, id, other) => !!stand?.second && [stand.work, stand.second.work].includes(id) && [stand.work, stand.second.work].includes(other)
-/** The rooms one machine of several draws (`part`: "2-3", the second of three; nothing: all of them), so that each has about as many works to draw. `rooms`: the room of every work. */
-export function parted(rooms, part) {
-  const n = new Map(); for (const r of rooms) n.set(r, (n.get(r) ?? 0) + 1); if (!part) return [...n.keys()]
+/** What one machine of several draws (`part`: "2-3", the second of three; nothing: all of it), so that each has about as many works. `rooms`: the room of every work.
+ *  A room with many works is shared out in pieces of at most `most`: { room, from, to, piece }; `piece` is 0 for a room that is whole. Entering a room takes as long as three works. */
+export function parted(rooms, part, most = 14) {
+  const n = new Map(); for (const r of rooms) n.set(r, (n.get(r) ?? 0) + 1)
+  const all = [...n].flatMap(([room, k]) => { const c = part ? Math.ceil(k / most) : 1; return Array.from({ length: c }, (_, i) => ({ room, from: Math.round((k * i) / c), to: Math.round((k * (i + 1)) / c), piece: c > 1 ? i + 1 : 0 })) }); if (!part) return all
   const m = /^([1-9])-([1-9])$/.exec(part); if (!m || +m[1] > +m[2]) throw new Error(`PART: ${part}`)
-  const heaps = Array.from({ length: +m[2] }, () => ({ of: 0, rooms: [] })); for (const [r, k] of [...n].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))) { const h = heaps.reduce((a, b) => (b.of < a.of ? b : a)); h.of += k; h.rooms.push(r) }
-  return heaps[+m[1] - 1].rooms
+  const heaps = Array.from({ length: +m[2] }, () => ({ of: 0, own: [] })); for (const q of all.sort((a, b) => b.to - b.from - (a.to - a.from) || (a.room < b.room ? -1 : a.room > b.room ? 1 : a.from - b.from))) { const h = heaps.reduce((a, b) => (b.of < a.of ? b : a)); h.of += q.to - q.from + 3; h.own.push(q) }
+  return heaps[+m[1] - 1].own
 }
 export function listed(said) {
   const l = Array.isArray(said) ? said : said?.works ?? said; if (!l || typeof l !== 'object') throw new Error('it names no works'); return Array.isArray(l) ? l : Object.entries(l).map(([id, v]) => ({ id, ...v }))
@@ -53,13 +55,13 @@ if (what === 'lay' && a) {
   }
   plan.finished = [...new Set([...(plan.finished ?? []), ...told.map((t) => t.room)])]; write(F.all, all); write(F.dims, dims); write(F.works, works); write(F.index, index); fs.writeFileSync(F.plan, JSON.stringify(plan)); write(TOLD, told); if (left.length) console.log(`::warning::not drawn: ${left.join(', ')}`)
 } else if (what === 'draw' && a && b) {
-  const { default: pp } = await import('puppeteer-core'), { default: sharp } = await import('sharp'), all = read(TOLD), W = 960, H = 720, wait = (ms) => new Promise((f) => setTimeout(f, ms)); let wrong = 0; fs.mkdirSync(b, { recursive: true })
-  for (const room of parted(all.map((w) => w.room), process.env.PART)) {
-    const mine = all.filter((w) => w.room === room), shots = []
+  const { default: pp } = await import('puppeteer-core'), { default: sharp } = await import('sharp'), only = process.env.ROOMS?.split(' ').filter(Boolean) ?? [], all = read(TOLD).filter((w) => !only.length || only.includes(w.room)), W = 960, H = 720, wait = (ms) => new Promise((f) => setTimeout(f, ms)); let wrong = 0; fs.mkdirSync(b, { recursive: true })
+  for (const { room, from, to, piece } of parted(all.map((w) => w.room), process.env.PART)) {
+    const mine = all.filter((w) => w.room === room).slice(from, to), shots = []
     const browser = await pp.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, protocolTimeout: 600000, defaultViewport: { width: W, height: H, deviceScaleFactor: 1 }, args: ['--mute-audio', '--no-sandbox', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', `--use-angle=${process.platform === 'darwin' ? 'metal' : 'default'}`] })
     try {
       const p = await browser.newPage(); p.on('pageerror', (e) => { wrong++; console.log(`WRONG ${room}: ${String(e.message ?? e).slice(0, 300)}`) })
-      await p.goto(`${a}/gallery?lang=en&noanalytics&nolive&quality=${tier}&autostart&noarrival&hour=day&room=link`, { waitUntil: 'domcontentloaded', timeout: 120000 }); await p.waitForFunction(() => window.__museum?.store.getState().phase === 'entered', { timeout: 420000, polling: 500 })
+      await p.goto(`${a}/gallery?lang=en&noanalytics&nolive&quality=${tier}${process.env.GLEAM ? `&gleam=${process.env.GLEAM}` : ''}&autostart&noarrival&hour=day&room=link`, { waitUntil: 'domcontentloaded', timeout: 120000 }); await p.waitForFunction(() => window.__museum?.store.getState().phase === 'entered', { timeout: 420000, polling: 500 })
       p.on('console', (m) => { if (/shader|program|GLSL/i.test(m.text())) { wrong++; console.log(`WRONG ${room}: ${m.text().slice(0, 1500)}`) } }); await p.evaluate(() => { window.__museum.engine.gl.debug.checkShaderErrors = true })
       await p.addStyleTag({ content: 'body *:not(:has(canvas)):not(canvas) { visibility: hidden !important }' })
       for (const w of mine) for (const [k, how] of ['near', '4 m', '4 m, far file'].entries()) {
@@ -75,7 +77,7 @@ if (what === 'lay' && a) {
     } catch (e) { wrong++; console.log(`WRONG ${room}: ${String(e.message ?? e).slice(0, 300)}`) } finally { await browser.close().catch(() => {}) }
     const cw = 480, ch = 360, row = ch + 52, own = mine.filter((w) => shots.some((s) => s.w === w)), plain = (t) => t.replace(/[&<>]/g, ''); if (!own.length) continue
     try { const parts = await Promise.all(shots.map(async (s) => ({ input: await sharp(s.file).resize(cw, ch).toBuffer(), left: s.k * cw, top: own.indexOf(s.w) * row }))), words = shots.map((s) => `<text x="${s.k * cw + 8}" y="${own.indexOf(s.w) * row + ch + 19}">${plain(s.text)}</text>${s.k ? '' : `<text x="8" y="${own.indexOf(s.w) * row + ch + 41}" font-weight="bold">${plain(`${s.w.id}  ${s.w.title}  (${s.w.stand}, ${s.w.zip})`)}</text>`}`).join('')
-    await sharp({ create: { width: cw * 3, height: own.length * row, channels: 3, background: '#fff' } }).composite([...parts, { input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${cw * 3}" height="${own.length * row}" font-family="Helvetica, Arial, sans-serif" font-size="15">${words}</svg>`), left: 0, top: 0 }]).jpeg({ quality: 88 }).toFile(path.join(b, `sheet-${room}.jpg`)) } catch (x) { wrong++; console.log(`WRONG ${room}: no sheet: ${x.message}`) }
+    await sharp({ create: { width: cw * 3, height: own.length * row, channels: 3, background: '#fff' } }).composite([...parts, { input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${cw * 3}" height="${own.length * row}" font-family="Helvetica, Arial, sans-serif" font-size="15">${words}</svg>`), left: 0, top: 0 }]).jpeg({ quality: 88 }).toFile(path.join(b, `sheet-${room}${piece ? `-${piece}` : ''}.jpg`)) } catch (x) { wrong++; console.log(`WRONG ${room}: no sheet: ${x.message}`) }
   }
   if (wrong) { console.error(`${wrong} wrong`); process.exitCode = 1 }
 } else if (process.argv[1]?.endsWith('proof.mjs')) { console.log('proof.mjs lay <delivery> | draw <address> <out>'); process.exitCode = 1 }
