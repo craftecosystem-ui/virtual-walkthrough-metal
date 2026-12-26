@@ -1,5 +1,4 @@
 import * as THREE from 'three'
-import { cubesByBuffer } from './cubes.ts'
 
 type V3 = [number, number, number]
 export interface Beam { at: V3; to: V3; power: V3; /** A lamp that shines to all sides: how wide it is. */ round?: number; size?: [number, number]; spread?: number; cone?: number; blend?: number; axis?: V3 }
@@ -154,5 +153,5 @@ export function gridOf(beams: readonly Beam[], box: THREE.Box3, cell = 0.5, even
   }
   return { vector: block(v, X, Y, Z, THREE.HalfFloatType), colour: block(c, X, Y, Z, THREE.UnsignedByteType), low, per: new THREE.Vector3(1 / size.x, 1 / size.y, 1 / size.z) }
 }
-/** Whether each lamp of a room gives a highlight of its own: from the high step up, and not on Apple chips until the rooms have stood there. `asked`: the address says `gleam=own`, to see it on any step and any chip. */
-export const ownGleam = (tier: string, chip: string, asked = false) => asked || (tier === 'high' && !cubesByBuffer(chip))
+/** Whether each lamp of a room gives a highlight of its own: from the high step up. `asked`: the address says `gleam=own`, to see it on any step. */
+export const ownGleam = (tier: string, asked = false) => asked || tier === 'high'

@@ -38,3 +38,7 @@ test('nothing plain is drawn once the finished open air stands about the visitor
   const p = readFileSync('src/metal/engine/plain.ts', 'utf8'); assert.match(p, /done = air && this\.gone\.has\('chain'\)/); assert.equal(p.split('!done &&').length, 5)
 })
 test('the open air is exposed as it was rendered', () => assert.equal((JSON.parse(readFileSync('public/rooms/index.json', 'utf8')) as { rooms: { outside: { expose?: number } } }).rooms.outside.expose, 1.35))
+test('a room that was baked keeps its own light: only a bell without a bake is lit all over by the open air', () => {
+  const added = JSON.parse(readFileSync('scripts/rooms/added.json', 'utf8')) as Record<string, { outer?: Outer }>, baked = JSON.parse(readFileSync('scripts/deploy/sources.json', 'utf8')).rooms as Record<string, unknown>
+  for (const id of Object.keys(baked)) assert.ok(!added[id]?.outer || !('all' in added[id].outer!), id)
+})
