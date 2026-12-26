@@ -14706,6 +14706,367 @@
      "size"
     ]
    }
+  },
+  {
+   "id": "48ced6a3",
+   "model": "48ced6a394ce4387b32e515705bd7426",
+   "title": "Bell of the Sepia",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "west-1",
+   "where": "as placed",
+   "height": 0.2343,
+   "width": 0.2499,
+   "depth": 0.2481,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: the mouth is set to 25 cm, from two other ships' bells (26 cm wide, 1898; 32 cm wide, 1916). The page states no size.",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "hangs by the metal cross piece on its crown",
+   "hold": "The cross piece stands on the crown from 0.199 to 0.234 m, x -0.013 to 0.015, z -0.055 to 0.055, with a square hole from above in its middle. The tongue hangs 0.026 m out of the mouth: the mouth lies at height 0.026, the tongue at 0.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Patrick Morrison, Western Australian Museum",
+   "holder": "Western Australian Museum",
+   "number": "SE2720",
+   "link": "https://sketchfab.com/3d-models/48ced6a394ce4387b32e515705bd7426",
+   "record": null,
+   "date": null,
+   "place": "from a shipwreck",
+   "material": null,
+   "unknown": [
+    "date",
+    "material"
+   ],
+   "note": "No name and no letters on the bell; all sides alike. The museum's number SE 2720 is painted small at the rim on the right side (+x).",
+   "faults": "38 loose crumbs of the scan, the largest 5 mm, that hung inside the bell are left out",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 289996,
+   "files": {
+    "far": {
+     "file": "web/pieces/48ced6a3.far.glb",
+     "triangles": 3491,
+     "bytes": 160240
+    },
+    "near": {
+     "file": "web/pieces/48ced6a3.glb",
+     "triangles": 100596,
+     "bytes": 2475884
+    },
+    "full": {
+     "file": "web/pieces/48ced6a3.full.glb",
+     "triangles": 289996,
+     "bytes": 7164008
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "parts left out"
+    ]
+   }
+  },
+  {
+   "id": "a29553ec",
+   "model": "a29553ec5f254c28a927223105c1ea00",
+   "title": "Post horn",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "west-2",
+   "where": "as placed",
+   "height": 0.36,
+   "width": 0.1774,
+   "depth": 0.1172,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: 36 cm long. At this length the bell is 11.7 cm wide, as in other post horns (11.1 to 12.1 cm), and the rim of the mouthpiece 2.7 cm. The page states no size; the scan's own scale would make the horn 58 cm long and is not used.",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "hangs in the top bend of its tube, or is held at the mouthpipe",
+   "hold": "Mouthpipe, one free round tube about 12 mm thick: height 0.312 to 0.328 m, x -0.035 to -0.022, z -0.014 to -0.003; above it come the rings and the cup, better not touched. Top bend: a hook may carry the horn from inside the loop, at height about 0.28, x 0.011 to 0.029; two tubes lie side by side there, z -0.016 to 0.025. The lower half of the loop and the wide part of the bell stay free.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Finnish Postal Museum",
+   "holder": "Finnish Postal Museum",
+   "number": "PM-ES-250",
+   "link": "https://sketchfab.com/3d-models/a29553ec5f254c28a927223105c1ea00",
+   "record": null,
+   "date": "late 19th century",
+   "place": "Finland",
+   "material": "brass",
+   "unknown": [],
+   "note": "The mouth of the horn looks straight down (-y), the mouthpiece up, the loop to the right. To let the mouth look at the visitor, turn the work by -90 degrees about x.",
+   "faults": null,
+   "mark": 5,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 290000,
+   "files": {
+    "far": {
+     "file": "web/pieces/a29553ec.far.glb",
+     "triangles": 4898,
+     "bytes": 166584
+    },
+    "near": {
+     "file": "web/pieces/a29553ec.glb",
+     "triangles": 110000,
+     "bytes": 2399460
+    },
+    "full": {
+     "file": "web/pieces/a29553ec.full.glb",
+     "triangles": 290000,
+     "bytes": 6115864
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "e4f8a843",
+   "model": "e4f8a84324164823be882ab9aaaa359b",
+   "title": "Mouthpiece of a brass instrument",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "west-13",
+   "where": "as placed",
+   "height": 0.0219,
+   "width": 0.08,
+   "depth": 0.0253,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: 8 cm long. The rim is then 2.5 cm wide, as in later mouthpieces of brass instruments (one is 2.4 cm wide, 7.0 cm long). The page states no size.",
+   "sizeNote": null,
+   "sacred": false,
+   "game": false,
+   "weapon": false,
+   "rest": "lies in a small cradle: it is round and would roll",
+   "hold": "The axis is level, 0.011 m above height 0. It can lie on two points of the shank: x -0.020 (lowest metal at height 0.006) and x 0.020 (0.007). The rim reaches down to 0 at x -0.036.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Finnish Heritage Agency (Museovirasto)",
+   "holder": "Maritime Museum of Finland, National Museum of Finland",
+   "number": "H62100:103",
+   "link": "https://sketchfab.com/3d-models/e4f8a84324164823be882ab9aaaa359b",
+   "record": null,
+   "date": "18th century",
+   "place": "from the wreck of the frigate St. Nikolai, sunk in the second Battle of Svensksund in 1790",
+   "material": null,
+   "unknown": [
+    "material"
+   ],
+   "note": "Seen from the side: the cup looks to the left (-x), the broken end of the shank to the right.",
+   "faults": "broken and eaten away by the sea at the end of the shank; one spot of red paint",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 289968,
+   "files": {
+    "far": {
+     "file": "web/pieces/e4f8a843.far.glb",
+     "triangles": 1500,
+     "bytes": 155360
+    },
+    "near": {
+     "file": "web/pieces/e4f8a843.glb",
+     "triangles": 80486,
+     "bytes": 3626300
+    },
+    "full": {
+     "file": "web/pieces/e4f8a843.full.glb",
+     "triangles": 289968,
+     "bytes": 9363144
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      6.2
+     ],
+     [
+      "y",
+      -90
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "zen18949582",
+   "model": "18949582",
+   "title": "Bell decorated with a cross",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "west-14",
+   "where": "as placed",
+   "height": 0.2,
+   "width": 0.1772,
+   "depth": 0.1581,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: 20 cm high. The page states no size; the scan reads 20.5 cm if its unit is the metre, and a bell of the same collection, HCA 623, is about 17 cm high.",
+   "sizeNote": null,
+   "sacred": true,
+   "game": false,
+   "weapon": false,
+   "rest": "hangs by its loop",
+   "hold": "The opening of the loop reaches from 0.172 to 0.194 m, middle at x 0.005, y 0.183, z 0.008, about 14 mm wide; a hook may pass from front to back. The loop ends at 0.200.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Hunt Museum",
+   "holder": "The Hunt Museum, Limerick",
+   "number": "HCA 624",
+   "link": "https://zenodo.org/records/18949582",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": "bronze",
+   "unknown": [
+    "date",
+    "place"
+   ],
+   "note": "The cross looks to the front: a small worn cross in low relief, high on the bell, with no colour of its own. Only light from the side shows it well. The crack is at the back.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 151659,
+   "files": {
+    "far": {
+     "file": "web/pieces/zen18949582.far.glb",
+     "triangles": 3000,
+     "bytes": 132044
+    },
+    "near": {
+     "file": "web/pieces/zen18949582.glb",
+     "triangles": 89997,
+     "bytes": 1469880
+    },
+    "full": {
+     "file": "web/pieces/zen18949582.full.glb",
+     "triangles": 151659,
+     "bytes": 1689784
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      -45
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "e5017ef3",
+   "model": "e5017ef3340949f9b2cb8ab27dd5d80c",
+   "title": "Bell of HMS Caesar",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "west-18",
+   "where": "as placed",
+   "height": 0.32,
+   "width": 0.3206,
+   "depth": 0.3209,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: 32 cm high, from other bells of destroyers. The page states no size.",
+   "sizeNote": null,
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "hangs by its crown, or stands on its mouth",
+   "hold": "The crown is a ring of arms, 0.250 to 0.320 m high. The opening on the right side reaches from 0.262 to 0.282 between x 0.019 and 0.030; the arm outside it is 0.02 thick and lies at x 0.030 to 0.054, z -0.025 to 0.020.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Watt Institution",
+   "holder": "The Watt Institution",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/e5017ef3340949f9b2cb8ab27dd5d80c",
+   "record": null,
+   "date": "1944",
+   "place": "from the destroyer HMS Caesar",
+   "material": "brass",
+   "unknown": [],
+   "note": "H.M.S. CAESAR 1944 looks to the front.",
+   "faults": "light and shadow of the room of the scan stand in the colour, with hard edges on the sides and the back",
+   "mark": 3,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 289996,
+   "files": {
+    "far": {
+     "file": "web/pieces/e5017ef3.far.glb",
+     "triangles": 2998,
+     "bytes": 176248
+    },
+    "near": {
+     "file": "web/pieces/e5017ef3.glb",
+     "triangles": 118686,
+     "bytes": 2873484
+    },
+    "full": {
+     "file": "web/pieces/e5017ef3.full.glb",
+     "triangles": 289996,
+     "bytes": 6900892
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
   }
  ]
 }

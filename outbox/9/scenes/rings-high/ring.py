@@ -116,14 +116,14 @@ def grid(P, I):
     return None
 
 
-def thinner(shared, q, tol, ang):
-    """The same piece with the rows and columns left out that nobody misses at this tolerance."""
+def thinner(shared, q, tol, ang, drop=False):
+    """The same piece with the rows and columns left out that nobody misses at this tolerance. drop: a wire thinner than that goes altogether."""
     P, N, T, L, I = q
     g = grid(P, I)
     if g is None:
         return q
     out = shared.thin((P, N, T, I), {"L": L, "grid": g}, tol, math.radians(ang))
-    return out if len(out[4]) else q
+    return out if drop or len(out[4]) else q
 
 
 class Room:
@@ -256,18 +256,19 @@ class Room:
         ghosts = [m for m, v in mesh.items() if "glowColour" in table[v[0]]]
         (at / "info.json").write_text(json.dumps(dict(centre=[0, 0], lights=lights, works=works, ghosts=ghosts, tops={k: v["top"] for k, v in self.stands.items()})), encoding="utf-8")
 
-    def export(self, table, size=2048, more=None, near=(), far=None, **info):
-        """near: skins thinned by less than a millimetre. far: pieces that the far model leaves out; None: no far model."""
+    def export(self, table, size=2048, more=None, near=(), far=None, few=None, **info):
+        """near: skins thinned by less than a millimetre. far: pieces that the far model leaves out; None: no far model. few: skin -> what takes the place of a piece of it there."""
         import web as shared
         out = OUT / self.me
         out.mkdir(parents=True, exist_ok=True)
         PICS(self.me).mkdir(parents=True, exist_ok=True)
-        charts, bits, got = {}, [], {}
+        charts, raw, got = {}, {}, {}
         for k, (part, skin, P, N, T, L, I, dens, who) in enumerate(self.rows):
             charts[k] = (L.min(0), L.max(0), dens * 20)
         at, k_ = shared.pack(charts, size)
         for k, (part, skin, P, N, T, L, I, dens, who) in enumerate(self.rows):
             q = (P, N, T, shared.light(L, charts[k], at[k], size), I)
+            raw.setdefault((part, skin), []).append(q)
             got.setdefault((part, skin), []).append(thinner(shared, q, .0007, 16) if skin in near else q)
         mesh = {f"{s}.{p}": (s, *shared.order(shared.weld(v))) for (p, s), v in sorted(got.items())}
         shared.glb((PICS(self.me) if WORK else out) / "room.glb", mesh)
@@ -279,8 +280,9 @@ class Room:
             for part, skin, *_, who in self.rows:
                 k = i[part, skin] = i.get((part, skin), -1) + 1
                 if who not in far:
-                    less.setdefault((part, skin), []).append(thinner(shared, got[part, skin][k], .012, 75))
-            there = {f"{s}.{p}": (s, *shared.order(shared.weld(v))) for (p, s), v in sorted(less.items())}
+                    less.setdefault((part, skin), []).append(few[skin](raw[part, skin][k]) if skin in (few or {}) else thinner(shared, raw[part, skin][k], .029, 180, True))
+            less = {k: [q for q in v if len(q[4])] for k, v in less.items()}
+            there = {f"{s}.{p}": (s, *shared.order(shared.weld(v))) for (p, s), v in sorted(less.items()) if v}
             shared.glb((PICS(self.me) if WORK else out) / "far.glb", there)
             if more:
                 ways((PICS(self.me) if WORK else out) / "far.glb", more(self, there, less))

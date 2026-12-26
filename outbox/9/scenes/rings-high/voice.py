@@ -268,8 +268,11 @@ for _side, _q in WORKS.items():
     for _no, _w in _q.items():
         if (_t := TRUE.get(f"{_side}-{_no}")) and _t["id"] == _w[0]:
             _q[_no] = (_w[0], _t["width"], _t["height"], _t["depth"], _w[4])
+WORKS = {s: {no: w for no, w in q.items() if w[0] in {t["id"] for t in _LIST}} if s != "herald" else q for s, q in WORKS.items()}  # no file, no work: its mouth stays empty
+WORKS["west"][2] = ("a29553ec", .1774, .1172, .3600, 1)  # the post horn lies, its mouth towards the visitor
 # Works that cannot stand by themselves: pins from the foot, each (x, z, height, radius) in metres of the true piece. They end inside or behind it.
 PINS = {
+    ("west", 13): [(-.020, 0, .0062, .0014), (.020, 0, .0072, .0014)],
     ("west", 9): [(-.020, 0, .008, .0016), (.012, 0, .008, .0016)],
     ("west", 19): [(-.007, 0, .005, .0009)],
     ("east", 19): [(0, -.001, .030, .0013)],  # up into the open mouth
@@ -280,8 +283,8 @@ PINS = {
 # Small works that hang from a hook: upper edge of the loop's hole, its x, then z of the post behind, of the hook's end, and radius; in metres of the true piece.
 HOOKS = {("east", 15): (.096, .0015, -.036, .013, .0012), ("east", 18): (.0150, 0, -.0125, .0034, .0004)}
 # How far a work is lifted over its felt because its tongue or its round belly is the lowest, or sunk because modern pins belong into the base; metres of the true piece.
-LIFT = {("west", 21): .006, ("east", 15): .012, ("east", 18): .003, ("east", 19): .005, ("east", 21): .015, ("east", 20): -.0175, ("east", 22): -.0047}
-SOCKET = {("east", 13): (.0135, .010)}  # a ring round the foot of a tube: radius, height
+LIFT = {("west", 2): .0586, ("west", 21): .006, ("east", 15): .012, ("east", 18): .003, ("east", 19): .005, ("east", 21): .015, ("east", 20): -.0175, ("east", 22): -.0047}
+SOCKET = {("east", 13): (.0135, .010), ("west", 1): (.083, .0262)}  # a ring round the foot of a tube: radius, height. The ship's bell rests on its mouth, its tongue hangs lower
 # Works that hang by a loop of their own: upper edge of its hole, half its thickness, z and x of its middle, in metres from the work's foot and middle, after its turn.
 LOOP = {("east", 12): (.618, .012, 0, 0), ("east", 6): (.4775, .027, .006, 0), ("east", 16): (.540, .017, .0115, .009)}
 # Figures that make music: they stand upright on a base of their own under the arch of a horn, never in a mouth.
@@ -301,9 +304,9 @@ SHEAVES = {"east": [
     (108, "outer", -22, False, [(H.crook, (.0, 1.46, .36, 0, 3), WIDE, 17), (H.straight, (-1.24, 1.52, .0, -22, 4), LONG, 15), (H.crook, (1.04, 1.44, .30, 20, 0), FLAT, 14)]),
     (139, "inner", 60, False, [(H.crook, (.0, 1.46, .34, 2, 3), WIDE, 19), (H.crook, (-1.16, 1.44, .30, -24, 0), FLAT, 18), (H.bearer, (2.30, 3.04, .30), BEAR, 22)]),
 ]}
-SEAT = {("east", 3): dict(turn=-90), ("east", 6): dict(turn=100), ("east", 16): dict(turn=25)}  # the clearest words of the Roman bell to the front; the crowns of the two great bells open to it
+SEAT = {("west", 2): dict(pose=[[1, 0, 0], [0, 0, 1], [0, -1, 0]], ahead=.085), ("east", 3): dict(turn=-90), ("east", 6): dict(turn=100), ("east", 16): dict(turn=25)}  # the clearest words of the Roman bell to the front; the crowns of the two great bells open to it
 # How much light the metal of each work throws back: the median of the colour in its prepared file, linear, 0 to 1. A lamp of one strength for all burns the pale bells white and dark bronze to plaster.
-SHINE = {"7e2a3e1e": .034, "8c621ade": .166, "00263509": .040, "1c03f9b5": .048, "213dd8e3": .128, "21a87af8": .106, "254a664e": .070, "29e48564": .027, "34d0cda5": .057, "3c0f4b92": .158, "454ea8be": .215, "5d1a9309": .076, "7c66f838": .072, "84c1d028": .057, "88d8a0c1": .266,
+SHINE = {"48ced6a3": .097, "a29553ec": .165, "e4f8a843": .166, "zen18949582": .100, "e5017ef3": .169, "7e2a3e1e": .034, "8c621ade": .166, "00263509": .040, "1c03f9b5": .048, "213dd8e3": .128, "21a87af8": .106, "254a664e": .070, "29e48564": .027, "34d0cda5": .057, "3c0f4b92": .158, "454ea8be": .215, "5d1a9309": .076, "7c66f838": .072, "84c1d028": .057, "88d8a0c1": .266,
          "9adc7405": .086, "9dc61bc9": .179, "a27a3c53": .083, "b2b009d7": .029, "b44d77d2": .023, "c86d4e78": .103, "db1b5faa": .109, "e264b354": .106, "e2668556": .164, "f76efbfc": .292, "zen18946620": .039, "zen18949350": .015, "zen18949370": .046}
 # How strong the lamps of a work are: a pale work ends a little brighter than a dark one, as it should, but none burns out.
 LIGHT = {(side, no): .032 * (SHINE[w[0]] / .1) ** .35 / SHINE[w[0]] for side, q in WORKS.items() for no, w in q.items() if w[0] in SHINE}
@@ -328,9 +331,13 @@ def put(R, side, no, at, f, times=1):
     name, w, h, d, _ = WORKS[side][no]
     q = dict(SEAT.get((side, no), {}))
     base = np.asarray(at, float)
-    at = base + [0, LIFT.get((side, no), 0) * times, 0]
+    at = base + [0, LIFT.get((side, no), 0) * times, 0] + np.asarray(f) * q.pop("ahead", 0)
     R.guests.append(dict(stand=f"voice-{side}-{no}", work=name, at=[float(v) for v in at], size=[w * times, h * times, d * times], turn=math.degrees(math.atan2(f[0], f[2])) + q.pop("turn", 0), scale=times, **q))
     side_ = np.array([f[2], 0, -f[0]])
+    if (side, no) == ("west", 2):  # its rim lies on the felt, its mouthpipe in a small fork behind
+        for e in (-1, 1):
+            way = np.array([(-.090, .001, 0), (-.150, .014, 0), (-.215, .024, 0), (-.233, .034, .006), (-.235, .0445, .0085), (-.235, .0530, .0090)])
+            R.tube("v-brass", base + way[:, :1] * np.asarray(f) + way[:, 1:2] * [0, 1, 0] + side_ * (way[:, 2:] * e - .0285), .0024, 6, dens=.3)
     for x, z, high, r in PINS.get((side, no), []):
         o = base + (side_ * x + np.asarray(f) * z) * times
         R.turned("v-brass", [(r * times, -.004), (r * times, high * times), (1e-9, high * times + .001)], o, 7, dens=.3)
@@ -629,6 +636,11 @@ SHOTS = {
     "orion": (*before("east", 4, -1.0, 1.60, 1.9, (-1.12, 1.52)), 52),
     "mikiphone": (*(p * [-1, 1, 1] for p in before("west", 2, .2, 1.60, 1.6, (.02, 1.47))), 50),
     "masonic": (*(p * [-1, 1, 1] for p in before("west", 2, -1.35, 1.60, 1.6, (-1.16, 1.42))), 54),
+    "posthorn": (*(p * [-1, 1, 1] for p in before("west", 0, -1.05, 1.62, 1.75, (-1.22, 1.44))), 46),
+    "sepia": (*(p * [-1, 1, 1] for p in before("west", 0, 1.45, 1.62, 1.8, (1.2, 1.55))), 46),
+    "frigate": (*(p * [-1, 1, 1] for p in before("west", 1, 0.15, 1.6, 1.6, (0, 1.38))), 46),
+    "cross": (*(p * [-1, 1, 1] for p in before("west", 3, 1.2, 1.62, 1.7, (1.04, 1.42))), 46),
+    "caesar": (*(p * [-1, 1, 1] for p in before("west", 4, -1.3, 1.62, 1.9, (-1.16, 1.45))), 50),
     "west-middle": (pt(20.0, 81, Y + 1.62) * [-1, 1, 1], pt(14.5, 96, Y + 2.1) * [-1, 1, 1], 84),
     "whistle": (*(p * [-1, 1, 1] for p in before("west", 0, .15, 1.60, 1.7, (.02, 1.47))), 52),
     "lyre": (*near_herald(), 56),
@@ -735,11 +747,18 @@ def blocked():
     return out
 
 
+def leaf_afar(q):
+    """A leaf seen from outside: four triangles instead of twelve, from its own corners, so that light, picture and wave still fit."""
+    P, N, T, L, I = q
+    k = np.array([0, 2, 4, 7, 8, 10, 12, 15])
+    return P[k], N[k], T[k], L[k], np.array([[2, 1, 0], [3, 2, 0], [4, 5, 6], [4, 6, 7]])
+
+
 def export():
     HELD.clear()
     R = room()
     shades = [{"at": r3(l["at"]), "radius": round(l["size"] / .27, 3)} for l in R.lamps if l["kind"] == "lamp"]  # globes under a shade, for whoever packs the panoramas
-    R.export(skins.table("voice"), more=wave, near=("v-horn", "v-tube", "v-draw", "v-deep", "v-cone", "v-garland", "v-brass", "v-bronze", "v-gold", "v-line", "v-boss", "v-bell", "v-pale"), far=("stay", "lamp", "ferrule", "set_in", "put", "lobes"), covers=["voice-hall-north", "voice-hall-south", "voice-east", "voice-west"], captures=CAPTURES, shades=shades, blocked=blocked(), parts={f"{s}-{i + 1}": [lo, hi] for s in ("east", "west") for i, (lo, hi) in enumerate(zip((A0, *CUT), (*CUT, A1)))}, hull=HULL,
+    R.export(skins.table("voice"), more=wave, near=("v-horn", "v-tube", "v-draw", "v-deep", "v-cone", "v-garland", "v-brass", "v-bronze", "v-gold", "v-line", "v-boss", "v-bell", "v-pale"), far=("stay", "lamp", "ferrule", "set_in", "put", "lobes"), few={"v-leaf": leaf_afar}, covers=["voice-hall-north", "voice-hall-south", "voice-east", "voice-west"], captures=CAPTURES, shades=shades, blocked=blocked(), parts={f"{s}-{i + 1}": [lo, hi] for s in ("east", "west") for i, (lo, hi) in enumerate(zip((A0, *CUT), (*CUT, A1)))}, hull=HULL,
                   shots=[dict(name=k, eye=r3(e), at=r3(a), fov=f) for k, (e, a, f) in SHOTS.items()])
 
 
