@@ -168,7 +168,7 @@ def panoramas():
     places = ((hall, "between the door and the mould", ("floor", "deep", "wall", "body", "clayin", "mould", "coat")),
               (at(MOULD, 0, 2.30, 1.75), "before the window of the mould", ("cast",)),
               (at(NET, 0, .60, 1.45), "inside the net", ("ring",)),
-              (at(CORE, -.5, 2.15, 1.7), "before the horse", ("wax", "strand", "pad", "earth")),
+              (at(CORE, -.5, 2.15, 1.7), "before the horse", ("wax", "strand", "wound", "pad", "earth")),
               (H.at(math.radians(300) - H.az, 6.0, 7.5), "up in the coil of the thread", ("bronze", "warm", "calm", "soot")))
     p = BELLS / "shapes/thread/info.json"
     caps = [{"file": f"cap-{k + 1}.npy", "at": [round(float(v), 4) for v in a], "what": w, "for": list(f)} for k, (a, w, f) in enumerate(places)]

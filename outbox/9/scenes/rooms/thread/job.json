@@ -1,5 +1,6 @@
 {
  "room": "thread",
+ "judge": true,
  "web": true,
  "samples": 48,
  "seconds": 170,
@@ -23,17 +24,6 @@
    "az": 323,
    "pitch": 3,
    "fov": 74
-  },
-  {
-   "name": "net",
-   "from": [
-    192,
-    4.4
-   ],
-   "az": 276,
-   "pitch": 9,
-   "fov": 76,
-   "judge": "middle"
   },
   {
    "name": "weights",
@@ -138,74 +128,23 @@
    ],
    "az": 170.8,
    "pitch": -5.7,
-   "fov": 54
+   "fov": 54,
+   "judge": "middle"
   },
   {
-   "name": "clay",
-   "from": [
-    122,
-    2.5
+   "name": "horse",
+   "eye": [
+    -14.2,
+    1.62,
+    -33.300000000000004
    ],
-   "az": 333,
-   "pitch": -3,
-   "fov": 62
+   "at": [
+    -10.4,
+    1.75,
+    -39.9
+   ],
+   "fov": 52
   }
  ],
- "sunPower": 0,
- "bake": {
-  "samples": 64,
-  "size": 2048
- },
- "captures": [
-  {
-   "file": "cap-1.npy",
-   "at": [
-    -9.8681,
-    2.6,
-    -33.1772
-   ],
-   "samples": 24,
-   "wide": 2048
-  },
-  {
-   "file": "cap-2.npy",
-   "at": [
-    -13.4448,
-    1.75,
-    -33.9635
-   ],
-   "samples": 24,
-   "wide": 2048
-  },
-  {
-   "file": "cap-3.npy",
-   "at": [
-    -20.1154,
-    1.45,
-    -31.8811
-   ],
-   "samples": 24,
-   "wide": 2048
-  },
-  {
-   "file": "cap-4.npy",
-   "at": [
-    -10.2072,
-    1.7,
-    -37.6169
-   ],
-   "samples": 24,
-   "wide": 2048
-  },
-  {
-   "file": "cap-5.npy",
-   "at": [
-    -19.8147,
-    7.5,
-    -38.2922
-   ],
-   "samples": 24,
-   "wide": 2048
-  }
- ]
+ "sunPower": 0
 }
