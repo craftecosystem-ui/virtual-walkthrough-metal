@@ -1405,6 +1405,20 @@ def field_sheaf(name):
 
 
 @skin("field")
+def field_earth(name):
+    """The ground of the grain: dark earth, drawn in furrows, dry."""
+    C = cloth(2.4, 2.4, .0026, 175)
+    X, Y = plane(C)
+    clod = C.read("stain", .4, (0, 1), (.2, .7))
+    fine = C.read("stain", .12, (0, 1), (.2, .7))
+    f = .5 + .5 * np.sin(TAU * (X + .03 * (clod[..., 0] - .5)) / .15)
+    H = (.010 * f + .006 * fine[..., 0]).astype(np.float32)
+    c = mix(f * .6 + fine[..., 0] * .4, np.broadcast_to(V(.020, .015, .012), X.shape + (3,)).astype(np.float32), V(.085, .062, .046))
+    n = np.ones(X.shape, np.float32)
+    keep(name, (c.astype(np.float32), n * .92, None, C.grad(H), n), (2.4, 2.4))
+
+
+@skin("field")
 def field_grain(name):
     """A handful of stalks with their ears, cut out: blackened iron, the grains with a bright worn edge."""
     from PIL import Image, ImageDraw
@@ -1454,7 +1468,7 @@ def field_line(name):
     C = cloth(.6, 1.2, .0060, 93)
     n = np.ones((C.H, C.W), np.float32)
     mid = C.read("stain", 1.2, (0,), (.3, .7))[..., 0]
-    keep(name, (np.broadcast_to(V(.6, .68, .75), n.shape + (3,)).astype(np.float32), n * .6, None, np.zeros(n.shape + (2,), np.float32), n), (.6, 1.2), glow=((.85 + .15 * mid).astype(np.float32), (.62, .40, .20)))
+    keep(name, (np.broadcast_to(V(.6, .68, .75), n.shape + (3,)).astype(np.float32), n * .6, None, np.zeros(n.shape + (2,), np.float32), n), (.6, 1.2), glow=((.85 + .15 * mid).astype(np.float32), (.070, .042, .022)))
 
 
 @skin("market")
