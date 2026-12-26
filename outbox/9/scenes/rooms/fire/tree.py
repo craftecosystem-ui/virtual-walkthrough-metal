@@ -606,23 +606,33 @@ def stream(s, lip, c, tilt=24, R=.36, h=.74):
     t = math.radians(tilt + POUR)
     lipat = c + np.array([-math.sin(t), math.cos(t), 0]) * (h * .5 + .02) - np.array([math.cos(t), math.sin(t), 0]) * (R + .02)
     low = lip - .058
-    n, m = 27, 12
+    n, m = 49, 14
     v = np.linspace(0, 1, n)
     top = lipat[1] + .012
-    y = top - (top - low) * v ** 1.25
-    speed = np.sqrt(3.2 + 2 * 9.81 * (top - y))  # the same metal every second: the faster it falls, the thinner it runs
-    thin = (speed[0] / speed) ** .5
-    x = lipat[0] - .045 - .050 * v ** .5
-    bead = 1 + .08 * v * np.sin(38 * v + 1) + .06 * v ** 2 * np.sin(71 * v)  # and the more it wants to break into drops
-    flat = np.exp(-v / .10)
-    r = .044 * thin * bead * (1 + .55 * np.exp(-(1 - v) / .07))  # 9 cm at the lip, 6 where it falls; it swells where it meets the metal in the cup
-    wide, thick = r * (1 + .50 * flat), r * (1 - .35 * flat)
-    sway = .005 * v * np.sin(9 * v)
+    y = top - (top - low) * v ** 1.15
+    speed = np.sqrt(1.2 + 2 * 9.81 * (top - y))  # the same metal every second: the faster it falls, the thinner it runs
+    bead = 1 + .07 * v * np.sin(31 * v + 1) + .06 * v ** 2 * np.sin(67 * v)  # and the more it wants to break into drops
+    r = .050 * (speed[0] / speed) ** .5 * bead * (1 + .50 * np.exp(-(1 - v) / .05))  # 10 cm at the lip, 5 above the cup; it swells where it meets the metal there
+    flat = .20 + .22 * np.exp(-v / .15)  # a flat tongue at the lip, never quite round below, and it turns on its way
+    turn = 3.4 * np.clip((v - .06) / .94, 0, 1) ** .85
+    x = lipat[0] - .045 - .075 * v ** .5 + .010 * v * np.sin(7 * v + .5)
+    z = .012 * v * np.sin(9 * v)
     g = np.linspace(0, 2 * np.pi, m + 1)
-    N = np.broadcast_to(np.stack([np.cos(g), 0 * g, np.sin(g)], -1), (n, m + 1, 3))
-    for name, skin, k, round_ in (("stream", "pour", .72, .15), ("streamedge", "pouredge", 1.0, .20)):  # nearly white; the edge, where one looks through less metal, orange
-        P = np.stack([x[:, None] + k * thick[:, None] * np.cos(g), np.repeat(y[:, None], m + 1, 1), k * wide[:, None] * np.sin(g) + sway[:, None]], -1)
-        grid(s, name, skin, P, N, np.stack([np.repeat((g / 2 / np.pi * round_)[None], n, 0), np.repeat((low + 2 - y)[:, None], m + 1, 1)], -1))
+    thick, wide = (r * (1 - flat))[:, None], (r * (1 + flat))[:, None]
+    C, S = np.cos(turn)[:, None], np.sin(turn)[:, None]
+    spin = lambda a, b: (a * C - b * S, a * S + b * C)
+    (px, pz), (nx, nz) = spin(thick * np.cos(g), wide * np.sin(g)), spin(np.cos(g) / thick, np.sin(g) / wide)
+    P = np.stack([x[:, None] + px, np.repeat(y[:, None], m + 1, 1), z[:, None] + pz], -1)
+    grid(s, "stream", "pour", P, unit(np.stack([nx, 0 * nx, nz], -1)), np.stack([np.repeat((g / 2 / np.pi * .23)[None], n, 0), np.repeat((low + 2 - y)[:, None], m + 1, 1)], -1))
+    rng = np.random.default_rng(12)  # a few drops that fly beside it
+    a, h = np.linspace(0, 2 * np.pi, 7), np.linspace(0, np.pi, 5)
+    D = np.stack([np.sin(h)[:, None] * np.cos(a), np.repeat(np.cos(h)[:, None], 7, 1), np.sin(h)[:, None] * np.sin(a)], -1)
+    for i in range(8):
+        w = .38 + .56 * (i + rng.uniform(0, .8)) / 8
+        at = np.array([np.interp(w, v, x), np.interp(w, v, y), np.interp(w, v, z)])
+        d, size = rng.uniform(0, 2 * np.pi), rng.uniform(.0045, .0085)
+        at = at + (np.interp(w, v, r) + rng.uniform(.018, .070) * w) * np.array([math.cos(d), 0, math.sin(d)])
+        grid(s, "streamdrop", "pour", at + D * size * [1, 2.4, 1], unit(D * [1, .42, 1]), np.stack(np.broadcast_arrays(a * .004, (h * .02)[:, None]), -1))
     return np.array([x[0], y[0], 0])
 
 
@@ -648,7 +658,7 @@ def ashfield(a, b):
 
 
 def ashes(q):
-    """Coal dust and ash trodden into the sand round the field smithy: dark iron needs a darker ground. Its picture is painted for this one place and runs out into the picture of the sand below it, see skins.ash."""
+    """Pale ash raked out over the sand round the field smithy: black iron stands out before a pale ground. Its picture is painted for this one place and runs out into the picture of the sand below it, see skins.ash."""
     m = ASH["more"]
     a, b = np.meshgrid(np.linspace(-ASH["front"] - m, ASH["back"] + m, 25), np.linspace(-ASH["side"] - m, ASH["side"] + m, 18), indexing="ij")
     P, off, plates = ashfield(a, b)
@@ -708,6 +718,9 @@ def ladle(s, lights, lip, top=7.0, tilt=24):
     # the light of the metal itself on the spout and on the funnel below
     lights.append(dict(name="pourlip", kind="POINT", at=tuple(lipat + [-.16, .02, .10]), power=75, colour=(1, .46, .12), size=.05, dark=True))
     lights.append(dict(name="pourcup", kind="POINT", at=(-.02, lip + .16, .05), power=100, colour=(1, .44, .11), size=.07, dark=True))
+    for k in range(4):  # what falls into the funnel makes its mouth glow outside too
+        g = math.radians(45 + 90 * k)
+        lights.append(dict(name="pourmouth", kind="POINT", at=(.42 * math.cos(g), lip - .04, .42 * math.sin(g)), power=3, colour=(1, .34, .06), size=.06, dark=True))
     lights.append(dict(name="ladle", kind="POINT", at=tuple(c + [-.05, .62, 0]), power=150, colour=(1, .56, .20), size=.14))
     return c
 
@@ -718,7 +731,7 @@ def into(q, s, tag, *a, **k):
     """Puts a tree into the room as a part of its own, so that it can change with distance."""
     o = Parts()
     for (name, skin), ps in s.p.items():
-        key = (name, skin if name.startswith("only") else f"{skin}@{dict(ladletip='ladle', stream='stream', streamedge='stream', poured='cup').get(name, tag)}")
+        key = (name, skin if name.startswith("only") else f"{skin}@{dict(ladletip='ladle', stream='stream', streamdrop='stream', poured='cup').get(name, tag)}")
         o.p[key], o.m[key] = ps, s.m[(name, skin)]
     return place(q, o, *a, **k)
 
@@ -795,6 +808,15 @@ def build(q, lights):
     rod(q, "walllamp", "blackiron", c + [0, 3.52, 0], c + [0, up + .02, 0], .012, 8)
     spun(q, "walllamp", "blackiron", [(.095, 0), (.088, -.06), (.045, -.13), (.016, -.16), (0, -.16)], c + [0, 3.45, 0] + aim * .10, aim, 24)
     lights.append(dict(name="work", kind="SPOT", at=c + [0, 3.45, 0] + aim * .05, to=c + [0, 3.45, 0] + aim * 3, power=1900, colour=(1, .92, .80), size=.04, wide=12, blend=.8))
+    if ENGINE["ready"]:  # its lamp hangs from the first girder west of the way in, again on the side of the door
+        e = ENGINE
+        WORKS.append(dict(id=e["id"], spot=e["spot"], x=e["x"], y=float(F), z=e["z"], turn=90 - e["along"], size=list(e["size"]), sacred=False))
+        tops[e["spot"]] = 0.0
+        c, up = polar(355.0, 19.6, 0), float(under(OUTER - 19.6))
+        aim = unit(np.array([e["x"], F + .75, e["z"]]) - c - [0, 3.45, 0])
+        rod(q, "walllamp", "blackiron", c + [0, 3.52, 0], c + [0, up + .02, 0], .012, 8)
+        spun(q, "walllamp", "blackiron", [(.095, 0), (.088, -.06), (.045, -.13), (.016, -.16), (0, -.16)], c + [0, 3.45, 0] + aim * .10, aim, 24)
+        lights.append(dict(name="work", kind="SPOT", at=c + [0, 3.45, 0] + aim * .05, to=c + [0, 3.45, 0] + aim * 3, power=1450, colour=(1, .92, .80), size=.04, wide=38, blend=.8))
     s, L = Parts(), []
     lip = bell(s, L)
     c = ladle(s, L, lip)

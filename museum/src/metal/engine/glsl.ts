@@ -2,7 +2,8 @@ import * as THREE from 'three'
 
 export type Uniforms = Record<string, THREE.IUniform>
 export const HEAD = 'precision highp float;precision highp int;precision highp sampler2D;precision highp samplerCube;precision highp sampler2DArray;precision highp sampler3D;\n'
-export const GIVE = 'uniform float uExpo;\nvec3 squeeze(vec3 c){return c/(1.+max(c.r,max(c.g,c.b)));}\nvec4 give(vec3 c){return vec4(squeeze(max(c,0.)*uExpo),1.);}\n'
+/** The upper bound: one point without end, or that is no number, would spread through the glow as a dark patch. */
+export const GIVE = 'uniform float uExpo;\nvec3 squeeze(vec3 c){return c/(1.+max(c.r,max(c.g,c.b)));}\nvec4 give(vec3 c){return vec4(squeeze(min(max(c*uExpo,vec3(0.)),vec3(6e4))),1.);}\n'
 /** The evening air over the open bridge: thicker toward the valley, warm toward the sun and blue away from it. `e` is the eye. */
 export const HAZE = `
 vec3 hazed(vec3 c,vec3 p,vec3 e){vec3 d=p-e;float l=length(d),x=max(d.y/24.,-2.2),m=abs(x)<.02?1.:(1.-exp(-x))/x,k=1.-exp(-min(l,2500.)*(.00045+.0013*exp(-(e.y+22.)/24.)*m)),s=smoothstep(-.6,1.,dot(d.xz/max(l,1e-3),vec2(-.9272,-.3746)));return mix(c,mix(vec3(.105,.118,.178),vec3(.50,.285,.185),s),k);}

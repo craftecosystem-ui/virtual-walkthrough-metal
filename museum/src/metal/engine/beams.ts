@@ -154,5 +154,5 @@ export function gridOf(beams: readonly Beam[], box: THREE.Box3, cell = 0.5, even
   }
   return { vector: block(v, X, Y, Z, THREE.HalfFloatType), colour: block(c, X, Y, Z, THREE.UnsignedByteType), low, per: new THREE.Vector3(1 / size.x, 1 / size.y, 1 / size.z) }
 }
-/** Whether each lamp of a room gives a highlight of its own: from the high step up, and not on Apple chips until the rooms have stood there. */
-export const ownGleam = (tier: string, chip: string) => tier === 'high' && !cubesByBuffer(chip)
+/** Whether each lamp of a room gives a highlight of its own: from the high step up, and not on Apple chips until the rooms have stood there. `asked`: the address says `gleam=own`, to see it on any step and any chip. */
+export const ownGleam = (tier: string, chip: string, asked = false) => asked || (tier === 'high' && !cubesByBuffer(chip))

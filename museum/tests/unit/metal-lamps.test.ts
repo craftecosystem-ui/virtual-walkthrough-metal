@@ -38,7 +38,7 @@ test('every room that tells of its lamps lights its works with them, one that sa
   assert.match(h, /!s\?\.info\.beams\?\.length \|\| s\.info\.aims === false \|\| lampsOnly\(s\.info\.beams\)\) return null/); assert.deepEqual(Object.keys(rooms).filter((k) => rooms[k].aims === false), ['silver']); assert.equal(added.silver.aims, false)
 })
 test('each lamp has a highlight of its own on the high step alone, and not on Apple chips', () => {
-  assert.equal(ownGleam('high', 'ANGLE (NVIDIA GeForce)'), true); assert.equal(ownGleam('medium', 'ANGLE (NVIDIA GeForce)'), false); assert.equal(ownGleam('high', 'ANGLE (Apple, ANGLE Metal Renderer: Apple M2)'), false)
+  assert.equal(ownGleam('high', 'ANGLE (NVIDIA GeForce)'), true); assert.equal(ownGleam('medium', 'ANGLE (NVIDIA GeForce)'), false); assert.equal(ownGleam('high', 'ANGLE (Apple, ANGLE Metal Renderer: Apple M2)'), false); assert.equal(ownGleam('medium', 'ANGLE (Apple, ANGLE Metal Renderer: Apple M2)', true), true)
 })
 test('the fires under the Round burn half as high and none becomes a small flame', () => {
   assert.deepEqual([...lowered(Float32Array.from([1, 2, 3, 6, 4, 5, 6, 0.75]))], [1, 2, 3, 3, 4, 5, 6, FIRE_FROM]); assert.match(readFileSync('src/metal/engine/house.ts', 'utf8'), /flames\.light\(fire, p\.id, s\.id === 'outside', s\.info\.expose\)/)

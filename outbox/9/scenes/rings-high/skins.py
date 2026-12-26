@@ -325,14 +325,14 @@ def leaf(me, name, table, base=(.95, .65, .25), wide=.32, high=.52, seed=61):
     q = np.array(HALF) * [WIDE / 2, LONG]
     edge = np.interp(t.y, q[:, 1][1:], q[:, 0][1:])
     ridge = lambda d, w: np.exp(-(d / w) ** 2)
-    k = .046
+    k = .118  # three strong veins to a side: finer ones are lost in the smaller steps of the picture
     d = np.abs((t.y - .02 - .55 * x - 1.3 * x ** 2) / k + left - np.round((t.y - .02 - .55 * x - 1.3 * x ** 2) / k + left)) * k * .87
     on = smooth(.012, .022, edge - x) * (t.y < LONG * .72)
     line = ridge(edge - x - .010, .0011) * (t.y < LONG * .80) * (t.y > .03)
     e, _ = t.beat(.022, 0, .00020)
     e = gaussian_filter(e, .0026 / t.px, mode="wrap")
     s = scratches(t, 60, seed)
-    h = e + .0016 * ridge(x, .0028) * smooth(LONG, LONG * .6, t.y) + .00055 * ridge(d, .0016) * on - .0004 * line
+    h = .5 * e + .0042 * ridge(x, .0065) * smooth(LONG, LONG * .6, t.y) + .0026 * ridge(d, .0050) * on - .0005 * line
     r = .27 + .06 * (t.noise(.05, 3) - .5) + .12 * line + .08 * s
     save(me, name, t, np.broadcast_to(V(*base), (t.H, t.W, 3)) * (1 - .35 * line)[..., None], r, np.ones_like(h), h.astype(np.float32), table)
 
@@ -374,7 +374,7 @@ def garland(me, name, table, wide=.16, high=.08):
     t = Tile(wide, high, .00025, 21)
     x, y = t.x / wide, (t.y - high / 2) / high
     q = np.sin(TAU * x) * .20
-    cut = np.abs(y - q) * high / np.sqrt(1 + (TAU * .20 * high / wide * np.cos(TAU * x)) ** 2) - .0017
+    cut = np.abs(y - q) * high / np.sqrt(1 + (TAU * .20 * high / wide * np.cos(TAU * x)) ** 2) - .0029
     for c, s in ((.25, -1), (.75, 1)):
         u, v = (x - c) * wide, (y - s * .13) * high
         for a in (-.9, 0, .9):
@@ -382,7 +382,7 @@ def garland(me, name, table, wide=.16, high=.08):
             leaf = np.abs(p) - .0052 * np.sqrt(np.clip(1 - ((r - .008) / .012) ** 2, 0, 1)) + .0002
             cut = np.minimum(cut, np.where(np.abs(r - .008) < .012, np.maximum(leaf, -leaf - .0017), 9))
     for s in (-1, 1):
-        cut = np.minimum(cut, np.abs(y - s * .40) * high - .0009)
+        cut = np.minimum(cut, np.abs(y - s * .40) * high - .0015)
         b = (x * 20) % 1 - .5
         cut = np.minimum(cut, np.hypot(b * wide / 20, (y - s * .455) * high) - .0021)
     on = smooth(.0003, -.0003, cut).astype(np.float32)
@@ -393,7 +393,7 @@ def garland(me, name, table, wide=.16, high=.08):
             p, r = u * math.cos(a) - v * s * math.sin(a), u * math.sin(a) + v * s * math.cos(a)
             leaves_ = np.maximum(leaves_, smooth(.0004, -.0004, np.abs(p) - .0052 * np.sqrt(np.clip(1 - ((r - .008) / .012) ** 2, 0, 1))) * (np.abs(r - .008) < .012))
     ground = smooth(.392, .380, np.abs(y)) * (1 - on) * (1 - leaves_)  # the ground is matted with a small punch, wave and leaves stay bright
-    dots, _ = t.beat(.0026, 0, .00020)
+    dots, _ = t.beat(.0050, 0, .00020)
     line = gaussian_filter(t.beat(.03, 1, .00010)[0], .0035 / t.px, mode="wrap")
     h = -.0009 * on + ground * (dots - .00022) + line + .0002 * leaves_
     base, dark = V(.64, .48, .24), V(.16, .080, .032)  # hollows are warm: the engine has no light from metal to metal

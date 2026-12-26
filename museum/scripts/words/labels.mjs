@@ -11,18 +11,19 @@ const only = (o, keys) => Object.fromEntries(keys.filter((k) => o[k]).map((k) =>
 if (lang === 'en') {
   const cases = new Set(Object.values(given.facts).map((f) => f.case).filter(Boolean)) // a case that several works share has a label of its own, and no facts
   for (const c of cases) if (!given.works[c]?.title) wrong.push(`${c}: a case without a label`)
-  for (const [id, w] of Object.entries(given.works)) { const f = given.facts[id]; wrong.push(...heldBack(id, w, f)); for (const k of Object.keys(w)) if (k !== 'note' && k !== 'held' && !FIELDS.includes(k)) wrong.push(`${id}: “${k}” is not a field the page knows`); if (!f) { if (!cases.has(id)) wrong.push(`${id}: no facts`) } else for (const k of OWED) if (!f[k]) wrong.push(`${id}: no ${k}`); if (f?.licence) wrong.push(...licenceFaults(id, f)); for (const c of f?.changes ?? []) if (!given.words[`change.${c}`]) wrong.push(`${id}: no word for the change “${c}”`) }
+  const kept = [...new Set([...Object.keys(given.works), ...Object.keys(given.facts)])].flatMap((id) => { const [why] = heldBack(id, given.works[id], given.facts[id]); if (!why) return []; delete given.works[id]; delete given.facts[id]; return [why] })
+  for (const [id, w] of Object.entries(given.works)) { const f = given.facts[id]; for (const k of Object.keys(w)) if (k !== 'note' && !FIELDS.includes(k)) wrong.push(`${id}: “${k}” is not a field the page knows`); if (!f) { if (!cases.has(id)) wrong.push(`${id}: no facts`) } else for (const k of OWED) if (!f[k]) wrong.push(`${id}: no ${k}`); if (f?.licence) wrong.push(...licenceFaults(id, f)); for (const c of f?.changes ?? []) if (!given.words[`change.${c}`]) wrong.push(`${id}: no word for the change “${c}”`) }
   if (wrong.length) { console.log(wrong.join('\n')); process.exit(1) }
   save('en.json', { words: Object.fromEntries(Object.entries(given.words).map(([k, v]) => [k, v.en])), works: Object.fromEntries(Object.entries(given.works).map(([id, w]) => [id, only(w, FIELDS)])) })
   save('facts.json', Object.fromEntries(Object.entries(given.facts).map(([id, f]) => [id, { size: f.size, holder: f.holder, number: f.number, author: f.author, changes: f.changes, sources: f.sources, ...Object.fromEntries(['sacred', 'weapon', 'grave'].filter((k) => typeof f[k] === 'boolean').map((k) => [k, f[k]])), ...(f.game === false && { game: false }), ...(f.case && { case: f.case }), ...Object.fromEntries(OWED.map((k) => [k, f[k]])) }])))
-  console.log(`en: ${Object.keys(given.works).length} labels, ${Object.keys(given.words).length} words`)
+  console.log(`en: ${Object.keys(given.works).length} labels, ${Object.keys(given.words).length} words`); if (kept.length) console.log(kept.join('\n'))
 } else {
   const EN = JSON.parse(fs.readFileSync(at('en.json'), 'utf8')), braces = (s) => (s.match(/\{\w+\}/g) ?? []).sort().join(' '), out = { words: {}, works: {} }
   const digits = (s) => (s.replace(/[०-९]/g, (c) => c.charCodeAt(0) - 0x966).replace(/[০-৯]/g, (c) => c.charCodeAt(0) - 0x9e6).replace(/(\d)[,](?=\d)/g, '$1').match(/\d+(?:\.\d+)?/g) ?? []).sort().join(' '), text = (v) => (typeof v === 'string' ? v : v?.[lang])
   const same = (k, en, s) => { if (typeof s !== 'string' || !s.trim()) wrong.push(`${k}: empty`); else if (braces(en) !== braces(s)) wrong.push(`${k}: ${braces(en) || 'no braces'} became ${braces(s) || 'nothing'}`); else if (digits(en) !== digits(s)) look.push(`${k}: numbers ${digits(en) || 'none'} | ${digits(s) || 'none'}`) }
   for (const [k, v] of Object.entries(given.words ?? {})) { if (!(k in EN.words)) { wrong.push(`${k}: not a word of the labels`); continue } same(k, EN.words[k], text(v)); out.words[k] = text(v) }
   for (const [id, w] of Object.entries(given.works ?? {})) {
-    const en = EN.works[id]; if (!en) { wrong.push(`${id}: no such work`); continue }
+    const en = EN.works[id]; if (heldBack(id, w).length) { console.log(heldBack(id, w)[0]); continue } if (!en) { wrong.push(`${id}: no such work`); continue }
     for (const k of Object.keys(w)) if (k !== 'note' && !(k in en)) wrong.push(`${id}.${k}: not in the English label`)
     for (const k of Object.keys(en)) if (!(k in w)) wrong.push(`${id}.${k}: missing`); else same(`${id}.${k}`, en[k], w[k])
     out.works[id] = only(w, FIELDS)

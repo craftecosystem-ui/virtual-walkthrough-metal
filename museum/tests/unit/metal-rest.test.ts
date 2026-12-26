@@ -55,5 +55,5 @@ test('a holder of a room counts only while its stand is as it was measured', () 
 })
 test('what the rooms hold is still as measured, and the import and the packing ask for it', () => {
   const at = stands(); assert.deepEqual(heldFaults(at), []); for (const h of Object.values(HELD)) assert.ok(at[h.stand], h.stand)
-  assert.match(fs.readFileSync('scripts/pieces/take.mjs', 'utf8'), /leftOut\(given.*throw new Error/); assert.match(fs.readFileSync('scripts/rooms/pack.mjs', 'utf8'), /faults\.push\(\.\.\.heldFaults/)
+  assert.match(fs.readFileSync('scripts/pieces/take.mjs', 'utf8'), /leftOut\(\{ \.\.\.given, works: list,.*throw new Error/); assert.match(fs.readFileSync('scripts/rooms/pack.mjs', 'utf8'), /faults\.push\(\.\.\.heldFaults/)
 })

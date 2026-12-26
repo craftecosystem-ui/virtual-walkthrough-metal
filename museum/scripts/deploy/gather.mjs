@@ -83,7 +83,7 @@ async function assets(tag) {
 }
 
 /** Fetches one archive, compares its digest, and only then unpacks it. */
-async function fetched({ from, zip, sha256 }, to) {
+export async function fetched({ from, zip, sha256 }, to) {
   const hold = fs.mkdtempSync(path.join(os.tmpdir(), 'metal-')), file = path.join(hold, 'a.zip')
   try {
     for (let k = 0; ; k++) try {

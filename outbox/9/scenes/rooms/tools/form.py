@@ -16,6 +16,8 @@ STAND = {q["id"]: q for q in PLAN["stands"]}
 WORKS, LISTED = {}, {}                                   # by room and spot; and by room all of them, since several may lie in one case
 _BAKED = json.loads((DESIGN / "as-baked.json").read_text(encoding="utf-8"))["sizes"]
 for _q in json.loads((DESIGN / "works.json").read_text(encoding="utf-8"))["works"]:
+    if _q.get("held"):                                  # neither fetched nor built, drawn or listed for a room
+        continue
     _q.update(zip(("width", "height", "depth"), _BAKED.get(_q["id"], ())))
     WORKS.setdefault(_q["room"], {})[_q["spot"]] = _q
     LISTED.setdefault(_q["room"], []).append(_q)

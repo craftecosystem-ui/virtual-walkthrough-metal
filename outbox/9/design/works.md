@@ -1,6 +1,6 @@
 # The works of the first part
 
-State of 24 December 2026, 10:12 UTC. The lists of the brass and the gold bell are of 25 December 2026, that of the thread bell of 26 December 2026. The House was added on the same day. 164 works are prepared in three files each (far, near, full). The works of the Fire, Body and Sky are not in these tables, only in works.json. Sizes are height × width × depth in centimetres, as the work stands in the museum. Every licence was read on the model's own record. A dash in the last column means that none of these facts is missing. All other values are in works.json.
+State of 24 December 2026, 10:12 UTC. The lists of the brass and the gold bell are of 25 December 2026, that of the thread bell of 26 December 2026. The House was added on the same day. 165 works are prepared in three files each (far, near, full). The works of the Fire, Body and Sky are not in these tables, only in works.json. Sizes are height × width × depth in centimetres, as the work stands in the museum. Every licence was read on the model's own record. A dash in the last column means that none of these facts is missing. All other values are in works.json.
 
 ## Bell of copper
 
@@ -74,6 +74,7 @@ State of 24 December 2026, 10:12 UTC. The lists of the brass and the gold bell a
 | Place | Title | Made when and where | Holder and number | Licence | Author of the model | Link | Size in cm | Not known |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Muse with Violin Screen (middle); held back, not to be shown until the museum has answered about its rights | 1930; America, Ohio, Cleveland | Cleveland Museum of Art, 2020.216 | CC0 1.0 | Cleveland Museum of Art | [model](https://clevelandart.org/art/2020.216), [record](https://clevelandart.org/art/2020.216) | 156.8 × 156.7 × 29.5 | – |
+| 1 | Anchor of the USS Monitor (middle); for the next bake | 1862; United States; raised in 1983 from the wreck off Cape Hatteras, North Carolina | Raised by NOAA, shown at The Mariners' Museum and Park, Newport News | CC BY 4.0 | NOAA's Monitor National Marine Sanctuary | [model](https://sketchfab.com/3d-models/6acb87f879cf4475b9fd3798bf0e3fb0), [record](https://monitor.noaa.gov/artifacts/anchor.html) | 118.6 × 106.3 × 109.1 | number; the scan has no colour, the dark iron is ours |
 | 2 | Areca nut scissors – kacip | early 20th century; Java | Ethnographic Museum in Kraków, 36174/MEK | CC0 1.0 | Virtual Museums of Małopolska | [model](https://sketchfab.com/3d-models/de271b808cfe4e398b0c5770ff6603a0), [record](https://muzea.malopolska.pl/en/objects-list/1517) | 5.3 × 17.0 × 0.9 | – |
 | 3 | Mace | 1st half of the 17th century; Persia | Wawel Royal Castle – National Art Collection, ZKWawel 167 | CC0 1.0 | Virtual Museums of Małopolska | [model](https://sketchfab.com/3d-models/f8914000ccfe413298c332c4e43dcd83), [record](https://muzea.malopolska.pl/en/objects-list/1264) | 65.5 × 8.2 × 8.8 | – |
 | 4 | Sword guard with Yoshitsune, Benkei and a plum tree | not told | Museum für Kunst und Gewerbe Hamburg, 1885.1057 | CC BY 4.0 | Museum für Kunst und Gewerbe Hamburg | [model](https://sketchfab.com/3d-models/05ba93c652524bd3a31d57306e84835b) | 7.5 × 7.2 × 1.0 | date, place of making, material |
@@ -240,7 +241,8 @@ Household things on fourteen swings. Places 1 to 21 lie in the east, 22 to 42 in
 - **Size does not fit the museum's text:** lamp 23 (the scan is 30.9 cm high with its hanging part, the museum says 21.7 cm), lamp 13 (the museum's 18.1 × 7.9 × 3.7 cm seems to belong to another work, the scan has 22.4 × 12.2 × 9.6 cm), brass 6 (39.6 cm high, the museum says 45 cm), silver 5 (21.6 cm, the museum says 19.1 cm).
 - **File scaled to the museum's size:** bronze 1 (the file is 1.61 m high, the museum says 1.28 m), lamp 11 (the file was a sixth too small).
 - **Gold 1, crown from the Cheonmachong tomb:** the page does not say whether the file is a scan or was built from measurements. Date, holder and number are not told there.
-- **Iron 1, the large screen:** its pictures are soft in a look from 30 cm and good from a metre on; the source has nothing finer.
+- **Iron 1, the anchor:** its far file is off by up to 9.6 mm in one spot, elsewhere within 5.5 mm.
+- **Iron 1, the large screen (held back):** its pictures are soft in a look from 30 cm and good from a metre on; the source has nothing finer.
 - **Iron 9, the lamellophone:** only the tongues are iron, the body is wood.
 - **Open, arms:** iron 3 (mace), iron 4 (sword guard), iron 8 (helmet of a civic guard); lamp 24 shows a man with a sword.
 - **Open, a vessel for the dead:** silver 2 is an urn for ashes.

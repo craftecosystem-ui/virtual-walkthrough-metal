@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
 import { test } from 'node:test'
 import { LIMITS, levelled, placed, rowsOf, strangers, unnamed, weighed } from '../../scripts/rooms/stands.mjs'
 
@@ -38,4 +41,12 @@ test('a stand forgets a work that is not to be shown, and keeps its place', () =
 test('the height of a work is meant over the floor of its room, whether the room tells it so or in the measure of the whole plan', () => {
   const at = (y: number, top: number | undefined, floor: number) => (levelled({ a: { ...(top !== undefined && { top }), small: { file: 'x', at: [1, y, 2], turn: 0 } } }, { a: floor })!.a as { top: number }).top
   assert.equal(at(-7.71, 1.29, -9), 1.29); assert.equal(at(-9, 0, -9), 0); assert.equal(at(-7.85, undefined, -9), 1.15); assert.equal(at(1.3145, 1.302, 29.8), 1.3145); assert.equal(at(1.46, 2.133, 29.8), 1.46); assert.equal(at(1.3, 1.3, 0), 1.3); assert.equal(at(9.9, 1.3, 8.6), 1.3)
+})
+test('a stand that waits for its room is neither in the plan nor in a room, nor asked for', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'waiting-')), from = path.join(dir, 'plan.json'), to = path.join(dir, 'drawn.json'); t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  const stand = (id: string, more = {}) => ({ id, room: 'round', level: 'mouth', x: 1, z: 2, r: 0.5, floor: 0, ...more }); fs.writeFileSync(from, JSON.stringify({ voids: [], doors: [], links: [], legs: [], gong: {}, cymbals: [], profile: [], lampRoof: [], bells: [], stands: [stand('round-6'), stand('round-7', { waiting: true })] }))
+  const run = spawnSync(process.execPath, ['scripts/plan/take.mjs', from, to], { encoding: 'utf8' }); assert.equal(run.status, 0, run.stderr); assert.match(run.stdout, / 1 stands/); assert.deepEqual((JSON.parse(fs.readFileSync(to, 'utf8')) as typeof plan).stands.map((s) => s.id), ['round-6'])
+  assert.deepEqual(plan.stands.filter((s) => 'waiting' in s), []); assert.deepEqual(unnamed({ a: { top: 1 }, b: { top: 1, waiting: true } } as Parameters<typeof unnamed>[0], []), { a: { top: 1 } })
+  assert.equal(say([...rows(), { id: 'gold-99', x: 0, z: 0, waiting: true }], { ...told, 'gold-99': { top: 1, waiting: true } as { top: number } }), '')
+  assert.match(fs.readFileSync('scripts/pieces/take.mjs', 'utf8'), /stands\.filter\(\(s\) => !s\.waiting\)/)
 })

@@ -46,3 +46,7 @@ test('every room whose bake tells its lamps shows each with a highlight of its o
 test('the shadows of the lamps on a skin may lie in a picture that is not square: its height goes with it, and the engine reads it', () => {
   const pack = fs.readFileSync('scripts/rooms/pack.mjs', 'utf8'), house = fs.readFileSync('src/metal/engine/house.ts', 'utf8'); assert.ok(pack.includes('size: m.w, tall: m.h, layers')); assert.ok(house.includes('q.size, q.tall ?? q.size, q.layers'))
 })
+test('stands without a block are named for one bake only: with a new bake they must be looked at again', () => {
+  const added = JSON.parse(fs.readFileSync('scripts/rooms/added.json', 'utf8')) as Record<string, { unbuilt?: { bake: string; stands: string[] } }>, rooms = JSON.parse(fs.readFileSync('scripts/deploy/sources.json', 'utf8')).rooms as Record<string, { bake: string }>
+  for (const [id, { unbuilt }] of Object.entries(added)) if (unbuilt) { assert.equal(unbuilt.bake, rooms[id].bake, id); assert.equal(new Set(unbuilt.stands).size, unbuilt.stands.length) }
+})

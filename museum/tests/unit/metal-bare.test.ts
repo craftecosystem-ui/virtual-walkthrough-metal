@@ -33,3 +33,6 @@ test('no work of the packed rooms loses its stand', { skip: !fs.existsSync('publ
   const { rooms } = JSON.parse(fs.readFileSync('public/rooms/index.json', 'utf8')) as { rooms: Record<string, { covers?: string[]; stands?: Record<string, { work?: string }> }> }
   for (const [id, r] of Object.entries(rooms)) { const bare = bareStands(r.stands, r.covers ?? []); assert.deepEqual(PIECES.filter((p) => bare.includes(p.slot) && !(id === 'fire' && p.slot === 'making-1')).map((p) => p.id), [], id) }
 })
+test('a work whose file does not come closes its room once and not at every new try', () => {
+  const line = fs.readFileSync('src/metal/engine/works.ts', 'utf8').split('\n').find((l) => /^ {2}bare\(/.test(l))!; assert.match(line, /q\.lost < 0/); assert.ok(!/LOST/.test(line))
+})

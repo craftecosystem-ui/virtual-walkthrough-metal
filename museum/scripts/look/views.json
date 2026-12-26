@@ -39,6 +39,9 @@
  {"room":"voice","name":"herald","x":1.6,"z":-19.2,"y":29.8,"yaw":23.058,"pitch":-2.591,"fov":50},
  {"room":"voice","name":"horn","x":-15.6,"z":1.6,"y":29.8,"yaw":27.255,"pitch":-0.343,"fov":50},
  {"room":"voice","name":"near","x":7.3,"z":11.2,"y":29.8,"yaw":136.392,"pitch":-8.4,"fov":60},
+ {"room":"voice","name":"door","x":4.971,"z":-17.924,"y":29.8,"yaw":121.50,"pitch":3.52,"fov":80},
+ {"room":"voice","name":"middle","x":19.754,"z":-3.129,"y":29.8,"yaw":228.94,"pitch":3.88,"fov":84},
+ {"room":"voice","name":"westdoor","x":-4.971,"z":-17.924,"y":29.8,"yaw":238.50,"pitch":3.52,"fov":80},
  {"room":"bidri","name":"stroke-0","x":24.828,"z":-18.612,"y":0,"yaw":110.89,"pitch":0,"fov":40},
  {"room":"bidri","name":"stroke-1","x":24.817,"z":-18.584,"y":0,"yaw":110.89,"pitch":0,"fov":40},
  {"room":"bidri","name":"stroke-2","x":24.807,"z":-18.556,"y":0,"yaw":110.89,"pitch":0,"fov":40},
@@ -56,7 +59,7 @@
  {"room":"body","name":"door","x":4.613,"z":-17.709,"y":40.4,"yaw":104.313,"pitch":-0.081,"fov":74},
  {"room":"body","name":"middle","x":15.114,"z":-9.188,"y":40.4,"yaw":39.146,"pitch":-4.895,"fov":66},
  {"room":"body","name":"near","x":11.337,"z":-15.388,"y":40.4,"yaw":55.536,"pitch":-11.303,"fov":56},
- {"room":"body","name":"bow","x":10.853,"z":-13.461,"y":40.4,"yaw":43.148,"pitch":13.179,"fov":78},
+ {"room":"body","name":"bow","x":11.15,"z":-13.61,"y":40.4,"yaw":43.148,"pitch":13.179,"fov":78},
  {"room":"body","name":"back","x":17.29,"z":-8.673,"y":40.4,"yaw":330.306,"pitch":1.936,"fov":80},
  {"room":"body","name":"family","x":18.627,"z":5.058,"y":40.4,"yaw":155.451,"pitch":-6.967,"fov":66},
  {"room":"lamp","name":"bell","x":14.273,"z":0.873,"y":56,"yaw":291.927,"pitch":-5.594,"fov":56},
@@ -73,5 +76,9 @@
  {"room":"bronze","name":"cloth-0","x":-27.07,"z":17.757,"y":0,"yaw":282.6,"pitch":5,"fov":30},
  {"room":"bronze","name":"cloth-1","x":-27.08,"z":17.753,"y":0,"yaw":282.6,"pitch":5,"fov":30},
  {"room":"bronze","name":"cloth-2","x":-27.089,"z":17.75,"y":0,"yaw":282.6,"pitch":5,"fov":30},
- {"room":"bronze","name":"cloth-3","x":-27.098,"z":17.746,"y":0,"yaw":282.6,"pitch":5,"fov":30}
+ {"room":"bronze","name":"cloth-3","x":-27.098,"z":17.746,"y":0,"yaw":282.6,"pitch":5,"fov":30},
+ {"room":"crown","name":"door","x":0,"z":9.9,"y":64.82,"yaw":0.00,"pitch":5.65,"fov":78},
+ {"room":"crown","name":"walkeast","x":9.13,"z":2.967,"y":64.82,"yaw":291.67,"pitch":-5.57,"fov":84},
+ {"room":"crown","name":"walkwest","x":-9.021,"z":-3.283,"y":64.82,"yaw":110.00,"pitch":-5.60,"fov":84},
+ {"room":"crown","name":"leaf","x":-6,"z":-2.5,"y":64.82,"yaw":111.48,"pitch":9.87,"fov":84}
 ]
