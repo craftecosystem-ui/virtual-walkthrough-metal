@@ -11,7 +11,7 @@ from solid import normals
 
 THICK = .012
 COOL, MOONLIGHT = (.90, .95, 1.0), (.74, .86, 1.0)
-LAMP = {2: 3.0, 3: 4, 4: 4, 5: 4, 6: 4.5, 7: 5, 8: 4.5, 10: 7}
+LAMP = {2: 1.9, 3: 4, 4: 4, 5: 4, 6: 4.5, 7: 5, 8: 4.5, 10: 7}
 # plate and dish lean back in their files: width, height and depth as they stand, from the release's sources.json
 LEANS = {2: (.3199, .2907, .1477), 6: (.2060, .1967, .0856)}
 SIDE = {NEW: 1.9, HALF: 1.9, OLD: 1.9}
@@ -104,7 +104,7 @@ def halo():
     a = np.linspace(0, TAU, 97)
     ring = np.cos(a)[:, None] * v + np.sin(a)[:, None] * side
     R = MOON[FULL]["R"]
-    P = np.stack([o - .05 * n + (R + x) * ring for x in (-.04, .035)])
+    P = np.stack([o - .05 * n + (R + x) * ring for x in (-.04, .055)])
     q.add("halo", "halo", P, np.broadcast_to(n, P.shape), np.stack([np.stack([a, a * 0 + x], -1) for x in (0, 1)]), faces(2, 97))
 
 
@@ -116,14 +116,17 @@ def lace():
     g = unit(np.stack([np.gradient(x), np.gradient(y)], 1))
     across = np.stack([-g[:, 1], g[:, 0]], 1)
     s = np.r_[0, np.cumsum(np.hypot(np.diff(x), np.diff(y)))]
-    w = LACE[1] * np.minimum(1, np.minimum(s, s[-1] - s) / .25 + .25)
+    w = LACE[1] * np.minimum(1, np.minimum(s, s[-1] - s) / .45 + .06)
     k = np.linspace(0, 1, 4)
     X, Y = x[:, None] + across[:, :1] * w[:, None] * k, y[:, None] + across[:, 1:] * w[:, None] * k
     P = on(NEW, X, Y, .010)
     N = normals(P)
     N = N * np.sign(np.einsum("ijk,k->ij", N, axes(NEW)[1]))[..., None]
     q.add("lace", "lace", P, N, np.stack([np.repeat(s[:, None], 4, 1), LACE[1] / 2 + (k - .5) * w[:, None]], -1), faces(*P.shape[:2]))
-    for j, r in ((0, .0075), (3, .0075)):
+    L, m = np.arange(.20, s[-1] - .15, .108), .5 * (P[:, 1] + P[:, 2])
+    for k_ in L:                                          # a row of beads: near by one sees the wire, from the door the string of beads
+        ball(q, "lacewire", "rim", np.array([np.interp(k_, s, m[:, i]) for i in range(3)]) + .006 * axes(NEW)[1], .021 * min(1, .45 + min(k_, s[-1] - k_) * .9), 12, 6)
+    for j, r in ((0, .010), (3, .010)):
         tube(q, "lacewire", "rim", P[:, j], r, 8, up=axes(NEW)[1])
 
 
@@ -275,6 +278,9 @@ def shine():
         strips(at, -4.2, 2.1, 1.0)
         H.light("sheen", "AREA", at(.1, -4.3, 3.15), .6, MOONLIGHT, size=(7.4, 2.2), to=at(.1, 0, 2.2), spread=120, seen=True)
         H.light("sheen", "AREA", at(0, -2.6, 7.6), 2.6, (.30, .50, 1.0), size=(4.0, 1.6), to=at(0, 0, 2.0), spread=120, seen=True)
+    for m, n_, u, w, y in ((HALF, 7, -1.5, -1.7, 1.75), (OLD, 6, .95, -1.9, 1.95)):   # tureen and hunting dish are polished and dark: each mirrors a small sheet of its own
+        at, (a, b, c) = frame(m)[0], GROUPS[m][n_]
+        H.light("sheen", "AREA", at(u, w, y), .16, COOL, size=(.5, .7), to=at(a, b, c + (.18 if n_ == 7 else .10)), spread=50, seen=True)
     o, n, v, side = axes(FULL)
     for e in (-1, 1):
         H.light("moon", "SPOT", o + n * 2.6 - UP * 1.2 + side * e * 1.5, 110, MOONLIGHT, size=.35, to=o, wide=46, blend=1.0)
@@ -291,7 +297,7 @@ def shine():
         H.light("work", "SPOT", true + 2.2 * ray(TRUE["back"] + e) + UP * 1.7, 330, (1, .84, .62), size=.06, to=true, wide=13, blend=.7)
     for door in (249.1, 335.9):                           # and what the polished parts mirror to each door: two tall sheets of light
         for e in (-42, 42):
-            H.light("sheen", "AREA", np.array(C) * [1, 0, 1] + 2.1 * ray(door + e) + UP * 3.7, 3.4, (1, .82, .58), size=(.34, 1.2), to=great, spread=40, seen=True)
+            H.light("sheen", "AREA", np.array(C) * [1, 0, 1] + 2.1 * ray(door + e) + UP * 3.7, 2.4, (1, .82, .58), size=(.34, 1.2), to=great, spread=40, seen=True)
 
 
 def all_of():

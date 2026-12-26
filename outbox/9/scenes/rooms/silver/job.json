@@ -2,7 +2,7 @@
  "room": "silver",
  "web": true,
  "fine": 3072,
- "samples": 40,
+ "samples": 44,
  "seconds": 200,
  "exposure": 0.0,
  "shots": [

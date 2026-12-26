@@ -6680,105 +6680,68 @@
    }
   },
   {
-   "id": "19d374be",
-   "model": "19d374beda1f4e88a34f8e829f3c6e45",
-   "title": "Silver rupee in the name of Shah Alam II, Chhatarpur",
-   "titleAsGiven": "Silver Rupee of Shah Alam II",
+   "id": "e116b0be",
+   "model": "e116b0be4ad74b729a3574773ba0ae5f",
+   "title": "Beaker",
+   "titleAsGiven": "Silver Vessels",
    "room": "silver",
    "spot": 8,
    "where": "around",
-   "height": 0.0193,
-   "width": 0.02,
-   "depth": 0.0044,
-   "sizeAsStated": "19.97 mm, 11.2 g",
-   "sizeFrom": "the file must be scaled to the size in the text",
+   "height": 0.1019,
+   "width": 0.1377,
+   "depth": 0.1073,
+   "sizeAsStated": "diameter 10.2 cm; overall 10.2 cm",
+   "sizeFrom": "scaled by one factor to the height",
    "sacred": false,
    "weapon": false,
-   "rest": "needs a holder",
+   "rest": "stands by itself",
    "below": 0,
-   "licence": "CC BY 4.0",
-   "licenceLink": "http://creativecommons.org/licenses/by/4.0/",
-   "licenceRead": "on the model's own record",
-   "author": "Frank McMains",
-   "holder": null,
-   "number": null,
-   "link": "https://sketchfab.com/3d-models/19d374beda1f4e88a34f8e829f3c6e45",
-   "record": null,
-   "date": "1767 to 1771, year 11",
-   "place": "Chhatarpur",
-   "material": "silver",
-   "unknown": [
-    "holder",
-    "number"
-   ],
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Cleveland Museum of Art",
+   "holder": "Cleveland Museum of Art",
+   "number": "1988.67.2",
+   "link": "https://sketchfab.com/3d-models/e116b0be4ad74b729a3574773ba0ae5f",
+   "record": "https://clevelandart.org/art/1988.67.2",
+   "date": "c. late 600s–early 700s",
+   "place": "Central Asia (Sogdiana) or Tibet",
+   "material": "Silver with gilding",
+   "unknown": [],
    "note": null,
    "faults": null,
    "mark": 5,
-   "source": "models/sketchfab/19d374beda1f4e88a34f8e829f3c6e45.gltf.zip",
-   "onDisk": true,
-   "sourceTriangles": 200000,
+   "source": "silver-4b-draw.zip",
+   "onDisk": false,
+   "sourceTriangles": 295636,
    "files": {
     "far": {
-     "file": "web/pieces/19d374be.far.glb",
-     "triangles": 2400,
-     "bytes": 135836,
-     "pictureMemoryMB": 3,
-     "pictures": {
-      "colour": [
-       "512x512"
-      ],
-      "shade, roughness, metalness": [
-       "256x256"
-      ],
-      "relief": [
-       "512x512"
-      ]
-     },
-     "movedMm": 0.06
+     "file": "web/pieces/e116b0be.far.glb",
+     "triangles": 2999,
+     "bytes": 182804,
+     "pictureMemoryMB": 3
     },
     "near": {
-     "file": "web/pieces/19d374be.glb",
-     "triangles": 34000,
-     "bytes": 1956152,
-     "pictureMemoryMB": 48,
-     "pictures": {
-      "colour": [
-       "2048x2048"
-      ],
-      "shade, roughness, metalness": [
-       "1024x1024"
-      ],
-      "relief": [
-       "2048x2048"
-      ]
-     },
-     "movedMm": 0.02
+     "file": "web/pieces/e116b0be.glb",
+     "triangles": 34687,
+     "bytes": 2151696,
+     "pictureMemoryMB": 50
     },
     "full": {
-     "file": "web/pieces/19d374be.full.glb",
-     "triangles": 200000,
-     "bytes": 6878208,
-     "pictureMemoryMB": 192,
-     "pictures": {
-      "colour": [
-       "4096x4096"
-      ],
-      "shade, roughness, metalness": [
-       "2048x2048"
-      ],
-      "relief": [
-       "4096x4096"
-      ]
-     },
-     "movedMm": null
+     "file": "web/pieces/e116b0be.full.glb",
+     "triangles": 295636,
+     "bytes": 7857104,
+     "pictureMemoryMB": 201
     }
    },
    "made": {
     "turn": [],
-    "scale": 0.03292,
-    "estimated": "metalness and roughness are our estimate from the photograph; the photograph made 1.7 times as bright",
+    "scale": 1,
+    "estimated": null,
     "normals": "the source's own",
-    "notes": []
+    "notes": [
+     "Changed by us: the scan gives the beaker only in part as metal, on average about 45 %. In the hall it did not look like silver. Its whole surface is now set as metal, because it is silver with gilding. Colour, relief and roughness are the scan's own."
+    ]
    }
   },
   {

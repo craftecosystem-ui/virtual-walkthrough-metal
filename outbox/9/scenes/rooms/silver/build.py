@@ -12,7 +12,7 @@ import drawing
 import web
 import moons
 import skins
-from base import C, DOOR, F, GREAT, H, READY, TOP, TRUE, MOON, O, frame, pos, q, ray
+from base import C, DOOR, F, GREAT, H, LOOK, READY, TOP, TRUE, MOON, O, frame, pos, q, ray
 from form import WORKS
 from paint import V, Area, flat, mix, save, slope, smooth
 from parts import TAU, arm, bead, below, cup, curve, faces, high, loft, rail, scallop, soft, stand, top, torus, tube, turned, unit, works
@@ -181,7 +181,7 @@ def tiles(t):
     flat(ME, "lampglow", (1, .93, .84), t, glow=(13.6, 14.6, 15.9))
     if JOB.get("grey"):
         flat(ME, "grey", (.18, .18, .18), t)
-    flat(ME, "halo", (.8, .9, 1), t, glow=(1.5, 1.8, 2.3))
+    flat(ME, "halo", (.8, .9, 1), t, glow=(2.0, 2.4, 3.0))
     flat(ME, "milk", (.8, .9, 1), t, glow=(.52, .67, .94))
 
 
@@ -385,7 +385,7 @@ def floors():
         T[:] = P[:, [0, 2]] - [C[0], C[2]]
     loft(q, "dais", "block", soft([(1.10, 0), (1.10, .124), (1.086, .14)], .007), C, LEAF, H.az, 96)
     top(q, "dais", "block", 1.086, .14, C, LEAF, H.az, 96)
-    stand(q, C[0], C[2], .46, TOP - .14, 0, LEAF, (), H.az, "rim", "band", "felt", 72, y0=.14)      # polished: with the moon above it is one bright line in the dark
+    stand(q, C[0], C[2], .54, TOP - .14, 0, LEAF, (), H.az, "rim", "band", "felt", 72, y0=.14)      # polished: with the moon above it is one bright line in the dark
     t = np.array(C) + TRUE["r"] * ray(TRUE["back"])
     stand(q, float(t[0]), float(t[2]), .17, TRUE["y"] - .14, 0, LEAF, (), H.az, "rim", "band", "felt", 48, y0=.14)
     glade()
@@ -460,7 +460,7 @@ def shapes():
     for v in shown:
         v.update(placed.get(v["spot"], {}))
     shown += [{**next(v for v in shown if v["spot"] == b["spot"]), **b} for b in larges]
-    shown = [v for v in shown if v["spot"] in READY]
+    shown = [{**v, **({"look": LOOK[v["spot"]]} if v["spot"] in LOOK else {})} for v in shown if v["spot"] in READY]
     y = np.unique(np.r_[np.linspace(SLIT["lo"], SLIT["hi"], 60), heights()])
     y = y[(y >= SLIT["lo"]) & (y <= SLIT["hi"])]
     (HERE_OUT / "slits.json").write_text(json.dumps([{"az": k, "from": SLIT["lo"], "to": SLIT["hi"], "half": np.stack([y, half(y)], 1).round(3).tolist()} for k in (0, 90, 180, 270)]))
@@ -480,7 +480,7 @@ def shapes():
         l["power"] *= 2 ** .6
     H.finish(shown, dict(tops=tops, blocked=blocked, captures=[{"file": f"cap-{i + 1}.npy", "at": r4(a), "what": b, "for": list(c), "strips": d} for i, (a, b, c, d) in enumerate(places)]))
     middle = [(k, max(.006, v * 2)) for k, v in NEAR]
-    web.export(ME, q, NEAR, FAR, DENSE, skip_far=("glade", "cups", "arms", "boss", "channel", "lace", "lacewire", "holder", "felt", "wires"), middle=middle, skip_middle=("lacewire",))
+    web.export(ME, q, NEAR, FAR, DENSE, skip_far=("glade", "cups", "arms", "boss", "channel", "lace", "lacewire", "holder", "felt", "wires"), middle=middle)
 
 
 def paint(t):

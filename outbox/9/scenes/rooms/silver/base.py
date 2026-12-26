@@ -31,8 +31,8 @@ MOON = {
 # works by stand: how far to the right of the disc's middle, how far behind its rim (below nought: before it), height of the foot
 BLIND = [((0, 6.3), 69.1), ((6.3, .35), 155.9)]
 BLIND_R, BLIND_Y = 1.34, 1.50
-# the fountain three times as large on the column in the middle, as the goal of both doors; the true piece before it on a slender stand, seen from each door beside it
-TOP, GREAT = 1.02, 3.0
+# the fountain three and a half times as large on the column in the middle, as the goal of both doors; the true piece before it on a slender stand, seen from each door beside it
+TOP, GREAT = 1.04, 3.5
 TRUE = dict(back=292.5, r=.84, y=1.12)
 GROUPS = {
     NEW: {4: (-1.14, -.06, 1.62), 3: (.66, -.05, 1.60), 9: (.32, -.10, 1.06), 10: (-.14, -.24, 1.40)},
@@ -51,10 +51,12 @@ def frame(m):
     return (lambda u, w, y: c + w * out + u * side + y * UP), out, side
 
 
-# the beaker and the goblet of the tailors by their museum's own sizes, until the list of works holds them: width, height, depth
-NEXT = {8: (.102, .102, .102), 10: (.20, .55, .20)}
+# the goblet of the tailors by its museum's own size, until the list of works holds it: width, height, depth
+NEXT = {10: (.20, .55, .20)}
 # a work without its file gets its holder but is not drawn; a place without a work gets no holder
-READY = 1, 2, 3, 4, 5, 6, 7
+READY = 1, 2, 3, 4, 5, 6, 7, 8
+# the scan of the woman and buffalo states its silver as a gloss on grey: drawn like that it is chalk, so it is drawn as the metal it is
+LOOK = {5: dict(metal=.9, gain=1.7)}
 # what cannot stand by itself is lifted over its saucer, so that one sees what holds it
 LIFT = {3: .022, 5: .012}
 NONE = 9, 11
