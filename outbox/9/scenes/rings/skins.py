@@ -32,6 +32,8 @@ def keep(name, pics, metres, **more):
     f = OUT / "skins" / me / "table.json"
     f.parent.mkdir(parents=True, exist_ok=True)
     t = json.loads(f.read_text()) if f.exists() else {}
+    if me == "house" and "glow" in more:  # drawn at exposure 0, as the lamps of house.py
+        more["glow"] = (more["glow"][0], tuple(1.41 * v for v in more["glow"][1]))
     save(OUT / "rooms" / me, name, pics, metres, t, **more)
     f.write_text(json.dumps(t, indent=1), encoding="utf-8")
 

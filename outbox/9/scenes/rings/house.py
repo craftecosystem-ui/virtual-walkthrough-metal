@@ -23,6 +23,7 @@ BRIGHT = {"house-east-10": .35, "house-east-1": .7, "house-east-3": .8}  # pale 
 
 
 class House(Ring):
+    stop = 1.41  # drawn at exposure 0
     COARSE = .095
     SMALL = (*Ring.SMALL, "charcoal", "vessels in niches", "landing frame", "gate frame", "ribs under", "shelf", "swing chains", "swing fittings", "betel", "swing cloth", "swing hooks")
     def __init__(self):

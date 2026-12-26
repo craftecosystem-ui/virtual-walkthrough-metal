@@ -307,9 +307,11 @@ class Ring:
     def flame(self, p, k=1.0):
         self.room.flames.append([[float(v) for v in p] + [k]])
 
+    stop = 1.0  # all light of a ring times this; 1.41 stands for the half stop the shared sky.json adds where a job names no exposure
+
     def light(self, name, kind, at, power, colour, size=.1, to=None, spread=None, **k):
         f = lambda p: [float(p[0]), float(p[1] + self.Y), float(p[2])]
-        q = dict(name=name, kind=kind, at=f(at), power=power, colour=list(colour), size=[float(v) for v in size] if hasattr(size, "__len__") else size, **k)
+        q = dict(name=name, kind=kind, at=f(at), power=round(power * self.stop, 2), colour=list(colour), size=[float(v) for v in size] if hasattr(size, "__len__") else size, **k)
         if to is not None:
             q["to"] = f(to)
         if spread:
@@ -390,7 +392,7 @@ class Ring:
         table = json.loads(f.read_text()) if f.exists() else {}
         r.table.update(table)
         halls = [v["id"] for v in PLAN["voids"] if v["level"] == me and not v.get("way")]
-        out = r.export(hull=hull, covers=halls, beams=self.beams(), stands=self.tops, **({"motion": "motion.json"} if self.motion else {}), **self.more, captures=captures, lamps=[{"at": [round(float(v), 3) for v in q[:3]], "size": .04, "power": .5, "kind": "flame"} for q in flames])
+        out = r.export(hull=hull, covers=halls, beams=self.beams(), stands=self.tops, **({"motion": "motion.json"} if self.motion else {}), **self.more, captures=captures, lamps=[{"at": [round(float(v), 3) for v in q[:3]], "size": .04, "power": round(.5 * self.stop, 2), "kind": "flame"} for q in flames])
         self.far()
         if self.motion:
             (r.dir / "motion.json").write_text(json.dumps(self.motion, indent=1), encoding="utf-8")

@@ -3,9 +3,11 @@
   "web": true,
   "samples": 48,
   "seconds": 170,
-  "sky": 0.06,
+  "sky": 0.085,
   "sunPower": 0,
-  "clamp": 6,
+  "clamp": 8.5,
+  "exposure": 0,
+  "flame": 134,
   "shots": [
     {
       "name": "door",
