@@ -28,7 +28,7 @@ const before: P.Part = (id) => {
 const low = P.PLAN.rooms.filter((r) => r.level === 'fire' || r.ramp?.from === 'fire').map((r) => r.id)
 
 test('without the word nothing is different: rooms, stops, stands, places to arrive, sound', () => {
-  for (const part of [SHUT, marked(), marked('house', 'lip', 'Fire')]) { assert.deepEqual(ids(part), ids(before)); assert.deepEqual(P.gongOf(part).stops.map((s) => s.id), ['mouth', 'lamp']); assert.deepEqual(P.bedsOf(part), []) }
+  for (const part of [SHUT, marked(), marked('lip', 'mouth', 'House', 'Fire')]) { assert.deepEqual(ids(part), ids(before)); assert.deepEqual(P.gongOf(part).stops.map((s) => s.id), ['mouth', 'lamp']); assert.deepEqual(P.bedsOf(part), []) }
   assert.ok(!P.PLAN.finished?.includes('fire'), 'the Fire opens only after it has been seen; this line and the next go away with it')
   assert.deepEqual(ids(P.FIRST), ids(before)); assert.ok(!P.ZONES.some((z) => z.id === 'fire' || z.id === 'ironworks')); assert.ok(!P.SLOTS.some((s) => low.includes(s.room))); assert.ok(!ECHOES.includes(FORGE)); assert.ok(!PORTALS.some((q) => q.a === 'fire' || q.b === 'fire'))
 })

@@ -42,12 +42,13 @@ export const outsideOf = (y: number) => between(PLAN.profile, y)
 export type Part = (id: string) => boolean
 export const WHOLE: Part = () => true
 const FIRST_LEVELS = new Set(['mouth', 'lamp', 'crown'])
-/** What the museum opens. The lowest floor and its two stairs come with one word in the plan, `finished: ["fire"]`. */
+/** What the museum opens. A ring comes with its name in the plan, `finished: ["fire"]`; the lowest one brings its two stairs with it. */
 export const openOf = (plan: Pick<Drawn, 'rooms' | 'finished'>): Part => (id) => {
   const r = plan.rooms.find((q) => q.id === id); if (!r) return false
   if (r.level === 'fire' || r.ramp?.from === 'fire') return ringDone('fire', plan)
   if (r.ramp) return true
   if (r.level === 'lip') return false
+  if (ringDone(r.level, plan)) return true
   return FIRST_LEVELS.has(r.level) || /^[a-z]+-(north|south)$/.test(r.id)
 }
 export const FIRST: Part = openOf(PLAN)
