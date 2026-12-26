@@ -1,14 +1,11 @@
-# Sources of Sky
+# Sky: what is said and where it is from
 
-1. https://en.wikipedia.org/wiki/Tempering_(metallurgy) (opened 25 December 2026): the colours of heated steel run from light straw (205 °C) through purple (282 °C) to dark blue (310 °C) and light blue (337 °C). The violet and straw clouds in the blue wall follow this.
+## The iron that fell
 
-2. https://en.wikipedia.org/wiki/List_of_stars_in_Orion
-3. https://en.wikipedia.org/wiki/List_of_stars_in_Ursa_Major
-4. https://en.wikipedia.org/wiki/List_of_stars_in_Cassiopeia
-5. https://en.wikipedia.org/wiki/List_of_stars_in_Scorpius
+| Said | From |
+|---|---|
+| Imilac belongs to a small group of meteorites called pallasites, between stony and iron meteorites. In this piece the metal is not one unbroken net: larger and smaller pieces of meteorite iron are fused with silicate minerals, mainly olivines. It weighs 22.6 kg, was found in the Atacama Desert, Chile (found 1882) and was given to the museum in 1884 by Ignacy Domeyko. | [The museum's page](https://muzea.malopolska.pl/en/objects-list/1145), ZNG PAN B-V-57/17.1, read on 26 December 2026 |
+| Pallasites hold crystals of olivine, centimetres large, of peridot quality, in iron and nickel; coarser places of the metal show Widmanstätten bands when etched. | [Pallasite](https://en.wikipedia.org/wiki/Pallasite) |
+| The bands grew while the metal cooled about 100 to 10,000 °C in a million years; they cannot be made in a laboratory. | [Widmanstätten pattern](https://en.wikipedia.org/wiki/Widmanst%C3%A4tten_pattern) |
 
-2 to 5 (opened 25 December 2026): right ascension, declination and brightness of the 34 stars of the four figures; the numbers stand in `scenes/rings-high/sky.py`.
-
-The moons, all other stars and the way the figures stand to each other and to the milky band show no true sky; the globe of rings, the wheels and the dials copy no instrument.
-
-All pictures are reckoned by `scenes/rings-high/skins.py`; no file was downloaded. What is built into the walls is our own drawing and imitates no single work. Measures come from `design/plan.json`; metal, tone of the ground and pattern of the inner wall from the shaft (`scenes/shaft/forms.py`, `coat.py`).
+**Not to be said:** that the walls show Imilac itself. They are a free enlargement of how a cut and etched pallasite looks, about thirty times.
