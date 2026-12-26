@@ -16,4 +16,4 @@
 | Works | on small arms of drawn wire, the true piece near the eye before a cupped leaf of silver lined with felt: the hairpin from Hampi, its sister and a ring on the clasp, seven on the straight pin. Enlarged behind are only those whose scan is fine enough. Ten brooches from the Arctic University Museum of Norway follow on both; places without a work are not built |
 | West, the mirror | the same clasp, open: the pin has sprung out of the catch and swings aside. Where in the east somebody is missing, a hand mirror of polished bronze stands taller than a person, and a circle on the floor before it: here it is whoever comes in. Its face is a little round and holds the room, not a likeness. On the free pin three bronze mirrors, from Greece and China, their worked backs to the front; two are shown larger behind |
 
-**State, 26 December 2026.** Drawing without a bake. The places in `design/plan.json` are still those of the old room of seven beads.
+**State, 26 December 2026.** Drawing without a bake. Places 1 to 12 of each side stand on the pins in `design/plan.json`; 13 to 28 keep the places of the old ring of beads in the south half, which is still empty.
