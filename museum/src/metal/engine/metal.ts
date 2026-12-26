@@ -262,6 +262,9 @@ void main(){vec3 v=normalize((uFrame*vec4(cameraPosition,1.)).xyz-vP),n=normaliz
 export const glassMaterial = (u: Uniforms, light: Lighting, open: THREE.Vector2) => raw(GLASS_VS, GLASS_FS, { ...u, ...light, uOpen: { value: open } }, { defines: { ...(light.uCap2 && { TWO: '' }), ...(light.uDisc && { DISC: '' }) }, side: THREE.DoubleSide, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcColorFactor })
 
 export interface Lighting extends Uniforms { uCap: THREE.IUniform; uCapAt: THREE.IUniform; uHull: THREE.IUniform; uAxis: THREE.IUniform; uTurn: THREE.IUniform; uFrame: THREE.IUniform }
+/** Whether the green of a relief picture counts along the picture's second coordinate, which runs down the picture. The shader reads it so; our own files are written so and marked `down`. Only a file marked `up` is turned. */
+export const alongV = (mark: unknown) => mark !== 'up'
+/** `up`: the relief picture is read as `alongV` says. */
 export interface Skin { map: THREE.Texture | null; nrm: THREE.Texture | null; mr: THREE.Texture | null; up: boolean; shine?: THREE.Vector4; own?: Own }
 /** What a file says in numbers: they multiply its pictures, and stand alone where it has none. */
 export interface Own { dye: THREE.Vector3; grain: THREE.Vector2 }
