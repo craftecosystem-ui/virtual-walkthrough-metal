@@ -1,5 +1,6 @@
 {
  "room": "thread",
+ "judge": true,
  "web": true,
  "samples": 48,
  "seconds": 170,
