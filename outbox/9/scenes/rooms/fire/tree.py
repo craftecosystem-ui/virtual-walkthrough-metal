@@ -816,7 +816,7 @@ def build(q, lights):
         aim = unit(np.array([e["x"], F + .80, e["z"]]) - c - [0, 3.45, 0])
         rod(q, "walllamp", "blackiron", c + [0, 3.52, 0], c + [0, up + .02, 0], .012, 8)
         spun(q, "walllamp", "blackiron", [(.095, 0), (.088, -.06), (.045, -.13), (.016, -.16), (0, -.16)], c + [0, 3.45, 0] + aim * .10, aim, 24)
-        lights.append(dict(name="work", kind="SPOT", at=c + [0, 3.45, 0] + aim * .05, to=c + [0, 3.45, 0] + aim * 3, power=1900, colour=(1, .92, .80), size=.04, wide=46, blend=.8))
+        lights.append(dict(name="work", kind="SPOT", at=c + [0, 3.45, 0] + aim * .05, to=c + [0, 3.45, 0] + aim * 3, power=1350, colour=(1, .92, .80), size=.04, wide=46, blend=.8))
     s, L = Parts(), []
     lip = bell(s, L)
     c = ladle(s, L, lip)
