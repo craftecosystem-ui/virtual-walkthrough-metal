@@ -131,7 +131,7 @@ def clasp(R, F, tin="b-tin", worn="b-worn", dark="b-cradle"):
     d = F.bow(s, 1)
     up = unit(np.stack([-d[:, 1], d[:, 0], 0 * d[:, 0]], 1))
     C, A = F.world(q), F.dirs(up)
-    cut = int(np.searchsorted(x, 9.9 * K))
+    cut = int(np.searchsorted(x, 9.12 * K))
     bar(R, tin, C[:cut + 1], A[:cut + 1], a[:cut + 1], b[:cut + 1], p[:cut + 1], w[:cut + 1], n=24)
     bar(R, worn, C[cut:], A[cut:], a[cut:], b[cut:], p[cut:], w[cut:], n=24, caps=(False, True))
     F.C = lambda v: F.world(F.bow(np.atleast_1d(F.s_of(v))))
@@ -192,11 +192,11 @@ def clasp(R, F, tin="b-tin", worn="b-worn", dark="b-cradle"):
     side = np.cross(d_, up_)
     g = np.linspace(0, TAU * 5.5, 97)
     wind = c + ((a_ + .030) * np.cos(g))[:, None] * up_ + ((b_ + .030) * np.sin(g))[:, None] * side
-    k = np.array([e + [-.10, 0, 0], e + [.10, .02, 0], e + [.36, .16, 0], e + [.42, .42, 0], e + [.18, .66, 0], e + [-.40, .78, 0], e + [-1.2, .88, 0]])
+    k = np.array([e + [-.30, 0, 0], e + [.08, .01, 0], e + [.36, .16, 0], e + [.42, .42, 0], e + [.18, .66, 0], e + [-.40, .78, 0], e + [-1.2, .88, 0]])
     K = np.concatenate([F.world(k), wind[:1] + d_[:1] * .28 + up_[:1] * .05])
     q = np.r_[0, np.cumsum(np.linalg.norm(np.diff(K, axis=0), axis=1))]
     way = np.concatenate([CubicSpline(q, K)(np.linspace(0, q[-1], 46)), wind])
-    r = np.interp(np.arange(len(way)), [0, 10, 40, 60, len(way) - 1], [.050, .056, .036, .030, .022])
+    r = np.interp(np.arange(len(way)), [0, 5, 10, 16, 40, 60, len(way) - 1], [.012, .020, .040, .054, .036, .030, .022])
     R.tube(worn, way, r, 10, dens=.8)
     # what carries it: two wedges under the spring, a forked post under the catch, both dark
     for e in (-1, 1):
@@ -251,107 +251,114 @@ def hoop(R, skin, c, axis, rad, r, kind="plain", front=None, n=40, k=8, squash=1
 
 
 class Wearer:
-    """Ornaments hung where they are worn, but each at a depth of its own along the line from the door. From there they are a person; one step aside and they are rings."""
+    """Ornaments held where they are worn, larger than life, each at a depth of its own along the line from the door. From there they are a person; one step aside and they are rings."""
 
-    def __init__(s, eye, foot):
-        s.eye, s.foot = np.asarray(eye, float), np.asarray(foot, float)
+    def __init__(s, eye, foot, times):
+        s.eye, s.foot, s.times = np.asarray(eye, float), np.asarray(foot, float), times
         s.far = float(np.linalg.norm((s.foot - s.eye) * [1, 0, 1]))
         s.f = unit((s.eye - s.foot) * [1, 0, 1])
         s.s = np.cross(UP, s.f)
 
     def at(s, x, y, z=0.0, deep=0.0):
         """x to the side, y up, z to the front, in the measures of a person; deep: metres further from the door."""
-        p = s.foot + s.s * x + UP * y + s.f * z
+        p = s.foot + (s.s * x + UP * y + s.f * z) * s.times
         k = 1 + deep / s.far
-        return s.eye + (p - s.eye) * k, k
+        p = s.eye + (p - s.eye) * k
+        p[1] = max(p[1], s.foot[1] + .004)
+        return p, k * s.times
 
 
-def wearer(R, B, top, gold="b-gold", silver="b-silver", cord="b-cord"):
-    def lines(p, axis, rad, pairs=(-1, 1)):
-        ax = unit(np.asarray(axis, float))
-        side = unit(np.cross(ax, B.f))
-        for e in pairs:
-            q = p + side * e * rad
-            bar(R, cord, np.array([q, [q[0], (q[1] + top) / 2, q[2]], [q[0], top, q[2]]]), B.f, .0021, .0021, n=5, dens=.2, wide=.0132)
-            R.turned(cord, [(.014, 0), (.014, -.008), (.004, -.022)][::-1], [q[0], top, q[2]], 8, dens=.3)
+def stalk(R, B, tip, out, back=.34, skin="b-stalk"):
+    """What carries an ornament: a reed of gilded wire that stands on the floor beside the place and leans in from below and behind. Nothing hangs."""
+    floor = B.foot[1]
+    high = float(tip[1]) - floor
+    foot = tip * [1, 0, 1] + UP * floor + B.s * out - B.f * back
+    n = 8 + int(high * 6)
+    t = np.linspace(0, 1, n)[:, None]
+    knee = foot + UP * high * .80  # straight up like a reed, then over to its ornament; never wider than its foot
+    C = foot * (1 - t) ** 2 + knee * 2 * t * (1 - t) + tip * t ** 2
+    thick = .0024 + .0014 * high
+    r = np.linspace(thick, .0023, n)
+    bar(R, skin, C, B.f, r, r, n=6, dens=.5, wide=.04)
+    R.turned(skin, [(.050, 0), (.050, .005), (.044, .009), (thick * 1.8, .014), (thick * 1.3, .030)], foot, 20, dens=.6)
 
-    def ring(x, y, z, deep, skin, rad, r, kind="plain", tilt=(0, 1, 0), hang=(-1, 1), **q):
+
+def wearer(R, B, gold="b-gold", silver="b-silver"):
+    def ring(x, y, z, deep, skin, rad, r, kind="plain", tilt=(0, 1, 0), lean=None, back=.34, **q):
+        """lean: how far to the side its reed stands, in metres; None: it lies on the one before it."""
         p, k = B.at(x, y, z, deep)
-        ax = B.s * tilt[0] + UP * tilt[1] + B.f * tilt[2]
+        ax = unit(B.s * tilt[0] + UP * tilt[1] + B.f * tilt[2])
         hoop(R, skin, p, ax, rad * k, r * k, kind, B.f, **q)
-        if hang:
-            lines(p, ax, rad * k, hang)
-        return p, k
+        if lean is not None:
+            behind = -unit(B.f - ax * (B.f @ ax)) * rad * q.get("squash", 1.0)
+            stalk(R, B, p + (behind - UP * r * .8) * k, lean, back)
+        return p, k, ax
 
-    for e, d in ((-1, -.55), (1, .25)):  # ankles
-        ring(e * .074, .135, .0, d, silver, .052, .0125, "twist", (e * .05, 1, .10))
-        ring(e * .074, .100, .0, d, gold, .056, .0085, "grain", (e * .05, 1, .10), hang=())
-    for e, d in ((-1, .95), (1, -1.30)):  # wrists: a pile that has slid down to the hand
-        for j in range(7):
-            x, y = e * (.266 - j * .0045), .835 + j * .0215
-            ring(x, y, .045 - .004 * j, d + .035 * j, (gold, silver, gold)[j % 3], .036 + .0008 * ((j * 5) % 3), .0068, ("plain", "twist", "grain")[j % 3], (-e * .18, 1, -.12), hang=(-1, 1) if j in (0, 3, 6) else (), n=28)
-        ring(e * .276, .690, .06, d - .05, gold, .0098, .0022, "plain", (-e * .2, 1, -.1), n=18, k=6)  # a finger
-    for e, d in ((-1, 1.45), (1, -.35)):  # upper arms
-        ring(e * .204, 1.225, .0, d, gold, .050, .030, "band", (-e * .16, 1, 0), n=32)
-    ring(0, .985, .0, .55, silver, .158, .036, "band", (.04, 1, .08), n=56, squash=.78)
-    ring(0, .930, .0, .55, gold, .166, .0095, "grain", (.05, 1, .10), hang=(), n=56, squash=.78)
-    # the clasp of the belt, small brother of the great one
-    p, k = B.at(0, .985, .132, .55)
-    R.turned(gold, [(.050, 0), (.050, .006), (.044, .010), (.036, .008), (.030, .013), (.012, .016), (1e-9, .016)], p, 28, axis=B.f, dens=1.2)
+    def drops(p, k, ax, rad, n, step, long_, grow, skin=gold, squash=1.0):
+        """A row of drops along the front of a ring."""
+        f = unit(B.f - ax * (B.f @ ax))
+        g = np.cross(ax, f)
+        for i in range(-n, n + 1):
+            q = p + (f * math.cos(i * step) * squash + g * math.sin(i * step)) * rad * k
+            h = (long_ + grow * (n - abs(i))) * k
+            R.turned(skin, [(.0024 * k, 0), (.0040 * k, .10 * h), (.0036 * k, .30 * h), (.0098 * k, .74 * h), (.0088 * k, .88 * h), (.0040 * k, h), (1e-9, h)], q, 10, axis=(0, -1, 0), dens=1.0)
+            ball(R, silver if skin == gold else gold, q - UP * (h + .003 * k), .0048 * k, n=8, m=5)
+
+    for e, d in ((-1, -.40), (1, .30)):  # feet: rings on two toes, three rings at the ankle
+        for j, x in enumerate((.052, .086)):
+            ring(e * x, .010, .150 - .016 * j, d, (gold, silver)[j], .0125, .0038, "plain", (0, .35, 1), n=18, k=6)
+        ring(e * .078, .090, .0, d, gold, .060, .0110, "grain", (e * .05, 1, .10), lean=e * .16, back=.20)
+        ring(e * .078, .121, .0, d, silver, .056, .0165, "twist", (e * .05, 1, .10))
+        ring(e * .078, .154, .0, d, gold, .052, .0110, "grain", (e * .05, 1, .10))
+    for e, d in ((-1, 1.30), (1, -1.35)):  # wrists: a pile that has slid down to the hand, and rings on two fingers
+        for j in range(8):
+            x, y = e * (.274 - j * .0040), .815 + j * .0172
+            ring(x, y, .045 - .0035 * j, d, (gold, silver, gold, gold)[j % 4], .0375 + .0010 * ((j * 5) % 3), .0088, ("grain", "twist", "plain", "twist")[j % 4], (-e * .20, 1, -.12), lean=e * .42 if j == 0 else None, n=28)
+        for j, x in enumerate((.262, .290)):
+            ring(e * x, .688 - .010 * j, .06, d, (gold, silver)[j], .0112, .0030, "plain", (-e * .2, 1, -.1), n=18, k=6, lean=e * (.16 + .10 * j), back=.12)
+    for e, d in ((-1, 1.70), (1, -.55)):  # upper arms
+        ring(e * .210, 1.235, .0, d, gold, .054, .034, "band", (-e * .14, 1, 0), lean=e * .62, n=32)
+        for y in (1.195, 1.275):
+            ring(e * (.210 + (1.235 - y) * .14), y, .0, d, silver, .057, .0075, "grain", (-e * .14, 1, 0), n=32)
+    for y, r, k_, skin in ((1.020, .0095, "grain", gold), (.985, .034, "band", silver), (.950, .0095, "grain", gold)):  # the belt
+        p, k, ax = ring(0, y, .0, .75, skin, .166 if k_ == "grain" else .160, r, k_, (.04, 1, .08), lean={1.020: None, .985: -.85, .950: .80}[y], n=56, squash=.78)
+    drops(p, k, ax, .166, 7, .150, .050, .005, squash=.78)
+    p, k = B.at(0, .985, .136, .75)  # its clasp, small brother of the great one
+    R.turned(gold, np.array([(.052, 0), (.052, .006), (.046, .010), (.038, .008), (.031, .013), (.013, .017), (1e-9, .017)]) * k, p, 30, axis=B.f, dens=1.2)
     for i in range(16):
         a = TAU * i / 16
-        ball(R, gold, p + (B.s * math.cos(a) + UP * math.sin(a)) * .040 * k + B.f * .010, .0050, B.f, 7, 4)
+        ball(R, silver, p + (B.s * math.cos(a) + UP * math.sin(a)) * .042 * k + B.f * .010 * k, .0052 * k, B.f, 7, 4)
     # neck and breast: from the narrowest to the widest, as they are put on
-    ring(0, 1.440, .0, -.95, gold, .070, .0125, "twist", (0, 1, .16))
-    ring(0, 1.398, .018, .70, silver, .098, .0095, "grain", (0, 1, .30))
-    ring(0, 1.345, .040, -.15, gold, .134, .0110, "twist", (0, 1, .46), n=48)
-    p, k = ring(0, 1.275, .070, 1.15, silver, .172, .0062, "plain", (0, 1, .62), n=48)
-    low = p + unit(np.cross(np.cross(UP + B.f * .62, B.f), UP + B.f * .62)) * .172 * k  # its lowest point, in front
-    ax = unit(UP + B.f * .62)
-    low = p + unit(B.f - ax * (B.f @ ax)) * .172 * k
-    for i in range(-3, 4):
-        a = i * .16
-        q = p + (unit(B.f - ax * (B.f @ ax)) * math.cos(a) + unit(np.cross(ax, B.f)) * math.sin(a)) * .172 * k
-        h = .030 + .014 * (3 - abs(i))
-        R.turned(gold, [(.0022, 0), (.0040, .004), (.0095, h * .72), (.0088, h * .86), (.0040, h), (1e-9, h)], q - [0, .004, 0], 10, axis=(0, -1, 0), dens=1.0)
-    for e, d in ((-1, .10), (1, -.75)):  # ears
-        p, k = ring(e * .092, 1.515, .0, d, gold, .026, .0040, "plain", (e * .85, 0, .52), hang=(), n=28)
-        lines(p + UP * .026 * k, UP, 0, (1,))
-        for j, h in enumerate((.034, .049, .061)):
-            ball(R, (gold, silver, gold)[j], p - UP * h * k, (.0095, .0070, .0045)[j], n=10, m=6)
+    ring(0, 1.448, .0, -1.10, gold, .066, .0140, "twist", (0, 1, .14), lean=.95)
+    ring(0, 1.414, .012, .55, silver, .090, .0110, "grain", (0, 1, .26), lean=-.70)
+    ring(0, 1.372, .030, -.20, gold, .118, .0150, "twist", (0, 1, .40), lean=.60, n=48)
+    p, k, ax = ring(0, 1.318, .052, 1.05, gold, .150, .0105, "grain", (0, 1, .54), lean=-1.00, n=48)
+    drops(p, k, ax, .150, 6, .165, .022, .004, silver)
+    p, k, ax = ring(0, 1.255, .080, -.75, gold, .186, .0100, "plain", (0, 1, .70), lean=.75, n=48)
+    drops(p, k, ax, .186, 7, .135, .034, .009)
+    for e, d in ((-1, .15), (1, -.90)):  # ears
+        p, k, _ = ring(e * .100, 1.548, .0, d, gold, .032, .0060, "plain", (e * .80, 0, .60), lean=e * .52, n=28)
+        q = p + UP * .034 * k + B.f * .004
+        R.turned(gold, np.array([(.017, 0), (.017, .003), (.012, .006), (.007, .010), (1e-9, .011)]) * k, q, 18, axis=B.f, dens=1.0)
+        for j, h in enumerate((.041, .058, .072)):
+            ball(R, (silver, gold, silver)[j], p - UP * h * k, (.0115, .0085, .0060)[j] * k, n=10, m=6)
+    # forehead: half a ring of grains from ear to ear, one drop in its middle. No crown: it is open behind and lies low
+    p, k = B.at(0, 1.640, .0, 1.45)
+    ax = unit(UP - B.f * .20)
+    f = unit(B.f - ax * (B.f @ ax))
+    g = np.cross(ax, f)
+    a = np.linspace(-1.75, 1.75, 41)
+    C = p + (f * np.cos(a)[:, None] * .088 + g * np.sin(a)[:, None] * .080) * k
+    R.tube(gold, C, .0030 * k, 6, dens=1.0)
+    for q in C[::2]:
+        ball(R, gold, q, .0058 * k, ax, 8, 5)
+    drops(p, k, ax, .088, 0, 0, .034, 0)
+    stalk(R, B, C[0], -.62, .30)
     # the pin that held the hair
-    a, b = B.at(-.105, 1.655, -.06, 1.7)[0], B.at(.105, 1.725, -.06, 1.7)[0]
+    a, b = B.at(-.120, 1.700, -.05, -.25)[0], B.at(.120, 1.775, -.05, -.25)[0]
+    k = B.times
     q = np.linspace(0, 1, 9)[:, None]
-    R.tube(silver, a + (b - a) * q, np.interp(q[:, 0], [0, .5, 1], [.0012, .0036, .0048]), 8, dens=1.0)
-    ball(R, gold, b + unit(b - a) * .010, .0145, unit(b - a), 14, 8)
-    hoop(R, gold, b - unit(b - a) * .004, b - a, .0075, .0026, "grain", UP, n=16)
-    for v in (.16, .84):
-        p = a + (b - a) * v
-        lines(p, UP, 0, (1,))
-
-
-HALF = np.array([(0, 1.727), (.030, 1.722), (.060, 1.698), (.077, 1.650), (.077, 1.600), (.062, 1.545), (.050, 1.505), (.052, 1.450), (.080, 1.410), (.135, 1.380), (.183, 1.350), (.212, 1.305), (.224, 1.250), (.234, 1.170), (.243, 1.080), (.259, .980), (.274, .880), (.282, .820),
-                 (.295, .760), (.291, .700), (.270, .668), (.250, .700), (.243, .770), (.236, .830), (.214, .950), (.194, 1.070), (.181, 1.160), (.170, 1.235), (.160, 1.200), (.150, 1.120), (.142, 1.050), (.144, .980), (.153, .900), (.156, .820), (.150, .700), (.138, .580), (.126, .470),
-                 (.121, .380), (.117, .300), (.104, .200), (.090, .110), (.092, .060), (.110, .026), (.098, .0), (.030, .0), (.020, .050), (.016, .120), (.012, .190), (0, .230)])  # the legs close together, as in any dress
-
-
-def figure(X, Yy):
-    """The outline of a person at rest, in the measures of a person: distance to it, inside negative. Nobody's: no face, no dress."""
-    from PIL import Image, ImageDraw
-    from scipy.ndimage import distance_transform_edt, map_coordinates
-    k = np.arange(len(HALF))
-    one = CubicSpline(k, HALF)(np.linspace(0, k[-1], 500))
-    o = np.concatenate([one, one[::-1] * [-1, 1]])
-    o[:, 0] += .014 * np.sin((o[:, 1] - .05) * 3.7) + .03 * np.clip(o[:, 1] - 1.45, 0, 1)  # the weight on one leg, the head a little to the side
-    px, x0, y0 = .002, -.6, -.3
-    im = Image.new("L", (600, 1150))
-    d = ImageDraw.Draw(im)
-    at = lambda q: [((x - x0) / px, (y - y0) / px) for x, y in q]
-    d.polygon(at(o), fill=255)
-    g = np.linspace(0, TAU, 40)
-    top = .014 * math.sin(1.60 * 3.7)
-    for x, y, a, b in ((.002, 1.640, .076, .092), (-.016, 1.748, .058, .050)):  # the head, and the hair held by a pin
-        d.polygon(at(np.stack([x + top + a * np.cos(g), y + b * np.sin(g)], 1)), fill=255)
-    a = np.asarray(im) > 0
-    D = (distance_transform_edt(~a) - distance_transform_edt(a)) * px
-    return map_coordinates(D, [(np.asarray(Yy) - y0) / px, (np.asarray(X) - x0) / px], order=1, mode="nearest")
+    R.tube(silver, a + (b - a) * q, np.interp(q[:, 0], [0, .5, 1], [.0014, .0042, .0056]) * k, 8, dens=1.0)
+    ball(R, gold, b + unit(b - a) * .012 * k, .0170 * k, unit(b - a), 14, 8)
+    hoop(R, gold, b - unit(b - a) * .006 * k, b - a, .0090 * k, .0034 * k, "grain", UP, n=16)
+    stalk(R, B, a + (b - a) * .80, .85, .40)

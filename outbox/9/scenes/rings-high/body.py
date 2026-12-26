@@ -4,7 +4,7 @@ import math
 import numpy as np
 
 import skins
-from clasp import UP, Clasp, Wearer, bar, clasp, figure, wearer
+from clasp import UP, Clasp, Wearer, clasp, wearer
 from parts import *
 from ring import A0, A1, Room, plan, pt, r3, smooth, soften, unit
 
@@ -21,27 +21,23 @@ outer, inner = (lambda a: OUTER + 0 * np.asarray(a, float)), (lambda a: INNER + 
 EYE = pt(18.3, 14.6, Y + 1.62)
 WEAR = pt(21.9, 58.0, Y)
 _d = unit((WEAR - EYE) * [1, 0, 1])
+WEAR = WEAR - _d * 1.2
 _l = np.cross(UP, _d)  # to the left hand of whoever comes in, towards the outer wall
 FOOT = EYE * [1, 0, 1] + [0, Y, 0] + _d * 4.0 + _l * 2.0
-PIN = Clasp(FOOT, WEAR + _l * 1.15, -_l)  # its point ends beside the ornaments, so that nothing stands before them
-WHO = Wearer(EYE, WEAR)
+PIN = Clasp(FOOT, WEAR + _l * 1.45, -_l)  # its point ends beside the ornaments, so that nothing stands before them
+WHO = Wearer(EYE, WEAR, 1.65)  # the ornaments stand from the floor to 2.95 m
 PANELS = 84  # sheets of the outer wall, each as wide as a third of its picture
 SHEET = (A1 - A0) / PANELS
 
 
-def shadow():
-    """Where the shadow stands on the wall: behind the ornaments as one sees them from the door, a little aside, and as much larger as a low lamp makes it."""
-    b = np.linspace(0, 12, 6001)
-    q = WEAR + _d * b[:, None]
+def field():
+    """The first of the sheets of wall that lie behind the ornaments as one sees them from the door: they stay dark and quiet, so that the gold stands out."""
+    q = WEAR + _d * np.linspace(0, 12, 6001)[:, None]
     p = q[int(np.argmin(np.abs(np.hypot(q[:, 0], q[:, 2]) - OUTER)))]
-    a = math.degrees(math.atan2(p[0], -p[2]))
-    slant = float(_d @ unit(p * [1, 0, 1]))
-    first = round((a - A0) / SHEET - 3 + .55)
-    return first, a, slant
+    return round((math.degrees(math.atan2(p[0], -p[2])) - A0) / SHEET - 6)
 
 
-FIRST, SEEN, SLANT = shadow()
-SCALE = 2.42
+FIRST = field()
 
 
 def wall(R, west):
@@ -49,7 +45,7 @@ def wall(R, west):
     top = float(roof(OUTER)) - Y + .02
     ys = np.linspace(-.02, top, 5)
     u = lambda a: (a - A0) / SHEET * .8
-    spans = [(0, FIRST, "b-wall"), (FIRST, FIRST + 6, "b-shade"), (FIRST + 6, PANELS, "b-wall")] if not west else [(0, PANELS, "b-wall")]
+    spans = [(0, FIRST, "b-wall"), (FIRST, FIRST + 12, "b-shade"), (FIRST + 12, PANELS, "b-wall")] if not west else [(0, PANELS, "b-wall")]
     for i, j, skin in spans:
         for k in range(i, j, 6):
             m = min(k + 6, j)
@@ -87,8 +83,8 @@ def floor(R, west):
     inlay(R, p, np.repeat(PIN.x[None], 9, 0), .012)
     g = np.linspace(0, TAU, 65)
     c = WEAR + _d * .15 + [0, .0014, 0]
-    q = (2.35 * np.cos(g))[:, None] * _d + (1.05 * np.sin(g))[:, None] * _l
-    n = unit(np.cos(g)[:, None] * _d / 2.35 + np.sin(g)[:, None] * _l / 1.05)
+    q = (2.60 * np.cos(g))[:, None] * _d + (1.45 * np.sin(g))[:, None] * _l
+    n = unit(np.cos(g)[:, None] * _d / 2.60 + np.sin(g)[:, None] * _l / 1.45)
     inlay(R, c + q, n, .014)
     inlay(R, c + q * .965, n, .005)
 
@@ -125,9 +121,9 @@ def hairpin(R):
     """First at the door: the hairpin from Hampi. The true piece on a small tilted dish, above it the same six times larger."""
     n, times = "body-east-1", 6
     f = unit(PIN.x - PIN.u * .55)  # towards whoever comes from the door along the pin
-    lean = 38
+    lean = 24
     c, s = math.cos(math.radians(lean)), math.sin(math.radians(lean))
-    top = arm(R, 3.45, 1.250, .30)
+    top = arm(R, 3.45, 1.44, .36)
     face = unit(f * c + UP * s)  # the dish looks up at the visitor
     rise = unit(UP * c - f * s)
     dish = top + UP * .012
@@ -140,33 +136,29 @@ def hairpin(R):
         q = dish + side * e * .019 + face * .005
         R.tube("b-tin", [q - rise * .0085, q - rise * .0085 + face * .0060, q - rise * .0045 + face * .0066], [.0008, .0008, .0004], 6, dens=1.0)
     R.stands[n] = {"top": round(float(dish[1]) - Y, 3)}
-    big = arm(R, 3.66, 1.53, .27)
+    big = arm(R, 3.66, 1.66, .24)
     g = 8
     c, s = math.cos(math.radians(g)), math.sin(math.radians(g))
     w, h, d = .052 * times, .0115 * times, .0048 * times
     base = big + f * .035
-    R.guests.append(dict(stand=n, work="8b342c6a", at=[float(v) for v in base + UP * .012], size=[w, h, d], turn=turned_to(f), scale=times, pose=tip(g)))
+    R.guests.append(dict(stand=n, work="8b342c6a", at=[float(v) for v in base + UP * .0035], size=[w, h, d], turn=turned_to(f), scale=times, pose=tip(g)))
     R.turned("b-tin", [(.012, -.012), (.015, 0), (.012, .012), (1e-9, .013)], big, 14, dens=.8)
     R.tube("b-tin", np.stack([big + side * v + f * .004 for v in np.linspace(-.105, .105, 9)]), .0055, 8, dens=.7)
     for e in (-1, 1):
         q = big + side * e * .105 + f * .004
         R.tube("b-tin", [q, q + f * .030 - UP * .004, q + f * .054 - UP * .001, q + f * .058 + UP * .018], [.0055, .0055, .0045, .002], 8, dens=.7)
     for p, k, wide in ((dish, 7.0, .10), (big + UP * .05, 11, .22)):
-        beam(R, p + f * .95 + UP * 1.75 + side * .35, p, 5.5 * k / 7, (1, .93, .84), (.05, .05), 14 + wide * 45)
-        beam(R, p + f * .55 + UP * .9 - side * 1.15, p, 1.6 * k / 7, (1, .80, .60), (.05, .05), 16 + wide * 45)
+        beam(R, p + f * .95 + UP * 1.75 + side * .35, p, 1.9 * k / 7, (1, .93, .84), (.05, .05), 14 + wide * 45)
+        beam(R, p + f * .55 + UP * .9 - side * 1.15, p, 1.1 * k / 7, (1, .80, .60), (.05, .05), 16 + wide * 45)
 
 
 def lights(R):
-    c = WEAR + UP * .95
-    beam(R, c + WHO.f * 2.5 + WHO.s * 1.1 + UP * 3.35, c + UP * .10, 62, (1, .90, .74), (.10, .10), 50)  # the ornaments
-    beam(R, c + WHO.f * .6 - WHO.s * 2.3 + UP * 3.2, c, 24, (1, .74, .48), (.10, .10), 56)
-    beam(R, c + WHO.f * 3.0 - WHO.s * .9 + UP * 1.4, c + UP * .3, 7, (1, .84, .66), (.12, .12), 40)
-    m = pt(OUTER, A0 + SHEET * (FIRST + 3), Y + 2.2)  # the light in which the shadow stands
-    q = unit(m * [1, 0, 1])
-    beam(R, m - q * 2.1 + UP * 2.15, m - UP * .15, 120, (1, .56, .34), (.9, .5), 118)
-    beam(R, m - q * 2.6 + UP * -1.95, m + UP * .1, 34, (1, .56, .34), (1.6, .12), 120)
+    c = WEAR + UP * 1.6
+    beam(R, c + WHO.f * 3.6 + WHO.s * 1.3 + UP * 2.7, c + UP * .20, 260, (1, .93, .80), (.10, .10), 48)  # the ornaments: one strong lamp from the front
+    beam(R, c + WHO.f * 2.8 - WHO.s * 2.4 + UP * 1.6, c + UP * .3, 90, (1, .84, .62), (.10, .10), 54)
+    beam(R, c + WHO.f * 2.2 + WHO.s * .5 - UP * 1.45, c - UP * .5, 16, (1, .88, .72), (.10, .10), 80)  # low: ankles and toes
     # the clasp: one long cool light from the side of the shaft, one warm from behind, each on its own part
-    for t, h, x, to, power, spread, colour in ((-1.9, 4.45, 2.6, (0, 1.2, 0), 95, 52, (1, .95, .88)), (.9, 4.45, -2.4, (.1, 1.3, -.2), 38, 56, (1, .70, .46)), (3.6, 2.6, 3.2, (4.4, 3.3, -.2), 52, 66, (1, .95, .88)), (6.2, 4.4, 2.6, (6.4, 2.3, 0), 58, 60, (1, .95, .88)), (8.2, 4.45, 1.9, (8.9, 1.5, 0), 40, 40, (1, .93, .84)), (5.4, 4.45, -2.6, (5.2, 1.4, 0), 30, 64, (1, .72, .48))):
+    for t, h, x, to, power, spread, colour in ((-1.9, 4.45, 2.6, (0, 1.2, 0), 40, 52, (1, .95, .88)), (.9, 4.45, -2.4, (.1, 1.3, -.2), 18, 56, (1, .70, .46)), (3.6, 2.6, 3.2, (4.4, 3.3, -.2), 52, 66, (1, .95, .88)), (6.2, 4.4, 2.6, (6.4, 2.3, 0), 58, 60, (1, .95, .88)), (8.2, 4.45, 1.9, (8.9, 1.5, 0), 40, 40, (1, .93, .84)), (5.4, 4.45, -2.6, (5.2, 1.4, 0), 30, 64, (1, .72, .48))):
         beam(R, PIN.at(t, h, x), PIN.at(*to), power, colour, (.22, .22), spread)
 
 
@@ -176,7 +168,7 @@ def broad(R, warm):
         t = pt(1, a + 90, 0)
         beam(R, pt(16.6, a, float(roof(16.6)) - .30), pt(OUTER, a, Y + 1.9), 58, warm, (3.6, .5), 104, t)
         beam(R, pt(20.6, a, float(roof(20.6)) - .30), pt(INNER, a, Y + 1.8), 26, warm, (3.0, .5), 110, t)
-        beam(R, pt(OUTER - .30, a, Y + .14), pt(19.0, a, Y + 5), 9, (1, .62, .40), (4.2, .06), 140, t)
+        beam(R, pt(OUTER - .30, a, Y + .14), pt(19.0, a, Y + 5), 5, (1, .72, .50), (5.9, .05), 140, t)
 
 
 def gallery(R, west):
@@ -187,11 +179,11 @@ def gallery(R, west):
         rope(R, r, s, Y + .045, .045, 96)
         rope(R, r, s, float(roof(r)) - .05, .050, 96)
     ends(R)
-    broad(R, (1, .82, .62) if west else (1, .90, .78))
+    broad(R, (1, .86, .70) if west else (1, .95, .88))
     if west:
         return
     clasp(R, PIN)
-    wearer(R, WHO, float(roof(21.0)) + .02)
+    wearer(R, WHO)
     hairpin(R)
     lights(R)
 
@@ -215,11 +207,11 @@ def room():
 
 
 HULL = {"axis": [0, 0], "profile": [[25.2, round(Y, 2)], [25.2, round(Y + 4.9, 2)], [11.3, round(Y + 4.9, 2)]]}
-_near = PIN.at(3.55, 1.42, .56)
+_near = PIN.at(3.55, 1.56, .56)
 SHOTS = {
-    "door": (EYE, WEAR + UP * 1.60 + _l * 2.6, 74),
-    "middle": (WEAR - _l * 4.6 + _d * -.6 + UP * 1.62, WEAR + UP * 1.05 + _d * .3, 66),
-    "true": (EYE + _d * 9.6, WEAR + UP * 1.30, 60),
+    "door": (EYE, WEAR + UP * 1.60 + _l * 2.3, 74),
+    "middle": (WEAR - _l * 5.0 + _d * .2 + UP * 1.62, WEAR + UP * 1.55 + _d * .1, 72),
+    "true": (EYE + _d * 8.2, WEAR + UP * 1.55, 60),
     "near": (_near + unit(PIN.x - PIN.u * .55) * .80 + UP * .16, _near - UP * .0, 52),
     "catch": (PIN.at(PIN.L - 1.6, 1.62, 1.75), PIN.at(PIN.L - .15, 1.42, -.1), 60),
     "spring": (PIN.at(-2.2, 1.62, 2.7), PIN.at(1.2, 1.75, -.2), 74),
