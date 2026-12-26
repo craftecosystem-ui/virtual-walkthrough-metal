@@ -1,7 +1,7 @@
 {
  "room": "bronze",
  "web": true,
- "samples": 47,
+ "samples": 48,
  "seconds": 200,
  "exposure": 0,
  "shots": [
@@ -16,26 +16,6 @@
    "fov": 80
   },
   {
-   "name": "second",
-   "from": [
-    24.11,
-    8.8
-   ],
-   "az": 212.4,
-   "pitch": 5,
-   "fov": 80
-  },
-  {
-   "name": "middle",
-   "from": [
-    67.5,
-    2.2
-   ],
-   "az": 247.5,
-   "pitch": 4,
-   "fov": 72
-  },
-  {
    "name": "near",
    "from": [
     347.42,
@@ -44,16 +24,6 @@
    "az": 337.1,
    "pitch": 0,
    "fov": 66
-  },
-  {
-   "name": "bay",
-   "from": [
-    326.09,
-    7.736
-   ],
-   "az": 310.4,
-   "pitch": -8,
-   "fov": 56
   },
   {
    "name": "mule",

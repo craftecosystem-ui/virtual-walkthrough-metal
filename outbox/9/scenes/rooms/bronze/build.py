@@ -70,7 +70,7 @@ def cloth():
             T[..., 0] -= T[:, col, 0][:, None]
             T[..., 1] += (d[-1, col] - d[:, col] + 1.37 * h - T[:, col, 1])[:, None]
         LAID[i] = T
-        q.add("cloth", "clothr" if i in RUB else "clothv" if i in VERD else f"cloth{i * 3 % 5 % 2}", P, inward(P), T, faces(*P.shape[:2]), L=np.stack([p[None] * m * 9.5 + 0 * s[:, None], (s[-1] - s)[:, None] + 0 * p[None]], -1))
+        q.add("cloth", "clothn" if i == N - 1 else "clothr" if i in RUB else "clothv" if i in VERD else f"cloth{i * 3 % 5 % 2}", P, inward(P), T, faces(*P.shape[:2]), L=np.stack([p[None] * m * 9.5 + 0 * s[:, None], (s[-1] - s)[:, None] + 0 * p[None]], -1))
         u, v = np.linspace(0, 1, 5), np.linspace(0, 1, 9)    # its back, for those who look in from the neighbours
         B = face(i, u[None], v[:, None])
         q.add("back", "wall", B, -inward(B), np.stack([B[..., 0] + B[..., 2], B[..., 1]], -1), faces(*B.shape[:2]), only="far")
@@ -257,10 +257,10 @@ def bays():
         k = {10: 3.7, 2: .9, 4: 1.0, 9: 1.25, 3: 1.0, 6: 1.3}.get(n, 1.15)   # by the median of each work's colour: Nataraja .03, mule's head .04, shengding .10; the others until their files are here
         if n == 10:                                       # his own light, from low on the left: his shadow stands large on the calm field
             p = at - out * 1.42 + side * .85 + UP * (h + .11)
-            to = at + UP * (h + .11) - (p - at - UP * (h + .11)) * 1.0 + UP * .72
+            to = at + UP * (h + .11) - (p - at - UP * (h + .11)) * 1.0 + UP * 1.70   # its lower edge ends at his feet: the block throws no shadow
             turned(q, "holders", "iron", soft([(.10, -h - .11), (.10, -h - .09), (.035, -h - .05), (.018, -h + .1), (.014, -.06), (.014, -.02)], .004), p, 20)
             hood(p, unit(to - p))
-            H.light("work", "SPOT", p + unit(to - p) * .06, 165, (1, .90, .76), size=.045, to=to, wide=88, blend=1.0)
+            H.light("work", "SPOT", p + unit(to - p) * .06, 250, (1, .90, .76), size=.045, to=to, wide=74, blend=1.0)
             lamp(at - out * 2.2 - side * 1.5 + UP * (h + 2.4), aim, k, wide)
             continue
         lamp(at - out * 2.35 + side * e * 1.35 + UP * (h + 2.7), aim, k, wide)
@@ -295,15 +295,19 @@ def hold(n, at, h, size, side, out):
             c = at + side * e * .1365 + UP * (h + .035)
             tube(q, "holders", "iron", np.array([c + out * .060, c + out * .15, c + out * .215]), .0265, 14)
     if n == 9:                                            # its hollow back is closed by a dark plate on a pin; from the front neither shows
-        c, f = at - side * .015 + UP * (h + .105), np.linspace(0, TAU, 33)
-        rim = np.cos(f)[:, None] * side * .054 + np.sin(f)[:, None] * UP * .072
-        for k0, d0, k1, d1, m in ((0, .040, 1, .040, -out), (1, .040, 1, .045, None), (0, .045, 1, .045, out)):
+        px = np.array([(400, 215), (515, 245), (525, 335), (512, 410), (448, 560), (432, 640), (400, 670), (320, 640), (250, 640), (165, 670), (145, 695), (108, 700), (112, 640), (195, 440), (280, 295), (400, 215)])
+        c = at - side * (320 / 4000 - .12) + UP * (h + .205 - 460 / 4000)     # the outline of the opening as measured on the scan, a few millimetres larger
+        rim = -side * (px[:, :1] - 320) / 4000 + UP * (460 - px[:, 1:]) / 4000
+        out_ = unit(np.cross(np.gradient(rim, axis=0), -out))
+        out_ = out_ * np.sign(np.sum(out_ * rim))
+        for k0, d0, k1, d1, m in ((0, .0395, 1, .0395, -out), (1, .0395, 1, .0425, None), (0, .0425, 1, .0425, out)):
             P = np.stack([c + rim * k0 + out * d0, c + rim * k1 + out * d1])
-            n_ = np.broadcast_to(m if m is not None else unit(np.cos(f)[:, None] * side * .072 + np.sin(f)[:, None] * UP * .054), P.shape)
-            uv = np.stack([(P - c) @ side, (P - c) @ UP], -1) if m is not None else np.stack([np.broadcast_to(f * .063, P.shape[:2]), (P - c) @ out], -1)
-            q.add("holders", "iron", P, n_, uv, faces(2, 33))
-        foot = at - side * .015 + out * .0425
-        tube(q, "holders", "iron", np.array([foot + UP * (h - .01), foot + UP * (h + .05)]), .006, 10)
+            n_ = np.broadcast_to(m if m is not None else out_, P.shape)
+            run = np.r_[0, np.cumsum(np.linalg.norm(np.diff(rim, axis=0), axis=1))]
+            uv = np.stack([(P - c) @ side, (P - c) @ UP], -1) if m is not None else np.stack([np.broadcast_to(run, P.shape[:2]), (P - c) @ out], -1)
+            q.add("holders", "iron", P, n_, uv, faces(2, len(px)))
+        foot = at - side * (118 / 4000 - .12) + out * .046               # the pin stands behind the lower end of the neck
+        tube(q, "holders", "iron", np.array([foot + UP * (h - .01), foot + UP * (h + .06)]), .004, 10)
 
 
 def buddha():
@@ -319,7 +323,7 @@ def buddha():
     mid = s + UP * (BASE + .74)
     ins = unit(H.at(math.pi, 1.0) - H.at(0, 0.0))
     side = np.cross(UP, ins)
-    lamp(s + ins * 3.0 + side * 1.5 + UP * 5.1, mid, 1.10, 19, (1, .86, .68), size=.09)
+    lamp(s + ins * 3.0 + side * 1.5 + UP * 5.1, mid, 1.25, 19, (1, .86, .68), size=.09)
     lamp(s + ins * 2.2 - side * 2.9 + UP * 4.2, mid, .36, 19, (1, .80, .58), size=.05, body=False)
     lamp(s - ins * 1.9 + side * 1.3 + UP * 5.9, head, .8, 9, (.92, .96, 1.0), size=.03, body=False)    # steep: it ends at the foot of the base, not before it
     # one soft pool on the cloth, behind head and shoulders seen from both doors
@@ -413,4 +417,16 @@ if __name__ == "__main__":
     hang = np.concatenate([[H.at(x, r) for x, r in zip(g, inner)], [H.at(x, float(F.factor(x)) * F.floor_r - .02) for x in g[::-1]]])
     seats.append(dict(what="the foot of the great cloth", floor=0, high=9.0, poly=[[round(float(v), 3) for v in p[[0, 2]]] for p in hang]))
     H.finish(shown, dict(tops=tops, blocked=[dict(what="the base of the Buddha", floor=0, high=2.1, poly=ring_), *seats]), near, far, dense, skip=("wires", "lamps", "holders", "patches", "seams"), export=True, middle=middle)
+    # five places for the panoramas: metal mirrors what lies round it
+    places = (
+        (H.at(0, .6, 2.6), "the middle", ("cloth0", "cloth1", "clothr", "clothv", "floor", "seam", "patch", "verd", "hem", "edge", "fence")),
+        (H.at(math.radians(BAYS[10][0]), 6.0, 1.7), "before the Nataraja", ("clothn",)),
+        (H.at(0, .9, 1.2), "before the Buddha's base", ("base", "band", "ring", "line")),
+        (H.at(math.radians(-55), 6.2, 1.5), "before the risers", ("riser", "sawn", "iron", "lip")),
+        (H.at(0, 0, 7.0), "under the vault", ("wall",)),
+    )
+    p = BELLS / "shapes/bronze/info.json"
+    caps = [{"file": f"cap-{k + 1}.npy", "at": [round(float(v), 4) for v in a], "what": w, "for": list(f)} for k, (a, w, f) in enumerate(places)]
+    p.write_text(json.dumps({**json.loads(p.read_text(encoding="utf-8")), "captures": caps}), encoding="utf-8")
+    print("captures", json.dumps([{k: c[k] for k in ("file", "at")} for c in caps]))
     print("places", {n: [round(float(v), 4) for v in p[[0, 2]]] for n, p in SPOTS.items()})

@@ -109,6 +109,7 @@ def paint():
     t = {}
     cloth(t, "cloth0", 100, 1.0)
     cloth(t, "cloth1", 120, .84)
+    cloth(t, "clothn", 120, .84)                          # the calm field behind the Nataraja, by itself: his shadow is measured on it
     cloth(t, "clothr", 200, 1.05, rub=.40)
     cloth(t, "clothv", 240, .94, green=True)
     sheet(t, "wall", 320, .72, 3.2, 2048, rough=.56)
