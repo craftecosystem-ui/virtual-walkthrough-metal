@@ -43,7 +43,7 @@ export const levelled = (stands, floors = {}) => stands && Object.fromEntries(Ob
   const { small, large, ...more } = s, floor = floors[k] ?? 0; if (!small) return [k, s.second && !s.second.at && s.at ? { ...s, open: true, second: { ...s.second, at: [s.at[0], Math.round((floor + s.top) * 1e4) / 1e4, s.at[1]] } } : s]
   const clean = (q) => ({ turn: q.turn, ...(q.pose && { pose: q.pose }), ...(q.shift && { shift: q.shift }) }), { pose: _, shift: __, ...rest } = more
   const second = more.second?.small && { work: more.second.small.file, at: whole(more.second.small.at, floor), ...clean(more.second.small), ...(more.second.large && { large: { file: more.second.large.file, at: whole(more.second.large.at, floor), ...clean(more.second.large), scale: more.second.large.scale } }) }
-  return [k, { ...rest, ...(second && { open: true, second }), top: over(small.at[1], s.top, floor), at: [small.at[0], small.at[2]], ...clean(small), work: small.file, ...(large && { large: { file: large.file, at: whole(large.at, floor), ...clean(large), scale: large.scale } }) }]
+  return [k, { ...rest, ...(second && { ...(!rest.case && { open: true }), second }), top: over(small.at[1], s.top, floor), at: [small.at[0], small.at[2]], ...clean(small), work: small.file, ...(large && { large: { file: large.file, at: whole(large.at, floor), ...clean(large), scale: large.scale } }) }]
 }))
 /** The cases that a bake builds towards the middle of the museum and tells no turn of (`radial`: a pattern of their names). The works in a case and what is enlarged beside them come from the collection and from beside.json, not from the room. `drawn`: the stands of the plan. */
 export const radial = (stands, pattern, drawn) => stands && Object.fromEntries(Object.entries(stands).map(([k, q]) => {
