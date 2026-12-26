@@ -259,7 +259,7 @@ HOPED = {
     "east": {2: ("00263509", .28, .49, .16, 1), 4: ("zen18946620", .13, .20, .11, 1), 5: ("zen18949370", .08, .12, .07, 1), 6: ("e2668556", .49, .50, .49, 1), 8: ("b44d77d2", .223, .381, .212, 1), 9: ("29e48564", .154, .186, .072, 1), 10: ("b2b009d7", .133, .150, .101, 1),
              11: ("db1b5faa", .234, .235, .234, 1), 13: ("34d0cda5", .08, .15, .05, 3), 14: ("zen18949350", .132, .172, .132, 1), 15: ("e264b354", .06, .10, .05, 1), 16: ("f76efbfc", .55, .55, .55, 1), 17: ("213dd8e3", .32, .32, .32, 1),
              18: ("a27a3c53", .017, .020, .017, 8), 19: ("454ea8be", .027, .050, .018, 4), 20: ("9dc61bc9", .104, .146, .095, 3), 21: ("c86d4e78", .27, .43, .28, 1), 22: ("254a664e", .092, .051, .030, 5)},
-    "west": {1: ("48ced6a3", .25, .25, .25, 1), 2: ("a29553ec", .36, .20, .15, 1), 5: ("a9c57b3b", .34, .14, .12, 1), 10: ("7e2a3e1e", .202, .300, .269, 1), 13: ("e4f8a843", .080, .025, .025, 3), 14: ("zen18949582", .10, .13, .08, 1), 18: ("e5017ef3", .32, .32, .32, 1)},
+    "west": {1: ("48ced6a3", .25, .25, .25, 1), 2: ("a29553ec", .36, .20, .15, 1), 6: ("04de2722", .285, .350, .151, 1), 7: ("a5b108e3", .171, .078, .052, 1), 10: ("7e2a3e1e", .202, .300, .269, 1), 13: ("e4f8a843", .080, .025, .025, 3), 14: ("zen18949582", .10, .13, .08, 1), 18: ("e5017ef3", .32, .32, .32, 1)},
 }
 for _side, _q in HOPED.items():
     WORKS[_side] |= _q
@@ -289,10 +289,9 @@ SOCKET = {("east", 13): (.0135, .010), ("west", 1): (.083, .0262)}  # a ring rou
 # Works that hang by a loop of their own: upper edge of its hole, half its thickness, z and x of its middle, in metres from the work's foot and middle, after its turn.
 LOOP = {("east", 12): (.618, .012, 0, 0), ("east", 6): (.4775, .027, .006, 0), ("east", 16): (.540, .017, .0115, .009)}
 # Figures that make music: they stand upright on a base of their own under the arch of a horn, never in a mouth.
-# Promised, their files still to come (width, height, depth, estimated but for the key): their dish or base is built and stays unlit; the engine gives them a light of their own.
-READY = {("west", 5): (.34, .14, .12), ("west", 6): (.25, .25, .20), ("west", 7): (.171, .076, .051), ("west", 8): (.30, .40, .15), ("west", 22): (.22, .30, .20)}
-STANDING = {7, 8, 22}  # of these the ones on a base under their horn
-FIGURES = {("east", 2), ("east", 13), ("east", 20), ("east", 22)}
+# Promised, its file still to come (width, height, depth): its base is built and stays unlit; the engine gives it a light of its own.
+READY = {("west", 8): (.275, .350, .090)}
+FIGURES = {("west", 7), ("east", 2), ("east", 13), ("east", 20), ("east", 22)}
 WIDE = {**FLAT, "k": .46}
 # bearing, wall, turned (degrees), mirrored, horns: kind, place of the mouth, bell, number of the stand. A mouth whose stand has no work stays dark and only sings. West 4, 12 and 16 went to the House; 20 has no work and is not built.
 SHEAVES = {"east": [
@@ -303,7 +302,7 @@ SHEAVES = {"east": [
     (139, "inner", 60, False, [(H.crook, (-.02, 1.46, .30, 4, 3), WIDE, 1), (H.straight, (-1.16, 1.52, .0, -20, 4), LONG, 21), (H.ram, (1.08, 1.62, .10, 12, 0), RAM, 19), (H.bearer, (2.36, 3.04, .30, .42), BEAR, 22)]),
 ], "west": [
     (41, "inner", -60, True, [(H.crook, (.02, 1.46, .34, -2, 3), WIDE, 9), (H.straight, (-1.22, 1.52, .0, -20, 4), LONG, 2), (H.ram, (1.20, 1.66, .10, 38, 34), RAM, 1), (H.sigh, (-.62, 2.74, .22), HIGH, 3)]),
-    (72, "outer", 22, True, [(H.crook, (.0, 1.46, .36, 0, 3), WIDE, 13), (H.straight, (-1.24, 1.52, .0, -22, 4), LONG, 5), (H.ram, (1.20, 1.66, .10, 38, 34), RAM, 6), (H.sigh, (-.60, 2.98, .18), HIGH, 7), (H.bearer, (2.30, 3.04, .30), BEAR, 8)]),
+    (72, "outer", 22, True, [(H.crook, (.0, 1.46, .36, 0, 3), WIDE, 13), (H.straight, (-1.24, 1.52, .0, -22, 4), LONG, 6), (H.ram, (1.20, 1.66, .10, 38, 34), RAM, 5), (H.sigh, (-.60, 2.98, .18), HIGH, 7), (H.bearer, (2.30, 3.04, .30), BEAR, 8)]),
     (90, "inner", 0, False, [(H.straight, (.0, 1.52, .16, 0, 4), LONG, 21), (H.crook, (-1.16, 1.44, .30, -24, 0), FLAT, 10), (H.ram, (1.20, 1.66, .10, 38, 34), RAM, 11)]),
     (108, "outer", -22, False, [(H.crook, (.0, 1.46, .36, 0, 3), WIDE, 17), (H.straight, (-1.24, 1.52, .0, -22, 4), LONG, 15), (H.crook, (1.04, 1.44, .30, 20, 0), FLAT, 14)]),
     (139, "inner", 60, False, [(H.crook, (.0, 1.46, .34, 2, 3), WIDE, 19), (H.crook, (-1.16, 1.44, .30, -24, 0), FLAT, 18), (H.bearer, (2.30, 3.04, .30), BEAR, 22)]),
@@ -385,20 +384,20 @@ def set_in(R, G, plan, side, i):
         if no not in WORKS[side]:
             if (side, no) in READY:
                 w, t, d = READY[side, no]
-                if no in STANDING:
-                    p, _, y = base(R, G, h, w, t, d)
-                    top = p + [0, y, 0]
-                else:
-                    top = H.reed(G, h, low=.17, dish=max(.10, w * .60), reach=.02)
+                p, _, y = base(R, G, h, w, t, d)
+                top = p + [0, y, 0]
                 R.stands[f"voice-{side}-{no}"] = {"top": round(float(top[1]) - Y, 3)}
                 R.spots[f"voice-{side}-{no}"] = (i + 1, top + [0, t * .5, 0], h["k"])
             continue
         _, wide, high, _, times = WORKS[side][no]
-        if kind is H.bearer and (side, no) in FIGURES:
+        if (side, no) in FIGURES:
             R.spots[f"voice-{side}-{no}"] = (i + 1, based(R, G, h, side, no), h["k"])
             continue
         if kind is H.bearer:
             R.spots[f"voice-{side}-{no}"] = (i + 1, hung(R, G, h, side, no), h["k"])
+            continue
+        if (side, no) == ("west", 6):
+            R.spots[f"voice-{side}-{no}"] = (i + 1, walled(R, G, h, side, no), h["k"])
             continue
         flat = bell["long"] < .4
         top = H.reed(G, h, low=.17, dish=.125 if times > 1 else max(.10, wide * .60), reach=.15 if flat else .02)  # in a shallow bell it stands further out
@@ -414,6 +413,24 @@ def set_in(R, G, plan, side, i):
         else:
             put(R, side, no, top + [0, .001, 0], f)
         H.lamp(G, h, top + [0, high * times * .62, 0], .72 * LIGHT.get((side, no), 1), wide=max(wide, high) * times, colour=AMBER if WORKS[side][no][0] in BROWN else (1, .92, .80))  # a narrow cone, a little high: the lip below stays calm
+
+
+def walled(R, G, h, side, no):
+    """What hung on a wall and has no back: close before a disc of pale bronze that shuts the throat of its horn, on two small hooks."""
+    _, wide, high, deep, _ = WORKS[side][no]
+    t, r = h["throat"]
+    f = unit(h["ax"] * [1, 0, 1])
+    s = np.cross([0, 1, 0], f)
+    R.turned("v-pale", [(r - .004, .010), (1e-9, .012)], t, 40, axis=h["ax"], dens=H.FELT)
+    back = t + f * .030
+    foot = back - [0, high / 2, 0] + f * deep / 2
+    for e in (-1, 1):
+        q = foot - f * deep / 2 + s * wide * .28 * e
+        R.tube("v-brass", np.stack([q - f * .028 - [0, .004, 0], q + f * .02 - [0, .005, 0], q + f * .045 - [0, .004, 0], q + f * .052 + [0, .008, 0]]), .004, 7, dens=.3)
+    R.stands[f"voice-{side}-{no}"] = {"top": round(float(foot[1]) - Y, 3)}
+    put(R, side, no, foot, f)
+    H.lamp(G, h, foot + [0, high * .55, 0], .72 * LIGHT.get((side, no), 1), up=.26, out=.62, wide=high, deep=False)
+    return foot + [0, high / 2, 0]
 
 
 def hung(R, G, h, side, no, low=1.46):
@@ -472,6 +489,7 @@ def based(R, G, h, side, no):
     _, wide, high, deep, times = WORKS[side][no]
     t, w = high * times, wide * times
     p, r, y = base(R, G, h, w, t, deep * times, .05 if times > 1 else 0)
+    R.stands[f"voice-{side}-{no}"] = {"top": round(y, 3)}
     back = r * .30 if times > 1 else 0
     put(R, side, no, p + [0, y + .002, 0] - G.n * back, G.n, times)
     if times > 1:
@@ -671,6 +689,8 @@ SHOTS = {
     "frigate": (*(p * [-1, 1, 1] for p in before("west", 1, 0.15, 1.6, 1.6, (0, 1.38))), 46),
     "cross": (*(p * [-1, 1, 1] for p in before("west", 3, 1.2, 1.62, 1.7, (1.04, 1.42))), 46),
     "waiting": (*(p * [-1, 1, 1] for p in before("west", 1, -.9, 1.62, 3.4, (-.2, 1.5))), 76),
+    "telephone": (*(p * [-1, 1, 1] for p in before("west", 1, -1.9, 1.62, 1.5, (-1.26, 1.44))), 52),
+    "key": (np.array([-19.66, 31.45, -7.50]), np.array([-20.53, 31.03, -7.39]), 40),
     "caesar": (*(p * [-1, 1, 1] for p in before("west", 4, -1.3, 1.62, 1.9, (-1.16, 1.45))), 50),
     "west-middle": (pt(20.0, 81, Y + 1.62) * [-1, 1, 1], pt(14.5, 96, Y + 2.1) * [-1, 1, 1], 84),
     "whistle": (*(p * [-1, 1, 1] for p in before("west", 0, .15, 1.60, 1.7, (.02, 1.47))), 52),

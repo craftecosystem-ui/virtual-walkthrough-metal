@@ -315,6 +315,36 @@
    "judge": "middle"
   },
   {
+   "name": "voice-telephone",
+   "eye": [
+    -18.65,
+    31.42,
+    -6.893
+   ],
+   "at": [
+    -20.259,
+    31.24,
+    -6.624
+   ],
+   "fov": 52,
+   "judge": "middle"
+  },
+  {
+   "name": "voice-key",
+   "eye": [
+    -19.66,
+    31.45,
+    -7.5
+   ],
+   "at": [
+    -20.53,
+    31.03,
+    -7.39
+   ],
+   "fov": 40,
+   "judge": "middle"
+  },
+  {
    "name": "voice-caesar",
    "eye": [
     -6.559,

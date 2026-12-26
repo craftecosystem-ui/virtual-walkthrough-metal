@@ -173,7 +173,7 @@ def cone(wide, away):
     return a, (a / 25) ** 2
 
 
-def lamp(G, h, to, value=1.0, up=.17, out=.44, wide=.3, colour=(1, .92, .80)):
+def lamp(G, h, to, value=1.0, up=.17, out=.44, wide=.3, colour=(1, .92, .80), deep=True):
     """A small lamp on a thin arm that stands on the rim. wide: the larger measure of what it lights."""
     R = G.R
     a = h["mouth"] + np.array([0, h["k"] + .004, 0])
@@ -196,6 +196,8 @@ def lamp(G, h, to, value=1.0, up=.17, out=.44, wide=.3, colour=(1, .92, .80)):
     q, k = h["mouth"] + d * 1.0 + s * -.35 + [0, .12, 0], float(h["k"])
     a = math.degrees(2 * math.atan(k * .92 / 1.0))
     beam(R, q, h["mouth"] - d * k * .6, .9 * (a / 25) ** 2, (1, .80, .56), (.05, .05), a)  # the third is for the horn itself: the inside of its mouth, warm and well below the work
+    if not deep:
+        return
     t, r = h["throat"]  # and a trace of light just behind the ring of the throat, above: the dark there is a horn, no hole
     v = unit(np.array([0, 1, 0.]) - d * d[1])
     q, e = t - v * r * .35 + d * .02, t + v * r * .95 - d * r * .55

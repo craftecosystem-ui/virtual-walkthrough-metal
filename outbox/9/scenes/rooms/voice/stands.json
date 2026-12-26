@@ -36,7 +36,7 @@
   }
  },
  "voice-east-2": {
-  "top": 2.033,
+  "top": 1.18,
   "small": {
    "file": "00263509",
    "at": [
@@ -96,7 +96,7 @@
   }
  },
  "voice-east-13": {
-  "top": 2.033,
+  "top": 1.18,
   "large": {
    "file": "34d0cda5",
    "at": [
@@ -224,7 +224,7 @@
   }
  },
  "voice-east-20": {
-  "top": 2.093,
+  "top": 1.18,
   "large": {
    "file": "9dc61bc9",
    "at": [
@@ -302,7 +302,7 @@
   }
  },
  "voice-east-22": {
-  "top": 2.033,
+  "top": 1.18,
   "large": {
    "file": "254a664e",
    "at": [
@@ -411,14 +411,32 @@
    "turn": 122.63
   }
  },
- "voice-west-5": {
-  "top": 1.403
- },
  "voice-west-6": {
-  "top": 1.736
+  "top": 1.389,
+  "small": {
+   "file": "04de2722",
+   "at": [
+    -19.551,
+    1.3887,
+    -6.7754
+   ],
+   "turn": 100.63
+  }
+ },
+ "voice-west-5": {
+  "top": 1.906
  },
  "voice-west-7": {
-  "top": 1.18
+  "top": 1.18,
+  "small": {
+   "file": "a5b108e3",
+   "at": [
+    -20.5331,
+    1.182,
+    -7.386
+   ],
+   "turn": 122.63
+  }
  },
  "voice-west-8": {
   "top": 1.18
@@ -522,7 +540,7 @@
   }
  },
  "voice-west-22": {
-  "top": 1.18
+  "top": 2.033
  },
  "voice-herald-north": {
   "top": 1.302,

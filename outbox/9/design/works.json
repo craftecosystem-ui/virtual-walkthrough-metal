@@ -17937,6 +17937,144 @@
      "size"
     ]
    }
+  },
+  {
+   "id": "a5b108e3",
+   "model": "a5b108e3132d46b696c36310c2314ed8",
+   "title": "Telegraph key of Morse and Vail",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "west-7",
+   "where": "as placed",
+   "height": 0.0776,
+   "width": 0.1714,
+   "depth": 0.0515,
+   "sizeAsStated": "7.62 x 5.08 x 17.145 cm",
+   "sizeFrom": "scaled: length 17.145 cm; the scan's own numbers read as metres are 2.5 % larger",
+   "sizeNote": "The scan is then 7.8 cm high and 5.2 cm deep.",
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands on its wooden board",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Smithsonian Institution",
+   "holder": "Smithsonian Institution",
+   "number": "31652",
+   "link": "https://sketchfab.com/3d-models/a5b108e3132d46b696c36310c2314ed8",
+   "record": null,
+   "date": "1844",
+   "place": "Morristown, New Jersey, United States",
+   "material": "Wood, brass",
+   "unknown": [],
+   "note": "The long side is in front, the knob to the right.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 150000,
+   "files": {
+    "far": {
+     "file": "web/pieces/a5b108e3.far.glb",
+     "triangles": 4500,
+     "bytes": 196236
+    },
+    "near": {
+     "file": "web/pieces/a5b108e3.glb",
+     "triangles": 120000,
+     "bytes": 2101792
+    },
+    "full": {
+     "file": "web/pieces/a5b108e3.full.glb",
+     "triangles": 150000,
+     "bytes": 7176536
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "04de2722",
+   "model": "04de27224e30463485769211a2c92102",
+   "title": "Telephone from a mine",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "west-6",
+   "where": "as placed",
+   "height": 0.35,
+   "width": 0.2848,
+   "depth": 0.1514,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated, not measured: 35 cm high if the dial is 7.5 cm across, the usual size; the handset then is about 25 cm long, which agrees",
+   "sizeNote": "The height of 35 cm is an estimate. Do not show it as a measured size.",
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "does not stand by itself; it hung on a wall",
+   "hold": "From behind. The scan has no back: it hangs close to a wall, and nobody may see it from behind; from there one looks into the empty shell.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Theresa Geulen, 3dnederlandsmijnmuseum",
+   "holder": "Nederlands Mijnmuseum, Heerlen",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/04de27224e30463485769211a2c92102",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": "Cast iron",
+   "unknown": [
+    "date",
+    "place"
+   ],
+   "note": "The dial is in front.",
+   "faults": "the back is missing in the scan",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 300771,
+   "files": {
+    "far": {
+     "file": "web/pieces/04de2722.far.glb",
+     "triangles": 10820,
+     "bytes": 349848
+    },
+    "near": {
+     "file": "web/pieces/04de2722.glb",
+     "triangles": 209415,
+     "bytes": 5569644
+    },
+    "full": {
+     "file": "web/pieces/04de2722.full.glb",
+     "triangles": 300771,
+     "bytes": 11064228
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "shine"
+    ]
+   }
   }
  ]
 }
