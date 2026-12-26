@@ -172,9 +172,9 @@ class Nodes:
         self.put(n.inputs["Roughness"], rough)
         self.put(n.inputs["Normal"], normal)
         n.inputs["IOR"].default_value = ior
-        n.inputs["Specular IOR Level"].default_value = spec
+        self.put(n.inputs["Specular IOR Level"], spec)
         if tint is not None:
-            n.inputs["Specular Tint"].default_value = (*tint, 1)
+            self.put(n.inputs["Specular Tint"], tint)
         if alpha is not None:
             self.put(n.inputs["Alpha"], alpha)
         if emit is not None:
@@ -376,7 +376,15 @@ def work(w):
             n.link(z.outputs[0], m.inputs["Color"])
             normal = m.outputs[0]
         s = q.get("shine")                                # a file may state how strongly, and in which colour, it shines where it is not metal
-        shine = dict(spec=.5 * .04 / .0337 * s["strength"], tint=s["colour"]) if s else {}
+        shine = {}
+        if s:
+            top = max(*s["colour"], 1e-6)                 # may lie far above 1: that part goes into the level, the tint stays a colour
+            tint, much = tuple(v / top for v in s["colour"]), .5 * .04 / .0337 * s["strength"] * top
+            if s.get("tint"):                             # its picture: the silver of a bidri box shines, the black beside it does not
+                tint = n.vec("MULTIPLY", n.tex(d / s["tint"], uv, False).outputs[0], tint)
+            if s.get("by"):                               # the strength belongs to the level: a tint alone leaves the shine at a flat angle
+                much = n.mul(n.split(n.tex(d / s["by"], uv).outputs[0])[0], much)
+            shine = dict(spec=much, tint=n.mix(metal, tint, (1, 1, 1)))    # on metal Blender's tint would colour the edge, which the file does not say
         n.bsdf(c, metal, rough, normal, alpha=q["base"][3] if q["alpha"] == "BLEND" else None, **shine)
         M = np.array(w.get("pose", np.eye(3)), float)
         if M.shape != (3, 3) or np.abs(M @ M.T - np.eye(3)).max() > 1e-3 or np.linalg.det(M) < 0:
