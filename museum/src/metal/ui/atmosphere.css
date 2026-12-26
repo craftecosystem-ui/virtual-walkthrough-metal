@@ -272,7 +272,7 @@ body.ui-atmos-open .ui-hud {
   align-items: center;
   gap: 14px;
   max-width: min(560px, calc(100vw - 2 * var(--edge)));
-  padding: 12px 14px 12px 18px;
+  padding-block: 12px; padding-inline: 18px 14px;
   pointer-events: auto;
   font-size: 13.5px;
   color: var(--ink);

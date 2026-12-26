@@ -5,7 +5,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: calc(96px + var(--safe-t)) calc(24px + var(--safe-r)) calc(64px + var(--safe-b)) calc(24px + var(--safe-l));
+  padding-block: calc(96px + var(--safe-t)) calc(64px + var(--safe-b)); padding-inline: calc(24px + var(--safe-l)) calc(24px + var(--safe-r));
   background:
     radial-gradient(120% 90% at 50% 38%, rgba(255, 252, 245, 0.95) 0%, rgba(245, 241, 232, 0.97) 55%, rgba(233, 225, 212, 0.99) 100%),
     var(--paper);

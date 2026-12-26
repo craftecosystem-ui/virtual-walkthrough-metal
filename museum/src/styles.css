@@ -409,7 +409,7 @@ button {
   align-items: center;
   gap: 7px;
   height: 38px;
-  padding: 0 10px 0 9px;
+  padding-block: 0; padding-inline: 9px 10px;
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -560,7 +560,7 @@ button {
   width: min(400px, calc(100vw - 2 * var(--edge)));
   display: flex;
   flex-direction: column;
-  transform: translateX(calc(100% + 40px));
+  transform: translateX(calc((100% + 40px) * var(--turn, 1)));
   opacity: 0;
   visibility: hidden;
   transition: transform 0.55s var(--ease), opacity 0.4s var(--ease), visibility 0s linear 0.55s;
@@ -589,7 +589,7 @@ button {
 
 .ui-info__head {
   position: relative;
-  padding: 22px 56px 0 24px;
+  padding-block: 22px 0; padding-inline: 24px 56px;
 }
 
 .ui-info__close {
@@ -612,7 +612,7 @@ button {
   align-items: center;
   gap: 6px;
   margin-top: 12px;
-  padding: 3px 9px 3px 8px;
+  padding-block: 3px; padding-inline: 8px 9px;
   border: 1px dashed rgba(138, 90, 59, 0.55);
   border-radius: 999px;
   font-size: 10px;
@@ -789,7 +789,7 @@ button {
     background: rgba(43, 38, 33, 0.18);
   }
   .ui-info__head {
-    padding: 10px 56px 0 20px;
+    padding-block: 10px 0; padding-inline: 20px 56px;
   }
   .ui-info__close {
     top: 8px;
@@ -833,13 +833,13 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin: 0 0 6px 2px;
+  margin-block: 0 6px; margin-inline: 2px 0;
 }
 
 .ui-map__head .ui-icon-btn {
   width: 26px;
   height: 26px;
-  margin: -4px -4px -4px 0;
+  margin-block: -4px; margin-inline: 0 -4px;
 }
 
 .ui-map__head .ui-icon-btn svg {
@@ -1022,7 +1022,7 @@ button {
   align-items: center;
   gap: 8px;
   height: 38px;
-  padding: 0 14px 0 11px;
+  padding-block: 0; padding-inline: 11px 14px;
   border: 1px solid var(--hairline);
   border-radius: var(--radius);
   cursor: pointer;
@@ -1076,7 +1076,7 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: calc(24px + var(--safe-t)) calc(16px + var(--safe-r)) calc(24px + var(--safe-b)) calc(16px + var(--safe-l));
+  padding-block: calc(24px + var(--safe-t)) calc(24px + var(--safe-b)); padding-inline: calc(16px + var(--safe-l)) calc(16px + var(--safe-r));
   background: rgba(43, 38, 33, 0.18);
   pointer-events: auto;
   animation: ui-fade-in 0.3s var(--ease) both;
@@ -1197,7 +1197,7 @@ button {
   align-items: center;
   gap: 14px;
   max-width: calc(100vw - 2 * var(--edge) - 360px);
-  padding: 8px 8px 8px 16px;
+  padding-block: 8px; padding-inline: 16px 8px;
   font-size: 12px;
   color: #3e372f;
   opacity: 0;
@@ -1268,7 +1268,7 @@ button {
   align-items: center;
   gap: 10px;
   max-width: calc(100vw - 2 * var(--edge) - 300px);
-  padding: 9px 18px 9px 10px;
+  padding-block: 9px; padding-inline: 10px 18px;
   border-radius: 999px;
   font-size: 12.5px;
   color: var(--ink);
@@ -1477,7 +1477,7 @@ button {
 }
 
 .ui-nogl li {
-  padding: 8px 0 8px 22px;
+  padding-block: 8px; padding-inline: 22px 0;
   border-top: 1px solid var(--hairline);
   position: relative;
 }
@@ -1587,7 +1587,7 @@ button {
   align-items: center;
   gap: 8px;
   height: 44px;
-  padding: 0 14px 0 12px;
+  padding-block: 0; padding-inline: 12px 14px;
   border: 1px solid var(--hairline);
   border-radius: 999px;
   background: var(--panel);
@@ -2037,7 +2037,7 @@ button {
 
 .ui-drawer__head {
   position: relative;
-  padding: 20px 56px 14px 22px;
+  padding-block: 20px 14px; padding-inline: 22px 56px;
   border-bottom: 1px solid var(--hairline);
 }
 
@@ -2218,7 +2218,7 @@ button {
     background: rgba(43, 38, 33, 0.18);
   }
   .ui-drawer__head {
-    padding: 8px 56px 12px 20px;
+    padding-block: 8px 12px; padding-inline: 20px 56px;
   }
   .ui-drawer__close {
     top: 10px;
@@ -2235,7 +2235,7 @@ button {
   translate: -50% 0;
   width: min(540px, calc(100vw - 2 * var(--edge) - 2 * 330px));
   min-width: min(420px, calc(100vw - 2 * var(--edge)));
-  padding: 14px 16px 12px 20px;
+  padding-block: 14px 12px; padding-inline: 20px 16px;
   pointer-events: auto;
   z-index: 3;
   background: rgba(247, 243, 235, 0.9);
@@ -2319,7 +2319,7 @@ button {
 
 .ui-tour__bar {
   height: 2px;
-  margin: 12px -16px 8px -20px;
+  margin-block: 12px 8px; margin-inline: -20px -16px;
   background: var(--hairline);
   overflow: hidden;
 }
@@ -2434,7 +2434,7 @@ button {
     translate: none;
     width: calc(100vw - 2 * var(--edge) - 58px - var(--safe-l) - var(--safe-r));
     min-width: 0;
-    padding: 11px 12px 8px 14px;
+    padding-block: 11px 8px; padding-inline: 14px 12px;
     animation: ui-rise-sm 0.4s var(--ease) both;
   }
   .ui-tour__title {
@@ -2448,7 +2448,7 @@ button {
     display: none;
   }
   .ui-tour__bar {
-    margin: 9px -12px 4px -14px;
+    margin-block: 9px 4px; margin-inline: -14px -12px;
   }
   .ui-tour__transport .ui-icon-btn {
     width: 36px;
@@ -2491,7 +2491,7 @@ button {
   align-items: center;
   gap: 10px;
   max-width: calc(100vw - 2 * var(--edge));
-  padding: 9px 16px 9px 13px;
+  padding-block: 9px; padding-inline: 13px 16px;
   font-size: 12.5px;
   letter-spacing: 0.02em;
   color: var(--ink);
@@ -2538,7 +2538,7 @@ button {
   align-items: center;
   gap: 9px;
   height: 38px;
-  padding: 0 16px 0 10px;
+  padding-block: 0; padding-inline: 10px 16px;
   border: 0;
   border-radius: var(--radius-sm);
   background: var(--accent);
