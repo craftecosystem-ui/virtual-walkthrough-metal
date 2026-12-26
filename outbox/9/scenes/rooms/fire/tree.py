@@ -384,7 +384,7 @@ def stem(s, high, foot, top, joints, channel, seed):
 # How each work rests in its mould. foot: height of its gate over the foot of the mould; head: radius of the gate's cut end;
 # tilt: degrees by which it leans towards the visitor; x, z: beside and before the middle; large: enlargement (times, x, y, z, tilt)
 REST = {
-    1: dict(id="ef00e052", size=(.324, .206, .209), foot=.30, head=.085),
+    1: dict(id="72aede6b", size=(.260, .2185, .2052), foot=.29, head=.082),
     2: dict(id="744eb609", size=(.0838, .0880, .0753), foot=.17, head=.030, tilt=26, x=-.20, z=.10, ring=.0205, large=(3.4, .085, .03, -.07, 26)),
     3: dict(id="360532e6", size=(.0610, .0154, .0597), foot=.24, head=.034, tilt=56, x=-.12, z=.08, large=(4.0, 0, .22, -.13, 62)),
     4: dict(id="8fe05f97", size=(.267, .1407, .0868), foot=.27, head=.108),
@@ -393,7 +393,6 @@ REST = {
     7: dict(id="f5870ecc", size=(.0840, .0225, .0445), foot=.24, head=.034, tilt=56, x=.13, z=.08),
 }
 WITH = {3: (3, 7)}  # two works in one mould
-AWAY = {1}  # this mould waits for its work: the meteorite that stood in it went to another room, the next one is not measured yet
 WORKS, TIPS = [], []  # for the pictures and for room.json, filled by build
 
 
@@ -728,8 +727,7 @@ def build(q, lights):
                 b = seat["at"] + R @ [x, w["foot"], z]
                 turned_ = Parts()
                 a = R.T @ (seat["low"] - seat["at"]) + [x * .8, 0, min(z * .5, .03)]
-                if n not in AWAY:
-                    gate(turned_, a, np.array([x, w["foot"], z]), tilt, w["head"], size=w["size"], claws=tilt > 40, ring=w.get("ring"), seed=n)
+                gate(turned_, a, np.array([x, w["foot"], z]), tilt, w["head"], size=w["size"], claws=tilt > 40, ring=w.get("ring"), seed=n)
                 held.append((n, seat, b, tilt, 1.0))
                 if "large" in w:
                     k, lx, ly, lz, lt = w["large"]
@@ -744,9 +742,6 @@ def build(q, lights):
             p, d = to(b), to(b + seat["R"] @ [0, 0, 1.0]) - to(b)
             w = REST[n]
             at = dict(id=w["id"], spot=f"making-{n}", x=float(p[0]), y=float(p[1]), z=float(p[2]), turn=math.degrees(math.atan2(d[0], d[2])), size=[v * k for v in w["size"]], sacred=False)
-            if n in AWAY:
-                tops[f"making-{n}"] = float(p[1] - F)
-                continue
             if tilt:
                 at["pose"] = lean(tilt).round(6).tolist()
             if k > 1:

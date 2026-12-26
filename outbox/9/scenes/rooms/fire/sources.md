@@ -41,7 +41,7 @@ Licences and sizes were read on the models' and the museums' own pages; all numb
 
 | Stand | Work | Holder, number | Licence | Pages |
 |---|---|---|---|---|
-| making-1 | Imilac meteorite | Geological Museum, Institute of Geological Sciences, Polish Academy of Sciences, ZNG PAN B-V-57/17.1 | CC0 1.0 | [record](https://muzea.malopolska.pl/en/objects-list/1145), [model](https://sketchfab.com/3d-models/ef00e0522790402f8184d0d26abf4fea) |
+| making-1 | Vaca Muerta meteorite, found in 1861 | Geological Museum, Institute of Geological Sciences, Polish Academy of Sciences, ZNG PAN B-V-57/38.1. Gift of Ignacy Domeyko, 1884 | CC0 1.0 | [record](https://muzea.malopolska.pl/en/objects-list/647), [model](https://sketchfab.com/3d-models/72aede6b479c4ded86fa9553542278bf) |
 | making-2 | Five crucibles that fit together | Museum Batavialand, S.T24I-11 to 15 | CC BY 4.0 | [model](https://sketchfab.com/3d-models/744eb609e2984139a3357a8e202b0a20) |
 | making-3 | Mould for ring brooches | The Hunt Museum, HCA 686 | CC0 1.0 | [model](https://sketchfab.com/3d-models/360532e622024d008b885a843c6cc423) |
 | making-7 | Mould for small ornaments | The Hunt Museum, HCA 688 | CC0 1.0 | [model](https://sketchfab.com/3d-models/f5870eccec0d4ed98a1f82151caecda4) |

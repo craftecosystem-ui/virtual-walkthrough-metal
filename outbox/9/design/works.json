@@ -13084,35 +13084,35 @@
    }
   },
   {
-   "id": "ef00e052",
-   "model": "ef00e0522790402f8184d0d26abf4fea",
-   "title": "Imilac meteorite",
+   "id": "72aede6b",
+   "model": "72aede6b479c4ded86fa9553542278bf",
+   "title": "Vaca Muerta meteorite",
    "titleAsGiven": null,
    "room": "fire",
    "spot": 1,
    "where": "around",
-   "height": 0.206,
-   "width": 0.3243,
-   "depth": 0.209,
-   "sizeAsStated": "height 34 cm, width 15 cm, length 24 cm",
-   "sizeFrom": "the museum measured it upright; upright the scan is then 33.2 x 23.4 x 15.4 cm, at most 2.6 % from the page. Its greatest length in any direction is 34.3 cm",
+   "height": 0.2185,
+   "width": 0.26,
+   "depth": 0.2052,
+   "sizeAsStated": "20 x 23 x 26 cm",
+   "sizeFrom": "the greatest length the museum states, 26 cm, sets the scale; the scan is 5 % less than the 23",
    "sacred": false,
    "weapon": false,
-   "rest": "lies by itself",
+   "rest": "stands by itself as in the scan",
    "below": 0,
    "licence": "CC0 1.0",
    "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
    "licenceRead": "on the model's own record",
    "author": "Virtual Museums of Małopolska",
    "holder": "Geological Museum, Institute of Geological Sciences, Polish Academy of Sciences",
-   "number": "ZNG PAN B-V-57/17.1",
-   "link": "https://sketchfab.com/3d-models/ef00e0522790402f8184d0d26abf4fea",
-   "record": "https://muzea.malopolska.pl/en/objects-list/1145",
-   "date": null,
+   "number": "ZNG PAN B-V-57/38.1",
+   "link": "https://sketchfab.com/3d-models/72aede6b479c4ded86fa9553542278bf",
+   "record": "https://muzea.malopolska.pl/en/objects-list/647",
+   "date": "Found in 1861",
    "place": "Atacama Desert, Chile",
-   "material": "Meteorite of iron and stone (pallasite)",
+   "material": "Stone and iron",
    "unknown": [],
-   "note": "It lies here, so its box is not the museum's: 20.6 cm high, 32.4 wide, 20.9 deep.",
+   "note": "It stands as in the scan: 21.9 cm high, 26 wide, 20.5 deep.",
    "faults": null,
    "mark": null,
    "source": null,
@@ -13120,19 +13120,19 @@
    "sourceTriangles": null,
    "files": {
     "far": {
-     "file": "works/ef00e052.far.glb",
-     "triangles": 6000,
-     "bytes": 216996
+     "file": "works/72aede6b.far.glb",
+     "triangles": 3000,
+     "bytes": 110004
     },
     "near": {
-     "file": "works/ef00e052.glb",
-     "triangles": 57960,
-     "bytes": 1264528
+     "file": "works/72aede6b.glb",
+     "triangles": 60000,
+     "bytes": 1170144
     },
     "full": {
-     "file": "works/ef00e052.full.glb",
-     "triangles": 57960,
-     "bytes": 2081284
+     "file": "works/72aede6b.full.glb",
+     "triangles": 60000,
+     "bytes": 2339648
     }
    },
    "made": null
