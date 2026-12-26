@@ -238,9 +238,9 @@ The museum has to run on the small graphics chip of an ordinary notebook, at 30 
 
 | | Budget | Gold Bell | Copper Bell | Brass Bell |
 |---|---:|---:|---:|---:|
-| Triangles, from inside | 120,000 | 119,798 | 117,693 | 119,567 |
+| Triangles, from inside | 120,000 | 119,798 | 117,693 | 126,895 (agreed for this room) |
 | Triangles, from its neighbours | 24,000 | 22,038 | 21,565 | 23,972 |
-| Lamps that polished metal mirrors | no limit | 88 | 156 | 88 |
+| Lamps that polished metal mirrors | no limit | 88 | 156 | 76 |
 | Surface without light of its own | 1 % | 0.00 % | 0.00 % | 0.00 % |
 
 All budgets and how they were found: [docs/BUDGETS.md](docs/BUDGETS.md).

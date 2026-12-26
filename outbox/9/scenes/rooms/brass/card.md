@@ -1,19 +1,19 @@
 # Card of the Brass Bell
 
-State on 26 December 2026. The bake is `brass-682f770.zip` in the release `metal-baked` (SHA-256 214418ce76d5b06750027e00ff53fd7a1ef43f24144fb5948145ff58509bab83), its skins are `brass-682f770-skins.zip` (4280dfe5da0133e4ffee2b117bc05e8e461cb7335811324ddf15e660c930c92e). The two belong together. It is the room in its bright light, drawn and baked at exposure 0; `brass-fc594d2` and all older ones are out of date.
+State on 26 December 2026. The bake is `brass-aa2724c.zip` in the release `metal-baked` (SHA-256 5cb7ad2371137293c4902d236abbf37461b9ca2e43024858e0e28eaad76a544e), its skins are `brass-aa2724c-skins.zip` (1cf3e288dc155275fc9b4be84221cc98465091ced0039cab512ded64842064a4). The two belong together. It is the room in its bright light, drawn and baked at exposure 0; `brass-682f770` and all older ones are out of date.
 
 | | |
 |---|---|
 | Metal, ground, shape | Brass: engraved, turned, pierced; floor of pale brown stone with brass hour lines, one way of dark green stone to the globe; twelve-petalled flower |
 | Furniture | Four armillary spheres: three of 3.2 m with the works on their horizon rings, one of 5.4 m round the globe |
-| Places | Eleven works, four of them with an enlargement (ring, block, bells, weights); no stand-in, no empty stand |
-| Triangles | near 119,567 of 120,000; middle step 107,755; far 23,972 of 24,000 |
+| Places | Eleven works, three of them with an enlargement (ring, bells, weights); no stand-in, no empty stand |
+| Triangles | near 126,895 (more than 120,000 is agreed for this room); middle step 107,049; far 23,972 of 24,000 |
 | Meshes | 27 near |
-| Seen from the door | 97,004 triangles, 26 draws |
+| Seen from the door | 100,236 triangles, 26 draws |
 | Lights | 88 in the list `beams` of the bake, 12 of them without a gleam |
 | Light picture | 2048 x 2048; one point is 2.2 cm in the middle, 5.3 cm for the coarsest tenth |
 | Room check | holds, with light and one panorama |
-| Joints | 16 T-joints, 3 needle faces, 224 pairs in one plane, mostly inlaid lines and the way |
+| Joints | 16 T-joints, 3 needle faces, 240 pairs in one plane, mostly inlaid lines and the way |
 | Mirrors | the floor mirrors: `"polished": {"skins": ["floor"], "y": 0}`; all metal shows the stored panorama `cap-1` |
 | Time on the graphics card | not timed yet |
 
@@ -22,7 +22,7 @@ State on 26 December 2026. The bake is `brass-682f770.zip` in the release `metal
 - **Great sphere:** in the middle, open to both doors, two upright rings, one tilted band above the head, a small ring round the pole. The bands show twelve parts of 30 degrees with their signs. Lowest band over the way about 2.2 m.
 - **Heaven** (bearing 240, turned to the first door): astrolabe 4, spectroscope 5, theodolite 6.
 - **Sound** (292.5): trumpet 3, saxophone 7, bells 8 with an enlargement of 3 times.
-- **Hand** (22.5): ring 2 with an enlargement of 5 times, sheet with peacocks 9 with its two peacocks 4 times as large on the disc above it, printing block 10 with one flower of its pins 5 times, nested weights 11 with 3 times.
+- **Hand** (22.5): ring 2 with an enlargement of 5 times, sheet with peacocks 9 with its two peacocks 4 times as large on the disc above it, printing block 10 alone, leaning in its holder, nested weights 11 with 3 times.
 
 ## Works
 
@@ -30,8 +30,8 @@ The pictures were drawn with the archives up to `brass-7.zip` (905181b9aa645f9db
 
 ## Light
 
-- **Measured at the door:** median brightness 46, 4 % of the picture under 16; from the middle 48 and 5 %.
-- **Order of brightness:** the globe before its darker plate, then the works in their green plates, then the edges of the rings. 90 % of the picture from the door is darker than the works, 92 % from the middle.
+- **Measured at the door:** median brightness 46, 4 % of the picture under 16.
+- **Order of brightness:** the globe before its darker plate, then the works in their green plates, then the edges of the rings. 93 % of the picture from the door is darker than the works, 92 % from the middle.
 - **The wall** glows in its upper two thirds; its foot stays dark, so that the rings of the spheres stand out before it.
 - **The lantern** hangs under the crown with four lamps; eight broad sheets light the dome.
 - **The floor** has a hint of blue evening near the fence. The hour lines are polished brass and catch the lantern.
@@ -43,8 +43,9 @@ All eleven show this bake: `door`, `middle`, `heaven`, `sound`, `hand`, `globe`,
 
 ## Small faults
 
+- The cloth-printing block is pale: 1.9 to 2.1 times as light as its own picture. Its pattern stays clear; an engine that shows it too white may take a fifth off its two lamps.
 - The gold of the two peacocks is pale on the enlarged plate as well. Its label must say "Enlarged picture made by us from the scan, gold and engraved lines strengthened".
 - The green plates behind the theodolite and the weights are lighter than the others, and the small works before them look dark.
-- 224 pairs of faces lie closer than 5 mm to each other. If lines flicker from far away, look there first.
+- 240 pairs of faces lie closer than 5 mm to each other. If lines flicker from far away, look there first.
 - One band of the Sound sphere stands close before the bells, one of the Hand sphere before the weights.
 - From the second door the Hand sphere is cut off at the edge of the view.
