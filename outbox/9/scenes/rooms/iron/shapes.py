@@ -403,7 +403,7 @@ def floors():
 MIDDLE = "anchor"
 CENTRE = dict(
     muse=dict(id="b18ec4cc", block=(1.10, .62), aim=1.42, lamps=((159, 3.00, 18.0, (1, .80, .56)), (222, 3.40, 14.0, (1, .86, .70)))),
-    anchor=dict(id="6acb87f8", block=(.76, .62), aim=1.20, lamps=((262, 3.20, 58.0, (1, .92, .82)), (159, 3.00, 30.0, (1, .94, .87)))),
+    anchor=dict(id="6acb87f8", block=(.76, .62), aim=1.20, lamps=((262, 3.20, 99.0, (1, .92, .82)), (159, 3.00, 51.5, (1, .94, .87)))),
 )[MIDDLE]
 BLOCK = CENTRE["block"]
 
@@ -455,7 +455,7 @@ def build():
     placed, blocked = bars.everything(H)
     # dark iron shows a lamp only where it throws it back: the main one comes from the side of a door, so that the work throws its own shadow; the other from a little beside those who stand before it
     for bearing, high, power, colour in CENTRE["lamps"]:
-        H.toward("figure", (bearing,), high, (C[0], CENTRE["aim"], C[2]), power, 13, "bar", colour=colour, blend=.4)
+        H.toward("figure", (bearing,), high, (C[0], CENTRE["aim"], C[2]), power, 10.5, "bar", colour=colour, blend=.4)
     # a broad weak light from over each door: the tree, the arms and the floor stay readable
     for b in (245, 160):
         H.toward("fill", (b,), 3.35, (C[0], 2.20, C[2]), 15.0, 76, "bar", colour=(1, .82, .62), blend=1.0)

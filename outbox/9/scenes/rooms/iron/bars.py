@@ -27,7 +27,8 @@ GROUPS = {
 }
 # the same work once more behind the true one, so many times its size
 LARGE = {4: 5, 2: 2.6, 9: 2, 10: 3}
-LAMP = {2: 10, 3: 20, 4: 3, 5: 38, 6: 10, 7: 7.5, 8: 9, 10: 1.6, 9: 8, 11: 5}
+LAMP = {2: 10, 3: 20, 4: 1.05, 5: 38, 6: 10, 7: 7.5, 8: 9, 10: 1.6, 9: 6.2, 11: 5}
+TRUE = {4: (1.0, 9), 9: (5.5, 14)}  # a narrow second light out of the same shade for the true piece, which stands lower and farther from the middle of the lamp than its enlargement: strength, width
 # the second work on a stand: the number of the stand and a hundred
 
 
@@ -624,8 +625,12 @@ class Group:
             lamp(H, tip, along, f, x, fold + f * deep * .45 + UP * .11, LAMP.get(n, 17), .40)
             mark(q, (.02, .150), "3:1")
             for p, aim, value, wide in (
-                    (f * .27 + x * .56 + UP * .34, f * .15 + x * .04 + UP * .06, 18, 26),  # the hardy is dark: it reads only with light that grazes it
-                    (f * .22 - x * .62 + UP * .40, f * .04 - x * .02 + UP * .18, 28, 30)):  # across the hammer, so that the blows on it show
+                    (f * .27 + x * .56 + UP * .34, f * .15 + x * .04 + UP * .06, 5.5, 26),  # the hardy is dark: it reads only with light that grazes it
+                    # across the hammer, so that the blows on it show: two narrow ones, which pass over the hardy
+                    (f * .22 - x * .62 + UP * .40, f * .035 - x * .08 + UP * .205, 24, 11),
+                    (f * .22 - x * .62 + UP * .40, f * .035 + x * .08 + UP * .205, 24, 11),
+                    (f * .22 - x * .62 + UP * .40, f * (deep - .068) - x * .075 + UP * .012, 21, 10),  # the true hammer
+                    (f * .27 + x * .56 + UP * .34, f * (deep - .068) + x * .085 + UP * .010, 8, 9)):  # the true hardy
                 H.light("work", "SPOT", fold + p, value * float(np.linalg.norm(aim - p)) ** 2 / .12, (1, .90, .76), size=.03, to=fold + aim, wide=wide, blend=.8)
             return
         lean = {4: 12, 2: 14, 7: -62, 9: 14, 11: 8}.get(n, 0)
@@ -658,6 +663,9 @@ class Group:
             spot = spot + UP * .02
         mid = (big + UP * room2[1] * .45) if k else spot + UP * room[1] * .5
         lamp(H, tip, along, f, x, mid, LAMP.get(n, 17), math.hypot(max(room[0], room2[0] if k else 0), room[1] + (room2[1] if k else 0)))
+        if n in TRUE:
+            p, aim, (value, wide) = np.array(H.lights[-1]["at"]), spot + UP * room[1] * .5, TRUE[n]
+            H.light("work", "SPOT", p, value * float(np.linalg.norm(aim - p)) ** 2 / .12, (1, .86, .68), size=.025, to=aim, wide=wide, blend=.7)
         self.placed[n] = dict(at=spot, big=big, k=k, lay=lay, lay2=lay2, turn=math.degrees(math.atan2(f[0], f[2])), size=size, f=f, x=x)
 
 
