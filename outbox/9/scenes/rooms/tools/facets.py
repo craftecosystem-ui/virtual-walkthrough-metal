@@ -14,6 +14,9 @@
            and a limit below the bend of the shape makes hard edges of soft ones
 --file     room.glb if not said otherwise; far.glb is only touched when named
 
+With --most the coarsest edges of the whole choice come first, also where one hardly sees them. Run it in steps then, the nearest things first, each step on the archive of the one before.
+check.txt and count.txt go over as they are and still tell the old count: run count.py and room-check.mjs again and pack their texts.
+
 Meshes are named as in the file, * stands for anything. All other files go into the new archive byte for byte. Its SHA-256 is written beside it.
 """
 import argparse
@@ -233,6 +236,8 @@ def smooth(A, I, limit):
 
 
 def close(P, I, near):
+    if callable(near):                                                 # a room's own choice of triangles: near(P, I) gives yes or no for each
+        return near(P, I)
     if not near:
         return np.ones(len(I), bool)
     c = P[I].mean(1)
