@@ -81,6 +81,8 @@ jobs:
       - run: npx tsx scripts/deploy/rooms.mjs one ${{ matrix.room }} "$RUNNER_TEMP/part"
         env:
           PACK_HANDS: 4
+          # a bake that lies in a run and not in a release is given only to who shows a token
+          GITHUB_TOKEN: ${{ github.token }}
           # kept with the pictures, so that it is fetched once and not for every run
           BASIS_DIR: ${{ github.workspace }}/museum/node_modules/.cache/skins/basis
       - if: always()

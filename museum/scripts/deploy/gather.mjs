@@ -5,6 +5,8 @@
  *   node scripts/deploy/gather.mjs room <id> <to>   fetches one room with its skins into the folder <to>/<id>, which must not exist
  *   node scripts/deploy/gather.mjs works <to>       fetches the works that the collection names into <to>, says which are not in any archive, and writes works.json
  * No key is needed: the repository is public. What was fetched is unpacked only after its digest has been compared.
+ * A bake that its own check left open is kept out of the release. If it is accepted all the same, its entry names the run it lies in ("run", "open": why its check
+ * is open); such a file is there for a limited time, and fetching it needs GITHUB_TOKEN.
  */
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -20,16 +22,16 @@ const table = (f) => JSON.parse(fs.readFileSync(f, 'utf8'))
 export const list = () => table(path.join(HERE, 'sources.json'))
 
 /** Every archive of the list: the release it lies in, its name and its digest. */
-export const archives = (l) => [...Object.entries(l.rooms).flatMap(([id, r]) => [{ from: BAKED, zip: `${id}-${r.bake}.zip`, sha256: r.zip }, ...(r.skins ? [{ from: BAKED, zip: `${id}-${r.bake}-skins.zip`, sha256: r.skins }] : [])]), ...l.works]
+export const archives = (l) => [...Object.entries(l.rooms).flatMap(([id, r]) => { const from = r.run ? `run-${r.run}` : BAKED, name = `${id}-${r.bake}${r.run ? '-check-open' : ''}`; return [{ from, zip: `${name}.zip`, sha256: r.zip }, ...(r.skins ? [{ from, zip: `${name}-skins.zip`, sha256: r.skins }] : [])] }), ...l.works]
 
 /** What is wrong with the list itself. */
 export function faults(l) {
   const out = [], seen = new Set()
-  for (const [id, r] of Object.entries(l.rooms)) if (!/^[a-z]+$/.test(id) || !/^([0-9a-f]{7}|\d{1,3})$/.test(r.bake)) out.push(`${id}: "${r.bake}" is no bake`); else if (typeof r.expose !== 'number' || !(Math.abs(r.expose) <= 4)) out.push(`${id}: its exposure is not told ("expose", in stops; 0 for a bake that is bright by itself)`)
+  for (const [id, r] of Object.entries(l.rooms)) if (!/^[a-z]+$/.test(id) || !/^([0-9a-f]{7}|\d{1,3})$/.test(r.bake)) out.push(`${id}: "${r.bake}" is no bake`); else if (typeof r.expose !== 'number' || !(Math.abs(r.expose) <= 4)) out.push(`${id}: its exposure is not told ("expose", in stops; 0 for a bake that is bright by itself)`); else if (r.run !== undefined && (!Number.isSafeInteger(r.run) || !(r.open?.length > 20))) out.push(`${id}: a bake whose check is open tells its run by number and why it is taken ("open")`)
   for (const a of archives(l)) {
-    if (Object.hasOwn(l.refused, a.zip)) out.push(`${a.zip} is REFUSED: ${l.refused[a.zip]}`)
+    const plain = a.zip.replace('-check-open', ''); if (Object.hasOwn(l.refused, plain)) out.push(`${a.zip} is REFUSED: ${l.refused[plain]}`)
     if (/-draw\.zip$/.test(a.zip)) out.push(`${a.zip} is REFUSED: an archive for drawing never goes into the museum`)
-    if (!/^[a-z0-9-]+\.zip$/.test(a.zip) || !/^metal-(baked|works-\d+)$/.test(a.from)) out.push(`${a.from}/${a.zip} is not a name of an archive`)
+    if (!/^[a-z0-9-]+\.zip$/.test(a.zip) || !/^(metal-(baked|works-\d+)|run-\d+)$/.test(a.from)) out.push(`${a.from}/${a.zip} is not a name of an archive`)
     if (!DIGEST.test(a.sha256)) out.push(`${a.zip} has no digest`)
     if (seen.has(a.zip)) out.push(`${a.zip} is in the list twice`); seen.add(a.zip)
   }
@@ -39,8 +41,8 @@ export function faults(l) {
 /** The list against what GitHub says: `there` is { release: [{ name, digest, updated_at }] }. */
 export function compared(l, there) {
   const wrong = faults(l), notes = [], own = new Set(archives(l).map((a) => a.zip))
-  for (const a of archives(l)) { const g = there[a.from]?.find((x) => x.name === a.zip); if (!g) wrong.push(`${a.from}/${a.zip} is not in the release`); else if (g.digest !== `sha256:${a.sha256}`) wrong.push(`${a.from}/${a.zip} is another file than the one entered: ${g.digest}`) }
-  for (const [tag, files] of Object.entries(there)) for (const g of files) {
+  for (const a of archives(l)) { if (a.from.startsWith('run-')) { const g = there[a.from]?.find((x) => x.name === 'baked'); if (!g || g.expired) wrong.push(`${a.zip}: ${a.from} keeps its bake no longer`); else if (a.zip.endsWith('-check-open.zip')) notes.push(`${a.zip} lies in ${a.from} until ${g.expires_at}`); continue } const g = there[a.from]?.find((x) => x.name === a.zip); if (!g) wrong.push(`${a.from}/${a.zip} is not in the release`); else if (g.digest !== `sha256:${a.sha256}`) wrong.push(`${a.from}/${a.zip} is another file than the one entered: ${g.digest}`) }
+  for (const [tag, files] of Object.entries(there)) if (!tag.startsWith('run-')) for (const g of files) {
     if (!g.name.endsWith('.zip') || own.has(g.name) || /-draw\.zip$/.test(g.name) || Object.hasOwn(l.refused, g.name)) continue
     if (tag !== BAKED) { notes.push(`${tag}/${g.name} (${g.updated_at}) is not entered`); continue }
     const m = /^([a-z]+)-([0-9a-f]{7}|\d{1,3})\.zip$/.exec(g.name); if (!m) continue
@@ -62,8 +64,10 @@ export function wanted(pieces, dims, have) {
   return { files, missing }
 }
 
+const github = (u) => fetch(`https://api.github.com/repos/${REPO}/${u}`, { headers: { accept: 'application/vnd.github+json', ...(process.env.GITHUB_TOKEN && { authorization: `Bearer ${process.env.GITHUB_TOKEN}` }) } })
+const ask = async (u) => { const r = await github(u); if (!r.ok) throw new Error(`GitHub answers ${r.status} for ${u}`); return r.json() }
 async function assets(tag) {
-  const token = process.env.GITHUB_TOKEN, ask = async (u) => { const r = await fetch(`https://api.github.com/repos/${REPO}/${u}`, { headers: { accept: 'application/vnd.github+json', ...(token && { authorization: `Bearer ${token}` }) } }); if (!r.ok) throw new Error(`GitHub answers ${r.status} for ${u}`); return r.json() }
+  if (tag.startsWith('run-')) return (await ask(`actions/runs/${tag.slice(4)}/artifacts?per_page=100`)).artifacts
   const { id } = await ask(`releases/tags/${tag}`), all = []; for (let k = 1; ; k++) { const l = await ask(`releases/${id}/assets?per_page=100&page=${k}`); all.push(...l); if (l.length < 100) return all }
 }
 
@@ -72,8 +76,9 @@ async function fetched({ from, zip, sha256 }, to) {
   const hold = fs.mkdtempSync(path.join(os.tmpdir(), 'metal-')), file = path.join(hold, 'a.zip')
   try {
     for (let k = 0; ; k++) try {
-      const r = await fetch(`https://github.com/${REPO}/releases/download/${from}/${zip}`); if (!r.ok) throw new Error(`${zip}: ${r.status}`)
-      const h = createHash('sha256'); await pipeline(Readable.fromWeb(r.body), async function* (s) { for await (const b of s) { h.update(b); yield b } }, fs.createWriteStream(file))
+      const lies = from.startsWith('run-') && (await assets(from)).find((x) => x.name === 'baked'), r = await (from.startsWith('run-') ? github(`actions/artifacts/${lies?.id}/zip`) : fetch(`https://github.com/${REPO}/releases/download/${from}/${zip}`)); if (!r.ok) throw new Error(`${zip}: ${r.status}`)
+      if (lies) { const all = path.join(hold, 'all.zip'); await pipeline(Readable.fromWeb(r.body), fs.createWriteStream(all)); if (spawnSync('unzip', ['-qq', '-o', '-j', all, zip, '-d', hold], { stdio: 'inherit' }).status !== 0) throw new Error(`${zip} is not in ${from}`); fs.rmSync(all); fs.renameSync(path.join(hold, zip), file) }
+      const h = createHash('sha256'); if (lies) await pipeline(fs.createReadStream(file), h); else await pipeline(Readable.fromWeb(r.body), async function* (s) { for await (const b of s) { h.update(b); yield b } }, fs.createWriteStream(file))
       const got = h.digest('hex'); if (got !== sha256) throw new Error(`${zip} is another file than the one entered: ${got}`); break
     } catch (x) { if (k > 1) throw x; await new Promise((ok) => setTimeout(ok, 3000)) }
     const names = spawnSync('unzip', ['-Z1', file], { encoding: 'utf8', maxBuffer: 1e8 }); if (names.status !== 0) throw new Error(`${zip} cannot be read`)
@@ -105,7 +110,7 @@ export async function works(to) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [what, a, b] = process.argv.slice(2)
   if (what === 'check') {
-    const l = list(), there = Object.fromEntries(await Promise.all([...new Set([BAKED, ...l.works.map((w) => w.from)])].map(async (t) => [t, await assets(t)]))), { wrong, notes } = compared(l, there), all = archives(l), size = all.reduce((n, x) => n + (there[x.from]?.find((g) => g.name === x.zip)?.size ?? 0), 0)
+    const l = list(), there = Object.fromEntries(await Promise.all([...new Set([BAKED, ...archives(l).map((w) => w.from)])].map(async (t) => [t, await assets(t)]))), { wrong, notes } = compared(l, there), all = archives(l), size = all.reduce((n, x) => n + ((x.from.startsWith('run-') ? (x.zip.endsWith('-skins.zip') ? null : there[x.from]?.find((g) => g.name === 'baked')?.size_in_bytes) : there[x.from]?.find((g) => g.name === x.zip)?.size) ?? 0), 0)
     console.log(`${Object.keys(l.rooms).length} rooms and ${l.works.length} archives of works are entered, ${(size / 1e9).toFixed(2)} GB in ${all.length} files; refused by name: ${Object.keys(l.refused).join(', ')}`)
     for (const n of notes) console.log(`note: ${n}`); for (const w of wrong) console.log(`WRONG: ${w}`); if (wrong.length) process.exitCode = 1; else console.log('every archive is there with the digest that is entered')
   } else if (what === 'room' && a && b) await room(a, b)
