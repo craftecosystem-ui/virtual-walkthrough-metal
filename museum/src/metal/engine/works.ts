@@ -148,7 +148,8 @@ export class Works {
     for (const [id, m] of this.props) m.visible = this.large.get(id)!.root.visible
   }
   private near(q: Placed, sees: readonly P.ZoneId[]) { return sees.includes(q.slot.zone) || Math.hypot(q.slot.x - this.e.camera.position.x, q.slot.y - this.e.camera.position.y, q.slot.z - this.e.camera.position.z) < 30 }
-  bare(sees: readonly P.ZoneId[]) { const now = performance.now(); for (const q of this.all) if (!q.far && sees.includes(q.slot.zone) && now - q.lost > LOST && Math.hypot(q.slot.x - this.e.camera.position.x, q.slot.z - this.e.camera.position.z) < SIGHT) return true; return false }
+  /** Whether a room is still without a work that has not been asked for yet. One whose file did not come once is asked for again, but the room is not closed for it a second time: it went black for a moment every quarter of a minute. */
+  bare(sees: readonly P.ZoneId[]) { for (const q of this.all) if (!q.far && q.lost < 0 && sees.includes(q.slot.zone) && Math.hypot(q.slot.x - this.e.camera.position.x, q.slot.z - this.e.camera.position.z) < SIGHT) return true; return false }
   stream(sees: readonly P.ZoneId[], most = 2) {
     this.tidy(sees); if (this.busy >= most) return
     const now = performance.now(); let best: Placed | null = null, bs = 1e9, want: Lod = 'far'

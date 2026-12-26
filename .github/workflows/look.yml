@@ -5,7 +5,7 @@ name: look
 on:
   push:
     branches: ['site/**']
-    paths: ['.github/workflows/look.yml', 'museum/scripts/look/opens.mjs', 'museum/scripts/look/views.mjs', 'museum/scripts/look/views.json', 'museum/scripts/look/store.mjs', 'museum/src/metal/engine/cubes.ts']
+    paths: ['.github/workflows/look.yml', 'museum/scripts/look/opens.mjs', 'museum/scripts/look/views.mjs', 'museum/scripts/look/times.mjs', 'museum/scripts/look/views.json', 'museum/scripts/look/store.mjs', 'museum/src/metal/engine/cubes.ts']
   workflow_call: # after every run of "rooms"
     inputs:
       run: { type: string, default: '' }
@@ -47,7 +47,7 @@ jobs:
       fail-fast: false
       matrix:
         # opens: pages, a walk in, what is fetched. views: every room from where its maker drew it
-        part: [opens, views, own]
+        part: [opens, views, own, times]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -89,6 +89,10 @@ jobs:
           CHROME_PATH: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
       - if: matrix.part == 'own'
         run: node scripts/look/views.mjs http://localhost:3000 "$RUNNER_TEMP/out" ${{ inputs.quality || 'medium' }} '' own
+        env:
+          CHROME_PATH: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+      - if: matrix.part == 'times'
+        run: node scripts/look/times.mjs http://localhost:3000 "$RUNNER_TEMP/out" ${{ inputs.quality || 'medium' }} bronze-door,thread-door,lamp-door,copper-door,fire-door,crown-door,house-door,body-door
         env:
           CHROME_PATH: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
       - if: matrix.part == 'opens'

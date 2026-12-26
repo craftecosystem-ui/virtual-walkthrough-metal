@@ -2,7 +2,7 @@ import * as THREE from 'three'
 
 export type Uniforms = Record<string, THREE.IUniform>
 export const HEAD = 'precision highp float;precision highp int;precision highp sampler2D;precision highp samplerCube;precision highp sampler2DArray;precision highp sampler3D;\n'
-/** The upper bound: one point without end, or that is no number, would spread through the glow and blacken the whole picture. */
+/** The upper bound: one point without end, or that is no number, would spread through the glow as a dark patch. */
 export const GIVE = 'uniform float uExpo;\nvec3 squeeze(vec3 c){return c/(1.+max(c.r,max(c.g,c.b)));}\nvec4 give(vec3 c){return vec4(squeeze(min(max(c*uExpo,vec3(0.)),vec3(6e4))),1.);}\n'
 /** The evening air over the open bridge: thicker toward the valley, warm toward the sun and blue away from it. `e` is the eye. */
 export const HAZE = `
