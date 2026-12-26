@@ -1,0 +1,187 @@
+{
+ "what": "English labels for the eight machines of the Fire. They are reconstructions of ours: no holder, no maker, no works may be named beside them",
+ "works": {
+  "trip hammer": {
+   "title": "Trip hammer",
+   "making": "Our own reconstruction, not an old machine. We built it on a computer after Wikipedia's article on trip hammers.",
+   "text": "A turning drum pushes the tail of the wooden beam down, and the head goes up. Then it falls by its own weight. Such hammers were often driven by water wheels. In a forge they beat lumps of raw iron out into bars.",
+   "unknown": "Its size and its details are ours."
+  },
+  "mumbling hammer": {
+   "title": "Mumbling hammer",
+   "making": "Our own reconstruction, not an old machine. We built it on a computer after Wikipedia's article on trip hammers.",
+   "text": "The name is Swedish: “mumblingshammare”, in English a shingling hammer. A Swedish handbook of 1914 tells its work. Fresh from the hearth, the soft ball of iron came under this hammer, was pounded out and then divided into smaller pieces.",
+   "unknown": "The handbook does not tell how the hammer was built. The form, the size and the details are ours."
+  },
+  "Lancashire hearth": {
+   "title": "Lancashire hearth",
+   "making": "Our own reconstruction, not an old furnace. We built it on a computer after Wikipedia's article on the Lancashire hearth.",
+   "text": "Pig iron went in and wrought iron came out, with less carbon in it. The iron melted in charcoal under a blast of heated air, while workers stirred it with iron bars. At last they gathered it into a lump, lifted it out and took it to the hammer.",
+   "unknown": "Our hearth is shorter than those described, and its working door is in the long side. Its size and its details are ours."
+  },
+  "steam hammer": {
+   "title": "Steam hammer",
+   "making": "Our own reconstruction, not an old machine. We built it on a computer after Wikipedia's article on steam hammers.",
+   "text": "Steam moves a piston in the cylinder at the top, and the hammer hangs on the piston. On some early ones a worker moved the valves by hand and so ruled every blow. The first that worked was built in 1840, as pieces to be forged grew larger and larger.",
+   "unknown": "Its size and its details are ours."
+  },
+  "blowing engine": {
+   "title": "Blowing engine",
+   "making": "Our own reconstruction, not an old machine. We built it on a computer after Wikipedia's article on blowing engines.",
+   "text": "Two cylinders share one beam. Steam pushes in the first, and the beam works the second, which pumps air. That air was the blast for furnaces. The big wheel drives nothing: it only keeps the movement even.",
+   "unknown": "The page does not describe how the wheel is joined to the beam. That part, the size and the details are ours."
+  },
+  "rolling mill": {
+   "title": "Rolling mill",
+   "making": "Our own reconstruction, not an old machine. We built it on a computer after an American patent of 1894 and Wikipedia's article on rolling.",
+   "text": "Grooves run round both rolls, each smaller than the last, and an iron bar lies half way through. In 1783 Henry Cort received a patent for rolling bars in such grooves. Mills of this design made fifteen times as much in a day as a hammer.",
+   "unknown": "Its size and its details are ours."
+  },
+  "heavy rolling mill": {
+   "title": "Heavy rolling mill",
+   "making": "Our own reconstruction, not an old machine. We built it on a computer after an American patent of 1894 and Wikipedia's article on rolling.",
+   "text": "Between two smooth rolls metal becomes thinner and more even, much as dough does under a rolling pin. Gears in the case at the side turn both rolls at the same speed, but in opposite directions.",
+   "unknown": "Its size and its details are ours."
+  },
+  "shear": {
+   "title": "Shear",
+   "making": "Our own reconstruction, not an old machine. We built it on a computer after an American patent of 1882 for a machine that punches and shears.",
+   "text": "This machine cuts bars of metal. A small gear drives a large one, so the thick shaft turns slowly. An off-centre disc at its end moves a slide up and down, and the slide presses the upper blade past the lower one.",
+   "unknown": "In the patent the off-centre disc moves a punch. That it moves the blade here, the size and the details are ours."
+  }
+ },
+ "facts": {
+  "trip hammer": {
+   "room": "fire-west",
+   "stand": "trip hammer",
+   "ours": true,
+   "game": false,
+   "sacred": false,
+   "weapon": false,
+   "credit": "Reconstruction: our own model.",
+   "sources": [
+    [
+     "Wikipedia, Trip hammer",
+     "https://en.wikipedia.org/wiki/Trip_hammer"
+    ]
+   ]
+  },
+  "mumbling hammer": {
+   "room": "fire-west",
+   "stand": "mumbling hammer",
+   "ours": true,
+   "game": false,
+   "sacred": false,
+   "weapon": false,
+   "credit": "Reconstruction: our own model.",
+   "sources": [
+    [
+     "Sweden, historical and statistical handbook, second part, 1914",
+     "https://runeberg.org/sweden14/2/0304.html"
+    ],
+    [
+     "Wikipedia, Trip hammer",
+     "https://en.wikipedia.org/wiki/Trip_hammer"
+    ]
+   ]
+  },
+  "Lancashire hearth": {
+   "room": "fire-west",
+   "stand": "Lancashire hearth",
+   "ours": true,
+   "game": false,
+   "sacred": false,
+   "weapon": false,
+   "credit": "Reconstruction: our own model.",
+   "sources": [
+    [
+     "Wikipedia, Lancashire hearth",
+     "https://en.wikipedia.org/wiki/Lancashire_hearth"
+    ]
+   ]
+  },
+  "steam hammer": {
+   "room": "fire-west",
+   "stand": "steam hammer",
+   "ours": true,
+   "game": false,
+   "sacred": false,
+   "weapon": false,
+   "credit": "Reconstruction: our own model.",
+   "sources": [
+    [
+     "Wikipedia, Steam hammer",
+     "https://en.wikipedia.org/wiki/Steam_hammer"
+    ]
+   ]
+  },
+  "blowing engine": {
+   "room": "fire-west",
+   "stand": "blowing engine",
+   "ours": true,
+   "game": false,
+   "sacred": false,
+   "weapon": false,
+   "credit": "Reconstruction: our own model.",
+   "sources": [
+    [
+     "Wikipedia, Blowing engine",
+     "https://en.wikipedia.org/wiki/Blowing_engine"
+    ]
+   ]
+  },
+  "rolling mill": {
+   "room": "fire-west",
+   "stand": "rolling mill",
+   "ours": true,
+   "game": false,
+   "sacred": false,
+   "weapon": false,
+   "credit": "Reconstruction: our own model.",
+   "sources": [
+    [
+     "Patent US 522641, housing for rolling mills, 1894",
+     "https://patents.google.com/patent/US522641"
+    ],
+    [
+     "Wikipedia, Rolling",
+     "https://en.wikipedia.org/wiki/Rolling_(metalworking)"
+    ]
+   ]
+  },
+  "heavy rolling mill": {
+   "room": "fire-west",
+   "stand": "heavy rolling mill",
+   "ours": true,
+   "game": false,
+   "sacred": false,
+   "weapon": false,
+   "credit": "Reconstruction: our own model.",
+   "sources": [
+    [
+     "Patent US 522641, housing for rolling mills, 1894",
+     "https://patents.google.com/patent/US522641"
+    ],
+    [
+     "Wikipedia, Rolling",
+     "https://en.wikipedia.org/wiki/Rolling_(metalworking)"
+    ]
+   ]
+  },
+  "shear": {
+   "room": "fire-west",
+   "stand": "shear",
+   "ours": true,
+   "game": false,
+   "sacred": false,
+   "weapon": false,
+   "credit": "Reconstruction: our own model.",
+   "sources": [
+    [
+     "Patent US 262600, punching and shearing machine",
+     "https://patents.google.com/patent/US262600"
+    ]
+   ]
+  }
+ }
+}

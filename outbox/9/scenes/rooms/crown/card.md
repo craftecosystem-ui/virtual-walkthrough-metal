@@ -1,6 +1,6 @@
 # Card of The Dancer, the crown hall
 
-State on 26 December 2026. The bake is `crown-460a50e.zip` in the release `metal-baked` (SHA-256 be2eb727ca01b44b1a3bb06a2678c1dede1b0c6a61853e630d06b2fd7e63c90a), its skins are `crown-460a50e-skins.zip` (98f1d350976201c3e7b329ce1d7becdc406d1613bc13e95d9d08e48d30b0a1a2). The two belong together. Drawn and baked at exposure 0; `crown-eb50b75` is out of date.
+State on 26 December 2026. The bake in force is `crown-460a50e-sewn.zip` in the release `metal-baked` (SHA-256 f68166528130ebee60afb777a3f0c9834bee7e156076b5abba333778978fa56f), its skins are `crown-460a50e-skins.zip` (98f1d350976201c3e7b329ce1d7becdc406d1613bc13e95d9d08e48d30b0a1a2). The two belong together. Drawn and baked at exposure 0; The sewn archive differs from `crown-460a50e.zip` in the light picture alone; shapes, stands, lamps and panorama are the same files. On the twelve stands the borders where the light jumps by more than 1.3 times came down from 10.05 m to 3.76 m. The panorama was taken with the old light. `crown-460a50e.zip` and `crown-eb50b75` are out of date.
 
 | | |
 |---|---|

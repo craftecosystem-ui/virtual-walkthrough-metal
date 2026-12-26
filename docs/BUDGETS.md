@@ -21,7 +21,8 @@ close before the eyes. The chain and gate, where 66 works are counted from afar,
 
 These are the design's figures. `room-check.mjs` turns red when a bell has more than 132,000 triangles or its far shapes
 more than 27,000. For rooms made of several halves it has wider limits, written in the file. The Field and the Body
-may have 300,000 near by, both halves together, as long as no view draws more than 150,000 of them at once.
+may have 300,000 near by, both halves together, as long as no view draws more than 150,000 of them at once. The Market may have
+283,000, for its rounder vessels.
 
 ## What the room check allows
 
@@ -49,9 +50,9 @@ The number of lamps is not limited: the museum melts all of them into one grid w
 
 | Shape of a work | Triangles on average | All works together |
 |---|---:|---:|
-| From afar | 3,521 | 46 MB |
-| From near | 63,663 | 527 MB |
-| Right before the eyes | 292,079 | 1,787 MB |
+| From afar | 3,894 | 65 MB |
+| From near | 77,485 | 789 MB |
+| Right before the eyes | 271,000 | 2,526 MB |
 
 <!-- /works:weight -->
 
@@ -67,16 +68,16 @@ walk is in [`COST.md`](../outbox/9/design/COST.md).
 
 ## The first rooms
 
-Their light is finished; they are now being tuned in the walking museum, so these figures may still change.
+Their light is finished; they are now being tuned in the museum's program, so these figures may still change.
 
 | | Gold Bell | Copper Bell | Brass Bell | Bidri Bell |
 |---|---:|---:|---:|---:|
-| Bake | `gold-9a7034b` | `copper-6ee3cbb` | `brass-aa2724c` | `bidri-db6333e` |
-| Triangles, inside | 119,798 | 117,693 | 126,895 | 66,662 |
+| Bake | `gold-9a7034b` | `copper-6ee3cbb` | `brass-aa2724c` | `bidri-abd9947` |
+| Triangles, inside | 119,798 | 117,693 | 126,895 | 71,172 |
 | Triangles, middle distance | 102,152 | 67,064 | 107,049 | none |
-| Triangles, from its neighbours | 22,038 | 21,565 | 23,972 | 12,391 |
-| Lamps that polished metal mirrors | 88 | 151 | 76 | 49 |
+| Triangles, from its neighbours | 22,038 | 21,565 | 23,972 | 12,743 |
+| Lamps that polished metal mirrors | 88 | 151 | 76 | 57 |
 | Surface without light of its own | 0.00 % | 0.00 % | 0.00 % | 0.00 % |
-| Archive | 38.1 MB | 91.2 MB | 28.1 MB | 22.8 MB |
+| Archive | 38.1 MB | 91.2 MB | 28.1 MB | 23.0 MB |
 
-The archive holds the light in full precision; that of the Copper Bell also eight panoramas for the reflections. What a visitor loads is packed smaller. The Fire (`fire-974944d`) is a hall of many parts and is never drawn whole: 363,204 triangles near by in all, at most 149,329 of them at once, and 23,768 from its neighbours.
+The archive holds the light in full precision; that of the Copper Bell also eight panoramas for the reflections. What a visitor loads is packed smaller. The Fire (`fire-caa2140`) is a hall of many parts and is never drawn whole: 363,382 triangles near by in all, at most 149,507 of them at once, and 23,768 from its neighbours.

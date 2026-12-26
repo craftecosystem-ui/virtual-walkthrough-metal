@@ -150,7 +150,7 @@ def across(half):
     u = u * half
     return u, d, np.r_[0, np.cumsum(np.hypot(np.diff(u), np.diff(d)))] + .02
 
-# Good places for the still panoramas that the metal mirrors: before the Muse, before each group, inside both doors. For a bake they go into job.json as captures.
+# Good places for the still panoramas that the metal mirrors: before the great work, before each group, inside both doors. For a bake they go into job.json as captures.
 MIRRORS = [
     (13.624, 1.8, -32.89),
     (16.034, 1.8, -38.711),

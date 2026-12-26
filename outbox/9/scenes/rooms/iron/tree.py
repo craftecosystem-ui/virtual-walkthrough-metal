@@ -1,4 +1,4 @@
-"""The great split bar in the middle: it rises behind the Muse, is split and split again, and spreads over her as a tree of wrought iron.
+"""The great split bar in the middle: it rises behind the great work, is split and split again, and spreads over it as a tree of wrought iron.
 
 Three of its branches come down like the hanging roots of a banyan and stand on the floor at the three groups: these are its lower branches.
 Room frame: X metres towards local 90, Z towards local 0, y up. Every branch, tendril and leaf looks for a place where it hides none of the open rivet holes from the marked spot.
@@ -312,7 +312,7 @@ class Tree:
         for u, v, k in ((5.2, 1.0, 1.0), (-.6, 6.2, 1.0)):
             self.H.light("rim", "SPOT", self.at(u, 5.4, v), 650 * k, (1, .74, .46), size=.60, to=self.at(x, 3.4, z), wide=46, blend=.8)
         # and one, soft, from the side of the doors, that shows the blows on the trunk
-        self.H.light("trunk", "SPOT", self.at(-3.5, 2.75, .2), 270, (1, .80, .58), size=.30, to=self.at(x, 1.9, z), wide=30, blend=1.0)
+        self.H.light("trunk", "SPOT", self.at(-3.5, 2.75, .2), 160, (1, .80, .58), size=.30, to=self.at(x, 1.9, z), wide=30, blend=1.0)
         print("tree:", self.leaves, "leaves; places that hide a hole:", self.missed or "none")
         c = lambda x, z, r: [[round(float(v), 3) for v in self.at(x + i * r, 0, z + j * r)[[0, 2]]] for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
         return [{"what": "great split bar", "floor": 0, "high": 2.2, "poly": c(*FOOT, .60)}] + [{"what": "split bar", "floor": 0, "high": 2.2, "poly": c(*v, .11)} for v in self.lands.values()]

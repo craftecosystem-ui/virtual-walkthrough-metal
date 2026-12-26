@@ -16,21 +16,23 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Room | Works | CC0 1.0 | CC BY 4.0 | Sacred |
 |---|---:|---:|---:|---:|
 | Copper Bell | 11 | 8 | 3 | 0 |
-| Bronze Bell | 12 | 12 | 0 | 6 |
+| Bronze Bell | 13 | 13 | 0 | 6 |
 | Brass Bell | 11 | 6 | 5 | 0 |
 | Thread Bell | 15 | 5 | 10 | 5 |
 | Iron Bell | 12 | 8 | 4 | 0 |
-| Bidri Bell | 9 | 9 | 0 | 0 |
-| Silver Bell | 8 | 8 | 0 | 0 |
+| Bidri Bell | 11 | 10 | 1 | 1 |
+| Silver Bell | 10 | 9 | 1 | 0 |
 | Gold Bell | 11 | 5 | 6 | 0 |
-| Lamp | 33 | 29 | 4 | 24 |
+| Lamp | 38 | 29 | 9 | 24 |
 | The Dancer, crown | 12 | 12 | 0 | 6 |
-| House | 37 | 26 | 11 | 6 |
+| House | 41 | 26 | 15 | 6 |
+| Market | 11 | 8 | 3 | 0 |
+| Field | 49 | 26 | 23 | 0 |
 | Fire | 9 | 6 | 3 | 0 |
 | Body | 24 | 13 | 11 | 0 |
-| Sky | 6 | 5 | 1 | 0 |
-| Voice | 35 | 8 | 27 | 13 |
-| **All** | **245** | **160** | **85** | **60** |
+| Sky | 27 | 20 | 7 | 0 |
+| Voice | 42 | 11 | 31 | 13 |
+| **All** | **347** | **215** | **132** | **61** |
 
 <!-- /works:count -->
 
@@ -68,6 +70,7 @@ Name the author, link the licence, say what was changed. These are the works und
 | Iron Bell | [Sword guard with Yoshitsune, Benkei and a plum tree](https://sketchfab.com/3d-models/05ba93c652524bd3a31d57306e84835b) | Museum für Kunst und Gewerbe Hamburg | Museum für Kunst und Gewerbe Hamburg |
 | Iron Bell | [Iron with a rooster, filled with coals](https://zenodo.org/records/17749998) | Miladinov, Peter, Kamburov, Cyril | Specialized Museum of Carving and Iconography, Tryavna, Bulgaria (Raykova House) |
 | Iron Bell | [Door lock from a burnt house](https://sketchfab.com/3d-models/1fce28ba5c2e499f920552fa856941d1) | Abigail Gancz | North Carolina Archaeological Collection, Research Laboratories of Archaeology, University of North Carolina at Chapel Hill |
+| Bidri Bell | [Sword guard with a carp](https://sketchfab.com/3d-models/tsuba-mit-karpfen-d43176290cbf4318913c6defa64e1813) | Museum für Kunst und Gewerbe Hamburg | Museum für Kunst und Gewerbe Hamburg |
 | Gold Bell | [Gold crown from the Cheonmachong tomb](https://sketchfab.com/3d-models/d9b3c2ddf8464605a8dd9e9b0f2b5f3e) | KOREA HERITAGE SERVICE [KHS] | not told |
 | Gold Bell | [Chain of Alexandra, rector's chain of the university in Kraków](https://sketchfab.com/3d-models/c0ee4ef32ba044d893f96214712221f1) | Virtual Museums of Małopolska | Jagiellonian University Museum, Collegium Maius |
 | Gold Bell | [Gold solidus of Valentinian I, 1 of 21 in the Kapulukaya hoard](https://zenodo.org/records/20371912) | Baker, May, Cizmeli Ogun, Zeynep, Aslan, Sinem | Erimtan Archaeology and Arts Museum |
@@ -131,6 +134,52 @@ Name the author, link the licence, say what was changed. These are the works und
 | Voice | [Bell decorated with a cross](https://zenodo.org/records/18949582) | The Hunt Museum | The Hunt Museum, Limerick |
 | Voice | [Bell of HMS Caesar](https://sketchfab.com/3d-models/e5017ef3340949f9b2cb8ab27dd5d80c) | The Watt Institution | The Watt Institution |
 | Voice | [Telephone from a mine](https://sketchfab.com/3d-models/04de27224e30463485769211a2c92102) | Theresa Geulen, 3dnederlandsmijnmuseum | Nederlands Mijnmuseum, Heerlen |
+| Voice | [Iron clock bell of the town church of Celle](https://sketchfab.com/3d-models/eiserne-glocke-der-stadtkirche-st-marien-celle-90e60b55f99c40dda4c9901c950b194e) | KAV-Gymnasium Celle | Stadtkirche St. Marien, Celle |
+| Voice | [Tenora](https://sketchfab.com/3d-models/tenora-museu-de-la-mediterrania-7d05cf766c42442d95271e07fc8fced7) | Giravolt (Aleix Barberà) | Museu de la Mediterrània, Torroella de Montgrí |
+| Voice | [Town crier's bell of Ballarat](https://sketchfab.com/3d-models/ballarat-town-criers-bell-a4d46e57929f438bb445a289b97b2330) | City of Ballarat, developed by Digital Heritage Australia | City of Ballarat, Ballarat Town Hall collection |
+| Voice | [Bell of the ship Mary Rose](https://sketchfab.com/3d-models/mary-rose-bell-ad399a15ec484cd18fdbe4f96c65c7d0) | MicroPasts, with the Mary Rose Trust | Mary Rose Museum, Portsmouth |
+| Lamp | [Lamp from the house of Szymon Kluger](https://sketchfab.com/3d-models/9f109d603ba441b898e39dac7b350337) | Virtual Museums of Małopolska | Jewish Museum in Oświęcim |
+| Lamp | [Surface-mount box lock from the house of Szymon Kluger in Oświęcim](https://sketchfab.com/3d-models/98a093f614e44cc480070187300a4ab5) | Virtual Museums of Małopolska | Jewish Museum in Oświęcim |
+| Lamp | [Oil lamp with a theatre mask](https://sketchfab.com/3d-models/d98fb929837f4020bc9530197cab47ea) | Giravolt | Museu d'Història de Cambrils |
+| Lamp | [Holder for a rushlight](https://sketchfab.com/3d-models/5f677163ba284fc39351dacfd80a311d) | Storiel | Storiel, Bangor |
+| Lamp | [Miner's safety lamp with a firestone](https://sketchfab.com/3d-models/cbf81e09fcf34b64b2e744ab9f3affc3) | Anna Bashuk | Nederlands Mijnmuseum, Heerlen |
+| House | [Hand warmer](https://sketchfab.com/3d-models/81318f954b8945cc969ed7601bbf8ecb) | The Hunt Museum | The Hunt Museum, Limerick |
+| House | [Vase with two handles](https://sketchfab.com/3d-models/00cf0e30ea9340c1807ca37b41daae98) | The Hunt Museum | The Hunt Museum, Limerick |
+| House | [Tobacco box from a shipwreck](https://sketchfab.com/3d-models/28bb33a1fad64adb84efc191704371f2) | Ernie de Jonge, Stichting Maritieme Archeologie | Museum Batavialand, Lelystad |
+| Market | [Counterweight (aequipondium) of a large public balance](https://sketchfab.com/3d-models/501973340f474d82b456721e4fb7f00d) | Museu Nacional Arqueològic de Tarragona (optimised by M. Mercè Grau Salvat from a model by Global Digital Heritage) | Museu Nacional Arqueològic de Tarragona |
+| Market | [Wawel padlock](https://sketchfab.com/3d-models/bd1e90530ce9466eac232534cdaa05f8) | Virtual Museums of Małopolska | Marcin Mikuła Locksmithing Museum in Świątniki Górne |
+| Market | [Arithmometer, a calculating machine](https://sketchfab.com/3d-models/b20242a4d2e7445dbf3e6b03f59d554c) | Regional Digitalisation Lab, Małopolska Institute of Culture in Kraków, Virtual Museums of Małopolska project | Jagiellonian University Museum, Collegium Maius |
+| Field | [Saw for cutting metal](https://sketchfab.com/3d-models/b30df99f3f5a4e608672da5e2ca7b49f) | Virtual Museums of Małopolska | Marcin Mikuła Locksmithing Museum in Świątniki Górne |
+| Field | [Spur of a rider](https://sketchfab.com/3d-models/e35f1b04326e480fbe3568d64362b4ce) | LWL-Archaeologie | Gustav-Lübcke-Museum, Hamm |
+| Field | [Hoe](https://sketchfab.com/3d-models/8e42185b8ba64a28af6a0ad55a14dd60) | Galo Bertran, Burzon*Comenge, Giravolt | Museu Terra |
+| Field | [Spadroon, a sword for cutting and thrusting](https://sketchfab.com/3d-models/f701fd9c63e84c9295b19845046059d6) | The Oakeshott Institute | The Oakeshott Institute |
+| Field | [Smallsword with a silver hilt](https://sketchfab.com/3d-models/4c7b26c836da4de6b71750f2fc030411) | The Oakeshott Institute | The Oakeshott Institute |
+| Field | [Helmet with a crown, of King Gustav Vasa](https://sketchfab.com/3d-models/b9766d88112141369b170070fb973c96) | The Royal Armoury (Livrustkammaren) | The Royal Armoury (Livrustkammaren), Stockholm |
+| Field | [Copper dagger from a cave](https://sketchfab.com/3d-models/2e3160e891ac448b91056eeb6a1826f3) | Virtual Museums of Małopolska | Archaeological Museum in Kraków |
+| Field | [Parade shield of King Erik XIV](https://sketchfab.com/3d-models/ef735474305b4d3593c9d47ebd823f13) | The Royal Armoury (Livrustkammaren) | The Royal Armoury (Livrustkammaren), Stockholm |
+| Field | [Iron helmet with a neck guard](https://sketchfab.com/3d-models/773b460c8caf4655a1afe58765d5f3eb) | Aleix Barberà, Giravolt | Museu de Lleida |
+| Field | [Japanese helmet with horns](https://sketchfab.com/3d-models/ed68431d6da048b5ba472c1de987e08f) | The Watt Institution | The Watt Institution, Greenock |
+| Field | [English hanger in its scabbard](https://sketchfab.com/3d-models/b52dd3d83d44491fadd4261b533a3c4d) | The Oakeshott Institute | The Oakeshott Institute |
+| Field | [Double axe from Crete](https://sketchfab.com/3d-models/420f3f0eb81a4510a9ee16916c9e8ed7) | Jennifer Wexler, for the Fitzwilliam Museum | Fitzwilliam Museum, Cambridge |
+| Field | [Sword of the Bronze Age](https://sketchfab.com/3d-models/7c0316ffbfd34c2393fbb4e7663e11aa) | The Oakeshott Institute | The Oakeshott Institute |
+| Field | [Hatchet of the pioneers, model 1889](https://sketchfab.com/3d-models/1a1dd0efe1cc4a5384f50351b9af5b16) | Virtual Museums of Małopolska | Ignacy Łukasiewicz Regional Museum in Gorlice |
+| Field | [Winged helmet of a Polish hussar](https://sketchfab.com/3d-models/2a38228eba00455b8024b2da324366d7) | Virtual Museums of Małopolska | Wawel Royal Castle – National Art Collection |
+| Field | [Helmet of the young Ivan the Terrible](https://sketchfab.com/3d-models/74da2505ff2240a19217150c555a9e82) | The Royal Armoury (Livrustkammaren) | The Royal Armoury (Livrustkammaren), Stockholm |
+| Field | [Double axe from Crete](https://sketchfab.com/3d-models/96015e3fba7f4231992269d7f75d2d5e) | Jennifer Wexler/Fitzwilliam Museum | Fitzwilliam Museum, Cambridge |
+| Field | [Closed helmet with fourteen flutes](https://sketchfab.com/3d-models/030abbcd9cf548968ae5b5204210ab6b) | The Royal Armoury (Livrustkammaren) | The Royal Armoury (Livrustkammaren), Stockholm |
+| Field | [Dagger with a rider on its pommel](https://sketchfab.com/3d-models/c6e478226f4c4338b2a0511ea90153f0) | Germanisches Nationalmuseum | Germanisches Nationalmuseum, Nuremberg |
+| Field | [Closed helmet from Augsburg](https://sketchfab.com/3d-models/ef4011ea81fd4720857b110172bff487) | The Royal Armoury (Livrustkammaren) | The Royal Armoury (Livrustkammaren), Stockholm |
+| Field | [Pickaxe with two edges](https://sketchfab.com/3d-models/2ed564450c124992bc738307396f37bb) | The Hunt Museum | The Hunt Museum, Limerick |
+| Field | [Axe head from Egypt](https://sketchfab.com/3d-models/979a4bfd8ba24cbca22e2593f7c74a8c) | The Egypt Centre | The Egypt Centre, Swansea University |
+| Field | [Helmet with a beak](https://sketchfab.com/3d-models/47bd6028d3244fa5b698388a9a6dda38) | The Royal Armoury (Livrustkammaren) | The Royal Armoury (Livrustkammaren), Stockholm |
+| House | [Water pipe (huqqa)](https://sketchfab.com/3d-models/81407a21dfd443da896fcea1520ff86c) | hadassahphoto | L.A. Mayer Museum for Islamic Art, Jerusalem |
+| Sky | [Telescope for finding comets](https://sketchfab.com/3d-models/51fbdc98be7c4c968c43bcc6a7526f7f) | Virtual Museums of Małopolska | Jagiellonian University Museum, Collegium Maius |
+| Sky | [Folding sundial with a pope's portrait](https://sketchfab.com/3d-models/c8c5919f96fd4b11925e688f6724a8d7) | Germanisches Nationalmuseum | Germanisches Nationalmuseum, Nuremberg |
+| Sky | [Armillary sphere with a hidden clock](https://sketchfab.com/3d-models/41e23659c75241459eec6477d9e77c93) | Virtual Museums of Małopolska | Jagiellonian University Museum, Collegium Maius |
+| Sky | [Instrument with two circles](https://sketchfab.com/3d-models/47a8a79e89bc46e3a2c456f328f330d5) | Virtual Museums of Małopolska | Jagiellonian University Museum, Collegium Maius |
+| Sky | [Table clock from Gdańsk](https://sketchfab.com/3d-models/b607847af39f4ef5a99f8f341ba480f4) | Virtual Museums of Małopolska | Jagiellonian University Museum, Collegium Maius |
+| Sky | [Pyrometer, to measure how metal expands](https://sketchfab.com/3d-models/526ba97fdc124ccfb8967cbfeca2822e) | Virtual Museums of Małopolska | Jagiellonian University Museum, Collegium Maius |
+| Silver Bell | [Welcome goblet of the tailors’ guild](https://sketchfab.com/3d-models/ae959a020f0a492989f42568186e8581) | Virtual Museums of Małopolska | National Museum in Kraków |
 
 <!-- /works:by -->
 

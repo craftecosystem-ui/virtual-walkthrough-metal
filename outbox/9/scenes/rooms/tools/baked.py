@@ -9,7 +9,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-NAMES = {"light.npy", "room.glb", "far.glb", "middle.glb", "room.json", "steps.json", "motion.json", "check.txt"}
+NAMES = {"light.npy", "room.glb", "far.glb", "middle.glb", "room.json", "steps.json", "motion.json", "flames.npy", "check.txt"}
 
 
 def pack(work, me, commit, to):
