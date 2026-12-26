@@ -103,6 +103,9 @@ def ends(R):
         frame(R, "b-tin", f, n, ENTRY[part], DOOR["w"], DOOR["spring"], DOOR["rise"], prof=((.030, .034), (.095, .020)), n=8, steps=9)
 
 
+STEP = (2.35, 1.30, .075)
+
+
 def floor(R, west):
     ground(R, lambda a: 0 * a + INNER - .02, lambda a: 0 * a + OUTER + .03, A0 - .1, A1 + .1, Y, n=96, parts=8, skin="b-floor", rows=8)
     if west:
@@ -116,6 +119,13 @@ def floor(R, west):
     n = unit(np.cos(g)[:, None] * _d / 2.60 + np.sin(g)[:, None] * _l / 1.45)
     inlay(R, c + q, n, .014)
     inlay(R, c + q * .965, n, .005)
+    # one low step of the same stone: a place kept free, and nobody walks into it by mistake
+    c = WEAR + _d * .15
+    e = (STEP[0] * np.cos(g))[:, None] * _d + (STEP[1] * np.sin(g))[:, None] * _l
+    n = unit(np.cos(g)[:, None] * _d / STEP[0] + np.sin(g)[:, None] * _l / STEP[1])
+    P = np.stack([c + UP * STEP[2] + (e - n * .012) * k for k in (1e-3, .35, .7, 1)])
+    R.add("b-floor", P, np.broadcast_to(UP, P.shape), np.stack([P[..., 0], -P[..., 2]], -1), look=UP)
+    R.swept("b-floor", c + e, n, [(-.012, STEP[2]), (-.004, STEP[2] - .003), (0, STEP[2] - .012), (0, .012), (-.010, .010), (-.010, 0)])
 
 
 def arm(R, t, high, x, rod=None):
@@ -497,13 +507,13 @@ def blocked():
         t = np.array([1.15, 2.6, 4.2, 5.8, 7.4, 9.5])
         C = pinway(F, t)
         T = np.gradient(C * [1, 0, 1], axis=0)
-        add("the pin", side, strip(C, unit(np.cross(T, UP)), .13))
+        add("the pin", side, strip(C, unit(np.cross(T, UP)), .10))
     add("the catch", "west", [SPRUNG.at(t, 0, x) for t, x in ((7.9, -.28), (9.7, -.28), (9.7, .25), (7.9, .25))])
     add("the straight pin", "east", strip(OLD.at(np.array([0, OLD.L]), 0, 0), OLD.x, .12))
     add("the wound head", "east", [OLD.at(t, 0, x) for t, x in ((-.12, -.50), (.12, -.50), (.12, .50), (-.12, .50))])
     g = np.linspace(0, TAU, 17)[:-1]
-    add("the place where nobody stands", "east", WEAR + _d * .15 + (2.35 * np.cos(g))[:, None] * _d + (1.30 * np.sin(g))[:, None] * _l)
-    add("the great mirror", "west", [GLASS_AT + _d * a + _l * b for a, b in ((-.46, -.5), (-.12, -.97), (.12, -.97), (.46, -.4), (.46, .4), (.12, .97), (-.12, .97), (-.46, .5))])
+    add("the place where nobody stands", "east", WEAR + _d * .15 + (STEP[0] * np.cos(g))[:, None] * _d + (STEP[1] * np.sin(g))[:, None] * _l)
+    add("the great mirror", "west", [GLASS_AT + _d * a + _l * b for a, b in ((-.22, -.97), (.22, -.97), (.22, .97), (-.22, .97))])
     return out
 
 
