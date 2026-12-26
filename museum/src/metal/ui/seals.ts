@@ -51,7 +51,11 @@ const ROOMS: Record<ZoneId, Motif> = {
   bazaar: { f: `M12 14h40v7H12Z${row(5, (i) => `M${12 + i * 8} 21h8a4 5 0 0 1-8 0Z`)}M24 40H40Q39 47 34 48V50H30V48Q25 47 24 40Z`, s: 'M15 28V52M49 28V52M12 52H52M19 34.5H45' },
 }
 
-export const MOTIF: Record<string, Motif | undefined> = ROOMS
+export const MOTIF: Record<string, Motif | undefined> = {
+  ...ROOMS,
+  // the games: a hook under a falling hammer
+  'game-strike': { f: 'M35 12L50 17L47.5 24.5L32.5 19.5ZM18 44H26V50H18Z', s: 'M39 21.5L29 47M22 44V33a8.5 8.5 0 0 1 17 0q0 3-2 5M12 50H52M17 26l-4-3M22 20l-2-5M12 33H8' },
+}
 
 export function edge(id: string, round: boolean): string {
   let h = 7; for (const c of id) h = (h * 31 + c.charCodeAt(0)) % 9973

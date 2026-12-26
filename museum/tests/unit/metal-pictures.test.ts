@@ -6,9 +6,10 @@ import { it } from 'node:test'
 import { SEALS } from '../../src/metal/ui/passport'
 import { MOTIF } from '../../src/metal/ui/seals'
 import { NAMES } from '../../src/metal/world/base'
+import { STATIONS } from '../../src/metal/world/plan'
 
-it('has a seal for every room, and none left from another museum', () => {
-  assert.deepEqual(Object.keys(MOTIF).sort(), Object.keys(NAMES).sort())
+it('has a seal for every room and every station, and none left from another museum', () => {
+  assert.deepEqual(Object.keys(MOTIF).sort(), [...Object.keys(NAMES), ...STATIONS.map((s) => s.id)].sort())
   for (const s of SEALS) assert.ok(MOTIF[s.id], s.id)
   for (const [id, m] of Object.entries(MOTIF)) assert.doesNotMatch(`${m!.f}${m!.s}`, /NaN|undefined|Infinity/, id)
 })

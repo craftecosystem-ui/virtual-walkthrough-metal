@@ -11,7 +11,7 @@ function Missing() { const { t } = useT(); return <div className="st-station__no
 const get = (f: () => Promise<{ default: ComponentType<PanelProps> }>) => lazy(() => f().catch((e: unknown) => { console.warn('[stone] panel', e); return { default: Missing as ComponentType<PanelProps> } }))
 const PANELS: Record<Station['kind'], ComponentType<PanelProps>> = {
   making: Missing,
-  game: Missing,
+  game: get(() => import(/* turbopackOptional: true */ '../games/Panel')),
   market: get(() => import(/* turbopackOptional: true */ '../market/Panel')),
 }
 class Guard extends Component<{ children: ReactNode }, { broken: boolean }> {
