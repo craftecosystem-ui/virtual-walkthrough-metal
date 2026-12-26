@@ -34,11 +34,13 @@ export function placed(plan, room, list, told) {
   const by = new Map(next.map((s) => [s.id, s])); return { faults, notes, moved: next.map((s) => { const w = own.find((o) => o.id === s.id); return { id: s.id, by: Math.hypot(s.x - w.x, s.z - w.z) } }), plan: { ...plan, stands: plan.stands.map((s) => by.get(s.id) ?? s) } }
 }
 
-/** A stand may tell the place of its work in `small` and that of an enlargement in `large`. The engine reads the work's place from the stand itself. */
-export const levelled = (stands) => stands && Object.fromEntries(Object.entries(stands).map(([k, s]) => {
+/** Some rooms give the height of a work over their floor, some in the measure of the whole plan (The Fire, whose floor lies at -9 m). The engine wants it over the floor: what lies nearer to the top of the stand is meant. */
+const over = (y, top, floor) => { const own = Math.round((y - floor) * 1e4) / 1e4, off = (v) => (Number.isFinite(top) ? Math.abs(v - top) : v >= -0.001 && v < 6 ? 0 : 9); return off(own) < off(y) ? own : y }
+/** A stand may tell the place of its work in `small` and that of an enlargement in `large`. The engine reads the work's place from the stand itself. `floors`: how high the floor of each stand lies. */
+export const levelled = (stands, floors = {}) => stands && Object.fromEntries(Object.entries(stands).map(([k, s]) => {
   const { small, large, ...more } = s; if (!small) return [k, s]
   const clean = (q) => ({ turn: q.turn, ...(q.pose && { pose: q.pose }), ...(q.shift && { shift: q.shift }) }), { pose: _, shift: __, ...rest } = more
-  return [k, { ...rest, top: small.at[1], at: [small.at[0], small.at[2]], ...clean(small), work: small.file, ...(large && { large: { file: large.file, at: large.at, ...clean(large), scale: large.scale } }) }]
+  return [k, { ...rest, top: over(small.at[1], s.top, floors[k] ?? 0), at: [small.at[0], small.at[2]], ...clean(small), work: small.file, ...(large && { large: { file: large.file, at: large.at, ...clean(large), scale: large.scale } }) }]
 }))
 /** The stands without the names of works that are not to be shown (`refused`): such a stand stays empty, and nothing tells the visitor's machine what the room was built for. */
 export const unnamed = (stands, refused) => stands && Object.fromEntries(Object.entries(stands).map(([k, s]) => { if (!refused.includes(s.work)) return [k, s]; const { work: _, large: __, ...rest } = s; return [k, rest] }))
