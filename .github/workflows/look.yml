@@ -39,7 +39,32 @@ defaults:
     working-directory: museum
 
 jobs:
+  needed:
+    name: is it needed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.ask.outputs.go }}
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      # a push that also changes the rooms gets its look from "rooms", with the new ones; here the last ones would stand beside a newer list of works
+      - id: ask
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWN: ${{ github.workflow == 'look' && github.event_name == 'push' }}
+        run: |
+          go=1
+          if [ "$OWN" = true ]; then
+            sleep 30
+            n=$(gh run list -R "$GITHUB_REPOSITORY" -w rooms -c "$GITHUB_SHA" --json databaseId --jq length)
+            if [ "$n" -gt 0 ]; then go=0; echo "rooms makes this look itself"; fi
+          fi
+          echo "go=$go" >> "$GITHUB_OUTPUT"
   look:
+    needs: needed
+    if: needs.needed.outputs.go == '1'
     name: the site in a browser, ${{ matrix.part }}
     runs-on: macos-15
     timeout-minutes: 90
