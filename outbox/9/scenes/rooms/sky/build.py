@@ -314,6 +314,11 @@ WIRES = {"sky-west-5": (.015, ((.0084, .0085), (.0080, .0040), (.0064, .0024), (
          "sky-west-6": (.012, ((.0149, .0085), (.0144, .0035), (.0120, .0013), (.0040, .0012), (-.0040, .0013), (-.0066, .0040), (-.0086, .0100), (-.0113, .0200), (-.0127, .0290)))}
 
 
+# the pedometer has a sprung clip under its back. On it the case would lean by ten degrees, so it lies level on four pins beside the clip, whose tip hangs two millimetres over the block.
+# Its turn (rows first), how high it is lifted, and the pins: to the work's right, to the visitor, and their height; measured on the model
+LEVEL = {"sky-west-4": dict(pose=[[.98450, .17537, 0], [-.17534, .98435, -.01745], [-.00306, .01718, .99985]], lift=.0061, pins=[(-.042, -.0205), (-.042, .0205), (.056, -.0215), (.056, .0215)], high=.0140)}
+
+
 def holder(R, id_, top, sign):
     """What keeps a work from rolling or falling: a collar on three legs round the upright tube, two low arcs beside the round back of the watch."""
     n = unit(np.array([top[0], 0, top[2]])) * sign
@@ -329,6 +334,8 @@ def holder(R, id_, top, sign):
         c = top + n * (SECOND[id_][2] - .070)
         R.turned("top", soften([(.011, 0), (.011, .0022, .001), (.004, .0035)], .001, 2), c, 12, dens=3.6)
         R.tube("top", [c - t * .015 + up * .0068, c + up * .0068, c + t * .015 + up * .0068], .0034, 8, dens=3.6)
+    for u, z in LEVEL.get(id_, {}).get("pins", ()):  # the west is built mirrored: the work's right is -t here
+        R.turned("top", [(.0042, 0), (.0042, .0012), (.0024, .0024), (.0024, LEVEL[id_]["high"] - .0004), (.0018, LEVEL[id_]["high"]), (0, LEVEL[id_]["high"])], top - t * u + n * z, 10, dens=3.6)
     if id_ in WIRES:                                 # two bent wires under a watch that stands on its edge: a low tip before it, a long arm behind
         x, line = WIRES[id_]
         for e in (-1, 1):
@@ -370,7 +377,7 @@ def cut(id_, r):
     return tuple(max(.13, v / 2 + .08) for v in (w, d))
 
 
-LAMP = {"sky-west-12": 7.5, "sky-west-10": 19, "sky-west-9": 16, "sky-west-4": 5.6, "sky-east-2": 3.2, "sky-west-11": 7, "sky-west-5": 5.5, "sky-west-6": 5, "sky-west-3": 5, "sky-west-2": 4.4, "sky-east-3": 5.5, "sky-east-4": 5, "sky-east-5": 10, "sky-east-6": 8.5, "sky-east-7": 8.5, "sky-east-8": 8, "sky-east-9": 8, "sky-east-10": 5.2, "sky-east-11": 15}      # where the measured brightness asks for another lamp
+LAMP = {"sky-west-12": 7.5, "sky-west-10": 19, "sky-west-9": 16, "sky-west-4": 5.6, "sky-east-2": 3.2, "sky-west-11": 7, "sky-west-5": 5.5, "sky-west-6": 5, "sky-west-3": 5, "sky-west-2": 5.6, "sky-east-3": 5.5, "sky-east-4": 5, "sky-east-5": 10, "sky-east-6": 8.5, "sky-east-7": 8.5, "sky-east-8": 8, "sky-east-9": 8, "sky-east-10": 5.2, "sky-east-11": 15}      # where the measured brightness asks for another lamp
 # which work stands where
 PLACE = {"sky-herald-south": "ef00e052", "sky-herald-north": "2ca7ae8b",
          **{f"sky-east-{k}": w for k, w in enumerate("45cf60e5 d15e8aac 526ba97f 0be9c38a 1cd8e324 47a8a79e bf69eb00 ec93d69f acefc3a7 41e23659 51fbdc98 37fd0d10".split(), 1)},
@@ -439,7 +446,8 @@ def gallery(R, west):
                 turn = round(math.degrees(math.atan2(e * STAND[id_]["x"], e * STAND[id_]["z"])), 1)
             n = unit(np.array([top[0], 0, top[2]])) * sign
             two = second(id_) if id_ in SECOND else None
-            R.guests.append(dict(stand=id_, work=w, at=[float(v) for v in top + (n * SECOND[id_][1] if id_ in SECOND else 0)], size=size, turn=turn))
+            flat = LEVEL.get(id_)
+            R.guests.append(dict(stand=id_, work=w, at=[float(v) for v in top + (n * SECOND[id_][1] if id_ in SECOND else 0) + (np.array([0, flat["lift"], 0]) if flat else 0)], size=size, turn=turn, **({"pose": flat["pose"]} if flat else {})))
             if two:
                 R.guests.append(dict(stand=id_, work=SECOND[id_][0], at=[float(v) for v in top + n * SECOND[id_][2]], size=two, turn=turn))
     warm = .85
@@ -584,10 +592,10 @@ def room():
 
 
 def faces(R):
-    """For the program, in the form that Bronze and the Lamp write: which work stands on a stand, the place of its lowest point in the house, and which way it looks (degrees about the upright; 0 to +z, 90 to +x). "second" is the other work of a stand."""
+    """For the program, in the form that Bronze and the Lamp write: which work stands on a stand, the place of its lowest point in the house, and which way it looks (degrees about the upright; 0 to +z, 90 to +x). "second" is the other work of a stand; "pose" a turn of the work in its own axes before that, rows first."""
     for g in R.guests:
         q = R.stands[g["stand"]]
-        say = {"file": g["work"], "at": [round(float(v), 4) for v in g["at"]], "turn": round(float(g["turn"]) % 360, 2)}
+        say = {"file": g["work"], "at": [round(float(v), 4) for v in g["at"]], "turn": round(float(g["turn"]) % 360, 2), **({"pose": g["pose"]} if "pose" in g else {})}
         q.update({"second": {"small": say}} if "small" in q else {"turn": say["turn"], "small": say})
     lost = [k for k, q in R.stands.items() if "small" not in q]
     assert not lost, lost
