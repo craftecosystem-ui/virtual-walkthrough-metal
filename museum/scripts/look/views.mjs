@@ -20,12 +20,20 @@ const mirror = () => {
   for (let r = 0; r < h; r++) for (let q = 0; q < w; q++) { const from = ((h - 1 - r) * w + q) * 4, to = (r * w + q) * 4, a = half(d[from + 3]); for (let k = 0; k < 3; k++) { const v = half(d[from + k]); i.data[to + k] = 255 * Math.sqrt(v / (1 + v)) } if (a < 0.02) i.data[to + 1] = 160; i.data[to + 3] = 255 }
   x.putImageData(i, 0, 0); return c.toDataURL('image/png')
 }
+/** The plain walls that stand in for what is not built, as far as they are drawn before this eye. A visitor may see none. */
+const plain = () => {
+  const e = window.__museum.engine, c = e.camera, root = e.plain?.root, out = []; if (!root) return out; c.updateMatrixWorld()
+  const seen = c.projectionMatrix.clone().multiply(c.matrixWorldInverse), walk = (o) => { if (!o.visible) return; const g = o.isMesh && o.geometry, n = g ? (g.index?.count ?? g.getAttribute('position')?.count ?? 0) : 0
+    if (n) { g.boundingBox || g.computeBoundingBox(); const b = g.boundingBox, q = []; for (let i = 0; i < 8; i++) { const v = b.min.clone(); if (i & 1) v.x = b.max.x; if (i & 2) v.y = b.max.y; if (i & 4) v.z = b.max.z; v.applyMatrix4(o.matrixWorld); const m = seen.elements; q.push([0, 1, 2, 3].map((r) => m[r] * v.x + m[r + 4] * v.y + m[r + 8] * v.z + m[r + 12])) } if (![0, 1].some((k) => q.every((p) => p[k] > p[3]) || q.every((p) => p[k] < -p[3])) && !q.every((p) => p[3] <= 0)) out.push(`${o.name || o.parent?.name || 'part'} ${n / 3}`) }
+    for (const k of o.children) walk(k) }
+  walk(root); return out
+}
 for (const room of rooms) {
   // a browser for each room: a hosted Mac has little memory for pictures, and one room that is lost shall not cost the others
   const b = await pp.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, protocolTimeout: 600000, defaultViewport: { width: W, height: H, deviceScaleFactor: 2 }, args: ['--mute-audio', '--no-sandbox', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', `--use-angle=${process.platform === 'darwin' ? 'metal' : 'default'}`] })
   try {
     const p = await b.newPage(), first = all.find((v) => v.room === room); p.on('pageerror', (e) => { wrong++; console.log(`WRONG ${room}: ${String(e.message ?? e).slice(0, 300)}`) })
-    await p.goto(`${base}/gallery?lang=en&noanalytics&nolive&quality=${tier}&autostart&noarrival&hour=day${gleam ? `&gleam=${gleam}` : ''}&room=${['house', 'voice', 'body', 'lamp', 'crown', 'sky'].includes(room) ? 'link' : room}`, { waitUntil: 'domcontentloaded', timeout: 120000 })
+    await p.goto(`${base}/gallery?lang=en&noanalytics&nolive&quality=${tier}&autostart&noarrival&hour=day${gleam ? `&gleam=${gleam}` : ''}&room=${['house', 'voice', 'body', 'lamp', 'crown', 'sky', 'market', 'crossings', 'outside'].includes(room) ? 'link' : room}`, { waitUntil: 'domcontentloaded', timeout: 120000 })
     await p.waitForFunction(() => window.__museum?.store.getState().phase === 'entered', { timeout: 420000, polling: 500 })
     p.on('console', (m) => { if (/shader|program|GLSL/i.test(m.text())) { wrong++; console.log(`WRONG ${room}: ${m.text().slice(0, 1500)}`) } }); await p.evaluate(() => { window.__museum.engine.gl.debug.checkShaderErrors = true })
     const go = (v) => p.evaluate((q, fov) => { const e = window.__museum.engine; e.teleport(q.x, q.z, q.yaw, q.pitch, q.y); e.fov = fov; if (q.room === 'crown') { const g = e.gong; g.at = g.to = g.stops.length; g.y = g.dock; g.v = g.dy = g.gate = 0; g.state = 'open' } }, v, (2 * Math.atan(Math.tan((v.fov * Math.PI) / 360) / (W / H)) * 180) / Math.PI)
@@ -34,6 +42,7 @@ for (const room of rooms) {
       await go(v); await wait(1200); const rest = await p.waitForFunction(() => { const e = window.__museum?.engine; return e?.house.idle && e.works.idle && e.whole && e.post.fade >= 1 && e.post.shut >= 1 }, { timeout: 240000, polling: 500 }).then(() => true, () => false); await wait(v.name.startsWith('stroke') ? 600 : 2500)
       const s = await p.evaluate(() => { const e = window.__museum?.engine, c = e?.camera; return e ? { zone: window.__museum.store.getState().zone, eye: c.position.toArray().map((n) => +n.toFixed(2)), here: e.house.suites.filter((q) => q.state === 'here').map((q) => q.id), triangles: e.stats.triangles, calls: e.stats.calls } : null })
       const off = s ? Math.hypot(s.eye[0] - v.x, s.eye[2] - v.z) : 9, ok = rest && s && s.here.includes(room) && off < 0.3; if (!ok) wrong++; console.log(ok ? 'ok   ' : 'WRONG', `${room}-${v.name}`, JSON.stringify(s), off < 0.3 ? '' : `stands ${off.toFixed(1)} m from its place`); await p.screenshot({ path: path.join(out, `${room}-${v.name}.png`) })
+      const stand = await p.evaluate(plain).catch(() => []); if (stand.length) { wrong++; console.log(`WRONG ${room}-${v.name}: plain walls stand in: ${stand.join(', ')}`) }
       const under = gleam || v.name.startsWith('stroke') ? null : await p.evaluate(mirror).catch((e) => { console.log(`no mirror of ${room}-${v.name}: ${String(e.message ?? e).slice(0, 200)}`); return null }); if (under) fs.writeFileSync(path.join(out, `${room}-${v.name}-mirror.png`), Buffer.from(under.split(',')[1], 'base64'))
     }
   } catch (e) { wrong++; console.log(`WRONG ${room}: ${String(e.message ?? e).slice(0, 300)}`) } finally { await b.close().catch(() => {}) }

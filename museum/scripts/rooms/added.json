@@ -29,7 +29,7 @@
       {"what":"counter stall-8","floor":15.4,"high":1.2,"poly":[[-51.0416,-36.3821],[-52.8534,-33.696],[-53.7405,-34.2943],[-51.9287,-36.9804]]}
     ]
   },
-  "voice": { "polished": { "skins": ["v-floor"], "y": 29.8 }, "unbuilt": { "bake": "8fb80bb", "stands": ["voice-west-8"] } },
+  "voice": { "polished": { "skins": ["v-floor"], "y": 29.8 } },
   "market": { "radial": "market-(?:east|west)-[1-7]" },
   "bronze": { "outer": { "of": "wall", "wears": "wall" } },
   "thread": { "outer": { "of": "body", "wears": "body" } },

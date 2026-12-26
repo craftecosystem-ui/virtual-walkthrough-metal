@@ -6,12 +6,12 @@ a room named in `scripts/rooms/waiting.json` is packed but not shown until someb
 
 State of 27 December 2026, in the night.
 
-**Rooms that open:** Lamp, Market, Sky, Silver, House, Bidri, Thread, Iron, Bronze, Brass, Copper, Fire, Voice, Crown and Body, with the crossings and the outside in their bakes `2`. Field, Gold, Round, Lip and the landings follow when they are accepted. The shaft's mouth is packed and waits: the storeys of the shaft above it are still plain.
+**Rooms that open:** Lamp, Market, Sky, Silver, House, Bidri, Thread, Iron, Bronze, Brass, Copper, Fire, Voice, Crown and Body, with the crossings and the outside in their bakes `2`. Field, Gold, Round, Lip and the landings follow when they are accepted. The shaft's mouth stays closed at the opening. `scripts/look/views.mjs` fails when plain walls that stand in for it, or for anything else not built, are drawn before a visitor.
 
 **Works for drawing.** A work whose file lies in an archive for drawing (`-draw`) may be served only when `scripts/deploy/proven.json` names it: its archive with its sum, the sum of every file, the run of `proof of works` that drew it, and that somebody looked at the picture. `scripts/look/prove.mjs` writes that line, the packing checks each sum, and a test guards it.
 A stand whose work is not proven stays empty. A room with fewer than half of its works stays closed (`node scripts/deploy/rooms.mjs shown`). About 177 works wait for this proof.
 
-**Works that stay out for now:** the fire engine `57d0d360` and the Apollo clock `3c15c147`, because no bake has built their stands (`unbuilt` in `scripts/rooms/added.json`); the works of the Round whose near files are in no release.
+**Works that stay out for now:** the works of the Round whose near files are in no release. The fire engine `57d0d360` stands in the Fire at `fire-engine`, the Apollo clock `3c15c147` on its own table in the Voice; both wait for their proof only.
 
 ## Rooms and works
 
