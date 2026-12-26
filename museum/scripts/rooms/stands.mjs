@@ -40,14 +40,15 @@ const over = (y, top, floor) => { const own = Math.round((y - floor) * 1e4) / 1e
 export const levelled = (stands, floors = {}) => stands && Object.fromEntries(Object.entries(stands).map(([k, s]) => {
   const { small, large, ...more } = s; if (!small) return [k, s]
   const clean = (q) => ({ turn: q.turn, ...(q.pose && { pose: q.pose }), ...(q.shift && { shift: q.shift }) }), { pose: _, shift: __, ...rest } = more
-  return [k, { ...rest, top: over(small.at[1], s.top, floors[k] ?? 0), at: [small.at[0], small.at[2]], ...clean(small), work: small.file, ...(large && { large: { file: large.file, at: large.at, ...clean(large), scale: large.scale } }) }]
+  const second = more.second?.small && { work: more.second.small.file, at: more.second.small.at, ...clean(more.second.small), ...(more.second.large && { large: { file: more.second.large.file, at: more.second.large.at, ...clean(more.second.large), scale: more.second.large.scale } }) }
+  return [k, { ...rest, ...(second && { second }), top: over(small.at[1], s.top, floors[k] ?? 0), at: [small.at[0], small.at[2]], ...clean(small), work: small.file, ...(large && { large: { file: large.file, at: large.at, ...clean(large), scale: large.scale } }) }]
 }))
 /** The stands without the names of works that are not to be shown (`refused`): such a stand stays empty, and nothing tells the visitor's machine what the room was built for. */
-export const unnamed = (stands, refused) => stands && Object.fromEntries(Object.entries(stands).map(([k, s]) => { if (!refused.includes(s.work)) return [k, s]; const { work: _, large: __, ...rest } = s; return [k, rest] }))
+export const unnamed = (stands, refused) => stands && Object.fromEntries(Object.entries(stands).map(([k, q]) => { const { second, ...one } = q, s = second && refused.includes(second.work) ? one : q; if (!refused.includes(s.work)) return [k, s]; const { work: _, large: __, ...rest } = s; return [k, rest] }))
 /** What is wrong between the stands of a room and the works that belong on them. `says`: the words of a work. */
 export function strangers(stands, works, says = () => '') {
   const WORDS = ['', '', 'twice|two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen'], out = []
-  for (const [k, s] of Object.entries(stands ?? {})) {
+  for (const [k, s] of Object.entries(stands ?? {}).flatMap(([k, s]) => (s.second ? [[k, s], [k, s.second]] : [[k, s]]))) {
     if (!s.work) continue; const here = works.filter((w) => w.slot === k).map((w) => w.id); if (!here.includes(s.work)) out.push(`${k}: the room was built for ${s.work}, the collection has ${here.join(', ') || 'nothing'} there`)
     if (!s.large) continue; const { file, scale } = s.large; if (!(scale > 1 && scale <= 20)) { out.push(`${k}: an enlargement of ${scale} times`); continue } if (file !== s.work && !file.startsWith(`${s.work}-`)) out.push(`${k}: the enlargement ${file} is not of ${s.work}`)
     const text = says(s.work); if (text && !new RegExp(`enlarged[^.]*\\b(${WORDS[scale] ?? scale}|${scale})\\b`).test(text)) out.push(`${k}: the label of ${s.work} does not say that it is enlarged ${scale} times`)

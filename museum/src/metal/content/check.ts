@@ -3,7 +3,7 @@ import { hourAt, sunHeight } from '../sky/sun'
 import { isOwn } from '../world/cases'
 import { PIECES } from '../world/collection'
 import { NEAR } from '../world/layout'
-import { groundY, SLOT_BY_ID } from '../world/plan'
+import { groundY, PLANNED } from '../world/plan'
 import { checkFit, unreachable } from './fit'
 import { LICENSES, type Dims, type FilmStop, type Hour, type OpeningHour, type Problem, type StonePiece } from './types'
 
@@ -24,7 +24,7 @@ export const hourFor = (o: OpeningHour, now = new Date()): Hour => {
 
 export const TEXT_MAX = { title: 120, place: 120, date: 120, material: 120, text: 1200, credit: 240, source: 500, releaseNote: 600 } as const
 export const RANGE = { height: [0.001, 40], real: [0.001, 40], below: [0, 40], mount: [0, 10], turn: [-180, 180], warmth: [1800, 9000], light: [0, 3], polish: [0, 1] } as const
-const MODEL_RE = /^(\/pieces\/[a-z0-9][a-z0-9.-]*|(\/media\/|https:\/\/)[^\s?#]+\.glb)$/i
+const MODEL_RE = /^(\/pieces\/[a-z0-9][a-z0-9_.-]*|(\/media\/|https:\/\/)[^\s?#]+\.glb)$/i
 
 export const isBundledModel = (m: string) => m.startsWith('/pieces/')
 export const heldModels = new Set(PIECES.filter((p) => p.held).map((p) => p.model))
@@ -59,7 +59,7 @@ export function normalizePiece(v: unknown): StonePiece {
   if (source && !/^https:\/\/[^\s]+$/i.test(source)) no('source', 'The source must be an https address.')
   if (v.tint !== undefined && v.tint !== '' && !/^#[0-9a-f]{6}$/i.test(String(v.tint))) no('tint', 'The tint must be a colour like #8a8378.')
   const slot = v.slot === undefined || v.slot === null ? '' : typeof v.slot === 'string' ? v.slot : no('slot', 'Choose where it stands.')
-  if (slot && !SLOT_BY_ID[slot]) no('slot', `“${slot}” is not a place in this building.`)
+  if (slot && !PLANNED.has(slot)) no('slot', `“${slot}” is not a place in this building.`)
   const p: StonePiece = {
     id: v.id, kind: 'stone-piece', title, place: s('place'), date: s('date'), material: s('material'), text: s('text'), slot, model,
     height: n('height') ?? no('height', 'Set the height it is shown at.'), credit: s('credit'), confirmed: flag('confirmed', false), visible: flag('visible', true),

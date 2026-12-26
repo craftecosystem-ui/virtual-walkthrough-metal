@@ -120,7 +120,9 @@ export type Stand = 'plinth' | 'floor'
 export interface Tilt { by: number; to: 'front' | 'back' | 'left' | 'right' }
 /** An enlargement that a room holds behind or above a work: its file, its foot in metres, how it is turned, and how many times it is enlarged. */
 export interface Large { file: string; at: Size3; turn: number; pose?: number[][]; shift?: number[]; scale: number }
-export interface Slot { id: string; room: string; zone: ZoneId; x: number; z: number; yaw: number; tilt?: Tilt; pose?: number[][]; shift?: number[]; case?: Size3; large?: Large; stand: Stand; y: number; r: number; sacred?: boolean; image?: boolean; herald?: boolean }
+/** The second work of an open stand, with its own place in metres and its own enlargement. */
+export interface Second { work: string; at: Size3; turn: number; pose?: number[][]; shift?: number[]; large?: Large }
+export interface Slot { id: string; room: string; zone: ZoneId; x: number; z: number; yaw: number; tilt?: Tilt; pose?: number[][]; shift?: number[]; case?: Size3; large?: Large; /** Two works lie here in the open: nothing is drawn round them. */ open?: boolean; second?: Second; stand: Stand; y: number; r: number; sacred?: boolean; image?: boolean; herald?: boolean; /** The room as it is built has no place for the work of this stand. */ bare?: boolean }
 const PLINTH = 0.95
 const roomBy = new Map(LAYOUT.rooms.map((r) => [r.id, r])), outs = new Map(LAYOUT.rooms.map((r) => [r.id, outline(r.shape)]))
 const faces = (s: DrawnStand): number => {
@@ -131,10 +133,18 @@ const faces = (s: DrawnStand): number => {
 }
 export const SLOTS: Slot[] = PLAN.stands.filter((s) => roomBy.has(s.room)).map((s) => ({ id: s.id, room: s.room, zone: roomBy.get(s.room)!.zone, x: s.x, z: s.z, yaw: ((faces(s) % 360) + 360) % 360, stand: 'plinth', y: s.floor + PLINTH, r: s.r, ...(s.sacred ? { sacred: true } : {}), ...(s.image ? { image: true } : {}), ...(s.herald ? { herald: true } : {}) }))
 export const SLOT_BY_ID: Record<string, Slot> = Object.fromEntries(SLOTS.map((s) => [s.id, s]))
+/** Every stand of the plan, also those in rooms that are not open yet. */
+export const PLANNED: ReadonlySet<string> = new Set(PLAN.stands.map((s) => s.id))
 /** The beds of the great machines. The machines belong to the room and not to the collection, so they stand in the way whether or not a work is named for the place. */
 export const bedsOf = (part: Part) => PLAN.stands.filter((s) => s.level === 'fire' && s.r > 1.5 && part(s.room)).map((s) => ({ room: s.room, x: s.x, z: s.z, r: s.r, y0: s.floor - 0.2, y1: s.floor + 3 }))
 const FOOT: Record<string, number> = Object.fromEntries(PLAN.stands.map((s) => [s.id, s.floor]))
-export function raise(id: string, top: number, at?: [number, number], turn?: number, tilt?: Tilt, hold?: { pose?: number[][]; shift?: number[]; case?: number[]; large?: Large }) { const s = SLOT_BY_ID[id]; if (!s || !(top >= 0 && top < 6)) return; s.y = FOOT[id] + top; if (at) { s.x = at[0]; s.z = at[1] } if (turn !== undefined) s.yaw = (((180 - turn) % 360) + 360) % 360; if (tilt && tilt.by > 0 && tilt.by <= 90 && ['front', 'back', 'left', 'right'].includes(tilt.to)) s.tilt = { by: tilt.by, to: tilt.to }; else delete s.tilt; if (hold?.pose && isTurn(hold.pose)) s.pose = hold.pose; else delete s.pose; if (hold?.shift?.length === 3 && hold.shift.every((v) => Math.abs(v) < 6)) s.shift = hold.shift; else delete s.shift; if (hold?.case && isCase(hold.case)) s.case = hold.case; else delete s.case; if (hold?.large && hold.large.scale > 1 && (!hold.large.pose || isTurn(hold.large.pose))) s.large = hold.large; else delete s.large }
+export function raise(id: string, top: number, at?: [number, number], turn?: number, tilt?: Tilt, hold?: { pose?: number[][]; shift?: number[]; case?: number[]; open?: boolean; second?: Second; large?: Large }) { const s = SLOT_BY_ID[id]; if (!s || !(top >= 0 && top < 6)) return; s.y = FOOT[id] + top; if (at) { s.x = at[0]; s.z = at[1] } if (turn !== undefined) s.yaw = (((180 - turn) % 360) + 360) % 360; if (tilt && tilt.by > 0 && tilt.by <= 90 && ['front', 'back', 'left', 'right'].includes(tilt.to)) s.tilt = { by: tilt.by, to: tilt.to }; else delete s.tilt; if (hold?.pose && isTurn(hold.pose)) s.pose = hold.pose; else delete s.pose; if (hold?.shift?.length === 3 && hold.shift.every((v) => Math.abs(v) < 6)) s.shift = hold.shift; else delete s.shift; if (hold?.case && isCase(hold.case) && !hold.open) s.case = hold.case; else delete s.case; if (hold?.open) s.open = true; else delete s.open; if (hold?.open && hold.second?.at.length === 3 && hold.second.at.every(Number.isFinite) && (!hold.second.pose || isTurn(hold.second.pose))) s.second = hold.second; else delete s.second; if (hold?.large && hold.large.scale > 1 && (!hold.large.pose || isTurn(hold.large.pose))) s.large = hold.large; else delete s.large }
+
+/** The place of a work: that of its stand, or its own where it is the second work there. */
+export function slotOf(p: { id: string; slot: string }): Slot | undefined {
+  const s = SLOT_BY_ID[p.slot], two = s?.second; if (!two || two.work !== p.id) return s
+  return { ...s, x: two.at[0], y: two.at[1], z: two.at[2], yaw: (((180 - two.turn) % 360) + 360) % 360, pose: two.pose, shift: two.shift, tilt: undefined, large: two.large, second: undefined }
+}
 
 export interface Station { id: string; kind: 'making' | 'game' | 'market'; zone: ZoneId; x: number; z: number; y: number; yaw: number; r: number; name: string; line: string }
 export const STATIONS: Station[] = []

@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { heavyFar, list, trianglesOf } from '../../scripts/deploy/gather.mjs'
+
+const far = list().far!, three = ['si-c7c58ff8', 'd9b3c2dd', '55a10e60']
+test('a far file has 5,000 triangles at most; three works by name have up to 10,000', () => {
+  assert.equal(far.most, 5000); assert.deepEqual(far.named, Object.fromEntries(three.map((id) => [id, 10000])))
+  assert.deepEqual(heavyFar({ a: 5000, ...Object.fromEntries(three.map((id) => [id, 10000])) }, far), [])
+  assert.deepEqual(heavyFar({ a: 5001, constructor: 5001 }, far).map((h) => h.id), ['a', 'constructor']); assert.deepEqual(heavyFar({ d9b3c2dd: 10001 }, far), [{ id: 'd9b3c2dd', triangles: 10001, most: 10000 }])
+})
+test('the triangles are read from the file, a shape that is used twice counts twice', () => {
+  const g = Buffer.from(JSON.stringify({ nodes: [{ mesh: 0 }, { mesh: 0 }, {}], meshes: [{ primitives: [{ indices: 0, attributes: { POSITION: 1 } }, { attributes: { POSITION: 1 } }] }], accessors: [{ count: 30 }, { count: 9 }] })), b = Buffer.alloc(20 + g.length); b.writeUInt32LE(g.length, 12); g.copy(b, 20); assert.equal(trianglesOf(b), 26)
+})

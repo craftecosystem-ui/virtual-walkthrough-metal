@@ -14,14 +14,14 @@ export function GuideCard() {
   const { guide: g, sheet } = usePage(), prefs = usePrefs(), w = useT(), { t } = w, aloud = prefs.voice && prefs.sound, was = useRef(aloud)
   useEffect(() => { if (was.current !== aloud) { was.current = aloud; heed() } }, [aloud])
   if (!g) return null
-  const { title, text } = wordsAt(g.place, w, get().pieces), place = w.room(g.place.zone).name, walking = g.stage === 'walk' && !g.held, done = g.stage === 'done', { piece } = g.place
+  const { title, text, langs } = wordsAt(g.place, w, get().pieces), place = w.room(g.place.zone).name, walking = g.stage === 'walk' && !g.held, done = g.stage === 'done', { piece } = g.place
   return (
     <section className={`ui-tour ui-panel st-guide${planShown(prefs.plan) ? ' has-map' : ''}${sheet ? ' has-panel' : ''}`} aria-label={t('walk.title')} data-stage={g.stage} data-held={g.held ?? undefined}>
       <div className="ui-tour__top"><span className="ui-kicker">{t('walk.stop', { i: g.i + 1, n: g.n })}<span className="ui-tour__place"> · {place}</span></span>
         <button type="button" className="ui-icon-btn ui-tour__exit" aria-label={t('walk.end')} data-tip={`${t('walk.end')} · Esc`} onClick={stopGuide}><IconClose /></button></div>
       <div className="ui-tour__content" aria-live="polite" key={done ? 'done' : g.i}>
-        <h2 className="ui-tour__title">{done ? t('walk.done') : title}</h2>
-        {done ? <p className="ui-tour__text">{t('walk.done.text')}</p> : walking ? <p className="ui-tour__text ui-tour__text--muted"><span className="ui-tour__walking" aria-hidden="true" />{t('walk.going', { place })}</p> : g.stage === 'look' && !g.hush && text && <p className="ui-tour__text">{text}</p>}
+        <h2 className="ui-tour__title" lang={done ? undefined : langs?.title}>{done ? t('walk.done') : title}</h2>
+        {done ? <p className="ui-tour__text">{t('walk.done.text')}</p> : walking ? <p className="ui-tour__text ui-tour__text--muted"><span className="ui-tour__walking" aria-hidden="true" />{t('walk.going', { place })}</p> : g.stage === 'look' && !g.hush && text && <p className="ui-tour__text" lang={langs?.text}>{text}</p>}
         {g.held && <p className="ui-tour__paused">{t(g.held === 'asked' ? 'walk.held' : 'walk.strayed')} <button type="button" className="ui-info__link" onClick={goOn}>{t('walk.on')}</button></p>}
       </div>
       <div className="ui-tour__bar" aria-hidden="true"><div className="ui-tour__bar-fill" style={{ transform: `scaleX(${done ? 1 : (g.i + (g.stage === 'look' ? 1 : 0)) / g.n})` }} /></div>

@@ -38,7 +38,7 @@ export function Inspect() {
   useEffect(() => { if (near2.current && !closer) lens.current?.focus({ preventScroll: true }); near2.current = closer }, [closer])
   if (!p) return null
   const near = neighbours(p.id), move = (x: number, y: number) => { setLamp({ x, y }); current()?.lamp(x, y) }, src = sourceLink(p), lic = licenceUrl(p.license), owed = creditParts(p)
-  const kin = [...new Set(relatedTo(p.id))].flatMap((k) => { const q = k.trim() === p.id ? null : get().pieces.find((x) => x.id === k.trim() && !x.held && SLOT_BY_ID[x.slot] && !closed(SLOT_BY_ID[x.slot].zone)); return q ? [q] : [] }), sale = saleOf(p.id), heard = spokenWork(p.id, w.lang)
+  const kin = [...new Set(relatedTo(p.id))].flatMap((k) => { const q = k.trim() === p.id ? null : get().pieces.find((x) => x.id === k.trim() && !x.held && SLOT_BY_ID[x.slot] && !SLOT_BY_ID[x.slot].bare && !closed(SLOT_BY_ID[x.slot].zone)); return q ? [q] : [] }), sale = saleOf(p.id), heard = spokenWork(p.id, w.lang)
   const own = w.work(p)
   return (
     <aside ref={panel} className="ui-info is-open st-piece" data-shut={shut || undefined} aria-labelledby="st-piece-title"><div className="ui-info__sheet ui-panel">
@@ -50,9 +50,9 @@ export function Inspect() {
         <button type="button" className="ui-info__link st-only-small" aria-expanded={!shut} onClick={() => setShut(!shut)}>{t(shut ? 'work.read' : 'work.look')}</button></header>
       <div className="ui-info__body st-piece__body">
         <WorkLabel key={p.id} piece={p} />
-        {heard && <audio key={heard} className="st-heard" controls preload="none" src={heard} aria-label={own.title} />}
+        {heard && <audio key={heard} className="st-heard" controls preload="none" src={heard} lang={w.reads(p.title)} aria-label={own.title} />}
         <p className="st-row"><button ref={lens} type="button" className="st-btn st-btn--icon" aria-keyshortcuts="C" onClick={() => setPage({ closer: true })}><IconLens />{t('closer.open')}</button>{offered('card') && <button type="button" className="st-btn" onClick={() => void makeCard()}>{t('work.share')}</button>}{sale && <a className="st-btn" href={sale} {...(sale.startsWith('/') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}>{w.station('market-desk').name}</a>}</p>
-        {kin.length > 0 && <section aria-labelledby="st-kin-h"><h3 id="st-kin-h" className="ui-kicker">{t('bar.works')}</h3><ul className="ui-favs">{kin.map((q) => <li key={q.id} className="ui-favs__item"><button type="button" className="ui-favs__main st-work" onClick={() => visitPiece(q.id, true)}><span className="ui-favs__text"><span className="ui-favs__label">{w.room(SLOT_BY_ID[q.slot].zone).name}</span><span className="ui-favs__title">{w.work(q).title}</span></span></button></li>)}</ul></section>}
+        {kin.length > 0 && <section aria-labelledby="st-kin-h"><h3 id="st-kin-h" className="ui-kicker">{t('bar.works')}</h3><ul className="ui-favs">{kin.map((q) => <li key={q.id} className="ui-favs__item"><button type="button" className="ui-favs__main st-work" onClick={() => visitPiece(q.id, true)}><span className="ui-favs__text"><span className="ui-favs__label">{w.room(SLOT_BY_ID[q.slot].zone).name}</span><span className="ui-favs__title" lang={w.reads(q.title)}>{w.work(q).title}</span></span></button></li>)}</ul></section>}
         <InRoom key={p.id} piece={p} />
         {!p.confirmed && <p className="st-hint">{t('work.unconfirmed')}</p>}
         <section className="st-lamp" aria-labelledby="st-lamp-h"><h3 id="st-lamp-h">{t('lamp.title')}</h3>
@@ -67,7 +67,7 @@ export function Inspect() {
         <p className="ui-info__credit"><span lang="en">{owed[0]}{lic && owed[1] ? <a href={lic} target="_blank" rel="noopener noreferrer license">{owed[1]}</a> : owed[1]}{owed[2]}</span>{src && <> <a href={src} target="_blank" rel="noopener noreferrer">{t('work.source')}</a></>}</p>
         {online && offered('book') && <details className="st-notes" key={p.id} onToggle={(e) => setNotes(e.currentTarget.open)}><summary>{t('book.notes')}</summary>{notes && <Thread work={p.id} />}</details>}
       </div>
-      {near && <nav className="ui-info__foot st-next" aria-label={t('work.inroom')}><button type="button" className="st-btn" onClick={() => visitPiece(near[0].id, true)}><small>{t('work.previous')}</small>{w.work(near[0]).title}</button><button type="button" className="st-btn" onClick={() => visitPiece(near[1].id, true)}><small>{t('work.next')}</small>{w.work(near[1]).title}</button></nav>}
+      {near && <nav className="ui-info__foot st-next" aria-label={t('work.inroom')}><button type="button" className="st-btn" onClick={() => visitPiece(near[0].id, true)}><small>{t('work.previous')}</small><span lang={w.reads(near[0].title)}>{w.work(near[0]).title}</span></button><button type="button" className="st-btn" onClick={() => visitPiece(near[1].id, true)}><small>{t('work.next')}</small><span lang={w.reads(near[1].title)}>{w.work(near[1]).title}</span></button></nav>}
     </div></aside>
   )
 }
