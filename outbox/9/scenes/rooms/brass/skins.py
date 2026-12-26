@@ -2,8 +2,10 @@
 import math
 import sys
 import time
+from pathlib import Path
 
 import numpy as np
+from PIL import Image
 from scipy.ndimage import zoom
 from scipy.spatial import cKDTree
 
@@ -435,6 +437,15 @@ def body(p, z, px, cloud, mist, dirt):
     return c, r + .012 * mist, m, slope(z + .00005 * mist, px, True)
 
 
+def peacocks(t):
+    """The front of the sheet of place 9, laid flat from its scan, the gold and the engraved lines a little stronger."""
+    c = np.asarray(Image.open(Path(__file__).with_name("peacocks.jpg")).convert("RGB"), np.float32)[::-1] / 255
+    c = np.where(c > .04045, ((c + .055) / 1.055) ** 2.4, c / 12.92).astype(np.float32)
+    none = smooth(.012, .002, c.max(2))
+    gold = smooth(.06, .20, c[..., 0] - c[..., 2])
+    save(ME, "peacocks", mix(np.clip(c * 1.5, 0, .9), V(.020, .032, .026), none), .56 - .22 * gold, .55 * gold, np.zeros((*c.shape[:2], 2), np.float32), (.4576, .2288), t)
+
+
 def tiles(t):
     n, S = 1024, 1.2
     px = S / n
@@ -469,7 +480,9 @@ def tiles(t):
     Y = np.meshgrid(np.arange(n) * px, np.arange(n) * px)[1].astype(np.float32)
     save(ME, "bright", *body(.90 + .04 * cloud - .08 * smooth(1.2, 2.2, -cloud), .000005 * np.sin(TAU * Y / .0050), px, cloud, mist * .6, .03 + .10 * smooth(1, 2, -cloud)), (S, S), t)
     save(ME, "worn", *body(.44 + .06 * cloud, .000005 * np.sin(TAU * Y / .0050), px, cloud, mist * .6, .24 + .10 * smooth(.8, 2, -cloud)), (S, S), t)
-    save(ME, "inlay", *body(.80 + .10 * cloud, .00002 * mist, px, cloud, mist, .05), (S, S), t)
+    # trodden brass, brushed rather than polished: its lines are seen from everywhere, not only where they mirror a lamp
+    c, r, k, z = body(.80 + .10 * cloud, .00002 * mist, px, cloud, mist, .05)
+    save(ME, "inlay", c, np.clip(r + .16, 0, .60), k * .55, z, (S, S), t)
 
 
 def fence(t, w=768):
@@ -501,6 +514,6 @@ def fence(t, w=768):
 if __name__ == "__main__":
     t = table(ME)
     z = time.time()
-    for what in sys.argv[1:] or ["petal0", "petal1", "petal2", "petal3", "cap", "stone", "bands", "degrees", "ticks", "discs", "tiles", "fence"]:
+    for what in sys.argv[1:] or ["petal0", "petal1", "petal2", "petal3", "cap", "stone", "bands", "degrees", "ticks", "discs", "tiles", "peacocks", "fence"]:
         petal(t, int(what[-1])) if what.startswith("petal") else globals()[what](t)
     print(round(time.time() - z, 1), "s")
