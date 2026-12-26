@@ -7,7 +7,7 @@ import { checkFit, hasPlace } from '../../src/metal/content/fit'
 import type { StonePiece } from '../../src/metal/content/types'
 import { raise, SLOT_BY_ID, slotOf, type Slot } from '../../src/metal/world/plan'
 
-const told = JSON.parse(fs.readFileSync('scripts/rooms/stands/iron-bc912a0.json', 'utf8')) as Record<string, object>, all = levelled(told)!, id = 'iron-10', s = all[id], was = { ...SLOT_BY_ID[id] }, hammer = 'mon-ironhammerhead', hardy = 'mon-ironanvilhardy'
+const told = JSON.parse(fs.readFileSync('tests/unit/data/iron-bc912a0.json', 'utf8')) as Record<string, object>, all = levelled(told)!, id = 'iron-10', s = all[id], was = { ...SLOT_BY_ID[id] }, hammer = 'mon-ironhammerhead', hardy = 'mon-ironanvilhardy'
 const put = (q = s) => raise(id, q.top, q.at as [number, number], q.turn, undefined, q as never)
 after(() => { const q = SLOT_BY_ID[id] as unknown as Record<string, unknown>; for (const k of Object.keys(q)) delete q[k]; Object.assign(q, was) })
 
