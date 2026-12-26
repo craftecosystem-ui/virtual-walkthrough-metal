@@ -29,8 +29,13 @@ class Market(Ring):
     COARSE = .09
     stop = 1.0  # drawn at exposure 0
 
+    BROAD = {"counter": 4.5, "goods": 5, "cloth": 6, "lane": 6, "slits": 2, "ends": 5, "hall": 4, "lantern": 2.5, "row": 5}  # broad warm light against dark walls; the works' own lamps stay as they are
+
     def __init__(self):
         super().__init__(ID)
+
+    def light(self, name, kind, at, power, *a, **k):
+        super().light(name, kind, at, power * self.BROAD.get(name, 1), *a, **k)
 
     def roof(self, a, r0, r1):
         """Steps of 1.33 m, high and low by turns; in the riser between them a slit of day."""
@@ -153,14 +158,14 @@ class Market(Ring):
         u = a
         while u < b - .06:
             R = rng.uniform(.060, .105)
-            t = int(rng.integers(2, 5))
+            t = int(rng.integers(2, 4))
             h = R * .26
             p = line.put(np.array(u + R), y, np.array(d + rng.uniform(-.012, .012)))
             q = [(R * .45, 0)]
             for i in range(t):
                 q += [(R, R * .56 + h * i), (R * .90, R * .56 + h * i + .004)]
             q += [(0, q[-1][1] - R * .4)]
-            self.add(("brass", "tin", "brass", "steel")[int(rng.integers(0, 4))], turned(q, 7, tuple(p), size=R), "goods, stacked bowls", .5)
+            self.add(("brass", "tin", "brass", "steel")[int(rng.integers(0, 4))], turned(q, 6, tuple(p), size=R), "goods, stacked bowls", .5)
             u += 2 * R + rng.uniform(.004, .05)
 
     def hand(self, p, f, half, drop, lean=0.0, turn=0.0):
@@ -176,9 +181,9 @@ class Market(Ring):
         for x in (-1, 1):
             a = top_ + half * x * (e + lean * up)
             b = a - up * drop
-            for v in turned([(0, 0), (R * .55, .004), (R * .92, R * .20), (R, R * .30)], 16, tuple(b), size=R):
+            for v in turned([(0, 0), (R * .55, .004), (R * .92, R * .20), (R, R * .30)], 10, tuple(b), size=R):
                 self.add("brass", v, "hand scales", .4)
-            for v in turned([(R, R * .30), (R * .90, R * .21), (R * .5, .012), (0, .008)], 16, tuple(b), size=R):
+            for v in turned([(R, R * .30), (R * .90, R * .21), (R * .5, .012), (0, .008)], 10, tuple(b), size=R):
                 self.add("brass", v, "hand scales", .4)
             for j in range(3):
                 g = TAU * j / 3 + m
@@ -196,7 +201,6 @@ class Market(Ring):
             foot = y - .13 - 2.0 * R
             q = cutdown(curve(np.array([(0, 0), (R * .45, .02 * R), (R * .92, .42 * R), (R, .85 * R), (R * .80, 1.35 * R), (R * .56, 1.58 * R), (R * .60, 1.74 * R), (R * .78, 1.86 * R)]), 3), .007)
             self.add(skin, turned(q, 9, (x, foot, z), size=R * .7), "goods, pots", .5)
-            self.add(skin, turned([(R * .76, 1.85 * R), (R * .55, 1.72 * R), (R * .50, 1.56 * R), (0, 1.30 * R)], 9, (x, foot, z), size=R * .6), "goods, pots", .5)
             for s in (-1, 1):
                 self.stick(np.array([x + s * R * .70 * math.cos(m), foot + 1.82 * R, z + s * R * .70 * math.sin(m)]), p, .0035, n=4)
         elif kind == "ladle":
@@ -205,7 +209,6 @@ class Market(Ring):
             q = [(0, 0), (R * .55, .16 * R), (R * .92, .55 * R), (R, 1.0 * R)]
             o = (x, y - h - .9 * R, z)
             self.add(skin, turned(q, 9, o, size=R), "goods, ladles", .5)
-            self.add(skin, turned([(R * .97, 1.0 * R), (R * .88, .58 * R), (R * .52, .20 * R), (0, .05 * R)], 9, o, size=R), "goods, ladles", .5)
         elif kind in ("tray", "sieve"):
             R = (.150 if kind == "tray" else .115) * k
             self.add(skin, self.pan(down(.09 + 2 * R), R, m), "goods, trays", .8)
@@ -224,8 +227,8 @@ class Market(Ring):
             R = .070 * k
             q = [(R, 0), (R * 1.04, .06 * R), (R * .82, .45 * R), (R * .66, 1.1 * R), (R * .58, 1.55 * R), (R * .34, 1.82 * R), (0, 1.90 * R)]
             o = (x, y - .12 - 1.9 * R, z)
-            self.add(skin, turned(q, 11, o, size=R), "goods, bells", .5)
-            self.add(skin, turned([(0, 1.70 * R), (R * .52, 1.45 * R), (R * .60, 1.0 * R), (R * .96, .0)], 9, o, size=R), "goods, bells", .4)
+            self.add(skin, turned(q, 8, o, size=R), "goods, bells", .5)
+            self.add(skin, turned([(0, 1.70 * R), (R * .52, 1.45 * R), (R * .60, 1.0 * R), (R * .96, .0)], 8, o, size=R), "goods, bells", .4)
             self.stick(down(.125), p, .004, n=4)
             self.stick(down(.12 + .3 * R), down(.12 + 1.85 * R), .006, n=4)
 
@@ -271,9 +274,9 @@ class Market(Ring):
         return grid(P, M, np.stack([U, np.repeat((t * r)[:, None], n, 1)], -1))
 
     def pan(self, p, r, m, back=False):
-        t = np.linspace(0, TAU, 15)
-        k = np.array([1.0, .96, .80, .35, 0])
-        z = np.array([.035, .012, 0, .004, .006])
+        t = np.linspace(0, TAU, 12)
+        k = np.array([1.0, .93, .35, 0])
+        z = np.array([.035, .004, .004, .006])
         x, y = r * k[:, None] * np.sin(t), r + r * k[:, None] * np.cos(t)
         P = np.stack([x * math.cos(m) + z[:, None] * math.sin(m), y, x * math.sin(m) - z[:, None] * math.cos(m)], -1)
         face = np.array([math.sin(m), 0, -math.cos(m)])
@@ -484,45 +487,45 @@ class Market(Ring):
         c = tuple(C)
         # shackle and chain up to the vault
         for i in range(6):
-            self.add("steel", swing.link(C + up * (4.42 - .125 * i), up, i * np.pi / 2 + m, long=.165, wide=.090, thick=.0125, n=14, sides=6), "scale chains", .6)
+            self.add("steel", swing.link(C + up * (4.42 - .125 * i), up, i * np.pi / 2 + m, long=.165, wide=.090, thick=.0125, n=12, sides=5), "scale chains", .6)
         for v in turned([(.13, 4.53), (.13, 4.50), (.05, 4.47), (.03, 4.44), (0, 4.44)], 24, c, size=.08):
             self.add("steel", v, "scale beams", .6)
-        t = np.linspace(-1, 1, 29)
+        t = np.linspace(-1, 1, 23)
         L = C + up * y + half * t[:, None] * (e + lean * up) + (.13 * (1 - np.abs(t) ** 1.6))[:, None] * up
-        self.add("brass", swing.tube(L, np.interp(np.abs(t), [0, .05, .12, .55, .97, 1], [.060, .072, .048, .036, .024, .024]), 12, up=up), "scale beams", 1)
+        self.add("brass", swing.tube(L, np.interp(np.abs(t), [0, .05, .12, .55, .97, 1], [.060, .072, .048, .036, .024, .024]), 10, up=up), "scale beams", 1)
         for x in (-.55, -.12, .12, .55):  # collars where the beam was forged together
             p = C + up * (y + .13 * (1 - abs(x) ** 1.6)) + half * x * (e + lean * up)
             w = .062 if abs(x) < .3 else .050
-            for v in swing.spun(np.array([(w * .7, -.030), (w, -.022), (w * 1.08, 0), (w, .022), (w * .7, .030)]), p, e, 24):
+            for v in swing.spun(np.array([(w * .7, -.030), (w, -.022), (w * 1.08, 0), (w, .022), (w * .7, .030)]), p, e, 14):
                 self.add("brass", v, "scale beams", .8)
         for x in (-1, 1):
-            a = np.linspace(-.5 * np.pi, 1.25 * np.pi, 20)
-            r = np.linspace(.085, .030, 20)
+            a = np.linspace(-.5 * np.pi, 1.25 * np.pi, 14)
+            r = np.linspace(.085, .030, 14)
             K = C + up * y + half * x * (e + lean * up) + (r * np.cos(a))[:, None] * e * x + (.085 + r * np.sin(a))[:, None] * up
-            self.add("brass", swing.tube(K, np.linspace(.024, .010, 20), 8, up=g), "scale beams", .8)
+            self.add("brass", swing.tube(K, np.linspace(.024, .010, 14), 8, up=g), "scale beams", .8)
         for v in swing.spun(np.array([(0, -.090), (.070, -.084), (.088, -.060), (.088, .060), (.070, .084), (0, .090)]), C + up * (y + .13), g, 36):
             self.add("brass", v, "scale beams", 1)
         T = unit(up - lean * 6 * e)
         self.add("steel", swing.tube(np.array([C + up * (y + .20), C + up * (y + .20) + T * .34]), np.array([.014, .003]), 8), "scale beams", .5)
-        a = np.linspace(-.10 * np.pi, 1.10 * np.pi, 25)
+        a = np.linspace(-.10 * np.pi, 1.10 * np.pi, 15)
         for x in (-1, 1):
-            self.add("steel", swing.tube(C + up * (y + .30) + g * .060 * x + (.12 * np.cos(a))[:, None] * e + (.26 * np.sin(a))[:, None] * up, .011, 8, up=g), "scale beams", .5)
+            self.add("steel", swing.tube(C + up * (y + .30) + g * .060 * x + (.12 * np.cos(a))[:, None] * e + (.26 * np.sin(a))[:, None] * up, .011, 6, up=g), "scale beams", .5)
         R, Y0 = .76, 1.0
         poly = lambda p: [[round(float(p[0] + .80 * math.cos(v)), 3), round(float(p[2] + .80 * math.sin(v)), 3)] for v in np.linspace(0, TAU, 9)[:-1]]
         for x in (-1, 1):
             H = C + up * (y - .03) + half * x * (e + lean * up)
             b = H - up * (y - .03 - Y0)
             for i in range(3):
-                self.add("steel", swing.link(H - up * (.045 + .100 * i), up, i * np.pi / 2 + m, long=.135, wide=.075, thick=.010, n=14, sides=6), "scale chains", .5)
+                self.add("steel", swing.link(H - up * (.045 + .100 * i), up, i * np.pi / 2 + m, long=.135, wide=.075, thick=.010, n=10, sides=5), "scale chains", .5)
             N_ = H - up * .36
             for v in turned([(0, -.03), (.045, -.018), (.052, 0), (.028, .040), (0, .050)], 24, tuple(N_), size=.04):
                 self.add("brass", v, "scale chains", .5)
             dish = [(0, -.012), (R * .30, -.012), (R * .55, .004), (R * .78, .045), (R * .93, .105), (R * .985, .150), (R * 1.012, .152), (R * 1.012, .166), (R * .985, .168)]
-            for v in turned(dish, 60, tuple(b), size=R * .7):
+            for v in turned(dish, 48, tuple(b), size=R * .7):
                 self.add("brass", v, "goods, pans", 2)
             for v in turned([(0, 0), (R, .15)], 14, tuple(b), size=R * .7):
                 self.instead("brass", v, "pans from afar")
-            for v in turned([(R * .985, .168), (R * .955, .150), (R * .90, .105), (R * .75, .055), (R * .52, .014), (R * .28, 0), (0, 0)], 60, tuple(b), size=R * .7):
+            for v in turned([(R * .985, .168), (R * .955, .150), (R * .90, .105), (R * .75, .055), (R * .52, .014), (R * .28, 0), (0, 0)], 48, tuple(b), size=R * .7):
                 self.add("brass", v, "goods, pan insides", 2)
             for j in range(3):
                 h = TAU * j / 3 + m + (.5 if x < 0 else 1.2)
@@ -530,7 +533,7 @@ class Market(Ring):
                 d = unit(N_ - E)
                 self.add("steel", swing.tube(np.array([E + d * .12, N_]), .0070, 7), "scale chains", .5)
                 for i in range(1):
-                    self.add("brass", swing.link(E + up * .008 + d * .045, d, h, long=.110, wide=.055, thick=.0070, n=12, sides=5), "scale chains", .5)
+                    self.add("brass", swing.link(E + up * .008 + d * .045, d, h, long=.110, wide=.055, thick=.0070, n=8, sides=4), "scale chains", .5)
             if x < 0:
                 rng = np.random.default_rng(40 + k)
                 h = 0.0
@@ -543,27 +546,27 @@ class Market(Ring):
             else:
                 rng = np.random.default_rng(300 + k)
                 h = 0.012
-                for n, r, w in ((11, .43, .108), (8, .285, .098), (4, .130, .088), (1, 0, .085)):
+                for n, r, w in ((9, .41, .125), (5, .235, .115), (1, 0, .115)):
                     for i in range(n):
                         a = TAU * (i + .5 * (n % 3)) / n + m
-                        z = w * rng.uniform(.93, 1.0)
-                        self.weight(b + [r * math.sin(a), h, -r * math.cos(a)], z, 0 if n == 1 else 3, 26 if n == 1 else 14)
-                    h += .060 if n > 4 else .052
+                        z = w * rng.uniform(.95, 1.0)
+                        self.weight(b + [r * math.sin(a), h, -r * math.cos(a)], z, 0 if n == 1 else 3, 24 if n == 1 else 12)
+                    h += .085
             self.more.setdefault("blocked", []).append({"what": "pan of a scale", "floor": self.Y, "high": 1.2, "poly": poly(b)})
             # one shaft of the last day falls on each pan
-            self.light("shaft", "SPOT", (b + up * (4.35 - b[1]) - e * x * .55 + g * .25).tolist(), 330 if x < 0 else 210, (1, .80, .54), .10, (b + up * .1).tolist(), wide=27, blend=.55)
+            self.light("shaft", "SPOT", (b + up * (4.02 - b[1]) - e * x * .45 + g * .12).tolist(), 260, (1, .78, .50), .10, (b + up * .1).tolist(), wide=30, blend=.5)
         s_ = 1 if m > 0 else -1
-        p = mid + up * (4.0 - mid[1]) + e * 1.15 - g * s_ * 1.25
-        self.light("works", "SPOT", p.tolist(), 560, (1, .93, .82), .05, mid.tolist(), wide=13, blend=.7)
-        p = mid + up * (3.9 - mid[1]) + e * .6 + g * s_ * 1.5
-        self.light("works", "SPOT", p.tolist(), 210, (1, .84, .66), .05, mid.tolist(), wide=13, blend=.7)
+        p = mid + up * (3.02 - mid[1]) + e * 1.10 - g * s_ * 1.20  # below the cloths, or they catch it
+        self.light("works", "SPOT", p.tolist(), 400, (1, .93, .82), .05, mid.tolist(), wide=20, blend=.7)
+        p = mid + up * (2.98 - mid[1]) + e * .7 + g * s_ * 1.45
+        self.light("works", "SPOT", p.tolist(), 150, (1, .84, .66), .05, mid.tolist(), wide=20, blend=.7)
 
     def cloths(self, s):
         """Thin dyed cloth slung low between the scales, in folds; where there is none, the last day falls through."""
         rng = np.random.default_rng(11 + s)
         for k in range(0, N, 2):
-            a = s * np.radians(A0 + (k + np.linspace(.04, .96, 15)) * STEP)
-            t = np.linspace(-1, 1, 15)
+            a = s * np.radians(A0 + (k + np.linspace(.04, .96, 11)) * STEP)
+            t = np.linspace(-1, 1, 11)
             for j, (r0, r1) in enumerate(((12.5, 14.6), (15.0, 17.4))):
                 if (k + 3 * j) % 8 == 6:
                     continue
@@ -574,10 +577,10 @@ class Market(Ring):
                 r = r0 + (r1 - r0) * u + .05 * np.sin(u * TAU * 3 + shift)
                 fold = .055 * np.sin(u * TAU * 6 + shift) + .030 * np.sin(u * TAU * 11 + 2 * shift)
                 y = 3.93 - sag * (1 - np.abs(t) ** 2)[:, None] + fold[None] * (.35 + .65 * np.abs(t))[:, None] + .10 * (np.abs(u - .5) * 2)[None] ** 3 * (1 - t[:, None] ** 2)
-                xz = polar(np.repeat(r[None], 15, 0), np.repeat(a[:, None], 25, 1))
+                xz = polar(np.repeat(r[None], 11, 0), np.repeat(a[:, None], 25, 1))
                 P = np.stack([xz[..., 0], y, xz[..., 1]], -1)
                 along = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P[:, 12], axis=0), axis=1))]
-                T = np.stack([np.repeat((u * 1.92 * 1.25)[None], 15, 0), np.repeat(along[:, None], 25, 1) + k * .37], -1)
+                T = np.stack([np.repeat((u * 1.92 * 1.25)[None], 11, 0), np.repeat(along[:, None], 25, 1) + k * .37], -1)
                 self.add(dye, smooth_grid(P, T, P.mean((0, 1)) - [0, 30, 0]), "cloths", .5)
             for q in (0, 1):
                 g = s * rad(A0 + (k + (.03, .97)[q]) * STEP)
@@ -591,11 +594,15 @@ class Market(Ring):
             for r_, w in ((15.6, 240),):
                 g = s * rad(A0 + (k + .15) * STEP)
                 p, q = polar(r_ + .9, g), polar(r_ - .3, g + s * .06)
-                self.light("patch", "SPOT", [p[0], 4.4, p[1]], w, (1, .74, .44), .03, [q[0], 0, q[1]], wide=22, blend=.25)
+                self.light("patch", "SPOT", [p[0], 4.02, p[1]], w * 2.2, (1, .74, .44), .03, [q[0], 0, q[1]], wide=24, blend=.25)
+            g = s * rad(A0 + (k + .5) * STEP)
+            for r_, w in ((13.7, 22), (16.8, 30)):  # the last light in the open bays, broad
+                p = polar(r_, g)
+                self.light("lane", "AREA", [p[0], 3.95, p[1]], w, (1, .70, .42), [2.4, 1.8], [p[0], 0, p[1]], 175)
 
     def row(self, s):
         """On the bench along the shaft lies the whole set: every weight a little heavier than the last, from a thimble to more than a man lifts."""
-        n = 26
+        n = 18
         at, R = [], .016 * (.170 / .016) ** np.linspace(0, 1, n)
         room = np.cumsum(2 * R + .10)
         a = np.radians(A0 + 3 + (A1 - A0 - 6) * (room - R) / room[-1])
@@ -616,8 +623,8 @@ class Market(Ring):
             self.add("steel", box((c[0], h - .05, c[2]), (w + .05, .05, w + .05), m), "stands", 1.2)
             self.tops[q["id"]] = {"top": h}
             f, g = np.array([math.sin(m), -math.cos(m)]), np.array([math.cos(m), math.sin(m)]) * (1 if m > 0 else -1)
-            p = np.array([q["x"], q["z"]]) - f * 1.5 - g * 1.3
-            self.light("works", "SPOT", [p[0], 3.85, p[1]], 620, (1, .92, .80), .05, [q["x"], h + .12, q["z"]], wide=14, blend=.7)
+            p = np.array([q["x"], q["z"]]) - f * 1.35 - g * 1.0
+            self.light("works", "SPOT", [p[0], 2.95, p[1]], 380, (1, .92, .80), .05, [q["x"], h + .12, q["z"]], wide=20, blend=.7)
 
     def build(self):
         for s in (1, -1):

@@ -928,7 +928,7 @@ def market_day(name):
     C = cloth(1.2, .40, .0040, 61)
     mid = C.read("stain", 1.2, (0,), (.3, .3))[..., 0]
     n = np.ones((C.H, C.W), np.float32)
-    keep(name, (np.broadcast_to(V(.60, .68, .75), n.shape + (3,)).astype(np.float32), n * .6, None, np.zeros(n.shape + (2,), np.float32), n), (1.2, .40), glow=((.82 + .18 * mid).astype(np.float32), (.42, .50, .62)))
+    keep(name, (np.broadcast_to(V(.60, .68, .75), n.shape + (3,)).astype(np.float32), n * .6, None, np.zeros(n.shape + (2,), np.float32), n), (1.2, .40), glow=((.82 + .18 * mid).astype(np.float32), (.46, .31, .19)))
 
 
 def sunlit(name, colour, stripe, seed):
@@ -944,7 +944,7 @@ def sunlit(name, colour, stripe, seed):
     c = c * (1 + .05 * dye + .30 * (big[..., 0] - .5) + .16 * (mid[..., 1] - .5))[..., None]
     through = np.clip(.70 + .12 * (big[..., 1] - .5) + .04 * dye - 200 * (h - h.mean()), .15, 1) * (1 - .35 * band)
     top = max(colour)
-    keep(name, (np.clip(c, 0, 1).astype(np.float32), np.full(X.shape, .92, np.float32), None, C.grad(h + .0012 * gaussian_filter(big[..., 0], 6, mode="wrap")), np.ones(X.shape, np.float32)), (1.92, .96), glow=(through.astype(np.float32), tuple(.16 * v / top ** .5 for v in colour)))
+    keep(name, (np.clip(c, 0, 1).astype(np.float32), np.full(X.shape, .92, np.float32), None, C.grad(h + .0012 * gaussian_filter(big[..., 0], 6, mode="wrap")), np.ones(X.shape, np.float32)), (1.92, .96), glow=(through.astype(np.float32), tuple(.06 * v / top ** .5 for v in colour)))
 
 
 for _n, _c, _s, _k in (("turmeric", (.235, .105, .020), (.110, .030, .014), 141), ("madder", (.150, .019, .013), (.200, .110, .040), 142), ("indigo", (.018, .034, .100), (.180, .125, .070), 144)):
@@ -1248,8 +1248,22 @@ def heated(name, colour, seed):
     keep(name, (np.clip(c, 0, 1).astype(np.float32), np.clip(.30 + .14 * mid[..., 1] + .3 * rust, 0, 1).astype(np.float32), (.45 * (1 - rust)).astype(np.float32), s * .4 + sb, o), (1.2, 1.2))
 
 
-for _i, _c in enumerate(((.70, .50, .24), (.62, .37, .125), (.50, .225, .080), (.38, .125, .115), (.235, .100, .205), (.075, .095, .275), (.060, .105, .245), (.040, .062, .125))):
-    SETS.setdefault("field", {})[f"field-heat{_i}"] = lambda name, c=_c, k=_i: heated(name, c, k)
+@skin("field")
+def field_temper(name):
+    """Polished steel as the heat left it, from straw at the foot through bronze, purple and blue to the last dark blue: one picture, 8.4 m high, each plate shows its own piece of it."""
+    w, h = 1.2, 8.4
+    C = cloth(w, h, .0026, 160)
+    X, Y = plane(C)
+    y = Y - Y.min()
+    big, mid, fine = C.read("stain", 1.2, (0, 1), (.13, .3)), C.read("stain", .6, (0, 1), (.3, .17)), C.read("stain", .15, (0, 1), (.7, .4))
+    at = y + .55 * (big[..., 0] - .5) + .22 * (mid[..., 1] - .5)
+    steps = np.array([0, .9, 1.8, 2.7, 3.5, 4.3, 5.4, 6.8, 8.4])
+    tone = np.array([(.68, .47, .20), (.62, .36, .115), (.50, .215, .070), (.37, .115, .085), (.225, .085, .170), (.105, .085, .270), (.055, .095, .265), (.038, .070, .180), (.024, .042, .105)])
+    c = np.stack([np.interp(at, steps, tone[:, k]) for k in range(3)], -1)
+    c = c * (.90 + .20 * fine[..., 1] + .12 * (big[..., 1] - .5))[..., None]
+    rub, sb = C.slope("rub", .6, .14)[0], C.slope("beat", 1.2, .26)[0]
+    q = np.clip(.20 + .12 * mid[..., 0] + .10 * (fine[..., 0] - .5), .12, .5)
+    keep(name, (np.clip(c, 0, 1).astype(np.float32), q.astype(np.float32), np.full(X.shape, .82, np.float32), (rub + sb).astype(np.float32), np.ones(X.shape, np.float32)), (w, h))
 
 
 @skin("field")

@@ -15,6 +15,7 @@ def vault(r):
     return 3 + 5.1 * (1 - np.abs((np.asarray(r, float) - 18.45) / 7.15) ** 1.5)
 
 
+HERE_ = {k for k, v in json.loads((HERE / "field-works.json").read_text(encoding="utf-8")).items() if v.get("here")}
 WALK = lambda t: 15.2 + 3.7 * t  # the middle of the way through the grain, by the tooth of the folds: as in the plan
 
 
@@ -27,7 +28,7 @@ class Field(Ring):
     end = R0
     COARSE = .25
     SMALL = (*Ring.SMALL, "stalks", "ears of the sheaves", "scale rims", "tufts", "worn borders", "inner frames")
-    stop = 1.41  # drawn at exposure 0
+    stop = 1.0  # drawn at exposure 0
 
     def __init__(self):
         super().__init__(ID)
@@ -102,10 +103,9 @@ class Field(Ring):
                 P = line.put(X_, Y, D)
                 f = line.face((x0 + x1) / 2)
                 c = P.mean((0, 1)) + np.array([f[0], 0, f[1]]) * 30
-                heat = int(np.clip(row * step + rng.normal(0, .42), 0, 7))
-                skin = f"heat{heat}"
-                T = np.stack([X_ + rng.uniform(0, 1.2), Y + rng.uniform(0, 1.2)], -1)
-                self.add(skin, smooth_grid(P, T, c), "scales", .5)
+                up_ = Y * (step / .78) + rng.uniform(-.16, .16) + rng.normal(0, .10)  # no two plates lay equally long in the fire
+                T = np.stack([X_ + rng.uniform(0, 1.2), np.clip(up_, .02, 8.38)], -1)
+                self.add("temper", smooth_grid(P, T, c), "scales", .5)
                 if y0 > 4.4:
                     continue
                 E = np.stack([line.put(X_[0], Y[0], D[0] - .022), P[0]])
@@ -123,13 +123,22 @@ class Field(Ring):
             """How far a point lies within the grain: from the walk, from every way, from the walls."""
             t = tooth_(g)
             w = WALK(t)
-            d = abs(r - w) - 1.02
+            d = abs(r - w) - 1.14
             for R, G in places:
                 off = (g - G) * rad(1) * r
                 W = WALK(tooth_(G))
                 lo, hi = min(R, W), max(R, W)
-                d = min(d, abs(off) - .58 if lo < r < hi else math.hypot(off, r - R) - .92)
+                d = min(d, abs(off) - .62 if lo < r < hi else math.hypot(off, r - R) - .92)
             return min(d, outer(t) - .34 - r, r - inner_(t) - .20)
+
+        def low(r, g):
+            """Round a work, and most before it towards the walk, the grain is no higher than the knee, and rises from there."""
+            k = 1.0
+            for R, G in places:
+                off, ahead = (g - G) * rad(1) * r, (r - R) * np.sign(WALK(tooth_(G)) - R)
+                d = math.hypot(off, ahead / (1.9 if ahead > 0 else 1))
+                k = min(k, float(np.interp(d, [.9, 2.1], [.40, 1.0])))
+            return k
         far, near = [], []
         r = 11.7
         while r < 25.2:
@@ -138,26 +147,26 @@ class Field(Ring):
                 d = free(q, a)
                 if d < .10 or (d > .75 and rng.random() < .48):
                     continue
-                far.append((*polar(q, s * rad(a)), (1.30 + .16 * min(d, 1)) * rng.uniform(.90, 1.06)))
+                far.append((*polar(q, s * rad(a)), low(q, a) * (1.30 + .16 * min(d, 1)) * rng.uniform(.90, 1.06)))
             r += .29
         # single stalks along the walk and the ways
         for g in np.arange(A0 + .3, A1 - .3, .90):
             for x in (-1, 1):
-                q = WALK(tooth_(g)) + x * (1.02 + rng.uniform(-.02, .20))
+                q = WALK(tooth_(g)) + x * (1.14 + rng.uniform(-.02, .20))
                 if free(q + x * .06, g) > -.03:
                     near.append((q, g + rng.uniform(-.2, .2)))
         for R, G in places:
             W = WALK(tooth_(G))
             for q in np.arange(min(R, W), max(R, W), .25):
                 for x in (-1, 1):
-                    g = G + x * (.58 + rng.uniform(-.02, .14)) / q / rad(1)
+                    g = G + x * (.62 + rng.uniform(-.02, .14)) / q / rad(1)
                     if free(q, g) > -.05:
                         near.append((q, g))
             for v in np.arange(0, TAU, .36):
                 q, g = R + .95 * math.cos(v), G + .95 * math.sin(v) / R / rad(1)
                 if free(q, g) > -.02:
                     near.append((q, g))
-        near = [(*polar(q, s * rad(g)), rng.uniform(1.18, 1.42)) for q, g in near]
+        near = [(*polar(q, s * rad(g)), low(q, g) * rng.uniform(1.18, 1.42)) for q, g in near]
         up = np.array([0, 1.0, 0])
         for i, (x, z, h) in enumerate(far):
             g = rng.uniform(0, np.pi)
@@ -306,6 +315,8 @@ class Field(Ring):
             self.tops[q["id"]] = {"top": h}
             f = np.array([math.sin(m), -math.cos(m)]) * (1 if r > 17 else -1)
             sd = np.array([math.cos(m), math.sin(m)]) * (1 if m > 0 else -1)
+            if q["id"] not in HERE_:  # no work yet, no lamp
+                continue
             for way, off, P_, w in ((1.5, -1.0, 640, 15), (1.1, 1.3, 230, 15)):
                 p = np.array([q["x"], q["z"]]) - f * way + sd * off
                 self.light("each", "SPOT", [p[0], min(4.4, float(lifted(math.hypot(*p))) - .25), p[1]], P_, (1, .92, .80), .04, [q["x"], h + .10, q["z"]], wide=w, blend=.7)
