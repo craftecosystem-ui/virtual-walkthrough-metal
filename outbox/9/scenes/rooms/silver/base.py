@@ -55,8 +55,7 @@ def frame(m):
 NEXT = {10: (.20, .55, .20)}
 # a work without its file gets its holder but is not drawn; a place without a work gets no holder
 READY = 1, 2, 3, 4, 5, 6, 7, 8
-# the scan of the woman and buffalo states its silver as a gloss on grey: drawn like that it is chalk, so it is drawn as the metal it is
-LOOK = {5: dict(metal=.9, gain=1.7)}
+LOOK = {}                                                 # every work is drawn as its file states it
 # what cannot stand by itself is lifted over its saucer, so that one sees what holds it
 LIFT = {3: .022, 5: .012}
 NONE = 9, 10, 11
