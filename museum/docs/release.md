@@ -13,7 +13,7 @@ State of 26 December 2026.
 | The outside: sky, great Bell, chain | bake `2` | a look; its mirror panoramas still show the old rooms; the sky with hills |
 | Crossings between the bells | bake `2` | a look |
 | Copper | bake `6ee3cbb`; the one before it was seen in a browser | a look; its shadow maps, which the engine cannot read yet |
-| Brass | bake `682f770` | a look at it in a browser |
+| Brass | bake `aa2724c` | a look at it in a browser |
 | Iron | bake `bc912a0` | a look; 89 MB when one stands close, over the 60 MB we aim at |
 | House, a later floor | bake `9094afa` | a look; its works and labels; `1817e17` is refused, its lamps make the works white |
 | Voice, a later floor | bake `c4530c7`, from a run that keeps it until 9 January 2027 | a look; its works and labels; the next bake in the release |
