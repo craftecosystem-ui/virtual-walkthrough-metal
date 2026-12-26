@@ -27,7 +27,7 @@ DOORS = {"north": float((IN + outer(13.6)) / 2), "south": float((IN + outer(166.
 WARM, SOFT, COOL = (1, .80, .58), (1, .90, .78), (.82, .90, 1.0)
 HIGH = 6.2      # the pallasite is laid out on a flat sheet this high; the wall itself is 5.3 m high in the south, 7.4 in the north
 # colour and strength of the light in the stone: it reaches the eye through a hand's breadth of olivine
-TINTS = {"honey": (1.05, .47, .050), "olive": (.52, .43, .045), "amber": (.72, .245, .020), "night": (.34, .27, .040)}
+TINTS = {"honey": (.92, .47, .060), "olive": (.44, .39, .055), "amber": (.70, .30, .030), "night": (.32, .27, .045)}
 
 
 class Wall:
@@ -100,7 +100,7 @@ def dense(s, y):
     near = .012 + 1.15 * float(smooth(.05, .62, k))  # dark stones lie along the river; beyond it the iron is bare but for a few
     for a in CALM:                                   # behind every work nothing at all
         near *= min(1, (((s - WALL.place(a)) / 1.7) ** 2 + ((y - 1.45) / 1.6) ** 2) ** 2)
-    return near
+    return near * float(smooth(4.9, 4.0, y))          # none where the wall bends over: there they would be seen stretched
 
 
 def big(s, y):
@@ -217,7 +217,7 @@ def gallery(R, west):
     for k, (high, tall) in SIZES[side].items():
         id_ = f"sky-{side}-{k}"
         top = drum(R, id_, high, .36 if k <= 7 else .56)
-        for_work(R, top, tall, 9 if tall < .6 else 16, 1 if k <= 7 else -1, .8 if k % 2 else -.8)
+        for_work(R, top, tall, 4 if tall < .6 else 16, 1 if k <= 7 else -1, .8 if k % 2 else -.8)
         if id_ in GUEST:
             w, size, turn = GUEST[id_]
             R.guests.append(dict(stand=id_, work=w, at=[float(v) for v in top], size=size, turn=turn))
@@ -256,7 +256,7 @@ def star_plate(R):
     lamp = c + up_ * 3.2
     lamp[1] = min(lamp[1], float(vault(math.hypot(lamp[0], lamp[2]))) - .12)
     beam(R, lamp, c, 700, (1, .88, .70), (.022, .022), 50)
-    beam(R, c - up_ * 1.0 + t * 3.4 - [0, 1.2, 0], c, 26, COOL, (.8, .3), 60)      # its underside is seen from the south
+    beam(R, c - up_ * 1.0 + t * 3.4 - [0, 1.2, 0], c, 90, COOL, (1.2, .5), 80)      # its underside is seen from the south
 
 
 def halls(R):
@@ -284,12 +284,12 @@ def halls(R):
         high = float(vault(EDGE)) - Y
         cut = 1.95 if part == "south" else x1
         # the river begins beside the way in: in the south the left part of the end wall is pallasite already
-        pierced(R, "dark", arc(EDGE), -cut if part == "south" else -x1, x1, 0, *PASS, lambda x: 0 * x + high + .3, -n, side=3, rows=(2, 3), n=8)
+        pierced(R, "iron", arc(EDGE), -cut if part == "south" else -x1, x1, 0, *PASS, lambda x: 0 * x + high + .3, -n, side=3, rows=(2, 3), n=8)
         reveal(R, "steel", arc(EDGE), arc(EDGE + .05), 0, *PASS, n=8, rows=2)
         if part == "south":
             wide = x1 - cut
             river = lambda s, y: (float(np.exp(-.69 * ((y - 1.35 - .35 * s) / .85) ** 2)), math.atan2(1.35 + .35 * s - y, .4))
-            full = lambda s, y: min(1, .12 + 1.1 * river(s, y)[0])
+            full = lambda s, y: min(1, .05 + 1.1 * river(s, y)[0]) * float(smooth(wide - .1, wide - 1.3, s) * smooth(3.6, 2.9, y))
 
             def world(p, n, a0=180 - math.degrees(x1 / EDGE)):
                 a = a0 + np.degrees(p[:, 0] / EDGE)
@@ -302,9 +302,13 @@ def halls(R):
                 w, size, turn = ("ef00e052", (.324, .206, .209), 0) if s == "south" else ("2ca7ae8b", (1.0, .77, .332), 180)
                 b = math.degrees(math.atan2(top[0], -top[2]))
                 R.guests.append(dict(stand=f"sky-herald-{s}", work=w, at=[float(v) for v in top], size=size, turn=(180 if s == "south" else 0)))
-                for_work(R, top, size[1], 12 if s == "south" else 20, -1, .8)
+                for_work(R, top, size[1], 4.2 if s == "south" else 17, -1, .8)
         for r, to, y, p, col in ((15.0, 23.4, 1.6, 90, SOFT), (18.6, 11.4, 2.0, 80, SOFT)):
             beam(R, pt(r, z, float(vault(r)) - .4), pt(to, z, Y + y), p, col, (3.0, .5), 130)
+        for q in (-1, 1):                            # the side walls with the ways to the galleries, and the vault from above the gates
+            beam(R, pt(17.2, z - q * 3, float(vault(17.2)) - .5), pt(17.2, z + q * LOBBY, Y + 2.0), 45, SOFT, (3.0, .5), 140, pt(1, z, 0))
+        for r, to in ((IN + .35, 15.5), (EDGE - .35, 18.5)):
+            beam(R, pt(r, z, Y + 3.75), pt(to, z, float(vault(to))), 40, COOL, (2.4, .1), 150, unit(pt(1, z + 90, 0)))
 
 
 def room():
@@ -329,10 +333,10 @@ CAPTURES = [{"file": f"cap-{i + 1}.npy", "at": [round(float(v), 2) for v in p]} 
 def table():
     t, n = {}, 1024 if "small" in sys.argv else 2048
     skins.olivine(ME, t, TINTS, n=n)
-    skins.etched(ME, "iron", t, n=n)
-    skins.etched(ME, "dark", t, n=n, seed=8, wide=6.4, big=2.4, tone=.50, dull=.05)
-    skins.plain(ME, "steel", t, (.200, .192, .184), rough=.30, seed=22, n=512, wide=.8)
-    skins.plain(ME, "floor", t, (.060, .056, .053), rough=.20, seed=23, metal=0.0, worn=.7)
+    skins.etched(ME, "iron", t, n=n, metal=.80, calm=.75)
+    skins.etched(ME, "dark", t, n=n, seed=8, wide=6.4, big=1.7, tone=.80, dull=.10, metal=.60, calm=.5)
+    skins.plain(ME, "steel", t, (.25, .24, .23), rough=.32, seed=22, n=512, wide=.8, metal=.6)
+    skins.plain(ME, "floor", t, (.105, .099, .093), rough=.22, seed=23, metal=0.0, worn=.7)
     return t
 
 

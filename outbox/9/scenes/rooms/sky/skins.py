@@ -64,7 +64,7 @@ def save(me, name, t, c, r, m, h, table, glow=None, lean=(0, 0), **more):
 WAYS = [math.radians(14 + 60 * k) for k in range(3)]     # a cut along a face of the octahedron: three families of plates at sixty degrees
 
 
-def etched(me, name, table, tone=1.0, seed=3, wide=3.2, n=2048, big=1.0, dull=0.0):
+def etched(me, name, table, tone=1.0, seed=3, wide=3.2, n=2048, big=1.0, dull=0.0, metal=1.0, calm=1.0):
     """The bands that acid brings out in iron that cooled slowly: long plates in three directions, finer ones between them, thin bright skins along their edges.
     The face is polished flat. Nothing stands out: each plate leans by a hair and shines at its own angle."""
     t = Tile(wide, wide, n, seed)
@@ -76,7 +76,7 @@ def etched(me, name, table, tone=1.0, seed=3, wide=3.2, n=2048, big=1.0, dull=0.
     bars = []
     for order, (many, l0, l1, w0, w1) in enumerate(((96, .22, .72, .017, .038), (360, .10, .34, .009, .018), (1300, .04, .15, .004, .009))):
         for i in range(int(many * area)):
-            bars.append((order, i % 3, rng.uniform(0, wide), rng.uniform(0, wide), rng.uniform(l0, l1) * big, rng.uniform(w0, w1) * big, rng.uniform(0, 1), rng.normal(0, .020, 2)))
+            bars.append((order, i % 3, rng.uniform(0, wide), rng.uniform(0, wide), rng.uniform(l0, l1) * big, rng.uniform(w0, w1) * big, rng.uniform(0, 1), rng.normal(0, .020 * calm, 2)))
     for _, k, x, y, half, thick, shade, tip in bars:
         a, b = math.cos(WAYS[k]), math.sin(WAYS[k])
         half = min(half, wide * .49)
@@ -98,15 +98,15 @@ def etched(me, name, table, tone=1.0, seed=3, wide=3.2, n=2048, big=1.0, dull=0.
     plate = own >= 0
     fine, mid, broad = t.noise(.006 * big, 1), t.noise(.09 * big, 2), t.noise(.9 * big, 3)
     edge = np.exp(-(ridge / max(.0009 * big, .8 * t.px)) ** 2)
-    lit = np.choose(way.astype(int), [.96, .86, 1.05])
-    c = V(.37, .345, .315) * (np.where(plate, lit * (.90 + .16 * own), .74) * (.93 + .14 * mid))[..., None]
+    lit = 1 + calm * (np.choose(way.astype(int), [.96, .86, 1.05]) - 1)
+    c = V(.37, .345, .315) * (np.where(plate, lit * (.98 + .16 * calm * (own - .5)), 1 - .24 * calm) * (.93 + .14 * mid))[..., None]
     c = mix(c, V(.56, .53, .48), .30 * edge)
     rust = smooth(.66, .95, .6 * broad + .4 * mid) * (.3 + .7 * (1 - plate))
     c = mix(c, V(.20, .115, .060), .40 * rust) * tone
-    r = np.where(plate, np.choose(way.astype(int), [.30, .41, .25]) + .07 * (own - .5), .47) + .05 * (fine - .5) + .14 * rust - .03 * edge + dull
+    r = np.where(plate, .32 + calm * (np.choose(way.astype(int), [-.02, .09, -.07]) + .07 * (own - .5)), .32 + .15 * calm) + .05 * (fine - .5) + .14 * rust - .03 * edge + dull
     h = .00010 * big * (fine - .5) + .0011 * big * (mid - .5)
     soft = lambda a: gaussian_filter(a, .8, mode="wrap")
-    save(me, name, t, c, np.clip(soft(r.astype(np.float32)), .16, .8), np.clip(1 - .45 * rust, 0, 1), soft(h.astype(np.float32)), table, lean=(soft(lx), soft(ly)))
+    save(me, name, t, c, np.clip(soft(r.astype(np.float32)), .16, .8), metal * np.clip(1 - .45 * rust, 0, 1), soft(h.astype(np.float32)), table, lean=(soft(lx), soft(ly)))
 
 
 LIT = 10        # of the sixteen crystals, those with light behind them; the rest hold a little of it at one edge
@@ -130,7 +130,7 @@ def olivine(me, table, tints, n=2048, seed=11):
             rho = np.hypot(x, y)
             # two layers of broken faces, one behind the other, so that the eye goes in by steps
             light, brown = np.ones_like(x), .25 * (1 - cl)
-            for depth, (few, many, low) in enumerate(((4, 7, .45), (7, 12, .55))):
+            for depth, (few, many, low) in enumerate(((2, 4, .72), (3, 6, .78))):
                 k = rng.integers(few, many)
                 p = np.stack([rng.uniform(-.95, .95, k), rng.uniform(-.95, .95, k)], 1)
                 w = .05 * (1 + depth)
@@ -138,10 +138,10 @@ def olivine(me, table, tints, n=2048, seed=11):
                 face, gap = q[:, 0].reshape(x.shape), (d[:, 1] - d[:, 0]).reshape(x.shape).astype(np.float32)
                 lean = rng.uniform(-1, 1, (k, 2)).astype(np.float32)
                 light *= rng.uniform(low, 1.0, k).astype(np.float32)[face] * (1 + .42 * (x * lean[face, 0] + y * lean[face, 1]))
-                light *= 1 - (.10 + .12 * depth) * np.exp(-(gap / (.020 + .02 * depth)) ** 2)
-            light *= .72 + .56 * cl
+                light *= 1 - (.05 + .05 * depth) * np.exp(-(gap / (.05 + .04 * depth)) ** 2)
+            light *= .60 + .80 * cl
             flash = np.zeros_like(x)
-            for _ in range(rng.integers(5, 9)):      # a crack: a broken plane that goes down into the stone; one sees its near edge as a hair and its face as a veil
+            for _ in range(rng.integers(3, 6)):      # a crack: a broken plane that goes down into the stone; one sees its near edge as a hair and its face as a veil
                 a, off, bow, wd = rng.uniform(0, TAU), rng.uniform(-.75, .75), rng.uniform(-.55, .55), rng.uniform(.10, .42)
                 u, v = X * math.cos(a) + Y * math.sin(a), -X * math.sin(a) + Y * math.cos(a)
                 f = v - off - bow * u * u + .05 * np.sin(u * rng.uniform(3, 7) + rng.uniform(0, 6))
@@ -166,7 +166,7 @@ def olivine(me, table, tints, n=2048, seed=11):
                 light = light * smooth(.25, 1.0, side) ** 1.6 * smooth(1.05, .93, rho) * 1.25 + light * .055 * smooth(1.0, .5, rho)
                 flash = flash * smooth(.1, .9, side) * .35
             else:
-                light = light * (.24 + .95 * smooth(-1.0, .85, side)) * (.10 + .90 * rim) ** 1.2
+                light = light * (.10 + .75 * smooth(-1.0, .9, side) ** 1.6 + .55 * np.exp(-(((x - .42) / .34) ** 2 + ((y + .10 * wy) / .50) ** 2))) * (.06 + .94 * rim) ** 1.3
                 flash = flash * (.25 + .75 * smooth(-.8, .5, side)) * rim * .55
             light = light + flash * (.25 + .75 * light)
             brown = np.clip(brown + .75 * (1 - rim) * (not dark), 0, 1)
