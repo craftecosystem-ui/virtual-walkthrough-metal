@@ -261,6 +261,7 @@ HOPED = {
              18: ("a27a3c53", .017, .020, .017, 8), 19: ("454ea8be", .027, .050, .018, 4), 20: ("9dc61bc9", .104, .146, .095, 3), 21: ("c86d4e78", .27, .43, .28, 1), 22: ("254a664e", .092, .051, .030, 5)},
     "west": {1: ("48ced6a3", .25, .25, .25, 1), 2: ("a29553ec", .36, .20, .15, 1), 6: ("04de2722", .285, .350, .151, 1), 7: ("a5b108e3", .171, .078, .052, 1), 10: ("7e2a3e1e", .202, .300, .269, 1), 13: ("e4f8a843", .080, .025, .025, 3), 14: ("zen18949582", .10, .13, .08, 1), 18: ("e5017ef3", .32, .32, .32, 1)},
 }
+HOPED["west"] |= {3: ("ec83c593", .350, .940, .348, 1), 5: ("7d05cf76", .123, .853, .123, 1), 11: ("fb4a138f", .224, .315, .158, 1), 22: ("d0948991", .216, .527, .216, 1)}
 for _side, _q in HOPED.items():
     WORKS[_side] |= _q
 _LIST = json.loads((Path(__file__).resolve().parents[2] / "design" / "works.json").read_text(encoding="utf-8"))["works"]
@@ -270,6 +271,8 @@ for _side, _q in WORKS.items():
         if (_t := TRUE.get(f"{_side}-{_no}")) and _t["id"] == _w[0]:
             _q[_no] = (_w[0], _t["width"], _t["height"], _t["depth"], _w[4])
 WORKS = {s: {no: w for no, w in q.items() if w[0] in {t["id"] for t in _LIST}} if s != "herald" else q for s, q in WORKS.items()}  # no file, no work: its mouth stays empty
+if "90e60b55" in {t["id"] for t in _LIST}:
+    WORKS["herald"]["south"] = ("90e60b55", .875, .771, .875, 1)
 WORKS["west"][2] = ("a29553ec", .1774, .1172, .3600, 1)  # the post horn lies, its mouth towards the visitor
 # Works that cannot stand by themselves: pins from the foot, each (x, z, height, radius) in metres of the true piece. They end inside or behind it.
 PINS = {
@@ -291,7 +294,11 @@ LOOP = {("east", 12): (.618, .012, 0, 0), ("east", 6): (.4775, .027, .006, 0), (
 # Figures that make music: they stand upright on a base of their own under the arch of a horn, never in a mouth.
 # Promised, its file still to come (width, height, depth): its base is built and stays unlit; the engine gives it a light of its own.
 READY = {("west", 8): (.275, .350, .090)}
-FIGURES = {("west", 7), ("east", 2), ("east", 13), ("east", 20), ("east", 22)}
+# Works that stand on the floor before their horn: along the sheaf, out from it, height and radius of the drum.
+PLACED = {("west", 3): (-.80, .30, .60, .25), ("west", 5): (1.42, .92, 1.02, .17), ("herald", "south"): (.0, 1.12, .34, .50)}
+RODS = {("west", 5): (-.055, [(.19, -.017), (.38, -.019), (.47, -.019)])}  # behind the tenora: the rod, and where its forks reach the metal
+NAILED = {("west", 11): (.004, .238, (.051, .276), -.079)}  # nail hole, upper and lower edge of the board, its back
+FIGURES = {("west", 7), ("west", 22), ("east", 2), ("east", 13), ("east", 20), ("east", 22)}
 WIDE = {**FLAT, "k": .46}
 # bearing, wall, turned (degrees), mirrored, horns: kind, place of the mouth, bell, number of the stand. A mouth whose stand has no work stays dark and only sings. West 4, 12 and 16 went to the House; 20 has no work and is not built.
 SHEAVES = {"east": [
@@ -393,6 +400,12 @@ def set_in(R, G, plan, side, i):
         if (side, no) in FIGURES:
             R.spots[f"voice-{side}-{no}"] = (i + 1, based(R, G, h, side, no), h["k"])
             continue
+        if (side, no) in PLACED:
+            R.spots[f"voice-{side}-{no}"] = (i + 1, placed(R, G, h, side, no), h["k"])
+            continue
+        if (side, no) in NAILED:
+            R.spots[f"voice-{side}-{no}"] = (i + 1, nailed(R, G, h, side, no), h["k"])
+            continue
         if kind is H.bearer:
             R.spots[f"voice-{side}-{no}"] = (i + 1, hung(R, G, h, side, no), h["k"])
             continue
@@ -426,7 +439,7 @@ def walled(R, G, h, side, no):
     foot = back - [0, high / 2, 0] + f * deep / 2
     for e in (-1, 1):
         q = foot - f * deep / 2 + s * wide * .28 * e
-        R.tube("v-brass", np.stack([q - f * .028 - [0, .004, 0], q + f * .02 - [0, .005, 0], q + f * .045 - [0, .004, 0], q + f * .052 + [0, .008, 0]]), .004, 7, dens=.3)
+        R.tube("v-brass", np.stack([q - f * .028 - [0, .004, 0], q + f * .02 - [0, .005, 0], q + f * .045 - [0, .004, 0], q + f * .052 + [0, .008, 0]]) + [0, .024, 0], .004, 7, dens=.3)  # its cord hangs lower than its case
     R.stands[f"voice-{side}-{no}"] = {"top": round(float(foot[1]) - Y, 3)}
     put(R, side, no, foot, f)
     H.lamp(G, h, foot + [0, high * .55, 0], .72 * LIGHT.get((side, no), 1), up=.26, out=.62, wide=high, deep=False)
@@ -479,9 +492,55 @@ def base(R, G, h, w, t, d, more=0, eye=1.50):
     r = max(.17, math.hypot(w, d) / 2 + .045) + more
     y = float(np.clip(eye - t * .5, .72, 1.18))
     p = np.array([top[0], Y, top[2]])
+    drum(R, p, r, y)
+    return p, r, y
+
+
+def drum(R, p, r, y):
     R.turned("v-bronze", soften([(r + .06, -.01), (r + .06, .05, .015), (r + .01, .075, .01), (r - .02, .11, .03), (r - .02, y - .10, .03), (r + .005, y - .05, .012), (r + .005, y - .004, .006), (r - .012, y)], .02, 2), p, 26, dens=1.2)
     bands(R, p, r, y)
-    return p, r, y
+
+
+def placed(R, G, h, side, no):
+    """A tall or heavy work on a drum of its own before or under its horn: where it stands from the middle of its sheaf, how high, and what holds it."""
+    out, over, y, r = PLACED[side, no]
+    _, wide, high, deep, _ = WORKS[side][no]
+    p = G.at([out, 0, over])
+    p = np.array([p[0], Y, p[2]])
+    drum(R, p, r, y)
+    R.stands[f"voice-{side}-{no}"] = {"top": round(y, 3)}
+    foot = p + [0, y + .002, 0]
+    put(R, side, no, foot, G.n)
+    if (side, no) in RODS:  # a thin rod behind it with small forks, each under a joint
+        s = np.cross([0, 1, 0], G.n)
+        z, forks = RODS[side, no]
+        R.tube("v-brass", np.stack([foot + G.n * z - [0, .004, 0], foot + G.n * z + [0, forks[-1][0] * .5, 0], foot + G.n * z + [0, forks[-1][0], 0]]), .0035, 7, dens=.3)
+        for v, back in forks:
+            for e in (-1, 1):
+                R.tube("v-brass", np.stack([foot + G.n * z + [0, v, 0], foot + G.n * (back - .006) + s * .010 * e + [0, v, 0], foot + G.n * (back + .004) + s * .019 * e + [0, v, 0], foot + G.n * (back + .016) + s * .022 * e + [0, v, 0]]), .002, 5, dens=.2)
+    q = foot + [0, high * .55, 0]
+    spots(R, G, q, max(high, wide), LIGHT.get((side, no), 1), WORKS[side][no][0] in BROWN)
+    return q
+
+
+def nailed(R, G, h, side, no):
+    """A wall clock whose dial reaches beyond its back board: a small plate on a stem out of the throat touches the board alone, a pin takes its nail hole."""
+    _, wide, high, deep, _ = WORKS[side][no]
+    t, r = h["throat"]
+    R.turned("v-pale", [(r - .004, .010), (1e-9, .012)], t, 40, axis=h["ax"], dens=H.FELT)
+    f = unit(h["ax"] * [1, 0, 1])
+    s = np.cross([0, 1, 0], f)
+    x, hole, board, z = NAILED[side, no]
+    wall = t + f * (high / 2 * abs(h["ax"][1]) / math.hypot(h["ax"][0], h["ax"][2]) + .05)  # the disc leans back, the clock hangs straight
+    foot = wall - f * z - [0, (board[0] + board[1]) / 2, 0]
+    R.tube("v-brass", np.stack([t + h["ax"] * .008, (t + wall) / 2, wall - f * .004]), .014, 10, dens=.4)
+    R.turned("v-brass", [(.075, -.008), (.075, -.001), (1e-9, 0)], wall, 28, axis=f, dens=.4)
+    pin = foot + [0, hole, 0] + s * x
+    R.tube("v-brass", np.stack([pin + f * (z - .004), pin + f * (z + .008), pin + f * (z + .016) + [0, .003, 0]]), .002, 5, dens=.2)
+    R.stands[f"voice-{side}-{no}"] = {"top": round(float(foot[1]) - Y, 3)}
+    put(R, side, no, foot, f)
+    H.lamp(G, h, foot + [0, high * .55, 0], .72 * LIGHT.get((side, no), 1), up=.26, out=.62, wide=high, deep=False)
+    return foot + [0, high / 2, 0]
 
 
 def based(R, G, h, side, no):
@@ -621,7 +680,7 @@ def room():
     R.guests += [{**g, "at": flip(g["at"]), "turn": -g["turn"]} for g in W.guests]
     R.spots |= {k: (i, p * [-1, 1, 1], r) for k, (i, p, r) in W.spots.items()}
     halls(R)
-    settle(R, near=.4, seen={"48ced6a3": 1.8, "a29553ec": .6, "zen18946620": 1.5, "zen18949350": .45, "db1b5faa": 1.1})  # as drawn at fbad3a1 and fd8f2bb; the post horn is bare metal, its middle value says little
+    settle(R, near=.4, seen={"48ced6a3": 1.12, "e5017ef3": .91, "04de2722": .83, "a5b108e3": .39, "a29553ec": .6, "zen18946620": 1.5, "zen18949350": .45, "db1b5faa": 1.1})  # as drawn at fbad3a1 and fd8f2bb; the post horn is bare metal, its middle value says little
     R.rows = [q for r in R.rows for q in thirds(r)]
     return R
 

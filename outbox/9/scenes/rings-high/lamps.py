@@ -1,4 +1,4 @@
-"""The list of lamps for the packer, after the bake: python lamps.py <room.json of the bake> <list to write>
+"""The list of lamps for the packer, after the bake: python lamps.py <room.json of the bake> <list to write> [<number of a lamp>=<how many times its power> ...]
 `beams` of a bake holds the lamps that aim at something. The bell-shaped hall lamps stand in `lamps` alone, so no metal shows their gleam, and a work beside them gets no light of its own.
 Here they follow at the end of the list, so that the numbers of the others stay: each as a wide cone downwards, because its bell shuts off what goes up. The stored light has them already."""
 import json
@@ -17,6 +17,9 @@ def whole(room):
 if __name__ == "__main__":
     room = json.load(open(sys.argv[1], encoding="utf-8"))
     got = whole(room)
+    for v in sys.argv[3:]:  # a lamp whose work came after the bake and is lit too much or too little
+        i, k = v.split("=")
+        got[int(i)]["power"] = [round(c * float(k), 3) for c in got[int(i)]["power"]]
     with open(sys.argv[2], "w", encoding="utf-8", newline="\n") as f:
         f.write("[\n" + ",\n".join(json.dumps(b) for b in got) + "\n]\n")
     print(sys.argv[2], len(room["beams"]), "lamps before,", len(got), "now")
