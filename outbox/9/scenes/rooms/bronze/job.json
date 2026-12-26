@@ -1,7 +1,7 @@
 {
  "room": "bronze",
  "web": true,
- "samples": 46,
+ "samples": 45,
  "seconds": 200,
  "exposure": 0,
  "shots": [
@@ -72,10 +72,10 @@
   {
    "name": "sheng",
    "from": [
-    311.33,
-    6.89
+    313.29,
+    6.967
    ],
-   "az": 294.8,
+   "az": 296.8,
    "pitch": -8,
    "fov": 54,
    "judge": "middle"
@@ -127,10 +127,10 @@
   {
    "name": "lion",
    "from": [
-    295.0,
-    6.864
+    297.97,
+    6.953
    ],
-   "az": 278.5,
+   "az": 281.5,
    "pitch": -8,
    "fov": 54,
    "judge": "middle"
@@ -160,10 +160,10 @@
   {
    "name": "owl",
    "from": [
-    273.31,
-    6.282
+    276.84,
+    6.353
    ],
-   "az": 290.5,
+   "az": 294.0,
    "pitch": -6,
    "fov": 54,
    "judge": "middle"
