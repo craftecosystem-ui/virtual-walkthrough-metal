@@ -316,8 +316,8 @@ def clapper():
         tube(q, "chain", "scale", P, .034, 7, closed=True)
     H.ghosts += ["ember"]
     H.light("ember", "POINT", (C[0], LAMP, C[2]), 200, (1, .46, .16), size=.42, dark=True)
-    H.light("pool", "SPOT", (C[0], 5.0, C[2]), 150, (1, .70, .46), size=.38, to=(C[0], 0, C[2]), wide=158, blend=1.0, dark=True)
-    H.light("crown", "AREA", (C[0], y1 + .7, C[2]), 200, (1, .82, .62), size=1.4, to=(C[0], 15, C[2]), spread=165)
+    H.light("pool", "SPOT", (C[0], 5.0, C[2]), 620, (1, .78, .56), size=1.0, to=(C[0], 0, C[2]), wide=158, blend=1.0, dark=True)
+    H.light("crown", "AREA", (C[0], y1 + .7, C[2]), 420, (1, .82, .62), size=1.4, to=(C[0], 15, C[2]), spread=165)
     H.lamps.append(dict(at=[C[0], LAMP, C[2]], size=1.0, kind="lantern"))
 
 
@@ -386,7 +386,7 @@ def floors():
             a0, a1 = sorted((math.radians(90 * k + m * 4), math.radians(90 * k + m * 33)))
             long = slot("cold", "cold", a0, a1, 10.98, .075, .007, .035, 12)
             a = (a0 + a1) / 2
-            H.light("graze", "AREA", O.rim(10.98, np.array([a]), .03)[0], 85, (1, .74, .48), size=(long * .92, .07), to=O.rim(9.3, np.array([a]), 9.0)[0], spread=92)
+            H.light("graze", "AREA", O.rim(10.98, np.array([a]), .03)[0], 130, (1, .76, .52), size=(long * .92, .07), to=O.rim(9.3, np.array([a]), 9.0)[0], spread=92)
     for r in Y.RINGS:
         inlay(r)
     fire()
@@ -448,8 +448,11 @@ def build():
     floors()
     placed, blocked = bars.everything(H)
     # her iron is smooth and dark and shows a lamp only where it throws it back: the main one stands where she mirrors it to the door, from the side, so that her openwork throws its shadow; the other a little beside those who stand before her
-    H.toward("figure", (159,), 3.00, (C[0], 1.42, C[2]), 150.0, 13, "bar", colour=(1, .80, .56), blend=.4)
-    H.toward("figure", (222,), 3.40, (C[0], 1.42, C[2]), 80.0, 13, "bar", colour=(1, .86, .70), blend=.4)
+    H.toward("figure", (159,), 3.00, (C[0], 1.42, C[2]), 48.0, 13, "bar", colour=(1, .80, .56), blend=.4)
+    H.toward("figure", (222,), 3.40, (C[0], 1.42, C[2]), 26.0, 13, "bar", colour=(1, .86, .70), blend=.4)
+    # a broad weak light from over each door: the tree, the arms and the floor stay readable
+    for b in (245, 160):
+        H.toward("fill", (b,), 3.35, (C[0], 2.60, C[2]), 15.0, 76, "bar", colour=(1, .82, .62), blend=1.0)
     rail(q, F, O, F.floor_r - .20, "fence", "worn", "bar", 1.32, posts=soft([(.055, 0), (.055, .02), (.034, .035), (.030, .48), (.036, .50), (.030, .52), (.030, .97), (.040, 1.0)], .006), cap=curve([(.040, 1.0), (.052, 1.03), (.050, 1.07), (.028, 1.10), (0, 1.11)], 3), posts_n=6)
     tops = {1: BLOCK[1], **{n: float(p["at"][1]) for n, p in placed.items()}}
     F.stands = [{**s, **({"x": float(placed[n]["at"][0]), "z": float(placed[n]["at"][2])} if (n := int(s["id"].split("-")[-1])) in placed else {})} for s in F.stands]
@@ -462,8 +465,10 @@ def build():
         if w["spot"] in placed:
             w.update(placed[w["spot"]]["lay"])
     for w in spots:
-        if w["spot"] in (10, 110):  # the two scans hold only the shape; their even brown is a setting of the program, so here they are drawn as plain dark iron
-            w["look"] = {"gain": (.40, .50, .62), "metal": .55, "rough": .52}
+        if w["spot"] == 10:   # the scan holds only the shape: plain dark iron, .065 .060 .057 in linear light
+            w["look"] = {"gain": (4.27, 6.17, 7.60), "metal": .65, "rough": .52}
+        if w["spot"] == 110:  # its own picture of the colours stays
+            w["look"] = {"metal": .55, "rough": .52}
     for n, p in placed.items():
         if p["big"] is not None:
             w = next(v for v in spots if v["spot"] == n and not v.get("large"))

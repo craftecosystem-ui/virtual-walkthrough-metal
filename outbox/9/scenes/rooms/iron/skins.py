@@ -396,7 +396,7 @@ def floor(t, z):
     s = slope(gaussian_filter(h, 1.2, mode="wrap"), A.px, True) + A.slope("forge", 3.6, .22) + A.slope("rub", 1.2, .8)
     s[..., 0] += (Y.rng(7).random(6)[plate] - .5) * .022
     s[..., 1] += (Y.rng(8).random(6)[plate] - .5) * .014
-    save(ME, "floor", c * .64, rough, .55 * (1 - joint), s, (tile, tile), t)
+    save(ME, "floor", c * .85, rough, .55 * (1 - joint), s, (tile, tile), t)
     n = 512
     A = Area(n, n, .92 / n)
     m, f = noise(n, n, A.px, .5, .06, 1.5, 411), noise(n, n, A.px, .06, .008, 1.1, 412)
@@ -608,7 +608,7 @@ def scaled(c, r, m, glow, d, edge, noise_, seed):
     lift = p1 * np.exp(-np.clip(s1, 0, 9) / .16) + p2 * np.exp(-np.clip(s2, 0, 9) / .16)
     h = .0007 * p1 + .0006 * p2 + .0003 * lift
     blue = np.clip(.5 + .4 * bare_, 0, 1)
-    plate = mix(V(.016, .018, .023), V(.027, .033, .046), blue)
+    plate = mix(V(.026, .029, .035), V(.042, .049, .064), blue)
     c = mix(c, plate, np.clip(p1 * .85 + p2 * .3, 0, 1))
     c = c * (1 + .9 * lift * p1 * smooth(.10, .2, d))[..., None]
     off = (1 - p1) * smooth(1.15, 1.35, bare_ + .15 * fine) * smooth(.14, .24, d)
@@ -660,7 +660,7 @@ def slits(t, z):
         deep, ridge = full(deep) * (1 - .85 * cut), full(smooth(.0007, 0, gap)) * (1 - cut)
         c = mix(V(.050, .055, .066), V(.105, .112, .130), np.clip(.45 + .14 * a + .10 * fine, 0, 1))
         c, r, m = mix(c, V(.30, .31, .33), ridge * .10), .46 + .03 * fine - .06 * ridge, .60 + .15 * ridge
-        heat = np.maximum(D * (.85 if name == "slit" else 1.4) + .010 * a + 1.2 * (deep - .0025), 0)
+        heat = np.maximum(D * (.72 if name == "slit" else 1.05) + .010 * a + 1.2 * (deep - .0025), 0)
         c, r, m, glow = heated(c, r + .22 * cut, m * (1 - .5 * cut), heat, a)
         c, r, m, glow, thick = scaled(c, r, m, glow, heat + .05 * cut * smooth(.0, .1, heat), edge, noise_, 1)
         # the chisel went through in short steps and tore the last of it: low ridges across the cut, and a rough grain

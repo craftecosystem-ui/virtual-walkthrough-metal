@@ -4,7 +4,7 @@ import json
 from form import BELLS, ROOMS, __file__ as form_at
 from pathlib import Path
 
-LIVE = ("work", "wash", "figure", "tree", "rim", "trunk", "fork", "ember", "pool")  # the slits in the floor and the light in the crown lie only in the light picture
+LIVE = ("work", "wash", "figure", "tree", "rim", "trunk", "fill", "fork", "ember", "pool")  # the slits in the floor and the light in the crown lie only in the light picture
 
 
 def main():

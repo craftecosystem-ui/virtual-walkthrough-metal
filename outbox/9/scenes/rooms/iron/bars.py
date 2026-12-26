@@ -26,7 +26,7 @@ GROUPS = {
 }
 # the same work once more behind the true one, so many times its size
 LARGE = {4: 5, 2: 2.6, 9: 2, 10: 3}
-LAMP = {3: 20, 4: 17, 5: 32, 8: 21, 10: 15, 9: 22}
+LAMP = {3: 20, 4: 17, 5: 32, 8: 21, 10: 20, 9: 22, 11: 9}
 # the second work on a stand: the number of the stand and a hundred
 
 
