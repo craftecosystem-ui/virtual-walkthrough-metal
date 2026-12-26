@@ -1,8 +1,4 @@
 {
- "size": [
-  1280,
-  720
- ],
  "rooms": [
   {
    "id": "copper",
@@ -128,11 +124,11 @@
     1280,
     720
    ],
-   "source": "outbox/9/scenes/rooms/house/pictures/inner.jpg",
+   "source": "a drawing of the bake house-6e36c45",
    "kind": "wide view",
    "name": "The House",
-   "line": "Metal at home: hanging bowls full of light, niches, screens and hearths.",
-   "alt": "A long curved room with ochre walls, hanging copper lamps, a pierced brass screen and green scaled vaults"
+   "line": "A home at evening, where the pots and jugs lie on swings among cushions.",
+   "alt": "Metal vessels on cushions along a wide swing hung from chains, in a red-floored room with small fires glowing in the walls"
   },
   {
    "id": "body",
@@ -159,6 +155,19 @@
    "name": "The Lamp",
    "line": "A whole room shaped like an oil lamp, with small flames along its rim.",
    "alt": "An old oil lamp of bronze with a curling handle, on a round stand between two rows of small flames"
+  },
+  {
+   "id": "sky",
+   "file": "sky.webp",
+   "size": [
+    1600,
+    900
+   ],
+   "source": "outbox/9/scenes/rooms/sky/pictures/window.jpg",
+   "kind": "detail",
+   "name": "The Sky",
+   "line": "Walls like a meteorite cut open, its green and golden stones lit from behind.",
+   "alt": "A wall of dark iron opened into a great window of glowing green and honey-coloured stones, their light spread over the floor"
   }
  ],
  "later": [
@@ -170,11 +179,6 @@
   {
    "id": "crown",
    "name": "The Crown",
-   "why": "gets its card when its bake is accepted"
-  },
-  {
-   "id": "sky",
-   "name": "The Sky",
    "why": "gets its card when its bake is accepted"
   },
   {

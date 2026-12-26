@@ -25,13 +25,11 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Gold Bell | 11 | 5 | 6 | 0 |
 | Lamp | 33 | 29 | 4 | 24 |
 | The Dancer, crown | 12 | 12 | 0 | 6 |
-| House | 38 | 27 | 11 | 6 |
+| House | 37 | 26 | 11 | 6 |
 | Fire | 8 | 6 | 2 | 0 |
 | Body | 24 | 13 | 11 | 0 |
 | Sky | 6 | 5 | 1 | 0 |
 | **All** | **207** | **150** | **57** | **47** |
-
-Works that lie in two rooms: 1. They stand in the row of each room and count once in all.
 
 <!-- /works:count -->
 
