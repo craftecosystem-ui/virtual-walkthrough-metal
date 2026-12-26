@@ -38,7 +38,7 @@ BIG = {3: (6.5, -.40, .84, 1.54), 4: (6.5, .03, .84, 1.50),
        10: (5, -.40, -.84, 1.54), 11: (3.2, .06, -.84, 1.50), 12: (4.5, -.82, -.76, 1.54),
        7: (9, -.34, -.88, 1.34), 8: (3.6, .34, -.88, 1.32)}
 XYZ = {n: at(*p) for n, p in SPOTS.items()}
-HANGS = (9,)                                              # on two threads, nothing carries it from below
+HANGS = (9,)                                              # on threads, nothing carries it from below
 SINK = {2: .0187}                                         # what lies below the feet of a work goes into its dish
 back = lambda n: SPOTS[n][0] == CORE and SPOTS[n][2] < 0    # looks to the other side
 F.stands += [{**F.stands[-1], "id": f"thread-{n}"} for n in SPOTS if not any(s["id"] == f"thread-{n}" for s in F.stands)]

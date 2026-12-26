@@ -492,14 +492,18 @@ def on_rest(u, y):
 
 
 def hang(b, u, w, y, s):
-    """The vessel hangs from a thread of bronze that bends over from the rest behind it: two thin threads go down to the holes in its neck."""
+    """The vessel hangs from a thread of bronze that bends over from the rest behind it: two thin threads go down to the holes in its neck.
+    Alone they would let the heavy belly sink; a third holds the top of the mouth's rim back to the rest."""
     foot, hook = on_rest(u, 2.10)[0], at(b, u, w - .05, y + .56)
     L = way([foot, (foot + hook) / 2 + UP * .10, hook + UP * .03, hook + (hook - foot) * .10 - UP * .015, hook - (hook - foot) * .03 - UP * .035], 7)
     tube(q, "holder", "ring", L, .0125 + .003 * np.linspace(1, -1, len(L)), 6)
     pearl("pearls", "ring", L[-1], UP, .018, 14)
     for e in (-1, 1):
-        ear = at(b, u + e * s[0] * .385, w - .05, y + s[1] * .62)
+        ear = at(b, u + e * s[0] * .385, w - .05, y + s[1] * .40)
         tube(q, "holder", "ring", way([hook - UP * .005, (hook + ear) / 2 - UP * .008, ear], 5), .0022, 5)
+    rim, tie = at(b, u, w - .09, y + s[1] * .70), on_rest(u, y + .56)[0]
+    tube(q, "holder", "ring", way([rim, (rim + tie) / 2 - UP * .004, tie], 5), .0018, 5)
+    pearl("pearls", "ring", tie, unit(rim - tie), .016, 10)
 
 
 def held():

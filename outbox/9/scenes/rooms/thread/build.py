@@ -122,9 +122,6 @@ def light():
     H.light("great", "SPOT", low, 520, (1, .72, .44), size=.12, to=at(MOULD, -.35, .75, 2.05), wide=72, blend=.8)
     cup = pendant(NET, 0, .10, 2.72)                      # one small lamp within the net: from the door it finds the works
     H.light("great", "SPOT", cup, 90, WARM, size=.06, to=at(NET, 0, -.85, 1.40), wide=84, blend=.9)
-    bowl = at(NET, .52, -.30, .16)                        # low before the net's dishes: the vessel wears its spirals on its underside
-    turned(q, "lamps", "clayin", curve([(.05, -.155), (.10, -.14), (.13, -.06), (.115, .0), (.10, -.01), (.0, -.08)], 3), bowl, 18)
-    H.light("great", "SPOT", bowl, 70, (1, .72, .44), size=.06, to=at(NET, 0, -.55, 1.50), wide=30, blend=.8)
     H.light("belly", "AREA", at(MOULD, -2.3, 2.1, 1.6), 14, (1, .72, .44), size=(.6, .3), to=at(MOULD, -1.35, .9, 0), spread=70)   # its glow on the shards
     H.light("inside", "POINT", at(MOULD, 0, .30, 2.45), 45, WARM, size=.12)   # so that the hollow is warm, not black
     H.light("inside", "POINT", at(NET, 0, 0, 3.2), 9, WARM, size=.1)
