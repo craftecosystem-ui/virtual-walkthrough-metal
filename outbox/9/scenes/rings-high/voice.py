@@ -294,6 +294,7 @@ LOOP = {("east", 12): (.618, .012, 0, 0), ("east", 6): (.4775, .027, .006, 0), (
 # Figures that make music: they stand upright on a base of their own under the arch of a horn, never in a mouth.
 # Promised, its file still to come (width, height, depth): its base is built and stays unlit; the engine gives it a light of its own.
 READY = {("west", 8): (.275, .350, .090)}
+LOW = {("west", 7)}  # lit more from the front
 # Works that stand on the floor before their horn: along the sheaf, out from it, height and radius of the drum.
 PLACED = {("west", 3): (-.80, .30, .60, .25), ("west", 5): (1.42, .92, 1.02, .17), ("herald", "south"): (.0, 1.12, .34, .50)}
 RODS = {("west", 5): (-.055, [(.19, -.017), (.38, -.019), (.47, -.019)])}  # behind the tenora: the rod, and where its forks reach the metal
@@ -471,10 +472,10 @@ def hung(R, G, h, side, no, low=1.46):
     return q
 
 
-def spots(R, G, q, wide, value, brown=False):
-    """The two lamps of a work that stands or hangs free: one steep from above, so that its light falls to the floor and not on the wall, one weaker from the side."""
+def spots(R, G, q, wide, value, brown=False, low=False):
+    """The two lamps of a work that stands or hangs free: one steep from above, so that its light falls to the floor and not on the wall, one weaker from the side. low: more from the front, for dark metal that shows only its upright faces."""
     s = np.cross([0, 1, 0], G.n)
-    for at, power, colour in ((G.n * .85 + s * .35 + [0, 1.85, 0], 17, (1, .92, .80)), (G.n * 1.0 - s * .95 + [0, 1.45, 0], 3.5, (1, .86, .70))):
+    for at, power, colour in ((G.n * 1.45 + s * .25 + [0, 1.05, 0] if low else G.n * .85 + s * .35 + [0, 1.85, 0], 17, (1, .92, .80)), (G.n * 1.0 - s * .95 + [0, 1.45, 0], 3.5, (1, .86, .70))):
         a, k = H.cone(wide, float(np.linalg.norm(at)))
         beam(R, q + at, q, power * k * value * (25 / 40) ** 2 * 2.6, AMBER if brown else colour, (.05, .05), a)
 
@@ -554,7 +555,7 @@ def based(R, G, h, side, no):
     if times > 1:
         put(R, side, no, p + [0, y + .002, 0] + G.n * (r - .035 - deep / 2), G.n)
     q = p + [0, y + t * .55, 0]
-    spots(R, G, q, max(t, w), LIGHT.get((side, no), 1), WORKS[side][no][0] in BROWN)
+    spots(R, G, q, max(t, w), LIGHT.get((side, no), 1), WORKS[side][no][0] in BROWN, (side, no) in LOW)
     return q
 
 
@@ -680,7 +681,7 @@ def room():
     R.guests += [{**g, "at": flip(g["at"]), "turn": -g["turn"]} for g in W.guests]
     R.spots |= {k: (i, p * [-1, 1, 1], r) for k, (i, p, r) in W.spots.items()}
     halls(R)
-    settle(R, near=.4, seen={"48ced6a3": 1.12, "e5017ef3": .91, "04de2722": .83, "a5b108e3": .39, "a29553ec": .6, "zen18946620": 1.5, "zen18949350": .45, "db1b5faa": 1.1})  # as drawn at fbad3a1 and fd8f2bb; the post horn is bare metal, its middle value says little
+    settle(R, near=.4, seen={"48ced6a3": 1.12, "e5017ef3": .91, "04de2722": .83, "a5b108e3": 1.1, "1c03f9b5": 1.05, "a29553ec": .6, "zen18946620": 1.5, "zen18949350": .34, "db1b5faa": 1.1})  # as drawn at fbad3a1 and fd8f2bb; the post horn is bare metal, its middle value says little
     R.rows = [q for r in R.rows for q in thirds(r)]
     return R
 
