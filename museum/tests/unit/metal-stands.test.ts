@@ -35,3 +35,7 @@ test('a stand that tells the small and the large place gives both to the engine'
   const here = [{ id: 'a', slot: 'gold-9' }]; assert.deepEqual(strangers(s, here, () => 'The large coin is enlarged twelve times.'), []); assert.match(strangers(s, here, () => 'The large coin is enlarged ten times.').join(), /does not say that it is enlarged 12 times/); assert.match(strangers(s, [{ id: 'b', slot: 'gold-9' }]).join(), /was built for a, the collection has b/)
 })
 test('a stand forgets a work that is not to be shown, and keeps its place', () => { const s = levelled({ a: { small: { file: 'x', at: [1, 1.2, 2], turn: 3 }, large: { file: 'x', at: [1, 1, 1], turn: 0, scale: 2 } }, b: { top: 1, work: 'y' } }); assert.deepEqual(unnamed(s, ['x']), { a: { top: 1.2, at: [1, 2], turn: 3 }, b: { top: 1, work: 'y' } }) })
+test('the height of a work is meant over the floor of its room, whether the room tells it so or in the measure of the whole plan', () => {
+  const at = (y: number, top: number | undefined, floor: number) => (levelled({ a: { ...(top !== undefined && { top }), small: { file: 'x', at: [1, y, 2], turn: 0 } } }, { a: floor })!.a as { top: number }).top
+  assert.equal(at(-7.71, 1.29, -9), 1.29); assert.equal(at(-9, 0, -9), 0); assert.equal(at(-7.85, undefined, -9), 1.15); assert.equal(at(1.3145, 1.302, 29.8), 1.3145); assert.equal(at(1.46, 2.133, 29.8), 1.46); assert.equal(at(1.3, 1.3, 0), 1.3); assert.equal(at(9.9, 1.3, 8.6), 1.3)
+})
