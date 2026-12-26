@@ -707,12 +707,12 @@ def tinned(me, name, table, thin=.0, rough=.27, wide=.36, high=1.44, px=.0006, s
     save(me, name, t, c, np.clip(r, .16, .8), 1 - .6 * pits, h.astype(np.float32), table)
 
 
-def wool(me, name, table, colour=(.024, .020, .0165), px=.0005, seed=58):
+def wool(me, name, table, colour=(.0068, .0057, .0047), px=.0005, seed=58, f0=.012):
     """Felt in the leaves behind the small works: grey-brown, of middle tone, with short hairs in every direction."""
     t = Tile(.3, .3, px, seed)
     soft, tuft, hair = t.noise(.05, 1), t.noise(.007, 2, 1.7), scratches(t, 1500, seed, .012)
     c = V(*colour)[None, None] * (1 + .22 * (soft - .5) + .42 * (tuft - .5) + .30 * hair)[..., None]
-    save(me, name, t, c, np.full_like(soft, .94), np.zeros_like(soft), (.00030 * tuft + .00012 * hair).astype(np.float32), table, f0=.03)
+    save(me, name, t, c, np.full_like(soft, .94), np.zeros_like(soft), (.00030 * tuft + .00012 * hair).astype(np.float32), table, f0=f0)
 
 
 def polished(me, name, table, wide=2.0, px=.0014, seed=91):
@@ -794,7 +794,7 @@ def body(q):
     hammered(me, "b-cradle", "bronze", q, .8, .022, .00020, px=.0010, seed=88, old=(.1, .7), rough=(.34, .46, .6))
     even(me, "b-felt", q, (.030, .012, .010), .95, 0)
     wool(me, "b-pale", q)
-    wool(me, "b-linen", q, (.125, .104, .080), seed=59)  # only behind the three works that are nearly black
+    wool(me, "b-linen", q, (.100, .083, .064), seed=59, f0=.03)  # only behind the three works that are nearly black
     polished(me, "b-mirror", q)
     hammered(me, "b-gold", "gold", q, .3, .009, .00005, px=.0005, seed=53, old=(.45, 1.0), rough=(.24, .35, .46))
     hammered(me, "b-silver", "silver", q, .3, .009, .00005, px=.0005, seed=57, old=(.5, 1.1), rough=(.22, .36, .48))

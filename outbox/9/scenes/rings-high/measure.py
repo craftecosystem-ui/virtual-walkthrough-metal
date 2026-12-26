@@ -30,7 +30,8 @@ def arrives(l, p, n):
     return l["power"] * float(np.mean(l["colour"])) * f * c * max(-v @ n, .35 if l["spread"] < 70 else 0) / math.pi ** 2 / (r * r + .1 * max(l["size"]) ** 2)
 
 
-def settle(R, say=False, low=.05, high=5.0, near=.06):
+def settle(R, say=False, low=.05, high=5.0, near=.06, seen=None, want=1.4):
+    """seen: what a drawing showed, times its file, for works the reckoning does not hit, such as bare metal: {"id" or "id x3": 2.3}; they are led to `want`."""
     known = json.loads(LIST.read_text(encoding="utf-8"))
     G = [g for g in R.guests if g.get("work") in known]
     P = np.array([np.array(g["at"]) + [0, g["size"][1] / 2, 0] for g in G])
@@ -47,6 +48,7 @@ def settle(R, say=False, low=.05, high=5.0, near=.06):
         own.append(i if l["spread"] < 70 and d[i] < near else -1)
     own, k = np.array(own), np.ones(len(beams))
     goal = np.array([aim(*known[g["work"]]) for g in G])
+    goal *= [want / (seen or {}).get(f"{g['work']} x{g['scale']:g}" if g.get("scale", 1) > 1 else g["work"], want) for g in G]
     before = A.sum(1)
     with_ = [[i] + [j for j, h in enumerate(G) if h["stand"] == g["stand"] and not (own == j).any()] for i, g in enumerate(G)]  # a small piece without a lamp of its own is lit by its neighbour's
     for _ in range(40):

@@ -1,13 +1,119 @@
 {
  "room": "body",
  "web": true,
- "samples": 42,
+ "samples": 48,
  "seconds": 240,
  "exposure": 0.0,
  "sunPower": 0,
  "sky": 0.6,
  "look": "AgX - Medium High Contrast",
  "vignette": 0.1,
+ "bake": {
+  "samples": 21,
+  "size": 2048
+ },
+ "captures": [
+  {
+   "file": "cap-1.npy",
+   "at": [
+    9.624,
+    42.02,
+    -15.191
+   ],
+   "samples": 12,
+   "wide": 2048
+  },
+  {
+   "file": "cap-2.npy",
+   "at": [
+    14.724,
+    42.1,
+    -13.288
+   ],
+   "samples": 12,
+   "wide": 2048
+  },
+  {
+   "file": "cap-3.npy",
+   "at": [
+    17.727,
+    42.1,
+    3.126
+   ],
+   "samples": 12,
+   "wide": 2048
+  },
+  {
+   "file": "cap-4.npy",
+   "at": [
+    10.324,
+    42.1,
+    14.745
+   ],
+   "samples": 12,
+   "wide": 2048
+  },
+  {
+   "file": "cap-5.npy",
+   "at": [
+    -7.843,
+    42.1,
+    -12.551
+   ],
+   "samples": 12,
+   "wide": 2048
+  },
+  {
+   "file": "cap-6.npy",
+   "at": [
+    -16.21,
+    42.1,
+    -12.693
+   ],
+   "samples": 12,
+   "wide": 2048
+  },
+  {
+   "file": "cap-7.npy",
+   "at": [
+    -17.727,
+    42.1,
+    3.126
+   ],
+   "samples": 12,
+   "wide": 2048
+  },
+  {
+   "file": "cap-8.npy",
+   "at": [
+    -10.324,
+    42.1,
+    14.745
+   ],
+   "samples": 12,
+   "wide": 2048
+  },
+  {
+   "file": "cap-9.npy",
+   "at": [
+    0.0,
+    42.4,
+    -18.2
+   ],
+   "samples": 12,
+   "wide": 2048
+  },
+  {
+   "file": "cap-10.npy",
+   "at": [
+    0.0,
+    42.4,
+    18.2
+   ],
+   "samples": 12,
+   "wide": 2048
+  }
+ ],
  "shots": [
   {
    "name": "body-row",
@@ -307,6 +413,5 @@
    "fov": 80,
    "judge": "middle"
   }
- ],
- "judge": true
+ ]
 }
