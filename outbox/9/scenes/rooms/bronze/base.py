@@ -84,7 +84,7 @@ def face(i, p, t):
     k = K[i] + (K[i + 1] - K[i]) * p
     a = bearing(k, t)
     x = bearing(k, 0 * t) / END
-    y = edge(x) * (1 - t) + .035 * t
+    y = edge(x) * (1 - t) + .012 * t
     big = TALL[i] * np.minimum(.30 * (K[i + 1] - K[i]) * 11.5, .78) * (.42 + .58 * np.clip(t * 1.5, 0, 1) ** .8)
     r = ground(a, y) + .16 - big * ridge(i, p, t)
     r = r - .10 * np.clip((t - .93) / .07, 0, 1) ** 2      # the hem lies out on the floor

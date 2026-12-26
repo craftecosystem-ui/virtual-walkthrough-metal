@@ -219,7 +219,7 @@ def lamp(p, aim, power, wide, colour=NEAR_WHITE, body=True, name="work", size=.0
         y = float(np.interp(-r, -F.Rr, F.Y)) if r < F.r1 else 10.5
         y = min(y, F.lip + F.high - .4)
         tube(q, "wires", "iron", np.array([p + UP * .03, [p[0], y, p[2]]]), .004, 5)
-        turned(q, "lamps", "ring", curve([(.044, -.085), (.040, -.060), (.028, -.020), (.016, .015), (.006, .04)], 2), p + UP * .02, 14)
+        turned(q, "lamps", "iron", curve([(.044, -.085), (.040, -.060), (.028, -.020), (.016, .015), (.006, .04)], 2), p + UP * .02, 14)
     s = float(np.linalg.norm(aim - p))
     H.light(name, "SPOT", p - UP * .075, power * s * s * 45, colour, size=size, to=aim, wide=wide, blend=.85)
 
@@ -287,9 +287,12 @@ def buddha():
     side = np.cross(UP, ins)
     lamp(s + ins * 3.0 + side * 1.5 + UP * 5.1, mid, 2.3, 19, (1, .98, .95), size=.09)
     lamp(s + ins * 2.2 - side * 2.9 + UP * 4.2, mid, .85, 19, (1, .84, .64), size=.05)
-    lamp(s - ins * 2.3 + side * 2.0 + UP * 4.6, head, .75, 13, (.86, .93, 1.0), size=.03)
+    lamp(s - ins * 1.9 + side * 1.3 + UP * 5.9, head, .55, 9, (.92, .96, 1.0), size=.03)    # steep: it ends at the foot of the base, not before it
     # one soft pool on the cloth, behind head and shoulders seen from both doors
-    H.light("pool", "SPOT", H.at(0, 3.5, 5.0), 1500, (1, .78, .54), size=.30, to=H.at(0, float(ground(0, 1.5)), 1.5), wide=88, blend=1.0)
+    for g in (-.26, .26):                                 # two lamps, one pool; it ends at the edge of the cloth
+        H.light("pool", "SPOT", H.at(g, 3.5, 4.7), 1050, (1, .78, .54), size=.30, to=H.at(1.2 * g, float(ground(1.2 * g, 1.6)), 1.6), wide=70, blend=1.0)
+    g = math.radians(BAYS[10][0])                         # a faint one behind the Nataraja
+    H.light("pool", "SPOT", H.at(g - .12, 5.0, 4.8), 420, (1, .74, .50), size=.25, to=H.at(g - .04, float(ground(g, 2.0)), 2.0), wide=64, blend=1.0)
 
 
 def rake():
@@ -301,7 +304,7 @@ def rake():
 
 def sheen():
     """Broad and faint: something for the metal to mirror, so that every fold is seen as a form."""
-    for g, k in ((180, 150), (125, 90), (-125, 90)):
+    for g, k in ((180, 230), (125, 170), (-125, 170)):
         a = math.radians(g)
         H.light("sheen", "AREA", H.at(a, 5.2, 9.0), k, (1, .82, .62), size=(5.0, 1.6), to=H.at(a + math.pi, 3.5, 1.5), spread=140)
 
