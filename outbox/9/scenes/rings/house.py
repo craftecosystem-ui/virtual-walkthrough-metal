@@ -62,8 +62,8 @@ class House(Ring):
             g = np.linspace(0, TAU, n, endpoint=False) + rng.uniform(-.30, .30, n)
             x = np.array([-.5, -.40, -.05, .36, .5])
             R = np.array(wedge)[None] * (1 + rng.uniform(-.10, .10, (5, n))) * np.linspace(1.12, .84, 5)[:, None]
-            R[0] *= .84
-            R[-1] *= .78
+            R[0] *= .62
+            R[-1] *= .55
             shapes.append((g, x, R))
         spots = []
         for layer, count in ((0, 10), (1, 7), (2, 5)):
@@ -128,7 +128,7 @@ class House(Ring):
                 allP.append(q.reshape(-1, 3)); allT.append(t[f].reshape(-1, 2)); allL.append(l[f].reshape(-1, 2))
                 allN.append(unit(o * soft + g_[:, None] * (1 - soft)).reshape(-1, 3))
                 allI.append(np.arange(len(f) * 3).reshape(-1, 3) + k0)
-            put_(p, t, l, f, .12)
+            put_(p, t, l, f, .55)
             for e in ends:
                 put_(*e, 0)
             self.add("coal", (np.concatenate(allP), np.concatenate(allN), np.concatenate(allT), np.concatenate(allI)), "charcoal", 1.4, L=np.concatenate(allL))
@@ -313,7 +313,7 @@ class House(Ring):
             p = polar(18.86, s * a)
             m = math.atan2(-p[0], p[1])
             by = k in (1, 6)  # the walk passes these at arm's length: round, and their pots curved
-            self.add("pot", turned(cutdown(curve(q[5:-5], 4), .003) if by else lower, 40 if by else 13, (p[0], 0, p[1]), size=.31, a0=m - rad(118), a1=m + rad(118)), "pillars", .6)
+            self.add("pot", turned(cutdown(curve(q[5:-5], 5), .0016) if by else lower, 40 if by else 13, (p[0], 0, p[1]), size=.31, a0=m - rad(118), a1=m + rad(118)), "pillars", .6)
             f = polar(17.2, s * a + .055)  # one tall narrow light down the front of each pillar
             self.light("pillars", "AREA", [f[0], 2.2, f[1]], 9, (1, .74, .46), [.10, 2.4], [p[0], 2.2, p[1]], 90)
             if by:

@@ -615,8 +615,8 @@ def house_pot(name):
     d, i = cKDTree(all_).query(np.stack([(X.ravel() + .6), Y.ravel()], 1), k=2)
     bowl_ = lambda k: (d[:, k] / .0165) ** 2 * .00085 * hard[i[:, k] % len(at)] - .0009 * hard[i[:, k] % len(at)]
     a_, b_ = bowl_(0), bowl_(1)
-    H = (-np.logaddexp(-a_ / .00016, -b_ / .00016) * .00016).reshape(X.shape)
-    H = gaussian_filter(H * .72, .0024 / C.px, mode="wrap") + .0010 * C.read("stain", .6, (0,), (.3, .1))[..., 0]
+    H = (-np.logaddexp(-a_ / .00009, -b_ / .00009) * .00009).reshape(X.shape)
+    H = gaussian_filter(H * .86, .0015 / C.px, mode="wrap") + .0010 * C.read("stain", .6, (0,), (.3, .1))[..., 0]
     H = H.astype(np.float32)
     # brass that has stood by a fire for years: deep brown gold, darker in the hollows of the blows, a little green low down in them
     big, fine = C.read("stain", 1.2, (0, 1), (.3, .6)), C.read("stain", .15, (0, 1), (.7, .2))

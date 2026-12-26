@@ -250,7 +250,7 @@ def chain(kind, A, B, face, flip=1, fine=False, keen=False):
             out.extend(("cast", m_) for m_ in rosette(down(m), z, face, n=16))
         else:
             out.extend(beast(kind, down(m + .100), z, face, flip=flip, near=kind == "elephant"))
-        s = m + half - .012
+        s = m + half - (.012 if kind != "elephant" else -.004)
     links(s, L)
     return out
 
@@ -400,7 +400,7 @@ def betel(at, lying):
     for a in (.5, 2.6, 4.7):  # the little boxes inside
         c = (x + .046 * math.cos(a), y + .042, z + .046 * math.sin(a))
         out += [("cast", m) for m in spun(np.array([(.034, 0), (.036, .034), (.030, .046), (.008, .050), (.009, .055), (.006, .059), (0, .060)]), c, Z, 20)]
-    for dx, dz in ((.175, .02), (.225, .09)):
+    for dx, dz in ((.118, .112), (.040, .150)):
         out += [("cast", m) for m in spun(np.array([(0, 0), (.022, 0), (.024, .006), (.034, .030), (.037, .058), (.040, .062), (.035, .060), (.032, .036), (.026, .026), (0, .024)]), (x + dx, lying(x + dx, z + dz, .05) - .003, z + dz), Z, 24)]
     return out
 
@@ -510,9 +510,9 @@ def swing(R, at, m, L, look, works, empty=False, seed=0, name="", fine=False, sh
             for k, M in bolster((e * (w / 2 - .40), lay_y + .100, 0), .105, d - .22, cloths[(seed + e) % len(cloths)], 48 if fine and kind == "elephant" else 14):
                 lay(k, M, "swing cushions")
         elif thing == "betel":
-            for k, M in betel((e * (w / 2 - .68), lay_y - .002, d / 2 - .22), lying):
+            for k, M in betel((e * (w / 2 - .68), lay_y - .002, d / 2 - .27), lying):
                 lay(k, M, "betel box", 1.5)
-            p = base + tw(np.array([e * (w / 2 - .62), lay_y + .05, d / 2 - .22]))[[0, 1, 2]] @ np.stack([X, Z, F])
+            p = base + tw(np.array([e * (w / 2 - .62), lay_y + .05, d / 2 - .25]))[[0, 1, 2]] @ np.stack([X, Z, F])
             R.light("works", "SPOT", (p + F * 2.3 + Z * (3.75 - p[1])).tolist(), 230, (1, .92, .80), .03, p.tolist(), wide=13, blend=.9)
         elif thing == "cloth":
             for k, M in folded((e * (w / 2 - .46), lay_y - .002, .06), cloths[1], turn=.25 * e):
