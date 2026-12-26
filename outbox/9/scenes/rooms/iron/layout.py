@@ -116,7 +116,7 @@ def rows(F):
 # The feet of the pair of candelabra, measured in the scan (middle across, lowest point, middle along, in metres): the left one ends 4 mm higher, so the pair is let down by most of that.
 FEET = ((-0.115, 0.004, 0.0248), (-0.2145, 0.004, 0.066), (-0.1587, 0.0044, -0.0769), (-0.257, 0.0044, -0.0355), (0.1893, 0.0, 0.0845), (0.0926, 0.0001, 0.0284), (0.2425, 0.0004, -0.0082), (0.1505, 0.0004, -0.0641))
 SINK = .0032
-RINGS = (4.3, 9.9)
+RINGS = (9.9,)
 RINGW, PITCH = .28, .90
 
 
@@ -149,3 +149,13 @@ def across(half):
     u, d = np.array(STRAP).T
     u = u * half
     return u, d, np.r_[0, np.cumsum(np.hypot(np.diff(u), np.diff(d)))] + .02
+
+# Good places for the still panoramas that the metal mirrors: before the Muse, before each group, inside both doors. For a bake they go into job.json as captures.
+MIRRORS = [
+    (13.624, 1.8, -32.89),
+    (16.034, 1.8, -38.711),
+    (18.88, 1.8, -31.47),
+    (8.902, 1.8, -35.603),
+    (7.448, 2.0, -32.093),
+    (17.426, 2.0, -27.96),
+]
