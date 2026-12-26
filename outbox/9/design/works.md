@@ -1,6 +1,6 @@
 # The works of the first part
 
-State of 24 December 2026, 10:12 UTC. The lists of the brass and the gold bell are of 25 December 2026, that of the thread bell of 26 December 2026. The House was added on the same day. 165 works are prepared in three files each (far, near, full). The works of the Fire, Body and Sky are not in these tables, only in works.json. Sizes are height × width × depth in centimetres, as the work stands in the museum. Every licence was read on the model's own record. A dash in the last column means that none of these facts is missing. All other values are in works.json.
+State of 24 December 2026, 10:12 UTC. The lists of the brass and the gold bell are of 25 December 2026, that of the thread bell of 26 December 2026. The House was added on the same day. 164 works are prepared in three files each (far, near, full). The works of the Fire, Body and Sky are not in these tables, only in works.json. Sizes are height × width × depth in centimetres, as the work stands in the museum. Every licence was read on the model's own record. A dash in the last column means that none of these facts is missing. All other values are in works.json.
 
 ## Bell of copper
 
@@ -171,7 +171,7 @@ State of 24 December 2026, 10:12 UTC. The lists of the brass and the gold bell a
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Nataraja, Shiva as the Lord of Dance | 1000s; South India, Tamil Nadu, Chola period (900–1200s) | Cleveland Museum of Art, 1930.331 | CC0 1.0 | Cleveland Museum of Art | [model](https://sketchfab.com/3d-models/6862a3c673d4434a8dc39ced2a5b5720), [record](https://clevelandart.org/art/1930.331) | 112.2 × 100.6 × 35.8 | – |
 | 2 | Shiva as Lord of Music | c. 1000; South India, Tamil Nadu, Chola period (900-13th century) | Cleveland Museum of Art, 1971.117 | CC0 1.0 | Cleveland Museum of Art | [model](https://sketchfab.com/3d-models/ec12fc2ce4a04405895ced9e33861cc2), [record](https://clevelandart.org/art/1971.117) | 76.1 × 43.0 × 26.0 | – |
-| 3 | Bronze Bo Bell | 5th century BC, Eastern Zhou dynasty; Henan, China | British Museum, London, 1965,0612.1 | CC BY 4.0 | artfletch | [model](https://sketchfab.com/3d-models/fc83df984c3848d98138fd52fc368bc7) | 55.0 × 41.9 × 34.8 | – |
+| 3 | – (free) | – | – | – | – | – | – | – |
 | 4 | Standing Buddha | c. 900; India, Kashmir | Cleveland Museum of Art, 1966.30 | CC0 1.0 | Cleveland Museum of Art | [model](https://sketchfab.com/3d-models/dbdf5dff485f47e48ea89aa558e1f79b), [record](https://clevelandart.org/art/1966.30) | 97.3 × 40.2 × 17.4 | – |
 | 5 | – (kept for a lion that is being prepared; the tiffin carrier of this place hangs in the House, 44) | – | – | – | – | – | – | – |
 | 6 | Bowl | not told | not told | CC0 1.0 | Världskulturmuseerna | [model](https://sketchfab.com/3d-models/7aae42d34c45432391eeae1a6b4069cb) | 8.0 × 12.3 × 12.4 | date, place of making, holder, inventory number |

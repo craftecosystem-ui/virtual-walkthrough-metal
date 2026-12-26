@@ -24,12 +24,12 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Silver Bell | 9 | 7 | 2 | 0 |
 | Gold Bell | 11 | 5 | 6 | 0 |
 | Lamp | 33 | 29 | 4 | 24 |
-| The Dancer, crown | 12 | 11 | 1 | 6 |
+| The Dancer, crown | 11 | 11 | 0 | 6 |
 | House | 38 | 27 | 11 | 6 |
 | Fire | 8 | 6 | 2 | 0 |
 | Body | 24 | 13 | 11 | 0 |
 | Sky | 6 | 5 | 1 | 0 |
-| **All** | **203** | **148** | **55** | **45** |
+| **All** | **202** | **148** | **54** | **45** |
 
 <!-- /works:count -->
 
@@ -74,7 +74,6 @@ Name the author, link the licence, say what was changed. These are the works und
 | Lamp | [Gau, amulet box](https://sketchfab.com/3d-models/a1bda431e4e741f7a87ad75ec8ecc6fd) | Museo de Zaragoza | Museo de Zaragoza |
 | Lamp | [Tree of Heaven hanging oil lamp](https://sketchfab.com/3d-models/fcf2c29732344185be88e08dfff0a3cc) | Princeton University Art Museum | Princeton University Art Museum |
 | Lamp | [Lamp with a sword bearer](https://sketchfab.com/3d-models/eaf19353cd904f28851d10a481ebbfb4) | Princeton University Art Museum | Princeton University Art Museum |
-| The Dancer, crown | [Bronze Bo Bell](https://sketchfab.com/3d-models/fc83df984c3848d98138fd52fc368bc7) | artfletch | British Museum, London |
 | House | [Silver Teapot](https://sketchfab.com/3d-models/4216d52b3b004472a2ee7ceeb04b7eee) | Kargil Museum | Munshi Aziz Bhat Museum of Central Asian and Kargil Trade Artefacts, Kargil |
 | House | [Copper and glass hand lamp](https://sketchfab.com/3d-models/991c65a148c34c8183a84fecc2c9f99b) | Portland Museum | Portland Museum |
 | House | [Candle mould](https://sketchfab.com/3d-models/79558351e3474fcabf5681d9ebadfeb0) | Storiel | Storiel, Bangor |
