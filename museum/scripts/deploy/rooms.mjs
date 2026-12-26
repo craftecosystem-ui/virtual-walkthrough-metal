@@ -20,7 +20,15 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 /** Every address of a file in an entry of the index. */
 export function files(v, out = new Set()) { if (typeof v === 'string') { if (/^\/(rooms|skins)\//.test(v)) out.add(v) } else if (v && typeof v === 'object') for (const x of Object.values(v)) files(x, out); return out }
 /** What is wrong with the files an entry names: each must be there, and be what its name says (the name carries the beginning of its sha256). */
-export const broken = (urls, folder) => [...urls].flatMap((u) => { const m = /^\/(?:rooms\/[a-z]+|skins)\/[\w.-]+\.([0-9a-f]{8})\.(glb|ktx2|skin|bin|part)$/.exec(u), f = path.join(folder, u); return !m ? [`${u}: no name of a file of a room`] : !fs.existsSync(f) ? [`${u} is not there`] : createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0, 8) !== m[1] ? [`${u} is not what its name says`] : [] })
+export const broken = (urls, folder) => [...urls].flatMap((u) => { const m = /^\/(?:rooms\/[a-z]+(?:-[a-z]+)?|skins)\/[\w.-]+\.([0-9a-f]{8})\.(glb|ktx2|skin|bin|part)$/.exec(u), f = path.join(folder, u); return !m ? [`${u}: no name of a file of a room`] : !fs.existsSync(f) ? [`${u} is not there`] : createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0, 8) !== m[1] ? [`${u} is not what its name says`] : [] })
+/** A stand whose work has no file that may be served stays empty (`bare`), and a room with fewer than half of its works stays closed (`waits`). Two works that belong on one stand are shown together or not at all. */
+export function shownOnly(rooms, pieces, files) {
+  const told = [], out = Object.fromEntries(Object.entries(rooms).map(([id, r]) => {
+    const own = pieces.filter((p) => p.slot.split('-')[0] === id && r.stands?.[p.slot]), has = (p) => !!files[`${p.model.replace(/^\/pieces\//, '')}.glb`]; if (!own.length) return [id, r]
+    const stands = Object.fromEntries(Object.entries(r.stands).map(([k, s]) => { const { bare: _, ...q } = s, here = own.filter((p) => p.slot === k), there = here.filter(has); if (!here.length || there.length === here.length) return [k, q]; if (there.length && !q.second) { told.push(`${k}: without ${here.filter((p) => !has(p)).map((p) => p.id).join(' ')}`); return [k, q] } told.push(`${k}: empty, ${here.map((p) => p.id).join(' ')} has no file`); return [k, { ...q, bare: true }] }))
+    const n = own.filter((p) => !stands[p.slot].bare).length, few = n * 2 < own.length; told.push(`${id}: ${n} of ${own.length} works${few ? ', fewer than half: it stays closed' : ''}`); return [id, { ...r, stands, ...(few && { waits: true }) }]
+  })); return { rooms: out, told }
+}
 /** The parts as one index. Two rooms may share a skin, but then it has to be the same. */
 export function joined(parts) {
   const v = { rooms: {}, skins: {} }, wrong = []
@@ -129,5 +137,5 @@ function works(folder) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [what, a, b, ...more] = process.argv.slice(2)
-  if (what === 'one' && a && b) await one(a, path.resolve(b), more); else if (what === 'share' && a && b && more[0]) await share(a, path.resolve(b), more[0]); else if (what === 'join' && a) join(path.resolve(a)); else if (what === 'works' && a) works(path.resolve(a)); else { console.log('rooms.mjs one <id> <to> | share <id> <to> <which/of> | join <parts> | works <folder>'); process.exitCode = 1 }
+  if (what === 'one' && a && b) await one(a, path.resolve(b), more); else if (what === 'share' && a && b && more[0]) await share(a, path.resolve(b), more[0]); else if (what === 'join' && a) join(path.resolve(a)); else if (what === 'works' && a) works(path.resolve(a)); else if (what === 'shown') { const v = read(INDEX), s = shownOnly(v.rooms, read(path.join(ROOT, 'src/metal/world/collection.json')), read(path.join(ROOT, 'scripts/deploy/works.json')).files); fs.writeFileSync(INDEX, `${JSON.stringify({ ...v, rooms: s.rooms }, null, 1)}\n`); say(s.told.join('\n')) } else { console.log('rooms.mjs one <id> <to> | share <id> <to> <which/of> | join <parts> | works <folder> | shown'); process.exitCode = 1 }
 }

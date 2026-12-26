@@ -168,6 +168,8 @@ jobs:
       - run: node scripts/deploy/rooms.mjs join "$RUNNER_TEMP/parts"
       - run: node scripts/deploy/gather.mjs works "$RUNNER_TEMP/delivery/pieces"
       - run: node scripts/deploy/rooms.mjs works "$RUNNER_TEMP/delivery/pieces"
+      # stands without a proven work stay empty
+      - run: node scripts/deploy/rooms.mjs shown
       # what the repository keeps of it: the index, the list of the works and what the staff pages know of the cases
       - run: |
           mkdir -p "$RUNNER_TEMP/kept"
@@ -191,12 +193,5 @@ jobs:
     needs: lay
     if: ${{ !cancelled() && needs.lay.result == 'success' }}
     uses: ./.github/workflows/look.yml
-    with:
-      run: ${{ github.run_id }}
-
-  proof:
-    needs: lay
-    if: ${{ !cancelled() && needs.lay.result == 'success' }}
-    uses: ./.github/workflows/proof.yml
     with:
       run: ${{ github.run_id }}
