@@ -21,39 +21,7 @@
      "tris": 200000
     },
     "far": {
-     "tris": 4600
-    },
-    "farError": 0.008
-   },
-   "farGlass": {
-    "tris": 200,
-    "colour": [
-     1,
-     1,
-     1,
-     0.22
-    ]
-   },
-   "note": "surface and colour as in the original",
-   "fullMap": 4096
-  },
-  "7ecf05ed": {
-   "hall": "sky",
-   "kind": "new",
-   "source": "scan/7ecf05ed.glb",
-   "turn": [],
-   "fit": [
-    "x",
-    0.315
-   ],
-   "measures": [],
-   "front": "the compass; it stands on the straight edge of its half circle",
-   "more": {
-    "near": {
-     "tris": 200000
-    },
-    "far": {
-     "tris": 4600
+     "tris": 4300
     },
     "farError": 0.006
    },
@@ -67,7 +35,9 @@
     ]
    },
    "note": "surface and colour as in the original",
-   "fullMap": 4096
+   "fullMap": 4096,
+   "fullTris": 284000,
+   "farLost": 3
   },
   "b607847a": {
    "hall": "sky",
@@ -90,54 +60,17 @@
      "tris": 200000
     },
     "far": {
-     "tris": 4600
+     "tris": 3900
     },
-    "farError": 0.006
+    "farError": 0.014
    },
    "farGlass": {
-    "tris": 300,
+    "tris": 150,
     "colour": [
      1,
      1,
      1,
      0.22
-    ]
-   },
-   "note": "surface and colour as in the original",
-   "fullMap": 4096
-  },
-  "c5d25a49": {
-   "hall": "sky",
-   "kind": "new",
-   "source": "scan/c5d25a49.glb",
-   "turn": [
-    [
-     "y",
-     -152.9
-    ]
-   ],
-   "fit": [
-    "x",
-    0.206
-   ],
-   "measures": [],
-   "front": "a flat side with its window; XII lies away from the visitor",
-   "more": {
-    "near": {
-     "tris": 220000
-    },
-    "far": {
-     "tris": 4600
-    },
-    "farError": 0.006
-   },
-   "farGlass": {
-    "tris": 120,
-    "colour": [
-     0.0126,
-     0.0139,
-     0.065,
-     0.4
     ]
    },
    "note": "surface and colour as in the original",
@@ -159,19 +92,18 @@
      "tris": 180000
     },
     "far": {
-     "tris": 4600
+     "tris": 4300
     },
-    "farError": 0.008
+    "farError": 0.01
    },
    "note": "surface and colour as in the original",
-   "fullMap": 4096
+   "fullMap": 4096,
+   "farLost": 3
   }
  },
  "now": [
   "677d8dac",
-  "7ecf05ed",
   "b607847a",
-  "c5d25a49",
   "526ba97f"
  ]
 }
