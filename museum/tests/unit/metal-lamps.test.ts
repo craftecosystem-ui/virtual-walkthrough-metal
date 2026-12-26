@@ -37,8 +37,8 @@ test('every room that tells of its lamps lights its works with them, one that sa
   const h = readFileSync('src/metal/engine/house.ts', 'utf8'), rooms = JSON.parse(readFileSync('public/rooms/index.json', 'utf8')).rooms as Record<string, { aims?: boolean; beams?: Beam[] }>, added = JSON.parse(readFileSync('scripts/rooms/added.json', 'utf8'))
   assert.match(h, /!s\?\.info\.beams\?\.length \|\| s\.info\.aims === false \|\| lampsOnly\(s\.info\.beams\)\) return null/); assert.deepEqual(Object.keys(rooms).filter((k) => rooms[k].aims === false), ['silver']); assert.equal(added.silver.aims, false)
 })
-test('each lamp has a highlight of its own on the high step alone, on every maker of card', () => {
-  assert.equal(ownGleam('high'), true); assert.equal(ownGleam('medium'), false); assert.equal(ownGleam('medium', true), true)
+test('the strongest lamps have a highlight of their own, six on high and three on medium, on every maker of card', () => {
+  assert.deepEqual(ownGleam('high'), [6, 2, 2]); assert.deepEqual(ownGleam('medium'), [3, 1, 1]); assert.equal(ownGleam('low'), null); assert.deepEqual(ownGleam('low', 'own'), [6, 2, 2]); assert.equal(ownGleam('high', 'one'), null)
 })
 test('the fires under the Round burn half as high and none becomes a small flame', () => {
   assert.deepEqual([...lowered(Float32Array.from([1, 2, 3, 6, 4, 5, 6, 0.75]))], [1, 2, 3, 3, 4, 5, 6, FIRE_FROM]); assert.match(readFileSync('src/metal/engine/house.ts', 'utf8'), /flames\.light\(fire, p\.id, s\.id === 'outside', s\.info\.expose\)/)

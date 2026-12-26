@@ -153,5 +153,5 @@ export function gridOf(beams: readonly Beam[], box: THREE.Box3, cell = 0.5, even
   }
   return { vector: block(v, X, Y, Z, THREE.HalfFloatType), colour: block(c, X, Y, Z, THREE.UnsignedByteType), low, per: new THREE.Vector3(1 / size.x, 1 / size.y, 1 / size.z) }
 }
-/** Whether each lamp of a room gives a highlight of its own: from the high step up. `asked`: the address says `gleam=own`, to see it on any step. */
-export const ownGleam = (tier: string, asked = false) => asked || tier === 'high'
+/** How many lamps of a place give a highlight of their own, and into how many points along and across a long one is divided; all others share one. Null: all share one. Measured against the drawings, three come nearly as near as six and cost about half as much. `asked`: `gleam=own` or `gleam=one` in the address, to see either on any step. */
+export const ownGleam = (tier: string, asked: string | null = null): V3 | null => asked === 'one' ? null : asked === 'own' || tier === 'high' ? [DRAWN, 2, 2] : tier === 'medium' ? [3, 1, 1] : null

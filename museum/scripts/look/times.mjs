@@ -16,7 +16,7 @@ for (const v of all) for (const own of [false, true]) {
   const b = await pp.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, protocolTimeout: 600000, defaultViewport: { width: W, height: H, deviceScaleFactor: 1 }, args: ['--mute-audio', '--no-sandbox', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', `--use-angle=${process.platform === 'darwin' ? 'metal' : 'default'}`] }), name = `${v.room}-${v.name}`
   try {
     const p = await b.newPage(), t0 = Date.now(); p.on('pageerror', (e) => { wrong++; console.log(`WRONG ${name}: ${String(e.message ?? e).slice(0, 300)}`) })
-    await p.goto(`${base}/gallery?lang=en&noanalytics&nolive&quality=${tier}&autostart&noarrival&hour=day${own ? '&gleam=own' : ''}&room=link`, { waitUntil: 'domcontentloaded', timeout: 120000 })
+    await p.goto(`${base}/gallery?lang=en&noanalytics&nolive&quality=${tier}&autostart&noarrival&hour=day&gleam=${own ? 'own' : 'one'}&room=link`, { waitUntil: 'domcontentloaded', timeout: 120000 })
     await p.waitForFunction(() => window.__museum?.store.getState().phase === 'entered', { timeout: 420000, polling: 500 }); const entered = Date.now() - t0
     await p.evaluate((q, fov) => { const e = window.__museum.engine; e.teleport(q.x, q.z, q.yaw, q.pitch, q.y); e.fov = fov }, v, (2 * Math.atan(Math.tan((v.fov * Math.PI) / 360) / (W / H)) * 180) / Math.PI)
     await wait(1500); await p.waitForFunction(() => { const e = window.__museum?.engine; return e?.house.idle && e.works.idle && e.whole && e.post.fade >= 1 && e.post.shut >= 1 }, { timeout: 300000, polling: 500 }); await wait(2500)
