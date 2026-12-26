@@ -54,6 +54,7 @@ html:is(:lang(hi), :lang(bn)) .mm-field text { font-size: 7.4px !important; text
 /* on a small screen with a mouse the map takes a third less room, and is itself again while one points at it or steps into it */
 @media (min-width: 641px) and (hover: hover) and (pointer: fine) and (max-width: 1440px), (min-width: 641px) and (hover: hover) and (pointer: fine) and (max-height: 860px) {
   .st { --mm-w: min(200px, 18vw, 31vh); } .mm-corner .mm-card { transition: width .22s cubic-bezier(.2, .8, .3, 1); } .mm-corner .mm-card:is(:hover, :focus-within) { --map-w: min(300px, 27vw, 46vh); }
+  .mm-corner .mm-card:not(:hover, :focus-within) .mm-tools--kind button { padding: 3px 6px; font-size: 10px; }
 }
 html.a11y-reduce-motion .mm-corner .mm-card { transition: none; } @media (prefers-reduced-motion: reduce) { .mm-corner .mm-card { transition: none; } }
 @media (pointer: coarse) { .mm-tools .ui-icon-btn { width: 36px; height: 34px; } .mm-tools--kind button { min-height: 34px; } }
