@@ -550,11 +550,14 @@ def coming(R, half):
             n = unit(pt(1, a, 0)) * (1 if ring < 18 else -1)
             f = unit(n + unit((pt(ring, a - 5, 0) - pt(ring, a, 0))) * .35)
             top = o + UP * high
-            R.turned("b-cradle", [(q - .015, 0), (q - .010, .012), (q - .030, .030), (q - .055, .10), (q - .062, high * .45), (q - .050, high - .12), (q - .018, high - .045), (q - .004, high - .030), (q, high - .020), (q, high - .004), (q - .004, high)], o, 48, dens=.9, cuts=(3, 6))
+            line = [(q - .015, 0), (q - .010, .012), (q - .030, .030), (q - .055, .10), (q - .062, high * .45), (q - .050, high - .12), (q - .018, high - .045), (q - .004, high - .030), (q, high - .020), (q, high - .004), (q - .004, high)]
+            R.turned("b-cradle", line, o, 48, dens=.9, cuts=(3, 6))
             R.turned("b-pale", [(q - .004, high), (q * .5, high), (1e-9, high)], o, 48, dens=1.2)
-            for y, d in ((.045, .034), (high - .058, .026)):  # a wire laid round it twice, below and above
+            for y in (.040, high - .104):  # a wire laid round it twice, below and above; it follows the outline of the drum
                 g = np.linspace(0, TAU * 2, 73)
-                R.tube("b-tin", o + ((q - d) * np.cos(g))[:, None] * f + ((q - d) * np.sin(g))[:, None] * np.cross(UP, f) + UP * (y + .016 * g / TAU)[:, None], np.r_[.002, np.full(71, .008), .002], 6, dens=.8)
+                h = y + .0165 * g / TAU
+                r = np.interp(h, [v for _, v in line], [v for v, _ in line]) + .0045
+                R.tube("b-tin", o + (r * np.cos(g))[:, None] * f + (r * np.sin(g))[:, None] * np.cross(UP, f) + UP * h[:, None], np.r_[.002, np.full(71, .008), .002], 6, dens=.8)
             up, side = RAISED.get(stand, 0), np.cross(UP, f)
             for x, y, z0, z1 in FORKS.get(stand, []):
                 p, y = top + side * x * R.hand, up + y - .0030
