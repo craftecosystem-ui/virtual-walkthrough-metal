@@ -1,0 +1,107 @@
+{
+ "works": {
+  "2b2dbd1a": {
+   "hall": "body",
+   "kind": "new",
+   "source": "scan/2b2dbd1a.glb",
+   "turn": [
+    [
+     "x",
+     90.287
+    ],
+    [
+     "z",
+     180
+    ]
+   ],
+   "fit": [
+    "y",
+    0.495
+   ],
+   "measures": [],
+   "front": "",
+   "more": {
+    "near": {
+     "tris": 200000
+    },
+    "far": {
+     "tris": 9900
+    },
+    "farError": 0.0035,
+    "relay": true
+   },
+   "fullMap": 4096,
+   "fullTris": 290000
+  },
+  "6a63cd03": {
+   "hall": "market",
+   "kind": "new",
+   "source": "scan/6a63cd03.glb",
+   "turn": [
+    [
+     "x",
+     -4.99
+    ],
+    [
+     "y",
+     -0.07
+    ],
+    [
+     "z",
+     -1.68
+    ],
+    [
+     "y",
+     90
+    ]
+   ],
+   "fit": [
+    "y",
+    0.2
+   ],
+   "measures": [],
+   "front": "",
+   "more": {
+    "near": {
+     "tris": 130000
+    },
+    "far": {
+     "tris": 4000
+    },
+    "farError": 0.004,
+    "relay": true
+   },
+   "fullMap": 4096,
+   "fullTris": 290000
+  },
+  "81318f95": {
+   "hall": "house",
+   "kind": "new",
+   "source": "scan/81318f95.glb",
+   "turn": [],
+   "fit": [
+    "y",
+    0.1
+   ],
+   "measures": [],
+   "front": "",
+   "more": {
+    "near": {
+     "tris": 150000
+    },
+    "far": {
+     "tris": 4900
+    },
+    "farError": 0.016,
+    "relay": true
+   },
+   "fullMap": 4096,
+   "fullTris": 290000
+  }
+ },
+ "now": [
+  "2b2dbd1a",
+  "6a63cd03",
+  "81318f95"
+ ]
+}
