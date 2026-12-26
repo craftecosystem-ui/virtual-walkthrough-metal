@@ -1,4 +1,4 @@
-import type { Key, Tongue } from '../i18n/core'
+import type { Key, Lang, Tongue } from '../i18n/core'
 import type { Pose } from '../world/before'
 import type { Piece } from '../world/collection'
 import { arriveAt, closed, spokenRoom, spokenWork } from '../sutradhar/shown'
@@ -38,7 +38,10 @@ export function stopsOf(lines: readonly string[], pieces: readonly Piece[], obs:
 }
 /** The curators' recording of what is told at a stop, or nothing. */
 export const recordingAt = (p: Place, lang: string) => (p.piece && p.stop.work ? spokenWork(p.piece, lang) : p.stop.title || !(p.stop.text || p.stop.about) ? '' : spokenRoom(p.zone, lang))
-export const wordsAt = (p: Place, w: Tongue, pieces: readonly Piece[] = []): { title: string; text: string } => { const q = p.stop.work && pieces.find((x) => x.id === p.piece); if (q) { const l = w.work(q); return { title: l.title, text: l.text } } return { title: p.stop.title ? w.t(p.stop.title) : w.room(p.zone).name, text: p.stop.text ? w.t(p.stop.text) : p.stop.about ? w.room(p.zone).about : '' } }
+/** The words of a stop. A work whose label is not translated keeps the English one; `langs` says so, and `aloud` is what a voice reads: whole in one language. */
+export interface StopWords { title: string; text: string; langs?: { title: Lang; text: Lang }; aloud?: { lang: Lang; text: string } }
+const spoken = (...parts: string[]) => parts.filter(Boolean).join('. ')
+export const wordsAt = (p: Place, w: Tongue, pieces: readonly Piece[] = []): StopWords => { const q = p.stop.work && pieces.find((x) => x.id === p.piece); if (q) { const l = w.work(q), langs = { title: w.reads(q.title), text: q.text ? w.reads(q.text) : w.lang }, whole = langs.title === w.lang && langs.text === w.lang; return { title: l.title, text: l.text, langs, aloud: whole ? { lang: w.lang, text: spoken(l.title, l.text) } : { lang: 'en', text: spoken(q.title, q.text) } } } return { title: p.stop.title ? w.t(p.stop.title) : w.room(p.zone).name, text: p.stop.text ? w.t(p.stop.text) : p.stop.about ? w.room(p.zone).about : '' } }
 export const staying = (p: Place, text: string) => Math.max(p.stop.least ?? 0, Math.min(26, Math.max(8, 4 + text.length / 15)))
 
 const smooth = (k: number) => { const c = Math.min(1, Math.max(0, k)); return c * c * (3 - 2 * c) }, round = (d: number) => ((((d + 180) % 360) + 360) % 360) - 180
