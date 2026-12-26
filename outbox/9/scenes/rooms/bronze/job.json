@@ -1,7 +1,7 @@
 {
  "room": "bronze",
  "web": true,
- "samples": 48,
+ "samples": 44,
  "seconds": 200,
  "exposure": 0.6,
  "shots": [
