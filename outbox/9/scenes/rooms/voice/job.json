@@ -1,7 +1,7 @@
 {
  "room": "voice",
  "web": true,
- "samples": 64,
+ "samples": 32,
  "seconds": 240,
  "exposure": 0.0,
  "sunPower": 0,
@@ -9,6 +9,34 @@
  "look": "AgX - Medium High Contrast",
  "vignette": 0.1,
  "shots": [
+  {
+   "name": "door",
+   "eye": [
+    4.971,
+    31.42,
+    -17.924
+   ],
+   "at": [
+    13.713,
+    32.05,
+    -12.566
+   ],
+   "fov": 80
+  },
+  {
+   "name": "middle",
+   "eye": [
+    19.754,
+    31.42,
+    -3.129
+   ],
+   "at": [
+    14.421,
+    31.9,
+    1.516
+   ],
+   "fov": 84
+  },
   {
    "name": "voice-west-door",
    "eye": [
@@ -21,63 +49,9 @@
     32.05,
     -12.566
    ],
-   "fov": 80
-  },
-  {
-   "name": "voice-krishna",
-   "eye": [
-    7.856,
-    31.42,
-    -14.218
-   ],
-   "at": [
-    9.748,
-    31.3,
-    -13.737
-   ],
-   "fov": 56
-  },
-  {
-   "name": "voice-mikiphone",
-   "eye": [
-    -15.35,
-    31.4,
-    -0.2
-   ],
-   "at": [
-    -13.75,
-    31.27,
-    -0.02
-   ],
-   "fov": 50
-  },
-  {
-   "name": "voice-masonic",
-   "eye": [
-    -15.35,
-    31.4,
-    1.35
-   ],
-   "at": [
-    -13.75,
-    31.22,
-    1.16
-   ],
-   "fov": 54
-  },
-  {
-   "name": "voice-west-middle",
-   "eye": [
-    -19.754,
-    31.42,
-    -3.129
-   ],
-   "at": [
-    -14.421,
-    31.9,
-    1.516
-   ],
-   "fov": 84
+   "fov": 80,
+   "judge": "middle"
   }
- ]
+ ],
+ "judge": true
 }

@@ -471,17 +471,18 @@ def gallery(R, west):
     mid = lambda a: (inner(a) + outer(a)) / 2
     for i, a in enumerate((20, 31, 82, 98, 149, 160)):
         x, _, z = pt(mid(a), a, 0)
-        bell_lamp(R, x, Y + 3.55 + .25 * (i % 2), z, float(vault(mid(a))) + .1, .27, power=42, colour=(1, .82, .60))
+        bell_lamp(R, x, Y + 3.55 + .25 * (i % 2), z, float(vault(mid(a))) + .1, .27, power=60, colour=(1, .82, .60))
     for r, sign in ((outer, -1), (inner, 1)):
         C, S = line(r, A0 + 2, A1 - 2, 90 if sign < 0 else 60, Y + .66, .06, sign)
         for i in range(len(C) - 1):
             p = (C[i] + C[i + 1]) / 2
-            beam(R, p, p + [0, 3, 0] - S[i] * .25, (1.6 if sign < 0 else 1.1), (1, .78, .50), (float(np.linalg.norm(C[i + 1] - C[i])), .05), 150, C[i + 1] - C[i])
+            beam(R, p, p + [0, 3, 0] - S[i] * .25, (2.4 if sign < 0 else 1.6), (1, .78, .50), (float(np.linalg.norm(C[i + 1] - C[i])), .05), 150, C[i + 1] - C[i])
+    soft, warm = ((1, .82, .60), (1, .78, .54)) if west else ((.93, .96, 1.0), (1, .90, .76))  # morning in the east, evening in the west, one strength
     for a in np.linspace(20, 160, 13):  # one long soft sheet of light from the crest of the inner wall
         wide = 3.0 if min(a - A0, A1 - a) < 8 else 4.4  # the first and last end before the hall: a longer plate stands through its wall
         r = float(inner(a)) + .9  # below the vault everywhere, and equally far from the wall: an even light
-        beam(R, pt(r, a, float(vault(r)) - .40), pt(outer(a), a, Y + 2.7), 18 * wide / 4.4, (1.0, .93, .82), (wide, .5), 84)
-        beam(R, pt(float(outer(a)) - 2.4, a, float(vault(outer(a) - 2.4)) - 1.3), pt(12.5, a, Y + 4.2), 7, (1, .88, .70), (4.4, 1.8), 140)
+        beam(R, pt(r, a, float(vault(r)) - .40), pt(outer(a), a, Y + 2.7), 74 * wide / 4.4, soft, (wide, .5), 96)
+        beam(R, pt(float(outer(a)) - 2.4, a, float(vault(outer(a) - 2.4)) - 1.3), pt(12.5, a, Y + 4.2), 24, warm, (4.4, 1.8), 140)
 
 
 def halls(R):
