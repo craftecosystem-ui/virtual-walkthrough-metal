@@ -145,16 +145,16 @@ def joined():
         if i % 3 == 1 and i not in VERD:
             v = np.linspace(cuts[0] + .01, cuts[2] - .01, 40)
             flash(i, np.full(40, .27 if i % 2 else .73), v, .0014)
-        for _ in range(2 if i % 2 else 1):
-            wide, high = dice.uniform(.05, .11, 2)
+        for _ in range(1 if i % 3 == 0 and i not in VERD else 0):    # few, small, level with the skin and of its own metal: only the edge tells
+            wide, high = dice.uniform(.028, .048, 2)
             p0, t0 = dice.uniform(.16, .84), dice.uniform(.18, .86)
             L = np.linalg.norm(face(i, 0.0, t0) - face(i, 1.0, t0))
             S = np.linalg.norm(face(i, p0, t0 - .02) - face(i, p0, t0 + .02)) / .04
             g = np.array([-1.10, -1, -.94, 0, .94, 1, 1.10])
             X, Y = np.meshgrid(p0 + g * wide / L, t0 + g * high / S)
             G = np.maximum(np.abs(g)[None], np.abs(g)[:, None])
-            P, n = on(i, X, Y, np.interp(G, [0, .94, 1, 1.10], [.0085, .0080, .001, -.010]))
-            q.add("patches", "patch", P, unit(normals(P) * np.sign(np.einsum("...i,...i->...", normals(P), n))[..., None]), unroll(P, np.stack([g[None] * wide + 0 * g[:, None] + i, g[:, None] * high + 0 * g[None] + i], -1)), faces(7, 7))
+            P, n = on(i, X, Y, np.interp(G, [0, .94, 1, 1.10], [.0030, .0028, -.0004, -.010]))
+            q.add("patches", "clothn" if i == N - 1 else "clothr" if i in RUB else f"cloth{i * 3 % 5 % 2}", P, unit(normals(P) * np.sign(np.einsum("...i,...i->...", normals(P), n))[..., None]), unroll(P, np.stack([g[None] * wide + 0 * g[:, None] + i, g[:, None] * high + 0 * g[None] + i], -1)), faces(7, 7))
 
 
 def runners():
@@ -248,7 +248,7 @@ def bays():
         aim = at + UP * (h + size[1] * .55)
         wide = 2 * math.degrees(math.atan(.62 * math.hypot(size[0], size[1]) / 3.6)) + 1.6
         e = -1 if BAYS[n][0] > 0 or n == 5 else 1    # no lamp hangs before or over the Buddha
-        k = {10: 1.5, 2: .88, 3: .60, 4: .63, 5: .75, 6: .48}.get(n, .64)                 # measured by look.py: each work 1.2 to 1.6 times as light as its own file
+        k = {10: 1.5, 2: .74, 3: .48, 4: .63, 5: .75, 6: .48}.get(n, .64)                 # measured by look.py: each work 1.2 to 1.6 times as light as its own file
         if n == 10:                                       # his own light, from low on the left: his shadow stands large on the calm field
             p = at - out * 1.42 + side * .85 + UP * (h + .11)
             to = at + UP * (h + .11) - (p - at - UP * (h + .11)) * 1.0 + UP * 1.70   # its lower edge ends at his feet: the block throws no shadow
@@ -324,6 +324,9 @@ def buddha():
     for g, k in ((-26, 300), (0, 270), (26, 300)):       # low, like a glow round him, from each door and from the front
         a = math.radians(g)
         H.light("pool", "SPOT", H.at(a * .8, 4.3, 3.6), k, (1, .84, .62), size=.30, to=H.at(a, float(ground(a, 1.0)), 1.05), wide=66, blend=1.0)
+    for n, turn_, k in ((2, -13, 95), (3, 13, 95)):      # and one low behind the finials and behind the bells
+        a = math.radians(BAYS[n][0])
+        H.light("pool", "SPOT", H.at(a + math.radians(turn_), 5.0, 2.5), k, (1, .84, .62), size=.25, to=H.at(a, float(ground(a, 1.0)), BAYS[n][1] + .12), wide=56, blend=1.0)
 
 
 def rake():
@@ -413,7 +416,7 @@ if __name__ == "__main__":
     H.finish(shown, dict(tops=tops, blocked=[dict(what="the base of the Buddha", floor=0, high=2.1, poly=ring_), *seats]), near, far, dense, skip=("wires", "lamps", "holders", "patches", "seams"), export=True, middle=middle)
     # five places for the panoramas: metal mirrors what lies round it
     places = (
-        (H.at(0, .6, 2.6), "the middle", ("cloth0", "cloth1", "clothr", "clothv", "floor", "seam", "patch", "verd", "hem", "edge", "fence")),
+        (H.at(0, .6, 2.6), "the middle", ("cloth0", "cloth1", "clothr", "clothv", "floor", "seam", "verd", "hem", "edge", "fence")),
         (H.at(math.radians(BAYS[10][0]), 6.0, 1.7), "before the Nataraja", ("clothn",)),
         (H.at(0, .9, 1.2), "before the Buddha's base", ("base", "band", "ring", "line")),
         (H.at(math.radians(-55), 6.2, 1.5), "before the risers", ("riser", "sawn", "iron", "lip")),

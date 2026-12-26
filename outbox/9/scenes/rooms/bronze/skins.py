@@ -71,12 +71,12 @@ def cloth(t, name, seed, tone, rub=0, green=False):
     save(ME, name, c, np.clip(.38 - .13 * worn + .05 * (grain - .5) + .06 * (big - .5) + .27 * wet + .10 * pit, .2, .9), np.clip(.94 + .06 * worn - .84 * wet - .3 * pit, 0, 1), A.relief(high, True), (across, LONG), t)
 
 
-def sheet(t, name, seed, tone, tile=2.4, n=2048, worn=.0, green=.0, rough=.46, lump=.0011, saw=0.0):
+def sheet(t, name, seed, tone, tile=2.4, n=2048, worn=.0, green=.0, rough=.46, lump=.0011, saw=0.0, cloud=1.0, fine=1.0):
     n //= SMALL
     px = tile / n
     high, pit, grain = cast(n, n, px, seed, lump)
-    big = even(wide(n, n, px, tile / 1.5, tile / 6, 1.8, seed + 5, wrap=True))
-    c = mix(DARK * tone, BROWN * tone, .30 + .55 * smooth(.05, .95, big) + .10 * (grain - .5))
+    big = even(wide(n, n, px, tile / 1.5 * fine, tile / 6 * fine, 1.8, seed + 5, wrap=True))
+    c = mix(DARK * tone, BROWN * tone, .575 + .55 * cloud * (smooth(.05, .95, big) - .5) + .10 * (grain - .5))
     b = np.clip(worn * (.75 + .5 * (big - .5)), 0, 1)
     c = mix(c, BARE, b)
     wet = smooth(.55, .95, big) * green
@@ -112,12 +112,11 @@ def paint():
     cloth(t, "clothn", 120, .84)                          # the calm field behind the Nataraja, by itself: his shadow is measured on it
     cloth(t, "clothr", 200, 1.05, rub=.40)
     cloth(t, "clothv", 240, .94, green=True)
-    sheet(t, "wall", 320, .72, 3.2, 2048, rough=.56)
+    sheet(t, "wall", 320, .72, 3.2, 2048, rough=.56, lump=.0005, cloud=.28, fine=.3)
     sheet(t, "base", 340, .95, 1.2, 1024, rough=.46)
     sheet(t, "riser", 300, .80, 1.2, 1024, rough=.58, lump=.0022)
     sheet(t, "sawn", 310, 1.0, .8, 1024, worn=.05, rough=.48, lump=.0002, saw=.00007)
     sheet(t, "band", 315, 1.5, 1.2, 1024, worn=.62, rough=.40, lump=.0004)
-    sheet(t, "patch", 360, 1.35, .8, 1024, worn=.10, rough=.42)
     sheet(t, "seam", 380, .85, .6, 512, worn=.04, rough=.46)
     sheet(t, "lip", 440, 1.7, .8, 1024, worn=.38, rough=.42)
     sheet(t, "verd", 420, .8, .8, 512, green=1.3, rough=.62)
