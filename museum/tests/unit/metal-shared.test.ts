@@ -9,7 +9,7 @@ const root = fs.mkdtempSync(path.join(os.tmpdir(), 'metal-shared-')), out = path
 fs.copyFileSync('scripts/words/labels.mjs', path.join(root, 'scripts/words/labels.mjs')); fs.mkdirSync(path.join(root, 'scripts/pieces')); fs.copyFileSync('scripts/pieces/licence.mjs', path.join(root, 'scripts/pieces/licence.mjs')); test.after(() => fs.rmSync(root, { recursive: true, force: true }))
 const owed = { size: [], holder: null, number: null, author: 'A', changes: [], sources: [], credit: 'c', licence: 'CC0 1.0', licenceLink: 'https://creativecommons.org/publicdomain/zero/1.0/', link: 'n' }
 const set = { words: {}, works: { a: { title: 'Owl', text: 'From Athens.' }, b: { title: 'Bull', text: 'From Thurii.' }, 'market-east-1': { title: 'Three coins', text: 'All struck.' } }, facts: { a: { ...owed, case: 'market-east-1' }, b: { ...owed, case: 'market-east-1' } } }
-const take = (v: object) => { const f = path.join(root, 'in.json'); fs.writeFileSync(f, JSON.stringify(v)); return execFileSync(process.execPath, [path.join(root, 'scripts/words/labels.mjs'), 'en', f], { encoding: 'utf8', stdio: 'pipe' }) }
+const take = (...lots: object[]) => { const files = lots.map((v, k) => { const f = path.join(root, `in-${k}.json`); fs.writeFileSync(f, JSON.stringify(v)); return f }); return execFileSync(process.execPath, [path.join(root, 'scripts/words/labels.mjs'), 'en', ...files], { encoding: 'utf8', stdio: 'pipe' }) }
 
 test('a case that works share is entered with a label of its own and no facts', () => {
   assert.match(take(set), /en: 3 labels/); const f = JSON.parse(fs.readFileSync(path.join(out, 'facts.json'), 'utf8')); assert.equal(f.a.case, 'market-east-1'); assert.ok(!f['market-east-1'])
@@ -19,4 +19,9 @@ test('a case without a label, and a label that belongs to nothing, are refused',
 })
 test('the label card shows the case once, a line for each work, and marks the chosen one', () => {
   const s = fs.readFileSync('src/metal/ui/LabelText.tsx', 'utf8'); assert.match(s, /book\.inCase\(stand\)\.map/); assert.match(s, /aria-current=\{k === id \|\| undefined\}/); assert.match(s, /ours && !shared && said\.text/)
+})
+test('lots in files of their own are taken in one call, and none pushes the other out', () => {
+  const { a, ...rest } = set.works, main = { words: { w: { en: 'word' } }, works: { a }, facts: { a: owed } }, market = { works: { ...rest, c: { title: 'Coin', text: 'Struck.' } }, facts: { b: { ...owed, case: 'market-east-1' }, c: { ...owed, case: 'market-east-1' } } }
+  assert.match(take(main, market), /en: 4 labels, 1 words/); const got = JSON.parse(fs.readFileSync(path.join(out, 'en.json'), 'utf8')), f = JSON.parse(fs.readFileSync(path.join(out, 'facts.json'), 'utf8')); assert.deepEqual(Object.keys(got.works).sort(), ['a', 'b', 'c', 'market-east-1']); assert.equal(got.words.w, 'word'); assert.equal(f.c.case, 'market-east-1')
+  assert.match(take(main, market, main), /en: 4 labels/); assert.throws(() => take(main, market, { works: { a: { title: 'Another owl', text: 'From Athens.' } }, facts: {} }), (e: { stdout: string }) => /a: told in two ways in the works/.test(e.stdout))
 })

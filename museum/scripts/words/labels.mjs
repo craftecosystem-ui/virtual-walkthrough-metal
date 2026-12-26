@@ -1,9 +1,11 @@
 import fs from 'node:fs'
 import { heldBack, licenceFaults } from '../pieces/licence.mjs'
 
-const [, , lang, from] = process.argv, OUT = new URL('../../src/metal/i18n/labels/', import.meta.url), at = (f) => new URL(f, OUT)
-if (!['en', 'hi', 'bn'].includes(lang) || !from) { console.log('node scripts/words/labels.mjs <en|hi|bn> <labels.json | labels.hi.json | labels.bn.json>'); process.exit(1) }
-const FIELDS = ['title', 'making', 'text', 'found', 'unknown', 'maker', 'date', 'place', 'material', 'changed'], given = JSON.parse(fs.readFileSync(from, 'utf8')), wrong = [], look = [], OWED = ['credit', 'licence', 'licenceLink', 'link']
+const [, , lang, ...from] = process.argv, OUT = new URL('../../src/metal/i18n/labels/', import.meta.url), at = (f) => new URL(f, OUT)
+if (!['en', 'hi', 'bn'].includes(lang) || !from.length) { console.log('node scripts/words/labels.mjs <en|hi|bn> <labels.json | labels.hi.json | labels.bn.json> [another lot of the same language ...]: all lots in one call, for each call writes the labels anew'); process.exit(1) }
+/** Lots that come in files of their own are read as one. What two of them tell differently stops the import. */
+const twice = [], join = (files) => files.map((f) => JSON.parse(fs.readFileSync(f, 'utf8'))).reduce((all, lot) => { for (const part of ['words', 'works', 'facts']) for (const [k, v] of Object.entries(lot[part] ?? {})) { if (Object.hasOwn(all[part], k) && JSON.stringify(all[part][k]) !== JSON.stringify(v)) twice.push(`${k}: told in two ways in the ${part} of these files`); all[part][k] = v } return all }, { words: {}, works: {}, facts: {} })
+const FIELDS = ['title', 'making', 'text', 'found', 'unknown', 'maker', 'date', 'place', 'material', 'changed'], given = join(from), wrong = [...twice], look = [], OWED = ['credit', 'licence', 'licenceLink', 'link']
 const save = (f, v) => fs.writeFileSync(at(f), JSON.stringify(v, null, 0).replace(/("[^"]+":\{"(?:title|size)")/g, '\n$1') + '\n')
 const only = (o, keys) => Object.fromEntries(keys.filter((k) => o[k]).map((k) => [k, o[k]]))
 if (lang === 'en') {
