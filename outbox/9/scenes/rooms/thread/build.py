@@ -81,7 +81,7 @@ def pendant(b, u, w, y):
     return p
 
 
-MUCH = {1: 1.7, 2: 2.0, 6: 3.3, 7: .20, 8: 9.0, 9: .35, 3: 1.1, 4: 5.0, 5: 2.2, 10: 1.8, 11: 2.0, 12: 6.0}     # dark metal wants more light than bright
+MUCH = {1: 1.7, 2: 2.0, 6: 3.3, 7: .20, 8: 13.0, 9: .35, 3: .85, 4: 4.8, 5: 2.2, 10: 2.9, 11: 2.8, 12: 5.0}     # dark metal wants more light than bright
 
 
 def works_light(larges):
@@ -122,7 +122,7 @@ def light():
     H.light("great", "SPOT", low, 520, (1, .72, .44), size=.12, to=at(MOULD, -.35, .75, 2.05), wide=72, blend=.8)
     cup = pendant(NET, 0, .10, 2.72)                      # one small lamp within the net: from the door it finds the works
     H.light("great", "SPOT", cup, 40, WARM, size=.06, to=at(NET, 0, -.85, 1.40), wide=84, blend=.9)
-    side = pendant(NET, 1.12, -.50, 1.84)                 # from the side, almost along the vessel's face: it brings out the fine spirals
+    side = pendant(NET, 1.06, -.70, 1.70)                 # from the side, almost along the vessel's face: it brings out the fine spirals
     H.light("great", "SPOT", side, 95, WARM, size=.05, to=at(NET, 0, -.52, 1.51), wide=26, blend=.7)
     left = pendant(NET, -1.06, -.42, 1.62)                # and one from the other side for the insect and the figure: relief, not an even glow
     H.light("great", "SPOT", left, 60, WARM, size=.05, to=at(NET, -.30, -.88, 1.42), wide=34, blend=.8)

@@ -2,7 +2,7 @@
  "room": "thread",
  "judge": true,
  "web": true,
- "samples": 48,
+ "samples": 56,
  "seconds": 170,
  "shots": [
   {
@@ -37,17 +37,6 @@
    "judge": "middle"
   },
   {
-   "name": "throne",
-   "from": [
-    143.5,
-    1.47
-   ],
-   "az": 326.4,
-   "pitch": -3.4,
-   "fov": 50,
-   "judge": "middle"
-  },
-  {
    "name": "gold",
    "from": [
     236.4,
@@ -79,16 +68,6 @@
    "pitch": 6,
    "fov": 80,
    "judge": "door"
-  },
-  {
-   "name": "crown",
-   "from": [
-    114,
-    6.0
-   ],
-   "az": 294,
-   "pitch": 58,
-   "fov": 80
   },
   {
    "name": "vessel",
