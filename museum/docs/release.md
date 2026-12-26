@@ -59,7 +59,7 @@ Not needed, with a sensible value when left out: `DATABASE_SSL` `DATABASE_CA_CER
 
 Done on 26 December 2026:
 
-- Vercel: project `great-bell`, https://great-bell.vercel.app, root directory `museum`, Node 26, a deploy hook for `main`; building by itself is off.
+- Vercel: project `great-bell`, https://great-bell.vercel.app, root directory `museum`, Node 26, a deploy hook for `main`; building by itself is off. Previews are off too, and `museum/vercel.json` keeps every push from building (`deploymentEnabled: false`); the owner had a mail for each push. Both stay as they are at the release: only the deploy hook builds.
 - Parameter Store, the secrets on GitHub, the variable `SITE_URL`, the environment `production` (only `main`).
 - The bucket allows the site's address (CORS).
 - `SUTRADHAR_URL` `NEXT_PUBLIC_SUTRADHAR_ORIGIN` `SUTRADHAR_VALUES` `SUTRADHAR_PREVIEW_SECRET`: Parameter Store and Vercel.
