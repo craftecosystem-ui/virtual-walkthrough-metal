@@ -104,7 +104,6 @@ jobs:
       - run: node scripts/look/proof.mjs draw http://localhost:3000 "$RUNNER_TEMP/out"
         env:
           PART: ${{ matrix.part }}
-          GLEAM: one # what a work looks like does not hang on the lamps' own highlights, and one for all of them is quicker
           CHROME_PATH: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
       - if: always()
         run: tail -n 30 start.log
