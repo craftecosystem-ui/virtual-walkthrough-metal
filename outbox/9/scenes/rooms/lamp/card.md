@@ -32,6 +32,8 @@ Build: `rooms/lamp/job.json` on GitHub. `python rough_look.py door` draws the ba
 
 The lamps do not belong in the panoramas: seven tenths of their light (73 %) comes from lamps that turn their back to the panorama nearest to them, because they stand close to the brass and shine onto it.
 
+**At the next bake** the flames are no longer meshes of the room: `room.json` names `flames.npy` (x, y, z, height), and only the drawings and panoramas still show the old ones. At `lamp-herald-south` stands the kerosene lamp `9f109d60` with the lock `98a093f6` from the same house, the two together and nothing else there, in no game; the policeman's lamp waits for another place.
+
 ## Small faults
 
 - The Ganesha is small from the door: 50 cm at 7 m.

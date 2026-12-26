@@ -8,7 +8,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "rings-high"))
 from parts import frame, ground, halls, half, pierced
-from ring import A0, A1, OUT, TAU, Room, faces, plan, pt, r3, smooth, soften, unit
+from ring import A0, A1, OUT, TAU, WORK, Room, faces, plan, pt, r3, smooth, soften, unit
 
 P_ = plan()
 Y = P_["floors"]["lamp"]
@@ -242,6 +242,7 @@ def blaze(P, high, lean, bend, n, cuts):
 
 
 def flame(R, p, high, lean, bend, n):
+    R.high = getattr(R, "high", []) + [[*(float(v) for v in p), float(high)]]
     for skin, P, N, T in blaze(p, high, lean, bend, n, PARTS if n > 5 else SMALL):
         R.add(skin, P, N, T, dens=.12)
 
@@ -543,6 +544,7 @@ def room():
     R.lamps += [{**l, **{k: flip(l[k]) for k in ("at", "to") if k in l}} for l in W.lamps]
     R.guests += [{**g, "at": flip(g["at"]), "turn": -g["turn"]} for g in W.guests]
     R.fires += [flip(p) for p in W.fires]
+    R.high += [[-q[0], *q[1:]] for q in W.high]
     n = len(R.lamps), len(R.guests)
     halls(R, P_, "lamp", Y, EDGE, vault, DOORS, DOOR, ceiling, side="v-inner", end="v-inner", post=(12.4, 20.6), lampy=(3.3, 3.6), win=None)
     for l in R.lamps[n[0]:]:
@@ -604,6 +606,29 @@ def afar(skin, q):
     return P, N[k], T[k], L[k], I[area > 1e-7]
 
 
+FIRE = ("l-fire", "l-flame", "l-tip", "l-blue")
+
+
+def apart(R, table):
+    """The flames leave the room's meshes: the engine draws its own, which move. The drawings and the panoramas still show these, from files of their own."""
+    rows, R.rows = [q for q in R.rows if q[1] in FIRE], [q for q in R.rows if q[1] not in FIRE]
+    at, skins = Path(WORK) / "shapes" / "lamp", Path(WORK) / "skins" / "lamp" / "table.json"
+    for skin in FIRE:
+        some, k, I = [q for q in rows if q[1] == skin], 0, []
+        for q in some:
+            I.append(q[6] + k)
+            k += len(q[2])
+        np.savez(at / f"only-{skin}.npz", skin=skin, P=np.concatenate([q[2] for q in some]).astype(np.float32), N=np.concatenate([q[3] for q in some]).astype(np.float32), T=np.concatenate([q[4] for q in some]).astype(np.float32), I=np.concatenate(I).astype(np.int32))
+    # foot and height of each, as the packer reads them: x, y, z, height
+    np.save(at / "next" / "flames.npy", np.array(R.high, np.float32))
+
+    def told():
+        """The scene paints them with these skins and lets them cast no shadow."""
+        for f, change in ((skins, lambda q: q | {s: table[s] for s in FIRE}), (at / "info.json", lambda q: q | {"ghosts": [*q["ghosts"], *FIRE]})):
+            f.write_text(json.dumps(change(json.loads(f.read_text(encoding="utf-8")))), encoding="utf-8")
+    return told
+
+
 def export():
     f = OUT / "lamp" / "table.json"
     names = "bowl spout fire flame tip blue wick drip niche2 bed clean soot rim dark wall niche inner top bronze brass petals floor line vault stand lit trough glow".split()
@@ -611,8 +636,13 @@ def export():
     R = room()
     for side, s in (("east", 1), ("west", -1)):
         print(side, "live lamps", sum(l["kind"] == "beam" and l["at"][0] * s > 0 and 12 < abs(math.degrees(math.atan2(l["at"][0], -l["at"][2]))) < 168 for l in R.lamps), "flames", sum(p[0] * s > 0 for p in R.fires))
+    if WORK:
+        (Path(WORK) / "shapes" / "lamp" / "next").mkdir(parents=True, exist_ok=True)
+        told = apart(R, table)
     R.tie = "@"  # each quarter is a piece of its own for the engine: one near, the others from the far file
-    R.export(table, far=("foot", "<lambda>"), near=("l-inner", "l-wall", "l-rim", "l-bronze", "l-niche", "l-niche2", "l-dark", "l-top", "l-stand", "l-brass", "l-bed", "l-soot", "l-clean", "l-vault"), few={f"l-{k[2:]}": (lambda q, k=k: afar(k, q)) for k in ("v-fire", "v-flame", "v-tip")}, lists={"files": ["room.glb", "far.glb"], "cells": {k: [6] for k in ("east", "west", "north", "south")}}, covers=["lamp-hall-north", "lamp-hall-south", "lamp-east", "lamp-west"], captures=CAPTURES, hull=HULL, blocked=blocked(), shots=[dict(name=k, eye=r3(e), at=r3(a), fov=f) for k, (e, a, f) in SHOTS.items()], flames=[], apart=True)
+    R.export(table, far=("foot", "<lambda>"), near=("l-inner", "l-wall", "l-rim", "l-bronze", "l-niche", "l-niche2", "l-dark", "l-top", "l-stand", "l-brass", "l-bed", "l-soot", "l-clean", "l-vault"), few={f"l-{k[2:]}": (lambda q, k=k: afar(k, q)) for k in ("v-fire", "v-flame", "v-tip")}, lists={"files": ["room.glb", "far.glb"], "cells": {k: [6] for k in ("east", "west", "north", "south")}}, covers=["lamp-hall-north", "lamp-hall-south", "lamp-east", "lamp-west"], captures=CAPTURES, hull=HULL, blocked=blocked(), shots=[dict(name=k, eye=r3(e), at=r3(a), fov=f) for k, (e, a, f) in SHOTS.items()], flames="flames.npy" if WORK else [], apart=True)
+    if WORK:
+        told()
 
 
 if __name__ == "__main__":
