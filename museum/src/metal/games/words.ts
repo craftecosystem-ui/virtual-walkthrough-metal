@@ -1,6 +1,7 @@
 /** The words of the games. They travel with the games and not with the museum's page. English first; a language that has none of its own yet, or lacks a line, shows the English one.
- *  To add a language: a file beside this one, `words.<language>.ts`, with `export const words: Partial<GameWords> = { … }`, and a line in OTHERS. */
+ *  scripts/languages/take.mts brings a language in (said/). */
 import { fill, type Lang, type Vars } from '../i18n/core'
+import { SAID } from './said'
 
 export const GAME_WORDS = {
   'game.tools': 'Tools',
@@ -86,6 +87,6 @@ export const GAME_WORDS = {
 export type GameKey = keyof typeof GAME_WORDS
 export type GameWords = Record<GameKey, string>
 /** The languages that have words of their own. */
-export const OTHERS: Partial<Record<Lang, () => Promise<{ words: Partial<GameWords> }>>> = {}
+export const OTHERS: Partial<Record<Lang, () => Promise<{ words: Partial<GameWords> }>>> = Object.fromEntries(Object.entries(SAID).map(([l, of]) => [l, async () => ({ words: (await of()) as Partial<GameWords> })]))
 export type Say = ((k: GameKey, vars?: Vars) => string) & { lang: Lang }
 export const sayIn = (lang: Lang, own: Partial<GameWords> | null): Say => Object.assign((k: GameKey, vars?: Vars) => (own?.[k] ? fill(own[k], vars, lang) : fill(GAME_WORDS[k], vars, 'en')), { lang: own ? lang : ('en' as Lang) })
