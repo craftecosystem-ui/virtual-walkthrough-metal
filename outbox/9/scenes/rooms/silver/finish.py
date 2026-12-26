@@ -24,7 +24,7 @@ info = json.loads((form.BELLS / "shapes" / "silver" / "info.json").read_text(enc
 p = form.ROOMS / "silver" / "room.json"
 q = json.loads(p.read_text(encoding="utf-8"))
 assert len(info["lights"]) == len(q["beams"])
-q["beams"] = [b for b, l in zip(q["beams"], info["lights"]) if l["name"] in LIVE]
+q["beams"] = [{**b, **({"dark": True} if l.get("dark") else {})} for b, l in zip(q["beams"], info["lights"]) if l["name"] in LIVE]
 for w in info["works"]:                                   # each work in its true size, and its enlargement where it has one
     s = q["stands"][f"silver-{w['spot']}"]
     for k in ("scale", "pose", "shift"):

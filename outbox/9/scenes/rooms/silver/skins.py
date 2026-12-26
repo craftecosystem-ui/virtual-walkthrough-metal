@@ -36,7 +36,7 @@ def film(t):
     return np.stack([np.interp(t, FILM_AT, FILM[:, i]) for i in range(3)], -1).astype(np.float32)
 
 
-def blows(a, r, w, seed, steep=.085, soft=6):
+def blows(a, r, w, seed, steep=.085, soft=6, loose=.8, press=2.4):
     """A planished face: shallow round dimples in rings round the middle, uneven in size, depth, direction and place. The later blow presses the edge of the one
     before flat, so they overlap without a joint. Slope along the ring and outwards, and how near a point is to an edge between two, 0 to 1."""
     i0 = np.floor(r / w)
@@ -49,9 +49,9 @@ def blows(a, r, w, seed, steep=.085, soft=6):
         for dj in (-1, 0, 1):
             j = np.floor(x) + dj
             k = np.mod(j, n)
-            dx = ((x - j - .5 - (dice(i, k, seed + 1) - .5) * .8) / n * TAU * r / w).astype(np.float32)
-            dy = ((r - mid) / w - (dice(i, k, seed + 2) - .5) * .8).astype(np.float32)
-            on = np.exp(-soft * (dx * dx + dy * dy) * (.75 + .5 * dice(i, k, seed + 7)) + 2.4 * dice(i, k, seed + 3))
+            dx = ((x - j - .5 - (dice(i, k, seed + 1) - .5) * loose) / n * TAU * r / w).astype(np.float32)
+            dy = ((r - mid) / w - (dice(i, k, seed + 2) - .5) * loose).astype(np.float32)
+            on = np.exp(-soft * (dx * dx + dy * dy) * (.75 + .5 * dice(i, k, seed + 7)) + press * dice(i, k, seed + 3))
             deep = steep * (.55 + .9 * dice(i, k, seed + 4))
             sa += on * (dx * deep + (dice(i, k, seed + 5) - .5) * steep * .3)
             sb += on * (dy * deep + (dice(i, k, seed + 6) - .5) * steep * .3)
@@ -71,8 +71,9 @@ def strokes(along, seed, width=.034, long=.13):
     return k(i) * (1 - f) + k(i + 1) * f
 
 
-# a polished face: roughness, and how deep a dimple of 14 mm is, in mm
-FACE = .20, .3
+# a polished face: roughness, how deep a blow is in mm, how wide in m; the full moon has wider ones
+FACE = .17, .40, .034
+FACE_FULL = .24, .80, .060
 TILE = (.18, .3), (.18, .5), (.23, .4), (.28, .3), (.28, .5)
 
 
@@ -95,8 +96,9 @@ def moon(t, m, n, seed, tile=False):
         X, Y = np.meshgrid(x, x[j])
         r, a = np.hypot(X, Y), np.arctan2(X, Y) % TAU
         band = np.clip(((X / half + 1) * 2.5).astype(int), 0, 4)      # only for the trial: five strengths side by side
-        deep = np.array([steep_of(d) for _, d in TILE], np.float32)[band] if tile else steep_of(FACE[1])
-        sa, sb, line = blows(a, np.maximum(r, 1e-3), .050 if m == FULL else .014, seed)
+        fine_ = FACE_FULL if m == FULL else FACE
+        deep = np.array([steep_of(d) for _, d in TILE], np.float32)[band] if tile else steep_of(*fine_[1:])
+        sa, sb, line = blows(a, np.maximum(r, 1e-3), .014 if tile else fine_[2], seed, soft=9, loose=.55, press=1.0)
         sa, sb = sa / .085 * deep, sb / .085 * deep
         if m == FULL:                                     # polished all over, long ago: a breath of film lies in clouds
             film_ = .05 * smooth(.45, .85, big[j]) + .04 * smooth(.55, .9, mid[j]) + .30 * smooth(half - .10, half, r)
@@ -112,7 +114,7 @@ def moon(t, m, n, seed, tile=False):
         film_ = np.clip(film_ + .03 * (line - .5) * smooth(.05, .5, film_), 0, 1)
         clean = 1 - smooth(.05, .55, film_)
         c[j] = .95 * film(film_) * glow
-        rough[j] = (np.array([r_ for r_, _ in TILE], np.float32)[band] if tile else .27 if m == FULL else FACE[0]) + .16 * (1 - clean)
+        rough[j] = (np.array([r_ for r_, _ in TILE], np.float32)[band] if tile else fine_[0]) + .16 * (1 - clean)
         metal[j] = 1 - .35 * smooth(.7, 1, film_)
         ca, sn = np.cos(a), np.sin(a)
         sl[j] = np.stack([sa * ca + sb * sn, sb * ca - sa * sn], -1)
@@ -197,7 +199,7 @@ def rest(t):
     """Water at night, blackened wood, dark arms."""
     A = Area(2048, 2048, 3.6 / 2048)
     a, b = A.stain(3.6, 0, (.2, .1)), A.stain(1.2, 0, (.1, .8))
-    save(ME, "water", mix(V(.0075, .0085, .0115), V(.016, .018, .024), a[..., 1] * .7), .235 + .05 * smooth(.35, .9, a[..., 0]) + .02 * b[..., 0], 0, slope(.0007 * gaussian_filter(a[..., 1], 16, mode="wrap"), A.px, True), (3.6, 3.6), t, f0=.010, **detail("water"))
+    save(ME, "water", mix(V(.040, .049, .066), V(.072, .086, .110), a[..., 1] * .7), .235 + .05 * smooth(.35, .9, a[..., 0]) + .02 * b[..., 0], 0, slope(.0007 * gaussian_filter(a[..., 1], 16, mode="wrap"), A.px, True), (3.6, 3.6), t, f0=.020, **detail("water"))
     A = Area(1024, 1024, 1 / 1024)
     a = A.stain(1.0, 0, (.2, .3))
     m = smooth(.45, .95, a[..., 1])

@@ -58,10 +58,11 @@ def edges(A, x, y, cloud):
 
 
 def night(c, r, tone, rubbed, y):
-    """The walls have not been polished for a long time: blue-black and brown; only the ridges, where hands reach, keep a grey shine."""
-    k = np.clip(.68 + .5 * (tone - .4) - .55 * rubbed * smooth(7.5, 1.0, y), .30, 1)
+    """The walls have not been polished for a long time: grey silver under a blue-black breath, deepest where the relief is deep; the ridges, where hands reach, shine.
+    The film is no bare metal: it takes the soft light of the room, so the chased figures can be read."""
+    k = np.clip(.60 + .5 * (tone - .4) - .55 * rubbed * smooth(7.5, 1.0, y), .22, 1)
     lum = c.mean(-1, keepdims=True)
-    return skins.SILVER * skins.film(k) * (.35 + .65 * lum), np.maximum(r, .30) + .06 * tone
+    return (skins.SILVER * skins.film(k) * .6 + V(.125, .145, .180) * .75) * (.22 + .78 * lum), np.maximum(r, .32) + .06 * tone
 
 
 def wall_skins(t):
@@ -93,7 +94,7 @@ def wall_skins(t):
         r = .15 + .10 * tone + .06 * (1 - ridge) + .30 * dark
         s = rest + beat * (ground * bare * .8 + .16)[..., None] + rub * (1 - .5 * dark)[..., None]
         c, r = night(c, r, tone, .5 * ridge * (1 - dark), y)
-        save(ME, f"front{which}", c, r, 1, s * .8, (WIDE, HIGH), t)
+        save(ME, f"front{which}", c, r, .42 + .30 * ridge * (1 - dark), s * .8, (WIDE, HIGH), t)
         # back, seen mirrored: a pale sheet, the figures are hollows, pitch still lies in the deep ones
         top_ = maximum_filter(gaussian_filter(h, .03 / S.px)[::4, ::4], int(.42 / S.px / 4) | 1)
         top_ = map_coordinates(top_, [(np.arange(ny)[:, None] / 4).repeat(nx, 1).astype(np.float32), (np.arange(nx)[None] / 4).repeat(ny, 0).astype(np.float32)], order=1, mode="nearest")
@@ -112,7 +113,7 @@ def wall_skins(t):
         s = -rest * (1 - .25 * deep)[..., None] + beat * (.75 * (1 - left))[..., None] + rub * (1 - left)[..., None]
         s = (s + slope(.0035 * smooth(.2, .8, left), S.px))[:, ::-1]
         s[..., 0] *= -1
-        save(ME, f"back{which}", c[:, ::-1], r[:, ::-1], (1 - left)[:, ::-1], s, (WIDE, HIGH), t)
+        save(ME, f"back{which}", c[:, ::-1], r[:, ::-1], ((1 - left) * (.42 + .30 * line))[:, ::-1], s, (WIDE, HIGH), t)
         np.savez(HERE_OUT / f"low{which}.npz", low=low[::4, ::4], px=S.px * 4)
     return out
 
@@ -158,7 +159,7 @@ def tiles(t):
     # planished sheet of the crown and of the reveals
     A = Area(n, n, 2.4 / n)
     a, b = A.stain(2.4, 0, (.2, .1)), A.stain(.8, 0, (.6, .3))
-    save(ME, "sheet", skins.SILVER * skins.film(.52 + .40 * a[..., 1] + .15 * b[..., 0]), .30 + .055 * a[..., 0] + .03 * b[..., 0], 1, A.slope("beat", 2.4, .62) + A.slope("rub", .8, .5), (2.4, 2.4), t)
+    save(ME, "sheet", skins.SILVER * skins.film(.52 + .40 * a[..., 1] + .15 * b[..., 0]) * .6 + V(.125, .145, .180) * .8, .34 + .055 * a[..., 0] + .03 * b[..., 0], .42, A.slope("beat", 2.4, .62) + A.slope("rub", .8, .5), (2.4, 2.4), t)
     A = Area(1024, 1024, 1 / 1024)
     a = A.stain(1.0, 0, (.2, .3))
     m = smooth(.45, .95, a[..., 1])
@@ -414,14 +415,17 @@ def lamps():
         at = lambda t: np.array([np.interp(t % s[-1], s, L[:, j]) for j in range(3)])
         p = at((i + .5) / n * s[-1])
         o = unit(p - np.array(C))
-        H.light("channel", "AREA", p + [0, .020, 0], 11, cool, size=(s[-1] / n * .9, .09), to=p + o * .42 + [0, 3.4, 0], spread=132)
+        H.light("channel", "AREA", p + [0, .020, 0], 20, cool, size=(s[-1] / n * .9, .09), to=p + o * .42 + [0, 3.4, 0], spread=132)
+    for i in range(6):                                    # broad soft moonlight on the walls, from the middle outwards: no mirror shows these sheets, no panorama either
+        a = TAU * (i + .5) / 6
+        H.light("wash", "AREA", H.at(a, 2.2, 6.2), 130, (.74, .86, 1.0), size=(2.0, 3.0), to=H.at(a, 9.0, 6.8), spread=170, dark=True)
     # the path of the moon on still water, from the door to the fountain
     for door in (DOOR, 335.9):
         d = np.array([math.sin(math.radians(door)), 0, -math.cos(math.radians(door))])
         for z, power in ((2.7, 90), (5.0, 60), (7.6, 30)):
             p = np.array([C[0], 0, C[2]]) + z * d
             H.light("path", "SPOT", p + [0, 5.2, 0], power, (.72, .85, 1.0), size=.4, to=p, wide=34, blend=1.0)
-    H.light("crown", "SPOT", (C[0], 14.3, C[2]), 420, (.60, .76, 1.0), size=.4, to=(C[0], 0, C[2]), wide=120, blend=1.0)
+    H.light("crown", "SPOT", (C[0], 14.3, C[2]), 1000, (.60, .76, 1.0), size=.4, to=(C[0], 0, C[2]), wide=120, blend=1.0)
 
 
 NEAR = [("wall", .018), ("cap", .010), ("reveal", .006), ("slitrim", .005), ("seam", .005), ("boss", .004), ("moons", .0016), ("foot", .002), ("lace", .0012), ("lacewire", .0008), ("holder", .0006), ("felt", .0002), ("wires", .002), ("floor", .002), ("dais", .003), ("glade", .0002), ("channel", .004), ("cups", .003), ("rail", .0045), ("valance", .0002), ("stands", .002), ("arms", .0009), ("lip", .003), ("outer", .02), ("edge", .01)]
@@ -458,13 +462,13 @@ def shapes():
     before = lambda m, u, w: frame(m)[0](u, w, 1.7)
     # only what is hammered bright mirrors the strips of light; wall, floor, fence and dark metal get panoramas without them, or they show flat sheets with straight sides
     places = (
-        (pos(-1.5, -1.9, 1.7), "before the fountain", ("water", "rim"), True),
+        (pos(-1.5, -1.9, 1.7), "before the fountain", ("rim",), True),
         (before("new", -.2, -1.5), "before the disc next to the door", ("new", "lace"), True),
         (before("half", -.2, -1.5), "before the half disc", ("half",), True),
         (before("old", .2, -1.5), "before the disc deep in the room", ("old",), True),
         (pos(-1.5, -1.6, 3.3), "before the full moon", ("full",), True),
         (pos(2.2, -2.2, 9.0), "up in the bell", ("frontA", "frontB", "backA", "backB", "sheet", "ring"), False),
-        (pos(-1.5, -1.9, 1.7), "the floor and all that stands dark on it", ("back", "dark", "darkb", "darkc", "band", "block", "arm", "glade", "fence", "valance", "iron"), False),
+        (pos(-1.5, -1.9, 1.7), "the floor and all that stands dark on it", ("water", "back", "dark", "darkb", "darkc", "band", "block", "arm", "glade", "fence", "valance", "iron"), False),
     )
     H.finish(shown, dict(tops=tops, blocked=blocked, captures=[{"file": f"cap-{i + 1}.npy", "at": r4(a), "what": b, "for": list(c), "strips": d} for i, (a, b, c, d) in enumerate(places)]))
     middle = [(k, max(.006, v * 2)) for k, v in NEAR]
