@@ -18,6 +18,7 @@ def main():
         for k in ("scale", "pose", "shift"):
             s.pop(k, None)
         s["large" if w.get("large") else "small"] = {"file": w["id"], "at": [round(w[k], 4) for k in "xyz"], "turn": round(w["turn"], 2), **({"scale": w["scale"]} if w.get("large") else {})}
+    q["polished"] = {"skins": ["floor"], "y": 0}
     p.write_text(json.dumps(q, indent=1), encoding="utf-8")
 
 

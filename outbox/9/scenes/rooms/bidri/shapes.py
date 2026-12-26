@@ -7,7 +7,7 @@ import numpy as np
 from form import WORKS
 from hall import Hall, faces
 from parts import TAU, ball, bead, below, curve, rail, soft, top, tube, turned, unit, works
-from ribbon import DOOR, HIGH, PANEL, Ribbon, build, spot
+from ribbon import ALONG, DOOR, HIGH, PANEL, Ribbon, build, spot
 
 CUSP = [k * 45 for k in range(8)]
 H = Hall("bidri", cap=6.5, cusps=CUSP, cuts=CUSP, n=96)
@@ -17,10 +17,9 @@ STOP = 2 ** .5
 UP = np.array([0, 1.0, 0])
 LAMP, WARM, COOL, CLEAR = (1, .80, .56), (1, .90, .77), (.80, .89, 1), (.95, .97, 1)
 SHELF = 1.05
-# where the works lie along the stroke, as seen from the middle: bearing from the first door to the visitor's right
-ALONG = {2: 131, 5: 147, 7: 162, 6: 176, 4: 194, 3: 211, 8: 227, 9: 244}
 BASE = {2: (.105, .035), 5: (.115, .030), 7: (.060, .045), 6: (.125, .030), 4: (.150, .025), 3: (.075, .045), 8: (.070, .055), 9: (.115, .040)}
-KEY = {2: 1.0, 5: 1.0, 7: 1.3, 6: .9, 4: 1.0, 3: 1.1, 8: 1.2, 9: 1.0}
+KEY = {2: 1.6, 5: 1.8, 7: 1.9, 6: 1.15, 4: 1.9, 3: 1.7, 8: 1.8, 9: 1.8}
+POOL = 8.1  # metres from the middle to where the polished floor ends and the matt border begins
 LIFT = {8: -.0203, 9: .055}  # the lowest two centimetres of 8 are a modern pin, that belongs in the stand
 MORE = {1: 4}
 TRUE = 1.10
@@ -55,7 +54,11 @@ def walls():
 
 def way():
     """One line of silver from the first door; at the middle it leaves the floor and is the stroke."""
-    H.floor("floor", 9)
+    # polished like still water in the middle, matt along the fence: there the floor would mirror nothing but the evening
+    for skin, r in (("floor", np.linspace(0, POOL, 8)), ("satin", np.linspace(POOL, F.floor_r, 4))):
+        for a in O.sides:
+            P = np.stack([O.rim(k, a, 0) for k in r])
+            q.add("floor", skin, P, np.broadcast_to(UP, P.shape), np.stack([P[..., 0] - C[0], C[2] - P[..., 2]], -1), faces(*P.shape[:2]), chart="floor")
     below(q, O, F, "satin", "ring")
     for k in [k for k in q.p if k[0] == "edge2"]:
         q.m[k] = [{**m, "only": "far"} for m in q.m[k]]
@@ -86,9 +89,9 @@ def stars():
     """The same pen once more: from the way a thin line swings out to the fence, follows it and dissolves into stars."""
     rng = np.random.default_rng(12)
     g = np.linspace(0, 1, 90)
-    L = np.array([spot(x, y, 0, C)[[0, 2]] for x, y in zip(168 * g ** 1.9, 4.9 + 4.75 * np.sin(g * math.pi / 2) ** .75 + .22 * np.sin(g * 11) * g)])
+    L = np.array([spot(x, y, 0, C)[[0, 2]] for x, y in zip(168 * g ** 1.45, 3.6 + 6.05 * np.sin(g * math.pi / 2) ** 1.05 + .22 * np.sin(g * 11) * g)])
     n = 66
-    H.strip("line", "ring", L[:n], np.interp(g[:n], [0, .12, .73], [.010, .030, .004]), .0055, .0030)
+    H.strip("line", "ring", L[:n], np.interp(g[:n], [0, .12, .73], [.014, .036, .005]), .0055, .0030)
     for _ in range(420):
         h = .16 + .84 * rng.random() ** .85
         p = np.array([np.interp(h, g, L[:, 0]), np.interp(h, g, L[:, 1])]) + rng.normal(0, .06 + .55 * h ** 1.5, 2)
@@ -140,9 +143,9 @@ def shelf():
         base(p, r, h)
         tops[n] = round(SHELF + h, 4)
         aim = PLACE[n] + UP * (tops[n] + LIFT.get(n, 0) + w["height"] * .5)
-        lamp("work", aim + FACE[n] * 1.25 + WAY[n] * .62 + UP * 1.75, aim, 42 * KEY[n], WARM, wide=21)
+        lamp("work", aim + FACE[n] * 1.25 + WAY[n] * .62 + UP * 1.75, aim, 42 * KEY[n], LAMP, wide=21)
         # from behind and from the other side, over the edge of the back: it draws the outline of the work and wakes the silver on the black
-        lamp("edge", aim - FACE[n] * .10 - WAY[n] * .95 + UP * 1.25, aim, 19 * KEY[n], COOL, wide=30)
+        lamp("edge", aim - FACE[n] * .10 - WAY[n] * .95 + UP * 1.25, aim, 21, COOL, wide=30)
     return tops
 
 
@@ -166,7 +169,7 @@ def lights():
     lamp("make", at(88, .95, 2.9), at(92, 3.35, .60), 30, CLEAR, wide=60, size=.2)
     lamp("make", at(20, 7.6, 3.4), at(62, 2.8, .45), 20, CLEAR, wide=26, size=.3)
     # low over the middle, so that the silver on the back throws the light to whoever stands at the door or in the middle
-    for b, k in ((140, 19), (170, 17), (200, 15), (230, 19), (262, 20)):
+    for b, k in ((140, 19), (170, 17), (200, 10), (230, 19), (262, 20)):
         lamp("wash", at(b, .9, 3.0), at(b, 6.9, 1.45), k, CLEAR, wide=40, size=.6)
     # the flourish: its face from the middle, its edges from the door side
     lamp("flourish", at(270, 1.6, 3.4), at(300, 5.9, 1.7), 11, CLEAR, wide=50, size=.25)

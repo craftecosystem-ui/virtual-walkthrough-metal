@@ -158,9 +158,12 @@ def making(t):
 
 
 def gardens(t):
+    back = Ribbon((0, 0, 0))
     for k in range(4):
-        s = garden.bed(k, FACE, 1.44)
+        x, _, _ = next(v for v in back.sections() if v[2] == f"garden{k}")
+        s = garden.bed(k, FACE, 1.44, [(back.u[a] - back.u[x], back.u[b] - back.u[x]) for a, _, b in back.fields() if -1 < back.u[b] - back.u[x] < FACE + 1])
         inlaid(f"garden{k}", s, 4096, 1920, t, .5 + k)
+    inlaid("calm", garden.calm(), 912, 1920, t, .45)
     inlaid("lattice", garden.lattice(), 2048, 1920, t, .35, wrap=True)
     inlaid("scales", garden.scales(), 2048, 1920, t, .65, wrap=True)
 
@@ -195,7 +198,7 @@ def floors(t):
     X, Y = A.uv()
     joint = smooth(.0022, .0010, np.minimum(np.abs((X / 1.2 + .5) % 1 - .5), np.abs((Y / 1.2 + .5) % 1 - .5)) * 1.2)
     c = mix(V(.0125, .0125, .0140), V(.0215, .0215, .0235), .6 * big[..., 1] + .4 * mid[..., 0])
-    save(ME, "floor", c * (1 - .4 * joint)[..., None], .105 + .035 * mid[..., 1] + .02 * fine[..., 0], 0, A.slope("rub", 1.2, .10) + A.relief(-.0004 * joint), (S, S), t, f0=.075)
+    save(ME, "floor", c * (1 - .4 * joint)[..., None], .050 + .020 * mid[..., 1] + .012 * fine[..., 0], 0, A.slope("rub", 1.2, .04) + A.relief(-.0004 * joint), (S, S), t, f0=.075)
 
 
 def plain(t):

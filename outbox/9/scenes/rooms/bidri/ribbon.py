@@ -11,6 +11,11 @@ THICK = .028
 PANEL = 2.9  # metres of one of the two panels that show the making
 FACE = 3.072  # metres of one of the two gardens on the back
 SECTIONS = (("garden0", FACE), ("scales", 1.536), ("garden1", FACE), ("lattice", FACE), ("garden2", FACE), ("scales", 1.536), ("garden3", FACE), ("lattice", 1.7))
+# where the works lie along the stroke, as seen from the middle: bearing from the first door to the visitor's right
+ALONG = {2: 131, 5: 147, 7: 162, 6: 176, 4: 194, 3: 211, 8: 227, 9: 244}
+# behind each work the back stays black, about as wide as two works; the number counts stations to either side
+CALM = {2: 3, 5: 3, 7: 3, 6: 4, 4: 4, 3: 3, 8: 3, 9: 3}
+FIELD = .684  # metres of the picture of such a field, its frame at both ends
 HIGH = 1.22  # height of the pictures of the lower band
 # bearing from the first door to the visitor's right, metres from the middle, lower edge, fold, depth of the shelf, back above the shelf, lean, share of the frame that stands square to the stroke
 KEYS = [
@@ -132,6 +137,19 @@ class Ribbon:
         stop = int(np.argmax(self.b))
         return int(np.interp(b, self.b[:stop], np.arange(stop)))
 
+    def fields(self):
+        """The black fields as (first station, station of the work, last station)."""
+        return sorted((self.at(b) - CALM[n], self.at(b), self.at(b) + CALM[n]) for n, b in ALONG.items())
+
+    def sections(self):
+        """The pictures of the back one after another: (first station, last station, skin)."""
+        out, x, tail = [], self.m, self.at(286)
+        for skin, long in SECTIONS:
+            y = tail if skin == SECTIONS[-1][0] and x > self.at(255) else int(np.argmin(np.abs(self.u - (self.u[x] + long))))
+            out.append((x, y, skin))
+            x = y
+        return out
+
     def high(self, u):
         """Height of the lower band, along the strip."""
         s = np.array([np.linalg.norm(np.diff(c[0], axis=0), axis=1).sum() for c in self.curve])
@@ -154,11 +172,7 @@ def build(q, R):
     m0, m, tail = R.m0, R.m, R.at(286)
     U = np.repeat(R.u[None], len(whole), 0)
     # the pattern changes where the band folds: a garden, fish scales, a garden, the net over the fold it stands on, and so on
-    face, x = [], m
-    for skin, long in SECTIONS:
-        y = tail if skin == SECTIONS[-1][0] and x > R.at(255) else int(np.argmin(np.abs(R.u - (R.u[x] + long))))
-        face.append((x, y, skin))
-        x = y
+    face, calm = R.sections(), R.fields()
     folds = [x for x, y, skin in face if skin == "lattice"]
     a0, a1 = [(x, y) for x, y, skin in face if skin == "lattice"][0]
     b0 = folds[-1]
@@ -173,8 +187,17 @@ def build(q, R):
         L = np.stack([U[a:b], S], -1)
         for x, y, skin in spans[name]:
             t = T - [R.u[x], 0] if skin.startswith(("garden", "lattice", "scales")) else T
-            for g, h in cut(x, y, R):
+            open_ = [(x, y)]
+            for c0, _, c1 in calm if name == "face" else ():
+                open_ = [(g, h) for v, w in open_ for g, h in ((v, min(w, c0)), (max(v, c1), w)) if h > g]
+            for g, h in (k for v, w in open_ for k in cut(v, w, R)):
                 q.add(f"ribbon-{name}", skin, P[:, g:h], N[a:b, g:h], t[:, g:h], faces(b - a, h - g), L=L[:, g:h], chart=f"ribbon-{name}-{g}")
+    (a, b), (P, s) = (n1 - 1, len(whole)), G[2]
+    for x, _, y in calm:
+        # the frames keep their true width, only the empty black between them gives way
+        u, k = R.u[x:y + 1], slice(x, y + 1)
+        v = np.interp(u, [u[0], u[1], u[-2], u[-1]], [0, u[1] - u[0], FIELD - (u[-1] - u[-2]), FIELD])
+        q.add("ribbon-face", "calm", P[:, k], N[a:b, k], np.stack([np.broadcast_to(v, s[:, k].shape), s[:, k]], -1), faces(b - a, y + 1 - x), L=np.stack([U[a:b, k], s[:, k]], -1), chart=f"ribbon-face-calm{x}")
     rear = whole - N * THICK
     s = np.r_[np.zeros((1, R.n)), np.cumsum(np.linalg.norm(np.diff(rear, axis=0), axis=2), axis=0)]
     for x, y, skin in ((0, m, "makeback"), (m, tail, "satin"), (tail, R.n - 1, "chevron")):

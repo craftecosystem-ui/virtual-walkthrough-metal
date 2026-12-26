@@ -3,10 +3,46 @@ import math
 
 import numpy as np
 
-from kit import DISC, LOTUS, Sheet, bez, bud, draw_leaf, flower, grape, iris, petal, poppy, tendril, turn, vineleaf
+from kit import DISC, LOTUS, Sheet, bez, bud, flower, grape, iris, petal, poppy, spine, tendril, turn, vineleaf
+from ribbon import FIELD
 
 TAU = 2 * math.pi
 K = np.stack([np.cos(np.linspace(0, TAU, 17)[:-1]), np.sin(np.linspace(0, TAU, 17)[:-1])], 1)
+
+
+def draw_leaf(s, p, a, L, bend=.9, wide=.24, lobes=5, bite=.30, need=.93, curl=1.0, shrink=3):
+    """A leaf as a chisel cuts it: one clean outline that swells softly at every side vein, a midrib and few veins."""
+    for _ in range(shrink):
+        P, ang, t = spine(p, a, L, bend, 81, curl)
+        w = wide * L * np.sin(np.pi * t ** .80) ** .85 * (1 - bite * (.14 + .14 * np.cos(TAU * lobes * t)))
+        n = np.stack([-np.sin(ang), np.cos(ang)], 1)
+        O = np.concatenate([P + n * w[:, None], (P - n * w[:, None])[::-1][1:-1]])
+        if s.free(O[12:-8]) >= need:
+            break
+        L *= .78
+    else:
+        return False
+    s.poly(O, "s")
+    if L > .10:
+        s.line(P[6:70], max(.0028, .014 * L))
+    if L > .085:
+        for j in range(8, 66, 9):
+            k = j + 8
+            for e in (1, -1):
+                m = P[j] + (P[k] - P[j]) * .62 + e * n[k] * w[k] * .30
+                s.line(bez(P[j], m, m, P[k] + e * n[k] * w[k] * .70, 8), max(.0012, .0065 * L) * s.nib, "e")
+    return True
+
+
+def calm():
+    """The black behind a work: a frame of two thin lines and nothing else."""
+    s = Sheet(0, 0, FIELD, 1.44, .00075, 64)
+    for y, w in ((.060, .0050), (.138, .0050), (.150, .0018)):
+        band(s, (-.1, y), (FIELD + .1, y), w)
+    for x, e in ((0, 1), (FIELD, -1)):
+        for d, w in ((.010, .0060), (.022, .0018)):
+            band(s, (x + e * d, .150), (x + e * d, 1.6), w, True)
+    return s
 
 
 def zigzag(s, y, period, high, w, x0=None, x1=None):
@@ -116,7 +152,7 @@ def waves(s, y, period, high, w):
     s.poly(np.concatenate([np.stack([x, v + w / 2], 1), np.stack([x, v - w / 2], 1)[::-1]]), "s", mark=False)
 
 
-def bed(k, wide, high):
+def bed(k, wide, high, holes=()):
     """One garden on the back of the stroke: its own border below, a frame at both ends, and plants that differ in height, lean and size."""
     s = Sheet(0, 0, wide, high, .00075, 20 + k)
     s.nib = 1.25
@@ -136,7 +172,11 @@ def bed(k, wide, high):
             band(s, (x + e * d, .150), (x + e * d, high + .1), w, True)
         for i in range(24):
             s.poly(turn(petal(.040, .0085, LOTUS), 0, (x + e * .037, .180 + i * .052)), "s")
+    for a, b in holes:
+        s.mark(np.array([(a, .15), (b, .15), (b, high), (a, high)]))
     for q, x, tall, size, lean, more in BEDS[k]:
+        if any(a - size * .8 < v < b + size * .8 for a, b in holes for v in (x, x + lean * .6, x + lean)):
+            continue
         heads(s, x, .152, tall, lean, size, rng, more)
         plant(s, x, .152, tall, q, size, rng, lean, int(rng.integers(4, 7)))
     for i in range(700):
