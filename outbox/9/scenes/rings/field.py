@@ -24,7 +24,7 @@ def vault(r):
 
 
 HERE_ = {k: v["work"] for k, v in json.loads((HERE / "field-works.json").read_text(encoding="utf-8")).items() if v.get("here")}
-BRIGHT = {"field-east-24": .85, "field-herald-north": 1.6, "field-west-2": .8, "field-west-4": 2.0, "field-west-6": .7, "field-east-6": .1, "field-east-7": 2.0, "field-east-2": .10, "field-west-1": 1.6, "field-west-5": .5, "field-east-5": .4, "field-herald-south": 1.3, "field-east-3": 1.4, "field-east-4": 1.2, "field-west-13": 1.4}  # dark steel wants more light than wood or bronze
+BRIGHT = {"field-east-24": 0.85, "field-herald-north": 1.6, "field-west-2": 0.8, "field-west-4": 2.0, "field-west-6": 0.7, "field-east-6": 0.1, "field-east-7": 2.0, "field-east-2": 0.1, "field-west-1": 1.6, "field-west-5": 0.5, "field-east-5": 0.4, "field-herald-south": 1.3, "field-east-3": 1.4, "field-east-4": 1.2, "field-west-13": 1.4, "field-west-15": 0.7, "field-east-23": 0.75, "field-west-9": 0.75, "field-west-22": 0.8, "field-west-20": 0.8, "field-east-19": 0.85, "field-east-15": 2.0, "field-west-17": 1.4, "field-east-13": 1.5, "field-west-16": 1.5, "field-west-11": 1.3}  # dark steel wants more light than wood or bronze
 POST = {"c4bd0761": (.25, .055, 0), "58b2ee67": (.115, .045, 0), "3056e857": (.33, .020, .11), "c1d459a7": (.16, .050, 0), "47bd6028": (.20, .050, 0),
         "5f95983e": (.200, .045, 0), "ed68431d": (.190, .045, 0), "ad883c25": (.243, .045, 0), "773b460c": (.150, .030, 0), "b9766d88": (.265, .030, 0), "030abbcd": (.139, .011, 0), "ef4011ea": (.149, .011, 0),
         "f9d5423d": (.26, .020, .11), "2a38228e": (.262, .045, 0)}  # holders from inside: height, round head, half a bar for the shoulders
@@ -55,7 +55,7 @@ DESK = {
     "788f7de1": (.188, .092, 56, ((-.105, -.035, .036), (.105, .011, .040))),
     "9ee22268": (.128, .068, 52, ((-.078, .020, .014), (.014, .007, .019))),
     "2e3160e8": (.090, .034, 58, ((-.033, .013, .005), (.027, .022, .006))),
-    "b1a48313": (.090, .038, 46, ((-.050, .010, .037), (.050, .018, .037))),
+    "b1a48313": (.090, .038, 46, ((-.050, .010, .024), (.050, .018, .024))),
     "420f3f0e": (.102, .042, 50, ((-.052, .027, .022), (.052, .025, .020))),
     "db804e94": (.090, .030, 50, ((-.0375, .0108, .025), (.0375, .0124, .027))),
     "96015e3f": (.125, .050, 50, ((-.055, .0314, .022), (.055, .0313, .022))),
