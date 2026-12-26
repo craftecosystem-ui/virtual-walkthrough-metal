@@ -152,6 +152,8 @@ def net(name, under=False, coarse=False):
     P, N = shape(name, U, V, under), normals(name, u, v, under)
     out = np.stack([np.sign(U - .5) * (np.minimum(U, 1 - U) < 1e-6), 0 * U, np.sign(V - .5) * (np.minimum(V, 1 - V) < 1e-6)], -1)
     rim = np.abs(out).sum(-1) > 0
+    if under:  # one seam for both pieces
+        P[rim] = shape(name, U, V)[rim]
     N[rim] = unit(out[rim] + [0, .15 if not under else -.15, 0])
     n, m = len(u), len(v)
     i, j = np.meshgrid(np.arange(n - 1), np.arange(m - 1), indexing="ij")
