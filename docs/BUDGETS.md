@@ -20,7 +20,8 @@ With the works of 26 December one worst view is still over the last limit: 727,0
 close before the eyes. The chain and gate, where 66 works are counted from afar, came down to 573,000.
 
 These are the design's figures. `room-check.mjs` turns red when a bell has more than 132,000 triangles or its far shapes
-more than 27,000. For rooms made of several halves it has wider limits, written in the file.
+more than 27,000. For rooms made of several halves it has wider limits, written in the file. The Field and the Body
+may have 300,000 near by, both halves together, as long as no view draws more than 150,000 of them at once.
 
 ## What the room check allows
 
@@ -48,9 +49,9 @@ The number of lamps is not limited: the museum melts all of them into one grid w
 
 | Shape of a work | Triangles on average | All works together |
 |---|---:|---:|
-| From afar | 3,511 | 45 MB |
-| From near | 63,364 | 520 MB |
-| Right before the eyes | 292,055 | 1,767 MB |
+| From afar | 3,521 | 46 MB |
+| From near | 63,663 | 527 MB |
+| Right before the eyes | 292,079 | 1,787 MB |
 
 <!-- /works:weight -->
 
