@@ -1,9 +1,570 @@
+"""Sky: a hollow in the iron that fell. East a wall of pallasite, west dark steel under a pierced star plate."""
+import json
+import math
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "rings-high"))
-import skins
-import sky
+import numpy as np
+from scipy.interpolate import RegularGridInterpolator
 
-skins.paint("sky")
-sky.export()
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import form
+import skins
+from ring import TAU, A0, A1, LOBBY, OUT, PICS, Room, plan, pt, r3, smooth, soften, unit
+from slab import slab
+from starplate import RIM, plate
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "rings-high"))
+from parts import PASS, bow, dome_, gate_wall, grid, ground, pierced, reveal
+
+ME, P_ = "sky", plan()
+Y, EDGE = P_["floors"][ME], P_["lay"][ME]["edge"]
+IN, KERB = 11.3, .13
+outer = lambda a: (lambda c: 2.5 * c + np.sqrt(21 ** 2 - 2.5 ** 2 * (1 - c * c)))(-np.cos(np.radians(np.asarray(a, float))))
+vault = lambda r: Y + 8.6 - 4.4 * (np.maximum(np.asarray(r, float) - IN, 0) / 12.2) ** 1.6
+into = lambda a: unit(pt(1, a, 0))
+DOOR = dict(w=1.5, spring=2.15, rise=1.45)
+DOORS = {"north": float((IN + outer(13.6)) / 2), "south": float((IN + outer(166.4)) / 2)}
+WARM, SOFT, COOL, MOON = (1, .80, .58), (1, .90, .78), (.82, .90, 1.0), (.88, .94, 1.0)
+HIGH = 6.2      # the pallasite is laid out on a flat sheet this high; the wall itself is 5.3 m high in the south, 7.4 in the north
+# colour and strength of the light in the stone: it reaches the eye through a hand's breadth of olivine
+TINTS = {"honey": (4.00, 2.15, .20), "olive": (1.75, 2.45, .24), "amber": (3.30, 1.36, .10), "night": (.95, .86, .12)}
+
+
+class Wall:
+    """The outer wall that leans into the vault, as a sheet: s metres along, f from 0 at its foot to 1 where the vault takes over."""
+
+    def __init__(self):
+        self.a = np.linspace(A0 - .4, A1 + .4, 241)
+        self.f = np.linspace(0, 1, 121)
+        fine = np.linspace(0, 1, 721)
+        ro = outer(self.a)
+        r, y, self.long = np.zeros((241, 121)), np.zeros((241, 121)), np.zeros(241)
+        for i, q in enumerate(ro):
+            top = float(vault(q - 1.65)) - Y
+            h = KERB + (top - KERB) * fine
+            k = q - 1.65 * np.maximum(0, (h - (top - 1.875)) / 1.875) ** 2.6
+            m = np.r_[0, np.cumsum(np.hypot(np.diff(k), np.diff(h)))]
+            self.long[i] = m[-1]
+            r[i], y[i] = np.interp(self.f * m[-1], m, k), np.interp(self.f * m[-1], m, h)
+        d = np.linalg.norm(np.diff(pt(ro, self.a, 0), axis=0), axis=1)
+        self.s = np.r_[0, np.cumsum(d)]
+        self.wide = float(self.s[-1])
+        P = pt(r, self.a[:, None], Y + y)
+        ds, df = np.gradient(P, self.s, axis=0), np.gradient(P, axis=1)
+        side, rise = unit(ds), unit(df)
+        n = unit(np.cross(rise, side))
+        n *= np.sign((n * -P * [1, 0, 1]).sum(-1, keepdims=True))
+        self.at = RegularGridInterpolator((self.s, self.f), np.concatenate([P, side, rise, n], -1))
+        self.len = lambda s: np.interp(s, self.s, self.long)
+
+    def bearing(self, s):
+        return np.interp(s, self.s, self.a)
+
+    def place(self, a):
+        return np.interp(a, self.a, self.s)
+
+    def world(self, p, n, high=HIGH):
+        q = self.at(np.stack([np.clip(p[:, 0], 0, self.wide), np.clip(p[:, 1] / high, 0, 1)], 1))
+        P, side, rise, out = q[:, :3], q[:, 3:6], q[:, 6:9], q[:, 9:]
+        return P + out * p[:, 2:], n[:, :1] * side + n[:, 1:2] * rise + n[:, 2:] * out
+
+    def flat(self, p, high=HIGH):
+        """True metres on the wall, for the pictures."""
+        return np.stack([p[:, 0], p[:, 1] / high * self.len(p[:, 0])], 1)
+
+
+WALL = Wall()
+STAND = {s["id"]: s for s in P_["stands"] if s["level"] == ME}
+CALM = [math.degrees(math.atan2(STAND[f"sky-east-{k}"]["x"], -STAND[f"sky-east-{k}"]["z"])) for k in range(8, 13)]
+# the great window: a whole bay from the floor to the vault, sawn thin and held against the light; what is left of the river runs away from it to the north
+BAY = (126.0, 163.0)
+FROM, TO = (float(WALL.place(a)) for a in BAY)
+
+
+def bay(s, y):
+    """How far a place lies inside the window, in metres; its border goes its own way, as the stones do."""
+    return min(s - FROM - .55 * math.sin(y * 1.5 + .6) - .30 * math.sin(y * 3.9), TO - s - .40 * math.sin(y * 1.8 + 2))
+
+
+# where light stands behind the wall: one river in three arms, from the south door to the north; bearing, height, half width
+DRIFTS = [[(127, 3.6, .60), (122, 3.9, .42), (116, 3.7, .30), (110, 3.2, .26), (104, 2.4, .30), (99.5, 1.9, .20)],
+          [(70, 3.6, .20), (64, 3.1, .28), (58, 3.4, .22), (52, 3.9, .14)]]
+RIVER = []
+for d in DRIFTS:
+    q = np.array(d, float)
+    t = np.linspace(0, len(q) - 1, 80)
+    RIVER.append(np.stack([WALL.place(np.interp(t, range(len(q)), q[:, 0])), *(np.interp(t, range(len(q)), q[:, i]) for i in (1, 2))], 1))
+RIVER = np.concatenate(RIVER)
+
+
+def light(s, y):
+    d = np.hypot(RIVER[:, 0] - s, RIVER[:, 1] - y)
+    i = int(np.argmin(d / RIVER[:, 2]))
+    k = d[i] / RIVER[i, 2]
+    if bay(s, y) > -.2:                              # the light stands behind the middle of the window
+        return 1.3, math.atan2(2.4 - y, .5 * (FROM + TO) - s) + 1.1 * math.sin(s * 2.3 + y * 3.1)
+    return float(np.exp(-.69 * k ** 2)), math.atan2(RIVER[i, 1] - y, RIVER[i, 0] - s)
+
+
+def dense(s, y):
+    if bay(s, y) > 0:
+        return 2.0
+    k = light(s, y)[0]
+    near = .006 + .16 * math.exp(-max(0, -bay(s, y)) / .7)
+    near +=  1.15 * float(smooth(.05, .62, k)) if k <= 1 else 0  # dark stones lie along the river; beyond it the iron is bare but for a few
+    for a in CALM:                                   # behind every work nothing at all
+        near *= min(1, (((s - WALL.place(a)) / 1.7) ** 2 + ((y - 1.45) / 1.6) ** 2) ** 2)
+    return near * float(smooth(4.9, 4.0, y))          # none where the wall bends over: there they would be seen stretched
+
+
+def big(s, y):
+    if bay(s, y) > 0:                                # from the size of a hand to two metres
+        return min(1.0, .16 + .85 * bay(s, y), .30 + .8 * y)
+    return .34 if y > .8 else .24
+
+
+def tint(q):
+    if not q["lit"]:
+        return "night"
+    if q["much"] > 1:                                # honey in the heart of the window, green towards its border
+        s, y = q["at"]
+        v = q["dice"][0] + .22 * math.sin(s * .9 + 1.0) * math.cos(y * 1.1) + .10 * min(3, max(0, bay(s, y))) - .15
+        return "amber" if q["dice"][1] < .13 else "honey" if v > .52 else "olive"
+    v = q["dice"][0] + .25 * (q["much"] - .75)
+    return "honey" if v > .45 else "olive" if v > .12 else "amber"
+
+
+# a crystal's picture is drawn once on each stone; four sizes of the same pictures keep it true to scale: name, middle radius in metres
+CLASSES = (("a", .085), ("b", .178), ("c", .370), ("d", .770))
+
+
+def sized(q):
+    """The skin of a stone and its places in the picture, in metres."""
+    c, mid = min(CLASSES, key=lambda v: abs(math.log(q["r"] / v[1])))
+    return f"{tint(q)}-{c}", q["T"] * mid / (skins.REACH * skins.CELL)
+
+
+def stones(R, sheet, world, flat, u0=0.0, skin="iron"):
+    """Hands a slab over: polished face, reveals, stones."""
+    (P, N, I), (Q, M, T, J), S = sheet
+    p, n = world(P, N)
+    R.add(skin, p, n, flat(P) + [u0, 0], I, L=flat(P), dens=.9)
+    p, n = world(Q, M)
+    R.add(skin, p, n, T, J, L=flat(Q) + Q[:, 2:] * [.8, .8], dens=.6)
+    count = {}
+    for q in S:
+        k = tint(q)
+        count[k] = count.get(k, 0) + 1
+        p, n = world(q["P"], q["N"])
+        name, T = sized(q)
+        R.add(name, p, n, T, q["I"], L=q["P"][:, :2], dens=.5)
+    print(len(S), "crystals", count, "faces: iron", len(I) + len(J), "stone", sum(len(q["I"]) for q in S))
+
+
+# the great ones are rare, so that many sizes lie side by side; in the window the stones fill their room and leave only a web of iron
+EAST = dict(seed=7, least=.092, most=1.0, tries=60000, step=lambda y: .15 if y < 2.8 else .20, rare=lambda r, s, y: 1 if r < .22 else .34 if r < .45 else .05 if bay(s, y) > 0 else 1,
+            swell=lambda s, y, r: 1 if bay(s, y) <= 0 else 1.30 if r < .4 else 1.08)
+
+
+def east_wall(R):
+    stones(R, slab(WALL.wide, HIGH, dense, big, light, **EAST), WALL.world, WALL.flat)
+
+
+# a few stones that strayed over from the east: bearing (mirrored), height, reach, and whether light stands behind them
+STRAYS = [(165, 1.2, .8, 1), (160, 2.3, .6, 1), (149, 2.9, .5, 0), (137, 1.2, .5, 1), (116, 3.1, .4, 0), (77, 2.6, .45, 1), (48, 1.0, .5, 0), (36, 2.5, .5, 1), (18, 1.4, .8, 1)]
+
+
+def west_wall(R):
+    at = [(float(WALL.place(a)), y, w, k) for a, y, w, k in STRAYS]
+    near = lambda s, y: max(at, key=lambda q: -math.hypot(q[0] - s, q[1] - y) / q[2])
+
+    def there(s, y):
+        q = near(s, y)
+        return .5 * float(np.exp(-1.6 * ((q[0] - s) ** 2 + (q[1] - y) ** 2) / q[2] ** 2) * smooth(4.0, 3.4, y))
+
+    def shine(s, y):
+        q = near(s, y)
+        return (.8 if q[3] and math.hypot(q[0] - s, q[1] - y) < q[2] else .3), math.atan2(q[1] - y, q[0] - s)
+    stones(R, slab(WALL.wide, HIGH, there, lambda s, y: .30, shine, seed=12, step=lambda y: .20 if y < 2.8 else .30, tries=9000), WALL.world, WALL.flat, skin="dark")
+
+
+def swept(R, skin, r, sign, prof, n=64, a0=A0 - .1, a1=A1 + .1, dens=.7, y=0.0):
+    a = np.linspace(a0, a1, n + 1)
+    C = pt(r(a), a, Y + y)
+    d = unit(np.gradient(C, axis=0))
+    S = np.stack([d[:, 2], 0 * a, -d[:, 0]], 1)
+    S *= np.sign((S * pt(1, a, 0)).sum(1, keepdims=True)) * sign
+    R.swept(skin, C, S, prof, dens=dens)
+
+
+LEDGE = 3.55
+inner = lambda a: IN + 0 * np.asarray(a, float)
+
+
+def shaft_side(R):
+    a = np.linspace(A0 - .3, A1 + .3, 49)
+    for i in range(6):
+        for y0, y1, k in ((KERB, LEDGE, 2), (LEDGE + .1, 8.7, 3)):
+            R.surface("dark", lambda u, v: pt(IN, u, Y + y0 + (y1 - y0) * v), a[i * 8:i * 8 + 9], np.linspace(0, 1, k + 1), lambda P: P * [1, 0, 1], T=np.stack(np.meshgrid(np.radians(a[i * 8:i * 8 + 9]) * IN, y0 + (y1 - y0) * np.linspace(0, 1, k + 1)), -1))
+    # one ledge the whole way: it hides the lamps that wash the wall below and the vault above
+    swept(R, "steel", inner, 1, soften([(-.02, LEDGE - .005), (.20, LEDGE + .02, .008), (.215, LEDGE + .10, .008), (.19, LEDGE + .105, .004), (.17, LEDGE + .055), (-.02, LEDGE + .055)], .01), dens=.6)
+    swept(R, "steel", inner, 1, soften([(.055, -.01), (.055, KERB, .012), (-.02, KERB + .004)], .012), dens=.6)
+
+
+def doors(R):
+    """The gallery's side of the two walls to the halls."""
+    for a, s, c in ((A0, 1, DOORS["north"]), (A1, -1, DOORS["south"])):
+        f = lambda r, y, a=a: pt(r, a, y + Y)
+        n = unit(pt(1, a + 90 * s, 0))
+        pierced(R, "dark", f, IN - .02, float(outer(a)) + .1, c, DOOR["w"], DOOR["spring"], DOOR["rise"], lambda x: vault(x) - Y + .30, n, side=3, rows=(2, 3), n=16)
+
+
+def block(R, id_, high, r, sign, half):
+    """A stand: a block sawn from the same iron, one corner cut off as the piece fell. The face to the visitor is polished and etched, the others are plain."""
+    s = STAND[id_]
+    x, z = abs(s["x"]) if "herald" not in id_ else s["x"], s["z"]
+    R.stands[id_] = {"top": round(high, 3)}
+    at = np.array([x, Y, z])
+    if id_ not in GUEST:                             # no work yet: its place is known, but nothing stands there
+        return at + [0, high, 0]
+    n = unit(np.array([x, 0, z])) * sign
+    t = np.cross([0, 1.0, 0], n)
+    rng = np.random.default_rng(sum(map(ord, id_)))
+    (w, d), side, b = half, rng.choice([-1, 1]), .007
+    c = rng.uniform(.34, .56) * min(w, d)
+    q = np.array([(w, d), (-w, d), (-w, -d + c), (-w + c * 1.4, -d), (w, -d)]) * [side, 1]      # the etched face first
+    q = q if side > 0 else np.roll(q[::-1], -3, 0)
+    put = lambda p, y: at + p[..., :1] * t + p[..., 1:] * n + np.array([0, 1.0, 0]) * y
+    m = len(q)
+    e = unit(np.roll(q, -1, 0) - q)
+    out = np.stack([e[:, 1], -e[:, 0]], 1)
+    out *= np.sign((out * (q + np.roll(q, -1, 0))).sum(1, keepdims=True))
+    A, B = q + e * b, np.roll(q, -1, 0) - e * b
+    M = out[:, :1] * t + out[:, 1:] * n
+    up, low, h = np.array([0, 1.0, 0]), .05, high - b
+    for k in range(m):
+        j, long2 = (k + 1) % m, float(np.hypot(*(B[k] - A[k])))
+        face = "iron" if out[k, 1] > .9 else "steel"
+        P = np.stack([put(np.stack([A[k], B[k]]), low), put(np.stack([A[k], B[k]]), h)])
+        T = np.array([[(0, low), (long2, low)], [(0, h), (long2, h)]]) + [x * 1.7 + k, z * .3]
+        R.add(face, P, np.broadcast_to(M[k], P.shape), T, look=M[k], dens=1.3)
+        P = np.stack([put(np.stack([B[k], A[j]]), low), put(np.stack([B[k], A[j]]), h)])
+        R.add("steel", P, np.broadcast_to(np.stack([M[k], M[j]]), P.shape), np.array([[(0, low), (.01, low)], [(0, h), (.01, h)]]), look=np.broadcast_to(np.stack([M[k], M[j]]), P.shape), dens=.6)
+        for a, a2, n1, n2, g in ((A[k], B[k], k, k, long2), (B[k], A[j], k, j, .01)):
+            P = np.stack([put(np.stack([a, a2]), h), put(np.stack([a - out[n1] * b, a2 - out[n2] * b]), high)])
+            N = np.stack([np.stack([M[n1], M[n2]]), np.stack([up, up])])
+            R.add("steel", P, N, np.array([[(0, 0), (g, 0)], [(0, .01), (g, .01)]]), look=N, dens=.6)
+        s2 = 1 - .045 / min(w, d)
+        P = np.stack([put(np.stack([q[k], q[j]]) * s2, 0), put(np.stack([q[k], q[j]]) * s2, low + .002)])
+        R.add("steel", P, np.broadcast_to(M[k], P.shape), np.array([[(0, 0), (long2, 0)], [(0, low), (long2, low)]]), look=M[k], dens=.5)
+    ring = np.concatenate([np.stack([A[k] - out[k] * b, B[k] - out[k] * b]) for k in range(m)])
+    k = np.arange(len(ring))
+    P = np.r_[ring, [ring.mean(0)]]
+    R.add("top", put(P, high), np.tile(up, (len(P), 1)), P + [x, z], np.stack([k, np.roll(k, -1), np.full(len(k), len(k))], 1), dens=1.6)
+    return at + [0, high, 0]
+
+
+# where the forks take the tube: along it from its middle, half its thickness there. To be measured on the scan when it is packed; until then half its greatest measure
+FORKS = {"sky-east-7": ((-.13, .0505), (.13, .0505))}
+RISE = .075
+
+
+def cradle(R, id_, top, sign):
+    """Two forged forks in the block's own iron. The work lies in them, level and along the face to the visitor. Gives the place of its lowest point."""
+    n = unit(np.array([top[0], 0, top[2]])) * sign
+    t = np.cross([0, 1.0, 0], n)
+    up = np.array([0, 1.0, 0])
+    most = max(q[1] for q in FORKS[id_])
+    for u, half in FORKS[id_]:
+        c = top + t * u + up * (RISE + most)         # the axis of the tube
+        w = half + .0065
+        R.turned("iron", soften([(.030, 0), (.030, .005, .002), (.012, .010, .004), (.0075, .024)], .002, 2), top + t * u, 16, dens=1.5)
+        R.tube("iron", [top + t * u + up * .008, top + t * u + up * (RISE + most - w) * .5, c - up * w], [.0080, .0062, .0075], 8, dens=1.2)
+        for e in (-1, 1):                            # an arm goes round to a little over the middle and curls away from the work
+            g = np.linspace(0, math.radians(108), 11)
+            arc = c + w * (np.sin(g)[:, None] * n * e - np.cos(g)[:, None] * up)
+            k = np.linspace(.35, math.radians(200), 7)
+            tip = arc[-1] + .010 * ((1 - np.cos(k))[:, None] * n * e + np.sin(k)[:, None] * up)
+            R.tube("iron", np.r_[arc, tip], np.r_[np.linspace(.0070, .0046, 11), np.linspace(.0042, .0026, 7)], 8, dens=1.2)
+    return top + up * RISE
+
+
+def beam(R, at, to, power, colour, size=(.3, .3), spread=120, axis=None, gleam=True):
+    R.lamps.append(dict(at=[float(v) for v in at], to=[float(v) for v in to], power=power, colour=list(colour), size=list(size), spread=spread, kind="beam", **({} if gleam else {"dark": True}), **({"long": [float(v) for v in axis]} if axis is not None else {})))
+
+
+def for_work(R, top, high, power, sign=1, side=.8):
+    """The main lamp comes from the visitor's side and above, a weak one from the other side. sign: 1 when the visitor stands farther out than the work."""
+    q = top + [0, high / 2, 0]
+    n = unit(np.array([q[0], 0, q[2]])) * sign
+    t = np.cross([0, 1, 0], n)
+    beam(R, q + n * 1.05 + t * side + [0, 2.1, 0], q, power, SOFT, (.06, .06), 36 if high < .6 else 60)
+    beam(R, q + n * .8 - t * 1.2 + [0, 1.5, 0], q, power * .22, COOL, (.06, .06), 36 if high < .6 else 60)
+
+
+# what is known of each stand: height of the drum for the work that is to come there, height of the work, its lamp
+SIZES = {"east": {1: (1.12, .073), 2: (.98, .265), 3: (.95, .34), 4: (.98, .275), 5: (.92, .40), 6: (.90, .43), 7: (1.05, .20), 8: (.82, .49), 9: (.95, .40), 10: (.80, .51), 11: (.16, 1.79), 12: (.82, .38)},
+         "west": {1: (1.12, .06), 2: (1.08, .01), 3: (1.10, .116), 4: (1.10, .034), 5: (1.12, .06), 6: (1.12, .055), 7: (1.10, .125), 8: (1.10, .08), 9: (.85, .35), 10: (.88, .19), 11: (.92, .35), 12: (1.10, .092)}}
+# width and depth of the works as measured (issue 9, 8086672573, 8086744239, 8086928199); their blocks are cut to them. Only the enlarged dial (west-9) is open
+MEASURED = {"sky-east-1": (.13, .08), "sky-east-2": (.12, .12), "sky-east-5": (.385, .253), "sky-east-6": (.49, .48), "sky-east-7": (.46, .11), "sky-east-8": (.313, .305), "sky-east-9": (.07, .06),
+            "sky-east-10": (.414, .304), "sky-east-11": (.76, .67), "sky-east-12": (.20, .26), "sky-east-3": (.332, .175), "sky-east-4": (.09, .08), "sky-west-1": (.042, .064), "sky-west-2": (.355, .08), "sky-west-3": (.21, .19), "sky-west-4": (.151, .056),
+            "sky-west-5": (.06, .02), "sky-west-6": (.05, .03), "sky-west-7": (.087, .051), "sky-west-8": (.13, .13), "sky-west-10": (.371, .369), "sky-west-11": (.18, .12), "sky-west-12": (.084, .109)}
+
+
+def cut(id_, r):
+    """Half the width and depth of a block: a hand's breadth more than its work, never thinner than a post."""
+    if id_ not in GUEST and id_ not in MEASURED:
+        return .72 * r, .72 * r
+    w, _, d = GUEST[id_][1] if id_ in GUEST else (MEASURED[id_][0], 0, MEASURED[id_][1])
+    return tuple(max(.13, v / 2 + .08) for v in (w, d))
+
+
+LAMP = {"sky-west-12": 7.5, "sky-east-8": 6, "sky-west-10": 24}      # where the measured brightness asks for another lamp
+# which work stands where; west-9 waits for the enlarged dial of c5d25a49, which gets a row of its own
+PLACE = {"sky-herald-south": "ef00e052", "sky-herald-north": "2ca7ae8b",
+         **{f"sky-east-{k}": w for k, w in enumerate("45cf60e5 d15e8aac 526ba97f 0be9c38a 1cd8e324 47a8a79e bf69eb00 ec93d69f acefc3a7 41e23659 51fbdc98 37fd0d10".split(), 1)},
+         **{f"sky-west-{k}": w for k, w in enumerate("c8c5919f 4c5a3594 c5d25a49 06da2877 73481300 943e853d b955b057 b607847a - b7cc6215 12875262 98b148ff".split(), 1)}}
+TURNED = {"sky-west-10": 0, "sky-herald-south": 180, "sky-herald-north": 0}     # all others turn their front to the visitor
+
+
+def guests():
+    """A stand and its lamps come by themselves with their work: its row in works.json and its file in the releases. "skip" in job.json holds one back. Where no works are unpacked at all, as on a desk, the rows are enough."""
+    skip = json.loads((Path(__file__).resolve().parent / "job.json").read_text(encoding="utf-8")).get("skip", [])
+    rows, box, out = {w["id"]: w for w in form.LISTED.get(ME, [])}, form.BELLS / "works", {}
+    for id_, w in PLACE.items():
+        if w in rows and w not in skip and (not box.exists() or (box / w / "info.json").exists()):
+            out[id_] = (w, tuple(round(rows[w][k], 3) for k in ("width", "height", "depth")), TURNED.get(id_))
+    print("works here:", ", ".join(f"{k} {v[0]}" for k, v in out.items()), "| still to come:", ", ".join(k for k in STAND if k not in out))
+    return out
+
+
+GUEST = guests()
+
+
+def gallery(R, west):
+    side = "west" if west else "east"
+    ground(R, lambda a: IN + 0 * a, lambda a: outer(a) + .06, A0 - .28, A1 + .28, Y, n=48, parts=8, skin="floor", rows=3)
+    if west:
+        west_wall(R)
+    else:
+        east_wall(R)
+    dome_(R, "vault", vault, lambda a: 0 * a + IN - .02, lambda a: outer(a) - 1.62, A0 - .28, A1 + .28, 6, na=8, nr=8)
+    shaft_side(R)
+    evening(R, IN, 1, A0, A1, 8.36, 64)
+    for a in np.linspace(24, 156, 7):
+        beam(R, pt(IN + .06, a, Y + 8.30), pt(IN + 5, a, Y + 5.6), 12, COOL, (3.4, .04), 160, unit(pt(1, a + 90, 0)))
+    swept(R, "steel", outer, -1, soften([(.07, -.01), (.07, KERB, .014), (-.03, KERB + .006)], .012), dens=.6)
+    doors(R)
+    for k, (high, tall) in SIZES[side].items():
+        id_ = f"sky-{side}-{k}"
+        top = block(R, id_, high, .36 if k <= 7 else .56, 1 if k <= 7 else -1, cut(id_, .36 if k <= 7 else .56))
+        if id_ not in GUEST:
+            continue
+        tall = GUEST[id_][1][1]
+        if id_ in FORKS:
+            top = cradle(R, id_, top, 1 if k <= 7 else -1)
+        for_work(R, top, tall, LAMP.get(id_, 4 if tall < .6 else 16), 1 if k <= 7 else -1, .8 if k % 2 else -.8)
+        if id_ in GUEST:
+            w, size, turn = GUEST[id_]
+            if turn is None:                         # its front to the visitor, who stands farther out before the inner stands, farther in before the outer ones
+                e = 1 if k <= 7 else -1
+                turn = round(math.degrees(math.atan2(e * STAND[id_]["x"], e * STAND[id_]["z"])), 1)
+            R.guests.append(dict(stand=id_, work=w, at=[float(v) for v in top], size=size, turn=turn))
+    warm = 1.0 if not west else .85
+    for a in np.linspace(22, 158, 8):                # broad and soft, from under the vault: along the outer wall, and back to the shaft's
+        ro = float(outer(a))
+        t = unit(pt(1, a + 90, 0))
+        beam(R, pt(ro - 3.4, a, float(vault(ro - 3.4)) - .35), pt(ro, a, Y + 1.7), 26 if not west else 95, SOFT if not west else MOON, (3.6, .5), 120, t)
+        beam(R, pt(IN + .12, a, Y + LEDGE + .16), pt(IN + 2.2, a, Y + 8.0), 40 * warm, COOL, (2.6, .05), 150, t)
+        beam(R, pt(IN + .15, a, Y + LEDGE - .03), pt(IN + .02, a, Y + 1.2), 9 * warm, WARM if not west else SOFT, (2.6, .04), 130, t)
+        beam(R, pt(15.8, a, float(vault(15.8)) - .4), pt(IN, a, Y + 1.8), 34 * warm, SOFT if not west else MOON, (2.8, .4), 110, t)
+    if west:
+        star_plate(R)
+    else:
+        window_light(R)
+        door_light(R)
+        river_light(R)
+        for a in np.linspace(20, 160, 10):           # along the polished iron, close: every plate answers in its own way
+            ro = float(outer(a))
+            h = float(vault(ro - 1.65)) - Y
+            beam(R, pt(ro - .85, a, Y + h - .9), pt(ro - .10, a, Y + 1.0), 13, WARM, (3.6, .06), 110, unit(pt(1, a + 90, 0)))
+
+
+def window_light(R):
+    """The window throws its colours into the room: broad light on the floor, the vault and the iron across, and pools of honey and green on the floor before it."""
+    H_, G_, A_ = (1, .62, .17), (.60, .92, .22), (1, .44, .09)
+    for i, a in enumerate(np.linspace(BAY[0] + 3, BAY[1] - 3, 7)):
+        for y, power in ((1.5, 230), (3.3, 150)):
+            P, N = WALL.world(np.array([[float(WALL.place(a)), y, .18]]), np.array([[0., 0, 1]]))
+            beam(R, P[0], P[0] + N[0] * 3 + [0, -.9 if y < 2 else -.6, 0], power, (G_, G_, H_, H_, A_, H_, G_)[i], (1.8, 1.6), 140, unit(pt(1, a + 90, 0)), gleam=False)
+    for i, a in enumerate(np.linspace(BAY[0] + 2, BAY[1] - 2, 11)):      # one stone, one pool
+        P, N = WALL.world(np.array([[float(WALL.place(a)), 2.9 + .8 * (i % 3), .25]]), np.array([[0., 0, 1]]))
+        flat_ = unit(N[0] * [1, 0, 1])
+        beam(R, P[0], [*(P[0] + flat_ * (1.6 + 1.25 * (i * 2 % 5) / 2))[[0]], Y, (P[0] + flat_ * (1.6 + 1.25 * (i * 2 % 5) / 2))[2]], 150, (H_, G_, A_, H_, G_)[i % 5], (.35, .35), 34, gleam=False)
+
+
+def door_light(R):
+    """The stones beside the way in throw their light on the floor of the southern hall."""
+    for a, power, colour in ((173.0, 60, (1, .60, .16)), (170.4, 60, (.60, .92, .22))):
+        p = pt(EDGE - .25, a, Y + 1.5)
+        beam(R, p, [*(p + unit(-pt(1, a, 0)) * 1.7)[[0]], Y, (p + unit(-pt(1, a, 0)) * 1.7)[2]], power, colour, (.5, .5), 70, gleam=False)
+
+
+def river_light(R):
+    """What comes through the stones lies on floor, vault and the wall across: honey where the river is low, greener where it climbs."""
+    for arm in np.split(RIVER, len(DRIFTS)):
+        go = np.r_[0, np.cumsum(np.hypot(*np.diff(arm[:, :2], axis=0).T))]
+        for g in np.arange(1.0, go[-1], 2.1):
+            s, y, w = (float(np.interp(g, go, arm[:, i])) for i in range(3))
+            a = float(WALL.bearing(s))
+            P, N = WALL.world(np.array([[s, y, .16]]), np.array([[0., 0, 1]]))
+            k = float(smooth(1.2, 3.2, y))
+            beam(R, P[0], P[0] + N[0] * 3 + [0, -.4 + .8 * k, 0], 165 * min(1, w / .7), (1 - .12 * k, .66 + .13 * k, .25 + .06 * k), (1.5, 1.1), 165, unit(pt(1, a + 90, 0)), gleam=False)      # the stones themselves are mirrored, not these lamps
+
+
+def evening(R, r, sign, a0, a1, y, n):
+    """A narrow pale line of evening under the vault: it tells how the room bends and where one is."""
+    swept(R, "evening", lambda a: r + 0 * np.asarray(a, float), sign, [(.012, y - .013), (.012, y + .013)], n=n, a0=a0, a1=a1, dens=.3)
+
+
+PLATE = dict(a=105.0, r=16.1, y=3.95, lean=28.0)
+
+
+def star_plate(R):
+    """It hangs over the way between the vault and the visitor, turned a little to the one who comes from the south; one small lamp above it throws its stars on the floor."""
+    q = PLATE
+    c = pt(q["r"], q["a"], Y + q["y"])
+    t, v = unit(pt(1, q["a"] + 90, 0)), unit(pt(1, q["a"], 0))
+    up_ = unit(np.array([0, 1.0, 0]) * math.cos(math.radians(q["lean"])) - t * math.sin(math.radians(q["lean"])))
+    e1 = v
+    e2 = np.cross(up_, e1)                           # the west is built as a mirror image: there the stars lie on the floor as they stand in the sky
+    plate(R, "steel", c, e1, e2)
+    for g in (30, 150, 270):
+        p = c + (e1 * math.cos(math.radians(g)) + e2 * math.sin(math.radians(g))) * (RIM - .01)
+        R.tube("steel", [p, p + [0, .02, 0], [p[0], float(vault(math.hypot(p[0], p[2]))) + .03, p[2]]], .006, 6, dens=.2)
+    g = np.linspace(0, TAU, 97)[:, None]
+    R.tube("evening", c - up_ * .031 + (e1 * np.cos(g) + e2 * np.sin(g)) * (RIM - .012), .0045, 5, dens=.2)
+    lamp = c + up_ * 3.9
+    lamp[1] = min(lamp[1], float(vault(math.hypot(lamp[0], lamp[2]))) - .12)
+    beam(R, lamp, c, 1150, (1, .88, .70), (.020, .020), 63)
+    beam(R, c + up_ * .25, c + up_ * 3, 130, (1, .92, .80), (2.4, 2.4), 150, e1, gleam=False)      # and the vault over it is bright, so its stars shine from every side
+    beam(R, c - up_ * 1.0 + t * 3.4 - [0, 1.2, 0], c, 34, COOL, (1.2, .5), 80)      # its underside is seen from the south
+
+
+def halls(R):
+    flat = lambda P: np.stack([P[..., 0], -P[..., 2]], -1)
+    for part, z in (("north", 0), ("south", 180)):
+        R.part, c = part, DOORS[part]
+        a = np.linspace(z - LOBBY - .3, z + LOBBY + .3, 9)
+        P = np.stack([pt(r, a, Y) for r in np.linspace(IN, EDGE + .05, 5)])
+        R.add("floor", P, np.broadcast_to([0, 1, 0], P.shape), flat(P), look=(0, 1, 0))
+        dome_(R, "vault", vault, lambda a: 0 * a + IN - .02, lambda a: 0 * a + EDGE + .1, z - LOBBY - .3, z + LOBBY + .3, 2, na=5, nr=10)
+        for s in (-1, 1):
+            b, b2 = z + s * LOBBY, z + s * A0
+            f, g = (lambda r, y, b=b: pt(r, b, y + Y)), (lambda r, y, b2=b2: pt(r, b2, y + Y))
+            n = unit(pt(1, b - 90 * s, 0))
+            pierced(R, "dark", f, IN - .02, EDGE + .1, c, DOOR["w"], DOOR["spring"], DOOR["rise"], lambda x: vault(x) - Y + .30, n, side=4, rows=(2, 3), n=16)
+            a, x = np.linspace(b, b2, 3), np.linspace(c - DOOR["w"], c + DOOR["w"], 4)
+            P = pt(x[:, None], a[None], Y + .001)            # the floor goes on through the thickness of the wall
+            R.add("floor", P, np.broadcast_to([0, 1, 0], P.shape), flat(P), look=(0, 1, 0))
+            reveal(R, "steel", f, g, c, DOOR["w"], DOOR["spring"], DOOR["rise"], n=16, rows=2)
+            k = np.linspace(b - s * .02, b2 + s * .02, 4)
+            for x0, x1 in ((IN + .02, c - DOOR["w"] - .02), (c + DOOR["w"] + .02, EDGE)):
+                C = pt(np.linspace(x0, x1, 3), b, Y)
+                R.swept("steel", C, np.repeat(n[None], 3, 0), soften([(.055, -.01), (.055, KERB, .012), (-.02, KERB + .004)], .012), dens=.6)
+        arc = lambda r: (lambda x, y: pt(r, z + np.degrees(x / r), y + Y))
+        n = pt(1, z, 0)
+        gate_wall(R, "dark", z, Y, float(vault(IN)) - Y + .3, math.radians(LOBBY + .2) * IN)
+        x1 = math.radians(LOBBY + .2) * EDGE
+        high = float(vault(EDGE)) - Y
+        cut = 1.95 if part == "south" else x1
+        # the river begins beside the way in: in the south the left part of the end wall is pallasite already
+        pierced(R, "iron", arc(EDGE), -cut if part == "south" else -x1, x1, 0, *PASS, lambda x: 0 * x + high + .3, -n, side=3, rows=(2, 3), n=8)
+        reveal(R, "steel", arc(EDGE), arc(EDGE + .05), 0, *PASS, n=8, rows=2)
+        if part == "south":
+            wide = x1 - cut
+            river = lambda s, y: (1.45 * float(np.exp(-.69 * ((y - 1.35 - .35 * s) / .85) ** 2)), math.atan2(1.35 + .35 * s - y, .4))
+            full = lambda s, y: min(1, .05 + .85 * river(s, y)[0]) * float(smooth(wide - .1, wide - 1.3, s) * smooth(3.6, 2.9, y))
+
+            def world(p, n, a0=180 - math.degrees(x1 / EDGE)):
+                a = a0 + np.degrees(p[:, 0] / EDGE)
+                out, along = -pt(1, a, 0), pt(1, a + 90, 0)
+                return pt(EDGE, a, Y + p[:, 1]) + out * p[:, 2:], n[:, :1] * along + n[:, 1:2] * [0, 1, 0] + n[:, 2:] * out
+            stones(R, slab(wide, high + .1, full, lambda s, y: .42, lambda s, y: (max(1.02, river(s, y)[0]), river(s, y)[1]), seed=21, tries=7000), world, lambda p: p[:, :2], 1.3)
+        evening(R, EDGE, -1, z - LOBBY + .2, z + LOBBY - .2, high - .07, 12)
+        evening(R, IN, 1, z - LOBBY + .4, z + LOBBY - .4, 8.36, 8)
+        for s in ("south", "north"):
+            if s == part and f"sky-herald-{s}" in GUEST:
+                top = block(R, f"sky-herald-{s}", .92 if s == "south" else .62, .36 if s == "south" else .50, -1, (.26, .22) if s == "south" else (.54, .25))
+                w, size, turn = GUEST[f"sky-herald-{s}"]
+                R.guests.append(dict(stand=f"sky-herald-{s}", work=w, at=[float(v) for v in top], size=size, turn=turn))
+                for_work(R, top, size[1], 4.6 if s == "south" else 17, -1, .8)
+        for r, to, y, p, col in ((15.0, 23.4, 1.6, 90, SOFT), (18.6, 11.4, 2.0, 80, SOFT)):
+            beam(R, pt(r, z, float(vault(r)) - .4), pt(to, z, Y + y), p, col, (3.0, .5), 130)
+        for q in (-1, 1):                            # the side walls with the ways to the galleries, and the vault from above the gates
+            beam(R, pt(17.2, z - q * 3, float(vault(17.2)) - .5), pt(17.2, z + q * LOBBY, Y + 2.0), 45, SOFT, (3.0, .5), 140, pt(1, z, 0))
+        for r, to in ((IN + .35, 15.5), (EDGE - .35, 18.5)):
+            beam(R, pt(r, z, Y + 3.75), pt(to, z, float(vault(to))), 22, COOL, (2.4, .1), 165, unit(pt(1, z + 90, 0)), gleam=False)
+
+
+def landing(R):
+    """The stairs' landing behind each door, as a stand-in for drawing and bake only: it belongs to the stairs' maker, and so do its lanterns. Its light falls through our door."""
+    ramp = P_["lay"][ME]["ramp"]
+    for z in (0, 180):
+        n, t = into(z), unit(pt(1, z + 90, 0))
+        q = lambda r, x, y: n * r + t * x + np.array([0, Y + y, 0])
+        for name, skin, c, look in (("floor", "floor", [(EDGE + .05, -1.95, 0), (EDGE + .05, 1.95, 0), (ramp + 2.4, 1.95, 0), (ramp + 2.4, -1.95, 0)], [0, 1., 0]),
+                                    ("top", "vault", [(EDGE + .05, -1.95, 3), (EDGE + .05, 1.95, 3), (ramp + 2.4, 1.95, 3), (ramp + 2.4, -1.95, 3)], [0, -1., 0]),
+                                    ("end", "vault", [(ramp + 2.4, -1.95, 0), (ramp + 2.4, 1.95, 0), (ramp + 2.4, 1.95, 3), (ramp + 2.4, -1.95, 3)], -n),
+                                    ("left", "vault", [(EDGE + .05, -1.95, 0), (ramp + 2.4, -1.95, 0), (ramp + 2.4, -1.95, 3), (EDGE + .05, -1.95, 3)], t),
+                                    ("right", "vault", [(EDGE + .05, 1.95, 0), (ramp + 2.4, 1.95, 0), (ramp + 2.4, 1.95, 3), (EDGE + .05, 1.95, 3)], -t)):
+            P = np.array([q(*v) for v in c])
+            I = np.array([[0, 1, 2], [0, 2, 3]])
+            if np.cross(P[1] - P[0], P[2] - P[0]) @ np.asarray(look) < 0:
+                I = I[:, ::-1]
+            T = np.stack([(P - P[0]) @ unit(P[1] - P[0]), (P - P[0]) @ unit(P[3] - P[0])], 1)
+            R.only[f"only-landing-{name}-{z}"] = dict(P=P, N=np.broadcast_to(np.asarray(look, float), P.shape), T=T, I=I, skin=f"{skin}.{'south' if z else 'north'}")
+        for side in (-1, 1):
+            R.lamps.append(dict(name="landing", kind="lamp", at=[float(v) for v in q(ramp + 1.1, side * 1.8, 1.5)], power=85, colour=[1, .74, .45], size=.08, seen=True))      # in the panorama only: the engine must not light them twice
+
+
+def room():
+    R = Room(ME)
+    R.part = "east"
+    gallery(R, False)
+    W = Room("w")
+    gallery(W, True)
+    R.mirrored(W.rows, "west")
+    R.stands |= W.stands
+    flip = lambda v: [-v[0], v[1], v[2]]
+    R.lamps += [{**l, **{k: flip(l[k]) for k in ("at", "to", "long") if k in l}} for l in W.lamps]
+    R.guests += [{**g, "at": flip(g["at"])} for g in W.guests]
+    halls(R)
+    landing(R)
+    return R
+
+
+HULL = {"axis": [0, 0], "profile": [[23, round(Y, 2)], [22.5, round(Y + 4, 2)], [18, round(Y + 6.9, 2)], [IN, round(Y + 8.6, 2)]]}
+CAPTURES = [{"file": f"cap-{i + 1}.npy", "at": [round(float(v), 2) for v in p]} for i, p in enumerate((pt(16.4, 48, Y + 2.2), pt(16.8, 98, Y + 2.2), pt(17.2, 143, Y + 2.2), pt(16.6, 308, Y + 2.2), pt(17.4, 242, Y + 2.2), pt(17.4, 0, Y + 2.4), pt(17.4, 180, Y + 2.4)))]
+
+
+def table():
+    t, n = {}, 1024 if "small" in sys.argv else 2048
+    skins.olivine(ME, t, TINTS, n=n)
+    for k in TINTS:
+        q = t.pop(k)
+        t.update({f"{k}-{c}": {**q, "metres": [round(m * mid / (skins.REACH * skins.CELL), 5) for m in q["metres"]]} for c, mid in CLASSES})
+    skins.etched(ME, "iron", t, n=n, metal=.86, calm=1.15, paint=.16, rusty=.25, bars=((70, .35, 1.1, .009, .018), (260, .12, .5, .005, .009)))
+    skins.etched(ME, "dark", t, n=n, seed=8, wide=6.4, tone=.80, dull=.06, metal=.72, calm=1.0, paint=.14, rusty=0, bars=((60, .8, 2.6, .013, .026), (150, .3, 1.2, .007, .012)))
+    skins.etched(ME, "vault", t, n=n // 2, seed=11, wide=6.4, tone=.80, dull=.06, metal=.72, calm=.25, paint=.1, rusty=0, bars=((7, 1.6, 3.0, .026, .045),))
+    skins.lit(ME, "evening", t, (.62, .74, 1.0), 1.2)
+    skins.plain(ME, "steel", t, (.155, .150, .146), rough=.32, seed=22, n=512, wide=.8, metal=.6, cloud=.14, worn=.12)
+    skins.plain(ME, "top", t, (.075, .073, .072), rough=.36, seed=24, n=512, wide=.8, metal=.75, cloud=.12, worn=.08)
+    skins.plain(ME, "floor", t, (.108, .103, .098), rough=.22, seed=23, wide=4.8, n=2048, cloud=.30, metal=0.0, worn=.35)
+    return t
+
+
+if __name__ == "__main__":
+    R = room()
+    R.export(table(), 2048, covers=["sky-hall-north", "sky-hall-south", "sky-east", "sky-west"], captures=CAPTURES, hull=HULL)
