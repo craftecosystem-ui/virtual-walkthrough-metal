@@ -15,6 +15,10 @@ TOOLS = Path(__file__).resolve().parent
 BELLS = Path(os.environ.get("METAL_OUT") or TOOLS.parent / "_work").resolve()
 ARG = {**json.loads((TOOLS / "sky.json").read_text(encoding="utf-8")), **json.loads(Path(sys.argv[sys.argv.index("--") + 1]).read_text(encoding="utf-8"))}
 ME = ARG["room"]
+sys.path.insert(0, str(TOOLS))
+from stages import exposure
+
+EXPOSURE = exposure(ME, ARG)
 DO, PART = os.environ.get("METAL_DO", "bake shots"), [int(v) for v in os.environ.get("METAL_PART", "0/1").split("/")]
 ROOM = BELLS / "rooms" / ME
 NEXT = BELLS / "shapes" / ME / "next"
@@ -832,7 +836,7 @@ for q in SHOTS[PART[0]::PART[1]] if "shots" in DO else []:
     k = bpy.data.images.new("done", f.shape[1], f.shape[0], alpha=False, float_buffer=True)
     k.pixels.foreach_set(np.dstack([f, np.ones(f.shape[:2])]).astype(np.float32).ravel())
     im.file_format, im.color_mode, im.color_depth = "PNG", "RGB", "8"
-    S.view_settings.exposure = q.get("exposure", ARG.get("exposure", 0))
+    S.view_settings.exposure = EXPOSURE[q["name"]]
     k.save_render(str(OUT / f"{q['name']}.png"), scene=S)
     bpy.data.images.remove(k)
     if JUDGE(q) and INFO.get("works") and ARG.get("works", True):

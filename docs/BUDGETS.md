@@ -32,7 +32,7 @@ more than 27,000. For rooms made of several halves it has wider limits, written 
 | Walk to a furniture outline | 0.45&nbsp;m |
 | Meant openings in the shell of a bell | 5 % |
 
-By the rule of the museum a room has at most 36 live lamps; all others are only in the baked light.
+The number of lamps is not limited: the museum melts all of them into one grid while loading. Every lamp of the scene therefore stands in `beams`, in `lamps` or in the panorama; the kit writes the list.
 
 ## Light and reflections
 
