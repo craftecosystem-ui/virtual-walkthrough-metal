@@ -30,22 +30,22 @@
    "works": 207,
    "triangles": 710184,
    "bytes": 38735816,
-   "pictureMemoryMB": 389.2,
-   "pictureMemoryOf": 128
+   "pictureMemoryMB": 392.2,
+   "pictureMemoryOf": 129
   },
   "near": {
    "works": 207,
    "triangles": 12168326,
    "bytes": 437267932,
-   "pictureMemoryMB": 6048.3,
-   "pictureMemoryOf": 128
+   "pictureMemoryMB": 6096.3,
+   "pictureMemoryOf": 129
   },
   "full": {
    "works": 207,
    "triangles": 49823762,
    "bytes": 1471977572,
-   "pictureMemoryMB": 22674.6,
-   "pictureMemoryOf": 128
+   "pictureMemoryMB": 22866.6,
+   "pictureMemoryOf": 129
   }
  },
  "works": [
@@ -13568,60 +13568,6 @@
    "made": null
   },
   {
-   "id": "c0308e64",
-   "model": null,
-   "title": "Candle holder",
-   "titleAsGiven": null,
-   "room": "house",
-   "spot": 2,
-   "where": "house-east-2",
-   "height": 0.298,
-   "width": 0.1815,
-   "depth": 0.1807,
-   "sizeAsStated": "11 3/4 x 7 in. (29.8 x 17.8cm)",
-   "sizeFrom": "scaled by one factor to the height",
-   "sacred": false,
-   "weapon": false,
-   "rest": "stands by itself on its round foot",
-   "below": 0,
-   "licence": "CC0 1.0",
-   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "the model's own record",
-   "author": "Minneapolis Institute of Art",
-   "holder": "Minneapolis Institute of Art",
-   "number": "29.17.3",
-   "link": "https://sketchfab.com/3d-models/c0308e640f7d4b3ca75cf1072b418bb9",
-   "record": "https://collections.artsmia.org/art/15048",
-   "date": "17th century",
-   "place": "Iran, Safavid period",
-   "material": "Brass and bronze",
-   "unknown": null,
-   "note": "The museum says that candle holders of this size were commonly used in mosques.",
-   "faults": null,
-   "mark": null,
-   "source": null,
-   "onDisk": null,
-   "sourceTriangles": null,
-   "files": {
-    "far": {
-     "file": "web/pieces/c0308e64.far.glb",
-     "triangles": 2400,
-     "bytes": 120216
-    },
-    "near": {
-     "file": "web/pieces/c0308e64.glb",
-     "triangles": 34000,
-     "bytes": 1446976
-    },
-    "full": {
-     "file": "web/pieces/c0308e64.full.glb",
-     "triangles": 62044,
-     "bytes": 6220104
-    }
-   },
-   "made": null
-  },
-  {
    "id": "eab2fdae",
    "model": null,
    "title": "Mortar of a pharmacy",
@@ -14221,8 +14167,8 @@
    "title": "Watering can",
    "titleAsGiven": null,
    "room": "house",
-   "spot": 18,
-   "where": "house-east-18",
+   "spot": 2,
+   "where": "house-east-2",
    "height": 0.2499,
    "width": 0.1526,
    "depth": 0.1152,
