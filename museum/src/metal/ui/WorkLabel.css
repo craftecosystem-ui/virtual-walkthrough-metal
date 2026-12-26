@@ -1,0 +1,8 @@
+.st-piece :is(.st-making, .st-said) h3 { margin: 0 0 4px; font: 500 10.5px/1.4 var(--read); letter-spacing: .16em; text-transform: uppercase; color: var(--soft); }
+.st-piece .st-making .ui-info__text { margin: 0; }
+.st-piece :is(.st-text, .st-said p) { font: 400 15px/1.55 var(--read); }
+.st-piece .st-size { display: flex; flex-wrap: wrap; gap: 0 14px; } .st-piece .st-size > span { white-space: nowrap; }
+.st-piece .st-source ul { margin: 0 0 10px; padding: 0 0 0 1.1em; display: grid; gap: 6px; font-size: 13px; } .st-piece .st-source li::marker { color: var(--lamp); }
+.st-piece .st-source a { overflow-wrap: anywhere; } .st-piece .st-source small { color: var(--soft); white-space: nowrap; }
+html:is(:lang(hi), :lang(bn)) .st-piece :is(.st-making, .st-said) h3 { font-size: 12px; }
+html.a11y-large .st-piece :is(.st-making, .st-said) h3 { font-size: 13px; } html.a11y-large .st-piece :is(.st-text, .st-said p) { font-size: 18px; } html.a11y-large .st-piece .st-source ul { font-size: 16px; }

@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { cellOf, choose, FROM, listsOf, metresOf, reach } from '../../src/metal/engine/lists'
+
+type Choose = typeof choose
+const STOREY = listsOf({ glb: 'room', distant: 'distant' }), BELL = listsOf({ glb: 'room', mid: 'mid', far: 'far' }), from = (l: { from: number }[]) => l.map((x) => x.from)
+
+function faults(pick: Choose): string[] {
+  const out: string[] = []
+  for (const l of [from(STOREY), from(BELL)]) for (const far of [1, 2]) {
+    let k = -1
+    for (const step of [0.05, -0.05]) for (let d = step > 0 ? 0 : 80; d >= 0 && d <= 80; d += step) {
+      const was = k; k = pick(l, d, k, far)
+      if (d < l[k] * far - 1e-9) out.push(`list ${k} at ${d.toFixed(2)} m, allowed from ${l[k] * far}`)
+      if (was >= 0 && Math.abs(k - was) > 1) out.push(`jump from ${was} to ${k}`)
+    }
+    for (const edge of l.slice(1)) { let n = 0; k = pick(l, edge * far - 1, -1, far); for (let i = 0; i < 200; i++) { const was = k; k = pick(l, edge * far + (i % 2 ? 0.2 : -0.2), k, far); if (k !== was) n++ } if (n > 1) out.push(`changes ${n} times on the spot at ${edge * far} m`) }
+  }
+  return out
+}
+
+test('a storey is drawn in full up to 16 m and from its distant list beyond', () => {
+  assert.deepEqual(STOREY.map((l) => [l.name, l.from]), [['near', 0], ['distant', 16]])
+  assert.equal(choose(from(STOREY), 15.9), 0); assert.equal(choose(from(STOREY), 16.1), 1)
+})
+test('a bell goes from near to middle to far, one without a middle list as before', () => {
+  assert.deepEqual(BELL.map((l) => l.name), ['near', 'mid', 'far'])
+  assert.deepEqual(from(listsOf({ glb: 'room', far: 'far' })), [0, FROM.far]); assert.deepEqual(from(listsOf({ glb: 'room' })), [0])
+  assert.deepEqual(listsOf({ glb: 'room', mid: 'mid', far: 'far', from: { mid: 40, far: 25 } }).map((l) => l.name), ['near', 'far', 'mid'])
+})
+test('a room with cells of its own: all three files, each cell by its own distances, an unknown cell the careful way', () => {
+  const lists = { files: ['near', 'room', 'far'], cells: { gate: [10, 160], 'wall-3': [70, 220], 'ring-sky': [80, 260] } }; assert.deepEqual(listsOf({ glb: 'room', lists }).map((l) => l.file), ['near', 'room', 'far'])
+  assert.equal(cellOf('ring-sky@ring-sky'), 'ring-sky'); assert.equal(cellOf('floor'), ''); assert.deepEqual(metresOf('wall-3', lists), [0, 70, 220]); assert.deepEqual(metresOf('new', lists), [0, 80, 260])
+  assert.deepEqual([5, 50, 200].map((d) => choose(metresOf('gate', lists), d)), [0, 1, 2]); assert.deepEqual([5, 50, 200].map((d) => choose(metresOf('wall-3', lists), d)), [0, 0, 1])
+})
+test('a coarser list never comes nearer than it may, and nobody sees it flicker', () => { assert.deepEqual(faults(choose), []) })
+test('a leap takes the right list at once', () => { assert.equal(choose(from(BELL), 60, 0), 2); assert.equal(choose(from(BELL), 1, 2), 0) })
+test('more lines in the picture push the change outwards, fewer never pull it in', () => {
+  assert.ok(Math.abs(reach(1080, 60) - 1) < 1e-9); assert.ok(Math.abs(reach(2160, 60) - 2) < 1e-9); assert.equal(reach(500, 60), 1); assert.equal(reach(1080, 74), 1); assert.ok(reach(1080, 30) > 2)
+})
+test('broken on purpose: a choice without memory flickers and is caught', () => { assert.ok(faults((l, d, _was, far) => choose(l, d, -1, far)).some((f) => f.includes('on the spot'))) })
+test('broken on purpose: a list taken too near is caught', () => { assert.ok(faults((l, d, was, far) => choose(l, d + 3, was, far)).some((f) => f.includes('allowed from'))) })

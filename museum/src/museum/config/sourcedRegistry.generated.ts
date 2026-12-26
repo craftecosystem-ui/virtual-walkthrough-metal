@@ -1,0 +1,2679 @@
+export type SourcedLicense = 'CC0' | 'CC-BY-4.0' | 'PD'
+
+export type SourcedFinish = 'asis' | 'terracotta' | 'red-slip' | 'black-burnished' | 'buff' | 'grey-clay' | 'stone' | 'plaster'
+
+export type SourcedRole = 'hero' | 'display' | 'dressing' | 'tree' | 'rock'
+
+export interface SourcedCredit {
+  title: string
+  author: string
+  source: string
+  license: SourcedLicense
+  licenseUrl: string
+  attribution: string
+}
+
+export interface SourcedEntry {
+  url: string
+  lod1: string
+  bbox: [number, number, number, number, number, number]
+  tris: number
+  finish: SourcedFinish
+  role: SourcedRole
+  credit: SourcedCredit
+}
+
+export const SOURCED_REGISTRY: Record<string, SourcedEntry> = {
+  "wc-kaen-doki-jomon-flame-pot": {
+    "url": "/models/sourced/wc-kaen-doki-jomon-flame-pot/wc-kaen-doki-jomon-flame-pot.glb",
+    "lod1": "/models/sourced/wc-kaen-doki-jomon-flame-pot/wc-kaen-doki-jomon-flame-pot.lod1.glb",
+    "bbox": [
+      -0.2056,
+      0,
+      -0.2022,
+      0.2056,
+      0.4599,
+      0.2022
+    ],
+    "tris": 60000,
+    "finish": "buff",
+    "role": "hero",
+    "credit": {
+      "title": "Kaen doki — Jomon flame-rimmed earthenware pot (Umataka, Nagaoka)",
+      "author": "九州国立博物館、大塚オーミ陶業株式会社、長岡市",
+      "source": "https://commons.wikimedia.org/wiki/File:Kaen_doki.stl",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "attribution": "Kaen doki — Jomon flame-rimmed earthenware pot (Umataka, Nagaoka) — 九州国立博物館、大塚オーミ陶業株式会社、長岡市, via Wikimedia Commons (CC0)"
+    }
+  },
+  "wc-dogu-clay-figurine": {
+    "url": "/models/sourced/wc-dogu-clay-figurine/wc-dogu-clay-figurine.glb",
+    "lod1": "/models/sourced/wc-dogu-clay-figurine/wc-dogu-clay-figurine.lod1.glb",
+    "bbox": [
+      -0.0901,
+      0.0001,
+      -0.0442,
+      0.0901,
+      0.2,
+      0.0442
+    ],
+    "tris": 25000,
+    "finish": "buff",
+    "role": "display",
+    "credit": {
+      "title": "Dogu clay figurine (Umataka, Nagaoka)",
+      "author": "大塚木型製作所、長岡市",
+      "source": "https://commons.wikimedia.org/wiki/File:DoguMissUmataka.stl",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "attribution": "Dogu clay figurine (Umataka, Nagaoka) — 大塚木型製作所、長岡市, via Wikimedia Commons (CC0)"
+    }
+  },
+  "si-colonoware-pot": {
+    "url": "/models/sourced/si-colonoware-pot/si-colonoware-pot.glb",
+    "lod1": "/models/sourced/si-colonoware-pot/si-colonoware-pot.lod1.glb",
+    "bbox": [
+      -0.131,
+      0.0001,
+      -0.1298,
+      0.1311,
+      0.24,
+      0.1299
+    ],
+    "tris": 24982,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Colonoware pot from Cooper River, Charleston County, SC",
+      "author": "Smithsonian Institution — National Museum of African American History and Culture, 2017.108.1.1",
+      "source": "https://3d.si.edu/object/3d/79da3e3f-3ad7-41de-8956-e891d88a3c5f",
+      "license": "CC0",
+      "licenseUrl": "https://www.si.edu/openaccess",
+      "attribution": "Colonoware pot from Cooper River, Charleston County, SC, National Museum of African American History and Culture, 2017.108.1.1. Smithsonian Open Access (CC0)."
+    }
+  },
+  "si-stoneware-jug-commeraw": {
+    "url": "/models/sourced/si-stoneware-jug-commeraw/si-stoneware-jug-commeraw.glb",
+    "lod1": "/models/sourced/si-stoneware-jug-commeraw/si-stoneware-jug-commeraw.lod1.glb",
+    "bbox": [
+      -0.1288,
+      0,
+      -0.1284,
+      0.1288,
+      0.39,
+      0.1283
+    ],
+    "tris": 25000,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Stoneware jug created by Thomas Commeraw",
+      "author": "Smithsonian Institution — National Museum of African American History and Culture, 2011.61",
+      "source": "https://3d.si.edu/object/3d/82adf5d6-5ec4-46cc-9e68-6a4d7c5ea824",
+      "license": "CC0",
+      "licenseUrl": "https://www.si.edu/openaccess",
+      "attribution": "Stoneware jug created by Thomas Commeraw, National Museum of African American History and Culture, 2011.61. Smithsonian Open Access (CC0)."
+    }
+  },
+  "si-delft-ewer": {
+    "url": "/models/sourced/si-delft-ewer/si-delft-ewer.glb",
+    "lod1": "/models/sourced/si-delft-ewer/si-delft-ewer.lod1.glb",
+    "bbox": [
+      -0.0877,
+      0,
+      -0.0953,
+      0.0876,
+      0.23,
+      0.0953
+    ],
+    "tris": 25000,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Ewer (Delft tin-glazed earthenware)",
+      "author": "Smithsonian Institution — Cooper Hewitt, Smithsonian Design Museum, 1986-61-53",
+      "source": "https://3d.si.edu/object/3d/349e8fa2-9461-4e33-bae9-5e9cdd3e72bb",
+      "license": "CC0",
+      "licenseUrl": "https://www.si.edu/openaccess",
+      "attribution": "Ewer (Delft tin-glazed earthenware), Cooper Hewitt, Smithsonian Design Museum, 1986-61-53. Smithsonian Open Access (CC0)."
+    }
+  },
+  "si-kylix": {
+    "url": "/models/sourced/si-kylix/si-kylix.glb",
+    "lod1": "/models/sourced/si-kylix/si-kylix.lod1.glb",
+    "bbox": [
+      -0.1109,
+      0,
+      -0.0891,
+      0.1109,
+      0.075,
+      0.0892
+    ],
+    "tris": 25000,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Kylix (Greek drinking cup)",
+      "author": "Smithsonian Institution — Cooper Hewitt, Smithsonian Design Museum",
+      "source": "https://3d.si.edu/object/3d/547c78d1-620b-40c4-982e-01928870fef4",
+      "license": "CC0",
+      "licenseUrl": "https://www.si.edu/openaccess",
+      "attribution": "Kylix (Greek drinking cup), Cooper Hewitt, Smithsonian Design Museum. Smithsonian Open Access (CC0)."
+    }
+  },
+  "wc-msr-vase-aryballisque": {
+    "url": "/models/sourced/wc-msr-vase-aryballisque/wc-msr-vase-aryballisque.glb",
+    "lod1": "/models/sourced/wc-msr-vase-aryballisque/wc-msr-vase-aryballisque.lod1.glb",
+    "bbox": [
+      -0.0509,
+      0,
+      -0.0511,
+      0.0509,
+      0.17,
+      0.0512
+    ],
+    "tris": 25000,
+    "finish": "terracotta",
+    "role": "display",
+    "credit": {
+      "title": "Aryballos-shaped vase (Musee Saint-Raymond, Toulouse)",
+      "author": "Musée Saint-Raymond/IMA Solutions",
+      "source": "https://commons.wikimedia.org/wiki/File:MSR-Vase_aryballisque-26332.stl",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "attribution": "Aryballos-shaped vase (Musee Saint-Raymond, Toulouse) — Musée Saint-Raymond/IMA Solutions, via Wikimedia Commons (CC0)"
+    }
+  },
+  "wc-roman-pottery-r3950": {
+    "url": "/models/sourced/wc-roman-pottery-r3950/wc-roman-pottery-r3950.glb",
+    "lod1": "/models/sourced/wc-roman-pottery-r3950/wc-roman-pottery-r3950.lod1.glb",
+    "bbox": [
+      -0.1185,
+      0,
+      -0.1056,
+      0.1185,
+      0.22,
+      0.1056
+    ],
+    "tris": 24998,
+    "finish": "red-slip",
+    "role": "display",
+    "credit": {
+      "title": "Roman pottery R3950, Apulum (Muzeul National al Unirii Alba Iulia)",
+      "author": "Muzeul Național al Unirii Alba Iulia",
+      "source": "https://commons.wikimedia.org/wiki/File:Roman_pottery_R3950,_Apulum_-_633b0b2dd6bd43679b4bcd1da26a87ef.stl",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "attribution": "Roman pottery R3950, Apulum (Muzeul National al Unirii Alba Iulia) — Muzeul Național al Unirii Alba Iulia, via Wikimedia Commons (CC BY 4.0)"
+    }
+  },
+  "wc-roman-pottery-r3997": {
+    "url": "/models/sourced/wc-roman-pottery-r3997/wc-roman-pottery-r3997.glb",
+    "lod1": "/models/sourced/wc-roman-pottery-r3997/wc-roman-pottery-r3997.lod1.glb",
+    "bbox": [
+      -0.0914,
+      0,
+      -0.0915,
+      0.0914,
+      0.25,
+      0.0915
+    ],
+    "tris": 24999,
+    "finish": "red-slip",
+    "role": "display",
+    "credit": {
+      "title": "Roman pottery R3997, Apulum (Muzeul National al Unirii Alba Iulia)",
+      "author": "Muzeul Național al Unirii Alba Iulia",
+      "source": "https://commons.wikimedia.org/wiki/File:Roman_pottery_R3997,_Apulum_-_f525c51b3d9e4a268954d57bfd310b89.stl",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "attribution": "Roman pottery R3997, Apulum (Muzeul National al Unirii Alba Iulia) — Muzeul Național al Unirii Alba Iulia, via Wikimedia Commons (CC BY 4.0)"
+    }
+  },
+  "wc-iron-age-cup-lamp": {
+    "url": "/models/sourced/wc-iron-age-cup-lamp/wc-iron-age-cup-lamp.glb",
+    "lod1": "/models/sourced/wc-iron-age-cup-lamp/wc-iron-age-cup-lamp.lod1.glb",
+    "bbox": [
+      -0.0561,
+      0,
+      -0.0586,
+      0.0561,
+      0.06,
+      0.0586
+    ],
+    "tris": 25000,
+    "finish": "stone",
+    "role": "display",
+    "credit": {
+      "title": "Iron Age stone cup or lamp (Hunt Museum, Limerick)",
+      "author": "Unknown authorUnknown author",
+      "source": "https://commons.wikimedia.org/wiki/File:Iron_Age_stone_cup_or_lamp_3d_model.stl",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "attribution": "Iron Age stone cup or lamp (Hunt Museum, Limerick) — Unknown authorUnknown author, via Wikimedia Commons (CC0)"
+    }
+  },
+  "wc-geto-dacian-biconical-vessel": {
+    "url": "/models/sourced/wc-geto-dacian-biconical-vessel/wc-geto-dacian-biconical-vessel.glb",
+    "lod1": "/models/sourced/wc-geto-dacian-biconical-vessel/wc-geto-dacian-biconical-vessel.lod1.glb",
+    "bbox": [
+      -0.0961,
+      0,
+      -0.0964,
+      0.0961,
+      0.3,
+      0.0964
+    ],
+    "tris": 25000,
+    "finish": "buff",
+    "role": "display",
+    "credit": {
+      "title": "Geto-Dacian biconical vessel, Chirnogi (Institutul National al Patrimoniului)",
+      "author": "Institutul Național al Patrimoniului",
+      "source": "https://commons.wikimedia.org/wiki/File:Ulcior_krater_get-dacic_-_7ec7b567aa824d1da331bf466c3f1783.stl",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "attribution": "Geto-Dacian biconical vessel, Chirnogi (Institutul National al Patrimoniului) — Institutul Național al Patrimoniului, via Wikimedia Commons (CC BY 4.0)"
+    }
+  },
+  "wc-neolithic-pottery": {
+    "url": "/models/sourced/wc-neolithic-pottery/wc-neolithic-pottery.glb",
+    "lod1": "/models/sourced/wc-neolithic-pottery/wc-neolithic-pottery.lod1.glb",
+    "bbox": [
+      -0.0538,
+      0,
+      -0.0535,
+      0.0538,
+      0.2,
+      0.0535
+    ],
+    "tris": 25000,
+    "finish": "buff",
+    "role": "display",
+    "credit": {
+      "title": "Neolithic pottery vessel (scan by Calin Suteu)",
+      "author": "Calin Suteu",
+      "source": "https://commons.wikimedia.org/wiki/File:Neolithic_pottery_test_AR_-_9da85158685146f18850569c7a6cd433.stl",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "attribution": "Neolithic pottery vessel (scan by Calin Suteu) — Calin Suteu, via Wikimedia Commons (CC BY 4.0)"
+    }
+  },
+  "wc-neolithic-clay-idol": {
+    "url": "/models/sourced/wc-neolithic-clay-idol/wc-neolithic-clay-idol.glb",
+    "lod1": "/models/sourced/wc-neolithic-clay-idol/wc-neolithic-clay-idol.lod1.glb",
+    "bbox": [
+      -0.0497,
+      0,
+      -0.0507,
+      0.0497,
+      0.15,
+      0.0506
+    ],
+    "tris": 24992,
+    "finish": "buff",
+    "role": "display",
+    "credit": {
+      "title": "Neolithic clay idol (scan by Calin Suteu)",
+      "author": "Calin Suteu",
+      "source": "https://commons.wikimedia.org/wiki/File:Neolithic_clay_idol_-_28eb511681854c45b6f83aefad40d1a1.stl",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "attribution": "Neolithic clay idol (scan by Calin Suteu) — Calin Suteu, via Wikimedia Commons (CC BY 4.0)"
+    }
+  },
+  "wc-mahg-terracotta-man-holding-child": {
+    "url": "/models/sourced/wc-mahg-terracotta-man-holding-child/wc-mahg-terracotta-man-holding-child.glb",
+    "lod1": "/models/sourced/wc-mahg-terracotta-man-holding-child/wc-mahg-terracotta-man-holding-child.lod1.glb",
+    "bbox": [
+      -0.0439,
+      0,
+      -0.0587,
+      0.0439,
+      0.22,
+      0.0586
+    ],
+    "tris": 24999,
+    "finish": "terracotta",
+    "role": "display",
+    "credit": {
+      "title": "Man holding a child, terracotta figurine (MAHG P 0296, Geneva)",
+      "author": "Rama",
+      "source": "https://commons.wikimedia.org/wiki/File:Man_holding_a_child-MAHG_P_0296-High_poly-001.stl",
+      "license": "PD",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/Commons:Licensing",
+      "attribution": "Man holding a child, terracotta figurine (MAHG P 0296, Geneva) — Rama, via Wikimedia Commons (Public domain)"
+    }
+  },
+  "wc-mahg-terracotta-tambourine-player": {
+    "url": "/models/sourced/wc-mahg-terracotta-tambourine-player/wc-mahg-terracotta-tambourine-player.glb",
+    "lod1": "/models/sourced/wc-mahg-terracotta-tambourine-player/wc-mahg-terracotta-tambourine-player.lod1.glb",
+    "bbox": [
+      -0.0449,
+      0,
+      -0.0608,
+      0.0449,
+      0.2,
+      0.0607
+    ],
+    "tris": 24999,
+    "finish": "terracotta",
+    "role": "display",
+    "credit": {
+      "title": "Tambourine player, terracotta figurine (MAHG P 0407, Geneva)",
+      "author": "Rama",
+      "source": "https://commons.wikimedia.org/wiki/File:Tambourine_player-MAHG_P_0407-High_poly-001.stl",
+      "license": "PD",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/Commons:Licensing",
+      "attribution": "Tambourine player, terracotta figurine (MAHG P 0407, Geneva) — Rama, via Wikimedia Commons (Public domain)"
+    }
+  },
+  "wc-mahg-standing-man-figurine": {
+    "url": "/models/sourced/wc-mahg-standing-man-figurine/wc-mahg-standing-man-figurine.glb",
+    "lod1": "/models/sourced/wc-mahg-standing-man-figurine/wc-mahg-standing-man-figurine.lod1.glb",
+    "bbox": [
+      -0.0308,
+      0,
+      -0.064,
+      0.0308,
+      0.2,
+      0.064
+    ],
+    "tris": 25000,
+    "finish": "terracotta",
+    "role": "display",
+    "credit": {
+      "title": "Standing man figurine (MAHG 23458, Geneva)",
+      "author": "Rama",
+      "source": "https://commons.wikimedia.org/wiki/File:Standing_man_figurine-MAHG_23458-High_poly-001.stl",
+      "license": "PD",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/Commons:Licensing",
+      "attribution": "Standing man figurine (MAHG 23458, Geneva) — Rama, via Wikimedia Commons (Public domain)"
+    }
+  },
+  "wc-bust-singing-woman": {
+    "url": "/models/sourced/wc-bust-singing-woman/wc-bust-singing-woman.glb",
+    "lod1": "/models/sourced/wc-bust-singing-woman/wc-bust-singing-woman.lod1.glb",
+    "bbox": [
+      -0.0447,
+      0.0001,
+      -0.0495,
+      0.0447,
+      0.15,
+      0.0495
+    ],
+    "tris": 25000,
+    "finish": "terracotta",
+    "role": "display",
+    "credit": {
+      "title": "Bust of a Singing Woman (Hunt Museum, Limerick)",
+      "author": "Limerick3D",
+      "source": "https://commons.wikimedia.org/wiki/File:Bust_Of_A_Singing_Woman_-_3D_model_by_Limerick3D_-_Sketchfab.stl",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "attribution": "Bust of a Singing Woman (Hunt Museum, Limerick) — Limerick3D, via Wikimedia Commons (CC0)"
+    }
+  },
+  "ph-marble-bust-01": {
+    "url": "/models/sourced/ph-marble-bust-01/ph-marble-bust-01.glb",
+    "lod1": "/models/sourced/ph-marble-bust-01/ph-marble-bust-01.lod1.glb",
+    "bbox": [
+      -0.1108,
+      0,
+      -0.1222,
+      0.1108,
+      0.42,
+      0.1222
+    ],
+    "tris": 10000,
+    "finish": "terracotta",
+    "role": "display",
+    "credit": {
+      "title": "Marble Bust 01",
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/a/marble_bust_01",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Marble Bust 01 by Rico Cilliers — Poly Haven (CC0)"
+    }
+  },
+  "ph-horse-head": {
+    "url": "/models/sourced/ph-horse-head/ph-horse-head.glb",
+    "lod1": "/models/sourced/ph-horse-head/ph-horse-head.lod1.glb",
+    "bbox": [
+      -0.0924,
+      0,
+      -0.1437,
+      0.0924,
+      0.36,
+      0.1437
+    ],
+    "tris": 10000,
+    "finish": "terracotta",
+    "role": "display",
+    "credit": {
+      "title": "Horse Head",
+      "author": "Tina",
+      "source": "https://polyhaven.com/a/horse_head",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Horse Head by Tina — Poly Haven (CC0)"
+    }
+  },
+  "ph-lion-head": {
+    "url": "/models/sourced/ph-lion-head/ph-lion-head.glb",
+    "lod1": "/models/sourced/ph-lion-head/ph-lion-head.lod1.glb",
+    "bbox": [
+      -0.125,
+      0.0004,
+      -0.0805,
+      0.125,
+      0.3399,
+      0.0805
+    ],
+    "tris": 10000,
+    "finish": "terracotta",
+    "role": "display",
+    "credit": {
+      "title": "Lion Head",
+      "author": "Tina",
+      "source": "https://polyhaven.com/a/lion_head",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Lion Head by Tina — Poly Haven (CC0)"
+    }
+  },
+  "ph-bull-head": {
+    "url": "/models/sourced/ph-bull-head/ph-bull-head.glb",
+    "lod1": "/models/sourced/ph-bull-head/ph-bull-head.lod1.glb",
+    "bbox": [
+      -0.1203,
+      0,
+      -0.1102,
+      0.1203,
+      0.34,
+      0.1102
+    ],
+    "tris": 10000,
+    "finish": "terracotta",
+    "role": "display",
+    "credit": {
+      "title": "Bull Head",
+      "author": "Tina",
+      "source": "https://polyhaven.com/a/bull_head",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Bull Head by Tina — Poly Haven (CC0)"
+    }
+  },
+  "si-fugitives-story-figurine": {
+    "url": "/models/sourced/si-fugitives-story-figurine/si-fugitives-story-figurine.glb",
+    "lod1": "/models/sourced/si-fugitives-story-figurine/si-fugitives-story-figurine.lod1.glb",
+    "bbox": [
+      -0.2085,
+      0.0003,
+      -0.1782,
+      0.2087,
+      0.5498,
+      0.1785
+    ],
+    "tris": 25000,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "The Fugitive's Story (John Rogers group figurine)",
+      "author": "Smithsonian Institution — National Museum of African American History and Culture",
+      "source": "https://3d.si.edu/object/3d/28663e98-595d-4994-bede-bd623252c82f",
+      "license": "CC0",
+      "licenseUrl": "https://www.si.edu/openaccess",
+      "attribution": "The Fugitive's Story (John Rogers group figurine), National Museum of African American History and Culture. Smithsonian Open Access (CC0)."
+    }
+  },
+  "wc-sevres-pedestal-bowl": {
+    "url": "/models/sourced/wc-sevres-pedestal-bowl/wc-sevres-pedestal-bowl.glb",
+    "lod1": "/models/sourced/wc-sevres-pedestal-bowl/wc-sevres-pedestal-bowl.lod1.glb",
+    "bbox": [
+      -0.1333,
+      0,
+      -0.1346,
+      0.1333,
+      0.18,
+      0.1346
+    ],
+    "tris": 25000,
+    "finish": "plaster",
+    "role": "display",
+    "credit": {
+      "title": "Pedestal fruit bowl, Sevres porcelain 1844 (Institutul National al Patrimoniului)",
+      "author": "Institutul Național al Patrimoniului",
+      "source": "https://commons.wikimedia.org/wiki/File:Porcelain_Fruit_Bowl_-_d4e87b065d4242cc822f13f1cbdcc1b6.stl",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "attribution": "Pedestal fruit bowl, Sevres porcelain 1844 (Institutul National al Patrimoniului) — Institutul Național al Patrimoniului, via Wikimedia Commons (CC BY 4.0)"
+    }
+  },
+  "wc-mia-ganesha": {
+    "url": "/models/sourced/wc-mia-ganesha/wc-mia-ganesha.glb",
+    "lod1": "/models/sourced/wc-mia-ganesha/wc-mia-ganesha.lod1.glb",
+    "bbox": [
+      -0.1843,
+      0,
+      -0.1564,
+      0.1843,
+      0.6,
+      0.1565
+    ],
+    "tris": 24982,
+    "finish": "stone",
+    "role": "display",
+    "credit": {
+      "title": "Ganesha, 10th-11th c. CE (Minneapolis Institute of Art)",
+      "author": "Minneapolis Institute of Art",
+      "source": "https://commons.wikimedia.org/wiki/File:Ganesha,_10th_-_11th_C_CE_-_3D_model_by_Minneapolis_Institute_of_Art_-_Sketchfab.stl",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "attribution": "Ganesha, 10th-11th c. CE (Minneapolis Institute of Art) — Minneapolis Institute of Art, via Wikimedia Commons (CC0)"
+    }
+  },
+  "wc-mia-uma-maheshvara": {
+    "url": "/models/sourced/wc-mia-uma-maheshvara/wc-mia-uma-maheshvara.glb",
+    "lod1": "/models/sourced/wc-mia-uma-maheshvara/wc-mia-uma-maheshvara.lod1.glb",
+    "bbox": [
+      -0.1657,
+      0,
+      -0.0745,
+      0.1657,
+      0.6,
+      0.0745
+    ],
+    "tris": 24892,
+    "finish": "stone",
+    "role": "display",
+    "credit": {
+      "title": "Uma-Maheshvara, 10th-11th c. CE (Minneapolis Institute of Art)",
+      "author": "Minneapolis Institute of Art",
+      "source": "https://commons.wikimedia.org/wiki/File:Uma-Maheshvara,_10th_-_11th_C_CE_-_3D_model_by_Minneapolis_Institute_of_Art_-_Sketchfab.stl",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "attribution": "Uma-Maheshvara, 10th-11th c. CE (Minneapolis Institute of Art) — Minneapolis Institute of Art, via Wikimedia Commons (CC0)"
+    }
+  },
+  "si-gathering-of-buddhas": {
+    "url": "/models/sourced/si-gathering-of-buddhas/si-gathering-of-buddhas.glb",
+    "lod1": "/models/sourced/si-gathering-of-buddhas/si-gathering-of-buddhas.lod1.glb",
+    "bbox": [
+      -0.6,
+      0,
+      -0.019,
+      0.6,
+      0.4475,
+      0.0189
+    ],
+    "tris": 24997,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Gathering of Buddhas and Bodhisattvas (relief)",
+      "author": "Smithsonian Institution — National Museum of Asian Art (Freer), F1921.1",
+      "source": "https://3d.si.edu/object/3d/476ad7f6-6add-448d-af7f-9f2ca9ba9cb6",
+      "license": "CC0",
+      "licenseUrl": "https://www.si.edu/openaccess",
+      "attribution": "Gathering of Buddhas and Bodhisattvas (relief), National Museum of Asian Art (Freer), F1921.1. Smithsonian Open Access (CC0)."
+    }
+  },
+  "wc-forme-sortant-de-la-matiere": {
+    "url": "/models/sourced/wc-forme-sortant-de-la-matiere/wc-forme-sortant-de-la-matiere.glb",
+    "lod1": "/models/sourced/wc-forme-sortant-de-la-matiere/wc-forme-sortant-de-la-matiere.lod1.glb",
+    "bbox": [
+      -0.1934,
+      0,
+      -0.1727,
+      0.1934,
+      0.5,
+      0.1727
+    ],
+    "tris": 50000,
+    "finish": "grey-clay",
+    "role": "hero",
+    "credit": {
+      "title": "La forme sortant de la matiere (Paul Le Goff)",
+      "author": "Paul Le Goff",
+      "source": "https://commons.wikimedia.org/wiki/File:489_-_La_forme_sortant_de_la_mati%C3%A8re.stl",
+      "license": "PD",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/Commons:Licensing",
+      "attribution": "La forme sortant de la matiere (Paul Le Goff) — Paul Le Goff, via Wikimedia Commons (Public domain)"
+    }
+  },
+  "wc-revolved-vase-001": {
+    "url": "/models/sourced/wc-revolved-vase-001/wc-revolved-vase-001.glb",
+    "lod1": "/models/sourced/wc-revolved-vase-001/wc-revolved-vase-001.lod1.glb",
+    "bbox": [
+      -0.1354,
+      0,
+      -0.1354,
+      0.1354,
+      0.35,
+      0.1354
+    ],
+    "tris": 25000,
+    "finish": "terracotta",
+    "role": "display",
+    "credit": {
+      "title": "Revolved vase 001 (PantheraLeo1359531)",
+      "author": "PantheraLeo1359531",
+      "source": "https://commons.wikimedia.org/wiki/File:3D-Modell_Vase_20220520_001.stl",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "attribution": "Revolved vase 001 (PantheraLeo1359531) — PantheraLeo1359531, via Wikimedia Commons (CC0)"
+    }
+  },
+  "ph-planter-pot-clay": {
+    "url": "/models/sourced/ph-planter-pot-clay/ph-planter-pot-clay.glb",
+    "lod1": "/models/sourced/ph-planter-pot-clay/ph-planter-pot-clay.lod1.glb",
+    "bbox": [
+      -0.1319,
+      0,
+      -0.1306,
+      0.1319,
+      0.22,
+      0.1306
+    ],
+    "tris": 3080,
+    "finish": "asis",
+    "role": "dressing",
+    "credit": {
+      "title": "Planter Pot Clay",
+      "author": "Amal Kumar",
+      "source": "https://polyhaven.com/a/planter_pot_clay",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Planter Pot Clay by Amal Kumar — Poly Haven (CC0)"
+    }
+  },
+  "ph-ceramic-pot": {
+    "url": "/models/sourced/ph-ceramic-pot/ph-ceramic-pot.glb",
+    "lod1": "/models/sourced/ph-ceramic-pot/ph-ceramic-pot.lod1.glb",
+    "bbox": [
+      -0.3267,
+      0,
+      -0.2498,
+      0.3267,
+      0.37,
+      0.2498
+    ],
+    "tris": 3592,
+    "finish": "asis",
+    "role": "dressing",
+    "credit": {
+      "title": "Ceramic Pot",
+      "author": "Aron Łyczek",
+      "source": "https://polyhaven.com/a/ceramic_pot",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Ceramic Pot by Aron Łyczek — Poly Haven (CC0)"
+    }
+  },
+  "ph-namaqualand-cliff-01": {
+    "url": "/models/sourced/ph-namaqualand-cliff-01/ph-namaqualand-cliff-01.glb",
+    "lod1": "/models/sourced/ph-namaqualand-cliff-01/ph-namaqualand-cliff-01.lod1.glb",
+    "bbox": [
+      -5.4236,
+      -0.0002,
+      -2.8758,
+      5.4236,
+      6.4981,
+      2.8731
+    ],
+    "tris": 19991,
+    "finish": "asis",
+    "role": "rock",
+    "credit": {
+      "title": "Namaqualand Cliff 01",
+      "author": "Jenelle van Heerden, Rico Cilliers",
+      "source": "https://polyhaven.com/a/namaqualand_cliff_01",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Namaqualand Cliff 01 by Jenelle van Heerden, Rico Cilliers — Poly Haven (CC0)"
+    }
+  },
+  "ph-rock-face-01": {
+    "url": "/models/sourced/ph-rock-face-01/ph-rock-face-01.glb",
+    "lod1": "/models/sourced/ph-rock-face-01/ph-rock-face-01.lod1.glb",
+    "bbox": [
+      -4.517,
+      0.0003,
+      -3.4903,
+      4.517,
+      6.4997,
+      3.4903
+    ],
+    "tris": 20000,
+    "finish": "asis",
+    "role": "rock",
+    "credit": {
+      "title": "Rock Face 01",
+      "author": "Dario Barresi",
+      "source": "https://polyhaven.com/a/rock_face_01",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Rock Face 01 by Dario Barresi — Poly Haven (CC0)"
+    }
+  },
+  "ph-namaqualand-boulder-03": {
+    "url": "/models/sourced/ph-namaqualand-boulder-03/ph-namaqualand-boulder-03.glb",
+    "lod1": "/models/sourced/ph-namaqualand-boulder-03/ph-namaqualand-boulder-03.lod1.glb",
+    "bbox": [
+      -1.2035,
+      0,
+      -1.5327,
+      1.2035,
+      1.4732,
+      1.5326
+    ],
+    "tris": 19994,
+    "finish": "asis",
+    "role": "rock",
+    "credit": {
+      "title": "Namaqualand Boulder 03",
+      "author": "Jenelle van Heerden, Dario Barresi",
+      "source": "https://polyhaven.com/a/namaqualand_boulder_03",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Namaqualand Boulder 03 by Jenelle van Heerden, Dario Barresi — Poly Haven (CC0)"
+    }
+  },
+  "ph-namaqualand-boulder-04": {
+    "url": "/models/sourced/ph-namaqualand-boulder-04/ph-namaqualand-boulder-04.glb",
+    "lod1": "/models/sourced/ph-namaqualand-boulder-04/ph-namaqualand-boulder-04.lod1.glb",
+    "bbox": [
+      -1.2571,
+      0,
+      -1.2482,
+      1.2611,
+      1.8978,
+      1.2482
+    ],
+    "tris": 20000,
+    "finish": "asis",
+    "role": "rock",
+    "credit": {
+      "title": "Namaqualand Boulder 04",
+      "author": "Jenelle van Heerden",
+      "source": "https://polyhaven.com/a/namaqualand_boulder_04",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Namaqualand Boulder 04 by Jenelle van Heerden — Poly Haven (CC0)"
+    }
+  },
+  "ph-namaqualand-boulder-05": {
+    "url": "/models/sourced/ph-namaqualand-boulder-05/ph-namaqualand-boulder-05.glb",
+    "lod1": "/models/sourced/ph-namaqualand-boulder-05/ph-namaqualand-boulder-05.lod1.glb",
+    "bbox": [
+      -0.682,
+      0,
+      -0.374,
+      0.682,
+      0.5383,
+      0.374
+    ],
+    "tris": 19992,
+    "finish": "asis",
+    "role": "rock",
+    "credit": {
+      "title": "Namaqualand Boulder 05",
+      "author": "Jenelle van Heerden, Dario Barresi",
+      "source": "https://polyhaven.com/a/namaqualand_boulder_05",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Namaqualand Boulder 05 by Jenelle van Heerden, Dario Barresi — Poly Haven (CC0)"
+    }
+  },
+  "ph-namaqualand-rocks-01": {
+    "url": "/models/sourced/ph-namaqualand-rocks-01/ph-namaqualand-rocks-01.glb",
+    "lod1": "/models/sourced/ph-namaqualand-rocks-01/ph-namaqualand-rocks-01.lod1.glb",
+    "bbox": [
+      -0.1134,
+      0,
+      -0.1085,
+      0.1134,
+      0.1525,
+      0.1085
+    ],
+    "tris": 8000,
+    "finish": "asis",
+    "role": "dressing",
+    "credit": {
+      "title": "Namaqualand Rocks 01",
+      "author": "Greg Zaal, Jenelle van Heerden",
+      "source": "https://polyhaven.com/a/namaqualand_rocks_01",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Namaqualand Rocks 01 by Greg Zaal, Jenelle van Heerden — Poly Haven (CC0)"
+    }
+  },
+  "ph-rock-07": {
+    "url": "/models/sourced/ph-rock-07/ph-rock-07.glb",
+    "lod1": "/models/sourced/ph-rock-07/ph-rock-07.lod1.glb",
+    "bbox": [
+      -0.0844,
+      0,
+      -0.1601,
+      0.0844,
+      0.1437,
+      0.1601
+    ],
+    "tris": 8000,
+    "finish": "asis",
+    "role": "dressing",
+    "credit": {
+      "title": "Rock 07",
+      "author": "Jenelle van Heerden",
+      "source": "https://polyhaven.com/a/rock_07",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Rock 07 by Jenelle van Heerden — Poly Haven (CC0)"
+    }
+  },
+  "ph-rock-09": {
+    "url": "/models/sourced/ph-rock-09/ph-rock-09.glb",
+    "lod1": "/models/sourced/ph-rock-09/ph-rock-09.lod1.glb",
+    "bbox": [
+      -0.037,
+      0.0001,
+      -0.0723,
+      0.037,
+      0.0329,
+      0.0723
+    ],
+    "tris": 8000,
+    "finish": "asis",
+    "role": "dressing",
+    "credit": {
+      "title": "Rock 09",
+      "author": "Jenelle van Heerden",
+      "source": "https://polyhaven.com/a/rock_09",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Rock 09 by Jenelle van Heerden — Poly Haven (CC0)"
+    }
+  },
+  "ph-searsia-lucida": {
+    "url": "/models/sourced/ph-searsia-lucida/ph-searsia-lucida.glb",
+    "lod1": "/models/sourced/ph-searsia-lucida/ph-searsia-lucida.lod1.glb",
+    "bbox": [
+      -0.903,
+      0,
+      -0.9828,
+      0.903,
+      2.3315,
+      0.9687
+    ],
+    "tris": 29826,
+    "finish": "asis",
+    "role": "tree",
+    "credit": {
+      "title": "Searsia Lucida",
+      "author": "James Ray Cock, Jenelle van Heerden",
+      "source": "https://polyhaven.com/a/searsia_lucida",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Searsia Lucida by James Ray Cock, Jenelle van Heerden — Poly Haven (CC0)"
+    }
+  },
+  "ph-searsia-lucida-b": {
+    "url": "/models/sourced/ph-searsia-lucida-b/ph-searsia-lucida-b.glb",
+    "lod1": "/models/sourced/ph-searsia-lucida-b/ph-searsia-lucida-b.lod1.glb",
+    "bbox": [
+      -0.7189,
+      0,
+      -0.7524,
+      0.7306,
+      1.9941,
+      0.7619
+    ],
+    "tris": 29085,
+    "finish": "asis",
+    "role": "tree",
+    "credit": {
+      "title": "Searsia Lucida",
+      "author": "James Ray Cock, Jenelle van Heerden",
+      "source": "https://polyhaven.com/a/searsia_lucida",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Searsia Lucida by James Ray Cock, Jenelle van Heerden — Poly Haven (CC0)"
+    }
+  },
+  "ph-searsia-lucida-c": {
+    "url": "/models/sourced/ph-searsia-lucida-c/ph-searsia-lucida-c.glb",
+    "lod1": "/models/sourced/ph-searsia-lucida-c/ph-searsia-lucida-c.lod1.glb",
+    "bbox": [
+      -0.7545,
+      0,
+      -0.6024,
+      0.7545,
+      1.6782,
+      0.6247
+    ],
+    "tris": 29460,
+    "finish": "asis",
+    "role": "tree",
+    "credit": {
+      "title": "Searsia Lucida",
+      "author": "James Ray Cock, Jenelle van Heerden",
+      "source": "https://polyhaven.com/a/searsia_lucida",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Searsia Lucida by James Ray Cock, Jenelle van Heerden — Poly Haven (CC0)"
+    }
+  },
+  "ph-quiver-tree-01": {
+    "url": "/models/sourced/ph-quiver-tree-01/ph-quiver-tree-01.glb",
+    "lod1": "/models/sourced/ph-quiver-tree-01/ph-quiver-tree-01.lod1.glb",
+    "bbox": [
+      -0.5907,
+      0,
+      -0.4836,
+      0.5905,
+      2.7154,
+      0.4841
+    ],
+    "tris": 29995,
+    "finish": "asis",
+    "role": "tree",
+    "credit": {
+      "title": "Quiver Tree 01",
+      "author": "James Ray Cock, Dario Barresi, Rico Cilliers",
+      "source": "https://polyhaven.com/a/quiver_tree_01",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Quiver Tree 01 by James Ray Cock, Dario Barresi, Rico Cilliers — Poly Haven (CC0)"
+    }
+  },
+  "ph-shrub-02": {
+    "url": "/models/sourced/ph-shrub-02/ph-shrub-02.glb",
+    "lod1": "/models/sourced/ph-shrub-02/ph-shrub-02.lod1.glb",
+    "bbox": [
+      -0.656,
+      0,
+      -0.8205,
+      0.656,
+      1.689,
+      0.8205
+    ],
+    "tris": 7590,
+    "finish": "asis",
+    "role": "dressing",
+    "credit": {
+      "title": "Shrub 02",
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/a/shrub_02",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Shrub 02 by Rico Cilliers — Poly Haven (CC0)"
+    }
+  },
+  "ph-shrub-03": {
+    "url": "/models/sourced/ph-shrub-03/ph-shrub-03.glb",
+    "lod1": "/models/sourced/ph-shrub-03/ph-shrub-03.lod1.glb",
+    "bbox": [
+      -0.1003,
+      0,
+      -0.0756,
+      0.1003,
+      0.4028,
+      0.0756
+    ],
+    "tris": 2385,
+    "finish": "asis",
+    "role": "dressing",
+    "credit": {
+      "title": "Shrub 03",
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/a/shrub_03",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Shrub 03 by Rico Cilliers — Poly Haven (CC0)"
+    }
+  },
+  "ph-shrub-04": {
+    "url": "/models/sourced/ph-shrub-04/ph-shrub-04.glb",
+    "lod1": "/models/sourced/ph-shrub-04/ph-shrub-04.lod1.glb",
+    "bbox": [
+      -0.2918,
+      0,
+      -0.073,
+      0.2918,
+      0.2192,
+      0.073
+    ],
+    "tris": 7899,
+    "finish": "asis",
+    "role": "dressing",
+    "credit": {
+      "title": "Shrub 04",
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/a/shrub_04",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Shrub 04 by Rico Cilliers — Poly Haven (CC0)"
+    }
+  },
+  "ph-wild-rooibos-bush": {
+    "url": "/models/sourced/ph-wild-rooibos-bush/ph-wild-rooibos-bush.glb",
+    "lod1": "/models/sourced/ph-wild-rooibos-bush/ph-wild-rooibos-bush.lod1.glb",
+    "bbox": [
+      -0.3483,
+      0,
+      -0.4215,
+      0.3483,
+      0.5393,
+      0.4217
+    ],
+    "tris": 7975,
+    "finish": "asis",
+    "role": "dressing",
+    "credit": {
+      "title": "Wild Rooibos Bush",
+      "author": "James Ray Cock, Jenelle van Heerden",
+      "source": "https://polyhaven.com/a/wild_rooibos_bush",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Wild Rooibos Bush by James Ray Cock, Jenelle van Heerden — Poly Haven (CC0)"
+    }
+  },
+  "ph-periwinkle-plant": {
+    "url": "/models/sourced/ph-periwinkle-plant/ph-periwinkle-plant.glb",
+    "lod1": "/models/sourced/ph-periwinkle-plant/ph-periwinkle-plant.lod1.glb",
+    "bbox": [
+      -0.1156,
+      0,
+      -0.1124,
+      0.1156,
+      0.4107,
+      0.1124
+    ],
+    "tris": 7999,
+    "finish": "asis",
+    "role": "dressing",
+    "credit": {
+      "title": "Periwinkle Plant",
+      "author": "Amal Kumar",
+      "source": "https://polyhaven.com/a/periwinkle_plant",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Periwinkle Plant by Amal Kumar — Poly Haven (CC0)"
+    }
+  },
+  "ph-fern-02": {
+    "url": "/models/sourced/ph-fern-02/ph-fern-02.glb",
+    "lod1": "/models/sourced/ph-fern-02/ph-fern-02.lod1.glb",
+    "bbox": [
+      -0.4949,
+      0,
+      -0.4468,
+      0.4949,
+      0.4277,
+      0.4468
+    ],
+    "tris": 2384,
+    "finish": "asis",
+    "role": "dressing",
+    "credit": {
+      "title": "Fern 02",
+      "author": "Rob Tuytel, Rico Cilliers",
+      "source": "https://polyhaven.com/a/fern_02",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Fern 02 by Rob Tuytel, Rico Cilliers — Poly Haven (CC0)"
+    }
+  },
+  "ph-calathea-orbifolia-01": {
+    "url": "/models/sourced/ph-calathea-orbifolia-01/ph-calathea-orbifolia-01.glb",
+    "lod1": "/models/sourced/ph-calathea-orbifolia-01/ph-calathea-orbifolia-01.lod1.glb",
+    "bbox": [
+      -0.3003,
+      0,
+      -0.2628,
+      0.3003,
+      0.4243,
+      0.2628
+    ],
+    "tris": 5904,
+    "finish": "asis",
+    "role": "dressing",
+    "credit": {
+      "title": "Calathea Orbifolia 01",
+      "author": "Rob Tuytel, Rico Cilliers",
+      "source": "https://polyhaven.com/a/calathea_orbifolia_01",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Calathea Orbifolia 01 by Rob Tuytel, Rico Cilliers — Poly Haven (CC0)"
+    }
+  },
+  "ph-anthurium-botany-01": {
+    "url": "/models/sourced/ph-anthurium-botany-01/ph-anthurium-botany-01.glb",
+    "lod1": "/models/sourced/ph-anthurium-botany-01/ph-anthurium-botany-01.lod1.glb",
+    "bbox": [
+      -0.378,
+      0.0011,
+      -0.2858,
+      0.3783,
+      0.4717,
+      0.2858
+    ],
+    "tris": 8000,
+    "finish": "asis",
+    "role": "dressing",
+    "credit": {
+      "title": "Anthurium Botany 01",
+      "author": "Rob Tuytel, Rico Cilliers",
+      "source": "https://polyhaven.com/a/anthurium_botany_01",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Anthurium Botany 01 by Rob Tuytel, Rico Cilliers — Poly Haven (CC0)"
+    }
+  },
+  "wc-hotei-water-basin": {
+    "url": "/models/sourced/wc-hotei-water-basin/wc-hotei-water-basin.glb",
+    "lod1": "/models/sourced/wc-hotei-water-basin/wc-hotei-water-basin.lod1.glb",
+    "bbox": [
+      -0.5592,
+      0,
+      -0.5072,
+      0.5592,
+      1,
+      0.5072
+    ],
+    "tris": 24999,
+    "finish": "stone",
+    "role": "display",
+    "credit": {
+      "title": "Water basin of Hotei, Ana-Hachimangu (Tokyo)",
+      "author": "Asanagi",
+      "source": "https://commons.wikimedia.org/wiki/File:Ana-Hachimangu_water_basin_of_Hotei_2024-04-25.stl",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "attribution": "Water basin of Hotei, Ana-Hachimangu (Tokyo) — Asanagi, via Wikimedia Commons (CC0)"
+    }
+  },
+  "ph-stone-fire-pit": {
+    "url": "/models/sourced/ph-stone-fire-pit/ph-stone-fire-pit.glb",
+    "lod1": "/models/sourced/ph-stone-fire-pit/ph-stone-fire-pit.lod1.glb",
+    "bbox": [
+      -0.7242,
+      0,
+      -0.7166,
+      0.7242,
+      0.3883,
+      0.7166
+    ],
+    "tris": 3887,
+    "finish": "asis",
+    "role": "dressing",
+    "credit": {
+      "title": "Stone Fire Pit",
+      "author": "Sebastian Platen",
+      "source": "https://polyhaven.com/a/stone_fire_pit",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Stone Fire Pit by Sebastian Platen — Poly Haven (CC0)"
+    }
+  },
+  "ph-wooden-bucket-01": {
+    "url": "/models/sourced/ph-wooden-bucket-01/ph-wooden-bucket-01.glb",
+    "lod1": "/models/sourced/ph-wooden-bucket-01/ph-wooden-bucket-01.lod1.glb",
+    "bbox": [
+      -0.1835,
+      0,
+      -0.1711,
+      0.1835,
+      0.5499,
+      0.1711
+    ],
+    "tris": 5116,
+    "finish": "asis",
+    "role": "dressing",
+    "credit": {
+      "title": "Wooden Bucket 01",
+      "author": "James Ray Cock",
+      "source": "https://polyhaven.com/a/wooden_bucket_01",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Wooden Bucket 01 by James Ray Cock — Poly Haven (CC0)"
+    }
+  },
+  "ph-wicker-basket-01": {
+    "url": "/models/sourced/ph-wicker-basket-01/ph-wicker-basket-01.glb",
+    "lod1": "/models/sourced/ph-wicker-basket-01/ph-wicker-basket-01.lod1.glb",
+    "bbox": [
+      -0.1914,
+      0,
+      -0.1464,
+      0.1916,
+      0.1174,
+      0.1475
+    ],
+    "tris": 8000,
+    "finish": "asis",
+    "role": "dressing",
+    "credit": {
+      "title": "Wicker Basket 01",
+      "author": "Kuutti Siitonen",
+      "source": "https://polyhaven.com/a/wicker_basket_01",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Wicker Basket 01 by Kuutti Siitonen — Poly Haven (CC0)"
+    }
+  },
+  "ph-trowel-01": {
+    "url": "/models/sourced/ph-trowel-01/ph-trowel-01.glb",
+    "lod1": "/models/sourced/ph-trowel-01/ph-trowel-01.lod1.glb",
+    "bbox": [
+      -0.0496,
+      0,
+      -0.1734,
+      0.0496,
+      0.1026,
+      0.1734
+    ],
+    "tris": 5242,
+    "finish": "asis",
+    "role": "dressing",
+    "credit": {
+      "title": "Trowel 01",
+      "author": "Satyaki Mandal",
+      "source": "https://polyhaven.com/a/trowel_01",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Trowel 01 by Satyaki Mandal — Poly Haven (CC0)"
+    }
+  },
+  "ph-wooden-spoon": {
+    "url": "/models/sourced/ph-wooden-spoon/ph-wooden-spoon.glb",
+    "lod1": "/models/sourced/ph-wooden-spoon/ph-wooden-spoon.lod1.glb",
+    "bbox": [
+      -0.0433,
+      0,
+      -0.1388,
+      0.0433,
+      0.0251,
+      0.1388
+    ],
+    "tris": 6576,
+    "finish": "asis",
+    "role": "dressing",
+    "credit": {
+      "title": "Wooden Spoon",
+      "author": "Ronnie Barter",
+      "source": "https://polyhaven.com/a/wooden_spoon",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Wooden Spoon by Ronnie Barter — Poly Haven (CC0)"
+    }
+  },
+  "ph-folding-wooden-stool": {
+    "url": "/models/sourced/ph-folding-wooden-stool/ph-folding-wooden-stool.glb",
+    "lod1": "/models/sourced/ph-folding-wooden-stool/ph-folding-wooden-stool.lod1.glb",
+    "bbox": [
+      -0.2639,
+      0,
+      -0.2735,
+      0.2639,
+      0.442,
+      0.2735
+    ],
+    "tris": 6324,
+    "finish": "asis",
+    "role": "dressing",
+    "credit": {
+      "title": "Folding Wooden Stool",
+      "author": "Ulan Cabanilla",
+      "source": "https://polyhaven.com/a/folding_wooden_stool",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Folding Wooden Stool by Ulan Cabanilla — Poly Haven (CC0)"
+    }
+  },
+  "ph-wooden-stool-01": {
+    "url": "/models/sourced/ph-wooden-stool-01/ph-wooden-stool-01.glb",
+    "lod1": "/models/sourced/ph-wooden-stool-01/ph-wooden-stool-01.lod1.glb",
+    "bbox": [
+      -0.2127,
+      0,
+      -0.2212,
+      0.2127,
+      0.4373,
+      0.2212
+    ],
+    "tris": 8000,
+    "finish": "asis",
+    "role": "dressing",
+    "credit": {
+      "title": "Wooden Stool 01",
+      "author": "Kuutti Siitonen",
+      "source": "https://polyhaven.com/a/wooden_stool_01",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Wooden Stool 01 by Kuutti Siitonen — Poly Haven (CC0)"
+    }
+  },
+  "ph-round-wooden-table-01": {
+    "url": "/models/sourced/ph-round-wooden-table-01/ph-round-wooden-table-01.glb",
+    "lod1": "/models/sourced/ph-round-wooden-table-01/ph-round-wooden-table-01.lod1.glb",
+    "bbox": [
+      -0.6997,
+      0,
+      -0.6997,
+      0.6997,
+      1.005,
+      0.6997
+    ],
+    "tris": 7998,
+    "finish": "asis",
+    "role": "dressing",
+    "credit": {
+      "title": "Round Wooden Table 01",
+      "author": "Ulan Cabanilla",
+      "source": "https://polyhaven.com/a/round_wooden_table_01",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Round Wooden Table 01 by Ulan Cabanilla — Poly Haven (CC0)"
+    }
+  },
+  "ph-wooden-bookshelf-worn": {
+    "url": "/models/sourced/ph-wooden-bookshelf-worn/ph-wooden-bookshelf-worn.glb",
+    "lod1": "/models/sourced/ph-wooden-bookshelf-worn/ph-wooden-bookshelf-worn.lod1.glb",
+    "bbox": [
+      -0.687,
+      0,
+      -0.2907,
+      0.687,
+      2.0634,
+      0.2907
+    ],
+    "tris": 7999,
+    "finish": "asis",
+    "role": "dressing",
+    "credit": {
+      "title": "Wooden Bookshelf Worn",
+      "author": "Ulan Cabanilla",
+      "source": "https://polyhaven.com/a/wooden_bookshelf_worn",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Wooden Bookshelf Worn by Ulan Cabanilla — Poly Haven (CC0)"
+    }
+  },
+  "ph-book-encyclopedia-set-01": {
+    "url": "/models/sourced/ph-book-encyclopedia-set-01/ph-book-encyclopedia-set-01.glb",
+    "lod1": "/models/sourced/ph-book-encyclopedia-set-01/ph-book-encyclopedia-set-01.lod1.glb",
+    "bbox": [
+      -0.104,
+      0,
+      -0.0815,
+      0.104,
+      0.2374,
+      0.0815
+    ],
+    "tris": 24997,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Book Encyclopedia Set 01",
+      "author": "John Malcolm",
+      "source": "https://polyhaven.com/a/book_encyclopedia_set_01",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Book Encyclopedia Set 01 by John Malcolm — Poly Haven (CC0)"
+    }
+  },
+  "ph-wooden-display-shelves-01": {
+    "url": "/models/sourced/ph-wooden-display-shelves-01/ph-wooden-display-shelves-01.glb",
+    "lod1": "/models/sourced/ph-wooden-display-shelves-01/ph-wooden-display-shelves-01.lod1.glb",
+    "bbox": [
+      -0.1857,
+      0,
+      -0.5389,
+      0.1857,
+      1.5562,
+      0.5389
+    ],
+    "tris": 3174,
+    "finish": "asis",
+    "role": "dressing",
+    "credit": {
+      "title": "Wooden Display Shelves 01",
+      "author": "James Ray Cock",
+      "source": "https://polyhaven.com/a/wooden_display_shelves_01",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Wooden Display Shelves 01 by James Ray Cock — Poly Haven (CC0)"
+    }
+  },
+  "ph-brass-diya-lantern": {
+    "url": "/models/sourced/ph-brass-diya-lantern/ph-brass-diya-lantern.glb",
+    "lod1": "/models/sourced/ph-brass-diya-lantern/ph-brass-diya-lantern.lod1.glb",
+    "bbox": [
+      -0.0615,
+      0,
+      -0.0615,
+      0.0615,
+      0.3807,
+      0.0615
+    ],
+    "tris": 8022,
+    "finish": "asis",
+    "role": "dressing",
+    "credit": {
+      "title": "Brass Diya Lantern",
+      "author": "Bhargav Kubal",
+      "source": "https://polyhaven.com/a/brass_diya_lantern",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Brass Diya Lantern by Bhargav Kubal — Poly Haven (CC0)"
+    }
+  },
+  "ph-lantern-01": {
+    "url": "/models/sourced/ph-lantern-01/ph-lantern-01.glb",
+    "lod1": "/models/sourced/ph-lantern-01/ph-lantern-01.lod1.glb",
+    "bbox": [
+      -0.0609,
+      0.0002,
+      -0.0485,
+      0.061,
+      0.294,
+      0.0485
+    ],
+    "tris": 7999,
+    "finish": "asis",
+    "role": "dressing",
+    "credit": {
+      "title": "Lantern 01",
+      "author": "Rajil Jose Macatangay",
+      "source": "https://polyhaven.com/a/Lantern_01",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Lantern 01 by Rajil Jose Macatangay — Poly Haven (CC0)"
+    }
+  },
+  "ph-jacaranda-tree": {
+    "url": "/models/sourced/ph-jacaranda-tree/ph-jacaranda-tree.glb",
+    "lod1": "/models/sourced/ph-jacaranda-tree/ph-jacaranda-tree.lod1.glb",
+    "bbox": [
+      -6.993,
+      0.0002,
+      -5.3172,
+      7.3465,
+      11.4636,
+      5.6316
+    ],
+    "tris": 74492,
+    "finish": "asis",
+    "role": "tree",
+    "credit": {
+      "title": "Jacaranda Tree",
+      "author": "Rob Tuytel, Rico Cilliers",
+      "source": "https://polyhaven.com/a/jacaranda_tree",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Jacaranda Tree by Rob Tuytel, Rico Cilliers — Poly Haven (CC0)"
+    }
+  },
+  "ph-island-tree-02": {
+    "url": "/models/sourced/ph-island-tree-02/ph-island-tree-02.glb",
+    "lod1": "/models/sourced/ph-island-tree-02/ph-island-tree-02.lod1.glb",
+    "bbox": [
+      -2.1039,
+      0.0058,
+      -1.9882,
+      2.0097,
+      3.4334,
+      2.0364
+    ],
+    "tris": 50076,
+    "finish": "asis",
+    "role": "tree",
+    "credit": {
+      "title": "Island Tree 02",
+      "author": "Rob Tuytel, Rico Cilliers",
+      "source": "https://polyhaven.com/a/island_tree_02",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Island Tree 02 by Rob Tuytel, Rico Cilliers — Poly Haven (CC0)"
+    }
+  },
+  "ph-tree-small-02": {
+    "url": "/models/sourced/ph-tree-small-02/ph-tree-small-02.glb",
+    "lod1": "/models/sourced/ph-tree-small-02/ph-tree-small-02.lod1.glb",
+    "bbox": [
+      -1.5024,
+      0.0001,
+      -2.1316,
+      1.4608,
+      4.5563,
+      2.121
+    ],
+    "tris": 53481,
+    "finish": "asis",
+    "role": "tree",
+    "credit": {
+      "title": "Tree Small 02",
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/a/tree_small_02",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "attribution": "Tree Small 02 by Rico Cilliers — Poly Haven (CC0)"
+    }
+  },
+  "hm-medieval-storage-jar": {
+    "url": "/models/sourced/hm-medieval-storage-jar/hm-medieval-storage-jar.glb",
+    "lod1": "/models/sourced/hm-medieval-storage-jar/hm-medieval-storage-jar.lod1.glb",
+    "bbox": [
+      -0.236,
+      0,
+      -0.2348,
+      0.236,
+      0.636,
+      0.2348
+    ],
+    "tris": 194592,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Medieval Pottery Storage Jar (HCM 271)",
+      "author": "The Hunt Museum",
+      "source": "https://zenodo.org/records/18947384",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Medieval Pottery Storage Jar (HCM 271) — The Hunt Museum, Limerick, Ireland, via Zenodo (CC BY 4.0)"
+    }
+  },
+  "hm-si-satchanalai-lidded-jar": {
+    "url": "/models/sourced/hm-si-satchanalai-lidded-jar/hm-si-satchanalai-lidded-jar.glb",
+    "lod1": "/models/sourced/hm-si-satchanalai-lidded-jar/hm-si-satchanalai-lidded-jar.lod1.glb",
+    "bbox": [
+      -0.055,
+      0,
+      -0.0554,
+      0.055,
+      0.175,
+      0.0554
+    ],
+    "tris": 24988,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Si Satchanalai ware jar with lid (DG 058)",
+      "author": "The Hunt Museum",
+      "source": "https://zenodo.org/records/18946802",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Si Satchanalai ware jar with lid (DG 058) — The Hunt Museum, Limerick, Ireland, via Zenodo (CC BY 4.0)"
+    }
+  },
+  "hm-crackleware-jar": {
+    "url": "/models/sourced/hm-crackleware-jar/hm-crackleware-jar.glb",
+    "lod1": "/models/sourced/hm-crackleware-jar/hm-crackleware-jar.lod1.glb",
+    "bbox": [
+      -0.0582,
+      0,
+      -0.0579,
+      0.0582,
+      0.1059,
+      0.058
+    ],
+    "tris": 14956,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Crackleware Jar (DG 062)",
+      "author": "The Hunt Museum",
+      "source": "https://zenodo.org/records/18948612",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Crackleware Jar (DG 062) — The Hunt Museum, Limerick, Ireland, via Zenodo (CC BY 4.0)"
+    }
+  },
+  "hm-green-glazed-pot": {
+    "url": "/models/sourced/hm-green-glazed-pot/hm-green-glazed-pot.glb",
+    "lod1": "/models/sourced/hm-green-glazed-pot/hm-green-glazed-pot.lod1.glb",
+    "bbox": [
+      -0.0604,
+      0,
+      -0.0616,
+      0.0604,
+      0.13,
+      0.0616
+    ],
+    "tris": 19999,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Green glazed pot (CG 027)",
+      "author": "The Hunt Museum",
+      "source": "https://zenodo.org/records/18947948",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Green glazed pot (CG 027) — The Hunt Museum, Limerick, Ireland, via Zenodo (CC BY 4.0)"
+    }
+  },
+  "hm-green-glaze-lugged-jar": {
+    "url": "/models/sourced/hm-green-glaze-lugged-jar/hm-green-glaze-lugged-jar.glb",
+    "lod1": "/models/sourced/hm-green-glaze-lugged-jar/hm-green-glaze-lugged-jar.lod1.glb",
+    "bbox": [
+      -0.1027,
+      0,
+      -0.1027,
+      0.1027,
+      0.2,
+      0.1027
+    ],
+    "tris": 24993,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Pottery Jar (HCM 264)",
+      "author": "The Hunt Museum",
+      "source": "https://zenodo.org/records/18947037",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Pottery Jar (HCM 264) — The Hunt Museum, Limerick, Ireland, via Zenodo (CC BY 4.0)"
+    }
+  },
+  "hm-earthenware-pot-blue-speckle": {
+    "url": "/models/sourced/hm-earthenware-pot-blue-speckle/hm-earthenware-pot-blue-speckle.glb",
+    "lod1": "/models/sourced/hm-earthenware-pot-blue-speckle/hm-earthenware-pot-blue-speckle.lod1.glb",
+    "bbox": [
+      -0.0826,
+      0,
+      -0.0838,
+      0.0826,
+      0.172,
+      0.0838
+    ],
+    "tris": 24986,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Earthenware Pot (MG 136)",
+      "author": "The Hunt Museum",
+      "source": "https://zenodo.org/records/18948379",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Earthenware Pot (MG 136) — The Hunt Museum, Limerick, Ireland, via Zenodo (CC BY 4.0)"
+    }
+  },
+  "hm-ceramic-kundika": {
+    "url": "/models/sourced/hm-ceramic-kundika/hm-ceramic-kundika.glb",
+    "lod1": "/models/sourced/hm-ceramic-kundika/hm-ceramic-kundika.lod1.glb",
+    "bbox": [
+      -0.0677,
+      0,
+      -0.0701,
+      0.0677,
+      0.262,
+      0.0701
+    ],
+    "tris": 25000,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Ceramic Kundika (or ritual ewer) (MG 138)",
+      "author": "The Hunt Museum",
+      "source": "https://zenodo.org/records/18948907",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Ceramic Kundika (or ritual ewer) (MG 138) — The Hunt Museum, Limerick, Ireland, via Zenodo (CC BY 4.0)"
+    }
+  },
+  "hm-pottery-mug": {
+    "url": "/models/sourced/hm-pottery-mug/hm-pottery-mug.glb",
+    "lod1": "/models/sourced/hm-pottery-mug/hm-pottery-mug.lod1.glb",
+    "bbox": [
+      -0.0481,
+      0,
+      -0.0454,
+      0.0481,
+      0.19,
+      0.0453
+    ],
+    "tris": 24986,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Pottery Vessel or Mug (HCM 254)",
+      "author": "The Hunt Museum",
+      "source": "https://zenodo.org/records/18947009",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Pottery Vessel or Mug (HCM 254) — The Hunt Museum, Limerick, Ireland, via Zenodo (CC BY 4.0)"
+    }
+  },
+  "hm-raqqa-ware-bowl": {
+    "url": "/models/sourced/hm-raqqa-ware-bowl/hm-raqqa-ware-bowl.glb",
+    "lod1": "/models/sourced/hm-raqqa-ware-bowl/hm-raqqa-ware-bowl.lod1.glb",
+    "bbox": [
+      -0.0873,
+      0.0001,
+      -0.0881,
+      0.0874,
+      0.089,
+      0.0882
+    ],
+    "tris": 14916,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Raqqa-ware Style Bowl (MG 130)",
+      "author": "The Hunt Museum",
+      "source": "https://zenodo.org/records/18946970",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Raqqa-ware Style Bowl (MG 130) — The Hunt Museum, Limerick, Ireland, via Zenodo (CC BY 4.0)"
+    }
+  },
+  "hm-replica-beaker-pit-fired": {
+    "url": "/models/sourced/hm-replica-beaker-pit-fired/hm-replica-beaker-pit-fired.glb",
+    "lod1": "/models/sourced/hm-replica-beaker-pit-fired/hm-replica-beaker-pit-fired.lod1.glb",
+    "bbox": [
+      -0.064,
+      0,
+      -0.065,
+      0.064,
+      0.1798,
+      0.065
+    ],
+    "tris": 20253,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Replica Beaker Pot-Fired",
+      "author": "The Hunt Museum",
+      "source": "https://zenodo.org/records/18946920",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Replica Beaker Pot-Fired — The Hunt Museum, Limerick, Ireland, via Zenodo (CC BY 4.0)"
+    }
+  },
+  "hm-japanese-coiled-tea-bowl": {
+    "url": "/models/sourced/hm-japanese-coiled-tea-bowl/hm-japanese-coiled-tea-bowl.glb",
+    "lod1": "/models/sourced/hm-japanese-coiled-tea-bowl/hm-japanese-coiled-tea-bowl.lod1.glb",
+    "bbox": [
+      -0.0404,
+      0,
+      -0.0396,
+      0.0404,
+      0.0709,
+      0.0394
+    ],
+    "tris": 14980,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Japanese Ceramic Coiled Tea Bowl (DG 059)",
+      "author": "The Hunt Museum",
+      "source": "https://zenodo.org/records/18947632",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Japanese Ceramic Coiled Tea Bowl (DG 059) — The Hunt Museum, Limerick, Ireland, via Zenodo (CC BY 4.0)"
+    }
+  },
+  "hm-tripartite-bowl-food-vessel": {
+    "url": "/models/sourced/hm-tripartite-bowl-food-vessel/hm-tripartite-bowl-food-vessel.glb",
+    "lod1": "/models/sourced/hm-tripartite-bowl-food-vessel/hm-tripartite-bowl-food-vessel.lod1.glb",
+    "bbox": [
+      -0.0781,
+      0,
+      -0.0778,
+      0.078,
+      0.1537,
+      0.078
+    ],
+    "tris": 20832,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Tripartite Bowl Food Vessel (HCA 608)",
+      "author": "The Hunt Museum",
+      "source": "https://zenodo.org/records/18946587",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Tripartite Bowl Food Vessel (HCA 608) — The Hunt Museum, Limerick, Ireland, via Zenodo (CC BY 4.0)"
+    }
+  },
+  "hm-incised-groove-food-vessel": {
+    "url": "/models/sourced/hm-incised-groove-food-vessel/hm-incised-groove-food-vessel.glb",
+    "lod1": "/models/sourced/hm-incised-groove-food-vessel/hm-incised-groove-food-vessel.lod1.glb",
+    "bbox": [
+      -0.0764,
+      0.0001,
+      -0.0765,
+      0.0766,
+      0.1297,
+      0.0763
+    ],
+    "tris": 19991,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Incised-groove Vase 'Food Vessel' (HCA 609)",
+      "author": "The Hunt Museum",
+      "source": "https://zenodo.org/records/18947815",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Incised-groove Vase 'Food Vessel' (HCA 609) — The Hunt Museum, Limerick, Ireland, via Zenodo (CC BY 4.0)"
+    }
+  },
+  "hm-bronze-age-cinerary-urn": {
+    "url": "/models/sourced/hm-bronze-age-cinerary-urn/hm-bronze-age-cinerary-urn.glb",
+    "lod1": "/models/sourced/hm-bronze-age-cinerary-urn/hm-bronze-age-cinerary-urn.lod1.glb",
+    "bbox": [
+      -0.1755,
+      0.0002,
+      -0.1753,
+      0.1755,
+      0.3229,
+      0.1754
+    ],
+    "tris": 24794,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Cinerary Urn (HCA 610)",
+      "author": "The Hunt Museum",
+      "source": "https://zenodo.org/records/18948784",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Cinerary Urn (HCA 610) — The Hunt Museum, Limerick, Ireland, via Zenodo (CC BY 4.0)"
+    }
+  },
+  "si-jar-made-by-dave": {
+    "url": "/models/sourced/si-jar-made-by-dave/si-jar-made-by-dave.glb",
+    "lod1": "/models/sourced/si-jar-made-by-dave/si-jar-made-by-dave.lod1.glb",
+    "bbox": [
+      -0.2302,
+      0,
+      -0.2294,
+      0.2301,
+      0.5248,
+      0.2294
+    ],
+    "tris": 25000,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Jar Made by \"Dave\" (NMAH 1996.0344.01)",
+      "author": "Smithsonian Institution (NMAH)",
+      "source": "https://3d-api.si.edu/voyager/3d_package:fc2bca6b-1f44-4d2c-a1b9-713a33ee0596",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Jar Made by \"Dave\" (NMAH 1996.0344.01) — National Museum of American History, Smithsonian, via Smithsonian 3D (CC0)"
+    }
+  },
+  "cma-nupe-water-transport-jar": {
+    "url": "/models/sourced/cma-nupe-water-transport-jar/cma-nupe-water-transport-jar.glb",
+    "lod1": "/models/sourced/cma-nupe-water-transport-jar/cma-nupe-water-transport-jar.lod1.glb",
+    "bbox": [
+      -0.1777,
+      0,
+      -0.1789,
+      0.1777,
+      0.369,
+      0.1789
+    ],
+    "tris": 24998,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Water Transport Jar (1995.210)",
+      "author": "Cleveland Museum of Art",
+      "source": "https://clevelandart.org/art/1995.210",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Water Transport Jar (1995.210) — Cleveland Museum of Art (CC0)"
+    }
+  },
+  "cma-jomon-deep-vessel": {
+    "url": "/models/sourced/cma-jomon-deep-vessel/cma-jomon-deep-vessel.glb",
+    "lod1": "/models/sourced/cma-jomon-deep-vessel/cma-jomon-deep-vessel.lod1.glb",
+    "bbox": [
+      -0.1709,
+      0.0001,
+      -0.174,
+      0.1709,
+      0.4469,
+      0.1742
+    ],
+    "tris": 25000,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Deep Vessel (1998.32)",
+      "author": "Cleveland Museum of Art",
+      "source": "https://clevelandart.org/art/1998.32",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Deep Vessel (1998.32) — Cleveland Museum of Art (CC0)"
+    }
+  },
+  "cma-shigaraki-ash-glazed-storage-jar": {
+    "url": "/models/sourced/cma-shigaraki-ash-glazed-storage-jar/cma-shigaraki-ash-glazed-storage-jar.glb",
+    "lod1": "/models/sourced/cma-shigaraki-ash-glazed-storage-jar/cma-shigaraki-ash-glazed-storage-jar.lod1.glb",
+    "bbox": [
+      -0.2064,
+      0,
+      -0.2018,
+      0.2064,
+      0.457,
+      0.2018
+    ],
+    "tris": 25000,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Storage Jar (Shigaraki ware) (1973.18)",
+      "author": "Cleveland Museum of Art",
+      "source": "https://clevelandart.org/art/1973.18",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Storage Jar (Shigaraki ware) (1973.18) — Cleveland Museum of Art (CC0)"
+    }
+  },
+  "cma-tamba-storage-jar": {
+    "url": "/models/sourced/cma-tamba-storage-jar/cma-tamba-storage-jar.glb",
+    "lod1": "/models/sourced/cma-tamba-storage-jar/cma-tamba-storage-jar.lod1.glb",
+    "bbox": [
+      -0.1938,
+      0,
+      -0.1957,
+      0.1938,
+      0.45,
+      0.1957
+    ],
+    "tris": 24999,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Storage Jar: Tamba Ware (2002.66)",
+      "author": "Cleveland Museum of Art",
+      "source": "https://clevelandart.org/art/2002.66",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Storage Jar: Tamba Ware (2002.66) — Cleveland Museum of Art (CC0)"
+    }
+  },
+  "cma-echizen-storage-jar": {
+    "url": "/models/sourced/cma-echizen-storage-jar/cma-echizen-storage-jar.glb",
+    "lod1": "/models/sourced/cma-echizen-storage-jar/cma-echizen-storage-jar.lod1.glb",
+    "bbox": [
+      -0.2329,
+      0,
+      -0.2378,
+      0.2329,
+      0.4979,
+      0.2377
+    ],
+    "tris": 24996,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Storage Jar, Echizen Ware (1989.70)",
+      "author": "Cleveland Museum of Art",
+      "source": "https://clevelandart.org/art/1989.70",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Storage Jar, Echizen Ware (1989.70) — Cleveland Museum of Art (CC0)"
+    }
+  },
+  "cma-vietnamese-covered-jar": {
+    "url": "/models/sourced/cma-vietnamese-covered-jar/cma-vietnamese-covered-jar.glb",
+    "lod1": "/models/sourced/cma-vietnamese-covered-jar/cma-vietnamese-covered-jar.lod1.glb",
+    "bbox": [
+      -0.1111,
+      0,
+      -0.1102,
+      0.1111,
+      0.23,
+      0.1102
+    ],
+    "tris": 25002,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Covered Jar (1998.285)",
+      "author": "Cleveland Museum of Art",
+      "source": "https://clevelandart.org/art/1998.285",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Covered Jar (1998.285) — Cleveland Museum of Art (CC0)"
+    }
+  },
+  "cma-nasca-painted-vase": {
+    "url": "/models/sourced/cma-nasca-painted-vase/cma-nasca-painted-vase.glb",
+    "lod1": "/models/sourced/cma-nasca-painted-vase/cma-nasca-painted-vase.lod1.glb",
+    "bbox": [
+      -0.0708,
+      0,
+      -0.0703,
+      0.0708,
+      0.194,
+      0.0703
+    ],
+    "tris": 25000,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Vase with Trophy-heads and Warriors (1930.728)",
+      "author": "Cleveland Museum of Art",
+      "source": "https://clevelandart.org/art/1930.728",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Vase with Trophy-heads and Warriors (1930.728) — Cleveland Museum of Art (CC0)"
+    }
+  },
+  "hm-syro-hittite-horse-rider": {
+    "url": "/models/sourced/hm-syro-hittite-horse-rider/hm-syro-hittite-horse-rider.glb",
+    "lod1": "/models/sourced/hm-syro-hittite-horse-rider/hm-syro-hittite-horse-rider.lod1.glb",
+    "bbox": [
+      -0.028,
+      0,
+      -0.0176,
+      0.028,
+      0.077,
+      0.0176
+    ],
+    "tris": 14985,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Syro Hittite Figurine of a Horse and Rider (MG 139/001)",
+      "author": "The Hunt Museum",
+      "source": "https://zenodo.org/records/18946635",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Syro Hittite Figurine of a Horse and Rider (MG 139/001) — The Hunt Museum, Limerick, Ireland, via Zenodo (CC BY 4.0)"
+    }
+  },
+  "cma-gandhara-procession-relief": {
+    "url": "/models/sourced/cma-gandhara-procession-relief/cma-gandhara-procession-relief.glb",
+    "lod1": "/models/sourced/cma-gandhara-procession-relief/cma-gandhara-procession-relief.lod1.glb",
+    "bbox": [
+      -0.265,
+      0.0001,
+      -0.0308,
+      0.265,
+      0.1795,
+      0.0307
+    ],
+    "tris": 59995,
+    "finish": "asis",
+    "role": "hero",
+    "credit": {
+      "title": "Procession of Non-Buddhists (1930.328.3)",
+      "author": "Cleveland Museum of Art",
+      "source": "https://clevelandart.org/art/1930.328.3",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Procession of Non-Buddhists (1930.328.3) — Cleveland Museum of Art (CC0)"
+    }
+  },
+  "cma-gandhara-dancers-musicians-relief": {
+    "url": "/models/sourced/cma-gandhara-dancers-musicians-relief/cma-gandhara-dancers-musicians-relief.glb",
+    "lod1": "/models/sourced/cma-gandhara-dancers-musicians-relief/cma-gandhara-dancers-musicians-relief.lod1.glb",
+    "bbox": [
+      -0.2225,
+      0.0001,
+      -0.0327,
+      0.2224,
+      0.1791,
+      0.0327
+    ],
+    "tris": 60000,
+    "finish": "asis",
+    "role": "hero",
+    "credit": {
+      "title": "Dancers and Musicians from Phrygia (1930.328.1)",
+      "author": "Cleveland Museum of Art",
+      "source": "https://clevelandart.org/art/1930.328.1",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Dancers and Musicians from Phrygia (1930.328.1) — Cleveland Museum of Art (CC0)"
+    }
+  },
+  "cma-ravana-shaking-kailasa-relief": {
+    "url": "/models/sourced/cma-ravana-shaking-kailasa-relief/cma-ravana-shaking-kailasa-relief.glb",
+    "lod1": "/models/sourced/cma-ravana-shaking-kailasa-relief/cma-ravana-shaking-kailasa-relief.lod1.glb",
+    "bbox": [
+      -0.3714,
+      0,
+      -0.2016,
+      0.3714,
+      1.39,
+      0.2016
+    ],
+    "tris": 18015,
+    "finish": "asis",
+    "role": "hero",
+    "credit": {
+      "title": "Ravana Shaking Mount Kailasa (1971.173)",
+      "author": "Cleveland Museum of Art",
+      "source": "https://clevelandart.org/art/1971.173",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Ravana Shaking Mount Kailasa (1971.173) — Cleveland Museum of Art (CC0)"
+    }
+  },
+  "cma-tang-terracotta-dancer-brick": {
+    "url": "/models/sourced/cma-tang-terracotta-dancer-brick/cma-tang-terracotta-dancer-brick.glb",
+    "lod1": "/models/sourced/cma-tang-terracotta-dancer-brick/cma-tang-terracotta-dancer-brick.lod1.glb",
+    "bbox": [
+      -0.2349,
+      0,
+      -0.0539,
+      0.235,
+      0.5799,
+      0.0538
+    ],
+    "tris": 60000,
+    "finish": "asis",
+    "role": "hero",
+    "credit": {
+      "title": "Architectural Brick with Dancer in Relief (1921.263)",
+      "author": "Cleveland Museum of Art",
+      "source": "https://clevelandart.org/art/1921.263",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Architectural Brick with Dancer in Relief (1921.263) — Cleveland Museum of Art (CC0)"
+    }
+  },
+  "cma-pala-kaolin-khasarpana": {
+    "url": "/models/sourced/cma-pala-kaolin-khasarpana/cma-pala-kaolin-khasarpana.glb",
+    "lod1": "/models/sourced/cma-pala-kaolin-khasarpana/cma-pala-kaolin-khasarpana.lod1.glb",
+    "bbox": [
+      -0.0282,
+      0,
+      -0.0178,
+      0.0282,
+      0.077,
+      0.0182
+    ],
+    "tris": 14998,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Bodhisattva of Compassion as Lokeshvara the Sky Flyer (Khasarpana) (1991.155)",
+      "author": "Cleveland Museum of Art",
+      "source": "https://clevelandart.org/art/1991.155",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Bodhisattva of Compassion as Lokeshvara the Sky Flyer (Khasarpana) (1991.155) — Cleveland Museum of Art (CC0)"
+    }
+  },
+  "cma-pala-kaolin-portable-temple": {
+    "url": "/models/sourced/cma-pala-kaolin-portable-temple/cma-pala-kaolin-portable-temple.glb",
+    "lod1": "/models/sourced/cma-pala-kaolin-portable-temple/cma-pala-kaolin-portable-temple.lod1.glb",
+    "bbox": [
+      -0.0466,
+      0,
+      -0.0473,
+      0.0466,
+      0.28,
+      0.0472
+    ],
+    "tris": 25000,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Portable Buddhist Temple (1971.167)",
+      "author": "Cleveland Museum of Art",
+      "source": "https://clevelandart.org/art/1971.167",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Portable Buddhist Temple (1971.167) — Cleveland Museum of Art (CC0)"
+    }
+  },
+  "cma-etruscan-maiden-antefix": {
+    "url": "/models/sourced/cma-etruscan-maiden-antefix/cma-etruscan-maiden-antefix.glb",
+    "lod1": "/models/sourced/cma-etruscan-maiden-antefix/cma-etruscan-maiden-antefix.lod1.glb",
+    "bbox": [
+      -0.0981,
+      0,
+      -0.0831,
+      0.0981,
+      0.219,
+      0.0831
+    ],
+    "tris": 24998,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Antefix in the Form of a Maiden (2024.56)",
+      "author": "Cleveland Museum of Art",
+      "source": "https://clevelandart.org/art/2024.56",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Antefix in the Form of a Maiden (2024.56) — Cleveland Museum of Art (CC0)"
+    }
+  },
+  "cma-gigaku-mask-persian-boy": {
+    "url": "/models/sourced/cma-gigaku-mask-persian-boy/cma-gigaku-mask-persian-boy.glb",
+    "lod1": "/models/sourced/cma-gigaku-mask-persian-boy/cma-gigaku-mask-persian-boy.lod1.glb",
+    "bbox": [
+      -0.1127,
+      0,
+      -0.128,
+      0.1127,
+      0.28,
+      0.128
+    ],
+    "tris": 25000,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Gigaku Mask of Young Persian Boy (Taikōji) (1949.158)",
+      "author": "Cleveland Museum of Art",
+      "source": "https://clevelandart.org/art/1949.158",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Gigaku Mask of Young Persian Boy (Taikōji) (1949.158) — Cleveland Museum of Art (CC0)"
+    }
+  },
+  "cma-bobo-ram-mask": {
+    "url": "/models/sourced/cma-bobo-ram-mask/cma-bobo-ram-mask.glb",
+    "lod1": "/models/sourced/cma-bobo-ram-mask/cma-bobo-ram-mask.lod1.glb",
+    "bbox": [
+      -0.1871,
+      0,
+      -0.2366,
+      0.1871,
+      0.36,
+      0.2366
+    ],
+    "tris": 25000,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Ram Mask (Bolo) (2016.56)",
+      "author": "Cleveland Museum of Art",
+      "source": "https://clevelandart.org/art/2016.56",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Ram Mask (Bolo) (2016.56) — Cleveland Museum of Art (CC0)"
+    }
+  },
+  "cma-selinus-terracotta-mask": {
+    "url": "/models/sourced/cma-selinus-terracotta-mask/cma-selinus-terracotta-mask.glb",
+    "lod1": "/models/sourced/cma-selinus-terracotta-mask/cma-selinus-terracotta-mask.lod1.glb",
+    "bbox": [
+      -0.0435,
+      0,
+      -0.0358,
+      0.0434,
+      0.108,
+      0.0358
+    ],
+    "tris": 15000,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Mask (1943.451)",
+      "author": "Cleveland Museum of Art",
+      "source": "https://clevelandart.org/art/1943.451",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Mask (1943.451) — Cleveland Museum of Art (CC0)"
+    }
+  },
+  "cma-puget-terracotta-bozzetto-sauli": {
+    "url": "/models/sourced/cma-puget-terracotta-bozzetto-sauli/cma-puget-terracotta-bozzetto-sauli.glb",
+    "lod1": "/models/sourced/cma-puget-terracotta-bozzetto-sauli/cma-puget-terracotta-bozzetto-sauli.lod1.glb",
+    "bbox": [
+      -0.1734,
+      0,
+      -0.1522,
+      0.1734,
+      0.6967,
+      0.1518
+    ],
+    "tris": 25000,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Study for The Blessed Alessandro Sauli (1964.36)",
+      "author": "Cleveland Museum of Art",
+      "source": "https://clevelandart.org/art/1964.36",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Study for The Blessed Alessandro Sauli (1964.36) — Cleveland Museum of Art (CC0)"
+    }
+  },
+  "sf-longpi-teapot": {
+    "url": "/models/sourced/sf-longpi-teapot/sf-longpi-teapot.glb",
+    "lod1": "/models/sourced/sf-longpi-teapot/sf-longpi-teapot.lod1.glb",
+    "bbox": [
+      -0.0884,
+      0,
+      -0.1043,
+      0.0884,
+      0.2599,
+      0.1043
+    ],
+    "tris": 24993,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Longpi Traditional Teapot",
+      "author": "Sparsh Batra",
+      "source": "https://sketchfab.com/3d-models/longpi-traditional-teapot-c27fef06a5b54c928d3e9f53a9977edd",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Longpi Traditional Teapot — Sparsh Batra, via Sketchfab (CC BY 4.0)"
+    }
+  },
+  "sf-gupta-relief-fragment": {
+    "url": "/models/sourced/sf-gupta-relief-fragment/sf-gupta-relief-fragment.glb",
+    "lod1": "/models/sourced/sf-gupta-relief-fragment/sf-gupta-relief-fragment.lod1.glb",
+    "bbox": [
+      -0.1459,
+      0,
+      -0.0512,
+      0.1459,
+      0.2499,
+      0.0512
+    ],
+    "tris": 206144,
+    "finish": "asis",
+    "role": "hero",
+    "credit": {
+      "title": "Relief Fragment, Gupta period (Indiana University Art Museum)",
+      "author": "cachgill",
+      "source": "https://sketchfab.com/3d-models/relief-fragment-fbb04573c0c246af921402a5642bf5b2",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Relief Fragment, Gupta period (Indiana University Art Museum) — cachgill, via Sketchfab (CC BY 4.0)"
+    }
+  },
+  "sf-haniwa-horse": {
+    "url": "/models/sourced/sf-haniwa-horse/sf-haniwa-horse.glb",
+    "lod1": "/models/sourced/sf-haniwa-horse/sf-haniwa-horse.lod1.glb",
+    "bbox": [
+      -0.3783,
+      0.0002,
+      -0.1327,
+      0.3795,
+      0.7294,
+      0.1325
+    ],
+    "tris": 24989,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "形象埴輪（馬）Horse-shaped haniwa, Narizuka-Ishibashi site, Ōta (2024009)",
+      "author": "Gunma Archaeological Research Center (群馬県埋蔵文化財調査センター)",
+      "source": "https://sketchfab.com/3d-models/2024009-7c1664c2503f44f4b150577eef5c8699",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "形象埴輪（馬）Horse-shaped haniwa, Narizuka-Ishibashi site, Ōta (2024009) — Gunma Archaeological Research Center (群馬県埋蔵文化財調査センター), via Sketchfab (CC BY 4.0)"
+    }
+  },
+  "sf-fitzwilliam-horse-rider": {
+    "url": "/models/sourced/sf-fitzwilliam-horse-rider/sf-fitzwilliam-horse-rider.glb",
+    "lod1": "/models/sourced/sf-fitzwilliam-horse-rider/sf-fitzwilliam-horse-rider.lod1.glb",
+    "bbox": [
+      -0.0562,
+      0,
+      -0.0274,
+      0.0562,
+      0.13,
+      0.0274
+    ],
+    "tris": 15000,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Syrian Horse with Rider Figurine",
+      "author": "Fitzwilliam Museum",
+      "source": "https://sketchfab.com/3d-models/syrian-horse-with-rider-figurine-b1d12332c7324bbc91c6ec3d1e2adb21",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Syrian Horse with Rider Figurine — Fitzwilliam Museum, via Sketchfab (CC BY 4.0)"
+    }
+  },
+  "sf-cypriot-horse": {
+    "url": "/models/sourced/sf-cypriot-horse/sf-cypriot-horse.glb",
+    "lod1": "/models/sourced/sf-cypriot-horse/sf-cypriot-horse.lod1.glb",
+    "bbox": [
+      -0.0563,
+      0,
+      -0.0243,
+      0.0566,
+      0.1389,
+      0.0242
+    ],
+    "tris": 15321,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Cypriot horse (W229a)",
+      "author": "The Egypt Centre",
+      "source": "https://sketchfab.com/3d-models/cypriot-horse-w229a-b432b65dd0824c9e9e53b8f2ec942751",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Cypriot horse (W229a) — The Egypt Centre, via Sketchfab (CC BY 4.0)"
+    }
+  },
+  "sf-msu-terracotta-horse": {
+    "url": "/models/sourced/sf-msu-terracotta-horse/sf-msu-terracotta-horse.glb",
+    "lod1": "/models/sourced/sf-msu-terracotta-horse/sf-msu-terracotta-horse.lod1.glb",
+    "bbox": [
+      -0.0665,
+      0.0001,
+      -0.0267,
+      0.0667,
+      0.103,
+      0.0265
+    ],
+    "tris": 14988,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Terracotta Horse (70.49)",
+      "author": "MSU Broad Art Museum",
+      "source": "https://sketchfab.com/3d-models/terracotta-horse-d9707618a2af40aa8ff7cd408b93d6b6",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Terracotta Horse (70.49) — MSU Broad Art Museum, via Sketchfab (CC BY 4.0)"
+    }
+  },
+  "sf-ypm-apkallu-plaque": {
+    "url": "/models/sourced/sf-ypm-apkallu-plaque/sf-ypm-apkallu-plaque.glb",
+    "lod1": "/models/sourced/sf-ypm-apkallu-plaque/sf-ypm-apkallu-plaque.lod1.glb",
+    "bbox": [
+      -0.0358,
+      0.0001,
+      -0.0168,
+      0.0357,
+      0.16,
+      0.0168
+    ],
+    "tris": 14978,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Plaque figurine with a fish-apkallu (YPM BC.038026, YBC 10168)",
+      "author": "Yale Peabody Museum",
+      "source": "https://sketchfab.com/3d-models/ypm-bc038026-ybc-10168-6a13311f91954c0bbe7c17636c8f0b32",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Plaque figurine with a fish-apkallu (YPM BC.038026, YBC 10168) — Yale Peabody Museum, via Sketchfab (CC BY 4.0)"
+    }
+  },
+  "sf-cosa-scroll-plaque": {
+    "url": "/models/sourced/sf-cosa-scroll-plaque/sf-cosa-scroll-plaque.glb",
+    "lod1": "/models/sourced/sf-cosa-scroll-plaque/sf-cosa-scroll-plaque.lod1.glb",
+    "bbox": [
+      -0.0785,
+      0,
+      -0.0222,
+      0.0784,
+      0.109,
+      0.0221
+    ],
+    "tris": 14981,
+    "finish": "terracotta",
+    "role": "display",
+    "credit": {
+      "title": "Terracotta Plaque - Cosa Excavations C19.125",
+      "author": "Matthew Hunter",
+      "source": "https://sketchfab.com/3d-models/terracotta-plaque-cosa-excavations-c19125-a01333a5a87f4e95aa698fb2450d3694",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Terracotta Plaque - Cosa Excavations C19.125 — Matthew Hunter, via Sketchfab (CC BY 4.0)"
+    }
+  },
+  "sf-cosa-campana-plaque": {
+    "url": "/models/sourced/sf-cosa-campana-plaque/sf-cosa-campana-plaque.glb",
+    "lod1": "/models/sourced/sf-cosa-campana-plaque/sf-cosa-campana-plaque.lod1.glb",
+    "bbox": [
+      -0.0609,
+      0.0001,
+      -0.0188,
+      0.0608,
+      0.0989,
+      0.0191
+    ],
+    "tris": 14993,
+    "finish": "terracotta",
+    "role": "display",
+    "credit": {
+      "title": "Campana plaque - Cosa Excavations C17.126",
+      "author": "Matthew Hunter",
+      "source": "https://sketchfab.com/3d-models/campana-plaque-cosa-excavations-c17126-45310474030c4d45a86a6c618cc876d1",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Campana plaque - Cosa Excavations C17.126 — Matthew Hunter, via Sketchfab (CC BY 4.0)"
+    }
+  },
+  "sf-sanni-mask": {
+    "url": "/models/sourced/sf-sanni-mask/sf-sanni-mask.glb",
+    "lod1": "/models/sourced/sf-sanni-mask/sf-sanni-mask.lod1.glb",
+    "bbox": [
+      -0.1016,
+      0.0002,
+      -0.0519,
+      0.1018,
+      0.28,
+      0.0522
+    ],
+    "tris": 24867,
+    "finish": "asis",
+    "role": "display",
+    "credit": {
+      "title": "Sri Lankan Mask",
+      "author": "Redpath Museum",
+      "source": "https://sketchfab.com/3d-models/sri-lankan-mask-57ab6eeacc604ef6a4f2412f1bf3c00e",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Sri Lankan Mask — Redpath Museum, via Sketchfab (CC BY 4.0)"
+    }
+  }
+}
+
+export const PBR_CREDITS: SourcedCredit[] = [
+  {
+    "title": "Bricks 051",
+    "author": "Lennart Demes (ambientCG)",
+    "source": "https://ambientcg.com/view?id=Bricks051",
+    "license": "CC0",
+    "licenseUrl": "https://docs.ambientcg.com/license/",
+    "attribution": "Bricks 051 — ambientCG.com (CC0)"
+  },
+  {
+    "title": "Clay 005",
+    "author": "Lennart Demes (ambientCG)",
+    "source": "https://ambientcg.com/view?id=Clay005",
+    "license": "CC0",
+    "licenseUrl": "https://docs.ambientcg.com/license/",
+    "attribution": "Clay 005 — ambientCG.com (CC0)"
+  },
+  {
+    "title": "Clay 007",
+    "author": "Lennart Demes (ambientCG)",
+    "source": "https://ambientcg.com/view?id=Clay007",
+    "license": "CC0",
+    "licenseUrl": "https://docs.ambientcg.com/license/",
+    "attribution": "Clay 007 — ambientCG.com (CC0)"
+  },
+  {
+    "title": "Clay 009",
+    "author": "Lennart Demes (ambientCG)",
+    "source": "https://ambientcg.com/view?id=Clay009",
+    "license": "CC0",
+    "licenseUrl": "https://docs.ambientcg.com/license/",
+    "attribution": "Clay 009 — ambientCG.com (CC0)"
+  },
+  {
+    "title": "Glazed Terracotta 001",
+    "author": "Lennart Demes (ambientCG)",
+    "source": "https://ambientcg.com/view?id=GlazedTerracotta001",
+    "license": "CC0",
+    "licenseUrl": "https://docs.ambientcg.com/license/",
+    "attribution": "Glazed Terracotta 001 — ambientCG.com (CC0)"
+  },
+  {
+    "title": "Glazed Terracotta 002",
+    "author": "Lennart Demes (ambientCG)",
+    "source": "https://ambientcg.com/view?id=GlazedTerracotta002",
+    "license": "CC0",
+    "licenseUrl": "https://docs.ambientcg.com/license/",
+    "attribution": "Glazed Terracotta 002 — ambientCG.com (CC0)"
+  },
+  {
+    "title": "Ground 054",
+    "author": "Lennart Demes (ambientCG)",
+    "source": "https://ambientcg.com/view?id=Ground054",
+    "license": "CC0",
+    "licenseUrl": "https://docs.ambientcg.com/license/",
+    "attribution": "Ground 054 — ambientCG.com (CC0)"
+  },
+  {
+    "title": "Painted Plaster 017",
+    "author": "Lennart Demes (ambientCG)",
+    "source": "https://ambientcg.com/view?id=PaintedPlaster017",
+    "license": "CC0",
+    "licenseUrl": "https://docs.ambientcg.com/license/",
+    "attribution": "Painted Plaster 017 — ambientCG.com (CC0)"
+  },
+  {
+    "title": "Plaster 001",
+    "author": "Lennart Demes (ambientCG)",
+    "source": "https://ambientcg.com/view?id=Plaster001",
+    "license": "CC0",
+    "licenseUrl": "https://docs.ambientcg.com/license/",
+    "attribution": "Plaster 001 — ambientCG.com (CC0)"
+  },
+  {
+    "title": "Roofing Tiles 013 A",
+    "author": "Lennart Demes (ambientCG)",
+    "source": "https://ambientcg.com/view?id=RoofingTiles013A",
+    "license": "CC0",
+    "licenseUrl": "https://docs.ambientcg.com/license/",
+    "attribution": "Roofing Tiles 013 A — ambientCG.com (CC0)"
+  },
+  {
+    "title": "Terrazzo 004",
+    "author": "Lennart Demes (ambientCG)",
+    "source": "https://ambientcg.com/view?id=Terrazzo004",
+    "license": "CC0",
+    "licenseUrl": "https://docs.ambientcg.com/license/",
+    "attribution": "Terrazzo 004 — ambientCG.com (CC0)"
+  },
+  {
+    "title": "Wood 092",
+    "author": "Lennart Demes (ambientCG)",
+    "source": "https://ambientcg.com/view?id=Wood092",
+    "license": "CC0",
+    "licenseUrl": "https://docs.ambientcg.com/license/",
+    "attribution": "Wood 092 — ambientCG.com (CC0)"
+  }
+]

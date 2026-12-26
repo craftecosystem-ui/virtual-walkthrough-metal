@@ -1,0 +1,70 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import * as THREE from 'three'
+import type { Door } from '../../src/metal/world/layout'
+import { lay } from '../../src/metal/world/layout'
+import * as P from '../../src/metal/world/plan'
+import { colliderOf, roughOf } from '../../src/metal/world/rough'
+import { pierced, sightOf, type Seen, type Tube } from '../../src/metal/world/sight'
+
+const R = P.SHAFT.r, OUT = R + P.SHAFT.wall, STOPS = (['mouth', 'house', 'market', 'field', 'voice', 'body', 'sky', 'lamp'] as const).map((id) => ({ id, y: P.FLOORS[id] }))
+const walls = colliderOf(roughOf(P.MUSEUM, { r: R, wall: P.SHAFT.wall, low: -1, high: P.FLOORS.crown, gong: P.THE_GONG, stops: STOPS }))
+type Space = (typeof P.MUSEUM.spaces)[number]
+const ROOM = new Map(P.LAYOUT.rooms.map((r) => [r.id, r])), EYE = 1.65
+type Look = (e: { x: number; y: number; z: number }) => Seen | null
+
+function spaceAt(x: number, y: number, z: number) {
+  let best: { id: string; kind: string; top: number; f: number; out: Space['out'] } | null = null
+  for (const s of P.MUSEUM.spaces) { if (s.id === 'gong' || !s.out.holds(x, z)) continue; for (const f of s.floors(x, z)) { const q = ROOM.get(s.id), top = s.kind === 'door' ? f + 2.2 : f + Math.min(q?.h ?? (s.id.startsWith('cross') ? 7.6 : 40), q?.clear?.(x, z) ?? 40); if (y >= f + 0.1 && y < top && (!best || (best.kind === 'door' && s.kind === 'room') || f > best.f)) best = { id: s.id, kind: s.kind, top, f, out: s.out } } }
+  return best
+}
+function missed(look: Look, eyes: THREE.Vector3[], turns: number, tilts: number[]): { lost: Set<string>; rays: number; found: number } {
+  const lost = new Set<string>(), d = new THREE.Vector3(), p = new THREE.Vector3(); let rays = 0, found = 0
+  for (const [n, e] of eyes.entries()) {
+    const seen = look(e); if (!seen) { lost.add(`nothing known at ${e.toArray().map((v) => v.toFixed(1)).join()}`); continue }
+    for (let i = 0; i < turns; i++) for (const tilt of tilts) {
+      const a = ((i + (n % 7) / 7) / turns) * Math.PI * 2; d.set(Math.sin(a) * Math.cos(tilt), Math.sin(tilt), -Math.cos(a) * Math.cos(tilt)); const end = Math.min(110, walls.cast(e, d, 110)); rays++; let gap = 0, was = e.y, roof = spaceAt(e.x, e.y, e.z)
+      for (let t = 0.2; t < end - 0.05; t += 0.35) {
+        p.copy(e).addScaledVector(d, t); const r = Math.hypot(p.x, p.z), stop = STOPS.find((s) => p.y > s.y - 0.1 && p.y < s.y + 1); if (stop && r > R - 0.2 && r < OUT && Math.abs(p.x) < 1.2 && Math.abs(P.THE_GONG.y - stop.y) > 0.5) break
+        if (r < R) { if (p.y > P.FLOORS.crown || p.y < 0 || (r < P.GONG.edge && (was - P.THE_GONG.y) * (p.y - P.THE_GONG.y) <= 0)) break; was = p.y; gap = 0; found++; if (!seen.rooms.has('shaft') || p.y < seen.low || p.y > seen.high) { lost.add(`shaft at ${p.y.toFixed(0)} m from ${e.toArray().map((v) => v.toFixed(1)).join()}`); break } continue }
+        was = p.y; if (r < OUT + 0.6 && Math.abs(p.x) < 1.2 && STOPS.some((s) => p.y > s.y && p.y < s.y + 2.6)) { gap = 0; continue }
+        if (roof && p.y >= roof.top - 0.15) break
+        const s = spaceAt(p.x, p.y, p.z); if (!s) { gap += 0.35; if (gap > 1.3) break; continue }
+        gap = 0; roof = s; if (s.kind !== 'room') continue
+        found++; if (!seen.rooms.has(s.id)) { lost.add(`${s.id} from ${e.toArray().map((v) => v.toFixed(1)).join()}`); break }
+      }
+    }
+  }
+  return { lost, rays, found }
+}
+const places = (step: number) => { const out: THREE.Vector3[] = []; for (const s of P.MUSEUM.spaces) { if (s.id === 'gong') continue; const b = s.out.box, k = s.kind === 'door' ? step / 5 : step; for (let x = b.x0 + 0.3; x < b.x1; x += k) for (let z = b.z0 + 0.3; z < b.z1; z += k) if (s.out.holds(x, z, 0.25)) { const f = s.floors(x, z)[0]; if (Math.hypot(x, z) > OUT + 0.3) out.push(new THREE.Vector3(x, f + EYE, z)) } } return out }
+const riding = (y: number) => { P.THE_GONG.y = y; const out: THREE.Vector3[] = []; for (const r of [4.7, 7, 9.5]) for (let k = 0; k < 12; k++) out.push(new THREE.Vector3(r * Math.sin(k * 0.5236), y + EYE, r * Math.cos(k * 0.5236))); return out }
+const TILTS = [-0.5, -0.2, -0.06, 0, 0.06, 0.2, 0.5, 0.9]
+
+test('a line through openings: straight ones let it pass, a bend does not', () => {
+  assert.ok(pierced([[[-1, 0], [1, 0]], [[-1, 5], [1, 5]], [[-1, 30], [1, 30]]])); assert.ok(!pierced([[[-1, 0], [1, 0]], [[-1, 5], [1, 5]], [[20, 10], [22, 10]]])); assert.ok(!pierced([[[-1, 0], [1, 0]], [[-1, 5], [1, 5]], [[-1, 3], [1, 3]]]))
+})
+test('whatever a ray through the open doors reaches is in the table', () => {
+  P.THE_GONG.set('mouth'); const eyes = places(5), m = missed(P.SIGHT.look, eyes, 36, TILTS); console.log(`${eyes.length} places, ${m.rays} rays, ${m.found} looks into rooms`)
+  assert.deepEqual([...m.lost], []); assert.ok(m.found > 100000)
+})
+test('the same with the gong at the top, and from the gong at seven heights', () => {
+  P.THE_GONG.set('lamp'); assert.deepEqual([...missed(P.SIGHT.look, places(9), 30, TILTS).lost], [])
+  for (const y of [0, 1, 4, 12, 30, 50, 56]) assert.deepEqual([...missed(P.SIGHT.look, riding(y), 40, [-0.4, -0.1, 0, 0.1, 0.4, 0.9, 1.3]).lost], [])
+  P.THE_GONG.set('mouth')
+})
+test('sight goes both ways between rooms', () => { for (const a of P.LAYOUT.rooms) for (const b of P.SIGHT.from(a.id)) if (ROOM.has(b) && b !== 'gong' && a.id !== 'gong') assert.ok(P.SIGHT.from(b).has(a.id), `${a.id} sees ${b}, not the other way`) })
+test('walls do hide: the Round does not see the four bells east and west, nor anyone the crown from below', () => {
+  const round = P.SIGHT.from('round'); for (const id of ['bronze', 'brass', 'bidri', 'silver', 'lamp-east', 'crown', 'house-north']) assert.ok(!round.has(id), id); for (const id of ['thread', 'iron', 'copper', 'gold', 'chain', 'shaft']) assert.ok(round.has(id), id)
+  const far = P.SIGHT.look({ x: 0, y: EYE, z: 19.6 })!; assert.ok(far.high < P.FLOORS.house, `from the door of the Round one sees up to ${far.high.toFixed(1)} m`)
+  const up = P.SIGHT.look({ x: 0, y: EYE, z: 7.4 })!; assert.ok(up.high > P.FLOORS.crown && up.rooms.has('crown')); P.THE_GONG.set('lamp'); const top = P.SIGHT.look({ x: 0, y: 56 + EYE, z: 7.4 })!; assert.ok(top.low > P.FLOORS.sky && !top.rooms.has('round')); P.THE_GONG.set('mouth')
+})
+test('a window its maker names is seen through, both ways, and only then', () => {
+  const s = sightOf(lay(P.LAYOUT), P.isAir); assert.ok(!s.from('field-up-west').has('chain')); s.also(['field-up-west'], ['chain', 'lip-west']); assert.ok(s.from('field-up-west').has('chain') && s.from('field-up-west').has('lip-west') && s.from('chain').has('field-up-west'))
+})
+test('outside every room nothing is claimed', () => { assert.equal(P.SIGHT.look({ x: 160, y: 40, z: -150 }), null) })
+test('broken on purpose: a door left out of the reckoning is caught by the rays', () => {
+  const doors = P.LAYOUT.doors.filter((d: Door) => !(d.a === 'round' && d.b === 'mouth-north')), tube: Tube = { r: R, out: OUT, top: P.FLOORS.crown, leaf: 1, opening: 2.6, gong: P.THE_GONG }, less = sightOf(lay({ ...P.LAYOUT, doors }), P.isAir, tube)
+  assert.ok(missed(less.look, places(9), 24, [0, 0.06]).lost.size > 0)
+})
+test('broken on purpose: a shaft seen one storey too low is caught', () => { assert.ok(missed((e) => { const s = P.SIGHT.look(e); return s && { ...s, high: Math.min(s.high, 8) } }, riding(0), 30, [0.4, 0.9]).lost.size > 0); P.THE_GONG.set('mouth') })

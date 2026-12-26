@@ -1,0 +1,46 @@
+import { useSyncExternalStore } from 'react'
+import type { Wet } from './events'
+import type { ZoneId } from '../world/plan'
+import type { Piece } from '../world/collection'
+
+export type Hour = 'day' | 'gold' | 'night'
+export type Tier = 'low' | 'medium' | 'high'
+export type Phase = 'loading' | 'ready' | 'film' | 'walk' | 'inspect'
+export interface State {
+  phase: Phase
+  progress: number
+  hour: Hour
+  zone: ZoneId
+  held: boolean
+  bringing: boolean
+  tier: Tier
+  near: string | null
+  sense: number
+  buzz: boolean
+  wet: Wet
+  ghost: boolean
+  open: string | null
+  caption: string
+  filmT: number
+  sound: boolean
+  rain: boolean
+  torch: boolean
+  map: boolean
+  help: boolean
+  still: boolean
+  pieces: Piece[]
+  studio: boolean
+  error: string
+}
+let state: State = { phase: 'loading', progress: 0, held: false, bringing: false, hour: 'day', zone: 'link', tier: 'medium', near: null, sense: 1, buzz: true, wet: 'dry', ghost: false, open: null, caption: '', filmT: 0, sound: false, rain: false, torch: false, map: false, help: false, still: false, pieces: [], studio: false, error: '' }
+const subs = new Set<() => void>()
+export const get = () => state
+export function set(p: Partial<State>) {
+  let same = true
+  for (const k in p) if (state[k as keyof State] !== p[k as keyof State]) same = false
+  if (same) return
+  state = { ...state, ...p }
+  for (const s of subs) s()
+}
+export const subscribe = (f: () => void) => { subs.add(f); return () => { subs.delete(f) } }
+export const useStone = <T,>(pick: (s: State) => T): T => useSyncExternalStore(subscribe, () => pick(state), () => pick(state))

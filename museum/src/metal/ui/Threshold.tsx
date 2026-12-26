@@ -1,0 +1,90 @@
+'use client'
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import type { Key } from '../i18n/en'
+import { useStone } from '../engine/state'
+import { useFit } from '../../museum/ui/useFit'
+import { useT } from '../i18n'
+import { setting } from '../sutradhar/lines'
+import { offered } from '../sutradhar/shown'
+import { Mark } from './Mark'
+import { LanguageSwitch } from './Menus'
+import { setPrefs, usePrefs } from './prefs'
+import { clock, enter, filmEnd, playFilm } from './session'
+import { startGuide } from '../tour/guide'
+
+/** The server does not know what the curators have set for this exhibition, so the first picture is the made one, and the page takes over from there. */
+const awake = () => () => {}
+function useLogos() { const on = useSyncExternalStore(awake, () => true, () => false); return on ? [setting('look', 'logo'), setting('look', 'logoSecond')] : ['', ''] }
+
+function Frame({ state = '', children, label = 'ui-entry-title' }: { state?: string; children: ReactNode; label?: string }) {
+  const { t } = useT(), box = useRef<HTMLDivElement>(null), inner = useRef<HTMLDivElement>(null), [one, two] = useLogos()
+  useFit(box, inner)
+  return (
+    <div ref={box} className={`ui-entry${state}`} data-ui role="group" aria-labelledby={label}>
+      <div className="ui-entry__motif" aria-hidden="true"><svg preserveAspectRatio="xMidYMid slice"><defs><pattern id="ui-entry-pattern" width="72" height="72" patternUnits="userSpaceOnUse"><g fill="none" stroke="currentColor" strokeWidth="1"><path d="M36 16l20 20-20 20-20-20zM36 26l10 10-10 10-10-10zM0-10L10 0 0 10-10 0zM72-10L82 0 72 10 62 0zM0 62l10 10L0 82l-10-10zM72 62l10 10-10 10-10-10z" /></g></pattern></defs><rect width="100%" height="100%" fill="url(#ui-entry-pattern)" /></svg></div>
+      <header className="ui-entry__brand" aria-label={t('entry.presentedBy')}><img className="ui-entry__logo ui-entry__logo--dc" src={one || '/brand/dc-handicrafts.png'} width={one ? undefined : 642} height={one ? undefined : 240} alt={one ? '' : 'DC Handicrafts'} decoding="async" draggable={false} /><img className="ui-entry__logo ui-entry__logo--iit" src={two || '/brand/iit-kharagpur.svg'} width={two ? undefined : 268} height={two ? undefined : 300} alt={two ? '' : t('entry.logoIit')} decoding="async" draggable={false} /></header>
+      <div ref={inner} className="ui-entry__inner">{children}</div>
+      <LanguageSwitch className="ui-entry__lang" />
+      <div className="ui-entry__footer">{t('entry.footer')}</div>
+    </div>
+  )
+}
+const STEPS: Key[] = ['entry.step.rooms', 'entry.step.light', 'entry.step.ready']
+export function Shell({ progress, children, leaving }: { progress: number; children?: ReactNode; leaving?: boolean }) {
+  const { t, lang } = useT(), pct = Math.round(progress * 100), step = progress >= 1 ? 2 : progress > 0.9 ? 1 : 0, label = t(progress >= 1 ? 'entry.step.ready' : step ? 'entry.light' : progress > 0.3 ? 'entry.works' : 'door.opening'), { still } = usePrefs(), [touch, setTouch] = useState(false), [slow, setSlow] = useState(0), open = progress >= 1
+  useEffect(() => { const a = setTimeout(() => setTouch(matchMedia('(pointer: coarse)').matches), 0), b = setTimeout(() => setSlow(1), 9000), c = setTimeout(() => setSlow(2), 22000); return () => { clearTimeout(a); clearTimeout(b); clearTimeout(c) } }, [])
+  return (
+    <Frame state={`${leaving ? ' is-leaving' : ''}${open ? ' is-ready' : ''}${still ? ' is-still' : ''}`}>
+      <Mark turning={!still} />
+      <div className="ui-kicker">{t('entry.kicker')}</div>
+      <h1 id="ui-entry-title" className="ui-entry__title">{t('entry.name')}</h1>
+      <p className="ui-entry__subtitle">{t('door.line')}</p>
+      <div className="ui-entry__rule" />
+      <div className="ui-entry__status">
+        <p className="ui-sr-live" aria-live="polite" aria-atomic="true">{label}</p>
+        <div className="ui-entry__stage">{children ?? <div className="ui-entry__loading">
+          <div className="ui-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-valuetext={`${label} ${pct}%`} aria-label={t('door.opening')}>
+            <div className="ui-progress__meta" aria-hidden="true"><span className="ui-progress__label">{label}</span><span className="ui-progress__pct">{pct}%</span></div>
+            <div className="ui-progress__track"><div className="ui-progress__bar" style={{ transform: `scaleX(${Math.max(0.02, progress)})`, transition: 'transform .4s' }} /></div>
+            <ol className="ui-progress__steps" aria-hidden="true">{STEPS.map((k, i) => <li key={k} className={i < step ? 'is-done' : i === step ? 'is-current' : undefined}>{t(k)}</li>)}</ol>
+          </div>
+          {pct > 0 && <Tip />}{slow > 0 && <p className="ui-entry__wait">{t(slow > 1 ? 'entry.slower' : 'entry.slow')}</p>}
+        </div>}</div>
+        <p className="ui-entry__note">{t(touch ? 'entry.note.touch' : 'entry.note.desk')}</p>
+        <p className="ui-entry__hint">{t(touch ? 'entry.hint.touch' : 'entry.hint.desk')}</p>
+        <a className="ui-entry__guide" href={lang === 'en' ? '/guide' : `/guide?lang=${lang}`}>{t('trouble.read')}</a>
+      </div>
+    </Frame>
+  )
+}
+const TIPS = ['1', '2', '3', '4', '5', '6', '7', '8']
+function Tip() {
+  const own = setting('home', 'tips'), all = own.length ? own : TIPS, [i, setI] = useState(() => Math.floor(Math.random() * TIPS.length)), { t } = useT(), at = i % all.length
+  useEffect(() => { const k = setInterval(() => setI((n) => n + 1), 5200); return () => clearInterval(k) }, [])
+  return <p className="ui-entry__tip"><span className="ui-entry__tip-label">{t('entry.tip')}</span><span className="ui-entry__tip-text" key={at}>{t(`tip.${all[at]}` as Key)}</span></p>
+}
+export function Threshold({ leaving }: { leaving: boolean }) {
+  const ready = useStone((s) => s.phase !== 'loading'), n = useStone((s) => s.progress), { still, sound } = usePrefs(), go = useRef<HTMLButtonElement>(null), { t } = useT()
+  useEffect(() => { if (ready && !leaving) go.current?.focus({ preventScroll: true }) }, [ready, leaving])
+  return (
+    <Shell progress={ready ? 1 : Math.min(n, 0.99)} leaving={leaving}>
+      {ready ? <div className="ui-entry__actions">
+        <button ref={go} type="button" className="ui-btn ui-entry__enter" disabled={leaving} onClick={() => enter()}>{t('door.enter')}</button>
+        {offered('guide') && <button type="button" className="ui-btn ui-btn--ghost ui-entry__tour" disabled={leaving} onClick={() => startGuide()}>{t('walk.start')}</button>}
+        {offered('film') && <button type="button" className="ui-btn ui-btn--ghost ui-entry__tour" disabled={leaving} onClick={playFilm}>{t('door.film', { time: clock(filmEnd()) })}</button>}
+        <p className="ui-entry__ready-note">{t(still ? 'door.still' : 'door.arrive')}</p>
+        <label className="st-switch st-entry__sound"><input type="checkbox" role="switch" checked={sound} onChange={(e) => setPrefs({ sound: e.target.checked })} /><span aria-hidden="true" /><b>{t('door.sound')}</b></label>
+      </div> : undefined}
+    </Shell>
+  )
+}
+export const Applying = () => { const { t } = useT(); return <div className="ui-boot st-applying" role="status"><p>{t('hud.applying')}</p></div> }
+export function Trouble({ kind, retry }: { kind: 'nogl' | 'lost' | 'load'; retry: () => void }) {
+  const { t, lang } = useT()
+  return (
+    <main className="st" lang={lang}><div className="ui-root"><Frame state=" is-ready" label="st-trouble">
+      <div className="ui-kicker">{t('entry.name')}</div><div role="alert"><h1 id="st-trouble" className="ui-entry__title st-trouble">{t(`trouble.${kind}`)}</h1><p className="st-trouble__text">{t(`trouble.${kind}.text`)}</p></div><div className="ui-entry__rule" />
+      <div className="ui-entry__actions"><a className="ui-btn" href={lang === 'en' ? '/guide' : `/guide?lang=${lang}`}>{t('trouble.read')}</a><button type="button" className="ui-btn ui-btn--ghost" onClick={retry}>{t(kind === 'nogl' ? 'trouble.check' : 'trouble.again')}</button></div>
+    </Frame></div></main>
+  )
+}

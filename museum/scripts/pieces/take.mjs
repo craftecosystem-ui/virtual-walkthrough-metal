@@ -1,0 +1,28 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import { oldPlaces } from '../plan/moving.mjs'
+import { leftOut } from './rests.mjs'
+import { ownOf, ownerless } from './rows.mjs'
+
+const [works, plan, labels] = process.argv.slice(2)
+if (!works || !plan || !labels) throw new Error('usage: node scripts/pieces/take.mjs <works.json> <plan.json> <labels.json>')
+const given = JSON.parse(fs.readFileSync(works, 'utf8')), { works: list } = given, { stands } = JSON.parse(fs.readFileSync(plan, 'utf8')), ids = new Set(stands.map((s) => s.id)), { works: said, facts } = JSON.parse(fs.readFileSync(labels, 'utf8'))
+const lamp = (n) => (n <= 11 ? `lamp-west-${n}` : n <= 22 ? `lamp-east-${n - 11}` : n <= 28 ? `lamp-west-${n - 11}` : n <= 34 ? `lamp-east-${n - 17}` : n === 35 ? 'lamp-herald-south' : 'lamp-herald-north')
+const slotOf = (w) => (w.room === 'lamp' ? lamp(w.spot) : w.room === 'crown' ? `crown-${w.id}` : `${w.room}-${w.spot}`)
+const grain = (w, f) => { const area = 2.6 * (w.width * w.height + w.width * w.depth + w.height * w.depth) * 1e6, px = Math.max(...(f.pictures?.colour ?? ['512x512']).map((s) => +s.split('x')[0])); return round(Math.max(2 * (f.movedMm ?? 0), Math.sqrt(area / (px * px * 0.6))), 2) }
+const LICENCE = { 'CC0 1.0': 'CC0', CC0: 'CC0', 'CC BY 4.0': 'CC BY 4.0' }, round = (v, n = 4) => +v.toFixed(n), pieces = [], dims = {}, left = []
+const out = path.resolve(import.meta.dirname, '../../src/metal'), bare = leftOut(given, JSON.parse(fs.readFileSync(path.join(out, 'world/rests.json'), 'utf8'))); if (bare.length) throw new Error(bare.join('\n'))
+const nobody = ownerless(list, JSON.parse(fs.readFileSync(new URL('owner-untold.json', import.meta.url), 'utf8')), said)
+for (const w of list) {
+  const slot = slotOf(w), licence = LICENCE[w.licence]
+  if (nobody.has(w.id)) { left.push(`${w.id} ${w.room} ${w.spot}: its source names no owner`); continue }
+  if (!w.files || !ids.has(slot) || !licence) { left.push(`${w.id} ${w.room} ${w.spot}: ${!w.files ? 'no files' : !licence ? `licence ${w.licence}` : `no stand ${slot}`}`); continue }
+  const l = said[w.id]; if (!l) throw new Error(`${w.id} ${w.title} has no label`); const { credit } = facts[w.id] ?? {}; if (!credit) throw new Error(`${w.id} ${w.title}: its label has no credit`); if (w.credit && w.credit !== credit) throw new Error(`${w.id}: the credit in the list and the one in the label differ`)
+  pieces.push({ id: w.id, title: l.title, place: l.place ?? '', date: l.date ?? '', material: l.material ?? '', text: `${l.making} ${l.text}`, slot, height: round(w.height), real: round(w.height), model: `/pieces/${w.id}`, credit, source: w.link, license: licence, confirmed: true, ...(w.sacred ? { sacred: true } : {}), ...(w.below ? { below: round(w.below) } : {}), ...(w.mirror ? { mirror: true } : {}), ...(w.centre ? { own: ownOf(w) } : {}) })
+  dims[w.id] = { w: round(w.width), h: round(w.height), d: round(w.depth), triangles: w.files.near.triangles, bytes: w.files.near.bytes, fine: ['far', 'near', 'full'].map((k) => grain(w, w.files[k] ?? w.files.near)), ...(!w.files.far && { alone: true }) }
+}
+const taken = new Map(); for (const p of pieces) { if (taken.has(p.slot) && !p.own?.centre) throw new Error(`${p.id} and ${taken.get(p.slot)} both stand on ${p.slot}`); taken.set(p.slot, p.id) }
+fs.writeFileSync(path.join(out, 'world/collection.json'), `[\n${pieces.map((p) => JSON.stringify(p)).join(',\n')}\n]\n`)
+fs.writeFileSync(path.join(out, 'content/dims.json'), `{\n${Object.entries(dims).map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n')}\n}\n`)
+for (const t of oldPlaces(stands.filter((s) => pieces.some((p) => p.slot === s.id)))) console.warn(t)
+console.log(`${pieces.length} works taken`, left.length ? `, left out: ${left.join('; ')}` : '')

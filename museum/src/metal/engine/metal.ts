@@ -1,0 +1,297 @@
+import { finished } from '../sutradhar/light'
+import * as THREE from 'three'
+import { MOMENT_DROPS, MOMENT_GOLD } from './wake'
+import { POLISH } from './polish'
+import { MERGED } from './beams'
+import { GIVE, HAZE, HEAD, raw, type Uniforms } from './glsl'
+import { EMBERS } from './keys/motion'
+import { TREMBLE } from './keys/tremble'
+
+/** One round lamp in the middle of a room that shines only down, mirrored where it is and not where a panorama saw it. The packer takes it out of the panoramas. */
+export const DISC = `
+float ggx(float a,float nh){float a2=a*a,d=nh*nh*(a2-1.)+1.;return a2/max(3.14159*d*d,1e-5);}
+float seen(float a,float nl,float nv){float k=a*.5+.0005;return .25/((nl*(1.-k)+k)*(nv*(1.-k)+k));}
+#ifdef DISC
+uniform vec4 uDisc;uniform vec3 uDiscTone;
+vec3 disc(vec3 p,vec3 r,float al){
+  vec3 c=uDisc.xyz-p;float h=max(r.y,1e-3),t=c.y/h,R=uDisc.w;if(c.y<.02||r.y<=0.)return vec3(0.);
+  vec2 q=c.xz-r.xz*t;float b=max(4.*al*t/sqrt(h),.004*t),e=length(q);return uDiscTone*((1.-smoothstep(R-b,R+b,e))*R*R/(R*R+.1*b*b));
+}
+vec3 discOn(vec3 p,vec3 n){vec3 c=uDisc.xyz-p;float d2=max(dot(c,c),.04);return uDiscTone*(uDisc.w*uDisc.w*max(c.y,0.)*max(dot(n,c),0.)/(d2*d2));}
+float dull(float r){return smoothstep(.2,.45,r);}
+vec3 discSpread(vec3 p,vec3 n,vec3 v,float nv,float r){vec3 c=uDisc.xyz-p;float d2=max(dot(c,c),.04),i=inversesqrt(d2),nl=dot(n,c)*i;if(nl<=0.||c.y<=0.)return vec3(0.);float a=min(sqrt(r*r*r*r+.125*uDisc.w*uDisc.w/d2),1.);vec3 h=normalize(c*i+v);return uDiscTone*(3.14159*uDisc.w*uDisc.w*c.y*i/d2*nl*ggx(a,max(dot(n,h),0.))*seen(a,nl,nv)*dull(r));}
+#else
+#define dull(r) 0.
+#define discSpread(p,n,v,nv,r) vec3(0.)
+#define disc(p,r,al) vec3(0.)
+#define discOn(p,n) vec3(0.)
+#endif
+`
+export const LOOK = `
+uniform samplerCube uCap;uniform vec3 uCapAt;uniform vec4 uHull[4];uniform vec4 uAxis;uniform vec3 uTurn;uniform mat4 uFrame;
+#ifdef TWO
+uniform samplerCube uCap2;uniform vec3 uCapAt2;uniform float uMix;
+#endif
+float lum(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
+vec2 split(float r,float nv){vec4 c=r*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04);float a=min(c.x*c.x,exp2(-9.28*nv))*c.x+c.y;return vec2(-1.04,1.04)*a+c.zw;}
+float way(vec3 p,vec3 r){
+  float t=max(((r.y<0.?uAxis.z:uAxis.w)-p.y)/(abs(r.y)<1e-4?(r.y<0.?-1e-4:1e-4):r.y),.05);vec2 o=p.xz-uAxis.xy;float rr=dot(r.xz,r.xz),oo=dot(o,o),or=dot(o,r.xz);
+  for(int i=0;i<4;i++){vec4 h=uHull[i];float R=h.x+h.z*(p.y-h.y),A=rr-h.z*h.z*r.y*r.y,B=or-h.z*R*r.y,C=oo-R*R,D=B*B-A*C,s=sqrt(max(D,0.));t=min(t,max(B<0.?(A>1e-4?(s-B)/A:1e4):(D>0.?-C/max(B+s,1e-4):1e4),.05));}
+  return t;
+}
+vec3 round_(vec3 p,vec3 r,vec3 at){vec2 a=normalize(p.xz-uTurn.xy),b=normalize(at.xz-uTurn.xy);float c=dot(a,b),s=a.x*b.y-a.y*b.x;return vec3(c*r.x-s*r.z,r.y,s*r.x+c*r.z);}
+vec4 mirror(vec3 p,vec3 r,vec3 at,float t){if(uTurn.z>.5){vec3 x=vec3(uTurn.x,0.,uTurn.y);r=round_(p,r,at);p=round_(p,p-x,at)+x;}vec3 q=p+r*t-at;return vec4(q,t/max(length(q),.1));}
+vec3 soft(vec3 p,vec3 n){if(uTurn.z>.5){vec3 x=vec3(uTurn.x,0.,uTurn.y);n=round_(p,n,uCapAt);p=round_(p,p-x,uCapAt)+x;}return n*4.+p-uCapAt;}
+float grain(vec3 q){vec3 w=normalize(q),x=dFdx(w),y=dFdy(w);return max(dot(x,x),dot(y,y));}
+#ifdef TWO
+float second(vec3 p){if(uMix>=0.)return uMix;vec3 a=p-uCapAt,b=p-uCapAt2;float x=dot(a,a),y=dot(b,b);return smoothstep(.36,.64,x/(x+y));}
+#endif
+vec3 image(vec3 p,vec3 r,float al,out float wide){
+  float t=way(p,r);vec4 q=mirror(p,r,uCapAt,t);float g=grain(q.xyz)*.15;wide=min(sqrt(al*al*min(q.w*q.w,2.)+g),1.);vec3 c=textureLod(uCap,q.xyz,7.*sqrt(wide)).rgb;
+#ifdef TWO
+  vec4 k=mirror(p,r,uCapAt2,t);float h=min(sqrt(al*al*min(k.w*k.w,2.)+grain(k.xyz)*.15),1.);c=mix(c,textureLod(uCap2,k.xyz,7.*sqrt(h)).rgb,second(p));
+#endif
+  return c;
+}
+${DISC}`
+
+const ROOM_VS = `${HEAD}in vec3 position;in vec3 normal;in vec2 uv;in vec2 uv1;uniform mat4 modelMatrix;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;uniform mat4 uFrame;out vec3 vP;out vec3 vN;out vec2 vUv;out vec2 vL;
+#ifdef SHAKES
+uniform float uTime;${TREMBLE}${MOMENT_DROPS}
+#endif
+#ifdef FOLK
+in vec4 stand;in vec4 lit;uniform vec3 cameraPosition;uniform vec2 uFade;out vec3 vLit;out float vHere;
+#endif
+void main(){vec4 w=modelMatrix*vec4(position,1.);
+#ifdef FOLK
+float ts=sin(stand.w),tc=cos(stand.w);mat3 way=mat3(tc,0.,-ts,0.,1.,0.,ts,0.,tc);w.xyz=way*w.xyz*lit.w+stand.xyz;vLit=lit.rgb;vHere=smoothstep(uFade.x,uFade.y,distance(stand.xz,cameraPosition.xz));
+#endif
+vP=(uFrame*w).xyz;
+#ifdef SHAKES
+vec3 q=moment(tremble(vP,uTime),uHang);w.xyz+=transpose(mat3(uFrame))*(q-vP);vP=q;
+#endif
+vN=mat3(uFrame)*(mat3(modelMatrix)*normal);
+#ifdef FOLK
+vN=mat3(uFrame)*(way*(mat3(modelMatrix)*normal));
+#endif
+vUv=uv;vL=uv1;gl_Position=projectionMatrix*viewMatrix*w;}`
+/** What stands under the great Bell mirrors its lamplit hollow and the lit post in it. The one panorama of the open air was taken outside, so both are found by their shapes. */
+export const UNDER = `
+const vec3 LIT_HOLLOW=vec3(1.10,.41,.095),LIT_POST=vec3(.60,.25,.065);
+vec2 under(vec3 p,vec3 n,vec3 r,float s){
+  float rp=length(p.xz),edge=81.-1.3*min(p.y,34.),w=2.+30.*s,outer=step(0.,dot(n.xz,p.xz)),t=(14.5-p.y)/(abs(r.y)<1e-3?1e-3:r.y),wide=1.-smoothstep(58.-w,58.+w*.5,length(p.xz+r.xz*t)),a;
+  if(p.y>14.5&&p.y<47.&&rp<edge+1.&&(outer<.5||rp<=edge-5.)){a=r.y>0.?1.:1.-wide;a+=(1.-a)*smoothstep(-.3*s-.05,0.,r.y);}
+  else a=p.y<=14.5&&(outer<.5||rp<=56.)?wide*smoothstep(-.02,.04+s*.4,r.y):0.;
+  float A=max(dot(r.xz,r.xz),1e-4),b=dot(p.xz,r.xz),d=b*b/A-rp*rp+686.44,h=p.y+(-b-sqrt(max(d,0.)))/A*r.y;
+  float c=b<0.&&rp>26.6?smoothstep(-40.-600.*s,40.+600.*s,d)*smoothstep(-6.-20.*s,4.*s+1e-3,h)*(1.-smoothstep(16.-3.*s,24.+20.*s,h)):0.;
+  return vec2(a*(1.-c),c);
+}`
+/** A bell hangs under the lip of the great Bell: above it the lamplit hollow, behind it the lit core, round it sky and sea. Its own room was baked without them. */
+const OPEN_AIR = `
+uniform vec3 uBell;
+const vec3 HOLLOW=vec3(.90,.46,.17),CORE=vec3(1.0,.52,.21);
+float hollow(vec3 p,vec3 r,float s){if(r.y<=0.)return 0.;float t=(16.5-p.y)/max(r.y,1e-3);return (1.-smoothstep(60.-30.*s,66.+30.*s,length(p.xz+r.xz*t)))*smoothstep(0.,.04+s*.5,r.y);}
+float core(vec3 p,vec3 r,float s){float a=max(dot(r.xz,r.xz),1e-4),b=dot(p.xz,r.xz),d=(b*b/a-dot(p.xz,p.xz))+676.;return b<0.?smoothstep(-40.-600.*s,40.+600.*s,d):0.;}
+vec3 around(vec3 p,vec3 n,vec3 sky){float back=.5-.5*dot(n.xz,normalize(p.xz)),up=.5+.5*n.y,a=up*(.3+.5*back),c=.35*back;return sky*max(1.-a-c,0.)+HOLLOW*a+CORE*c;}
+vec2 girdles(float y){float w=fwidth(y),s=0.,shade=1.;const vec2 G[7]=vec2[7](vec2(2.50,.16),vec2(3.30,.07),vec2(3.62,.12),vec2(6.90,.07),vec2(7.25,.15),vec2(7.60,.07),vec2(12.4,.14));
+  for(int i=0;i<7;i++){float k=(y-G[i].x)/G[i].y,on=clamp(G[i].y/max(w,1e-4)-.4,0.,1.);if(abs(k)<1.)s+=on*k/sqrt(max(1.-k*k,.12));shade*=1.-on*.45*exp(-pow((abs(k)-1.12)*5.,2.));}return vec2(s,shade);}
+`
+const ROOM_FS = `${HEAD}in vec3 vP;in vec3 vN;in vec2 vUv;in vec2 vL;out vec4 o;uniform vec3 cameraPosition;uniform sampler2D uLight;uniform sampler2D uPart;uniform sampler2D uColour;uniform sampler2D uNormal;uniform sampler2D uOrm;uniform vec2 uTile;uniform vec4 uFlat;uniform vec3 uTint;uniform vec3 uGlow;uniform vec2 uCut;${GIVE}${LOOK}
+#if defined(BEAMS)||defined(FEW)
+uniform sampler3D uBeam;uniform sampler3D uBeamC;uniform vec3 uLow;uniform vec3 uPer;
+#endif
+#ifdef MANY
+uniform vec4 uFarAt[${MERGED}];uniform vec3 uFarTone[${MERGED}];
+#endif
+uniform sampler3D uNear;uniform vec3 uNearLow;uniform vec3 uNearPer;uniform vec3 uNearTone;
+#ifdef BREATHES
+uniform float uTime;${EMBERS}
+#endif
+#ifdef OUTER
+${OPEN_AIR}
+#endif
+#ifdef FOLK
+in vec3 vLit;in float vHere;
+#endif
+#if defined(FEW)||defined(OUTER)
+${HAZE}
+#endif
+#ifdef FEW
+${UNDER}
+#endif
+#ifdef POLISHED
+${POLISH}
+#endif
+#ifdef GLINTS
+${MOMENT_GOLD}
+#endif
+void main(){
+#ifdef FOLK
+  if(vHere<=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))))discard;
+#endif
+  vec3 eye=(uFrame*vec4(cameraPosition,1.)).xyz,v=normalize(eye-vP),N=normalize(vN);vec2 t=vUv*uTile;
+  if(!gl_FrontFacing)N=-N;
+#ifdef COLOUR
+  vec4 c=texture(uColour,t);
+#ifdef CUT
+  float edge=clamp((c.a-uCut.x)/max(fwidth(c.a),1e-3)+.5,0.,1.);if(edge<.02)discard;
+#endif
+  vec3 base=c.rgb;
+#ifdef SHELL
+  vec3 mean=textureLod(uColour,t,12.).rgb;base=mix(mean,texture(uColour,t*.0931+.37).rgb,.45)*mix(vec3(1.),c.rgb/max(mean,vec3(1e-3)),.22);
+#endif
+#else
+  vec4 c=vec4(1.);vec3 base=uTint;
+#endif
+#ifdef ORM
+#ifdef RM
+  vec3 orm=vec3(1.,texture(uOrm,t).rg);
+#else
+  vec3 orm=texture(uOrm,t).rgb;
+#endif
+#else
+  vec3 orm=vec3(1.,uFlat.xy);
+#endif
+  vec3 n=N;
+#ifdef NORMAL
+  vec2 m=texture(uNormal,t).xy*2.-1.;float z=sqrt(max(1.-dot(m,m),.01));m*=uFlat.z;vec3 px=dFdx(vP),py=dFdy(vP);vec2 ux=dFdx(vUv),uy=dFdy(vUv);vec3 a=cross(py,N),b=cross(N,px),T=a*ux.x+b*uy.x,B=a*ux.y+b*uy.y;float k=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-20));n=normalize(T*(k*m.x)+B*(k*m.y)+N*z);
+#endif
+#ifdef SHELL
+  vec2 band=girdles(vP.y);n=normalize(n+(vec3(0.,1.,0.)-N*N.y)*band.x);base*=band.y;
+#endif
+  float rough=clamp(orm.g,.04,1.),metal=orm.b,open=orm.r,nv=dot(n,v);if(nv<.03){n=normalize(n+v*(.03-nv));nv=.03;}
+  vec3 r=reflect(-v,n);float low=dot(r,N);if(low<0.){r=normalize(r-N*(low*1.02));low=clamp(1.+low*2.,0.,1.);}else low=1.;
+  vec2 lx=dFdx(vL),ly=dFdy(vL);vec3 E=texture(uLight,vL).rgb;if(texture(uPart,vL).r<.5){vec2 z=vec2(textureSize(uLight,0));lx*=z;ly*=z;E=textureLod(uLight,vL,max(1.,.5*log2(max(max(dot(lx,lx),dot(ly,ly)),1e-9)))).rgb;}
+  vec3 S7=textureLod(uCap,soft(vP,N),7.).rgb+discOn(vP,N);
+#ifdef FOLK
+  E=vLit*clamp(S7/max(textureLod(uCap,soft(vP,vec3(0.,1.,0.)),7.).rgb,vec3(1e-4)),.3,2.5);
+#endif
+  float wide;vec3 L=image(vP,r,rough*rough,wide);float re=sqrt(max(wide,rough*rough));
+#ifdef OUTER
+  float s_=re,a_=hollow(vP,r,s_),c_=core(vP,r,s_)*(1.-a_);L=L*(1.-a_-c_)+HOLLOW*a_+CORE*c_;E=around(vP,n,S7)*mix(1.,.4,uBell.z*(1.-smoothstep(-.3,.1,dot(N.xz,normalize(vP.xz-uBell.xy)))));
+#ifdef SHELL
+  E*=band.y;L*=band.y;
+#endif
+#endif
+  vec3 F=vec3(0.);vec3 straight=vec3(0.);float turned=1.;
+#ifdef FEW
+  vec3 rim=vec3(0.);
+#endif
+#ifdef BEAMS
+  vec3 g=(vP-uLow)*uPer;vec4 beam=texture(uBeam,g);float s=length(beam.xyz);if(s>1e-4){vec3 D=beam.xyz/s,tone=texture(uBeamC,g).rgb;float Nl=max(dot(N,D),0.),nl=max(dot(n,D),0.),Ed=s*Nl*.31831;float shade=clamp(lum(E)/max(Ed,1e-4),0.,1.);vec3 lit=tone*(s*shade);straight=min(lit*(Nl*.31831),E);turned=nl/max(Nl,.15);vec3 H=normalize(D+v);float al=min(sqrt(rough*rough*rough*rough+.35*beam.w+.0004),1.);F=lit*(nl*ggx(al,max(dot(n,H),0.))*seen(al,nl,nv));}
+#endif
+#ifdef MANY
+  {float Ed=0.,flat_=0.;vec3 lit=vec3(0.);
+  for(int i=0;i<${MERGED};i++){vec3 to=uFarAt[i].xyz-vP;float q=max(dot(to,to),1.);vec3 D=to/sqrt(q),tone=uFarTone[i]/q,H=normalize(D+v);float Nl=max(dot(N,D),0.),nl=max(dot(n,D),0.),al=min(sqrt(rough*rough*rough*rough+.25*uFarAt[i].w/q+.0004),1.);Ed+=lum(tone)*Nl*.31831;flat_+=lum(tone)*nl*.31831;lit+=tone*(Nl*.31831);vec3 spot=tone*(nl*ggx(al,max(dot(n,H),0.))*seen(al,nl,nv));F+=spot;rim+=spot*pow(1.-clamp(dot(v,H),0.,1.),5.);}
+  if(Ed>1e-5){float shade=clamp(lum(E)/Ed,0.,1.);straight=min(lit*shade,E);turned=min(flat_/Ed,6.);F*=shade;rim*=shade;}}
+#elif defined(FEW)
+  {vec4 who=floor(texture(uBeam,(vP-uLow)*uPer)*255.+.5),far;vec3 to[4];vec3 tone[4];int many=textureSize(uBeamC,0).x;
+  for(int i=0;i<4;i++){int k=int(who[i]);if(k>=many){far[i]=0.;to[i]=vec3(0.,1.,0.);tone[i]=vec3(0.);continue;}vec4 a=texelFetch(uBeamC,ivec3(k,0,0),0);to[i]=a.xyz-vP;float q=max(dot(to[i],to[i]),.04);tone[i]=texelFetch(uBeamC,ivec3(k,1,0),0).rgb/q;far[i]=lum(tone[i]);to[i]=vec3(normalize(to[i]))*(1.+a.w*.25/q);}
+  float last=min(min(far.x,far.y),min(far.z,far.w)),Ed=0.,flat_=0.;vec3 lit=vec3(0.);
+  for(int i=0;i<4;i++){if(far[i]<=0.)continue;float w=last/far[i];tone[i]*=1.-w*w;float big=length(to[i]),Nl=max(dot(N,to[i])/big,0.),nl=max(dot(n,to[i])/big,0.);vec3 D=to[i]/big,H=normalize(D+v);float al=min(sqrt(rough*rough*rough*rough+(big-1.)+.0004),1.);Ed+=lum(tone[i])*Nl*.31831;flat_+=lum(tone[i])*nl*.31831;lit+=tone[i]*(Nl*.31831);vec3 spot=tone[i]*(nl*ggx(al,max(dot(n,H),0.))*seen(al,nl,nv));F+=spot;rim+=spot*pow(1.-clamp(dot(v,H),0.,1.),5.);}
+  if(Ed>1e-5){float shade=clamp(lum(E)/Ed,0.,1.);straight=min(lit*shade,E);turned=min(flat_/Ed,6.);F*=shade;rim*=shade;}else{F=vec3(0.);rim=F;}}
+#endif
+  vec3 h=(vP-uNearLow)*uNearPer;vec4 fire=texture(uNear,h);vec3 in_=step(vec3(0.),h)*step(h,vec3(1.));float s2=length(fire.xyz)*in_.x*in_.y*in_.z;if(s2>1e-3&&rough>.07){vec3 D=normalize(fire.xyz);float Nl=max(dot(N,D),0.),nl=max(dot(n,D),0.),Ed=s2*max(Nl,.05)*.31831*lum(uNearTone),k=clamp((lum(E-straight)-.7*lum(S7))/max(Ed,1e-4),0.,3.);vec3 H=normalize(D+v);float al=min(sqrt(rough*rough*rough*rough+.3*fire.w+.0025),1.);F+=uNearTone*(s2*k*smoothstep(.07,.2,rough)*nl*ggx(al,max(dot(n,H),0.))*seen(al,nl,nv));}
+#ifdef OUTER
+  L*=low;S7=E;
+#else
+  F+=discSpread(vP,n,v,nv,rough)*clamp(lum(E)/max(lum(discOn(vP,N)),1e-4),0.,1.);
+  float here=lum(E-straight)/max(lum(S7),1e-4),rub=smoothstep(.10,.62,rough);
+#ifdef FEW
+  here=max(here,min(lum(E)/max(lum(S7),1e-4),1.));
+#endif
+  L*=mix(1.,clamp(here,0.,3.),rub);L+=disc(vP,r,rough*rough)*(1.-dull(rough));L*=mix(1.,open,.35+.65*rub)*low;
+#ifdef FEW
+  vec2 lamp=under(vP,n,r,re);L=L*(1.-lamp.x-lamp.y)+LIT_HOLLOW*lamp.x+LIT_POST*lamp.y;
+#endif
+#endif
+#ifdef POLISHED
+  L=polished(L,re,nv,N,vP.y);
+#endif
+  vec2 ab=split(re,nv);float ess=ab.x+ab.y;vec3 more=1.+base*(1./max(ess,.2)-1.),o3=((base*ab.x+ab.y)*L+base*F)*more*metal;
+#ifdef FEW
+  o3+=(1.-base)*rim*more*metal;
+#endif
+  if(metal<.985){float f=uFlat.w*ab.x+ab.y;vec3 bent=(textureLod(uCap,soft(vP,n),7.).rgb+discOn(vP,n))/max(S7,vec3(1e-4));
+#ifdef OUTER
+  bent=vec3(1.);
+#endif
+  o3+=(1.-metal)*(base*((E-straight)*clamp(bent,.25,2.5)+straight*min(turned,3.))*open*(1.-f)+f*L+uFlat.w*F);}
+  vec3 own=uGlow*(uCut.y>.5?max(1.016-c.a*1.032,0.):1.);
+#ifdef BREATHES
+  own*=breathe(vP,uTime);
+#endif
+  o3+=own;
+#ifdef GLINTS
+  if(uMoment.x>=0.)o3=o3*(1.+uMoment.w)+base*glint(vP.y,1.);
+#endif
+#if defined(FEW)||defined(OUTER)
+  o3=hazed(o3,vP,eye);
+#endif
+  o=give(o3);
+#ifdef CUT
+  o.a=edge;
+#endif
+}`
+
+const ADD_FS = `${HEAD}in vec2 vUv;out vec4 o;uniform sampler2D uColour;uniform vec2 uTile;uniform vec3 uGlow;${GIVE}
+void main(){o=give(uGlow*max(1.016-texture(uColour,vUv*uTile).a*1.032,0.));}`
+
+const WORK_VS = `${HEAD}in vec3 position;in vec3 normal;in vec2 uv;in vec4 color;uniform mat4 modelMatrix;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;out vec3 vW;out vec3 vN;out vec2 vUv;out vec4 vC;
+void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=mat3(modelMatrix)*normal;vUv=uv;vC=color;gl_Position=projectionMatrix*viewMatrix*w;}`
+export const WORK_FS = `${HEAD}in vec3 vW;in vec3 vN;in vec2 vUv;in vec4 vC;out vec4 o;uniform vec3 cameraPosition;uniform sampler2D uMap;uniform sampler2D uNrm;uniform sampler2D uMR;uniform vec4 uHas;uniform vec3 uDye;uniform vec2 uGrain;uniform vec4 uShine;uniform float uDull;uniform vec3 uKeyDir;uniform vec3 uRimDir;uniform vec3 uKey;uniform vec3 uRim;uniform float uLampOn;uniform vec3 uLampP;${GIVE}${LOOK}
+vec3 lit(vec3 c,vec3 l,vec3 v,vec3 n,float nv,vec3 base,vec3 f0,float f9,float metal,float a,vec3 more){float nl=dot(n,l);if(nl<=0.)return vec3(0.);vec3 h=normalize(l+v);float nh=max(dot(n,h),0.),vh=max(dot(v,h),0.);vec3 f=f0+(f9-f0)*pow(1.-vh,5.);return c*nl*((1.-metal)*base*(1.-f)*uDull+f*more*ggx(a,nh)*seen(a,nl,nv));}
+void main(){
+  vec3 v=normalize(cameraPosition-vW),N=normalize(vN);if(!gl_FrontFacing)N=-N;vec4 b=uHas.x>.5?texture(uMap,vUv):vec4(1.);vec3 m=uHas.z>.5?texture(uMR,vUv).rgb:vec3(1.),n=N;m.gb*=uGrain;
+  vec3 t=texture(uNrm,vUv).xyz*2.-1.;t.y*=uHas.w;vec3 px=dFdx(vW),py=dFdy(vW);vec2 ux=dFdx(vUv),uy=dFdy(vUv);vec3 A=cross(py,N),C=cross(N,px),T=A*ux.x+C*uy.x,B=A*ux.y+C*uy.y;float k=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-20));if(uHas.y>.5)n=normalize(T*k*t.x+B*k*t.y+N*t.z);
+  vec3 base=b.rgb*b.rgb*(b.rgb*.305306+.682171)+b.rgb*.012523;base*=uDye;float rough=clamp(m.g,.08,1.),metal=m.b,open=m.r*vC.r,nv=dot(n,v);if(nv<.03){n=normalize(n+v*(.03-nv));nv=.03;}
+  vec3 r=reflect(-v,n);float low=smoothstep(-.3,.05,dot(r,N));vec3 p=(uFrame*vec4(vW,1.)).xyz;float wide;vec3 R=mat3(uFrame)*r,M=mat3(uFrame)*n,L=image(p,R,rough*rough,wide)+disc(p,R,rough*rough)*(1.-dull(rough)),amb=textureLod(uCap,soft(p,M),7.).rgb+discOn(p,M);float a=max(wide,rough*rough),re=sqrt(a);
+  vec2 ab=split(re,nv);float ess=ab.x+ab.y;vec3 f0=mix(uShine.rgb,base,metal),more=1.+f0*(1./max(ess,.2)-1.);float so=clamp(pow(nv+open,exp2(-16.*rough-1.))-1.+open,0.,1.)*low;
+  float f9=1.-(1.-uShine.w)*(1.-metal);vec3 c=(f0*ab.x+f9*ab.y)*more*mix(base*amb*(.35+.65*open),L,so)+(1.-metal)*base*amb*open;
+  c+=lit(uKey*(uDull<1.?vC.r:vC.g),uKeyDir,v,n,nv,base,f0,f9,metal,a,more)+lit(uRim*(uDull<1.?vC.r:vC.b),uRimDir,v,n,nv,base,f0,f9,metal,a,more);
+  c+=discSpread(p,M,mat3(uFrame)*v,nv,rough)*f0*more*so;
+  if(uLampOn>0.){vec3 l=uLampP-vW;float d2=dot(l,l);c+=lit(vec3(1.,.82,.6)*uLampOn/(1.+d2),l/sqrt(d2),v,n,nv,base,f0,f9,metal,a,more);}
+  o=give(c);
+}`
+
+/** Thin glass: what it mirrors is laid over the picture so that the order of the panes does not matter. It casts no shadow and writes no depth. A case that is looked into gives up its panes. */
+const GLASS_VS = `${HEAD}in vec3 position;in vec3 normal;in float no;uniform mat4 modelMatrix;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;uniform mat4 uFrame;uniform vec2 uOpen;out vec3 vP;out vec3 vN;out float vK;
+void main(){vec4 w=modelMatrix*vec4(position,1.);vP=(uFrame*w).xyz;vN=mat3(uFrame)*(mat3(modelMatrix)*normal);vK=1.-uOpen.y*step(abs(no-uOpen.x),.5);gl_Position=projectionMatrix*viewMatrix*w;}`
+const GLASS_FS = `${HEAD}in vec3 vP;in vec3 vN;in float vK;out vec4 o;uniform vec3 cameraPosition;${GIVE}${LOOK}
+void main(){vec3 v=normalize((uFrame*vec4(cameraPosition,1.)).xyz-vP),n=normalize(vN);if(dot(n,v)<0.)n=-n;float nv=clamp(dot(n,v),.03,1.),f=.04+.96*pow(1.-nv,5.);f=2.*f/(1.+f);float wide;vec3 R=reflect(-v,n),L=image(vP,R,.0144,wide)+disc(vP,R,.0144);o=give(L*f*vK);}`
+export const glassMaterial = (u: Uniforms, light: Lighting, open: THREE.Vector2) => raw(GLASS_VS, GLASS_FS, { ...u, ...light, uOpen: { value: open } }, { defines: { ...(light.uCap2 && { TWO: '' }), ...(light.uDisc && { DISC: '' }) }, side: THREE.DoubleSide, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcColorFactor })
+
+export interface Lighting extends Uniforms { uCap: THREE.IUniform; uCapAt: THREE.IUniform; uHull: THREE.IUniform; uAxis: THREE.IUniform; uTurn: THREE.IUniform; uFrame: THREE.IUniform }
+export interface Skin { map: THREE.Texture | null; nrm: THREE.Texture | null; mr: THREE.Texture | null; up: boolean; shine?: THREE.Vector4; own?: Own }
+/** What a file says in numbers: they multiply its pictures, and stand alone where it has none. */
+export interface Own { dye: THREE.Vector3; grain: THREE.Vector2 }
+export const ownOf = (m: THREE.MeshStandardMaterial): Own => ({ dye: new THREE.Vector3(m.color.r, m.color.g, m.color.b), grain: new THREE.Vector2(m.roughness, m.metalness) })
+const UNTOLD = 0.3185
+const PLAIN_SHINE = new THREE.Vector4(0.04, 0.04, 0.04, 1)
+export const shineOf = (m: THREE.Material): THREE.Vector4 => { const { specularIntensity: k, specularColor: c } = m as THREE.MeshPhysicalMaterial; return k === undefined || !c ? PLAIN_SHINE : new THREE.Vector4(Math.min(1, 0.04 * c.r) * k, Math.min(1, 0.04 * c.g) * k, Math.min(1, 0.04 * c.b) * k, k) }
+export const workMaterial = (u: Uniforms, s: Skin, finish: THREE.Vector4 | null = null) => raw(WORK_VS, finish ? finished(WORK_FS) : WORK_FS, { uDull: { value: 1 }, ...u, ...(finish && { uFinish: { value: finish } }), uMap: { value: s.map }, uNrm: { value: s.nrm }, uMR: { value: s.mr }, uHas: { value: new THREE.Vector4(s.map ? 1 : 0, s.nrm ? 1 : 0, s.mr ? 1 : 0, s.up ? 1 : -1) }, uDye: { value: s.own?.dye ?? new THREE.Vector3().setScalar(s.map ? 1 : UNTOLD) }, uGrain: { value: s.own?.grain ?? new THREE.Vector2(s.mr ? 1 : 0.5, 1) }, uShine: { value: s.shine ?? PLAIN_SHINE } }, { defines: u.uDisc ? { DISC: '' } : {}, side: THREE.DoubleSide })
+
+/** The glass of a work, such as that of a watch: known by the word on its material, for its mesh has the name of the whole work. Seen through, with the room mirrored in it. */
+export const isGlass = (m: { name: string; transparent: boolean }) => m.name === 'glass' && m.transparent
+export const workGlass = (u: Uniforms) => glassMaterial(u, u as Lighting, new THREE.Vector2(-1, 0))
+
+export interface Cover { colour: THREE.IUniform | null; normal: THREE.IUniform | null; orm: THREE.IUniform | null; rm: boolean; metres: [number, number]; normalScale: number; tint: [number, number, number]; rough: number; metal: number; f0: number; cut: number; glow: [number, number, number] | null; glowAll: [number, number, number] | null; twoSided: boolean; adds?: boolean; breathes?: boolean }
+export interface Kind { cut?: boolean; beams?: boolean; two?: boolean; few?: boolean }
+export const ALWAYS: readonly Kind[] = [{}, { cut: true }, { beams: true }, { beams: true, cut: true }, { two: true }, { two: true, cut: true }]
+/** The lowest floor has lamps and two panoramas at once. Its program is built with the others once that floor is open, and by nobody before. */
+export const WITH_FIRE: readonly Kind[] = [{ beams: true, two: true }]
+/** The open air has many lamps far apart. Built up front once visitors may go out. */
+export const WITH_AIR: readonly Kind[] = [{ few: true }, { few: true, cut: true }]
+export const kindsAt = (fire: boolean, air = false): readonly Kind[] => [...ALWAYS, ...(fire ? WITH_FIRE : []), ...(air ? WITH_AIR : [])]
+export function kindOf(s: Pick<Cover, 'colour' | 'normal' | 'orm' | 'rm' | 'cut'>, light: Record<string, unknown>): Record<string, string> {
+  const d: Record<string, string> = {}; for (const [name, on] of [['COLOUR', s.colour], ['NORMAL', s.normal], ['ORM', s.orm], ['RM', s.rm], ['CUT', s.cut], ['TWO', light.uCap2], ['BEAMS', light.uBeam && !light.uFew], ['FEW', light.uFew]] as const) if (on) d[name] = ''
+  return d
+}
+const NO_FIRE: Uniforms = { uNear: { value: (() => { const t = new THREE.Data3DTexture(new Uint8Array(4), 1, 1, 1); t.needsUpdate = true; return t })() }, uNearLow: { value: new THREE.Vector3() }, uNearPer: { value: new THREE.Vector3() }, uNearTone: { value: new THREE.Vector3() } }
+export function roomMaterial(u: Uniforms, light: Lighting, map: THREE.IUniform, s: Cover, part: THREE.IUniform, shake: Uniforms | null = null, outer: { axis: readonly [number, number]; shell: boolean } | null = null, folk: Uniforms | null = null, floor: Uniforms | null = null, glints: Uniforms | null = null) {
+  if (s.adds && s.colour) return raw(ROOM_VS, ADD_FS, { ...u, uFrame: light.uFrame, uColour: s.colour, uTile: { value: new THREE.Vector2(1 / s.metres[0], 1 / s.metres[1]) }, uGlow: { value: new THREE.Vector3(...(s.glow ?? [1, 1, 1])) } }, { side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcColorFactor })
+  const more = { ...(s.breathes && (s.glow || s.glowAll) ? { BREATHES: '' } : {}), ...(shake ? { SHAKES: '' } : {}), ...(folk ? { FOLK: '' } : {}), ...(floor ? { POLISHED: '', ...(floor.uFarAt && { MANY: '' }) } : {}), ...(glints ? { GLINTS: '' } : {}), ...(outer ? { OUTER: '', ...(outer.shell ? { SHELL: '' } : {}) } : {}) }
+  const byAlpha = !s.glowAll && !!s.glow && !!s.colour && !s.cut, g = s.glowAll ?? (byAlpha ? s.glow! : [0, 0, 0])
+  return raw(ROOM_VS, ROOM_FS, { ...u, ...NO_FIRE, ...light, ...shake, ...folk, ...floor, ...glints, ...(outer && { uBell: { value: new THREE.Vector3(...outer.axis, outer.shell ? 0 : 1) } }), uLight: map, uPart: part, uColour: s.colour ?? NONE, uNormal: s.normal ?? NONE, uOrm: s.orm ?? NONE, uTile: { value: new THREE.Vector2(1 / s.metres[0], 1 / s.metres[1]) }, uFlat: { value: new THREE.Vector4(s.rough, s.metal, s.normalScale, s.f0) }, uTint: { value: new THREE.Vector3(...s.tint) }, uGlow: { value: new THREE.Vector3(...g) }, uCut: { value: new THREE.Vector2(s.cut, byAlpha ? 1 : 0) } }, { defines: { ...kindOf(s, light), ...(light.uDisc && { DISC: '' }), ...more }, side: s.twoSided ? THREE.DoubleSide : THREE.FrontSide, alphaToCoverage: !!s.cut })
+}
+const NONE: THREE.IUniform = { value: null }

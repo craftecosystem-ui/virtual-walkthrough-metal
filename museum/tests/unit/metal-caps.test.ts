@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import { test } from 'node:test'
+import { capFaults, capOf, capsOf, pairOf, type Cap } from '../../src/metal/engine/caps'
+import { LOOK } from '../../src/metal/engine/metal'
+
+type V3 = [number, number, number]
+const axis: [number, number] = [14.6185, 35.2922], RAD = Math.PI / 180
+const from = (az: number, r: number, y: number): V3 => [axis[0] + r * Math.sin(az * RAD), y, axis[1] - r * Math.cos(az * RAD)]
+const one = { file: 'cap-1.npy', at: [axis[0], 3, axis[1]] as V3 }, two = { file: 'cap-2.npy', at: from(45, 7.6, 3.4) }
+const gold = (JSON.parse(fs.readFileSync(new URL('../../scripts/rooms/captures.json', import.meta.url), 'utf8')) as Record<string, Record<string, { parts?: string[]; turns?: boolean }>>).gold
+const room = { hull: { axis }, skins: { hem: {}, night: {}, dome: {}, panel: {}, drops: {}, floor: {} }, captures: [one, two] }
+
+test('one panorama serves every skin, and nothing is mixed', () => { for (const caps of [[], [one]]) { assert.equal(capOf(caps, 'night'), 0); assert.equal(pairOf(caps), -1) } })
+test('two panoramas without parts are mixed by distance, as before', () => { assert.equal(capOf([one, two], 'night'), 0); assert.equal(pairOf([one, two]), 1) })
+test('the wall of the Gold Bell takes the second panorama and all else the first', () => {
+  const caps = capsOf(room, gold); for (const k of ['hem', 'night', 'dome', 'panel']) assert.equal(capOf(caps, k), 1, k); for (const k of ['drops', 'floor', 'jewels']) assert.equal(capOf(caps, k), 0, k)
+  assert.equal(pairOf(caps), -1, 'a panorama for parts is never mixed into the room'); assert.deepEqual(caps[1].turns, axis); assert.equal(caps[0].turns, undefined); assert.deepEqual(capFaults(room, gold), [])
+})
+test('what the room says itself goes before the choice kept here', () => assert.deepEqual(capsOf({ ...room, captures: [one, { ...two, parts: ['floor'] }] }, gold)[1].parts, ['floor']))
+test('a choice that cannot hold stops the packing', () => {
+  const told = (...captures: object[]) => capFaults({ ...room, captures: captures as Cap[] }).join()
+  assert.match(told(one, { ...two, parts: ['wall'] }), /no skin "wall"/); assert.match(told({ ...one, parts: ['hem'] }), /first one/); assert.match(told(one, { ...two, parts: ['hem'] }, { ...two, file: 'cap-3.npy', parts: ['hem'] }), /already mirrors "cap-2\.npy"/)
+  assert.match(told({ ...one, turns: true }), /no bearing/); assert.match(told(one, { ...two, parts: [] }), /empty/); assert.match(capFaults({ ...room, hull: null }, gold).join(), /no axis/); assert.match(capFaults({ ...room, captures: [one] }, gold).join(), /"cap-2\.npy" is not in the room/)
+})
+
+/** The turn as the shader has it, read from its own text. */
+const body = /vec3 round_\(vec3 p,vec3 r,vec3 at\)\{vec2 a=normalize\(p\.xz-uTurn\.xy\),b=normalize\(at\.xz-uTurn\.xy\);float c=dot\(a,b\),s=([^;]+);return vec3\(([^;]+)\);\}/.exec(LOOK)
+const round = (p: V3, r: V3, at: V3): V3 => {
+  assert.ok(body, 'the turn is written in another way now'); const flat = (q: V3) => { const x = q[0] - axis[0], y = q[2] - axis[1], l = Math.hypot(x, y); return { x: x / l, y: y / l } }, a = flat(p), b = flat(at), c = a.x * b.x + a.y * b.y
+  const s = new Function('a', 'b', `return ${body[1]}`)(a, b) as number; return new Function('c', 's', 'r', `return [${body[2]}]`)(c, s, { x: r[0], y: r[1], z: r[2] }) as V3
+}
+const near = (a: V3, b: V3, what: string) => a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < 1e-9, `${what}: ${a} is not ${b}`))
+test('a point of the wall sees the panorama from the bearing where it was taken', () => {
+  const at = two.at, out = (az: number): V3 => [Math.sin(az * RAD), 0, -Math.cos(az * RAD)], along = (az: number): V3 => [Math.cos(az * RAD), 0, Math.sin(az * RAD)]
+  for (const az of [0, 45, 100, 225, 330]) {
+    const p = from(az, 10.4, 6); near(round(p, out(az), at), out(45), `outwards at ${az}`); near(round(p, along(az), at), along(45), `along at ${az}`); near(round(p, [0, 1, 0], at), [0, 1, 0], 'upwards')
+    const q = round(p, [p[0] - axis[0], p[1], p[2] - axis[1]], at); near([q[0] + axis[0], q[1], q[2] + axis[1]], from(45, 10.4, 6), 'the point itself')
+  }
+})
+test('point and ray are both turned, so height and distance still count', () => {
+  assert.equal(LOOK.match(/p=round_\(p,p-x,(?:at|uCapAt)\)\+x;/g)?.length, 2); assert.ok(LOOK.indexOf('r=round_(p,r,at);') < LOOK.indexOf('p=round_(p,p-x,at)+x;'), 'the ray is turned from where the point was')
+})

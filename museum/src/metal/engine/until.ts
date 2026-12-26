@@ -1,0 +1,24 @@
+interface Shown<T> { at: number; lists: readonly (readonly T[])[] }
+/** Whether a piece that stands in for another room is shown: only while that room is not, and then only if the step it belongs to is the one shown. `cell` is null where the steps change as a whole. */
+export const standsIn = <T>(node: T, there: boolean, cell: Shown<T> | null) => !there && (!cell || !!cell.lists[cell.at]?.includes(node))
+
+/** The rooms a visitor may see. One that waits is packed and listed, but nobody has looked at it yet; until then its plain walls stand. */
+export const seen = <T extends { waits?: boolean }>(rooms: Readonly<Record<string, T>>): Record<string, T> => Object.fromEntries(Object.entries(rooms).filter(([, r]) => !r.waits))
+
+/** Which rooms hold a piece that stands in for another room: by the other room's name. */
+export function awaitedIn(rooms: Readonly<Record<string, { moves?: Readonly<Record<string, unknown>> }>>) {
+  const out = new Map<string, Set<string>>()
+  for (const [id, r] of Object.entries(rooms)) for (const how of Object.values(r.moves ?? {})) if (typeof how === 'string' && how.startsWith('until:')) { const k = how.slice(6); out.set(k, (out.get(k) ?? new Set()).add(id)) }
+  return out
+}
+
+/** A piece that stands in for a room is made to be seen from above. Who is down in the room gets its plain walls instead. */
+export const under = (above: number | undefined, y: number) => above !== undefined && y <= above
+
+/** A picture is good enough to take the place of a stand-in when it is there and at most one step coarser than the eye asks from where it is: two points of the screen to one of the picture. Where the eye asks for nothing, any step will do. */
+export const usable = (p: { top: number; want: number; aim(k: number): number }) => p.top <= 90 && (p.want > 90 || p.top <= p.aim(p.want + 1))
+
+/** The room to fetch next, from a list with the nearest first. A room that others stand in for lets them go first, unless the visitor is already in it. A holder that is not in the list, because it is here or failed just now, holds up nobody. */
+export function standFirst<T extends { k: number; s: { id: string } }>(list: readonly T[], awaited: ReadonlyMap<string, ReadonlySet<string>>): T | undefined {
+  const a = list[0], by = a && a.k >= 0 ? awaited.get(a.s.id) : undefined; return (by && list.find((x) => by.has(x.s.id))) ?? a
+}

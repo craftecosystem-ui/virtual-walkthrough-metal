@@ -1,0 +1,2 @@
+.mk { display: block; width: clamp(88px, 17.5vh, 190px); height: auto; margin: 0 auto 18px; overflow: visible; }
+@media (max-width: 640px) { .mk { width: clamp(88px, 16vh, 150px); margin-bottom: 12px; } }

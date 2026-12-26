@@ -1,0 +1,166 @@
+import * as THREE from 'three'
+import { ZSTDDecoder } from 'three/examples/jsm/libs/zstddec.module.js'
+import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js'
+import { Helpers, stepsOf, type Files } from './helpers'
+
+export type Kind = 'light' | 'cap' | 'skin'
+export type Source = string | Files
+interface Level { at: number; size: number; full: number }
+const ID = [0xab, 0x4b, 0x54, 0x58, 0x20, 0x32, 0x30, 0xbb, 0x0d, 0x0a, 0x1a, 0x0a], ROW = 24, HEAD = 80
+const FIRST: Record<Kind, number> = { skin: 96 << 10, light: 64 << 10, cap: 256 << 10 }
+
+const whole = (n: DataView, at: number) => n.getUint32(at, true) + n.getUint32(at + 4, true) * 2 ** 32
+
+export function levelsOf(b: Uint8Array) {
+  if (b.length < HEAD || ID.some((x, i) => b[i] !== x)) throw new Error('not a packed picture')
+  const v = new DataView(b.buffer, b.byteOffset, b.byteLength), n = Math.max(1, v.getUint32(40, true)); if (b.length < HEAD + n * ROW) throw new Error('too little of the picture')
+  const levels: Level[] = Array.from({ length: n }, (_, i) => ({ at: whole(v, HEAD + i * ROW), size: whole(v, HEAD + i * ROW + 8), full: whole(v, HEAD + i * ROW + 16) }))
+  return { w: v.getUint32(20, true), h: v.getUint32(24, true), faces: v.getUint32(36, true), levels }
+}
+
+export function fromLevel(b: Uint8Array, k: number): ArrayBuffer {
+  const v = new DataView(b.buffer, b.byteOffset, b.byteLength), { w, h, levels } = levelsOf(b), kept = levels.slice(k), about = v.getUint32(48, true), long = v.getUint32(52, true), start = HEAD + kept.length * ROW, size = kept.reduce((n, l) => n + l.size, start + long + 8)
+  const out = new Uint8Array(size), o = new DataView(out.buffer); out.set(b.subarray(0, HEAD)); out.set(b.subarray(about, about + long), start)
+  o.setUint32(20, Math.max(1, w >> k), true); o.setUint32(24, Math.max(1, h >> k), true); o.setUint32(40, kept.length, true); o.setUint32(48, start, true)
+  for (const at of [56, 60, 64, 68, 72, 76]) o.setUint32(at, 0, true)
+  let at = Math.ceil((start + long) / 8) * 8
+  for (let i = kept.length - 1; i >= 0; i--) { const l = kept[i], row = HEAD + i * ROW; out.set(b.subarray(l.at, l.at + l.size), at); for (const [q, x] of [[0, at], [8, l.size], [16, l.full]]) { o.setUint32(row + q, x, true); o.setUint32(row + q + 4, 0, true) } at += l.size }
+  return out.buffer.slice(0, at)
+}
+
+const zstd = new ZSTDDecoder()
+export interface Mask { data: Uint8Array<ArrayBuffer>; w: number; h: number }
+export async function withPart(b: Uint8Array, part: Uint8Array): Promise<{ file: ArrayBuffer; mask: Mask }> {
+  await zstd.init()
+  const v = new DataView(b.buffer, b.byteOffset, b.byteLength), { w, h, levels } = levelsOf(b), about = v.getUint32(48, true), long = v.getUint32(52, true), p = new DataView(part.buffer, part.byteOffset, part.byteLength)
+  if (part.length < 24 || p.getUint32(0, true) !== 0x54524150 || p.getUint32(4, true) !== 1 || p.getUint32(8, true) !== w || p.getUint32(12, true) !== h) throw new Error('not a part of this picture')
+  const tile = p.getUint32(16, true), count = p.getUint32(20, true), row = w / 4, tx = row / tile, ty = h / 4 / tile, all = zstd.decode(part.subarray(24), tx * ty + count * tile * tile * 16), mask = new Uint8Array(all.subarray(0, tx * ty)), finest = new Uint8Array(row * (h / 4) * 16)
+  let from = tx * ty; if (count) { finest.set(all.subarray(from, from + 16)); for (let n = 16; n < finest.length; n *= 2) finest.copyWithin(n, 0, Math.min(n, finest.length - n)) }
+  for (let i = 0; i < mask.length; i++) if (mask[i]) for (let j = 0; j < tile; j++) { finest.set(all.subarray(from, from + tile * 16), ((Math.floor(i / tx) * tile + j) * row + (i % tx) * tile) * 16); from += tile * 16 }
+  if (from !== all.length) throw new Error('the part does not fit its mask')
+  const zipped = v.getUint32(44, true) === 2, data = [finest, ...levels.slice(1).map((l) => { const x = b.subarray(l.at, l.at + l.size); return zipped ? zstd.decode(x, l.full) : x })], start = HEAD + data.length * ROW; let at = Math.ceil((start + long) / 16) * 16
+  const out = new Uint8Array(data.reduce((n, d) => n + Math.ceil(d.length / 16) * 16, at)), o = new DataView(out.buffer); out.set(b.subarray(0, HEAD)); out.set(b.subarray(about, about + long), start); o.setUint32(44, 0, true); o.setUint32(48, start, true); for (const x of [56, 60, 64, 68, 72, 76]) o.setUint32(x, 0, true)
+  for (let i = data.length - 1; i >= 0; i--) { out.set(data[i], at); for (const [q, x] of [[0, at], [8, data[i].length], [16, data[i].length]]) { o.setUint32(HEAD + i * ROW + q, x, true); o.setUint32(HEAD + i * ROW + q + 4, 0, true) } at += Math.ceil(data[i].length / 16) * 16 }
+  return { file: out.buffer, mask: { data: mask, w: tx, h: ty } }
+}
+
+export class Picture {
+  readonly mask: THREE.IUniform<THREE.Texture> = { value: WHOLE }
+  part: string | null = null
+  readonly held: THREE.IUniform<THREE.Texture | null>
+  w = 0
+  h = 0
+  levels: Level[] = []
+  top = 99
+  want = 99
+  gate = 99
+  near = 1e9
+  users = 1
+  busy = false
+  failed = 0
+  got: Uint8Array | null = null
+  open = 0
+  loose = 0
+  round = 0
+  gateRound = 0
+  readonly url: string
+  readonly files: Files | null
+  readonly steps: number[]
+  constructor(source: Source, readonly kind: Kind, readonly empty: THREE.Texture) { this.held = { value: empty }; this.files = typeof source === 'string' ? null : source; this.steps = this.files ? stepsOf(this.files).map(([k]) => k) : []; this.url = typeof source === 'string' ? source : stepsOf(source)[0][1]; if (this.files) { this.w = this.files.w; this.h = this.files.h } }
+  get known() { return this.files !== null || this.levels.length > 0 }
+  get rest() { return this.aim(Math.max(0, Math.ceil(Math.log2(Math.max(this.w, this.h) / 512)))) }
+  fits(k: number) { return ((this.w >> k) % 4 === 0 && (this.h >> k) % 4 === 0) || k === 0 }
+  aim(k: number) { if (this.files) return this.steps.find((s) => s <= k) ?? 0; let l = Math.max(0, Math.min(k, this.levels.length - 1)); while (l > 0 && !this.fits(l)) l--; return l }
+  get short() { return this.top > 90 || this.top > this.aim(this.gate) }
+  get lacks() { return !this.known || this.aim(this.want) < this.top }
+  get cut() { return this.mask.value !== WHOLE }
+  get bytes() { const top = this.cut ? 0 : this.top; return top > 90 ? 0 : (4 / 3) * (this.w >> top) * (this.h >> top) * (this.kind === 'cap' ? 6 : 1) }
+}
+
+const plain = (cube: boolean, v: [number, number, number, number]) => {
+  const px = () => new Uint8Array([...v]), t = cube ? new THREE.CubeTexture(Array.from({ length: 6 }, () => new THREE.DataTexture(px(), 1, 1)) as unknown as HTMLImageElement[]) : new THREE.DataTexture(px(), 1, 1)
+  t.needsUpdate = true; return t
+}
+const WHOLE = plain(false, [255, 255, 255, 255])
+const masked = (m: Mask) => { const t = new THREE.DataTexture(m.data, m.w, m.h, THREE.RedFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.unpackAlignment = 1; t.needsUpdate = true; return t }
+
+export class Pictures {
+  private ktx: KTX2Loader
+  private all = new Map<string, Picture>()
+  private empty = { skin: plain(false, [128, 128, 128, 255]), light: plain(false, [40, 36, 32, 255]), cap: plain(true, [40, 36, 32, 255]) }
+  private busy = 0
+  private dead = false
+  private line: Promise<unknown> = Promise.resolve()
+  sent = 0
+  private helpers: Helpers | null = null
+  readonly ready: Promise<void>
+  constructor(private gl: THREE.WebGLRenderer, private sharp: number) {
+    this.ktx = new KTX2Loader().setTranscoderPath('/basis/').setWorkerLimit(3).detectSupport(gl)
+    const h = Helpers.can(gl) ? new Helpers() : null; this.ready = h ? h.up.then((ok) => { if (ok && !this.dead) this.helpers = h; else h.stop() }) : Promise.resolve()
+  }
+  get helped() { return this.helpers !== null }
+
+  take(source: Source, kind: Kind): Picture {
+    const p = new Picture(source, kind, this.empty[kind]), had = this.all.get(p.url); if (had) { had.users++; return had }
+    this.all.set(p.url, p); return p
+  }
+  give(p: Picture) { if (--p.users > 0) return; this.all.delete(p.url); this.free(p); p.got = null }
+  private free(p: Picture) { if (p.held.value && p.held.value !== p.empty) p.held.value.dispose(); p.held.value = p.empty; p.top = 99; this.unmask(p, WHOLE) }
+  private unmask(p: Picture, to: THREE.Texture) { const old = p.mask.value; p.mask.value = to; if (old !== WHOLE) old.dispose() }
+
+  private async part(url: string, from: number, to: number): Promise<{ from: number; b: Uint8Array }> {
+    const r = await fetch(url, { headers: { Range: `bytes=${from}-${to - 1}` } }); if (!r.ok) throw new Error(`${r.status} ${url}`)
+    const b = new Uint8Array(await r.arrayBuffer()); this.sent += b.length; return { from: r.status === 206 ? from : 0, b }
+  }
+  private async reach(p: Picture, to: number) {
+    const had = p.got?.length ?? 0; if (had >= to) return
+    const { from, b } = await this.part(p.url, had, to); if (!from) { p.got = b; return }
+    const all = new Uint8Array(from + b.length); all.set(p.got!); all.set(b, from); p.got = all
+  }
+  private async whole_(url: string) { const r = await fetch(url); if (!r.ok) throw new Error(`${r.status} ${url}`); const b = new Uint8Array(await r.arrayBuffer()); this.sent += b.length; return b }
+  private async made(p: Picture, lower?: number): Promise<{ t: THREE.Texture; k: number } | null> {
+    const f = p.files, k = lower ?? (p.top > 90 ? p.aim(p.gate) : p.aim(p.want)); if (lower === undefined && k >= p.top) return null
+    return { t: await this.helpers!.texture(f!, k), k }
+  }
+  private async unpacked(p: Picture, lower?: number): Promise<{ t: THREE.Texture; k: number; mask?: Mask } | null> {
+    if (!p.known) { await this.reach(p, FIRST[p.kind]); const l = levelsOf(p.got!); p.w = l.w; p.h = l.h; p.levels = l.levels }
+    const have = p.got?.length ?? 0, here = p.levels.findIndex((l) => l.at + l.size <= have), gate = p.gate < 90 ? p.aim(p.gate) : 0, want = p.top > gate ? Math.max(gate, p.aim(p.want)) : p.aim(p.want), first = here >= 0 && p.top > 90 ? p.aim(here) : 99, k = lower ?? (first < 90 && first > want && p.levels[first].at + p.levels[first].size <= have ? first : want); if (lower === undefined && k >= p.top) return null
+    const last = p.levels[k], read = (b: ArrayBuffer) => new Promise<THREE.Texture>((ok, no) => this.ktx.parse(b, ok as (t: THREE.CompressedTexture) => void, no)), part = lower === undefined && k === 1 && k === gate && p.part ? this.whole_(p.part) : null; await this.reach(p, last.at + last.size); if (this.dead || !p.users) return null
+    if (part) try { const { file, mask } = await withPart(p.got!, await part); if (this.dead || !p.users) return null; return { t: await read(file), k, mask } } catch (x) { console.warn('[metal] part of the light not here', p.part, x) }
+    const t = await read(fromLevel(p.got!, k)); if (k === 0) p.got = null; return { t, k }
+  }
+  private async bring(p: Picture, lower?: number) {
+    p.busy = true; this.busy++
+    try {
+      const got = await (p.files ? this.made(p, lower) : this.unpacked(p, lower)); if (!got) return; const { t, k } = got, mask = (got as { mask?: Mask }).mask; if (this.dead || !p.users) { t.dispose(); return }
+      t.wrapS = t.wrapT = p.kind === 'skin' ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.anisotropy = p.kind === 'skin' ? this.sharp : 1; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter
+      await (this.line = this.line.then(next)); if (this.dead || !p.users) { t.dispose(); return }
+      this.gl.initTexture(t); this.lighten(t); const old = p.held.value, was = p.top, cut = p.cut; p.held.value = t; p.top = k; if (mask || cut) this.unmask(p, mask ? masked(mask) : WHOLE); if (old && old !== p.empty) old.dispose(); if (was < 90 && k < was && !cut && !mask) { p.open = was - k; this.soften(p) } p.loose = 0
+      p.failed = 0
+    } catch (x) { p.failed = performance.now(); console.warn('[metal] picture not here', p.url, x) } finally { p.busy = false; this.busy-- }
+  }
+  private lighten(t: THREE.Texture) { const c = t as THREE.CompressedTexture; if (Array.isArray(c.mipmaps)) c.mipmaps = []; if (Array.isArray(t.image)) for (const f of t.image as { mipmaps?: unknown[] }[]) f.mipmaps = [] }
+  private soften(p: Picture) {
+    const gl = this.gl.getContext() as WebGL2RenderingContext, to = p.kind === 'cap' ? gl.TEXTURE_CUBE_MAP : gl.TEXTURE_2D, own = (this.gl.properties.get(p.held.value) as { __webglTexture?: WebGLTexture }).__webglTexture; if (!own) return
+    this.gl.state.activeTexture(gl.TEXTURE15); this.gl.state.bindTexture(to, own); gl.texParameterf(to, gl.TEXTURE_MIN_LOD, p.open > 0 ? p.open : -1000)
+  }
+  step(dt: number) { for (const p of this.all.values()) if (p.open > 0) { p.open = Math.max(0, p.open - dt * 2.5); this.soften(p) } }
+
+  stream(most = 6) {
+    if (this.busy >= most) return
+    const now = performance.now(), list = [...this.all.values()].filter((p) => !p.busy && p.want < 90 && p.lacks && (!p.failed || now - p.failed > 8000)).sort((a, b) => Number(a.known) - Number(b.known) || a.near - b.near)
+    for (const p of list) { if (this.busy >= most) return; void this.bring(p) }
+  }
+  trim(most: number) {
+    if (this.busy || this.weight <= most) return; const now = performance.now(); let best: Picture | null = null, to = 0, gain = 0
+    for (const p of this.all.values()) { if (p.top > 90 || (p.files && p.steps.length < 2)) continue; const k = p.want > 90 ? p.rest : p.aim(p.want); if (k <= p.top) { p.loose = 0; continue } p.loose ||= now; if (now - p.loose < 5000) continue; const g = p.bytes * (1 - 4 ** (p.top - k)); if (g > gain) { gain = g; best = p; to = k } }
+    if (best) void this.bring(best, to)
+  }
+  get idle() { return !this.busy }
+  get weight() { let n = 0; for (const p of this.all.values()) n += p.bytes; return n }
+  get list() { return [...this.all.values()] }
+  dispose() { this.dead = true; for (const p of this.all.values()) this.free(p); this.all.clear(); for (const t of Object.values(this.empty)) t.dispose(); this.ktx.dispose(); this.helpers?.stop() }
+  get blank() { return this.empty }
+  get whole() { return WHOLE }
+}
+const next = () => new Promise<void>((r) => { let done = false; const go = () => { if (!done) { done = true; r() } }; requestAnimationFrame(go); setTimeout(go, 60) })

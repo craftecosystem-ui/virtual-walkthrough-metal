@@ -1,0 +1,28 @@
+import type { AltLang, Lang } from './core'
+
+export type Field = 'title' | 'making' | 'text' | 'found' | 'unknown' | 'maker' | 'date' | 'place' | 'material' | 'changed'
+export type Written = Partial<Record<Field, string>>
+export interface Labels { words: Record<string, string>; works: Record<string, Written> }
+export type Measure = 'height' | 'width' | 'depth' | 'length' | 'diameter' | 'thickness' | 'grams' | 'kilograms'
+export interface Facts { size: [Measure, number][]; holder: string | null; number: string | null; author: string; changes: string[]; sources: [name: string, link: string][]; /** The whole line owed to the makers and the museum, shown word for word. */ credit: string; licence: string; licenceLink: string; link: string }
+export interface Said { s: string; lang: Lang }
+export interface Book { word: (k: string) => Said; work: (id: string) => Partial<Record<Field, Said>> | null; facts: (id: string) => Facts | null; body: (id: string) => string | null }
+
+const EN = () => import('./labels/en.json').then((m) => m.default as Labels)
+const ALT: Record<AltLang, () => Promise<Labels>> = { hi: () => import('./labels/hi.json').then((m) => m.default as Labels), bn: () => import('./labels/bn.json').then((m) => m.default as Labels) }
+const FACTS = () => import('./labels/facts.json').then((m) => m.default as unknown as Record<string, Facts>)
+const BODY: Field[] = ['title', 'place', 'date', 'material']
+export const bodyOf = (w: Written) => [w.making, w.text].filter(Boolean).join(' ')
+
+export async function stringsOf(l: AltLang): Promise<Record<string, string>> {
+  const [en, own] = await Promise.all([EN(), ALT[l]()]), out: Record<string, string> = {}
+  for (const [id, w] of Object.entries(own.works)) { const e = en.works[id]; if (!e) continue; for (const k of BODY) if (e[k] && w[k]) out[e[k]!] = w[k]!; if (w.making && w.text) out[bodyOf(e)] = bodyOf(w) }
+  return out
+}
+export async function bookIn(l: Lang): Promise<Book> {
+  const [en, own, facts] = await Promise.all([EN(), l === 'en' ? null : ALT[l](), FACTS()]), say = (e: string, s?: string): Said => (s ? { s, lang: l } : { s: e, lang: 'en' })
+  return {
+    word: (k) => say(en.words[k] ?? k, own?.words[k]), facts: (id) => facts[id] ?? null, body: (id) => (en.works[id] ? bodyOf(en.works[id]) : null),
+    work: (id) => { const e = en.works[id]; return e ? (Object.fromEntries(Object.entries(e).map(([k, s]) => [k, say(s, own?.works[id]?.[k as Field])])) as Partial<Record<Field, Said>>) : null },
+  }
+}

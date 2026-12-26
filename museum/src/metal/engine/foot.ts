@@ -1,0 +1,45 @@
+import * as THREE from 'three'
+import { shadeMaterial } from './rest'
+
+/** How much of the light a work keeps from the surface it stands on: 0 none to 255 all, over a rectangle in metres. */
+export interface Foot { data: Uint8Array; size: number; min: [x: number, z: number]; max: [x: number, z: number] }
+export const SIZE = 48
+/** The light of a room is stored in points about so wide. What is wider than this lies in it already. */
+const STORED = 0.02
+
+/** `at`: points of the work, `y`: the height of the surface below it, all in metres. Each point is a small level lid over the surface; the share of the sky it hides is reckoned, and only what the stored light is too coarse to hold is kept. */
+export function footOf(at: ArrayLike<number>, y: number): Foot | null {
+  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity
+  for (let i = 0; i < at.length; i += 3) { if (at[i + 1] - y > STORED * 1.5) continue; x0 = Math.min(x0, at[i]); x1 = Math.max(x1, at[i]); z0 = Math.min(z0, at[i + 2]); z1 = Math.max(z1, at[i + 2]) }
+  if (!(x1 >= x0)) return null
+  const wide = Math.max(x1 - x0, z1 - z0, 0.004), pad = Math.min(STORED, Math.max(0.004, wide * 0.25)), cell = (wide + 2 * pad) / SIZE, left = (x0 + x1 - wide) / 2 - pad, back = (z0 + z1 - wide) / 2 - pad, low = new Float32Array(SIZE * SIZE).fill(Infinity)
+  for (let i = 0; i < at.length; i += 3) { const h = Math.max(0, at[i + 1] - y); if (h > STORED * 1.5) continue; const x = Math.floor((at[i] - left) / cell), z = Math.floor((at[i + 2] - back) / cell); if (x >= 0 && z >= 0 && x < SIZE && z < SIZE) low[z * SIZE + x] = Math.min(low[z * SIZE + x], h) }
+  const hid = new Float32Array(SIZE * SIZE), share = (cell * cell) / Math.PI, least = cell * 0.6
+  for (let k = 0; k < low.length; k++) {
+    if (low[k] === Infinity) continue; const h = Math.max(low[k], least), h2 = h * h, far = Math.min(SIZE, Math.ceil((h * 4) / cell)), X = k % SIZE, Z = (k / SIZE) | 0
+    for (let z = Math.max(0, Z - far); z <= Math.min(SIZE - 1, Z + far); z++) for (let x = Math.max(0, X - far); x <= Math.min(SIZE - 1, X + far); x++) { const q = h2 + ((x - X) ** 2 + (z - Z) ** 2) * cell * cell; hid[z * SIZE + x] += (share * h2) / (q * q) }
+  }
+  for (let k = 0; k < hid.length; k++) hid[k] = Math.min(1, hid[k])
+  const r = Math.max(1, Math.round(STORED / cell / 2)), once = (from: Float32Array, step: number, line: number) => { const b = new Float32Array(from.length); for (let l = 0; l < SIZE; l++) for (let i = 0; i < SIZE; i++) { let s = 0; for (let j = Math.max(0, i - r); j <= Math.min(SIZE - 1, i + r); j++) s += from[l * line + j * step]; b[l * line + i * step] = s / (2 * r + 1) } return b }
+  const coarse = once(once(hid, 1, SIZE), SIZE, 1), data = new Uint8Array(SIZE * SIZE)
+  for (let k = 0; k < data.length; k++) { const x = k % SIZE, z = (k / SIZE) | 0, rim = Math.min(1, Math.min(x, z, SIZE - 1 - x, SIZE - 1 - z) / 3), kept = (1 - Math.min(0.97, hid[k])) / (1 - Math.min(0.9, coarse[k])); data[k] = Math.round(255 * rim * Math.min(0.9, Math.max(0, 1 - kept))) }
+  return { data, size: SIZE, min: [left, back], max: [left + cell * SIZE, back + cell * SIZE] }
+}
+
+/** The level triangles of a surface at one height, inside a rectangle or touching it. Corners of triangles in, the same out. */
+export function levelAt(at: ArrayLike<number>, y: number, min: readonly [number, number], max: readonly [number, number], off = 0.0015): number[] {
+  const out: number[] = []
+  for (let i = 0; i + 8 < at.length; i += 9) {
+    if (Math.abs(at[i + 1] - y) > off || Math.abs(at[i + 4] - y) > off || Math.abs(at[i + 7] - y) > off) continue
+    if (Math.max(at[i], at[i + 3], at[i + 6]) < min[0] || Math.min(at[i], at[i + 3], at[i + 6]) > max[0] || Math.max(at[i + 2], at[i + 5], at[i + 8]) < min[1] || Math.min(at[i + 2], at[i + 5], at[i + 8]) > max[1]) continue
+    for (let k = 0; k < 9; k++) out.push(at[i + k])
+  }
+  return out
+}
+
+/** The dark seam under a work, laid on the very triangles of its stand, so that it never hangs over an edge. */
+export function footMesh(f: Foot, level: readonly number[]): THREE.Mesh {
+  const g = new THREE.BufferGeometry(), uv = new Float32Array((level.length / 3) * 2), t = new THREE.DataTexture(f.data as Uint8Array<ArrayBuffer>, f.size, f.size, THREE.RedFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true
+  for (let i = 0; i < level.length / 3; i++) { uv[i * 2] = (level[i * 3] - f.min[0]) / (f.max[0] - f.min[0]); uv[i * 2 + 1] = (level[i * 3 + 2] - f.min[1]) / (f.max[1] - f.min[1]) }
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(level), 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); const m = new THREE.Mesh(g, shadeMaterial(t)); m.name = 'foot'; m.renderOrder = -1; m.matrixAutoUpdate = false; return m
+}

@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import { test } from 'node:test'
+import { LIMITS, levelled, placed, rowsOf, strangers, weighed } from '../../scripts/rooms/stands.mjs'
+
+const plan = JSON.parse(fs.readFileSync('src/metal/world/drawn.json', 'utf8')) as { stands: { id: string; room: string; x: number; z: number; r: number; floor: number }[] }
+const own = plan.stands.filter((s) => s.room === 'gold'), told = Object.fromEntries(own.map((s) => [s.id, { top: 1.1 }])), rows = () => own.map(({ id, x, z }) => ({ id, x, z })), say = (list: unknown, stands: Record<string, { top?: number; at?: number[] }> = told) => placed(plan, 'gold', list, stands).faults.join('; ')
+
+test('a list moves the stands of its room and nothing else', () => {
+  const list = rows(); list[1].x += 0.3; const r = placed(plan, 'gold', list, told); assert.deepEqual(r.faults, [])
+  assert.deepEqual(r.plan.stands.filter((s, i) => JSON.stringify(s) !== JSON.stringify(plan.stands[i])).map((s) => s.id), ['gold-2']); assert.deepEqual(r.plan.stands.map((s) => s.id), plan.stands.map((s) => s.id))
+})
+test('an array, a whole plan and a table of names are all read', () => {
+  assert.equal(say(rows()), ''); assert.equal(say(plan), ''); assert.equal(say(Object.fromEntries(rows().map(({ id, x, z }) => [id, { x, z }]))), ''); assert.throws(() => rowsOf(7), /must be/); assert.throws(() => rowsOf({}), /must be/)
+})
+test('a stand that is missing, unknown, doubled or without numbers is named', () => {
+  assert.match(say(rows().filter((r) => r.id !== 'gold-7')), /^gold-7: missing from the list of positions$/); assert.match(say(rows().map((r) => (r.id === 'gold-7' ? { ...r, id: 'gold-77' } : r))), /gold-77: no such stand in gold; known are gold-1, .*gold-7: missing/)
+  assert.match(say([...rows(), rows()[3]]), /gold-4: named twice/); assert.match(say(rows().map((r) => (r.id === 'gold-5' ? { ...r, x: NaN } : r))), /gold-5: x must be a number/); assert.match(say(rows().map((r) => (r.id === 'gold-5' ? { x: r.x, z: r.z } : r))), /row 5 has no name.*gold-5: missing/)
+  assert.match(say(rows().map((r) => (r.id === 'gold-5' ? { ...r, x: 0, z: 0 } : r))), /gold-5: \(0, 0\) lies outside gold/); assert.match(say(rows().map((r) => (r.id === 'gold-5' ? { ...rows()[3], id: 'gold-5' } : r))), /gold-4 and gold-5 stand at the same place/)
+})
+test('the file of the room must name the same stands', () => {
+  const less = Object.fromEntries(Object.entries(told).filter(([k]) => k !== 'gold-9')); assert.match(say(rows(), less), /gold-9: missing from the stands of room.json/); assert.match(say(rows(), { ...told, 'gold-12': { top: 1 } }), /gold-12: in room.json/); assert.match(say(rows(), { ...told, 'gold-2': {} }), /gold-2: .*how high/); assert.match(say(rows(), { ...told, 'gold-2': { top: 1, at: [14, 35] } }), /gold-2: room.json puts it/)
+})
+test('a room over its limits is stopped, one at the limit is not', () => {
+  const good = { near: 118330, middle: 76970, far: 24693, light: [2048, 2048] }, on = (q: object) => weighed({ ...good, ...q }).faults.join('; ')
+  assert.equal(on({}), ''); assert.equal(on({ near: LIMITS.near }), ''); assert.match(on({ near: LIMITS.near + 1 }), /250,001 triangles/); assert.match(on({ far: LIMITS.far + 1 }), /far\.glb has 30,001/); assert.match(on({ middle: LIMITS.middle + 1 }), /middle step/); assert.match(on({ light: null }), /light\.npy is missing/); assert.match(on({ light: [8192, 8192] }), /4096 a side/); assert.match(on({ near: 0 }), /missing or empty/)
+})
+test('a picture of numbers that is cut off is refused, not read as black', async () => {
+  const { npy } = await import('../../scripts/rooms/kit.mjs' as string) as { npy: (f: string) => { w: number; h: number } }, os = await import('node:os'), f = `${fs.mkdtempSync(`${os.tmpdir()}/npy-`)}/a.npy`, head = "{'descr': '<f2', 'fortran_order': False, 'shape': (2, 3, 3), }".padEnd(117) + '\n', b = Buffer.alloc(10 + head.length + 36); b.write('\x93NUMPY\x01\x00', 'latin1'); b.writeUInt16LE(head.length, 8); b.write(head, 10, 'latin1')
+  fs.writeFileSync(f, b); assert.equal(npy(f).w, 3); fs.writeFileSync(f, b.subarray(0, -2)); assert.throws(() => npy(f), /cut off/); fs.rmSync(f)
+})
+test('a stand that tells the small and the large place gives both to the engine', () => {
+  const small = { file: 'a', at: [1, 1.34, 2], turn: 40, pose: null, shift: [0, 0, 0.01] }, large = { file: 'a-large', at: [1.1, 1.4, 2.1], turn: 40, pose: null, shift: [0, 0, 0.1], scale: 12 }, s = levelled({ 'gold-9': { top: 1.3, small, large, pose: null }, 'gold-1': { top: 1 } })!
+  assert.deepEqual(s['gold-9'], { top: 1.34, at: [1, 2], turn: 40, shift: [0, 0, 0.01], work: 'a', large: { file: 'a-large', at: [1.1, 1.4, 2.1], turn: 40, shift: [0, 0, 0.1], scale: 12 } }); assert.deepEqual(s['gold-1'], { top: 1 })
+  const here = [{ id: 'a', slot: 'gold-9' }]; assert.deepEqual(strangers(s, here, () => 'The large coin is enlarged twelve times.'), []); assert.match(strangers(s, here, () => 'The large coin is enlarged ten times.').join(), /does not say that it is enlarged 12 times/); assert.match(strangers(s, [{ id: 'b', slot: 'gold-9' }]).join(), /was built for a, the collection has b/)
+})

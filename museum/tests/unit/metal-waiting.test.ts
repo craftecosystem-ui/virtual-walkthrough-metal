@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import { test } from 'node:test'
+import { chosen, mirrored } from '../../scripts/rooms/names.mjs'
+import { seen } from '../../src/metal/engine/until'
+import { en } from '../../src/metal/i18n/en'
+import { OURS, oursAt } from '../../src/metal/world/ours'
+
+const json = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8'))
+test('a room that waits is not shown, and every waiting room is marked in the list', () => {
+  assert.deepEqual(Object.keys(seen({ a: { waits: true }, b: {}, c: { waits: false } })), ['b', 'c'])
+  const list = json('public/rooms/index.json').rooms; for (const id of json('scripts/rooms/waiting.json')) if (list[id]) assert.equal(list[id].waits, true, id)
+  assert.match(fs.readFileSync('src/metal/engine/house.ts', 'utf8'), /rooms: seen\(this\.index\.rooms\)/)
+})
+test('the lamps above the six hearths are left out only when asked for', () => {
+  const dark = json('scripts/rooms/added.json').house.dark, beams = [...dark.map((d: { at: number[] }) => ({ at: d.at })), { at: [0, 9.5, 0] }]
+  assert.equal(dark.length, 6); assert.equal(mirrored(beams, chosen(dark)).length, 7); assert.equal(mirrored(beams, chosen(dark, ['hearths'])).length, 1); assert.deepEqual(chosen([{ size: [1, 1], count: 1 }]), [{ size: [1, 1], count: 1 }])
+})
+test('the vessel in Copper says what it is, only near it, only to who looks at it and only in the true room', () => {
+  assert.equal(en['ours.vessel'], 'Made for this museum to show how a vessel is raised; not a historical object.')
+  const o = OURS[0], north = { x: o.x, z: o.z + o.r + 1 }, yes = () => true
+  assert.equal(oursAt(north, 0, yes)?.says, 'ours.vessel'); assert.equal(oursAt(north, Math.PI, yes), undefined); assert.equal(oursAt({ x: o.x, z: o.z + 6 }, 0, yes), undefined); assert.equal(oursAt(north, 0, () => false), undefined)
+})

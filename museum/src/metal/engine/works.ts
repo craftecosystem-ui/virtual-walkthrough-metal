@@ -1,0 +1,195 @@
+import { finishOf, KEY_LIGHT, RIM_LIGHT } from '../sutradhar/light'
+import * as THREE from 'three'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
+import sizes from '../content/dims.json'
+import * as P from '../world/plan'
+import type { Piece } from '../world/collection'
+import { BESIDE } from '../world/beside'
+import { BELOW, blocksOf, larger, layOut, propOf, roomOver } from '../world/cases'
+import { RESTS } from '../world/rests'
+import { rounds, standOf } from '../world/stand'
+import { placesOf, plainId, twinId } from '../world/twins'
+import type { Engine } from './engine'
+import type { Uniforms } from './glsl'
+import { sizeOf } from './keys/pose'
+import { LAYER } from './polish'
+import { isGlass, ownOf, shineOf, workGlass, workMaterial } from './metal'
+import { footMesh, footOf } from './foot'
+import { dress } from './rest'
+import { seat } from './seat'
+import { get, type Tier } from './state'
+
+const V = THREE.Vector3
+export type Lod = 'far' | 'near' | 'full'
+export interface Placed { piece: Piece; slot: P.Slot; root: THREE.Group; far: THREE.Object3D | null; near: THREE.Object3D | null; full: THREE.Object3D | null; rest: THREE.Object3D | null; uniforms: Uniforms; state: 0 | 1 | 2 | 3; radius: number; foot: [number, number, number, number] | null; height: number; tall: number; fade: number; used: number; lost: number; foot_?: { mesh: THREE.Mesh | null; tries: number; next: number }; finish: THREE.Vector4 | null; lamps?: { uKey: [number, number, number]; uRim: [number, number, number] }; fine: [number, number, number]; dims: { w: number; h: number; d: number } | null; /** it has no file for far away: its near file is the first step */ alone: boolean }
+const LEVELS: Lod[] = ['far', 'near', 'full'], FOOT = 5, LOST = 15000, SIGHT = 95, TALLEST = 0.7
+export const REACH: Record<Tier, { full: number; keepFull: number; keepNear: number }> = { low: { full: 1.6, keepFull: 1, keepNear: 9 }, medium: { full: 2.6, keepFull: 2, keepNear: 16 }, high: { full: 4.5, keepFull: 4, keepNear: 28 } }
+const KEY = new V(-0.72, 0.78, 0.62).normalize(), RIM = new V(0.8, 0.55, -0.62).normalize()
+const table = sizes as Record<string, { w: number; h: number; d: number; fine?: number[]; alone?: boolean; points?: number[][] }>
+let aside = false
+const dot = (...v: number[]) => { const t = new THREE.DataTexture(new Uint8Array(v), 1, 1); t.needsUpdate = true; return t }
+
+/** Width, height and depth by the real points of a work, as it lies. */
+const realSize = (pose: number[][], points: readonly (readonly number[])[]) => pose.map((m) => { const h = points.map((p) => m[0] * p[0] + m[1] * p[1] + m[2] * p[2]); return Math.max(...h) - Math.min(...h) })
+
+export class Works {
+  readonly placed = new Map<string, Placed>()
+  /** Enlargements of works. They are drawn and loaded as works are, but no list, count or card knows them. */
+  private large = new Map<string, Placed>()
+  private props = new Map<string, THREE.Mesh>()
+  /** All that is drawn. */
+  private get all() { return [...this.placed.values(), ...this.large.values()] }
+  /** All that a click through a case may mean; an enlargement means the work it was made from. */
+  get aims(): Iterable<Placed> { return this.all }
+  private loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+  private busy = 0
+  private dead = false
+  onMoved: () => void = () => {}
+  constructor(private e: Engine) { if (!aside) { aside = true; try { MeshoptDecoder['useWorkers'](2) } catch { } } }
+
+  set(list: Piece[]) {
+    const keep = new Set<string>()
+    for (const pc of list.flatMap((p) => { const at = p.held ? [] : placesOf(p, list); return at.length < 2 ? [p] : [p, { ...p, id: twinId(p.id), slot: at.find((s) => s.id !== p.slot)!.id }] })) {
+      const slot = P.SLOT_BY_ID[pc.slot]; if (!slot || (pc.held && !get().studio)) continue
+      keep.add(pc.id); let q = this.placed.get(pc.id); const finish = finishOf(plainId(pc.id)); if (q && (q.piece.model !== pc.model || (q.finish !== finish && !(q.finish && finish?.equals(q.finish))))) { this.drop(q); q = undefined }
+      if (!q) { q = this.made(pc, slot, finish); this.placed.set(pc.id, q) }
+      q.piece = pc; q.slot = slot; { const s = table[plainId(pc.id)]; if (s) this.size(q, s.w, s.h, s.d); else q.tall = pc.height } this.turn(q, 0)
+    }
+    for (const [id, q] of this.placed) if (!keep.has(id)) { this.drop(q); this.placed.delete(id) }
+    this.lay(); this.enlarge()
+    this.onMoved()
+  }
+  private made(pc: Piece, slot: P.Slot, finish: THREE.Vector4 | null): Placed {
+    const root = new THREE.Group(), s = table[plainId(pc.id)]; root.name = pc.id; this.e.scene.add(root)
+    return { piece: pc, slot, root, far: null, near: null, full: null, rest: null, uniforms: { ...this.e.u, ...this.e.house.ofSlot(slot), uExpo: this.e.lights.expo(slot.zone, this.e.u.uExpo), uKeyDir: { value: new V() }, uRimDir: { value: new V() }, uKey: { value: new V(...KEY_LIGHT) }, uRim: { value: new V(...RIM_LIGHT) }, uLampOn: { value: 0 }, uLampP: { value: new V() }, uDull: { value: 1 } }, state: 0, radius: 0.5, foot: null, height: s?.h ?? pc.height, tall: pc.height, fade: 1, used: 0, lost: -1e9, finish, fine: (s?.fine as [number, number, number]) ?? [6, 1.2, 0.4], dims: null, alone: !!s?.alone }
+  }
+  /** Works that share a case lie in it side by side, and a work with a turn or a shift of its own lies by them. All others keep to their stand. */
+  private lay() {
+    const by = new Map<string, Placed[]>(); for (const q of this.placed.values()) by.set(q.slot.id, [...(by.get(q.slot.id) ?? []), q])
+    for (const [id, l] of by) {
+      const s = P.SLOT_BY_ID[id]; if (!s || !(l.some((q) => q.piece.own) || (s.case && l.length > 1)) || l.some((q) => !q.dims)) continue
+      layOut(s, l.map((q) => { const { w, h, d } = q.dims!, k = q.piece.height / h; return { size: [w * k, h * k, d * k], turn: q.piece.turn, own: q.piece.own, points: table[plainId(q.piece.id)]?.points?.map((p) => p.map((v) => v * k)) } })).forEach((slot, i) => { const q = l[i], { w, h, d } = q.dims!; q.slot = slot; this.size(q, w, h, d); const real = q.piece.own?.points && table[plainId(q.piece.id)]?.points; if (real && slot.pose) { const t = realSize(slot.pose, real).map((v) => (v * q.piece.height) / h); q.tall = t[1]; q.radius = Math.max(t[0], t[2]) / 2 } this.turn(q, 0) })
+    }
+  }
+  private enlarge() {
+    const keep = new Set<string>()
+    for (const e of BESIDE.enlarged) {
+      const coin = this.placed.get(e.of), s = P.SLOT_BY_ID[e.stand], d = table[e.of], free = s && roomOver(s, [e]); if (!coin || !free || !d?.points || coin.slot.id !== s.id) continue
+      const k = coin.piece.height / d.h, w = larger(e, { size: [d.w * k, d.h * k, d.d * k], points: d.points.map((p) => p.map((v) => v * k)) }), [slot] = layOut({ ...s, pose: undefined, shift: undefined }, [w]), boxes = propOf(e, w), takes = realSize(slot.pose!, w.points!); if (takes[1] + e.at[1] > free[1] - BELOW) continue
+      const id = `${e.of}*`; keep.add(id); let q = this.large.get(id); if (q && (q.piece.model !== coin.piece.model || q.finish !== coin.finish)) { this.drop(q); q = undefined }
+      const pc: Piece = { ...coin.piece, height: coin.piece.height * e.enlarge, own: undefined, turn: undefined }; if (!q) { q = this.made(pc, slot, coin.finish); q.uniforms.uKey = coin.uniforms.uKey; q.uniforms.uRim = coin.uniforms.uRim; q.fine = q.fine.map((v) => v * e.enlarge) as Placed['fine']; q.root.name = id; this.large.set(id, q) }
+      q.piece = pc; q.slot = slot; this.size(q, d.w, d.h, d.d); q.tall = takes[1]; q.radius = Math.max(takes[0], takes[2]) / 2; this.turn(q, 0); this.unprop(id); this.props.set(id, this.prop(q, s, boxes))
+    }
+    for (const work of this.placed.values()) {
+      const s = P.SLOT_BY_ID[work.piece.slot], b = s?.large; if (!b || work.slot.id !== s.id) continue
+      const id = `${work.piece.id}*`, slot: P.Slot = { ...s, x: b.at[0], y: b.at[1], z: b.at[2], yaw: (((180 - b.turn) % 360) + 360) % 360, pose: b.pose, shift: b.shift, tilt: undefined, large: undefined }, pc: Piece = { ...work.piece, model: work.piece.model.replace(/[^/]+$/, b.file), height: work.piece.height * b.scale, own: undefined, turn: undefined }, d = work.dims
+      keep.add(id); let q = this.large.get(id); if (q && (q.piece.model !== pc.model || q.finish !== work.finish)) { this.drop(q); q = undefined }
+      if (!q) { q = this.made(pc, slot, work.finish); q.fine = q.fine.map((v) => v * b.scale) as Placed['fine']; q.root.name = id; this.large.set(id, q) }
+      q.piece = pc; q.slot = slot; if (d) this.size(q, d.w, d.h, d.d); this.turn(q, 0)
+    }
+    for (const [id, q] of this.large) if (!keep.has(id)) { this.drop(q); this.large.delete(id); this.unprop(id) }
+  }
+  private prop(q: Placed, s: P.Slot, boxes: Parameters<typeof blocksOf>[1]) {
+    const b = blocksOf(s, boxes), g = new THREE.BufferGeometry(), a = (l: ArrayLike<number>, n: number) => new THREE.BufferAttribute(new Float32Array(l), n); g.setAttribute('position', a(b.position, 3)); g.setAttribute('normal', a(b.normal, 3)); g.setAttribute('uv', a(b.uv, 2)); g.setAttribute('color', a(new Float32Array((b.position.length / 3) * 4).fill(1), 4)); g.setIndex(b.index)
+    const m = new THREE.Mesh(g, workMaterial(q.uniforms, { map: dot(43, 39, 37, 255), nrm: null, mr: dot(255, 120, 0, 255), up: true })); m.name = `stand ${q.root.name}`; m.visible = false; this.e.scene.add(m); return m
+  }
+  private unprop(id: string) { const m = this.props.get(id); if (m) { this.free(m); this.props.delete(id) } }
+  /** How high and how wide it stands, once it is posed. */
+  private size(q: Placed, w: number, h: number, d: number) { const [x, y, z] = sizeOf(w, h, d, { pose: q.slot.pose }); q.dims = { w, h, d }; q.height = h || 1; q.radius = Math.max(x, z) / 2; q.tall = (y * q.piece.height) / q.height }
+  /** Where a room tells of its lamps, they are these two lamps, in their true places. */
+  private aimed(q: Placed) {
+    const l = this.e.house.lampsOn(q.slot, q.slot.y + q.tall / 2), u = q.uniforms; if (!l) return; const none = new V()
+    q.lamps = { uKey: l[0].light, uRim: l[1]?.light ?? [0, 0, 0] }; u.uDull.value = 1 / Math.PI; for (const [k, i] of [['uKey', 0], ['uRim', 1]] as const) { (u[k].value as THREE.Vector3).fromArray(q.lamps[k]); (u[`${k}Dir`].value as THREE.Vector3).copy(l[i]?.from ?? none.set(0, 1, 0)) }
+  }
+  turn(q: Placed, spin: number) {
+    const { piece: pc, slot, root, uniforms: u } = q, facing = seat(root, slot, pc.turn, spin); root.scale.setScalar(pc.height / (q.height || pc.height)); root.updateMatrixWorld(true)
+    ;(u.uKeyDir.value as THREE.Vector3).copy(KEY).applyQuaternion(facing); (u.uRimDir.value as THREE.Vector3).copy(RIM).applyQuaternion(facing); this.aimed(q)
+  }
+
+  private free(o: THREE.Object3D) { o.traverse((n) => { const m = n as THREE.Mesh; if (!m.isMesh) return; m.geometry.dispose(); const x = m.material as THREE.RawShaderMaterial; for (const k of ['uMap', 'uNrm', 'uMR']) (x.uniforms[k]?.value as THREE.Texture | null)?.dispose(); x.dispose() }); o.removeFromParent() }
+  private bareFoot(q: Placed) { const m = q.foot_?.mesh; if (m) { (m.material as THREE.RawShaderMaterial).uniforms.uMap.value.dispose(); (m.material as THREE.RawShaderMaterial).dispose(); m.geometry.dispose(); m.removeFromParent() } q.foot_ = undefined }
+  /** The dark seam where a work touches its stand, finer than the light of the room can hold it. It waits for the room, and gives up after a few tries. */
+  private tread(q: Placed) {
+    const f = (q.foot_ ??= { mesh: null, tries: 0, next: 0 }), now = performance.now(), from = q.near ?? q.full; if (f.mesh || f.tries > 5 || now < f.next || !from || RESTS.has(plainId(q.piece.id))) return
+    f.next = now + 1500; if (!this.e.house.ready(q.slot)) return; f.tries++; const at: number[] = [], v = new V(); q.root.updateMatrixWorld(true)
+    from.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); if (v.y < q.slot.y + 0.035) at.push(v.x, v.y, v.z) } })
+    const s = footOf(at, q.slot.y); if (!s) return; const level = this.e.house.level(q.slot, q.slot.y, s.min, s.max); if (!level.length) return
+    f.mesh = footMesh(s, level); this.e.scene.add(f.mesh)
+  }
+  private drop(q: Placed) { this.bareFoot(q); for (const l of LEVELS) if (q[l]) { this.free(q[l]!); q[l] = null } this.unrest(q); q.root.removeFromParent() }
+  private unrest(q: Placed) { if (q.rest) { this.free(q.rest); q.rest = null } }
+  /** The support under a work, with its soft shadow. An enlargement lies on blocks of its own. If the file does not come, the work is shown without it and the next step of the work asks again. */
+  private async support(q: Placed, gone: () => boolean) {
+    if (q.rest || !RESTS.has(plainId(q.piece.id)) || this.placed.get(q.piece.id) !== q) return
+    try { const { scene } = await this.loader.loadAsync(`${q.piece.model}.rest.glb`); if (gone()) return; const o = dress(scene, q.root, q.uniforms); await this.e.gl.compileAsync(o, this.e.camera, this.e.scene).catch(() => {}); if (gone()) this.free(o); else { q.rest = o; q.root.add(o) } } catch (x) { console.warn('[metal] support not here', q.piece.id, x) }
+  }
+
+  private pixel(q: Placed, metres: number) { return (Math.max(0.12, metres - q.radius * TALLEST) * 2000 * Math.tan((this.e.camera.fov * Math.PI) / 360)) / this.e.canvas.height }
+  private apart(q: Placed) { const p = this.e.camera.position; return Math.hypot(q.slot.x - p.x, q.slot.y + q.tall / 2 - p.y, q.slot.z - p.z) }
+  wants(q: Placed, d = this.apart(q)): Lod {
+    const T = REACH[this.e.tier], px = this.pixel(q, d) * (this.e.tier === 'low' ? 1.1 : 1); if (this.e.held === q) return 'full'
+    /* Beside its own enlargement a work needs no finest step: who wants the last grain looks at the large one. */
+    return q.fine[0] <= px ? 'far' : q.fine[1] <= px || d - q.radius * TALLEST > T.full || (this.placed.get(q.piece.id) === q && this.large.has(`${q.piece.id}*`)) ? (q.alone ? 'far' : 'near') : 'full'
+  }
+  private present(q: Placed, want: Lod) {
+    const order: Lod[] = want === 'far' ? ['far', 'near', 'full'] : want === 'near' ? ['near', 'full', 'far'] : ['full', 'near', 'far'], on = order.find((l) => q[l]) ?? null
+    for (const l of LEVELS) if (q[l]) q[l]!.visible = l === on
+  }
+  show(sees: readonly P.ZoneId[], all = false) {
+    const p = this.e.camera.position
+    for (const q of this.all) { const d = Math.hypot(q.slot.x - p.x, q.slot.z - p.z); q.root.visible = !!(q.far || q.near || q.full) && (all || sees.includes(q.slot.zone)) && d < SIGHT; if (q.root.visible) { this.present(q, this.wants(q)); if (d < FOOT) this.tread(q) } if (q.foot_?.mesh) q.foot_.mesh.visible = q.root.visible && d < FOOT * 1.5 && this.e.held !== q }
+    for (const [id, m] of this.props) m.visible = this.large.get(id)!.root.visible
+  }
+  private near(q: Placed, sees: readonly P.ZoneId[]) { return sees.includes(q.slot.zone) || Math.hypot(q.slot.x - this.e.camera.position.x, q.slot.y - this.e.camera.position.y, q.slot.z - this.e.camera.position.z) < 30 }
+  bare(sees: readonly P.ZoneId[]) { const now = performance.now(); for (const q of this.all) if (!q.far && sees.includes(q.slot.zone) && now - q.lost > LOST && Math.hypot(q.slot.x - this.e.camera.position.x, q.slot.z - this.e.camera.position.z) < SIGHT) return true; return false }
+  stream(sees: readonly P.ZoneId[], most = 2) {
+    this.tidy(sees); if (this.busy >= most) return
+    const now = performance.now(); let best: Placed | null = null, bs = 1e9, want: Lod = 'far'
+    for (const q of this.all) {
+      if (q.state === 3 || now - q.lost < LOST || !this.near(q, sees)) continue; const d = this.apart(q)
+      if (!q.far) { const s = d + (sees.includes(q.slot.zone) ? 0 : 200); if (s < bs) { bs = s; best = q; want = 'far' } continue }
+      const l = this.wants(q, d); if (l !== 'far') q.used = now; if (l === 'far' || q[l] || (l === 'near' && q.full)) continue; const s = d * 0.5 + (l === 'full' ? 0.5 : 0) + 4; if (s < bs) { bs = s; best = q; want = q.near || q.alone || l === 'near' ? l : 'near' }
+    }
+    if (best) void this.fetch(best, want)
+  }
+  private tidy(sees: readonly P.ZoneId[]) { this.lighten(sees, this.placed); this.lighten(sees, this.large) }
+  /** Works and enlargements each keep their own nearest in full, so that neither takes the finest step from the other. */
+  private lighten(sees: readonly P.ZoneId[], of: Map<string, Placed>) {
+    const T = REACH[this.e.tier], now = performance.now(), all = [...of.values()].filter((q) => q.state !== 3 && this.e.held !== q), old = (l: Lod, keep: number) => all.filter((q) => q[l]).sort((a, b) => this.apart(a) - this.apart(b)).slice(keep)
+    for (const q of old('full', T.keepFull)) if (this.wants(q) !== 'full' || q.near) { this.free(q.full!); q.full = null }
+    for (const q of old('near', T.keepNear)) if (now - q.used > 1500) { this.free(q.near!); q.near = null }
+    for (const q of all) { if (q.full && this.wants(q) !== 'full' && now - q.used > 4000) { this.free(q.full); q.full = null } if (q.near && now - q.used > 20000) { this.free(q.near); q.near = null } if (q.far && !this.near(q, sees) && now - q.used > 60000) { this.free(q.far); q.far = null; if (!q.near && !q.full) this.unrest(q) } q.state = q.near || q.full ? 2 : q.far ? 1 : 0 }
+  }
+  url(q: Placed, l: Lod) { const m = q.piece.model; return m.endsWith('.glb') ? m : `${m}${l === 'near' || (l === 'far' && q.alone) ? '' : '.' + l}.glb` }
+  async fetch(q: Placed, l: Lod) {
+    this.busy++; const prev = q.state; q.state = 3
+    try {
+      const { scene } = await this.loader.loadAsync(this.url(q, l)), gone = () => this.dead || !this.all.includes(q); if (gone()) return
+      const maps = new Set<THREE.Texture>(), bb = new THREE.Box3(); scene.updateMatrixWorld(true)
+      scene.traverse((o) => {
+        const m = o as THREE.Mesh; if (!m.isMesh) return; const std = m.material as THREE.MeshStandardMaterial
+        if (isGlass(std)) { m.material = workGlass(q.uniforms); m.renderOrder = 5; std.dispose(); bb.expandByObject(m); return }
+        for (const t of [std.map, std.normalMap, std.roughnessMap]) if (t) { t.anisotropy = l === 'far' && !q.alone ? 2 : 4; t.colorSpace = THREE.NoColorSpace; this.e.gl.initTexture(t); maps.add(t) }
+        m.material = workMaterial(q.uniforms, { map: std.map, nrm: std.normalMap, mr: std.roughnessMap, up: std.userData.green !== 'down', shine: shineOf(std), own: ownOf(std) }, q.finish); std.dispose(); bb.expandByObject(m)
+      })
+      for (const t of maps) (t.source.data as { close?: () => void } | null)?.close?.()
+      await this.e.gl.compileAsync(scene, this.e.camera, this.e.scene).catch(() => {}); if (gone()) { this.free(scene); return }
+      if (!table[plainId(q.piece.id)]) { this.size(q, bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z); this.turn(q, 0); this.lay(); this.onMoved() }
+      await this.support(q, gone); if (gone()) { this.free(scene); return }
+      if (q[l]) this.free(q[l]!); scene.traverse((o) => o.layers.enable(LAYER)); q[l] = scene; q.root.add(scene); q.root.updateMatrixWorld(true); q.used = performance.now(); this.present(q, this.wants(q)); q.state = q.near || q.full ? 2 : 1
+    } catch (x) { console.warn('[metal] work not here', q.piece.id, l, x); q.state = prev; q.lost = performance.now() } finally { this.busy-- }
+  }
+  get idle() { return !this.busy }
+  async furnish(list: Placed[], onProgress: (k: number) => void) { let i = 0, done = 0; const one = async () => { while (i < list.length && !this.dead) { const q = list[i++]; if (!q.far && q.state !== 3) await this.fetch(q, 'far'); onProgress(++done / list.length) } }; await Promise.all([one(), one(), one(), one()]) }
+
+  floorOf(q: Placed) { const s = q.slot, y0 = P.groundY(s.x, s.z, s.y) - 0.2, y1 = s.y + q.tall; return rounds(s, standOf(s, q.radius, q.foot)).map((o) => ({ ...o, y0, y1 })) }
+  obstacles() { return [...this.placed.values()].flatMap((q) => this.floorOf(q)) }
+  stood(id: string): Placed | undefined { const a = this.placed.get(plainId(id)), b = this.placed.get(twinId(plainId(id))), v = this.e.visitor.pos, d = (q: Placed) => Math.hypot(q.slot.x - v.x, q.slot.z - v.z) + Math.abs(q.slot.y - v.y); return a && b ? (d(b) < d(a) ? b : a) : a ?? b }
+  pick(ndc: THREE.Vector2, sees: readonly P.ZoneId[], max = 16): Placed | null {
+    const r = new THREE.Raycaster(); r.setFromCamera(ndc, this.e.camera); let best: Placed | null = null, bd = max; const b = new THREE.Box3(), h = new V()
+    for (const q of this.placed.values()) { if (!sees.includes(q.slot.zone)) continue; const rr = q.radius * 0.9 + 0.05; b.min.set(q.slot.x - rr, q.slot.y - 0.1, q.slot.z - rr); b.max.set(q.slot.x + rr, q.slot.y + q.tall, q.slot.z + rr); if (r.ray.intersectBox(b, h)) { const d = h.distanceTo(r.ray.origin); if (d < bd) { bd = d; best = q } } }
+    return best
+  }
+  dispose() { this.dead = true; for (const q of this.all) this.drop(q); for (const id of [...this.props.keys()]) this.unprop(id); this.placed.clear(); this.large.clear() }
+}

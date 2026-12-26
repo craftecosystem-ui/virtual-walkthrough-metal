@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import * as THREE from 'three'
+import { below, mirrors, OPENED, POLISH, SHARE } from '../../src/metal/engine/polish'
+
+const eye = () => { const c = new THREE.PerspectiveCamera(60, 16 / 9, 0.12, 14000); c.position.set(3, 1.62, 5); c.lookAt(1, 0.9, -2); c.updateMatrixWorld(true); return c }
+const seen = (c: THREE.PerspectiveCamera, p: THREE.Vector3) => { const q = new THREE.Vector4(p.x, p.y, p.z, 1).applyMatrix4(c.matrixWorldInverse).applyMatrix4(c.projectionMatrix); return { x: q.x / q.w, y: q.y / q.w, z: q.z / q.w } }
+
+test('a thing stands in the mirrored picture where its reflection stands in the picture, turned left to right', () => {
+  const c = eye(), m = below(c, 0, new THREE.PerspectiveCamera())
+  for (const p of [[0, 1, -3], [2, 2.4, -1], [-1, 0.2, 0]]) { const a = seen(c, new THREE.Vector3(p[0], -p[1], p[2])), b = seen(m, new THREE.Vector3(...p)); assert.ok(Math.abs(a.x + b.x) < 1e-6 && Math.abs(a.y - b.y) < 1e-6, JSON.stringify([a, b])) }
+})
+test('what lies under the floor is cut away, what stands on it is not, and faces keep their front', () => {
+  const c = eye(), m = below(c, 0, new THREE.PerspectiveCamera())
+  assert.ok(seen(m, new THREE.Vector3(1, -0.05, -2)).z < -1); assert.ok(seen(m, new THREE.Vector3(1, 0.05, -2)).z > -1); assert.ok(m.matrixWorld.determinant() > 0)
+})
+test('the smallest step of quality draws nothing twice', () => { assert.equal(SHARE.low, 0); const p = { skins: ['floor'], y: 0 }; assert.ok(!mirrors('low', p) && mirrors('medium', p) && !mirrors('medium', { ...p, from: 'high' }) && mirrors('high', { ...p, from: 'high' }) && !mirrors('high', undefined)); assert.ok(SHARE.medium < SHARE.high) })
+test('the smaller steps of the mirrored picture are made from true light', () => {
+  assert.ok(OPENED.includes('1.-max(c.r,max(c.g,c.b))') && !POLISH.includes('1.-max(')); const squeezed = (x: number) => x / (1 + x), open = (x: number) => x / (1 - x), dark = 0.1, lamp = 50
+  const right = 0.99 * dark + 0.01 * lamp, wrong = open(0.99 * squeezed(dark) + 0.01 * squeezed(lamp)); assert.ok(wrong < right / 4, String([right, wrong]))
+})

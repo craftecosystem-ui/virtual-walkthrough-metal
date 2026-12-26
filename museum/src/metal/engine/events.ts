@@ -1,0 +1,25 @@
+import type { ZoneId } from '../world/base'
+
+export type Surface = 'plate' | 'link' | 'gong'
+export type Wet = 'dry' | 'wade' | 'swim' | 'under'
+export type Moment =
+  | { k: 'step'; surface: Surface; speed: number; depth: number; foot: 0 | 1 }
+  | { k: 'jump'; surface: Surface; depth: number }
+  | { k: 'land'; surface: Surface; speed: number; depth: number }
+  | { k: 'splash'; speed: number; x: number; y: number; z: number; out: boolean }
+  | { k: 'stroke'; under: boolean; speed: number }
+  | { k: 'climb'; height: number }
+  | { k: 'under'; on: boolean }
+  | { k: 'mark'; id: string }
+  | { k: 'flock'; x: number; y: number; z: number }
+  | { k: 'bell'; id: ZoneId; hard: number }
+  | { k: 'cymbals' }
+  | { k: 'gong'; to: string }
+  | { k: 'leaves'; open: boolean }
+  /** The soft Sa of a room that wakes round who stands still in it. */
+  | { k: 'wake'; loud: number }
+  /** At the door of a room that is closed at present. */
+  | { k: 'shut'; zone: ZoneId }
+const subs = new Set<(m: Moment) => void>()
+export const onMoment = (f: (m: Moment) => void) => { subs.add(f); return () => { subs.delete(f) } }
+export const tell = (m: Moment) => { for (const f of subs) f(m) }

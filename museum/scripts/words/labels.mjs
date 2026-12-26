@@ -1,0 +1,29 @@
+import fs from 'node:fs'
+
+const [, , lang, from] = process.argv, OUT = new URL('../../src/metal/i18n/labels/', import.meta.url), at = (f) => new URL(f, OUT)
+if (!['en', 'hi', 'bn'].includes(lang) || !from) { console.log('node scripts/words/labels.mjs <en|hi|bn> <labels.json | labels.hi.json | labels.bn.json>'); process.exit(1) }
+const FIELDS = ['title', 'making', 'text', 'found', 'unknown', 'maker', 'date', 'place', 'material', 'changed'], given = JSON.parse(fs.readFileSync(from, 'utf8')), wrong = [], look = [], OWED = ['credit', 'licence', 'licenceLink', 'link']
+const save = (f, v) => fs.writeFileSync(at(f), JSON.stringify(v, null, 0).replace(/("[^"]+":\{"(?:title|size)")/g, '\n$1') + '\n')
+const only = (o, keys) => Object.fromEntries(keys.filter((k) => o[k]).map((k) => [k, o[k]]))
+if (lang === 'en') {
+  for (const [id, w] of Object.entries(given.works)) { for (const k of Object.keys(w)) if (k !== 'note' && !FIELDS.includes(k)) wrong.push(`${id}: “${k}” is not a field the page knows`); const f = given.facts[id]; if (!f) wrong.push(`${id}: no facts`); else for (const k of OWED) if (!f[k]) wrong.push(`${id}: no ${k}`) }
+  if (wrong.length) { console.log(wrong.join('\n')); process.exit(1) }
+  save('en.json', { words: Object.fromEntries(Object.entries(given.words).map(([k, v]) => [k, v.en])), works: Object.fromEntries(Object.entries(given.works).map(([id, w]) => [id, only(w, FIELDS)])) })
+  save('facts.json', Object.fromEntries(Object.entries(given.facts).map(([id, f]) => [id, { size: f.size, holder: f.holder, number: f.number, author: f.author, changes: f.changes, sources: f.sources, ...Object.fromEntries(OWED.map((k) => [k, f[k]])) }])))
+  console.log(`en: ${Object.keys(given.works).length} labels, ${Object.keys(given.words).length} words`)
+} else {
+  const EN = JSON.parse(fs.readFileSync(at('en.json'), 'utf8')), braces = (s) => (s.match(/\{\w+\}/g) ?? []).sort().join(' '), out = { words: {}, works: {} }
+  const digits = (s) => (s.replace(/[०-९]/g, (c) => c.charCodeAt(0) - 0x966).replace(/[০-৯]/g, (c) => c.charCodeAt(0) - 0x9e6).replace(/(\d)[,](?=\d)/g, '$1').match(/\d+(?:\.\d+)?/g) ?? []).sort().join(' '), text = (v) => (typeof v === 'string' ? v : v?.[lang])
+  const same = (k, en, s) => { if (typeof s !== 'string' || !s.trim()) wrong.push(`${k}: empty`); else if (braces(en) !== braces(s)) wrong.push(`${k}: ${braces(en) || 'no braces'} became ${braces(s) || 'nothing'}`); else if (digits(en) !== digits(s)) look.push(`${k}: numbers ${digits(en) || 'none'} | ${digits(s) || 'none'}`) }
+  for (const [k, v] of Object.entries(given.words ?? {})) { if (!(k in EN.words)) { wrong.push(`${k}: not a word of the labels`); continue } same(k, EN.words[k], text(v)); out.words[k] = text(v) }
+  for (const [id, w] of Object.entries(given.works ?? {})) {
+    const en = EN.works[id]; if (!en) { wrong.push(`${id}: no such work`); continue }
+    for (const k of Object.keys(w)) if (k !== 'note' && !(k in en)) wrong.push(`${id}.${k}: not in the English label`)
+    for (const k of Object.keys(en)) if (!(k in w)) wrong.push(`${id}.${k}: missing`); else same(`${id}.${k}`, en[k], w[k])
+    out.works[id] = only(w, FIELDS)
+  }
+  if (wrong.length) { console.log(wrong.slice(0, 60).join('\n')); console.log(`${wrong.length} faults, nothing written`); process.exit(1) }
+  save(`${lang}.json`, out)
+  const left = Object.keys(EN.works).filter((id) => !out.works[id]).length, words = Object.keys(EN.words).filter((k) => !out.words[k]).length
+  console.log(`${lang}: ${Object.keys(out.works).length} labels, ${Object.keys(out.words).length} words; still English: ${left} labels, ${words} words`); if (look.length) console.log(`numbers to look at (${look.length}):\n${look.join('\n')}`)
+}

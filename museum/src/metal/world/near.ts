@@ -1,0 +1,20 @@
+/** How a work is looked at close to. Works under a hand's width fill the picture as the large ones do: the eye comes nearer, the lens cuts nothing off, and what lies flat is seen from above. */
+export interface View { small: boolean; dist: number; least: number; most: number; pitch: number; high: number; lift: number }
+export const SMALL = 0.25, NEAR = 0.12
+const round = (tall: number, radius: number) => Math.hypot(radius, tall / 2)
+export function viewOf(tall: number, radius: number, fov: number, aspect: number): View {
+  const size = Math.max(tall, radius * 2), base = Math.max(tall, radius * 1.5) * 1.32, most = tall * 3.2 + 1
+  if (size >= SMALL) return { small: false, dist: base + 0.3, least: tall * 0.4 + 0.1, most, pitch: 0.06, high: 1.1, lift: 0 }
+  const across = (radius * 2.24) / (2 * Math.tan((fov * Math.PI) / 360) * Math.max(0.2, aspect)), dist = Math.max(base + 0.3 * (size / SMALL) ** 2, across, round(tall, radius) + 0.012)
+  return { small: true, dist, least: Math.min(dist, round(tall, radius) + 0.01), most, pitch: tall < radius ? 1 : 0.3, high: 1.45, lift: Math.max(0.006, dist * 0.15) }
+}
+/** Where the picture begins, for an eye `away` from the middle of the work. */
+export const nearOf = (tall: number, radius: number, away: number) => (Math.max(tall, radius * 2) >= SMALL ? NEAR : Math.min(NEAR, Math.max(0.004, (away - round(tall, radius)) * 0.5)))
+
+type Ray = { o: readonly [number, number, number]; d: readonly [number, number, number] }
+/** Whether a ray goes past a work, with a little to spare round it. */
+export function beside(q: { slot: { x: number; y: number; z: number }; radius: number; tall: number }, { o, d }: Ray): boolean {
+  const r = q.radius * 1.1, lo = [q.slot.x - r, q.slot.y - q.tall * 0.1, q.slot.z - r], hi = [q.slot.x + r, q.slot.y + q.tall * 1.1, q.slot.z + r]; let t0 = 0, t1 = Infinity
+  for (let i = 0; i < 3; i++) { if (Math.abs(d[i]) < 1e-9) { if (o[i] < lo[i] || o[i] > hi[i]) return true; continue } const a = (lo[i] - o[i]) / d[i], b = (hi[i] - o[i]) / d[i]; t0 = Math.max(t0, Math.min(a, b)); t1 = Math.min(t1, Math.max(a, b)) }
+  return t0 > t1
+}

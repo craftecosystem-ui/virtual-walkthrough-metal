@@ -1,0 +1,25 @@
+export type Name = 'great' | 'gong' | 'note' | 'hum' | 'cymbals' | 'links' | 'small' | 'ghanta' | 'step-plate' | 'step-link' | 'step-gong' | `bell-${string}`
+interface Entry { kind: 'cut' | 'loop' | 'one'; long: number; first: number; v: string; at?: [number, number][]; loop?: [number, number] }
+export interface Take { all: AudioBuffer[]; loop?: [number, number] }
+
+function part(c: BaseAudioContext, b: AudioBuffer, from: number, to: number): AudioBuffer {
+  const r = b.sampleRate, o = Math.max(0, Math.min(b.length - 1, Math.floor(from * r))), n = Math.max(1, Math.min(b.length, Math.ceil(to * r)) - o), q = c.createBuffer(1, n, r), d = q.getChannelData(0)
+  d.set(b.getChannelData(0).subarray(o, o + n)); const i0 = Math.min(n, Math.round(r * 0.002)), i1 = Math.min(n, Math.round(r * 0.02)); for (let i = 0; i < i0; i++) d[i] *= i / i0; for (let i = 0; i < i1; i++) d[n - 1 - i] *= i / i1
+  return q
+}
+function firstOf(b: AudioBuffer): number { const d = b.getChannelData(0); let top = 0; for (const v of d) top = Math.max(top, Math.abs(v)); let i = 0; while (i < d.length && Math.abs(d[i]) <= top * 0.05) i++; return i / b.sampleRate }
+
+export class Shelf {
+  private list: Promise<Record<string, Entry>> | null = null
+  private got = new Map<string, Promise<Take | null>>()
+  constructor(private c: BaseAudioContext, private base = '/sound/') {}
+  private index(): Promise<Record<string, Entry>> { return (this.list ??= fetch(this.base + 'index.json').then((r): Promise<Record<string, Entry>> | Record<string, Entry> => (r.ok ? r.json() : {})).catch(() => ({}))) }
+  get(name: Name): Promise<Take | null> { let p = this.got.get(name); if (!p) this.got.set(name, (p = this.load(name).catch(() => null))); return p }
+  private async load(name: Name): Promise<Take | null> {
+    const e = (await this.index())[name]; if (!e) return null
+    const r = await fetch(`${this.base}${name}.mp3?v=${e.v}`); if (!r.ok) return null
+    const b = await this.c.decodeAudioData(await r.arrayBuffer()); if (e.kind === 'loop') return { all: [b], loop: e.loop }
+    const late = Math.min(0.15, Math.max(-0.02, firstOf(b) - e.first)); if (e.kind === 'one') return { all: [part(this.c, b, late, late + e.long)] }
+    const at: [number, number][] = e.at ?? [[0, e.long]]; return { all: at.map(([a, z]) => part(this.c, b, Math.max(0, a + late - 0.003), z + late)) }
+  }
+}
