@@ -224,7 +224,7 @@ def block(R, id_, high, r, sign, half):
     ring = np.concatenate([np.stack([A[k] - out[k] * b, B[k] - out[k] * b]) for k in range(m)])
     k = np.arange(len(ring))
     P = np.r_[ring, [ring.mean(0)]]
-    R.add("steel", put(P, high), np.tile(up, (len(P), 1)), P + [x, z], np.stack([k, np.roll(k, -1), np.full(len(k), len(k))], 1), dens=1.6)
+    R.add("top", put(P, high), np.tile(up, (len(P), 1)), P + [x, z], np.stack([k, np.roll(k, -1), np.full(len(k), len(k))], 1), dens=1.6)
     return at + [0, high, 0]
 
 
@@ -279,10 +279,10 @@ def cut(id_, r):
     """Half the width and depth of a block: a hand's breadth more than its work, never thinner than a post."""
     if id_ not in MEASURED:
         return .72 * r, .72 * r
-    return tuple(max(.19, v / 2 + .09) for v in MEASURED[id_])
+    return tuple(max(.13, v / 2 + .08) for v in MEASURED[id_])
 
 
-LAMP = {"sky-west-10": 19, "sky-west-12": 12}      # where the measured brightness asks for another lamp
+LAMP = {"sky-west-12": 7.5, "sky-east-8": 6, "sky-west-10": 24}      # where the measured brightness asks for another lamp
 GUEST = {"sky-east-12": ("37fd0d10", (.257, .38, .196), None), "sky-east-8": ("ec93d69f", (.313, .49, .305), None), "sky-west-12": ("98b148ff", (.084, .092, .109), None),
          "sky-west-10": ("b7cc6215", (.371, .182, .369), 0), "sky-herald-south": ("ef00e052", (.324, .206, .209), 180), "sky-herald-north": ("2ca7ae8b", (1.0, .77, .332), 0)}
 
@@ -294,7 +294,7 @@ def gallery(R, west):
         west_wall(R)
     else:
         east_wall(R)
-    dome_(R, "dark", vault, lambda a: 0 * a + IN - .02, lambda a: outer(a) - 1.62, A0 - .28, A1 + .28, 6, na=8, nr=8)
+    dome_(R, "vault", vault, lambda a: 0 * a + IN - .02, lambda a: outer(a) - 1.62, A0 - .28, A1 + .28, 6, na=8, nr=8)
     shaft_side(R)
     evening(R, IN, 1, A0, A1, 8.36, 64)
     for a in np.linspace(24, 156, 7):
@@ -342,7 +342,7 @@ def river_light(R):
             a = float(WALL.bearing(s))
             P, N = WALL.world(np.array([[s, y, .16]]), np.array([[0., 0, 1]]))
             k = float(smooth(1.2, 3.2, y))
-            beam(R, P[0], P[0] + N[0] * 3 + [0, -.4 + .8 * k, 0], 165 * min(1, w / .7), (1 - .14 * k, .70 + .10 * k, .27 + .05 * k), (1.5, 1.1), 165, unit(pt(1, a + 90, 0)), gleam=False)      # the stones themselves are mirrored, not these lamps
+            beam(R, P[0], P[0] + N[0] * 3 + [0, -.4 + .8 * k, 0], 165 * min(1, w / .7), (1 - .12 * k, .66 + .13 * k, .25 + .06 * k), (1.5, 1.1), 165, unit(pt(1, a + 90, 0)), gleam=False)      # the stones themselves are mirrored, not these lamps
 
 
 def evening(R, r, sign, a0, a1, y, n):
@@ -381,7 +381,7 @@ def halls(R):
         a = np.linspace(z - LOBBY - .3, z + LOBBY + .3, 9)
         P = np.stack([pt(r, a, Y) for r in np.linspace(IN, EDGE + .05, 5)])
         R.add("floor", P, np.broadcast_to([0, 1, 0], P.shape), flat(P), look=(0, 1, 0))
-        dome_(R, "dark", vault, lambda a: 0 * a + IN - .02, lambda a: 0 * a + EDGE + .1, z - LOBBY - .3, z + LOBBY + .3, 2, na=5, nr=10)
+        dome_(R, "vault", vault, lambda a: 0 * a + IN - .02, lambda a: 0 * a + EDGE + .1, z - LOBBY - .3, z + LOBBY + .3, 2, na=5, nr=10)
         for s in (-1, 1):
             b, b2 = z + s * LOBBY, z + s * A0
             f, g = (lambda r, y, b=b: pt(r, b, y + Y)), (lambda r, y, b2=b2: pt(r, b2, y + Y))
@@ -454,8 +454,10 @@ def table():
     skins.olivine(ME, t, TINTS, n=n)
     skins.etched(ME, "iron", t, n=n, metal=.80, calm=.85, rusty=.5, bars=((34, .5, 1.5, .020, .042), (40, .25, .9, .008, .015)))
     skins.etched(ME, "dark", t, n=n, seed=8, wide=6.4, tone=.80, dull=.06, metal=.72, calm=.60, rusty=0, bars=((22, .9, 3.0, .026, .050), (16, .5, 1.6, .010, .018)))
+    skins.etched(ME, "vault", t, n=n // 2, seed=11, wide=6.4, tone=.80, dull=.06, metal=.72, calm=.25, rusty=0, bars=((7, 1.6, 3.0, .026, .045),))
     skins.lit(ME, "evening", t, (.62, .74, 1.0), 1.2)
     skins.plain(ME, "steel", t, (.155, .150, .146), rough=.32, seed=22, n=512, wide=.8, metal=.6, cloud=.14, worn=.12)
+    skins.plain(ME, "top", t, (.075, .073, .072), rough=.36, seed=24, n=512, wide=.8, metal=.75, cloud=.12, worn=.08)
     skins.plain(ME, "floor", t, (.108, .103, .098), rough=.22, seed=23, wide=4.8, n=2048, cloud=.30, metal=0.0, worn=.35)
     return t
 
