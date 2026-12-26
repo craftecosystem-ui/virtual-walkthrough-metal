@@ -1,6 +1,6 @@
 # Card of the Silver Bell
 
-State on 26 December 2026. The bake is `silver-d561fb5.zip` in the release `metal-baked` (SHA-256 da3627e148c0d20b2cb8cf25265851a46862467b2118c8cf113fcfac2e512005), its skins are `silver-d561fb5-skins.zip` (99559924511ea2ba529af6c57e483f54e3c36271a65981156c579e5414a6d434). The two belong together; the older bakes `silver-7a00c0e` and `silver-0c19645` are out of date.
+State on 27 December 2026. The bake is `silver-d561fb5.zip` in the release `metal-baked` (SHA-256 da3627e148c0d20b2cb8cf25265851a46862467b2118c8cf113fcfac2e512005), its skins are `silver-d561fb5-skins.zip` (99559924511ea2ba529af6c57e483f54e3c36271a65981156c579e5414a6d434). The two belong together; the older bakes `silver-7a00c0e` and `silver-0c19645` are out of date. The lamps were corrected after the bake: use `beams-d561fb5.json` in place of `beams` in `room.json`.
 
 | | |
 |---|---|
@@ -10,7 +10,7 @@ State on 26 December 2026. The bake is `silver-d561fb5.zip` in the release `meta
 | Triangles | near 119,431 of 120,000; middle step 41,268; far 23,554 |
 | Meshes | 26 near |
 | Seen from the door | 85,780 triangles, 25 draws |
-| Lights | 63 stand in `beams`, 8 of them without gleam |
+| Lights | 66 in `beams-d561fb5.json`, 8 of them without gleam |
 | Light picture | 2048 x 2048; one point is 2.4 cm in the middle, 5.6 cm for the coarsest tenth |
 | Room check | holds, with light and seven panoramas; no surface without its own light |
 | Door | median brightness 45, 4 % of the picture under 16 |
@@ -20,7 +20,7 @@ State on 26 December 2026. The bake is `silver-d561fb5.zip` in the release `meta
 
 ## The works, against their own files
 
-Measured in the finished pictures from near, or from the middle for the fountain's side.
+Measured in the finished pictures from near, or from the middle for the fountain's side, with the lamps of the bake. Horn, tureen and goblet have more light in the corrected list, see below.
 
 | Stand | Work | True size | Enlarged |
 |---|---|---:|---:|
@@ -37,6 +37,17 @@ Measured in the finished pictures from near, or from the middle for the fountain
 | silver-11 | waits for the bottle 8181fe0d, 7.4 cm high | | |
 
 Polished metal mirrors the dark blue of the room; from half of its file upwards it holds as long as its ornament can be read, and it can. An enlargement is not a work: its label names the number of times and the true piece beside it. `room.json` gives `small` and `large` for each stand; silver-9 and silver-10 have `small` only.
+
+### The three works with new light
+
+The files of all three are right: the tureen is warm silver and the goblet dark, tarnished silver, in the scan as on its page. They only lacked light from the visitor's side. Each got a narrow lamp there, the horn also a stronger one from above.
+
+| Work | In the bake | Drawn with the front lamp | In the list |
+|---|---:|---:|---|
+| Rhyton, silver-3, enlarged | 0.53 | 1.09 | as drawn |
+| the same, true size | 0.69 | 0.87 | as drawn |
+| Tureen, silver-7 | 0.73 | 1.28, its top burnt white | lamp at 0.8 of that: 1.17, reckoned |
+| Goblet, silver-10 | 0.77 | 1.87, too bright | lamp at 0.55 of that: 1.37, reckoned |
 
 ## Where the light jumped
 
@@ -57,6 +68,7 @@ This is not the measure of the table on the page of the works, which told 19.6 a
 - **Exposure:** 0.
 - **silver-11:** an empty shelf. `stands` gives it a `place` instead of a `small`. Show nothing there, and no label, until its work has come.
 - **Panoramas:** seven, in `captures`; `for` names the skins each is meant for. 1 before the fountain: rims. 2, 3 and 4 before the three discs: their faces. 5 before the full moon. 6 up in the bell: walls and cap. 7 the floor and all that stands dark on it. 6 and 7 are taken without the sheets of soft light.
+- **Lamps:** `beams-d561fb5.json` holds 66: the 63 of the bake in their order, number 46 (from 0) 2.14 times as strong, and the three front lamps 63 to 65.
 - **Lamps with `gleam: false`** light, but metal does not mirror them.
 - **Bright line round the full moon:** skin `halo`, a light behind its rim, meant so.
 - **Rings and rims:** even round the tube; the stains of the older skin ended in a hard line where the tube closes.
@@ -65,10 +77,10 @@ This is not the measure of the table on the page of the works, which told 19.6 a
 ## Weakest now
 
 1. The lamps of the vase and of the dish leave pools of light on the blue halves of their discs; under the dish the shadows of shelf and plate cut them with a clear edge.
-2. The horn (silver-3, enlarged) is the darkest work from near, at 0.53 of its file, then the small rhyton of silver-5 at 0.60.
+2. With the corrected lamps the small rhyton of silver-5 is the darkest work from near, at 0.60 of its file.
 3. The shelf of silver-11 stands empty.
 4. No time on a graphics card.
 
 ## Pictures
 
-From this bake: `look-door`, `look-second`, `look-middle`, `look-fountain`, `look-new`, `look-half`, `look-old`, `look-goblet`, `look-mug`, `look-dish`.
+From this bake and with its own lamps, not the corrected ones: `look-door`, `look-second`, `look-middle`, `look-fountain`, `look-new`, `look-half`, `look-old`, `look-goblet`, `look-mug`, `look-dish`.
