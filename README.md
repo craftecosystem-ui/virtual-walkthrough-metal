@@ -113,6 +113,11 @@ pendants: the furniture is itself a piece of goldsmith's work. That idea now lea
 spheres carry the works. Credits of all works shown: [Gold](outbox/9/scenes/rooms/gold/sources.md#the-eleven-works),
 [Brass](outbox/9/scenes/rooms/brass/sources.md).*
 
+![The Dancer from the south door: a bronze Nataraja on a high stand in a ring of small oil lamps that stand a second time in the dark floor; behind him great open leaves of metal, one a net with the evening sky in its meshes](outbox/9/scenes/rooms/crown/pictures/door.jpg)
+
+*The end of the walk, 65 m up: the Dancer, among eight open leaves, each worked as the bell below it. Credits of the works:
+[sources](outbox/9/scenes/rooms/crown/sources.md#works).*
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme-kit/assets/divider-dark.svg">
   <img src="docs/readme-kit/assets/divider-light.svg" width="100%" alt="">
@@ -271,11 +276,11 @@ As of 26 December 2026:
 | Part | State |
 |---|---|
 | Plan of all eleven levels | complete, tested by `check.mjs`; places of works still move while rooms are made |
-| Gold, Copper, Brass, Thread, Bidri, Bronze, Iron and Silver Bell, House, the Fire, Body, Lamp | **light finished**, with real works; now being tuned in the walking museum |
+| Gold, Copper, Brass, Thread, Bidri, Bronze, Iron and Silver Bell, House, the Fire, Body, Lamp, the Dancer in the crown | **light finished**, with real works; now being tuned in the walking museum |
 | Voice | being made anew, with new places for its works; what is baked is an earlier version |
 | Sky | made anew; a first bake with six works is there for trying, the last one follows with the others |
 | Market, Field, the crossings between the bells | an earlier version is baked; many works in it are still plain stand-ins |
-| Round, shaft with the gong, crown, outside, the ways in the wall | in work, nothing baked here yet |
+| Round, shaft with the gong, outside, the ways in the wall | in work, nothing baked here yet |
 | The lip | planned and drawn |
 | The walking museum | being built and tuned, not in this repository and not open yet |
 
