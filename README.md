@@ -219,8 +219,8 @@ Step by step, with the files a room hands over: [docs/HOW-A-ROOM-IS-MADE.md](doc
 
 <!-- works:readme -->
 
-The list of the first part has **168 works** from 37 named holders: 125 under CC0 1.0 and 43 under CC BY 4.0.
-Most come from the Cleveland Museum of Art (55), the Minneapolis Institute of Art (29) and the Jagiellonian University Museum, Collegium Maius (11).
+The list of the first part has **203 works** from 45 named holders: 148 under CC0 1.0 and 55 under CC BY 4.0.
+Most come from the Cleveland Museum of Art (56), the Minneapolis Institute of Art (31) and the Jagiellonian University Museum, Collegium Maius (13).
 
 <!-- /works:readme -->
 
@@ -238,9 +238,9 @@ The museum has to run on the small graphics chip of an ordinary notebook, at 30 
 
 | | Budget | Gold Bell | Copper Bell | Brass Bell |
 |---|---:|---:|---:|---:|
-| Triangles, from inside | 120,000 | 119,798 | 117,693 | 119,567 |
+| Triangles, from inside | 120,000 | 119,798 | 117,693 | 126,895 (agreed for this room) |
 | Triangles, from its neighbours | 24,000 | 22,038 | 21,565 | 23,972 |
-| Lamps that polished metal mirrors | no limit | 88 | 156 | 88 |
+| Lamps that polished metal mirrors | no limit | 88 | 151 | 76 |
 | Surface without light of its own | 1 % | 0.00 % | 0.00 % | 0.00 % |
 
 All budgets and how they were found: [docs/BUDGETS.md](docs/BUDGETS.md).
@@ -271,11 +271,11 @@ As of 26 December 2026:
 | Part | State |
 |---|---|
 | Plan of all eleven levels | complete, tested by `check.mjs`; places of works still move while rooms are made |
-| Gold, Copper, Brass, Thread and Bidri Bell, House | **light finished**, with real works; now being tuned in the walking museum |
-| Iron Bell, the Fire, Voice | being made anew, with new places for their works; what is baked is an earlier version |
-| Silver Bell, Market, Field, Body, Sky, the crossings between the bells | an earlier version is baked; many works in it are still plain stand-ins |
+| Gold, Copper, Brass, Thread, Bidri and Bronze Bell, House, the Fire, Body, Lamp | **light finished**, with real works; now being tuned in the walking museum |
+| Iron Bell, Voice | being made anew, with new places for their works; what is baked is an earlier version |
+| Silver Bell, Market, Field, Sky, the crossings between the bells | an earlier version is baked; many works in it are still plain stand-ins |
 | Round, shaft with the gong, crown, outside, the ways in the wall | in work, nothing baked here yet |
-| Bronze Bell, Lamp, the lip | planned and drawn; the bell and Lamp have a list of works |
+| The lip | planned and drawn |
 | The walking museum | being built and tuned, not in this repository and not open yet |
 
 <picture>

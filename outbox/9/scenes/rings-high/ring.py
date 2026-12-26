@@ -130,7 +130,7 @@ class Room:
     """Pieces are grids or triangle lists; `part` (east, west, north, south) keeps what is hidden together apart from the rest."""
 
     def __init__(self, me):
-        self.pre, self.me, self.rows, self.part, self.lamps, self.stands, self.guests, self.spots = "v-", me, [], "east", [], {}, [], {}
+        self.pre, self.me, self.rows, self.part, self.lamps, self.stands, self.guests, self.spots, self.tie = "v-", me, [], "east", [], {}, [], {}, "."
 
     def add(self, skin, P, N, T, I=None, look=None, dens=1.0, L=None):
         P, N, T = np.asarray(P, float), np.asarray(N, float), np.asarray(T, float)
@@ -155,6 +155,8 @@ class Room:
         U, V = np.meshgrid(us, vs)
         eu, ev = eps * max(1e-6, np.ptp(us)) * .1, eps * max(1e-6, np.ptp(vs)) * .1
         P = f(U, V)
+        if callable(T):
+            T = T(P)
         du, dv = f(U + eu, V) - f(U - eu, V), f(U, V + ev) - f(U, V - ev)
         if T is None:
             m = P.shape[0] // 2
@@ -289,7 +291,7 @@ class Room:
             q = (P, N, T, shared.light(L, charts[k], at[k], size), I)
             raw.setdefault((part, skin), []).append(q)
             got.setdefault((part, skin), []).append(thinner(shared, q, .0007, 16) if skin in near else q)
-        mesh = {f"{s}.{p}": (s, *shared.order(shared.weld(v))) for (p, s), v in sorted(got.items())}
+        mesh = {f"{s}{self.tie}{p}": (s, *shared.order(shared.weld(v))) for (p, s), v in sorted(got.items())}
         shared.glb((PICS(self.me) if WORK else out) / "room.glb", mesh)
         if more:
             ways((PICS(self.me) if WORK else out) / "room.glb", more(self, mesh, got))
@@ -301,7 +303,7 @@ class Room:
                 if who not in far:
                     less.setdefault((part, skin), []).append(few[skin](raw[part, skin][k]) if skin in (few or {}) else thinner(shared, raw[part, skin][k], .029, 180, True))
             less = {k: [q for q in v if len(q[4])] for k, v in less.items()}
-            there = {f"{s}.{p}": (s, *shared.order(shared.weld(v))) for (p, s), v in sorted(less.items()) if v}
+            there = {f"{s}{self.tie}{p}": (s, *shared.order(shared.weld(v))) for (p, s), v in sorted(less.items()) if v}
             shared.glb((PICS(self.me) if WORK else out) / "far.glb", there)
             if more:
                 ways((PICS(self.me) if WORK else out) / "far.glb", more(self, there, less))

@@ -668,39 +668,174 @@ def enamel(me, name, table, look, seed):
     save(me, name, t, c, .13 + .10 * a, np.zeros_like(a), e, table, f0=.06)
 
 
+def tinned(me, name, table, thin=.0, rough=.27, wide=.36, high=1.44, px=.0006, seed=81, groove=False):
+    """Bronze wire drawn by hand and tinned: marks of the die along it, flats of the hammer, small pits, and where hands and cloths came the tin is thin and the bronze shows warm."""
+    t = Tile(wide, high, px, seed)
+    rng = np.random.default_rng(seed)
+    die = gaussian_filter(rng.standard_normal(t.W), 1.1, mode="wrap")
+    die = (die / die.std()).astype(np.float32)[None] * (.25 + 1.3 * t.noise(.12, 5, 5))
+    flats, ridge = t.beat(.034, 0, .00034)
+    flats = gaussian_filter(flats, .0035 / t.px, mode="wrap")
+    # long marks of the draw plate: each its own width, depth and length; and small dents with a raised lip
+    drawn = np.zeros((t.H, t.W), np.float32)
+    px_, py_ = np.arange(t.W) * t.px, np.arange(t.H) * t.py
+    for _ in range(150):
+        x0, y0, wide_, long_, deep_ = rng.uniform(0, t.w), rng.uniform(0, t.h), rng.uniform(.00045, .0012), rng.uniform(.12, .95), rng.uniform(.25, 1) ** 1.6
+        dx = np.abs((px_ - x0 + t.w / 2) % t.w - t.w / 2)
+        dy = np.abs((py_ - y0 + t.h / 2) % t.h - t.h / 2) / (long_ / 2)
+        drawn = np.maximum(drawn, (deep_ * np.clip(1 - dy ** 4, 0, 1))[:, None] * np.exp(-(dx / wide_) ** 2)[None])
+    dents, lip = np.zeros_like(drawn), np.zeros_like(drawn)
+    for _ in range(46):
+        x0, y0, size, deep_, flat_ = rng.uniform(0, t.w), rng.uniform(0, t.h), rng.uniform(.0022, .0075), rng.uniform(.4, 1), rng.uniform(.5, 1)
+        d2 = ((((t.x - x0 + t.w / 2) % t.w - t.w / 2) / flat_) ** 2 + ((t.y - y0 + t.h / 2) % t.h - t.h / 2) ** 2) / size ** 2
+        dents += deep_ * size * np.exp(-d2 * 1.6)
+        lip += deep_ * size * np.exp(-(np.sqrt(d2) - 1.35) ** 2 * 9)
+    fine = t.noise(.0045, 9)
+    pits = .6 * smooth(.90, 1.0, fine) * smooth(.55, .85, t.noise(.07, 10))
+    s = scratches(t, 420, seed, .07)
+    bare = smooth(.54 - thin, .98 - thin, .62 * t.noise(.16, 11, 3) + .22 * t.noise(.03, 12, 3) + .16 * t.noise(.006, 13, 4))
+    dull = smooth(.35, .85, t.noise(.10, 14, 1.8))
+    tin, grey, bronze, dark = V(.73, .71, .665), V(.47, .445, .40), V(.62, .375, .195), V(.085, .058, .038)
+    c = mix(np.broadcast_to(tin, (t.H, t.W, 3)), grey, .75 * dull * (1 - .5 * bare))
+    c = mix(c, bronze, .85 * bare)
+    c = mix(c, dark, np.clip(.85 * pits + .05 * smooth(.08, 0, ridge) + .62 * drawn, 0, .9)) * (1 - .08 * s)[..., None]
+    if groove:  # where one turn of the spring lies on the next nobody rubs: old dirt, dark and dull
+        near = np.clip(smooth(.052, .016, np.abs(t.x - .18)) * (.55 + .9 * t.noise(.05, 21, 2.5)), 0, 1)
+        c = mix(c, dark, .88 * near)
+    h = flats + die * .000016 - drawn * .00026 - dents * .060 + lip * .012 - pits * .00022 - bare * .00003 - s * .000008 + (t.noise(.10, 7) - .5) * .0011
+    r = rough + .15 * dull - .05 * bare + .30 * pits + .08 * s + .030 * np.clip(die, -2, 2) + .16 * drawn + (.30 * near if groove else 0)
+    save(me, name, t, c, np.clip(r, .16, .8), 1 - .6 * pits, h.astype(np.float32), table)
+
+
+def wool(me, name, table, colour=(.0068, .0057, .0047), px=.0005, seed=58, f0=.012):
+    """Felt in the leaves behind the small works: grey-brown, of middle tone, with short hairs in every direction."""
+    t = Tile(.3, .3, px, seed)
+    soft, tuft, hair = t.noise(.05, 1), t.noise(.007, 2, 1.7), scratches(t, 1500, seed, .012)
+    c = V(*colour)[None, None] * (1 + .22 * (soft - .5) + .42 * (tuft - .5) + .30 * hair)[..., None]
+    save(me, name, t, c, np.full_like(soft, .94), np.zeros_like(soft), (.00030 * tuft + .00012 * hair).astype(np.float32), table, f0=f0)
+
+
+def polished(me, name, table, wide=2.0, px=.0014, seed=91):
+    """The face of a bronze mirror of much tin:  calm and warm, with a few clouds of tarnish creeping in from the rim. Its middle lies at the corner of the tile."""
+    t = Tile(wide, wide, px, seed)
+    x, y = (t.x + wide / 2) % wide - wide / 2, (t.y + wide / 2) % wide - wide / 2
+    r = np.hypot(x, y)
+    cloud, fine = t.noise(.22, 1), t.noise(.03, 2)
+    bloom = smooth(.80, 1.12, r / .95 + .42 * (cloud - .5) + .14 * (fine - .5)) * smooth(.55, .80, r / .95)
+    spot = smooth(.80, .92, t.noise(.012, 5)) * smooth(.45, .9, bloom)
+    s = scratches(t, 260, seed, .16)
+    c = mix(np.broadcast_to(V(.80, .70, .53), (t.H, t.W, 3)), V(.46, .30, .17), .62 * bloom)
+    c = mix(c, V(.16, .20, .14), .75 * spot) * (1 - .05 * s)[..., None]
+    save(me, name, t, c, np.clip(.21 + .16 * bloom + .30 * spot + .05 * s, .19, .7), 1 - .8 * spot, (-.000004 * s + .00005 * spot).astype(np.float32), table)
+
+
+def sky(me, name, table, wide=2.4, px=.0016, seed=87):
+    """The ceiling: sheets of dark bronze, planished with a broad flat hammer and softly polished, so that the red of the walls lies in them; laid in lengths with a turned seam."""
+    t = Tile(wide, wide, px, seed)
+    h, ridge = t.beat(.13, 0, .00042)
+    h = gaussian_filter(h, .012 / t.px, mode="wrap")
+    cloud, fine = t.noise(.45, 1), t.noise(.03, 2)
+    u = np.minimum(t.x % (wide / 3), wide / 3 - t.x % (wide / 3))
+    seam, edge = smooth(.011, .007, u), smooth(.0135, .0115, u) * smooth(.009, .0110, u)
+    c = V(.205, .150, .120)[None, None] * (1 + .34 * (cloud - .5) + .10 * (fine - .5))[..., None]
+    c = mix(c, V(.045, .032, .026), .8 * edge)
+    save(me, name, t, c, .27 + .09 * cloud + .03 * (fine - .5) + .2 * edge, np.ones_like(cloud), (h + .0026 * seam).astype(np.float32), table)
+
+
+def wire(me, name, table, wide=.9, high=1.8, px=.0009, seed=97):
+    """Thick bronze wire of the great torc: drawn, so its marks run along it; rubbed bright by many hands, brown where nobody reached."""
+    t = Tile(wide, high, px, seed)
+    long_ = gaussian_filter(np.random.default_rng(seed).normal(size=(t.H, t.W)).astype(np.float32), (.16 / t.py, .0012 / t.px), mode="wrap")
+    long_ = long_ / long_.std()
+    cloud, fine = t.noise(.30, 1), t.noise(.035, 2)
+    brown = smooth(.42, 1.0, cloud + .30 * (fine - .5) + .05 * long_)
+    dint = t.noise(.05, 3)
+    c = mix(V(.72, .455, .235)[None, None] * (1 + .10 * (fine - .5) + .035 * long_)[..., None], V(.30, .155, .075), .70 * brown)
+    save(me, name, t, c, np.clip(.25 + .20 * brown + .025 * long_, .2, .6), np.ones_like(cloud), (.00007 * dint + .000010 * long_).astype(np.float32), table)
+
+
+def lac(me, name, table, wide=2.4, high=2.4, px=.0012, seed=83, shade=None, colour=(.300, .040, .030), rough=.46, rise=False):
+    """The walls: red lac over cloth, rubbed by hand, in upright lengths with a narrow joint. Calm: the thread of the cloth just shows. `shade(x, y)` darkens it, 0 to 1."""
+    t = Tile(wide, high, px, seed)
+    p = 2.4 / 3
+    u = np.minimum(t.x % p, p - t.x % p)
+    joint = smooth(.0040, .0022, u)
+    n, m = round(t.w / .012), round(t.h / .012)
+    thread = np.sin(TAU * n * t.x / t.w) * np.sin(TAU * m * t.y / t.h)
+    soft, rub, grain = t.noise(.55, 1), t.noise(.05, 2, 7), t.noise(.005, 3)
+    folds = t.noise(.018, 8, 9) - .5  # the felt under it was laid by hand: long soft waves and tufts, deeper where the lac ran together
+    tuft = t.noise(.011, 9, 1.6) - .5
+    c = V(*colour)[None, None] * (1 + .34 * folds + .22 * tuft + .10 * (soft - .5) + .10 * (rub - .5) + .07 * (grain - .5) + .045 * thread)[..., None]
+    c = mix(c, V(*colour) * .2, .85 * joint)
+    if rise:
+        c = c * (1.14 - .84 * smooth(.5, 4.6, t.y))[..., None]
+    k = np.zeros_like(soft) if shade is None else shade(t.x, t.y).astype(np.float32)
+    h = .000085 * thread * (.6 + .8 * rub) + .0006 * (soft - .5) + .0011 * folds + .00045 * tuft - .0016 * joint
+    save(me, name, t, c * (1 - .84 * k)[..., None], rough + .10 * (rub - .5) + .06 * (grain - .5) + .12 * k + .2 * joint, np.zeros_like(h), h.astype(np.float32), table, f0=.04)
+
+
+def slabs(me, name, table, size=1.2, seed=55):
+    """The floor: dark stone, cut in slabs and polished; fine grain, thin veins, narrow joints. No metal."""
+    t = Tile(2 * size, 2 * size, .0012, seed)
+    row = np.floor(t.y / size)
+    x = (t.x + size * .5 * (row % 2)) % size
+    e = np.minimum(np.minimum(x, size - x), np.minimum(t.y % size, size - t.y % size))
+    joint = smooth(.0022, .0012, e)
+    fine, big, walk = t.noise(.0035, 1), t.noise(.30, 2), t.noise(.8, 3)
+    vein = np.exp(-((t.noise(.22, 4) - .5) / .010) ** 2) * smooth(.45, .75, t.noise(.35, 5))
+    tone = np.random.default_rng(seed).uniform(.86, 1.14, (4, 4))[(row.astype(int) % 2), (np.floor((t.x + size * .5 * (row % 2)) / size).astype(int) % 2)]
+    c = V(.050, .043, .039)[None, None] * (tone * (1 + .55 * (fine - .5) + .30 * (big - .5)))[..., None]
+    c = mix(c, V(.12, .105, .092), .16 * vein)
+    c = mix(c, V(.012, .010, .009), joint)
+    save(me, name, t, c, .185 + .045 * smooth(.35, .75, walk) + .04 * (fine - .5) + .4 * joint, np.zeros_like(fine), (-.0012 * joint + .00002 * (fine - .5) + t.rub(3, "x", .00001)).astype(np.float32), table, f0=.05)
+
+
+def cord_(me, name, table, wide=.28, high=.14, seed=85):
+    """Two strands of wire twisted: u round it, v along."""
+    t = Tile(wide, high, .0006, seed)
+    w = ((t.x / wide * 2 + t.y / high) % 1) - .5
+    h = .014 * np.sqrt(np.clip(1 - (w / .5) ** 2, 0, 1))
+    cave = smooth(.34, .49, np.abs(w))
+    c, r, m, _ = coat(t, "bronze", h, (.2, .9), (.26, .40, .55), cave=cave, seed=seed)
+    save(me, name, t, c, r, m, h.astype(np.float32), table)
+
+
+def quiet(x, y):
+    """A broad dark field without any edge or figure, behind the ornaments."""
+    return smooth(1, .25, np.hypot((x - 4.8) / 4.7, (y - 1.5) / 4.4))
+
+
 def body(q):
     me = "body"
-    old, rough = (.30, .95), (.24, .40, .52)
-    for n, look, s in (("b-copper", "cup", 51), ("b-silver", "silver", 57), ("b-iron", "iron", 58), ("b-bell", "cast", 59)):
-        hammered(me, n, look, q, 2.4, .055, .0008, seed=s, old=old, rough=rough, wide=.0010)
-    enamel(me, "b-blue", q, "blue", 71)
-    enamel(me, "b-green", q, "green", 72)
-    rosettes(me, "b-lace", q, ground="wine", inlay="silver", seed=73)
-    rosettes(me, "b-rose", q, ground="green")
-    grains(me, "b-grain", q, ground="blue")
-    grains(me, "b-seed", q, ground="wine", inlay="silver", seed=47)
-    pearled(me, "b-pearl", q)
-    flat(me, "b-nacre", q, (.86, .74, .60), .14, 0)
-    hammered(me, "b-gold", "gold", q, .8, .018, .00008, px=.0010, seed=53, old=(.5, 1.05), rough=(.17, .32, .45))
+    tinned(me, "b-tin", q, rough=.29)
+    tinned(me, "b-coil", q, rough=.29, seed=83, groove=True)
+    tinned(me, "b-worn", q, thin=.07, rough=.28, seed=82)
+    hammered(me, "b-solder", "steel", q, .3, .012, .0004, px=.0006, seed=86, rough=(.32, .45, .6))
+    lac(me, "b-wall", q, high=4.9, px=.0015, rise=True)
+    lac(me, "b-shade", q, wide=9.6, high=4.9, px=.0024, shade=quiet, rise=True)
+    cord_(me, "b-rope", q)
+    sky(me, "b-vault", q)
+    hammered(me, "b-stalk", "gold", q, .4, .014, .00005, px=.0008, seed=54, old=(.03, .42), rough=(.42, .52, .6))
+    hammered(me, "b-cradle", "bronze", q, .8, .022, .00020, px=.0010, seed=88, old=(.1, .7), rough=(.34, .46, .6))
+    even(me, "b-felt", q, (.030, .012, .010), .95, 0)
+    wool(me, "b-pale", q)
+    wool(me, "b-linen", q, (.100, .083, .064), seed=59, f0=.03)  # only behind the three works that are nearly black
+    polished(me, "b-mirror", q)
+    wire(me, "b-wire", q)
+    hammered(me, "b-gold", "gold", q, .3, .009, .00005, px=.0005, seed=53, old=(.45, 1.0), rough=(.24, .35, .46))
+    hammered(me, "b-silver", "silver", q, .3, .009, .00005, px=.0005, seed=57, old=(.5, 1.1), rough=(.22, .36, .48))
     hammered(me, "b-brass", "brass", q, 1.2, .022, .00008, px=.0010, seed=4, old=(.44, 1.0), rough=(.18, .34, .45))
     hammered(me, "b-bronze", "dim", q, 1.2, .030, .00030, px=.0010, seed=3, old=(.24, .85), rough=(.25, .40, .5))
-    hammered(me, "b-line", "gold", q, .6, .020, .00005, px=.0010, seed=6, old=(.45, 1.0), rough=(.18, .34, .45))
+    hammered(me, "b-line", "silver", q, .6, .020, .00005, px=.0010, seed=6, old=(.45, 1.0), rough=(.22, .34, .45))
     hammered(me, "b-stand", "dim", q, 1.0, .024, .00055, px=.0009, seed=12, old=(.24, .9), rough=(.24, .38, .5))
     hammered(me, "b-top", "dim", q, .8, .05, .00010, px=.0010, seed=14, old=(.2, .8), rough=(.26, .36, .5))
     petals(me, "b-petals", q, "silver", "dim")
-    bossed(me, "b-bossed", q, "dim", "silver", seed=54)
-    plates(me, "b-floor", q, "pale", seed=55, rough=(.23, .38, .56))
-    t = Tile(1, 1, .002, 56)
-    f = t.noise(.3)
-    save(me, "b-mirror", t, np.broadcast_to(V(.90, .86, .80), (t.H, t.W, 3)) * (.94 + .1 * f)[..., None], .03 + .03 * smooth(.6, .9, f), np.ones_like(f), 0 * f, q)
-    for i, (n, c) in enumerate(STONES.items()):
-        stone(me, n, q, c, 60 + i)
+    slabs(me, "b-floor", q)
     flat(me, "b-lit", q, (1.0, .80, .60), .30, 1, (.9, .62, .38))
-    flat(me, "b-trough", q, (.9, .7, .5), .5, 0, (3.0, 2.1, 1.3))
     flat(me, "b-glow", q, (.9, .8, .7), .4, 0, (22, 17, 11))
 
 
-NAMES = {"body": ["b-copper", "b-silver", "b-iron", "b-bell", "b-blue", "b-green", "b-lace", "b-rose", "b-grain", "b-seed", "b-pearl", "b-nacre", "b-gold", "b-brass", "b-bronze", "b-line", "b-stand", "b-top", "b-petals", "b-bossed", "b-floor", "b-mirror", "b-garnet", "b-crystal", "b-emerald", "b-lapis", "b-lit", "b-trough", "b-glow"], "sky": ["s-night", "s-dusk", "s-deep", "s-face", "s-milk", "s-star", "s-scale", "s-brass", "s-bronze", "s-lapis", "s-silver", "s-gold", "s-moons", "s-line", "s-floor", "s-petals", "s-trough", "s-bossed", "s-stand", "s-top", "s-lit", "s-glow", "s-cool", "s-sun"], "voice": ["v-horn", "v-bell", "v-tube", "v-draw", "v-cone", "v-boss", "v-pale", "v-leaf", "v-throat", "v-felt", "v-garland", "v-wall", "v-old", "v-gold", "v-bronze", "v-brass", "v-petals", "v-trough", "v-wave", "v-gong", "v-disc", "v-pipe", "v-dark", "v-deep", "v-vault", "v-floor", "v-line", "v-bossed", "v-stand", "v-top", "v-lit", "v-cool", "v-glow"]}
+NAMES = {"body": ["b-tin", "b-coil", "b-worn", "b-solder", "b-wall", "b-shade", "b-rope", "b-vault", "b-stalk", "b-cradle", "b-felt", "b-pale", "b-linen", "b-mirror", "b-wire", "b-gold", "b-silver", "b-brass", "b-bronze", "b-line", "b-stand", "b-top", "b-petals", "b-floor", "b-lit", "b-glow"], "sky": ["s-night", "s-dusk", "s-deep", "s-face", "s-milk", "s-star", "s-scale", "s-brass", "s-bronze", "s-lapis", "s-silver", "s-gold", "s-moons", "s-line", "s-floor", "s-petals", "s-trough", "s-bossed", "s-stand", "s-top", "s-lit", "s-glow", "s-cool", "s-sun"], "voice": ["v-horn", "v-bell", "v-tube", "v-draw", "v-cone", "v-boss", "v-pale", "v-leaf", "v-throat", "v-felt", "v-garland", "v-wall", "v-old", "v-gold", "v-bronze", "v-brass", "v-petals", "v-trough", "v-wave", "v-gong", "v-disc", "v-pipe", "v-dark", "v-deep", "v-vault", "v-floor", "v-line", "v-bossed", "v-stand", "v-top", "v-lit", "v-cool", "v-glow"]}
 
 
 def table(me):
