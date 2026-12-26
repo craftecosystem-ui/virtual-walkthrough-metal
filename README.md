@@ -224,8 +224,8 @@ Step by step, with the files a room hands over: [docs/HOW-A-ROOM-IS-MADE.md](doc
 
 <!-- works:readme -->
 
-The list of the first part has **207 works** from 48 named holders: 150 under CC0 1.0 and 57 under CC BY 4.0.
-Most come from the Cleveland Museum of Art (56), the Minneapolis Institute of Art (30) and the The Hunt Museum, Limerick (15).
+The list of the first part has **242 works** from 64 named holders: 158 under CC0 1.0 and 84 under CC BY 4.0.
+Most come from the Cleveland Museum of Art (60), the Minneapolis Institute of Art (30) and the Hunt Museum, Limerick (23).
 
 <!-- /works:readme -->
 
@@ -276,8 +276,7 @@ As of 26 December 2026:
 | Part | State |
 |---|---|
 | Plan of all eleven levels | complete, tested by `check.mjs`; places of works still move while rooms are made |
-| Gold, Copper, Brass, Thread, Bidri, Bronze, Iron and Silver Bell, House, the Fire, Body, Lamp, the Dancer in the crown | **light finished**, with real works; now being tuned in the walking museum |
-| Voice | being made anew, with new places for its works; what is baked is an earlier version |
+| Gold, Copper, Brass, Thread, Bidri, Bronze, Iron and Silver Bell, House, the Fire, Voice, Body, Lamp, the Dancer in the crown | **light finished**, with real works; now being tuned in the walking museum |
 | Sky | made anew; a first bake with six works is there for trying, the last one follows with the others |
 | Market, Field, the crossings between the bells | an earlier version is baked; many works in it are still plain stand-ins |
 | Round, shaft with the gong, outside, the ways in the wall | in work, nothing baked here yet |

@@ -131,6 +131,19 @@
    "alt": "Metal vessels on cushions along a wide swing hung from chains, in a red-floored room with small fires glowing in the walls"
   },
   {
+   "id": "voice",
+   "file": "voice.webp",
+   "size": [
+    1280,
+    720
+   ],
+   "source": "outbox/9/scenes/rooms/voice/pictures/door.jpg",
+   "kind": "wide view",
+   "name": "The Voice",
+   "line": "Bells stand and hang in the mouths of great brass horns, and golden leaves run along the wall.",
+   "alt": "A large hammered gong on a blue-green wall under rows of golden leaves; at the right, great horns with bells standing in their mouths"
+  },
+  {
    "id": "body",
    "file": "body.webp",
    "size": [
@@ -179,11 +192,6 @@
   {
    "id": "sky",
    "name": "The Sky",
-   "why": "gets its card with its last bake"
-  },
-  {
-   "id": "voice",
-   "name": "The Voice",
    "why": "gets its card with its last bake"
   },
   {

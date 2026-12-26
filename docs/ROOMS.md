@@ -22,7 +22,7 @@ One line for each room of the plan. It is brought up to date with every room tha
 | Lamp | `lamp-0c6c607` | 8 | 29 |
 | Crown | `crown-460a50e` | 12 | 1 (the bo bell, held back) |
 | Sky | `sky-8f84b51`, for trying | 6 | 20 (for the last bake, when their files are proven) |
-| Voice | not baked yet | 0 | 43 |
+| Voice | `voice-4c7f8e3` | 35 | 8 (west 3, 5, 8, 11, 15, 20 and 22, and the south place of the hall) |
 | Market | not baked yet | 0 | 28 |
 | Field | not baked yet | 0 | 48, and one more place reserved |
 | Round | drawn | 0 | 6, and three more places waiting |
@@ -53,7 +53,7 @@ the light that the lamps themselves send to the metal of the room; light thrown 
 | House | 372 | 154 | 0 | 97 % | 0 | |
 | Body | 179 | 175 | 0 | 16 % | 0 | |
 | Sky | 154 | 110 | 4 | 29 % | 0 | |
-| Voice, on trial | 502 | 486 | 0 | 23 % | 0 | |
+| Voice | 507 | 491 | 0 | about 23 % in the bake, 0 with the list | 0 | the list `rooms/voice/beams.json` lets the 16 hall lamps gleam as well |
 | Crown | 52 | 52 | 0 | 0 | 0 | |
 | Field, on trial | 242 | 18 | 0 | almost all | 0 | |
 
