@@ -365,8 +365,8 @@ def mirror(R):
     n = np.cos(g)[:, None] * _d + np.sin(g)[:, None] * _l
     for rad, wide in ((.62, .014), (.57, .005)):
         inlay(R, o + n * rad, n, wide)
-    beam(R, m + face * 2.6 + side * 2.0 + UP * 1.9, m, 15, (1, .93, .82), (1.6, 1.6), 60)
-    beam(R, m + face * 1.6 - side * 2.6 + UP * .8, m, 12, (1, .80, .60), (.9, 1.2), 60)
+    beam(R, m + face * 2.6 + side * 2.0 + UP * 1.9, m, 5, (1, .93, .82), (2.2, 2.2), 70)
+    beam(R, m + face * 1.6 - side * 2.6 + UP * .8, m, 3, (1, .80, .60), (1.6, 1.6), 70)
     beam(R, m - face * 1.0 + UP * 2.2, m - face * 2.4, 34, (1, .88, .74), (1.4, .2), 110)  # the wall behind it
 
 
