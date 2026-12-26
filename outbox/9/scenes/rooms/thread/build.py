@@ -81,7 +81,7 @@ def pendant(b, u, w, y):
     return p
 
 
-MUCH = {1: 1.3, 2: 2.0, 6: 3.6, 7: .45, 8: 3.6, 9: 1.7, 3: 1.1, 4: 3.0, 5: 1.3, 10: 1.8, 11: 2.0, 12: 2.2}     # dark metal wants more light than bright
+MUCH = {1: 1.3, 2: 2.0, 6: 3.6, 7: .45, 8: 3.6, 3: 1.1, 4: 3.0, 5: 1.3, 10: 1.8, 11: 2.0, 12: 2.2}     # dark metal wants more light than bright
 
 
 def works_light(larges):
@@ -120,7 +120,7 @@ def light():
     low = at(MOULD, -1.74, 1.31, .30)                     # low from the left, out of a clay bowl among the shards: it rakes over the broken edges of the layers
     turned(q, "lamps", "clayin", curve([(.05, -.30), (.13, -.27), (.17, -.16), (.15, -.08), (.13, -.09), (.0, -.17)], 3), low, 18)
     H.light("great", "SPOT", low, 520, (1, .72, .44), size=.12, to=at(MOULD, -.35, .75, 2.05), wide=72, blend=.8)
-    cup = pendant(NET, 0, .10, 2.72)                      # one small lamp within the net: from the door it finds the three works
+    cup = pendant(NET, 0, .10, 2.72)                      # one small lamp within the net: from the door it finds the two works
     H.light("great", "SPOT", cup, 90, WARM, size=.06, to=at(NET, 0, -.85, 1.40), wide=84, blend=.9)
     H.light("belly", "AREA", at(MOULD, -2.3, 2.1, 1.6), 14, (1, .72, .44), size=(.6, .3), to=at(MOULD, -1.35, .9, 0), spread=70)   # its glow on the shards
     H.light("inside", "POINT", at(MOULD, 0, .30, 2.45), 45, WARM, size=.12)   # so that the hollow is warm, not black
@@ -148,7 +148,7 @@ def blocked():
             dict(what="pieces of the mould", floor=0, high=.5, poly=flat(MOULD, [(-.45, 1.40), (-.75, 1.52), (-1.25, 1.52), (-1.78, 1.36), (-1.96, .85), (-1.98, .45), (-1.40, .35)])),
             dict(what="the horse", floor=0, high=2.0, poly=flat(CORE, [(-1.02, -.86), (1.32, -.86), (1.42, .3), (1.32, .86), (-1.02, .86)])),
             dict(what="the net", floor=0, high=2.0, poly=flat(NET, turn(1.72, d, TAU - d, 30) + turn(1.44, d, TAU - d, 30)[::-1])),
-            dict(what="the dishes in the net", floor=0, high=2.0, poly=flat(NET, [(-.98, -.52), (-.30, -.42), (.30, -.42), (.98, -.52), (.70, -1.22), (-.70, -1.22)]))]
+            dict(what="the dishes in the net", floor=0, high=2.0, poly=flat(NET, [(-.66, -.62), (-.30, -.40), (.30, -.40), (.66, -.62), (.62, -1.12), (-.62, -1.12)]))]
 
 
 def panoramas():
