@@ -10,6 +10,7 @@ DOOR = 290.89
 THICK = .028
 PANEL = 2.9  # metres of one of the two panels that show the making
 FACE = 3.072  # metres of one of the two gardens on the back
+SECTIONS = (("garden0", FACE), ("scales", 1.536), ("garden1", FACE), ("lattice", FACE), ("garden2", FACE), ("scales", 1.536), ("garden3", FACE), ("lattice", 1.7))
 HIGH = 1.22  # height of the pictures of the lower band
 # bearing from the first door to the visitor's right, metres from the middle, lower edge, fold, depth of the shelf, back above the shelf, lean, share of the frame that stands square to the stroke
 KEYS = [
@@ -152,20 +153,28 @@ def build(q, R):
         N = -N
     m0, m, tail = R.m0, R.m, R.at(286)
     U = np.repeat(R.u[None], len(whole), 0)
-    stops = [m] + [int(np.argmin(np.abs(R.u - v))) for v in np.arange(FACE * 2, R.u[tail] - 1, FACE) if v > R.u[m] + .5] + [tail]
-    gardens = [(x, y, f"garden{int(round(R.u[y] / FACE)) % 2}" if y != tail else f"garden{(int(round(R.u[x] / FACE)) + 1) % 2}") for x, y in zip(stops[:-1], stops[1:])]
+    # the pattern changes where the band folds: a garden, fish scales, a garden, the net over the fold it stands on, and so on
+    face, x = [], m
+    for skin, long in SECTIONS:
+        y = tail if skin == SECTIONS[-1][0] and x > R.at(255) else int(np.argmin(np.abs(R.u - (R.u[x] + long))))
+        face.append((x, y, skin))
+        x = y
+    folds = [x for x, y, skin in face if skin == "lattice"]
+    a0, a1 = [(x, y) for x, y, skin in face if skin == "lattice"][0]
+    b0 = folds[-1]
     spans = {
-        "low": [(0, m0, "make0"), (m0, m, "make1"), (m, R.n - 1, "chevron")],
+        "low": [(0, m0, "make0"), (m0, m, "make1"), (m, a0, "chevron"), (a0, a1, "scales"), (a1, b0, "chevron"), (b0, tail, "scales"), (tail, R.n - 1, "chevron")],
         "shelf": [(0, m, "satin"), (m, R.n - 1, "satin")],
-        "face": [(R.at(84), m, "satin")] + gardens + [(tail, R.n - 1, "chevron")],
+        "face": [(R.at(84), m, "satin")] + face + [(tail, R.n - 1, "chevron")],
     }
     for (a, b), (P, s), name in zip([(0, n0), (n0 - 1, n1), (n1 - 1, len(whole))], G, ("low", "shelf", "face")):
         S = s[-1:] - s if name == "low" else s
         T = np.stack([U[a:b], HIGH - S if name == "low" else S], -1)
         L = np.stack([U[a:b], S], -1)
         for x, y, skin in spans[name]:
+            t = T - [R.u[x], 0] if skin.startswith(("garden", "lattice", "scales")) else T
             for g, h in cut(x, y, R):
-                q.add(f"ribbon-{name}", skin, P[:, g:h], N[a:b, g:h], T[:, g:h], faces(b - a, h - g), L=L[:, g:h], chart=f"ribbon-{name}-{g}")
+                q.add(f"ribbon-{name}", skin, P[:, g:h], N[a:b, g:h], t[:, g:h], faces(b - a, h - g), L=L[:, g:h], chart=f"ribbon-{name}-{g}")
     rear = whole - N * THICK
     s = np.r_[np.zeros((1, R.n)), np.cumsum(np.linalg.norm(np.diff(rear, axis=0), axis=2), axis=0)]
     for x, y, skin in ((0, m, "makeback"), (m, tail, "satin"), (tail, R.n - 1, "chevron")):
@@ -176,7 +185,7 @@ def build(q, R):
         A, nn = whole[row], N[row]
         o = A - whole[-4 if row else 3]
         o /= np.maximum(np.linalg.norm(o, axis=1, keepdims=True), 1e-9)
-        w = .016 * np.minimum(1, np.linalg.norm(whole[-1] - whole[0], axis=1) / .30)[:, None]
+        w = ((.016 + .020 * R.square) * np.minimum(1, np.linalg.norm(whole[-1] - whole[0], axis=1) / .30))[:, None]
         prof = [(-1, 0, .0006), (-.9, 0, .0030), (0, .0005, .0030), (0, .0035, .0015), (0, .0048, -.004), (0, .0048, -THICK + .004), (0, .0035, -THICK - .0015), (0, .0005, -THICK - .0030), (-.9, 0, -THICK - .0030), (-1, 0, -THICK - .0006)]
         P = np.stack([A + o * (k * w + p) + nn * z for k, p, z in prof])
         M = smooth_normals(P)

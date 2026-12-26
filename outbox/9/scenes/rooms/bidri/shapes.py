@@ -6,7 +6,7 @@ import numpy as np
 
 from form import WORKS
 from hall import Hall
-from parts import TAU, ball, bead, below, curve, loft, rail, soft, top, tube, turned, unit, works
+from parts import TAU, ball, bead, below, curve, rail, soft, top, tube, turned, unit, works
 from ribbon import DOOR, HIGH, PANEL, Ribbon, build, spot
 
 CUSP = [k * 45 for k in range(8)]
@@ -22,16 +22,16 @@ BASE = {2: (.105, .035), 5: (.115, .030), 7: (.060, .045), 6: (.125, .030), 4: (
 KEY = {2: 1.0, 5: 1.0, 7: 1.3, 6: .9, 4: 1.0, 3: 1.1, 8: 1.2, 9: 1.0}
 LIFT = {9: .055}
 MORE = {1: 4}
+TRUE = 1.10
 FRONT = spot(0, 1.0)
 SIDE = np.array([-FRONT[2], 0, FRONT[0]])
 if SIDE @ spot(90, 1.0) < 0:
     SIDE = -SIDE
-PLACE, FACE, WAY = {1: np.array(C) + FRONT * .62}, {1: FRONT}, {1: SIDE}
+PLACE, FACE, WAY = {1: np.array(C) + FRONT * .62 + SIDE * .30}, {1: FRONT}, {1: SIDE}
 for n, b in ALONG.items():
     i = R.at(b)
     PLACE[n], FACE[n], WAY[n] = R.M[i] - R.N[i] * .035, -R.N[i], R.T[i]
 LARGE = np.array(C) - FRONT * .10
-OCT = lambda a: math.cos(math.pi / 8) / np.cos((np.asarray(a, float) % (TAU / 8)) - math.pi / 8)
 
 
 def lamp(name, at, aim, k, colour, size=.04, wide=24, blend=1.0, **more):
@@ -81,22 +81,22 @@ def way():
 
 
 def column(at, r, y, skin="satin"):
-    """An eight-sided column with a silver edge, like the pandan it carries."""
-    turn = H.az
-    cuts = np.radians(CUSP)
-    loft(q, "stands", skin, soft([(r + .030, 0), (r + .030, .045), (r, .075), (r, y - .055), (r + .012, y - .020)], .010), at, OCT, turn, 64, cuts)
-    loft(q, "stands", "ring", soft([(r + .012, y - .020), (r + .018, y - .014), (r + .018, y - .004), (r + .010, y)], .003), at, OCT, turn, 64, cuts)
-    loft(q, "stands", "ring", bead(.060, r + .014, .010), at, OCT, turn, 64, cuts)
-    top(q, "stands", skin, r + .010, y, at, OCT, turn, 64)
+    """A round column with a silver edge."""
+    turned(q, "stands", skin, soft([(r + .022, 0), (r + .022, .030), (r - .012, .10), (r - .020, y * .55), (r - .006, y - .055), (r + .006, y - .022)], .012), at, 72)
+    turned(q, "stands", "edge", soft([(r + .006, y - .022), (r + .012, y - .015), (r + .012, y - .005), (r + .004, y)], .003), at, 72)
+    turned(q, "stands", "edge", bead(.045, r + .012, .008), at, 72)
+    top(q, "stands", skin, r + .004, y, at, n=72)
 
 
 def middle():
-    column(tuple(LARGE), .36, 1.18)
-    column(tuple(PLACE[1]), .125, .98)
-    aim = LARGE + UP * 1.40
+    column(tuple(LARGE), .34, 1.02)
+    column(tuple(PLACE[1]), .115, TRUE)
+    true = PLACE[1] + UP * (TRUE + .05)
+    lamp("work", true + FRONT * 1.2 - SIDE * .9 + UP * 1.7, true, 34, WARM, wide=16)
+    aim = LARGE + UP * (1.02 + .22)
     lamp("work", aim + FRONT * 1.7 + SIDE * 1.05 + UP * 1.75, aim + FRONT * .16 - UP * .14, 46, WARM, wide=48)
     lamp("edge", aim - FRONT * 1.15 - SIDE * 1.05 + UP * 1.25, aim, 40, COOL, wide=30)
-    return {1: .98}
+    return {1: TRUE}
 
 
 def base(p, r, h):
@@ -146,13 +146,16 @@ def lights():
     lamp("flourish", at(270, 1.6, 3.4), at(300, 5.9, 1.7), 17, CLEAR, wide=50, size=.25)
     lamp("flourish", at(345, 8.4, 4.2), at(306, 5.7, 2.6), 34, CLEAR, wide=40, size=.3)
     lamp("flourish", at(300, 9.4, 6.4), at(314, 5.2, 3.6), 26, CLEAR, wide=40, size=.3)
+    # low behind the stroke: they graze the edge of the flourish and draw it as one line of light for whoever stands at the door
+    for b, r, k, to in ((216, 8.0, 40, (306, 5.4, 2.9)), (240, 8.0, 36, (312, 5.2, 3.3)), (192, 9.2, 44, (300, 5.8, 2.2))):
+        lamp("rimlight", at(b, r, .4), at(*to), k, CLEAR, wide=34, size=.12)
     # one lamp over the far side of the middle: the line on the floor carries its light to the door
     lamp("line", at(180, 1.9, 3.9), at(0, 4.6, 0), 1.6, CLEAR, wide=40, size=.3)
     # two sides of the dome, lit from behind the stroke; the rest only glimmers
-    for b, k in ((155.9, 9), (245.9, 7)):
+    for b, k in ((155.9, 3), (245.9, 2.4)):
         lamp("field", at(b, 7.75, .9), at(b, 9.3, 7.4), k, (.90, .95, 1), size=.7, wide=54)
     for b in (20, 110, 200, 290):
-        H.light("dome", "AREA", at(b, 3.2, 4.4), 34, (.84, .91, 1), size=2.6, to=at(b, 8.6, 7.4), spread=150)
+        H.light("dome", "AREA", at(b, 3.2, 4.4), 12, (.84, .91, 1), size=2.6, to=at(b, 8.6, 7.4), spread=150)
 
 
 def blocked():
@@ -164,7 +167,7 @@ def blocked():
         w = (R.d[i] / 2 + np.array([R.flare(j) for j in i]) + .10)[:, None]
         P = np.concatenate([R.M[i] - R.N[i] * w, (R.M[i] + R.N[i] * (R.d[i, None] / 2 + .16))[::-1]])
         out.append(dict(what="stroke", floor=0, high=2.0, poly=[[round(float(x), 3), round(float(z), 3)] for x, _, z in P]))
-    p = [np.array(C) + FRONT * f + SIDE * e for f, e in ((-.52, -.26), (-.28, -.46), (.10, -.46), (.45, -.24), (.82, -.18), (.82, .18), (.45, .24), (.10, .46), (-.28, .46), (-.52, .26))]
+    p = [np.array(C) + FRONT * f + SIDE * e for f, e in ((-.52, -.26), (-.28, -.46), (.10, -.46), (.62, -.02), (.82, .14), (.82, .46), (.62, .50), (.10, .50), (-.28, .46), (-.52, .26))]
     return out + [dict(what="columns", floor=0, high=1.7, poly=[[round(float(v[0]), 3), round(float(v[2]), 3)] for v in p])]
 
 
@@ -180,7 +183,7 @@ def main(export=False):
     spots = works(F, tops, {n: math.degrees(math.atan2(-d[0], -d[2])) + 180 for n, d in FACE.items()}, hold=LIFT)
     for n, k in MORE.items():
         w = next(v for v in spots if v["spot"] == n)
-        spots.append({**w, "x": float(LARGE[0]), "y": 1.18, "z": float(LARGE[2]), "scale": k, "size": [v * k for v in w["size"]], "large": True})
+        spots.append({**w, "x": float(LARGE[0]), "y": 1.02, "z": float(LARGE[2]), "scale": k, "size": [v * k for v in w["size"]], "large": True})
     near = [("wall", .012), ("cap", .012), ("edge2", .05), ("ribs", .006), ("ribbon-edge", .0008), ("ribbon", .0006), ("line", .003), ("rim", .003), ("floor", .002), ("rail", .016), ("stands", .0012), ("bases", .0006), ("holders", .0008), ("lip", .005), ("outer", .02), ("edge", .01), ("lid", .002), ("boss", .006)]
     far = [("wall", .06), ("cap", .06), ("outer", .03), ("ribs", .03), ("ribbon", .010), ("rail", .030), ("stands", .010), ("lip", .01), ("edge", .03), ("line", .01)]
     dense = [("floor", 40), ("ribbon", 40), ("stands", 36), ("bases", 40), ("holders", 30), ("rail-panel", 18), ("rail", 20), ("lip", 18), ("wall", 20), ("cap", 14), ("ribs", 12), ("line", 24), ("rim", 14), ("outer", 7), ("edge", 10)]
@@ -188,7 +191,7 @@ def main(export=False):
     print("live lamps", sum(l["name"] in LIVE for l in H.lights), "of", len(H.lights))
 
 
-LIVE = ("work", "edge", "make", "wash", "flourish", "line", "field")
+LIVE = ("work", "edge", "make", "wash", "flourish", "rimlight", "line", "field")
 
 
 if __name__ == "__main__":

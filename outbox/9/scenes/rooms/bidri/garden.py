@@ -1,4 +1,4 @@
-"""The drawings of the Bidri Bell: poppies, irises and vines on long stems as on Bidri vessels, chevrons as on the pandan in the middle, and on the dome the same garden turning into stars."""
+"""The drawings of the Bidri Bell: poppies, irises and vines on long stems as on Bidri vessels, chevrons as on the pandan in the middle, lattice and fish scales between the gardens, and on the dome small sprigs under stars."""
 import math
 
 import numpy as np
@@ -79,32 +79,120 @@ def small(s, x, y, r, rng):
     s.poly(K * r * .15 + (x, y), "s")
 
 
+def heads(s, x, y0, high, lean, size, rng, more):
+    """Side stems with buds, drawn before the plant they belong to."""
+    top = np.array([x + lean, y0 + high])
+    P = bez((x, y0), (x + lean * .1 + .02 * high, y0 + high * .35), (x + lean * .7 - .05 * high, y0 + high * .7), top, 60)
+    for i in range(more):
+        j, e = int(rng.uniform(20, 38)), (-1) ** i * (1 if lean < 0 else -1)
+        tip = P[j] + (e * rng.uniform(.07, .12), high * rng.uniform(.16, .26))
+        if s.free(K * size * .5 + tip) < .97:
+            continue
+        S = bez(P[j], P[j] + (e * .015, high * .10), tip - (e * .01, high * .10), tip, 24)
+        bud(s, tip, math.atan2(*(S[-1] - S[-4])[::-1]), size * rng.uniform(.55, .8), need=0)
+        w = .0055 * (size / .15) ** .7
+        s.strand(S, w, w * .7)
+
+
+# kind, place, height, size, lean, side buds
+BEDS = [
+    [("poppy", .20, .80, .185, .05, 1), ("bud", .43, .40, .115, -.05, 0), ("poppy", .63, .58, .140, .07, 2), ("poppy", 1.00, .90, .200, -.08, 1), ("bud", 1.20, .52, .130, .06, 1), ("poppy", 1.43, .36, .115, -.03, 0), ("poppy", 1.72, .72, .165, .10, 2), ("bud", 1.98, .84, .140, -.03, 1), ("poppy", 2.20, .46, .130, .05, 0), ("poppy", 2.55, .86, .190, -.11, 1), ("bud", 2.80, .55, .125, .04, 1)],
+    [("iris", .20, .62, .150, -.03, 0), ("iris", .42, .90, .180, .05, 1), ("rose", .72, .42, .110, .04, 0), ("iris", 1.02, .74, .165, -.09, 1), ("iris", 1.20, .47, .120, .05, 0), ("bud", 1.50, .88, .135, .07, 2), ("iris", 1.80, .60, .150, -.02, 0), ("rose", 2.08, .82, .150, -.06, 1), ("iris", 2.32, .44, .115, .03, 0), ("iris", 2.60, .92, .185, -.04, 1), ("iris", 2.84, .66, .140, .03, 0)],
+    [("vine", .24, .78, .175, .07, 0), ("rose", .56, .55, .130, -.04, 1), ("vine", .86, .44, .120, .06, 0), ("rose", 1.15, .88, .175, .06, 2), ("vine", 1.52, .84, .190, -.09, 0), ("poppy", 1.76, .40, .115, .04, 0), ("vine", 2.05, .62, .150, .08, 0), ("rose", 2.34, .74, .150, -.05, 1), ("vine", 2.72, .90, .185, -.06, 0), ("bud", 2.90, .38, .100, .02, 0)],
+    [("poppy", .22, .48, .130, -.03, 0), ("iris", .40, .86, .165, .03, 0), ("vine", .72, .64, .150, .06, 0), ("poppy", 1.06, .92, .195, .04, 1), ("rose", 1.32, .50, .120, .05, 1), ("iris", 1.55, .70, .150, -.04, 0), ("bud", 1.80, .44, .120, .05, 1), ("poppy", 2.10, .78, .175, -.06, 2), ("vine", 2.44, .90, .180, .05, 0), ("iris", 2.68, .52, .130, -.02, 0), ("poppy", 2.88, .70, .140, -.02, 0)],
+]
+
+
+def band(s, a, b, w, x=False):
+    """A straight line of silver across the picture, or up when `x`."""
+    P = np.array([(a[0], a[1] - w / 2), (b[0], b[1] - w / 2), (b[0], b[1] + w / 2), (a[0], a[1] + w / 2)]) if not x else np.array([(a[0] - w / 2, a[1]), (a[0] + w / 2, a[1]), (b[0] + w / 2, b[1]), (b[0] - w / 2, b[1])])
+    s.poly(P, "s", tag=int(s.rng.integers(60, 200)))
+
+
+def waves(s, y, period, high, w):
+    n = int(round(s.wide / period))
+    x = np.linspace(-.05, s.wide + .05, 900)
+    v = y + high / 2 * np.sin(x / (s.wide / n) * TAU)
+    s.poly(np.concatenate([np.stack([x, v + w / 2], 1), np.stack([x, v - w / 2], 1)[::-1]]), "s", mark=False)
+
+
 def bed(k, wide, high):
-    """The back of the stroke: a low border of chevrons and above it single plants with quiet black between them."""
+    """One garden on the back of the stroke: its own border below, a frame at both ends, and plants that differ in height, lean and size."""
     s = Sheet(0, 0, wide, high, .00075, 20 + k)
-    s.nib = .8
+    s.nib = 1.25
     rng = np.random.default_rng(70 + k)
     for y, w in ((.060, .0050), (.138, .0050), (.150, .0018)):
-        s.poly(np.array([(-.1, y - w / 2), (wide + .1, y - w / 2), (wide + .1, y + w / 2), (-.1, y + w / 2)]), "s", tag=90)
-    zigzag(s, .078, wide / 36, .040, .0105)
-    zigzag(s, .091, wide / 36, .034, .0022)
-    kinds = (["poppy", "bud", "iris", "vine", "poppy", "rose", "iris", "bud", "vine"], ["iris", "poppy", "bud", "rose", "poppy", "vine", "bud", "iris", "poppy"])[k]
-    tall = (.76, .47, .84, .68, .56, .80, .52, .66, .82)
-    n = len(kinds)
-    for i, q in enumerate(kinds):
-        x = (i + .5) * wide / n + rng.uniform(-.035, .035)
-        plant(s, x, .152, tall[(i * 4 + 3 * k) % n], q, (.155, .145, .165)[i % 3], rng, rng.uniform(-.07, .07), 5)
-    for i in range(400):
-        x, y = rng.uniform(.03, wide - .03), rng.uniform(.18, .93)
-        if y > .30 + .55 * rng.random():
+        band(s, (-.1, y), (wide + .1, y), w)
+    if k % 2:
+        waves(s, .099, .128, .036, .0085)
+        waves(s, .099, .128, -.036, .0022)
+        for i in range(int(round(wide / .064))):
+            s.poly(K * .0055 + ((i + .25) * .064, .099), "s")
+    else:
+        zigzag(s, .078, wide / 36, .040, .0105)
+        zigzag(s, .091, wide / 36, .034, .0022)
+    for x, e in ((0, 1), (wide, -1)):
+        for d, w in ((.012, .0060), (.062, .0045), (.071, .0016)):
+            band(s, (x + e * d, .150), (x + e * d, high + .1), w, True)
+        for i in range(24):
+            s.poly(turn(petal(.040, .0085, LOTUS), 0, (x + e * .037, .180 + i * .052)), "s")
+    for q, x, tall, size, lean, more in BEDS[k]:
+        heads(s, x, .152, tall, lean, size, rng, more)
+        plant(s, x, .152, tall, q, size, rng, lean, int(rng.integers(4, 7)))
+    for i in range(700):
+        x, y = rng.uniform(.10, wide - .10), rng.uniform(.18, 1.05)
+        if y > .24 + .70 * rng.random() ** 1.6:
             continue
-        r = float(rng.choice([.021, .015, .011]))
-        if s.free(K * r * 1.7 + (x, y)) < .999:
+        r = float(rng.choice([.024, .016, .011, .009]))
+        if s.free(K * r * 1.9 + (x, y)) < .999:
             continue
         if r > .012:
             small(s, x, y, r, rng)
         else:
             s.poly(K * r * .32 + (x, y), "s")
+        s.mark(K * r * 2.3 + (x, y))
+    return s
+
+
+def lattice(wide=1.536, high=1.44):
+    s = Sheet(0, 0, wide, high, .00075, 62)
+    s.nib = 1.25
+    rng = np.random.default_rng(12)
+    a, b = wide / 8, high / 5
+    for i in range(-1, 10):
+        for j in range(-1, 12):
+            c = np.array([(i + .5 * (j % 2)) * a, j * b / 2])
+            D = np.array([(0, b / 2), (a / 2, 0), (0, -b / 2), (-a / 2, 0)])
+            for k, w in ((.985, "s"), (.900, "k"), (.860, "s"), (.840, "k")):
+                s.poly(D * k + c, w, mark=False)
+            z = float(np.random.default_rng((i % 8) * 97 + (j % 10) * 13).uniform(-.22, .22))
+            if (i + j // 2) % 2:
+                poppy(s, c - (0, b * .13), math.pi / 2 + z, b * .235, n=5, cupmetal="s", mark=False)
+            else:
+                flower(s, c, a * .20, 8, .5, rot=z, heart=.6, heartmetal="s", mark=False)
+            for e in (-1, 1):
+                s.poly(K * .0042 + c + (e * a * .37, 0), "s", mark=False)
+    return s
+
+
+def scales(wide=1.536, high=1.44):
+    """Fish scales, row upon row, each a piece of its own with a small leaf in it."""
+    s = Sheet(0, 0, wide, high, .00075, 63)
+    s.nib = 1.25
+    a, b = wide / 16, high / 32
+    g = np.linspace(0, TAU, 49)[:-1]
+    D = np.stack([np.cos(g), np.sin(g)], 1)
+    R = .49 * a
+    for j in range(35, -4, -1):
+        for i in range(-1, 18):
+            s.poly(D * R * 1.05 + ((i + .5 * (j % 2)) * a, j * b), "k", mark=False)
+        for i in range(-1, 18):
+            c = np.array([(i + .5 * (j % 2)) * a, j * b])
+            tag = int(np.random.default_rng((i % 16) * 131 + (j % 32) * 17).integers(8, 248))
+            s.poly(D * R + c, "s", tag=tag, mark=False)
+            s.poly(D * R * .78 + c, "k", mark=False)
+            for t in (-.75, 0, .75):
+                s.poly(turn(petal(R * .58, R * .17, LOTUS, R * .08), t, c + (0, R * .10)), "s", tag=(tag * 3 + int(60 * (t + 1))) % 240 + 8, mark=False)
     return s
 
 
@@ -172,38 +260,25 @@ def walk(wide, make):
 
 
 def dome(k, wide, high, half):
-    """One of eight sides: tall plants from the rim up, thinner and thinner, and between and above them flowers that turn into stars."""
+    """One of eight sides: a hem of small sprigs at the rim, then only stars, smaller and rarer towards the top."""
     s = Sheet(-wide / 2, 0, wide, high, wide / 2048, 40 + k)
-    s.nib = 2.2
+    s.nib = 1.6
     rng = np.random.default_rng(500 + k)
-    v = np.linspace(-.2, high + .2, 90)
-    for e in (-1, 1):
-        s.mark(np.concatenate([np.stack([e * half(v), v], 1), [[e * wide, high + .2], [e * wide, -.2]]]))
-    for y, w in ((.10, .016), (.36, .016)):
-        s.poly(np.array([(-half(y), y - w / 2), (half(y), y - w / 2), (half(y), y + w / 2), (-half(y), y + w / 2)]), "s", tag=90)
-    zigzag(s, .15, wide / 26, .145, .036, -wide / 2, wide / 2)
-    n = 11
-    order = rng.permutation(n)
-    kinds = ["poppy", "iris", "vine", "poppy", "bud", "rose", "iris", "poppy", "vine", "bud", "iris"]
-    for i in range(n):
-        x = -wide / 2 + (i + .5) * wide / n + rng.uniform(-.08, .08)
-        t = order[i] / (n - 1)
-        big = .30 + .20 * (1 - abs(t - .5))
-        plant(s, x, .40, .75 + 2.6 * t ** 1.3, kinds[(i + 3 * k) % n], big, rng, rng.uniform(-.25, .25), 5)
-    m = 0
-    for i in range(9000):
-        y = .55 + (high - .9) * rng.random() ** 1.25
-        x = rng.uniform(-1, 1) * float(half(y))
-        f = min(1, max(0, (y - 1.2) / 4.2))
-        if rng.random() > np.interp(y, [.5, 2.5, 5, high], [.75, .55, .22, .10]):
+    band(s, (-half(0), .10), (half(0), .10), .012)
+    for i in range(34):
+        x = -wide / 2 + (i + .5) * wide / 34 + rng.uniform(-.05, .05)
+        plant(s, x, .16, rng.uniform(.16, .46), ("bud", "poppy", "bud", "iris")[int(rng.integers(4))], rng.uniform(.060, .090), rng, rng.uniform(-.07, .07), 3)
+    for i in range(5200):
+        y = .35 + (high - .6) * rng.random() ** 1.5
+        x = rng.uniform(-1, 1) * (float(half(y)) - .05)
+        if rng.random() > np.interp(y, [.4, 2, 5, high], [.60, .34, .13, .05]):
             continue
-        r = float(np.clip(np.exp(rng.normal(math.log(np.interp(y, [.5, 3, 7, high], [.085, .075, .045, .030])), .42)), .014, .17))
-        if s.free(K * r * 1.9 + (x, y)) < .999:
+        r = float(np.clip(np.exp(rng.normal(math.log(np.interp(y, [.4, 3, high], [.030, .022, .014])), .40)), .011, .055))
+        if s.free(K * r * 3.2 + (x, y)) < .999:
             continue
-        if r > .045:
-            flower(s, (x, y), r, 8, f, rot=math.pi / 2 + rng.uniform(-.1, .1), heartmetal="s", veins=False)
+        if r > .030:
+            small(s, x, y, r, rng)
         else:
-            s.poly(DISC[::2] * r * .40 + (x, y), "s")
-        s.mark(K * r * 1.5 + (x, y))
-        m += 1
+            s.poly(DISC[::2] * r * .45 + (x, y), "s")
+        s.mark(K * r * 3.0 + (x, y))
     return s

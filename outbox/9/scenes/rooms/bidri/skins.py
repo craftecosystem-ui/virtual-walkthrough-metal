@@ -3,7 +3,7 @@ import math
 import sys
 
 import numpy as np
-from scipy.ndimage import distance_transform_edt, gaussian_filter
+from scipy.ndimage import gaussian_filter, map_coordinates
 
 import garden
 import paint
@@ -25,22 +25,42 @@ def slope(h, px, wrap=False):
     return s / (1 + (np.linalg.norm(s, axis=2, keepdims=True) / .9) ** 2) ** .5
 
 
+def strokes(tag, A, seed):
+    """Burnishing: every piece is rubbed in its own direction, and the fine lines of it carry the light."""
+    g = np.random.default_rng(31).normal(0, 1, (1024, 1024)).astype(np.float32)
+    g = gaussian_filter(g, .8, mode="wrap")
+    g /= g.std()
+    X, Y = A.uv()
+    a = (tag * 5.31 + seed) % 1 * np.pi
+    c, s = np.cos(a), np.sin(a)
+    p, q = (X * c + Y * s) / max(.0011, 1.3 * A.px) + tag * 977, (Y * c - X * s) / .055 + tag * 313
+    v = map_coordinates(g, [p % 1024, q % 1024], order=1, mode="grid-wrap")
+    return np.stack([v * c, v * s], -1)
+
+
 def silver(on, tag, wire, cut, A, seed, age=1.0, wild=1.0):
-    """Colour, roughness and slopes of silver let into the ground: every piece is its own bit of sheet, hammered flat, with a dark hair of a seam round it and a little tarnish."""
+    """Colour, roughness and slopes of silver let into the ground: every piece is its own bit of sheet, burnished its own way; some still mirror, others have gone grey."""
     big, mid, fine = A.stain(3.1, .3 + seed, (.13 + seed * .37, .41)), A.stain(.61, 1.1 + seed * .7, (.53, .07 + seed * .21)), A.stain(.083, .4 + seed, (.2, .3))
     r = max(.5, .0011 / A.px)
     near = gaussian_filter(on, r)
     seam = np.clip(1.9 * (1 - near), 0, 1) * on
-    a, b = (tag * 7.3) % 1, (tag * 13.7) % 1
-    dull = smooth(.40, .95, big[..., 1] * .5 + mid[..., 0] * .5) * age
-    c = SILVER * (.80 + .20 * a)[..., None] * np.stack([1 + (b - .5) * .03, np.ones_like(b), 1 - (b - .5) * .05], -1)
-    c = mix(c, WORN, np.clip(.30 * dull + .16 * mid[..., 1], 0, 1))
-    c = mix(c, TARNISH, np.clip(.62 * seam + .30 * dull * fine[..., 0], 0, .9))
-    c = c * (1 - .72 * cut)[..., None]
-    rough = np.clip(.25 + .10 * b + .15 * dull + .10 * wire + .18 * seam + .20 * cut + (fine[..., 1] - .5) * .08, .16, .75)
-    tilt = np.stack([np.sin(tag * 37.7), np.cos(tag * 61.3)], -1) * .060 * wild
-    s = (tilt * (1 - wire)[..., None] + A.slope("beat", .46, .30 * wild, .4 + seed)) * on[..., None]
+    a, b, e = (tag * 7.3) % 1, (tag * 13.7) % 1, (tag * 23.9) % 1
+    dull = np.clip(smooth(.40, .95, big[..., 1] * .5 + mid[..., 0] * .5) * age + .75 * smooth(.62, .80, b), 0, 1)
+    c = SILVER * (.62 + .38 * a)[..., None] * np.stack([1 + (b - .5) * .05, np.ones_like(b), 1 - (b - .5) * .07], -1)
+    c = mix(c, WORN * (.70 + .5 * a)[..., None], np.clip(.62 * dull + .16 * mid[..., 1], 0, 1))
+    c = mix(c, TARNISH, np.clip(.70 * seam + .42 * dull * fine[..., 0], 0, .9))
+    c = mix(c, BLACK, np.clip(1.15 * cut, 0, 1))
+    rough = np.clip(.17 + .10 * b + .24 * dull + .10 * wire + .16 * seam + .30 * cut + (fine[..., 1] - .5) * .07, .15, .75)
+    lift = np.where(e > .93, 2.6, 1.0)
+    tilt = np.stack([np.sin(tag * 37.7), np.cos(tag * 61.3)], -1) * (.075 * wild * lift)[..., None]
+    s = (tilt * (1 - wire)[..., None] + strokes(tag, A, seed) * (.085 * wild * (1 - .5 * wire))[..., None] + A.slope("beat", .46, .45 * wild, .4 + seed)) * on[..., None]
     return c, rough, s
+
+
+def rim(on, tag, cut, A, deep):
+    """The edge of the sheet: most pieces stand a little proud of the black, some have sunk into it; each edge takes a line of light."""
+    way = np.where((tag * 17.3) % 1 < .30, -.8, 1.0)
+    return gaussian_filter(on * way, max(.6, .0009 / A.px)) * deep - gaussian_filter(cut * on, max(.5, .0005 / A.px)) * deep * .9
 
 
 def ground(A, seed):
@@ -49,14 +69,16 @@ def ground(A, seed):
     return mix(BLACK, SOOT, .65 * mid[..., 1] + .20 * fine[..., 0]), .43 + .13 * (mid[..., 0] - .3) + .07 * (fine[..., 1] - .5), A.slope("rub", .31, .8, .7) + A.slope("plan", 1.9, .035, seed)
 
 
-def inlaid(name, s, w, h, t, seed, wrap=False, wild=1.0, age=1.0, raised=.00016, **more):
+def inlaid(name, s, w, h, t, seed, wrap=False, wild=1.0, age=1.0, raised=.00055, **more):
     on, tag, wire, cut = pixels(s, w, h, wrap=wrap)
     A = Area(w, h, s.wide / w)
+    # a few pieces have lost some of their silver, and the black bed shows
+    lost = ((tag * 29.7) % 1 > .955) * smooth(.60, .67, A.stain(.11, .7 + seed, (.6, .2))[..., 0]) * (1 - wire)
+    on = on * (1 - gaussian_filter(lost.astype(np.float32), .7))
     c, r, q = silver(on, tag, wire, cut, A, seed, age, wild)
     g, gr, gs = ground(A, seed)
     k = on[..., None]
-    z = gaussian_filter(on, max(.5, .0008 / A.px)) * raised - cut * on * raised * .6
-    save(ME, name, mix(g, c, on), gr * (1 - on) + r * on, on * (1 - .45 * cut), gs * (1 - k) + q + slope(z, A.px), (s.wide, s.high), t, **more)
+    save(ME, name, mix(g, c, on), gr * (1 - on) + r * on, on * (1 - .9 * np.clip(cut, 0, 1)), gs * (1 - k) + q + slope(rim(on, tag, cut, A, raised), A.px), (s.wide, s.high), t, **more)
 
 
 def zinc(A, U, seed):
@@ -117,9 +139,9 @@ def making(t):
         gc, gr, gs = ground(A, .3)
         c, r, m, q = mix(c, gc, soil), mix(r, gr, soil), m * (1 - soil), q * (1 - soil)[..., None] + gs * soil[..., None]
         k2 = o * let
-        c, r, m, q = mix(c, sc, k2), mix(r, sr, k2), np.maximum(m * (1 - k2), k2 * (1 - .45 * cu)), q * (1 - k2)[..., None] + sq * let[..., None]
+        c, r, m, q = mix(c, sc, k2), mix(r, sr, k2), np.maximum(m * (1 - k2), k2 * (1 - .9 * cu)), q * (1 - k2)[..., None] + sq * let[..., None]
         c, r, m = mix(c, V(.060, .040, .025) * (.7 + .8 * fine[..., 0:1]), .88 * paste), r + (.82 - r) * paste, m * (1 - .9 * paste)
-        z = z + .00016 * gaussian_filter(k2, 1.0) + .0012 * gaussian_filter(paste * (.4 + .8 * fine[..., 0]), 1.6)
+        z = z + rim(k2.astype(np.float32), g, cu, A, .00055) + .0012 * gaussian_filter(paste * (.4 + .8 * fine[..., 0]), 1.6)
         save(ME, f"make{i}", c, r, m, q + slope(z, A.px), (PANEL, HIGH), t)
     n, h = 2048, 720
     A = Area(n, h, 2 * PANEL / n)
@@ -133,9 +155,11 @@ def making(t):
 
 
 def gardens(t):
-    for k in (0, 1):
+    for k in range(4):
         s = garden.bed(k, FACE, 1.44)
-        inlaid(f"garden{k}", s, 4096, 1920, t, .5 + k, wrap=True)
+        inlaid(f"garden{k}", s, 4096, 1920, t, .5 + k)
+    inlaid("lattice", garden.lattice(), 2048, 1920, t, .35, wrap=True)
+    inlaid("scales", garden.scales(), 2048, 1920, t, .65, wrap=True)
 
 
 def chevron(t):
@@ -147,7 +171,7 @@ def dome(t):
     half = lambda v: WIDE / 2 - .10 + 0 * np.asarray(v, float)
     for k in range(4):
         s = garden.dome(k, WIDE, TALL, half)
-        inlaid(f"dome{k}", s, 2048, int(round(TALL / WIDE * 2048)), t, .2 + k, wild=1.3, age=1.2, raised=.0009)
+        inlaid(f"dome{k}", s, 2048, int(round(TALL / WIDE * 2048)), t, .2 + k, wild=1.0, age=1.6, raised=.0009)
     n, S = 1024, 14.1
     c, h = np.full((n, n), 0, np.float32), np.random.default_rng(8)
     px = S / n
@@ -166,9 +190,9 @@ def floors(t):
     A = Area(n, n, S / n)
     big, mid, fine = A.stain(4.8, 0, (.2, .5)), A.stain(1.2, 0, (.6, .1)), A.stain(.3, 0, (.3, .3))
     X, Y = A.uv()
-    joint = smooth(.0032, .0014, np.minimum(np.abs((X / 1.2 + .5) % 1 - .5), np.abs((Y / 1.2 + .5) % 1 - .5)) * 1.2)
-    c = mix(V(.0085, .0085, .0100), V(.0190, .0185, .0205), .6 * big[..., 1] + .4 * mid[..., 0])
-    save(ME, "floor", c * (1 - .7 * joint)[..., None], .30 + .16 * mid[..., 1] + .08 * fine[..., 0] + .2 * joint, .10, A.slope("rub", 1.2, .5) + A.relief(-.0008 * joint), (S, S), t)
+    joint = smooth(.0022, .0010, np.minimum(np.abs((X / 1.2 + .5) % 1 - .5), np.abs((Y / 1.2 + .5) % 1 - .5)) * 1.2)
+    c = mix(V(.0075, .0073, .0070), V(.0135, .0130, .0125), .6 * big[..., 1] + .4 * mid[..., 0])
+    save(ME, "floor", c * (1 - .4 * joint)[..., None], .80 + .10 * mid[..., 1] + .06 * fine[..., 0], 0, A.slope("rub", 1.2, .5) + A.relief(-.0004 * joint), (S, S), t, f0=.018)
 
 
 def plain(t):
