@@ -41,3 +41,7 @@ test('a point of the wall sees the panorama from the bearing where it was taken'
 test('point and ray are both turned, so height and distance still count', () => {
   assert.equal(LOOK.match(/p=round_\(p,p-x,(?:at|uCapAt)\)\+x;/g)?.length, 2); assert.ok(LOOK.indexOf('r=round_(p,r,at);') < LOOK.indexOf('p=round_(p,p-x,at)+x;'), 'the ray is turned from where the point was')
 })
+test('where a room brings more panoramas by place, the two that are named serve its halves and the others are only kept', () => {
+  const four = { captures: ['a', 'b', 'c', 'd'].map((f, i) => ({ file: `${f}.npy`, at: [i, 1, 0] as [number, number, number] })) }, pair = { pair: ['c.npy', 'b.npy'] as [string, string] }, caps = capsOf(four, pair)
+  assert.deepEqual(caps.map((c) => [c.file, !!c.spare]), [['c.npy', false], ['b.npy', false], ['a.npy', true], ['d.npy', true]]); assert.equal(capOf(caps, 'wall'), 0); assert.equal(pairOf(caps), 1); assert.deepEqual(capFaults(four, pair), []); assert.match(capFaults(four, { pair: ['c.npy', 'x.npy'] }).join(), /x\.npy" is not in the room/); assert.equal(capFaults(four, { pair: ['c.npy', 'c.npy'] }).length, 1)
+})

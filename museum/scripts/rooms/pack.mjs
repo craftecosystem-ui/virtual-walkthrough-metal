@@ -99,7 +99,7 @@ if (room.ways && (want('light') || want('parts'))) {
 }
 
 if (want('captures') && room.captures?.length) {
-  change.captures = []; const folder = args.find((a) => a.startsWith('--around='))?.slice(9)
+  change.captures = []; change.more = undefined; const folder = args.find((a) => a.startsWith('--around='))?.slice(9)
   if (room.rim && !folder) throw new Error('this room has an open rim: --around=<folder of the outside> is needed')
   const far = room.rim && (await (await import('./around.mjs')).around(path.resolve(folder)))
   for (const [k, c] of room.captures.entries()) {
@@ -111,7 +111,7 @@ if (want('captures') && room.captures?.length) {
     const seen = (d) => { const [f, s, t] = faceOf(...d), n = size, x = Math.min(n - 1, Math.floor(((s + 1) / 2) * n)), y = Math.min(n - 1, Math.floor(((t + 1) / 2) * n)); let m = 0; for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) m = Math.max(m, light(base[f], (Math.min(n - 1, Math.max(0, y + j)) * n + Math.min(n - 1, Math.max(0, x + i))) * 3)); return m }
     const lamps = (room.lamps ?? []).map((l) => l.at.map((x, i) => x - c.at[i])).filter((d) => Math.hypot(...d) > 0.3), ways = { right: [1, 1, 1], 'mirrored west to east': [-1, 1, 1], 'mirrored north to south': [1, 1, -1], 'turned round': [-1, 1, -1], 'upside down': [1, -1, 1] }
     const score = Object.fromEntries(Object.entries(ways).map(([n, s]) => [n, lamps.reduce((a, d) => a + Math.log(1e-4 + seen(d.map((x, i) => x * s[i]))), 0) / Math.max(1, lamps.length)])), best = Object.entries(score).sort((a, b) => b[1] - a[1])[0]?.[0]
-    const file = put(OUT, `cap-${k + 1}`, 'ktx2', packed); change.captures.push({ file: url(`rooms/${id}`, file), at: c.at, size, ...(c.turns && { turns: c.turns }), ...(c.parts && { parts: c.parts }) }); sizes[`cap-${k + 1}`] = packed.length
+    const name = /^cap-\d+(?=\.npy$)/.exec(c.file)?.[0] ?? `cap-${k + 1}`, file = put(OUT, name, 'ktx2', packed); (c.spare ? (change.more ??= []) : change.captures).push({ file: url(`rooms/${id}`, file), at: c.at, size, ...(c.turns && { turns: c.turns }), ...(c.parts && { parts: c.parts }) }); sizes[name] = packed.length
     say(`${c.file}: ${size} a face, ${mb(packed.length)}, off by ${(e.mean * 100).toFixed(2)} %, ${lamps.length ? `lamps are found ${best === 'right' ? 'where they are' : `only when the picture is ${best}`} (${Object.entries(score).map(([n, v]) => `${n} ${v.toFixed(1)}`).join(', ')})` : 'no lamps to compare'}`)
   }
 }
