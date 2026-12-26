@@ -8,6 +8,7 @@ import { levels, weighed } from '../../scripts/deploy/count.mjs'
 import { archives, compared, faults, list, wanted } from '../../scripts/deploy/gather.mjs'
 import { broken, files, joined, mirroredOnly, replaced, shared as onceOnly } from '../../scripts/deploy/rooms.mjs'
 import { fresh, shared } from '../../scripts/deploy/fresh.mjs'
+import { WORK_FILE } from '../../scripts/deploy/pieces.mjs'
 import { mine } from '../../scripts/rooms/shares.mjs'
 
 const D = 'a'.repeat(64), l = () => ({ rooms: { brass: { bake: 'fc594d2', expose: 0, zip: D, skins: D } }, works: [{ from: 'metal-works-1', zip: 'brass.zip', sha256: D }], refused: { 'body-2.zip': 'withdrawn' } })
@@ -74,4 +75,9 @@ test('the same picture of two rooms gets one address; another one that only shar
   const skins = { a: { colour: '/skins/a-colour.11111111.ktx2', files: { colour: { w: 4, steps: [[0, '/skins/a-colour-step0.22222222.skin']] } } }, b: { colour: '/skins/b-colour.11111111.ktx2', files: { colour: { w: 4, steps: [[0, '/skins/b-colour-step0.22222222.skin']] } } } }
   const r = onceOnly(skins, (_: string, b: string) => b.endsWith('.ktx2')); assert.deepEqual([...r.to], [['/skins/b-colour.11111111.ktx2', '/skins/a-colour.11111111.ktx2']])
   assert.deepEqual(r.skins, { a: skins.a, b: { ...skins.b, colour: '/skins/a-colour.11111111.ktx2' } })
+})
+test('the files of every work in the list have a name that may be sent, and no path is one', () => {
+  const ids = (JSON.parse(fs.readFileSync('src/metal/world/collection.json', 'utf8')) as { id: string }[]).map((p) => p.id); assert.ok(ids.length > 200)
+  assert.deepEqual(ids.flatMap((id) => ['.glb', '.full.glb', '.far.glb'].map((x) => id + x)).filter((n) => !WORK_FILE.test(n)), [])
+  for (const n of ['../a.glb', 'a/b.glb', '.glb', '.a.glb', 'a b.glb', 'a.glb.exe', '-a.glb', '']) assert.ok(!WORK_FILE.test(n), n)
 })

@@ -37,5 +37,6 @@
   "iron": { "outer": { "of": "scale", "wears": "scale" } },
   "brass": { "expose": 0, "apart": true, "polished": { "skins": ["floor"], "y": 0, "open": [-35.292, -14.618, 12.2], "panes": { "count": 8, "size": [3.4, 0.7] } }, "seams": { "worn": 26 },
     "calm": [{ "reach": 0.25, "skins": ["bright", "cut", "degree", "degrees", "hold", "horizon", "inlay", "patina", "pierced", "stand", "ticks", "worn"] }, { "reach": 0.3, "wild": 1000, "told": 1.4, "skins": ["peacocks"] }], "outer": { "of": "cast", "wears": "cast" } },
+  "body": { "polished": { "skins": ["b-floor"], "y": 0 } },
   "bidri": { "outer": { "of": "black", "wears": "black" } }
 }

@@ -20,6 +20,7 @@ State of 26 December 2026.
 | Silver | bake `0c19645` | a look; works at silver-3, -4, -5 and -9 |
 | Gold | bake `9a7034b` | packed with the outside around it, a look; its next bake `gold-i` is being made |
 | Bidri | bake `db6333e`, nine works on nine places | a look; its places in the plan of `main` (`639ed5e9`) |
+| Body | bake `df96af4`, 24 works at the places its maker gives | a look: pale patches in the ceiling and strips at the foot of the wall, seen in the drawing |
 | Bronze | its nine works | the bake |
 | Thread (Dhokra) | bake `b35a57d`, its check left open with its reasons | a look; rows and labels for the works at thread-9 to -12; thread-13 to -15 stay empty until the next bake |
 | Lamp | one work | the bake; 31 works of the present list, or the new list of works in its place; `11c7bd3d` and `c9244485` for two stands left free |

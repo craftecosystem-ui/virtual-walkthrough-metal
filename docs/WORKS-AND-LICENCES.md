@@ -26,7 +26,8 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Lamp | 36 | 30 | 6 | 26 |
 | The Dancer, crown | 13 | 12 | 1 | 6 |
 | House | 38 | 27 | 11 | 6 |
-| **All** | **168** | **125** | **43** | **43** |
+| Fire | 8 | 6 | 2 | 0 |
+| **All** | **176** | **131** | **45** | **43** |
 
 <!-- /works:count -->
 
@@ -85,6 +86,8 @@ Name the author, link the licence, say what was changed. These are the works und
 | House | [Pewter pitcher or jug](https://sketchfab.com/3d-models/30ac56b56aea41488574a55a43776d4f) | Museum Batavialand | Dutch National Maritime Archaeological Depot, Museum Batavialand |
 | House | [Pewter flagon](https://sketchfab.com/3d-models/bd536f7c23664ef288c44ea5173b92d6) | Museum Batavialand | Dutch National Maritime Archaeological Depot, Museum Batavialand |
 | House | [Frösch (frog) lamp](https://sketchfab.com/3d-models/dc37e9528d7e49229d37e4a57b4e16e6) | Anna Bashuk | Nederlands Mijnmuseum, Heerlen |
+| Fire | [Five crucibles that fit together](https://sketchfab.com/3d-models/744eb609e2984139a3357a8e202b0a20) | Museum Batavialand | Dutch National Maritime Archaeological Depot, Museum Batavialand |
+| Fire | [Field smithy](https://sketchfab.com/3d-models/f3d8ee856ce2472296ae13197ad61336) | Regional Digitalisation Lab, MIK, Virtual Museums of Małopolska project | Marcin Mikuła Locksmithing Museum, Świątniki Górne |
 
 <!-- /works:by -->
 
