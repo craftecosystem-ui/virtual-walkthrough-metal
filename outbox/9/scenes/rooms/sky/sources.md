@@ -17,7 +17,7 @@
 | The plate is pierced at the places of 62 bright stars (right ascension and declination, J2000). A larger hole is a brighter star. | one page for each star, listed in `stars.json`, read on 26 December 2026 |
 | They are thrown from the pole onto the plane of the equator, the stereographic projection on which an astrolabe's star map, the rete, is drawn. | [Astrolabe](https://en.wikipedia.org/wiki/Astrolabe) |
 
-On the floor they lie as one sees them in the sky, looking up: Orion, the Plough (in India the Saptarishi, the seven sages: [Big Dipper](https://en.wikipedia.org/wiki/Big_Dipper)) and Cassiopeia can be found. The label names the Plough with both names. A hole lets through as much light as its star has beside the others. The plate reaches from the pole to 18 degrees south of the equator.
+On the floor they lie as one sees them in the sky, looking up: Orion, the Plough (in India the Saptarishi, the seven sages: [Big Dipper](https://en.wikipedia.org/wiki/Big_Dipper)) and Cassiopeia can be found. The label names the Plough with both names. A brighter star has a larger hole; the brightest are held back a little, so that no disc on the floor grows too large. The plate reaches from the pole to 18 degrees south of the equator.
 
 **Not to be said:** that the plate is a copy of an astrolabe or of any one instrument, or that the stars stand so tonight.
 
