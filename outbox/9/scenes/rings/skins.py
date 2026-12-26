@@ -1161,7 +1161,7 @@ def market_floor(name):
     jn = smooth(.009, .004, e + wob)
     H = H + .006 * smooth(.003, .035, e + wob) + rng.uniform(0, .0016, 24)[num.astype(int)]
     # what falls from the file and the lathe gathers in the joints and is trodden in: dust of brass
-    dust = np.clip(jn * smooth(.30, .62, tiny[..., 0] * .5 + fine[..., 1] * .5) + .35 * smooth(.034, .006, e) * smooth(.60, .78, tiny[..., 1]), 0, 1)
+    dust = np.clip(.8 * jn * smooth(.50, .74, tiny[..., 0] * .4 + fine[..., 1] * .6) + .35 * smooth(.034, .006, e) * smooth(.60, .78, tiny[..., 1]), 0, 1)
     c = mix(jn, c * t[..., None], V(.030, .025, .020))
     c = mix(dust, c, V(.78, .52, .19))
     keep(name, (c.astype(np.float32), np.clip(mix(dust, q + jn * .4, .34), 0, 1).astype(np.float32), (.9 * dust).astype(np.float32), C.grad(gaussian_filter(H, .8)) * .8 + C.slope("rub", .5, .05)[0], np.ones_like(q)), (w, w))
