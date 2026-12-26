@@ -274,12 +274,13 @@ PINS = {
     ("west", 19): [(-.007, 0, .005, .0009)],
     ("east", 19): [(0, -.001, .030, .0013)],  # up into the open mouth
     ("east", 21): [(-.030, -.143, .392, .008), (.030, -.143, .392, .008)],  # its own bracket leans on two posts
+    ("west", 21): [(.003, -.077, .046, .0028), (-.032, -.017, .046, .0028), (.038, -.017, .046, .0028)],  # three feet under the case; the open lid hangs free
     ("west", 17): [(-.016, -.0072, .030, .0011), (.012, -.0072, .030, .0011), (-.002, .0072, .006, .0011)],
 }
 # Small works that hang from a hook: upper edge of the loop's hole, its x, then z of the post behind, of the hook's end, and radius; in metres of the true piece.
 HOOKS = {("east", 15): (.096, .0015, -.036, .013, .0012), ("east", 18): (.0150, 0, -.0125, .0034, .0004)}
 # How far a work is lifted over its felt because its tongue or its round belly is the lowest, or sunk because modern pins belong into the base; metres of the true piece.
-LIFT = {("east", 15): .012, ("east", 18): .003, ("east", 19): .005, ("east", 21): .015, ("east", 20): -.0175, ("east", 22): -.0047}
+LIFT = {("west", 21): .006, ("east", 15): .012, ("east", 18): .003, ("east", 19): .005, ("east", 21): .015, ("east", 20): -.0175, ("east", 22): -.0047}
 SOCKET = {("east", 13): (.0135, .010)}  # a ring round the foot of a tube: radius, height
 # Works that hang by a loop of their own: upper edge of its hole, half its thickness, z and x of its middle, in metres from the work's foot and middle, after its turn.
 LOOP = {("east", 12): (.618, .012, 0, 0), ("east", 6): (.4775, .027, .006, 0), ("east", 16): (.540, .017, .0115, .009)}
@@ -302,13 +303,13 @@ SHEAVES = {"east": [
 ]}
 SEAT = {("east", 3): dict(turn=-90), ("east", 6): dict(turn=100), ("east", 16): dict(turn=25)}  # the clearest words of the Roman bell to the front; the crowns of the two great bells open to it
 # How much light the metal of each work throws back: the median of the colour in its prepared file, linear, 0 to 1. A lamp of one strength for all burns the pale bells white and dark bronze to plaster.
-SHINE = {"00263509": .040, "1c03f9b5": .048, "213dd8e3": .128, "21a87af8": .106, "254a664e": .070, "29e48564": .027, "34d0cda5": .057, "3c0f4b92": .158, "454ea8be": .215, "5d1a9309": .076, "7c66f838": .072, "84c1d028": .057, "88d8a0c1": .266,
+SHINE = {"7e2a3e1e": .034, "8c621ade": .166, "00263509": .040, "1c03f9b5": .048, "213dd8e3": .128, "21a87af8": .106, "254a664e": .070, "29e48564": .027, "34d0cda5": .057, "3c0f4b92": .158, "454ea8be": .215, "5d1a9309": .076, "7c66f838": .072, "84c1d028": .057, "88d8a0c1": .266,
          "9adc7405": .086, "9dc61bc9": .179, "a27a3c53": .083, "b2b009d7": .029, "b44d77d2": .023, "c86d4e78": .103, "db1b5faa": .109, "e264b354": .106, "e2668556": .164, "f76efbfc": .292, "zen18946620": .039, "zen18949350": .015, "zen18949370": .046}
 # How strong the lamps of a work are: a pale work ends a little brighter than a dark one, as it should, but none burns out.
 LIGHT = {(side, no): .032 * (SHINE[w[0]] / .1) ** .35 / SHINE[w[0]] for side, q in WORKS.items() for no, w in q.items() if w[0] in SHINE}
 LIGHT |= {("east", 11): .50, ("east", 14): 2.0, ("east", 21): .22}  # seen in the pictures: two sink into their mouths, one is half white paint
-# Brown bronze gets a warmer lamp: its files count as no metal, so that the sheen takes the colour of the lamp, and a white lamp turns it to silver.
-BROWN = {"00263509", "1c03f9b5", "29e48564", "84c1d028", "b2b009d7", "b44d77d2", "zen18949370"}
+# Brown bronze whose file has no sheen of its own colour (Krishna's has) gets a warmer lamp: its files count as no metal, so that the sheen takes the colour of the lamp, and a white lamp turns it to silver.
+BROWN = {"1c03f9b5", "29e48564", "84c1d028", "b2b009d7", "b44d77d2", "zen18949370"}
 AMBER = (1, .76, .48)
 # SEAT: stand: turn in degrees, or more that the measured file asks for
 

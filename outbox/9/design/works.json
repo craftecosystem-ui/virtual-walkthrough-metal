@@ -12621,8 +12621,8 @@
    "files": {
     "far": {
      "file": "web/pieces/84c1d028.far.glb",
-     "triangles": 6000,
-     "bytes": 158100
+     "triangles": 1498,
+     "bytes": 109664
     },
     "near": {
      "file": "web/pieces/84c1d028.glb",
@@ -12695,17 +12695,17 @@
     "far": {
      "file": "web/pieces/00263509.far.glb",
      "triangles": 4500,
-     "bytes": 160840
+     "bytes": 160944
     },
     "near": {
      "file": "web/pieces/00263509.glb",
      "triangles": 99996,
-     "bytes": 2006872
+     "bytes": 2006976
     },
     "full": {
      "file": "web/pieces/00263509.full.glb",
      "triangles": 450000,
-     "bytes": 5017248
+     "bytes": 5017352
     }
    },
    "made": {
@@ -12721,7 +12721,8 @@
     "notes": [
      "lighter",
      "size",
-     "turned"
+     "turned",
+     "surface"
     ]
    }
   },
@@ -12767,8 +12768,8 @@
    "files": {
     "far": {
      "file": "web/pieces/21a87af8.far.glb",
-     "triangles": 6000,
-     "bytes": 161008
+     "triangles": 2996,
+     "bytes": 133216
     },
     "near": {
      "file": "web/pieces/21a87af8.glb",
@@ -13084,8 +13085,8 @@
    "files": {
     "far": {
      "file": "web/pieces/1c03f9b5.far.glb",
-     "triangles": 6000,
-     "bytes": 121480
+     "triangles": 3000,
+     "bytes": 91616
     },
     "near": {
      "file": "web/pieces/1c03f9b5.glb",
@@ -13494,8 +13495,8 @@
    "files": {
     "far": {
      "file": "web/pieces/88d8a0c1.far.glb",
-     "triangles": 19998,
-     "bytes": 772780
+     "triangles": 6000,
+     "bytes": 500920
     },
     "near": {
      "file": "web/pieces/88d8a0c1.glb",
@@ -14311,6 +14312,88 @@
    }
   },
   {
+   "id": "7e2a3e1e",
+   "model": "7e2a3e1ec5ae455e8c47d2b46ce6388b",
+   "title": "Bell of the Masonic",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "west-10",
+   "where": "as placed",
+   "height": 0.3,
+   "width": 0.2013,
+   "depth": 0.269,
+   "sizeAsStated": "15 cm high, 21 cm wide (the bell without its hanger; the scan is 20.1 cm wide)",
+   "sizeFrom": "the file's own scale, in metres, checked against the stated size of the bell",
+   "sizeNote": "15 cm: https://www.sserenewables.com/news-and-views/2025/10/historic-maritime-discovery-the-masonic-bell-returns-home/ ; 21 cm: https://hmcoastguard.uk/news/bomb-bell-seabed-artefact-starts-new-life-museum-exhibit",
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "hangs by its iron hanger",
+   "hold": "The top of the iron arch, 0.288 to 0.300 high in metres from the foot, from z -0.068 to -0.004.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "MSDS Marine and MSDS Heritage",
+   "holder": "Brightlingsea Museum",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/7e2a3e1ec5ae455e8c47d2b46ce6388b",
+   "record": null,
+   "date": "19th century",
+   "place": "from the wreck of the fishing ketch Masonic, lost off the Yorkshire coast in 1893",
+   "material": "copper alloy; hanger of iron",
+   "unknown": [],
+   "note": "The name MASONIC looks to the front, the iron arm goes to the back.",
+   "faults": "1,708 loose crumbs of the scan that hung in the air are left out",
+   "mark": 4,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 289347,
+   "files": {
+    "far": {
+     "file": "web/pieces/7e2a3e1e.far.glb",
+     "triangles": 4751,
+     "bytes": 224412
+    },
+    "near": {
+     "file": "web/pieces/7e2a3e1e.glb",
+     "triangles": 126033,
+     "bytes": 4427228
+    },
+    "full": {
+     "file": "web/pieces/7e2a3e1e.full.glb",
+     "triangles": 289347,
+     "bytes": 12189648
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      58.866
+     ],
+     [
+      "y",
+      3.603
+     ],
+     [
+      "z",
+      79.477
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "turned",
+     "surface",
+     "parts left out"
+    ]
+   }
+  },
+  {
    "id": "9adc7405",
    "model": "9adc740555d94502a952ee199b2700b4",
    "title": "Jaw’s harp",
@@ -14437,8 +14520,8 @@
    "files": {
     "far": {
      "file": "web/pieces/7c66f838.far.glb",
-     "triangles": 5000,
-     "bytes": 116884
+     "triangles": 1500,
+     "bytes": 85956
     },
     "near": {
      "file": "web/pieces/7c66f838.glb",
@@ -14464,6 +14547,87 @@
      [
       "z",
       -21.39
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "8c621ade",
+   "model": "8c621ade8ba145c888e13dc12c560701",
+   "title": "Mikiphone, a pocket gramophone",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "west-21",
+   "where": "as placed",
+   "height": 0.2035,
+   "width": 0.2371,
+   "depth": 0.2241,
+   "sizeAsStated": "height 4.6 cm, width 12.3 cm, depth 14 cm (closed)",
+   "sizeFrom": "estimated: the case is set to 11.5 cm across, from another Mikiphone, closed 4.5 in across (The Henry Ford, 99.27.1, https://www.thehenryford.org/collections/explore/artifact/290372)",
+   "sizeNote": "The stated measures and the scan do not fit at one scale; the scan alone would give a case of 9.9 cm.",
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands open on a small holder under the case; the lid hangs free",
+   "hold": "The flat bottom of the case lies 0.039 m above height 0, and the lowest point of the lid is at height 0. A holder that touches nothing but the case must carry its bottom at 0.039 m or more above the top of the stand; at exactly 0.039 the lid just touches it, at 0.045 it hangs 6 mm free (then raise the whole work by 0.006). The case lies between x -0.054 and 0.061, z -0.094 and 0.021 (round, 0.115 across, middle at x 0.003, z -0.037); the lid between x 0.005 and 0.119, z 0.000 and 0.112.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "RDW MIC, Virtual Museums of Małopolska",
+   "holder": "Museum of Municipal Engineering, Kraków",
+   "number": "MIM 299/V-46",
+   "link": "https://sketchfab.com/3d-models/8c621ade8ba145c888e13dc12c560701",
+   "record": "https://muzea.malopolska.pl/en/objects-list/83",
+   "date": "1926–1927",
+   "place": "Switzerland",
+   "material": "chrome-plated metal, steel, bakelite, mica, paper",
+   "unknown": [],
+   "note": "The round sound box and the record plate look to the front, the lid lies open before them.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 95964,
+   "files": {
+    "far": {
+     "file": "web/pieces/8c621ade.far.glb",
+     "triangles": 4998,
+     "bytes": 212616
+    },
+    "near": {
+     "file": "web/pieces/8c621ade.glb",
+     "triangles": 95964,
+     "bytes": 1404744
+    },
+    "full": {
+     "file": "web/pieces/8c621ade.full.glb",
+     "triangles": 95964,
+     "bytes": 1830148
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      -5.98
+     ],
+     [
+      "x",
+      -73.5
+     ],
+     [
+      "y",
+      180
      ]
     ],
     "scale": 1,
@@ -14518,8 +14682,8 @@
    "files": {
     "far": {
      "file": "web/pieces/5d1a9309.far.glb",
-     "triangles": 6000,
-     "bytes": 216928
+     "triangles": 3000,
+     "bytes": 187260
     },
     "near": {
      "file": "web/pieces/5d1a9309.glb",
