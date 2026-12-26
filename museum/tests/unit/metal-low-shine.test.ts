@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { gather, sparksOf, type Beam } from '../../src/metal/engine/beams'
+import { ROOM_FS } from '../../src/metal/engine/metal'
+import drawn from '../../src/metal/world/drawn.json'
+
+// On Low all lamps of a place share one highlight. How wide it is follows from how far apart the lamps are: right for rough metal, but a polished table then showed a pale haze all over where it should be dark with a few bright spots.
+type V = [number, number, number]
+const ggx = (a: number, nh: number) => { const a2 = a * a, d = nh * nh * (a2 - 1) + 1; return a2 / (Math.PI * d * d) }, seen = (a: number, nl: number, nv: number) => { const k = a * 0.5 + 0.0005; return 0.25 / ((nl * (1 - k) + k) * (nv * (1 - k) + k)) }
+const lobe = (a: number, l: V, v: V) => { if (l[1] <= 0) return 0; const h = [l[0] + v[0], l[1] + v[1], l[2] + v[2]]; return l[1] * ggx(a, h[1] / Math.hypot(...h)) * seen(a, l[1], v[1]) }
+const step = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }, screen = (x: number) => Math.min(1, x * 0.6 + 0.02) ** (1 / 2.2)
+const off = (room: string, rough: number, narrow: (r: number) => number) => {
+  const lamps = sparksOf((JSON.parse(readFileSync(`scripts/rooms/beams/${room}.json`, 'utf8')) as (Beam & { gleam?: boolean })[]).filter((b) => b.gleam !== false)), r4 = rough ** 4 + 0.0004; let sum = 0, n = 0
+  const at = drawn.stands.filter((s) => [s.level, s.room].includes(room.split('-')[0])).flatMap((s) => [0, 0.95].map((up) => [s.x + 0.1, s.floor + up, s.z - 0.1])); assert.ok(at.length > 10, `${room}: ${at.length} places`)
+  for (const [x, y, z] of at) for (let i = 0; i < 12; i++) {
+    const g = gather(lamps, x, y, z), s = Math.hypot(...g.v); if (!g.all) continue; const w = 1 - s / g.all, a = (i * Math.PI) / 6, e = [Math.sin(a) * 1.3, 0.7, Math.cos(a) * 1.3], m = Math.hypot(...e), v = e.map((q) => q / m) as V
+    let truth = 0; for (const k of lamps) { const d = [k.p[0] - x, k.p[1] - y, k.p[2] - z], q = Math.max(0.04, d[0] ** 2 + d[1] ** 2 + d[2] ** 2), l = Math.sqrt(q); truth += gather([k], x, y, z).all * lobe(Math.min(1, Math.sqrt(r4 + k.wide / q)), d.map((c) => c / l) as V, v) }
+    sum += Math.abs(screen(s * lobe(Math.min(1, Math.sqrt(r4 + 0.35 * w * narrow(rough))), g.v.map((c) => c / s) as V, v)) - screen(truth)); n++
+  }
+  return sum / n
+}
+const now = (r: number) => 0.1 + 0.9 * step(0.2, 0.45, r)
+test('a polished table on Low is nearer to its lamps than with one wide haze', () => {
+  for (const room of ['crown-460a50e', 'silver-d561fb5', 'market-3661932']) { const wide = off(room, 0.12, () => 1), narrow = off(room, 0.12, now); assert.ok(narrow < wide * 0.85, `${room}: ${narrow.toFixed(3)} against ${wide.toFixed(3)}`) }
+})
+test('rough metal keeps the width that its lamps give it', () => { assert.equal(now(0.45), 1); assert.ok(ROOM_FS.includes('.35*beam.w*(.1+.9*dull(rough))')); assert.match(ROOM_FS, /float dull\(float r\)\{return smoothstep\(\.2,\.45,r\);\}/) })
