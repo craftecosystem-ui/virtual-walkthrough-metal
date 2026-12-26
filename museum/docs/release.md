@@ -9,7 +9,7 @@ State of 27 December 2026, in the night.
 **Rooms that open:** Lamp, Market, Sky, Silver, House, Bidri, Thread, Iron, Bronze, Brass, Copper, Fire, Voice, Crown, Body and Field, with the crossings and the outside in their bakes `2`. Gold, Round, Lip and the landings follow when they are accepted. The shaft's mouth stays closed at the opening. `scripts/look/views.mjs` fails when plain walls that stand in for it, or for anything else not built, are drawn before a visitor.
 
 **Works for drawing.** A work whose file lies in an archive for drawing (`-draw`) may be served only when `scripts/deploy/proven.json` names it: its archive with its sum, the sum of every file, the run of `proof of works` that drew it, and that somebody looked at the picture. `scripts/look/prove.mjs` writes that line, the packing checks each sum, and a test guards it.
-A stand whose work is not proven stays empty. A room with fewer than half of its works stays closed (`node scripts/deploy/rooms.mjs shown`). About 177 works wait for this proof.
+A stand whose work is not proven stays empty. A room with fewer than half of its works stays closed (`node scripts/deploy/rooms.mjs shown`). On 27 December, before the third run of `proof of works`, 75 works are proven.
 
 **Works that stay out for now:** the works of the Round whose near files are in no release. The fire engine `57d0d360` stands in the Fire at `fire-engine`, the Apollo clock `3c15c147` on its own table in the Voice; both wait for their proof only.
 
@@ -21,13 +21,15 @@ A stand whose work is not proven stays empty. A room with fewer than half of its
 | Crossings between the bells | bake `2` | a look |
 | Copper | bake `6ee3cbb`; the one before it was seen in a browser | a look; its shadow maps, which the engine cannot read yet |
 | Brass | bake `aa2724c` | a look at it in a browser |
-| Iron | bake `2007665`, twelve works | a look; the proof of the anchor `6acb87f8` in its middle; its weight when one stands close, 89 MB in the bake before, over the 60 MB we aim at |
+| Iron | bake `2007665`, twelve works | a look; its weight when one stands close, 89 MB in the bake before, over the 60 MB we aim at |
 | House, a later floor | bake `6e36c45` | a look; its works and labels; `1817e17` is refused, its lamps make the works white |
 | Voice | bake `8fb80bb`, takes the place of the accepted `4c7f8e3`, with the lamps and places its maker listed after the bake; no longer waits | packed, its line in the index committed together with `finished: ["voice"]` in drawn.json |
 | Silver | bake `d561fb5`, ten works; its eleventh shelf is empty | a look; the bottle `8181fe0d` for the shelf |
 | Sky | bake `7b4d315` with the lamps its maker reckoned afterwards | a look at the strength of 40 lamps no picture was drawn with; its acceptance |
 | Gold | bake `9a7034b` | packed with the outside around it, a look; its next bake `gold-i` is being made |
-| Bidri | bake `abd9947`, eleven works on eleven places | a look; the proof of `31768f77` (its label names the coral) and `d4317629` |
+| Market | bake `3661932`, accepted, its round forms rounded | packed, a look; the proof of its open works |
+| Field | bake `83907fb`, accepted, 49 stands | packed, a look; the proof of its open works on the new stands; its lamp list and a mended light file may follow and do not hold it up |
+| Bidri | bake `abd9947`, eleven works on eleven places | a look |
 | Body | bake `df96af4`, 24 works at the places its maker gives | a look: pale patches in the ceiling and strips at the foot of the wall, seen in the drawing |
 | Bronze | bake `017c8ee`, thirteen works | a look: the cloth from far away, the arcs on the floor; the proof of the owl `ca77ae13` |
 | Thread (Dhokra) | bake `7bdfe11`, its check left open with its reasons | a look |
@@ -88,6 +90,9 @@ Still open:
 5. `curl -sI https://great-bell.vercel.app/sutradhar` must not answer 308: that would mean the site was built without `SUTRADHAR_URL`.
 6. Every room is walked once on the live site.
 
-## New bakes of the Market and the Field
+## Not before the opening
 
-Both are built on a changed plan: nearly all of their stands move. Take `room.json`, `plan.json` and `works.json` of such a bake together, in one commit. Then take the room out of `unbuilt` in `scripts/rooms/added.json`, and leave the files in `scripts/rooms/stands/` alone: they are named after the bake they belong to.
+- The Crown was not drawn in two pictures of the first proof run (`crown-6`, `crown-10`, camera 4 m away). It is explained and mended first, with a test.
+- Every step a visitor may get (High, Medium, Low) shows metal as metal: `scripts/look/steps.mjs` draws works on all three beside one another.
+- The pictures `f-map` and `f-languages` of the opening page are taken again in the version that opens.
+- The words of Kashmiri, Sindhi and Urdu are looked at in the browser, from right to left, as soon as they are entered.
