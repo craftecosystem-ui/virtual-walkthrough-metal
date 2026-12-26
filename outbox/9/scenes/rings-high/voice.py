@@ -313,6 +313,7 @@ LIGHT = {(side, no): .032 * (SHINE[w[0]] / .1) ** .35 / SHINE[w[0]] for side, q 
 LIGHT |= {("east", 11): .50, ("east", 14): 2.0, ("east", 21): .22}  # seen in the pictures: two sink into their mouths, one is half white paint
 LIGHT[("east", 2)] *= 2.4  # stands before the lit wall
 LIGHT[("east", 16)] *= .6
+LIGHT |= {("west", 13): .15, ("west", 14): .19, ("west", 18): .15}  # pale in the first drawing; the letters and the small cross want less light
 # Brown bronze whose file has no sheen of its own colour (Krishna's has) gets a warmer lamp: its files count as no metal, so that the sheen takes the colour of the lamp, and a white lamp turns it to silver.
 BROWN = {"1c03f9b5", "29e48564", "84c1d028", "b2b009d7", "b44d77d2", "zen18949370"}
 AMBER = (1, .76, .48)

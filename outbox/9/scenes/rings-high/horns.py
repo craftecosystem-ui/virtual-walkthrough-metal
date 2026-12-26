@@ -195,7 +195,7 @@ def lamp(G, h, to, value=1.0, up=.17, out=.44, wide=.3, colour=(1, .92, .80)):
     d = unit(h["ax"])
     q, k = h["mouth"] + d * 1.0 + s * -.35 + [0, .12, 0], float(h["k"])
     a = math.degrees(2 * math.atan(k * .92 / 1.0))
-    beam(R, q, h["mouth"] - d * k * .6, 1.5 * (a / 25) ** 2, (1, .80, .56), (.05, .05), a)  # the third is for the horn itself: the inside of its mouth, warm and well below the work
+    beam(R, q, h["mouth"] - d * k * .6, .9 * (a / 25) ** 2, (1, .80, .56), (.05, .05), a)  # the third is for the horn itself: the inside of its mouth, warm and well below the work
 
 
 def foot(G, r=.30):
