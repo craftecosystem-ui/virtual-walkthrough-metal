@@ -1,6 +1,6 @@
 # What is seen from each place, and what it costs
 
-Counted from the plan itself (`cost.mjs`): eyes along the whole walk and on the gong, 24 directions each, 78° wide; rays end at walls and shut gates. Triangles in thousands. Counted anew on 26 December 2026 with the list of works of that day. The parts' figures are budgets (`ROOMS.md`); the works' figures are measured on the first files made for the web: 3.2 thousand each from afar, 44 within 6 m, 277 for the one work the visitor stands right in front of.
+Counted from the plan itself (`cost.mjs`): eyes along the whole walk and on the gong, 24 directions each, 78° wide; rays end at walls and shut gates. Triangles in thousands. Counted anew on 26 December 2026 with the list of works of that day. The parts' figures are budgets (`ROOMS.md`); the works' figures are measured on the first files made for the web: 3.3 thousand each from afar, 45 within 6 m, 273 for the one work the visitor stands right in front of.
 
 ## The stops of the gong
 
@@ -8,13 +8,13 @@ The two gates of a ring open only when the gong stands there. The gong shuts the
 
 | Stop | What opens | On the gong, usual | worst | In the ring, usual | worst |
 |---|---|---:|---:|---:|---:|
-| 7 Lamp | the ring of flames through both gates | 124 | 211 | 118 | 561 |
-| 6 Sky | the blue dome of the sky and the dial | 124 | 287 | 114 | 568 |
-| 5 Body | the first dark bead rooms | 124 | 147 | 138 | 565 |
-| 4 Voice | the horn vault rising outwards | 124 | 208 | 121 | 568 |
-| 3 Field | cold light on the points of the star | 124 | 287 | 127 | 555 |
-| 2 Market | the low cogged ring, daylight in slits | 124 | 211 | 114 | 565 |
-| 1 House | hearth light and hanging bowls | 124 | 287 | 121 | 574 |
+| 7 Lamp | the ring of flames through both gates | 124 | 211 | 118 | 558 |
+| 6 Sky | the blue dome of the sky and the dial | 124 | 287 | 115 | 564 |
+| 5 Body | the first dark bead rooms | 124 | 147 | 138 | 561 |
+| 4 Voice | the horn vault rising outwards | 124 | 208 | 121 | 564 |
+| 3 Field | cold light on the points of the star | 124 | 287 | 128 | 551 |
+| 2 Market | the low cogged ring, daylight in slits | 124 | 211 | 115 | 561 |
+| 1 House | hearth light and hanging bowls | 124 | 287 | 121 | 571 |
 
 On the last 7.7 m to the dancer the gong goes alone, and nobody sees the crown from the shaft.
 
@@ -22,17 +22,17 @@ On the last 7.7 m to the dancer the gong goes alone, and nobody sees the crown f
 
 | Place | What is seen | Usual | Worst |
 |---|---|---:|---:|
-| Chain and gate | the great bell, its seven rings, the bells under its lip, clouds | 179 | 572 |
-| Between the bells | bells left and right, the hollow of the great bell above | 151 | 336 |
-| In a bell | its own works; the neighbours only under the lip | 246 | 703 |
+| Chain and gate | the great bell, its seven rings, the bells under its lip, clouds | 179 | 573 |
+| Between the bells | bells left and right, the hollow of the great bell above | 151 | 329 |
+| In a bell | its own works; the neighbours only under the lip | 245 | 727 |
 | The Round | the shaft upwards with the gong like a sun | 217 | 289 |
-| The fire | casting floor; the machines count as works | 120 | 512 |
-| The crown | the dancer; leaves shut | 174 | 526 |
-| The crown at night | leaves open, the ring of fire behind the dancer | 233 | 585 |
+| The fire | casting floor; the machines count as works | 120 | 508 |
+| The crown | the dancer; leaves shut | 175 | 523 |
+| The crown at night | leaves open, the ring of fire behind the dancer | 234 | 582 |
 
 The worst views are nearly always the same case: the visitor stands right in front of one work, which is then drawn with all its triangles.
 
-With the lighter far copies of 26 December one place still goes over the limit of 650 thousand in its worst view: in a bell (703), with one work right before the eyes. The chain and gate, where 66 works are counted from afar, came down from 685 to 572.
+With the lighter far copies of 26 December one place still goes over the limit of 650 thousand in its worst view: in a bell (727), with one work right before the eyes. The chain and gate, where 66 works are counted from afar, came down from 685 to 573.
 
 ## Against the small chip
 

@@ -24,22 +24,22 @@
  },
  "totals": {
   "far": {
-   "works": 124,
-   "triangles": 402480,
-   "bytes": 24945056,
-   "pictureMemoryMB": 369.9
+   "works": 127,
+   "triangles": 413480,
+   "bytes": 25433528,
+   "pictureMemoryMB": 378.9
   },
   "near": {
-   "works": 124,
-   "triangles": 5512867,
-   "bytes": 282345840,
-   "pictureMemoryMB": 5893.6
+   "works": 127,
+   "triangles": 5705059,
+   "bytes": 287714244,
+   "pictureMemoryMB": 6037.6
   },
   "full": {
-   "works": 124,
-   "triangles": 34336087,
-   "bytes": 1024994924,
-   "pictureMemoryMB": 21535.0
+   "works": 127,
+   "triangles": 34673927,
+   "bytes": 1036687336,
+   "pictureMemoryMB": 21895.3
   }
  },
  "works": [
@@ -845,6 +845,303 @@
     "estimated": "metalness and roughness are our estimate from the photograph; the photograph made 5 times as bright",
     "normals": "the source's own",
     "notes": []
+   }
+  },
+  {
+   "id": "dcd2f3f5",
+   "model": "dcd2f3f53bab48899cb0aaefefc9d9d5",
+   "title": "Vodka distillation set: the copper cauldron (kazan) with its lid and pipe",
+   "titleAsGiven": null,
+   "room": "copper",
+   "spot": 10,
+   "where": "around",
+   "height": 0.584082,
+   "width": 0.332585,
+   "depth": 0.391337,
+   "sizeAsStated": "height 34 cm (kazan), diameter 30 cm (kazan), height 34 cm (heat exchanger), diameter 31 cm (heat exchanger)",
+   "sizeFrom": "scaled by one factor to the height and the diameter of the kazan, taken as the vessel without its lid; both agree within 2 %",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself on the middle of its base, which is slightly rounded: it touches within about 6 cm of the middle of the vessel, the outer edge is about 1 cm higher all round; on the fire it may sink in by that much",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Museum of Tarnów Land",
+   "number": "MT-E/3446",
+   "link": "https://sketchfab.com/3d-models/dcd2f3f53bab48899cb0aaefefc9d9d5",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1443",
+   "date": "1997",
+   "place": "Kraków, Poland; the maker came from Blaj, Romania",
+   "material": "Copper sheet",
+   "unknown": null,
+   "note": "The box is that of the vessel with lid and pipe. The set has a second vessel, a bucket of galvanised steel with a copper coil; it is a model of its own (09656f2c) and is not in this archive.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/dcd2f3f5.far.glb",
+     "triangles": 5000,
+     "bytes": 158936,
+     "movedMm": null,
+     "pictures": {
+      "colour": [
+       "512x512"
+      ],
+      "shade, roughness, metalness": [
+       "256x256"
+      ],
+      "relief": [
+       "512x512"
+      ]
+     },
+     "pictureMemoryMB": 3
+    },
+    "near": {
+     "file": "web/pieces/dcd2f3f5.glb",
+     "triangles": 90000,
+     "bytes": 2115392,
+     "movedMm": null,
+     "pictures": {
+      "colour": [
+       "2048x2048"
+      ],
+      "shade, roughness, metalness": [
+       "1024x1024"
+      ],
+      "relief": [
+       "2048x2048"
+      ]
+     },
+     "pictureMemoryMB": 48
+    },
+    "full": {
+     "file": "web/pieces/dcd2f3f5.full.glb",
+     "triangles": 235648,
+     "bytes": 4541944,
+     "movedMm": null,
+     "pictures": {
+      "colour": [
+       "4096x4096"
+      ],
+      "shade, roughness, metalness": [
+       "1640x1640"
+      ],
+      "relief": [
+       "2048x2048"
+      ]
+     },
+     "pictureMemoryMB": 120.3
+    }
+   },
+   "made": {
+    "notes": [
+     "files from copper-4.zip in the release metal-works-2"
+    ]
+   }
+  },
+  {
+   "id": "42514874",
+   "model": "4251487410334d168c7e1f6d8113c703",
+   "title": "Snuff Bottle with European Figures",
+   "titleAsGiven": null,
+   "room": "copper",
+   "spot": 11,
+   "where": "around",
+   "height": 0.073999,
+   "width": 0.057377,
+   "depth": 0.023462,
+   "sizeAsStated": "Overall: 7.4 cm (2 15/16 in.)",
+   "sizeFrom": "scaled by one factor to the one number of the page, taken as the height with the stopper",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself on its foot, which is small: hold it lightly",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Cleveland Museum of Art",
+   "holder": "Cleveland Museum of Art",
+   "number": "1991.126",
+   "link": "https://sketchfab.com/3d-models/4251487410334d168c7e1f6d8113c703",
+   "record": "https://clevelandart.org/art/1991.126",
+   "date": "1736–95",
+   "place": "China, Qing dynasty, Qianlong mark and reign",
+   "material": "Painted enamel on copper",
+   "unknown": null,
+   "note": "The file came 7.03 cm high.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/42514874.far.glb",
+     "triangles": 3000,
+     "bytes": 143256,
+     "movedMm": null,
+     "pictures": {
+      "colour": [
+       "512x512"
+      ],
+      "shade, roughness, metalness": [
+       "256x256"
+      ],
+      "relief": [
+       "512x512"
+      ]
+     },
+     "pictureMemoryMB": 3
+    },
+    "near": {
+     "file": "web/pieces/42514874.glb",
+     "triangles": 14510,
+     "bytes": 1026900,
+     "movedMm": null,
+     "pictures": {
+      "colour": [
+       "2048x2048"
+      ],
+      "shade, roughness, metalness": [
+       "1024x1024"
+      ],
+      "relief": [
+       "2048x2048"
+      ]
+     },
+     "pictureMemoryMB": 48
+    },
+    "full": {
+     "file": "web/pieces/42514874.full.glb",
+     "triangles": 14510,
+     "bytes": 1114680,
+     "movedMm": null,
+     "pictures": {
+      "colour": [
+       "2048x2048"
+      ],
+      "shade, roughness, metalness": [
+       "1024x1024"
+      ],
+      "relief": [
+       "2048x2048"
+      ]
+     },
+     "pictureMemoryMB": 48
+    }
+   },
+   "made": {
+    "notes": [
+     "files from copper-4.zip in the release metal-works-2"
+    ]
+   }
+  },
+  {
+   "id": "a780de1f",
+   "model": "a780de1f71074d618d5006f7ca5537d1",
+   "title": "Folding mirror with two medallions of Nero",
+   "titleAsGiven": null,
+   "room": "copper",
+   "spot": 12,
+   "where": "around",
+   "height": 0.072168,
+   "width": 0.147309,
+   "depth": 0.010736,
+   "sizeAsStated": "D. monnaie 36 mm, D. miroir 72 mm",
+   "sizeFrom": "scaled by one factor to the stated diameter of the mirror, 72 mm; by our measurement the halves are 71.8 and 72.1 mm high",
+   "sacred": false,
+   "weapon": false,
+   "rest": "needs a holder: two discs on their rims",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Musée Saint-Raymond",
+   "holder": "Musée Saint-Raymond",
+   "number": "29291",
+   "link": "https://sketchfab.com/3d-models/a780de1f71074d618d5006f7ca5537d1",
+   "record": null,
+   "date": "1st century",
+   "place": "Found at Naix, near Toul, France",
+   "material": "Bronze",
+   "unknown": null,
+   "note": "Two halves of one folding mirror, side by side. Found in a man's grave at Naix, near Toul in France. The page states bronze.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/a780de1f.far.glb",
+     "triangles": 3000,
+     "bytes": 186280,
+     "movedMm": null,
+     "pictures": {
+      "colour": [
+       "512x512"
+      ],
+      "shade, roughness, metalness": [
+       "256x256"
+      ],
+      "relief": [
+       "512x512"
+      ]
+     },
+     "pictureMemoryMB": 3
+    },
+    "near": {
+     "file": "web/pieces/a780de1f.glb",
+     "triangles": 87682,
+     "bytes": 2226112,
+     "movedMm": null,
+     "pictures": {
+      "colour": [
+       "1444x1444",
+       "1452x1452"
+      ],
+      "shade, roughness, metalness": [
+       "724x724",
+       "728x728"
+      ],
+      "relief": [
+       "1444x1444",
+       "1452x1452"
+      ]
+     },
+     "pictureMemoryMB": 48
+    },
+    "full": {
+     "file": "web/pieces/a780de1f.full.glb",
+     "triangles": 87682,
+     "bytes": 6035788,
+     "movedMm": null,
+     "pictures": {
+      "colour": [
+       "2892x2892",
+       "2900x2900"
+      ],
+      "shade, roughness, metalness": [
+       "1448x1448",
+       "1452x1452"
+      ],
+      "relief": [
+       "2892x2892",
+       "2900x2900"
+      ]
+     },
+     "pictureMemoryMB": 192
+    }
+   },
+   "made": {
+    "notes": [
+     "files from copper-6.zip in the release metal-works-2"
+    ]
    }
   },
   {

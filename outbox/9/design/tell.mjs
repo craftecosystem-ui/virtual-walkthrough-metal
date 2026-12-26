@@ -31,7 +31,7 @@ ${one('In the crown, leaves open', 'The crown at night', 'leaves open, the ring 
 
 The worst views are nearly always the same case: the visitor stands right in front of one work, which is then drawn with all its triangles.
 
-With the lighter far copies of 26 December one place still goes over the limit of 650 thousand in its worst view: in a bell (703), with one work right before the eyes. The chain and gate, where 66 works are counted from afar, came down from 685 to 572.
+With the lighter far copies of 26 December one place still goes over the limit of 650 thousand in its worst view: in a bell (727), with one work right before the eyes. The chain and gate, where 66 works are counted from afar, came down from 685 to 573.
 
 ## Against the small chip
 

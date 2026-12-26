@@ -16,8 +16,8 @@ gives 30 a second.
 | Crown | 120,000 |
 | One view in all, with its works | 400,000, nowhere more than 650,000 |
 
-With the works of 26 December one worst view is still over the last limit: 703,000 in a bell, with one work
-close before the eyes. The chain and gate, where 66 works are counted from afar, came down to 572,000.
+With the works of 26 December one worst view is still over the last limit: 727,000 in a bell, with one work
+close before the eyes. The chain and gate, where 66 works are counted from afar, came down to 573,000.
 
 These are the design's figures. `room-check.mjs` turns red when a bell has more than 132,000 triangles or its far shapes
 more than 27,000. For rooms made of several halves it has wider limits, written in the file.
@@ -48,9 +48,9 @@ By the rule of the museum a room has at most 36 live lamps; all others are only 
 
 | Shape of a work | Triangles on average | All works together |
 |---|---:|---:|
-| From afar | 3,246 | 25 MB |
-| From near | 44,459 | 282 MB |
-| Right before the eyes | 276,904 | 1,025 MB |
+| From afar | 3,256 | 25 MB |
+| From near | 44,922 | 288 MB |
+| Right before the eyes | 273,023 | 1,037 MB |
 
 <!-- /works:weight -->
 
