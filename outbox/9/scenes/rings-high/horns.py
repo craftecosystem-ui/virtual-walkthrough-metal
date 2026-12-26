@@ -192,6 +192,10 @@ def lamp(G, h, to, value=1.0, up=.17, out=.44, wide=.3, colour=(1, .92, .80)):
     q = np.asarray(to) + f * .95 + s * 1.15 + [0, .55, 0]
     a, k = cone(wide, 1.6)
     beam(R, q, to, value * k * .16 * 4.2 * 1.6 ** 2, (1, .86, .70), (.05, .05), a)  # the second lamp, more than 35 degrees to the side
+    d = unit(h["ax"])
+    q, k = h["mouth"] + d * 1.0 + s * -.35 + [0, .12, 0], float(h["k"])
+    a = math.degrees(2 * math.atan(k * .92 / 1.0))
+    beam(R, q, h["mouth"] - d * k * .6, 1.5 * (a / 25) ** 2, (1, .80, .56), (.05, .05), a)  # the third is for the horn itself: the inside of its mouth, warm and well below the work
 
 
 def foot(G, r=.30):

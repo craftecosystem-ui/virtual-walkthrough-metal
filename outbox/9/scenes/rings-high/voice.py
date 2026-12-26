@@ -636,7 +636,7 @@ SHOTS = {
     "hall": (pt(13.0, 0, Y + 1.62), pt(24, 4, Y + 3.0), 84),
 }
 
-CAPTURES = [{"file": f"cap-{i + 1}.npy", "at": [round(float(v), 2) for v in p]} for i, p in enumerate((pt(18.6, 38, Y + 1.9), pt(18.4, 88, Y + 1.9), pt(18.6, 140, Y + 1.9), pt(18.6, 322, Y + 1.9), pt(18.4, 272, Y + 1.9), pt(18.6, 220, Y + 1.9), pt(18.2, 0, Y + 2.2), pt(18.2, 180, Y + 2.2)))]  # before the sheaves, at the height of the mouths
+CAPTURES = [{"file": f"cap-{i + 1}.npy", "at": [round(float(v), 2) for v in p]} for i, p in enumerate((pt(18.6, 38, Y + 1.9), pt(18.4, 88, Y + 1.9), pt(18.6, 140, Y + 1.9), pt(18.6, 322, Y + 1.9), pt(18.4, 272, Y + 1.9), pt(18.6, 220, Y + 1.9), pt(18.2, 0, Y + 2.2), pt(18.2, 180, Y + 2.2), pt(float(outer(59.4)) - 2.6, 59.4, Y + GONG_Y)))]  # before the sheaves, at the height of the mouths; the last before the boss of the gong
 
 
 def wave(R, mesh, got):
@@ -739,7 +739,7 @@ def export():
     HELD.clear()
     R = room()
     shades = [{"at": r3(l["at"]), "radius": round(l["size"] / .27, 3)} for l in R.lamps if l["kind"] == "lamp"]  # globes under a shade, for whoever packs the panoramas
-    R.export(skins.table("voice"), more=wave, covers=["voice-hall-north", "voice-hall-south", "voice-east", "voice-west"], captures=CAPTURES, shades=shades, blocked=blocked(), parts={f"{s}-{i + 1}": [lo, hi] for s in ("east", "west") for i, (lo, hi) in enumerate(zip((A0, *CUT), (*CUT, A1)))}, hull=HULL,
+    R.export(skins.table("voice"), more=wave, near=("v-horn", "v-tube", "v-draw", "v-deep", "v-cone", "v-garland", "v-brass", "v-bronze", "v-gold", "v-line", "v-boss", "v-bell", "v-pale"), far=("stay", "lamp", "ferrule", "set_in", "put", "lobes"), covers=["voice-hall-north", "voice-hall-south", "voice-east", "voice-west"], captures=CAPTURES, shades=shades, blocked=blocked(), parts={f"{s}-{i + 1}": [lo, hi] for s in ("east", "west") for i, (lo, hi) in enumerate(zip((A0, *CUT), (*CUT, A1)))}, hull=HULL,
                   shots=[dict(name=k, eye=r3(e), at=r3(a), fov=f) for k, (e, a, f) in SHOTS.items()])
 
 

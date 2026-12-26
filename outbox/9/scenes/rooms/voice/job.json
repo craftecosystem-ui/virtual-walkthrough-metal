@@ -1,13 +1,109 @@
 {
  "room": "voice",
  "web": true,
- "samples": 32,
+ "samples": 64,
  "seconds": 240,
  "exposure": 0.0,
  "sunPower": 0,
  "sky": 0.6,
  "look": "AgX - Medium High Contrast",
  "vignette": 0.1,
+ "bake": {
+  "samples": 16,
+  "size": 2048
+ },
+ "captures": [
+  {
+   "file": "cap-1.npy",
+   "at": [
+    11.45,
+    31.7,
+    -14.66
+   ],
+   "samples": 12,
+   "wide": 2048
+  },
+  {
+   "file": "cap-2.npy",
+   "at": [
+    18.39,
+    31.7,
+    -0.64
+   ],
+   "samples": 12,
+   "wide": 2048
+  },
+  {
+   "file": "cap-3.npy",
+   "at": [
+    11.96,
+    31.7,
+    14.25
+   ],
+   "samples": 12,
+   "wide": 2048
+  },
+  {
+   "file": "cap-4.npy",
+   "at": [
+    -11.45,
+    31.7,
+    -14.66
+   ],
+   "samples": 12,
+   "wide": 2048
+  },
+  {
+   "file": "cap-5.npy",
+   "at": [
+    -18.39,
+    31.7,
+    -0.64
+   ],
+   "samples": 12,
+   "wide": 2048
+  },
+  {
+   "file": "cap-6.npy",
+   "at": [
+    -11.96,
+    31.7,
+    14.25
+   ],
+   "samples": 12,
+   "wide": 2048
+  },
+  {
+   "file": "cap-7.npy",
+   "at": [
+    0.0,
+    32.0,
+    -18.2
+   ],
+   "samples": 12,
+   "wide": 2048
+  },
+  {
+   "file": "cap-8.npy",
+   "at": [
+    0.0,
+    32.0,
+    18.2
+   ],
+   "samples": 12,
+   "wide": 2048
+  },
+  {
+   "file": "cap-9.npy",
+   "at": [
+    19.71,
+    33.04,
+    -11.66
+   ],
+   "samples": 12,
+   "wide": 2048
+  }
+ ],
  "shots": [
   {
    "name": "door",
@@ -49,9 +145,49 @@
     32.05,
     -12.566
    ],
-   "fov": 80,
-   "judge": "middle"
+   "fov": 80
+  },
+  {
+   "name": "voice-krishna",
+   "eye": [
+    7.856,
+    31.42,
+    -14.218
+   ],
+   "at": [
+    9.748,
+    31.3,
+    -13.737
+   ],
+   "fov": 56
+  },
+  {
+   "name": "voice-gong4",
+   "eye": [
+    17.428,
+    31.42,
+    -11.535
+   ],
+   "at": [
+    21.949,
+    32.4,
+    -12.981
+   ],
+   "fov": 74
+  },
+  {
+   "name": "voice-hunt",
+   "eye": [
+    7.341,
+    31.46,
+    -12.908
+   ],
+   "at": [
+    8.082,
+    31.36,
+    -12.34
+   ],
+   "fov": 52
   }
- ],
- "judge": true
+ ]
 }
