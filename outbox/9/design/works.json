@@ -15408,6 +15408,60 @@
    "made": null
   },
   {
+   "id": "58b2ee67",
+   "model": null,
+   "title": "Helmet of a Roman legionary",
+   "titleAsGiven": null,
+   "room": "field",
+   "spot": 2,
+   "where": "field-east-2",
+   "height": 0.2008,
+   "width": 0.2119,
+   "depth": 0.282,
+   "sizeAsStated": "height 20.0, width 21.0, length 28.2 cm",
+   "sizeFrom": "scaled: length 28.2 cm",
+   "sacred": false,
+   "weapon": true,
+   "rest": "stands on its rim; better on a round support from inside",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "LWL-Archaeologie",
+   "holder": "LWL-Römermuseum, Haltern am See",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/58b2ee67fbda4764a2c975ded8e46b96",
+   "record": null,
+   "date": "7 or 5 BCE to 9 or 16 CE",
+   "place": "Found at Haltern am See, Germany",
+   "material": "Non-ferrous metal",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/58b2ee67.far.glb",
+     "triangles": 4500,
+     "bytes": 138944
+    },
+    "near": {
+     "file": "web/pieces/58b2ee67.glb",
+     "triangles": 150000,
+     "bytes": 3092300
+    },
+    "full": {
+     "file": "web/pieces/58b2ee67.full.glb",
+     "triangles": 290000,
+     "bytes": 7637824
+    }
+   },
+   "made": null
+  },
+  {
    "id": "80f66f2d",
    "model": null,
    "title": "Takuba, a sword of the Tuareg",
@@ -15516,33 +15570,33 @@
    "made": null
   },
   {
-   "id": "58b2ee67",
+   "id": "42c25921",
    "model": null,
-   "title": "Helmet of a Roman legionary",
+   "title": "Bit for a horse",
    "titleAsGiven": null,
    "room": "field",
-   "spot": 16,
-   "where": "field-east-16",
-   "height": 0.2008,
-   "width": 0.2119,
-   "depth": 0.282,
-   "sizeAsStated": "height 20.0, width 21.0, length 28.2 cm",
-   "sizeFrom": "scaled: length 28.2 cm",
+   "spot": 25,
+   "where": "field-west-2",
+   "height": 0.0172,
+   "width": 0.1477,
+   "depth": 0.1234,
+   "sizeAsStated": "length 25.4, diameter of the ring 5.3 cm",
+   "sizeFrom": "scaled: outer diameter of the rings 5.3 cm",
    "sacred": false,
-   "weapon": true,
-   "rest": "stands on its rim; better on a round support from inside",
+   "weapon": false,
+   "rest": "lies flat",
    "below": 0,
    "licence": "CC0 1.0",
    "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
    "licenceRead": "the model's own record",
-   "author": "LWL-Archaeologie",
-   "holder": "LWL-Römermuseum, Haltern am See",
-   "number": null,
-   "link": "https://sketchfab.com/3d-models/58b2ee67fbda4764a2c975ded8e46b96",
-   "record": null,
-   "date": "7 or 5 BCE to 9 or 16 CE",
-   "place": "Found at Haltern am See, Germany",
-   "material": "Non-ferrous metal",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Museum of Tarnów Land",
+   "number": "MT-E/3587",
+   "link": "https://sketchfab.com/3d-models/42c25921412149fbaba056315ac36100",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1438",
+   "date": "Second half of the 20th century",
+   "place": "Romania",
+   "material": "Brass",
    "unknown": null,
    "note": null,
    "faults": null,
@@ -15552,19 +15606,19 @@
    "sourceTriangles": null,
    "files": {
     "far": {
-     "file": "web/pieces/58b2ee67.far.glb",
+     "file": "web/pieces/42c25921.far.glb",
      "triangles": 4500,
-     "bytes": 138944
+     "bytes": 156236
     },
     "near": {
-     "file": "web/pieces/58b2ee67.glb",
-     "triangles": 150000,
-     "bytes": 3092300
+     "file": "web/pieces/42c25921.glb",
+     "triangles": 110000,
+     "bytes": 2301792
     },
     "full": {
-     "file": "web/pieces/58b2ee67.full.glb",
-     "triangles": 290000,
-     "bytes": 7637824
+     "file": "web/pieces/42c25921.full.glb",
+     "triangles": 144948,
+     "bytes": 6895200
     }
    },
    "made": null
@@ -15673,60 +15727,6 @@
      "file": "web/pieces/e18defa7.full.glb",
      "triangles": 287094,
      "bytes": 6599572
-    }
-   },
-   "made": null
-  },
-  {
-   "id": "42c25921",
-   "model": null,
-   "title": "Bit for a horse",
-   "titleAsGiven": null,
-   "room": "field",
-   "spot": 45,
-   "where": "field-west-22",
-   "height": 0.0172,
-   "width": 0.1477,
-   "depth": 0.1234,
-   "sizeAsStated": "length 25.4, diameter of the ring 5.3 cm",
-   "sizeFrom": "scaled: outer diameter of the rings 5.3 cm",
-   "sacred": false,
-   "weapon": false,
-   "rest": "lies flat",
-   "below": 0,
-   "licence": "CC0 1.0",
-   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "the model's own record",
-   "author": "Virtual Museums of Małopolska",
-   "holder": "Museum of Tarnów Land",
-   "number": "MT-E/3587",
-   "link": "https://sketchfab.com/3d-models/42c25921412149fbaba056315ac36100",
-   "record": "https://muzea.malopolska.pl/en/objects-list/1438",
-   "date": "Second half of the 20th century",
-   "place": "Romania",
-   "material": "Brass",
-   "unknown": null,
-   "note": null,
-   "faults": null,
-   "mark": null,
-   "source": null,
-   "onDisk": null,
-   "sourceTriangles": null,
-   "files": {
-    "far": {
-     "file": "web/pieces/42c25921.far.glb",
-     "triangles": 4500,
-     "bytes": 156236
-    },
-    "near": {
-     "file": "web/pieces/42c25921.glb",
-     "triangles": 110000,
-     "bytes": 2301792
-    },
-    "full": {
-     "file": "web/pieces/42c25921.full.glb",
-     "triangles": 144948,
-     "bytes": 6895200
     }
    },
    "made": null

@@ -9,13 +9,13 @@
   "here": false
  },
  "field-east-2": {
-  "work": null,
+  "work": "58b2ee67",
   "size": [
-   0.2,
-   0.25,
-   0.108
+   0.212,
+   0.201,
+   0.282
   ],
-  "here": false
+  "here": true
  },
  "field-east-3": {
   "work": null,
@@ -135,13 +135,13 @@
   "here": false
  },
  "field-east-16": {
-  "work": "58b2ee67",
+  "work": null,
   "size": [
-   0.212,
-   0.201,
-   0.282
+   0.2,
+   0.25,
+   0.108
   ],
-  "here": true
+  "here": false
  },
  "field-east-17": {
   "work": null,
@@ -216,13 +216,13 @@
   "here": false
  },
  "field-west-2": {
-  "work": null,
+  "work": "42c25921",
   "size": [
-   0.24,
-   0.08,
-   0.1
+   0.148,
+   0.017,
+   0.123
   ],
-  "here": false
+  "here": true
  },
  "field-west-3": {
   "work": null,
@@ -396,13 +396,13 @@
   "here": false
  },
  "field-west-22": {
-  "work": "42c25921",
+  "work": null,
   "size": [
-   0.148,
-   0.017,
-   0.123
+   0.24,
+   0.08,
+   0.1
   ],
-  "here": true
+  "here": false
  },
  "field-west-23": {
   "work": null,
