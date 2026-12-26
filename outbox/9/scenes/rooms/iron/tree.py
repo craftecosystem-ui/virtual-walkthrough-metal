@@ -314,9 +314,11 @@ class Tree:
         # soft lights on the wall behind the crown: the tree stands before it as a dark drawing
         self.H.light("tree", "SPOT", self.at(4.5, 2.3, 4.8), 210, (1, .78, .56), size=.60, to=self.at(6.6, 5.9, 7.0), wide=128, blend=1.0)
         self.H.light("tree", "SPOT", self.at(.9, 3.0, 5.5), 210, (1, .78, .56), size=.60, to=self.at(1.9, 6.3, 9.0), wide=120, blend=1.0)
+        # and one, soft, from the side of the doors, that shows the blows on the trunk
+        self.H.light("trunk", "SPOT", self.at(-3.6, 4.7, -1.2), 620, (1, .80, .58), size=.25, to=self.at(x, 1.9, z), wide=26, blend=1.0)
         print("tree:", self.leaves, "leaves; places that hide a hole:", self.missed or "none")
         c = lambda x, z, r: [[round(float(v), 3) for v in self.at(x + i * r, 0, z + j * r)[[0, 2]]] for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-        return [{"what": "great split bar", "floor": 0, "high": 2.2, "poly": c(*FOOT, .68)}] + [{"what": "split bar", "floor": 0, "high": 2.2, "poly": c(*v, .16)} for v in self.lands.values()]
+        return [{"what": "great split bar", "floor": 0, "high": 2.2, "poly": c(*FOOT, .60)}] + [{"what": "split bar", "floor": 0, "high": 2.2, "poly": c(*v, .11)} for v in self.lands.values()]
 
     def local(self, p):
         d = p - self.c

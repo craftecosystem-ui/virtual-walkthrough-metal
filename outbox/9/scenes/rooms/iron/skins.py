@@ -13,7 +13,7 @@ from paint import V, Area, Field, flat, mix, noise, save, slope, smooth
 
 ME, TAU = "iron", 2 * math.pi
 CAPW = 13.6
-WALLS = .52  # the bell is the dark ground of everything in it
+WALLS = .92  # the bell is the dark ground of everything in it
 F = Wall(ME, **Y.WALL)
 B = Y.course(F)
 SCALE, GREY, IRON, EDGE, RUST, SOOT = V(.106, .115, .132), V(.172, .181, .197), V(.300, .305, .312), V(.520, .520, .515), V(.150, .066, .032), V(.022, .022, .024)
@@ -396,7 +396,7 @@ def floor(t, z):
     s = slope(gaussian_filter(h, 1.2, mode="wrap"), A.px, True) + A.slope("forge", 3.6, .22) + A.slope("rub", 1.2, .8)
     s[..., 0] += (Y.rng(7).random(6)[plate] - .5) * .022
     s[..., 1] += (Y.rng(8).random(6)[plate] - .5) * .014
-    save(ME, "floor", c * .40, rough, .55 * (1 - joint), s, (tile, tile), t)
+    save(ME, "floor", c * .64, rough, .55 * (1 - joint), s, (tile, tile), t)
     n = 512
     A = Area(n, n, .92 / n)
     m, f = noise(n, n, A.px, .5, .06, 1.5, 411), noise(n, n, A.px, .06, .008, 1.1, 412)
@@ -586,7 +586,7 @@ def cooling(d):
     return glow, band, smooth(.285, .33, d) * smooth(.48, .415, d)
 
 
-GLOW = V(1.15, .36, .006)
+GLOW = V(1.25, .29, .004)
 
 
 def heated(c, r, m, d, a):
@@ -606,7 +606,7 @@ def scaled(c, r, m, glow, d, edge, noise_, seed):
     s1, s2 = big + .22 * fine - most, two + .22 * fine - most - .65
     p1, p2 = np.clip(s1 / .07 + .5, 0, 1), np.clip(s2 / .07 + .5, 0, 1)
     lift = p1 * np.exp(-np.clip(s1, 0, 9) / .16) + p2 * np.exp(-np.clip(s2, 0, 9) / .16)
-    h = .0009 * p1 + .0008 * p2 + .0006 * lift
+    h = .0007 * p1 + .0006 * p2 + .0003 * lift
     blue = np.clip(.5 + .4 * bare_, 0, 1)
     plate = mix(V(.016, .018, .023), V(.027, .033, .046), blue)
     c = mix(c, plate, np.clip(p1 * .85 + p2 * .3, 0, 1))
@@ -615,7 +615,7 @@ def scaled(c, r, m, glow, d, edge, noise_, seed):
     worn = smooth(.0075, .0020, edge + .0030 * fine) * smooth(-.1, .5, bare_ + .4 * two) * smooth(.12, .22, d)
     shine = np.clip(off * .45 + worn * .85, 0, 1)
     c = mix(c, V(.27, .275, .285), shine)
-    r = r + .10 * p1 - .06 * p2 - .22 * shine
+    r = r + .20 * p1 - .06 * p2 - .22 * shine
     m = np.clip(m + (.95 - m) * shine - .20 * p1 * (1 - shine), 0, 1)
     return c, r, m, glow * (1 - np.clip(.72 * p1 + .2 * p2, 0, .9)), h * (1 - worn)
 
@@ -660,12 +660,12 @@ def slits(t, z):
         deep, ridge = full(deep) * (1 - .85 * cut), full(smooth(.0007, 0, gap)) * (1 - cut)
         c = mix(V(.050, .055, .066), V(.105, .112, .130), np.clip(.45 + .14 * a + .10 * fine, 0, 1))
         c, r, m = mix(c, V(.30, .31, .33), ridge * .10), .46 + .03 * fine - .06 * ridge, .60 + .15 * ridge
-        heat = np.maximum(D * (1 if name == "slit" else 1.7) + .010 * a + 1.2 * (deep - .0025), 0)
-        c, r, m, glow = heated(c, r + .05 * cut, m, heat, a)
+        heat = np.maximum(D * (.85 if name == "slit" else 1.4) + .010 * a + 1.2 * (deep - .0025), 0)
+        c, r, m, glow = heated(c, r + .22 * cut, m * (1 - .5 * cut), heat, a)
         c, r, m, glow, thick = scaled(c, r, m, glow, heat + .05 * cut * smooth(.0, .1, heat), edge, noise_, 1)
         # the chisel went through in short steps and tore the last of it: low ridges across the cut, and a rough grain
         rough = (.0016 * step + .0005 * b) * cut
-        sl = slope(gaussian_filter(deep, .0022 / px), px) + slope(gaussian_filter(thick + rough + .00004 * fine, .0009 / px), px)
+        sl = slope(gaussian_filter(deep, .0022 / px), px) + slope(gaussian_filter(thick + rough + .00004 * fine, .0015 / px), px)
         glow = glow * (1 + .16 * step * cut + .05 * b)
         save(ME, name, np.clip(c, 0, 1), np.clip(r, .2, .9), m, sl, (W, h * px), t, glow=(np.clip(glow, 0, 1), GLOW))
 
@@ -698,7 +698,7 @@ def bars(t, z):
     f2 = TAU * (87 * y - 5 * x) + 3.0 * a + .8 * b
     line = .5 + .5 * np.sin(f)
     water = np.clip(.58 * line ** 2.4 + .30 * (.5 + .5 * np.sin(f2)) ** 2 + .10 * d, 0, 1)
-    c = mix(V(.013, .015, .019), V(.034, .038, .046), water)
+    c = mix(V(.009, .010, .013), V(.024, .027, .033), water)
     save(ME, "watered", c * (1 + .03 * a)[..., None], .58 - .06 * water, .30, slope(.000035 * water, px, True), (1.1, 1.1), t)
 
     n = 1024 // z

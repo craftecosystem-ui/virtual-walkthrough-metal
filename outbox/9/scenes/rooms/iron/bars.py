@@ -243,7 +243,7 @@ def petal(q, name, p, along, front, long, kind, seed):
         q.add(name, "leaf", P[np.ix_(m, k)] - f * .004 * s, N[np.ix_(m, k)] * (1 - 2 * s), uv[np.ix_(m, k)], faces(3, 3), only="far")
 
 
-def rim(q, name, A, B, ref, turn=0.0):
+def rim(q, name, A, B, ref, turn=0.0, skin="filed"):
     """The narrow filed strip between two lines."""
     s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(A, axis=0), axis=1))]
     w = np.linalg.norm(A - B, axis=1)
@@ -255,7 +255,7 @@ def rim(q, name, A, B, ref, turn=0.0):
     N[bad] = ref[bad]
     N = unit(N)
     N = N * np.where(np.einsum("ij,ij->i", N, ref) < 0, -1, 1)[:, None]
-    q.add(name, "filed", P, np.stack([N, N], 1), np.stack([np.stack([s + turn, 0 * s], 1), np.stack([s + turn, w], 1)], 1), faces(len(A), 2))
+    q.add(name, skin, P, np.stack([N, N], 1), np.stack([np.stack([s + turn, 0 * s], 1), np.stack([s + turn, w], 1)], 1), faces(len(A), 2))
 
 
 def blade(q, root, x, f, wide, tongue, high, form, seed, bar_=(.13, .11)):
@@ -318,7 +318,7 @@ def blade(q, root, x, f, wide, tongue, high, form, seed, bar_=(.13, .11)):
             J = faces(hi - lo, j1 - j0 + 1)
             w = j1 - j0 + 1
             row, colm = J.min(1) // w + lo, (J % w).min(1) + j0
-            skin = np.array(["watered" if sign and water(i, j) else "forged" for i, j in zip(row, colm)])
+            skin = np.array(["watered" if sign and water(i, j) else "table" if sign and i > 1 else "forged" for i, j in zip(row, colm)])
             for name in np.unique(skin):
                 own, K = np.unique(J[skin == name], return_inverse=True)
                 q.add("blades", str(name), *(v.reshape(-1, v.shape[-1])[own] for v in (G, N[z], uv[z])), K.reshape(-1, 3), only="near")
@@ -359,7 +359,7 @@ def blade(q, root, x, f, wide, tongue, high, form, seed, bar_=(.13, .11)):
     q.add("blades", "forged", low, -up_, Tuv, faces(*top_.shape[:2]))
     E = np.concatenate([top_[:, 0], top_[::-1, -1]])
     L = np.concatenate([low[:, 0], low[::-1, -1]])
-    rim(q, "rims", E, L, unit((E - (o + f * deep * .3)) * [1, 0, 1]))
+    rim(q, "rims", E, L, unit((E - (o + f * deep * .3)) * [1, 0, 1]), skin="forged")
     return o, I[-1, c], on
 
 
@@ -397,7 +397,7 @@ def post(q, c, f, x, high, deep, seed):
     P = [c - f * deep * .5, c - f * deep * .5 + UP * high * .30, c - f * deep * .5 + UP * high * .68, c - f * deep * .46 + UP * (high - .022), c - f * deep * .20 + UP * (high - .006), c + f * deep * .28 + UP * (high - .006), c + f * deep * .52 + UP * (high + .008)]
     L, s = even(np.array(P), .012, 20)
     t = s / s[-1]
-    bar(q, "holder", L, x * .02 + f, np.interp(t, [0, .05, .16, .5, .8, 1], [.040, .034, .017, .013, .015, .020]), np.interp(t, [0, .05, .16, .5, .8, 1], [.022, .018, .015, .012, .008, .005]), seed, edge=.003, rough=.09)
+    bar(q, "holder", L, x * .02 + f, np.interp(t, [0, .05, .16, .5, .8, 1], [.030, .026, .016, .012, .014, .019]), np.interp(t, [0, .05, .16, .5, .8, 1], [.022, .018, .015, .012, .008, .005]), seed, edge=.003, rough=.09, plain="table")
 
 
 class Group:
@@ -496,7 +496,7 @@ class Group:
         plan = lambda P: [[round(float(v), 3) for v in p[[0, 2]]] for p in P]
         w = max(abs(v[0]) for v in stands.values())
         d = np.linspace(-w - 9, w + 9, 7)
-        return [plan([fr.at(i * .46, 0, j * .46) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))])] + [plan([fr.on(d[i], 0, -.42), fr.on(d[i + 1], 0, -.42), fr.on(d[i + 1], 0, .16), fr.on(d[i], 0, .16)]) for i in range(6)]
+        return [plan([fr.at(i * .46, 0, j * .46) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))])] + [plan([fr.on(d[i], 0, -.33), fr.on(d[i + 1], 0, -.33), fr.on(d[i + 1], 0, .16), fr.on(d[i], 0, .16)]) for i in range(6)]
 
     def shoots(self, form):
         """Small empty leaves and a tendril spring from the arms: the group is a branch of the tree, not a row of holders."""
