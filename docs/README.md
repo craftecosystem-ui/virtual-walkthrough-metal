@@ -19,6 +19,7 @@
 | `.github/workflows/metal-panoramas.yml` | draws the panoramas of a kept bake again under another sky |
 | `.github/workflows/readme-check.yml` | checks README, `docs/` and their pictures |
 | `outbox/9/design/` | the plan as data, its tests and drawings, the list of works, the design papers ([index](../outbox/9/design/README.md)) |
+| `outbox/9/home/` | the pictures and words of the rooms' cards on the home page, and the list of pictures still to be taken |
 | `outbox/9/scenes/rooms/` | one folder for each room, and the shared `tools/` |
 | `outbox/9/scenes/bells`, `bells2` | the first trials of the bells; the tools' ancestors |
 | `outbox/9/scenes/rings`, `rings-high` | first drawings of the seven rings |
