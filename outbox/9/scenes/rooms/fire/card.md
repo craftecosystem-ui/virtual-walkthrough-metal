@@ -13,7 +13,7 @@ Rooms `fire-hall-north`, `fire-east`, `fire-hall-south`, `fire-west`: one file, 
 | Triangles | near 363,204, middle 139,274, far 23,768 |
 | Drawn at once | at most 149,329 without the works, counted every half metre along the walk, in 24 directions and three heights of the eyes, with the steps held on for 0.8 m; `finish.py` stops above 150,000 |
 | Steps by distance | 38 parts in `steps.json`: trees, machines, the bell with ladle, stream and cup, three groups of loose things, and the gratings in twelve pieces |
-| Lamps | 88 in `beams`, every lamp of the bake; 33 of them carry `"gleam": false`, bare metal does not mirror those. 12 more with a body one sees stand in `lamps` |
+| Lamps | 100, all in `beams.json` beside this card; 33 of them carry `"gleam": false`, bare metal does not mirror those. The `beams` in the bake's own `room.json` hold only 88: the twelve lanterns one sees, nine on the wall and three at benches, are missing there. Their bodies stand in `lamps` |
 | Exposure | 0, in the bake and in the engine |
 | Blocked | 35 outlines, 7.7 % of the floor |
 
@@ -33,6 +33,7 @@ Rooms `fire-hall-north`, `fire-east`, `fire-hall-south`, `fire-west`: one file, 
 
 ## For the engine
 
+- **Take `beams.json` in place of `beams` in `room.json`.** Without the twelve lanterns metal loses 17.6 % of the lamps' light. The other 88 are the same in both, number for number. The stored light has all 100 already: the list is for the gleam on metal only. No new bake is needed.
 - **The near file is never drawn whole.** Show one step of each part of `steps.json`.
 - **The pour.** `motion.json` has three parts that belong together, all of 48 s: `ladle` tilts by 5 degrees (ease `pour`), `stream` is drawn out from the lip of the ladle (ease `stream`), and the metal in the `cup` brightens with it. The two eases are in the shared `motion.ts`; an older copy does not know them.
 - **Gratings.** Nearer than 5 m they are bars; beyond that one flat strip with the bars painted on it (`gridfar`), since a bar thinner than a point of the screen flickers.
