@@ -17,7 +17,7 @@ import time
 from pathlib import Path
 
 import numpy as np
-from scipy.ndimage import distance_transform_edt
+from scipy.ndimage import binary_erosion, distance_transform_edt
 
 from beams import LUMA, points, sent
 
@@ -180,17 +180,19 @@ def measure(lights, p, n, got, blocks, samples=SAMPLES, fine=900):
     """How much of each lamp arrives: with each list of blocks alone, and with all of them."""
     P, N = p[got].astype(float), n[got].astype(float)
     out = np.zeros((len(blocks) + 1, *got.shape, len(lights)), np.float32)
-    far = distance_transform_edt(~got, return_distances=False, return_indices=True)
+    inner = binary_erosion(got, iterations=2)             # at the very edge a point sees the wall it touches: it takes what its neighbour has
+    far = distance_transform_edt(~(inner if inner.any() else got), return_distances=False, return_indices=True)
     for i, q in enumerate(lights):
         sum_ = np.zeros((len(blocks) + 1, len(P)), np.float32)
         way = [between(q, P, T) for T in blocks]
-        for eye in spread_out(q, samples):
+        many = samples * (4 if np.max(q.get("size", .1)) > .15 else 1)   # a wide lamp throws a wide edge, few places on it would show as steps
+        for eye in spread_out(q, many):
             side = np.sign(((eye - P) * N).sum(1))[:, None]
             a = seen(eye, P + N * side * .003, N, way, fine)
             sum_ += np.concatenate([a, a.all(0)[None]])
         for b in range(len(sum_)):
             m = np.zeros(got.shape, np.float32)
-            m[got] = sum_[b] / samples
+            m[got] = sum_[b] / many
             out[b, ..., i] = m[tuple(far)]
     return out
 

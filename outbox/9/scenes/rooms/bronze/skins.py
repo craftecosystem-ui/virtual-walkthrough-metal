@@ -2,12 +2,13 @@
 import os
 
 import numpy as np
+from scipy.ndimage import zoom
 
 from paint import V, Area, flat, mix, ring, save, smooth, wide
 
 ME = "bronze"
 WIDE_, LONG = 3.2, 3.2                                    # metres across and down; the rubbed ridge lies in the middle
-GREEN_WIDE, DRIP = 4.0, 2.7                                # the skin with green: metres across, height of the joint in it
+GREEN_WIDE, DRIP = 6.4, 2.7                                # the skin with green: metres across, height of the joint in it
 SMALL = int(os.environ.get("SMALL", 1))
 DARK, BROWN, WARM = V(.075, .047, .031), V(.170, .103, .062), V(.275, .167, .094)
 BARE = V(.80, .55, .29)
@@ -27,11 +28,13 @@ def cast(h, w, px, seed, lump=.0008):
 
 
 def verdigris(h, w, px, x, y, seed):
-    """Calm fields of green: deep in the hollow (x = 0 and at the far edge), and running down from the joint above."""
+    """Calm fields of green: closed in the hollow (x = 0), thinning out in streaks, and running down from the joint above."""
     off = np.minimum(x, 1 - x) * w * px                   # metres from the hollow
-    swell, soft_ = even(wide(h, w, px, 1.6, .40, 1.9, seed, wrap=True)), even(wide(h, w, px, .30, .02, 1.2, seed + 1, wrap=True))
-    reach = .20 + .52 * smooth(.22, .80, swell)
-    field = smooth(1.12, .0, off / reach + .35 * (soft_ - .5))
+    line = lambda s: even(wide(h, 8, px, 1.6, .30, 1.9, s, wrap=True)[:, :1])
+    reach = .30 + .85 * smooth(.15, .85, np.where(x < .5, line(seed), line(seed + 7)))
+    soft_ = even(wide(h, w, px, .30, .02, 1.2, seed + 1, wrap=True))
+    streak = even(zoom(wide(h // 8, w, px, .16, .010, .9, seed + 5, wrap=True), (8, 1), order=1, mode="grid-wrap", grid_mode=True)[:h])
+    field = smooth(1.15, .15, off / reach + (.75 * (streak - .5) + .25 * (soft_ - .5)) * smooth(.1, .6, off / reach))
     below = np.mod(DRIP - y, LONG)                        # metres under the joint
     sway = (np.arange(w)[None] + (wide(h, w, px, 1.2, .25, 1.6, seed + 4, wrap=True) * .035 / px).astype(int)) % w
     way = even(wide(8, w, px, .9, .07, 1.0, seed + 2, wrap=True)[0])[sway]                # broad soft tongues that waver, no lines
@@ -42,7 +45,7 @@ def verdigris(h, w, px, x, y, seed):
 
 def cloth(t, name, seed, tone, rub=0, green=False):
     across = GREEN_WIDE if green else WIDE_
-    w = (2560 if green else 2048) // SMALL
+    w = (3200 if green else 2048) // SMALL
     px = across / w
     h = round(LONG / px)
     x = ((np.arange(w) + .5) / w)[None].astype(np.float32)
@@ -105,7 +108,7 @@ def paint():
     t = {}
     cloth(t, "cloth0", 100, 1.0)
     cloth(t, "cloth1", 120, .84)
-    cloth(t, "clothr", 200, 1.05, rub=.62)
+    cloth(t, "clothr", 200, 1.05, rub=.40)
     cloth(t, "clothv", 240, .94, green=True)
     sheet(t, "wall", 320, .72, 3.2, 2048, rough=.56)
     sheet(t, "base", 340, .95, 1.2, 1024, rough=.46)
@@ -121,5 +124,6 @@ def paint():
     ring(ME, t, "line", (.90, .66, .38), (.52, .33, .17), .8, 512, (.24, .36))
     ring(ME, t, "ring", (.34, .20, .10), (.075, .042, .024), .8, 512, (.34, .48))
     flat(ME, "iron", (.018, .014, .012), t, rough=.55, metal=.6)
+    flat(ME, "lampglow", (1, .8, .6), t, glow=(4, 3.1, 2.1))
     floor(t)
     fence(t)
