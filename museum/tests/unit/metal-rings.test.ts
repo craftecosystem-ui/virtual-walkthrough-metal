@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as THREE from 'three'
 import { alongOf, courseAt, nearestOf, Swing } from '../../src/metal/engine/rings'
@@ -29,6 +29,7 @@ test('broken on purpose: a ring that goes round instead of swinging is caught', 
 test('the way to a ring is measured to the ring, not to the box around it', () => {
   const g = new THREE.TorusGeometry(70, 1, 6, 200), m = new THREE.Mesh(g); m.position.set(0, 38, 0); m.updateMatrixWorld(true); const l = alongOf([m], new THREE.Matrix4()); assert.ok(l.length / 3 >= 384 && l.length / 3 < 800); assert.ok(Math.abs(nearestOf(l, { x: 0, y: 38, z: 0 }) - 69) < 1); assert.ok(nearestOf(l, { x: 72, y: 38, z: 0 }) < 3)
 })
-test('every ring that turns is found in the files of the open air', () => {
-  const f = 'public/rooms/index.json', o = JSON.parse(readFileSync(f, 'utf8')).rooms.outside as { glb: string; turns: Record<string, unknown> }, b = readFileSync(`public${o.glb}`), names = (JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()) as { nodes: { name?: string }[] }).nodes.map((n) => n.name ?? ''); assert.deepEqual(Object.keys(o.turns).filter((k) => !names.some((n) => n === k || n.endsWith(`@${k}`))), [])
+const o = JSON.parse(readFileSync('public/rooms/index.json', 'utf8')).rooms.outside as { glb: string; turns: Record<string, unknown> }
+test('every ring that turns is found in the files of the open air', { skip: !existsSync(`public${o.glb}`) && 'the packed rooms are not here' }, () => {
+  const b = readFileSync(`public${o.glb}`), names = (JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()) as { nodes: { name?: string }[] }).nodes.map((n) => n.name ?? ''); assert.deepEqual(Object.keys(o.turns).filter((k) => !names.some((n) => n === k || n.endsWith(`@${k}`))), [])
 })
