@@ -25,6 +25,20 @@ def normals(P):
     return n
 
 
+def close(P, N):
+    """Where a round part ends on its own beginning, both sides of the seam look the same way. A real edge there, over 40 degrees, stays."""
+    for k in (0, 1):
+        p, n = np.moveaxis(P, k, 0), np.moveaxis(N, k, 0)
+        if len(p) < 4 or np.abs(p[0] - p[-1]).max() > 2e-5 or np.abs(p[0] - p[len(p) // 2]).max() < 1e-4:
+            continue
+        m = n[0] + n[-1]
+        L = np.linalg.norm(m, axis=1, keepdims=True)
+        same = ((n[0] * n[-1]).sum(1) > .766 * np.linalg.norm(n[0], axis=1) * np.linalg.norm(n[-1], axis=1))[:, None] & (L > 1e-6)
+        m = m / np.maximum(L, 1e-9)
+        n[0], n[-1] = np.where(same, m, n[0]), np.where(same, m, n[-1])
+    return N
+
+
 class Parts:
     only = None
 
@@ -40,6 +54,8 @@ class Parts:
             s = np.einsum("ij,ij->i", N, np.asarray(out, np.float32).reshape(-1, 3) if np.ndim(out) > 1 else np.broadcast_to(np.asarray(out, np.float32), P.shape))
             if s.mean() < 0:
                 N = -N
+        if grid is not None:
+            N = close(P.reshape(*grid, 3), N.reshape(*grid, 3).copy()).reshape(-1, 3)
         q = P[I]
         g = np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0])
         keep = np.linalg.norm(g, axis=1) > 1e-12
