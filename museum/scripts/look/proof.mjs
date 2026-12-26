@@ -35,6 +35,12 @@ export function sized(w) {
   if (!/^[0-9a-zA-Z_.-]{3,40}$/.test(w?.id ?? '')) throw new Error('not the name of a work'); const m = w.size_m ?? {}, l = [m.width_x ?? m.x, m.height_y ?? m.y, m.depth_z ?? m.z]; if (!l.every((v) => typeof v === 'number' && v > 0 && v < 20)) throw new Error('no size'); return l
 }
 
+/** Two grey pictures are the same when at most two dots in a thousand differ by more than six steps, and the picture is not black. */
+export function sameShot(one, two) {
+  if (!one?.length || one.length !== two?.length) return false; let sum = 0, off = 0
+  for (let i = 0; i < one.length; i++) { sum += one[i]; if (Math.abs(one[i] - two[i]) > 6) off++ } return sum / one.length > 2 && off <= one.length * 0.002
+}
+
 if (what === 'lay' && a) {
   const F = { all: 'src/metal/world/collection.json', dims: 'src/metal/content/dims.json', works: 'scripts/deploy/works.json', index: 'public/rooms/index.json', plan: 'src/metal/world/drawn.json' }, all = read(F.all), dims = read(F.dims), works = read(F.works), index = read(F.index), plan = read(F.plan), told = [], left = []
   for (const r of read(new URL('./proof.json', import.meta.url))) {
@@ -57,6 +63,15 @@ if (what === 'lay' && a) {
   plan.finished = [...new Set([...(plan.finished ?? []), ...told.map((t) => t.room)])]; write(F.all, all); write(F.dims, dims); write(F.works, works); write(F.index, index); fs.writeFileSync(F.plan, JSON.stringify(plan)); write(TOLD, told); if (left.length) console.log(`::warning::not drawn: ${left.join(', ')}`)
 } else if (what === 'draw' && a && b) {
   const { default: pp } = await import('puppeteer-core'), { default: sharp } = await import('sharp'), only = process.env.ROOMS?.split(' ').filter(Boolean) ?? [], all = read(TOLD).filter((w) => !only.length || only.includes(w.room)), W = 960, H = 720, wait = (ms) => new Promise((f) => setTimeout(f, ms)); let wrong = 0; fs.mkdirSync(b, { recursive: true }); write(path.join(b, 'told.json'), all) // what proven.json is written from
+  // a picture is final when the work shows the file it asks for and two pictures ten seconds apart are the same and not black, whatever else in the room still loads
+  const still = async (p, id) => {
+    const end = Date.now() + 180000, look = async () => sharp(await p.screenshot()).greyscale().raw().toBuffer(), done = () => p.evaluate((id) => { const e = window.__museum.engine, q = e.placed.get(id), l = q && e.works.wants(q), mine = !!q?.root.visible && !!(q[l] || (l === 'near' && q.full)) && e.post.fade >= 1; return { mine, all: mine && e.house.idle && e.works.idle && e.whole } }, id)
+    while (Date.now() < end) {
+      const q = await done(); if (!q.mine) { await wait(500); continue }
+      const one = await look(); await wait(q.all ? 2500 : 10000); if (sameShot(one, await look()) && (await done()).mine) return true
+    }
+    return false
+  }
   for (const { room, from, to, piece } of parted(all.map((w) => w.room), process.env.PART)) {
     const mine = all.filter((w) => w.room === room).slice(from, to), shots = []
     const browser = await pp.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, protocolTimeout: 600000, defaultViewport: { width: W, height: H, deviceScaleFactor: 1 }, args: ['--mute-audio', '--no-sandbox', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', `--use-angle=${process.platform === 'darwin' ? 'metal' : 'default'}`] })
@@ -72,7 +87,7 @@ if (what === 'lay' && a) {
           e.teleport(q.slot.x + Math.sin(yaw) * 1.3, q.slot.z - Math.cos(yaw) * 1.3, q.slot.yaw + 180, 0, q.slot.y - 1); e.fov = Math.min(60, Math.max(4, (2 * Math.atan((size * (k ? 1.7 : 0.75)) / far) * 180) / Math.PI))
           e.rig = () => { c.position.set(mid[0] + Math.sin(yaw) * far * 0.97, mid[1] + far * 0.2, mid[2] - Math.cos(yaw) * far * 0.97); c.up.set(0, 1, 0); c.lookAt(...mid); c.updateMatrixWorld() }; return true
         }, w.id, k); if (!there) { wrong++; console.log(`WRONG ${w.id}: not placed on ${w.stand}`); break }
-        await wait(1500); const rest = await p.waitForFunction((id) => { const e = window.__museum?.engine, q = e?.placed.get(id); return e?.house.idle && e.works.idle && e.whole && e.post.fade >= 1 && q?.far && q.root.visible }, { timeout: 360000, polling: 500 }, w.id).then(() => true, () => false); if (!rest) console.log('not at rest', w.id, await p.evaluate((id) => { const e = window.__museum.engine, q = e.placed.get(id); return JSON.stringify({ house: e.house.idle, works: e.works.idle, whole: e.whole, fade: e.post.fade, far: !!q?.far, seen: q?.root.visible }) }, w.id)); await wait(2500)
+        await wait(1500); const rest = await still(p, w.id); if (!rest) console.log('not at rest', w.id, await p.evaluate((id) => { const e = window.__museum.engine, q = e.placed.get(id); return JSON.stringify({ house: e.house.idle, works: e.works.idle, whole: e.whole, fade: e.post.fade, wants: q && e.works.wants(q), seen: q?.root.visible }) }, w.id))
         const step = await p.evaluate((id) => { const q = window.__museum.engine.placed.get(id); return ['far', 'near', 'full'].find((l) => q[l]?.visible) ?? 'none' }, w.id), file = path.join(b, `${room}-${w.id}-${k}.png`); await p.screenshot({ path: file }); shots.push({ file, k, w, text: `${how}: ${step}${rest ? '' : ' (not at rest)'}` }); if (!rest) wrong++; console.log(rest ? 'ok   ' : 'WRONG', w.id, how, step)
       }
     } catch (e) { wrong++; console.log(`WRONG ${room}: ${String(e.message ?? e).slice(0, 300)}`) } finally { await browser.close().catch(() => {}) }

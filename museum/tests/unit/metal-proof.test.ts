@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { test } from 'node:test'
-import { listed, sized, parted, stays } from '../../scripts/look/proof.mjs'
+import { listed, sized, parted, sameShot, stays } from '../../scripts/look/proof.mjs'
 
 const text = fs.readFileSync('scripts/look/proof.mjs', 'utf8')
 test('both ways of telling a size are read, and a work without one is named', () => {
@@ -19,4 +19,8 @@ test('several machines share the works: each once, large rooms in pieces, and no
 })
 test('two works that belong on one stand are drawn together, any other is taken off', () => {
   const pair = { work: '9f109d60', second: { work: '98a093f6' } }; assert.ok(stays(pair, '98a093f6', '9f109d60') && stays(pair, '9f109d60', '98a093f6')); assert.ok(!stays(pair, '98a093f6', '11111111') && !stays({ work: '9f109d60' }, '9f109d60', '98a093f6') && !stays(undefined, 'a', 'b'))
+})
+test('a picture is final when it no longer changes, and a black one never is', () => {
+  const grey = (v: number, off = 0) => Buffer.from(Array.from({ length: 5000 }, (_, i) => (i < off ? v + 40 : v)))
+  assert.ok(sameShot(grey(90), grey(90))); assert.ok(sameShot(grey(90), grey(94))); assert.ok(sameShot(grey(90), grey(90, 10))); assert.ok(!sameShot(grey(90), grey(90, 11))); assert.ok(!sameShot(grey(0), grey(0))); assert.ok(!sameShot(grey(90), Buffer.alloc(9))); assert.match(text, /await still\(p, w\.id\)/)
 })
