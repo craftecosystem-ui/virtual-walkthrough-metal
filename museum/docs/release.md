@@ -21,9 +21,9 @@ State of 26 December 2026.
 | Gold | bake `9a7034b` | packed with the outside around it, a look; its next bake `gold-i` is being made |
 | Bidri | bake `db6333e`, nine works on nine places | a look; its places in the plan of `main` (`639ed5e9`) |
 | Body | bake `df96af4`, 24 works at the places its maker gives | a look: pale patches in the ceiling and strips at the foot of the wall, seen in the drawing |
-| Bronze | its nine works | the bake |
+| Bronze | bake `001209f`, its ten works | a look: the cloth from far away, the shadow of the dancer |
 | Thread (Dhokra) | bake `b35a57d`, its check left open with its reasons | a look; rows and labels for the works at thread-9 to -12; thread-13 to -15 stay empty until the next bake |
-| Lamp | one work | the bake; 31 works of the present list, or the new list of works in its place; `11c7bd3d` and `c9244485` for two stands left free |
+| Lamp | bake `0c6c607`; whole works for lamp-east-6 and lamp-east-17 only | 30 works of the list; its columns without a work must not be shown, they are part of one mesh; lamps for later works lie in `beams-later.json` on `rooms/9-lamp-anew` |
 | Crown | one work | the bake; the hall is being thought out anew, twelve works; `fc83df98` is out until its museum has answered |
 | The Fire, if it opens too | bake `15f0b6a`; an earlier one was seen in a browser | a look with the gong's shaft hidden (patch 0022); one more bake with small mends at the tapping hole and the stream; its works in `collection.json` |
 | Closed doors | a shut door in the metal of the room one stands in, which tells its name; no door in the open air before a bell without a bake | a look |
