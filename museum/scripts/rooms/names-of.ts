@@ -3,7 +3,7 @@ import zlib from 'node:zlib'
 import { NodeIO } from '@gltf-transform/core'
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
 import * as THREE from 'three'
-import { type Beam, DRAWN, cellsIn, namesFile, namesOf } from '../../src/metal/engine/beams.ts'
+import { type Beam, NAMED, cellsIn, namesFile, namesOf } from '../../src/metal/engine/beams.ts'
 import { sees } from './sees.ts'
 
 type Skins = Record<string, { cut?: unknown; blend?: unknown }>
@@ -18,5 +18,5 @@ export async function namesOfRoom(dir: string, beams: readonly Beam[], bounds: {
     }
   }
   const box = new THREE.Box3(new THREE.Vector3(...bounds.min), new THREE.Vector3(...bounds.max)), { low, size, cells } = cellsIn(box), s = sees(new Float32Array(walls), beams, low, size, cells), named = namesOf(beams, box, s.seen)
-  return { named, file: zlib.gzipSync(namesFile(named), { level: 9 }), told: { ...s.told(), triangles: walls.length / 9, drawn: DRAWN } }
+  return { named, file: zlib.gzipSync(namesFile(named), { level: 9 }), told: { ...s.told(), triangles: walls.length / 9, drawn: NAMED } }
 }

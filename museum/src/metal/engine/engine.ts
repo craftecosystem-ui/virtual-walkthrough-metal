@@ -11,14 +11,13 @@ import type { Seen } from '../world/sight'
 import { plainId } from '../world/twins'
 import { Film } from './film'
 import { firstCorner, type Uniforms } from './glsl'
-import { House } from './house'
+import { APART, House } from './house'
 import type { About } from './leaning'
 import { pick, shapeOf } from './nearby'
 import { tell } from './events'
 import type { Live, LiveMaker } from './live'
 import { Plain, theRough } from './plain'
 import { ownGleam } from './beams'
-import { chipOf } from './cubes'
 import { LAYER, Polish } from './polish'
 import { Post } from './post'
 import { Ready } from './ready'
@@ -96,12 +95,12 @@ export class Engine {
   private unwind = new Map<Placed, number>()
   private bound = -1
 
-  /** Whether each lamp of a room gives a highlight of its own: from the high step up, and not on Apple chips until the rooms have stood there. */
+  /** Whether each lamp of a room gives a highlight of its own: from the medium step up. */
   lone = false
   constructor(public canvas: HTMLCanvasElement, public tier: Tier) {
     this.gl = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false, alpha: false }); firstCorner(this.gl)
     this.gl.debug.checkShaderErrors = process.env.NODE_ENV !== 'production'; this.gl.outputColorSpace = THREE.LinearSRGBColorSpace; this.gl.toneMapping = THREE.NoToneMapping; this.gl.info.autoReset = false
-    this.lone = ownGleam(tier, chipOf(this.gl.getContext()), new URLSearchParams(location.search).get('gleam') === 'own'); this.post = new Post(this.gl, tier, TIERS[tier].samples); this.polish = new Polish(this.gl, tier); this.sky = new Sky(this.scene, this.u); this.house = new House(this); this.works = new Works(this); this.visitor = new Visitor(this); this.film = new Film(this)
+    const own = ownGleam(tier, new URLSearchParams(location.search).get('gleam')); this.lone = !!own; if (own) APART.value.set(...own, APART.value.w); this.post = new Post(this.gl, tier, TIERS[tier].samples); this.polish = new Polish(this.gl, tier); this.sky = new Sky(this.scene, this.u); this.house = new House(this); this.works = new Works(this); this.visitor = new Visitor(this); this.film = new Film(this)
     this.works.onMoved = () => this.settlePosts()
     this.ro = new ResizeObserver(() => { this.resize(); if (this.blank && this.seenOnce && !this.paused) this.frame(0.0001); this.blank = false }); this.ro.observe(canvas.parentElement ?? canvas); this.resize()
   }

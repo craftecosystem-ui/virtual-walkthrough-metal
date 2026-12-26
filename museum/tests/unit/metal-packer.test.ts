@@ -7,12 +7,12 @@ import zlib from 'node:zlib'
 import { Document, NodeIO } from '@gltf-transform/core'
 import { ESLint } from 'eslint'
 import { Box3, Vector3 } from 'three'
-import { DRAWN, namesFrom, namesOf, seenIn, type Beam, type Named } from '../../src/metal/engine/beams'
+import { NAMED, WORDS, namesFrom, namesOf, seenIn, type Beam, type Named } from '../../src/metal/engine/beams'
 import { namesOfRoom } from '../../scripts/rooms/names-of'
 import { isApart } from '../../scripts/rooms/apart.mjs'
 
 /** The lamps a cell names, each with the bits of its corners, read as the shader reads them. */
-const known = ({ who }: Named, c: number) => Array.from({ length: DRAWN }, (_, m) => [(who[c * 4 + Math.floor(m / 3)] >>> (10 * (m % 3))) & 1023, (who[c * 4 + 2 + (m >> 2)] >>> (8 * (m & 3))) & 255]).filter(([n]) => n !== 1023)
+const known = ({ who }: Named, c: number) => Array.from({ length: NAMED }, (_, m) => [(who[c * WORDS + Math.floor(m / 3)] >>> (10 * (m % 3))) & 1023, (who[c * WORDS + 8 + (m >> 2)] >>> (8 * (m & 3))) & 255]).filter(([n]) => n !== 1023)
 
 test('no script of the packer uses a name that it does not have', async () => {
   const found = await new ESLint({ overrideConfig: { rules: { 'no-undef': 'error' } } }).lintFiles(['scripts/rooms/*.mjs', 'scripts/deploy/*.mjs', 'scripts/pieces/*.mjs', 'scripts/plan/*.mjs'])
@@ -30,7 +30,7 @@ test('the lamps of a small room are named for its cells, and a lamp behind a wal
   assert.equal(at(Math.floor(X / 4))[0], 0); assert.equal(at(Math.floor((X * 3) / 4))[0], 1); const far = Math.floor(Z / 2) * X * Y; assert.ok(known(back, far + 1).every(([n, by]) => n === 0 || by === 0)); assert.ok(seenIn(back)!.length === X * Y * Z)
 })
 test('no lamp ends at the wall of a cell: at a corner all cells that meet there and face it give it the same share', () => {
-  let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, lamps = Array.from({ length: 40 }, () => ({ at: [rnd() * 6, 1 + rnd() * 2, rnd() * 6], to: [rnd() * 6, 0, rnd() * 6], power: [20 + rnd() * 80, 50, 50], cone: 40 + rnd() * 60, blend: 0.5 })) as unknown as Beam[]
+  let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, lamps = Array.from({ length: 160 }, () => ({ at: [rnd() * 6, 1 + rnd() * 2, rnd() * 6], to: [rnd() * 6, 0, rnd() * 6], power: [20 + rnd() * 80, 50, 50], cone: 40 + rnd() * 60, blend: 0.5 })) as unknown as Beam[]
   const sees = (lamp: number, cell: number) => (lamp * 7 + cell * 13) % 5 > 0, named = namesOf(lamps, new Box3(new Vector3(0, 0, 0), new Vector3(6, 3, 6)), sees), [X, Y, Z] = named.cells; let whole = 0, ends = 0
   for (let k = 1; k < Z; k++) for (let j = 1; j < Y; j++) for (let l = 1; l < X; l++) {
     const cells = Array.from({ length: 8 }, (_, q) => ((k - (q & 4 ? 1 : 0)) * Y + j - (q & 2 ? 1 : 0)) * X + l - (q & 1 ? 1 : 0)), round = cells.map((c, q) => new Map(known(named, c).map(([n, by]) => [n, (by >> q) & 1])))
