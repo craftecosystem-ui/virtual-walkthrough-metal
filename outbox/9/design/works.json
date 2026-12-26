@@ -7806,7 +7806,7 @@
    "note": "Sold to an anonymous buyer in 1925/26; the record names no owner until the dealer of 1977.",
    "faults": null,
    "mark": 4,
-   "source": "silver-4a-draw.zip",
+   "source": "silver-7-draw.zip",
    "onDisk": false,
    "sourceTriangles": 1107801,
    "files": {
@@ -7824,8 +7824,8 @@
     },
     "full": {
      "file": "web/pieces/a8255220.full.glb",
-     "triangles": 376801,
-     "bytes": 16877664,
+     "triangles": 287996,
+     "bytes": 13255308,
      "pictureMemoryMB": 201
     }
    },
@@ -20937,6 +20937,114 @@
      "shine"
     ]
    }
+  },
+  {
+   "id": "390cf67a",
+   "model": "390cf67af5144ea287a25eab60210058",
+   "title": "Beer mug with Neptune, Ceres and Pomona",
+   "titleAsGiven": null,
+   "room": "silver",
+   "spot": 9,
+   "where": "around",
+   "height": 0.234925,
+   "width": 0.220615,
+   "depth": 0.170822,
+   "sizeAsStated": "height 23.5 cm, width 18 cm",
+   "sizeFrom": "scaled to the stated height. The stated width of 18 cm is about that of the foot, 17.1 cm in the scan; with the handle the mug is 22.1 cm wide.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself on its foot",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "National Museum in Kraków",
+   "number": "MNK IV-Z-2019",
+   "link": "https://sketchfab.com/3d-models/390cf67af5144ea287a25eab60210058",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2438",
+   "date": "1689 to 1699",
+   "place": "Gdańsk, Poland",
+   "material": "Silver, gilding",
+   "unknown": [],
+   "note": "The handle to the right.",
+   "faults": null,
+   "mark": null,
+   "source": "silver-4c-draw.zip",
+   "onDisk": false,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/390cf67a.far.glb",
+     "triangles": 3996,
+     "bytes": 187440
+    },
+    "near": {
+     "file": "works/390cf67a.glb",
+     "triangles": 33998,
+     "bytes": 2642612
+    },
+    "full": {
+     "file": "works/390cf67a.full.glb",
+     "triangles": 290000,
+     "bytes": 11267704
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "ae959a02",
+   "model": "ae959a020f0a492989f42568186e8581",
+   "title": "Welcome goblet of the tailors’ guild",
+   "titleAsGiven": null,
+   "room": "silver",
+   "spot": 10,
+   "where": "around",
+   "height": 0.549998,
+   "width": 0.173306,
+   "depth": 0.173978,
+   "sizeAsStated": "height 55 cm, width 15.7 cm",
+   "sizeFrom": "scaled to the stated height. At this height the scan is 17.3 cm wide; the record says 15.7 cm.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself on its foot",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "National Museum in Kraków",
+   "number": "MNK ND-782/a-b",
+   "link": "https://sketchfab.com/3d-models/ae959a020f0a492989f42568186e8581",
+   "record": "https://muzea.malopolska.pl/en/objects-list/282",
+   "date": "1766",
+   "place": "Kraków, Poland",
+   "material": "Silver",
+   "unknown": [],
+   "note": "The figure of the saint on the lid looks to the front. Still the property of the guild: in no game and not for sale.",
+   "faults": null,
+   "mark": null,
+   "source": "silver-4e-draw.zip",
+   "onDisk": false,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/ae959a02.far.glb",
+     "triangles": 3998,
+     "bytes": 217796
+    },
+    "near": {
+     "file": "works/ae959a02.glb",
+     "triangles": 173052,
+     "bytes": 3178028
+    },
+    "full": {
+     "file": "works/ae959a02.full.glb",
+     "triangles": 209554,
+     "bytes": 8667388
+    }
+   },
+   "made": null
   }
  ]
 }

@@ -11,8 +11,9 @@ from scipy.ndimage import gaussian_filter, map_coordinates, maximum_filter
 import drawing
 import web
 import moons
+import rounds
 import skins
-from base import C, DOOR, F, GREAT, H, LOOK, READY, TOP, TRUE, MOON, O, frame, pos, q, ray
+from base import C, DOOR, F, GREAT, H, LOOK, READY, TOP, TRUE, MOON, O, frame, hidden, pos, q, ray
 from form import WORKS
 from paint import V, Area, flat, mix, save, slope, smooth
 from parts import TAU, arm, bead, below, cup, curve, faces, high, loft, rail, scallop, soft, stand, top, torus, tube, turned, unit, works
@@ -434,6 +435,8 @@ NEAR = [("wall", .018), ("halo", .002), ("cap", .010), ("reveal", .006), ("slitr
 FAR = [("wall", .07), ("halo", .01), ("cap", .06), ("reveal", .04), ("slitrim", .03), ("seam", .03), ("outer", .03), ("moons", .02), ("foot", .018), ("rail", .008), ("stands", .010), ("dais", .01), ("lip", .01), ("edge", .03)]
 DENSE = [("floor", 40), ("halo", 20), ("stands", 40), ("dais", 40), ("glade", 60), ("rail-panel", 18), ("rail", 20), ("valance", 18), ("lip", 20), ("wall", 21), ("cap", 14), ("reveal", 18), ("slitrim", 12), ("seam", 12), ("moons", 60), ("foot", 34), ("lace", 60), ("lacewire", 4), ("holder", 60), ("felt", 300), ("wires", 4), ("cups", 26), ("arms", 24), ("outer", 7), ("edge", 10), ("channel", 16)]
 
+HIDE = ("stands", "dais", "foot", "holder", "arms", "moons")      # their light picture closes on the side that nobody sees, with more points round narrow pieces
+
 
 def shapes():
     lobes()
@@ -477,6 +480,7 @@ def shapes():
     )
     for l in H.lights:                                    # drawn at exposure 0: the powers above were found at .6
         l["power"] *= 2 ** .6
+    rounds.calm(q, hidden, HIDE, {k: v for k, v in DENSE if k in HIDE}, most=90)
     H.finish(shown, dict(tops=tops, blocked=blocked, captures=[{"file": f"cap-{i + 1}.npy", "at": r4(a), "what": b, "for": list(c), "strips": d} for i, (a, b, c, d) in enumerate(places)]))
     middle = [(k, max(.006, v * 2)) for k, v in NEAR]
     web.export(ME, q, NEAR, FAR, DENSE, skip_far=("glade", "cups", "arms", "boss", "channel", "lace", "lacewire", "holder", "felt", "wires"), middle=middle)

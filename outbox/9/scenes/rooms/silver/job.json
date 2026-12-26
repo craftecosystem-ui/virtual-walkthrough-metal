@@ -2,7 +2,7 @@
  "room": "silver",
  "web": true,
  "fine": 3072,
- "samples": 45,
+ "samples": 46,
  "seconds": 200,
  "exposure": 0.0,
  "shots": [
@@ -17,16 +17,6 @@
    "fov": 80
   },
   {
-   "name": "middle",
-   "from": [
-    254.14,
-    3.413
-   ],
-   "az": 101.3,
-   "pitch": 7.1,
-   "fov": 84
-  },
-  {
    "name": "second",
    "from": [
     335.9,
@@ -37,135 +27,41 @@
    "fov": 80
   },
   {
-   "name": "new",
+   "name": "goblet",
    "from": [
-    221.86,
-    5.725
+    69.1,
+    4.5
    ],
-   "az": 122.0,
-   "pitch": 0.0,
-   "fov": 64,
+   "az": 69.1,
+   "pitch": -3,
+   "fov": 46,
    "judge": "middle"
   },
   {
-   "name": "half",
+   "name": "mug",
    "from": [
-    112.23,
-    3.467
+    155.93,
+    4.41
    ],
-   "az": 121.0,
-   "pitch": 0.0,
-   "fov": 64,
+   "az": 155.9,
+   "pitch": -5,
+   "fov": 46,
    "judge": "middle"
   },
   {
-   "name": "old",
+   "name": "dish",
    "from": [
-    8.09,
-    5.672
+    19.13,
+    5.851
    ],
-   "az": 87.0,
-   "pitch": 0.0,
-   "fov": 64,
-   "judge": "middle"
-  },
-  {
-   "name": "fountain",
-   "from": [
-    280.71,
-    3.053
-   ],
-   "az": 102.0,
-   "pitch": 4.0,
-   "fov": 66,
+   "az": 105,
+   "pitch": 2,
+   "fov": 46,
    "judge": "middle"
   }
  ],
  "sky": 1.516,
  "sunPower": 0.758,
  "flame": 144,
- "round": 8,
- "bake": {
-  "samples": 64,
-  "size": 2048
- },
- "captures": [
-  {
-   "file": "cap-1.npy",
-   "at": [
-    32.9821,
-    1.7,
-    13.895
-   ],
-   "samples": 24,
-   "wide": 2048,
-   "strips": true
-  },
-  {
-   "file": "cap-2.npy",
-   "at": [
-    32.2214,
-    1.7,
-    19.0377
-   ],
-   "samples": 24,
-   "wide": 2048,
-   "strips": true
-  },
-  {
-   "file": "cap-3.npy",
-   "at": [
-    39.3938,
-    1.7,
-    16.5806
-   ],
-   "samples": 24,
-   "wide": 2048,
-   "strips": true
-  },
-  {
-   "file": "cap-4.npy",
-   "at": [
-    37.1864,
-    1.7,
-    8.8955
-   ],
-   "samples": 24,
-   "wide": 2048,
-   "strips": true
-  },
-  {
-   "file": "cap-5.npy",
-   "at": [
-    33.2624,
-    3.3,
-    13.788
-   ],
-   "samples": 24,
-   "wide": 2048,
-   "strips": true
-  },
-  {
-   "file": "cap-6.npy",
-   "at": [
-    34.0218,
-    9.0,
-    17.4586
-   ],
-   "samples": 24,
-   "wide": 2048,
-   "strips": false
-  },
-  {
-   "file": "cap-7.npy",
-   "at": [
-    32.9821,
-    1.7,
-    13.895
-   ],
-   "samples": 24,
-   "wide": 2048,
-   "strips": false
-  }
- ]
+ "round": 8
 }

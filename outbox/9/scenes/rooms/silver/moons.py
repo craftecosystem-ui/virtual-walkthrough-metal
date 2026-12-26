@@ -3,7 +3,7 @@ import math
 
 import numpy as np
 
-from base import BEFORE, BIG, BLIND, BLIND_R, BLIND_Y, C, COME, FULL, GREAT, GROUPS, GUESTS, H, HALF, LIFT, MOON, NEW, OLD, TOP, TRUE, UP, frame, pos, q, ray
+from base import BEFORE, BIG, BLIND, BLIND_R, BLIND_Y, C, COME, FULL, GREAT, GROUPS, GUESTS, H, HALF, LIFT, MOON, NEW, OLD, SOON, TOP, TRUE, UP, frame, pos, q, ray
 from form import WORKS
 from parts import TAU, ball, curve, faces, soft, spun, top, tube, turned, unit, way
 from skins import LACE, edge_of
@@ -138,7 +138,7 @@ def strap(a, b, up):
     ball(q, "holder", "arm", a, .030, 14, 8)
 
 
-ROUND = 40 if COME else 56                                 # sides of a saucer: with more shelves in the room a little coarser, to stay within its triangles
+ROUND = 36 if COME else 56                                 # sides of a saucer: with more shelves in the room a little coarser, to stay within its triangles
 
 
 def saucer(p, r):
@@ -233,7 +233,9 @@ def works_of(m):
                 easel(p, side, size, 0, t)
             if n == 6:                                    # the scan is dark by itself: a dull black plate behind it keeps the shining disc from drowning it
                 c = at(u, w + .058, y + t + size[1] * .5)
-                spun(q, "holder", "arm", curve([(.158, .004), (.164, .001), (.164, -.005), (.158, -.009), (0, -.009)], 3), c, -out, 48)
+                for g, fine in (([(.158, .004), (.164, .001), (.164, -.005), (.158, -.009)], 5), ([(.158, -.009), (.08, -.009), (0, -.009)], 1)):
+                    spun(q, "holder", "arm", curve(g, 3) if fine > 1 else g, c, -out, 48)      # its narrow edge has points of light of its own: with the dark back in one piece it took the shade of the back
+                    q.m[("holder", "arm")][-1]["L"] = q.p[("holder", "arm")][-1][2] * fine
                 spun(q, "felt", "felt", [(.158, .004), (.08, .004), (0, .004)], c, -out, 48)
             if n in LIFT:
                 cradle(n, p, turn, t / .001)
@@ -279,7 +281,7 @@ def guests():
     for n in COME:
         _, i, u, y = GUESTS[n]
         (x, z), back = BLIND[i]
-        k, out, side = WORKS["silver"][n], ray(back), ray(back + 90)
+        k, out, side = WORKS["silver"].get(n) or SOON[n], ray(back), ray(back + 90)
         o = pos(x, z) + u * side
         p = o - BEFORE * out + y * UP
         r = max(.052, .5 * math.hypot(k["width"], k["depth"]) * .92 + .035)

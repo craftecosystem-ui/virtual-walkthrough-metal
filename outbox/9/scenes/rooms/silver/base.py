@@ -54,7 +54,9 @@ def frame(m):
 
 # before the two dark discs: which disc of BLIND, how far to the right of its middle, and the height of the foot. The place, its holder and its lamp come by themselves with the work:
 # its row in works.json and its file in the releases. Where no works are unpacked at all, as on a desk, the row is enough
-GUESTS = {9: ("390cf67a", 1, .40, 1.34), 10: ("ae959a02", 0, 0, 1.20), 11: ("a254ffe2", 1, -.40, 1.34)}      # the mug from Gdansk, the welcome goblet of the tailors' guild, the Raft Cup
+GUESTS = {9: ("390cf67a", 1, .40, 1.34), 10: ("ae959a02", 0, 0, 1.20), 11: ("8181fe0d", 1, -.40, 1.46)}      # the mug from Gdansk, the welcome goblet of the tailors' guild, an engraved bottle
+# the bottle is still to be fetched: its place is built already. Only its height of 7.4 cm is stated, width and depth here are guesses for the saucer and the lamp
+SOON = {11: dict(id="8181fe0d", width=.05, height=.074, depth=.05)}
 BEFORE = .30                                              # from the disc to the middle of the work
 
 
@@ -63,10 +65,23 @@ def here(n):
     return w.get("id") == GUESTS[n][0] and not w.get("held") and (not box.exists() or (box / w["id"] / "info.json").exists())
 
 
-COME = [n for n in GUESTS if here(n)]
+COME = [n for n in GUESTS if n in SOON or here(n)]
 READY = (1, 2, 3, 4, 5, 6, 7, 8, *COME)
 LOOK = {}                                                 # every work is drawn as its file states it
 # what cannot stand by itself is lifted over its saucer, so that one sees what holds it
 LIFT = {3: .022, 5: .012}
 SPOTS = {n: frame(m)[0](*p) for m, g in GROUPS.items() for n, p in g.items()}
 SPOTS |= {n: pos(*BLIND[i][0]) - BEFORE * ray(BLIND[i][1]) + u * ray(BLIND[i][1] + 90) + y * UP for n, (_, i, u, y) in GUESTS.items()}
+
+
+OUTWARD = [(pos(*MOON[m]["at"]), ray(MOON[m]["back"])) for m in (NEW, HALF, OLD)] + [(pos(*at), ray(b)) for at, b in BLIND]
+
+
+def hidden(p):
+    """The way from the visitor to the side that nobody sees: behind each disc, for the true fountain towards the column, for the column away from both doors, elsewhere to the wall."""
+    p = np.asarray(p, float) * [1, 0, 1]
+    c = np.array([C[0], 0, C[2]])
+    if np.linalg.norm(p - c) < 1.5:
+        return -ray(TRUE["back"])
+    at, out = min(OUTWARD, key=lambda k: np.linalg.norm(k[0] * [1, 0, 1] - p))
+    return out if np.linalg.norm(at * [1, 0, 1] - p) < 2.2 else p - c
