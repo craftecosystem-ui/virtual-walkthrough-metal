@@ -258,12 +258,13 @@ TURN = {"eca69b5a": 135}  # its high ribbed side to the visitor, its opening beh
 DRUMS = [
     ("body-west-17", 119.15, 12.6, .92, .215, "739ba0a3", (.353, .075, .352), .10),
     ("body-west-23", 122.0, 23.6, .80, .30, "138bf646", (.507, .266, .265), .035),
-    ("body-west-24", 129.6, 23.6, .80, .30, "17749998", (.231, .217, .103), .035),
     ("body-west-25", 137.2, 23.6, .80, .30, "47a48a61", (.365, .109, .093), .058),
     ("body-west-26", 144.8, 23.6, .80, .30, "670c62c8", (.266, .219, .235), .085),
     ("body-west-27", 152.4, 23.6, .80, .30, "66f2559c", (.176, .089, .175), .135),
     ("body-west-28", 160.0, 23.6, .80, .30, "4bdfa94c", (.288, .275, .082), .075),
 ]
+# What lies spread out on a sloping round desk: stand, bearing, ring, height of its middle, half its width, slope, work, size as it stands upright, brightness
+DESKS = [("body-west-24", 129.6, 23.6, .90, .295, 35, "2b2dbd1a", (.368, .495, .012), .20)]  # a chain of office, spread out with its pendant below
 RAISED = {"body-west-25": .075, "body-west-27": .0023}  # how high the lowest point of the work lies over its drum
 FORKS = {"body-west-25": [(-.105, .0015, -.019, .024), (.030, .0035, -.016, .022)]}  # along x, the height of its underside there, and the strip that touches
 RIM = {"body-west-27": (.0745, .005, .014, .0225)}  # a ring in two halves: radius, width, height, and half the gap for what hangs under the rim at both sides
@@ -483,6 +484,25 @@ def leaning(R, stand, work, top, f, side, size, shine, lift, big, times):
         lit(R, big, f, side, max(size[:2]) * times, shine, False)
 
 
+def desk(R, stand, work, a, ring, high, q, slope, size, shine):
+    """A round desk lined with felt, on a turned foot like the drums beside it. The work lies on it and needs nothing that holds it."""
+    o = pt(ring, a, Y)
+    n = unit(pt(1, a, 0)) * (1 if ring < 18 else -1)
+    f = unit(n + unit((pt(ring, a - 5, 0) - pt(ring, a, 0))) * .35)
+    c, s = math.cos(math.radians(slope)), math.sin(math.radians(slope))
+    face, rise, side = unit(UP * c + f * s), unit(UP * s - f * c), np.cross(UP, f)
+    m = o + UP * high
+    low = high - .055
+    R.turned("b-cradle", [(.215, 0), (.220, .012), (.200, .030), (.150, .075), (.105, .16), (.085, low * .55), (.090, low - .10), (.125, low - .02), (1e-9, low)], o, 40, dens=.9, cuts=(3, 5))
+    R.turned("b-cradle", [(1e-9, -.052), (.13, -.050), (.19, -.034), (q - .030, -.022), (q - .008, -.016)], m, 48, axis=face, dens=1.4)
+    R.turned("b-tin", [(q - .008, -.016), (q, -.012), (q + .002, -.004), (q, .003), (q - .005, .005), (q - .009, .001)], m, 48, axis=face, dens=1.8)
+    R.turned("b-pale", [(q - .009, 0), (q * .5, 0), (1e-9, 0)], m, 48, axis=face, dens=3.0)
+    if work in READY:
+        R.guests.append(dict(stand=stand, work=work, at=[float(v) for v in m + face * (size[2] / 2 + .001) - rise * size[1] / 2], size=list(size), turn=turned_to(f) * R.hand, pose=tip(90 - slope)))
+    R.stands[stand] = {"top": round(high, 3)}
+    lit(R, m, unit(f + UP * .5), side, max(size[:2]), shine, True)
+
+
 def coming(R, half):
     """The supports of the works that come after the bake."""
     for stand, work, a, high, size, times, shine, lift in LEAN:
@@ -503,6 +523,9 @@ def coming(R, half):
                     R.guests.append(dict(stand=stand, work=work, at=[float(v) for v in top + side * x], size=list(size), turn=turned_to(f) * R.hand + TURN.get(work, 0)))
             R.stands[stand] = {"top": round(float(top[1]) - Y, 3)}
             lit(R, top + UP * .04, f, side, q * 1.6, shine, True)
+    for stand, a, ring, high, q, slope, work, size, shine in DESKS:
+        if half in stand:
+            desk(R, stand, work, a, ring, high, q, slope, size, shine)
     for stand, a, ring, high, q, work, size, shine in DRUMS:
         if half in stand:
             o = pt(ring, a, Y)
@@ -791,7 +814,7 @@ def coming_view(a0, r0, a1, r1, high, fov, west=True):
 
 SHOTS |= {
     "etui": coming_view(99.5, 13.75, 101.45, 12.7, 1.42, 54), "belt": coming_view(117, 14.6, 119.15, 12.6, 1.05, 54), "leaning": coming_view(146, 16.2, 154, 12.6, 1.35, 70),
-    "drums": coming_view(116, 19.6, 134, 23.6, 1.0, 74), "forks": coming_view(135.5, 22.45, 137.2, 23.6, .92, 54), "horse": coming_view(158.2, 22.35, 160, 23.6, .94, 54), "rim": coming_view(150.5, 22.45, 152.4, 23.6, .86, 54),
+    "drums": coming_view(116, 19.6, 134, 23.6, 1.0, 74), "forks": coming_view(135.5, 22.45, 137.2, 23.6, .92, 54), "desk": coming_view(128.2, 22.35, 129.6, 23.6, .90, 54), "horse": coming_view(158.2, 22.35, 160, 23.6, .94, 54), "rim": coming_view(150.5, 22.45, 152.4, 23.6, .86, 54),
     "scent": look_at("body-west-9", 1.3), "plates": coming_view(92, 16.0, 112, 12.8, 1.2, 74, False), "pair": coming_view(109, 13.75, 111, 12.6, 1.2, 54, False), "collar": coming_view(133, 14.8, 146, 12.6, 1.25, 70, False),
 }
 PLACES = (EYE + _d * 5.6 - _l * .3, WEAR - _d * 3.0 + UP * 1.7, pt(18, 100, Y + 1.7), pt(18, 145, Y + 1.7), pt(14.8, 32, Y + 1.7) * W_, (GLASS_AT - _d * 2.1 + UP * 1.7) * W_, pt(18, 100, Y + 1.7) * W_, pt(18, 145, Y + 1.7) * W_, pt(18.2, 0, Y + 2.0), pt(18.2, 180, Y + 2.0))
