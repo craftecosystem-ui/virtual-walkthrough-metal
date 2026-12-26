@@ -5,4 +5,5 @@ export function lampsIn(room: { skins?: Record<string, object> }, all: readonly 
 export function mirroredOnly(beams: readonly { gleam?: boolean }[]): Record<string, unknown>[]
 export function joined(parts: readonly Part[]): { index: { rooms: Record<string, object>; skins: Record<string, unknown> }; wrong: string[] }
 export function replaced<T extends { stands?: object }>(room: T, stands: Record<string, object>): T & { stands: Record<string, object> }
+export function toned<T extends { skins?: Record<string, object> }>(room: T, skins: Record<string, object>): T & { skins: Record<string, object> }
 export function shared<T extends object>(skins: T, same: (a: string, b: string) => boolean): { skins: T; to: Map<string, string> }
