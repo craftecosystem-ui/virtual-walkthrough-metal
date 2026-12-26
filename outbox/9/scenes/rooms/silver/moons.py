@@ -105,7 +105,7 @@ def halo():
     ring = np.cos(a)[:, None] * v + np.sin(a)[:, None] * side
     R = MOON[FULL]["R"]
     P = np.stack([o - .05 * n + (R + x) * ring for x in (-.04, .055)])
-    q.add("halo", "halo", P, np.broadcast_to(n, P.shape), np.stack([np.stack([a, a * 0 + x], -1) for x in (0, 1)]), faces(2, 97))
+    q.add("halo", "halo", P, np.broadcast_to(n, P.shape), np.stack([np.stack([a * R, a * 0 + x], -1) for x in (0, .095)]), faces(2, 97))
 
 
 def lace():
@@ -180,7 +180,11 @@ def lamp(p, aim, power, wide, name="work", stem=None):
         tube(q, "arms", "arm", stem, np.interp(np.linspace(0, 1, len(stem)), [0, 1], [.013, .009]), 10)
     d = unit(np.asarray(aim) - p)
     spun(q, "arms", "arm", curve([(.012, -.085), (.030, -.075), (.040, -.035), (.050, 0)], 3), p, d, 24)
-    spun(q, "arms", "lampglow", [(.036, -.022), (0, -.020)], p, d, 20)
+    g = np.linspace(0, TAU, 21)                           # the lit glass, its skin laid flat on it, in metres
+    e = unit(np.cross(UP if abs(d @ UP) < .99 else np.array([1.0, 0, 0]), d))
+    o = np.array([.036, 0])[:, None, None] * np.stack([np.cos(g), np.sin(g)], -1)
+    P = p + o @ np.stack([e, np.cross(d, e)]) - d * np.array([.022, .020])[:, None, None]
+    q.add("arms", "lampglow", P, np.broadcast_to(d, P.shape), o, faces(2, 21))
     s = float(np.linalg.norm(np.asarray(aim) - p))
     H.light(name, "SPOT", p + d * .03, power * s * s / .12, COOL, size=.02, to=aim, wide=wide, blend=.9)
 

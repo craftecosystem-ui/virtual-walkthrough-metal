@@ -79,10 +79,10 @@ def dish_in(a, s, r, S, R, X, Y, big, mid, fine):
     """Dark from the fire, with the smith's circles scribed bright into it; round it a planished rim with a divided ring."""
     end = S[-1]
     sa, sb, edge = blows(a, s, r, S, R, .070, 300, .095, .010, 30, .14, .5)
-    c = mix(mix(V(.030, .018, .018), V(.055, .026, .034), smooth(.3, .75, big)), V(.075, .032, .020), smooth(.6, .9, mid) * .6)
+    c = mix(mix(V(.085, .048, .044), V(.120, .058, .070), smooth(.3, .75, big)), V(.150, .066, .042), smooth(.6, .9, mid) * .6)
     warm = 1 - smooth(.30, .93, s + .10 * (big - .5))      # paler to the middle, so that the works stand out before it
     c = mix(c, mix(V(.17, .058, .036), V(.225, .085, .053), mid), warm * .9)
-    k = Look(c * (.85 + .3 * fine)[..., None], .36 + .10 * mid, .55 + .25 * warm, sa * .6, sb * .6)
+    k = Look(c * (.85 + .3 * fine)[..., None], .36 + .10 * mid, .35 + .45 * warm, sa * .6, sb * .6)
     k.lay(1 - smooth(.209, .215, s), mix(FRESH, ROSE, mid * .6) * V(.17, .125, .105), .36 + .05 * mid, 1.0, .8)
     bright = smooth(end - .400, end - .394, s)
     k.lay(bright, mix(FRESH, ROSE, mid * .7) * V(.41, .285, .235), .24 + .04 * edge, 1.0, 1.0)
@@ -129,10 +129,10 @@ def bowl_in(a, s, r, S, R, X, Y, big, mid, fine):
     c = mix(c, SALMON, smooth(.55, .95, way))
     c = mix(c, RED, smooth(.95, 1.35, way) * .85)
     c = mix(c, VIOLET, smooth(1.25, 1.65, way))
-    c = mix(c, SOOT, smooth(1.7, 2.1, way))
-    c = c * (1 - .52 * smooth(.35, .85, way))[..., None]  # the ground of the works stays deep
+    c = mix(c, SOOT * 2.2, smooth(1.7, 2.1, way))
+    c = c * (1 - .42 * smooth(.35, .85, way))[..., None]  # the ground of the works stays deep
     c = mix(c, c * V(.70, .48, .40), edge * .45 * smooth(.4, .8, way))
-    k = Look(c, .24 + .18 * smooth(.6, 1.5, way) + .10 * smooth(1.5, 2.0, way) + .03 * fine, 1 - .3 * smooth(1.6, 2.1, way), sa, sb)
+    k = Look(c, .24 + .18 * smooth(.6, 1.5, way) + .10 * smooth(1.5, 2.0, way) + .03 * fine, 1 - .55 * smooth(1.05, 1.65, way), sa, sb)    # the dull colours of the bottom take the soft light too
     k.lay(smooth(end - .125, end - .120, s), FRESH, .23, 1, .12)
     for at in (end - .150, end - .030):
         k.dents(*row(a, s, r, at, float(np.interp(at, S, R)), .050, .017), DARK)
@@ -208,7 +208,7 @@ def pot_out(a, s, r, S, R, y, big, mid, fine):
 def pot_in(a, s, r, S, R, y, big, mid, fine):
     """Tinned by wiping: pale, soft, the blows show through, and a breath of copper near the edges."""
     sa, sb, edge = blows(a, s, r, S, R, .115, 600, .090, .014)
-    c = mix(TIN * .29, V(.22, .211, .198), smooth(.35, .85, mid) * .6)
+    c = mix(TIN * .25, V(.19, .182, .171), smooth(.35, .85, mid) * .6)
     c = mix(c, V(.27, .185, .145), smooth(.80, .95, .6 * big + .4 * mid) * .25)
     return Look(c, .33 + .05 * mid + .02 * fine, 1 + 0 * s, sa, sb)
 
@@ -217,7 +217,7 @@ def roll(t, name, look, w, seed):
     p = curve(POT_OUT, 4)
     S, R = arc(p), p[:, 0]
     px = TAU * ROLL / w
-    h = int(round(S[-1] / px))
+    h = 16 * int(round(S[-1] / px / 16))
     big, mid, fine = clouds(h, w, px, seed, True)
     a = (np.arange(w) + .5) / w * TAU
     v = (np.arange(h) + .5) * S[-1] / h
@@ -243,7 +243,7 @@ def ember(t, n=768, size=1.0):
     hot = gap * smooth(.46, .92, mid) ** 1.5
     h = -np.minimum(d[..., 0], .03) ** 2 * 6
     c = mix(V(.018, .014, .013), V(.17, .155, .145), smooth(.62, .30, mid) * .85)
-    save("copper", "ember", c, .85, 0, Area(n, n, size / n).relief(h.astype(np.float32), True), (size, size), t, glow=(hot, V(3.2, .42, .035)))
+    save("copper", "ember", c, .85, 0, Area(n, n, size / n).relief(h.astype(np.float32), True), (size, size), t, glow=(hot, V(4.85, .637, .053)))
 
 
 def greats(t):
