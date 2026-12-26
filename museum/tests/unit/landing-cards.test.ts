@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { test } from 'node:test'
-import { CARDS, cardsFor, DOING } from '../../app/landing/cards'
+import { CARDS, cardsFor, DOING, doingFor } from '../../app/landing/cards'
 import { NAMES } from '../../src/metal/world/base'
 
 test('the opening page shows a card only for a room a visitor may enter: packed, looked at and not closed', () => {
@@ -14,3 +14,4 @@ test('every card has its picture, and a room that is one of the plan needs no na
   for (const d of DOING) assert.equal(!!d.taken, fs.existsSync(`public/brand/landing/${d.id}.webp`), d.id)
   assert.equal(new Set([...CARDS.map((c) => c.room), ...DOING.map((d) => d.id)]).size, CARDS.length + DOING.length)
 })
+test('the games are offered only while the room they stand in is open', () => { const has = (z: string[]) => doingFor(new Set(z)).some((d) => d.id === 'f-games'); assert.ok(has(['fire']) && !has(['copper'])); assert.ok(doingFor(new Set()).some((d) => d.id === 'f-bell')) })

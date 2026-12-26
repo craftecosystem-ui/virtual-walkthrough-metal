@@ -1,0 +1,15 @@
+'use client'
+/** A game, opened at its station. Each is downloaded only when someone sits down to it. The museum rests meanwhile: the dialog it opens in sees to that (ui/StationPanel). */
+import { lazy, Suspense, useCallback, type ComponentType } from 'react'
+import { useT } from '../i18n'
+import { stamp } from '../ui/passport'
+import type { PanelProps } from '../ui/StationPanel'
+import type { GameProps } from './ui'
+import './games.css'
+
+const GAMES: Record<string, ComponentType<GameProps>> = { 'game-strike': lazy(() => import('./strike/Strike')) }
+export default function Panel({ station }: PanelProps) {
+  const { t } = useT(), Game = GAMES[station.id], done = useCallback(() => { stamp(station.id) }, [station.id])
+  if (!Game) return null
+  return <Suspense fallback={<p className="gm-wait" role="status">{t('station.loading')}</p>}><Game onDone={done} /></Suspense>
+}
