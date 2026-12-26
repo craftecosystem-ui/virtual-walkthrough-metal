@@ -8,9 +8,11 @@ WARM = (1, .82, .60)  # the colour of every bell_lamp in parts.py and voice.py
 
 
 def whole(room):
-    r3 = lambda v: [round(float(x), 3) for x in v]
+    # + 0.0: no minus nought, the program tells it from nought
+    r3 = lambda v: [round(float(x), 3) + 0.0 for x in v]
     hall = [l for l in room["lamps"] if l["kind"] == "lamp"]
     named = [b for b in room["beams"] if b.get("gleam") is not False or not any(max(abs(p - q) for p, q in zip(b["at"], l["at"])) < .01 for l in hall)]  # a newer bake lists them itself, but without gleam
+    named = [{k: [c + 0.0 for c in v] if isinstance(v, list) else v for k, v in b.items()} for b in named]
     return named + [{"at": r3(l["at"]), "to": r3([l["at"][0], l["at"][1] - 1, l["at"][2]]), "power": r3([l["power"] * c for c in WARM]), "cone": 170, "blend": .15} for l in hall]
 
 
