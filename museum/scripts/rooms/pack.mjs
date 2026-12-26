@@ -20,6 +20,8 @@ import { atLeast, litUnder } from './people.mjs'
 import { rimmed, shaded, unlamped } from './rim.ts'
 import { seenFrom } from './seen.mjs'
 import { stepOf, steps } from './small.mjs'
+import { mine } from './shares.mjs'
+import sharp from 'sharp'
 import { levelled, unnamed } from './stands.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url)), PUBLIC = path.join(here, '../../public')
@@ -127,21 +129,27 @@ if (want('flames') && typeof room.flames === 'string' && has(room.flames)) {
 }
 
 const KEPT = path.join(here, '../../node_modules/.cache/skins'), level = flag('quick') ? 1 : 2, made = new Map()
-const finger = (kind, own, pics) => sha(JSON.stringify([4, kind, level, own, pics.map((p) => (typeof p === 'string' ? sha(fs.readFileSync(p)) : p ?? null))])).slice(0, 24)
-if (want('skins')) for (const [name, s] of Object.entries(room.skins ?? {})) {
+const madeOf = new Map(), finger = (kind, own, pics) => { const print = sha(JSON.stringify([4, kind, level, own, pics.map((p) => (typeof p === 'string' ? sha(fs.readFileSync(p)) : p ?? null))])).slice(0, 24); madeOf.set(print, pics.filter((p) => typeof p === 'string')); return print }
+// One share of the pictures that are not kept yet (--share=2/6): it only fills the store of pictures, so that several machines can make what one would make in a row. The first round lists them, the second makes its own.
+const share = args.find((a) => a.startsWith('--share='))?.slice(8).split('/').map(Number), open = new Map(); let listing = false, ours = null
+const complete = (print) => { const f = (x) => path.join(KEPT, `${print}.${x}`); return ['ktx2', 'size', 'steps'].every((x) => fs.existsSync(f(x))) && JSON.parse(fs.readFileSync(f('steps'), 'utf8')).every((k) => fs.existsSync(f(`step${k}`))) }
+const skinsOnce = async () => { for (const [name, s] of Object.entries(room.skins ?? {})) {
   const { skin: own, at, key } = skinOf(dir, id, name, s), safe = key.replace(/[^a-z0-9-]+/gi, '-').toLowerCase()
   if (own.blend === 'add' && own.glow) delete own.cut // what is added is only its glow, and that lies where the cut would lie
   const out = { metres: Array.isArray(own.metres) ? own.metres : [own.metres ?? 1, own.metres ?? 1], normalScale: own.normalScale ?? 1 }, done = [], lit = typeof own.glow === 'string' ? at(own.glow) : null
   const one = async (kind, print, levels, colour, name = kind) => {
+    if (listing) { if (!complete(print)) open.set(print, Math.max(0, ...(await Promise.all(madeOf.get(print).map((f) => sharp(f).metadata()))).map((m) => m.width * m.height))); return }
+    if (ours && !ours.has(print)) return
+    const began = Date.now()
     if (made.has(print)) { const m = made.get(print); out[kind] = m.ktx2; out.files = { ...(out.files ?? {}), [name]: m.files }; done.push(`${kind} as before`); return }
     const kept = (x) => path.join(KEPT, `${print}.${x}`), there = (x) => fs.existsSync(kept(x)) && !flag('again'), keep = (x, b) => { fs.mkdirSync(KEPT, { recursive: true }); fs.writeFileSync(kept(x), b); return b }, notes = []; let l = null; const all = async () => (l ??= await levels())
     let packed = null
-    { if (there('ktx2')) packed = fs.readFileSync(kept('ktx2')); else { const v = await all(); packed = keep('ktx2', join(await Promise.all(v.map(async (x) => [await ldr(x.data, x.w, x.h, colour, level)])), v[0].w, v[0].h)); notes.push(`off ${((await near(packed, 0, 0, v[0].data, v[0].w, v[0].h, true)).mean * 255).toFixed(1)}/255`) } }
+    { if (there('ktx2')) packed = fs.readFileSync(kept('ktx2')); else { const v = await all(); packed = keep('ktx2', join(await Promise.all(v.map(async (x) => [await ldr(x.data, x.w, x.h, colour, level)])), v[0].w, v[0].h)); notes.push(`${((Date.now() - began) / 1000).toFixed(0)} s, off ${((await near(packed, 0, 0, v[0].data, v[0].w, v[0].h, true)).mean * 255).toFixed(1)}/255`) } }
     if (!there('steps')) { const v = await all(); keep('size', JSON.stringify([v[0].w, v[0].h])); keep('steps', JSON.stringify(steps(v))) }
     const order = JSON.parse(fs.readFileSync(kept('steps'), 'utf8')).reverse(), files = []
     for (const [i, k] of order.entries()) { const x = `step${k}`; if (!there(x)) keep(x, k === 0 && i > 0 && there('fine') ? fs.readFileSync(kept('fine')) : await stepOf(name, await all(), k, i === 0, Boolean(colour && (own.cut || lit)), flag('quick') ? 2 : 5)); files.push([k, fs.readFileSync(kept(x))]) }
     const [w, h] = JSON.parse(fs.readFileSync(kept('size'), 'utf8')), m = { ktx2: packed && url('skins', put(SKINS, `${safe}-${kind}`, 'ktx2', packed)), files: { w, h, steps: files.map(([k, b]) => [k, url('skins', put(SKINS, `${safe}-${name}-step${k}`, 'skin', b))]) } }
-    made.set(print, m); if (m.ktx2) out[kind] = m.ktx2; out.files = { ...(out.files ?? {}), [name]: m.files }; done.push(`${kind} ${w} × ${h} ${files.map(([, b]) => mb(b.length)).join(' + ')}${packed ? `, KTX2 ${mb(packed.length)}` : ''} ${notes.join(' ')}`)
+    made.set(print, m); if (m.ktx2) out[kind] = m.ktx2; out.files = { ...(out.files ?? {}), [name]: m.files }; done.push(`${kind} ${w} × ${h} ${files.map(([, b]) => mb(b.length)).join(' + ')}${packed ? `, KTX2 ${mb(packed.length)}` : ''} ${notes.join(' ')}${Date.now() - began > 5000 ? ` in all ${((Date.now() - began) / 1000).toFixed(0)} s` : ''}`)
   }
   const hollow = typeof own.hollow === 'string' ? at(own.hollow) : null, deep = typeof own.deep === 'string' ? at(own.deep) : null, flat = typeof own.colour !== 'string', relief = ['normal', 'rough', 'metal'].some((k) => typeof own[k] === 'string'), four = { normal: at(own.normal), rough: at(own.rough), metal: at(own.metal), hollow: hollow && flat ? hollow : 1, normalScale: out.normalScale }
   let painted = null, both = null; const paint = () => (painted ??= colourLevels(at(own.colour), { cut: own.cut, glow: lit, hollow, deep })), press = () => (both ??= reliefLevels(four))
@@ -152,7 +160,13 @@ if (want('skins')) for (const [name, s] of Object.entries(room.skins ?? {})) {
     if (typeof own.normal === 'string') await one('normal', finger('normal', {}, [four.normal]), async () => (await press()).normals, false)
     await one('orm', finger('orm', { normalScale: out.normalScale }, [four.normal, four.rough, four.metal, four.hollow]), async () => (await press()).orm, false, 'rm')
   } else { out.roughFactor = own.rough ?? 0.5; out.metalFactor = own.metal ?? 0 }
+  if (listing) continue; if (ours) { if (done.length) say(`skin ${key}: ${done.join(', ')}`); continue }
   change.names = { ...(change.names ?? {}), [name]: key }; index(ROOMS, (v) => { v.skins[key] = out }); say(`skin ${key}: ${done.join(', ')}`)
+}
+}
+if (want('skins')) {
+  if (share) { listing = true; await skinsOnce(); listing = false; ours = mine(open, ...share); say(`${open.size} pictures are not kept yet, ${ours.size} of them are made here`) }
+  await skinsOnce(); if (share) process.exit(0)
 }
 
 index(ROOMS, (v) => {

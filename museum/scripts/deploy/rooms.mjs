@@ -1,6 +1,7 @@
 /**
  * The rooms of the list (sources.json) as the museum serves them.
  *   npx tsx scripts/deploy/rooms.mjs one <id> <to> [--around=<folder>]   fetches one room, packs it by itself (scripts/rooms/pack.mjs, full quality) and lays it into <to>: rooms/, skins/, part.json
+ *   npx tsx scripts/deploy/rooms.mjs share <id> <to> <2/6>       makes one share of the pictures of a room that are not kept yet, and lays only those into <to>
  *   npx tsx scripts/deploy/rooms.mjs join <parts>                 lays the rooms of every folder in <parts> into public/ and writes the index from nothing else, with the table of what a visitor downloads
  *   node scripts/deploy/rooms.mjs works <folder>                  what the works of each room weigh, by their three steps
  * A room is packed against an empty index: in the committed one lie names of an older bake, and a file that is not there would weigh nothing.
@@ -46,6 +47,15 @@ function lit(id, file) {
 }
 const head = (f) => { const b = Buffer.alloc(1024), h = fs.openSync(f, 'r'); fs.readSync(h, b, 0, 1024, 0); fs.closeSync(h); return b }
 
+async function share(id, to, which) {
+  const hold = fs.mkdtempSync(path.join(os.tmpdir(), 'bake-')), was = fs.readFileSync(INDEX), KEPT = path.join(ROOT, 'node_modules/.cache/skins'), there = () => (fs.existsSync(KEPT) ? fs.readdirSync(KEPT, { withFileTypes: true }).filter((f) => f.isFile()).map((f) => f.name) : []), before = new Set(there())
+  try {
+    const at = await fetchRoom(id, hold); exposed(id, path.join(at, 'room.json')); fs.writeFileSync(INDEX, '{ "rooms": {}, "skins": {} }\n')
+    const r = spawnSync(process.execPath, [...process.execArgv, path.join(ROOT, 'scripts/rooms/pack.mjs'), at, '--skins', `--share=${which}`], { cwd: ROOT, stdio: 'inherit' }); if (r.status !== 0) throw new Error(`the share ${which} of ${id} is not made`)
+    const made = there().filter((f) => !before.has(f)); fs.mkdirSync(to, { recursive: true }); for (const f of made) fs.copyFileSync(path.join(KEPT, f), path.join(to, f)); console.log(`${id}, share ${which}: ${made.length} files`)
+  } finally { fs.writeFileSync(INDEX, was); fs.rmSync(hold, { recursive: true, force: true }) }
+}
+
 async function one(id, to, more) {
   if (fs.existsSync(path.join(to, 'part.json'))) throw new Error(`${to} holds a room already`)
   const hold = fs.mkdtempSync(path.join(os.tmpdir(), 'bake-')), was = fs.readFileSync(INDEX), cases = fs.readFileSync(CASES), old = JSON.parse(was).rooms[id]
@@ -90,5 +100,5 @@ function works(folder) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [what, a, b, ...more] = process.argv.slice(2)
-  if (what === 'one' && a && b) await one(a, path.resolve(b), more); else if (what === 'join' && a) join(path.resolve(a)); else if (what === 'works' && a) works(path.resolve(a)); else { console.log('rooms.mjs one <id> <to> | join <parts> | works <folder>'); process.exitCode = 1 }
+  if (what === 'one' && a && b) await one(a, path.resolve(b), more); else if (what === 'share' && a && b && more[0]) await share(a, path.resolve(b), more[0]); else if (what === 'join' && a) join(path.resolve(a)); else if (what === 'works' && a) works(path.resolve(a)); else { console.log('rooms.mjs one <id> <to> | share <id> <to> <which/of> | join <parts> | works <folder>'); process.exitCode = 1 }
 }

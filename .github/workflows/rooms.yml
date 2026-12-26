@@ -31,6 +31,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       rooms: ${{ steps.which.outputs.rooms }}
+      shares: ${{ steps.fresh.outputs.shares }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -44,9 +45,60 @@ jobs:
         run: |
           node -e 'const all = Object.keys(require("./scripts/deploy/sources.json").rooms), only = process.env.ONLY.split(/\s+/).filter(Boolean), no = only.filter((r) => !all.includes(r)); if (no.length) throw new Error("not in the list: " + no); console.log("rooms=" + JSON.stringify(only.length ? only : all))' >> "$GITHUB_OUTPUT"
 
+      # a room with a new bake has its pictures made by several machines at once, see scripts/deploy/fresh.mjs
+      - id: fresh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ROOMS: ${{ steps.which.outputs.rooms }}
+        run: node scripts/deploy/fresh.mjs "$ROOMS" 6 >> "$GITHUB_OUTPUT"
+
+  # only saves time: what a share does not bring, the room makes itself
+  share:
+    name: pictures of ${{ matrix.of.room }} ${{ matrix.of.share }}
+    needs: list
+    if: ${{ needs.list.outputs.shares != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        of: ${{ fromJSON(needs.list.outputs.shares) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: museum
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: museum/package-lock.json
+      - run: npm ci
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          ROOM: ${{ matrix.of.room }}
+        run: |
+          for r in $(gh run list -R "$GITHUB_REPOSITORY" -w rooms -b "$GITHUB_REF_NAME" -L 15 --json databaseId --jq '.[].databaseId'); do
+            if gh run download "$r" -R "$GITHUB_REPOSITORY" -n "skins-$ROOM" -D node_modules/.cache/skins; then echo "pictures from run $r"; break; fi
+          done
+      - run: npx tsx scripts/deploy/rooms.mjs share "$ROOM" "$RUNNER_TEMP/share" "$SHARE"
+        env:
+          PACK_HANDS: 4
+          ROOM: ${{ matrix.of.room }}
+          SHARE: ${{ matrix.of.share }}
+          GITHUB_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: share-${{ matrix.of.name }}
+          path: ${{ runner.temp }}/share
+          compression-level: 0
+          if-no-files-found: ignore
+          retention-days: 3
+
   pack:
     name: ${{ matrix.room }}
-    needs: list
+    needs: [list, share]
+    if: ${{ !cancelled() && needs.list.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 330
     strategy:
@@ -78,6 +130,12 @@ jobs:
               if gh run download "$r" -R "$GITHUB_REPOSITORY" -n "skins-${{ matrix.room }}" -D node_modules/.cache/skins; then echo "pictures from run $r"; break; fi
             done
           fi
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          pattern: share-${{ matrix.room }}-*
+          merge-multiple: true
+          path: museum/node_modules/.cache/skins
       - run: npx tsx scripts/deploy/rooms.mjs one ${{ matrix.room }} "$RUNNER_TEMP/part"
         env:
           PACK_HANDS: 4

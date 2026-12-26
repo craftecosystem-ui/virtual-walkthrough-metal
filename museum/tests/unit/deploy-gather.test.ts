@@ -7,6 +7,8 @@ import { test } from 'node:test'
 import { levels, weighed } from '../../scripts/deploy/count.mjs'
 import { archives, compared, faults, list, wanted } from '../../scripts/deploy/gather.mjs'
 import { broken, files, joined, mirroredOnly } from '../../scripts/deploy/rooms.mjs'
+import { fresh, shared } from '../../scripts/deploy/fresh.mjs'
+import { mine } from '../../scripts/rooms/shares.mjs'
 
 const D = 'a'.repeat(64), l = () => ({ rooms: { brass: { bake: 'fc594d2', expose: 0, zip: D, skins: D } }, works: [{ from: 'metal-works-1', zip: 'brass.zip', sha256: D }], refused: { 'body-2.zip': 'withdrawn' } })
 const there = () => ({ 'metal-baked': [{ name: 'brass-fc594d2.zip', digest: `sha256:${D}`, updated_at: '2026-01-02' }, { name: 'brass-fc594d2-skins.zip', digest: `sha256:${D}`, updated_at: '2026-01-02' }], 'metal-works-1': [{ name: 'brass.zip', digest: `sha256:${D}`, updated_at: '2026-01-01' }] })
@@ -54,4 +56,12 @@ test('what is downloaded grows with the quality and with nearness, and never cou
   const k = levels(b); assert.deepEqual(k, { w: 4096, h: 4096, ends: [1600000, 600000, 200000] })
   const f = { w: 4096, h: 4096, steps: [[2, 's2'], [1, 's1'], [0, 's0']] }, size: Record<string, number> = { g: 10, s2: 100, s1: 1000, s0: 10000, k: 1600000 }, room = { glb: 'g', skins: { wall: 'wall', floor: 'wall' }, door: { wall: 12, floor: null } }, r = weighed(room, { wall: { metres: [8, 8], files: { colour: f }, colour: 'k' } }, { sizeOf: (u: string) => size[u], levelsOf: () => k, lightMetres: 1 })
   assert.equal(r.low.near.skin, 11110); assert.equal(r.high.near.ktx2, 1600010); assert.equal(r.low.far.skin, 110); assert.equal(r.high.far.skin, 110); assert.ok(r.low.door.skin <= r.medium.door.skin && r.medium.door.skin <= r.high.door.skin)
+})
+test('the pictures of a new bake are shared out: each is made exactly once, and no machine has far more than another', () => {
+  const open = new Map([['a', 16], ['b', 16], ['c', 9], ['d', 9], ['e', 9], ['f', 1], ['g', 0]]), parts = [1, 2, 3].map((k) => mine(open, k, 3)), all = parts.flatMap((p) => [...p]); assert.equal(all.length, open.size); assert.equal(new Set(all).size, open.size)
+  const load = parts.map((p) => [...p].reduce((s, k) => s + open.get(k)!, 0)); assert.ok(Math.max(...load) <= 25, load.join()); assert.deepEqual(mine(new Map([...open].reverse()), 1, 3), parts[0]); assert.throws(() => mine(open, 4, 3)); assert.equal(mine(new Map(), 1, 6).size, 0)
+})
+test('only a room whose bake no earlier run has packed counts as new', () => {
+  const now = { rooms: { brass: { bake: 'b' }, iron: { bake: 'c' }, copper: { bake: 'd' } } } as never, runs = [{ kept: ['room-brass'], rooms: { brass: { bake: 'b' }, copper: { bake: 'd' } } }, { kept: ['room-iron', 'skins-copper'], rooms: { iron: { bake: 'a' } } }]
+  assert.deepEqual(fresh(['brass', 'iron', 'copper'], now, runs), ['iron', 'copper']); assert.deepEqual(shared(['iron'], 2), [{ room: 'iron', share: '1/2', name: 'iron-1' }, { room: 'iron', share: '2/2', name: 'iron-2' }])
 })
