@@ -22,7 +22,7 @@ q = Parts()
 LIGHTS = []
 RING, LAMPS = 4.72, 72                                               # the ring of oil lamps round the sand: on fixed floor, clear of the gong's table and of every stand
 TIFFIN, LION = "81441583", dict(id="d84f0239", width=.184, height=.229, depth=.094)
-LEVEL = {2: .46, 4: .68, 5: .72, 6: .84, 7: .45, 8: .70, 10: .60, 11: .72, 12: .86, 13: .74}    # measured on the drawing: with it each work stands at about 1.4 times its file
+LEVEL = {2: .46, 4: .61, 5: .37, 6: .80, 7: .37, 8: .61, 10: .55, 11: .72, 12: .86, 13: .74}    # measured on the drawing: with it each work stands at about 1.4 times its file
 HELD = {3}                                                          # the bo bell, until its question is answered
 JOB = json.loads((Path(__file__).resolve().parent / "job.json").read_text(encoding="utf-8"))
 unit = lambda v: np.asarray(v, float) / np.linalg.norm(v)
@@ -189,9 +189,9 @@ def stands():
         works.append(dict(spot=n, stand=n, id=w["id"], x=float(at[0]), y=FLOOR + top, z=float(at[2]), turn=round(math.degrees(math.atan2(face[0], face[2])), 3), size=[w["width"], w["height"], w["depth"]]))
         aim = at + UP * (FLOOR + top + w["height"] * .5)
         if n == 1:
-            for az, k in ((185.2, 54), (174.8, 37), (5.2, 40), (95, 40), (265, 40)):              # low on the wall, two beside the south door, one for his back, one for each side: each runs out between two leaves into the sky and throws his shadow on nothing
+            for az, k in ((185.2, 41), (174.8, 28), (5.2, 36), (95, 34), (265, 38)):              # low on the wall, two beside the south door, one for his back, one for each side: each runs out between two leaves into the sky and throws his shadow on nothing
                 light("dancer", polar(az, 12.2, 1.12), aim, k, (1, .84, .62), wide=9)
-            light("face", polar(180, 12.9, 2.95), at + UP * (FLOOR + TOP + .84), 95, (1, .86, .66), wide=5)          # from the lintel of the door, level with his face: no arm throws its shadow over it
+            light("face", polar(180, 12.9, 2.95), at + UP * (FLOOR + TOP + .84), 78, (1, .86, .66), wide=5)          # from the lintel of the door, level with his face: no arm throws its shadow over it
         else:
             b = math.degrees(math.atan2(at[0], -at[2]))
             for turn, k in ((13, 115), (-17, 48)):

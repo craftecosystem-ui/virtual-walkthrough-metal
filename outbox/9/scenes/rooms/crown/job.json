@@ -343,5 +343,21 @@
  ],
  "web": true,
  "flame": 134,
- "flameSize": 1.35
+ "flameSize": 1.35,
+ "bake": {
+  "samples": 24,
+  "size": 2048
+ },
+ "captures": [
+  {
+   "file": "cap-1.npy",
+   "at": [
+    0,
+    67.02,
+    5.6
+   ],
+   "samples": 20,
+   "wide": 2048
+  }
+ ]
 }
