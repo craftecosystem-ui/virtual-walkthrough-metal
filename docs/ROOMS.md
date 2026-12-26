@@ -21,7 +21,7 @@ One line for each room of the plan. It is brought up to date with every room tha
 | Body | `body-df96af4` | 24 | 34 |
 | Lamp | `lamp-0c6c607` | 8 | 29 |
 | Crown | not baked yet | 0 | 13 |
-| Sky | `sky-8f84b51` | 6 | 20 (for the last bake, when their files are proven) |
+| Sky | `sky-8f84b51`, for trying | 6 | 20 (for the last bake, when their files are proven) |
 | Voice | not baked yet | 0 | 43 |
 | Market | not baked yet | 0 | 28 |
 | Field | not baked yet | 0 | 48, and one more place reserved |

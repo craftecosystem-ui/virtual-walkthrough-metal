@@ -155,51 +155,43 @@
    "name": "The Lamp",
    "line": "A whole room shaped like an oil lamp, with small flames along its rim.",
    "alt": "An old oil lamp of bronze with a curling handle, on a round stand between two rows of small flames"
-  },
-  {
-   "id": "sky",
-   "file": "sky.webp",
-   "size": [
-    1600,
-    900
-   ],
-   "source": "outbox/9/scenes/rooms/sky/pictures/window.jpg",
-   "kind": "detail",
-   "name": "The Sky",
-   "line": "Walls like a meteorite cut open, its green and golden stones lit from behind.",
-   "alt": "A wall of dark iron opened into a great window of glowing green and honey-coloured stones, their light spread over the floor"
   }
  ],
  "later": [
   {
    "id": "round",
    "name": "The Round",
-   "why": "gets its card when its bake is accepted"
+   "why": "gets its card with its last bake"
+  },
+  {
+   "id": "sky",
+   "name": "The Sky",
+   "why": "gets its card with its last bake"
   },
   {
    "id": "crown",
    "name": "The Crown",
-   "why": "gets its card when its bake is accepted"
+   "why": "gets its card with its last bake"
   },
   {
    "id": "voice",
    "name": "The Voice",
-   "why": "gets its card when its bake is accepted"
+   "why": "gets its card with its last bake"
   },
   {
    "id": "market",
    "name": "The Market",
-   "why": "gets its card when its bake is accepted"
+   "why": "gets its card with its last bake"
   },
   {
    "id": "field",
    "name": "The Field",
-   "why": "gets its card when its bake is accepted"
+   "why": "gets its card with its last bake"
   },
   {
    "id": "lip",
    "name": "The Lip",
-   "why": "gets its card when its bake is accepted"
+   "why": "gets its card with its last bake"
   }
  ],
  "features": [
