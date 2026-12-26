@@ -29,23 +29,23 @@
  },
  "totals": {
   "far": {
-   "works": 268,
-   "triangles": 958037,
-   "bytes": 49389668,
+   "works": 298,
+   "triangles": 1091986,
+   "bytes": 54532828,
    "pictureMemoryMB": 392.2,
    "pictureMemoryOf": 129
   },
   "near": {
-   "works": 296,
-   "triangles": 20668956,
-   "bytes": 632638356,
+   "works": 326,
+   "triangles": 23444848,
+   "bytes": 706088184,
    "pictureMemoryMB": 6096.3,
    "pictureMemoryOf": 129
   },
   "full": {
-   "works": 296,
-   "triangles": 89062504,
-   "bytes": 2109537080,
+   "works": 326,
+   "triangles": 95970109,
+   "bytes": 2344392484,
    "pictureMemoryMB": 22866.6,
    "pictureMemoryOf": 129
   }
@@ -2194,6 +2194,152 @@
      ]
     ],
     "scale": 1,
+    "estimated": null,
+    "normals": "the source's own",
+    "notes": []
+   }
+  },
+  {
+   "id": "d8c646aa",
+   "model": "3d_package:d8c646aa-4ebc-11ea-b77f-2e728ce88125",
+   "title": "Ritual wine ewer (gong) with masks (taotie), dragons, and real animals",
+   "titleAsGiven": null,
+   "room": "bronze",
+   "spot": 11,
+   "where": "around",
+   "height": 0.314,
+   "width": 0.2935,
+   "depth": 0.1763,
+   "sizeAsStated": "H x W x D: 32.2 × 32.2 × 15.7 cm (12 11/16 × 12 11/16 × 6 3/16 in)",
+   "sizeFrom": "the scan has its true size and was not scaled",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its own feet, no holder",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the museum's open record: CC0 on the object and on the 3D scan",
+   "author": "Smithsonian Institution",
+   "holder": "National Museum of Asian Art, Smithsonian Institution",
+   "number": "F1961.33a-b",
+   "link": "https://asia.si.edu/object/F1961.33a-b/",
+   "record": "http://n2t.net/ark:/65665/ye3810cf905-f85e-4adb-b160-1e5b94cbffe9",
+   "date": "ca. 1100-1050 BCE",
+   "place": "China",
+   "material": "Bronze",
+   "unknown": [],
+   "note": null,
+   "faults": "none seen; vessel and lid are two scans, set together as the museum's scene file has them",
+   "mark": 5,
+   "source": null,
+   "onDisk": false,
+   "sourceTriangles": 299856,
+   "files": {
+    "far": {
+     "file": "web/pieces/d8c646aa.far.glb",
+     "triangles": 4893,
+     "bytes": 300784
+    },
+    "near": {
+     "file": "web/pieces/d8c646aa.glb",
+     "triangles": 109988,
+     "bytes": 4340324
+    },
+    "full": {
+     "file": "web/pieces/d8c646aa.full.glb",
+     "triangles": 299856,
+     "bytes": 13773360
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -4.0
+     ],
+     [
+      "z",
+      2.79
+     ],
+     [
+      "y",
+      -65
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": "the source's own",
+    "notes": []
+   }
+  },
+  {
+   "id": "f27bf87f",
+   "model": "f27bf87fd91f4b09a384717f36ec7629",
+   "title": "Kneeling figure",
+   "titleAsGiven": null,
+   "room": "bronze",
+   "spot": 12,
+   "where": "around",
+   "height": 0.2858,
+   "width": 0.153,
+   "depth": 0.1552,
+   "sizeAsStated": "11 1/4 × 6 × 6 in., 7.3 lb. (28.58 × 15.24 × 15.24 cm, 3.3 kg)",
+   "sizeFrom": "scaled by one factor to the stated height, 28.58 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its own base plate, no holder",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Minneapolis Institute of Art",
+   "holder": "Minneapolis Institute of Art",
+   "number": "50.46.114",
+   "link": "https://sketchfab.com/3d-models/f27bf87fd91f4b09a384717f36ec7629",
+   "record": "https://collections.artsmia.org/art/825",
+   "date": "4th century BCE",
+   "place": "China, near Luoyang",
+   "material": "Bronze",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": false,
+   "sourceTriangles": 400416,
+   "files": {
+    "far": {
+     "file": "web/pieces/f27bf87f.far.glb",
+     "triangles": 4498,
+     "bytes": 188860
+    },
+    "near": {
+     "file": "web/pieces/f27bf87f.glb",
+     "triangles": 90000,
+     "bytes": 2308488
+    },
+    "full": {
+     "file": "web/pieces/f27bf87f.full.glb",
+     "triangles": 290000,
+     "bytes": 6094260
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      14.57
+     ],
+     [
+      "z",
+      -2.01
+     ],
+     [
+      "y",
+      -26
+     ]
+    ],
+    "scale": null,
     "estimated": null,
     "normals": "the source's own",
     "notes": []
@@ -15514,978 +15660,6 @@
    "made": null
   },
   {
-   "id": "e8c4a700",
-   "model": null,
-   "title": "Sabre of a Polish officer",
-   "titleAsGiven": null,
-   "room": "field",
-   "spot": 1,
-   "where": "field-east-1",
-   "height": 0.0249,
-   "width": 0.87,
-   "depth": 0.1122,
-   "sizeAsStated": "length 87 cm, blade 74.8 cm",
-   "sizeFrom": "scaled: length 87 cm",
-   "sacred": false,
-   "weapon": true,
-   "rest": "lies flat, on the guard",
-   "below": 0,
-   "licence": "CC0 1.0",
-   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "the model's own record",
-   "author": "Virtual Museums of Małopolska",
-   "holder": "Museum of Nowy Sącz Land",
-   "number": "MNS/2802/S",
-   "link": "https://sketchfab.com/3d-models/e8c4a70059ec44749a7cc413331bbe25",
-   "record": "https://muzea.malopolska.pl/en/objects-list/2552",
-   "date": "1926",
-   "place": "Poland",
-   "material": "Steel, brass, wood, lizard skin, wire",
-   "unknown": null,
-   "note": null,
-   "faults": null,
-   "mark": null,
-   "source": null,
-   "onDisk": null,
-   "sourceTriangles": null,
-   "files": {
-    "far": {
-     "file": "web/pieces/e8c4a700.far.glb",
-     "triangles": 4000,
-     "bytes": 76536
-    },
-    "near": {
-     "file": "web/pieces/e8c4a700.glb",
-     "triangles": 119997,
-     "bytes": 1425416
-    },
-    "full": {
-     "file": "web/pieces/e8c4a700.full.glb",
-     "triangles": 289997,
-     "bytes": 3656224
-    }
-   },
-   "made": null
-  },
-  {
-   "id": "58b2ee67",
-   "model": null,
-   "title": "Helmet of a Roman legionary",
-   "titleAsGiven": null,
-   "room": "field",
-   "spot": 2,
-   "where": "field-east-2",
-   "height": 0.2008,
-   "width": 0.2119,
-   "depth": 0.282,
-   "sizeAsStated": "height 20.0, width 21.0, length 28.2 cm",
-   "sizeFrom": "scaled: length 28.2 cm",
-   "sacred": false,
-   "weapon": true,
-   "rest": "stands on its rim; better on a round support from inside",
-   "below": 0,
-   "licence": "CC0 1.0",
-   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "the model's own record",
-   "author": "LWL-Archaeologie",
-   "holder": "LWL-Römermuseum, Haltern am See",
-   "number": null,
-   "link": "https://sketchfab.com/3d-models/58b2ee67fbda4764a2c975ded8e46b96",
-   "record": null,
-   "date": "7 or 5 BCE to 9 or 16 CE",
-   "place": "Found at Haltern am See, Germany",
-   "material": "Non-ferrous metal",
-   "unknown": null,
-   "note": null,
-   "faults": null,
-   "mark": null,
-   "source": null,
-   "onDisk": null,
-   "sourceTriangles": null,
-   "files": {
-    "far": {
-     "file": "web/pieces/58b2ee67.far.glb",
-     "triangles": 4500,
-     "bytes": 138944
-    },
-    "near": {
-     "file": "web/pieces/58b2ee67.glb",
-     "triangles": 150000,
-     "bytes": 3092300
-    },
-    "full": {
-     "file": "web/pieces/58b2ee67.full.glb",
-     "triangles": 290000,
-     "bytes": 7637824
-    }
-   },
-   "made": null
-  },
-  {
-   "id": "b30df99f",
-   "model": null,
-   "title": "Saw for cutting metal",
-   "titleAsGiven": null,
-   "room": "field",
-   "spot": 3,
-   "where": "field-east-3",
-   "height": 0.0548,
-   "width": 0.58,
-   "depth": 0.0729,
-   "sizeAsStated": "height 58 cm, width 5 cm",
-   "sizeFrom": "scaled: length 58 cm",
-   "sacred": false,
-   "weapon": false,
-   "rest": "lies flat on the plate",
-   "below": 0,
-   "licence": "CC BY 4.0",
-   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
-   "licenceRead": "the model's own record",
-   "author": "Virtual Museums of Małopolska",
-   "holder": "Marcin Mikuła Locksmithing Museum in Świątniki Górne",
-   "number": "M-N/20",
-   "link": "https://sketchfab.com/3d-models/b30df99f3f5a4e608672da5e2ca7b49f",
-   "record": "https://muzea.malopolska.pl/en/objects-list/89",
-   "date": "Early 20th century",
-   "place": "Świątniki Górne, Poland",
-   "material": "Steel, wood",
-   "unknown": null,
-   "note": null,
-   "faults": null,
-   "mark": null,
-   "source": null,
-   "onDisk": null,
-   "sourceTriangles": null,
-   "files": {
-    "far": {
-     "file": "web/pieces/b30df99f.far.glb",
-     "triangles": 4500,
-     "bytes": 150108
-    },
-    "near": {
-     "file": "web/pieces/b30df99f.glb",
-     "triangles": 110000,
-     "bytes": 1874740
-    },
-    "full": {
-     "file": "web/pieces/b30df99f.full.glb",
-     "triangles": 121334,
-     "bytes": 4450076
-    }
-   },
-   "made": null
-  },
-  {
-   "id": "c1d459a7",
-   "model": null,
-   "title": "Sallet, a helmet of the late Middle Ages",
-   "titleAsGiven": null,
-   "room": "field",
-   "spot": 4,
-   "where": "field-east-4",
-   "height": 0.265,
-   "width": 0.2234,
-   "depth": 0.4033,
-   "sizeAsStated": "height 26.5, width 21.5 cm",
-   "sizeFrom": "scaled: height 26.5 cm",
-   "sacred": false,
-   "weapon": true,
-   "rest": "stands level by itself on its rim",
-   "below": 0,
-   "licence": "CC0 1.0",
-   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "the model's own record",
-   "author": "Virtual Museums of Małopolska",
-   "holder": "Museum of Kraków",
-   "number": "MHK 736/V",
-   "link": "https://sketchfab.com/3d-models/c1d459a7014442889b1729460b0e4228",
-   "record": "https://muzea.malopolska.pl/en/objects-list/30",
-   "date": "About 1470 to 1490",
-   "place": "Southern Germany",
-   "material": "Iron sheet",
-   "unknown": null,
-   "note": null,
-   "faults": null,
-   "mark": null,
-   "source": null,
-   "onDisk": null,
-   "sourceTriangles": null,
-   "files": {
-    "far": {
-     "file": "web/pieces/c1d459a7.far.glb",
-     "triangles": 4496,
-     "bytes": 141780
-    },
-    "near": {
-     "file": "web/pieces/c1d459a7.glb",
-     "triangles": 109999,
-     "bytes": 1575196
-    },
-    "full": {
-     "file": "web/pieces/c1d459a7.full.glb",
-     "triangles": 121249,
-     "bytes": 6086532
-    }
-   },
-   "made": null
-  },
-  {
-   "id": "e35f1b04",
-   "model": null,
-   "title": "Spur of a rider",
-   "titleAsGiven": null,
-   "room": "field",
-   "spot": 5,
-   "where": "field-east-5",
-   "height": 0.0478,
-   "width": 0.0875,
-   "depth": 0.135,
-   "sizeAsStated": "length 13.5, width 8.5 cm; weight 113 g",
-   "sizeFrom": "scaled: length 13.5 cm",
-   "sacred": false,
-   "weapon": false,
-   "rest": "lies on the bends of its two arms and on a buckle",
-   "below": 0,
-   "licence": "CC BY 4.0",
-   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
-   "licenceRead": "the model's own record",
-   "author": "LWL-Archaeologie",
-   "holder": "Gustav-Lübcke-Museum, Hamm",
-   "number": null,
-   "link": "https://sketchfab.com/3d-models/e35f1b04326e480fbe3568d64362b4ce",
-   "record": null,
-   "date": "13th century",
-   "place": "Found at Mark Castle in Hamm, Germany",
-   "material": "Bronze with gold plating",
-   "unknown": null,
-   "note": null,
-   "faults": null,
-   "mark": null,
-   "source": null,
-   "onDisk": null,
-   "sourceTriangles": null,
-   "files": {
-    "far": {
-     "file": "web/pieces/e35f1b04.far.glb",
-     "triangles": 4000,
-     "bytes": 153844
-    },
-    "near": {
-     "file": "web/pieces/e35f1b04.glb",
-     "triangles": 109992,
-     "bytes": 2954944
-    },
-    "full": {
-     "file": "web/pieces/e35f1b04.full.glb",
-     "triangles": 290000,
-     "bytes": 7054400
-    }
-   },
-   "made": null
-  },
-  {
-   "id": "80f66f2d",
-   "model": null,
-   "title": "Takuba, a sword of the Tuareg",
-   "titleAsGiven": null,
-   "room": "field",
-   "spot": 6,
-   "where": "field-east-6",
-   "height": 0.0465,
-   "width": 0.91,
-   "depth": 0.1021,
-   "sizeAsStated": "length 91, blade 79 cm",
-   "sizeFrom": "scaled: length 91 cm",
-   "sacred": false,
-   "weapon": true,
-   "rest": "lies flat, on the guard and the pommel",
-   "below": 0,
-   "licence": "CC0 1.0",
-   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "the model's own record",
-   "author": "Virtual Museums of Małopolska",
-   "holder": "African Museum, Olkusz",
-   "number": "MOK – M.O./A 156 (a-b)",
-   "link": "https://sketchfab.com/3d-models/80f66f2dc02c4e38aa26833386ed87e9",
-   "record": "https://muzea.malopolska.pl/en/objects-list/1912",
-   "date": "Second half of the 20th century",
-   "place": "Niger or Algeria",
-   "material": "Iron, leather",
-   "unknown": null,
-   "note": null,
-   "faults": "the scan has only 21,670 triangles; its photograph carries the detail",
-   "mark": null,
-   "source": null,
-   "onDisk": null,
-   "sourceTriangles": null,
-   "files": {
-    "far": {
-     "file": "web/pieces/80f66f2d.far.glb",
-     "triangles": 4500,
-     "bytes": 71680
-    },
-    "near": {
-     "file": "web/pieces/80f66f2d.glb",
-     "triangles": 21000,
-     "bytes": 709416
-    },
-    "full": {
-     "file": "web/pieces/80f66f2d.full.glb",
-     "triangles": 21670,
-     "bytes": 5855100
-    }
-   },
-   "made": null
-  },
-  {
-   "id": "8e42185b",
-   "model": null,
-   "title": "Hoe",
-   "titleAsGiven": null,
-   "room": "field",
-   "spot": 7,
-   "where": "field-east-7",
-   "height": 0.1041,
-   "width": 0.815,
-   "depth": 0.2087,
-   "sizeAsStated": "82 x 24 cm",
-   "sizeFrom": "the scan's own numbers read as metres: 81.5 cm; the makers' second page states 82 cm",
-   "sacred": false,
-   "weapon": false,
-   "rest": "lies on the side edge of the plate and on the end of the handle",
-   "below": 0,
-   "licence": "CC BY 4.0",
-   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
-   "licenceRead": "the model's own record",
-   "author": "Galo Bertran, Burzon*Comenge, Giravolt",
-   "holder": "Museu Terra",
-   "number": "MT6642",
-   "link": "https://sketchfab.com/3d-models/8e42185b8ba64a28af6a0ad55a14dd60",
-   "record": "https://sketchfab.com/3d-models/52f0ea4dd4894abeb709da194c8bff62",
-   "date": "20th century",
-   "place": null,
-   "material": "Iron, wood",
-   "unknown": null,
-   "note": null,
-   "faults": null,
-   "mark": null,
-   "source": null,
-   "onDisk": null,
-   "sourceTriangles": null,
-   "files": {
-    "far": {
-     "file": "web/pieces/8e42185b.far.glb",
-     "triangles": 4500,
-     "bytes": 106796
-    },
-    "near": {
-     "file": "web/pieces/8e42185b.glb",
-     "triangles": 131890,
-     "bytes": 2501200
-    },
-    "full": {
-     "file": "web/pieces/8e42185b.full.glb",
-     "triangles": 199982,
-     "bytes": 6013228
-    }
-   },
-   "made": null
-  },
-  {
-   "id": "f29de046",
-   "model": null,
-   "title": "Dagger from Iran, with a half-moon pommel",
-   "titleAsGiven": null,
-   "room": "field",
-   "spot": 10,
-   "where": "field-east-10",
-   "height": 0.0493,
-   "width": 0.4636,
-   "depth": 0.0731,
-   "sizeAsStated": "18 1/4 in. (46.36 cm)",
-   "sizeFrom": "scaled: length 46.4 cm",
-   "sacred": false,
-   "weapon": true,
-   "rest": "lies flat, on the pommel and the point",
-   "below": 0,
-   "licence": "CC0 1.0",
-   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "the model's own record",
-   "author": "Minneapolis Institute of Art",
-   "holder": "Minneapolis Institute of Art",
-   "number": "76.73.6",
-   "link": "https://sketchfab.com/3d-models/f29de0460b704b7182a1a5495e915a97",
-   "record": "https://collections.artsmia.org/art/21293/dagger-persia",
-   "date": "900 to 400 BCE",
-   "place": "Luristan, Iran",
-   "material": "Bronze",
-   "unknown": null,
-   "note": null,
-   "faults": null,
-   "mark": null,
-   "source": null,
-   "onDisk": null,
-   "sourceTriangles": null,
-   "files": {
-    "far": {
-     "file": "web/pieces/f29de046.far.glb",
-     "triangles": 4592,
-     "bytes": 137424
-    },
-    "near": {
-     "file": "web/pieces/f29de046.glb",
-     "triangles": 60000,
-     "bytes": 1936688
-    },
-    "full": {
-     "file": "web/pieces/f29de046.full.glb",
-     "triangles": 63818,
-     "bytes": 7010380
-    }
-   },
-   "made": null
-  },
-  {
-   "id": "24943783",
-   "model": null,
-   "title": "Shepherd’s knife of Jan Krzeptowski Sabała",
-   "titleAsGiven": null,
-   "room": "field",
-   "spot": 11,
-   "where": "field-east-11",
-   "height": 0.0225,
-   "width": 0.305,
-   "depth": 0.0402,
-   "sizeAsStated": "length 30.5 cm, blade 18.5 cm long and at most 3.5 cm wide",
-   "sizeFrom": "scaled: length 30.5 cm",
-   "sacred": false,
-   "weapon": false,
-   "rest": "lies flat, on the handle",
-   "below": 0,
-   "licence": "CC0 1.0",
-   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "the model's own record",
-   "author": "Virtual Museums of Małopolska",
-   "holder": "Tatra Museum in Zakopane",
-   "number": "E/2616/MT",
-   "link": "https://sketchfab.com/3d-models/24943783d67445b2a7f07705011f351d",
-   "record": "https://muzea.malopolska.pl/en/objects-list/1787",
-   "date": "19th century",
-   "place": "Tatra Mountains, Poland",
-   "material": "Steel, brass, yew wood",
-   "unknown": null,
-   "note": null,
-   "faults": null,
-   "mark": null,
-   "source": null,
-   "onDisk": null,
-   "sourceTriangles": null,
-   "files": {
-    "far": {
-     "file": "web/pieces/24943783.far.glb",
-     "triangles": 4000,
-     "bytes": 144452
-    },
-    "near": {
-     "file": "web/pieces/24943783.glb",
-     "triangles": 110000,
-     "bytes": 1898296
-    },
-    "full": {
-     "file": "web/pieces/24943783.full.glb",
-     "triangles": 250872,
-     "bytes": 4339516
-    }
-   },
-   "made": null
-  },
-  {
-   "id": "7c0316ff",
-   "model": null,
-   "title": "Sword of the Bronze Age",
-   "titleAsGiven": null,
-   "room": "field",
-   "spot": 24,
-   "where": "field-west-1",
-   "height": 0.0503,
-   "width": 0.726,
-   "depth": 0.0527,
-   "sizeAsStated": "blade 61.2 cm, grip 11.4 cm, pommel 4.99 cm across (written in the 3D model)",
-   "sizeFrom": "scaled: blade and grip together 72.6 cm",
-   "sacred": false,
-   "weapon": true,
-   "rest": "lies flat, on the pommel and the point",
-   "below": 0,
-   "licence": "CC BY 4.0",
-   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
-   "licenceRead": "the model's own record",
-   "author": "The Oakeshott Institute",
-   "holder": "The Oakeshott Institute",
-   "number": "OC078",
-   "link": "https://sketchfab.com/3d-models/7c0316ffbfd34c2393fbb4e7663e11aa",
-   "record": null,
-   "date": "15th century BCE",
-   "place": "Northern Europe",
-   "material": "Bronze",
-   "unknown": null,
-   "note": null,
-   "faults": null,
-   "mark": null,
-   "source": null,
-   "onDisk": null,
-   "sourceTriangles": null,
-   "files": {
-    "far": {
-     "file": "web/pieces/7c0316ff.far.glb",
-     "triangles": 3500,
-     "bytes": 69164
-    },
-    "near": {
-     "file": "web/pieces/7c0316ff.glb",
-     "triangles": 90000,
-     "bytes": 1740764
-    },
-    "full": {
-     "file": "web/pieces/7c0316ff.full.glb",
-     "triangles": 100434,
-     "bytes": 5754052
-    }
-   },
-   "made": null
-  },
-  {
-   "id": "c4bd0761",
-   "model": null,
-   "title": "Closed helmet",
-   "titleAsGiven": null,
-   "room": "field",
-   "spot": 25,
-   "where": "field-west-2",
-   "height": 0.3893,
-   "width": 0.2377,
-   "depth": 0.3273,
-   "sizeAsStated": "height 34, width 33.5, length 23 cm",
-   "sizeFrom": "the scan's own numbers read as millimetres; the museum's width and length, exchanged, agree with it within 4 %",
-   "sacred": false,
-   "weapon": true,
-   "rest": "does not stand level by itself: the collar is lower in front",
-   "below": 0,
-   "licence": "CC0 1.0",
-   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "the model's own record",
-   "author": "Virtual Museums of Małopolska",
-   "holder": "Wawel Royal Castle – National Art Collection",
-   "number": "ZKWawel 489",
-   "link": "https://sketchfab.com/3d-models/c4bd07612f424fcd9f516cbccc2554e6",
-   "record": "https://muzea.malopolska.pl/en/objects-list/1251",
-   "date": "End of the 16th century",
-   "place": "Germany",
-   "material": "Steel, leather, traces of gilding",
-   "unknown": null,
-   "note": null,
-   "faults": null,
-   "mark": null,
-   "source": null,
-   "onDisk": null,
-   "sourceTriangles": null,
-   "files": {
-    "far": {
-     "file": "web/pieces/c4bd0761.far.glb",
-     "triangles": 4494,
-     "bytes": 193116
-    },
-    "near": {
-     "file": "web/pieces/c4bd0761.glb",
-     "triangles": 88000,
-     "bytes": 1894228
-    },
-    "full": {
-     "file": "web/pieces/c4bd0761.full.glb",
-     "triangles": 90000,
-     "bytes": 5585508
-    }
-   },
-   "made": null
-  },
-  {
-   "id": "1a1dd0ef",
-   "model": null,
-   "title": "Hatchet of the pioneers, model 1889",
-   "titleAsGiven": null,
-   "room": "field",
-   "spot": 26,
-   "where": "field-west-3",
-   "height": 0.0232,
-   "width": 0.622,
-   "depth": 0.1304,
-   "sizeAsStated": "blade 44.5 cm long, 5.5 cm wide",
-   "sizeFrom": "scaled: blade 44.5 cm",
-   "sacred": false,
-   "weapon": true,
-   "rest": "lies flat",
-   "below": 0,
-   "licence": "CC BY 4.0",
-   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
-   "licenceRead": "the model's own record",
-   "author": "Virtual Museums of Małopolska",
-   "holder": "Ignacy Łukasiewicz Regional Museum in Gorlice",
-   "number": "MRG PTTK, KW nr 483",
-   "link": "https://sketchfab.com/3d-models/1a1dd0efe1cc4a5384f50351b9af5b16",
-   "record": "https://muzea.malopolska.pl/en/objects-list/4064",
-   "date": "1889 to 1915",
-   "place": "Austria-Hungary",
-   "material": "Steel",
-   "unknown": null,
-   "note": null,
-   "faults": null,
-   "mark": null,
-   "source": null,
-   "onDisk": null,
-   "sourceTriangles": null,
-   "files": {
-    "far": {
-     "file": "web/pieces/1a1dd0ef.far.glb",
-     "triangles": 4000,
-     "bytes": 159904
-    },
-    "near": {
-     "file": "web/pieces/1a1dd0ef.glb",
-     "triangles": 110000,
-     "bytes": 2985432
-    },
-    "full": {
-     "file": "web/pieces/1a1dd0ef.full.glb",
-     "triangles": 290000,
-     "bytes": 7368884
-    }
-   },
-   "made": null
-  },
-  {
-   "id": "42c25921",
-   "model": null,
-   "title": "Bit for a horse",
-   "titleAsGiven": null,
-   "room": "field",
-   "spot": 27,
-   "where": "field-west-4",
-   "height": 0.0172,
-   "width": 0.1477,
-   "depth": 0.1234,
-   "sizeAsStated": "length 25.4, diameter of the ring 5.3 cm",
-   "sizeFrom": "scaled: outer diameter of the rings 5.3 cm",
-   "sacred": false,
-   "weapon": false,
-   "rest": "lies flat",
-   "below": 0,
-   "licence": "CC0 1.0",
-   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "the model's own record",
-   "author": "Virtual Museums of Małopolska",
-   "holder": "Museum of Tarnów Land",
-   "number": "MT-E/3587",
-   "link": "https://sketchfab.com/3d-models/42c25921412149fbaba056315ac36100",
-   "record": "https://muzea.malopolska.pl/en/objects-list/1438",
-   "date": "Second half of the 20th century",
-   "place": "Romania",
-   "material": "Brass",
-   "unknown": null,
-   "note": null,
-   "faults": null,
-   "mark": null,
-   "source": null,
-   "onDisk": null,
-   "sourceTriangles": null,
-   "files": {
-    "far": {
-     "file": "web/pieces/42c25921.far.glb",
-     "triangles": 4500,
-     "bytes": 156236
-    },
-    "near": {
-     "file": "web/pieces/42c25921.glb",
-     "triangles": 110000,
-     "bytes": 2301792
-    },
-    "full": {
-     "file": "web/pieces/42c25921.full.glb",
-     "triangles": 144948,
-     "bytes": 6895200
-    }
-   },
-   "made": null
-  },
-  {
-   "id": "a991ac44",
-   "model": null,
-   "title": "Roman dagger with its scabbard",
-   "titleAsGiven": null,
-   "room": "field",
-   "spot": 28,
-   "where": "field-west-5",
-   "height": 0.0251,
-   "width": 0.35,
-   "depth": 0.084,
-   "sizeAsStated": "length with the scabbard 35.0, width 6.2 cm",
-   "sizeFrom": "scaled: length with the scabbard 35.0 cm",
-   "sacred": false,
-   "weapon": true,
-   "rest": "lies flat on its back",
-   "below": 0,
-   "licence": "CC0 1.0",
-   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "the model's own record",
-   "author": "LWL-Archaeologie",
-   "holder": "LWL-Römermuseum, Haltern am See",
-   "number": null,
-   "link": "https://sketchfab.com/3d-models/a991ac44ee4048deb2c58cc7e797e4d9",
-   "record": null,
-   "date": "Around the beginning of the common era",
-   "place": "Found at Haltern am See, Germany",
-   "material": "Iron, silver, non-ferrous metal, wood, leather, enamel",
-   "unknown": null,
-   "note": null,
-   "faults": null,
-   "mark": null,
-   "source": null,
-   "onDisk": null,
-   "sourceTriangles": null,
-   "files": {
-    "far": {
-     "file": "web/pieces/a991ac44.far.glb",
-     "triangles": 4500,
-     "bytes": 203632
-    },
-    "near": {
-     "file": "web/pieces/a991ac44.glb",
-     "triangles": 149988,
-     "bytes": 4680688
-    },
-    "full": {
-     "file": "web/pieces/a991ac44.full.glb",
-     "triangles": 289988,
-     "bytes": 11127412
-    }
-   },
-   "made": null
-  },
-  {
-   "id": "e18defa7",
-   "model": null,
-   "title": "Shepherd’s axe of Tytus Chałubiński",
-   "titleAsGiven": null,
-   "room": "field",
-   "spot": 29,
-   "where": "field-west-6",
-   "height": 0.0229,
-   "width": 0.91,
-   "depth": 0.1564,
-   "sizeAsStated": "height 91, length of the axe head 16 cm",
-   "sizeFrom": "scaled: length 91 cm",
-   "sacred": false,
-   "weapon": true,
-   "rest": "lies flat",
-   "below": 0,
-   "licence": "CC0 1.0",
-   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "the model's own record",
-   "author": "Virtual Museums of Małopolska",
-   "holder": "Tatra Museum, Zakopane",
-   "number": "S/538/MT",
-   "link": "https://sketchfab.com/3d-models/e18defa79b1f4c6cb1075072bbdfa6d4",
-   "record": "https://muzea.malopolska.pl/en/objects-list/1983",
-   "date": "1868 or 1873",
-   "place": "Zakopane, Poland",
-   "material": "Wood, iron, brass",
-   "unknown": null,
-   "note": null,
-   "faults": "the four small rings on the shaft with their fastenings are copies of each other: probably rebuilt, not scanned",
-   "mark": null,
-   "source": null,
-   "onDisk": null,
-   "sourceTriangles": null,
-   "files": {
-    "far": {
-     "file": "web/pieces/e18defa7.far.glb",
-     "triangles": 4499,
-     "bytes": 84292
-    },
-    "near": {
-     "file": "web/pieces/e18defa7.glb",
-     "triangles": 120000,
-     "bytes": 2288112
-    },
-    "full": {
-     "file": "web/pieces/e18defa7.full.glb",
-     "triangles": 287094,
-     "bytes": 6599572
-    }
-   },
-   "made": null
-  },
-  {
-   "id": "be56fa25",
-   "model": null,
-   "title": "Walking stick with an axe for its handle",
-   "titleAsGiven": null,
-   "room": "field",
-   "spot": 36,
-   "where": "field-west-13",
-   "height": 0.0299,
-   "width": 0.725,
-   "depth": 0.1223,
-   "sizeAsStated": "length 72.5 cm, handle 13 cm",
-   "sizeFrom": "scaled: length 72.5 cm",
-   "sacred": false,
-   "weapon": true,
-   "rest": "lies flat, on the rings below the head",
-   "below": 0,
-   "licence": "CC0 1.0",
-   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "the model's own record",
-   "author": "Virtual Museums of Małopolska",
-   "holder": "Ethnographic Museum in Kraków",
-   "number": "27820/MEK",
-   "link": "https://sketchfab.com/3d-models/be56fa25167a44c0abe8c264b1beb519",
-   "record": "https://muzea.malopolska.pl/en/objects-list/1512",
-   "date": "1868",
-   "place": "Zakopane, Poland",
-   "material": "Sycamore maple, iron, steel, brass, gilding",
-   "unknown": null,
-   "note": null,
-   "faults": "the small rings and their fastenings are copies of each other: probably rebuilt, not scanned",
-   "mark": null,
-   "source": null,
-   "onDisk": null,
-   "sourceTriangles": null,
-   "files": {
-    "far": {
-     "file": "web/pieces/be56fa25.far.glb",
-     "triangles": 4496,
-     "bytes": 177516
-    },
-    "near": {
-     "file": "web/pieces/be56fa25.glb",
-     "triangles": 109998,
-     "bytes": 1776524
-    },
-    "full": {
-     "file": "web/pieces/be56fa25.full.glb",
-     "triangles": 145548,
-     "bytes": 5404876
-    }
-   },
-   "made": null
-  },
-  {
-   "id": "3056e857",
-   "model": null,
-   "title": "Breastplate of a hussar",
-   "titleAsGiven": null,
-   "room": "field",
-   "spot": 47,
-   "where": "field-herald-north",
-   "height": 0.423,
-   "width": 0.3653,
-   "depth": 0.1888,
-   "sizeAsStated": "42.3 x 35 cm",
-   "sizeFrom": "scaled: height 42.3 cm",
-   "sacred": false,
-   "weapon": true,
-   "rest": "does not stand by itself",
-   "below": 0,
-   "licence": "CC0 1.0",
-   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "the model's own record",
-   "author": "Cleveland Museum of Art",
-   "holder": "Cleveland Museum of Art",
-   "number": "1916.1521",
-   "link": "https://sketchfab.com/3d-models/3056e857cf244a3fb651f9d07a66c5a9",
-   "record": "https://clevelandart.org/art/1916.1521",
-   "date": "About 1580",
-   "place": "Augsburg, Germany, or Hungary",
-   "material": "Steel, partly gilded",
-   "unknown": null,
-   "note": null,
-   "faults": null,
-   "mark": null,
-   "source": null,
-   "onDisk": null,
-   "sourceTriangles": null,
-   "files": {
-    "far": {
-     "file": "web/pieces/3056e857.far.glb",
-     "triangles": 4470,
-     "bytes": 176020
-    },
-    "near": {
-     "file": "web/pieces/3056e857.glb",
-     "triangles": 109999,
-     "bytes": 2610560
-    },
-    "full": {
-     "file": "web/pieces/3056e857.full.glb",
-     "triangles": 112353,
-     "bytes": 7223824
-    }
-   },
-   "made": null
-  },
-  {
-   "id": "47bd6028",
-   "model": null,
-   "title": "Helmet with a beak",
-   "titleAsGiven": null,
-   "room": "field",
-   "spot": 48,
-   "where": "field-herald-south",
-   "height": 0.295,
-   "width": 0.2212,
-   "depth": 0.39,
-   "sizeAsStated": "length 39.0, width 20.0, height 26.0 cm; weight 2300 g",
-   "sizeFrom": "scaled: length 39.0 cm",
-   "sacred": false,
-   "weapon": true,
-   "rest": "does not stand level by itself: set down, it leans back by 18 degrees, for the rim lies 4 cm higher at the back; needs a post from inside",
-   "below": 0,
-   "licence": "CC BY 4.0",
-   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
-   "licenceRead": "the model's own record",
-   "author": "The Royal Armoury (Livrustkammaren)",
-   "holder": "The Royal Armoury (Livrustkammaren), Stockholm",
-   "number": "LRK 24718",
-   "link": "https://sketchfab.com/3d-models/47bd6028d3244fa5b698388a9a6dda38",
-   "record": "https://samlingar.shm.se/object/A3886277-344A-4BE8-9FD6-400736353AAA",
-   "date": "1530s",
-   "place": "Germany",
-   "material": "Steel",
-   "unknown": null,
-   "note": null,
-   "faults": "the photograph holds some reflections of the studio",
-   "mark": null,
-   "source": null,
-   "onDisk": null,
-   "sourceTriangles": null,
-   "files": {
-    "far": {
-     "file": "web/pieces/47bd6028.far.glb",
-     "triangles": 4928,
-     "bytes": 196876
-    },
-    "near": {
-     "file": "web/pieces/47bd6028.glb",
-     "triangles": 149992,
-     "bytes": 2943284
-    },
-    "full": {
-     "file": "web/pieces/47bd6028.full.glb",
-     "triangles": 290000,
-     "bytes": 6190396
-    }
-   },
-   "made": null
-  },
-  {
    "id": "c708ba67",
    "model": null,
    "title": "Apparatus for testing the composition of alloys",
@@ -18177,6 +17351,2926 @@
      "file": "web/pieces/6b6ecc33.full.glb",
      "triangles": 104587,
      "bytes": 5085664
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "e8c4a700",
+   "model": null,
+   "title": "Sabre of a Polish officer",
+   "titleAsGiven": null,
+   "room": "field",
+   "spot": 1,
+   "where": "field-east-1",
+   "height": 0.0249,
+   "width": 0.87,
+   "depth": 0.1122,
+   "sizeAsStated": "length 87 cm, blade 74.8 cm",
+   "sizeFrom": "scaled: length 87 cm",
+   "sacred": false,
+   "weapon": true,
+   "rest": "lies flat, on the guard",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Museum of Nowy Sącz Land",
+   "number": "MNS/2802/S",
+   "link": "https://sketchfab.com/3d-models/e8c4a70059ec44749a7cc413331bbe25",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2552",
+   "date": "1926",
+   "place": "Poland",
+   "material": "Steel, brass, wood, lizard skin, wire",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/e8c4a700.far.glb",
+     "triangles": 4000,
+     "bytes": 76536
+    },
+    "near": {
+     "file": "web/pieces/e8c4a700.glb",
+     "triangles": 119997,
+     "bytes": 1425416
+    },
+    "full": {
+     "file": "web/pieces/e8c4a700.full.glb",
+     "triangles": 289997,
+     "bytes": 3656224
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "58b2ee67",
+   "model": null,
+   "title": "Helmet of a Roman legionary",
+   "titleAsGiven": null,
+   "room": "field",
+   "spot": 2,
+   "where": "field-east-2",
+   "height": 0.2008,
+   "width": 0.2119,
+   "depth": 0.282,
+   "sizeAsStated": "height 20.0, width 21.0, length 28.2 cm",
+   "sizeFrom": "scaled: length 28.2 cm",
+   "sacred": false,
+   "weapon": true,
+   "rest": "stands on its rim; better on a round support from inside",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "LWL-Archaeologie",
+   "holder": "LWL-Römermuseum, Haltern am See",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/58b2ee67fbda4764a2c975ded8e46b96",
+   "record": null,
+   "date": "7 or 5 BCE to 9 or 16 CE",
+   "place": "Found at Haltern am See, Germany",
+   "material": "Non-ferrous metal",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/58b2ee67.far.glb",
+     "triangles": 4500,
+     "bytes": 138944
+    },
+    "near": {
+     "file": "web/pieces/58b2ee67.glb",
+     "triangles": 150000,
+     "bytes": 3092300
+    },
+    "full": {
+     "file": "web/pieces/58b2ee67.full.glb",
+     "triangles": 290000,
+     "bytes": 7637824
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "b30df99f",
+   "model": null,
+   "title": "Saw for cutting metal",
+   "titleAsGiven": null,
+   "room": "field",
+   "spot": 3,
+   "where": "field-east-3",
+   "height": 0.0548,
+   "width": 0.58,
+   "depth": 0.0729,
+   "sizeAsStated": "height 58 cm, width 5 cm",
+   "sizeFrom": "scaled: length 58 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies flat on the plate",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Marcin Mikuła Locksmithing Museum in Świątniki Górne",
+   "number": "M-N/20",
+   "link": "https://sketchfab.com/3d-models/b30df99f3f5a4e608672da5e2ca7b49f",
+   "record": "https://muzea.malopolska.pl/en/objects-list/89",
+   "date": "Early 20th century",
+   "place": "Świątniki Górne, Poland",
+   "material": "Steel, wood",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/b30df99f.far.glb",
+     "triangles": 4500,
+     "bytes": 150108
+    },
+    "near": {
+     "file": "web/pieces/b30df99f.glb",
+     "triangles": 110000,
+     "bytes": 1874740
+    },
+    "full": {
+     "file": "web/pieces/b30df99f.full.glb",
+     "triangles": 121334,
+     "bytes": 4450076
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "c1d459a7",
+   "model": null,
+   "title": "Sallet, a helmet of the late Middle Ages",
+   "titleAsGiven": null,
+   "room": "field",
+   "spot": 4,
+   "where": "field-east-4",
+   "height": 0.265,
+   "width": 0.2234,
+   "depth": 0.4033,
+   "sizeAsStated": "height 26.5, width 21.5 cm",
+   "sizeFrom": "scaled: height 26.5 cm",
+   "sacred": false,
+   "weapon": true,
+   "rest": "stands level by itself on its rim",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Museum of Kraków",
+   "number": "MHK 736/V",
+   "link": "https://sketchfab.com/3d-models/c1d459a7014442889b1729460b0e4228",
+   "record": "https://muzea.malopolska.pl/en/objects-list/30",
+   "date": "About 1470 to 1490",
+   "place": "Southern Germany",
+   "material": "Iron sheet",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/c1d459a7.far.glb",
+     "triangles": 4496,
+     "bytes": 141780
+    },
+    "near": {
+     "file": "web/pieces/c1d459a7.glb",
+     "triangles": 109999,
+     "bytes": 1575196
+    },
+    "full": {
+     "file": "web/pieces/c1d459a7.full.glb",
+     "triangles": 121249,
+     "bytes": 6086532
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "e35f1b04",
+   "model": null,
+   "title": "Spur of a rider",
+   "titleAsGiven": null,
+   "room": "field",
+   "spot": 5,
+   "where": "field-east-5",
+   "height": 0.0478,
+   "width": 0.0875,
+   "depth": 0.135,
+   "sizeAsStated": "length 13.5, width 8.5 cm; weight 113 g",
+   "sizeFrom": "scaled: length 13.5 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies on the bends of its two arms and on a buckle",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "LWL-Archaeologie",
+   "holder": "Gustav-Lübcke-Museum, Hamm",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/e35f1b04326e480fbe3568d64362b4ce",
+   "record": null,
+   "date": "13th century",
+   "place": "Found at Mark Castle in Hamm, Germany",
+   "material": "Bronze with gold plating",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/e35f1b04.far.glb",
+     "triangles": 4000,
+     "bytes": 153844
+    },
+    "near": {
+     "file": "web/pieces/e35f1b04.glb",
+     "triangles": 109992,
+     "bytes": 2954944
+    },
+    "full": {
+     "file": "web/pieces/e35f1b04.full.glb",
+     "triangles": 290000,
+     "bytes": 7054400
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "80f66f2d",
+   "model": null,
+   "title": "Takuba, a sword of the Tuareg",
+   "titleAsGiven": null,
+   "room": "field",
+   "spot": 6,
+   "where": "field-east-6",
+   "height": 0.0465,
+   "width": 0.91,
+   "depth": 0.1021,
+   "sizeAsStated": "length 91, blade 79 cm",
+   "sizeFrom": "scaled: length 91 cm",
+   "sacred": false,
+   "weapon": true,
+   "rest": "lies flat, on the guard and the pommel",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "African Museum, Olkusz",
+   "number": "MOK – M.O./A 156 (a-b)",
+   "link": "https://sketchfab.com/3d-models/80f66f2dc02c4e38aa26833386ed87e9",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1912",
+   "date": "Second half of the 20th century",
+   "place": "Niger or Algeria",
+   "material": "Iron, leather",
+   "unknown": null,
+   "note": null,
+   "faults": "the scan has only 21,670 triangles; its photograph carries the detail",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/80f66f2d.far.glb",
+     "triangles": 4500,
+     "bytes": 71680
+    },
+    "near": {
+     "file": "web/pieces/80f66f2d.glb",
+     "triangles": 21000,
+     "bytes": 709416
+    },
+    "full": {
+     "file": "web/pieces/80f66f2d.full.glb",
+     "triangles": 21670,
+     "bytes": 5855100
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "8e42185b",
+   "model": null,
+   "title": "Hoe",
+   "titleAsGiven": null,
+   "room": "field",
+   "spot": 7,
+   "where": "field-east-7",
+   "height": 0.1041,
+   "width": 0.815,
+   "depth": 0.2087,
+   "sizeAsStated": "82 x 24 cm",
+   "sizeFrom": "the scan's own numbers read as metres: 81.5 cm; the makers' second page states 82 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies on the side edge of the plate and on the end of the handle",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Galo Bertran, Burzon*Comenge, Giravolt",
+   "holder": "Museu Terra",
+   "number": "MT6642",
+   "link": "https://sketchfab.com/3d-models/8e42185b8ba64a28af6a0ad55a14dd60",
+   "record": "https://sketchfab.com/3d-models/52f0ea4dd4894abeb709da194c8bff62",
+   "date": "20th century",
+   "place": null,
+   "material": "Iron, wood",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/8e42185b.far.glb",
+     "triangles": 4500,
+     "bytes": 106796
+    },
+    "near": {
+     "file": "web/pieces/8e42185b.glb",
+     "triangles": 131890,
+     "bytes": 2501200
+    },
+    "full": {
+     "file": "web/pieces/8e42185b.full.glb",
+     "triangles": 199982,
+     "bytes": 6013228
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "ad883c25",
+   "model": "ad883c255ed4404da8a137ece987845d",
+   "title": "Pappenheimer helmet",
+   "titleAsGiven": "Pappenheimer helmet",
+   "room": "field",
+   "spot": 8,
+   "where": "field-east-8",
+   "height": 0.3166,
+   "width": 0.2502,
+   "depth": 0.395,
+   "sizeAsStated": "height 24 cm",
+   "sizeFrom": "size estimated: the 24 cm of the record are taken as the height from the top to the edge of the neck guard, without the long bar; the bowl is then about 22 cm across",
+   "sizeNote": null,
+   "sacred": false,
+   "game": false,
+   "weapon": true,
+   "grave": false,
+   "rest": "does not stand by itself, for the bar reaches lowest; needs a post from inside",
+   "hold": "From inside, on a post with a round head under the bowl.",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Museum of Nowy Sącz Land",
+   "number": "MNS/170/S",
+   "link": "https://sketchfab.com/3d-models/ad883c255ed4404da8a137ece987845d",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2551",
+   "date": "18th century",
+   "place": "Place not told",
+   "material": "Iron sheet, leather",
+   "unknown": "A letter, M or W, is stamped on the bar. Whose mark it is, is not told.",
+   "note": "The museum gives only a height of 24 centimetres. Here it is taken without the long bar. With the bar the helmet is about 32 centimetres high.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": 502152,
+   "needs": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/ad883c25.far.glb",
+     "triangles": 4698,
+     "bytes": 151860,
+     "pictureMemoryMB": 3,
+     "movedMm": 0.77
+    },
+    "near": {
+     "file": "web/pieces/ad883c25.glb",
+     "triangles": 87998,
+     "bytes": 1546768,
+     "pictureMemoryMB": 42.8,
+     "movedMm": 0.11
+    },
+    "full": {
+     "file": "web/pieces/ad883c25.full.glb",
+     "triangles": 289998,
+     "bytes": 4464324,
+     "pictureMemoryMB": 85.3,
+     "movedMm": null
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      90
+     ]
+    ],
+    "scale": 0.144659,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "f701fd9c",
+   "model": "f701fd9c63e84c9295b19845046059d6",
+   "title": "Spadroon, a sword for cutting and thrusting",
+   "titleAsGiven": "5 Ball Spadroon",
+   "room": "field",
+   "spot": 9,
+   "where": "field-east-9",
+   "height": 0.0619,
+   "width": 0.975,
+   "depth": 0.1127,
+   "sizeAsStated": "overall length 975 mm, blade 806 mm long and 27.4 mm wide, grip 108.4 mm",
+   "sizeFrom": "scaled: length 97.5 cm",
+   "sizeNote": null,
+   "sacred": false,
+   "game": false,
+   "weapon": true,
+   "grave": null,
+   "rest": "lies flat, on the guard",
+   "hold": "Under the blade near the hilt and under its last third; the grip behind the guard. In metres in the pose of the file: x -0.292: y 0.007 to 0.014, z 0.004 to 0.020; x 0.214: y 0.030 to 0.040, z -0.008 to 0.015.",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Oakeshott Institute",
+   "holder": "The Oakeshott Institute",
+   "number": "OC 035",
+   "link": "https://sketchfab.com/3d-models/f701fd9c63e84c9295b19845046059d6",
+   "record": null,
+   "date": "18th century",
+   "place": "Great Britain",
+   "material": "Not told; the blade looks like steel",
+   "unknown": "The maker is not told.",
+   "note": "The written measures that lie beside the sword in the 3D model are left out here.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": 81705,
+   "needs": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/f701fd9c.far.glb",
+     "triangles": 4699,
+     "bytes": 97632,
+     "pictureMemoryMB": 3,
+     "movedMm": 0.33
+    },
+    "near": {
+     "file": "web/pieces/f701fd9c.glb",
+     "triangles": 69999,
+     "bytes": 2213252,
+     "pictureMemoryMB": 48,
+     "movedMm": 0.01
+    },
+    "full": {
+     "file": "web/pieces/f701fd9c.full.glb",
+     "triangles": 81705,
+     "bytes": 7036920,
+     "pictureMemoryMB": 256,
+     "movedMm": null
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -105.46
+     ],
+     [
+      "y",
+      0.77
+     ],
+     [
+      "z",
+      2.74
+     ]
+    ],
+    "scale": 0.010062,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "clean"
+    ]
+   }
+  },
+  {
+   "id": "f29de046",
+   "model": null,
+   "title": "Dagger from Iran, with a half-moon pommel",
+   "titleAsGiven": null,
+   "room": "field",
+   "spot": 10,
+   "where": "field-east-10",
+   "height": 0.0493,
+   "width": 0.4636,
+   "depth": 0.0731,
+   "sizeAsStated": "18 1/4 in. (46.36 cm)",
+   "sizeFrom": "scaled: length 46.4 cm",
+   "sacred": false,
+   "weapon": true,
+   "rest": "lies flat, on the pommel and the point",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Minneapolis Institute of Art",
+   "holder": "Minneapolis Institute of Art",
+   "number": "76.73.6",
+   "link": "https://sketchfab.com/3d-models/f29de0460b704b7182a1a5495e915a97",
+   "record": "https://collections.artsmia.org/art/21293/dagger-persia",
+   "date": "900 to 400 BCE",
+   "place": "Luristan, Iran",
+   "material": "Bronze",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/f29de046.far.glb",
+     "triangles": 4592,
+     "bytes": 137424
+    },
+    "near": {
+     "file": "web/pieces/f29de046.glb",
+     "triangles": 60000,
+     "bytes": 1936688
+    },
+    "full": {
+     "file": "web/pieces/f29de046.full.glb",
+     "triangles": 63818,
+     "bytes": 7010380
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "24943783",
+   "model": null,
+   "title": "Shepherd’s knife of Jan Krzeptowski Sabała",
+   "titleAsGiven": null,
+   "room": "field",
+   "spot": 11,
+   "where": "field-east-11",
+   "height": 0.0225,
+   "width": 0.305,
+   "depth": 0.0402,
+   "sizeAsStated": "length 30.5 cm, blade 18.5 cm long and at most 3.5 cm wide",
+   "sizeFrom": "scaled: length 30.5 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies flat, on the handle",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Tatra Museum in Zakopane",
+   "number": "E/2616/MT",
+   "link": "https://sketchfab.com/3d-models/24943783d67445b2a7f07705011f351d",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1787",
+   "date": "19th century",
+   "place": "Tatra Mountains, Poland",
+   "material": "Steel, brass, yew wood",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/24943783.far.glb",
+     "triangles": 4000,
+     "bytes": 144452
+    },
+    "near": {
+     "file": "web/pieces/24943783.glb",
+     "triangles": 110000,
+     "bytes": 1898296
+    },
+    "full": {
+     "file": "web/pieces/24943783.full.glb",
+     "triangles": 250872,
+     "bytes": 4339516
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "4c7b26c8",
+   "model": "4c7b26c836da4de6b71750f2fc030411",
+   "title": "Smallsword with a silver hilt",
+   "titleAsGiven": "Boathilt Smallsword",
+   "room": "field",
+   "spot": 12,
+   "where": "field-east-12",
+   "height": 0.0649,
+   "width": 0.915,
+   "depth": 0.0819,
+   "sizeAsStated": "overall length 915 mm, blade 764 mm long and 15.9 mm wide, grip 80 mm; weight 458.7 g",
+   "sizeFrom": "scaled: length 91.5 cm",
+   "sizeNote": null,
+   "sacred": false,
+   "game": false,
+   "weapon": true,
+   "grave": null,
+   "rest": "lies flat, on the guard",
+   "hold": "Under the blade near the hilt and under its last third; the grip behind the guard. In metres in the pose of the file: x -0.275: y 0.005 to 0.009, z -0.007 to -0.001; x 0.238: y 0.023 to 0.031, z -0.009 to 0.002.",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Oakeshott Institute",
+   "holder": "The Oakeshott Institute",
+   "number": "OC 028",
+   "link": "https://sketchfab.com/3d-models/4c7b26c836da4de6b71750f2fc030411",
+   "record": null,
+   "date": "18th century",
+   "place": "Blade from Solingen, Germany",
+   "material": "Silver; the blade looks like steel",
+   "unknown": "The maker of the hilt is not told.",
+   "note": "The scale bar that lies beside the sword in the 3D model is left out here.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": 20532,
+   "needs": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/4c7b26c8.far.glb",
+     "triangles": 4700,
+     "bytes": 86752,
+     "pictureMemoryMB": 3,
+     "movedMm": 0.22
+    },
+    "near": {
+     "file": "web/pieces/4c7b26c8.glb",
+     "triangles": 20532,
+     "bytes": 1346048,
+     "pictureMemoryMB": 48,
+     "movedMm": 0
+    },
+    "full": {
+     "file": "web/pieces/4c7b26c8.full.glb",
+     "triangles": 20532,
+     "bytes": 4511412,
+     "pictureMemoryMB": 256,
+     "movedMm": null
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -68.25
+     ],
+     [
+      "y",
+      -0.33
+     ],
+     [
+      "z",
+      1.64
+     ]
+    ],
+    "scale": 0.010004,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "clean"
+    ]
+   }
+  },
+  {
+   "id": "2e3160e8",
+   "model": "2e3160e891ac448b91056eeb6a1826f3",
+   "title": "Copper dagger from a cave",
+   "titleAsGiven": "Dagger",
+   "room": "field",
+   "spot": 14,
+   "where": "field-east-14",
+   "height": 0.0064,
+   "width": 0.15,
+   "depth": 0.0439,
+   "sizeAsStated": "length 15, width 4.5, thickness 0.8 cm",
+   "sizeFrom": "scaled: length 15 cm",
+   "sizeNote": null,
+   "sacred": false,
+   "game": false,
+   "weapon": true,
+   "grave": null,
+   "rest": "lies flat",
+   "hold": "Under the middle rib, near the holes and before the point. In metres in the pose of the file: x -0.033: y 0 to 0.005, z -0.012 to 0.013; x 0.027: y 0 to 0.006, z -0.021 to 0.022.",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Archaeological Museum in Kraków",
+   "number": "MAK/N/85:1",
+   "link": "https://sketchfab.com/3d-models/2e3160e891ac448b91056eeb6a1826f3",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1469",
+   "date": "About 4600 BCE",
+   "place": "Found in the Ciemna Cave, Poland",
+   "material": "Copper",
+   "unknown": "Nobody knows whether it was given to a dead person or came into the cave in another way.",
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": 282872,
+   "needs": "shine-3.patch",
+   "files": {
+    "far": {
+     "file": "web/pieces/2e3160e8.far.glb",
+     "triangles": 4700,
+     "bytes": 180564,
+     "pictureMemoryMB": 3,
+     "movedMm": 0.13
+    },
+    "near": {
+     "file": "web/pieces/2e3160e8.glb",
+     "triangles": 30000,
+     "bytes": 2764496,
+     "pictureMemoryMB": 48,
+     "movedMm": 0.05
+    },
+    "full": {
+     "file": "web/pieces/2e3160e8.full.glb",
+     "triangles": 282872,
+     "bytes": 14395472,
+     "pictureMemoryMB": 256,
+     "movedMm": null
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      173.95
+     ],
+     [
+      "y",
+      1.4
+     ],
+     [
+      "z",
+      -179.44
+     ]
+    ],
+    "scale": 0.620062,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "ef735474",
+   "model": null,
+   "title": "Parade shield of King Erik XIV",
+   "titleAsGiven": null,
+   "room": "field",
+   "spot": 15,
+   "where": "field-east-15",
+   "height": 0.58,
+   "width": 0.5792,
+   "depth": 0.2218,
+   "sizeAsStated": "diameter 58 cm; weight 4143 g",
+   "sizeFrom": "scaled: diameter 58 cm",
+   "sacred": false,
+   "weapon": true,
+   "rest": "stands on its edge: must be held",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Royal Armoury (Livrustkammaren)",
+   "holder": "The Royal Armoury (Livrustkammaren), Stockholm",
+   "number": "LRK 26089",
+   "link": "https://sketchfab.com/3d-models/ef735474305b4d3593c9d47ebd823f13",
+   "record": "https://samlingar.shm.se/object/D1674011-6072-4725-BE92-F8159F7C6FFE",
+   "date": "1562",
+   "place": "Arboga, Sweden, and Antwerp",
+   "material": "Steel, gilding, velvet",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/ef735474.far.glb",
+     "triangles": 4940,
+     "bytes": 217564
+    },
+    "near": {
+     "file": "web/pieces/ef735474.glb",
+     "triangles": 185964,
+     "bytes": 4440904
+    },
+    "full": {
+     "file": "web/pieces/ef735474.full.glb",
+     "triangles": 290000,
+     "bytes": 9910192
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "773b460c",
+   "model": "773b460c8caf4655a1afe58765d5f3eb",
+   "title": "Iron helmet with a neck guard",
+   "titleAsGiven": "Casc i clatellera, Museu de Lleida",
+   "room": "field",
+   "spot": 16,
+   "where": "field-east-16",
+   "height": 0.2204,
+   "width": 0.2092,
+   "depth": 0.255,
+   "sizeAsStated": null,
+   "sizeFrom": "the 3D model has its own scale in centimetres; no page states a size",
+   "sizeNote": null,
+   "sacred": false,
+   "game": false,
+   "weapon": true,
+   "grave": true,
+   "rest": "does not stand level by itself; needs a post from inside",
+   "hold": "From inside, on a post with a round head under the bowl.",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Aleix Barberà, Giravolt",
+   "holder": "Museu de Lleida",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/773b460c8caf4655a1afe58765d5f3eb",
+   "record": "http://museudelleida.cat/collection/edat-del-ferro-i-estat-ilerget/",
+   "date": "4th century BCE or early 3rd century BCE",
+   "place": "Found at La Pedrera, near Lleida, Spain",
+   "material": "Iron",
+   "unknown": "The name of the wearer is not known.",
+   "note": "No page gives a size. The size shown is that of the 3D model.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": 350000,
+   "needs": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/773b460c.far.glb",
+     "triangles": 4696,
+     "bytes": 179536,
+     "pictureMemoryMB": 3,
+     "movedMm": 0.4
+    },
+    "near": {
+     "file": "web/pieces/773b460c.glb",
+     "triangles": 88000,
+     "bytes": 2319168,
+     "pictureMemoryMB": 48,
+     "movedMm": 0.06
+    },
+    "full": {
+     "file": "web/pieces/773b460c.full.glb",
+     "triangles": 290000,
+     "bytes": 7461732,
+     "pictureMemoryMB": 256,
+     "movedMm": null
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      -90
+     ]
+    ],
+    "scale": 0.010001,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "9ee22268",
+   "model": "9ee2226869394808b40fc4395c97d51f",
+   "title": "Hilt of a warrior’s sword",
+   "titleAsGiven": "Sword No. 1",
+   "room": "field",
+   "spot": 17,
+   "where": "field-east-17",
+   "height": 0.0371,
+   "width": 0.2286,
+   "depth": 0.1088,
+   "sizeAsStated": "whole sword 80 cm long as preserved, blade 63 cm long and 3.9 cm wide, grip 17.1 cm, guard 10.1 cm wide; weight 570 g",
+   "sizeFrom": "the 3D model has its own scale in millimetres; its guard measures 10.9 cm against 10.1 cm in the record",
+   "sizeNote": null,
+   "sacred": false,
+   "game": false,
+   "weapon": true,
+   "grave": true,
+   "rest": "lies flat, on the pommel and the guard",
+   "hold": "Only on the bare iron: under the piece of the blade, which has holes, and under the bar of the grip; the guard and the pommel carry the silver. In metres in the pose of the file: x -0.078: y 0.009 to 0.014, z -0.024 to 0.020; x 0.014: y 0.014 to 0.019, z -0.010 to 0.007.",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Archaeological Museum in Kraków",
+   "number": "MAK/3744",
+   "link": "https://sketchfab.com/3d-models/9ee2226869394808b40fc4395c97d51f",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1531",
+   "date": "Second half of the 10th century",
+   "place": "Probably Rhineland, Germany; found at Pidhirtsi, Ukraine",
+   "material": "Iron, silver, copper",
+   "unknown": "The names of the smith and of the dead are not known.",
+   "note": "The 3D model shows only the hilt and the beginning of the blade. The whole sword is 80 centimetres long.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": 271692,
+   "needs": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/9ee22268.far.glb",
+     "triangles": 4700,
+     "bytes": 217288,
+     "pictureMemoryMB": 3,
+     "movedMm": 0.43
+    },
+    "near": {
+     "file": "web/pieces/9ee22268.glb",
+     "triangles": 60000,
+     "bytes": 1782828,
+     "pictureMemoryMB": 48,
+     "movedMm": 0.08
+    },
+    "full": {
+     "file": "web/pieces/9ee22268.full.glb",
+     "triangles": 271692,
+     "bytes": 4609392,
+     "pictureMemoryMB": 170.7,
+     "movedMm": null
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -175.03
+     ],
+     [
+      "y",
+      -86.67
+     ],
+     [
+      "z",
+      86.61
+     ]
+    ],
+    "scale": 0.001,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "5ac9bfc3",
+   "model": "5ac9bfc3ffda47f4b84ff3eda8c796ad",
+   "title": "Bronze sword with two spirals",
+   "titleAsGiven": "Sword",
+   "room": "field",
+   "spot": 18,
+   "where": "field-east-18",
+   "height": 0.0238,
+   "width": 0.537,
+   "depth": 0.0669,
+   "sizeAsStated": "length 53.7 cm, blade 42.0 cm long and 3.9 cm wide; weight 0.67 kg",
+   "sizeFrom": "scaled: length 53.7 cm",
+   "sizeNote": null,
+   "sacred": false,
+   "game": false,
+   "weapon": true,
+   "grave": false,
+   "rest": "lies flat, on the grip and the blade",
+   "hold": "Under the blade near the hilt and under its last third; not at the spirals. In metres in the pose of the file: x -0.140: y 0.002 to 0.007, z -0.013 to 0.013; x 0.118: y 0.006 to 0.013, z -0.015 to 0.018.",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Archaeological Museum in Kraków",
+   "number": "MAK/10034",
+   "link": "https://sketchfab.com/3d-models/5ac9bfc3ffda47f4b84ff3eda8c796ad",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1461",
+   "date": "8th century BCE",
+   "place": "Northeastern Alps; found at Nieczajna, Poland",
+   "material": "Bronze",
+   "unknown": "The maker is not known.",
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": 282820,
+   "needs": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/5ac9bfc3.far.glb",
+     "triangles": 4699,
+     "bytes": 101272,
+     "pictureMemoryMB": 3,
+     "movedMm": 0.17
+    },
+    "near": {
+     "file": "web/pieces/5ac9bfc3.glb",
+     "triangles": 50000,
+     "bytes": 1526468,
+     "pictureMemoryMB": 48,
+     "movedMm": 0.04
+    },
+    "full": {
+     "file": "web/pieces/5ac9bfc3.full.glb",
+     "triangles": 282820,
+     "bytes": 10865028,
+     "pictureMemoryMB": 170.7,
+     "movedMm": null
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      1.72
+     ],
+     [
+      "y",
+      -0.16
+     ],
+     [
+      "z",
+      1.01
+     ]
+    ],
+    "scale": 0.001003,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "ed68431d",
+   "model": "ed68431d6da048b5ba472c1de987e08f",
+   "title": "Japanese helmet with horns",
+   "titleAsGiven": "Samurai helmet",
+   "room": "field",
+   "spot": 19,
+   "where": "field-east-19",
+   "height": 0.3282,
+   "width": 0.44,
+   "depth": 0.3556,
+   "sizeAsStated": null,
+   "sizeFrom": "size estimated: the page states no size; set so that the bowl is about 22 cm wide",
+   "sizeNote": null,
+   "sacred": false,
+   "game": false,
+   "weapon": true,
+   "grave": null,
+   "rest": "stands on the lower rim of its neck guard",
+   "hold": "From inside, on a post with a round head under the bowl; the neck guard hangs free.",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Watt Institution",
+   "holder": "The Watt Institution, Greenock",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/ed68431d6da048b5ba472c1de987e08f",
+   "record": null,
+   "date": "Date not told",
+   "place": "Japan",
+   "material": "Copper horns; the other materials are not told",
+   "unknown": "The page tells neither the maker nor the date, nor the family of the badge.",
+   "note": "The page of the 3D model gives no size. It is shown at an estimated size, 44 centimetres wide.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": 210156,
+   "needs": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/ed68431d.far.glb",
+     "triangles": 4986,
+     "bytes": 258828,
+     "pictureMemoryMB": 3,
+     "movedMm": 2.85
+    },
+    "near": {
+     "file": "web/pieces/ed68431d.glb",
+     "triangles": 150110,
+     "bytes": 2243480,
+     "pictureMemoryMB": 42.6,
+     "movedMm": 0.18
+    },
+    "full": {
+     "file": "web/pieces/ed68431d.full.glb",
+     "triangles": 210156,
+     "bytes": 4007940,
+     "pictureMemoryMB": 176,
+     "movedMm": null
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": 0.069625,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "b1a48313",
+   "model": "b1a483137f7e43e39fcec064af4d7ac2",
+   "title": "Copper pickaxe",
+   "titleAsGiven": "Copper pickaxe",
+   "room": "field",
+   "spot": 20,
+   "where": "field-east-20",
+   "height": 0.0436,
+   "width": 0.15,
+   "depth": 0.0494,
+   "sizeAsStated": "height 4 cm, length 15 cm",
+   "sizeFrom": "scaled: length 15 cm",
+   "sizeNote": null,
+   "sacred": false,
+   "game": false,
+   "weapon": true,
+   "grave": false,
+   "rest": "stands on its collar and leans by 2 degrees",
+   "hold": "Under the two arms, beside the collar.",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Archaeological Museum in Kraków",
+   "number": "KK-8/1",
+   "link": "https://sketchfab.com/3d-models/b1a483137f7e43e39fcec064af4d7ac2",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2144",
+   "date": "About 4500 BCE",
+   "place": "Found at Kraków, Poland",
+   "material": "Copper",
+   "unknown": "The maker is not known.",
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": 208082,
+   "needs": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/b1a48313.far.glb",
+     "triangles": 4696,
+     "bytes": 140908,
+     "pictureMemoryMB": 3,
+     "movedMm": 0.26
+    },
+    "near": {
+     "file": "web/pieces/b1a48313.glb",
+     "triangles": 29996,
+     "bytes": 1382256,
+     "pictureMemoryMB": 48,
+     "movedMm": 0.13
+    },
+    "full": {
+     "file": "web/pieces/b1a48313.full.glb",
+     "triangles": 208082,
+     "bytes": 3784124,
+     "pictureMemoryMB": 170.7,
+     "movedMm": null
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      178.74
+     ],
+     [
+      "y",
+      0.02
+     ],
+     [
+      "z",
+      -178.55
+     ]
+    ],
+    "scale": 0.003218,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "b52dd3d8",
+   "model": "b52dd3d83d44491fadd4261b533a3c4d",
+   "title": "English hanger in its scabbard",
+   "titleAsGiven": "18th Century English Hanger",
+   "room": "field",
+   "spot": 21,
+   "where": "field-east-21",
+   "height": 0.1072,
+   "width": 0.865,
+   "depth": 0.1197,
+   "sizeAsStated": "overall length 852 mm, blade 712 mm long and 35.5 mm wide, grip 105 mm, guard 82.7 mm wide; weight 674 g",
+   "sizeFrom": "the 3D model has its own scale in centimetres: 86.7 cm with the scabbard, against 85.2 cm for the sword alone",
+   "sizeNote": null,
+   "sacred": false,
+   "game": false,
+   "weapon": true,
+   "grave": null,
+   "rest": "lies flat, on the guard and the scabbard",
+   "hold": "Under the scabbard behind the rings and under its last third; not at the rings. In metres in the pose of the file: x -0.225: y 0.001 to 0.019, z -0.015 to 0.022; x 0.086: y 0.016 to 0.035, z -0.007 to 0.031.",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Oakeshott Institute",
+   "holder": "The Oakeshott Institute",
+   "number": "OC059",
+   "link": "https://sketchfab.com/3d-models/b52dd3d83d44491fadd4261b533a3c4d",
+   "record": null,
+   "date": "1795",
+   "place": "London, England",
+   "material": "Silver; the blade and the scabbard are not described",
+   "unknown": "The maker and the first owner are not told.",
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": 72268,
+   "needs": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/b52dd3d8.far.glb",
+     "triangles": 4699,
+     "bytes": 143756,
+     "pictureMemoryMB": 3,
+     "movedMm": 0.44
+    },
+    "near": {
+     "file": "web/pieces/b52dd3d8.glb",
+     "triangles": 72268,
+     "bytes": 1835304,
+     "pictureMemoryMB": 48.1,
+     "movedMm": 0
+    },
+    "full": {
+     "file": "web/pieces/b52dd3d8.full.glb",
+     "triangles": 72268,
+     "bytes": 6369776,
+     "pictureMemoryMB": 170.6,
+     "movedMm": null
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -69.98
+     ],
+     [
+      "y",
+      -0.87
+     ],
+     [
+      "z",
+      1.97
+     ]
+    ],
+    "scale": 0.009994,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "5f95983e",
+   "model": "5f95983e06b24338b27d23a3c4969911",
+   "title": "Corinthian helmet",
+   "titleAsGiven": "2024.63 Corinthian Helm",
+   "room": "field",
+   "spot": 22,
+   "where": "field-east-22",
+   "height": 0.2518,
+   "width": 0.1979,
+   "depth": 0.27,
+   "sizeAsStated": "overall 23.5 x 19.5 x 27 cm",
+   "sizeFrom": "scaled: depth 27 cm",
+   "sizeNote": "As it is held in the 3D model it is about 25 cm high.",
+   "sacred": false,
+   "game": false,
+   "weapon": true,
+   "grave": null,
+   "rest": "does not stand level by itself: it would rest on its cheek pieces and the rim behind; needs a post from inside",
+   "hold": "From inside, on a post with a round head under the bowl.",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Cleveland Museum of Art",
+   "holder": "Cleveland Museum of Art",
+   "number": "2024.63",
+   "link": "https://sketchfab.com/3d-models/5f95983e06b24338b27d23a3c4969911",
+   "record": "https://clevelandart.org/art/2024.63",
+   "date": "About 625 to 550 BCE",
+   "place": "Greece",
+   "material": "Bronze",
+   "unknown": "The maker is not known. The museum’s record does not say where it was found.",
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": 171626,
+   "needs": "shine-3.patch",
+   "files": {
+    "far": {
+     "file": "web/pieces/5f95983e.far.glb",
+     "triangles": 4698,
+     "bytes": 248772,
+     "pictureMemoryMB": 3,
+     "movedMm": 0.7
+    },
+    "near": {
+     "file": "web/pieces/5f95983e.glb",
+     "triangles": 80000,
+     "bytes": 3499832,
+     "pictureMemoryMB": 48,
+     "movedMm": 0.1
+    },
+    "full": {
+     "file": "web/pieces/5f95983e.full.glb",
+     "triangles": 171626,
+     "bytes": 20948948,
+     "pictureMemoryMB": 256,
+     "movedMm": null
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": 1.007429,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "420f3f0e",
+   "model": "420f3f0eb81a4510a9ee16916c9e8ed7",
+   "title": "Double axe from Crete",
+   "titleAsGiven": "Minoan double axe",
+   "room": "field",
+   "spot": 23,
+   "where": "field-east-23",
+   "height": 0.0273,
+   "width": 0.175,
+   "depth": 0.0573,
+   "sizeAsStated": "depth 0.026, height 0.056, width 0.175 m",
+   "sizeFrom": "scaled: length 17.5 cm",
+   "sizeNote": null,
+   "sacred": false,
+   "game": false,
+   "weapon": true,
+   "grave": null,
+   "rest": "lies flat",
+   "hold": "Under the two arms, beside the hole. In metres in the pose of the file: x -0.052: y 0.009 to 0.022, z -0.026 to 0.027; x 0.052: y 0.006 to 0.020, z -0.026 to 0.025.",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Jennifer Wexler, for the Fitzwilliam Museum",
+   "holder": "Fitzwilliam Museum, Cambridge",
+   "number": "GR.20.1901",
+   "link": "https://sketchfab.com/3d-models/420f3f0eb81a4510a9ee16916c9e8ed7",
+   "record": "http://data.fitzmuseum.cam.ac.uk/id/object/67468",
+   "date": "2000 to 1401 BCE",
+   "place": "Found near Kritsa, Crete, Greece",
+   "material": "Bronze",
+   "unknown": "The maker is not known.",
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": 223320,
+   "needs": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/420f3f0e.far.glb",
+     "triangles": 4700,
+     "bytes": 147628,
+     "pictureMemoryMB": 3,
+     "movedMm": 0.14
+    },
+    "near": {
+     "file": "web/pieces/420f3f0e.glb",
+     "triangles": 34000,
+     "bytes": 1156868,
+     "pictureMemoryMB": 42.7,
+     "movedMm": 0.05
+    },
+    "full": {
+     "file": "web/pieces/420f3f0e.full.glb",
+     "triangles": 223320,
+     "bytes": 5555404,
+     "pictureMemoryMB": 85.3,
+     "movedMm": null
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      55.73
+     ],
+     [
+      "y",
+      -2.69
+     ],
+     [
+      "z",
+      -10.21
+     ]
+    ],
+    "scale": 0.035742,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "7c0316ff",
+   "model": null,
+   "title": "Sword of the Bronze Age",
+   "titleAsGiven": null,
+   "room": "field",
+   "spot": 24,
+   "where": "field-west-1",
+   "height": 0.0503,
+   "width": 0.726,
+   "depth": 0.0527,
+   "sizeAsStated": "blade 61.2 cm, grip 11.4 cm, pommel 4.99 cm across (written in the 3D model)",
+   "sizeFrom": "scaled: blade and grip together 72.6 cm",
+   "sacred": false,
+   "weapon": true,
+   "rest": "lies flat, on the pommel and the point",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Oakeshott Institute",
+   "holder": "The Oakeshott Institute",
+   "number": "OC078",
+   "link": "https://sketchfab.com/3d-models/7c0316ffbfd34c2393fbb4e7663e11aa",
+   "record": null,
+   "date": "15th century BCE",
+   "place": "Northern Europe",
+   "material": "Bronze",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/7c0316ff.far.glb",
+     "triangles": 3500,
+     "bytes": 69164
+    },
+    "near": {
+     "file": "web/pieces/7c0316ff.glb",
+     "triangles": 90000,
+     "bytes": 1740764
+    },
+    "full": {
+     "file": "web/pieces/7c0316ff.full.glb",
+     "triangles": 100434,
+     "bytes": 5754052
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "c4bd0761",
+   "model": null,
+   "title": "Closed helmet",
+   "titleAsGiven": null,
+   "room": "field",
+   "spot": 25,
+   "where": "field-west-2",
+   "height": 0.3893,
+   "width": 0.2377,
+   "depth": 0.3273,
+   "sizeAsStated": "height 34, width 33.5, length 23 cm",
+   "sizeFrom": "the scan's own numbers read as millimetres; the museum's width and length, exchanged, agree with it within 4 %",
+   "sacred": false,
+   "weapon": true,
+   "rest": "does not stand level by itself: the collar is lower in front",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Wawel Royal Castle – National Art Collection",
+   "number": "ZKWawel 489",
+   "link": "https://sketchfab.com/3d-models/c4bd07612f424fcd9f516cbccc2554e6",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1251",
+   "date": "End of the 16th century",
+   "place": "Germany",
+   "material": "Steel, leather, traces of gilding",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/c4bd0761.far.glb",
+     "triangles": 4494,
+     "bytes": 193116
+    },
+    "near": {
+     "file": "web/pieces/c4bd0761.glb",
+     "triangles": 88000,
+     "bytes": 1894228
+    },
+    "full": {
+     "file": "web/pieces/c4bd0761.full.glb",
+     "triangles": 90000,
+     "bytes": 5585508
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "1a1dd0ef",
+   "model": null,
+   "title": "Hatchet of the pioneers, model 1889",
+   "titleAsGiven": null,
+   "room": "field",
+   "spot": 26,
+   "where": "field-west-3",
+   "height": 0.0232,
+   "width": 0.622,
+   "depth": 0.1304,
+   "sizeAsStated": "blade 44.5 cm long, 5.5 cm wide",
+   "sizeFrom": "scaled: blade 44.5 cm",
+   "sacred": false,
+   "weapon": true,
+   "rest": "lies flat",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Ignacy Łukasiewicz Regional Museum in Gorlice",
+   "number": "MRG PTTK, KW nr 483",
+   "link": "https://sketchfab.com/3d-models/1a1dd0efe1cc4a5384f50351b9af5b16",
+   "record": "https://muzea.malopolska.pl/en/objects-list/4064",
+   "date": "1889 to 1915",
+   "place": "Austria-Hungary",
+   "material": "Steel",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/1a1dd0ef.far.glb",
+     "triangles": 4000,
+     "bytes": 159904
+    },
+    "near": {
+     "file": "web/pieces/1a1dd0ef.glb",
+     "triangles": 110000,
+     "bytes": 2985432
+    },
+    "full": {
+     "file": "web/pieces/1a1dd0ef.full.glb",
+     "triangles": 290000,
+     "bytes": 7368884
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "42c25921",
+   "model": null,
+   "title": "Bit for a horse",
+   "titleAsGiven": null,
+   "room": "field",
+   "spot": 27,
+   "where": "field-west-4",
+   "height": 0.0172,
+   "width": 0.1477,
+   "depth": 0.1234,
+   "sizeAsStated": "length 25.4, diameter of the ring 5.3 cm",
+   "sizeFrom": "scaled: outer diameter of the rings 5.3 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies flat",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Museum of Tarnów Land",
+   "number": "MT-E/3587",
+   "link": "https://sketchfab.com/3d-models/42c25921412149fbaba056315ac36100",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1438",
+   "date": "Second half of the 20th century",
+   "place": "Romania",
+   "material": "Brass",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/42c25921.far.glb",
+     "triangles": 4500,
+     "bytes": 156236
+    },
+    "near": {
+     "file": "web/pieces/42c25921.glb",
+     "triangles": 110000,
+     "bytes": 2301792
+    },
+    "full": {
+     "file": "web/pieces/42c25921.full.glb",
+     "triangles": 144948,
+     "bytes": 6895200
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "a991ac44",
+   "model": null,
+   "title": "Roman dagger with its scabbard",
+   "titleAsGiven": null,
+   "room": "field",
+   "spot": 28,
+   "where": "field-west-5",
+   "height": 0.0251,
+   "width": 0.35,
+   "depth": 0.084,
+   "sizeAsStated": "length with the scabbard 35.0, width 6.2 cm",
+   "sizeFrom": "scaled: length with the scabbard 35.0 cm",
+   "sacred": false,
+   "weapon": true,
+   "rest": "lies flat on its back",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "LWL-Archaeologie",
+   "holder": "LWL-Römermuseum, Haltern am See",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/a991ac44ee4048deb2c58cc7e797e4d9",
+   "record": null,
+   "date": "Around the beginning of the common era",
+   "place": "Found at Haltern am See, Germany",
+   "material": "Iron, silver, non-ferrous metal, wood, leather, enamel",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/a991ac44.far.glb",
+     "triangles": 4500,
+     "bytes": 203632
+    },
+    "near": {
+     "file": "web/pieces/a991ac44.glb",
+     "triangles": 149988,
+     "bytes": 4680688
+    },
+    "full": {
+     "file": "web/pieces/a991ac44.full.glb",
+     "triangles": 289988,
+     "bytes": 11127412
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "e18defa7",
+   "model": null,
+   "title": "Shepherd’s axe of Tytus Chałubiński",
+   "titleAsGiven": null,
+   "room": "field",
+   "spot": 29,
+   "where": "field-west-6",
+   "height": 0.0229,
+   "width": 0.91,
+   "depth": 0.1564,
+   "sizeAsStated": "height 91, length of the axe head 16 cm",
+   "sizeFrom": "scaled: length 91 cm",
+   "sacred": false,
+   "weapon": true,
+   "rest": "lies flat",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Tatra Museum, Zakopane",
+   "number": "S/538/MT",
+   "link": "https://sketchfab.com/3d-models/e18defa79b1f4c6cb1075072bbdfa6d4",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1983",
+   "date": "1868 or 1873",
+   "place": "Zakopane, Poland",
+   "material": "Wood, iron, brass",
+   "unknown": null,
+   "note": null,
+   "faults": "the four small rings on the shaft with their fastenings are copies of each other: probably rebuilt, not scanned",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/e18defa7.far.glb",
+     "triangles": 4499,
+     "bytes": 84292
+    },
+    "near": {
+     "file": "web/pieces/e18defa7.glb",
+     "triangles": 120000,
+     "bytes": 2288112
+    },
+    "full": {
+     "file": "web/pieces/e18defa7.full.glb",
+     "triangles": 287094,
+     "bytes": 6599572
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "83653ded",
+   "model": "83653dedd0454a4cbcc9456bbcb31c6b",
+   "title": "Flintlock pistol from the Balkans",
+   "titleAsGiven": "Pistol",
+   "room": "field",
+   "spot": 30,
+   "where": "field-west-7",
+   "height": 0.0631,
+   "width": 0.5,
+   "depth": 0.1613,
+   "sizeAsStated": "length 50 cm, barrel 33.3 cm, calibre 17 mm",
+   "sizeFrom": "scaled: length 50 cm",
+   "sizeNote": null,
+   "sacred": false,
+   "game": false,
+   "weapon": true,
+   "grave": false,
+   "rest": "lies flat on its side",
+   "hold": "Under the barrel near its middle and under the stock behind the lock. In metres in the pose of the file: x 0.070: y 0.005 to 0.030, z -0.052 to -0.019; x -0.170: y 0.009 to 0.043, z -0.024 to 0.019.",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Museum of Nowy Sącz Land",
+   "number": "MNS/584/S",
+   "link": "https://sketchfab.com/3d-models/83653dedd0454a4cbcc9456bbcb31c6b",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2548",
+   "date": "About 1830 and about 1900",
+   "place": "Balkans",
+   "material": "Wood, metal, brass",
+   "unknown": "Who put it together is not told.",
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": 280487,
+   "needs": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/83653ded.far.glb",
+     "triangles": 4698,
+     "bytes": 145960,
+     "pictureMemoryMB": 3,
+     "movedMm": 0.37
+    },
+    "near": {
+     "file": "web/pieces/83653ded.glb",
+     "triangles": 60000,
+     "bytes": 2228316,
+     "pictureMemoryMB": 48,
+     "movedMm": 0.06
+    },
+    "full": {
+     "file": "web/pieces/83653ded.full.glb",
+     "triangles": 280487,
+     "bytes": 8521796,
+     "pictureMemoryMB": 256,
+     "movedMm": null
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -86.33
+     ],
+     [
+      "y",
+      0.08
+     ],
+     [
+      "z",
+      -2.61
+     ]
+    ],
+    "scale": 0.006033,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "788f7de1",
+   "model": "788f7de1e65a40d88e103a2424847e3c",
+   "title": "Pistol with two barrels",
+   "titleAsGiven": "Percussion-cap pistol",
+   "room": "field",
+   "spot": 31,
+   "where": "field-west-8",
+   "height": 0.0521,
+   "width": 0.35,
+   "depth": 0.1603,
+   "sizeAsStated": "height 14 cm, length 35 cm",
+   "sizeFrom": "scaled: length 35 cm",
+   "sizeNote": null,
+   "sacred": false,
+   "game": false,
+   "weapon": true,
+   "grave": false,
+   "rest": "lies flat on its side",
+   "hold": "Under the barrels near their middle and under the grip. In metres in the pose of the file: x -0.105: y 0.002 to 0.036, z -0.056 to -0.035; x 0.105: y 0.009 to 0.040, z -0.033 to 0.011.",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Irena and Mieczysław Mazaraki Museum in Chrzanów",
+   "number": "MCh-H/273",
+   "link": "https://sketchfab.com/3d-models/788f7de1e65a40d88e103a2424847e3c",
+   "record": "https://muzea.malopolska.pl/en/objects-list/500",
+   "date": "About 1840",
+   "place": "Paris, France",
+   "material": "Wood, steel, silver",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": 135712,
+   "needs": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/788f7de1.far.glb",
+     "triangles": 4700,
+     "bytes": 138860,
+     "pictureMemoryMB": 3,
+     "movedMm": 0.32
+    },
+    "near": {
+     "file": "web/pieces/788f7de1.glb",
+     "triangles": 60000,
+     "bytes": 1717048,
+     "pictureMemoryMB": 48,
+     "movedMm": 0.04
+    },
+    "full": {
+     "file": "web/pieces/788f7de1.full.glb",
+     "triangles": 135712,
+     "bytes": 6285404,
+     "pictureMemoryMB": 256,
+     "movedMm": null
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -96.53
+     ],
+     [
+      "y",
+      0.14
+     ],
+     [
+      "z",
+      -177.52
+     ]
+    ],
+    "scale": 0.001013,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "db804e94",
+   "model": null,
+   "title": "Axe with four wings",
+   "titleAsGiven": null,
+   "room": "field",
+   "spot": 32,
+   "where": "field-west-9",
+   "height": 0.036,
+   "width": 0.15,
+   "depth": 0.0315,
+   "sizeAsStated": "length about 15 cm",
+   "sizeFrom": "scaled: length 15 cm",
+   "sacred": false,
+   "weapon": true,
+   "rest": "lies on its wings",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "LWL-Archäologie für Westfalen/Florian Westphal",
+   "holder": "LWL-Archäologie für Westfalen, Münster",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/db804e94272c44faa211e7e23918f6da",
+   "record": null,
+   "date": "1000 to 900 BCE",
+   "place": "Found at Löhne, Germany",
+   "material": "Bronze",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/db804e94.far.glb",
+     "triangles": 3500,
+     "bytes": 280080
+    },
+    "near": {
+     "file": "web/pieces/db804e94.glb",
+     "triangles": 89998,
+     "bytes": 3678596
+    },
+    "full": {
+     "file": "web/pieces/db804e94.full.glb",
+     "triangles": 290000,
+     "bytes": 12695844
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "2a38228e",
+   "model": null,
+   "title": "Winged helmet of a Polish hussar",
+   "titleAsGiven": null,
+   "room": "field",
+   "spot": 33,
+   "where": "field-west-10",
+   "height": 0.4151,
+   "width": 0.2977,
+   "depth": 0.485,
+   "sizeAsStated": "length 48.5, height 34, width 20.5 cm",
+   "sizeFrom": "scaled: length 48.5 cm",
+   "sacred": false,
+   "weapon": true,
+   "rest": "whether it stands by itself was not tested",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Wawel Royal Castle – National Art Collection",
+   "number": "ZKWawel 192",
+   "link": "https://sketchfab.com/3d-models/2a38228eba00455b8024b2da324366d7",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1253",
+   "date": "18th century",
+   "place": "Poland",
+   "material": "Steel, leather",
+   "unknown": null,
+   "note": "The model is then 41.5 cm high and 29.8 cm wide, more than the museum says.",
+   "faults": "a rebuilt model, not a scan; three stray triangles as thin as a hair were left out",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/2a38228e.far.glb",
+     "triangles": 4800,
+     "bytes": 251024
+    },
+    "near": {
+     "file": "web/pieces/2a38228e.glb",
+     "triangles": 80000,
+     "bytes": 2700120
+    },
+    "full": {
+     "file": "web/pieces/2a38228e.full.glb",
+     "triangles": 80708,
+     "bytes": 9617324
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "74da2505",
+   "model": null,
+   "title": "Helmet of the young Ivan the Terrible",
+   "titleAsGiven": null,
+   "room": "field",
+   "spot": 34,
+   "where": "field-west-11",
+   "height": 0.38,
+   "width": 0.205,
+   "depth": 0.2234,
+   "sizeAsStated": "height 38, width 19 cm; weight 1180 g",
+   "sizeFrom": "scaled: height 38 cm",
+   "sacred": false,
+   "weapon": true,
+   "rest": "stands on three points of its rim, 1.7 degrees from the pose of the file",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Royal Armoury (Livrustkammaren)",
+   "holder": "The Royal Armoury (Livrustkammaren), Stockholm",
+   "number": "LRK 20389",
+   "link": "https://sketchfab.com/3d-models/74da2505ff2240a19217150c555a9e82",
+   "record": "https://samlingar.shm.se/object/6B9554F1-03A8-4107-9C64-3F7B6D9B60E1",
+   "date": "About 1533",
+   "place": "Moscow, Russia",
+   "material": "Steel, gold, silver, brass",
+   "unknown": null,
+   "note": "The 3D model is then 20.5 cm wide and 22.4 cm deep with the rim.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/74da2505.far.glb",
+     "triangles": 4498,
+     "bytes": 183600
+    },
+    "near": {
+     "file": "web/pieces/74da2505.glb",
+     "triangles": 149998,
+     "bytes": 3109332
+    },
+    "full": {
+     "file": "web/pieces/74da2505.full.glb",
+     "triangles": 289990,
+     "bytes": 6567320
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "96015e3f",
+   "model": null,
+   "title": "Double axe from Crete",
+   "titleAsGiven": null,
+   "room": "field",
+   "spot": 35,
+   "where": "field-west-12",
+   "height": 0.0351,
+   "width": 0.22,
+   "depth": 0.0724,
+   "sizeAsStated": "length 22, width 7.5, depth 3 cm",
+   "sizeFrom": "scaled: length 22 cm",
+   "sacred": false,
+   "weapon": true,
+   "rest": "lies flat",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Jennifer Wexler/Fitzwilliam Museum",
+   "holder": "Fitzwilliam Museum, Cambridge",
+   "number": "GR.2a.1901",
+   "link": "https://sketchfab.com/3d-models/96015e3fba7f4231992269d7f75d2d5e",
+   "record": null,
+   "date": "1600 to 1100 BCE",
+   "place": "Crete, Greece",
+   "material": "Bronze",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/96015e3f.far.glb",
+     "triangles": 3494,
+     "bytes": 104028
+    },
+    "near": {
+     "file": "web/pieces/96015e3f.glb",
+     "triangles": 90000,
+     "bytes": 1297944
+    },
+    "full": {
+     "file": "web/pieces/96015e3f.full.glb",
+     "triangles": 290000,
+     "bytes": 3334940
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "be56fa25",
+   "model": null,
+   "title": "Walking stick with an axe for its handle",
+   "titleAsGiven": null,
+   "room": "field",
+   "spot": 36,
+   "where": "field-west-13",
+   "height": 0.0299,
+   "width": 0.725,
+   "depth": 0.1223,
+   "sizeAsStated": "length 72.5 cm, handle 13 cm",
+   "sizeFrom": "scaled: length 72.5 cm",
+   "sacred": false,
+   "weapon": true,
+   "rest": "lies flat, on the rings below the head",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Ethnographic Museum in Kraków",
+   "number": "27820/MEK",
+   "link": "https://sketchfab.com/3d-models/be56fa25167a44c0abe8c264b1beb519",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1512",
+   "date": "1868",
+   "place": "Zakopane, Poland",
+   "material": "Sycamore maple, iron, steel, brass, gilding",
+   "unknown": null,
+   "note": null,
+   "faults": "the small rings and their fastenings are copies of each other: probably rebuilt, not scanned",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/be56fa25.far.glb",
+     "triangles": 4496,
+     "bytes": 177516
+    },
+    "near": {
+     "file": "web/pieces/be56fa25.glb",
+     "triangles": 109998,
+     "bytes": 1776524
+    },
+    "full": {
+     "file": "web/pieces/be56fa25.full.glb",
+     "triangles": 145548,
+     "bytes": 5404876
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "030abbcd",
+   "model": null,
+   "title": "Closed helmet with fourteen flutes",
+   "titleAsGiven": null,
+   "room": "field",
+   "spot": 37,
+   "where": "field-west-14",
+   "height": 0.26,
+   "width": 0.2119,
+   "depth": 0.2593,
+   "sizeAsStated": "length 26, width 23, height 26 cm; weight 2466 g",
+   "sizeFrom": "scaled: height 26 cm",
+   "sacred": false,
+   "weapon": true,
+   "rest": "stands on the edge of its neck; needs a post from inside",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Royal Armoury (Livrustkammaren)",
+   "holder": "The Royal Armoury (Livrustkammaren), Stockholm",
+   "number": "LRK 20233",
+   "link": "https://sketchfab.com/3d-models/030abbcd9cf548968ae5b5204210ab6b",
+   "record": "https://samlingar.shm.se/object/26335E43-FB06-4538-844D-A5E14255211D",
+   "date": "About 1510",
+   "place": "Germany",
+   "material": "Steel",
+   "unknown": null,
+   "note": "The 3D model is then 21.2 cm wide.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/030abbcd.far.glb",
+     "triangles": 4896,
+     "bytes": 193040
+    },
+    "near": {
+     "file": "web/pieces/030abbcd.glb",
+     "triangles": 150000,
+     "bytes": 3127476
+    },
+    "full": {
+     "file": "web/pieces/030abbcd.full.glb",
+     "triangles": 289996,
+     "bytes": 6484636
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "c6e47822",
+   "model": null,
+   "title": "Dagger with a rider on its pommel",
+   "titleAsGiven": null,
+   "room": "field",
+   "spot": 38,
+   "where": "field-west-15",
+   "height": 0.0217,
+   "width": 0.343,
+   "depth": 0.0711,
+   "sizeAsStated": "length 34.3, width 7.3, height 2 cm",
+   "sizeFrom": "scaled: length 34.3 cm",
+   "sacred": false,
+   "weapon": true,
+   "rest": "lies flat",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Germanisches Nationalmuseum",
+   "holder": "Germanisches Nationalmuseum, Nuremberg",
+   "number": "W1744",
+   "link": "https://sketchfab.com/3d-models/c6e478226f4c4338b2a0511ea90153f0",
+   "record": "https://objektkatalog.gnm.de/objekt/W1744",
+   "date": "Second half of the 13th or first half of the 14th century",
+   "place": "France",
+   "material": "Iron, brass",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/c6e47822.far.glb",
+     "triangles": 4769,
+     "bytes": 195668
+    },
+    "near": {
+     "file": "web/pieces/c6e47822.glb",
+     "triangles": 123057,
+     "bytes": 4638444
+    },
+    "full": {
+     "file": "web/pieces/c6e47822.full.glb",
+     "triangles": 289315,
+     "bytes": 12343700
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "2ed56445",
+   "model": null,
+   "title": "Pickaxe with two edges",
+   "titleAsGiven": null,
+   "room": "field",
+   "spot": 40,
+   "where": "field-west-17",
+   "height": 0.0585,
+   "width": 0.265,
+   "depth": 0.0714,
+   "sizeAsStated": "length 26.5 cm, cutting edges 4.5 and 7.2 cm, hole 3.2 cm across",
+   "sizeFrom": "scaled: length 26.5 cm",
+   "sacred": false,
+   "weapon": true,
+   "rest": "lies flat",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Hunt Museum",
+   "holder": "The Hunt Museum, Limerick",
+   "number": "HCA 699",
+   "link": "https://sketchfab.com/3d-models/2ed564450c124992bc738307396f37bb",
+   "record": null,
+   "date": "Bronze Age",
+   "place": "",
+   "material": "Bronze",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/2ed56445.far.glb",
+     "triangles": 3500,
+     "bytes": 102872
+    },
+    "near": {
+     "file": "web/pieces/2ed56445.glb",
+     "triangles": 110000,
+     "bytes": 1513020
+    },
+    "full": {
+     "file": "web/pieces/2ed56445.full.glb",
+     "triangles": 290000,
+     "bytes": 3941220
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "f9d5423d",
+   "model": null,
+   "title": "Breastplate for painters",
+   "titleAsGiven": null,
+   "room": "field",
+   "spot": 41,
+   "where": "field-west-18",
+   "height": 0.35,
+   "width": 0.3602,
+   "depth": 0.2226,
+   "sizeAsStated": "about 35 by 34 cm",
+   "sizeFrom": "scaled: height 35 cm",
+   "sacred": false,
+   "weapon": true,
+   "rest": "stands on its lower edge, 0.1 degrees from the pose of the file",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Museum of the Academy of Fine Arts in Kraków",
+   "number": "Rz A 118",
+   "link": "https://sketchfab.com/3d-models/f9d5423db51e4814a65af636d0020551",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2255",
+   "date": "18th or 19th century (?)",
+   "place": "Kept in Kraków, Poland",
+   "material": "Steel, brass",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/f9d5423d.far.glb",
+     "triangles": 3798,
+     "bytes": 124400
+    },
+    "near": {
+     "file": "web/pieces/f9d5423d.glb",
+     "triangles": 150000,
+     "bytes": 1663628
+    },
+    "full": {
+     "file": "web/pieces/f9d5423d.full.glb",
+     "triangles": 261978,
+     "bytes": 4268836
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "b8724346",
+   "model": null,
+   "title": "Dagger with two horns",
+   "titleAsGiven": null,
+   "room": "field",
+   "spot": 42,
+   "where": "field-west-19",
+   "height": 0.0138,
+   "width": 0.201,
+   "depth": 0.0483,
+   "sizeAsStated": "length 20.1, width at most 4.9 cm",
+   "sizeFrom": "scaled: length 20.1 cm",
+   "sacred": false,
+   "weapon": true,
+   "rest": "lies flat, on the handle",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "LWL-Archäologie für Westfalen/Florian Westphal",
+   "holder": "LWL-Museum für Archäologie, Herne",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/b872434688e34007b84aa88f9e8a61aa",
+   "record": null,
+   "date": "About 600 BCE",
+   "place": "Region of Hallstatt, Austria",
+   "material": "Iron, bronze",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/b8724346.far.glb",
+     "triangles": 3500,
+     "bytes": 161544
+    },
+    "near": {
+     "file": "web/pieces/b8724346.glb",
+     "triangles": 109988,
+     "bytes": 3137836
+    },
+    "full": {
+     "file": "web/pieces/b8724346.full.glb",
+     "triangles": 289998,
+     "bytes": 7112316
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "19bedba1",
+   "model": null,
+   "title": "Helmet of scales with a turban of silk",
+   "titleAsGiven": null,
+   "room": "field",
+   "spot": 43,
+   "where": "field-west-20",
+   "height": 0.195,
+   "width": 0.253,
+   "depth": 0.2526,
+   "sizeAsStated": "height 19.5, diameter 21 cm",
+   "sizeFrom": "scaled: height 19.5 cm",
+   "sacred": false,
+   "weapon": true,
+   "rest": "stands on three points of its rim, 0.7 degrees from the pose of the file",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Wawel Royal Castle, Kraków",
+   "number": "ZKWawel 1274",
+   "link": "https://sketchfab.com/3d-models/19bedba1471844de83d0d683d526d6be",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1256",
+   "date": "Late 17th century",
+   "place": "Poland",
+   "material": "Steel, brass, leather, silk, metal thread",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/19bedba1.far.glb",
+     "triangles": 4994,
+     "bytes": 219840
+    },
+    "near": {
+     "file": "web/pieces/19bedba1.glb",
+     "triangles": 134000,
+     "bytes": 2947500
+    },
+    "full": {
+     "file": "web/pieces/19bedba1.full.glb",
+     "triangles": 134174,
+     "bytes": 8635432
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "7e52d0f8",
+   "model": null,
+   "title": "Dagger blade with seven rivets",
+   "titleAsGiven": null,
+   "room": "field",
+   "spot": 44,
+   "where": "field-west-21",
+   "height": 0.0143,
+   "width": 0.266,
+   "depth": 0.0506,
+   "sizeAsStated": "length 26.6, width 5.0, thickness 0.5 cm",
+   "sizeFrom": "scaled: length 26.6 cm",
+   "sacred": false,
+   "weapon": true,
+   "rest": "lies on its rivets",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "LWL-Archäologie für Westfalen/Florian Westphal",
+   "holder": "LWL-Archäologie für Westfalen, Münster",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/7e52d0f8d09344c381281d43f8965435",
+   "record": null,
+   "date": "About 1500 BCE",
+   "place": "Found at Petershagen, Germany",
+   "material": "Bronze",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/7e52d0f8.far.glb",
+     "triangles": 3500,
+     "bytes": 106300
+    },
+    "near": {
+     "file": "web/pieces/7e52d0f8.glb",
+     "triangles": 109996,
+     "bytes": 3906920
+    },
+    "full": {
+     "file": "web/pieces/7e52d0f8.full.glb",
+     "triangles": 289998,
+     "bytes": 14028428
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "979a4bfd",
+   "model": null,
+   "title": "Axe head from Egypt",
+   "titleAsGiven": null,
+   "room": "field",
+   "spot": 45,
+   "where": "field-west-22",
+   "height": 0.0142,
+   "width": 0.119,
+   "depth": 0.0988,
+   "sizeAsStated": "not told",
+   "sizeFrom": "the measure of the 3D model itself, read as millimetres: 118.7; estimated",
+   "sacred": false,
+   "weapon": true,
+   "rest": "lies flat",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Egypt Centre",
+   "holder": "The Egypt Centre, Swansea University",
+   "number": "W122",
+   "link": "https://sketchfab.com/3d-models/979a4bfd8ba24cbca22e2593f7c74a8c",
+   "record": null,
+   "date": "",
+   "place": "Egypt",
+   "material": "Copper alloy",
+   "unknown": null,
+   "note": "Estimated: the file counts 118.7 x 97.9 x 15.1, which read as millimetres suits an axe head. The museum's own database could not be read.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/979a4bfd.far.glb",
+     "triangles": 3500,
+     "bytes": 80056
+    },
+    "near": {
+     "file": "web/pieces/979a4bfd.glb",
+     "triangles": 90000,
+     "bytes": 1199868
+    },
+    "full": {
+     "file": "web/pieces/979a4bfd.full.glb",
+     "triangles": 290000,
+     "bytes": 3395008
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "63ccedae",
+   "model": null,
+   "title": "T’ipina, a needle for the maize harvest",
+   "titleAsGiven": null,
+   "room": "field",
+   "spot": 46,
+   "where": "field-west-23",
+   "height": 0.0143,
+   "width": 0.145,
+   "depth": 0.0445,
+   "sizeAsStated": "length 14.5 cm, point 5 cm",
+   "sizeFrom": "scaled: length 14.5 cm",
+   "sacred": false,
+   "weapon": true,
+   "rest": "lies flat, on the cord",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "The Seweryn Udziela Ethnographic Museum in Kraków",
+   "number": "54208/MEK",
+   "link": "https://sketchfab.com/3d-models/63ccedaeb2724c4f903ecbf01ba2686c",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1518",
+   "date": "1977",
+   "place": "Bolivia",
+   "material": "Iron, cord",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/63ccedae.far.glb",
+     "triangles": 4800,
+     "bytes": 193884
+    },
+    "near": {
+     "file": "web/pieces/63ccedae.glb",
+     "triangles": 110000,
+     "bytes": 1877296
+    },
+    "full": {
+     "file": "web/pieces/63ccedae.full.glb",
+     "triangles": 120322,
+     "bytes": 3834916
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "3056e857",
+   "model": null,
+   "title": "Breastplate of a hussar",
+   "titleAsGiven": null,
+   "room": "field",
+   "spot": 47,
+   "where": "field-herald-north",
+   "height": 0.423,
+   "width": 0.3653,
+   "depth": 0.1888,
+   "sizeAsStated": "42.3 x 35 cm",
+   "sizeFrom": "scaled: height 42.3 cm",
+   "sacred": false,
+   "weapon": true,
+   "rest": "does not stand by itself",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Cleveland Museum of Art",
+   "holder": "Cleveland Museum of Art",
+   "number": "1916.1521",
+   "link": "https://sketchfab.com/3d-models/3056e857cf244a3fb651f9d07a66c5a9",
+   "record": "https://clevelandart.org/art/1916.1521",
+   "date": "About 1580",
+   "place": "Augsburg, Germany, or Hungary",
+   "material": "Steel, partly gilded",
+   "unknown": null,
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/3056e857.far.glb",
+     "triangles": 4470,
+     "bytes": 176020
+    },
+    "near": {
+     "file": "web/pieces/3056e857.glb",
+     "triangles": 109999,
+     "bytes": 2610560
+    },
+    "full": {
+     "file": "web/pieces/3056e857.full.glb",
+     "triangles": 112353,
+     "bytes": 7223824
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "47bd6028",
+   "model": null,
+   "title": "Helmet with a beak",
+   "titleAsGiven": null,
+   "room": "field",
+   "spot": 48,
+   "where": "field-herald-south",
+   "height": 0.295,
+   "width": 0.2212,
+   "depth": 0.39,
+   "sizeAsStated": "length 39.0, width 20.0, height 26.0 cm; weight 2300 g",
+   "sizeFrom": "scaled: length 39.0 cm",
+   "sacred": false,
+   "weapon": true,
+   "rest": "does not stand level by itself: set down, it leans back by 18 degrees, for the rim lies 4 cm higher at the back; needs a post from inside",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Royal Armoury (Livrustkammaren)",
+   "holder": "The Royal Armoury (Livrustkammaren), Stockholm",
+   "number": "LRK 24718",
+   "link": "https://sketchfab.com/3d-models/47bd6028d3244fa5b698388a9a6dda38",
+   "record": "https://samlingar.shm.se/object/A3886277-344A-4BE8-9FD6-400736353AAA",
+   "date": "1530s",
+   "place": "Germany",
+   "material": "Steel",
+   "unknown": null,
+   "note": null,
+   "faults": "the photograph holds some reflections of the studio",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/47bd6028.far.glb",
+     "triangles": 4928,
+     "bytes": 196876
+    },
+    "near": {
+     "file": "web/pieces/47bd6028.glb",
+     "triangles": 149992,
+     "bytes": 2943284
+    },
+    "full": {
+     "file": "web/pieces/47bd6028.full.glb",
+     "triangles": 290000,
+     "bytes": 6190396
     }
    },
    "made": null

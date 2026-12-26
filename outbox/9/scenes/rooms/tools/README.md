@@ -24,7 +24,7 @@ One copy for every room, kept by the maker of the Copper Bell. It comes from `sc
 
 ## Drawing on GitHub
 
-Commit a changed `job.json` in your room and push `rooms/9-<name>`. The workflow has five parts, each on a machine of its own: `shapes` builds; `bake` draws light and captures (one job, or one for each when there are more than four captures; two run at a time); `join` writes the room's files, runs `count.py` and `room-check.mjs` and the trial if asked; `keep` stores the bake; `draw` makes the pictures in two jobs. If one job fails, `gh run rerun <run> --failed` repeats only that one, and the finished bakes stay.
+Commit a changed `job.json` in your room and push `rooms/9-<name>`. The workflow has five parts, each on a machine of its own: `shapes` builds; `bake` draws light and captures (one job, or one for each when there are more than four captures; two run at a time); `join` writes the room's files, runs `count.py` and `room-check.mjs` and the trial if asked; `keep` stores the bake; `draw` makes the pictures in two jobs. If one job fails, `gh run rerun <run> --failed` repeats only that one, and the finished bakes stay. When a run bakes several rooms and one of them does not get finished, the others are kept; the unfinished one counts as not baked, and `check.txt` misses its light.
 
 **Time.** One job of a bake may run for 200 minutes. Do not lower the samples to be quicker: if a bake needs longer, the limit is raised, not the quality lowered.
 

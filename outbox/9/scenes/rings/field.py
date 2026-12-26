@@ -210,7 +210,7 @@ class Field(Ring):
         self.scales(line, np.interp(np.linspace(0, L, 80), u, top), 100 * k + 10 * half + (s > 0))
         # the last sun, low behind the grain: a long soft band at the foot, up along the plates
         p, q = line.at(L / 2, .62), line.at(L / 2, .0)
-        self.light("horizon", "AREA", [p[0], .42, p[1]], 230, (1, .60, .25), [L * .92, .22], [q[0], 3.0, q[1]], 170)
+        self.light("horizon", "AREA", [p[0], .42, p[1]], 175, (1, .60, .25), [L * .92, .22], [q[0], 3.0, q[1]], 125)  # narrow enough to pass over the foot of the wall, which would glare through the stalks
         # the sunset lights the grain from behind: low along the wall, towards the walk
         p, q = line.at(L / 2, .30), line.at(L / 2, 6.0)
         self.light("behind", "AREA", [p[0], 1.05, p[1]], 260, (1, .50, .17), [L * .92, .5], [q[0], 1.25, q[1]], 175)
@@ -372,7 +372,7 @@ class Field(Ring):
                 gust = gust * min(1, d / .40)
                 lean = [gust @ e[[0, 2]], gust @ n[[0, 2]]]
                 for side in (1, -1):
-                    b = np.array([x, 0, z]) + n * .004 * side
+                    b = np.array([x, 0, z]) + n * .0007 * side
                     P = np.stack([b + e * w * half + up * y + (e * lean[0] + n * lean[1]) * y for y in (0, h) for w in (-1, 1)]).reshape(2, 2, 3)
                     T = np.array([[[0, max(0, 1.2 - h)], [2 * half, max(0, 1.2 - h)]], [[0, 1.2], [2 * half, 1.2]]]) + [(.31 - half), 0]
                     M = smooth_grid(P, T, b + n * 30 * side)
@@ -593,7 +593,7 @@ class Field(Ring):
                     u0 = rng.uniform(0, .62)
                     T = np.stack([np.stack([u0 + 0 * k, 1.2 - .56 * (1 - k)], -1), np.stack([u0 + .38 + 0 * k, 1.2 - .56 * (1 - k)], -1)], 1)
                     for side in (1, -1):
-                        M = smooth_grid(G + e * .003 * side, T, G.mean((0, 1)) + (e + up * .5) * 30 * side)
+                        M = smooth_grid(G + e * .0007 * side, T, G.mean((0, 1)) + (e + up * .5) * 30 * side)
                         self.add("grain", (M[0], unit(M[1] + up * .5), *M[2:]), "ears of the sheaves", .33)
             for i in range(6):  # and single ones that nod over the edge
                 v = TAU * (i + rng.uniform(-.3, .3)) / 6
