@@ -76,7 +76,7 @@ const FORM = {
   field: { inner: (a) => 11.4 + 2.6 * tooth(((a - 13.4) / 153.2) * 8), outer: (a) => 19.6 + 5.8 * tooth(((a - 13.4) / 153.2) * 8), step: 0.5 },
   voice: { inner: (a) => 14.3 - 2.3 * Math.sin(rad((a - 13.4) * (900 / 153.2))), outer: (a) => 23.2 - 2.3 * Math.sin(rad((a - 13.4) * (900 / 153.2))) },
   sky: { inner: () => 11.3, outer: (a) => { const s = 2.5, R = 21, c = -Math.cos(rad(a)); return s * c + Math.sqrt(R * R - s * s * (1 - c * c)) } },
-  lamp: { inner: (a) => { const t = ((a - 13.4) / 153.2) * 11, u = Math.abs(t - Math.floor(Math.min(10.999, t)) - 0.5); return u < 0.33 ? 11.3 : 12.5 }, outer: () => 21.6, step: 0.5 },
+  lamp: { inner: (a) => { const t = ((a - 13.4) / 153.2) * 11, u = Math.abs(t - Math.floor(Math.min(10.999, t)) - 0.5); return u < 0.33 ? 11.3 : 12.5 }, outer: () => 19, mid: 17.05, step: 0.5 },
 }
 const BEADS = { d: 18.6, r: [3.4, 3.75, 3.6, 4.35, 3.6, 3.75, 3.4], az: [24, 45, 67, 90, 113, 135, 156] }
 const bead = (a, side) => { let o = -Infinity, i = Infinity; BEADS.az.forEach((z, k) => { const q = rad(a - z), s = BEADS.d * Math.sin(q), R = BEADS.r[k]; if (Math.abs(s) >= R || Math.abs(a - z) > 60) return; const w = Math.sqrt(R * R - s * s), m = BEADS.d * Math.cos(q); o = Math.max(o, m + w); i = Math.min(i, m - w) }); if (o < i) { o = BEADS.d + 1; i = BEADS.d - 1 } const neck = 1.05; return side ? Math.max(o, BEADS.d + neck) : Math.min(i, BEADS.d - neck) }
@@ -110,7 +110,7 @@ const ring = (id) => {
   for (const [side, s, name] of [['east', 1, info.east], ['west', -1, info.west]]) {
     const q = ringed(F.inner, F.outer, 13.4, 166.6, F.step ?? 1), poly = s > 0 ? q : q.map(([x, z]) => [-x, z]), me = `${id}-${side}`
     put(id, { id: me, name, shape: info.shape, h: info.high, poly })
-    const mid = (F.inner(13.6) + F.outer(13.6)) / 2, m2 = (F.inner(166.4) + F.outer(166.4)) / 2, flip = ([x, z]) => (s > 0 ? [x, z] : [-x, z])
+    const mid = F.mid ?? (F.inner(13.6) + F.outer(13.6)) / 2, m2 = F.mid ?? (F.inner(166.4) + F.outer(166.4)) / 2, flip = ([x, z]) => (s > 0 ? [x, z] : [-x, z])
     door(id, `${id}-hall-north`, me, flip(at(O, mid, 9.5)), flip(at(O, mid, 14.6)), id === 'body' ? 2 : 3)
     door(id, `${id}-hall-south`, me, flip(at(O, m2, 170.5)), flip(at(O, m2, 165.4)), id === 'body' ? 2 : 3)
   }
@@ -158,7 +158,8 @@ both('field', (s) => { for (let k = 0; k < 8; k++) { s(share(8, k), 22.4, 0.55);
 both('voice', (s) => { for (let k = 0; k < 11; k++) { const a = share(11, k); s(a, FORM.voice.inner(a) + 1.25, 0.45); s(a, FORM.voice.outer(a) - 1.35, 0.55) } })
 both('body', (s) => BEADS.az.forEach((a, k) => { const c = at(O, BEADS.d, a), R = BEADS.r[k]; for (const q of [55, 125, 235, 305]) { const p = at(c, R - 1, a + q); s((Math.atan2(p[0], -p[1]) * 180) / Math.PI, Math.hypot(...p), 0.35) } }))
 both('sky', (s) => { for (let k = 0; k < 7; k++) s(share(7, k), 12.9, 0.5); for (let k = 0; k < 5; k++) { const a = share(5, k); s(a, FORM.sky.outer(a) - 1.9, 0.7) } })
-both('lamp', (s) => { for (let k = 0; k < 11; k++) s(share(11, k), 12.55, 0.5, { sacred: true }); for (let k = 0; k < 6; k++) s(share(6, k), 19.7, 0.5) })
+// Lamp: eleven images in the inner niches; the floor ends at the foot of the bowl, and the outer works stand in its spouts, close to the lip
+both('lamp', (s) => { for (let k = 0; k < 11; k++) s(share(11, k), 12.12, 0.35, { sacred: true }); [18.36, 18.24, 18.34, 18.36, 18.28, 18.36].forEach((r, k) => s(share(6, k), r, 0.32)) })
 for (const r of RINGS) for (const [side, z] of [['north', 0], ['south', 180]]) stand(r.id, `${r.id}-hall-${side}`, `${r.id}-herald-${side}`, at(O, { house: 19.4, market: 19.4, field: 21.6, voice: 22.4, body: 22.4, sky: 19.6, lamp: 19.9 }[r.id], z + 7.4), 0.5, { herald: true })
 // the stands of the Gold Bell stand in three groups, gold-2 to gold-11, each facing the middle; its walk runs inside them
 const GOLD = [[20.2868, 36.2102], [10.9893, 30.8423], [13.0342, 31.4673], [19.8561, 32.9384], [17.8672, 40.8154], [16.1936, 39.0588], [14.0381, 29.5794], [14.0719, 39.3382], [18.7231, 34.7518], [12.91, 41.468]]

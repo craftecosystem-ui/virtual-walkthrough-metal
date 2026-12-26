@@ -91,6 +91,8 @@ class Room:
         eu, ev = eps * max(1e-6, np.ptp(us)) * .1, eps * max(1e-6, np.ptp(vs)) * .1
         P = f(U, V)
         du, dv = f(U + eu, V) - f(U - eu, V), f(U, V + ev) - f(U, V - ev)
+        if callable(T):
+            T = T(P)
         if T is None:
             m = P.shape[0] // 2
             s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P[m], axis=0), axis=1))]

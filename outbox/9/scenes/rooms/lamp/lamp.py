@@ -28,7 +28,7 @@ SPOUTS = [dict(a=A0 + STEP * (k + .5), w=w, y=y, h=h, tip=t, at=s) for k, (w, y,
 SHINE = .10  # how much light a work throws back until its file says it
 # stand: work, width, height, depth, sacred
 WORKS = {"east": {12: ("1946d782", .285, .182, .112, 0), 13: ("83f15d05", .270, .499, .183, 1), 14: ("eaf19353", .134, .338, .128, 0), 15: ("fcf2c297", .258, .309, .257, 0), 16: ("c6cbf2bb", .479, .723, .391, 0), 17: ("c0308e64", .181, .298, .181, 0),
-                  1: ("1dbca904", .155, .461, .126, 1), 2: ("6ca1b0e9", .128, .292, .129, 1), 3: ("d2e466c9", .313, .483, .272, 1), 4: ("19f2d33e", .076, .181, .039, 1), 5: ("a2c46e73", .311, .426, .202, 1), 6: ("a0f8ccfe", .167, .216, .081, 1),
+                  1: ("1dbca904", .155, .461, .126, 1), 2: ("6ca1b0e9", .128, .292, .129, 1), 3: ("d2e466c9", .313, .483, .272, 1), 4: ("19f2d33e", .076, .181, .039, 1), 5: ("a2c46e73", .311, .426, .202, 1), 6: None,
                   7: ("eeccd2bb", .081, .123, .072, 1), 8: ("a1bda431", .094, .110, .055, 1), 9: ("c2de7dd4", .061, .1695, .033, 1), 10: ("c1c3d5a4", .470, .533, .266, 1), 11: ("2d214e38", .122, .224, .096, 1)},
          "west": {12: ("1c7cbe00", .048, .124, .112, 0), 13: ("de8310ea", .292, .586, .170, 1), 14: ("1034cd8e", .225, .272, .152, 0), 15: None, 16: ("b487349b", .142, .229, .141, 1), 17: ("260cdf80", .080, .118, .044, 0),
                   1: ("40c2bc86", .540, .401, .156, 1), 2: ("576fcff6", .100, .183, .084, 1), 3: ("1a9fe5cc", .187, .416, .136, 1), 4: ("07b33958", .189, .396, .047, 1), 5: ("60c29a8c", .189, .494, .204, 1), 6: ("bcceaf7e", .301, .396, .206, 1),
@@ -80,7 +80,7 @@ def spout(R, s, clean):
         return pt(wall(q), a, Y + q)
     to = -pt(1, s["a"], 0)
     R.surface("v-bowl", hull, us, np.linspace(0, 1, 13), to, dens=1.0, shift=(s["a"] * .37, 0), middle=False)
-    R.surface("v-bed", bed, us, np.linspace(0, 1, 9), (0, 1, 0), dens=1.4)
+    R.surface("v-bed", bed, us, np.linspace(0, 1, 9), (0, 1, 0), dens=1.4, T=lambda P: np.stack([P[..., 0], -P[..., 2]], -1))
     U, V = np.meshgrid(us, np.linspace(0, 1, 11))
     H = back(U, V)[..., 1] - Y
     R.surface("v-clean" if clean else "v-soot", back, us, np.linspace(0, 1, 11), to, dens=1.4, T=np.stack([(U * .5 + .5) * 2.4, np.clip((H - s["y"]) / (s["h"] - s["y"]), 0, 1) * 1.6], -1))
@@ -149,14 +149,14 @@ def niches(R):
         f = lambda u, v: at(a, NW * np.cos(u), 1.10 * np.maximum(np.sin(u), 0) ** .8, v)
         R.surface("v-niche", f, th, np.linspace(0, SPRING, 5), n, dens=1.2, shift=(i * .9, i * .5))
         g = lambda u, v: at(a, NW * np.cos(u) * np.cos(v), 1.10 * np.maximum(np.sin(u), 0) ** .8 * np.cos(v), SPRING + RISE * np.sin(v))
-        R.surface("v-niche", g, th, ph[:-1].tolist() + [np.pi / 2 - .01], n - [0, .8, 0], dens=1.0, shift=(i * .9, i * .5 + SPRING))
+        R.surface("v-niche", g, th, ph[:-1].tolist() + [np.pi / 2 - .06], n - [0, .8, 0], dens=1.0, shift=(i * .9, i * .5 + SPRING))
         q = np.r_[np.linspace(0, np.pi, 17)]
         x, y = NW * np.cos(q), SPRING + RISE * np.sin(q)
         P = np.stack([at(a, x, 0, y + (top - y) * v) for v in np.linspace(0, 1, 4)])
         R.add("v-inner", P, np.broadcast_to(n, P.shape), np.stack([np.broadcast_to(a / m + x, P.shape[:2]), P[..., 1] - Y], -1), look=n, dens=.7)
         lo, hi = (A0 - .3 if i == 0 else a - 153.2 / 22), (A1 + .3 if i == 10 else a + 153.2 / 22)
         for b, c in ((lo, a - NW * m), (a + NW * m, hi)):
-            u, v = np.meshgrid(np.linspace(b, c, 4), [-.02, SPRING, SPRING + 1.2, 5.6, top])
+            u, v = np.meshgrid(np.linspace(b, c, 4), np.r_[-.02, np.linspace(SPRING, top, 4)])
             R.add("v-inner", pt(12.5, u, Y + v), pt(1, u, 0), np.stack([u / m, v], -1), look=n, dens=.7)
         s = np.r_[0, 0, q, np.pi, np.pi][1:-1]
         X = np.r_[NW, x, -NW]
@@ -180,7 +180,7 @@ def lit(R, p, w, h, n, side, value=1.0):
     """Two lamps for each work: one steep from before it, one weaker from its other side, almost white, so that the metal keeps its own colour."""
     t = np.cross([0, 1, 0], n)
     c = p + [0, h * .55, 0]
-    for off, power, colour in ((n * 1.15 + t * .55 * side + [0, 1.55, 0], 9.0, (1, .90, .76)), (n * .75 - t * 1.05 * side + [0, .95, 0], 2.6, (1, .80, .58))):
+    for off, power, colour in ((n * 1.15 + t * .55 * side + [0, 1.55, 0], 2.3, (1, .90, .76)), (n * .75 - t * 1.05 * side + [0, .95, 0], .85, (1, .80, .58))):
         d = float(np.linalg.norm(off))
         a = float(np.clip(2 * math.degrees(math.atan(max(w, h) * .80 / d)), 8, 40))
         light(R, c + off, c, power * value * (a / 25) ** 2 * d * d / 4, colour, a)
@@ -234,8 +234,8 @@ def works(R, side):
                 flame(R, pt(float(x) + .055, float(a), Y + float(y) + .055))
         big = k == 1  # light of the flames on bowl and rubbed metal: in the bake alone
         for e in (-1, 1):
-            light(R, p + n * -.15 + t * e * .75 + [0, .30, 0], pt(20.4, s["a"] + e * s["w"] * M * .4, Y + s["y"] + .75), (6 if big else 2.6) * (.5 if k == 0 else 1), (1, .62, .28), 150, (.12, .12), True)
-        light(R, p + n * 1.7 + [0, .9, 0], p + [0, -.45, 0], (5 if big else 2), (1, .74, .46), 75, (.5, .15), True)
+            light(R, p + n * -.15 + t * e * .75 + [0, .30, 0], pt(20.4, s["a"] + e * s["w"] * M * .4, Y + s["y"] + .75), (46 if big else 24) * (.45 if k == 0 else 1), (1, .62, .30), 150, (.12, .12), True)
+        light(R, p + n * 1.7 + [0, .9, 0], p + [0, -.45, 0], (20 if big else 10) * (.5 if k == 0 else 1), (1, .72, .44), 90, (.9, .25), True)
     for k, a in enumerate(NICHES):
         no = k + 1
         n = pt(1, a, 0)
@@ -248,7 +248,16 @@ def works(R, side):
             q = p * [1, 0, 1] + [0, Y + h + .002, 0]
             guest(R, side, no, q, n)
             lit(R, q, w[1], w[2], n, 1 if k % 2 else -1, .9)
-        light(R, pt(12.45, a + 2.6, Y + 2.9), pt(11.5, a - .8, Y + 1.5), 1.5, (1, .70, .40), 110, (.10, .10), True)
+        light(R, pt(12.45, a + 2.6, Y + 2.9), pt(11.5, a - .8, Y + 1.5), 7, (1, .70, .40), 110, (.10, .10), True)
+
+
+def glow(R):
+    """Light of the flames that falls over the rim on the green outer wall, so that the rim stands before it as a dark line; the wall by the door stays dark. In the bake alone."""
+    for a in np.arange(A0 + 5, A1 - 3, 7.0):
+        near = max(np.exp(-((a - s["a"]) / 11) ** 2) * (1.9 if k == 1 else 0 if k == 0 else .8) for k, s in enumerate(SPOUTS))
+        h = float(rim(a))
+        light(R, pt(float(wall(h)) + .38, a, Y + h + .02), pt(21.5, a, Y + h + 1.1), 20 * (.10 + near), (1, .76, .48), 130, (1.6, .12), True)
+        light(R, pt(16.2, a, Y + 4.6), pt(19.6, a, Y + .7), 7 * (.25 + near), (.86, .92, 1), 110, (1.8, .8), True)  # what the vault gives back, almost white
 
 
 def wick(R):
@@ -279,6 +288,7 @@ def gallery(R, side):
     ends(R)
     wick(R)
     works(R, side)
+    glow(R)
 
 
 def ceiling(R, a, b):
@@ -324,6 +334,18 @@ CAPTURES = [{"file": f"cap-{i + 1}.npy", "at": [round(float(x), 2) for x in p]} 
 HULL = {"axis": [0, 0], "profile": [[19.4, round(Y, 2)], [21.4, round(Y + 2.9, 2)], [17.0, round(Y + 5.9, 2)], [12.5, round(Y + 7.5, 2)]]}
 
 
+def blocked():
+    """The spouts reach into the room below 2.1 m: nobody walks under them."""
+    out = []
+    for side, f in (("east", 1), ("west", -1)):
+        for k, s in enumerate(SPOUTS):
+            u = np.linspace(-.80, .80, 13)
+            a, _, _, r = lip(s, u)
+            P = np.r_[pt(np.minimum(r, FOOT - .02), a, 0), pt(np.array([FOOT + .05] * 2), a[[-1, 0]], 0)]
+            out.append({"what": f"spout {k + 1}, {side}", "floor": round(Y, 2), "high": 1.9, "poly": [[round(f * float(p[0]), 3), round(float(p[2]), 3)] for p in P]})
+    return out
+
+
 def export():
     f = OUT / "lamp" / "table.json"
     names = "bowl bed clean soot rim dark wall niche inner top bronze brass petals floor line vault stand lit trough glow".split()
@@ -331,7 +353,7 @@ def export():
     R = room()
     for side, s in (("east", 1), ("west", -1)):
         print(side, "live lamps", sum(l["kind"] == "beam" and l["at"][0] * s > 0 and abs(math.degrees(math.atan2(l["at"][0], -l["at"][2]))) % 180 > 12 for l in R.lamps), "flames", sum(p[0] * s > 0 for p in R.fires))
-    R.export(table, covers=["lamp-hall-north", "lamp-hall-south", "lamp-east", "lamp-west"], captures=CAPTURES, hull=HULL, shots=[dict(name=k, eye=r3(e), at=r3(a), fov=f) for k, (e, a, f) in SHOTS.items()], flames=[r3(p) for p in R.fires])
+    R.export(table, covers=["lamp-hall-north", "lamp-hall-south", "lamp-east", "lamp-west"], captures=CAPTURES, hull=HULL, blocked=blocked(), shots=[dict(name=k, eye=r3(e), at=r3(a), fov=f) for k, (e, a, f) in SHOTS.items()], flames=[r3(p) for p in R.fires])
     if WORK:
         i = Path(WORK) / "shapes" / "lamp" / "info.json"
         q = json.loads(i.read_text(encoding="utf-8"))
