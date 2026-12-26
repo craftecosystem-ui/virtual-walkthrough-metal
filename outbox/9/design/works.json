@@ -23082,6 +23082,510 @@
      "turned"
     ]
    }
+  },
+  {
+   "id": "4bdfa94c",
+   "model": "4bdfa94c45de45c88d9c15bf02adf4b8",
+   "title": "Horse Aquamanile",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "west-28",
+   "where": "as placed",
+   "height": 0.275,
+   "width": 0.2882,
+   "depth": 0.0816,
+   "sizeAsStated": "none on the model's page",
+   "sizeFrom": "the scan has its true size in millimetres and was not scaled",
+   "sizeNote": "The museum's own page could not be read by our tools. A search result gives its figures as 27.5 cm high, 26 long and 8 wide; the scan is 27.5, 28.8 and 8.2 cm. The length may be taken without the raised foreleg.",
+   "sacred": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands by itself on three legs, one foreleg is raised",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Hunt Museum",
+   "holder": "The Hunt Museum, Limerick",
+   "number": "CG 073",
+   "link": "https://sketchfab.com/3d-models/4bdfa94c45de45c88d9c15bf02adf4b8",
+   "record": "https://www.huntmuseum.com/explore/item/8a9e73d3-4149-3914-90d3-9a4ba210f1d2/",
+   "date": "Medieval",
+   "place": "not stated on the model's page",
+   "material": "Copper alloy, hollow cast",
+   "unknown": [],
+   "note": "Seen from its side, the head to the visitor's left.",
+   "faults": "The scan keeps its colours at its points; they were moved into a picture. The photograph holds the shine already, so metal .5 and roughness .34 are our estimate; the file says 1 and .26.",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 272000,
+   "files": {
+    "far": {
+     "file": "web/pieces/4bdfa94c.far.glb",
+     "triangles": 4498,
+     "bytes": 134052
+    },
+    "near": {
+     "file": "web/pieces/4bdfa94c.glb",
+     "triangles": 50000,
+     "bytes": 932380
+    },
+    "full": {
+     "file": "web/pieces/4bdfa94c.full.glb",
+     "triangles": 272000,
+     "bytes": 13088596
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter"
+    ]
+   }
+  },
+  {
+   "id": "58a73c02",
+   "model": "58a73c02efd742a88d40b3bf510ba25d",
+   "title": "Case for a travelling toilet set",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "west-15",
+   "where": "as placed",
+   "height": 0.155,
+   "width": 0.0542,
+   "depth": 0.0297,
+   "sizeAsStated": "H 15.5 x W 5 x D 3 cm",
+   "sizeFrom": "scaled to the height of the page",
+   "sizeNote": null,
+   "sacred": false,
+   "game": false,
+   "weapon": false,
+   "rest": "held upright: small shelf under the bottom, touch points on the back at (-0.015, 0.050, -0.0096), (0.015, 0.050, -0.0097), (0, 0.120, -0.0125)",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Hunt Museum",
+   "holder": "The Hunt Museum, Limerick",
+   "number": "DG 014",
+   "link": "https://sketchfab.com/3d-models/58a73c02efd742a88d40b3bf510ba25d",
+   "record": null,
+   "date": "19th century",
+   "place": null,
+   "material": "Gold, other metal, amber, glass",
+   "unknown": [
+    "place"
+   ],
+   "note": "+z is the side without the two small pins.",
+   "faults": "Colour, metal and roughness are those of the scan. The picture has 2,048 points: do not enlarge. One narrow side is pale from the light of the scan.",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 252416,
+   "files": {
+    "far": {
+     "file": "web/pieces/58a73c02.far.glb",
+     "triangles": 4800,
+     "bytes": 162388
+    },
+    "near": {
+     "file": "web/pieces/58a73c02.glb",
+     "triangles": 40000,
+     "bytes": 1204556
+    },
+    "full": {
+     "file": "web/pieces/58a73c02.full.glb",
+     "triangles": 252416,
+     "bytes": 2480472
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "138bf646",
+   "model": "138bf64670e54bce9fda8e64d2d838ff",
+   "title": "Sewing machine with a crank",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "west-23",
+   "where": "as placed",
+   "height": 0.2664,
+   "width": 0.5074,
+   "depth": 0.2653,
+   "sizeAsStated": "48 x 27 x 26,5 cm",
+   "sizeFrom": "the file has its true size, checked against the text; with the crank it is 50.7 cm wide",
+   "sizeNote": null,
+   "sacred": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its wooden base",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Galo Bertran, Burzon*Comenge, for Giravolt",
+   "holder": "Museu Terra, L'Espluga de Francolí",
+   "number": "MT1272",
+   "link": "https://sketchfab.com/3d-models/138bf64670e54bce9fda8e64d2d838ff",
+   "record": "https://museuterra.cat/article/article-nadal-mitjons-recosir-roba/",
+   "date": "Between 1904 and 1909",
+   "place": "Germany",
+   "material": "Metal, wood",
+   "unknown": [],
+   "note": "+z is the side of the arm; needle on the left, crank on the right.",
+   "faults": "Colour, metal and roughness are those of the scan.",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 238426,
+   "files": {
+    "far": {
+     "file": "web/pieces/138bf646.far.glb",
+     "triangles": 4800,
+     "bytes": 275960
+    },
+    "near": {
+     "file": "web/pieces/138bf646.glb",
+     "triangles": 99266,
+     "bytes": 4068896
+    },
+    "full": {
+     "file": "web/pieces/138bf646.full.glb",
+     "triangles": 238426,
+     "bytes": 11691612
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter"
+    ]
+   }
+  },
+  {
+   "id": "17749998",
+   "model": "17749998",
+   "title": "Iron with a rooster, filled with coals",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "west-24",
+   "where": "as placed",
+   "height": 0.2165,
+   "width": 0.2306,
+   "depth": 0.103,
+   "sizeAsStated": "23x23x10 cm",
+   "sizeFrom": "the file is in millimetres, checked against the text; 21.7 cm high",
+   "sizeNote": null,
+   "sacred": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its sole",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the record at Zenodo",
+   "author": "Peter Miladinov and Cyril Kamburov",
+   "holder": "Specialized Museum of Carving and Iconography, Tryavna, Bulgaria (Raykova House)",
+   "number": null,
+   "link": "https://zenodo.org/records/17749998",
+   "record": null,
+   "date": "Second half of the 19th or first half of the 20th century",
+   "place": null,
+   "material": "Cast iron",
+   "unknown": [
+    "place"
+   ],
+   "note": "+z is the long side, the point to the left, towards -x.",
+   "faults": "Colour, metal and roughness are those of the scan, but a doubled reflection value in the file was left out. The holes for the air show the dark inside.",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 300000,
+   "files": {
+    "far": {
+     "file": "web/pieces/17749998.far.glb",
+     "triangles": 4799,
+     "bytes": 147660
+    },
+    "near": {
+     "file": "web/pieces/17749998.glb",
+     "triangles": 79999,
+     "bytes": 1233916
+    },
+    "full": {
+     "file": "web/pieces/17749998.full.glb",
+     "triangles": 300000,
+     "bytes": 3071888
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      -122
+     ],
+     [
+      "z",
+      -2.4
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "47a48a61",
+   "model": "47a48a615ab949c3a87e1f65258f198b",
+   "title": "Artificial hand of iron",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "west-25",
+   "where": "as placed",
+   "height": 0.1091,
+   "width": 0.3649,
+   "depth": 0.0933,
+   "sizeAsStated": "width 90 mm, length 365 mm",
+   "sizeFrom": "scaled to the length of the record; with thumb and straps it is 10.9 cm high and 9.3 cm deep",
+   "sizeNote": null,
+   "sacred": false,
+   "game": false,
+   "weapon": false,
+   "rest": "lies on two low forks at x -0.105 (underside y 0.0014) and x +0.030 (y 0.0030)",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Skokloster Castle (Skoklosters slott)",
+   "holder": "Skokloster Castle, Sweden",
+   "number": "12286_SKO",
+   "link": "https://sketchfab.com/3d-models/47a48a615ab949c3a87e1f65258f198b",
+   "record": "https://samlingar.shm.se/object/844052F5-D50E-4C2B-9A0F-B60F53B82786",
+   "date": "About 1575–1625",
+   "place": null,
+   "material": "Iron, steel",
+   "unknown": [
+    "place"
+   ],
+   "note": "+z is the back of the hand; the fingers point to the right, the thumb up.",
+   "faults": "Colour, metal and roughness are those of the scan.",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 289996,
+   "files": {
+    "far": {
+     "file": "web/pieces/47a48a61.far.glb",
+     "triangles": 4742,
+     "bytes": 226756
+    },
+    "near": {
+     "file": "web/pieces/47a48a61.glb",
+     "triangles": 108517,
+     "bytes": 2586972
+    },
+    "full": {
+     "file": "web/pieces/47a48a61.full.glb",
+     "triangles": 289996,
+     "bytes": 6233976
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      90
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "670c62c8",
+   "model": "670c62c810d0495583a23fdae7dbfc56",
+   "title": "Toilet set for a journey",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "west-26",
+   "where": "as placed",
+   "height": 0.2187,
+   "width": 0.2658,
+   "depth": 0.2346,
+   "sizeAsStated": "case 4 x 26 x 21,5 cm",
+   "sizeFrom": "the file has its true size, checked against the record",
+   "sizeNote": null,
+   "sacred": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its lower half, the lid open",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Fantastic Scan, for Giravolt",
+   "holder": "Museu d'Història de Catalunya, Barcelona",
+   "number": "MHC10752",
+   "link": "https://sketchfab.com/3d-models/670c62c810d0495583a23fdae7dbfc56",
+   "record": "https://mhcat.cat/col_leccio/cerca_a_la_col_leccio2/mhc10752",
+   "date": "Second quarter of the 20th century",
+   "place": null,
+   "material": "Wood, metal, mirror, cloth, paper",
+   "unknown": [
+    "place"
+   ],
+   "note": "+z is the open side with the mirror behind the tools.",
+   "faults": "The mirror is a plain surface with metal 1 and roughness 0.10, as the modellers made it; it needs surroundings to reflect. The tools of metal have no metal of their own in the scan and look matt. A value in the file that forbade cloth to reflect was left out, and the white plate under the case. Two small paper tags of the museum are part of the scan.",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 233919,
+   "files": {
+    "far": {
+     "file": "web/pieces/670c62c8.far.glb",
+     "triangles": 4799,
+     "bytes": 173792
+    },
+    "near": {
+     "file": "web/pieces/670c62c8.glb",
+     "triangles": 79997,
+     "bytes": 1529028
+    },
+    "full": {
+     "file": "web/pieces/670c62c8.full.glb",
+     "triangles": 233919,
+     "bytes": 4783208
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      -90
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "turned",
+     "clean",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "66f2559c",
+   "model": "66f2559c994a491997574fb21186636c",
+   "title": "Bronze vessel with a rich underside",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "west-27",
+   "where": "as placed",
+   "height": 0.0892,
+   "width": 0.176,
+   "depth": 0.1745,
+   "sizeAsStated": "diameter 17.6 cm, height 9.0 cm",
+   "sizeFrom": "scaled to the diameter of the page; the height fits",
+   "sizeNote": null,
+   "sacred": false,
+   "game": false,
+   "weapon": false,
+   "rest": "rim down on a ring of radius 0.0745, 0.0125 above the lowest point; its lowest spot is 0.0117; two lugs hang from the rim at x = +/-0.0705 to 0.076, z -0.016 to 0.016",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "LWL-Archäologie für Westfalen, Florian Westphal",
+   "holder": "Central Finds Archive of LWL Archaeology for Westphalia, Münster",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/66f2559c994a491997574fb21186636c",
+   "record": null,
+   "date": "9th century BC",
+   "place": "Rheda-Wiedenbrück, Germany (place of finding)",
+   "material": "Bronze",
+   "unknown": [],
+   "note": "the decorated bottom lies on top, any side may be the front.",
+   "faults": "Colour, metal and roughness are those of the scan.",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 290000,
+   "files": {
+    "far": {
+     "file": "web/pieces/66f2559c.far.glb",
+     "triangles": 4800,
+     "bytes": 136508
+    },
+    "near": {
+     "file": "web/pieces/66f2559c.glb",
+     "triangles": 80000,
+     "bytes": 2801988
+    },
+    "full": {
+     "file": "web/pieces/66f2559c.full.glb",
+     "triangles": 290000,
+     "bytes": 8620420
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -14
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
   }
  ]
 }

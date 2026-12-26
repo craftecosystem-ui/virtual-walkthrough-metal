@@ -264,8 +264,8 @@ DRUMS = [
     ("body-west-27", 152.4, 23.6, .80, .30, "66f2559c", (.176, .089, .175), .135),
     ("body-west-28", 160.0, 23.6, .80, .30, "4bdfa94c", (.288, .275, .082), .075),
 ]
-RAISED = {"body-west-25": .075, "body-west-27": .0015}  # how high the lowest point of the work lies over its drum
-FORKS = {"body-west-25": [(-.105, .0014, -.019, .024), (.030, .0030, -.016, .022)]}  # along x, the height of its underside there, and the strip that touches
+RAISED = {"body-west-25": .075, "body-west-27": .0023}  # how high the lowest point of the work lies over its drum
+FORKS = {"body-west-25": [(-.105, .0015, -.019, .024), (.030, .0035, -.016, .022)]}  # along x, the height of its underside there, and the strip that touches
 RIM = {"body-west-27": (.0745, .005, .014, .0225)}  # a ring in two halves: radius, width, height, and half the gap for what hangs under the rim at both sides
 READY = {w["id"] for w in json.loads((HERE.parents[1] / "design" / "works.json").read_text(encoding="utf-8"))["works"]}
 
@@ -673,12 +673,17 @@ SEEN = {"88c18407": .95, "675678f1": 1.1, "zen18946607": .5, "zen18947577": .5, 
         "1ce7763a": 1.5, "zen18946766": 1.9, "zen18949204": 2.85, "zen18949204 x3": 1.85, "zen4560326": 2.7, "zen4560326 x6": 2.6, "zen18946798": 1.1, "zen18946798 x5": .95, "f35af8dc x6": .75, "tro-TS1130": .75, "e543b1b4": 1.7, "e543b1b4 x3": 1.1}
 
 
+# Places in the west whose works may come after the bake: what holds them is a part of its own, "west-place-23", which the program hides until the work is there.
+ALONE = {15: (101.45, 12.6)} | {23 + i: (122 + 7.6 * i, 23.6) for i in range(6)}
 SPAN = 8  # degrees round the ring that change together with distance
 
 
 def near_by(row):
     """What is small belongs to a part of its own stretch of the ring; what runs a long way stays with its half."""
     a = np.degrees(np.arctan2(np.abs(row[2][:, 0]), -row[2][:, 2]))
+    for no, (bearing, ring) in ALONE.items():
+        if row[0] == "west" and np.all(np.hypot(*(row[2] * [-1, 1, 1] - pt(ring, bearing, 0))[:, [0, 2]].T) < .42):
+            return (f"west-place-{no}", *row[1:])
     return row if row[0] not in ("east", "west") or np.ptp(a) >= 15 else (f"{row[0]}-{1 + int(a.mean() // SPAN)}", *row[1:])
 
 
@@ -785,7 +790,7 @@ def coming_view(a0, r0, a1, r1, high, fov, west=True):
 
 SHOTS |= {
     "etui": coming_view(99.5, 13.75, 101.45, 12.7, 1.42, 54), "belt": coming_view(117, 14.6, 119.15, 12.6, 1.05, 54), "leaning": coming_view(146, 16.2, 154, 12.6, 1.35, 70),
-    "drums": coming_view(116, 19.6, 134, 23.6, 1.0, 74), "forks": coming_view(135.5, 22.45, 137.2, 23.6, .92, 54), "rim": coming_view(150.5, 22.45, 152.4, 23.6, .86, 54),
+    "drums": coming_view(116, 19.6, 134, 23.6, 1.0, 74), "forks": coming_view(135.5, 22.45, 137.2, 23.6, .92, 54), "horse": coming_view(158.2, 22.35, 160, 23.6, .94, 54), "rim": coming_view(150.5, 22.45, 152.4, 23.6, .86, 54),
     "scent": look_at("body-west-9", 1.3), "plates": coming_view(92, 16.0, 112, 12.8, 1.2, 74, False), "pair": coming_view(109, 13.75, 111, 12.6, 1.2, 54, False), "collar": coming_view(133, 14.8, 146, 12.6, 1.25, 70, False),
 }
 PLACES = (EYE + _d * 5.6 - _l * .3, WEAR - _d * 3.0 + UP * 1.7, pt(18, 100, Y + 1.7), pt(18, 145, Y + 1.7), pt(14.8, 32, Y + 1.7) * W_, (GLASS_AT - _d * 2.1 + UP * 1.7) * W_, pt(18, 100, Y + 1.7) * W_, pt(18, 145, Y + 1.7) * W_, pt(18.2, 0, Y + 2.0), pt(18.2, 180, Y + 2.0))
