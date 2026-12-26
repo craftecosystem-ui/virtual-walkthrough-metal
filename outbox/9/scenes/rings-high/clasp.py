@@ -213,14 +213,17 @@ def clasp(R, F, tin="b-tin", worn="b-worn", dark="b-cradle"):
     way = way * (1 - near) + soft * near
     r = np.interp(np.arange(len(way)), [0, 5, 10, 16, 40, 60, len(way) - 1], [.012, .020, .040, .054, .036, .030, .022])
     R.tube(worn, way, r, 10, dens=.8)
-    # what carries it: two wedges under the spring, a forked post under the catch, both dark
-    for e in (-1, 1):
-        P = np.stack([F.at(e * v, h, x) for x in (-.62, .62) for v, h in ((.20, 0), (.60, 0), (.60, .20 if e < 0 else .055), (.20, .030))]).reshape(2, 4, 3)
-        flat = [(P[0, 3], P[0, 2], P[1, 2], P[1, 3], UP), (P[0, 2], P[0, 1], P[1, 1], P[1, 2], F.u * e), (P[0, 0], P[0, 1], P[0, 2], P[0, 3], -F.x), (P[1, 0], P[1, 1], P[1, 2], P[1, 3], F.x)]
-        for A_, B_, C_, D_, look in flat:
-            Q = np.array([[A_, B_], [D_, C_]])
-            h = np.linalg.norm(B_ - A_), np.linalg.norm(D_ - A_)
-            R.add(dark, Q, np.broadcast_to(np.cross(B_ - A_, D_ - A_), Q.shape), np.array([[(0, 0), (h[0], 0)], [(0, h[1]), (h[0], h[1])]]), look=look, dens=.6)
+    # what carries it: two feet under the spring, a dark forked post under the catch
+    for e, high in ((-1, .080), (1, .034)):  # two forged feet under the spring, of its own metal: a flat bar across, its ends drawn out and rolled up
+        g = np.linspace(0, TAU * 1.15, 20)
+        rho = np.linspace(.080, .040, 20)
+        u = np.linspace(-.56, .56, 12)[1:-1]
+        belly = .024 + (high - .024) * np.cos(np.pi * u / 1.12) ** .8
+        thin = np.interp(g, [0, TAU * .6, g[-1]], [.024, .015, .008])
+        roll = np.stack([.56 + rho * np.sin(g), .024 + rho[0] - rho * np.cos(g)], 1)
+        x, h, a = np.r_[-roll[::-1, 0], u, roll[:, 0]], np.r_[roll[::-1, 1], belly, roll[:, 1]], np.r_[thin[::-1], belly, thin]
+        tx, th = np.gradient(x), np.gradient(h)
+        bar(R, tin, F.at(np.full(len(x), e * .50), h + .001, x), F.at(np.zeros(len(x)), tx, -th) - F.at(np.zeros(len(x)), 0 * x, 0 * x), a, np.interp(a, [.008, .024], [.040, .062]), 5.0, n=12, caps=(True, True))
     o = F.at(F.L - .20, 0, 0)
     top = float(F.pin(F.L - .20)) - .145
     R.turned(dark, [(.24, -.01), (.24, .014), (.225, .022), (.150, .025), (.090, .028), (.05, .030), (.030, .06), (.026, .5), (.026, top - .10), (.040, top - .06), (1e-9, top - .03)], o, 24, dens=.7, cuts=(2, 3, 4, 5))
@@ -272,6 +275,7 @@ class Wearer:
 
     def __init__(s, eye, foot, times):
         s.eye, s.foot, s.times = np.asarray(eye, float), np.asarray(foot, float), times
+        s.spread, s.bold = .14, 1.35  # how much of its depth each ornament keeps: near one another, so that the body appears from every side; and how much stouter the wires are
         s.far = float(np.linalg.norm((s.foot - s.eye) * [1, 0, 1]))
         s.f = unit((s.eye - s.foot) * [1, 0, 1])
         s.s = np.cross(UP, s.f)
@@ -279,7 +283,7 @@ class Wearer:
     def at(s, x, y, z=0.0, deep=0.0):
         """x to the side, y up, z to the front, in the measures of a person; deep: metres further from the door."""
         p = s.foot + (s.s * x + UP * y + s.f * z) * s.times
-        k = 1 + deep / s.far
+        k = 1 + deep * s.spread / s.far
         p = s.eye + (p - s.eye) * k
         p[1] = max(p[1], s.foot[1] + .004)
         return p, k * s.times
@@ -289,7 +293,7 @@ def stalk(R, B, tip, out, back=.34, skin="b-stalk"):
     """What carries an ornament: a reed of gilded wire that stands on the floor beside the place and leans in from below and behind. Nothing hangs."""
     floor = B.foot[1]
     high = float(tip[1]) - floor
-    foot = tip * [1, 0, 1] + UP * floor + B.s * out - B.f * back
+    foot = tip * [1, 0, 1] + UP * floor + B.s * out * .62 - B.f * back
     n = 8 + int(high * 6)
     t = np.linspace(0, 1, n)[:, None]
     knee = foot + UP * high * .80  # straight up like a reed, then over to its ornament; never wider than its foot
@@ -304,6 +308,7 @@ def wearer(R, B, gold="b-gold", silver="b-silver"):
     def ring(x, y, z, deep, skin, rad, r, kind="plain", tilt=(0, 1, 0), lean=None, back=.34, **q):
         """lean: how far to the side its reed stands, in metres; None: it lies on the one before it."""
         p, k = B.at(x, y, z, deep)
+        r = r * (B.bold if kind != "band" else 1.12)
         ax = unit(B.s * tilt[0] + UP * tilt[1] + B.f * tilt[2])
         hoop(R, skin, p, ax, rad * k, r * k, kind, B.f, **q)
         open_ = q.get("share", 1.0)
@@ -335,20 +340,20 @@ def wearer(R, B, gold="b-gold", silver="b-silver"):
         for j, x in enumerate((.052, .086)):
             ring(e * x, .010, .150 - .016 * j, d, (gold, silver)[j], .0125, .0038, "plain", (0, .35, 1), n=18, k=6)
         ring(e * .078, .090, .0, d, gold, .060, .0110, "grain", (e * .05, 1, .10), lean=e * .16, back=.20)
-        ring(e * .078, .121, .0, d, silver, .056, .0165, "twist", (e * .05, 1, .10))
-        ring(e * .078, .154, .0, d, gold, .052, .0110, "grain", (e * .05, 1, .10))
+        ring(e * .078, .126, .0, d, silver, .056, .0165, "twist", (e * .05, 1, .10))
+        ring(e * .078, .164, .0, d, gold, .052, .0110, "grain", (e * .05, 1, .10))
     for e, d in ((-1, 1.30), (1, -1.35)):  # wrists: a pile that has slid down to the hand, and rings on two fingers
         for j in range(8):
-            x, y = e * (.274 - j * .0040), .815 + j * .0172
-            ring(x, y, .045 - .0035 * j, d, (gold, silver, gold, gold)[j % 4], .0375 + .0010 * ((j * 5) % 3), .0088, ("grain", "twist", "plain", "twist")[j % 4], (-e * .20, 1, -.12), lean=e * .42 if j == 0 else None, n=28)
+            x, y = e * (.274 - j * .0040), .800 + j * .0225
+            ring(x, y, .045 - .0035 * j, d, (gold, silver, gold, gold)[j % 4], .0375 + .0010 * ((j * 5) % 3), .0088, ("grain", "twist", "plain", "twist")[j % 4], (-e * .20, 1, -.12), lean=e * .42 if j == 0 else None, n=24)
         for j, x in enumerate((.262, .290)):
             ring(e * x, .688 - .010 * j, .06, d, (gold, silver)[j], .0112, .0030, "plain", (-e * .2, 1, -.1), n=18, k=6, lean=e * (.16 + .10 * j), back=.12)
     for e, d in ((-1, 1.70), (1, -.55)):  # upper arms
         ring(e * .210, 1.235, .0, d, gold, .054, .034, "band", (-e * .14, 1, 0), lean=e * .62, n=32)
-        for y in (1.195, 1.275):
+        for y in (1.186, 1.284):
             ring(e * (.210 + (1.235 - y) * .14), y, .0, d, silver, .057, .0075, "grain", (-e * .14, 1, 0), n=32)
-    for y, r, k_, skin in ((1.020, .0095, "grain", gold), (.985, .034, "band", silver), (.950, .0095, "grain", gold)):  # the belt
-        p, k, ax = ring(0, y, .0, .75, skin, .166 if k_ == "grain" else .160, r, k_, (.04, 1, .08), lean={1.020: None, .985: -.85, .950: .80}[y], n=56, squash=.78)
+    for y, r, k_, skin in ((1.028, .0095, "grain", gold), (.985, .034, "band", silver), (.942, .0095, "grain", gold)):  # the belt
+        p, k, ax = ring(0, y, .0, .75, skin, .166 if k_ == "grain" else .160, r, k_, (.04, 1, .08), lean={1.028: None, .985: -.85, .942: .80}[y], n=56, squash=.78)
     drops(p, k, ax, .166, 7, .150, .050, .005, squash=.78)
     p, k = B.at(0, .985, .136, .75)  # its clasp, small brother of the great one
     R.turned(gold, np.array([(.052, 0), (.052, .006), (.046, .010), (.038, .008), (.031, .013), (.013, .017), (1e-9, .017)]) * k, p, 30, axis=B.f, dens=1.2)

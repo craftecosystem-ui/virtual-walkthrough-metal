@@ -27,7 +27,7 @@ WEAR = WEAR - _d * 1.2
 _l = np.cross(UP, _d)  # to the left hand of whoever comes in, towards the outer wall
 FOOT = EYE * [1, 0, 1] + [0, Y, 0] + _d * 4.0 + _l * 2.0
 PIN = Clasp(FOOT, WEAR + _l * 1.45, -_l)  # its point ends beside the ornaments, so that nothing stands before them
-WHO = Wearer(EYE, WEAR, 1.65)  # the ornaments stand from the floor to 2.95 m
+WHO = Wearer(EYE, WEAR, 1.35)  # the ornaments stand from the floor to 2.4 m
 
 
 class Straight:
@@ -109,7 +109,7 @@ def ends(R):
         frame(R, "b-tin", f, n, ENTRY[part], DOOR["w"], DOOR["spring"], DOOR["rise"], prof=((.030, .034), (.095, .020)), n=8, steps=9)
 
 
-STEP = (2.35, 1.30, .075)
+STEP = (1.32, 1.22, .075)
 
 
 def floor(R, west):
@@ -121,8 +121,8 @@ def floor(R, west):
     inlay(R, p, np.repeat(PIN.x[None], 9, 0), .012)
     g = np.linspace(0, TAU, 65)
     c = WEAR + _d * .15 + [0, .0014, 0]
-    q = (2.60 * np.cos(g))[:, None] * _d + (1.45 * np.sin(g))[:, None] * _l
-    n = unit(np.cos(g)[:, None] * _d / 2.60 + np.sin(g)[:, None] * _l / 1.45)
+    q = (1.56 * np.cos(g))[:, None] * _d + (1.46 * np.sin(g))[:, None] * _l
+    n = unit(np.cos(g)[:, None] * _d / 1.56 + np.sin(g)[:, None] * _l / 1.46)
     inlay(R, c + q, n, .014)
     inlay(R, c + q * .965, n, .005)
     # one low step of the same stone: a place kept free, and nobody walks into it by mistake
@@ -131,7 +131,7 @@ def floor(R, west):
     n = unit(np.cos(g)[:, None] * _d / STEP[0] + np.sin(g)[:, None] * _l / STEP[1])
     P = np.stack([c + UP * STEP[2] + (e - n * .012) * k for k in (1e-3, .35, .7, 1)])
     R.add("b-floor", P, np.broadcast_to(UP, P.shape), np.stack([P[..., 0], -P[..., 2]], -1), look=UP)
-    R.swept("b-floor", c + e, n, [(-.012, STEP[2]), (-.004, STEP[2] - .003), (0, STEP[2] - .012), (0, .012), (-.010, .010), (-.010, 0)])
+    R.swept("b-floor", c + e, n, [(-.010, 0), (-.010, .010), (0, .012), (0, STEP[2] - .012), (-.004, STEP[2] - .003), (-.012, STEP[2])])
 
 
 def arm(R, t, high, x, rod=None):
@@ -409,7 +409,7 @@ def lights(R):
 
 
 def clasplight(R):
-    beam(R, PIN.at(-2.3, .9, -1.6), PIN.at(-.3, .12, -.3), 4, (1, .86, .72), (.5, .3), 76)  # the wedge under the spring, else a black hole at the door
+    beam(R, PIN.at(-2.3, .9, -1.6), PIN.at(-.3, .12, -.3), 3, (1, .86, .72), (.5, .3), 76)  # the forged foot under the spring, else a black hole at the door
     # the clasp: one long cool light from the side of the shaft, one warm from behind, each on its own part
     for t, h, x, to, power, spread, colour in ((-1.9, 4.45, 2.6, (0, 1.2, 0), 40, 52, (1, .95, .88)), (.9, 4.45, -2.4, (.1, 1.3, -.2), 18, 56, (1, .70, .46)), (3.6, 2.6, 3.2, (4.4, 3.3, -.2), 52, 66, (1, .95, .88)), (6.2, 4.4, 2.6, (6.4, 2.3, 0), 58, 60, (1, .95, .88)), (8.2, 4.45, 1.9, (8.9, 1.5, 0), 40, 40, (1, .93, .84)), (5.4, 4.45, -2.6, (5.2, 1.4, 0), 30, 64, (1, .72, .48))):
         beam(R, PIN.at(t, h, x), PIN.at(*to), power, colour, (.22, .22), spread)
@@ -507,7 +507,8 @@ SHOTS = {
     "armlet": look_at("body-east-7"),
     "ring": (PIN.at(4.85, 1.66, .42) + unit(PIN.x - PIN.u * .55) * .75, PIN.at(4.87, 1.57, .38), 46),
     "door": (EYE, WEAR + UP * 1.60 + _l * 2.3, 74),
-    "middle": (WEAR - _l * 5.0 + _d * .2 + UP * 1.62, WEAR + UP * 1.55 + _d * .1, 72),
+    "foot": (PIN.at(-2.2, 1.0, -1.7), PIN.at(0, .15, 0), 45),
+    "middle": (WEAR - _l * 3.6 - _d * 1.0 + UP * 1.62, WEAR + UP * 1.30, 66),
     "true": (EYE + _d * 8.2, WEAR + UP * 1.55, 60),
     "near": (_near + unit(PIN.x - PIN.u * .55) * .80 + UP * .16, _near - UP * .0, 56),
     "catch": (PIN.at(PIN.L - 1.6, 1.62, 1.75), PIN.at(PIN.L - .15, 1.42, -.1), 60),

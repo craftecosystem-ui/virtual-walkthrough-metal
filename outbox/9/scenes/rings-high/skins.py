@@ -729,6 +729,19 @@ def polished(me, name, table, wide=2.0, px=.0014, seed=91):
     save(me, name, t, c, np.clip(.21 + .16 * bloom + .30 * spot + .05 * s, .19, .7), 1 - .8 * spot, (-.000004 * s + .00005 * spot).astype(np.float32), table)
 
 
+def sky(me, name, table, wide=2.4, px=.0016, seed=87):
+    """The ceiling: sheets of dark bronze, planished with a broad flat hammer and softly polished, so that the red of the walls lies in them; laid in lengths with a turned seam."""
+    t = Tile(wide, wide, px, seed)
+    h, ridge = t.beat(.13, 0, .00042)
+    h = gaussian_filter(h, .012 / t.px, mode="wrap")
+    cloud, fine = t.noise(.45, 1), t.noise(.03, 2)
+    u = np.minimum(t.x % (wide / 3), wide / 3 - t.x % (wide / 3))
+    seam, edge = smooth(.011, .007, u), smooth(.0135, .0115, u) * smooth(.009, .0110, u)
+    c = V(.205, .150, .120)[None, None] * (1 + .34 * (cloud - .5) + .10 * (fine - .5))[..., None]
+    c = mix(c, V(.045, .032, .026), .8 * edge)
+    save(me, name, t, c, .27 + .09 * cloud + .03 * (fine - .5) + .2 * edge, np.ones_like(cloud), (h + .0026 * seam).astype(np.float32), table)
+
+
 def wire(me, name, table, wide=.9, high=1.8, px=.0009, seed=97):
     """Thick bronze wire of the great torc: drawn, so its marks run along it; rubbed bright by many hands, brown where nobody reached."""
     t = Tile(wide, high, px, seed)
@@ -755,7 +768,7 @@ def lac(me, name, table, wide=2.4, high=2.4, px=.0012, seed=83, shade=None, colo
     c = V(*colour)[None, None] * (1 + .34 * folds + .22 * tuft + .10 * (soft - .5) + .10 * (rub - .5) + .07 * (grain - .5) + .045 * thread)[..., None]
     c = mix(c, V(*colour) * .2, .85 * joint)
     if rise:
-        c = c * (1.12 - .72 * smooth(.6, 4.7, t.y))[..., None]
+        c = c * (1.14 - .84 * smooth(.5, 4.6, t.y))[..., None]
     k = np.zeros_like(soft) if shade is None else shade(t.x, t.y).astype(np.float32)
     h = .000085 * thread * (.6 + .8 * rub) + .0006 * (soft - .5) + .0011 * folds + .00045 * tuft - .0016 * joint
     save(me, name, t, c * (1 - .84 * k)[..., None], rough + .10 * (rub - .5) + .06 * (grain - .5) + .12 * k + .2 * joint, np.zeros_like(h), h.astype(np.float32), table, f0=.04)
@@ -774,7 +787,7 @@ def slabs(me, name, table, size=1.2, seed=55):
     c = V(.050, .043, .039)[None, None] * (tone * (1 + .55 * (fine - .5) + .30 * (big - .5)))[..., None]
     c = mix(c, V(.12, .105, .092), .16 * vein)
     c = mix(c, V(.012, .010, .009), joint)
-    save(me, name, t, c, .27 + .035 * smooth(.35, .75, walk) + .05 * (fine - .5) + .4 * joint, np.zeros_like(fine), (-.0012 * joint + .00002 * (fine - .5) + t.rub(3, "x", .00001)).astype(np.float32), table, f0=.05)
+    save(me, name, t, c, .185 + .045 * smooth(.35, .75, walk) + .04 * (fine - .5) + .4 * joint, np.zeros_like(fine), (-.0012 * joint + .00002 * (fine - .5) + t.rub(3, "x", .00001)).astype(np.float32), table, f0=.05)
 
 
 def cord_(me, name, table, wide=.28, high=.14, seed=85):
@@ -801,7 +814,7 @@ def body(q):
     lac(me, "b-wall", q, high=4.9, px=.0015, rise=True)
     lac(me, "b-shade", q, wide=9.6, high=4.9, px=.0024, shade=quiet, rise=True)
     cord_(me, "b-rope", q)
-    lac(me, "b-vault", q, colour=(.034, .021, .017), seed=87, rough=.50)  # the ceiling: the same cloth, nearly black, so that only the walls are red
+    sky(me, "b-vault", q)
     hammered(me, "b-stalk", "gold", q, .4, .014, .00005, px=.0008, seed=54, old=(.03, .42), rough=(.42, .52, .6))
     hammered(me, "b-cradle", "bronze", q, .8, .022, .00020, px=.0010, seed=88, old=(.1, .7), rough=(.34, .46, .6))
     even(me, "b-felt", q, (.030, .012, .010), .95, 0)
