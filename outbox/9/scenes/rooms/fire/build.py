@@ -30,7 +30,7 @@ def cool(lights):
 def windows(lights):
     """Weak cool light from three small high openings, so that girders, shafts and belts can be read."""
     for g in SKYLIGHTS:
-        for power, more in ((560, dict(dark=True)), (290, {})):  # one light in two parts: bare metal mirrors only the second, else the post has white stripes
+        for power, more in ((700, dict(dark=True)), (290, {})):  # one light in two parts: bare metal mirrors only the second, else the post has white stripes
             lights.append(dict(name="window", kind="AREA", at=polar(g, OUTER - .06, 6.0).tolist(), to=polar(g, 9, 2.6).tolist(), power=power, colour=(.62, .80, 1.0), size=(1.0, .95), spread=140, **more))
 
 
@@ -39,7 +39,7 @@ def channel(lights):
     for i in range(12):
         at = polar(i * 30 + 15, 11.55, .05)
         out = np.array([math.sin(math.radians(i * 30 + 15)), 1.3, -math.cos(math.radians(i * 30 + 15))])
-        lights.append(dict(name="channel", kind="AREA", at=at.tolist(), to=(at + out).tolist(), power=520, colour=(1.0, .62, .33), size=(5.6, .45), spread=165, dark=True))
+        lights.append(dict(name="channel", kind="AREA", at=at.tolist(), to=(at + out).tolist(), power=640, colour=(1.0, .62, .33), size=(5.6, .45), spread=165, dark=True))
 
 
 def pit_lamp(lights):

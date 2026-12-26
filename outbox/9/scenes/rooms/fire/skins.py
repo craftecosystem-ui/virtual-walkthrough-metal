@@ -62,6 +62,7 @@ def bricks(t, name, wide=2.0, n=2048, long=.25, tall=.0833, joint=.010, tones=()
     lost = smooth(.80, .90, cloud(n, 1.3, seed + 9, 6)) * (1 - face)
     h -= lost * .006
     T = np.array([lin(*q) for q in tones])
+    T = T.mean(0) + .68 * (T - T.mean(0))  # from afar strong differences from brick to brick make a wall restless
     f = a * (len(T) - 1)
     i = np.minimum(f.astype(int), len(T) - 2)
     col = T[i] + (T[i + 1] - T[i]) * (f - i)[..., None]
@@ -69,8 +70,8 @@ def bricks(t, name, wide=2.0, n=2048, long=.25, tall=.0833, joint=.010, tones=()
     col = mix(col, col * 1.25 + .02, old * (.4 + .5 * crumb))
     new = (b > .955)[..., None]
     col = np.where(new, col * .55 + lin(150, 96, 74) * .45, col)
-    burnt = (b < .16)[..., None]
-    col = np.where(burnt, col * .45 + lin(46, 42, 48) * .35, col)
+    burnt = (b < .11)[..., None]
+    col = np.where(burnt, col * .60 + lin(46, 42, 48) * .35, col)
     col = mix(lin(*mortar) * ((.7 + .5 * fine) * (1 - .6 * lost))[..., None], col, face)
     s = soot + .75 * (big - .5) * (soot > 0) + .16 * (mid - .5) - .22 * (b > .955)
     if rise:
@@ -417,8 +418,8 @@ def pour(t, n=256, tile=.1885):
     bend = .05 * np.sin(2 * np.pi * y + 1) + .02 * np.sin(6 * np.pi * y)
     a = .5 + .5 * np.sin(2 * np.pi * (5 * (x + bend)) + 1.4 * np.sin(2 * np.pi * (2 * x + y)))
     b = .5 + .5 * np.sin(2 * np.pi * (11 * (x + bend) + y) + 2)
-    g = 1 - .42 * a ** 6 - .16 * b ** 4
-    save(ME, "pour", V(.010, .008, .007), .6, 0, slope(.0012 * wrap(g, 2), tile / n), tile, t, glow=(np.clip(g, 0, 1), V(1.0, .42, .085) * 2.6))
+    g = 1 - .50 * a ** 3 - .20 * b ** 2
+    save(ME, "pour", V(.010, .008, .007), .6, 0, slope(.0012 * wrap(g, 2), tile / n), tile, t, glow=(np.clip(g, 0, 1), V(1.0, .36, .055) * 1.15))
 
 
 def gridfar(t, n=256, tile=.4):
