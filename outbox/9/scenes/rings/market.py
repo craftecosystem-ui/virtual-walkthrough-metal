@@ -539,7 +539,7 @@ class Market(Ring):
                 h = 0.0
                 for r in (.235, .195, .165):  # old weights, one on the other, not quite in line
                     d = rng.uniform(-.008, .008, 2)
-                    self.weight(b + [d[0], h, d[1]], r, 3, 44)
+                    self.weight(b + [d[0], h, d[1]], r, 3, 36)
                     h += .085
                 self.tops[q["id"]] = {"top": round(float(b[1] + h) - (.02 if q["id"] == "market-east-9" else 0), 4)}  # the counterweight's modern filling goes into the uppermost weight
                 mid = b + up * (h + .14)
@@ -608,7 +608,7 @@ class Market(Ring):
         a = np.radians(A0 + 3 + (A1 - A0 - 6) * (room - R) / room[-1])
         for i, (g, r_) in enumerate(zip(a, R)):
             p = polar(12.12, s * g)
-            self.weight((p[0], .44, p[1]), float(r_), 2 if r_ < .045 else 8 if r_ < .045 else 16)
+            self.weight((p[0], .44, p[1]), float(r_), 2, 8 if r_ < .045 else 18)
 
     def stands_(self):
         for i, q in enumerate(stands(ID)):

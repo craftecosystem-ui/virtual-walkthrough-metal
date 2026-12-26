@@ -106,7 +106,7 @@ class Field(Ring):
                 up_ = Y * (step / .78) + rng.uniform(-.16, .16) + rng.normal(0, .10)  # no two plates lay equally long in the fire
                 T = np.stack([X_ + rng.uniform(0, 1.2), np.clip(up_, .02, 8.38)], -1)
                 self.add("temper", smooth_grid(P, T, c), "scales", .5)
-                if y0 > 4.4:
+                if y0 > 3.3:
                     continue
                 E = np.stack([line.put(X_[0], Y[0], D[0] - .022), P[0]])
                 self.add("edge", smooth_grid(E, np.stack([np.stack([X_[0], 0 * e], -1), np.stack([X_[0], 0 * e + .022], -1)]), P[0].mean(0) - [0, 30, 0]), "scale rims", .3)
@@ -303,8 +303,8 @@ class Field(Ring):
             z = R * .43
             for v in turned([(z, .455 * h), (z + .014, .465 * h), (z + .014, .535 * h), (z, .545 * h)], 28, tuple(c), size=z, turn=m):
                 self.add("edge", v, "sheaves", .8)
-            for i in range(12):
-                v = TAU * (i + rng.uniform(-.3, .3)) / 12
+            for i in range(8):
+                v = TAU * (i + rng.uniform(-.3, .3)) / 8
                 e = np.array([math.sin(v), 0, -math.cos(v)])
                 p = c + e * R * .90 + [0, h * .93, 0]
                 k = np.array([p, p + e * .050 + [0, .010, 0], p + e * .100 - [0, .010, 0], p + e * .135 - [0, .055, 0]])
