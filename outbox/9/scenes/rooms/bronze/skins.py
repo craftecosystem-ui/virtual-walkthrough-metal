@@ -12,7 +12,7 @@ GREEN_WIDE, DRIP = 6.4, 2.7                                # the skin with green
 SMALL = int(os.environ.get("SMALL", 1))
 DARK, BROWN, WARM = V(.075, .047, .031), V(.170, .103, .062), V(.275, .167, .094)
 BARE = V(.80, .55, .29)
-GREEN, PALE = V(.036, .070, .054), V(.080, .132, .104)
+GREEN, PALE = V(.044, .067, .048), V(.092, .124, .094)
 
 
 def even(a):
@@ -30,17 +30,18 @@ def cast(h, w, px, seed, lump=.0008):
 def verdigris(h, w, px, x, y, seed):
     """Calm fields of green: closed in the hollow (x = 0), thinning out in streaks, and running down from the joint above."""
     off = np.minimum(x, 1 - x) * w * px                   # metres from the hollow
-    line = lambda s: even(wide(h, 8, px, 1.6, .30, 1.9, s, wrap=True)[:, :1])
-    reach = .30 + .85 * smooth(.15, .85, np.where(x < .5, line(seed), line(seed + 7)))
+    line = lambda s: even(wide(h, 8, px, 3.2, .9, 1.9, s, wrap=True)[:, :1])
+    reach = .50 + .60 * smooth(.05, .95, np.where(x < .5, line(seed), line(seed + 7)))
     soft_ = even(wide(h, w, px, .30, .02, 1.2, seed + 1, wrap=True))
     streak = even(zoom(wide(h // 8, w, px, .16, .010, .9, seed + 5, wrap=True), (8, 1), order=1, mode="grid-wrap", grid_mode=True)[:h])
-    field = smooth(1.15, .15, off / reach + (.75 * (streak - .5) + .25 * (soft_ - .5)) * smooth(.1, .6, off / reach))
+    film = .42 * smooth(2.9, .7, off / reach + .5 * (soft_ - .5) + .35 * (streak - .5))    # and a thin film far beyond, so that no bare metal ends hard at it
+    field = smooth(1.30, .10, off / reach + (.75 * (streak - .5) + .25 * (soft_ - .5)) * smooth(.1, .6, off / reach))
     below = np.mod(DRIP - y, LONG)                        # metres under the joint
     sway = (np.arange(w)[None] + (wide(h, w, px, 1.2, .25, 1.6, seed + 4, wrap=True) * .035 / px).astype(int)) % w
     way = even(wide(8, w, px, .9, .07, 1.0, seed + 2, wrap=True)[0])[sway]                # broad soft tongues that waver, no lines
     long = np.repeat(even(wide(8, w, px, .8, .05, 1.0, seed + 3, wrap=True)[1:2]), h, 0)
     run = smooth(.46, .92, way + .16 * (soft_ - .5)) * smooth(1.0, .0, below / (.25 + 1.5 * long ** 1.5)) * smooth(0, .03, below) * smooth(1.9, .9, off)
-    return np.clip(np.maximum(field, .85 * run), 0, 1), soft_
+    return np.clip(np.maximum(np.maximum(field, .85 * run), film), 0, 1), soft_
 
 
 def cloth(t, name, seed, tone, rub=0, green=False):
@@ -116,7 +117,7 @@ def paint():
     sheet(t, "sawn", 310, 1.0, .8, 1024, worn=.05, rough=.48, lump=.0002, saw=.00007)
     sheet(t, "band", 315, 1.5, 1.2, 1024, worn=.62, rough=.40, lump=.0004)
     sheet(t, "patch", 360, 1.35, .8, 1024, worn=.10, rough=.42)
-    sheet(t, "seam", 380, 1.1, .6, 512, worn=.04, rough=.46)
+    sheet(t, "seam", 380, .85, .6, 512, worn=.04, rough=.46)
     sheet(t, "lip", 440, 1.7, .8, 1024, worn=.38, rough=.42)
     sheet(t, "verd", 420, .8, .8, 512, green=1.3, rough=.62)
     ring(ME, t, "hem", (.050, .032, .020), (.024, .015, .010), .8, 512, (.60, .75))

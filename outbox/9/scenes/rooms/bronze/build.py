@@ -83,7 +83,7 @@ def hollows():
         c = face(i, np.zeros(len(v)), v)
         w = .016 + .016 * np.clip(np.sin(v * (5 + i % 3) + i * 2.1), 0, 1)
         n = inward(np.stack([c, c + 1e-3 * np.cross(unit(np.gradient(c, axis=0)), unit((np.array(C) - c) * [1, 0, 1]))]))[0]
-        tube(q, "hollows", "verd", c - n * w[:, None] * .3, w, 6)
+        tube(q, "hollows", "verd", c - n * w[:, None] * .72, w, 6)
 
 
 def thick():
@@ -147,10 +147,10 @@ def joined():
                     if (at < V_[1]).all() and (at > V_[-3]).all():
                         ways.append(np.array([np.interp(-at, -c, DOWN) for c in V_.T]))
         for t in ways:
-            flash(i, p, t, .0038)
+            flash(i, p, t, .0026)
         if i % 3 == 1:
             v = np.linspace(cuts[0] + .01, cuts[2] - .01, 40)
-            flash(i, np.full(40, .27 if i % 2 else .73), v, .0038)
+            flash(i, np.full(40, .27 if i % 2 else .73), v, .0026)
         for _ in range(2 if i % 2 else 1):
             wide, high = dice.uniform(.05, .11, 2)
             p0, t0 = dice.uniform(.16, .84), dice.uniform(.18, .86)
@@ -256,11 +256,11 @@ def bays():
         e = -1 if BAYS[n][0] > 0 or n == 5 else 1    # no lamp hangs before or over the Buddha
         k = {10: 3.7, 2: .9, 4: 1.0, 9: 1.25, 3: 1.0, 6: 1.3}.get(n, 1.15)   # by the median of each work's colour: Nataraja .03, mule's head .04, shengding .10; the others until their files are here
         if n == 10:                                       # his own light, from low on the left: his shadow stands large on the calm field
-            p = at - out * 1.10 + side * 1.0 + UP * (h + .11)
+            p = at - out * 1.42 + side * .85 + UP * (h + .11)
             to = at + UP * (h + .11) - (p - at - UP * (h + .11)) * 1.0 + UP * .72
             turned(q, "holders", "iron", soft([(.10, -h - .11), (.10, -h - .09), (.035, -h - .05), (.018, -h + .1), (.014, -.06), (.014, -.02)], .004), p, 20)
             hood(p, unit(to - p))
-            H.light("work", "SPOT", p + unit(to - p) * .06, 125, (1, .90, .76), size=.045, to=to, wide=42, blend=1.0)
+            H.light("work", "SPOT", p + unit(to - p) * .06, 165, (1, .90, .76), size=.045, to=to, wide=88, blend=1.0)
             lamp(at - out * 2.2 - side * 1.5 + UP * (h + 2.4), aim, k, wide)
             continue
         lamp(at - out * 2.35 + side * e * 1.35 + UP * (h + 2.7), aim, k, wide)
@@ -294,8 +294,16 @@ def hold(n, at, h, size, side, out):
         for e in (-1, 1):
             c = at + side * e * .1365 + UP * (h + .035)
             tube(q, "holders", "iron", np.array([c + out * .060, c + out * .15, c + out * .215]), .0265, 14)
-    if n == 9:
-        tube(q, "holders", "iron", np.array([at + out * .03 + UP * (h - .01), at + out * .03 + UP * (h + .06)]), .009, 10)
+    if n == 9:                                            # its hollow back is closed by a dark plate on a pin; from the front neither shows
+        c, f = at - side * .015 + UP * (h + .105), np.linspace(0, TAU, 33)
+        rim = np.cos(f)[:, None] * side * .054 + np.sin(f)[:, None] * UP * .072
+        for k0, d0, k1, d1, m in ((0, .040, 1, .040, -out), (1, .040, 1, .045, None), (0, .045, 1, .045, out)):
+            P = np.stack([c + rim * k0 + out * d0, c + rim * k1 + out * d1])
+            n_ = np.broadcast_to(m if m is not None else unit(np.cos(f)[:, None] * side * .072 + np.sin(f)[:, None] * UP * .054), P.shape)
+            uv = np.stack([(P - c) @ side, (P - c) @ UP], -1) if m is not None else np.stack([np.broadcast_to(f * .063, P.shape[:2]), (P - c) @ out], -1)
+            q.add("holders", "iron", P, n_, uv, faces(2, 33))
+        foot = at - side * .015 + out * .0425
+        tube(q, "holders", "iron", np.array([foot + UP * (h - .01), foot + UP * (h + .05)]), .006, 10)
 
 
 def buddha():
@@ -311,8 +319,8 @@ def buddha():
     mid = s + UP * (BASE + .74)
     ins = unit(H.at(math.pi, 1.0) - H.at(0, 0.0))
     side = np.cross(UP, ins)
-    lamp(s + ins * 3.0 + side * 1.5 + UP * 5.1, mid, 1.55, 19, (1, .86, .68), size=.09)
-    lamp(s + ins * 2.2 - side * 2.9 + UP * 4.2, mid, .60, 19, (1, .80, .58), size=.05, body=False)
+    lamp(s + ins * 3.0 + side * 1.5 + UP * 5.1, mid, 1.10, 19, (1, .86, .68), size=.09)
+    lamp(s + ins * 2.2 - side * 2.9 + UP * 4.2, mid, .36, 19, (1, .80, .58), size=.05, body=False)
     lamp(s - ins * 1.9 + side * 1.3 + UP * 5.9, head, .8, 9, (.92, .96, 1.0), size=.03, body=False)    # steep: it ends at the foot of the base, not before it
     # one soft pool on the cloth, behind head and shoulders seen from both doors
     for g, k in ((-26, 620), (0, 520), (26, 620)):       # low, like a glow round him, from each door and from the front
