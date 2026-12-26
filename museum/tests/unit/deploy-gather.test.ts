@@ -6,7 +6,7 @@ import path from 'node:path'
 import { test } from 'node:test'
 import { levels, weighed } from '../../scripts/deploy/count.mjs'
 import { archives, compared, faults, kept, list, wanted } from '../../scripts/deploy/gather.mjs'
-import { broken, files, joined, mirroredOnly, replaced, shared as onceOnly } from '../../scripts/deploy/rooms.mjs'
+import { broken, files, joined, lampsIn, mirroredOnly, replaced, shared as onceOnly } from '../../scripts/deploy/rooms.mjs'
 import { fresh, shared } from '../../scripts/deploy/fresh.mjs'
 import { WORK_FILE } from '../../scripts/deploy/pieces.mjs'
 import { mine } from '../../scripts/rooms/shares.mjs'
@@ -84,4 +84,8 @@ test('the files of every work in the list have a name that may be sent, and no p
 test('a faulty file of a good archive is left out by name, and a name that is not there stops the work', () => {
   const a = { zip: 'x.zip', without: { 'b.far.glb': 'too dark' } }; assert.deepEqual(kept(a, ['works/a.glb', 'works/b.far.glb', 'works/b.glb']), ['works/a.glb', 'works/b.glb']); assert.deepEqual(kept({ zip: 'y.zip' }, ['a.glb']), ['a.glb'])
   assert.throws(() => kept(a, ['works/a.glb']), /x\.zip holds no b\.far\.glb/); for (const w of list().works) for (const why of Object.values(w.without ?? {})) assert.ok(why.length > 10, w.zip)
+})
+test('the shadow maps of a skin follow their lamps when others leave the list', () => {
+  const l = lampsIn({ skins: { dish: { shadow: { beams: [0] } }, wall: {} } }, [{ gleam: false }, {}, { gleam: false }, {}], { dish: { shadow: { beams: [3, 1, 2] } } })
+  assert.equal(l.beams.length, 2); assert.equal(l.lights.length, 4); assert.deepEqual(l.skins.dish.shadow?.beams, [1, 0, -1]); assert.deepEqual(l.skins.wall, {})
 })

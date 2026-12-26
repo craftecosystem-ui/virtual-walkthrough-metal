@@ -106,7 +106,7 @@ const ROOM_FS = `${HEAD}in vec3 vP;in vec3 vN;in vec2 vUv;in vec2 vL;out vec4 o;
 uniform sampler3D uBeam;uniform sampler3D uBeamC;uniform vec3 uLow;uniform vec3 uPer;
 #endif
 #ifdef SHADED
-uniform sampler2D uShade;uniform vec4 uShadeAt;uniform vec4 uShadeOf;
+uniform highp sampler2DArray uShade;uniform vec4 uShadeAt;uniform vec4 uShadeOf[2];
 #endif
 #ifdef PANES
 uniform ivec2 uPanes;
@@ -198,17 +198,17 @@ void main(){
 #ifndef APART
   F=lit*(nl*ggx(al,max(dot(n,H),0.))*seen(al,nl,nv));}
 #else
-  float all=s/max(1.-beam.w,.02),whole=all,told=0.,edge=abs(uApart.w),r4=rough*rough*rough*rough+.0004;vec3 rest=beam.xyz;
+  float all=s/max(1.-beam.w,.02),whole=all,told=0.,r4=rough*rough*rough*rough+.0004;vec3 rest=beam.xyz;
 #ifdef SHADED
-  vec4 arrives=texture(uShade,(vL-uShadeAt.xy)*uShadeAt.zw);vec3 F9=vec3(0.),rim9=vec3(0.);float known=0.;
+  vec2 at9=(vL-uShadeAt.xy)*uShadeAt.zw;vec4 arrives=texture(uShade,vec3(at9,0.)),later=texture(uShade,vec3(at9,1.));vec3 F9=vec3(0.),rim9=vec3(0.);float known=0.;
 #endif
-  if(uApart.x>.5){vec3 cell=clamp(g,0.,.99999)*vec3(textureSize(uWho,0));uvec4 who=texelFetch(uWho,ivec3(cell),0);cell=fract(cell);int names=int(uApart.x+.5);
-  for(int i=0;i<names;i++){uint name=(who[i>>1]>>uint(16*(i&1)))&65535u;if(name==65535u)break;int k=int(name&1023u),by=int(name>>10u);vec4 A=texelFetch(uLamps,ivec2(k,0),0),B=texelFetch(uLamps,ivec2(k,1),0),C=texelFetch(uLamps,ivec2(k,2),0),S=texelFetch(uLamps,ivec2(k,3),0);
+  if(uApart.x>.5){vec3 cell=clamp(g,0.,.99999)*vec3(textureSize(uWho,0));uvec4 who=texelFetch(uWho,ivec3(cell),0);cell=fract(cell);cell*=cell*(3.-2.*cell);int names=int(uApart.x+.5);
+  for(int i=0;i<names;i++){uint name=(who[i/3]>>uint(10*(i%3)))&1023u,by=(who[2+(i>>2)]>>uint(8*(i&3)))&255u;if(name==1023u)break;if(by==0u)continue;int k=int(name);vec4 A=texelFetch(uLamps,ivec2(k,0),0),B=texelFetch(uLamps,ivec2(k,1),0),C=texelFetch(uLamps,ivec2(k,2),0),S=texelFetch(uLamps,ivec2(k,3),0);
 #ifdef SHADED
-    vec4 own9=vec4(equal(ivec4(uShadeOf+.5),ivec4(k)));float mine=dot(own9,vec4(1.)),come=dot(own9,arrives);
+    vec4 own9=vec4(equal(uShadeOf[0],vec4(k))),far9=vec4(equal(uShadeOf[1],vec4(k)));float mine=dot(own9+far9,vec4(1.)),come=dot(own9,arrives)+dot(far9,later);
 #endif
     vec3 d=A.xyz-vP;float dd=dot(d,d),far=dd+dot(S.xyz,S.xyz)+.04;far=lum(C.rgb)*lampFall(A.w,-dot(d,B.xyz)/sqrt(far),B.w,C.w)/far;float w=smoothstep(.03,.08,far/max(max(whole,far),1e-6));if(w<.01)continue;
-    vec3 dim=mix(vec3(1.),smoothstep(0.,edge,cell),vec3(by&1,(by>>1)&1,(by>>2)&1))*mix(vec3(1.),smoothstep(0.,edge,1.-cell),vec3((by>>3)&1,(by>>4)&1,(by>>5)&1));w*=dim.x*dim.y*dim.z;if(w<.01)continue;
+    if(by<255u){vec4 at4=mix(vec4(by&1u,(by>>1u)&1u,(by>>2u)&1u,(by>>3u)&1u),vec4((by>>4u)&1u,(by>>5u)&1u,(by>>6u)&1u,(by>>7u)&1u),cell.z);vec2 at2=mix(at4.xy,at4.zw,cell.y);w*=mix(at2.x,at2.y,cell.x);if(w<.01)continue;}
     float half_=length(S.xyz);if(half_>0.){w*=smoothstep(1.,3.,sqrt(dd)/half_);if(w<.01)continue;}ivec2 of=ivec2(1);vec3 over=vec3(0.);if(half_>0.){of=ivec2(clamp(ceil(2.*vec2(half_,S.w)/(.3*sqrt(max(dd,.25)))),vec2(1.),uApart.yz));over=cross(B.xyz,S.xyz/half_)*S.w;}int many=of.x*of.y;float own=max(.0025,(half_>0.?half_:S.w)*S.w/float(many));
     for(int m=0;m<many;m++){vec3 D1=d+S.xyz*((float(m%of.x)+.5)/float(of.x)*2.-1.)+over*((float(m/of.x)+.5)/float(of.y)*2.-1.);float q=max(dot(D1,D1),.04);D1/=sqrt(q);float f=lampFall(A.w,-dot(D1,B.xyz),B.w,C.w);if(f<=0.)continue;vec3 hue=C.rgb*(f*w/(q*float(many)));float e=lum(hue);rest-=D1*e;all-=e;
 #ifdef SHADED

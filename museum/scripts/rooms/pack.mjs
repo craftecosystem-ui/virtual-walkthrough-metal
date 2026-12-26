@@ -6,7 +6,7 @@ import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
 import { dedup, meshopt, prune, weld } from '@gltf-transform/functions'
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer'
 import * as THREE from 'three'
-import { back, full, hdr, index, join, ldr, npy, put, sha } from './kit.mjs'
+import { back, bytes, full, hdr, index, join, ldr, npy, put, sha } from './kit.mjs'
 import { gzipSync } from 'node:zlib'
 import { calmed, closed, restless, surfaceOf, without } from './calm.mjs'
 import { arriving, clearIn, panesSeen } from './rays.ts'
@@ -20,7 +20,7 @@ import { capsOf } from '../../src/metal/engine/caps.ts'
 import { discsOf, isOutline } from './blocked.ts'
 import { plotOf } from './planted.ts'
 import { cellsFromSteps, cellsOf, widths } from './lists.mjs'
-import { casesOf, faultsOf, skinOf, worksOf, mirrored, panesIn, chosen, halfPacked } from './names.mjs'
+import { casesOf, faultsOf, skinOf, worksOf, mirrored, panesIn, chosen, halfPacked, renumbered } from './names.mjs'
 import { colourLevels, finer, reliefLevels } from './skins.mjs'
 import { finest, partOf, readPart } from './part.mjs'
 import { atLeast, litUnder } from './people.mjs'
@@ -41,11 +41,11 @@ const has = (f) => fs.existsSync(path.join(dir, f)), change = {}, sizes = {}, ur
 const META = path.join(here, '../../src/metal'), table = (f) => JSON.parse(fs.readFileSync(path.join(META, f), 'utf8')), choice = JSON.parse(fs.readFileSync(path.join(here, 'captures.json'), 'utf8'))[id], faults = faultsOf(dir, room, want('skins'), worksOf(table('world/collection.json'), table('content/dims.json')), choice, table('world/beside.json')); faults.push(...heldFaults(room.stands ?? {}, table('world/rests.json'))); if (faults.length) { console.log(`${id} is NOT packed:\n- ${faults.join('\n- ')}`); process.exit(1) }
 if (room.captures) room.captures = capsOf(room, choice)
 if (has('people.json')) room.skins[JSON.parse(fs.readFileSync(path.join(dir, 'people.json'), 'utf8')).skin] ??= {}
-for (const [k, v] of Object.entries(JSON.parse(fs.readFileSync(path.join(here, 'added.json'), 'utf8'))[id] ?? {})) room[k] ??= v
+for (const [k, v] of Object.entries(JSON.parse(fs.readFileSync(path.join(here, 'added.json'), 'utf8'))[id] ?? {})) room[k] = k === 'polished' && room[k] ? { ...v, ...room[k] } : room[k] ?? v
 for (const { stand } of flag('as-baked') ? [] : room.without ?? []) if (stand) delete room.stands[stand].large
-const lamps = room.beams ?? [], through = () => Object.entries(room.skins).filter(([k, v]) => v.cut || v.glow || (room.clear ?? []).includes(k)).map(([k]) => k)
+const lamps = room.lights ?? room.beams ?? [], through = () => Object.entries(room.skins).filter(([k, v]) => v.cut || v.glow || (room.clear ?? []).includes(k)).map(([k]) => k)
 if (typeof room.expose !== 'number') { console.error(`${id} is NOT packed: its exposure is not told ("expose" in room.json, in stops; 0 for a bake that is bright by itself). Without it the museum would take 0.5.`); process.exit(1) }
-if (room.beams) { const all = room.beams.length; room.beams = mirrored(room.beams, chosen(room.dark, args.filter((a) => a.startsWith('--try=')).flatMap((a) => a.slice(6).split(',')))); if (room.beams.length < all) say(`${all - room.beams.length} of ${all} lamps give light but no highlight`) }
+if (room.beams) { const before = room.beams, all = before.length; room.beams = mirrored(room.beams, chosen(room.dark, args.filter((a) => a.startsWith('--try=')).flatMap((a) => a.slice(6).split(',')))); room.skins = renumbered(room.skins, before.map((b) => room.beams.indexOf(b))); if (room.beams.length < all) say(`${all - room.beams.length} of ${all} lamps give light but no highlight`) }
 if (room.polished?.panes) room.polished = { ...room.polished, panes: panesIn(room.beams ?? [], room.polished.panes) }
 await MeshoptEncoder.ready; await MeshoptDecoder.ready
 const waiting = JSON.parse(fs.readFileSync(path.join(here, 'waiting.json'), 'utf8')) // packed, but not shown to visitors until it has been seen
@@ -155,6 +155,13 @@ if (want('flames') && typeof room.flames === 'string' && has(room.flames)) {
 const KEPT = path.join(here, '../../node_modules/.cache/skins'), level = flag('quick') ? 1 : 2, made = new Map()
 const madeOf = new Map(), finger = (kind, own, pics) => { const print = sha(JSON.stringify([4, kind, level, own, pics.map((p) => (typeof p === 'string' ? sha(fs.readFileSync(p)) : p ?? null))])).slice(0, 24); madeOf.set(print, pics.filter((p) => typeof p === 'string')); return print }
 // One share of the pictures that are not kept yet (--share=2/6): it only fills the store of pictures, so that several machines can make what one would make in a row. The first round lists them, the second makes its own.
+
+/** How much of a lamp arrives at each point of a skin, one layer a lamp, four to a picture. Only a room whose lamps are drawn one by one can use it. */
+if (room.apart && (want('light') || want('beams'))) for (const [name, { shadow: q }] of Object.entries(room.skins ?? {})) { if (!q) continue
+  const m = bytes(path.join(dir, q.file)), layers = Math.ceil(m.c / 4), out = Buffer.alloc(m.w * m.h * 4 * layers); if (m.c !== q.beams.length || m.c > 8 || m.w !== m.h) throw new Error(`${q.file}: ${m.w} x ${m.h} with ${m.c} lamps, named are ${q.beams.length}; at most 8, and square`)
+  for (let i = 0; i < m.w * m.h; i++) for (let k = 0; k < m.c; k++) out[((k >> 2) * m.w * m.h + i) * 4 + (k & 3)] = m.data[i * m.c + k]
+  const packed = gzipSync(out, { level: 9 }); (change.shades ??= {})[name] = { file: url(`rooms/${id}`, put(OUT, `shade-${name}`, 'bin', packed)), size: m.w, layers, box: q.box, beams: q.beams }; say(`shadows of ${q.beams.filter((n) => n >= 0).length} lamps on ${name}, ${mb(packed.length)}`)
+}
 
 let round = null; const balls = async () => (round ??= has('room.glb') ? ballsOf((solid ??= facts(await io.read(path.join(dir, 'room.glb'))).solid).filter((s) => { const g = room.skins[s.skin]?.glow; return typeof g === 'string' || Array.isArray(g) })) : [])
 const share = args.find((a) => a.startsWith('--share='))?.slice(8).split('/').map(Number), open = new Map(); let listing = false, ours = null

@@ -107,6 +107,12 @@ export const back = async (file, level = 0, face = 0) => {
   } finally { k.close(); k.delete() }
 }
 
+/** A picture of whole numbers from 0 to 255 with any number of layers, layers last. */
+export const bytes = (at) => {
+  const b = fs.readFileSync(at), two = b.readUInt8(6) > 1, n = two ? b.readUInt32LE(8) : b.readUInt16LE(8), s = two ? 12 : 10, head = b.toString('latin1', s, s + n), [h, w, c] = head.match(/shape['"]:\s*\(([^)]*)\)/)[1].split(',').map((x) => parseInt(x)), data = b.subarray(s + n)
+  if (!/['"]\|u1['"]/.test(head) || /True/.test(head.match(/fortran_order['"]:\s*(\w+)/)[1]) || data.length !== h * w * c) throw new Error(`${path.basename(at)}: ${head.trim()}, ${data.length} bytes`)
+  return { w, h, c, data }
+}
 export const npy = (at, channels = 3) => {
   const b = fs.readFileSync(at), two = b.readUInt8(6) > 1, n = two ? b.readUInt32LE(8) : b.readUInt16LE(8), s = two ? 12 : 10, head = b.toString('latin1', s, s + n)
   const shape = head.match(/shape['"]:\s*\(([^)]*)\)/)[1].split(',').map((x) => parseInt(x)).filter(Number.isFinite), type = head.match(/descr['"]:\s*['"]([^'"]+)/)[1], picture = shape.length === 3

@@ -51,21 +51,19 @@ export function merged(lamps: readonly Beam[], from: readonly V3[], n = MERGED):
   }
   return c.map(({ at, tone, wide }) => ({ at, tone, wide }))
 }
-/** For the highlights only: every cell names the lamps that light it most, up to eight, wherever in the cell their light falls, and `list` holds each lamp as it is. The rest stays in the grid of one direction. A name also tells at which walls of the cell the neighbour does not know the lamp (low x, y, z, then high): it fades out towards them. */
-const NAMES = 8
-/** So many of them are drawn one by one. */
+/** For the highlights only: every cell names the lamps that light it most, wherever in the cell their light falls, and places left over go to those its neighbours name; `list` holds each lamp as it is. The rest stays in the grid of one direction. With each name goes a bit for every corner of the cell (x, then y, then z): whether all cells that meet there and have a surface turned to the lamp name it, lit or in shade: in shade too its share must run out and not break off. Between the corners its share runs smoothly, so that no lamp ends at the wall of a cell. */
 export const DRAWN = 6
-export interface Apart { who: THREE.Data3DTexture; list: THREE.DataTexture }
+export interface Apart { who: THREE.Data3DTexture; list: THREE.DataTexture; seen: number[][] | null }
 export const cellsIn = (box: THREE.Box3, cell = 0.5) => { const low = box.min.clone().subScalar(0.25), size = box.max.clone().addScalar(0.25).sub(low), [X, Y, Z] = [size.x, size.y, size.z].map((s) => Math.min(56, Math.max(4, Math.ceil(s / cell)))); return { low, size, cells: [X, Y, Z] as V3 } }
 const lampsWhole = (beams: readonly Beam[]) => beams.map((b) => { const l = sparksOf([b]), s = l[0], [a, w] = s.spot ? [0, 0] : (b.size ?? [0.3, 0.3]), long_ = l.length > 1 || a > 4 * w ? a / 2 : 0, side = !long_ ? ([1, 0, 0] as V3) : b.axis ? one(b.axis) : one(cross(Math.abs(s.d[1]) > 0.99 ? [1, 0, 0] : [0, 1, 0], s.d)); return { ...s, p: b.at, lum: s.lum * l.length, side, a: long_, w: s.spot ? Math.max(0.05, b.round ?? 0) : long_ ? w / 2 : Math.sqrt(a * w) / 2, reach: long_ ** 2 } })
 type Whole = ReturnType<typeof lampsWhole>[number]
 const listOf = (all: readonly Whole[]) => { const n = all.length, list = new Float32Array(n * 16); all.forEach((s, i) => { list.set([...s.p, s.spot ? 1 : s.gain ? 0 : -1], i * 4); list.set([...s.d, s.spot ? s.inner : s.tan], (n + i) * 4); list.set([...s.c.map((v) => v * s.lum), s.spot ? s.outer : s.gain], (2 * n + i) * 4); list.set([...s.side.map((v) => v * s.a), s.w], (3 * n + i) * 4) }); return list }
-const sumOf = (list: Float32Array) => { let s = 2166136261; for (const v of new Uint32Array(list.buffer)) s = Math.imul(s ^ v, 16777619); return s >>> 0 }
+const sumOf = (list: Float32Array) => { let s = 2166136262; for (const v of new Uint32Array(list.buffer)) s = Math.imul(s ^ v, 16777619); return s >>> 0 }
 /** What the packer has chosen: the names in all cells, how many cells there are, and a sum over the lamps they were chosen from. */
-export interface Named { who: Uint16Array; cells: V3; of: number }
-/** `seen`: whether anything in a cell sees a lamp. The packer knows the walls; without it a lamp behind a wall is named too. */
-export function namesOf(beams: readonly Beam[], box: THREE.Box3, seen?: (lamp: number, cell: number) => boolean): Named {
-  const { low, size, cells: [X, Y, Z] } = cellsIn(box), all = lampsWhole(beams), who = new Uint16Array(X * Y * Z * NAMES).fill(65535)
+export interface Named { who: Uint32Array; cells: V3; of: number; /** Cell after cell how many more lamps it sees than it names, and which. Empty where nobody asked what a cell sees. */ more: Uint16Array }
+/** `seen`: whether anything in a cell sees a lamp, `faces`: whether a surface there is turned to it. The packer knows the walls; without it a lamp behind a wall is named too. */
+export function namesOf(beams: readonly Beam[], box: THREE.Box3, seen?: (lamp: number, cell: number, faces?: boolean) => boolean): Named {
+  const { low, size, cells: [X, Y, Z] } = cellsIn(box), all = lampsWhole(beams)
   const half = [size.x / X / 2, size.y / Y / 2, size.z / Z / 2], [hx, hy, hz] = half, big = Math.hypot(hx, hy, hz), near = (v: number, h: number) => (v > h ? h : v < -h ? -h : v)
   const at = (s: Whole, dx: number, dy: number, dz: number) => { const q = Math.max(0.04, dx * dx + dy * dy + dz * dz + s.reach), r = Math.sqrt(q); return (s.lum * fall(s, Math.min(1, (dx * s.d[0] + dy * s.d[1] + dz * s.d[2] + 0.6 * Math.sqrt(s.reach)) / r))) / q }
   /** The most a lamp gives in a cell: at its middle, or where the axis of the lamp comes nearest to it. */
@@ -73,27 +71,45 @@ export function namesOf(beams: readonly Beam[], box: THREE.Box3, seen?: (lamp: n
     const dx = x - s.p[0], dy = y - s.p[1], dz = z - s.p[2], t = Math.max(0, dx * s.d[0] + dy * s.d[1] + dz * s.d[2]), ax = near(s.d[0] * t - dx, hx), ay = near(s.d[1] * t - dy, hy), az = near(s.d[2] * t - dz, hz), far = Math.max(0.2, Math.hypot(dx, dy, dz) - big)
     return s.lum / (far * far) <= floor_ ? 0 : Math.max(at(s, dx, dy, dz), at(s, dx + ax, dy + ay, dz + az))
   }
-  let floor_ = 0
-  for (let k = 0, i = 0; k < Z; k++) for (let j = 0; j < Y; j++) for (let l = 0; l < X; l++, i += NAMES) {
-    const own = i / NAMES, most = new Array(NAMES).fill(0), x = low.x + ((l + 0.5) / X) * size.x, y = low.y + ((j + 0.5) / Y) * size.y, z = low.z + ((k + 0.5) / Z) * size.z
-    for (let n = 0; n < all.length; n++) {
-      const s = all[n], e = ((floor_ = most[NAMES - 1]), most_(s, x, y, z)); if (e <= most[NAMES - 1] || (seen && !seen(n, own))) continue
-      let m = NAMES - 1; while (m > 0 && e > most[m - 1]) { most[m] = most[m - 1]; who[i + m] = who[i + m - 1]; m-- } most[m] = e; who[i + m] = n
-    }
+  let floor_ = 0; const count = X * Y * Z, own = new Int16Array(count * DRAWN).fill(-1), gives = new Float32Array(count * DRAWN)
+  const enter = (to: Int16Array, how: Float32Array, i: number, n: number, e: number) => { let m = DRAWN - 1; while (m > 0 && e > how[i + m - 1]) { how[i + m] = how[i + m - 1]; to[i + m] = to[i + m - 1]; m-- } how[i + m] = e; to[i + m] = n }
+  for (let k = 0, c = 0; k < Z; k++) for (let j = 0; j < Y; j++) for (let l = 0; l < X; l++, c++) {
+    const i = c * DRAWN, x = low.x + ((l + 0.5) / X) * size.x, y = low.y + ((j + 0.5) / Y) * size.y, z = low.z + ((k + 0.5) / Z) * size.z
+    for (let n = 0; n < all.length; n++) { const e = ((floor_ = gives[i + DRAWN - 1]), most_(all[n], x, y, z)); if (e > gives[i + DRAWN - 1] && (!seen || seen(n, c))) enter(own, gives, i, n, e) }
   }
-  const steps = [1, X, X * Y], wide = [X, Y, Z], names = who.slice()
-  for (let c = 0, i = 0; i < who.length; c++, i += NAMES) for (let m = 0; m < DRAWN; m++) { if (names[i + m] === 65535) break; for (let a = 0; a < 3; a++) { const here = Math.floor(c / steps[a]) % wide[a]; for (const up of [0, 1]) { if (up ? here === wide[a] - 1 : here === 0) continue; const o = i + (up ? NAMES : -NAMES) * steps[a]; const k = names.indexOf(names[i + m], o); if (k < 0 || k >= o + DRAWN) who[i + m] |= 1024 << (a + 3 * up) } } }
-  return { who, cells: [X, Y, Z], of: sumOf(listOf(all)) }
+  const told = own.slice(), named = (c: number, n: number) => { for (let i = c * DRAWN, m = 0; m < DRAWN; m++) if (told[i + m] === n) return true; return false }, kept = new Map<number, boolean>()
+  const faces = (c: number, n: number) => { const key = c * all.length + n; let v = kept.get(key); if (v === undefined) { floor_ = 0; const l = c % X, j = Math.floor(c / X) % Y, k = Math.floor(c / X / Y); v = most_(all[n], low.x + ((l + 0.5) / X) * size.x, low.y + ((j + 0.5) / Y) * size.y, low.z + ((k + 0.5) / Z) * size.z) > 0 && (!seen || seen(n, c, true)); kept.set(key, v) } return v }
+  for (let k = 0, c = 0; k < Z; k++) for (let j = 0; j < Y; j++) for (let l = 0; l < X; l++, c++) {
+    const i = c * DRAWN; let free = own.subarray(i, i + DRAWN).indexOf(-1); if (free < 0) continue; const more = new Map<number, number>()
+    for (let z = Math.max(0, k - 1); z <= Math.min(Z - 1, k + 1); z++) for (let y = Math.max(0, j - 1); y <= Math.min(Y - 1, j + 1); y++) for (let x = Math.max(0, l - 1); x <= Math.min(X - 1, l + 1); x++) for (let o = ((z * Y + y) * X + x) * DRAWN, m = 0; m < DRAWN && own[o + m] >= 0; m++) if (gives[o + m] > (more.get(own[o + m]) ?? 0)) more.set(own[o + m], gives[o + m])
+    for (const [n] of [...more].sort((a, b) => b[1] - a[1] || a[0] - b[0])) { if (free === DRAWN) break; if (!named(c, n) && faces(c, n)) told[i + free++] = n }
+  }
+  const who = new Uint32Array(count * 4)
+  for (let k = 0, c = 0; k < Z; k++) for (let j = 0; j < Y; j++) for (let l = 0; l < X; l++, c++) for (let m = 0; m < DRAWN; m++) {
+    const n = told[c * DRAWN + m]; who[c * 4 + ((m / 3) | 0)] |= (n < 0 ? 1023 : n) << (10 * (m % 3)); if (n < 0) continue; let by = 0
+    for (let q = 0; q < 8; q++) { let all_ = true; for (let r = 1; r < 8 && all_; r++) { const x = r & 1 ? l + (q & 1 ? 1 : -1) : l, y = r & 2 ? j + (q & 2 ? 1 : -1) : j, z = r & 4 ? k + (q & 4 ? 1 : -1) : k; if (x >= 0 && y >= 0 && z >= 0 && x < X && y < Y && z < Z && !named((z * Y + y) * X + x, n) && faces((z * Y + y) * X + x, n)) all_ = false } if (all_) by |= 1 << q }
+    who[c * 4 + 2 + (m >> 2)] |= by << (8 * (m & 3))
+  }
+  const more: number[] = []; if (seen) for (let c = 0; c < count; c++) {
+    const i = c * DRAWN, l: number[] = []; if (told[i + DRAWN - 1] >= 0) { let sum = 0; for (let m = 0; m < DRAWN; m++) sum += gives[i + m]; const x = low.x + (((c % X) + 0.5) / X) * size.x, y = low.y + (((Math.floor(c / X) % Y) + 0.5) / Y) * size.y, z = low.z + ((Math.floor(c / X / Y) + 0.5) / Z) * size.z; floor_ = sum * 0.01; for (let n = 0; n < all.length; n++) if (!named(c, n) && most_(all[n], x, y, z) > floor_ && seen(n, c)) l.push(n) }
+    more.push(l.length, ...l)
+  }
+  return { who, cells: [X, Y, Z], of: sumOf(listOf(all)), more: Uint16Array.from(more) }
 }
-/** The file of the packer: four numbers and the names. */
-export function namesFile(n: Named) { const o = new Uint8Array(16 + n.who.byteLength); new Uint32Array(o.buffer, 0, 4).set([...n.cells, n.of]); o.set(new Uint8Array(n.who.buffer), 16); return o }
-export function namesFrom(b: ArrayBuffer): Named { const [x, y, z, of] = new Uint32Array(b, 0, 4); return { who: new Uint16Array(b, 16), cells: [x, y, z], of } }
+/** The lamps that light each cell, named or not; without word of what a cell sees, null. */
+export function seenIn(n: Named): number[][] | null {
+  if (!n.more.length) return null
+  let at = 0; return Array.from({ length: n.who.length / 4 }, (_, c) => { const l: number[] = []; for (let m = 0; m < DRAWN; m++) { const k = (n.who[c * 4 + ((m / 3) | 0)] >>> (10 * (m % 3))) & 1023; if (k === 1023) break; l.push(k) } for (let left = n.more[at++]; left > 0; left--) l.push(n.more[at++]); return l })
+}
+/** The file of the packer: four numbers, the names and the lamps beyond them. */
+export function namesFile(n: Named) { const o = new Uint8Array(16 + n.who.byteLength + n.more.byteLength); new Uint32Array(o.buffer, 0, 4).set([...n.cells, n.of]); o.set(new Uint8Array(n.who.buffer), 16); o.set(new Uint8Array(n.more.buffer), 16 + n.who.byteLength); return o }
+export function namesFrom(b: ArrayBuffer): Named { const [x, y, z, of] = new Uint32Array(b, 0, 4); const names = x * y * z * 4; return { who: new Uint32Array(b, 16, names), cells: [x, y, z], of, more: new Uint16Array(b, 16 + names * 4) } }
 export function apartOf(beams: readonly Beam[], box: THREE.Box3, given?: Named | null): Apart | null {
   if (!beams.length || beams.length > 1000) return null
-  const list = listOf(lampsWhole(beams)), n = beams.length, fits = !!given && given.of === sumOf(list) && given.cells.join() === cellsIn(box).cells.join() && given.who.length === given.cells[0] * given.cells[1] * given.cells[2] * NAMES
+  const list = listOf(lampsWhole(beams)), n = beams.length, fits = !!given && given.of === sumOf(list) && given.cells.join() === cellsIn(box).cells.join() && given.who.length === given.cells[0] * given.cells[1] * given.cells[2] * 4
   if (given && !fits) console.warn('[metal] the names of the lamps belong to another list; they are reckoned here')
-  const { who, cells: [X, Y, Z] } = fits ? given! : namesOf(beams, box)
-  const w = block(new Uint32Array(who.buffer, who.byteOffset, who.length / 2), X, Y, Z, THREE.UnsignedIntType), t = new THREE.DataTexture(list, n, 4, THREE.RGBAFormat, THREE.FloatType); w.format = THREE.RGBAIntegerFormat; w.internalFormat = 'RGBA32UI'; w.minFilter = w.magFilter = THREE.NearestFilter; t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return { who: w, list: t }
+  const got = fits ? given! : namesOf(beams, box), { who, cells: [X, Y, Z] } = got
+  const w = block(who, X, Y, Z, THREE.UnsignedIntType), t = new THREE.DataTexture(list, n, 4, THREE.RGBAFormat, THREE.FloatType); w.format = THREE.RGBAIntegerFormat; w.internalFormat = 'RGBA32UI'; w.minFilter = w.magFilter = THREE.NearestFilter; t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return { who: w, list: t, seen: seenIn(got) }
 }
 const FLAME: V3 = [1, 0.6, 0.25], FLAME_POWER = 12.3
 export function nearOf(list: Float32Array, reach = 1.6, cell = 0.25): Grid & { tone: THREE.Vector3 } {
@@ -122,12 +138,12 @@ function meanOf(wide: readonly Spark[], few: readonly Spark[], x: number, y: num
   for (let i = 0; i < 27; i++) { const b = gather(few, x + ((i % 3) - 1) * half[0] * (2 / 3), y + ((Math.floor(i / 3) % 3) - 1) * half[1] * (2 / 3), z + (Math.floor(i / 9) - 1) * half[2] * (2 / 3)); if (!b.all) continue; all += b.all / 27; for (let m = 0; m < 3; m++) { v[m] += b.v[m] / 27; c[m] += (b.c[m] * b.all) / 27 } }
   return { v, all, c: (all ? c.map((q) => q / all) : [1, 1, 1]) as V3 }
 }
-/** `even`: a lamp whose cone is narrow counts with its mean over the cell and not with what falls on the middle of it. */
-export function gridOf(beams: readonly Beam[], box: THREE.Box3, cell = 0.5, even = false): Grid {
-  const list = sparksOf(beams), low = box.min.clone().subScalar(0.25), size = box.max.clone().addScalar(0.25).sub(low), n = [size.x, size.y, size.z].map((s) => Math.min(56, Math.max(4, Math.ceil(s / cell)))), [X, Y, Z] = n, v = new Uint16Array(X * Y * Z * 4), c = new Uint8Array(X * Y * Z * 4), h = THREE.DataUtils.toHalfFloat, half: V3 = [size.x / X / 2, size.y / Y / 2, size.z / Z / 2], thin = (s: Spark) => (s.spot ? s.outer > 0.7 : s.gain > 0 && s.half < 0.8), few = even ? list.filter(thin) : null, wide = even ? list.filter((s) => !thin(s)) : list, big = Math.hypot(...half)
+/** `even`: a lamp whose cone is narrow counts with its mean over the cell and not with what falls on the middle of it. `seen`: the lamps each cell is lit by; all others stay out of its sum. */
+export function gridOf(beams: readonly Beam[], box: THREE.Box3, cell = 0.5, even = false, seen: readonly (readonly number[])[] | null = null): Grid {
+  const list = sparksOf(beams), low = box.min.clone().subScalar(0.25), size = box.max.clone().addScalar(0.25).sub(low), n = [size.x, size.y, size.z].map((s) => Math.min(56, Math.max(4, Math.ceil(s / cell)))), [X, Y, Z] = n, v = new Uint16Array(X * Y * Z * 4), c = new Uint8Array(X * Y * Z * 4), h = THREE.DataUtils.toHalfFloat, half: V3 = [size.x / X / 2, size.y / Y / 2, size.z / Z / 2], thin = (s: Spark) => (s.spot ? s.outer > 0.7 : s.gain > 0 && s.half < 0.8), sorted = (l: Spark[]) => ({ few: even ? l.filter(thin) : null, wide: even ? l.filter((s) => !thin(s)) : l }), every = sorted(list), each = seen && beams.map((b) => sorted(sparksOf([b]))), big = Math.hypot(...half)
   const meets = (s: Spark, x: number, y: number, z: number) => { const d: V3 = [x - s.p[0], y - s.p[1], z - s.p[2]], t = d[0] * s.d[0] + d[1] * s.d[1] + d[2] * s.d[2], off = Math.sqrt(Math.max(0, d[0] ** 2 + d[1] ** 2 + d[2] ** 2 - t * t)), tan = s.spot ? Math.sqrt(1 - s.outer ** 2) / s.outer : s.tan; return t > -big && off < (Math.max(0, t) + big) * tan + big }
   for (let k = 0, i = 0; k < Z; k++) for (let j = 0; j < Y; j++) for (let l = 0; l < X; l++, i += 4) {
-    const x = low.x + ((l + 0.5) / X) * size.x, y = low.y + ((j + 0.5) / Y) * size.y, z = low.z + ((k + 0.5) / Z) * size.z, q = few ? meanOf(wide, few.filter((s) => meets(s, x, y, z)), x, y, z, half) : gather(list, x, y, z), s = long(q.v), top = Math.max(...q.c)
+    const x = low.x + ((l + 0.5) / X) * size.x, y = low.y + ((j + 0.5) / Y) * size.y, z = low.z + ((k + 0.5) / Z) * size.z, here = seen?.[i / 4].map((b) => each![b]), few = here ? (even ? here.flatMap((s) => s.few!) : null) : every.few, wide = here ? here.flatMap((s) => s.wide) : every.wide, q = few ? meanOf(wide, few.filter((s) => meets(s, x, y, z)), x, y, z, half) : gather(wide, x, y, z), s = long(q.v), top = Math.max(...q.c)
     for (let m = 0; m < 3; m++) { v[i + m] = h(q.v[m]); c[i + m] = Math.round((255 * q.c[m]) / top) } v[i + 3] = h(q.all ? 1 - s / q.all : 0); c[i + 3] = 255
   }
   return { vector: block(v, X, Y, Z, THREE.HalfFloatType), colour: block(c, X, Y, Z, THREE.UnsignedByteType), low, per: new THREE.Vector3(1 / size.x, 1 / size.y, 1 / size.z) }

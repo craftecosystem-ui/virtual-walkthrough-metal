@@ -1,6 +1,7 @@
 export interface Part { id: string; room: object; skins: Record<string, unknown> }
 export function files(v: unknown, out?: Set<string>): Set<string>
 export function broken(urls: Iterable<string>, folder: string): string[]
+export function lampsIn(room: { skins?: Record<string, object> }, all: readonly { gleam?: boolean }[], shadows?: Record<string, object>): { beams: Record<string, unknown>[]; lights: readonly object[]; skins: Record<string, { shadow?: { beams: number[] } }> }
 export function mirroredOnly(beams: readonly { gleam?: boolean }[]): Record<string, unknown>[]
 export function joined(parts: readonly Part[]): { index: { rooms: Record<string, object>; skins: Record<string, unknown> }; wrong: string[] }
 export function replaced<T extends { stands?: object }>(room: T, stands: Record<string, object>): T & { stands: Record<string, object> }
