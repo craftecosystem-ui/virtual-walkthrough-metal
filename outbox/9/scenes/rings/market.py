@@ -137,7 +137,7 @@ class Market(Ring):
         c = line.put(np.array(u), y, np.array(d))
         o = tuple(float(v) for v in c)
         for q in ([(0, -.07), (.012, -.06), (.02, -.045), (.075, -.030), (.115, .0), (.120, .018)], [(.120, .018), (.108, .012), (.05, -.012), (0, -.014)]):
-            self.add("brass", turned(q, 12, o, size=.09), "oil lamps", .6)
+            self.add("brass", turned(q, 10, o, size=.09), "oil lamps", .6)
         for j in range(3):
             g = TAU * j / 3 + .4
             self.stick(c + [.112 * math.sin(g), .015, -.112 * math.cos(g)], c + [0, .42, 0], .0035, "brass", 3, "oil lamps")
@@ -644,7 +644,7 @@ class Market(Ring):
         self.add("steel", swing.tube(np.array([C + up * (y + .20), C + up * (y + .20) + T * .34]), np.array([.014, .003]), 8), "scale beams", .5)
         a = np.linspace(-.10 * np.pi, 1.10 * np.pi, 15)
         for x in (-1, 1):
-            self.add("steel", swing.tube(C + up * (y + .30) + g * .060 * x + (.12 * np.cos(a))[:, None] * e + (.26 * np.sin(a))[:, None] * up, .011, 6, up=g), "scale beams", .5)
+            self.add("steel", swing.tube(C + up * (y + .30) + g * .060 * x + (.12 * np.cos(a))[:, None] * e + (.26 * np.sin(a))[:, None] * up, .011, 5, up=g), "scale beams", .5)
         R, Y0 = .76, 1.0
         poly = lambda p: [[round(float(p[0] + .80 * math.cos(v)), 3), round(float(p[2] + .80 * math.sin(v)), 3)] for v in np.linspace(0, TAU, 9)[:-1]]
         for x in (-1, 1):
