@@ -29,7 +29,7 @@ export interface Placed { piece: Piece; slot: P.Slot; root: THREE.Group; far: TH
 const LEVELS: Lod[] = ['far', 'near', 'full'], FOOT = 5, LOST = 15000, SIGHT = 95, TALLEST = 0.7
 export const REACH: Record<Tier, { full: number; keepFull: number; keepNear: number }> = { low: { full: 1.6, keepFull: 1, keepNear: 9 }, medium: { full: 2.6, keepFull: 2, keepNear: 16 }, high: { full: 4.5, keepFull: 4, keepNear: 28 } }
 const KEY = new V(-0.72, 0.78, 0.62).normalize(), RIM = new V(0.8, 0.55, -0.62).normalize()
-const table = sizes as Record<string, { w: number; h: number; d: number; fine?: number[]; alone?: boolean; points?: number[][] }>
+const table = sizes as Record<string, { w: number; h: number; d: number; fine?: number[]; alone?: boolean; /** The finest file is so heavy that it begins only this near, in metres. */ close?: number; points?: number[][] }>
 let aside = false
 const dot = (...v: number[]) => { const t = new THREE.DataTexture(new Uint8Array(v), 1, 1); t.needsUpdate = true; return t }
 
@@ -133,7 +133,7 @@ export class Works {
   private apart(q: Placed) { const p = this.e.camera.position; return Math.hypot(q.slot.x - p.x, q.slot.y + q.tall / 2 - p.y, q.slot.z - p.z) }
   wants(q: Placed, d = this.apart(q)): Lod {
     const T = REACH[this.e.tier], px = this.pixel(q, d) * (this.e.tier === 'low' ? 1.1 : 1); if (this.e.held === q) return 'full'
-    return stepOf(q.fine, px, d - q.radius * TALLEST <= T.full, q.alone)
+    return stepOf(q.fine, px, d - q.radius * TALLEST <= Math.min(T.full, table[plainId(q.piece.id)]?.close ?? T.full), q.alone)
   }
   private present(q: Placed, want: Lod) {
     const order: Lod[] = want === 'far' ? ['far', 'near', 'full'] : want === 'near' ? ['near', 'full', 'far'] : ['full', 'near', 'far'], on = order.find((l) => q[l]) ?? null
