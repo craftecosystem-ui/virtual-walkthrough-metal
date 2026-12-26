@@ -25,7 +25,8 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Gold Bell | 11 | 5 | 6 | 0 |
 | Lamp | 36 | 30 | 6 | 26 |
 | The Dancer, crown | 13 | 12 | 1 | 6 |
-| **All** | **130** | **98** | **32** | **37** |
+| House | 38 | 27 | 11 | 6 |
+| **All** | **168** | **125** | **43** | **43** |
 
 <!-- /works:count -->
 
@@ -73,6 +74,17 @@ Name the author, link the licence, say what was changed. These are the works und
 | Lamp | [Lamp stand with a youth](https://sketchfab.com/3d-models/024b32dbda7f4e8685979af2bb5446a7) | Giravolt | not told |
 | Lamp | [Oil lamp in the shape of a head](https://sketchfab.com/3d-models/52a0567cbd5d4d6b859ade1ce730d089) | Museu Nacional Arqueològic de Tarragona | Museu Nacional Arqueològic de Tarragona |
 | The Dancer, crown | [Bronze Bo Bell](https://sketchfab.com/3d-models/fc83df984c3848d98138fd52fc368bc7) | artfletch | British Museum, London |
+| House | [Silver Teapot](https://sketchfab.com/3d-models/4216d52b3b004472a2ee7ceeb04b7eee) | Kargil Museum | Munshi Aziz Bhat Museum of Central Asian and Kargil Trade Artefacts, Kargil |
+| House | [Copper and glass hand lamp](https://sketchfab.com/3d-models/991c65a148c34c8183a84fecc2c9f99b) | Portland Museum | Portland Museum |
+| House | [Candle mould](https://sketchfab.com/3d-models/79558351e3474fcabf5681d9ebadfeb0) | Storiel | Storiel, Bangor |
+| House | [Etruscan jug or oinochoe](https://zenodo.org/records/18948352) | The Hunt Museum | The Hunt Museum, Limerick |
+| House | [Copper kettle with lid](https://zenodo.org/records/17669269) | Peter Miladinov, Cyril Kamburov | Specialized Museum of Carving and Iconography, Tryavna (Raykova House) |
+| House | [Davy lamp](https://sketchfab.com/3d-models/f9d8dcff422946ba80c7789d2045a69c) | Ruqin Hu | Nederlands Mijnmuseum, Heerlen |
+| House | [Iron cooking pot](https://sketchfab.com/3d-models/228ad23724b04e92b141a8f569e366aa) | Museum Batavialand | Dutch National Maritime Archaeological Depot, Museum Batavialand |
+| House | [Wine strainer](https://zenodo.org/records/18946892) | The Hunt Museum | The Hunt Museum, Limerick |
+| House | [Pewter pitcher or jug](https://sketchfab.com/3d-models/30ac56b56aea41488574a55a43776d4f) | Museum Batavialand | Dutch National Maritime Archaeological Depot, Museum Batavialand |
+| House | [Pewter flagon](https://sketchfab.com/3d-models/bd536f7c23664ef288c44ea5173b92d6) | Museum Batavialand | Dutch National Maritime Archaeological Depot, Museum Batavialand |
+| House | [Frösch (frog) lamp](https://sketchfab.com/3d-models/dc37e9528d7e49229d37e4a57b4e16e6) | Anna Bashuk | Nederlands Mijnmuseum, Heerlen |
 
 <!-- /works:by -->
 
