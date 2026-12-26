@@ -64,7 +64,7 @@ def save(me, name, t, c, r, m, h, table, glow=None, lean=(0, 0), **more):
 WAYS = [math.radians(14 + 60 * k) for k in range(3)]     # a cut along a face of the octahedron: three families of plates at sixty degrees
 
 
-def etched(me, name, table, tone=1.0, seed=3, wide=3.2, n=2048, big=1.0, dull=0.0, metal=1.0, calm=1.0):
+def etched(me, name, table, tone=1.0, seed=3, wide=3.2, n=2048, big=1.0, dull=0.0, metal=1.0, calm=1.0, bars=None):
     """The bands that acid brings out in iron that cooled slowly: long plates in three directions, finer ones between them, thin bright skins along their edges.
     The face is polished flat. Nothing stands out: each plate leans by a hair and shines at its own angle."""
     t = Tile(wide, wide, n, seed)
@@ -72,12 +72,12 @@ def etched(me, name, table, tone=1.0, seed=3, wide=3.2, n=2048, big=1.0, dull=0.
     z = t.x.shape
     own, ridge, way = np.full(z, -1.0, np.float32), np.full(z, 9.0, np.float32), np.zeros(z, np.float32)
     lx, ly = np.zeros(z, np.float32), np.zeros(z, np.float32)
-    area = (wide / big) ** 2 / 10.24
-    bars = []
-    for order, (many, l0, l1, w0, w1) in enumerate(((96, .22, .72, .017, .038), (360, .10, .34, .009, .018), (1300, .04, .15, .004, .009))):
+    area = 1 if bars else (wide / big) ** 2 / 10.24
+    laid = []
+    for order, (many, l0, l1, w0, w1) in enumerate(bars or ((96, .22, .72, .017, .038), (360, .10, .34, .009, .018), (1300, .04, .15, .004, .009))):
         for i in range(int(many * area)):
-            bars.append((order, i % 3, rng.uniform(0, wide), rng.uniform(0, wide), rng.uniform(l0, l1) * big, rng.uniform(w0, w1) * big, rng.uniform(0, 1), rng.normal(0, .020 * calm, 2)))
-    for _, k, x, y, half, thick, shade, tip in bars:
+            laid.append((order, i % 3, rng.uniform(0, wide), rng.uniform(0, wide), rng.uniform(l0, l1) * big, rng.uniform(w0, w1) * big, rng.uniform(0, 1), rng.normal(0, .020 * calm, 2)))
+    for _, k, x, y, half, thick, shade, tip in laid:
         a, b = math.cos(WAYS[k]), math.sin(WAYS[k])
         half = min(half, wide * .49)
         rx, ry = half * abs(a) + thick * abs(b) + .01, half * abs(b) + thick * abs(a) + .01
@@ -166,7 +166,7 @@ def olivine(me, table, tints, n=2048, seed=11):
                 light = light * smooth(.25, 1.0, side) ** 1.6 * smooth(1.05, .93, rho) * 1.25 + light * .055 * smooth(1.0, .5, rho)
                 flash = flash * smooth(.1, .9, side) * .35
             else:
-                light = light * (.10 + .75 * smooth(-1.0, .9, side) ** 1.6 + .55 * np.exp(-(((x - .42) / .34) ** 2 + ((y + .10 * wy) / .50) ** 2))) * (.06 + .94 * rim) ** 1.3
+                light = light * (.10 + .75 * smooth(-1.0, .9, side) ** 1.6 + .30 * np.exp(-(((x - .40) / .36) ** 2 + (y / .52) ** 2)) + .75 * np.exp(-(((x - .46) / .17) ** 2 + ((y + .12 * wy) / .27) ** 2))) * (.06 + .94 * rim) ** 1.3
                 flash = flash * (.25 + .75 * smooth(-.8, .5, side)) * rim * .55
             light = light + flash * (.25 + .75 * light)
             brown = np.clip(brown + .75 * (1 - rim) * (not dark), 0, 1)
@@ -179,6 +179,13 @@ def olivine(me, table, tints, n=2048, seed=11):
     q = table.pop("olivine")
     for name, colour in tints.items():
         table[name] = {**q, "glowColour": list(colour)}
+
+
+def lit(me, name, table, colour, power):
+    """A line that shines evenly."""
+    t = Tile(.1, .1, 16)
+    a = np.ones_like(t.x)
+    save(me, name, t, V(.3, .3, .3) * a[..., None], .6 * a, 0 * a, 0 * a, table, glow=a, glowColour=[power * c for c in colour])
 
 
 def plain(me, name, table, colour, rough=.34, wide=1.6, n=1024, seed=21, worn=.4, metal=1.0):

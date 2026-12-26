@@ -9,13 +9,13 @@ from ring import TAU, unit
 from slab import loop, power, ring_faces
 
 STARS = json.loads((Path(__file__).resolve().parent / "stars.json").read_text(encoding="utf-8"))["stars"]
-RIM, LOW = 1.60, -18.0       # metres; how far south the plate reaches, degrees
+RIM, LOW = 2.40, -18.0       # metres; how far south the plate reaches, degrees
 K = RIM / math.tan(math.radians(90 - LOW) / 2)
 
 
 def holes():
     q = [(math.radians(ra), K * math.tan(math.radians(90 - de) / 2), m) for _, ra, de, m, _ in STARS if de > LOW + .8]
-    return np.array([(r * math.cos(a), r * math.sin(a)) for a, r, _ in q]), np.array([min(.040, max(.0125, .036 - .0078 * m)) for *_, m in q])
+    return np.array([(r * math.cos(a), r * math.sin(a)) for a, r, _ in q]), np.array([max(.0058, .0262 * 10 ** (-.2 * m)) for *_, m in q])
 
 
 def plate(R, skin, at, e1, e2, thick=.014):
@@ -30,7 +30,7 @@ def plate(R, skin, at, e1, e2, thick=.014):
     F = np.zeros((0, 2))
     for _ in range(6000):
         q = rng.uniform(-RIM, RIM, 2)
-        if np.hypot(*q) < RIM - .1 and np.hypot(*(P - q).T).min() > .22 and (not len(F) or np.hypot(*(F - q).T).min() > .36):
+        if np.hypot(*q) < RIM - .1 and np.hypot(*(P - q).T).min() > .22 and (not len(F) or np.hypot(*(F - q).T).min() > .54):
             F = np.vstack([F, q])
     g = np.linspace(0, TAU, 40, endpoint=False)
     far = np.stack([np.cos(g), np.sin(g)], 1) * 2 * RIM
@@ -39,7 +39,7 @@ def plate(R, skin, at, e1, e2, thick=.014):
     top, edge, N1, base, base2 = [], [], [], 0, 0
     I, J = [], []
     for k, q in enumerate(cells):
-        b = loop(q, lambda y: .10)
+        b = loop(q, lambda y: .14)
         r = np.hypot(*b.T)
         b = b * np.minimum(1, RIM / np.maximum(r, 1e-9))[:, None]
         m = len(b)

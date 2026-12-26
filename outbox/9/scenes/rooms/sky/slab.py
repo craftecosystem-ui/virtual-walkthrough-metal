@@ -44,7 +44,8 @@ def pack(wide, high, dense, big, seed, tries=26000, least=.075, most=.60):
         if r > big(*q) or rng.random() > dense(*q) or q[1] < r * .3:
             continue
         lone = -.03 + .30 * rng.random() * max(0, 1 - dense(*q))
-        if len(P) and (np.hypot(*(P - q).T) - R - r * .97 < lone).any():
+        gap = np.hypot(*(P - q).T) - R - r * .97 if len(P) else np.ones(1)
+        if (gap < lone).any() or r > .16 and len(P) and ((gap < .30) & (R > r * .72) & (R < r * 1.4)).any():      # no two great neighbours alike
             continue
         P, R = np.vstack([P, q]), np.append(R, r)
     return P, R
@@ -82,7 +83,7 @@ def ring_faces(rows, n):
     return np.concatenate([np.concatenate([np.stack([r * n + k, r * n + j, r * n + n + j], 1), np.stack([r * n + k, r * n + n + j, r * n + n + k], 1)]) for r in range(rows - 1)])
 
 
-def slab(wide, high, dense, big, light, seed=5, step=lambda y: .165 if y < 2.8 else .27, tries=26000):
+def slab(wide, high, dense, big, light, seed=5, step=lambda y: .125 if y < 2.8 else .22, tries=26000):
     """light(s, y) gives how much light stands behind a place and which way it is brightest.
     iron: the polished face; reveal: the iron that goes down to the stones, with its own places in the picture; stones: a list."""
     rng = np.random.default_rng(seed + 100)
@@ -115,9 +116,10 @@ def slab(wide, high, dense, big, light, seed=5, step=lambda y: .165 if y < 2.8 e
             m = rng.integers(5, 8)
             g = (np.arange(m) + rng.uniform(-.36, .36, m)) * TAU / m + rng.uniform(0, TAU)
             long_, thin = rng.uniform(0, math.pi), rng.uniform(.58, .95)
-            own = np.min([rng.uniform(.82, 1.10) * math.hypot(math.cos(k - long_), thin * math.sin(k - long_)) / np.maximum(np.cos(a - k), .12) for k in g], 0)
-            r = np.minimum(r0 * np.minimum(own * (1.10 + .28 * min(1, dense(*c))), 1.45), far - rng.uniform(.011, .026))
-            r = .84 * r + .08 * (np.roll(r, 1) + np.roll(r, -1))
+            own = np.min([rng.uniform(.90, 1.08) * math.hypot(math.cos(k - long_), thin * math.sin(k - long_)) / np.maximum(np.cos(a - k), .12) for k in g], 0)
+            r = np.minimum(r0 * np.minimum(own * (1.02 + .08 * min(1, dense(*c))), 1.45), far - rng.uniform(.011, .026))
+            for _ in range(3):
+                r = .5 * r + .25 * (np.roll(r, 1) + np.roll(r, -1))
             r = np.minimum(r, far - .011)
         if not inside or r.min() < .024 or r.mean() < .05:                              # bare iron
             m = q.mean(0) if r0 == 0 or not inside else c
