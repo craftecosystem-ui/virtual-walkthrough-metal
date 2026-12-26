@@ -27,23 +27,23 @@
  },
  "totals": {
   "far": {
-   "works": 245,
-   "triangles": 862547,
-   "bytes": 45789824,
+   "works": 252,
+   "triangles": 897342,
+   "bytes": 47315240,
    "pictureMemoryMB": 392.2,
    "pictureMemoryOf": 129
   },
   "near": {
-   "works": 245,
-   "triangles": 15597339,
-   "bytes": 526517960,
+   "works": 252,
+   "triangles": 16155412,
+   "bytes": 541621668,
    "pictureMemoryMB": 6096.3,
    "pictureMemoryOf": 129
   },
   "full": {
-   "works": 245,
-   "triangles": 71559253,
-   "bytes": 1787219476,
+   "works": 252,
+   "triangles": 72445026,
+   "bytes": 1826842524,
    "pictureMemoryMB": 22866.6,
    "pictureMemoryOf": 129
   }
@@ -20595,6 +20595,501 @@
      "lighter",
      "size",
      "shine"
+    ]
+   }
+  },
+  {
+   "id": "90e60b55",
+   "model": "90e60b55f99c40dda4c9901c950b194e",
+   "title": "Iron clock bell of the town church of Celle",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "herald-south",
+   "where": "as placed",
+   "height": 0.7724,
+   "width": 0.8751,
+   "depth": 0.876,
+   "sizeAsStated": "about 90 cm high and 80 cm wide",
+   "sizeFrom": "scaled by one factor to 90 cm across the rim",
+   "sizeNote": "The two sizes of the page do not fit the form of the scan, which is wider than high; they fit when exchanged, 90 cm wide and 80 cm high, and so it was scaled. The file is 77 cm high because the lowest 3 cm or so of the rim are cut away.",
+   "sacred": false,
+   "game": false,
+   "weapon": false,
+   "rest": "open below, with nothing inside: it must stand flat on the ground or on a flat plinth and is never seen from below",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "KAV-Gymnasium Celle",
+   "holder": "Stadtkirche St. Marien, Celle",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/eiserne-glocke-der-stadtkirche-st-marien-celle-90e60b55f99c40dda4c9901c950b194e",
+   "record": null,
+   "date": "1918",
+   "place": "Celle, Germany",
+   "material": "iron",
+   "unknown": [],
+   "note": "The raised year 1918 looks to the front.",
+   "faults": "The lowest 3 cm or so of the rim stood in ground and plants and are cut off straight. The surface has lichen and rust.",
+   "mark": 3,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 45678,
+   "files": {
+    "far": {
+     "file": "web/pieces/90e60b55.far.glb",
+     "triangles": 4695,
+     "bytes": 160156
+    },
+    "near": {
+     "file": "web/pieces/90e60b55.glb",
+     "triangles": 45000,
+     "bytes": 2156960
+    },
+    "full": {
+     "file": "web/pieces/90e60b55.full.glb",
+     "triangles": 45678,
+     "bytes": 3876804
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      -39
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "cut"
+    ]
+   }
+  },
+  {
+   "id": "ec83c593",
+   "model": "ec83c5935b7341788775f856f268ac61",
+   "title": "Table clock in the form of a monstrance",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "west-3",
+   "where": "as placed",
+   "height": 0.94,
+   "width": 0.3499,
+   "depth": 0.3482,
+   "sizeAsStated": "94 x 35.1 x 45 cm, diameter 22 cm, 20.3 kg",
+   "sizeFrom": "scaled by one factor to the height given by the museum; the scan itself is 94.06 cm high",
+   "sizeNote": "22 cm is the great dial. The foot is an octagon 35 cm across. The 45 cm of the museum are not found in the scan.",
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands by itself on its foot",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska (RDW MIC)",
+   "holder": "Wawel Royal Castle, State Art Collection",
+   "number": "ZKnW-PZS 1282",
+   "link": "https://sketchfab.com/3d-models/astronomical-monstrance-clock-ec83c5935b7341788775f856f268ac61",
+   "record": "https://cyfrowy.wawel.krakow.pl/obiekt/6114dab770d6cc8c1206e027",
+   "date": "third quarter of the 17th century",
+   "place": "Toruń, Poland",
+   "material": "brass, copper, silver, steel, ebony",
+   "unknown": [],
+   "note": "The silvered dial and the small dial of the tower look to the front, as in the museum's photograph.",
+   "faults": "The page of the model gives the number as Lap. 185, the museum's own catalogue as ZKnW-PZS 1282.",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 289998,
+   "files": {
+    "far": {
+     "file": "web/pieces/ec83c593.far.glb",
+     "triangles": 4962,
+     "bytes": 304852
+    },
+    "near": {
+     "file": "web/pieces/ec83c593.glb",
+     "triangles": 110076,
+     "bytes": 2726112
+    },
+    "full": {
+     "file": "web/pieces/ec83c593.full.glb",
+     "triangles": 289998,
+     "bytes": 8204264
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      180
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "roughness"
+    ]
+   }
+  },
+  {
+   "id": "7d05cf76",
+   "model": "7d05cf766c42442d95271e07fc8fced7",
+   "title": "Tenora",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "west-5",
+   "where": "as placed",
+   "height": 0.853,
+   "width": 0.1229,
+   "depth": 0.1229,
+   "sizeAsStated": "85.3 x 12.8 cm",
+   "sizeFrom": "scaled by one factor to the length given by the museum",
+   "sizeNote": "The bell then measures 12.3 cm across.",
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands on its bell; it is slim and needs a thin holder at its back",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Giravolt (Aleix Barberà)",
+   "holder": "Museu de la Mediterrània, Torroella de Montgrí",
+   "number": "1250",
+   "link": "https://sketchfab.com/3d-models/tenora-museu-de-la-mediterrania-7d05cf766c42442d95271e07fc8fced7",
+   "record": "https://www.museudelamediterrania.cat/ca/artistes/l/1191-tenora.html",
+   "date": "about 1980",
+   "place": "Figueres, Catalonia",
+   "material": "bell, crook and keys of metal; body of jujube wood; reed of cane",
+   "unknown": [],
+   "note": "Finger holes and most keys look to the front.",
+   "faults": "The scan states no metal. Where the museum names metal (bell, crook, keys) the surface is drawn as metal by our rule from the colour picture: bright and grey is metal, brown is wood. That is our estimate.",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 199999,
+   "files": {
+    "far": {
+     "file": "web/pieces/7d05cf76.far.glb",
+     "triangles": 4657,
+     "bytes": 237612
+    },
+    "near": {
+     "file": "web/pieces/7d05cf76.glb",
+     "triangles": 89999,
+     "bytes": 2342936
+    },
+    "full": {
+     "file": "web/pieces/7d05cf76.full.glb",
+     "triangles": 199999,
+     "bytes": 4407732
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      180
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "fb4a138f",
+   "model": "fb4a138f8bed4086a57e928fda999889",
+   "title": "Wall clock with a bell",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "west-11",
+   "where": "as placed",
+   "height": 0.315,
+   "width": 0.2243,
+   "depth": 0.1578,
+   "sizeAsStated": "height 31.5 cm, width 23 cm, depth 12 cm, dial 18.5 cm",
+   "sizeFrom": "scaled by one factor to the height given by the museum",
+   "sizeNote": "The file is 22.4 cm wide and with its hands and back board 15.8 cm deep.",
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "hangs on a wall by the hole at the top of its back board; the dial reaches below the case, so it cannot stand",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska (RDW MIC)",
+   "holder": "Orava Ethnographic Park Museum, Zubrzyca Górna",
+   "number": "Z–1703",
+   "link": "https://sketchfab.com/3d-models/orava-clock-fb4a138f8bed4086a57e928fda999889",
+   "record": "https://muzea.malopolska.pl/en/objects-list/680",
+   "date": "about 1900",
+   "place": "Black Forest, Germany",
+   "material": "painted wood; hands and bell of metal",
+   "unknown": [],
+   "note": "The painted dial looks to the front.",
+   "faults": "The page gives no year for this clock: it says that clocks of this type were popular in Orava around 1900.",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 75612,
+   "files": {
+    "far": {
+     "file": "web/pieces/fb4a138f.far.glb",
+     "triangles": 4700,
+     "bytes": 198448
+    },
+    "near": {
+     "file": "web/pieces/fb4a138f.glb",
+     "triangles": 70000,
+     "bytes": 1521492
+    },
+    "full": {
+     "file": "web/pieces/fb4a138f.full.glb",
+     "triangles": 75612,
+     "bytes": 7107772
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "d0948991",
+   "model": "d09489912431491dbf99e760f21df430",
+   "title": "Clock for a Garniture Set",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "west-22",
+   "where": "as placed",
+   "height": 0.5268,
+   "width": 0.2163,
+   "depth": 0.2156,
+   "sizeAsStated": "54 x 20.2 x 20.2 cm",
+   "sizeFrom": "the file's own scale, in metres",
+   "sizeNote": "The scan is 52.7 cm high and 21.6 cm wide. It is a little lower and a little wider than the museum's size, so no single factor fits both.",
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands by itself on its four feet",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Cleveland Museum of Art",
+   "holder": "Cleveland Museum of Art",
+   "number": "2020.421.1",
+   "link": "https://sketchfab.com/3d-models/20204211-clock-for-a-garniture-set-d09489912431491dbf99e760f21df430",
+   "record": "https://www.clevelandart.org/art/2020.421.1",
+   "date": "1736–1770",
+   "place": "porcelain: China",
+   "material": "Chinese hard-paste porcelain, gilt bronze, enameled metal",
+   "unknown": [],
+   "note": "The head of the snake, which points to the hour, looks to the front.",
+   "faults": "The museum names no place for the clock and its mounts. The openings of the lattices in the foot are drawn as dark spots, not cut out; the scan had them as transparency.",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 114486,
+   "files": {
+    "far": {
+     "file": "web/pieces/d0948991.far.glb",
+     "triangles": 6385,
+     "bytes": 325512
+    },
+    "near": {
+     "file": "web/pieces/d0948991.glb",
+     "triangles": 90000,
+     "bytes": 3675860
+    },
+    "full": {
+     "file": "web/pieces/d0948991.full.glb",
+     "triangles": 114486,
+     "bytes": 11731236
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "holes drawn"
+    ]
+   }
+  },
+  {
+   "id": "a4d46e57",
+   "model": "a4d46e57929f438bb445a289b97b2330",
+   "title": "Town crier's bell of Ballarat",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "west-15",
+   "where": "as placed",
+   "height": 0.3,
+   "width": 0.1424,
+   "depth": 0.1422,
+   "sizeAsStated": null,
+   "sizeFrom": "size estimated: about 30 cm high with its handle, reckoned from the grip of a hand",
+   "sizeNote": "The page gives no size. The label must say \"size estimated\".",
+   "sacred": false,
+   "game": true,
+   "weapon": false,
+   "rest": "the clapper hangs out about 1 cm below the rim on the left; it needs a hold at the neck from behind, or an open ring under the rim",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "City of Ballarat, developed by Digital Heritage Australia",
+   "holder": "City of Ballarat, Ballarat Town Hall collection",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/ballarat-town-criers-bell-a4d46e57929f438bb445a289b97b2330",
+   "record": null,
+   "date": "19th century",
+   "place": "Ballarat, Australia",
+   "material": "metal, not named; handle of wood",
+   "unknown": [],
+   "note": "The engraved lines look to the front.",
+   "faults": "The tip of the handle is torn open in the scan. The page does not name the metal.",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 60000,
+   "files": {
+    "far": {
+     "file": "web/pieces/a4d46e57.far.glb",
+     "triangles": 4696,
+     "bytes": 154948
+    },
+    "near": {
+     "file": "web/pieces/a4d46e57.glb",
+     "triangles": 57998,
+     "bytes": 917700
+    },
+    "full": {
+     "file": "web/pieces/a4d46e57.full.glb",
+     "triangles": 60000,
+     "bytes": 1229612
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "ad399a15",
+   "model": "ad399a15ec484cd18fdbe4f96c65c7d0",
+   "title": "Bell of the ship Mary Rose",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "west-20",
+   "where": "as placed",
+   "height": 0.2188,
+   "width": 0.2028,
+   "depth": 0.2021,
+   "sizeAsStated": null,
+   "sizeFrom": "the file's own scale, in metres",
+   "sizeNote": "No official size was found: neither the museum, nor MicroPasts, nor the reports we could read give one. The scan is 21.9 cm high and 20.2 cm wide. The label should say \"about 22 cm high, measured on the scan\".",
+   "sacred": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands by itself on its rim",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "MicroPasts, with the Mary Rose Trust",
+   "holder": "Mary Rose Museum, Portsmouth",
+   "number": "82A2297",
+   "link": "https://sketchfab.com/3d-models/mary-rose-bell-ad399a15ec484cd18fdbe4f96c65c7d0",
+   "record": "https://maryrose.org/artefacts/the-ships-bell",
+   "date": "1510",
+   "place": "probably cast in Flanders; found with the wreck of the Mary Rose",
+   "material": "bronze (copper 82 %, tin 15 %, lead 1.7 %)",
+   "unknown": [],
+   "note": "The loop is seen broadside.",
+   "faults": "The clapper did not survive and is not in the scan.",
+   "mark": 4,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": 100000,
+   "files": {
+    "far": {
+     "file": "web/pieces/ad399a15.far.glb",
+     "triangles": 4700,
+     "bytes": 143888
+    },
+    "near": {
+     "file": "web/pieces/ad399a15.glb",
+     "triangles": 95000,
+     "bytes": 1762648
+    },
+    "full": {
+     "file": "web/pieces/ad399a15.full.glb",
+     "triangles": 100000,
+     "bytes": 3065628
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      -119.6
+     ]
+    ],
+    "scale": 1,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "turned"
     ]
    }
   },
