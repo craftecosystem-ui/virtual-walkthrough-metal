@@ -18065,9 +18065,9 @@
    "room": "sky",
    "spot": 24,
    "where": "west, stand 12",
-   "height": 0.091604,
-   "width": 0.083809,
-   "depth": 0.1086,
+   "height": 0.091608,
+   "width": 0.083812,
+   "depth": 0.108604,
    "sizeAsStated": "11.5 x 7.5 x 10.6 cm",
    "sizeFrom": "scaled: base plate 7.5 x 10.6 cm. The scan is 9.2 cm high; the 11.5 cm of the record do not fit it as it stands.",
    "sacred": false,
@@ -18095,21 +18095,21 @@
    "files": {
     "far": {
      "file": "works/98b148ff.far.glb",
-     "triangles": 4996,
-     "bytes": 285208
+     "triangles": 4900,
+     "bytes": 291564
     },
     "near": {
      "file": "works/98b148ff.glb",
      "triangles": 202288,
-     "bytes": 3851628
+     "bytes": 3862648
     },
     "full": {
      "file": "works/98b148ff.full.glb",
      "triangles": 292288,
-     "bytes": 9487532
+     "bytes": 9499836
     }
    },
-   "made": null
+   "made": "Tomasz Taborski"
   },
   {
    "id": "84c1d028",
@@ -21115,6 +21115,276 @@
     }
    },
    "made": "Adam Prażmowski"
+  },
+  {
+   "id": "12875262",
+   "model": "12875262c8ae419a95e6f6ff083ded8b",
+   "title": "Clock on lion’s paws",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 23,
+   "where": "west, stand 11",
+   "height": 0.349975,
+   "width": 0.180397,
+   "depth": 0.117584,
+   "sizeAsStated": "height 35.0 cm, width 18.5 cm, depth 18.0 cm",
+   "sizeFrom": "scaled by one factor to the height. At this height the scan is 18.0 cm wide and 11.8 cm deep; the 18 cm of depth in the record do not fit it.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself on its feet",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum, Collegium Maius",
+   "number": "1735; 1448/V",
+   "link": "https://sketchfab.com/3d-models/12875262c8ae419a95e6f6ff083ded8b",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2744",
+   "date": "About 1800",
+   "place": "Paris, France",
+   "material": "Bronze, brass, iron, steel, glass",
+   "unknown": [],
+   "note": "The dial.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/12875262.far.glb",
+     "triangles": 9844,
+     "bytes": 405872
+    },
+    "near": {
+     "file": "works/12875262.glb",
+     "triangles": 203795,
+     "bytes": 4418520
+    },
+    "full": {
+     "file": "works/12875262.full.glb",
+     "triangles": 293795,
+     "bytes": 9315824
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "47a8a79e",
+   "model": "47a8a79e89bc46e3a2c456f328f330d5",
+   "title": "Instrument with two circles",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 6,
+   "where": "east, stand 6",
+   "height": 0.430035,
+   "width": 0.54576,
+   "depth": 0.395441,
+   "sizeAsStated": "height 43 cm, width 7 cm, depth 6 cm",
+   "sizeFrom": "scaled by one factor to the height. The width and depth in the record cannot be right: the lower circle alone is wider. See size_m.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands by itself on its three paws",
+   "below": 0,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum, Collegium Maius",
+   "number": "4065; 65/V",
+   "link": "https://sketchfab.com/3d-models/47a8a79e89bc46e3a2c456f328f330d5",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2788",
+   "date": "18th century",
+   "place": null,
+   "material": "Brass",
+   "unknown": [],
+   "note": "The upright circle is seen in full, its sights towards the visitor.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/47a8a79e.far.glb",
+     "triangles": 4700,
+     "bytes": 216824
+    },
+    "near": {
+     "file": "works/47a8a79e.glb",
+     "triangles": 180108,
+     "bytes": 2950684
+    },
+    "full": {
+     "file": "works/47a8a79e.full.glb",
+     "triangles": 290108,
+     "bytes": 6781496
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "73481300",
+   "model": "73481300090c47c28a634dd1ed08f79e",
+   "title": "Pocket watch for the blind",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 17,
+   "where": "west, stand 5",
+   "height": 0.06,
+   "width": 0.055239,
+   "depth": 0.014554,
+   "sizeAsStated": "height 6 cm, width 6 cm, depth 6 cm",
+   "sizeFrom": "scaled by one factor to the height, ring included. At this height the scan is 5.5 cm wide and 1.5 cm deep; the 6 cm of depth in the record do not fit it.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "upright on its narrow edge, with a hold from behind",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum, Collegium Maius",
+   "number": "1721; 1434/V",
+   "link": "https://sketchfab.com/3d-models/73481300090c47c28a634dd1ed08f79e",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2739",
+   "date": "Early 19th century",
+   "place": "Paris, France",
+   "material": "Brass, gold, silver, steel, glass, rubies",
+   "unknown": [],
+   "note": "The lid with the arrow.",
+   "faults": "The museum's record names the Małopolska Institute of Culture as holder; the model's page names the Jagiellonian University Museum with the inventory number given here.",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/73481300.far.glb",
+     "triangles": 4499,
+     "bytes": 169916
+    },
+    "near": {
+     "file": "works/73481300.glb",
+     "triangles": 150000,
+     "bytes": 3307128
+    },
+    "full": {
+     "file": "works/73481300.full.glb",
+     "triangles": 266544,
+     "bytes": 8754300
+    }
+   },
+   "made": "Abraham Louis Breguet"
+  },
+  {
+   "id": "943e853d",
+   "model": "943e853db20f46f7a413be424b6158bc",
+   "title": "Pocket watch of John Arnold and Son",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 18,
+   "where": "west, stand 6",
+   "height": 0.054995,
+   "width": 0.045858,
+   "depth": 0.02658,
+   "sizeAsStated": "height 5.5 cm, width 5.0 cm, depth 2.5 cm",
+   "sizeFrom": "scaled by one factor to the height. At this height the scan is 4.6 cm wide and 2.7 cm deep.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "upright on its narrow edge, leaning back, with a hold from behind",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum, Collegium Maius",
+   "number": "1708; 446/V",
+   "link": "https://sketchfab.com/3d-models/943e853db20f46f7a413be424b6158bc",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2741",
+   "date": "1787 to 1796",
+   "place": "London, England",
+   "material": "Brass, steel, silver, glass",
+   "unknown": [],
+   "note": "The dial. The watch leans back a little, as in the scan.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/943e853d.far.glb",
+     "triangles": 4795,
+     "bytes": 181812
+    },
+    "near": {
+     "file": "works/943e853d.glb",
+     "triangles": 239491,
+     "bytes": 4576060
+    },
+    "full": {
+     "file": "works/943e853d.full.glb",
+     "triangles": 287000,
+     "bytes": 4917280
+    }
+   },
+   "made": "John Arnold and Son"
+  },
+  {
+   "id": "4c5a3594",
+   "model": "4c5a3594dcd64828aa0e031d46d94bdc",
+   "title": "Compass for calculating",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 14,
+   "where": "west, stand 2",
+   "height": 0.008061,
+   "width": 0.355,
+   "depth": 0.079435,
+   "sizeAsStated": "height 0.7 cm, width 35.5 cm, depth 7.4 cm",
+   "sizeFrom": "scaled by one factor to the length of 35.5 cm. At this length the scan is 7.9 cm wide and 0.8 cm thick.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies flat",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum, Collegium Maius",
+   "number": "4036; 34/V",
+   "link": "https://sketchfab.com/3d-models/4c5a3594dcd64828aa0e031d46d94bdc",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2729",
+   "date": "1664",
+   "place": "Gdańsk, Poland",
+   "material": "Brass",
+   "unknown": [],
+   "note": "Lies flat and is seen from above, its long side towards the visitor. The graphometer 7ecf05ed is to stand beside it.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/4c5a3594.far.glb",
+     "triangles": 4500,
+     "bytes": 107380
+    },
+    "near": {
+     "file": "works/4c5a3594.glb",
+     "triangles": 9976,
+     "bytes": 1224308
+    },
+    "full": {
+     "file": "works/4c5a3594.full.glb",
+     "triangles": 9976,
+     "bytes": 6363056
+    }
+   },
+   "made": "Jeremias Kögeler"
   }
  ]
 }
