@@ -55,3 +55,9 @@ test('a case that a bake builds towards the middle is turned to it, and holds no
   const got = radial({ 'market-east-3': stand, 'market-west-5': { top: 0.92, turn: 7 }, 'market-east-9': { top: 1 } }, 'market-(?:east|west)-[1-7]', drawn)
   assert.deepEqual(got, { 'market-east-3': { top: 0.92, turn: -66.43 }, 'market-west-5': { top: 0.92, turn: 7 }, 'market-east-9': { top: 1 } })
 })
+test('two works on one stand: the second has its own place, in the measure of the whole plan', () => {
+  const own = { file: 'lock', at: [-2.9, 0.95, 21.19], turn: 180, shift: [0, 0.01, 0.1] }, floors = { 'lamp-1': 56, 'sky-1': 46.9, 'fire-1': -9 }
+  const s = levelled({ 'lamp-1': { top: 0.95, small: { file: 'lamp', at: [-2.8, 0.95, 21.3], turn: 180 }, second: { small: own } }, 'sky-1': { top: 1, at: [3, 4], turn: 20, second: { work: 'b', turn: 40, shift: [0.2, 0, 0] } }, 'fire-1': { top: 1.2, small: { file: 'c', at: [1, -7.8, 2], turn: 0 }, large: { file: 'c', at: [1, -7.5, 3], turn: 0, scale: 3 } } }, floors)!
+  assert.deepEqual(s['lamp-1'], { top: 0.95, open: true, second: { work: 'lock', at: [-2.9, 56.95, 21.19], turn: 180, shift: [0, 0.01, 0.1] }, at: [-2.8, 21.3], turn: 180, work: 'lamp' })
+  assert.deepEqual(s['sky-1'].second, { work: 'b', turn: 40, shift: [0.2, 0, 0], at: [3, 47.9, 4] }); assert.deepEqual([s['fire-1'].top, s['fire-1'].large!.at], [1.2, [1, -7.5, 3]])
+})
