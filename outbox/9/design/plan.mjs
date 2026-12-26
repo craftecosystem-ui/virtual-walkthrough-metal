@@ -160,8 +160,8 @@ both('body', (s) => BEADS.az.forEach((a, k) => { const c = at(O, BEADS.d, a), R 
 both('sky', (s) => { for (let k = 0; k < 7; k++) s(share(7, k), 12.9, 0.5); for (let k = 0; k < 5; k++) { const a = share(5, k); s(a, FORM.sky.outer(a) - 1.9, 0.7) } })
 // Lamp: eleven images in the inner niches; the floor ends at the foot of the bowl, and the outer works stand in its spouts, close to the lip
 both('lamp', (s) => { for (let k = 0; k < 11; k++) s(share(11, k), 12.12, 0.35, { sacred: true }); [[21.6, 18.4], [37, 17.9], [68, 18.32], [93, 18.34], [119, 18.28], [145.5, 18.34]].forEach(([a, r]) => s(a, r, 0.32)) })
-for (const r of RINGS) for (const [side, z] of [['north', 0], ['south', 180]]) stand(r.id, `${r.id}-hall-${side}`, `${r.id}-herald-${side}`, at(O, { house: 19.4, market: 19.4, field: 21.6, voice: 22.4, body: 22.4, sky: 19.6, lamp: 19.9 }[r.id], z + 7.4), r.id === 'lamp' ? 0.34 : 0.5, { herald: true })
-stand('lamp', 'lamp-hall-south', 'lamp-herald-south-2', at(O, 19.9, 180 - 7.4), 0.34, { herald: true })
+for (const r of RINGS) for (const [side, z] of [['north', 0], ['south', 180]]) stand(r.id, `${r.id}-hall-${side}`, `${r.id}-herald-${side}`, at(O, { house: 19.4, market: 19.4, field: 21.6, voice: 22.4, body: 22.4, sky: 19.6, lamp: 21.42 }[r.id], z + (r.id === 'lamp' ? 7.78 : 7.4)), r.id === 'lamp' ? 0.34 : 0.5, { herald: true })
+stand('lamp', 'lamp-hall-south', 'lamp-herald-south-2', at(O, 21.42, 180 - 7.78), 0.34, { herald: true })
 // the stands of the Gold Bell stand in three groups, gold-2 to gold-11, each facing the middle; its walk runs inside them
 const GOLD = [[20.2868, 36.2102], [10.9893, 30.8423], [13.0342, 31.4673], [19.8561, 32.9384], [17.8672, 40.8154], [16.1936, 39.0588], [14.0381, 29.5794], [14.0719, 39.3382], [18.7231, 34.7518], [12.91, 41.468]]
 // the works of the Copper Bell lie in three great vessels, copper-2 to copper-12; its walk runs inside them too
