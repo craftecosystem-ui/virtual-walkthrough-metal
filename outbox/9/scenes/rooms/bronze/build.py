@@ -254,7 +254,7 @@ def bays():
             to = at + UP * (h + .11) - (p - at - UP * (h + .11)) * 1.0 + UP * 1.70   # its lower edge ends at his feet: the block throws no shadow
             turned(q, "holders", "iron", soft([(.10, -h - .11), (.10, -h - .09), (.035, -h - .05), (.018, -h + .1), (.014, -.06), (.014, -.02)], .004), p, 20)
             hood(p, unit(to - p))
-            H.light("work", "SPOT", p + unit(to - p) * .06, 66, (1, .90, .76), size=.045, to=to, wide=74, blend=1.0)
+            H.light("dance", "SPOT", p + unit(to - p) * .06, 66, (1, .90, .76), size=.045, to=to, wide=74, blend=1.0)
             lamp(at - out * 2.2 - side * 1.5 + UP * (h + 2.4), aim, k, wide)
             continue
         lamp(at - out * 2.35 + side * e * 1.35 + UP * (h + 2.7), aim, k, wide)

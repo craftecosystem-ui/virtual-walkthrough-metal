@@ -1,7 +1,7 @@
 {
  "room": "bronze",
  "web": true,
- "samples": 48,
+ "samples": 47,
  "seconds": 200,
  "exposure": 0,
  "shots": [
@@ -150,5 +150,10 @@
  "shadows": [
   "clothn",
   "floor"
- ]
+ ],
+ "shadowLamps": {
+  "clothn": [
+   "dance"
+  ]
+ }
 }
