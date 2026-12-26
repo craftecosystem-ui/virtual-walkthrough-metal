@@ -64,63 +64,9 @@
    "az": 66,
    "pitch": 66,
    "fov": 80
-  },
-  {
-   "name": "still",
-   "from": [
-    118.71,
-    4.93
-   ],
-   "az": 174.0,
-   "pitch": -12.4,
-   "fov": 56
-  },
-  {
-   "name": "globe",
-   "from": [
-    24.62,
-    4.8
-   ],
-   "az": 318.0,
-   "pitch": 0.0,
-   "fov": 62
-  },
-  {
-   "name": "bottle",
-   "from": [
-    277.48,
-    3.47
-   ],
-   "az": 275.0,
-   "pitch": -10.8,
-   "fov": 56
-  },
-  {
-   "name": "vessel",
-   "from": [
-    30,
-    3.2
-   ],
-   "az": 210,
-   "pitch": -4,
-   "fov": 50
-  },
-  {
-   "name": "near-mirror",
-   "from": [
-    9.15,
-    4.443
-   ],
-   "az": 308.0,
-   "pitch": 8.8,
-   "fov": 50
   }
  ],
  "calm": "h",
- "bake": {
-  "samples": 64,
-  "size": 2048
- },
  "captures": [
   {
    "file": "cap-1.npy",
@@ -192,5 +138,9 @@
    "samples": 24,
    "wide": 2048
   }
- ]
+ ],
+ "kept": {
+  "file": "copper-a1adaa4.zip",
+  "sha256": "2ff8a156e0d426b28591fc0c55fa46a99e4702f74d0f93efbabbeceb203129ad"
+ }
 }

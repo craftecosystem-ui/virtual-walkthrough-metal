@@ -139,11 +139,11 @@ def steps():
 
 
 def bands():
-    """Large, dim and as cool as the evening sky: only for the sheet to mirror, in the light picture and the panorama."""
+    """Large, dim and as cool as the evening sky: soft light for the light picture only. Neither the panoramas nor a mirror may show them: the dome mirrored them as a bright patch with straight sides."""
     for n, r, y, w, h, power, way in ((12, 9.9, 3.10, 4.2, 1.3, 2.9, -1), (6, 1.9, 8.30, 1.6, 3.8, 3.8, 1)):
         for i in range(n):
             a = TAU * (i + .5) / n
-            H.light("band", "AREA", H.at(a, r, y), power, (.72, .92, 1.0), size=(w, h), to=H.at(a, r + way, y), spread=180, seen=True)
+            H.light("band", "AREA", H.at(a, r, y), power, (.72, .92, 1.0), size=(w, h), to=H.at(a, r + way, y), spread=180, dark=True)
 
 
 VESSEL_AT = .42
