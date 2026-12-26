@@ -745,7 +745,7 @@ def blocked():
                 e = float((q - m) @ d) - .32
                 if np.any((Q - m) @ d > e) and ConvexHull(np.r_[Q, q[None] - d * .30]).volume < ConvexHull(Q).volume * 1.001:
                     Q = clip(Q, m + d * e, d)
-            if len(Q) > 2 and ConvexHull(Q).volume > .25 and full(Q, F[..., [0, 2]]) > .42:
+            if len(Q) > 2 and ConvexHull(Q).volume > .25 and full(Q, F[..., [0, 2]]) > (.36 if (name, side) == ("horns 1", "west") else .32):  # there the thin end holds too little
                 out.append({"what": f"{name}, {side}", "floor": round(Y, 2), "high": 2.1, "poly": [[round(float(v), 3) for v in p] for p in Q]})
     return out
 
