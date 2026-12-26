@@ -58,7 +58,7 @@ the post and stops at every ring.
 
 | Level | Height | What it is | Its character |
 |---|---:|---|---|
-| The Dancer | +64.8&nbsp;m | the crown hall | eight leaves of eight metals round one figure; by night they open |
+| The Dancer | +64.8&nbsp;m | the crown hall | an open lotus: eight leaves, each worked as the bell below it, round the dancer in a ring of oil lamps |
 | 7 Lamp | +56.0&nbsp;m | worship | flames only; nobody walks above or below the images |
 | 6 Sky | +46.4&nbsp;m | sky and time | a blue dome, globes and dials, a real sunbeam that tells the hour |
 | 5 Body | +40.4&nbsp;m | adornment | small dark rooms like beads on a string |
