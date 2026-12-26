@@ -15,7 +15,7 @@ env:
 jobs:
   shapes:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 90
     outputs:
       rooms: ${{ steps.rooms.outputs.rooms }}
       parts: ${{ steps.rooms.outputs.parts }}
@@ -73,7 +73,7 @@ jobs:
     needs: shapes
     if: needs.shapes.outputs.bakes != '[]'
     runs-on: ubuntu-24.04
-    timeout-minutes: 150
+    timeout-minutes: 200
     strategy:
       fail-fast: false
       max-parallel: 2
@@ -109,7 +109,7 @@ jobs:
     needs: [shapes, bake]
     if: ${{ !cancelled() && needs.shapes.result == 'success' && needs.shapes.outputs.parts != '[]' && needs.bake.result != 'failure' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 90
     outputs:
       holds: ${{ steps.baked.outputs.holds }}
     steps:
@@ -204,7 +204,7 @@ jobs:
     needs: [shapes, join, keep]
     if: ${{ !cancelled() && needs.join.result == 'success' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       max-parallel: 2
