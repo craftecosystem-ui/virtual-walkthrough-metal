@@ -7,6 +7,7 @@ const MM = 0.001, AROUND = 20
 export interface Spot { x: number; y: number; z: number; turn: number; a: number; b: number }
 /** The iron flows: what one blow leaves as a step is seen a little rounded. */
 const soft = (l: readonly number[], k: number) => { let s = 0, w = 0; for (let j = -3; j <= 3; j++) { const v = l[k + j]; if (v !== undefined) { const g = 4 - Math.abs(j); s += v * g; w += g } } return s / w }
+export interface Outline { above: string; beside: string; hole: [x: number, depth: number] | null }
 export class Bar {
   readonly geometry = new THREE.BufferGeometry()
   private p = new Float32Array((MOST + 3) * AROUND * 3); private n = new Float32Array((MOST + 3) * AROUND * 3); private h = new Float32Array((MOST + 3) * AROUND * 3)
@@ -36,6 +37,11 @@ export class Bar {
   }
   /** Only the heat and the scale, when nothing was struck. */
   warm(q: Iron) { const n = q.l.length; for (let r = 0; r < n + 4; r++) { const k = Math.max(0, Math.min(n - 1, r - 2)), t = q.t[k] / 1500; for (let i = 0; i < AROUND; i++) { const o = (r * AROUND + i) * 3; if (o + 2 < this.h.length) { this.h[o] = t; this.h[o + 1] = q.scale[k]; this.h[o + 2] = q.burnt[k] } } } this.geometry.attributes.aHeat.needsUpdate = true }
+  /** The iron as two small drawings in millimetres, from above and from the side: the plate at the left, the point at the right. */
+  outline(q: Iron): Outline {
+    const n = (v: number) => (v / MM).toFixed(1), S = this.spots, run = (f: (s: Spot, side: number) => string) => `M${[...S.map((s) => f(s, 1)), ...S.map((s) => f(s, -1)).reverse()].join('L')}Z`, h = q.hole
+    return { above: run((s, m) => `${n(s.x)} ${n(s.z + (m * s.b) / 2)}`), beside: run((s, m) => `${n(s.x + (Math.sin(s.turn) * m * s.a) / 2)} ${n(-s.y - (Math.cos(s.turn) * m * s.a) / 2)}`), hole: h ? [this.hole(q) / MM, h.depth] : null }
+  }
   at(k: number): Spot { return this.spots[Math.max(0, Math.min(this.spots.length - 1, k))] }
   /** Where the hole goes, in the bar's own measures. */
   hole(q: Iron) { return q.hole ? this.long && placeOf(q, q.hole.slice, true) * MM : 0 }

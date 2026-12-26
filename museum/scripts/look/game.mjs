@@ -40,19 +40,19 @@ const shot = async (p, name, size = LARGE) => {
   await p.setViewport(SMALL); await wait(200); await p.evaluate(() => { const s = game().stage; s.paint = () => {}; s.pause(false) }); say(`${name} at ${Math.round((Date.now() - start) / 1000)} s`)
 }
 /** Plays a step as somebody would, with the keys. Ends when it is finished, or at the blow `until`, just as the hammer lands. */
-const play = (p, places, turns, o = {}) => p.evaluate(async ({ places, turns, until, full }) => {
+const play = (p, places, turns, o = {}) => p.evaluate(async ({ places, turns, until, full, low }) => {
   const g = game(), R = rules, far = R.farEnd(g.step), key = (k, up = true) => { dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })); if (up) dispatchEvent(new KeyboardEvent('keyup', { key: k, bubbles: true })) }, frame = () => new Promise(requestAnimationFrame), step = g.step; let blows = 0, blowing = false
   g.stage.paused = false; g.stage.invalidate()
   for (let n = 0; n < 20000; n++) {
     await frame(); if (g.go < 1 || g.swing >= 0) continue; const heat = R.heatAt(g.iron.q, g.place === 'fire' ? 26 : g.mm, far)
     if (g.place === 'fire') { if (heat > 1185) { key('Enter'); blowing = false } else { const want = R.fireHeat(g.fire) < 1360; if (want !== blowing) { blowing = want; if (want) key(' ', false); else dispatchEvent(new KeyboardEvent('keyup', { key: ' ', bubbles: true })) } } if (until === 'hot' && heat > 1080) return { heat, blows }; continue }
     if (R.progress(g.iron.q, step) >= full) return { blows, heat, far: R.progress(g.iron.q, step), tally: g.tally }
-    if (heat < 900) { key('Enter'); continue }
+    if (heat < low) { key('Enter'); continue } if (step === 'punch' && R.canTurnOver(g.iron.q)) { if (until === 'over') return { blows, heat }; key('t'); await new Promise((f) => setTimeout(f, 500)); continue }
     const w = places[Math.floor(blows / (turns ? 2 : 1)) % places.length]; if (turns && g.turned !== (blows % 2 === 1)) key('t'); for (let i = 0; i < 40 && Math.abs(g.mm - w) > 1.6; i++) { const a = g.mm; key('ArrowLeft'); if (Math.abs(g.mm - w) > Math.abs(a - w)) key('ArrowRight'), key('ArrowRight') }
     key(' '); blows++; if (until === blows) { while (!g.hit) await frame(); await frame(); g.stage.paused = true; return { blows, heat } }
   }
   throw new Error(`the step ${step} never ends`)
-}, { places, turns, until: o.until ?? null, full: o.full ?? 0.86 })
+}, { places, turns, until: o.until ?? null, full: o.full ?? 0.86, low: o.low ?? 900 })
 const next = (p) => p.evaluate(async () => { const g = game(); while (g.swing >= 0) await new Promise(requestAnimationFrame); dispatchEvent(new KeyboardEvent('keydown', { key: 'n', bubbles: true })); return g.step })
 const settle = (p) => p.evaluate(async () => { const g = game(); g.stage.paused = false; g.stage.invalidate(); while (g.go < 1) await new Promise(requestAnimationFrame) })
 const some = (p, n) => p.evaluate(async (n) => { game().stage.paused = false; game().stage.invalidate(); for (let i = 0; i < n; i++) await new Promise(requestAnimationFrame) }, n)
@@ -64,9 +64,11 @@ try {
   say(JSON.stringify(await play(p, D, true, { until: 3 }))); await shot(p, '03-draw-blow'); say(JSON.stringify(await play(p, D, true, { full: 0.95 }))); await shot(p, '04-draw-done'); await shot(p, '04-draw-phone', PHONE)
   await next(p); await settle(p); await shot(p, '05-bend-begins'); say(JSON.stringify(await play(p, B, false, { until: 4 }))); await shot(p, '06-bend-blow'); say(JSON.stringify(await play(p, B, false, { full: 0.95 }))); await shot(p, '07-bend-done')
   await next(p); say(JSON.stringify(await play(p, F, false, { until: 3 }))); await shot(p, '08-flatten-blow'); say(JSON.stringify(await play(p, F, false, { full: 0.95 }))); await shot(p, '09-flatten-done')
-  await next(p); await settle(p); say(JSON.stringify(await play(p, [18], false, { until: 2, full: 1 }))); await shot(p, '10-punch-blow'); say(JSON.stringify(await play(p, [18], false, { full: 1 }))); await some(p, 8); await shot(p, '11-punch-done')
+  await next(p); await settle(p); say(JSON.stringify(await play(p, [18], false, { until: 1, full: 1 }))); await shot(p, '10-punch-first-side'); say(JSON.stringify(await play(p, [18], false, { until: 'over', full: 1 }))); await p.evaluate(() => dispatchEvent(new KeyboardEvent('keydown', { key: 't', bubbles: true }))); await some(p, 30); await shot(p, '10-punch-turned-over'); say(JSON.stringify(await play(p, [18], false, { full: 1 }))); await some(p, 8); await shot(p, '11-punch-done')
   await next(p); await settle(p); await shot(p, '12-tub'); await p.evaluate(async () => { const g = game(); while (!g.enough) await new Promise(requestAnimationFrame) }); await next(p); await settle(p); await some(p, 4); await shot(p, '13-wall'); await shot(p, '13-wall-phone', PHONE)
   const end = await p.evaluate(() => ({ holds: rules.holds(game().iron.q), found: rules.judge(game().iron.q, game().tally), tally: game().tally, card: document.querySelector('.gk-end')?.textContent, stamp: Object.keys(localStorage).join(' ') })); say(JSON.stringify(end)); if (!end.holds || !end.card) { bad++; say('the end is not as it should be') }
+  // the same hook made badly: never turned, bent at one place, struck cold, the plate beaten at its very end
+  await p.evaluate(() => { game().again(); game().stage.paused = false }); await settle(p); say(JSON.stringify(await play(p, [10, 26, 40], false, { full: 0.73, low: 700 }))); await next(p); await settle(p); say(JSON.stringify(await play(p, [44], false, { full: 0.73, low: 760 }))); await next(p); say(JSON.stringify(await play(p, [5, 5, 24], false, { full: 0.73 }))); await next(p); await settle(p); say(JSON.stringify(await play(p, [11], false, { full: 1 }))); await next(p); await settle(p); await p.evaluate(async () => { const g = game(); while (!g.enough) await new Promise(requestAnimationFrame) }); await next(p); await settle(p); await some(p, 4); await shot(p, '13-wall-badly'); say(await p.evaluate(() => document.querySelector('.gk-end')?.textContent))
   // a pointer instead of keys, and with little motion
   await p.close(); const q = await open('still'); const box = await (await q.$('.gm-canvas')).boundingBox(); await q.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.5); await q.mouse.down(); await some(q, 3); const blown = await q.evaluate(() => game().blowing); await q.mouse.up(); await q.evaluate(() => { game().iron.q.t.fill(1150, 0, 34); game().carry() }); await some(q, 3); const at = await q.evaluate(() => { const g = game(), v = g.spotAt(9).project(g.stage.camera), r = g.stage.canvas.getBoundingClientRect(); return [r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height] }); await q.mouse.click(...at); await some(q, 14); const s = await q.evaluate(() => ({ mm: Math.round(game().mm), blows: game().tally.blows, still: document.querySelector('.gm').hasAttribute('data-still') })); say(`with the pointer: ${JSON.stringify({ blown, ...s })}`); if (!blown || s.blows !== 1 || !s.still) { bad++; say('the pointer or the quiet way does not work') } await shot(q, '14-still')
 } catch (e) { bad++; say(String(e.stack ?? e).slice(0, 1200)) }

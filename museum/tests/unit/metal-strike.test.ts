@@ -14,7 +14,7 @@ function work(q: R.Iron, step: R.Step, n: R.Tally, place: (blow: number) => numb
   const far = R.farEnd(step); let blow = 0
   while (R.progress(q, step) < R.ENOUGH + (step === 'punch' ? 0.28 : step === 'draw' ? 0.22 : 0.1) && blow < 200) {
     const mm = place(blow); if (R.heatAt(q, mm, far) < 900) { heat(q, far); n.heats++ }
-    const b = R.strike(q, step, mm, turns && blow % 2 === 1); n.blows++; if (b.kind === 'cold') n.cold++; blow++; for (let t = 0; t < 0.7; t += DT) R.pass(q, 'anvil', { dt: DT, far })
+    if (step === 'punch') R.turnOver(q); const b = R.strike(q, step, mm, turns && blow % 2 === 1); n.blows++; if (b.kind === 'cold') n.cold++; blow++; for (let t = 0; t < 0.7; t += DT) R.pass(q, 'anvil', { dt: DT, far })
   }
   return blow
 }
@@ -39,12 +39,17 @@ test('a hook made in a plain way is a good hook, in a number of blows one likes 
   for (let t = 0; t < 4; t += DT) R.pass(q, 'water', { dt: DT })
   const found = R.judge(q, n); assert.deepEqual(found, ['point.fine', 'curve.round', 'plate.broad', 'hole.middle', 'heats.few', 'cold.none'], `${found} ${a} ${b} ${c} ${d} heats ${n.heats} width ${R.plateWidth(q)} long ${R.lengthOf(q)} slices ${q.l.length} thin ${Math.min(...q.a)}`)
   if (process.env.SHOW) console.log({ a, b, c, d, n, long: R.lengthOf(q), slices: q.l.length, tip: q.a.slice(0, 40).map((v) => +v.toFixed(1)) })
-  assert.ok(a <= 50 && b <= 16 && c >= 6 && c <= 16 && d <= 5, `${a} ${b} ${c} ${d}`); assert.ok(R.holds(q) && R.hottest(q) < 60 && R.marks(found) === 100)
+  assert.ok(a <= 50 && b <= 16 && c >= 6 && c <= 16 && d >= 3 && d <= 6, `${a} ${b} ${c} ${d}`); assert.ok(R.holds(q) && R.hottest(q) < 60 && R.marks(found) === 100)
 })
 test('bent at one place only it gets a corner, and too little bent it holds nothing', () => {
   const q = R.fresh(); for (let i = 0; i < 7; i++) { heat(q, false); R.strike(q, 'bend', 40) } assert.equal(R.judge(q, { heats: 1, blows: 1, cold: 0 })[1], 'curve.kink'); assert.ok(!R.holds(R.fresh()))
   for (let i = 0; i < 40; i++) { heat(q, false); R.strike(q, 'bend', 30 + i) } assert.ok(R.turnOf(q) <= R.TURN + 1e-6)
 })
+test('the punch comes through only from the other side', () => {
+  const q = R.fresh(); for (let i = 0; i < 9; i++) { heat(q, true); R.strike(q, 'punch', 17) } assert.equal(q.hole!.depth, R.HALF); assert.equal(R.strike(q, 'punch', 17).kind, 'over'); R.turnOver(q); assert.ok(!R.canTurnOver(q)); heat(q, true); for (let i = 0; i < 9; i++) R.strike(q, 'punch', 17); assert.equal(q.hole!.depth, 1)
+  const early = R.fresh(); R.strike(early, 'punch', 17); R.turnOver(early); assert.ok(!early.hole!.over, 'not before the punch feels the anvil')
+})
+test('the drawing beside the game shows a good hook', () => { const f = R.judge(R.model(), { heats: 3, blows: 40, cold: 0 }); assert.equal(R.marks(f), 100, `${f}`) })
 test('nothing in it ever becomes a broken number', () => {
   const q = R.fresh(); let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647
   for (let i = 0; i < 1500; i++) { const step = R.STEPS[Math.floor(rnd() * 4)]; if (rnd() < 0.3) for (let k = 0; k < 40; k++) R.pass(q, rnd() < 0.7 ? 'fire' : 'air', { dt: 0.05, fire: rnd(), far: R.farEnd(step) }); R.strike(q, step, rnd() * R.lengthOf(q), rnd() < 0.5) }

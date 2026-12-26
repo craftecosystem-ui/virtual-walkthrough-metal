@@ -21,10 +21,13 @@
 .gm-credit { color: var(--soft); font-size: .798rem; } .gm-num { font-variant-numeric: tabular-nums; }
 @media (max-width: 760px) {
   .gm-bench { inset: auto 0 0; width: auto; max-height: 45%; } .gm-bench__in { padding: 12px 16px; gap: 13px; } .gm-foot { padding: 8px 16px max(10px, env(safe-area-inset-bottom)); }
-  .gm-top { left: 16px; right: 16px; top: 12px; max-width: none; } .gm-card { left: 12px; right: 12px; bottom: calc(45% + 10px); width: auto; transform: none; padding: 14px 16px; } .gm-how { font-size: .882rem; }
+  .gm-how { font-size: 1.05rem; } .gk-shape figcaption { display: none; } .gk-shape { max-width: 270px; }
+  .gm-top { left: 16px; right: 16px; top: 12px; max-width: none; } .gm-card { left: 12px; right: 12px; bottom: calc(45% + 10px); width: auto; transform: none; padding: 14px 16px; }
 }
 .gm b { font-weight: 500; }
 /* Strike */
+.gm-how { font: 500 1.3rem/1.32 var(--read); text-wrap: pretty; }
+.gk-shape { margin: 0; display: grid; gap: 6px; } .gk-shape svg { width: 100%; height: auto; display: block; } .gk-shape path { fill: var(--text); fill-opacity: .1; stroke: none; } .gk-shape circle { fill: var(--solid); fill-opacity: .7; } .gk-shape g[data-now] path { fill: #2f2b2a; fill-opacity: .92; } .gk-shape g[data-now] circle { fill: #7d7069; fill-opacity: 1; } .gk-shape g[data-now] circle[data-through] { fill: var(--solid); } .gk-shape figcaption { font-size: .84rem; line-height: 1.35; color: var(--soft); }
 .gk-step { display: grid; gap: 5px; } .gk-step .gm-meter { margin-top: 5px; } .gk-say { display: grid; gap: 4px; min-height: 3.6em; align-content: start; }
 .gk-heat { display: flex; align-items: center; gap: 9px; font-weight: 500; } .gk-heat i { flex: none; width: 15px; height: 15px; border-radius: 50%; background: #2a2523; box-shadow: 0 0 0 1px var(--line); }
 .gk-heat[data-glow='dull'] i { background: #5e1108; } .gk-heat[data-glow='red'] i { background: #c42a0c; } .gk-heat[data-glow='orange'] i { background: #f06a12; } .gk-heat[data-glow='yellow'] i { background: #ffc02e; } .gk-heat[data-glow='white'] i { background: #fff6d8; }

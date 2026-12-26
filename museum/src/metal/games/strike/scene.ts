@@ -1,7 +1,7 @@
 /** The smithy on the screen: hearth, anvil, tub and wall, the bar from rules.ts, and the hammer that falls where one points. */
 import * as THREE from 'three'
 import { clamp, drop, ease, lerp, Stage, still, studio } from '../kit'
-import { Bar } from './bar'
+import { Bar, type Outline } from './bar'
 import * as R from './rules'
 import { bloom, light, world, type SkinName } from './shade'
 import * as S from './shapes'
@@ -9,7 +9,7 @@ import { noise } from './sounds'
 
 type V = [number, number, number]
 export type Place = 'fire' | 'anvil' | 'tub' | 'wall'
-export interface View { step: R.Step; place: Place; glow: R.Glow; ready: boolean; blowing: boolean; turned: boolean; far: number; enough: boolean; tally: R.Tally; busy: boolean; said: R.Blow['kind'] | 'burning' | null; done: boolean }
+export interface View { step: R.Step; place: Place; glow: R.Glow; ready: boolean; blowing: boolean; turned: boolean; far: number; enough: boolean; over: boolean; shape: Outline; tally: R.Tally; busy: boolean; said: R.Blow['kind'] | 'burning' | null; done: boolean }
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), UP = v(0, 1, 0), MM = 0.001
 const BLOCK = 0.52, FACE = BLOCK + S.TOP, PIT = v(-0.62, 0.8, -1.28), TUB = v(0.86, 0, 0.12), WALL = v(6, 1.42, 0), HORN_X = 0.437
 /** Which millimetres of the work each step is done at. */
@@ -75,12 +75,12 @@ export class SmithScene {
   onChange: () => void = () => {}
   private w = world(); private glow: ReturnType<typeof bloom>; private bar = new Bar(); private work: THREE.Mesh; private inner: THREE.Mesh; private tongs: THREE.Mesh; private hammer = new THREE.Group(); private punch: THREE.Mesh; private mark = new THREE.Group(); private lamp = new THREE.Group(); private nail: THREE.Mesh; private flames: THREE.Mesh[] = []; private key: THREE.SpotLight
   private embers = new Motes(120, 'ember'); private steam = new Motes(260, 'steam'); private sparks = new Sparks(); private flakes = new Flakes()
-  private time = 0; private pose: Pose = { p: v(0, 0, 0), q: new THREE.Quaternion() }; private was: Pose; private roll = 0; private go = 1; private eye = { from: v(0, 0, 0), at: v(0, 0, 0) }; private eyeWas = { from: v(0, 0, 0), at: v(0, 0, 0) }; private swing = -1; private hit = false; private queued = false; private shake = 0; private last = ''; private said: View['said'] = null; private rock = 0; private hold = false; private ringing = 0
+  private time = 0; private pose: Pose = { p: v(0, 0, 0), q: new THREE.Quaternion() }; private was: Pose; private roll = 0; private go = 1; private eye = { from: v(0, 0, 0), at: v(0, 0, 0) }; private eyeWas = { from: v(0, 0, 0), at: v(0, 0, 0) }; private swing = -1; private hit = false; private queued = false; private shake = 0; private shape: Outline = { above: '', beside: '', hole: null }; private last = ''; private said: View['said'] = null; private rock = 0; private hold = false; private ringing = 0
   constructor(host: HTMLElement, label: string) {
     const st = (this.stage = new Stage(host, { shadows: true, label })), scene = st.scene; setLatest(this); this.glow = bloom(st); st.resized = () => this.glow.fit(); this.glow.fit()
     scene.background = new THREE.Color(0.006, 0.0055, 0.006); scene.environment = studio(st.renderer); scene.environmentIntensity = 0.62
     const key = (this.key = new THREE.SpotLight('#ffe2bd', 26, 9, 0.5, 0.7, 2)); key.castShadow = true; key.shadow.mapSize.set(st.low ? 1024 : 2048, st.low ? 1024 : 2048); key.shadow.camera.near = 0.6; key.shadow.camera.far = 6; key.shadow.bias = -0.0002; key.shadow.normalBias = 0.0012; key.shadow.radius = 3; scene.add(key, key.target)
-    const cool = new THREE.DirectionalLight('#9db8ff', 0.22); cool.position.set(3, 2, -2.5); scene.add(cool)
+    scene.add(new THREE.HemisphereLight('#c9a27c', '#6a4a34', 0.5)); const cool = new THREE.DirectionalLight('#9db8ff', 0.22); cool.position.set(3, 2, -2.5); scene.add(cool)
     const put = (g: THREE.BufferGeometry, k: SkinName, o: Parameters<typeof this.w.skin>[1] = {}, to: THREE.Object3D = scene) => { const m = new THREE.Mesh(g, this.w.skin(k, o)); m.castShadow = m.receiveShadow = true; to.add(m); return m }
     // floor, wall and hearth
     const floor = new THREE.PlaneGeometry(9, 7); floor.rotateX(-Math.PI / 2); put(floor, 'brick', { soot: 1 }); const back = new THREE.PlaneGeometry(6, 3.4); back.translate(-0.4, 1.7, -1.86); put(back, 'brick', { soot: 0.9 }); const side = new THREE.PlaneGeometry(6, 3.4); side.rotateY(Math.PI / 2); side.translate(-2.6, 1.7, 0.6); put(side, 'brick', { soot: 0.9 })
@@ -125,7 +125,8 @@ export class SmithScene {
   aim(mm: number) { const [a, b] = REACH[this.step]; if (this.step === 'punch' && this.iron.q.hole) return; this.mm = clamp(mm, a, b); this.stage.invalidate() }
   nudge(d: number) { this.aim(this.mm + d) }
   blow(on: boolean) { if (this.blowing === on || (on && this.place !== 'fire')) return; this.blowing = on; if (on) noise.bellows(); this.tell(); this.stage.invalidate() }
-  turn() { if (this.step !== 'draw' || this.place !== 'anvil') return; this.turned = !this.turned; noise.tap(); this.tell(); this.stage.invalidate() }
+  /** Another side up: for the point a quarter turn, for the hole the whole bar over. */
+  turn() { if (this.step === 'punch' && this.place === 'anvil' && this.go >= 1 && R.canTurnOver(this.iron.q)) { R.turnOver(this.iron.q); this.said = null; noise.tap(); this.tell(); this.stage.invalidate(); return } if (this.step !== 'draw' || this.place !== 'anvil') return; this.turned = !this.turned; noise.tap(); this.tell(); this.stage.invalidate() }
   /** From the fire to the work, and back. */
   carry() { if (this.go < 1 || this.step === 'hang') return; if (this.place === 'fire') this.to(this.step === 'cool' ? 'tub' : 'anvil'); else if (this.place === 'anvil') { this.to('fire'); this.tally.heats++ } }
   private to(p: Place) { this.blow(false); this.was = { p: this.pose.p.clone(), q: this.pose.q.clone() }; this.eyeWas = { from: this.eye.from.clone(), at: this.eye.at.clone() }; this.place = p; this.go = still() ? 1 : 0; this.said = null; this.swing = -1; this.queued = false; if (p === 'tub') noise.quench(R.hottest(this.iron.q)); if (still()) this.look(true); this.tell(); this.stage.invalidate() }
@@ -136,11 +137,11 @@ export class SmithScene {
     if (this.step === 'cool') this.to('tub'); else if (this.step === 'hang') { this.to('wall'); noise.hang() } else if (far !== R.farEnd(this.step)) { this.to('fire'); this.tally.heats++ } else this.to('anvil')
   }
   again() { this.iron.q = R.fresh(); this.step = 'draw'; this.turned = false; this.mm = REACH.draw[2]; this.tally = { heats: 1, blows: 0, cold: 0 }; this.fire = 0.3; this.flakes.sweep(); this.lamp.visible = this.nail.visible = false; this.reshape(); this.to('fire') }
-  view(): View { const q = this.iron.q, far = R.farEnd(this.step), t = R.heatAt(q, this.place === 'fire' ? 26 : this.mm, far, 14); return { step: this.step, place: this.place, glow: R.glowOf(t), ready: R.glowOf(t) === 'yellow' || t > 980, blowing: this.blowing, turned: this.turned, far: R.progress(q, this.step), enough: this.enough, tally: { ...this.tally }, busy: this.go < 1, said: this.said, done: this.step === 'hang' } }
+  view(): View { const q = this.iron.q, far = R.farEnd(this.step), t = R.heatAt(q, this.place === 'fire' ? 26 : this.mm, far, 14); return { step: this.step, place: this.place, glow: R.glowOf(t), ready: R.glowOf(t) === 'yellow' || t > 980, blowing: this.blowing, turned: this.turned, far: R.progress(q, this.step), enough: this.enough, over: R.canTurnOver(q), shape: this.shape, tally: { ...this.tally }, busy: this.go < 1, said: this.said, done: this.step === 'hang' } }
   private tell() { const w = this.view(), k = JSON.stringify({ ...w, far: Math.round(w.far * 50) }); if (k !== this.last) { this.last = k; this.onChange() } }
 
   /* ---- where things are */
-  private reshape() { this.bar.shape(this.iron.q); const q = this.iron.q, open = !!q.hole && q.hole.depth >= 1, x = this.bar.hole(q); (this.work.material as THREE.Material).userData.hole.value.set(x, 0, 0.0044, open ? 1 : 0); this.inner.visible = open; if (open) { const s = this.bar.at(q.hole!.slice); this.inner.scale.set(0.0044, s.a * 0.99, 0.0044); this.inner.position.set(x, s.y, 0) } }
+  private reshape() { this.bar.shape(this.iron.q); this.shape = this.bar.outline(this.iron.q); const q = this.iron.q, open = !!q.hole && q.hole.depth >= 1, x = this.bar.hole(q); (this.work.material as THREE.Material).userData.hole.value.set(x, 0, 0.0044, q.hole?.depth ?? 0); this.inner.visible = open; if (open) { const s = this.bar.at(q.hole!.slice); this.inner.scale.set(0.0044, s.a * 0.99, 0.0044); this.inner.position.set(x, s.y, 0) } }
   /** Where the bar belongs now. */
   private target(): Pose {
     const q = this.iron.q, L = this.bar.long, tip = this.bar.at(0)
@@ -148,7 +149,7 @@ export class SmithScene {
     if (this.place === 'wall') return { q: frame(v(0, -1, 0), v(0, 0, -1)), p: v(WALL.x, WALL.y, 0.0078) }
     if (this.place === 'tub') { const d = v(-0.42, 0.88, 0.26).normalize(); return { q: frame(d, v(0.6, 0.3, -0.4)), p: v(TUB.x + 0.02, 0.37 - lerp(0, 0.115, ease(this.go * 2 - 1)), TUB.z - 0.02) } }
     if (this.step === 'bend') { const Q = frame(v(0, 0, -1), UP), c = this.bar.at(this.contact()), n = v(Math.sin(c.turn), Math.cos(c.turn), 0), low = v(c.x, c.y, 0).addScaledVector(n, -c.a / 2), h = S.HORN(HORN_X); return { q: Q, p: v(HORN_X, BLOCK + h.y + 0.0006, 0).sub(low.applyQuaternion(Q)) } }
-    if (this.step === 'punch') { const Q = frame(v(0.985, 0, 0.17), v(0, -1, 0)), x = q.hole ? this.bar.hole(q) : this.mm * MM; return { q: Q, p: v(S.ROUND, FACE + 0.0074, 0).sub(v(x, 0, 0).applyQuaternion(Q)) } }
+    if (this.step === 'punch') { const Q = q.hole?.over ? frame(v(0.42, 0, 0.91), UP) /* turned over, the hook hangs down before the anvil */ : frame(v(0.985, 0, 0.17), v(0, -1, 0)), x = q.hole ? this.bar.hole(q) : this.mm * MM; return { q: Q, p: v(S.ROUND, FACE + 0.0074, 0).sub(v(x, 0, 0).applyQuaternion(Q)) } }
     const d = v(0.972, 0, -0.235).normalize()
     if (this.step === 'flatten') return { q: frame(d.clone().negate(), v(0, -1, 0)), p: v(0.095, FACE + 0.0074, -0.016) }
     return { q: frame(d, UP), p: v(0.1, FACE + 0.0074, -0.018).addScaledVector(d, -tip.x) }
@@ -198,7 +199,7 @@ export class SmithScene {
   private fall(dt: number, calm: boolean) {
     const on = this.place === 'anvil' && this.go > 0.55, punching = this.step === 'punch', q = this.iron.q; this.hammer.visible = on; this.punch.visible = on && punching; this.mark.visible = on && this.swing < 0 && !punching && this.go >= 1; if (!on) return
     const k = R.sliceAt(q, this.mm, R.farEnd(this.step)), s = this.bar.at(k), flip = R.farEnd(this.step) ? -1 : 1; let top: THREE.Vector3, n: THREE.Vector3
-    if (punching) { const deep = q.hole?.depth ?? 0, a = this.bar.at(q.hole?.slice ?? k).a; this.punch.position.set(S.ROUND, FACE + a - deep * (a + 0.001) + (deep >= 1 ? 0.075 : 0), 0); top = this.punch.position.clone().add(v(0, 0.1262, 0)); n = UP.clone() } else { n = (this.turned ? v(0, 0, 1) : v(Math.sin(s.turn) * flip, Math.cos(s.turn) * flip, 0)).applyQuaternion(this.work.quaternion).normalize(); top = this.spotAt(k).addScaledVector(n, (this.turned ? s.b : s.a) / 2); if (n.y < 0.05) n.y = 0.05; n.normalize() }
+    if (punching) { const deep = q.hole ? (q.hole.over ? (q.hole.depth - R.HALF) / (1 - R.HALF) : (q.hole.depth / R.HALF) * 0.94) : 0, a = this.bar.at(q.hole?.slice ?? k).a; this.punch.position.set(S.ROUND, FACE + a - deep * (a + 0.001) + (deep >= 1 ? 0.075 : 0), 0); top = this.punch.position.clone().add(v(0, 0.1262, 0)); n = UP.clone() } else { n = (this.turned ? v(0, 0, 1) : v(Math.sin(s.turn) * flip, Math.cos(s.turn) * flip, 0)).applyQuaternion(this.work.quaternion).normalize(); top = this.spotAt(k).addScaledVector(n, (this.turned ? s.b : s.a) / 2); if (n.y < 0.05) n.y = 0.05; n.normalize() }
     this.mark.position.copy(this.spotAt(k)); this.mark.quaternion.copy(this.work.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(v(0, 0, 1), -s.turn)); this.mark.scale.set(1, 1, Math.max(1, s.b / 0.014))
     let high = punching && (q.hole?.depth ?? 0) >= 1 ? 0.16 : 0.085, tip = 0.32
     if (this.swing >= 0) {
@@ -206,7 +207,7 @@ export class SmithScene {
       if (t < A) { high = lerp(0.085, 0.15, ease(t / A)); tip = lerp(0.32, 0.55, t / A) } else if (t < B) { const f = (t - A) / (B - A); high = 0.15 * (1 - f * f); tip = 0.55 * (1 - f * f) } else { if (!this.hit) { this.hit = true; this.land(k, top) } const f = clamp((t - B) / 0.2); high = 0.085 * ease(f); tip = 0.32 * ease(f) }
       if (this.swing > B + 0.2) { this.swing = -1; if (this.queued) { this.queued = false; this.strike() } }
     }
-    const hint = this.step === 'bend' ? v(0.9, 0.1, 0.42) : v(0.5, 0.05, 0.86), z = hint.addScaledVector(n, -hint.dot(n)).normalize(), x = n.clone().cross(z), Q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, n, z)); Q.multiply(new THREE.Quaternion().setFromAxisAngle(v(1, 0, 0), -tip * 0.8)); this.hammer.quaternion.copy(Q); this.hammer.position.copy(top).addScaledVector(n, high)
+    const hint = this.step === 'bend' ? v(0.34, 0, -0.94) : punching ? v(1, 0, 0.05) : v(0.86, 0.03, 0.5) /* the handle runs out at the side of the picture */, z = hint.addScaledVector(n, -hint.dot(n)).normalize(), x = n.clone().cross(z), Q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, n, z)); Q.multiply(new THREE.Quaternion().setFromAxisAngle(v(1, 0, 0), -tip * 0.8)); this.hammer.quaternion.copy(Q); this.hammer.position.copy(top).addScaledVector(n, high)
   }
   private land(k: number, at: THREE.Vector3) {
     const q = this.iron.q, heat = this.step === 'punch' && q.hole ? q.t[q.hole.slice] : R.heatAt(q, this.mm, R.farEnd(this.step)), crust = q.scale[k], through = q.hole?.depth === 1, b = R.strike(q, this.step, this.mm, this.turned); if (b.kind === 'done' && (through || this.step !== 'punch')) { this.said = 'done'; noise.anvil(0.1, this.step); return }

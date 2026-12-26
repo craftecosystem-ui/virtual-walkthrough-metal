@@ -36,7 +36,7 @@ float dice(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.545
 const SKINS = {
   // forged and black with old scale; its high places rubbed bare
   iron: `vec4 a = rub(p * 2.6, w), b = rub(p * 11., w); float m = slow(p * 1.7, w), wear = smoothstep(.55, .8, a.w * .7 + b.w * .3);
-    q.col = mix(vec3(.028, .027, .029), vec3(.16, .15, .145), wear * .55); q.col = mix(q.col, vec3(.085, .044, .024), smoothstep(.56, .78, m) * .5); q.rough = mix(.66, .4, wear) + .1 * (b.w - .5); q.metal = .88 - .3 * smoothstep(.56, .78, m); q.slope = a.xyz * .5 + b.xyz * .55;`,
+    q.col = mix(vec3(.028, .027, .029), vec3(.16, .15, .145), wear * .55); q.col = mix(q.col, vec3(.085, .044, .024), smoothstep(.56, .78, m) * .5); q.rough = mix(.66, .4, wear) + .1 * (b.w - .5); q.metal = .88 - .3 * smoothstep(.56, .78, m); q.slope = a.xyz * .34 + b.xyz * .24;`,
   // the face of the anvil: struck bright in the middle, dull towards its edges, with small dents and hair-fine scratches
   steel: `vec4 a = rub(p * 1.3, w), b = rub(p * 6.5, w); float m = slow(p * 2.3, w), s = texture2D(uGrain, vec2(p.x * 5. + p.z * 2.3, p.z * 31. - p.x * 9.)).r * .5 + texture2D(uGrain, vec2(p.x * 7. - p.z * 5., p.z * 27. + p.x * 13.)).r * .5, bare = smoothstep(.15, .7, m * .7 + b.w * .3) * (.45 + .55 * (1. - smoothstep(.014, .056, abs(p.z))));
     q.col = mix(vec3(.13, .118, .108), vec3(.4, .385, .365), bare); q.col *= .9 + .2 * s; q.rough = mix(.5, .3, bare) + .2 * (s - .5) + .1 * (b.w - .5); q.metal = .96; q.slope = a.xyz * .2 + b.xyz * .22;`,
@@ -51,14 +51,17 @@ const SKINS = {
   haft: `vec4 a = rub(p * vec3(24., 24., 1.7), w); q.col = mix(vec3(.1, .054, .027), vec3(.235, .14, .076), a.w); q.rough = .48 + .2 * a.w; q.metal = 0.; q.slope = a.xyz * vec3(.3, .3, .03);`,
   // lime wash over a rough wall
   lime: `vec4 a = rub(p * 2.1, w), b = rub(p * 9., w), c = rub(p * 27., w); float m = slow(p * 1.1, w); q.col = mix(vec3(.4, .35, .285), vec3(.56, .51, .43), a.w * .35 + m * .35 + c.w * .3); q.col = mix(q.col, vec3(.3, .23, .165), smoothstep(.66, .9, m) * .45); q.rough = .95; q.metal = 0.; q.slope = a.xyz * .34 + b.xyz * .32 + c.xyz * .3;`,
-  water: `vec2 u = p.xz * 2.4; vec2 i = texture2D(uGrain, u + uTime * vec2(.021, .013)).gb - .5, j = texture2D(uGrain, u * 1.9 - uTime * vec2(.017, .026)).gb - .5; q.col = vec3(.008, .009, .009); q.rough = .05; q.metal = 0.; q.slope = vec3(i.x + j.x, 0., i.y + j.y) * .22;`,
+  // rings that run out from the iron, over a slow swell
+  water: `vec2 x = p.xz; float r = length(x) + .001, ring = cos(r * 120. - uTime * 7.) * exp(-r * 7.) * .16; vec2 swell = vec2(.8, .6) * cos(dot(x, vec2(.8, .6)) * 31. + uTime * 1.7) * .035 + vec2(-.45, .89) * cos(dot(x, vec2(-.45, .89)) * 47. - uTime * 2.3) * .026 + vec2(.97, -.25) * cos(dot(x, vec2(.97, -.25)) * 73. + uTime * 2.9) * .014;
+    vec2 g = x / r * ring + swell; q.col = vec3(.008, .009, .009); q.rough = .06; q.metal = 0.; q.slope = vec3(g.x, 0., g.y);`,
   // coal: black where it is dead, and lit from within where it burns
   coal: `vec4 a = rub(p * .33, w), b = rub(p * 1.1, w); float beat = .5 + .5 * sin(uTime * (1.1 + vH.y * 1.7) + vH.y * 40.) * .6, t = mix(590., 660. + 660. * uFire, vH.x) + (a.w - .5) * 330. - 150. * (1. - vH.x) + beat * 45. * uFire; float ash = smoothstep(.5, .72, b.w * .5 + a.w * .5) * (1. - uFire * .6);
     q.col = mix(vec3(.013, .012, .013), vec3(.27, .24, .22), ash * .55); q.rough = .8; q.metal = 0.; q.slope = a.xyz * 1.1 + b.xyz * .7; q.emit = glow(t) * (1. - .6 * ash) * .8;`,
   // the work itself: vH = heat / 1500, scale, burnt
   work: `vec4 a = rub(p * 9., w), b = rub(p * 34., w); float m = slow(p * 15., w) * .6 + slow(p * 43., w) * .4, t = vH.x * 1500., crust = smoothstep(1.02 - vH.y, 1.16 - vH.y, a.w * .55 + m * .55), burnt = vH.z * smoothstep(.35, .6, b.w);
     q.col = mix(mix(vec3(.17, .165, .165), vec3(.1, .098, .105), b.w), vec3(.034, .034, .04), crust); q.col = mix(q.col, vec3(.05, .032, .026), burnt); q.rough = mix(.44, .74, crust) + .12 * (b.w - .5); q.metal = mix(.92, .5, crust); q.slope = a.xyz * (.28 + .3 * crust) + b.xyz * (.25 + .7 * burnt);
-    q.emit = glow(t + (a.w - .5) * 70. - 55. * crust) * mix(1., .34, crust * (1. - .5 * smoothstep(1100., 1300., t))) * (1. - .55 * burnt);`,
+    float spot = uHole.w > .001 && uHole.w < .999 && abs(n0.y) > .5 ? 1. - smoothstep(uHole.z * .85, uHole.z * 1.2, distance(p.xz, uHole.xy)) : 0.; q.col *= 1. - .5 * spot; /* where the cold punch stood */
+    q.emit = glow(t + (a.w - .5) * 70. - 55. * crust - 330. * spot) * mix(1., .34, crust * (1. - .5 * smoothstep(1100., 1300., t))) * (1. - .55 * burnt);`,
 } as const
 export type SkinName = keyof typeof SKINS
 
@@ -72,7 +75,7 @@ export function world() {
       Object.assign(s.uniforms, u, hole); const soot = (o.soot ?? 0.5).toFixed(2)
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vO, vW, vF, vH; varying mat3 vM;${heat ? '\nattribute vec3 aHeat;' : ''}`).replace('#include <project_vertex>', `#include <project_vertex>\n vO = position; vF = normal; vec4 wp = vec4(transformed, 1.); vM = mat3(modelViewMatrix);\n#ifdef USE_INSTANCING\n wp = instanceMatrix * wp; vM = vM * mat3(instanceMatrix);\n#endif\n vW = (modelMatrix * wp).xyz; vH = ${heat ? 'aHeat' : 'vec3(0.)'};`)
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${COMMON}\nuniform vec4 uHole; const float uSoot = ${soot};\nSkin feel() { Skin q; q.emit = vec3(0.); vec3 p = vO, n0 = normalize(vF), w = pow(abs(n0), vec3(4.)); w /= w.x + w.y + w.z; ${SKINS[name]} return q; }`)
-        .replace('#include <map_fragment>', `${o.holes ? 'if (uHole.w > .001 && distance(vO.xz, uHole.xy) < uHole.z && abs(vF.y) > .5 && (uHole.w > .999 || vF.y < 0.)) discard;\n' : ''}Skin sk = feel(); diffuseColor.rgb = sk.col;`)
+        .replace('#include <map_fragment>', `${o.holes ? 'if (uHole.w > .001 && distance(vO.xz, uHole.xy) < uHole.z && abs(vF.y) > .5 && uHole.w > .999) discard;\n' : ''}Skin sk = feel(); diffuseColor.rgb = sk.col;`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(sk.rough, .04, 1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = clamp(sk.metal, 0., 1.);')
         .replace('#include <normal_fragment_maps>', `{ vec3 g = sk.slope - vF * dot(sk.slope, vF); vec3 k = normalize(vF - g ${name === 'water' ? '' : '* 1.4'}); normal = normalize(vM * k) * faceDirection; }`)
         .replace('#include <emissivemap_fragment>', `{ vec3 N = inverseTransformDirection(normal, viewMatrix), V = normalize(cameraPosition - vW), R = reflect(-V, N), f0 = mix(vec3(.04), sk.col, sk.metal), add = vec3(0.); float al = max(sk.rough * sk.rough, .012), F = pow(1. - max(dot(N, V), 0.), 5.);

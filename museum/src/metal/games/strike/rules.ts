@@ -8,10 +8,11 @@ export type Step = 'draw' | 'bend' | 'flatten' | 'punch' | 'cool' | 'hang'
 export const STEPS: readonly Step[] = ['draw', 'bend', 'flatten', 'punch', 'cool', 'hang']
 /** Colours in the order in which iron shows them as it grows hotter. */
 export type Glow = 'black' | 'dull' | 'red' | 'orange' | 'yellow' | 'white'
-export interface Hole { slice: number; depth: number }
+/** `over`: the bar has been turned over, and the punch comes from its other side. */
+export interface Hole { slice: number; depth: number; over: boolean }
 export interface Iron { l: number[]; a: number[]; b: number[]; bend: number[]; t: number[]; scale: number[]; burnt: number[]; hole: Hole | null }
 export interface Tally { heats: number; blows: number; cold: number }
-export interface Blow { soft: number; kind: 'good' | 'stiff' | 'cold' | 'thin' | 'done' }
+export interface Blow { soft: number; kind: 'good' | 'stiff' | 'cold' | 'thin' | 'over' | 'done' }
 
 const clamp = (v: number, a = 0, b = 1) => (v < a ? a : v > b ? b : v)
 export const smooth = (a: number, b: number, v: number) => { const k = clamp((v - a) / (b - a)); return k * k * (3 - 2 * k) }
@@ -68,13 +69,17 @@ function part(q: Iron) {
 }
 /** No blow makes the iron thinner than this: the point grows from the end backwards, the plate stays thick enough to carry. */
 const FOOT = 13, thinnest = (step: Step, x: number) => (step === 'draw' ? 2.4 + x * 0.11 : 3.2)
+/** So deep goes the punch from the first side: then it feels the anvil, and the bar has to be turned over. */
+export const HALF = 0.6
+export const canTurnOver = (q: Iron) => !!q.hole && !q.hole.over && q.hole.depth >= HALF
+export function turnOver(q: Iron) { if (canTurnOver(q)) q.hole!.over = true }
 /** One blow, `mm` from the worked end. `turned`: the bar lies on its other side. Volume is kept: what is pressed thinner grows longer and wider. */
 export function strike(q: Iron, step: Step, mm: number, turned = false): Blow {
   const n = q.l.length, far = farEnd(step), heat = heatAt(q, mm, far), soft = softness(heat), knock = 1 - 0.55 * smooth(0.15, 0.9, soft); let x = 0
   if (step === 'punch') {
-    q.hole ??= { slice: sliceAt(q, mm, far), depth: 0 }; if (q.hole.depth >= 1) return { soft, kind: 'done' }
-    const s = softness(q.t[q.hole.slice]); q.hole.depth = Math.min(1, q.hole.depth + 0.36 * s * Math.min(1.6, 7 / q.a[q.hole.slice])); if (q.hole.depth > 0.985) q.hole.depth = 1
-    return { soft: s, kind: q.hole.depth >= 1 ? 'done' : s < 0.12 ? 'cold' : s < 0.45 ? 'stiff' : 'good' }
+    q.hole ??= { slice: sliceAt(q, mm, far), depth: 0, over: false }; if (q.hole.depth >= 1) return { soft, kind: 'done' }; if (canTurnOver(q)) return { soft, kind: 'over' }
+    const s = softness(q.t[q.hole.slice]); const end = q.hole.over ? 1 : HALF; q.hole.depth = Math.min(end, q.hole.depth + 0.36 * s * Math.min(1.6, 7 / q.a[q.hole.slice])); if (q.hole.depth > end - 0.015) q.hole.depth = end
+    return { soft: s, kind: q.hole.depth >= 1 ? 'done' : canTurnOver(q) ? 'over' : s < 0.12 ? 'cold' : s < 0.45 ? 'stiff' : 'good' }
   }
   if (step === 'bend') {
     if (turnOf(q) >= TURN) return { soft, kind: 'done' }
@@ -110,7 +115,7 @@ export function progress(q: Iron, step: Step): number {
   return step === 'cool' ? clamp(1 - (hottest(q) - ROOM) / 200) : 1
 }
 export type Finding = 'point.fine' | 'point.blunt' | 'point.flat' | 'point.burnt' | 'curve.round' | 'curve.kink' | 'curve.open' | 'curve.shut' | 'plate.broad' | 'plate.narrow' | 'plate.uneven' | 'hole.middle' | 'hole.edge' | 'heats.few' | 'heats.many' | 'cold.none' | 'cold.some'
-export const FEW = 6
+export const FEW = 6, OPEN = 140
 /** What one's choices did to the hook, a line for each part of it. */
 export function judge(q: Iron, n: Tally): Finding[] {
   const tip = tipOf(q), flat = along(q, 0, 40, false, (k) => Math.max(q.a[k] / q.b[k], q.b[k] / q.a[k])), turn = turnOf(q), long = lengthOf(q)
@@ -118,14 +123,21 @@ export function judge(q: Iron, n: Tally): Finding[] {
   const h = [0, 7, 14].map((x) => along(q, x, x + 9, true, (k) => q.a[k])), hole = q.hole ? placeOf(q, q.hole.slice, true) : 0
   return [
     q.burnt.some((v) => v > 0.25) ? 'point.burnt' : flat > 2 ? 'point.flat' : tip < 0.25 ? 'point.fine' : 'point.blunt',
-    turn < 118 ? 'curve.open' : steep > 5.2 ? 'curve.kink' : turn > 190 ? 'curve.shut' : 'curve.round',
+    turn < OPEN ? 'curve.open' : steep > 5.2 ? 'curve.kink' : turn > 190 ? 'curve.shut' : 'curve.round',
     plateWidth(q) < 20 ? 'plate.narrow' : Math.max(...h) / Math.min(...h) > 1.6 ? 'plate.uneven' : 'plate.broad',
     hole > 8 && hole < 30 ? 'hole.middle' : 'hole.edge', n.heats <= FEW ? 'heats.few' : 'heats.many', n.cold ? 'cold.some' : 'cold.none',
   ]
 }
 /** Whether a lantern stays on it. */
-export const holds = (q: Iron) => turnOf(q) >= 118
+export const holds = (q: Iron) => turnOf(q) >= OPEN
 /** For the best result: a hundred at most. */
 export const marks = (l: readonly Finding[]) => 40 + 12 * l.filter((f) => /fine|round|broad|middle|few/.test(f)).length - (l.includes('cold.some') ? 6 : 0) - (l.includes('point.burnt') ? 10 : 0)
 /** How a blow sounds. 0 cold to 1 like clay: how high it rings (hertz), how long (seconds), how loud the ring and the thud. */
 export function toneOf(soft: number, step: Step) { const s = Math.max(0, Math.min(1, soft)), horn = step === 'bend' ? 0.84 : 1; return { ring: (1480 - 260 * s) * horn, long: 1.7 - 1.35 * s, bright: 0.5 - 0.41 * s, thud: 0.3 + 0.5 * s, low: 150 - 40 * s } }
+/** The hook as it may become, for the drawing beside the game: drawn to a point, bent round, its plate broad and pierced. */
+export function model(): Iron {
+  const q = fresh(); q.scale.fill(1); let x = 0, y = 0
+  for (let i = 0; i < 24; i++) { const s = 0.3 + (0.7 * Math.min(x, TAPER)) / TAPER; q.a[i] = q.b[i] = SIDE * s; q.l[i] = Math.min(SLICE * 2.4, SLICE / (s * s)); x += q.l[i] }
+  x = 0; for (let i = 0; i < N; i++) { if (x > 22 && x < 96) q.bend[i] = q.l[i]; x += q.l[i] } const all = turnOf(q); q.bend = q.bend.map((v) => (v * 172) / all)
+  for (let i = N - 1; y < PLATE; i--) { q.b[i] = 24; q.a[i] = 8; y += q.l[i] } q.hole = { slice: sliceAt(q, 17, true), depth: 1, over: true }; return q
+}

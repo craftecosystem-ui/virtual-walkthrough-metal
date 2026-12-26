@@ -4,12 +4,16 @@ import { useCallback, useEffect, useState } from 'react'
 import { best, score } from '../kit'
 import { Table, useScene, useWords, type GameProps } from '../ui'
 import type { GameKey } from '../words'
-import { judge, marks, STEPS, holds, type Step } from './rules'
+import { Bar, type Outline } from './bar'
+import { holds, judge, marks, model, STEPS, type Step } from './rules'
 import { SmithScene, type View } from './scene'
 
-const PAGE = 'https://en.wikipedia.org/wiki/'
-/** What each step teaches, and the page it was read on. */
-export const FACTS: Record<Step | 'fire', readonly [GameKey, string]> = { fire: ['fact.fire', 'Blacksmith'], draw: ['fact.draw', 'Blacksmith'], bend: ['fact.bend', 'Anvil'], flatten: ['fact.flatten', 'Anvil'], punch: ['fact.punch', 'Anvil'], cool: ['fact.cool', 'Wrought_iron'], hang: ['fact.hang', 'Blacksmith'] }
+const ABANA = ['Artist-Blacksmith’s Association of North America, Controlled Hand Forging', 'https://abana.org/education/controlled-hand-forging/'] as const, KANSAS = ['Kansas Historical Society, Blacksmithing', 'https://www.kansashistory.gov/kansapedia/blacksmithing/17872'] as const, HOOVER = ['National Park Service, the smithy at Herbert Hoover National Historic Site', 'https://www.nps.gov/articles/blacksmithing-herbert-hoover.htm'] as const, WIKI = ['Wikipedia, Blacksmith', 'https://en.wikipedia.org/wiki/Blacksmith'] as const
+/** What each step teaches, and the page it was read on (sources.md has the words of the page). */
+export const FACTS: Record<Step | 'fire', readonly [GameKey, readonly [name: string, page: string]]> = { fire: ['fact.fire', HOOVER], draw: ['fact.draw', ABANA], bend: ['fact.bend', ABANA], flatten: ['fact.flatten', KANSAS], punch: ['fact.punch', ABANA], cool: ['fact.cool', KANSAS], hang: ['fact.hang', WIKI] }
+const AIM = (() => { const q = model(), b = new Bar(); b.shape(q); const o = b.outline(q); b.dispose(); return o })()
+/** The iron as it is now, small, over a faint drawing of the hook it can become. */
+const Shape = ({ now, label }: { now: Outline; label: string }) => <figure className="gk-shape"><svg viewBox="-4 -16 284 106" role="img" aria-label={label}>{[AIM, now].map((o, i) => <g key={i} data-now={i || undefined}><path d={o.above} />{o.hole && <circle cx={o.hole[0]} r="4.4" data-through={o.hole[1] >= 1 || undefined} />}<path d={o.beside} transform="translate(0 34)" /></g>)}</svg><figcaption>{label}</figcaption></figure>
 export default function Strike({ onDone }: GameProps) {
   const { g } = useWords(), { host, scene, trouble, again } = useScene((h) => new SmithScene(h, g('strike.canvas'))), [v, setV] = useState<View | null>(null), [ease, setEase] = useState(false), [top, setTop] = useState<number>()
   useEffect(() => { if (!scene) return; const f = () => setV(scene.view()); scene.onChange = f; f() }, [scene])
@@ -31,10 +35,11 @@ export default function Strike({ onDone }: GameProps) {
         {forging && <div role="status" className="gk-say"><p className="gk-heat" data-glow={v.glow}><i aria-hidden="true" />{g(`strike.${v.glow}`)}</p><p className="gm-soft">{v.said ? g(`strike.said.${v.said}`) : v.enough ? g('strike.enough') : ''}</p></div>}
         {forging && <div className="gm-row gk-do">
           {fire ? <><button type="button" className="st-btn gk-blow" aria-pressed={v.blowing} disabled={v.busy} onPointerDown={(e) => { e.currentTarget.setPointerCapture?.(e.pointerId); hold(true) }} onPointerUp={() => hold(false)} onPointerCancel={() => hold(false)} onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); hold(true) } }} onKeyUp={() => hold(false)} onClick={(e) => { if (e.detail === 0) { hold(true); setTimeout(() => hold(false), 1600) } }}>{g('strike.blow')}</button><button type="button" className={`st-btn${v.ready ? ' st-btn--lit' : ''}`} disabled={v.busy} onClick={() => scene?.carry()}>{g('strike.out')}</button></>
-            : anvil && <><button type="button" className="st-btn st-btn--lit" disabled={v.busy} onClick={() => scene?.strike()}>{g('strike.hit')}</button>{v.step === 'draw' && <button type="button" className="st-btn" disabled={v.busy} aria-pressed={v.turned} onClick={() => scene?.turn()}>{g('strike.turn')}</button>}<button type="button" className="st-btn" disabled={v.busy} onClick={() => scene?.carry()}>{g('strike.back')}</button></>}
+            : anvil && <><button type="button" className="st-btn st-btn--lit" disabled={v.busy} onClick={() => scene?.strike()}>{g('strike.hit')}</button>{v.step === 'draw' && <button type="button" className="st-btn" disabled={v.busy} aria-pressed={v.turned} onClick={() => scene?.turn()}>{g('strike.turn')}</button>}{v.step === 'punch' && <button type="button" className={`st-btn${v.over ? ' st-btn--lit' : ''}`} disabled={v.busy || !v.over} onClick={() => scene?.turn()}>{g('strike.over')}</button>}<button type="button" className="st-btn" disabled={v.busy} onClick={() => scene?.carry()}>{g('strike.back')}</button></>}
         </div>}
+        <Shape now={v.shape} label={g(v.done ? 'strike.shape.done' : 'strike.shape')} />
         {forging && <label className="gk-ease"><input type="checkbox" checked={ease} onChange={(e) => setEase(e.target.checked)} /><span>{g('strike.ease')}</span></label>}
-        <p className="gm-fact">{g(fact[0])} <a href={PAGE + fact[1]} target="_blank" rel="noreferrer">{g('game.source')}: Wikipedia, {fact[1].replace('_', ' ')}</a></p>
+        <p className="gm-fact">{g(fact[0])} <a href={fact[1][1]} target="_blank" rel="noreferrer">{g('game.source')}: <span lang="en">{fact[1][0]}</span></a></p>
         <p className="gm-soft gm-num">{g('strike.tally', { heats: v.tally.heats, blows: v.tally.blows })}</p>
       </>}>
       {done && scene && <div className="gm-card gk-end" role="status"><h3>{g('strike.end')} <span className="gm-num">{g('strike.marks', { n: sum })}</span></h3><p><b>{holds(scene.iron.q) ? g('strike.end.holds') : g('strike.end.slips')}</b> {found.map((f) => g(`find.${f}`)).join(' ')}</p>{top !== undefined && top > sum && <p className="gm-soft">{g('strike.best', { n: top })}</p>}<p className="gm-soft gk-small">{g('fact.hang')}</p>

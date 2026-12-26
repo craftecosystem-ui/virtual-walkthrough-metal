@@ -2,13 +2,15 @@
 
 | Line | Page | What it says there |
 |---|---|---|
-| Colours of heat, yellow-orange for forging, overheated iron burns | https://en.wikipedia.org/wiki/Blacksmith | "it first glows red, then orange, yellow, and finally white. The ideal heat for most forging is the bright yellow-orange color"; flux "prevents oxygen from reaching and burning the metal" |
-| The fire is ruled with air | https://en.wikipedia.org/wiki/Forge | the fire is controlled by the amount of air, the volume of fuel and its shape |
-| Drawing out; forging takes nothing away | https://en.wikipedia.org/wiki/Blacksmith | "forging does not remove material"; "Drawing lengthens the metal by reducing one or both of the other two dimensions" |
-| Bending over the horn; like copper | https://en.wikipedia.org/wiki/Blacksmith and https://en.wikipedia.org/wiki/Anvil | "allows bending as if it were a soft, ductile metal, like copper or silver"; the horn is "used mostly in bending operations" |
-| Marks of the face go over into the work | https://en.wikipedia.org/wiki/Anvil | "Any marks on the face will be transferred to the work" |
-| Punching, the round pritchel hole | the same two pages | punching mostly rearranges "metal around the hole, rather than drilling it out as swarf"; the pritchel hole is round and "used mostly for punching" |
-| Water does not harden wrought iron | https://en.wikipedia.org/wiki/Wrought_iron | "Neither wrought iron nor mild steel contain enough carbon to be hardened by heating and quenching" |
+| Red is low, yellow the usual heat for forging, bright yellow to white for welding | National Park Service, https://www.nps.gov/articles/blacksmithing-herbert-hoover.htm | "2,000 °F Yellow Typical forging temperature"; "2,100 to 2,500 °F Bright Yellow to White Hot enough to weld" |
+| Air feeds the fire (the bellows) | National Park Service, https://www.nps.gov/teachers/classrooms/chemistry-of-the-blacksmiths-forge.htm | "air is fed upward by the bellows through the inner pile of coke which is the hottest part and the part used to shape the iron" |
+| Drawing out; a quarter turn after every one or two blows | Artist-Blacksmith's Association of North America, Controlled Hand Forging, lesson 1, by Peter Ross and Doug Wilson, https://abana.org/education/controlled-hand-forging/ | "Rotate the bar 90 degrees after every one or two blows to keep the bar from getting too wide"; struck, "it gets thinner top to bottom but wider side to side" |
+| Start at the end; the last blows at a lower heat; the fire burns a thin point first | the same, lessons 1 and 3 | "with the point pushed through to the far side of the fire so that it does not burn before heavier sections of the bar are at a working temperature" |
+| Bending over the horn | the same, lesson 4 | "Hitting on the near side of the point of support will open a bend. Hitting on the far side of" it closes the bend; "Shifting the location of the bar on the horn ... controls the needed curve" |
+| Punching from both sides, the dark spot, the plug | the same, lesson 2, by Doug Wilson | "Immediately turn the bar over on the anvil. Look for ... a dark spot where the punch was driven into the first side"; "a small slug will be driven out of the hole" over the pritchel hole, "the round hole in the heel of the anvil". Also Penn State, https://engr.psu.edu/MTAH/articles/techniques_blacksmith.htm, after H. J. Kauffman |
+| The face is tempered, the horn is not | Kansas Historical Society, https://www.kansashistory.gov/kansapedia/blacksmithing/17872 | "the flat face of the anvil must be tempered so it will be harder than the material being formed. The horn of the anvil is used to curve objects and is not tempered" |
+| Steel hardens in water, wrought iron does not | the same page | "Wrought iron cannot be tempered because its carbon content is too low"; steel is heated and quenched "in water or oil" |
+| The tub cools the hook until it can be held | National Park Service, the first page above | "the smith puts the still-hot iron into a quenching tank of cool water to ... cool it to a safe touching temperature" |
 | The black of the blacksmith | https://en.wikipedia.org/wiki/Blacksmith | "The "black" in "blacksmith" refers to the black firescale" |
 
 Ours, and not said to the visitor as a fact: the degrees behind the colours, how fast the iron cools, how far one blow moves it, the measures of the bar and of the hook, and the points at the end.
