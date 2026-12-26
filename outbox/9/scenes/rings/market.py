@@ -29,9 +29,9 @@ class Market(Ring):
     COARSE = .09
     stop = 1.0  # drawn at exposure 0
 
-    BROAD = {"counter": 4.5, "goods": 5, "cloth": 6, "lane": 6, "slits": 2, "ends": 5, "hall": 4, "lantern": 5, "row": 5}  # broad warm light against dark walls; the works' own lamps stay as they are
+    BROAD = {"counter": 2.8, "goods": 3, "cloth": 6, "lane": 6, "slits": 2, "ends": 5, "hall": 4, "lantern": 5, "row": 5}  # broad warm light against dark walls; the works' own lamps stay as they are
 
-    BRIGHT = {"market-east-8": .75, "market-east-9": .75, "market-west-8": 1.6, "market-west-2": 2.0, "market-east-2": 1.5}  # dark iron wants more light than bronze
+    BRIGHT = {"market-east-8": .58, "market-east-9": .78, "market-west-8": 1.6, "market-west-2": 2.0, "market-east-2": 1.5}  # dark iron wants more light than bronze
 
     def __init__(self):
         super().__init__(ID)
@@ -376,7 +376,7 @@ class Market(Ring):
         line = self.arc(s, FRONT, a0 - .1, a1 + .1, 11)
         L, c = line.L, line.L / 2
         w, lo, hi = .46, .95, 1.90
-        t = np.linspace(np.pi, 0, 13)
+        t = np.linspace(np.pi, 0, 10)
         hole = np.concatenate([[(c - w, lo)], np.stack([c + w * np.cos(t), hi + .34 * np.sin(t)], 1), [(c + w, lo)]])
         self.add("wares", flat(line, [np.array([(0, -.02), (L, -.02), (L, 3.62), (0, 3.62)]), hole], step=.8), "wares, behind")
         self.add("cream", swept(line, np.array([(0, 3.62), (0, 4.55)]), np.linspace(0, L, 7)), "shop wall")
@@ -401,7 +401,7 @@ class Market(Ring):
         }
         step, row, j = .345, .300, 0
         y = .11 + step / 2
-        while y < 2.80:
+        while y < 2.75:
             n = int((L - .10) / step)
             x0 = (L - (n - 1) * step) / 2 + (step / 2 if j % 2 else 0)
             metal_ = ("brass", "copper", "brass", "tin")[int(rng.integers(0, 4))]
@@ -421,13 +421,25 @@ class Market(Ring):
                 n_ = 12 if y < 2.3 else 10
                 for q in (("pot", "mouth") if kind == "pot" else (kind,)):
                     for v in swing.spun(np.array(shapes[q]) * R, p, e, n_):
-                        self.add(metal_, v, "wares, rim to rim", .45)
+                        self.add(metal_, (v[0], v[1], self.beaten(v[0], p, e, np.array(shapes["pot"] + shapes["mouth"][1:] if kind == "pot" else shapes[kind]) * R), *v[3:]), "wares, rim to rim", .45)
             y += row
             j += 1
         # two oil lamps before it
         for x in (-1.12, 1.12):
             self.stick(line.put(np.array(c + x), 3.0, np.array(.0)), line.put(np.array(c + x), 3.0, np.array(.52)), .008)
-            self.oil(line, c + x, 2.12, .50, 70)
+            self.oil(line, c + x, 2.12, .50, 115)
+
+    @staticmethod
+    def beaten(P, p, e, q):
+        """The picture on a vessel starts at its middle and runs outwards along the metal, so that nothing is drawn out."""
+        s = np.r_[0, np.cumsum(np.hypot(*np.diff(q[::-1], axis=0).T))][::-1]
+        x, y, _ = swing.axes(e)
+        d = P - p
+        a, b, z = d @ x, d @ y, d @ unit(e)
+        r = np.hypot(a, b)
+        i = np.argmin((r[:, None] - q[None, :, 0]) ** 2 + (z[:, None] - q[None, :, 1]) ** 2, 1)
+        k = s[i] / np.maximum(r, 1e-6)
+        return np.stack([a * k + p[0] * 3.1, b * k + p[1] * 2.7], -1)
 
     def shop(self, s, k):
         """A closed shop: two riveted leaves, a bar and a lock, light through the pierced plate above."""
@@ -745,7 +757,7 @@ class Market(Ring):
         self.stands_()
         hull = {"axis": [0, 0], "profile": [[21.8, 0], [21.8, 4.4], [11.9, 4.5]]}
         Y = self.Y
-        caps = [{"file": f"cap-{i + 1}.npy", "at": at} for i, at in enumerate(([17.0, Y + 1.8, 0], [-17.0, Y + 1.8, 0], [0, Y + 1.8, -16.4]))]
+        caps = [{"file": f"cap-{i + 1}.npy", "at": at} for i, at in enumerate(([15.41, Y + 1.8, 1.62], [-15.41, Y + 1.8, 1.62], [0, Y + 1.8, -16.4]))]
         self.more["expose"] = 0
         self.more["polished"] = {"skins": [f"{ID}-floor", f"{ID}-gutter"], "y": Y}  # what the mirror of the floor lies on
         return self.finish(hull, caps, self.plain())

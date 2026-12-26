@@ -883,7 +883,8 @@ def market_wash(name):
 @skin("market")
 def market_blue(name):
     C = cloth(1.6, 1.6, .0016, 53)
-    keep(name, blued(C, seed=1), (1.6, 1.6))
+    c, q, m, s, o = blued(C, seed=1)
+    keep(name, ((c * .30 + c.mean((0, 1)) * .34).astype(np.float32), (q * .4 + float(q.mean()) * .6).astype(np.float32), np.full(q.shape, float(m.mean()), np.float32), s, o), (1.6, 1.6))
 
 
 @skin("market")
@@ -893,7 +894,7 @@ def market_steel(name):
     c, q, m, s, hollow = metal(C, "steel")
     s = s * .5 + C.slope("rub", .5, .08)[0]
     c = (c * .34 + c.mean((0, 1)) * .26).astype(np.float32)  # quiet: a frame is not to be busier than what stands before it
-    keep(name, (c, np.clip(q * .9 + .03, .1, 1), m, s, hollow), (1.2, 1.2))
+    keep(name, (c, np.clip(q * .4 + float(q.mean()) * .55, .1, 1).astype(np.float32), np.full(q.shape, float(np.mean(m)), np.float32), s, hollow), (1.2, 1.2))
 
 
 @skin("market")
@@ -953,7 +954,9 @@ def market_tin(name):
     """Fresh tin on kitchen goods, brighter than the steel."""
     C = cloth(1.0, 1.0, .0014, 58)
     c, q, m, s, o = tinned(C, None, np.full((C.H, C.W), .7, np.float32), seed=5)
-    keep(name, (np.clip(c * 1.2, 0, .95).astype(np.float32), np.clip(q - .08, .10, 1), m, s * .6 + C.slope("beat", 1.0, .20)[0], o), (1.0, 1.0))
+    c = c * .4 + c.mean((0, 1)) * .6  # one even skin of tin
+    q = q * .4 + float(q.mean()) * .6
+    keep(name, (np.clip(c * 1.2, 0, .95).astype(np.float32), np.clip(q - .10, .10, 1).astype(np.float32), np.full(q.shape, float(np.mean(m)), np.float32), s * .6 + C.slope("beat", 1.0, .20)[0], o), (1.0, 1.0))
 
 
 @skin("market")
