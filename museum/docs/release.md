@@ -1,13 +1,17 @@
 # The first release: what has to be there
 
 What opens is decided by `openOf` in `src/metal/world/plan.ts`: the way over the chain, the round hall with its eight bells, the lamps and the crown.
-The Fire opens with one word in `drawn.json`, `finished: ["fire"]`. A room counts only when its bake is entered in `scripts/deploy/sources.json`;
+A bell opens with its name under `finished` in `drawn.json`, in the same commit as what lies in `kept`. A room counts only when its bake is entered in `scripts/deploy/sources.json`;
 a room named in `scripts/rooms/waiting.json` is packed but not shown until somebody has looked at it and takes it out of that list.
 
-State of 27 December 2026, shortly after midnight.
+State of 27 December 2026, in the night.
 
-**The longest way:** the collection names 403 works, and by the last whole packing (`67b0a85f`) 178 of them had no file that may be served: Field 41, Lamp 35, Body 32, Sky 24, Crown 12, Voice 9, Market 7, Silver 6, House 4, Lip 3, Bronze 2, Brass, Thread and Iron 1 each.
-The saxophone `si-c7c58` was there under a longer name and is taken in now (`names` in `sources.json`). All others lie in archives for drawing, which are proven by `scripts/look/proof.json`. An archive for drawing never goes into the museum: after its proof its maker puts the work up in one that may, and that one is entered in `scripts/deploy/sources.json`.
+**Rooms that open:** Lamp, Market, Sky, Silver, House, Bidri, Thread, Iron, Bronze, Brass, Copper, Fire, Voice, Crown and Body, with the crossings and the outside in their bakes `2`. Field, Gold, Round, Lip and the landings follow when they are accepted. The shaft's mouth is packed and waits: the storeys of the shaft above it are still plain.
+
+**Works for drawing.** A work whose file lies in an archive for drawing (`-draw`) may be served only when `scripts/deploy/proven.json` names it: its archive with its sum, the sum of every file, the run of `proof of works` that drew it, and that somebody looked at the picture. `scripts/look/prove.mjs` writes that line, the packing checks each sum, and a test guards it.
+A stand whose work is not proven stays empty. A room with fewer than half of its works stays closed (`node scripts/deploy/rooms.mjs shown`). About 177 works wait for this proof.
+
+**Works that stay out for now:** the fire engine `57d0d360` and the Apollo clock `3c15c147`, because no bake has built their stands (`unbuilt` in `scripts/rooms/added.json`); the works of the Round whose near files are in no release.
 
 ## Rooms and works
 
@@ -23,7 +27,7 @@ The saxophone `si-c7c58` was there under a longer name and is taken in now (`nam
 | Silver | bake `d561fb5`, ten works; its eleventh shelf is empty | a look; the bottle `8181fe0d` for the shelf |
 | Sky | bake `7b4d315` with the lamps its maker reckoned afterwards | a look at the strength of 40 lamps no picture was drawn with; its acceptance |
 | Gold | bake `9a7034b` | packed with the outside around it, a look; its next bake `gold-i` is being made |
-| Bidri | bake `abd9947`, eleven works on eleven places | a look; the proof of `31768f77` and `d4317629` |
+| Bidri | bake `abd9947`, eleven works on eleven places | a look; the proof of `31768f77` (its label names the coral) and `d4317629` |
 | Body | bake `df96af4`, 24 works at the places its maker gives | a look: pale patches in the ceiling and strips at the foot of the wall, seen in the drawing |
 | Bronze | bake `017c8ee`, thirteen works | a look: the cloth from far away, the arcs on the floor; the proof of the owl `ca77ae13` |
 | Thread (Dhokra) | bake `7bdfe11`, its check left open with its reasons | a look |
@@ -32,16 +36,16 @@ The saxophone `si-c7c58` was there under a longer name and is taken in now (`nam
 | The Fire, if it opens too | bake `974944d`; an earlier one was seen in a browser | a look with the gong's shaft hidden (patch 0022); one more bake with small mends at the tapping hole and the stream; its works in `collection.json` |
 | Closed doors | a shut door in the metal of the room one stands in, which tells its name; no door in the open air before a bell without a bake | a look |
 | `public/rooms/index.json`, `scripts/deploy/works.json`, `src/metal/content/cases.json` | made by the workflow `rooms`, artifact `kept` | committed together, when the rooms of the release are chosen |
-| Rooms that wait | `scripts/rooms/waiting.json` | taken out one by one after a look |
+| Rooms that wait | `scripts/rooms/waiting.json`: Field, Gold, the shaft's mouth | taken out when they are accepted |
 
 ## The site
 
 | Point | There | Missing |
 |---|---|---|
 | Checks, build, Postgres | green on GitHub for every push | |
-| Apple graphics | packed panoramas go through a buffer; proven on a hosted Mac, up to the size of the sky | a real Mac, iPhone and iPad; the road of ASTC HDR |
+| Apple graphics | packed panoramas go through a buffer; proven on a hosted Mac, up to the size of the sky | a real Mac, iPhone and iPad; the road of ASTC HDR. This does not hold up the opening |
 | Phones | a walk round the Fire, counted: 123 MB until all of it is there, 162 MB more on 93 metres | a phone's pictures weigh two to three times those of a computer, which has a helper to unpack smaller ones; Silver takes 93 of the 162, although one walks in the Fire; a look on a real phone (this one was put on, on a hosted Mac) |
-| Languages | English, Hindi, Bengali | the other twenty of the 22 scheduled languages, after the English stands |
+| Languages | English, Hindi, Bengali; the letters, the direction and the menu for all 22 scheduled languages | the words of the other twenty. Each comes in by `scripts/languages/take.mts`, which refuses one that is not whole, and is in the menu from then on. The labels of the works open in English, Hindi and Bengali; elsewhere the English label stands with one line in the visitor's language |
 | `/brand/landing/bell.svg` | a stand-in, drawn here | a true picture of the Bell |
 | Opening page | works | the number of works it names must be that of the release |
 
@@ -72,8 +76,7 @@ Done on 26 December 2026:
 Still open:
 
 - `ELEVENLABS_API_KEY` has no value and needs none: no workflow reads it.
-- Google sign-in: only the owner can add the site's address. As long as `GOOGLE_CLIENT_ID` is set on Vercel and the address is not allowed, the button stands there and Google's own window shows an error.
-  Without `GOOGLE_CLIENT_ID` on Vercel there is no button, and one signs in with email and password. It should be left out there until the address is allowed.
+- Google sign-in is ready: the owner has allowed https://great-bell.vercel.app, and `GOOGLE_CLIENT_ID` stays on Vercel.
 - The key for `store` is the one all museums share. `scripts/deploy/pieces.mjs` therefore refuses by itself every command that is not a copy of new files to a place under `metal/`, and stops if `S3_PREFIX` is not this museum's.
 
 ## The order on the day
