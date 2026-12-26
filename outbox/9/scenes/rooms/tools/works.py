@@ -37,8 +37,9 @@ def pick(name, ids):
 
 
 def edition(f):
-    m = re.search(r"-(\d+)$", f.name.split(".")[0])
-    return int(m[1]) if m else 1
+    """copper.zip, copper-2.zip, silver-4a-draw.zip (a part, for drawing only): the later one first, and of the same number the proven one."""
+    m = re.search(r"-(\d+)([a-z]?)(-draw)?$", f.name.split(".")[0])
+    return (int(m[1]), m[2], not m[3]) if m else (1, "", True)
 
 
 def files(f):
@@ -57,7 +58,7 @@ def files(f):
 
 def gather(folder, ids, to, damaged=DAMAGED):
     seen, off = {}, set()
-    for f in sorted((f for f in folder.rglob("*") if f.is_file() and not f.is_symlink()), key=lambda f: (-edition(f), f.name)):
+    for f in sorted((f for f in folder.rglob("*") if f.is_file() and not f.is_symlink()), key=lambda f: (edition(f), f.name), reverse=True):
         full, here = {}, set()
         for name, size, read in files(f):
             i, step = pick(name, ids) or (None, None)
@@ -132,6 +133,12 @@ def proof():
         pack(t / "box/copper-2.zip", **{"_88b3bd9c": b"mended foot", "_55a10e60": b"mended column"})
         pack(t / "box/copper-10.zip", **{"_00263509": b"newest"})
         then = got(t / "box", t / "b")
+        pack(t / "box/copper-11a-draw.zip", **{"_00263509": b"drawing"})
+        pack(t / "box/copper-11b-draw.zip", **{"_88b3bd9c": b"drawing"})
+        pack(t / "box/copper-10-draw.zip", **{"_00263509": b"older drawing", "_55a10e60": b"drawing"})
+        draw = got(t / "box", t / "c")
+    if draw != {"00263509": b"drawing", "88b3bd9c": b"drawing", "55a10e60": b"drawing"}:
+        raise SystemExit(f"the archives for drawing are not taken in their order: {draw}")
     if first != {"00263509": b"old", "88b3bd9c": b"sound"} or then != {"00263509": b"newest", "88b3bd9c": b"mended foot", "55a10e60": b"mended column"}:
         raise SystemExit(f"the works are not taken from the right archive: {first} {then}")
 
