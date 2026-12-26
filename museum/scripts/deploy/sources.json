@@ -8,7 +8,7 @@
     "outside": { "bake": "2", "expose": 1.35, "zip": "7d628afe669545fd684a125ff866a19260a1e5d67eb17b675adafdd31f567f5f", "skins": "90b93f9e9ff5c183cf0e0b00b2bed47b9b236c39da3c6e1411827fa36314343b" },
     "crossings": { "bake": "2", "expose": 0.5, "zip": "938c9a617c02bde66e0ca4509e924141082e8edd4613fd0c90ca584d1dfa2533" },
     "field": { "bake": "ba0a117", "expose": 0.5, "zip": "ef101964cf132815fd705bc9feb70d92c00fd4b0c47e40f68e3ff4bb230c9fe9", "skins": "a7874dcd48132720279cc80919a117013385157ac7dae58008b60855319696d0" },
-    "fire": { "bake": "7835d9d", "expose": 0, "zip": "1240c2637c1aa6c648f3dfcbb354a80a0c75197528490d1d3f987924eea9bebc", "skins": "ee4b055192b5d39ea60852108bccbea504cd38506d7aa94dfa5bb8e74e60e78d" },
+    "fire": { "bake": "15f0b6a", "expose": 0, "zip": "b817fe18e59bd8485b94b5654304c29f3a46a9e466006903f8ec1a88afd1c62c", "skins": "a00235a4a89eaa5dc2b9a9e39dc340868c8ff798e9a0995b5ad850e903fcede8" },
     "gold": { "bake": "9a7034b", "expose": 0.5, "zip": "952e9bfa20017edaaa84e5932ac0794110de71e6e1bd7d25189b2252e031272c", "skins": "77ab20287fc259d59499e401bf2f75b6622750162151d9e5085775ddf044e541" },
     "house": { "bake": "9094afa", "expose": 0, "zip": "9dc3909e4429f9e675eb660aafae79220bcb2f247ecf6ae3ca50b76ed9139529", "skins": "595af096ec9de2b773f297ab5d184352e5338492783f4d38d09d219734192369" },
     "iron": { "bake": "bc912a0", "expose": 0, "zip": "2c777700e800ee3a7816f455d7eef08815e68e51dd865b8079ff4beb905c306b", "skins": "5f5f47fe51d1b1fee75f0e4d6da71085012da2998aabee5a7f6cc546310ed0ad" },
