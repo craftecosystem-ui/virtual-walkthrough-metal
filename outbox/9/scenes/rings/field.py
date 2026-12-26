@@ -16,6 +16,7 @@ def vault(r):
 
 
 HERE_ = {k for k, v in json.loads((HERE / "field-works.json").read_text(encoding="utf-8")).items() if v.get("here")}
+RUN = 1.9  # so much of the picture of the heat lies in a metre of a plate
 WALK = lambda t: 15.2 + 3.7 * t  # the middle of the way through the grain, by the tooth of the folds: as in the plan
 
 
@@ -84,6 +85,7 @@ class Field(Ring):
             w = L / n
             for i in range(-(row % 2), n):
                 x0, x1 = max(0, (i + .5 * (row % 2)) * w), min(L, (i + 1 + .5 * (row % 2)) * w)
+                gap = .013
                 if x1 - x0 < .12:
                     continue
                 roof = np.interp([x0, (x0 + x1) / 2, x1], np.linspace(0, L, len(top_)), top_)
@@ -95,21 +97,29 @@ class Field(Ring):
                 low = y0 - .16 * (1 - np.abs(np.clip(full, -1, 1)) ** 2.2)
                 high = np.minimum(y0 + H + .02, np.interp(x, np.linspace(0, L, len(top_)), top_))
                 high = np.maximum(high, low + .01)
-                v = np.array([0, .45, 1])[:, None]
+                v = np.array([0, .5, 1])[:, None]
                 Y = low + (high - low) * v
                 tilt = rng.uniform(.040, .060)
-                D = .012 + tilt * (1 - v) + .024 * (1 - full ** 2) * np.sin(np.pi * np.minimum(1, .15 + v * .8))
-                X_ = np.repeat((x0 + .004 + (x1 - x0 - .008) * e)[None], 3, 0)
+                swell = (1 - full ** 2) * np.sin(np.pi * np.minimum(1, .12 + v * .82))
+                D = .016 + tilt * (1 - v) + .034 * swell
+                X_ = np.repeat((x0 + gap + (x1 - x0 - 2 * gap) * e)[None], 3, 0)
                 P = line.put(X_, Y, D)
                 f = line.face((x0 + x1) / 2)
                 c = P.mean((0, 1)) + np.array([f[0], 0, f[1]]) * 30
-                up_ = Y * (step / .78) + rng.uniform(-.16, .16) + rng.normal(0, .10)  # no two plates lay equally long in the fire
-                T = np.stack([X_ + rng.uniform(0, 1.2), np.clip(up_, .02, 8.38)], -1)
-                self.add("temper", smooth_grid(P, T, c), "scales", .5)
+                # the heat rose in every plate from its foot: the lines of colour lie in it like bowls; along the ring they rise and sink like a horizon
+                q = line.at((x0 + x1) / 2)
+                g = math.atan2(q[0], -q[1])
+                y_ = (y0 + H / 2) * (step / .78) + .52 * math.sin(3.7 * g + .6) + .30 * math.sin(9.1 * g + 2.0) + rng.normal(0, .13)
+                y_ = min(max(y_, .1), 8.2) + .70
+                T = np.stack([(X_ - x0) * RUN + rng.uniform(0, 1.2), np.clip(y_ + (Y - y0 - H / 2) * RUN - .20 * full ** 2, .02, 9.58)], -1)
+                M = smooth_grid(P, T, c)
+                # it catches the light as a plate beaten rounder than these few corners can say
+                n = smooth_grid(line.put(X_, Y, D + .040 * swell), T, c)[1]
+                self.add("temper", (M[0], n, *M[2:]), "scales", .5)
                 if y0 > 3.3:
                     continue
-                E = np.stack([line.put(X_[0], Y[0], D[0] - .022), P[0]])
-                self.add("edge", smooth_grid(E, np.stack([np.stack([X_[0], 0 * e], -1), np.stack([X_[0], 0 * e + .022], -1)]), P[0].mean(0) - [0, 30, 0]), "scale rims", .3)
+                E = np.stack([line.put(X_[0], Y[0], D[0] - .030), P[0]])
+                self.add("edge", smooth_grid(E, np.stack([np.stack([X_[0], 0 * e], -1), np.stack([X_[0], 0 * e + .030], -1)]), P[0].mean(0) - [0, 30, 0]), "scale rims", .3)
             row += 1
 
     def grain(self, s):
@@ -145,9 +155,9 @@ class Field(Ring):
             for g in np.arange(A0 + .2, A1 - .2, math.degrees(.29 / r)):
                 q, a = r + rng.uniform(-.09, .09), g + rng.uniform(-.35, .35)
                 d = free(q, a)
-                if d < .10 or (d > .75 and rng.random() < .48):
+                if d < .10 or rng.random() < (.42 if d < .7 else .50):
                     continue
-                far.append((*polar(q, s * rad(a)), low(q, a) * (1.30 + .16 * min(d, 1)) * rng.uniform(.90, 1.06)))
+                far.append((*polar(q, s * rad(a)), low(q, a) * (1.18 + .10 * min(d, 1)) * float(rng.choice([.76, .94, 1.12])) * rng.uniform(.95, 1.05)))
             r += .29
         # single stalks along the walk and the ways
         for g in np.arange(A0 + .3, A1 - .3, .90):
@@ -166,14 +176,16 @@ class Field(Ring):
                 q, g = R + .95 * math.cos(v), G + .95 * math.sin(v) / R / rad(1)
                 if free(q, g) > -.02:
                     near.append((q, g))
-        near = [(*polar(q, s * rad(g)), low(q, g) * rng.uniform(1.18, 1.42)) for q, g in near]
+        near = [(*polar(q, s * rad(g)), low(q, g) * float(rng.choice([.92, 1.10, 1.28])) * rng.uniform(.96, 1.04)) for q, g in near]
         up = np.array([0, 1.0, 0])
+        blow = lambda x, z: np.array([-z, x]) / math.hypot(x, z)  # one wind goes round the museum
         for i, (x, z, h) in enumerate(far):
             g = rng.uniform(0, np.pi)
             for j in range(2):
                 m = g + j * np.pi / 2 + rng.uniform(-.3, .3)
                 e, n = np.array([math.cos(m), 0, math.sin(m)]), np.array([-math.sin(m), 0, math.cos(m)])
-                lean = rng.normal(0, .05, 2)
+                gust = blow(x, z) * (.15 + .05 * math.sin(1.7 * x + .9 * z)) + rng.normal(0, .025, 2)
+                lean = [gust @ e[[0, 2]], gust @ n[[0, 2]]]
                 for side in (1, -1):
                     b = np.array([x, 0, z]) + n * .004 * side
                     P = np.stack([b + e * w * .31 + up * y + (e * lean[0] + n * lean[1]) * y for y in (0, h) for w in (-1, 1)]).reshape(2, 2, 3)
@@ -181,7 +193,8 @@ class Field(Ring):
                     M = smooth_grid(P, T, b + n * 30 * side)
                     self.add("grain" if j == 0 and i % 4 == 0 else "grain", (M[0], np.broadcast_to(unit(n * side + up * .6), M[1].shape).copy(), *M[2:]), "grain" if j == 0 and i % 4 == 0 else "tufts of grain", .08)
         for x, z, h in near:
-            self.stalk(np.array([x, 0, z]), h, rng.uniform(0, TAU), rng.uniform(.06, .20), rng.uniform(.3, 1.1))
+            w = blow(x, z)
+            self.stalk(np.array([x, 0, z]), h, math.atan2(w[1], w[0]) + rng.normal(0, .35), rng.uniform(.10, .22), rng.uniform(.4, 1.1))
 
     def stalk(self, foot, h, m, bow, nod, name="stalks"):
         """One stalk with its ear, the ear nodding."""
@@ -208,8 +221,8 @@ class Field(Ring):
             if (k == 0 and x * s < 0) or (k == N and x * s > 0):
                 continue
             p0, p1, p2 = c + out * -.40, c + out * -.03 + side * x * .125, c + out * .30 + side * x * .06
-            for (p, q, skin, n) in ((p0, p1, "edge", 3), (p1, p2, "iron", 2)):
-                l = Line(np.stack([p + (q - p) * t for t in np.linspace(0, 1, n)]), c + side * x * 6 + out * (-2 if skin == "edge" else 3))
+            for (p, q, skin, n) in ((p0, p1, "iron", 3), (p1, p2, "iron", 2)):
+                l = Line(np.stack([p + (q - p) * t for t in np.linspace(0, 1, n)]), c + side * x * 6 + out * (-2 if n == 3 else 3))
                 y = np.array([-.02, 1.1, 2.6, 4.4, 6.2, h])
                 self.add(skin, swept(l, np.stack([np.zeros(6), y], 1), l.s), "ridges", 1)
 
@@ -260,7 +273,7 @@ class Field(Ring):
                     s_ = np.r_[0, np.cumsum(np.hypot(np.diff(r), np.diff(vault(r))))]
                     T = np.stack([np.stack([s_ + d[j, 1] * lean for j in (i, i + 1)]), np.stack([0 * r, np.hypot(.07, .13 * ease)])], -1)
                     c = P.mean((0, 1)) + np.array([side[0], 0, side[1]]) * (-4 if i == 0 else 4) + [0, -3, 0]
-                    self.add("edge", smooth_grid(P, T, c), "seams of the roof", .5)
+                    self.add("iron", smooth_grid(P, T, c), "seams of the roof", .5)
 
     def floor(self, s):
         n = 6
@@ -281,7 +294,7 @@ class Field(Ring):
         """Bound sheaves of the same grain, wide enough at the head to lay a blade on; a dark cloth under each work, a small lamp above it."""
         for n, q in enumerate(stands(ID)):
             r = math.hypot(q["x"], q["z"])
-            R, h = {.55: (.50, 1.00), .5: (.46, 1.05), .4: (.37, 1.08)}[q["r"]]
+            R, h = {.55: (.50, 1.14), .5: (.46, 1.18), .4: (.37, 1.22)}[q["r"]]
             m = math.atan2(q["x"], -q["z"])
             c = np.array([q["x"], 0, q["z"]])
             rng = np.random.default_rng(600 + n)
@@ -310,8 +323,8 @@ class Field(Ring):
                 k = np.array([p, p + e * .050 + [0, .010, 0], p + e * .100 - [0, .010, 0], p + e * .135 - [0, .055, 0]])
                 self.add("ear", swing.tube(k, np.array([.005, .0125, .0110, .0020]), 4), "ears of the sheaves", .25)
             for v in turned([(R * .80, h - .035), (R, h - .026), (R * .99, h - .004), (R * .93, h)], 40, tuple(c), size=R, turn=m):
-                self.add("edge", v, "sheaves", 1.2)
-            self.add("felt", top(R * .932, h, tuple(c), 40), "sheaves", 1.2)
+                self.add("iron", v, "sheaves", 1.2)
+            self.add("iron", top(R * .932, h, tuple(c), 40), "sheaves", 1.2)
             self.tops[q["id"]] = {"top": h}
             f = np.array([math.sin(m), -math.cos(m)]) * (1 if r > 17 else -1)
             sd = np.array([math.cos(m), math.sin(m)]) * (1 if m > 0 else -1)
@@ -335,8 +348,8 @@ class Field(Ring):
             self.roof(s * np.radians(np.linspace(A0 - .3, A1 + .3, 97)), 11.24, R1 + .05, vault)
             for k in range(N):
                 q = polar(18.45, s * rad(A0 + (k + .5) * STEP))
-                self.light("crest", "AREA", [q[0], 7.9, q[1]], 60, (.82, .88, 1.0), [.9, .9], [q[0], 0, q[1]], 175)
-                self.light("vault", "AREA", [q[0], 3.2, q[1]], 150, (.62, .74, 1.0), [3.2, 3.2], [q[0], 9, q[1]], 165)
+                self.light("crest", "AREA", [q[0], 7.9, q[1]], 45, (.82, .88, 1.0), [.9, .9], [q[0], 0, q[1]], 175)
+                self.light("vault", "AREA", [q[0], 3.2, q[1]], 55, (.62, .74, 1.0), [3.2, 3.2], [q[0], 9, q[1]], 165)
             # soft light on the inner folds and just inside the doors
             for k in range(N):
                 a = s * rad(A0 + (k + .5) * STEP)

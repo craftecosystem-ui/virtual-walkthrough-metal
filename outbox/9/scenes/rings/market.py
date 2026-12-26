@@ -29,7 +29,7 @@ class Market(Ring):
     COARSE = .09
     stop = 1.0  # drawn at exposure 0
 
-    BROAD = {"counter": 4.5, "goods": 5, "cloth": 6, "lane": 6, "slits": 2, "ends": 5, "hall": 4, "lantern": 2.5, "row": 5}  # broad warm light against dark walls; the works' own lamps stay as they are
+    BROAD = {"counter": 4.5, "goods": 5, "cloth": 6, "lane": 6, "slits": 2, "ends": 5, "hall": 4, "lantern": 5, "row": 5}  # broad warm light against dark walls; the works' own lamps stay as they are
 
     def __init__(self):
         super().__init__(ID)
@@ -117,8 +117,30 @@ class Market(Ring):
             tip = (1.42, 1.15, 1.55)[(k + (2 if s < 0 else 0)) % 3]
             self.awning(front, tip, 2.78 + .06 * (k % 3))
         self.goods(front, seven * 2 + (s < 0), great)
+        self.oil(front, front.L / 2 + (.80 if s > 0 else -.80), 1.98, -.42)
         g, h = front.at(front.L / 2, 1.9), front.at(front.L / 2, .30)
         self.light("goods", "AREA", [g[0], 3.95, g[1]], 60, (1, .88, .72), [front.L * .7, .06], [h[0], 2.4, h[1]], 110)
+
+    def add(self, skin, v, *a, **k):
+        """What was turned and lies nearly flat (pans, lids, the tops of weights) wears its picture from above, so that it is not drawn out towards the middle."""
+        if skin in ("brass", "tin", "steel") and isinstance(v, tuple) and len(v[1]) and "L" not in k and np.abs(v[1][:, 1]).mean() > .72:
+            v = (v[0], v[1], np.stack([v[0][:, 0], -v[0][:, 2]], -1), *v[3:])
+        super().add(skin, v, *a, **k)
+
+    def oil(self, line, u, y, d):
+        """A hanging oil lamp of brass, low in the booth: what hangs and stands there gleams by it, and its light falls out onto the lane."""
+        c = line.put(np.array(u), y, np.array(d))
+        o = tuple(float(v) for v in c)
+        for q in ([(0, -.07), (.012, -.06), (.02, -.045), (.075, -.030), (.115, .0), (.120, .018)], [(.120, .018), (.108, .012), (.05, -.012), (0, -.014)]):
+            self.add("brass", turned(q, 16, o, size=.09), "oil lamps", .6)
+        for j in range(3):
+            g = TAU * j / 3 + .4
+            self.stick(c + [.112 * math.sin(g), .015, -.112 * math.cos(g)], c + [0, .42, 0], .0035, "brass", 3, "oil lamps")
+        self.stick(c + [0, .42, 0], c + [0, 3.0 - y, 0], .006, "steel", 4, "oil lamps")
+        for g in (0, 2.1, 4.2):
+            self.flame((o[0] + .09 * math.sin(g), o[1] + .022, o[2] - .09 * math.cos(g)), .8)
+        self.light("oil", "POINT", [o[0], o[1] + .16, o[2]], 120, (1, .64, .32), .05, dark=True)
+
     def goods(self, front, n, great):
         """Two rails of wares before the booth and one within it, above the heads."""
         L, y, d = front.L, 2.72, .30
@@ -150,14 +172,14 @@ class Market(Ring):
                 self.hand(p, f, rng.uniform(.15, .19), rng.uniform(.30, .44), rng.uniform(-.10, .10), rng.uniform(-.4, .4))
             else:
                 self.hung(kind, skin, p, m, rng.uniform(.84, 1.10))
-            u += w + rng.uniform(.0, .03)
+            u += w + (rng.uniform(.0, .03) if d > 0 else rng.uniform(.06, .16))
 
     def stacks(self, line, a, b, y, n, d=.13):
         """Bowls, cups and small pots set one in the other, row beside row on a shelf."""
         rng = np.random.default_rng(900 + n)
         u = a
         while u < b - .06:
-            R = rng.uniform(.060, .105)
+            R = rng.uniform(.072, .115)
             t = int(rng.integers(2, 4))
             h = R * .26
             p = line.put(np.array(u + R), y, np.array(d + rng.uniform(-.012, .012)))
@@ -166,7 +188,7 @@ class Market(Ring):
                 q += [(R, R * .56 + h * i), (R * .90, R * .56 + h * i + .004)]
             q += [(0, q[-1][1] - R * .4)]
             self.add(("brass", "tin", "brass", "steel")[int(rng.integers(0, 4))], turned(q, 6, tuple(p), size=R), "goods, stacked bowls", .5)
-            u += 2 * R + rng.uniform(.004, .05)
+            u += 2 * R + rng.uniform(.020, .085)
 
     def hand(self, p, f, half, drop, lean=0.0, turn=0.0):
         """A small scale held by its string: beam, two pans, three threads to each."""
@@ -590,6 +612,7 @@ class Market(Ring):
             for r_, w in ((13.6, 26), (16.4, 34)):
                 p = polar(r_, m)
                 self.light("cloth", "AREA", [p[0], 2.95, p[1]], w, (1, .62, .34), [2.2, 2.2], [p[0], 0, p[1]], 175)
+                self.light("beneath", "AREA", [p[0], 2.30, p[1]], 16, (1, .70, .42), [2.0, 1.8], [p[0], 9, p[1]], 170)  # the lamps of the booths under the cloth
         for k in range(1, N, 2):  # patches of the last day on the floor between them
             for r_, w in ((15.6, 240),):
                 g = s * rad(A0 + (k + .15) * STEP)
