@@ -21451,8 +21451,8 @@
    "height": 0.512975,
    "width": 0.162141,
    "depth": 0.163895,
-   "sizeAsStated": "51.3 x 16.8 x 16.8 cm",
-   "sizeFrom": "scaled: height 51.3 cm. The scan is then about 16 cm wide and deep, as recorded.",
+   "sizeAsStated": "height 51.3, width 16.8, depth 16.8 cm",
+   "sizeFrom": "scaled: height 51.3 cm. On the scan the width is 16.2 cm and the depth 16.4 cm, as it is turned here.",
    "sacred": false,
    "weapon": false,
    "rest": "stands on its three feet",
@@ -21469,8 +21469,8 @@
    "place": "Poland",
    "material": "Brass, iron, glass, wood",
    "unknown": [],
-   "note": "The dial is in front, the wind wheel above looks the same way.",
-   "faults": "the glass of the dial is probably rebuilt",
+   "note": "The dial is in front, the small windmill on top.",
+   "faults": "the three blades of the windmill are one rebuilt blade, set three times; the glass is rebuilt",
    "mark": null,
    "source": null,
    "onDisk": true,
@@ -21478,21 +21478,21 @@
    "files": {
     "far": {
      "file": "works/677d8dac.far.glb",
-     "triangles": 4736,
-     "bytes": 247756
+     "triangles": 4792,
+     "bytes": 248172
     },
     "near": {
      "file": "works/677d8dac.glb",
-     "triangles": 212594,
-     "bytes": 3325244
+     "triangles": 162594,
+     "bytes": 2917332
     },
     "full": {
      "file": "works/677d8dac.full.glb",
-     "triangles": 296594,
-     "bytes": 8017448
+     "triangles": 292594,
+     "bytes": 7966076
     }
    },
-   "made": "Izrael Abraham Staffel"
+   "made": "Izrael Abraham Staffel (1814 to 1885)"
   },
   {
    "id": "7ecf05ed",
@@ -21504,12 +21504,12 @@
    "where": "west, stand 2",
    "height": 0.164978,
    "width": 0.314988,
-   "depth": 0.174783,
-   "sizeAsStated": "12 x 31.5 x 16.5 cm",
-   "sizeFrom": "scaled: width 31.5 cm. It stands on the straight edge of its half circle, as in the picture of its page; it is then 16.5 cm high and 17.5 cm deep. The record gives 12 cm as the height.",
+   "depth": 0.174744,
+   "sizeAsStated": "height 12, width 31.5, depth 16.5 cm",
+   "sizeFrom": "scaled: width 31.5 cm. It stands upright here: 16.5 cm high, and 17.5 cm deep with the socket for its staff. The 12 cm of the record do not fit the scan.",
    "sacred": false,
    "weapon": false,
-   "rest": "stands on its straight edge, the socket behind; a small rest under the socket holds it",
+   "rest": "has no stand of its own: it needs a holder",
    "below": 0,
    "licence": "CC0 1.0",
    "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
@@ -21523,8 +21523,8 @@
    "place": "Paris, France",
    "material": "Brass, glass, steel, magnetic steel",
    "unknown": [],
-   "note": "The compass and the scale look to the front, the socket for the tripod points back.",
-   "faults": null,
+   "note": "The compass and the half circle are in front, the arch up; the socket for the staff points to the back.",
+   "faults": "the glass of the compass is rebuilt",
    "mark": null,
    "source": null,
    "onDisk": true,
@@ -21532,21 +21532,21 @@
    "files": {
     "far": {
      "file": "works/7ecf05ed.far.glb",
-     "triangles": 4798,
-     "bytes": 251924
+     "triangles": 4698,
+     "bytes": 251948
     },
     "near": {
      "file": "works/7ecf05ed.glb",
-     "triangles": 205470,
-     "bytes": 3553320
+     "triangles": 155498,
+     "bytes": 3148584
     },
     "full": {
      "file": "works/7ecf05ed.full.glb",
      "triangles": 295470,
-     "bytes": 8143324
+     "bytes": 8143312
     }
    },
-   "made": "Claude Langlois"
+   "made": "Claude Langlois (about 1700 to 1756)"
   },
   {
    "id": "b607847a",
@@ -21556,14 +21556,14 @@
    "room": "sky",
    "spot": 20,
    "where": "west, stand 8",
-   "height": 0.079989,
-   "width": 0.128999,
-   "depth": 0.113551,
+   "height": 0.079985,
+   "width": 0.128968,
+   "depth": 0.113507,
    "sizeAsStated": "8 x 13 x 11.6 cm",
-   "sizeFrom": "scaled: height 8 cm. The case is then 12.9 cm from corner to corner and 11.4 cm across, as recorded.",
+   "sizeFrom": "scaled: height 8 cm. Measured across its sides the scan is 12.9 x 11.4 cm.",
    "sacred": false,
    "weapon": false,
-   "rest": "stands on four turned feet",
+   "rest": "stands on its feet",
    "below": 0,
    "licence": "CC BY 4.0",
    "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
@@ -21577,8 +21577,8 @@
    "place": "Gdańsk, Poland",
    "material": "Brass, copper, glass",
    "unknown": [],
-   "note": "A flat side with its window is in front; the XII of the dial lies away from the visitor.",
-   "faults": "the panes in the windows are rebuilt; the feet are of the 19th century and the hand of the 21st, says the museum",
+   "note": "One of the six sides is in front; the twelve of the dial is at the back, so that the dial reads upright from the front.",
+   "faults": "the six window panes are rebuilt; behind them the scan shows only part of the movement, with gaps",
    "mark": null,
    "source": null,
    "onDisk": true,
@@ -21586,18 +21586,18 @@
    "files": {
     "far": {
      "file": "works/b607847a.far.glb",
-     "triangles": 4142,
-     "bytes": 284200
+     "triangles": 9280,
+     "bytes": 364440
     },
     "near": {
      "file": "works/b607847a.glb",
-     "triangles": 200823,
-     "bytes": 4884564
+     "triangles": 150727,
+     "bytes": 4510140
     },
     "full": {
      "file": "works/b607847a.full.glb",
-     "triangles": 290815,
-     "bytes": 13496704
+     "triangles": 290813,
+     "bytes": 13497532
     }
    },
    "made": "Georg Merckel"
@@ -21610,11 +21610,11 @@
    "room": "sky",
    "spot": 15,
    "where": "west, stand 3",
-   "height": 0.116959,
-   "width": 0.205976,
-   "depth": 0.182717,
-   "sizeAsStated": "11.6 x 20.6 x 17.8 cm",
-   "sizeFrom": "scaled: width 20.6 cm. The scan is then 11.7 cm high and 18.3 cm deep.",
+   "height": 0.116951,
+   "width": 0.205962,
+   "depth": 0.18273,
+   "sizeAsStated": "height 11.6, width 20.6, depth 17.8 cm",
+   "sizeFrom": "scaled: width 20.6 cm. On the scan the height is 11.7 cm and the depth 18.3 cm.",
    "sacred": false,
    "weapon": false,
    "rest": "stands on its six feet",
@@ -21631,8 +21631,8 @@
    "place": "Kraków, Poland",
    "material": "Bronze, steel, copper",
    "unknown": [],
-   "note": "A flat side with its window is in front; the XII of the dial lies away from the visitor.",
-   "faults": "the panes in the windows are probably rebuilt",
+   "note": "The side at the VI is in front, as in the photographs of the museum, so that the dial reads upright from the front.",
+   "faults": "the six window panes are rebuilt",
    "mark": null,
    "source": null,
    "onDisk": true,
@@ -21641,17 +21641,17 @@
     "far": {
      "file": "works/c5d25a49.far.glb",
      "triangles": 4880,
-     "bytes": 305104
+     "bytes": 304288
     },
     "near": {
      "file": "works/c5d25a49.glb",
-     "triangles": 223098,
-     "bytes": 3664632
+     "triangles": 153596,
+     "bytes": 3132000
     },
     "full": {
      "file": "works/c5d25a49.full.glb",
      "triangles": 292580,
-     "bytes": 9035036
+     "bytes": 9034980
     }
    },
    "made": "Wolfgang Prenner"
@@ -21709,6 +21709,222 @@
     }
    },
    "made": "Hippolyte Pixii"
+  },
+  {
+   "id": "1cd8e324",
+   "model": "1cd8e32473114527947766856f89c2bb",
+   "title": "Inclinometer",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 5,
+   "where": "east, stand 5",
+   "height": 0.399978,
+   "width": 0.38533,
+   "depth": 0.253045,
+   "sizeAsStated": "height 40 cm, width 38 cm, depth 22.5 cm",
+   "sizeFrom": "scaled by one factor to the stated height, 40 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its own three feet, no holder",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum Collegium Maius",
+   "number": "16808; 2007/V",
+   "link": "https://sketchfab.com/3d-models/1cd8e32473114527947766856f89c2bb",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2751",
+   "date": "ca. 1847",
+   "place": "Göttingen",
+   "material": "brass, wood, glass, steel",
+   "unknown": [],
+   "note": "The great circle with its telescope looks at the visitor, the glass case stands behind it.",
+   "faults": "Only the great circle and the foot are scanned. The glass case with its frame, the board, the four pillars, the needles and the hinges are probably rebuilt in the 3D model.",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/1cd8e324.far.glb",
+     "triangles": 4926,
+     "bytes": 252208
+    },
+    "near": {
+     "file": "works/1cd8e324.glb",
+     "triangles": 112338,
+     "bytes": 1653476
+    },
+    "full": {
+     "file": "works/1cd8e324.full.glb",
+     "triangles": 290070,
+     "bytes": 4004552
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "06da2877",
+   "model": "06da2877dcd54192bb9bd692b4737d8c",
+   "title": "Pedometer",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 16,
+   "where": "west, stand 4",
+   "height": 0.041699,
+   "width": 0.150197,
+   "depth": 0.052388,
+   "sizeAsStated": "height 12.7 cm, width 5.2 cm, depth 4.9 cm",
+   "sizeFrom": "scaled by one factor to the stated width of the case, 5.2 cm. With its ring the case is 15.1 cm long; without it 12.4 cm, the museum states 12.7 cm. The stated depth of 4.9 cm does not fit the scan, which is 3.4 cm deep with its clip.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "lies on its back, on the tip of its clip and on the edge beside the ring, so it leans by about 10 degrees; no holder",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum Collegium Maius",
+   "number": "4410; 410/V",
+   "link": "https://sketchfab.com/3d-models/06da2877dcd54192bb9bd692b4737d8c",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2735",
+   "date": "18th century",
+   "place": null,
+   "material": "steel, copper, silver, glass, metal, shagreen, velvet",
+   "unknown": [],
+   "note": "The four dials look up, their numbers upright for the visitor; the ring lies to the left.",
+   "faults": "The pane over the dials is probably rebuilt in the 3D model.",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/06da2877.far.glb",
+     "triangles": 4800,
+     "bytes": 180256
+    },
+    "near": {
+     "file": "works/06da2877.glb",
+     "triangles": 93948,
+     "bytes": 2352388
+    },
+    "full": {
+     "file": "works/06da2877.full.glb",
+     "triangles": 293948,
+     "bytes": 8446464
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "d15e8aac",
+   "model": "d15e8aacf04c4cb2acd171ea4a5bcac8",
+   "title": "Magdeburg hemispheres",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 2,
+   "where": "east, stand 2",
+   "height": 0.265,
+   "width": 0.11624,
+   "depth": 0.115917,
+   "sizeAsStated": "height 26.5 cm, diameter 11.5 cm",
+   "sizeFrom": "scaled by one factor to the stated height, 26.5 cm",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its own foot, no holder",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum Collegium Maius",
+   "number": "4876; 881/V",
+   "link": "https://sketchfab.com/3d-models/d15e8aacf04c4cb2acd171ea4a5bcac8",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2758",
+   "date": "1st half of the 19th century",
+   "place": null,
+   "material": "brass",
+   "unknown": [],
+   "note": "The ring is seen as a circle, the tap turns to the right.",
+   "faults": "none seen",
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/d15e8aac.far.glb",
+     "triangles": 4500,
+     "bytes": 148080
+    },
+    "near": {
+     "file": "works/d15e8aac.glb",
+     "triangles": 90000,
+     "bytes": 2492864
+    },
+    "full": {
+     "file": "works/d15e8aac.full.glb",
+     "triangles": 292338,
+     "bytes": 8450712
+    }
+   },
+   "made": null
+  },
+  {
+   "id": "0be9c38a",
+   "model": "0be9c38a272c4c97a60e4f50ade2e094",
+   "title": "Compound microscope",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": 4,
+   "where": "east, stand 4",
+   "height": 0.274982,
+   "width": 0.102626,
+   "depth": 0.101082,
+   "sizeAsStated": "height 27.5 cm, width 7.2 cm, depth 10.7 cm",
+   "sizeFrom": "scaled by one factor to the stated height, 27.5 cm. Turned by three quarters, its box is 10.3 x 27.5 x 10.1 cm; standing straight it is 8.8 x 27.5 x 7.7 cm.",
+   "sacred": false,
+   "weapon": false,
+   "rest": "stands on its own foot, no holder",
+   "below": 0,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum Collegium Maius",
+   "number": "9492; 1585/V",
+   "link": "https://sketchfab.com/3d-models/0be9c38a272c4c97a60e4f50ade2e094",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2747",
+   "date": "1911",
+   "place": "Jena (C. Zeiss)",
+   "material": null,
+   "unknown": [],
+   "note": "Three quarters: the mirror and the small prism look to the visitor, the pillar stands to the right.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": true,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "works/0be9c38a.far.glb",
+     "triangles": 4497,
+     "bytes": 260712
+    },
+    "near": {
+     "file": "works/0be9c38a.glb",
+     "triangles": 99999,
+     "bytes": 2972884
+    },
+    "full": {
+     "file": "works/0be9c38a.full.glb",
+     "triangles": 289999,
+     "bytes": 9212356
+    }
+   },
+   "made": null
   }
  ]
 }

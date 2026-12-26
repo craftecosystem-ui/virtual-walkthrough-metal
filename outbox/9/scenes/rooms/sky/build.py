@@ -151,7 +151,7 @@ def stones(R, sheet, world, flat, u0=0.0, skin="iron"):
     p, n = world(P, N)
     R.add(skin, p, n, flat(P) + [u0, 0], I, L=flat(P), dens=.9)
     p, n = world(Q, M)
-    R.add("dark", p, n, T, J, L=flat(Q) + Q[:, 2:] * [.8, .8], dens=.6)
+    R.add("top", p, n, T, J, L=flat(Q) + Q[:, 2:] * [.8, .8], dens=.6)
     count = {}
     for q in S:
         k = tint(q)
@@ -159,7 +159,26 @@ def stones(R, sheet, world, flat, u0=0.0, skin="iron"):
         p, n = world(q["P"], q["N"])
         name, T = sized(q)
         R.add(name, p, n, T, q["I"], L=q["P"][:, :2], dens=.5)
+    if skin != "dark":
+        pools(R, S, world)
     print(len(S), "crystals", count, "faces: iron", len(I) + len(J), "stone", sum(len(q["I"]) for q in S))
+
+
+POOL = {"honey": (1, .55, .08), "olive": (.60, 1, .09), "amber": (1, .38, .05)}
+
+
+def pools(R, S, world, most=40):
+    """The stones throw their colour on the floor: each larger one a pool of its own size and tint, soft, for its lamp is as wide as the stone; bright at the foot of the wall, gone after three metres."""
+    some = sorted((q for q in S if q["lit"] and q["r"] > .13 and .3 < q["at"][1] < 4.3), key=lambda q: -q["r"] * (1.25 - q["at"][1] / 5))[:most]
+    for q in some:
+        s, y = q["at"]
+        p, n = world(np.array([[s, y, .16]]), np.array([[0., 0, 1]]))
+        p, out = p[0], unit(n[0] * [1, 0, 1])
+        h = p[1] - Y
+        to = p + out * (.14 + .70 * h)
+        power = 11 * (1 - h / 5.2) * math.pi * (q["r"] + .13 * h) ** 2 / .8
+        beam(R, p, [to[0], Y, to[2]], power, POOL[tint(q)], (q["r"] * 1.1,) * 2, 24, gleam=False)
+    print("pools", len(some), "radii", round(some[-1]["r"], 2), "to", round(some[0]["r"], 2), "metres,", round(sum(l["power"] for l in R.lamps[-len(some):])), "W")
 
 
 # the great ones are rare, so that many sizes lie side by side; in the window the stones fill their room and leave only a web of iron
@@ -245,19 +264,19 @@ def block(R, id_, high, r, sign, half):
     up, low, h = np.array([0, 1.0, 0]), .05, high - b
     for k in range(m):
         j, long2 = (k + 1) % m, float(np.hypot(*(B[k] - A[k])))
-        face = "dusk"
+        face = "block"
         P = np.stack([put(np.stack([A[k], B[k]]), low), put(np.stack([A[k], B[k]]), h)])
         T = np.array([[(0, low), (long2, low)], [(0, h), (long2, h)]]) + [x * 1.7 + k, z * .3]
         R.add(face, P, np.broadcast_to(M[k], P.shape), T, look=M[k], dens=1.3)
         P = np.stack([put(np.stack([B[k], A[j]]), low), put(np.stack([B[k], A[j]]), h)])
-        R.add("steel", P, np.broadcast_to(np.stack([M[k], M[j]]), P.shape), np.array([[(0, low), (.01, low)], [(0, h), (.01, h)]]), look=np.broadcast_to(np.stack([M[k], M[j]]), P.shape), dens=.6)
+        R.add("top", P, np.broadcast_to(np.stack([M[k], M[j]]), P.shape), np.array([[(0, low), (.01, low)], [(0, h), (.01, h)]]), look=np.broadcast_to(np.stack([M[k], M[j]]), P.shape), dens=.6)
         for a, a2, n1, n2, g in ((A[k], B[k], k, k, long2), (B[k], A[j], k, j, .01)):
             P = np.stack([put(np.stack([a, a2]), h), put(np.stack([a - out[n1] * b, a2 - out[n2] * b]), high)])
             N = np.stack([np.stack([M[n1], M[n2]]), np.stack([up, up])])
-            R.add("steel", P, N, np.array([[(0, 0), (g, 0)], [(0, .01), (g, .01)]]), look=N, dens=.6)
+            R.add("top", P, N, np.array([[(0, 0), (g, 0)], [(0, .01), (g, .01)]]), look=N, dens=.6)
         s2 = 1 - .045 / min(w, d)
         P = np.stack([put(np.stack([q[k], q[j]]) * s2, 0), put(np.stack([q[k], q[j]]) * s2, low + .002)])
-        R.add("steel", P, np.broadcast_to(M[k], P.shape), np.array([[(0, 0), (long2, 0)], [(0, low), (long2, low)]]), look=M[k], dens=.5)
+        R.add("top", P, np.broadcast_to(M[k], P.shape), np.array([[(0, 0), (long2, 0)], [(0, low), (long2, low)]]), look=M[k], dens=.5)
     ring = np.concatenate([np.stack([A[k] - out[k] * b, B[k] - out[k] * b]) for k in range(m)])
     k = np.arange(len(ring))
     P = np.r_[ring, [ring.mean(0)]]
@@ -323,13 +342,15 @@ def beam(R, at, to, power, colour, size=(.3, .3), spread=120, axis=None, gleam=T
     R.lamps.append(dict(at=[float(v) for v in at], to=[float(v) for v in to], power=power, colour=list(colour), size=list(size), spread=spread, kind="beam", **({} if gleam else {"dark": True}), **({"long": [float(v) for v in axis]} if axis is not None else {})))
 
 
-def for_work(R, top, high, power, sign=1, side=.8):
-    """The main lamp comes from the visitor's side and above, a weak one from the other side. sign: 1 when the visitor stands farther out than the work."""
+def for_work(R, top, high, power, sign=1, side=.8, wide=.1):
+    """Two narrow lamps, hardly wider than the work, so that its metal is the brightest thing round it from ten metres too: one from above, one lower from the visitor's side, whose light the metal throws back to who comes from afar. sign: 1 when the visitor stands farther out than the work."""
     q = top + [0, high / 2, 0]
     n = unit(np.array([q[0], 0, q[2]])) * sign
     t = np.cross([0, 1, 0], n)
-    beam(R, q + n * 1.05 + t * side + [0, 2.1, 0], q, power, SOFT, (.06, .06), 36 if high < .6 else 60)
-    beam(R, q + n * .8 - t * 1.2 + [0, 1.5, 0], q, power * .35, COOL, (.06, .06), 36 if high < .6 else 60)
+    for off, share in ((n * 1.05 + t * side + [0, 2.1, 0], .75), (n * 2.0 - t * side * .7 + [0, 1.15, 0], .50)):
+        far = float(np.linalg.norm(off))
+        spread = float(np.clip(1.9 * math.degrees(2 * math.atan((max(high, wide) / 2 + .03) / far)), 13, 40))
+        beam(R, q + off, q, power * share * (far / 2.48 * math.tan(math.radians(spread / 2)) / math.tan(math.radians(18 if high < .6 else 30))) ** 2, SOFT, (.06, .06), spread)
 
 
 # what is known of each stand: height of the drum for the work that is to come there, height of the work, its lamp
@@ -349,7 +370,7 @@ def cut(id_, r):
     return tuple(max(.13, v / 2 + .08) for v in (w, d))
 
 
-LAMP = {"sky-west-12": 7.5, "sky-west-10": 22, "sky-east-7": 8.5, "sky-east-8": 8, "sky-east-9": 8.5, "sky-east-10": 5.2, "sky-east-11": 19}      # where the measured brightness asks for another lamp
+LAMP = {"sky-west-12": 7.5, "sky-west-10": 19, "sky-west-9": 13, "sky-west-11": 7, "sky-west-5": 5.5, "sky-west-6": 5, "sky-west-3": 5, "sky-west-2": 4.4, "sky-east-3": 5.5, "sky-east-4": 5, "sky-east-5": 6, "sky-east-6": 8.5, "sky-east-7": 8.5, "sky-east-8": 8, "sky-east-9": 8, "sky-east-10": 5.2, "sky-east-11": 15}      # where the measured brightness asks for another lamp
 # which work stands where
 PLACE = {"sky-herald-south": "ef00e052", "sky-herald-north": "2ca7ae8b",
          **{f"sky-east-{k}": w for k, w in enumerate("45cf60e5 d15e8aac 526ba97f 0be9c38a 1cd8e324 47a8a79e bf69eb00 ec93d69f acefc3a7 41e23659 51fbdc98 37fd0d10".split(), 1)},
@@ -410,7 +431,7 @@ def gallery(R, west):
             holder(R, id_, top, sign)
         if id_ in FORKS:
             top = cradle(R, id_, top, 1 if k <= 7 else -1)
-        for_work(R, top, tall, LAMP.get(id_, 4 if tall < .6 else 16), 1 if k <= 7 else -1, .8 if k % 2 else -.8)
+        for_work(R, top, tall, LAMP.get(id_, 4 if tall < .6 else 16), 1 if k <= 7 else -1, .8 if k % 2 else -.8, GUEST[id_][1][0] if id_ in GUEST and id_ not in SECOND else MEASURED.get(id_, (.1,))[0])
         if id_ in GUEST:
             w, size, turn = GUEST[id_]
             if turn is None:                         # its front to the visitor, who stands farther out before the inner stands, farther in before the outer ones
@@ -515,7 +536,7 @@ def halls(R):
                 top = block(R, f"sky-herald-{s}", .92 if s == "south" else .62, .36 if s == "south" else .50, -1, (.26, .22) if s == "south" else (.54, .25))
                 w, size, turn = GUEST[f"sky-herald-{s}"]
                 R.guests.append(dict(stand=f"sky-herald-{s}", work=w, at=[float(v) for v in top], size=size, turn=turn))
-                for_work(R, top, size[1], 4.6 if s == "south" else 17, -1, .8)
+                for_work(R, top, size[1], 4.6 if s == "south" else 17, -1, .8, size[0])
         for r, to, y, p, col in ((15.0, 23.4, 1.6, 90, SOFT), (18.6, 11.4, 2.0, 80, SOFT)):
             beam(R, pt(r, z, float(vault(r)) - .4), pt(to, z, Y + y), p, col, (3.0, .5), 130)
         for q in (-1, 1):                            # the side walls with the ways to the galleries, and the vault from above the gates
@@ -565,7 +586,6 @@ HULL = {"axis": [0, 0], "profile": [[23, round(Y, 2)], [22.5, round(Y + 4, 2)], 
 CAPTURES = [{"file": f"cap-{i + 1}.npy", "at": [round(float(v), 2) for v in p]} for i, p in enumerate((pt(16.4, 48, Y + 2.2), pt(16.8, 98, Y + 2.2), pt(17.2, 143, Y + 2.2), pt(16.6, 308, Y + 2.2), pt(17.4, 242, Y + 2.2), pt(17.4, 0, Y + 2.4), pt(17.4, 180, Y + 2.4)))]
 
 
-BEAM = {"a": 0, "b": 12, "c": 45, "d": 45}               # the stones throw their own picture slanting down on the floor, the great ones above all: no lamp does it
 SHARE = .15                                          # of the light of a stone that walls, vault and panoramas get; the eye and the floor get all of it
 
 
@@ -574,11 +594,12 @@ def table():
     skins.olivine(ME, t, TINTS, n=n)
     for k in TINTS:
         q = t.pop(k)
-        t.update({f"{k}-{c}": {**q, "glowColour": [round(v * (1.0 if k == "night" else {"c": 1.3, "d": 1.7}.get(c, 1.0)), 3) for v in q["glowColour"]], "thrown": {"share": SHARE, "floor": round(Y, 3), "beam": 0 if k == "night" else BEAM[c]}, "metres": [round(m * mid / (skins.REACH * skins.CELL), 5) for m in q["metres"]]} for c, mid in CLASSES})
+        t.update({f"{k}-{c}": {**q, "glowColour": [round(v * (1.0 if k == "night" else {"c": 1.3, "d": 1.7}.get(c, 1.0)), 3) for v in q["glowColour"]], "thrown": {"share": SHARE, "floor": round(Y, 3)}, "metres": [round(m * mid / (skins.REACH * skins.CELL), 5) for m in q["metres"]]} for c, mid in CLASSES})
     skins.etched(ME, "iron", t, n=n, metal=.86, calm=1.15, paint=.16, rusty=.25, bars=((70, .35, 1.1, .009, .018), (260, .12, .5, .005, .009)))
     skins.etched(ME, "dark", t, n=n, seed=8, wide=6.4, tone=.80, dull=.06, metal=.72, calm=1.0, paint=.14, rusty=0, bars=((60, .8, 2.6, .013, .026), (150, .3, 1.2, .007, .012)))
     t["gate"] = {**t["iron"], "metres": [round(v * .6, 3) for v in t["iron"]["metres"]]}      # the same etched iron, finer, for the walls of the two halls
     t["dusk"] = {**t["dark"], "metres": [round(v * .5, 3) for v in t["dark"]["metres"]]}
+    skins.etched(ME, "block", t, n=n // 2, seed=14, wide=2.4, tone=.46, dull=.06, metal=.78, calm=1.0, paint=.12, rusty=0, bars=((22, .4, 1.2, .005, .011), (60, .12, .5, .002, .005)))
     skins.etched(ME, "vault", t, n=n // 2, seed=11, wide=6.4, tone=.80, dull=.06, metal=.72, calm=.25, paint=.1, rusty=0, bars=((7, 1.6, 3.0, .026, .045),))
     skins.lit(ME, "evening", t, (.62, .74, 1.0), 1.2)
     skins.plain(ME, "steel", t, (.155, .150, .146), rough=.32, seed=22, n=512, wide=.8, metal=.6, cloud=.14, worn=.12)
