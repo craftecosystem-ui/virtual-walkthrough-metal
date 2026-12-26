@@ -22,3 +22,13 @@ export const usable = (p: { top: number; want: number; aim(k: number): number })
 export function standFirst<T extends { k: number; s: { id: string } }>(list: readonly T[], awaited: ReadonlyMap<string, ReadonlySet<string>>): T | undefined {
   const a = list[0], by = a && a.k >= 0 ? awaited.get(a.s.id) : undefined; return (by && list.find((x) => by.has(x.s.id))) ?? a
 }
+
+/** The pieces whose skin stands in no nearer step: from the first other step that has the skin. Without them nobody would ask for their pictures, and they would be drawn in plain grey. */
+export function onlyFarther<T>(steps: readonly (readonly T[])[], near: number, skin: (piece: T) => string): T[] {
+  const had = new Set((steps[near] ?? []).map(skin)), out: T[] = []
+  for (const [i, l] of steps.entries()) { if (i === near) continue; const mine = l.filter((x) => !had.has(skin(x))); for (const x of mine) had.add(skin(x)); out.push(...mine) }
+  return out
+}
+
+/** How much of a room is here, 0 to 1. Its shapes come first and tell which pictures it needs, so they count for a third. */
+export const shareOf = (r: { files: number; got: number; pictures: number; held: number }) => (r.files ? r.got / r.files : 1) / 3 + (r.pictures ? ((r.held / r.pictures) * 2) / 3 : 0)

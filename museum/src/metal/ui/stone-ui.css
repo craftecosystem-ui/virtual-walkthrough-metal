@@ -179,7 +179,7 @@ html:is(:lang(hi), :lang(bn)) .st-where p { line-height: 1.4; }
 @media (max-width: 720px) { .st-guide.has-panel { visibility: hidden; } }
 @media (max-width: 640px) { .st-guide.st-guide { top: calc(var(--edge) + var(--safe-t) + 112px); bottom: auto; } }
 .st .ui-tour .st-seek { display: block; width: 100%; height: 26px; margin: 6px 0 2px; } .ui-tour__text { min-height: 2.9em; }
-.st-bringing { position: absolute; inset: auto 0 calc(11vh + 18px); margin: 0; padding: 0 6vw; text-align: center; color: #f3ebdf; pointer-events: none; }
+.st-bringing { position: absolute; inset: auto 0 calc(11vh + 18px); margin: 0; padding: 0 6vw; text-align: center; color: #f3ebdf; pointer-events: none; } .st-bringing p { margin: 0; } .st-bringing .st-btn { margin-top: 14px; pointer-events: auto; }
 .ui-arrival__say { position: absolute; inset: auto 0 calc(11vh + 18px); text-align: center; padding: 0 6vw; } .ui-arrival__say span { display: inline-block; max-width: 40ch; font: 500 clamp(20px, 2.2vw, 28px)/1.3 var(--font-display); color: #f5f1e8; text-wrap: balance; text-shadow: 0 0 4px rgb(0 0 0 / .8), 0 1px 26px rgb(0 0 0 / .9); animation: st-in .9s both; }
 
 .ui-drawer__title:focus-visible { outline: none !important; box-shadow: none !important; }

@@ -41,5 +41,11 @@
  {"room":"bidri","name":"stroke-4","x":24.785,"z":-18.5,"y":0,"yaw":110.89,"pitch":0,"fov":40},
  {"room":"bidri","name":"stroke-5","x":24.775,"z":-18.472,"y":0,"yaw":110.89,"pitch":0,"fov":40},
  {"room":"bidri","name":"stroke-6","x":24.764,"z":-18.444,"y":0,"yaw":110.89,"pitch":0,"fov":40},
- {"room":"bidri","name":"stroke-7","x":24.753,"z":-18.416,"y":0,"yaw":110.89,"pitch":0,"fov":40}
+ {"room":"bidri","name":"stroke-7","x":24.753,"z":-18.416,"y":0,"yaw":110.89,"pitch":0,"fov":40},
+ {"room":"brass","name":"door","x":-30.719,"z":-4.395,"y":0,"yaw":335.9,"pitch":7,"fov":84},
+ {"room":"brass","name":"middle","x":-33.421,"z":-10.416,"y":0,"yaw":336,"pitch":6,"fov":86},
+ {"room":"brass","name":"hand","x":-34.259,"z":-17.113,"y":0,"yaw":22.5,"pitch":-0.3,"fov":78},
+ {"room":"brass","name":"near-9","x":-34.053,"z":-18.875,"y":0,"yaw":16.23,"pitch":-18.4,"fov":46},
+ {"room":"brass","name":"near-11","x":-32.434,"z":-18.48,"y":0,"yaw":36.51,"pitch":-15.9,"fov":44},
+ {"room":"fire","name":"stream","x":12.002,"z":-3.194,"y":-9,"yaw":150.5,"pitch":17.4,"fov":50}
 ]

@@ -2,7 +2,7 @@
 import './Map.css'
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { get, useStone } from '../engine/state'
-import { useT, type Key } from '../i18n'
+import { useT, type Key, type Lang } from '../i18n'
 import { live, useLive } from '../live-visitors/live'
 import { setting } from '../sutradhar/lines'
 import { closed, roomsShown, shortOf, stationsShown } from '../sutradhar/shown'
@@ -18,7 +18,7 @@ import { useStamps } from './Todo'
 
 type Kind = 'whole' | 'round' | 'full'
 interface Hot { zone?: ZoneId; work?: string }
-interface Shown { id: string; key: string; title: string; x: number; z: number; zone: ZoneId; floor: FloorId }
+interface Shown { id: string; key: string; title: string; lang: Lang; x: number; z: number; zone: ZoneId; floor: FloorId }
 interface Other { id: string; x: number; y: number; z: number; docent: boolean }
 
 const TURN = 360 / RIM.length, INDEX = Object.fromEntries(RIM.map((f, i) => [f.id, i])) as Record<FloorId, number>
@@ -56,8 +56,8 @@ function useOthers(): Other[] {
   return on ? list : NOBODY
 }
 function useWorks(): Shown[] {
-  const pieces = useStone((s) => s.pieces), { work } = useT()
-  return useMemo(() => onView(pieces).flatMap((p) => placesOf(p, get().pieces).map((s) => ({ key: p.id + s.id, id: p.id, title: work(p).title, x: s.x, z: s.z, zone: s.zone, floor: floorAt(s.x, s.z, s.y) }))), [pieces, work])
+  const pieces = useStone((s) => s.pieces), { work, reads } = useT()
+  return useMemo(() => onView(pieces).flatMap((p) => placesOf(p, get().pieces).map((s) => ({ key: p.id + s.id, id: p.id, title: work(p).title, lang: reads(p.title), x: s.x, z: s.z, zone: s.zone, floor: floorAt(s.x, s.z, s.y) }))), [pieces, work, reads])
 }
 type Went = 'gone' | 'shut' | 'busy'
 function goTo(p: Place): Went {
@@ -227,7 +227,7 @@ function Rooms({ here, shown, works, hot, onHot, go }: { here: FloorId; shown: F
               </button>
               {list.length > 0 && <button type="button" className="mm-room__n" aria-expanded={open} aria-controls={id} aria-label={`${t('map.worksIn', { room: name })}, ${list.length === 1 ? t('count.work') : t('count.works', { n: list.length })}`} onClick={() => toggle(p.id)}><span>{list.length === 1 ? t('count.work') : t('count.works', { n: list.length })}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" /></svg></button>}
             </div>
-            {open && <ul id={id} className="mm-list">{list.map((w) => <li key={w.key}><button type="button" data-hot={hot?.work === w.id || undefined} onClick={() => visitPiece(w.id, true)} onPointerEnter={() => onHot({ zone: p.id, work: w.id })} onPointerLeave={() => onHot(null)} onFocus={() => onHot({ zone: p.id, work: w.id })} onBlur={() => onHot(null)}>{w.title}</button></li>)}</ul>}
+            {open && <ul id={id} className="mm-list">{list.map((w) => <li key={w.key}><button type="button" data-hot={hot?.work === w.id || undefined} onClick={() => visitPiece(w.id, true)} onPointerEnter={() => onHot({ zone: p.id, work: w.id })} onPointerLeave={() => onHot(null)} onFocus={() => onHot({ zone: p.id, work: w.id })} onBlur={() => onHot(null)} lang={w.lang}>{w.title}</button></li>)}</ul>}
           </li>
         )
       })}

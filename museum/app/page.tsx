@@ -8,6 +8,7 @@ import { pageValues } from '../src/server/sutradhar'
 import { homeFor, marksFor } from '../src/metal/sutradhar/pages'
 import { Fragment } from 'react'
 import { found } from './found'
+import { standing } from './built'
 import { publishedContent } from './content'
 import './landing/landing.css'
 
@@ -18,7 +19,7 @@ export const dynamic = 'force-dynamic'
 export default async function LandingPage({ searchParams }: Props) {
   const q = await searchParams
   if ('autostart' in q || 'object' in q || 'zone' in q || 'guided' in q || 'tour' in q) redirect(`/gallery?${new URLSearchParams(Object.entries(q).flatMap(([k, v]) => (Array.isArray(v) ? v.map((x): [string, string] => [k, x]) : [[k, v ?? ''] as [string, string]])))}`)
-  const lang = isLang(q.lang) ? q.lang : 'en', rows = await pageValues(), { t } = await load(lang, rows), is = homeFor(rows, lang), marks = marksFor(rows), { pieces, texts } = await publishedContent(), n = onView(pieces).length, to = (path: string, more = '') => `${path}${lang === 'en' && !more ? '' : '?'}${[lang === 'en' ? '' : `lang=${lang}`, more].filter(Boolean).join('&')}`
+  const lang = isLang(q.lang) ? q.lang : 'en', rows = await pageValues(), { t } = await load(lang, rows), is = homeFor(rows, lang), marks = marksFor(rows), { pieces, texts } = await publishedContent(), n = standing(onView(pieces)).length, to = (path: string, more = '') => `${path}${lang === 'en' && !more ? '' : '?'}${[lang === 'en' ? '' : `lang=${lang}`, more].filter(Boolean).join('&')}`
   const part = {
     kicker: <p className="lp-kicker">{t('entry.kicker')}</p>,
     text: <p className="lp-text">{(lang === 'en' && texts?.intro) || t('land.text')}</p>,

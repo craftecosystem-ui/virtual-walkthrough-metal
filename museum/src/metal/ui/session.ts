@@ -18,6 +18,7 @@ import { getPrefs } from './prefs'
 import type { Cue } from '../sound'
 import { tr } from '../i18n'
 import type { Guide } from '../tour/guide'
+import { coverOf, percent } from '../engine/cover'
 
 let engine: Engine | null = null
 export const current = () => engine
@@ -59,30 +60,40 @@ export function attach(e: Engine) {
   let was = get()
   const off = subscribe(() => { const s = get(); if (s.open !== was.open) { cue(s.open ? 'inspect-open' : 'inspect-close'); if (s.open && pressOf(s.open) === 'closer') setPage({ closer: true }) }
      if (page.closer && s.phase !== 'inspect') setPage({ closer: false }); if (s.hour !== was.hour && s.phase !== 'loading') cue('hour'); was = s; if (e.film.hours && !e.film.playing) { e.film.hours = false; shine() } if (page.film && get().phase !== 'film') setPage({ film: null, paused: false }) })
-  return () => { off(); shutter?.abort(); closePhoto(); cancelAnimationFrame(fading); pending = null; if (engine === e) engine = null; setPage({ view: null, live: null, closer: false, guide: null, shoot: false, film: null, sheet: null, paused: false, station: null, near: null }) }
+  return () => { off(); shutter?.abort(); closePhoto(); cancelAnimationFrame(fading); pending = null; dark = 0; before = null; if (engine === e) engine = null; setPage({ view: null, live: null, closer: false, guide: null, shoot: false, film: null, sheet: null, paused: false, station: null, near: null }) }
 }
 export function backdrop() { engine?.film.play(0, filmEnd()); set({ phase: 'ready' }) }
 
-let fading = 0, began = 0, dark = 0, pending: (() => void) | null = null
+let fading = 0, began = 0, dark = 0, pending: (() => void) | null = null, before: Pose | null = null
+const brought = () => { dark = 0; if (get().bringing || get().share !== null) set({ bringing: false, share: null }) }
 export function cut(change: () => void) {
   const e = engine; if (!e) return
   shutter?.abort()
-  if (document.hidden) { cancelAnimationFrame(fading); pending = null; dark = 0; if (get().bringing) set({ bringing: false }); e.post.fade = 1; change(); return }
+  if (!pending && !dark) { const v = e.visitor; before = (get().phase === 'walk' || get().phase === 'inspect') && !e.film.playing && e.whole ? [v.pos.x, v.pos.z, (v.yaw * 180) / Math.PI, (v.pitch * 180) / Math.PI, v.pos.y] : null }
+  // in a tab that is not seen nothing is drawn: the change comes at once, and the cover lies over it when the tab is seen again
+  if (document.hidden) { cancelAnimationFrame(fading); pending = null; change(); if (e.whole) { brought(); e.post.fade = 1; return } dark = performance.now(); began = dark - 240; e.post.fade = 0; fading = requestAnimationFrame(lift(e)); return }
   if (pending) { pending = change; return }
   cancelAnimationFrame(fading); pending = change; began = performance.now() - (1 - e.post.fade) * 240
+  lift(e)()
+}
+function lift(e: Engine) {
   const run = () => {
     const t = (performance.now() - began) / 240
     if (t >= 1 && pending) { const f = pending; pending = null; f(); dark = performance.now() }
     if (t >= 1 && dark) {
-      const waited = performance.now() - dark
-      if (!e.whole && waited < 25000 && e === engine) { e.post.fade = 0; began = performance.now() - 240; if (waited > 600) set({ bringing: true }); fading = requestAnimationFrame(run); return }
-      dark = 0; if (get().bringing) set({ bringing: false })
+      const c = coverOf(e.whole, performance.now() - dark)
+      if (c.stays && e === engine) { e.post.fade = 0; began = performance.now() - 240; const share = c.tells ? percent(e.share) : null; if (c.says && (!get().bringing || get().share !== share)) set({ bringing: true, share }); fading = requestAnimationFrame(run); return }
+      brought()
     }
     e.post.fade = t < 1 ? 1 - t : Math.min(1, t - 1)
     if (t < 2) fading = requestAnimationFrame(run); else e.post.fade = 1
   }
-  run()
+  return run
 }
+/** Whether there is a place to go back to from under the cover. Who came by a link has none and is taken to the entrance. */
+export const canGoBack = () => (dark ? before : engine?.stoodWhole) != null
+/** From under the cover back to where the visitor was. That room was whole; should it have gone meanwhile, the cover waits for it too. */
+export function goBack() { const e = engine; if (!e || (!dark && !e.stoodWhole)) return; const at = dark ? before : e.stoodWhole; cut(() => { walk(); if (at) e.teleport(...at); else goRoom('link') }) }
 function travel(change: () => void, then?: () => void) { if (!engine) return; cut(() => { walk(); change(); then?.() }) }
 
 function walk() { const e = engine!; if (page.station) setPage({ station: null }); if (e.film.playing) e.film.stop(); if (get().phase === 'inspect') e.closePiece(); set({ phase: 'walk', caption: '' }) }

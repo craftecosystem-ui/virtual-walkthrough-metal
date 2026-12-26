@@ -8,6 +8,7 @@ import { creditParts, licenceUrl, onView, sourceLink } from '../../src/metal/ui/
 import { LabelText } from '../../src/metal/ui/LabelText'
 import { STATIONS } from '../../src/metal/world/plan'
 import { placesOf } from '../../src/metal/world/twins'
+import { standing } from '../built'
 import { publishedContent } from '../content'
 import { SITE } from '../../src/site'
 import { Foot, Head } from '../Frame'
@@ -18,7 +19,7 @@ export const dynamic = 'force-dynamic'
 
 export default async function GuidePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { lang: q } = await searchParams, lang = isLang(q) ? q : 'en', rows = await pageValues(), w = await load(lang, rows), { t } = w, to = lang === 'en' ? '' : `?lang=${lang}`
-  const { pieces: all, texts } = await publishedContent(), pieces = onView(all), book = await bookIn(lang), rooms = roomsFor(rows)
+  const { pieces: all, texts } = await publishedContent(), pieces = standing(onView(all)), book = await bookIn(lang), rooms = roomsFor(rows)
   return (
     <div className="pg">
       <Head w={w} />

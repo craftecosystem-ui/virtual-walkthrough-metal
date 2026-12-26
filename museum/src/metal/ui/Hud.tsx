@@ -92,14 +92,14 @@ export function Hud({ hush, company }: { hush: boolean; company: boolean }) {
 function useOurs() { const [says, setSays] = useState<ReturnType<typeof oursHere>>(null); useEffect(() => { const tick = setInterval(() => setSays(oursHere()), 180); return () => clearInterval(tick) }, []); return says }
 const VERB = { making: 'near.watch', game: 'near.play', market: 'near.browse' } as const
 export function Prompt() {
-  const p = useStone((s) => s.pieces.find((x) => x.id === s.near)), { labels } = usePrefs(), { near } = usePage(), { t, station, work } = useT(), [touch] = useState(coarse), ours = useOurs()
+  const p = useStone((s) => s.pieces.find((x) => x.id === s.near)), { labels } = usePrefs(), { near } = usePage(), { t, station, work, reads } = useT(), [touch] = useState(coarse), ours = useOurs()
   const what = nearest(), s = what && 'station' in what && near ? STATION_BY_ID[near] : null
-  const show = s ? { title: station(s.id).name, act: t(VERB[s.kind]), icon: <IconTodo />, go: () => openStation(s.id) }
-      : labels && p && !p.held && pressOf(p.id) !== 'none' ? { title: work(p).title, act: touch ? t('prompt.tap') : null, icon: <IconInfo />, go: () => openPiece(p.id) } : null
+  const show = s ? { title: station(s.id).name, lang: undefined, act: t(VERB[s.kind]), icon: <IconTodo />, go: () => openStation(s.id) }
+      : labels && p && !p.held && pressOf(p.id) !== 'none' ? { title: work(p).title, lang: reads(p.title), act: touch ? t('prompt.tap') : null, icon: <IconInfo />, go: () => openPiece(p.id) } : null
   if (ours && !s) return <div role="status" className="st-prompt"><p className="ui-prompt ui-panel is-visible st-ours"><span className="ui-prompt__title">{t(ours)}</span></p></div>
   return (
     <div role="status" className="st-prompt">{show && <button type="button" className="ui-prompt ui-panel is-visible" aria-keyshortcuts="E Enter" onClick={show.go}>
-      <span className="ui-prompt__mark" aria-hidden="true">{show.icon}</span><span className="ui-prompt__title">{show.title}</span>
+      <span className="ui-prompt__mark" aria-hidden="true">{show.icon}</span><span className="ui-prompt__title" lang={show.lang}>{show.title}</span>
       {(show.act || !touch) && <><span className="ui-prompt__sep" aria-hidden="true">·</span><span className="ui-prompt__action">{show.act ? <>{show.act}{!touch && <kbd className="ui-kbd">E</kbd>}</> : <Keys text={t('prompt.press')} />}</span></>}
     </button>}</div>
   )

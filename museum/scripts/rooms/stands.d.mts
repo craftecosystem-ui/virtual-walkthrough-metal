@@ -5,7 +5,7 @@ export function rowsOf(list: unknown): Row[]
 export function placed(plan: object, room: string, list: unknown, told?: Record<string, { top?: number; at?: number[] }>): Placing
 export function weighed(what: { near: number; middle?: number; far: number; light?: number[] | null }, most?: typeof LIMITS): { faults: string[]; notes: string[] }
 export interface Larger { file: string; at: [number, number, number]; turn: number; pose?: number[][]; shift?: number[]; scale: number }
-export interface Told { top: number; at?: number[]; turn?: number; pose?: number[][]; shift?: number[]; work?: string; small?: object; large?: Larger }
+export interface Told { top: number; at?: number[]; turn?: number; pose?: number[][]; shift?: number[]; work?: string; small?: object; large?: Larger; case?: number[]; open?: boolean; second?: { work: string; at: number[]; turn: number; pose?: number[][]; shift?: number[]; large?: Larger } }
 export function levelled(stands: Record<string, object> | undefined, floors?: Record<string, number>): Record<string, Told> | undefined
 export function unnamed(stands: Record<string, Told> | undefined, refused: string[]): Record<string, Told> | undefined
 export function strangers(stands: Record<string, Told> | undefined, works: { id: string; slot: string }[], says?: (id: string) => string): string[]

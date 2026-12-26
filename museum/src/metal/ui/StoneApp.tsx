@@ -12,7 +12,7 @@ import { getDesk, openDesk } from './desk'
 import { Closer } from '../closer/Closer'
 import { Film } from './Film'
 import { GuideCard } from '../tour/GuideCard'
-import { holdGuide, lastStop, nextStop, startGuide, stopGuide } from '../tour/guide'
+import { guiding, holdGuide, lastStop, nextStop, startGuide, stopGuide } from '../tour/guide'
 import { Hint, Hop, Hud, NewSeal, Prompt, RoomSeals, Stick, usePage } from './Hud'
 import { GongCard } from './GongCard'
 import { Strike } from './Strike'
@@ -29,7 +29,7 @@ import { loadStoneContent } from '../content/load'
 import { brought } from './brought'
 import { applyFilm, connectStudio } from '../content/preview'
 import { hourAt, lightAt } from '../sky/sun'
-import { attach, backdrop, closePiece, closeStation, covered, current, enter, getPage, leaveFilm, nearest, onCue, openPiece, openStation, playFilm, playFrom, readLink, setHour, setPage, toast, visitPiece } from './session'
+import { attach, backdrop, canGoBack, closePiece, closeStation, covered, current, cut, enter, getPage, goBack, leaveFilm, nearest, onCue, openPiece, openStation, playFilm, playFrom, readLink, setHour, setPage, toast, visitPiece } from './session'
 import { Photo, PhotoMode } from './Photo'
 import { isStaff } from '../staff/needs'
 import { Heard } from './Heard'
@@ -41,7 +41,10 @@ import { StationPanel } from './StationPanel'
 import { openSound, type Sound } from './sound'
 import { Applying, Threshold, Trouble } from './Threshold'
 
-function Bringing() { const on = useStone((s) => s.bringing), { t } = useT(); return <p className="st-bringing" role="status">{on && <span>{t('room.coming')}</span>}</p> }
+function Bringing() {
+  const on = useStone((s) => s.bringing), share = useStone((s) => s.share), { t } = useT(), slow = on && share !== null
+  return <div className="st-bringing"><p role="status">{on && <span>{t('room.coming')}</span>}</p>{slow && <><p>{t('room.share', { n: share })}</p><button type="button" className="st-btn" onClick={() => { if (guiding()) stopGuide(); goBack() }}>{t(canGoBack() ? 'room.back' : 'room.entrance')}</button></>}</div>
+}
 type Handle = { gl?: unknown; store: { getState: () => Record<string, unknown>; setState: typeof set; subscribe: typeof subscribe }; teleport: (x: number, z: number, yaw?: number, pitch?: number, y?: number) => void; engine?: Engine; sky?: (el: number) => void }
 const handle = (e: Engine): Handle => ({
   gl: e.gl, engine: e, teleport: (x, z, yaw = 0, pitch = 0, y = MEANT.groundY(x, z)) => e.teleport(x, z, yaw, pitch, y),
@@ -75,7 +78,7 @@ export default function StoneApp({ exhibition }: { exhibition?: string }) {
       void Regain.givenBack(canvas).then((ok) => { if (dead) return; if (ok) setRound((n) => n + 1); else if (kept && navigator.onLine && Regain.keep({ at: now, place, anew: true })) location.reload(); else setTrouble('lost') })
     }
     canvas.addEventListener('webglcontextlost', lost)
-    set({ phase: 'loading', bringing: false, progress: 0, tier, still: getPrefs().still, error: '', open: null, near: null })
+    set({ phase: 'loading', bringing: false, share: null, progress: 0, tier, still: getPrefs().still, error: '', open: null, near: null })
     void (async () => {
       try {
         // a page Sutradhar opened with ?review or a signed ?preview; null for every visitor
@@ -95,7 +98,7 @@ export default function StoneApp({ exhibition }: { exhibition?: string }) {
         // how fast the rooms run, for the museums' office: numbers only, from one visit in ten
         if (!hush && !shots && setting('visitors', 'counting')) void import('../../museum/sutradhar/pace').then((m) => { if (!dead) unpace = m.startPace(() => { const s = get(); return s.phase === 'walk' && s.zone ? { room: s.zone, tier: s.tier } : null }) }).catch(() => {})
         if (!hush) void openSound(e).then((s) => { if (dead) s.dispose(); else { noise = s; onCue(s.cue); setSound(s) } }).catch((x) => report(x, 'sound'))
-        if (back) { const b = back; back = null; set({ phase: 'walk' }); e.teleport(b.x, b.z, b.yaw, b.pitch, b.y); e.start(); setAgain(false) }
+        if (back) { const b = back; back = null; e.post.fade = 0; cut(() => { set({ phase: 'walk' }); e.teleport(b.x, b.z, b.yaw, b.pitch, b.y) }); e.start(); setAgain(false) }
         else { backdrop(); e.start(); if (q.has('autostart') && q.has('guided') && offered('guide')) startGuide(+(q.get('guided') || 1) - 1); else if (q.has('autostart')) { enter({ arrival: !q.has('noarrival') && !shots && !(q.has('tour') && offered('film')) }); if (q.has('tour') && offered('film')) playFilm() } }
         if (returning) { returning = false; Regain.stands(Date.now()) }
       } catch (x) { if (!dead) { console.error(x); report(x, 'load'); setTrouble('load') } }

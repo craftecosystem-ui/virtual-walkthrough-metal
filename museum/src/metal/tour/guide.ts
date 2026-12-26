@@ -93,7 +93,7 @@ function deal(p: Place) {
 function speak(g: Guide, p: Place) {
   if (said === g.i || spent < (p.stop.hush ?? 0)) return
   said = g.i; if (g.hush) put({ hush: false }); const w = wordsAt(p, tr(), get().pieces); quiet()
-  if (getPrefs().voice && getPrefs().sound) { hush = readOut(recordingAt(p, tr().lang), [w.title, w.text].filter(Boolean).join('. '), tr().lang, () => { talking = false; spent = Math.max(spent, (getPage().guide?.stay ?? 0) - 1.6) }); talking = !!hush }
+  if (getPrefs().voice && getPrefs().sound) { hush = readOut(recordingAt(p, tr().lang), w.aloud?.text ?? [w.title, w.text].filter(Boolean).join('. '), w.aloud?.lang ?? tr().lang, () => { talking = false; spent = Math.max(spent, (getPage().guide?.stay ?? 0) - 1.6) }); talking = !!hush }
 }
 function tick(t: number) {
   raf = requestAnimationFrame(tick); const e = current(), dt = Math.min(0.1, (t - last) / 1000), g = getPage().guide; last = t

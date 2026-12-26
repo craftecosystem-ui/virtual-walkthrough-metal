@@ -19,13 +19,14 @@ export const worksOf = (list, sizes) => list.filter((p) => !p.held).map((p) => {
 function crowds(room, works, beside) {
   return Object.entries(room.stands ?? {}).flatMap(([k, s]) => {
     const here = works.filter((w) => w.slot === k), say = (t) => `stand "${k}": ${t}`, enlarged = beside.enlarged.filter((e) => e.stand === k), free = roomOver(s, enlarged)
+    if (s.open) { const told = [s.work, s.second?.work]; return [...(told.every(Boolean) ? [] : [say('an open stand for two works tells the place of both')]), ...here.filter((w) => !told.includes(w.id)).map((w) => say(`"${w.title}" has no place on this open stand`))] }
     if (!free) return [...(here.length > 1 ? [say(`${here.length} works on a stand without a case`)] : []), ...here.filter((w) => w.own !== undefined && !isOwn(w.own)).map((w) => say(`"${w.title}": its own turn and shift are three numbers each, degrees and metres`))]
     const lacks = here.filter((w) => !w.size); return lacks.length ? lacks.map((w) => say(`the size of "${w.title}" is not known`)) : [...new Set(faultsIn({ ...s, case: free }, here, { enlarged, steps: beside.steps.filter((e) => e.stand === k) }).map((f) => say(f.text)))]
   })
 }
 
 /** What the staff pages must know of the cases of a room. */
-export const casesOf = (room) => Object.fromEntries(Object.entries(room.stands ?? {}).filter(([, s]) => isCase(s.case)).map(([k, s]) => [k, { case: s.case, ...(s.pose && { pose: s.pose }), ...(s.shift && { shift: s.shift }) }]))
+export const casesOf = (room) => Object.fromEntries(Object.entries(room.stands ?? {}).filter(([, s]) => isCase(s.case)).map(([k, s]) => [k, { case: s.case, ...(s.open && { open: true }), ...(s.pose && { pose: s.pose }), ...(s.shift && { shift: s.shift }) }]))
 
 const same = (a, b) => Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) <= 0.01 * Math.max(Math.abs(b[i]), 0.1))
 /** The first and the last of the lamps that a polished floor mirrors as glowing shapes. They must follow one another in the list. */
