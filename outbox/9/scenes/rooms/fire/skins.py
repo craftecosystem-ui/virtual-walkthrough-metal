@@ -12,9 +12,25 @@ from paint import F0, ROOMS, V, mix, smooth
 from tiles import cloud, dents
 
 
-def save(*a, glow=None, **k):
+# Painted at full size and stored at half: finer than 1 mm a point close to the way, or never seen from near (vault, upper wall, embers, the soft yellow of the melt).
+HALF = {"vaultbrick", "sootbrick", "firebrick", "ember", "heat", "castgold", "worn", "steel", "silver", "rolled", "copper", "bronze", "brass", "black", "handiron", "leather", "flames", "licks", "filed", "beaten", "seatcut", "clayrim", "cutbronze", "flange", "hotbell3"}
+
+
+def save(me, name, colour, rough, metal, sl, *a, glow=None, **k):
     """What glows is stored for exposure 0, see layout.LIGHT."""
-    return paint.save(*a, glow=glow and (glow[0], np.asarray(glow[1], float) * LIGHT), **k)
+    if name in HALF:
+        size = sl.shape[:2]
+
+        def half(v):
+            v = np.asarray(v)
+            if v.shape[:2] != size:
+                return v
+            v = v.astype(np.float32)
+            return (v[::2, ::2] + v[1::2, ::2] + v[::2, 1::2] + v[1::2, 1::2]) / 4
+        colour, rough, metal, sl = half(colour), half(rough) if np.ndim(rough) else rough, half(metal) if np.ndim(metal) else metal, half(sl)
+        glow = glow and (half(glow[0]), glow[1])
+        k = {q: half(v) if isinstance(v, np.ndarray) else v for q, v in k.items()}
+    return paint.save(me, name, colour, rough, metal, sl, *a, glow=glow and (glow[0], np.asarray(glow[1], float) * LIGHT), **k)
 
 
 def flat(*a, glow=None, **k):
