@@ -254,7 +254,7 @@ class Room:
         (at / "room.npz.tmp.npz").replace(at / "room.web")
         (skin / "table.json").write_text(json.dumps({m: table[v[0]] for m, v in mesh.items()}), encoding="utf-8")
         lights = [dict(name=l.get("name", l["kind"]), kind="POINT" if l["kind"] == "lamp" else "AREA", at=l["at"], power=l["power"], colour=l["colour"], size=l["size"], **({"to": l["to"], "spread": l["spread"]} if "to" in l else {"dark": True})) for l in self.lamps]
-        works = [dict(id=g.get("work", g["stand"]), x=g["at"][0], y=g["at"][1], z=g["at"][2], size=g["size"], turn=g.get("turn", 0), **{k: g[k] for k in ("scale", "pose", "look") if k in g}) for g in self.guests]
+        works = [dict(id=g.get("work", g["stand"]), x=g["at"][0], y=g["at"][1], z=g["at"][2], size=g["size"], turn=g.get("turn", 0), **{k: g[k] for k in ("scale", "pose", "shift", "look") if k in g}) for g in self.guests]
         ghosts = [m for m, v in mesh.items() if "glowColour" in table[v[0]]]
         (at / "info.json").write_text(json.dumps(dict(centre=[0, 0], lights=lights, works=works, ghosts=ghosts, tops={k: v["top"] for k, v in self.stands.items()})), encoding="utf-8")
 
@@ -271,9 +271,12 @@ class Room:
             w = {"file": g["work"], "at": [round(float(v), 4) for v in (x, y if k > 1 else y - floor, z)], "turn": round(float(g.get("turn", 0)) % 360, 2)}
             if g.get("pose") is not None:
                 w["pose"] = [[round(float(v), 6) for v in r] for r in g["pose"]]
+            if g.get("shift") is not None:
+                w["shift"] = [round(float(v), 5) for v in g["shift"]]
             if k > 1:
                 w["scale"] = k
-            out[g["stand"]]["large" if k > 1 else "small"] = w
+            to = out[g["stand"]].setdefault("second", {}) if g.get("second") else out[g["stand"]]  # two works may share a stand
+            to["large" if k > 1 else "small"] = w
         (HERE.parent / "rooms" / self.me / "stands.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8", newline="\n")
         return out
 

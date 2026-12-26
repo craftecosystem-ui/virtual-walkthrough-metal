@@ -35,7 +35,22 @@ WORKS = {"east": {12: ("1946d782", .285, .182, .112, 0), 13: ("83f15d05", .270, 
          "west": {12: ("1c7cbe00", .048, .124, .112, 0), 13: ("de8310ea", .292, .586, .170, 1), 14: ("1034cd8e", .225, .272, .152, 0), 15: ("c9244485", .105, .125, .141, 0), 16: ("b487349b", .142, .229, .141, 1), 17: ("260cdf80", .080, .118, .044, 0),
                   1: ("40c2bc86", .540, .401, .156, 1), 2: ("576fcff6", .100, .183, .084, 1), 3: ("1a9fe5cc", .187, .416, .136, 1), 4: ("07b33958", .189, .396, .047, 1), 5: ("60c29a8c", .189, .494, .204, 1), 6: ("bcceaf7e", .301, .396, .206, 1),
                   7: ("d15b7543", .067, .208, .064, 1), 8: ("40fd0379", .066, .176, .065, 1), 9: ("187cc45f", .144, .172, .144, 1), 10: ("78cc9857", .068, .089, .076, 1), 11: ("d98fb929", .167, .204, .242, 0)}}
-HALLS = {"lamp-herald-north": ("5f677163", .146, .203, .140), "lamp-herald-south": ("zen4573827", .150, .205, .159), "lamp-herald-south-2": ("cbf81e09", .152, .305, .101)}
+HALLS = {"lamp-herald-north": ("5f677163", .146, .203, .140), "lamp-herald-south": ("9f109d60", .081, .234, .084), "lamp-herald-south-2": ("cbf81e09", .152, .305, .101)}
+
+# The lock from the same house as the lamp lies before it, on its back, its works towards the visitor: work, size as it lies, turn (x, y, z, w) and shift of its upright file
+LOCK = ("98a093f6", (.272, .071, .230), (-.66834, -.02498, .02777, .74292), (.00114, .01633, .11566))
+
+
+def together(R, g):
+    """Szymon Kluger's lamp and lock, the two alone on one stand: the lamp behind, on the visitor's left. Both or none."""
+    if not {g["work"], LOCK[0]} <= READY:
+        return []
+    x, y, z, w = np.array(LOCK[2]) / np.linalg.norm(LOCK[2])
+    pose = [[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)], [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)], [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]]
+    s = math.radians(g["turn"])
+    at = lambda a, b: [g["at"][0] + a * math.cos(s) + b * math.sin(s), g["at"][1], g["at"][2] - a * math.sin(s) + b * math.cos(s)]
+    return [{**g, "at": at(-.06, -.104)}, {**g, "at": at(0, .031), "work": LOCK[0], "size": list(LOCK[1]), "pose": pose, "shift": list(LOCK[3]), "second": True}]
+
 
 def rim(a):
     """Height of the rim: low between the spouts, high behind them."""
@@ -551,6 +566,7 @@ def room():
         l["power"] *= .55 if l["kind"] == "lamp" else .45
     recesses(R)
     R.guests[n[1]:] = [{**g, "work": HALLS[g["stand"]][0], "size": list(HALLS[g["stand"]][1:]), "turn": 180 if g["at"][2] > 0 else 0} for g in R.guests[n[1]:] if HALLS[g["stand"]][0] in READY]
+    R.guests = [q for g in R.guests for q in (together(R, g) if g["stand"] == "lamp-herald-south" else [g])]
     return R
 
 
