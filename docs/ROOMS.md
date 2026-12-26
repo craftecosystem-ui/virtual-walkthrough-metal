@@ -52,7 +52,7 @@ the light that the lamps themselves send to the metal of the room; light thrown 
 | Body | 179 | 175 | 0 | 16 % | 0 | |
 | Sky | 213 | 150 | 4 | 9 % | 0 | use the list `rooms/sky/beams-7b4d315.json`: its works were too dark in the bake |
 | Market | 364 | 170 | 0 | 83 % | 0 | |
-| Lamp | 530 | 526 | 0 | 9 % | 0 | |
+| Lamp | 530 | 526 | 0 | 9 % | 0 | use the list `rooms/lamp/beams.json`: three lamps on two works are mended |
 | Voice | 524 | 508 | 0 | about 23 % in the bake, 0 with the list | 0 | the list `rooms/voice/beams.json` lets the 16 hall lamps gleam as well |
 | Crown | 52 | 52 | 0 | 0 | 0 | |
 | Field, on trial | 242 | 18 | 0 | almost all | 0 | |

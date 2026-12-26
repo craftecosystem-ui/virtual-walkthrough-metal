@@ -27,7 +27,7 @@ Build: `rooms/lamp/job.json` on GitHub. `python rough_look.py door` draws the ba
 **Works.** All 37 stands have a work, and the lock `98a093f6` lies beside the lamp `9f109d60`: 38 works. Place, turn and file of each stand in `stands.json`, the same as in `room.json`. At `lamp-herald-south` the kerosene lamp and the lock from the same house stand together and nothing else, in no game: show both or neither.
 
 **For the engine.**
-- `room.json` of this bake names all its lamps itself: the 526 of `beams.json`, and four lamps of the halls that have no gleam. The lists of an older commit do not fit it.
+- `room.json` of this bake names all its lamps itself: the 526 of `beams.json`, and four lamps of the halls that have no gleam. The lists of an older commit do not fit it. `beams.json` has since been mended by three lamps, without a bake: take it in place of the 526. The Ganesha has less light (reckoned 1.5 times its own file from the middle of the walk, 1.4 from the door), the rushlight holder more (drawn 1.1 times).
 - `flames.json`: 567 flames with foot, height, lean, bend and colours. The flames are no longer meshes of the room.
 - The six panoramas stand where they stood before.
 
@@ -41,5 +41,3 @@ Build: `rooms/lamp/job.json` on GitHub. `python rough_look.py door` draws the ba
 - Six pairs of faces lie closer than 5 mm to each other, in the runs of oil below the flames.
 - One point of the stored light is 3.8 cm wide near by, 6.5 cm for the coarsest tenth.
 - The great rim is one strip with coarse light: beside the flames of the spouts it still jumps in short pieces, about 20 cm at each spout.
-- The Ganesha comes out at 2.0 times its own file seen from the middle of the walk, 1.7 times from the door; the aim is 1.2 to 1.6. Its lamps are live, so this can be changed without a bake.
-- The rushlight holder `5f677163` stays very dark.
