@@ -8,7 +8,7 @@ gives 30 a second.
 | Part | Budget |
 |---|---:|
 | A bell from inside | 120,000 |
-| The same bell from its neighbours or from the bridge | 24,000 |
+| The same bell from its neighbours or from the bridge | 24,000; the Voice ring 40,000 |
 | Half a ring | 70,000 |
 | The Round | 90,000 |
 | Shaft wall, gong, post | 70,000, 30,000, 24,000 |
