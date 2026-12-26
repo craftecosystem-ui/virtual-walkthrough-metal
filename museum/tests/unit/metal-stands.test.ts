@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
-import { LIMITS, levelled, placed, rowsOf, strangers, unnamed, weighed } from '../../scripts/rooms/stands.mjs'
+import { LIMITS, levelled, placed, radial, rowsOf, strangers, unnamed, weighed } from '../../scripts/rooms/stands.mjs'
 
 const plan = JSON.parse(fs.readFileSync('src/metal/world/drawn.json', 'utf8')) as { stands: { id: string; room: string; x: number; z: number; r: number; floor: number }[] }
 const own = plan.stands.filter((s) => s.room === 'gold'), told = Object.fromEntries(own.map((s) => [s.id, { top: 1.1 }])), rows = () => own.map(({ id, x, z }) => ({ id, x, z })), say = (list: unknown, stands: Record<string, { top?: number; at?: number[] }> = told) => placed(plan, 'gold', list, stands).faults.join('; ')
@@ -49,4 +49,15 @@ test('a stand that waits for its room is neither in the plan nor in a room, nor 
   assert.deepEqual(plan.stands.filter((s) => 'waiting' in s), []); assert.deepEqual(unnamed({ a: { top: 1 }, b: { top: 1, waiting: true } } as Parameters<typeof unnamed>[0], []), { a: { top: 1 } })
   assert.equal(say([...rows(), { id: 'gold-99', x: 0, z: 0, waiting: true }], { ...told, 'gold-99': { top: 1, waiting: true } as { top: number } }), '')
   assert.match(fs.readFileSync('scripts/pieces/take.mjs', 'utf8'), /stands\.filter\(\(s\) => !s\.waiting\)/)
+})
+test('a case that a bake builds towards the middle is turned to it, and holds nothing of its own', () => {
+  const drawn = [{ id: 'market-east-3', x: 18.515, z: -8.077 }, { id: 'market-west-5', x: -18.515, z: 8.077 }, { id: 'market-east-9', x: 11.458, z: -9.049 }], stand = { top: 0.92, works: ['a', 'b'], large: { file: 'a', scale: 4 } }
+  const got = radial({ 'market-east-3': stand, 'market-west-5': { top: 0.92, turn: 7 }, 'market-east-9': { top: 1 } }, 'market-(?:east|west)-[1-7]', drawn)
+  assert.deepEqual(got, { 'market-east-3': { top: 0.92, turn: -66.43 }, 'market-west-5': { top: 0.92, turn: 7 }, 'market-east-9': { top: 1 } })
+})
+test('two works on one stand: the second has its own place, in the measure of the whole plan', () => {
+  const own = { file: 'lock', at: [-2.9, 0.95, 21.19], turn: 180, shift: [0, 0.01, 0.1] }, floors = { 'lamp-1': 56, 'sky-1': 46.9, 'fire-1': -9 }
+  const s = levelled({ 'lamp-1': { top: 0.95, small: { file: 'lamp', at: [-2.8, 0.95, 21.3], turn: 180 }, second: { small: own } }, 'sky-1': { top: 1, at: [3, 4], turn: 20, second: { work: 'b', turn: 40, shift: [0.2, 0, 0] } }, 'fire-1': { top: 1.2, small: { file: 'c', at: [1, -7.8, 2], turn: 0 }, large: { file: 'c', at: [1, -7.5, 3], turn: 0, scale: 3 } } }, floors)!
+  assert.deepEqual(s['lamp-1'], { top: 0.95, open: true, second: { work: 'lock', at: [-2.9, 56.95, 21.19], turn: 180, shift: [0, 0.01, 0.1] }, at: [-2.8, 21.3], turn: 180, work: 'lamp' })
+  assert.deepEqual(s['sky-1'].second, { work: 'b', turn: 40, shift: [0.2, 0, 0], at: [3, 47.9, 4] }); assert.deepEqual([s['fire-1'].top, s['fire-1'].large!.at], [1.2, [1, -7.5, 3]])
 })

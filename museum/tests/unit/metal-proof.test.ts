@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import { test } from 'node:test'
+import { listed, sized } from '../../scripts/look/proof.mjs'
+
+const text = fs.readFileSync('scripts/look/proof.mjs', 'utf8')
+test('both ways of telling a size are read, and a work without one is named', () => {
+  assert.deepEqual(sized({ id: 'cde7d7de', size_m: { width_x: 1, height_y: 2, depth_z: 3 } }), [1, 2, 3]); assert.deepEqual(sized({ id: 'cde7d7de', size_m: { x: 1, y: 2, z: 3 } }), [1, 2, 3])
+  for (const w of [{ id: 'cde7d7de' }, { id: 'cde7d7de', size_m: { x: 1, y: 2 } }, { id: 'cde7d7de', size_m: { x: '1', y: 2, z: 3 } }]) assert.throws(() => sized(w), /no size/); assert.throws(() => sized({ id: '../a', size_m: { x: 1, y: 1, z: 1 } }), /not the name/); assert.throws(() => sized(null), /not the name/)
+})
+test('a list of works is read as a list or by names, and anything else is a fault of that archive', () => {
+  assert.deepEqual(listed([{ id: 'a' }]), [{ id: 'a' }]); assert.deepEqual(listed({ works: { a: { n: 1 } } }), [{ id: 'a', n: 1 }]); for (const w of [null, 3, { works: 'x' }]) assert.throws(() => listed(w), /no works/)
+})
+test('a fault costs its own archive, work or sheet and never the run', () => { assert.equal(text.match(/catch \(x\)/g)?.length, 4); assert.match(text, /for \(const w of l\) try \{/) })

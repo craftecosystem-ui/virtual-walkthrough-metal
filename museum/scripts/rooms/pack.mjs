@@ -30,7 +30,7 @@ import { seenFrom } from './seen.mjs'
 import { stepOf, steps } from './small.mjs'
 import { mine } from './shares.mjs'
 import sharp from 'sharp'
-import { levelled, unnamed } from './stands.mjs'
+import { levelled, radial, unnamed } from './stands.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url)), PUBLIC = path.join(here, '../../public')
 const args = process.argv.slice(2), flag = (n) => args.includes(`--${n}`), from = args.find((a) => !a.startsWith('--'))
@@ -43,6 +43,7 @@ const META = path.join(here, '../../src/metal'), table = (f) => JSON.parse(fs.re
 if (room.captures) room.captures = capsOf(room, choice)
 if (has('people.json')) room.skins[JSON.parse(fs.readFileSync(path.join(dir, 'people.json'), 'utf8')).skin] ??= {}
 for (const [k, v] of Object.entries(JSON.parse(fs.readFileSync(path.join(here, 'added.json'), 'utf8'))[id] ?? {})) room[k] = k === 'polished' && room[k] ? { ...v, ...room[k] } : room[k] ?? v
+if (room.radial) { room.stands = radial(room.stands, room.radial, table('world/drawn.json').stands); delete room.radial }
 room.apart = isApart(room)
 for (const { stand } of flag('as-baked') ? [] : room.without ?? []) if (stand) delete room.stands[stand].large
 /** Stands the bake gives a height and no block: whatever is set there would hang in the air, so they stay bare until a later bake has built them. One that the bake does not even know is bare already; only a name that the plan does not hold is a mistake. */

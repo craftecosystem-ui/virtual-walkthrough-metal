@@ -12,26 +12,35 @@ import { fetched } from '../deploy/gather.mjs'
 
 const [what, a, b, tier = 'medium'] = process.argv.slice(2), read = (f) => JSON.parse(fs.readFileSync(f, 'utf8')), write = (f, v) => fs.writeFileSync(f, `${JSON.stringify(v, null, 1)}\n`), TOLD = path.join(os.tmpdir(), 'proof.json')
 const round = (v) => +v.toFixed(4)
-/** The two works of coral: whether they are shown is not decided yet. */
-const HELD = ['27834259', '31768f77']
+/** The works that are never shown. */
+const HELD = read(new URL('../pieces/refused.json', import.meta.url))
+
+/** The works an archive tells of, as a list or by their names. */
+export function listed(said) {
+  const l = Array.isArray(said) ? said : said?.works ?? said; if (!l || typeof l !== 'object') throw new Error('it names no works'); return Array.isArray(l) ? l : Object.entries(l).map(([id, v]) => ({ id, ...v }))
+}
+/** Width, height and depth in metres, in both ways the makers write them. */
+export function sized(w) {
+  if (!/^[0-9a-zA-Z_.-]{3,40}$/.test(w?.id ?? '')) throw new Error('not the name of a work'); const m = w.size_m ?? {}, l = [m.width_x ?? m.x, m.height_y ?? m.y, m.depth_z ?? m.z]; if (!l.every((v) => typeof v === 'number' && v > 0 && v < 20)) throw new Error('no size'); return l
+}
 
 if (what === 'lay' && a) {
   const F = { all: 'src/metal/world/collection.json', dims: 'src/metal/content/dims.json', works: 'scripts/deploy/works.json', index: 'public/rooms/index.json', plan: 'src/metal/world/drawn.json' }, all = read(F.all), dims = read(F.dims), works = read(F.works), index = read(F.index), plan = read(F.plan), told = [], left = []
   for (const r of read(new URL('./proof.json', import.meta.url))) {
     const to = fs.mkdtempSync(path.join(os.tmpdir(), 'proof-')); try { await fetched(r, to) } catch (x) { console.log(`::warning::${r.zip} is left out: ${x.message}`); left.push(r.zip); continue }
-    const said = read(path.join(to, 'sources.json')), list = Array.isArray(said) ? said : said.works
-    for (const w of Array.isArray(list) ? list : Object.entries(list).map(([id, v]) => ({ id, ...v }))) {
-      if (HELD.includes(w.id)) { console.log(`${w.id} ${w.title}: held back`); continue }
-      const stand = plan.stands.find((s) => s.id === w.stand); if (!/^[0-9a-zA-Z_.-]{3,40}$/.test(w.id) || !stand) { console.log(`WRONG ${w.id}: no stand ${w.stand}`); left.push(`${w.id}: ${w.stand}`); continue }
-      const { width_x: x, height_y: h, depth_z: d } = w.size_m, area = 2.6 * (x * h + x * d + h * d) * 1e6, fine = [512, 1024, 2048].map((px, k) => round(Math.max([3, 0.5, 0.2][k], Math.sqrt(area / (px * px * 0.6)))))
-      for (const k of ['.far.glb', '.glb', '.full.glb']) { const f = path.join(to, 'works', w.id + k); if (!fs.existsSync(f)) continue; fs.copyFileSync(f, path.join(a, 'pieces', w.id + k)); works.files[w.id + k] = createHash('sha256').update(fs.readFileSync(f)).digest('hex') }
+    let l; try { l = listed(read(path.join(to, 'sources.json'))) } catch (x) { console.log(`::warning::${r.zip} is left out: its list cannot be read: ${x.message}`); left.push(r.zip); continue }
+    for (const w of l) try {
+      if (HELD.includes(w.id)) { console.log(`${w.id} ${w.title}: not to be shown`); continue }
+      const [x, h, d] = sized(w), at = (k) => path.join(to, 'works', w.id + k); if (!plan.stands.some((s) => s.id === w.stand)) throw new Error(`no stand ${w.stand}`); if (!['.far.glb', '.glb', '.full.glb'].some((k) => fs.existsSync(at(k)))) throw new Error('no file of it')
+      const area = 2.6 * (x * h + x * d + h * d) * 1e6, fine = [512, 1024, 2048].map((px, k) => round(Math.max([3, 0.5, 0.2][k], Math.sqrt(area / (px * px * 0.6)))))
+      for (const k of ['.far.glb', '.glb', '.full.glb']) { const f = at(k); if (!fs.existsSync(f)) continue; fs.copyFileSync(f, path.join(a, 'pieces', w.id + k)); works.files[w.id + k] = createHash('sha256').update(fs.readFileSync(f)).digest('hex') }
       works.missing = works.missing.filter((m) => m.id !== w.id); if (!dims[w.id]) dims[w.id] = { w: round(x), h: round(h), d: round(d), triangles: 1, bytes: 1, fine }
       const was = all.findIndex((p) => p.id === w.id), row = was >= 0 ? { ...all[was], slot: w.stand } : { id: w.id, title: w.title, place: '', date: '', material: '', text: '', slot: w.stand, height: round(h), real: round(h), model: `/pieces/${w.id}`, credit: w.credit ?? '', source: '', license: 'Workshop', confirmed: true, ...(w.below_m ? { below: w.below_m } : {}) }
       if (was >= 0) all.splice(was, 1); for (let i = all.length - 1; i >= 0; i--) if (all[i].slot === w.stand) all.splice(i, 1); all.push(row)
       const own = index.rooms[w.stand.split('-')[0]], room = !!own?.stands?.[w.stand]; if (own) { own.stands ??= {}; own.stands[w.stand] = { top: 1.1, ...own.stands[w.stand], work: w.id } }
       for (let i = told.length - 1; i >= 0; i--) if (told[i].id === w.id || told[i].stand === w.stand) told.splice(i, 1)
       told.push({ id: w.id, title: w.title, stand: w.stand, room: w.stand.split('-')[0], zip: r.zip, packed: room }); console.log(`${w.id} ${w.title}: ${w.stand}${room ? '' : ', which its packed room does not have'}`)
-    }
+    } catch (x) { console.log(`WRONG ${w?.id} of ${r.zip}: ${x.message}`); left.push(`${w?.id} (${r.zip}): ${x.message}`) }
   }
   plan.finished = [...new Set([...(plan.finished ?? []), ...told.map((t) => t.room)])]; write(F.all, all); write(F.dims, dims); write(F.works, works); write(F.index, index); fs.writeFileSync(F.plan, JSON.stringify(plan)); write(TOLD, told); if (left.length) console.log(`::warning::not drawn: ${left.join(', ')}`)
 } else if (what === 'draw' && a && b) {
@@ -56,8 +65,8 @@ if (what === 'lay' && a) {
       }
     } catch (e) { wrong++; console.log(`WRONG ${room}: ${String(e.message ?? e).slice(0, 300)}`) } finally { await browser.close().catch(() => {}) }
     const cw = 480, ch = 360, row = ch + 52, own = mine.filter((w) => shots.some((s) => s.w === w)), plain = (t) => t.replace(/[&<>]/g, ''); if (!own.length) continue
-    const parts = await Promise.all(shots.map(async (s) => ({ input: await sharp(s.file).resize(cw, ch).toBuffer(), left: s.k * cw, top: own.indexOf(s.w) * row }))), words = shots.map((s) => `<text x="${s.k * cw + 8}" y="${own.indexOf(s.w) * row + ch + 19}">${plain(s.text)}</text>${s.k ? '' : `<text x="8" y="${own.indexOf(s.w) * row + ch + 41}" font-weight="bold">${plain(`${s.w.id}  ${s.w.title}  (${s.w.stand}, ${s.w.zip})`)}</text>`}`).join('')
-    await sharp({ create: { width: cw * 3, height: own.length * row, channels: 3, background: '#fff' } }).composite([...parts, { input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${cw * 3}" height="${own.length * row}" font-family="Helvetica, Arial, sans-serif" font-size="15">${words}</svg>`), left: 0, top: 0 }]).jpeg({ quality: 88 }).toFile(path.join(b, `sheet-${room}.jpg`))
+    try { const parts = await Promise.all(shots.map(async (s) => ({ input: await sharp(s.file).resize(cw, ch).toBuffer(), left: s.k * cw, top: own.indexOf(s.w) * row }))), words = shots.map((s) => `<text x="${s.k * cw + 8}" y="${own.indexOf(s.w) * row + ch + 19}">${plain(s.text)}</text>${s.k ? '' : `<text x="8" y="${own.indexOf(s.w) * row + ch + 41}" font-weight="bold">${plain(`${s.w.id}  ${s.w.title}  (${s.w.stand}, ${s.w.zip})`)}</text>`}`).join('')
+    await sharp({ create: { width: cw * 3, height: own.length * row, channels: 3, background: '#fff' } }).composite([...parts, { input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${cw * 3}" height="${own.length * row}" font-family="Helvetica, Arial, sans-serif" font-size="15">${words}</svg>`), left: 0, top: 0 }]).jpeg({ quality: 88 }).toFile(path.join(b, `sheet-${room}.jpg`)) } catch (x) { wrong++; console.log(`WRONG ${room}: no sheet: ${x.message}`) }
   }
   if (wrong) { console.error(`${wrong} wrong`); process.exitCode = 1 }
-} else { console.log('proof.mjs lay <delivery> | draw <address> <out>'); process.exitCode = 1 }
+} else if (process.argv[1]?.endsWith('proof.mjs')) { console.log('proof.mjs lay <delivery> | draw <address> <out>'); process.exitCode = 1 }

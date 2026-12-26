@@ -16,7 +16,7 @@ State of 26 December 2026.
 | Brass | bake `aa2724c` | a look at it in a browser |
 | Iron | bake `8a9852c` | a look; 89 MB when one stands close, over the 60 MB we aim at |
 | House, a later floor | bake `6e36c45` | a look; its works and labels; `1817e17` is refused, its lamps make the works white |
-| Voice | bake `4c7f8e3`, accepted; no longer waits | packed, its line in the index committed together with `finished: ["voice"]` in drawn.json |
+| Voice | bake `8fb80bb`, takes the place of the accepted `4c7f8e3`, with the lamps and places its maker listed after the bake; no longer waits | packed, its line in the index committed together with `finished: ["voice"]` in drawn.json |
 | Silver | bake `7a00c0e`, eight works | a look; the entries of the works at silver-7 and -8 |
 | Gold | bake `9a7034b` | packed with the outside around it, a look; its next bake `gold-i` is being made |
 | Bidri | bake `db6333e`, nine works on nine places | a look; its places in the plan of `main` (`639ed5e9`) |
@@ -80,3 +80,7 @@ Still open:
 4. `deploy`, by hand. It stops before the database is touched if the store does not hold this release.
 5. `curl -sI https://great-bell.vercel.app/sutradhar` must not answer 308: that would mean the site was built without `SUTRADHAR_URL`.
 6. Every room is walked once on the live site.
+
+## New bakes of the Market and the Field
+
+Both are built on a changed plan: nearly all of their stands move. Take `room.json`, `plan.json` and `works.json` of such a bake together, in one commit. Then take the room out of `unbuilt` in `scripts/rooms/added.json`, and leave the files in `scripts/rooms/stands/` alone: they are named after the bake they belong to.

@@ -1,1 +1,9 @@
-{ "enlarged": [], "steps": [] }
+{ "enlarged": [
+  {"stand": "market-east-3", "of": "433e3bac", "enlarge": 10, "turn": [15.4, -176.6, -12.5], "at": [-0.0005, 0.0221, -0.0549], "label": "Enlarged ten times, so that the relief can be read. The coin itself lies in front of it.", "tilt": 15},
+  {"stand": "market-east-4", "of": "2d650f57", "enlarge": 10, "turn": [29.173, -168.806, -15.664], "at": [0.0005, 0.0243, -0.0533], "label": "Enlarged ten times, so that the relief can be read. The coin itself lies in front of it.", "tilt": 28},
+  {"stand": "market-east-6", "of": "96fe1a40", "enlarge": 10, "turn": [-28.657, 6.345, 11.78], "at": [-0.0009, 0.0203, -0.0617], "label": "Enlarged ten times, so that the relief can be read. The coin itself lies in front of it.", "tilt": 28},
+  {"stand": "market-west-3", "of": "a4c208f7", "enlarge": 10, "turn": [3.5, -90.0, 15.0], "at": [-0.0004, 0.0202, -0.0545], "label": "Enlarged ten times, so that the relief can be read. The coin itself lies in front of it.", "tilt": 15},
+  {"stand": "market-west-4", "of": "fe57fcbf", "enlarge": 10, "turn": [53.1, 125.5, 69.4], "at": [-0.0008, 0.0178, -0.053], "label": "Enlarged ten times, so that the relief can be read. The coin itself lies in front of it.", "tilt": 15},
+  {"stand": "market-west-5", "of": "zen20371912-env9", "enlarge": 10, "turn": [5.2, -90.0, 15.0], "at": [0.0004, 0.017, -0.0568], "label": "Enlarged ten times, so that the relief can be read. The coin itself lies in front of it.", "tilt": 15},
+  {"stand": "market-west-6", "of": "b7672eff", "enlarge": 10, "turn": [-15.0, -0.8, -2.9], "at": [0.0001, 0.0163, -0.0561], "label": "Enlarged ten times, so that the relief can be read. The coin itself lies in front of it.", "tilt": 15}
+], "steps": [] }

@@ -12,7 +12,7 @@ import { parted, unfinished, type Outer } from '../world/shell'
 import { DRAWN, apartOf, namesFrom, gridOf, lampsOf, lampsOnly, merged, nearOf, pairAt, shareAt, type Apart, type Beam, type Grid } from './beams'
 import { Embers } from './embers'
 import { Folk } from './folk'
-import { atStand, capOf, pairOf, type Cap } from './caps'
+import { atStand, capOf, pairOf, thirdOf, type Cap } from './caps'
 import type { Engine } from './engine'
 import { tell } from './events'
 import { Flames, smallFlames } from './flames'
@@ -172,13 +172,14 @@ export class House {
     discIn(l, s.info); if (caps[0]?.turns) (l.uTurn.value as THREE.Vector3).set(...caps[0].turns, 1)
     if (h?.profile) { const p = h.profile, n = p.length; (l.uAxis.value as THREE.Vector4).set(h.axis[0], h.axis[1], p[0][1], p[n - 1][1]); for (let i = 0; i < 4 && i + 1 < n; i++) { const [r0, y0] = p[i], [r1, y1] = p[i + 1]; (l.uHull.value as THREE.Vector4[])[i].set(r0, y0, (r1 - r0) / Math.max(1e-3, y1 - y0), 0) } }
     if (pair || rides) { l.uCap2 = { value: this.cubes.in }; l.uCapAt2 = { value: new THREE.Vector3(...(pair ?? caps[0] ?? { at: [0, 0, 1] as V3 }).at) }; l.uMix = { value: rides ? 0 : -1 } }
+    const third = rides ? undefined : caps[thirdOf(caps)]; if (third) { l.uCap3 = { value: this.cubes.in }; l.uCapAt3 = { value: new THREE.Vector3(...third.at) } }
     return l
   }
   /** The lighting of a skin: that of its place, or for a skin with a panorama of its own the same one with another mirror. */
   private lit(s: Suite, p: Place, skin: string): Lighting { const l = this.lit_(s, p, skin), q = s.shades?.[skin]; return q ? { ...l, ...q } : l }
   private lit_(s: Suite, p: Place, skin: string): Lighting {
     const k = capOf(s.info.captures ?? [], skin); if (!k) return p.light; let l = p.others.get(k); if (l) return l
-    l = { ...p.light, uCap: { value: this.cubes.in }, uCapAt: { value: new THREE.Vector3() }, uTurn: { value: new THREE.Vector3() } }; for (const n of ['uCap2', 'uCapAt2', 'uMix']) delete l[n]
+    l = { ...p.light, uCap: { value: this.cubes.in }, uCapAt: { value: new THREE.Vector3() }, uTurn: { value: new THREE.Vector3() } }; for (const n of ['uCap2', 'uCapAt2', 'uMix', 'uCap3', 'uCapAt3']) delete l[n]
     p.others.set(k, l); return l
   }
   /** Works that mirror a picture taken at their own stand. What lies close by has its place on a narrow drum round the stand and on the stand itself. */
@@ -219,7 +220,7 @@ export class House {
     for (const { s, p, k, l, hull, axis } of this.stood.values()) {
       const c = this.cube(p, k); (l.uFrame.value as THREE.Matrix4).copy(p.light.uFrame.value as THREE.Matrix4); l.uCap.value = c ?? this.cube(p) ?? this.cubes.in; (l.uTurn.value as THREE.Vector3).copy(c ? NOWHERE : (p.light.uTurn.value as THREE.Vector3)); (l.uCapAt.value as THREE.Vector3).copy(c ? NOWHERE.clone().set(...s.info.captures![k].at) : (p.light.uCapAt.value as THREE.Vector3)); (l.uAxis.value as THREE.Vector4).copy(c ? axis : (p.light.uAxis.value as THREE.Vector4)); (l.uHull.value as THREE.Vector4[]).forEach((v, i) => v.copy(c ? hull[i] : (p.light.uHull.value as THREE.Vector4[])[i]))
     }
-    for (const s of this.suites) for (const p of s.places) { p.light.uCap.value = this.cube(p) ?? this.cubes.in; if (p.light.uCap2) p.light.uCap2.value = this.cube(p, pairOf(s.info.captures ?? [])) ?? p.light.uCap.value; if (p.rides) this.ride(p)
+    for (const s of this.suites) for (const p of s.places) { p.light.uCap.value = this.cube(p) ?? this.cubes.in; if (p.light.uCap2) p.light.uCap2.value = this.cube(p, pairOf(s.info.captures ?? [])) ?? p.light.uCap.value; if (p.light.uCap3) p.light.uCap3.value = this.cube(p, thirdOf(s.info.captures ?? [])) ?? p.light.uCap.value; if (p.rides) this.ride(p)
       for (const [k, l] of p.others) { const c = this.cube(p, k), own = s.info.captures![k], at = l.uCapAt.value as THREE.Vector3, turn = l.uTurn.value as THREE.Vector3; l.uCap.value = c ?? p.light.uCap.value; if (!c) { at.copy(p.light.uCapAt.value as THREE.Vector3); turn.copy(p.light.uTurn.value as THREE.Vector3) } else { at.set(...own.at); if (own.turns) turn.set(...own.turns, 1); else turn.set(0, 0, 0) } }
     }
   }
@@ -405,7 +406,7 @@ export class House {
     for (const p of s.places) {
       for (const o of p.shapes) { o.traverse((n) => { const m = n as THREE.Mesh; if (m.isMesh) { shapes.add(m.geometry); stuffs.add(m.material as THREE.Material) } }); o.removeFromParent() }
       p.others.clear(); p.glass?.dispose(); p.glass = null; for (const m of p.steps) { m.removeFromParent(); m.geometry.dispose(); (m.material as THREE.Material).dispose() } p.steps = []; if (p.flames) { p.flames.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); p.flames.removeFromParent() } if (p.sparks) { p.sparks.geometry.dispose(); p.sparks.removeFromParent() } p.folk?.dispose(); p.folk = null; p.flames = p.sparks = p.motion = p.shake = p.wake = null; p.air.rest(); p.coals = []; p.shapes = []; p.cells = []; p.rings = []; p.hinges = []; p.tray = []; p.until = []; p.gates = []; p.cubes = []; p.called = 0; p.open = false; p.root.visible = false; for (const k of ['uBeam', 'uBeamC', 'uLow', 'uPer', 'uNear', 'uNearLow', 'uNearPer', 'uNearTone']) delete p.light[k]
-      p.light.uCap.value = this.cubes.in; if (p.light.uCap2) p.light.uCap2.value = this.cubes.in
+      p.light.uCap.value = this.cubes.in; if (p.light.uCap2) p.light.uCap2.value = this.cubes.in; if (p.light.uCap3) p.light.uCap3.value = this.cubes.in
     }
     for (const g of shapes) g.dispose(); for (const m of stuffs) m.dispose(); for (const g of s.grids) { g.vector.dispose(); g.colour.dispose() } s.grids = []; s.apart?.who.dispose(); s.apart?.list.dispose(); s.apart = undefined; for (const q of Object.values(s.shades ?? {})) q.uShade.value.dispose(); s.shades = undefined; for (const p of s.pictures) this.pictures.give(p); s.pictures = []; s.light = null; s.sky = null; s.points = []; s.solid = 0; s.state = 'away'
   }

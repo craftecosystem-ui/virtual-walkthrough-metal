@@ -67,6 +67,13 @@ export function replaced(room, stands) {
 }
 function corrected(id, file) { const at = path.join(ROOT, 'scripts/rooms/stands', `${id}-${list().rooms[id].bake}.json`); if (fs.existsSync(at)) { fs.writeFileSync(file, JSON.stringify(replaced(read(file), read(at)))); console.log(`${id}: the places of its works are the corrected ones`) } }
 
+/** What the maker of a bake changed later in its skins (scripts/rooms/skins/<room>-<bake>.json): a brightness or a colour, never a picture. */
+export function toned(room, skins) {
+  const none = Object.keys(skins).filter((k) => !room.skins?.[k]); if (none.length) throw new Error(`the later tones name skins that the bake has not: ${none.join(', ')}`)
+  return { ...room, skins: Object.fromEntries(Object.entries(room.skins).map(([k, s]) => [k, skins[k] ? { ...s, ...skins[k] } : s])) }
+}
+function tone(id, file) { const at = path.join(ROOT, 'scripts/rooms/skins', `${id}-${list().rooms[id].bake}.json`); if (fs.existsSync(at)) { fs.writeFileSync(file, JSON.stringify(toned(read(file), read(at)))); console.log(`${id}: ${Object.keys(read(at)).length} of its skins have their later tone`) } }
+
 async function share(id, to, which) {
   const hold = fs.mkdtempSync(path.join(os.tmpdir(), 'bake-')), was = fs.readFileSync(INDEX), KEPT = path.join(ROOT, 'node_modules/.cache/skins'), there = () => (fs.existsSync(KEPT) ? fs.readdirSync(KEPT, { withFileTypes: true }).filter((f) => f.isFile()).map((f) => f.name) : []), before = new Set(there())
   try {
@@ -80,7 +87,7 @@ async function one(id, to, more) {
   if (fs.existsSync(path.join(to, 'part.json'))) throw new Error(`${to} holds a room already`)
   const hold = fs.mkdtempSync(path.join(os.tmpdir(), 'bake-')), was = fs.readFileSync(INDEX), cases = fs.readFileSync(CASES), old = JSON.parse(was).rooms[id]
   try {
-    const at = await fetchRoom(id, hold); exposed(id, path.join(at, 'room.json')); lit(id, path.join(at, 'room.json')); corrected(id, path.join(at, 'room.json'))
+    const at = await fetchRoom(id, hold); exposed(id, path.join(at, 'room.json')); lit(id, path.join(at, 'room.json')); corrected(id, path.join(at, 'room.json')); tone(id, path.join(at, 'room.json'))
     // a room that is open to the sky is packed with what one sees from it
     if (read(path.join(ROOT, 'scripts/rooms/added.json'))[id]?.rim && !more.some((a) => a.startsWith('--around='))) more = [...more, `--around=${await fetchRoom('outside', path.join(hold, 'around'))}`]
     fs.writeFileSync(INDEX, '{ "rooms": {}, "skins": {} }\n')

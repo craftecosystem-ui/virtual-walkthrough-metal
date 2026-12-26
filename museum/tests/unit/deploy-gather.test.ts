@@ -6,7 +6,7 @@ import path from 'node:path'
 import { test } from 'node:test'
 import { levels, weighed } from '../../scripts/deploy/count.mjs'
 import { archives, compared, faults, kept, list, wanted } from '../../scripts/deploy/gather.mjs'
-import { broken, files, joined, lampsIn, mirroredOnly, replaced, shared as onceOnly } from '../../scripts/deploy/rooms.mjs'
+import { broken, files, joined, lampsIn, mirroredOnly, replaced, shared as onceOnly, toned } from '../../scripts/deploy/rooms.mjs'
 import { fresh, shared } from '../../scripts/deploy/fresh.mjs'
 import { WORK_FILE } from '../../scripts/deploy/pieces.mjs'
 import { mine } from '../../scripts/rooms/shares.mjs'
@@ -68,6 +68,7 @@ test('only a room whose bake no earlier run has packed counts as new', () => {
   assert.deepEqual(fresh(['brass', 'iron', 'copper'], now, runs), ['iron', 'copper']); assert.deepEqual(shared(['iron'], 2), [{ room: 'iron', share: '1/2', name: 'iron-1' }, { room: 'iron', share: '2/2', name: 'iron-2' }])
 })
 test('corrected places stand in place of those of the bake, but never name another stand; those that are kept belong to a bake of the list', () => {
+  assert.deepEqual(toned({ skins: { a: { metal: 1, glowColour: [1, 1, 1] }, b: { metal: 0 } } }, { a: { glowColour: [0.5, 0, 0] } }).skins, { a: { metal: 1, glowColour: [0.5, 0, 0] }, b: { metal: 0 } }); assert.throws(() => toned({ skins: {} }, { a: {} }), /has not: a/)
   assert.deepEqual(replaced({ id: 'voice', stands: { a: { top: 1 } } }, { a: { top: 2 } }), { id: 'voice', stands: { a: { top: 2 } } }); assert.throws(() => replaced({ stands: { a: {} } }, { b: {} }), /other stands/)
   const v = list().rooms, dir = new URL('../../scripts/rooms/stands/', import.meta.url); for (const f of fs.readdirSync(dir)) { const [room, bake] = f.replace('.json', '').split('-'); assert.equal(v[room].bake, bake, `${f} belongs to no bake of the list`) }
 })

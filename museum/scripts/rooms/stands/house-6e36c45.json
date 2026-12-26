@@ -1,0 +1,223 @@
+{
+ "house-east-4": {
+  "top": 1.3065,
+  "work": "33e751c2",
+  "turn": 335.66
+ },
+ "house-east-5": {
+  "top": 1.3339999999999999,
+  "work": "4216d52b",
+  "turn": 335.66
+ },
+ "house-east-6": {
+  "top": 1.206,
+  "turn": 335.66
+ },
+ "house-east-7": {
+  "top": 1.2510000000000001,
+  "work": "712d1e5c",
+  "turn": 291.89
+ },
+ "house-east-8": {
+  "top": 1.274,
+  "turn": 291.89
+ },
+ "house-east-9": {
+  "top": 1.281,
+  "work": "991c65a1",
+  "turn": 291.89
+ },
+ "house-east-22": {
+  "top": 1.248,
+  "turn": 291.89
+ },
+ "house-east-10": {
+  "top": 1.1974999999999998,
+  "work": "79558351",
+  "turn": 270.0
+ },
+ "house-east-11": {
+  "top": 1.174,
+  "turn": 270.0
+ },
+ "house-east-12": {
+  "top": 1.317,
+  "work": "5347af67",
+  "turn": 270.0
+ },
+ "house-east-13": {
+  "top": 1.114,
+  "turn": 248.11
+ },
+ "house-east-14": {
+  "top": 1.307,
+  "work": "81983aad",
+  "turn": 248.11
+ },
+ "house-east-15": {
+  "top": 1.2885,
+  "work": "7538d3df",
+  "turn": 248.11
+ },
+ "house-east-23": {
+  "top": 1.099,
+  "turn": 248.11
+ },
+ "house-east-19": {
+  "top": 1.2105,
+  "work": "zen17669269",
+  "turn": 204.34
+ },
+ "house-east-20": {
+  "top": 1.2114999999999998,
+  "work": "5a0ea446",
+  "turn": 204.34
+ },
+ "house-east-21": {
+  "top": 1.341,
+  "work": "ff2a57c5",
+  "turn": 204.34
+ },
+ "house-east-1": {
+  "top": 1.161,
+  "work": "2d47c429",
+  "turn": 234.71
+ },
+ "house-east-2": {
+  "top": 1.271,
+  "work": "d9b242ce",
+  "turn": 234.71
+ },
+ "house-east-3": {
+  "top": 1.2679999999999998,
+  "work": "eab2fdae",
+  "turn": 234.71
+ },
+ "house-east-24": {
+  "top": 1.247,
+  "turn": 305.29
+ },
+ "house-east-18": {
+  "top": 1.246,
+  "turn": 305.29
+ },
+ "house-east-17": {
+  "top": 1.382,
+  "work": "480433c2",
+  "turn": 305.29
+ },
+ "house-east-16": {
+  "top": 1.45,
+  "work": "zen18948352",
+  "turn": 305.29
+ },
+ "house-west-6": {
+  "top": 1.351,
+  "work": "741303dd",
+  "turn": 24.34
+ },
+ "house-west-5": {
+  "top": 1.3079999999999998,
+  "work": "1ebe80a5",
+  "turn": 24.34
+ },
+ "house-west-4": {
+  "top": 1.138,
+  "turn": 24.34
+ },
+ "house-west-10": {
+  "top": 1.221,
+  "work": "eb7a757d",
+  "turn": 68.11
+ },
+ "house-west-9": {
+  "top": 1.329,
+  "work": "228ad237",
+  "turn": 68.11
+ },
+ "house-west-8": {
+  "top": 1.275,
+  "work": "f9d8dcff",
+  "turn": 68.11
+ },
+ "house-west-7": {
+  "top": 1.2245,
+  "work": "2aebdd2a",
+  "turn": 68.11
+ },
+ "house-west-14": {
+  "top": 1.299,
+  "work": "605e4d63",
+  "turn": 111.89
+ },
+ "house-west-13": {
+  "top": 1.2794999999999999,
+  "work": "a1ed5f79",
+  "turn": 111.89
+ },
+ "house-west-12": {
+  "top": 1.3595,
+  "work": "zen18946892",
+  "turn": 111.89
+ },
+ "house-west-11": {
+  "top": 1.315,
+  "work": "a66727c1",
+  "turn": 111.89
+ },
+ "house-west-21": {
+  "top": 1.3475,
+  "work": "dc37e952",
+  "turn": 155.66
+ },
+ "house-west-20": {
+  "top": 1.3085,
+  "work": "3186ab05",
+  "turn": 155.66
+ },
+ "house-west-19": {
+  "top": 1.317,
+  "work": "12073fde",
+  "turn": 155.66
+ },
+ "house-west-3": {
+  "top": 1.381,
+  "work": "b920981e",
+  "turn": 125.29
+ },
+ "house-west-2": {
+  "top": 1.256,
+  "work": "9744442e",
+  "turn": 125.29
+ },
+ "house-west-1": {
+  "top": 1.2634999999999998,
+  "work": "d968b149",
+  "turn": 125.29
+ },
+ "house-west-15": {
+  "top": 1.3085,
+  "work": "30ac56b5",
+  "turn": 54.71
+ },
+ "house-west-16": {
+  "top": 1.1934999999999998,
+  "work": "2db287b7",
+  "turn": 54.71
+ },
+ "house-west-17": {
+  "top": 1.3159999999999998,
+  "work": "bd536f7c",
+  "turn": 54.71
+ },
+ "house-west-18": {
+  "top": 1.311,
+  "work": "4655f17b",
+  "turn": 54.71
+ },
+ "house-herald-south": {
+  "top": 1.0,
+  "work": "81441583",
+  "turn": 172.6
+ }
+}

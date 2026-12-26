@@ -10,7 +10,7 @@
     "crossings": { "bake": "2", "expose": 0.5, "zip": "938c9a617c02bde66e0ca4509e924141082e8edd4613fd0c90ca584d1dfa2533" },
     "field": { "bake": "ba0a117", "expose": 0.5, "zip": "ef101964cf132815fd705bc9feb70d92c00fd4b0c47e40f68e3ff4bb230c9fe9", "skins": "a7874dcd48132720279cc80919a117013385157ac7dae58008b60855319696d0" },
     "crown": { "bake": "460a50e", "expose": 0, "zip": "be2eb727ca01b44b1a3bb06a2678c1dede1b0c6a61853e630d06b2fd7e63c90a", "skins": "98f1d350976201c3e7b329ce1d7becdc406d1613bc13e95d9d08e48d30b0a1a2" },
-    "fire": { "bake": "974944d", "expose": 0, "zip": "beddcc872d5a02a9bec42079a038abb04c4b646b010997707f3c189ecacacaef", "skins": "33c1fef67bace9fb9ed470389d37f7d75cca2a86a2462235cc3f6cda8ab198b3" },
+    "fire": { "bake": "caa2140", "expose": 0, "zip": "99a956250c2e211b1c857218a6c46a4f494a233bed02a7d6c8156c2c3f0e67ed", "skins": "26a9ff8092f6890775b33fcf8ef394be8c0e37a66fe51317db4a7135e03cf12e" },
     "gold": { "bake": "9a7034b", "expose": 0.5, "zip": "952e9bfa20017edaaa84e5932ac0794110de71e6e1bd7d25189b2252e031272c", "skins": "77ab20287fc259d59499e401bf2f75b6622750162151d9e5085775ddf044e541" },
     "house": { "bake": "6e36c45", "expose": 0, "zip": "211ba494e83df154253e2f3d55115322c9237a07978fab16cb69abe99063ee9e", "skins": "90a194755f13c74f1d6efb83c96adc593f400e7fa5c74eaa302cb0b0663924ce" },
     "iron": { "bake": "29e252b", "expose": 0, "zip": "568ab7afdfb071e5200cbc91d450d32ebbb7d75051c1521086b8069389f964d9", "skins": "15d4c52e87a5598a9aacad2712f42832b1f1f2f643f77750e9349b66edfa6142" },
@@ -19,7 +19,7 @@
     "silver": { "bake": "7a00c0e", "expose": 0, "zip": "b9f4b366abf638d5e887f0242411321ed9290e842c958e51ad6b6f8331011a81", "skins": "3b6f8bc1497b851f780ea366b163151eb7130da2e5036abd94b1480763e58c80" },
     "sky": { "bake": "8f84b51", "expose": 0, "zip": "495e0370ac9138607298fab04215dc12364d40279c91b3671d2305f28cf89dba", "skins": "aba2295ed6e912376db203e04b362dff97135210363e08fe452e5536bcd23796" },
     "thread": { "bake": "eb59a4a", "expose": 0, "open": "the wall's picture is drawn together under the crown, and beside the net's door there is less than 2.1 m of headroom; its middle is free", "zip": "df545540a79237756e77380cb6606af67c39221f8868da56a8165e17a4344c6c", "skins": "2f640450f989c89576024aee6ce22032afd78fdf38d03d7a2620f60e0f52fa42" },
-    "voice": { "bake": "4c7f8e3", "expose": 0, "zip": "515cdcbf67f4192980232a8e36945b65536bd3fd290280bda45d660952a80dd3", "skins": "3a961347d12f95808244c9af3dd152fe07361ccf323905ce11bd69d386c8bbd5" }
+    "voice": { "bake": "8fb80bb", "expose": 0, "zip": "5a2c99da11c515fb8cb3dc1f1ae0b450e10ecb05e880095ea47ed43f278d9d67", "skins": "b25f0c3d1ce7d826796e32770579eb67041f78c0b2f57ea98d6a7c027df85404" }
   },
   "works": [
     { "from": "metal-works-1", "zip": "brass.zip", "sha256": "64daeeb7d68b1aa086e7b005c2fede0dbf6778880944568ff7ab753495dca126" },
@@ -95,7 +95,7 @@
     { "from": "metal-works-2", "zip": "far-mended-5.zip", "sha256": "19601819547ccce8471d0f8a613b67957e2c117f1b82a3b1a2fdbeb30d3f0797" },
     { "from": "metal-works-2", "zip": "thread-4.zip", "sha256": "98150823cec517dcff0897fe74a12f99ef579d53797690207b65bf65979175bc" }
   ],
-  "far": { "most": 5000, "named": { "si-c7c58ff8": 10000, "d9b3c2dd": 10000, "55a10e60": 10000, "9f109d60": 10000, "12875262": 10000, "a8255220": 10000, "57d0d360": 16000, "88c18407": 9000, "ec83c593": 8000, "d0948991": 8000 } },
+  "far": { "most": 5000, "named": { "si-c7c58ff8": 10000, "d9b3c2dd": 10000, "55a10e60": 10000, "9f109d60": 10000, "12875262": 10000, "a8255220": 10000, "57d0d360": 16000, "88c18407": 9000, "ec83c593": 8000, "d0948991": 8000, "c6cbf2bb": 10000, "b607847a": 10000, "ca42e593": 7000, "b9766d88": 10000, "de8310ea": 9000, "8dec5f5b": 7000 } },
   "refused": {
     "body-2.zip": "withdrawn, not to be used",
     "thread-2.zip": "withdrawn, not to be used",

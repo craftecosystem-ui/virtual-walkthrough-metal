@@ -33,6 +33,9 @@ export const LOOK = `
 uniform samplerCube uCap;uniform vec3 uCapAt;uniform vec4 uHull[4];uniform vec4 uAxis;uniform vec3 uTurn;uniform mat4 uFrame;
 #ifdef TWO
 uniform samplerCube uCap2;uniform vec3 uCapAt2;uniform float uMix;
+#ifdef THREE_
+uniform samplerCube uCap3;uniform vec3 uCapAt3;
+#endif
 #endif
 float lum(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
 vec2 split(float r,float nv){vec4 c=r*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04);float a=min(c.x*c.x,exp2(-9.28*nv))*c.x+c.y;return vec2(-1.04,1.04)*a+c.zw;}
@@ -47,13 +50,21 @@ vec3 soft(vec3 p,vec3 n){if(uTurn.z>.5){vec3 x=vec3(uTurn.x,0.,uTurn.y);n=round_
 float grain(vec3 q){vec3 w=normalize(q),x=dFdx(w),y=dFdy(w);return max(dot(x,x),dot(y,y));}
 #ifdef TWO
 float second(vec3 p){if(uMix>=0.)return uMix;vec3 a=p-uCapAt,b=p-uCapAt2;float x=dot(a,a),y=dot(b,b);return smoothstep(.36,.64,x/(x+y));}
+#ifdef THREE_
+vec3 shares(vec3 p){vec3 a=p-uCapAt,b=p-uCapAt2,c=p-uCapAt3,d=vec3(dot(a,a),dot(b,b),dot(c,c))+1e-4,e=d.yzx,f=d.zxy,w=smoothstep(.36,.64,e/(d+e))*smoothstep(.36,.64,f/(d+f));return w/max(w.x+w.y+w.z,1e-4);}
+#endif
 #endif
 vec3 image(vec3 p,vec3 r,float al,out float wide){
+#ifdef THREE_
+  float t=way(p,r);vec4 q=mirror(p,r,uCapAt,t),k=mirror(p,r,uCapAt2,t),j=mirror(p,r,uCapAt3,t);vec3 w=shares(p),h=min(sqrt(al*al*min(vec3(q.w*q.w,k.w*k.w,j.w*j.w),2.)+vec3(grain(q.xyz),grain(k.xyz),grain(j.xyz))*.15),1.),l=7.*sqrt(h),c=vec3(0.);wide=dot(w,h);
+  if(w.x>.004)c+=w.x*textureLod(uCap,q.xyz,l.x).rgb;if(w.y>.004)c+=w.y*textureLod(uCap2,k.xyz,l.y).rgb;if(w.z>.004)c+=w.z*textureLod(uCap3,j.xyz,l.z).rgb;return c;
+#else
   float t=way(p,r);vec4 q=mirror(p,r,uCapAt,t);float g=grain(q.xyz)*.15;wide=min(sqrt(al*al*min(q.w*q.w,2.)+g),1.);vec3 c=textureLod(uCap,q.xyz,7.*sqrt(wide)).rgb;
 #ifdef TWO
   vec4 k=mirror(p,r,uCapAt2,t);float h=min(sqrt(al*al*min(k.w*k.w,2.)+grain(k.xyz)*.15),1.);c=mix(c,textureLod(uCap2,k.xyz,7.*sqrt(h)).rgb,second(p));
 #endif
   return c;
+#endif
 }
 ${DISC}`
 
@@ -331,7 +342,7 @@ const GLASS_VS = `${HEAD}in vec3 position;in vec3 normal;in float no;uniform mat
 void main(){vec4 w=modelMatrix*vec4(position,1.);vP=(uFrame*w).xyz;vN=mat3(uFrame)*(mat3(modelMatrix)*normal);vK=1.-uOpen.y*step(abs(no-uOpen.x),.5);gl_Position=projectionMatrix*viewMatrix*w;}`
 const GLASS_FS = `${HEAD}in vec3 vP;in vec3 vN;in float vK;out vec4 o;uniform vec3 cameraPosition;${GIVE}${LOOK}
 void main(){vec3 v=normalize((uFrame*vec4(cameraPosition,1.)).xyz-vP),n=normalize(vN);if(dot(n,v)<0.)n=-n;float nv=clamp(dot(n,v),.03,1.),f=.04+.96*pow(1.-nv,5.);f=2.*f/(1.+f);float wide;vec3 R=reflect(-v,n),L=image(vP,R,.0144,wide)+disc(vP,R,.0144);o=give(L*f*vK);}`
-export const glassMaterial = (u: Uniforms, light: Lighting, open: THREE.Vector2) => raw(GLASS_VS, GLASS_FS, { ...u, ...light, uOpen: { value: open } }, { defines: { ...(light.uCap2 && { TWO: '' }), ...(light.uDisc && { DISC: '' }) }, side: THREE.DoubleSide, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcColorFactor })
+export const glassMaterial = (u: Uniforms, light: Lighting, open: THREE.Vector2) => raw(GLASS_VS, GLASS_FS, { ...u, ...light, uOpen: { value: open } }, { defines: { ...(light.uCap2 && { TWO: '' }), ...(light.uCap3 && { THREE_: '' }), ...(light.uDisc && { DISC: '' }) }, side: THREE.DoubleSide, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcColorFactor })
 
 export interface Lighting extends Uniforms { uCap: THREE.IUniform; uCapAt: THREE.IUniform; uHull: THREE.IUniform; uAxis: THREE.IUniform; uTurn: THREE.IUniform; uFrame: THREE.IUniform }
 /** Whether the green of a relief picture counts along the picture's second coordinate, which runs down the picture. The shader reads it so; our own files are written so and marked `down`. Only a file marked `up` is turned. */
@@ -363,7 +374,7 @@ void main(){
 export const workGlass = (u: Uniforms, s: (Skin & { tone: THREE.Vector4 }) | null = null) => (s ? raw(WORK_VS, TINT_FS, { ...u, uMap: { value: s.map }, uNrm: { value: s.nrm }, uMR: { value: s.mr }, uHas: { value: new THREE.Vector4(s.map ? 1 : 0, s.nrm ? 1 : 0, s.mr ? 1 : 0, s.up ? 1 : -1) }, uTone: { value: s.tone }, uGrain: { value: s.own?.grain ?? new THREE.Vector2(0.04, 0) } }, { side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }) : glassMaterial(u, u as Lighting, new THREE.Vector2(-1, 0)))
 
 export interface Cover { colour: THREE.IUniform | null; normal: THREE.IUniform | null; orm: THREE.IUniform | null; rm: boolean; metres: [number, number]; normalScale: number; tint: [number, number, number]; rough: number; metal: number; f0: number; cut: number; glow: [number, number, number] | null; glowAll: [number, number, number] | null; twoSided: boolean; adds?: boolean; breathes?: boolean; /** Its glowing shapes are balls: they look round. */ ball?: boolean }
-export interface Kind { cut?: boolean; beams?: boolean; two?: boolean; few?: boolean }
+export interface Kind { cut?: boolean; beams?: boolean; two?: boolean; three?: boolean; few?: boolean }
 export const ALWAYS: readonly Kind[] = [{}, { cut: true }, { beams: true }, { beams: true, cut: true }, { two: true }, { two: true, cut: true }]
 /** The lowest floor has lamps and two panoramas at once. Its program is built with the others once that floor is open, and by nobody before. */
 export const WITH_FIRE: readonly Kind[] = [{ beams: true, two: true }]
@@ -371,7 +382,7 @@ export const WITH_FIRE: readonly Kind[] = [{ beams: true, two: true }]
 export const WITH_AIR: readonly Kind[] = [{ few: true }, { few: true, cut: true }]
 export const kindsAt = (fire: boolean, air = false): readonly Kind[] => [...ALWAYS, ...(fire ? WITH_FIRE : []), ...(air ? WITH_AIR : [])]
 export function kindOf(s: Pick<Cover, 'colour' | 'normal' | 'orm' | 'rm' | 'cut'>, light: Record<string, unknown>): Record<string, string> {
-  const d: Record<string, string> = {}; for (const [name, on] of [['COLOUR', s.colour], ['NORMAL', s.normal], ['ORM', s.orm], ['RM', s.rm], ['CUT', s.cut], ['TWO', light.uCap2], ['BEAMS', light.uBeam && !light.uFew], ['APART', light.uWho], ['SHADED', light.uWho && light.uShade], ['FEW', light.uFew]] as const) if (on) d[name] = ''
+  const d: Record<string, string> = {}; for (const [name, on] of [['COLOUR', s.colour], ['NORMAL', s.normal], ['ORM', s.orm], ['RM', s.rm], ['CUT', s.cut], ['TWO', light.uCap2], ['THREE_', light.uCap3], ['BEAMS', light.uBeam && !light.uFew], ['APART', light.uWho], ['SHADED', light.uWho && light.uShade], ['FEW', light.uFew]] as const) if (on) d[name] = ''
   return d
 }
 const NO_FIRE: Uniforms = { uNear: { value: (() => { const t = new THREE.Data3DTexture(new Uint8Array(4), 1, 1, 1); t.needsUpdate = true; return t })() }, uNearLow: { value: new THREE.Vector3() }, uNearPer: { value: new THREE.Vector3() }, uNearTone: { value: new THREE.Vector3() } }
