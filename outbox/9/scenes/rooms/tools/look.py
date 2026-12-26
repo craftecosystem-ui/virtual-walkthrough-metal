@@ -16,6 +16,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 HERE = Path(__file__).resolve().parent
 SMALL, TOP = 24, .01
+WHITE, DULL = 1.8, .6                                 # how much brighter or darker than its own file a work may look, linear; the aim is 1.2 to 1.6
 MEDIAN, BLACK, SHARE = (32, 60), 16, .25               # the aim from the door, brightness 0 to 255 as the screen has it; stone's Hall: 54 and 15 %
 
 
@@ -45,6 +46,14 @@ def tell_shade(name, median, black):
     elif round(median) > MEDIAN[1]:
         t.append("  WARNING: too bright. The works need calmer walls round them")
     return "\n".join(t)
+
+
+def against(im, m, file):
+    """How bright a work is in the picture, against the same part of it in its own file; both linear, 1 is alike."""
+    a = np.asarray(im, np.float32)[m] / 255
+    a = np.where(a <= .04045, a / 12.92, ((a + .055) / 1.055) ** 2.4)
+    k = np.array([.2126, .7152, .0722])
+    return float(a.mean(0) @ k / max(float(np.asarray(file) @ k), .002))
 
 
 def grown(m, r):
@@ -78,6 +87,8 @@ def judge(im, ids, info):
             near, all_ = m[y0:y1, x0:x1], every[y0:y1, x0:x1]
             ring = grown(near, k) & ~grown(near, 1) & ~all_
             r["light"] = float(np.median(L[m]))
+            if q.get("file"):
+                r["against"] = against(im, m, q["file"])
             r["ground"] = float(np.median(L[y0:y1, x0:x1][ring])) if ring.any() else None
         out.append(r)
     lit = [r for r in out if "light" in r]
@@ -150,7 +161,16 @@ def tell(name, r, stone):
             a += f", light {q['light']:.0f}" + (f" on {q['ground']:.0f} ({q['light'] - q['ground']:+.0f})" if q["ground"] is not None else "")
         if q["seen"] is not None and q["seen"] < .9:
             a += f", {pct(1 - q['seen'])} hidden" + (f" by {q['front']}" if q["front"] else "")
+        if "against" in q:
+            v = q["against"]
+            a += f", {v:.2f} times its file" + (" TOO WHITE" if v > WHITE else " TOO DULL" if v < DULL else "")
         t.append(a)
+    near = lambda bad_: ", ".join(f"{q['id']} {q['against']:.1f}" for q in sorted(bad_, key=lambda q: -q["points"]))
+    white, dull = ([q for q in r["works"] if test_(q.get("against", 1))] for test_ in (lambda v: v > WHITE, lambda v: v < DULL))
+    if white:
+        bad.append(f"WARNING: {len(white)} works are brighter than {WHITE} times their own file (aim 1.2 to 1.6), their lamps are too strong ({near(white)})")
+    if dull:
+        bad.append(f"WARNING: {len(dull)} works are darker than {DULL} times their own file: too little light, or metal that mirrors something dark ({near(dull)})")
     if hidden:
         bad.append(f"{len(hidden)} works are hidden behind something")
     t.append("  TO LOOK AT: " + "; ".join(bad) if bad else "  nothing to say against it" if stone else "")
@@ -187,6 +207,9 @@ def test():
     b[100:160, 100:160] = 60
     bad = judge(Image.fromarray(b), ids, one)
     assert bad["darker"] < .01 and bad["works"][0]["light"] < bad["works"][0]["ground"] and bad["top"] < .2, bad
+    file = [((200 / 255 + .055) / 1.055) ** 2.4] * 3
+    said = [tell("x", judge(Image.fromarray(a), ids, [dict(one[0], file=[v * k for v in file])]), None) for k in (1, .25, 4)]
+    assert ["WARNING" in s for s in said] == [False, True, True] and "TOO WHITE" in said[1] and "TOO DULL" in said[2], said
     c = a.copy()
     c[300:340, 560:620] = 255
     r = judge(Image.fromarray(c), ids, one)
