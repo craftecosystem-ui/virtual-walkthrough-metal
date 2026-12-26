@@ -8,6 +8,7 @@ import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer'
 import * as THREE from 'three'
 import { back, bytes, full, hdr, index, join, ldr, npy, put, sha } from './kit.mjs'
 import { gzipSync } from 'node:zlib'
+import { isApart } from './apart.mjs'
 import { calmed, closed, restless, surfaceOf, without } from './calm.mjs'
 import { arriving, clearIn, panesSeen } from './rays.ts'
 import { ballsOf } from './balls.mjs'
@@ -42,6 +43,7 @@ const META = path.join(here, '../../src/metal'), table = (f) => JSON.parse(fs.re
 if (room.captures) room.captures = capsOf(room, choice)
 if (has('people.json')) room.skins[JSON.parse(fs.readFileSync(path.join(dir, 'people.json'), 'utf8')).skin] ??= {}
 for (const [k, v] of Object.entries(JSON.parse(fs.readFileSync(path.join(here, 'added.json'), 'utf8'))[id] ?? {})) room[k] = k === 'polished' && room[k] ? { ...v, ...room[k] } : room[k] ?? v
+room.apart = isApart(room)
 for (const { stand } of flag('as-baked') ? [] : room.without ?? []) if (stand) delete room.stands[stand].large
 const lamps = room.lights ?? room.beams ?? [], through = () => Object.entries(room.skins).filter(([k, v]) => v.cut || v.glow || (room.clear ?? []).includes(k)).map(([k]) => k)
 if (typeof room.expose !== 'number') { console.error(`${id} is NOT packed: its exposure is not told ("expose" in room.json, in stops; 0 for a bake that is bright by itself). Without it the museum would take 0.5.`); process.exit(1) }
@@ -110,7 +112,7 @@ if (room.polished?.panes && !flag('as-baked') && (want('light') || want('beams')
 
 if (room.apart && room.beams?.length && !lampsOnly(room.beams) && (want('shape') || want('beams'))) {
   const r = await namesOfRoom(dir, room.beams, change.bounds ?? facts(await io.read(path.join(dir, 'room.glb'))).bounds, room.skins); change.apart = true; change.named = url(`rooms/${id}`, put(OUT, 'named', 'bin', r.file)); say(`${room.beams.length} lamps with a highlight of their own, named for ${r.named.cells.join(' × ')} cells, ${mb(r.file.length)}`)
-}
+} else if (want('shape') || want('beams')) { change.apart = undefined; change.named = undefined }
 
 if (room.ways && (want('light') || want('parts'))) {
   const packed = change.light ?? JSON.parse(fs.readFileSync(path.join(ROOMS, 'index.json'), 'utf8')).rooms[id]?.light

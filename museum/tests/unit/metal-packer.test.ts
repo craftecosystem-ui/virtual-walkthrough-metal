@@ -9,6 +9,7 @@ import { ESLint } from 'eslint'
 import { Box3, Vector3 } from 'three'
 import { DRAWN, namesFrom, namesOf, seenIn, type Beam, type Named } from '../../src/metal/engine/beams'
 import { namesOfRoom } from '../../scripts/rooms/names-of'
+import { isApart } from '../../scripts/rooms/apart.mjs'
 
 /** The lamps a cell names, each with the bits of its corners, read as the shader reads them. */
 const known = ({ who }: Named, c: number) => Array.from({ length: DRAWN }, (_, m) => [(who[c * 4 + Math.floor(m / 3)] >>> (10 * (m % 3))) & 1023, (who[c * 4 + 2 + (m >> 2)] >>> (8 * (m & 3))) & 255]).filter(([n]) => n !== 1023)
@@ -35,4 +36,9 @@ test('no lamp ends at the wall of a cell: at a corner all cells that meet there 
     for (const n of new Set(round.flatMap((m) => [...m.keys()]))) { const all = round.flatMap((m) => m.get(n) ?? []); assert.equal(new Set(all).size, 1, `lamp ${n} at the corner ${l}, ${j}, ${k}: ${all}`); if (all[0]) whole++; else ends++ }
   }
   assert.ok(whole > 100 && ends > 100)
+})
+test('every room whose bake tells its lamps shows each with a highlight of its own, unless its room.json says no', () => {
+  assert.equal(isApart({ beams: [{}] }), true); assert.equal(isApart({ beams: [{}], apart: true }), true); assert.equal(isApart({ beams: [{}], apart: false }), false); assert.equal(isApart({ beams: [] }), false); assert.equal(isApart({}), false); assert.equal(isApart({ apart: true }), false)
+  const pack = fs.readFileSync('scripts/rooms/pack.mjs', 'utf8'), rule = pack.indexOf('room.apart = isApart(room)'); assert.ok(rule > pack.indexOf("'added.json'") && rule < pack.indexOf('if (room.apart'))
+  const added = JSON.parse(fs.readFileSync('scripts/rooms/added.json', 'utf8')) as Record<string, { apart?: boolean }>; assert.deepEqual(Object.keys(added).filter((k) => added[k].apart !== undefined), [])
 })
