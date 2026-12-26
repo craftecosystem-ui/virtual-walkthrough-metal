@@ -4,7 +4,7 @@ import json
 
 import lamp
 
-r3 = lambda v: [round(float(x), 3) for x in v]
+r3 = lambda v: [round(float(x), 3) + 0.0 for x in v]
 beams = lambda R: [{"at": r3(l["at"]), "to": r3(l["to"]), "power": r3([l["power"] * c for c in l["colour"]]), "size": r3(l["size"]), "spread": round(l["spread"], 2)} for l in R.lamps if l["kind"] == "beam"]
 ready = set(lamp.READY)
 now = {json.dumps(b) for b in beams(lamp.room())}
