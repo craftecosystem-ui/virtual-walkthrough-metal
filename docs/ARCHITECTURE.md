@@ -1,7 +1,9 @@
 # Architecture
 
 The museum is made in three steps that meet only in files: the **plan** says where everything is, the **rooms** give it
-shape and light, and the **museum** lets a visitor walk through it. This repository holds the first two.
+shape and light, and the **museum** lets a visitor walk through it. All three are in this
+repository: the plan and the rooms on `main`, the museum's program on the branch [`site/take-over`](https://github.com/craftecosystem-ui/virtual-walkthrough-metal/tree/site/take-over/museum)
+until the release.
 
 ```mermaid
 %%{init: {"theme":"base","fontFamily":"Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif","themeVariables":{"fontSize":"15px","primaryColor":"#F2E9FE","primaryTextColor":"#1E1B2E","primaryBorderColor":"#9148D2","secondaryColor":"#FAEECD","secondaryTextColor":"#1E1B2E","secondaryBorderColor":"#CD9200","tertiaryColor":"#F3F1FA","tertiaryTextColor":"#1E1B2E","tertiaryBorderColor":"#A7A3BC","mainBkg":"#F2E9FE","nodeBorder":"#9148D2","nodeTextColor":"#1E1B2E","lineColor":"#AA69E9","textColor":"#857F9E","edgeLabelBackground":"#F9F5FF","clusterBkg":"#F9F5FF","clusterBorder":"#D6B6FB","titleColor":"#762CB1"}}}%%
@@ -95,5 +97,5 @@ list, so that polished metal shows their highlights.
 | `metal-baked` | baked rooms and their skins | `<room>-<commit>.zip`, `<room>-<commit>-skins.zip` |
 | `metal-works-1`, `metal-works-2` | scans of the works, made light for the web | `<room>.zip`, `<room>-2.zip` and so on |
 
-Each archive has its SHA-256 beside it. A bake is never replaced; a new one gets a new name, and a bake that is out of
-date is taken out. The `card.md` of a room names the valid one.
+Each archive has its SHA-256 beside it. A bake is never replaced or taken out; a new one gets a new name, and the notes of
+the release mark the old one as old. The `card.md` of a room names the valid one.

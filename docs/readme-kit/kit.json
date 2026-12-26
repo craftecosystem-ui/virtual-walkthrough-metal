@@ -41,14 +41,14 @@
     ]
   },
   "timeline": {
-    "label": "The museum so far: the plan on 24 December, first versions of the rooms and the light of the Gold and Brass Bells finished on 25 December, both now being tuned in the walking museum while other rooms are made anew, then the walkable museum and its opening",
+    "label": "The museum so far: the plan on 24 December, first versions of the rooms on 25 December, the light of fourteen rooms finished on 26 December, all of them now being tuned in the program, then the last rooms and the opening",
     "items": [
       { "date": "24 Dec", "title": "The plan", "sub": "Eleven levels, tested" },
       { "date": "25 Dec", "title": "First rooms", "sub": "Baked, not yet final" },
-      { "date": "25 Dec", "title": "Gold and Brass", "sub": "Light finished" },
-      { "date": "Now", "title": "Tuning, rooms anew", "sub": "Gold, Brass in the walk", "now": true },
-      { "date": "Next", "title": "Other rooms", "sub": "Bells, Round, shaft, crown" },
-      { "date": "Later", "title": "A walk", "sub": "The museum in a browser" }
+      { "date": "26 Dec", "title": "Fourteen rooms", "sub": "Light finished" },
+      { "date": "Now", "title": "Tuning", "sub": "Rooms in the program", "now": true },
+      { "date": "Next", "title": "The last rooms", "sub": "Sky, Market, Field, Round" },
+      { "date": "Later", "title": "The opening", "sub": "Program on main" }
     ]
   },
   "divider": { "label": "Section divider" },

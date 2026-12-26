@@ -67,7 +67,7 @@ walk is in [`COST.md`](../outbox/9/design/COST.md).
 
 ## The first rooms
 
-Their light is finished; they are now being tuned in the walking museum, so these figures may still change.
+Their light is finished; they are now being tuned in the museum's program, so these figures may still change.
 
 | | Gold Bell | Copper Bell | Brass Bell | Bidri Bell |
 |---|---:|---:|---:|---:|
