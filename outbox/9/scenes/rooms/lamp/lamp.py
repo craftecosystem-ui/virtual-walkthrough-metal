@@ -33,7 +33,8 @@ WORKS = {"east": {12: ("1946d782", .285, .182, .112, 0), 13: ("83f15d05", .270, 
                   7: ("eeccd2bb", .081, .123, .072, 1), 8: ("a1bda431", .094, .110, .055, 1), 9: ("c2de7dd4", .061, .1695, .033, 1), 10: ("c1c3d5a4", .470, .533, .266, 1), 11: ("2d214e38", .122, .224, .096, 1)},
          "west": {12: ("1c7cbe00", .048, .124, .112, 0), 13: ("de8310ea", .292, .586, .170, 1), 14: ("1034cd8e", .225, .272, .152, 0), 15: ("c9244485", .143, .125, .080, 0), 16: ("b487349b", .142, .229, .141, 1), 17: ("260cdf80", .080, .118, .044, 0),
                   1: ("40c2bc86", .540, .401, .156, 1), 2: ("576fcff6", .100, .183, .084, 1), 3: ("1a9fe5cc", .187, .416, .136, 1), 4: ("07b33958", .189, .396, .047, 1), 5: ("60c29a8c", .189, .494, .204, 1), 6: ("bcceaf7e", .301, .396, .206, 1),
-                  7: ("d15b7543", .067, .208, .064, 1), 8: ("40fd0379", .066, .176, .065, 1), 9: ("187cc45f", .144, .172, .144, 1), 10: ("78cc9857", .068, .089, .076, 1), 11: None}}
+                  7: ("d15b7543", .067, .208, .064, 1), 8: ("40fd0379", .066, .176, .065, 1), 9: ("187cc45f", .144, .172, .144, 1), 10: ("78cc9857", .068, .089, .076, 1), 11: ("d98fb929", .150, .110, .060, 0)}}  # its size is guessed until its file is here
+HALLS = {"lamp-herald-north": ("5f677163", .110, .203, .110), "lamp-herald-south": ("zen4573827", .110, .180, .110), "lamp-herald-south-2": ("cbf81e09", .090, .305, .090)}  # widths guessed
 
 def rim(a):
     """Height of the rim: low between the spouts, high behind them."""
@@ -269,14 +270,17 @@ def works(R, side):
             q = p + [0, .002, 0]
             if hang:  # it hangs from an arm that grows out of the rim behind it
                 b = pt(float(wall(rim(s["a"]))), s["a"], Y + float(rim(s["a"])) + .03)
-                o = p + [0, .62, 0]
-                q = o - [0, w[2] + .012, 0]
+                q = p + [0, .62 - w[2], 0]
+                c = q + t * -.0255 + n * .006 + [0, .310, 0]  # a ring through its hook, from front to back
+                g = np.linspace(0, TAU, 17)[:, None]
+                R.tube("v-rim", c + .021 * (np.sin(g) * n + np.cos(g) * np.array([0, 1, 0])), .0030, 6, dens=.2)
+                o = c + [0, .024 - .03, 0]
                 e = lambda v: (1 - v) ** 2 * b + 2 * v * (1 - v) * (np.array([(b[0] + o[0]) / 2, max(b[1], o[1]) + .16, (b[2] + o[2]) / 2])) + v * v * (o + [0, .03, 0])
-                R.tube("v-rim", np.stack([e(v) for v in np.linspace(0, 1, 15)] + [o + n * .012 + [0, .004, 0], o + n * .022 + [0, .014, 0]]), np.r_[np.linspace(.024, .010, 15), .009, .008], 8, dens=.4)
-                R.turned("v-rim", half(1e-9, .012, 6), o + n * .022 + [0, .014, 0], 10, dens=.2)
+                R.tube("v-rim", np.stack([e(v) for v in np.linspace(0, 1, 15)]), np.linspace(.024, .007, 15), 8, dens=.4)
+                R.turned("v-rim", half(1e-9, .010, 6), o + [0, .03, 0], 10, dens=.2)
             guest(R, side, no, q, n)
             lit(R, q, w[1], w[2], n, 1 if k % 2 else -1, 1.25 if k == 1 else 1, w[0])
-        if k < 2:  # the two groups of flames nearest to whoever comes in are live lamps too
+        if k == 1:  # the flames of the goal are a live lamp too
             light(R, p + n * -.55 + [0, .55, 0], pt(20.3, s["a"], Y + s["y"] + .5), 5, (1, .66, .34), 150, (.3, .1))
         big = k == 1  # light of the flames on bowl and rubbed metal: in the bake alone
         for e in (-1, 1):
@@ -381,7 +385,10 @@ def room():
     halls(R, P_, "lamp", Y, EDGE, vault, DOORS, DOOR, ceiling, side="v-inner", end="v-inner", post=(12.4, 20.6), lampy=(3.3, 3.6), win=None)
     for l in R.lamps[n[0]:]:
         l["power"] *= .22
-    R.guests = R.guests[:n[1]]  # the heralds' places are still open
+    for g in R.guests[n[1]:]:
+        q, w = np.array(g["at"]), HALLS[g["stand"]]
+        d = unit(pt(15.6, 0 if q[2] < 0 else 180, Y) * [1, 0, 1] - q * [1, 0, 1])
+        g |= dict(work=w[0], size=list(w[1:]), turn=math.degrees(math.atan2(d[0], d[2])))
     return R
 
 
@@ -399,6 +406,7 @@ SHOTS = {
     "tree": (v(16.5, SPOUTS[3]["a"] + 1.5, 1.60), v(18.6, SPOUTS[3]["a"] - .2, 1.50), 62),
     "censer": (v(16.6, SPOUTS[2]["a"] - 1.5, 1.60) * W_, v(18.6, SPOUTS[2]["a"] + .2, 1.36) * W_, 60),
     "niche": (v(15.2, NICHES[2] + 5, 1.62), v(12.0, NICHES[2] - .5, 1.5), 72),
+    "hall": (v(15.2, 180 - 4, 1.62), v(19.9, 180 + 1, 1.0), 66),
     "back": (v(16.9, 165.4, 1.62), v(18.3, 130, 1.72), 84),
 }
 CAPTURES = [{"file": f"cap-{i + 1}.npy", "at": [round(float(x), 2) for x in p]} for i, p in enumerate((v(16.4, 45, 1.7), v(16.4, 110, 1.7), v(16.4, 45, 1.7) * W_, v(16.4, 110, 1.7) * W_))]
