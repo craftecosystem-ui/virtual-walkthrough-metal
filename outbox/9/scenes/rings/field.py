@@ -22,7 +22,7 @@ def vault(r):
 
 
 HERE_ = {k: v["work"] for k, v in json.loads((HERE / "field-works.json").read_text(encoding="utf-8")).items() if v.get("here")}
-BRIGHT = {"field-herald-north": 1.6, "field-west-2": .3, "field-west-4": 2.0, "field-west-6": 1.4, "field-east-6": .7, "field-east-7": 2.0, "field-east-2": .16}  # dark steel wants more light than wood or bronze
+BRIGHT = {"field-herald-north": 1.6, "field-west-2": .8, "field-west-4": 2.0, "field-west-6": 1.4, "field-east-6": .1, "field-east-7": 2.0, "field-east-2": .10}  # dark steel wants more light than wood or bronze
 POST = {"c4bd0761": (.25, .055, 0), "58b2ee67": (.115, .045, 0), "3056e857": (.33, .020, .11)}  # holders from inside: height, round head, half a bar for the shoulders
 POSE = {"80f66f2d": [[0, 0, 1], [1, 0, 0], [0, 1, 0]], "e18defa7": [[0, 0, -1], [-1, 0, 0], [0, 1, 0]]}  # the sword stands with its point down, at rest; the axe as the walking stick it was
 LOW = {"80f66f2d": .78, "e18defa7": .78}  # tall works stand on lower sheaves
@@ -160,7 +160,7 @@ class Field(Ring):
             w = w[np.argmin(np.hypot(*(w - p).T))]
             d = np.hypot(*(w - p))
             at = p + (w - p) * min(1, (q["r"] + 1.2) / d)
-            lines += [(np.array([[w, at]]), .82), (np.array([[at, p]]), .62 if q["id"] in HERE_ else .50)]
+            lines += [(np.array([[w, at]]), .87), (np.array([[at, p]]), .62 if q["id"] in HERE_ else .50)]
         lines += [(np.array([[d["p"], d["q"]]], float), d["w"] / 2 + .16) for d in PLAN["doors"] if d["level"] == ID]
 
         from_, wide_ = np.concatenate([L[:, 0] for L, _ in lines]), np.concatenate([np.full(len(L), w) for L, w in lines])
@@ -205,7 +205,7 @@ class Field(Ring):
         # outlines of a degree each, their ends slanted as the edge of the grain runs
         r_ = np.arange(11.4, 25.6, .02)
         G_ = np.clip(np.arange(A0, A1 + .01, 1.0), A0 + .1, A1 - .1)
-        spans = [[(r_[i], r_[j - 1]) for i, j in runs_of(free(r_, g) > .03) if j - i > 12] for g in G_]
+        spans = [[(r_[i], r_[j - 1]) for i, j in runs_of(free(r_, g) > 0) if j - i > 12] for g in G_]
         for g0, g1, p, q in zip(G_[:-1], G_[1:], spans[:-1], spans[1:]):
             for a0, b0 in p:
                 for a1, b1 in q:
@@ -219,33 +219,36 @@ class Field(Ring):
             for g in np.arange(A0 + .2, A1 - .2, math.degrees(.26 / r)):
                 q, a = r + rng.uniform(-.09, .09), g + rng.uniform(-.35, .35)
                 d = free(q, a)
-                if d < .10 or rng.random() < (.12 if d < .7 else .30):
+                o = open_(q, a)
+                if d < .10 or rng.random() < (.42 if o < .85 else .22):  # few and strong beside the walk, dense behind
                     continue
-                far.append((*polar(q, s * rad(a)), low(q, a) * (1.18 + .10 * min(d, 1)) * float(rng.choice([.76, .94, 1.12])) * rng.uniform(.95, 1.05)))
+                far.append((*polar(q, s * rad(a)), min(d, 1.0), o < .85, low(q, a) * (1.18 + .10 * min(d, 1)) * float(rng.choice([.76, .94, 1.12])) * rng.uniform(.95, 1.05)))
             r += .26
         # single stalks along the edge of the grain
         while r > 11.6:
             r -= .16
             for g in np.arange(A0 + .2, A1 - .2, math.degrees(.17 / r)):
                 q, w = r + rng.uniform(-.05, .05), g + rng.uniform(-.2, .2)
-                if .05 < free(q, w) < .15 and open_(q, w) < .16 and rng.random() < .62:
+                if .05 < free(q, w) < .15 and open_(q, w) < .16 and rng.random() < .50:
                     near.append((q, w))
         near = [(*polar(q, s * rad(g)), low(q, g) * float(rng.choice([.92, 1.10, 1.28])) * rng.uniform(.96, 1.04)) for q, g in near]
         up = np.array([0, 1.0, 0])
         blow = lambda x, z: np.array([-z, x]) / math.hypot(x, z)  # one wind goes round the museum
-        for i, (x, z, h) in enumerate(far):
+        for i, (x, z, d, beside, h) in enumerate(far):
             g = rng.uniform(0, np.pi)
+            half = min(.31, max(.13, d + .02))  # at the edge the tufts are narrow and stand straight, so that nothing leans into the walk
             for j in range(2):
                 m = g + j * np.pi / 2 + rng.uniform(-.3, .3)
                 e, n = np.array([math.cos(m), 0, math.sin(m)]), np.array([-math.sin(m), 0, math.cos(m)])
                 gust = blow(x, z) * (.15 + .05 * math.sin(1.7 * x + .9 * z)) + rng.normal(0, .025, 2)
+                gust = gust * min(1, d / .40)
                 lean = [gust @ e[[0, 2]], gust @ n[[0, 2]]]
                 for side in (1, -1):
                     b = np.array([x, 0, z]) + n * .004 * side
-                    P = np.stack([b + e * w * .31 + up * y + (e * lean[0] + n * lean[1]) * y for y in (0, h) for w in (-1, 1)]).reshape(2, 2, 3)
-                    T = np.array([[[0, max(0, 1.2 - h)], [.62, max(0, 1.2 - h)]], [[0, 1.2], [.62, 1.2]]])
+                    P = np.stack([b + e * w * half + up * y + (e * lean[0] + n * lean[1]) * y for y in (0, h) for w in (-1, 1)]).reshape(2, 2, 3)
+                    T = np.array([[[0, max(0, 1.2 - h)], [2 * half, max(0, 1.2 - h)]], [[0, 1.2], [2 * half, 1.2]]]) + [(.31 - half), 0]
                     M = smooth_grid(P, T, b + n * 30 * side)
-                    self.add("grain" if j == 0 and i % 6 == 0 else "grain", (M[0], np.broadcast_to(unit(n * side + up * .6), M[1].shape).copy(), *M[2:]), "grain" if j == 0 and i % 6 == 0 else "tufts of grain", .08)
+                    self.add("bold" if beside else "grain", (M[0], np.broadcast_to(unit(n * side + up * .6), M[1].shape).copy(), *M[2:]), "tufts of grain", .08)
         for x, z, h in near:
             w = blow(x, z)
             self.stalk(np.array([x, 0, z]), h, math.atan2(w[1], w[0]) + rng.normal(0, .35), rng.uniform(.10, .22), rng.uniform(.4, 1.1))
@@ -324,13 +327,13 @@ class Field(Ring):
         up, e = np.array([0, 1.0, 0]), np.array([math.cos(m), 0, math.sin(m)])
         t = np.array([0, .50, .84, 1.0])
         L = foot + (t * h)[:, None] * up + (bow * h * t ** 2.6)[:, None] * e
-        self.add("iron", swing.tube(L, np.array([.0060, .0054, .0046, .0038]), 3), name, .25)
+        self.add("stem", swing.tube(L, np.array([.0100, .0088, .0072, .0056]), 4), name, .25)
         K, d = [L[-1]], unit(L[-1] - L[-2])
         a = math.atan2(d @ e, d[1])
-        for step, turn in ((.040, .25), (.060, .45), (.065, .55)):
+        for step, turn in ((.042, .25), (.062, .45), (.070, .55)):
             a += nod * turn
             K.append(K[-1] + step * (math.cos(a) * up + math.sin(a) * e))
-        self.add("ear", swing.tube(np.array(K), np.array([.0085, .0120, .0110, .0078]), 4), name, .25)
+        self.add("ear", swing.tube(np.array(K), np.array([.0110, .0175, .0160, .0070]), 5), name, .25)
 
     def ridge(self, s, k):
         """The edge between two folds: a blade of tin standing on the floor, light behind it on both sides."""
@@ -429,8 +432,8 @@ class Field(Ring):
             tie = .47 * h
             # the bundle: pressed together at the band, open at the foot, a dark heart above it
             a = np.linspace(0, TAU, 25)
-            y = np.array([-.01, .12 * h, .28 * h, tie - .035, tie + .035, .62 * h, .80 * h])
-            b = np.array([.285, .245, .190, .150, .150, .185, .255])
+            y = np.array([-.01, .12 * h, .28 * h, tie - .035, tie + .035, .60 * h, .725 * h])
+            b = np.array([.285, .245, .190, .150, .150, .180, .205])
             wave = .05 * np.sin(5 * a + rng.uniform(0, 6)) + .035 * np.sin(9 * a + rng.uniform(0, 6))
             wave[-1] = wave[0]
             g = a[None] + (rng.uniform(-.5, .5) * y / h)[:, None]
@@ -440,12 +443,12 @@ class Field(Ring):
             if ((M[0] - c) * M[1])[:, [0, 2]].sum() < 0:
                 M = (M[0], -M[1], *M[2:])
             self.add("sheaf", M, "sheaves", .8)
-            self.add("iron", top(.25, .795 * h, tuple(c), 24), "sheaves", .5)
+            self.add("iron", top(.20, .72 * h, tuple(c), 24), "sheaves", .5)
             # one band of iron, its end turned through itself
             for v in turned([(.150, tie - .026), (.163, tie - .024), (.163, tie + .024), (.150, tie + .026)], 28, tuple(c), size=.16, turn=m):
                 self.add("iron", v, "sheaves", 1)
             # ears by the handful, leaning out in two rings
-            for count, r0, out, lift, tall in ((13, .20, .34, .62, .54), (10, .14, .20, .64, .50)):
+            for count, r0, out, lift, tall in ((13, .20, .34, .62, .54), (10, .14, .20, .64, .50), (7, .07, .11, .70, .34)):
                 for i in range(count):
                     v = TAU * (i + rng.uniform(-.25, .25)) / count
                     e, t = np.array([math.sin(v), 0, -math.cos(v)]), np.array([math.cos(v), 0, math.sin(v)])
@@ -460,21 +463,21 @@ class Field(Ring):
                     for side in (1, -1):
                         M = smooth_grid(G + e * .003 * side, T, G.mean((0, 1)) + (e + up * .5) * 30 * side)
                         self.add("grain", (M[0], unit(M[1] + up * .5), *M[2:]), "ears of the sheaves", .25)
-            for i in range(9):  # and single ones that nod over the edge
-                v = TAU * (i + rng.uniform(-.3, .3)) / 9
+            for i in range(6):  # and single ones that nod over the edge
+                v = TAU * (i + rng.uniform(-.3, .3)) / 6
                 e = np.array([math.sin(v), 0, -math.cos(v)])
                 k = np.array([0, .4, .75, 1.0])
-                L = c + e * .15 + up * tie + e * (.36 * k ** 1.8)[:, None] + up * ((h * .56) * (k - .10 * k ** 3))[:, None]
-                self.add("iron", swing.tube(L, np.array([.0055, .005, .0045, .0038]), 4), "sheaves", .25)
+                L = c + e * .15 + up * tie + e * (.22 * k ** 1.8)[:, None] + up * ((h * .56) * (k - .10 * k ** 3))[:, None]
+                self.add("stem", swing.tube(L, np.array([.0085, .0075, .0065, .0052]), 5), "sheaves", .25)
                 K, d, ang = [L[-1]], unit(L[-1] - L[-2]), 0
                 ang = math.atan2(d @ e, d[1])
                 for step, turn in ((.038, .3), (.055, .5), (.060, .6)):
                     ang += turn
                     K.append(K[-1] + step * (math.cos(ang) * up + math.sin(ang) * e))
-                self.add("ear", swing.tube(np.array(K), np.array([.0088, .0130, .0120, .0080]), 6), "ears of the sheaves", .25)
+                self.add("ear", swing.tube(np.array(K), np.array([.0110, .0170, .0155, .0070]), 6), "ears of the sheaves", .25)
             # the plate on its stem
             Rp = PLATE.get(work, .19)
-            for v in turned([(.022, .78 * h), (.022, h - .030), (Rp * .55, h - .022), (Rp, h - .014), (Rp, h - .003), (Rp - .003, h), (0, h)], 40, tuple(c), size=Rp, turn=m):
+            for v in turned([(.022, .71 * h), (.022, h - .030), (Rp * .55, h - .022), (Rp, h - .014), (Rp, h - .003), (Rp - .003, h), (0, h)], 40, tuple(c), size=Rp, turn=m):
                 self.add("iron", v, "plates", 1.2)
             f = np.array([math.sin(m), -math.cos(m)]) * (1 if q["id"] not in self.turns else -1)
             sd = np.array([math.cos(m), math.sin(m)]) * (1 if m > 0 else -1)
@@ -554,7 +557,7 @@ class Field(Ring):
                 self.light("inner", "AREA", [p[0], 4.6, p[1]], 60, (1, .90, .78), [2.4, .3], [q[0], 1.4, q[1]], 165)
             for a, b in ((A0 + 5, A0), (A1 - 5, A1)):
                 p, q = polar(15.8, s * rad(a)), polar(14.6, s * rad(b))
-                self.light("inner", "AREA", [p[0], 4.2, p[1]], 60, (1, .90, .78), [.3, 1.6], [q[0], 1.4, q[1]], 165)
+                self.light("inner", "AREA", [p[0], 4.2, p[1]], 30, (1, .90, .78), [.3, 1.6], [q[0], 1.4, q[1]], 165)
         for south in (0, 1):
             hall(self, south, lifted, EDGE, OUT_AT[ID], LOOK, PLINTH, spring=(2.60, 3.60), cuts=(*np.linspace(11.32, 16.0, 5), *np.linspace(16.09, 19.68, 5)))
             for r, e in ((14.5, 700), (20.5, 900)):

@@ -461,7 +461,11 @@ class Market(Ring):
     @staticmethod
     def beaten(P, p, e, q, turn=0.0):
         """The picture on a vessel starts at its middle and runs outwards along the metal, so that nothing is drawn out."""
-        s = np.r_[0, np.cumsum(np.hypot(*np.diff(q[::-1], axis=0).T))][::-1]
+        s = q[-1, 0] + np.r_[0, np.cumsum(np.hypot(*np.diff(q[::-1], axis=0).T))][::-1]
+        if q[0, 0] == 0:  # a whole belly, hung on its side: from its bottom to the widest place and back towards the neck
+            s = np.r_[0, np.cumsum(np.hypot(*np.diff(q, axis=0).T))]
+            m = int(np.argmax(q[:, 0]))
+            s[m + 1:] = 2 * s[m] - s[m + 1:]
         x, y, _ = swing.axes(e)
         d = P - p
         a, b, z = d @ x, d @ y, d @ unit(e)
