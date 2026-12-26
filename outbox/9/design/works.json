@@ -27,23 +27,23 @@
  },
  "totals": {
   "far": {
-   "works": 242,
-   "triangles": 837454,
-   "bytes": 44766448,
+   "works": 243,
+   "triangles": 853156,
+   "bytes": 45300180,
    "pictureMemoryMB": 392.2,
    "pictureMemoryOf": 129
   },
   "near": {
-   "works": 242,
-   "triangles": 15307351,
-   "bytes": 516320168,
+   "works": 243,
+   "triangles": 15397351,
+   "bytes": 519869148,
    "pictureMemoryMB": 6096.3,
    "pictureMemoryOf": 129
   },
   "full": {
-   "works": 242,
-   "triangles": 70808401,
-   "bytes": 1756455468,
+   "works": 243,
+   "triangles": 70969397,
+   "bytes": 1767351856,
    "pictureMemoryMB": 22866.6,
    "pictureMemoryOf": 129
   }
