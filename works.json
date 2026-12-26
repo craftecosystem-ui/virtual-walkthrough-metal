@@ -1,0 +1,177 @@
+{
+ "works": {
+  "677d8dac": {
+   "hall": "sky",
+   "kind": "new",
+   "source": "scan/677d8dac.glb",
+   "turn": [
+    [
+     "y",
+     -60
+    ]
+   ],
+   "fit": [
+    "y",
+    0.513
+   ],
+   "measures": [],
+   "front": "the dial",
+   "more": {
+    "near": {
+     "tris": 200000
+    },
+    "far": {
+     "tris": 4600
+    },
+    "farError": 0.008
+   },
+   "farGlass": {
+    "tris": 200,
+    "colour": [
+     1,
+     1,
+     1,
+     0.22
+    ]
+   },
+   "note": "surface and colour as in the original",
+   "fullMap": 4096
+  },
+  "7ecf05ed": {
+   "hall": "sky",
+   "kind": "new",
+   "source": "scan/7ecf05ed.glb",
+   "turn": [],
+   "fit": [
+    "x",
+    0.315
+   ],
+   "measures": [],
+   "front": "the compass; it stands on the straight edge of its half circle",
+   "more": {
+    "near": {
+     "tris": 200000
+    },
+    "far": {
+     "tris": 4600
+    },
+    "farError": 0.006
+   },
+   "farGlass": {
+    "tris": 200,
+    "colour": [
+     1,
+     1,
+     1,
+     0.22
+    ]
+   },
+   "note": "surface and colour as in the original",
+   "fullMap": 4096
+  },
+  "b607847a": {
+   "hall": "sky",
+   "kind": "new",
+   "source": "scan/b607847a.glb",
+   "turn": [
+    [
+     "y",
+     104.5
+    ]
+   ],
+   "fit": [
+    "y",
+    0.08
+   ],
+   "measures": [],
+   "front": "a flat side with its window; XII lies away from the visitor",
+   "more": {
+    "near": {
+     "tris": 200000
+    },
+    "far": {
+     "tris": 4600
+    },
+    "farError": 0.006
+   },
+   "farGlass": {
+    "tris": 300,
+    "colour": [
+     1,
+     1,
+     1,
+     0.22
+    ]
+   },
+   "note": "surface and colour as in the original",
+   "fullMap": 4096
+  },
+  "c5d25a49": {
+   "hall": "sky",
+   "kind": "new",
+   "source": "scan/c5d25a49.glb",
+   "turn": [
+    [
+     "y",
+     -152.9
+    ]
+   ],
+   "fit": [
+    "x",
+    0.206
+   ],
+   "measures": [],
+   "front": "a flat side with its window; XII lies away from the visitor",
+   "more": {
+    "near": {
+     "tris": 220000
+    },
+    "far": {
+     "tris": 4600
+    },
+    "farError": 0.006
+   },
+   "farGlass": {
+    "tris": 120,
+    "colour": [
+     0.0126,
+     0.0139,
+     0.065,
+     0.4
+    ]
+   },
+   "note": "surface and colour as in the original",
+   "fullMap": 4096
+  },
+  "526ba97f": {
+   "hall": "sky",
+   "kind": "new",
+   "source": "scan/526ba97f.glb",
+   "turn": [],
+   "fit": [
+    "y",
+    0.34
+   ],
+   "measures": [],
+   "front": "the dial, the metal rod before it",
+   "more": {
+    "near": {
+     "tris": 180000
+    },
+    "far": {
+     "tris": 4600
+    },
+    "farError": 0.008
+   },
+   "note": "surface and colour as in the original",
+   "fullMap": 4096
+  }
+ },
+ "now": [
+  "677d8dac",
+  "7ecf05ed",
+  "b607847a",
+  "c5d25a49",
+  "526ba97f"
+ ]
+}

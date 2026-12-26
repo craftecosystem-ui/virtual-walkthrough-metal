@@ -1,0 +1,37 @@
+{
+ "hall": "field",
+ "works": [
+  {
+   "id": "42c25921",
+   "title": "Bit for a horse",
+   "date": "Second half of the 20th century",
+   "place": "Romania",
+   "material": "Brass",
+   "holder": "Museum of Tarnów Land",
+   "number": "MT-E/3587",
+   "model_by": "Virtual Museums of Małopolska",
+   "licence": "CC0 1.0",
+   "page": "https://sketchfab.com/3d-models/42c25921412149fbaba056315ac36100",
+   "museum_page": "https://muzea.malopolska.pl/en/objects-list/1438",
+   "credit": "Museum of Tarnów Land, MT-E/3587. Acquired 1999. 3D model: Virtual Museums of Małopolska, CC0 1.0.",
+   "changes": [
+    "lighter",
+    "size"
+   ],
+   "size_stated": "length 25.4, diameter of the ring 5.3 cm",
+   "size_from": "scaled: outer diameter of the rings 5.3 cm",
+   "size_note": "It lies folded in the scan: 14.8 cm wide, 12.4 cm deep. The 25.4 cm are its length pulled straight, about 26.5 cm on the scan.",
+   "front_note": "Lies flat and is seen from above, the two rings towards the visitor.",
+   "sacred": false,
+   "game": false,
+   "rests": "lies flat",
+   "find_place": "A member of the museum's staff bought it at a fair near Suceava in Romania.",
+   "surface_note": "Colour, metal and roughness are those of the scan. Median colour of the surface, linear: [0.3663, 0.314, 0.1384].",
+   "licence_read": "2026-12-26T05:52:16Z",
+   "stand": "west-2"
+  }
+ ],
+ "readme": [
+  "Arms and armour take no part in a game (`game` is false)."
+ ]
+}
