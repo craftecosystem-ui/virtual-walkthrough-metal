@@ -17,7 +17,7 @@ State of 26 December 2026.
 | Iron | bake `8354723` | a look; 89 MB when one stands close, over the 60 MB we aim at |
 | House, a later floor | bake `e8edd7b` | a new bake; `1817e17` is refused, its lamps make the works white |
 | Silver | bake `0c19645` | a look; works at silver-3, -4, -5 and -9 |
-| Gold | bake `9a7034b` | packed with the outside around it, a look; its next bake `gold-i` is being made |
+| Gold | bake `9a7034b` | packed with the outside around it, a look; its next bake `gold-i`, with another work in the middle: `d9b3c2dd` is out, its page names no holder |
 | Bidri | nine works | the bake |
 | Bronze | its nine works | the bake |
 | Thread (Dhokra) | works | the bake; `36c0227` was for judging only |

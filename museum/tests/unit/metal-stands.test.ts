@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { test } from 'node:test'
-import { LIMITS, levelled, placed, rowsOf, strangers, weighed } from '../../scripts/rooms/stands.mjs'
+import { LIMITS, levelled, placed, rowsOf, strangers, unnamed, weighed } from '../../scripts/rooms/stands.mjs'
 
 const plan = JSON.parse(fs.readFileSync('src/metal/world/drawn.json', 'utf8')) as { stands: { id: string; room: string; x: number; z: number; r: number; floor: number }[] }
 const own = plan.stands.filter((s) => s.room === 'gold'), told = Object.fromEntries(own.map((s) => [s.id, { top: 1.1 }])), rows = () => own.map(({ id, x, z }) => ({ id, x, z })), say = (list: unknown, stands: Record<string, { top?: number; at?: number[] }> = told) => placed(plan, 'gold', list, stands).faults.join('; ')
@@ -34,3 +34,4 @@ test('a stand that tells the small and the large place gives both to the engine'
   assert.deepEqual(s['gold-9'], { top: 1.34, at: [1, 2], turn: 40, shift: [0, 0, 0.01], work: 'a', large: { file: 'a-large', at: [1.1, 1.4, 2.1], turn: 40, shift: [0, 0, 0.1], scale: 12 } }); assert.deepEqual(s['gold-1'], { top: 1 })
   const here = [{ id: 'a', slot: 'gold-9' }]; assert.deepEqual(strangers(s, here, () => 'The large coin is enlarged twelve times.'), []); assert.match(strangers(s, here, () => 'The large coin is enlarged ten times.').join(), /does not say that it is enlarged 12 times/); assert.match(strangers(s, [{ id: 'b', slot: 'gold-9' }]).join(), /was built for a, the collection has b/)
 })
+test('a stand forgets a work that is not to be shown, and keeps its place', () => { const s = levelled({ a: { small: { file: 'x', at: [1, 1.2, 2], turn: 3 }, large: { file: 'x', at: [1, 1, 1], turn: 0, scale: 2 } }, b: { top: 1, work: 'y' } }); assert.deepEqual(unnamed(s, ['x']), { a: { top: 1.2, at: [1, 2], turn: 3 }, b: { top: 1, work: 'y' } }) })

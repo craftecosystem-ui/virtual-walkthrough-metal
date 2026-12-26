@@ -40,6 +40,8 @@ export const levelled = (stands) => stands && Object.fromEntries(Object.entries(
   const clean = (q) => ({ turn: q.turn, ...(q.pose && { pose: q.pose }), ...(q.shift && { shift: q.shift }) }), { pose: _, shift: __, ...rest } = more
   return [k, { ...rest, top: small.at[1], at: [small.at[0], small.at[2]], ...clean(small), work: small.file, ...(large && { large: { file: large.file, at: large.at, ...clean(large), scale: large.scale } }) }]
 }))
+/** The stands without the names of works that are not to be shown (`refused`): such a stand stays empty, and nothing tells the visitor's machine what the room was built for. */
+export const unnamed = (stands, refused) => stands && Object.fromEntries(Object.entries(stands).map(([k, s]) => { if (!refused.includes(s.work)) return [k, s]; const { work: _, large: __, ...rest } = s; return [k, rest] }))
 /** What is wrong between the stands of a room and the works that belong on them. `says`: the words of a work. */
 export function strangers(stands, works, says = () => '') {
   const WORDS = ['', '', 'twice|two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen'], out = []

@@ -7,4 +7,5 @@ export function weighed(what: { near: number; middle?: number; far: number; ligh
 export interface Larger { file: string; at: [number, number, number]; turn: number; pose?: number[][]; shift?: number[]; scale: number }
 export interface Told { top: number; at?: number[]; turn?: number; pose?: number[][]; shift?: number[]; work?: string; small?: object; large?: Larger }
 export function levelled(stands: Record<string, object> | undefined): Record<string, Told> | undefined
+export function unnamed(stands: Record<string, Told> | undefined, refused: string[]): Record<string, Told> | undefined
 export function strangers(stands: Record<string, Told> | undefined, works: { id: string; slot: string }[], says?: (id: string) => string): string[]

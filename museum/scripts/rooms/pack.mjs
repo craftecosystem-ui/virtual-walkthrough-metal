@@ -20,13 +20,13 @@ import { atLeast, litUnder } from './people.mjs'
 import { rimmed, shaded, unlamped } from './rim.ts'
 import { seenFrom } from './seen.mjs'
 import { stepOf, steps } from './small.mjs'
-import { levelled } from './stands.mjs'
+import { levelled, unnamed } from './stands.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url)), PUBLIC = path.join(here, '../../public')
 const args = process.argv.slice(2), flag = (n) => args.includes(`--${n}`), from = args.find((a) => !a.startsWith('--'))
 if (from && fs.existsSync(path.join(from, 'hold'))) { console.log(`${path.basename(path.resolve(from))}: held back by its maker (file "hold")`); process.exit(0) }
 if (!from) { console.log('node scripts/rooms/pack.mjs <folder of a room> [--shape] [--light] [--captures] [--skins] [--flames] [--parts] [--beams] [--try=<word>] [--quick] [--again]'); process.exit(1) }
-const dir = path.resolve(from), room = ((r) => ({ ...r, stands: levelled(r.stands) }))(JSON.parse(fs.readFileSync(path.join(dir, 'room.json'), 'utf8'))), id = room.id, some = ['shape', 'light', 'captures', 'skins', 'flames', 'parts', 'beams'].some(flag), want = (n) => !some || flag(n)
+const dir = path.resolve(from), room = ((r) => ({ ...r, stands: unnamed(levelled(r.stands), JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '../pieces/refused.json'), 'utf8'))) }))(JSON.parse(fs.readFileSync(path.join(dir, 'room.json'), 'utf8'))), id = room.id, some = ['shape', 'light', 'captures', 'skins', 'flames', 'parts', 'beams'].some(flag), want = (n) => !some || flag(n)
 const ROOMS = path.join(PUBLIC, 'rooms'), OUT = path.join(ROOMS, id), SKINS = path.join(PUBLIC, 'skins'), mb = (n) => `${(n / 1048576).toFixed(1)} MB`, t0 = Date.now(), say = (...a) => console.log(`${((Date.now() - t0) / 1000).toFixed(0).padStart(4)} s `, ...a)
 const has = (f) => fs.existsSync(path.join(dir, f)), change = {}, sizes = {}, url = (folder, file) => `/${folder}/${file}`, weigh = (f) => fs.statSync(f).size
 const META = path.join(here, '../../src/metal'), table = (f) => JSON.parse(fs.readFileSync(path.join(META, f), 'utf8')), choice = JSON.parse(fs.readFileSync(path.join(here, 'captures.json'), 'utf8'))[id], faults = faultsOf(dir, room, want('skins'), worksOf(table('world/collection.json'), table('content/dims.json')), choice, table('world/beside.json')); faults.push(...heldFaults(room.stands ?? {}, table('world/rests.json'))); if (faults.length) { console.log(`${id} is NOT packed:\n- ${faults.join('\n- ')}`); process.exit(1) }
