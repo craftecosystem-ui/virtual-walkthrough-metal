@@ -68,14 +68,14 @@ walk is in [`COST.md`](../outbox/9/design/COST.md).
 
 Their light is finished; they are now being tuned in the walking museum, so these figures may still change.
 
-| | Gold Bell | Brass Bell |
-|---|---:|---:|
-| Bake | `gold-9a7034b` | `brass-d26c9f4` |
-| Triangles, inside | 119,798 | 119,465 |
-| Triangles, middle distance | 102,152 | 102,710 |
-| Triangles, from its neighbours | 22,038 | 23,972 |
-| Live lamps | 32 | 31 |
-| Surface without light of its own | 0.00 % | 0.00 % |
-| Archive | 38.1 MB | 28.0 MB |
+| | Gold Bell | Copper Bell | Brass Bell |
+|---|---:|---:|---:|
+| Bake | `gold-9a7034b` | `copper-a1adaa4` | `brass-fc594d2` |
+| Triangles, inside | 119,798 | 117,693 | 119,451 |
+| Triangles, middle distance | 102,152 | 67,064 | 105,036 |
+| Triangles, from its neighbours | 22,038 | 21,565 | 23,972 |
+| Live lamps | 32 | 35 | 35 |
+| Surface without light of its own | 0.00 % | 0.00 % | 0.00 % |
+| Archive | 38.1 MB | 82.6 MB | 28.6 MB |
 
-The archive holds the light in full precision. What a visitor loads is packed smaller.
+The archive holds the light in full precision; that of the Copper Bell also seven panoramas for the reflections. What a visitor loads is packed smaller.

@@ -1,14 +1,13 @@
 import json
 import math
 import subprocess
+import tempfile
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy.ndimage import distance_transform_edt
 
-BELLS = Path(__file__).resolve().parents[1]
-SKETCH = BELLS.parents[2] / "tools/sketch"
 Image.MAX_IMAGE_PIXELS = None
 
 
@@ -122,14 +121,11 @@ class Sheet:
 
 
 def raster(jobs):
-    import os
-    f = BELLS / f"make/jobs-{os.getpid()}.json"
-    f.write_text(json.dumps(jobs), encoding="utf-8")
-    (SKETCH / "bells-raster.mjs").write_text(
-        "import fs from 'node:fs'\nimport sharp from 'sharp'\nsharp.cache(false)\n"
-        "for (const [a, b] of JSON.parse(fs.readFileSync(process.argv[2], 'utf8'))) { const q = sharp(a, { limitInputPixels: false, unlimited: true }).removeAlpha().raw(); const { data, info } = await q.toBuffer({ resolveWithObject: true }); fs.writeFileSync(b, data); console.log(b.split(/[\\\\/]/).pop(), info.width, info.height, info.channels) }\n", encoding="utf-8")
-    subprocess.run(["node", "bells-raster.mjs", str(f)], cwd=SKETCH, check=True)
-    f.unlink()
+    """Draws SVG files as plain bytes: [[from.svg, to.raw], ...]. raster.mjs beside this file does it, with the sharp of package.json."""
+    with tempfile.TemporaryDirectory() as d:
+        f = Path(d) / "jobs.json"
+        f.write_text(json.dumps([[str(Path(p).resolve()) for p in j] for j in jobs]), encoding="utf-8")
+        subprocess.run(["node", str(Path(__file__).with_name("raster.mjs")), str(f)], check=True)
 
 
 def fine(s, L, W, r0, a, c, base, n=5):
