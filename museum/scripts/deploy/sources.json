@@ -39,7 +39,6 @@
     { "from": "metal-works-2", "zip": "copper-5.zip", "sha256": "bc116221da9ae0e8dc8dafd3f5e5e1b4382dc8d46c8dd1f1d60ab1790c999ac2" },
     { "from": "metal-works-2", "zip": "brass-5.zip", "sha256": "252154c55ded6f869a2964a386cdf63c33ff39fef262465e1e224729dafaac29" },
     { "from": "metal-works-2", "zip": "fire-1.zip", "sha256": "523e4df9eaa12edfa626222c1d6ec84f9d4009a12dce2b887408bd5e11fa56ed" },
-    { "from": "metal-works-2", "zip": "iron-4.zip", "sha256": "ee9ea943a2503b1927a0064ff8fb1036266f838a9604732a1ab8103cdb5bd44b" },
     { "from": "metal-works-2", "zip": "gold-4.zip", "sha256": "aa4251ca95be5ff6dc0f3b6d89dd3e4e61a54c5d7a68cc7299f414fb218dbe6d" },
     { "from": "metal-works-2", "zip": "voice-2.zip", "sha256": "4680568eedf10fade2e18130f9872ff54ec75ad518e81f6f94de3292d845c3d5" },
     { "from": "metal-works-2", "zip": "fire-2.zip", "sha256": "09df106e9462ef4d551aed5bf116b291cfb50c3721fbff8bd57d6ad48a0d8c3e" },
@@ -68,7 +67,10 @@
     { "from": "metal-works-2", "zip": "thread-1.zip", "sha256": "a0aea30459205ad6c7d1528b451c18f289b596c0a05ae1e8ecd563bf07cd4909" },
     { "from": "metal-works-2", "zip": "house-6b.zip", "sha256": "ebccd46b4b609427408b37a77cd43bbfe26667fefb39aa74e25fffd1b85e743a" },
     { "from": "metal-works-2", "zip": "voice-4.zip", "sha256": "828b817b99859de1e930bcfd6750e2ba6e717d6d8099dc4945e1ca8122bb562a" },
-    { "from": "metal-works-2", "zip": "house-7.zip", "sha256": "029dcb654e03917b5eb65fd5e1836b86a08c251725f3c54bc9862d20d5944727" }
+    { "from": "metal-works-2", "zip": "house-7.zip", "sha256": "029dcb654e03917b5eb65fd5e1836b86a08c251725f3c54bc9862d20d5944727" },
+    { "from": "metal-works-2", "zip": "voice-6.zip", "sha256": "012ec739fe8ac97e11611470bee71d3e9ae38ec52d91bb0fe7ed3529b34fa642" },
+    { "from": "metal-works-2", "zip": "bidri-1.zip", "sha256": "33bad937c608f59c97f68604176af0d8a1dac97b49d156e5cd39bb093d415540" },
+    { "from": "metal-works-2", "zip": "iron-7.zip", "sha256": "308720a5dd9dbd74cfe97a964817eef50f2ba09cc17c4f9efc4284a58e619797" }
   ],
   "refused": {
     "body-2.zip": "withdrawn, not to be used",

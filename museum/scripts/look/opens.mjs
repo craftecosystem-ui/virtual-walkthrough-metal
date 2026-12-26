@@ -12,6 +12,8 @@ import sharp from 'sharp'
 const [base = 'http://localhost:3000', out = 'out', tier = 'medium', rooms = 'copper', store = ''] = process.argv.slice(2), wrong = [], errors = new Set(), mac = process.platform === 'darwin'
 const say = (ok, what, more = '') => { console.log(ok ? 'ok   ' : 'WRONG', what, more); if (!ok) wrong.push(what) }, wait = (ms) => new Promise((f) => setTimeout(f, ms)); fs.mkdirSync(out, { recursive: true })
 const fetched = async () => { if (!store) return ''; const l = await (await fetch(`${store}/asked`)).json(), no = l.filter(([, s]) => s === 404); if (no.length) say(false, 'every file is in the store', no.slice(0, 5).map(([u]) => u).join(' ')); const by = {}; for (const [u, , n] of l) { const k = u.split('/')[1]; by[k] = (by[k] ?? 0) + n } return `fetched ${Object.entries(by).map(([k, n]) => `${k} ${(n / 1e6).toFixed(1)} MB`).join(', ') || 'nothing'}` }
+/** What was fetched, by room: shapes and light, and skins. */
+const parts = async () => { const by = {}; for (const [u, , n] of await (await fetch(`${store}/asked`)).json()) { const [, k, r] = u.split('/'), id = k === 'skins' ? `${r.split('-')[0]} skins` : k === 'rooms' ? `${r} room` : k; by[id] = (by[id] ?? 0) + n } return Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${(n / 1e6).toFixed(1)}`).join(', ') + ' MB' }
 const browser = await pp.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, protocolTimeout: 600000, defaultViewport: { width: 1280, height: 800, deviceScaleFactor: 2 }, args: ['--mute-audio', '--no-sandbox', '--ignore-gpu-blocklist', `--use-angle=${mac ? 'metal' : 'default'}`] })
 try {
   const p = await browser.newPage(); let where = ''
@@ -29,6 +31,19 @@ try {
     await p.focus('canvas').catch(() => {}); await p.keyboard.down('KeyW'); await wait(3500); await p.keyboard.up('KeyW'); await wait(800); await calm(); await wait(1500); await picture(`${room}-2`); console.log('      a few steps on:', await fetched())
   }
   const bad = await p.evaluate(() => { const g = window.__museum.engine.gl; return (g.info.programs ?? []).filter((q) => q.diagnostics && !q.diagnostics.runnable).map((q) => q.name) }); say(!bad.length, 'every shader compiles', bad.join(' '))
+  /* A walk once round the Fire at 1.3 m a second, all that is fetched on it: as a computer, and as a telephone, which reads KTX2 level by level because no helper unpacks for it. */
+  if (rooms.split(',').includes('fire') && store) for (const phone of [false, true]) {
+    where = phone ? 'walk on a telephone' : 'walk on a computer'; const q = await browser.newPage(); q.on('pageerror', (e) => errors.add(`${where}: ${String(e.message ?? e).slice(0, 300)}`)); await q.setCacheEnabled(false); await p.goto('about:blank'); await fetched()
+    if (phone) { await q.setViewport({ width: 390, height: 844, deviceScaleFactor: 3, isMobile: true, hasTouch: true }); await q.evaluateOnNewDocument(() => { const f = WebGL2RenderingContext.prototype.getExtension; WebGL2RenderingContext.prototype.getExtension = function (n) { return /bptc|rgtc|s3tc/i.test(n) ? null : f.call(this, n) } }) }
+    await q.goto(`${base}/gallery?lang=en&noanalytics&nolive${phone ? '' : `&quality=${tier}`}&autostart&noarrival&hour=day&room=fire`, { waitUntil: 'domcontentloaded', timeout: 120000 })
+    if (!(await q.waitForFunction(() => window.__museum?.store.getState().phase === 'entered', { timeout: 420000, polling: 500 }).then(() => true, () => false))) { say(false, `${where}: the museum opens`); continue }
+    const calm = () => q.waitForFunction(() => window.__museum.engine.house.idle, { timeout: 180000, polling: 1000 }).then(() => true, () => false); await wait(3000); await calm(); const at = await parts(); console.log(`${where}: arrived, ${at}`)
+    const told = await q.evaluate(async () => {
+      const e = window.__museum.engine, s = e.house.suites.find((k) => k.id === 'fire'), stops = s.info.captures.map((c) => c.at).map(([x, , z]) => [Math.atan2(x, -z), Math.hypot(x, z)]).sort((a, b) => a[0] - b[0]); let n = 0
+      for (let i = 0; i < stops.length; i++) { const [a, r] = stops[i], [b0, r1] = stops[(i + 1) % stops.length], b = b0 <= a ? b0 + 2 * Math.PI : b0, k = Math.max(1, Math.round(((b - a) * (r + r1)) / 2 / 0.65)); for (let j = 0; j < k; j++) { const t = a + ((b - a) * j) / k, d = r + ((r1 - r) * j) / k; e.teleport(Math.sin(t) * d, -Math.cos(t) * d, (t * 180) / Math.PI + 90, -6, -9); n++; await new Promise((f) => setTimeout(f, 500)) } }
+      return { metres: Math.round(n * 0.65), tier: window.__museum.store.getState().tier, helped: e.house.pictures.helped, zone: window.__museum.store.getState().zone, memory: Math.round(e.house.pictures.weight / 1e6) }
+    }); await calm(); console.log(`${where}: ${JSON.stringify(told)}, on the way ${await parts()}`); const f = path.join(out, `fire-${phone ? 'telephone' : 'computer'}.png`); await q.screenshot({ path: f }); await q.close()
+  }
 } finally { await browser.close() }
 for (const e of errors) say(false, e)
 if (wrong.length) { console.error(`${wrong.length} wrong`); process.exitCode = 1 } else console.log('all right')

@@ -6,7 +6,7 @@ import path from 'node:path'
 import { test } from 'node:test'
 import { levels, weighed } from '../../scripts/deploy/count.mjs'
 import { archives, compared, faults, list, wanted } from '../../scripts/deploy/gather.mjs'
-import { broken, files, joined } from '../../scripts/deploy/rooms.mjs'
+import { broken, files, joined, mirroredOnly } from '../../scripts/deploy/rooms.mjs'
 
 const D = 'a'.repeat(64), l = () => ({ rooms: { brass: { bake: 'fc594d2', zip: D, skins: D } }, works: [{ from: 'metal-works-1', zip: 'brass.zip', sha256: D }], refused: { 'body-2.zip': 'withdrawn' } })
 const there = () => ({ 'metal-baked': [{ name: 'brass-fc594d2.zip', digest: `sha256:${D}`, updated_at: '2026-01-02' }, { name: 'brass-fc594d2-skins.zip', digest: `sha256:${D}`, updated_at: '2026-01-02' }], 'metal-works-1': [{ name: 'brass.zip', digest: `sha256:${D}`, updated_at: '2026-01-01' }] })
@@ -33,6 +33,10 @@ test('a file of a room must be there and be what its name says', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'parts-')), h = createHash('sha256').update('x').digest('hex').slice(0, 8); fs.mkdirSync(path.join(dir, 'skins')); fs.writeFileSync(path.join(dir, `skins/a.${h}.skin`), 'x'); fs.writeFileSync(path.join(dir, 'skins/b.00000000.skin'), 'x')
   try { assert.deepEqual(broken([`/skins/a.${h}.skin`], dir), []); assert.match(broken(['/skins/b.00000000.skin'], dir)[0], /not what its name says/); assert.match(broken(['/skins/c.00000000.skin'], dir)[0], /is not there/); assert.match(broken(['/skins/../../x.00000000.skin'], dir)[0], /no name/) } finally { fs.rmSync(dir, { recursive: true, force: true }) }
   assert.deepEqual([...files({ a: ['/rooms/x/a.glb', 3, { b: '/skins/b' }], c: 'word' })], ['/rooms/x/a.glb', '/skins/b'])
+})
+test('the lamps a maker listed later: what gives no gleam is not mirrored, and a lamp that is only hidden is', () => {
+  assert.deepEqual(mirroredOnly([{ at: [0, 1, 2], dark: true, name: 'dome' }, { at: [1, 1, 1], gleam: false }] as object[]), [{ at: [0, 1, 2] }])
+  const v = list(); for (const f of fs.readdirSync('scripts/rooms/beams')) { const m = /^([a-z]+)-([0-9a-f]{7})\.json$/.exec(f); assert.ok(m, f); const l = JSON.parse(fs.readFileSync(`scripts/rooms/beams/${f}`, 'utf8')) as { at: number[]; to: number[]; power: number[] }[]; assert.ok(l.length > 20 && l.every((b) => b.at.length === 3 && b.to.length === 3 && b.power.length === 3), f); if (v.rooms[m[1]]?.bake !== m[2]) console.log(`${f} belongs to a bake that is not entered`) }
 })
 test('parts become one index; a skin that differs between two rooms stops it', () => {
   const p = (id: string, skin: number) => ({ id, room: { glb: id }, skins: { stone: skin } }); assert.deepEqual(joined([p('b', 1), p('a', 1)]), { index: { rooms: { a: { glb: 'a' }, b: { glb: 'b' } }, skins: { stone: 1 } }, wrong: [] })

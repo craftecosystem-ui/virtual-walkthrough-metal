@@ -8,7 +8,7 @@ import type { AddressInfo } from 'node:net'
 import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
-import { faults, placeOf, refused, release, type Works } from '../../scripts/deploy/pieces.mjs'
+import { faults, placeOf, refused, release, unbaked, type Works } from '../../scripts/deploy/pieces.mjs'
 
 const SCRIPT = path.resolve('scripts/deploy/pieces.mjs'), sha = (b: Buffer | string) => createHash('sha256').update(b).digest('hex')
 const glb = (word: string) => { const b = Buffer.alloc(24); b.write('glTF'); b.writeUInt32LE(2, 4); b.writeUInt32LE(24, 8); b.write(word, 12); return b }
@@ -18,11 +18,12 @@ function museum(word = 'one') {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'store-')), put = (f: string, b: Buffer) => { const at = path.join(dir, 'delivery', f); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, b) }
   const room = glb(word), skin = Buffer.from('skin'), url = `/rooms/copper/room.${sha(room).slice(0, 8)}.glb`, own = `/skins/copper-low.${sha(skin).slice(0, 8)}.skin`, works: Works = { files: { 'a.1987.far.glb': sha(glb('far')), 'a.glb': sha(glb('near')) } }, index = { rooms: { copper: { glb: url, skins: { low: 'low' } } }, skins: { low: { files: { colour: { steps: [[0, own]] } } } } }
   put(url, room); put(own, skin); put('pieces/a.1987.far.glb', glb('far')); put('pieces/a.glb', glb('near'))
-  for (const [f, v] of [['public/rooms/index.json', index], ['scripts/deploy/works.json', works]] as const) { fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.writeFileSync(path.join(dir, f), JSON.stringify(v)) }
+  for (const [f, v] of [['public/rooms/index.json', index], ['scripts/deploy/works.json', works], ['scripts/deploy/sources.json', { rooms: index.rooms }]] as const) { fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.writeFileSync(path.join(dir, f), JSON.stringify(v)) }
   return { dir, delivery: path.join(dir, 'delivery'), index, works, r: release(index, works), away: () => fs.rmSync(dir, { recursive: true, force: true }) }
 }
 const run = (dir: string, env: Record<string, string>, ...a: string[]) => new Promise<{ code: number; said: string }>((f) => execFile(process.execPath, [SCRIPT, ...a], { cwd: dir, env: { ...process.env, S3_PREFIX: 'metal/', DELIVERY: '', S3_BUCKET: '', S3_PUBLIC_BASE_URL: '', ...env } }, (e, out, err) => f({ code: e ? Number(e.code) : 0, said: out + err })))
 
+test('a room without a bake in the list is not open to visitors', () => assert.deepEqual(unbaked({ rooms: { copper: {}, crown: {} } }, { copper: { bake: 'a1adaa4' } }), ['crown']))
 test('a release is known by its rooms and its works, and by nothing else', () => {
   const m = museum(), other = museum('two'); try {
     assert.equal(m.r.count, 4); assert.match(m.r.name, /^[0-9a-f]{12}$/); assert.notEqual(m.r.name, other.r.name); assert.equal(m.r.set, other.r.set); assert.equal(release(m.index, { files: { 'a.glb': m.works.files['a.glb'], 'a.1987.far.glb': m.works.files['a.1987.far.glb'] }, missing: [{ id: 'z' }] }).name, m.r.name)

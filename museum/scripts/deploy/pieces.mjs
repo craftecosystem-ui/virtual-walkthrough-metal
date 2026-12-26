@@ -30,6 +30,8 @@ export function release(index, works) {
   const rooms = [...files(index)].sort(), own = Object.entries(works.files).sort(([a], [b]) => (a < b ? -1 : 1)), set = sha(own.map((x) => x.join(' ')).join('\n')).slice(0, 12)
   return { rooms, works: own.map(([n]) => n), set, name: sha([set, JSON.stringify(index.rooms), JSON.stringify(index.skins), ...rooms].join('\n')).slice(0, 12), count: rooms.length + own.length }
 }
+/** The rooms of the index that have no bake in the list: an entry counts only when its bake is there. */
+export const unbaked = (index, entered) => Object.keys(index.rooms).filter((id) => !entered[id])
 /** Why this command must not be run, or nothing. */
 export function refused([verb, from, to, ...flags]) {
   if (verb !== 'cp') return `"${verb}" is not a copy: files are only ever added`
@@ -69,7 +71,8 @@ async function unseen(dir, base, r) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const [what, dir, ...more] = process.argv.slice(2), index = read('public/rooms/index.json'), works = read('scripts/deploy/works.json'), r = release(index, works), { S3_BUCKET, S3_PREFIX = '', S3_PUBLIC_BASE_URL = '' } = process.env, base = S3_PUBLIC_BASE_URL.replace(/\/$/, '')
+  const [what, dir, ...more] = process.argv.slice(2), index = read('public/rooms/index.json'), works = read('scripts/deploy/works.json'), r = release(index, works), { S3_BUCKET, S3_PREFIX = '', S3_PUBLIC_BASE_URL = '' } = process.env, base = S3_PUBLIC_BASE_URL.replace(/\/$/, ''), none = unbaked(index, read('scripts/deploy/sources.json').rooms)
+  if (none.length && what !== 'name') throw new Error(`STOPPED: ${none.join(', ')}: in public/rooms/index.json, but no bake is entered in sources.json. Such a room is not open to visitors`)
   if (what === 'name') console.log(r.name)
   else if (what === 'dry' && dir) {
     const bad = faults(dir, r, works), sent = new Map(), size = [...r.rooms, ...r.works.map((n) => `/pieces/${n}`)].reduce((n, f) => n + (fs.existsSync(path.join(dir, f)) ? fs.statSync(path.join(dir, f)).size : 0), 0)

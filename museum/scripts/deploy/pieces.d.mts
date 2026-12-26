@@ -1,6 +1,7 @@
 export interface Works { files: Record<string, string>; missing?: { id: string }[] }
 export interface Release { rooms: string[]; works: string[]; set: string; name: string; count: number }
 export function release(index: { rooms: object; skins: object }, works: Works): Release
+export function unbaked(index: { rooms: object }, entered: object): string[]
 export function refused(command: readonly string[]): string
 export function placeOf(file: string, set: string): string
 export function faults(dir: string, r: Release, works: Works): string[]
