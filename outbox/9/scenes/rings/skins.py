@@ -32,7 +32,7 @@ def keep(name, pics, metres, **more):
     f = OUT / "skins" / me / "table.json"
     f.parent.mkdir(parents=True, exist_ok=True)
     t = json.loads(f.read_text()) if f.exists() else {}
-    if me == "house" and "glow" in more:  # drawn at exposure 0, as the lamps of house.py
+    if "glow" in more:  # drawn at exposure 0, as the lamps of the rings
         more["glow"] = (more["glow"][0], tuple(1.41 * v for v in more["glow"][1]))
     save(OUT / "rooms" / me, name, pics, metres, t, **more)
     f.write_text(json.dumps(t, indent=1), encoding="utf-8")
@@ -918,6 +918,26 @@ def market_day(name):
     keep(name, (np.broadcast_to(V(.60, .68, .75), n.shape + (3,)).astype(np.float32), n * .6, None, np.zeros(n.shape + (2,), np.float32), n), (1.2, .40), glow=((.82 + .18 * mid).astype(np.float32), (1.15, 1.55, 2.0)))
 
 
+def sunlit(name, colour, stripe, seed):
+    """Handwoven cotton with the day behind it: the threads show dark in it, a woven band runs along both edges. Once across is one breadth of cloth."""
+    C = cloth(1.92, .96, .0012, seed)
+    X, Y = plane(C)
+    U = X + .96
+    h, dye, _ = loom(U, Y, C.px, seed)
+    big, mid = C.read("stain", .96, (0, 1), (.2, .5)), C.read("stain", .24, (0, 1), (.6, .1))
+    e = np.minimum(U, 1.92 - U)
+    band = np.maximum(ramp(np.abs(e - .13), .050, .047), np.maximum(ramp(np.abs(e - .22), .012, .010), ramp(np.abs(e - .26), .005, .004)))
+    c = mix(band, np.broadcast_to(V(*colour), X.shape + (3,)).astype(np.float32), V(*stripe))
+    c = c * (1 + .05 * dye + .30 * (big[..., 0] - .5) + .16 * (mid[..., 1] - .5))[..., None]
+    through = np.clip(.70 + .12 * (big[..., 1] - .5) + .04 * dye - 200 * (h - h.mean()), .15, 1) * (1 - .35 * band)
+    top = max(colour)
+    keep(name, (np.clip(c, 0, 1).astype(np.float32), np.full(X.shape, .92, np.float32), None, C.grad(h + .0012 * gaussian_filter(big[..., 0], 6, mode="wrap")), np.ones(X.shape, np.float32)), (1.92, .96), glow=(through.astype(np.float32), tuple(.42 * v / top ** .5 for v in colour)))
+
+
+for _n, _c, _s, _k in (("marigold", (.62, .27, .035), (.30, .030, .020), 141), ("madder", (.36, .040, .026), (.62, .40, .14), 142), ("white", (.66, .58, .44), (.30, .035, .024), 143), ("indigo", (.045, .085, .230), (.60, .52, .38), 144)):
+    SETS["market"][f"market-{_n}"] = lambda name, c=_c, s=_s, k=_k: sunlit(name, c, s, k)
+
+
 @skin("market")
 def market_slats(name):
     """A rolled shutter: slats 9 cm high, hooked into one another."""
@@ -1124,7 +1144,7 @@ def lacquer():
     lines = lines[None] * (.75 + .5 * C.read("stain", 2.4, (0,), (.15, .55))[..., 0])
     fine, tiny = C.read("stain", .80, (0, 1), (.3, .5)), C.read("stain", .60, (0, 1), (.1, .8))
     cloud = (fine[..., 0] - .5) * .55 + (tiny[..., 0] - .5) * .45
-    c = V(.232, .0300, .0168) * (1 + .055 * lines + .13 * cloud)[..., None]
+    c = V(.168, .098, .054) * (1 + .055 * lines + .13 * cloud)[..., None]
     k = TAU / 2.4
     H = (.0042 * np.sin(2 * k * X + .5 * np.sin(k * Y)) + .0022 * np.sin(5 * k * X + 1.3 + .6 * np.sin(k * Y + 2)) + .00004 * lines).astype(np.float32)
     rough = .37 + .030 * lines + .10 * (fine[..., 1] - .5)
@@ -1150,7 +1170,7 @@ def field_worn(name):
     far = .30 * np.clip(d, 0, 4) ** .6
     bare = smooth(.0, .05, n - .035 - far)
     thin = smooth(.0, .16, n + .10 - far)
-    c = mix(thin * .55, c, V(.090, .016, .011))
+    c = mix(thin * .55, c, V(.075, .044, .026))
     c = mix(bare * .9, c, V(.070, .060, .054))
     H = H - .00025 * gaussian_filter(bare, 1.0)
     q = mix(bare, q + .12 * thin, .40 + .1 * tiny[..., 0])
@@ -1200,6 +1220,73 @@ def field_roof(name):
     keep(name, (c.astype(np.float32), np.clip(q + red * .25, 0, .95), m * (1 - red * .8), s, o), (2.4, 2.4))
 
 
+def heated(name, colour, seed):
+    """Polished steel with the colour the heat left on it; paler where it cooled first, a breath of rust at a few spots."""
+    C = cloth(1.2, 1.2, .0013, 160 + seed)
+    c, q, m, s, o = metal(C, "steel")
+    big, mid, fine = C.read("stain", 1.2, (0, 1), (.13 * seed % 1, .3)), C.read("stain", .4, (0, 1), (.3, .17 * seed % 1)), C.read("stain", .15, (0, 1), (.7, .4))
+    k = np.clip(1 + .55 * (big[..., 0] - .5) + .35 * (mid[..., 1] - .5), .6, 1.4)[..., None]
+    grey = (c.mean(2, keepdims=True) / max(float(c.mean()), 1e-6))
+    c = V(*colour) * k * (.80 + .20 * grey)
+    rust = ramp(mid[..., 0] * .5 + fine[..., 0] * .5, .74, .92) * .35
+    c = mix(rust, c, V(.090, .040, .018))
+    sb, _ = C.slope("beat", 1.2, .30)
+    keep(name, (np.clip(c, 0, 1).astype(np.float32), np.clip(.24 + .14 * mid[..., 1] + .3 * rust, 0, 1).astype(np.float32), np.clip(1 - rust, 0, 1).astype(np.float32), s * .4 + sb, o), (1.2, 1.2))
+
+
+for _i, _c in enumerate(((.70, .50, .24), (.62, .37, .125), (.50, .225, .080), (.38, .125, .115), (.235, .100, .205), (.105, .105, .300), (.060, .105, .245), (.040, .062, .125))):
+    SETS.setdefault("field", {})[f"field-heat{_i}"] = lambda name, c=_c, k=_i: heated(name, c, k)
+
+
+@skin("field")
+def field_ear(name):
+    """Brass ears: grains in two rows, a little open."""
+    C = cloth(.054, .144, .0006, 171)
+    X, Y = plane(C)
+    H = (.0016 * np.abs(np.sin(np.pi * X / .018)) * np.abs(np.sin(np.pi * (Y / .012 + .5 * (np.floor(X / .018) % 2)))) ** .7).astype(np.float32)
+    c = V(.72, .47, .17) * (.45 + .55 * np.clip(H / .0016, 0, 1))[..., None]
+    n = np.ones(X.shape, np.float32)
+    keep(name, (c.astype(np.float32), n * .36, n * .9, C.grad(H), n), (.054, .144))
+
+
+@skin("field")
+def field_grain(name):
+    """A handful of stalks with their ears, cut out: iron below, brass above."""
+    from PIL import Image, ImageDraw
+    w, h, px = .62, 1.2, .0012
+    C = cloth(w, h, px, 172)
+    k = 3
+    A, B = Image.new("L", (C.W * k, C.H * k), 0), Image.new("L", (C.W * k, C.H * k), 0)
+    a, b = ImageDraw.Draw(A), ImageDraw.Draw(B)
+    rng = np.random.default_rng(5)
+    at = lambda p: [(float(x) * C.W * k / w, float(y) * C.H * k / h) for x, y in p]
+    for i in range(22):
+        x0, tall = .05 + .52 * (i + rng.uniform(.1, .9)) / 22, rng.uniform(.80, 1.02)
+        bow = np.clip(rng.normal(0, .05), -(x0 - .035) * .8, (.585 - x0) * .8)
+        t = np.linspace(0, 1, 16)
+        L = np.stack([x0 + bow * t ** 2.2, t * tall], 1)
+        a.line(at(L), fill=int(rng.uniform(120, 200)), width=int(.0042 / px * k))
+        if rng.random() < .55:  # a blade of leaf
+            q, d = L[5 + i % 4], rng.choice([-1, 1]) * rng.uniform(.03, .06)
+            if .03 < q[0] + d < .59:
+                a.polygon(at([q, q + [d * .5, .10], q + [d, .13], q + [d * .55, .085], q + [0, -.012]]), fill=110)
+        e = np.array([bow * .35 + rng.normal(0, .012), .125])
+        n = np.array([-e[1], e[0]]) / np.linalg.norm(e)
+        for j in range(9):
+            for s_ in (-1, 1):
+                c = L[-1] + e * (j + .5 * (s_ > 0)) / 9
+                d = e / 9
+                b.polygon(at([c, c + d * .5 + n * s_ * .0085, c + d * 1.5 + n * s_ * .0060, c + d * 1.1]), fill=int(150 + 80 * (j % 2) + 20 * s_))
+                f = c + d * 1.4 + n * s_ * .005
+                b.line(at([f, f + e * .42 + n * s_ * .012]), fill=140, width=2)
+    down = lambda q: np.asarray(q.resize((C.W, C.H), Image.LANCZOS), np.float32) / 255
+    a, b = down(A), down(B)
+    full = np.maximum(a > .16, b > .16).astype(np.float32)
+    ear = (b >= a).astype(np.float32) * (b > .1)
+    c = mix(ear, np.broadcast_to(V(.30, .235, .155), a.shape + (3,)).astype(np.float32), V(.78, .52, .20)) * (.55 + .6 * np.maximum(a, b))[..., None]
+    keep(name, (np.clip(c, 0, 1).astype(np.float32), np.full(a.shape, .38, np.float32), (.55 + .35 * ear).astype(np.float32), C.grad((gaussian_filter(np.maximum(a, b), 1) * .0016).astype(np.float32)), np.ones(a.shape, np.float32)), (w, h), cut=full)
+
+
 @skin("field")
 def field_line(name):
     """A cold line of light behind rubbed glass."""
@@ -1232,9 +1319,9 @@ def field_floor(name):
     """Black stone, honed, never polished, with fine grey veins."""
     C = cloth(2.4, 2.4, .0016, 97)
     big, mid, fine, tiny = C.read("stain", 2.4, (0, 1, 2), (.1, .1)), C.read("stain", .8, (0, 1, 2), (.2, .5)), C.read("stain", .24, (0, 1), (.7, .2)), C.read("stain", .08, (0, 1), (.5, .3))
-    c = mix(big[..., 0] * .5 + fine[..., 1] * .5, V(.042, .038, .038), V(.100, .090, .086))
+    c = mix(big[..., 0] * .5 + fine[..., 1] * .5, V(.085, .058, .038), V(.175, .125, .084))
     vein = ramp(np.abs(big[..., 1] + (mid[..., 0] - .5) * .35 - .52), .012, 0) * ramp(mid[..., 2], .35, .8)
-    c = mix(vein * .6, c, V(.20, .185, .175))
+    c = mix(vein * .25, c, V(.24, .18, .12))
     c = mix(ramp(tiny[..., 0], .80, .95) * .35, c, V(.11, .095, .088))
     keep(name, (c.astype(np.float32), np.clip(.26 + .22 * mid[..., 1] + .08 * fine[..., 0], 0, 1), None, C.slope("rub", .5, .07)[0] + C.slope("beat", 2.4, .02)[0], np.ones(vein.shape, np.float32)), (2.4, 2.4))
 
@@ -1259,7 +1346,7 @@ def field_stars(name):
     c, r, m, s, o = tinned(C, Z, worn(C, Z), seed=4)
     g = ramp(-d, -.0004, .0010)
     t = C.read("stain", .8, (1,), (.2, .4))[..., 0]
-    red = mix(t, V(.085, .012, .009), V(.190, .028, .017))
+    red = mix(t, V(.040, .026, .016), V(.095, .058, .034))
     keep(name, (mix(g, c, red).astype(np.float32), np.clip(r + (.66 - r) * g, 0, 1), m * (1 - g), s, o), (w, w))
 
 

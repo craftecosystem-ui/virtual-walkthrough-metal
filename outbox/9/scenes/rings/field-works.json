@@ -1,0 +1,434 @@
+{
+ "field-east-1": {
+  "work": null,
+  "size": [
+   0.14,
+   1.009,
+   0.12
+  ],
+  "here": false
+ },
+ "field-east-2": {
+  "work": null,
+  "size": [
+   0.2,
+   0.25,
+   0.108
+  ],
+  "here": false
+ },
+ "field-east-3": {
+  "work": null,
+  "size": [
+   0.094,
+   0.917,
+   0.03
+  ],
+  "here": false
+ },
+ "field-east-4": {
+  "work": null,
+  "size": [
+   0.062,
+   0.35,
+   0.03
+  ],
+  "here": false
+ },
+ "field-east-5": {
+  "work": null,
+  "size": [
+   0.207,
+   0.015,
+   0.07
+  ],
+  "here": false
+ },
+ "field-east-6": {
+  "work": null,
+  "size": [
+   0.09,
+   0.91,
+   0.03
+  ],
+  "here": false
+ },
+ "field-east-7": {
+  "work": null,
+  "size": [
+   0.34,
+   0.03,
+   0.12
+  ],
+  "here": false
+ },
+ "field-east-8": {
+  "work": null,
+  "size": [
+   0.2,
+   0.08,
+   0.2
+  ],
+  "here": false
+ },
+ "field-east-9": {
+  "work": null,
+  "size": [
+   0.052,
+   0.86,
+   0.02
+  ],
+  "here": false
+ },
+ "field-east-10": {
+  "work": null,
+  "size": [
+   0.034,
+   0.31,
+   0.022
+  ],
+  "here": false
+ },
+ "field-east-11": {
+  "work": null,
+  "size": [
+   0.15,
+   0.005,
+   0.11
+  ],
+  "here": false
+ },
+ "field-east-12": {
+  "work": null,
+  "size": [
+   0.78,
+   0.18,
+   0.04
+  ],
+  "here": false
+ },
+ "field-east-13": {
+  "work": null,
+  "size": [
+   0.21,
+   0.3,
+   0.21
+  ],
+  "here": false
+ },
+ "field-east-14": {
+  "work": null,
+  "size": [
+   0.135,
+   0.01,
+   0.03
+  ],
+  "here": false
+ },
+ "field-east-15": {
+  "work": null,
+  "size": [
+   0.65,
+   0.65,
+   0.05
+  ],
+  "here": false
+ },
+ "field-east-16": {
+  "work": null,
+  "size": [
+   0.21,
+   0.2,
+   0.282
+  ],
+  "here": false
+ },
+ "field-east-17": {
+  "work": null,
+  "size": [
+   0.08,
+   0.08,
+   0.006
+  ],
+  "here": false
+ },
+ "field-east-18": {
+  "work": null,
+  "size": [
+   0.205,
+   0.34,
+   0.485
+  ],
+  "here": false
+ },
+ "field-east-19": {
+  "work": null,
+  "size": [
+   0.215,
+   0.265,
+   0.28
+  ],
+  "here": false
+ },
+ "field-east-20": {
+  "work": null,
+  "size": [
+   0.077,
+   0.01,
+   0.025
+  ],
+  "here": false
+ },
+ "field-east-21": {
+  "work": null,
+  "size": [
+   0.45,
+   0.04,
+   0.14
+  ],
+  "here": false
+ },
+ "field-east-22": {
+  "work": null,
+  "size": [
+   0.18,
+   0.215,
+   0.26
+  ],
+  "here": false
+ },
+ "field-east-23": {
+  "work": null,
+  "size": [
+   0.055,
+   0.056,
+   0.055
+  ],
+  "here": false
+ },
+ "field-west-1": {
+  "work": null,
+  "size": [
+   0.2,
+   1.001,
+   0.05
+  ],
+  "here": false
+ },
+ "field-west-2": {
+  "work": null,
+  "size": [
+   0.24,
+   0.08,
+   0.1
+  ],
+  "here": false
+ },
+ "field-west-3": {
+  "work": null,
+  "size": [
+   0.1,
+   0.915,
+   0.09
+  ],
+  "here": false
+ },
+ "field-west-4": {
+  "work": null,
+  "size": [
+   0.335,
+   0.34,
+   0.23
+  ],
+  "here": false
+ },
+ "field-west-5": {
+  "work": null,
+  "size": [
+   0.049,
+   0.201,
+   0.03
+  ],
+  "here": false
+ },
+ "field-west-6": {
+  "work": null,
+  "size": [
+   0.16,
+   0.03,
+   0.91
+  ],
+  "here": false
+ },
+ "field-west-7": {
+  "work": null,
+  "size": [
+   0.332,
+   0.02,
+   0.12
+  ],
+  "here": false
+ },
+ "field-west-8": {
+  "work": null,
+  "size": [
+   0.155,
+   0.025,
+   0.04
+  ],
+  "here": false
+ },
+ "field-west-9": {
+  "work": null,
+  "size": [
+   0.039,
+   0.8,
+   0.02
+  ],
+  "here": false
+ },
+ "field-west-10": {
+  "work": null,
+  "size": [
+   0.22,
+   0.24,
+   0.3
+  ],
+  "here": false
+ },
+ "field-west-11": {
+  "work": null,
+  "size": [
+   0.148,
+   0.052,
+   0.053
+  ],
+  "here": false
+ },
+ "field-west-12": {
+  "work": null,
+  "size": [
+   0.13,
+   0.03,
+   0.725
+  ],
+  "here": false
+ },
+ "field-west-13": {
+  "work": null,
+  "size": [
+   0.06,
+   0.296,
+   0.025
+  ],
+  "here": false
+ },
+ "field-west-14": {
+  "work": null,
+  "size": [
+   0.03,
+   0.03,
+   0.1
+  ],
+  "here": false
+ },
+ "field-west-15": {
+  "work": null,
+  "size": [
+   0.039,
+   0.537,
+   0.02
+  ],
+  "here": false
+ },
+ "field-west-16": {
+  "work": null,
+  "size": [
+   0.24,
+   0.28,
+   0.265
+  ],
+  "here": false
+ },
+ "field-west-17": {
+  "work": null,
+  "size": [
+   0.06,
+   0.015,
+   0.08
+  ],
+  "here": false
+ },
+ "field-west-18": {
+  "work": null,
+  "size": [
+   0.06,
+   0.464,
+   0.03
+  ],
+  "here": false
+ },
+ "field-west-19": {
+  "work": null,
+  "size": [
+   0.05,
+   0.266,
+   0.005
+  ],
+  "here": false
+ },
+ "field-west-20": {
+  "work": null,
+  "size": [
+   0.017,
+   0.017,
+   0.073
+  ],
+  "here": false
+ },
+ "field-west-21": {
+  "work": null,
+  "size": [
+   0.128,
+   0.425,
+   0.005
+  ],
+  "here": false
+ },
+ "field-west-22": {
+  "work": null,
+  "size": [
+   0.254,
+   0.03,
+   0.14
+  ],
+  "here": false
+ },
+ "field-west-23": {
+  "work": null,
+  "size": [
+   0.018,
+   0.018,
+   0.046
+  ],
+  "here": false
+ },
+ "field-herald-north": {
+  "work": null,
+  "size": [
+   0.35,
+   0.423,
+   0.18
+  ],
+  "here": false
+ },
+ "field-herald-south": {
+  "work": null,
+  "size": [
+   0.4,
+   0.3,
+   0.21
+  ],
+  "here": false
+ }
+}
