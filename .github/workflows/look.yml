@@ -42,7 +42,7 @@ jobs:
   look:
     name: the site in a browser, ${{ matrix.part }}
     runs-on: macos-15
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:

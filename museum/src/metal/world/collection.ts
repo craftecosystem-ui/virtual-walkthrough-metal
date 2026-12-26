@@ -28,7 +28,7 @@ export interface Piece {
   model: string
   credit: string
   source?: string
-  license?: 'CC0' | 'CC BY 4.0' | 'Workshop'
+  license?: 'CC0' | 'CC BY 4.0' | 'Public domain' | 'Workshop'
   confirmed: boolean
   held?: boolean
 }

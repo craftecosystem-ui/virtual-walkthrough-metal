@@ -13,7 +13,7 @@ import { fieldOf, stoneApi, type Studio } from './api'
 import { SlotMap } from './SlotMap'
 
 const STAND = { plinth: 'plinth', low: 'low base', floor: 'on the floor', wall: 'against the wall', altar: 'altar' }
-const LICENCE_NOTE: Record<string, string> = { CC0: 'Free to use. No credit required, but we give it.', 'CC BY 4.0': 'Free to use with credit and a link to the original.', Workshop: 'Made or lent by the workshop, shown with its permission.' }
+const LICENCE_NOTE: Record<string, string> = { CC0: 'Free to use. No credit required, but we give it.', 'CC BY 4.0': 'Free to use with credit and a link to the original.', 'Public domain': 'Only when the museum that holds the work marks it so on its own page. Name the museum and link to that page.', Workshop: 'Made or lent by the workshop, shown with its permission.' }
 type TextKey = keyof typeof TEXT_MAX
 type NumKey = keyof typeof RANGE
 
@@ -142,7 +142,7 @@ export function PieceEditor({ piece, isNew, studio, user, onDraft, onSaved, onBa
           <Field group label="Licence" required error={of('license')} hint={p.license ? LICENCE_NOTE[p.license] : undefined}>{(w) => <Select {...w} value={p.license ?? ''} onChange={(license) => edit({ license })} options={LICENSES.map((v) => ({ value: v, label: v, description: LICENCE_NOTE[v] }))} />}</Field>
           {text('credit', 'Credit', { required: true, hint: 'Who made the scan, and who keeps the original.' })}
         </div>
-        {text('source', 'Link to the original', { type: 'url', hint: 'Needed for CC BY. Starts with https://' })}
+        {text('source', 'Link to the original', { type: 'url', hint: 'Needed for CC BY and public domain. Starts with https://' })}
       </section>
 
       <section className="card">

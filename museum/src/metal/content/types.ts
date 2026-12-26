@@ -4,7 +4,7 @@ import type { Piece } from '../world/collection'
 export type Hour = 'day' | 'gold' | 'night'
 export type OpeningHour = Hour | 'local'
 export type License = NonNullable<Piece['license']>
-export const LICENSES: readonly License[] = ['CC0', 'CC BY 4.0', 'Workshop']
+export const LICENSES: readonly License[] = ['CC0', 'CC BY 4.0', 'Public domain', 'Workshop']
 
 export interface Dims { w: number; h: number; d: number; triangles: number; bytes: number; foot?: number[][]; points?: number[][] }
 

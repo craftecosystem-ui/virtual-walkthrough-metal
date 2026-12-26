@@ -43,7 +43,7 @@ interface StoneContent {
 | Rule | Effect |
 | --- | --- |
 | Two pieces in one place, too tall, into a wall, pillar or neighbour, a room or piece nobody can reach (`fit.ts`) | blocks publishing |
-| No model, licence or credit; CC BY without a link; model over 60 MB | blocks publishing |
+| No model, licence or credit; CC BY or public domain without a link; model over 60 MB | blocks publishing |
 | Ivory, tusk, bone, horn, antler, coral | blocks publishing |
 | `held` | leaves the public museum as soon as it is saved, and no older release brings it back. An admin lifts it with a material, a confirmation and a reason |
 | Wider than its stand, over 20 MB, unconfirmed facts | a note, no block |
