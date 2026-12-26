@@ -1,8 +1,8 @@
 {
  "room": "crown",
  "exposure": 0,
- "samples": 96,
- "seconds": 420,
+ "samples": 80,
+ "seconds": 300,
  "sun": [
   285,
   3
@@ -13,7 +13,7 @@
  "look": "AgX - Medium High Contrast",
  "shots": [
   {
-   "name": "south-door",
+   "name": "door",
    "eye": [
     0,
     66.44,
@@ -24,7 +24,8 @@
     67.41999999999999,
     0
    ],
-   "fov": 78
+   "fov": 78,
+   "judge": "door"
   },
   {
    "name": "beside",
@@ -71,7 +72,22 @@
     1600,
     900
    ],
-   "samples": 128
+   "samples": 128,
+   "judge": "middle"
+  },
+  {
+   "name": "night",
+   "eye": [
+    -3.4,
+    66.44,
+    2.6
+   ],
+   "at": [
+    8,
+    68.22,
+    -3.5
+   ],
+   "fov": 82
   },
   {
    "name": "hands",
@@ -91,25 +107,36 @@
     900
    ],
    "samples": 128
-  },
-  {
-   "name": "ring",
-   "eye": [
-    0.95,
-    66.86999999999999,
-    1.3
-   ],
-   "at": [
-    0.34,
-    67.52,
-    0
-   ],
-   "fov": 42,
-   "size": [
-    1600,
-    900
-   ],
-   "samples": 128
   }
+ ],
+ "web": true,
+ "bake": {
+  "samples": 24,
+  "size": 2048
+ },
+ "captures": [
+  {
+   "file": "cap-1.npy",
+   "at": [
+    0,
+    67.02,
+    5.6
+   ],
+   "samples": 20,
+   "wide": 2048
+  }
+ ],
+ "skip": [
+  "ec12fc2c",
+  "dbdf5dff",
+  "d84f0239",
+  "7aae42d3",
+  "596a42bd",
+  "80446812",
+  "42bbd99b",
+  "de059263",
+  "0f5e1ad4",
+  "6a04aa6f",
+  "c4377b02"
  ]
 }

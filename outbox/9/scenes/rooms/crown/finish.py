@@ -26,5 +26,5 @@ if __name__ == "__main__":
     hull = {"axis": [0, 0], "profile": [[WALL_AT, FLOOR], [WALL_AT, round(FLOOR + 1.05, 3)], [30.0, round(FLOOR + 5.6, 3)]]}
     stands = {f"{ME}-{k}": {"top": round(v, 3)} for k, v in info["tops"].items()}
     names = {str(v) for v in np.load(ready / "room.web")["names"]}
-    web.room(ME, {k: v for k, v in table.items() if k in names}, info["captures"], hull, [], stands=stands, beams=_m.beams(info["lights"]), open=True)
+    web.room(ME, {k: v for k, v in table.items() if k in names}, info["captures"], hull, [], stands=stands, beams=_m.beams(info["lights"]), open=True, moves=info["moves"], polished={"skins": ["floor"], "y": FLOOR})
     print("room.json", len(names), "skins,", len(info["lights"]), "lamps,", len(stands), "stands")
