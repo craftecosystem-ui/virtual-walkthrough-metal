@@ -663,12 +663,20 @@ def scale(w, hh, wide, high, seed, much=.42):
         side = ((X - ix * px[0]) * np.cos(a) + (Y - iy * px[1]) * np.sin(a)) / np.maximum(d, 1e-6)  # 1 at that side, inside the plate
         lifted = np.clip(side, 0, 1)
         far = min(.030, .35 / math.sqrt(count))
-        body = (.24 + .30 * tag[label, 2]) * (1 - .30 * lifted * np.exp(-d / (.35 * far)))
+        body = (.26 + .52 * tag[label, 2] ** 1.3) * (1 - .30 * lifted * np.exp(-d / (.35 * far)))
         gap = .0007 + .0009 * tag[label, 3]
         inside = there & (d > gap)
         glow = np.where(inside, np.minimum(glow, 1) * body if count > 1000 else body, glow)
         glow = np.where(there & ~inside, np.maximum(glow, .8) * (1.05 + .75 * lifted), glow)
         h = h + inside * up * (.45 + .55 * tag[label, 4] + 1.0 * lifted * np.exp(-d / far))
+    # what lies between and on the plates is no even paint: a first thin film in small flakes, grains that stick, pores of it already gone
+    film, small = [near(n, X, Y)[0] for n in (26000, 90000)]
+    lot = rng.random((2, 1 + max(film.max(), small.max())))
+    thick = np.clip(.5 + .5 * broad(.07, 6), 0, 1)
+    skin = 1 - .34 * lot[0][film] * thick - .16 * lot[1][small]
+    speck = crumbs(w, hh, wide, high, seed + 8)
+    skin = skin * (1 - .55 * smooth(.24, .34, speck)) * (1 + .30 * smooth(.20, .32, -speck) * (glow < .8)) * (1 + .22 * speck)
+    glow, h = glow * skin, h + .00012 * lot[0][film] * thick + .0011 * smooth(.24, .34, speck)
     return glow, h, broad(.05, 2) * .75 + broad(.025, 3) * .45 + broad(.16, 4) * .4 + crumbs(w, hh, wide, high, seed + 5)
 
 
@@ -687,7 +695,7 @@ def hotbell(t):
         y, x = (np.arange(hh) + .5) / hh * high, (np.arange(w) + .5) / w * wide
         X, Y = np.meshgrid(x, y)
         glow, h, clings = scale(w, hh, wide, high, 460 + 10 * k)
-        g = heat((below + Y) / whole) * (1 + .10 * np.sin(2 * np.pi * X / wide + 2.1 * (below + Y) + k))
+        g = heat((below + Y) / whole) * (1 + .20 * np.sin(2 * np.pi * X / wide + 2.1 * (below + Y) + k))
         if k in (1, 2):  # the frieze, between this part's lower ring and the row of points above it
             n = max(6, int(round(wide / .098)))
             u = (X / wide * n) % 1 - .5

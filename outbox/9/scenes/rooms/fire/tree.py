@@ -592,7 +592,7 @@ def bell(s, lights, R=1.40, base=1.05):
     g = math.radians(262)  # its light falls out of the open side on the brick, the cope and the ladle above
     lights.append(dict(name="bellglow", kind="AREA", at=(1.75 * math.sin(g), base + .60, -1.75 * math.cos(g)), to=(3.2 * math.sin(g), base + .45, -3.2 * math.cos(g)), power=110, colour=(1, .12, .012), size=(1.3, .5), spread=175))
     # and back on the lip of the pit, the broken faces of the cope and its foot
-    lights.append(dict(name="bellrim", kind="AREA", at=(1.95 * math.sin(g), base + .30, -1.95 * math.cos(g)), to=(.6 * math.sin(g), base + .55, -.6 * math.cos(g)), power=55, colour=(1, .12, .012), size=(1.9, .4), spread=165))
+    lights.append(dict(name="bellrim", kind="AREA", at=(1.95 * math.sin(g), base + .30, -1.95 * math.cos(g)), to=(.6 * math.sin(g), base + .55, -.6 * math.cos(g)), power=42, colour=(1, .12, .012), size=(1.9, .4), spread=165))
     a = math.radians(298)  # and on the arches beside it, as far as the cope lets it out
     lights.append(dict(name="bellbrick", kind="AREA", at=(1.8 * math.sin(g), base + .9, -1.8 * math.cos(g)), to=(1.8 * math.sin(g) + 10 * math.sin(a), base + 2.3, -1.8 * math.cos(g) - 10 * math.cos(a)), power=400, colour=(1, .12, .012), size=(1.1, .5), spread=80))
     return y + .48
@@ -743,7 +743,7 @@ def build(q, lights):
     aim = unit(np.array([p[0], F + .40, p[2]]) - c - [0, 3.45, 0])
     rod(q, "walllamp", "blackiron", c + [0, 3.52, 0], c + [0, up + .02, 0], .012, 8)
     spun(q, "walllamp", "blackiron", [(.095, 0), (.088, -.06), (.045, -.13), (.016, -.16), (0, -.16)], c + [0, 3.45, 0] + aim * .10, aim, 24)
-    lights.append(dict(name="work", kind="SPOT", at=c + [0, 3.45, 0] + aim * .05, to=c + [0, 3.45, 0] + aim * 3, power=1250, colour=(1, .92, .80), size=.04, wide=19, blend=.8))
+    lights.append(dict(name="work", kind="SPOT", at=c + [0, 3.45, 0] + aim * .05, to=c + [0, 3.45, 0] + aim * 3, power=2100, colour=(1, .92, .80), size=.04, wide=15, blend=.8))
     s, L = Parts(), []
     lip = bell(s, L)
     c = ladle(s, L, lip)
