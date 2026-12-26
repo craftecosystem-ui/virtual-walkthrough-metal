@@ -13,6 +13,7 @@ export const useDaylight = () => useSyncExternalStore((f) => { subs.add(f); retu
 export const daylight = () => state
 const height = () => sunHeight(state.live ? new Date() : atHour(new Date(), state.hours), state.place.lat, state.place.lon)
 export function shine(slow = true) { if (!engine) return; if (!HOURS_OPEN) return engine.setHour('gold'); if (state.fixed) return engine.setHour(state.fixed); const h = height(); engine.shine(lightAt(h), hourAt(h), slow) }
+export function bringBack(was: Pick<Daylight, 'live' | 'fixed' | 'hours'>) { put({ live: was.live, fixed: was.fixed, hours: was.live ? hoursOf(new Date()) : was.hours }) }
 export function openDaylight(e: Engine, fixed: Hour | null | 'keep') {
   engine = e; let place = placeOf()
   try { const p = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Place | null; if (p && Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180) place = { lat: p.lat, lon: p.lon, name: '', exact: true } } catch { }
