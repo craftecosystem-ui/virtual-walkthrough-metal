@@ -14,7 +14,7 @@ BUDDHA, BASE = 2.2, .78                                   # metres outwards from
 QUIET = 1.95                                              # the ring at which every line of the floor ends
 # works by stand: bearing from the bell's own, height of the seat
 BAYS = {7: (-101, 1.14), 9: (-82, 1.28), 3: (-64, 1.12), 6: (-46, 1.14), 5: (-13, 1.18), 8: (40, 1.16), 4: (59, .90), 2: (76, 1.16), 10: (97, .98)}
-WIDE = {4: .47, 3: .47, 10: .23, 8: .34, 7: .34, 6: .32, 9: .20, 5: .20, 2: .26}  # half the width of the seat, .33 for the others
+WIDE = {4: .47, 3: .47, 10: .23, 8: .34, 7: .34, 6: .32, 9: .165, 5: .19, 2: .26}  # half the width of the seat, .33 for the others
 BIG = {8: 2.4, 7: 2.0, 6: 2.2}                            # enlargements behind the true piece
 
 

@@ -127,7 +127,7 @@ def flash(i, p, t, high):
         G[:, [0, -1]] -= n[[0, -1]] * .005
         N_ = normals(G)
         N_ = N_ * np.where(np.einsum("ijk,jk->ij", N_, n) < 0, -1.0, 1.0)[..., None]
-        q.add("seams", "seam", G, N_, unroll(G, np.stack([np.r_[0, np.cumsum(np.linalg.norm(np.diff(A, axis=0), axis=1))][None] + 0 * G[..., 0], np.linspace(0, .05, 6)[:, None] + 0 * G[..., 0]], -1)), faces(*G.shape[:2]))
+        q.add("seams", f"cloth{i * 3 % 5 % 2}", G, N_, unroll(G, np.stack([np.r_[0, np.cumsum(np.linalg.norm(np.diff(A, axis=0), axis=1))][None] + 0 * G[..., 0], np.linspace(0, .05, 6)[:, None] + 0 * G[..., 0]], -1)), faces(*G.shape[:2]))
 
 
 def joined():
@@ -147,10 +147,10 @@ def joined():
                     if (at < V_[1]).all() and (at > V_[-3]).all():
                         ways.append(np.array([np.interp(-at, -c, DOWN) for c in V_.T]))
         for t in ways:
-            flash(i, p, t, .0026)
+            flash(i, p, t, .0022)
         if i % 3 == 1:
             v = np.linspace(cuts[0] + .01, cuts[2] - .01, 40)
-            flash(i, np.full(40, .27 if i % 2 else .73), v, .0026)
+            flash(i, np.full(40, .27 if i % 2 else .73), v, .0022)
         for _ in range(2 if i % 2 else 1):
             wide, high = dice.uniform(.05, .11, 2)
             p0, t0 = dice.uniform(.16, .84), dice.uniform(.18, .86)
@@ -260,7 +260,7 @@ def bays():
             to = at + UP * (h + .11) - (p - at - UP * (h + .11)) * 1.0 + UP * 1.70   # its lower edge ends at his feet: the block throws no shadow
             turned(q, "holders", "iron", soft([(.10, -h - .11), (.10, -h - .09), (.035, -h - .05), (.018, -h + .1), (.014, -.06), (.014, -.02)], .004), p, 20)
             hood(p, unit(to - p))
-            H.light("work", "SPOT", p + unit(to - p) * .06, 250, (1, .90, .76), size=.045, to=to, wide=74, blend=1.0)
+            H.light("work", "SPOT", p + unit(to - p) * .06, 200, (1, .90, .76), size=.045, to=to, wide=74, blend=1.0)
             lamp(at - out * 2.2 - side * 1.5 + UP * (h + 2.4), aim, k, wide)
             continue
         lamp(at - out * 2.35 + side * e * 1.35 + UP * (h + 2.7), aim, k, wide)
@@ -405,7 +405,7 @@ if __name__ == "__main__":
     for n in BAYS:                                        # the riser, and the slit behind it
         out = unit(SPOTS[n] - np.array(C))[[0, 2]]
         side = np.array([-out[1], out[0]])
-        r = WIDE.get(n, .33) + .12
+        r = WIDE.get(n, .33) + (.12 if WIDE.get(n, .33) > .3 else .06)
         deep = .95 if r > .4 else r + .10
         round_ = [side * r * math.sin(k * math.pi / 8) - out * r * math.cos(k * math.pi / 8) for k in range(-4, 5)]
         seats.append(dict(what=f"the riser under bronze-{n}", floor=0, high=round(tops[n], 2), poly=[[round(float(v), 3) for v in SPOTS[n][[0, 2]] + p] for p in [*round_, side * r + out * deep, -side * r + out * deep]]))

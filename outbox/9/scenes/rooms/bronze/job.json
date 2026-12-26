@@ -16,6 +16,16 @@
    "fov": 80
   },
   {
+   "name": "middle",
+   "from": [
+    67.5,
+    2.2
+   ],
+   "az": 247.5,
+   "pitch": 4,
+   "fov": 72
+  },
+  {
    "name": "near",
    "from": [
     347.42,
@@ -23,7 +33,19 @@
    ],
    "az": 337.1,
    "pitch": 0,
-   "fov": 66
+   "fov": 66,
+   "judge": "middle"
+  },
+  {
+   "name": "bay",
+   "from": [
+    326.09,
+    7.736
+   ],
+   "az": 310.4,
+   "pitch": -8,
+   "fov": 56,
+   "judge": "middle"
   },
   {
    "name": "mule",
@@ -33,7 +55,42 @@
    ],
    "az": 179.0,
    "pitch": -8,
-   "fov": 54
+   "fov": 54,
+   "judge": "middle"
+  },
+  {
+   "name": "buddha",
+   "from": [
+    16.16,
+    0.64
+   ],
+   "az": 236.6,
+   "pitch": 3,
+   "fov": 54,
+   "judge": "middle"
+  },
+  {
+   "name": "sheng",
+   "from": [
+    309.86,
+    6.834
+   ],
+   "az": 293.3,
+   "pitch": -8,
+   "fov": 54,
+   "judge": "middle"
+  },
+  {
+   "name": "ding",
+   "from": [
+    231.66,
+    6.06
+   ],
+   "az": 246.6,
+   "pitch": -8,
+   "fov": 54,
+   "judge": "middle"
   }
- ]
+ ],
+ "judge": true
 }
