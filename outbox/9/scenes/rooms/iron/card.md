@@ -51,4 +51,4 @@ An enlargement is not a work. A small plate before it names the number of times,
 
 ## Pictures
 
-All are from this bake: `look-door`, `look-front`, `look-middle`, `look-arms`, `look-holes` (from the marked spot), `look-muse`, `look-bar`, `look-tools`, `look-guard`, `look-mace`, `look-helmet`, `look-floor`.
+All are from this bake: `look-middle`, `look-arms`, `look-bar`, `look-tools`, `look-guard`, `look-mace`, `look-helmet`, `look-floor`. Pictures with the work in the middle are not shown until its licence is clear.
