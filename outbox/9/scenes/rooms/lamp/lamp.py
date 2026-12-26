@@ -279,17 +279,17 @@ def works(R, side):
                 R.tube("v-rim", np.stack([e(v) for v in np.linspace(0, 1, 15)]), np.linspace(.024, .007, 15), 8, dens=.4)
                 R.turned("v-rim", half(1e-9, .010, 6), o + [0, .03, 0], 10, dens=.2)
             look = n
-            if k == 1:  # the goal looks half way towards the door, so that its outline is read from there
+            if k == 1 and side == "east":  # the Ganesha looks half way towards the door, so that its outline is read from there; the Buddha looks straight before him
                 d = unit((pt(16.9, 14.6, 0) - pt(s["at"], s["a"], 0)))
                 look = unit(n * .55 + d * .45)
             guest(R, side, no, q, look)
-            lit(R, q, w[1], w[2], look, 1 if k % 2 else -1, 1.35 if k == 1 else 1, w[0])
+            lit(R, q, w[1], w[2], look, 1 if k % 2 else -1, 1.7 if k == 1 else 1.1, w[0])
         if k == 1:  # the flames of the goal are a live lamp too
             light(R, p + n * -.55 + [0, .55, 0], pt(20.3, s["a"], Y + s["y"] + .5), 5, (1, .66, .34), 150, (.3, .1))
         big = k == 1  # light of the flames on bowl and rubbed metal: in the bake alone
         for e in (-1, 1):
-            light(R, p + n * -.15 + t * e * .75 + [0, .30, 0], pt(20.4, s["a"] + e * s["w"] * M * .4, Y + s["y"] + .75), (26 if big else 17), (1, .62, .30), 150, (.12, .12), True)
-        light(R, p + n * 1.7 + [0, .9, 0], p + [0, -.45, 0], (24 if big else 16), (1, .72, .44), 90, (.9, .25), True)
+            light(R, p + n * -.15 + t * e * .75 + [0, .30, 0], pt(20.4, s["a"] + e * s["w"] * M * .4, Y + s["y"] + .75), (15 if big else 11), (1, .62, .30), 150, (.12, .12), True)
+        light(R, p + n * 1.7 + [0, .9, 0], p + [0, -.45, 0], (15 if big else 11), (1, .72, .44), 90, (.9, .25), True)
     for k, a in enumerate(NICHES):
         no = k + 1
         n = pt(1, a, 0)
@@ -312,11 +312,11 @@ def glow(R):
     for a in np.arange(A0 + 2, A1 - 1, 4.2):
         h = float(rim(a))
         r = float(wall(h))
-        many = 1 + .7 * max(math.exp(-((a - s["a"]) / 4.5) ** 2) for s in SPOUTS) + .35 * float(smooth(27, 37, a) * smooth(62, 52, a))
+        many = 1 + .7 * max(math.exp(-((a - s["a"]) / 4.5) ** 2) for s in SPOUTS) + .10 * float(smooth(27, 37, a) * smooth(62, 52, a))
         room_ = float(np.clip((roof(r) - h) / 2.2, .12, 1))
         for b in (a - 1.05, a + 1.05):  # close together, or their mirror images in the brass show steps
             q = float(rim(b))
-            light(R, pt(float(wall(q)) - .55, b, Y + q + .32), pt(19.0, b, Y + .1), 2.7 * many, (1, .74, .45), 170, (1.1, .45), True)
+            light(R, pt(float(wall(q)) - .55, b, Y + q + .32), pt(19.0, b, Y + .1), 2.1 * many, (1, .74, .45), 170, (1.1, .45), True)
         light(R, pt(r - .50, a, Y + h + .10), pt(17.2, a, Y + 5.8), 9 * many * room_, (1, .78, .52), 165, (1.5, .40), True)
         light(R, pt(r + .34, a, Y + h + .05), pt(21.5, a, Y + h + 1.0), 15 * float(np.clip((roof(21) - h - .45) / 1.1, 0, 1)), (1, .92, .78), 150, (1.5, .14), True)
     for a in np.arange(A0 + 5, A1 - 3, 7.0):
@@ -406,7 +406,7 @@ SHOTS = {
     "door": (v(16.9, 14.6, 1.62), v(18.3, 44, 1.80), 84),
     "middle": (v(15.6, 24.5, 1.62), v(18.3, 41, 1.85), 78),
     "sword": (v(16.75, SPOUTS[2]["a"] - 1.6, 1.60), v(18.6, SPOUTS[2]["a"] + .3, 1.38), 66),
-    "ganesha": (v(16.25, G_["a"] + 1.8, 1.62), v(18.6, G_["a"] - .3, 1.85), 70),
+    "ganesha": (v(16.42, G_["a"] - 4.1, 1.62), v(17.9, G_["a"] + .5, 1.88), 66),
     "west": (v(16.9, 14.6, 1.62) * W_, v(18.3, 44, 1.80) * W_, 84),
     "buddha": (v(16.20, G_["a"] - 2.4, 1.62) * W_, v(18.6, G_["a"] + .3, 1.85) * W_, 70),
     "tree": (v(16.5, SPOUTS[3]["a"] + 1.5, 1.60), v(18.6, SPOUTS[3]["a"] - .2, 1.50), 62),

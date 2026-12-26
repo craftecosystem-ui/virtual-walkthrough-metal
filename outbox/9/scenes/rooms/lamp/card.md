@@ -6,7 +6,7 @@
 
 **St Fillan's Bell**, `11c7bd3d`, is a church's bell: raised, never struck, in no game, alone in a quiet niche with one calm light and a brighter ground.
 
-**The goals.** East: Ganesha, `83f15d05`. West: the Buddha enthroned on a naga, `de8310ea`. Behind them there is no soot: the wall is rubbed clean and mirrors softly. Behind the lamps the wall is black, as a flame leaves it. The label says that the museum made this difference.
+**The goals.** East: Ganesha, `83f15d05`, turned half way towards the door. West: the Buddha enthroned on a naga, `de8310ea`. Behind them there is no soot: the wall is rubbed clean and mirrors softly. Behind the lamps the wall is black, as a flame leaves it. The label says that the museum made this difference.
 
 | | |
 |---|---|
