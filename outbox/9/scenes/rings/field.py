@@ -123,11 +123,11 @@ class Field(Ring):
                         far.append((*polar(q, s * a), np.clip(.70 + .22 * edge, .70, 1.16) * rng.uniform(.90, 1.08) * (1 if out else .84)))
             # single stalks along the mown way and along the walk
             c = A0 + (k + .5) * STEP
-            for q in np.arange(19.7, 23.3, .125):
+            for q in np.arange(19.7, 23.3, .150):
                 for x in (-1, 1):
                     w = .82 if q < 22.0 else 1.02 * math.sqrt(max(0, 1 - ((q - 22.4) / 1.0) ** 2)) + .04
                     near.append((*polar(q + rng.uniform(-.04, .04), s * rad(c + x * (w + rng.uniform(-.03, .16)) / q / rad(1))), rng.uniform(.55, .95)))
-            for g in np.arange(A0 + k * STEP + .8, A0 + (k + 1) * STEP - .8, .34):
+            for g in np.arange(A0 + k * STEP + .8, A0 + (k + 1) * STEP - .8, .42):
                 if abs(g - c) * rad(1) * 19.7 > .85:
                     near.append((*polar(19.68 + rng.uniform(-.08, .12), s * rad(g)), rng.uniform(.55, .95)))
         up = np.array([0, 1.0, 0])
@@ -148,10 +148,10 @@ class Field(Ring):
             e = np.array([math.cos(m), 0, math.sin(m)])
             t = np.array([0, .45, .80, 1.0])
             L = np.array([x, 0, z]) + (t * h)[:, None] * up + (bow * h * t ** 2.4)[:, None] * e
-            self.add("iron", swing.tube(L, np.array([.0036, .0032, .0026, .0022]), 3), "stalks", .25)
+            self.add("iron", swing.tube(L, np.array([.0060, .0054, .0046, .0038]), 3), "stalks", .25)
             d = unit(L[-1] - L[-2])
             K = L[-1] + d * np.array([0, .030, .085, .135])[:, None] + e * np.array([0, .003, .016, .036])[:, None]
-            self.add("ear", swing.tube(K, np.array([.003, .0088, .0078, .0008]), 4), "stalks", .25)
+            self.add("ear", swing.tube(K, np.array([.005, .0125, .0110, .0020]), 4), "stalks", .25)
 
     def ridge(self, s, k):
         """The edge between two folds: a blade of tin standing on the floor, light behind it on both sides."""
@@ -267,6 +267,10 @@ class Field(Ring):
                 p = v[0]
                 self.add("felt", (p, v[1], np.stack([p[:, 0], -p[:, 2]], 1), v[3]), "stands", 1.2)
             self.tops[q["id"]] = {"top": h - .010}
+            # a small lamp of its own for every work, from above the walk, so that it is seen from the door
+            f = np.array([math.sin(m), -math.cos(m)]) * (1 if r > 17 else -1)
+            p = np.array([q["x"], q["z"]]) - f * 1.7
+            self.light("each", "SPOT", [p[0], min(5.6, float(lifted(math.hypot(*p))) - .25), p[1]], 520, (1, .90, .76), .04, [q["x"], h + .08, q["z"]], wide=15, blend=.6)
 
     def build(self):
         for s in (1, -1):

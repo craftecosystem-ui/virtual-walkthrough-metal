@@ -1260,12 +1260,12 @@ def field_grain(name):
     a, b = ImageDraw.Draw(A), ImageDraw.Draw(B)
     rng = np.random.default_rng(5)
     at = lambda p: [(float(x) * C.W * k / w, float(y) * C.H * k / h) for x, y in p]
-    for i in range(22):
-        x0, tall = .05 + .52 * (i + rng.uniform(.1, .9)) / 22, rng.uniform(.80, 1.02)
+    for i in range(15):
+        x0, tall = .05 + .52 * (i + rng.uniform(.2, .8)) / 15, rng.uniform(.80, 1.02)
         bow = np.clip(rng.normal(0, .05), -(x0 - .035) * .8, (.585 - x0) * .8)
         t = np.linspace(0, 1, 16)
         L = np.stack([x0 + bow * t ** 2.2, t * tall], 1)
-        a.line(at(L), fill=int(rng.uniform(120, 200)), width=int(.0042 / px * k))
+        a.line(at(L), fill=int(rng.uniform(120, 200)), width=int(.0085 / px * k))
         if rng.random() < .55:  # a blade of leaf
             q, d = L[5 + i % 4], rng.choice([-1, 1]) * rng.uniform(.03, .06)
             if .03 < q[0] + d < .59:
@@ -1276,9 +1276,13 @@ def field_grain(name):
             for s_ in (-1, 1):
                 c = L[-1] + e * (j + .5 * (s_ > 0)) / 9
                 d = e / 9
-                b.polygon(at([c, c + d * .5 + n * s_ * .0085, c + d * 1.5 + n * s_ * .0060, c + d * 1.1]), fill=int(150 + 80 * (j % 2) + 20 * s_))
+                b.polygon(at([c, c + d * .5 + n * s_ * .0130, c + d * 1.5 + n * s_ * .0095, c + d * 1.1]), fill=int(150 + 80 * (j % 2) + 20 * s_))
                 f = c + d * 1.4 + n * s_ * .005
                 b.line(at([f, f + e * .42 + n * s_ * .012]), fill=140, width=2)
+    # the foot of a tuft is a closed bundle: no single stalks there to flicker from afar
+    for i in range(30):
+        x0, tall = .04 + .54 * (i + rng.uniform(.1, .9)) / 30, rng.uniform(.18, .46)
+        a.polygon(at([(x0 - .0065, 0), (x0 + .0065, 0), (x0 + .004, tall * .6), (x0 + rng.normal(0, .025), tall), (x0 - .004, tall * .6)]), fill=int(rng.uniform(60, 130)))
     down = lambda q: np.asarray(q.resize((C.W, C.H), Image.LANCZOS), np.float32) / 255
     a, b = down(A), down(B)
     full = np.maximum(a > .16, b > .16).astype(np.float32)
