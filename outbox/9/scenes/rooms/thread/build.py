@@ -116,9 +116,11 @@ def light():
         a = TAU * i / 6
         H.light("pool", "SPOT", c + np.array([math.sin(a) * .5, 4.9, -math.cos(a) * .5]), 30, (1, .50, .18), size=.3, to=c + np.array([math.sin(a) * 2.3, 0, -math.cos(a) * 2.3]), wide=60, blend=1.0)
     for e in (-1, 1):                                     # high and to either side: for the threads and the broken clay
-        H.light("great", "SPOT", at(MOULD, e * 2.8, 3.6, 5.6), 1000 if e > 0 else 420, WARM, size=.10, to=at(MOULD, 0, .3, 2.25), wide=32, blend=.8)
-        H.light("great", "SPOT", at(CORE, e * 3.0, 3.4, 5.4), 900 if e < 0 else 320, WARM, size=.10, to=at(CORE, -e * .3, 0, 2.35), wide=52, blend=.8)
+        H.light("great", "SPOT", at(MOULD, e * 2.6, 4.4, 4.6), 1500 if e > 0 else 650, WARM, size=.10, to=at(MOULD, 0, .3, 2.1), wide=54, blend=.6)
+        H.light("great", "SPOT", at(CORE, e * 3.0, 3.4, 5.4), 900 if e < 0 else 320, WARM, size=.10, to=at(CORE, -e * .3, 0, 2.1), wide=64, blend=.8)
         H.light("great", "SPOT", at(NET, e * 3.0, 3.2, 5.6), 700 if e > 0 else 300, WARM, size=.10, to=at(NET, 0, 0, 3.1), wide=48, blend=.8)
+    for e in (-1, 1):                                     # low and wide, as from the glowing thread on the floor: the belly of the mould and its shards
+        H.light("belly", "AREA", at(MOULD, e * 1.7, 3.3, .25), 60, (1, .66, .38), size=(1.2, .3), to=at(MOULD, e * .7, .6, 1.3), spread=120)
     H.light("inside", "POINT", at(MOULD, 0, .30, 2.45), 45, WARM, size=.12)   # so that the hollow is warm, not black
     H.light("inside", "POINT", at(NET, 0, 0, 3.2), 9, WARM, size=.1)
     for i in range(24):                                   # what makes the one thread shine: narrow light along the wall
