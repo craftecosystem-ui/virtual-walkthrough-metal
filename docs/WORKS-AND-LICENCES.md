@@ -25,12 +25,13 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Gold Bell | 11 | 5 | 6 | 0 |
 | Lamp | 38 | 29 | 9 | 24 |
 | The Dancer, crown | 12 | 12 | 0 | 6 |
-| House | 37 | 26 | 11 | 6 |
+| House | 40 | 26 | 14 | 6 |
+| Market | 11 | 8 | 3 | 0 |
 | Fire | 9 | 6 | 3 | 0 |
 | Body | 24 | 13 | 11 | 0 |
 | Sky | 6 | 5 | 1 | 0 |
 | Voice | 42 | 11 | 31 | 13 |
-| **All** | **260** | **165** | **95** | **61** |
+| **All** | **274** | **173** | **101** | **61** |
 
 <!-- /works:count -->
 
@@ -141,6 +142,12 @@ Name the author, link the licence, say what was changed. These are the works und
 | Lamp | [Oil lamp with a theatre mask](https://sketchfab.com/3d-models/d98fb929837f4020bc9530197cab47ea) | Giravolt | Museu d'Història de Cambrils |
 | Lamp | [Holder for a rushlight](https://sketchfab.com/3d-models/5f677163ba284fc39351dacfd80a311d) | Storiel | Storiel, Bangor |
 | Lamp | [Miner's safety lamp with a firestone](https://sketchfab.com/3d-models/cbf81e09fcf34b64b2e744ab9f3affc3) | Anna Bashuk | Nederlands Mijnmuseum, Heerlen |
+| House | [Hand warmer](https://sketchfab.com/3d-models/81318f954b8945cc969ed7601bbf8ecb) | The Hunt Museum | The Hunt Museum, Limerick |
+| House | [Vase with two handles](https://sketchfab.com/3d-models/00cf0e30ea9340c1807ca37b41daae98) | The Hunt Museum | The Hunt Museum, Limerick |
+| House | [Tobacco box from a shipwreck](https://sketchfab.com/3d-models/28bb33a1fad64adb84efc191704371f2) | Ernie de Jonge, Stichting Maritieme Archeologie | Museum Batavialand, Lelystad |
+| Market | [Counterweight (aequipondium) of a large public balance](https://sketchfab.com/3d-models/501973340f474d82b456721e4fb7f00d) | Museu Nacional Arqueològic de Tarragona (optimised by M. Mercè Grau Salvat from a model by Global Digital Heritage) | Museu Nacional Arqueològic de Tarragona |
+| Market | [Wawel padlock](https://sketchfab.com/3d-models/bd1e90530ce9466eac232534cdaa05f8) | Virtual Museums of Małopolska | Marcin Mikuła Locksmithing Museum in Świątniki Górne |
+| Market | [Arithmometer, a calculating machine](https://sketchfab.com/3d-models/b20242a4d2e7445dbf3e6b03f59d554c) | Regional Digitalisation Lab, Małopolska Institute of Culture in Kraków, Virtual Museums of Małopolska project | Jagiellonian University Museum, Collegium Maius |
 
 <!-- /works:by -->
 

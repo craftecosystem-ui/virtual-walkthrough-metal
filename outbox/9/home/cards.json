@@ -131,6 +131,19 @@
    "alt": "Metal vessels on cushions along a wide swing hung from chains, in a red-floored room with small fires glowing in the walls"
   },
   {
+   "id": "market",
+   "file": "market.webp",
+   "size": [
+    1280,
+    720
+   ],
+   "source": "outbox/9/scenes/rooms/market/pictures/door.jpg",
+   "kind": "wide view",
+   "name": "The Market",
+   "line": "A lane between walls of brass and copper vessels, with bright cloths and great scales overhead.",
+   "alt": "A curved lane paved with stone between walls of stacked brass, copper and tinned vessels, under hanging cloths of orange, blue and red; small works stand in lit niches"
+  },
+  {
    "id": "voice",
    "file": "voice.webp",
    "size": [
@@ -199,15 +212,6 @@
    "take": "pictures/window.jpg of the last bake."
   },
   {
-   "id": "market",
-   "name": "The Market",
-   "why": "picture with its accepted bake",
-   "kind": "wide view",
-   "line": "A curved lane of booths, where metal weighs, locks and pays.",
-   "alt": "A curved lane between cream walls and dark blue steel: open booths, shut doors with bars, and small cabinets of drawers that carry the works",
-   "take": "pictures/door.jpg of the last bake, with real works on the cabinets in front."
-  },
-  {
    "id": "field",
    "name": "The Field",
    "why": "picture with its accepted bake",
@@ -262,7 +266,7 @@
    "take": "The map open in a room, with the own place marked on it.",
    "line": "The map shows where you are and takes you to any room that is open.",
    "alt": "The map of the museum open over a room, with the visitor’s place marked on it",
-   "waits": "to be taken in the version that opens: today it still marks Sky, Field, Market and the Round as closed"
+   "waits": "to be taken in the version that opens, when all its rooms are open"
   },
   {
    "id": "f-languages",
