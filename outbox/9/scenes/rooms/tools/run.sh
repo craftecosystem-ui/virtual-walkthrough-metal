@@ -25,6 +25,7 @@ which_rooms() {
       echo "$r: the same job.json as on rooms/9, left alone"
       continue
     fi
+    python3 "$TOOLS/stages.py" "$r" "$f" > /dev/null
     names+=("$r")
     parts+=("{\"room\":\"$r\",\"part\":\"0/2\",\"name\":\"1\"}")
     python3 -c "import json,sys; sys.exit(len(json.load(open(sys.argv[1]))['shots']) < 2)" "$f" && parts+=("{\"room\":\"$r\",\"part\":\"1/2\",\"name\":\"2\"}")
@@ -73,6 +74,10 @@ shapes() {
   (cd "$TOOLS" && python3 lists_test.py | tail -1)
   python3 "$TOOLS/works.py"
   python3 "$TOOLS/baked.py" | tail -1
+  python3 "$TOOLS/stages.py" test
+  python3 "$TOOLS/beams.py" test
+  python3 "$TOOLS/shadows.py" test
+  python3 "$TOOLS/paint.py"
   python3 "$TOOLS/look.py" test
   python3 "$ROOMS_AT/joins/unlit.py" test
   (cd "$TOOLS" && node --test --test-reporter=dot keys/tests/*.test.ts)
@@ -124,6 +129,7 @@ join() {
     mkdir -p "$d"
     cat "$d"/bake-*.txt > "$d/bake.txt" 2> /dev/null || rm -f "$d/bake.txt"
     (cd "$ROOMS_AT/$r" && if [[ -f finish.py ]]; then python3 finish.py; else python3 "$TOOLS/finish.py" "$r"; fi) 2>&1 | tee "$d/finish.txt"
+    { python3 "$TOOLS/beams.py" "$r"; python3 "$TOOLS/shadows.py" "$r"; } 2>&1 | tee "$d/lamps.txt"
     python3 "$TOOLS/count.py" "$METAL_OUT/rooms/$r" "$ROOMS_AT/$r/job.json" 2>&1 | tee "$d/count.txt"
     (cd "$TOOLS" && node "$NINE/design/room-check.mjs" "$METAL_OUT/rooms/$r") > "$d/check.txt" 2>&1 || echo "$r: the check does not hold yet"
     cat "$d/check.txt"
@@ -134,7 +140,7 @@ join() {
       python3 "$TOOLS/trial/sheet.py" "$d/trial" 2>&1 | tee -a "$d/trial.txt" || true
     fi
     cp "$METAL_OUT/rooms/$r/room.json" "$d/"
-    [[ -z ${GITHUB_STEP_SUMMARY:-} ]] || { echo "### $r"; echo '```'; cat "$d/check.txt" "$d/count.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+    [[ -z ${GITHUB_STEP_SUMMARY:-} ]] || { echo "### $r"; echo '```'; cat "$d/check.txt" "$d/lamps.txt" "$d/count.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
   done
 }
 
