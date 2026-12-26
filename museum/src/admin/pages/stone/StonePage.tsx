@@ -53,7 +53,7 @@ export function StonePage({ user }: { user: User }) {
           <Button icon="eye" aria-pressed={preview} onClick={() => setPreview((v) => !v)}>{preview ? 'Close preview' : 'Live preview'}</Button>
           <Button variant="primary" disabled={!s.unpublished && s.live > 0} onClick={async () => { if (await leave()) setPublishing(true) }}>Publish…</Button>
         </>} />
-      <Tabs label="Studio" value={tab} onChange={async (t) => { if (t !== tab && (await leave())) { setFresh(null); go(t) } }} tabs={[{ id: 'pieces', label: 'Sculptures', count: s.pieces.length }, { id: 'film', label: 'Film' }, { id: 'opening', label: 'Opening hour' }, { id: 'releases', label: 'Releases', count: s.releases.length || null }]} />
+      <Tabs label="Studio" value={tab} onChange={async (t) => { if (t !== tab && (await leave())) { setFresh(null); go(t) } }} tabs={[{ id: 'pieces', label: 'Works', count: s.pieces.length }, { id: 'film', label: 'Film' }, { id: 'opening', label: 'Opening hour' }, { id: 'releases', label: 'Releases', count: s.releases.length || null }]} />
       <div className="stone-body">
         <div className="stone-main">
           {tab === 'pieces' && piece ? <PieceEditor key={`${piece.id}:${version}`} piece={piece} isNew={!!fresh} studio={s} user={user} onDraft={setDraftPiece} onSaved={onSaved} onBack={() => { setFresh(null); go('pieces') }} onShow={(p) => withView((h) => h.show(p))} />
@@ -69,7 +69,7 @@ export function StonePage({ user }: { user: User }) {
                 <Button variant="primary" disabled={!draftHour || draftHour === s.opening} onClick={() => act(async () => { await stoneApi.opening(draftHour!); setDraftHour(null); return 'Opening hour saved to the draft' })}>Save opening hour</Button>
               </section>
             ) : <Releases s={s} onRestore={async (n, target) => {
-              const ok = await confirm(target === 'live' ? { title: `Put release ${n} back on show?`, body: 'Visitors see it straight away. It is recorded as a new release, and your draft stays as it is. Pieces on hold are left out.', confirmLabel: 'Put on show' } : { title: `Load release ${n} into the draft?`, body: 'Sculptures, film and opening hour in the draft are replaced. Each piece keeps its history. Visitors see nothing until you publish.', confirmLabel: 'Load into draft', tone: 'warning' })
+              const ok = await confirm(target === 'live' ? { title: `Put release ${n} back on show?`, body: 'Visitors see it straight away. It is recorded as a new release, and your draft stays as it is. Pieces on hold are left out.', confirmLabel: 'Put on show' } : { title: `Load release ${n} into the draft?`, body: 'Works, film and opening hour in the draft are replaced. Each piece keeps its history. Visitors see nothing until you publish.', confirmLabel: 'Load into draft', tone: 'warning' })
               if (ok) void act(async () => { const r = await stoneApi.restore(n, target); return target === 'live' ? `Release ${n} is on show again, as release ${r.release}` : `${r.changed} pieces changed in the draft` })
             }} />}
         </div>
@@ -86,7 +86,7 @@ function PieceList({ s, onOpen, onNew, onSync }: { s: Studio; onOpen: (id: strin
   const live = useMemo(() => new Map((s.livePieces ?? []).map((p) => [p.id, stable(p)])), [s.livePieces])
   const rows = s.pieces.filter((p) => (!room || SLOT_BY_ID[p.slot]?.zone === room) && (show === 'all' || (show === 'hidden' ? !isShown(p) : worst.has(p.id) || p.held)) && `${p.title} ${p.place} ${p.material} ${p.id} ${p.slot}`.toLowerCase().includes(q.trim().toLowerCase()))
   const columns: Column<StonePiece>[] = [
-    { id: 'title', header: 'Sculpture', sortValue: (p) => p.title, cell: (p) => <span className="stone-name"><strong>{p.title}</strong><small className="muted">{[p.place, p.date].filter(Boolean).join(', ') || p.credit}</small></span> },
+    { id: 'title', header: 'Work', sortValue: (p) => p.title, cell: (p) => <span className="stone-name"><strong>{p.title}</strong><small className="muted">{[p.place, p.date].filter(Boolean).join(', ') || p.credit}</small></span> },
     { id: 'room', header: 'Stands in', sortValue: (p) => roomOf(p), cell: (p) => <span className="stone-name"><span>{roomOf(p)}</span><small className="muted mono">{p.slot}</small></span> },
     { id: 'state', header: 'State', cell: (p) => { const w = worst.get(p.id); return p.held ? <Badge tone="danger">On hold</Badge> : !p.visible ? <Badge>Hidden</Badge> : w ? <Badge tone={w.level === 'block' ? 'danger' : 'warn'} title={w.message}>{w.level === 'block' ? 'Needs fixing' : 'Worth a look'}</Badge> : s.live && live.get(p.id) !== stable(p) ? <Badge tone="info">Changed</Badge> : <Badge tone="ok">Ready</Badge> } },
   ]
@@ -98,9 +98,9 @@ function PieceList({ s, onOpen, onNew, onSync }: { s: Studio; onOpen: (id: strin
         <SearchInput value={q} onChange={setQ} placeholder="Search sculptures" label="Search sculptures" />
         <Select aria-label="Room" value={room} onChange={setRoom} clearable placeholder="Every room" options={ZONES.map((z) => ({ value: z.id as string, label: z.name }))} />
         <Segmented label="Show" value={show} onChange={setShow} options={[{ value: 'all', label: 'All' }, { value: 'attention', label: 'To check' }, { value: 'hidden', label: 'Off show' }]} />
-        <Button icon="plus" variant="primary" onClick={onNew}>Add a sculpture</Button>
+        <Button icon="plus" variant="primary" onClick={onNew}>Add a work</Button>
       </div>
-      <DataTable rows={rows} columns={columns} getRowId={(p) => p.id} caption="Sculptures" onRowClick={(p) => onOpen(p.id)} empty={<EmptyState title="Nothing matches" icon="search">Try another room or word.</EmptyState>} />
+      <DataTable rows={rows} columns={columns} getRowId={(p) => p.id} caption="Works" onRowClick={(p) => onOpen(p.id)} empty={<EmptyState title="Nothing matches" icon="search">Try another room or word.</EmptyState>} />
     </>
   )
 }
@@ -126,7 +126,7 @@ function PublishDialog({ s, blocks, onClose, onFix, onDone }: { s: Studio; block
   const title = (p: Problem) => s.pieces.find((x) => x.id === p.on)?.title ?? (p.on === 'film' ? 'Film' : 'Museum')
   async function go() { setBusy(true); try { await onDone((await stoneApi.publish(s.digest, note)).release) } catch (e) { setError(errMsg(e)); setBusy(false) } }
   return (
-    <Modal title={blocks.length ? 'Not ready to publish' : 'Publish the museum?'} size="medium" busy={busy} onClose={onClose} description={blocks.length ? `${blocks.length} ${blocks.length === 1 ? 'thing needs' : 'things need'} fixing first.` : `${now.length} sculptures go on show straight away.`}
+    <Modal title={blocks.length ? 'Not ready to publish' : 'Publish the museum?'} size="medium" busy={busy} onClose={onClose} description={blocks.length ? `${blocks.length} ${blocks.length === 1 ? 'thing needs' : 'things need'} fixing first.` : `${now.length} works go on show straight away.`}
       footer={<><Button onClick={onClose} disabled={busy}>Cancel</Button><Button variant="primary" disabled={blocks.length > 0} loading={busy} loadingLabel="Publishing…" onClick={() => void go()}>Publish</Button></>}>
       {error ? <p className="alert" role="alert">{error}</p> : null}
       {blocks.length ? <ul className="stone-problems">{blocks.map((p, i) => <li key={i}><button type="button" onClick={() => onFix(p)}><strong>{title(p)}</strong><span>{p.message}</span></button></li>)}</ul> : (
