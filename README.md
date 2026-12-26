@@ -58,7 +58,7 @@ the post and stops at every ring.
 
 | Level | Height | What it is | Its character |
 |---|---:|---|---|
-| The Dancer | +64.8&nbsp;m | the crown hall | eight leaves of eight metals round one figure; by night they open |
+| The Dancer | +64.8&nbsp;m | the crown hall | an open lotus: eight leaves, each worked as the bell below it, round the dancer in a ring of oil lamps |
 | 7 Lamp | +56.0&nbsp;m | worship | flames only; nobody walks above or below the images |
 | 6 Sky | +46.4&nbsp;m | sky and time | a blue dome, globes and dials, a real sunbeam that tells the hour |
 | 5 Body | +40.4&nbsp;m | adornment | small dark rooms like beads on a string |
@@ -112,6 +112,11 @@ pendants: the furniture is itself a piece of goldsmith's work. That idea now lea
 *Gold: things worn, the crown, a coin 12 times enlarged behind the true four. Last: the Brass Bell, where armillary
 spheres carry the works. Credits of all works shown: [Gold](outbox/9/scenes/rooms/gold/sources.md#the-eleven-works),
 [Brass](outbox/9/scenes/rooms/brass/sources.md).*
+
+![The Dancer from the south door: a bronze Nataraja on a high stand in a ring of small oil lamps that stand a second time in the dark floor; behind him great open leaves of metal, one a net with the evening sky in its meshes](outbox/9/scenes/rooms/crown/pictures/door.jpg)
+
+*The end of the walk, 65 m up: the Dancer, among eight open leaves, each worked as the bell below it. Credits of the works:
+[sources](outbox/9/scenes/rooms/crown/sources.md#works).*
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme-kit/assets/divider-dark.svg">
@@ -219,8 +224,8 @@ Step by step, with the files a room hands over: [docs/HOW-A-ROOM-IS-MADE.md](doc
 
 <!-- works:readme -->
 
-The list of the first part has **207 works** from 48 named holders: 150 under CC0 1.0 and 57 under CC BY 4.0.
-Most come from the Cleveland Museum of Art (56), the Minneapolis Institute of Art (30) and the The Hunt Museum, Limerick (15).
+The list of the first part has **242 works** from 64 named holders: 158 under CC0 1.0 and 84 under CC BY 4.0.
+Most come from the Cleveland Museum of Art (60), the Minneapolis Institute of Art (30) and the Hunt Museum, Limerick (23).
 
 <!-- /works:readme -->
 
@@ -271,11 +276,10 @@ As of 26 December 2026:
 | Part | State |
 |---|---|
 | Plan of all eleven levels | complete, tested by `check.mjs`; places of works still move while rooms are made |
-| Gold, Copper, Brass, Thread, Bidri, Bronze, Iron and Silver Bell, House, the Fire, Body, Lamp | **light finished**, with real works; now being tuned in the walking museum |
-| Voice | being made anew, with new places for its works; what is baked is an earlier version |
+| Gold, Copper, Brass, Thread, Bidri, Bronze, Iron and Silver Bell, House, the Fire, Voice, Body, Lamp, the Dancer in the crown | **light finished**, with real works; now being tuned in the walking museum |
 | Sky | made anew; a first bake with six works is there for trying, the last one follows with the others |
 | Market, Field, the crossings between the bells | an earlier version is baked; many works in it are still plain stand-ins |
-| Round, shaft with the gong, crown, outside, the ways in the wall | in work, nothing baked here yet |
+| Round, shaft with the gong, outside, the ways in the wall | in work, nothing baked here yet |
 | The lip | planned and drawn |
 | The walking museum | being built and tuned, not in this repository and not open yet |
 
