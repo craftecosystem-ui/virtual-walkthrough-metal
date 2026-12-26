@@ -1,9 +1,10 @@
 {
  "room": "copper",
+ "shadows": ["dishin", "bowlin"],
  "web": true,
  "samples": 40,
  "seconds": 200,
- "exposure": 0.6,
+ "exposure": 0.0,
  "shots": [
   {
    "name": "door",
@@ -117,6 +118,9 @@
   }
  ],
  "calm": "h",
+ "sky": 1.516,
+ "sunPower": 0.758,
+ "flame": 144,
  "bake": {
   "samples": 64,
   "size": 2048
@@ -130,7 +134,8 @@
     35.2922
    ],
    "samples": 24,
-   "wide": 2048
+   "wide": 2048,
+   "strips": true
   },
   {
    "file": "cap-2.npy",
@@ -140,7 +145,8 @@
     34.7954
    ],
    "samples": 24,
-   "wide": 2048
+   "wide": 2048,
+   "strips": true
   },
   {
    "file": "cap-3.npy",
@@ -150,7 +156,8 @@
     38.0291
    ],
    "samples": 24,
-   "wide": 2048
+   "wide": 2048,
+   "strips": true
   },
   {
    "file": "cap-4.npy",
@@ -160,7 +167,8 @@
     30.8761
    ],
    "samples": 24,
-   "wide": 2048
+   "wide": 2048,
+   "strips": true
   },
   {
    "file": "cap-5.npy",
@@ -170,7 +178,8 @@
     30.7363
    ],
    "samples": 24,
-   "wide": 2048
+   "wide": 2048,
+   "strips": true
   },
   {
    "file": "cap-6.npy",
@@ -180,7 +189,8 @@
     40.2419
    ],
    "samples": 24,
-   "wide": 2048
+   "wide": 2048,
+   "strips": true
   },
   {
    "file": "cap-7.npy",
@@ -190,7 +200,19 @@
     31.1347
    ],
    "samples": 24,
-   "wide": 2048
+   "wide": 2048,
+   "strips": false
+  },
+  {
+   "file": "cap-8.npy",
+   "at": [
+    -14.6185,
+    3.0,
+    35.2922
+   ],
+   "samples": 24,
+   "wide": 2048,
+   "strips": false
   }
  ]
 }
