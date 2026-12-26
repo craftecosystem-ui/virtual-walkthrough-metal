@@ -21,7 +21,7 @@ def record(w, mark):
         "sacred": w["sacred"], "game": w.get("game"), "weapon": False, "rest": w["rests"], "hold": w.get("hold"), "below": w["below_m"], "enlarged": w["enlarged"].get("times") if isinstance(w.get("enlarged"), dict) else None,
         "licence": w["licence"], "licenceLink": w["licence_link"], "licenceRead": w["licence_read"]["where"], "author": w["model_by"], "holder": w["holder"], "number": w["number"],
         "link": w["page"], "record": w["museum_page"], "date": w["date"], "place": w["place"], "material": w["material"], "unknown": [k for k in ("date", "place", "material") if not w[k]],
-        "note": w.get("front_note"), "faults": w["faults"], "mark": mark, "source": None, "onDisk": True, "sourceTriangles": f.get("full", f["near"])["triangles"], "files": steps,
+        "note": w.get("front_note"), "faults": w["faults"] or w.get("surface_note"), "mark": mark, "source": None, "onDisk": True, "sourceTriangles": f.get("full", f["near"])["triangles"], "files": steps,
         "made": {"turn": w["turn"], "scale": 1, "estimated": None, "normals": None, "notes": w["changes"]},
     }
 
