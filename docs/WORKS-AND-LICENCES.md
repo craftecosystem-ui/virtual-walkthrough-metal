@@ -1,10 +1,12 @@
 # Works and licences
 
 The museum shows scans of real works. Only two licences are used: **CC0 1.0** and **CC BY 4.0**. Every licence was read on the
-model's own record before the file was taken.
+model's own record before the file was taken. Four statues of the Statens Museum for Kunst in Copenhagen carry no licence: the
+museum's record, which also offers the 3D files, marks them as
+[public domain](https://creativecommons.org/publicdomain/mark/1.0/).
 
 The list with sizes, holders, numbers, links and what is not known is
-[`works.json`](../outbox/9/design/works.json), readable as [`works.md`](../outbox/9/design/works.md). The credit as shown
+[`works.json`](../outbox/9/design/works.json); [`works.md`](../outbox/9/design/works.md) is an older readable list of the first 165 works. The credit as shown
 beside a work stands in the `sources.md` of its room.
 
 ## How many
@@ -13,31 +15,32 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 
 <!-- works:count -->
 
-| Room | Works | CC0 1.0 | CC BY 4.0 | Sacred |
-|---|---:|---:|---:|---:|
-| Copper Bell | 14 | 10 | 4 | 1 |
-| Bronze Bell | 34 | 22 | 12 | 16 |
-| Brass Bell | 11 | 6 | 5 | 0 |
-| Thread Bell | 15 | 5 | 10 | 5 |
-| Iron Bell | 12 | 8 | 4 | 0 |
-| Bidri Bell | 12 | 11 | 1 | 1 |
-| Silver Bell | 22 | 21 | 1 | 0 |
-| Gold Bell | 11 | 5 | 6 | 0 |
-| Lamp | 38 | 29 | 9 | 24 |
-| The Dancer, crown | 12 | 12 | 0 | 6 |
-| House | 48 | 26 | 22 | 8 |
-| Market | 79 | 13 | 66 | 3 |
-| Field | 49 | 26 | 23 | 0 |
-| Fire | 9 | 6 | 3 | 0 |
-| Body | 58 | 25 | 33 | 0 |
-| Sky | 31 | 22 | 9 | 0 |
-| Voice | 47 | 13 | 34 | 14 |
-| **All** | **502** | **260** | **242** | **78** |
+| Room | Works | CC0 1.0 | CC BY 4.0 | Public domain | Sacred |
+|---|---:|---:|---:|---:|---:|
+| Copper Bell | 14 | 10 | 4 | 0 | 1 |
+| Bronze Bell | 34 | 22 | 12 | 0 | 16 |
+| Brass Bell | 11 | 6 | 5 | 0 | 0 |
+| Thread Bell | 15 | 5 | 10 | 0 | 5 |
+| Iron Bell | 12 | 8 | 4 | 0 | 0 |
+| Bidri Bell | 12 | 11 | 1 | 0 | 1 |
+| Silver Bell | 23 | 22 | 1 | 0 | 0 |
+| Gold Bell | 11 | 5 | 6 | 0 | 0 |
+| Lamp | 38 | 29 | 9 | 0 | 24 |
+| The Dancer, crown | 12 | 12 | 0 | 0 | 6 |
+| House | 48 | 26 | 22 | 0 | 8 |
+| Market | 84 | 16 | 68 | 0 | 3 |
+| Field | 49 | 26 | 23 | 0 | 0 |
+| Fire | 9 | 6 | 3 | 0 | 0 |
+| Body | 58 | 25 | 33 | 0 | 0 |
+| Sky | 31 | 22 | 9 | 0 | 0 |
+| Voice | 48 | 13 | 35 | 0 | 14 |
+| Round | 8 | 4 | 3 | 1 | 2 |
+| Lip | 7 | 2 | 2 | 3 | 0 |
+| **All** | **524** | **270** | **250** | **4** | **80** |
 
 <!-- /works:count -->
 
-The list covers the first part of the museum: the eight bells, the ring of lamps and the crown. Works for the Fire and the
-other six rings are chosen with their rooms and come into this list with them.
+The list covers the bells, the seven storeys, the crown, the Round and the Lip. A work is entered here before its room opens.
 
 ## What CC BY 4.0 asks for
 
@@ -214,7 +217,7 @@ Name the author, link the licence, say what was changed. These are the works und
 | Body | [Small round comb](https://sketchfab.com/3d-models/3b8423c2c1824f1cac09ba563de3db6e) | Satakunta Museum / Satakunnan Museo | Satakunta Museum, Pori |
 | Body | [Comb from a sunken ship](https://sketchfab.com/3d-models/75c91dccd4414ba5b321c05ba89f687d) | Museovirasto Museiverket Finnish Heritage Agency | Finnish Heritage Agency, Helsinki |
 | Body | [Etruscan mirror with the twins](https://sketchfab.com/3d-models/62b95f1a1bbb47cc8855d690bfaf3497) | Global Digital Heritage and GDH-Afrika | Museo Civico Archeologico e d’Arte Sacra Palazzo Corboli, Asciano |
-| Body | [Gilded plate of a buckle with two birds](https://sketchfab.com/3d-models/7c42c53bc50a4acc998becd3d3e26b12) | Arkeologisk Museum - University of Stavanger | Arkeologisk museum, University of Stavanger |
+| Body | [Gilded plate of a buckle with two birds](https://sketchfab.com/3d-models/7c42c53bc50a4acc998becd3d3e26b12) | Annette G. Øvrelid/Arkeologisk Museum - University of Stavanger | Arkeologisk museum, University of Stavanger |
 | Body | [Bracelet with stamped rings](https://sketchfab.com/3d-models/6ac15e8707ad4f59a7ce272132962d39) | Satakunta Museum / Satakunnan Museo | Satakunta Museum, Pori |
 | Body | [Bracelet from the Balkans, with star and crescent](https://sketchfab.com/3d-models/a962c9c8127f44b0a2cab53c906d6ae9) | Global Digital Heritage and GDH-Afrika | Princely Court National Museum Complex, Târgoviște |
 | Body | [Second bracelet from the Balkans](https://sketchfab.com/3d-models/3cdd8a20791b45b384a8120aea7a969d) | Global Digital Heritage and GDH-Afrika | Princely Court National Museum Complex, Târgoviște |
@@ -290,6 +293,14 @@ Name the author, link the licence, say what was changed. These are the works und
 | House | [Incense burner with a lion](https://sketchfab.com/3d-models/0e9a98a3f7e24ee08d88e08bc174f2d7) | Frank.Postma | Owner not named |
 | House | [Tobacco box with the story of Abraham](https://sketchfab.com/3d-models/14a7a1ef181441fcb1832b2bdd6eea64) | Museum Batavialand | Museum Batavialand, Lelystad |
 | Copper Bell | [Prayer wheel](https://sketchfab.com/3d-models/b4528bbeb49147109dc3170c5dbf4c1f) | subhilashps | Owner not named |
+| Lip | [Gladiator](https://sketchfab.com/3d-models/ca42e593d8aa4b2894dc2b288f595af5) | Virtual Museums of Małopolska | National Museum in Kraków |
+| Voice | [Clock with a figure of Apollo](https://sketchfab.com/3d-models/3c15c147eea241f0a4435278be47f5a0) | Marcin Solarz, Virtual Museums of Małopolska | Wawel Royal Castle – National Art Collection |
+| Round | [Dotaku, a bell for rites](https://sketchfab.com/3d-models/681f76e1e4af4929ae20723336e94457) | 大阪歴史博物館 Osaka Museum of History | Osaka Museum of History |
+| Round | [Bell of a church clock](https://sketchfab.com/3d-models/659d124e115148e7b7605cd1129292c4) | Virtual Museums of Małopolska | Holy Sepulchre Parish in Miechów, on deposit in the Museum of Ziemia Miechowska in Miechów |
+| Round | [Bacchante](https://sketchfab.com/3d-models/a6fbf51d8c694fb99a67580ad2c138b3) | Virtual Museums of Małopolska | National Museum in Kraków |
+| Market | [Tin roll from a shipwreck](https://sketchfab.com/3d-models/3ccd4b12349c42eb80fbef578ac700c7) | Museum Batavialand | Museum Batavialand |
+| Market | [Sestertius with the head of Drusus](https://sketchfab.com/3d-models/3c633a57fea545258fad03e27a67137c) | Museu Nacional Arqueològic de Tarragona (optimised by M. Mercè Grau Salvat from a model by Global Digital Heritage) | Museu Nacional Arqueològic de Tarragona |
+| Lip | [Sundial on a turtle](https://sketchfab.com/3d-models/033684c6222c4f6bb1e9a595c24d29e3) | SBCVL_UCSF | San Francisco Arts Commission, Collection of the City and County of San Francisco |
 
 <!-- /works:by -->
 

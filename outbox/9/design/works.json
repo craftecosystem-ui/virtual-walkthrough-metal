@@ -15,7 +15,9 @@
   "house": "household things on fourteen swings; spots 1 to 21 east, 22 to 42 west, 43 and 44 the two in the halls, 45 to 47 the three that came later in the east",
   "fire": "how a casting begins (metal, crucibles, moulds) and what comes out of a mould of clay; a field smithy",
   "market": "things of trade; spots 1 to 13 east, 14 to 26 west, 27 and 28 the two in the halls",
-  "field": "tools of the field, arms and armour; spots 1 to 23 east, 24 to 46 west, 47 and 48 the two in the halls, 49 the horseman where the walk turns"
+  "field": "tools of the field, arms and armour; spots 1 to 23 east, 24 to 46 west, 47 and 48 the two in the halls, 49 the horseman where the walk turns",
+  "round": "the works on the round of the Mouth",
+  "lip": "the works on the walk of the Lip"
  },
  "files": {
   "place": "web/pieces: <id>.far.glb, <id>.glb (near), <id>.full.glb",
@@ -29,23 +31,23 @@
  },
  "totals": {
   "far": {
-   "works": 474,
-   "triangles": 1922456,
-   "bytes": 88021344,
+   "works": 496,
+   "triangles": 2041439,
+   "bytes": 92637072,
    "pictureMemoryMB": 415.2,
    "pictureMemoryOf": 136
   },
   "near": {
-   "works": 502,
-   "triangles": 39538784,
-   "bytes": 1132136180,
+   "works": 524,
+   "triangles": 42108851,
+   "bytes": 1185418832,
    "pictureMemoryMB": 6426.5,
    "pictureMemoryOf": 136
   },
   "full": {
-   "works": 502,
-   "triangles": 130242272,
-   "bytes": 3524958440,
+   "works": 524,
+   "triangles": 136381220,
+   "bytes": 3690943752,
    "pictureMemoryMB": 24743.4,
    "pictureMemoryOf": 136
   }
@@ -177,7 +179,7 @@
    "licence": "CC0 1.0",
    "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
    "licenceRead": "on the model's own record",
-   "author": "LWL-Archaeologie",
+   "author": "LWL-Archäologie für Westfalen/Florian Westphal",
    "holder": "Zentrales Fundarchiv der LWL-Archäologie für Westfalen, Münster",
    "number": null,
    "link": "https://sketchfab.com/3d-models/eed91621eaa84cca8d639a53bb9ddd9a",
@@ -3242,7 +3244,7 @@
    "licence": "CC0 1.0",
    "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
    "licenceRead": "in the account's list, own record follows with the download",
-   "author": "LWL-Archaeologie",
+   "author": "LWL-Archäologie für Westfalen/Florian Westphal",
    "holder": "Zentrales Fundarchiv der LWL-Archäologie für Westfalen, Münster",
    "number": null,
    "link": "https://sketchfab.com/3d-models/36abcaca380d40acaedf48b3dbf2ec51",
@@ -5815,7 +5817,7 @@
    "licence": "CC0 1.0",
    "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
    "licenceRead": "in the account's list, own record follows with the download",
-   "author": "LWL-Archaeologie",
+   "author": "LWL-Archäologie für Westfalen/Florian Westphal",
    "holder": "LWL-Museum für Archäologie, Herne",
    "number": null,
    "link": "https://sketchfab.com/3d-models/f79b558e193c42d3959617deda1b848e",
@@ -30009,7 +30011,7 @@
    "licence": "CC BY 4.0",
    "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
    "licenceRead": "the model's own record",
-   "author": "Arkeologisk Museum - University of Stavanger",
+   "author": "Annette G. Øvrelid/Arkeologisk Museum - University of Stavanger",
    "holder": "Arkeologisk museum, University of Stavanger",
    "number": "S11313b",
    "link": "https://sketchfab.com/3d-models/7c42c53bc50a4acc998becd3d3e26b12",
@@ -39027,6 +39029,1668 @@
       55.18
      ]
     ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "ca42e593",
+   "model": "ca42e593d8aa4b2894dc2b288f595af5",
+   "title": "Gladiator",
+   "titleAsGiven": null,
+   "room": "lip",
+   "spot": 1,
+   "where": "as placed",
+   "stand": "lip-1",
+   "height": 1.8,
+   "width": 0.8091,
+   "depth": 1.0243,
+   "sizeAsStated": "height 180 cm",
+   "sizeFrom": "scaled: height 180 cm",
+   "sizeNote": "80.9 cm wide and 102.4 cm deep, with the raised arm and the trident. The 180 cm are taken from the base to the highest point.",
+   "sacred": false,
+   "worship": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands on its bronze base",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "National Museum in Kraków",
+   "number": "MNK II-rz-340",
+   "link": "https://sketchfab.com/3d-models/ca42e593d8aa4b2894dc2b288f595af5",
+   "record": "https://muzea.malopolska.pl/en/objects-list/21",
+   "date": "1881, after a model of 1880",
+   "place": "Rome, Italy",
+   "material": "Bronze",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/ca42e593.far.glb",
+     "triangles": 6792,
+     "bytes": 311432
+    },
+    "near": {
+     "file": "web/pieces/ca42e593.glb",
+     "triangles": 150000,
+     "bytes": 3384892
+    },
+    "full": {
+     "file": "web/pieces/ca42e593.full.glb",
+     "triangles": 290000,
+     "bytes": 8886152
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      90
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "0526d2ad",
+   "model": "0526d2ad6d2843579809a432231a15ec",
+   "title": "Bust of the poet Adam Mickiewicz",
+   "titleAsGiven": null,
+   "room": "lip",
+   "spot": 5,
+   "where": "as placed",
+   "stand": "lip-5",
+   "height": 0.7,
+   "width": 0.2874,
+   "depth": 0.2947,
+   "sizeAsStated": "height 70 cm",
+   "sizeFrom": "scaled: height 70 cm",
+   "sizeNote": "28.7 cm wide and 29.5 cm deep, with its foot.",
+   "sacred": false,
+   "worship": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands on its foot",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "National Museum in Kraków",
+   "number": "MNK XIIA-780",
+   "link": "https://sketchfab.com/3d-models/0526d2ad6d2843579809a432231a15ec",
+   "record": "https://muzea.malopolska.pl/en/objects-list/16",
+   "date": "1845",
+   "place": null,
+   "material": "Bronze",
+   "unknown": [
+    "place"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/0526d2ad.far.glb",
+     "triangles": 4700,
+     "bytes": 163444
+    },
+    "near": {
+     "file": "web/pieces/0526d2ad.glb",
+     "triangles": 150000,
+     "bytes": 2064180
+    },
+    "full": {
+     "file": "web/pieces/0526d2ad.full.glb",
+     "triangles": 290000,
+     "bytes": 4986732
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "f9038ced",
+   "model": "f9038ced1a3e4873b403081a7601544f",
+   "title": "Cannon on its carriage",
+   "titleAsGiven": null,
+   "room": "lip",
+   "spot": 6,
+   "where": "as placed",
+   "stand": "lip-6",
+   "height": 0.6001,
+   "width": 1.4255,
+   "depth": 0.6698,
+   "sizeAsStated": "barrel 64, wheel 60, axle 60, carriage 120 cm",
+   "sizeFrom": "estimated, scaled: wheel 60 cm; the barrel agrees roughly",
+   "sizeNote": "Size estimated. The record gives 60 centimetres for the wheels and 120 for the carriage, and the two do not fit together in the 3D model. We set the wheels to 60; so the whole gun is 142.6 centimetres long here. It is 60.0 cm high and 67.0 cm wide.",
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": true,
+   "rest": "stands on its two wheels and the end of the trail",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "National Museum in Kraków",
+   "number": "MNK V-3689/1-2",
+   "link": "https://sketchfab.com/3d-models/f9038ced1a3e4873b403081a7601544f",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2494",
+   "date": "Barrel 18th century, carriage early 20th century",
+   "place": "Poland",
+   "material": "Bronze, wood, iron, steel sheet",
+   "unknown": [],
+   "note": null,
+   "faults": "The slab drawn under it was left out.",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/f9038ced.far.glb",
+     "triangles": 4700,
+     "bytes": 194880
+    },
+    "near": {
+     "file": "web/pieces/f9038ced.glb",
+     "triangles": 150000,
+     "bytes": 2092812
+    },
+    "full": {
+     "file": "web/pieces/f9038ced.full.glb",
+     "triangles": 167482,
+     "bytes": 8722028
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      -35
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "clean"
+    ]
+   }
+  },
+  {
+   "id": "3c15c147",
+   "model": "3c15c147eea241f0a4435278be47f5a0",
+   "title": "Clock with a figure of Apollo",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "west-8",
+   "where": "as placed",
+   "stand": "voice-west-8",
+   "height": 0.3501,
+   "width": 0.2747,
+   "depth": 0.0898,
+   "sizeAsStated": "height 55 cm, width 40 cm, depth 19 cm",
+   "sizeFrom": "estimated, not measured: the page states no size and the file no unit; its own numbers read as metres give 35.0 cm, which suits a table clock",
+   "sizeNote": "The museum's record (ZKWawel 2621) gives 55 x 40 x 19 cm. The files are 35.0 cm high, an earlier estimate; at 55 cm the 3D model would be 43.2 cm wide and 14.1 deep, so the depth does not fit the record.",
+   "sacred": false,
+   "worship": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands on its base",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Marcin Solarz, Virtual Museums of Małopolska",
+   "holder": "Wawel Royal Castle – National Art Collection",
+   "number": "ZKWawel 2621",
+   "link": "https://sketchfab.com/3d-models/3c15c147eea241f0a4435278be47f5a0",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1248",
+   "date": "About 1800",
+   "place": "Paris, France",
+   "material": "Bronze, brass, steel, glass, gilding, enamel",
+   "unknown": [],
+   "note": null,
+   "faults": "the globe and the strings of harp and lyre are probably rebuilt parts, not scanned",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/3c15c147.far.glb",
+     "triangles": 4724,
+     "bytes": 359284
+    },
+    "near": {
+     "file": "web/pieces/3c15c147.glb",
+     "triangles": 225285,
+     "bytes": 4586200
+    },
+    "full": {
+     "file": "web/pieces/3c15c147.full.glb",
+     "triangles": 297581,
+     "bytes": 10637340
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "82654d99",
+   "model": "82654d99339e4fa99610405ba325798e",
+   "title": "Yong, a bell with two notes",
+   "titleAsGiven": null,
+   "room": "round",
+   "spot": 1,
+   "where": "as placed",
+   "stand": "round-1",
+   "height": 0.5842,
+   "width": 0.2878,
+   "depth": 0.2232,
+   "sizeAsStated": "23 in. (58.42 cm)",
+   "sizeFrom": "scaled by one factor, 1.3231, to the one number of the text, 58.42 cm, taken as the height",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands on its two points and on the mount in its mouth",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Minneapolis Institute of Art",
+   "holder": "Minneapolis Institute of Art",
+   "number": "50.46.110",
+   "link": "https://sketchfab.com/3d-models/82654d99339e4fa99610405ba325798e",
+   "record": "https://collections.artsmia.org/art/821/yong-bell-china",
+   "date": "Late 6th to 5th century BCE",
+   "place": "China",
+   "material": "Bronze",
+   "unknown": [],
+   "note": null,
+   "faults": "The mouth is closed by the museum's mount; the inside is not in the scan.",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/82654d99.far.glb",
+     "triangles": 7000,
+     "bytes": 241216
+    },
+    "near": {
+     "file": "web/pieces/82654d99.glb",
+     "triangles": 71000,
+     "bytes": 2293176
+    },
+    "full": {
+     "file": "web/pieces/82654d99.full.glb",
+     "triangles": 71436,
+     "bytes": 9067772
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "4804dc03",
+   "model": "4804dc03fbdd4718bec8b34fd7097414",
+   "title": "Sanza, an instrument with iron tongues",
+   "titleAsGiven": null,
+   "room": "round",
+   "spot": 3,
+   "where": "as placed",
+   "stand": "round-3",
+   "height": 0.1083,
+   "width": 0.2282,
+   "depth": 0.2201,
+   "sizeAsStated": "diameter 22–23 cm",
+   "sizeFrom": "the file has no scale of its own: scaled by one factor to the page, 22 to 23 cm across",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": true,
+   "weapon": false,
+   "rest": "round below: needs a ring. Leaned towards the visitor, the bars are above and the free ends below",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "African Museum in Olkusz (Municipal Cultural Centre in Olkusz)",
+   "number": "MOK – M.O./A/402",
+   "link": "https://sketchfab.com/3d-models/4804dc03fbdd4718bec8b34fd7097414",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1922",
+   "date": "20th century",
+   "place": "Niger",
+   "material": "Wood, iron; a gourd by the text of the record",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/4804dc03.far.glb",
+     "triangles": 8000,
+     "bytes": 240376
+    },
+    "near": {
+     "file": "web/pieces/4804dc03.glb",
+     "triangles": 89998,
+     "bytes": 3312352
+    },
+    "full": {
+     "file": "web/pieces/4804dc03.full.glb",
+     "triangles": 300276,
+     "bytes": 10600640
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      107
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "681f76e1",
+   "model": "681f76e1e4af4929ae20723336e94457",
+   "title": "Dotaku, a bell for rites",
+   "titleAsGiven": null,
+   "room": "round",
+   "spot": 4,
+   "where": "as placed",
+   "stand": "round-4",
+   "height": 0.588,
+   "width": 0.3501,
+   "depth": 0.2304,
+   "sizeAsStated": "height approx. 588 mm",
+   "sizeFrom": "scaled by one factor, 1.0018, to the page, 58.8 cm",
+   "sizeNote": null,
+   "sacred": true,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands by itself",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "大阪歴史博物館 Osaka Museum of History",
+   "holder": "Osaka Museum of History",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/681f76e1e4af4929ae20723336e94457",
+   "record": null,
+   "date": "1st century BCE",
+   "place": "Japan",
+   "material": "Bronze",
+   "unknown": [
+    "number"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/681f76e1.far.glb",
+     "triangles": 5996,
+     "bytes": 152608
+    },
+    "near": {
+     "file": "web/pieces/681f76e1.glb",
+     "triangles": 80000,
+     "bytes": 2538052
+    },
+    "full": {
+     "file": "web/pieces/681f76e1.full.glb",
+     "triangles": 118376,
+     "bytes": 6026416
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "659d124e",
+   "model": "659d124e115148e7b7605cd1129292c4",
+   "title": "Bell of a church clock",
+   "titleAsGiven": null,
+   "room": "round",
+   "spot": 5,
+   "where": "as placed",
+   "stand": "round-5",
+   "height": 0.4674,
+   "width": 0.5,
+   "depth": 0.4986,
+   "sizeAsStated": "height 35 cm, height 4 cm (ears), diameter 50 cm, diameter 34 cm (upper part)",
+   "sizeFrom": "the file has no scale of its own: scaled by one factor to the diameter of the page, 50 cm",
+   "sizeNote": "After scaling the upper part is 34 cm across, as on the page. The file also holds the beam above the bell; with it the height is 46.7 cm. Give the page's sizes.",
+   "sacred": true,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands by itself on its rim",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Holy Sepulchre Parish in Miechów, on deposit in the Museum of Ziemia Miechowska in Miechów",
+   "number": "MZM/D/R/6",
+   "link": "https://sketchfab.com/3d-models/659d124e115148e7b7605cd1129292c4",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2993",
+   "date": "1637",
+   "place": "Kraków, Poland",
+   "material": "Copper, tin",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/659d124e.far.glb",
+     "triangles": 7998,
+     "bytes": 190244
+    },
+    "near": {
+     "file": "web/pieces/659d124e.glb",
+     "triangles": 89998,
+     "bytes": 2135844
+    },
+    "full": {
+     "file": "web/pieces/659d124e.full.glb",
+     "triangles": 137960,
+     "bytes": 6618700
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      90
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "1b80a691",
+   "model": "1b80a6912e2d44608c6dd4a0461a64a7",
+   "title": "Village drum",
+   "titleAsGiven": null,
+   "room": "round",
+   "spot": 6,
+   "where": "as placed",
+   "stand": "round-6",
+   "height": 0.2677,
+   "width": 0.3492,
+   "depth": 0.3298,
+   "sizeAsStated": "height 18.3 cm, diameter 32,5 cm",
+   "sizeFrom": "the file has no scale of its own: scaled by one factor to height and diameter of the page",
+   "sizeNote": "After scaling: 18.0 cm from hoop to hoop, about 32.9 cm across the bolts. With the wing bolts below and the two sticks on top the file is 26.8 cm high. Give the page's size.",
+   "sacred": false,
+   "worship": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands on the ends of its wing bolts",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Museum of Nowy Sącz Land",
+   "number": "MNS/MS/34 - H",
+   "link": "https://sketchfab.com/3d-models/1b80a6912e2d44608c6dd4a0461a64a7",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2458",
+   "date": "First half of the 20th century",
+   "place": "Used in Szczawnica, Poland",
+   "material": "Brass, goatskin, iron, fir wood",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/1b80a691.far.glb",
+     "triangles": 8988,
+     "bytes": 244872
+    },
+    "near": {
+     "file": "web/pieces/1b80a691.glb",
+     "triangles": 104623,
+     "bytes": 2149608
+    },
+    "full": {
+     "file": "web/pieces/1b80a691.full.glb",
+     "triangles": 1051593,
+     "bytes": 15636272
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      -23
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "a6fbf51d",
+   "model": "a6fbf51d8c694fb99a67580ad2c138b3",
+   "title": "Bacchante",
+   "titleAsGiven": null,
+   "room": "round",
+   "spot": 8,
+   "where": "as placed",
+   "stand": "round-8",
+   "height": 2,
+   "width": 0.858,
+   "depth": 0.7801,
+   "sizeAsStated": "200 x 90 x 80 cm",
+   "sizeFrom": "scaled: height 200 cm",
+   "sizeNote": "On the scan the width is 85.8 cm and the depth 78 cm.",
+   "sacred": false,
+   "worship": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands on its round base; the toes of the raised foot reach over its edge",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "National Museum in Kraków",
+   "number": "MNK II-rz-276",
+   "link": "https://sketchfab.com/3d-models/a6fbf51d8c694fb99a67580ad2c138b3",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2",
+   "date": "1887",
+   "place": null,
+   "material": "Bronze",
+   "unknown": [
+    "place"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/a6fbf51d.far.glb",
+     "triangles": 4699,
+     "bytes": 224920
+    },
+    "near": {
+     "file": "web/pieces/a6fbf51d.glb",
+     "triangles": 119997,
+     "bytes": 2052532
+    },
+    "full": {
+     "file": "web/pieces/a6fbf51d.full.glb",
+     "triangles": 210033,
+     "bytes": 7193708
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "clean"
+    ]
+   }
+  },
+  {
+   "id": "d0d4ed77",
+   "model": "d0d4ed7799184573bfeb915841b187a0",
+   "title": "Surprised",
+   "titleAsGiven": null,
+   "room": "round",
+   "spot": 9,
+   "where": "as placed",
+   "stand": "round-9",
+   "height": 1.34,
+   "width": 0.3959,
+   "depth": 0.3732,
+   "sizeAsStated": "height 134 cm",
+   "sizeFrom": "scaled: height 134 cm",
+   "sizeNote": "The record gives the height only; width and depth follow from the scan.",
+   "sacred": false,
+   "worship": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands on its round base",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum, Collegium Maius",
+   "number": "7427; 33/III",
+   "link": "https://sketchfab.com/3d-models/d0d4ed7799184573bfeb915841b187a0",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2851",
+   "date": "18th or 19th century",
+   "place": "France",
+   "material": "Bronze",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/d0d4ed77.far.glb",
+     "triangles": 4500,
+     "bytes": 216796
+    },
+    "near": {
+     "file": "web/pieces/d0d4ed77.glb",
+     "triangles": 119998,
+     "bytes": 2295772
+    },
+    "full": {
+     "file": "web/pieces/d0d4ed77.full.glb",
+     "triangles": 150025,
+     "bytes": 8582824
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "smkKMS5806",
+   "model": null,
+   "title": "The Shadow",
+   "titleAsGiven": null,
+   "room": "round",
+   "spot": 7,
+   "where": "as placed",
+   "stand": "round-7",
+   "height": 0.7668,
+   "width": 2.7499,
+   "depth": 0.9296,
+   "sizeAsStated": "76.5 x 275 x 85.5 cm",
+   "sizeFrom": "scaled: length 275 cm",
+   "sizeNote": "Measured on the finished file: 275.0 cm long, 76.7 cm high, 93.0 cm deep. The scan lies slightly oblique, so it is deeper than the 85.5 cm of the record.",
+   "sacred": false,
+   "worship": false,
+   "game": true,
+   "weapon": false,
+   "rest": "lies on its own flat base",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "Public domain",
+   "licenceLink": "https://creativecommons.org/publicdomain/mark/1.0/",
+   "licenceRead": "the museum's own record of the work",
+   "author": "Statens Museum for Kunst",
+   "holder": "Statens Museum for Kunst, Copenhagen",
+   "number": "KMS5806",
+   "link": "https://open.smk.dk/artwork/image/KMS5806",
+   "record": "https://open.smk.dk/artwork/image/KMS5806",
+   "date": "1897 to 1898",
+   "place": null,
+   "material": "Bronze",
+   "unknown": [
+    "place"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/smkKMS5806.far.glb",
+     "triangles": 4796,
+     "bytes": 367116
+    },
+    "near": {
+     "file": "web/pieces/smkKMS5806.glb",
+     "triangles": 149992,
+     "bytes": 3631344
+    },
+    "full": {
+     "file": "web/pieces/smkKMS5806.full.glb",
+     "triangles": 290000,
+     "bytes": 6318816
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -90
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "d2db0289",
+   "model": "d2db028914f945e79e66ec878705c55c",
+   "title": "Printing plate of a women’s drugstore",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "west-12",
+   "where": "as placed",
+   "stand": "market-west-12",
+   "height": 0.0917,
+   "width": 0.15,
+   "depth": 0.0235,
+   "sizeAsStated": "height 9 cm, width 15 cm, depth 2 cm",
+   "sizeFrom": "the museum's width of 15 cm",
+   "sizeNote": "At 15 cm wide the scan is 9.2 cm high and 2.3 cm thick.",
+   "sacred": false,
+   "worship": false,
+   "game": true,
+   "weapon": false,
+   "rest": "leans on the baked felt slope of 60 degrees",
+   "hold": "In the frame of the stand, over top 1.2335: pose [[1, 0, 0], [0, 0.866025, 0.5], [0, -0.5, 0.866025]], shift [0, 0.02549, 0.03202]. The plate is smaller than the slope of 19 x 10.5 cm. The ledge of the bake is an upright wall 10 mm high that begins at the foot of the slope, so a thick piece cannot stand behind it: the shift raises the plate 8.8 mm along the slope, its lower edge rests on the top of the ledge and its back on the felt.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Museum of Pharmacy, Jagiellonian University Medical College, Kraków",
+   "number": "KGZ 4916",
+   "link": "https://sketchfab.com/3d-models/d2db028914f945e79e66ec878705c55c",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1970",
+   "date": "About 1903",
+   "place": "For a drugstore in Kraków, Poland",
+   "material": "Zinc; the museum’s record names metal, wood and paper",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/d2db0289.far.glb",
+     "triangles": 4500,
+     "bytes": 117560
+    },
+    "near": {
+     "file": "web/pieces/d2db0289.glb",
+     "triangles": 73066,
+     "bytes": 1530872
+    },
+    "full": {
+     "file": "web/pieces/d2db0289.full.glb",
+     "triangles": 290000,
+     "bytes": 4735256
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      90
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "3ccd4b12",
+   "model": "3ccd4b12349c42eb80fbef578ac700c7",
+   "title": "Tin roll from a shipwreck",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "east-12",
+   "where": "as placed",
+   "stand": "market-east-12",
+   "height": 0.0616,
+   "width": 0.42,
+   "depth": 0.0862,
+   "sizeAsStated": "length 42 cm, width 8 cm, weight 4.205 kg",
+   "sizeFrom": "the museum's length of 42 cm",
+   "sizeNote": "At 42 cm long the scan is 8.6 cm deep.",
+   "sacred": false,
+   "worship": false,
+   "game": true,
+   "weapon": false,
+   "rest": "lies freely on the baked old weight, as its own weight lays it; no holder is needed",
+   "hold": "In the frame of the stand, over top 1.2851: pose [[0.99998, 0.0064, -3.1e-05], [-0.0064, 0.999933, -0.0096], [-3.1e-05, 0.0096, 0.999954]], shift [0, -0.00255, 0]. The top is round, 31 cm across, and the roll is 42 cm long: about 5 cm of it reach over at each end, and it touches from 15 cm left to 13 cm right of the middle. This pose is the lie on that round top; on a wide flat top the file lies right without it.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Museum Batavialand",
+   "holder": "Museum Batavialand",
+   "number": "AM-7-8-3",
+   "link": "https://sketchfab.com/3d-models/3ccd4b12349c42eb80fbef578ac700c7",
+   "record": null,
+   "date": "17th century, the date of the wreck",
+   "place": "Platten, today Horní Blatná, Czech Republic",
+   "material": "Tin",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/3ccd4b12.far.glb",
+     "triangles": 4500,
+     "bytes": 209588
+    },
+    "near": {
+     "file": "web/pieces/3ccd4b12.glb",
+     "triangles": 82120,
+     "bytes": 2084788
+    },
+    "full": {
+     "file": "web/pieces/3ccd4b12.full.glb",
+     "triangles": 290000,
+     "bytes": 6765592
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -12.563
+     ],
+     [
+      "y",
+      0.048
+     ],
+     [
+      "z",
+      0.435
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "39734e2c",
+   "model": "39734e2c12314844b0639b9e079d8ebd",
+   "title": "Roman lead ingot",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "herald-south",
+   "where": "as placed",
+   "stand": "market-herald-south",
+   "height": 0.1353,
+   "width": 0.6249,
+   "depth": 0.1141,
+   "sizeAsStated": "length 62.5 cm, width 10.0 cm, height 11.5 cm, weight 64 kg",
+   "sizeFrom": "the museum's length of 62.5 cm",
+   "sizeNote": "The file was enlarged 1.258 times to the stated length. The scan is then 10.7 cm wide and 13.3 cm high, and as it lies, leaning, 11.4 and 13.5 cm; the page says 10.0 and 11.5. The volume, 5,663 cubic centimetres, gives 64 kg of lead, as the page states.",
+   "sacred": false,
+   "worship": false,
+   "game": true,
+   "weapon": false,
+   "rest": "lies along x on a flat top as its own weight lays it, on its rounded narrow side, leaning 10 degrees to the visitor, so that the writing can be read; no holder and no wedges are needed",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "LWL-Archäologie für Westfalen, Florian Westphal",
+   "holder": "LWL-Römermuseum, Haltern am See",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/39734e2c12314844b0639b9e079d8ebd",
+   "record": null,
+   "date": "Around the birth of Christ",
+   "place": "Found at Haltern am See, Germany",
+   "material": "Lead",
+   "unknown": [
+    "number"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/39734e2c.far.glb",
+     "triangles": 4500,
+     "bytes": 210628
+    },
+    "near": {
+     "file": "web/pieces/39734e2c.glb",
+     "triangles": 84014,
+     "bytes": 2590120
+    },
+    "full": {
+     "file": "web/pieces/39734e2c.full.glb",
+     "triangles": 289984,
+     "bytes": 10476576
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      90
+     ],
+     [
+      "x",
+      10.212
+     ],
+     [
+      "y",
+      0.122
+     ],
+     [
+      "z",
+      -1.369
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "65c81382",
+   "model": "65c81382399942a99ff8daeeb6bd160c",
+   "title": "Token with the arms of Kraków",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "east-9",
+   "where": "as placed",
+   "stand": "market-east-9",
+   "height": 0.0327,
+   "width": 0.0332,
+   "depth": 0.0024,
+   "sizeAsStated": "2.4 x 2.6 cm, 1.8 mm thick",
+   "sizeFrom": "the museum's sides of 2.4 x 2.6 cm",
+   "sizeNote": "Standing on its corner the scan is 3.3 cm wide and high, and 2.4 mm thick with the raised parts.",
+   "sacred": false,
+   "worship": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands on its corner in the notch of a small foot, leaning on the baked felt slope of 45 degrees",
+   "hold": "In the frame of the stand, over top 1.2249: pose [[1, 0, 0], [0, 0.707107, 0.707107], [0, -0.707107, 0.707107]], shift [0.035, 0.02273, 0.02629]. Token and coin stand side by side on the slope of 20 x 10 cm, the coin left, the token right. Each is raised 14 mm along the slope, so that its lowest writing stays clear of the ledge for every eye above it. The room draws a small foot under each, 14 mm high along the slope and not wider than 12 mm, in the colour of the felt, with a shallow notch.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Archaeological Museum in Kraków",
+   "number": "MAK/K/887/8:12",
+   "link": "https://sketchfab.com/3d-models/65c81382399942a99ff8daeeb6bd160c",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1558",
+   "date": "15th–16th century",
+   "place": "Found in Kraków, Poland",
+   "material": "Brass",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/65c81382.far.glb",
+     "triangles": 4500,
+     "bytes": 107956
+    },
+    "near": {
+     "file": "web/pieces/65c81382.glb",
+     "triangles": 60000,
+     "bytes": 1222460
+    },
+    "full": {
+     "file": "web/pieces/65c81382.full.glb",
+     "triangles": 244248,
+     "bytes": 5939864
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -159.8
+     ],
+     [
+      "y",
+      -0.2
+     ],
+     [
+      "z",
+      -54.5
+     ],
+     [
+      "y",
+      180
+     ],
+     [
+      "z",
+      135
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "3c633a57",
+   "model": "3c633a57fea545258fad03e27a67137c",
+   "title": "Sestertius with the head of Drusus",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "east-9",
+   "where": "as placed",
+   "stand": "market-east-9",
+   "height": 0.0336,
+   "width": 0.034,
+   "depth": 0.0048,
+   "sizeAsStated": "diameter 34 mm, weight 26.7 g",
+   "sizeFrom": "the museum's diameter of 34 mm",
+   "sizeNote": "At 34 mm the scan is 4.8 mm thick with the raised parts.",
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its rim on a small foot, leaning on the baked felt slope of 45 degrees",
+   "hold": "In the frame of the stand, over top 1.2249: pose [[1, 0, 0], [0, 0.707107, 0.707107], [0, -0.707107, 0.707107]], shift [-0.035, 0.02358, 0.02714]. Token and coin stand side by side on the slope of 20 x 10 cm, the coin left, the token right. Each is raised 14 mm along the slope, so that its lowest writing stays clear of the ledge for every eye above it. The room draws a small foot under each, 14 mm high along the slope and not wider than 12 mm, in the colour of the felt, with a shallow notch.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Museu Nacional Arqueològic de Tarragona (optimised by M. Mercè Grau Salvat from a model by Global Digital Heritage)",
+   "holder": "Museu Nacional Arqueològic de Tarragona",
+   "number": "MNAT 180",
+   "link": "https://sketchfab.com/3d-models/3c633a57fea545258fad03e27a67137c",
+   "record": null,
+   "date": "41–54 CE",
+   "place": "Rome",
+   "material": "Bronze",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/3c633a57.far.glb",
+     "triangles": 4500,
+     "bytes": 136540
+    },
+    "near": {
+     "file": "web/pieces/3c633a57.glb",
+     "triangles": 59978,
+     "bytes": 2154412
+    },
+    "full": {
+     "file": "web/pieces/3c633a57.full.glb",
+     "triangles": 289996,
+     "bytes": 6907252
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "smkKMS5250",
+   "model": null,
+   "title": "The Panther Hunter",
+   "titleAsGiven": null,
+   "room": "lip",
+   "spot": 2,
+   "where": "as placed",
+   "stand": "lip-2",
+   "height": 2.095,
+   "width": 1.076,
+   "depth": 0.7126,
+   "sizeAsStated": "height 209.5 cm, width 105 cm, depth 65 cm",
+   "sizeFrom": "scaled: height 209.5 cm",
+   "sizeNote": "107.6 cm wide and 71.3 cm deep here; the record says 105 and 65.",
+   "sacred": false,
+   "worship": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands on its bronze plate",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "Public domain",
+   "licenceLink": "https://creativecommons.org/publicdomain/mark/1.0/",
+   "licenceRead": "the museum's own record of the work",
+   "author": "Statens Museum for Kunst",
+   "holder": "Statens Museum for Kunst, Copenhagen",
+   "number": "KMS5250",
+   "link": "https://open.smk.dk/artwork/image/KMS5250",
+   "record": "https://open.smk.dk/artwork/image/KMS5250",
+   "date": "1845 to 1846, cast in 1873",
+   "place": null,
+   "material": "Bronze",
+   "unknown": [
+    "place"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/smkKMS5250.far.glb",
+     "triangles": 4792,
+     "bytes": 193584
+    },
+    "near": {
+     "file": "web/pieces/smkKMS5250.glb",
+     "triangles": 149998,
+     "bytes": 2263244
+    },
+    "full": {
+     "file": "web/pieces/smkKMS5250.full.glb",
+     "triangles": 289998,
+     "bytes": 4845568
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -90
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "surface",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "smkKMS5781",
+   "model": null,
+   "title": "Mermaid",
+   "titleAsGiven": null,
+   "room": "lip",
+   "spot": 3,
+   "where": "as placed",
+   "stand": "lip-3",
+   "height": 0.76,
+   "width": 0.8143,
+   "depth": 0.473,
+   "sizeAsStated": "height 76 cm, width 78.5 cm, depth 44 cm",
+   "sizeFrom": "scaled: height 76 cm",
+   "sizeNote": "81.4 cm wide and 47.3 cm deep here; the record says 78.5 and 44.",
+   "sacred": false,
+   "worship": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands on its bronze plate; the lower edge of the plate is a little ragged in the scan",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "Public domain",
+   "licenceLink": "https://creativecommons.org/publicdomain/mark/1.0/",
+   "licenceRead": "the museum's own record of the work",
+   "author": "Statens Museum for Kunst",
+   "holder": "Statens Museum for Kunst, Copenhagen",
+   "number": "KMS5781",
+   "link": "https://open.smk.dk/artwork/image/KMS5781",
+   "record": "https://open.smk.dk/artwork/image/KMS5781",
+   "date": "1921",
+   "place": null,
+   "material": "Bronze",
+   "unknown": [
+    "place"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/smkKMS5781.far.glb",
+     "triangles": 4800,
+     "bytes": 152204
+    },
+    "near": {
+     "file": "web/pieces/smkKMS5781.glb",
+     "triangles": 150000,
+     "bytes": 1909956
+    },
+    "full": {
+     "file": "web/pieces/smkKMS5781.full.glb",
+     "triangles": 290000,
+     "bytes": 3801616
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -90
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "surface",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "smkDEP48",
+   "model": null,
+   "title": "Bust of Cosimo I de' Medici",
+   "titleAsGiven": null,
+   "room": "lip",
+   "spot": 4,
+   "where": "as placed",
+   "stand": "lip-4",
+   "height": 0.8299,
+   "width": 0.629,
+   "depth": 0.339,
+   "sizeAsStated": "height 83 cm, width 65 cm, depth 30 cm",
+   "sizeFrom": "scaled: height 83 cm",
+   "sizeNote": "62.9 cm wide and 33.9 cm deep here; the record says 65 and 30.",
+   "sacred": false,
+   "worship": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands on its foot, which the museum calls modern",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "Public domain",
+   "licenceLink": "https://creativecommons.org/publicdomain/mark/1.0/",
+   "licenceRead": "the museum's own record of the work",
+   "author": "Statens Museum for Kunst",
+   "holder": "Statens Museum for Kunst, Copenhagen",
+   "number": "DEP48",
+   "link": "https://open.smk.dk/artwork/image/DEP48",
+   "record": "https://open.smk.dk/artwork/image/DEP48",
+   "date": "About 1549 to 1554",
+   "place": null,
+   "material": "Bronze",
+   "unknown": [
+    "place"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/smkDEP48.far.glb",
+     "triangles": 4800,
+     "bytes": 203412
+    },
+    "near": {
+     "file": "web/pieces/smkDEP48.glb",
+     "triangles": 150000,
+     "bytes": 2420972
+    },
+    "full": {
+     "file": "web/pieces/smkDEP48.full.glb",
+     "triangles": 290000,
+     "bytes": 5123388
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "surface",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "033684c6",
+   "model": "033684c6222c4f6bb1e9a595c24d29e3",
+   "title": "Sundial on a turtle",
+   "titleAsGiven": null,
+   "room": "lip",
+   "spot": 7,
+   "where": "as placed",
+   "stand": "lip-7",
+   "height": 0.9144,
+   "width": 0.7166,
+   "depth": 0.7344,
+   "sizeAsStated": "36 x 24 x 27 in, the bronze without its base",
+   "sizeFrom": "scaled: height 36 in = 91.4 cm",
+   "sizeNote": "71.7 cm (28.2 in) wide and 73.4 cm deep here, with the pointer. The plate was set level; in the scan it leaned by a good degree.",
+   "sacred": false,
+   "worship": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands on its round plate, 58 cm across. Stand of ours: plain, round, 0.60 m high and about 0.70 m across; then the middle of the dial is at 1.20 m, below the eyes of a visitor. The real base is granite, 52 in high.",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "SBCVL_UCSF",
+   "holder": "San Francisco Arts Commission, Collection of the City and County of San Francisco",
+   "number": "1907.1",
+   "link": "https://sketchfab.com/3d-models/033684c6222c4f6bb1e9a595c24d29e3",
+   "record": "https://kiosk.sfartscommission.org/objects-1/info?query=Portfolios+%3D+%22451%22+and+Disp_Obj_Type+%3D+%22Sculpture%22+and+Disp_Maker_1+%3D+%22M.+Earl+Cummings%22&sort=7&objectName=Sun+Dial",
+   "date": "1905",
+   "place": "San Francisco, United States of America",
+   "material": "Bronze",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/033684c6.far.glb",
+     "triangles": 4700,
+     "bytes": 150400
+    },
+    "near": {
+     "file": "web/pieces/033684c6.glb",
+     "triangles": 150000,
+     "bytes": 2117872
+    },
+    "full": {
+     "file": "web/pieces/033684c6.full.glb",
+     "triangles": 290000,
+     "bytes": 4613016
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      176.4
+     ],
+     [
+      "x",
+      0.98
+     ],
+     [
+      "z",
+      0.78
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "surface",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "5228e610",
+   "model": "5228e6104c8141b899b36219521cade8",
+   "title": "The Vicarello goblet",
+   "titleAsGiven": null,
+   "room": "silver",
+   "spot": 11,
+   "where": "as placed",
+   "stand": "silver-11",
+   "height": 0.1145,
+   "width": 0.078,
+   "depth": 0.0793,
+   "sizeAsStated": "12.2 x 7.8 cm",
+   "sizeFrom": "the museum: diameter 7.8 cm",
+   "sizeNote": "At this diameter the 3D model is 11.5 cm high; the museum gives 12.2 cm.",
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its foot",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 7.15 times its size at 0.6 m, 3.58 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Cleveland Museum of Art",
+   "holder": "Cleveland Museum of Art",
+   "number": "1966.371",
+   "link": "https://sketchfab.com/3d-models/5228e6104c8141b899b36219521cade8",
+   "record": "https://www.clevelandart.org/art/1966.371",
+   "date": "25 BCE to 25 CE",
+   "place": "Vicarello, Italy",
+   "material": "Silver",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/5228e610.far.glb",
+     "triangles": 4498,
+     "bytes": 226668
+    },
+    "near": {
+     "file": "web/pieces/5228e610.glb",
+     "triangles": 110000,
+     "bytes": 2451192
+    },
+    "full": {
+     "file": "web/pieces/5228e610.full.glb",
+     "triangles": 199960,
+     "bytes": 9499784
+    }
+   },
+   "made": {
+    "turn": [],
     "scale": null,
     "estimated": null,
     "normals": null,
