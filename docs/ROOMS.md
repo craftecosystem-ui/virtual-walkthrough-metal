@@ -22,7 +22,7 @@ One line for each room of the plan. It is brought up to date with every room tha
 | Lamp | `lamp-a85d468-round2`, with the skins `lamp-a85d468-skins` | 38, two of them on one stand | 11, on a terrace and in a quiet place that are being put in |
 | Crown | `crown-460a50e-warm`: the bake with a floor that mirrors a little more warmth, with the skins `crown-460a50e-skins` | 12 | 1 (the bo bell, held back) |
 | Sky | `sky-bdaf7cb`, with the skins `sky-bdaf7cb-skins`; now with its south hall. 132,682 triangles near, at most 69,919 in one view | 31, two of them on one stand | none |
-| Voice | `voice-8fb80bb-group`: the bake with horns, bells and gongs by the east door put in, modelled for the museum; with the skins `voice-8fb80bb-skins`. 318,061 triangles near, at most 138,797 in one view; 41,344 far | 48 | none |
+| Voice | `voice-8fb80bb-clock`: the bake with horns, bells and gongs by the east door put in, modelled for the museum, and a wider top for the clock at west 8; with the skins `voice-8fb80bb-skins`. 319,085 triangles near, 41,362 far; at most 138,797 in one view before the wider top | 48 | none |
 | Market | `market-3661932-counters3`: the bake with hollow vessels, and nine counters with coins, their copies and vessels put in; a Tenpo coin with its copy and holders for two padlocks at west 8, 9 and 11; with the skins `market-3661932-skins` and the panoramas `market-3661932-panoramas`. 389,531 triangles near, 25,544 far; the sheet `check.txt` in the archive still tells of the room before the counters | 87: 47 on 28 stands, 40 small ones on the counters | none |
 | Field | `field-83907fb`, with the panoramas `field-83907fb-panoramas` | 49 | none |
 | Round | `round-d16d741`, with the skins `round-d16d741-skins`; opens when its works are proved | 0 | 12, three of them on two beds that are put in next |
@@ -31,7 +31,7 @@ One line for each room of the plan. It is brought up to date with every room tha
 The two landings between the Round and the first storey are `mouth-up-west-6deb5ea` and `mouth-up-east-6deb5ea`, with round ribs, both with the skins `mouth-up-9dfc062-skins`.
 Their floors are accepted and they may open; they do not wait for the Lip. The last walk before the museum opens goes over both on foot and looks at their ends while the next room is still coming.
 
-The last steps, the eastern way from the Lamp to the south door of the Crown, are `last-steps-39b0b10-walls`, with round ribs and gold scales, with the skins `last-steps-39b0b10-ribs-skins`. 32,402 triangles near, 2,640 far; no works.
+The last steps, both ways from the Lamp to the Crown, are `last-steps-39b0b10-walls`, with round ribs and gold scales, with the skins `last-steps-39b0b10-ribs-skins`. 32,402 triangles near, 2,640 far; no works.
 The walls of its mirror reach over the whole height of the way, from 56 to 67.87 m; the last walk looks at them once more from the middle landing.
 
 Archives of panoramas hold only the files `cap-*.npy`; they are laid over those of the bake, which showed some metal as white plaster.
@@ -70,7 +70,7 @@ the light that the lamps themselves send to the metal of the room; light thrown 
 | Sky | 214 | 151 | 4 | 9 % in the bake | 0 | for the bake `bdaf7cb` use the list `rooms/sky/beams-bdaf7cb.json` (237 lamps): the proved list, with the 27 lamps of the south hall at its end. The shares here were measured for `7b4d315` |
 | Market | 364 | 170 | 0 | 83 % in the bake | 0 | use the list `rooms/market/beams.json` (419 lamps): weaker lamps on three works, and at its end the lamps of the counters. The shares here were measured before the counters |
 | Lamp | 530 | 526 | 0 | 9 % | 0 | use the list `rooms/lamp/beams.json`: three lamps on two works are mended |
-| Voice | 560 | not reckoned anew (508 of 524 before the group) | 0 | about 23 % in the bake, 0 with the list before the group | 0 | the list `rooms/voice/beams.json` has the lamps of the group at its end, lets the 16 hall lamps gleam as well and is quieter on the iron bell of Celle |
+| Voice | 561 | not reckoned anew (508 of 524 before the group) | 0 | about 23 % in the bake, 0 with the list before the group | 0 | the list `rooms/voice/beams.json` has the lamps of the group and one of the two for the clock at its end, lets the 16 hall lamps gleam as well and is quieter on the iron bell of Celle |
 | Crown | 52 | 52 | 0 | 0 | 0 | |
 | Field | 329 | 105 | 0 | 99 % | 0 | use the list `rooms/field/beams.json`: 86 lamps have another strength than in the bake, set by reckoning; not final, it is measured again in the program |
 
