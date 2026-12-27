@@ -16,7 +16,7 @@ The archives of the Lip, of the other storeys' shaft and of the flights of stair
 | body | `body-18a7c43-eased.zip` | `c0281f4f7cd0` | 2026-12-27 13:11 | 58 |  |
 | brass | `brass-aa2724c.zip` | `5cb7ad237113` | 2026-12-26 07:52 | 11 |  |
 | brass, newer panoramas | `brass-aa2724c-panoramas.zip` | `c2b127efeb30` | 2026-12-27 00:03 |  |  |
-| bronze | `bronze-017c8ee-group.zip` | `1a0a5c9e732d` | 2026-12-27 11:25 | 34 | `bronze-14` |
+| bronze | `bronze-017c8ee-group.zip` | `1a0a5c9e732d` | 2026-12-27 11:25 | 35 |  |
 | copper | `copper-6ee3cbb-group.zip` | `4c687097a85e` | 2026-12-27 12:49 | 14 |  |
 | crossings | `crossings-2.zip` | `938c9a617c02` | 2026-12-26 05:20 |  |  |
 | crown | `crown-460a50e-warm.zip` | `877696a8a5c5` | 2026-12-27 11:48 | 12 |  |
@@ -26,16 +26,16 @@ The archives of the Lip, of the other storeys' shaft and of the flights of stair
 | gold | `gold-2f74940.zip` | `f2b96623b330` | 2026-12-27 08:19 | 11 |  |
 | gong | `gong-458734c.zip` | `32dee9f793a7` | 2026-12-27 13:36 |  |  |
 | house | `house-6e36c45-north2.zip` | `f8b41449ef65` | 2026-12-27 12:36 | 48 |  |
-| iron | `iron-2007665-arms.zip` | `41b0ec541b9b` | 2026-12-27 15:09 | 12 | `iron-12`, `iron-13` |
+| iron | `iron-2007665-arms.zip` | `41b0ec541b9b` | 2026-12-27 15:09 | 14 |  |
 | lamp | `lamp-a85d468-round2.zip` | `6569fc352a74` | 2026-12-26 20:16 | 38 |  |
-| market | `market-3661932-counters3.zip` | `1415fdacc187` | 2026-12-27 14:49 | 84 | `market-west-8`, `market-west-9`, `market-west-11` |
+| market | `market-3661932-counters3.zip` | `1415fdacc187` | 2026-12-27 14:49 | 87 |  |
 | market, newer panoramas | `market-3661932-panoramas.zip` | `805fbccdce3c` | 2026-12-27 00:09 |  |  |
 | mouth-up-east | `mouth-up-east-6deb5ea.zip` | `ed8f4e552c3e` | 2026-12-27 14:52 |  |  |
 | mouth-up-west | `mouth-up-west-6deb5ea.zip` | `73a859d5df80` | 2026-12-27 14:52 |  |  |
 | outside | `outside-2.zip` | `7d628afe6695` | 2026-12-26 05:19 |  |  |
 | round | `round-d16d741.zip` | `7a4599152813` | 2026-12-26 23:18 | 9 |  |
 | shaft-mouth | `shaft-mouth-dd117a6-2.zip` | `771977e379e0` | 2026-12-26 23:36 |  |  |
-| silver | `silver-d561fb5-group.zip` | `eb1a08595e97` | 2026-12-27 13:26 | 22 | `silver-8` |
+| silver | `silver-d561fb5-group.zip` | `eb1a08595e97` | 2026-12-27 13:26 | 23 |  |
 | sky | `sky-bdaf7cb.zip` | `ee29dff880a0` | 2026-12-27 09:41 | 31 |  |
 | thread | `thread-7bdfe11-round-check-open.zip` | `d5071474382a` | 2026-12-27 00:16 | 15 |  |
 | voice | `voice-8fb80bb-group.zip` | `396c15b14011` | 2026-12-27 11:46 | 48 |  |

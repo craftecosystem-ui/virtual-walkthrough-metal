@@ -234,7 +234,7 @@ export const en = {
   'lamp.own': 'Your own lamp',
   'lamp.move': 'Move the pointer over the work to move the lamp. Held low and to one side, it shows the tool marks.',
   'more.sense': 'Look speed',
-  'keys.jump': 'Jump and climb',
+  'keys.jump': 'Jump',
   'keys.strike': 'Strike the bell you stand in',
   'film.play': 'Play',
   'film.pause': 'Pause',
