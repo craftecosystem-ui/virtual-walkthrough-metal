@@ -36,7 +36,7 @@ import { bytesOf, oneByOne, recipe } from './keys/warm'
 import { Pictures, type Picture, type Source } from './light'
 import { depthFirst, sparing } from './deep'
 import { jointOf } from './joint'
-import { cellOf, choose, listsOf, metresOf, outsideOf, reach, type ListInfo } from './lists'
+import { cellOf, choose, listsOf, metresOf, besideIt, reach, type ListInfo } from './lists'
 import { BESIDE } from '../world/beside'
 import { Barred, behindBar, inBar } from '../world/barred'
 import { notBuilt } from '../sutradhar/shown'
@@ -378,7 +378,7 @@ export class House {
   private pick(s: Suite, p: Place) {
     const far = reach(this.e.post.scene.height || 720, this.e.camera.fov), eye = this.e.camera.position.clone().applyMatrix4(p.light.uFrame.value as THREE.Matrix4), q = new THREE.Vector3()
     const over = s.info.above !== undefined && eye.y > s.info.above
-    for (const c of p.cells) { const k = c.id === 'fire' && this.inside ? -2 : over ? c.from.length - 1 : choose(c.from, c.ring ? nearestOf(c.ring.along, q.copy(eye).applyMatrix4(c.ring.back)) : c.box ? c.box.distanceToPoint(eye) : s.info.alone && !p.covers.includes(this.home) ? outsideOf(c.from, this.away(s, p), far) : this.away(s, p), Math.max(-1, c.at), far); if (k === c.at) continue; c.at = k; c.lists.forEach((l, i) => l.forEach((o) => { o.visible = i === k })) }
+    for (const c of p.cells) { const k = c.id === 'fire' && this.inside ? -2 : over ? c.from.length - 1 : choose(c.from, c.ring ? nearestOf(c.ring.along, q.copy(eye).applyMatrix4(c.ring.back)) : c.box ? c.box.distanceToPoint(eye) : s.info.alone && !p.covers.includes(this.home) ? besideIt(c.from, this.away(s, p), far) : this.away(s, p), Math.max(-1, c.at), far); if (k === c.at) continue; c.at = k; c.lists.forEach((l, i) => l.forEach((o) => { o.visible = i === k })) }
   }
 
   private awaited: ReadonlyMap<string, ReadonlySet<string>> = new Map()
@@ -487,11 +487,13 @@ export class House {
   private turnWord = 0
   private view = new THREE.Frustum()
   private seenBy = new THREE.Matrix4()
+  /** A polished floor mirrors only what stands high about it, and not the core of the great bell: so what the core hides from the eye is there for the mirror all the same. `on`: before the mirror is drawn. */
+  mirrored(on: boolean) { for (const s of this.suites) for (const p of s.places) if (p.hid) p.root.visible = on }
   show(sees: readonly P.ZoneId[], dt: number, sight: Seen | null = null) {
     if (++this.turnWord % 10 === 0) this.aim(); this.pictures.step(dt); this.lend(); this.tall.value = this.e.post.scene.height || 720
     const eye = this.e.camera.position, gong = P.THE_GONG, docked = gong.aloft && gong.still, now = performance.now(), own = this.suites.some((s) => s.id === GONG && s.state === 'here'), hall = get().zone === 'dancer', calm = get().still, local = new THREE.Vector3(); this.inside = this.within(eye)
     for (const s of this.suites) for (const p of s.places) {
-      const on = s.state === 'here' && this.seen(s, p, sees, sight); p.hid = on && this.behind(s, eye); p.root.visible = on && !p.hid; if (on) s.seen = now; if (!p.root.visible) { p.air.rest(); continue } if (p.deep && this.turnWord % 10 === 0) sparing(p.deep, eye)
+      const on = s.state === 'here' && this.seen(s, p, sees, sight); p.hid = on && this.behind(s, eye); p.root.visible = on && !p.hid; if (on) s.seen = now; if (!on) { p.air.rest(); continue } if (p.root.visible && p.deep && this.turnWord % 10 === 0) sparing(p.deep, eye)
       this.swing(p, dt); this.pick(s, p); if (p.outer.length && s.info.hull) { local.copy(eye).applyMatrix4(p.light.uFrame.value as THREE.Matrix4); const n = beneath(s.info.hull, local.x, local.y, local.z) ? 0 : Infinity; for (const m of p.outer) m.geometry.setDrawRange(0, n) } if (p.folk) { const c = this.e.camera; this.view.setFromProjectionMatrix(this.seenBy.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)); p.folk.step(local.copy(eye), reach(this.e.post.scene.height || 720, c.fov), this.view) } if (!calm) p.motion?.tick(this.e.u.uTime.value as number); for (const c of p.coals) c.glow.copy(c.own).multiplyScalar(calm ? 1 : glowOf(c.by, this.e.u.uTime.value as number)); if (p.shake) { local.copy(eye).applyMatrix4(p.light.uFrame.value as THREE.Matrix4); if (calm) p.air.rest(); else { p.air.step(local.x, local.y, local.z, dt); p.shake.uTime.value += dt } p.air.write(p.shake.uVisitor.value, local.x, local.y, local.z) } if (p.sparks) p.sparks.visible = !calm; if (p.flames) { p.flames.visible = true; if (s.id === 'outside') for (const f of p.flames.children) f.visible = !this.inside } p.glass?.step(this.e.held?.slot.id ?? null, dt); for (const t of p.tray) t.visible = docked && !own
       for (const m of p.steps) if (m.userData.beyond) m.visible = this.halls; else if (m.userData.dusk) { const k = (m.material as THREE.RawShaderMaterial).uniforms.uDusk; k.value = dusk(k.value as number, this.suites.some((q) => q.state === 'here' && q.places.some((r) => r.covers.includes(m.userData.dusk as string))), dt, calm); m.visible = k.value > 0 }
       if (p.wake) this.awake(s, p, local.copy(eye).applyMatrix4(p.light.uFrame.value as THREE.Matrix4), p.zones.has(get().zone), dt, calm)

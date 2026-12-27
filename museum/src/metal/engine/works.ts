@@ -23,13 +23,14 @@ import { footMesh, footOf } from './foot'
 import { dress } from './rest'
 import { seat } from './seat'
 import { get, type Tier } from './state'
-import { finest, lossOf, over, stepOf, type Lod } from './step'
+import heavy from '../content/heavy.json'
+import { finest, lossOf, over, stepOf, together, USUAL, type Lod } from './step'
 
 const V = THREE.Vector3
 export type { Lod } from './step'
 /** Above this height, in metres, a work is lit by what reaches it at five heights, from its foot to its top. */
 const TALL = 0.6
-export interface Placed { piece: Piece; slot: P.Slot; root: THREE.Group; far: THREE.Object3D | null; near: THREE.Object3D | null; full: THREE.Object3D | null; rest: THREE.Object3D | null; uniforms: Uniforms; state: 0 | 1 | 2 | 3; radius: number; foot: [number, number, number, number] | null; height: number; tall: number; fade: number; used: number; lost: number; foot_?: { mesh: THREE.Mesh | null; tries: number; next: number }; finish: THREE.Vector4 | null; lamps?: { uKey: [number, number, number]; uRim: [number, number, number] }; fine: [number, number, number]; dims: { w: number; h: number; d: number } | null; }
+export interface Placed { /** Would be seen, but the core of the great bell stands before it. */ hid?: boolean; piece: Piece; slot: P.Slot; root: THREE.Group; far: THREE.Object3D | null; near: THREE.Object3D | null; full: THREE.Object3D | null; rest: THREE.Object3D | null; uniforms: Uniforms; state: 0 | 1 | 2 | 3; radius: number; foot: [number, number, number, number] | null; height: number; tall: number; fade: number; used: number; lost: number; foot_?: { mesh: THREE.Mesh | null; tries: number; next: number }; finish: THREE.Vector4 | null; lamps?: { uKey: [number, number, number]; uRim: [number, number, number] }; fine: [number, number, number]; dims: { w: number; h: number; d: number } | null; }
 const LEVELS: Lod[] = ['far', 'near', 'full'], FOOT = 5, LOST = 15000, SIGHT = 95, TALLEST = 0.7
 export const REACH: Record<Tier, { full: number; keepFull: number; keepNear: number }> = { low: { full: 1.6, keepFull: 1, keepNear: 9 }, medium: { full: 2.6, keepFull: 2, keepNear: 16 }, high: { full: 4.5, keepFull: 4, keepNear: 28 } }
 /** Works whose files say nothing of metal: how dull they are, and that they are metal. */
@@ -155,14 +156,14 @@ export class Works {
     for (const l of LEVELS) if (q[l]) q[l]!.visible = l === on
   }
   /** The mirror of a polished floor is a smaller picture: a point of it covers more, and each work is drawn into it in the file that is fine enough for such a point. `on`: before the mirror is drawn; without it every work is again as the eye wants it. */
-  mirrored(on: boolean) { const k = SHARE[this.e.tier]; if (k) for (const q of this.all) if (q.root.visible) this.present(q, on ? this.step(q, this.apart(q), k) : this.wants(q)) }
+  mirrored(on: boolean) { const k = SHARE[this.e.tier], due = this.shares; if (k) for (const q of this.all) { if (q.hid) q.root.visible = on; if (q.root.visible) this.present(q, on ? this.step(q, this.apart(q), k) : due(q)) } }
   /** Whether the core of the great bell stands before a work of the ground floor, with its stand. */
   private behind(q: Placed) { return q.slot.y < 6 && q.slot.y > -1 && behindCore(this.e.camera.position, q.slot.x, q.slot.z, q.radius + 1) }
   /** Set while a picture is made to be shared: works that belong to their room only are not in it. */
   forShow = false
   show(sees: readonly P.ZoneId[], all = false) {
-    const p = this.e.camera.position, away = this.forShow || this.e.film.playing
-    for (const q of this.all) { const d = Math.hypot(q.slot.x - p.x, q.slot.z - p.z); q.root.visible = !!(q.far || q.near || q.full) && (all || sees.includes(q.slot.zone)) && d < SIGHT && !(away && roomOnly(q.piece.id)) && !this.behind(q); if (q.root.visible) { this.present(q, this.wants(q)); if (d < FOOT) this.tread(q) } if (q.foot_?.mesh) q.foot_.mesh.visible = q.root.visible && d < FOOT * 1.5 && this.e.held !== q }
+    const p = this.e.camera.position, away = this.forShow || this.e.film.playing, due = (this.shares = this.due())
+    for (const q of this.all) { const d = Math.hypot(q.slot.x - p.x, q.slot.z - p.z); const on = !!(q.far || q.near || q.full) && (all || sees.includes(q.slot.zone)) && d < SIGHT && !(away && roomOnly(q.piece.id)); q.hid = on && this.behind(q); q.root.visible = on && !q.hid; if (q.root.visible) { this.present(q, due(q)); if (d < FOOT) this.tread(q) } if (q.foot_?.mesh) q.foot_.mesh.visible = q.root.visible && d < FOOT * 1.5 && this.e.held !== q }
     for (const [id, m] of this.props) m.visible = !!(this.large.get(id) ?? this.placed.get(id.slice(0, -1)))?.root.visible
   }
   private near(q: Placed, sees: readonly P.ZoneId[]) { return sees.includes(q.slot.zone) || Math.hypot(q.slot.x - this.e.camera.position.x, q.slot.y - this.e.camera.position.y, q.slot.z - this.e.camera.position.z) < 30 }
@@ -181,7 +182,12 @@ export class Works {
   /** The works of one kind that may have their finest file now. One in the hand has it besides. */
   private finest(of: Map<string, Placed>) { return finest([...of.values()].filter((q) => this.e.held !== q), REACH[this.e.tier].keepFull, (q) => this.wants(q) === 'full', (q) => this.apart(q)) }
   /** The file each work should have now: what it wants, unless others nearer to the eye have all the places for finest files. */
-  due() { const may = [this.finest(this.placed), this.finest(this.large)]; return (q: Placed, d?: number): Lod => { const l = this.wants(q, d); return l === 'full' && this.e.held !== q && !may.some((m) => m.has(q)) ? 'near' : l } }
+  due() { const may = new Set(this.full()); return (q: Placed, d?: number): Lod => { const l = this.wants(q, d); return l === 'full' && this.e.held !== q && !may.has(q) ? 'near' : l } }
+  private first: Placed | null = null
+  /** The files of this picture; its mirror asks for the same. */
+  private shares: (q: Placed, d?: number) => Lod = () => 'far'
+  /** The works and enlargements that are drawn in their finest file now, the one in the hand left out. */
+  private full(): Placed[] { const l = together([...this.finest(this.placed), ...this.finest(this.large)], (q) => this.apart(q), (q) => (heavy as Record<string, number>)[plainId(q.piece.id)] ?? USUAL, this.first, REACH[this.e.tier].keepFull * USUAL); this.first = l[0] ?? null; return l }
   /** Whether a work is seen without the file it should have. */
   owing() { const now = performance.now(), due = this.due(); return [...this.placed.values()].some((q) => { if (!q.root.visible || now - q.lost <= LOST) return false; const l = due(q); return l !== 'far' && !q[l] && !(l === 'near' && q.full) }) }
   private tidy(sees: readonly P.ZoneId[]) { this.lighten(sees, this.placed); this.lighten(sees, this.large) }

@@ -6,7 +6,7 @@ One line for each room that is packed. It is brought up to date with every room 
 
 The rooms as `museum/scripts/deploy/sources.json` names them. This table is written by `node scripts/deploy/table.mjs write` in `museum/`, and a test compares the two.
 "Works entered" have a place and a label; a visitor sees a work only when its files are proven as well (`museum/scripts/deploy/proven.json`).
-`gong`, `mouth-up-east`, `mouth-up-west` and `shaft-mouth` are packed but stay closed until their pictures are accepted (`museum/scripts/rooms/waiting.json`).
+`gong` and `shaft-mouth` are packed but stay closed until their pictures are accepted (`museum/scripts/rooms/waiting.json`).
 The archives of the Lip, of the other storeys' shaft and of the flights of stairs are still being baked.
 
 <!-- table of the packing: scripts/deploy/table.mjs -->

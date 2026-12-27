@@ -1,6 +1,7 @@
 /**
  * The first table of docs/ROOMS.md: which archive of each room the next packing takes, with its sum and its date, and how many works stand in the room.
  *   node scripts/deploy/table.mjs         says what in the document differs from sources.json
+ *   node scripts/deploy/table.mjs kept    stops when a room of public/rooms/index.json was packed from another archive than the list names now (before a release)
  *   node scripts/deploy/table.mjs write   writes the table anew; the dates come from the release (public, no key)
  * tests/unit/rooms-table.test.ts holds document and list together.
  */
@@ -28,7 +29,11 @@ export const table = (l, date) => ['| Room | Archive in `metal-baked` | Sum (fir
 export const dates = (text) => new Map([...text.matchAll(/^\| [^|]+ \| `([^`]+\.zip)` \| `[0-9a-f]{12}` \| ([^|]*?) \|/gm)].map((m) => [m[1], m[2]]))
 export const between = (text) => { const a = text.indexOf(START), b = text.indexOf(END); if (a < 0 || b < a) throw new Error('docs/ROOMS.md has lost the marks round its table'); return [text.slice(0, a + START.length + 1), text.slice(a + START.length + 1, b).trimEnd(), text.slice(b)] }
 
+/** The rooms of a packed index that were not packed from the archive the list names now, and those of the list that it lacks. */
+export const older = (index, l = list()) => Object.entries(l.rooms).filter(([id, r]) => index.rooms[id]?.archive !== r.zip.slice(0, 12)).map(([id]) => id)
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  if (process.argv[2] === 'kept') { const l = older(read(path.join(HERE, '../../public/rooms/index.json'))); if (l.length) { console.error(`packed from an older archive, or not packed: ${l.join(', ')}`); process.exit(1) } console.log('every room is packed from the archive that the list names'); process.exit(0) }
   const [head, was, tail] = between(fs.readFileSync(DOC, 'utf8'))
   if (process.argv[2] === 'write') {
     const get = async (u) => { const r = await fetch(`https://api.github.com/repos/craftecosystem-ui/virtual-walkthrough-metal/${u}`); if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.json() }

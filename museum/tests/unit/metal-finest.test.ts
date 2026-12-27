@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { test } from 'node:test'
-import { finest, over } from '../../src/metal/engine/step'
+import heavy from '../../src/metal/content/heavy.json'
+import { finest, over, together } from '../../src/metal/engine/step'
+import { PIECES } from '../../src/metal/world/collection'
 
 const at = (q: number) => q
 test('nobody who may have the finest file is ever among those that lose it', () => {
@@ -13,3 +15,9 @@ test('works.ts itself fetches each file once, however many works want their fine
   const env = { ...process.env }; delete env.NODE_TEST_CONTEXT; delete env.NODE_OPTIONS
   const r = spawnSync(process.execPath, ['--import', 'tsx', '--test', 'tests/engine/finest.ts'], { encoding: 'utf8', env }); assert.equal(r.status, 0, r.stdout + r.stderr); assert.match(r.stdout, /pass 3/)
 })
+test('one heavy work in full at a time: the nearest has its file whatever it weighs, the next ones only while all stay light', () => {
+  const at: Record<string, number> = { globe: 1, axe: 1.2, coin: 1.3, bowl: 1.4 }, w: Record<string, number> = { globe: 1e6, axe: 1e6, coin: 290000, bowl: 290000 }, of = (l: string[], first: string | null = null) => together(l, (q) => at[q], (q) => w[q], first)
+  assert.deepEqual(of(['bowl', 'axe', 'coin', 'globe']), ['globe']); assert.deepEqual(of(['coin', 'bowl', 'axe']), ['axe']); assert.deepEqual(of(['bowl', 'coin']), ['coin', 'bowl']); assert.deepEqual(of([]), [])
+  at.axe = 1.05; assert.equal(of(['globe', 'axe'], 'axe')[0], 'axe', 'it stays the nearest until another is clearly nearer')
+})
+test('the works whose finest file is heavy are works of the museum, each told once', () => { const own = new Set(PIECES.map((p) => p.id)); for (const [id, n] of Object.entries(heavy)) { assert.ok(n > 300000, id); assert.ok(own.has(id), id) } })
