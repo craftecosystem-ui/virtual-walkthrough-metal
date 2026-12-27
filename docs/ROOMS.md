@@ -8,7 +8,7 @@ One line for each room of the plan. It is brought up to date with every room tha
 
 | Room | Newest bake | Works in the bake | Missing |
 |---|---|---|---|
-| Gold | `gold-3f206d1`, with the skins `gold-3f206d1-skins`; opens after new pictures. 235,350 triangles near: 240,000 are allowed only if no view draws more than 150,000, and here up to 175,822 are drawn (95 of 1,788 views are above), so an archive with steps by distance follows; 32,892 far, 33,000 allowed until its outside is next touched | 11 | none |
+| Gold | `gold-2f74940`, with the skins `gold-2f74940-skins`. 235,638 triangles near, at most 145,498 in one view; 33,036 far, to be made fewer when its outside is next touched | 11 | none |
 | Copper | `copper-6ee3cbb` | 11 | none |
 | Brass | `brass-aa2724c`, with the panoramas `brass-aa2724c-panoramas` | 11 | none |
 | Thread | `thread-7bdfe11-round-check-open`, with the skins `thread-7bdfe11-check-open-skins` | 15 | none |
@@ -27,6 +27,9 @@ One line for each room of the plan. It is brought up to date with every room tha
 | Field | `field-83907fb`, with the panoramas `field-83907fb-panoramas` | 49 | none |
 | Round | `round-d16d741`, with the skins `round-d16d741-skins`; opens when its works are proved | 0 | 9 |
 | Lip | drawn | 0 | 8 |
+
+The two landings between the Round and the first storey are `mouth-up-west-79eb221-door` and `mouth-up-east-69b74d6-door`, both with the skins `mouth-up-9dfc062-skins`.
+They open together with the Lip, once the flights above them have been seen.
 
 Archives of panoramas hold only the files `cap-*.npy`; they are laid over those of the bake, which showed some metal as white plaster.
 
@@ -47,7 +50,7 @@ the light that the lamps themselves send to the metal of the room; light thrown 
 
 | Room | Lamps | In `beams`, mirrored | In the panoramas | Kept out | Lost | Lost lamps |
 |---|---|---|---|---|---|---|
-| Gold | 141 in the list | 47 | not reckoned | not reckoned | not reckoned | |
+| Gold | 141 in the list | 68 | not reckoned | not reckoned | not reckoned | the list is in the bake's own `room.json`; four lamps more (132, 133, 137, 138) light only works that were too dark |
 | Copper | 198 | 151 | 18 | 79 % | 0 | use the list `rooms/copper/beams-6ee3cbb.json` (183 lamps): the last three light only three dark works, reckoned and still to be seen in near pictures |
 | Brass | 88 | 76 | 0 | 0.2 % | 0 | use the list `rooms/brass/beams-aa2724c.json`: six lamps on three pale works are weaker; not yet seen in the program |
 | Thread | 167 | 167 | 0 | 0 | 0 | |

@@ -173,7 +173,7 @@ both('sky', (s, side) => { for (let k = 0; k < 7; k++) s(share(7, k), 12.9, 0.5)
 both('lamp', (s) => { for (let k = 0; k < 11; k++) s(share(11, k), 12.12, 0.35, { sacred: true }); [[21.6, 18.4], [37, 17.9], [68, 18.32], [93, 18.34], [119, 18.28], [145.5, 18.34]].forEach(([a, r]) => s(a, r, 0.32)) })
 for (const r of RINGS) for (const [side, z] of [['north', 0], ['south', 180]]) stand(r.id, `${r.id}-hall-${side}`, `${r.id}-herald-${side}`, r.id === 'voice' ? { north: [2.59, -21.53], south: [-2.44, 21.18] }[side] : at(O, { house: 19.4, market: 19.4, field: 21.6, voice: 22.4, body: 22.4, sky: 19.6, lamp: 21.42 }[r.id], z + (r.id === 'lamp' ? 7.78 : 7.4)), r.id === 'lamp' ? 0.34 : 0.5, { herald: true })
 stand('lamp', 'lamp-hall-south', 'lamp-herald-south-2', at(O, 21.42, 180 - 7.78), 0.34, { herald: true })
-// the stands of the Gold Bell stand in three groups, gold-2 to gold-11, each facing the middle; its walk runs inside them (places from the bake gold-3f206d1)
+// the stands of the Gold Bell stand in three groups, gold-2 to gold-11, each facing the middle; its walk runs inside them (places from the bakes gold-3f206d1 and gold-2f74940)
 const GOLD = [[20.2769, 36.2086], [10.6318, 29.9726], [12.6745, 30.5989], [19.8134, 32.9576], [17.8126, 40.7225], [16.1558, 38.9683], [13.6824, 28.7565], [14.0802, 39.2773], [18.6797, 34.7575], [12.9367, 41.3714]]
 // the works of the Copper Bell lie in three great vessels, copper-2 to copper-12; its walk runs inside them too
 const COPPER = [[-13.8200, 29.9620], [-13.4825, 29.7389], [-11.8832, 39.2480], [-19.2974, 35.3045], [-19.2235, 34.9194], [-11.3232, 39.0282], [-9.8602, 39.0756], [-10.7705, 39.3120], [-10.2742, 39.2498], [-19.1575, 34.6241], [-14.3825, 30.5627]]
