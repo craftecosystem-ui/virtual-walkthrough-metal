@@ -1,7 +1,7 @@
 export interface Archive { from: string; zip: string; sha256: string; /** Files of it that are not taken, each with the reason. */ without?: Record<string, string> }
 export function kept(a: Pick<Archive, 'zip' | 'without'>, files: string[]): string[]
 export function called(file: string, names?: Record<string, string>): string
-export interface List { rooms: Record<string, { bake: string; expose: number; hullFrom?: number; zip: string; skins?: string }>; works: Archive[]; refused: Record<string, string>; far?: Far; names?: Record<string, string> }
+export interface List { rooms: Record<string, { bake: string; expose: number; hullFrom?: number; hullTo?: number; zip: string; skins?: string }>; works: Archive[]; refused: Record<string, string>; far?: Far; names?: Record<string, string> }
 /** How many triangles a far file may have, and the works that may have more. */
 export interface Far { most: number; named?: Record<string, number> }
 export interface Asset { name: string; digest: string; updated_at: string; size?: number }

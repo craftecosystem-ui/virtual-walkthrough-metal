@@ -127,7 +127,7 @@
  {"room":"field","name":"near-east-21","x":7.71,"z":17.761,"y":20.8,"yaw":165,"pitch":-14,"fov":56},
  {"room":"sky","name":"near-east-5","x":12.839,"z":5.042,"y":46.4,"yaw":285,"pitch":-14,"fov":50},
  {"room":"sky","name":"near-east-5-back","x":11.101,"z":4.576,"y":46.4,"yaw":105,"pitch":-14,"fov":50},
- {"room":"market","name":"vessels-east","x":8.96,"z":-15.75,"y":15.4,"yaw":0,"pitch":-34.019,"fov":50},
+ {"room":"market","name":"vessels-east","counted":true,"x":8.96,"z":-15.75,"y":15.4,"yaw":0,"pitch":-34.019,"fov":50},
  {"room":"market","name":"vessels-west","x":-10.9,"z":-14.49,"y":15.4,"yaw":0,"pitch":34.019,"fov":50},
  {"room":"field","name":"flank","x":15.78,"z":-4.53,"y":20.8,"yaw":267.42,"pitch":1.59,"fov":88},
  {"room":"field","name":"fold","x":16.44,"z":-8.74,"y":20.8,"yaw":164.9,"pitch":-3.3,"fov":84},

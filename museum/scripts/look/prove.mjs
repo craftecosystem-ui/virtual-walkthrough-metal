@@ -6,13 +6,14 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { unproven } from '../deploy/gather.mjs'
+import { lightGrain } from '../pieces/light.mjs'
 
 const read = (f) => JSON.parse(fs.readFileSync(f, 'utf8'))
 /** The lists with the works `ids` of a run entered; one that was entered before gives way. */
 export function entered({ proven, dims, pieces }, told, run, ids, points = {}) {
   const d = { ...dims }, p = [...pieces], own = ids.map((id) => {
     const w = told.find((q) => q.id === id), k = p.findIndex((q) => q.id === id); if (!w) throw new Error(`${id} was not drawn in this run`); if (k < 0) throw new Error(`the collection does not name ${id}`)
-    const was = { ...d[id] }, seated = was.points && was.bytes !== w.dims.bytes; if (seated && !points[id]) throw new Error(`${id} is seated by its points, and they were measured on another file: give the new ones ({ "${id}": [...] }) in the file that POINTS names`); if (seated) was.points = points[id]; d[id] = { ...(was.bytes === w.dims.bytes ? d[id] : was), ...w.dims }; if (d[id].alone) d[id].fine = [d[id].fine[1], ...d[id].fine.slice(1)]; if (p[k].height !== w.dims.h) p[k] = { ...p[k], height: w.dims.h, real: w.dims.h }
+    const was = { ...d[id] }, seated = was.points && was.bytes !== w.dims.bytes; if (seated && !points[id]) throw new Error(`${id} is seated by its points, and they were measured on another file: give the new ones ({ "${id}": [...] }) in the file that POINTS names`); if (seated) was.points = points[id]; d[id] = { ...(was.bytes === w.dims.bytes ? d[id] : was), ...w.dims }; if (d[id].alone) d[id].fine = [lightGrain(d[id].w, d[id].h, d[id].d), ...d[id].fine.slice(1)]; if (p[k].height !== w.dims.h) p[k] = { ...p[k], height: w.dims.h, real: w.dims.h }
     return { id, stand: w.stand, from: w.from, zip: w.zip, sha256: w.sha256, files: w.files, run, looked: true }
   })
   return { proven: [...proven.filter((q) => !ids.includes(q.id)), ...own].sort((a, b) => (a.stand < b.stand ? -1 : a.stand > b.stand ? 1 : a.id < b.id ? -1 : 1)), dims: d, pieces: p }

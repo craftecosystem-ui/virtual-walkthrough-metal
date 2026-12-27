@@ -6,7 +6,7 @@ import { bytes, json, Lost } from './again'
 import { Ahead, spares } from './ahead'
 import { leaveBare } from '../world/bare'
 import * as P from '../world/plan'
-import { TUBE, type Seen } from '../world/sight'
+import { onTheWay, TUBE, type Seen } from '../world/sight'
 import type { Crowd } from '../world/crowd'
 import { aboveRim, beneath, parted, turnedOut, unfinished, wornBy, type Outer } from '../world/shell'
 import { DRAWN, apartOf, calmOf, namesFrom, gridOf, lampsForWorks, lampsOf, lampsOnly, merged, nearOf, pairAt, shareAt, type Apart, type Beam, type Grid } from './beams'
@@ -149,10 +149,10 @@ export class House {
   readonly barred = new Barred()
   private built(id: string) { return this.suites.some((r) => r.places.some((o) => o.covers.includes(id))) }
   private home = ''
-  /** What is not built is not drawn for whoever stands in a finished room: beside the closed ways one sees the open air and no coloured plain walls. Between two rooms the last one counts. */
+  /** What is not built, and what is still on its way, is not drawn for whoever stands in a finished room: beside the closed ways, and through an open door before its room has come, one sees the open air and no coloured plain walls. Between two rooms the last one counts. */
   private unbuiltFrom(eye: THREE.Vector3): readonly string[] {
     for (const r of ROOM.values()) { const up = r.holds(eye.x, eye.z) ? eye.y - r.floor(eye.x, eye.z) : -1; if (up > 0 && up < 3) { this.home = r.id; break } }
-    return this.suites.some((s) => s.state === 'here' && s.places.some((p) => p.covers.includes(this.home))) ? this.lacking : NOTHING
+    return this.suites.some((s) => s.state === 'here' && s.places.some((p) => p.covers.includes(this.home))) ? [...this.lacking, ...onTheWay(this.suites.map((s) => ({ here: s.state === 'here', covers: s.places.flatMap((p) => p.covers) })))] : NOTHING
   }
   private lacking: readonly string[] = []
   private ways(own: ReadonlySet<string>) { return ends(P.LAYOUT.doors, own, (id) => this.built(id), (id, x, z) => !!ROOM.get(id)?.holds(x, z)).map((q) => ({ ...q, floor: ROOM.get(q.from)?.floor(...q.at) ?? 0, pit: inAir(q.to) || (q.to === GONG && this.suites.some((s) => s.info.pit !== undefined && s.places.some((p) => p.covers.includes(q.from)))) })) }

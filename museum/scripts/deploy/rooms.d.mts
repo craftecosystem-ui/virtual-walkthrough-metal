@@ -2,7 +2,8 @@ export interface Part { id: string; room: object; skins: Record<string, unknown>
 export function files(v: unknown, out?: Set<string>): Set<string>
 export function broken(urls: Iterable<string>, folder: string): string[]
 export function lampsIn(room: { skins?: Record<string, object> }, all: readonly { gleam?: boolean; works?: boolean }[], shadows?: Record<string, object>): { beams: Record<string, unknown>[]; forWorks?: Record<string, unknown>[]; lights: readonly object[]; skins: Record<string, { shadow?: { beams: number[] } }> }
-export function raised<R extends { hull?: { profile?: number[][] } | null }>(room: R, from?: number): R
+export function raised<R extends { hull?: { profile?: number[][] } | null }>(room: R, from?: number, to?: number): R
+export function inward(profile: readonly (readonly number[])[]): { from: number; radius: number }[]
 export function astray(room: { beams?: readonly { at: number[] }[]; skins?: Record<string, object> }, all: readonly { at: number[] }[], shadows?: Record<string, object>): string[]
 export function mirroredOnly(beams: readonly { gleam?: boolean }[]): Record<string, unknown>[]
 export function worksOnly(beams: readonly { gleam?: boolean; works?: boolean }[]): Record<string, unknown>[] | undefined

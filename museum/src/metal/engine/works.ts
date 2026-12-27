@@ -27,13 +27,13 @@ const V = THREE.Vector3
 export type { Lod } from './step'
 /** Above this height, in metres, a work is lit by what reaches it at five heights, from its foot to its top. */
 const TALL = 0.6
-export interface Placed { piece: Piece; slot: P.Slot; root: THREE.Group; far: THREE.Object3D | null; near: THREE.Object3D | null; full: THREE.Object3D | null; rest: THREE.Object3D | null; uniforms: Uniforms; state: 0 | 1 | 2 | 3; radius: number; foot: [number, number, number, number] | null; height: number; tall: number; fade: number; used: number; lost: number; foot_?: { mesh: THREE.Mesh | null; tries: number; next: number }; finish: THREE.Vector4 | null; lamps?: { uKey: [number, number, number]; uRim: [number, number, number] }; fine: [number, number, number]; dims: { w: number; h: number; d: number } | null; /** it has no file for far away: its near file is the first step */ alone: boolean }
+export interface Placed { piece: Piece; slot: P.Slot; root: THREE.Group; far: THREE.Object3D | null; near: THREE.Object3D | null; full: THREE.Object3D | null; rest: THREE.Object3D | null; uniforms: Uniforms; state: 0 | 1 | 2 | 3; radius: number; foot: [number, number, number, number] | null; height: number; tall: number; fade: number; used: number; lost: number; foot_?: { mesh: THREE.Mesh | null; tries: number; next: number }; finish: THREE.Vector4 | null; lamps?: { uKey: [number, number, number]; uRim: [number, number, number] }; fine: [number, number, number]; dims: { w: number; h: number; d: number } | null; }
 const LEVELS: Lod[] = ['far', 'near', 'full'], FOOT = 5, LOST = 15000, SIGHT = 95, TALLEST = 0.7
 export const REACH: Record<Tier, { full: number; keepFull: number; keepNear: number }> = { low: { full: 1.6, keepFull: 1, keepNear: 9 }, medium: { full: 2.6, keepFull: 2, keepNear: 16 }, high: { full: 4.5, keepFull: 4, keepNear: 28 } }
 /** Works whose files say nothing of metal: how dull they are, and that they are metal. */
 const METAL: Record<string, [rough: number, metal: number]> = { '29da1ea9': [0.38, 1], ea455bf6: [0.38, 1] }
 const KEY = new V(-0.72, 0.78, 0.62).normalize(), RIM = new V(0.8, 0.55, -0.62).normalize()
-const table = sizes as Record<string, { w: number; h: number; d: number; fine?: number[]; alone?: boolean; /** The finest file is so heavy that it begins only this near, in metres. */ close?: number; points?: number[][] }>
+const table = sizes as Record<string, { w: number; h: number; d: number; fine?: number[]; /** The finest file is so heavy that it begins only this near, in metres. */ close?: number; points?: number[][] }>
 let aside = false
 const dot = (...v: number[]) => { const t = new THREE.DataTexture(new Uint8Array(v), 1, 1); t.needsUpdate = true; return t }
 
@@ -70,7 +70,7 @@ export class Works {
   }
   private made(pc: Piece, slot: P.Slot, finish: THREE.Vector4 | null): Placed {
     const root = new THREE.Group(), s = table[plainId(pc.id)]; root.name = pc.id; this.e.scene.add(root)
-    return { piece: pc, slot, root, far: null, near: null, full: null, rest: null, uniforms: { ...this.e.u, ...this.e.house.ofSlot(slot), uExpo: this.e.lights.expo(slot.zone, this.e.u.uExpo), uKeyDir: { value: new V() }, uRimDir: { value: new V() }, uKey: { value: new V(...KEY_LIGHT) }, uRim: { value: new V(...RIM_LIGHT) }, uLampOn: { value: 0 }, uLampP: { value: new V() }, uDull: { value: 1 }, uKeyAt: { value: new THREE.Vector4(1, 1, 1, 1) }, uRimAt: { value: new THREE.Vector4(1, 1, 1, 1) }, uSpan: { value: new THREE.Vector2() } }, state: 0, radius: 0.5, foot: null, height: s?.h ?? pc.height, tall: pc.height, fade: 1, used: 0, lost: -1e9, finish, fine: (s?.fine as [number, number, number]) ?? [6, 1.2, 0.4], dims: null, alone: !!s?.alone }
+    return { piece: pc, slot, root, far: null, near: null, full: null, rest: null, uniforms: { ...this.e.u, ...this.e.house.ofSlot(slot), uExpo: this.e.lights.expo(slot.zone, this.e.u.uExpo), uKeyDir: { value: new V() }, uRimDir: { value: new V() }, uKey: { value: new V(...KEY_LIGHT) }, uRim: { value: new V(...RIM_LIGHT) }, uLampOn: { value: 0 }, uLampP: { value: new V() }, uDull: { value: 1 }, uKeyAt: { value: new THREE.Vector4(1, 1, 1, 1) }, uRimAt: { value: new THREE.Vector4(1, 1, 1, 1) }, uSpan: { value: new THREE.Vector2() } }, state: 0, radius: 0.5, foot: null, height: s?.h ?? pc.height, tall: pc.height, fade: 1, used: 0, lost: -1e9, finish, fine: (s?.fine as [number, number, number]) ?? [6, 1.2, 0.4], dims: null }
   }
   /** Works that share a case lie in it side by side, and a work with a turn or a shift of its own lies by them. All others keep to their stand. */
   private lay() {
@@ -139,7 +139,7 @@ export class Works {
   private apart(q: Placed) { const p = this.e.camera.position; return Math.hypot(q.slot.x - p.x, q.slot.y + q.tall / 2 - p.y, q.slot.z - p.z) }
   wants(q: Placed, d = this.apart(q)): Lod {
     const T = REACH[this.e.tier], px = this.pixel(q, d) * (this.e.tier === 'low' ? 1.1 : 1); if (this.e.held === q) return 'full'
-    return stepOf(q.fine, px, d - q.radius * TALLEST <= Math.min(T.full, table[plainId(q.piece.id)]?.close ?? T.full), q.alone)
+    return stepOf(q.fine, px, d - q.radius * TALLEST <= Math.min(T.full, table[plainId(q.piece.id)]?.close ?? T.full))
   }
   private present(q: Placed, want: Lod) {
     const order: Lod[] = want === 'far' ? ['far', 'near', 'full'] : want === 'near' ? ['near', 'full', 'far'] : ['full', 'near', 'far'], on = order.find((l) => q[l]) ?? null
@@ -159,7 +159,7 @@ export class Works {
     for (const q of this.all) {
       if (q.state === 3 || now - q.lost < LOST || !this.near(q, sees)) continue; const d = this.apart(q)
       if (!q.far) { const s = d + (sees.includes(q.slot.zone) ? 0 : 200); if (s < bs) { bs = s; best = q; want = 'far' } continue }
-      const l = this.wants(q, d); if (l !== 'far') q.used = now; if (l === 'far' || q[l] || (l === 'near' && q.full)) continue; const s = d * 0.5 + (l === 'full' ? 0.5 : 0) + 4; if (s < bs) { bs = s; best = q; want = q.near || q.alone || l === 'near' ? l : 'near' }
+      const l = this.wants(q, d); if (l !== 'far') q.used = now; if (l === 'far' || q[l] || (l === 'near' && q.full)) continue; const s = d * 0.5 + (l === 'full' ? 0.5 : 0) + 4; if (s < bs) { bs = s; best = q; want = q.near || l === 'near' ? l : 'near' }
     }
     if (best) void this.fetch(best, want)
   }
@@ -171,7 +171,7 @@ export class Works {
     for (const q of old('near', T.keepNear)) if (now - q.used > 1500) { this.free(q.near!); q.near = null }
     for (const q of all) { if (q.full && this.wants(q) !== 'full' && now - q.used > 4000) { this.free(q.full); q.full = null } if (q.near && now - q.used > 20000) { this.free(q.near); q.near = null } if (q.far && !this.near(q, sees) && now - q.used > 60000) { this.free(q.far); q.far = null; if (!q.near && !q.full) this.unrest(q) } q.state = q.near || q.full ? 2 : q.far ? 1 : 0 }
   }
-  url(q: Placed, l: Lod) { const m = q.piece.model; return m.endsWith('.glb') ? m : `${m}${l === 'near' || (l === 'far' && q.alone) ? '' : '.' + l}.glb` }
+  url(q: Placed, l: Lod) { const m = q.piece.model; return m.endsWith('.glb') ? m : `${m}${l === 'near' ? '' : '.' + l}.glb` }
   async fetch(q: Placed, l: Lod) {
     this.busy++; const prev = q.state; q.state = 3
     try {
@@ -180,7 +180,7 @@ export class Works {
       scene.traverse((o) => {
         const m = o as THREE.Mesh; if (!m.isMesh) return; const std = m.material as THREE.MeshStandardMaterial, gleam = gleamOf(std)
         if (isGlass(std) && isClear(std)) { m.material = workGlass(q.uniforms); m.renderOrder = 5; std.dispose(); bb.expandByObject(m); return }
-        for (const t of [std.map, std.normalMap, std.roughnessMap, gleam?.hue, gleam?.force]) if (t) { t.anisotropy = l === 'far' && !q.alone ? 2 : 4; t.colorSpace = THREE.NoColorSpace; this.e.gl.initTexture(t); maps.add(t) }
+        for (const t of [std.map, std.normalMap, std.roughnessMap, gleam?.hue, gleam?.force]) if (t) { t.anisotropy = l === 'far' ? 2 : 4; t.colorSpace = THREE.NoColorSpace; this.e.gl.initTexture(t); maps.add(t) }
         if (isGlass(std)) { m.material = workGlass(q.uniforms, { map: std.map, nrm: std.normalMap, mr: std.roughnessMap, up: alongV(std.userData.green), own: ownOf(std), tone: new THREE.Vector4(std.color.r, std.color.g, std.color.b, std.opacity) }); m.renderOrder = 5; std.dispose(); bb.expandByObject(m); return }
         m.material = workMaterial(q.uniforms, { map: std.map, nrm: std.normalMap, mr: std.roughnessMap, up: alongV(std.userData.green), shine: shineOf(std), own: ownOf(std, METAL[plainId(q.piece.id)]), gleam }, q.finish); std.dispose(); bb.expandByObject(m)
       })

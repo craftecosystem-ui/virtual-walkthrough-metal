@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { oldPlaces } from '../plan/moving.mjs'
 import { heldBack, licenceFaults, licenceOf } from './licence.mjs'
+import { lightGrain } from './light.mjs'
 import { leftOut } from './rests.mjs'
 import { ownOf, ownerless } from './rows.mjs'
 
@@ -27,7 +28,7 @@ for (const w of list) {
   const l = said[w.id]; if (!l) throw new Error(`${w.id} ${w.title} has no label`); const { credit } = facts[w.id] ?? {}; if (!credit) throw new Error(`${w.id} ${w.title}: its label has no credit`); if (w.credit && w.credit !== credit) throw new Error(`${w.id}: the credit in the list and the one in the label differ`)
   const wrong = licenceFaults(w.id, facts[w.id]); if (wrong.length) throw new Error(wrong.join('\n')); if (licenceOf(facts[w.id].licence) !== licence) throw new Error(`${w.id}: the list says ${w.licence}, its label ${facts[w.id].licence}`)
   pieces.push({ id: w.id, title: l.title, place: l.place ?? '', date: l.date ?? '', material: l.material ?? '', text: `${l.making} ${l.text}`, slot, height: round(w.height), real: round(w.height), model: `/pieces/${w.id}`, credit, source: w.link, license: licence, confirmed: true, ...(w.sacred ? { sacred: true } : {}), ...(w.below ? { below: round(w.below) } : {}), ...(w.mirror ? { mirror: true } : {}), ...(w.centre ? { own: ownOf(w) } : {}) })
-  dims[w.id] = { w: round(w.width), h: round(w.height), d: round(w.depth), triangles: w.files.near.triangles, bytes: w.files.near.bytes, fine: ['far', 'near', 'full'].map((k) => grain(w, w.files[k] ?? w.files.near)), ...(!w.files.far && { alone: true }) }
+  dims[w.id] = { w: round(w.width), h: round(w.height), d: round(w.depth), triangles: w.files.near.triangles, bytes: w.files.near.bytes, fine: ['far', 'near', 'full'].map((k) => (k === 'far' && !w.files.far ? lightGrain(w.width, w.height, w.depth) : grain(w, w.files[k] ?? w.files.near))), ...(!w.files.far && { alone: true }) }
 }
 const taken = new Map(); for (const p of pieces) { if (taken.has(p.slot) && !p.own?.centre) throw new Error(`${p.id} and ${taken.get(p.slot)} both stand on ${p.slot}`); taken.set(p.slot, p.id) }
 fs.writeFileSync(path.join(out, 'world/collection.json'), `[\n${pieces.map((p) => JSON.stringify(p)).join(',\n')}\n]\n`)

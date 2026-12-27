@@ -91,7 +91,7 @@ export function kept({ zip, without = {} }, files) {
 export function wanted(pieces, dims, have) {
   const files = [], missing = []
   for (const p of pieces) {
-    const id = p.model.replace(/^\/pieces\//, ''), need = dims[p.id]?.alone ? ['.glb'] : ['.far.glb', '.glb', '.full.glb'], no = need.filter((k) => !have.has(id + k))
+    const id = p.model.replace(/^\/pieces\//, ''), need = dims[p.id]?.alone ? ['.far.glb', '.glb'] : ['.far.glb', '.glb', '.full.glb'], no = need.filter((k) => !have.has(id + k))
     for (const k of ['.far.glb', '.glb', '.full.glb', '.rest.glb']) if (have.has(id + k)) files.push(id + k)
     // an enlargement with a file of its own is called after its work: <work>-large.glb
     files.push(...[...have.keys()].filter((n) => n.startsWith(`${id}-`)).sort())
@@ -149,7 +149,10 @@ export async function works(to) {
     for (const [k, a] of l.works.entries()) { const at = path.join(hold, String(k)); await fetched(a, at); for (const f of kept(a, fs.readdirSync(at, { recursive: true }).map(String).filter((f) => f.endsWith('.glb')))) last.set(called(path.basename(f), l.names), path.join(at, f)) }
     const pieces = table(path.join(META, 'world/collection.json')), proven = provenList(), no = unproven(proven, pieces, table(path.join(HERE, '../pieces/refused.json'))); if (no.length) throw new Error(no.join('\n'))
     for (const [k, a] of [...new Map(proven.map((p) => [p.zip, p])).values()].entries()) { const at = path.join(hold, `proven-${k}`); await fetched(a, at); const there = Object.fromEntries(fs.readdirSync(at, { recursive: true }).map(String).filter((f) => f.endsWith('.glb')).map((f) => [path.basename(f), path.join(at, f)])); for (const p of proven.filter((q) => q.zip === a.zip)) { for (const k of ['.far.glb', '.glb', '.full.glb', '.rest.glb']) last.delete(p.id + k); for (const [n, file] of drawn(p, there)) last.set(n, file) } }
-    const dims = table(path.join(META, 'content/dims.json')), { files, missing } = wanted(pieces, dims, last)
+    const dims = table(path.join(META, 'content/dims.json'))
+    // a work that came without a file for far away is given one here; the archives stay as they are
+    for (const p of pieces) { const id = p.model.replace(/^\/pieces\//, ''); if (!dims[p.id]?.alone || last.has(`${id}.far.glb`) || !last.has(`${id}.glb`)) continue; const { lightOf } = await import('../pieces/light.mjs'), at = path.join(hold, `${id}.far.glb`); fs.writeFileSync(at, await lightOf(new Uint8Array(fs.readFileSync(last.get(`${id}.glb`))))); last.set(`${id}.far.glb`, at) }
+    const { files, missing } = wanted(pieces, dims, last)
     fs.mkdirSync(to, { recursive: true }); for (const f of files) fs.copyFileSync(last.get(f), path.join(to, f))
     return { files, missing, stale: stale(pieces, dims, Object.fromEntries(files.map((f) => [f, fs.statSync(path.join(to, f)).size]))), heavy: heavyFar(Object.fromEntries(files.filter((f) => f.endsWith('.far.glb')).map((f) => [f.slice(0, -8), trianglesOf(fs.readFileSync(path.join(to, f)))])), l.far) }
   } finally { fs.rmSync(hold, { recursive: true, force: true }) }

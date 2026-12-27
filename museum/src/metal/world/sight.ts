@@ -96,3 +96,6 @@ export function sightOf<Z extends string>(g: Ground<Z>, air: (r: Room<Z>) => boo
   return { from, look, standing, also, pit, open }
 }
 export type Sight<Z extends string = string> = ReturnType<typeof sightOf<Z>>
+
+/** What only rooms cover that have not come yet. The shaft is left out: it gives way storey by storey. */
+export const onTheWay = (rooms: readonly { here: boolean; covers: readonly string[] }[]) => { const here = new Set(rooms.filter((r) => r.here).flatMap((r) => r.covers)); return [...new Set(rooms.filter((r) => !r.here).flatMap((r) => r.covers))].filter((c) => c !== TUBE && !here.has(c)) }

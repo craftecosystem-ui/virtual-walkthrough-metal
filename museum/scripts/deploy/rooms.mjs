@@ -55,12 +55,14 @@ const bare = (b) => Object.fromEntries(Object.entries(b).filter(([k]) => !['name
 export const mirroredOnly = (beams) => beams.filter((b) => b.gleam !== false).map(bare)
 /** The lamps with `gleam: false` and `works: true`: no surface of the room mirrors them, but they light the works that stand in it. Undefined where no lamp is marked so. */
 export const worksOnly = (beams) => { const l = beams.filter((b) => b.gleam === false && b.works === true).map(bare); return l.length ? l : undefined }
-/** `hullFrom` in the list: the height of the floor from which a bake told the heights of its walls. In the engine they are heights of the museum. */
-export const raised = (room, from = 0) => (from && room.hull?.profile ? { ...room, hull: { ...room.hull, profile: room.hull.profile.map(([r, y]) => [r, +(y + from).toFixed(3)]) } } : room)
+/** `hullFrom` in the list: the height of the floor from which a bake told the heights of its walls. In the engine they are heights of the museum. `hullTo`: how many points of the outline are kept, where the last ones are no wall that the floor could mirror. */
+export const raised = (room, from = 0, to = Infinity) => ((from || to < room.hull?.profile?.length) && room.hull?.profile ? { ...room, hull: { ...room.hull, profile: room.hull.profile.slice(0, to).map(([r, y]) => [r, +(y + from).toFixed(3)]) } } : room)
+/** The pieces of an outline that rise and, carried down to the floor, lie well inside its edge. The floor beyond them would mirror them as if it stood behind their wall: a torn edge, as in the Round of d16d741. */
+export const inward = (profile) => profile.slice(1).flatMap(([r1, y1], i) => { const [r0, y0] = profile[i], [edge, low] = profile[0]; if (y1 <= y0) return []; const down = r0 - ((r1 - r0) / (y1 - y0)) * (y0 - low); return down < 0.9 * edge ? [{ from: i, radius: +down.toFixed(2) }] : [] })
 /** The exposure stands in the list, beside the bake it was found for: a new bake needs a new one. */
 function exposed(id, file) {
   const room = read(file), mine = list().rooms[id].expose; if (room.expose !== undefined && room.expose !== mine) throw new Error(`${id}: the bake asks for an exposure of ${room.expose} stops, entered is ${mine}`)
-  fs.writeFileSync(file, JSON.stringify(raised({ ...room, expose: mine }, list().rooms[id].hullFrom)))
+  fs.writeFileSync(file, JSON.stringify(raised({ ...room, expose: mine }, list().rooms[id].hullFrom, list().rooms[id].hullTo)))
 }
 /** A room with the lamps that metal mirrors, out of `all`, and the shadow maps of its skins with their new numbers. `shadows`: shadow.json of the bake, which holds over what the room itself says. `lights`: every lamp that gives light, for the packer alone: their shadows lie in the stored light, mirrored or not. */
 export function lampsIn(room, all, shadows = {}) {

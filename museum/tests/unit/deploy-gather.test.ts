@@ -36,8 +36,8 @@ test('a bake whose check is open is taken only from the run that is named, with 
   assert.match(compared(v, r).wrong.join(), /keeps its bake no longer/); r['run-51'] = [{ name: 'baked', expired: true } as never]; assert.equal(compared(v, r).wrong.length, 2); r['run-51'] = [{ name: 'baked', expired: false, expires_at: '2027-01-09' } as never]; assert.deepEqual(compared(v, r), { wrong: [], notes: ['voice-c4530c7-check-open.zip lies in run-51 until 2027-01-09'] })
 })
 test('a work is missing unless every step that is asked for is there; its support and its enlargement come along', () => {
-  const p = (id: string) => ({ id, title: id, slot: 'x-1', model: `/pieces/${id}` }), r = wanted([p('a'), p('b'), p('c')], { b: { alone: true } }, new Set(['a.far.glb', 'a.glb', 'a.full.glb', 'a.rest.glb', 'b.glb', 'c.far.glb', 'z.glb', 'a-large.glb', 'a-large.far.glb', 'z-large.glb']))
-  assert.deepEqual(r.files, ['a.far.glb', 'a.glb', 'a.full.glb', 'a.rest.glb', 'a-large.far.glb', 'a-large.glb', 'b.glb', 'c.far.glb']); assert.deepEqual(r.missing.map((m) => [m.id, m.no]), [['c', ['.glb', '.full.glb']]])
+  const p = (id: string) => ({ id, title: id, slot: 'x-1', model: `/pieces/${id}` }), r = wanted([p('a'), p('b'), p('c')], { b: { alone: true } }, new Set(['a.far.glb', 'a.glb', 'a.full.glb', 'a.rest.glb', 'b.far.glb', 'b.glb', 'c.far.glb', 'z.glb', 'a-large.glb', 'a-large.far.glb', 'z-large.glb']))
+  assert.deepEqual(r.files, ['a.far.glb', 'a.glb', 'a.full.glb', 'a.rest.glb', 'a-large.far.glb', 'a-large.glb', 'b.far.glb', 'b.glb', 'c.far.glb']); assert.deepEqual(r.missing.map((m) => [m.id, m.no]), [['c', ['.glb', '.full.glb']]])
   assert.deepEqual(wanted([p('a')], {}, new Map([['a.glb', '/x/a.glb'], ['a-large.glb', '/x/a-large.glb']])).files, ['a.glb', 'a-large.glb'])
 })
 test('a file of a room must be there and be what its name says', () => {
