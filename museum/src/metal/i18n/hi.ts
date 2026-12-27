@@ -720,7 +720,8 @@ export const hi: Words = {
     'game-thread': { name: 'मोम का धागा', line: 'मिट्टी के गोले पर मोम के धागे बिछाएँ।' },
     'game-inlay': { name: 'चाँदी की जड़ाई', line: 'गहरे रंग की धातु में चाँदी जड़ें।' },
     'game-wire': { name: 'तार खींचना', line: 'छड़ को छोटे होते छेदों से खींचकर तार बनाएँ।' },
-    'game-coin': { name: 'सिक्का बनाना', line: 'दो ठप्पों के बीच सिक्के पर चोट करें।' } },
+    'game-coin': { name: 'सिक्का बनाना', line: 'दो ठप्पों के बीच सिक्के पर चोट करें।' },
+    market: { name: 'बाज़ार', line: 'देखिए, और कार्यशाला से पूछिए' } },
   film: {
     'A great bell hangs above the clouds.': 'बादलों के ऊपर एक विशाल घंटा लटका है।',
     'Seven rings turn round it, and eight bells hang inside.': 'उसके चारों ओर सात वलय घूमते हैं, और भीतर आठ बड़े घंटे लटके हैं।',

@@ -1,6 +1,7 @@
 import type { StonePiece } from '../content/types'
 import { PIECES } from '../world/collection'
 import { clean, isObj, LISTING_ID, no, pick } from './form'
+import { wareOf } from './wares'
 import { AVAILABILITY, canBuy, CATEGORIES, CURRENCIES, LIMITS, type Availability, type Listing, type Photo, type Price } from './types'
 
 const RESERVED = ['basket', 'commission']
@@ -50,10 +51,11 @@ export function normalizeListing(v: unknown): Listing {
 export function problems(l: Listing): { field: string; message: string }[] {
   const out: { field: string; message: string }[] = [], add = (field: string, message: string) => out.push({ field, message })
   if (!l.description) add('description', 'Describe it.')
-  if (!l.piece && !l.photos.length && l.category !== 'commission') add('photos', 'Add a photograph, or choose a piece from the collection.')
+  if (!l.piece && !l.photos.length && !wareOf(l.id) && l.category !== 'commission') add('photos', 'Add a photograph, or choose a piece from the collection.')
   l.photos.forEach((p, i) => { if (!p.alt) add(`photos[${i}]`, `Say what photograph ${i + 1} shows, for people who cannot see it.`) })
   if ((l.material || l.size) && !l.confirmed) add('confirmed', 'The material and size must be confirmed by the workshop, or left empty.')
   return out
 }
 
-export const buyRefusal = (title: string, a: Availability) => (canBuy(a) ? null : `“${title}” ${a === 'sold' ? 'has been sold' : 'is not for sale'}. You can still ask about it: choose “I have a question” or “I would like something made”.`)
+/** Why a visitor cannot ask to buy it, as the key of what is said. */
+export const buyRefusal = (a: Availability) => (canBuy(a) ? null : a === 'sold' ? ('form.no.sold' as const) : ('form.no.sale' as const))

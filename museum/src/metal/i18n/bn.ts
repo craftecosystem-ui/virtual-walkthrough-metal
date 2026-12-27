@@ -720,7 +720,8 @@ export const bn: Words = {
     'game-thread': { name: 'মোমের সুতো', line: 'মাটির গোলার উপর মোমের সুতো বিছান।' },
     'game-inlay': { name: 'রুপো বসানো', line: 'গাঢ় রঙের ধাতুতে রুপো বসান।' },
     'game-wire': { name: 'তার টানা', line: 'ক্রমশ ছোট ছিদ্রের ভিতর দিয়ে দণ্ড টেনে তার বানান।' },
-    'game-coin': { name: 'মুদ্রা তৈরি', line: 'দুই ছাঁচের মাঝে রেখে মুদ্রায় ঘা দিন।' } },
+    'game-coin': { name: 'মুদ্রা তৈরি', line: 'দুই ছাঁচের মাঝে রেখে মুদ্রায় ঘা দিন।' },
+    market: { name: 'বাজার', line: 'ঘুরে দেখুন, কর্মশালাকে জিজ্ঞেস করুন' } },
   film: {
     'A great bell hangs above the clouds.': 'মেঘের উপরে ঝুলছে এক বিশাল ঘণ্টা।',
     'Seven rings turn round it, and eight bells hang inside.': 'তাকে ঘিরে ঘুরছে সাতটি বলয়, আর ভিতরে ঝুলছে আটটি ঘণ্টা।',
