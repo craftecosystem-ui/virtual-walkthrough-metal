@@ -12,7 +12,7 @@ One line for each room of the plan. It is brought up to date with every room tha
 | Copper | `copper-6ee3cbb` | 11 | none |
 | Brass | `brass-aa2724c`, with the panoramas `brass-aa2724c-panoramas` | 11 | none |
 | Thread | `thread-7bdfe11-round-check-open`, with the skins `thread-7bdfe11-check-open-skins` | 15 | none |
-| Bidri | `bidri-abd9947-group`: the bake with a maker's table put in; with the skins `bidri-abd9947-skins`. 115,376 triangles near | 11 | 1 (12, an old huqqa base; its work is being entered) |
+| Bidri | `bidri-abd9947-group`: the bake with a maker's table put in; with the skins `bidri-abd9947-skins`. 115,376 triangles near | 12 | none |
 | Bronze | `bronze-017c8ee-group`: the bake with a group of 22 stands on two flows of poured metal put in; with the skins `bronze-017c8ee-skins`. 98,627 triangles near | 35 | none |
 | Iron | `iron-2007665` | 12 | none |
 | Silver | `silver-d561fb5` | 10 | 1 (place 11, its bottle is on the way) |

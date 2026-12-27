@@ -20,7 +20,7 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Brass Bell | 11 | 6 | 5 | 0 |
 | Thread Bell | 15 | 5 | 10 | 5 |
 | Iron Bell | 12 | 8 | 4 | 0 |
-| Bidri Bell | 11 | 10 | 1 | 1 |
+| Bidri Bell | 12 | 11 | 1 | 1 |
 | Silver Bell | 10 | 9 | 1 | 0 |
 | Gold Bell | 11 | 5 | 6 | 0 |
 | Lamp | 38 | 29 | 9 | 24 |
@@ -32,7 +32,7 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Body | 56 | 24 | 32 | 0 |
 | Sky | 31 | 22 | 9 | 0 |
 | Voice | 42 | 11 | 31 | 13 |
-| **All** | **409** | **237** | **172** | **72** |
+| **All** | **410** | **238** | **172** | **72** |
 
 <!-- /works:count -->
 
