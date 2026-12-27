@@ -13,7 +13,7 @@ The shaft of the Lamp, and the flights of the Sky and the House are still being 
 | Room | Archive in `metal-baked` | Sum (first 12 signs) | Uploaded (UTC) | Works entered | Places without a work |
 |---|---|---|---|---|---|
 | bidri | `bidri-abd9947-lists.zip` | `01973901ae20` | 2026-12-27 16:25 | 12 |  |
-| body | `body-70b60ac-cells.zip` | `fc0dd139da1d` | 2026-12-27 19:45 | 60 |  |
+| body | `body-70b60ac-backs.zip` | `036b13642b42` | 2026-12-27 21:52 | 60 |  |
 | body-up-east | `body-up-east-b41f90d.zip` | `187d39c08f04` | 2026-12-27 18:42 |  |  |
 | body-up-west | `body-up-west-b41f90d.zip` | `e68731cc9aff` | 2026-12-27 18:42 |  |  |
 | brass | `brass-aa2724c-group2.zip` | `63486078b50b` | 2026-12-27 16:52 | 14 |  |
@@ -54,7 +54,7 @@ The shaft of the Lamp, and the flights of the Sky and the House are still being 
 | silver | `silver-d561fb5-group.zip` | `eb1a08595e97` | 2026-12-27 13:26 | 23 |  |
 | sky | `sky-d30fb7a-check-open.zip` | `9df72ff4ef68` | 2026-12-27 21:13 | 31 |  |
 | thread | `thread-7bdfe11-calm-check-open.zip` | `746af95df368` | 2026-12-27 18:02 | 15 |  |
-| voice | `voice-8fb80bb-cells.zip` | `641ac243bc01` | 2026-12-27 16:55 | 48 |  |
+| voice | `voice-8fb80bb-backs.zip` | `8b52916e0ee6` | 2026-12-27 21:52 | 48 |  |
 | voice-up-east | `voice-up-east-b41f90d.zip` | `c04edc59350a` | 2026-12-27 18:42 |  |  |
 | voice-up-west | `voice-up-west-b41f90d.zip` | `eb0f84dd49ef` | 2026-12-27 18:42 |  |  |
 <!-- end of the table -->
