@@ -23,7 +23,7 @@ One line for each room of the plan. It is brought up to date with every room tha
 | Crown | `crown-460a50e-warm`: the bake with a floor that mirrors a little more warmth, with the skins `crown-460a50e-skins` | 12 | 1 (the bo bell, held back) |
 | Sky | `sky-bdaf7cb`, with the skins `sky-bdaf7cb-skins`; now with its south hall. 132,682 triangles near, at most 69,919 in one view | 31, two of them on one stand | none |
 | Voice | `voice-8fb80bb-group`: the bake with horns, bells and gongs by the east door put in, modelled for the museum; with the skins `voice-8fb80bb-skins`. 318,061 triangles near, at most 138,797 in one view; 41,344 far | 47 | 1 (west 8, kept for a clock) |
-| Market | `market-3661932-round3`, with the skins `market-3661932-skins` and the panoramas `market-3661932-panoramas` | 39, on 21 stands | 7 (east 9 and 12, west 8, 9, 11 and 12, and the south hall) |
+| Market | `market-3661932-counters2`: the bake with hollow vessels, and nine counters with coins, their copies and vessels put in; with the skins `market-3661932-skins` and the panoramas `market-3661932-panoramas`. 389,835 triangles near, 25,618 far; the sheet `check.txt` in the archive still tells of the room before the counters | 39, on 21 stands; the 40 small works on the counters have their stands in the plan, their records follow | 7 (east 9 and 12, west 8, 9, 11 and 12, and the south hall) |
 | Field | `field-83907fb`, with the panoramas `field-83907fb-panoramas` | 49 | none |
 | Round | `round-d16d741`, with the skins `round-d16d741-skins`; opens when its works are proved | 0 | 9 |
 | Lip | drawn | 0 | 8 |
@@ -65,7 +65,7 @@ the light that the lamps themselves send to the metal of the room; light thrown 
 | House | 372 | 154 | 0 | 97 % in the bake | 0 | use the list `rooms/house/beams.json` (389 lamps): seventeen more for the works on east 6, 8, 18, 22, 23 and 24, which came after the bake; not yet seen in the program |
 | Body | 289 | not reckoned anew (249 of 253 before the group) | 0 | 14 % in the bake, 0 with the list before the group | 0 | use the list `rooms/body/beams.json`, with the lamps of the bench at its end: 99 lamps have another strength than in the bake, set by reckoning after the drawings and not yet seen in the program |
 | Sky | 214 | 151 | 4 | 9 % in the bake | 0 | for the bake `bdaf7cb` use the list `rooms/sky/beams-bdaf7cb.json` (237 lamps): the proved list, with the 27 lamps of the south hall at its end. The shares here were measured for `7b4d315` |
-| Market | 364 | 170 | 0 | 83 % in the bake | 0 | use the list `rooms/market/beams.json`: weaker lamps on two pale works |
+| Market | 364 | 170 | 0 | 83 % in the bake | 0 | use the list `rooms/market/beams.json` (419 lamps): weaker lamps on two pale works, and at its end the lamps of the counters. The shares here were measured before the counters |
 | Lamp | 530 | 526 | 0 | 9 % | 0 | use the list `rooms/lamp/beams.json`: three lamps on two works are mended |
 | Voice | 560 | not reckoned anew (508 of 524 before the group) | 0 | about 23 % in the bake, 0 with the list before the group | 0 | the list `rooms/voice/beams.json` has the lamps of the group at its end, lets the 16 hall lamps gleam as well and is quieter on the iron bell of Celle |
 | Crown | 52 | 52 | 0 | 0 | 0 | |

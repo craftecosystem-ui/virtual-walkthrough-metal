@@ -6,6 +6,8 @@ Baked: `market-3661932.zip` (83.5 MB) and `market-3661932-skins.zip` (66.2 MB) i
 
 **Hollow vessels.** `market-3661932-round4.zip` (SHA-256 329ddea2cb3a550dd1f8c9d9acc5229b47ffeee915809f0e739368df08f8d2ca) goes on from `-round3.zip`, which it replaces: the mouths of 103 pots, closed by a flat cone before, go into the belly now and are dark there; the 37 nested bowls have their depth; the middle of every bottom is flat; the vessels above 2.1 m have 32 sides. `outlines.py market-3661932-round3.zip a.zip under 2.4 32`, then `mouths.py a.zip market-3661932-round4.zip`. The light picture is the same: the new faces take their light from places that are as dark as the inside of a vessel. 342,131 triangles near; the room check holds.
 
+**Counters.** `market-3661932-counters2.zip` (SHA-256 ac6f6535892b300591b1eb6a7d7cc39520767ce8d8362bb5ba829c3c659b51a2) goes on from `-round4.zip` and is the one in use: nine counters with coins, their copies and vessels, by `scenes/rings/counters.py` and `scenes/rooms/add/market.py`. 389,835 triangles near, 25,618 far. `market-3661932-counters.zip` had its files in the wrong folder. The sheets `check.txt` and `count.txt` inside still tell of the room before the counters.
+
 - 274,619 triangles near in 21 meshes, 20,646 far; light picture 4096 × 4096, one point of it 2.8 cm in the middle; three panoramas; exposure 0.
 - At the door half of the picture is brighter than 51 of 255, and 15 % is darker than 16.
 - SHA-256: `2afe55bdbfebb55be469f29f74a30172bfb4b7583c81c356ba0d0badcc8a4556` for the room, `15695d284fc41bf68b37e8ee0825c80cd3fe406140e76646fd43ff6ff354933e` for the skins.
