@@ -9,6 +9,7 @@ import { closed, offered } from '../sutradhar/shown'
 import { makeCard } from './Card'
 import { SheetFrame } from './Frame'
 import { coarse } from './Hud'
+import { ViewChoice } from './MapSwitch'
 import { LanguageSwitch, MomentsPart, Slide, Toggle } from './Menus'
 import { setPrefs, usePrefs, type Prefs } from './prefs'
 import { isStaff } from '../staff/needs'
@@ -50,6 +51,7 @@ export function Help({ live }: { live?: ReactNode }) {
           {flag('still', 'more.still', 'more.still.note')}<GongSwitch />{flag('contrast', 'help.contrast', 'help.contrast.note')}{flag('large', 'help.large', 'help.large.note')}{flag('captions', 'more.captions')}{flag('heard', 'heard.title', 'heard.note')}{flag('labels', 'more.labels')}
           <Slide name={t('more.sense')} min={0.3} max={2.5} step={0.1} value={p.sense} onChange={(sense) => setPrefs({ sense })} />{canBuzz() && flag('buzz', 'more.buzz', 'more.buzz.note')}
           <li className="ui-a11y__row st-langrow"><span className="ui-a11y__text"><span>{t('more.language')}</span></span><LanguageSwitch within /></li>
+          <li className="ui-a11y__row mm-setrow"><span className="ui-a11y__text"><span>{t('map.button')}</span></span><ViewChoice card /></li>
         </ul>
         <p className="ui-a11y__guide"><a href={lang === 'en' ? '/guide' : `/guide?lang=${lang}`}>{t('trouble.read')} <span className="st-onward">→</span></a></p></section>
       <section className="ui-a11y" aria-labelledby="st-h-s"><h3 id="st-h-s" className="ui-kicker">{t('more.sound')}</h3>

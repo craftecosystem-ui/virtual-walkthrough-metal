@@ -1,4 +1,5 @@
 'use client'
+import { ViewChoice } from './MapSwitch'
 import { OFFICE } from '../../museum/office'
 import { openInSutradhar } from '../i18n/staff'
 import { isStaff } from '../staff/needs'
@@ -13,7 +14,7 @@ import { atHour, HOURS_OPEN, riseSet, sunHeight } from '../sky/sun'
 import { canLocate, followClock, forgetPlace, holdTime, locate, useDaylight } from './daylight'
 import { signOut, useDesk } from './desk'
 import { IconArrowRight, IconBook, IconHeart, IconQuality, IconSignOut, IconUser } from './icons'
-import { planShown, setPrefs, usePrefs, type Quality } from './prefs'
+import { setPrefs, usePrefs, type Quality } from './prefs'
 import { relive, setHour, setPage, toast } from './session'
 import { MOMENTS } from '../world/moments'
 
@@ -152,10 +153,7 @@ export function QualityPart() {
   const { quality } = usePrefs(), tier = useStone((s) => s.tier), { t } = useT()
   return <><div className="ui-atmos__chips" role="group" aria-label={t('hud.qualityTitle')}>{qualities().map((o) => <button key={o.v} type="button" className="ui-atmos__chip" data-quality={o.v} aria-pressed={quality === o.v} onClick={() => setPrefs({ quality: o.v })}>{t(`quality.${o.v}`)}</button>)}</div>{quality === 'auto' && <p className="st-hint">{t('quality.autoNote')} · {t(`quality.${tier}`)}</p>}</>
 }
-export function MapPart() {
-  const { plan, map } = usePrefs(), on = planShown(plan), { t } = useT()
-  return <><div className="ui-atmos__chips" role="group" aria-label={t('map.kind')}>{(['whole', 'round'] as const).map((k) => <button key={k} type="button" className="ui-atmos__chip" aria-pressed={on && map === k} onClick={() => setPrefs({ map: k, plan: true })}>{t(`map.${k}`)}</button>)}<button type="button" className="ui-atmos__chip" aria-pressed={!on} onClick={() => setPrefs({ plan: false })}>{t('map.none')}</button></div></>
-}
+export const MapPart = () => <ViewChoice card />
 export function Toggle({ on, set, name, note, id, disabled }: { on: boolean; set: (v: boolean) => void; name: string; note?: string; id: string; disabled?: boolean }) {
   return <li className="ui-a11y__row"><span className="ui-a11y__text"><span id={`st-s-${id}`}>{name}</span>{note && <small id={`st-n-${id}`}>{note}</small>}</span><button type="button" role="switch" aria-checked={on} disabled={disabled} aria-labelledby={`st-s-${id}`} aria-describedby={note ? `st-n-${id}` : undefined} className={`ui-switch${on ? ' is-on' : ''}`} onClick={() => set(!on)}><span className="ui-switch__knob" aria-hidden="true" /></button></li>
 }

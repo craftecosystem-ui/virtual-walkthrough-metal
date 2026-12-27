@@ -18,7 +18,7 @@ export const SHOTS = [
 /** With the museum's own panels over the picture: what one sees while doing it. `needs`: what has to be there, or it is no picture of it. */
 export const PANELS = [
   { name: 'f-walk', link: '?at=-4.204,-30.655,294,7,0' }, { name: 'f-sound', link: '?at=-33.421,-10.416,336,6,0', act: 'strike', needs: '.sk [role="status"]', again: true },
-  { name: 'f-film', link: '?tour', act: 'film' }, { name: 'f-guide', link: '?guided=3', act: 'stop' }, { name: 'f-map', link: '?at=-11.183,36.301,174,-3.6,0', act: 'map', needs: '[role="dialog"], dialog[open]' },
+  { name: 'f-film', link: '?tour', act: 'film' }, { name: 'f-guide', link: '?guided=3', act: 'stop' }, { name: 'f-map', link: '?at=-11.183,36.301,174,-3.6,0', act: 'map', needs: '.st-map[data-style="dial"][data-view="dial"]', again: true },
   { name: 'f-languages', link: '?at=-18.757,24.455,159,6,0', act: 'languages', needs: '.ui-lang [role="menu"]', again: true },
   { name: 'f-piece', link: '#object=55a10e60', needs: '.st-piece' }, { name: 'f-closer', link: '#object=81a15818', act: 'closer', needs: '.st-closer' }, { name: 'f-games', link: '#do=game-strike', again: true },
   { name: 'f-passport', link: '?at=-4.021,30.574,246,6,0', act: 'passport', needs: '[role="dialog"], dialog[open]' }, { name: 'f-views', link: '?room=round', act: 'views', needs: '.st-frames button[aria-pressed="true"]' }, { name: 'f-photo', link: '?at=10.639,25.684,157.5,6,0', act: 'photo', needs: '.ui-photo__bar' },
