@@ -265,6 +265,7 @@ DRUMS = [
 ]
 # What lies spread out on a sloping round desk: stand, bearing, ring, height of its middle, half its width, slope, work, size as it stands upright, brightness
 DESKS = [("body-west-24", 129.6, 23.6, .90, .295, 35, "2b2dbd1a", (.368, .495, .012), .20)]  # a chain of office, spread out with its pendant below
+PIN_DESK = (PIN, "body-east-12", "e98db808", 6.90, .42, 1.32, .098, 40, (.0509, .154, .0138), .12, (-.04422, .06341))  # a bronze pin from a settlement; last, where its foot comes: up and towards the visitor from the middle of the felt, as its own record tells
 RAISED = {"body-west-25": .075, "body-west-27": .0023}  # how high the lowest point of the work lies over its drum
 FORKS = {"body-west-25": [(-.105, .0015, -.019, .024), (.030, .0035, -.016, .022)]}  # along x, the height of its underside there, and the strip that touches
 RIM = {"body-west-27": (.0745, .005, .014, .0225)}  # a ring in two halves: radius, width, height, and half the gap for what hangs under the rim at both sides
@@ -292,7 +293,7 @@ FAMILY = [
 def cup(R, at, face, rise, r, skin="b-pale", hollow=.026):
     """A leaf of silver, cupped by the hammer and lined with felt; its tip points up. What it holds stands before it and throws a shadow into it."""
     side = np.cross(rise, face)
-    g = np.linspace(0, TAU, 29)
+    g = np.linspace(0, TAU, 41)  # a visitor bends over it: no corner of its rim may show
     far = r * (1 + .40 * np.exp(-(np.minimum(g, TAU - g) / .26) ** 1.5) + .03 * np.cos(g))
     way = lambda v, z: at + (v * far * np.sin(g))[:, None] * side + (v * far * np.cos(g))[:, None] * rise + face * z
     deep = lambda v: hollow * v ** 2.2
@@ -305,13 +306,13 @@ def cup(R, at, face, rise, r, skin="b-pale", hollow=.026):
     R.add(skin, P[:5], N[:5], T(P[:5]), look=face, dens=2.0)
     R.add("b-tin", P[4:], N[4:], T(P[4:]), look=face, dens=1.4)
     rear(R, np.stack([way(v, deep(v) - .0035) for v in s]), -N, T, face)
-    R.tube("b-tin", way(1.0, deep(1.0) - .0017), .0028, 7, dens=1.0)
+    R.tube("b-tin", way(1.0, deep(1.0) - .0017), .0028, 6, dens=1.0)
     R.turned("b-tin", [(1e-9, -.026), (.010, -.024), (.016, -.012), (.013, -.004)], at, 14, axis=face, dens=.8)
 
 
 def rear(R, Q, N, T, face):
     """The back of a leaf, by itself: thinned for afar it must never come through the front."""
-    k = [0, 2, 5]
+    k = np.ix_([0, 2, 5], np.arange(0, Q.shape[1], 2))
     R.add("b-tin", Q[k], N[k], T(Q[k]), look=-face, dens=1.0)
 
 
@@ -342,7 +343,7 @@ def fork(R, F, t):
     """A dark post with two fingers under a pin."""
     p, q = F.pinline(np.array([t]))[0], F.pinr(t)
     top = float(p[1]) - Y - q
-    R.turned("b-cradle", [(.20, -.01), (.20, .012), (.185, .020), (.125, .023), (.080, .0255), (.045, .028), (.026, .055), (.022, .4), (.022, top - .09), (.034, top - .055), (1e-9, top - .03)], p * [1, 0, 1] + [0, Y, 0], 24, dens=.7, cuts=(2, 3, 4, 5))
+    R.turned("b-cradle", [(.20, -.01), (.20, .012), (.185, .020), (.125, .023), (.080, .0255), (.045, .028), (.026, .055), (.022, .4), (.022, top - .09), (.034, top - .055), (1e-9, top - .03)], p * [1, 0, 1] + [0, Y, 0], 24, dens=1.6, cuts=(2, 3, 4, 5))
     g = np.radians(np.linspace(200, 340, 11))
     R.tube("b-cradle", p + F.x * (np.cos(g) * (q + .020))[:, None] + UP * (np.sin(g) * (q + .020))[:, None], .013, 8, dens=.5)
     for v in (g[0], g[-1]):
@@ -492,14 +493,31 @@ def desk(R, stand, work, a, ring, high, q, slope, size, shine):
     c, s = math.cos(math.radians(slope)), math.sin(math.radians(slope))
     face, rise, side = unit(UP * c + f * s), unit(UP * s - f * c), np.cross(UP, f)
     m = o + UP * high
-    low = high - .055
-    R.turned("b-cradle", [(.215, 0), (.220, .012), (.200, .030), (.150, .075), (.105, .16), (.085, low * .55), (.090, low - .10), (.125, low - .02), (1e-9, low)], o, 40, dens=.9, cuts=(3, 5))
-    R.turned("b-cradle", [(1e-9, -.052), (.13, -.050), (.19, -.034), (q - .030, -.022), (q - .008, -.016)], m, 48, axis=face, dens=1.4)
-    R.turned("b-tin", [(q - .008, -.016), (q, -.012), (q + .002, -.004), (q, .003), (q - .005, .005), (q - .009, .001)], m, 48, axis=face, dens=1.8)
-    R.turned("b-pale", [(q - .009, 0), (q * .5, 0), (1e-9, 0)], m, 48, axis=face, dens=3.0)
+    neck = m - face * .055  # a ball in the neck, so that nothing of the foot comes through the sloping felt
+    low, o = neck[1] - Y, neck * [1, 0, 1] + UP * Y
+    R.turned("b-cradle", [(.215, 0), (.220, .012), (.200, .030), (.150, .075), (.105, .16), (.074, low * .55), (.060, low - .12), (.050, low - .035), (.046, low - .01)], o, 40, dens=.9, cuts=(3, 5))
+    ball(R, "b-cradle", neck, .052, face, 24, 7)
+    R.turned("b-cradle", [(1e-9, -.052), (.13, -.050), (.19, -.034), (q - .030, -.022), (q - .008, -.016)], m, 64, axis=face, dens=1.4)
+    R.turned("b-tin", [(q - .008, -.016), (q, -.012), (q + .002, -.004), (q, .003), (q - .005, .005), (q - .009, .001)], m, 64, axis=face, dens=1.8)
+    R.turned("b-pale", [(q - .009, 0), (q * .5, 0), (1e-9, 0)], m, 64, axis=face, dens=3.0)
     if work in READY:
         R.guests.append(dict(stand=stand, work=work, at=[float(v) for v in m + face * (size[2] / 2 + .001) - rise * size[1] / 2], size=list(size), turn=turned_to(f) * R.hand, pose=tip(90 - slope)))
     R.stands[stand] = {"top": round(high, 3)}
+    lit(R, m, unit(f + UP * .5), side, max(size[:2]), shine, True)
+
+
+def small_desk(R, rod, stand, work, t, x, high, q, slope, size, shine, foot):
+    """The same on an arm of the pin: a round dish the size of a hand, for something slim that has no foot."""
+    f = unit(rod.x * np.sign(x) - rod.u * .55)
+    c, s = math.cos(math.radians(slope)), math.sin(math.radians(slope))
+    face, rise, side = unit(UP * c + f * s), unit(UP * s - f * c), np.cross(UP, f)
+    top = arm(R, t, high, x, rod)
+    m = top + face * .012
+    R.turned("b-tin", [(1e-9, -.014), (.012, -.013), (.030, -.009), (q - .004, -.007), (q, -.003), (q, .0015), (q - .003, .003), (q - .006, .0005)], m, 48, axis=face, dens=1.6)
+    R.turned("b-pale", [(q - .006, 0), (q * .5, 0), (1e-9, 0)], m, 48, axis=face, dens=2.4)
+    if work in READY:
+        R.guests.append(dict(stand=stand, work=work, at=[float(v) for v in m + UP * foot[0] + f * foot[1]], size=list(size), turn=turned_to(f) * R.hand, pose=tip(90 - slope)))
+    R.stands[stand] = {"top": round(float(m[1]) - Y, 3)}
     lit(R, m, unit(f + UP * .5), side, max(size[:2]), shine, True)
 
 
@@ -523,6 +541,8 @@ def coming(R, half):
                     R.guests.append(dict(stand=stand, work=work, at=[float(v) for v in top + side * x], size=list(size), turn=turned_to(f) * R.hand + TURN.get(work, 0)))
             R.stands[stand] = {"top": round(float(top[1]) - Y, 3)}
             lit(R, top + UP * .04, f, side, q * 1.6, shine, True)
+    if half == "east":
+        small_desk(R, *PIN_DESK)
     for stand, a, ring, high, q, slope, work, size, shine in DESKS:
         if half in stand:
             desk(R, stand, work, a, ring, high, q, slope, size, shine)
@@ -532,11 +552,15 @@ def coming(R, half):
             n = unit(pt(1, a, 0)) * (1 if ring < 18 else -1)
             f = unit(n + unit((pt(ring, a - 5, 0) - pt(ring, a, 0))) * .35)
             top = o + UP * high
-            R.turned("b-cradle", [(q - .015, 0), (q - .010, .012), (q - .030, .030), (q - .055, .10), (q - .062, high * .45), (q - .050, high - .12), (q - .018, high - .045), (q - .004, high - .030), (q, high - .020), (q, high - .004), (q - .004, high)], o, 48, dens=.9, cuts=(3, 6))
+            line = [(q - .015, 0), (q - .010, .012), (q - .030, .030), (q - .055, .10), (q - .062, high * .45), (q - .050, high - .12), (q - .018, high - .045), (q - .004, high - .030), (q, high - .020), (q, high - .004), (q - .004, high)]
+            R.turned("b-cradle", line, o, 48, dens=.9, cuts=(3, 6))
             R.turned("b-pale", [(q - .004, high), (q * .5, high), (1e-9, high)], o, 48, dens=1.2)
-            for y, d in ((.045, .034), (high - .058, .026)):  # a wire laid round it twice, below and above
+            for y in (.040, high - .104):  # a wire laid round it twice, below and above; it follows the outline of the drum
                 g = np.linspace(0, TAU * 2, 73)
-                R.tube("b-tin", o + ((q - d) * np.cos(g))[:, None] * f + ((q - d) * np.sin(g))[:, None] * np.cross(UP, f) + UP * (y + .016 * g / TAU)[:, None], np.r_[.002, np.full(71, .008), .002], 6, dens=.8)
+                h = y + .0165 * g / TAU
+                r = np.interp(h, [v for _, v in line], [v for v, _ in line]) + .0045 - .010 * np.r_[1, np.zeros(71), 1]
+                g = g + math.pi  # both ends lie behind and dive into the metal
+                R.tube("b-tin", o + (r * np.cos(g))[:, None] * f + (r * np.sin(g))[:, None] * np.cross(UP, f) + UP * h[:, None], np.r_[.002, np.full(71, .008), .002], 6, dens=.8)
             up, side = RAISED.get(stand, 0), np.cross(UP, f)
             for x, y, z0, z1 in FORKS.get(stand, []):
                 p, y = top + side * x * R.hand, up + y - .0030
@@ -698,11 +722,14 @@ SEEN = {"88c18407": .95, "675678f1": 1.1, "zen18946607": .5, "zen18947577": .5, 
 
 # Places in the west whose works may come after the bake: what holds them is a part of its own, "west-place-23", which the program hides until the work is there.
 ALONE = {15: (101.45, 12.6)} | {23 + i: (122 + 7.6 * i, 23.6) for i in range(6)}
+REACH = 2.65  # metres over the floor: from there up no eye comes nearer than one metre
 SPAN = 8  # degrees round the ring that change together with distance
 
 
 def near_by(row):
     """What is small belongs to a part of its own stretch of the ring; what runs a long way stays with its half."""
+    if row[8] != "bell_lamp" and row[2][..., 1].min() > Y + REACH:
+        row = (*row[:8], "high " + row[8])
     a = np.degrees(np.arctan2(np.abs(row[2][:, 0]), -row[2][:, 2]))
     for no, (bearing, ring) in ALONE.items():
         if row[0] == "west" and np.all(np.hypot(*(row[2] * [-1, 1, 1] - pt(ring, bearing, 0))[:, [0, 2]].T) < .42):
@@ -716,7 +743,7 @@ STOUT = ("bar", "clasp", "hoop", "ball", "strand", "stalk")
 
 def room():
     R = Room("body")
-    R.back = back("body")
+    R.back, R.sides = back("body"), 28
     R.pre, R.tie = "b-", "@"
     both(R, gallery)
     halls(R, P_, "body", Y, EDGE, vault, ENTRY, DOOR, ceiling, side="b-wall", end="b-wall", post=(12.4, 15.2, 21.6, 24.2), lampy=(3.15, 3.15), win=None, extra=lead, parts=(3, 6))
@@ -813,8 +840,9 @@ def coming_view(a0, r0, a1, r1, high, fov, west=True):
 
 
 SHOTS |= {
+    "north": (pt(16.0, 180, Y + 1.62) * [1, 1, -1], pt(24.2, 6, Y + 3.4), 80), "torcfoot": (np.array([-17.95, Y + 1.62, 3.9]), np.array([-17.34, Y + .3, 6.16]), 60),  # the hall up to its ceiling; the slim foot in the axis of the great torc
     "etui": coming_view(99.5, 13.75, 101.45, 12.7, 1.42, 54), "belt": coming_view(117, 14.6, 119.15, 12.6, 1.05, 54), "leaning": coming_view(146, 16.2, 154, 12.6, 1.35, 70),
-    "drums": coming_view(116, 19.6, 134, 23.6, 1.0, 74), "forks": coming_view(135.5, 22.45, 137.2, 23.6, .92, 54), "desk": coming_view(128.2, 22.35, 129.6, 23.6, .90, 54), "horse": coming_view(158.2, 22.35, 160, 23.6, .94, 54), "rim": coming_view(150.5, 22.45, 152.4, 23.6, .86, 54),
+    "drums": coming_view(116, 19.6, 134, 23.6, 1.0, 74), "forks": coming_view(135.5, 22.45, 137.2, 23.6, .92, 54), "needle": (PIN.at(6.55, 1.62, 1.12), PIN.at(6.90, 1.33, .42), 54), "desk": coming_view(128.2, 22.35, 129.6, 23.6, .90, 54), "horse": coming_view(158.2, 22.35, 160, 23.6, .94, 54), "rim": coming_view(150.5, 22.45, 152.4, 23.6, .86, 54),
     "scent": look_at("body-west-9", 1.3), "plates": coming_view(92, 16.0, 112, 12.8, 1.2, 74, False), "pair": coming_view(109, 13.75, 111, 12.6, 1.2, 54, False), "collar": coming_view(133, 14.8, 146, 12.6, 1.25, 70, False),
 }
 PLACES = (EYE + _d * 5.6 - _l * .3, WEAR - _d * 3.0 + UP * 1.7, pt(18, 100, Y + 1.7), pt(18, 145, Y + 1.7), pt(14.8, 32, Y + 1.7) * W_, (GLASS_AT - _d * 2.1 + UP * 1.7) * W_, pt(18, 100, Y + 1.7) * W_, pt(18, 145, Y + 1.7) * W_, pt(18.2, 0, Y + 2.0), pt(18.2, 180, Y + 2.0))
@@ -848,7 +876,7 @@ def blocked():
 
 def export():
     R = room()
-    R.export(skins.table("body"), covers=["body-hall-north", "body-hall-south", "body-east", "body-west"], captures=CAPTURES, hull=HULL, blocked=blocked(), near=lambda who: (.0022, 30) if who == "bar" else (.0015, 30) if who in STOUT else (.0007, 16), middle=(lambda who: (.0012, 40) if who in ("cup", "rear") else (.007, 75), 6, 18), far=("ball", "drops", "held", "leant", "rear", "inlay", "arm", "second"), coarse=lambda who: (.020, 150) if who in ("hoop", "cup") else (.029, 180),
+    R.export(skins.table("body"), covers=["body-hall-north", "body-hall-south", "body-east", "body-west"], captures=CAPTURES, hull=HULL, blocked=blocked(), near=lambda who: (.0025, 32) if who[:4] == "high" else (.0024, 30) if who == "bar" else (.0018, 30) if who == "hoop" else (.0015, 30) if who in STOUT else (.0004, 11) if who in ("cup", "desk", "small_desk") else (.0012, 28) if who == "rear" else (.0007, 14) if who == "bell_lamp" else (.0007, 16), middle=(lambda who: (.0012, 40) if who in ("cup", "rear") else (.007, 75), 6, 18), far=("ball", "high ball", "drops", "held", "leant", "rear", "inlay", "arm", "second"), coarse=lambda who: (.020, 150) if who in ("hoop", "cup") else (.029, 180),
              shots=[dict(name=k, eye=r3(e), at=r3(a), fov=f) for k, (e, a, f) in SHOTS.items()])
 
 

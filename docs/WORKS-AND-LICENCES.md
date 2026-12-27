@@ -29,10 +29,10 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Market | 11 | 8 | 3 | 0 |
 | Field | 49 | 26 | 23 | 0 |
 | Fire | 9 | 6 | 3 | 0 |
-| Body | 24 | 13 | 11 | 0 |
+| Body | 56 | 24 | 32 | 0 |
 | Sky | 27 | 20 | 7 | 0 |
 | Voice | 42 | 11 | 31 | 13 |
-| **All** | **347** | **215** | **132** | **61** |
+| **All** | **379** | **226** | **153** | **61** |
 
 <!-- /works:count -->
 
@@ -180,6 +180,27 @@ Name the author, link the licence, say what was changed. These are the works und
 | Sky | [Table clock from Gdańsk](https://sketchfab.com/3d-models/b607847af39f4ef5a99f8f341ba480f4) | Virtual Museums of Małopolska | Jagiellonian University Museum, Collegium Maius |
 | Sky | [Pyrometer, to measure how metal expands](https://sketchfab.com/3d-models/526ba97fdc124ccfb8967cbfeca2822e) | Virtual Museums of Małopolska | Jagiellonian University Museum, Collegium Maius |
 | Silver Bell | [Welcome goblet of the tailors’ guild](https://sketchfab.com/3d-models/ae959a020f0a492989f42568186e8581) | Virtual Museums of Małopolska | National Museum in Kraków |
+| Body | [Chain of the rector of the university in Kraków](https://sketchfab.com/3d-models/2b2dbd1a771848cf91ece6c340f77c0a) | Virtual Museums of Małopolska | Jagiellonian University Museum, Collegium Maius, Kraków |
+| Body | [Mirror after a Chinese model](https://sketchfab.com/3d-models/8c4c382f0a8c4303ba91748bc5a48312) | Kelsey Museum of Archaeology | Kelsey Museum of Archaeology, University of Michigan |
+| Body | [Strigil, a scraper for the bath](https://sketchfab.com/3d-models/1944d4e20b104626b7e470ce5225b48d) | Kelsey Museum of Archaeology | Kelsey Museum of Archaeology, University of Michigan |
+| Body | [Iron for waving hair](https://sketchfab.com/3d-models/8fa42b3ae6444ed5925342d7ef718f35) | Giravolt/Fantastic Scan | Museu d’Història de Catalunya, Barcelona |
+| Body | [Buckle with a star of eight points](https://sketchfab.com/3d-models/e187aaa009134fb1ad92c633253cc74b) | Virtual Museums of Małopolska | Archaeological Museum in Kraków |
+| Body | [Shoe buckle from a sunken ship](https://sketchfab.com/3d-models/3e78238d16aa4ed28c551237e4b492ce) | Museovirasto Museiverket Finnish Heritage Agency | Maritime Museum of Finland, National Museum of Finland |
+| Body | [Belt fitting like a propeller](https://sketchfab.com/3d-models/46e5588285384d14a50473d09a8548ce) | Virtual Museums of Małopolska | Archaeological Museum in Kraków |
+| Body | [Small round comb](https://sketchfab.com/3d-models/3b8423c2c1824f1cac09ba563de3db6e) | Satakunta Museum / Satakunnan Museo | Satakunta Museum, Pori |
+| Body | [Comb from a sunken ship](https://sketchfab.com/3d-models/75c91dccd4414ba5b321c05ba89f687d) | Museovirasto Museiverket Finnish Heritage Agency | Finnish Heritage Agency, Helsinki |
+| Body | [Etruscan mirror with the twins](https://sketchfab.com/3d-models/62b95f1a1bbb47cc8855d690bfaf3497) | Global Digital Heritage and GDH-Afrika | Museo Civico Archeologico e d’Arte Sacra Palazzo Corboli, Asciano |
+| Body | [Gilded plate of a buckle with two birds](https://sketchfab.com/3d-models/7c42c53bc50a4acc998becd3d3e26b12) | Arkeologisk Museum - University of Stavanger | Arkeologisk museum, University of Stavanger |
+| Body | [Bracelet with stamped rings](https://sketchfab.com/3d-models/6ac15e8707ad4f59a7ce272132962d39) | Satakunta Museum / Satakunnan Museo | Satakunta Museum, Pori |
+| Body | [Bracelet from the Balkans, with star and crescent](https://sketchfab.com/3d-models/a962c9c8127f44b0a2cab53c906d6ae9) | Global Digital Heritage and GDH-Afrika | Princely Court National Museum Complex, Târgoviște |
+| Body | [Second bracelet from the Balkans](https://sketchfab.com/3d-models/3cdd8a20791b45b384a8120aea7a969d) | Global Digital Heritage and GDH-Afrika | Princely Court National Museum Complex, Târgoviște |
+| Body | [Twisted arm ring of silver](https://sketchfab.com/3d-models/55f80738fa0a4a9d96a7eb9cb5deb867) | Museovirasto Museiverket Finnish Heritage Agency | Finnish Heritage Agency, Helsinki |
+| Body | [Ribbed collar for the neck](https://sketchfab.com/3d-models/eca69b5af4c44fb0bf968b343efad030) | Annette G. Øvrelid/Arkeologisk Museum - University of Stavanger | Arkeologisk museum, University of Stavanger |
+| Body | [Loop bracelet from Sussex](https://sketchfab.com/3d-models/5b2d32574a574074a3a4612388fce020) | MicroPasts/The British Museum | The British Museum, London |
+| Body | [Case for a travelling toilet set](https://sketchfab.com/3d-models/58a73c02efd742a88d40b3bf510ba25d) | The Hunt Museum | The Hunt Museum, Limerick |
+| Body | [Sewing machine with a crank](https://sketchfab.com/3d-models/138bf64670e54bce9fda8e64d2d838ff) | Galo Bertran, Burzon*Comenge, for Giravolt | Museu Terra, L'Espluga de Francolí |
+| Body | [Artificial hand of iron](https://sketchfab.com/3d-models/47a48a615ab949c3a87e1f65258f198b) | Skokloster Castle (Skoklosters slott) | Skokloster Castle, Sweden |
+| Body | [Toilet set for a journey](https://sketchfab.com/3d-models/670c62c810d0495583a23fdae7dbfc56) | Fantastic Scan, for Giravolt | Museu d'Història de Catalunya, Barcelona |
 
 <!-- /works:by -->
 

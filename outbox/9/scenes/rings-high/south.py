@@ -104,7 +104,7 @@ def before(R, T, held_at, stand, work, size):
     """The true torc in the axis of the great one: a thin post comes up behind it and carries its upper bend from inside; both scrolls stay free."""
     p, f = held_at, -T.u
     y = 1.44
-    R.turned("b-cradle", [(.20, -.01), (.20, .012), (.185, .020), (.125, .023), (.080, .0255), (.045, .028), (.018, .055), (.012, .30), (.0095, y - .02), (.0095, y + .06), (1e-9, y + .066)], p - f * .055, 28, dens=.8, cuts=(2, 3, 4, 5))
+    R.turned("b-cradle", [(.20, -.01), (.20, .012), (.185, .020), (.125, .023), (.080, .0255), (.045, .028), (.018, .055), (.012, .30), (.0095, y - .02), (.0095, y + .06), (1e-9, y + .066)], p - f * .055, 28, dens=1.8, cuts=(2, 3, 4, 5))  # a slim post that one walks round: fine light, so that no side shows where its picture begins
     top = p + UP * (y + .1225 - .0055)
     w = np.linspace(0, 1, 12)[:, None]
     for e in (-1, 1):

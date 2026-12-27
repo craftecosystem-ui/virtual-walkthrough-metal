@@ -18,7 +18,7 @@ One line for each room of the plan. It is brought up to date with every room tha
 | Silver | `silver-d561fb5` | 10 | 1 (place 11, its bottle is on the way) |
 | Fire | `fire-caa2140` | 9 | none |
 | House | `house-6e36c45` | 41 | 6 |
-| Body | `body-df96af4` | 24 | 34 |
+| Body | `body-18a7c43` | 56, on 55 stands | 3 (west 8, 10 and 12) |
 | Lamp | `lamp-a85d468-round2`, with the skins `lamp-a85d468-skins` | 38, two of them on one stand | none |
 | Crown | `crown-460a50e-sewn`, with the skins `crown-460a50e-skins` | 12 | 1 (the bo bell, held back) |
 | Sky | `sky-7b4d315` | 27, two of them on one stand | none |
@@ -49,7 +49,7 @@ the light that the lamps themselves send to the metal of the room; light thrown 
 | Silver | 89 | 58 | 23 | 64 % in the bake | 0 | use the list `rooms/silver/beams-d561fb5.json` (66 lamps): horn, tureen and goblet were too dark in the bake |
 | Fire | 101 | 68 | 0 | 48 % | 0 | |
 | House | 372 | 154 | 0 | 97 % | 0 | |
-| Body | 179 | 175 | 0 | 16 % | 0 | |
+| Body | 253 | 249 | 0 | 14 % in the bake, 0 with the list | 0 | use the list `rooms/body/beams.json`: 99 lamps have another strength than in the bake, set by reckoning after the drawings and not yet seen in the program |
 | Sky | 214 | 151 | 4 | 9 % in the bake | 0 | use the list `rooms/sky/beams-7b4d315.json` (210 lamps): the works were too dark in the bake |
 | Market | 364 | 170 | 0 | 83 % in the bake | 0 | use the list `rooms/market/beams.json`: weaker lamps on two pale works |
 | Lamp | 530 | 526 | 0 | 9 % | 0 | use the list `rooms/lamp/beams.json`: three lamps on two works are mended |
