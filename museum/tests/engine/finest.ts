@@ -3,15 +3,17 @@ import { test } from 'node:test'
 import * as THREE from 'three'
 import { REACH, Works } from '../../src/metal/engine/works'
 
+interface Work { piece: { id: string }; fine: number[]; near: object | null; full: object | null; state: number; used: number; [more: string]: unknown }
+interface Inside { e: { camera: THREE.PerspectiveCamera }; placed: Map<string, Work>; stream(sees: string[]): void; free(): void; unrest(): void; fetch(q: Work, l: 'near' | 'full'): void }
 /** Works in a row, all near enough and fine enough to want their finest file. Files arrive at once; what is asked for and thrown away is counted. */
 function row(tier: 'low' | 'medium' | 'high', at: number[], coarse: number[] = []) {
   const camera = new THREE.PerspectiveCamera(50, 1.6, 0.1, 100), asked: string[] = []; let freed = 0
-  const w = Object.create(Works.prototype) as Record<string, any>
+  const w = Object.create(Works.prototype) as Inside
   Object.assign(w, { e: { tier, held: null, camera, canvas: { height: 1600 } }, placed: new Map(), large: new Map(), busy: 0, dead: false })
   at.forEach((x, i) => { const id = `w${i}`; w.placed.set(id, { piece: { id }, slot: { x, y: 0, z: 0, zone: 'z' }, root: { name: id }, far: {}, near: null, full: null, rest: null, state: 1, radius: 0, tall: 0, used: 0, lost: -1e9, fine: coarse.includes(i) ? [9, 1e-6, 1e-6] : [9, 5, 0.01] }) })
   w.free = () => { freed++ }; w.unrest = () => {}
-  w.fetch = (q: any, l: string) => { asked.push(`${q.piece.id} ${l}`); q[l] = {}; q.used = performance.now(); q.state = 2 }
-  return { w, asked, freed: () => freed, run: (n: number) => { for (let i = 0; i < n; i++) w.stream(['z']) }, full: () => [...w.placed.values()].filter((q: any) => q.full).map((q: any) => q.piece.id) }
+  w.fetch = (q, l) => { asked.push(`${q.piece.id} ${l}`); q[l] = {}; q.used = performance.now(); q.state = 2 }
+  return { w, asked, freed: () => freed, run: (n: number) => { for (let i = 0; i < n; i++) w.stream(['z']) }, full: () => [...w.placed.values()].filter((q) => q.full).map((q) => q.piece.id) }
 }
 
 test('more works want their finest file than may keep it: each file is fetched once and none is thrown away', () => {
@@ -26,6 +28,6 @@ test('who walks on gets the finest file of what is nearest then, and that is all
   r.w.e.camera.position.x = 1.7; r.run(40); assert.deepEqual(r.full(), ['w3', 'w4']); const n = r.asked.length; r.run(40); assert.equal(r.asked.length, n)
 })
 test('a finest file that is left over in a work that no longer needs it takes no place from one that does', () => {
-  const r = row('medium', [0.5, 0.8, 1.1], [0]); r.w.placed.get('w0').near = {}; r.w.placed.get('w0').full = {}; r.run(40)
+  const r = row('medium', [0.5, 0.8, 1.1], [0]); Object.assign(r.w.placed.get('w0')!, { near: {}, full: {} }); r.run(40)
   assert.equal(r.asked.length, new Set(r.asked).size); assert.deepEqual(r.full(), ['w1', 'w2'])
 })
