@@ -28,12 +28,14 @@ const WARE: V[][] = [
   [[0, 0, 0], [0.125, 0, 0], [0.14, 0.006, 0], [0.15, 0.024, 0], [0.153, 0.025, 0], [0.15, 0.027, 0], [0.138, 0.009, 0], [0.124, 0.003, 0], [0, 0.003, 0]],
 ]
 export const ware = () => WARE.map((l) => turned(l.map(([r, y]) => [r, y]), 64))
-/** The hand's wad of coconut fibre, for sand and tamarind: a loose lump, and the threads that stand out of it. */
+/** The hand's wad of coconut fibre, for sand and tamarind: a torn-off pad whose coarse fibres lie mostly one way, matted in the middle and loose at both ends. */
 export function wad() {
-  const g = new THREE.SphereGeometry(1, 36, 24), p = g.attributes.position, A = 0.02, B = 0.011, C = 0.0165, big = (x: number, y: number, z: number) => 1 + 0.07 * Math.sin(x * 2.3 + z * 1.7 + 1) + 0.05 * Math.sin(z * 3.1 - y * 2.2) + 0.03 * Math.sin(x * 5.3 + y * 4.1)
-  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = big(x, y, z); p.setXYZ(i, x * k * A, y * k * B, z * k * C) } g.computeVertexNormals()
-  let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, threads: THREE.BufferGeometry[] = []
-  for (let i = 0; i < 210; i++) { const a = new THREE.Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).normalize(), b = new THREE.Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).cross(a).normalize(), long = 0.5 + rnd() * 1.1, l: V[] = []
-    for (let k = 0; k < 4; k++) { const t = (k / 3) * long, q = a.clone().multiplyScalar(Math.cos(t)).addScaledVector(b, Math.sin(t)), e = big(q.x, q.y, q.z) * (0.99 + 0.07 * Math.sin((k / 3) * Math.PI) + (k === 3 ? 0.16 * rnd() : 0)); l.push([q.x * e * A, q.y * e * B, q.z * e * C]) } threads.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(l.map((q) => new THREE.Vector3(...q))), 5, 0.00016 + 0.00013 * rnd(), 3)) }
-  return { core: g, threads: join(threads) }
+  const g = new THREE.SphereGeometry(1, 36, 24), p = g.attributes.position, A = 0.0205, B = 0.0105, C = 0.0155, big = (x: number, y: number, z: number) => 1 + 0.08 * Math.sin(x * 2.3 + z * 1.7 + 1) + 0.06 * Math.sin(z * 3.1 - y * 2.2) + 0.04 * Math.sin(x * 5.3 + y * 4.1)
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = big(x, y, z) * 0.97; p.setXYZ(i, x * k * A * 0.94, y * k * B, z * k * C) } g.computeVertexNormals()
+  let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, dark: THREE.BufferGeometry[] = [], light: THREE.BufferGeometry[] = []
+  for (let i = 0; i < 760; i++) { // each runs along the pad, hugs it, and stands off where it passes the end
+    const free = rnd() < 0.3, from = free ? (rnd() < 0.5 ? -1 : 1) * (0.55 + 0.3 * rnd()) : -0.95 + 1.3 * rnd(), way = free ? Math.sign(from) : 1, long = free ? 0.35 + 0.4 * rnd() : 0.5 + 0.7 * rnd(), f = rnd() * Math.PI * 2, drift = (rnd() - 0.5) * (rnd() < 0.15 ? 2.6 : 0.9), off = 0.97 + 0.07 * rnd(), curl = (rnd() - 0.5) * 0.3, l: THREE.Vector3[] = []
+    for (let k = 0; k < 4; k++) { const t = k / 3, u = from + way * long * t, a = f + drift * t + 0.08 * Math.sin(u * 7 + i), r = Math.max(0.3, Math.sqrt(Math.max(0, 1 - u * u))), y = Math.cos(a) * r, z = Math.sin(a) * r, e = big(u, y, z) * (off + (free ? 0.12 * t * t : 0)); l.push(new THREE.Vector3(u * A * 0.94, y * e * B + (free ? curl * t * t * B : 0), z * e * C)) }
+    ;(rnd() < 0.55 ? dark : light).push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(l), 4, 0.00013 + 0.00015 * rnd() ** 2, 3)) }
+  return { core: g, dark: join(dark), light: join(light) }
 }
