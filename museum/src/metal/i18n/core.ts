@@ -22,7 +22,7 @@ export interface Label { title: string; text: string; place: string; date: strin
 const withLabels = async (l: AltLang, own: Promise<Words>): Promise<Words> => { const [w, works] = await Promise.all([own, import('./labels').then((m) => m.stringsOf(l))]); return { ...w, works } }
 export const WORDS: Partial<Record<AltLang, () => Promise<Words>>> = {
   hi: () => withLabels('hi', import('./hi').then((m) => m.hi)), bn: () => withLabels('bn', import('./bn').then((m) => m.bn)),
-  ...Object.fromEntries(Object.entries(MORE).map(([l, of]) => [l, async (): Promise<Words> => { const { text, rooms, stations, film } = await of(); return { text, rooms, stations, film, works: {} } }])),
+  ...Object.fromEntries(Object.entries(MORE).map(([l, of]) => [l, () => withLabels(l as AltLang, of().then(({ text, rooms, stations, film }) => ({ text, rooms, stations, film, works: {} })))])),
 }
 /** The languages a visitor may choose: those that have their words. */
 export const LANGS: (Language & { id: Lang; bcp47: string })[] = LANGUAGES.filter((l) => l.id === 'en' || WORDS[l.id]).map((l) => ({ ...l, bcp47: l.tag }))

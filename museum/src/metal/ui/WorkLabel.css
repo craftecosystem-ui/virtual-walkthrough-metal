@@ -9,3 +9,4 @@ html.a11y-large .st-piece :is(.st-making, .st-said) h3 { font-size: 13px; } html
 .st-piece .st-case p + p { margin-top: 6px; } .st-case ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; } .st-piece .st-case li { font: 400 15px/1.5 var(--read); padding-inline-start: 10px; border-inline-start: 2px solid transparent; } .st-piece .st-case li[aria-current] { border-inline-start-color: var(--lamp); }
 html.a11y-large .st-piece .st-case li { font-size: 18px; }
 .st-piece :is(.ui-info__text, .st-text, .st-said p) { white-space: pre-line; }
+.st-rough .ui-btn { margin-inline-start: 6px; } .st-rough .ui-btn[aria-pressed='true'] { border-color: var(--lamp); color: var(--lamp); } .st-plain { display: contents; }
