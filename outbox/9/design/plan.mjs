@@ -66,7 +66,7 @@ export const BELLS = [
 export const SHEET = { fire: [-160, -165], mouth: [0, 0], lip: [175, -20], house: [-160, -95], market: [-160, -25], field: [-160, 45], voice: [-160, 115], body: [-240, -95], sky: [-240, -25], lamp: [-240, 45], crown: [-240, 115] }
 const voids = [], doors = [], links = [], stands = [], solids = [], routes = {}
 const put = (level, v) => { voids.push({ level, floor: v.floorAt ?? FLOORS[level] ?? LIP.y, ...v, flat: v.poly }); return v }
-const door = (level, a, b, p, q, w = 2.6) => doors.push({ level, a, b, p, q, w })
+const door = (level, a, b, p, q, w = 2.6, more = {}) => doors.push({ level, a, b, p, q, w, ...more })
 const ringed = (inner, outer, a0, a1, step = 1) => { const n = Math.ceil((a1 - a0) / step); return [...steps(a0, a1, n).map((a) => at(O, outer(a), a)), ...steps(a1, a0, n).map((a) => at(O, inner(a), a))] }
 const tooth = (x) => 1 - Math.abs((((x % 1) + 1) % 1) * 2 - 1)
 
@@ -118,7 +118,7 @@ const ring = (id) => {
 }
 RINGS.forEach((r) => ring(r.id))
 for (const [side, z] of [['north', 0], ['south', 180]]) { const me = `fire-hall-${side}`; put('fire', { id: me, name: 'The Fire', shape: 'wedge', h: 8, poly: sector(O, 10.9, LAY.fire.edge, z - LOBBY, z + LOBBY) }); door('fire', me, `fire-${side}`, at(O, 21.4, z), at(O, 22.9, z), 3); links.push([me, 'gong']) }
-for (const [side, s, name] of [['east', 1, 'The Fire'], ['west', -1, 'The Ironworks']]) { const me = `fire-${side}`, flip = ([x, z]) => [s * x, z]; put('fire', { id: me, name, shape: 'crescent floor', h: 8, poly: sector(O, 10.9, LAY.fire.edge, 13.4, 166.6).map(flip) }); door('fire', 'fire-hall-north', me, flip(at(O, 14, 9.5)), flip(at(O, 14, 14.6)), 4.4); door('fire', 'fire-hall-south', me, flip(at(O, 14, 170.5)), flip(at(O, 14, 165.4)), 4.4) }
+for (const [side, s, name] of [['east', 1, 'The Fire'], ['west', -1, 'The Ironworks']]) { const me = `fire-${side}`, flip = ([x, z]) => [s * x, z]; put('fire', { id: me, name, shape: 'crescent floor', h: 8, poly: sector(O, 10.9, LAY.fire.edge, 13.4, 166.6).map(flip) }); door('fire', 'fire-hall-north', me, flip(at(O, 16.4, 9.3)), flip(at(O, 16.4, 15.1)), 10.8, { wide: true }); door('fire', 'fire-hall-south', me, flip(at(O, 16.4, 170.7)), flip(at(O, 16.4, 164.9)), 10.8, { wide: true }) }
 put('mouth', { id: 'round', name: 'The Round', shape: 'round floor about the gong', h: 7.6, poly: circle(O, LAY.mouth.edge, 144), hole: circle(O, 10.9, 96) })
 links.push(['round', 'gong'])
 for (const [s, z] of [['north', 0], ['south', 180]]) door('mouth', 'round', `mouth-${s}`, at(O, 21, z), at(O, 23, z), 3)
