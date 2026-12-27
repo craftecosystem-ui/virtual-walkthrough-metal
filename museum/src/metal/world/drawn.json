@@ -610,6 +610,7 @@
 {"level":"mouth","room":"bidri","id":"bidri-9","x":31.26,"z":-18.926,"r":0.19,"floor":0},
 {"level":"mouth","room":"bidri","id":"bidri-10","x":39.22,"z":-15.606,"r":0.19,"floor":0,"sacred":true},
 {"level":"mouth","room":"bidri","id":"bidri-11","x":37.248,"z":-11.837,"r":0.19,"floor":0},
+{"level":"mouth","room":"bidri","id":"bidri-12","x":27.555,"z":-14.735,"r":0.12,"floor":0,"on":"bidri-table"},
 {"level":"mouth","room":"silver","id":"silver-1","x":35.292,"z":14.619,"r":0.9,"floor":0,"sacred":false},
 {"level":"mouth","room":"silver","id":"silver-2","x":38.635,"z":8.639,"r":0.18,"floor":0,"on":"silver-old"},
 {"level":"mouth","room":"silver","id":"silver-3","x":32.995,"z":20.535,"r":0.15,"floor":0,"on":"silver-new"},
