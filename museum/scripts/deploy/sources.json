@@ -9,6 +9,7 @@
     "shaft-mouth": { "bake": "dd117a6", "form": "3", "expose": 0, "zip": "5cc84aa32b8a02197d5ce4425524c92ebe24a67f5973291c4aaa6384f4051d73", "skins": "f10ac5721be88deecdeff2ceeb5e84a6c19863034c9e999ea9349d831f4eefe7" },
     "shaft-market": { "bake": "458734c", "form": "2", "expose": 0, "zip": "b4d8c71a0e5b7da63c1b676aaa63ea0715406c551194104639c118cad482c548", "skins": "0a58c6511665b0da015d17a3c44c42e25d8eecd294008a9691786eb156e6aa82" },
     "shaft-body": { "bake": "458734c", "form": "2", "expose": 0, "zip": "5fbfef4cd7ba8c3e71eca5a96f93fa69b9d4b09c7ded010a3b4737f479301b53", "skins": "8ab80df8d0851a332ed5d528714f47bbe948deb25775950cfc55ad4fb670734c" },
+    "shaft-field": { "bake": "458734c", "form": "2", "expose": 0, "zip": "2538da8b0205695320ece9250b0d96a800217767e1e86c2a21ce06d0801cadcf", "skins": "cd3015b75227a953c20139e6ee8dffc6bcdfba9ced035d44c4b6df6f63958430" },
     "outside": { "bake": "2", "expose": 1.35, "zip": "7d628afe669545fd684a125ff866a19260a1e5d67eb17b675adafdd31f567f5f", "skins": "90b93f9e9ff5c183cf0e0b00b2bed47b9b236c39da3c6e1411827fa36314343b" },
     "crossings": { "bake": "2", "expose": 0.5, "zip": "938c9a617c02bde66e0ca4509e924141082e8edd4613fd0c90ca584d1dfa2533" },
     "field": { "bake": "83907fb", "expose": 0, "hullFrom": 20.8, "zip": "d7d303c3eb97504432ed0309e913ec7ed9499ff8a4e410558264e8243ee69786", "skins": "0f3ed9cfc74b895c7ae2985541914357c42dd0e495d1b2273ba9325b017bb6e9", "panoramas": "2a4cb291c34e5faa23a0f2b4543f9b60622a389d766e178c9467cb33aabf8b74" },

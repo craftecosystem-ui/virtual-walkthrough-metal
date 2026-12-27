@@ -6,8 +6,8 @@ One line for each room that is packed. It is brought up to date with every room 
 
 The rooms as `museum/scripts/deploy/sources.json` names them. This table is written by `node scripts/deploy/table.mjs write` in `museum/`, and a test compares the two.
 "Works entered" have a place and a label; a visitor sees a work only when its files are proven as well (`museum/scripts/deploy/proven.json`).
-`gong` and `shaft-mouth` are packed but stay closed until their pictures are accepted (`museum/scripts/rooms/waiting.json`).
-The archives of the Lip, of the other storeys' shaft and of the flights of stairs are still being baked.
+A room named in `museum/scripts/rooms/waiting.json` is packed but stays closed until its pictures are accepted. None waits now.
+The Lip, the shaft of the Fire, House, Voice, Sky and Lamp, and the flights of the Sky and the House are still being made.
 
 <!-- table of the packing: scripts/deploy/table.mjs -->
 | Room | Archive in `metal-baked` | Sum (first 12 signs) | Uploaded (UTC) | Works entered | Places without a work |
@@ -43,6 +43,7 @@ The archives of the Lip, of the other storeys' shaft and of the flights of stair
 | outside | `outside-2.zip` | `7d628afe6695` | 2026-12-26 05:19 |  |  |
 | round | `round-d16d741.zip` | `7a4599152813` | 2026-12-26 23:18 | 9 |  |
 | shaft-body | `shaft-body-458734c-2.zip` | `5fbfef4cd7ba` | 2026-12-27 15:54 |  |  |
+| shaft-field | `shaft-field-458734c-2.zip` | `2538da8b0205` | 2026-12-27 16:54 |  |  |
 | shaft-market | `shaft-market-458734c-2.zip` | `b4d8c71a0e5b` | 2026-12-27 14:45 |  |  |
 | shaft-mouth | `shaft-mouth-dd117a6-3.zip` | `5cc84aa32b8a` | 2026-12-27 14:45 |  |  |
 | silver | `silver-d561fb5-group.zip` | `eb1a08595e97` | 2026-12-27 13:26 | 23 |  |
