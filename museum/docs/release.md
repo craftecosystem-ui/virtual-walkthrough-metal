@@ -31,7 +31,7 @@ A stand whose work is not proven stays empty. A room with fewer than half of its
 | Silver | bake `d561fb5` with the moon table (`silver-d561fb5-group`), accepted; its own lamp list | the proofs of the twelve works on the table; a work for silver-8 |
 | Sky | bake `bdaf7cb`, accepted, with its southern hall and the lamps its maker reckoned afterwards | the four works of the southern hall are in the plan and entered: their proofs |
 | Gold | bake `2f74940`, accepted by its pictures; it names its 141 lamps itself (68 mirrored, four only for its works) and changes from near to far in parts | a look at its bell from outside, and at gold-3, 4 and 8 |
-| Landings to the Mouth | `mouth-up-west` bake `79eb221`, `mouth-up-east` bake `69b74d6`, accepted after the walk through their doors, with one archive of skins for both; open | their newer archives, with three forms each, from the maker of the flights |
+| Landings to the Mouth | `mouth-up-west` bake `6deb5ea`, `mouth-up-east` bake `6deb5ea`, accepted after the walk through their doors, with one archive of skins for both; open | a look at the three forms, at the change on the landing and at the plate while loading |
 | Market | bake `3661932`, accepted, in its second round archive | a look with its new panoramas; the proof of its five new works |
 | Field | bake `83907fb`, 49 stands; its walls are raised to museum heights by `hullFrom`, with the weaker lamp list | **held back** until engine and drawing agree; its new panoramas are in, a look |
 | Bidri | bake `abd9947` with the maker's table (`bidri-abd9947-group`), accepted; twelve works on twelve places, its own list of 77 lamps | the proof of the huqqa base on the table |
