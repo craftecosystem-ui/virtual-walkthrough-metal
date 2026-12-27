@@ -242,6 +242,9 @@ walk('crown', [[0, 14.8], [0, 9.6]], arc(O, 9.4, 180, 360), [[0, -14.8]]); walk(
 walk('lip', [[0, 27], [0, 57.6]], [at(O, 61.4, 181.8)], arcAt(61.4, 183, 531), [at(O, 61.4, 178.4)])
 walk('mouth', [at(O, 57, 170)], [[6.9, 55.4], [5.3, 52.3], [1.2, 51.8], [1.2, START.z]])
 export const ROUTES = routes
+// a stand takes the mark `worship` from the work it holds: an image of a god, a Buddha or a saint, made for worship. check.mjs lets nobody walk above it
+export const WORKS = JSON.parse(fs.readFileSync(new URL('./works.json', import.meta.url), 'utf8')).works
+for (const w of WORKS) if (w.worship && w.stand) for (const s of stands) if (s.id === w.stand) s.worship = true
 export const FLAT = { voids, doors, links, stands, solids }
 
 export const SPHERE = { y: 38, wide: 2.4, deep: 0.9 }

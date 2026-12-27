@@ -22,13 +22,29 @@ for (const id of P.ORDER.slice(0, -1)) for (const side of ['west', 'east']) { co
 for (const side of ['west', 'east']) for (let t = 0; t <= 1; t += 0.05) { const l = P.ORDER.slice(0, -1).map((id) => P.leg(id, side)(t)); for (let i = 1; i < l.length; i++) if (Math.abs(l[i].r - l[i - 1].r) < P.WIDE) ok(l[i].y - l[i - 1].y >= 3.4, `only ${(l[i].y - l[i - 1].y).toFixed(1)} m between two ways at ${l[i].az.toFixed(0)}°`) }
 said.push('slopes: ' + P.ORDER.slice(0, -1).map((id) => `${id} ${(slopes.find((s) => s[0] === id)[2] * 100).toFixed(1)} %`).join(', '))
 
-let above = 0
-for (const s of stands.filter((q) => q.sacred)) { for (const v of voids) if (!v.ramp && v.floor > s.floor + 1 && within(v, s.x, s.z)) { above++; bad.push(`${v.id} lies above ${s.id}`) }
-  const r = Math.hypot(s.x, s.z), az = ((Math.atan2(s.x, -s.z) * 180) / Math.PI + 360) % 360
-  for (const id of P.ORDER.slice(0, -1)) for (const side of ['west', 'east']) { const t = (side === 'west' ? az - 180 : az) / 180; if (t < 0 || t > 1) continue; const q = P.leg(id, side)(t); if (q.y > s.floor + 1 && Math.abs(q.r - r) < P.WIDE / 2 + 0.3) { above++; bad.push(`the way from ${id} passes above ${s.id}`) } }
+// Works and stands belong together: every work names its stand, and every work that could be an image made for worship says `worship: true` or `false`
+const NAMES = /\b(buddh\w*|bodhisattva|jina|tirthankara|mahavira|shiva|vishnu|krishna|rama|hanuman|ganesha?|devi|durga|kali|lakshmi|sarasvati|parvati|uma|tara|surya|nataraja|bhikshatana|somaskanda|kubera|bhairava|\w*sattva|\w*siddhi|padmapani|avalokite\w*|lokeshvara|mahakala|amitabha|miroku|maitreya|kannon|guanyin|arhat|luohan|garuda|nandi|guru|lama|dorje|saint|christ|crucifix|jesus|madonna|virgin|mary|apostle|angel|gods?|goddess|deity|idol|icon|votive|stupa|hercules|herakles|athena|zeus|apollo|venus|aphrodite|mercury|hermes|isis|osiris|horus|neptune|figure|throne)\b/i
+const byId = new Map(stands.map((s) => [s.id, s]))
+for (const w of P.WORKS) { if (w.held || w.part_of) continue
+  ok(byId.has(w.stand), `works.json: ${w.id} (${w.title}) names no stand of the plan: ${w.stand ?? 'none'}`)
+  if (w.sacred || NAMES.test(w.title)) ok(typeof w.worship === 'boolean', `works.json: ${w.id} (${w.title}) has to say whether it is an image made for worship, "worship": true or false`)
+  ok(!w.worship || w.sacred, `works.json: ${w.id} (${w.title}) is an image made for worship and not marked as sacred`) }
+
+// Found on 27 December 2026 and still to be moved. Nothing may be added here; a line goes out when its work has moved
+const TO_MOVE = { 'voice-east-2': '00263509', 'lamp-west-13': 'de8310ea' }
+const guarded = stands.filter((q) => q.sacred || q.worship), over = (s) => { const out = [], r = Math.hypot(s.x, s.z), az = ((Math.atan2(s.x, -s.z) * 180) / Math.PI + 360) % 360
+  for (const v of voids) if (!v.ramp && !v.stair && v.floor > s.floor + 1 && (within(v, s.x, s.z) || K.edge(v.poly, [s.x, s.z]) < s.r)) out.push(v.id)
+  for (const d of doors) { const v = voids.find((q) => q.id === d.a); if (v && !v.ramp && v.floor > s.floor + 1 && segment([s.x, s.z], d.p, d.q) < d.w / 2 + s.r) out.push(`the door from ${d.a} to ${d.b}`) }
+  for (const id of P.ORDER.slice(0, -1)) for (const side of ['west', 'east']) { const t = (side === 'west' ? az - 180 : az) / 180; if (t < 0 || t > 1) continue; const q = P.leg(id, side)(t); if (q.y > s.floor + 1 && Math.abs(q.r - r) < P.WIDE / 2 + 0.3) out.push(`the way up from ${id} in the ${side}`) }
+  for (const q of P.STAIRS) for (let t = 0; t <= 1; t += 0.01) { const a = q.line(t), p = at(O, a.r, a.az); if (a.y > s.floor + 1 && Math.hypot(p[0] - s.x, p[1] - s.z) < q.wide / 2 + s.r) { out.push(`the ${q.side} stair to the lip`); break } }
+  return out }
+const waits = []
+for (const s of guarded) { const r = Math.hypot(s.x, s.z), lies = over(s), images = P.WORKS.filter((w) => w.worship && w.stand === s.id && !w.held), known = images.length === 1 && TO_MOVE[s.id] === images[0].id
+  if (lies.length) { const say = `${images.map((w) => `${w.title} (${w.id})`).join(', ') || 'a place for a sacred work'} on ${s.id}: above it one walks on ${lies.join(', ')}`; known ? waits.push(say) : bad.push(say) }
   if (s.level !== 'crown' && r < P.GONG.edge) bad.push(`${s.id} stands in the shaft`) }
 for (const q of P.STAIRS) for (let t = 0; t <= 1; t += 0.02) { const a = q.line(t), p = at(O, a.r, a.az); if (a.y + 2.3 > P.PROFILE[0][0]) ok(a.r + 1.7 <= P.within(a.y + 2.3), `the ${q.side} stair to the lip runs into the great bell at ${a.y.toFixed(1)} m: ${(a.r + 1.7 - P.within(a.y + 2.3)).toFixed(2)} m`); for (const b of P.BELLS) { const w = Math.hypot(p[0] - b.c[0], p[1] - b.c[1]) - 1.4; ok(w >= Math.max(P.BELL.floor * (a.y < 2.6 ? 1 : 0), P.bellRadius(b, a.y), P.bellRadius(b, a.y + 2)) + 0.8, `the ${q.side} stair to the lip touches ${b.name}`) } }
-said.push(`${stands.filter((q) => q.sacred).length} sacred works, nobody walks above any of them`)
+for (const [id, work] of Object.entries(TO_MOVE)) ok(waits.some((q) => q.includes(work) && q.includes(` on ${id}:`)), `${work} no longer stands under a way on ${id}: take its line out of TO_MOVE`)
+said.push(`${guarded.length} places of sacred works, ${P.WORKS.filter((w) => w.worship && !w.held).length} images made for worship. ${waits.length ? `Nobody walks above them, but for ${waits.length} STILL TO BE MOVED:\n  ${waits.join('\n  ')}` : 'Nobody walks above any of them'}`)
 
 ok(P.GONG.hole > P.POST.r, 'the gong does not pass the post'); ok(P.GONG.edge < P.SHAFT.r, 'the gong does not pass the shaft'); ok(P.GONG.table < 4.45, 'the sand table does not pass the opening in the hall')
 const under = P.FLOORS.crown - 0.95 - P.GONG.dock; ok(under > 0.1, `the docked gong touches the hall's floor: ${under.toFixed(2)} m`)

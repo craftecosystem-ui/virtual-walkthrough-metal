@@ -45,7 +45,8 @@ What `check.mjs` tests:
 | Slope of the ways in the wall | at most 12.5 %, except the last steps to the crown |
 | From the walk to the edge of a stand | at least 0.35 m |
 | Between the edges of two stands | at least 1.2 m; closer only if both lie on one shelf (`on`) |
-| Above a sacred work | nobody walks there |
+| Above a sacred work | nobody walks there. Tested for every place kept for one, and for every stand whose work says `"worship": true` in `works.json` |
+| Every work in `works.json` | names its `stand`; a sacred one, or one with the name of a god or a saint, also says whether it is an image made for worship (`"worship"`: true or false) |
 | The outer rings | never touch the building, also while they turn |
 | Works in one view on a ring | at most 14 |
 

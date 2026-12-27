@@ -128,4 +128,4 @@ A room is handed over when it says `holds`.
 - Does each group read as one object from ten metres?
 - Is every work clear at one metre, neither white nor black?
 - Does every work touch what holds it?
-- Are sacred works raised, with nobody above them, and part of no game?
+- Are sacred works raised, with nobody above them, and part of no game? `check.mjs` tests what lies above, by the `stand` and `worship` of each work in `works.json`.
