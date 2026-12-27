@@ -255,3 +255,5 @@ jobs:
     uses: ./.github/workflows/look.yml
     with:
       run: ${{ github.run_id }}
+      first: body,bronze,shaft-house,iron
+      parts: '["first"]'

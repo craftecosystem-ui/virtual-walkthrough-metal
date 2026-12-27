@@ -27,7 +27,7 @@ import { builtAt, closet, dimmed, ends, inAir, leaves, LID, lid, plate, sized, u
 import { levelAt } from './foot'
 import { doorway, dusk, duskOf, dusky } from './dusk'
 import { OPEN_AIR } from './plain'
-import { LAYER, HIGH, RIDES, mirrors, type Polished } from './polish'
+import { LAYER, HIGH, RIDES, mirrors, reflected, type Polished } from './polish'
 import { between } from './storeys'
 import { paneSeen, panesOf, panesShown, wideOf } from './panes'
 import { Wake } from './wake'
@@ -64,7 +64,7 @@ interface Turned { covers: string | string[]; az: number; centre: [number, numbe
 interface PackedRoom {
   waits?: boolean; /** Its finest shape is only for whoever stands in it. */ alone?: boolean; /** What its doorways show while the room behind is still coming. */ dusk?: V3; outer?: Outer; polished?: Polished; wakes?: { glints: string[] }; aims?: boolean; disc?: { at: V3; r: number; tone: V3 }; crowd?: Crowd; covers: string[]; glb: string; mid?: string; distant?: string; far?: string; from?: ListInfo['from']; lists?: ListInfo['lists']; turns?: Record<string, Ring>; motion?: Moves; blocked?: Post[]; /** Beds of grain and reeds, held by their own outlines. */ planted?: Post[]; sees?: string[]; sky?: { file: string; size: number }; light?: string; captures?: Cap[]; hull?: { axis: [number, number]; profile: [number, number][] } | null
   /** The great rings, a small piece of their own: whoever stands in the crown needs them and nothing else of the open air. */ rings?: Pick<PackedRoom, 'glb' | 'lists' | 'light' | 'turns'>
-  gleams?: Record<string, number>; lamps?: Lamp[]; flames?: { file: string; count: number }; door?: Record<string, number | null>; lightParts?: { from: V3[]; file: string }[]; moves?: Record<string, Move>; turned?: Turned[]; stands?: Record<string, { top: number; at?: [number, number]; turn?: number; tilt?: P.Tilt; pose?: number[][]; shift?: number[]; case?: number[]; open?: boolean; second?: P.Second; large?: P.Large }>; skins: Record<string, string>; bounds?: { min: V3; max: V3 }; expose?: number; above?: number; pit?: number; beams?: Beam[]; /** Lamps that light its works and nothing else. */ forWorks?: Beam[]; apart?: boolean; named?: string; /** Of a skin: how much of each of four lamps arrives, over a box of the light picture. */ shades?: Record<string, { file: string; size: number; /** Its height, where the picture is not square. */ tall?: number; layers: number; box: [number, number, number, number]; beams: number[] }>
+  gleams?: Record<string, number>; lamps?: Lamp[]; flames?: { file: string; count: number }; door?: Record<string, number | null>; lightParts?: { from: V3[]; file: string }[]; moves?: Record<string, Move>; turned?: Turned[]; stands?: Record<string, { top: number; at?: [number, number]; turn?: number; tilt?: P.Tilt; pose?: number[][]; shift?: number[]; case?: number[]; open?: boolean; second?: P.Second; large?: P.Large }>; skins: Record<string, string>; bounds?: { min: V3; max: V3 }; expose?: number; above?: number; pit?: number; beams?: Beam[]; /** Lamps that light its works and nothing else. */ forWorks?: Beam[]; /** How much of one of its `beams` reaches the works, by its number: all of it where nothing is said. */ less?: Record<string, number>; apart?: boolean; named?: string; /** Of a skin: how much of each of four lamps arrives, over a box of the light picture. */ shades?: Record<string, { file: string; size: number; /** Its height, where the picture is not square. */ tall?: number; layers: number; box: [number, number, number, number]; beams: number[] }>
 }
 interface Index { rooms: Record<string, PackedRoom>; skins: Record<string, PackedSkin> }
 interface Points { colour: Picture[]; metres: [number, number]; at: Float32Array; door: number }
@@ -348,8 +348,11 @@ export class House {
     s.ahead ??= merged(s.info.beams, floor.across); return { uFarAt: { value: s.ahead.map((l) => new THREE.Vector4(...l.at, l.wide)) }, uFarTone: { value: s.ahead.map((l) => new THREE.Vector3(...l.tone)) } }
   }
   /** The height of the polished floor the visitor is over, if there is one here. */
-  floorAt(zone: P.ZoneId): Polished | null { for (const s of this.suites) if (!s.of && mirrors(this.e.tier, s.info.polished) && s.state === 'here') for (const p of s.places) if (p.root.visible && p.zones.has(zone)) { const f = s.info.polished; this.onPlate = !!f.rides; return f.rides ? { ...f, y: f.y + P.THE_GONG.y, held: f.y } : f } this.onPlate = false; return null }
+  floorAt(zone: P.ZoneId): Polished | null { for (const s of this.suites) if (!s.of && mirrors(this.e.tier, s.info.polished) && s.state === 'here') for (const p of s.places) if (p.root.visible && p.zones.has(zone)) { const f = s.info.polished; this.onPlate = !!f.rides; this.onDeck = s.id === 'outside'; return f.rides ? { ...f, y: f.y + P.THE_GONG.y, held: f.y } : f } this.onPlate = this.onDeck = false; return null }
   private onPlate = false
+  private onDeck = false
+  /** Whether the floor under the visitor mirrors a work. The floor of the open air mirrors it only together with its room: else it would float there without its walls. What stands in the open air itself stays, and so does all in the floors of the rooms. */
+  reflects(slot: P.Slot) { if (!this.onDeck) return true; const p = this.bySpace.get(slot.room), s = p && this.suites.find((q) => q.places.includes(p)); return !s || s.id === 'outside' || reflected(this.e.tier, s.info.polished) }
   private lent: (() => void)[] = []
   private awake(s: Suite, p: Place, local: THREE.Vector3, zone: boolean, dt: number, calm: boolean) {
     const w = p.wake!, axis = s.info.hull?.axis ?? [0, 0], x = zone ? local.x - axis[0] : 1e3, z = zone ? local.z - axis[1] : 1e3, pace = dt > 0 ? Math.hypot(x - w.x, z - w.z) / dt : 0; w.x = x; w.z = z

@@ -31,7 +31,7 @@ const V = THREE.Vector3
 export type { Lod } from './step'
 /** Above this height, in metres, a work is lit by what reaches it at five heights, from its foot to its top. */
 const TALL = 0.6
-export interface Placed { /** Would be seen, but the core of the great bell stands before it. */ hid?: boolean; piece: Piece; slot: P.Slot; root: THREE.Group; far: THREE.Object3D | null; near: THREE.Object3D | null; full: THREE.Object3D | null; rest: THREE.Object3D | null; uniforms: Uniforms; state: 0 | 1 | 2 | 3; radius: number; foot: [number, number, number, number] | null; height: number; tall: number; fade: number; used: number; lost: number; foot_?: { mesh: THREE.Mesh | null; tries: number; next: number }; finish: THREE.Vector4 | null; lamps?: { uKey: [number, number, number]; uRim: [number, number, number] }; fine: [number, number, number]; dims: { w: number; h: number; d: number } | null; }
+export interface Placed { /** Would be seen, but the core of the great bell stands before it. */ hid?: boolean; /** Left out of the mirror that is being drawn, because its room is not in it. */ out?: boolean; piece: Piece; slot: P.Slot; root: THREE.Group; far: THREE.Object3D | null; near: THREE.Object3D | null; full: THREE.Object3D | null; rest: THREE.Object3D | null; uniforms: Uniforms; state: 0 | 1 | 2 | 3; radius: number; foot: [number, number, number, number] | null; height: number; tall: number; fade: number; used: number; lost: number; foot_?: { mesh: THREE.Mesh | null; tries: number; next: number }; finish: THREE.Vector4 | null; lamps?: { uKey: [number, number, number]; uRim: [number, number, number] }; fine: [number, number, number]; dims: { w: number; h: number; d: number } | null; }
 const LEVELS: Lod[] = ['far', 'near', 'full'], FOOT = 5, LOST = 15000, SIGHT = 95, TALLEST = 0.7
 export const REACH: Record<Tier, { full: number; keepFull: number; keepNear: number }> = { low: { full: 1.6, keepFull: 1, keepNear: 9 }, medium: { full: 2.6, keepFull: 2, keepNear: 16 }, high: { full: 4.5, keepFull: 4, keepNear: 28 } }
 /** Works whose files say nothing of metal: how dull they are, and that they are metal. */
@@ -161,7 +161,7 @@ export class Works {
     for (const l of LEVELS) if (q[l]) q[l]!.visible = l === on
   }
   /** The mirror of a polished floor is a smaller picture: a point of it covers more, and each work is drawn into it in the file that is fine enough for such a point. `on`: before the mirror is drawn; without it every work is again as the eye wants it. */
-  mirrored(on: boolean) { const k = SHARE[this.e.tier], due = this.shares; if (k) for (const q of this.all) { if (q.hid) q.root.visible = on; if (q.root.visible) this.present(q, !on ? due(q) : q.hid ? 'far' : this.step(q, this.apart(q), k)) } }
+  mirrored(on: boolean) { const k = SHARE[this.e.tier], due = this.shares; if (k) for (const q of this.all) { if (q.hid) q.root.visible = on; if (on ? q.root.visible && !this.e.house.reflects(q.slot) : q.out) { q.out = on; q.root.visible = !on && !q.hid } if (q.root.visible) this.present(q, !on ? due(q) : q.hid ? 'far' : this.step(q, this.apart(q), k)) } }
   /** Whether the core of the great bell stands before a work of the ground floor, with its stand. */
   private behind(q: Placed) { return q.slot.y < 6 && q.slot.y > -1 && behindCore(this.e.camera.position, q.slot.x, q.slot.z, q.radius + 1) }
   /** Set while a picture is made to be shared: works that belong to their room only are not in it. */
