@@ -56,7 +56,7 @@ test('what fits is let through, true sizes and turns counted', () => {
 test('a work that leaves the case, goes through a pane, the lid or the felt, or into its neighbour is told', () => {
   assert.match(told([COIN, { shift: [0.4, 0, 0] }]), /Coin 0.*outside/); assert.match(told([COIN, { shift: [0.24, 0, 0] }]), /through the right pane/); assert.match(told([COIN, { shift: [-0.24, 0, 0] }]), /left pane/); assert.match(told([COIN, { shift: [0, 0, 0.26] }]), /front pane/); assert.match(told([COIN, { shift: [0, 0, -0.26] }]), /back pane/)
   assert.match(told([[0.02, 0.09, 0.02]]), /34 mm through the lid/); assert.match(told([COIN, { shift: [0, -0.003, 0] }]), /3 mm into the felt/); assert.match(told([COIN], [COIN, { shift: [-0.15, 0, 0] }]), /Coin 1.*runs into.*Coin 0/)
-  assert.match(told(...Array.from({ length: 6 }, () => [COIN] as [Size3])), /6 works.*5 at most/); assert.match(told([COIN, { turn: [1, 2] } as unknown as Own]), /three numbers/)
+  assert.match(told(...Array.from({ length: 7 }, () => [COIN] as [Size3])), /7 works.*6 at most/); assert.match(told([COIN, { turn: [1, 2] } as unknown as Own]), /three numbers/)
 })
 test('two long works side by side at a slant are measured as they lie, not by the box round them', () => {
   const rod: Size3 = [0.2, 0.01, 0.01], slant = (x: number): Own => ({ turn: [0, 45, 0], shift: [x, 0, 0] }); assert.equal(told([rod, slant(0.08)], [rod, slant(-0.08)]), ''); assert.match(told([rod, slant(0.11)], [rod, slant(-0.11)]), /runs into/)

@@ -21,6 +21,7 @@ const ids = (part: P.Part) => P.PLAN.rooms.filter((r) => part(r.id)).map((r) => 
 /** The rule as it stood before the word. */
 const before: P.Part = (id) => {
   const r = P.PLAN.rooms.find((q) => q.id === id); if (!r) return false
+  if (id.startsWith('hold-')) return false // the Hold has a word of its own
   if (r.ramp) return r.ramp.from !== 'fire'
   if (r.level === 'fire' || r.level === 'lip') return false
   return ['mouth', 'lamp', 'crown'].includes(r.level) || /^[a-z]+-(north|south)$/.test(r.id)
