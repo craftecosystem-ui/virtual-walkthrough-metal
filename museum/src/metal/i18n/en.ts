@@ -78,7 +78,7 @@ export const en = {
   'floor.market': 'Market',
   'floor.market.line': 'Trade and weights',
   'floor.lip': 'The Lip',
-  'floor.lip.line': 'Above the clouds: a bazaar, and a frame of eight bells',
+  'floor.lip.line': 'Above the clouds: a bazaar, and eight bells on one arm',
   'floor.field': 'Field',
   'floor.field.line': 'Arms',
   'floor.voice': 'Voice',
@@ -802,8 +802,8 @@ export const ROOMS: Record<ZoneId, { line: string; about: string }> = {
     about: 'The west side of the hall under the Round, with great machines. They are models of ours, built the way such machines were built.',
   },
   carillon: {
-    line: 'A frame of eight bells',
-    about: 'The east half of the walk on the lip of the great bell, in the open air above the clouds, with a frame of eight bells.',
+    line: 'Eight bells on one curved arm',
+    about: 'The east half of the walk on the lip of the great bell, in the open air above the clouds, with eight bells on one curved arm.',
   },
   bazaar: {
     line: 'Nine stalls above the clouds',

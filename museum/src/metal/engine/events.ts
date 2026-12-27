@@ -14,6 +14,8 @@ export type Moment =
   | { k: 'flock'; x: number; y: number; z: number }
   | { k: 'bell'; id: ZoneId; hard: number }
   | { k: 'cymbals' }
+  /** A bell of the carillon, 1 to 8. */
+  | { k: 'chime'; n: number }
   | { k: 'gong'; to: string }
   | { k: 'leaves'; open: boolean }
   /** The soft Sa of a room that wakes round who stands still in it. */

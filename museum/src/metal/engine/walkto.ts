@@ -1,9 +1,11 @@
 import * as THREE from 'three'
 import { setting } from '../sutradhar/lines'
 import { machinesShown, pressOf, stationsShown } from '../sutradhar/shown'
+import { bellOn, CARILLON, middleOf } from '../world/carillon'
 import { MACHINE_TOP } from '../world/machines'
 import { GONG, groundY, poolAt, POOLS, THE_GONG } from '../world/plan'
 import { plainId } from '../world/twins'
+import { struck } from './carillon'
 import type { Engine } from './engine'
 import { HEAD } from './glsl'
 
@@ -12,6 +14,7 @@ export type Aim =
   | { k: 'work'; id: string; far: boolean }
   | { k: 'station'; id: string }
   | { k: 'gong' }
+  | { k: 'chime'; n: number }
   | { k: 'floor'; p: THREE.Vector3; n: THREE.Vector3; wet: boolean }
 const ray = new THREE.Raycaster(), face = new V(), DEEP = 90
 
@@ -24,6 +27,7 @@ export function aimAt(e: Engine, ndc: THREE.Vector2): Aim | null {
   const c = e.visitor.body?.c; if (!c) return null
   ray.setFromCamera(ndc, e.camera); const { origin: o, direction: d } = ray.ray, wall = c.cast(o, d, DEEP, face), up = face.y > 0.6
   const over = e.pick(ndc, 40), g = e.pickCase(o.toArray(), d.toArray()), q = over && g && (over.slot.id === g.q.slot.id || g.t * Math.hypot(d.x, d.z) < Math.hypot(over.slot.x - o.x, over.slot.z - o.z) - over.radius) ? null : over
+  const b = bellOn(o.toArray(), d.toArray()); if (b && b.t < wall + 0.4 && !(q && Math.hypot(q.slot.x - o.x, q.slot.z - o.z) < b.t * Math.hypot(d.x, d.z) - 1)) return { k: 'chime', n: b.i + 1 }
   if (q && pressOf(plainId(q.piece.id)) !== 'none') {
     const dx = q.slot.x - o.x, dz = q.slot.z - o.z, l = Math.hypot(d.x, d.z) || 1, off = Math.abs(dx * d.z - dz * d.x) / l, along = (dx * d.x + dz * d.z) / l, far = off > q.radius * 1.5 + 0.3 || along < 0
     if (far ? true : Math.hypot(dx, dz) - q.radius * 1.3 < wall * l + 0.3) return { k: 'work', id: plainId(q.piece.id), far }
@@ -73,24 +77,30 @@ export class FloorMarks {
   private over: Ring
   private goal: Ring
   private nay: Ring
+  private rung: Ring
+  private heard = struck.strokes
+  private since2 = 9
   private want = 0
   private since = 9
   private refused = 9
   private going = false
   veiled = false
-  constructor(private e: Engine) { this.over = new Ring(e, this.expo); this.goal = new Ring(e, this.expo); this.nay = new Ring(e, this.expo) }
+  constructor(private e: Engine) { this.over = new Ring(e, this.expo); this.goal = new Ring(e, this.expo); this.nay = new Ring(e, this.expo); this.rung = new Ring(e, this.expo) }
   hover(p: THREE.Vector3 | null, n?: THREE.Vector3) { this.want = p ? 0.55 : 0; if (p && n) { this.over.at.copy(p); this.over.n.copy(n) } }
   go(p: { x: number; y: number; z: number }, n?: THREE.Vector3) { this.goal.at.set(p.x, p.y, p.z); if (n) this.goal.n.copy(n); else this.goal.n.set(0, 1, 0); this.since = 0; this.going = true }
   shift(p: { x: number; y: number; z: number }) { this.goal.at.set(p.x, p.y, p.z); this.goal.n.set(0, 1, 0) }
   no(p: THREE.Vector3, n: THREE.Vector3) { this.nay.at.copy(p); this.nay.n.copy(n); this.refused = 0 }
   end() { this.going = false }
-  clear() { this.end(); this.want = 0; this.since = this.refused = 9; for (const r of [this.over, this.goal, this.nay]) r.k.set(0, 0, 0, 1) }
+  clear() { this.end(); this.want = 0; this.since = this.refused = this.since2 = 9; for (const r of [this.over, this.goal, this.nay, this.rung]) r.k.set(0, 0, 0, 1) }
   get showing() { return { over: this.over.k.x, goal: this.goal.k.x, ripple: this.since / RIPPLE, no: this.nay.k.z, at: this.goal.at.toArray() } }
+  /** A ring of light runs out from the bell that was struck, turned to who looks. */
+  private ringAt(i: number) { const r = this.rung; r.at.fromArray(middleOf(i)); r.n.copy(this.e.camera.position).sub(r.at).normalize(); r.at.addScaledVector(r.n, CARILLON[i].across * 0.55); this.since2 = 0 }
   update(dt: number) {
-    this.expo.value = Math.max(0.05, this.e.expo); this.since += dt; this.refused += dt; if (this.veiled) { for (const r of [this.over, this.goal, this.nay]) r.k.set(0, 0, 0, 1); return }
+    this.expo.value = Math.max(0.05, this.e.expo); this.since += dt; this.refused += dt; this.since2 += dt; if (struck.strokes !== this.heard) { this.heard = struck.strokes; this.ringAt(struck.i) } if (this.veiled) { for (const r of [this.over, this.goal, this.nay, this.rung]) r.k.set(0, 0, 0, 1); return }
     const soft = (v: number, to: number, s: number) => { const q = v + (to - v) * (1 - Math.exp(-dt * s)); return to === 0 && q < 0.01 ? 0 : q }
     this.over.k.x = soft(this.over.k.x, this.want, 13)
     const run = Math.min(1, this.since / RIPPLE); this.goal.k.set(this.going ? Math.max(soft(this.goal.k.x, 0.7, 10), 0.9 * (1 - run)) : soft(this.goal.k.x, 0, 7), run < 1 && setting('walking', 'ripple') ? 0.95 : 0, 0, run)
+    const far = this.since2 / RIPPLE; this.rung.k.set(0, far < 1 && setting('walking', 'ripple') ? 0.95 : 0, 0, Math.min(1, far))
     const q = this.refused / 0.9; this.nay.k.set(q < 1 ? 0.6 * (1 - q) : 0, 0, q < 1 ? 0.95 * Math.min(1, (1 - q) * 2) : 0, 1)
   }
 }

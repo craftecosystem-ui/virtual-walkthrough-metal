@@ -1,6 +1,7 @@
 import type { Moment, Surface } from '../engine/events'
 import { setting, settingsTurn } from '../sutradhar/lines'
 import { FLOORS, PLAN, SLOTS, THE_GONG, type Vec3, type ZoneId } from '../world/plan'
+import { CARILLON, middleOf, OCTAVE, VOICES } from '../world/carillon'
 import { AIR, ECHOES, echoOf, hear, HEARTHS, LOW, roomAt, trace, type EchoId, type RoomId } from './rooms'
 import { Shelf, type Name, type Take } from './recorded'
 import { breath, impulse, LOOPS, rest, slices } from './synth'
@@ -201,6 +202,8 @@ export class Soundscape {
     this.any(`bell-${id}`, { at: centreOf(id), home: id, gain: 1.35 * k * own, wide: 11, wet: 0.5, dark: 7 * (1 - k) })
     for (const [i, o] of answers(id).entries()) this.any(`bell-${o}`, { at: centreOf(o), home: o, gain: 0.62 * k * own, wide: 300, wet: 0.5, rise: 0.8, after: 0.5 + 0.45 * i, whole: true })
   }
+  /** A bell of the carillon: the voice of a great bell, an octave up. Each stroke rings out on its own, so several sound together. */
+  private chime(i: number) { if (CARILLON[i] && this.again('chime-' + i, 0.06)) this.any(`bell-${VOICES[i]}`, { at: middleOf(i), gain: 0.95 * this.set(this.last!).bells, wide: 5, wet: 0.5, rate: OCTAVE }) }
   /** One soft tone that follows a loudness told to it from picture to picture, and is let go when it is silent. */
   private hush(loud: number) {
     const c = this.ctx; if (!c) return
@@ -215,6 +218,7 @@ export class Soundscape {
     else if (m.k === 'jump') foot(m.surface, 0.2, 0, 1.12)
     else if (m.k === 'land') { const a = Math.min(0.95, 0.2 + m.speed * 0.05); foot(m.surface, a, -0.14, 0.84); foot(m.surface, a * 0.8, 0.14, 0.78) }
     else if (m.k === 'bell') { if (isBell(m.id)) this.bell(m.id, m.hard) }
+    else if (m.k === 'chime') this.chime(m.n - 1)
     else if (m.k === 'cymbals') { if (this.again('cymbals', 0.4)) this.any('cymbals', { at: GATE, home: 'hollow', gain: 0.75 * this.set(l).bells, wide: 9, wet: 0.5 }) }
     else if (m.k === 'wake') this.hush(m.loud)
     else if (m.k === 'leaves') { if (m.open && this.again('great', 4)) this.any('great', { at: CROWN, home: 'dancer', gain: this.set(l).bells, wide: 16, wet: 0.6 }) }
