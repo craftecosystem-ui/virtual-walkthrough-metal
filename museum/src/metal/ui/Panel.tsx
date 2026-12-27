@@ -24,7 +24,7 @@ import { IconFilm, IconLens, IconLink, IconPassport, IconPeople, IconPicture, Ic
 import { useStamps } from './Todo'
 
 interface Now { online: boolean; user: boolean; company: boolean; touring: boolean; kept: number; seals: number; near: boolean; staff: boolean; expos: boolean }
-interface Entry { id: string; in: Key; name: Key; icon?: ComponentType; key?: string; note?: (n: Now) => ReactNode; go?: () => void; body?: ComponentType; when?: (n: Now) => boolean }
+interface Entry { id: string; in: Key; name: Key; icon?: ComponentType; key?: string; note?: (n: Now) => string | number; go?: () => void; body?: ComponentType; when?: (n: Now) => boolean }
 const open = (sheet: Sheet) => () => setPage({ sheet, kept: false }), away = (f: () => void) => () => { setPage({ sheet: null }); f() }
 export const ENTRIES: Entry[] = [
   { id: 'tour', in: 'panel.now', name: 'live.title', body: LiveTour, when: (n) => n.touring },
@@ -74,12 +74,12 @@ function ExhibitionsPart() {
   return <ul className="ui-favs">{list.map((e) => <li key={e.id} className="ui-favs__item"><a className="ui-favs__main st-work" href={e.path} aria-current={e.path === here ? 'page' : undefined}><span className="ui-favs__text">{e.subtitle && <span className="ui-favs__label">{e.subtitle}</span>}<span className="ui-favs__title">{e.title}</span></span></a></li>)}</ul>
 }
 export function MenuDrawer({ company }: { company: boolean }) {
-  const { t, room, lang } = useT(), zone = useStone((s) => s.zone), { online, user, kept } = useDesk(), v = useLive(), near = useStone((s) => !!s.near && s.phase === 'walk')
+  const { t, room, num, figures, lang } = useT(), zone = useStone((s) => s.zone), { online, user, kept } = useDesk(), v = useLive(), near = useStone((s) => !!s.near && s.phase === 'walk')
   const now: Now = { online: !!online, user: !!user, company, touring: touring(v), kept: kept.size, seals: earned(useStamps()), near, staff: isStaff(user?.role), expos: useExhibitions().length > 1 }
   const parts = new Map<Key, Entry[]>(); for (const e of entries()) if (!e.when || e.when(now)) parts.set(e.in, [...(parts.get(e.in) ?? []), e])
-  const rooms = <section key="rooms" className="st-part" aria-labelledby="st-p-rooms"><h3 id="st-p-rooms" className="ui-kicker">{t('pass.rooms')}</h3><ul className="ui-favs">{roomsShown().map((z, i) => <Row key={z.id} id={`room-${z.id}`} mark={String(i + 1).padStart(2, '0')} title={room(z.id).name} current={zone === z.id} label={zone === z.id ? t('plan.here') : undefined} onClick={() => visitRoom(z.id)} />)}</ul></section>
+  const rooms = <section key="rooms" className="st-part" aria-labelledby="st-p-rooms"><h3 id="st-p-rooms" className="ui-kicker">{t('pass.rooms')}</h3><ul className="ui-favs">{roomsShown().map((z, i) => <Row key={z.id} id={`room-${z.id}`} mark={num(i + 1, { minimumIntegerDigits: 2 })} title={room(z.id).name} current={zone === z.id} label={zone === z.id ? t('plan.here') : undefined} onClick={() => visitRoom(z.id)} />)}</ul></section>
   /** The curators' own walks stand under the museum's. */
-  const row = (e: Entry) => [<Row key={e.id} id={e.id} icon={e.icon} title={t(e.name)} note={e.note ? e.note(now) : e.key && e.key.split(' ').map((q) => <kbd key={q} className="ui-kbd">{q}</kbd>)} onClick={e.go!} />, ...(e.id === 'guide' ? walksOffered(lang).map((w) => <Row key={w.id} id={`walk-${w.id}`} icon={IconTour} title={w.name} note={w.lines.length} onClick={away(() => startGuide(0, w.lines))} />) : [])]
+  const row = (e: Entry) => [<Row key={e.id} id={e.id} icon={e.icon} title={t(e.name)} note={e.note ? figures(String(e.note(now))) : e.key && e.key.split(' ').map((q) => <kbd key={q} className="ui-kbd">{q}</kbd>)} onClick={e.go!} />, ...(e.id === 'guide' ? walksOffered(lang).map((w) => <Row key={w.id} id={`walk-${w.id}`} icon={IconTour} title={w.name} note={num(w.lines.length)} onClick={away(() => startGuide(0, w.lines))} />) : [])]
   return (
     <Drawer title={t('panel.title')} kicker={t('panel.kicker')} back={false}>
       {!parts.has('panel.see') && rooms}

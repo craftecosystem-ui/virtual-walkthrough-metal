@@ -37,7 +37,12 @@ export const ENGLISH: Words & { rooms: Record<ZoneId, RoomWords> } = {
 }
 
 export type Vars = Record<string, string | number>
-export const fill = (s: string, vars: Vars | undefined, lang: Lang) => (vars ? s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? (typeof vars[k] === 'number' ? vars[k].toLocaleString(bcp47(lang), { useGrouping: false, numberingSystem: languageOf(lang).digits }) : String(vars[k])) : m)) : s)
+/** A number in the figures the language is read in. They are asked for by name: browsers know the figures of every script, but not every language. */
+export const numberIn = (l: Lang, n: number, o?: Intl.NumberFormatOptions) => n.toLocaleString(`en-IN-u-nu-${languageOf(l).digits}`, o)
+const ZERO: Record<string, number> = { beng: 0x9e6, deva: 0x966, mtei: 0xabf0, olck: 0x1c50 }
+/** The same for figures inside a text, such as 7:05. */
+export const figuresIn = (l: Lang, s: string) => { const z = ZERO[languageOf(l).digits]; return z ? s.replace(/\d/g, (d) => String.fromCodePoint(z + +d)) : s }
+export const fill = (s: string, vars: Vars | undefined, lang: Lang) => (vars ? s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? (typeof vars[k] === 'number' ? numberIn(lang, vars[k], { useGrouping: false }) : String(vars[k])) : m)) : s)
 export interface Tongue {
   lang: Lang
   dir: 'ltr' | 'rtl'
@@ -47,12 +52,14 @@ export interface Tongue {
   say: (english: string) => string
   work: <P extends Label>(p: P) => P
   reads: (english: string) => Lang
+  num: (n: number, o?: Intl.NumberFormatOptions) => string
+  figures: (s: string) => string
   /** Whether the museum says that no fluent reader has gone through the texts. */
   draft: boolean
 }
 export const tongue = (lang: Lang, w: Words): Tongue => ({
   lang, dir: dirOf(lang), draft: w.draft ?? languageOf(lang).draft, t: (k, vars) => fill(w.text[k] ?? en[k] ?? k, vars, lang), room: (id) => w.rooms[id] ?? ENGLISH.rooms[id],
-  station: (id) => w.stations[id] ?? ENGLISH.stations[id] ?? { name: id, line: '' }, say: (s) => w.film[s] ?? s, reads: (s) => (w.works[s] ? lang : 'en'),
+  station: (id) => w.stations[id] ?? ENGLISH.stations[id] ?? { name: id, line: '' }, say: (s) => w.film[s] ?? s, reads: (s) => (w.works[s] ? lang : 'en'), num: (n, o) => numberIn(lang, n, o), figures: (s) => figuresIn(lang, s),
   work: (p) => { const f = (s: string) => w.works[s] ?? s; return { ...p, title: f(p.title), text: f(p.text), place: f(p.place), date: f(p.date), material: f(p.material) } },
 })
 /** The words with those of the curators laid over them (Sutradhar): buttons, menus, hints and the rooms; the very same when they set none. */

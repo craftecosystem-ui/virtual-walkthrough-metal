@@ -3,6 +3,7 @@ import type { MapKey } from './Map.en'
 export const MAP_WORDS: Record<MapKey, string> = {
   'map.round': 'কাছে',
   'map.group': 'এই তলার মানচিত্র। সেখানে যেতে একটি জায়গা বেছে নিন',
+  'map.north': 'উ',
   'map.floor.crown': 'শিখর',
   'map.floor.lamp': 'প্রদীপ',
   'map.floor.sky': 'আকাশ',
@@ -28,7 +29,7 @@ export const MAP_WORDS: Record<MapKey, string> = {
   'map.noWorks': 'এখানে কোনও শিল্পকর্ম নেই',
   'map.ways': 'দেয়ালের ভিতরের পথ খোলা। এই তলার কক্ষগুলি এখনও খোলেনি।',
   'plan.title': 'মহাঘণ্টা, তলায় তলায়',
-  'plan.key': 'বিন্দুগুলি শিল্পকর্ম। লাল ফোঁটাটি আপনি।',
+  'plan.key': 'বিন্দুগুলি শিল্পকর্ম। চৌকো চিহ্নগুলি করার মতো জিনিস।',
   'gong.strike': 'বাজান',
   'gong.call': 'ডাকতে বাজান',
   'gong.crown': 'শেষ সিঁড়ি দিয়ে',

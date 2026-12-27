@@ -18,7 +18,7 @@ export function rules(rows: readonly Row[]): string {
   ]
   return [
     ...(colours.length ? [`html:not(.a11y-contrast) .st { ${colours.join('; ')} }`] : []), ...(shapes.length ? [`.st, .st dialog { ${shapes.join('; ')} }`] : []),
-    ...(floor ? [`.st .mm-face { background: ${floor} } .st .mm-plate > img { mix-blend-mode: multiply }`] : []), ...(here ? [`.st .mm-me:not([data-away]) .mm-drop { fill: ${here} } .st .mm-fan { fill: ${here}; fill-opacity: .4 }`] : []),
+    ...(floor ? [`.st .mm-face { background: ${floor} } .st .mm-plate > img { mix-blend-mode: multiply }`] : []), ...(here ? [`.st .ui-map__dot { fill: ${here} }`] : []),
   ].join('\n')
 }
 export function dressPanels() {
