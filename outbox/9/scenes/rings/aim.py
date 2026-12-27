@@ -22,7 +22,7 @@ TIMES = {
 NARROW = {"west-3": 14, "west-4": 14, "herald-south": 14}  # degrees, 17 in the bake
 
 # place of the House: how strong, against an ordinary pair; the two bronzes are very dark, the box is matt and stands in the light already
-LATE = {"house-east-18": .8, "house-east-22": 3.3, "house-east-23": 2.7, "house-east-24": .35}
+LATE = {"house-east-22": 3.3, "house-east-23": 2.7, "house-east-24": .35, "house-east-18": .8}  # new ones last: shadow maps name the lamps by number
 THIRD = {"house-east-18", "house-east-23", "house-east-24"}  # a faint one from behind besides
 
 
