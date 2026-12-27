@@ -61,3 +61,8 @@ test('above its rim a closed shell wears the skin of the wall', () => {
   const y = [2, 2, 2.2, 2.2, 6, 6], at = { getX: () => 0, getY: (i: number) => y[i], getZ: () => 0 }
   assert.deepEqual(aboveRim(at, [0, 1, 2, 3, 4, 5]), { rim: [0, 1, 2], wall: [3, 4, 5] }); assert.deepEqual(aboveRim(at, []), { rim: [], wall: [] })
 })
+
+test('a slit of a bell belongs to its outside as deep as the bell says', () => {
+  const y = [5, 5, 6], x = [-0.5, 0.5, 0], at = { getX: (i: number) => x[i], getY: (i: number) => y[i], getZ: () => 9 }, hull = { axis: [0, 0] as [number, number], profile: [[10, 0], [10, 14]] as [number, number][] }
+  assert.deepEqual(parted(at, [0, 1, 2], hull), { room: [0, 1, 2], open: [] }); assert.deepEqual(parted(at, [0, 1, 2], hull, 1.4), { room: [], open: [0, 1, 2] })
+})

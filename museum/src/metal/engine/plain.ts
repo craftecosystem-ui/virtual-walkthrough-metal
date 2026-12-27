@@ -9,7 +9,7 @@ import { Swing } from './rings'
 import { get } from './state'
 import { MOST, Storeys } from './storeys'
 
-export const OPEN_AIR: readonly ZoneId[] = ['link', 'chain', 'cymbals']
+export const OPEN_AIR: readonly ZoneId[] = ['link', 'chain', 'cymbals', 'carillon', 'bazaar']
 const shaft = () => ({ r: SHAFT.r, wall: SHAFT.wall, low: FLOORS.fire - 1, high: FLOORS.crown - 0.4, gong: THE_GONG, stops: THE_GONG.stops.map((s) => ({ ...s })) })
 export const theRough = (): Rough => roughOf(MUSEUM, shaft())
 
