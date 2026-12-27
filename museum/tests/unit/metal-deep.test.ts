@@ -1,3 +1,4 @@
+import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as THREE from 'three'
@@ -55,14 +56,11 @@ test('a cut-out skin is lit only where its outline has settled the depth, from o
   let gone = false; ((a.children[0] as THREE.Mesh).material as THREE.Material).addEventListener('dispose', () => { gone = true }); s.dispose(); assert.ok(gone)
 } })
 
-test('a fence of one sheet settles its depth first on High alone; a field of corn everywhere', () => {
-  const fence = mesh(corn({ side: THREE.DoubleSide })), field = mesh(corn()); for (const m of [fence, field]) depthFirst(m); assert.equal(fence.children.length, 0); assert.ok(!('KEPT' in (fence.material as THREE.ShaderMaterial).defines)); assert.equal(field.children.length, 1)
-  depthFirst(fence, true); assert.equal(fence.children.length, 1)
-})
-
 test('a trembling skin, a crowd and a clear one stay as they are', () => {
-  for (const o of [{ defines: { CUT: '', SHAKES: '' } }, { defines: { CUT: '', FOLK: '' } }, { transparent: true }]) { const s = corn(o), m = mesh(s); assert.ok(!isCut(m)); depthFirst(m); assert.equal(m.children.length, 0); assert.ok(!('KEPT' in s.defines)) }
-  assert.ok(!isCut(mesh(stuff({ side: THREE.FrontSide }))))
+  for (const o of [{ defines: { CUT: '', SHAKES: '' } }, { defines: { CUT: '', FOLK: '' } }, { transparent: true }]) { const s = corn(o), m = mesh(s); assert.ok(!isCut(m, true)); depthFirst(m, true); assert.equal(m.children.length, 0); assert.ok(!('KEPT' in s.defines)) }
+  assert.ok(!isCut(mesh(stuff({ side: THREE.FrontSide })), true))
+  const both = corn({ side: THREE.DoubleSide }), m = mesh(both); assert.ok(!isCut(m)); depthFirst(m); assert.ok(m.children.length === 0 && !('KEPT' in both.defines) && both.alphaToCoverage, 'a single sheet stays as it is unless it is asked for')
+  assert.equal([...fs.readFileSync('src/metal/engine/house.ts', 'utf8').matchAll(/depthFirst\(\S+, this\.e\.tier === 'high'\)/g)].length, 2)
 })
 
 test('outline and skin reckon their edge and their place in the same words', () => {

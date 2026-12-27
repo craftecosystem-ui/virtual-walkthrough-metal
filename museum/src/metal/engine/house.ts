@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import type { Post } from '../world/collide'
-import { bytes, json, Lost } from './again'
+import { bytes, json, lastByte, READ, unzipped, within } from './again'
 import { Ahead, spares } from './ahead'
 import { behindCore } from '../world/behind'
 import { leaveBare } from '../world/bare'
@@ -20,7 +20,7 @@ import { Flames, smallFlames } from './flames'
 import type { Uniforms } from './glsl'
 import type { Files } from './helpers'
 import { Glass } from './glass'
-import { later, mayFetch } from './hold'
+import { later, mayFetch, tight } from './hold'
 import { BEYOND, faceNear, lightNear, panels, triangles } from './beyond'
 import { BEHIND, bronze, doorOf, face, faced } from './door'
 import { builtAt, closet, dimmed, ends, inAir, leaves, LID, lid, plate, sized, unbuilt } from './shut'
@@ -38,17 +38,18 @@ import { bytesOf, oneByOne, recipe } from './keys/warm'
 import { Pictures, type Picture, type Source } from './light'
 import { depthFirst, sparing } from './deep'
 import { jointOf } from './joint'
-import { cellIn, cellOf, choose, laterOf, listsOf, metresOf, besideIt, reach, standing, type ListInfo } from './lists'
+import { askedOf, cellIn, cellOf, choose, laterOf, listsOf, metresOf, besideIt, reach, standing, type ListInfo } from './lists'
 import { BESIDE } from '../world/beside'
 import { Barred, behindBar, inBar } from '../world/barred'
 import { notBuilt } from '../sutradhar/shown'
 import { outline } from '../world/outline'
 import { blocksOf, stepOf } from '../world/cases'
 import { smaller } from './sharp'
-import { hallOf, bedGoes, awaitedIn, onlyFarther, seen, shareOf, standFirst, standsIn, under, usable } from './until'
+import { belongs, hallOf, bedGoes, awaitedIn, onlyFarther, seen, shareOf, standFirst, standsIn, under, usable } from './until'
 import { roomMaterial, type Cover, type Lighting } from './metal'
 import { alongOf, nearestOf, Swing, type Ring } from './rings'
 import { get, type Tier } from './state'
+import { came, fell, goOn, Patience, without } from './without'
 
 type V3 = [number, number, number]
 /** Of how many lamps a point is lit one by one, into how many points a wide one is parted at most, along and across, and how much of a cell a lamp takes to fade. */
@@ -76,7 +77,7 @@ const TALL = 7
 interface Cell { id: string; from: number[]; lists: THREE.Object3D[][]; box: THREE.Box3 | null; at: number; ring: Turning | null }
 interface Turning { ring: Ring; swing: Swing; nodes: { node: THREE.Object3D; base: THREE.Matrix4 }[]; way: THREE.Matrix4; back: THREE.Matrix4; at: number; along: Float32Array }
 interface Place { id: string; zones: Set<P.ZoneId>; covers: string[]; turn: THREE.Matrix4; root: THREE.Group; /** Seen by the plan, but the core of the great bell stands before it. */ hid?: boolean; deep?: THREE.Mesh[]; light: Lighting; others: Map<number, Lighting>; shapes: THREE.Object3D[]; cells: Cell[]; /** The same cells by the names their pieces carry. */ named?: Map<string, Cell>; rings: Turning[]; motion: Motion[]; coals: Fanned[]; shake: Shake | null; wake: { m: Wake; u: Uniforms; x: number; z: number } | null; air: Air; sparks: THREE.Mesh | null; folk: Folk | null; flames: THREE.Mesh | null; glass: Glass | null; steps: THREE.Mesh[]; outer: THREE.Mesh[]; hinges: Hinge[]; gates: Gate[]; tray: THREE.Object3D[]; until: { node: THREE.Object3D; id: string; cell: Cell | null }[]; /** What closes a gate, and the hall behind it; null where that hall is not finished. */ shutters: { node: THREE.Object3D; hall: string | null; cell: Cell | null }[]; cubes: Picture[]; rides: boolean; called: number; capAt?: THREE.Vector3; open: boolean }
-interface Suite { paned?: Uint8Array | null; apart?: Apart; shades?: Record<string, { uShade: { value: THREE.DataArrayTexture }; uShadeAt: THREE.IUniform; uShadeOf: THREE.IUniform }>; ahead?: ReturnType<typeof merged>; /** Whose piece it is. */ of?: Suite; id: string; info: PackedRoom; places: Place[]; state: 'away' | 'coming' | 'here'; pictures: Picture[]; light: Picture | null; lightMetres: number; points: Points[]; seen: number; lost: number; box: THREE.Box3; grids: Grid[]; sky: Picture | null; grain: number; solid: number; freed: number; got: number; /** The place in its list of the form that is still on its way behind the open door, -1 when none is. */ late: number }
+interface Suite { paned?: Uint8Array | null; apart?: Apart; shades?: Record<string, { uShade: { value: THREE.DataArrayTexture }; uShadeAt: THREE.IUniform; uShadeOf: THREE.IUniform }>; ahead?: ReturnType<typeof merged>; /** Whose piece it is. */ of?: Suite; id: string; info: PackedRoom; places: Place[]; state: 'away' | 'coming' | 'here'; pictures: Picture[]; light: Picture | null; lightMetres: number; points: Points[]; seen: number; lost: number; box: THREE.Box3; grids: Grid[]; sky: Picture | null; grain: number; solid: number; freed: number; got: number; /** The place in its list of the form that is still on its way behind the open door, -1 when none is. */ late: number; /** The one still on its way did not come: the near one stays in its place. */ near?: boolean; /** It did not come, and nobody waits for it any more; it is asked for again now and then. */ gave?: boolean }
 
 const RAD = Math.PI / 180, FACE: ((s: number, t: number) => V3)[] = [(s, t) => [1, -t, -s], (s, t) => [-1, -t, s], (s, t) => [s, 1, t], (s, t) => [s, -1, -t], (s, t) => [s, -t, 1], (s, t) => [-s, -t, -1]]
 const SHARP: Record<Tier, number> = { low: 4, medium: 8, high: 8 }
@@ -131,7 +132,7 @@ export class House {
   constructor(private e: Engine) { this.root.name = 'house'; e.scene.add(this.root); this.next = new Ahead(AHEAD[e.tier] * MB, (u) => bytes(u, { signal: this.leave.signal, low: true }), (u) => bytes(u, { signal: this.leave.signal })); this.pictures = new Pictures(e.gl, SHARP[e.tier]); this.flames = new Flames(e.u, this.tall); this.embers = new Embers(e.u) }
 
   async open() {
-    try { [this.index] = await Promise.all([json<Index>('/rooms/index.json', { signal: this.leave.signal }), this.pictures.ready]) } catch (x) { console.warn('[metal] no list of rooms', x) }
+    try { [this.index] = await Promise.all([json<Index>('/rooms/index.json', { signal: this.leave.signal }), this.pictures.ready]) } catch (x) { { console.warn('[metal] no list of rooms', x); goOn('/rooms/index.json', x) } }
     this.index = { ...this.index, rooms: seen(this.index.rooms) }; this.awaited = awaitedIn(this.index.rooms); this.raw = unfinished(P.PLAN.bells.map((b) => b.id), this.index.rooms)
     const zoneOf = new Map<string, P.ZoneId>(P.LAYOUT.rooms.map((r) => [r.id, r.zone])); zoneOf.set('shaft', 'gong')
     for (const [id, info] of Object.entries(this.index.rooms)) {
@@ -141,7 +142,7 @@ export class House {
       const suite = suiteOf(id, info)
       const add = (covers: string[], turn: THREE.Matrix4) => {
         const place = this.placeOf(suite, covers, new Set(covers.flatMap((c) => zoneOf.get(c) ?? [])), turn)
-        for (const z of place.zones) this.byZone.set(z, [...(this.byZone.get(z) ?? []), { s: suite, p: place }]); for (const c of covers) if (c !== TUBE || !this.bySpace.has(c)) this.bySpace.set(c, place)
+        for (const z of place.zones) this.byZone.set(z, [...(this.byZone.get(z) ?? []), { s: suite, p: place }]); for (const c of covers) { const was = this.bySpace.get(c); if (!was || (c !== TUBE && belongs(covers, was.covers))) this.bySpace.set(c, place) }
       }
       add(covers, new THREE.Matrix4())
       for (const t of info.turned ?? []) {
@@ -180,7 +181,7 @@ export class House {
   /** The finest shape of every room about a point, as it is drawn. */
   *drawn(at: THREE.Vector3): Generator<THREE.Mesh> {
     for (const s of this.suites) if (s.state === 'here') for (const p of s.places) {
-      const from = p.root.visible ? p.shapes[Math.max(0, listsOf(s.info).findIndex((l) => l.file === s.info.glb))] : null; if (!from || (s.info.bounds && s.box.distanceToPoint(p.root.worldToLocal(at.clone())) > 2)) continue
+      const from = p.root.visible ? p.shapes[askedOf(s.info, s.late)] : null; if (!from || (s.info.bounds && s.box.distanceToPoint(p.root.worldToLocal(at.clone())) > 2)) continue
       const l: THREE.Mesh[] = []; from.traverse((n) => { if ((n as THREE.Mesh).isMesh) l.push(n as THREE.Mesh) }); yield* l
     }
   }
@@ -259,7 +260,7 @@ export class House {
   }
   /** The low steps in the cases of a place, in a skin of the room. Each takes the baked light of the felt it stands on, point for point. */
   private async step(s: Suite, p: Place, covers: Map<string, Cover>) {
-    const ray = new THREE.Raycaster(), down = new THREE.Vector3(0, -1, 0), at = new THREE.Vector3(), from = p.shapes[Math.max(0, listsOf(s.info).findIndex((l) => l.file === s.info.glb))]
+    const ray = new THREE.Raycaster(), down = new THREE.Vector3(0, -1, 0), at = new THREE.Vector3(), from = p.shapes[askedOf(s.info, s.late)]
     for (const q of BESIDE.steps) {
       const slot = P.SLOT_BY_ID[q.stand], cover = covers.get(q.skin); if (!slot?.case || !cover || !from || !p.covers.includes(slot.room)) continue
       const b = blocksOf(slot, [stepOf(q)]), light: number[] = [], seen = new Map<string, THREE.Vector2 | null>(), wide = slot.case; ray.far = 0.05
@@ -274,7 +275,7 @@ export class House {
     }
   }
   private hall(s: Suite, p: Place, covers: Map<string, Cover>) {
-    if (s.id !== 'outside' || !p.covers.includes('chain')) return; const from = p.shapes[Math.max(0, listsOf(s.info).findIndex((l) => l.file === s.info.glb))], of = (skin: string) => { const l: THREE.Mesh[] = []; from?.traverse((n) => { const m = n as THREE.Mesh; if (m.isMesh && nameOf(m) === skin) l.push(m) }); return l }
+    if (s.id !== 'outside' || !p.covers.includes('chain')) return; const from = p.shapes[askedOf(s.info, s.late)], of = (skin: string) => { const l: THREE.Mesh[] = []; from?.traverse((n) => { const m = n as THREE.Mesh; if (m.isMesh && nameOf(m) === skin) l.push(m) }); return l }
     const seen = new Map([BEYOND.wall, BEYOND.floor].map((k) => [k, of(k)]))
     for (const q of panels()) {
       const cover = covers.get(q.skin), out = new THREE.Vector3(q.like[0], 0, q.like[2]).normalize(), l = lightNear(seen.get(q.skin) ?? [], q.like, q.skin === BEYOND.floor ? [0, 1, 0] : [out.x, 0, out.z]); if (!cover || !l) { console.warn('[metal] no light for the hall behind the door', q.skin); continue }
@@ -284,7 +285,7 @@ export class House {
   }
   /** Where the room leads to one that nobody has built, the way ends at a closed door of bronze; before a pit at a plate in the skin beside the gap. */
   private close(s: Suite, p: Place, covers: Map<string, Cover>) {
-    if (s.id === 'outside' || s.of) return; const from = p.shapes[Math.max(0, listsOf(s.info).findIndex((l) => l.file === s.info.glb))], walls: THREE.Mesh[] = [], stand: THREE.Mesh[] = []
+    if (s.id === 'outside' || s.of) return; const from = p.shapes[askedOf(s.info, s.late)], walls: THREE.Mesh[] = [], stand: THREE.Mesh[] = []
     from?.traverse((n) => { const m = n as THREE.Mesh, c = m.isMesh ? covers.get(nameOf(m)) : undefined; if (c && !c.adds) stand.push(m); if (c && !c.cut && !c.adds && !c.glow && !c.glowAll && !c.twoSided) walls.push(m) })
     const put = (b: ReturnType<typeof plate>, near: ReturnType<typeof faceNear>, name: string, keeps: number) => {
       const cover = near && covers.get(nameOf(near.mesh)); if (!near || !cover) { console.warn('[metal] no wall for the', name, 'in', s.id); return }
@@ -303,7 +304,14 @@ export class House {
     }
     const { pit, sees } = s.info; if (pit !== undefined && sees?.length && !sees.some((id) => this.built(id))) { const r = P.SHAFT.r + P.SHAFT.wall; put(lid(r, pit), faceNear(walls, [r + 1, pit, 0], [0, -1, 0]), 'closed opening above', LID) }
   }
-  private async shape(url: string) { const { scene } = await this.loader.parseAsync(await this.next.take(url), url.slice(0, url.lastIndexOf('/') + 1)); scene.updateMatrixWorld(true); return scene }
+  private async shape(url: string) { const { scene } = await within(READ, this.loader.parseAsync(await this.next.take(url), url.slice(0, url.lastIndexOf('/') + 1)), url); scene.updateMatrixWorld(true); came(url); return scene }
+  /** One form of a room. If its file does not come, the next of the other forms is drawn in its place, so that nobody stands before a hole. Without any form there is no room. */
+  private async form(l: readonly { file: string }[], k: number) {
+    let why: unknown; for (const i of l.map((_, i) => i).sort((a, b) => Math.abs(a - k) - Math.abs(b - k) || b - a)) try { const o = await this.shape(l[i].file); if (i !== k) goOn(l[k].file, why); return o } catch (x) { if (this.dead) throw x; why ??= x }
+    throw why
+  }
+  /** What a room can do without. */
+  private async spare<T>(url: string, p: Promise<T>): Promise<T | null> { try { const v = await p; came(url); return v } catch (x) { if (!this.dead) goOn(url, x); return null } }
   /** The engine's values with the exposure of the room a part belongs to. */
   private given(p: Place): Uniforms { return { ...this.e.u, uExpo: this.e.lights.expo([...p.zones][0], this.e.u.uExpo) } }
   /** The outer skin of a bell is a mesh of its own, lit and mirrored by the open air. */
@@ -405,14 +413,14 @@ export class House {
   private awaited: ReadonlyMap<string, ReadonlySet<string>> = new Map()
   /** A room that others stand in for takes their place only with its pictures. Meanwhile other rooms may come. Who goes down into it ends the waiting. */
   private async whole(s: Suite) {
-    const waits = () => !this.dead && !under(s.info.above, this.e.camera.position.y) && !s.pictures.every(usable); if (!this.awaited.has(s.id) || !waits()) return
+    const patience = new Patience(), here = (p: Picture) => usable(p) || without.has(p.url), waits = () => !this.dead && !under(s.info.above, this.e.camera.position.y) && !s.pictures.every(here) && !patience.ended(true, s.id, s.pictures.filter(here).length, lastByte(), performance.now()); if (!this.awaited.has(s.id) || !waits()) return
     this.count--; try { do { while (waits()) await new Promise((r) => setTimeout(r, 100)); while (this.count && !this.dead) await new Promise((r) => setTimeout(r, 25)) } while (waits()) } finally { this.count++ }
   }
   private async bring(s: Suite) {
     s.state = 'coming'; this.count++
     try {
-      const list = s.info.flames ? bytes(s.info.flames.file, { signal: this.leave.signal }).then((b) => new Float32Array(b), (x) => { if (x instanceof Lost && !x.passing) return null; throw x }) : null, lists = listsOf(s.info), late = laterOf(lists); s.got = 0; s.late = late; const scenes = await Promise.all(lists.map((l, k) => (k === late ? Promise.resolve(new THREE.Group()) : this.shape(l.file)).then((o) => { s.got++; return o }))), scene = scenes[Math.max(0, lists.findIndex((l) => l.file === s.info.glb))], names = new Set<string>(); if (this.dead) return
-      const folk = s.info.crowd ? await this.shape(s.info.crowd.file) : null; if (this.dead) return; s.solid = bytesOf(...scenes, folk); let skin = ''; folk?.traverse((n) => { if ((n as THREE.Mesh).isMesh) skin = nameOf(n as THREE.Mesh) })
+      const list = s.info.flames ? this.spare(s.info.flames.file, bytes(s.info.flames.file, { signal: this.leave.signal }).then((b) => new Float32Array(b))) : null, lists = listsOf(s.info), late = laterOf(lists); s.got = 0; s.late = late; const scenes = await Promise.all(lists.map((_, k) => (k === late ? Promise.resolve(new THREE.Group()) : this.form(lists, k)).then((o) => { s.got++; return o }))), scene = scenes[askedOf(s.info, late)], names = new Set<string>(); if (this.dead) return
+      const folk = s.info.crowd ? await this.spare(s.info.crowd.file, this.shape(s.info.crowd.file)) : null; if (this.dead) return; s.solid = bytesOf(...scenes, folk); let skin = ''; folk?.traverse((n) => { if ((n as THREE.Mesh).isMesh) skin = nameOf(n as THREE.Mesh) })
       for (const o of scenes) o.traverse((n) => { if ((n as THREE.Mesh).isMesh) names.add(nameOf(n as THREE.Mesh)) })
       const covers = new Map<string, Cover>(), own = new Map<string, Picture[]>(); for (const n of names) { const c = this.cover(s, n); covers.set(n, c.cover); own.set(n, c.own) }
       for (const q of BESIDE.steps) if (s.info.stands?.[q.stand] && s.info.skins[q.skin] && !covers.has(q.skin)) { const c = this.cover(s, q.skin); covers.set(q.skin, c.cover); own.set(q.skin, c.own) }
@@ -421,7 +429,7 @@ export class House {
       if (s.info.sky) s.sky = this.picture(s, s.info.sky.file, 'cap'); if (s.info.light) s.light = this.picture(s, s.info.light, 'light'); const cubes = (s.info.captures ?? []).map((c) => this.picture(s, c.file, 'cap'))
       await rest(); this.measure(s, scenes, scenes.indexOf(scene), own); if (s.box.isEmpty()) s.box.setFromObject(scene); if (worn) s.points.push({ colour: worn.own, metres: worn.cover.metres, at: Float32Array.from(s.info.crowd!.people.flatMap((p) => [p.at[0], p.at[1] + 1.2, p.at[2]])), door: 1e9 }); await rest()
       const fire = (list && (await list)) || flamesOf(s.info.lamps ?? [])
-      if (s.info.beams?.length) { const few = lampsOnly(s.info.beams), whole = !few && !!s.info.apart && this.e.lone, file = whole && s.info.named ? await fetch(s.info.named).then(async (r) => (r.ok ? namesFrom(await new Response(r.body!.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()) : null)).catch(() => null) : null, one = whole ? apartOf(s.info.beams, s.box, file) : null, g = few ? lampsOf(s.info.beams, s.box) : gridOf(s.info.beams, s.box, undefined, whole, one?.seen); s.grids.push(g); if (one) s.apart = one; if (s.info.polished?.seen) s.paned = await fetch(s.info.polished.seen).then(async (r) => (r.ok ? new Uint8Array(await new Response(r.body!.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()) : null)).catch(() => null); if (one && s.info.shades) { s.shades = {}; for (const [skin, q] of Object.entries(s.info.shades)) { const r = await fetch(q.file); if (!r.ok) continue; const t = new THREE.DataArrayTexture(new Uint8Array(await new Response(r.body!.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), q.size, q.tall ?? q.size, q.layers); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true; s.shades[skin] = { uShade: { value: t }, uShadeAt: { value: new THREE.Vector4(q.box[0], q.box[1], 1 / (q.box[2] - q.box[0]), 1 / (q.box[3] - q.box[1])) }, uShadeOf: { value: [0, 4].map((o) => new THREE.Vector4(...[0, 1, 2, 3].map((m) => q.beams[o + m] ?? -1))) } } } } for (const p of s.places) Object.assign(p.light, { ...(one && { uWho: { value: one.who }, uApart: APART, uLamps: { value: one.list } }), uBeam: { value: g.vector }, uBeamC: { value: g.colour }, uLow: { value: g.low }, uPer: { value: g.per }, uCalm: { value: calmOf(!!s.info.apart, whole) }, ...(few && { uFew: { value: 1 } }) }); await rest() }
+      if (s.info.beams?.length) { const few = lampsOnly(s.info.beams), whole = !few && !!s.info.apart && this.e.lone, file = whole && s.info.named ? await this.spare(s.info.named, unzipped(s.info.named, { signal: this.leave.signal }).then(namesFrom)) : null, one = whole ? apartOf(s.info.beams, s.box, file) : null, g = few ? lampsOf(s.info.beams, s.box) : gridOf(s.info.beams, s.box, undefined, whole, one?.seen); s.grids.push(g); if (one) s.apart = one; if (s.info.polished?.seen) s.paned = await this.spare(s.info.polished.seen, unzipped(s.info.polished.seen, { signal: this.leave.signal }).then((b) => new Uint8Array(b))); if (one && s.info.shades) { s.shades = {}; for (const [skin, q] of Object.entries(s.info.shades)) { const b = await this.spare(q.file, unzipped(q.file, { signal: this.leave.signal })); if (!b) continue; const t = new THREE.DataArrayTexture(new Uint8Array(b), q.size, q.tall ?? q.size, q.layers); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true; s.shades[skin] = { uShade: { value: t }, uShadeAt: { value: new THREE.Vector4(q.box[0], q.box[1], 1 / (q.box[2] - q.box[0]), 1 / (q.box[3] - q.box[1])) }, uShadeOf: { value: [0, 4].map((o) => new THREE.Vector4(...[0, 1, 2, 3].map((m) => q.beams[o + m] ?? -1))) } } } } for (const p of s.places) Object.assign(p.light, { ...(one && { uWho: { value: one.who }, uApart: APART, uLamps: { value: one.list } }), uBeam: { value: g.vector }, uBeamC: { value: g.colour }, uLow: { value: g.low }, uPer: { value: g.per }, uCalm: { value: calmOf(!!s.info.apart, whole) }, ...(few && { uFew: { value: 1 } }) }); await rest() }
       const small = smallFlames(fire); if (small.length) { const g = nearOf(small); s.grids.push(g); for (const p of s.places) Object.assign(p.light, { uNear: { value: g.vector }, uNearLow: { value: g.low }, uNearPer: { value: g.per }, uNearTone: { value: g.tone } }); await rest() }
       const all = new Map<Place, Map<string, THREE.RawShaderMaterial>>()
       for (const p of s.places) {
@@ -436,10 +444,10 @@ export class House {
       for (const o of scenes) o.traverse((n) => { const m = n as THREE.Mesh; if (m.isMesh) (m.material as THREE.Material).dispose() })
       this.aim(); for (let i = 0; i < (s.info.door ? 4800 : 900) && !this.dead && s.pictures.some((p) => p.short && !p.failed); i++) { await new Promise((r) => setTimeout(r, 25)); this.pictures.stream(8) }
       await this.whole(s); if (this.dead) return
-      this.lend(); for (const p of s.places) await oneByOne(this.e.gl, p.root, this.e.camera, this.e.scene, picture, () => this.dead, recipe); if (this.dead) return
+      this.lend(); for (const p of s.places) await oneByOne(patient(this.e.gl), p.root, this.e.camera, this.e.scene, picture, () => this.dead, recipe); if (this.dead) return
       for (const m of this.e.fresh(s.places.map((p) => p.root))) { this.e.drawOnce(m); await picture(); if (this.dead) return }
-      s.state = 'here'; s.freed = 0; s.seen = performance.now(); for (const p of s.places) this.stands(s, p, true); if (late > 0) void this.follow(s, lists[late].file, late, covers, all)
-    } catch (x) { if (!this.dead) console.warn('[metal] room not here', s.id, x); this.clear(s); s.lost = performance.now() } finally { this.count-- }
+      s.state = 'here'; s.gave = false; came(s.id); s.freed = 0; s.seen = performance.now(); for (const p of s.places) this.stands(s, p, true); if (late > 0) void this.follow(s, lists[late].file, late, covers, all)
+    } catch (x) { if (!this.dead) { console.warn('[metal] room not here', s.id, x); s.gave = fell(s.id, x) } this.clear(s); s.lost = performance.now() } finally { this.count-- }
   }
   /** The middle form of a room comes after its door has opened. Until it is there the near one stands in its place, so nobody sees less than there should be; if it never comes, that stays so. It lets rooms go first that are still on their way. */
   private async follow(s: Suite, file: string, k: number, covers: Map<string, Cover>, all: ReadonlyMap<Place, Map<string, THREE.RawShaderMaterial>>) {
@@ -451,10 +459,11 @@ export class House {
       for (const m of parts) if (!covers.has(nameOf(m))) covers.set(nameOf(m), this.cover(s, nameOf(m)).cover)
       s.solid += bytesOf(from); for (const p of s.places) { p.shapes[k].removeFromParent(); p.shapes[k] = this.dress(s, p, from, covers, all.get(p)!) }
       for (const m of parts) (m.material as THREE.Material).dispose()
-      for (const p of s.places) await oneByOne(this.e.gl, p.shapes[k], this.e.camera, this.e.scene, picture, gone, recipe); if (gone()) return
+      for (const p of s.places) await oneByOne(patient(this.e.gl), p.shapes[k], this.e.camera, this.e.scene, picture, gone, recipe); if (gone()) return
       for (const m of this.e.fresh(s.places.map((p) => p.shapes[k]))) { this.e.drawOnce(m); await picture(); if (gone()) return }
       for (const p of s.places) this.join(s, p, k); s.late = -1; return
     }
+    if (!gone()) { s.near = true; goOn(file, 'the near form stays in its place') }
   }
   /** A form that came later takes part in all that the others do: cells, rings, moving pieces, doors and gates. */
   private join(s: Suite, p: Place, k: number) {
@@ -465,7 +474,7 @@ export class House {
     p.deep = [...(p.deep ?? []).filter((d) => d.parent), ...depthFirst(o, this.e.tier === 'high')]
   }
   /** Whether every room that is here has all its forms. */
-  get entire() { return this.suites.every((s) => s.state !== 'here' || s.late < 0) }
+  get entire() { return this.suites.every((s) => s.state !== 'here' || s.late < 0 || !!s.near) }
   /** A true room takes the place of what stood in for it, or gives it back. Of the shaft only as high as the room reaches. */
   private stands(s: Suite, p: Place, on: boolean) {
     const tall = p.covers.includes(TUBE) && !s.box.isEmpty(), l = tall ? p.covers.filter((c) => c !== TUBE) : p.covers; if (l.length) this.e.plain?.cover(l, on); if (tall) this.e.plain?.storey(s.id, s.box.min.y, s.box.max.y, on)
@@ -477,7 +486,7 @@ export class House {
       p.others.clear(); p.glass?.dispose(); p.glass = null; for (const m of p.steps) { m.removeFromParent(); m.geometry.dispose(); (m.material as THREE.Material).dispose() } p.steps = []; if (p.flames) { p.flames.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); p.flames.removeFromParent() } if (p.sparks) { p.sparks.geometry.dispose(); p.sparks.removeFromParent() } p.folk?.dispose(); p.folk = null; p.flames = p.sparks = p.shake = p.wake = null; p.motion = []; p.air.rest(); p.coals = []; p.deep = undefined; p.shapes = []; p.cells = []; p.named = undefined; p.rings = []; p.outer = []; p.hinges = []; p.tray = []; p.until = []; p.shutters = []; p.gates = []; p.cubes = []; p.called = 0; p.open = false; p.root.visible = false; for (const k of ['uBeam', 'uBeamC', 'uLow', 'uPer', 'uNear', 'uNearLow', 'uNearPer', 'uNearTone']) delete p.light[k]
       p.light.uCap.value = this.cubes.in; if (p.light.uCap2) p.light.uCap2.value = this.cubes.in; if (p.light.uCap3) p.light.uCap3.value = this.cubes.in
     }
-    for (const g of shapes) g.dispose(); for (const m of stuffs) m.dispose(); for (const g of s.grids) { g.vector.dispose(); g.colour.dispose() } s.grids = []; s.apart?.who.dispose(); s.apart?.list.dispose(); s.apart = undefined; for (const q of Object.values(s.shades ?? {})) q.uShade.value.dispose(); s.shades = undefined; for (const p of s.pictures) this.pictures.give(p); s.pictures = []; s.light = null; s.sky = null; s.points = []; s.solid = 0; s.late = -1; s.state = 'away'
+    for (const g of shapes) g.dispose(); for (const m of stuffs) m.dispose(); for (const g of s.grids) { g.vector.dispose(); g.colour.dispose() } s.grids = []; s.apart?.who.dispose(); s.apart?.list.dispose(); s.apart = undefined; for (const q of Object.values(s.shades ?? {})) q.uShade.value.dispose(); s.shades = undefined; for (const p of s.pictures) this.pictures.give(p); s.pictures = []; s.light = null; s.sky = null; s.points = []; s.solid = 0; s.late = -1; s.near = false; s.state = 'away'
   }
 
   aim() {
@@ -503,7 +512,7 @@ export class House {
     for (const p of s.info.lightParts ?? []) for (const [x, y, z] of p.from) { const d = Math.hypot(x - eye.x, y - eye.y, z - eye.z); if (d < best) { best = d; file = p.file } }
     return file
   }
-  private shut(h: Hinge) { return inBar(this.barred.bars, h.world.x, h.world.y, h.world.z) || (h.waits !== null && this.suites.some((s) => s.id === h.waits && s.state !== 'here')) }
+  private shut(h: Hinge) { return inBar(this.barred.bars, h.world.x, h.world.y, h.world.z) || (h.waits !== null && this.suites.some((s) => s.id === h.waits && s.state !== 'here' && !s.gave)) }
   /** Bells whose outside is not finished: who stands in the open air sees nothing in their place. */
   private raw: ReadonlySet<string> = new Set()
   private get outdoors() { return OUT_OF_DOORS.includes(get().zone) }
@@ -525,12 +534,15 @@ export class House {
   private rank(s: Suite, p: Place, sees: readonly P.ZoneId[], sight: Seen | null, here: P.ZoneId) { if (here === 'dancer' && s.id === 'outside' && !this.seen(s, p, sees, sight)) return Infinity; const near = p.zones.has(here); return (near && (!sight || this.seen(s, p, sees, sight)) ? -100 : this.seen(s, p, sees, sight) ? 0 : near || [...p.zones].some((z) => P.SEES[here].includes(z)) ? 300 : 1000) + this.away(s, p) }
   stream(sees: readonly P.ZoneId[], sight: Seen | null = null) {
     const now = performance.now(), here = get().zone; this.pictures.stream(this.e.post.fade <= 0 ? 10 : 6); if (this.count && (this.calls++ % 30 || spares())) return
-    const most = HOLD[this.e.tier] * MB, held = this.held, ahead = (s: Suite) => s.places.every((p) => !p.zones.has(here) && !this.seen(s, p, sees, sight))
+    const most = HOLD[this.e.tier] * MB, ahead = (s: Suite) => s.places.every((p) => !p.zones.has(here) && !this.seen(s, p, sees, sight))
+    let held = this.held; if (!this.count && tight(held, most)) { this.makeRoom(held, most, now); held = this.held }
     const wait = later(this.suites, (s) => s.places.flatMap((p) => p.covers), (s) => Math.min(...s.places.map((p) => this.away(s, p))), (s) => s.places.some((p) => this.seen(s, p, sees, sight)))
-    const due = this.suites.filter((s) => s.state === 'away' && !wait.has(s) && now - s.lost > 15000 && mayFetch(s.freed, ahead(s), held, most)).map((s) => ({ s, k: Math.min(...s.places.map((p) => this.rank(s, p, sees, sight, here))) })).filter((x) => x.k < 1030).sort((a, b) => a.k - b.k), next = standFirst(due, this.awaited)
+    const due = this.suites.filter((s) => s.state === 'away' && !wait.has(s) && now - s.lost > (s.gave ? 60000 : 15000) && mayFetch(s.freed, ahead(s), held, most)).map((s) => ({ s, k: Math.min(...s.places.map((p) => this.rank(s, p, sees, sight, here))) })).filter((x) => x.k < 1030).sort((a, b) => a.k - b.k), next = standFirst(due, this.awaited)
     if (this.count) { this.next.want((next ? [next, ...due.filter((x) => x !== next)] : due).flatMap(({ s }) => [...listsOf(s.info).filter((_, k, l) => k !== laterOf(l)).map((l) => l.file), ...(s.info.crowd ? [s.info.crowd.file] : [])])); return } if (next) { void this.bring(next.s); return }
     this.next.want([])
-    if (held < most) return
+  }
+  /** The room that was seen longest ago goes, or pictures finer than anybody can see them from here. One at a time. */
+  private makeRoom(held: number, most: number, now: number) {
     const old = this.suites.filter((s) => s.state === 'here' && now - s.seen > 25000 && s.places.every((p) => this.away(s, p) > 34)).sort((a, b) => a.seen - b.seen)[0]; if (old) { for (const p of old.places) this.stands(old, p, false); this.clear(old); old.freed = held - this.held } else this.pictures.trim(Math.max(most / 2, most - this.solid))
   }
   private get solid() { return this.suites.reduce((n, s) => n + s.solid, 0) }
@@ -570,11 +582,15 @@ export class House {
     this.e.plain?.veil(veiled)
   }
   exposure(zone: P.ZoneId): number | null { let best = 1e9, e: number | null = null; for (const { s, p } of this.byZone.get(zone) ?? []) { if (s.state !== 'here') continue; const d = this.away(s, p); if (d < best) { best = d; e = 2 ** (s.info.expose ?? 0.5) } } return e }
-  bare(sees: readonly P.ZoneId[], sight: Seen | null = null) { const now = performance.now(); return this.suites.some((s) => s.state !== 'here' && now - s.lost > 15000 && s.places.some((p) => this.seen(s, p, sees, sight))) }
+  bare(sees: readonly P.ZoneId[], sight: Seen | null = null) { const now = performance.now(); return this.suites.some((s) => s.state !== 'here' && !s.gave && now - s.lost > 15000 && s.places.some((p) => this.seen(s, p, sees, sight))) }
   /** Whether the room of a zone is all here. One that failed to come is not here either: it is asked for again, and nobody sees its plain walls meanwhile. */
-  there(zone: P.ZoneId) { return this.suites.every((s) => s.state === 'here' || !s.places.some((p) => this.seen(s, p, [zone], null))) }
+  there(zone: P.ZoneId, sight: Seen | null = null) { return this.suites.every((s) => s.state === 'here' || !this.needed(s, zone, sight)) }
+  /** Of a zone, what can be seen from where one stands. The clock waits for these pieces and for no others: `stream` leaves flights of stairs that are out of sight for later, and throws out what nobody has seen for a while, so whoever waited for them would wait for ever. */
+  private needed(s: Suite, zone: P.ZoneId, sight: Seen | null) { return !s.gave && s.places.some((p) => this.seen(s, p, [zone], null) && (!sight || this.seen(s, p, [zone], sight))) }
+  /** The rooms that are still waited for. */
+  awaits(zone: P.ZoneId, sight: Seen | null = null) { return this.suites.filter((s) => s.state !== 'here' && this.needed(s, zone, sight)).map((s) => s.id) }
   /** How much of it is here, 0 to 1. */
-  share(zone: P.ZoneId) { const need = this.suites.filter((s) => s.places.some((p) => this.seen(s, p, [zone], null))); return need.length ? need.reduce((n, s) => n + (s.state === 'here' ? 1 : s.state === 'away' ? 0 : shareOf({ files: listsOf(s.info).length, got: s.got, pictures: s.pictures.filter((p) => p.want < 90).length, held: s.pictures.filter((p) => p.want < 90 && usable(p)).length })), 0) / need.length : 1 }
+  share(zone: P.ZoneId, sight: Seen | null = null) { const need = this.suites.filter((s) => this.needed(s, zone, sight)); return need.length ? need.reduce((n, s) => n + (s.state === 'here' ? 1 : s.state === 'away' ? 0 : shareOf({ files: listsOf(s.info).length, got: s.got, pictures: s.pictures.filter((p) => p.want < 90).length, held: s.pictures.filter((p) => p.want < 90 && usable(p)).length })), 0) / need.length : 1 }
   get sky() { for (const s of this.suites) if (s.sky && s.state === 'here' && s.sky.top < 90) return s.sky.held.value; return null }
   get idle() { return !this.count && this.pictures.idle && !this.pictures.list.some((p) => p.want < 90 && p.lacks && !p.failed) }
   dispose() { this.dead = true; this.leave.abort(); this.next.stop(); for (const s of this.suites) this.clear(s); this.root.removeFromParent(); this.pictures.dispose(); this.flames.dispose(); this.embers.dispose(); for (const t of Object.values(this.cubes)) t.dispose() }
@@ -583,6 +599,8 @@ const suiteOf = (id: string, info: PackedRoom): Suite => ({ id, info, places: []
 /** The rings as a room without a floor: their own shapes and their own small picture of light; the skins, the lamps, the panorama and the sky are those of the open air. */
 export const ringsOf = (o: PackedRoom, own: NonNullable<PackedRoom['rings']>): PackedRoom => ({ covers: [], hull: o.hull, captures: o.captures, sky: o.sky, beams: o.beams, bounds: o.bounds, expose: o.expose, gleams: o.gleams, skins: o.skins, ...(o.polished && { polished: { ...o.polished, skins: [] } }), ...own })
 const named = (o: THREE.Object3D | null) => (o ? ((o.userData as { name?: string }).name ?? o.name) : '')
+/** So long a program may be waited for; after that it is made at the first picture that needs it. */
+const patient = (gl: THREE.WebGLRenderer) => ({ compileAsync: (...a: Parameters<THREE.WebGLRenderer['compileAsync']>) => within(30000, gl.compileAsync(...a), 'a program') })
 const rest = () => new Promise((r) => setTimeout(r, 0))
 const picture = () => new Promise((r) => { const t = setTimeout(r, 120); requestAnimationFrame(() => { clearTimeout(t); r(0) }) })
 const partOf = (o: THREE.Object3D, part: string) => named(o) === part || (cellOf(named(o.parent)) || cellOf(named(o))) === part

@@ -5,10 +5,13 @@ import { isLang, langsOffered, type Lang } from '../i18n/core'
 import { held, setting } from '../sutradhar/lines'
 
 export type Quality = Tier | 'auto' | 'ultra'
-export interface Prefs { quality: Quality; still: boolean; captions: boolean; heard: boolean; labels: boolean; sound: boolean; voice: boolean; volume: number; seen: boolean; sense: number; buzz: boolean; plan: boolean | null; map: 'whole' | 'round'; contrast: boolean; large: boolean; lang: Lang; company: boolean; fade: boolean | null }
+/** The floors on the face of a brass dial, the plan on paper that all our museums share, or only what is round the visitor. */
+export type MapView = 'dial' | 'plan' | 'near'
+export interface Prefs { quality: Quality; still: boolean; captions: boolean; heard: boolean; labels: boolean; sound: boolean; voice: boolean; volume: number; seen: boolean; sense: number; buzz: boolean; plan: boolean | null; map: MapView; /** the hand the map is drawn in: the last of the two that was chosen */ hand: 'dial' | 'plan'; contrast: boolean; large: boolean; lang: Lang; company: boolean; fade: boolean | null }
 const KEY = 'metal.prefs'
 const calm = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
-let prefs: Prefs = { quality: 'auto', still: false, captions: true, heard: false, labels: true, sound: true, voice: false, volume: 0.7, seen: false, sense: 1, buzz: true, plan: null, map: 'whole', contrast: false, large: false, lang: 'en', company: true, fade: null }
+export const DEFAULTS: Readonly<Prefs> = { quality: 'auto', still: false, captions: true, heard: false, labels: true, sound: true, voice: false, volume: 0.7, seen: false, sense: 1, buzz: true, plan: null, map: 'dial', hand: 'dial', contrast: false, large: false, lang: 'en', company: true, fade: null }
+let prefs: Prefs = DEFAULTS
 let read = false
 /** What the curators begin with, where nobody has chosen yet. */
 const tongueAtFirst = (): Lang => {
@@ -16,7 +19,9 @@ const tongueAtFirst = (): Lang => {
   if (want === 'device') { for (const l of navigator.languages ?? []) { const id = l.toLowerCase().split('-')[0]; if (isLang(id) && offered.includes(id)) return id } return 'en' }
   return isLang(want) && offered.includes(want) ? want : 'en'
 }
-const first = (): Partial<Prefs> => ({ lang: tongueAtFirst(), contrast: setting('visitors', 'contrast'), large: setting('visitors', 'large'), labels: setting('visitors', 'labels'), still: calm() || setting('walking', 'still'), sound: setting('sound', 'on'), voice: setting('sound', 'guide'), heard: setting('sound', 'captions') })
+const first = (): Partial<Prefs> => ({ map: setting('map', 'view'), hand: setting('map', 'view') === 'plan' ? 'plan' : 'dial', lang: tongueAtFirst(), contrast: setting('visitors', 'contrast'), large: setting('visitors', 'large'), labels: setting('visitors', 'labels'), still: calm() || setting('walking', 'still'), sound: setting('sound', 'on'), voice: setting('sound', 'guide'), heard: setting('sound', 'captions') })
+/** What was kept, as far as it is one of the three views; before there were three, near was called round. */
+export const readView = ({ map, hand }: { map?: unknown; hand?: unknown }): Partial<Pick<Prefs, 'map' | 'hand'>> => { const m = map === 'round' ? 'near' : map; return { ...(m === 'dial' || m === 'plan' || m === 'near' ? { map: m } : {}), ...(hand === 'dial' || hand === 'plan' ? { hand } : {}) } }
 const subs = new Set<() => void>()
 export function getPrefs(): Prefs {
   if (!read && typeof window !== 'undefined') {
@@ -24,11 +29,11 @@ export function getPrefs(): Prefs {
     let saved: Partial<Prefs> = {}
     try { saved = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Prefs> } catch { }
     const old = saved as { mouse?: boolean }; if ('mouse' in old) { delete old.mouse; delete saved.seen; delete saved.sense }
-    prefs = { ...prefs, ...first(), ...saved }
+    const { map, hand, ...others } = saved, view = readView({ map, hand })
+    prefs = { ...prefs, ...first(), ...others, ...view }
     if (!['auto', 'low', 'medium', 'high', 'ultra'].includes(prefs.quality)) prefs.quality = 'auto'
     if (prefs.quality === 'ultra' && !setting('quality', 'finest')) prefs.quality = 'high'
     if (!(prefs.sense >= 0.2 && prefs.sense <= 3)) prefs.sense = 1
-    if (prefs.map !== 'round') prefs.map = 'whole'
     if (!isLang(prefs.lang)) prefs.lang = 'en'
   }
   return prefs

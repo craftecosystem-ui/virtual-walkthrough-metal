@@ -14,6 +14,8 @@ export function listsOf(r: ListInfo): ListOf[] {
 
 /** The form that comes only after the door has opened: the middle one, where a room has a near one and a far one as well. Its place in the list, -1 where none waits. So a room that is cut into forms is not heavier at its door. */
 export const laterOf = (l: readonly ListOf[]) => { const k = l.findIndex((q) => q.name === 'mid'); return k > 0 && k < l.length - 1 && l[0].name === 'near' ? k : -1 }
+/** The place in the list of the shape that is asked where walls and floors are: the one the room is named by, or the near one where that is still on its way behind the open door. An empty place would answer that there are none. */
+export const askedOf = (r: ListInfo, late: number) => { const k = listsOf(r).findIndex((l) => l.file === r.glb); return k < 0 || k === late ? 0 : k }
 /** What is drawn where the form `k` belongs: while the middle one is on its way the near one stands there, never a lesser one. */
 export const standing = (k: number, awaited: number) => (k === awaited && k > 0 ? 0 : k)
 

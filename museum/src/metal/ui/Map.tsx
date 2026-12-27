@@ -9,7 +9,7 @@ import { THE_GONG, type ZoneId } from '../world/plan'
 import { SheetFrame } from './Frame'
 import { IconMap, IconMinus } from './icons'
 import { CONE, FAN, floorKey, isOpen, useCount, useFloorName, useFloors, useGo, useGongAt, useNames, useOthers, useShut, useWorks, visit, type Hot, type Kind, type Shown } from './mapParts'
-import { MAP_STYLE } from './mapStyle'
+import { CardSwitch, ViewChoice } from './MapSwitch'
 import { ASPECT, Paper } from './Paper'
 import { BELLS, FLOOR, floorAt, frameOf, GROUND, LISTED, OPEN, PLACES, RIM, SECTION, type FloorId, type Frame, type Place } from './plan2d'
 import { fitRim, northOf } from './planNames'
@@ -105,20 +105,20 @@ function Astrolabe({ kind, here, shown, choose, works, hot, onHot, go }: { kind:
 
 export const narrow = () => innerWidth <= 720
 export { planShown }
-const PAPER = MAP_STYLE === 'paper', SHAPE = PAPER ? ASPECT : (202 / 240).toFixed(3)
+const SHAPE = { dial: (202 / 240).toFixed(3), plan: ASPECT }
 function Corner({ small }: { small: boolean }) {
-  const { map } = usePrefs(), { t, lang } = useT(), { here, shown, choose } = useFloors(), works = useWorks(), nameOf = useNames(), zone = useStone((s) => s.zone), go = useGo(() => { if (small) setPrefs({ plan: false }) }), [hot, setHot] = useState<Hot | null>(null)
+  const { map, hand } = usePrefs(), near = map === 'near', { t, lang } = useT(), { here, shown, choose } = useFloors(), works = useWorks(), nameOf = useNames(), zone = useStone((s) => s.zone), go = useGo(() => { if (small) setPrefs({ plan: false }) }), [hot, setHot] = useState<Hot | null>(null)
   const short = (id: ZoneId) => shortOf(id, lang) || nameOf(id), room = hot?.zone ? short(hot.zone) : shown === here ? short(zone) : null, shut = hot?.zone ? !PLACES[shown].some((p) => p.id === hot.zone && isOpen(p)) : shown !== here && !OPEN[shown]
   return (
-    <div className="ui-map__card ui-panel ui-interactive" data-style={MAP_STYLE} style={{ '--map-aspect': SHAPE } as CSSProperties}>
+    <div className="ui-map__card ui-panel ui-interactive" data-style={hand} data-view={map} style={{ '--map-aspect': SHAPE[hand] } as CSSProperties}>
       <div className="ui-map__head">
         <span className="ui-kicker">{t('map.button')}</span>
-        <span className="st-mapseg" role="group" aria-label={t('map.kind')}>{(['whole', 'round'] as const).map((k) => <button key={k} type="button" data-map={k} aria-pressed={map === k} onClick={() => setPrefs({ map: k })}>{t(`map.${k}`)}</button>)}</span>
+        <CardSwitch />
         <button type="button" className="ui-icon-btn" data-map="full" aria-label={t('map.full')} title={t('map.full')} aria-keyshortcuts="Shift+M" onClick={() => setPage({ sheet: 'map' })}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" /></svg></button>
         <button type="button" className="ui-icon-btn" aria-label={t('hud.mapHide')} title={t('hud.mapHide')} onClick={() => setPrefs({ plan: false })}><IconMinus /></button>
       </div>
-      {PAPER ? (map === 'round' ? <div className="st-round"><Paper kind="round" here={here} shown={shown} choose={choose} works={works} hot={hot} onHot={setHot} go={go} /><b aria-hidden="true">{t('map.north')}</b></div> : <Paper kind="whole" here={here} shown={shown} choose={choose} works={works} hot={hot} onHot={setHot} go={go} />)
-        : <><Astrolabe kind={map} here={here} shown={shown} choose={choose} works={works} hot={hot} onHot={setHot} go={go} />
+      {hand === 'plan' ? (near ? <div className="st-round"><Paper kind="round" here={here} shown={shown} choose={choose} works={works} hot={hot} onHot={setHot} go={go} /><b aria-hidden="true">{t('map.north')}</b></div> : <Paper kind="whole" here={here} shown={shown} choose={choose} works={works} hot={hot} onHot={setHot} go={go} />)
+        : <><Astrolabe kind={near ? 'round' : 'whole'} here={here} shown={shown} choose={choose} works={works} hot={hot} onHot={setHot} go={go} />
         <p className="mm-caption" aria-hidden="true"><b>{t(floorKey(shown))}</b>{room && <span>{room}</span>}{shut && <i>{t('map.shut')}</i>}</p></>}
     </div>
   )
@@ -188,12 +188,13 @@ function Rooms({ here, shown, choose, works, hot, onHot, go, over, onOver }: { h
 
 /** The whole plan over the screen, with a list of the floors and their rooms beside it. */
 export function MapSheet() {
-  const { t } = useT(), { here, shown, choose } = useFloors(), works = useWorks(), others = useOthers(), nameOf = useNames(), go = useGo(), [hot, setHot] = useState<Hot | null>(null), [over, setOver] = useState<FloorId | null>(null)
+  const { map, hand } = usePrefs(), { t } = useT(), { here, shown, choose } = useFloors(), near = map === 'near' && shown === here, works = useWorks(), others = useOthers(), nameOf = useNames(), go = useGo(), [hot, setHot] = useState<Hot | null>(null), [over, setOver] = useState<FloorId | null>(null)
   const said = hot?.work ? works.find((w) => w.id === hot.work)?.title : hot?.zone ? nameOf(hot.zone) : null
   return (
     <SheetFrame title={t('plan.title')} kicker={t('map.button')} full>
-      <div className="st-map" data-style={MAP_STYLE}>
-        {PAPER ? <Paper kind="full" here={here} shown={shown} choose={choose} works={works} hot={hot} onHot={setHot} go={go} /> : <div className="st-planbox--full mm-full" style={{ '--map-aspect': SHAPE } as CSSProperties}><Astrolabe kind="full" here={here} shown={shown} choose={choose} works={works} hot={hot} onHot={setHot} go={go} /><p className="mm-caption" aria-hidden="true"><b>{t(floorKey(shown))}</b>{said && <span>{said}</span>}</p></div>}
+      <div className="st-map" data-style={hand} data-view={map}>
+        <ViewChoice />
+        {hand === 'plan' ? (near ? <div className="st-round mm-wide"><Paper kind="round" here={here} shown={shown} choose={choose} works={works} hot={hot} onHot={setHot} go={go} /><b aria-hidden="true">{t('map.north')}</b></div> : <Paper kind="full" here={here} shown={shown} choose={choose} works={works} hot={hot} onHot={setHot} go={go} />) : <div className="st-planbox--full mm-full" style={{ '--map-aspect': SHAPE.dial } as CSSProperties}><Astrolabe kind={near ? 'round' : 'full'} here={here} shown={shown} choose={choose} works={works} hot={hot} onHot={setHot} go={go} /><p className="mm-caption" aria-hidden="true"><b>{t(floorKey(shown))}</b>{said && <span>{said}</span>}</p></div>}
         <div className="st-map__side">
           <ul className="st-legend"><li><i className="st-key-me" />{t('plan.here')}</li><li><i className="st-key-work" />{t('bar.works')}</li><li><i className="st-key-do" />{t('bar.todo')}</li>{others.length > 0 && <li><i className="st-key-other" />{t('live.title')}</li>}</ul>
           <p className="st-hint">{t('plan.key')}</p>

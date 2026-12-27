@@ -1,5 +1,4 @@
 export const MAP_WORDS = {
-  'map.round': 'Round',
   'map.group': 'Plan of this floor. Choose a place to go there',
   'map.north': 'N',
   'map.floor.crown': 'Crown',

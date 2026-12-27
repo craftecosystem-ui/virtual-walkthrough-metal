@@ -106,14 +106,23 @@ Quality and the number of works go before the hour: no room goes out with a form
 
 It is walked on an ordinary graphics card, every open storey is reached on foot or by the gong, it gets all seven looks and is released.
 
+A packing takes over every room for which nothing has changed since an earlier one: `scripts/deploy/carry.mjs` compares its archives, its lists of lamps and stands, its works and the packer itself, and `rooms` names the run each such room comes from. `whole` packs them all anew. The branches it looks through stand as `HOME` in `carry.mjs` and `fresh.mjs`, and twice in `rooms.yml`; each new packing branch is added to all of them.
+
+Works that may be shown but not handed on lie in no archive and in no public place. `scripts/deploy/unpublished.json` holds only their names, sums and sizes; `node scripts/deploy/pieces.mjs own <folder>` sends the files from the computer that has them, and reads the sums back.
+
+## When a file is missing
+
+A visitor never stands still for a file. Each one is asked for three times; then a work stays hidden, a room is drawn in its next form or without that skin, a flight of stairs keeps its plain shape, and the clock goes on (`src/metal/engine/without.ts`). Whatever is left out stands in the console as `[metal] goes on without …` and in `engine.without`. For the looks and the walk every such entry is a fault.
+
 ## The order on the day
 
-1. `rooms` and `look` are green, the pictures have been looked at, and what lies in `kept` is committed.
-2. The branch goes to `main`.
-3. `store`, by hand, with the number of the run of `rooms`. It refuses while works of the collection have no file, unless `incomplete` is ticked.
-4. `deploy`, by hand. It stops before the database is touched if the store does not hold this release.
-5. `curl -sI https://great-bell.vercel.app/sutradhar` must not answer 308: that would mean the site was built without `SUTRADHAR_URL`.
-6. Every room is walked once on the live site.
+1. `rooms` and `look` are green, the pictures have been looked at, and what lies in `kept` is committed with the opening (`final-open`) on `site/release`.
+2. `store`, by hand, on `site/release`, with the number of the run of `rooms`. It looks into every file (`dry`) before it sends one, and refuses while works of the collection have no file, unless `incomplete` is ticked. Then the works that lie in no archive, with `pieces.mjs own`.
+3. The list of what nobody can see from the open ways is made on these very files and committed as a file of its own. It holds only for them; without it everything is drawn.
+4. The branch goes to `main`.
+5. `deploy`, by hand. It stops before the database is touched if the store does not hold this release.
+6. `curl -sI https://great-bell.vercel.app/sutradhar` must not answer 308: that would mean the site was built without `SUTRADHAR_URL`.
+7. Every room is walked once on the live site.
 
 ## Not before the opening
 
