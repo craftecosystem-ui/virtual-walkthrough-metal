@@ -4,6 +4,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import type { Post } from '../world/collide'
 import { bytes, json, Lost } from './again'
 import { Ahead, spares } from './ahead'
+import { behindCore } from '../world/behind'
 import { leaveBare } from '../world/bare'
 import * as P from '../world/plan'
 import { onTheWay, TUBE, type Seen } from '../world/sight'
@@ -33,7 +34,7 @@ import type { Sparks } from './keys/sparks'
 import { Air } from './keys/tremble'
 import { bytesOf, oneByOne, recipe } from './keys/warm'
 import { Pictures, type Picture, type Source } from './light'
-import { depthFirst } from './deep'
+import { depthFirst, sparing } from './deep'
 import { jointOf } from './joint'
 import { cellOf, choose, listsOf, metresOf, reach, type ListInfo } from './lists'
 import { BESIDE } from '../world/beside'
@@ -67,7 +68,7 @@ interface Hinge { node: THREE.Object3D; base: THREE.Matrix4; at: THREE.Vector3; 
 interface Gate { node: THREE.Object3D; base: THREE.Matrix4; id: string | null; sunk: number }
 interface Cell { from: number[]; lists: THREE.Object3D[][]; box: THREE.Box3 | null; at: number; ring: Turning | null }
 interface Turning { ring: Ring; swing: Swing; nodes: { node: THREE.Object3D; base: THREE.Matrix4 }[]; way: THREE.Matrix4; back: THREE.Matrix4; at: number; along: Float32Array }
-interface Place { id: string; zones: Set<P.ZoneId>; covers: string[]; turn: THREE.Matrix4; root: THREE.Group; light: Lighting; others: Map<number, Lighting>; shapes: THREE.Object3D[]; cells: Cell[]; rings: Turning[]; motion: Motion | null; coals: Fanned[]; shake: Shake | null; wake: { m: Wake; u: Uniforms; x: number; z: number } | null; air: Air; sparks: THREE.Mesh | null; folk: Folk | null; flames: THREE.Mesh | null; glass: Glass | null; steps: THREE.Mesh[]; outer: THREE.Mesh[]; hinges: Hinge[]; gates: Gate[]; tray: THREE.Object3D[]; until: { node: THREE.Object3D; id: string; cell: Cell | null }[]; cubes: Picture[]; rides: boolean; called: number; open: boolean }
+interface Place { id: string; zones: Set<P.ZoneId>; covers: string[]; turn: THREE.Matrix4; root: THREE.Group; /** Seen by the plan, but the core of the great bell stands before it. */ hid?: boolean; deep?: THREE.Mesh[]; light: Lighting; others: Map<number, Lighting>; shapes: THREE.Object3D[]; cells: Cell[]; rings: Turning[]; motion: Motion | null; coals: Fanned[]; shake: Shake | null; wake: { m: Wake; u: Uniforms; x: number; z: number } | null; air: Air; sparks: THREE.Mesh | null; folk: Folk | null; flames: THREE.Mesh | null; glass: Glass | null; steps: THREE.Mesh[]; outer: THREE.Mesh[]; hinges: Hinge[]; gates: Gate[]; tray: THREE.Object3D[]; until: { node: THREE.Object3D; id: string; cell: Cell | null }[]; cubes: Picture[]; rides: boolean; called: number; open: boolean }
 interface Suite { paned?: Uint8Array | null; apart?: Apart; shades?: Record<string, { uShade: { value: THREE.DataArrayTexture }; uShadeAt: THREE.IUniform; uShadeOf: THREE.IUniform }>; ahead?: ReturnType<typeof merged>; id: string; info: PackedRoom; places: Place[]; state: 'away' | 'coming' | 'here'; pictures: Picture[]; light: Picture | null; lightMetres: number; points: Points[]; seen: number; lost: number; box: THREE.Box3; grids: Grid[]; sky: Picture | null; grain: number; solid: number; freed: number; got: number }
 
 const RAD = Math.PI / 180, FACE: ((s: number, t: number) => V3)[] = [(s, t) => [1, -t, -s], (s, t) => [-1, -t, s], (s, t) => [s, 1, t], (s, t) => [s, -1, -t], (s, t) => [s, -t, 1], (s, t) => [-s, -t, -1]]
@@ -408,7 +409,7 @@ export class House {
         if (fire.length) { p.flames = this.flames.light(fire, p.id, s.id === 'outside', s.info.expose); p.flames.visible = false; if (mirrors(this.e.tier, s.info.polished)) p.flames.traverse((n) => n.layers.enable(LAYER)); p.root.add(p.flames); p.flames.updateMatrixWorld(true) } const cased = Object.keys(s.info.stands ?? {}).map((k) => P.SLOT_BY_ID[k]).filter((q) => q?.case && p.covers.includes(q.room)); if (cased.length) { p.glass = new Glass(cased, p.turn, this.given(p), p.light); p.root.add(p.glass.mesh); p.glass.mesh.updateMatrixWorld(true) } await this.step(s, p, covers); this.hall(s, p, covers); this.close(s, p, covers); this.hang(s, p)
         if (folk && worn && s.info.crowd) { p.folk = new Folk(folk, s.info.crowd, roomMaterial(this.given(p), this.lit(s, p, skin), { value: this.pictures.blank.light }, worn.cover, { value: this.pictures.whole }, null, null, { uFade: { value: new THREE.Vector2(...s.info.crowd.fade) } }), named); p.root.add(p.folk.root); if (mirrors(this.e.tier, s.info.polished)) p.folk.root.traverse((o) => { if (o.name !== 'folk feet') o.layers.enable(LAYER) }) }
         { const j = jointOf(p.tray); if (j) { p.steps.push(j); p.root.add(j); j.matrix.copy(p.root.matrixWorld).invert(); j.updateMatrixWorld(true); p.tray.push(j) } }
-        depthFirst(p.root)
+        p.deep = [...(p.deep ?? []).filter((d) => d.parent), ...depthFirst(p.root)]
       }
       for (const o of scenes) o.traverse((n) => { const m = n as THREE.Mesh; if (m.isMesh) (m.material as THREE.Material).dispose() })
       this.aim(); for (let i = 0; i < (s.info.door ? 4800 : 900) && !this.dead && s.pictures.some((p) => p.short && !p.failed); i++) { await new Promise((r) => setTimeout(r, 25)); this.pictures.stream(8) }
@@ -426,7 +427,7 @@ export class House {
     const shapes = new Set<THREE.BufferGeometry>(), stuffs = new Set<THREE.Material>()
     for (const p of s.places) {
       for (const o of p.shapes) { o.traverse((n) => { const m = n as THREE.Mesh; if (m.isMesh) { shapes.add(m.geometry); stuffs.add(m.material as THREE.Material) } }); o.removeFromParent() }
-      p.others.clear(); p.glass?.dispose(); p.glass = null; for (const m of p.steps) { m.removeFromParent(); m.geometry.dispose(); (m.material as THREE.Material).dispose() } p.steps = []; if (p.flames) { p.flames.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); p.flames.removeFromParent() } if (p.sparks) { p.sparks.geometry.dispose(); p.sparks.removeFromParent() } p.folk?.dispose(); p.folk = null; p.flames = p.sparks = p.motion = p.shake = p.wake = null; p.air.rest(); p.coals = []; p.shapes = []; p.cells = []; p.rings = []; p.outer = []; p.hinges = []; p.tray = []; p.until = []; p.gates = []; p.cubes = []; p.called = 0; p.open = false; p.root.visible = false; for (const k of ['uBeam', 'uBeamC', 'uLow', 'uPer', 'uNear', 'uNearLow', 'uNearPer', 'uNearTone']) delete p.light[k]
+      p.others.clear(); p.glass?.dispose(); p.glass = null; for (const m of p.steps) { m.removeFromParent(); m.geometry.dispose(); (m.material as THREE.Material).dispose() } p.steps = []; if (p.flames) { p.flames.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); p.flames.removeFromParent() } if (p.sparks) { p.sparks.geometry.dispose(); p.sparks.removeFromParent() } p.folk?.dispose(); p.folk = null; p.flames = p.sparks = p.motion = p.shake = p.wake = null; p.air.rest(); p.coals = []; p.deep = undefined; p.shapes = []; p.cells = []; p.rings = []; p.outer = []; p.hinges = []; p.tray = []; p.until = []; p.gates = []; p.cubes = []; p.called = 0; p.open = false; p.root.visible = false; for (const k of ['uBeam', 'uBeamC', 'uLow', 'uPer', 'uNear', 'uNearLow', 'uNearPer', 'uNearTone']) delete p.light[k]
       p.light.uCap.value = this.cubes.in; if (p.light.uCap2) p.light.uCap2.value = this.cubes.in; if (p.light.uCap3) p.light.uCap3.value = this.cubes.in
     }
     for (const g of shapes) g.dispose(); for (const m of stuffs) m.dispose(); for (const g of s.grids) { g.vector.dispose(); g.colour.dispose() } s.grids = []; s.apart?.who.dispose(); s.apart?.list.dispose(); s.apart = undefined; for (const q of Object.values(s.shades ?? {})) q.uShade.value.dispose(); s.shades = undefined; for (const p of s.pictures) this.pictures.give(p); s.pictures = []; s.light = null; s.sky = null; s.points = []; s.solid = 0; s.state = 'away'
@@ -437,12 +438,12 @@ export class House {
     for (const s of this.suites) {
       if (!s.pictures.length) continue; const early = s.state === 'coming' && !!s.info.door, step = (d: number, m: number) => Math.max(0, Math.floor(Math.log2((d * k) / m) + 0.2)); const inside = s.places.some((p) => p.zones.has(here)); let least = 1e9
       for (const q of s.points) {
-        let best = 1e9; for (const p of s.places) { if (!p.root.visible && s.state === 'here') continue; eye.copy(c.position).applyMatrix4(p.light.uFrame.value as THREE.Matrix4); for (let i = 0; i < q.at.length; i += 3) { const d = (q.at[i] - eye.x) ** 2 + (q.at[i + 1] - eye.y) ** 2 + (q.at[i + 2] - eye.z) ** 2; if (d < best) best = d } }
+        let best = 1e9; for (const p of s.places) { if (!p.root.visible && !p.hid && s.state === 'here') continue; eye.copy(c.position).applyMatrix4(p.light.uFrame.value as THREE.Matrix4); for (let i = 0; i < q.at.length; i += 3) { const d = (q.at[i] - eye.x) ** 2 + (q.at[i + 1] - eye.y) ** 2 + (q.at[i + 2] - eye.z) ** 2; if (d < best) best = d } }
         const d = Math.max(0.3, Math.sqrt(best) - s.grain * 0.56), px = d * k; least = Math.min(least, d)
         for (const p of q.colour) { if (early && q.door < 1e8) { const g = step(q.door, Math.min(q.metres[0] / p.w, q.metres[1] / p.h)) + smaller(this.e.tier, p.files !== null); p.gate = p.gateRound === this.round ? Math.min(p.gate, g) : g; p.gateRound = this.round } const w = best > 1e8 ? 99 : p.known ? Math.max(0, Math.floor(Math.log2(px / Math.min(q.metres[0] / p.w, q.metres[1] / p.h)) + 0.2)) + smaller(this.e.tier, p.files !== null) : 5; p.near = p.round === this.round ? Math.min(p.near, d) : d; p.want = p.round === this.round ? Math.min(p.want, w) : w; p.round = this.round }
       }
       if (s.light) { s.light.near = least * 0.5; s.light.want = least > 1e4 ? 99 : s.light.known ? Math.max(0, Math.floor(Math.log2((least * k) / (s.lightMetres / s.light.w)) + 0.4)) : 2 }
-      if (s.sky) { s.sky.near = 1e6; s.sky.want = s.state === 'coming' ? 2 : s.places.some((p) => p.root.visible) ? 0 : 99 }
+      if (s.sky) { s.sky.near = 1e6; s.sky.want = s.state === 'coming' ? 2 : s.places.some((p) => p.root.visible || p.hid) ? 0 : 99 }
       for (const p of s.places[0].cubes) { p.near = least * 0.5; p.want = least > 1e4 ? 99 : inside || early ? 0 : 1 }
       if (early) { if (s.light) { s.light.part = this.partFor(s); s.light.gate = LIGHT_GATE; s.light.want = Math.min(s.light.want, LIGHT_GATE) } for (const p of s.places[0].cubes) p.gate = 0 }
     }
@@ -458,6 +459,8 @@ export class House {
   /** Bells whose outside is not finished: who stands in the open air sees nothing in their place. */
   private raw: ReadonlySet<string> = new Set()
   private get outdoors() { return OUT_OF_DOORS.includes(get().zone) }
+  /** A small bell on the other side of the core: its hull tells where it stands and how wide it is. */
+  private behind(s: Suite, eye: THREE.Vector3) { const id = s.id as P.ZoneId, b = P.PLAN.bells.find((q) => q.id === id), h = s.info.hull; return !!b && !!h && behindCore(eye, b.centre[0], b.centre[1], Math.max(...h.profile.map(([r]) => r)) + 1) }
   private away(s: Suite, p: Place) { const eye = this.e.camera.position.clone().applyMatrix4(p.light.uFrame.value as THREE.Matrix4); return s.box.isEmpty() ? 0 : s.box.distanceToPoint(eye) }
   private seen(s: Suite, p: Place, sees: readonly P.ZoneId[], sight: Seen | null) {
     if (this.outdoors && p.covers.every((c) => this.raw.has(c))) return false
@@ -485,7 +488,7 @@ export class House {
     if (++this.turnWord % 10 === 0) this.aim(); this.pictures.step(dt); this.lend(); this.tall.value = this.e.post.scene.height || 720
     const eye = this.e.camera.position, gong = P.THE_GONG, docked = gong.aloft && gong.still, now = performance.now(), own = this.suites.some((s) => s.id === GONG && s.state === 'here'), hall = get().zone === 'dancer', calm = get().still, local = new THREE.Vector3()
     for (const s of this.suites) for (const p of s.places) {
-      const on = s.state === 'here' && this.seen(s, p, sees, sight); p.root.visible = on; if (!on) { p.air.rest(); continue } s.seen = now
+      const on = s.state === 'here' && this.seen(s, p, sees, sight); p.hid = on && this.behind(s, eye); p.root.visible = on && !p.hid; if (on) s.seen = now; if (!p.root.visible) { p.air.rest(); continue } if (p.deep && this.turnWord % 10 === 0) sparing(p.deep, eye)
       this.swing(p, dt); this.pick(s, p); if (p.outer.length && s.info.hull) { local.copy(eye).applyMatrix4(p.light.uFrame.value as THREE.Matrix4); const n = beneath(s.info.hull, local.x, local.y, local.z) ? 0 : Infinity; for (const m of p.outer) m.geometry.setDrawRange(0, n) } if (p.folk) { const c = this.e.camera; this.view.setFromProjectionMatrix(this.seenBy.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)); p.folk.step(local.copy(eye), reach(this.e.post.scene.height || 720, c.fov), this.view) } if (!calm) p.motion?.tick(this.e.u.uTime.value as number); for (const c of p.coals) c.glow.copy(c.own).multiplyScalar(calm ? 1 : glowOf(c.by, this.e.u.uTime.value as number)); if (p.shake) { local.copy(eye).applyMatrix4(p.light.uFrame.value as THREE.Matrix4); if (calm) p.air.rest(); else { p.air.step(local.x, local.y, local.z, dt); p.shake.uTime.value += dt } p.air.write(p.shake.uVisitor.value, local.x, local.y, local.z) } if (p.sparks) p.sparks.visible = !calm; if (p.flames) p.flames.visible = true; p.glass?.step(this.e.held?.slot.id ?? null, dt); for (const t of p.tray) t.visible = docked && !own
       for (const m of p.steps) if (m.userData.beyond) m.visible = this.halls; else if (m.userData.dusk) { const k = (m.material as THREE.RawShaderMaterial).uniforms.uDusk; k.value = dusk(k.value as number, this.suites.some((q) => q.state === 'here' && q.places.some((r) => r.covers.includes(m.userData.dusk as string))), dt, calm); m.visible = k.value > 0 }
       if (p.wake) this.awake(s, p, local.copy(eye).applyMatrix4(p.light.uFrame.value as THREE.Matrix4), p.zones.has(get().zone), dt, calm)
@@ -496,7 +499,7 @@ export class House {
     const veiled = new Set<string>(this.outdoors ? this.raw : []); if (Math.abs(eye.y) < BEYOND.level && this.halls) for (const c of INNER) veiled.add(c)
     for (const c of this.unbuiltFrom(eye)) veiled.add(c)
     for (const s of this.suites) for (const p of s.places) for (const u of p.until) {
-      const q = this.suites.find((r) => r.id === u.id); u.node.visible = standsIn(u.node, !!q && (q.places.some((r) => r.root.visible) || under(q.info.above, eye.y)), u.cell)
+      const q = this.suites.find((r) => r.id === u.id); u.node.visible = standsIn(u.node, !!q && (q.places.some((r) => r.root.visible || r.hid) || under(q.info.above, eye.y)), u.cell)
       if (q && q.state !== 'here' && p.root.visible && u.node.visible) for (const r of q.places) for (const c of r.covers) veiled.add(c)
     }
     this.e.plain?.veil(veiled)

@@ -5,6 +5,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import sizes from '../content/dims.json'
 import * as P from '../world/plan'
 import type { Piece } from '../world/collection'
+import { behindCore } from '../world/behind'
 import { BESIDE } from '../world/beside'
 import { BELOW, blocksOf, larger, layOut, propOf, roomOver, underOf } from '../world/cases'
 import { RESTS } from '../world/rests'
@@ -155,11 +156,13 @@ export class Works {
   }
   /** The mirror of a polished floor is a smaller picture: a point of it covers more, and each work is drawn into it in the file that is fine enough for such a point. `on`: before the mirror is drawn; without it every work is again as the eye wants it. */
   mirrored(on: boolean) { const k = SHARE[this.e.tier]; if (k) for (const q of this.all) if (q.root.visible) this.present(q, on ? this.step(q, this.apart(q), k) : this.wants(q)) }
+  /** Whether the core of the great bell stands before a work of the ground floor, with its stand. */
+  private behind(q: Placed) { return q.slot.y < 6 && q.slot.y > -1 && behindCore(this.e.camera.position, q.slot.x, q.slot.z, q.radius + 1) }
   /** Set while a picture is made to be shared: works that belong to their room only are not in it. */
   forShow = false
   show(sees: readonly P.ZoneId[], all = false) {
     const p = this.e.camera.position, away = this.forShow || this.e.film.playing
-    for (const q of this.all) { const d = Math.hypot(q.slot.x - p.x, q.slot.z - p.z); q.root.visible = !!(q.far || q.near || q.full) && (all || sees.includes(q.slot.zone)) && d < SIGHT && !(away && roomOnly(q.piece.id)); if (q.root.visible) { this.present(q, this.wants(q)); if (d < FOOT) this.tread(q) } if (q.foot_?.mesh) q.foot_.mesh.visible = q.root.visible && d < FOOT * 1.5 && this.e.held !== q }
+    for (const q of this.all) { const d = Math.hypot(q.slot.x - p.x, q.slot.z - p.z); q.root.visible = !!(q.far || q.near || q.full) && (all || sees.includes(q.slot.zone)) && d < SIGHT && !(away && roomOnly(q.piece.id)) && !this.behind(q); if (q.root.visible) { this.present(q, this.wants(q)); if (d < FOOT) this.tread(q) } if (q.foot_?.mesh) q.foot_.mesh.visible = q.root.visible && d < FOOT * 1.5 && this.e.held !== q }
     for (const [id, m] of this.props) m.visible = !!(this.large.get(id) ?? this.placed.get(id.slice(0, -1)))?.root.visible
   }
   private near(q: Placed, sees: readonly P.ZoneId[]) { return sees.includes(q.slot.zone) || Math.hypot(q.slot.x - this.e.camera.position.x, q.slot.y - this.e.camera.position.y, q.slot.z - this.e.camera.position.z) < 30 }

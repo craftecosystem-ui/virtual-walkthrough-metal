@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as THREE from 'three'
-import { depthFirst, isSolid } from '../../src/metal/engine/deep'
+import { depthFirst, isSolid, sparing } from '../../src/metal/engine/deep'
 
 const stuff = (o: THREE.ShaderMaterialParameters = {}) => new THREE.RawShaderMaterial(o), mesh = (m = stuff(), g: THREE.BufferGeometry = new THREE.BoxGeometry()) => new THREE.Mesh(g, m)
 
@@ -35,4 +35,8 @@ test('the shapes are not counted twice', () => {
   const [d] = depthFirst(mesh()), render = { calls: 5, triangles: 112 }
   d.onAfterRender({ info: { render } } as unknown as THREE.WebGLRenderer, new THREE.Scene(), new THREE.Camera(), d.geometry, d.material as THREE.Material, null as unknown as THREE.Group)
   assert.deepEqual(render, { calls: 4, triangles: 100 })
+})
+
+test('what fills little of the picture is drawn once only, and again twice when one comes near', () => {
+  const m = mesh(); m.position.set(0, 0, -40); m.updateMatrixWorld(true); const l = depthFirst(m), eye = new THREE.Vector3(); sparing(l, eye); assert.equal(l[0].visible, false); eye.set(0, 0, -37); sparing(l, eye); assert.equal(l[0].visible, true); assert.equal(m.visible, true)
 })

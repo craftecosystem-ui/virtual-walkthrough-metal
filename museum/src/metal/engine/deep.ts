@@ -27,3 +27,10 @@ export function depthFirst(root: THREE.Object3D): THREE.Mesh[] {
     d.matrixAutoUpdate = d.matrixWorldAutoUpdate = false; d.matrixWorld = m.matrixWorld; m.add(d); return d
   })
 }
+
+const at = new THREE.Vector3()
+/** A copy costs a call of its own and spares the reckoning of what lies behind it. What fills little of the picture hides little: far and small things go without, and the picture is the same with and without them. */
+export const SMALL = 1 / 6
+export function sparing(copies: readonly THREE.Mesh[], eye: THREE.Vector3) {
+  for (const d of copies) { const g = d.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); const s = g.boundingSphere!; d.visible = s.radius * d.matrixWorld.getMaxScaleOnAxis() > SMALL * at.copy(s.center).applyMatrix4(d.matrixWorld).distanceTo(eye) }
+}
