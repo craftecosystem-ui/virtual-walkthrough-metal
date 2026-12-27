@@ -30,7 +30,7 @@ export default function Raise({ onDone }: GameProps) {
   /** A button that works as long as it is held, by finger, mouse or key. */
   const held = (f: (on: boolean) => void) => ({ onPointerDown: (e: React.PointerEvent) => { e.currentTarget.setPointerCapture?.(e.pointerId); f(true) }, onPointerUp: () => f(false), onPointerCancel: () => f(false), onClick: (e: React.MouseEvent) => { if (e.detail === 0) { f(true); setTimeout(() => f(false), 1600) } } })
   return (
-    <Table host={host} scene={scene} keys={keys} trouble={trouble} again={again} how={fire ? r('raise.how.soften') : v.step === 'show' ? r('raise.show') : r(`raise.how.${v.step}`)}
+    <Table host={host} scene={scene} untimed={r('raise.untimed')} keys={keys} trouble={trouble} again={again} how={fire ? r('raise.how.soften') : v.step === 'show' ? r('raise.show') : r(`raise.how.${v.step}`)}
       foot={v && !v.done && v.step !== 'soften' && <button type="button" className={`st-btn${v.enough ? ' st-btn--lit' : ''}`} disabled={!v.enough || v.busy} onClick={() => scene?.next()}>{g('strike.next')}</button>}
       bench={v && <>
         {!v.done && <div className="gm-row gk-do">
