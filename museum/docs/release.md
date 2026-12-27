@@ -93,9 +93,18 @@ Still open:
 
 ## The packings until then
 
-1. 27 December: Sky, House, Bidri, Bronze, Voice and Body with their new groups, the Crown's floor, the lamps of Gold and the Market.
-2. 28 December, in the morning: the works of the ninth round, Market, Copper, Brass, Silver, Round and Lamp.
-3. The last one, once the gong, the flights, the last steps and the Lip are baked. This one is walked on an ordinary graphics card, gets all seven looks and is released.
+Quality and the number of works go before the hour: no room goes out with a former bake to save time. A packing before the last one is a trial, to find faults early. Only the one that holds all of this is final:
+
+- the whole Lip with its 26 places, together with the Outside whose walk lies lower under it (never one without the other)
+- the gong and the shaft, the flights of stairs and the last steps
+- the Lamp's group, cured of its black slabs, with the two exchanges of places
+- House with its north hall, the Market with its counters and its west stands, Iron with its two stands
+- Brass, Copper, Silver, the Round and the Bronze with their newest groups and lamp lists
+- every work proven, and no stand empty
+- the panel, the menu, the map and the home page like those of the stone museum
+- the opening commit (`final-open`): the storeys under `finished`, the lists of the curators, and the files of `kept` in the same step, because the tests hold them against each other
+
+It is walked on an ordinary graphics card, every open storey is reached on foot or by the gong, it gets all seven looks and is released.
 
 ## The order on the day
 
