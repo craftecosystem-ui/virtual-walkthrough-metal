@@ -26,3 +26,9 @@ test('what is modelled after everyday forms says so in its own storey only, and 
   const forms = OURS.filter((o) => o.says === 'ours.forms'), yes = () => true; assert.deepEqual(forms.map((o) => o.room), ['voice-east', 'voice-east', 'body-east']); assert.ok(forms.every((o) => o.among))
   for (const o of forms) { const at = { x: o.x, y: o.y, z: o.z + o.r + 1 }; assert.equal(oursAt(at, 0, yes)?.says, 'ours.forms'); assert.equal(oursAt({ ...at, y: o.y + 10 }, 0, yes), undefined); assert.equal(facesNear(at, 0, { x: o.x, z: o.z + o.r }), true); assert.equal(facesNear(at, Math.PI, o), false) }
 })
+test('the steps on the table in Bidri say that they were modelled, beside a work on the same table', () => {
+  assert.equal(en['ours.steps'], 'The steps of the work, modelled for this museum')
+  const o = OURS.find((x) => x.says === 'ours.steps')!, yes = () => true, west = -Math.PI / 2; assert.equal(o.room, 'bidri')
+  const own = json('src/metal/world/drawn.json').stands.find((s: { id: string }) => s.id === 'bidri-12'); assert.equal(own.on, 'bidri-table'); assert.ok(Math.hypot(own.x - o.x, own.z - o.z) < o.r)
+  assert.equal(oursAt({ x: 29.3, y: 0, z: -15 }, west, yes)?.says, 'ours.steps'); assert.equal(oursAt({ x: 29.3, y: 0, z: -15 }, -west, yes), undefined); assert.equal(oursAt({ x: 31, y: 0, z: -15 }, west, yes), undefined)
+})

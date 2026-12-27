@@ -228,6 +228,7 @@ export const en = {
   'near.browse': 'Go in',
   'ours.vessel': 'Made for this museum to show how a vessel is raised; not a historical object.',
   'ours.forms': 'Modelled for this museum after everyday forms',
+  'ours.steps': 'The steps of the work, modelled for this museum',
   'jump.button': 'Jump',
   'lamp.more': 'More light',
   'lamp.own': 'Your own lamp',

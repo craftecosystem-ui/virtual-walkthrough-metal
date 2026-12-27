@@ -6,6 +6,7 @@ export const OURS: readonly { room: string; says: Key; x: number; z: number; r: 
   { room: 'copper', says: 'ours.vessel', x: -14.62, z: 35.29, r: 1.47, y: 0 },
   { room: 'voice-east', says: 'ours.forms', x: 9.62, z: -18.21, r: 1.5, y: 29.8, among: true },
   { room: 'voice-east', says: 'ours.forms', x: 11.73, z: -13.98, r: 0.44, y: 29.8, among: true },
+  { room: 'bidri', says: 'ours.steps', x: 27.45, z: -15, r: 1.2, y: 0 }, // the old base of a water pipe stands among the steps: it has its own label when it is pointed at
   { room: 'body-east', says: 'ours.forms', x: 12.24, z: -9.04, r: 1.86, y: 40.4, among: true },
 ]
 const NEAR = 1.6
