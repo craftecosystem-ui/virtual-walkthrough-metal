@@ -207,7 +207,7 @@ function Rooms({ here, shown, choose, works, hot, onHot, go }: { here: FloorId; 
     <ul className="mm-floors" aria-label={t('map.floors')}>
       {RIM.map((f) => {
         const mine = shown === f.id, n = count(works.filter((w) => w.floor === f.id))
-        return <li key={f.id}><button type="button" className="mm-floor" data-floor={f.id} data-shut={!OPEN[f.id] || undefined} aria-expanded={mine} onClick={() => choose(f.id)}><span className="ui-kicker">{t(floorKey(f.id))}</span><small>{here === f.id ? t('plan.here') : OPEN[f.id] ? n : t('map.shut')}</small></button>
+        return <li key={f.id}><button type="button" className="mm-floor" data-floor={f.id} data-shut={!OPEN[f.id] || undefined} aria-expanded={mine} onClick={() => choose(f.id)}><span className="ui-kicker">{t(floorKey(f.id))}</span><small>{here === f.id ? t('plan.here') : OPEN[f.id] ? n || t('map.noWorks') : t('map.shut')}</small></button>
           {mine && <>{!OPEN[f.id] && f.id !== 'crown' && <p className="st-hint">{t('map.ways')}</p>}{rooms}</>}</li>
       })}
     </ul>

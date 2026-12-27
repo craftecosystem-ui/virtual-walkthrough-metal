@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { fitRim } from '../../src/metal/ui/planNames'
+import { fitRim, northOf } from '../../src/metal/ui/planNames'
 
 const css = (f: string) => readFileSync(`src/metal/ui/${f}.css`, 'utf8')
 test('every name on the rim of the map has room in its field, and few are set smaller', () => {
@@ -12,4 +12,16 @@ test('every name on the rim of the map has room in its field, and few are set sm
 })
 test('the bar of a work is moved clear of the map from right to left as well: its rule knows how wide the map is', () => {
   const rule = /\.ui-prompt\.is-visible \{([^}]*)\}/.exec(css('rtl'))?.[1] ?? ''; assert.match(rule, /--clear: calc\(/); assert.match(rule, /var\(--clear\)/)
+})
+test('the word for north is large enough to be read under the arrow of the map, or the arrow stands alone', () => {
+  for (const f of readdirSync('src/metal/i18n/words').filter((n) => n.endsWith('.json'))) { const n = northOf(JSON.parse(readFileSync(`src/metal/i18n/words/${f}`, 'utf8')).text['map.north']); assert.ok(n === 0 || (n >= 4.5 && n <= 6.5), f) }
+  assert.equal(northOf('N'), 6.5)
+})
+test('what leaves room for the open map knows the card it has now', () => {
+  assert.doesNotMatch(css('GongCard') + css('rtl') + css('stone-ui'), /mm-card|--mm-w/); assert.match(css('GongCard'), /:has\(\.ui-map:not\(\[hidden\]\) \.ui-map__card\)/)
+  assert.match(readFileSync('src/metal/sutradhar/look.ts', 'utf8'), /\.ui-map__dot/)
+})
+test('the numbers the stylesheet reads about the toolbar, the name of the room and the hints are measured', () => {
+  const c = readFileSync('src/metal/ui/column.ts', 'utf8'); for (const k of ['--bar-w', '--bar-h', '--under', '--hint-h']) { assert.ok(c.includes(`'${k}'`), k); assert.ok(css('stone-ui').includes(`var(${k}`), k) }
+  const h = readFileSync('src/metal/ui/Hud.tsx', 'utf8'); for (const k of ['useNameBox(ref)', 'useHintHeight(ref', 'useClearOfJump(ref']) assert.ok(h.includes(k), k)
 })
