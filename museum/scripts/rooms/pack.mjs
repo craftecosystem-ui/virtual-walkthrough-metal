@@ -27,6 +27,7 @@ import { finest, partOf, readPart } from './part.mjs'
 import { atLeast, litUnder } from './people.mjs'
 import { rimmed, shaded, unlamped } from './rim.ts'
 import { seenFrom } from './seen.mjs'
+import { without as leave, points, tiles } from './rings.mjs'
 import { stepOf, steps } from './small.mjs'
 import { mine } from './shares.mjs'
 import sharp from 'sharp'
@@ -71,14 +72,16 @@ const facts = (doc) => {
   return { bounds: { min: min.map((x) => +x.toFixed(3)), max: max.map((x) => +x.toFixed(3)) }, tris, lit, solid }
 }
 
-const shape = async (name) => {
-  const doc = await io.read(path.join(dir, name)), f = facts(doc)
+/** What turns about the great bell becomes a small piece of its own: whoever stands in the crown gets it without the rest of the open air. */
+const rings = room.turns && room.lists && want('shape') && want('light') && !flag('as-baked') ? room.turns : null, light1 = rings && points(16, 8)
+const shape = async (name, own = false) => {
+  const doc = await io.read(path.join(dir, name)), whole = facts(doc); if (rings) leave(doc, rings, own); const f = rings ? { ...facts(doc), bounds: whole.bounds, lit: whole.lit } : whole; if (own) light1.move(doc)
   for (const [skin, most] of flag('as-baked') ? [] : Object.entries(room.seams ?? {})) { let n = 0; for (const p of new Set(doc.getRoot().listMeshes().flatMap((m) => m.listPrimitives()))) if (p.getMaterial()?.getName() === skin) { const a = p.getAttribute('NORMAL'), r = closed(p.getAttribute('POSITION').getArray(), a.getArray(), most); a.setArray(r.normal); n += r.changed } if (n) say(`${name}: ${n} normals joined at the seams of "${skin}", up to ${most}°`) }
   for (const g of flag('as-baked') ? [] : room.without ?? []) { const l = []; for (const node of doc.getRoot().listNodes()) for (const p of node.getMesh()?.listPrimitives() ?? []) { if (!g.skins.includes(p.getMaterial()?.getName())) continue; const a = p.getAttribute('POSITION'), m = new THREE.Matrix4().fromArray(node.getWorldMatrix()), v = new THREE.Vector3(), e = [], at = new Float32Array(a.getCount() * 3); for (let i = 0; i < a.getCount(); i++) v.fromArray(a.getElement(i, e)).applyMatrix4(m).toArray(at, i * 3); const ix = p.getIndices(), r = without(at, ix.getArray(), g.box); if (!r.tris) continue; ix.setArray(new (ix.getArray().constructor)(r.index)); l.push(`${r.pieces} pieces of "${node.getName()}", ${r.tris} triangles`) } say(`${name}: left out, ${g.what}: ${l.join('; ') || 'nothing found'}`) }
   for (const m of doc.getRoot().listMaterials()) m.setExtras({ skin: m.getName() })
   await doc.transform(dedup(), weld(), prune({ keepAttributes: true, keepLeaves: true, keepExtras: true }), meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 16, quantizeNormal: 12, quantizeTexcoord: 16, quantizationVolume: 'scene' }))
-  const out = await io.writeBinary(doc), file = put(OUT, name.replace('.glb', ''), 'glb', out)
-  say(`${name}: ${f.tris.toLocaleString('en')} triangles, ${mb(out.length)}`); sizes[name] = out.length
+  const out = await io.writeBinary(doc), file = put(OUT, `${own ? 'rings-' : ''}${name.replace('.glb', '')}`, 'glb', out)
+  say(`${name}${own ? ', the rings alone' : ''}: ${f.tris.toLocaleString('en')} triangles, ${mb(out.length)}`); sizes[`${own ? 'rings ' : ''}${name}`] = out.length
   return { file: url(`rooms/${id}`, file), tris: f.tris, bounds: f.bounds, lit: f.lit, solid: f.solid }
 }
 
@@ -93,7 +96,8 @@ if (want('shape')) { const a = await shape('room.glb'); lit = a.lit; solid = a.s
   if (room.door) { const open = seenFrom(a.solid.filter((p) => !p.node.startsWith('door')), room.door), shut = seenFrom(a.solid, room.door); change.door = Object.fromEntries(Object.keys(shut).map((n) => [n, open[n] && shut[n] ? Math.min(open[n].near, shut[n].near) : ((open[n] ?? shut[n])?.near ?? null)])) }
   const fileOf = (name) => (name === 'mid' && room.middle ? room.middle : `${name}.glb`)
   for (const name of ['mid', 'distant', 'far']) { if (has(fileOf(name))) { const b = await shape(fileOf(name)); Object.assign(change, { [name]: b.file, [`${name}Tris`]: b.tris }) } else Object.assign(change, { [name]: undefined, [`${name}Tris`]: undefined }) }
-  if (room.lists) { const names = room.lists.files, files = [], cells = new Set(); for (const f of names) { files.push(f === 'room.glb' ? change.glb : f === 'far.glb' ? change.far : (await shape(f)).file); for (const n of (await io.read(path.join(dir, f))).getRoot().listNodes()) if (n.getMesh() && n.getName().includes('@')) cells.add(n.getName().split('@').at(-1)) } change.lists = { files, cells: cellsOf(room.lists, [...cells]) } }
+  if (room.lists) { const names = room.lists.files, files = [], cells = new Set(); for (const f of names) { files.push(f === 'room.glb' ? change.glb : f === 'far.glb' ? change.far : (await shape(f)).file); for (const n of (await io.read(path.join(dir, f))).getRoot().listNodes()) if (n.getMesh() && n.getName().includes('@')) cells.add(n.getName().split('@').at(-1)) } change.lists = { files, cells: cellsOf(room.lists, [...cells]) }
+    if (rings) { const own = [], all = change.lists.cells, most = Object.values(all).reduce((a, b) => a.map((x, i) => Math.max(x, b[i]))); for (const f of names) own.push((await shape(f, true)).file); change.rings = { glb: own[names.indexOf('room.glb')], lists: { files: own, cells: Object.fromEntries(Object.keys(rings).map((c) => [c, all[c] ?? most])) }, turns: rings }; change.lists.cells = Object.fromEntries(Object.entries(all).filter(([c]) => !rings[c])) } }
   else if (room.steps && change.mid && change.far) change.lists = { files: [change.glb, change.mid, change.far], cells: cellsFromSteps(told('steps'), widths((await io.read(path.join(dir, 'room.glb'))).getRoot().listNodes())) }
   else change.lists = undefined }
 
@@ -109,6 +113,7 @@ if (want('light') && has('light.npy')) {
     say(`light calmed on ${calm.skins.length} skins: ${((100 * c.changed) / c.points).toFixed(0)} % of ${c.points.toLocaleString('en')} points changed, by ${(100 * c.moved).toFixed(0)} % in the mean, over ${(100 * c.reach).toFixed(0)} cm in the mean; neighbours differ by ${calm.skins.map((k) => `${k} ${(100 * was[k].half).toFixed(0)} > ${(100 * is[k].half).toFixed(0)} %`).join(', ')}`) }
   const { levels, used, black } = lightLevels(map, lit), packed = join(await Promise.all(levels.map(async (l) => [await hdr(l.rgb, l.w, l.h, 2)])), map.w, map.h), e = await near(packed, 0, 0, levels[0].rgb, map.w, map.h)
   change.light = url(`rooms/${id}`, put(OUT, 'light', 'ktx2', packed)); sizes.light = packed.length
+  if (rings) { const small = tiles(light1, levels[0]), l = lightLevels(small, [{ uv: light1.uv(), index: Uint32Array.from({ length: light1.count * 3 }, (_, i) => Math.floor(i / 3)) }]).levels, file = join(await Promise.all(l.map(async (q) => [await hdr(q.rgb, q.w, q.h, 2)])), small.w, small.h); change.rings.light = url(`rooms/${id}`, put(OUT, 'rings-light', 'ktx2', file)); say(`the rings: ${light1.count} points of the light, ${mb(file.length)}`) }
   say(`light: ${map.w} × ${map.h}, ${(used * 100).toFixed(0)} % used, ${(black * 100).toFixed(2)} % of it black, ${mb(packed.length)}, off by ${(e.mean * 100).toFixed(2)} % in the mean`)
 }
 
@@ -214,7 +219,7 @@ if (want('skins')) {
 
 index(ROOMS, (v) => {
   const was = v.rooms[id] ?? {}, names = { ...(was.skins ?? {}), ...(change.names ?? {}) }; delete change.names
-  v.rooms[id] = { ...was, archive: archiveOf(id), covers: room.covers, hull: room.hull, lamps: room.lamps ?? [], moves: room.moves ?? {}, waits: waiting.includes(id) || undefined, stands: room.stands ?? {}, ...(room.outer && { outer: room.outer }), ...(room.bend && { bend: room.bend }), ...(room.shut && { shut: room.shut }), ...(room.expose !== undefined && { expose: room.expose }), gleams: gleamsOf(room.skins), ...(room.aims !== undefined && { aims: room.aims }), ...(room.polished && { polished: room.polished }), ...(room.wakes && { wakes: room.wakes }), ...(room.above !== undefined && { above: room.above }), ...(room.pit !== undefined && { pit: room.pit }), ...(room.beams && { beams: room.beams }), forWorks: room.forWorks, ...(room.turned && { turned: room.turned }), motion: told('motion'), blocked: room.blocked?.length ? room.blocked.flatMap((b) => { if (!isOutline(b)) throw new Error(`blocked: "${b.what}" is no outline`); return discsOf(b) }) : undefined, planted: room.planted?.length ? room.planted.map(plotOf) : undefined, ...(room.turns && { turns: room.turns }), ...(room.sees && { sees: room.sees }), ...(room.from && { from: room.from }), alone: room.alone || undefined, dusk: room.dusk?.length === 3 ? room.dusk : undefined, ...change, skins: Object.fromEntries(Object.entries(names).filter(([n]) => room.skins?.[n] !== undefined)) }
+  v.rooms[id] = { ...was, archive: archiveOf(id), covers: room.covers, hull: room.hull, lamps: room.lamps ?? [], moves: room.moves ?? {}, waits: waiting.includes(id) || undefined, stands: room.stands ?? {}, ...(room.outer && { outer: room.outer }), ...(room.bend && { bend: room.bend }), ...(room.shut && { shut: room.shut }), ...(room.expose !== undefined && { expose: room.expose }), gleams: gleamsOf(room.skins), ...(room.aims !== undefined && { aims: room.aims }), ...(room.polished && { polished: room.polished }), ...(room.wakes && { wakes: room.wakes }), ...(room.above !== undefined && { above: room.above }), ...(room.pit !== undefined && { pit: room.pit }), ...(room.beams && { beams: room.beams }), forWorks: room.forWorks, ...(room.turned && { turned: room.turned }), motion: told('motion'), blocked: room.blocked?.length ? room.blocked.flatMap((b) => { if (!isOutline(b)) throw new Error(`blocked: "${b.what}" is no outline`); return discsOf(b) }) : undefined, planted: room.planted?.length ? room.planted.map(plotOf) : undefined, turns: rings ? undefined : room.turns, ...(room.sees && { sees: room.sees }), ...(room.from && { from: room.from }), alone: room.alone || undefined, dusk: room.dusk?.length === 3 ? room.dusk : undefined, ...change, skins: Object.fromEntries(Object.entries(names).filter(([n]) => room.skins?.[n] !== undefined)) }
   const bare = halfPacked(v.rooms[id].skins, v.skins); if (bare.length) { console.error(`\nNOT PACKED: ${id} has skins without the pictures for a machine without the helpers:\n- ${bare.join('\n- ')}\nPack its skins again (--skins).\n`); process.exit(1) }
   const r = v.rooms[id], shapes = [...new Set([r.glb, r.mid, r.distant, r.far, ...(r.lists?.files ?? []), r.crowd?.file])].filter(Boolean), all = [...shapes, r.light, r.flames?.file, r.sky?.file, ...(r.captures ?? []).map((c) => c.file), ...new Set(Object.values(r.skins).flatMap((k) => ['colour', 'normal', 'orm'].map((x) => v.skins[k]?.[x])))].filter(Boolean)
   const sum = (l) => [...new Set(l)].reduce((s, f) => { const p = path.join(PUBLIC, f); return s + (fs.existsSync(p) ? weigh(p) : 0) }, 0), rest = [...shapes, r.light, r.flames?.file, ...(r.captures ?? []).map((c) => c.file)].filter(Boolean)
