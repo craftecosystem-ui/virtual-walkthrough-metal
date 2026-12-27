@@ -237,6 +237,7 @@ export const en = {
   'ours.vessel': 'Made for this museum to show how a vessel is raised; not a historical object.',
   'ours.forms': 'Modelled for this museum after everyday forms',
   'ours.steps': 'The steps of the work, modelled for this museum',
+  'ours.path': 'Modelled for this museum: the path of the sun, with the sun, the moon and five planets in their places on 29 December 2026 at 18:00, Indian time. The twelve signs are those of the Indian reckoning, counted by the stars and not by the seasons.',
   'jump.button': 'Jump',
   'lamp.more': 'More light',
   'lamp.own': 'Your own lamp',
@@ -819,7 +820,7 @@ export const ROOMS: Record<ZoneId, { line: string; about: string }> = {
   },
   hours: {
     line: 'Dials and clocks',
-    about: 'The west half of the sixth ring. Dials and clocks stand here. A steel plate is pierced where bright stars are, and its lamp lays them on the floor.',
+    about: 'The west half of the sixth ring. Dials and clocks stand here. A steel plate is pierced where bright stars are, and its lamp lays them on the floor. On the west wall runs the path of the sun, with the sky of 29 December 2026 at 18:00, Indian time. Mercury stands beyond the sun that evening: it is the silver bead on the sun’s face. Rahu and Ketu, the two points where the moon’s path crosses the sun’s, have no body; they lie in Makara and in Karka.',
   },
   fire: {
     line: 'Where metal is melted',
