@@ -7,7 +7,8 @@ and asks for every corner and every middle of a face of the FINISHED room whethe
   python places.py keep <room.web or room.glb as baked> <places.npy>      beside light.npy, before the bake: three corners of each face, x y z u v
   python places.py check <finished room.glb> <places.npy, room.web or room.glb as baked> [more of them ...]
                                                                           ends with 1 where a corner lies wrong; a face whose light none of them has drawn is told apart
-  options: --size 2048 points of the picture; --move .03 metres a corner may have been moved on purpose (rounder ribs, a bed lifted); --new ok where faces without a baked shape are expected
+  options: --lent <mesh>:<faces> so many faces of that mesh take the light of another piece on purpose
+           --size 2048 points of the picture; --move .03 metres a corner may have been moved on purpose (rounder ribs, a bed lifted); --new ok where faces without a baked shape are expected
 """
 import json
 import struct
@@ -106,8 +107,16 @@ def wrong(q, at, move=.03):
     return best, best > move + 2.5 * np.clip(point, 0, .25)[:, None]
 
 
+def kept(q, was):
+    """Faces whose three corners lie, in the room and in the picture, just where a corner of the baked shapes lay. They fit whatever else shares their points: a few charts lie over one another in some bakes, and that is a matter of the bake."""
+    from scipy.spatial import cKDTree
+    put = np.array([1, 1, 1, 100, 100], np.float32)                        # a tenth of a millimetre, a millionth of the picture
+    d = cKDTree(np.unique(was.reshape(-1, 5), axis=0) * put).query(q.reshape(-1, 5) * put, distance_upper_bound=3e-4)[0]
+    return np.isfinite(d).reshape(-1, 3).all(1)
+
+
 def main(argv):
-    opt = {k: argv[argv.index(k) + 1] for k in ("--size", "--move", "--new") if k in argv}
+    opt = {k: argv[argv.index(k) + 1] for k in ("--size", "--move", "--new", "--lent") if k in argv}
     args = [a for i, a in enumerate(argv) if not a.startswith("--") and (i == 0 or argv[i - 1] not in opt)]
     if args[0] == "keep":
         q = faces(args[1])[1]
@@ -118,7 +127,11 @@ def main(argv):
     name, q = faces(args[1])
     d = bad = None
     for f in args[2:]:
-        a, b = wrong(q, drawn(faces(f)[1], n), move)
+        was = faces(f)[1]
+        a, b = wrong(q, drawn(was, n), move)
+        same = (b | np.isnan(a)).any(1)                                    # only what looks wrong is asked again
+        same[same] = kept(q[same], was) if same.any() else False
+        a[same], b[same] = 0, False
         if d is None:
             d, bad = a, b
         else:                                                              # each piece holds to the one of them that fits it
@@ -132,6 +145,12 @@ def main(argv):
         if bad[k].any() or none[k].any():
             far = d[k][bad[k]]
             print(f"  {m}: {int(bad[k].sum())} of {d[k].size} wrong" + (f", up to {far.max():.2f} m, middle {np.median(far):.2f} m" if len(far) else "") + (f"; {int(none[k].sum())} without light" if none[k].any() else ""))
+    lent = dict([opt["--lent"].split(":")]) if "--lent" in opt else {}
+    for m, most in lent.items():
+        k = (name == m) & (bad | none).any(1)
+        if k.sum() <= int(most):
+            print(f"  {m}: {int(k.sum())} faces with the light of another piece, {most} allowed")
+            bad[k], none[k] = False, False
     fail = bad.any() or none.any() and opt.get("--new") != "ok"
     print("THE LIGHT DOES NOT FIT THE SHAPES" if fail else "the light fits the shapes")
     return int(fail)

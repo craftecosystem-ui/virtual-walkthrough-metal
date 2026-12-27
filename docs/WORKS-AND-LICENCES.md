@@ -34,8 +34,8 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Body | 58 | 25 | 33 | 0 | 0 |
 | Sky | 31 | 22 | 9 | 0 | 0 |
 | Voice | 48 | 13 | 35 | 0 | 14 |
-| Round | 8 | 4 | 3 | 1 | 2 |
-| Lip | 7 | 2 | 2 | 3 | 0 |
+| Round | 9 | 4 | 3 | 2 | 2 |
+| Lip | 6 | 2 | 2 | 2 | 0 |
 | **All** | **524** | **270** | **250** | **4** | **80** |
 
 <!-- /works:count -->
