@@ -4,6 +4,9 @@ import { test } from 'node:test'
 import * as THREE from 'three'
 import { wideOf } from '../../src/metal/engine/panes'
 import { below, mirrors, OPENED, POLISH, SHARE } from '../../src/metal/engine/polish'
+import { THE_GONG, zoneOf } from '../../src/metal/world/plan'
+
+const GONG_R = 7.6
 
 const eye = () => { const c = new THREE.PerspectiveCamera(60, 16 / 9, 0.12, 14000); c.position.set(3, 1.62, 5); c.lookAt(1, 0.9, -2); c.updateMatrixWorld(true); return c }
 const seen = (c: THREE.PerspectiveCamera, p: THREE.Vector3) => { const q = new THREE.Vector4(p.x, p.y, p.z, 1).applyMatrix4(c.matrixWorldInverse).applyMatrix4(c.projectionMatrix); return { x: q.x / q.w, y: q.y / q.w, z: q.z / q.w } }
@@ -34,4 +37,12 @@ test('a polished floor lies where its room lies, or it would mirror nothing', ()
 test('lamps that stand in the mirrored picture give the floor no second gleam, and small ones stay out of it', () => {
   const b = (l: number, w: number) => ({ at: [0, 2, 0], to: [0, 0, 0], power: [9, 9, 9], size: [l, w], spread: 120 }) as never; assert.equal(wideOf([b(1, 0.3), b(0.05, 0.05), b(0.12, 0.12)]).length, 2)
   const m = readFileSync('src/metal/engine/metal.ts', 'utf8'); assert.match(m, /#ifdef MIRRORED\n {2}\{float seen_=1\.-step\(\.5,uBelowAt\.z\)/)
+})
+test('the plate of the gong is mirrored where the gong is, and found where its room holds it', () => {
+  const p = readFileSync('src/metal/engine/polish.ts', 'utf8'), h = readFileSync('src/metal/engine/house.ts', 'utf8'), gong = JSON.parse(readFileSync('scripts/rooms/added.json', 'utf8')).gong.polished
+  assert.equal(gong.rides, true); assert.ok(p.includes('layers.set(rides ? RIDES : LAYER)') && p.includes('.set(1 / w, 1 / h, 1, held)')); assert.ok(h.includes('y: f.y + P.THE_GONG.y, held: f.y'))
+})
+test('on the gong its plate has the one mirror, a step off it the floor of the storey', () => {
+  const y = THE_GONG.y, r = GONG_R; assert.equal(zoneOf({ x: 0, y: y + 1.62, z: r }, { x: 0, y, z: r }), 'gong')
+  for (const s of THE_GONG.stops) if (Math.abs(s.y - y) < 0.1) assert.notEqual(zoneOf({ x: 0, y: y + 1.62, z: 14 }, { x: 0, y, z: 14 }), 'gong')
 })

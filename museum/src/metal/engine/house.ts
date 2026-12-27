@@ -26,7 +26,8 @@ import { builtAt, closet, DARK, dimmed, ends, inAir, keepsOf, leaves, LID, lid, 
 import { levelAt } from './foot'
 import { doorway, dusk, duskOf, dusky } from './dusk'
 import { OPEN_AIR } from './plain'
-import { LAYER, HIGH, mirrors, type Polished } from './polish'
+import { LAYER, HIGH, RIDES, mirrors, type Polished } from './polish'
+import { between } from './storeys'
 import { paneSeen, panesOf, panesShown, wideOf } from './panes'
 import { Wake } from './wake'
 import { glowOf, Motion, type Moving } from './keys/motion'
@@ -66,9 +67,11 @@ interface Index { rooms: Record<string, PackedRoom>; skins: Record<string, Packe
 interface Points { colour: Picture[]; metres: [number, number]; at: Float32Array; door: number }
 interface Hinge { node: THREE.Object3D; base: THREE.Matrix4; at: THREE.Vector3; axis: THREE.Vector3; turn: number; door: boolean; waits: string | null; open: number; world: THREE.Vector3 }
 interface Gate { node: THREE.Object3D; base: THREE.Matrix4; id: string | null; sunk: number }
+/** So high above the plate of the gong the shaft is drawn a second time; what is higher the panorama shows. */
+const TALL = 7
 interface Cell { id: string; from: number[]; lists: THREE.Object3D[][]; box: THREE.Box3 | null; at: number; ring: Turning | null }
 interface Turning { ring: Ring; swing: Swing; nodes: { node: THREE.Object3D; base: THREE.Matrix4 }[]; way: THREE.Matrix4; back: THREE.Matrix4; at: number; along: Float32Array }
-interface Place { id: string; zones: Set<P.ZoneId>; covers: string[]; turn: THREE.Matrix4; root: THREE.Group; /** Seen by the plan, but the core of the great bell stands before it. */ hid?: boolean; deep?: THREE.Mesh[]; light: Lighting; others: Map<number, Lighting>; shapes: THREE.Object3D[]; cells: Cell[]; rings: Turning[]; motion: Motion | null; coals: Fanned[]; shake: Shake | null; wake: { m: Wake; u: Uniforms; x: number; z: number } | null; air: Air; sparks: THREE.Mesh | null; folk: Folk | null; flames: THREE.Mesh | null; glass: Glass | null; steps: THREE.Mesh[]; outer: THREE.Mesh[]; hinges: Hinge[]; gates: Gate[]; tray: THREE.Object3D[]; until: { node: THREE.Object3D; id: string; cell: Cell | null }[]; cubes: Picture[]; rides: boolean; called: number; open: boolean }
+interface Place { id: string; zones: Set<P.ZoneId>; covers: string[]; turn: THREE.Matrix4; root: THREE.Group; /** Seen by the plan, but the core of the great bell stands before it. */ hid?: boolean; deep?: THREE.Mesh[]; light: Lighting; others: Map<number, Lighting>; shapes: THREE.Object3D[]; cells: Cell[]; rings: Turning[]; motion: Motion | null; coals: Fanned[]; shake: Shake | null; wake: { m: Wake; u: Uniforms; x: number; z: number } | null; air: Air; sparks: THREE.Mesh | null; folk: Folk | null; flames: THREE.Mesh | null; glass: Glass | null; steps: THREE.Mesh[]; outer: THREE.Mesh[]; hinges: Hinge[]; gates: Gate[]; tray: THREE.Object3D[]; until: { node: THREE.Object3D; id: string; cell: Cell | null }[]; cubes: Picture[]; rides: boolean; called: number; capAt?: THREE.Vector3; open: boolean }
 interface Suite { paned?: Uint8Array | null; apart?: Apart; shades?: Record<string, { uShade: { value: THREE.DataArrayTexture }; uShadeAt: THREE.IUniform; uShadeOf: THREE.IUniform }>; ahead?: ReturnType<typeof merged>; id: string; info: PackedRoom; places: Place[]; state: 'away' | 'coming' | 'here'; pictures: Picture[]; light: Picture | null; lightMetres: number; points: Points[]; seen: number; lost: number; box: THREE.Box3; grids: Grid[]; sky: Picture | null; grain: number; solid: number; freed: number; got: number }
 
 const RAD = Math.PI / 180, FACE: ((s: number, t: number) => V3)[] = [(s, t) => [1, -t, -s], (s, t) => [-1, -t, s], (s, t) => [s, 1, t], (s, t) => [s, -1, -t], (s, t) => [s, -t, 1], (s, t) => [-s, -t, -1]]
@@ -231,11 +234,13 @@ export class House {
       for (const [k, l] of p.others) { const c = this.cube(p, k), own = s.info.captures![k], at = l.uCapAt.value as THREE.Vector3, turn = l.uTurn.value as THREE.Vector3; l.uCap.value = c ?? p.light.uCap.value; if (!c) { at.copy(p.light.uCapAt.value as THREE.Vector3); turn.copy(p.light.uTurn.value as THREE.Vector3) } else { at.set(...own.at); if (own.turns) turn.set(...own.turns, 1); else turn.set(0, 0, 0) } }
     }
   }
+  /** The gong mirrors the storey it is at, and on the way the two it is between. Where one of them has not come yet its own panorama stands in, never that of a storey further off. */
   private ride(p: Place) {
     const y = P.THE_GONG.y, m = p.root.matrix.elements; if (Math.abs(m[13] - y) > 1e-5) { p.root.matrix.copy(p.turn).premultiply(new THREE.Matrix4().makeTranslation(0, y, 0)); p.root.updateMatrixWorld(true); (p.light.uFrame.value as THREE.Matrix4).copy(p.root.matrix).invert() }
-    const l = this.storeys.filter((q) => this.cube(q.p)), high = y + (p.light.uCapAt.value as THREE.Vector3).y; if (!l.length || !p.light.uCap2) return
-    let i = l.findIndex((q) => q.y > high); if (i < 0) i = l.length; const a = l[Math.max(0, i - 1)], b = l[Math.min(l.length - 1, i)], k = a === b ? 0 : (high - a.y) / (b.y - a.y)
-    p.light.uCap.value = this.cube(a.p); p.light.uCap2.value = this.cube(b.p); (p.light.uCapAt2.value as THREE.Vector3).set(...(b.s.info.captures![0].at)); p.light.uMix.value = k * k * (3 - 2 * k)
+    const { uCap, uCapAt, uCap2, uCapAt2, uMix } = p.light, own = p.capAt ??= (uCapAt.value as THREE.Vector3).clone(); if (!uCap2) return
+    const of = (stop: number) => { for (const q of this.storeys) for (const [k, c] of (q.s.info.captures ?? []).entries()) if (c.at[1] > stop && c.at[1] < stop + 2) { const cube = this.cube(q.p, k); if (cube) return { cube, at: new THREE.Vector3(c.at[0], c.at[1] - y, c.at[2]) } } return { cube: this.cube(p) ?? this.cubes.in, at: own } }
+    const [a, b, k] = between(P.THE_GONG.stops, y), from = of(a.y), to = b === a ? from : of(b.y)
+    uCap.value = from.cube; (uCapAt.value as THREE.Vector3).copy(from.at); uCap2.value = to.cube; (uCapAt2.value as THREE.Vector3).copy(to.at); uMix.value = k * k * (3 - 2 * k)
   }
 
   private picture(s: Suite, source: Source, kind: 'light' | 'cap' | 'skin') { const p = this.pictures.take(source, kind); s.pictures.push(p); return p }
@@ -314,7 +319,7 @@ export class House {
   }
   private dress(s: Suite, place: Place, from: THREE.Object3D, covers: Map<string, Cover>, made: Map<string, THREE.RawShaderMaterial>) {
     const floors = mirrors(this.e.tier, s.info.polished) ? s.info.polished : undefined, wakes = s.info.wakes, wake = wakes ? this.wakeOf(place) : null, o = from.clone(true), map = s.light?.held ?? { value: this.pictures.blank.light }, part = s.light?.mask ?? { value: this.pictures.whole }
-    o.traverse((n) => { n.matrixAutoUpdate = false; const m = n as THREE.Mesh; if (!m.isMesh) return; const name = nameOf(m), shake = this.shaken(s, place, m), by = s.info.motion?.parts?.find((q) => q.coals && partOf(m, q.coals.part)), key = `${name}${shake ? '~' : ''}${by ? `^${by.part}` : ''}`; let x = made.get(key); if (!x) made.set(key, (x = roomMaterial(this.given(place), this.lit(s, place, name), map, (s.info.polished?.named && s.info.polished.skins.includes(name) ? { ...(covers.get(name) ?? BLANK), named: true } : covers.get(name) ?? BLANK), part, shake && wake ? { ...shake, ...wake.u } : shake, null, null, floors?.skins.includes(name) ? { ...this.e.polish.own, ...this.ahead(s, floors) } : null, wake && wakes!.glints.includes(name) ? wake.u : null))); if (by && x.uniforms.uGlow && !place.coals.some((c) => c.glow === x.uniforms.uGlow.value)) { const glow = x.uniforms.uGlow.value as THREE.Vector3; place.coals.push({ by, glow, own: glow.clone() }) } x.userData.skin = name; m.material = x; m.renderOrder = covers.get(name)?.adds ? 11 : 2; if (floors && !floors.skins.includes(name) && !covers.get(name)?.adds) { const b = m.geometry.boundingBox ?? (m.geometry.computeBoundingBox(), m.geometry.boundingBox!); if (b.clone().applyMatrix4(m.matrixWorld).min.y < floors.y + (floors.high ?? (floors.open ? Infinity : HIGH))) m.layers.enable(LAYER) } })
+    o.traverse((n) => { n.matrixAutoUpdate = false; const m = n as THREE.Mesh; if (!m.isMesh) return; const name = nameOf(m), shake = this.shaken(s, place, m), by = s.info.motion?.parts?.find((q) => q.coals && partOf(m, q.coals.part)), key = `${name}${shake ? '~' : ''}${by ? `^${by.part}` : ''}`; let x = made.get(key); if (!x) made.set(key, (x = roomMaterial(this.given(place), this.lit(s, place, name), map, (s.info.polished?.named && s.info.polished.skins.includes(name) ? { ...(covers.get(name) ?? BLANK), named: true } : covers.get(name) ?? BLANK), part, shake && wake ? { ...shake, ...wake.u } : shake, null, null, floors?.skins.includes(name) ? { ...this.e.polish.own, ...this.ahead(s, floors) } : null, wake && wakes!.glints.includes(name) ? wake.u : null))); if (by && x.uniforms.uGlow && !place.coals.some((c) => c.glow === x.uniforms.uGlow.value)) { const glow = x.uniforms.uGlow.value as THREE.Vector3; place.coals.push({ by, glow, own: glow.clone() }) } x.userData.skin = name; m.material = x; m.renderOrder = covers.get(name)?.adds ? 11 : 2; if (s.info.covers.includes('shaft')) m.layers.enable(RIDES); if (floors && !floors.rides && !floors.skins.includes(name) && !covers.get(name)?.adds) { const b = m.geometry.boundingBox ?? (m.geometry.computeBoundingBox(), m.geometry.boundingBox!); if (b.clone().applyMatrix4(m.matrixWorld).min.y < floors.y + (floors.high ?? (floors.open ? Infinity : HIGH))) m.layers.enable(LAYER) } })
     o.visible = false; this.airOf(s, place, o, covers); place.root.add(o); o.updateMatrixWorld(true); return o
   }
   private wakeOf(p: Place) { return (p.wake ??= { m: new Wake(), u: { uMoment: { value: new THREE.Vector4(-1, 0, 0, 0) } }, x: 1e3, z: 1e3 }) }
@@ -326,7 +331,9 @@ export class House {
     s.ahead ??= merged(s.info.beams, floor.across); return { uFarAt: { value: s.ahead.map((l) => new THREE.Vector4(...l.at, l.wide)) }, uFarTone: { value: s.ahead.map((l) => new THREE.Vector3(...l.tone)) } }
   }
   /** The height of the polished floor the visitor is over, if there is one here. */
-  floorAt(zone: P.ZoneId): Polished | null { for (const s of this.suites) if (mirrors(this.e.tier, s.info.polished) && s.state === 'here') for (const p of s.places) if (p.root.visible && p.zones.has(zone)) return s.info.polished; return null }
+  floorAt(zone: P.ZoneId): Polished | null { for (const s of this.suites) if (mirrors(this.e.tier, s.info.polished) && s.state === 'here') for (const p of s.places) if (p.root.visible && p.zones.has(zone)) { const f = s.info.polished; this.onPlate = !!f.rides; return f.rides ? { ...f, y: f.y + P.THE_GONG.y, held: f.y } : f } this.onPlate = false; return null }
+  private onPlate = false
+  private lent: (() => void)[] = []
   private awake(s: Suite, p: Place, local: THREE.Vector3, zone: boolean, dt: number, calm: boolean) {
     const w = p.wake!, axis = s.info.hull?.axis ?? [0, 0], x = zone ? local.x - axis[0] : 1e3, z = zone ? local.z - axis[1] : 1e3, pace = dt > 0 ? Math.hypot(x - w.x, z - w.z) / dt : 0; w.x = x; w.z = z
     const q = w.m.step(x, z, pace, dt, calm); if (q) { (w.u.uMoment.value as THREE.Vector4).set(q.time, q.strength, q.from, q.glow); tell({ k: 'wake', loud: q.tone }) }
@@ -406,7 +413,7 @@ export class House {
         const made = new Map<string, THREE.RawShaderMaterial>(); p.cubes = cubes; p.shapes = scenes.map((o) => this.dress(s, p, o, covers, made)); this.sort(s, p, lists)
         const moves = s.info.motion; if (moves?.parts?.length) { p.motion = new Motion(moves.parts, p.shapes, partOf); if (p.motion.missing.length) console.warn('[metal] nothing is called', s.id, p.motion.missing) } if (moves?.sparks?.length && !get().still) { p.sparks = this.embers.rise(moves.sparks, p.id); p.root.add(p.sparks); p.sparks.updateMatrixWorld(true) }
         const floor = mirrors(this.e.tier, s.info.polished) ? s.info.polished : null, shown = this.e.tier !== 'high' ? floor?.panes : undefined, wide = floor?.lamps ? wideOf(s.info.beams ?? []) : shown ? (s.info.beams ?? []).slice(shown[0], shown[1] + 1) : []; if (wide.length) { const m = panesShown(wide, this.given(p)); p.steps.push(m); p.root.add(m); m.updateMatrixWorld(true) }
-        if (fire.length) { p.flames = this.flames.light(fire, p.id, s.id === 'outside', s.info.expose); p.flames.visible = false; if (mirrors(this.e.tier, s.info.polished)) p.flames.traverse((n) => n.layers.enable(LAYER)); p.root.add(p.flames); p.flames.updateMatrixWorld(true) } const cased = Object.keys(s.info.stands ?? {}).map((k) => P.SLOT_BY_ID[k]).filter((q) => q?.case && p.covers.includes(q.room)); if (cased.length) { p.glass = new Glass(cased, p.turn, this.given(p), p.light); p.root.add(p.glass.mesh); p.glass.mesh.updateMatrixWorld(true) } await this.step(s, p, covers); this.hall(s, p, covers); this.close(s, p, covers); this.hang(s, p)
+        if (fire.length) { p.flames = this.flames.light(fire, p.id, s.id === 'outside', s.info.expose); p.flames.visible = false; if (s.info.covers.includes('shaft')) p.flames.traverse((n) => n.layers.enable(RIDES)); else if (mirrors(this.e.tier, s.info.polished) && !s.info.polished.rides) p.flames.traverse((n) => n.layers.enable(LAYER)); p.root.add(p.flames); p.flames.updateMatrixWorld(true) } const cased = Object.keys(s.info.stands ?? {}).map((k) => P.SLOT_BY_ID[k]).filter((q) => q?.case && p.covers.includes(q.room)); if (cased.length) { p.glass = new Glass(cased, p.turn, this.given(p), p.light); p.root.add(p.glass.mesh); p.glass.mesh.updateMatrixWorld(true) } await this.step(s, p, covers); this.hall(s, p, covers); this.close(s, p, covers); this.hang(s, p)
         if (folk && worn && s.info.crowd) { p.folk = new Folk(folk, s.info.crowd, roomMaterial(this.given(p), this.lit(s, p, skin), { value: this.pictures.blank.light }, worn.cover, { value: this.pictures.whole }, null, null, { uFade: { value: new THREE.Vector2(...s.info.crowd.fade) } }), named); p.root.add(p.folk.root); if (mirrors(this.e.tier, s.info.polished)) p.folk.root.traverse((o) => { if (o.name !== 'folk feet') o.layers.enable(LAYER) }) }
         { const j = jointOf(p.tray); if (j) { p.steps.push(j); p.root.add(j); j.matrix.copy(p.root.matrixWorld).invert(); j.updateMatrixWorld(true); p.tray.push(j) } }
         p.deep = [...(p.deep ?? []).filter((d) => d.parent), ...depthFirst(p.root)]
@@ -488,7 +495,14 @@ export class House {
   private view = new THREE.Frustum()
   private seenBy = new THREE.Matrix4()
   /** A polished floor mirrors only what stands high about it, and not the core of the great bell: so what the core hides from the eye is there for the mirror all the same. `on`: before the mirror is drawn. */
-  mirrored(on: boolean) { for (const s of this.suites) for (const p of s.places) if (p.hid) p.root.visible = on }
+  mirrored(on: boolean) {
+    for (const back of this.lent.splice(0)) back()
+    if (on && this.onPlate) { const y = P.THE_GONG.y; for (const { s, p } of this.storeys) { /* only the storeys low over the plate, and in their lighter shape: the mirrored picture is small */
+      if (s.box.max.y < y + 1 || s.box.min.y > y + TALL) { if (p.root.visible) { p.root.visible = false; this.lent.push(() => { p.root.visible = true }) } continue }
+      for (const c of p.cells) { const was = c.at, k = Math.max(was, Math.min(1, c.lists.length - 1)); if (was < 0 || k === was) continue; const show = (n: number) => c.lists.forEach((l, i) => l.forEach((o) => { o.visible = i === n })); show(k); this.lent.push(() => show(was)) }
+    } }
+    for (const s of this.suites) for (const p of s.places) if (p.hid) p.root.visible = on
+  }
   show(sees: readonly P.ZoneId[], dt: number, sight: Seen | null = null) {
     if (++this.turnWord % 10 === 0) this.aim(); this.pictures.step(dt); this.lend(); this.tall.value = this.e.post.scene.height || 720
     const eye = this.e.camera.position, gong = P.THE_GONG, docked = gong.aloft && gong.still, now = performance.now(), own = this.suites.some((s) => s.id === GONG && s.state === 'here'), hall = get().zone === 'dancer', calm = get().still, local = new THREE.Vector3(); this.inside = this.within(eye)

@@ -5,10 +5,12 @@ import type { Tier } from './state'
 /** How large the mirrored picture is beside the picture itself. Without one, a polished floor shows the panorama of its room. */
 export const SHARE: Record<Tier, number> = { low: 0, medium: 1 / 3, high: 1 / 2 }
 export const LAYER = 5
+/** What the plate of the gong mirrors: the storeys of the shaft and nothing else, for it rides past all of them. */
+export const RIDES = 6
 /** What begins above this height is shown well enough by the panorama and is not drawn a second time. */
 export const HIGH = 3.5
 /** `across`: points on a rough floor in the open air, from where its lamps are merged into a few. `high`: up to where things begin that are drawn a second time. `from`: the first step of quality that draws them. `panes`: the first and the last of the room's wide lamps whose gleam the floor reckons from their true shape; it gets no other gleam of them. `open`: the sky stands low about the floor, so it is mirrored too, and with it the whole room, or the sky would show where the room is left out: the middle of the round floor and how far off its fence stands. */
-export interface Polished { skins: string[]; y: number; high?: number; from?: 'medium' | 'high'; across?: [number, number, number][]; open?: [number, number, number]; /** Its skins gleam only of the lamps in the list of a place (`named` of a cover), on every step of quality. */ named?: true; panes?: [number, number]; seen?: string; /** The room's wide lamps stand in the mirrored picture with their true shape and brightness, and the floor gets no other gleam of a lamp. For a smooth floor under hundreds of lamps: it mirrors those across the hall, which no list for a place holds. */ lamps?: true }
+export interface Polished { skins: string[]; y: number; high?: number; from?: 'medium' | 'high'; across?: [number, number, number][]; open?: [number, number, number]; /** Its skins gleam only of the lamps in the list of a place (`named` of a cover), on every step of quality. */ named?: true; panes?: [number, number]; seen?: string; /** The room's wide lamps stand in the mirrored picture with their true shape and brightness, and the floor gets no other gleam of a lamp. For a smooth floor under hundreds of lamps: it mirrors those across the hall, which no list for a place holds. */ lamps?: true; /** It rides with the gong: `y` is its height above the gong, and it mirrors only the shaft. */ rides?: true; /** Where its room holds it, when that is not where it is in the museum. */ held?: number }
 export const mirrors = (tier: Tier, p?: Polished): p is Polished => !!p && SHARE[tier] > 0 && (p.from !== 'high' || tier === 'high')
 /** So high above a polished floor nobody looks into it any more. */
 const ABOVE = 6
@@ -46,13 +48,13 @@ export class Polish {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); const m = new THREE.Mesh(g, this.open); m.frustumCulled = false; this.sheet.add(m)
   }
   rest() { (this.own.uBelowAt.value as THREE.Vector4).z = 0 }
-  draw(scene: THREE.Scene, eye: THREE.PerspectiveCamera, { y, open }: Polished, w: number, h: number) {
+  draw(scene: THREE.Scene, eye: THREE.PerspectiveCamera, { y, open, rides, held = y }: Polished, w: number, h: number) {
     eye.updateMatrixWorld(); const up = new THREE.Vector3().setFromMatrixPosition(eye.matrixWorld).y - y; if (up < 0.05 || up > ABOVE) { this.rest(); return }
     const { gl } = this, W = Math.max(4, Math.round(w * SHARE[this.tier])), H = Math.max(4, Math.round(h * SHARE[this.tier])), was = gl.getClearColor(new THREE.Color()), a = gl.getClearAlpha(), back = scene.background
     this.to ??= new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter }); this.to.setSize(W, H)
     this.drawn ??= new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); this.drawn.setSize(W, H)
-    this.own.uBelow.value = this.none; this.rest(); below(eye, y, this.cam); scene.background = null; gl.setClearColor(0, 0); gl.setRenderTarget(this.drawn); gl.clear(); gl.render(scene, this.cam); this.open.uniforms.uFrom.value = this.drawn.texture; gl.setRenderTarget(this.to); gl.render(this.sheet, this.flat); gl.setRenderTarget(null); gl.setClearColor(was, a); scene.background = back
-    this.own.uBelow.value = this.to.texture; (this.own.uBelowAt.value as THREE.Vector4).set(1 / w, 1 / h, 1, y); const tall = (this.own.uBelowTall.value = eye.projectionMatrix.elements[5]) as number, e = eye.matrixWorld.elements; (this.own.uBelowOpen.value as THREE.Vector4).set(...(open ?? [0, 0, 0]), 0.5 + (0.5 * tall * e[9]) / Math.max(e[5], 1e-3))
+    this.own.uBelow.value = this.none; this.rest(); this.cam.layers.set(rides ? RIDES : LAYER); below(eye, y, this.cam); scene.background = null; gl.setClearColor(0, 0); gl.setRenderTarget(this.drawn); gl.clear(); gl.render(scene, this.cam); this.open.uniforms.uFrom.value = this.drawn.texture; gl.setRenderTarget(this.to); gl.render(this.sheet, this.flat); gl.setRenderTarget(null); gl.setClearColor(was, a); scene.background = back
+    this.own.uBelow.value = this.to.texture; (this.own.uBelowAt.value as THREE.Vector4).set(1 / w, 1 / h, 1, held); const tall = (this.own.uBelowTall.value = eye.projectionMatrix.elements[5]) as number, e = eye.matrixWorld.elements; (this.own.uBelowOpen.value as THREE.Vector4).set(...(open ?? [0, 0, 0]), 0.5 + (0.5 * tall * e[9]) / Math.max(e[5], 1e-3))
   }
   dispose() { this.to?.dispose(); this.drawn?.dispose(); this.open.dispose(); this.sheet.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); this.none.dispose() }
 }
