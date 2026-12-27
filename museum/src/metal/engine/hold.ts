@@ -4,7 +4,9 @@ const ROOM = 0.95
 export const mayFetch = (freed: number, ahead: boolean, held: number, most: number) => !freed || !ahead || held + freed < most * ROOM
 /** How many flights of stairs are fetched before anybody looks into them. */
 export const FLIGHTS = 2
-const isFlight = (covers: readonly string[]) => covers.length > 0 && covers.every((c) => /-up-(?:east|west)/.test(c))
+const FLIGHT = /-up-(?:east|west)/, LANDING = /^[a-z]+-(?:north|south)$/
+/** An archive with a flight of stairs, and with nothing but it and the landings at its ends. */
+const isFlight = (covers: readonly string[]) => covers.some((c) => FLIGHT.test(c)) && covers.every((c) => FLIGHT.test(c) || LANDING.test(c))
 /** The flights of stairs that are not fetched yet: a storey has up to four beside it, and one walks towards one of them. The two nearest come ahead of time, and every one that can be seen comes in any case, so nobody ever sees one missing. */
 export function later<T>(all: readonly T[], covers: (q: T) => readonly string[], away: (q: T) => number, seen: (q: T) => boolean): Set<T> {
   return new Set(all.filter((q) => isFlight(covers(q))).map((q) => [away(q), q] as const).sort((a, b) => a[0] - b[0]).slice(FLIGHTS).map(([, q]) => q).filter((q) => !seen(q)))
