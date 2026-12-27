@@ -67,6 +67,6 @@ export class Hours {
     this.shown = this.to; this.at.set(this.to === 'night' ? 1 : 0, this.to === 'day' ? 1 : 0); house.turned(); if (!dt || !house.begun) this.lid = 1
   }
   /** Whether nothing of the hour is still on its way. */
-  get settled() { return this.to === this.shown && this.lid === 1 && (this.to !== 'night' || this.on.value === 1) }
+  settled(hour: Hour) { return this.to === hour && this.to === this.shown && this.lid === 1 && (this.to !== 'night' || this.on.value === 1) }
   dispose() { this.moon.value?.dispose(); this.moon.value = null }
 }

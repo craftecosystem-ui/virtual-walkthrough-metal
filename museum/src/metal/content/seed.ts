@@ -7,4 +7,4 @@ import type { StoneContent, StonePiece } from './types'
 export const bundledPieces = (): StonePiece[] => PIECES.map((p): StonePiece => ({ ...p, kind: 'stone-piece', visible: true })).filter((p) => dimsOf(p))
 export const missingModels = (): string[] => PIECES.filter((p) => !dimsOf(p)).map((p) => p.id)
 
-export const bundledContent = (): StoneContent => ({ release: 0, source: 'bundled', publishedAt: null, pieces: bundledPieces().filter(isShown), film: structuredClone(FILM_STOPS), opening: 'local', texts: null })
+export const bundledContent = (): StoneContent => ({ release: 0, source: 'bundled', publishedAt: null, pieces: bundledPieces().filter(isShown), film: structuredClone(FILM_STOPS), opening: 'gold', texts: null })

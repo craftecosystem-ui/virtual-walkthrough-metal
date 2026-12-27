@@ -15,7 +15,7 @@ export interface Flash { straight: number; sky: number }
 
 const VS = /* glsl */ `${HEAD}in vec3 position;in vec2 aS;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;out vec2 v;void main(){v=aS;gl_Position=(projectionMatrix*vec4(mat3(viewMatrix)*position,1.)).xyww;}`
 const FS = /* glsl */ `${HEAD}in vec2 v;uniform float uLit;out vec4 o;
-void main(){float x=abs(v.x),core=smoothstep(.20,.06,x),halo=exp(-x*5.)*smoothstep(1.,.7,x)*.20;o=vec4((vec3(.86,.92,1.)*core+vec3(.42,.55,1.)*halo)*v.y*uLit,0.);}`
+void main(){float x=abs(v.x),core=(1.-smoothstep(.06,.20,x)),halo=exp(-x*5.)*(1.-smoothstep(.7,1.,x))*.20;o=vec4((vec3(.86,.92,1.)*core+vec3(.42,.55,1.)*halo)*v.y*uLit,0.);}`
 const MOST = 420, DARK: Flash = { straight: 0, sky: 0 }
 
 /** A fifth of the flashes strike near, two fifths some way off, two fifths far: each has a thunder of its own. */
