@@ -1,0 +1,86 @@
+# The light of the sky alone, baked on shapes that are packed already (outbox/9/scenes/hours). Free Linux machines; keeps nothing but artifacts.
+name: metal day
+
+on:
+  push:
+    branches: ['proof/day-*']
+    paths: ['outbox/9/scenes/hours/**', '.github/workflows/metal-day.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: metal-day-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  BLENDER_VERSION: 5.2.0
+  H: outbox/9/scenes/hours
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  bake:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        room: [outside, crown]
+        lights: ['sky cool warm sun', 'day-sky day-sun']
+        exclude:
+          - { room: crown, lights: 'sky cool warm sun' }
+        include:
+          - { room: crown, lights: 'sky sun' }
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: outbox/9/scenes
+      - uses: actions/cache@v6
+        with:
+          path: ~/blender
+          key: blender-${{ env.BLENDER_VERSION }}-linux-x64
+      - run: bash $H/get.sh ${{ matrix.room }}
+      - run: ~/blender/blender-$BLENDER_VERSION-linux-x64/blender -b --factory-startup --python-exit-code 1 --python $H/light.py -- bake ${{ matrix.room }} work out ${{ matrix.lights }} | grep -v "^Info\|^$"
+      - id: name
+        run: echo "of=$(echo '${{ matrix.lights }}' | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: light-${{ matrix.room }}-${{ steps.name.outputs.of }}
+          path: out
+          retention-days: 7
+          overwrite: true
+  weigh:
+    needs: bake
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        room: [outside, crown]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: outbox/9/scenes
+      - uses: actions/cache@v6
+        with:
+          path: ~/blender
+          key: blender-${{ env.BLENDER_VERSION }}-linux-x64
+      - run: bash $H/get.sh ${{ matrix.room }}
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: light-${{ matrix.room }}-*
+          merge-multiple: true
+          path: out
+      - run: python3 $H/weigh.py fit ${{ matrix.room }} work out | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: ~/blender/blender-$BLENDER_VERSION-linux-x64/blender -b --factory-startup --python-exit-code 1 --python $H/light.py -- show ${{ matrix.room }} work seen out/${{ matrix.room }}-to-*.npy | grep -v "^Info\|^$" | tail -20
+      - uses: actions/upload-artifact@v7
+        with:
+          name: seen-${{ matrix.room }}
+          path: seen
+          retention-days: 14
+          overwrite: true
