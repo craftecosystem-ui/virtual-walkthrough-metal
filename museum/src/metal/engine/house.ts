@@ -430,7 +430,7 @@ export class House {
         if (fire.length) { p.flames = this.flames.light(fire, p.id, s.id === 'outside', s.info.expose); p.flames.visible = false; if (s.info.covers.includes('shaft')) p.flames.traverse((n) => n.layers.enable(RIDES)); else if (mirrors(this.e.tier, s.info.polished) && !s.info.polished.rides) p.flames.traverse((n) => n.layers.enable(LAYER)); p.root.add(p.flames); p.flames.updateMatrixWorld(true) } const cased = Object.keys(s.info.stands ?? {}).map((k) => P.SLOT_BY_ID[k]).filter((q) => q?.case && p.covers.includes(q.room)); if (cased.length) { p.glass = new Glass(cased, p.turn, this.given(p), p.light); p.root.add(p.glass.mesh); p.glass.mesh.updateMatrixWorld(true) } await this.step(s, p, covers); this.hall(s, p, covers); this.close(s, p, covers); this.hang(s, p)
         if (folk && worn && s.info.crowd) { p.folk = new Folk(folk, s.info.crowd, roomMaterial(this.given(p), this.lit(s, p, skin), { value: this.pictures.blank.light }, worn.cover, { value: this.pictures.whole }, null, null, { uFade: { value: new THREE.Vector2(...s.info.crowd.fade) } }), named); p.root.add(p.folk.root); if (mirrors(this.e.tier, s.info.polished)) p.folk.root.traverse((o) => { if (o.name !== 'folk feet') o.layers.enable(LAYER) }) }
         { const j = jointOf(p.tray); if (j) { p.steps.push(j); p.root.add(j); j.matrix.copy(p.root.matrixWorld).invert(); j.updateMatrixWorld(true); p.tray.push(j) } }
-        p.deep = [...(p.deep ?? []).filter((d) => d.parent), ...depthFirst(p.root)]
+        p.deep = [...(p.deep ?? []).filter((d) => d.parent), ...depthFirst(p.root, this.e.tier === 'high')]
       }
       for (const o of scenes) o.traverse((n) => { const m = n as THREE.Mesh; if (m.isMesh) (m.material as THREE.Material).dispose() })
       this.aim(); for (let i = 0; i < (s.info.door ? 4800 : 900) && !this.dead && s.pictures.some((p) => p.short && !p.failed); i++) { await new Promise((r) => setTimeout(r, 25)); this.pictures.stream(8) }
@@ -461,7 +461,7 @@ export class House {
     if (s.info.lists && p.named) { this.fill(s, p, p.named, k, o); p.cells = [...p.named.values()]; for (const c of p.cells) if (c.ring) { c.ring.nodes.push(...c.lists[k].map((node) => ({ node, base: node.matrixWorld.clone() }))); c.ring.at = NaN } } else p.cells[0].lists[k] = [o]
     if (s.info.motion?.parts?.length) p.motion.push(new Motion(s.info.motion.parts, [o], partOf))
     this.hang(s, p, [o]); for (const h of p.hinges.slice(doors.length)) { const as = doors.find((d) => d.at.distanceTo(h.at) < 1e-3 && d.turn === h.turn); if (as) h.open = as.open > 0.5 ? as.open - 1e-3 : as.open + 1e-3 }
-    p.deep = [...(p.deep ?? []).filter((d) => d.parent), ...depthFirst(o)]
+    p.deep = [...(p.deep ?? []).filter((d) => d.parent), ...depthFirst(o, this.e.tier === 'high')]
   }
   /** Whether every room that is here has all its forms. */
   get entire() { return this.suites.every((s) => s.state !== 'here' || s.late < 0) }
