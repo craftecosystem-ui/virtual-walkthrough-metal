@@ -225,6 +225,7 @@ export class YardScene {
   private fill(show: boolean) {
     this.water.mesh.visible = show && this.poured > 0; if (!this.water.mesh.visible) return; const f = this.sheet.form, b = this.b; let top = R.edgeOf(b, f).low; for (const c of R.cracksOf(b)) top = Math.min(top, R.read(f.z, c.from, c.a)); this.water.fill(f, b, Math.max(2.5, 2 + (top - 4.5) * ease(this.poured)), still() ? 0 : this.time, still() ? 0 : 0.12 + 1.1 * (1 - this.poured))
   }
-  save() { return this.stage.save('bowl') }
+  /** The picture to keep has the whole width to itself: no bench stands beside it. */
+  save() { const s = this.stage, was = s.inset; s.inset = { x: 0, y: 0 }; s.fit(); this.look(true); const kept = s.save('bowl'); s.inset = was; s.fit(); this.look(true); return kept }
   dispose() { if (latest === this) latest = null; noise.hush(); const c = this.stage.canvas; c.removeEventListener('pointermove', this.moved); c.removeEventListener('pointerdown', this.pressed); for (const k of ['pointerup', 'pointercancel'] as const) c.removeEventListener(k, this.lifted); c.removeEventListener('pointerleave', this.left); drop(this.stage.scene); this.sheet.dispose(); this.glow.dispose(); this.w.dispose(); this.stage.dispose() }
 }

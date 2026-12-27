@@ -1,0 +1,6 @@
+/* The copper plate. What all games share is in ../games.css */
+.gc-now { display: grid; gap: 5px; min-height: 5.2em; align-content: start; } .gc-bed { display: flex; align-items: center; gap: 9px; font-weight: 500; } .gc-bed i { flex: none; width: 15px; height: 15px; border-radius: 50%; background: #4a4038; box-shadow: 0 0 0 1px var(--line); } .gc-bed[data-bed='gives'] i { background: #3f7a4a; } .gc-bed[data-bed='soft'] i { background: #d08a1e; } .gc-bed[data-bed='smokes'] i { background: #b3261e; }
+.gc-stiff { display: grid; gap: 6px; } .gc-stiff i { background: #8a5a35; } .gc-stiff[data-high] i { background: #b3261e; }
+.gc-front { margin: 0; display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: center; } .gc-front canvas { width: 96px; height: 96px; border-radius: 2px; display: block; } .gc-front figcaption { font-size: .84rem; line-height: 1.35; color: var(--soft); }
+.gc-hold { touch-action: none; } .gc-do .st-btn:first-child { flex-basis: 100%; }
+@media (max-width: 760px) { .gc-now { min-height: 3.1em; } .gc-do .st-btn:first-child { flex-basis: auto; } }

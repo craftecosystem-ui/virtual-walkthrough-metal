@@ -221,6 +221,7 @@ export class SmithScene {
     const h = this.bar.at(q.hole?.slice ?? q.l.length - 8), p = v(h.x, h.y - h.a / 2, 0).applyMatrix4(this.work.matrixWorld); this.nail.position.copy(p); if (!holds) return
     let k = q.l.length - 1; while (k > 0 && this.bar.at(k).turn < Math.PI / 2) k--; const s = this.bar.at(k), low = v(s.x - s.a / 2 - 0.0016, s.y, s.z).applyMatrix4(this.work.matrixWorld); low.z = Math.max(low.z, 0.034); this.lamp.position.copy(low); this.rock *= Math.exp(-dt * 0.55); this.lamp.rotation.set(0, 0, calm ? 0 : this.rock * 0.5 * Math.cos(this.time * 5.6))
   }
-  save() { return this.stage.save('hook') }
+  /** The picture to keep has the whole width to itself: no bench stands beside it. */
+  save() { const s = this.stage, was = s.inset; s.inset = { x: 0, y: 0 }; s.fit(); this.look(true); const kept = s.save('hook'); s.inset = was; s.fit(); this.look(true); return kept }
   dispose() { if (latest === this) latest = null; noise.hush(); const c = this.stage.canvas; c.removeEventListener('pointermove', this.moved); c.removeEventListener('pointerdown', this.pressed); for (const k of ['pointerup', 'pointercancel', 'pointerleave'] as const) c.removeEventListener(k, this.lifted); drop(this.stage.scene); this.bar.dispose(); this.glow.dispose(); this.w.dispose(); this.stage.dispose() }
 }
