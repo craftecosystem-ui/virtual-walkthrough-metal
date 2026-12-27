@@ -225,7 +225,7 @@ Step by step, with the files a room hands over: [docs/HOW-A-ROOM-IS-MADE.md](doc
 
 <!-- works:readme -->
 
-The list has **524 works** from 128 named holders: 270 under CC0 1.0, 250 under CC BY 4.0 and 4 marked as public domain by their museum.
+The list has **525 works** from 128 named holders: 270 under CC0 1.0, 251 under CC BY 4.0 and 4 marked as public domain by their museum.
 Most come from the Cleveland Museum of Art (70), the Minneapolis Institute of Art (34) and the Jagiellonian University Museum, Collegium Maius (32).
 
 <!-- /works:readme -->

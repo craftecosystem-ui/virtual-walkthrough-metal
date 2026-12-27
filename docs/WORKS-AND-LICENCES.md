@@ -35,8 +35,8 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Sky | 31 | 22 | 9 | 0 | 0 |
 | Voice | 48 | 13 | 35 | 0 | 14 |
 | Round | 9 | 4 | 3 | 2 | 2 |
-| Lip | 6 | 2 | 2 | 2 | 0 |
-| **All** | **524** | **270** | **250** | **4** | **80** |
+| Lip | 7 | 2 | 3 | 2 | 1 |
+| **All** | **525** | **270** | **251** | **4** | **81** |
 
 <!-- /works:count -->
 
@@ -301,6 +301,7 @@ Name the author, link the licence, say what was changed. These are the works und
 | Market | [Tin roll from a shipwreck](https://sketchfab.com/3d-models/3ccd4b12349c42eb80fbef578ac700c7) | Museum Batavialand | Museum Batavialand |
 | Market | [Sestertius with the head of Drusus](https://sketchfab.com/3d-models/3c633a57fea545258fad03e27a67137c) | Museu Nacional Arqueològic de Tarragona (optimised by M. Mercè Grau Salvat from a model by Global Digital Heritage) | Museu Nacional Arqueològic de Tarragona |
 | Lip | [Sundial on a turtle](https://sketchfab.com/3d-models/033684c6222c4f6bb1e9a595c24d29e3) | SBCVL_UCSF | San Francisco Arts Commission, Collection of the City and County of San Francisco |
+| Lip | [Golden ox at rest](https://sketchfab.com/3d-models/7d84c5a0e4d04eba904d49a4c55a978f) | 3Dystopia | Owner not named |
 
 <!-- /works:by -->
 
