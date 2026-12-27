@@ -29,23 +29,23 @@
  },
  "totals": {
   "far": {
-   "works": 460,
-   "triangles": 1846482,
-   "bytes": 85266060,
+   "works": 475,
+   "triangles": 1925456,
+   "bytes": 88182884,
    "pictureMemoryMB": 415.2,
    "pictureMemoryOf": 136
   },
   "near": {
-   "works": 488,
-   "triangles": 38315245,
-   "bytes": 1096332276,
+   "works": 503,
+   "triangles": 39588784,
+   "bytes": 1134142972,
    "pictureMemoryMB": 6426.5,
    "pictureMemoryOf": 136
   },
   "full": {
-   "works": 488,
-   "triangles": 128357804,
-   "bytes": 3453315040,
+   "works": 503,
+   "triangles": 130305776,
+   "bytes": 3533300404,
    "pictureMemoryMB": 24743.4,
    "pictureMemoryOf": 136
   }
@@ -37898,6 +37898,1202 @@
      [
       "z",
       5.63
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "met243820",
+   "model": null,
+   "title": "Silver bowl with fine lines",
+   "titleAsGiven": "Silver bowl",
+   "room": "silver",
+   "spot": 12,
+   "where": "as placed",
+   "stand": "silver-12",
+   "height": 0.0515,
+   "width": 0.1513,
+   "depth": 0.157,
+   "sizeAsStated": "H. 1 5/8 in. (4.2 cm); diameter  6 3/16 in. (15.7 cm)",
+   "sizeFrom": "the museum: H. 1 5/8 in. (4.2 cm); diameter  6 3/16 in. (15.7 cm)",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "lies level on its foot, inside up",
+   "hold": "Lies level on its foot, inside up.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 6.96 times its size at 0.6 m, 3.48 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the museum's own record",
+   "author": "The Metropolitan Museum of Art",
+   "holder": "The Metropolitan Museum of Art, New York",
+   "number": "74.51.4552",
+   "link": "https://www.metmuseum.org/art/collection/search/243820",
+   "record": "https://collectionapi.metmuseum.org/public/collection/v1/objects/243820",
+   "date": "About 675 to 625 BCE",
+   "place": "Cyprus",
+   "material": "Silver",
+   "unknown": [],
+   "note": "Cyprus; the Cesnola Collection, bought in 1874-76. The record does not say from which place or grave. The museum calls it Cypriot work.",
+   "faults": "The rim is broken away on one side.",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/met243820.far.glb",
+     "triangles": 4500,
+     "bytes": 123840
+    },
+    "near": {
+     "file": "web/pieces/met243820.glb",
+     "triangles": 69999,
+     "bytes": 1596112
+    },
+    "full": {
+     "file": "web/pieces/met243820.full.glb",
+     "triangles": 99999,
+     "bytes": 4518920
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "z",
+      8.54
+     ],
+     [
+      "x",
+      -79.64
+     ],
+     [
+      "y",
+      -8.67
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "met243822",
+   "model": null,
+   "title": "Bowl with a golden inside",
+   "titleAsGiven": "Silver-gilt bowl",
+   "room": "silver",
+   "spot": 13,
+   "where": "as placed",
+   "stand": "silver-13",
+   "height": 0.0395,
+   "width": 0.1526,
+   "depth": 0.154,
+   "sizeAsStated": "H. 1 1/4 in. (3.2 cm); diameter  6 1/16 in. (15.4 cm)",
+   "sizeFrom": "the museum: H. 1 1/4 in. (3.2 cm); diameter  6 1/16 in. (15.4 cm)",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "lies level on its foot, inside up",
+   "hold": "Lies level on its foot, inside up.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 6.58 times its size at 0.6 m, 3.29 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the museum's own record",
+   "author": "The Metropolitan Museum of Art",
+   "holder": "The Metropolitan Museum of Art, New York",
+   "number": "74.51.4553",
+   "link": "https://www.metmuseum.org/art/collection/search/243822",
+   "record": "https://collectionapi.metmuseum.org/public/collection/v1/objects/243822",
+   "date": "About 710 to 675 BCE",
+   "place": "Cyprus",
+   "material": "Silver, gilding",
+   "unknown": [],
+   "note": "Cyprus; the Cesnola Collection, bought in 1874-76. The record does not say from which place or grave. The museum calls it Cypriot work.",
+   "faults": "Two small pieces of the rim are missing. The outside is covered with a rough crust.",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/met243822.far.glb",
+     "triangles": 4500,
+     "bytes": 205448
+    },
+    "near": {
+     "file": "web/pieces/met243822.glb",
+     "triangles": 69999,
+     "bytes": 2734308
+    },
+    "full": {
+     "file": "web/pieces/met243822.full.glb",
+     "triangles": 99999,
+     "bytes": 6626960
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "z",
+      -31.5
+     ],
+     [
+      "x",
+      -89.37
+     ],
+     [
+      "y",
+      31.51
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "met243823",
+   "model": null,
+   "title": "Gilded bowl with sphinxes, lions and fighting men",
+   "titleAsGiven": "Silver-gilt bowl",
+   "room": "silver",
+   "spot": 14,
+   "where": "as placed",
+   "stand": "silver-14",
+   "height": 0.0325,
+   "width": 0.17,
+   "depth": 0.168,
+   "sizeAsStated": "1 × 6 11/16 × 1/8 in. (2.5 × 17 × 0.3 cm)",
+   "sizeFrom": "the museum: 1 × 6 11/16 × 1/8 in. (2.5 × 17 × 0.3 cm)",
+   "sizeNote": "The scan is 18 cm wide, the record says 17 cm: set to the record. Its pictures have only 1024 points a side.",
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "lies level on its foot, inside up",
+   "hold": "Lies level on its foot, inside up.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 2.42 times its size at 0.6 m, 1.21 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the museum's own record",
+   "author": "The Metropolitan Museum of Art",
+   "holder": "The Metropolitan Museum of Art, New York",
+   "number": "74.51.4554",
+   "link": "https://www.metmuseum.org/art/collection/search/243823",
+   "record": "https://collectionapi.metmuseum.org/public/collection/v1/objects/243823",
+   "date": "About 725 to 675 BCE",
+   "place": "Cyprus",
+   "material": "Silver, gilding",
+   "unknown": [],
+   "note": "Cyprus; the Cesnola Collection, bought in 1874-76. The record does not say from which place or grave. The museum calls it Cypriot work.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/met243823.far.glb",
+     "triangles": 4500,
+     "bytes": 102680
+    },
+    "near": {
+     "file": "web/pieces/met243823.glb",
+     "triangles": 70000,
+     "bytes": 1181568
+    },
+    "full": {
+     "file": "web/pieces/met243823.full.glb",
+     "triangles": 75000,
+     "bytes": 1267812
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "z",
+      -119.74
+     ],
+     [
+      "x",
+      -85.05
+     ],
+     [
+      "y",
+      119.65
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "met243838",
+   "model": null,
+   "title": "Offering bowl with golden petals",
+   "titleAsGiven": "SIlver and gold phiale (libation bowl)",
+   "room": "silver",
+   "spot": 15,
+   "where": "as placed",
+   "stand": "silver-15",
+   "height": 0.03,
+   "width": 0.178,
+   "depth": 0.1745,
+   "sizeAsStated": "Other: 7 in. (17.8 cm)",
+   "sizeFrom": "the museum: Other: 7 in. (17.8 cm)",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "lies level on its foot, inside up",
+   "hold": "Lies level on its foot, inside up.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 5.22 times its size at 0.6 m, 2.61 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the museum's own record",
+   "author": "The Metropolitan Museum of Art",
+   "holder": "The Metropolitan Museum of Art, New York",
+   "number": "74.51.4573",
+   "link": "https://www.metmuseum.org/art/collection/search/243838",
+   "record": "https://collectionapi.metmuseum.org/public/collection/v1/objects/243838",
+   "date": "Late 6th century BCE",
+   "place": "Cyprus",
+   "material": "Silver, gold",
+   "unknown": [],
+   "note": "Cyprus; the Cesnola Collection, bought in 1874-76. The record does not say from which place or grave. The museum calls it Cypriot work.",
+   "faults": "The gold leaves round the boss are partly lost; one side of the rim is bent.",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/met243838.far.glb",
+     "triangles": 4500,
+     "bytes": 153660
+    },
+    "near": {
+     "file": "web/pieces/met243838.glb",
+     "triangles": 69994,
+     "bytes": 1636260
+    },
+    "full": {
+     "file": "web/pieces/met243838.full.glb",
+     "triangles": 99705,
+     "bytes": 5053744
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "z",
+      -138.22
+     ],
+     [
+      "x",
+      -86.53
+     ],
+     [
+      "y",
+      138.16
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "met243824",
+   "model": null,
+   "title": "Silver bowl with Isis in the middle",
+   "titleAsGiven": "Silver bowl",
+   "room": "silver",
+   "spot": 16,
+   "where": "as placed",
+   "stand": "silver-16",
+   "height": 0.0393,
+   "width": 0.153,
+   "depth": 0.1528,
+   "sizeAsStated": "H. 1 3/8 in. (3.5 cm); diameter  6 in. (15.3 cm)",
+   "sizeFrom": "the museum: H. 1 3/8 in. (3.5 cm); diameter  6 in. (15.3 cm)",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "lies level on its foot, inside up",
+   "hold": "Lies level on its foot, inside up.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 6.78 times its size at 0.6 m, 3.39 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the museum's own record",
+   "author": "The Metropolitan Museum of Art",
+   "holder": "The Metropolitan Museum of Art, New York",
+   "number": "74.51.4555",
+   "link": "https://www.metmuseum.org/art/collection/search/243824",
+   "record": "https://collectionapi.metmuseum.org/public/collection/v1/objects/243824",
+   "date": "About 675 to 625 BCE",
+   "place": "Cyprus",
+   "material": "Silver",
+   "unknown": [],
+   "note": "Cyprus; the Cesnola Collection, bought in 1874-76. The record does not say from which place or grave. The museum calls it Cypriot work.",
+   "faults": "Several holes in the wall and floor.",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/met243824.far.glb",
+     "triangles": 4498,
+     "bytes": 147660
+    },
+    "near": {
+     "file": "web/pieces/met243824.glb",
+     "triangles": 69885,
+     "bytes": 1993628
+    },
+    "full": {
+     "file": "web/pieces/met243824.full.glb",
+     "triangles": 99993,
+     "bytes": 4652688
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "z",
+      144.5
+     ],
+     [
+      "x",
+      -86.73
+     ],
+     [
+      "y",
+      -144.45
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "met243825",
+   "model": null,
+   "title": "Bowl with Egyptian figures",
+   "titleAsGiven": "Fragmentary silver bowl",
+   "room": "silver",
+   "spot": 17,
+   "where": "as placed",
+   "stand": "silver-17",
+   "height": 0.0433,
+   "width": 0.181,
+   "depth": 0.1779,
+   "sizeAsStated": "1 7/8 × 7 1/8 in., 0.4 lb. (4.8 × 18.1 cm, 195.65g)",
+   "sizeFrom": "the museum: 1 7/8 × 7 1/8 in., 0.4 lb. (4.8 × 18.1 cm, 195.65g)",
+   "sizeNote": "The scan is 18.8 cm wide, the record says 18.1 cm: set to the record.",
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "lies level on its foot, inside up",
+   "hold": "Lies level on its foot, inside up.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 5.84 times its size at 0.6 m, 2.92 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the museum's own record",
+   "author": "The Metropolitan Museum of Art",
+   "holder": "The Metropolitan Museum of Art, New York",
+   "number": "74.51.4556",
+   "link": "https://www.metmuseum.org/art/collection/search/243825",
+   "record": "https://collectionapi.metmuseum.org/public/collection/v1/objects/243825",
+   "date": "About 710 to 675 BCE",
+   "place": "Cyprus",
+   "material": "Silver",
+   "unknown": [],
+   "note": "Cyprus; the Cesnola Collection, bought in 1874-76. The record does not say from which place or grave. The museum calls it Cypriot work.",
+   "faults": "Only patches of the engraved surface are preserved.",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/met243825.far.glb",
+     "triangles": 4494,
+     "bytes": 146404
+    },
+    "near": {
+     "file": "web/pieces/met243825.glb",
+     "triangles": 69998,
+     "bytes": 1550264
+    },
+    "full": {
+     "file": "web/pieces/met243825.full.glb",
+     "triangles": 99981,
+     "bytes": 3269532
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "z",
+      43.82
+     ],
+     [
+      "x",
+      -79.5
+     ],
+     [
+      "y",
+      -44.31
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "met243826",
+   "model": null,
+   "title": "Rim of a bowl with a feast",
+   "titleAsGiven": "Fragmentary silver bowl",
+   "room": "silver",
+   "spot": 18,
+   "where": "as placed",
+   "stand": "silver-18",
+   "height": 0.041,
+   "width": 0.175,
+   "depth": 0.1648,
+   "sizeAsStated": "diameter  6 7/8 in. (17.5 cm)",
+   "sizeFrom": "the museum: diameter  6 7/8 in. (17.5 cm)",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "lies level, inside up; open towards the visitor",
+   "hold": "Lies level, inside up; open towards the visitor.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 8.24 times its size at 0.6 m, 4.12 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the museum's own record",
+   "author": "The Metropolitan Museum of Art",
+   "holder": "The Metropolitan Museum of Art, New York",
+   "number": "74.51.4557",
+   "link": "https://www.metmuseum.org/art/collection/search/243826",
+   "record": "https://collectionapi.metmuseum.org/public/collection/v1/objects/243826",
+   "date": "About 710 to 675 BCE",
+   "place": "Cyprus",
+   "material": "Silver",
+   "unknown": [],
+   "note": "Cyprus; the Cesnola Collection, bought in 1874-76. The record does not say from which place or grave. The museum calls it Cypriot work.",
+   "faults": "The floor and part of the wall are lost.",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/met243826.far.glb",
+     "triangles": 4500,
+     "bytes": 145672
+    },
+    "near": {
+     "file": "web/pieces/met243826.glb",
+     "triangles": 70000,
+     "bytes": 2387068
+    },
+    "full": {
+     "file": "web/pieces/met243826.full.glb",
+     "triangles": 100000,
+     "bytes": 5227504
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "z",
+      -174.44
+     ],
+     [
+      "x",
+      -88.7
+     ],
+     [
+      "y",
+      174.44
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "met243827",
+   "model": null,
+   "title": "Piece of a bowl with animals",
+   "titleAsGiven": "Two fragments of a silver bowl",
+   "room": "silver",
+   "spot": 19,
+   "where": "as placed",
+   "stand": "silver-19",
+   "height": 0.0057,
+   "width": 0.06,
+   "depth": 0.0412,
+   "sizeAsStated": "Other (a.): 2 3/8 in. (6 cm); Other (b.): 3 1/2 in. (8.9 cm)",
+   "sizeFrom": "the museum: Other (a.): 2 3/8 in. (6 cm); Other (b.): 3 1/2 in. (8.9 cm)",
+   "sizeNote": "The larger side is 6 cm, as the record gives for piece a.",
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "lies flat, engraved side up",
+   "hold": "Lies flat, engraved side up.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 13.92 times its size at 0.6 m, 6.96 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the museum's own record",
+   "author": "The Metropolitan Museum of Art",
+   "holder": "The Metropolitan Museum of Art, New York",
+   "number": "74.51.4558a, b",
+   "link": "https://www.metmuseum.org/art/collection/search/243827",
+   "record": "https://collectionapi.metmuseum.org/public/collection/v1/objects/243827",
+   "date": "7th century BCE",
+   "place": "Cyprus",
+   "material": "Silver",
+   "unknown": [],
+   "note": "Cyprus; the Cesnola Collection, bought in 1874-76. The record does not say from which place or grave. The museum calls it Cypriot work.",
+   "faults": "One of two pieces under this number: the scan holds only one.",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/met243827.far.glb",
+     "triangles": 4784,
+     "bytes": 199168
+    },
+    "near": {
+     "file": "web/pieces/met243827.glb",
+     "triangles": 69944,
+     "bytes": 2472056
+    },
+    "full": {
+     "file": "web/pieces/met243827.full.glb",
+     "triangles": 99673,
+     "bytes": 2872092
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "z",
+      -69.37
+     ],
+     [
+      "x",
+      -86.45
+     ],
+     [
+      "y",
+      69.4
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "met243828",
+   "model": null,
+   "title": "Piece of a bowl with a lion",
+   "titleAsGiven": "Fragment of a silver bowl",
+   "room": "silver",
+   "spot": 20,
+   "where": "as placed",
+   "stand": "silver-20",
+   "height": 0.0028,
+   "width": 0.0334,
+   "depth": 0.044,
+   "sizeAsStated": "1 3/4 × 1 7/16 × 1/16 in. (4.4 × 3.7 × 0.2 cm)",
+   "sizeFrom": "the museum: 1 3/4 × 1 7/16 × 1/16 in. (4.4 × 3.7 × 0.2 cm)",
+   "sizeNote": "The scan is 4.7 cm long, the record says 4.4 cm: set to the record.",
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "lies flat, engraved side up",
+   "hold": "Lies flat, engraved side up.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 26.73 times its size at 0.6 m, 13.37 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the museum's own record",
+   "author": "The Metropolitan Museum of Art",
+   "holder": "The Metropolitan Museum of Art, New York",
+   "number": "74.51.4559",
+   "link": "https://www.metmuseum.org/art/collection/search/243828",
+   "record": "https://collectionapi.metmuseum.org/public/collection/v1/objects/243828",
+   "date": "7th century BCE",
+   "place": "Cyprus",
+   "material": "Silver",
+   "unknown": [],
+   "note": "Cyprus; the Cesnola Collection, bought in 1874-76. The record does not say from which place or grave. The museum calls it Cypriot work.",
+   "faults": "One small piece of a bowl.",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/met243828.far.glb",
+     "triangles": 4776,
+     "bytes": 203468
+    },
+    "near": {
+     "file": "web/pieces/met243828.glb",
+     "triangles": 69939,
+     "bytes": 1964456
+    },
+    "full": {
+     "file": "web/pieces/met243828.full.glb",
+     "triangles": 99851,
+     "bytes": 4139456
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "z",
+      -19.4
+     ],
+     [
+      "x",
+      -87.74
+     ],
+     [
+      "y",
+      19.41
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "met243829",
+   "model": null,
+   "title": "Fluted bowl with birds",
+   "titleAsGiven": "Silver bowl",
+   "room": "silver",
+   "spot": 21,
+   "where": "as placed",
+   "stand": "silver-21",
+   "height": 0.054,
+   "width": 0.1026,
+   "depth": 0.1034,
+   "sizeAsStated": "H. 2 1/8 in. (5.4 cm); diameter  4 1/16 in. (10.3 cm)",
+   "sizeFrom": "the museum: H. 2 1/8 in. (5.4 cm); diameter  4 1/16 in. (10.3 cm)",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "lies level on its foot, inside up",
+   "hold": "Lies level on its foot, inside up.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 8.83 times its size at 0.6 m, 4.42 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the museum's own record",
+   "author": "The Metropolitan Museum of Art",
+   "holder": "The Metropolitan Museum of Art, New York",
+   "number": "74.51.4562",
+   "link": "https://www.metmuseum.org/art/collection/search/243829",
+   "record": "https://collectionapi.metmuseum.org/public/collection/v1/objects/243829",
+   "date": "6th century BCE",
+   "place": "Cyprus",
+   "material": "Silver",
+   "unknown": [],
+   "note": "Cyprus; the Cesnola Collection, bought in 1874-76. The record does not say from which place or grave. The museum calls it Cypriot work.",
+   "faults": "The rim is bent out of round.",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/met243829.far.glb",
+     "triangles": 4699,
+     "bytes": 164020
+    },
+    "near": {
+     "file": "web/pieces/met243829.glb",
+     "triangles": 79997,
+     "bytes": 2509412
+    },
+    "full": {
+     "file": "web/pieces/met243829.full.glb",
+     "triangles": 100000,
+     "bytes": 6665836
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "met243837",
+   "model": null,
+   "title": "Offering bowl with golden leaves",
+   "titleAsGiven": "Silver and gold phiale (libation bowl)",
+   "room": "silver",
+   "spot": 22,
+   "where": "as placed",
+   "stand": "silver-22",
+   "height": 0.0329,
+   "width": 0.172,
+   "depth": 0.1702,
+   "sizeAsStated": "H. 1 1/4 in. (3.1 cm); diameter  6 3/4 in. (17.2 cm)",
+   "sizeFrom": "the museum: H. 1 1/4 in. (3.1 cm); diameter  6 3/4 in. (17.2 cm)",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "lies level on its foot, inside up",
+   "hold": "Lies level on its foot, inside up.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 7 times its size at 0.6 m, 3.5 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the museum's own record",
+   "author": "The Metropolitan Museum of Art",
+   "holder": "The Metropolitan Museum of Art, New York",
+   "number": "74.51.4572",
+   "link": "https://www.metmuseum.org/art/collection/search/243837",
+   "record": "https://collectionapi.metmuseum.org/public/collection/v1/objects/243837",
+   "date": "Late 6th century BCE",
+   "place": "Cyprus",
+   "material": "Silver, gold",
+   "unknown": [],
+   "note": "Cyprus; the Cesnola Collection, bought in 1874-76. The record does not say from which place or grave. The museum calls it Cypriot work.",
+   "faults": "A large piece of the rim is broken away; part of the gold is lost.",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/met243837.far.glb",
+     "triangles": 4490,
+     "bytes": 215580
+    },
+    "near": {
+     "file": "web/pieces/met243837.glb",
+     "triangles": 69870,
+     "bytes": 2653892
+    },
+    "full": {
+     "file": "web/pieces/met243837.full.glb",
+     "triangles": 99571,
+     "bytes": 5975496
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "z",
+      -39.46
+     ],
+     [
+      "x",
+      -85.76
+     ],
+     [
+      "y",
+      39.54
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "met322973",
+   "model": null,
+   "title": "Plate with a king hunting rams",
+   "titleAsGiven": "Plate with king hunting rams",
+   "room": "silver",
+   "spot": 23,
+   "where": "as placed",
+   "stand": "silver-23",
+   "height": 0.2167,
+   "width": 0.219,
+   "depth": 0.0449,
+   "sizeAsStated": "H. 1 7/8 in. (4.6 cm), Diam. 8 5/8 in. (21.9 cm)",
+   "sizeFrom": "the museum: H. 1 7/8 in. (4.6 cm), Diam. 8 5/8 in. (21.9 cm)",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands upright, the scene to the front",
+   "hold": "Stands upright, the scene to the front.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 5.56 times its size at 0.6 m, 2.78 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the museum's own record",
+   "author": "The Metropolitan Museum of Art",
+   "holder": "The Metropolitan Museum of Art, New York",
+   "number": "34.33",
+   "link": "https://www.metmuseum.org/art/collection/search/322973",
+   "record": "https://collectionapi.metmuseum.org/public/collection/v1/objects/322973",
+   "date": "About 450 to 550 CE",
+   "place": "Iran",
+   "material": "Silver, gilding, niello",
+   "unknown": [],
+   "note": "The record says: said at the time of the acquisition to have been found in Qazvin. The museum calls it Sasanian work.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/met322973.far.glb",
+     "triangles": 4738,
+     "bytes": 149084
+    },
+    "near": {
+     "file": "web/pieces/met322973.glb",
+     "triangles": 79999,
+     "bytes": 2183536
+    },
+    "full": {
+     "file": "web/pieces/met322973.full.glb",
+     "triangles": 100000,
+     "bytes": 5852784
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "met315119",
+   "model": null,
+   "title": "Shield with an owl",
+   "titleAsGiven": "Shield with owl figure",
+   "room": "copper",
+   "spot": 13,
+   "where": "as placed",
+   "stand": "copper-13",
+   "height": 0.2669,
+   "width": 0.2666,
+   "depth": 0.0365,
+   "sizeAsStated": "H. 10 1/2 × W. 10 1/2 × D. 1 in. (26.7 × 26.7 × 2.5 cm)",
+   "sizeFrom": "the museum: H. 10 1/2 × W. 10 1/2 × D. 1 in. (26.7 × 26.7 × 2.5 cm)",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands upright as in the scan; it cannot stand by itself",
+   "hold": "Stands upright as in the scan; it cannot stand by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 3.98 times its size at 0.6 m, 1.99 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the museum's own record",
+   "author": "The Metropolitan Museum of Art",
+   "holder": "The Metropolitan Museum of Art, New York",
+   "number": "1987.394.56",
+   "link": "https://www.metmuseum.org/art/collection/search/315119",
+   "record": "https://collectionapi.metmuseum.org/public/collection/v1/objects/315119",
+   "date": "500 to 800 CE",
+   "place": "Piura region, Peru",
+   "material": "Gilded copper, silvered copper, shell, beads, fibres",
+   "unknown": [],
+   "note": "The record names the Piura region of Peru and does not say whether it comes from a grave. The museum calls it Moche work.",
+   "faults": "Many of the small hanging discs are lost.",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/met315119.far.glb",
+     "triangles": 9624,
+     "bytes": 387128
+    },
+    "near": {
+     "file": "web/pieces/met315119.glb",
+     "triangles": 109728,
+     "bytes": 4253748
+    },
+    "full": {
+     "file": "web/pieces/met315119.full.glb",
+     "triangles": 289965,
+     "bytes": 10590696
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "met248493",
+   "model": null,
+   "title": "Copper ingot",
+   "titleAsGiven": "Copper ingot",
+   "room": "copper",
+   "spot": 14,
+   "where": "as placed",
+   "stand": "copper-14",
+   "height": 0.4449,
+   "width": 0.3865,
+   "depth": 0.0683,
+   "sizeAsStated": "Width:  14 3/8 in. (36.5 cm); Length:  17 1/2 in. (44.5 cm); Weight: 63 lb. (28.6 kg)",
+   "sizeFrom": "the museum: Width:  14 3/8 in. (36.5 cm); Length:  17 1/2 in. (44.5 cm); Weight: 63 lb. (28.6 kg)",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands as in the scan; it cannot stand by itself",
+   "hold": "Stands as in the scan; it cannot stand by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 1.99 times its size at 0.6 m, 1 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the museum's own record",
+   "author": "The Metropolitan Museum of Art",
+   "holder": "The Metropolitan Museum of Art, New York",
+   "number": "11.140.7",
+   "link": "https://www.metmuseum.org/art/collection/search/248493",
+   "record": "https://collectionapi.metmuseum.org/public/collection/v1/objects/248493",
+   "date": "About 1450 to 1050 BCE",
+   "place": "Cyprus",
+   "material": "Copper",
+   "unknown": [],
+   "note": "The museum calls it Cypriot work.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/met248493.far.glb",
+     "triangles": 4879,
+     "bytes": 228464
+    },
+    "near": {
+     "file": "web/pieces/met248493.glb",
+     "triangles": 109929,
+     "bytes": 5164064
+    },
+    "full": {
+     "file": "web/pieces/met248493.full.glb",
+     "triangles": 289977,
+     "bytes": 10194204
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "b4528bbe",
+   "model": "b4528bbeb49147109dc3170c5dbf4c1f",
+   "title": "Prayer wheel",
+   "titleAsGiven": null,
+   "room": "copper",
+   "spot": 15,
+   "where": "as placed",
+   "stand": "copper-15",
+   "height": 0.45,
+   "width": 0.3594,
+   "depth": 0.3664,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: height 45 cm",
+   "sizeNote": "The page tells no size. The size is an estimate from like pieces.",
+   "sacred": true,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its closed lower end",
+   "hold": "High up, never nearer than 3 m and never seen from above.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 0.83 times its size at 0.6 m, 0.42 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "subhilashps",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/b4528bbeb49147109dc3170c5dbf4c1f",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": "Material not told; looks like metal",
+   "unknown": [
+    "date",
+    "place",
+    "material",
+    "holder",
+    "number",
+    "size on the page"
+   ],
+   "note": null,
+   "faults": "torn at the upper end, parts of the bottom and of the inside are missing",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/b4528bbe.far.glb",
+     "triangles": 9492,
+     "bytes": 344548
+    },
+    "near": {
+     "file": "web/pieces/b4528bbe.glb",
+     "triangles": 194258,
+     "bytes": 3530324
+    },
+    "full": {
+     "file": "web/pieces/b4528bbe.full.glb",
+     "triangles": 194258,
+     "bytes": 3077640
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      14.55
+     ],
+     [
+      "y",
+      -7.63
+     ],
+     [
+      "z",
+      55.18
      ]
     ],
     "scale": null,

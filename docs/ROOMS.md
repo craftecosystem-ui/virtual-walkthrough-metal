@@ -9,13 +9,13 @@ One line for each room of the plan. It is brought up to date with every room tha
 | Room | Newest bake | Works in the bake | Missing |
 |---|---|---|---|
 | Gold | `gold-2f74940`, with the skins `gold-2f74940-skins`. 235,638 triangles near, at most 145,498 in one view; 33,036 far, to be made fewer when its outside is next touched | 11 | none |
-| Copper | `copper-6ee3cbb-group`: the bake with a coppersmith's bank and a high bracket put in, whose vessels are modelled for the museum; with the skins `copper-6ee3cbb-skins`. 161,657 triangles near, 30,184 far | 11, and 3 of the group | none |
+| Copper | `copper-6ee3cbb-group`: the bake with a coppersmith's bank and a high bracket put in, whose vessels are modelled for the museum; with the skins `copper-6ee3cbb-skins`. 161,657 triangles near, 30,184 far | 14, 3 of them of the group | none |
 | Brass | `brass-aa2724c`, with the panoramas `brass-aa2724c-panoramas` | 11 | none |
 | Thread | `thread-7bdfe11-round-check-open`, with the skins `thread-7bdfe11-check-open-skins` | 15 | none |
 | Bidri | `bidri-abd9947-group`: the bake with a maker's table put in; with the skins `bidri-abd9947-skins`. 115,376 triangles near | 12 | none |
 | Bronze | `bronze-017c8ee-group`: the bake with a group of 22 stands on two flows of poured metal put in; with the skins `bronze-017c8ee-skins`. 98,627 triangles near | 35 | none |
 | Iron | `iron-2007665` | 12 | none |
-| Silver | `silver-d561fb5-group`: the bake with a low table in the shape of a new moon put in, for bowls, pieces and a plate. 127,137 triangles near, at most 93,358 in one view; 23,984 far | 10, and 12 on the table | 1 (place 11, its bottle is on the way) |
+| Silver | `silver-d561fb5-group`: the bake with a low table in the shape of a new moon put in, for bowls, pieces and a plate. 127,137 triangles near, at most 93,358 in one view; 23,984 far | 22, 12 of them on the table | 1 (place 11, its bottle is on the way) |
 | Fire | `fire-caa2140` | 9 | none |
 | House | `house-6e36c45-north2`: the bake with the north hall put in, for two lions and the brass of a household; with the skins `house-6e36c45-skins` | 48 | none |
 | Body | `body-18a7c43-group`: the bake with a jeweller's bench put in, whose forms are modelled for the museum. 333,281 triangles near, at most 147,261 in one view | 59, on 58 stands | none; the plan no longer has west 8, 10 and 12, for the room has no base there |

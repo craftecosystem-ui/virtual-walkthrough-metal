@@ -15,13 +15,13 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 
 | Room | Works | CC0 1.0 | CC BY 4.0 | Sacred |
 |---|---:|---:|---:|---:|
-| Copper Bell | 11 | 8 | 3 | 0 |
+| Copper Bell | 14 | 10 | 4 | 1 |
 | Bronze Bell | 34 | 22 | 12 | 16 |
 | Brass Bell | 11 | 6 | 5 | 0 |
 | Thread Bell | 15 | 5 | 10 | 5 |
 | Iron Bell | 12 | 8 | 4 | 0 |
 | Bidri Bell | 12 | 11 | 1 | 1 |
-| Silver Bell | 10 | 9 | 1 | 0 |
+| Silver Bell | 22 | 21 | 1 | 0 |
 | Gold Bell | 11 | 5 | 6 | 0 |
 | Lamp | 38 | 29 | 9 | 24 |
 | The Dancer, crown | 12 | 12 | 0 | 6 |
@@ -32,7 +32,7 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Body | 59 | 26 | 33 | 0 |
 | Sky | 31 | 22 | 9 | 0 |
 | Voice | 47 | 13 | 34 | 14 |
-| **All** | **488** | **247** | **241** | **77** |
+| **All** | **503** | **261** | **242** | **78** |
 
 <!-- /works:count -->
 
@@ -289,6 +289,7 @@ Name the author, link the licence, say what was changed. These are the works und
 | House | [Brass box for jewels and cosmetics](https://sketchfab.com/3d-models/1fc19c7f32f64da9a8c7df61b8f17bf6) | jazgoa | Owner not named |
 | House | [Incense burner with a lion](https://sketchfab.com/3d-models/0e9a98a3f7e24ee08d88e08bc174f2d7) | Frank.Postma | Owner not named |
 | House | [Tobacco box with the story of Abraham](https://sketchfab.com/3d-models/14a7a1ef181441fcb1832b2bdd6eea64) | Museum Batavialand | Museum Batavialand, Lelystad |
+| Copper Bell | [Prayer wheel](https://sketchfab.com/3d-models/b4528bbeb49147109dc3170c5dbf4c1f) | subhilashps | Owner not named |
 
 <!-- /works:by -->
 
