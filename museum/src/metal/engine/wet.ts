@@ -1,9 +1,9 @@
 /** The lines that rain and storm add to the programs of the air, the sky and the rooms. Each waits behind uCloudy, uRain or uStorm.z, which are nothing in clear weather: then the picture is reckoned as it always was. */
 export const WEATHER = 'uniform float uCloudy;uniform float uRain;uniform vec4 uStorm;uniform vec4 uBolt;\n'
 /** The grey of a covered sky at each hour. Needs HOURS. */
-export const GREY = `vec3 greyAt(float e){float s=.75+.45*exp(-max(e,0.)/14.);return mix(mix(vec3(.118,.108,.122),vec3(.0125,.0165,.025),uHours.x),vec3(.40,.44,.49),uHours.y)*s*mix(1.,.62,uStorm.x);}\n`
+export const GREY = `vec3 greyAt(float e){float s=.75+.45*exp(-max(e,0.)/14.);return mix(mix(vec3(.066,.058,.072),vec3(.0125,.0165,.025),uHours.x),vec3(.40,.44,.49),uHours.y)*s*mix(1.,.62,uStorm.x);}\n`
 /** Rain fills the air: what is far off goes into it. */
-export const THICK = `if(uCloudy>0.){float w_=uCloudy*(.35+.65*uRain);k=1.-(1.-k)*exp(-l*.0042*w_*(1.+.9*uStorm.x));a_=mix(a_,greyAt(0.)*(1.+2.*uStorm.z),uCloudy*.85);}`
+export const THICK = `if(uCloudy>0.){float w_=uCloudy*(.35+.65*uRain);k=1.-(1.-k)*exp(-l*.0026*w_*(1.+.9*uStorm.x));a_=mix(a_,greyAt(0.)*(1.+2.*uStorm.z),uCloudy*.85);}`
 /** The covered sky: banks that drift, darker in a storm, lit from within by a flash. Needs skyCloud and uTime. */
 export const COVERED = `
 vec3 covered(vec3 c,vec3 d){
