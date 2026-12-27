@@ -2,6 +2,7 @@
  * Photographs the running museum for the home page: day's light, English, with everything loaded. Which pictures, and from where: landing-shots.mjs.
  *   node scripts/look/home.mjs http://localhost:3000 public/brand/landing high                 every picture that has not been taken yet
  *   node scripts/look/home.mjs http://localhost:3000 public/brand/landing high f-map,f-photo   only these; `all`: every one, anew
+ *   node scripts/look/home.mjs list                                                            pictures that came from a run on GitHub were looked at and copied into public/brand/landing: only the list is written anew
  * Into public/brand/landing it writes app/landing/captured.json too, and the page shows a picture only when it is named there. Somebody looks at each before that.
  */
 import fs from 'node:fs'
@@ -9,8 +10,10 @@ import path from 'node:path'
 import pp from 'puppeteer-core'
 import { PANELS, SHOTS } from './landing-shots.mjs'
 
-const [base = 'http://localhost:3000', out = 'out', tier = 'high', which = ''] = process.argv.slice(2), wait = (ms) => new Promise((f) => setTimeout(f, ms)); let wrong = 0; fs.mkdirSync(out, { recursive: true })
+const [base = 'http://localhost:3000', out = 'out', tier = 'high', which = ''] = process.argv.slice(2), wait = (ms) => new Promise((f) => setTimeout(f, ms)); let wrong = 0; if (process.argv[2] !== 'list') fs.mkdirSync(out, { recursive: true })
 const only = which && which !== 'all' ? which.split(',') : null, HOME = 'public/brand/landing', asked = (s) => (only ? only.includes(s.name) : which === 'all' || (!s.again && !fs.existsSync(path.join(HOME, `${s.name}.webp`))))
+const listed = () => fs.writeFileSync('app/landing/captured.json', `${JSON.stringify({ note: 'Written by scripts/look/home.mjs: the pictures in public/brand/landing/.', files: fs.readdirSync(HOME).filter((f) => /\.(webp|webm|mp4)$/.test(f)).sort() }, null, 1)}\n`)
+if (process.argv[2] === 'list') { listed(); process.exit(0) }
 const bare = 'body *:not(:has(canvas)):not(canvas) { visibility: hidden !important }'
 const key = async (p, k, shift = false) => { if (shift) await p.keyboard.down('Shift'); await p.keyboard.press(k); if (shift) await p.keyboard.up('Shift') }
 /** Everything in sight is here, and the dark between two rooms is over. */
@@ -45,5 +48,5 @@ for (const s of [...SHOTS, ...PANELS.map((q) => ({ ...q, panel: true }))]) {
     console.log(ok ? 'ok   ' : 'WRONG', s.name, rest ? '' : 'not all of it is here', there ? '' : `nothing of ${s.needs}`, black < 0.6 ? '' : `${Math.round(black * 100)} % of it is black`)
   } catch (e) { wrong++; console.log(`WRONG ${s.name}: ${String(e.message ?? e).slice(0, 300)}`) } finally { await b.close().catch(() => {}) }
 }
-if (path.resolve(out) === path.resolve(HOME)) fs.writeFileSync('app/landing/captured.json', `${JSON.stringify({ note: 'Written by scripts/look/home.mjs: the pictures in public/brand/landing/.', files: fs.readdirSync(HOME).filter((f) => /\.(webp|webm|mp4)$/.test(f)).sort() }, null, 1)}\n`)
+if (path.resolve(out) === path.resolve(HOME)) listed()
 if (wrong) { console.error(`${wrong} wrong`); process.exitCode = 1 }
