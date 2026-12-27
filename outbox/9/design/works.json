@@ -29,27 +29,35 @@
  },
  "totals": {
   "far": {
-   "works": 475,
-   "triangles": 1925456,
-   "bytes": 88182884,
+   "works": 474,
+   "triangles": 1922456,
+   "bytes": 88021344,
    "pictureMemoryMB": 415.2,
    "pictureMemoryOf": 136
   },
   "near": {
-   "works": 503,
-   "triangles": 39588784,
-   "bytes": 1134142972,
+   "works": 502,
+   "triangles": 39538784,
+   "bytes": 1132136180,
    "pictureMemoryMB": 6426.5,
    "pictureMemoryOf": 136
   },
   "full": {
-   "works": 503,
-   "triangles": 130305776,
-   "bytes": 3533300404,
+   "works": 502,
+   "triangles": 130242272,
+   "bytes": 3524958440,
    "pictureMemoryMB": 24743.4,
    "pictureMemoryOf": 136
   }
  },
+ "leftOut": [
+  {
+   "id": "c14ac110",
+   "title": "Hairpin with a wavy band",
+   "link": "https://sketchfab.com/3d-models/c14ac110e70147b9a2aacae95c71c5bf",
+   "why": "double of 8b342c6a and f35af8dc"
+  }
+ ],
  "works": [
   {
    "id": "55a10e60",
@@ -33801,83 +33809,6 @@
    },
    "made": {
     "turn": [],
-    "scale": null,
-    "estimated": null,
-    "normals": null,
-    "notes": [
-     "lighter",
-     "size",
-     "turned"
-    ]
-   }
-  },
-  {
-   "id": "c14ac110",
-   "model": "c14ac110e70147b9a2aacae95c71c5bf",
-   "title": "Hairpin with a wavy band",
-   "titleAsGiven": null,
-   "room": "body",
-   "spot": "east-29",
-   "where": "as placed",
-   "stand": "body-east-29",
-   "height": 0.0036,
-   "width": 0.052,
-   "depth": 0.0087,
-   "sizeAsStated": "width 1 cm, length 5.2 cm",
-   "sizeFrom": "the museum: length 5.2 cm",
-   "sizeNote": null,
-   "sacred": false,
-   "worship": false,
-   "game": false,
-   "weapon": false,
-   "rest": "lies flat",
-   "hold": "It lies by itself or on a small slope.",
-   "below": 0,
-   "enlarged": "the colour of the full file stays sharp up to 48.3 times its size at 0.6 m, 24.15 times at 0.3 m",
-   "licence": "CC0 1.0",
-   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "licenceRead": "the model's own record",
-   "author": "Virtual Museums of Małopolska",
-   "holder": "Museum of Tarnów Land",
-   "number": "MT-E/3685, MT-E/3686",
-   "link": "https://sketchfab.com/3d-models/c14ac110e70147b9a2aacae95c71c5bf",
-   "record": "https://muzea.malopolska.pl/en/objects-list/1286",
-   "date": "About 2000",
-   "place": "Hampi, Karnataka, India",
-   "material": "Metal, not told which",
-   "unknown": [
-    "material"
-   ],
-   "note": null,
-   "faults": null,
-   "mark": null,
-   "source": null,
-   "onDisk": null,
-   "sourceTriangles": null,
-   "files": {
-    "far": {
-     "file": "web/pieces/c14ac110.far.glb",
-     "triangles": 3000,
-     "bytes": 161540
-    },
-    "near": {
-     "file": "web/pieces/c14ac110.glb",
-     "triangles": 50000,
-     "bytes": 2006792
-    },
-    "full": {
-     "file": "web/pieces/c14ac110.full.glb",
-     "triangles": 63504,
-     "bytes": 8341964
-    }
-   },
-   "made": {
-    "turn": [
-     [
-      "y",
-      90
-     ]
-    ],
     "scale": null,
     "estimated": null,
     "normals": null,

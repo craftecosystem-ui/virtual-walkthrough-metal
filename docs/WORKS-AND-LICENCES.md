@@ -29,10 +29,10 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Market | 79 | 13 | 66 | 3 |
 | Field | 49 | 26 | 23 | 0 |
 | Fire | 9 | 6 | 3 | 0 |
-| Body | 59 | 26 | 33 | 0 |
+| Body | 58 | 25 | 33 | 0 |
 | Sky | 31 | 22 | 9 | 0 |
 | Voice | 47 | 13 | 34 | 14 |
-| **All** | **503** | **261** | **242** | **78** |
+| **All** | **502** | **260** | **242** | **78** |
 
 <!-- /works:count -->
 
