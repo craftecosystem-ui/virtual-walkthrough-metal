@@ -41171,6 +41171,1833 @@
      "turned"
     ]
    }
+  },
+  {
+   "id": "5374b8d0",
+   "model": "5374b8d044b34bf6b9bdc2f3d70e8820",
+   "title": "Bird-headed guardian with a prayer wheel",
+   "titleAsGiven": null,
+   "room": "round",
+   "spot": 10,
+   "where": "as placed",
+   "stand": "round-10",
+   "height": 0.9,
+   "width": 0.5006,
+   "depth": 0.6159,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: height 90 cm",
+   "sizeNote": "The page tells no size. The size is an estimate from like pieces.",
+   "sacred": true,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its own slab",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 1.17 times its size at 0.6 m, 0.58 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "3Dystopia",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/5374b8d044b34bf6b9bdc2f3d70e8820",
+   "record": null,
+   "date": null,
+   "place": "Nepal; the page calls it a Tibetan prayer wheel",
+   "material": null,
+   "unknown": [
+    "date",
+    "holder",
+    "number",
+    "size on the page"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/5374b8d0.far.glb",
+     "triangles": 9797,
+     "bytes": 358056
+    },
+    "near": {
+     "file": "web/pieces/5374b8d0.glb",
+     "triangles": 33999,
+     "bytes": 2969236
+    },
+    "full": {
+     "file": "web/pieces/5374b8d0.full.glb",
+     "triangles": 34949,
+     "bytes": 8264088
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "41d25920",
+   "model": "41d2592094cf40fa826a999a2d437beb",
+   "title": "Ibis eating a lizard",
+   "titleAsGiven": null,
+   "room": "round",
+   "spot": 11,
+   "where": "as placed",
+   "stand": "round-11",
+   "height": 0.375,
+   "width": 0.1546,
+   "depth": 0.1477,
+   "sizeAsStated": "37.5 cm",
+   "sizeFrom": "the museum: height 37.5 cm",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its own base",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 4.82 times its size at 0.6 m, 2.41 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Cleveland Museum of Art",
+   "holder": "Cleveland Museum of Art",
+   "number": "1974.3",
+   "link": "https://sketchfab.com/3d-models/41d2592094cf40fa826a999a2d437beb",
+   "record": "https://www.clevelandart.org/art/1974.3",
+   "date": "100 BCE to 100 CE",
+   "place": "Rome, Italy",
+   "material": "Bronze",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/41d25920.far.glb",
+     "triangles": 4700,
+     "bytes": 176180
+    },
+    "near": {
+     "file": "web/pieces/41d25920.glb",
+     "triangles": 39000,
+     "bytes": 2356084
+    },
+    "full": {
+     "file": "web/pieces/41d25920.full.glb",
+     "triangles": 40000,
+     "bytes": 8555712
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "c19129f7",
+   "model": "c19129f73ea64c6eb9e319493254640e",
+   "title": "Fallen caryatid carrying her stone",
+   "titleAsGiven": null,
+   "room": "round",
+   "spot": 12,
+   "where": "as placed",
+   "stand": "round-12",
+   "height": 0.435,
+   "width": 0.3175,
+   "depth": 0.3014,
+   "sizeAsStated": "43.5 x 29.2 x 31.8 cm",
+   "sizeFrom": "the museum: height 43.5 cm",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its own base",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 1.88 times its size at 0.6 m, 0.94 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Cleveland Museum of Art",
+   "holder": "Cleveland Museum of Art",
+   "number": "1946.352",
+   "link": "https://sketchfab.com/3d-models/c19129f73ea64c6eb9e319493254640e",
+   "record": "https://www.clevelandart.org/art/1946.352",
+   "date": "1880 to 81?",
+   "place": "France",
+   "material": "Bronze",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/c19129f7.far.glb",
+     "triangles": 4800,
+     "bytes": 212736
+    },
+    "near": {
+     "file": "web/pieces/c19129f7.glb",
+     "triangles": 39000,
+     "bytes": 2213408
+    },
+    "full": {
+     "file": "web/pieces/c19129f7.full.glb",
+     "triangles": 39999,
+     "bytes": 9102824
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "521be39e",
+   "model": "521be39e2ea94bbaa1f06f3e89b0ad97",
+   "title": "Cauldron",
+   "titleAsGiven": null,
+   "room": "lip",
+   "spot": 9,
+   "where": "as placed",
+   "stand": "lip-9",
+   "height": 0.3242,
+   "width": 0.4864,
+   "depth": 0.4316,
+   "sizeAsStated": "height 25.5 cm, diameter 43 cm (mouth)",
+   "sizeFrom": "the museum: 43 cm across the mouth",
+   "sizeNote": "The rim is set to 43 cm; it then stands about 25 cm above the ground, the museum gives 25.5. The two handles rise above it, to 32.4 cm in all. Across the handles it measures 48.6 cm.",
+   "sacred": false,
+   "worship": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands on its slightly rounded base",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Museum of Tarnów Land",
+   "number": "MT-E/3274",
+   "link": "https://sketchfab.com/3d-models/521be39e2ea94bbaa1f06f3e89b0ad97",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2339",
+   "date": "First half of the 20th century",
+   "place": "Tarnów, Poland",
+   "material": "Copper, steel, tin",
+   "unknown": [],
+   "note": null,
+   "faults": "The museum describes an iron chain between the two handles; the 3D model does not show it.",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/521be39e.far.glb",
+     "triangles": 4000,
+     "bytes": 147700
+    },
+    "near": {
+     "file": "web/pieces/521be39e.glb",
+     "triangles": 44999,
+     "bytes": 1752536
+    },
+    "full": {
+     "file": "web/pieces/521be39e.full.glb",
+     "triangles": 91826,
+     "bytes": 6777600
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      112
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "76660da5",
+   "model": "76660da5c6c74d2e912b1321528acbcc",
+   "title": "Chinese bowl in silver mounts",
+   "titleAsGiven": null,
+   "room": "lip",
+   "spot": 11,
+   "where": "as placed",
+   "stand": "lip-11",
+   "height": 0.1387,
+   "width": 0.2994,
+   "depth": 0.2229,
+   "sizeAsStated": "H 13.5 x W 21.5 cm",
+   "sizeFrom": "the 3D model as it came",
+   "sizeNote": "13.9 cm high and 22.3 cm across the rim, 29.9 cm across the handles; the museum gives 13.5 and 21.5 cm.",
+   "sacred": false,
+   "worship": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands on its foot",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Hunt Museum",
+   "holder": "The Hunt Museum, Limerick",
+   "number": "DG 098",
+   "link": "https://sketchfab.com/3d-models/76660da5c6c74d2e912b1321528acbcc",
+   "record": "https://www.huntmuseum.com/explore/item/3b4c28ec-f042-3c9c-86df-81c7edc0dcb6/",
+   "date": "16th–17th century",
+   "place": "China; mounts Elizabethan",
+   "material": "Porcelain, gilded silver",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/76660da5.far.glb",
+     "triangles": 4586,
+     "bytes": 253972
+    },
+    "near": {
+     "file": "web/pieces/76660da5.glb",
+     "triangles": 59996,
+     "bytes": 1954916
+    },
+    "full": {
+     "file": "web/pieces/76660da5.full.glb",
+     "triangles": 290000,
+     "bytes": 5770164
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "d501c3ff",
+   "model": "d501c3ff798945cebee84d7944edb19d",
+   "title": "Frying pan",
+   "titleAsGiven": null,
+   "room": "lip",
+   "spot": 13,
+   "where": "as placed",
+   "stand": "lip-13",
+   "height": 0.0877,
+   "width": 0.3568,
+   "depth": 0.268,
+   "sizeAsStated": "height 8 cm, diameter 27 cm (mouth)",
+   "sizeFrom": "estimated: 27 cm across the rim",
+   "sizeNote": "Size estimated. The 3D model is a little taller in its proportions than the museum says: with the rim at 27 cm it is 8.8 cm high, not 8. The form was kept, not pressed flatter. Across the handles it measures 35.7 cm.",
+   "sacred": false,
+   "worship": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands on its base",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Museum of Tarnów Land",
+   "number": "MT-E/3523",
+   "link": "https://sketchfab.com/3d-models/d501c3ff798945cebee84d7944edb19d",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2342",
+   "date": "1930s",
+   "place": "Bulgaria",
+   "material": "Copper, tin",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/d501c3ff.far.glb",
+     "triangles": 3200,
+     "bytes": 127968
+    },
+    "near": {
+     "file": "web/pieces/d501c3ff.glb",
+     "triangles": 40000,
+     "bytes": 1211304
+    },
+    "full": {
+     "file": "web/pieces/d501c3ff.full.glb",
+     "triangles": 63680,
+     "bytes": 4894908
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      43.3
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "e91ef068",
+   "model": "e91ef06837ea42cbbb34a909b9928198",
+   "title": "Cauldron with a handle",
+   "titleAsGiven": null,
+   "room": "lip",
+   "spot": 15,
+   "where": "as placed",
+   "stand": "lip-15",
+   "height": 0.1527,
+   "width": 0.2147,
+   "depth": 0.2087,
+   "sizeAsStated": "height 13.8 cm, diameter 21 cm (mouth)",
+   "sizeFrom": "the 3D model as it came, its unit read as the centimetre",
+   "sizeNote": "The rim then stands 13.4 cm above the ground, the museum gives 13.8. The body is 20.9 cm across at its widest, near the bottom; the rim itself about 18.5 cm. The museum gives 21 cm for the mouth, so its 21 cm is probably the widest part; this reading is ours. With the handle 15.3 cm high.",
+   "sacred": false,
+   "worship": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands on its rounded base",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Museum of Tarnów Land",
+   "number": "MT-E/3524",
+   "link": "https://sketchfab.com/3d-models/e91ef06837ea42cbbb34a909b9928198",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1457",
+   "date": "1940s",
+   "place": "Bulgaria",
+   "material": "Copper, brass, tin",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/e91ef068.far.glb",
+     "triangles": 4199,
+     "bytes": 132012
+    },
+    "near": {
+     "file": "web/pieces/e91ef068.glb",
+     "triangles": 50000,
+     "bytes": 1557820
+    },
+    "full": {
+     "file": "web/pieces/e91ef068.full.glb",
+     "triangles": 128438,
+     "bytes": 6259532
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      69.5
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "96becab7",
+   "model": "96becab79a604f3a97cbb0a70e55f9b1",
+   "title": "Lion",
+   "titleAsGiven": null,
+   "room": "lip",
+   "spot": 21,
+   "where": "as placed",
+   "stand": "lip-21",
+   "height": 0.121,
+   "width": 0.1159,
+   "depth": 0.0485,
+   "sizeAsStated": "4 3/4 x 4 x 2 in. (12.1 x 10.2 x 5.1 cm)",
+   "sizeFrom": "the museum: height 12.1 cm",
+   "sizeNote": "Set to the height of the museum, 12.1 cm. From nose to tail the 3D model then measures 11.6 cm, where the museum gives 10.2; in depth 4.9 cm, where it gives 5.1. The form was not stretched.",
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on three of its four paws; the fourth ends 0.2 mm above the ground",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "The colour of the full file stays sharp up to 7.6 times its size at 0.6 m, 3.8 times at 0.3 m.",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Minneapolis Institute of Art",
+   "holder": "Minneapolis Institute of Art",
+   "number": "72.12",
+   "link": "https://sketchfab.com/3d-models/96becab79a604f3a97cbb0a70e55f9b1",
+   "record": "https://collections.artsmia.org/art/19884",
+   "date": "11th–12th century",
+   "place": "Spain",
+   "material": "Gold",
+   "unknown": [],
+   "note": null,
+   "faults": "Between the neck and the handle there is a dark gap; it is in the 3D model, and no page tells what it is.",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/96becab7.far.glb",
+     "triangles": 4840,
+     "bytes": 238104
+    },
+    "near": {
+     "file": "web/pieces/96becab7.glb",
+     "triangles": 60000,
+     "bytes": 2368512
+    },
+    "full": {
+     "file": "web/pieces/96becab7.full.glb",
+     "triangles": 290000,
+     "bytes": 6482136
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      29.33
+     ],
+     [
+      "z",
+      1.525
+     ],
+     [
+      "x",
+      2.464
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "1a206150",
+   "model": "1a206150458e46238f639712a2f5965e",
+   "title": "Copper plate with the alphabet",
+   "titleAsGiven": null,
+   "room": "lip",
+   "spot": 22,
+   "where": "as placed",
+   "stand": "lip-22",
+   "height": 0.032,
+   "width": 0.0277,
+   "depth": 0.0085,
+   "sizeAsStated": "width 3.2 cm, length 6.1 cm, thickness 1 mm",
+   "sizeFrom": "the museum: width 3.2 cm, which stands upright here",
+   "sizeNote": "The plate is bent double: as it is it measures 2.8 cm across, 3.2 cm in height and 0.9 cm in depth. We take the 6.1 cm of the museum for the length of the opened plate; along its outer side the 3D model measures about 5.5 cm. This reading is ours.",
+   "sacred": false,
+   "worship": false,
+   "game": true,
+   "weapon": false,
+   "rest": "does not stand safely by itself; its lower edge is uneven",
+   "hold": "A small rest of our own, not part of the work and to be named so: a block leaning back by 20 degrees, 4 cm wide, with a ledge 1.2 cm deep on which the lower edge stands. The letters on the back half are then hidden, unless a small mirror stands behind.",
+   "below": 0,
+   "enlarged": "The colour of the full file stays sharp up to 18 times its size at 0.6 m, 9 times at 0.3 m; its net of triangles up to 2.5 times at 0.6 m. A copy ten times larger would be 28 cm wide, 32 cm high and 9 cm deep.",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Archaeological Museum in Kraków",
+   "number": "K: 722",
+   "link": "https://sketchfab.com/3d-models/1a206150458e46238f639712a2f5965e",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1560",
+   "date": "14th century",
+   "place": "Kraków, Poland",
+   "material": "Copper, silver",
+   "unknown": [],
+   "note": null,
+   "faults": "The lower edge and the free end of the back half are torn; so is the work.",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/1a206150.far.glb",
+     "triangles": 4798,
+     "bytes": 166600
+    },
+    "near": {
+     "file": "web/pieces/1a206150.glb",
+     "triangles": 29996,
+     "bytes": 1361960
+    },
+    "full": {
+     "file": "web/pieces/1a206150.full.glb",
+     "triangles": 250002,
+     "bytes": 6538232
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "beef5eda",
+   "model": "beef5eda714045bbb745dce318c2ac09",
+   "title": "Belt buckle with an eagle",
+   "titleAsGiven": null,
+   "room": "lip",
+   "spot": 25,
+   "where": "as placed",
+   "stand": "lip-25",
+   "height": 0.0537,
+   "width": 0.068,
+   "depth": 0.0174,
+   "sizeAsStated": "height 5, width 6.8 cm",
+   "sizeFrom": "scaled: width 6.8 cm",
+   "sizeNote": "The page of the 3D model says model M.1910, the museum's record M.1888; the record was followed.",
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "must be held, or lies on a slope",
+   "hold": "From behind, at these points (x, y, z in metres, the foot at y 0, the middle at x 0 and z 0): 0.0, 0.0107, 0.0044; 0.0, 0.0295, 0.0051; 0.0, 0.0457, 0.0058.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 15.28 times its size at 0.6 m, 7.64 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Wojciech Szczekan, Virtual Museums of Małopolska",
+   "holder": "Ignacy Łukasiewicz Regional Museum in Gorlice",
+   "number": "MRG PTTK, KW nr 1971",
+   "link": "https://sketchfab.com/3d-models/beef5eda714045bbb745dce318c2ac09",
+   "record": "https://muzea.malopolska.pl/en/objects-list/4065",
+   "date": "1910–1915",
+   "place": "Austria-Hungary",
+   "material": "Brass",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/beef5eda.far.glb",
+     "triangles": 3500,
+     "bytes": 175512
+    },
+    "near": {
+     "file": "web/pieces/beef5eda.glb",
+     "triangles": 102576,
+     "bytes": 1839456
+    },
+    "full": {
+     "file": "web/pieces/beef5eda.full.glb",
+     "triangles": 102576,
+     "bytes": 4849688
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      90.0
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "9a057a84",
+   "model": "9a057a84379b4a95836adf6aec7ff75f",
+   "title": "Seal of Caius Valerius Avitus",
+   "titleAsGiven": null,
+   "room": "lip",
+   "spot": 26,
+   "where": "as placed",
+   "stand": "lip-26",
+   "height": 0.0688,
+   "width": 0.0685,
+   "depth": 0.0083,
+   "sizeAsStated": "6.8 cm across",
+   "sizeFrom": "the 3D model as it came: 6.88 cm across",
+   "sizeNote": "6.9 cm across and 0.8 cm thick, as the 3D model came; the page says 6.8 cm.",
+   "sacred": false,
+   "worship": false,
+   "game": true,
+   "weapon": false,
+   "rest": "does not stand by itself; a flat round plate",
+   "hold": "A small rest of our own, not part of the work and to be named so: a block leaning back by 20 degrees, 6 cm wide, with a ledge 1.2 cm deep on which the edge stands.",
+   "below": 0,
+   "enlarged": "The colour and the relief picture of the full file stay sharp up to 15 times its size at 0.6 m, 7.7 times at 0.3 m; its net of triangles up to 1.4 times at 0.6 m. A copy five times larger would be 34 cm across and 4 cm thick.",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Museu Nacional Arqueològic de Tarragona (optimised by M. Mercè Grau Salvat from a model by Global Digital Heritage)",
+   "holder": "Museu Nacional Arqueològic de Tarragona",
+   "number": "MNAT 45427",
+   "link": "https://sketchfab.com/3d-models/9a057a84379b4a95836adf6aec7ff75f",
+   "record": null,
+   "date": "Middle of the 2nd century",
+   "place": null,
+   "material": "Bronze",
+   "unknown": [
+    "place"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/9a057a84.far.glb",
+     "triangles": 4800,
+     "bytes": 192276
+    },
+    "near": {
+     "file": "web/pieces/9a057a84.glb",
+     "triangles": 30000,
+     "bytes": 1468948
+    },
+    "full": {
+     "file": "web/pieces/9a057a84.full.glb",
+     "triangles": 200000,
+     "bytes": 5576092
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "3f581bfa",
+   "model": "3f581bfa310544bf8cfd1ed13174fa9a",
+   "title": "The still that made oil for lamps",
+   "titleAsGiven": null,
+   "room": "lip",
+   "spot": 8,
+   "where": "as placed",
+   "stand": "lip-8",
+   "height": 1.0553,
+   "width": 1.4,
+   "depth": 0.6221,
+   "sizeAsStated": "140 x 60 x 110 cm",
+   "sizeFrom": "the museum, by the length",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its brick base",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 0.57 times its size at 0.6 m, 0.28 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Ignacy Łukasiewicz Regional Museum in Gorlice",
+   "number": "MRG PTTK, KW nr 1365",
+   "link": "https://sketchfab.com/3d-models/3f581bfa310544bf8cfd1ed13174fa9a",
+   "record": null,
+   "date": "Second half of the 19th century",
+   "place": "Gorlice, Poland",
+   "material": "Copper, metal alloy, brick",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/3f581bfa.far.glb",
+     "triangles": 4899,
+     "bytes": 146420
+    },
+    "near": {
+     "file": "web/pieces/3f581bfa.glb",
+     "triangles": 80000,
+     "bytes": 1144272
+    },
+    "full": {
+     "file": "web/pieces/3f581bfa.full.glb",
+     "triangles": 86068,
+     "bytes": 1862828
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "3ef6b573",
+   "model": "3ef6b5739d4f4aff8bdafe7498150d04",
+   "title": "Watering can",
+   "titleAsGiven": null,
+   "room": "lip",
+   "spot": 17,
+   "where": "as placed",
+   "stand": "lip-17",
+   "height": 0.3,
+   "width": 0.3566,
+   "depth": 0.156,
+   "sizeAsStated": "H 30 cm, diameter 21 cm",
+   "sizeFrom": "the museum, by the height",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its foot",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 3.19 times its size at 0.6 m, 1.6 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Museum of Tarnów Land",
+   "number": "MT-E/3483",
+   "link": "https://sketchfab.com/3d-models/3ef6b5739d4f4aff8bdafe7498150d04",
+   "record": null,
+   "date": "1998",
+   "place": "Bulgaria",
+   "material": "Steel, zinc",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/3ef6b573.far.glb",
+     "triangles": 4799,
+     "bytes": 154476
+    },
+    "near": {
+     "file": "web/pieces/3ef6b573.glb",
+     "triangles": 89999,
+     "bytes": 1605032
+    },
+    "full": {
+     "file": "web/pieces/3ef6b573.full.glb",
+     "triangles": 129142,
+     "bytes": 4177552
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "df774252",
+   "model": "df7742522d204d518ecf15d3b1a6fd14",
+   "title": "Mortar with two lions",
+   "titleAsGiven": null,
+   "room": "lip",
+   "spot": 18,
+   "where": "as placed",
+   "stand": "lip-18",
+   "height": 0.22,
+   "width": 0.2688,
+   "depth": 0.2823,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: height 22 cm",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its foot",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 1.64 times its size at 0.6 m, 0.82 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Giravolt (model: NovaScan, text: Àlex Rebollo)",
+   "holder": "Biblioteca Museu Víctor Balaguer, Vilanova i la Geltrú",
+   "number": "BMVB-1924",
+   "link": "https://sketchfab.com/3d-models/df7742522d204d518ecf15d3b1a6fd14",
+   "record": null,
+   "date": "12th century",
+   "place": "Spain",
+   "material": "Bronze",
+   "unknown": [
+    "size on the page"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/df774252.far.glb",
+     "triangles": 4798,
+     "bytes": 175652
+    },
+    "near": {
+     "file": "web/pieces/df774252.glb",
+     "triangles": 85000,
+     "bytes": 1673584
+    },
+    "full": {
+     "file": "web/pieces/df774252.full.glb",
+     "triangles": 99914,
+     "bytes": 3820308
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "si-48cbf553",
+   "model": null,
+   "title": "Small iron cauldron on three feet",
+   "titleAsGiven": null,
+   "room": "lip",
+   "spot": 19,
+   "where": "as placed",
+   "stand": "lip-19",
+   "height": 0.165,
+   "width": 0.1827,
+   "depth": 0.1826,
+   "sizeAsStated": "height 16.5 cm, width 20.3 cm, depth 18.4 cm",
+   "sizeFrom": "the museum, by the height",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its foot",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 1.78 times its size at 0.6 m, 0.89 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Smithsonian Institution",
+   "holder": "National Museum of African American History and Culture",
+   "number": "2011.139.1ab",
+   "link": "https://nmaahc.si.edu/object/nmaahc_2011.139.1ab",
+   "record": null,
+   "date": "About 1800",
+   "place": "Hampton Roads, Virginia, USA",
+   "material": "Iron",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/si-48cbf553.far.glb",
+     "triangles": 4500,
+     "bytes": 137036
+    },
+    "near": {
+     "file": "web/pieces/si-48cbf553.glb",
+     "triangles": 80000,
+     "bytes": 1598836
+    },
+    "full": {
+     "file": "web/pieces/si-48cbf553.full.glb",
+     "triangles": 120000,
+     "bytes": 2141636
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -90
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "ee473765",
+   "model": "ee47376510924b3191a346d81f799bb5",
+   "title": "Basin for washing feet",
+   "titleAsGiven": null,
+   "room": "lip",
+   "spot": 20,
+   "where": "as placed",
+   "stand": "lip-20",
+   "height": 0.1988,
+   "width": 0.5,
+   "depth": 0.3642,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: length 50 cm",
+   "sizeNote": null,
+   "sacred": true,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its four feet",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 1.68 times its size at 0.6 m, 0.84 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Museum of the Benedictine Abbey in Tyniec",
+   "number": "MP/01/2020",
+   "link": "https://sketchfab.com/3d-models/ee47376510924b3191a346d81f799bb5",
+   "record": null,
+   "date": "First half of the 18th century",
+   "place": "Benedictine abbey in Tyniec, Poland",
+   "material": "Copper, brass",
+   "unknown": [
+    "size on the page"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/ee473765.far.glb",
+     "triangles": 4780,
+     "bytes": 216744
+    },
+    "near": {
+     "file": "web/pieces/ee473765.glb",
+     "triangles": 120000,
+     "bytes": 2953920
+    },
+    "full": {
+     "file": "web/pieces/ee473765.full.glb",
+     "triangles": 290000,
+     "bytes": 8672960
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      90
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "dfb9849f",
+   "model": "dfb9849f5af049f6a945de6e7e0001d9",
+   "title": "Microscope with gilded mounts",
+   "titleAsGiven": null,
+   "room": "lip",
+   "spot": 23,
+   "where": "as placed",
+   "stand": "lip-23",
+   "height": 0.286,
+   "width": 0.1378,
+   "depth": 0.1024,
+   "sizeAsStated": "height 28.6 cm, width 15.4 cm, depth 11.5 cm",
+   "sizeFrom": "the museum, by the height",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its foot",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 6.24 times its size at 0.6 m, 3.12 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Cleveland Museum of Art",
+   "holder": "Cleveland Museum of Art",
+   "number": "1974.15",
+   "link": "https://sketchfab.com/3d-models/dfb9849f5af049f6a945de6e7e0001d9",
+   "record": null,
+   "date": "About 1745–1765",
+   "place": "France",
+   "material": "Gilded bronze",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/dfb9849f.far.glb",
+     "triangles": 4900,
+     "bytes": 254520
+    },
+    "near": {
+     "file": "web/pieces/dfb9849f.glb",
+     "triangles": 85072,
+     "bytes": 2331840
+    },
+    "full": {
+     "file": "web/pieces/dfb9849f.full.glb",
+     "triangles": 99498,
+     "bytes": 6601168
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "si-ed99f44d",
+   "model": null,
+   "title": "Telegraph key of Morse and Vail",
+   "titleAsGiven": null,
+   "room": "lip",
+   "spot": 24,
+   "where": "as placed",
+   "stand": "lip-24",
+   "height": 0.0765,
+   "width": 0.169,
+   "depth": 0.0508,
+   "sizeAsStated": "length 17.1 cm, height 7.6 cm, width 5.1 cm",
+   "sizeFrom": "the museum, by the width",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its foot",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 7.87 times its size at 0.6 m, 3.93 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Smithsonian Institution",
+   "holder": "National Museum of American History",
+   "number": "EM.181411",
+   "link": "https://3d-api.si.edu/voyager/3d_package:ed99f44d-3c60-4111-b666-e2908e1b64ef",
+   "record": null,
+   "date": "1844",
+   "place": "Morristown, New Jersey, USA",
+   "material": "Brass, wood",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/si-ed99f44d.far.glb",
+     "triangles": 4800,
+     "bytes": 204236
+    },
+    "near": {
+     "file": "web/pieces/si-ed99f44d.glb",
+     "triangles": 90000,
+     "bytes": 1963480
+    },
+    "full": {
+     "file": "web/pieces/si-ed99f44d.full.glb",
+     "triangles": 150000,
+     "bytes": 4871444
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "shine"
+    ]
+   }
+  },
+  {
+   "id": "668496a4",
+   "model": "668496a41ff1465395fc69d430ecc055",
+   "title": "Silver drachm, perhaps of King Hermaios",
+   "titleAsGiven": null,
+   "room": "lip",
+   "spot": 27,
+   "where": "as placed",
+   "stand": "lip-27",
+   "height": 0.0165,
+   "width": 0.0165,
+   "depth": 0.0023,
+   "sizeAsStated": "16.5 mm, 2.3 g",
+   "sizeFrom": "the page",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "upright in the file, lies flat on the stand",
+   "hold": "Turn it by the stand. The enlarged copy is the same file with \"scale\": 10; 668496a4-x10 is for our drawings only.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 66.23 times its size at 0.6 m, 33.12 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": "ASD_04",
+   "link": "https://sketchfab.com/3d-models/668496a41ff1465395fc69d430ecc055",
+   "record": null,
+   "date": "90–70 BCE",
+   "place": "Perhaps Taxila, now in Pakistan",
+   "material": "Silver",
+   "unknown": [
+    "holder"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/668496a4.far.glb",
+     "triangles": 4800,
+     "bytes": 148344
+    },
+    "near": {
+     "file": "web/pieces/668496a4.glb",
+     "triangles": 60000,
+     "bytes": 1931504
+    },
+    "full": {
+     "file": "web/pieces/668496a4.full.glb",
+     "triangles": 300000,
+     "bytes": 6327012
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "si-b8360103",
+   "model": null,
+   "title": "Instrument for measuring current",
+   "titleAsGiven": null,
+   "room": "lip",
+   "spot": 28,
+   "where": "as placed",
+   "stand": "lip-28",
+   "height": 0.2032,
+   "width": 0.2036,
+   "depth": 0.1937,
+   "sizeAsStated": "height 20.3 cm, width 19.1 cm, depth 21.6 cm",
+   "sizeFrom": "the museum, by the height",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its foot",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 3.78 times its size at 0.6 m, 1.89 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Smithsonian Institution",
+   "holder": "National Museum of American History",
+   "number": "EM.332099",
+   "link": "https://3d-api.si.edu/voyager/3d_package:b8360103-172b-4ab2-a6ac-ab7ee9786876",
+   "record": null,
+   "date": "About 1870",
+   "place": null,
+   "material": null,
+   "unknown": [
+    "place"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/si-b8360103.far.glb",
+     "triangles": 4800,
+     "bytes": 226500
+    },
+    "near": {
+     "file": "web/pieces/si-b8360103.glb",
+     "triangles": 90000,
+     "bytes": 2386660
+    },
+    "full": {
+     "file": "web/pieces/si-b8360103.full.glb",
+     "triangles": 150000,
+     "bytes": 6647360
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      -90
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "5ef65118",
+   "model": "5ef651186340437bbb4419933abe8125",
+   "title": "Dolphin that held water",
+   "titleAsGiven": null,
+   "room": "lip",
+   "spot": 29,
+   "where": "as placed",
+   "stand": "lip-29",
+   "height": 0.35,
+   "width": 0.181,
+   "depth": 0.1744,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: height 35 cm",
+   "sizeNote": null,
+   "sacred": true,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "hangs, head down",
+   "hold": "Cord round the narrow neck under the tail fin, at (0.000, 0.300, -0.028) from the lowest point.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 4.27 times its size at 0.6 m, 2.14 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Museum of the Benedictine Abbey in Tyniec",
+   "number": "MP/9/2012",
+   "link": "https://sketchfab.com/3d-models/5ef651186340437bbb4419933abe8125",
+   "record": null,
+   "date": "18th century",
+   "place": "Benedictine abbey in Tyniec, Poland",
+   "material": "Copper, brass",
+   "unknown": [
+    "size on the page"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/5ef65118.far.glb",
+     "triangles": 4900,
+     "bytes": 176988
+    },
+    "near": {
+     "file": "web/pieces/5ef65118.glb",
+     "triangles": 25000,
+     "bytes": 2171184
+    },
+    "full": {
+     "file": "web/pieces/5ef65118.full.glb",
+     "triangles": 25974,
+     "bytes": 9915424
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      180
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "clean"
+    ]
+   }
+  },
+  {
+   "id": "643da293",
+   "model": "643da293172e4d84b504d3d99f8e0df8",
+   "title": "Safety lamp of a miner",
+   "titleAsGiven": null,
+   "room": "lip",
+   "spot": 30,
+   "where": "as placed",
+   "stand": "lip-30",
+   "height": 0.28,
+   "width": 0.1002,
+   "depth": 0.1358,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: height 28 cm",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "hangs",
+   "hold": "Cord at the ring on the crown, (0.007, 0.276, 0.017) from the lowest point; its own hook lies open to the back.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 5.07 times its size at 0.6 m, 2.54 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Scottish Maritime Museum",
+   "holder": "Shale Oil Museum, Almond Valley, Scotland",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/643da293172e4d84b504d3d99f8e0df8",
+   "record": null,
+   "date": "About 1950",
+   "place": "Westwood pit, Scotland",
+   "material": "Material not told; looks like brass and steel",
+   "unknown": [
+    "size on the page"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/643da293.far.glb",
+     "triangles": 4898,
+     "bytes": 214400
+    },
+    "near": {
+     "file": "web/pieces/643da293.glb",
+     "triangles": 25000,
+     "bytes": 2529556
+    },
+    "full": {
+     "file": "web/pieces/643da293.full.glb",
+     "triangles": 25514,
+     "bytes": 5059568
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "zen18860514",
+   "model": null,
+   "title": "The Aranäs helmet",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "west-30",
+   "where": "as placed",
+   "stand": "body-west-30",
+   "height": 0.3,
+   "width": 0.2146,
+   "depth": 0.3084,
+   "sizeAsStated": "30 x 20 x 33 cm",
+   "sizeFrom": "the page, by the height",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": true,
+   "rest": "stands on its lower rim, which is broken",
+   "hold": "On a holder with a black iron ring below.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 1.15 times its size at 0.6 m, 0.58 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "National Historical Museums, Thomas Eriksson",
+   "holder": "Swedish History Museum, Stockholm",
+   "number": "116708_HST",
+   "link": "https://zenodo.org/records/18860514",
+   "record": null,
+   "date": "About 1300",
+   "place": "Found in Sweden",
+   "material": "Iron",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/zen18860514.far.glb",
+     "triangles": 4941,
+     "bytes": 203184
+    },
+    "near": {
+     "file": "web/pieces/zen18860514.glb",
+     "triangles": 190000,
+     "bytes": 2925660
+    },
+    "full": {
+     "file": "web/pieces/zen18860514.full.glb",
+     "triangles": 294999,
+     "bytes": 3671420
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "si-69481624",
+   "model": null,
+   "title": "French Adrian helmet",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "west-29",
+   "where": "as placed",
+   "stand": "body-west-29",
+   "height": 0.1838,
+   "width": 0.2142,
+   "depth": 0.286,
+   "sizeAsStated": "15.9 x 21 x 28.6 cm",
+   "sizeFrom": "the museum, by the length",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": true,
+   "rest": "stands on its rim, tilted a little as scanned",
+   "hold": "On a holder with a black iron ring below.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 3.49 times its size at 0.6 m, 1.75 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Smithsonian Institution",
+   "holder": "National Museum of African American History and Culture",
+   "number": "2017.111.9",
+   "link": "https://nmaahc.si.edu/object/nmaahc_2017.111.9",
+   "record": null,
+   "date": "1915–1926",
+   "place": "France",
+   "material": "Steel, leather, paint",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/si-69481624.far.glb",
+     "triangles": 4796,
+     "bytes": 151080
+    },
+    "near": {
+     "file": "web/pieces/si-69481624.glb",
+     "triangles": 90000,
+     "bytes": 1457584
+    },
+    "full": {
+     "file": "web/pieces/si-69481624.full.glb",
+     "triangles": 149997,
+     "bytes": 3636076
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      26.6
+     ],
+     [
+      "x",
+      90
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "zen18949215",
+   "model": null,
+   "title": "Horus as a falcon",
+   "titleAsGiven": null,
+   "room": "bronze",
+   "spot": 14,
+   "where": "as placed",
+   "stand": "bronze-14",
+   "height": 0.19,
+   "width": 0.0768,
+   "depth": 0.1112,
+   "sizeAsStated": "H 19 cm",
+   "sizeFrom": "the page, by the height with the base",
+   "sizeNote": null,
+   "sacred": true,
+   "worship": true,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its modern wooden base",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 6.54 times its size at 0.6 m, 3.27 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Hunt Museum",
+   "holder": "The Hunt Museum, Limerick",
+   "number": "MG 006",
+   "link": "https://zenodo.org/records/18949215",
+   "record": null,
+   "date": null,
+   "place": "Egypt",
+   "material": "Bronze",
+   "unknown": [
+    "date"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/zen18949215.far.glb",
+     "triangles": 4500,
+     "bytes": 163232
+    },
+    "near": {
+     "file": "web/pieces/zen18949215.glb",
+     "triangles": 89999,
+     "bytes": 1646504
+    },
+    "full": {
+     "file": "web/pieces/zen18949215.full.glb",
+     "triangles": 230817,
+     "bytes": 6382488
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      -90
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
   }
  ]
 }
