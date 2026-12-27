@@ -35,7 +35,7 @@ export async function measure(file) {
 export const apart = (a, b) => a.coarse.reduce((s, v, i) => s + Math.abs(v - b.coarse[i]), 0) / a.coarse.length
 
 function chosen() {
-  const all = Object.entries(json('scripts/deploy/sources.json').rooms).filter(([id, r]) => /^[0-9a-f]{7,}$/.test(r.bake) && !['outside', 'crossings', 'shaft-mouth'].includes(id)).map(([id]) => id), asked = (process.env.ROOMS ?? '').split(/[ ,]+/).filter(Boolean), l = asked.length ? all.filter((r) => asked.includes(r)) : all, [k, n] = (process.env.PART || '1/1').split('/').map(Number)
+  const all = Object.entries(json('scripts/deploy/sources.json').rooms).filter(([id, r]) => /^[0-9a-f]{7,}$/.test(r.bake) && !['outside', 'crossings', 'shaft-mouth', 'mouth-up-east', 'mouth-up-west'].includes(id)).map(([id]) => id), asked = (process.env.ROOMS ?? '').split(/[ ,]+/).filter(Boolean), l = asked.length ? all.filter((r) => asked.includes(r)) : all, [k, n] = (process.env.PART || '1/1').split('/').map(Number)
   return l.filter((_, i) => i % n === k - 1)
 }
 /** The drawings of the entered bakes lie in the release of the bakes, each archive with its sum beside it: <room>/<shot>.png and <room>/cameras.json. */
@@ -50,7 +50,7 @@ async function fetchDrawn(to) {
 }
 
 /** Rooms whose bake came without the maker's pictures, each with the reason. A new bake brings them, and then they are laid beside like all others. */
-const NO_PICTURE = { gold: 'its new bake is still to come', round: 'its new bake is still to come' }
+const NO_PICTURE = { round: 'its new bake is still to come' }
 async function draw(base, drawn, out) {
   const pp = (await import('puppeteer-core')).default, index = json('public/rooms/index.json').rooms, rows = []; let wrong = 0; fs.mkdirSync(out, { recursive: true })
   for (const id of chosen()) {

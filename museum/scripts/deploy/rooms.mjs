@@ -20,7 +20,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 /** Every address of a file in an entry of the index. */
 export function files(v, out = new Set()) { if (typeof v === 'string') { if (/^\/(rooms|skins)\//.test(v)) out.add(v) } else if (v && typeof v === 'object') for (const x of Object.values(v)) files(x, out); return out }
 /** What is wrong with the files an entry names: each must be there, and be what its name says (the name carries the beginning of its sha256). */
-export const broken = (urls, folder) => [...urls].flatMap((u) => { const m = /^\/(?:rooms\/[a-z]+(?:-[a-z]+)?|skins)\/[\w.-]+\.([0-9a-f]{8})\.(glb|ktx2|skin|bin|part)$/.exec(u), f = path.join(folder, u); return !m ? [`${u}: no name of a file of a room`] : !fs.existsSync(f) ? [`${u} is not there`] : createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0, 8) !== m[1] ? [`${u} is not what its name says`] : [] })
+export const broken = (urls, folder) => [...urls].flatMap((u) => { const m = /^\/(?:rooms\/[a-z]+(?:-[a-z]+){0,2}|skins)\/[\w.-]+\.([0-9a-f]{8})\.(glb|ktx2|skin|bin|part)$/.exec(u), f = path.join(folder, u); return !m ? [`${u}: no name of a file of a room`] : !fs.existsSync(f) ? [`${u} is not there`] : createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0, 8) !== m[1] ? [`${u} is not what its name says`] : [] })
 /** A stand whose work has no file that may be served stays empty (`bare`), and a room with fewer than half of its works stays closed (`waits`). Two works that belong on one stand are shown together or not at all. */
 export function shownOnly(rooms, pieces, files) {
   const told = [], out = Object.fromEntries(Object.entries(rooms).map(([id, r]) => {
