@@ -25,6 +25,6 @@ test('the swing is that of the Gold Bell: same reach, same measures, no angle as
 })
 test('each room keeps its own time and its own air, and both stop when nobody sees it', () => {
   const s = fs.readFileSync(new URL('../../src/metal/engine/house.ts', import.meta.url), 'utf8')
-  assert.match(s, /if \(!on\) \{ p\.air\.rest\(\); continue \}/); assert.match(s, /if \(calm\) p\.air\.rest\(\); else \{ p\.air\.step\(local\.x, local\.y, local\.z, dt\); p\.shake\.uTime\.value \+= dt \}/)
+  assert.match(s, /if \(!p\.root\.visible\) \{ p\.air\.rest\(\); continue \}/); assert.match(s, /if \(calm\) p\.air\.rest\(\); else \{ p\.air\.step\(local\.x, local\.y, local\.z, dt\); p\.shake\.uTime\.value \+= dt \}/)
   const m = fs.readFileSync(new URL('../../src/metal/engine/metal.ts', import.meta.url), 'utf8'); assert.match(m, /\.\.\.u, \.\.\.NO_FIRE, \.\.\.light, \.\.\.shake/, "the room's time goes before the clock of the engine")
 })

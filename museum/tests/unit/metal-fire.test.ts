@@ -65,7 +65,7 @@ test('a museum without such a pit sees what it saw', () => {
 
 test('the disc that stands for the melt goes exactly while the melt itself is shown', () => {
   const cell = { at: 1, lists: [['a'], ['b']] }; assert.equal(standsIn('a', false, null), true); assert.equal(standsIn('a', true, null), false); assert.equal(standsIn('b', false, cell), true); assert.equal(standsIn('a', false, cell), false, 'another step is shown'); assert.equal(standsIn('b', true, cell), false); assert.equal(standsIn('b', false, { ...cell, at: -1 }), false)
-  const s = src('src/metal/engine/house.ts'); assert.ok(s.indexOf('u.node.visible = standsIn(') > s.indexOf('p.root.visible = on'), 'asked after the rooms of this picture are known'); assert.match(s, /q\.places\.some\(\(r\) => r\.root\.visible\) \|\| under\(q\.info\.above, eye\.y\)/)
+  const s = src('src/metal/engine/house.ts'); assert.ok(s.indexOf('u.node.visible = standsIn(') > s.indexOf('p.root.visible = on'), 'asked after the rooms of this picture are known'); assert.match(s, /q\.places\.some\(\(r\) => r\.root\.visible \|\| r\.hid\) \|\| under\(q\.info\.above, eye\.y\)/)
 })
 test('from above either the stand-in or the room is there, and the plain walls only for who is below', () => {
   assert.ok(!under(-2, 1.62) && under(-2, -7.4) && !under(undefined, -7.4)); const s = src('src/metal/engine/house.ts'), p = src('src/metal/engine/plain.ts')
