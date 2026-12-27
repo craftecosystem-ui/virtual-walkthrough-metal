@@ -22,6 +22,8 @@ The vessel is in no game, and its middle is never shown alone as a picture.
 
 ![The Thread Bell from the door: a net of cast bronze, a broken mould with a bright window, a small horse on a wound pillar, a votive figure before a piece of mould, and a tall horse of clay half laid with threads of wax](look-door.jpg)
 
+**Use `thread-7bdfe11-round-check-open`** (27 December 2026, SHA-256 d5071474382aeeb242376e3939d015f43dcdd537be65fb71b3d6f153980cb595; the skins stay the same): the bake below with rounder parts, made after it by `round.py` with `rooms/tools/facets.py`; the stored light is untouched. 154,900 triangles near instead of 149,345. Rounder are the wax balls on the arms, the lamp cups and clay vessels, the threads at the rump, the ends of the wax cords and a part of the stand rings. Not rounder: the plait and the spirals; the plait alone asks for about 10,000 triangles more than the room may have. Their normals are smooth, it is the outline that shows corners. `look-round` shows the balls before (left) and after (right), drawn from the finished shapes with the stored light.
+
 **State on 26 December 2026.** Baked as `thread-7bdfe11`, in the file `thread-7bdfe11-check-open` of the release `metal-baked` (SHA-256 1666e0a996124bba9464d5741e7101f5edf7be17e0113d155f5ddf799c0e4884; skins 5145ce25ff34e23ac6a8de7bbde2c92d46fa9aab2b28ff3f4bf5913dd1525edc): 149,345 triangles near, of 150,000 agreed for this room; 22,344 far, exposure 0, 167 lamps in `beams`, five panoramas. At the door the median brightness is 38, and 1 % of the picture is under 16. It replaces `thread-eb59a4a-check-open`.
 
 **What this bake mends.** The plait, the spirals and the rings of the stands are round. The light of plait and spirals has 2.3 to 2.7 times as many points for each metre, that of the rings nearly twice as many; floor and walls have almost a quarter fewer, the felt of the stands 144 instead of 385. Before, 73 to 100 % of their triangles were angular, measured as more than 60 degrees between two corners; now it is at most 1 %, on the spirals of the net 43 %. All light has 256 samples instead of 64. The two votive figures are drawn as metal: their scans say nothing of metal, the museum says "gold and other metal".
@@ -39,4 +41,4 @@ The vessel is in no game, and its middle is never shown alone as a picture.
 - The larger votive figure keeps the reddish colour of its scan.
 - The insect is a little pale and at 0.6 to 0.7 of its file; the figure of gold is dark, at 0.5 to 0.7.
 
-Pictures, all from this bake: `look-door`, `look-middle`, `look-throne`, `look-horse`, `look-weights`, `look-flank`, `look-gold`, `look-small`, `look-votive`, `look-plait`.
+Pictures, from the bake before the rounding: `look-door`, `look-middle`, `look-throne`, `look-horse`, `look-weights`, `look-flank`, `look-gold`, `look-small`, `look-votive`, `look-plait`.
