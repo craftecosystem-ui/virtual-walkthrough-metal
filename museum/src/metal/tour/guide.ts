@@ -2,8 +2,8 @@ import type { Engine } from '../engine/engine'
 import { tell } from '../engine/events'
 import { get, set } from '../engine/state'
 import { tr } from '../i18n'
-import { anyClosed, closed } from '../sutradhar/shown'
-import { MUSEUM, THE_GONG, zoneAt } from '../world/plan'
+import { anyClosed, shutAt, stopShut } from '../sutradhar/shown'
+import { MUSEUM, THE_GONG } from '../world/plan'
 import { Way, type Route, type Spot } from '../world/way'
 import { getPrefs } from '../ui/prefs'
 import { current, covered, cut, getPage, setPage } from '../ui/session'
@@ -55,7 +55,7 @@ const foot = (p: Place): Spot => ({ x: p.pose[0], y: p.pose[4], z: p.pose[1] })
 /** Whether a way leads through a room that is closed: then one is set down at the stop instead. */
 function barred(from: Spot, path: readonly Spot[]): boolean {
   if (!anyClosed()) return false
-  return path.some((b, i) => { const a = i ? path[i - 1] : from, n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.5) || 1; for (let k = 1; k <= n; k++) if (closed(zoneAt(a.x + ((b.x - a.x) * k) / n, a.z + ((b.z - a.z) * k) / n, a.y + ((b.y - a.y) * k) / n))) return true; return false })
+  return path.some((b, i) => { const a = i ? path[i - 1] : from, n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.5) || 1; for (let k = 1; k <= n; k++) if (shutAt(a.x + ((b.x - a.x) * k) / n, a.z + ((b.z - a.z) * k) / n, a.y + ((b.y - a.y) * k) / n)) return true; return false })
 }
 function look(e: Engine, p: Place) { const b = e.visitor.body!.p; seen = { x: b.x, y: b.y, z: b.z }; search = way!.search(seen, foot(p)) }
 function jump(p: Place) { drop(); jumping = true; cut(() => { if (getPage().guide?.place !== p) return; current()?.teleport(...p.pose); jumping = false; arrive() }) }
@@ -66,7 +66,7 @@ function arrive() {
   if (g.place.stop.ride) rise(e, g.place)
 }
 function rise(e: Engine, p: Place) {
-  const id = p.stop.ride!, stop = THE_GONG.stops.find((s) => s.id === id); if (!stop || gongAt() === id) return
+  const id = p.stop.ride!, stop = THE_GONG.stops.find((s) => s.id === id); if (!stop || gongAt() === id || stopShut(stop.y)) return
   if (!fades()) { THE_GONG.send(id); return }
   tell({ k: 'gong', to: id }); cut(() => { const v = e.visitor, { x, z } = v.pos; THE_GONG.set(id); e.teleport(x, z, v.yaw / RAD, v.pitch / RAD, stop.y); stood = { x, z } })
 }

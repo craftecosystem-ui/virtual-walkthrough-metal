@@ -98,5 +98,6 @@ Still open:
 
 - The Crown was not drawn in two pictures of the first proof run (`crown-6`, `crown-10`, camera 4 m away). It is explained and mended first, with a test.
 - Every step a visitor may get (High, Medium, Low) shows metal as metal: `scripts/look/steps.mjs` draws works on all three beside one another.
+- Nobody walks through a shut door into a room that is not built, and no link, map or stop sets a visitor down in one (patch 0088, sha256 `5f7b164f…2bab26b5`): in, not yet accepted for the opening. It has to be walked first. If a later version comes, compare its sum and replace this one.
 - The pictures `f-map` and `f-languages` of the opening page are taken again in the version that opens.
 - The words of Kashmiri, Sindhi and Urdu are looked at in the browser, from right to left, as soon as they are entered.

@@ -9,8 +9,8 @@ import { get, set, subscribe, type Hour } from '../engine/state'
 import type { Piece } from '../world/collection'
 import { oursAt } from '../world/ours'
 import { MACHINE_BY_ID, thingOf, type Machine } from '../world/machines'
-import { MUSEUM, parted, SLOT_BY_ID, STATION_BY_ID, ZONES, zoneAt, type Station, type ZoneId } from '../world/plan'
-import { anyClosed, closed, machinesShown, pressOf, stationShown, stationsShown, thingShown } from '../sutradhar/shown'
+import { MUSEUM, parted, SLOT_BY_ID, STATION_BY_ID, ZONES, type Station, type ZoneId } from '../world/plan'
+import { anyClosed, closed, machinesShown, pressOf, shutAt, stationShown, stationsShown, thingShown } from '../sutradhar/shown'
 import { onView } from './content'
 import { alongside, beside } from '../world/along'
 import { beforeStation, beforeWork, readPose, written, type Pose } from '../world/before'
@@ -113,7 +113,7 @@ export function readLink(): Link {
   if (out.station && !thingShown(out.station)) delete out.station
   if (anyClosed()) {
     if (out.zone && closed(out.zone)) delete out.zone
-    if (out.at && closed(zoneAt(out.at[0], out.at[1], out.at[4]))) delete out.at
+    if (out.at && shutAt(out.at[0], out.at[1], out.at[4])) delete out.at
     const p = out.piece && get().pieces.find((q) => q.id === out.piece); if (p && placesOf(p, get().pieces).every((s) => closed(s.zone))) delete out.piece
   }
   return out

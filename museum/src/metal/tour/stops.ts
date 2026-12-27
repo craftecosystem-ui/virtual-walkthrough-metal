@@ -2,7 +2,7 @@ import { roomOnly } from '../world/roomOnly'
 import type { Key, Lang, Tongue } from '../i18n/core'
 import type { Pose } from '../world/before'
 import type { Piece } from '../world/collection'
-import { arriveAt, closed, machinesShown, spokenRoom, spokenWork } from '../sutradhar/shown'
+import { arriveAt, closed, machinesShown, shutAt, spokenRoom, spokenWork } from '../sutradhar/shown'
 import { MACHINE_BY_ID } from '../world/machines'
 import { FLOORS, ZONES, type ZoneId } from '../world/plan'
 import { beforeStation, beforeWork, type Round } from '../world/before'
@@ -29,7 +29,7 @@ export const STOPS: Stop[] = [
   { id: 'dancer', zone: 'dancer', at: [0, 3.1, CROWN], text: 'tour.dancer', piece: '6862a3c6', gaze: 4, looks: [{ at: 0, yaw: 0, pitch: 4 }] },
 ]
 /** The stops of a walk, without rooms that are closed at present. */
-export const placesFor = (pieces: readonly Piece[], stops: readonly Stop[] = STOPS): Place[] => stops.filter((s) => ZONES.some((z) => z.id === s.zone) && !closed(s.zone)).map((s) => ({ stop: s, zone: s.zone, pose: [s.at[0], s.at[1], s.looks[0].yaw, s.looks[0].pitch, s.at[2]], ...(s.piece && !roomOnly(s.piece) && pieces.some((p) => p.id === s.piece && !p.held) ? { piece: s.piece } : {}) }))
+export const placesFor = (pieces: readonly Piece[], stops: readonly Stop[] = STOPS): Place[] => stops.filter((s) => ZONES.some((z) => z.id === s.zone) && !closed(s.zone) && !shutAt(s.at[0], s.at[1], s.at[2])).map((s) => ({ stop: s, zone: s.zone, pose: [s.at[0], s.at[1], s.looks[0].yaw, s.looks[0].pitch, s.at[2]], ...(s.piece && !roomOnly(s.piece) && pieces.some((p) => p.id === s.piece && !p.held) ? { piece: s.piece } : {}) }))
 /** Stops for a walk of the curators': a line is one of the museum's own stops, a room, a work or a machine of ours. What is none of these is put away, and is passed over. */
 export function stopsOf(lines: readonly string[], pieces: readonly Piece[], obs: Round): Stop[] {
   return lines.flatMap((id): Stop[] => {

@@ -9,6 +9,12 @@ export function unbuilt(zones: readonly { id: string; arrive: readonly number[];
   if (!rooms.some((r) => built(r.id))) return []
   return zones.filter((q) => { const own = rooms.filter((r) => r.zone === q.id), [x, z] = q.arrive, here = own.filter((r) => r.holds(x, z) && Math.abs(r.floor(x, z) - q.floor) < 1); return own.length > 0 && !(here.length ? here : own).some((r) => built(r.id)) }).map((q) => q.id)
 }
+/** Whether the room at a place is built; where rooms meet, a built one counts. Between two rooms the nearest one tells. Null where no room is near. */
+export function builtAt(rooms: Iterable<{ id: string; floor(x: number, z: number): number; holds(x: number, z: number): boolean }>, built: (id: string) => boolean, x: number, z: number, y: number): boolean | null {
+  const l = [...rooms], at = (u: number, w: number) => { const here = l.filter((r) => r.holds(u, w) && Math.abs(r.floor(u, w) - y) < 1.4); return here.length ? here.some((r) => built(r.id)) : null }, own = at(x, z); if (own !== null) return own
+  for (const d of [0.4, 0.8, 1.2, 1.6]) { const near = Array.from({ length: 8 }, (_, k) => at(x + d * Math.cos((k * Math.PI) / 4), z + d * Math.sin((k * Math.PI) / 4))).filter((q) => q !== null); if (near.length) return near.includes(true) }
+  return null
+}
 /** The ways from the rooms `own` to rooms that nobody has built: each where it leaves the own room, `out` pointing away from it. */
 export function ends(ways: readonly Way[], own: ReadonlySet<string>, built: (id: string) => boolean, holds: (id: string, x: number, z: number) => boolean): End[] {
   return ways.flatMap((d) => {

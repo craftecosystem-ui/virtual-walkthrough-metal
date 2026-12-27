@@ -8,8 +8,7 @@ import { tr, useT, type Key } from '../i18n'
 import { languageOf } from '../i18n/languages'
 import { IconGlobe, Tongues } from './Tongues'
 import { setting } from '../sutradhar/lines'
-import { chosen, closed, offered } from '../sutradhar/shown'
-import { zoneAt } from '../world/plan'
+import { chosen, closed, offered, shutAt } from '../sutradhar/shown'
 import { atHour, HOURS_OPEN, riseSet, sunHeight } from '../sky/sun'
 import { canLocate, followClock, forgetPlace, holdTime, locate, useDaylight } from './daylight'
 import { signOut, useDesk } from './desk'
@@ -166,7 +165,7 @@ export function SoundPart() {
   return <ul className="ui-a11y__list"><Toggle id="p-sound" on={p.sound} set={(sound) => setPrefs({ sound })} name={t('more.rooms')} /><Toggle id="p-heard" on={p.heard} set={(heard) => setPrefs({ heard })} name={t('heard.title')} /><Slide name={t('more.volume')} min={0} max={1} step={0.05} value={p.volume} disabled={!p.sound} onChange={(volume) => setPrefs({ volume })} /></ul>
 }
 export function MomentsPart() {
-  const { t } = useT(), list = chosen(MOMENTS, setting('walks', 'moments'), (m) => m.id).filter((m) => !closed(m.at ? zoneAt(m.at[0], m.at[1], m.at[4]) : 'link'))
+  const { t } = useT(), list = chosen(MOMENTS, setting('walks', 'moments'), (m) => m.id).filter((m) => !(m.at ? shutAt(m.at[0], m.at[1], m.at[4]) : closed('link')))
   if (!list.length) return null
   return (
     <section className="ui-moments" aria-labelledby="st-h-m"><h3 id="st-h-m" className="ui-kicker">{t('again.title')}</h3><p className="ui-moments__intro">{t('again.lead')}</p>

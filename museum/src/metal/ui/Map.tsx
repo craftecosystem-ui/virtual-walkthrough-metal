@@ -5,7 +5,7 @@ import { get, useStone } from '../engine/state'
 import { useT, type Key, type Lang } from '../i18n'
 import { live, useLive } from '../live-visitors/live'
 import { setting } from '../sutradhar/lines'
-import { closed, machinesShown, roomsShown, shortOf, stationsShown } from '../sutradhar/shown'
+import { closed, machinesShown, roomsShown, shortOf, shutAt, stationsShown } from '../sutradhar/shown'
 import { NAMES, THE_GONG, type ZoneId } from '../world/plan'
 import { placesOf } from '../world/twins'
 import { onView } from './content'
@@ -32,7 +32,7 @@ const DROP = 'M0 -10.2C1.9 -6.6 5.2 -4.3 5.2 0A5.2 5.2 0 1 1 -5.2 0C-5.2 -4.3 -1
 const floorKey = (id: FloorId) => `map.floor.${id}` as Key
 export function useNames() { const { room } = useT(); return (id: ZoneId) => room(id)?.name ?? NAMES[id] }
 /** Built, and not closed at present. */
-const isOpen = (p: Place) => p.open && !closed(p.id)
+const isOpen = (p: Place) => p.open && !(p.pose ? shutAt(p.pose[0], p.pose[1], p.pose[4]) : closed(p.id))
 function useShut() { const { t } = useT(); return (p: Place, name: string) => (isOpen(p) ? t('map.goTo', { room: name }) : p.open ? t('room.closed', { room: name }) : t('map.shutAt', { room: name })) }
 const whereNow = (was?: FloorId) => { const p = current()?.visitor.pos; return p ? floorAt(p.x, p.z, p.y, was) : GROUND }
 

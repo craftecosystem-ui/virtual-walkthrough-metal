@@ -14,7 +14,7 @@ import { aimAt, FloorMarks, type Aim } from './walkto'
 import { get, set, subscribe } from './state'
 import type { Placed } from './works'
 import { setting } from '../sutradhar/lines'
-import { anyClosed, arriveAt, closed } from '../sutradhar/shown'
+import { anyClosed, arriveAt, settled, shutAt } from '../sutradhar/shown'
 
 const typing = () => { const a = document.activeElement; return !!a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) }
 const UP = 1.45, clampPitch = (p: number) => Math.max(-UP, Math.min(UP, p)), ease = (k: number) => k * k * (3 - 2 * k), around = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
@@ -201,7 +201,9 @@ export class Visitor {
     else if (!get().still && (w.path.length > 1 || t.face) && w.left(b) > 1.2) { const q = w.ahead(b), yaw = Math.atan2(q.x - p.x, -(q.z - p.z)); if (Math.abs(around(yaw - this.to.yaw)) > 0.12) turn(yaw, 2.6) }
     if (is === 'there' && (!t.face || Math.abs(around(t.face.yaw - this.yaw)) < 0.03)) { const then = t.then; this.halt(); then?.() }
   }
-  place(x: number, z: number, yaw: number, pitch: number, y: number) {
+  /** Every way of being set down ends here, and nobody is set down where no room is built. */
+  place(...pose: Pose) {
+    const [x, z, yaw, pitch, y] = settled(pose, this.e.obstacles())
     this.yaw = (yaw * Math.PI) / 180; this.pitch = (pitch * Math.PI) / 180; this.halt(); this.lean2 = this.near = 1; this.rise(); this.dip = this.dipV = this.lean = this.down = 0; this.lid = 1; this.glide = null; this.eye = setting('walking', 'eyes'); this.inside = null
     if (this.body) { this.body.place(x, y, z); this.pos.copy(this.body.p) } else this.pos.set(x, y, z)
     this.update(0)
@@ -209,10 +211,12 @@ export class Visitor {
   goTo(z: ZoneId) { if (z === 'gong' && !THE_GONG.still) THE_GONG.set('mouth'); const [x, q, yaw, pitch, y] = arriveAt(z, this.e.obstacles()); this.place(x, q, yaw, pitch, z === 'gong' ? THE_GONG.y : y) }
   /** A room that is closed at present is not entered: one stays where one was, and is told why. */
   private bar(b: Body) {
-    const z = zoneIn(b.p.x, b.p.y + 1, b.p.z); if (!this.inside || z === this.inside || !closed(z)) { this.inside = z; this.open.copy(b.p); return }
+    const z = zoneIn(b.p.x, b.p.y + 1, b.p.z); const shut = shutAt(b.p.x, b.p.z, b.p.y); if (!shut || !this.inside || (this.loose && z === this.inside)) { this.inside = z; this.loose = shut; this.open.copy(b.p); return }
     b.p.copy(this.open); b.v.x = b.v.z = 0; this.halt(); const now = performance.now(); if (now - this.told > 4000) { this.told = now; tell({ k: 'shut', zone: z }) }
   }
   private inside: ZoneId | null = null
+  /** Someone stands in a room while it is being closed: they may walk about in it and out of it. */
+  private loose = false
   private open = new THREE.Vector3()
   private told = 0
   from(c: THREE.Camera) { if (!get().still) this.glide = { p: c.position.clone(), q: c.quaternion.clone(), k: 0 } }

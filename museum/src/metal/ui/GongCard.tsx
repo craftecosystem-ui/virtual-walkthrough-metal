@@ -3,6 +3,7 @@ import './GongCard.css'
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { tell } from '../engine/events'
 import { useT, type Key } from '../i18n'
+import { stopShut } from '../sutradhar/shown'
 import { FLOORS, GONG, THE_GONG } from '../world/plan'
 import { Toggle } from './Menus'
 import { RIM, type FloorId } from './plan2d'
@@ -29,7 +30,7 @@ function useNow(): Now {
 }
 const deg = (a: number) => (a * 180) / Math.PI
 function strike(id: FloorId, fade: boolean): boolean {
-  const e = current(), stop = THE_GONG.stops.find((s) => s.id === id); if (!e || !stop || !THE_GONG.still) return false
+  const e = current(), stop = THE_GONG.stops.find((s) => s.id === id); if (!e || !stop || !THE_GONG.still || stopShut(stop.y)) return false
   if (!fade || !THE_GONG.aboard(e.visitor.pos)) return THE_GONG.send(id)
   tell({ k: 'gong', to: id }); cut(() => { const v = e.visitor, { x, z } = v.pos; THE_GONG.set(id); e.teleport(x, z, deg(v.yaw), deg(v.pitch), stop.y) }); return true
 }

@@ -1,5 +1,6 @@
 /** What of the museum is offered: the curators can leave rooms, games, buttons and works out, or put them in another order. With nothing set every answer is what the code has. */
 import { arrival, type Pose, type Round } from '../world/before'
+import { SILL } from '../world/gong'
 import { MACHINES, type Machine } from '../world/machines'
 import { groundY, SLOT_BY_ID, STATIONS, walkable, ZONES, zoneAt, type Station, type ZoneId } from '../world/plan'
 import type { Row } from './reach'
@@ -14,13 +15,17 @@ export const first = <T>(all: readonly T[], ids: readonly string[], id: (x: T) =
 /** The way into these leads only through another room. */
 const BEHIND: Partial<Record<string, string>> = { images: 'lamps', steps: 'lamps', dancer: 'steps', bazaar: 'treasury' }
 export const closedIn = (l: readonly string[], id: string): boolean => l.length > 0 && (l.includes(id) || (id in BEHIND && closedIn(l, BEHIND[id]!)))
-let missing: ReadonlySet<string> = new Set(), absent: ReadonlySet<string> = new Set()
+let missing: ReadonlySet<string> = new Set(), absent: ReadonlySet<string> = new Set(), builtHere: ((x: number, z: number, y: number) => boolean | null) | null = null
 /** The rooms that are not built, as the list of the packed rooms tells. Nobody is led into one, whatever the curators set. */
-export const notBuilt = (ids: Iterable<string>, bells: Iterable<string> = []) => { missing = new Set(ids); absent = new Set(bells) }
+export const notBuilt = (ids: Iterable<string>, bells: Iterable<string> = [], here: typeof builtHere = null) => { missing = new Set(ids); absent = new Set(bells); builtHere = here }
 /** The bells that do not hang yet: their name boards would hang in the air. */
 export const bellsAbsent = () => absent
 export const closed = (id: string): boolean => missing.has(id) || (touched() && closedIn(setting('rooms', 'closed'), id))
-export const anyClosed = () => missing.size > 0 || (touched() && setting('rooms', 'closed').length > 0)
+/** Whether nobody may be set down at a place: its room is not built, or the curators have closed it. A zone reaches over several storeys, so the room itself is asked and not only its zone. Everything that sets a visitor down asks here. */
+export const shutAt = (x: number, z: number, y: number): boolean => { const zone = zoneAt(x, z, y), is = builtHere ? builtHere(x, z, y) : null; return is === false || (is === null && missing.has(zone)) || (touched() && closedIn(setting('rooms', 'closed'), zone)) }
+/** A storey where the gong does not stop, because its hall is not built. */
+export const stopShut = (y: number): boolean => shutAt(0, SILL.to + 0.4, y) && shutAt(0, -SILL.to - 0.4, y)
+export const anyClosed = () => missing.size > 0 || !!builtHere || (touched() && setting('rooms', 'closed').length > 0)
 export const roomsShown = () => first(ZONES, setting('rooms', 'order'), (z) => z.id).filter((z) => !closed(z.id))
 /** A room's short name on the map, or nothing. */
 export const shortOf = (id: ZoneId, lang: string) => setting('map', 'label', { room: id, lang })
@@ -29,7 +34,16 @@ export const shortOf = (id: ZoneId, lang: string) => setting('map', 'label', { r
 export function arriveAt(id: ZoneId, obs?: Round): Pose {
   const made = arrival(id); if (!touched()) return made
   const p = setting('rooms', 'arrive', { room: id }), by = setting('rooms', 'turn', { room: id }), good = p.length === 3 && zoneAt(p[0], p[2], p[1]) === id && walkable(p[0], p[2], p[1], obs)
-  return good ? [p[0], p[2], made[2] + by, made[3], groundY(p[0], p[2], p[1])] : [made[0], made[1], made[2] + by, made[3], made[4]]
+  return good && !shutAt(p[0], p[2], p[1]) ? [p[0], p[2], made[2] + by, made[3], groundY(p[0], p[2], p[1])] : [made[0], made[1], made[2] + by, made[3], made[4]]
+}
+
+/** The pose itself where one may stand; else the nearest place where one arrives in an open room, or the start. */
+/** A place far from every room of the opened plan: whoever is set down there falls. */
+const nowhere = (x: number, z: number, y: number) => !!builtHere && builtHere(x, z, y) === null
+export function settled(at: Pose, obs?: Round): Pose {
+  if (!shutAt(at[0], at[1], at[4]) && !nowhere(at[0], at[1], at[4])) return at
+  const far = (p: Pose) => Math.hypot(p[0] - at[0], p[1] - at[1], (p[4] - at[4]) * 3), l = roomsShown().map((z) => arriveAt(z.id, obs)).filter((p) => !shutAt(p[0], p[1], p[4]))
+  return l.length ? l.reduce((a, b) => (far(b) < far(a) ? b : a)) : arrival('link')
 }
 
 /* ---- things to do */

@@ -65,12 +65,19 @@ function joint(A: DrawnRoom, B: DrawnRoom): [Pt, Pt] {
   return best
 }
 
+/** The middle of a flight inside its own outline, from its very first point to its very last: its floor and its sides are built along it, and where it stopped short there was no side to walk against. */
+function lineIn(at: (t: number) => Place, holds: (p: Place) => boolean, n = 60): Place[] {
+  const own = [...Array(n + 1).keys()].filter((i) => holds(at(i / n))); if (!own.length) return []
+  const end = (i: number, way: number) => { if (i + way < 0 || i + way > n) return []; let is = i / n, not = (i + way) / n; for (let k = 0; k < 12; k++) { const m = (is + not) / 2; if (holds(at(m))) is = m; else not = m } return Math.abs(is - i / n) > 1e-3 ? [at(is)] : [] }
+  return [...end(own[0], -1), ...own.map((i) => at(i / n)), ...end(own[own.length - 1], 1)]
+}
+
 export function layoutOf(part: Part, gong: Gong): Layout<ZoneId> {
   const on = (id: string) => part(id), kept = PLAN.rooms.filter((r) => on(r.id)), level = (l: string) => (l === GROUND_LEVEL ? undefined : l)
   const rooms: Room<ZoneId>[] = kept.map((r) => {
     const base = { id: r.id, zone: zoneNamed(r.name), shape: shapeOf(r), level: level(r.level), h: r.h }
     const leg = legOf(r); if (!leg) return { ...base, y: r.y, ...(r.level === 'lamp' && !r.way ? { clear: (x: number, z: number) => lampRoof(Math.hypot(x, z)) } : {}) }
-    const { line } = leg, out = outline(shapeOf(r)), middle = [...Array(61)].map((_, i) => along(line, i / 60)).filter((p) => out.holds(p.x, p.z)); return { ...base, y: slope(line), line: middle }
+    const { line } = leg, out = outline(shapeOf(r)); return { ...base, y: slope(line), line: lineIn((t) => along(line, t), (p) => out.holds(p.x, p.z)) }
   })
   rooms.push({ id: 'gong', zone: 'gong', shape: { k: 'ring', c: O, r0: GONG.walkFrom, r1: GONG.walkTo }, y: () => gong.y, h: 4, level: 'gong', pad: 0.32 })
   const doors: Door[] = PLAN.doors.filter((d) => on(d.a) && on(d.b)).map((d) => ({ a: d.a, b: d.b, p: d.p, q: d.q, w: d.w, level: level(d.level) }))
@@ -94,6 +101,9 @@ export function layoutOf(part: Part, gong: Gong): Layout<ZoneId> {
 export const PART: Part = FIRST
 export const THE_GONG = gongOf(PART)
 export const LAYOUT = layoutOf(PART, THE_GONG)
+/** The ways that lead out of the opened part of the plan: they have no door in it, and would end in the air. */
+export const BEYOND: readonly Door[] = layoutOf(WHOLE, gongOf(WHOLE)).doors.filter((d) => d.a !== 'gong' && d.b !== 'gong' && PART(d.a) !== PART(d.b))
+export const zoneOfRoom = (id: string): ZoneId | null => { const r = PLAN.rooms.find((q) => q.id === id); return r ? zoneNamed(r.name) : null }
 export const MUSEUM: Ground<ZoneId> = lay(LAYOUT)
 export const MEANT = MUSEUM.meant
 export const { walkable, groundY, zoneAt, zoneUnder, parted } = MUSEUM

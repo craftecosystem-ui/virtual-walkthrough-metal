@@ -4,9 +4,9 @@ import type { Engine } from '../engine/engine'
 import { get } from '../engine/state'
 import { tr } from '../i18n'
 import { OWN_LAYER } from '../live-visitors/lights'
-import { groundY, walkable, zoneAt } from '../world/plan'
+import { groundY, walkable } from '../world/plan'
 import { setting } from '../sutradhar/lines'
-import { closed } from '../sutradhar/shown'
+import { shutAt } from '../sutradhar/shown'
 import { arc, pointedAt, SNAP, standOn, toMuseum, turnBy, type Floor, type V3 } from './aim'
 import { CARD, drawCard } from './card'
 
@@ -33,7 +33,7 @@ export async function runHeadset(e: Engine, session: XRSession, onEnd: () => voi
   const pos = new THREE.Vector3(), q = new THREE.Quaternion(), turnQ = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0)
   const place = (o: THREE.Object3D, t: XRRigidTransform) => { o.position.set(...toMuseum(floor, t.position)); o.quaternion.copy(turnQ.setFromAxisAngle(UP, floor.turn)).multiply(q.set(t.orientation.x, t.orientation.y, t.orientation.z, t.orientation.w)); o.updateMatrixWorld() }
   const pointing = (o: THREE.Object3D): [V3, V3] => { pos.set(0, 0, -1).applyQuaternion(o.quaternion); return [o.position.toArray(), pos.toArray()] }
-  const go = (to: V3) => { if (!closed(zoneAt(to[0], to[2], to[1]))) goal ??= { to } }
+  const go = (to: V3) => { if (!shutAt(to[0], to[2], to[1])) goal ??= { to } }
   const close = () => { story = ''; slab.visible = false }
   const tell = async (id: string) => {
     const p = get().pieces.find((k) => k.id === id && !k.held); if (!p) return
