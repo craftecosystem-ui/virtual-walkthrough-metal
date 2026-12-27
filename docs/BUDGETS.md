@@ -7,10 +7,10 @@ gives 30 a second.
 
 | Part | Budget |
 |---|---:|
-| A bell from inside | 120,000 |
-| The same bell from its neighbours or from the bridge | 24,000; the Voice ring 40,000 |
+| A bell from inside | 120,000; Copper and Brass 150,000 with their groups of furniture |
+| The same bell from its neighbours or from the bridge | aim 24,000, at most 33,000 for now; the Voice ring 40,000 |
 | Half a ring | 70,000 |
-| The Round | 90,000 |
+| The Round | 150,000 with its group of furniture |
 | Shaft wall, gong, post | 70,000, 30,000, 24,000 |
 | Great bell from outside, its hollow, the seven outer rings | 90,000, 60,000, 56,000 |
 | Crown | 120,000 |
@@ -20,7 +20,7 @@ With the works of 26 December one worst view is still over the last limit: 727,0
 close before the eyes. The chain and gate, where 66 works are counted from afar, came down to 573,000.
 
 These are the design's figures. `room-check.mjs` turns red when a bell has more than 132,000 triangles or its far shapes
-more than 27,000. For rooms made of several halves it has wider limits, written in the file. The Field and the Body
+more than 33,000 (the aim stays 24,000). Copper and Brass may have 150,000 near by, and no single view may draw more than that. For rooms made of several halves it has wider limits, written in the file. The Field and the Body
 may have 300,000 near by, both halves together, as long as no view draws more than 150,000 of them at once. The Market may have
 283,000, for its rounder vessels.
 
