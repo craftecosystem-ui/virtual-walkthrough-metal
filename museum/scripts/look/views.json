@@ -146,5 +146,6 @@
  {"room":"round","name":"west","x":-13.5,"z":10.5,"y":0,"yaw":330,"pitch":4,"fov":80},
  {"room":"round","name":"near-4","x":-9.476,"z":12.887,"y":0,"yaw":156.4,"pitch":-10,"fov":66},
  {"room":"round","name":"near-7","x":-13.255,"z":-10.223,"y":0,"yaw":242.3,"pitch":-10,"fov":66},
- {"room":"round","name":"near-8","x":16.284,"z":-6.618,"y":0,"yaw":1.7,"pitch":-10,"fov":66}
+ {"room":"round","name":"near-8","x":16.284,"z":-6.618,"y":0,"yaw":1.7,"pitch":-10,"fov":66},
+ {"room":"brass","name":"near-10","x":-33.2,"z":-18.35,"y":0,"yaw":25.89,"pitch":-17,"fov":46}
 ]
