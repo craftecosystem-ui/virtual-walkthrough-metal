@@ -57,12 +57,12 @@ the light that the lamps themselves send to the metal of the room; light thrown 
 | Room | Lamps | In `beams`, mirrored | In the panoramas | Kept out | Lost | Lost lamps |
 |---|---|---|---|---|---|---|
 | Gold | 141 in the list | 68 | not reckoned | not reckoned | not reckoned | the list is in the bake's own `room.json`; four lamps more (132, 133, 137, 138) light only works that were too dark |
-| Copper | 198 | 151 | 18 | 79 % | 0 | use the list `rooms/copper/beams-6ee3cbb.json` (202 lamps): three light only three dark works, reckoned and still to be seen in near pictures; the lamps of the group stand at its end |
+| Copper | 198 | 151 | 18 | 79 % | 0 | use the list `rooms/copper/beams-6ee3cbb.json` (202 lamps): four that light only works are changed, three of them now on the visitor's side, reckoned and still to be measured; the lamps of the group stand at its end |
 | Brass | 88 | 76 | 0 | 0.2 % | 0 | use the list `rooms/brass/beams-aa2724c.json`: six lamps on three pale works are weaker; not yet seen in the program |
 | Thread | 167 | 167 | 0 | 0 | 0 | |
 | Bidri | 77 | 66 | 0 | 39 % in the bake before the table | 0 | use the list `rooms/bidri/beams.json`: nine lamps more for the maker's table, and six that differ for the pandan, the guard and the Wade Cup; the table top does not mirror the lamps (`gleam` .03) |
 | Bronze | 58 | 48 | 0 | not reckoned anew (0 before the group) | 0 | use the list `rooms/bronze/beams.json`: eight lamps are weaker than in the bake, and the eleven at its end belong to the group; ten of them light only works |
-| Iron | 49 | 46 | 0 | 29 % in the bake, with the list not reckoned anew | 0 | use the list `rooms/iron/beams.json`: the 43 lamps of the archive, two of them at the rest of the two arms, and six more; the last one lights only the back of the tulwar's blade |
+| Iron | 49 | 46 | 0 | 29 % in the bake, with the list not reckoned anew | 0 | use the list `rooms/iron/beams.json`: the 43 lamps of the archive, two of them at the rest of the two arms, and six more; the last one stands before the tulwar and the spear head and lights only these two, reckoned and still to be measured |
 | Silver | 89 | 58 | 23 | 64 % in the bake | 0 | use the list `rooms/silver/beams-d561fb5.json` (86 lamps): horn and tureen were too dark in the bake; the lamps of the table and one for the fluted bowl stand at its end |
 | Fire | 101 | 68 | 0 | 48 % | 0 | |
 | House | 372 | 154 | 0 | 97 % in the bake | 0 | use the list `rooms/house/beams.json` (405 lamps): seventeen more for the works on east 6, 8, 18, 22, 23 and 24, seven for the north hall and nine for the works on east 11 and 13 and west 4, all of which came after the bake; not yet seen in the program |
