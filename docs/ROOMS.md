@@ -13,7 +13,7 @@ The shaft of the House, Voice, Sky and Lamp, and the flights of the Sky and the 
 | Room | Archive in `metal-baked` | Sum (first 12 signs) | Uploaded (UTC) | Works entered | Places without a work |
 |---|---|---|---|---|---|
 | bidri | `bidri-abd9947-lists.zip` | `01973901ae20` | 2026-12-27 16:25 | 12 |  |
-| body | `body-07405f1-cells.zip` | `f52ecf4d05bf` | 2026-12-27 16:55 | 60 |  |
+| body | `body-70b60ac-cells.zip` | `fc0dd139da1d` | 2026-12-27 19:45 | 60 |  |
 | body-up-east | `body-up-east-b41f90d.zip` | `187d39c08f04` | 2026-12-27 18:42 |  |  |
 | body-up-west | `body-up-west-b41f90d.zip` | `e68731cc9aff` | 2026-12-27 18:42 |  |  |
 | brass | `brass-aa2724c-group2.zip` | `63486078b50b` | 2026-12-27 16:52 | 14 |  |
