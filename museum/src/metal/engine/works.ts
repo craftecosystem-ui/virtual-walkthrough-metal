@@ -167,16 +167,20 @@ export class Works {
   bare(sees: readonly P.ZoneId[]) { for (const q of this.all) if (!q.far && q.lost < 0 && sees.includes(q.slot.zone) && Math.hypot(q.slot.x - this.e.camera.position.x, q.slot.z - this.e.camera.position.z) < SIGHT) return true; return false }
   stream(sees: readonly P.ZoneId[], most = 2) {
     this.tidy(sees); if (this.busy >= most) return
-    const now = performance.now(), may = [this.finest(this.placed), this.finest(this.large)]; let best: Placed | null = null, bs = 1e9, want: Lod = 'far'
+    const now = performance.now(), due = this.due(); let best: Placed | null = null, bs = 1e9, want: Lod = 'far'
     for (const q of this.all) {
       if (q.state === 3 || now - q.lost < LOST || !this.near(q, sees)) continue; const d = this.apart(q)
       if (!q.far) { const s = d + (sees.includes(q.slot.zone) ? 0 : 200); if (s < bs) { bs = s; best = q; want = 'far' } continue }
-      let l = this.wants(q, d); if (l === 'full' && this.e.held !== q && !may.some((m) => m.has(q))) l = 'near'; if (l !== 'far') q.used = now; if (l === 'far' || q[l] || (l === 'near' && q.full)) continue; const s = d * 0.5 + (l === 'full' ? 0.5 : 0) + 4; if (s < bs) { bs = s; best = q; want = q.near || l === 'near' ? l : 'near' }
+      const l = due(q, d); if (l !== 'far') q.used = now; if (l === 'far' || q[l] || (l === 'near' && q.full)) continue; const s = d * 0.5 + (l === 'full' ? 0.5 : 0) + 4; if (s < bs) { bs = s; best = q; want = q.near || l === 'near' ? l : 'near' }
     }
     if (best) void this.fetch(best, want)
   }
   /** The works of one kind that may have their finest file now. One in the hand has it besides. */
   private finest(of: Map<string, Placed>) { return finest([...of.values()].filter((q) => this.e.held !== q), REACH[this.e.tier].keepFull, (q) => this.wants(q) === 'full', (q) => this.apart(q)) }
+  /** The file each work should have now: what it wants, unless others nearer to the eye have all the places for finest files. */
+  due() { const may = [this.finest(this.placed), this.finest(this.large)]; return (q: Placed, d?: number): Lod => { const l = this.wants(q, d); return l === 'full' && this.e.held !== q && !may.some((m) => m.has(q)) ? 'near' : l } }
+  /** Whether a work is seen without the file it should have. */
+  owing() { const now = performance.now(), due = this.due(); return [...this.placed.values()].some((q) => { if (!q.root.visible || now - q.lost <= LOST) return false; const l = due(q); return l !== 'far' && !q[l] && !(l === 'near' && q.full) }) }
   private tidy(sees: readonly P.ZoneId[]) { this.lighten(sees, this.placed); this.lighten(sees, this.large) }
   /** Works and enlargements each keep their own nearest in full, so that neither takes the finest step from the other. */
   private lighten(sees: readonly P.ZoneId[], of: Map<string, Placed>) {

@@ -242,7 +242,7 @@ export class Engine {
     o.onProgress?.(0.5); this.frame(1e-4); const b = await new Promise<Blob | null>((r) => this.canvas.toBlob(r, o.type ?? 'image/png')); if (o.signal?.aborted || !b) throw new Error('cancelled'); return b
   }
   async settle(near = true) {
-    for (let k = 0; k < 600; k++) { const sees = this.sees(get().zone); this.works.stream(sees, 6); if (k % 10 === 0) { this.frame(1e-4); this.house.aim() } this.house.stream(sees, this.sight); const todo = this.works.bare(sees) || this.house.bare(sees, this.sight) || !this.house.idle || (near && [...this.placed.values()].some((q) => q.root.visible && this.works.wants(q) !== 'far' && !q[this.works.wants(q)] && performance.now() - q.lost > 15000)); if (!todo && this.works.idle) break; await new Promise((r) => setTimeout(r, 30)) }
+    for (let k = 0; k < 600; k++) { const sees = this.sees(get().zone); this.works.stream(sees, 6); if (k % 10 === 0) { this.frame(1e-4); this.house.aim() } this.house.stream(sees, this.sight); const todo = this.works.bare(sees) || this.house.bare(sees, this.sight) || !this.house.idle || (near && this.works.owing()); if (!todo && this.works.idle) break; await new Promise((r) => setTimeout(r, 30)) }
   }
   teleport(x: number, z: number, yaw: number, pitch: number, y: number) {
     this.film.stop(); if (this.gong.holds(x, z) && Math.abs(y - this.gong.y) > 0.3) { const stop = this.gong.stops.find((s) => Math.abs(s.y - y) < 0.6); if (stop) this.gong.set(stop.id) }
