@@ -86,12 +86,12 @@ Name the author, link the licence, say what was changed. These are the works und
 | House | [Candle mould](https://sketchfab.com/3d-models/79558351e3474fcabf5681d9ebadfeb0) | Storiel | Storiel, Bangor |
 | House | [Etruscan jug or oinochoe](https://zenodo.org/records/18948352) | The Hunt Museum | The Hunt Museum, Limerick |
 | House | [Copper kettle with lid](https://zenodo.org/records/17669269) | Peter Miladinov, Cyril Kamburov | Specialized Museum of Carving and Iconography, Tryavna (Raykova House) |
-| House | [Davy lamp](https://sketchfab.com/3d-models/f9d8dcff422946ba80c7789d2045a69c) | Ruqin Hu | Nederlands Mijnmuseum, Heerlen |
+| House | [Davy lamp](https://sketchfab.com/3d-models/f9d8dcff422946ba80c7789d2045a69c) | Ruqin Hu, 3dnederlandsmijnmuseum | Nederlands Mijnmuseum, Heerlen |
 | House | [Iron cooking pot](https://sketchfab.com/3d-models/228ad23724b04e92b141a8f569e366aa) | Museum Batavialand | Dutch National Maritime Archaeological Depot, Museum Batavialand |
 | House | [Wine strainer](https://zenodo.org/records/18946892) | The Hunt Museum | The Hunt Museum, Limerick |
 | House | [Pewter pitcher or jug](https://sketchfab.com/3d-models/30ac56b56aea41488574a55a43776d4f) | Museum Batavialand | Dutch National Maritime Archaeological Depot, Museum Batavialand |
 | House | [Pewter flagon](https://sketchfab.com/3d-models/bd536f7c23664ef288c44ea5173b92d6) | Museum Batavialand | Dutch National Maritime Archaeological Depot, Museum Batavialand |
-| House | [Frösch (frog) lamp](https://sketchfab.com/3d-models/dc37e9528d7e49229d37e4a57b4e16e6) | Anna Bashuk | Nederlands Mijnmuseum, Heerlen |
+| House | [Frösch (frog) lamp](https://sketchfab.com/3d-models/dc37e9528d7e49229d37e4a57b4e16e6) | Anna Bashuk, 3dnederlandsmijnmuseum | Nederlands Mijnmuseum, Heerlen |
 | Fire | [Five crucibles that fit together](https://sketchfab.com/3d-models/744eb609e2984139a3357a8e202b0a20) | Museum Batavialand | Dutch National Maritime Archaeological Depot, Museum Batavialand |
 | Fire | [Field smithy](https://sketchfab.com/3d-models/f3d8ee856ce2472296ae13197ad61336) | Regional Digitalisation Lab, MIK, Virtual Museums of Małopolska project | Marcin Mikuła Locksmithing Museum, Świątniki Górne |
 | Fire | [Horse-drawn fire engine](https://sketchfab.com/3d-models/57d0d360d1c042d3a40b27c1778726ab) | Regional Digitisation Lab, Małopolska Institute of Culture in Kraków (visualisation Sebastian Woźniak) | Vistula Ethnographic Park Museum in Wygiełzów and Lipowiec Castle |
@@ -142,7 +142,7 @@ Name the author, link the licence, say what was changed. These are the works und
 | Lamp | [Surface-mount box lock from the house of Szymon Kluger in Oświęcim](https://sketchfab.com/3d-models/98a093f614e44cc480070187300a4ab5) | Virtual Museums of Małopolska | Jewish Museum in Oświęcim |
 | Lamp | [Oil lamp with a theatre mask](https://sketchfab.com/3d-models/d98fb929837f4020bc9530197cab47ea) | Giravolt | Museu d'Història de Cambrils |
 | Lamp | [Holder for a rushlight](https://sketchfab.com/3d-models/5f677163ba284fc39351dacfd80a311d) | Storiel | Storiel, Bangor |
-| Lamp | [Miner's safety lamp with a firestone](https://sketchfab.com/3d-models/cbf81e09fcf34b64b2e744ab9f3affc3) | Anna Bashuk | Nederlands Mijnmuseum, Heerlen |
+| Lamp | [Miner's safety lamp with a firestone](https://sketchfab.com/3d-models/cbf81e09fcf34b64b2e744ab9f3affc3) | Anna Bashuk, 3dnederlandsmijnmuseum | Nederlands Mijnmuseum, Heerlen |
 | House | [Hand warmer](https://sketchfab.com/3d-models/81318f954b8945cc969ed7601bbf8ecb) | The Hunt Museum | The Hunt Museum, Limerick |
 | House | [Vase with two handles](https://sketchfab.com/3d-models/00cf0e30ea9340c1807ca37b41daae98) | The Hunt Museum | The Hunt Museum, Limerick |
 | House | [Tobacco box from a shipwreck](https://sketchfab.com/3d-models/28bb33a1fad64adb84efc191704371f2) | Ernie de Jonge, Stichting Maritieme Archeologie | Museum Batavialand, Lelystad |
@@ -174,7 +174,7 @@ Name the author, link the licence, say what was changed. These are the works und
 | Market | [Thaler coin](https://sketchfab.com/3d-models/e764aaf5a74443b1aceae692d69b2062) | Global Digital Heritage and GDH-Afrika | “Princely Court” National Museum Complex in Târgoviște |
 | Market | [Arithmometer, a calculating machine](https://sketchfab.com/3d-models/b20242a4d2e7445dbf3e6b03f59d554c) | Regional Digitalisation Lab, Małopolska Institute of Culture in Kraków, Virtual Museums of Małopolska project | Jagiellonian University Museum, Collegium Maius |
 | Field | [Saw for cutting metal](https://sketchfab.com/3d-models/b30df99f3f5a4e608672da5e2ca7b49f) | Virtual Museums of Małopolska | Marcin Mikuła Locksmithing Museum in Świątniki Górne |
-| Field | [Spur of a rider](https://sketchfab.com/3d-models/e35f1b04326e480fbe3568d64362b4ce) | LWL-Archaeologie | Gustav-Lübcke-Museum, Hamm |
+| Field | [Spur of a rider](https://sketchfab.com/3d-models/e35f1b04326e480fbe3568d64362b4ce) | LWL-Archäologie für Westfalen/Florian Westphal | Gustav-Lübcke-Museum, Hamm |
 | Field | [Hoe](https://sketchfab.com/3d-models/8e42185b8ba64a28af6a0ad55a14dd60) | Galo Bertran, Burzon*Comenge, Giravolt | Museu Terra |
 | Field | [Spadroon, a sword for cutting and thrusting](https://sketchfab.com/3d-models/f701fd9c63e84c9295b19845046059d6) | The Oakeshott Institute | The Oakeshott Institute |
 | Field | [Smallsword with a silver hilt](https://sketchfab.com/3d-models/4c7b26c836da4de6b71750f2fc030411) | The Oakeshott Institute | The Oakeshott Institute |
