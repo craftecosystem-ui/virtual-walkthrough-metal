@@ -214,6 +214,8 @@ const FLOWS = [[14, -34.7638, 19.7502, 0.09], [15, -34.7745, 19.3867, 0.1], [16,
 FLOWS.forEach(([n, x, z, r]) => { const left = n < 23 || n > 31; stand('mouth', 'bronze', `bronze-${n}`, [x, z], r, { on: `bronze-flow-${left ? 'left' : 'right'}`, ...(left && n !== 34 && n !== 35 && { sacred: true }) }) })
 // Bidri 12: the old huqqa base on the maker's table; scenes/rooms/add/bidri.py puts it into the finished bell
 stand('mouth', 'bidri', 'bidri-12', [27.5552, -14.735], 0.12, { on: 'bidri-table' })
+// Silver 12 to 23: bowls, pieces and a plate on one table, the new moon laid down; scenes/rooms/add/silver.py puts it into the finished bell
+for (const [n, x, z, r] of [[12, 29.5473, 11.0402, 0.08], [13, 29.4599, 11.3667, 0.08], [14, 29.9721, 10.9264, 0.09], [15, 29.8308, 11.2486, 0.09], [16, 31.3227, 11.606, 0.08], [17, 30.8845, 11.2478, 0.095], [18, 31.1252, 11.4089, 0.09], [19, 31.465, 11.7886, 0.035], [20, 31.5551, 11.9328, 0.03], [21, 29.1426, 11.2766, 0.06], [22, 29.0351, 11.4775, 0.09], [23, 30.4078, 11.1159, 0.11]]) stand('mouth', 'silver', `silver-${n}`, [x, z], r, { on: 'silver-table' })
 for (let k = 0; k < 6; k++) stand('mouth', 'round', `round-${k + 1}`, at(O, 17.2, 30 + k * 60), 0.8)
 // three more places of the Round, built in the bake round-d16d741. round-7 is 2.95 m long and 1.05 m deep and lies along the wall
 for (const [id, p, r, more] of [['round-7', [-15.588, -9], 1.475, { long: 2.95, deep: 1.05, top: 0.3, turn: 60 }], ['round-8', [16.368, -9.45], 0.5, { top: 0.5, turn: 332.5 }], ['round-9', [-16.368, 9.45], 0.35, { top: 1, turn: 152.5 }]]) stand('mouth', 'round', id, p, r, more)
@@ -243,7 +245,7 @@ const bearing = (c, p) => ((Math.atan2(p[0] - c[0], -(p[1] - c[1])) * 180) / Mat
 // in the Brass Bell: in under the great sphere to the globe, out again, round before the three spheres, with a bow outwards between two feet of the great sphere
 const brassWay = (c, a, z) => [...[7, 5, 3.8, 2.9, 1.62, 2.9, 3.8].map((r) => at(c, r, a)), ...[...Array(Math.ceil((z + 360 - 3 - a - 6) / 7.5))].map((_, k) => { const t = a + 6 + 7.5 * k; return at(c, 3.8 + 1.15 * Math.exp(-(((t - 193) / 17) ** 2)), t) }), ...[3.8, 5, 7].map((r) => at(c, r, z))]
 // past the face of each of the three silver discs and before the fountain
-const SILVER_WAY = [[29.719, 18.245], [31.233, 18.845], [34.129, 17.739], [38.588, 17.642], [34.346, 16.907], [33.227, 13.695], [36.534, 8.899]]
+const SILVER_WAY = [[29.719, 18.245], [31.233, 18.845], [34.129, 17.739], [38.588, 17.642], [34.346, 16.907], [33.227, 13.695], [30.3, 12.6] /* into the hollow of the new moon table and out again */, [33.227, 13.695], [36.534, 8.899]]
 const silverWay = (c, a) => { const from = at(c, 9.4, a), far = (p) => Math.hypot(p[0] - from[0], p[1] - from[1]); return far(SILVER_WAY[0]) < far(SILVER_WAY.at(-1)) ? SILVER_WAY : [...SILVER_WAY].reverse() }
 // in the Iron Bell: into the western leaves, behind the great bar into those at the back, round to the marked plate before the Muse, into the eastern leaves; metres to local 90 and local 0
 const IRON_WAY = [[-5.45, -4.2], [-5.45, -2.4], [-4.9, -2.2], [-3.2, -2.2], [-2.25, -1.4], [-2.15, 0], [-2.05, 1.5], [-1.4, 2.95], [0, 3.6], [1.75, 2.95], [2.2, 1.5], [2.15, 0], [1.9, -1.6], [1.1, -2.7], [0, -3], [1.6, -3], [3.2, -2.4], [4.9, -2.2], [5.45, -2.4], [5.45, -4.2]]
