@@ -1,10 +1,12 @@
 import json
 import math
 import sys
+from pathlib import Path
 
 import numpy as np
 
 import greats
+import round as after
 import rounds
 from base import SMALL, VOTIVE, C, COIL, CORE, F, H, MOULD, NET, O, PLACE, SPOTS, UP, XYZ, at, coil, frame, inlay, q, ray, SINK, back
 from form import BELLS, WORKS
@@ -189,7 +191,7 @@ def panoramas():
 
 
 if __name__ == "__main__":
-    if "shapes" not in sys.argv:
+    if not {"shapes", "parts"} & set(sys.argv):
         paint()
     walls()
     H.band = .06
@@ -219,6 +221,9 @@ if __name__ == "__main__":
     for w in shown:                                       # the scans of the two votive figures say nothing of metal; the museum says gold and other metal
         if w["id"] in ("29da1ea9", "ea455bf6"):
             w["look"] = {"metal": 1, "rough": .38}
+    after.note(q)
+    if "parts" in sys.argv:
+        raise SystemExit("parts.npz written")
     near = [("wall", .02), ("thread", .016), ("laid", .0018), ("spirals", .0006), ("plait", .0006), ("wound", .003), ("horse", .005), ("mane", .005), ("ball", .006), ("net", .0055), ("clay", .005), ("under", .01), ("coat", .003), ("ground", .008), ("lamps", .004), ("rail", .02), ("lip", .02), ("boss", .01), ("holder", .0012), ("felt", .0003), ("hollow", .006), ("seat", .004), ("neck", .006)]
     far = [("wall", .05), ("thread", .02), ("wound", .04), ("horse", .012), ("mane", .03), ("ball", .02), ("net", .02), ("clay", .03), ("under", .03), ("coat", .02), ("clayedge", .02), ("rail", .03), ("outer", .04), ("boss", .03), ("lip", .02), ("hollow", .03), ("rims", .015), ("ground", .02), ("neck", .015), ("seat", .015), ("rest", .02), ("loose", .01), ("stream", .01), ("inlay", .01), ("floor", .01)]
     dense = [("wall", 12), ("floor", 34), ("thread", 8), ("clay", 34), ("hollow", 20), ("felt", 120), ("holder", 50), ("horse", 34), ("wound", 34), ("laid", 48), ("spirals", 96), ("plait", 96), ("pearls", 12), ("net", 16), ("rail", 10), ("outer", 6), ("wires", 4)]
@@ -227,3 +232,5 @@ if __name__ == "__main__":
     rounds.calm(q, behind, ("rims", "mane", "loose", "net", "thread"), {k: level.get(k, 20) for k in ("rims", "mane", "loose", "net", "thread")}, points=16)
     H.finish(shown, dict(tops=tops, blocked=blocked()), near, far, dense, skip=("channel", "wires", "holder", "felt", "laid", "spirals", "plait", "pearls", "tips", "shards", "lamps"), export=True)
     panoramas()
+    if json.loads(Path(__file__).with_name("job.json").read_text(encoding="utf-8")).get("round"):
+        after.web()
