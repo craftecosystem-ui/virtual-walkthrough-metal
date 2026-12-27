@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
-import { casesOf, faultsOf, halfPacked, skinOf, worksOf } from '../../scripts/rooms/names.mjs'
+import { casesOf, faultsOf, halfPacked, headOf, skinOf, unskinned, worksOf } from '../../scripts/rooms/names.mjs'
 
 function house(t: { after(f: () => void): void }) {
   const top = fs.mkdtempSync(path.join(os.tmpdir(), 'names-')), put = (f: string, s = 'x') => { const p = path.join(top, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, s) }
@@ -55,4 +55,11 @@ const OLD = ['bidri']
 test('no packed room has such a skin, but for the old Bidri', () => {
   const at = 'public/rooms/index.json'; if (!fs.existsSync(at)) return; const { rooms, skins } = JSON.parse(fs.readFileSync(at, 'utf8')) as { rooms: Record<string, { skins: Record<string, string> }>; skins: Record<string, object> }
   assert.deepEqual(Object.entries(rooms).filter(([id]) => !OLD.includes(id)).flatMap(([id, r]) => halfPacked(r.skins, skins).map((t) => `${id}: ${t}`)), [])
+})
+
+test('a piece that names no skin of its room stops the packing', () => {
+  const glb = (g: unknown) => { const j = Buffer.from(JSON.stringify(g)), b = Buffer.alloc(20 + j.length); b.writeUInt32LE(j.length, 12); j.copy(b, 20); return headOf(b) }, one = (name: string, material?: number) => ({ name, primitives: [{ material }] }), materials = [{ name: 'plate' }, { name: 'gone' }]
+  assert.deepEqual(unskinned('room.glb', glb({ materials, meshes: [one('floor', 0)] }), { plate: {} }), [])
+  assert.deepEqual(unskinned('mid.glb', glb({ meshes: [one('plate@hall-n'), one('plate@e0')] }), { plate: {} }), ['mid.glb: 2 of 2 pieces name no skin, the first is "plate@hall-n"'])
+  assert.deepEqual(unskinned('far.glb', glb({ materials, meshes: [one('floor', 0), one('wall', 1)] }), { plate: {} }), ['far.glb: 1 of 2 pieces wear "gone", which the room does not know, the first is "wall"'])
 })

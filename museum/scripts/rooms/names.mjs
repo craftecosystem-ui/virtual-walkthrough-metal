@@ -57,6 +57,14 @@ export function faultsOf(dir, room, skins = true, works = [], choice = {}, besid
   return out
 }
 
+/** What a .glb says of itself, without its shapes. */
+export const headOf = (b) => JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)))
+/** Pieces of a shape file that name no skin of the room, one line for each name. A tool that cuts a finished room can lose them; the museum would then draw the piece plain, and nobody sees it in the figures. */
+export function unskinned(file, head, skins = {}) {
+  const lost = new Map(); for (const m of head.meshes ?? []) for (const p of m.primitives) { const k = head.materials?.[p.material]?.name ?? ''; if (!Object.hasOwn(skins, k)) lost.set(k, [...(lost.get(k) ?? []), m.name ?? '']) }
+  return [...lost].map(([k, l]) => `${file}: ${l.length} of ${head.meshes.length} pieces ${k ? `wear "${k}", which the room does not know` : 'name no skin'}, the first is "${l[0]}"`)
+}
+
 /** How much of what the lamps themselves would show in a skin is shown (`"gleam": 0.01` in the bake's skins, or later in scripts/rooms/skins/<room>-<bake>.json), for a room whose drawing keeps its lamps out of its mirrors. It is kept with the room, since a skin may belong to several. Only what is less than the whole is written down. */
 export const gleamsOf = (skins = {}) => {
   const told = Object.entries(skins).filter(([, s]) => s.gleam !== undefined), wrong = told.filter(([, s]) => typeof s.gleam !== 'number' || !(s.gleam >= 0 && s.gleam <= 1)); if (wrong.length) throw new Error(`the share of the lamps' shine goes from 0 to 1: ${wrong.map(([k]) => k).join(', ')}`)
