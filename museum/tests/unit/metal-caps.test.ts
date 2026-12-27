@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { capFaults, capOf, capsOf, pairOf, thirdOf, type Cap } from '../../src/metal/engine/caps'
 import { LOOK } from '../../src/metal/engine/metal'
@@ -61,4 +62,12 @@ test('the shares of the three always make one whole and run without a step', () 
   assert.ok(LOOK.includes('w=smoothstep(.36,.64,e/(d+e))*smoothstep(.36,.64,f/(d+f));return w/max(w.x+w.y+w.z,1e-4);')); const at: V3[] = [[11.6, 57.7, -11.6], [-11.6, 57.7, -11.6], [0, 57.7, 16.8]]
   assert.ok(shares([0, 57, 15], at)[2] > 0.99); assert.ok(shares([11, 57, -11], at)[0] > 0.99); let was: number[] | null = null
   for (let a = 0; a <= 360; a += 0.25) { const w = shares([17 * Math.sin((a * Math.PI) / 180), 57, -17 * Math.cos((a * Math.PI) / 180)], at); assert.ok(Math.abs(w[0] + w[1] + w[2] - 1) < 1e-9, `${a}`); if (was) w.forEach((v, i) => assert.ok(Math.abs(v - was![i]) < 0.03, `${a}: ${v} after ${was![i]}`)); was = w }
+})
+test('a panorama with far walls is mirrored by direction alone, and only the skins it names have it', () => {
+  const door = { file: 'cap-2.npy', at: [0, 1.4, 23.98] as V3, parts: ['hem'], far: true }, caps = capsOf({ ...room, captures: [one, door] }), house = readFileSync('src/metal/engine/house.ts', 'utf8')
+  assert.equal(caps[0].far, undefined); assert.equal(caps[1].far, true); assert.equal(capOf(caps, 'hem'), 1); assert.equal(capOf(caps, 'floor'), 0); assert.equal(pairOf(caps), -1); assert.deepEqual(capFaults({ ...room, captures: [one, door] }), [])
+  assert.match(capFaults({ ...room, captures: [{ ...one, far: true }] }).join(), /only for a panorama that names its parts/)
+  assert.match(house, /if \(s\.info\.captures!\[k\]\.far\) \{ const \{ uHull, uAxis \} = lighting\(this\.cubes\.in\); Object\.assign\(l, \{ uHull, uAxis \}\) \}/)
+  assert.match(house, /export const lighting = .*uHull: \{ value: Array\.from\(\{ length: 4 \}, \(\) => new THREE\.Vector4\(1e3, 0, 0, 0\)\) \}, uAxis: \{ value: new THREE\.Vector4\(0, 0, -1e3, 1e3\) \}/, 'the walls of a new lighting are far')
+  assert.match(readFileSync('scripts/rooms/pack.mjs', 'utf8'), /\.\.\.\(c\.far && \{ far: true \}\)/)
 })
