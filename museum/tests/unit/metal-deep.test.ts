@@ -12,6 +12,10 @@ test('only what is closed and stands still is drawn for its depth', () => {
   assert.ok(!isSolid(new THREE.InstancedMesh(new THREE.BoxGeometry(), stuff(), 2) as unknown as THREE.Mesh))
 })
 
+test('what only a mirror shows leaves no depth in the picture itself', () => {
+  const m = mesh(); m.layers.set(3); assert.ok(!isSolid(m)); assert.equal(depthFirst(m).length, 0); m.layers.enable(0); assert.ok(isSolid(m)); assert.equal(depthFirst(m).length, 1)
+})
+
 test('the depth lies a little behind the surface, is seen from the same side and comes before everything else', () => {
   for (const side of [THREE.FrontSide, THREE.BackSide, THREE.DoubleSide]) {
     const m = mesh(stuff({ side })), [d] = depthFirst(m), s = d.material as THREE.RawShaderMaterial
