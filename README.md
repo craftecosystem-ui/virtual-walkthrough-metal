@@ -62,7 +62,7 @@ the post and stops at every ring.
 | 7 Lamp | +56.0&nbsp;m | worship | flames only; nobody walks above or below the images |
 | 6 Sky | +46.4&nbsp;m | sky and time | a blue dome, globes and dials, a real sunbeam that tells the hour |
 | 5 Body | +40.4&nbsp;m | adornment | small dark rooms like beads on a string |
-| 4 Voice | +29.8&nbsp;m | music | a vault that opens like a horn over a waving wall; strike a gong, and a wave runs through its leaves of brass |
+| 4 Voice | +29.8&nbsp;m | music | a vault that opens like a horn over a waving wall; strike a gong, and a wave runs through 846 golden leaves |
 | 3 Field | +20.8&nbsp;m | arms, shown as craft | the points of a star, cold and even light |
 | 2 Market | +15.4&nbsp;m | trade and weights | a street of booths, the lowest vault |
 | The lip | +15.4&nbsp;m | a round above the clouds | a bazaar in the west, a carillon in the east |
