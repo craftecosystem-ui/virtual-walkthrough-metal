@@ -34045,6 +34045,3870 @@
      "turned"
     ]
    }
+  },
+  {
+   "id": "928b2980",
+   "model": "928b298099a2411a89d4a5946c197b34",
+   "title": "Square silver coin with punched signs",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-maurya-1",
+   "where": "as placed",
+   "stand": "market-counter-maurya-1",
+   "height": 0.0123,
+   "width": 0.0133,
+   "depth": 0.0025,
+   "sizeAsStated": "12.34 x 13.31 mm, 3.3 g",
+   "sizeFrom": "the page: 12.34 x 13.31 mm, 3.3 g; the page’s two figures read as the lengths of the sides; checked by weight",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands upright on its lower edge; needs a holder",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/928b298099a2411a89d4a5946c197b34",
+   "record": null,
+   "date": "322 to 185 BCE, the time of the Mauryas",
+   "place": "India",
+   "material": "Silver",
+   "unknown": [
+    "holder",
+    "number"
+   ],
+   "note": "which way is up cannot be told; stands as in the scan",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/928b2980.far.glb",
+     "triangles": 4500,
+     "bytes": 156184
+    },
+    "near": {
+     "file": "web/pieces/928b2980.glb",
+     "triangles": 60000,
+     "bytes": 2461300
+    },
+    "full": {
+     "file": "web/pieces/928b2980.full.glb",
+     "triangles": 200000,
+     "bytes": 7910852
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -90.0
+     ],
+     [
+      "z",
+      -2.59
+     ],
+     [
+      "x",
+      -0.49
+     ],
+     [
+      "x",
+      90.0
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "shine",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "9de10f1e",
+   "model": "9de10f1e17e5432189f265e4ced3115b",
+   "title": "Round silver coin with three punched signs",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-maurya-2",
+   "where": "as placed",
+   "stand": "market-counter-maurya-2",
+   "height": 0.0129,
+   "width": 0.0137,
+   "depth": 0.0024,
+   "sizeAsStated": "13.99 mm, 3.2 g",
+   "sizeFrom": "the page: 13.99 mm, 3.2 g",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands upright on its lower edge; needs a holder",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/9de10f1e17e5432189f265e4ced3115b",
+   "record": null,
+   "date": "322 to 185 BCE, the time of the Mauryas",
+   "place": "India",
+   "material": "Silver",
+   "unknown": [
+    "holder",
+    "number"
+   ],
+   "note": "which way is up cannot be told; stands as in the scan",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/9de10f1e.far.glb",
+     "triangles": 4500,
+     "bytes": 130780
+    },
+    "near": {
+     "file": "web/pieces/9de10f1e.glb",
+     "triangles": 60000,
+     "bytes": 2034484
+    },
+    "full": {
+     "file": "web/pieces/9de10f1e.full.glb",
+     "triangles": 199996,
+     "bytes": 6563752
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -90.0
+     ],
+     [
+      "z",
+      -1.35
+     ],
+     [
+      "x",
+      -0.68
+     ],
+     [
+      "x",
+      90.0
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "shine",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "217c559f",
+   "model": "217c559f70424a648fe775caca9ffd11",
+   "title": "Silver karshapana with a rayed sun",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-maurya-3",
+   "where": "as placed",
+   "stand": "market-counter-maurya-3",
+   "height": 0.0149,
+   "width": 0.0148,
+   "depth": 0.0026,
+   "sizeAsStated": "14.96 mm, 3.4 g",
+   "sizeFrom": "the page: 14.96 mm, 3.4 g",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands upright on its lower edge; needs a holder",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/217c559f70424a648fe775caca9ffd11",
+   "record": null,
+   "date": "322 to 185 BCE, the time of the Mauryas",
+   "place": "India",
+   "material": "Silver",
+   "unknown": [
+    "holder",
+    "number"
+   ],
+   "note": "which way is up cannot be told; stands as in the scan",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/217c559f.far.glb",
+     "triangles": 4500,
+     "bytes": 121568
+    },
+    "near": {
+     "file": "web/pieces/217c559f.glb",
+     "triangles": 60000,
+     "bytes": 1808656
+    },
+    "full": {
+     "file": "web/pieces/217c559f.full.glb",
+     "triangles": 200000,
+     "bytes": 5464000
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -90.0
+     ],
+     [
+      "z",
+      2.81
+     ],
+     [
+      "x",
+      -0.76
+     ],
+     [
+      "x",
+      90.0
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "shine",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "f8d2a0e6",
+   "model": "f8d2a0e6278646bf9fd929d7437d25f1",
+   "title": "Silver karshapana with blue crust",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-maurya-4",
+   "where": "as placed",
+   "stand": "market-counter-maurya-4",
+   "height": 0.0123,
+   "width": 0.0124,
+   "depth": 0.0026,
+   "sizeAsStated": "12.9 mm, 3.2 g",
+   "sizeFrom": "the page: 12.9 mm, 3.2 g; the page’s one figure read as the longer side; checked by weight",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands upright on its lower edge; needs a holder",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/f8d2a0e6278646bf9fd929d7437d25f1",
+   "record": null,
+   "date": "322 to 185 BCE, the time of the Mauryas",
+   "place": "India",
+   "material": "Silver",
+   "unknown": [
+    "holder",
+    "number"
+   ],
+   "note": "which way is up cannot be told; stands as in the scan",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/f8d2a0e6.far.glb",
+     "triangles": 4500,
+     "bytes": 145904
+    },
+    "near": {
+     "file": "web/pieces/f8d2a0e6.glb",
+     "triangles": 60000,
+     "bytes": 1901184
+    },
+    "full": {
+     "file": "web/pieces/f8d2a0e6.full.glb",
+     "triangles": 200000,
+     "bytes": 5607364
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -90.0
+     ],
+     [
+      "z",
+      1.84
+     ],
+     [
+      "x",
+      -0.07
+     ],
+     [
+      "x",
+      90.0
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "shine",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "3a693021",
+   "model": "3a6930213e044f99ad588d15d1510a30",
+   "title": "Silver karshapana, almost square",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-maurya-5",
+   "where": "as placed",
+   "stand": "market-counter-maurya-5",
+   "height": 0.0134,
+   "width": 0.0123,
+   "depth": 0.0026,
+   "sizeAsStated": "13.37 mm, 3.3 g",
+   "sizeFrom": "the page: 13.37 mm, 3.3 g; the page’s one figure read as the longer side; checked by weight",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands upright on its lower edge; needs a holder",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/3a6930213e044f99ad588d15d1510a30",
+   "record": null,
+   "date": "322 to 185 BCE, the time of the Mauryas",
+   "place": "India",
+   "material": "Silver",
+   "unknown": [
+    "holder",
+    "number"
+   ],
+   "note": "which way is up cannot be told; stands as in the scan",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/3a693021.far.glb",
+     "triangles": 4498,
+     "bytes": 162180
+    },
+    "near": {
+     "file": "web/pieces/3a693021.glb",
+     "triangles": 60000,
+     "bytes": 2113240
+    },
+    "full": {
+     "file": "web/pieces/3a693021.full.glb",
+     "triangles": 199997,
+     "bytes": 6516520
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -90.0
+     ],
+     [
+      "z",
+      -1.08
+     ],
+     [
+      "x",
+      -0.16
+     ],
+     [
+      "x",
+      90.0
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "shine",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "4d45e754",
+   "model": "4d45e7544aaa475ca659041d07257092",
+   "title": "Silver karshapana in the shape of a bar",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-maurya-6",
+   "where": "as placed",
+   "stand": "market-counter-maurya-6",
+   "height": 0.0094,
+   "width": 0.0175,
+   "depth": 0.0024,
+   "sizeAsStated": "18.32 x 9.3 mm, 3.0 g",
+   "sizeFrom": "the page: 18.32 x 9.3 mm, 3.0 g; the page’s 18.32 mm read as the greatest width, corner to corner; checked by weight",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands upright on its lower edge; needs a holder",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/4d45e7544aaa475ca659041d07257092",
+   "record": null,
+   "date": "322 to 185 BCE, the time of the Mauryas",
+   "place": "India",
+   "material": "Silver",
+   "unknown": [
+    "holder",
+    "number"
+   ],
+   "note": "which way is up cannot be told; stands as in the scan",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/4d45e754.far.glb",
+     "triangles": 4498,
+     "bytes": 141404
+    },
+    "near": {
+     "file": "web/pieces/4d45e754.glb",
+     "triangles": 60000,
+     "bytes": 2025472
+    },
+    "full": {
+     "file": "web/pieces/4d45e754.full.glb",
+     "triangles": 299194,
+     "bytes": 6776608
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -90.0
+     ],
+     [
+      "z",
+      -0.33
+     ],
+     [
+      "x",
+      1.14
+     ],
+     [
+      "x",
+      90.0
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "shine",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "115438f9",
+   "model": "115438f9e80e43d9abc8963953040ef3",
+   "title": "Tetradrachm of Diodotos I",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-bactria-1",
+   "where": "as placed",
+   "stand": "market-counter-bactria-1",
+   "height": 0.025,
+   "width": 0.0252,
+   "depth": 0.0051,
+   "sizeAsStated": "25.5 mm, 16.56 g",
+   "sizeFrom": "the page: 25.5 mm, 16.56 g",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands upright on its lower edge; needs a holder",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/115438f9e80e43d9abc8963953040ef3",
+   "record": null,
+   "date": "About 255 to 235 BCE",
+   "place": "Bactria, a mint near Ai Khanoum",
+   "material": "Silver",
+   "unknown": [
+    "holder",
+    "number"
+   ],
+   "note": "page: \"6h\", the two sides stand opposite ways up",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/115438f9.far.glb",
+     "triangles": 4500,
+     "bytes": 174456
+    },
+    "near": {
+     "file": "web/pieces/115438f9.glb",
+     "triangles": 60000,
+     "bytes": 2725988
+    },
+    "full": {
+     "file": "web/pieces/115438f9.full.glb",
+     "triangles": 200000,
+     "bytes": 8932444
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -90.0
+     ],
+     [
+      "z",
+      -5.28
+     ],
+     [
+      "x",
+      0.91
+     ],
+     [
+      "x",
+      90.0
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "shine",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "b571a7de",
+   "model": "b571a7de7090452fbf009cbb75587e09",
+   "title": "Drachm of Eukratides I",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-bactria-2",
+   "where": "as placed",
+   "stand": "market-counter-bactria-2",
+   "height": 0.02,
+   "width": 0.0209,
+   "depth": 0.003,
+   "sizeAsStated": "21 mm, 4.24 g",
+   "sizeFrom": "the page: 21 mm, 4.24 g",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands upright on its lower edge; needs a holder",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/b571a7de7090452fbf009cbb75587e09",
+   "record": null,
+   "date": "About 170 to 145 BCE",
+   "place": "Bactria",
+   "material": "Silver",
+   "unknown": [
+    "holder",
+    "number"
+   ],
+   "note": "page: \"lightly toned\"",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/b571a7de.far.glb",
+     "triangles": 4500,
+     "bytes": 164752
+    },
+    "near": {
+     "file": "web/pieces/b571a7de.glb",
+     "triangles": 60000,
+     "bytes": 2358492
+    },
+    "full": {
+     "file": "web/pieces/b571a7de.full.glb",
+     "triangles": 250000,
+     "bytes": 7361360
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -90.0
+     ],
+     [
+      "z",
+      -0.26
+     ],
+     [
+      "x",
+      -0.04
+     ],
+     [
+      "x",
+      90.0
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "shine",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "960e5355",
+   "model": "960e53553ffc46e9bec2f1fc39885c7b",
+   "title": "Tetradrachm of Eucratides I",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-bactria-3",
+   "where": "as placed",
+   "stand": "market-counter-bactria-3",
+   "height": 0.0312,
+   "width": 0.0315,
+   "depth": 0.0052,
+   "sizeAsStated": "32.07 mm, 17 g",
+   "sizeFrom": "the page: 32.07 mm, 17 g",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands upright on its lower edge; needs a holder",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/960e53553ffc46e9bec2f1fc39885c7b",
+   "record": null,
+   "date": "About 170 to 145 BCE",
+   "place": null,
+   "material": "Silver",
+   "unknown": [
+    "place",
+    "holder",
+    "number"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/960e5355.far.glb",
+     "triangles": 4498,
+     "bytes": 176116
+    },
+    "near": {
+     "file": "web/pieces/960e5355.glb",
+     "triangles": 59999,
+     "bytes": 2427820
+    },
+    "full": {
+     "file": "web/pieces/960e5355.full.glb",
+     "triangles": 300000,
+     "bytes": 8248200
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -90.0
+     ],
+     [
+      "z",
+      0.08
+     ],
+     [
+      "x",
+      -0.47
+     ],
+     [
+      "x",
+      90.0
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "shine",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "1f5a0ce9",
+   "model": "1f5a0ce9c43d46ba8c501d7169bf6a0f",
+   "title": "Obol of Eucratides",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-bactria-4",
+   "where": "as placed",
+   "stand": "market-counter-bactria-4",
+   "height": 0.0103,
+   "width": 0.0104,
+   "depth": 0.0012,
+   "sizeAsStated": "10.43 mm, 0.6 g",
+   "sizeFrom": "the page: 10.43 mm, 0.6 g",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands upright on its lower edge; needs a holder",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/1f5a0ce9c43d46ba8c501d7169bf6a0f",
+   "record": null,
+   "date": "160 to 135 BCE",
+   "place": null,
+   "material": "Silver",
+   "unknown": [
+    "place",
+    "holder",
+    "number"
+   ],
+   "note": "whether the shapes belong to gods is not sure: no enlargement",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/1f5a0ce9.far.glb",
+     "triangles": 4500,
+     "bytes": 163548
+    },
+    "near": {
+     "file": "web/pieces/1f5a0ce9.glb",
+     "triangles": 60000,
+     "bytes": 2624396
+    },
+    "full": {
+     "file": "web/pieces/1f5a0ce9.full.glb",
+     "triangles": 300000,
+     "bytes": 8423124
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -90.0
+     ],
+     [
+      "z",
+      -0.55
+     ],
+     [
+      "x",
+      3.14
+     ],
+     [
+      "x",
+      90.0
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "shine",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "45ba53ef",
+   "model": "45ba53efa28b4dcea4ce01901b0362bc",
+   "title": "Square coin of King Eucratides",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-bactria-5",
+   "where": "as placed",
+   "stand": "market-counter-bactria-5",
+   "height": 0.0244,
+   "width": 0.0221,
+   "depth": 0.0038,
+   "sizeAsStated": "22.7 x 24.4 mm, 9 g",
+   "sizeFrom": "the page: 22.7 x 24.4 mm",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "lies flat",
+   "hold": "Turn it by the stand: king up.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 46.67 times its size at 0.6 m, 23.33 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/45ba53efa28b4dcea4ce01901b0362bc",
+   "record": null,
+   "date": "155–135 BCE",
+   "place": "Mint of Pushkalavati, in today's Pakistan",
+   "material": "Bronze",
+   "unknown": [
+    "holder",
+    "number"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/45ba53ef.far.glb",
+     "triangles": 2000,
+     "bytes": 126524
+    },
+    "near": {
+     "file": "web/pieces/45ba53ef.glb",
+     "triangles": 60000,
+     "bytes": 2080828
+    },
+    "full": {
+     "file": "web/pieces/45ba53ef.full.glb",
+     "triangles": 100000,
+     "bytes": 6087212
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "f0b54bc9",
+   "model": "f0b54bc9234c4b27941df3e9e68e898a",
+   "title": "Tetradrachm of Heliocles I",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-bactria-6",
+   "where": "as placed",
+   "stand": "market-counter-bactria-6",
+   "height": 0.0305,
+   "width": 0.0305,
+   "depth": 0.0041,
+   "sizeAsStated": "30.8 mm, 16.9 g",
+   "sizeFrom": "the page: 30.8 mm, 16.9 g",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands upright on its lower edge; needs a holder",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/f0b54bc9234c4b27941df3e9e68e898a",
+   "record": null,
+   "date": "He reigned 145 to 120 BCE",
+   "place": null,
+   "material": null,
+   "unknown": [
+    "place",
+    "material",
+    "holder",
+    "number"
+   ],
+   "note": "the date is the reign",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/f0b54bc9.far.glb",
+     "triangles": 4500,
+     "bytes": 139216
+    },
+    "near": {
+     "file": "web/pieces/f0b54bc9.glb",
+     "triangles": 50000,
+     "bytes": 1609092
+    },
+    "full": {
+     "file": "web/pieces/f0b54bc9.full.glb",
+     "triangles": 50000,
+     "bytes": 7431884
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -90.0
+     ],
+     [
+      "z",
+      0.54
+     ],
+     [
+      "x",
+      2.6
+     ],
+     [
+      "x",
+      90.0
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "shine",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "met326395",
+   "model": null,
+   "title": "Tetradrachm of Alexander the Great",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-indo-greek-1-1",
+   "where": "as placed",
+   "stand": "market-counter-indo-greek-1-1",
+   "height": 0.028,
+   "width": 0.028,
+   "depth": 0.0049,
+   "sizeAsStated": "3/16 in. × 1 1/8 in. diameter (0.45 × 2.8 cm)",
+   "sizeFrom": "the museum: 3/16 in. × 1 1/8 in. diameter (0.45 × 2.8 cm)",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands upright as in the scan",
+   "hold": "Stands upright as in the scan.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 32.2 times its size at 0.6 m, 16.1 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Metropolitan Museum of Art",
+   "holder": "The Metropolitan Museum of Art, New York",
+   "number": "1978.93.21",
+   "link": "https://www.metmuseum.org/art/collection/search/326395",
+   "record": "https://collectionapi.metmuseum.org/public/collection/v1/objects/326395",
+   "date": "About 325 to 319 BCE",
+   "place": "Pasargadae, Iran",
+   "material": "Silver",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/met326395.far.glb",
+     "triangles": 4800,
+     "bytes": 156112
+    },
+    "near": {
+     "file": "web/pieces/met326395.glb",
+     "triangles": 60000,
+     "bytes": 1334300
+    },
+    "full": {
+     "file": "web/pieces/met326395.full.glb",
+     "triangles": 100000,
+     "bytes": 2780568
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "c8ff9802",
+   "model": "c8ff980227e44c18beae7a4a91525c8d",
+   "title": "Drachm of Antimachos II",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-indo-greek-1-2",
+   "where": "as placed",
+   "stand": "market-counter-indo-greek-1-2",
+   "height": 0.0154,
+   "width": 0.0155,
+   "depth": 0.002,
+   "sizeAsStated": "15.7 mm, 1.9 g",
+   "sizeFrom": "the page: 15.7 mm, 1.9 g",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands upright on its lower edge; needs a holder",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/c8ff980227e44c18beae7a4a91525c8d",
+   "record": null,
+   "date": "174 to 165 BCE",
+   "place": "Pushkalavati",
+   "material": "Silver",
+   "unknown": [
+    "holder",
+    "number"
+   ],
+   "note": "the page names no front",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/c8ff9802.far.glb",
+     "triangles": 4500,
+     "bytes": 157452
+    },
+    "near": {
+     "file": "web/pieces/c8ff9802.glb",
+     "triangles": 60000,
+     "bytes": 2353048
+    },
+    "full": {
+     "file": "web/pieces/c8ff9802.full.glb",
+     "triangles": 300000,
+     "bytes": 7196344
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      -90.0
+     ],
+     [
+      "x",
+      -90.0
+     ],
+     [
+      "z",
+      -1.21
+     ],
+     [
+      "x",
+      -2.7
+     ],
+     [
+      "x",
+      90.0
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "shine",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "68835cdf",
+   "model": "68835cdfa57847b880573a3ffcae54f2",
+   "title": "Drachm of Menander with helmet",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-indo-greek-1-3",
+   "where": "as placed",
+   "stand": "market-counter-indo-greek-1-3",
+   "height": 0.0149,
+   "width": 0.0154,
+   "depth": 0.0021,
+   "sizeAsStated": "16 mm",
+   "sizeFrom": "the page: 16 mm",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands upright on its lower edge; needs a holder",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/68835cdfa57847b880573a3ffcae54f2",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": "Silver",
+   "unknown": [
+    "date",
+    "place",
+    "holder",
+    "number"
+   ],
+   "note": "date not told",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/68835cdf.far.glb",
+     "triangles": 4900,
+     "bytes": 161496
+    },
+    "near": {
+     "file": "web/pieces/68835cdf.glb",
+     "triangles": 60000,
+     "bytes": 1880092
+    },
+    "full": {
+     "file": "web/pieces/68835cdf.full.glb",
+     "triangles": 290000,
+     "bytes": 5460244
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -90.0
+     ],
+     [
+      "z",
+      2.09
+     ],
+     [
+      "x",
+      -1.67
+     ],
+     [
+      "x",
+      90.0
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "shine",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "a2a132c8",
+   "model": "a2a132c8d98b493380a38984f01e6045",
+   "title": "Drachm of Menander with spear",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-indo-greek-1-4",
+   "where": "as placed",
+   "stand": "market-counter-indo-greek-1-4",
+   "height": 0.015,
+   "width": 0.016,
+   "depth": 0.0018,
+   "sizeAsStated": "16 mm",
+   "sizeFrom": "the page: 16 mm",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands upright on its lower edge; needs a holder",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/a2a132c8d98b493380a38984f01e6045",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": "Silver",
+   "unknown": [
+    "date",
+    "place",
+    "holder",
+    "number"
+   ],
+   "note": "date not told",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/a2a132c8.far.glb",
+     "triangles": 4900,
+     "bytes": 130232
+    },
+    "near": {
+     "file": "web/pieces/a2a132c8.glb",
+     "triangles": 60000,
+     "bytes": 1476324
+    },
+    "full": {
+     "file": "web/pieces/a2a132c8.full.glb",
+     "triangles": 100000,
+     "bytes": 3774088
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -90.0
+     ],
+     [
+      "z",
+      0.78
+     ],
+     [
+      "x",
+      -1.08
+     ],
+     [
+      "x",
+      90.0
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "shine",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "038f1339",
+   "model": "038f133995e940adb5ccf020e6e4a917",
+   "title": "Drachm of Antialcidas",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-indo-greek-1-5",
+   "where": "as placed",
+   "stand": "market-counter-indo-greek-1-5",
+   "height": 0.0157,
+   "width": 0.0158,
+   "depth": 0.0027,
+   "sizeAsStated": "16.1 mm, 1.9 g",
+   "sizeFrom": "the page: 16.1 mm, 1.9 g",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands upright on its lower edge; needs a holder",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/038f133995e940adb5ccf020e6e4a917",
+   "record": null,
+   "date": "115 to 95 BCE",
+   "place": "Pushkalavati",
+   "material": "Silver",
+   "unknown": [
+    "holder",
+    "number"
+   ],
+   "note": "weight does not fit: at 16.1 mm the scan would weigh 3.0 g in silver, page 1.9 g; size kept, no weight on the label",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/038f1339.far.glb",
+     "triangles": 4500,
+     "bytes": 190200
+    },
+    "near": {
+     "file": "web/pieces/038f1339.glb",
+     "triangles": 60000,
+     "bytes": 2422020
+    },
+    "full": {
+     "file": "web/pieces/038f1339.full.glb",
+     "triangles": 300000,
+     "bytes": 7404788
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -90.0
+     ],
+     [
+      "z",
+      -0.64
+     ],
+     [
+      "x",
+      0.42
+     ],
+     [
+      "x",
+      90.0
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "shine",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "f1adf4d2",
+   "model": "f1adf4d2f3eb430a9428a5e504124cbd",
+   "title": "Coin of king Maues",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-maues-1",
+   "where": "as placed",
+   "stand": "market-counter-maues-1",
+   "height": 0.0278,
+   "width": 0.0278,
+   "depth": 0.0027,
+   "sizeAsStated": null,
+   "sizeFrom": "an estimate: 28 mm across, from the usual size of this kind of coin as we know it in general, no source read; the scan would then weigh 8.4 g in bronze",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands upright on its lower edge; needs a holder",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/f1adf4d2f3eb430a9428a5e504124cbd",
+   "record": null,
+   "date": "98 to 60 BCE",
+   "place": null,
+   "material": "Bronze",
+   "unknown": [
+    "place",
+    "holder",
+    "number",
+    "size on the page"
+   ],
+   "note": "size is an estimate",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/f1adf4d2.far.glb",
+     "triangles": 4500,
+     "bytes": 173512
+    },
+    "near": {
+     "file": "web/pieces/f1adf4d2.glb",
+     "triangles": 60000,
+     "bytes": 2135732
+    },
+    "full": {
+     "file": "web/pieces/f1adf4d2.full.glb",
+     "triangles": 100000,
+     "bytes": 9693468
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -90.0
+     ],
+     [
+      "z",
+      -1.03
+     ],
+     [
+      "x",
+      -3.28
+     ],
+     [
+      "x",
+      90.0
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "shine",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "27aa6420",
+   "model": "27aa6420ec29419584fbf9663879d0c7",
+   "title": "Tetradrachm of Azes",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-maues-2",
+   "where": "as placed",
+   "stand": "market-counter-maues-2",
+   "height": 0.0237,
+   "width": 0.0249,
+   "depth": 0.0029,
+   "sizeAsStated": null,
+   "sizeFrom": "an estimate: 25 mm across, from a silver tetradrachm of this time weighs about 9.5 g as we know it in general, no source read; the volume of the scan then gives 25 mm",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands upright on its lower edge; needs a holder",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/27aa6420ec29419584fbf9663879d0c7",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": "Silver",
+   "unknown": [
+    "date",
+    "place",
+    "holder",
+    "number",
+    "size on the page"
+   ],
+   "note": "size is an estimate; date not told",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/27aa6420.far.glb",
+     "triangles": 4500,
+     "bytes": 153780
+    },
+    "near": {
+     "file": "web/pieces/27aa6420.glb",
+     "triangles": 60000,
+     "bytes": 1770412
+    },
+    "full": {
+     "file": "web/pieces/27aa6420.full.glb",
+     "triangles": 100000,
+     "bytes": 7524112
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -90.0
+     ],
+     [
+      "z",
+      -0.22
+     ],
+     [
+      "x",
+      0.78
+     ],
+     [
+      "x",
+      90.0
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "shine",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "fd9525a7",
+   "model": "fd9525a7c83b4e8d93bc57adc8a77f33",
+   "title": "Coin of Soter Megas",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-maues-3",
+   "where": "as placed",
+   "stand": "market-counter-maues-3",
+   "height": 0.0209,
+   "width": 0.0206,
+   "depth": 0.0043,
+   "sizeAsStated": null,
+   "sizeFrom": "an estimate: 21 mm across, from a bronze of this kind weighs about 8.5 g as we know it in general, no source read; the volume of the scan then gives 21 mm",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands upright on its lower edge; needs a holder",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/fd9525a7c83b4e8d93bc57adc8a77f33",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": "Bronze",
+   "unknown": [
+    "date",
+    "place",
+    "holder",
+    "number",
+    "size on the page"
+   ],
+   "note": "size is an estimate; date not told; the head side was chosen as +z by us",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/fd9525a7.far.glb",
+     "triangles": 4498,
+     "bytes": 159068
+    },
+    "near": {
+     "file": "web/pieces/fd9525a7.glb",
+     "triangles": 60000,
+     "bytes": 1812996
+    },
+    "full": {
+     "file": "web/pieces/fd9525a7.full.glb",
+     "triangles": 100000,
+     "bytes": 7918564
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -90.0
+     ],
+     [
+      "z",
+      -0.07
+     ],
+     [
+      "x",
+      0.96
+     ],
+     [
+      "z",
+      180
+     ],
+     [
+      "x",
+      90.0
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "shine",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "9b6d0811",
+   "model": "9b6d081187094200a8a5b2ebe377e006",
+   "title": "Square coin of King Antialcidas",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-indo-greek-2-1",
+   "where": "as placed",
+   "stand": "market-counter-indo-greek-2-1",
+   "height": 0.0185,
+   "width": 0.0189,
+   "depth": 0.0033,
+   "sizeAsStated": "18.9 x 18.6 mm, 6.4 g",
+   "sizeFrom": "the page: 18.9 x 18.6 mm",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "lies flat",
+   "hold": "Turn it by the stand: king up.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 57.46 times its size at 0.6 m, 28.73 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/9b6d081187094200a8a5b2ebe377e006",
+   "record": null,
+   "date": "145–135 BCE",
+   "place": "Mint of Pushkalavati, in today's Pakistan",
+   "material": "Bronze",
+   "unknown": [
+    "holder",
+    "number"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/9b6d0811.far.glb",
+     "triangles": 2000,
+     "bytes": 133188
+    },
+    "near": {
+     "file": "web/pieces/9b6d0811.glb",
+     "triangles": 60000,
+     "bytes": 2265156
+    },
+    "full": {
+     "file": "web/pieces/9b6d0811.full.glb",
+     "triangles": 300000,
+     "bytes": 6606724
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "8887c793",
+   "model": "8887c793edda4aef872c76b91707de35",
+   "title": "Drachm of Apollodotus II",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-indo-greek-2-2",
+   "where": "as placed",
+   "stand": "market-counter-indo-greek-2-2",
+   "height": 0.0157,
+   "width": 0.0159,
+   "depth": 0.0018,
+   "sizeAsStated": "16.1 mm, 2.2 g",
+   "sizeFrom": "the page: 16.1 mm, 2.2 g",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands upright on its lower edge; needs a holder",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/8887c793edda4aef872c76b91707de35",
+   "record": null,
+   "date": "85 to 65 BCE",
+   "place": "Taxila",
+   "material": "Silver",
+   "unknown": [
+    "holder",
+    "number"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/8887c793.far.glb",
+     "triangles": 4500,
+     "bytes": 184648
+    },
+    "near": {
+     "file": "web/pieces/8887c793.glb",
+     "triangles": 59998,
+     "bytes": 2771504
+    },
+    "full": {
+     "file": "web/pieces/8887c793.full.glb",
+     "triangles": 300000,
+     "bytes": 9307268
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -90.0
+     ],
+     [
+      "z",
+      -0.39
+     ],
+     [
+      "x",
+      0.58
+     ],
+     [
+      "x",
+      90.0
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "shine",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "15355f83",
+   "model": "15355f835a814a0d91147f508cd3bf5f",
+   "title": "Drachm of Hermaeus",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-indo-greek-2-3",
+   "where": "as placed",
+   "stand": "market-counter-indo-greek-2-3",
+   "height": 0.0165,
+   "width": 0.0169,
+   "depth": 0.0021,
+   "sizeAsStated": "17.1 mm, 2.2 g",
+   "sizeFrom": "the page: 17.1 mm, 2.2 g",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands upright on its lower edge; needs a holder",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/15355f835a814a0d91147f508cd3bf5f",
+   "record": null,
+   "date": "40 to 0 BCE, as its page writes",
+   "place": "Kapisa",
+   "material": "Silver",
+   "unknown": [
+    "holder",
+    "number"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/15355f83.far.glb",
+     "triangles": 4900,
+     "bytes": 167432
+    },
+    "near": {
+     "file": "web/pieces/15355f83.glb",
+     "triangles": 60000,
+     "bytes": 2457428
+    },
+    "full": {
+     "file": "web/pieces/15355f83.full.glb",
+     "triangles": 300000,
+     "bytes": 8318952
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -90.0
+     ],
+     [
+      "z",
+      -1.01
+     ],
+     [
+      "x",
+      0.63
+     ],
+     [
+      "x",
+      90.0
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "shine",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "28bed12e",
+   "model": "28bed12eb95245aab5e26bea588e1879",
+   "title": "Drachm, perhaps of Strato II",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-indo-greek-2-4",
+   "where": "as placed",
+   "stand": "market-counter-indo-greek-2-4",
+   "height": 0.0149,
+   "width": 0.0152,
+   "depth": 0.0023,
+   "sizeAsStated": "15.3 mm, 2.3 g",
+   "sizeFrom": "the page: 15.3 mm, 2.3 g",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands upright on its lower edge; needs a holder",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/28bed12eb95245aab5e26bea588e1879",
+   "record": null,
+   "date": "55 to 35 BCE",
+   "place": "Jammu",
+   "material": null,
+   "unknown": [
+    "material",
+    "holder",
+    "number"
+   ],
+   "note": "the page itself doubts the king",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/28bed12e.far.glb",
+     "triangles": 4500,
+     "bytes": 183100
+    },
+    "near": {
+     "file": "web/pieces/28bed12e.glb",
+     "triangles": 60000,
+     "bytes": 2402556
+    },
+    "full": {
+     "file": "web/pieces/28bed12e.full.glb",
+     "triangles": 299999,
+     "bytes": 7781356
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -90.0
+     ],
+     [
+      "z",
+      0.35
+     ],
+     [
+      "x",
+      -0.88
+     ],
+     [
+      "x",
+      90.0
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "shine",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "cd67a534",
+   "model": "cd67a534a3f24e8b8c59d18ddfd7dbf9",
+   "title": "Drachm of Zoilos II",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-indo-greek-2-5",
+   "where": "as placed",
+   "stand": "market-counter-indo-greek-2-5",
+   "height": 0.0152,
+   "width": 0.0163,
+   "depth": 0.0024,
+   "sizeAsStated": "16.3 mm, 2.4 g",
+   "sizeFrom": "the page: 16.3 mm, 2.4 g",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands upright on its lower edge; needs a holder",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/cd67a534a3f24e8b8c59d18ddfd7dbf9",
+   "record": null,
+   "date": "55 to 35 BCE",
+   "place": "Jammu",
+   "material": null,
+   "unknown": [
+    "material",
+    "holder",
+    "number"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/cd67a534.far.glb",
+     "triangles": 4500,
+     "bytes": 181060
+    },
+    "near": {
+     "file": "web/pieces/cd67a534.glb",
+     "triangles": 60000,
+     "bytes": 2594328
+    },
+    "full": {
+     "file": "web/pieces/cd67a534.full.glb",
+     "triangles": 300000,
+     "bytes": 8219280
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -90.0
+     ],
+     [
+      "z",
+      -1.56
+     ],
+     [
+      "x",
+      1.58
+     ],
+     [
+      "x",
+      90.0
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "shine",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "9fc93473",
+   "model": "9fc934738e8f4aacb7aa1f008bbd8556",
+   "title": "Tetradrachm of Kanishka I with Shiva",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-kushan-1",
+   "where": "as placed",
+   "stand": "market-counter-kushan-1",
+   "height": 0.0256,
+   "width": 0.0265,
+   "depth": 0.0043,
+   "sizeAsStated": "26.6 mm, 15.8 g",
+   "sizeFrom": "the page: 26.6 mm, 15.8 g",
+   "sizeNote": null,
+   "sacred": true,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands upright on its lower edge; needs a holder",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/9fc934738e8f4aacb7aa1f008bbd8556",
+   "record": null,
+   "date": "127 to 150 CE",
+   "place": "Kushan empire, northern India",
+   "material": "Bronze",
+   "unknown": [
+    "holder",
+    "number"
+   ],
+   "note": "shown at true size because of the god",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/9fc93473.far.glb",
+     "triangles": 4500,
+     "bytes": 144196
+    },
+    "near": {
+     "file": "web/pieces/9fc93473.glb",
+     "triangles": 60000,
+     "bytes": 1867512
+    },
+    "full": {
+     "file": "web/pieces/9fc93473.full.glb",
+     "triangles": 200000,
+     "bytes": 5095952
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      -90.0
+     ],
+     [
+      "x",
+      -90.0
+     ],
+     [
+      "z",
+      -0.35
+     ],
+     [
+      "x",
+      2.61
+     ],
+     [
+      "x",
+      90.0
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "shine",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "d6166dc7",
+   "model": "d6166dc7d8424ccdbd84eed9093f6a65",
+   "title": "Tetradrachm of Vima Kadphises with Shiva and Nandi",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-kushan-2",
+   "where": "as placed",
+   "stand": "market-counter-kushan-2",
+   "height": 0.0268,
+   "width": 0.025,
+   "depth": 0.0039,
+   "sizeAsStated": "26.8 mm, 16.7 g",
+   "sizeFrom": "the page: 26.8 mm, 16.7 g",
+   "sizeNote": null,
+   "sacred": true,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands upright on its lower edge; needs a holder",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/d6166dc7d8424ccdbd84eed9093f6a65",
+   "record": null,
+   "date": "113 to 127 CE",
+   "place": "Kushan empire, main mint in Begram",
+   "material": "Copper",
+   "unknown": [
+    "holder",
+    "number"
+   ],
+   "note": "shown at true size because of the god",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/d6166dc7.far.glb",
+     "triangles": 4500,
+     "bytes": 129288
+    },
+    "near": {
+     "file": "web/pieces/d6166dc7.glb",
+     "triangles": 59999,
+     "bytes": 2207192
+    },
+    "full": {
+     "file": "web/pieces/d6166dc7.full.glb",
+     "triangles": 249999,
+     "bytes": 7622328
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -90.0
+     ],
+     [
+      "z",
+      -0.37
+     ],
+     [
+      "x",
+      2.2
+     ],
+     [
+      "x",
+      90.0
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "shine",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "38bde23c",
+   "model": "38bde23c62064908a3a29fa56598dd15",
+   "title": "Tetradrachm of Kanishka I with Nana",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-kushan-3",
+   "where": "as placed",
+   "stand": "market-counter-kushan-3",
+   "height": 0.0247,
+   "width": 0.0259,
+   "depth": 0.0046,
+   "sizeAsStated": "26.2 mm, 16.4 g",
+   "sizeFrom": "the page: 26.2 mm, 16.4 g",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands upright on its lower edge; needs a holder",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/38bde23c62064908a3a29fa56598dd15",
+   "record": null,
+   "date": "127 to 150 CE",
+   "place": null,
+   "material": "Copper",
+   "unknown": [
+    "place",
+    "holder",
+    "number"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/38bde23c.far.glb",
+     "triangles": 4500,
+     "bytes": 137216
+    },
+    "near": {
+     "file": "web/pieces/38bde23c.glb",
+     "triangles": 60000,
+     "bytes": 1791728
+    },
+    "full": {
+     "file": "web/pieces/38bde23c.full.glb",
+     "triangles": 100000,
+     "bytes": 5336376
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -90.0
+     ],
+     [
+      "z",
+      -1.77
+     ],
+     [
+      "x",
+      -1.5
+     ],
+     [
+      "x",
+      90.0
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "shine",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "520789aa",
+   "model": "520789aa1dab44dc81c8a51a568e4d1f",
+   "title": "Tetradrachm of Kanishka I with Mithras",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-kushan-4",
+   "where": "as placed",
+   "stand": "market-counter-kushan-4",
+   "height": 0.0259,
+   "width": 0.0259,
+   "depth": 0.0045,
+   "sizeAsStated": "26.1 mm, 16.7 g",
+   "sizeFrom": "the page: 26.1 mm, 16.7 g",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands upright on its lower edge; needs a holder",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/520789aa1dab44dc81c8a51a568e4d1f",
+   "record": null,
+   "date": "127 to 150 CE",
+   "place": null,
+   "material": "Copper",
+   "unknown": [
+    "place",
+    "holder",
+    "number"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/520789aa.far.glb",
+     "triangles": 4500,
+     "bytes": 167100
+    },
+    "near": {
+     "file": "web/pieces/520789aa.glb",
+     "triangles": 59999,
+     "bytes": 2364008
+    },
+    "full": {
+     "file": "web/pieces/520789aa.full.glb",
+     "triangles": 249999,
+     "bytes": 7887992
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -90.0
+     ],
+     [
+      "z",
+      0.39
+     ],
+     [
+      "x",
+      -0.89
+     ],
+     [
+      "x",
+      90.0
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "shine",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "b6b1ea06",
+   "model": "b6b1ea06d0094796bb5d93c1503257c8",
+   "title": "Tetradrachm of Kanishka I with the wind god",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-kushan-5",
+   "where": "as placed",
+   "stand": "market-counter-kushan-5",
+   "height": 0.0246,
+   "width": 0.0257,
+   "depth": 0.0049,
+   "sizeAsStated": "25.7 mm, 16.6 g",
+   "sizeFrom": "the page: 25.7 mm, 16.6 g",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands upright on its lower edge; needs a holder",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/b6b1ea06d0094796bb5d93c1503257c8",
+   "record": null,
+   "date": "127 to 150 CE",
+   "place": null,
+   "material": "Copper",
+   "unknown": [
+    "place",
+    "holder",
+    "number"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/b6b1ea06.far.glb",
+     "triangles": 4500,
+     "bytes": 161428
+    },
+    "near": {
+     "file": "web/pieces/b6b1ea06.glb",
+     "triangles": 60000,
+     "bytes": 2094512
+    },
+    "full": {
+     "file": "web/pieces/b6b1ea06.full.glb",
+     "triangles": 100000,
+     "bytes": 6208516
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -90.0
+     ],
+     [
+      "z",
+      -0.48
+     ],
+     [
+      "x",
+      -0.2
+     ],
+     [
+      "x",
+      90.0
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "shine",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "e99f78a9",
+   "model": "e99f78a9f69843c6b9681f81ec91e045",
+   "title": "Rupee of Muhammad Shah",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-mughal-1",
+   "where": "as placed",
+   "stand": "market-counter-mughal-1",
+   "height": 0.0212,
+   "width": 0.0221,
+   "depth": 0.0031,
+   "sizeAsStated": "22.08 mm, 11.3 g",
+   "sizeFrom": "the page: 22.08 mm, 11.3 g",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands upright on its lower edge; needs a holder",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/e99f78a9f69843c6b9681f81ec91e045",
+   "record": null,
+   "date": "AH 1160 (1747 CE)",
+   "place": "Mughal India",
+   "material": "Silver",
+   "unknown": [
+    "holder",
+    "number"
+   ],
+   "note": "which side is the front is not told; the writing was not read by us; at 22.08 mm the scan would weigh 9.7 g in silver, page 11.3 g",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/e99f78a9.far.glb",
+     "triangles": 4900,
+     "bytes": 163784
+    },
+    "near": {
+     "file": "web/pieces/e99f78a9.glb",
+     "triangles": 60000,
+     "bytes": 2226344
+    },
+    "full": {
+     "file": "web/pieces/e99f78a9.full.glb",
+     "triangles": 200000,
+     "bytes": 6989128
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -90.0
+     ],
+     [
+      "z",
+      5.97
+     ],
+     [
+      "x",
+      -3.54
+     ],
+     [
+      "x",
+      90.0
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "shine",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "d9cda5e3",
+   "model": "d9cda5e37d3141d58247e3c94263e49e",
+   "title": "Rupee of Alamgir II",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-mughal-2",
+   "where": "as placed",
+   "stand": "market-counter-mughal-2",
+   "height": 0.0177,
+   "width": 0.0178,
+   "depth": 0.0048,
+   "sizeAsStated": "17.86 mm, 10.8 g",
+   "sizeFrom": "the page: 17.86 mm, 10.8 g",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands upright on its lower edge; needs a holder",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/d9cda5e37d3141d58247e3c94263e49e",
+   "record": null,
+   "date": "AH 1178, 1762 to 63 CE on the page",
+   "place": "Mughal India",
+   "material": "Silver",
+   "unknown": [
+    "holder",
+    "number"
+   ],
+   "note": "which side is the front is not told; the writing was not read by us",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/d9cda5e3.far.glb",
+     "triangles": 4500,
+     "bytes": 153828
+    },
+    "near": {
+     "file": "web/pieces/d9cda5e3.glb",
+     "triangles": 60000,
+     "bytes": 1883304
+    },
+    "full": {
+     "file": "web/pieces/d9cda5e3.full.glb",
+     "triangles": 100000,
+     "bytes": 5576084
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -90.0
+     ],
+     [
+      "z",
+      1.37
+     ],
+     [
+      "x",
+      -0.13
+     ],
+     [
+      "x",
+      90.0
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "shine",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "19d374be",
+   "model": "19d374beda1f4e88a34f8e829f3c6e45",
+   "title": "Rupee of Shah Alam II",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-mughal-3",
+   "where": "as placed",
+   "stand": "market-counter-mughal-3",
+   "height": 0.0191,
+   "width": 0.0197,
+   "depth": 0.0043,
+   "sizeAsStated": "19.97 mm, 11.2 g",
+   "sizeFrom": "the page: 19.97 mm, 11.2 g",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands upright on its lower edge; needs a holder",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/19d374beda1f4e88a34f8e829f3c6e45",
+   "record": null,
+   "date": "1767 to 1771",
+   "place": "Chhatarpur",
+   "material": "Silver",
+   "unknown": [
+    "holder",
+    "number"
+   ],
+   "note": "which side is the front is not told; the writing was not read by us",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/19d374be.far.glb",
+     "triangles": 4498,
+     "bytes": 158448
+    },
+    "near": {
+     "file": "web/pieces/19d374be.glb",
+     "triangles": 60000,
+     "bytes": 2058868
+    },
+    "full": {
+     "file": "web/pieces/19d374be.full.glb",
+     "triangles": 200000,
+     "bytes": 6426012
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -90.0
+     ],
+     [
+      "z",
+      -0.86
+     ],
+     [
+      "x",
+      -0.12
+     ],
+     [
+      "x",
+      90.0
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "shine",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "27e6eca9",
+   "model": "27e6eca9a96848e4b8e5a530fb66cc04",
+   "title": "Die for striking mohurs",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-mughal-4",
+   "where": "as placed",
+   "stand": "market-counter-mughal-4",
+   "height": 0.025,
+   "width": 0.0302,
+   "depth": 0.0313,
+   "sizeAsStated": null,
+   "sizeFrom": "an estimate: struck face 20 mm across, from a mohur is about 20 mm wide as we know it in general, no source read; the struck face was set to that",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its flat foot, the struck face up",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/27e6eca9a96848e4b8e5a530fb66cc04",
+   "record": null,
+   "date": "1806 to 1836",
+   "place": "Jaipur",
+   "material": null,
+   "unknown": [
+    "material",
+    "holder",
+    "number",
+    "size on the page"
+   ],
+   "note": "size is an estimate; no enlarged copy",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/27e6eca9.far.glb",
+     "triangles": 4500,
+     "bytes": 171876
+    },
+    "near": {
+     "file": "web/pieces/27e6eca9.glb",
+     "triangles": 59998,
+     "bytes": 2063804
+    },
+    "full": {
+     "file": "web/pieces/27e6eca9.full.glb",
+     "triangles": 200004,
+     "bytes": 5789372
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "a3275621",
+   "model": "a32756211575479da9f03781525589c8",
+   "title": "Drachm of Vijayasena",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-satraps-1",
+   "where": "as placed",
+   "stand": "market-counter-satraps-1",
+   "height": 0.0144,
+   "width": 0.0151,
+   "depth": 0.0018,
+   "sizeAsStated": "15.2 mm, 2.2 g",
+   "sizeFrom": "the page: 15.2 mm, 2.2 g",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands upright on its lower edge; needs a holder",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/a32756211575479da9f03781525589c8",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": "Silver",
+   "unknown": [
+    "date",
+    "place",
+    "holder",
+    "number"
+   ],
+   "note": "date not told; the picture on the back stands turned when the head is upright",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/a3275621.far.glb",
+     "triangles": 4498,
+     "bytes": 185064
+    },
+    "near": {
+     "file": "web/pieces/a3275621.glb",
+     "triangles": 60000,
+     "bytes": 2616328
+    },
+    "full": {
+     "file": "web/pieces/a3275621.full.glb",
+     "triangles": 290000,
+     "bytes": 8409892
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -90.0
+     ],
+     [
+      "z",
+      -0.71
+     ],
+     [
+      "x",
+      0.69
+     ],
+     [
+      "x",
+      90.0
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "shine",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "1613773e",
+   "model": "1613773e667e43958f9e3bdc671d22ab",
+   "title": "Coin of the Western Satraps",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-satraps-2",
+   "where": "as placed",
+   "stand": "market-counter-satraps-2",
+   "height": 0.0156,
+   "width": 0.0146,
+   "depth": 0.0019,
+   "sizeAsStated": "15.6 mm, 2.3 g",
+   "sizeFrom": "the page: 15.6 mm, 2.3 g",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands upright on its lower edge; needs a holder",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/1613773e667e43958f9e3bdc671d22ab",
+   "record": null,
+   "date": "35 to 415 CE",
+   "place": null,
+   "material": "Silver",
+   "unknown": [
+    "place",
+    "holder",
+    "number"
+   ],
+   "note": "at 15.6 mm the scan would weigh 1.8 g in silver, page 2.3 g",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/1613773e.far.glb",
+     "triangles": 4500,
+     "bytes": 152764
+    },
+    "near": {
+     "file": "web/pieces/1613773e.glb",
+     "triangles": 60000,
+     "bytes": 2202548
+    },
+    "full": {
+     "file": "web/pieces/1613773e.full.glb",
+     "triangles": 200000,
+     "bytes": 6765676
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -90.0
+     ],
+     [
+      "z",
+      0.03
+     ],
+     [
+      "x",
+      -2.11
+     ],
+     [
+      "x",
+      90.0
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "shine",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "6526d00a",
+   "model": "6526d00a253e42bbab32d7c8fcc7a4c5",
+   "title": "Drachm of Rudrasena III",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-satraps-3",
+   "where": "as placed",
+   "stand": "market-counter-satraps-3",
+   "height": 0.0138,
+   "width": 0.0131,
+   "depth": 0.002,
+   "sizeAsStated": "14.2 mm, 2.9 g",
+   "sizeFrom": "the page: 14.2 mm, 2.9 g",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands upright on its lower edge; needs a holder",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/6526d00a253e42bbab32d7c8fcc7a4c5",
+   "record": null,
+   "date": "358 to 378 CE",
+   "place": "Gujarat",
+   "material": "Silver",
+   "unknown": [
+    "holder",
+    "number"
+   ],
+   "note": "weight does not fit: at 14.2 mm the scan would weigh 1.6 g in silver, page 2.9 g; size kept, no weight on the label",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/6526d00a.far.glb",
+     "triangles": 4500,
+     "bytes": 171584
+    },
+    "near": {
+     "file": "web/pieces/6526d00a.glb",
+     "triangles": 60000,
+     "bytes": 2118896
+    },
+    "full": {
+     "file": "web/pieces/6526d00a.full.glb",
+     "triangles": 200000,
+     "bytes": 6156860
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -90.0
+     ],
+     [
+      "z",
+      0.39
+     ],
+     [
+      "x",
+      -0.54
+     ],
+     [
+      "x",
+      90.0
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "shine",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "52029dd7",
+   "model": "52029dd76a614e7487189762912ada61",
+   "title": "Coin with bull and horseman",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-satraps-4",
+   "where": "as placed",
+   "stand": "market-counter-satraps-4",
+   "height": 0.0163,
+   "width": 0.0162,
+   "depth": 0.0025,
+   "sizeAsStated": "16.44 mm, 3.4 g",
+   "sizeFrom": "the page: 16.44 mm, 3.4 g",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands upright on its lower edge; needs a holder",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/52029dd76a614e7487189762912ada61",
+   "record": null,
+   "date": "8th to 13th century",
+   "place": "Kabul and Gandhara",
+   "material": null,
+   "unknown": [
+    "material",
+    "holder",
+    "number"
+   ],
+   "note": "which of the two is the front is not told",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/52029dd7.far.glb",
+     "triangles": 4498,
+     "bytes": 178284
+    },
+    "near": {
+     "file": "web/pieces/52029dd7.glb",
+     "triangles": 60000,
+     "bytes": 2389356
+    },
+    "full": {
+     "file": "web/pieces/52029dd7.full.glb",
+     "triangles": 290000,
+     "bytes": 7677060
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -90.0
+     ],
+     [
+      "z",
+      2.25
+     ],
+     [
+      "x",
+      0.05
+     ],
+     [
+      "x",
+      90.0
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "shine",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "7b5baf48",
+   "model": "7b5baf487d2140378eabb5d203ddb294",
+   "title": "Gadhaiya paisa",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-satraps-5",
+   "where": "as placed",
+   "stand": "market-counter-satraps-5",
+   "height": 0.0142,
+   "width": 0.015,
+   "depth": 0.0035,
+   "sizeAsStated": "15.16 mm, 4.3 g",
+   "sizeFrom": "the page: 15.16 mm, 4.3 g",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands upright on its lower edge; needs a holder",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/7b5baf487d2140378eabb5d203ddb294",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": "Silver",
+   "unknown": [
+    "date",
+    "place",
+    "holder",
+    "number"
+   ],
+   "note": "which way is up is not told; stands as in the scan; date not told",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/7b5baf48.far.glb",
+     "triangles": 4500,
+     "bytes": 179088
+    },
+    "near": {
+     "file": "web/pieces/7b5baf48.glb",
+     "triangles": 60000,
+     "bytes": 2145288
+    },
+    "full": {
+     "file": "web/pieces/7b5baf48.full.glb",
+     "triangles": 290000,
+     "bytes": 6751304
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -90.0
+     ],
+     [
+      "z",
+      -0.47
+     ],
+     [
+      "x",
+      1.05
+     ],
+     [
+      "x",
+      90.0
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "shine",
+     "surface"
+    ]
+   }
+  },
+  {
+   "id": "247a63b2",
+   "model": "247a63b2af2842beacd5a3826303765d",
+   "title": "Ashtray in the shape of a shoe",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "counter-shoe",
+   "where": "as placed",
+   "stand": "market-counter-shoe",
+   "height": 0.0187,
+   "width": 0.087,
+   "depth": 0.0351,
+   "sizeAsStated": "1.9 x 3.6 x 8.7 cm",
+   "sizeFrom": "the museum: length 8.7 cm",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its sole",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 17.29 times its size at 0.6 m, 8.65 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "German Maritime Museum",
+   "holder": "German Maritime Museum",
+   "number": "I/10245/07 Pos.11.3",
+   "link": "https://sketchfab.com/3d-models/247a63b2af2842beacd5a3826303765d",
+   "record": null,
+   "date": "1958",
+   "place": "India",
+   "material": "Brass",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/247a63b2.far.glb",
+     "triangles": 3000,
+     "bytes": 119572
+    },
+    "near": {
+     "file": "web/pieces/247a63b2.glb",
+     "triangles": 45000,
+     "bytes": 1555624
+    },
+    "full": {
+     "file": "web/pieces/247a63b2.full.glb",
+     "triangles": 50398,
+     "bytes": 6901608
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      -38.6
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "1fc19c7f",
+   "model": "1fc19c7f32f64da9a8c7df61b8f17bf6",
+   "title": "Brass box for jewels and cosmetics",
+   "titleAsGiven": null,
+   "room": "house",
+   "spot": "east-13",
+   "where": "as placed",
+   "stand": "house-east-13",
+   "height": 0.0757,
+   "width": 0.2,
+   "depth": 0.1459,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated, scaled: width 20 cm",
+   "sizeNote": "Size estimated: the page gives none. The 20 cm of width are taken from the kind of thing, a box for jewellery and cosmetics on a table. Height 7.6 cm and depth 14.6 cm follow from the form.",
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its bottom",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "jazgoa",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/1fc19c7f32f64da9a8c7df61b8f17bf6",
+   "record": null,
+   "date": null,
+   "place": "Northern India",
+   "material": "Brass",
+   "unknown": [
+    "date",
+    "holder",
+    "number",
+    "size on the page"
+   ],
+   "note": null,
+   "faults": "A few small dark pits in the lid and the walls come from the scan.",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/1fc19c7f.far.glb",
+     "triangles": 2399,
+     "bytes": 89448
+    },
+    "near": {
+     "file": "web/pieces/1fc19c7f.glb",
+     "triangles": 14000,
+     "bytes": 734580
+    },
+    "full": {
+     "file": "web/pieces/1fc19c7f.full.glb",
+     "triangles": 15055,
+     "bytes": 1147032
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "clean"
+    ]
+   }
+  },
+  {
+   "id": "0e9a98a3",
+   "model": "0e9a98a3f7e24ee08d88e08bc174f2d7",
+   "title": "Incense burner with a lion",
+   "titleAsGiven": null,
+   "room": "house",
+   "spot": "west-4",
+   "where": "as placed",
+   "stand": "house-west-4",
+   "height": 0.2,
+   "width": 0.1522,
+   "depth": 0.1334,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: height 20 cm",
+   "sizeNote": "The page tells no size. The size is an estimate from like pieces.",
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on three feet",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 3.65 times its size at 0.6 m, 1.82 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank.Postma",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/0e9a98a3f7e24ee08d88e08bc174f2d7",
+   "record": null,
+   "date": null,
+   "place": "Tibet, as its page says",
+   "material": "Enamel on metal; the metal is not told",
+   "unknown": [
+    "date",
+    "material",
+    "holder",
+    "number",
+    "size on the page"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/0e9a98a3.far.glb",
+     "triangles": 4897,
+     "bytes": 157472
+    },
+    "near": {
+     "file": "web/pieces/0e9a98a3.glb",
+     "triangles": 29999,
+     "bytes": 827364
+    },
+    "full": {
+     "file": "web/pieces/0e9a98a3.full.glb",
+     "triangles": 31567,
+     "bytes": 1513736
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      -46
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "14a7a1ef",
+   "model": "14a7a1ef181441fcb1832b2bdd6eea64",
+   "title": "Tobacco box with the story of Abraham",
+   "titleAsGiven": null,
+   "room": "house",
+   "spot": "east-11",
+   "where": "as placed",
+   "stand": "house-east-11",
+   "height": 0.0246,
+   "width": 0.118,
+   "depth": 0.0671,
+   "sizeAsStated": "length 11.8 cm, width 6.5 cm, height 2.5 cm",
+   "sizeFrom": "the page",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its underside",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 9.89 times its size at 0.6 m, 4.95 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Museum Batavialand",
+   "holder": "Museum Batavialand, Lelystad",
+   "number": "OB55II-165",
+   "link": "https://sketchfab.com/3d-models/14a7a1ef181441fcb1832b2bdd6eea64",
+   "record": null,
+   "date": "Lost about 1731",
+   "place": null,
+   "material": "Brass",
+   "unknown": [
+    "place"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/14a7a1ef.far.glb",
+     "triangles": 3800,
+     "bytes": 128972
+    },
+    "near": {
+     "file": "web/pieces/14a7a1ef.glb",
+     "triangles": 110000,
+     "bytes": 1904436
+    },
+    "full": {
+     "file": "web/pieces/14a7a1ef.full.glb",
+     "triangles": 199998,
+     "bytes": 4110608
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -13.93
+     ],
+     [
+      "y",
+      -3.08
+     ],
+     [
+      "z",
+      5.63
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
   }
  ]
 }
