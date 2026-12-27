@@ -2,6 +2,7 @@
  * The rooms from the places where their makers drew them, to lay both pictures side by side (scripts/look/views.json).
  *   node scripts/look/views.mjs http://localhost:3000 out medium [copper,fire]
  * A fifth word `own`: each lamp gives a highlight of its own, as on High, also on the hosted Mac.
+ * `gong`: the storey where the gong stands, with its gate open.
  * `x`, `z`: where one stands; `y`: the floor there; `yaw`: the bearing, clockwise from north; `fov`: across the picture, as the makers give it. Eyes are 1.62 m over the floor.
  */
 import fs from 'node:fs'
@@ -48,10 +49,10 @@ for (const room of rooms) {
   const b = await pp.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, protocolTimeout: 600000, defaultViewport: { width: W, height: H, deviceScaleFactor: 2 }, args: ['--mute-audio', '--no-sandbox', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', `--use-angle=${process.platform === 'darwin' ? 'metal' : 'default'}`] })
   try {
     const p = await b.newPage(), first = all.find((v) => v.room === room); p.on('pageerror', (e) => { wrong++; console.log(`WRONG ${room}: ${String(e.message ?? e).slice(0, 300)}`) })
-    await p.goto(`${base}/gallery?lang=en&noanalytics&nolive&quality=${tier}&autostart&noarrival&hour=day${gleam ? `&gleam=${gleam}` : ''}&room=${['house', 'voice', 'body', 'lamp', 'crown', 'sky', 'market', 'crossings', 'outside'].includes(room) ? 'link' : room}`, { waitUntil: 'domcontentloaded', timeout: 120000 })
+    await p.goto(`${base}/gallery?lang=en&noanalytics&nolive&quality=${tier}&autostart&noarrival&hour=day${gleam ? `&gleam=${gleam}` : ''}&room=${['house', 'voice', 'body', 'lamp', 'crown', 'sky', 'market', 'crossings', 'outside'].includes(room) || first.gong ? 'link' : room}`, { waitUntil: 'domcontentloaded', timeout: 120000 })
     await p.waitForFunction(() => window.__museum?.store.getState().phase === 'entered', { timeout: 420000, polling: 500 })
     p.on('console', (m) => { if (/shader|program|GLSL/i.test(m.text())) { wrong++; console.log(`WRONG ${room}: ${m.text().slice(0, 1500)}`) } }); await p.evaluate(() => { window.__museum.engine.gl.debug.checkShaderErrors = true })
-    const go = (v) => p.evaluate((q, fov) => { const e = window.__museum.engine; e.teleport(q.x, q.z, q.yaw, q.pitch, q.y); e.fov = fov; if (q.room === 'crown') { const g = e.gong; g.at = g.to = g.stops.length; g.y = g.dock; g.v = g.dy = g.gate = 0; g.state = 'open' } }, v, (2 * Math.atan(Math.tan((v.fov * Math.PI) / 360) / (W / H)) * 180) / Math.PI)
+    const go = (v) => p.evaluate((q, fov) => { const e = window.__museum.engine; e.teleport(q.x, q.z, q.yaw, q.pitch, q.y); e.fov = fov; if (q.gong) e.gong.set(q.gong); if (q.room === 'crown') { const g = e.gong; g.at = g.to = g.stops.length; g.y = g.dock; g.v = g.dy = g.gate = 0; g.state = 'open' } }, v, (2 * Math.atan(Math.tan((v.fov * Math.PI) / 360) / (W / H)) * 180) / Math.PI)
     await go(first)
     for (const v of all.filter((q) => q.room === room)) {
       await go(v); await wait(1200); const rest = await p.waitForFunction(() => { const e = window.__museum?.engine; return e?.settled && e.post.fade >= 1 && e.post.shut >= 1 }, { timeout: 240000, polling: 500 }).then(() => true, () => false); await wait(v.name.startsWith('stroke') ? 600 : 2500)
