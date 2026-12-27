@@ -45,6 +45,11 @@ export const levelled = (stands, floors = {}) => stands && Object.fromEntries(Ob
   const second = more.second?.small && { work: more.second.small.file, at: whole(more.second.small.at, floor), ...clean(more.second.small), ...(more.second.large && { large: { file: more.second.large.file, at: whole(more.second.large.at, floor), ...clean(more.second.large), scale: more.second.large.scale } }) }
   return [k, { ...rest, ...(second && { ...(!rest.case && { open: true }), second }), top: over(small.at[1], s.top, floor), at: [small.at[0], small.at[2]], ...clean(small), work: small.file, ...(large && { large: { file: large.file, at: whole(large.at, floor), ...clean(large), scale: large.scale } }) }]
 }))
+/** Enlargements that stand otherwise than the bake has them (`enlarged` in added.json): `turn` in degrees, `back` leant back by so many. Only as long as the bake has the turn that is named in `built`; one that has turned it since then is right. */
+export const poised = (stands, enlarged = {}) => stands && Object.fromEntries(Object.entries(stands).map(([k, s]) => {
+  const e = enlarged[k]; if (!e || !s.large || s.large.turn !== e.built || s.large.pose) return [k, s]
+  const a = (e.back * Math.PI) / 180, c = Math.cos(a), d = Math.sin(a); return [k, { ...s, large: { ...s.large, turn: e.turn, pose: [[1, 0, 0], [0, c, d], [0, -d, c]] } }]
+}))
 /** The cases that a bake builds towards the middle of the museum and tells no turn of (`radial`: a pattern of their names). The works in a case and what is enlarged beside them come from the collection and from beside.json, not from the room. `drawn`: the stands of the plan. */
 export const radial = (stands, pattern, drawn) => stands && Object.fromEntries(Object.entries(stands).map(([k, q]) => {
   const s = new RegExp(`^(?:${pattern})$`).test(k) && drawn.find((d) => d.id === k); if (!s) return [k, q]

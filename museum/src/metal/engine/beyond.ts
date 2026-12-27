@@ -21,6 +21,14 @@ export function panels(): Panel[] {
 }
 /** The middle of the lit face nearest to a point: from there a panel has its light. */
 export const lightNear = (meshes: readonly THREE.Mesh[], at: V3, face: V3): [number, number] | null => faceNear(meshes, at, face)?.light ?? null
+/** Hands on every triangle of the shapes where it stands. The three corners are used again for the next one. */
+export const triangles = (meshes: readonly THREE.Mesh[]) => (take: (a: V3, b: V3, c: V3) => void) => {
+  const v = new THREE.Vector3(), p: [V3, V3, V3] = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]
+  for (const m of meshes) {
+    const a = m.geometry.getAttribute('position'), ix = m.geometry.getIndex()
+    for (let i = 0, count = ix ? ix.count : a.count; i < count; i += 3) { for (let j = 0; j < 3; j++) { v.fromBufferAttribute(a, ix ? ix.getX(i + j) : i + j).applyMatrix4(m.matrixWorld); p[j][0] = v.x; p[j][1] = v.y; p[j][2] = v.z } take(...p) }
+  }
+}
 /** The same, and the mesh it belongs to. */
 export function faceNear(meshes: readonly THREE.Mesh[], at: V3, face: V3): { mesh: THREE.Mesh; light: [number, number] } | null {
   let best = Infinity, got: { mesh: THREE.Mesh; light: [number, number] } | null = null; const p = [0, 1, 2].map(() => new THREE.Vector3()), n = new THREE.Vector3(), e = new THREE.Vector3(), want = new THREE.Vector3(...face), to = new THREE.Vector3(...at), mid = new THREE.Vector3()

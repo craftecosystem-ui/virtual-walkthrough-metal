@@ -7,7 +7,10 @@ import zlib from 'node:zlib'
 import { Document, NodeIO } from '@gltf-transform/core'
 import { ESLint } from 'eslint'
 import { Box3, Vector3 } from 'three'
-import { NAMED, WORDS, namesFrom, namesOf, seenIn, type Beam, type Named } from '../../src/metal/engine/beams'
+import { poised } from '../../scripts/rooms/stands.mjs'
+import { holdOf, isTurn } from '../../src/metal/engine/keys/pose'
+import { sees } from '../../scripts/rooms/sees'
+import { NAMED, cellsIn, WORDS, namesFrom, namesOf, seenIn, type Beam, type Named } from '../../src/metal/engine/beams'
 import { namesOfRoom } from '../../scripts/rooms/names-of'
 import { isApart } from '../../scripts/rooms/apart.mjs'
 
@@ -49,4 +52,19 @@ test('the shadows of the lamps on a skin may lie in a picture that is not square
 test('stands without a block are named for one bake only: with a new bake they must be looked at again', () => {
   const added = JSON.parse(fs.readFileSync('scripts/rooms/added.json', 'utf8')) as Record<string, { unbuilt?: { bake: string; stands: string[] } }>, rooms = JSON.parse(fs.readFileSync('scripts/deploy/sources.json', 'utf8')).rooms as Record<string, { bake: string }>
   for (const [id, { unbuilt }] of Object.entries(added)) if (unbuilt) { assert.equal(unbuilt.bake, rooms[id].bake, id); assert.equal(new Set(unbuilt.stands).size, unbuilt.stands.length) }
+})
+
+test('a cell knows a lamp whose cone only brushes a corner of it, though neither its middle nor the place nearest to the axis is lit', () => {
+  const lamp: Beam = { at: [0.5, 0.2, 0.5], to: [2.5, 0.2, 0.5], power: [10, 10, 10], size: [0.12, 0.12], spread: 90 }, box = new Box3(new Vector3(0, 0, 0), new Vector3(4, 2, 1)), { low, size, cells } = cellsIn(box), [X, Y, Z] = cells
+  const y = 1.24, walls = new Float32Array([0, y, 0, 4, y, 0, 4, y, 1, 0, y, 0, 4, y, 1, 0, y, 1]), s = sees(walls, [lamp], low, size, cells); let rim = 0
+  for (let c = 0; c < X * Y * Z; c++) {
+    const at = [c % X, Math.floor(c / X) % Y, Math.floor(c / X / Y)], from = at.map((v, k) => low.getComponent(k) + (v / cells[k]) * size.getComponent(k)), to = at.map((v, k) => low.getComponent(k) + ((v + 1) / cells[k]) * size.getComponent(k)); if (y < from[1] || y > to[1] || to[2] < 0 || from[2] > 1 || to[0] > 4 || from[0] < 0) continue
+    const z = Math.min(Math.max(0.5, from[2]), to[2]), lit = (x: number) => x - 0.5 > Math.hypot(y - 0.2, z - 0.5); if (!lit(to[0])) assert.equal(s.seen(0, c, true), false); else if (lit(to[0] - 0.12)) { assert.equal(s.seen(0, c, true), true); if (!lit(from[0])) rim++ }
+  }
+  assert.ok(rim > 0)
+})
+test('the large tunjo is turned to the lamp and leans back, until a bake has it turned itself', () => {
+  const { enlarged } = (JSON.parse(fs.readFileSync('scripts/rooms/added.json', 'utf8')) as Record<string, { enlarged: Record<string, { built: number; turn: number; back: number }> }>).thread, stand = (turn: number) => ({ 'thread-14': { turn: 75, large: { file: '29da1ea9', at: [0, 1.4, 0], turn, scale: 7, pose: undefined as number[][] | undefined } } })
+  const now = poised(stand(75), enlarged)['thread-14'], up = new Vector3(0, 1, 0).applyMatrix4(holdOf({ pose: now.large.pose })!); assert.equal(now.turn, 75); assert.equal(now.large.turn, 85); assert.ok(isTurn(now.large.pose)); assert.ok(up.distanceTo(new Vector3(0, 1, 0).applyAxisAngle(new Vector3(1, 0, 0), (-5 * Math.PI) / 180)) < 1e-9)
+  assert.deepEqual(poised(stand(85), enlarged), stand(85)); assert.deepEqual(poised(stand(75), undefined), stand(75))
 })

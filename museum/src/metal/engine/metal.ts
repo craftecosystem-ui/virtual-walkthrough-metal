@@ -165,7 +165,7 @@ void main(){
 #endif
   vec3 base=c.rgb;
 #ifdef SHELL
-  vec3 mean=textureLod(uColour,t,12.).rgb;base=mix(mean,texture(uColour,t*.0931+.37).rgb,.45)*mix(vec3(1.),c.rgb/max(mean,vec3(1e-3)),.22);
+  vec3 mean=textureLod(uColour,t,12.).rgb;base=mix(mean,texture(uColour,t*.0931+.37).rgb,.45)*mix(vec3(1.),c.rgb/max(mean,vec3(1e-3)),.22)*uTint;
 #endif
 #else
   vec4 c=vec4(1.);vec3 base=uTint;
@@ -184,7 +184,10 @@ void main(){
   vec2 m=texture(uNormal,t).xy*2.-1.;float z=sqrt(max(1.-dot(m,m),.01));m*=uFlat.z;vec3 px=dFdx(vP),py=dFdy(vP);vec2 ux=dFdx(vUv),uy=dFdy(vUv);vec3 a=cross(py,N),b=cross(N,px),T=a*ux.x+b*uy.x,B=a*ux.y+b*uy.y;float k=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-20));n=normalize(T*(k*m.x)+B*(k*m.y)+N*z);
 #endif
 #ifdef SHELL
-  vec2 band=girdles(vP.y);n=normalize(n+(vec3(0.,1.,0.)-N*N.y)*band.x);base*=band.y;
+  vec2 band=uBell.z<0.?vec2(0.,1.):girdles(vP.y);n=normalize(n+(vec3(0.,1.,0.)-N*N.y)*band.x);base*=band.y;
+#endif
+#ifdef SHELL
+  orm.g=max(orm.g,uFlat.x);
 #endif
   float rough=clamp(orm.g,.04,1.),metal=orm.b,open=orm.r,nv=dot(n,v);if(nv<.03){n=normalize(n+v*(.03-nv));nv=.03;}
   vec3 r=reflect(-v,n);float low=dot(r,N);if(low<0.){r=normalize(r-N*(low*1.02));low=clamp(1.+low*2.,0.,1.);}else low=1.;
@@ -195,9 +198,9 @@ void main(){
 #endif
   float wide;vec3 L=image(vP,r,rough*rough,wide);float re=sqrt(max(wide,rough*rough));
 #ifdef OUTER
-  float s_=re,a_=hollow(vP,r,s_),c_=core(vP,r,s_)*(1.-a_);L=L*(1.-a_-c_)+HOLLOW*a_+CORE*c_;E=around(vP,n,S7)*mix(1.,.4,uBell.z*(1.-smoothstep(-.3,.1,dot(N.xz,normalize(vP.xz-uBell.xy)))));
+  float s_=re,a_=hollow(vP,r,s_),c_=core(vP,r,s_)*(1.-a_);L=L*(1.-a_-c_)+HOLLOW*a_+CORE*c_;E=around(vP,n,S7)*mix(1.,.4,max(uBell.z,0.)*(1.-smoothstep(-.3,.1,dot(N.xz,normalize(vP.xz-uBell.xy)))));
 #ifdef SHELL
-  E*=band.y;L*=band.y;
+  band.y*=mix(.6,1.1,smoothstep(1.5,13.,vP.y));L=mix(L,E,smoothstep(.5,.72,uFlat.x));E*=band.y;L*=band.y;
 #endif
 #endif
   vec3 F=vec3(0.);vec3 straight=vec3(0.);float turned=1.;
@@ -390,10 +393,10 @@ export function kindOf(s: Pick<Cover, 'colour' | 'normal' | 'orm' | 'rm' | 'cut'
   return d
 }
 const NO_FIRE: Uniforms = { uNear: { value: (() => { const t = new THREE.Data3DTexture(new Uint8Array(4), 1, 1, 1); t.needsUpdate = true; return t })() }, uNearLow: { value: new THREE.Vector3() }, uNearPer: { value: new THREE.Vector3() }, uNearTone: { value: new THREE.Vector3() } }
-export function roomMaterial(u: Uniforms, light: Lighting, map: THREE.IUniform, s: Cover, part: THREE.IUniform, shake: Uniforms | null = null, outer: { axis: readonly [number, number]; shell: boolean } | null = null, folk: Uniforms | null = null, floor: Uniforms | null = null, glints: Uniforms | null = null) {
+export function roomMaterial(u: Uniforms, light: Lighting, map: THREE.IUniform, s: Cover, part: THREE.IUniform, shake: Uniforms | null = null, outer: { axis: readonly [number, number]; shell: boolean; bare?: boolean } | null = null, folk: Uniforms | null = null, floor: Uniforms | null = null, glints: Uniforms | null = null) {
   if (s.adds && s.colour) return raw(ROOM_VS, ADD_FS, { ...u, uFrame: light.uFrame, uColour: s.colour, uTile: { value: new THREE.Vector2(1 / s.metres[0], 1 / s.metres[1]) }, uGlow: { value: new THREE.Vector3(...(s.glow ?? [1, 1, 1])) } }, { side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcColorFactor })
   const more = { ...(s.breathes && (s.glow || s.glowAll) ? { BREATHES: '' } : {}), ...(s.ball && (s.glow || s.glowAll) ? { BALL: '' } : {}), ...(shake ? { SHAKES: '' } : {}), ...(folk ? { FOLK: '' } : {}), ...(floor ? { POLISHED: '', ...(floor.uMirrored && { MIRRORED: '' }), ...(floor.uFarAt && { MANY: '' }), ...(floor.uPanes && { PANES: (floor.uPaneAt.value as unknown[]).length, POINTS: floor.uPoints.value as number }) } : {}), ...(glints ? { GLINTS: '' } : {}), ...(outer ? { OUTER: '', ...(outer.shell ? { SHELL: '' } : {}) } : {}) }
   const byAlpha = !s.glowAll && !!s.glow && !!s.colour && !s.cut, g = s.glowAll ?? (byAlpha ? s.glow! : [0, 0, 0])
-  return raw(ROOM_VS, ROOM_FS, { ...u, ...NO_FIRE, ...light, ...shake, ...folk, ...floor, ...glints, ...(outer && { uBell: { value: new THREE.Vector3(...outer.axis, outer.shell ? 0 : 1) } }), uLight: map, uPart: part, uColour: s.colour ?? NONE, uNormal: s.normal ?? NONE, uOrm: s.orm ?? NONE, uTile: { value: new THREE.Vector2(1 / s.metres[0], 1 / s.metres[1]) }, uFlat: { value: new THREE.Vector4(s.rough, s.metal, s.normalScale, s.f0) }, uTint: { value: new THREE.Vector3(...s.tint) }, uGlow: { value: new THREE.Vector3(...g) }, uCut: { value: new THREE.Vector2(s.cut, byAlpha ? 1 : 0) }, uGleam: { value: s.gleam ?? 1 } }, { defines: { ...kindOf(s, light), ...(light.uDisc && { DISC: '' }), ...more }, side: s.twoSided ? THREE.DoubleSide : THREE.FrontSide, alphaToCoverage: !!s.cut })
+  return raw(ROOM_VS, ROOM_FS, { ...u, ...NO_FIRE, ...light, ...shake, ...folk, ...floor, ...glints, ...(outer && { uBell: { value: new THREE.Vector3(...outer.axis, outer.shell ? (outer.bare ? -1 : 0) : 1) } }), uLight: map, uPart: part, uColour: s.colour ?? NONE, uNormal: s.normal ?? NONE, uOrm: s.orm ?? NONE, uTile: { value: new THREE.Vector2(1 / s.metres[0], 1 / s.metres[1]) }, uFlat: { value: new THREE.Vector4(s.rough, s.metal, s.normalScale, s.f0) }, uTint: { value: new THREE.Vector3(...s.tint) }, uGlow: { value: new THREE.Vector3(...g) }, uCut: { value: new THREE.Vector2(s.cut, byAlpha ? 1 : 0) }, uGleam: { value: s.gleam ?? 1 } }, { defines: { ...kindOf(s, light), ...(light.uDisc && { DISC: '' }), ...more }, side: s.twoSided ? THREE.DoubleSide : THREE.FrontSide, alphaToCoverage: !!s.cut })
 }
 const NONE: THREE.IUniform = { value: null }

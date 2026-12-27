@@ -8,5 +8,6 @@ export interface Larger { file: string; at: [number, number, number]; turn: numb
 export interface Told { top: number; at?: number[]; turn?: number; pose?: number[][]; shift?: number[]; work?: string; small?: object; large?: Larger; case?: number[]; open?: boolean; second?: { work: string; at: number[]; turn: number; pose?: number[][]; shift?: number[]; large?: Larger } }
 export function levelled(stands: Record<string, object> | undefined, floors?: Record<string, number>): Record<string, Told> | undefined
 export function radial(stands: Record<string, object> | undefined, pattern: string, drawn: readonly { id: string; x: number; z: number }[]): Record<string, { turn?: number }> | undefined
+export function poised<T extends Record<string, { large?: { turn: number; pose?: number[][] } }>>(stands: T, enlarged?: Record<string, { built: number; turn: number; back: number }>): T
 export function unnamed(stands: Record<string, Told> | undefined, refused: string[]): Record<string, Told> | undefined
 export function strangers(stands: Record<string, Told> | undefined, works: { id: string; slot: string }[], says?: (id: string) => string): string[]

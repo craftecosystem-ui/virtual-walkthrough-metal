@@ -1,5 +1,6 @@
-/** The skin of a hanging bell as it is seen from the open air. `of`, `wears`: a closed shell lies in one skin with parts of the inside, and is shown in another. `accepted`: seen from outside and found good. `all`: the room has no light of its own yet, and all of it is lit by the open air. */
-export type Outer = ({ of: string; wears: string } | { all: true }) & { accepted?: true }
+/** The skin of a hanging bell as it is seen from the open air. `of`, `wears`: a closed shell lies in one skin with parts of the inside, and is shown in another. `accepted`: seen from outside and found good. `walls`: a wall of one layer that looks inward gets an outer face of the same shape in one even skin, 5 cm further out, so that no ornament of the inside comes through it. `f0`: how much a dark skin mirrors out there. `tone`: by how much a bright metal is darker there, so that it keeps its own colour before the glowing Bell. `rough`: how dull it is at least, so that no unevenness tears the edge of a mirrored picture. `bands`: false for one that was not cast or turned. `all`: the room has no light of its own yet, and all of it is lit by the open air. */
+interface Look { f0?: number; tone?: [number, number, number]; rough?: number }
+export type Outer = ({ of: string; wears: string; walls?: { of: string[]; wears: string } & Look; bands?: false } & Look | { all: true }) & { accepted?: true }
 /** The bells that nobody may see from the open air yet: only an outer skin that was looked at and accepted is shown there, and no plain dome stands in for it. */
 export const unfinished = (bells: readonly string[], rooms: Readonly<Record<string, { outer?: Outer }>>): ReadonlySet<string> => new Set(bells.filter((id) => !rooms[id]?.outer?.accepted))
 interface Hull { axis: [number, number]; profile: [number, number][] }
@@ -17,4 +18,20 @@ export function parted(at: Points, index: ArrayLike<number>, hull: Hull): { room
     const out = (nx * x + nz * z) / (n * r) > 0.15 || (y > SHOULDER && ny / n > 0.5); (out && y > LIP && r - inner(hull, y) > -WITHIN ? open : room).push(a, b, c)
   }
   return { room, open }
+}
+
+/** Which skins of a bell are seen from the open air, and what each wears there. */
+export const wornBy = (o: Outer | undefined): [of: string, wears: string][] => o && 'of' in o ? [[o.of, o.wears], ...(o.walls?.of ?? []).map((n): [string, string] => [n, o.walls!.wears])] : []
+
+/** Whether an eye is under the bell, within its wall: from there no outer face is to be seen. */
+export const beneath = (h: Hull, x: number, y: number, z: number) => y < h.profile[h.profile.length - 1][1] && Math.hypot(x - h.axis[0], z - h.axis[1]) < inner(h, LIP)
+
+/** The other side of a wall of one layer: each face turned round and each normal with it, and every place moved outward by `by`. `high`: how high a place lies; what stands on the floor in the same skin is left out. */
+export function turnedOut(at: Points, normal: Points & { count: number }, index: ArrayLike<number>, by: number, high: (i: number) => number): { at: Float32Array; normal: Float32Array; index: number[] } {
+  const n = new Float32Array(normal.count * 3), p = new Float32Array(normal.count * 3), l: number[] = []; for (let i = 0; i < normal.count; i++) { const v = [-normal.getX(i), -normal.getY(i), -normal.getZ(i)], k = by / (Math.hypot(...v) || 1); n.set(v, i * 3); p.set([at.getX(i) + v[0] * k, at.getY(i) + v[1] * k, at.getZ(i) + v[2] * k], i * 3) }
+  for (let i = 0; i < index.length; i += 3) if (high(index[i]) + high(index[i + 1]) + high(index[i + 2]) > 3 * (LIP - 0.2)) l.push(index[i], index[i + 2], index[i + 1]); return { at: p, normal: n, index: l }
+}
+/** The faces of a closed shell that belong to its rim, and those of the wall above it: a rim may wear another skin than its bell. */
+export function aboveRim(at: Points, index: readonly number[]): { rim: number[]; wall: number[] } {
+  const rim: number[] = [], wall: number[] = []; for (let i = 0; i < index.length; i += 3) (at.getY(index[i]) + at.getY(index[i + 1]) + at.getY(index[i + 2]) > 3 * (LIP + 0.4) ? wall : rim).push(index[i], index[i + 1], index[i + 2]); return { rim, wall }
 }

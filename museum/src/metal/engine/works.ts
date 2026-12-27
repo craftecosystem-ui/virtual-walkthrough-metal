@@ -6,7 +6,7 @@ import sizes from '../content/dims.json'
 import * as P from '../world/plan'
 import type { Piece } from '../world/collection'
 import { BESIDE } from '../world/beside'
-import { BELOW, blocksOf, larger, layOut, propOf, roomOver } from '../world/cases'
+import { BELOW, blocksOf, footOf, larger, layOut, propOf, roomOver } from '../world/cases'
 import { RESTS } from '../world/rests'
 import { rounds, standOf } from '../world/stand'
 import { placesOf, plainId, twinId } from '../world/twins'
@@ -96,6 +96,7 @@ export class Works {
       if (!q) { q = this.made(pc, slot, work.finish); q.fine = q.fine.map((v) => v * b.scale) as Placed['fine']; q.root.name = id; this.large.set(id, q) }
       q.piece = pc; q.slot = slot; if (d) this.size(q, d.w, d.h, d.d); this.turn(q, 0)
     }
+    for (const f of BESIDE.feet ?? []) { const id = `${f.of}_`, q = this.placed.get(f.of); this.unprop(id); if (q) this.props.set(id, this.prop(q, q.slot, [footOf(f, q.slot)])) }
     for (const [id, q] of this.large) if (!keep.has(id)) { this.drop(q); this.large.delete(id); this.unprop(id) }
   }
   private prop(q: Placed, s: P.Slot, boxes: Parameters<typeof blocksOf>[1]) {
@@ -147,7 +148,7 @@ export class Works {
   show(sees: readonly P.ZoneId[], all = false) {
     const p = this.e.camera.position
     for (const q of this.all) { const d = Math.hypot(q.slot.x - p.x, q.slot.z - p.z); q.root.visible = !!(q.far || q.near || q.full) && (all || sees.includes(q.slot.zone)) && d < SIGHT; if (q.root.visible) { this.present(q, this.wants(q)); if (d < FOOT) this.tread(q) } if (q.foot_?.mesh) q.foot_.mesh.visible = q.root.visible && d < FOOT * 1.5 && this.e.held !== q }
-    for (const [id, m] of this.props) m.visible = this.large.get(id)!.root.visible
+    for (const [id, m] of this.props) m.visible = !!(this.large.get(id) ?? this.placed.get(id.slice(0, -1)))?.root.visible
   }
   private near(q: Placed, sees: readonly P.ZoneId[]) { return sees.includes(q.slot.zone) || Math.hypot(q.slot.x - this.e.camera.position.x, q.slot.y - this.e.camera.position.y, q.slot.z - this.e.camera.position.z) < 30 }
   /** Whether a room is still without a work that has not been asked for yet. One whose file did not come once is asked for again, but the room is not closed for it a second time: it went black for a moment every quarter of a minute. */

@@ -5,6 +5,7 @@
  *   node scripts/deploy/gather.mjs room <id> <to>   fetches one room with its skins into the folder <to>/<id>, which must not exist
  *   node scripts/deploy/gather.mjs works <to>       fetches the works that the collection names into <to>, says which are not in any archive, and writes works.json
  * A bake that was mended without being baked anew bears a word behind its name ("form": "sewn"); its skins, its lamps and its places stay those of the bake.
+ * Its panoramas may have been taken once more ("panoramas"): that archive holds only such pictures and is laid over the bake last.
  * No key is needed: the repository is public. What was fetched is unpacked only after its digest has been compared.
  * A bake that its own check left open and that is accepted all the same tells why ("open"). If it is not in the release, its entry also names the run it lies in
  * ("run"); such a file is there for a limited time, and fetching it needs GITHUB_TOKEN.
@@ -25,13 +26,13 @@ export const list = () => table(path.join(HERE, 'sources.json'))
 export const provenList = () => table(path.join(HERE, 'proven.json'))
 
 /** Every archive of the list: the release it lies in, its name and its digest. */
-export const archives = (l) => [...Object.entries(l.rooms).flatMap(([id, r]) => { const from = r.run ? `run-${r.run}` : BAKED, name = `${id}-${r.bake}${r.open ? '-check-open' : ''}`; return [{ from, zip: `${name}${r.form ? `-${r.form}` : ''}.zip`, sha256: r.zip }, ...(r.skins ? [{ from, zip: `${name}-skins.zip`, sha256: r.skins }] : [])] }), ...l.works]
+export const archives = (l) => [...Object.entries(l.rooms).flatMap(([id, r]) => { const from = r.run ? `run-${r.run}` : BAKED, name = `${id}-${r.bake}${r.open ? '-check-open' : ''}`; return [{ from, zip: `${name}${r.form ? `-${r.form}` : ''}.zip`, sha256: r.zip }, ...(r.skins ? [{ from, zip: `${name}-skins.zip`, sha256: r.skins }] : []), ...(r.panoramas ? [{ from: BAKED, zip: `${id}-${r.bake}-panoramas.zip`, sha256: r.panoramas }] : [])] }), ...l.works]
 
 /** What is wrong with the list itself. */
 export function faults(l) {
   const out = [], seen = new Set()
   for (const [id, r] of Object.entries(l.rooms)) if (!/^[a-z]+(-[a-z]+)?$/.test(id) || !/^([0-9a-f]{7}|\d{1,3})$/.test(r.bake)) out.push(`${id}: "${r.bake}" is no bake`); else if (typeof r.expose !== 'number' || !(Math.abs(r.expose) <= 4)) out.push(`${id}: its exposure is not told ("expose", in stops; 0 for a bake that is bright by itself)`); else if ((r.run !== undefined && !Number.isSafeInteger(r.run)) || ((r.run !== undefined || r.open !== undefined) && !(r.open?.length > 20))) out.push(`${id}: a bake whose check is open tells why it is taken ("open"), and its run by number if it is not in the release ("run")`)
-  for (const [id, r] of Object.entries(l.rooms)) if (r.form !== undefined && !/^[a-z][a-z0-9]*$/.test(r.form)) out.push(`${id}: "${r.form}" is no form of a bake`)
+  for (const [id, r] of Object.entries(l.rooms)) if (r.form !== undefined && !/^[a-z0-9]{1,12}$/.test(r.form)) out.push(`${id}: "${r.form}" is no form of a bake`)
   for (const a of archives(l)) {
     const plain = a.zip.replace('-check-open', ''); if (Object.hasOwn(l.refused, plain)) out.push(`${a.zip} is REFUSED: ${l.refused[plain]}`)
     if (/-draw\.zip$/.test(a.zip)) out.push(`${a.zip} is REFUSED: an archive for drawing never goes into the museum`)

@@ -5,7 +5,7 @@ import { type Beam, sparksOf } from '../../src/metal/engine/beams.ts'
 /** Triangles of a room, nine numbers each. */
 export type Walls = Float32Array
 const FEW = 16, AIR = 32, STEP = 0.15, OFF = 0.02, NEAR = 0.35
-/** Whether anything in a cell of the lamps' grid sees a lamp: asked from points on the surfaces that lie in the cell, more of them where there is more surface, to the middle and the ends of the lamp. `faces`: whether any surface there is turned to it, even if something stands between; every triangle is cut at the walls of the cells, so that a cell knows the narrowest strip that reaches into it. In a cell without a surface, where a visitor or a work may stand, points in the air ask. */
+/** Whether anything in a cell of the lamps' grid sees a lamp: asked from points on the surfaces that lie in the cell, more of them where there is more surface, to the middle and the ends of the lamp. `faces`: whether any surface there is turned to it and lies in its cone, even if something stands between; every triangle is cut at the walls of the cells, so that a cell knows the narrowest strip that reaches into it. In a cell without a surface, where a visitor or a work may stand, points in the air ask. */
 export function sees(walls: Walls, beams: readonly Beam[], low: THREE.Vector3, size: THREE.Vector3, cells: readonly number[]) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(walls, 3)); const tree = new MeshBVH(g), ray = new THREE.Ray()
   const [X, Y, Z] = cells, points = new Map<number, number[][]>(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3(), p = new THREE.Vector3(); let seed = 7
@@ -22,11 +22,11 @@ export function sees(walls: Walls, beams: readonly Beam[], low: THREE.Vector3, s
     }
   }
   for (const l of points.values()) l.sort((e, f) => f[6] - e[6])
-  const lamps = beams.map((q) => { const s = sparksOf([q]); return { spot: s[0].spot, d: new THREE.Vector3(...s[0].d), cut: s[0].spot ? s[0].outer : 0, at: (s.length > 1 ? [s[0], s[Math.floor(s.length / 2)], s[s.length - 1]] : [s[0]]).map((x) => new THREE.Vector3(...x.p)) } }); let rays = 0
+  const lamps = beams.map((q) => { const s = sparksOf([q]); return { spot: s[0].spot, d: new THREE.Vector3(...s[0].d), cut: s[0].spot ? s[0].outer : 0, rim: s[0].spot ? s[0].outer : s[0].gain > 0 ? 1 / Math.hypot(1, s[0].tan) : 0, at: (s.length > 1 ? [s[0], s[Math.floor(s.length / 2)], s[s.length - 1]] : [s[0]]).map((x) => new THREE.Vector3(...x.p)) } }); let rays = 0
   const seen = (lamp: number, cell: number, faces = false) => {
     let list = points.get(cell); if (!list) { const x = cell % X, y = Math.floor(cell / X) % Y, z = Math.floor(cell / X / Y); points.set(cell, (list = Array.from({ length: AIR }, () => [low.x + ((x + rnd()) / X) * size.x, low.y + ((y + rnd()) / Y) * size.y, low.z + ((z + rnd()) / Z) * size.z, 0, 0, 0]))) } const L = lamps[lamp]
     for (let i = 0, m = faces ? list.length : Math.min(list.length, FEW); i < m; i++) for (const at of L.at) {
-      n.fromArray(list[i], 3); ray.origin.fromArray(list[i]); ray.direction.copy(at).sub(ray.origin); const far = ray.direction.length(); if (far < NEAR) return true; ray.direction.divideScalar(far); if (-ray.direction.dot(L.d) <= L.cut) continue; if (n.lengthSq()) { if (n.dot(ray.direction) <= 0) continue; if (faces) return true }
+      n.fromArray(list[i], 3); ray.origin.fromArray(list[i]); ray.direction.copy(at).sub(ray.origin); const far = ray.direction.length(); if (far < NEAR) return true; ray.direction.divideScalar(far); if (-ray.direction.dot(L.d) <= (faces ? L.rim : L.cut)) continue; if (n.lengthSq()) { if (n.dot(ray.direction) <= 0) continue; if (faces) return true }
       ray.origin.addScaledVector(n, OFF); rays++; const hit = tree.raycastFirst(ray, THREE.DoubleSide); if (!hit || hit.distance > far - NEAR) return true
     }
     return false

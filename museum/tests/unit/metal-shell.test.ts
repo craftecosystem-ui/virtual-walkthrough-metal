@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { BufferAttribute } from 'three'
 import { PLAN } from '../../src/metal/world/plan'
 import { roomMaterial, type Cover } from '../../src/metal/engine/metal'
-import { parted, unfinished, type Outer } from '../../src/metal/world/shell'
+import { aboveRim, beneath, parted, turnedOut, unfinished, wornBy, type Outer } from '../../src/metal/world/shell'
 
 const index = JSON.parse(readFileSync('public/rooms/index.json', 'utf8')) as { rooms: Record<string, { outer?: Outer; hull?: { axis: [number, number]; profile: [number, number][] }; skins: Record<string, string>; far?: string }> }
 const hull = { axis: [10, 20] as [number, number], profile: [[12, 0], [11, 2.2], [9, 8], [7, 13], [2, 16]] as [number, number][] }
@@ -41,4 +41,23 @@ test('the open air is exposed as it was rendered', () => assert.equal((JSON.pars
 test('a room that was baked keeps its own light: only a bell without a bake is lit all over by the open air', () => {
   const added = JSON.parse(readFileSync('scripts/rooms/added.json', 'utf8')) as Record<string, { outer?: Outer }>, baked = JSON.parse(readFileSync('scripts/deploy/sources.json', 'utf8')).rooms as Record<string, unknown>
   for (const id of Object.keys(baked)) assert.ok(!added[id]?.outer || !('all' in added[id].outer!), id)
+})
+test('a wall of one layer gets an outer face: every triangle turned round, every normal with it, and all of it looks into the open air', () => {
+  const out = wall(10.6, 5, 1), m = mesh(out), way = parted(m.at, m.i, hull).open.length ? 1 : -1, inward = mesh(wall(10.6, 5, -way as 1 | -1)), normal = new BufferAttribute(new Float32Array([0, 0, 1, 0, 0, 1, 0.6, 0, 0.8]), 3)
+  assert.equal(parted(inward.at, inward.i, hull).open.length, 0); const t = turnedOut(inward.at, normal, inward.i, 0.03, (i) => inward.at.getY(i)); assert.equal(turnedOut(inward.at, normal, inward.i, 0.03, () => 1).index.length, 0); assert.equal(parted(inward.at, t.index, hull).open.length, 3)
+  t.normal.forEach((v, i) => assert.equal(v, -normal.array[i])); assert.deepEqual([...t.index].sort((a, b) => a - b), [...inward.i].sort((a, b) => a - b))
+  t.at.forEach((v, i) => assert.ok(Math.abs(v - inward.at.array[i] + 0.03 * normal.array[i]) < 1e-5))
+})
+test('the outer face of a wall wears a skin of its room', () => {
+  const added = JSON.parse(readFileSync('scripts/rooms/added.json', 'utf8')) as Record<string, { outer?: Outer }>, closed = Object.entries(added).filter(([, a]) => a.outer && 'of' in a.outer && a.outer.walls); assert.ok(closed.length >= 2)
+  for (const [id, a] of closed) { const r = index.rooms[id]; if (JSON.stringify(r?.outer) === JSON.stringify(a.outer)) for (const pair of wornBy(a.outer)) for (const n of pair) assert.ok(r.skins[n], `${id}: ${n}`) }
+  assert.deepEqual(wornBy({ all: true }), []); assert.deepEqual(wornBy({ of: 'a', wears: 'b' }), [['a', 'b']])
+})
+test('who stands under the bell is not troubled by its outer face; one step outside its edge it is there', () => {
+  const at = (r: number, y: number) => beneath(hull, 10 + r * 0.6, y, 20 - r * 0.8); assert.ok(at(0, 1.6)); assert.ok(at(10.9, 1.6)); assert.ok(!at(11.2, 1.6)); assert.ok(!at(28, 1.6)); assert.ok(!at(1, 40))
+})
+
+test('above its rim a closed shell wears the skin of the wall', () => {
+  const y = [2, 2, 2.2, 2.2, 6, 6], at = { getX: () => 0, getY: (i: number) => y[i], getZ: () => 0 }
+  assert.deepEqual(aboveRim(at, [0, 1, 2, 3, 4, 5]), { rim: [0, 1, 2], wall: [3, 4, 5] }); assert.deepEqual(aboveRim(at, []), { rim: [], wall: [] })
 })

@@ -118,7 +118,9 @@ function meet(a: Solid, b: Solid): boolean {
 export interface Enlarged { stand: string; of: string; enlarge: number; turn: Size3; at: Size3; label: string; tilt: number; room?: Size3 }
 /** A low step on the felt: its whole size, and its middle on the felt. `skin` is one of the room's own. */
 export interface Step { stand: string; size: Size3; at: Size3; skin: string }
-export interface Beside { enlarged: readonly Enlarged[]; steps: readonly Step[] }
+/** A small foot under a work that leans on a slope and would else hang over its edge: `of` is the work, `size` how wide, how high along the slope and how deep. */
+export interface Foot { of: string; size: Size3 }
+export interface Beside { enlarged: readonly Enlarged[]; steps: readonly Step[]; feet?: readonly Foot[] }
 /** What the works of a stand and what stands beside them have to keep inside: its case, or the free room that an enlargement on an open stand names. */
 export const roomOver = (stand: { case?: unknown }, enlarged: readonly Enlarged[]): Size3 | null => (isCase(stand.case) ? stand.case : enlarged.map((e) => e.room).find(isCase) ?? null)
 
@@ -132,6 +134,8 @@ export function propOf(e: Enlarged, w: Lying): Box[] {
   const back = l.reduce((m, p) => Math.min(m, p[1] * n[1] + p[2] * n[2]), Infinity) - STRUT.thick / 2, from = (foot * 0.5 - n[1] * back) / u[1], to = from + ((hi[1] - lo[1]) * STRUT.high) / u[1], m = (from + to) / 2, low = l.reduce((b, p) => (p[1] < b[1] ? p : b)), z0 = n[2] * back + u[2] * from - STRUT.thick / 2 - 0.006, z1 = low[2] + 0.012
   return [{ c: [x, foot / 2, (z0 + z1) / 2], axes: SAME.map((r) => [...r]), half: [(wide * FOOT) / 2, foot / 2, (z1 - z0) / 2] }, { c: [x, n[1] * back + u[1] * m, n[2] * back + u[2] * m], axes: [[1, 0, 0], u, n], half: [Math.max(0.012, wide * STRUT.wide) / 2, (to - from) / 2, STRUT.thick / 2] }]
 }
+/** The foot as it leans with its work, whose lowest point stands a millimetre deep in it. `hold`: how the work lies on its stand. */
+export const footOf = ({ size }: Foot, { pose = SAME.map((r) => [...r]), shift = [0, 0, 0] }: { pose?: number[][]; shift?: number[] }): Box => { const y = 0.001 - size[1] / 2; return { c: [0, 1, 2].map((k) => pose[k][1] * y + shift[k]), axes: [0, 1, 2].map((k) => pose.map((r) => r[k])), half: size.map((v) => v / 2) } }
 export const stepOf = (s: Step): Box => ({ c: [s.at[0], s.at[1] + s.size[1] / 2, s.at[2]], axes: SAME.map((r) => [...r]), half: s.size.map((v) => v / 2) })
 /** Boxes of a case as triangles in the museum, with uv in metres. */
 export function blocksOf(stand: Cased, boxes: readonly Box[]) {
