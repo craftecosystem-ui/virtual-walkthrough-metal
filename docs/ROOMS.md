@@ -28,7 +28,7 @@ One line for each room of the plan. It is brought up to date with every room tha
 | Round | `round-d16d741`, with the skins `round-d16d741-skins`; opens when its works are proved | 0 | 9 |
 | Lip | drawn | 0 | 34 |
 
-The two landings between the Round and the first storey are `mouth-up-west-79eb221-door` and `mouth-up-east-69b74d6-door`, both with the skins `mouth-up-9dfc062-skins`.
+The two landings between the Round and the first storey are `mouth-up-west-6deb5ea` and `mouth-up-east-6deb5ea`, with round ribs, both with the skins `mouth-up-9dfc062-skins`.
 Their floors are accepted and they may open; they do not wait for the Lip. The last walk before the museum opens goes over both on foot and looks at their ends while the next room is still coming.
 
 Archives of panoramas hold only the files `cap-*.npy`; they are laid over those of the bake, which showed some metal as white plaster.
