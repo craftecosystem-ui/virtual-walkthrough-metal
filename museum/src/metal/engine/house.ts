@@ -45,7 +45,7 @@ import { notBuilt } from '../sutradhar/shown'
 import { outline } from '../world/outline'
 import { blocksOf, stepOf } from '../world/cases'
 import { smaller } from './sharp'
-import { hallOf, bedGoes, awaitedIn, onlyFarther, seen, shareOf, standFirst, standsIn, under, usable } from './until'
+import { belongs, hallOf, bedGoes, awaitedIn, onlyFarther, seen, shareOf, standFirst, standsIn, under, usable } from './until'
 import { roomMaterial, type Cover, type Lighting } from './metal'
 import { alongOf, nearestOf, Swing, type Ring } from './rings'
 import { get, type Tier } from './state'
@@ -142,7 +142,7 @@ export class House {
       const suite = suiteOf(id, info)
       const add = (covers: string[], turn: THREE.Matrix4) => {
         const place = this.placeOf(suite, covers, new Set(covers.flatMap((c) => zoneOf.get(c) ?? [])), turn)
-        for (const z of place.zones) this.byZone.set(z, [...(this.byZone.get(z) ?? []), { s: suite, p: place }]); for (const c of covers) if (c !== TUBE || !this.bySpace.has(c)) this.bySpace.set(c, place)
+        for (const z of place.zones) this.byZone.set(z, [...(this.byZone.get(z) ?? []), { s: suite, p: place }]); for (const c of covers) { const was = this.bySpace.get(c); if (!was || (c !== TUBE && belongs(covers, was.covers))) this.bySpace.set(c, place) }
       }
       add(covers, new THREE.Matrix4())
       for (const t of info.turned ?? []) {
