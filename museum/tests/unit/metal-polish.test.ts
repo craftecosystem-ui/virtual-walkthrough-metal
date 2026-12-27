@@ -46,6 +46,10 @@ test('the plate of the gong is mirrored where the gong is, and found where its r
 test('the floor of the gong mirrors no more light than comes down to it, also between two storeys', () => {
   const m = readFileSync('src/metal/engine/metal.ts', 'utf8'); assert.ok(m.includes('if(uMix>=0.)L*=mix(1.,clamp(here,.2,1.),smoothstep(.9,.98,N.y)*(1.-rub));')); assert.ok(m.includes('if(uMix>0.)S7=mix(S7,textureLod(uCap2,N*4.+vP-uCapAt2,7.).rgb,uMix);'))
 })
+test('the floor and the plate of the gong give back the shares measured against the traced pictures, and no other room does', () => {
+  const m = readFileSync('src/metal/engine/metal.ts', 'utf8'), at = m.indexOf('vec3(${PLATE_SHARE}):vec3(${FLOOR_SHARE})'); assert.ok(at > m.indexOf('L=polished(L,re,nv,N,vP,eye);'), 'after the mirror, or the plate would not have its share')
+  assert.match(m.slice(m.lastIndexOf('\n', at), at), /if\(uMix>=0\.\)L\*=/); assert.match(m, /FLOOR_SHARE = '\.70,\.77,\.99', PLATE_SHARE = '\.56,\.63,\.80'/)
+})
 test('on the gong its plate has the one mirror, a step off it the floor of the storey', () => {
   const y = THE_GONG.y, r = GONG_R; assert.equal(zoneOf({ x: 0, y: y + 1.62, z: r }, { x: 0, y, z: r }), 'gong')
   for (const s of THE_GONG.stops) if (Math.abs(s.y - y) < 0.1) assert.notEqual(zoneOf({ x: 0, y: y + 1.62, z: 14 }, { x: 0, y, z: 14 }), 'gong')
