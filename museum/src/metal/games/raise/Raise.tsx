@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { best, score } from '../kit'
 import { Table, useScene, useWords, type GameProps } from '../ui'
-import { cool, course, fresh, holds, judge, marks, planish, progress, raise, SPRINGY, STEPS, type Metal, type Step } from './rules'
+import { cool, course, fresh, holds, judge, marks, planish, raise, SPRINGY, STEPS, type Metal, type Step } from './rules'
 import { YardScene, type View } from './scene'
 import { Sheet } from './sheet'
 import { useSay } from './say'
@@ -14,7 +14,7 @@ const SLEFFEL = ['C. C. Sleffel, Working in Metals, 1911', 'https://www.gutenber
 /** What each step teaches, and where it was read (sources.md has the words of the page). */
 export const FACTS: Record<Exclude<Step, 'show'>, readonly [RaiseKey, readonly [name: string, page: string]]> = { soften: ['raise.fact.soften', SLEFFEL], raise: ['raise.fact.raise', ROSE], planish: ['raise.fact.planish', ROSE], trim: ['raise.fact.trim', ROSE], clean: ['raise.fact.clean', UNESCO] }
 /** A good bowl, made here by the same rules. */
-const AIM = (() => { const b = fresh(), s = new Sheet(); for (let k = 0; k < 2; k++) { cool(b); course(b, raise) } cool(b); course(b, planish, 5); s.shape(b); const o = s.outline(0); s.dispose(); return o })()
+const AIM = (() => { const b = fresh(), s = new Sheet(); for (let k = 0; k < 2; k++) { cool(b); course(b, raise) } cool(b); course(b, planish, 5); s.shape(b); const o = s.outline(b, 0); s.dispose(); return o })()
 export default function Raise({ onDone }: GameProps) {
   const { g } = useWords(), r = useSay(), { host, scene, trouble, again } = useScene((h) => new YardScene(h, r('raise.canvas'))), [v, setV] = useState<View | null>(null), [top, setTop] = useState<number>()
   useEffect(() => { if (!scene) return; const f = () => setV(scene.view()); scene.onChange = f; f() }, [scene])

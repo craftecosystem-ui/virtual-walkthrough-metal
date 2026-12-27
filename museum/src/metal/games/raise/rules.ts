@@ -138,7 +138,7 @@ export function raise(b: Bowl, s: number, a: number): Blow {
 /** The planishing hammer, broad and polished: it takes the marks away and evens the curve. */
 export function planish(b: Bowl, s: number, a: number): Blow {
   const hard = hardAt(b, s, a); near(s, a, 8.5, 13, (o, w, i) => { let m = 0; for (let j = 0; j < ROUND; j++) m += b.bend[i * ROUND + j]; b.bend[o] += (m / ROUND - b.bend[o]) * 0.3 * w; b.thin[o] *= 1 - 0.011 * w; b.even[o] += (1 - b.even[o]) * 0.72 * w })
-  round(Math.max(s, 20), a, 13, (j, w) => { if (s > R0 - 26) b.wave[j] *= 1 - 0.4 * w }); press(b.skin, s, a, 11.5, 420, 0.012, 0.9); return { kind: wear(b, s, a, hard, 0.5), hard }
+  round(Math.max(s, 20), a, 13, (j, w) => { if (s > R0 - 26) b.wave[j] *= 1 - 0.4 * w }); press(b.skin, s, a, 11.5, 300, 0.016, 0.9); return { kind: wear(b, s, a, hard, 0.5), hard }
 }
 /** Sand and tamarind take the black skin off. */
 export function rub(b: Bowl, s: number, a: number) { near(s, a, 9, 15, (o, w) => { b.black[o] = Math.max(0, b.black[o] - 0.62 * w) }) }

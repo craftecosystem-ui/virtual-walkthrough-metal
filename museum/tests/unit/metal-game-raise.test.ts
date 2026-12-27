@@ -52,9 +52,9 @@ test('the skin of the sheet follows it: no broken point, both sides a hair apart
   const { Sheet } = await import('../../src/metal/games/raise/sheet'), { b } = good(), s = new Sheet(); s.shape(b); const p = s.geometry.attributes.position.array, n = s.geometry.attributes.normal.array, half = (p.length / 3 - 168 * 3) / 2
   for (const l of [p, n, s.geometry.attributes.aT.array, s.geometry.attributes.aS.array]) for (const v of l) assert.ok(Number.isFinite(v))
   for (let k = 0; k < half; k += 7) { const o = k * 3, i = (k + half) * 3, d = Math.hypot(p[o] - p[i], p[o + 1] - p[i + 1], p[o + 2] - p[i + 2]); assert.ok(d > 0.0005 && d < 0.0018, `${d}`); assert.ok(p[o] * n[o] + (p[o + 1] - 0.05) * n[o + 1] + p[o + 2] * n[o + 2] > 0, `${k}`) }
-  const a = s.at(b, 40, 2); assert.ok(a.n.y < 0 && Math.abs(a.n.dot(a.t)) < 1e-5); assert.ok(!/NaN/.test(s.outline(0)))
+  const a = s.at(b, 40, 2); assert.ok(a.n.y < 0 && Math.abs(a.n.dot(a.t)) < 1e-5); assert.ok(!/NaN/.test(s.outline(b, 0)))
   // the triangles look the way their normals do
-  const ix = s.geometry.index!.array; for (let t = 168 * 6 * 9; t < ix.length; t += 303) { const [A, B, C] = [ix[t - (t % 3)], ix[t - (t % 3) + 1], ix[t - (t % 3) + 2]].map((k) => [p[k * 3], p[k * 3 + 1], p[k * 3 + 2]]), k = ix[t - (t % 3)] * 3, u = B.map((v, i) => v - A[i]), w = C.map((v, i) => v - A[i]), c = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; assert.ok(c[0] * n[k] + c[1] * n[k + 1] + c[2] * n[k + 2] >= 0, `${t}`) }
+  const ix = s.geometry.index!.array; for (let q = 168 * 6 * 9; q < ix.length; q += 303) { const at: number = q - (q % 3), [A, B, C] = [ix[at], ix[at + 1], ix[at + 2]].map((k) => [p[k * 3], p[k * 3 + 1], p[k * 3 + 2]]), k = ix[at] * 3, u = B.map((v, i) => v - A[i]), w = C.map((v, i) => v - A[i]), c = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; assert.ok(c[0] * n[k] + c[1] * n[k + 1] + c[2] * n[k + 2] >= 0, `${q}`) }
 })
 test('the shader finds every place it is written into', async () => {
   const { ShaderLib, Texture } = await import('three'), { skin } = await import('../../src/metal/games/raise/shade'), { m } = skin({ value: null }, new Texture()), s = { uniforms: {}, vertexShader: ShaderLib.standard.vertexShader, fragmentShader: ShaderLib.standard.fragmentShader }
@@ -62,5 +62,5 @@ test('the shader finds every place it is written into', async () => {
 })
 test('every language has every line, with the same places to fill', async () => {
   const { RAISE_WORDS } = await import('../../src/metal/games/raise/words'), { SAID } = await import('../../src/metal/games/raise/said'), { LANGUAGES } = await import('../../src/metal/i18n/languages')
-  for (const { id } of LANGUAGES) { if (id === 'en') continue; const own = SAID[id]; assert.ok(own, id); assert.deepEqual(Object.keys(own), Object.keys(RAISE_WORDS), id); for (const [k, v] of Object.entries(RAISE_WORDS)) { const t = own[k as keyof typeof RAISE_WORDS]!; assert.ok(t.trim() && t !== v, `${id} ${k}`) } }
+  for (const { id } of LANGUAGES) { if (id === 'en') continue; const own = SAID[id]; assert.ok(own, id); assert.deepEqual(Object.keys(own), Object.keys(RAISE_WORDS), id); for (const [k, v] of Object.entries(RAISE_WORDS)) { const line: string = own[k as keyof typeof RAISE_WORDS]!; assert.ok(line.trim() && line !== v, `${id} ${k}`) } }
 })

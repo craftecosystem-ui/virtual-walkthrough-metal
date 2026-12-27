@@ -47,7 +47,7 @@ export class Sheet {
     const f = this.form, e = Math.min(s, readRound(b.cut, a)), P = (q: number, w: number) => { const r = read(f.r, q, w); return new THREE.Vector3(r * Math.cos(w), read(f.z, q, w), r * Math.sin(w)) }, p = P(e, a), t = P(Math.min(R0, e + 2.5), a).sub(P(Math.max(0, e - 2.5), a)).normalize(), u = new THREE.Vector3(-Math.sin(a), 0, Math.cos(a)), n = t.clone().cross(u).normalize()
     p.addScaledVector(n, THICK / 2); p.y += THICK / 2; return { p: p.multiplyScalar(MM), n, t }
   }
-  /** Its cut through the middle, in millimetres, for the small drawing. */
-  outline(a: number): string { let d = ''; const f = this.form, pt = (s: number, w: number, m: number) => `${(m * read(f.r, s, w)).toFixed(1)} ${(-read(f.z, s, w)).toFixed(1)}`; for (let s = R0; s > 0; s -= 5) d += `${d ? 'L' : 'M'}${pt(s, a + Math.PI, -1)}`; for (let s = 0; s <= R0; s += 5) d += `L${pt(s, a, 1)}`; return d }
+  /** Its cut through the middle up to the edge, in millimetres, for the small drawing. */
+  outline(b: Bowl, a: number): string { let d = ''; const f = this.form, ends = [readRound(b.cut, a + Math.PI), readRound(b.cut, a)], pt = (s: number, w: number, m: number) => `${(m * read(f.r, s, w)).toFixed(1)} ${(-read(f.z, s, w)).toFixed(1)}`; for (let s = ends[0]; s > 0; s -= 5) d += `${d ? 'L' : 'M'}${pt(s, a + Math.PI, -1)}`; for (let s = 0; s < ends[1]; s += 5) d += `L${pt(s, a, 1)}`; d += `L${pt(ends[1], a, 1)}`; return d }
   dispose() { this.geometry.dispose(); this.marks.dispose() }
 }
