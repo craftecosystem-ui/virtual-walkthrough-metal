@@ -195,6 +195,32 @@ jobs:
           compression-level: 0
           retention-days: 90
 
+  # a job of its own: it goes red without holding up the looks
+  standing:
+    name: every proven work stands
+    needs: lay
+    if: ${{ !cancelled() && needs.lay.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: museum
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: museum/package-lock.json
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: kept
+          path: ${{ runner.temp }}/kept
+      # the plan leaves out the stands of storeys that are not open yet: here all are asked
+      - run: |
+          node -e 'const f = "src/metal/world/drawn.json", fs = require("fs"), v = JSON.parse(fs.readFileSync(f)); v.finished = [...new Set([...(v.finished ?? []), "fire", "house", "voice", "body", "lamp", "market", "sky", "field"])]; fs.writeFileSync(f, JSON.stringify(v))'
+          node_modules/.bin/tsx scripts/deploy/standing.ts "$RUNNER_TEMP/kept/index.json"
+
   look:
     needs: lay
     if: ${{ !cancelled() && needs.lay.result == 'success' }}
