@@ -1,0 +1,19 @@
+.ca { position: fixed; inset-inline-end: calc(var(--edge) + var(--safe-r)); top: 50%; translate: 0 -50%; z-index: 3; box-sizing: border-box; padding: 14px 16px 16px; display: grid; justify-items: center; gap: 12px; color: var(--ink); pointer-events: auto; animation: gc-in .35s cubic-bezier(.2, .8, .3, 1) both; }
+.ca h2 { justify-self: stretch; max-width: 136px; margin: 0; font: 500 1.35rem/1.15 var(--font-display); } .ca .ui-info__link { max-width: 136px; }
+.ca-bells { --bell: 60px; display: grid; grid-template-columns: repeat(2, var(--bell)); gap: 10px 14px; }
+.ca-bells button { appearance: none; position: relative; width: var(--bell); height: var(--bell); padding: 0; border: 0; border-radius: 50%; display: grid; place-content: center; justify-items: center; gap: 1px; color: #2a1609; cursor: pointer; touch-action: manipulation; background: radial-gradient(circle at 36% 28%, rgb(255 250 226 / .9), rgb(255 246 208 / .3) 28%, transparent 50%), radial-gradient(circle closest-side, #f3d079 0 58%, #dba947 84%, #a87527); box-shadow: 0 0 0 1.5px #4a2f14, 0 4px 10px -3px rgb(20 10 4 / .55); }
+.ca-bells button:hover { filter: brightness(1.07); } .ca-bells button:active { scale: .95; } .ca-bells button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.ca-bells b { position: relative; font: 700 17px/1.2 var(--font-ui); } .ca-bells b[data-high]::before { content: ''; position: absolute; left: 50%; top: -5px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: currentColor; }
+.ca-bells kbd { font: 500 11.5px/1 var(--font-ui); }
+.ca-wave { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; } .ca-wave[data-hit] { animation: ca-wave .9s ease-out; } @keyframes ca-wave { from { box-shadow: 0 0 0 0 rgb(195 48 28 / .8); } to { box-shadow: 0 0 0 14px rgb(195 48 28 / 0); } }
+.st:has(.ui-drawer) .ca { display: none; }
+@media (max-height: 560px) { .ca { padding: 10px; gap: 8px; } }
+@media (max-height: 560px), (pointer: coarse) and (max-height: 700px) { .ca h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .ca-bells { --bell: 46px; gap: 8px; } }
+@media (pointer: coarse) { .ca-bells kbd { display: none; } .ca .ui-info__link { min-height: 44px; } }
+/* on a phone it stands over the stick and the jump button, and lying down beside them */
+@media (pointer: coarse) and (min-height: 561px) { .ca { top: auto; translate: none; bottom: calc(var(--edge) + var(--safe-b) + 256px); } }
+@media (max-width: 640px) and (min-height: 561px) { .ca { padding: 10px; gap: 8px; } .ca h2 { max-width: 100px; font-size: 1.05rem; } .ca .ui-info__link { max-width: 100px; } .ca-bells { --bell: 46px; gap: 6px 8px; } }
+@media (pointer: coarse) and (max-height: 560px) {
+  .ca { top: auto; translate: none; bottom: calc(var(--edge) + var(--safe-b) + 8px); inset-inline-end: calc(var(--edge) + var(--safe-r) + 172px); } .ca-bells { grid-template-columns: repeat(4, var(--bell)); gap: 6px 8px; } .ca .ui-info__link { max-width: 210px; }
+  .st:has(.ca) :is(.ui-hint, .ui-prompt) { bottom: calc(var(--edge) + var(--safe-b) + 196px); }
+}
