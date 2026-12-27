@@ -1,4 +1,4 @@
-import { WAVE } from '../../world/voice'
+import { WAVE } from '../world/voice'
 
 /** So many waves run at once; one more only sounds. After LIFE seconds a wave has run out everywhere, and the leaves hang as they hung. */
 export const MANY = 4, LIFE = 14

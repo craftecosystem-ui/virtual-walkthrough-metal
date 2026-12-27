@@ -3,7 +3,7 @@ import { answersAfter, otherOf, sideOf, SOUNDERS } from '../world/voice'
 import { tell } from './events'
 import { raw, type Uniforms } from './glsl'
 import { DEEP } from './deep'
-import { ANSWERS, LIFE, MANY } from './keys/waves'
+import { ANSWERS, LIFE, MANY } from './waves'
 
 const REST = 0.35
 interface Stroke { i: number; at: number; still: boolean }

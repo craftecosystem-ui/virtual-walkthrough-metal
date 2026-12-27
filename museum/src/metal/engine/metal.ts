@@ -8,7 +8,7 @@ import { GIVE, HAZE, HEAD, raw, type Uniforms, ONLY } from './glsl'
 import { gleamDefines, gleaming, gleamUniforms, type Gleam } from './gleam'
 import { EMBERS } from './keys/motion'
 import { TREMBLE } from './keys/tremble'
-import { WAVES_FS, WAVES_VS } from './keys/waves'
+import { WAVES_FS, WAVES_VS } from './waves'
 
 /** One round lamp in the middle of a room that shines only down, mirrored where it is and not where a panorama saw it. The packer takes it out of the panoramas. */
 export const DISC = `
