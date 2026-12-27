@@ -9,6 +9,8 @@ export interface Tube { r: number; out: number; top: number; leaf: number; openi
 
 export const GONG = 'gong', TUBE = 'shaft'
 const PAD = 0.35, EPS = 1e-6, STEEP_UP = 36, STEEP_DOWN = 4, MARGIN = 1, TALL = 4
+/** How far above a storey's floor an eye in the shaft still sees through its opening. A gate is about 3 m high; the petals of the Round line the shaft up to 8.4 m, and who rides looks down past them until the table has gone by. */
+const PETALS = 10.4, overStop = (floor: number) => (Math.abs(floor) < 0.1 ? PETALS : STEEP_DOWN)
 const cross = (a: Pt, b: Pt, p: Pt) => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
 
 export function pierced(l: readonly Seg[]): boolean {
@@ -85,7 +87,7 @@ export function sightOf<Z extends string>(g: Ground<Z>, air: (r: Room<Z>) => boo
   const zoneOf = (ids: Iterable<string>) => [...new Set([...ids].flatMap((id) => (id === TUBE ? [rooms.get(GONG)?.zone ?? []].flat() : [rooms.get(id)?.zone ?? []].flat())))] as Z[]
   function look(e: Eye): Seen<Z> | null {
     const inside = !!tube && Math.hypot(e.x, e.z) < tube.out + 0.3 && e.y < tube.top && e.y > -12, ids = standing(e); if (!ids.length && !inside) return null
-    const stops = inside ? [...new Set(l.doors.filter((d) => d.b === GONG && d.y && e.y > d.y[0] - STEEP_UP && e.y < d.y[0] + STEEP_DOWN).map((d) => `${GONG}@${d.y![0]}`))] : [], key = [...ids, ...stops].join(), old = last?.key === key ? last.seen : null
+    const stops = inside ? [...new Set(l.doors.filter((d) => d.b === GONG && d.y && e.y > d.y[0] - STEEP_UP && e.y < d.y[0] + overStop(d.y[0])).map((d) => `${GONG}@${d.y![0]}`))] : [], key = [...ids, ...stops].join(), old = last?.key === key ? last.seen : null
     const seen = old ? new Set(old.rooms) : new Set([...ids, ...stops].flatMap((id) => [...from(id)])); if (!old) last = { key, seen: { rooms: new Set(seen), zones: [], low: 0, high: 0 } }
     let low = Infinity, high = -Infinity
     const under = tube ? pits.find((q) => ids.some((id) => q.covers.includes(id))) : undefined; if (under) for (const id of [TUBE, ...under.sees]) seen.add(id)

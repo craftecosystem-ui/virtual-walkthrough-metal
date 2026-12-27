@@ -63,6 +63,9 @@ test('walls do hide: the Round does not see the four bells east and west, nor an
   const far = P.SIGHT.look({ x: 0, y: EYE, z: 19.6 })!; assert.ok(far.high < P.FLOORS.house, `from the door of the Round one sees up to ${far.high.toFixed(1)} m`)
   const up = P.SIGHT.look({ x: 0, y: EYE, z: 7.4 })!; assert.ok(up.high > P.FLOORS.crown && up.rooms.has('crown')); P.THE_GONG.set('lamp'); const top = P.SIGHT.look({ x: 0, y: 56 + EYE, z: 7.4 })!; assert.ok(top.low > P.FLOORS.sky && !top.rooms.has('round')); P.THE_GONG.set('mouth')
 })
+test('on the ride the Round stays until the table has passed its petals', () => {
+  for (const [y, there] of [[5.9, true], [9.5, true], [12, false]] as const) { const seen = P.SIGHT.look({ x: 0, y, z: 7.6 })!; assert.equal(seen.rooms.has('round'), there, `at ${y} m`) }
+})
 test('a window its maker names is seen through, both ways, and only then', () => {
   const s = sightOf(lay(P.LAYOUT), P.isAir); assert.ok(!s.from('field-up-west').has('chain')); s.also(['field-up-west'], ['chain', 'lip-west']); assert.ok(s.from('field-up-west').has('chain') && s.from('field-up-west').has('lip-west') && s.from('chain').has('field-up-west'))
 })
