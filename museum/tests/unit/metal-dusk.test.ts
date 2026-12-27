@@ -12,10 +12,13 @@ test('a bell and an inner room are dark, the open air and the pit of the lift ar
 })
 test('it fills the opening that the frame leaves free, and none where a wall stands', () => {
   // a wall of 6 by 4 m with an opening of 2 by 3 m
-  type C = [number, number, number]; const wall = (l: [number, number, number, number][]) => (take: (a: C, b: C, c: C) => void) => { for (const [x0, x1, y0, y1] of l) { take([x0, y0, 0], [x1, y0, 0], [x1, y1, 0]); take([x0, y0, 0], [x1, y1, 0], [x0, y1, 0]) } }
+  type C = [number, number, number]; const wall = (l: [number, number, number, number, number?][]) => (take: (a: C, b: C, c: C) => void) => { for (const [x0, x1, y0, y1, z = 0] of l) { take([x0, y0, z], [x1, y0, z], [x1, y1, z]); take([x0, y0, z], [x1, y1, z], [x0, y1, z]) } }
   const end = { from: 'a', to: 'b', at: [0, 0] as [number, number], out: [0, 1] as [number, number], wide: 2 }, c = doorway(end, 0, wall([[-3, -1, 0, 4], [1, 3, 0, 4], [-1, 1, 3, 4]]))!
-  const x = c.filter((_, i) => i % 3 === 0), y = c.filter((_, i) => i % 3 === 1); assert.ok(Math.abs(Math.max(...x) - 1) < 0.1 && Math.abs(Math.min(...x) + 1) < 0.1, `${x}`); assert.ok(Math.abs(Math.max(...y) - 3) < 0.1, `${y}`); assert.equal(doorway(end, 0, wall([[-3, 3, 0, 4]])), null)
+  const x = c.filter((_, i) => i % 3 === 0), y = c.filter((_, i) => i % 3 === 1); assert.ok(Math.max(...x) > 1.6 && Math.max(...x) < 3 && Math.min(...x) < -1.6 && Math.min(...x) > -3, `it goes on behind the frame, where one sees past the narrowest place: ${x}`); assert.ok(Math.max(...y) > 3.6 && Math.max(...y) < 4, `${y}`)
+  const behind = doorway(end, 0, wall([[-3, -1.3, 0, 4, 0.2], [1.3, 3, 0, 4, 0.2], [-1.3, -1, 0, 4], [1, 1.3, 0, 4], [-1.3, 1.3, 3, 4]]))!.filter((_, i) => i % 3 === 0); assert.ok(Math.max(...behind) <= 1.34 && Math.max(...behind) > 1.2, `and never comes out before a wall: ${behind}`)
+  assert.equal(doorway(end, 0, wall([[-3, 3, 0, 4]])), null)
   const o = doorway(end, 0, wall([]))!, ox = o.filter((_, i) => i % 3 === 0), oy = o.filter((_, i) => i % 3 === 1); assert.ok(Math.max(...ox) >= 1.6 && Math.min(...ox) <= -1.6 && Math.max(...oy) >= 3.2 && Math.min(...oy) <= -0.2, 'no edge of it is seen where no frame closes the way')
+  const porch = doorway({ ...end, from: 'cross-0', to: 'mouth-north' }, 0, wall([[-3, -1, 0, 4], [1, 3, 0, 4], [-1, 1, 3, 4]]))!; assert.ok(Math.max(...porch.filter((_, i) => i % 3 === 1)) >= 4.2, 'the opening above the door of the landing too')
   const m = duskOf(c, 'b', new THREE.Matrix4()), s = m.material as THREE.RawShaderMaterial, drawn = () => { (m.onBeforeRender as () => void)(); return s.depthWrite }; assert.equal(m.userData.dusk, 'b'); assert.equal(drawn(), true, 'no flame burns in the dark'); s.uniforms.uDusk.value = 0.9; assert.equal(drawn(), false, 'and nothing is cut out of the room that has come')
   assert.match(readFileSync('src/metal/engine/house.ts', 'utf8'), /m\.userData\.dusk\) \{ const k/)
 })

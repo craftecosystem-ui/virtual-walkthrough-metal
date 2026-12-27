@@ -3,7 +3,7 @@ import { HEAD, raw } from './glsl'
 import { inAir, openingIn, type End } from './shut'
 
 /** Where a finished room leads to one that is still on its way, its doorway shows a quiet dark until that room is there: no plain walls, and no hole in the building. */
-const HIGH = 2.6, BACK = 0.12, LONG = 0.7, MORE = 0.8, UNDER = 0.3
+const HIGH = 2.6, BACK = 0.12, LONG = 0.7, MORE = 0.8, UNDER = 0.3, PORCH = [1.5, 4.3]
 /** Ways into the open air stay open, for the sky and the valley are what one sees there. A bell is no open air: its doorway is dark. And from the landing under the great bell the way out is dark until the crossing is there: without its floor one looked past the porch into the air. */
 export const dusky = (from: string, to: string, open: (id: string) => boolean) => to !== 'gong' && from !== 'gong' && (inAir(to) || from.startsWith('mouth-') || !open(to))
 /** How dark a doorway is after `dt` seconds more: at once while its room is missing, and softly gone when it has come. */
@@ -11,7 +11,18 @@ export const dusk = (now: number, here: boolean, dt: number, still = false) => (
 /** The doorway as the room's own shapes leave it free; null where a wall stands there. Where no frame closes it at the end of the way, the plate is larger than the plan's door on every side: the frame before it, the walls and the floor cover what is too much, and nothing is seen past its edge. */
 export function doorway(end: End, floor: number, each: Parameters<typeof openingIn>[0]): number[] | null {
   const o = openingIn(each, end, floor); if (o === 'shut') return null
-  const { at, out } = end, free = typeof o === 'object' ? o : null, w = free ? free.half + 0.03 : end.wide / 2 + MORE, high = free ? free.high + 0.03 : HIGH + MORE, low = free ? -0.02 : -UNDER, p = (x: number, y: number) => [at[0] - out[1] * x + out[0] * BACK, floor + y, at[1] + out[0] * x + out[1] * BACK]
+  const { at, out } = end, free = typeof o === 'object' ? o : null, porch = end.from.startsWith('cross-') && end.to.startsWith('mouth-')
+  /* The narrowest place of a frame lies before the plate, and past it one sees more than its width: the plate goes on behind the frame as far as the frame hides it. */
+  let half = free ? free.half : end.wide / 2 + MORE, top = free ? free.high : HIGH + MORE
+  if (free) {
+    const covers = (x: number, y: number) => free.wall(x, y) < BACK - 0.03, up = Array.from({ length: Math.floor(top / 0.2) }, (_, i) => 0.1 + i * 0.2), across = Array.from({ length: Math.floor(half / 0.1) }, (_, i) => 0.05 + i * 0.1), w0 = half, t0 = top
+    while (half < w0 + MORE && up.every((y) => covers(half + 0.02, y) && covers(-half - 0.02, y))) half += 0.04
+    while (top < t0 + MORE && across.every((x) => covers(x, top + 0.02) && covers(-x, top + 0.02))) top += 0.04
+    half = Math.max(w0 + 0.03, half - 0.04); top = Math.max(t0 + 0.03, top - 0.04)
+  }
+  /* From a crossing one looks into the landing through a second opening above the door as well. */
+  if (porch) { half = Math.max(half, PORCH[0]); top = Math.max(top, PORCH[1]) }
+  const w = half, high = top, low = free ? -0.02 : -UNDER, p = (x: number, y: number) => [at[0] - out[1] * x + out[0] * BACK, floor + y, at[1] + out[0] * x + out[1] * BACK]
   return [...p(-w, low), ...p(w, low), ...p(w, high), ...p(-w, high)]
 }
 export function duskOf(corners: number[], to: string, turned: THREE.Matrix4, tone: readonly [number, number, number] = [0.006, 0.005, 0.004]): THREE.Mesh {
