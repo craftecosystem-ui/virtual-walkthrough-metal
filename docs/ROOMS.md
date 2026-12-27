@@ -8,7 +8,7 @@ One line for each room of the plan. It is brought up to date with every room tha
 
 | Room | Newest bake | Works in the bake | Missing |
 |---|---|---|---|
-| Gold | `gold-9a7034b` | 11 | none |
+| Gold | `gold-3f206d1`, with the skins `gold-3f206d1-skins`; 235,350 triangles near and 32,892 far, more than the plan allows a bell | 11 | none |
 | Copper | `copper-6ee3cbb` | 11 | none |
 | Brass | `brass-aa2724c`, with the panoramas `brass-aa2724c-panoramas` | 11 | none |
 | Thread | `thread-7bdfe11-round-check-open`, with the skins `thread-7bdfe11-check-open-skins` | 15 | none |
@@ -41,7 +41,7 @@ the light that the lamps themselves send to the metal of the room; light thrown 
 
 | Room | Lamps | In `beams`, mirrored | In the panoramas | Kept out | Lost | Lost lamps |
 |---|---|---|---|---|---|---|
-| Gold | 89 | 32 | 44 | 34 % | 0.5 % | 12 niche lamps, 11 W |
+| Gold | 141 in the list | 47 | not reckoned | not reckoned | not reckoned | |
 | Copper | 198 | 151 | 18 | 79 % | 0 | |
 | Brass | 88 | 76 | 0 | 0.2 % | 0 | use the list `rooms/brass/beams-aa2724c.json`: six lamps on three pale works are weaker; not yet seen in the program |
 | Thread | 167 | 167 | 0 | 0 | 0 | |
