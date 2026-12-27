@@ -54,7 +54,9 @@ const WARM = 'Below 0 whiter, above 0 more golden. 0: as made.'
 
 /** The ids of things that are not worth bringing along for their names; tests/unit/sutradhar-settings.test.ts holds them against the code. */
 /** The rooms one can enter (world/plan.ts, ZONES), written out: Sutradhar reads this file alone, without the engine. A new room is added here; a test compares the two. */
-const ROOMS = (['link', 'chain', 'cymbals', 'round', 'copper', 'bronze', 'brass', 'thread', 'iron', 'bidri', 'silver', 'gold', 'gong', 'treasury', 'drawers', 'lamps', 'images', 'steps', 'dancer', 'table', 'house', 'counter', 'scales', 'blade', 'shield', 'struck', 'blown', 'necklace', 'mirror', 'heavens', 'hours', 'fire', 'ironworks', 'bazaar'] as const).map((id) => [id, NAMES[id]] as const)
+const ROOMS = (['link', 'chain', 'cymbals', 'round', 'copper', 'bronze', 'brass', 'thread', 'iron', 'bidri', 'silver', 'gold', 'gong', 'treasury', 'drawers', 'lamps', 'images', 'steps', 'dancer', 'bazaar'] as const).map((id) => [id, NAMES[id]] as const)
+/** The places to play and the stall, joined ones only; each has its seal once its floor is open (world/plan.ts, EVERY_STATION). */
+const PLAYED: [string, string][] = [['game-strike', 'Strike'], ['game-pour', 'Pour'], ['game-raise', 'Raise'], ['game-thread', 'Lay the thread'], ['game-inlay', 'Let in the silver'], ['game-wire', 'Draw the wire'], ['game-coin', 'Strike the coin'], ['market', 'The stall of the Bazaar']]
 /** Whoever comes in passes through these, and the way up goes through the gong; everything else can be reached without the others. */
 const THROUGH = ['link', 'chain', 'cymbals', 'round', 'gong']
 const TONGUES = LANGUAGES.map((l) => [l.id, l.name] as const)
