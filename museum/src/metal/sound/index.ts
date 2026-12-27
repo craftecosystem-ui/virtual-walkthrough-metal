@@ -2,9 +2,10 @@ import type { Moment, Surface } from '../engine/events'
 import { setting, settingsTurn } from '../sutradhar/lines'
 import { FLOORS, PLAN, SLOTS, THE_GONG, type Vec3, type ZoneId } from '../world/plan'
 import { CARILLON, middleOf, OCTAVE, VOICES } from '../world/carillon'
+import { answersAfter, arrives, otherOf, SHEAVES, SOUNDERS } from '../world/voice'
 import { AIR, ECHOES, echoOf, hear, HEARTHS, LOW, roomAt, trace, type EchoId, type RoomId } from './rooms'
 import { Shelf, type Name, type Take } from './recorded'
-import { breath, impulse, LOOPS, rest, slices } from './synth'
+import { breath, horn, impulse, LOOPS, rest, slices } from './synth'
 import { answers, centreOf, isBell, noteAt, RISE, SA, type BellId } from './tuning'
 
 export { NARRATION, Narrator } from './narration'
@@ -28,6 +29,9 @@ const MID: Vec3 = [0, 40, 0], GATE: Vec3 = [0, 5, PLAN.gate.z], CROWN: Vec3 = [0
 const FORGES: { at: Vec3; room: RoomId; far: number; loud: number }[] = LOW ? [{ at: [0, -10.6, 0], room: 'fire', far: 24, loud: 2 }, { at: [-9.8, -7.6, -18.3], room: 'ironworks', far: 14, loud: 1.2 }] : []
 const FLAMES: { at: Vec3; room: RoomId; far?: number; loud?: number }[] = SLOTS.filter((s) => s.zone === 'lamps' || s.zone === 'images').filter((_, i) => i % 3 === 0).map((s) => ({ at: [s.x, s.y + 0.4, s.z] as Vec3, room: s.zone as RoomId, far: 9, loud: 0.5 })).concat(FORGES)
 
+/** The five sheaves of horns, from north to south: Sa, Re, Ga, Pa, Dha. */
+const STEPS = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3]
+
 export class Soundscape {
   private ctx: BaseAudioContext | null = null
   private master!: GainNode
@@ -47,6 +51,7 @@ export class Soundscape {
   private wet: Wet | null = null
   private old: Wet[] = []
   private breaths: Record<'on' | 'off', AudioBuffer> | null = null
+  private horns: { soft: AudioBuffer; great: AudioBuffer } | null = null
   private last: Listener | null = null
   private lastTake: Record<string, number> = {}
   private struckAt: Record<string, number> = {}
@@ -108,6 +113,7 @@ export class Soundscape {
     for (const n of NEXT) { await this.take([n]); if (gone()) return; if (n === 'hum') this.openHum(); if (n === 'note') this.openNote() }
     { const b = await LOOPS.sing(c.sampleRate); if (gone()) return; this.sing = this.bed(b, 0, 0); this.sing.f.frequency.value = 3000 }
     { const b = await LOOPS.flame(c.sampleRate); if (gone()) return; this.flames = FLAMES.map(({ at, room, far = 9, loud = 0.5 }) => { const src = c.createBufferSource(), g = c.createGain(), pan = this.panner(false); src.buffer = b; src.loop = true; src.playbackRate.value = 0.9 + 0.2 * Math.random(); g.gain.value = 0; g.connect(pan); src.start(0, Math.random() * b.duration); return { at, room, far, loud, src, g, pan, on: false } }) }
+    { const soft = horn(c.sampleRate, SA * 2, 2.6); await rest(); const great = horn(c.sampleRate, SA / 2, 4.6); await rest(); if (gone()) return; this.horns = { soft, great } }
     for (const e of ECHOES) { await this.answer(e.id); if (gone()) return; if (!high) await rest() }
   }
   private openHum() { const t = this.takes.get('hum'); if (t) { this.hum = [this.bed(t.all[0], -0.55, 0, t.loop), this.bed(t.all[0], 0.55, 11.3, t.loop)] } }
@@ -204,6 +210,13 @@ export class Soundscape {
   }
   /** A bell of the carillon: the voice of a great bell, an octave up. Each stroke rings out on its own, so several sound together. */
   private chime(i: number) { if (CARILLON[i] && this.again('chime-' + i, 0.06)) this.any(`bell-${VOICES[i]}`, { at: middleOf(i), gain: 0.95 * this.set(this.last!).bells, wide: 5, wet: 0.5, rate: OCTAVE }) }
+  /** A gong or a great horn of the Voice: the sheaves of horns answer softly as the wave passes them, and its fellow last. */
+  private sounder(i: number) {
+    const s = SOUNDERS[i]; if (!s || !this.again('sounder-' + i, 0.3)) return
+    const k = this.set(this.last!).bells, side = s.half === 'struck' ? 1 : -1, own = (n: number, gain: number, after: number) => { const q = { at: SOUNDERS[n].at, gain: gain * k, wide: 6, wet: 0.6, after, rate: n & 1 ? 9 / 8 : 1 }; if (s.half === 'struck') this.any('gong', { ...q, rate: q.rate * 1.5 }); else if (this.horns) this.play(this.horns.great, q) }
+    own(i, 0.8, 0); own(otherOf(i), 0.34, answersAfter(i)); if (!this.horns || !k) return
+    SHEAVES.forEach((h, n) => this.play(this.horns!.soft, { at: [side * h.at[0], h.at[1], h.at[2]], gain: 0.17 * k, wide: 4, wet: 0.7, after: 0.25 + arrives(i, h.way), rate: STEPS[n] }))
+  }
   /** One soft tone that follows a loudness told to it from picture to picture, and is let go when it is silent. */
   private hush(loud: number) {
     const c = this.ctx; if (!c) return
@@ -219,6 +232,7 @@ export class Soundscape {
     else if (m.k === 'land') { const a = Math.min(0.95, 0.2 + m.speed * 0.05); foot(m.surface, a, -0.14, 0.84); foot(m.surface, a * 0.8, 0.14, 0.78) }
     else if (m.k === 'bell') { if (isBell(m.id)) this.bell(m.id, m.hard) }
     else if (m.k === 'chime') this.chime(m.n - 1)
+    else if (m.k === 'sounder') this.sounder(m.i)
     else if (m.k === 'cymbals') { if (this.again('cymbals', 0.4)) this.any('cymbals', { at: GATE, home: 'hollow', gain: 0.75 * this.set(l).bells, wide: 9, wet: 0.5 }) }
     else if (m.k === 'wake') this.hush(m.loud)
     else if (m.k === 'leaves') { if (m.open && this.again('great', 4)) this.any('great', { at: CROWN, home: 'dancer', gain: this.set(l).bells, wide: 16, wet: 0.6 }) }

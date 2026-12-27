@@ -5,7 +5,9 @@ import { bellOn, CARILLON, middleOf } from '../world/carillon'
 import { MACHINE_TOP } from '../world/machines'
 import { GONG, groundY, poolAt, POOLS, THE_GONG } from '../world/plan'
 import { plainId } from '../world/twins'
+import { sounderOn, SOUNDERS } from '../world/voice'
 import { struck } from './carillon'
+import { ringDue } from './voice'
 import type { Engine } from './engine'
 import { HEAD } from './glsl'
 
@@ -15,6 +17,7 @@ export type Aim =
   | { k: 'station'; id: string }
   | { k: 'gong' }
   | { k: 'chime'; n: number }
+  | { k: 'sounder'; i: number }
   | { k: 'floor'; p: THREE.Vector3; n: THREE.Vector3; wet: boolean }
 const ray = new THREE.Raycaster(), face = new V(), DEEP = 90
 
@@ -28,6 +31,7 @@ export function aimAt(e: Engine, ndc: THREE.Vector2): Aim | null {
   ray.setFromCamera(ndc, e.camera); const { origin: o, direction: d } = ray.ray, wall = c.cast(o, d, DEEP, face), up = face.y > 0.6
   const over = e.pick(ndc, 40), g = e.pickCase(o.toArray(), d.toArray()), q = over && g && (over.slot.id === g.q.slot.id || g.t * Math.hypot(d.x, d.z) < Math.hypot(over.slot.x - o.x, over.slot.z - o.z) - over.radius) ? null : over
   const b = bellOn(o.toArray(), d.toArray()); if (b && b.t < wall + 0.4 && !(q && Math.hypot(q.slot.x - o.x, q.slot.z - o.z) < b.t * Math.hypot(d.x, d.z) - 1)) return { k: 'chime', n: b.i + 1 }
+  const big = sounderOn(o.toArray(), d.toArray()), first = big && big.t < wall + 1.3 && !(g && g.t < big.t) && !(q && Math.hypot(q.slot.x - o.x, q.slot.z - o.z) < big.t * Math.hypot(d.x, d.z) - 0.6); if (first) return { k: 'sounder', i: big.i }
   if (q && pressOf(plainId(q.piece.id)) !== 'none') {
     const dx = q.slot.x - o.x, dz = q.slot.z - o.z, l = Math.hypot(d.x, d.z) || 1, off = Math.abs(dx * d.z - dz * d.x) / l, along = (dx * d.x + dz * d.z) / l, far = off > q.radius * 1.5 + 0.3 || along < 0
     if (far ? true : Math.hypot(dx, dz) - q.radius * 1.3 < wall * l + 0.3) return { k: 'work', id: plainId(q.piece.id), far }
@@ -95,8 +99,10 @@ export class FloorMarks {
   get showing() { return { over: this.over.k.x, goal: this.goal.k.x, ripple: this.since / RIPPLE, no: this.nay.k.z, at: this.goal.at.toArray() } }
   /** A ring of light runs out from the bell that was struck, turned to who looks. */
   private ringAt(i: number) { const r = this.rung; r.at.fromArray(middleOf(i)); r.n.copy(this.e.camera.position).sub(r.at).normalize(); r.at.addScaledVector(r.n, CARILLON[i].across * 0.55); this.since2 = 0 }
+  /** And from a gong or a great horn, flat before its face. */
+  private ringOn(i: number) { const r = this.rung; r.n.fromArray(SOUNDERS[i].face); r.at.fromArray(SOUNDERS[i].at).addScaledVector(r.n, 0.35); this.since2 = 0 }
   update(dt: number) {
-    this.expo.value = Math.max(0.05, this.e.expo); this.since += dt; this.refused += dt; this.since2 += dt; if (struck.strokes !== this.heard) { this.heard = struck.strokes; this.ringAt(struck.i) } if (this.veiled) { for (const r of [this.over, this.goal, this.nay, this.rung]) r.k.set(0, 0, 0, 1); return }
+    this.expo.value = Math.max(0.05, this.e.expo); this.since += dt; this.refused += dt; this.since2 += dt; if (struck.strokes !== this.heard) { this.heard = struck.strokes; this.ringAt(struck.i) } const due = ringDue(); if (due !== null) this.ringOn(due); if (this.veiled) { for (const r of [this.over, this.goal, this.nay, this.rung]) r.k.set(0, 0, 0, 1); return }
     const soft = (v: number, to: number, s: number) => { const q = v + (to - v) * (1 - Math.exp(-dt * s)); return to === 0 && q < 0.01 ? 0 : q }
     this.over.k.x = soft(this.over.k.x, this.want, 13)
     const run = Math.min(1, this.since / RIPPLE); this.goal.k.set(this.going ? Math.max(soft(this.goal.k.x, 0.7, 10), 0.9 * (1 - run)) : soft(this.goal.k.x, 0, 7), run < 1 && setting('walking', 'ripple') ? 0.95 : 0, 0, run)

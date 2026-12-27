@@ -62,6 +62,17 @@ export const LOOPS = {
 } satisfies Record<string, (rate: number) => Promise<AudioBuffer>>
 export type LoopId = keyof typeof LOOPS
 
+/** Harmonics of a horn that is blown softly: the more breath, the more of the high ones. At `hz`, `seconds` long; numbers only, so that a test can listen too. */
+export function hornTone(rate: number, hz: number, seconds: number): Float32Array {
+  const d = new Float32Array(Math.ceil(seconds * rate)), most = Math.min(14, Math.floor(6000 / hz)); let p = 0, peak = 0
+  for (let i = 0; i < d.length; i++) {
+    const t = i / rate, end = Math.min(1, (seconds - t) / (seconds * 0.55)), e = Math.min(1, t / 0.22) ** 1.5 * end * end * (3 - 2 * end); p += (2 * Math.PI * hz * (1 - 0.012 * Math.exp(-t / 0.06) + 0.002 * Math.sin(2 * Math.PI * 4.6 * t) * Math.min(1, t))) / rate
+    let v = 0; for (let k = 1; k <= most; k++) v += (Math.sin(k * p) * e ** (0.6 + 0.42 * k)) / k ** 1.15; d[i] = v; peak = Math.max(peak, Math.abs(v))
+  }
+  for (let i = 0; i < d.length; i++) d[i] *= 0.5 / (peak || 1); return d
+}
+export function horn(rate: number, hz: number, seconds: number): AudioBuffer { const d = hornTone(rate, hz, seconds), b = new AudioBuffer({ numberOfChannels: 1, length: d.length, sampleRate: rate }); b.getChannelData(0).set(d); return b }
+
 export function breath(rate: number, on: boolean): AudioBuffer {
   const b = new AudioBuffer({ numberOfChannels: 1, length: Math.ceil((on ? 1.3 : 0.6) * rate), sampleRate: rate }), d = b.getChannelData(0); let lp = 0
   for (let i = 0; i < d.length; i++) { const t = i / rate; lp += (R() * 2 - 1 - lp) * 0.09; d[i] = lp * (on ? Math.min(1, Math.max(0, t - 0.1) * 9) * Math.exp(-Math.max(0, t - 0.2) * 3.4) : Math.exp(-t * 11) * Math.min(1, t * 80)) * 0.9 * Math.min(1, (d.length - i) / (0.05 * rate)) }
