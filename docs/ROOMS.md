@@ -8,7 +8,7 @@ One line for each room of the plan. It is brought up to date with every room tha
 
 | Room | Newest bake | Works in the bake | Missing |
 |---|---|---|---|
-| Gold | `gold-3f206d1`, with the skins `gold-3f206d1-skins`; 235,350 triangles near and 32,892 far, more than the plan allows a bell; its shine is being looked at again in the program | 11 | none |
+| Gold | `gold-3f206d1`, with the skins `gold-3f206d1-skins`; opens after new pictures. 235,350 triangles near: 240,000 are allowed once no view draws more than 150,000, which is not proved yet; 32,892 far, 33,000 allowed until its outside is next touched | 11 | none |
 | Copper | `copper-6ee3cbb` | 11 | none |
 | Brass | `brass-aa2724c`, with the panoramas `brass-aa2724c-panoramas` | 11 | none |
 | Thread | `thread-7bdfe11-round-check-open`, with the skins `thread-7bdfe11-check-open-skins` | 15 | none |
