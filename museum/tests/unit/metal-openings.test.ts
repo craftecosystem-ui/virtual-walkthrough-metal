@@ -25,6 +25,9 @@ test('the closed door covers its opening whatever the plan says, and the closet 
     assert.ok(door.half > half + 0.3 && door.high > high + 0.2, `${half} ${JSON.stringify(door)}`); assert.ok(back.half > door.half && back.high > door.high); assert.ok(door.half < Math.max(half, 0.95) + 0.6 && door.high < Math.max(high, 3.3) + 0.5)
   }
 })
+test('beside a narrow frame nothing of the closet stands out', () => {
+  const narrow = sized(way({ wide: 1.9 }), FLOOR, each([...slab(-1.46, -1.2, 0, 3.6, 0), ...slab(1.2, 1.46, 0, 3.6, 0), ...slab(-1.46, 1.46, 3.4, 3.6, 0)])); assert.ok(narrow); const back = size(closet(narrow, FLOOR), narrow), door = size(leaves(narrow, FLOOR), narrow); assert.ok(back.half <= 1.46 && back.half > 1.2 + 0.03, JSON.stringify(back)); assert.ok(back.high > 3.6); assert.ok(door.half < back.half && door.half > 1.2)
+})
 test('no edge of the closet stands out of a wall that curves away', () => {
   const bent = (x: number) => x * x / 22, l: V3[][] = []; for (let x = -4; x < 4; x += 0.1) { const m = x + 0.05; l.push(...slab(x, x + 0.1001, Math.abs(m) < 1.8 ? 3.5 : 0, 7, bent(m))) }
   const q = sized(way({ wide: 1.9 }), FLOOR, each(l)); assert.ok(q); const b = closet(q, FLOOR); let seen = 0
@@ -50,6 +53,6 @@ test('every opening to a room that is not built is covered by its closed door', 
     if (!shapes.has(id)) shapes.set(id, await read(`public${r.glb}`)); const f = form.get(q.from)!, floor = typeof f.y === 'function' ? f.y(...q.at) : f.y, all = triangles(shapes.get(id)!), o = openingIn(all, q, floor), s = sized(q, floor, all), name = `${q.from} to ${q.to}`
     if (typeof o === 'string') { t.diagnostic(`${name}: plan ${q.wide}, ${s ? 'no frame, door by the plan' : 'closed by the wall of the room, no door'}`); assert.ok(!s || o === 'open'); continue }
     const door = s && size(leaves(s, floor), s, floor); assert.ok(door); const w = door.half * 2, h = door.high
-    t.diagnostic(`${name}: plan ${q.wide}, opening ${(o.half * 2).toFixed(2)} x ${o.high.toFixed(2)}, door ${w.toFixed(2)} x ${h.toFixed(2)}, closet from ${s.front?.toFixed(2)}, before ${(q.wide + 1).toFixed(2)} x 3.60`); assert.ok(w > o.half * 2 + 0.6 && h > o.high + 0.2, name)
+    t.diagnostic(`${name}: plan ${q.wide}, opening ${(o.half * 2).toFixed(2)} x ${o.high.toFixed(2)}, door ${w.toFixed(2)} x ${h.toFixed(2)}, closet from ${s.front?.toFixed(2)}, before ${(q.wide + 1).toFixed(2)} x 3.60`); assert.ok(w > o.half * 2 + 0.05 && h > o.high + 0.02, name)
   }
 })
