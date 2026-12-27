@@ -33,6 +33,7 @@ import type { Sparks } from './keys/sparks'
 import { Air } from './keys/tremble'
 import { bytesOf, oneByOne, recipe } from './keys/warm'
 import { Pictures, type Picture, type Source } from './light'
+import { depthFirst } from './deep'
 import { cellOf, choose, listsOf, metresOf, reach, type ListInfo } from './lists'
 import { BESIDE } from '../world/beside'
 import { Barred } from '../world/barred'
@@ -403,6 +404,7 @@ export class House {
         const floor = mirrors(this.e.tier, s.info.polished) ? s.info.polished : null, shown = this.e.tier !== 'high' ? floor?.panes : undefined, wide = floor?.lamps ? wideOf(s.info.beams ?? []) : shown ? (s.info.beams ?? []).slice(shown[0], shown[1] + 1) : []; if (wide.length) { const m = panesShown(wide, this.given(p)); p.steps.push(m); p.root.add(m); m.updateMatrixWorld(true) }
         if (fire.length) { p.flames = this.flames.light(fire, p.id, s.id === 'outside', s.info.expose); p.flames.visible = false; if (mirrors(this.e.tier, s.info.polished)) p.flames.traverse((n) => n.layers.enable(LAYER)); p.root.add(p.flames); p.flames.updateMatrixWorld(true) } const cased = Object.keys(s.info.stands ?? {}).map((k) => P.SLOT_BY_ID[k]).filter((q) => q?.case && p.covers.includes(q.room)); if (cased.length) { p.glass = new Glass(cased, p.turn, this.given(p), p.light); p.root.add(p.glass.mesh); p.glass.mesh.updateMatrixWorld(true) } await this.step(s, p, covers); this.hall(s, p, covers); this.close(s, p, covers); this.hang(s, p)
         if (folk && worn && s.info.crowd) { p.folk = new Folk(folk, s.info.crowd, roomMaterial(this.given(p), this.lit(s, p, skin), { value: this.pictures.blank.light }, worn.cover, { value: this.pictures.whole }, null, null, { uFade: { value: new THREE.Vector2(...s.info.crowd.fade) } }), named); p.root.add(p.folk.root); if (mirrors(this.e.tier, s.info.polished)) p.folk.root.traverse((o) => { if (o.name !== 'folk feet') o.layers.enable(LAYER) }) }
+        depthFirst(p.root)
       }
       for (const o of scenes) o.traverse((n) => { const m = n as THREE.Mesh; if (m.isMesh) (m.material as THREE.Material).dispose() })
       this.aim(); for (let i = 0; i < (s.info.door ? 4800 : 900) && !this.dead && s.pictures.some((p) => p.short && !p.failed); i++) { await new Promise((r) => setTimeout(r, 25)); this.pictures.stream(8) }
