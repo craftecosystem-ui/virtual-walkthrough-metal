@@ -3,7 +3,9 @@
     python outlines.py <bake.zip> <new.zip> [most triangles]
 
 `rooms/tools/facets.py` halves the edges and carries both pictures over; here only the choice is another one. An edge counts by the angle at which its straight line lies beside
-the curve, seen from the places where one stands before the twelve niches, and only if it is an outline or a rim there and nothing hides it.
+the curve, seen from the places where one stands before the twelve niches, and only if it is an outline or a rim there and nothing hides it. A vessel is rounded whole or not
+at all: all its rings are halved, never a part of one, for beside a ring halved in part the triangles are uneven and the shading runs in a zigzag. The vessels that need it most
+come first.
 """
 import hashlib
 import json
@@ -59,6 +61,47 @@ def depth(eye, f, T):
     return D, r
 
 
+def vessels(P, I):
+    """The number of the vessel each corner belongs to, by the triangles that hang together."""
+    r = facets.weld(P)
+    a = r[I]
+    c = np.arange(r.max() + 1)
+    while True:
+        low = c[a].min(1)
+        new = c.copy()
+        np.minimum.at(new, a.reshape(-1), np.repeat(low, 3))
+        new = new[new]
+        if np.array_equal(new, c):
+            return np.unique(c, return_inverse=True)[1].reshape(-1)[r]
+        c = new
+
+
+def round_(P, N, I, of, bend):
+    """The vessel of each edge, and which edges run round it: its axis is the line that all normals meet."""
+    P, N = P.astype(float), unit(N.astype(float))
+    n = len(bend)
+    ends = np.zeros((n, 2), np.int64)
+    ends[of.reshape(-1)] = np.stack([I, np.roll(I, -1, 1)], 2).reshape(-1, 2)
+    v = vessels(P, I)
+    out = np.zeros(n, bool)
+    for g in range(v.max() + 1):
+        q = v == g
+        o = P[q].mean(0)
+        p = P[q] - o
+        size = np.abs(p).max()
+        x = np.linalg.svd(np.concatenate([np.cross(p / size, N[q]), N[q]], 1))[2][-1]
+        if np.linalg.norm(x[:3]) < .5:
+            continue
+        a = x[:3] / np.linalg.norm(x[:3])
+        c = o + np.cross(a, x[3:] / np.linalg.norm(x[:3])) * size
+        e = np.flatnonzero(v[ends[:, 0]] == g)
+        s, t = P[ends[e, 0]] - c, P[ends[e, 1]] - c
+        s, t = s - (s @ a)[:, None] * a, t - (t @ a)[:, None] * a
+        far = np.minimum(np.linalg.norm(s, axis=1), np.linalg.norm(t, axis=1))
+        out[e] = (far > size * .01) & (facets.angle(unit(s), unit(t)) > 4)
+    return v[ends[:, 0]], out
+
+
 def chooser(eyes, looks, plain):
     def edges(P, N, I):
         of, mid, bend, beside, apart, many = plain(P, N, I)
@@ -86,7 +129,10 @@ def chooser(eyes, looks, plain):
             u = v[e] / far[e][:, None]
             across = move[e] - (move[e] * u).sum(1)[:, None] * u
             best[e] = np.maximum(best[e], np.linalg.norm(across, axis=1) / far[e])
-        return of, mid, bend, best, apart, many
+        v, around = round_(P, N, I, of, bend)
+        most = np.zeros(v.max() + 1)
+        np.maximum.at(most, v[around], best[around])
+        return of, mid, np.where(around, np.maximum(bend, 10), bend), np.where(around, most[v], 0), apart, many
     return edges
 
 
