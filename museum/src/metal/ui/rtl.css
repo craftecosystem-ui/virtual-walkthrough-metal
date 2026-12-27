@@ -11,6 +11,8 @@ html[dir='rtl'] .st-place > input { direction: ltr; }
 html[dir='rtl'] :is(kbd, .ui-kbd) { unicode-bidi: isolate; }
 /* English that has no translation, credits and addresses: read from the left, but standing where the others stand */
 html[dir='rtl'] .st [lang|='en'], [dir='rtl'].st-tongue [lang|='en'] { direction: ltr; unicode-bidi: isolate; text-align: right; }
+/* a whole label in English on a page that runs from right to left: it stands at the left, in the lines of English */
+html[dir='rtl'] .st :is(.st-plain[lang|='en'], .st-plain [lang|='en']) { text-align: left; } html:is(:lang(ur), :lang(ks)) .st .st-plain .ui-info__text { line-height: 1.4; }
 /* the dot before a work in the list of the map stands where the lines begin */
 html[dir='rtl'] .st .mm-list button[lang|='en'] { direction: rtl; unicode-bidi: plaintext; text-align: right; }
 html[dir='rtl'] :is(input[type='email'], input[type='password'], input[type='url'], input[type='tel']) { direction: ltr; text-align: right; }
