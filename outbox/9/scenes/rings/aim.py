@@ -1,6 +1,7 @@
 """The lamps over the stands of Field and House, for the lists the page lights its works by (`rooms/field/beams.json`, `rooms/house/beams.json`).
 
     python aim.py <room.json of the bake>      writes the list of that room
+    python aim.py softer <room> <stand> <times>   the lamps of one stand in the list as it is, after pictures of the page; number and order stay
 
 The room's own light is baked and stays. A work in the page is lit by its own two lamps, not by the broad ones of the room, so each pair is set by the shape of its work:
 what lies flat turns its face to the lamps and needs little; what stands upright needs two to three times as much; bare smooth metal mirrors the room, and stronger lamps only give it harder glints.
@@ -56,8 +57,29 @@ def late(places):
 
 FLOOR = 8.6  # of the House, in the heights of the museum
 
+
+def softer(room, stand, times, places):
+    """Judged by the page's own pictures of 2026-12-27: market-east-1 .6, market-east-9 .5, market-east-12 .7, house-east-1 .75."""
+    f, (x, z) = HERE / f"../rooms/{room}/beams.json", places[stand]
+    lines = f.read_text(encoding="utf-8").splitlines()
+    n = 0
+    for i, l in enumerate(lines):
+        if not l.startswith("{"):
+            continue
+        q = json.loads(l.rstrip(","))
+        if q.get("cone", 360) < 90 and math.hypot(q["to"][0] - x, q["to"][2] - z) < .05:
+            q["power"] = [round(v * times, 2) for v in q["power"]]
+            lines[i] = json.dumps(q) + ("," if l.endswith(",") else "")
+            n += 1
+    f.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    print(f"{stand}: {n} lamps at {times} times")
+
+
 if __name__ == "__main__":
     places = {s["id"]: (s["x"], s["z"]) for s in json.loads((HERE / "../../design/plan.json").read_text(encoding="utf-8"))["stands"]}
+    if sys.argv[1] == "softer":
+        softer(sys.argv[2], sys.argv[3], float(sys.argv[4]), places)
+        sys.exit()
     room = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     lamps = {"field": lambda: aim(room["beams"], places), "house": lambda: room["beams"] + late(places)}[room["id"]]()
     (HERE / f"../rooms/{room['id']}/beams.json").write_text("[\n" + ",\n".join(json.dumps(q) for q in lamps) + "\n]\n", encoding="utf-8", newline="\n")
