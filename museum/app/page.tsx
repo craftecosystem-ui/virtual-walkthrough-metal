@@ -37,7 +37,9 @@ export const dynamic = 'force-dynamic'
 const HAVE = new Set<string>(captured.files), shot = (n: string) => (HAVE.has(`${n}.webp`) ? `/brand/landing/${n}.webp` : null)
 /** The large pictures until their own have been taken: others of the same thing, for which the same words are true. */
 const HERO = shot('hero-gold') ?? shot('f-bell'), WALK = shot('f-walk') ?? shot('f-sound')
-const ROOMS = index.rooms as Parameters<typeof openRooms>[0], EVERY_ROOM = ROOM_GROUPS.flat().length
+const ROOMS = index.rooms as Parameters<typeof openRooms>[0]
+/** A room with a card is not built yet, or waits for its first look. One that the curators have closed does not count. */
+const MORE = ROOM_GROUPS.flat().some((r) => !ROOMS[r.room] || ROOMS[r.room]!.waits)
 /** Small numbers in English are written out, in a title. */
 const COUNT = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty', 'twenty-one'], spelt = (n: number) => COUNT[n] ?? String(n)
 /** Whether the bazaar has anything on its shelves. A page that waits for them would be the worse answer. */
@@ -89,7 +91,7 @@ export default async function LandingPage({ searchParams }: Props) {
     spaces: (
       <section className="lp-section lp-spaces" aria-labelledby="spaces">
         <div className="lp-wrap">
-          <Head id="spaces" num={num(home.number('spaces'), true)} eyebrow={w.spaces.eyebrow} title={lang === 'en' ? w.spaces.title.replace('{n}', spelt(count)) : say(w.spaces.title, { n: count })} lede={`${t('land.roomsLine')}${places.flat().length < EVERY_ROOM ? ` ${t('land.part')}` : ''}`} />
+          <Head id="spaces" num={num(home.number('spaces'), true)} eyebrow={w.spaces.eyebrow} title={lang === 'en' ? w.spaces.title.replace('{n}', spelt(count)) : say(w.spaces.title, { n: count })} lede={`${t('land.roomsLine')}${MORE ? ` ${t('land.part')}` : ''}`} />
           {home.rooms.map(({ key, of: group }, g) => (
             <div key={g} className="lp-group">
               {key !== null && <h3 id={`rooms-${g}`} className="lp-group__name" data-reveal>{groupName[key]}</h3>}
