@@ -2,6 +2,7 @@
  * The rooms from the places where their makers drew them, to lay both pictures side by side (scripts/look/views.json).
  *   node scripts/look/views.mjs http://localhost:3000 out medium [copper,fire]
  * A fifth word `own`: each lamp gives a highlight of its own, as on High, also on the hosted Mac.
+ * SHARE=views-1-3 in the surroundings: only the first of three shares of the rooms, each with about as many views.
  * `gong`: the storey where the gong stands, with its gate open.
  * `x`, `z`: where one stands; `y`: the floor there; `yaw`: the bearing, clockwise from north; `fov`: across the picture, as the makers give it. Eyes are 1.62 m over the floor.
  */
@@ -9,11 +10,12 @@ import fs from 'node:fs'
 import path from 'node:path'
 import pp from 'puppeteer-core'
 import { MOST, tooMany } from './heavy.mjs'
+import { shareOf } from './share.mjs'
 
 const [base = 'http://localhost:3000', out = 'out', tier = 'medium', only = '', gleam = ''] = process.argv.slice(2), W = 1280, H = 800, wait = (ms) => new Promise((f) => setTimeout(f, ms))
 // the shaft comes in pieces, one for each storey: a piece that is not packed yet has no picture
 const packed = new Set(Object.keys(JSON.parse(fs.readFileSync('public/rooms/index.json', 'utf8')).rooms))
-const all = JSON.parse(fs.readFileSync(process.env.VIEWS ?? new URL('./views.json', import.meta.url), 'utf8')).filter((v) => !only || only.split(',').includes(v.room)).filter((v) => !v.room.startsWith('shaft-') || packed.has(v.room)), rooms = [...new Set(all.map((v) => v.room))]; let wrong = 0
+const all = JSON.parse(fs.readFileSync(process.env.VIEWS ?? new URL('./views.json', import.meta.url), 'utf8')).filter((v) => !only || only.split(',').includes(v.room)).filter((v) => !v.room.startsWith('shaft-') || packed.has(v.room)), rooms = shareOf(all.map((v) => v.room), process.env.SHARE); let wrong = 0
 const NAMED = JSON.parse(fs.readFileSync(new URL('./heavy.json', import.meta.url), 'utf8'))
 fs.mkdirSync(out, { recursive: true })
 /** What the polished floor was given to mirror, brought into the range of a screen; what is empty there is green. */

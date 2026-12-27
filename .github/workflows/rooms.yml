@@ -255,4 +255,3 @@ jobs:
     uses: ./.github/workflows/look.yml
     with:
       run: ${{ github.run_id }}
-      first: crown
