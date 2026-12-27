@@ -17,7 +17,7 @@ test('the moon stands where the program draws it, above the horizon and beside t
   const m = new THREE.Vector3(...MOON_AT); assert.ok(Math.abs(m.length() - 1) < 1e-6); assert.ok(m.y > 0.4); assert.ok(NIGHT.includes(`const vec3 MOON=vec3(${MOON_AT.map((x) => String(+x.toFixed(6))).join(',')})`))
 })
 test('another hour is shown only when all of it is here, behind a closed eye', () => {
-  const u: Uniforms = {}, h = new Hours(u, 'low'), asked: string[] = [], o = house({ asked }) as { -readonly [k in keyof Turning]: Turning[k] }; h.step('gold', 0.05, o); assert.deepEqual(asked, []); assert.ok(h.settled)
+  const u: Uniforms = {}, h = new Hours(u, 'low'), asked: string[] = [], o = house({ asked }) as { -readonly [k in keyof Turning]: Turning[k] }; h.step('gold', 0.05, o); assert.equal(asked.length, 0); assert.ok(h.settled)
   o.ready = false; for (let i = 0; i < 100; i++) h.step('day', 0.05, o); assert.deepEqual(asked, ['day']); assert.equal(h.lid, 1); assert.ok(!h.settled); assert.equal((u.uHours.value as THREE.Vector2).y, 0)
   o.ready = true; let least = 1; for (let i = 0; i < 40; i++) { h.step('day', 0.05, o); least = Math.min(least, h.lid); if ((u.uHours.value as THREE.Vector2).y && !asked.includes('shown')) assert.fail('shown too early') } assert.deepEqual(asked, ['day', 'shown']); assert.equal(least, 0); assert.ok(h.settled); assert.equal((u.uHours.value as THREE.Vector2).y, 1)
 })

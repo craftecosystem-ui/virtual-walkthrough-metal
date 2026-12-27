@@ -18,7 +18,7 @@ import type { Engine } from './engine'
 import { tell } from './events'
 import { Flames, smallFlames } from './flames'
 import type { Uniforms } from './glsl'
-import type { Turning } from './hours'
+import type { Turning as Hourly } from './hours'
 import type { Files } from './helpers'
 import { Glass } from './glass'
 import { later, mayFetch } from './hold'
@@ -125,7 +125,7 @@ export class House {
   private cubes = { in: painted(indoors), out: painted(outdoors) }
   private storeys: { y: number; s: Suite; p: Place }[] = []
   private hour: Hour = 'gold'
-  readonly turning: Turning = ((h: House) => ({ get begun() { return h.pictures.list.some((p) => p.top < 90) }, turn(hour: Hour) { h.hour = hour; h.pictures.turn() }, get ready() { return h.pictures.turnable }, turned() { h.pictures.turned() } }))(this)
+  readonly turning: Hourly = ((h: House) => ({ get begun() { return h.pictures.list.some((p) => p.top < 90) }, turn(hour: Hour) { h.hour = hour; h.pictures.turn() }, get ready() { return h.pictures.turnable }, turned() { h.pictures.turned() } }))(this)
   private dead = false
   private leave = new AbortController()
   private readonly next: Ahead
