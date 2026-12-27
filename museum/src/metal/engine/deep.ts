@@ -1,10 +1,14 @@
 import * as THREE from 'three'
+import { EDGE_OF } from './metal'
 
 const VS = `precision highp float;in vec3 position;uniform mat4 modelMatrix;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;void main(){vec4 w=modelMatrix*vec4(position,1.);gl_Position=projectionMatrix*viewMatrix*w;}`
 const FS = `precision mediump float;out vec4 o;void main(){o=vec4(0.);}`
 export const DEEP = 'depth first'
 /** Before everything else of a picture. */
 const FIRST = -1000
+
+const CUT_VS = `precision highp float;in vec3 position;in vec2 uv;uniform mat4 modelMatrix;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;out vec2 vUv;invariant gl_Position;void main(){vec4 w=modelMatrix*vec4(position,1.);vUv=uv;gl_Position=projectionMatrix*viewMatrix*w;}`
+const CUT_FS = `precision highp float;in vec2 vUv;out vec4 o;uniform sampler2D uColour;uniform vec2 uTile;uniform vec2 uCut;void main(){vec4 c=texture(uColour,vUv*uTile);float edge=${EDGE_OF};if(edge<.02)discard;o=vec4(edge);}`
 
 const stuff = new Map<THREE.Side, THREE.RawShaderMaterial>()
 /** Only the depth, and that a little farther than it is: so the true surface always passes, and what lies behind it is not reckoned at all. */
@@ -19,13 +23,28 @@ export function isSolid(m: THREE.Mesh): boolean {
   return (m.layers.mask & 1) === 1 && !Array.isArray(m.material) && !s.transparent && s.depthWrite && s.depthTest && s.colorWrite && !s.alphaToCoverage && !MOVES.some((k) => s.defines && k in s.defines) && !(m as THREE.InstancedMesh).isInstancedMesh && !g.isInstancedBufferGeometry && !!g.getAttribute('position')
 }
 
-/** Gives every solid surface under `root` a copy that is drawn first and writes only its depth. It is shown, moved and taken away with the surface. */
+/** A cut-out skin whose sheets have a back of their own, such as a field of corn: many of them stand one behind the other. */
+export function isCut(m: THREE.Mesh): boolean {
+  const s = m.material as THREE.ShaderMaterial
+  return !Array.isArray(m.material) && !!s.defines && 'CUT' in s.defines && s.side === THREE.FrontSide && !s.transparent && !MOVES.some((k) => k !== 'CUT' && k in s.defines!) && !(m as THREE.InstancedMesh).isInstancedMesh && !(m.geometry as THREE.InstancedBufferGeometry).isInstancedBufferGeometry && !!m.geometry.getAttribute('uv')
+}
+const outlines = new WeakMap<THREE.Material, THREE.RawShaderMaterial>()
+/** The outline of a cut-out skin is settled by its copy: point for point as it was before, and no farther than it is. The skin itself is then lit only where nothing stands before it, and has no hole of its own to look for. */
+function outline(s: THREE.ShaderMaterial) {
+  let m = outlines.get(s); if (m) return m
+  const { uColour, uTile, uCut } = s.uniforms; m = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: CUT_VS, fragmentShader: CUT_FS, uniforms: { uColour, uTile, uCut }, colorWrite: false, side: s.side, alphaToCoverage: true }); outlines.set(s, m)
+  s.defines.KEPT = ''; s.alphaToCoverage = false; s.depthFunc = THREE.EqualDepth; s.depthWrite = false; s.needsUpdate = true; s.addEventListener('dispose', () => m!.dispose()); return m
+}
+
+/** Gives every solid surface under `root` a copy that is drawn first and writes only its depth. It is shown, moved and taken away with the surface. A cut-out skin gets one too, after them; that one is needed wherever the skin is seen, also in a mirror, and is not among those given back. */
 export function depthFirst(root: THREE.Object3D): THREE.Mesh[] {
-  const own: THREE.Mesh[] = []; root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.name !== DEEP && isSolid(m) && !m.children.some((c) => c.name === DEEP)) own.push(m) })
-  return own.map((m) => {
-    const d = new THREE.Mesh(m.geometry, deep((m.material as THREE.Material).side)); d.name = DEEP; d.renderOrder = FIRST; d.frustumCulled = m.frustumCulled; d.raycast = () => {}; d.onAfterRender = uncounted
+  const own: THREE.Mesh[] = [], cut: THREE.Mesh[] = []; root.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || m.name === DEEP || m.children.some((c) => c.name === DEEP)) return; if (isSolid(m)) own.push(m); else if (isCut(m)) cut.push(m) })
+  const copy = (m: THREE.Mesh, stuff: THREE.Material, order: number) => {
+    const d = new THREE.Mesh(m.geometry, stuff); d.name = DEEP; d.renderOrder = order; d.frustumCulled = m.frustumCulled; d.raycast = () => {}; d.onAfterRender = uncounted
     d.matrixAutoUpdate = d.matrixWorldAutoUpdate = false; d.matrixWorld = m.matrixWorld; m.add(d); return d
-  })
+  }
+  for (const m of cut) copy(m, outline(m.material as THREE.ShaderMaterial), FIRST + 1).layers = m.layers
+  return own.map((m) => copy(m, deep((m.material as THREE.Material).side), FIRST))
 }
 
 const at = new THREE.Vector3()

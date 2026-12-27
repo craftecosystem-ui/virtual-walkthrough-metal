@@ -11,6 +11,7 @@ import { gzipSync } from 'node:zlib'
 import { isApart } from './apart.mjs'
 import { calmed, closed, restless, surfaceOf, without } from './calm.mjs'
 import { arriving, clearIn, panesSeen } from './rays.ts'
+import { backedOf } from './backs.mjs'
 import { ballsOf } from './balls.mjs'
 import { namesOfRoom } from './names-of.ts'
 import { lightLevels } from './light.mjs'
@@ -181,6 +182,7 @@ if (room.apart && (want('light') || want('beams'))) for (const [name, { shadow: 
 }
 
 let round = null; const balls = async () => (round ??= has('room.glb') ? ballsOf((solid ??= facts(await io.read(path.join(dir, 'room.glb'))).solid).filter((s) => { const g = room.skins[s.skin]?.glow; return typeof g === 'string' || Array.isArray(g) })) : [])
+let sheets = null; const backed = async () => (sheets ??= has('room.glb') ? backedOf((solid ??= facts(await io.read(path.join(dir, 'room.glb'))).solid).filter((s) => room.skins[s.skin]?.cut)) : [])
 const share = args.find((a) => a.startsWith('--share='))?.slice(8).split('/').map(Number), open = new Map(); let listing = false, ours = null
 const complete = (print) => { const f = (x) => path.join(KEPT, `${print}.${x}`); return ['ktx2', 'size', 'steps'].every((x) => fs.existsSync(f(x))) && JSON.parse(fs.readFileSync(f('steps'), 'utf8')).every((k) => fs.existsSync(f(`step${k}`))) }
 const skinsOnce = async () => { for (const [name, s] of Object.entries(room.skins ?? {})) {
@@ -207,6 +209,7 @@ const skinsOnce = async () => { for (const [name, s] of Object.entries(room.skin
   if (lit) out.glowColour = own.glowColour ?? [1, 1, 1]; else if (Array.isArray(own.glow)) out.glowFactor = own.glow
   if ((out.glowColour || out.glowFactor) && (own.ball ?? (await balls()).includes(name))) out.ball = true
   for (const k of ['cut', 'once', 'thick', 'reach', 'f0', 'tint', 'blend']) if (own[k] !== undefined) out[k] = own[k]
+  { const both = own.twoSided ?? (own.cut && (await backed()).includes(name) ? false : undefined); if (both !== undefined) out.twoSided = both }
   if (relief) {
     if (typeof own.normal === 'string') await one('normal', finger('normal', {}, [four.normal]), async () => (await press()).normals, false)
     await one('orm', finger('orm', { normalScale: out.normalScale }, [four.normal, four.rough, four.metal, four.hollow]), async () => (await press()).orm, false, 'rm')
