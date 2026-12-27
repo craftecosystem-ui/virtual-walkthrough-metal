@@ -18,7 +18,7 @@ One line for each room of the plan. It is brought up to date with every room tha
 | Silver | `silver-d561fb5-group`: the bake with a low table in the shape of a new moon put in, for bowls, pieces and a plate. 127,137 triangles near, at most 93,358 in one view; 23,984 far | 22, 12 of them on the table | 1 (place 11, its bottle is on the way) |
 | Fire | `fire-caa2140` | 9 | none |
 | House | `house-6e36c45-north2`: the bake with the north hall put in, for two lions and the brass of a household; with the skins `house-6e36c45-skins` | 48 | none |
-| Body | `body-18a7c43-group`: the bake with a jeweller's bench put in, whose forms are modelled for the museum. 333,281 triangles near, at most 147,261 in one view | 59, on 58 stands | none; the plan no longer has west 8, 10 and 12, for the room has no base there |
+| Body | `body-18a7c43-eased`: the bake with a jeweller's bench put in, whose forms are modelled for the museum, and without the line of light on the east floor; with the skins `body-18a7c43-skins`. 333,281 triangles near, at most 147,261 in one view | 59, on 58 stands | none; the plan no longer has west 8, 10 and 12, for the room has no base there |
 | Lamp | `lamp-a85d468-round2`, with the skins `lamp-a85d468-skins` | 38, two of them on one stand | none |
 | Crown | `crown-460a50e-warm`: the bake with a floor that mirrors a little more warmth, with the skins `crown-460a50e-skins` | 12 | 1 (the bo bell, held back) |
 | Sky | `sky-bdaf7cb`, with the skins `sky-bdaf7cb-skins`; now with its south hall. 132,682 triangles near, at most 69,919 in one view | 31, two of them on one stand | none |
@@ -29,7 +29,7 @@ One line for each room of the plan. It is brought up to date with every room tha
 | Lip | drawn | 0 | 8 |
 
 The two landings between the Round and the first storey are `mouth-up-west-79eb221-door` and `mouth-up-east-69b74d6-door`, both with the skins `mouth-up-9dfc062-skins`.
-They do not wait for the Lip. They stay closed until three things are seen in the engine: both flights up to the House, the stairs in the open air, and, on foot, that the doors at the ends not built yet are shut.
+Their floors are accepted and they may open; they do not wait for the Lip. The last walk before the museum opens goes over both on foot and looks at their ends while the next room is still coming.
 
 Archives of panoramas hold only the files `cap-*.npy`; they are laid over those of the bake, which showed some metal as white plaster.
 
