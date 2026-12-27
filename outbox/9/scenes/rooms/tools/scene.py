@@ -786,7 +786,7 @@ def bake(q):
     a = rims(np.where(have[..., None], a, 0), have)
     print("BAKE", a.shape, round(time.time() - t, 1), "s", "percentiles", np.percentile(a[a.sum(2) > 0], [5, 50, 95, 99.9]).round(3), flush=True)
     np.save(BELLS / "shapes" / ME / "light-raw.npy", a.astype(np.float16))
-    for (tr, old, k), o in zip(undo, objs):
+    for (tr, old, k), o in reversed(list(zip(undo, objs))):            # backwards: a skin and its narrow pieces share one material, which was wrapped twice
         tr.links.new(old, k.inputs[0])
         o.data.uv_layers.active = o.data.uv_layers["UVMap"]
     c.use_adaptive_sampling, c.use_denoising = True, True

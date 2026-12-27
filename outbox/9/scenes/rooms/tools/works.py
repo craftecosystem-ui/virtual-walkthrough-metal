@@ -12,7 +12,13 @@ import tempfile
 import zipfile
 from pathlib import Path, PurePosixPath
 
-from form import BELLS, LISTED, TOOLS
+from form import BELLS, TOOLS
+
+try:
+    from form import LISTED
+except ImportError:                                     # the form.py of an older bake whose panoramas are drawn again
+    from form import WORKS
+    LISTED = {r: list(v.values()) for r, v in WORKS.items()}
 
 MOST = 80 * 2 ** 20
 DAMAGED = {

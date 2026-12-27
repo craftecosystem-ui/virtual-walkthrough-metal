@@ -1,8 +1,8 @@
-"""The panoramas of a kept bake drawn again under another sky, nothing else: its shapes, lamps and stored light stay. The workflow `metal panoramas` calls this.
+"""The panoramas of a kept bake drawn again, under its own or another sky, nothing else: its shapes, lamps and stored light stay. The workflow `metal panoramas` calls this.
 python panoramas.py list <bake.zip> <job.json> <cap-1 cap-3 ...|"">    which of the bake's panoramas, one line of JSON
 python panoramas.py job <job.json> <sky file|"">                       the bake's own job.json, made ready for panoramas alone
 python panoramas.py same <bake.zip> <room.glb>                         refuses shapes that are not those of the bake
-python panoramas.py pack <bake.zip> <folder of cap-*.npy> <sky file|""> <folder>"""
+python panoramas.py pack <bake.zip> <folder of cap-*.npy> <sky file|""> <folder> [anew]   "anew" also packs without a sky file, as <bake>-panoramas.zip"""
 import hashlib
 import io
 import json
@@ -25,7 +25,7 @@ def choose(bake, job, want):
     room, _ = inside(bake)
     have = [q["file"] for q in job.get("captures", [])]
     held = [q["file"] for q in room["captures"]]
-    names = [f"{w.removesuffix('.npy')}.npy" for w in want.split()] or have
+    names = [f"{w.removesuffix('.npy')}.npy" for w in want.split()] or [n for n in have if n in held]      # a bake may draw one more than its room keeps
     lack = [n for n in names if n not in have or n not in held]
     if lack or not names:
         raise SystemExit(f"{room['id']}: no such panorama in this bake: {', '.join(lack) or 'none at all'}; it has {', '.join(held)}")
@@ -68,7 +68,7 @@ def beside(old, new):
     return f"mean {a.mean():.3f} -> {b.mean():.3f}, changed: " + ", ".join(say)
 
 
-def pack(bake, folder, sky, to):
+def pack(bake, folder, sky, to, anew=""):
     room, read = inside(bake)
     me, caps = room["id"], sorted(Path(folder).rglob("cap-*.npy"))
     held = {q["file"] for q in room["captures"]}
@@ -81,15 +81,15 @@ def pack(bake, folder, sky, to):
             raise SystemExit(f"{me}: {p.name} is not a good panorama")
         lines.append(f"{p.name}: {beside(np.load(io.BytesIO(read(p.name)), allow_pickle=False), new)}")
     say = "\n".join(lines)
-    if not sky:
+    if not sky and anew != "anew":
         return f"{say}\nthe old sky, so nothing is packed: this run only shows how near a second drawing comes to the bake"
     to = Path(to)
     to.mkdir(parents=True, exist_ok=True)
-    z = to / f"{Path(bake).stem}-{Path(sky).stem}.zip"
+    z = to / f"{Path(bake).stem}-{Path(sky).stem if sky else 'panoramas'}.zip"
     with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as k:
         for p in caps:
             k.write(p, f"{me}/{p.name}")
-        k.writestr(f"{me}/panoramas.json", json.dumps({"bake": Path(bake).stem, "sky": sky, "captures": [p.name for p in caps]}, indent=1))
+        k.writestr(f"{me}/panoramas.json", json.dumps({"bake": Path(bake).stem, "sky": sky or "its own", "captures": [p.name for p in caps]}, indent=1))
     s = hashlib.sha256(z.read_bytes()).hexdigest()
     (to / f"{z.name}.sha256").write_text(f"{s}  {z.name}\n", encoding="utf-8", newline="\n")
     return f"{say}\n{z.name}, {z.stat().st_size / 1e6:.1f} MB, sha256 {s}"
@@ -124,6 +124,9 @@ def test():
         said = pack(z, t / "new", "clouds-2.exr", t / "to")
         assert "down 0.0 %, level 0.0 %" in said and "up 0.0" not in said and sorted(zipfile.ZipFile(t / "to/x-1234567-clouds-2.zip").namelist()) == ["x/cap-1.npy", "x/panoramas.json"]
         assert "nothing is packed" in pack(z, t / "new", "", t / "no") and not (t / "no").exists()
+        assert "x-1234567-panoramas.zip" in pack(z, t / "new", "", t / "anew", "anew") and (t / "anew/x-1234567-panoramas.zip.sha256").exists()
+        spare = job | {"captures": [*job["captures"], {"file": "cap-3.npy"}]}
+        assert choose(z, spare, "") == ["cap-1.npy", "cap-2.npy"] and refused(choose, z, spare, "cap-3")
         np.save(t / "new/cap-9.npy", new)
         assert refused(pack, z, t / "new", "clouds-2.exr", t / "to")
     print("panoramas.py: other shapes and unknown panoramas are refused, the rest is packed beside its bake")
