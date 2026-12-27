@@ -121,6 +121,7 @@
     { "from": "metal-works-2", "zip": "round.zip", "sha256": "5d697f73fed76375a446868aacfa38c9c14d999f7f64cde7c52a1b35e054b43f" },
     { "from": "metal-works-2", "zip": "round-2.zip", "sha256": "d3301a64ab6ea8391a0d0ec3024b1f3f5e8058922f1262c183fd202514fb41a4", "without": { "a84c35cb.far.glb": "the drum is held, it is not to be shown" } },
     { "from": "metal-works-2", "zip": "near-1.zip", "sha256": "a209aa3cd69b47a9060efa49cad33be40adadf619408baf106069d58f648d944" },
+    { "from": "metal-works-2", "zip": "near-thin-2.zip", "sha256": "3138f7c4e37923f6d069816ba18b516ce37cab518b9983216af6840fb52ddd84" },
     { "from": "metal-works-2", "zip": "finest-05ba93c6.zip", "sha256": "545b76fe2ce0ec08ef3dd794b31e7e8738856b753b2b4aca56fec091ca1afc68" }
   ],
   "names": { "si-c7c58ff8": "si-c7c58" },
