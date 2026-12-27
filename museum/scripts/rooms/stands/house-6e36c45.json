@@ -38,6 +38,7 @@
  },
  "house-east-11": {
   "top": 1.174,
+  "work": "14a7a1ef",
   "turn": 270.0
  },
  "house-east-12": {
@@ -47,6 +48,7 @@
  },
  "house-east-13": {
   "top": 1.114,
+  "work": "1fc19c7f",
   "turn": 248.11
  },
  "house-east-14": {
@@ -123,6 +125,7 @@
  },
  "house-west-4": {
   "top": 1.138,
+  "work": "0e9a98a3",
   "turn": 24.34
  },
  "house-west-10": {
