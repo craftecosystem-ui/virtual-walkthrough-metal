@@ -1,5 +1,6 @@
 """House: a home at evening. Seven bays a side, each under half a beaten bowl."""
 from lib import *
+import north
 import swing
 from rooms import grid, moved, ring
 
@@ -506,7 +507,7 @@ class House(Ring):
 
     def stands(self):
         for s in stands(ID):
-            if s["id"] in self.tops or s["id"] in self.open_:
+            if s["id"] in self.tops or s["id"] in self.open_ or s["id"] == "house-herald-north":
                 continue
             R, h = .44, 1.0
             q = [(R * .92, 0), (R * .96, .03), (R * .90, .07), (R * .70, .12), (R * .62, .20), (R * .66, h * .42), (R * .84, h * .66), (R * .98, h * .82), (R, h * .90), (R * .90, h * .955), (R * .93, h - .012), (R * .92, h)]
@@ -530,14 +531,19 @@ class House(Ring):
             self.hall(south)
         self.swings()
         self.stands()
-        hull = {"axis": [0, 0], "profile": [[21.8, 0], [21.6, 3.6], [18.6, 5.7], [15, 5.9], [11.3, 4.25]]}
+        (work, *others), self.more["blocked"] = north.north(self)  # last, so that its lamps stand at the end of the list
+        self.more["blocked"] = [{**q, "floor": self.Y} for q in self.more["blocked"]]
+        lion = next(q for q in stands(ID) if q["id"] == "house-herald-north")
+        lion["x"], lion["z"] = work["x"], work["z"]
+        self.tops[lion["id"]], self.turns[lion["id"]] = {"top": work["y"]}, -rad(work["turn"])
+        hull = {"axis": [0, 0], "profile": [[r, round(self.Y + y, 3)] for r, y in [[21.8, 0], [21.6, 3.6], [18.6, 5.7], [15, 5.9], [11.3, 4.25]]]}  # heights of the museum, not of the floor
         Y = self.Y
         # where a panorama serves what stands round it: both halls, before the four swings across the way, before the two great fires
         self.more["panoramas"] = [{"name": n, "at": [round(float(v), 3) for v in (p[0], Y + 1.62, p[1])], "reach": reach} for n, p, reach in (("north hall", polar(16.0, 0.0), 4.5), ("south hall", polar(16.0, np.pi), 4.5), *((f"{side} {what}", polar(r, s * rad(a)), reach) for side, s in (("east", 1), ("west", -1)) for what, a, r, reach in (("swing by the north door", 24.5, 15.0, 5.5), ("great fire", 90.0, 15.6, 7.0), ("swing by the south door", 155.5, 15.0, 5.5))))]
         caps = [{"file": f"cap-{i + 1}.npy", **q} for i, q in enumerate(self.more["panoramas"])]
         self.more["expose"] = 0  # the exposure of the drawings, for the engine to show the same
         self.more["polished"] = {"skins": [f"{ID}-floor", f"{ID}-floorband", f"{ID}-strip"], "y": Y}  # what the mirror of the floor lies on
-        return self.finish(hull, caps, self.plain())
+        return self.finish(hull, caps, self.plain() + (others if json.loads((HERE / "../rooms/house/job.json").read_text(encoding="utf-8")).get("quiet") else []))  # in a drawing the small temple lion too
 
 
 def build():

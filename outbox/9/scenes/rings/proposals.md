@@ -159,3 +159,7 @@ All but three from `catalogue/catalogue.json` (the bill-hook from Bangladesh, th
 | field-herald-south | Watering can 2 | 1998 | Bulgaria | height 30 cm, diameter 21 cm (spout) | CC0 1.0 | https://sketchfab.com/3d-models/3ef6b5739d4f4aff8bdafe7498150d04 |
 
 49 works on 48 stands; 0 stands still want a work.
+
+## Later, no work yet
+
+- House, north hall: the wall on both sides of the door is bare and the red floor before it is empty. One idea: a long shelf, or a hanging row of household brass, on that wall. The middle of the floor stays free for the walk.
