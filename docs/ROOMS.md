@@ -11,7 +11,7 @@ One line for each room of the plan. It is brought up to date with every room tha
 | Gold | `gold-9a7034b` | 11 | none |
 | Copper | `copper-6ee3cbb` | 11 | none |
 | Brass | `brass-aa2724c`, with the panoramas `brass-aa2724c-panoramas` | 11 | none |
-| Thread | `thread-7bdfe11-round-check-open`, with the skins of `thread-7bdfe11` | 15 | none |
+| Thread | `thread-7bdfe11-round-check-open`, with the skins `thread-7bdfe11-check-open-skins` | 15 | none |
 | Bidri | `bidri-abd9947-round`, with the skins `bidri-abd9947-skins`; the new panorama is inside | 11 | none |
 | Bronze | `bronze-017c8ee` | 13 | none |
 | Iron | `iron-2007665` | 12 | none |
