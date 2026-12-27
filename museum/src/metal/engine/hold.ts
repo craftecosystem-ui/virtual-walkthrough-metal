@@ -1,7 +1,11 @@
 const ROOM = 0.95
 
-/** Whether a room may be fetched. `freed`: the bytes it gave back when it was cleared for want of memory, 0 if it never was. Fetched only ahead of the visitor, it waits until it fits again with a margin; as soon as it is seen or entered it comes at once. */
-export const mayFetch = (freed: number, ahead: boolean, held: number, most: number) => !freed || !ahead || held + freed < most * ROOM
+/** What a room is reckoned at that has not been here yet, bytes. */
+const FIRST = 48 * 1048576
+/** Whether a room may be fetched. `freed`: the bytes it gave back when it was cleared for want of memory, 0 if it never was. Fetched only ahead of the visitor, it waits until it fits with a margin; as soon as it is seen or entered it comes at once. */
+export const mayFetch = (freed: number, ahead: boolean, held: number, most: number) => !ahead || held + (freed || FIRST) < most * ROOM
+/** Whether room has to be made now: before a further one comes, not only once nothing more is on its way. */
+export const tight = (held: number, most: number) => held + FIRST >= most * ROOM
 /** How many flights of stairs are fetched before anybody looks into them. */
 export const FLIGHTS = 2
 const FLIGHT = /-up-(?:east|west)/, LANDING = /^[a-z]+-(?:north|south)$/

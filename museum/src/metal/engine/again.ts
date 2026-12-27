@@ -1,6 +1,8 @@
 
 const PAUSES = [400, 1200, 3000]
 const SILENT = 15000, QUEUED = 45000
+/** A file that is not there is asked for twice more: a store that has just been filled may not know it everywhere yet. */
+const GONE = 2
 
 export interface Asking {
   /** Only these bytes of the file: from the first up to, but not with, the second. The whole file may come all the same: `from` of the answer says so. */
@@ -55,7 +57,7 @@ async function asked(url: string, o: Asking) {
   const pauses = o.pauses ?? PAUSES; let hangs = 0
   for (let k = 0; ; k++) {
     if (o.signal?.aborted) throw ended(o.signal)
-    try { return await once(url, o, k > 0) } catch (e) { if (o.signal?.aborted || !(e instanceof Lost) || !e.passing || k >= pauses.length || (e.mute && ++hangs >= (o.hangs ?? Infinity))) throw e }
+    try { return await once(url, o, k > 0) } catch (e) { if (o.signal?.aborted || !(e instanceof Lost) || k >= (e.passing ? pauses.length : Math.min(GONE, pauses.length)) || (e.mute && ++hangs >= (o.hangs ?? Infinity))) throw e }
     await pause(pauses[k] * (1 + 0.3 * Math.random()), o.signal)
   }
 }
@@ -65,6 +67,15 @@ async function fetched(url: string, o: Asking = {}) {
   try { return await asked(url, { ...o, signal: stop.signal }) } finally { clearTimeout(bell); o.signal?.removeEventListener('abort', off) }
 }
 
+/** No wait without an end: what neither comes nor fails, a worker that died with its task, is given up after `ms`. */
+export async function within<T>(ms: number, p: Promise<T>, what: string): Promise<T> {
+  let bell: ReturnType<typeof setTimeout> | undefined; const end = new Promise<never>((_, no) => { bell = setTimeout(() => no(new Error(`${what} took longer than ${ms / 1000} seconds`)), ms) })
+  try { return await Promise.race([p, end]) } finally { clearTimeout(bell) }
+}
+/** So long a file that is here may take to be read. */
+export const READ = 60000
+/** What lies packed in a file of ours. */
+export const unzipped = async (url: string, o?: Asking): Promise<ArrayBuffer> => { const b = await bytes(url, o); return within(READ, new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), url) }
 export const bytes = async (url: string, o?: Asking): Promise<ArrayBuffer> => (await fetched(url, o)).body
 export const part = async (url: string, from: number, to: number, o?: Asking): Promise<{ from: number; b: Uint8Array }> => { const r = await fetched(url, { ...o, only: [from, to] }); return { from: r.from, b: new Uint8Array(r.body) } }
 export const json = async <T>(url: string, o?: Asking): Promise<T> => JSON.parse(new TextDecoder().decode(await bytes(url, o))) as T
@@ -73,4 +84,4 @@ export async function image(url: string, o?: Asking): Promise<HTMLImageElement> 
   const at = URL.createObjectURL(await blob(url, o)), i = new Image()
   try { i.src = at; await i.decode(); return i } finally { URL.revokeObjectURL(at) }
 }
-export const parsed = async <T>(by: { parseAsync(b: ArrayBuffer, path: string): Promise<T> }, url: string, o?: Asking): Promise<T> => by.parseAsync(await bytes(url, o), url.slice(0, url.lastIndexOf('/') + 1))
+export const parsed = async <T>(by: { parseAsync(b: ArrayBuffer, path: string): Promise<T> }, url: string, o?: Asking): Promise<T> => { const b = await bytes(url, o); return within(READ, by.parseAsync(b, url.slice(0, url.lastIndexOf('/') + 1)), url) }

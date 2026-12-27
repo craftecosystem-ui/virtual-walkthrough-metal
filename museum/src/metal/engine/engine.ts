@@ -23,6 +23,8 @@ import { Post } from './post'
 import { Ready } from './ready'
 import { Sky } from './sky'
 import { get, set, type Hour, type Tier } from './state'
+import { lastByte } from './again'
+import { goOn, Patience, without } from './without'
 import { Visitor } from './visitor'
 import { percent, SAY, SLOW } from './cover'
 import { Works, type Placed } from './works'
@@ -83,6 +85,10 @@ export class Engine {
   private times: number[] = []
   private dead = false
   private stocked = false
+  private patience = new Patience()
+  private over = false
+  /** What the visitor goes on without, by its address. Empty, or something is at fault. */
+  readonly without = without
   private dark = 0
   private paused = false
   private blank = false
@@ -216,7 +222,7 @@ export class Engine {
   frame(step?: number) {
     if (this.paused && step === undefined) { this.clock.update(); return }
     this.clock.update(); const real = this.clock.getDelta(), t0 = performance.now(), s = get(), at = this.flight || s.zone
-    const lack = this.stocked && step === undefined && !this.film.playing && (this.works.bare([at]) || !this.house.there(at, this.sightIn(at))), dt = step ?? (lack ? 0 : Math.min(0.05, real))
+    const waits = this.stocked && step === undefined && !this.film.playing && (this.works.bare([at]) || !this.house.there(at, this.sightIn(at))), ended = this.patience.ended(waits, at, waits ? this.house.share(at, this.sightIn(at)) : 1, lastByte(), t0), lack = waits && !ended; if (ended && !this.over) goOn(`the rest of ${at}`, `nothing more came of ${this.house.awaits(at, this.sightIn(at)).join(', ') || 'its works'}`); this.over = ended; const dt = step ?? (lack ? 0 : Math.min(0.05, real))
     if (lack) { this.post.shut = 0; this.dark ||= t0; const long = t0 - this.dark, slow = long >= SLOW; if (long > SAY) { const share = percent(this.house.share(at, this.sightIn(at))); if (!s.bringing || s.share !== share || s.slow !== slow) set({ bringing: true, share, slow }) } } else { if (this.dark) { this.dark = 0; if (s.bringing) set({ bringing: false, share: null, slow: false }) } if (s.phase === 'walk' && step === undefined && !this.flight && t0 - this.stoodAt > 500) { const v = this.visitor; this.stoodAt = t0; this.stood_ = [v.pos.x, v.pos.z, (v.yaw * 180) / Math.PI, (v.pitch * 180) / Math.PI, v.pos.y] } this.post.shut = step === undefined ? Math.min(1, this.post.shut + dt * 3) : 1 }
     this.gl.info.reset(); this.u.uTime.value = (this.u.uTime.value as number) + (s.still ? 0 : dt)
     this.gong.pace = setting('walking', 'gong')

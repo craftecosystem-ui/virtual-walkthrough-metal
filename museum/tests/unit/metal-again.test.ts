@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import { bytes, json, Lost, part } from '../../src/metal/engine/again'
+import { bytes, json, Lost, part, within } from '../../src/metal/engine/again'
 
 const quick = [1, 2, 3], good = () => new Response('{"a":1}', { headers: { 'content-length': '7' } }), refused = () => Promise.reject(new TypeError('Failed to fetch'))
 const line = (...says: (() => Response | Promise<Response>)[]) => { const asked: string[] = []; return { asked, get: (async (u: string) => { asked.push(u); return says[Math.min(asked.length, says.length) - 1]() }) as unknown as typeof fetch } }
@@ -14,6 +14,9 @@ async function timed<T>(t: TestContext, work: () => Promise<T>): Promise<T> {
   try { let over = false; const w = work().finally(() => { over = true }); w.catch(() => {}); for (let ms = 0; !over; ms++) { if (ms > 20000) throw new Error('not done after 20 s of the clock'); await new Promise((f) => setImmediate(f)); clock++; t.mock.timers.tick(1) } return await w } finally { t.mock.timers.reset(); t.mock.restoreAll() }
 }
 
+test('what neither comes nor fails is given up, and what comes in time is handed on', async () => {
+  await assert.rejects(within(20, new Promise(() => {}), 'a picture'), /a picture took longer than/); assert.equal(await within(1000, Promise.resolve(3), 'x'), 3); await assert.rejects(within(1000, Promise.reject(new Error('own')), 'x'), /own/)
+})
 test('what comes at the first question is asked for once and without waiting', async () => {
   const l = line(good), first = json('/a', { ...l, pauses: [1e9] }); assert.equal(l.asked.length, 1, 'the question goes out in the same breath'); assert.deepEqual(await first, { a: 1 }); assert.equal(l.asked.length, 1)
 })
@@ -23,9 +26,10 @@ test('a download lost once, or three times, comes all the same', async () => {
 test('one that is always lost is asked for four times and then given up', async () => {
   const l = line(refused); await assert.rejects(bytes('/a', { ...l, pauses: quick }), (e: Lost) => e instanceof Lost && e.passing && /Failed to fetch/.test(e.message)); assert.equal(l.asked.length, 4)
 })
-test('a server that is busy or broken is asked again; what is not there is not', async () => {
+test('a server that is busy or broken is asked again; for what is not there it is asked three times and no more', async () => {
   for (const n of [429, 500, 503]) { const l = line(status(n), good); assert.deepEqual(await json('/a', { ...l, pauses: quick }), { a: 1 }); assert.equal(l.asked.length, 2) }
-  for (const n of [404, 403, 410]) { const l = line(status(n), good); await assert.rejects(bytes('/a', { ...l, pauses: quick }), (e: Lost) => e.status === n && !e.passing); assert.equal(l.asked.length, 1) }
+  for (const n of [404, 403, 410]) { const l = line(status(n)); await assert.rejects(bytes('/a', { ...l, pauses: quick }), (e: Lost) => e.status === n && !e.passing); assert.equal(l.asked.length, 3) }
+  const late = line(status(404), good); assert.deepEqual(await json('/a', { ...late, pauses: quick }), { a: 1 })
 })
 test('a body that breaks off, or ends too soon, is lost; a whole one is put together from its pieces', async () => {
   const off = body(['{"a"'], (c) => setTimeout(() => c.error(new TypeError('network error')), 2)), short = body(['{"a"'], (c) => c.close(), { 'content-length': '7' })
