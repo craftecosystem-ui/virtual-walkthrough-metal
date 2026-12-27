@@ -1,0 +1,7 @@
+/* The bowl. What all games share is in ../games.css */
+.gr-glow { display: flex; align-items: center; gap: 9px; font-weight: 500; } .gr-glow i { flex: none; width: 15px; height: 15px; border-radius: 50%; background: #3a2620; box-shadow: 0 0 0 1px var(--line); } .gr-glow[data-glow='ready'] i { background: #c9361a; } .gr-glow[data-glow='over'] i { background: #ff9a2e; }
+.gr-spring { display: grid; gap: 6px; } .gr-spring i { background: #8a5a35; } .gr-spring[data-high] i { background: #b3261e; }
+.gr-now { display: grid; grid-template-columns: 38px 1fr; gap: 12px; align-items: start; min-height: 3.9em; } .gr-now svg { width: 38px; height: 38px; } .gr-now circle { fill: none; stroke: var(--line); stroke-width: 5; } .gr-now circle + circle { stroke: var(--lamp); }
+.gr-shape { margin: 0; display: grid; gap: 6px; } .gr-shape svg { width: 100%; height: auto; display: block; } .gr-shape path { fill: none; stroke: var(--text); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } .gr-shape path:first-child { opacity: .2; stroke-width: 1.3; } .gr-shape line { stroke: var(--lamp); stroke-width: .9; stroke-dasharray: 3 2.4; } .gr-shape figcaption { font-size: .84rem; line-height: 1.35; color: var(--soft); }
+.gr-hold { touch-action: none; }
+@media (max-width: 760px) { .gr-shape figcaption { display: none; } .gr-shape { max-width: 190px; } .gr-now { min-height: 2.8em; } }
