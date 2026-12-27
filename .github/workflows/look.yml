@@ -11,7 +11,7 @@ on:
       run: { type: string, default: '' }
       rooms: { type: string, default: 'copper,brass,gold,fire' }
       quality: { type: string, default: medium }
-      parts: { type: string, default: '["views-1-3", "views-2-3", "views-3-3", "own-1-2", "own-2-2", "opens"]' }
+      parts: { type: string, default: '["opens", "views-1-3", "views-2-3", "views-3-3", "own-1-2", "own-2-2"]' }
       first: { type: string, default: '' } # rooms whose pictures are handed over before all others, on High and Medium
   workflow_dispatch:
     inputs:
@@ -26,7 +26,7 @@ on:
         default: medium
       parts:
         description: which looks
-        default: '["views-1-3", "views-2-3", "views-3-3", "own-1-2", "own-2-2", "opens", "times", "home", "tongues", "width"]'
+        default: '["opens", "views-1-3", "views-2-3", "views-3-3", "own-1-2", "own-2-2", "times", "home", "tongues", "width"]'
 
 permissions:
   contents: read
@@ -81,8 +81,8 @@ jobs:
         # width: the open sky and a crossing on High, with and without the narrower shared highlight of smooth skins
         # views-1-3 is the first of three shares of the rooms, so that no job holds a Mac longer than 40 minutes; plain "views" and "own" are all of them
         # few Macs run at once: every packing gets those that decide, the one that is walked and released gets all of them
-        # (rooms.yml hands them over as parts: '["views-1-3", "views-2-3", "views-3-3", "own-1-2", "own-2-2", "opens", "times", "home", "tongues", "width"]')
-        part: ${{ fromJSON(inputs.parts || '["views-1-3", "views-2-3", "views-3-3", "own-1-2", "own-2-2", "opens"]') }}
+        # (rooms.yml hands them over as parts: '["opens", "views-1-3", "views-2-3", "views-3-3", "own-1-2", "own-2-2", "times", "home", "tongues", "width"]')
+        part: ${{ fromJSON(inputs.parts || '["opens", "views-1-3", "views-2-3", "views-3-3", "own-1-2", "own-2-2"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
