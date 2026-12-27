@@ -10,6 +10,7 @@ export function list(): List
 export function archives(l: Pick<List, 'rooms' | 'works'>): Archive[]
 export function faults(l: Omit<List, 'far'>): string[]
 export function compared(l: Omit<List, 'far'>, there: Record<string, Asset[]>): { wrong: string[]; notes: string[] }
+export function nearOnly(files: readonly string[]): string[]
 export function trianglesOf(glb: Buffer): number
 export function heavyFar(counts: Record<string, number>, far: Far): { id: string; triangles: number; most: number }[]
 export function wanted(pieces: readonly { id: string; title: string; slot: string; model: string }[], dims: Record<string, { alone?: boolean }>, have: ReadonlySet<string> | ReadonlyMap<string, string>): { files: string[]; missing: Missing[] }

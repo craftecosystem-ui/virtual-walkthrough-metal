@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import * as THREE from 'three'
+import { doorway, dusk, duskOf, dusky } from '../../src/metal/engine/dusk'
+
+test('the doorway of a room on its way is dark at once and softly gone when the room is there', () => {
+  assert.equal(dusk(0, false, 0.016), 1); let k = 1, n = 0; while (k > 0 && n < 100) { const was = k; k = dusk(k, true, 0.05); assert.ok(k < was && was - k < 0.1); n++ } assert.ok(n > 8 && n < 20); assert.equal(dusk(1, true, 0.016, true), 0, 'who asked for no movement sees none')
+})
+test('a bell and an inner room are dark, the open air and the pit of the lift are not', () => {
+  const open = (id: string) => ['causeway', 'cross-0'].includes(id); assert.ok(dusky('cross-0', 'iron', open)); assert.ok(dusky('here', 'hall', open)); assert.ok(!dusky('iron', 'cross-0', open)); assert.ok(!dusky('cross-4', 'causeway', open)); assert.ok(!dusky('round', 'gong', open))
+})
+test('it fills the opening that the frame leaves free, and none where a wall stands', () => {
+  // a wall of 6 by 4 m with an opening of 2 by 3 m
+  type C = [number, number, number]; const wall = (l: [number, number, number, number][]) => (take: (a: C, b: C, c: C) => void) => { for (const [x0, x1, y0, y1] of l) { take([x0, y0, 0], [x1, y0, 0], [x1, y1, 0]); take([x0, y0, 0], [x1, y1, 0], [x0, y1, 0]) } }
+  const end = { from: 'a', to: 'b', at: [0, 0] as [number, number], out: [0, 1] as [number, number], wide: 2 }, c = doorway(end, 0, wall([[-3, -1, 0, 4], [1, 3, 0, 4], [-1, 1, 3, 4]]))!
+  const x = c.filter((_, i) => i % 3 === 0), y = c.filter((_, i) => i % 3 === 1); assert.ok(Math.abs(Math.max(...x) - 1) < 0.1 && Math.abs(Math.min(...x) + 1) < 0.1, `${x}`); assert.ok(Math.abs(Math.max(...y) - 3) < 0.1, `${y}`); assert.equal(doorway(end, 0, wall([[-3, 3, 0, 4]])), null)
+  const m = duskOf(c, 'b', new THREE.Matrix4()); assert.equal(m.userData.dusk, 'b'); assert.equal((m.material as THREE.RawShaderMaterial).depthWrite, false)
+  assert.match(readFileSync('src/metal/engine/house.ts', 'utf8'), /m\.userData\.dusk\) \{ const k/)
+})

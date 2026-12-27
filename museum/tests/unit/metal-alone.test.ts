@@ -5,7 +5,8 @@ import { Document, NodeIO } from '@gltf-transform/core'
 import { EXTMeshoptCompression } from '@gltf-transform/extensions'
 import { MeshoptDecoder } from 'meshoptimizer'
 import { trianglesOf } from '../../scripts/deploy/gather.mjs'
-import { lightGrain, lightOf } from '../../scripts/pieces/light.mjs'
+import { lightGrain } from '../../scripts/pieces/grain.mjs'
+import { lightOf } from '../../scripts/pieces/light.mjs'
 import { stepOf } from '../../src/metal/engine/step'
 
 const src = (f: string) => fs.readFileSync(f, 'utf8'), dims = JSON.parse(src('src/metal/content/dims.json')) as Record<string, { w: number; h: number; d: number; fine: number[]; alone?: boolean }>

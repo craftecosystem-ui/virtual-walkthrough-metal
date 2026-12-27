@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { oldPlaces } from '../plan/moving.mjs'
 import { heldBack, licenceFaults, licenceOf } from './licence.mjs'
-import { lightGrain } from './light.mjs'
+import { lightGrain } from './grain.mjs'
 import { leftOut } from './rests.mjs'
 import { ownOf, ownerless } from './rows.mjs'
 

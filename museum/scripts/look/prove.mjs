@@ -6,7 +6,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { unproven } from '../deploy/gather.mjs'
-import { lightGrain } from '../pieces/light.mjs'
+import { lightGrain } from '../pieces/grain.mjs'
 
 const read = (f) => JSON.parse(fs.readFileSync(f, 'utf8'))
 /** The lists with the works `ids` of a run entered; one that was entered before gives way. */
