@@ -64,5 +64,5 @@ test('two works on one stand: the second has its own place, in the measure of th
 test('a shelf for a work still to come stays empty and does not name it', () => { const r = unnamed({ a: { top: 1.4, place: { file: '8181fe0d', at: [1, 2, 3] } } } as never, []) as Record<string, object>; assert.deepEqual(r, { a: { top: 1.4 } }) })
 test('a second work may be told without a word of its own round it, as its maker wrote it', () => {
   const got = levelled({ 'body-east-24': { top: 1.16, small: { file: 'a', at: [11.7865, 1.16, 4.5742], turn: 93.23 }, second: { file: 'b', at: [11.7797, 1.16, 4.4544], turn: 93.23 } } }, { 'body-east-24': 40.4 })
-  assert.deepEqual(got['body-east-24'], { top: 1.16, at: [11.7865, 4.5742], turn: 93.23, work: 'a', open: true, second: { work: 'b', at: [11.7797, 41.56, 4.4544], turn: 93.23 } })
+  assert.deepEqual(got!['body-east-24'], { top: 1.16, at: [11.7865, 4.5742], turn: 93.23, work: 'a', open: true, second: { work: 'b', at: [11.7797, 41.56, 4.4544], turn: 93.23 } })
 })

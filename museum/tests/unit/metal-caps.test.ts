@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict'
-import fs from 'node:fs'
 import { test } from 'node:test'
 import { capFaults, capOf, capsOf, pairOf, thirdOf, type Cap } from '../../src/metal/engine/caps'
 import { LOOK } from '../../src/metal/engine/metal'
