@@ -27,7 +27,7 @@ not the scan of a real sword, and its title says so.
 | Bidri Bell | 12 | 11 | 1 | 0 | 1 |
 | Silver Bell | 23 | 22 | 1 | 0 | 0 |
 | Gold Bell | 11 | 5 | 6 | 0 | 0 |
-| Lamp | 38 | 29 | 9 | 0 | 24 |
+| Lamp | 49 | 31 | 18 | 0 | 33 |
 | The Dancer, crown | 12 | 12 | 0 | 0 | 6 |
 | House | 48 | 26 | 22 | 0 | 8 |
 | Market | 87 | 17 | 70 | 0 | 3 |
@@ -38,7 +38,7 @@ not the scan of a real sword, and its title says so.
 | Voice | 48 | 13 | 35 | 0 | 14 |
 | Round | 12 | 6 | 3 | 3 | 2 |
 | Lip | 26 | 16 | 9 | 1 | 4 |
-| **All** | **554** | **288** | **262** | **4** | **85** |
+| **All** | **565** | **290** | **271** | **4** | **94** |
 
 <!-- /works:count -->
 
@@ -315,6 +315,15 @@ Name the author, link the licence, say what was changed. These are the works und
 | Body | [The Aranäs helmet](https://zenodo.org/records/18860514) | National Historical Museums, Thomas Eriksson | Swedish History Museum, Stockholm |
 | Bronze Bell | [Horus as a falcon](https://zenodo.org/records/18949215) | The Hunt Museum | The Hunt Museum, Limerick |
 | Lip | [Bird-headed guardian with a prayer wheel](https://sketchfab.com/3d-models/5374b8d044b34bf6b9bdc2f3d70e8820) | 3Dystopia | Owner not named |
+| Lamp | [Lamp with a rim of petals](https://sketchfab.com/3d-models/988a93d085f34f2eae98b97968dfccc5) | NirmAtR | Owner not named |
+| Lamp | [Oil lamp with a picture plate](https://sketchfab.com/3d-models/a4525afe88d54fa2a2609d0161c9065c) | Perspectiv | Owner not named |
+| Lamp | [Lamp shrine with Ganesha](https://sketchfab.com/3d-models/c1036dba53e04db18d3406a825d958e2) | Perspectiv | Owner not named |
+| Lamp | [Devi](https://sketchfab.com/3d-models/c32f146cbeee475c9b8239a864f080ef) | anhdung19792019 | Owner not named |
+| Lamp | [Shiva and Parvati](https://sketchfab.com/3d-models/7d4b9b9b0cf646c69b79f6b697067014) | Premananda | Owner not named |
+| Lamp | [Chenrezig](https://sketchfab.com/3d-models/dd7ed6c26728404d89f8f9a44eee6b0f) | episch3096 | Owner not named |
+| Lamp | [Guru Rinpoche](https://sketchfab.com/3d-models/d329a9419c9047679762b032d00e0ec3) | episch3096 | Owner not named |
+| Lamp | [Manjushri with the sword](https://sketchfab.com/3d-models/c697cf99fd7a4d779991c3c12915fa4d) | episch3096 | Owner not named |
+| Lamp | [Bhairava](https://sketchfab.com/3d-models/967d3399cbe1492e998a6e6bb4f1467d) | robert.jackisch | National Museum of Nepal, Kathmandu |
 
 <!-- /works:by -->
 
