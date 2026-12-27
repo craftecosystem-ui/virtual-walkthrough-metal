@@ -6,7 +6,7 @@ import sizes from '../content/dims.json'
 import * as P from '../world/plan'
 import type { Piece } from '../world/collection'
 import { BESIDE } from '../world/beside'
-import { BELOW, blocksOf, footOf, larger, layOut, propOf, roomOver } from '../world/cases'
+import { BELOW, blocksOf, larger, layOut, propOf, roomOver, underOf } from '../world/cases'
 import { RESTS } from '../world/rests'
 import { rounds, standOf } from '../world/stand'
 import { placesOf, plainId, twinId } from '../world/twins'
@@ -96,7 +96,7 @@ export class Works {
       if (!q) { q = this.made(pc, slot, work.finish); q.fine = q.fine.map((v) => v * b.scale) as Placed['fine']; q.root.name = id; this.large.set(id, q) }
       q.piece = pc; q.slot = slot; if (d) this.size(q, d.w, d.h, d.d); this.turn(q, 0)
     }
-    for (const f of BESIDE.feet ?? []) { const id = `${f.of}_`, q = this.placed.get(f.of); this.unprop(id); if (q) this.props.set(id, this.prop(q, q.slot, [footOf(f, q.slot)])) }
+    for (const f of BESIDE.feet ?? []) { const id = `${f.of}_`, q = this.placed.get(f.of); this.unprop(id); if (q) this.props.set(id, this.prop(q, q.slot, [underOf(f, q.slot)])) }
     for (const [id, q] of this.large) if (!keep.has(id)) { this.drop(q); this.large.delete(id); this.unprop(id) }
   }
   private prop(q: Placed, s: P.Slot, boxes: Parameters<typeof blocksOf>[1]) {

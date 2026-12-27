@@ -135,7 +135,7 @@ export function propOf(e: Enlarged, w: Lying): Box[] {
   return [{ c: [x, foot / 2, (z0 + z1) / 2], axes: SAME.map((r) => [...r]), half: [(wide * FOOT) / 2, foot / 2, (z1 - z0) / 2] }, { c: [x, n[1] * back + u[1] * m, n[2] * back + u[2] * m], axes: [[1, 0, 0], u, n], half: [Math.max(0.012, wide * STRUT.wide) / 2, (to - from) / 2, STRUT.thick / 2] }]
 }
 /** The foot as it leans with its work, whose lowest point stands a millimetre deep in it. `hold`: how the work lies on its stand. */
-export const footOf = ({ size }: Foot, { pose = SAME.map((r) => [...r]), shift = [0, 0, 0] }: { pose?: number[][]; shift?: number[] }): Box => { const y = 0.001 - size[1] / 2; return { c: [0, 1, 2].map((k) => pose[k][1] * y + shift[k]), axes: [0, 1, 2].map((k) => pose.map((r) => r[k])), half: size.map((v) => v / 2) } }
+export const underOf = ({ size }: Foot, { pose = SAME.map((r) => [...r]), shift = [0, 0, 0] }: { pose?: number[][]; shift?: number[] }): Box => { const y = 0.001 - size[1] / 2; return { c: [0, 1, 2].map((k) => pose[k][1] * y + shift[k]), axes: [0, 1, 2].map((k) => pose.map((r) => r[k])), half: size.map((v) => v / 2) } }
 export const stepOf = (s: Step): Box => ({ c: [s.at[0], s.at[1] + s.size[1] / 2, s.at[2]], axes: SAME.map((r) => [...r]), half: s.size.map((v) => v / 2) })
 /** Boxes of a case as triangles in the museum, with uv in metres. */
 export function blocksOf(stand: Cased, boxes: readonly Box[]) {

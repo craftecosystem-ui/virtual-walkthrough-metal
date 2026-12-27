@@ -1,12 +1,14 @@
 /**
  * Every room as its maker drew it, path by path, and beside it the engine's picture on High from the same camera.
- *   node scripts/look/beside.mjs fetch <drawn>                    the drawn pictures of the entered bakes, from the run that made each (kept there for three days); GH_TOKEN reads them
+ *   node scripts/look/beside.mjs fetch <drawn>                    the drawn pictures of the entered bakes, out of the release metal-baked (<room>-<bake>-pictures.zip)
  *   node scripts/look/beside.mjs draw <address> <drawn> <out>     the engine's pictures and one sheet: door left, middle right
  * ROOMS: only these; PART: which of them, as 2/3. Under each picture its median brightness and the share that is burnt out; under a pair how far they are apart.
  * A drawing shows the room with the lamps of the bake. Where the lamps were listed anew since then (scripts/rooms/beams), the sheet says so.
  */
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import sharp from 'sharp'
@@ -34,18 +36,14 @@ function chosen() {
   const all = Object.entries(json('scripts/deploy/sources.json').rooms).filter(([id, r]) => /^[0-9a-f]{7,}$/.test(r.bake) && !['outside', 'crossings', 'shaft-mouth'].includes(id)).map(([id]) => id), asked = (process.env.ROOMS ?? '').split(/[ ,]+/).filter(Boolean), l = asked.length ? all.filter((r) => asked.includes(r)) : all, [k, n] = (process.env.PART || '1/1').split('/').map(Number)
   return l.filter((_, i) => i % n === k - 1)
 }
-const gh = (args, more = {}) => execFileSync('gh', args, { encoding: 'utf8', maxBuffer: 1 << 28, ...more })
+/** The drawings of the entered bakes lie in the release of the bakes, each archive with its sum beside it: <room>/<shot>.png and <room>/cameras.json. */
 async function fetchDrawn(to) {
+  const from = `https://github.com/${REPO}/releases/download/metal-baked`, get = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(`${r.status} for ${u.split('/').pop()}`); return Buffer.from(await r.arrayBuffer()) }
   for (const id of chosen()) try {
-    const sha = JSON.parse(gh(['api', `repos/${REPO}/commits/${json('scripts/deploy/sources.json').rooms[id].bake}`])).sha, shots = JSON.parse(gh(['api', '-H', 'Accept: application/vnd.github.raw', `repos/${REPO}/contents/outbox/9/scenes/rooms/${id}/job.json?ref=${sha}`])).shots, two = pairOf(shots), dir = path.join(to, id); fs.mkdirSync(dir, { recursive: true })
-    for (const { id: run } of JSON.parse(gh(['api', `repos/${REPO}/actions/runs?head_sha=${sha}&per_page=20`])).workflow_runs) {
-      for (const a of JSON.parse(gh(['api', `repos/${REPO}/actions/runs/${run}/artifacts?per_page=100`])).artifacts.filter((x) => x.name.startsWith(`pictures-${id}-`) && !x.expired)) {
-        const hold = fs.mkdtempSync(path.join(to, 'hold-')); gh(['run', 'download', String(run), '-R', REPO, '-n', a.name, '-D', hold])
-        for (const s of two) { const f = fs.readdirSync(hold, { recursive: true }).map(String).find((p) => path.basename(p) === `${s.name}.png`); if (f) fs.copyFileSync(path.join(hold, f), path.join(dir, `${s.name}.png`)) }
-        fs.rmSync(hold, { recursive: true })
-      }
-    }
-    const there = two.filter((s) => fs.existsSync(path.join(dir, `${s.name}.png`))); fs.writeFileSync(path.join(dir, 'shots.json'), JSON.stringify(there)); console.log(there.length === 2 ? 'ok   ' : 'WRONG', id, there.map((s) => s.name).join(' and ') || 'no drawn picture is there')
+    const name = `${id}-${json('scripts/deploy/sources.json').rooms[id].bake}-pictures.zip`, sum = (await get(`${from}/${name}.sha256`)).toString().trim().split(/\s+/)[0], b = await get(`${from}/${name}`), is = createHash('sha256').update(b).digest('hex'); if (is !== sum) throw new Error(`${name} is another file than its sum says`)
+    const hold = fs.mkdtempSync(path.join(os.tmpdir(), 'drawn-')), zip = path.join(hold, 'a.zip'), dir = path.join(to, id); fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(zip, b)
+    execFileSync('unzip', ['-qq', '-j', zip, `${id}/cameras.json`, '-d', hold]); const two = pairOf(JSON.parse(fs.readFileSync(path.join(hold, 'cameras.json'), 'utf8')).shots); execFileSync('unzip', ['-qq', '-o', '-j', zip, ...two.map((s) => `${id}/${s.name}.png`), '-d', dir]); fs.rmSync(hold, { recursive: true })
+    fs.writeFileSync(path.join(dir, 'shots.json'), JSON.stringify(two)); console.log(two.length === 2 ? 'ok   ' : 'WRONG', id, two.map((s) => s.name).join(' and ') || 'no drawn picture is there')
   } catch (e) { console.log(`WRONG ${id}: ${String(e.message ?? e).slice(0, 300)}`) }
 }
 
