@@ -48,7 +48,7 @@ What `check.mjs` tests:
 | Above a sacred work | nobody walks there. Tested for every place kept for one, and for every stand whose work says `"worship": true` in `works.json` |
 | Every work in `works.json` | names its `stand`; a sacred one, or one with the name of a god or a saint, also says whether it is an image made for worship (`"worship"`: true or false) |
 | The outer rings | never touch the building, also while they turn |
-| Works in one view on a ring | at most 14 |
+| Works in one view on a ring | at most 14; up to 17 on the first 5.5 m of the walk inside the east door of the Body, where twelve stand in a row on the first pins |
 
 ## The spaces
 
