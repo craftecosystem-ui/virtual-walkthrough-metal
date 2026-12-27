@@ -43,7 +43,7 @@ import { notBuilt } from '../sutradhar/shown'
 import { outline } from '../world/outline'
 import { blocksOf, stepOf } from '../world/cases'
 import { smaller } from './sharp'
-import { awaitedIn, onlyFarther, seen, shareOf, standFirst, standsIn, under, usable } from './until'
+import { bedGoes, awaitedIn, onlyFarther, seen, shareOf, standFirst, standsIn, under, usable } from './until'
 import { roomMaterial, type Cover, type Lighting } from './metal'
 import { alongOf, nearestOf, Swing, type Ring } from './rings'
 import { get, type Tier } from './state'
@@ -66,7 +66,7 @@ interface Index { rooms: Record<string, PackedRoom>; skins: Record<string, Packe
 interface Points { colour: Picture[]; metres: [number, number]; at: Float32Array; door: number }
 interface Hinge { node: THREE.Object3D; base: THREE.Matrix4; at: THREE.Vector3; axis: THREE.Vector3; turn: number; door: boolean; waits: string | null; open: number; world: THREE.Vector3 }
 interface Gate { node: THREE.Object3D; base: THREE.Matrix4; id: string | null; sunk: number }
-interface Cell { from: number[]; lists: THREE.Object3D[][]; box: THREE.Box3 | null; at: number; ring: Turning | null }
+interface Cell { id: string; from: number[]; lists: THREE.Object3D[][]; box: THREE.Box3 | null; at: number; ring: Turning | null }
 interface Turning { ring: Ring; swing: Swing; nodes: { node: THREE.Object3D; base: THREE.Matrix4 }[]; way: THREE.Matrix4; back: THREE.Matrix4; at: number; along: Float32Array }
 interface Place { id: string; zones: Set<P.ZoneId>; covers: string[]; turn: THREE.Matrix4; root: THREE.Group; /** Seen by the plan, but the core of the great bell stands before it. */ hid?: boolean; deep?: THREE.Mesh[]; light: Lighting; others: Map<number, Lighting>; shapes: THREE.Object3D[]; cells: Cell[]; rings: Turning[]; motion: Motion | null; coals: Fanned[]; shake: Shake | null; wake: { m: Wake; u: Uniforms; x: number; z: number } | null; air: Air; sparks: THREE.Mesh | null; folk: Folk | null; flames: THREE.Mesh | null; glass: Glass | null; steps: THREE.Mesh[]; outer: THREE.Mesh[]; hinges: Hinge[]; gates: Gate[]; tray: THREE.Object3D[]; until: { node: THREE.Object3D; id: string; cell: Cell | null }[]; cubes: Picture[]; rides: boolean; called: number; open: boolean }
 interface Suite { paned?: Uint8Array | null; apart?: Apart; shades?: Record<string, { uShade: { value: THREE.DataArrayTexture }; uShadeAt: THREE.IUniform; uShadeOf: THREE.IUniform }>; ahead?: ReturnType<typeof merged>; id: string; info: PackedRoom; places: Place[]; state: 'away' | 'coming' | 'here'; pictures: Picture[]; light: Picture | null; lightMetres: number; points: Points[]; seen: number; lost: number; box: THREE.Box3; grids: Grid[]; sky: Picture | null; grain: number; solid: number; freed: number; got: number }
@@ -362,7 +362,7 @@ export class House {
     const own = s.info.lists; if (!own) { p.cells = [{ from: lists.map((l) => l.from), lists: p.shapes.map((o) => [o]), box: null, at: -1, ring: null }]; return }
     const cells = new Map<string, Cell>(), v = new THREE.Box3()
     for (const [k, o] of p.shapes.entries()) {
-      o.visible = true; o.traverse((n) => { const m = n as THREE.Mesh; if (!m.isMesh) return; const id = cellOf(named(m.parent)) || cellOf(named(m)) || [named(m.parent), named(m)].find((n) => s.info.turns?.[n]) || ''; let c = cells.get(id); if (!c) cells.set(id, (c = { from: metresOf(id, own), lists: p.shapes.map(() => []), box: new THREE.Box3(), at: -1, ring: null })); m.visible = false; c.lists[k].push(m); if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); c.box!.union(v.copy(m.geometry.boundingBox!).applyMatrix4(new THREE.Matrix4().copy(p.root.matrixWorld).invert().multiply(m.matrixWorld))) })
+      o.visible = true; o.traverse((n) => { const m = n as THREE.Mesh; if (!m.isMesh) return; const id = cellOf(named(m.parent)) || cellOf(named(m)) || [named(m.parent), named(m)].find((n) => s.info.turns?.[n]) || ''; let c = cells.get(id); if (!c) cells.set(id, (c = { id: cellOf(id), from: metresOf(id, own), lists: p.shapes.map(() => []), box: new THREE.Box3(), at: -1, ring: null })); m.visible = false; c.lists[k].push(m); if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); c.box!.union(v.copy(m.geometry.boundingBox!).applyMatrix4(new THREE.Matrix4().copy(p.root.matrixWorld).invert().multiply(m.matrixWorld))) })
     }
     for (const [id, ring] of Object.entries(s.info.turns ?? {})) { const c = cells.get(id); if (!c) continue; c.ring = { ring, swing: new Swing(ring), nodes: c.lists.flat().map((node) => ({ node, base: node.matrixWorld.clone() })), way: new THREE.Matrix4(), back: new THREE.Matrix4(), at: ring.start, along: alongOf(c.lists.find((l) => l.length) ?? [], new THREE.Matrix4().copy(p.root.matrixWorld).invert()) }; p.rings.push(c.ring) }
     p.cells = [...cells.values()]
@@ -378,7 +378,7 @@ export class House {
   private pick(s: Suite, p: Place) {
     const far = reach(this.e.post.scene.height || 720, this.e.camera.fov), eye = this.e.camera.position.clone().applyMatrix4(p.light.uFrame.value as THREE.Matrix4), q = new THREE.Vector3()
     const over = s.info.above !== undefined && eye.y > s.info.above
-    for (const c of p.cells) { const k = over ? c.from.length - 1 : choose(c.from, c.ring ? nearestOf(c.ring.along, q.copy(eye).applyMatrix4(c.ring.back)) : c.box ? c.box.distanceToPoint(eye) : this.away(s, p), c.at, far); if (k === c.at) continue; c.at = k; c.lists.forEach((l, i) => l.forEach((o) => { o.visible = i === k })) }
+    for (const c of p.cells) { const k = c.id === 'fire' && this.inside ? -2 : over ? c.from.length - 1 : choose(c.from, c.ring ? nearestOf(c.ring.along, q.copy(eye).applyMatrix4(c.ring.back)) : c.box ? c.box.distanceToPoint(eye) : this.away(s, p), Math.max(-1, c.at), far); if (k === c.at) continue; c.at = k; c.lists.forEach((l, i) => l.forEach((o) => { o.visible = i === k })) }
   }
 
   private awaited: ReadonlyMap<string, ReadonlySet<string>> = new Map()
@@ -459,6 +459,9 @@ export class House {
   /** Bells whose outside is not finished: who stands in the open air sees nothing in their place. */
   private raw: ReadonlySet<string> = new Set()
   private get outdoors() { return OUT_OF_DOORS.includes(get().zone) }
+  /** Whether the true Fire is shown to somebody within the core. The bed of embers and the tall flames that the open air holds under the bell for whoever looks from outside would lie over its floor. */
+  private inside = false
+  private within(eye: THREE.Vector3) { return bedGoes(eye, this.suites.some((s) => s.id === 'fire' && s.state === 'here' && s.places.some((p) => p.root.visible))) }
   /** A small bell on the other side of the core: its hull tells where it stands and how wide it is. */
   private behind(s: Suite, eye: THREE.Vector3) { const id = s.id as P.ZoneId, b = P.PLAN.bells.find((q) => q.id === id), h = s.info.hull; return !!b && !!h && behindCore(eye, b.centre[0], b.centre[1], Math.max(...h.profile.map(([r]) => r)) + 1) }
   private away(s: Suite, p: Place) { const eye = this.e.camera.position.clone().applyMatrix4(p.light.uFrame.value as THREE.Matrix4); return s.box.isEmpty() ? 0 : s.box.distanceToPoint(eye) }
@@ -486,10 +489,10 @@ export class House {
   private seenBy = new THREE.Matrix4()
   show(sees: readonly P.ZoneId[], dt: number, sight: Seen | null = null) {
     if (++this.turnWord % 10 === 0) this.aim(); this.pictures.step(dt); this.lend(); this.tall.value = this.e.post.scene.height || 720
-    const eye = this.e.camera.position, gong = P.THE_GONG, docked = gong.aloft && gong.still, now = performance.now(), own = this.suites.some((s) => s.id === GONG && s.state === 'here'), hall = get().zone === 'dancer', calm = get().still, local = new THREE.Vector3()
+    const eye = this.e.camera.position, gong = P.THE_GONG, docked = gong.aloft && gong.still, now = performance.now(), own = this.suites.some((s) => s.id === GONG && s.state === 'here'), hall = get().zone === 'dancer', calm = get().still, local = new THREE.Vector3(); this.inside = this.within(eye)
     for (const s of this.suites) for (const p of s.places) {
       const on = s.state === 'here' && this.seen(s, p, sees, sight); p.hid = on && this.behind(s, eye); p.root.visible = on && !p.hid; if (on) s.seen = now; if (!p.root.visible) { p.air.rest(); continue } if (p.deep && this.turnWord % 10 === 0) sparing(p.deep, eye)
-      this.swing(p, dt); this.pick(s, p); if (p.outer.length && s.info.hull) { local.copy(eye).applyMatrix4(p.light.uFrame.value as THREE.Matrix4); const n = beneath(s.info.hull, local.x, local.y, local.z) ? 0 : Infinity; for (const m of p.outer) m.geometry.setDrawRange(0, n) } if (p.folk) { const c = this.e.camera; this.view.setFromProjectionMatrix(this.seenBy.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)); p.folk.step(local.copy(eye), reach(this.e.post.scene.height || 720, c.fov), this.view) } if (!calm) p.motion?.tick(this.e.u.uTime.value as number); for (const c of p.coals) c.glow.copy(c.own).multiplyScalar(calm ? 1 : glowOf(c.by, this.e.u.uTime.value as number)); if (p.shake) { local.copy(eye).applyMatrix4(p.light.uFrame.value as THREE.Matrix4); if (calm) p.air.rest(); else { p.air.step(local.x, local.y, local.z, dt); p.shake.uTime.value += dt } p.air.write(p.shake.uVisitor.value, local.x, local.y, local.z) } if (p.sparks) p.sparks.visible = !calm; if (p.flames) p.flames.visible = true; p.glass?.step(this.e.held?.slot.id ?? null, dt); for (const t of p.tray) t.visible = docked && !own
+      this.swing(p, dt); this.pick(s, p); if (p.outer.length && s.info.hull) { local.copy(eye).applyMatrix4(p.light.uFrame.value as THREE.Matrix4); const n = beneath(s.info.hull, local.x, local.y, local.z) ? 0 : Infinity; for (const m of p.outer) m.geometry.setDrawRange(0, n) } if (p.folk) { const c = this.e.camera; this.view.setFromProjectionMatrix(this.seenBy.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)); p.folk.step(local.copy(eye), reach(this.e.post.scene.height || 720, c.fov), this.view) } if (!calm) p.motion?.tick(this.e.u.uTime.value as number); for (const c of p.coals) c.glow.copy(c.own).multiplyScalar(calm ? 1 : glowOf(c.by, this.e.u.uTime.value as number)); if (p.shake) { local.copy(eye).applyMatrix4(p.light.uFrame.value as THREE.Matrix4); if (calm) p.air.rest(); else { p.air.step(local.x, local.y, local.z, dt); p.shake.uTime.value += dt } p.air.write(p.shake.uVisitor.value, local.x, local.y, local.z) } if (p.sparks) p.sparks.visible = !calm; if (p.flames) { p.flames.visible = true; if (s.id === 'outside') for (const f of p.flames.children) f.visible = !this.inside } p.glass?.step(this.e.held?.slot.id ?? null, dt); for (const t of p.tray) t.visible = docked && !own
       for (const m of p.steps) if (m.userData.beyond) m.visible = this.halls; else if (m.userData.dusk) { const k = (m.material as THREE.RawShaderMaterial).uniforms.uDusk; k.value = dusk(k.value as number, this.suites.some((q) => q.state === 'here' && q.places.some((r) => r.covers.includes(m.userData.dusk as string))), dt, calm); m.visible = k.value > 0 }
       if (p.wake) this.awake(s, p, local.copy(eye).applyMatrix4(p.light.uFrame.value as THREE.Matrix4), p.zones.has(get().zone), dt, calm)
       for (const g of p.gates) { const k = g.id ? gong.gateAt(g.id) : gong.state === 'moving' ? 0 : gong.gate; if (k === g.sunk) continue; g.sunk = k; g.node.visible = k < 0.985; g.node.matrix.copy(g.base).premultiply(new THREE.Matrix4().makeTranslation(0, -SUNK * k, 0)); g.node.updateMatrixWorld(true) }

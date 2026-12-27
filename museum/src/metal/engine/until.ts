@@ -32,3 +32,6 @@ export function onlyFarther<T>(steps: readonly (readonly T[])[], near: number, s
 
 /** How much of a room is here, 0 to 1. Its shapes come first and tell which pictures it needs, so they count for a third. */
 export const shareOf = (r: { files: number; got: number; pictures: number; held: number }) => (r.files ? r.got / r.files : 1) / 3 + (r.pictures ? ((r.held / r.pictures) * 2) / 3 : 0)
+
+/** The open air holds a bed of embers and tall flames under the great bell, for whoever looks from outside. Within the core they give way to the true Fire as soon as it is shown. */
+export const bedGoes = (eye: { x: number; z: number }, shown: boolean) => shown && Math.hypot(eye.x, eye.z) < 26
