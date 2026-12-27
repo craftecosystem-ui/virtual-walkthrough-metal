@@ -56,6 +56,8 @@ async function lightMetres(file) {
 /** The lamps of a bake, or, in their place, as its maker listed them later (scripts/rooms/beams/<room>-<bake>.json). `gleam: false` lights the room but is never mirrored; `dark` there only says that the lamp itself is not seen. */
 const bare = (b) => Object.fromEntries(Object.entries(b).filter(([k]) => !['name', 'dark', 'gleam', 'works'].includes(k)))
 export const mirroredOnly = (beams) => beams.filter((b) => b.gleam !== false).map(bare)
+/** A lamp that is mirrored lights the works too, all of it, unless `works` is a number from 0 to 1: so much of it reaches them, by its place in the list of the mirrored ones. For a work that a fixed lamp of the bake burns out. The room keeps all of its light. */
+export const lessFor = (beams) => { const l = beams.filter((b) => b.gleam !== false).flatMap((b, i) => (typeof b.works === 'number' ? [[i, b.works]] : [])), no = l.find(([, k]) => !(k >= 0 && k <= 1)); if (no) throw new Error(`the share of a lamp for the works is from 0 to 1, not ${no[1]}`); return l.length ? Object.fromEntries(l) : undefined }
 /** The lamps with `gleam: false` and `works: true`: no surface of the room mirrors them, but they light the works that stand in it. Undefined where no lamp is marked so. */
 export const worksOnly = (beams) => { const l = beams.filter((b) => b.gleam === false && b.works === true).map(bare); return l.length ? l : undefined }
 /** `hullFrom` in the list: the height of the floor from which a bake told the heights of its walls. In the engine they are heights of the museum. `hullTo`: how many points of the outline are kept, where the last ones are no wall that the floor could mirror. */
@@ -70,7 +72,7 @@ function exposed(id, file) {
 /** A room with the lamps that metal mirrors, out of `all`, and the shadow maps of its skins with their new numbers. `shadows`: shadow.json of the bake, which holds over what the room itself says. `lights`: every lamp that gives light, for the packer alone: their shadows lie in the stored light, mirrored or not. */
 export function lampsIn(room, all, shadows = {}) {
   let n = 0; const place = all.map((b) => (b.gleam === false ? -1 : n++))
-  const own = worksOnly(all); return { ...room, beams: mirroredOnly(all), ...(own && { forWorks: own }), lights: all, skins: renumbered(Object.fromEntries(Object.entries(room.skins ?? {}).map(([k, s]) => [k, shadows[k] ? { ...s, ...shadows[k] } : s])), place) }
+  const own = worksOnly(all), less = lessFor(all); return { ...room, beams: mirroredOnly(all), ...(own && { forWorks: own }), ...(less && { less }), lights: all, skins: renumbered(Object.fromEntries(Object.entries(room.skins ?? {}).map(([k, s]) => [k, shadows[k] ? { ...s, ...shadows[k] } : s])), place) }
 }
 /** The lamps that a shadow map of the bake names and that stand elsewhere in the later list: their shadows would lie on another lamp. The numbers are places in the bake's list, so a later list keeps its order. */
 export function astray(room, all, shadows = {}) {

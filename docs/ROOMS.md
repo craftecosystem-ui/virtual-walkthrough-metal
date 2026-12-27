@@ -7,17 +7,17 @@ One line for each room that is packed. It is brought up to date with every room 
 The rooms as `museum/scripts/deploy/sources.json` names them. This table is written by `node scripts/deploy/table.mjs write` in `museum/`, and a test compares the two.
 "Works entered" have a place and a label; a visitor sees a work only when its files are proven as well (`museum/scripts/deploy/proven.json`).
 A room named in `museum/scripts/rooms/waiting.json` is packed but stays closed until its pictures are accepted. None waits now.
-The shaft of the House, Voice, Sky and Lamp, and the flights of the Sky and the House are still being made.
+The shaft of the Lamp, and the flights of the Sky and the House are still being made.
 
 <!-- table of the packing: scripts/deploy/table.mjs -->
 | Room | Archive in `metal-baked` | Sum (first 12 signs) | Uploaded (UTC) | Works entered | Places without a work |
 |---|---|---|---|---|---|
 | bidri | `bidri-abd9947-lists.zip` | `01973901ae20` | 2026-12-27 16:25 | 12 |  |
-| body | `body-07405f1-cells.zip` | `f52ecf4d05bf` | 2026-12-27 16:55 | 60 |  |
+| body | `body-70b60ac-cells.zip` | `fc0dd139da1d` | 2026-12-27 19:45 | 60 |  |
 | body-up-east | `body-up-east-b41f90d.zip` | `187d39c08f04` | 2026-12-27 18:42 |  |  |
 | body-up-west | `body-up-west-b41f90d.zip` | `e68731cc9aff` | 2026-12-27 18:42 |  |  |
 | brass | `brass-aa2724c-group2.zip` | `63486078b50b` | 2026-12-27 16:52 | 14 |  |
-| bronze | `bronze-017c8ee-group3.zip` | `338ed8d869cf` | 2026-12-27 16:04 | 35 |  |
+| bronze | `bronze-017c8ee-group4.zip` | `2a6ebb829e66` | 2026-12-27 19:11 | 35 |  |
 | copper | `copper-6ee3cbb-group.zip` | `4c687097a85e` | 2026-12-27 12:49 | 14 |  |
 | crossings | `crossings-2.zip` | `938c9a617c02` | 2026-12-26 05:20 |  |  |
 | crown | `crown-460a50e-warm2.zip` | `8289a1d8c6e7` | 2026-12-27 16:04 | 12 |  |
@@ -28,13 +28,13 @@ The shaft of the House, Voice, Sky and Lamp, and the flights of the Sky and the 
 | fire | `fire-caa2140.zip` | `99a956250c2e` | 2026-12-26 12:52 | 9 |  |
 | fire-up-east | `fire-up-east-ec5a07d.zip` | `0255932445c9` | 2026-12-27 17:17 |  |  |
 | fire-up-west | `fire-up-west-ec5a07d.zip` | `508a36b741f3` | 2026-12-27 17:17 |  |  |
-| gold | `gold-2f74940.zip` | `f2b96623b330` | 2026-12-27 08:19 | 11 |  |
+| gold | `gold-2f74940-porch2.zip` | `973055123758` | 2026-12-27 20:53 | 11 |  |
 | gong | `gong-458734c.zip` | `32dee9f793a7` | 2026-12-27 13:36 |  |  |
 | house | `house-6e36c45-north2.zip` | `f8b41449ef65` | 2026-12-27 12:36 | 48 |  |
 | iron | `iron-2007665-blade.zip` | `f253bf53b19d` | 2026-12-27 18:02 | 14 |  |
 | lamp | `lamp-a85d468-group.zip` | `da358e7d3742` | 2026-12-27 17:52 | 49 |  |
 | last-steps | `last-steps-39b0b10-walls.zip` | `c5392ff788d4` | 2026-12-27 16:10 |  |  |
-| lip | `lip-cdc7819-set.zip` | `175472d88ef9` | 2026-12-27 16:56 | 26 | `lip-10`, `lip-12`, `lip-14`, `lip-16`, `lip-31`, `lip-32`, `lip-33`, `lip-34` |
+| lip | `lip-cdc7819-ledge.zip` | `0803c615a175` | 2026-12-27 20:32 | 26 | `lip-10`, `lip-12`, `lip-14`, `lip-16`, `lip-31`, `lip-32`, `lip-33`, `lip-34` |
 | market | `market-3661932-counters3.zip` | `1415fdacc187` | 2026-12-27 14:49 | 87 |  |
 | market, newer panoramas | `market-3661932-panoramas.zip` | `805fbccdce3c` | 2026-12-27 00:09 |  |  |
 | market-up-east | `market-up-east-ec5a07d.zip` | `e34ce3736ed7` | 2026-12-27 17:17 |  |  |
@@ -46,11 +46,13 @@ The shaft of the House, Voice, Sky and Lamp, and the flights of the Sky and the 
 | shaft-body | `shaft-body-458734c-3.zip` | `0ba0de6b755f` | 2026-12-27 16:58 |  |  |
 | shaft-field | `shaft-field-458734c-3.zip` | `593da0c4226f` | 2026-12-27 16:57 |  |  |
 | shaft-fire | `shaft-fire-89f7573-2.zip` | `031ee792f2e7` | 2026-12-27 17:00 |  |  |
+| shaft-house | `shaft-house-458734c-2.zip` | `13726b95551c` | 2026-12-27 19:06 |  |  |
 | shaft-market | `shaft-market-458734c-3.zip` | `2a03bc9e14ef` | 2026-12-27 16:57 |  |  |
 | shaft-mouth | `shaft-mouth-dd117a6-3.zip` | `5cc84aa32b8a` | 2026-12-27 14:45 |  |  |
 | shaft-sky | `shaft-sky-458734c-2.zip` | `df6bd4373f42` | 2026-12-27 17:50 |  |  |
+| shaft-voice | `shaft-voice-458734c-3.zip` | `9a1a23bccd78` | 2026-12-27 20:56 |  |  |
 | silver | `silver-d561fb5-group.zip` | `eb1a08595e97` | 2026-12-27 13:26 | 23 |  |
-| sky | `sky-bdaf7cb.zip` | `ee29dff880a0` | 2026-12-27 09:41 | 31 |  |
+| sky | `sky-d30fb7a-check-open.zip` | `9df72ff4ef68` | 2026-12-27 21:13 | 31 |  |
 | thread | `thread-7bdfe11-calm-check-open.zip` | `746af95df368` | 2026-12-27 18:02 | 15 |  |
 | voice | `voice-8fb80bb-cells.zip` | `641ac243bc01` | 2026-12-27 16:55 | 48 |  |
 | voice-up-east | `voice-up-east-b41f90d.zip` | `c04edc59350a` | 2026-12-27 18:42 |  |  |

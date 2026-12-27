@@ -5,6 +5,7 @@
  * ROOMS: only these; PART: which of them, as 2/3. Under each picture its median brightness and the share that is burnt out; under a pair how far they are apart.
  * A drawing shows the room with the lamps of the bake. Where the lamps were listed anew since then (scripts/rooms/beams), the sheet says so.
  */
+import { told } from './without.mjs'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import fs from 'node:fs'
@@ -72,6 +73,7 @@ async function draw(base, drawn, out) {
         rows.push({ id, name: s.name, drawn: path.join(drawn, id, `${s.name}.png`), ours, a, m, rest, off: apart(a, m), anew: fs.existsSync(new URL(`scripts/rooms/beams/${id}-${json('scripts/deploy/sources.json').rooms[id].bake}.json`, ROOT)) })
         console.log(rest ? 'ok   ' : 'WRONG', `${id}-${s.name}`, `median ${a.median} drawn, ${m.median} engine; burnt ${a.burnt.toFixed(1)} % drawn, ${m.burnt.toFixed(1)} % engine; ${apart(a, m).toFixed(0)} of 255 apart${rest ? '' : ' (not at rest)'}`)
       }
+      wrong += await told(p, id)
     } catch (e) { wrong++; console.log(`WRONG ${id}: ${String(e.message ?? e).slice(0, 300)}`) } finally { await b.close().catch(() => {}) }
   }
   const w = 800, h = 450, row = h + 30, ids = [...new Set(rows.map((r) => r.id))], parts = [], line = (t) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="30"><text x="6" y="20" font-family="Helvetica, Arial, sans-serif" font-size="16">${t}</text></svg>`)

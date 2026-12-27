@@ -5,6 +5,7 @@
  *   node scripts/look/home.mjs list                                                            pictures that came from a run on GitHub were looked at and copied into public/brand/landing: only the list is written anew, and what still has no picture is named
  * Into public/brand/landing it writes app/landing/captured.json too, and the page shows a picture only when it is named there. Somebody looks at each before that.
  */
+import { told } from './without.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import pp from 'puppeteer-core'
@@ -58,7 +59,7 @@ for (const s of [...SHOTS, ...PANELS.map((q) => ({ ...q, panel: true }))]) {
     if (s.gong) { await stand(); await wait(1500); await whole(p) } // the shaft was built round an empty place
     await size(p, 1); if (s.act) await ACT[s.act](p)
     if (SLOW && !['strike', 'stop'].includes(s.act)) { await whole(p); await size(p, 1) } await frames(p); if (/^(photo|views)$/.test(s.act ?? '')) { await p.evaluate(() => { setInterval(() => dispatchEvent(new PointerEvent('pointermove')), 400) }); await wait(3000); await frames(p) }
-    const there = s.works ? await p.evaluate((at) => { const l = [...window.__museum.engine.placed.values()].filter((q) => q.slot.id.startsWith(at)); return l.length > 0 && l.every((q) => q.far || q.near || q.full) }, s.works) : !s.needs || (await p.$(s.needs)) !== null, taken = await p.screenshot({ type: 'webp', quality: 84, encoding: 'base64' }), black = await dark(p, taken), ok = rest && there && black < 0.6; if (!ok) wrong++
+    const there = s.works ? await p.evaluate((at) => { const l = [...window.__museum.engine.placed.values()].filter((q) => q.slot.id.startsWith(at)); return l.length > 0 && l.every((q) => q.far || q.near || q.full) }, s.works) : !s.needs || (await p.$(s.needs)) !== null, taken = await p.screenshot({ type: 'webp', quality: 84, encoding: 'base64' }), black = await dark(p, taken), without = await told(p, s.name), ok = rest && there && black < 0.6 && !without; if (!ok) wrong++
     // one that is wrong is kept beside the others to be looked at, never among the pictures of the page
     if (ok || path.resolve(out) !== path.resolve(HOME)) fs.writeFileSync(path.join(out, `${ok ? '' : 'wrong-'}${s.name}.webp`), Buffer.from(taken, 'base64'))
     console.log(ok ? 'ok   ' : 'WRONG', s.name, rest ? '' : 'not all of it is here', there ? '' : `nothing of ${s.works ?? s.needs}`, black < 0.6 ? '' : `${Math.round(black * 100)} % of it is black`)

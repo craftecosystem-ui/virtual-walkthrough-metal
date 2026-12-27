@@ -38,3 +38,5 @@ export const bedGoes = (eye: { x: number; z: number }, shown: boolean) => shown 
 
 /** The hall behind a gate, by the storey and the side in the name of the piece that closes it. */
 export const hallOf = (storey: string, piece: string) => { const side = /-(north|south)$/.exec(piece); return side && `${storey}-hall-${side[1]}` }
+/** Whether a place takes a room from the one that has it. The open air also covers the Lip, whatever the order of the list: the works there belong to the one that covers less, and have its lamps and its reflections. */
+export const belongs = (covers: readonly string[], was: readonly string[]) => covers.length <= was.length

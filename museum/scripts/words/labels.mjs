@@ -21,17 +21,21 @@ if (lang === 'en') {
   console.log(`en: ${Object.keys(given.works).length} labels, ${Object.keys(given.words).length} words`); if (kept.length) console.log(kept.join('\n'))
 } else {
   const EN = JSON.parse(fs.readFileSync(at('en.json'), 'utf8')), braces = (s) => (s.match(/\{\w+\}/g) ?? []).sort().join(' '), out = { words: {}, works: {} }
-  const digits = (s) => (s.replace(/[०-९]/g, (c) => c.charCodeAt(0) - 0x966).replace(/[০-৯]/g, (c) => c.charCodeAt(0) - 0x9e6).replace(/(\d)[,](?=\d)/g, '$1').match(/\d+(?:\.\d+)?/g) ?? []).sort().join(' '), text = (v) => (typeof v === 'string' ? v : v?.[lang])
+  /** Texts that were mended after their lot was written (scripts/words/mended): where a lot still has the old wording, the mended one stands. A new wording in the lot goes through. */
+  const kept = new URL(`mended/${lang}.json`, import.meta.url), MENDED = fs.existsSync(kept) ? JSON.parse(fs.readFileSync(kept, 'utf8')) : {}, own = (s) => (lang === 'bn' && typeof s === 'string' ? s.replaceAll('3D', '৩ডি') : s); let again = 0
+  const mended = (k, s) => { const m = MENDED[k]; if (!m?.was.includes(own(s))) return own(s); again++; return m.is }
+  const digits = (s) => (s.replace(/[०-९]/g, (c) => c.charCodeAt(0) - 0x966).replace(/[০-৯]/g, (c) => c.charCodeAt(0) - 0x9e6).replace(/(\d)[,](?=\d)/g, '$1').match(/\d+(?:\.\d+)?/g) ?? []).sort().join(' '), text = (v) => own(typeof v === 'string' ? v : v?.[lang])
   const same = (k, en, s) => { if (typeof s !== 'string' || !s.trim()) wrong.push(`${k}: empty`); else if (braces(en) !== braces(s)) wrong.push(`${k}: ${braces(en) || 'no braces'} became ${braces(s) || 'nothing'}`); else if (digits(en) !== digits(s)) look.push(`${k}: numbers ${digits(en) || 'none'} | ${digits(s) || 'none'}`) }
   for (const [k, v] of Object.entries(given.words ?? {})) { if (!(k in EN.words)) { wrong.push(`${k}: not a word of the labels`); continue } same(k, EN.words[k], text(v)); out.words[k] = text(v) }
   for (const [id, w] of Object.entries(given.works ?? {})) {
     const en = EN.works[id]; if (heldBack(id, w).length) { console.log(heldBack(id, w)[0]); continue } if (!en) { wrong.push(`${id}: no such work`); continue }
     for (const k of Object.keys(w)) if (k !== 'note' && !(k in en)) wrong.push(`${id}.${k}: not in the English label`)
+    for (const k of Object.keys(w)) w[k] = mended(`${id}.${k}`, w[k])
     for (const k of Object.keys(en)) if (!(k in w)) wrong.push(`${id}.${k}: missing`); else same(`${id}.${k}`, en[k], w[k])
     out.works[id] = only(w, FIELDS)
   }
   if (wrong.length) { console.log(wrong.slice(0, 60).join('\n')); console.log(`${wrong.length} faults, nothing written`); process.exit(1) }
   save(`${lang}.json`, out)
   const left = Object.keys(EN.works).filter((id) => !out.works[id]).length, words = Object.keys(EN.words).filter((k) => !out.words[k]).length
-  console.log(`${lang}: ${Object.keys(out.works).length} labels, ${Object.keys(out.words).length} words; still English: ${left} labels, ${words} words`); if (look.length) console.log(`numbers to look at (${look.length}):\n${look.join('\n')}`)
+  console.log(`${lang}: ${Object.keys(out.works).length} labels, ${Object.keys(out.words).length} words; still English: ${left} labels, ${words} words${again ? `; ${again} mended texts kept` : ''}`); if (look.length) console.log(`numbers to look at (${look.length}):\n${look.join('\n')}`)
 }

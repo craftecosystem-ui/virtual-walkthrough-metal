@@ -11,7 +11,7 @@ import { BELOW, blocksOf, larger, layOut, propOf, roomOver, underOf } from '../w
 import { RESTS } from '../world/rests'
 import { rounds, standOf } from '../world/stand'
 import { placesOf, plainId, twinId } from '../world/twins'
-import { parsed } from './again'
+import { parsed, READ, within } from './again'
 import type { Engine } from './engine'
 import type { Uniforms } from './glsl'
 import { gleamOf } from './gleam'
@@ -23,6 +23,7 @@ import { footMesh, footOf } from './foot'
 import { dress } from './rest'
 import { seat } from './seat'
 import { get, type Tier } from './state'
+import { came, fell } from './without'
 import heavy from '../content/heavy.json'
 import { finest, lossOf, over, stepOf, together, USUAL, type Lod } from './step'
 
@@ -30,7 +31,7 @@ const V = THREE.Vector3
 export type { Lod } from './step'
 /** Above this height, in metres, a work is lit by what reaches it at five heights, from its foot to its top. */
 const TALL = 0.6
-export interface Placed { /** Would be seen, but the core of the great bell stands before it. */ hid?: boolean; piece: Piece; slot: P.Slot; root: THREE.Group; far: THREE.Object3D | null; near: THREE.Object3D | null; full: THREE.Object3D | null; rest: THREE.Object3D | null; uniforms: Uniforms; state: 0 | 1 | 2 | 3; radius: number; foot: [number, number, number, number] | null; height: number; tall: number; fade: number; used: number; lost: number; foot_?: { mesh: THREE.Mesh | null; tries: number; next: number }; finish: THREE.Vector4 | null; lamps?: { uKey: [number, number, number]; uRim: [number, number, number] }; fine: [number, number, number]; dims: { w: number; h: number; d: number } | null; }
+export interface Placed { /** Would be seen, but the core of the great bell stands before it. */ hid?: boolean; /** Left out of the mirror that is being drawn, because its room is not in it. */ out?: boolean; piece: Piece; slot: P.Slot; root: THREE.Group; far: THREE.Object3D | null; near: THREE.Object3D | null; full: THREE.Object3D | null; rest: THREE.Object3D | null; uniforms: Uniforms; state: 0 | 1 | 2 | 3; radius: number; foot: [number, number, number, number] | null; height: number; tall: number; fade: number; used: number; lost: number; foot_?: { mesh: THREE.Mesh | null; tries: number; next: number }; finish: THREE.Vector4 | null; lamps?: { uKey: [number, number, number]; uRim: [number, number, number] }; fine: [number, number, number]; dims: { w: number; h: number; d: number } | null; }
 const LEVELS: Lod[] = ['far', 'near', 'full'], FOOT = 5, LOST = 15000, SIGHT = 95, TALLEST = 0.7
 export const REACH: Record<Tier, { full: number; keepFull: number; keepNear: number }> = { low: { full: 1.6, keepFull: 1, keepNear: 9 }, medium: { full: 2.6, keepFull: 2, keepNear: 16 }, high: { full: 4.5, keepFull: 4, keepNear: 28 } }
 /** Works whose files say nothing of metal: how dull they are, and that they are metal. */
@@ -137,7 +138,7 @@ export class Works {
   /** The support under a work, with its soft shadow. An enlargement lies on blocks of its own. If the file does not come, the work is shown without it and the next step of the work asks again. */
   private async support(q: Placed, gone: () => boolean) {
     if (q.rest || !RESTS.has(plainId(q.piece.id)) || this.placed.get(q.piece.id) !== q) return
-    try { const { scene } = await parsed(this.loader, `${q.piece.model}.rest.glb`, { signal: this.leave.signal }); if (gone()) return; const o = dress(scene, q.root, q.uniforms); await this.e.gl.compileAsync(o, this.e.camera, this.e.scene).catch(() => {}); if (gone()) this.free(o); else { q.rest = o; q.root.add(o) } } catch (x) { console.warn('[metal] support not here', q.piece.id, x) }
+    try { const { scene } = await parsed(this.loader, `${q.piece.model}.rest.glb`, { signal: this.leave.signal }); if (gone()) return; const o = dress(scene, q.root, q.uniforms); await within(READ, this.e.gl.compileAsync(o, this.e.camera, this.e.scene), 'a program').catch(() => {}); if (gone()) this.free(o); else { q.rest = o; q.root.add(o); came(`${q.piece.model}.rest.glb`) } } catch (x) { if (!this.dead) { console.warn('[metal] support not here', q.piece.id, x); fell(`${q.piece.model}.rest.glb`, x) } }
   }
 
   private pixel(q: Placed, metres: number) { return (Math.max(0.12, metres - q.radius * TALLEST) * 2000 * Math.tan((this.e.camera.fov * Math.PI) / 360)) / this.e.canvas.height }
@@ -160,7 +161,7 @@ export class Works {
     for (const l of LEVELS) if (q[l]) q[l]!.visible = l === on
   }
   /** The mirror of a polished floor is a smaller picture: a point of it covers more, and each work is drawn into it in the file that is fine enough for such a point. `on`: before the mirror is drawn; without it every work is again as the eye wants it. */
-  mirrored(on: boolean) { const k = SHARE[this.e.tier], due = this.shares; if (k) for (const q of this.all) { if (q.hid) q.root.visible = on; if (q.root.visible) this.present(q, !on ? due(q) : q.hid ? 'far' : this.step(q, this.apart(q), k)) } }
+  mirrored(on: boolean) { const k = SHARE[this.e.tier], due = this.shares; if (k) for (const q of this.all) { if (q.hid) q.root.visible = on; if (on ? q.root.visible && !this.e.house.reflects(q.slot) : q.out) { q.out = on; q.root.visible = !on && !q.hid } if (q.root.visible) this.present(q, !on ? due(q) : q.hid ? 'far' : this.step(q, this.apart(q), k)) } }
   /** Whether the core of the great bell stands before a work of the ground floor, with its stand. */
   private behind(q: Placed) { return q.slot.y < 6 && q.slot.y > -1 && behindCore(this.e.camera.position, q.slot.x, q.slot.z, q.radius + 1) }
   /** Set while a picture is made to be shared: works that belong to their room only are not in it. */
@@ -218,11 +219,11 @@ export class Works {
         m.material = workMaterial(q.uniforms, { map: std.map, nrm: std.normalMap, mr: std.roughnessMap, up: alongV(std.userData.green), shine: shineOf(std), own: ownOf(std, METAL[plainId(q.piece.id)]), gleam }, q.finish); std.dispose(); bb.expandByObject(m)
       })
       for (const t of maps) (t.source.data as { close?: () => void } | null)?.close?.()
-      await this.e.gl.compileAsync(scene, this.e.camera, this.e.scene).catch(() => {}); if (gone()) { this.free(scene); return }
+      await within(READ, this.e.gl.compileAsync(scene, this.e.camera, this.e.scene), 'a program').catch(() => {}); if (gone()) { this.free(scene); return }
       if (!table[plainId(q.piece.id)]) { this.size(q, bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z); this.turn(q, 0); this.lay(); this.onMoved() }
       await this.support(q, gone); if (gone()) { this.free(scene); return }
-      if (q[l]) this.free(q[l]!); scene.traverse((o) => o.layers.enable(LAYER)); q[l] = scene; q.root.add(scene); q.root.updateMatrixWorld(true); q.used = performance.now(); this.present(q, this.wants(q)); q.state = q.near || q.full ? 2 : 1
-    } catch (x) { if (!this.dead) console.warn('[metal] work not here', q.piece.id, l, x); q.state = prev; q.lost = performance.now() } finally { this.busy-- }
+      if (q[l]) this.free(q[l]!); scene.traverse((o) => o.layers.enable(LAYER)); q[l] = scene; q.root.add(scene); q.root.updateMatrixWorld(true); q.used = performance.now(); came(this.url(q, l)); this.present(q, this.wants(q)); q.state = q.near || q.full ? 2 : 1
+    } catch (x) { if (!this.dead) { console.warn('[metal] work not here', q.piece.id, l, x); fell(this.url(q, l), x) } q.state = prev; q.lost = performance.now() } finally { this.busy-- }
   }
   get idle() { return !this.busy }
   async furnish(list: Placed[], onProgress: (k: number) => void) { let i = 0, done = 0; const one = async () => { while (i < list.length && !this.dead) { const q = list[i++]; if (!q.far && q.state !== 3) await this.fetch(q, 'far'); onProgress(++done / list.length) } }; await Promise.all([one(), one(), one(), one()]) }
