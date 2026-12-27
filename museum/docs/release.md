@@ -6,7 +6,7 @@ a room named in `scripts/rooms/waiting.json` is packed but not shown until someb
 
 State of 27 December 2026, in the night.
 
-**Rooms that open:** Lamp, Market, Sky, Silver, House, Bidri, Thread, Iron, Bronze, Brass, Copper, Fire, Voice, Crown, Body, Field and Gold, with the crossings and the outside in their bakes `2`. The Round follows when it is accepted, the landings once their flights, the open-air stairs and the shut doors have been seen. The shaft's mouth and the Lip, which has no scene yet, stay closed at the opening. `scripts/look/views.mjs` fails when plain walls that stand in for it, or for anything else not built, are drawn before a visitor.
+**Rooms that open:** Lamp, Market, Sky, Silver, House, Bidri, Thread, Iron, Bronze, Brass, Copper, Fire, Voice, Crown, Body, Field and Gold, with the crossings and the outside in their bakes `2`. The museum opens once, with everything: also the Round, the landings, the gong with its shaft, the fourteen flights between the storeys, the last steps, the Lip, and the interface like the one of the stone museum. Until each of them is packed, looked at and accepted, its doors stay shut. `scripts/look/views.mjs` fails when plain walls that stand in for it, or for anything else not built, are drawn before a visitor.
 
 **On foot or by the gong.** The museum opens only when every open storey is reached on foot or by the gong, and not only from the map. The packing that is walked on an ordinary graphics card is the one with the gong open, because the views down the shaft change with it; the Lamp's halls and the Fire are looked at once more in it.
 
@@ -44,6 +44,10 @@ A stand whose work is not proven stays empty. A room with fewer than half of its
 | The Fire, if it opens too | bake `974944d`; an earlier one was seen in a browser | a look with the gong's shaft hidden (patch 0022); one more bake with small mends at the tapping hole and the stream; its works in `collection.json` |
 | Closed doors | a shut door in the metal of the room one stands in, which tells its name; no door in the open air before a bell without a bake | a look |
 | `public/rooms/index.json`, `scripts/deploy/works.json`, `src/metal/content/cases.json` | made by the workflow `rooms`, artifact `kept` | committed together, when the rooms of the release are chosen |
+| Gong and shaft | nothing entered yet, built on `works/9-gong` | its bake, a packing, a look down the shaft from the Lamp's halls and the Fire |
+| Flights between the storeys, fourteen | nothing entered yet, built on `works/9-flights` | their bakes, a packing, a walk on foot through every storey |
+| Last steps | nothing entered yet, built on `works/9-last-steps` | their bake, a packing, a look |
+| Lip | no scene entered yet, built on `works/9-lip`; seven works in `collection.json` | its bake, a packing, a look, proofs of its works |
 | Rooms that wait | `scripts/rooms/waiting.json`: the two landings, the shaft's mouth | taken out when they are accepted |
 
 ## The site
@@ -86,6 +90,12 @@ Still open:
 - `ELEVENLABS_API_KEY` has no value and needs none: no workflow reads it.
 - Google sign-in is ready: the owner has allowed https://great-bell.vercel.app, and `GOOGLE_CLIENT_ID` stays on Vercel.
 - The key for `store` is the one all museums share. `scripts/deploy/pieces.mjs` therefore refuses by itself every command that is not a copy of new files to a place under `metal/`, and stops if `S3_PREFIX` is not this museum's.
+
+## The packings until then
+
+1. 27 December: Sky, House, Bidri, Bronze, Voice and Body with their new groups, the Crown's floor, the lamps of Gold and the Market.
+2. 28 December, in the morning: the works of the ninth round, Market, Copper, Brass, Silver, Round and Lamp.
+3. The last one, once the gong, the flights, the last steps and the Lip are baked. This one is walked on an ordinary graphics card, gets all seven looks and is released.
 
 ## The order on the day
 
