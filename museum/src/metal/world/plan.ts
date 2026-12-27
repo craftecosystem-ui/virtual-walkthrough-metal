@@ -163,14 +163,22 @@ export function slotOf(p: { id: string; slot: string }): Slot | undefined {
   return { ...s, x: two.at[0], y: two.at[1], z: two.at[2], yaw: (((180 - two.turn) % 360) + 360) % 360, pose: two.pose, shift: two.shift, tilt: undefined, large: two.large, second: undefined }
 }
 
-export interface Station { id: string; kind: 'making' | 'game' | 'market'; zone: ZoneId; x: number; z: number; y: number; yaw: number; r: number; name: string; line: string }
+export interface Station { id: string; kind: 'making' | 'game' | 'market'; zone: ZoneId; x: number; z: number; y: number; yaw: number; r: number; name: string; line: string; /** Its game is not joined yet: nobody sees it. */ waits?: true }
 /** Every place to play that is built, whether its room is open or not. */
 export const EVERY_STATION: Station[] = [
   // the anvil of the smithy in the Fire (outbox/9/scenes/rooms/fire/places.py, strike)
   { id: 'game-strike', kind: 'game', zone: 'fire', x: 6.36, z: -17.48, y: -9, yaw: 200, r: 0.55, name: 'Strike', line: 'Make an iron hook at the anvil and hang a lantern on it.' },
+  // the other seven places of work, each at the bench that is built for it (outbox/9/scenes/rooms/fire/layout.py, STANDS). A game is joined by its line in games/Panel.tsx and by taking `waits` away here
+  { id: 'game-pour', kind: 'game', zone: 'fire', x: 13.85, z: 0, y: -9, yaw: 90, r: 1.5, name: 'Pour', line: 'Melt the metal and fill a mould.', waits: true },
+  { id: 'game-raise', kind: 'game', zone: 'fire', x: 15.65, z: -10.19, y: -9, yaw: 240, r: 0.7, name: 'Raise', line: 'Hammer a flat sheet into a vessel.', waits: true },
+  { id: 'game-chase', kind: 'game', zone: 'fire', x: 17.91, z: -3.26, y: -9, yaw: 260, r: 0.9, name: 'Chase', line: 'Bring a pattern out of a sheet, from both sides.', waits: true },
+  { id: 'game-thread', kind: 'game', zone: 'fire', x: 18.33, z: 3.18, y: -9, yaw: 280, r: 0.75, name: 'Lay the thread', line: 'Lay threads of wax on a core of clay.', waits: true },
+  { id: 'game-inlay', kind: 'game', zone: 'fire', x: 15.9, z: 8.95, y: -9, yaw: 300, r: 0.85, name: 'Let in the silver', line: 'Set silver into dark metal.', waits: true },
+  { id: 'game-wire', kind: 'game', zone: 'fire', x: 12.07, z: 14.15, y: -9, yaw: 320, r: 0.75, name: 'Draw the wire', line: 'Pull a rod through smaller and smaller holes until it is a wire.', waits: true },
+  { id: 'game-coin', kind: 'game', zone: 'fire', x: 6.53, z: 17.36, y: -9, yaw: 340, r: 0.8, name: 'Strike the coin', line: 'Strike a blank between two dies.', waits: true },
 ]
 /** Those whose room is part of the museum now. One opens with its room. */
-export const STATIONS: Station[] = EVERY_STATION.filter((s) => here.has(s.zone))
+export const STATIONS: Station[] = EVERY_STATION.filter((s) => here.has(s.zone) && !s.waits)
 export const STATION_BY_ID: Record<string, Station> = Object.fromEntries(STATIONS.map((s) => [s.id, s]))
 export const STATION_TOP = { making: 0.35, game: 1, market: 1.06 }
 

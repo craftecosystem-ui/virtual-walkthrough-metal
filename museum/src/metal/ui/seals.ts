@@ -53,8 +53,15 @@ const ROOMS: Record<ZoneId, Motif> = {
 
 export const MOTIF: Record<string, Motif | undefined> = {
   ...ROOMS,
-  // the games: a hook under a falling hammer
+  // the games: a hook under a falling hammer; a ladle over a mould; a bowl on its stake; a leaf between two punches; wax threads round a core; silver let into a dark bowl; a wire out of a plate; a coin between two dies
   'game-strike': { f: 'M35 12L50 17L47.5 24.5L32.5 19.5ZM18 44H26V50H18Z', s: 'M39 21.5L29 47M22 44V33a8.5 8.5 0 0 1 17 0q0 3-2 5M12 50H52M17 26l-4-3M22 20l-2-5M12 33H8' },
+  'game-pour': { f: `M14 13H31Q31 25 22.5 26Q14 25 14 13ZM17 36H47V52H17ZM29 36Q29 41 32 42Q35 41 35 36Z`, s: 'M14 15L5 11M31 15Q34 22 32.5 33M12 52.5H52' },
+  'game-raise': { f: 'M39 9L52 15L49.5 21L36.5 15ZM28 41H36L39 53H25Z', s: 'M13 27Q15 41 32 41T51 27M17 27Q19 37 32 37T47 27M42 19L30 33M20 53H44' },
+  'game-chase': { f: petals(6, 3, 11, 4.5, 0, 32, 36) + dot(32, 36, 2), s: 'M32 18a18 18 0 1 1-.01 0ZM47 8L38 25M51 10L42 26M45 6.5L53 11' },
+  'game-thread': { f: 'M27 9H37V15H27ZM22 50H42L45 54H19Z', s: `M32 15C46 18 50 28 46 38Q43 47 38 50M32 15C18 18 14 28 18 38Q21 47 26 50${row(5, (i) => `M${r2(20 - 4 * Math.sin((i + 1) * 0.52))} ${22 + i * 5.5}Q32 ${27 + i * 5.5} ${r2(44 + 4 * Math.sin((i + 1) * 0.52))} ${22 + i * 5.5}`)}` },
+  'game-inlay': { f: `${star(8, 8, 4, 32, 34)}${dot(20, 34, 2)}${dot(44, 34, 2)}`, s: 'M24 12H40M27 12Q27 19 21 21Q12 25 12 35Q12 48 25 51H39Q52 48 52 35Q52 25 43 21Q37 19 37 12M15 26H49M15 43H49' },
+  'game-wire': { f: `M24 12H32V52H24Z${dot(9, 32, 4.5)}`, s: 'M9 29.5H24M9 34.5H24M32 32H40Q56 32 56 42T45 52T36 44T45 37T51 43T45 47M20 52H36' },
+  'game-coin': { f: 'M25 8H39V21H36L35 25H29L28 21H25ZM22 45H28L29 39H35L36 45H42V53H22Z', s: 'M15 32a17 4.5 0 1 0 34 0a17 4.5 0 1 0-34 0ZM15 32V35.5Q17 39.5 27 40M49 32V35.5Q47 39.5 37 40' },
 }
 
 export function edge(id: string, round: boolean): string {
