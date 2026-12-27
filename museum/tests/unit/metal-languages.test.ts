@@ -9,6 +9,7 @@ import { languageOf, LANGUAGES } from '../../src/metal/i18n/languages'
 import { TYPEFACES } from '../../src/metal/i18n/typefaces'
 import { MORE } from '../../src/metal/i18n/words'
 import { faults } from '../../scripts/languages/check.mjs'
+// @ts-expect-error a plain script
 import { faults as textFaults } from '../../scripts/languages/faults.mjs'
 import { lacks, sorted } from '../../scripts/languages/take.mts'
 import { source } from '../../scripts/languages/source.mts'
