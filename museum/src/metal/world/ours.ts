@@ -17,6 +17,10 @@ export const OURS: readonly { room: string; says: Key; x: number; z: number; r: 
   { room: 'lip-east', says: 'ours.forms', x: 42.85, z: -47.47, r: 0.5, y: 15.4, among: true },
   { room: 'lip-east', says: 'ours.forms', x: 45.84, z: -44.60, r: 0.5, y: 15.4, among: true },
   { room: 'lip-east', says: 'ours.forms', x: 47.26, z: -43.09, r: 0.5, y: 15.4, among: true },
+  { room: 'sky-west', says: 'ours.path', x: -20.7, z: 2.63, r: 2, y: 46.4, among: true }, // the sun
+  { room: 'sky-west', says: 'ours.path', x: -17.7, z: -8.2, r: 2, y: 46.4, among: true }, // the moon, Mars and Jupiter
+  { room: 'sky-west', says: 'ours.path', x: -20.24, z: -1.86, r: 1, y: 46.4, among: true }, // Venus
+  { room: 'sky-west', says: 'ours.path', x: -18.83, z: 11.1, r: 1.5, y: 46.4, among: true }, // Saturn
 ]
 const NEAR = 1.6
 

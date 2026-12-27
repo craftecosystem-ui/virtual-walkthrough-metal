@@ -26,6 +26,11 @@ test('what is modelled after everyday forms says so in its own storey only, and 
   const forms = OURS.filter((o) => o.says === 'ours.forms'), yes = () => true; assert.deepEqual(forms.map((o) => o.room), ['voice-east', 'voice-east', 'body-east', 'body-west', 'body-west', 'body-west', 'lip-west', 'lip-west', 'lip-east', 'lip-east', 'lip-east', 'lip-east']); assert.ok(forms.every((o) => o.among))
   for (const o of forms) { const at = { x: o.x, y: o.y, z: o.z + o.r + 1 }; assert.equal(oursAt(at, 0, yes)?.says, 'ours.forms'); assert.equal(oursAt({ ...at, y: o.y + 10 }, 0, yes), undefined); assert.equal(facesNear(at, 0, { x: o.x, z: o.z + o.r }), true); assert.equal(facesNear(at, Math.PI, o), false) }
 })
+test('the path of the sun in the Hours says what it is and which evening it shows, at each group of its bodies', () => {
+  assert.match(en['ours.path'], /^Modelled for this museum: the path of the sun, .* on 29 December 2026 at 18:00, Indian time\./)
+  const path = OURS.filter((o) => o.says === 'ours.path'), yes = () => true, west = -Math.PI / 2; assert.equal(path.length, 4); assert.ok(path.every((o) => o.room === 'sky-west' && o.among))
+  for (const o of path) { const at = { x: o.x + o.r + 1, y: o.y, z: o.z }; assert.equal(oursAt(at, west, yes)?.says, 'ours.path'); assert.equal(oursAt(at, -west, yes), undefined); assert.equal(oursAt({ ...at, y: 40.4 }, west, yes), undefined) }
+})
 test('the steps on the table in Bidri say that they were modelled, beside a work on the same table', () => {
   assert.equal(en['ours.steps'], 'The steps of the work, modelled for this museum')
   const o = OURS.find((x) => x.says === 'ours.steps')!, yes = () => true, west = -Math.PI / 2; assert.equal(o.room, 'bidri')
