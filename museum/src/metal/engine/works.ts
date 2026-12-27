@@ -22,7 +22,7 @@ import { footMesh, footOf } from './foot'
 import { dress } from './rest'
 import { seat } from './seat'
 import { get, type Tier } from './state'
-import { stepOf, type Lod } from './step'
+import { lossOf, stepOf, type Lod } from './step'
 
 const V = THREE.Vector3
 export type { Lod } from './step'
@@ -138,7 +138,12 @@ export class Works {
 
   private pixel(q: Placed, metres: number) { return (Math.max(0.12, metres - q.radius * TALLEST) * 2000 * Math.tan((this.e.camera.fov * Math.PI) / 360)) / this.e.canvas.height }
   private apart(q: Placed) { const p = this.e.camera.position; return Math.hypot(q.slot.x - p.x, q.slot.y + q.tall / 2 - p.y, q.slot.z - p.z) }
-  wants(q: Placed, d = this.apart(q)): Lod { return this.e.held === q ? 'full' : this.step(q, d, 1) }
+  wants(q: Placed, d = this.apart(q)): Lod { if (this.e.held === q) return 'full'; const l = this.step(q, d, 1); return l === 'full' && this.yields(q, d) ? 'near' : l }
+  /** A work and its enlargement may both be near enough for the finest file. Only one of them has it: the one that would lose more without it. */
+  private yields(q: Placed, d: number) {
+    const id = q.root.name, o = id.endsWith('*') ? this.placed.get(id.slice(0, -1)) : this.large.get(`${id}*`); if (!o) return false
+    const at = this.apart(o), his = lossOf(o.fine, this.pixel(o, at)), mine = lossOf(q.fine, this.pixel(q, d)); return this.step(o, at, 1) === 'full' && (his > mine || (his === mine && id.endsWith('*')))
+  }
   /** `share`: how large the picture is beside the one on the screen. */
   private step(q: Placed, d: number, share: number): Lod {
     const T = REACH[this.e.tier], px = this.pixel(q, d) * (this.e.tier === 'low' ? 1.1 : 1)

@@ -39,6 +39,7 @@
   "iron": { "outer": { "accepted": true, "of": "scale", "wears": "scale", "walls": { "of": ["wall0", "wall1", "wall2", "cap", "hem"], "wears": "scale" }, "tone": [0.28, 0.6, 1.65] } },
   "brass": { "expose": 0, "polished": { "skins": ["floor"], "y": 0, "open": [-35.292, -14.618, 12.2], "panes": { "count": 8, "size": [3.4, 0.7] } }, "seams": { "worn": 26 },
     "calm": [{ "reach": 0.25, "skins": ["bright", "cut", "degree", "degrees", "hold", "horizon", "inlay", "patina", "pierced", "stand", "ticks", "worn"] }, { "reach": 0.3, "wild": 1000, "told": 1.4, "skins": ["peacocks"] }], "outer": { "accepted": true, "of": "cast", "wears": "cast", "walls": { "of": ["petal0", "petal1", "petal2", "petal3", "cap"], "wears": "cast" } } },
+  "crown": { "polished": { "skins": ["floor", "trayband"], "y": 64.82, "named": true } },
   "body": { "polished": { "skins": ["b-floor"], "y": 40.4 } },
   "lamp": { "polished": { "skins": ["l-floor"], "y": 56, "high": 9, "lamps": true } },
   "bidri": { "polished": { "skins": ["floor"], "y": 0, "open": [35.292, -14.618, 11.4] }, "outer": { "accepted": true, "of": "satin", "wears": "satin", "tone": [0.55, 0.9, 1.6], "walls": { "of": ["dome0", "dome1", "dome2", "dome3", "cap"], "wears": "satin" }, "f0": 0.008 } }

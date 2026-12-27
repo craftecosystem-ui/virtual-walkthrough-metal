@@ -3,3 +3,5 @@ export type Lod = 'far' | 'near' | 'full'
 export function stepOf(fine: readonly number[], point: number, close: boolean): Lod {
   return fine[0] <= point / 2 ? 'far' : fine[1] <= point || !close ? 'near' : 'full'
 }
+/** How many points of the screen one grain of the near file covers: what a work loses where it has not the finest one. */
+export const lossOf = (fine: readonly number[], point: number) => fine[1] / point
