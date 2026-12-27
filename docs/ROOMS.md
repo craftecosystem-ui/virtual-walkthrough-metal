@@ -29,7 +29,7 @@ One line for each room of the plan. It is brought up to date with every room tha
 | Lip | drawn | 0 | 8 |
 
 The two landings between the Round and the first storey are `mouth-up-west-79eb221-door` and `mouth-up-east-69b74d6-door`, both with the skins `mouth-up-9dfc062-skins`.
-They open together with the Lip, once the flights above them have been seen.
+They do not wait for the Lip. They stay closed until three things are seen in the engine: both flights up to the House, the stairs in the open air, and, on foot, that the doors at the ends not built yet are shut.
 
 Archives of panoramas hold only the files `cap-*.npy`; they are laid over those of the bake, which showed some metal as white plaster.
 
