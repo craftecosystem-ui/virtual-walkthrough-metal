@@ -49,12 +49,12 @@ export function aimAt(e: Engine, ndc: THREE.Vector2): Aim | null {
   const p = o.clone().addScaledVector(d, wall), w = poolAt(p.x, p.z, p.y); return { k: 'floor', p, n: face.clone(), wet: !!w && p.y < w.y }
 }
 
-const VS = `${HEAD}in vec3 position;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;uniform vec3 cameraPosition;uniform vec3 uAt;uniform vec3 uN;uniform vec4 uK;out vec2 vP;
+const VS = `${HEAD}in vec3 position;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;uniform vec3 cameraPosition;uniform vec3 uAt;uniform vec3 uN;uniform vec4 uK;uniform float uLight;out vec2 vP;
 void main(){if(uK.x+uK.y+uK.z<=0.){gl_Position=vec4(2.,2.,2.,1.);return;}
-vec3 t=normalize(cross(uN,vec3(0.,0.,1.)+uN.zxy*.01)),b=cross(t,uN);float far=distance(cameraPosition,uAt),s=clamp(far/9.,1.,2.4);vP=position.xy*1.15;
+vec3 t=normalize(cross(uN,vec3(0.,0.,1.)+uN.zxy*.01)),b=cross(t,uN);float far=distance(cameraPosition,uAt),s=uLight>0.?uLight:clamp(far/9.,1.,2.4);vP=position.xy*1.15;
 vec4 v=viewMatrix*vec4(uAt+(t*vP.x+b*vP.y)*s,1.);float l=length(v.xyz);v.xyz*=1.-min(.25,.08+.02*l)/max(l,.3); // a little nearer the eye, along the line of sight: it stays where it is in the picture and never sinks into uneven stone
 gl_Position=projectionMatrix*v;}`
-const FS = `${HEAD}in vec2 vP;out vec4 o;uniform vec4 uK;uniform float uExpo;
+const FS = `${HEAD}in vec2 vP;out vec4 o;uniform vec4 uK;uniform float uExpo;uniform float uLight;
 float band(float r,float at,float half_,float w){float h=max(half_,w*.75);return (1.-smoothstep(h-w*.2,h+w,abs(r-at)))*min(1.,.35+half_/h);}
 void main(){float r=length(vP),w=max(fwidth(r),1e-4);if(r>1.15)discard;
 float a=band(r,.2175,.0175,w)*uK.x,dark=(1.-smoothstep(.01,.085,abs(r-.2175)))*uK.x*.55; // a dark edge either side, so that it shows on sunlit marble too
@@ -63,15 +63,18 @@ float f1=(1.-k1)*(1.-k1)*uK.y;a+=band(r,mix(.2,1.05,e.x),mix(.022,.006,k1),w)*f1
 a+=(1.-smoothstep(.0,.2,r))*.22*(1.-k1)*uK.y;
 vec2 q=abs(vec2(vP.x+vP.y,vP.x-vP.y))*.7071;float x=min(max(q.x,q.y-.12),max(q.y,q.x-.12));a+=(1.-smoothstep(.016-w*.3,.016+w,x))*uK.z;dark+=(1.-smoothstep(.0,.06,x))*uK.z*.45;
 a=min(a,1.);dark=min(dark,1.);vec3 c=mix(vec3(1.,.955,.87),vec3(1.,.42,.24),clamp(uK.z,0.,1.));
-vec3 g=c*a*1.05;o=vec4(g/(1.+max(g.r,max(g.g,g.b))),min(.95,a*.9+dark*(1.-a)));}`
+vec3 g=c*a*1.05;o=vec4(g/(1.+max(g.r,max(g.g,g.b))),min(.95,a*.9+dark*(1.-a)));
+if(uLight>0.)o=vec4(vec3(1.,.7,.34)*a*.6,dark*.2);}` // on metal it is light and no paint: added to what lies under it
 
 class Ring {
   readonly at = new V()
   readonly n = new V(0, 1, 0)
   readonly k = new THREE.Vector4()
+  /** Above 0: a ring of warm light on metal, so many times as large. */
+  readonly light = { value: 0 }
   constructor(e: Engine, expo: THREE.IUniform) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3])
-    const m = new THREE.Mesh(g, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: FS, uniforms: { uAt: { value: this.at }, uN: { value: this.n }, uK: { value: this.k }, uExpo: expo }, transparent: true, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor, depthWrite: false, side: THREE.DoubleSide }))
+    const m = new THREE.Mesh(g, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: FS, uniforms: { uAt: { value: this.at }, uN: { value: this.n }, uK: { value: this.k }, uExpo: expo, uLight: this.light }, transparent: true, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor, depthWrite: false, side: THREE.DoubleSide }))
     m.frustumCulled = false; m.renderOrder = 19; m.name = 'marks' ; e.scene.add(m)
   }
 }
@@ -98,9 +101,9 @@ export class FloorMarks {
   clear() { this.end(); this.want = 0; this.since = this.refused = this.since2 = 9; for (const r of [this.over, this.goal, this.nay, this.rung]) r.k.set(0, 0, 0, 1) }
   get showing() { return { over: this.over.k.x, goal: this.goal.k.x, ripple: this.since / RIPPLE, no: this.nay.k.z, at: this.goal.at.toArray() } }
   /** A ring of light runs out from the bell that was struck, turned to who looks. */
-  private ringAt(i: number) { const r = this.rung; r.at.fromArray(middleOf(i)); r.n.copy(this.e.camera.position).sub(r.at).normalize(); r.at.addScaledVector(r.n, CARILLON[i].across * 0.55); this.since2 = 0 }
+  private ringAt(i: number) { const r = this.rung; r.at.fromArray(middleOf(i)); r.n.copy(this.e.camera.position).sub(r.at).normalize(); r.at.addScaledVector(r.n, CARILLON[i].across * 0.55); r.light.value = 0; this.since2 = 0 }
   /** And from a gong or a great horn, flat before its face. */
-  private ringOn(i: number) { const r = this.rung; r.n.fromArray(SOUNDERS[i].face); r.at.fromArray(SOUNDERS[i].at).addScaledVector(r.n, 0.35); this.since2 = 0 }
+  private ringOn(i: number) { const r = this.rung; r.n.fromArray(SOUNDERS[i].face); r.at.fromArray(SOUNDERS[i].at).addScaledVector(r.n, 0.35); r.light.value = SOUNDERS[i].r / 1.1; this.since2 = 0 }
   update(dt: number) {
     this.expo.value = Math.max(0.05, this.e.expo); this.since += dt; this.refused += dt; this.since2 += dt; if (struck.strokes !== this.heard) { this.heard = struck.strokes; this.ringAt(struck.i) } const due = ringDue(); if (due !== null) this.ringOn(due); if (this.veiled) { for (const r of [this.over, this.goal, this.nay, this.rung]) r.k.set(0, 0, 0, 1); return }
     const soft = (v: number, to: number, s: number) => { const q = v + (to - v) * (1 - Math.exp(-dt * s)); return to === 0 && q < 0.01 ? 0 : q }
