@@ -8,7 +8,7 @@ import { leanAt, LIFE, MANY, SWING } from '../../src/metal/engine/waves'
 import { ringDue, strikeVoice, Waves } from '../../src/metal/engine/voice'
 import { en } from '../../src/metal/i18n/en'
 import { HEARD, ofMoment } from '../../src/metal/sound/captions'
-import { hornTone } from '../../src/metal/sound/synth'
+import { SOUND_CREDITS } from '../../src/metal/sound/credits'
 import { answersAfter, arrives, besideSounders, otherOf, SHEAVES, sounderOn, SOUNDERS, WAVE } from '../../src/metal/world/voice'
 import { FLOORS } from '../../src/metal/world/plan'
 
@@ -48,9 +48,10 @@ test('a blow on a gong is told once, not twice for one touch, and the ring of li
 test('whoever wants less motion sees a gleam and nothing that moves', () => {
   strikeVoice(1, true, 600); const w = new Waves(); w.step(600.5); assert.equal(w.u.uWave.value[0].w, 0); assert.equal(ringDue(600.1), null)
 })
-test('the tone of a horn has its own pitch, begins and ends in silence and never clips', () => {
-  const rate = 24000, d = hornTone(rate, 264, 2.6), at = (hz: number) => { let a = 0, b = 0; for (let i = rate / 2; i < rate; i++) { a += d[i] * Math.cos((2 * Math.PI * hz * i) / rate); b += d[i] * Math.sin((2 * Math.PI * hz * i) / rate) } return Math.hypot(a, b) }
-  assert.ok(at(264) > 8 * at(300)); assert.ok(Math.max(...d) <= 0.501 && Math.min(...d) >= -0.501); assert.ok(Math.abs(d[2]) < 0.01 && Math.abs(d[d.length - 1]) < 0.001)
+test('gong and horns are recordings that lie ready, and the credits name who recorded them', () => {
+  const shelf = JSON.parse(readFileSync(new URL('../../public/sound/index.json', import.meta.url), 'utf8')) as Record<string, { long: number }>, own = readFileSync(new URL('../../src/metal/sound/index.ts', import.meta.url), 'utf8')
+  for (const n of ['gong', 'horn-great', 'horn-soft']) { assert.ok(shelf[n].long > 2, n); assert.match(own, new RegExp(`NEXT: Name\\[\\] = [^\\n]*'${n}'`), `${n} is fetched before anybody asks`) }
+  assert.ok(SOUND_CREDITS.some((c) => c.by === 'RTB45' && c.url.includes('192680')))
 })
 test('what is struck and blown is told in words, and the card stands in the page', () => {
   assert.equal(ofMoment({ k: 'sounder', i: 1 }), 'struck'); assert.equal(ofMoment({ k: 'sounder', i: 2 }), 'blown'); for (const h of HEARD) assert.ok(`heard.${h}` in en, h)

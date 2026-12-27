@@ -5,7 +5,8 @@ import { CARILLON, middleOf, OCTAVE, VOICES } from '../world/carillon'
 import { answersAfter, arrives, otherOf, SHEAVES, SOUNDERS } from '../world/voice'
 import { AIR, ECHOES, echoOf, hear, HEARTHS, LOW, roomAt, trace, type EchoId, type RoomId } from './rooms'
 import { Shelf, type Name, type Take } from './recorded'
-import { breath, horn, impulse, LOOPS, rest, slices } from './synth'
+import { sounding } from './things'
+import { breath, impulse, LOOPS, rest, slices } from './synth'
 import { answers, centreOf, isBell, noteAt, RISE, SA, type BellId } from './tuning'
 
 export { NARRATION, Narrator } from './narration'
@@ -23,7 +24,7 @@ interface Shot { at?: Vec3; home?: RoomId; gain: number; wet?: number; wide?: nu
 const db = (d: number) => 10 ** (d / 20)
 const WIND: Partial<Record<EchoId, number>> = { open: 1, hollow: 0.42, pierced: 0.12, bell: 0.05, round: 0.05, dancer: 0.02 }
 const HUM: Partial<Record<EchoId, [gain: number, bright: number]>> = { round: [0.5, 5200], bell: [0.2, 900], pierced: [0.24, 1500], shaft: [0.4, 2400], way: [0.24, 340], hollow: [0.2, 700], hall: [0.05, 420] }
-const FIRST: Name[] = ['great', 'step-link', 'step-plate', 'links', 'small'], NEXT: Name[] = ['hum', 'gong', 'note', 'step-gong', 'bell-copper', 'bell-gold', 'bell-iron', 'bell-thread', 'bell-bronze', 'bell-brass', 'bell-bidri', 'bell-silver', 'cymbals', 'ghanta']
+const FIRST: Name[] = ['great', 'step-link', 'step-plate', 'links', 'small'], NEXT: Name[] = ['hum', 'gong', 'note', 'step-gong', 'bell-copper', 'bell-gold', 'bell-iron', 'bell-thread', 'bell-bronze', 'bell-brass', 'bell-bidri', 'bell-silver', 'cymbals', 'ghanta', 'horn-soft', 'horn-great']
 const MID: Vec3 = [0, 40, 0], GATE: Vec3 = [0, 5, PLAN.gate.z], CROWN: Vec3 = [0, FLOORS.crown + 12, 0]
 /** The melt under the floor and the furnace are heard further than a lamp. */
 const FORGES: { at: Vec3; room: RoomId; far: number; loud: number }[] = LOW ? [{ at: [0, -10.6, 0], room: 'fire', far: 24, loud: 2 }, { at: [-9.8, -7.6, -18.3], room: 'ironworks', far: 14, loud: 1.2 }] : []
@@ -51,7 +52,6 @@ export class Soundscape {
   private wet: Wet | null = null
   private old: Wet[] = []
   private breaths: Record<'on' | 'off', AudioBuffer> | null = null
-  private horns: { soft: AudioBuffer; great: AudioBuffer } | null = null
   private last: Listener | null = null
   private lastTake: Record<string, number> = {}
   private struckAt: Record<string, number> = {}
@@ -61,6 +61,7 @@ export class Soundscape {
   private clock = 0
   private next = { link: 3, small: 5, one: 14, far: -1 }
   private due = 0
+  private things = new Map<Name, number>()
   private zone: ZoneId | null = null
   private ride = { y: THE_GONG.y, state: THE_GONG.state as string }
   private vol = 0.8
@@ -113,7 +114,6 @@ export class Soundscape {
     for (const n of NEXT) { await this.take([n]); if (gone()) return; if (n === 'hum') this.openHum(); if (n === 'note') this.openNote() }
     { const b = await LOOPS.sing(c.sampleRate); if (gone()) return; this.sing = this.bed(b, 0, 0); this.sing.f.frequency.value = 3000 }
     { const b = await LOOPS.flame(c.sampleRate); if (gone()) return; this.flames = FLAMES.map(({ at, room, far = 9, loud = 0.5 }) => { const src = c.createBufferSource(), g = c.createGain(), pan = this.panner(false); src.buffer = b; src.loop = true; src.playbackRate.value = 0.9 + 0.2 * Math.random(); g.gain.value = 0; g.connect(pan); src.start(0, Math.random() * b.duration); return { at, room, far, loud, src, g, pan, on: false } }) }
-    { const soft = horn(c.sampleRate, SA * 2, 2.6); await rest(); const great = horn(c.sampleRate, SA / 2, 4.6); await rest(); if (gone()) return; this.horns = { soft, great } }
     for (const e of ECHOES) { await this.answer(e.id); if (gone()) return; if (!high) await rest() }
   }
   private openHum() { const t = this.takes.get('hum'); if (t) { this.hum = [this.bed(t.all[0], -0.55, 0, t.loop), this.bed(t.all[0], 0.55, 11.3, t.loop)] } }
@@ -182,6 +182,7 @@ export class Soundscape {
       if (room === 'hollow' || (room === 'open' && l.z < 122) || echo === 'bell' || echo === 'pierced') { const az = Math.atan2(l.x, -l.z) + (R() - 0.5) * 1.5, many = 2 + Math.floor(R() * 4 * (0.5 + this.gust)); let after = 0; for (let i = 0; i < many; i++) { const a = az + (R() - 0.5) * 0.35; this.any('small', { at: [66 * Math.sin(a), 16.8, -66 * Math.cos(a)], home: 'hollow', gain: (0.3 + 0.35 * R()) * small, wide: 16, wet: 0.5, rate: R() < 0.4 ? 0.5 : 1, after }); after += 0.09 + R() * 0.4 } }
     }
     if (t > n.one) { n.one = t + 22 + R() * 26; if (room === 'lamps' || room === 'images' || room === 'steps') this.any('ghanta', { at: [0, FLOORS.lamp + 3, l.z > 0 ? -17 : 17], home: 'lamps', gain: 4.6 * small, wide: 9, wet: 0.8 }) }
+    for (const s of sounding(l.zone, [l.x, l.y, l.z], t, this.things)) if (!this.any(s.name, { ...s, gain: s.gain * own.own })) void this.take([s.name])
   }
 
   private place(p: PannerNode, at: Vec3, l: Listener, tau: number) {
@@ -213,9 +214,9 @@ export class Soundscape {
   /** A gong or a great horn of the Voice: the sheaves of horns answer softly as the wave passes them, and its fellow last. */
   private sounder(i: number) {
     const s = SOUNDERS[i]; if (!s || !this.again('sounder-' + i, 0.3)) return
-    const k = this.set(this.last!).bells, side = s.half === 'struck' ? 1 : -1, own = (n: number, gain: number, after: number) => { const q = { at: SOUNDERS[n].at, gain: gain * k, wide: 6, wet: 0.6, after, rate: n & 1 ? 9 / 8 : 1 }; if (s.half === 'struck') this.any('gong', { ...q, rate: q.rate * 1.5 }); else if (this.horns) this.play(this.horns.great, q) }
-    own(i, 0.8, 0); own(otherOf(i), 0.34, answersAfter(i)); if (!this.horns || !k) return
-    SHEAVES.forEach((h, n) => this.play(this.horns!.soft, { at: [side * h.at[0], h.at[1], h.at[2]], gain: 0.17 * k, wide: 4, wet: 0.7, after: 0.25 + arrives(i, h.way), rate: STEPS[n] }))
+    const k = this.set(this.last!).bells, side = s.half === 'struck' ? 1 : -1, own = (n: number, gain: number, after: number) => { const q = { at: SOUNDERS[n].at, gain: gain * k, wide: 6, wet: 0.6, after, rate: n & 1 ? 9 / 8 : 1 }; if (s.half === 'struck') this.any('gong', q); else this.any('horn-great', q) }
+    own(i, 0.8, 0); own(otherOf(i), 0.34, answersAfter(i))
+    SHEAVES.forEach((h, n) => this.any('horn-soft', { at: [side * h.at[0], h.at[1], h.at[2]], gain: 0.17 * k, wide: 4, wet: 0.7, after: 0.25 + arrives(i, h.way), rate: STEPS[n] }))
   }
   /** One soft tone that follows a loudness told to it from picture to picture, and is let go when it is silent. */
   private hush(loud: number) {
