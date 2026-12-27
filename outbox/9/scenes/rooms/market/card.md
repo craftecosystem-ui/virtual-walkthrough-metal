@@ -19,7 +19,7 @@ Baked: `market-3661932.zip` (83.5 MB) and `market-3661932-skins.zip` (66.2 MB) i
 - **The niches:** small things lie in glass cases before a dyed cloth, red or blue. Behind the coins one of them stands ten times enlarged.
 - **The chests of drawers:** the four near the halls and the two in the halls carry the larger works.
 - **Light:** oil lamps, long low light over the vessels, a soft wash on the lane. 364 lamps in all.
-- **Works:** 44 on 25 of 28 stands and 40 small ones on the counters, by name in `design/works.json`. Free until their entries are there: west 8, 9 and 11, for the Tenpo coin and the two padlocks.
+- **Works:** 47 on 28 stands and 40 small ones on the counters, by name in `design/works.json`; no stand is empty.
 
 ## For the engine, in `room.json`
 

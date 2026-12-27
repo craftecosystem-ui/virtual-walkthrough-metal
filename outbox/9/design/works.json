@@ -31,23 +31,23 @@
  },
  "totals": {
   "far": {
-   "works": 497,
-   "triangles": 2051233,
-   "bytes": 92934576,
+   "works": 501,
+   "triangles": 2064433,
+   "bytes": 93412568,
    "pictureMemoryMB": 415.2,
    "pictureMemoryOf": 136
   },
   "near": {
-   "works": 525,
-   "triangles": 42218851,
-   "bytes": 1187693048,
+   "works": 529,
+   "triangles": 42448849,
+   "bytes": 1193507844,
    "pictureMemoryMB": 6426.5,
    "pictureMemoryOf": 136
   },
   "full": {
-   "works": 525,
-   "triangles": 136531806,
-   "bytes": 3696005060,
+   "works": 529,
+   "triangles": 136970212,
+   "bytes": 3714877648,
    "pictureMemoryMB": 24743.4,
    "pictureMemoryOf": 136
   }
@@ -40767,6 +40767,401 @@
    },
    "made": {
     "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "bdbad12e",
+   "model": "bdbad12e9bab41c6ae4507456fbab40d",
+   "title": "Padlock that somebody tried to open",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "west-8",
+   "where": "as placed",
+   "stand": "market-west-8",
+   "height": 0.09,
+   "width": 0.0647,
+   "depth": 0.0158,
+   "sizeAsStated": "height 9 cm, width 5 cm",
+   "sizeFrom": "the museum: height 9 cm",
+   "sizeNote": "Set by the height of the museum, 9 cm; the 3D model is then 6.5 cm wide, the museum gives 5 cm.",
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "rests on its rounded lower edge",
+   "hold": "It needs a cradle under the round lower edge.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 13.51 times its size at 0.6 m, 6.75 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Marcin Mikuła Locksmithing Museum in Świątniki Górne",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/bdbad12e9bab41c6ae4507456fbab40d",
+   "record": "https://muzea.malopolska.pl/en/objects-list/132",
+   "date": "Early 20th century",
+   "place": "USA",
+   "material": "Brass",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/bdbad12e.far.glb",
+     "triangles": 3000,
+     "bytes": 127596
+    },
+    "near": {
+     "file": "web/pieces/bdbad12e.glb",
+     "triangles": 59999,
+     "bytes": 1429232
+    },
+    "full": {
+     "file": "web/pieces/bdbad12e.full.glb",
+     "triangles": 110568,
+     "bytes": 3493516
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      180
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "647621c6",
+   "model": "647621c6736549569f7ae6b52578242e",
+   "title": "Oval coin from a castle moat",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "west-9",
+   "where": "as placed",
+   "stand": "market-west-9",
+   "height": 0.049,
+   "width": 0.0323,
+   "depth": 0.003,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: height 4.9 cm; the page tells no size",
+   "sizeNote": "The page tells no size. The size is an estimate from like coins.",
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "needs a ring",
+   "hold": "It needs a ring or a holder; it does not stand by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 27.75 times its size at 0.6 m, 13.87 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "福岡市埋蔵文化財センター【公式】",
+   "holder": "Fukuoka City Archaeological Center",
+   "number": "050302001",
+   "link": "https://sketchfab.com/3d-models/647621c6736549569f7ae6b52578242e",
+   "record": null,
+   "date": "End of the Edo period, from 1835",
+   "place": "Japan",
+   "material": "Copper",
+   "unknown": [
+    "size on the page"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/647621c6.far.glb",
+     "triangles": 2500,
+     "bytes": 99836
+    },
+    "near": {
+     "file": "web/pieces/647621c6.glb",
+     "triangles": 70000,
+     "bytes": 1079152
+    },
+    "full": {
+     "file": "web/pieces/647621c6.full.glb",
+     "triangles": 165138,
+     "bytes": 1728900
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      -5.02
+     ],
+     [
+      "x",
+      -1.69
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "ad7f2fab",
+   "model": "ad7f2fabc69847e59d803cdbed8eb308",
+   "title": "Padlock in the shape of a gate",
+   "titleAsGiven": null,
+   "room": "market",
+   "spot": "west-11",
+   "where": "as placed",
+   "stand": "market-west-11",
+   "height": 0.095,
+   "width": 0.0617,
+   "depth": 0.0631,
+   "sizeAsStated": "height 9.5 cm",
+   "sizeFrom": "the museum: height 9.5 cm",
+   "sizeNote": "Set by the height of the museum, 9.5 cm, shackle included. The file itself, read as millimetres, would be 14.8 cm high and 9.6 cm wide; the page does not say what its units are.",
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "rests on its rounded lower edge",
+   "hold": "It needs a cradle under the round lower edge. The key sticks out to the front.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 11.99 times its size at 0.6 m, 5.99 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Marcin Mikuła Locksmithing Museum in Świątniki Górne",
+   "number": "M-K/19",
+   "link": "https://sketchfab.com/3d-models/ad7f2fabc69847e59d803cdbed8eb308",
+   "record": "https://muzea.malopolska.pl/en/objects-list/84",
+   "date": "1923",
+   "place": "Świątniki Górne, Poland",
+   "material": "Steel",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/ad7f2fab.far.glb",
+     "triangles": 4700,
+     "bytes": 174268
+    },
+    "near": {
+     "file": "web/pieces/ad7f2fab.glb",
+     "triangles": 50000,
+     "bytes": 1700296
+    },
+    "full": {
+     "file": "web/pieces/ad7f2fab.full.glb",
+     "triangles": 63138,
+     "bytes": 8238964
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "6da2b5b6",
+   "model": "6da2b5b66ab8469bab24bd8809175810",
+   "title": "Tulwar, a computer model",
+   "titleAsGiven": null,
+   "room": "iron",
+   "spot": 12,
+   "where": "as placed",
+   "stand": "iron-12",
+   "height": 0.3005,
+   "width": 0.9,
+   "depth": 0.0392,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: length 90 cm",
+   "sizeNote": "The page tells no size. The size is an estimate from like pieces.",
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": true,
+   "rest": "lies flat or hangs",
+   "hold": "It needs two hooks, or it lies on a stand.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 1.32 times its size at 0.6 m, 0.66 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Tuesdee__",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/6da2b5b66ab8469bab24bd8809175810",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": "None: a computer model; steel and brass are only shown",
+   "unknown": [
+    "date",
+    "place",
+    "holder",
+    "number",
+    "size on the page"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/6da2b5b6.far.glb",
+     "triangles": 4500,
+     "bytes": 81700
+    },
+    "near": {
+     "file": "web/pieces/6da2b5b6.glb",
+     "triangles": 27998,
+     "bytes": 441892
+    },
+    "full": {
+     "file": "web/pieces/6da2b5b6.full.glb",
+     "triangles": 29392,
+     "bytes": 1085828
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "z",
+      -90
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   },
+   "scan": false
+  },
+  {
+   "id": "1afd3db8",
+   "model": "1afd3db8c5f5480791cd4b9894a4a50d",
+   "title": "Head of a spear from India",
+   "titleAsGiven": null,
+   "room": "iron",
+   "spot": 13,
+   "where": "as placed",
+   "stand": "iron-13",
+   "height": 0.0267,
+   "width": 0.25,
+   "depth": 0.0227,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: length 25 cm",
+   "sizeNote": "The page tells no size. The size is an estimate from like pieces.",
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": true,
+   "rest": "lies flat",
+   "hold": "It lies on a flat support or on two pegs.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 13.53 times its size at 0.6 m, 6.77 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "tyrkir4",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/1afd3db8c5f5480791cd4b9894a4a50d",
+   "record": null,
+   "date": "About the 18th century",
+   "place": "India",
+   "material": "Material not told; looks like metal",
+   "unknown": [
+    "holder",
+    "number",
+    "size on the page"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/1afd3db8.far.glb",
+     "triangles": 3000,
+     "bytes": 76292
+    },
+    "near": {
+     "file": "web/pieces/1afd3db8.glb",
+     "triangles": 49999,
+     "bytes": 1606116
+    },
+    "full": {
+     "file": "web/pieces/1afd3db8.full.glb",
+     "triangles": 99562,
+     "bytes": 5411208
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      37.59
+     ],
+     [
+      "y",
+      39.72
+     ],
+     [
+      "z",
+      -7.35
+     ]
+    ],
     "scale": null,
     "estimated": null,
     "normals": null,

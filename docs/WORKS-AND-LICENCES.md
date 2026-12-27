@@ -11,7 +11,9 @@ beside a work stands in the `sources.md` of its room.
 
 ## How many
 
-Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no works and are not counted.
+Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no works and are not counted. Nor is the tulwar
+of the Iron Bell: it is a computer model under CC BY 4.0 by [Tuesdee__](https://sketchfab.com/3d-models/6da2b5b66ab8469bab24bd8809175810),
+not the scan of a real sword, and its title says so.
 
 <!-- works:count -->
 
@@ -21,14 +23,14 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Bronze Bell | 34 | 22 | 12 | 0 | 16 |
 | Brass Bell | 11 | 6 | 5 | 0 | 0 |
 | Thread Bell | 15 | 5 | 10 | 0 | 5 |
-| Iron Bell | 12 | 8 | 4 | 0 | 0 |
+| Iron Bell | 13 | 8 | 5 | 0 | 0 |
 | Bidri Bell | 12 | 11 | 1 | 0 | 1 |
 | Silver Bell | 23 | 22 | 1 | 0 | 0 |
 | Gold Bell | 11 | 5 | 6 | 0 | 0 |
 | Lamp | 38 | 29 | 9 | 0 | 24 |
 | The Dancer, crown | 12 | 12 | 0 | 0 | 6 |
 | House | 48 | 26 | 22 | 0 | 8 |
-| Market | 84 | 16 | 68 | 0 | 3 |
+| Market | 87 | 17 | 70 | 0 | 3 |
 | Field | 49 | 26 | 23 | 0 | 0 |
 | Fire | 9 | 6 | 3 | 0 | 0 |
 | Body | 58 | 25 | 33 | 0 | 0 |
@@ -36,7 +38,7 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Voice | 48 | 13 | 35 | 0 | 14 |
 | Round | 9 | 4 | 3 | 2 | 2 |
 | Lip | 7 | 2 | 3 | 2 | 1 |
-| **All** | **525** | **270** | **251** | **4** | **81** |
+| **All** | **529** | **271** | **254** | **4** | **81** |
 
 <!-- /works:count -->
 
@@ -302,6 +304,9 @@ Name the author, link the licence, say what was changed. These are the works und
 | Market | [Sestertius with the head of Drusus](https://sketchfab.com/3d-models/3c633a57fea545258fad03e27a67137c) | Museu Nacional Arqueològic de Tarragona (optimised by M. Mercè Grau Salvat from a model by Global Digital Heritage) | Museu Nacional Arqueològic de Tarragona |
 | Lip | [Sundial on a turtle](https://sketchfab.com/3d-models/033684c6222c4f6bb1e9a595c24d29e3) | SBCVL_UCSF | San Francisco Arts Commission, Collection of the City and County of San Francisco |
 | Lip | [Golden ox at rest](https://sketchfab.com/3d-models/7d84c5a0e4d04eba904d49a4c55a978f) | 3Dystopia | Owner not named |
+| Market | [Padlock that somebody tried to open](https://sketchfab.com/3d-models/bdbad12e9bab41c6ae4507456fbab40d) | Virtual Museums of Małopolska | Marcin Mikuła Locksmithing Museum in Świątniki Górne |
+| Market | [Oval coin from a castle moat](https://sketchfab.com/3d-models/647621c6736549569f7ae6b52578242e) | 福岡市埋蔵文化財センター【公式】 | Fukuoka City Archaeological Center |
+| Iron Bell | [Head of a spear from India](https://sketchfab.com/3d-models/1afd3db8c5f5480791cd4b9894a4a50d) | tyrkir4 | Owner not named |
 
 <!-- /works:by -->
 

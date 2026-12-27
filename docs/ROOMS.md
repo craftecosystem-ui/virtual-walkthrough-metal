@@ -14,7 +14,7 @@ One line for each room of the plan. It is brought up to date with every room tha
 | Thread | `thread-7bdfe11-round-check-open`, with the skins `thread-7bdfe11-check-open-skins` | 15 | none |
 | Bidri | `bidri-abd9947-group`: the bake with a maker's table put in; with the skins `bidri-abd9947-skins`. 115,376 triangles near | 12 | none |
 | Bronze | `bronze-017c8ee-group`: the bake with a group of 22 stands on two flows of poured metal put in; with the skins `bronze-017c8ee-skins`. 98,627 triangles near | 35 | none |
-| Iron | `iron-2007665` | 12 | none |
+| Iron | `iron-2007665-arms`: the bake with a forged rest for two arms of India put in; with the skins `iron-2007665-skins`. 134,647 triangles near, 23,414 far | 13, and a tulwar that is a computer model | none |
 | Silver | `silver-d561fb5-group`: the bake with a low table in the shape of a new moon put in, for bowls, pieces and a plate. 127,137 triangles near, at most 93,358 in one view; 23,984 far | 22, 12 of them on the table | 1 (place 11, its bottle is on the way) |
 | Fire | `fire-caa2140` | 9 | none |
 | House | `house-6e36c45-north2`: the bake with the north hall put in, for two lions and the brass of a household; with the skins `house-6e36c45-skins` | 48 | none |
@@ -23,7 +23,7 @@ One line for each room of the plan. It is brought up to date with every room tha
 | Crown | `crown-460a50e-warm`: the bake with a floor that mirrors a little more warmth, with the skins `crown-460a50e-skins` | 12 | 1 (the bo bell, held back) |
 | Sky | `sky-bdaf7cb`, with the skins `sky-bdaf7cb-skins`; now with its south hall. 132,682 triangles near, at most 69,919 in one view | 31, two of them on one stand | none |
 | Voice | `voice-8fb80bb-group`: the bake with horns, bells and gongs by the east door put in, modelled for the museum; with the skins `voice-8fb80bb-skins`. 318,061 triangles near, at most 138,797 in one view; 41,344 far | 48 | none |
-| Market | `market-3661932-counters3`: the bake with hollow vessels, and nine counters with coins, their copies and vessels put in; a Tenpo coin with its copy and holders for two padlocks at west 8, 9 and 11; with the skins `market-3661932-skins` and the panoramas `market-3661932-panoramas`. 389,531 triangles near, 25,544 far; the sheet `check.txt` in the archive still tells of the room before the counters | 84: 44 on 25 stands, 40 small ones on the counters | 3 (west 8, 9 and 11; their coin and padlocks are chosen) |
+| Market | `market-3661932-counters3`: the bake with hollow vessels, and nine counters with coins, their copies and vessels put in; a Tenpo coin with its copy and holders for two padlocks at west 8, 9 and 11; with the skins `market-3661932-skins` and the panoramas `market-3661932-panoramas`. 389,531 triangles near, 25,544 far; the sheet `check.txt` in the archive still tells of the room before the counters | 87: 47 on 28 stands, 40 small ones on the counters | none |
 | Field | `field-83907fb`, with the panoramas `field-83907fb-panoramas` | 49 | none |
 | Round | `round-d16d741`, with the skins `round-d16d741-skins`; opens when its works are proved | 0 | 9 |
 | Lip | drawn | 0 | 34 |
@@ -59,7 +59,7 @@ the light that the lamps themselves send to the metal of the room; light thrown 
 | Thread | 167 | 167 | 0 | 0 | 0 | |
 | Bidri | 77 | 66 | 0 | 39 % in the bake before the table | 0 | use the list `rooms/bidri/beams.json`: nine lamps more for the maker's table, and six that differ for the pandan, the guard and the Wade Cup; the table top does not mirror the lamps (`gleam` .03) |
 | Bronze | 58 | 48 | 0 | not reckoned anew (0 before the group) | 0 | use the list `rooms/bronze/beams.json`: eight lamps are weaker than in the bake, and the eleven at its end belong to the group; ten of them light only works |
-| Iron | 46 | 44 | 0 | 29 % in the bake, with the list not reckoned anew | 0 | use the list `rooms/iron/beams.json`: five lamps more than in the bake |
+| Iron | 49 | 46 | 0 | 29 % in the bake, with the list not reckoned anew | 0 | use the list `rooms/iron/beams.json`: the 43 lamps of the archive, two of them at the rest of the two arms, and six more; the last one lights only the back of the tulwar's blade |
 | Silver | 89 | 58 | 23 | 64 % in the bake | 0 | use the list `rooms/silver/beams-d561fb5.json` (85 lamps): horn, tureen and goblet were too dark in the bake; the lamps of the table stand at its end |
 | Fire | 101 | 68 | 0 | 48 % | 0 | |
 | House | 372 | 154 | 0 | 97 % in the bake | 0 | use the list `rooms/house/beams.json` (405 lamps): seventeen more for the works on east 6, 8, 18, 22, 23 and 24, seven for the north hall and nine for the works on east 11 and 13 and west 4, all of which came after the bake; not yet seen in the program |

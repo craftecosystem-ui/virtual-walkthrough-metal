@@ -1,7 +1,7 @@
 /** Counts the works of outbox/9/design/works.json and writes the counts between the marks in README.md and docs/. `--check` only compares. */
 import fs from 'node:fs'
 const root = new URL('../../', import.meta.url), read = (f) => fs.readFileSync(new URL(f, root), 'utf8').replace(/\r\n/g, '\n')
-const { works, totals } = JSON.parse(read('outbox/9/design/works.json')), rows = works.filter((w) => !w.part_of && !w.held && w.files?.near), list = [...new Map(rows.map((w) => [w.id, w])).values()] // a work whose files are still to come, or that is held back, is not counted, and one that lies in two rooms counts once; small coins have no far shape and count all the same
+const { works, totals } = JSON.parse(read('outbox/9/design/works.json')), rows = works.filter((w) => !w.part_of && !w.held && w.scan !== false && w.files?.near), list = [...new Map(rows.map((w) => [w.id, w])).values()] // a work whose files are still to come, that is held back, or that is no scan but a computer model, is not counted, and one that lies in two rooms counts once; small coins have no far shape and count all the same
 const NAMES = { copper: 'Copper Bell', bronze: 'Bronze Bell', brass: 'Brass Bell', thread: 'Thread Bell', iron: 'Iron Bell', bidri: 'Bidri Bell', silver: 'Silver Bell', gold: 'Gold Bell', lamp: 'Lamp', crown: 'The Dancer, crown', house: 'House', market: 'Market', field: 'Field', fire: 'Fire', body: 'Body', sky: 'Sky', voice: 'Voice', round: 'Round', lip: 'Lip' }
 const free = (w) => w.licence.startsWith('CC0'), by = (w) => w.licence === 'CC BY 4.0', mark = (w) => w.licence === 'Public domain', odd = list.filter((w) => !free(w) && !by(w) && !mark(w))
 if (odd.length) throw new Error(`another licence: ${odd.map((w) => `${w.id} ${w.licence}`).join(', ')}`)

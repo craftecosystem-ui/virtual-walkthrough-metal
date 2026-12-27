@@ -20,7 +20,7 @@ With the works of 26 December one worst view is still over the last limit: 727,0
 close before the eyes. The chain and gate, where 66 works are counted from afar, came down to 573,000.
 
 These are the design's figures. `room-check.mjs` turns red when a bell has more than 132,000 triangles or its far shapes
-more than 33,000 (the aim stays 24,000). Gold may have 240,000 near by as long as no view draws more than 150,000 of them. With their groups Copper may have 162,000 near by and Brass 170,000, and one view may draw all of it.
+more than 33,000 (the aim stays 24,000). The Iron may have 135,000 with its rest for two arms. Gold may have 240,000 near by as long as no view draws more than 150,000 of them. With their groups Copper may have 162,000 near by and Brass 170,000, and one view may draw all of it.
 With their groups Silver may have 131,000 and Sky 150,000, and no single view there may draw more than 120,000. For rooms made of several halves it has wider limits, written in the file. The Field may
 have 300,000 near by, the Voice 320,000 and the Body 335,000 with their groups, both halves together, as long as no view draws more than 150,000 of them at once. The Market may have
 390,000, for its rounder vessels and the group on its nine counters (at most 50,000 of them), and no single view more than 150,000. The House may have 292,000 with its
@@ -52,9 +52,9 @@ The number of lamps is not limited: the museum melts all of them into one grid w
 
 | Shape of a work | Triangles on average | All works together |
 |---|---:|---:|
-| From afar | 4,127 | 93 MB |
-| From near | 80,417 | 1,188 MB |
-| Right before the eyes | 260,061 | 3,696 MB |
+| From afar | 4,121 | 93 MB |
+| From near | 80,244 | 1,194 MB |
+| Right before the eyes | 258,923 | 3,715 MB |
 
 <!-- /works:weight -->
 
