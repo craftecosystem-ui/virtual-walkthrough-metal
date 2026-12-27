@@ -41,10 +41,13 @@ export const outsideOf = (y: number) => between(PLAN.profile, y)
 
 export type Part = (id: string) => boolean
 export const WHOLE: Part = () => true
+/** The hull under the Lip, its two decks and its three bridges: they open together, when the plan names `hold` among what is finished. */
+const inHold = (id: string) => id.startsWith('hold-')
 const FIRST_LEVELS = new Set(['mouth', 'lamp', 'crown'])
 /** What the museum opens. A ring comes with its name in the plan, `finished: ["fire"]`; the lowest one brings its two stairs with it. */
 export const openOf = (plan: Pick<Drawn, 'rooms' | 'finished'>): Part => (id) => {
   const r = plan.rooms.find((q) => q.id === id); if (!r) return false
+  if (inHold(id)) return !!plan.finished?.includes('hold')
   if (r.level === 'fire' || r.ramp?.from === 'fire') return ringDone('fire', plan)
   if (r.ramp) return true
   if (r.level === 'lip') return false
@@ -114,7 +117,7 @@ export const FLIGHTS: Place[][] = []
 
 export interface Zone { id: ZoneId; name: string; line: string; arrive: [x: number, z: number, yaw: number]; floor: number }
 const LINES: Partial<Record<ZoneId, string>> = {
-  link: 'Where one arrives', chain: 'A bridge that hangs from its own links', cymbals: 'The gate, two discs apart', round: 'The floor about the gong', gong: 'It rises with those who stand on it', treasury: 'The way up through the west wall', drawers: 'The way up through the east wall', lamps: 'Lamps that hang and lamps that stand', images: 'Images, each in a niche', steps: 'The way draws in towards the crown', dancer: 'The hall under the crown of the bell', fire: 'Where metal is melted', ironworks: 'The great machines',
+  link: 'Where one arrives', chain: 'A bridge that hangs from its own links', cymbals: 'The gate, two discs apart', round: 'The floor about the gong', gong: 'It rises with those who stand on it', treasury: 'The way up through the west wall', drawers: 'The way up through the east wall', lamps: 'Lamps that hang and lamps that stand', images: 'Images, each in a niche', steps: 'The way draws in towards the crown', dancer: 'The hall under the crown of the bell', fire: 'Where metal is melted', ironworks: 'The great machines', hold: 'Great machines under a copper hull',
 }
 const bell = (id: string) => PLAN.bells.find((b) => b.id === id)
 export const ARRIVE: Partial<Record<ZoneId, [string, [number, number, number]]>> = {
@@ -122,7 +125,7 @@ export const ARRIVE: Partial<Record<ZoneId, [string, [number, number, number]]>>
   // into a round room one looks along it, with works before one and no wall close beside: measured on the plan, held by tests/unit/metal-arrive.test.ts
   table: ['house-east', [4.8, 15.6, 85]], house: ['house-west', [-4.8, 15.6, 275]], counter: ['market-east', [7.2, -10.8, 25]], scales: ['market-west', [-7.2, -10.8, 305]], blade: ['field-east', [18, 3.6, 345]], shield: ['field-west', [-18, 3.6, 150]],
   struck: ['voice-east', [18, -12.6, 165]], blown: ['voice-west', [-17.4, -12.6, 200]], necklace: ['body-east', [6.3, -15.3, 110]], mirror: ['body-west', [-16.2, -9, 40]], heavens: ['sky-east', [12.6, -8.1, 155]], hours: ['sky-west', [-13.5, 7.2, 145]],
-  lamps: ['lamp-hall-south', [0, 20.4, 0]], images: ['lamp-west', [-14.4, -8.1, 55]], steps: ['lamp-south', [-0.6, 25.6, 270]], dancer: ['crown', [0, 8.6, 0]], fire: ['fire-hall-north', [0, -19.4, 180]], ironworks: ['fire-west', [-13.4, 0, 270]],
+  lamps: ['lamp-hall-south', [0, 20.4, 0]], images: ['lamp-west', [-14.4, -8.1, 55]], steps: ['lamp-south', [-0.6, 25.6, 270]], dancer: ['crown', [0, 8.6, 0]], fire: ['fire-hall-north', [0, -19.4, 180]], ironworks: ['fire-west', [-13.4, 0, 270]], hold: ['hold-engine', [0, -52, 0]],
 }
 const here = new Set(LAYOUT.rooms.map((r) => r.zone))
 export const ZONES: Zone[] = (Object.keys(NAMES) as ZoneId[]).filter((z) => here.has(z)).map((id) => {
