@@ -15,9 +15,14 @@ const wideAs = (c: string) => { const k = c.codePointAt(0)!; return WIDE.find(([
 /** A cautious width: Cormorant is narrow, the faces of India are wider, and signs above and below a letter take no width. */
 export const widthOf = (s: string, size: number) => size * [...s].reduce((w, c) => w + (/\p{M}/u.test(c) ? (/\p{Mc}/u.test(c) ? 0.3 : 0) : c === ' ' ? 0.25 : wideAs(c)), 0)
 /** By how much a name on the rim of the map is set smaller, so that its first and last letters are not cut off: a field of the rim has room for `ROOM`, at the size and spacing of Map.css. */
-const onRim = (s: string) => [...s].reduce((w, c) => w + (/\p{M}/u.test(c) ? (/\p{Mc}/u.test(c) ? 0.3 : 0) : c === ' ' ? 0.25 : /[\u0900-\u09ff]/.test(c) ? 0.66 : /[A-Z]/.test(c) ? 0.68 : 0.49), 0)
+const onRim = (s: string) => [...s].reduce((w, c) => w + (/\p{M}/u.test(c) ? (/\p{Mc}/u.test(c) ? 0.3 : 0) : c === ' ' ? 0.25 : /[\u0900-\u09ff]/.test(c) ? 0.66 : /[\u0c00-\u0cff]/.test(c) ? 0.92 : /[A-Z]/.test(c) ? 0.68 : 0.49), 0)
 const ROOM = 49, RIM = 7.4, SPACED = 0.09
 export const fitRim = (s: string) => Math.min(1, ROOM / (RIM * (onRim(s) + SPACED * [...s].length)))
+/** The name of a bell on the dial: beside its neighbour across the middle line there is room for twice its distance from it; a longer one goes on two lines, and what is still too long is set smaller. */
+export function onBell(name: string, x: number, size: number): { lines: string[]; size: number } {
+  const room = Math.abs(x) * (/[\u0d00-\u0d7f]/.test(name) ? 1.6 : 1.94), /* the vowel signs of Malayalam stand beside their letter */ wide = (l: string[]) => Math.max(...l.map((s) => widthOf(s, 1))), lines = wide([name]) * size > room ? two(name) : [name]
+  return { lines, size: Math.min(size, room / wide(lines)) }
+}
 /** How large the word for north stands under the arrow, which is thirteen units from the plan's edge; 0 where the arrow has to do alone. */
 export const northOf = (word: string) => { const size = Math.min(6.5, 23 / widthOf(word, 1)); return size < 4.5 ? 0 : size }
 /** On two lines, broken at a space or after a hyphen, whichever leaves the shorter lines. */

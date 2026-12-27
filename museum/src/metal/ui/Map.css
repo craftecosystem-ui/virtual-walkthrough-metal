@@ -32,9 +32,10 @@ html:not(:lang(en)) .mm-field text { font-size: calc(7.4px * var(--fit, 1)) !imp
 .mm-field[data-shown] path { fill: var(--red); stroke: #ffd9a0; stroke-width: .7; } .mm-field[data-shown] text { fill: #fff; } .mm-field[data-shown][data-shut] path { fill: #7d3a26; }
 .mm-field:focus-visible path { stroke: #fff; stroke-width: 1.8; }
 .mm-index { fill: var(--red); stroke: var(--cream); stroke-width: .9; stroke-linejoin: round; transition: transform .6s cubic-bezier(.3, 1.2, .4, 1); pointer-events: none; }
-@container mm (max-width: 236px) { .mm-field text { font-size: 8px !important; letter-spacing: 0; } html:not(:lang(en)) .mm-field text { font-size: calc(8px * var(--fit, 1)) !important; } .mm-field:not([data-shown]) text { display: none; } .mm-name { display: none; } }
+@container mm (max-width: 300px) { .mm-field text { font-size: 8px !important; letter-spacing: 0; } html:not(:lang(en)) .mm-field text { font-size: calc(8px * var(--fit, 1)) !important; } }
+@container mm (max-width: 190px) { .mm-field:not([data-shown]) text { display: none; } .mm-name { display: none; } }
 
-.ui-map .mm { --map-w: min(350px, 27vw, calc((56vh - 40px) * .645), var(--map-free)); width: var(--map-w); } .st-planbox--full.mm-full { margin: 0 auto; }
+.ui-map .mm { --map-w: min(350px, 27vw, calc((62vh - 40px) * .645), var(--map-free)); width: var(--map-w); } .st-planbox--full.mm-full { margin: 0 auto; }
 @media (max-width: 640px) { .ui-map .mm { --map-w: min(230px, calc(100vw - 2 * var(--edge) - 172px), calc((44vh - 40px) * .73), var(--map-free)); } }
 @media (min-width: 641px) and (max-width: 900px) { .ui-map .mm { --map-w: min(250px, 34vw, calc((60vh - 40px) * .73), var(--map-free)); } }
 .mm-caption { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 8px; margin: 6px 0 0; min-height: 1.4em; font: 500 12px/1.4 var(--font-ui); color: var(--ink); } .ui-map .mm-caption { width: 0; min-width: 100%; } .mm-caption b { font-weight: 600; } .mm-caption :is(span, i) { font-style: normal; color: var(--muted); }
