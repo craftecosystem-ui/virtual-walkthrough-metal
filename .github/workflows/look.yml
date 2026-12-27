@@ -12,6 +12,7 @@ on:
       rooms: { type: string, default: 'copper,brass,gold,fire' }
       quality: { type: string, default: medium }
       parts: { type: string, default: '["views", "own", "opens"]' }
+      first: { type: string, default: '' } # rooms whose pictures are handed over before all others, on High and Medium
   workflow_dispatch:
     inputs:
       run:
@@ -116,6 +117,21 @@ jobs:
           nohup npm run start -- -p 3000 > start.log 2>&1 &
           for i in $(seq 1 60); do curl -fsS -o /dev/null http://localhost:3000/ && exit 0; sleep 2; done
           cat start.log; exit 1
+      # what somebody waits for comes first and as pictures of its own, long before the rest is drawn
+      - if: matrix.part == 'views' && inputs.first
+        continue-on-error: true
+        run: |
+          node scripts/look/views.mjs http://localhost:3000 "$RUNNER_TEMP/first/high" high "$FIRST" || true
+          node scripts/look/views.mjs http://localhost:3000 "$RUNNER_TEMP/first/medium" medium "$FIRST"
+        env:
+          CHROME_PATH: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+          FIRST: ${{ inputs.first }}
+      - if: always() && matrix.part == 'views' && inputs.first
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: look-first
+          path: ${{ runner.temp }}/first
+          retention-days: 14
       - if: matrix.part == 'views'
         run: node scripts/look/views.mjs http://localhost:3000 "$RUNNER_TEMP/out" ${{ inputs.quality || 'medium' }}
         env:
