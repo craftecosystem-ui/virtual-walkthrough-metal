@@ -7,7 +7,7 @@ import { KEYS } from '../engine/film'
 import * as FILM from '../content/film'
 import { get, set, subscribe, type Hour } from '../engine/state'
 import type { Piece } from '../world/collection'
-import { oursAt } from '../world/ours'
+import { facesNear, oursAt } from '../world/ours'
 import { MACHINE_BY_ID, thingOf, type Machine } from '../world/machines'
 import { MUSEUM, parted, SLOT_BY_ID, STATION_BY_ID, ZONES, type Station, type ZoneId } from '../world/plan'
 import { anyClosed, closed, machinesShown, pressOf, shutAt, stationShown, stationsShown, thingShown } from '../sutradhar/shown'
@@ -173,7 +173,11 @@ export function stationHere(): Station | Machine | null {
   return best
 }
 /** The thing made for this museum that the visitor stands before, if the pointer is on no work. */
-export function oursHere() { const e = engine; return e && get().phase === 'walk' && !e.visitor.over ? oursAt(e.visitor.pos, e.visitor.yaw, (room) => e.house.shows(room))?.says ?? null : null }
+export function oursHere() {
+  const e = engine; if (!e || get().phase !== 'walk' || e.visitor.over) return null
+  const { pos, yaw } = e.visitor, o = oursAt(pos, yaw, (room) => e.house.shows(room)), id = get().near, s = o?.among && id ? e.stood(id)?.slot : null
+  return !o || (s && s.zone === get().zone && facesNear(pos, yaw, s)) ? null : o.says
+}
 export const stationAway = (s: Station | Machine) => { const p = engine?.visitor.pos; return p ? Math.hypot(s.x - p.x, s.z - p.z) - s.r : 1e9 }
 export function nearest(): { station: string } | { piece: string } | null {
   const w = get().near, over = engine?.visitor.aim, st = page.near ? thingOf(page.near) : null, p = w ? get().pieces.find((x) => x.id === w && !x.held) : null, v = engine?.visitor.pos

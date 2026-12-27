@@ -1,10 +1,18 @@
 import type { Key } from '../i18n/en'
 
-/** Things in the rooms that were made for this museum and are no works. They have a line of words and nothing more. */
-export const OURS: readonly { room: string; says: Key; x: number; z: number; r: number }[] = [{ room: 'copper', says: 'ours.vessel', x: -14.62, z: 35.29, r: 1.47 }]
+/** Things in the rooms that were made for this museum and are no works. They have a line of words and nothing more.
+ *  `among`: works stand between them; the label of a work that the visitor stands before then wins over this line. */
+export const OURS: readonly { room: string; says: Key; x: number; z: number; r: number; y: number; among?: true }[] = [
+  { room: 'copper', says: 'ours.vessel', x: -14.62, z: 35.29, r: 1.47, y: 0 },
+  { room: 'voice-east', says: 'ours.forms', x: 9.62, z: -18.21, r: 1.5, y: 29.8, among: true },
+  { room: 'voice-east', says: 'ours.forms', x: 11.73, z: -13.98, r: 0.44, y: 29.8, among: true },
+  { room: 'body-east', says: 'ours.forms', x: 12.24, z: -9.04, r: 1.86, y: 40.4, among: true },
+]
 const NEAR = 1.6
 
-/** The one a visitor stands before and looks at. `yaw` 0 looks north. */
-export function oursAt(at: { x: number; z: number }, yaw: number, shown: (room: string) => boolean) {
-  return OURS.find((o) => { const x = o.x - at.x, z = o.z - at.z, d = Math.hypot(x, z); return d < o.r + NEAR && (x * Math.sin(yaw) - z * Math.cos(yaw)) / d > 0.75 && shown(o.room) })
+/** The one a visitor stands before and looks at. `yaw` 0 looks north. The storeys lie above each other, so the height counts too. */
+export function oursAt(at: { x: number; y?: number; z: number }, yaw: number, shown: (room: string) => boolean) {
+  return OURS.find((o) => { const x = o.x - at.x, z = o.z - at.z, d = Math.hypot(x, z); return Math.abs((at.y ?? o.y) - o.y) < 2 && d < o.r + NEAR && (x * Math.sin(yaw) - z * Math.cos(yaw)) / d > 0.75 && shown(o.room) })
 }
+/** Whether a visitor stands before this place and looks at it. */
+export const facesNear = (at: { x: number; z: number }, yaw: number, s: { x: number; z: number }) => { const x = s.x - at.x, z = s.z - at.z, d = Math.hypot(x, z); return d < 2.4 && (x * Math.sin(yaw) - z * Math.cos(yaw)) / d > 0.75 }

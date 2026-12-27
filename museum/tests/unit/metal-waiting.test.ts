@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { chosen, mirrored } from '../../scripts/rooms/names.mjs'
 import { seen } from '../../src/metal/engine/until'
 import { en } from '../../src/metal/i18n/en'
-import { OURS, oursAt } from '../../src/metal/world/ours'
+import { facesNear, OURS, oursAt } from '../../src/metal/world/ours'
 
 const json = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8'))
 test('a room that waits is not shown, and every waiting room is marked in the list', () => {
@@ -20,4 +20,9 @@ test('the vessel in Copper says what it is, only near it, only to who looks at i
   assert.equal(en['ours.vessel'], 'Made for this museum to show how a vessel is raised; not a historical object.')
   const o = OURS[0], north = { x: o.x, z: o.z + o.r + 1 }, yes = () => true
   assert.equal(oursAt(north, 0, yes)?.says, 'ours.vessel'); assert.equal(oursAt(north, Math.PI, yes), undefined); assert.equal(oursAt({ x: o.x, z: o.z + 6 }, 0, yes), undefined); assert.equal(oursAt(north, 0, () => false), undefined)
+})
+test('what is modelled after everyday forms says so in its own storey only, and a work that is stood before has its label', () => {
+  assert.equal(en['ours.forms'], 'Modelled for this museum after everyday forms')
+  const forms = OURS.filter((o) => o.says === 'ours.forms'), yes = () => true; assert.deepEqual(forms.map((o) => o.room), ['voice-east', 'voice-east', 'body-east']); assert.ok(forms.every((o) => o.among))
+  for (const o of forms) { const at = { x: o.x, y: o.y, z: o.z + o.r + 1 }; assert.equal(oursAt(at, 0, yes)?.says, 'ours.forms'); assert.equal(oursAt({ ...at, y: o.y + 10 }, 0, yes), undefined); assert.equal(facesNear(at, 0, { x: o.x, z: o.z + o.r }), true); assert.equal(facesNear(at, Math.PI, o), false) }
 })
