@@ -7,6 +7,8 @@
 
 --sides    an edge that bends more than a circle of so many sides is halved, up to three times; the new corner lies on the curve that the normals of its two ends describe,
            or, on a rim, on the curve of the rim. Old corners stay where they are. Both pictures (skin and light) are read between the old corners, so light.npy stays as it is.
+--around   x,z,metres: what stands so near this upright axis was turned on a lathe round it. Whole rings are halved, each new corner on the true circle; the profile stays.
+           For dishes, plates, rims that lie flat and stands, also where the normals look straight up. May be given several times; touches nothing else, unless --near does
 --least    leaves alone what lies less than so many metres beside the curve
 --most     the room's largest number of triangles: the coarsest places come first, until it is reached
 --upright  for stands, drums and vessels that stand upright: rounds the girth and leaves the profile as it is. Without it a tall straight side whose end normals are soft
@@ -92,7 +94,7 @@ def weld(P):
     return r.reshape(-1)
 
 
-def edges(P, N, I, upright=False):
+def edges(P, N, I, upright=False, around=()):
     """Every edge of the shape once, by the places of its ends: its middle on the curve, how far it bends, how far the straight line lies beside the curve."""
     r = weld(P)
     S = np.stack([I, np.roll(I, -1, 1)], 2).reshape(-1, 2)             # the sides of the triangles, corner numbers
@@ -134,6 +136,17 @@ def edges(P, N, I, upright=False):
         t[e] = unit(on / size(on) + off / size(off)) * (1 if end == 0 else -1)
     bend = angle(ta, tb)
     move = (ta - tb) * long[:, None] / 8
+    for x, z, m in around:                                             # turned on a lathe round this axis: the true circle, for whole rings alike
+        p, q = a - [x, 0, z], b - [x, 0, z]
+        rp, rq = np.hypot(p[:, 0], p[:, 2]), np.hypot(q[:, 0], q[:, 2])
+        here = (rp < m) & (rq < m)
+        true = lambda n, p, r: np.abs(n[:, 0] * p[:, 2] - n[:, 2] * p[:, 0]) < .12 * np.maximum(r, 1e-9)
+        step = np.arctan2(p[:, 0] * q[:, 2] - p[:, 2] * q[:, 0], p[:, 0] * q[:, 0] + p[:, 2] * q[:, 2])
+        good = here & (np.minimum(rp, rq) > .004) & (np.abs(step) < 1.1) & true(na, p, rp) & true(nb, q, rq)
+        half = np.arctan2(p[:, 2], p[:, 0]) + step / 2
+        to = np.stack([x + (rp + rq) / 2 * np.cos(half), (a[:, 1] + b[:, 1]) / 2, z + (rp + rq) / 2 * np.sin(half)], 1)
+        bend = np.where(here, np.where(good, np.degrees(np.abs(step)), 0), bend)
+        move = np.where(here[:, None], np.where(good[:, None], to - (a + b) / 2, 0), move)
     ok = (bend < 150) & (many <= 2)
     bend, move = np.where(ok, bend, 0), np.where(ok[:, None], move, 0)
     return of.reshape(-1, 3), (a + b) / 2 + move, bend, np.linalg.norm(move, axis=1), apart, many
@@ -251,16 +264,16 @@ def close(P, I, near):
     return np.any([np.hypot(c[:, 0] - x, c[:, 2] - z) < m for x, z, m in near], 0)
 
 
-def rounder(meshes, chosen, sides, least=.0004, most=None, near=(), say=print, upright=False):
+def rounder(meshes, chosen, sides, least=.0004, most=None, near=(), say=print, upright=False, around=()):
     meshes = [list(m) for m in meshes]
     for turn in range(3):
         E, off = {}, []
         for i, (name, A, I) in enumerate(meshes):
             if name not in chosen:
                 continue
-            of, mid, bend, beside, *_ = edges(A["POSITION"], A["NORMAL"], I, upright)
+            of, mid, bend, beside, *_ = edges(A["POSITION"], A["NORMAL"], I, upright, around)
             here = np.zeros(len(bend), bool)
-            here[of[close(A["POSITION"], I, near)]] = True
+            here[of[close(A["POSITION"], I, near or around)]] = True
             E[i] = (of, mid, np.where((bend > 360 / sides * 1.02) & (beside > least) & here, beside, 0), sides_of(I))
             off.append(E[i][2][E[i][2] > 0])
         off = np.sort(np.concatenate(off))[::-1] if off else np.array([])
@@ -325,6 +338,13 @@ def test():
     a = np.arctan2(B["POSITION"][side][:, 2], B["POSITION"][side][:, 0]) % (2 * np.pi)
     d = np.abs(a * .3 - B["TEXCOORD_1"][side][:, 0])
     assert np.minimum(d, abs(d - .6 * np.pi)).max() < 1e-5             # skin and light are read at the same places as before
+    lying = {**A, "NORMAL": A["NORMAL"].copy()}
+    lying["NORMAL"][15:30] = [0, 1, 0]                                 # the upper edge looks straight up, as on a rim that lies flat
+    one = lambda **k: rounder([("a", lying, I)], {"a"}, 28, say=quiet, **k)[0]
+    out = lambda P: np.hypot(*P[:, [0, 2]].T)[(P[:, 1] > .099) & (np.hypot(*P[:, [0, 2]].T) > .1)].min()
+    _, B, J = one(around=[(0, 0, .5)])
+    assert out(B["POSITION"]) > .2999 and len(J) == 14 * 6 and open_(B["POSITION"], J) == 28, (out(B["POSITION"]), len(J))
+    assert len(rounder([("a", lying, I)], {"a"}, 28, say=quiet, around=[(5, 0, .5)])[0][2]) == len(I)
     m = 15
     T = {**A, "NORMAL": A["NORMAL"].copy()}                            # a tall shaft with soft ends: they flare, so the normals look up below and down above
     T["POSITION"] = A["POSITION"] * np.array([1, 9, 1], "<f4")
@@ -344,7 +364,7 @@ def test():
     g = {"meshes": [{"name": "a", "primitives": [{"attributes": {}, "indices": 0}]}]}
     [(n, D, K)] = read(write(g, [("a", B, J)]))[1]
     assert n == "a" and np.array_equal(K, J) and all(np.array_equal(D[k], B[k]) for k in B)
-    print("facets.py: a stand of 14 sides gets 28, its rim stays closed, corners, normals and both pictures stay in place, a tall shaft gets no waist with --upright, a flat square stays flat")
+    print("facets.py: a stand of 14 sides gets 28, its rim stays closed, corners, normals and both pictures stay in place, a tall shaft gets no waist with --upright, a lying rim is round with --around, a flat square stays flat")
 
 
 def main():
@@ -352,7 +372,7 @@ def main():
         return test()
     a = argparse.ArgumentParser()
     a.add_argument("bake"), a.add_argument("new", nargs="?")
-    a.add_argument("--mesh", default=""), a.add_argument("--file", default="room.glb"), a.add_argument("--near", action="append", default=[])
+    a.add_argument("--mesh", default=""), a.add_argument("--file", default="room.glb"), a.add_argument("--near", action="append", default=[]), a.add_argument("--around", action="append", default=[])
     a.add_argument("--sides", type=int), a.add_argument("--most", type=int), a.add_argument("--least", type=float, default=.0004), a.add_argument("--normals", type=float), a.add_argument("--upright", action="store_true")
     a = a.parse_args()
     with zipfile.ZipFile(a.bake) as z:
@@ -369,7 +389,7 @@ def main():
         if a.normals:
             meshes = [(n, *smooth(A, I, a.normals)) if n in chosen else (n, A, I) for n, A, I in meshes]
         if a.sides:
-            meshes = rounder(meshes, chosen, a.sides, a.least, a.most, [[float(v) for v in q.split(",")] for q in a.near], upright=a.upright)
+            meshes = rounder(meshes, chosen, a.sides, a.least, a.most, [[float(v) for v in q.split(",")] for q in a.near], upright=a.upright, around=[[float(v) for v in q.split(",")] for q in a.around])
         b = write(g, meshes)
         with zipfile.ZipFile(a.new, "w", zipfile.ZIP_DEFLATED) as k:
             for i in z.infolist():
