@@ -12,7 +12,7 @@ The archives of the Lip, of the other storeys' shaft and of the flights of stair
 <!-- table of the packing: scripts/deploy/table.mjs -->
 | Room | Archive in `metal-baked` | Sum (first 12 signs) | Uploaded (UTC) | Works entered | Places without a work |
 |---|---|---|---|---|---|
-| bidri | `bidri-abd9947-group.zip` | `92efc7d568be` | 2026-12-27 11:50 | 12 |  |
+| bidri | `bidri-abd9947-lists.zip` | `01973901ae20` | 2026-12-27 16:25 | 12 |  |
 | body | `body-18a7c43-eased.zip` | `c0281f4f7cd0` | 2026-12-27 13:11 | 58 |  |
 | body-up-east | `body-up-east-50ac3cb.zip` | `cf441e3975c5` | 2026-12-27 15:57 |  |  |
 | body-up-west | `body-up-west-50ac3cb.zip` | `983cb65ab279` | 2026-12-27 15:57 |  |  |
