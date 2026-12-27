@@ -31117,6 +31117,2255 @@
      "turned"
     ]
    }
+  },
+  {
+   "id": "zen10300761",
+   "model": null,
+   "title": "Dancing Ganesha",
+   "titleAsGiven": null,
+   "room": "bronze",
+   "spot": 14,
+   "where": "as placed",
+   "stand": "bronze-14",
+   "height": 0.2491,
+   "width": 0.1437,
+   "depth": 0.1017,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: height 25 cm",
+   "sizeNote": "The page tells no size. The size is an estimate from like pieces.",
+   "sacred": true,
+   "worship": true,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its own base",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 1.62 times its size at 0.6 m, 0.81 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "learly",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://zenodo.org/records/10300761",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": null,
+   "unknown": [
+    "date",
+    "place",
+    "material",
+    "holder",
+    "number",
+    "size on the page"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/zen10300761.far.glb",
+     "triangles": 4694,
+     "bytes": 210076
+    },
+    "near": {
+     "file": "web/pieces/zen10300761.glb",
+     "triangles": 109942,
+     "bytes": 1717576
+    },
+    "full": {
+     "file": "web/pieces/zen10300761.full.glb",
+     "triangles": 279983,
+     "bytes": 3070012
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "dc468842",
+   "model": "dc46884200f542318bc80c1b92fc55e0",
+   "title": "Four-armed figure with joined hands",
+   "titleAsGiven": null,
+   "room": "bronze",
+   "spot": 15,
+   "where": "as placed",
+   "stand": "bronze-15",
+   "height": 0.2,
+   "width": 0.1602,
+   "depth": 0.12,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: height 20 cm",
+   "sizeNote": "The page tells no size. The size is an estimate from like pieces.",
+   "sacred": true,
+   "worship": true,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its own base",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 5.19 times its size at 0.6 m, 2.6 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Pixel Wave Designs",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/dc46884200f542318bc80c1b92fc55e0",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": "Brass",
+   "unknown": [
+    "date",
+    "place",
+    "holder",
+    "number",
+    "size on the page"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/dc468842.far.glb",
+     "triangles": 4497,
+     "bytes": 212032
+    },
+    "near": {
+     "file": "web/pieces/dc468842.glb",
+     "triangles": 110000,
+     "bytes": 2236944
+    },
+    "full": {
+     "file": "web/pieces/dc468842.full.glb",
+     "triangles": 279999,
+     "bytes": 5268664
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "b3c5a0b6",
+   "model": "b3c5a0b6c1674e2cbae2d60832d9d4b8",
+   "title": "Ganesha on a lotus",
+   "titleAsGiven": null,
+   "room": "bronze",
+   "spot": 16,
+   "where": "as placed",
+   "stand": "bronze-16",
+   "height": 0.15,
+   "width": 0.1432,
+   "depth": 0.1119,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: height 15 cm",
+   "sizeNote": "The page tells no size. The size is an estimate from like pieces.",
+   "sacred": true,
+   "worship": true,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its own base",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 6.72 times its size at 0.6 m, 3.36 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "ashraybista",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/b3c5a0b6c1674e2cbae2d60832d9d4b8",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": "Bronze, copper",
+   "unknown": [
+    "date",
+    "place",
+    "holder",
+    "number",
+    "size on the page"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/b3c5a0b6.far.glb",
+     "triangles": 4500,
+     "bytes": 233524
+    },
+    "near": {
+     "file": "web/pieces/b3c5a0b6.glb",
+     "triangles": 35999,
+     "bytes": 1666376
+    },
+    "full": {
+     "file": "web/pieces/b3c5a0b6.full.glb",
+     "triangles": 36280,
+     "bytes": 5086608
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "zen10346408",
+   "model": null,
+   "title": "Bodhisattva Manjushri",
+   "titleAsGiven": null,
+   "room": "bronze",
+   "spot": 17,
+   "where": "as placed",
+   "stand": "bronze-17",
+   "height": 0.1531,
+   "width": 0.1274,
+   "depth": 0.0784,
+   "sizeAsStated": "120 x 70 x 160 mm",
+   "sizeFrom": "the page: 120 x 70 x 160 mm; the 3D model keeps its own measures, 153 mm high",
+   "sizeNote": null,
+   "sacred": true,
+   "worship": true,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its own base",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 6.48 times its size at 0.6 m, 3.24 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "D3D-s",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://zenodo.org/records/10346408",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": null,
+   "unknown": [
+    "date",
+    "place",
+    "material",
+    "holder",
+    "number"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/zen10346408.far.glb",
+     "triangles": 4790,
+     "bytes": 213540
+    },
+    "near": {
+     "file": "web/pieces/zen10346408.glb",
+     "triangles": 149990,
+     "bytes": 2892664
+    },
+    "full": {
+     "file": "web/pieces/zen10346408.full.glb",
+     "triangles": 290000,
+     "bytes": 5613100
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -90
+     ],
+     [
+      "y",
+      180
+     ]
+    ],
+    "scale": null,
+    "estimated": "the scan has no colour; the dark bronze tone is ours",
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "9fde8186",
+   "model": "9fde8186d8df41aabf8ac5ce5335c94b",
+   "title": "The child Krishna, the butter thief",
+   "titleAsGiven": null,
+   "room": "bronze",
+   "spot": 18,
+   "where": "as placed",
+   "stand": "bronze-18",
+   "height": 0.1016,
+   "width": 0.098,
+   "depth": 0.0827,
+   "sizeAsStated": "about 3 x 3.5 x 4 in",
+   "sizeFrom": "the page: about 3 x 3.5 x 4 inches; the height was set to 4 inches, 10.2 cm",
+   "sizeNote": null,
+   "sacred": true,
+   "worship": true,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its own base",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 8.24 times its size at 0.6 m, 4.12 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Tyler Jackson",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/9fde8186d8df41aabf8ac5ce5335c94b",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": "Bronze",
+   "unknown": [
+    "date",
+    "place",
+    "holder",
+    "number"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/9fde8186.far.glb",
+     "triangles": 4852,
+     "bytes": 179664
+    },
+    "near": {
+     "file": "web/pieces/9fde8186.glb",
+     "triangles": 80000,
+     "bytes": 1851596
+    },
+    "full": {
+     "file": "web/pieces/9fde8186.full.glb",
+     "triangles": 200000,
+     "bytes": 3465168
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "8a2c2c1f",
+   "model": "8a2c2c1fa1594c929b0b1143863b044e",
+   "title": "Ganesha, lying at ease",
+   "titleAsGiven": null,
+   "room": "bronze",
+   "spot": 19,
+   "where": "as placed",
+   "stand": "bronze-19",
+   "height": 0.1733,
+   "width": 0.3265,
+   "depth": 0.1258,
+   "sizeAsStated": "about 3.5 x 12.25 x 6.25 in",
+   "sizeFrom": "the scan itself",
+   "sizeNote": "32.6 cm long, 17.3 cm high and 12.6 cm deep, as the scan was measured. The page gives rough sizes: 31.1, 15.9 and 8.9 cm.",
+   "sacred": true,
+   "worship": true,
+   "game": false,
+   "weapon": false,
+   "rest": "lies on its side, on the elbow and the hip",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Tyler Jackson",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/8a2c2c1fa1594c929b0b1143863b044e",
+   "record": null,
+   "date": "Age not told; may be modern",
+   "place": null,
+   "material": "Painted bronze",
+   "unknown": [
+    "place",
+    "holder",
+    "number"
+   ],
+   "note": "Where it was found is not told.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/8a2c2c1f.far.glb",
+     "triangles": 3600,
+     "bytes": 168712
+    },
+    "near": {
+     "file": "web/pieces/8a2c2c1f.glb",
+     "triangles": 59994,
+     "bytes": 1818880
+    },
+    "full": {
+     "file": "web/pieces/8a2c2c1f.full.glb",
+     "triangles": 195998,
+     "bytes": 3854808
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter"
+    ]
+   }
+  },
+  {
+   "id": "f54d3b40",
+   "model": "f54d3b40dd204472be1d81b6b6590f4d",
+   "title": "Ganesha standing with a mouse",
+   "titleAsGiven": null,
+   "room": "bronze",
+   "spot": 21,
+   "where": "as placed",
+   "stand": "bronze-21",
+   "height": 0.1778,
+   "width": 0.0826,
+   "depth": 0.0807,
+   "sizeAsStated": "3.0\"x2.4\"x7.0\", approximate",
+   "sizeFrom": "the page: about 3.0 x 2.4 x 7.0 inches",
+   "sizeNote": null,
+   "sacred": true,
+   "worship": true,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its own base",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 7.61 times its size at 0.6 m, 3.8 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Tyler Jackson",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/f54d3b40dd204472be1d81b6b6590f4d",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": "Bronze",
+   "unknown": [
+    "date",
+    "place",
+    "holder",
+    "number"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/f54d3b40.far.glb",
+     "triangles": 4800,
+     "bytes": 197384
+    },
+    "near": {
+     "file": "web/pieces/f54d3b40.glb",
+     "triangles": 110000,
+     "bytes": 2114464
+    },
+    "full": {
+     "file": "web/pieces/f54d3b40.full.glb",
+     "triangles": 200000,
+     "bytes": 3811072
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      4
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "efc5f183",
+   "model": "efc5f183764947d98336eeafc737f89e",
+   "title": "Kubera",
+   "titleAsGiven": null,
+   "room": "bronze",
+   "spot": 22,
+   "where": "as placed",
+   "stand": "bronze-22",
+   "height": 0.1387,
+   "width": 0.1161,
+   "depth": 0.0849,
+   "sizeAsStated": "about 3.5 x 5.25 x 6.25 in",
+   "sizeFrom": "the scan itself",
+   "sizeNote": "13.9 cm high, 11.6 cm wide and 8.5 cm deep, as the scan was measured. The page gives rough sizes that are a little larger: 15.9, 13.3 and 8.9 cm.",
+   "sacred": true,
+   "worship": true,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its base",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Tyler Jackson",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/efc5f183764947d98336eeafc737f89e",
+   "record": null,
+   "date": "Age not told; may be modern",
+   "place": null,
+   "material": "Painted bronze",
+   "unknown": [
+    "place",
+    "holder",
+    "number"
+   ],
+   "note": "Where it was found is not told.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/efc5f183.far.glb",
+     "triangles": 3000,
+     "bytes": 179984
+    },
+    "near": {
+     "file": "web/pieces/efc5f183.glb",
+     "triangles": 59994,
+     "bytes": 1875732
+    },
+    "full": {
+     "file": "web/pieces/efc5f183.full.glb",
+     "triangles": 199980,
+     "bytes": 3577892
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter"
+    ]
+   }
+  },
+  {
+   "id": "met329077",
+   "model": null,
+   "title": "Head of a ruler",
+   "titleAsGiven": null,
+   "room": "bronze",
+   "spot": 23,
+   "where": "as placed",
+   "stand": "bronze-23",
+   "height": 0.344,
+   "width": 0.2202,
+   "depth": 0.2246,
+   "sizeAsStated": "13 9/16 × 8 3/8 × 9 3/16 in. (34.4 × 21.3 × 23.3 cm)",
+   "sizeFrom": "the museum: 13 9/16 × 8 3/8 × 9 3/16 in. (34.4 × 21.3 × 23.3 cm)",
+   "sizeNote": "The scan is 32.6 cm high, the record says 34.4 cm: set to the record.",
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "the tip of the beard is the lowest point; it needs a post under the neck",
+   "hold": "The tip of the beard is the lowest point; it needs a post under the neck.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 2.43 times its size at 0.6 m, 1.22 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Metropolitan Museum of Art",
+   "holder": "The Metropolitan Museum of Art, New York",
+   "number": "47.100.80",
+   "link": "https://www.metmuseum.org/art/collection/search/329077",
+   "record": "https://collectionapi.metmuseum.org/public/collection/v1/objects/329077",
+   "date": "About 2300–2000 BCE",
+   "place": null,
+   "material": "Copper alloy",
+   "unknown": [
+    "place"
+   ],
+   "note": "Not told in the record.",
+   "faults": "The dark block under the neck is part of a modern mount and belongs to the scan.",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/met329077.far.glb",
+     "triangles": 4884,
+     "bytes": 193112
+    },
+    "near": {
+     "file": "web/pieces/met329077.glb",
+     "triangles": 79987,
+     "bytes": 2002188
+    },
+    "full": {
+     "file": "web/pieces/met329077.full.glb",
+     "triangles": 96968,
+     "bytes": 4551328
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "met254613",
+   "model": null,
+   "title": "Boy in Eastern dress",
+   "titleAsGiven": null,
+   "room": "bronze",
+   "spot": 24,
+   "where": "as placed",
+   "stand": "bronze-24",
+   "height": 0.638,
+   "width": 0.331,
+   "depth": 0.1961,
+   "sizeAsStated": "25 1/8 in., 29.5 lb. (63.8 cm, 13.4 kg); Width: 11 7/8 × 12 3/4 in. (30.2 × 32.4 cm)",
+   "sizeFrom": "the museum: 25 1/8 in., 29.5 lb. (63.8 cm, 13.4 kg); Width: 11 7/8 × 12 3/4 in. (30.2 × 32.4 cm)",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands on its feet",
+   "hold": "Stands on its feet.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 2.21 times its size at 0.6 m, 1.11 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Metropolitan Museum of Art",
+   "holder": "The Metropolitan Museum of Art, New York",
+   "number": "49.11.3",
+   "link": "https://www.metmuseum.org/art/collection/search/254613",
+   "record": "https://collectionapi.metmuseum.org/public/collection/v1/objects/254613",
+   "date": "mid-late 1st century BCE",
+   "place": "Greek, Ptolemaic or Roman",
+   "material": "Bronze",
+   "unknown": [],
+   "note": null,
+   "faults": "White supports at the feet belong to the scan, not to the figure: the stand covers them.",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/met254613.far.glb",
+     "triangles": 4709,
+     "bytes": 270312
+    },
+    "near": {
+     "file": "web/pieces/met254613.glb",
+     "triangles": 89999,
+     "bytes": 2969504
+    },
+    "full": {
+     "file": "web/pieces/met254613.full.glb",
+     "triangles": 99986,
+     "bytes": 7367604
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "met244562",
+   "model": null,
+   "title": "Rod tripod",
+   "titleAsGiven": null,
+   "room": "bronze",
+   "spot": 25,
+   "where": "as placed",
+   "stand": "bronze-25",
+   "height": 0.375,
+   "width": 0.2847,
+   "depth": 0.3125,
+   "sizeAsStated": "H. 14 3/4 in. (37.5 cm); diameter of rim  9 3/4 in. (24.8 cm)",
+   "sizeFrom": "the museum: H. 14 3/4 in. (37.5 cm); diameter of rim  9 3/4 in. (24.8 cm)",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its three legs",
+   "hold": "Stands on its three legs.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 3.55 times its size at 0.6 m, 1.77 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Metropolitan Museum of Art",
+   "holder": "The Metropolitan Museum of Art, New York",
+   "number": "74.51.5684",
+   "link": "https://www.metmuseum.org/art/collection/search/244562",
+   "record": "https://collectionapi.metmuseum.org/public/collection/v1/objects/244562",
+   "date": "About 1250–1050 BCE",
+   "place": "Cypriot",
+   "material": "Bronze",
+   "unknown": [],
+   "note": "Cyprus; the Cesnola Collection, bought in 1874-76. The record does not say from which place or grave.",
+   "faults": "One of the bars between the legs is broken.",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/met244562.far.glb",
+     "triangles": 4800,
+     "bytes": 176692
+    },
+    "near": {
+     "file": "web/pieces/met244562.glb",
+     "triangles": 102096,
+     "bytes": 4222396
+    },
+    "full": {
+     "file": "web/pieces/met244562.full.glb",
+     "triangles": 127558,
+     "bytes": 8800696
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "met244502",
+   "model": null,
+   "title": "Bull's head between two tubes",
+   "titleAsGiven": null,
+   "room": "bronze",
+   "spot": 26,
+   "where": "as placed",
+   "stand": "bronze-26",
+   "height": 0.07,
+   "width": 0.0744,
+   "depth": 0.0593,
+   "sizeAsStated": "H. to tip of horns 2 3/4 in. (7 cm)",
+   "sizeFrom": "the museum: H. to tip of horns 2 3/4 in. (7 cm)",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "lies on its lower tube",
+   "hold": "Lies on its lower tube.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 6.42 times its size at 0.6 m, 3.21 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Metropolitan Museum of Art",
+   "holder": "The Metropolitan Museum of Art, New York",
+   "number": "74.51.5623",
+   "link": "https://www.metmuseum.org/art/collection/search/244502",
+   "record": "https://collectionapi.metmuseum.org/public/collection/v1/objects/244502",
+   "date": "early 7th century BCE",
+   "place": "Possibly Cypriot",
+   "material": "Bronze",
+   "unknown": [],
+   "note": "Cyprus; the Cesnola Collection, bought in 1874-76. The record does not say from which place or grave.",
+   "faults": "Broken and corroded on one side.",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/met244502.far.glb",
+     "triangles": 4498,
+     "bytes": 167820
+    },
+    "near": {
+     "file": "web/pieces/met244502.glb",
+     "triangles": 69834,
+     "bytes": 1790600
+    },
+    "full": {
+     "file": "web/pieces/met244502.full.glb",
+     "triangles": 99999,
+     "bytes": 2141884
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "met244498",
+   "model": null,
+   "title": "Bull's head with one horn",
+   "titleAsGiven": null,
+   "room": "bronze",
+   "spot": 27,
+   "where": "as placed",
+   "stand": "bronze-27",
+   "height": 0.099,
+   "width": 0.0863,
+   "depth": 0.0716,
+   "sizeAsStated": "H. to tip of horns 3 7/8 in. (9.9 cm)",
+   "sizeFrom": "the museum: H. to tip of horns 3 7/8 in. (9.9 cm)",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "lies on its lower tube",
+   "hold": "Lies on its lower tube.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 7.54 times its size at 0.6 m, 3.77 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Metropolitan Museum of Art",
+   "holder": "The Metropolitan Museum of Art, New York",
+   "number": "74.51.5619",
+   "link": "https://www.metmuseum.org/art/collection/search/244498",
+   "record": "https://collectionapi.metmuseum.org/public/collection/v1/objects/244498",
+   "date": "early 7th century BCE",
+   "place": "Possibly Cypriot",
+   "material": "Bronze",
+   "unknown": [],
+   "note": "Cyprus; the Cesnola Collection, bought in 1874-76. The record does not say from which place or grave.",
+   "faults": "One horn and part of a tube are broken off.",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/met244498.far.glb",
+     "triangles": 4494,
+     "bytes": 159800
+    },
+    "near": {
+     "file": "web/pieces/met244498.glb",
+     "triangles": 69909,
+     "bytes": 1381972
+    },
+    "full": {
+     "file": "web/pieces/met244498.full.glb",
+     "triangles": 100000,
+     "bytes": 3093436
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "met244453",
+   "model": null,
+   "title": "Bronze hoof",
+   "titleAsGiven": null,
+   "room": "bronze",
+   "spot": 28,
+   "where": "as placed",
+   "stand": "bronze-28",
+   "height": 0.14,
+   "width": 0.0491,
+   "depth": 0.1172,
+   "sizeAsStated": "H. 5 1/2 in. (14 cm)",
+   "sizeFrom": "the museum: H. 5 1/2 in. (14 cm)",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its sole",
+   "hold": "Stands on its sole.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 8.51 times its size at 0.6 m, 4.25 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Metropolitan Museum of Art",
+   "holder": "The Metropolitan Museum of Art, New York",
+   "number": "74.51.5574",
+   "link": "https://www.metmuseum.org/art/collection/search/244453",
+   "record": "https://collectionapi.metmuseum.org/public/collection/v1/objects/244453",
+   "date": "early 7th century BCE",
+   "place": "Possibly Cypriot",
+   "material": "Bronze",
+   "unknown": [],
+   "note": "Cyprus; the Cesnola Collection, bought in 1874-76. The record does not say from which place or grave.",
+   "faults": "Part of a larger piece, now lost.",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/met244453.far.glb",
+     "triangles": 4695,
+     "bytes": 157640
+    },
+    "near": {
+     "file": "web/pieces/met244453.glb",
+     "triangles": 69813,
+     "bytes": 2126920
+    },
+    "full": {
+     "file": "web/pieces/met244453.full.glb",
+     "triangles": 99986,
+     "bytes": 5376664
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "met244454",
+   "model": null,
+   "title": "Bronze hoof with its core",
+   "titleAsGiven": null,
+   "room": "bronze",
+   "spot": 29,
+   "where": "as placed",
+   "stand": "bronze-29",
+   "height": 0.2144,
+   "width": 0.0706,
+   "depth": 0.1384,
+   "sizeAsStated": "H. 5 1/2 in. (14 cm)",
+   "sizeFrom": "the museum: H. 5 1/2 in. (14 cm)",
+   "sizeNote": "The record gives 14 cm, which is the bronze without the core. It was given the same factor as its partner 244453 and turned to match it.",
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its sole",
+   "hold": "Stands on its sole.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 7.18 times its size at 0.6 m, 3.59 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Metropolitan Museum of Art",
+   "holder": "The Metropolitan Museum of Art, New York",
+   "number": "74.51.5575",
+   "link": "https://www.metmuseum.org/art/collection/search/244454",
+   "record": "https://collectionapi.metmuseum.org/public/collection/v1/objects/244454",
+   "date": "early 7th century BCE",
+   "place": "Possibly Cypriot",
+   "material": "Bronze",
+   "unknown": [],
+   "note": "Cyprus; the Cesnola Collection, bought in 1874-76. The record does not say from which place or grave.",
+   "faults": "Part of a larger piece, now lost. A rust-coloured core stands out above the socket; the record does not say what it is.",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/met244454.far.glb",
+     "triangles": 4694,
+     "bytes": 267980
+    },
+    "near": {
+     "file": "web/pieces/met244454.glb",
+     "triangles": 79967,
+     "bytes": 3348796
+    },
+    "full": {
+     "file": "web/pieces/met244454.full.glb",
+     "triangles": 100484,
+     "bytes": 7291428
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "z",
+      3.68
+     ],
+     [
+      "x",
+      -7.47
+     ],
+     [
+      "y",
+      -48.0
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "met244563",
+   "model": null,
+   "title": "Rim and handles of a cauldron",
+   "titleAsGiven": null,
+   "room": "bronze",
+   "spot": 30,
+   "where": "as placed",
+   "stand": "bronze-30",
+   "height": 0.2341,
+   "width": 0.568,
+   "depth": 0.4027,
+   "sizeAsStated": "H. 8 1/4 in. (20.9 cm); diameter of rim  15 3/4 in. (40 cm)",
+   "sizeFrom": "the museum: H. 8 1/4 in. (20.9 cm); diameter of rim  15 3/4 in. (40 cm)",
+   "sizeNote": "Kept at the size of the scan: its rim is about 40 cm wide, as the record says.",
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "the handles hang below the rim; it needs pins under the rim",
+   "hold": "The handles hang below the rim; it needs pins under the rim.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 1.86 times its size at 0.6 m, 0.93 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Metropolitan Museum of Art",
+   "holder": "The Metropolitan Museum of Art, New York",
+   "number": "74.51.5685",
+   "link": "https://www.metmuseum.org/art/collection/search/244563",
+   "record": "https://collectionapi.metmuseum.org/public/collection/v1/objects/244563",
+   "date": "About 1300–1050 BCE",
+   "place": "Cypriot",
+   "material": "Bronze",
+   "unknown": [],
+   "note": "Cyprus; the Cesnola Collection, bought in 1874-76. The record does not say from which place or grave.",
+   "faults": "The body is lost. The small white spots at the tips of the handles are in the scan; they are not metal.",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/met244563.far.glb",
+     "triangles": 4890,
+     "bytes": 206468
+    },
+    "near": {
+     "file": "web/pieces/met244563.glb",
+     "triangles": 99797,
+     "bytes": 3483224
+    },
+    "full": {
+     "file": "web/pieces/met244563.full.glb",
+     "triangles": 141492,
+     "bytes": 4124520
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "z",
+      -4.36
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "met485529",
+   "model": null,
+   "title": "Development of a Bottle in Space",
+   "titleAsGiven": null,
+   "room": "bronze",
+   "spot": 31,
+   "where": "as placed",
+   "stand": "bronze-31",
+   "height": 0.3797,
+   "width": 0.603,
+   "depth": 0.3305,
+   "sizeAsStated": "15 1/2 × 23 3/4 × 12 1/2 in. (39.4 × 60.3 × 31.8 cm)",
+   "sizeFrom": "the museum: 15 1/2 × 23 3/4 × 12 1/2 in. (39.4 × 60.3 × 31.8 cm)",
+   "sizeNote": "The scan is closed below with a flat plate, which nobody sees.",
+   "sacred": false,
+   "worship": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands on its base",
+   "hold": "Stands on its base.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 2.22 times its size at 0.6 m, 1.11 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Metropolitan Museum of Art",
+   "holder": "The Metropolitan Museum of Art, New York",
+   "number": "1990.38.2",
+   "link": "https://www.metmuseum.org/art/collection/search/485529",
+   "record": "https://collectionapi.metmuseum.org/public/collection/v1/objects/485529",
+   "date": "1913, cast 1950",
+   "place": null,
+   "material": "Bronze",
+   "unknown": [
+    "place"
+   ],
+   "note": "Made by Umberto Boccioni.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/met485529.far.glb",
+     "triangles": 4897,
+     "bytes": 156436
+    },
+    "near": {
+     "file": "web/pieces/met485529.glb",
+     "triangles": 84997,
+     "bytes": 1792912
+    },
+    "full": {
+     "file": "web/pieces/met485529.full.glb",
+     "triangles": 99985,
+     "bytes": 3924984
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "cf5710fa",
+   "model": "cf5710fa22ee44a191401080c7ac6720",
+   "title": "Padmapani, the lotus bearer",
+   "titleAsGiven": null,
+   "room": "bronze",
+   "spot": 32,
+   "where": "as placed",
+   "stand": "bronze-32",
+   "height": 0.1639,
+   "width": 0.0709,
+   "depth": 0.0505,
+   "sizeAsStated": null,
+   "sizeFrom": "the scan, read in millimetres: 16.4 cm high without the block under it",
+   "sizeNote": "The page tells no size. The size is that of the 3D model, read in millimetres.",
+   "sacred": true,
+   "worship": true,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its round foot",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 6.81 times its size at 0.6 m, 3.4 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "USF IDEx - Access 3D Lab",
+   "holder": "University at Buffalo Art Galleries, Cravens Collection",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/cf5710fa22ee44a191401080c7ac6720",
+   "record": null,
+   "date": null,
+   "place": "Nepal",
+   "material": null,
+   "unknown": [
+    "date",
+    "material",
+    "number",
+    "size on the page"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/cf5710fa.far.glb",
+     "triangles": 4798,
+     "bytes": 246568
+    },
+    "near": {
+     "file": "web/pieces/cf5710fa.glb",
+     "triangles": 109999,
+     "bytes": 2034816
+    },
+    "full": {
+     "file": "web/pieces/cf5710fa.full.glb",
+     "triangles": 290000,
+     "bytes": 5264768
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "e9b974a6",
+   "model": "e9b974a63a594b87a0e1ebafe9c0ac65",
+   "title": "Ganesha dancing on one foot",
+   "titleAsGiven": null,
+   "room": "bronze",
+   "spot": 33,
+   "where": "as placed",
+   "stand": "bronze-33",
+   "height": 0.1489,
+   "width": 0.0861,
+   "depth": 0.0609,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: height 15 cm",
+   "sizeNote": "The page tells no size. The size is an estimate from like pieces.",
+   "sacred": true,
+   "worship": true,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its own base",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 10.8 times its size at 0.6 m, 5.4 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "lh",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/e9b974a63a594b87a0e1ebafe9c0ac65",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": "Material not told; looks like metal",
+   "unknown": [
+    "date",
+    "place",
+    "holder",
+    "number",
+    "size on the page"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/e9b974a6.far.glb",
+     "triangles": 4796,
+     "bytes": 211256
+    },
+    "near": {
+     "file": "web/pieces/e9b974a6.glb",
+     "triangles": 109964,
+     "bytes": 2717068
+    },
+    "full": {
+     "file": "web/pieces/e9b974a6.full.glb",
+     "triangles": 289989,
+     "bytes": 6297364
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -0.44
+     ],
+     [
+      "z",
+      0.64
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "dbd76b2d",
+   "model": "dbd76b2d7f4a4a61a1426285fcfc55b1",
+   "title": "Woman with a bowl",
+   "titleAsGiven": null,
+   "room": "bronze",
+   "spot": 34,
+   "where": "as placed",
+   "stand": "bronze-34",
+   "height": 0.1143,
+   "width": 0.0462,
+   "depth": 0.0407,
+   "sizeAsStated": "4 1/2 inches tall",
+   "sizeFrom": "the page: 4 1/2 inches high",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its own base",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 12.57 times its size at 0.6 m, 6.29 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Collaboration, Arts, & Technology LAB | CatLAB",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/dbd76b2d7f4a4a61a1426285fcfc55b1",
+   "record": null,
+   "date": null,
+   "place": "Nepal",
+   "material": null,
+   "unknown": [
+    "date",
+    "material",
+    "holder",
+    "number"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/dbd76b2d.far.glb",
+     "triangles": 4499,
+     "bytes": 187788
+    },
+    "near": {
+     "file": "web/pieces/dbd76b2d.glb",
+     "triangles": 50000,
+     "bytes": 1201912
+    },
+    "full": {
+     "file": "web/pieces/dbd76b2d.full.glb",
+     "triangles": 59999,
+     "bytes": 4903112
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "c259433d",
+   "model": "c259433dca824a8ca4039ad5b301754f",
+   "title": "Woman with raised hands",
+   "titleAsGiven": null,
+   "room": "bronze",
+   "spot": 35,
+   "where": "as placed",
+   "stand": "bronze-35",
+   "height": 0.1143,
+   "width": 0.0505,
+   "depth": 0.049,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: height 11 cm",
+   "sizeNote": "The page tells no size. The size is an estimate from like pieces.",
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its own base",
+   "hold": "It stands by itself; a thin rod supports the figure at the back.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 12.89 times its size at 0.6 m, 6.45 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Collaboration, Arts, & Technology LAB | CatLAB",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/c259433dca824a8ca4039ad5b301754f",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": null,
+   "unknown": [
+    "date",
+    "place",
+    "material",
+    "holder",
+    "number",
+    "size on the page"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/c259433d.far.glb",
+     "triangles": 4500,
+     "bytes": 154772
+    },
+    "near": {
+     "file": "web/pieces/c259433d.glb",
+     "triangles": 50000,
+     "bytes": 1162864
+    },
+    "full": {
+     "file": "web/pieces/c259433d.full.glb",
+     "triangles": 60000,
+     "bytes": 5037440
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "7785f990",
+   "model": "7785f990ff7b48e0b121ecb3df8e157d",
+   "title": "Ganesha with six arms",
+   "titleAsGiven": null,
+   "room": "bronze",
+   "spot": 36,
+   "where": "as placed",
+   "stand": "bronze-36",
+   "height": 0.15,
+   "width": 0.1126,
+   "depth": 0.0551,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: height 15 cm",
+   "sizeNote": "The page tells no size. The size is an estimate from like pieces.",
+   "sacred": true,
+   "worship": true,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its own base",
+   "hold": "It stands by itself; its back is plain.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 7.03 times its size at 0.6 m, 3.52 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Collaboration, Arts, & Technology LAB | CatLAB",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/7785f990ff7b48e0b121ecb3df8e157d",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": null,
+   "unknown": [
+    "date",
+    "place",
+    "material",
+    "holder",
+    "number",
+    "size on the page"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/7785f990.far.glb",
+     "triangles": 4797,
+     "bytes": 184372
+    },
+    "near": {
+     "file": "web/pieces/7785f990.glb",
+     "triangles": 51999,
+     "bytes": 1267980
+    },
+    "full": {
+     "file": "web/pieces/7785f990.full.glb",
+     "triangles": 61669,
+     "bytes": 5458084
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      6.37
+     ],
+     [
+      "z",
+      -1.46
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "385fa9f0",
+   "model": "385fa9f09a064c8b8d81e5085e2d76f4",
+   "title": "Reflecting telescope",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": "hall-1",
+   "where": "as placed",
+   "stand": "sky-hall-1",
+   "height": 0.601,
+   "width": 0.6498,
+   "depth": 0.2865,
+   "sizeAsStated": "height 47 cm, length 74 cm (tube)",
+   "sizeFrom": "the tube: 74 cm long",
+   "sizeNote": "With the raised tube the 3D model is 60 cm high; the museum gives 47 cm.",
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its three feet",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 2.06 times its size at 0.6 m, 1.03 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum, Collegium Maius, Kraków",
+   "number": "4044; 42/V",
+   "link": "https://sketchfab.com/3d-models/385fa9f09a064c8b8d81e5085e2d76f4",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2778",
+   "date": "Second half of the 18th century",
+   "place": "London, United Kingdom",
+   "material": "Brass, glass, iron",
+   "unknown": [],
+   "note": "Made by Jesse Ramsden (1735–1800).",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/385fa9f0.far.glb",
+     "triangles": 4899,
+     "bytes": 204916
+    },
+    "near": {
+     "file": "web/pieces/385fa9f0.glb",
+     "triangles": 110000,
+     "bytes": 2328804
+    },
+    "full": {
+     "file": "web/pieces/385fa9f0.full.glb",
+     "triangles": 220952,
+     "bytes": 5881072
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      90
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "b57c5788",
+   "model": "b57c5788aadb426784b30fc9b6d4cd0f",
+   "title": "Armillary sphere",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": "hall-2",
+   "where": "as placed",
+   "stand": "sky-hall-2",
+   "height": 0.59,
+   "width": 0.4246,
+   "depth": 0.4245,
+   "sizeAsStated": "height 59 cm, diameter 53 cm",
+   "sizeFrom": "the museum: height 59 cm",
+   "sizeNote": "At this height the 3D model is 42.5 cm across; the museum gives 53 cm.",
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its stepped foot",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 1.51 times its size at 0.6 m, 0.76 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum, Collegium Maius, Kraków",
+   "number": "4306; 306/V",
+   "link": "https://sketchfab.com/3d-models/b57c5788aadb426784b30fc9b6d4cd0f",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2791",
+   "date": "1828",
+   "place": "Prague",
+   "material": "Brass, wood, paper",
+   "unknown": [],
+   "note": "Made by Josef Jüttner (1775–1848).",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/b57c5788.far.glb",
+     "triangles": 9800,
+     "bytes": 297536
+    },
+    "near": {
+     "file": "web/pieces/b57c5788.glb",
+     "triangles": 110000,
+     "bytes": 2866536
+    },
+    "full": {
+     "file": "web/pieces/b57c5788.full.glb",
+     "triangles": 125503,
+     "bytes": 7330880
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "4b8e1759",
+   "model": "4b8e17593bd5457aaa958a85c1e5440d",
+   "title": "Astronomical quintant",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": "hall-3",
+   "where": "as placed",
+   "stand": "sky-hall-3",
+   "height": 0.799,
+   "width": 0.5893,
+   "depth": 0.643,
+   "sizeAsStated": "height 45 cm, width 45 cm, depth 32 cm",
+   "sizeFrom": "the measures of the 3D model as it came: 80 cm high with its stand",
+   "sizeNote": "The 3D model is 80 cm high with its stand; the museum's measures fit the instrument without it.",
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its three feet",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 1.56 times its size at 0.6 m, 0.78 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Jagiellonian University Museum, Collegium Maius, Kraków",
+   "number": "4103; 103/V",
+   "link": "https://sketchfab.com/3d-models/4b8e17593bd5457aaa958a85c1e5440d",
+   "record": "https://muzea.malopolska.pl/en/objects-list/2779",
+   "date": "First half of the 19th century",
+   "place": "Munich, Germany",
+   "material": "Brass, glass, iron, wood",
+   "unknown": [],
+   "note": "Made by Joseph von Utzschneider and Joseph Liebherr.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "needs": "shine-3.patch",
+   "files": {
+    "far": {
+     "file": "web/pieces/4b8e1759.far.glb",
+     "triangles": 9800,
+     "bytes": 420628
+    },
+    "near": {
+     "file": "web/pieces/4b8e1759.glb",
+     "triangles": 125800,
+     "bytes": 3085484
+    },
+    "full": {
+     "file": "web/pieces/4b8e1759.full.glb",
+     "triangles": 263174,
+     "bytes": 10394680
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "met450513",
+   "model": null,
+   "title": "Ewer with the signs of the zodiac",
+   "titleAsGiven": null,
+   "room": "sky",
+   "spot": "hall-4",
+   "where": "as placed",
+   "stand": "sky-hall-4",
+   "height": 0.4,
+   "width": 0.2025,
+   "depth": 0.1879,
+   "sizeAsStated": "H. 40 cm, Diam. 19.1 cm",
+   "sizeFrom": "the museum: H. 40 cm, Diam. 19.1 cm",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its foot",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 3.3 times its size at 0.6 m, 1.65 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Metropolitan Museum of Art",
+   "holder": "The Metropolitan Museum of Art, New York",
+   "number": "44.15",
+   "link": "https://www.metmuseum.org/art/collection/search/450513",
+   "record": "https://collectionapi.metmuseum.org/public/collection/v1/objects/450513",
+   "date": "About 1180–1210",
+   "place": "Attributed to Khurasan or Herat, in Iran or Afghanistan",
+   "material": "Brass, silver",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/met450513.far.glb",
+     "triangles": 4797,
+     "bytes": 212996
+    },
+    "near": {
+     "file": "web/pieces/met450513.glb",
+     "triangles": 109969,
+     "bytes": 3032756
+    },
+    "full": {
+     "file": "web/pieces/met450513.full.glb",
+     "triangles": 211811,
+     "bytes": 6927776
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "e16e5d2c",
+   "model": "e16e5d2caa7c4d82bc0dcc50e6f592da",
+   "title": "Guardian lion of a temple",
+   "titleAsGiven": null,
+   "room": "house",
+   "spot": "herald-north",
+   "where": "as placed",
+   "stand": "house-herald-north",
+   "height": 0.8,
+   "width": 0.377,
+   "depth": 0.5835,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: height 80 cm with the foot",
+   "sizeNote": "The page tells no size. The size is an estimate from like pieces.",
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its foot",
+   "hold": "It stands by itself. The lowest edge of the scan is uneven by about 1 cm: let it into the top by 1 cm.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 1.1 times its size at 0.6 m, 0.55 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "CaptainObvious",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/e16e5d2caa7c4d82bc0dcc50e6f592da",
+   "record": null,
+   "date": null,
+   "place": "Bhaktapur, Nepal",
+   "material": "Bronze",
+   "unknown": [
+    "date",
+    "holder",
+    "number",
+    "size on the page"
+   ],
+   "note": null,
+   "faults": "One side is lighter than the other: the sun of the day is in the colours of the 3D model.",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/e16e5d2c.far.glb",
+     "triangles": 9799,
+     "bytes": 290828
+    },
+    "near": {
+     "file": "web/pieces/e16e5d2c.glb",
+     "triangles": 110000,
+     "bytes": 2602044
+    },
+    "full": {
+     "file": "web/pieces/e16e5d2c.full.glb",
+     "triangles": 243834,
+     "bytes": 5815844
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      -90
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "2f2e5cb5",
+   "model": "2f2e5cb55cc947e18050e2574ce7fe57",
+   "title": "Temple lion",
+   "titleAsGiven": null,
+   "room": "house",
+   "spot": "herald-north-2",
+   "where": "as placed",
+   "stand": "house-herald-north-2",
+   "height": 0.2,
+   "width": 0.1829,
+   "depth": 0.1169,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: height 20 cm",
+   "sizeNote": "The size is estimated.",
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its four feet",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 4.57 times its size at 0.6 m, 2.29 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Collaboration, Arts, & Technology LAB | CatLAB",
+   "holder": "University of New Hampshire Museum of Art",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/2f2e5cb55cc947e18050e2574ce7fe57",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": null,
+   "unknown": [
+    "date",
+    "place",
+    "material",
+    "number",
+    "size on the page"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/2f2e5cb5.far.glb",
+     "triangles": 4798,
+     "bytes": 186012
+    },
+    "near": {
+     "file": "web/pieces/2f2e5cb5.glb",
+     "triangles": 60000,
+     "bytes": 1362832
+    },
+    "full": {
+     "file": "web/pieces/2f2e5cb5.full.glb",
+     "triangles": 106572,
+     "bytes": 4072876
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "7882413d",
+   "model": null,
+   "title": "Lock in the shape of a scorpion",
+   "titleAsGiven": null,
+   "room": "house",
+   "spot": "east-6",
+   "where": "as placed",
+   "stand": "house-east-6",
+   "height": 0.0533,
+   "width": 0.14,
+   "depth": 0.0935,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: length 14 cm",
+   "sizeNote": "The page tells no size. The size is an estimate from like pieces.",
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "lies on its legs",
+   "hold": "It lies by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 2.71 times its size at 0.6 m, 1.36 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "aniazu",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://zenodo.org/records/10222187",
+   "record": null,
+   "date": null,
+   "place": "India",
+   "material": null,
+   "unknown": [
+    "date",
+    "material",
+    "holder",
+    "number",
+    "size on the page"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/7882413d.far.glb",
+     "triangles": 3000,
+     "bytes": 154356
+    },
+    "near": {
+     "file": "web/pieces/7882413d.glb",
+     "triangles": 21599,
+     "bytes": 820548
+    },
+    "full": {
+     "file": "web/pieces/7882413d.full.glb",
+     "triangles": 21691,
+     "bytes": 946920
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "3b312864",
+   "model": "3b312864b0d74ee49853a8e6a82056fe",
+   "title": "Betel nut cutter",
+   "titleAsGiven": null,
+   "room": "house",
+   "spot": "east-8",
+   "where": "as placed",
+   "stand": "house-east-8",
+   "height": 0.0083,
+   "width": 0.0488,
+   "depth": 0.16,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: length 16 cm",
+   "sizeNote": "The page tells no size. The size is an estimate from like pieces.",
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "lies flat",
+   "hold": "It lies by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 16.19 times its size at 0.6 m, 8.09 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "OVROO",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/3b312864b0d74ee49853a8e6a82056fe",
+   "record": null,
+   "date": null,
+   "place": "Gujarat, India",
+   "material": "Brass",
+   "unknown": [
+    "date",
+    "holder",
+    "number",
+    "size on the page"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/3b312864.far.glb",
+     "triangles": 2500,
+     "bytes": 93024
+    },
+    "near": {
+     "file": "web/pieces/3b312864.glb",
+     "triangles": 60000,
+     "bytes": 1584788
+    },
+    "full": {
+     "file": "web/pieces/3b312864.full.glb",
+     "triangles": 116680,
+     "bytes": 7740728
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
   }
  ]
 }
