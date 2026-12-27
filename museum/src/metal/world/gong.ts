@@ -50,8 +50,9 @@ export class Gong implements Mover {
   shove(p: { x: number; y: number; z: number }, lo: number, hi: number, r: number): { dep: number; x: number; z: number } | null {
     const q = Math.hypot(p.x, p.z), f = this.form; if (q > SILL.to + r + 0.6) return null
     const ux = q > 1e-4 ? p.x / q : 1, uz = q > 1e-4 ? p.z / q : 0; let dep = 0, s = 1
-    const on = p.y + hi > this.y && p.y + lo < this.y + f.rim && q < f.edge + 0.3
-    if (p.y + hi > this.y - THIN && p.y + lo < this.y + f.tableHigh && q < f.table + r) { dep = f.table + r - q; s = 1 }
+    // under way nobody jumps over its rail or its table
+    const over = this.state === 'moving' ? 2 : 0, on = p.y + hi > this.y && p.y + lo < this.y + f.rim + over && q < f.edge + 0.3
+    if (p.y + hi > this.y - THIN && p.y + lo < this.y + f.tableHigh + over && q < f.table + r) { dep = f.table + r - q; s = 1 }
     else if (on && q > f.walkTo - r) {
       const inward = q - (f.walkTo - r), side = Math.abs(p.x) - (GATE_WIDE / 2 - r)
       if (this.state !== 'moving' && this.gate > 0.8 && Math.abs(p.z) > 5 && side < 0.6) { if (side <= 0) return null; if (side < inward) return { dep: side, x: -Math.sign(p.x), z: 0 } }

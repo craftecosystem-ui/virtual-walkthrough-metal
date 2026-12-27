@@ -58,10 +58,15 @@ export class Body {
     if (a.jump && !this.held) this.ask = 0.14
     this.held = a.jump
     this.carried = 0; if (this.ride && this.onFloor && this.ride.holds(this.p.x, this.p.z) && Math.abs(this.p.y + this.ride.dy - this.ride.y) < 0.12) { this.carried = this.ride.y - this.p.y; this.p.y = this.ride.y }
+    // whoever jumps on it goes along with it in the air too: the height of the jump is that above the table
+    else if (this.ride && this.aloft()) this.p.y += this.ride.dy
     for (let k = 0; k < n; k++) this.sub(h, a)
-    this.ride = this.onFloor ? this.c.carrier(this.p.x, this.p.y, this.p.z) : null
+    this.ride = this.onFloor ? this.c.carrier(this.p.x, this.p.y, this.p.z) : this.aloft() ? this.ride : null
     this.guard(dt)
   }
+
+  /** In the air over what carried it a moment ago, and no higher than a jump goes. */
+  private aloft() { const { ride: r, p } = this; return !!r && !this.onFloor && this.climb < 0 && r.holds(p.x, p.z) && p.y > r.y - 0.4 && p.y < r.y + 2 }
 
   private water() {
     const w = poolAt(this.p.x, this.p.z, this.p.y), was = this.wet; this.pool = w; this.depth = w ? Math.max(0, w.y - this.p.y) : 0
