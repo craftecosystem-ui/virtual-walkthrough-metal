@@ -182,6 +182,11 @@ stand('house', 'house-hall-north', 'house-herald-north-2', [2.96, -17], 0.2, { h
 // the south hall of the Sky, built in the bake sky-bdaf7cb: two before the inner wall, two before the outer one
 for (const [n, x, z, r] of [[1, 1.98, 12.3, 0.3], [2, -1.98, 12.27, 0.28], [3, -3.52, 21.95, 0.34], [4, -1.45, 21.35, 0.22]]) stand('sky', 'sky-hall-south', `sky-hall-${n}`, [x, z], r)
 stand('lamp', 'lamp-hall-south', 'lamp-herald-south-2', at(O, 21.42, 180 - 7.78), 0.34, { herald: true })
+// eight rows of coins on sloping desks on the free counters of the Market, one stand to a coin, from the visitor's left; scenes/rooms/add/market.py puts them into the finished room
+const DESKS = {"maurya":[[7.594,-19.809],[7.646,-19.788],[7.696,-19.767],[7.748,-19.748],[7.799,-19.728],[7.851,-19.71]],"bactria":[[14.313,-15.652],[14.356,-15.616],[14.392,-15.575],[14.44,-15.545],[14.475,-15.503],[14.514,-15.463]],"indo-greek-1":[[19.327,-8.73],[19.355,-8.682],[19.377,-8.632],[19.4,-8.581],[19.422,-8.531]],"maues":[[21.207,0.073],[21.209,0.128],[21.209,0.183]],"indo-greek-2":[[19.474,8.41],[19.454,8.461],[19.431,8.511],[19.41,8.562],[19.388,8.612]],"kushan":[[14.377,15.591],[14.336,15.628],[14.296,15.665],[14.255,15.702],[14.215,15.74]],"mughal":[[7.875,19.693],[7.825,19.715],[7.773,19.735],[7.726,19.764]],"satraps":[[-14.489,-15.497],[-14.448,-15.534],[-14.408,-15.572],[-14.367,-15.608],[-14.327,-15.646]]}
+for (const [row, coins] of Object.entries(DESKS)) coins.forEach(([x, z], k) => stand('market', x > 0 ? 'market-east' : 'market-west', `market-counter-${row}-${k + 1}`, [x, z], 0.02, { on: `market-desk-${row}` }))
+// one small work by itself between two heaps of vessels
+stand('market', 'market-west', 'market-counter-shoe', [-19.284, 9.115], 0.08, { on: 'market-shoe' })
 // the stands of the Gold Bell stand in three groups, gold-2 to gold-11, each facing the middle; its walk runs inside them (places from the bakes gold-3f206d1 and gold-2f74940)
 const GOLD = [[20.2769, 36.2086], [10.6318, 29.9726], [12.6745, 30.5989], [19.8134, 32.9576], [17.8126, 40.7225], [16.1558, 38.9683], [13.6824, 28.7565], [14.0802, 39.2773], [18.6797, 34.7575], [12.9367, 41.3714]]
 // the works of the Copper Bell lie in three great vessels, copper-2 to copper-12; its walk runs inside them too

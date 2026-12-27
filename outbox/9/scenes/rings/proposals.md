@@ -163,3 +163,8 @@ All but three from `catalogue/catalogue.json` (the bill-hook from Bangladesh, th
 ## Later, no work yet
 
 - House, north hall: the wall on both sides of the door is bare and the red floor before it is empty. One idea: a long shelf, or a hanging row of household brass, on that wall. The middle of the floor stays free for the walk.
+
+## Market: for the next bake
+
+- The vessel at the left behind the Kushan coins (view kushan-near) has a dented rim with corners: more sides at the rim, and the rim round.
+- The rings round the coins show corners when seen from near. They may stay.

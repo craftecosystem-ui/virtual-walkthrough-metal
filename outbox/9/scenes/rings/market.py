@@ -6,6 +6,7 @@ from rooms import grid, moved, ring
 
 ID = "market"
 from quiet import quiet
+import counters
 
 lib.AWAY = lambda p: math.atan2(p[0], -p[2]) + (0 if math.hypot(p[0], p[2]) > 15.5 else math.pi)  # one walks in the middle of the lane
 N, STEP = 13, (A1 - A0) / 13
@@ -26,12 +27,13 @@ CASES = json.loads((HERE / "market-cases.json").read_text(encoding="utf-8"))  # 
 
 
 LEAN = {"market-east-9": (.10, 45, .10), "market-west-12": (.095, 60, .105)}  # half its width, how steep, how long up the slope
+JOB = json.loads((HERE / "../rooms/market/job.json").read_text(encoding="utf-8"))
 LEDGE = .012  # so high above the uppermost weight the foot of a leaning piece stands
 
 
 class Market(Ring):
     COARSE = .045
-    SMALL = (*Ring.SMALL, "wares, rim to rim", "oil lamps", "cases", "hand scales", "scale chains", "weights", "goods")
+    SMALL = (*Ring.SMALL, "wares, rim to rim", "oil lamps", "cases", "hand scales", "scale chains", "weights", "goods", "dress", "blanks")
     end = BACK
     COARSE = .09
     stop = 1.0  # drawn at exposure 0
@@ -42,6 +44,7 @@ class Market(Ring):
 
     def __init__(self):
         super().__init__(ID)
+        self.trial = []
         self.turns = {}
 
     def light(self, name, kind, at, power, *a, **k):
@@ -105,7 +108,9 @@ class Market(Ring):
         else:
             self.add("steel", self.rod(back, .5, L - .5, 2.52, .32, .016), "hook rail", .5)
             self.rail(back, .55, L - .55, 2.50, .32, 40 + 2 * k + (s < 0))
-            self.stacks(back, .40, L - .40, .94, 300 + k + 50 * (s < 0), .30)
+            if not counters.dressed(s, k):
+                self.stacks(back, .40, L - .40, .94, 300 + k + 50 * (s < 0), .30)
+        counters.dress(self, back, s, k, JOB.get("blanks", False), JOB.get("stand_in", ()))
         # daylight above, lamp under the shelf
         self.add("day", slab(back, .7, L - .7, 3.05, 3.30, -.01, .012, 5, ("front",)), "back window", .6)
         for x in np.linspace(.7, L - .7, 9)[1:-1]:
@@ -151,6 +156,19 @@ class Market(Ring):
         for g in (0, 2.1, 4.2):
             self.flame((o[0] + .09 * math.sin(g), o[1] + .022, o[2] - .09 * math.cos(g)), .8)
         self.light("oil", "POINT", [o[0], o[1] + .16, o[2]], power, (1, .64, .32), .05, dark=True)
+
+    def gate_lamp(self, south):
+        """Over each gate of the shaft hangs an oil lamp: it shows the wall round the gate and the ceiling, also while the gate is shut."""
+        p = polar(12.2, np.pi * south)
+        o = (float(p[0]), 3.42, float(p[1]))
+        for q in ([(0, -.09), (.016, -.075), (.026, -.056), (.10, -.036), (.150, .0), (.156, .022)], [(.156, .022), (.142, .014), (.06, -.016), (0, -.018)]):
+            self.add("brass", turned(q, 14, o, size=.12), "gate lamp", .6)
+        for j in range(3):
+            g = TAU * j / 3 + .4
+            self.stick(np.array(o) + [.148 * math.sin(g), .018, -.148 * math.cos(g)], np.array(o) + [0, .50, 0], .0035, "brass", 3, "gate lamp")
+            self.flame((o[0] + .115 * math.sin(g + 1), o[1] + .026, o[2] - .115 * math.cos(g + 1)), .9)
+        self.stick(np.array(o) + [0, .50, 0], np.array(o) + [0, 1.10, 0], .006, "steel", 4, "gate lamp")
+        self.light("gate lamp", "POINT", [o[0], o[1] + .20, o[2]], 130, (1, .70, .40), .05, dark=True)
 
     def goods(self, front, n, great):
         """Two rails of wares before the booth and one within it, above the heads."""
@@ -415,13 +433,13 @@ class Market(Ring):
             "bowl": [(1, -.14), (.90, .42), (.50, .78), (0, .84)],
             "tray": [(1, -.12), (1, .32), (.88, .20), (0, .20)],
             "pot": [(.97, -.12), (.92, .50), (.56, .84), (.57, .92), (.76, 1.06)],  # the lip from without stays behind the mouth, else one sees its back, and no light
-            "mouth": [(.76, 1.06), (.50, .92), (.40, .60), (0, .50)],
+            "mouth": [(.76, 1.06), (.50, .92), (.76, .42), (.46, .11), (0, .09)],  # behind the throat one sees into the belly
             "tin": [(.92, -.12), (.92, .66), (.80, .76), (0, .70)],
             "nest": [(.60, -.12), (1, .58)],
-            "nest in": [(1, .58), (.80, .34), (0, .22)],
-            "nest 2": [(.52, .30), (.74, .70), (.58, .50), (0, .40)],
+            "nest in": [(1, .58), (.80, .34), (0, .02)],
+            "nest 2": [(.52, .30), (.74, .70), (.61, .36), (0, .11)],
             "side": [(0, -.92), (.62, -.86), (.98, -.30), (.90, .22), (.52, .54), (.52, .66), (.72, .82)],
-            "side in": [(.72, .82), (.46, .66), (0, .50)],
+            "side in": [(.72, .82), (.46, .66), (.48, .50), (.62, .12), (.46, -.20), (0, -.26)],
         }
         step, row, j = .372, .322, 0
         y = .12 + step / 2
@@ -861,20 +879,21 @@ class Market(Ring):
                     self.light("ends", "AREA", [p[0], 3.7, p[1]], 50, (1, .84, .62), [.3, 1.6], [q[0], 1.2, q[1]], 165)
         for south in (0, 1):
             hall(self, south, vault, EDGE, OUT_AT[ID], LOOK, PLINTH)
+            self.gate_lamp(south)
             a = np.pi * south
             for r in (13.2, 19.6):
                 p = polar(r, a)
                 self.light("slits", "AREA", [p[0], 4.42, p[1]], 90, (.62, .80, 1.0), [3.4, .3], [p[0], 0, p[1]], 160)
                 self.light("hall", "AREA", [p[0], 3.95, p[1]], 75, (1, .84, .62), [2.6, .8], [p[0], 0, p[1]], 175)
         self.stands_()
-        hull = {"axis": [0, 0], "profile": [[21.8, 0], [21.8, 4.4], [11.9, 4.5]]}
+        hull = {"axis": [0, 0], "profile": [[r, round(self.Y + y, 3)] for r, y in [[21.8, 0], [21.8, 4.4], [11.9, 4.5]]]}  # heights of the museum, not of the floor
         Y = self.Y
         caps = [{"file": f"cap-{i + 1}.npy", "at": at} for i, at in enumerate(([15.41, Y + 1.8, 1.62], [-15.41, Y + 1.8, 1.62], [0, Y + 1.8, -16.4]))]
         self.more["expose"] = 0
         self.more["polished"] = {"skins": [f"{ID}-floor", f"{ID}-gutter"], "y": Y}  # what the mirror of the floor lies on
         if json.loads((HERE / "../rooms/market/job.json").read_text(encoding="utf-8")).get("quiet"):  # a drawing with the lamps the page gets
             quiet(self.lights)
-        return self.finish(hull, caps, self.plain())
+        return self.finish(hull, caps, self.plain() + self.trial)
 
 
 def build():

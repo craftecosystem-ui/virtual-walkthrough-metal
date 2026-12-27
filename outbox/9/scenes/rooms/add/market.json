@@ -1,0 +1,301 @@
+{
+ "look": [
+  [
+   [
+    6.234,
+    17.02,
+    -17.097
+   ],
+   [
+    7.054,
+    16.6,
+    -20.204
+   ],
+   62
+  ],
+  [
+   [
+    7.442,
+    16.96,
+    -19.041
+   ],
+   [
+    7.748,
+    16.44,
+    -19.823
+   ],
+   58
+  ],
+  [
+   [
+    7.638,
+    16.54,
+    -19.597
+   ],
+   [
+    7.709,
+    16.37,
+    -19.779
+   ],
+   50
+  ],
+  [
+   [
+    13.781,
+    16.96,
+    15.101
+   ],
+   [
+    14.347,
+    16.44,
+    15.721
+   ],
+   58
+  ],
+  [
+   [
+    7.752,
+    16.64,
+    19.452
+   ],
+   [
+    7.824,
+    16.37,
+    19.734
+   ],
+   50
+  ],
+  [
+   [
+    -18.434,
+    17.02,
+    8.62
+   ],
+   [
+    -19.511,
+    16.44,
+    8.907
+   ],
+   66
+  ],
+  [
+   [
+    6.05,
+    17.02,
+    -16.2
+   ],
+   [
+    7.35,
+    16.45,
+    -20.0
+   ],
+   62
+  ]
+ ],
+ "shots": [
+  {
+   "name": "coins-lane",
+   "eye": [
+    6.234,
+    17.02,
+    -17.097
+   ],
+   "at": [
+    7.054,
+    16.6,
+    -20.204
+   ],
+   "fov": 62
+  },
+  {
+   "name": "coins-near",
+   "eye": [
+    7.442,
+    16.96,
+    -19.041
+   ],
+   "at": [
+    7.748,
+    16.44,
+    -19.823
+   ],
+   "fov": 58
+  },
+  {
+   "name": "coins-close",
+   "eye": [
+    7.638,
+    16.54,
+    -19.597
+   ],
+   "at": [
+    7.709,
+    16.37,
+    -19.779
+   ],
+   "fov": 50
+  },
+  {
+   "name": "kushan-near",
+   "eye": [
+    13.781,
+    16.96,
+    15.101
+   ],
+   "at": [
+    14.347,
+    16.44,
+    15.721
+   ],
+   "fov": 58
+  },
+  {
+   "name": "die-near",
+   "eye": [
+    7.752,
+    16.64,
+    19.452
+   ],
+   "at": [
+    7.824,
+    16.37,
+    19.734
+   ],
+   "fov": 50
+  },
+  {
+   "name": "forms-near",
+   "eye": [
+    -18.434,
+    17.02,
+    8.62
+   ],
+   "at": [
+    -19.511,
+    16.44,
+    8.907
+   ],
+   "fov": 66
+  },
+  {
+   "name": "counter",
+   "eye": [
+    6.05,
+    17.02,
+    -16.2
+   ],
+   "at": [
+    7.35,
+    16.45,
+    -20.0
+   ],
+   "fov": 62
+  },
+  {
+   "name": "gate",
+   "eye": [
+    0,
+    17.02,
+    -16.6
+   ],
+   "at": [
+    0,
+    17.35,
+    -11.3
+   ],
+   "fov": 84
+  },
+  {
+   "name": "mouths-lying",
+   "eye": [
+    8.613,
+    17.032,
+    -16.046
+   ],
+   "at": [
+    8.937,
+    16.284,
+    -16.625
+   ],
+   "fov": 78
+  },
+  {
+   "name": "mouths-west",
+   "eye": [
+    -17.3,
+    17.02,
+    -4.35
+   ],
+   "at": [
+    -18.26,
+    16.95,
+    -4.75
+   ],
+   "fov": 78
+  }
+ ],
+ "stands": {
+  "met326395": "market-counter-indo-greek-1-1",
+  "45ba53ef": "market-counter-bactria-5",
+  "9b6d0811": "market-counter-indo-greek-2-1",
+  "247a63b2": "market-counter-shoe",
+  "928b2980": "market-counter-maurya-1",
+  "9de10f1e": "market-counter-maurya-2",
+  "217c559f": "market-counter-maurya-3",
+  "f8d2a0e6": "market-counter-maurya-4",
+  "3a693021": "market-counter-maurya-5",
+  "4d45e754": "market-counter-maurya-6",
+  "115438f9": "market-counter-bactria-1",
+  "b571a7de": "market-counter-bactria-2",
+  "960e5355": "market-counter-bactria-3",
+  "1f5a0ce9": "market-counter-bactria-4",
+  "f0b54bc9": "market-counter-bactria-6",
+  "c8ff9802": "market-counter-indo-greek-1-2",
+  "68835cdf": "market-counter-indo-greek-1-3",
+  "a2a132c8": "market-counter-indo-greek-1-4",
+  "038f1339": "market-counter-indo-greek-1-5",
+  "f1adf4d2": "market-counter-maues-1",
+  "27aa6420": "market-counter-maues-2",
+  "fd9525a7": "market-counter-maues-3",
+  "8887c793": "market-counter-indo-greek-2-2",
+  "15355f83": "market-counter-indo-greek-2-3",
+  "28bed12e": "market-counter-indo-greek-2-4",
+  "cd67a534": "market-counter-indo-greek-2-5",
+  "9fc93473": "market-counter-kushan-1",
+  "d6166dc7": "market-counter-kushan-2",
+  "38bde23c": "market-counter-kushan-3",
+  "520789aa": "market-counter-kushan-4",
+  "b6b1ea06": "market-counter-kushan-5",
+  "e99f78a9": "market-counter-mughal-1",
+  "d9cda5e3": "market-counter-mughal-2",
+  "19d374be": "market-counter-mughal-3",
+  "27e6eca9": "market-counter-mughal-4",
+  "a3275621": "market-counter-satraps-1",
+  "1613773e": "market-counter-satraps-2",
+  "6526d00a": "market-counter-satraps-3",
+  "52029dd7": "market-counter-satraps-4",
+  "7b5baf48": "market-counter-satraps-5"
+ },
+ "archives": [
+  {
+   "from": "metal-works-2",
+   "zip": "market-22-draw.zip",
+   "sha256": "e34730c2961755255f102446dcd749cd70cd102dd8bce12dd4b224103c2198a6"
+  },
+  {
+   "from": "metal-works-2",
+   "zip": "market-met-draw.zip",
+   "sha256": "31e690acf74f046b2327fea23832f89498a90f0e5e378eac4ef1c341efed38a8"
+  },
+  {
+   "from": "metal-works-2",
+   "zip": "market-24-draw.zip",
+   "sha256": "0173649c63b508250420adde26026d99db4beac55f2ff841e9872585b28f9a1e"
+  },
+  {
+   "from": "metal-works-2",
+   "zip": "market-23-draw.zip",
+   "sha256": "91980073dd880a437addd6e1190782a62ae562f481702f19888510fd0d2d010d"
+  }
+ ]
+}
