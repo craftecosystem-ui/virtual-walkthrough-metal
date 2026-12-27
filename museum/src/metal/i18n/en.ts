@@ -524,7 +524,7 @@ export const en = {
   'tour.round': 'The Round is a low hall with the shaft in its middle. From here a way leads to each of the eight bells. The great disc ahead is a gong. It is also the way up.',
   'tour.gong': 'Step on and look up. The shaft rises fifty-six metres above you. The post with its lamps begins in the fire below and ends under the dancer’s feet. Now the gong is struck.',
   'tour.ride.title': 'Rising',
-  'tour.ride': 'One long note, and the gong rises. The gates you pass lead to the rings in between: house, market, field, voice, body and sky. They will open later.',
+  'tour.ride': 'One long note, and the gong rises. The gates you pass lead to the rings in between: house, market, field, voice, body and sky.',
   'tour.images': 'This is the highest ring, the ring of worship. Its only light is fire. Sacred images stand here, raised. They were made to be honoured. There is no game with them, and they are not for sale.',
   'tour.steps': 'The gong goes no farther with people on it. The last part everybody goes on foot: seven times seven steps, with one lamp on each landing.',
   'tour.dancer': 'Shiva Nataraja, the Lord of the Dance, made in Tamil Nadu in the 1000s. The Cleveland Museum of Art keeps him. Here he stands at his true size, raised, so that your eyes meet his foot. Eight leaves of eight metals have opened above him.',
@@ -567,10 +567,12 @@ export const en = {
   'heard.hum': 'a low hum, made of eight tones',
   'heard.wall': 'the hum, behind the wall',
   'heard.bell': 'a bell is struck, and others answer softly',
+  'heard.chime': 'a bell is struck',
   'heard.cymbals': 'two great discs sing',
   'heard.rise': 'one long note that rises',
   'heard.fall': 'one long note that falls',
   'heard.flame': 'small flames, and now and then one small bell',
+  'heard.fire': 'a great fire',
   'heard.steps': 'only your own steps',
   'heard.still': 'almost silence',
   'heard.great': 'one stroke of the great bell',
@@ -628,7 +630,7 @@ export const en = {
   'card.crown': 'A lotus of eight metals opens above the clouds, and in a ring of small flames Shiva dances.',
   'card.market': 'A lane between walls of brass and copper vessels, with bright cloths and great scales overhead.',
   'card.sky': 'Walls like a meteorite cut open, its green and golden stones lit from behind.',
-  'card.field': 'Between red walls folded like a blade, the sickle lies as carefully as the sword.',
+  'card.field': 'Between red walls folded like a blade, the hoe lies as carefully as the sword.',
   'card.name.body': 'The Body',
   'card.name.lamp': 'The Lamp',
   'do.bell': 'Walk up to the great bell',
@@ -747,11 +749,11 @@ export const ROOMS: Record<ZoneId, { line: string; about: string }> = {
   },
   table: {
     line: 'Pots, ladles and water jars',
-    about: 'The east half of the first ring. Pots, ladles and water jars stand in seven bays under a ceiling hung with bowls.',
+    about: 'The east half of the first ring. The works lie on great swings that hang on chains, as in a home at evening.',
   },
   house: {
     line: 'Lamps and things of the house',
-    about: 'The west half of the first ring. Lamps and other things of the house stand in seven bays.',
+    about: 'The west half of the first ring. The works lie on great swings that hang on chains, as in a home at evening.',
   },
   counter: {
     line: 'Coins and locks',
@@ -763,15 +765,15 @@ export const ROOMS: Record<ZoneId, { line: string; about: string }> = {
   },
   blade: {
     line: 'Arms, as the work of smiths',
-    about: 'The east half of the third ring. It has the form of a star, with one work in each point. Arms are shown here as craft, and never in a game.',
+    about: 'The east half of the third ring. It has the form of a star. Arms are shown here as craft, and never in a game.',
   },
   shield: {
     line: 'Shields and armour',
-    about: 'The west half of the third ring, the other points of the star. A balcony looks out over the eight bells.',
+    about: 'The west half of the third ring, the other points of the star.',
   },
   struck: {
     line: 'Music that is struck',
-    about: 'The east half of the fourth ring, the highest of the rings inside. Bells and gongs stand along a waving wall. What is struck here, sounds.',
+    about: 'The east half of the fourth ring, the highest of the rings inside. Bells and gongs stand along a waving wall.',
   },
   blown: {
     line: 'Music that is blown',
@@ -779,19 +781,19 @@ export const ROOMS: Record<ZoneId, { line: string; about: string }> = {
   },
   necklace: {
     line: 'What is worn',
-    about: 'The east half of the fifth ring: small dark rooms like beads on a string, with a few pieces in each, close to the eye.',
+    about: 'The east half of the fifth ring. Behind a clasp taller than a person, ornaments stand where they are worn, and nobody is there.',
   },
   mirror: {
     line: 'Mirrors, and what belongs to them',
-    about: 'The west half of the fifth ring: more small dark rooms, each with a few pieces and one small light for each piece.',
+    about: 'The west half of the fifth ring. A bronze mirror taller than a person stands here, and beside it smaller ones from Greece and China.',
   },
   heavens: {
-    line: 'Globes and astrolabes',
-    about: 'The east half of the sixth ring. Globes and astrolabes stand under a blue dome with stars.',
+    line: 'Telescopes, and iron from the sky',
+    about: 'The east half of the sixth ring. Telescopes and other instruments stand between walls of dark iron, near a window of green and golden stones.',
   },
   hours: {
     line: 'Dials and clocks',
-    about: 'The west half of the sixth ring. In the south a beam of sunlight falls through the wall on a great dial and tells the hour.',
+    about: 'The west half of the sixth ring. Dials and clocks stand here. A steel plate is pierced where bright stars are, and its lamp lays them on the floor.',
   },
   fire: {
     line: 'Where metal is melted',
