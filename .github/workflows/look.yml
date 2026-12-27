@@ -11,7 +11,7 @@ on:
       run: { type: string, default: '' }
       rooms: { type: string, default: 'copper,brass,gold,fire' }
       quality: { type: string, default: medium }
-      parts: { type: string, default: '["opens", "views", "own"]' }
+      parts: { type: string, default: '["views", "own", "opens"]' }
   workflow_dispatch:
     inputs:
       run:
@@ -25,7 +25,7 @@ on:
         default: medium
       parts:
         description: which looks
-        default: '["opens", "views", "own", "times", "home", "tongues", "width"]'
+        default: '["views", "own", "opens", "times", "home", "tongues", "width"]'
 
 permissions:
   contents: read
@@ -79,8 +79,8 @@ jobs:
         # home: the pictures of the opening page's features. tongues: every language on a narrow phone, and Urdu from right to left
         # width: the open sky and a crossing on High, with and without the narrower shared highlight of smooth skins
         # few Macs run at once: every packing gets the three that decide, the one that is walked and released gets all seven
-        # (rooms.yml hands them over as parts: '["opens", "views", "own", "times", "home", "tongues", "width"]')
-        part: ${{ fromJSON(inputs.parts || '["opens", "views", "own"]') }}
+        # (rooms.yml hands them over as parts: '["views", "own", "opens", "times", "home", "tongues", "width"]')
+        part: ${{ fromJSON(inputs.parts || '["views", "own", "opens"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
