@@ -29,23 +29,23 @@
  },
  "totals": {
   "far": {
-   "works": 418,
-   "triangles": 1664694,
-   "bytes": 78792812,
+   "works": 417,
+   "triangles": 1660000,
+   "bytes": 78582736,
    "pictureMemoryMB": 415.2,
    "pictureMemoryOf": 136
   },
   "near": {
-   "works": 418,
-   "triangles": 33154329,
-   "bytes": 950381020,
+   "works": 417,
+   "triangles": 33044387,
+   "bytes": 948663444,
    "pictureMemoryMB": 6426.5,
    "pictureMemoryOf": 136
   },
   "full": {
-   "works": 418,
-   "triangles": 107266932,
-   "bytes": 2987480888,
+   "works": 417,
+   "triangles": 106986949,
+   "bytes": 2984410876,
    "pictureMemoryMB": 24743.4,
    "pictureMemoryOf": 136
   }
@@ -31193,7 +31193,8 @@
      "size",
      "turned"
     ]
-   }
+   },
+   "held": "The same scan as e9b974a6 on bronze-33, at another size. It is not shown twice; the stand waits for another work."
   },
   {
    "id": "dc468842",

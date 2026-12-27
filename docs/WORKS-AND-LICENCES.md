@@ -16,7 +16,7 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Room | Works | CC0 1.0 | CC BY 4.0 | Sacred |
 |---|---:|---:|---:|---:|
 | Copper Bell | 11 | 8 | 3 | 0 |
-| Bronze Bell | 35 | 22 | 13 | 17 |
+| Bronze Bell | 34 | 22 | 12 | 16 |
 | Brass Bell | 11 | 6 | 5 | 0 |
 | Thread Bell | 15 | 5 | 10 | 5 |
 | Iron Bell | 12 | 8 | 4 | 0 |
@@ -32,7 +32,7 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Body | 59 | 26 | 33 | 0 |
 | Sky | 31 | 22 | 9 | 0 |
 | Voice | 47 | 13 | 34 | 14 |
-| **All** | **418** | **242** | **176** | **75** |
+| **All** | **417** | **242** | **175** | **74** |
 
 <!-- /works:count -->
 
@@ -201,7 +201,6 @@ Name the author, link the licence, say what was changed. These are the works und
 | Body | [Sewing machine with a crank](https://sketchfab.com/3d-models/138bf64670e54bce9fda8e64d2d838ff) | Galo Bertran, Burzon*Comenge, for Giravolt | Museu Terra, L'Espluga de Francolí |
 | Body | [Artificial hand of iron](https://sketchfab.com/3d-models/47a48a615ab949c3a87e1f65258f198b) | Skokloster Castle (Skoklosters slott) | Skokloster Castle, Sweden |
 | Body | [Toilet set for a journey](https://sketchfab.com/3d-models/670c62c810d0495583a23fdae7dbfc56) | Fantastic Scan, for Giravolt | Museu d'Història de Catalunya, Barcelona |
-| Bronze Bell | [Dancing Ganesha](https://zenodo.org/records/10300761) | learly | Owner not named |
 | Bronze Bell | [Four-armed figure with joined hands](https://sketchfab.com/3d-models/dc46884200f542318bc80c1b92fc55e0) | Pixel Wave Designs | Owner not named |
 | Bronze Bell | [Ganesha on a lotus](https://sketchfab.com/3d-models/b3c5a0b6c1674e2cbae2d60832d9d4b8) | ashraybista | Owner not named |
 | Bronze Bell | [Bodhisattva Manjushri](https://zenodo.org/records/10346408) | D3D-s | Owner not named |
