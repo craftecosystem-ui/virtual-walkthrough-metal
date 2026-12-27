@@ -144,6 +144,7 @@ export class BenchScene {
     if (!busy && !lineTool) ring.set(lx, ly, R.ROUND[this.tool as 'broad'] ?? R.FLAT, 0.8)
     const up = calm || !busy ? 0.75 : k < 0.3 ? ease(k / 0.3) : k > 0.72 ? 1 - ((k - 0.72) / 0.28) ** 2 : 1, top = t.position.clone().addScaledVector(lean, S.TALL), hz = v(0.8, 0.12, 0.6); hz.addScaledVector(lean, -hz.dot(lean)).normalize(); this.hammer.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(lean.clone().cross(hz), lean, hz)).multiply(new THREE.Quaternion().setFromAxisAngle(v(1, 0, 0), -0.16 * up)); this.hammer.position.copy(top).addScaledVector(lean, 0.014 * up)
   }
-  save() { return this.stage.save('plate') }
+  /** The picture to keep has the whole width to itself: no bench stands beside it. */
+  save() { const s = this.stage, was = s.inset; s.inset = { x: 0, y: 0 }; s.fit(); this.look(true); const kept = s.save('plate'); s.inset = was; s.fit(); this.look(true); return kept }
   dispose() { if (latest === this) latest = null; noise.hush(); const c = this.stage.canvas; c.removeEventListener('pointermove', this.moved); c.removeEventListener('pointerdown', this.pressed); for (const k of ['pointerup', 'pointercancel'] as const) c.removeEventListener(k, this.lifted); c.removeEventListener('pointerleave', this.left); drop(this.stage.scene); this.metal.u.uInk.value.dispose(); this.sheet.dispose(); this.glow.dispose(); this.w.dispose(); this.stage.dispose() }
 }
