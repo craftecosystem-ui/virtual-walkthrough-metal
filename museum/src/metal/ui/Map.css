@@ -20,7 +20,7 @@
 /* the marks are those of every map; only their edges are told in pixels, because each floor is drawn to its own scale */
 .mm :is(.st-dot, .st-do, .st-other) { vector-effect: non-scaling-stroke; } .mm .st-dot { stroke-width: .8px; } .mm .st-do { stroke-width: 1.5px; } .mm .st-other { stroke-width: 1.1px; } .mm .st-dot[data-hot] { fill: var(--accent); stroke-width: 1.6px; }
 .mm[data-kind='full'] :is(.st-dot, .st-do) { pointer-events: all; cursor: pointer; } .mm[data-kind='full'] :is(.st-dot, .st-do):hover { stroke: var(--ink); }
-.mm .mm-name { dominant-baseline: central; stroke: #fdf9f1; stroke-width: .42em; transition: opacity .3s; } .mm-slab[data-far] .mm-name { opacity: 0; }
+.mm .mm-name { dominant-baseline: central; stroke: #fdf9f1; stroke-width: .42em; transition: opacity .3s; } .mm .mm-name.is-current { fill: #6d2415; } .mm-slab[data-far] .mm-name { opacity: 0; }
 .mm-me > svg { position: absolute; left: 0; top: 0; width: 30.6cqw; height: 30.6cqw; translate: -50% -50%; overflow: visible; } .mm[data-kind='full'] .mm-me > svg { width: 21.4cqw; height: 21.4cqw; }
 .mm-north { position: absolute; left: 0; top: 0; width: 11.7%; pointer-events: none; }
 .mm-shut { position: absolute; left: 50%; bottom: 13%; translate: -50% 0; margin: 0; padding: .28em .9em .32em; max-width: 78%; border-radius: 999px; background: var(--niello); color: #f6dfa6; box-shadow: 0 0 0 1px #d9ae58, 0 2px 8px rgb(0 0 0 / .4); font: 600 clamp(10.5px, 3.3cqw, 15px)/1.25 var(--font-ui); text-align: center; white-space: nowrap; pointer-events: none; }
@@ -34,9 +34,9 @@ html:not(:lang(en)) .mm-field text { font-size: calc(7.4px * var(--fit, 1)) !imp
 .mm-index { fill: var(--red); stroke: var(--cream); stroke-width: .9; stroke-linejoin: round; transition: transform .6s cubic-bezier(.3, 1.2, .4, 1); pointer-events: none; }
 @container mm (max-width: 236px) { .mm-field text { font-size: 8px !important; letter-spacing: 0; } html:not(:lang(en)) .mm-field text { font-size: calc(8px * var(--fit, 1)) !important; } .mm-field:not([data-shown]) text { display: none; } .mm-name { display: none; } }
 
-.ui-map .mm { width: var(--map-w); } .st-planbox--full.mm-full { margin: 0 auto; }
-@media (max-width: 640px) { .ui-map .mm { --map-w: min(230px, calc(100vw - 2 * var(--edge) - 172px), calc((44vh - 40px) * var(--map-aspect)), var(--map-free)); } }
-@media (min-width: 641px) and (max-width: 900px) { .ui-map .mm { --map-w: min(250px, 34vw, calc((60vh - 40px) * var(--map-aspect)), var(--map-free)); } }
+.ui-map .mm { --map-w: min(350px, 27vw, calc((56vh - 40px) * .73), var(--map-free)); width: var(--map-w); } .st-planbox--full.mm-full { margin: 0 auto; }
+@media (max-width: 640px) { .ui-map .mm { --map-w: min(230px, calc(100vw - 2 * var(--edge) - 172px), calc((44vh - 40px) * .73), var(--map-free)); } }
+@media (min-width: 641px) and (max-width: 900px) { .ui-map .mm { --map-w: min(250px, 34vw, calc((60vh - 40px) * .73), var(--map-free)); } }
 .mm-caption { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 8px; margin: 6px 0 0; min-height: 1.4em; font: 500 12px/1.4 var(--font-ui); color: var(--ink); } .ui-map .mm-caption { width: 0; min-width: 100%; } .mm-caption b { font-weight: 600; } .mm-caption :is(span, i) { font-style: normal; color: var(--muted); }
 .mm { direction: ltr; }
 /* the bell in section: beside the list, and above it where there is no room for both */
