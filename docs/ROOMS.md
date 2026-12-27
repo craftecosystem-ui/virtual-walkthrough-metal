@@ -42,7 +42,7 @@ The shaft of the House, Voice, Sky and Lamp, and the flights of the Sky and the 
 | mouth-up-east | `mouth-up-east-6deb5ea.zip` | `ed8f4e552c3e` | 2026-12-27 14:52 |  |  |
 | mouth-up-west | `mouth-up-west-6deb5ea.zip` | `73a859d5df80` | 2026-12-27 14:52 |  |  |
 | outside | `outside-2-lip.zip` | `2fec19552d89` | 2026-12-27 13:54 |  |  |
-| round | `round-d16d741.zip` | `7a4599152813` | 2026-12-26 23:18 | 10 |  |
+| round | `round-d16d741-beds.zip` | `4e0872d55e59` | 2026-12-27 18:14 | 12 |  |
 | shaft-body | `shaft-body-458734c-3.zip` | `0ba0de6b755f` | 2026-12-27 16:58 |  |  |
 | shaft-field | `shaft-field-458734c-3.zip` | `593da0c4226f` | 2026-12-27 16:57 |  |  |
 | shaft-fire | `shaft-fire-89f7573-2.zip` | `031ee792f2e7` | 2026-12-27 17:00 |  |  |
