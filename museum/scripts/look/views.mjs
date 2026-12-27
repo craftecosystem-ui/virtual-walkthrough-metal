@@ -6,6 +6,7 @@
  * `gong`: the storey where the gong stands, with its gate open.
  * `x`, `z`: where one stands; `y`: the floor there; `yaw`: the bearing, clockwise from north; `fov`: across the picture, as the makers give it. Eyes are 1.62 m over the floor.
  */
+import { told } from './without.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import pp from 'puppeteer-core'
@@ -68,6 +69,7 @@ for (const room of rooms) {
       const stand = await p.evaluate(plain).catch(() => []); if (stand.length) { wrong++; console.log(`WRONG ${room}-${v.name}: plain walls stand in: ${stand.join(', ')}`) }
       const under = gleam || v.name.startsWith('stroke') ? null : await p.evaluate(mirror).catch((e) => { console.log(`no mirror of ${room}-${v.name}: ${String(e.message ?? e).slice(0, 200)}`); return null }); if (under) fs.writeFileSync(path.join(out, `${room}-${v.name}-mirror.png`), Buffer.from(under.split(',')[1], 'base64'))
     }
+    wrong += await told(p, room)
   } catch (e) { wrong++; console.log(`WRONG ${room}: ${String(e.message ?? e).slice(0, 300)}`) } finally { await b.close().catch(() => {}) }
 }
 if (wrong) { console.error(`${wrong} wrong`); process.exitCode = 1 } else console.log('all right')

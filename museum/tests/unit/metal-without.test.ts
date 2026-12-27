@@ -36,3 +36,7 @@ test('when every helper breaks, no picture waits in the line for ever', async ()
 test('no file of the rooms is fetched without an end', () => {
   for (const f of ['house', 'works', 'light']) assert.doesNotMatch(readFileSync(new URL(`../../src/metal/engine/${f}.ts`, import.meta.url), 'utf8'), /await fetch\(/, f)
 })
+
+test('for a check, whatever is gone on without is a fault, but for the works that are in no archive yet', async () => {
+  const { unknown } = await import('../../scripts/look/without.mjs'); assert.deepEqual(unknown([['/pieces/abc.far.glb', '404'], ['/rooms/x/room.glb', '404']], ['abc']), [['/rooms/x/room.glb', '404']])
+})
