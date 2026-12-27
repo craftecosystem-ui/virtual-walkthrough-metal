@@ -14,6 +14,7 @@ export function ofMoment(m: Moment): Heard | null {
   switch (m.k) {
     case 'bell': return 'bell'
     case 'chime': return 'chime'
+    case 'flash': return 'thunder'
     case 'cymbals': return 'cymbals'
     case 'gong': return (FLOORS[m.to as keyof typeof FLOORS] ?? 0) > THE_GONG.y ? 'rise' : 'fall'
     case 'leaves': return 'great'

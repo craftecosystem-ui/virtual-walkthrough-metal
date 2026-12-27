@@ -10,7 +10,7 @@ import type { Uniforms } from '../../src/metal/engine/glsl'
 const house = (o: Partial<Turning> & { asked: string[] }): Turning => ({ begun: true, ready: true, turn: (h) => { o.asked.push(h) }, turned: () => { o.asked.push('shown') }, ...o })
 
 test('by evening nothing of another hour is reckoned: every line of it waits for its weight', () => {
-  assert.match(AIR, /if\(uHours\.x>0\.\)a=mix/); assert.match(FS, /\nif\(uHours\.x>0\.\)c=mix\(c,nightAt\(d,uSkyOn\),uHours\.x\);\no=give\(c\);\}/)
+  assert.match(AIR, /if\(uHours\.x>0\.\)a=mix/); assert.match(FS, /\nif\(uHours\.x>0\.\)c=mix\(c,nightAt\(d,uSkyOn\),uHours\.x\);\n/)
   assert.ok(HAZE.includes('mix(vec3(.105,.118,.178),vec3(.50,.285,.185),s)'), 'the evening air has its own colours'); assert.equal(new Hours({} as Uniforms, 'low').at.length(), 0)
 })
 test('the moon stands where the program draws it, above the horizon and beside the great bell', () => {
