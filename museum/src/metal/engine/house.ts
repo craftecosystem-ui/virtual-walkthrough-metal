@@ -134,7 +134,7 @@ export class House {
   async open() {
     try { [this.index] = await Promise.all([json<Index>('/rooms/index.json', { signal: this.leave.signal }), this.pictures.ready]) } catch (x) { { console.warn('[metal] no list of rooms', x); goOn('/rooms/index.json', x) } }
     this.index = { ...this.index, rooms: seen(this.index.rooms) }; this.awaited = awaitedIn(this.index.rooms); this.raw = unfinished(P.PLAN.bells.map((b) => b.id), this.index.rooms)
-    const zoneOf = new Map<string, P.ZoneId>(P.LAYOUT.rooms.map((r) => [r.id, r.zone])); zoneOf.set('shaft', 'gong')
+    const zoneOf = new Map<string, P.ZoneId>(P.LAYOUT.rooms.map((r) => [r.id, r.zone])); zoneOf.set('shaft', 'gong'); const hull = zoneOf.get('hold-bridge'); if (hull) zoneOf.set('hold-out', hull) /* the hull from outside: a piece of its own that is only looked at, no space to stand in */
     for (const [id, info] of Object.entries(this.index.rooms)) {
       const covers = info.covers?.length ? info.covers : id === GONG ? [GONG] : []; if (!covers.some((c) => zoneOf.has(c)) || !info.glb) continue
       for (const [slot, s] of Object.entries(info.stands ?? {})) P.raise(slot, s.top, s.at, s.turn, s.tilt, s)
