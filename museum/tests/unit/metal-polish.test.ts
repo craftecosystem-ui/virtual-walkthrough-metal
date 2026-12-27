@@ -46,3 +46,8 @@ test('on the gong its plate has the one mirror, a step off it the floor of the s
   const y = THE_GONG.y, r = GONG_R; assert.equal(zoneOf({ x: 0, y: y + 1.62, z: r }, { x: 0, y, z: r }), 'gong')
   for (const s of THE_GONG.stops) if (Math.abs(s.y - y) < 0.1) assert.notEqual(zoneOf({ x: 0, y: y + 1.62, z: 14 }, { x: 0, y, z: 14 }), 'gong')
 })
+test('the floor of the gong mirrors its table and pillar, and not the wall behind them', () => {
+  /* as `core` in metal.ts reckons it */ const core = (p: number[], r: number[], R: number, low: number, top: number) => { const a = r[0] ** 2 + r[2] ** 2, b = p[0] * r[0] + p[2] * r[2], c = p[0] ** 2 + p[2] ** 2 - R * R, d = b * b - a * c; if (c < 0.02 || b >= 0 || d <= 0 || a < 1e-6) return 1e4; const t = (-b - Math.sqrt(d)) / a, y = p[1] + r[1] * t; return y > low && y < top ? Math.max(t, 0.05) : 1e4 }
+  const m = readFileSync('src/metal/engine/metal.ts', 'utf8'); assert.ok(m.includes('core(p,r,${TABLE.r},-.1,${TABLE.top})') && m.includes('c<.02||b>=0.||d<=0.||a<1e-6'))
+  assert.ok(Math.abs(core([0, 0, 6.4], [0, 0.1, -1], 4.4, -0.1, 1.05) - 2) < 1e-9, 'the side of the table'); assert.equal(core([0, 0, 6.4], [0, 1, -1], 4.4, -0.1, 1.05), 1e4, 'over the table'); assert.equal(core([0, 0, 6.4], [0, 0.1, 1], 4.4, -0.1, 1.05), 1e4, 'away from it'); assert.equal(core([0, 1.05, 3], [0, 0.1, -1], 4.4, -0.1, 1.05), 1e4, 'on the table')
+})
