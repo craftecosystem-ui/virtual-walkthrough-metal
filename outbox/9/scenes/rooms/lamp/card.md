@@ -30,7 +30,7 @@ Do not use `lamp-a85d468-round`: made without `--upright`, it draws the tall sha
 **Works.** All 37 stands have a work, and the lock `98a093f6` lies beside the lamp `9f109d60`: 38 works. Place, turn and file of each stand in `stands.json`, the same as in `room.json`. At `lamp-herald-south` the kerosene lamp and the lock from the same house stand together and nothing else, in no game: show both or neither.
 
 **For the engine.**
-- `room.json` of this bake names all its lamps itself: the 526 of `beams.json`, and four lamps of the halls that have no gleam. The lists of an older commit do not fit it. `beams.json` has since been mended by three lamps, without a bake: take it in place of the 526. The Ganesha has less light (reckoned 1.5 times its own file from the middle of the walk, 1.4 from the door), the rushlight holder more (drawn 1.1 times).
+- `room.json` of this bake names all its 530 lamps itself, and `beams.json` has the same ones in the same order: the shadow maps name a lamp by its number, so a lamp keeps its number, new ones go to the end and none is taken out. Four of them, in the halls, have no gleam (`"gleam": false`). The lists of an older commit do not fit it. `beams.json` has since been mended by three lamps, without a bake: take it in place of the lamps in `room.json`. The Ganesha has less light (reckoned 1.5 times its own file from the middle of the walk, 1.4 from the door), the rushlight holder more (drawn 1.1 times).
 - `flames.json`: 567 flames with foot, height, lean, bend and colours. The flames are no longer meshes of the room.
 - The six panoramas stand where they stood before.
 
