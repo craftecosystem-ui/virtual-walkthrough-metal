@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { cellOf, choose, FROM, listsOf, metresOf, reach } from '../../src/metal/engine/lists'
+import { cellOf, choose, FROM, listsOf, metresOf, reach, outsideOf } from '../../src/metal/engine/lists'
 
 type Choose = typeof choose
 const STOREY = listsOf({ glb: 'room', distant: 'distant' }), BELL = listsOf({ glb: 'room', mid: 'mid', far: 'far' }), from = (l: { from: number }[]) => l.map((x) => x.from)
@@ -40,3 +40,7 @@ test('more lines in the picture push the change outwards, fewer never pull it in
 })
 test('broken on purpose: a choice without memory flickers and is caught', () => { assert.ok(faults((l, d, _was, far) => choose(l, d, -1, far)).some((f) => f.includes('on the spot'))) })
 test('broken on purpose: a list taken too near is caught', () => { assert.ok(faults((l, d, was, far) => choose(l, d + 3, was, far)).some((f) => f.includes('allowed from'))) })
+test('a flight of stairs shows its round edges only to whoever stands on it', () => {
+  for (const far of [1, 1.6, 3]) for (const was of [-1, 0, 1, 2]) for (const away of [0, 0.2, 1, 5]) assert.equal(choose([0, 1, 30], outsideOf([0, 1, 30], away, far), was, far), 1, `${far} ${was} ${away}`)
+  assert.equal(choose([0, 1, 30], outsideOf([0, 1, 30], 60), 1), 2); assert.equal(choose([0, 1, 30], 0, 1), 0); assert.equal(outsideOf([0], 0.1), 0.1)
+})

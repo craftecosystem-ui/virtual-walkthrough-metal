@@ -11,7 +11,9 @@ import pp from 'puppeteer-core'
 import { MOST, tooMany } from './heavy.mjs'
 
 const [base = 'http://localhost:3000', out = 'out', tier = 'medium', only = '', gleam = ''] = process.argv.slice(2), W = 1280, H = 800, wait = (ms) => new Promise((f) => setTimeout(f, ms))
-const all = JSON.parse(fs.readFileSync(new URL('./views.json', import.meta.url), 'utf8')).filter((v) => !only || only.split(',').includes(v.room)), rooms = [...new Set(all.map((v) => v.room))]; let wrong = 0
+// the shaft comes in pieces, one for each storey: a piece that is not packed yet has no picture
+const packed = new Set(Object.keys(JSON.parse(fs.readFileSync('public/rooms/index.json', 'utf8')).rooms))
+const all = JSON.parse(fs.readFileSync(new URL('./views.json', import.meta.url), 'utf8')).filter((v) => !only || only.split(',').includes(v.room)).filter((v) => !v.room.startsWith('shaft-') || packed.has(v.room)), rooms = [...new Set(all.map((v) => v.room))]; let wrong = 0
 const NAMED = JSON.parse(fs.readFileSync(new URL('./heavy.json', import.meta.url), 'utf8'))
 fs.mkdirSync(out, { recursive: true })
 /** What the polished floor was given to mirror, brought into the range of a screen; what is empty there is green. */

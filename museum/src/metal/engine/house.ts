@@ -36,7 +36,7 @@ import { bytesOf, oneByOne, recipe } from './keys/warm'
 import { Pictures, type Picture, type Source } from './light'
 import { depthFirst, sparing } from './deep'
 import { jointOf } from './joint'
-import { cellOf, choose, listsOf, metresOf, reach, type ListInfo } from './lists'
+import { cellOf, choose, listsOf, metresOf, outsideOf, reach, type ListInfo } from './lists'
 import { BESIDE } from '../world/beside'
 import { Barred, behindBar, inBar } from '../world/barred'
 import { notBuilt } from '../sutradhar/shown'
@@ -59,7 +59,7 @@ interface Lamp { at: V3; size?: number; power?: number; kind?: string }
 type Move = string | { at: V3; axis: V3; degrees: number; waits?: string }
 interface Turned { covers: string | string[]; az: number; centre: [number, number] }
 interface PackedRoom {
-  waits?: boolean; outer?: Outer; polished?: Polished; wakes?: { glints: string[] }; aims?: boolean; disc?: { at: V3; r: number; tone: V3 }; crowd?: Crowd; covers: string[]; glb: string; mid?: string; distant?: string; far?: string; from?: ListInfo['from']; lists?: ListInfo['lists']; turns?: Record<string, Ring>; motion?: Moves; blocked?: Post[]; /** Beds of grain and reeds, held by their own outlines. */ planted?: Post[]; sees?: string[]; sky?: { file: string; size: number }; light?: string; captures?: Cap[]; hull?: { axis: [number, number]; profile: [number, number][] } | null
+  waits?: boolean; /** Its finest shape is only for whoever stands in it. */ alone?: boolean; /** What its doorways show while the room behind is still coming. */ dusk?: V3; outer?: Outer; polished?: Polished; wakes?: { glints: string[] }; aims?: boolean; disc?: { at: V3; r: number; tone: V3 }; crowd?: Crowd; covers: string[]; glb: string; mid?: string; distant?: string; far?: string; from?: ListInfo['from']; lists?: ListInfo['lists']; turns?: Record<string, Ring>; motion?: Moves; blocked?: Post[]; /** Beds of grain and reeds, held by their own outlines. */ planted?: Post[]; sees?: string[]; sky?: { file: string; size: number }; light?: string; captures?: Cap[]; hull?: { axis: [number, number]; profile: [number, number][] } | null
   gleams?: Record<string, number>; lamps?: Lamp[]; flames?: { file: string; count: number }; door?: Record<string, number | null>; lightParts?: { from: V3[]; file: string }[]; moves?: Record<string, Move>; turned?: Turned[]; stands?: Record<string, { top: number; at?: [number, number]; turn?: number; tilt?: P.Tilt; pose?: number[][]; shift?: number[]; case?: number[]; open?: boolean; second?: P.Second; large?: P.Large }>; skins: Record<string, string>; bounds?: { min: V3; max: V3 }; expose?: number; above?: number; pit?: number; beams?: Beam[]; /** Lamps that light its works and nothing else. */ forWorks?: Beam[]; apart?: boolean; named?: string; /** Of a skin: how much of each of four lamps arrives, over a box of the light picture. */ shades?: Record<string, { file: string; size: number; /** Its height, where the picture is not square. */ tall?: number; layers: number; box: [number, number, number, number]; beams: number[] }>
 }
 interface Index { rooms: Record<string, PackedRoom>; skins: Record<string, PackedSkin> }
@@ -285,7 +285,7 @@ export class House {
     }
     const own = new Set(p.covers); for (const way of ends(P.LAYOUT.doors, own, (id) => own.has(id) || !this.built(id) || s.places.some((r) => r.covers.includes(id)), (id, x, z) => !!ROOM.get(id)?.holds(x, z))) {
       if (!dusky(way.from, way.to, (id) => OPEN_AIR.includes(ROOM.get(id)?.zone ?? 'link') || id.startsWith('cross-'))) continue; const c = doorway(way, ROOM.get(way.from)?.floor(...way.at) ?? 0, each); if (!c) continue
-      const m = duskOf(c, way.to, p.turn.clone().invert()); p.steps.push(m); p.root.add(m); m.updateMatrixWorld(true)
+      const m = duskOf(c, way.to, p.turn.clone().invert(), s.info.dusk); p.steps.push(m); p.root.add(m); m.updateMatrixWorld(true)
     }
     const { pit, sees } = s.info; if (pit !== undefined && sees?.length && !sees.some((id) => this.built(id))) { const r = P.SHAFT.r + P.SHAFT.wall; put(lid(r, pit), faceNear(walls, [r + 1, pit, 0], [0, -1, 0]), 'closed opening above', LID) }
   }
@@ -378,7 +378,7 @@ export class House {
   private pick(s: Suite, p: Place) {
     const far = reach(this.e.post.scene.height || 720, this.e.camera.fov), eye = this.e.camera.position.clone().applyMatrix4(p.light.uFrame.value as THREE.Matrix4), q = new THREE.Vector3()
     const over = s.info.above !== undefined && eye.y > s.info.above
-    for (const c of p.cells) { const k = c.id === 'fire' && this.inside ? -2 : over ? c.from.length - 1 : choose(c.from, c.ring ? nearestOf(c.ring.along, q.copy(eye).applyMatrix4(c.ring.back)) : c.box ? c.box.distanceToPoint(eye) : this.away(s, p), Math.max(-1, c.at), far); if (k === c.at) continue; c.at = k; c.lists.forEach((l, i) => l.forEach((o) => { o.visible = i === k })) }
+    for (const c of p.cells) { const k = c.id === 'fire' && this.inside ? -2 : over ? c.from.length - 1 : choose(c.from, c.ring ? nearestOf(c.ring.along, q.copy(eye).applyMatrix4(c.ring.back)) : c.box ? c.box.distanceToPoint(eye) : s.info.alone && !p.covers.includes(this.home) ? outsideOf(c.from, this.away(s, p), far) : this.away(s, p), Math.max(-1, c.at), far); if (k === c.at) continue; c.at = k; c.lists.forEach((l, i) => l.forEach((o) => { o.visible = i === k })) }
   }
 
   private awaited: ReadonlyMap<string, ReadonlySet<string>> = new Map()

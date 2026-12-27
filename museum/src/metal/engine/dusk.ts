@@ -14,8 +14,8 @@ export function doorway(end: End, floor: number, each: Parameters<typeof opening
   const { at, out } = end, w = (typeof o === 'object' ? o.half : end.wide / 2) + 0.03, high = typeof o === 'object' ? o.high + 0.03 : HIGH, p = (x: number, y: number) => [at[0] - out[1] * x + out[0] * BACK, floor + y, at[1] + out[0] * x + out[1] * BACK]
   return [...p(-w, -0.02), ...p(w, -0.02), ...p(w, high), ...p(-w, high)]
 }
-export function duskOf(corners: number[], to: string, turned: THREE.Matrix4): THREE.Mesh {
+export function duskOf(corners: number[], to: string, turned: THREE.Matrix4, tone: readonly [number, number, number] = [0.006, 0.005, 0.004]): THREE.Mesh {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(corners, 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.applyMatrix4(turned); g.computeBoundingSphere()
-  const m = new THREE.Mesh(g, raw(`${HEAD}in vec3 position;uniform mat4 modelViewMatrix,projectionMatrix;void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`, `${HEAD}uniform float uDusk;out vec4 o;void main(){o=vec4(vec3(.006,.005,.004)*uDusk,uDusk);}`, { uDusk: { value: 1 } }, { transparent: true, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor, depthWrite: false, side: THREE.DoubleSide }))
+  const m = new THREE.Mesh(g, raw(`${HEAD}in vec3 position;uniform mat4 modelViewMatrix,projectionMatrix;void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`, `${HEAD}uniform float uDusk;uniform vec3 uTone;out vec4 o;void main(){o=vec4(uTone*uDusk,uDusk);}`, { uDusk: { value: 1 }, uTone: { value: new THREE.Vector3(...tone) } }, { transparent: true, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor, depthWrite: false, side: THREE.DoubleSide }))
   m.name = `dark way to ${to}`; m.renderOrder = 6; m.userData.dusk = to; return m
 }

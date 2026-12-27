@@ -20,5 +20,8 @@ export function choose(from: readonly number[], away: number, was = -1, far = 1)
   return k
 }
 
+/** The way to a room that shows its finest shape only to whoever stands in it (`alone` in its room.json, for flights of stairs, of which two are seen at every landing). From outside it counts as just beyond the step to its middle shape, however near the eye is. */
+export const outsideOf = (from: readonly number[], away: number, far = 1) => (from.length > 1 ? Math.max(away, (from[1] * BAND + SLACK + 0.05) * far) : away)
+
 export const cellOf = (node: string) => { const k = node.lastIndexOf('@'); return k < 0 ? '' : node.slice(k + 1) }
 export const metresOf = (cell: string, l: NonNullable<ListInfo['lists']>): number[] => [0, ...(l.cells[cell] ?? Object.values(l.cells).reduce((a, b) => a.map((x, i) => Math.max(x, b[i] ?? x)), new Array<number>(l.files.length - 1).fill(1)))]

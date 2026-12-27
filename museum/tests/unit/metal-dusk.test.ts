@@ -18,3 +18,7 @@ test('it fills the opening that the frame leaves free, and none where a wall sta
   const m = duskOf(c, 'b', new THREE.Matrix4()); assert.equal(m.userData.dusk, 'b'); assert.equal((m.material as THREE.RawShaderMaterial).depthWrite, false)
   assert.match(readFileSync('src/metal/engine/house.ts', 'utf8'), /m\.userData\.dusk\) \{ const k/)
 })
+test('a room may tell what its doorways show meanwhile; without that it is a quiet dark', () => {
+  const c = [0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0], tone = (t?: [number, number, number]) => ((duskOf(c, 'b', new THREE.Matrix4(), t).material as THREE.RawShaderMaterial).uniforms.uTone.value as THREE.Vector3).toArray()
+  assert.deepEqual(tone([0.05, 0.04, 0.03]), [0.05, 0.04, 0.03]); assert.deepEqual(tone(), [0.006, 0.005, 0.004])
+})
