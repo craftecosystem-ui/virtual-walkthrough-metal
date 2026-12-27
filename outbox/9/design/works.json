@@ -43871,6 +43871,229 @@
      "clean"
     ]
    }
+  },
+  {
+   "id": "met39165",
+   "model": null,
+   "title": "Standing Buddha with a halo of rays",
+   "titleAsGiven": null,
+   "room": "brass",
+   "spot": 12,
+   "where": "as placed",
+   "stand": "brass-12",
+   "height": 0.337,
+   "width": 0.1605,
+   "depth": 0.088,
+   "sizeAsStated": "H. 33.7 cm",
+   "sizeFrom": "the museum: H. 33.7 cm",
+   "sizeNote": null,
+   "sacred": true,
+   "worship": true,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its own pedestal",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 4.38 times its size at 0.6 m, 2.19 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Metropolitan Museum of Art",
+   "holder": "The Metropolitan Museum of Art, New York",
+   "number": "1981.188a, b",
+   "link": "https://www.metmuseum.org/art/collection/search/39165",
+   "record": "https://collectionapi.metmuseum.org/public/collection/v1/objects/39165",
+   "date": "About the late 6th century",
+   "place": "Gandhara, in today's Pakistan",
+   "material": "Brass",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/met39165.far.glb",
+     "triangles": 4688,
+     "bytes": 231408
+    },
+    "near": {
+     "file": "web/pieces/met39165.glb",
+     "triangles": 90000,
+     "bytes": 2539616
+    },
+    "full": {
+     "file": "web/pieces/met39165.full.glb",
+     "triangles": 99985,
+     "bytes": 5126328
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "met444540",
+   "model": null,
+   "title": "Brazier of a sultan",
+   "titleAsGiven": null,
+   "room": "brass",
+   "spot": 13,
+   "where": "as placed",
+   "stand": "brass-13",
+   "height": 0.3519,
+   "width": 0.3938,
+   "depth": 0.4016,
+   "sizeAsStated": "H. 13 7/8 in. (35.2 cm); W. 15 1/2 in. (39.4 cm); Max D. 16 3/8 in. (41.6 cm)",
+   "sizeFrom": "the museum: H. 13 7/8 in. (35.2 cm); W. 15 1/2 in. (39.4 cm); Max D. 16 3/8 in. (41.6 cm)",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands on its four feet",
+   "hold": "Stands on its four feet.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 2.07 times its size at 0.6 m, 1.03 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Metropolitan Museum of Art",
+   "holder": "The Metropolitan Museum of Art, New York",
+   "number": "91.1.540",
+   "link": "https://www.metmuseum.org/art/collection/search/444540",
+   "record": "https://collectionapi.metmuseum.org/public/collection/v1/objects/444540",
+   "date": "Second half of the 13th century",
+   "place": "Probably Egypt",
+   "material": "Brass, silver, black compound",
+   "unknown": [],
+   "note": null,
+   "faults": "The bottom is missing.",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/met444540.far.glb",
+     "triangles": 4884,
+     "bytes": 241568
+    },
+    "near": {
+     "file": "web/pieces/met444540.glb",
+     "triangles": 109738,
+     "bytes": 3273456
+    },
+    "full": {
+     "file": "web/pieces/met444540.full.glb",
+     "triangles": 289372,
+     "bytes": 10491620
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "z",
+      0.51
+     ],
+     [
+      "x",
+      -15.37
+     ],
+     [
+      "y",
+      31.95
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "met444536",
+   "model": null,
+   "title": "Pen box with poetry and good wishes",
+   "titleAsGiven": null,
+   "room": "brass",
+   "spot": 14,
+   "where": "as placed",
+   "stand": "brass-14",
+   "height": 0.0609,
+   "width": 0.294,
+   "depth": 0.0793,
+   "sizeAsStated": "L. 29.2 cm, H. 6 cm, W. 6.4 cm",
+   "sizeFrom": "the 3D model as it came: 29.4 cm long, 7.9 cm deep with clasp and hinges",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "lies on its base",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 6.25 times its size at 0.6 m, 3.13 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Metropolitan Museum of Art",
+   "holder": "The Metropolitan Museum of Art, New York",
+   "number": "91.1.536",
+   "link": "https://www.metmuseum.org/art/collection/search/444536",
+   "record": "https://collectionapi.metmuseum.org/public/collection/v1/objects/444536",
+   "date": "14th century; altered shortly before the mid-15th century",
+   "place": "Probably northern Iraq or western Iran; altered in Afghanistan, probably in Herat",
+   "material": "Brass, silver, gold",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/met444536.far.glb",
+     "triangles": 4500,
+     "bytes": 174180
+    },
+    "near": {
+     "file": "web/pieces/met444536.glb",
+     "triangles": 80000,
+     "bytes": 2488024
+    },
+    "full": {
+     "file": "web/pieces/met444536.full.glb",
+     "triangles": 99988,
+     "bytes": 5690648
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
   }
  ]
 }
