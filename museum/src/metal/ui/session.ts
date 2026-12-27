@@ -145,7 +145,7 @@ export function visitSpot(...at: Pose) { travel(() => engine?.teleport(...at)); 
 /** Of a work that stands in two rooms, the one that is open. */
 function placeOf(id: string) { const p = get().pieces.find((x) => x.id === id), at = p && placesOf(p, get().pieces); return at && (at.find((q) => !closed(q.zone)) ?? at[0]) }
 export function standBefore(id: string) {
-  const p = get().pieces.find((x) => x.id === id), s = placeOf(id); if (p && s) face(beforeWork(engine!.obstacles(), s, engine!.placed.get(id)?.tall ?? p.height), s.zone)
+  const p = get().pieces.find((x) => x.id === id), s = placeOf(id); if (p && s) face(beforeWork(engine!.obstacles(), s, engine!.placed.get(id)?.tall ?? p.height, p.front), s.zone)
 }
 function standAt(id: string) { const s = thingOf(id); if (s) face(beforeStation(engine!.obstacles(), id), s.zone) }
 function face(at: Pose | null, zone: ZoneId) { if (at) engine!.teleport(...at); else goRoom(zone) }

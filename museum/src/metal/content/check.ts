@@ -23,7 +23,7 @@ export const hourFor = (o: OpeningHour, now = new Date()): Hour => {
 }
 
 export const TEXT_MAX = { title: 120, place: 120, date: 120, material: 120, text: 1200, credit: 240, source: 500, releaseNote: 600 } as const
-export const RANGE = { height: [0.001, 40], real: [0.001, 40], below: [0, 40], mount: [0, 10], turn: [-180, 180], warmth: [1800, 9000], light: [0, 3], polish: [0, 1] } as const
+export const RANGE = { height: [0.001, 40], real: [0.001, 40], below: [0, 40], mount: [0, 10], turn: [-180, 180], front: [-180, 180], warmth: [1800, 9000], light: [0, 3], polish: [0, 1] } as const
 const MODEL_RE = /^(\/pieces\/[a-z0-9][a-z0-9_.-]*|(\/media\/|https:\/\/)[^\s?#]+\.glb)$/i
 
 export const isBundledModel = (m: string) => m.startsWith('/pieces/')
@@ -64,7 +64,7 @@ export function normalizePiece(v: unknown): StonePiece {
     id: v.id, kind: 'stone-piece', title, place: s('place'), date: s('date'), material: s('material'), text: s('text'), slot, model,
     height: n('height') ?? no('height', 'Set the height it is shown at.'), credit: s('credit'), confirmed: flag('confirmed', false), visible: flag('visible', true),
   }
-  for (const k of ['real', 'turn', 'warmth', 'light', 'polish', 'below', 'mount'] as const) { const x = n(k); if (x !== undefined) p[k] = x }
+  for (const k of ['real', 'turn', 'front', 'warmth', 'light', 'polish', 'below', 'mount'] as const) { const x = n(k); if (x !== undefined) p[k] = x }
   if (v.own !== undefined && v.own !== null) { if (isOwn(v.own)) p.own = { ...(v.own.turn && { turn: v.own.turn }), ...(v.own.shift && { shift: v.own.shift }), ...(v.own.points && { points: true }), ...(v.own.centre && { centre: v.own.centre }) }; else no('own', 'Its own turn and shift are three numbers each, degrees and metres.') }
   if (v.license) p.license = v.license as StonePiece['license']
   if (source) p.source = source

@@ -17,6 +17,8 @@ export interface Piece {
   sacred?: boolean
   mirror?: boolean
   turn?: number
+  /** Where its front looks, in degrees from where its stand faces, when the room turned the work on its stand; clockwise from above. The work itself does not move. */
+  front?: number
   /** Its own turn and shift: the stand's pose and shift first, then these. Axes and signs are told at `Own`. */
   own?: Own
   warmth?: number

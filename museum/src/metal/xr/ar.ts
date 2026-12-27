@@ -8,7 +8,7 @@ export const roomHeight = (p: Pick<Piece, 'real' | 'height'>) => p.real ?? Math.
 
 export async function alone(p: Piece): Promise<THREE.Group> {
   const url = p.model.endsWith('.glb') ? p.model : `${p.model}.glb`, g = (await parsed(new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), url)).scene, out = new THREE.Group()
-  g.rotation.y = Math.PI + ((p.turn ?? 0) * -Math.PI) / 180
+  g.rotation.y = Math.PI + (((p.front ?? 0) - (p.turn ?? 0)) * Math.PI) / 180
   g.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const s = m.material as THREE.MeshStandardMaterial, bare = !s.map; m.material = new THREE.MeshStandardMaterial({ map: s.map ?? null, normalMap: s.normalMap ?? null, color: bare && p.tint ? p.tint : '#ffffff', roughness: 1 - 0.7 * (p.polish ?? 0.08), metalness: 0 }) })
   g.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(g), c = b.getCenter(new THREE.Vector3()), k = 1 / Math.max(1e-3, b.max.y - b.min.y)
   g.position.set(-c.x, -b.min.y, -c.z); const w = new THREE.Group(); w.add(g); w.scale.setScalar(k); out.add(w); out.updateMatrixWorld(true); return out

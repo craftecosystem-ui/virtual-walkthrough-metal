@@ -20,6 +20,6 @@ export const FRAMES: readonly Frame[] = [
 export function standFor(f: Frame, pieces: readonly Piece[], obs: Round): Pose | null {
   const s = f.from; if ('room' in s) return arrival(s.room, f.up)
   if ('at' in s) { const [x, z, yaw, pitch, y] = s.at; return [x, z, yaw, f.up ?? pitch, groundY(x, z, y)] }
-  const p = pieces.find((q) => q.id === s.work), slot = p && !p.held && placesOf(p, pieces)[0], at = slot && beforeWork(obs, slot, p.height); return at ? [at[0], at[1], at[2], f.up ?? at[3], at[4]] : null
+  const p = pieces.find((q) => q.id === s.work), slot = p && !p.held && placesOf(p, pieces)[0], at = slot && beforeWork(obs, slot, p.height, p.front); return at ? [at[0], at[1], at[2], f.up ?? at[3], at[4]] : null
 }
 export const lensFor = (deg: number, aspect: number) => (aspect >= 1 ? deg : Math.min(84, (Math.atan(Math.tan((deg * Math.PI) / 360) / Math.max(0.6, aspect)) * 360) / Math.PI))

@@ -35,7 +35,7 @@ export function stopsOf(lines: readonly string[], pieces: readonly Piece[], obs:
   return lines.flatMap((id): Stop[] => {
     const own = STOPS.find((s) => s.id === id); if (own) return [own]
     const m = machinesShown().find((q) => q.id === id); if (m) { const at = beforeStation(obs, id); return at ? [{ id, zone: m.zone, at: [at[0], at[1], at[4]], looks: [{ at: 0, yaw: at[2], pitch: at[3] }], machine: id }] : [] }
-    const room = ZONES.find((z) => z.id === id), p = pieces.find((q) => q.id === id && !q.held && !roomOnly(q.id)), slot = p && placesOf(p, pieces).find((s) => !closed(s.zone)), pose = room ? arriveAt(room.id, obs) : slot && beforeWork(obs, slot, p.height)
+    const room = ZONES.find((z) => z.id === id), p = pieces.find((q) => q.id === id && !q.held && !roomOnly(q.id)), slot = p && placesOf(p, pieces).find((s) => !closed(s.zone)), pose = room ? arriveAt(room.id, obs) : slot && beforeWork(obs, slot, p.height, p.front)
     return pose ? [{ id, zone: room?.id ?? slot!.zone, at: [pose[0], pose[1], pose[4]], looks: [{ at: 0, yaw: pose[2], pitch: pose[3] }], ...(room ? { about: true } : { piece: id, work: true }) }] : []
   })
 }

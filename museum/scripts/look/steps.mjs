@@ -18,8 +18,8 @@ for (const tier of ['high', 'medium', 'low']) {
     await p.addStyleTag({ content: 'body *:not(:has(canvas)):not(canvas) { visibility: hidden !important }' })
     const grey = async () => sharp(await p.screenshot()).greyscale().raw().toBuffer()
     const stand = (id, far, lift) => p.evaluate((id, far, lift) => {
-      const e = window.__museum.engine, q = e.placed.get(id) ?? [...e.placed.values()].find((o) => o.slot.id === id); if (!q) return false; const size = Math.max(q.tall, q.radius * 2), d = far || Math.max(0.35, size * 1.9), yaw = ((q.slot.yaw + (q.piece.turn ?? 0)) * Math.PI) / 180, mid = [q.slot.x, q.slot.y + q.tall / 2, q.slot.z], c = e.camera, flat = Math.sqrt(1 - lift * lift)
-      e.teleport(q.slot.x + Math.sin(yaw) * 1.3, q.slot.z - Math.cos(yaw) * 1.3, q.slot.yaw + 180, 0, q.slot.y - 1); e.fov = far ? 60 : Math.min(60, Math.max(4, (2 * Math.atan((size * 0.75) / d) * 180) / Math.PI))
+      const e = window.__museum.engine, q = e.placed.get(id) ?? [...e.placed.values()].find((o) => o.slot.id === id); if (!q) return false; const size = Math.max(q.tall, q.radius * 2), d = far || Math.max(0.35, size * 1.9), yaw = (e.faces(q) * Math.PI) / 180, mid = [q.slot.x, q.slot.y + q.tall / 2, q.slot.z], c = e.camera, flat = Math.sqrt(1 - lift * lift)
+      e.teleport(q.slot.x + Math.sin(yaw) * 1.3, q.slot.z - Math.cos(yaw) * 1.3, e.faces(q) + 180, 0, q.slot.y - 1); e.fov = far ? 60 : Math.min(60, Math.max(4, (2 * Math.atan((size * 0.75) / d) * 180) / Math.PI))
       e.rig = () => { c.position.set(mid[0] + Math.sin(yaw) * d * flat, mid[1] + d * lift, mid[2] - Math.cos(yaw) * d * flat); c.up.set(0, 1, 0); c.lookAt(...mid); c.updateMatrixWorld() }; return true
     }, id, far, lift)
     for (const id of ids) {

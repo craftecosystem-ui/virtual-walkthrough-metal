@@ -163,7 +163,7 @@ export class Visitor {
     const e = this.e, q = e.stood(id); if (!q) return; const open = () => { buzz('work'); e.openPiece(id) }
     const foot = { x: q.slot.x, y: groundY(q.slot.x, q.slot.z, q.slot.y), z: q.slot.z }, near = (r: number) => Math.hypot(foot.x - this.pos.x, foot.z - this.pos.z) - q.radius < r && !parted(this.pos, foot)
     if (this.trip?.id === id || (near(REACH) && Math.abs(foot.y - this.pos.y) < 2)) return open()
-    this.stand(beforeWork(e.obstacles(), q.slot, q.tall), id, () => { if (near(7)) open() }, open)
+    this.stand(beforeWork(e.obstacles(), q.slot, q.tall, q.piece.front), id, () => { if (near(7)) open() }, open)
   }
   approachStation(id: string) {
     const s = thingOf(id); if (!s) return; const open = () => { buzz('work'); this.onStation(id) }, near = (r: number) => Math.hypot(s.x - this.pos.x, s.z - this.pos.z) - s.r < r && !parted(this.pos, s)

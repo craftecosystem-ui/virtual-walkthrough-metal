@@ -17,5 +17,5 @@ test('who is sent to a work set upright looks at the middle of it, not of the sc
 })
 
 test('the way to a work from a list or a link asks for the height it stands with', () => {
-  assert.match(readFileSync(new URL('../../src/metal/ui/session.ts', import.meta.url), 'utf8'), /beforeWork\(engine!\.obstacles\(\), s, engine!\.placed\.get\(id\)\?\.tall \?\? p\.height\)/)
+  assert.match(readFileSync(new URL('../../src/metal/ui/session.ts', import.meta.url), 'utf8'), /beforeWork\(engine!\.obstacles\(\), s, engine!\.placed\.get\(id\)\?\.tall \?\? p\.height, p\.front\)/)
 })

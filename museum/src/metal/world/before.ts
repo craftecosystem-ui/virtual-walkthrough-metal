@@ -18,5 +18,6 @@ export function before<Z extends string>(obs: Round, s: { x: number; z: number; 
   }
   return null
 }
-export const beforeWork = (obs: Round, s: Slot, tall: number) => before(obs, s, tall < 0.15 ? 1.2 : Math.max(2, tall * 1.25 + 0.6), s.y - groundY(s.x, s.z, s.y) + tall * 0.5, MUSEUM)
+/** Before the front of a work: `front` in degrees from where its stand faces. */
+export const beforeWork = (obs: Round, s: Slot, tall: number, front = 0) => before(obs, front ? { ...s, yaw: s.yaw + front } : s, tall < 0.15 ? 1.2 : Math.max(2, tall * 1.25 + 0.6), s.y - groundY(s.x, s.z, s.y) + tall * 0.5, MUSEUM)
 export const beforeStation = (obs: Round, id: string) => { const s = thingOf(id), wide = s?.kind === 'making' || s?.kind === 'ours'; return s ? before<ZoneId>(obs, s, s.r + (wide ? 2.1 : 1.2), wide ? 1.2 : 1.1, MUSEUM) : null }
