@@ -5,7 +5,7 @@ import { lay, NEAR, type Door, type Ground, type Layout, type Place, type Room, 
 import { azimuth, outline, polar, type Pt, type Shape } from './outline'
 import { isTurn } from '../engine/keys/pose'
 import { isCase, type Size3 } from './cases'
-import { sightOf } from './sight'
+import { sightOf, type Wall } from './sight'
 
 export { NAMES, zoneNamed, type Vec3, type ZoneId } from './base'
 export { GATE_WIDE, type Side } from './gong'
@@ -184,4 +184,7 @@ for (const d of LAYOUT.doors) { const a = roomBy.get(d.a)!.zone, b = roomBy.get(
 export const SEES: Record<ZoneId, ZoneId[]> = Object.fromEntries((Object.keys(NAMES) as ZoneId[]).map((z) => { const one = near.get(z); if (!one) return [z, []]; const two = new Set(one); for (const q of one) for (const k of near.get(q)!) two.add(k); return [z, [...two]] })) as Record<ZoneId, ZoneId[]>
 export { NEAR }
 export const isAir = (r: Room<ZoneId>) => r.h === undefined || r.zone === 'bazaar' || PLAN.bells.some((b) => b.id === r.id)
-export const SIGHT = sightOf<ZoneId>(MUSEUM, isAir, { r: SHAFT.r, out: SHAFT.r + SHAFT.wall, top: PLAN.floors.crown, leaf: 1, opening: 2.6, gong: THE_GONG })
+/** The wall of the great bell stands between its lip and the hall under it, and nobody looks through its amber glass: only close to the four doors of its bridges one sees the bells inside. */
+const LIP = /^lip-/, OPEN_AIR = /^(lip|span|stair|landing)-|^(causeway|gate|chain|start)$/
+export const LIP_WALL: Wall = { of: (id) => LIP.test(id), hides: (id) => !OPEN_AIR.test(id), from: 14 }
+export const SIGHT = sightOf<ZoneId>(MUSEUM, isAir, { r: SHAFT.r, out: SHAFT.r + SHAFT.wall, top: PLAN.floors.crown, leaf: 1, opening: 2.6, gong: THE_GONG }, LIP_WALL)

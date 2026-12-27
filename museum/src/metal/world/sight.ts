@@ -5,6 +5,8 @@ import { outline, type Outline, type Pt } from './outline'
 type Seg = readonly [Pt, Pt]
 export interface Eye { x: number; y: number; z: number }
 export interface Seen<Z extends string = string> { rooms: ReadonlySet<string>; zones: readonly Z[]; low: number; high: number }
+/** A walk behind a closed wall: from the rooms `of`, farther than `from` metres from every door through the wall, nothing of the rooms it `hides` is seen. */
+export interface Wall { of: (id: string) => boolean; hides: (id: string) => boolean; from: number }
 export interface Tube { r: number; out: number; top: number; leaf: number; opening: number; gong: Gong }
 
 export const GONG = 'gong', TUBE = 'shaft'
@@ -29,7 +31,7 @@ export function pierced(l: readonly Seg[]): boolean {
   return false
 }
 
-export function sightOf<Z extends string>(g: Ground<Z>, air: (r: Room<Z>) => boolean, tube?: Tube) {
+export function sightOf<Z extends string>(g: Ground<Z>, air: (r: Room<Z>) => boolean, tube?: Tube, wall?: Wall) {
   const l: Layout<Z> = g.layout, rooms = new Map(l.rooms.map((r) => [r.id, r])), outs = new Map<string, Outline>(l.rooms.map((r) => [r.id, outline(r.shape)])), open = new Set(l.rooms.filter(air).map((r) => r.id)), names = doorIds(l.doors), ends = new Map(l.doors.map((d, i) => [names[i], [d.a, d.b] as const])), by = new Map<string, Door[]>()
   for (const d of l.doors) for (const id of [d.a, d.b]) by.set(id, [...(by.get(id) ?? []), d])
   const across = (d: Door, from: string): Seg[] => { const L = Math.hypot(d.q[0] - d.p[0], d.q[1] - d.p[1]), h = d.w / 2 + PAD, nx = (-(d.q[1] - d.p[1]) / L) * h, nz = ((d.q[0] - d.p[0]) / L) * h, at = (p: Pt): Seg => [[p[0] - nx, p[1] - nz], [p[0] + nx, p[1] + nz]]; const hole = d.b === GONG && tube, to = (r: number): Pt => { const k = r / Math.hypot(...d.p); return [d.p[0] * k, d.p[1] * k] }, two = hole ? [at(to(tube.out)), at(to(tube.r))] : [at(d.p), at(d.q)]; return d.a === from ? two : two.reverse() }
@@ -84,6 +86,8 @@ export function sightOf<Z extends string>(g: Ground<Z>, air: (r: Room<Z>) => boo
 
   /** With the gong docked over a pit, a narrow ring stays open around it; only who stands close to it looks down through. */
   const beside = (e: Eye, top: number) => !!tube && Math.abs(tube.gong.y - top) < 2 && e.y > top && e.y < top + 4 && Math.hypot(e.x, e.z) < tube.out + 2
+  const doors = wall ? l.doors.filter((d) => wall.of(d.a) !== wall.of(d.b)).map((d) => (wall.of(d.a) ? d.p : d.q)) : []
+  const walled = (e: Eye, ids: readonly string[]) => !!wall && ids.length > 0 && ids.every(wall.of) && doors.every((p) => Math.hypot(p[0] - e.x, p[1] - e.z) > wall.from)
   const zoneOf = (ids: Iterable<string>) => [...new Set([...ids].flatMap((id) => (id === TUBE ? [rooms.get(GONG)?.zone ?? []].flat() : [rooms.get(id)?.zone ?? []].flat())))] as Z[]
   function look(e: Eye): Seen<Z> | null {
     const inside = !!tube && Math.hypot(e.x, e.z) < tube.out + 0.3 && e.y < tube.top && e.y > -12, ids = standing(e); if (!ids.length && !inside) return null
@@ -93,6 +97,7 @@ export function sightOf<Z extends string>(g: Ground<Z>, air: (r: Room<Z>) => boo
     const under = tube ? pits.find((q) => ids.some((id) => q.covers.includes(id))) : undefined; if (under) for (const id of [TUBE, ...under.sees]) seen.add(id)
     if (tube && (inside || seen.has(TUBE))) { seen.add(TUBE); [low, high] = reach(e); if (under && !inside) { const r = Math.hypot(e.x, e.z); low = -Infinity; high = Math.max(high, e.y + (Math.max(0, under.top - e.y) / (r - tube.out)) * (r + tube.r) + MARGIN) } for (const q of pits) if ((low < q.top && !(tube.gong.y > q.top + 3 && tube.gong.y < e.y)) || beside(e, q.top)) for (const id of q.covers) seen.add(id); if (high > tube.top - 1.5) seen.add('crown'); if (tube.gong.y + TALL < low || tube.gong.y - 1 > high) seen.delete(GONG); else seen.add(GONG) }
     if (tube && seen.has('crown') && tube.gong.y > tube.top - 8) { seen.add(GONG).add(TUBE); low = Math.min(low, tube.gong.y - TALL); high = Math.max(high, tube.top) }
+    if (walled(e, ids)) for (const id of [...seen]) if (wall!.hides(id)) seen.delete(id)
     return { rooms: seen, zones: zoneOf(seen), low, high }
   }
   return { from, look, standing, also, pit, open }

@@ -621,6 +621,8 @@
 {"level":"mouth","room":"iron","id":"iron-9","x":6.82,"z":-37.225,"r":0.31,"floor":0,"on":"iron-west"},
 {"level":"mouth","room":"iron","id":"iron-10","x":14.316,"z":-40.538,"r":0.32,"floor":0,"on":"iron-back"},
 {"level":"mouth","room":"iron","id":"iron-11","x":11.323,"z":-36.569,"r":0.33,"floor":0,"on":"iron-west"},
+{"level":"mouth","room":"iron","id":"iron-12","x":20.4,"z":-29.5,"r":0.45,"floor":0,"on":"iron-arms"},
+{"level":"mouth","room":"iron","id":"iron-13","x":20.226,"z":-29.517,"r":0.13,"floor":0,"on":"iron-arms"},
 {"level":"mouth","room":"bidri","id":"bidri-1","x":34.606,"z":-14.559,"r":0.15,"floor":0,"sacred":false},
 {"level":"mouth","room":"bidri","id":"bidri-2","x":37.005,"z":-9.918,"r":0.12,"floor":0,"on":"stroke"},
 {"level":"mouth","room":"bidri","id":"bidri-3","x":42.31,"z":-15.48,"r":0.09,"floor":0,"on":"stroke"},

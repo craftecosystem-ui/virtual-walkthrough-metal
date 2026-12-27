@@ -1,3 +1,11 @@
 {
-  "silver-fountain": { "most": 1320000, "why": "The visitor stands before the table fountain, which is shown at its finest once. The two vessels behind it, a8255220 and ae959a02, 8.7 m away, are drawn with 234,256 and 173,052 triangles: they have no file between that one and the far one, whose shape is up to 3.7 and 1.9 mm off and would show from there." }
+  "silver-fountain": { "most": 1320000, "why": "The visitor stands before the table fountain, which is shown at its finest once. The two vessels behind it, a8255220 and ae959a02, 8.7 m away, are drawn with 234,256 and 173,052 triangles: they have no file between that one and the far one, whose shape is up to 3.7 and 1.9 mm off and would show from there." },
+  "iron-near-4": { "most": 1780000, "why": "The visitor stands 1.1 m before the sword guard 05ba93c6, which is shown at its finest, a million triangles, under 1.5 m only. A lighter finest file is tried; this one stays if the difference can be seen." },
+  "copper-dish": { "most": 1760000, "why": "From here one looks through the open side of the Copper Bell: the works on the tables close by have 640,000 triangles with their enlargements, and the Brass and the Bronze Bell with the open air between them 830,000. None of it lies behind a wall." },
+  "bidri-make": { "most": 1460000, "why": "A hundred works of the Bidri, the Silver and the Gold Bell are in this one view, 460,000 triangles, and the floor mirrors the bells behind the core, which must stay in the mirror." },
+  "brass-near-10": { "most": 1120000, "why": "The view goes past two works close by into the whole Thread Bell, whose wires alone have 316,000 triangles with their depth." },
+  "brass-near-11": { "most": 1140000, "why": "The view goes past two works close by into the whole Thread Bell, whose wires alone have 316,000 triangles with their depth." },
+  "crown-floor-side": { "most": 1240000, "why": "All leaves of the crown and all its works are in one view and once more in the polished floor; the great rings pass over them." },
+  "crown-floor-outer": { "most": 1120000, "why": "All leaves of the crown and all its works are in one view and once more in the polished floor; the great rings pass over them." },
+  "crown-door": { "most": 1120000, "why": "All leaves of the crown and all its works are in one view and once more in the polished floor; the great rings pass over them." }
 }

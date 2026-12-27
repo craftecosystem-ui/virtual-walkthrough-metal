@@ -75,3 +75,9 @@ test('broken on purpose: a door left out of the reckoning is caught by the rays'
   assert.ok(missed(less.look, places(9), 24, [0, 0.06]).lost.size > 0)
 })
 test('broken on purpose: a shaft seen one storey too low is caught', () => { assert.ok(missed((e) => { const s = P.SIGHT.look(e); return s && { ...s, high: Math.min(s.high, 8) } }, riding(0), 30, [0.4, 0.9]).lost.size > 0); P.THE_GONG.set('mouth') })
+test('from the walk of the Lip the bells inside the great bell are seen only close to a door of its bridges', () => {
+  const whole = P.layoutOf(P.WHOLE, P.THE_GONG), look = (wall?: typeof P.LIP_WALL) => sightOf(lay(whole), P.isAir, undefined, wall).look, on = (r: number, az: number) => ({ x: r * Math.sin((az * Math.PI) / 180), y: P.FLOORS.market + EYE, z: -r * Math.cos((az * Math.PI) / 180) }), walled = look(P.LIP_WALL), free = look(), bells = P.PLAN.bells.map((b) => b.id), inner = (l: ReturnType<typeof walled>) => bells.filter((b) => l!.rooms.has(b)).length
+  for (const az of [30, 100, 160, 200, 290]) { const e = on(61, az); assert.ok(inner(free(e)) > 0, `${az}: nothing to hide`); const l = walled(e)!; assert.equal(inner(l), 0, `${az}`); assert.ok(l.rooms.has('lip-east') || l.rooms.has('lip-west')); assert.ok(!l.zones.some((z) => bells.includes(z)), `${az}: works of the bells`); assert.ok(l.rooms.has('chain'), `${az}: the open air stays`) }
+  for (const az of [2, 178, 138, 222]) assert.ok(inner(walled(on(61, az))) > 0, `${az}: nothing through the door`)
+  for (const p of [{ x: 0, y: P.FLOORS.market + EYE, z: -45 }, { x: 0, y: EYE, z: 45 }]) assert.deepEqual([...walled(p)!.rooms].sort(), [...free(p)!.rooms].sort())
+})

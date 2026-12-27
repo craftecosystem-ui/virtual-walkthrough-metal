@@ -26,7 +26,7 @@ The archives of the Lip, of the other storeys' shaft and of the flights of stair
 | gold | `gold-2f74940.zip` | `f2b96623b330` | 2026-12-27 08:19 | 11 |  |
 | gong | `gong-458734c.zip` | `32dee9f793a7` | 2026-12-27 13:36 |  |  |
 | house | `house-6e36c45-north2.zip` | `f8b41449ef65` | 2026-12-27 12:36 | 48 |  |
-| iron | `iron-2007665-arms.zip` | `41b0ec541b9b` | 2026-12-27 15:09 | 12 |  |
+| iron | `iron-2007665-arms.zip` | `41b0ec541b9b` | 2026-12-27 15:09 | 12 | `iron-12`, `iron-13` |
 | lamp | `lamp-a85d468-round2.zip` | `6569fc352a74` | 2026-12-26 20:16 | 38 |  |
 | market | `market-3661932-counters3.zip` | `1415fdacc187` | 2026-12-27 14:49 | 84 | `market-west-8`, `market-west-9`, `market-west-11` |
 | market, newer panoramas | `market-3661932-panoramas.zip` | `805fbccdce3c` | 2026-12-27 00:09 |  |  |
