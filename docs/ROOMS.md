@@ -7,7 +7,7 @@ One line for each room that is packed. It is brought up to date with every room 
 The rooms as `museum/scripts/deploy/sources.json` names them. This table is written by `node scripts/deploy/table.mjs write` in `museum/`, and a test compares the two.
 "Works entered" have a place and a label; a visitor sees a work only when its files are proven as well (`museum/scripts/deploy/proven.json`).
 A room named in `museum/scripts/rooms/waiting.json` is packed but stays closed until its pictures are accepted. None waits now.
-The Lip, the shaft of the Fire, House, Voice, Sky and Lamp, and the flights of the Sky and the House are still being made.
+The shaft of the Fire, House, Voice, Sky and Lamp, and the flights of the Sky and the House are still being made.
 
 <!-- table of the packing: scripts/deploy/table.mjs -->
 | Room | Archive in `metal-baked` | Sum (first 12 signs) | Uploaded (UTC) | Works entered | Places without a work |
@@ -34,13 +34,14 @@ The Lip, the shaft of the Fire, House, Voice, Sky and Lamp, and the flights of t
 | iron | `iron-2007665-arms.zip` | `41b0ec541b9b` | 2026-12-27 15:09 | 14 |  |
 | lamp | `lamp-a85d468-round2.zip` | `6569fc352a74` | 2026-12-26 20:16 | 38 |  |
 | last-steps | `last-steps-39b0b10-walls.zip` | `c5392ff788d4` | 2026-12-27 16:10 |  |  |
+| lip | `lip-cdc7819-set.zip` | `175472d88ef9` | 2026-12-27 16:56 | 26 | `lip-10`, `lip-12`, `lip-14`, `lip-16`, `lip-31`, `lip-32`, `lip-33`, `lip-34` |
 | market | `market-3661932-counters3.zip` | `1415fdacc187` | 2026-12-27 14:49 | 87 |  |
 | market, newer panoramas | `market-3661932-panoramas.zip` | `805fbccdce3c` | 2026-12-27 00:09 |  |  |
 | market-up-east | `market-up-east-50ac3cb.zip` | `6593223e4a8c` | 2026-12-27 15:58 |  |  |
 | market-up-west | `market-up-west-50ac3cb.zip` | `5d68416ee22a` | 2026-12-27 15:58 |  |  |
 | mouth-up-east | `mouth-up-east-6deb5ea.zip` | `ed8f4e552c3e` | 2026-12-27 14:52 |  |  |
 | mouth-up-west | `mouth-up-west-6deb5ea.zip` | `73a859d5df80` | 2026-12-27 14:52 |  |  |
-| outside | `outside-2.zip` | `7d628afe6695` | 2026-12-26 05:19 |  |  |
+| outside | `outside-2-lip.zip` | `2fec19552d89` | 2026-12-27 13:54 |  |  |
 | round | `round-d16d741.zip` | `7a4599152813` | 2026-12-26 23:18 | 9 |  |
 | shaft-body | `shaft-body-458734c-2.zip` | `5fbfef4cd7ba` | 2026-12-27 15:54 |  |  |
 | shaft-field | `shaft-field-458734c-2.zip` | `2538da8b0205` | 2026-12-27 16:54 |  |  |
