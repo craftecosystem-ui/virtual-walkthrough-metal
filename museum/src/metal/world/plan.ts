@@ -179,8 +179,10 @@ export const EVERY_STATION: Station[] = [
   // the middle one of the nine stalls, between the works of the walk (outbox/9/scenes/rooms/lip/settle.py, STALLS): one stands before its counter, on the side of the bell
   { id: 'market', kind: 'market', zone: 'bazaar', x: -63.4, z: 0, y: 15.4, yaw: 90, r: 0.9, name: 'The Bazaar', line: 'Browse, and ask the workshop' },
 ]
+/** Whether the floor a station stands on is there: a zone may be open by its stairs alone, as the Bazaar is while the Lip is not. */
+export const stationIn = (s: Station, part: Part) => PLAN.rooms.some((r) => !r.ramp && part(r.id) && r.name === NAMES[s.zone] && Math.abs(r.y - s.y) < 0.5 && outline(shapeOf(r)).holds(s.x, s.z))
 /** Those whose room is part of the museum now. One opens with its room. */
-export const STATIONS: Station[] = EVERY_STATION.filter((s) => here.has(s.zone) && !s.waits)
+export const STATIONS: Station[] = EVERY_STATION.filter((s) => !s.waits && stationIn(s, PART))
 export const STATION_BY_ID: Record<string, Station> = Object.fromEntries(STATIONS.map((s) => [s.id, s]))
 export const STATION_TOP = { making: 0.35, game: 1, market: 1.06 }
 

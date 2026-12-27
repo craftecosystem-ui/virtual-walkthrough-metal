@@ -12,13 +12,17 @@ import { listingIn, priceIn, sayIn } from '../../src/metal/market/words'
 import { MOTIF } from '../../src/metal/ui/seals'
 import { before } from '../../src/metal/world/before'
 import { lay } from '../../src/metal/world/layout'
-import { EVERY_STATION, gongOf, layoutOf, WHOLE } from '../../src/metal/world/plan'
+import { EVERY_STATION, gongOf, layoutOf, openOf, PLAN, stationIn, WHOLE } from '../../src/metal/world/plan'
 
 const holes = (s: string) => [...new Set(s.match(/\{\w+\}/g) ?? [])].sort().join()
 test('the stall stands in the bazaar, one can stand before its counter, and it has its seal and its name in every language', async () => {
   const s = EVERY_STATION.find((q) => q.kind === 'market')!, whole = lay(layoutOf(WHOLE, gongOf(WHOLE))), at = before([{ x: s.x, z: s.z, r: s.r }], s, s.r + 1.2, 1.1, whole)
   assert.ok(at && !s.waits); assert.equal(whole.zoneAt(s.x, s.z, s.y), 'bazaar'); const r = Math.hypot(at[0], at[1]); assert.ok(r > 60.5 && r < 61.9, `on the walk, before the counter: ${r}`); assert.ok(MOTIF[s.id])
   for (const { id } of LANGS) { const { t } = await load(id); assert.ok(t('todo.market'), id) }
+})
+test('a station is shown only where its floor is open, not where the stairs to it are', () => {
+  for (const s of EVERY_STATION) assert.ok(stationIn(s, WHOLE), s.id); const s = EVERY_STATION.find((q) => q.kind === 'market')!
+  assert.equal(stationIn(s, openOf({ rooms: PLAN.rooms })), PLAN.rooms.some((r) => r.id === 'lip-west' && openOf({ rooms: PLAN.rooms })(r.id)))
 })
 test('the shelves are not bare: every ware has a picture, a shape and words, and a price is never more than an estimate', () => {
   const all = seedListings(); assert.equal(all.length, 12); assert.equal(new Set(all.map((l) => l.id)).size, 12)
