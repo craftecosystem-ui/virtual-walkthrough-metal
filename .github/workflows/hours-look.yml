@@ -45,8 +45,15 @@ jobs:
       fail-fast: false
       matrix:
         of:
-          - { name: evening-as-before, tier: medium }
-          - { name: medium, tier: medium, hours: 'gold,night' }
+          - { name: same-1, tier: medium, at: 'arrival,chain,back,gate' }
+          - { name: same-2, tier: medium, at: 'mouth,crossing,lip-out' }
+          - { name: same-3, tier: medium, at: 'lip-in,crown,crown-out' }
+          - { name: night-1, tier: medium, hours: 'gold,night', at: 'arrival,chain,back,gate' }
+          - { name: night-2, tier: medium, hours: 'gold,night', at: 'mouth,crossing,lip-out,lip-in' }
+          - { name: night-3, tier: medium, hours: 'gold,night', at: 'crown,crown-out' }
+          - { name: rain, tier: medium, hours: 'gold,night', at: 'chain,gate,crown', more: rain }
+          - { name: flash, tier: medium, hours: 'gold,night', at: 'arrival,gate', more: flash }
+          - { name: lamp, tier: medium, hours: 'night', at: 'chain,mouth,crossing', more: lamp }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { sparse-checkout: museum, path: now }
@@ -76,13 +83,12 @@ jobs:
       - if: ${{ !matrix.of.hours }}
         run: |
           cd now/museum; o="$RUNNER_TEMP/out"
-          node scripts/look/hours.mjs draw http://localhost:3001 "$o" before gold ${{ matrix.of.tier }} && node scripts/look/hours.mjs draw http://localhost:3000 "$o" now gold ${{ matrix.of.tier }}
+          node scripts/look/hours.mjs draw http://localhost:3001 "$o" before gold ${{ matrix.of.tier }} ${{ matrix.of.at }} && node scripts/look/hours.mjs draw http://localhost:3000 "$o" now gold ${{ matrix.of.tier }} ${{ matrix.of.at }}
           node scripts/look/hours.mjs same "$o" before now | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
       - if: ${{ matrix.of.hours }}
         run: |
           cd now/museum; o="$RUNNER_TEMP/out"
-          node scripts/look/hours.mjs draw http://localhost:3000 "$o" '' ${{ matrix.of.hours }} ${{ matrix.of.tier }}
-          node scripts/look/hours.mjs draw http://localhost:3000 "$o" '' night ${{ matrix.of.tier }} chain,mouth,crossing lamp
+          node scripts/look/hours.mjs draw http://localhost:3000 "$o" '' ${{ matrix.of.hours }} ${{ matrix.of.tier }} ${{ matrix.of.at }} ${{ matrix.of.more }}
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: 'hours-${{ matrix.of.name }}', path: '${{ runner.temp }}/out', if-no-files-found: ignore, retention-days: 14 }
