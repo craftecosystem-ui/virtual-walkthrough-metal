@@ -72,8 +72,8 @@ jobs:
       fail-fast: false
       matrix:
         # opens: pages, a walk in, what is fetched. views: every room from where its maker drew it
-        # home: the pictures of the opening page's features
-        part: [opens, views, own, times, home]
+        # home: the pictures of the opening page's features. tongues: every language on a narrow phone, and Urdu from right to left
+        part: [opens, views, own, times, home, tongues]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -123,6 +123,10 @@ jobs:
           CHROME_PATH: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
       - if: matrix.part == 'opens'
         run: node scripts/look/opens.mjs http://localhost:3000 "$RUNNER_TEMP/out" ${{ inputs.quality || 'medium' }} ${{ inputs.rooms || 'copper,brass,gold,fire' }} http://localhost:4100
+        env:
+          CHROME_PATH: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+      - if: matrix.part == 'tongues'
+        run: node scripts/look/tongues.mjs http://localhost:3000 "$RUNNER_TEMP/out"
         env:
           CHROME_PATH: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
       - if: matrix.part == 'home'

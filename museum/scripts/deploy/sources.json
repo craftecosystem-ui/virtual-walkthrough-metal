@@ -1,7 +1,7 @@
 {
   "what": "The only place where a new bake of a room or a new archive of works is entered. Rooms: release metal-baked, <room>-<bake>.zip and <room>-<bake>-skins.zip. Works: a later archive lies over an earlier one, file by file, in the order of this list. The digests are those of the archives (sha256).",
   "rooms": {
-    "bidri": { "bake": "abd9947", "expose": 0, "zip": "a2972aa9487e9c20a334b9ef1fe2d75845f570ca7ce2333a85e2bdcf79afc64e", "skins": "57cd077b73c3b0a2e781e67016800e245a250ce791f53ef8346f19960637429f", "panoramas": "e8763e8aa9b6111ed54629416924fb0a5db797f33254404743d7829af71ad4e5" },
+    "bidri": { "bake": "abd9947", "form": "round", "expose": 0, "zip": "74acff8265952f428cd9e36787270537d32b46662f575fe4f2f34a6c0c847964", "skins": "57cd077b73c3b0a2e781e67016800e245a250ce791f53ef8346f19960637429f" },
     "body": { "bake": "18a7c43", "expose": 0, "zip": "7d870c2c8757a6ed6d14fbd992b9f4d2bd5720264e66ccffabc0fb0664835aa3", "skins": "4d99ad1f4e18d83e3a569e29ac2b7a4b64f42200a4b701223016d5d9f0c8f8cb" },
     "brass": { "bake": "aa2724c", "expose": 0, "zip": "5cb7ad2371137293c4902d236abbf37461b9ca2e43024858e0e28eaad76a544e", "skins": "1cf3e288dc155275fc9b4be84221cc98465091ced0039cab512ded64842064a4", "panoramas": "c2b127efeb30748515aec7edbed93f96a6b67dadab1729111e3b5c83c17204ff" },
     "bronze": { "bake": "017c8ee", "expose": 0, "zip": "a948b90ad4260a81886d706ca019d1efb1bfa6a9d390c636904636085a170cde", "skins": "541d723223d3afb78246e1271556412a51e5b41f3d474a5cd2c381dc15326a20" },
@@ -20,7 +20,7 @@
     "round": { "bake": "d16d741", "expose": 0, "zip": "7a4599152813985f298fc71b620a4af337e4855153114cd64b7b528b00eb8e9f", "skins": "29878d48416794cb8a5016af3abe874093ed25ea9cd3cb3cf7210206bc295c37" },
     "silver": { "bake": "d561fb5", "expose": 0, "zip": "da3627e148c0d20b2cb8cf25265851a46862467b2118c8cf113fcfac2e512005", "skins": "99559924511ea2ba529af6c57e483f54e3c36271a65981156c579e5414a6d434" },
     "sky": { "bake": "7b4d315", "expose": 0, "zip": "105605c4411c4273b78fe02931cd6f57453c13851a44fade32797270087f77a8", "skins": "c2fbde6fe1269272a28c7052d22170654fbff3e01d341cdeb2745408d1508fbe" },
-    "thread": { "bake": "7bdfe11", "expose": 0, "open": "149,345 triangles where the check asks for fewer, and the light on the rings of the stands still jumps; no line shows in the pictures", "zip": "1666e0a996124bba9464d5741e7101f5edf7be17e0113d155f5ddf799c0e4884", "skins": "5145ce25ff34e23ac6a8de7bbde2c92d46fa9aab2b28ff3f4bf5913dd1525edc" },
+    "thread": { "bake": "7bdfe11", "form": "round", "expose": 0, "open": "154,900 triangles where the check asks for fewer, and the light on the rings of the stands still jumps; no line shows in the pictures", "zip": "d5071474382aeeb242376e3939d015f43dcdd537be65fb71b3d6f153980cb595", "skins": "5145ce25ff34e23ac6a8de7bbde2c92d46fa9aab2b28ff3f4bf5913dd1525edc" },
     "voice": { "bake": "8fb80bb", "form": "round", "expose": 0, "zip": "fa96099647380aa2165e49172b8fe6c415226edc23912a08ada38b540c4fedbf", "skins": "b25f0c3d1ce7d826796e32770579eb67041f78c0b2f57ea98d6a7c027df85404" }
   },
   "works": [

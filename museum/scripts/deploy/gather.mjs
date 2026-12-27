@@ -26,7 +26,7 @@ export const list = () => table(path.join(HERE, 'sources.json'))
 export const provenList = () => table(path.join(HERE, 'proven.json'))
 
 /** Every archive of the list: the release it lies in, its name and its digest. */
-export const archives = (l) => [...Object.entries(l.rooms).flatMap(([id, r]) => { const from = r.run ? `run-${r.run}` : BAKED, name = `${id}-${r.bake}${r.open ? '-check-open' : ''}`; return [{ from, zip: `${name}${r.form ? `-${r.form}` : ''}.zip`, sha256: r.zip }, ...(r.skins ? [{ from, zip: `${name}-skins.zip`, sha256: r.skins }] : []), ...(r.panoramas ? [{ from: BAKED, zip: `${id}-${r.bake}-panoramas.zip`, sha256: r.panoramas }] : [])] }), ...l.works]
+export const archives = (l) => [...Object.entries(l.rooms).flatMap(([id, r]) => { const from = r.run ? `run-${r.run}` : BAKED, name = `${id}-${r.bake}${r.open ? '-check-open' : ''}`; return [{ from, zip: `${id}-${r.bake}${r.form && r.open ? `-${r.form}-check-open` : r.open ? '-check-open' : r.form ? `-${r.form}` : ''}.zip`, sha256: r.zip }, ...(r.skins ? [{ from, zip: `${name}-skins.zip`, sha256: r.skins }] : []), ...(r.panoramas ? [{ from: BAKED, zip: `${id}-${r.bake}-panoramas.zip`, sha256: r.panoramas }] : [])] }), ...l.works]
 
 /** What is wrong with the list itself. */
 export function faults(l) {

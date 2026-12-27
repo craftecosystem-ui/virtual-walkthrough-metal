@@ -12,7 +12,7 @@ const read = (f) => JSON.parse(fs.readFileSync(f, 'utf8'))
 export function entered({ proven, dims, pieces }, told, run, ids) {
   const d = { ...dims }, p = [...pieces], own = ids.map((id) => {
     const w = told.find((q) => q.id === id), k = p.findIndex((q) => q.id === id); if (!w) throw new Error(`${id} was not drawn in this run`); if (k < 0) throw new Error(`the collection does not name ${id}`)
-    const { points: _, ...was } = d[id] ?? {}; d[id] = { ...(was.bytes === w.dims.bytes ? d[id] : was), ...w.dims }; if (p[k].height !== w.dims.h) p[k] = { ...p[k], height: w.dims.h, real: w.dims.h }
+    const { points: _, ...was } = d[id] ?? {}; d[id] = { ...(was.bytes === w.dims.bytes ? d[id] : was), ...w.dims }; if (d[id].alone) d[id].fine = [d[id].fine[1], ...d[id].fine.slice(1)]; if (p[k].height !== w.dims.h) p[k] = { ...p[k], height: w.dims.h, real: w.dims.h }
     return { id, stand: w.stand, from: w.from, zip: w.zip, sha256: w.sha256, files: w.files, run, looked: true }
   })
   return { proven: [...proven.filter((q) => !ids.includes(q.id)), ...own].sort((a, b) => (a.stand < b.stand ? -1 : a.stand > b.stand ? 1 : a.id < b.id ? -1 : 1)), dims: d, pieces: p }
