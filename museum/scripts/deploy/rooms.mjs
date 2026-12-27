@@ -27,7 +27,10 @@ export function shownOnly(rooms, pieces, files) {
     const own = pieces.filter((p) => p.slot.split('-')[0] === id && r.stands?.[p.slot]), has = (p) => !!files[`${p.model.replace(/^\/pieces\//, '')}.glb`]; if (!own.length) return [id, r]
     const stands = Object.fromEntries(Object.entries(r.stands).map(([k, s]) => { const { bare: _, ...q } = s, here = own.filter((p) => p.slot === k), there = here.filter(has); if (!here.length || there.length === here.length) return [k, q]; if (there.length && !q.second) { told.push(`${k}: without ${here.filter((p) => !has(p)).map((p) => p.id).join(' ')}`); return [k, q] } told.push(`${k}: empty, ${here.map((p) => p.id).join(' ')} has no file`); return [k, { ...q, bare: true }] }))
     const n = own.filter((p) => !stands[p.slot].bare).length, few = n * 2 < own.length; told.push(`${id}: ${n} of ${own.length} works${few ? ', fewer than half: it stays closed' : ''}`); return [id, { ...r, stands, ...(few && { waits: true }) }]
-  })); return { rooms: out, told }
+  }))
+  // the walk of the Lip was the open air's while it had no room of its own; a place that lies in two rooms would count its works twice
+  if (out.outside?.covers && out.lip && !out.lip.waits) out.outside = { ...out.outside, covers: out.outside.covers.filter((c) => !out.lip.covers.includes(c)) }
+  return { rooms: out, told }
 }
 /** The parts as one index. Two rooms may share a skin, but then it has to be the same. */
 export function joined(parts) {
