@@ -20,6 +20,8 @@ export function strikeVoice(i: number, still = false, at = now()) {
 /** The gong or horn from which a ring of light is due now, if any. */
 export function ringDue(at = now()): number | null { const r = rings.find((q) => q.at <= at); if (!r) return null; rings = rings.filter((q) => q !== r); return at - r.at < 0.5 ? r.i : null }
 
+/** Seen by no camera. */
+const NOWHERE = new THREE.Layers(); NOWHERE.disableAll()
 interface Part { m: THREE.Mesh; rest: THREE.Material; moved: THREE.RawShaderMaterial }
 /** Swaps the skins of leaves and horns for their moving twins while a wave runs, and back. At rest nothing of this is drawn: the room has the programs and the picture it had. */
 export class Waves {
@@ -42,12 +44,12 @@ export class Waves {
   }
   private put(p: Part, on: boolean) {
     p.m.material = on ? p.moved : p.rest; p.m.frustumCulled = !on
-    for (const c of p.m.children) if (c.name === DEEP) { if (on) { c.userData.layers ??= c.layers.mask; c.layers.mask = 0 } else if (c.userData.layers !== undefined) { c.layers.mask = c.userData.layers as number; delete c.userData.layers } } // a depth drawn beforehand would stand where the leaf hung
+    for (const c of p.m.children) if (c.name === DEEP) { if (on && c.layers !== NOWHERE) { c.userData.layers = c.layers; c.layers = NOWHERE } else if (!on && c.userData.layers) { c.layers = c.userData.layers as THREE.Layers; delete c.userData.layers } } // a depth drawn beforehand would stand where the leaf hung; the copy of a cut-out skin shares its layers with the skin, so they are changed for others and never emptied
   }
   step(at = now()) {
     const live = strokes.filter((s) => at - s.at < LIFE), on = live.length > 0; if (!on && !this.on) return
     this.u.uWave.value.forEach((v, k) => { const s = live[k]; if (s) v.set(Math.max(0, at - s.at), SOUNDERS[s.i].way, sideOf(s.i), s.still ? 0 : 1); else v.set(-1, 0, 0, 0) })
-    if (on !== this.on) { this.on = on; for (const p of this.parts) this.put(p, on) } else if (on) for (const p of this.parts) if (p.m.children.some((c) => c.name === DEEP && c.layers.mask)) this.put(p, true)
+    if (on !== this.on) { this.on = on; for (const p of this.parts) this.put(p, on) } else if (on) for (const p of this.parts) if (p.m.children.some((c) => c.name === DEEP && c.layers !== NOWHERE)) this.put(p, true)
   }
   dispose() { if (this.on) for (const p of this.parts) this.put(p, false); this.on = false; this.early.removeFromParent(); this.early.clear(); for (const t of this.twins.values()) t.dispose(); this.twins.clear(); this.parts = [] }
 }

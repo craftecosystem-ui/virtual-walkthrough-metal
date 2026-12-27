@@ -37,6 +37,9 @@ test('at rest a leaf wears the skin it had; while a wave runs its twin, and then
   const q = w.u.uWave.value[0]; assert.deepEqual([+q.x.toFixed(3), q.y, q.z, q.w], [0.5, SOUNDERS[0].way, 1, 1]); assert.notEqual(plain.material, moved)
   w.step(100 + LIFE + 0.1); assert.equal(m.material, rest); assert.equal(deep.layers.mask, mask); assert.equal(m.frustumCulled, true); assert.equal(w.u.uWave.value[0].x, -1)
 })
+test('the copy of a cut-out skin shares its layers with the skin: hiding it does not hide the leaf', () => {
+  const m = leaf(), copy = new THREE.Mesh(m.geometry, new THREE.MeshBasicMaterial()); copy.name = DEEP; copy.layers = m.layers; m.add(copy); const w = new Waves(); w.add(m, 'v-leaf'); strikeVoice(3, false, 250); w.step(250.5); assert.equal(m.layers.mask, 1); assert.equal(copy.layers.mask, 0); w.step(270); assert.equal(copy.layers, m.layers); assert.equal(m.layers.mask, 1)
+})
 test('a blow on a gong is told once, not twice for one touch, and the ring of light comes to its fellow when that answers', () => {
   const told: number[] = [], off = onMoment((m) => { if (m.k === 'sounder') told.push(m.i) }); assert.ok(strikeVoice(2, false, 300)); assert.ok(!strikeVoice(2, false, 300.1)); assert.ok(!strikeVoice(9, false, 300)); off(); assert.deepEqual(told, [2])
   while (ringDue(300.2) !== null); assert.equal(ringDue(301), null); assert.equal(ringDue(300 + answersAfter(2) + 0.05), 3)
