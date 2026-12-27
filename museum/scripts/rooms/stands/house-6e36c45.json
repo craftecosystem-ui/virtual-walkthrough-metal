@@ -219,5 +219,7 @@
   "top": 1.0,
   "work": "81441583",
   "turn": 172.6
- }
+ },
+ "house-herald-north": {"top": 0.5, "small": {"file": "e16e5d2c", "at": [2.62, 9.1, -19.3], "turn": 314.32, "pose": null, "shift": null}},
+ "house-herald-north-2": {"top": 1.08, "small": {"file": "2f2e5cb5", "at": [2.96, 9.68, -17.0], "turn": 260.91, "pose": null, "shift": null}}
 }
