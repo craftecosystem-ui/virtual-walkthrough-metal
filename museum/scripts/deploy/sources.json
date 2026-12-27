@@ -12,6 +12,7 @@
     "field": { "bake": "83907fb", "expose": 0, "hullFrom": 20.8, "zip": "d7d303c3eb97504432ed0309e913ec7ed9499ff8a4e410558264e8243ee69786", "skins": "0f3ed9cfc74b895c7ae2985541914357c42dd0e495d1b2273ba9325b017bb6e9", "panoramas": "2a4cb291c34e5faa23a0f2b4543f9b60622a389d766e178c9467cb33aabf8b74" },
     "crown": { "bake": "460a50e", "form": "warm", "expose": 0, "zip": "877696a8a5c52157eb29353aed288c7a55af2883242a10405f12a8b86de24e3b", "skins": "98f1d350976201c3e7b329ce1d7becdc406d1613bc13e95d9d08e48d30b0a1a2" },
     "fire": { "bake": "caa2140", "expose": 0, "zip": "99a956250c2e211b1c857218a6c46a4f494a233bed02a7d6c8156c2c3f0e67ed", "skins": "26a9ff8092f6890775b33fcf8ef394be8c0e37a66fe51317db4a7135e03cf12e" },
+    "gong": { "bake": "458734c", "expose": 0, "zip": "32dee9f793a79dee778819e94b5bc4b842785c5ccbd43f74a08292d4d90de2f4" },
     "gold": { "bake": "2f74940", "expose": 0, "zip": "f2b96623b3307b5429b30176633f029562f4c8a0f13c049b76c1b35ecb5d3e41", "skins": "b58e22f4cb3059471345da59d1cbc6b7076d3a399e451d035e0f06bfe9dc6cb1" },
     "mouth-up-east": { "bake": "69b74d6", "form": "door", "expose": 0, "zip": "9c8ec1492d8dd95a2a77a956d257ee42229e8bac4e710ae3cfa8df6aa727abd5", "skinsOf": "mouth-up-9dfc062", "skins": "c261a682c21eeacb00e9dd0eeb80591be35bfc1eea241d14239541f728de2a24" },
     "mouth-up-west": { "bake": "79eb221", "form": "door", "expose": 0, "zip": "5b1e47241f5d8d51eb2ef68f9996e93dc9a109f598998467b42da199ccc00ea9", "skinsOf": "mouth-up-9dfc062", "skins": "c261a682c21eeacb00e9dd0eeb80591be35bfc1eea241d14239541f728de2a24" },
