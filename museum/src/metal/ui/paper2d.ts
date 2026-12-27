@@ -60,6 +60,7 @@ function along(id: FloorId, zone: ZoneId): Arc | undefined {
   const l = layOf(id), [cx, cz] = on(l, 0, 0)
   if (zone === 'round') return arcOf({ k: 'ring', c: [cx, cz], r0: 11 * l.k, r1: 21.5 * l.k })
   if (id === GROUND && (zone === 'bazaar' || zone === 'carillon')) return arcOf({ k: 'sector', c: [cx, cz], r0: 59.6 * l.k, r1: 64.8 * l.k, ...(zone === 'bazaar' ? { a0: 200, a1: 260 } : { a0: 100, a1: 160 }) })
+  if (zone === 'hold') return arcOf({ k: 'sector', c: [cx, cz], r0: 50.6 * l.k, r1: 59.2 * l.k, a0: 325, a1: 395 })
   let best: Arc | undefined
   for (const [from, a, b] of [[id, 0.04, 0.47], [PLAN.order[PLAN.order.indexOf(id) - 1], 0.53, 0.96]] as const) for (const leg of PLAN.legs.filter((q) => q.from === from && PLAN.rooms.some((r) => r.id === `${from}-up-${q.side}` && zoneNamed(r.name) === zone))) {
     const n = leg.line.length - 1, part = leg.line.slice(Math.round(a * n), Math.round(b * n)), w = leg.wide / 2 + 0.3

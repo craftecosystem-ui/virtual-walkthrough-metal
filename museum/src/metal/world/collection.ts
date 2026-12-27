@@ -1,7 +1,8 @@
 import type { Own } from './cases'
 import list from './collection.json'
 
-export const BY_PERMISSION: readonly string[] = []
+/** Works without an open licence that their owner allowed this museum to show: no licence page, and nothing to take away. The same list stands in scripts/pieces/licence.mjs. */
+export const BY_PERMISSION: readonly string[] = ['02ec408b']
 
 export interface Piece {
   id: string
@@ -30,7 +31,7 @@ export interface Piece {
   model: string
   credit: string
   source?: string
-  license?: 'CC0' | 'CC BY 4.0' | 'Public domain' | 'Workshop'
+  license?: 'CC0' | 'CC BY 4.0' | 'Public domain' | 'Shown by permission of the owner' | 'Workshop'
   confirmed: boolean
   held?: boolean
 }

@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import { test } from 'node:test'
 import captured from '../../app/landing/captured.json'
 import { broadFeatures, broadRooms, FEATURE_GROUPS, ROOM_GROUPS } from '../../app/landing/cards'
-import { moreToCome, openFeatures, openRooms, wayInto, worksIn } from '../../app/landing/rooms'
+import { moreToCome, openFeatures, openRooms, packedAs, wayInto, worksIn } from '../../app/landing/rooms'
 import { ENGLISH_PAGE, pageWords, relaid, SAID } from '../../app/landing/words'
 // @ts-expect-error a plain script
 import { PANELS, SHOTS } from '../../scripts/look/landing-shots.mjs'
@@ -15,13 +15,14 @@ import { en } from '../../src/metal/i18n/en'
 import { LANGUAGES } from '../../src/metal/i18n/languages'
 import { NAMES } from '../../src/metal/world/base'
 import { PIECES } from '../../src/metal/world/collection'
-import { gongOf, layoutOf, PLAN, SLOT_BY_ID, WHOLE } from '../../src/metal/world/plan'
+import { EVERY_STATION, gongOf, layoutOf, PLAN, SLOT_BY_ID, WHOLE } from '../../src/metal/world/plan'
 import index from '../../public/rooms/index.json'
 import { NEAREST } from '../../src/metal/closer/scale'
 
 const cards = FEATURE_GROUPS.flat(), rooms = ROOM_GROUPS.flat(), taken = [...SHOTS, ...PANELS].map((s: { name: string }) => s.name), all = new Set(Object.keys(NAMES))
 const PACKED = { copper: { covers: ['copper'] }, bronze: { covers: ['bronze'], waits: true }, lamp: { covers: ['lamp-hall-south', 'lamp-west'] }, crown: { covers: ['crown'] }, outside: { covers: ['chain'] } }
 
+test('every joined game has its card on the home page', () => { for (const s of EVERY_STATION) if (s.kind === 'game' && s.id !== 'game-strike') assert.equal(cards.some((f) => f.game?.id === s.id), !s.waits, s.id) })
 test('there is a card only for a room a visitor may enter: packed, looked at and not closed', () => {
   const open = new Set(all), of = () => openRooms(PACKED, open).flat().map((c) => [c.room, c.zone, c.named])
   assert.deepEqual(of(), [['outside', 'chain', 'chain'], ['copper', 'copper', 'copper'], ['lamp', 'lamps', 'lamps'], ['crown', 'dancer', 'dancer']])
@@ -36,10 +37,14 @@ test('the number of works is that of the rooms one may enter, and of the cards t
 })
 test('with every room open the page no longer promises more, and every room of the plan with works has its card', () => {
   const plan = layoutOf(WHOLE, gongOf(WHOLE)), zones = new Map(plan.rooms.map((r) => [r.id, r.zone])), level = (id: string) => PLAN.rooms.find((r) => r.id === id)!.level, own = new Set(rooms.map((r) => r.room))
-  const full: Record<string, { covers: string[]; waits?: boolean }> = Object.fromEntries(rooms.map((c) => [c.room, { covers: PLAN.rooms.filter((r) => (own.has(r.id) ? r.id : own.has(level(r.id)) && r.id.startsWith(`${level(r.id)}-`) ? level(r.id) : r.id === 'chain' ? 'outside' : '') === c.room).map((r) => r.id) }]))
+  const full: Record<string, { covers: string[]; waits?: boolean }> = Object.fromEntries(rooms.map((c) => [c.room, { covers: PLAN.rooms.filter((r) => (own.has(r.id) ? r.id : r.id.startsWith('hold-') ? 'hold' : own.has(level(r.id)) && r.id.startsWith(`${level(r.id)}-`) ? level(r.id) : r.id === 'chain' ? 'outside' : '') === c.room).map((r) => r.id) }]))
   assert.equal(moreToCome(full, zones), false); assert.equal(moreToCome({ ...full, lip: { ...full.lip!, waits: true } }, zones), true); const { lip: _, ...without } = full; assert.equal(moreToCome(without, zones), true)
   assert.equal(moreToCome(full, new Map([...zones].filter(([id]) => !id.startsWith('lip')))), true) // packed, but its floor is not open
   const held = new Set(Object.values(full).flatMap((r) => r.covers)); assert.deepEqual([...new Set(PLAN.stands.map((s) => s.room))].filter((r) => !held.has(r)), [])
+})
+test('the Hold has one card, though it is packed in parts, and it shows those that are ready', () => {
+  const parts = { 'hold-engine': { covers: ['hold-engine'] }, 'hold-west': { covers: ['hold-west', 'hold-bridge-west'] }, 'hold-water': { covers: ['hold-water'], waits: true } }
+  assert.deepEqual(packedAs(parts, 'hold'), { covers: ['hold-engine', 'hold-west', 'hold-bridge-west'], waits: false }); assert.equal(packedAs({ 'hold-water': parts['hold-water'] }, 'hold')!.waits, true); assert.equal(packedAs({}, 'hold'), undefined)
 })
 test('a feature is shown only with its picture, and only while its rooms are open', () => {
   const ids = (r: Parameters<typeof openFeatures>[0], have: (n: string) => boolean = () => true) => openFeatures(r, all, have).flat().map((f) => f.id)
@@ -50,7 +55,7 @@ test('every row of cards is full from two cards on, however many rooms are open'
 })
 test('every card has a name and a line, and every line a card', () => {
   for (const r of rooms) { assert.ok(r.name || r.room in NAMES || r.room === 'outside', r.room); assert.ok(r.line ? en[r.line] : r.room in ENGLISH_PAGE.rooms, r.room) }
-  for (const f of cards) { const own = (ENGLISH_PAGE.features as Record<string, unknown>)[f.id]; assert.ok(Array.isArray(own) ? !f.title && !f.text : f.title && !!f.text !== (typeof own === 'string'), f.id) }
+  for (const f of cards) { if (f.game) { assert.ok(EVERY_STATION.some((s) => s.id === f.game!.id && s.name === f.game!.called && !s.waits), f.id); assert.ok(!f.title && !f.text); continue } const own = (ENGLISH_PAGE.features as Record<string, unknown>)[f.id]; assert.ok(Array.isArray(own) ? !f.title && !f.text : f.title && !!f.text !== (typeof own === 'string'), f.id) }
   assert.deepEqual(Object.keys(ENGLISH_PAGE.features).filter((k) => !cards.some((f) => f.id === k)), []); assert.deepEqual(Object.keys(ENGLISH_PAGE.rooms).filter((k) => !rooms.some((r) => r.room === k)), [])
   assert.equal(new Set([...rooms.map((r) => r.room), ...cards.map((f) => f.image)]).size, rooms.length + cards.length)
   assert.equal(new Set([...rooms.map((r) => r.room), ...cards.map((f) => f.id)]).size, rooms.length + cards.length, 'the curators choose the picture of a card by its name: a room and a feature may not share one')

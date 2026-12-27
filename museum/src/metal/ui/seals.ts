@@ -49,12 +49,23 @@ const ROOMS: Record<ZoneId, Motif> = {
   ironworks: { f: 'M11 25H21V22H51V28Q42 30 39 36V42H45V49H21V42H27V36Q24 31 16 30.5Q12 29 11 25Z', s: 'M34 18L47 10M30 14l6 7M15 53H49' },
   carillon: { f: `${[[19, 24, 7], [32, 24, 9.5], [45, 24, 6]].map(([x, y, h]) => `M${x} ${y}q${r2(h * 0.45)} 1 ${r2(h * 0.5)} ${r2(h * 0.9)}q.3 ${r2(h * 0.4)} ${r2(h * 0.3)} ${r2(h * 0.7)}h${r2(-h * 1.6)}q${r2(h * 0.2)} ${r2(-h * 0.3)} ${r2(h * 0.3)} ${r2(-h * 0.7)}q.05 ${r2(-h * 0.8)} ${r2(h * 0.5)} ${r2(-h * 0.9)}Z${dot(x, r2(y + h * 1.95), r2(h * 0.22))}`).join('')}`, s: 'M10 15H54M14 15V52M50 15V52M19 15V24M32 15V24M45 15V24M10 52H54' },
   bazaar: { f: `M12 14h40v7H12Z${row(5, (i) => `M${12 + i * 8} 21h8a4 5 0 0 1-8 0Z`)}M24 40H40Q39 47 34 48V50H30V48Q25 47 24 40Z`, s: 'M15 28V52M49 28V52M12 52H52M19 34.5H45' },
+  // a hull turned upside down, with a wheel under it
+  hold: { f: `M9 37Q11 14 32 12Q53 14 55 37H50Q48 19 32 17Q16 19 14 37Z${dot(32, 39, 3.2)}${round(8, 9.5, (x, y) => dot(x, y, 1.7), 0, 32, 39)}`, s: 'M32 31.500a7.500 7.500 0 1 1-.01 0ZM10 53H54M22 20V29M42 20V29' },
 }
 
 export const MOTIF: Record<string, Motif | undefined> = {
   ...ROOMS,
-  // the games: a hook under a falling hammer
+  // the bazaar: a pair of scales, as in the stone museum
+  market: { f: 'M30 48h4l5 4H25ZM11 34h15a7.5 6.5 0 0 1-15 0ZM38 34h15a7.5 6.5 0 0 1-15 0ZM32 10a3 3 0 1 1-.01 0Z', s: 'M32 16V48M18.5 20H45.5M18.5 20L12 34M18.5 20L25 34M45.5 20L39 34M45.5 20L52 34' },
+  // the games: a hook under a falling hammer; a ladle over a mould; a bowl on its stake; a leaf between two punches; wax threads round a core; silver let into a dark bowl; a wire out of a plate; a coin between two dies
   'game-strike': { f: 'M35 12L50 17L47.5 24.5L32.5 19.5ZM18 44H26V50H18Z', s: 'M39 21.5L29 47M22 44V33a8.5 8.5 0 0 1 17 0q0 3-2 5M12 50H52M17 26l-4-3M22 20l-2-5M12 33H8' },
+  'game-pour': { f: `M14 13H31Q31 25 22.5 26Q14 25 14 13ZM17 36H47V52H17ZM29 36Q29 41 32 42Q35 41 35 36Z`, s: 'M14 15L5 11M31 15Q34 22 32.5 33M12 52.5H52' },
+  'game-raise': { f: 'M39 9L52 15L49.5 21L36.5 15ZM28 41H36L39 53H25Z', s: 'M13 27Q15 41 32 41T51 27M17 27Q19 37 32 37T47 27M42 19L30 33M20 53H44' },
+  'game-chase': { f: petals(6, 3, 11, 4.5, 0, 32, 36) + dot(32, 36, 2), s: 'M32 18a18 18 0 1 1-.01 0ZM47 8L38 25M51 10L42 26M45 6.5L53 11' },
+  'game-thread': { f: 'M27 9H37V15H27ZM22 50H42L45 54H19Z', s: `M32 15C46 18 50 28 46 38Q43 47 38 50M32 15C18 18 14 28 18 38Q21 47 26 50${row(5, (i) => `M${r2(20 - 4 * Math.sin((i + 1) * 0.52))} ${22 + i * 5.5}Q32 ${27 + i * 5.5} ${r2(44 + 4 * Math.sin((i + 1) * 0.52))} ${22 + i * 5.5}`)}` },
+  'game-inlay': { f: `${star(8, 8, 4, 32, 34)}${dot(20, 34, 2)}${dot(44, 34, 2)}`, s: 'M24 12H40M27 12Q27 19 21 21Q12 25 12 35Q12 48 25 51H39Q52 48 52 35Q52 25 43 21Q37 19 37 12M15 26H49M15 43H49' },
+  'game-wire': { f: `M24 12H32V52H24Z${dot(9, 32, 4.5)}`, s: 'M9 29.5H24M9 34.5H24M32 32H40Q56 32 56 42T45 52T36 44T45 37T51 43T45 47M20 52H36' },
+  'game-coin': { f: 'M25 8H39V21H36L35 25H29L28 21H25ZM22 45H28L29 39H35L36 45H42V53H22Z', s: 'M15 32a17 4.5 0 1 0 34 0a17 4.5 0 1 0-34 0ZM15 32V35.5Q17 39.5 27 40M49 32V35.5Q47 39.5 37 40' },
 }
 
 export function edge(id: string, round: boolean): string {

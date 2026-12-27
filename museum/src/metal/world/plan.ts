@@ -41,10 +41,13 @@ export const outsideOf = (y: number) => between(PLAN.profile, y)
 
 export type Part = (id: string) => boolean
 export const WHOLE: Part = () => true
+/** The hull under the Lip, its two decks and its three bridges: they open together, when the plan names `hold` among what is finished. */
+const inHold = (id: string) => id.startsWith('hold-')
 const FIRST_LEVELS = new Set(['mouth', 'lamp', 'crown'])
 /** What the museum opens. A ring comes with its name in the plan, `finished: ["fire"]`; the lowest one brings its two stairs with it. */
 export const openOf = (plan: Pick<Drawn, 'rooms' | 'finished'>): Part => (id) => {
   const r = plan.rooms.find((q) => q.id === id); if (!r) return false
+  if (inHold(id)) return !!plan.finished?.includes('hold')
   if (r.level === 'fire' || r.ramp?.from === 'fire') return ringDone('fire', plan)
   if (r.ramp) return true
   if (r.level === 'lip') return false
@@ -114,7 +117,7 @@ export const FLIGHTS: Place[][] = []
 
 export interface Zone { id: ZoneId; name: string; line: string; arrive: [x: number, z: number, yaw: number]; floor: number }
 const LINES: Partial<Record<ZoneId, string>> = {
-  link: 'Where one arrives', chain: 'A bridge that hangs from its own links', cymbals: 'The gate, two discs apart', round: 'The floor about the gong', gong: 'It rises with those who stand on it', treasury: 'The way up through the west wall', drawers: 'The way up through the east wall', lamps: 'Lamps that hang and lamps that stand', images: 'Images, each in a niche', steps: 'The way draws in towards the crown', dancer: 'The hall under the crown of the bell', fire: 'Where metal is melted', ironworks: 'The great machines',
+  link: 'Where one arrives', chain: 'A bridge that hangs from its own links', cymbals: 'The gate, two discs apart', round: 'The floor about the gong', gong: 'It rises with those who stand on it', treasury: 'The way up through the west wall', drawers: 'The way up through the east wall', lamps: 'Lamps that hang and lamps that stand', images: 'Images, each in a niche', steps: 'The way draws in towards the crown', dancer: 'The hall under the crown of the bell', fire: 'Where metal is melted', ironworks: 'The great machines', hold: 'Great machines under a copper hull',
 }
 const bell = (id: string) => PLAN.bells.find((b) => b.id === id)
 export const ARRIVE: Partial<Record<ZoneId, [string, [number, number, number]]>> = {
@@ -122,7 +125,7 @@ export const ARRIVE: Partial<Record<ZoneId, [string, [number, number, number]]>>
   // into a round room one looks along it, with works before one and no wall close beside: measured on the plan, held by tests/unit/metal-arrive.test.ts
   table: ['house-east', [4.8, 15.6, 85]], house: ['house-west', [-4.8, 15.6, 275]], counter: ['market-east', [7.2, -10.8, 25]], scales: ['market-west', [-7.2, -10.8, 305]], blade: ['field-east', [18, 3.6, 345]], shield: ['field-west', [-18, 3.6, 150]],
   struck: ['voice-east', [18, -12.6, 165]], blown: ['voice-west', [-17.4, -12.6, 200]], necklace: ['body-east', [6.3, -15.3, 110]], mirror: ['body-west', [-16.2, -9, 40]], heavens: ['sky-east', [12.6, -8.1, 155]], hours: ['sky-west', [-13.5, 7.2, 145]],
-  lamps: ['lamp-hall-south', [0, 20.4, 0]], images: ['lamp-west', [-14.4, -8.1, 55]], steps: ['lamp-south', [-0.6, 25.6, 270]], dancer: ['crown', [0, 8.6, 0]], fire: ['fire-hall-north', [0, -19.4, 180]], ironworks: ['fire-west', [-13.4, 0, 270]],
+  lamps: ['lamp-hall-south', [0, 20.4, 0]], images: ['lamp-west', [-14.4, -8.1, 55]], steps: ['lamp-south', [-0.6, 25.6, 270]], dancer: ['crown', [0, 8.6, 0]], fire: ['fire-hall-north', [0, -19.4, 180]], ironworks: ['fire-west', [-13.4, 0, 270]], hold: ['hold-engine', [0, -52, 0]],
 }
 const here = new Set(LAYOUT.rooms.map((r) => r.zone))
 export const ZONES: Zone[] = (Object.keys(NAMES) as ZoneId[]).filter((z) => here.has(z)).map((id) => {
@@ -163,14 +166,26 @@ export function slotOf(p: { id: string; slot: string }): Slot | undefined {
   return { ...s, x: two.at[0], y: two.at[1], z: two.at[2], yaw: (((180 - two.turn) % 360) + 360) % 360, pose: two.pose, shift: two.shift, tilt: undefined, large: two.large, second: undefined }
 }
 
-export interface Station { id: string; kind: 'making' | 'game' | 'market'; zone: ZoneId; x: number; z: number; y: number; yaw: number; r: number; name: string; line: string }
+export interface Station { id: string; kind: 'making' | 'game' | 'market'; zone: ZoneId; x: number; z: number; y: number; yaw: number; r: number; name: string; line: string; /** Its game is not joined yet: nobody sees it. */ waits?: true }
 /** Every place to play that is built, whether its room is open or not. */
 export const EVERY_STATION: Station[] = [
   // the anvil of the smithy in the Fire (outbox/9/scenes/rooms/fire/places.py, strike)
   { id: 'game-strike', kind: 'game', zone: 'fire', x: 6.36, z: -17.48, y: -9, yaw: 200, r: 0.55, name: 'Strike', line: 'Make an iron hook at the anvil and hang a lantern on it.' },
+  // the other seven places of work, each at the bench that is built for it (outbox/9/scenes/rooms/fire/layout.py, STANDS). A game is joined by its line in games/Panel.tsx and by taking `waits` away here
+  { id: 'game-pour', kind: 'game', zone: 'fire', x: 13.85, z: 0, y: -9, yaw: 90, r: 1.5, name: 'Pour', line: 'Melt the metal and fill a mould.' },
+  { id: 'game-raise', kind: 'game', zone: 'fire', x: 15.65, z: -10.19, y: -9, yaw: 240, r: 0.7, name: 'Raise', line: 'Hammer a flat sheet into a vessel.' },
+  { id: 'game-chase', kind: 'game', zone: 'fire', x: 17.91, z: -3.26, y: -9, yaw: 260, r: 0.9, name: 'Chase', line: 'Bring a pattern out of a sheet, from both sides.', waits: true },
+  { id: 'game-thread', kind: 'game', zone: 'fire', x: 18.33, z: 3.18, y: -9, yaw: 280, r: 0.75, name: 'Lay the thread', line: 'Lay threads of wax on a core of clay.', waits: true },
+  { id: 'game-inlay', kind: 'game', zone: 'fire', x: 15.9, z: 8.95, y: -9, yaw: 300, r: 0.85, name: 'Let in the silver', line: 'Set silver into dark metal.', waits: true },
+  { id: 'game-wire', kind: 'game', zone: 'fire', x: 12.07, z: 14.15, y: -9, yaw: 320, r: 0.75, name: 'Draw the wire', line: 'Pull a rod through smaller and smaller holes until it is a wire.', waits: true },
+  { id: 'game-coin', kind: 'game', zone: 'fire', x: 6.53, z: 17.36, y: -9, yaw: 340, r: 0.8, name: 'Strike the coin', line: 'Strike a blank between two dies.', waits: true },
+  // the middle one of the nine stalls, between the works of the walk (outbox/9/scenes/rooms/lip/settle.py, STALLS): one stands before its counter, on the side of the bell
+  { id: 'market', kind: 'market', zone: 'bazaar', x: -63.4, z: 0, y: 15.4, yaw: 90, r: 0.9, name: 'The Bazaar', line: 'Browse, and ask the workshop' },
 ]
+/** Whether the floor a station stands on is there: a zone may be open by its stairs alone, as the Bazaar is while the Lip is not. */
+export const stationIn = (s: Station, part: Part) => PLAN.rooms.some((r) => !r.ramp && part(r.id) && r.name === NAMES[s.zone] && Math.abs(r.y - s.y) < 0.5 && outline(shapeOf(r)).holds(s.x, s.z))
 /** Those whose room is part of the museum now. One opens with its room. */
-export const STATIONS: Station[] = EVERY_STATION.filter((s) => here.has(s.zone))
+export const STATIONS: Station[] = EVERY_STATION.filter((s) => !s.waits && stationIn(s, PART))
 export const STATION_BY_ID: Record<string, Station> = Object.fromEntries(STATIONS.map((s) => [s.id, s]))
 export const STATION_TOP = { making: 0.35, game: 1, market: 1.06 }
 

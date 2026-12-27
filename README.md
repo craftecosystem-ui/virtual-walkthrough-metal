@@ -68,7 +68,7 @@ the post and stops at every ring.
 | The lip | +15.4&nbsp;m | a round above the clouds | a bazaar in the west, a carillon in the east |
 | 1 House | +8.6&nbsp;m | table and house | hearth light under hanging bowls |
 | The mouth | 0&nbsp;m | arrival, eight bells and the Round | where one looks up 56 m along the shaft |
-| The Fire | -9.0&nbsp;m | making | a casting floor, great machines, eight games |
+| The Fire | -9.0&nbsp;m | making | a casting floor, great machines, games at their benches |
 
 ### Eight bells on the lowest level
 

@@ -1,7 +1,7 @@
 import { placeOf } from '../sky/place'
 import { hourAt, sunHeight } from '../sky/sun'
 import { isOwn } from '../world/cases'
-import { PIECES } from '../world/collection'
+import { BY_PERMISSION, PIECES } from '../world/collection'
 import { NEAR } from '../world/layout'
 import { groundY, PLANNED } from '../world/plan'
 import { checkFit, unreachable } from './fit'
@@ -105,6 +105,10 @@ export function checkRecord(p: StonePiece): Problem[] {
   if (!p.credit) out.push(block(p.id, 'credit', 'Credit whoever made or scanned it.'))
   if (p.license === 'CC BY 4.0' && !p.source) out.push(block(p.id, 'source', 'CC BY needs a link to the original.'))
   if (p.license === 'Public domain' && !p.source) out.push(block(p.id, 'source', '“Public domain” needs a link to the page of the museum that holds the work and says so.'))
+  if (p.license === 'Shown by permission of the owner') {
+    if (!BY_PERMISSION.includes(p.id)) out.push(block(p.id, 'license', 'No permission of the owner is known for this work.'))
+    if (!p.source) out.push(block(p.id, 'source', 'A work shown by permission needs a link to the page of its owner.'))
+  } else if (BY_PERMISSION.includes(p.id)) out.push(block(p.id, 'license', 'The owner allowed only this museum to show it. It has no other licence.'))
   if (p.license === 'CC0' && !p.source) out.push(warn(p.id, 'source', 'Add a link to the original, so others can find it.'))
   if (NOT_METAL.test(p.material)) out.push(block(p.id, 'material', `“${p.material}” is not metal, so it cannot be shown here.`))
   if (heldModels.has(p.model)) { const why = holdReason(p); if (why) out.push(block(p.id, why.field, why.message)) }

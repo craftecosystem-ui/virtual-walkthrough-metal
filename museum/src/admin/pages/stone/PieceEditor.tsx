@@ -13,7 +13,7 @@ import { fieldOf, stoneApi, type Studio } from './api'
 import { SlotMap } from './SlotMap'
 
 const STAND = { plinth: 'plinth', low: 'low base', floor: 'on the floor', wall: 'against the wall', altar: 'altar' }
-const LICENCE_NOTE: Record<string, string> = { CC0: 'Free to use. No credit required, but we give it.', 'CC BY 4.0': 'Free to use with credit and a link to the original.', 'Public domain': 'Only when the museum that holds the work marks it so on its own page. Name the museum and link to that page.', Workshop: 'Made or lent by the workshop, shown with its permission.' }
+const LICENCE_NOTE: Record<string, string> = { CC0: 'Free to use. No credit required, but we give it.', 'CC BY 4.0': 'Free to use with credit and a link to the original.', 'Public domain': 'Only when the museum that holds the work marks it so on its own page. Name the museum and link to that page.', 'Shown by permission of the owner': 'Only for a work whose owner allowed this museum to show it. Visitors cannot take it away.', Workshop: 'Made or lent by the workshop, shown with its permission.' }
 type TextKey = keyof typeof TEXT_MAX
 type NumKey = keyof typeof RANGE
 
