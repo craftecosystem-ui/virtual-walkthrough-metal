@@ -4,6 +4,7 @@ import { MOMENT_DROPS, MOMENT_GOLD } from './wake'
 import { PANED } from './panes'
 import { POLISH } from './polish'
 import { MERGED, TEXELS } from './beams'
+import { OVER } from './wet'
 import { GIVE, HAZE, HEAD, raw, type Uniforms, ONLY } from './glsl'
 import { gleamDefines, gleaming, gleamUniforms, type Gleam } from './gleam'
 import { EMBERS } from './keys/motion'
@@ -160,7 +161,7 @@ ${OPEN_AIR}
 in vec3 vLit;in float vHere;
 #endif
 #if defined(FEW)||defined(OUTER)
-${HAZE}
+${HAZE}${OVER}
 #endif
 #ifdef FEW
 ${UNDER}
@@ -210,6 +211,9 @@ void main(){
 #endif
 #ifdef SHELL
   orm.g=max(orm.g,uFlat.x);
+#endif
+#if defined(FEW)||defined(OUTER)
+  float bare_=0.;if(uCloudy>0.){bare_=over(vP);float w_=uRain*bare_;if(w_>0.){float up_=smoothstep(.15,.85,N.y);base*=1.-.30*w_*(1.-orm.b)*(.4+.6*up_);orm.g=mix(orm.g,orm.g*.42+.03,w_*(.35+.65*up_));n=normalize(mix(n,N,.55*w_*up_));}}
 #endif
   float rough=clamp(orm.g,.04,1.),metal=orm.b,open=orm.r,nv=dot(n,v);if(nv<.03){n=normalize(n+v*(.03-nv));nv=.03;}
   vec3 r=reflect(-v,n);float low=dot(r,N);if(low<0.){r=normalize(r-N*(low*1.02));low=clamp(1.+low*2.,0.,1.);}else low=1.;
@@ -340,6 +344,9 @@ void main(){
   o3+=(1.-metal)*uGleam*paned(vP,n,v,nv,rough,uFlat.w);
 #endif
   }
+#if defined(FEW)||defined(OUTER)
+  if(uStorm.z>0.)o3+=vec3(.60,.72,.96)*uStorm.z*bare_*(base*open*(.10+.42*max(dot(n,uBolt.xyz),0.)));
+#endif
   if(uTorch.w>0.){vec3 to=(uFrame*vec4(uTorch.xyz,1.)).xyz-vP;float q=dot(to,to);vec3 D=to/sqrt(q),H=normalize(D+v),lamp=vec3(1.,.80,.56)*(uTorch.w/(1.+q)*max(dot(n,D),0.)*smoothstep(0.,.08,dot(N,D)));float al=clamp(rough*rough,.03,1.);
     o3+=lamp*((1.-metal)*base+mix(vec3(uFlat.w),base,metal)*ggx(al,max(dot(n,H),0.))*seen(al,max(dot(n,D),1e-3),nv));}
   vec3 own=uGlow*(uCut.y>.5?max(1.016-c.a*1.032,0.):1.);

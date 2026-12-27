@@ -14,6 +14,8 @@ export type Moment =
   | { k: 'flock'; x: number; y: number; z: number }
   | { k: 'bell'; id: ZoneId; hard: number }
   | { k: 'cymbals' }
+  /** Lightning, so many metres away. power: 0 to 1; yaw: radians, 0 north, clockwise. */
+  | { k: 'flash'; away: number; power: number; yaw: number }
   /** A bell of the carillon, 1 to 8. */
   | { k: 'chime'; n: number }
   | { k: 'gong'; to: string }

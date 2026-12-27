@@ -28,6 +28,8 @@ export interface State {
   filmT: number
   sound: boolean
   rain: boolean
+  /** The rain is a monsoon storm, with gusts, lightning and thunder; only together with `rain`. */
+  storm: boolean
   torch: boolean
   map: boolean
   help: boolean
@@ -36,7 +38,7 @@ export interface State {
   studio: boolean
   error: string
 }
-let state: State = { phase: 'loading', progress: 0, held: false, bringing: false, share: null, slow: false, hour: 'day', zone: 'link', tier: 'medium', near: null, sense: 1, buzz: true, wet: 'dry', ghost: false, open: null, caption: '', filmT: 0, sound: false, rain: false, torch: false, map: false, help: false, still: false, pieces: [], studio: false, error: '' }
+let state: State = { phase: 'loading', progress: 0, held: false, bringing: false, share: null, slow: false, hour: 'day', zone: 'link', tier: 'medium', near: null, sense: 1, buzz: true, wet: 'dry', ghost: false, open: null, caption: '', filmT: 0, sound: false, rain: false, storm: false, torch: false, map: false, help: false, still: false, pieces: [], studio: false, error: '' }
 const subs = new Set<() => void>()
 export const get = () => state
 export function set(p: Partial<State>) {
@@ -47,4 +49,8 @@ export function set(p: Partial<State>) {
   for (const s of subs) s()
 }
 export const subscribe = (f: () => void) => { subs.add(f); return () => { subs.delete(f) } }
+export type Weather = 'clear' | 'rain' | 'storm'
+export const WEATHERS: readonly Weather[] = ['clear', 'rain', 'storm']
+export const weatherOf = (s: { rain: boolean; storm: boolean }): Weather => (s.storm && s.rain ? 'storm' : s.rain ? 'rain' : 'clear')
+export const setWeather = (w: Weather) => set({ rain: w !== 'clear', storm: w === 'storm' })
 export const useStone = <T,>(pick: (s: State) => T): T => useSyncExternalStore(subscribe, () => pick(state), () => pick(state))

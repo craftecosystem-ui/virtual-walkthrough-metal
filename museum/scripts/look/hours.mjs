@@ -1,6 +1,6 @@
 /**
  * The hours of the day in the open air: the same places by evening, night and day, and the evening beside the museum as it was before.
- *   node scripts/look/hours.mjs draw <address> <out> <word> <hours, with commas> <tier> [places, with commas; empty: all] [torch]
+ *   node scripts/look/hours.mjs draw <address> <out> <word> <hours, with commas> <tier> [places, with commas; empty: all] [lamp, rain, storm or flash]
  *   node scripts/look/hours.mjs same <out> <word> <other word>    compares the pictures of two words point by point; the second of each pair says how much moves by itself
  * The clock on the wall is held and less motion is asked for, so that flames and rings stand still. Linux draws it without a graphics chip: slowly, but point for point the same.
  */
@@ -16,20 +16,23 @@ const PLACES = [
 ], W = 1120, H = 630, wait = (ms) => new Promise((f) => setTimeout(f, ms)), [what, ...rest] = process.argv.slice(2)
 
 if (what === 'draw') {
-  const [base, out, word, hours, tier, only = '', torch = ''] = rest; let wrong = 0; fs.mkdirSync(out, { recursive: true }); const start = Date.now(), say = (t) => console.log(`${Math.round((Date.now() - start) / 1000)} s ${t}`)
+  const [base, out, word, hours, tier, only = '', more = ''] = rest, wet = /rain|storm|flash/.test(more); let wrong = 0; fs.mkdirSync(out, { recursive: true }); const start = Date.now(), say = (t) => console.log(`${Math.round((Date.now() - start) / 1000)} s ${t}`)
   const b = await pp.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, protocolTimeout: 900000, defaultViewport: { width: W, height: H, deviceScaleFactor: 1 }, args: ['--mute-audio', '--no-sandbox', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--disable-gpu-watchdog', `--use-angle=${process.platform === 'darwin' ? 'metal' : 'swiftshader'}`] })
   try {
     const p = await b.newPage(); p.on('pageerror', (e) => { wrong++; say(`WRONG ${String(e.message ?? e).slice(0, 400)}`) }); p.on('console', (m) => { if (/THREE\.WebGL|shader|GL_INVALID|picture not here|room not here/i.test(m.text())) { wrong++; say(`WRONG page: ${m.text().slice(0, 1200)}`) } })
     await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); await p.evaluateOnNewDocument((at) => { Date.now = () => at }, Date.UTC(2026, 11, 27, 12))
     await p.goto(`${base}/gallery?lang=en&noanalytics&nolive&quality=${tier}&autostart&noarrival&hour=gold&room=start`, { waitUntil: 'domcontentloaded', timeout: 180000 }); await p.waitForFunction(() => window.__museum?.store.getState().phase === 'entered', { timeout: 900000, polling: 1000 }); say('entered')
-    await p.addStyleTag({ content: 'body *:not(:has(canvas)):not(canvas) { visibility: hidden !important }' }); await p.evaluate((lamp) => { const e = window.__museum.engine; e.gl.debug.checkShaderErrors = true; e.fixedScale = true; e.scale = 1; e.resize(); if (lamp) window.__museum.store.setState?.({ torch: true }) }, !!torch)
+    await p.addStyleTag({ content: 'body *:not(:has(canvas)):not(canvas) { visibility: hidden !important }' }); await p.evaluate((lamp) => { const e = window.__museum.engine; e.gl.debug.checkShaderErrors = true; e.fixedScale = true; e.scale = 1; e.resize(); if (lamp) window.__museum.store.setState?.({ torch: true }) }, more === 'lamp')
+    if (wet) await p.evaluate((storm) => window.__museum.store.setState({ rain: true, storm }), more !== 'rain')
     for (const v of PLACES.filter((q) => !only || only.split(',').includes(q.name))) {
       await p.evaluate((q, fov) => { const e = window.__museum.engine; e.teleport(q.x, q.z, q.yaw, q.pitch, q.y); e.fov = fov }, v, (2 * Math.atan(Math.tan((v.fov * Math.PI) / 360) / (W / H)) * 180) / Math.PI)
       for (const hour of hours.split(',')) {
         await p.evaluate((h) => window.__museum.engine.setHour(h), hour); await wait(1500)
+        if (wet) { const hurry = () => p.evaluate(() => { const e = window.__museum.engine, s = window.__museum.store.getState(); for (let k = 0; k < 6; k++) e.weather.step(60, { rain: s.rain, storm: s.storm, hour: s.hour, eye: e.camera.position, open: true, still: false }); e.weather.hush() }); await hurry(); await wait(3000); await hurry(); if (more === 'flash') await p.evaluate((yaw) => window.__museum.engine.weather.hold((yaw * Math.PI) / 180 + 0.25), v.yaw) }
+        if (more === 'flash') await wait(4000)
         const still = await p.waitForFunction(() => { const e = window.__museum.engine, t = e.house.pictures.list; const now = JSON.stringify([e.settled, e.post.fade >= 1, e.post.shut >= 1, e.post.lid, t.map((q) => q.top)]), same = window.__was === now; window.__was = now; return same && e.settled && e.post.fade >= 1 && e.post.shut >= 1 && e.post.lid >= 1 }, { timeout: 600000, polling: 4000 }).then(() => true, () => false)
         if (!still) { wrong++; say(`WRONG ${v.name} ${hour}: not at rest ${await p.evaluate(() => window.__was)}`) }
-        for (const n of word ? [1, 2] : [1]) { await wait(1500); await p.screenshot({ path: path.join(out, `${word ? `${word}-` : ''}${tier}-${v.name}-${hour}${torch ? '-lamp' : ''}${word ? `-${n}` : ''}.${word ? 'png' : 'jpg'}`), ...(!word && { type: 'jpeg', quality: 92 }) }) }
+        for (const n of word ? [1, 2] : [1]) { await wait(1500); await p.screenshot({ path: path.join(out, `${word ? `${word}-` : ''}${tier}-${v.name}-${hour}${more ? `-${more}` : ''}${word ? `-${n}` : ''}.${word ? 'png' : 'jpg'}`), ...(!word && { type: 'jpeg', quality: 92 }) }) }
         const s = await p.evaluate(() => { const e = window.__museum.engine; return `${e.stats.calls} calls, ${Math.round(e.stats.triangles / 1000)} k triangles, zone ${window.__museum.store.getState().zone}, lid ${e.post.lid}` }); say(`${v.name} ${hour}: ${s}`)
       }
     }
