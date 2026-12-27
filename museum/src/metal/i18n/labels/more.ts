@@ -16,6 +16,7 @@ export const WORKS: Partial<Record<AltLang, () => Promise<Own>>> = {
   mni: () => import('./mni.json').then((m) => m.default as Own),
   mr: () => import('./mr.json').then((m) => m.default as Own),
   ne: () => import('./ne.json').then((m) => m.default as Own),
+  or: () => import('./or.json').then((m) => m.default as Own),
   sa: () => import('./sa.json').then((m) => m.default as Own),
   sat: () => import('./sat.json').then((m) => m.default as Own),
   sd: () => import('./sd.json').then((m) => m.default as Own),

@@ -15,7 +15,11 @@ export function trianglesOf(glb: Buffer): number
 export function heavyFar(counts: Record<string, number>, far: Far): { id: string; triangles: number; most: number }[]
 export function wanted(pieces: readonly { id: string; title: string; slot: string; model: string }[], dims: Record<string, { alone?: boolean }>, have: ReadonlySet<string> | ReadonlyMap<string, string>): { files: string[]; missing: Missing[] }
 export function room(id: string, to: string): Promise<string>
-export function works(to: string): Promise<{ files: string[]; missing: Missing[]; odd: string[]; heavy: { id: string; triangles: number; most: number }[] }>
+/** A work that is shown by permission and lies in no archive. */
+export interface Own { id: string; files: Record<string, { sha256: string; bytes: number }> }
+export function unpublished(): Own[]
+export function wrongOwn(l: readonly Own[]): string[]
+export function works(to: string): Promise<{ files: string[]; unsent: Record<string, { sha256: string; bytes: number }>; missing: Missing[]; odd: string[]; heavy: { id: string; triangles: number; most: number }[] }>
 export function sorted(id: string, to: string): void
 export interface Proven { id: string; stand: string; from: string; zip: string; sha256: string; files: Record<string, string>; run: number; looked: true; later?: Later[] }
 /** Files of a proven work that were mended or made lighter since it was drawn, with the reason. */

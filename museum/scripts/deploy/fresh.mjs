@@ -12,7 +12,7 @@ export const fresh = (rooms, now, runs) => rooms.filter((r) => !runs.some((x) =>
 export const shared = (rooms, n) => rooms.flatMap((room) => Array.from({ length: n }, (_, i) => ({ room, share: `${i + 1}/${n}`, name: `${room}-${i + 1}` })))
 
 /** A packing may run beside another one under a branch of its own; what was packed on this branch counts there too. */
-const HOME = ['site/pack-2', 'site/take-over']
+const HOME = ['site/pack-3', 'site/pack-2', 'site/take-over']
 async function earlier() {
   const { GITHUB_REPOSITORY: repo, GITHUB_REF_NAME: branch, GITHUB_TOKEN: token } = process.env, base = `https://api.github.com/repos/${repo}`
   const get = async (at, accept = 'application/vnd.github+json') => { const r = await fetch(base + at, { headers: { authorization: `Bearer ${token}`, accept } }); if (!r.ok) throw new Error(`${at.split('?')[0]}: ${r.status}`); return r.json() }

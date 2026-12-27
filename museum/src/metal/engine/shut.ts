@@ -2,7 +2,7 @@ import type { Pt } from '../world/outline'
 import { PLAN } from '../world/plan'
 
 /** Where a finished room leads to one that is not built, the way ends at a dark wall in the skin of the room one stands in. */
-export interface End { from: string; to: string; at: [number, number]; out: [number, number]; wide: number; pit?: boolean; high?: number; /** How far behind the end of the way the closet begins, so that no edge of it stands out of a wall that curves away. */ front?: number }
+export interface End { from: string; to: string; at: [number, number]; out: [number, number]; wide: number; pit?: boolean; high?: number; /** How far behind the end of the way the closet begins, so that no edge of it stands out of a wall that curves away. */ front?: number; /** How far the closet reaches past the opening on each side, where the frame is too narrow for the usual measure. */ spare?: number }
 interface Way { a: string; b: string; p: Pt; q: Pt; w: number }
 /** The rooms of the plan into which nobody is set down, because the place where one would arrive is not built. With nothing packed at all none is named. */
 export function unbuilt(zones: readonly { id: string; arrive: readonly number[]; floor: number }[], rooms: readonly { id: string; zone: string; floor(x: number, z: number): number; holds(x: number, z: number): boolean }[], built: (id: string) => boolean): string[] {
@@ -23,17 +23,13 @@ export function ends(ways: readonly Way[], own: ReadonlySet<string>, built: (id:
     return [{ from, to: from === d.a ? d.b : d.a, at: [s[0] + out[0] * k, s[1] + out[1] * k] as [number, number], out, wide: d.w }]
   })
 }
-/** How much of its light the closed door keeps: it shows the metal of its room quietly and stays darker than the wall beside it. Told for an exposure of 0, and measured in the picture for each room, since their light differs. */
-const KEEPS: Readonly<Record<string, number>> = { copper: 0.42, gold: 0.2, brass: 0.25 }, USUAL = 0.4
-export const keepsOf = (room: string, expose = 0) => (KEEPS[room] ?? USUAL) / 2 ** expose
-/** What one sees through the slits round its two leaves. */
-export const DARK = 0.02
-/** The closed opening above keeps a little more, so that it is a ceiling and no hole. */
+/** The closed opening above keeps this much of the light beside it, so that it is a ceiling and no hole. */
 export const LID = 0.3
 /** An exposure that follows another one at a share of it. A skin's own colour cannot do this: where it has a picture its number is not read, and what metal mirrors would stay bright. */
 export const dimmed = (from: { value: number }, share: number) => ({ get value() { return from.value * share } })
-const DEEP = 0.5, HIGH = 3.3, SPARE = 0.5, OVER = 0.3, IN = 0.05, UNDER = 0.03, LAP = 0.4, LEAF = 0.3, SLIT = 0.012, STILE = 0.2, SUNK = 0.05, SLOPE = 0.07
-interface Sheet { position: number[]; normal: number[]; uv: number[]; index: number[] }
+export const HIGH = 3.3
+const DEEP = 0.5, SPARE = 0.5, OVER = 0.3, IN = 0.05, UNDER = 0.03, LAP = 0.4, LEAF = 0.3, SLIT = 0.012, STILE = 0.2, SUNK = 0.05, SLOPE = 0.07
+export interface Sheet { position: number[]; normal: number[]; uv: number[]; index: number[] }
 const quads = (s: Sheet) => (c: number[][], n: number[], a: number, b: number) => { const k = s.position.length / 3; for (const q of c) { s.position.push(...q); s.normal.push(...n) } s.uv.push(0, 0, a, 0, a, b, 0, b); s.index.push(k, k + 1, k + 2, k, k + 2, k + 3) }
 /** A bell hangs in the open air: while it is not built no door may stand there alone, and the way ends at the railing. */
 export const inAir = (to: string) => PLAN.bells.some((b) => b.id === to)
@@ -76,14 +72,18 @@ export function openingIn(each: (take: (a: Corner, b: Corner, c: Corner) => void
 /** The end of a way with the size of its opening, never smaller than the plan's door: about a low frame a second opening may stand. Where no frame is found the plan tells the width; where the room's own wall closes the way there is no door to put up. */
 export function sized<T extends End>(end: T, floor: number, each: Parameters<typeof openingIn>[0]): T | null {
   const o = openingIn(each, end, floor); if (typeof o === 'object') {
-    const wide = Math.max(end.wide, o.half * 2), high = Math.max(HIGH, o.high), w = wide / 2 + SPARE, top = high + OVER; let front = -IN; const ask = (x: number, y: number) => { const k = o.wall(x, y); if (k < Infinity) front = Math.max(front, k + 0.03) }
-    for (let y = 0.2; y < top; y += 0.04) { ask(-w, y); ask(w, y) } for (let x = -w; x <= w; x += 0.04) ask(x, top); return { ...end, wide, high, front: Math.min(front, REACH - 0.04) }
+    const wide = Math.max(end.wide, o.half * 2), high = Math.max(HIGH, o.high), S = 0.04, LEAST = 0.06; let front = -IN; const ask = (x: number, y: number) => { const k = o.wall(x, y); if (k < Infinity) front = Math.max(front, k + 0.03) }
+    /* A closet wider than the frame stood out beside it as a black strip: it ends where the frame still covers it. Above it stays as high as ever, for a second opening may stand over the frame. */
+    const behind = (x: number) => { for (let y = 0.2; y < o.high; y += S) if (o.wall(x, y) === Infinity) return false; return true }; let spare = 0; while (spare < SPARE && behind(-wide / 2 - spare - S) && behind(wide / 2 + spare + S)) spare += S; spare = spare < SPARE ? Math.max(LEAST, spare - S / 2) : SPARE
+    const w = wide / 2 + spare, top = high + OVER
+    for (let y = 0.2; y < top; y += S) { ask(-w, y); ask(w, y) } for (let x = -w; x <= w; x += S) ask(x, top)
+    return { ...end, wide, high, front: Math.min(front, REACH - 0.04), ...(spare < SPARE && { spare }) }
   }
   return o === 'shut' || openingIn(each, end, floor, BEHIND) === 'shut' ? null : end
 }
 /** The two leaves of the closed door, a slit between them and round them, each with a raised frame and two sunken panels. They stand before the back of the closet. */
-export function leaves({ at, out, wide, high = HIGH }: End, floor: number): Sheet {
-  const s: Sheet = { position: [], normal: [], uv: [], index: [] }, w = wide / 2 + SPARE, side = [-out[1], out[0]], tilt = Math.hypot(SUNK, SLOPE), a = SLOPE / tilt, b = SUNK / tilt, low = SUNK
+export function leaves({ at, out, wide, high = HIGH, spare = SPARE }: End, floor: number): Sheet {
+  const s: Sheet = { position: [], normal: [], uv: [], index: [] }, w = wide / 2 + spare, side = [-out[1], out[0]], tilt = Math.hypot(SUNK, SLOPE), a = SLOPE / tilt, b = SUNK / tilt, low = SUNK
   type P = [x: number, y: number, k: number]
   const face = (c: P[], x: number, y: number, k: number) => { const n = s.position.length / 3; for (const q of c) { s.position.push(at[0] + side[0] * q[0] + out[0] * (LEAF + q[2]), floor + q[1], at[1] + side[1] * q[0] + out[1] * (LEAF + q[2])); s.normal.push(side[0] * x - out[0] * k, y, side[1] * x - out[1] * k); s.uv.push(q[0] + w, q[1]) } s.index.push(n, n + 1, n + 2, n, n + 2, n + 3) }
   const flat = (x0: number, x1: number, y0: number, y1: number, k = 0) => face([[x0, y0, k], [x1, y0, k], [x1, y1, k], [x0, y1, k]], 0, 0, 1)
@@ -98,8 +98,8 @@ export function leaves({ at, out, wide, high = HIGH }: End, floor: number): Shee
   return s
 }
 /** A short closet behind the opening, seen from the room only: back, two sides, a ceiling and a floor. Positions, normals, lengths in metres for the skin, and corners. */
-export function closet({ at, out, wide, high = HIGH, front = -IN }: End, floor: number): Sheet {
-  const w = wide / 2 + SPARE, top = high + OVER, side = [-out[1], out[0]], p = (x: number, y: number, k: number) => [at[0] + side[0] * x + out[0] * k, floor + y, at[1] + side[1] * x + out[1] * k], s: Sheet = { position: [], normal: [], uv: [], index: [] }, quad = quads(s)
+export function closet({ at, out, wide, high = HIGH, front = -IN, spare = SPARE }: End, floor: number): Sheet {
+  const w = wide / 2 + spare, top = high + OVER, side = [-out[1], out[0]], p = (x: number, y: number, k: number) => [at[0] + side[0] * x + out[0] * k, floor + y, at[1] + side[1] * x + out[1] * k], s: Sheet = { position: [], normal: [], uv: [], index: [] }, quad = quads(s)
   quad([p(-w, -UNDER, DEEP), p(w, -UNDER, DEEP), p(w, top, DEEP), p(-w, top, DEEP)], [-out[0], 0, -out[1]], w * 2, top)
   quad([p(-w, -UNDER, front), p(-w, -UNDER, DEEP), p(-w, top, DEEP), p(-w, top, front)], [side[0], 0, side[1]], DEEP - front, top); quad([p(w, -UNDER, DEEP), p(w, -UNDER, front), p(w, top, front), p(w, top, DEEP)], [-side[0], 0, -side[1]], DEEP - front, top)
   quad([p(-w, top, DEEP), p(w, top, DEEP), p(w, top, front), p(-w, top, front)], [0, -1, 0], w * 2, DEEP - front); quad([p(-w, -0.01, -LAP), p(w, -0.01, -LAP), p(w, -0.01, DEEP), p(-w, -0.01, DEEP)], [0, 1, 0], w * 2, DEEP + LAP)

@@ -18,7 +18,7 @@ type Works = Record<string, Written>
 type Code = keyof typeof MORE
 /** They come with each new work and have their labels whole, so there is no list of what they were made from. */
 const WHOLE = ['hi', 'bn']
-const HOME = 'src/metal/i18n/labels', MADE = 'scripts/languages/made-from', WORKS = en.works as Works, read = <T,>(f: string, or: T): T => (fs.existsSync(f) ? (JSON.parse(fs.readFileSync(f, 'utf8')) as T) : or)
+const HOME = 'src/metal/i18n/labels', MENDED = 'scripts/words/mended', MADE = 'scripts/languages/made-from', WORKS = en.works as Works, read = <T,>(f: string, or: T): T => (fs.existsSync(f) ? (JSON.parse(fs.readFileSync(f, 'utf8')) as T) : or)
 /** In the order in which they are wanted. */
 export const GIVEN: Field[] = ['title', 'place', 'date', 'material', 'text', 'making', 'unknown', 'changed', 'found', 'maker']
 export const keyOf = (k: Field, s: string) => createHash('sha1').update(`${k}\n${s}`).digest('hex').slice(0, 8)
@@ -39,6 +39,12 @@ export async function wordList(l: Code) {
   const all = source(), own = (await MORE[l]!()) as unknown as ReturnType<typeof source>, said = new Map([...flat(own.text), ...flat(own.words)]), terms: Record<string, string> = {}
   for (const [k, s] of [...flat(all.text), ...flat(all.words)]) if (s.length <= 90 && TERMS.test(s) && said.get(k)) terms[s] = said.get(k)!
   return { terms, rooms: Object.fromEntries(Object.entries(all.rooms).map(([id, r]) => [id, { en: r, [l]: (own.rooms as typeof all.rooms)[id as keyof typeof all.rooms] }])) }
+}
+/** Notes what was mended in Hindi and Bengali, so that scripts/words/labels.mjs does not bring the old wording back. */
+function note(l: string, was: Works, is: Works) {
+  const f = path.join(MENDED, `${l}.json`), all = read<Record<string, { was: string[]; is: string }>>(f, {})
+  for (const [id, w] of Object.entries(is)) for (const [k, s] of Object.entries(w)) { const old = was[id]?.[k as Field], at = `${id}.${k}`; if (old && old !== s) all[at] = { was: [...new Set([...(all[at]?.was ?? []), old])].filter((x) => x !== s), is: s } }
+  fs.mkdirSync(MENDED, { recursive: true }); fs.writeFileSync(f, `${JSON.stringify(all).replace(/("[^"]+":\{"was")/g, '\n$1')}\n`)
 }
 /** Every language that has labels, for src/metal/i18n/labels.ts. */
 function list() {
@@ -62,7 +68,8 @@ if (process.argv[1]?.endsWith('works.mts')) {
     const wrong = Object.entries(given).flatMap(([k, s]) => { const q = all.get(k); return q ? faults(l, q.en, s).map((f) => `${k} (${q.ids[0]}.${q.field}): ${f}`) : [] }); if (wrong.length) { console.error(`${l} does not come in, ${wrong.length} faults:\n${wrong.slice(0, 60).join('\n')}`); process.exit(1) }
     const whole = WHOLE.includes(l), f = path.join(HOME, `${l}.json`), before = read<{ words?: Record<string, string>; works: Works }>(f, { works: {} }), own = whole ? {} : has(l); for (const k of all.keys()) if (given[k]) own[k] = given[k]
     if (!whole) { fs.mkdirSync(MADE, { recursive: true }); fs.writeFileSync(path.join(MADE, `${l}.json`), `${JSON.stringify(Object.keys(own).sort())}\n`) }
-    fs.writeFileSync(f, `${JSON.stringify({ ...before, works: labelsOf(own, whole ? before.works : {}) }).replace(/("[^"]+":\{"(?:title|place|date|material|text|making|unknown|changed|found|maker)":")/g, '\n$1')}\n`); list()
+    const works = labelsOf(own, whole ? before.works : {}); if (whole) note(l, before.works, works)
+    fs.writeFileSync(f, `${JSON.stringify({ ...before, works }).replace(/("[^"]+":\{"(?:title|place|date|material|text|making|unknown|changed|found|maker)":")/g, '\n$1')}\n`); list()
     console.log(`${l}: ${all.size - lacking(l).length} of ${all.size} texts, ${lacking(l).length} still English${gone.length ? `; ${gone.length} whose English is no longer there` : ''}`)
   } else { console.log('works.mts pack <folder> <code> … | take <code> <labels.json> … | left'); process.exit(1) }
 }

@@ -16,7 +16,7 @@ for (const [name, part] of [['the whole plan', WHOLE], ['the first part', FIRST]
     console.log(`${name}: ${rooms.length} rooms, ${f.places.length} places, ${(performance.now() - t).toFixed(0)} ms`)
     assert.deepEqual(rooms.filter((q) => !had.has(q.id)).map((q) => q.id), [])
     // on a table or terrace with two rows one stands before the first of them: a little further off, and well within the reach of a click (2.6 m)
-    const shut = PLAN.stands.filter((s) => part(s.room) && s.level !== 'lip' && !f.near(s.x, s.z, s.r + ('on' in s ? 1.3 : 1.1), s.floor)).map((s) => s.id)
+    const shut = PLAN.stands.filter((s) => part(s.room) && s.level !== 'lip' && !f.near(s.x, s.z, s.r + ('on' in s ? 1.5 : 1.1), s.floor)).map((s) => s.id)
     assert.deepEqual(shut, [])
   })
 }

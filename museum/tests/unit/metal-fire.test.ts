@@ -6,6 +6,7 @@ import path from 'node:path'
 import sharp from 'sharp'
 import { colourLevels } from '../../scripts/rooms/skins.mjs'
 import { mirrored } from '../../scripts/rooms/names.mjs'
+import { cellIn } from '../../src/metal/engine/lists'
 import { bedGoes, awaitedIn, standFirst, standsIn, under, usable } from '../../src/metal/engine/until'
 import { ECHOES, echoOf, FORGE, PORTALS } from '../../src/metal/sound/rooms'
 import { PIECES } from '../../src/metal/world/collection'
@@ -108,4 +109,8 @@ test('taking a new plan keeps the word', () => assert.match(src('scripts/plan/ta
 test('the embers that stand for the Fire from outside give way to it on the gong, on the stairs and in the hall, and stay for who is outside', () => {
   for (const e of [{ x: 0, z: 7.6 }, { x: 0, z: 11.9 }, { x: 23.9, z: 0 }]) { assert.equal(bedGoes(e, true), true); assert.equal(bedGoes(e, false), false, 'the true Fire is not there yet') } assert.equal(bedGoes({ x: 0, z: 40 }, true), false)
   const s = src('src/metal/engine/house.ts'); assert.match(s, /c\.id === 'fire' && this\.inside \? -2/); assert.match(s, /if \(s\.id === 'outside'\) for \(const f of p\.flames\.children\) f\.visible = !this\.inside/)
+})
+test('the bed of embers has a cell with a name, so that the rule for it finds it', () => {
+  assert.equal(cellIn('ember@fire', 'ember@fire_1'), 'fire'); assert.equal(cellIn('', 'gilt@wall-3'), 'wall-3'); assert.equal(cellIn('ring-house', 'mesh', { 'ring-house': {} }), 'ring-house'); assert.equal(cellIn('floor', 'mesh', { 'ring-house': {} }), '')
+  assert.match(src('src/metal/engine/house.ts'), /const id = cellIn\([^;]+\); let c = cells\.get\(id\); if \(!c\) cells\.set\(id, \(c = \{ id, /)
 })

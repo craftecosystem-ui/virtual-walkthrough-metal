@@ -2,6 +2,7 @@
  * The rooms from the places where their makers drew them, to lay both pictures side by side (scripts/look/views.json).
  *   node scripts/look/views.mjs http://localhost:3000 out medium [copper,fire]
  * A fifth word `own`: each lamp gives a highlight of its own, as on High, also on the hosted Mac.
+ * SHARE=views-1-3 in the surroundings: only the first of three shares of the rooms, each with about as many views.
  * `gong`: the storey where the gong stands, with its gate open.
  * `x`, `z`: where one stands; `y`: the floor there; `yaw`: the bearing, clockwise from north; `fov`: across the picture, as the makers give it. Eyes are 1.62 m over the floor.
  */
@@ -9,11 +10,12 @@ import fs from 'node:fs'
 import path from 'node:path'
 import pp from 'puppeteer-core'
 import { MOST, tooMany } from './heavy.mjs'
+import { shareOf } from './share.mjs'
 
 const [base = 'http://localhost:3000', out = 'out', tier = 'medium', only = '', gleam = ''] = process.argv.slice(2), W = 1280, H = 800, wait = (ms) => new Promise((f) => setTimeout(f, ms))
 // the shaft comes in pieces, one for each storey: a piece that is not packed yet has no picture
 const packed = new Set(Object.keys(JSON.parse(fs.readFileSync('public/rooms/index.json', 'utf8')).rooms))
-const all = JSON.parse(fs.readFileSync(new URL('./views.json', import.meta.url), 'utf8')).filter((v) => !only || only.split(',').includes(v.room)).filter((v) => !v.room.startsWith('shaft-') || packed.has(v.room)), rooms = [...new Set(all.map((v) => v.room))]; let wrong = 0
+const all = JSON.parse(fs.readFileSync(process.env.VIEWS ?? new URL('./views.json', import.meta.url), 'utf8')).filter((v) => !only || only.split(',').includes(v.room)).filter((v) => !v.room.startsWith('shaft-') || packed.has(v.room)), rooms = shareOf(all.map((v) => v.room), process.env.SHARE); let wrong = 0
 const NAMED = JSON.parse(fs.readFileSync(new URL('./heavy.json', import.meta.url), 'utf8'))
 fs.mkdirSync(out, { recursive: true })
 /** What the polished floor was given to mirror, brought into the range of a screen; what is empty there is green. */
@@ -48,16 +50,18 @@ const plain = () => {
 }
 for (const room of rooms) {
   // a browser for each room: a hosted Mac has little memory for pictures, and one room that is lost shall not cost the others
-  const b = await pp.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, protocolTimeout: 600000, defaultViewport: { width: W, height: H, deviceScaleFactor: 2 }, args: ['--mute-audio', '--no-sandbox', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', `--use-angle=${process.platform === 'darwin' ? 'metal' : 'default'}`] })
+  const b = await pp.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, protocolTimeout: 600000, defaultViewport: { width: W, height: H, deviceScaleFactor: +(process.env.SHARP ?? 2) }, args: ['--mute-audio', '--no-sandbox', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', ...(process.platform === 'darwin' ? ['--use-angle=metal'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'])] })
   try {
     const p = await b.newPage(), first = all.find((v) => v.room === room); p.on('pageerror', (e) => { wrong++; console.log(`WRONG ${room}: ${String(e.message ?? e).slice(0, 300)}`) })
     await p.goto(`${base}/gallery?lang=en&noanalytics&nolive&quality=${tier}&autostart&noarrival&hour=day${gleam ? `&gleam=${gleam}` : ''}&room=${['house', 'voice', 'body', 'lamp', 'crown', 'sky', 'market', 'crossings', 'outside'].includes(room) || first.gong ? 'link' : room}`, { waitUntil: 'domcontentloaded', timeout: 120000 })
     await p.waitForFunction(() => window.__museum?.store.getState().phase === 'entered', { timeout: 420000, polling: 500 })
     p.on('console', (m) => { if (/shader|program|GLSL/i.test(m.text())) { wrong++; console.log(`WRONG ${room}: ${m.text().slice(0, 1500)}`) } }); await p.evaluate(() => { window.__museum.engine.gl.debug.checkShaderErrors = true })
     const go = (v) => p.evaluate((q, fov) => { const e = window.__museum.engine; e.teleport(q.x, q.z, q.yaw, q.pitch, q.y); e.fov = fov; if (q.gong) e.gong.set(q.gong); if (q.room === 'crown') { const g = e.gong; g.at = g.to = g.stops.length; g.y = g.dock; g.v = g.dy = g.gate = 0; g.state = 'open' } }, v, (2 * Math.atan(Math.tan((v.fov * Math.PI) / 360) / (W / H)) * 180) / Math.PI)
+    if (process.env.VIEWS) await p.addStyleTag({ content: 'body *:not(:has(canvas)):not(canvas) { visibility: hidden !important }' }) // only the room
     await go(first)
     for (const v of all.filter((q) => q.room === room)) {
-      await go(v); await wait(1200); const rest = await p.waitForFunction(() => { const e = window.__museum?.engine; return e?.settled && e.post.fade >= 1 && e.post.shut >= 1 }, { timeout: 240000, polling: 500 }).then(() => true, () => false); await wait(v.name.startsWith('stroke') ? 600 : 2500)
+      await go(v); if (v.coming) await p.evaluate((id) => { window.__museum.engine.scene.traverse((m) => { if (m.userData.dusk === id) Object.defineProperty(m.material.uniforms.uDusk, 'value', { get: () => 1, set() {}, configurable: true }) }) }, v.coming) // a doorway as it is while the room behind it is still on its way
+      await wait(1200); const rest = await p.waitForFunction(() => { const e = window.__museum?.engine; return e?.settled && e.post.fade >= 1 && e.post.shut >= 1 }, { timeout: 240000, polling: 500 }).then(() => true, () => false); await wait(v.name.startsWith('stroke') ? 600 : 2500)
       const s = await p.evaluate(() => { const e = window.__museum?.engine, c = e?.camera; return e ? { zone: window.__museum.store.getState().zone, eye: c.position.toArray().map((n) => +n.toFixed(2)), here: e.house.suites.filter((q) => q.state === 'here').map((q) => q.id), triangles: e.stats.triangles, calls: e.stats.calls } : null })
       const off = s ? Math.hypot(s.eye[0] - v.x, s.eye[2] - v.z) : 9, ok = rest && s && s.here.includes(room) && off < 0.3; if (!ok) wrong++; console.log(ok ? 'ok   ' : 'WRONG', `${room}-${v.name}`, JSON.stringify(s), off < 0.3 ? '' : `stands ${off.toFixed(1)} m from its place`); await p.screenshot({ path: path.join(out, `${room}-${v.name}.png`) })
       const heavy = tooMany(`${room}-${v.name}`, s?.triangles ?? 0, NAMED); if (s && (s.triangles > MOST || v.counted)) { const l = await p.evaluate(drawn).catch(() => []); fs.writeFileSync(path.join(out, `${room}-${v.name}-drawn.json`), JSON.stringify(l)); console.log(`${room}-${v.name}: ${l.length} meshes, ${l.reduce((n, q) => n + q.triangles * q.times, 0)} triangles without the mirror; the most: ${l.slice(0, 12).map((q) => `${q.name} ${q.times}x${q.triangles} at ${q.metres} m`).join(', ')}`) } if (heavy) { wrong++; console.log(`WRONG ${heavy}`) }

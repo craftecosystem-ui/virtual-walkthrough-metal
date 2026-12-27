@@ -15,11 +15,11 @@ import { standing } from './built'
 import { publishedContent } from './content'
 import { found } from './found'
 import captured from './landing/captured.json'
-import { broadFeatures, broadRooms, ROOM_GROUPS, type Card } from './landing/cards'
+import { broadFeatures, broadRooms, type Card } from './landing/cards'
 import { HeroMedia } from './landing/HeroMedia'
 import { LandingNav } from './landing/LandingNav'
 import { Letters } from './landing/Letters'
-import { openFeatures, openRooms, wayInto } from './landing/rooms'
+import { moreToCome, openFeatures, openRooms, wayInto, worksIn } from './landing/rooms'
 import { Shot } from './landing/Shot'
 import { pageWords, relaid } from './landing/words'
 import './landing/landing.css'
@@ -38,8 +38,7 @@ const HAVE = new Set<string>(captured.files), shot = (n: string) => (HAVE.has(`$
 /** The large pictures until their own have been taken: others of the same thing, for which the same words are true. */
 const HERO = shot('hero-gold') ?? shot('f-bell'), WALK = shot('f-walk') ?? shot('f-sound')
 const ROOMS = index.rooms as Parameters<typeof openRooms>[0]
-/** A room with a card is not built yet, or waits for its first look. One that the curators have closed does not count. */
-const MORE = ROOM_GROUPS.flat().some((r) => !ROOMS[r.room] || ROOMS[r.room]!.waits)
+const MORE = moreToCome(ROOMS)
 /** Small numbers in English are written out, in a title. */
 const COUNT = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty', 'twenty-one'], spelt = (n: number) => COUNT[n] ?? String(n)
 /** Whether the bazaar has anything on its shelves. A page that waits for them would be the worse answer. */
@@ -56,7 +55,7 @@ export default async function LandingPage({ searchParams }: Props) {
   const say = (s: string, v?: Vars) => fill(s, v, lang), num = (n: number, two = false) => new Intl.NumberFormat(bcp47(lang), { numberingSystem: languageOf(lang).digits, useGrouping: false, minimumIntegerDigits: two ? 2 : 1 }).format(n)
   const to = (path: string) => { const [at, more] = path.split('?'), all = [lang === 'en' ? '' : `lang=${lang}`, more].filter(Boolean).join('&'); return all ? `${at}?${all}` : at }
   const open = new Set<string>(roomsFor(rows).map((z) => z.id)), places = openRooms(ROOMS, open), home = homeFor(rows, lang, places, openFeatures(ROOMS, open, (n) => shot(n) !== null)), count = home.rooms.reduce((n, g) => n + g.of.length, 0)
-  const { pieces, texts } = await publishedContent(), works = standing(onView(pieces)), has = (covers: ReadonlySet<string>) => works.filter((p) => covers.has(SLOT_BY_ID[p.slot]!.room)).length
+  const { pieces, texts } = await publishedContent(), works = worksIn(standing(onView(pieces)), places), has = (covers: ReadonlySet<string>) => works.filter((p) => covers.has(SLOT_BY_ID[p.slot]!.room)).length
   // a subtitle that nobody has written is the small line above the name over again
   const ours = lang === 'en' ? texts : undefined, sub = ours?.subtitle && ours.subtitle !== SITE.defaultExhibitionSubtitle ? ours.subtitle : t('door.line'), title = ours?.title || t('entry.name'), film = home.film && HAVE.has('hero.webm') ? '/brand/landing/hero' : null, closing = home.own('crown') || (wayInto(ROOMS, open, 'crown') ? shot('crown') : HERO), first = home.sections.find((k) => NUMBERED.includes(k)), bazaar = home.bazaar && (await goods())
   const nameOf = (r: { name?: Parameters<typeof t>[0]; named: Parameters<typeof room>[0] }) => (r.name ? t(r.name) : room(r.named).name)
