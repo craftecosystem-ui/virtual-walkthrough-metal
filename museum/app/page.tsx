@@ -155,7 +155,7 @@ export default async function LandingPage({ searchParams }: Props) {
     partners: (
       <section className="lp-partners" aria-labelledby="lp-partners">
         <div className="lp-wrap" data-reveal><h2 id="lp-partners" className="lp-eyebrow lp-eyebrow--center">{w.close.partners}</h2>
-          <ul className="lp-partners__logos"><li>{marks.one ? <img src={marks.one} alt="" loading="lazy" /> : <img src="/brand/dc-handicrafts.png" width={642} height={240} alt="" loading="lazy" />}<span>{w.close.dc}</span></li><li aria-hidden="true" className="lp-partners__rule" /><li>{marks.two ? <img src={marks.two} alt="" loading="lazy" /> : <img src="/brand/iit-kharagpur.svg" width={268} height={300} alt={t('entry.logoIit')} loading="lazy" />}<span>{w.close.iit}</span></li></ul></div>
+          <ul className="lp-partners__logos"><li>{marks.one ? <img src={marks.one} alt="" loading="lazy" /> : <img src="/brand/dc-handicrafts.png" width={642} height={240} alt={w.close.dc} loading="lazy" />}<span>DC Handicrafts</span></li><li aria-hidden="true" className="lp-partners__rule" /><li>{marks.two ? <img src={marks.two} alt="" loading="lazy" /> : <img src="/brand/iit-kharagpur.svg" width={268} height={300} alt={t('entry.logoIit')} loading="lazy" />}<span>{w.close.iit}</span></li></ul></div>
       </section>
     ),
     closing: (
