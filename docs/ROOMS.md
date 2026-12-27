@@ -6,40 +6,53 @@ One line for each room that is packed. It is brought up to date with every room 
 
 The rooms as `museum/scripts/deploy/sources.json` names them. This table is written by `node scripts/deploy/table.mjs write` in `museum/`, and a test compares the two.
 "Works entered" have a place and a label; a visitor sees a work only when its files are proven as well (`museum/scripts/deploy/proven.json`).
-`gong` and `shaft-mouth` are packed but stay closed until their pictures are accepted (`museum/scripts/rooms/waiting.json`).
-The archives of the Lip, of the other storeys' shaft and of the flights of stairs are still being baked.
+A room named in `museum/scripts/rooms/waiting.json` is packed but stays closed until its pictures are accepted. None waits now.
+The shaft of the Fire, House, Voice, Sky and Lamp, and the flights of the Sky and the House are still being made.
 
 <!-- table of the packing: scripts/deploy/table.mjs -->
 | Room | Archive in `metal-baked` | Sum (first 12 signs) | Uploaded (UTC) | Works entered | Places without a work |
 |---|---|---|---|---|---|
-| bidri | `bidri-abd9947-group.zip` | `92efc7d568be` | 2026-12-27 11:50 | 12 |  |
+| bidri | `bidri-abd9947-lists.zip` | `01973901ae20` | 2026-12-27 16:25 | 12 |  |
 | body | `body-18a7c43-eased.zip` | `c0281f4f7cd0` | 2026-12-27 13:11 | 58 |  |
-| brass | `brass-aa2724c.zip` | `5cb7ad237113` | 2026-12-26 07:52 | 11 |  |
-| brass, newer panoramas | `brass-aa2724c-panoramas.zip` | `c2b127efeb30` | 2026-12-27 00:03 |  |  |
+| body-up-east | `body-up-east-50ac3cb.zip` | `cf441e3975c5` | 2026-12-27 15:57 |  |  |
+| body-up-west | `body-up-west-50ac3cb.zip` | `983cb65ab279` | 2026-12-27 15:57 |  |  |
+| brass | `brass-aa2724c-group2.zip` | `63486078b50b` | 2026-12-27 16:52 | 14 |  |
 | bronze | `bronze-017c8ee-group.zip` | `1a0a5c9e732d` | 2026-12-27 11:25 | 35 |  |
 | copper | `copper-6ee3cbb-group.zip` | `4c687097a85e` | 2026-12-27 12:49 | 14 |  |
 | crossings | `crossings-2.zip` | `938c9a617c02` | 2026-12-26 05:20 |  |  |
 | crown | `crown-460a50e-warm.zip` | `877696a8a5c5` | 2026-12-27 11:48 | 12 |  |
 | field | `field-83907fb.zip` | `d7d303c3eb97` | 2026-12-26 19:36 | 49 |  |
 | field, newer panoramas | `field-83907fb-panoramas.zip` | `2a4cb291c34e` | 2026-12-27 00:11 |  |  |
+| field-up-east | `field-up-east-50ac3cb.zip` | `a2ff4fe91fa2` | 2026-12-27 15:58 |  |  |
+| field-up-west | `field-up-west-50ac3cb.zip` | `1c47d67c726b` | 2026-12-27 15:58 |  |  |
 | fire | `fire-caa2140.zip` | `99a956250c2e` | 2026-12-26 12:52 | 9 |  |
+| fire-up-east | `fire-up-east-50ac3cb.zip` | `1f2b0169b72d` | 2026-12-27 15:58 |  |  |
+| fire-up-west | `fire-up-west-50ac3cb.zip` | `96a1d3bb4fa7` | 2026-12-27 15:58 |  |  |
 | gold | `gold-2f74940.zip` | `f2b96623b330` | 2026-12-27 08:19 | 11 |  |
 | gong | `gong-458734c.zip` | `32dee9f793a7` | 2026-12-27 13:36 |  |  |
 | house | `house-6e36c45-north2.zip` | `f8b41449ef65` | 2026-12-27 12:36 | 48 |  |
 | iron | `iron-2007665-arms.zip` | `41b0ec541b9b` | 2026-12-27 15:09 | 14 |  |
 | lamp | `lamp-a85d468-round2.zip` | `6569fc352a74` | 2026-12-26 20:16 | 38 |  |
-| last-steps | `last-steps-39b0b10-ribs.zip` | `a76a9e24fe0c` | 2026-12-27 15:29 |  |  |
+| last-steps | `last-steps-39b0b10-walls.zip` | `c5392ff788d4` | 2026-12-27 16:10 |  |  |
+| lip | `lip-cdc7819-set.zip` | `175472d88ef9` | 2026-12-27 16:56 | 26 | `lip-10`, `lip-12`, `lip-14`, `lip-16`, `lip-31`, `lip-32`, `lip-33`, `lip-34` |
 | market | `market-3661932-counters3.zip` | `1415fdacc187` | 2026-12-27 14:49 | 87 |  |
 | market, newer panoramas | `market-3661932-panoramas.zip` | `805fbccdce3c` | 2026-12-27 00:09 |  |  |
+| market-up-east | `market-up-east-50ac3cb.zip` | `6593223e4a8c` | 2026-12-27 15:58 |  |  |
+| market-up-west | `market-up-west-50ac3cb.zip` | `5d68416ee22a` | 2026-12-27 15:58 |  |  |
 | mouth-up-east | `mouth-up-east-6deb5ea.zip` | `ed8f4e552c3e` | 2026-12-27 14:52 |  |  |
 | mouth-up-west | `mouth-up-west-6deb5ea.zip` | `73a859d5df80` | 2026-12-27 14:52 |  |  |
-| outside | `outside-2.zip` | `7d628afe6695` | 2026-12-26 05:19 |  |  |
-| round | `round-d16d741.zip` | `7a4599152813` | 2026-12-26 23:18 | 9 |  |
-| shaft-mouth | `shaft-mouth-dd117a6-2.zip` | `771977e379e0` | 2026-12-26 23:36 |  |  |
+| outside | `outside-2-lip.zip` | `2fec19552d89` | 2026-12-27 13:54 |  |  |
+| round | `round-d16d741.zip` | `7a4599152813` | 2026-12-26 23:18 | 10 |  |
+| shaft-body | `shaft-body-458734c-2.zip` | `5fbfef4cd7ba` | 2026-12-27 15:54 |  |  |
+| shaft-field | `shaft-field-458734c-2.zip` | `2538da8b0205` | 2026-12-27 16:54 |  |  |
+| shaft-market | `shaft-market-458734c-2.zip` | `b4d8c71a0e5b` | 2026-12-27 14:45 |  |  |
+| shaft-mouth | `shaft-mouth-dd117a6-3.zip` | `5cc84aa32b8a` | 2026-12-27 14:45 |  |  |
 | silver | `silver-d561fb5-group.zip` | `eb1a08595e97` | 2026-12-27 13:26 | 23 |  |
 | sky | `sky-bdaf7cb.zip` | `ee29dff880a0` | 2026-12-27 09:41 | 31 |  |
 | thread | `thread-7bdfe11-round-check-open.zip` | `d5071474382a` | 2026-12-27 00:16 | 15 |  |
 | voice | `voice-8fb80bb-clock.zip` | `ee96e811a28f` | 2026-12-27 15:36 | 48 |  |
+| voice-up-east | `voice-up-east-50ac3cb.zip` | `679572c3bbbe` | 2026-12-27 15:58 |  |  |
+| voice-up-west | `voice-up-west-50ac3cb.zip` | `d3ddd214372d` | 2026-12-27 15:58 |  |  |
 <!-- end of the table -->
 
 ## Light on the metal
