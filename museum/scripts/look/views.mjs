@@ -55,6 +55,7 @@ for (const room of rooms) {
     await p.waitForFunction(() => window.__museum?.store.getState().phase === 'entered', { timeout: 420000, polling: 500 })
     p.on('console', (m) => { if (/shader|program|GLSL/i.test(m.text())) { wrong++; console.log(`WRONG ${room}: ${m.text().slice(0, 1500)}`) } }); await p.evaluate(() => { window.__museum.engine.gl.debug.checkShaderErrors = true })
     const go = (v) => p.evaluate((q, fov) => { const e = window.__museum.engine; e.teleport(q.x, q.z, q.yaw, q.pitch, q.y); e.fov = fov; if (q.gong) e.gong.set(q.gong); if (q.room === 'crown') { const g = e.gong; g.at = g.to = g.stops.length; g.y = g.dock; g.v = g.dy = g.gate = 0; g.state = 'open' } }, v, (2 * Math.atan(Math.tan((v.fov * Math.PI) / 360) / (W / H)) * 180) / Math.PI)
+    if (process.env.VIEWS) await p.addStyleTag({ content: 'body *:not(:has(canvas)):not(canvas) { visibility: hidden !important }' }) // only the room
     await go(first)
     for (const v of all.filter((q) => q.room === room)) {
       await go(v); if (v.coming) await p.evaluate((id) => { window.__museum.engine.scene.traverse((m) => { if (m.userData.dusk === id) Object.defineProperty(m.material.uniforms.uDusk, 'value', { get: () => 1, set() {}, configurable: true }) }) }, v.coming) // a doorway as it is while the room behind it is still on its way

@@ -11,9 +11,9 @@ float at(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract(
 float cloud(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(at(i),at(i+vec2(1,0)),f.x),mix(at(i+vec2(0,1)),at(i+1.),f.x),f.y);}
 vec3 metal(vec3 P,vec3 n,vec2 p){
 vec3 v=normalize(cameraPosition-P),l=uLamp-P;float d=dot(l,l);l=normalize(l);vec3 h=normalize(l+v),r=reflect(-v,n);p+=9.;
-float m=.5*cloud(p*2.3)+.3*cloud(p*7.1)+.2*cloud(p*23.),a=mix(.42,.30,m),nl=max(dot(n,l),0.),nh=max(dot(n,h),0.),q=nh*nh*(a*a-1.)+1.,shine=a*a/(3.1416*q*q)*.25;
-vec3 bronze=mix(vec3(.27,.155,.07),vec3(.64,.41,.20),smoothstep(.2,.8,m)),room=mix(vec3(.030,.020,.012),vec3(.105,.070,.042),smoothstep(-.5,.9,r.y));
-return give(uKeep*bronze*(room+vec3(1.,.76,.50)*nl/(d+.4)*(.9*shine+.22))).rgb;}
+float m=.28*cloud(p*2.3)+.30*cloud(p*9.1)+.24*cloud(p*31.)+.18*cloud(p*vec2(140.,9.)),a=mix(.42,.30,m),nl=max(dot(n,l),0.),nh=max(dot(n,h),0.),q=nh*nh*(a*a-1.)+1.,shine=a*a/(3.1416*q*q)*.25;
+vec3 bronze=mix(vec3(.36,.215,.10),vec3(.62,.40,.195),smoothstep(.25,.75,m)),room=mix(vec3(.046,.030,.018),vec3(.115,.077,.046),smoothstep(-.5,.9,r.y));
+return give(uKeep*bronze*(room+vec3(1.,.76,.50)*nl*(.9*shine/(d+.4)+.36/(d+1.4)))).rgb;}
 `
 const FS = `${HEAD}${METAL}in vec3 vP,vN;in vec2 vUv;out vec4 o;void main(){o=vec4(metal(vP,normalize(vN),vUv),1.);}`
 /* The plate before a room that is still coming is flat: its two leaves, their frames and sunken panels, are only drawn on it, in the measures of the real ones. */
