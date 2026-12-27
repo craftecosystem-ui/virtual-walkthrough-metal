@@ -169,7 +169,7 @@ export const EVERY_STATION: Station[] = [
   // the anvil of the smithy in the Fire (outbox/9/scenes/rooms/fire/places.py, strike)
   { id: 'game-strike', kind: 'game', zone: 'fire', x: 6.36, z: -17.48, y: -9, yaw: 200, r: 0.55, name: 'Strike', line: 'Make an iron hook at the anvil and hang a lantern on it.' },
   // the other seven places of work, each at the bench that is built for it (outbox/9/scenes/rooms/fire/layout.py, STANDS). A game is joined by its line in games/Panel.tsx and by taking `waits` away here
-  { id: 'game-pour', kind: 'game', zone: 'fire', x: 13.85, z: 0, y: -9, yaw: 90, r: 1.5, name: 'Pour', line: 'Melt the metal and fill a mould.', waits: true },
+  { id: 'game-pour', kind: 'game', zone: 'fire', x: 13.85, z: 0, y: -9, yaw: 90, r: 1.5, name: 'Pour', line: 'Melt the metal and fill a mould.' },
   { id: 'game-raise', kind: 'game', zone: 'fire', x: 15.65, z: -10.19, y: -9, yaw: 240, r: 0.7, name: 'Raise', line: 'Hammer a flat sheet into a vessel.', waits: true },
   { id: 'game-chase', kind: 'game', zone: 'fire', x: 17.91, z: -3.26, y: -9, yaw: 260, r: 0.9, name: 'Chase', line: 'Bring a pattern out of a sheet, from both sides.', waits: true },
   { id: 'game-thread', kind: 'game', zone: 'fire', x: 18.33, z: 3.18, y: -9, yaw: 280, r: 0.75, name: 'Lay the thread', line: 'Lay threads of wax on a core of clay.', waits: true },

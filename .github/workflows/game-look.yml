@@ -3,8 +3,8 @@ name: game look
 
 on:
   push:
-    branches: ['game-*']
-    paths: ['.github/workflows/game-look.yml', 'museum/scripts/look/game.mjs', 'museum/src/metal/games/**', 'museum/app/landing/**']
+    branches: ['game-*', 'games-*']
+    paths: ['.github/workflows/game-look.yml', 'museum/scripts/look/*.mjs', 'museum/src/metal/games/**', 'museum/app/landing/**']
 
 permissions:
   contents: read
@@ -44,7 +44,7 @@ jobs:
       - if: always() && matrix.run == 'check'
         run: npm run build
       - if: matrix.run == 'play'
-        run: node scripts/look/game.mjs "$RUNNER_TEMP/out" medium
+        run: node scripts/look/game.mjs "$RUNNER_TEMP/out/strike" medium && node scripts/look/pour.mjs "$RUNNER_TEMP/out/pour" medium
       - if: always() && matrix.run == 'play'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
