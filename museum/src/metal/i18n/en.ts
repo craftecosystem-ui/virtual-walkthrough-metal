@@ -259,6 +259,7 @@ export const en = {
   'work.stone': 'Material',
   'work.unconfirmed': 'From the workshop’s own collection. Its metal, maker and date are not stated here because the workshop has not confirmed them yet.',
   'work.size.unknown': 'Shown {shown} tall. Its real size is not stated by the source.',
+  'work.permission': 'Shown by permission of the owner',
   'work.size.real': 'Shown at its real size, {real} tall.',
   'work.size.scaled': '{real} tall in life. Shown at {k} times that size.',
   'work.source': 'Original scan',
