@@ -29,23 +29,23 @@
  },
  "totals": {
   "far": {
-   "works": 410,
-   "triangles": 1632297,
-   "bytes": 77446892,
+   "works": 418,
+   "triangles": 1664694,
+   "bytes": 78792812,
    "pictureMemoryMB": 415.2,
    "pictureMemoryOf": 136
   },
   "near": {
-   "works": 410,
-   "triangles": 32619632,
-   "bytes": 936782600,
+   "works": 418,
+   "triangles": 33154329,
+   "bytes": 950381020,
    "pictureMemoryMB": 6426.5,
    "pictureMemoryOf": 136
   },
   "full": {
-   "works": 410,
-   "triangles": 106262158,
-   "bytes": 2946474156,
+   "works": 418,
+   "triangles": 107266932,
+   "bytes": 2987480888,
    "pictureMemoryMB": 24743.4,
    "pictureMemoryOf": 136
   }
@@ -33075,7 +33075,7 @@
    "sizeAsStated": null,
    "sizeFrom": "estimated: height 80 cm with the foot",
    "sizeNote": "The page tells no size. The size is an estimate from like pieces.",
-   "sacred": false,
+   "sacred": true,
    "worship": false,
    "game": false,
    "weapon": false,
@@ -33155,7 +33155,7 @@
    "sizeAsStated": null,
    "sizeFrom": "estimated: height 20 cm",
    "sizeNote": "The size is estimated.",
-   "sacred": false,
+   "sacred": true,
    "worship": false,
    "game": false,
    "weapon": false,

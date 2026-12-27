@@ -774,6 +774,20 @@ def lac(me, name, table, wide=2.4, high=2.4, px=.0012, seed=83, shade=None, colo
     save(me, name, t, c * (1 - .84 * k)[..., None], rough + .10 * (rub - .5) + .06 * (grain - .5) + .12 * k + .2 * joint, np.zeros_like(h), h.astype(np.float32), table, f0=.04)
 
 
+def wood(me, name, table, wide=.36, high=.72, px=.00036, seed=61):
+    """Dark heartwood of a bench that many hands have used: the grain runs along v, narrow year rings brown in brown, short fine pores, a silky shine; oil and wear lie on it in clouds. No metal."""
+    t = Tile(wide, high, px, seed)
+    drift, slow = t.noise(.14, 1, 7), t.noise(.05, 2, 14)
+    ring = lambda n, d: .5 + .5 * np.sin(TAU * (n * t.x / t.w + d * (drift - .5) + .8 * (slow - .5)))
+    year = ring(46, 7) ** 2.2  # about eight millimetres from one to the next
+    thin = ring(131, 13)
+    pore = smooth(.70, .90, t.noise(.0011, 3, 14, 1)) * (.35 + .65 * year)
+    cloud, fine, broad = t.noise(.17, 4), t.noise(.0022, 5, 16), t.noise(.10, 6, 4)
+    c = mix(V(.128, .060, .029), V(.078, .034, .017), .55 * year + .12 * thin + .22 * broad)
+    c = c * (1 + .16 * (fine - .5))[..., None] * (1 - .32 * pore)[..., None] * (.84 + .32 * cloud)[..., None]
+    save(me, name, t, c, .38 + .14 * (cloud - .5) + .08 * (fine - .5) + .10 * pore, np.zeros_like(cloud), (-.00004 * pore + .000012 * (year - .5) + .00018 * (cloud - .5)).astype(np.float32), table, f0=.045)
+
+
 def slabs(me, name, table, size=1.2, seed=55):
     """The floor: dark stone, cut in slabs and polished; fine grain, thin veins, narrow joints. No metal."""
     t = Tile(2 * size, 2 * size, .0012, seed)
@@ -831,11 +845,12 @@ def body(q):
     hammered(me, "b-top", "dim", q, .8, .05, .00010, px=.0010, seed=14, old=(.2, .8), rough=(.26, .36, .5))
     petals(me, "b-petals", q, "silver", "dim")
     slabs(me, "b-floor", q)
+    wood(me, "b-wood", q)
     flat(me, "b-lit", q, (1.0, .80, .60), .30, 1, (.9, .62, .38))
     flat(me, "b-glow", q, (.9, .8, .7), .4, 0, (22, 17, 11))
 
 
-NAMES = {"body": ["b-tin", "b-coil", "b-worn", "b-solder", "b-wall", "b-shade", "b-rope", "b-vault", "b-stalk", "b-cradle", "b-felt", "b-pale", "b-linen", "b-mirror", "b-wire", "b-gold", "b-silver", "b-brass", "b-bronze", "b-line", "b-stand", "b-top", "b-petals", "b-floor", "b-lit", "b-glow"], "sky": ["s-night", "s-dusk", "s-deep", "s-face", "s-milk", "s-star", "s-scale", "s-brass", "s-bronze", "s-lapis", "s-silver", "s-gold", "s-moons", "s-line", "s-floor", "s-petals", "s-trough", "s-bossed", "s-stand", "s-top", "s-lit", "s-glow", "s-cool", "s-sun"], "voice": ["v-horn", "v-bell", "v-tube", "v-draw", "v-cone", "v-boss", "v-pale", "v-leaf", "v-throat", "v-felt", "v-garland", "v-wall", "v-old", "v-gold", "v-bronze", "v-brass", "v-petals", "v-trough", "v-wave", "v-gong", "v-disc", "v-pipe", "v-dark", "v-deep", "v-vault", "v-floor", "v-line", "v-bossed", "v-stand", "v-top", "v-lit", "v-cool", "v-glow"]}
+NAMES = {"body": ["b-tin", "b-coil", "b-worn", "b-solder", "b-wall", "b-shade", "b-rope", "b-vault", "b-stalk", "b-cradle", "b-felt", "b-pale", "b-linen", "b-mirror", "b-wire", "b-gold", "b-silver", "b-brass", "b-bronze", "b-line", "b-stand", "b-top", "b-petals", "b-floor", "b-wood", "b-lit", "b-glow"], "sky": ["s-night", "s-dusk", "s-deep", "s-face", "s-milk", "s-star", "s-scale", "s-brass", "s-bronze", "s-lapis", "s-silver", "s-gold", "s-moons", "s-line", "s-floor", "s-petals", "s-trough", "s-bossed", "s-stand", "s-top", "s-lit", "s-glow", "s-cool", "s-sun"], "voice": ["v-horn", "v-bell", "v-tube", "v-draw", "v-cone", "v-boss", "v-pale", "v-leaf", "v-throat", "v-felt", "v-garland", "v-wall", "v-old", "v-gold", "v-bronze", "v-brass", "v-petals", "v-trough", "v-wave", "v-gong", "v-disc", "v-pipe", "v-dark", "v-deep", "v-vault", "v-floor", "v-line", "v-bossed", "v-stand", "v-top", "v-lit", "v-cool", "v-glow"]}
 
 
 def table(me):

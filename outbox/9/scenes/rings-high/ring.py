@@ -133,6 +133,8 @@ class Room:
 
     sides = 12  # corners of the round lamps
 
+    rims = True  # finer light on rims; steps.py turns it off for a bake that was made before
+
     def __init__(self, me):
         self.pre, self.me, self.rows, self.part, self.lamps, self.stands, self.guests, self.spots, self.tie = "v-", me, [], "east", [], {}, [], {}, "."
 
@@ -232,7 +234,7 @@ class Room:
         B = np.cross(t, A)
         g = np.linspace(0, TAU, n + 1)[None, :, None]
         r = np.broadcast_to(np.asarray(r, float), (len(C),))
-        if self.back and .02 < r.max() < .15:  # a rim: finer light, and its border underneath instead of along the top; whole steps, so that its corners stay
+        if self.back and self.rims and .02 < r.max() < .15:  # a rim: finer light, and its border underneath instead of along the top; whole steps, so that its corners stay
             g, dens = g + TAU * (n // 2) / n, dens * (3 if dens < .8 else 1)
         N = np.cos(g) * A[:, None] + np.sin(g) * B[:, None]
         P = C[:, None] + r[:, None, None] * (np.cos(g) * A[:, None] * flat + np.sin(g) * B[:, None])
@@ -293,7 +295,7 @@ class Room:
         return out
 
     def export(self, table, size=2048, more=None, near=(), far=None, few=None, middle=None, coarse=None, **info):
-        """near: skins thinned by less than a millimetre, or a function that gives (metres, degrees) for a piece. middle: (a function that gives (metres, degrees) for a piece, from, to): between these distances the parts with a number in their name are drawn thinned like this, further off as in the far model. coarse: as near, for the far model. far: pieces that the far model leaves out; None: no far model. few: skin -> what takes the place of a piece of it there."""
+        """near: skins thinned by less than a millimetre, or a function that gives (metres, degrees) for a piece, from who drew it and, if it asks for them, its points. middle: (a function that gives (metres, degrees) for a piece, from, to): between these distances the parts with a number in their name are drawn thinned like this, further off as in the far model. coarse: as near, for the far model. far: pieces that the far model leaves out; None: no far model. few: skin -> what takes the place of a piece of it there."""
         import web as shared
         out = OUT / self.me
         out.mkdir(parents=True, exist_ok=True)
@@ -305,7 +307,7 @@ class Room:
         for k, (part, skin, P, N, T, L, I, dens, who) in enumerate(self.rows):
             q = (P, N, T, shared.light(L, charts[k], at[k], size), I)
             raw.setdefault((part, skin), []).append(q)
-            got.setdefault((part, skin), []).append(thinner(shared, q, *near(who)) if callable(near) else thinner(shared, q, .0007, 16) if skin in near else q)
+            got.setdefault((part, skin), []).append(thinner(shared, q, *(near(who, P) if near.__code__.co_argcount > 1 else near(who))) if callable(near) else thinner(shared, q, .0007, 16) if skin in near else q)
         mesh = {f"{s}{self.tie}{p}": (s, *shared.order(shared.weld(v))) for (p, s), v in sorted(got.items())}
         shared.glb((PICS(self.me) if WORK else out) / "room.glb", mesh)
         if more:
@@ -331,15 +333,19 @@ class Room:
             for part, skin, *_, who in self.rows:
                 k = i[part, skin] = i.get((part, skin), -1) + 1
                 half.setdefault((part, skin), []).append(thinner(shared, raw[part, skin][k], *middle[0](who)))
+            pieces = half
             half = {f"{s}{self.tie}{p}": (s, *shared.order(shared.weld(v))) for (p, s), v in sorted(half.items())}
             shared.glb((PICS(self.me) if WORK else out) / "middle.glb", half)
+            if more:
+                ways((PICS(self.me) if WORK else out) / "middle.glb", more(self, half, pieces))
             box = {}
             for part, skin, P, *_ in self.rows:
                 if part[-1].isdigit():
                     a, d = np.degrees(np.arctan2(P[:, 0], -P[:, 2])) % 360, np.hypot(P[:, 0], P[:, 2])
                     b = box.setdefault(part, [360, 0, 99, 0])
                     box[part] = [min(b[0], a.min()), max(b[1], a.max()), min(b[2], d.min()), max(b[3], d.max())]
-            steps = [dict(part=k, sector=[round(float(v), 2) for v in b], near=middle[1], middle=middle[2]) for k, b in sorted(box.items())]
+            nearer = middle[3] if len(middle) > 3 else {}  # a rich part may change sooner
+            steps = [dict(part=k, sector=[round(float(v), 2) for v in b], near=nearer.get(k, middle[1]), middle=middle[2]) for k, b in sorted(box.items())]
             for at_ in {out, PICS(self.me)}:
                 (at_ / "steps.json").write_text(json.dumps(steps, indent=1), encoding="utf-8")
             info |= {"middle": "middle.glb", "steps": "steps.json"}

@@ -18,11 +18,11 @@ One line for each room of the plan. It is brought up to date with every room tha
 | Silver | `silver-d561fb5` | 10 | 1 (place 11, its bottle is on the way) |
 | Fire | `fire-caa2140` | 9 | none |
 | House | `house-6e36c45-north`: the bake with the north hall put in, for two lions and the brass of a household; with the skins `house-6e36c45-skins` | 45 | 3 (east 11 and 13, west 4) |
-| Body | `body-18a7c43` | 56, on 55 stands | 3 (west 8, 10 and 12) |
+| Body | `body-18a7c43-group`: the bake with a jeweller's bench put in, whose forms are modelled for the museum. 333,281 triangles near, at most 147,261 in one view | 59, on 58 stands | 3 (west 8, 10 and 12) |
 | Lamp | `lamp-a85d468-round2`, with the skins `lamp-a85d468-skins` | 38, two of them on one stand | none |
-| Crown | `crown-460a50e-sewn`, with the skins `crown-460a50e-skins` | 12 | 1 (the bo bell, held back) |
+| Crown | `crown-460a50e-warm`: the bake with a floor that mirrors a little more warmth, with the skins `crown-460a50e-skins` | 12 | 1 (the bo bell, held back) |
 | Sky | `sky-bdaf7cb`, with the skins `sky-bdaf7cb-skins`; now with its south hall. 132,682 triangles near, at most 69,919 in one view | 31, two of them on one stand | none |
-| Voice | `voice-8fb80bb-round`, with the skins `voice-8fb80bb-skins` | 42 | 1 (west 8, kept for a clock) |
+| Voice | `voice-8fb80bb-group`: the bake with horns, bells and gongs by the east door put in, modelled for the museum; with the skins `voice-8fb80bb-skins`. 318,061 triangles near, at most 138,797 in one view; 41,344 far | 47 | 1 (west 8, kept for a clock) |
 | Market | `market-3661932-round3`, with the skins `market-3661932-skins` and the panoramas `market-3661932-panoramas` | 39, on 21 stands | 7 (east 9 and 12, west 8, 9, 11 and 12, and the south hall) |
 | Field | `field-83907fb`, with the panoramas `field-83907fb-panoramas` | 49 | none |
 | Round | `round-d16d741`, with the skins `round-d16d741-skins`; opens when its works are proved | 0 | 9 |
@@ -40,7 +40,7 @@ Archives of panoramas hold only the files `cap-*.npy`; they are laid over those 
 - **Two images move, so that nobody walks above them.** The list of works already has the new places; the finished rooms still show the old ones until both swaps are made. Both are made before the museum opens.
   - Krishna as a child (`00263509`) goes from `voice-east-2` to `lamp-east-6`, and St Fillan's bell (`11c7bd3d`) from there to `voice-east-2`.
   - The Naga-Enthroned Buddha (`de8310ea`) goes from `lamp-west-13` to `lamp-west-14`, on a base that brings its face to about 1.7 m, with the light it has now. The ding censer (`1034cd8e`) goes to `lamp-west-13`.
-- **Groups in finished rooms:** a group of furniture may be put into a finished room without baking the room again (`scenes/rooms/add/`; its tool `graft.py` follows when the last fixes are joined). Bronze and the north hall of the House are the first two. One group per room, each only after its pictures are accepted.
+- **Groups in finished rooms:** a group of furniture may be put into a finished room without baking the room again (`scenes/rooms/add/`; its tool `graft.py` follows when the last fixes are joined). Bronze, the north hall of the House, Bidri, the Voice and the Body have theirs. One group per room, each only after its pictures are accepted.
 
 ## Light on the metal
 
@@ -63,11 +63,11 @@ the light that the lamps themselves send to the metal of the room; light thrown 
 | Silver | 89 | 58 | 23 | 64 % in the bake | 0 | use the list `rooms/silver/beams-d561fb5.json` (66 lamps): horn, tureen and goblet were too dark in the bake |
 | Fire | 101 | 68 | 0 | 48 % | 0 | |
 | House | 372 | 154 | 0 | 97 % in the bake | 0 | use the list `rooms/house/beams.json` (389 lamps): seventeen more for the works on east 6, 8, 18, 22, 23 and 24, which came after the bake; not yet seen in the program |
-| Body | 253 | 249 | 0 | 14 % in the bake, 0 with the list | 0 | use the list `rooms/body/beams.json`: 99 lamps have another strength than in the bake, set by reckoning after the drawings and not yet seen in the program |
+| Body | 289 | not reckoned anew (249 of 253 before the group) | 0 | 14 % in the bake, 0 with the list before the group | 0 | use the list `rooms/body/beams.json`, with the lamps of the bench at its end: 99 lamps have another strength than in the bake, set by reckoning after the drawings and not yet seen in the program |
 | Sky | 214 | 151 | 4 | 9 % in the bake | 0 | for the bake `bdaf7cb` use the list `rooms/sky/beams-bdaf7cb.json` (237 lamps): the proved list, with the 27 lamps of the south hall at its end. The shares here were measured for `7b4d315` |
 | Market | 364 | 170 | 0 | 83 % in the bake | 0 | use the list `rooms/market/beams.json`: weaker lamps on two pale works |
 | Lamp | 530 | 526 | 0 | 9 % | 0 | use the list `rooms/lamp/beams.json`: three lamps on two works are mended |
-| Voice | 524 | 508 | 0 | about 23 % in the bake, 0 with the list | 0 | the list `rooms/voice/beams.json` lets the 16 hall lamps gleam as well and is quieter on the iron bell of Celle |
+| Voice | 560 | not reckoned anew (508 of 524 before the group) | 0 | about 23 % in the bake, 0 with the list before the group | 0 | the list `rooms/voice/beams.json` has the lamps of the group at its end, lets the 16 hall lamps gleam as well and is quieter on the iron bell of Celle |
 | Crown | 52 | 52 | 0 | 0 | 0 | |
 | Field | 329 | 105 | 0 | 99 % | 0 | use the list `rooms/field/beams.json`: 86 lamps have another strength than in the bake, set by reckoning; not final, it is measured again in the program |
 

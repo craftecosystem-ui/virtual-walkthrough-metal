@@ -25,8 +25,8 @@ def turned(self, skin, prof, at=(0, 0, 0), n=24, axis=(0, 1, 0), *a, **k):
     return whole(self, skin, prof, at, n, axis, *a, **k)
 
 
-def edges(P, N, I):
-    of, mid, bend, beside, apart, many = curve(P, N, I)
+def edges(P, N, I, *more):
+    of, mid, bend, beside, apart, many = curve(P, N, I, *more)
     r = facets.weld(P)
     at = np.zeros((r.max() + 1, 3))
     at[r] = P
@@ -57,5 +57,5 @@ if __name__ == "__main__":
     print(len(found), "drums and dishes")
     facets.edges = edges
     near = [v for x, z, w in found.values() for v in ("--near", f"{x},{z},{w + .012:.3f}")]
-    sys.argv[1:] = [*sys.argv[1:3], "--mesh", "v-bronze.*,v-felt.*,v-brass.*,v-pale.*,v-gold.*", *near, *sys.argv[3:]]
+    sys.argv[1:] = [*sys.argv[1:3], "--mesh", "v-bronze[.@]*,v-felt[.@]*,v-brass[.@]*,v-pale[.@]*,v-gold[.@]*", *near, *sys.argv[3:]]
     facets.main()

@@ -8,7 +8,7 @@ gives 30 a second.
 | Part | Budget |
 |---|---:|
 | A bell from inside | 120,000; with their groups of furniture Copper 162,000 and Brass 170,000 |
-| The same bell from its neighbours or from the bridge | aim 24,000, at most 33,000 for now; the Voice ring 40,000 |
+| The same bell from its neighbours or from the bridge | aim 24,000, at most 33,000 for now; the Voice ring 41,400 |
 | Half a ring | 70,000 |
 | The Round | 150,000 with its group of furniture |
 | Shaft wall, gong, post | 70,000, 30,000, 24,000 |
@@ -21,8 +21,8 @@ close before the eyes. The chain and gate, where 66 works are counted from afar,
 
 These are the design's figures. `room-check.mjs` turns red when a bell has more than 132,000 triangles or its far shapes
 more than 33,000 (the aim stays 24,000). Gold may have 240,000 near by as long as no view draws more than 150,000 of them. With their groups Copper may have 162,000 near by and Brass 170,000, and one view may draw all of it.
-With their groups Silver may have 131,000 and Sky 150,000, and no single view there may draw more than 120,000. For rooms made of several halves it has wider limits, written in the file. The Field and the Body
-may have 300,000 near by, both halves together, as long as no view draws more than 150,000 of them at once. The Market may have
+With their groups Silver may have 131,000 and Sky 150,000, and no single view there may draw more than 120,000. For rooms made of several halves it has wider limits, written in the file. The Field may
+have 300,000 near by, the Voice 320,000 and the Body 335,000 with their groups, both halves together, as long as no view draws more than 150,000 of them at once. The Market may have
 360,000, for its rounder vessels, and no single view more than 150,000. The House may have 292,000 with its
 north hall, and no single view more than 150,000.
 
@@ -52,9 +52,9 @@ The number of lamps is not limited: the museum melts all of them into one grid w
 
 | Shape of a work | Triangles on average | All works together |
 |---|---:|---:|
-| From afar | 3,981 | 77 MB |
-| From near | 79,560 | 937 MB |
-| Right before the eyes | 259,176 | 2,946 MB |
+| From afar | 3,983 | 79 MB |
+| From near | 79,317 | 950 MB |
+| Right before the eyes | 256,619 | 2,987 MB |
 
 <!-- /works:weight -->
 

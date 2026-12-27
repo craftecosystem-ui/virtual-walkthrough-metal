@@ -10,6 +10,7 @@ from scipy.spatial import ConvexHull
 import horns as H
 from measure import settle
 import leaves
+import groups
 import skins
 from parts import *
 from ring import A0, A1, Room, plan, pt, r3, smooth, soften, unit
@@ -592,6 +593,8 @@ def gallery(R, west):
         HELD.append((side, f"{'great horn' if west else 'gong'} {i + 1}", F[np.hypot(F[..., 0], F[..., 2]).max(1) < outer(c) - .02]))
     hanging(R)
     sheaves(R, side)
+    if not west:  # everyday forms, modelled
+        groups.voice(R, sys.modules[__name__])
     mid = lambda a: (inner(a) + outer(a)) / 2
     for i, a in enumerate((20, 31, 82, 98, 149, 160)):
         x, _, z = pt(mid(a), a, 0)
@@ -680,8 +683,24 @@ def thirds(row):
     return got
 
 
+SPAN = 18  # degrees round the ring that change together with distance
+
+
+def near_by(row):
+    """What stands on the floor belongs to a part of its own stretch of the ring; walls, vault and what runs a long way stay with their third."""
+    part, skin, P = row[:3]
+    a, r = np.degrees(np.arctan2(np.abs(P[:, 0]), -P[:, 2])), np.hypot(P[:, 0], P[:, 2])
+    if part in ("north", "south"):  # the two halls change as a whole
+        return (part + "-1", *row[1:])
+    if part.split("-")[0] not in ("east", "west") or part in ("east-30", "east-31") or np.ptp(a) >= 15:
+        return row
+    free = np.all(r > inner(a) + .3) and np.all(r < outer(a) - .3) and P[:, 1].min() < Y + 2.6
+    return (f"{part.split('-')[0]}-{40 + int(a.mean() // SPAN)}", *row[1:]) if free else row
+
+
 def room():
     R = Room("voice")
+    R.tie = "@"
     R.part, R.hinges, R.hand, R.back, R.sides = "east", [], 1, back("voice"), 28
     gallery(R, False)
     W = Room("w")
@@ -695,8 +714,9 @@ def room():
     R.guests += [{**g, "at": flip(g["at"]), "turn": -g["turn"]} for g in W.guests]
     R.spots |= {k: (i, p * [-1, 1, 1], r) for k, (i, p, r) in W.spots.items()}
     halls(R)
+    R.lamps += R.late  # of the groups of everyday forms
     settle(R, near=.4, seen={"48ced6a3": 1.12, "e5017ef3": .91, "04de2722": .83, "a5b108e3": .85, "1c03f9b5": 1.05, "a29553ec": .6, "zen18946620": 1.5, "zen18949350": .34, "db1b5faa": 1.1})  # as drawn at fbad3a1 and fd8f2bb; the post horn is bare metal, its middle value says little
-    R.rows = [q for r in R.rows for q in thirds(r)]
+    R.rows = [near_by(q) for r in R.rows for q in thirds(r)]
     return R
 
 
@@ -790,6 +810,14 @@ SHOTS |= {
     "ironbell": facing((-2.443, 30.142, 21.184), 156.7, 2.3, .40, 52),
 }
 
+SHOTS |= {
+    "chime": (pt(18.6, 17.5, Y + 1.62), pt(outer(27.) - .5, 28., Y + 1.60), 70),
+    "chime-bells": (pt(outer(27.2) - 1.55, 27.2, Y + 1.64), pt(outer(26.4) - .5, 26.4, Y + 1.74), 62),
+    "chime-horns": (pt(outer(31.8) - 1.6, 31.0, Y + 1.50), pt(outer(32.2) - .5, 32.2, Y + .98), 62),
+    "chime-gongs": (pt(outer(26.0) - 2.2, 25.0, Y + 1.50), pt(outer(26.6) - .8, 26.6, Y + 1.10), 62),
+    "chime-free": (pt(17.9, 34.5, Y + 1.62), pt(*groups.FREE, Y + 1.35), 62),
+}
+
 CAPTURES = [{"file": f"cap-{i + 1}.npy", "at": [round(float(v), 2) for v in p]} for i, p in enumerate((pt(18.6, 38, Y + 1.9), pt(18.4, 88, Y + 1.9), pt(18.6, 140, Y + 1.9), pt(18.6, 322, Y + 1.9), pt(18.4, 272, Y + 1.9), pt(18.6, 220, Y + 1.9), pt(18.2, 0, Y + 2.2), pt(18.2, 180, Y + 2.2), pt(float(outer(59.4)) - 2.6, 59.4, Y + GONG_Y)))]  # before the sheaves, at the height of the mouths; the last before the boss of the gong
 
 
@@ -807,12 +835,13 @@ def wave(R, mesh, got):
             E = np.stack([0 * P[:, 0] + along(p[None])[0], p[1] - P[:, 1], 0 * P[:, 0] + (math.degrees(math.atan2(n[0], -n[2])) % 360) / 360, (P - p) @ n + .5], 1)
             for l, e in zip(np.asarray(L, np.float64), E):
                 look[(round(float(l[0]), 7), round(float(l[1]), 7))] = e
-        _, P, N, T, L, I = mesh[f"v-leaf.{side}"]
-        out[f"v-leaf.{side}"] = np.array([look[(round(float(l[0]), 7), round(float(l[1]), 7))] for l in np.asarray(L, np.float64)])
-        for skin in ("v-horn", "v-garland"):
-            P = mesh[f"{skin}.{side}"][1]
-            a = along(P)
-            out[f"{skin}.{side}"] = np.stack([a, 0 * a, 0 * a, 0 * a + .5], 1)
+        _, P, N, T, L, I = mesh[f"v-leaf{R.tie}{side}"]
+        out[f"v-leaf{R.tie}{side}"] = np.array([look[(round(float(l[0]), 7), round(float(l[1]), 7))] for l in np.asarray(L, np.float64)])
+    for name, q in mesh.items():
+        skin, side = name.split(R.tie)
+        if skin in ("v-horn", "v-garland") and side.split("-")[0] in ("east", "west"):
+            a = along(q[1])
+            out[name] = np.stack([a, 0 * a, 0 * a, 0 * a + .5], 1)
     return out
 
 
@@ -886,6 +915,7 @@ def blocked():
                     Q = clip(Q, m + d * e, d)
             if len(Q) > 2 and ConvexHull(Q).volume > .25 and full(Q, F[..., [0, 2]]) > (.36 if (name, side) == ("horns 1", "west") else .32):  # there the thin end holds too little
                 out.append({"what": f"{name}, {side}", "floor": round(Y, 2), "high": 2.1, "poly": [[round(float(v), 3) for v in p] for p in Q]})
+    out.append({"what": "the large bell on the open floor, east", "floor": round(Y, 2), "high": 2.1, "poly": [[round(float(p[0]), 3), round(float(p[2]), 3)] for p in groups.voice_outline(sys.modules[__name__])]})
     return out
 
 
@@ -900,7 +930,7 @@ def export():
     HELD.clear()
     R = room()
     shades = [{"at": r3(l["at"]), "radius": round(l["size"] / .27, 3)} for l in R.lamps if l["kind"] == "lamp"]  # globes under a shade, for whoever packs the panoramas
-    R.export(skins.table("voice"), more=wave, near=("v-horn", "v-tube", "v-draw", "v-deep", "v-cone", "v-garland", "v-brass", "v-bronze", "v-gold", "v-line", "v-boss", "v-bell", "v-pale"), far=("stay", "lamp", "ferrule", "set_in", "put", "lobes", "bands", "walled", "nailed", "set_in", "based", "placed"), few={"v-leaf": leaf_afar}, coarse=lambda who: (.036, 180) if who in ("drum", "gong", "reed") else (.029, 180), covers=["voice-hall-north", "voice-hall-south", "voice-east", "voice-west"], captures=CAPTURES, shades=shades, blocked=blocked(), parts={f"{s}-{i + 1}": [lo, hi] for s in ("east", "west") for i, (lo, hi) in enumerate(zip((A0, *CUT), (*CUT, A1)))}, hull=HULL,
+    R.export(skins.table("voice"), more=wave, near=("v-throat", "v-horn", "v-tube", "v-draw", "v-deep", "v-cone", "v-garland", "v-brass", "v-bronze", "v-gold", "v-line", "v-boss", "v-bell", "v-pale"), far=("stay", "lamp", "ferrule", "set_in", "put", "lobes", "bands", "walled", "nailed", "set_in", "based", "placed"), few={"v-leaf": leaf_afar}, middle=(lambda who: (.0035, 50) if who in groups.FINE else (.007, 75), 6, 18, {"east-30": 4.5, "east-31": 4}), coarse=lambda who: (.036, 180) if who in ("drum", "gong", "reed") else (.029, 180), covers=["voice-hall-north", "voice-hall-south", "voice-east", "voice-west"], captures=CAPTURES, shades=shades, blocked=blocked(), hull=HULL,
                   shots=[dict(name=k, eye=r3(e), at=r3(a), fov=f) for k, (e, a, f) in SHOTS.items()])
 
 

@@ -25,14 +25,14 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Gold Bell | 11 | 5 | 6 | 0 |
 | Lamp | 38 | 29 | 9 | 24 |
 | The Dancer, crown | 12 | 12 | 0 | 6 |
-| House | 45 | 26 | 19 | 6 |
+| House | 45 | 26 | 19 | 8 |
 | Market | 11 | 8 | 3 | 0 |
 | Field | 49 | 26 | 23 | 0 |
 | Fire | 9 | 6 | 3 | 0 |
-| Body | 56 | 24 | 32 | 0 |
+| Body | 59 | 26 | 33 | 0 |
 | Sky | 31 | 22 | 9 | 0 |
-| Voice | 42 | 11 | 31 | 13 |
-| **All** | **410** | **238** | **172** | **72** |
+| Voice | 47 | 13 | 34 | 14 |
+| **All** | **418** | **242** | **176** | **75** |
 
 <!-- /works:count -->
 
@@ -220,6 +220,10 @@ Name the author, link the licence, say what was changed. These are the works und
 | House | [Temple lion](https://sketchfab.com/3d-models/2f2e5cb55cc947e18050e2574ce7fe57) | Collaboration, Arts, & Technology LAB / CatLAB | University of New Hampshire Museum of Art |
 | House | [Lock in the shape of a scorpion](https://zenodo.org/records/10222187) | aniazu | Owner not named |
 | House | [Betel nut cutter](https://sketchfab.com/3d-models/3b312864b0d74ee49853a8e6a82056fe) | OVROO | Owner not named |
+| Voice | [Prayer bell with a handle](https://sketchfab.com/3d-models/0e38f4e9fecb4dd49f7e4aa00fcc121d) | Frank McMains | Owner not named |
+| Voice | [Bell with leaves and flowers](https://archive.org/details/thingiverse-4060290) | Freekhitman | Owner not named |
+| Voice | [Singing bowl from Nepal](https://sketchfab.com/3d-models/80f09dd8b3d34005b3625823091978af) | Anna Zuber | Owner not named |
+| Body | [Collar of many rows](https://sketchfab.com/3d-models/cba35793f55347b8b32a6778d52cd7e0) | Perspectiv | Owner not named |
 
 <!-- /works:by -->
 

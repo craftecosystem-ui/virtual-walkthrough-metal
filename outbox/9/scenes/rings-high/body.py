@@ -1,9 +1,11 @@
 """Body: how metal holds on to us. East: one great clasp, its spring, bow, pin and catch; behind the catch the ornaments of someone who is not there. West: the envelope only, until the east is accepted."""
 import json
 import math
+import sys
 
 import numpy as np
 
+import groups
 import skins
 from clasp import UP, Clasp, Wearer, clasp, pinway, wearer, ball, bar
 from measure import settle
@@ -236,7 +238,7 @@ FREE = [
 # What is flat leans on a leaf and stands on two hooks: stand, work, bearing, height, size, times, brightness, how high its edge lies above its lowest point where the hooks are (share of its height).
 LEAN = [
     ("body-west-15", "58a73c02", 101.45, 1.40, (.0540, .1550, .0300), 0, .063, .0),
-    ("body-west-20", "62b95f1a", 145.70, 1.40, (.0860, .1760, .0090), 0, .08, .0),
+    ("body-west-20", "62b95f1a", 145.70, 1.40, (.0860, .1760, .0090), 0, .08, .546),  # its handle is slim: the hooks carry the disc
     ("body-west-21", "7c42c53b", 154.55, 1.40, (.1020, .0260, .0140), 3, .30, .0),
     ("body-west-22", "36c682be", 163.40, 1.40, (.0280, .0430, .0190), 3, .30, .0),
     ("body-east-25", "55f80738", 124.0, 1.40, (.0800, .0640, .0070), 0, .35, .086),
@@ -702,6 +704,7 @@ def gallery(R, west):
     lights(R)
     straight(R, SISTER)
     shown(R, FAMILY)
+    groups.body(R, sys.modules[__name__])  # everyday forms, modelled
     coming(R, "east")
 
 
@@ -734,7 +737,12 @@ def near_by(row):
     for no, (bearing, ring) in ALONE.items():
         if row[0] == "west" and np.all(np.hypot(*(row[2] * [-1, 1, 1] - pt(ring, bearing, 0))[:, [0, 2]].T) < .42):
             return (f"west-place-{no}", *row[1:])
-    return row if row[0] not in ("east", "west") or np.ptp(a) >= 15 else (f"{row[0]}-{1 + int(a.mean() // SPAN)}", *row[1:])
+    if row[0] not in ("east", "west") or np.ptp(a) >= 15:
+        return row
+    if row[0] == "east" and np.linalg.norm(row[2][:, [0, 2]] - WEAR[[0, 2]], axis=1).max() < 2.2:  # who is not there: 50,000 triangles, near only to whoever is near
+        return ("east-31", *row[1:])
+    r = np.hypot(row[2][:, 0], row[2][:, 2])  # what stands on the floor apart from what lies on the walls, for the program measures from the box round all that belongs together
+    return (f"{row[0]}-{(40 if INNER + .6 < r.min() and r.max() < OUTER - .4 else 1) + int(a.mean() // SPAN)}", *row[1:])
 
 
 # The great wires, and the ornaments that nobody comes nearer to than 0.9 m, may differ from their round by 1.5 mm, everything else by 0.7.
@@ -751,6 +759,7 @@ def room():
     for l in R.lamps:
         if l["kind"] == "lamp":
             l["power"] *= 1.5  # the red walls of the halls swallow much
+    R.lamps += R.late  # of the groups of everyday forms
     settle(R, seen=SEEN)
     R.rows = [near_by(q) for q in R.rows]
     return R
@@ -845,6 +854,15 @@ SHOTS |= {
     "drums": coming_view(116, 19.6, 134, 23.6, 1.0, 74), "forks": coming_view(135.5, 22.45, 137.2, 23.6, .92, 54), "needle": (PIN.at(6.55, 1.62, 1.12), PIN.at(6.90, 1.33, .42), 54), "desk": coming_view(128.2, 22.35, 129.6, 23.6, .90, 54), "horse": coming_view(158.2, 22.35, 160, 23.6, .94, 54), "rim": coming_view(150.5, 22.45, 152.4, 23.6, .86, 54),
     "scent": look_at("body-west-9", 1.3), "plates": coming_view(92, 16.0, 112, 12.8, 1.2, 74, False), "pair": coming_view(109, 13.75, 111, 12.6, 1.2, 54, False), "collar": coming_view(133, 14.8, 146, 12.6, 1.25, 70, False),
 }
+_me = sys.modules[__name__]
+SHOTS |= {
+    "bench": (groups.by(-.75, 4.3, 1.62, _me), groups.by(-.2, .9, 1.18, _me), 62),
+    "bench-tools": (groups.at_(-38, 2.35, 1.50, _me), groups.at_(-37, 1.45, .90, _me), 62),
+    "bench-rods": (groups.at_(27, 2.40, 1.55, _me), groups.at_(27, 1.45, .95, _me), 62),
+    "bench-loops": (groups.by(.27, 2.05, 1.62, _me), groups.by(.27, 1.0, 1.52, _me), 66),
+    "entry": (EYE, EYE + unit(_d + _l * .10) * 5, 91.5),  # as wide as the program opens
+}
+
 PLACES = (EYE + _d * 5.6 - _l * .3, WEAR - _d * 3.0 + UP * 1.7, pt(18, 100, Y + 1.7), pt(18, 145, Y + 1.7), pt(14.8, 32, Y + 1.7) * W_, (GLASS_AT - _d * 2.1 + UP * 1.7) * W_, pt(18, 100, Y + 1.7) * W_, pt(18, 145, Y + 1.7) * W_, pt(18.2, 0, Y + 2.0), pt(18.2, 180, Y + 2.0))
 CAPTURES = [{"file": f"cap-{i + 1}.npy", "at": r3(p)} for i, p in enumerate(PLACES)]
 
@@ -868,6 +886,7 @@ def blocked():
     for e in (1, -1):
         add("an end of the great torc", "west", [TORC.at(x * e, 0, z) for x, z in ((1.30, -.20), (2.62, -.20), (2.62, .20), (1.30, .20))])
     add("the wound head", "east", [OLD.at(t, 0, x) for t, x in ((-.12, -.50), (.12, -.50), (.12, .50), (-.12, .50))])
+    add("the bench of the jeweller", "east", groups.body_outline(_me))
     g = np.linspace(0, TAU, 17)[:-1]
     add("the place where nobody stands", "east", WEAR + _d * .15 + (STEP[0] * np.cos(g))[:, None] * _d + (STEP[1] * np.sin(g))[:, None] * _l)
     add("the great mirror", "west", [GLASS_AT + _d * a + _l * b for a, b in ((-.22, -.97), (.22, -.97), (.22, .97), (-.22, .97))])
@@ -876,7 +895,7 @@ def blocked():
 
 def export():
     R = room()
-    R.export(skins.table("body"), covers=["body-hall-north", "body-hall-south", "body-east", "body-west"], captures=CAPTURES, hull=HULL, blocked=blocked(), near=lambda who: (.0025, 32) if who[:4] == "high" else (.0024, 30) if who == "bar" else (.0018, 30) if who == "hoop" else (.0015, 30) if who in STOUT else (.0004, 11) if who in ("cup", "desk", "small_desk") else (.0012, 28) if who == "rear" else (.0007, 14) if who == "bell_lamp" else (.0007, 16), middle=(lambda who: (.0012, 40) if who in ("cup", "rear") else (.007, 75), 6, 18), far=("ball", "high ball", "drops", "held", "leant", "rear", "inlay", "arm", "second"), coarse=lambda who: (.020, 150) if who in ("hoop", "cup") else (.029, 180),
+    R.export(skins.table("body"), covers=["body-hall-north", "body-hall-south", "body-east", "body-west"], captures=CAPTURES, hull=HULL, blocked=blocked(), near=lambda who, P: (.0038 * max(1, P[:, 1].min() - Y - 1.62), 36) if who[:4] == "high" else (.0024, 30) if who == "bar" else (.0018, 30) if who == "hoop" else (.0015, 30) if who in STOUT else (.0005, 12) if who in ("cup", "desk", "small_desk") else (.0012, 28) if who == "rear" else (.0007, 14) if who == "bell_lamp" else (.0012, 24) if who in ("post", "arm", "coming", "stalk", "stand") else (.0007, 16), middle=(lambda who: (.0012, 40) if who in ("cup", "rear") else (.0035, 50) if who in STOUT or who in groups.FINE else (.007, 75), 6, 18, {"east-30": 2.0, "east-31": 3.0, "east-32": 2.6}), far=("ball", "high ball", "drops", "held", "leant", "rear", "inlay", "arm", "second"), coarse=lambda who: (.020, 150) if who in ("hoop", "cup") else (.029, 180),
              shots=[dict(name=k, eye=r3(e), at=r3(a), fov=f) for k, (e, a, f) in SHOTS.items()])
 
 
