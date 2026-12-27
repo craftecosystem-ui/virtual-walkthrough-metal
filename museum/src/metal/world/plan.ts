@@ -112,6 +112,9 @@ export const MEANT = MUSEUM.meant
 export const { walkable, groundY, zoneAt, zoneUnder, parted } = MUSEUM
 export const zoneIn = (x: number, y: number, z: number): ZoneId => zoneUnder(x, z, y)
 /** The room one is in. Who walks is where the feet are, however low the eyes go: bent over a work in the Crown one is not yet in the hall below. A camera that flies, in the film or from a rig, is over the floor under it. */
+const HALLS = PLAN.rooms.filter((r) => inHold(r.id) && !r.id.startsWith('hold-bridge')).map((r) => ({ id: r.id.slice(5), out: outline(shapeOf(r)) }))
+/** The Hold is one place with one name; what stands in the part of it one has entered is told under the name. */
+export const hallAt = (zone: ZoneId, x: number, z: number): string | null => (zone === 'hold' ? (HALLS.find((h) => h.out.holds(x, z))?.id ?? null) : null)
 export const zoneOf = (eye: { x: number; y: number; z: number }, feet: { x: number; y: number; z: number } | null): ZoneId => (feet ? zoneIn(feet.x, feet.y + 0.2, feet.z) : zoneIn(eye.x, eye.y, eye.z))
 export const FLIGHTS: Place[][] = []
 
@@ -175,10 +178,10 @@ export const EVERY_STATION: Station[] = [
   { id: 'game-pour', kind: 'game', zone: 'fire', x: 13.85, z: 0, y: -9, yaw: 90, r: 1.5, name: 'Pour', line: 'Melt the metal and fill a mould.' },
   { id: 'game-raise', kind: 'game', zone: 'fire', x: 15.65, z: -10.19, y: -9, yaw: 240, r: 0.7, name: 'Raise', line: 'Hammer a flat sheet into a vessel.' },
   { id: 'game-chase', kind: 'game', zone: 'fire', x: 17.91, z: -3.26, y: -9, yaw: 260, r: 0.9, name: 'Chase', line: 'Bring a pattern out of a sheet, from both sides.', waits: true },
-  { id: 'game-thread', kind: 'game', zone: 'fire', x: 18.33, z: 3.18, y: -9, yaw: 280, r: 0.75, name: 'Lay the thread', line: 'Lay threads of wax on a core of clay.', waits: true },
-  { id: 'game-inlay', kind: 'game', zone: 'fire', x: 15.9, z: 8.95, y: -9, yaw: 300, r: 0.85, name: 'Let in the silver', line: 'Set silver into dark metal.', waits: true },
-  { id: 'game-wire', kind: 'game', zone: 'fire', x: 12.07, z: 14.15, y: -9, yaw: 320, r: 0.75, name: 'Draw the wire', line: 'Pull a rod through smaller and smaller holes until it is a wire.', waits: true },
-  { id: 'game-coin', kind: 'game', zone: 'fire', x: 6.53, z: 17.36, y: -9, yaw: 340, r: 0.8, name: 'Strike the coin', line: 'Strike a blank between two dies.', waits: true },
+  { id: 'game-thread', kind: 'game', zone: 'fire', x: 18.33, z: 3.18, y: -9, yaw: 280, r: 0.75, name: 'Lay the thread', line: 'Lay threads of wax on a core of clay.' },
+  { id: 'game-inlay', kind: 'game', zone: 'fire', x: 15.9, z: 8.95, y: -9, yaw: 300, r: 0.85, name: 'Let in the silver', line: 'Set silver into dark metal.' },
+  { id: 'game-wire', kind: 'game', zone: 'fire', x: 12.07, z: 14.15, y: -9, yaw: 320, r: 0.75, name: 'Draw the wire', line: 'Pull a rod through smaller and smaller holes until it is a wire.' },
+  { id: 'game-coin', kind: 'game', zone: 'fire', x: 6.53, z: 17.36, y: -9, yaw: 340, r: 0.8, name: 'Strike the coin', line: 'Strike a blank between two dies.' },
   // the middle one of the nine stalls, between the works of the walk (outbox/9/scenes/rooms/lip/settle.py, STALLS): one stands before its counter, on the side of the bell
   { id: 'market', kind: 'market', zone: 'bazaar', x: -63.4, z: 0, y: 15.4, yaw: 90, r: 0.9, name: 'The Bazaar', line: 'Browse, and ask the workshop' },
 ]
