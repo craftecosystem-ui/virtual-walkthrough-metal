@@ -5,7 +5,7 @@
 The room's own light is baked and stays. A work in the page is lit by its own two lamps, not by the broad ones of the room, so each pair is set by the shape of its work:
 what lies flat turns its face to the lamps and needs little; what stands upright needs two to three times as much; bare smooth metal mirrors the room, and stronger lamps only give it harder glints.
 Not named: the pair stays as baked. Under three stands the ring of light is narrower, so that less of it falls past the table.
-The House was baked while three of its places were still empty: their works get the pair the others have, from the same distances (`house.py`), and no light on the cushion changes.
+The House was baked while four of its places were still empty: their works get the pair the others have, from the same distances (`house.py`), and no light on the cushion changes.
 """
 import json
 import math
@@ -22,8 +22,8 @@ TIMES = {
 NARROW = {"west-3": 14, "west-4": 14, "herald-south": 14}  # degrees, 17 in the bake
 
 # place of the House: how strong, against an ordinary pair; the two bronzes are very dark, the box is matt and stands in the light already
-LATE = {"house-east-22": 3.3, "house-east-23": 2.7, "house-east-24": .35}
-THIRD = {"house-east-23", "house-east-24"}  # a faint one from behind besides
+LATE = {"house-east-18": .8, "house-east-22": 3.3, "house-east-23": 2.7, "house-east-24": .35}
+THIRD = {"house-east-18", "house-east-23", "house-east-24"}  # a faint one from behind besides
 
 
 def aim(lamps, stands):
