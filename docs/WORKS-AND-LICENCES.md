@@ -16,7 +16,7 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Room | Works | CC0 1.0 | CC BY 4.0 | Sacred |
 |---|---:|---:|---:|---:|
 | Copper Bell | 11 | 8 | 3 | 0 |
-| Bronze Bell | 13 | 13 | 0 | 6 |
+| Bronze Bell | 35 | 22 | 13 | 17 |
 | Brass Bell | 11 | 6 | 5 | 0 |
 | Thread Bell | 15 | 5 | 10 | 5 |
 | Iron Bell | 12 | 8 | 4 | 0 |
@@ -25,14 +25,14 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Gold Bell | 11 | 5 | 6 | 0 |
 | Lamp | 38 | 29 | 9 | 24 |
 | The Dancer, crown | 12 | 12 | 0 | 6 |
-| House | 41 | 26 | 15 | 6 |
+| House | 45 | 26 | 19 | 6 |
 | Market | 11 | 8 | 3 | 0 |
 | Field | 49 | 26 | 23 | 0 |
 | Fire | 9 | 6 | 3 | 0 |
 | Body | 56 | 24 | 32 | 0 |
-| Sky | 27 | 20 | 7 | 0 |
+| Sky | 31 | 22 | 9 | 0 |
 | Voice | 42 | 11 | 31 | 13 |
-| **All** | **379** | **226** | **153** | **61** |
+| **All** | **409** | **237** | **172** | **72** |
 
 <!-- /works:count -->
 
@@ -201,6 +201,25 @@ Name the author, link the licence, say what was changed. These are the works und
 | Body | [Sewing machine with a crank](https://sketchfab.com/3d-models/138bf64670e54bce9fda8e64d2d838ff) | Galo Bertran, Burzon*Comenge, for Giravolt | Museu Terra, L'Espluga de Francolí |
 | Body | [Artificial hand of iron](https://sketchfab.com/3d-models/47a48a615ab949c3a87e1f65258f198b) | Skokloster Castle (Skoklosters slott) | Skokloster Castle, Sweden |
 | Body | [Toilet set for a journey](https://sketchfab.com/3d-models/670c62c810d0495583a23fdae7dbfc56) | Fantastic Scan, for Giravolt | Museu d'Història de Catalunya, Barcelona |
+| Bronze Bell | [Dancing Ganesha](https://zenodo.org/records/10300761) | learly | Owner not named |
+| Bronze Bell | [Four-armed figure with joined hands](https://sketchfab.com/3d-models/dc46884200f542318bc80c1b92fc55e0) | Pixel Wave Designs | Owner not named |
+| Bronze Bell | [Ganesha on a lotus](https://sketchfab.com/3d-models/b3c5a0b6c1674e2cbae2d60832d9d4b8) | ashraybista | Owner not named |
+| Bronze Bell | [Bodhisattva Manjushri](https://zenodo.org/records/10346408) | D3D-s | Owner not named |
+| Bronze Bell | [The child Krishna, the butter thief](https://sketchfab.com/3d-models/9fde8186d8df41aabf8ac5ce5335c94b) | Tyler Jackson | Owner not named |
+| Bronze Bell | [Ganesha, lying at ease](https://sketchfab.com/3d-models/8a2c2c1fa1594c929b0b1143863b044e) | Tyler Jackson | Owner not named |
+| Bronze Bell | [Ganesha standing with a mouse](https://sketchfab.com/3d-models/f54d3b40dd204472be1d81b6b6590f4d) | Tyler Jackson | Owner not named |
+| Bronze Bell | [Kubera](https://sketchfab.com/3d-models/efc5f183764947d98336eeafc737f89e) | Tyler Jackson | Owner not named |
+| Bronze Bell | [Padmapani, the lotus bearer](https://sketchfab.com/3d-models/cf5710fa22ee44a191401080c7ac6720) | USF IDEx - Access 3D Lab | University at Buffalo Art Galleries, Cravens Collection |
+| Bronze Bell | [Ganesha dancing on one foot](https://sketchfab.com/3d-models/e9b974a63a594b87a0e1ebafe9c0ac65) | lh | Owner not named |
+| Bronze Bell | [Woman with a bowl](https://sketchfab.com/3d-models/dbd76b2d7f4a4a61a1426285fcfc55b1) | Collaboration, Arts, & Technology LAB / CatLAB | Owner not named |
+| Bronze Bell | [Woman with raised hands](https://sketchfab.com/3d-models/c259433dca824a8ca4039ad5b301754f) | Collaboration, Arts, & Technology LAB / CatLAB | Owner not named |
+| Bronze Bell | [Ganesha with six arms](https://sketchfab.com/3d-models/7785f990ff7b48e0b121ecb3df8e157d) | Collaboration, Arts, & Technology LAB / CatLAB | Owner not named |
+| Sky | [Armillary sphere](https://sketchfab.com/3d-models/b57c5788aadb426784b30fc9b6d4cd0f) | Virtual Museums of Małopolska | Jagiellonian University Museum, Collegium Maius, Kraków |
+| Sky | [Astronomical quintant](https://sketchfab.com/3d-models/4b8e17593bd5457aaa958a85c1e5440d) | Virtual Museums of Małopolska | Jagiellonian University Museum, Collegium Maius, Kraków |
+| House | [Guardian lion of a temple](https://sketchfab.com/3d-models/e16e5d2caa7c4d82bc0dcc50e6f592da) | CaptainObvious | Owner not named |
+| House | [Temple lion](https://sketchfab.com/3d-models/2f2e5cb55cc947e18050e2574ce7fe57) | Collaboration, Arts, & Technology LAB / CatLAB | University of New Hampshire Museum of Art |
+| House | [Lock in the shape of a scorpion](https://zenodo.org/records/10222187) | aniazu | Owner not named |
+| House | [Betel nut cutter](https://sketchfab.com/3d-models/3b312864b0d74ee49853a8e6a82056fe) | OVROO | Owner not named |
 
 <!-- /works:by -->
 

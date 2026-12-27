@@ -12,16 +12,16 @@ One line for each room of the plan. It is brought up to date with every room tha
 | Copper | `copper-6ee3cbb` | 11 | none |
 | Brass | `brass-aa2724c`, with the panoramas `brass-aa2724c-panoramas` | 11 | none |
 | Thread | `thread-7bdfe11-round-check-open`, with the skins `thread-7bdfe11-check-open-skins` | 15 | none |
-| Bidri | `bidri-abd9947-round`, with the skins `bidri-abd9947-skins`; the new panorama is inside | 11 | none |
-| Bronze | `bronze-017c8ee-group`: the bake with a group of 22 stands on two flows of poured metal put in; with the skins `bronze-017c8ee-skins`. 98,627 triangles near | 13 | 22 (14 to 36 without 20; their works are being entered) |
+| Bidri | `bidri-abd9947-group`: the bake with a maker's table put in; with the skins `bidri-abd9947-skins`. 115,376 triangles near | 11 | 1 (12, an old huqqa base; its work is being entered) |
+| Bronze | `bronze-017c8ee-group`: the bake with a group of 22 stands on two flows of poured metal put in; with the skins `bronze-017c8ee-skins`. 98,627 triangles near | 35 | none |
 | Iron | `iron-2007665` | 12 | none |
 | Silver | `silver-d561fb5` | 10 | 1 (place 11, its bottle is on the way) |
 | Fire | `fire-caa2140` | 9 | none |
-| House | `house-6e36c45-north`: the bake with the north hall put in, for two lions and the brass of a household; with the skins `house-6e36c45-skins` | 41 | 7 (three of them in the north hall or before it; their works are being entered) |
+| House | `house-6e36c45-north`: the bake with the north hall put in, for two lions and the brass of a household; with the skins `house-6e36c45-skins` | 45 | 3 (east 11 and 13, west 4) |
 | Body | `body-18a7c43` | 56, on 55 stands | 3 (west 8, 10 and 12) |
 | Lamp | `lamp-a85d468-round2`, with the skins `lamp-a85d468-skins` | 38, two of them on one stand | none |
 | Crown | `crown-460a50e-sewn`, with the skins `crown-460a50e-skins` | 12 | 1 (the bo bell, held back) |
-| Sky | `sky-bdaf7cb`, with the skins `sky-bdaf7cb-skins`; now with its south hall. 132,682 triangles near, at most 69,919 in one view | 27, two of them on one stand | 4 (the south hall; their works are being entered) |
+| Sky | `sky-bdaf7cb`, with the skins `sky-bdaf7cb-skins`; now with its south hall. 132,682 triangles near, at most 69,919 in one view | 31, two of them on one stand | none |
 | Voice | `voice-8fb80bb-round`, with the skins `voice-8fb80bb-skins` | 42 | 1 (west 8, kept for a clock) |
 | Market | `market-3661932-round3`, with the skins `market-3661932-skins` and the panoramas `market-3661932-panoramas` | 39, on 21 stands | 7 (east 9 and 12, west 8, 9, 11 and 12, and the south hall) |
 | Field | `field-83907fb`, with the panoramas `field-83907fb-panoramas` | 49 | none |
@@ -57,7 +57,7 @@ the light that the lamps themselves send to the metal of the room; light thrown 
 | Copper | 198 | 151 | 18 | 79 % | 0 | use the list `rooms/copper/beams-6ee3cbb.json` (183 lamps): the last three light only three dark works, reckoned and still to be seen in near pictures |
 | Brass | 88 | 76 | 0 | 0.2 % | 0 | use the list `rooms/brass/beams-aa2724c.json`: six lamps on three pale works are weaker; not yet seen in the program |
 | Thread | 167 | 167 | 0 | 0 | 0 | |
-| Bidri | 68 | 57 | 0 | 39 % in the bake | 0 | use the list `rooms/bidri/beams.json`: six lamps differ, for the pandan, the guard and the Wade Cup; not yet seen in the program |
+| Bidri | 77 | 66 | 0 | 39 % in the bake before the table | 0 | use the list `rooms/bidri/beams.json`: nine lamps more for the maker's table, and six that differ for the pandan, the guard and the Wade Cup; the table top does not mirror the lamps (`gleam` .03) |
 | Bronze | 47 | 47 | 0 | 0 | 0 | use the list `rooms/bronze/beams.json`: seven lamps are weaker than in the bake |
 | Iron | 46 | 44 | 0 | 29 % in the bake, with the list not reckoned anew | 0 | use the list `rooms/iron/beams.json`: five lamps more than in the bake |
 | Silver | 89 | 58 | 23 | 64 % in the bake | 0 | use the list `rooms/silver/beams-d561fb5.json` (66 lamps): horn, tureen and goblet were too dark in the bake |
