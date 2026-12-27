@@ -69,6 +69,9 @@ vec3 image(vec3 p,vec3 r,float al,out float wide){
 ${DISC}`
 
 const ROOM_VS = `${HEAD}in vec3 position;in vec3 normal;in vec2 uv;in vec2 uv1;uniform mat4 modelMatrix;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;uniform mat4 uFrame;out vec3 vP;out vec3 vN;out vec2 vUv;out vec2 vL;
+#ifdef KEPT
+invariant gl_Position;
+#endif
 #ifdef SHAKES
 uniform float uTime;${TREMBLE}${MOMENT_DROPS}
 #endif
@@ -113,6 +116,8 @@ vec2 girdles(float y){float w=fwidth(y),s=0.,shade=1.;const vec2 G[7]=vec2[7](ve
 /** A lit ball is brightest in its middle and grows darker and warmer to its edge: what each colour keeps there. Its mean over the disc stays what it was. */
 export const EDGE = [0.55, 0.35, 0.2] as const
 const ROUND = `mix(vec3(${EDGE.join()}),vec3(${EDGE.map((a) => +(a + 1.5 * (1 - a)).toFixed(4)).join()}),clamp(dot(N,v),0.,1.))`
+/** How much of a point a cut-out skin covers. */
+export const EDGE_OF = 'clamp((c.a-uCut.x)/max(fwidth(c.a),1e-3)+.5,0.,1.)'
 export const ROOM_FS = `${HEAD}in vec3 vP;in vec3 vN;in vec2 vUv;in vec2 vL;out vec4 o;uniform vec3 cameraPosition;uniform sampler2D uLight;uniform sampler2D uPart;uniform sampler2D uColour;uniform sampler2D uNormal;uniform sampler2D uOrm;uniform vec2 uTile;uniform vec4 uFlat;uniform vec3 uTint;uniform vec3 uGlow;uniform vec2 uCut;uniform float uGleam;${GIVE}${LOOK}
 #if defined(BEAMS)||defined(FEW)
 uniform sampler3D uBeam;uniform sampler3D uBeamC;uniform vec3 uLow;uniform vec3 uPer;
@@ -165,7 +170,10 @@ void main(){
 #ifdef COLOUR
   vec4 c=texture(uColour,t);
 #ifdef CUT
-  float edge=clamp((c.a-uCut.x)/max(fwidth(c.a),1e-3)+.5,0.,1.);if(edge<.02)discard;
+  float edge=${EDGE_OF};
+#ifndef KEPT
+  if(edge<.02)discard;
+#endif
 #endif
   vec3 base=c.rgb;
 #ifdef SHELL

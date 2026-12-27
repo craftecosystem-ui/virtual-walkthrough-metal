@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as THREE from 'three'
-import { depthFirst, isSolid, sparing } from '../../src/metal/engine/deep'
+import { DEEP, depthFirst, isCut, isSolid, sparing } from '../../src/metal/engine/deep'
+import { EDGE_OF, ROOM_FS, roomMaterial } from '../../src/metal/engine/metal'
 
 const stuff = (o: THREE.ShaderMaterialParameters = {}) => new THREE.RawShaderMaterial(o), mesh = (m = stuff(), g: THREE.BufferGeometry = new THREE.BoxGeometry()) => new THREE.Mesh(g, m)
 
@@ -39,4 +40,28 @@ test('the shapes are not counted twice', () => {
 
 test('what fills little of the picture is drawn once only, and again twice when one comes near', () => {
   const m = mesh(); m.position.set(0, 0, -40); m.updateMatrixWorld(true); const l = depthFirst(m), eye = new THREE.Vector3(); sparing(l, eye); assert.equal(l[0].visible, false); eye.set(0, 0, -37); sparing(l, eye); assert.equal(l[0].visible, true); assert.equal(m.visible, true)
+})
+
+const corn = (o: THREE.ShaderMaterialParameters = {}) => stuff({ defines: { CUT: '' }, side: THREE.FrontSide, alphaToCoverage: true, uniforms: { uColour: { value: null }, uTile: { value: new THREE.Vector2(1, 1) }, uCut: { value: new THREE.Vector2(0.5, 0) }, uGlow: { value: null } }, ...o })
+test('a cut-out skin with a back of its own is lit only where its outline has settled the depth', () => {
+  const root = new THREE.Group(), s = corn(), a = mesh(s), b = mesh(s); root.add(a, b); assert.equal(depthFirst(root).length, 0, 'it is never left out for being small: the skin would be gone')
+  for (const m of [a, b]) {
+    assert.equal(m.children.length, 1); const d = m.children[0] as THREE.Mesh, o = d.material as THREE.RawShaderMaterial; assert.equal(d.name, DEEP); assert.equal(d.geometry, m.geometry); assert.ok(d.renderOrder > -1000 && d.renderOrder < -1, 'after what is solid')
+    assert.ok(o.alphaToCoverage && o.depthWrite && !o.colorWrite && !o.polygonOffset); assert.equal(o.side, s.side); for (const k of ['uColour', 'uTile', 'uCut']) assert.equal(o.uniforms[k], s.uniforms[k], `${k} changes with that of the skin`)
+    m.layers.enable(5); assert.equal(d.layers.mask, m.layers.mask, 'seen in a mirror with the skin')
+  }
+  assert.equal((a.children[0] as THREE.Mesh).material, (b.children[0] as THREE.Mesh).material); assert.equal(s.depthFunc, THREE.EqualDepth); assert.ok(!s.depthWrite && !s.alphaToCoverage && 'KEPT' in s.defines); assert.equal(depthFirst(root).length, 0); assert.equal(a.children.length, 1)
+  const late = mesh(s); root.add(late); depthFirst(root); assert.equal(late.children.length, 1, 'a shape that comes later gets its outline too')
+  let gone = false; ((a.children[0] as THREE.Mesh).material as THREE.Material).addEventListener('dispose', () => { gone = true }); s.dispose(); assert.ok(gone)
+})
+
+test('a lattice of one sheet, a trembling and a clear one stay as they are', () => {
+  for (const o of [{ side: THREE.DoubleSide }, { defines: { CUT: '', SHAKES: '' } }, { defines: { CUT: '', FOLK: '' } }, { transparent: true }]) { const s = corn(o), m = mesh(s); assert.ok(!isCut(m)); depthFirst(m); assert.equal(m.children.length, 0); assert.ok(!('KEPT' in s.defines)) }
+  assert.ok(!isCut(mesh(stuff({ side: THREE.FrontSide }))))
+})
+
+test('outline and skin reckon their edge and their place in the same words', () => {
+  const m = mesh(corn()); depthFirst(m); const o = (m.children[0] as THREE.Mesh).material as THREE.RawShaderMaterial; assert.ok(o.fragmentShader.includes(EDGE_OF) && ROOM_FS.includes(EDGE_OF))
+  const none = { value: null }, vs = roomMaterial({}, {} as never, none, { colour: none, normal: null, orm: null, rm: false, metres: [1, 1], normalScale: 1, tint: [1, 1, 1], rough: 0.5, metal: 0, f0: 0.04, cut: 0.5, glow: null, glowAll: null, twoSided: false }, none).vertexShader
+  for (const line of ['vec4 w=modelMatrix*vec4(position,1.);', 'gl_Position=projectionMatrix*viewMatrix*w;', 'invariant gl_Position;']) assert.ok(vs.includes(line) && o.vertexShader.includes(line), line)
 })
