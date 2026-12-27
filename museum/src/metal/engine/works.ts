@@ -22,7 +22,7 @@ import { footMesh, footOf } from './foot'
 import { dress } from './rest'
 import { seat } from './seat'
 import { get, type Tier } from './state'
-import { lossOf, stepOf, type Lod } from './step'
+import { finest, lossOf, over, stepOf, type Lod } from './step'
 
 const V = THREE.Vector3
 export type { Lod } from './step'
@@ -167,19 +167,21 @@ export class Works {
   bare(sees: readonly P.ZoneId[]) { for (const q of this.all) if (!q.far && q.lost < 0 && sees.includes(q.slot.zone) && Math.hypot(q.slot.x - this.e.camera.position.x, q.slot.z - this.e.camera.position.z) < SIGHT) return true; return false }
   stream(sees: readonly P.ZoneId[], most = 2) {
     this.tidy(sees); if (this.busy >= most) return
-    const now = performance.now(); let best: Placed | null = null, bs = 1e9, want: Lod = 'far'
+    const now = performance.now(), may = [this.finest(this.placed), this.finest(this.large)]; let best: Placed | null = null, bs = 1e9, want: Lod = 'far'
     for (const q of this.all) {
       if (q.state === 3 || now - q.lost < LOST || !this.near(q, sees)) continue; const d = this.apart(q)
       if (!q.far) { const s = d + (sees.includes(q.slot.zone) ? 0 : 200); if (s < bs) { bs = s; best = q; want = 'far' } continue }
-      const l = this.wants(q, d); if (l !== 'far') q.used = now; if (l === 'far' || q[l] || (l === 'near' && q.full)) continue; const s = d * 0.5 + (l === 'full' ? 0.5 : 0) + 4; if (s < bs) { bs = s; best = q; want = q.near || l === 'near' ? l : 'near' }
+      let l = this.wants(q, d); if (l === 'full' && this.e.held !== q && !may.some((m) => m.has(q))) l = 'near'; if (l !== 'far') q.used = now; if (l === 'far' || q[l] || (l === 'near' && q.full)) continue; const s = d * 0.5 + (l === 'full' ? 0.5 : 0) + 4; if (s < bs) { bs = s; best = q; want = q.near || l === 'near' ? l : 'near' }
     }
     if (best) void this.fetch(best, want)
   }
+  /** The works of one kind that may have their finest file now. One in the hand has it besides. */
+  private finest(of: Map<string, Placed>) { return finest([...of.values()].filter((q) => this.e.held !== q), REACH[this.e.tier].keepFull, (q) => this.wants(q) === 'full', (q) => this.apart(q)) }
   private tidy(sees: readonly P.ZoneId[]) { this.lighten(sees, this.placed); this.lighten(sees, this.large) }
   /** Works and enlargements each keep their own nearest in full, so that neither takes the finest step from the other. */
   private lighten(sees: readonly P.ZoneId[], of: Map<string, Placed>) {
     const T = REACH[this.e.tier], now = performance.now(), all = [...of.values()].filter((q) => q.state !== 3 && this.e.held !== q), old = (l: Lod, keep: number) => all.filter((q) => q[l]).sort((a, b) => this.apart(a) - this.apart(b)).slice(keep)
-    for (const q of old('full', T.keepFull)) if (this.wants(q) !== 'full' || q.near) { this.free(q.full!); q.full = null }
+    for (const q of over(all.filter((k) => k.full), T.keepFull, this.finest(of), (k) => this.apart(k))) if (this.wants(q) !== 'full' || q.near) { this.free(q.full!); q.full = null }
     for (const q of old('near', T.keepNear)) if (now - q.used > 1500) { this.free(q.near!); q.near = null }
     for (const q of all) { if (q.full && this.wants(q) !== 'full' && now - q.used > 4000) { this.free(q.full); q.full = null } if (q.near && now - q.used > 20000) { this.free(q.near); q.near = null } if (q.far && !this.near(q, sees) && now - q.used > 60000) { this.free(q.far); q.far = null; if (!q.near && !q.full) this.unrest(q) } q.state = q.near || q.full ? 2 : q.far ? 1 : 0 }
   }
