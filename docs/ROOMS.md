@@ -32,7 +32,7 @@ The shaft of the House, Voice, Sky and Lamp, and the flights of the Sky and the 
 | gong | `gong-458734c.zip` | `32dee9f793a7` | 2026-12-27 13:36 |  |  |
 | house | `house-6e36c45-north2.zip` | `f8b41449ef65` | 2026-12-27 12:36 | 48 |  |
 | iron | `iron-2007665-arms.zip` | `41b0ec541b9b` | 2026-12-27 15:09 | 14 |  |
-| lamp | `lamp-a85d468-round2.zip` | `6569fc352a74` | 2026-12-26 20:16 | 38 |  |
+| lamp | `lamp-a85d468-group.zip` | `da358e7d3742` | 2026-12-27 17:52 | 49 |  |
 | last-steps | `last-steps-39b0b10-walls.zip` | `c5392ff788d4` | 2026-12-27 16:10 |  |  |
 | lip | `lip-cdc7819-set.zip` | `175472d88ef9` | 2026-12-27 16:56 | 26 | `lip-10`, `lip-12`, `lip-14`, `lip-16`, `lip-31`, `lip-32`, `lip-33`, `lip-34` |
 | market | `market-3661932-counters3.zip` | `1415fdacc187` | 2026-12-27 14:49 | 87 |  |
@@ -48,6 +48,7 @@ The shaft of the House, Voice, Sky and Lamp, and the flights of the Sky and the 
 | shaft-fire | `shaft-fire-89f7573-2.zip` | `031ee792f2e7` | 2026-12-27 17:00 |  |  |
 | shaft-market | `shaft-market-458734c-3.zip` | `2a03bc9e14ef` | 2026-12-27 16:57 |  |  |
 | shaft-mouth | `shaft-mouth-dd117a6-3.zip` | `5cc84aa32b8a` | 2026-12-27 14:45 |  |  |
+| shaft-sky | `shaft-sky-458734c-2.zip` | `df6bd4373f42` | 2026-12-27 17:50 |  |  |
 | silver | `silver-d561fb5-group.zip` | `eb1a08595e97` | 2026-12-27 13:26 | 23 |  |
 | sky | `sky-bdaf7cb.zip` | `ee29dff880a0` | 2026-12-27 09:41 | 31 |  |
 | thread | `thread-7bdfe11-round-check-open.zip` | `d5071474382a` | 2026-12-27 00:16 | 15 |  |
