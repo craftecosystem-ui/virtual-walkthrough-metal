@@ -60,7 +60,7 @@ export default async function LandingPage({ searchParams }: Props) {
   const ours = lang === 'en' ? texts : undefined, sub = ours?.subtitle && ours.subtitle !== SITE.defaultExhibitionSubtitle ? ours.subtitle : t('door.line'), title = ours?.title || t('entry.name'), film = home.film && HAVE.has('hero.webm') ? '/brand/landing/hero' : null, closing = home.own('crown') || (wayInto(ROOMS, open, 'crown') ? shot('crown') : HERO), first = home.sections.find((k) => NUMBERED.includes(k)), bazaar = home.bazaar && (await goods())
   const nameOf = (r: { name?: Parameters<typeof t>[0]; named: Parameters<typeof room>[0] }) => (r.name ? t(r.name) : room(r.named).name)
   const groupName = [w.spaces.groups[0], t('floor.mouth.line'), w.spaces.groups[1], w.spaces.groups[2]]
-  const saidOf = (f: Card): readonly [string, string] => { if (f.game) { const s = station(f.game); return [s.name, s.line] } const own = (w.features as Record<string, string | readonly [string, string] | undefined>)[f.id]; return own && typeof own !== 'string' ? own : [f.title ? t(f.title) : '', f.text ? t(f.text) : (own ?? '')] }
+  const saidOf = (f: Card): readonly [string, string] => { if (f.game) { const s = station(f.game.id); return [s.name, s.line] } const own = (w.features as Record<string, string | readonly [string, string] | undefined>)[f.id]; return own && typeof own !== 'string' ? own : [f.title ? t(f.title) : '', f.text ? t(f.text) : (own ?? '')] }
   const over = {
     kicker: <p className="lp-hero__kicker">{t('entry.kicker')}</p>,
     text: <p className="lp-hero__sub">{sub}</p>,

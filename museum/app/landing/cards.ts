@@ -17,7 +17,7 @@ export const ROOM_GROUPS: readonly (readonly RoomCard[])[] = [
   ],
   [{ room: 'lamp', line: 'card.lamp', name: 'card.name.lamp', called: 'The Lamp' }, { room: 'crown', line: 'card.crown', name: 'floor.crown', called: 'The Dancer' }],
 ]
-export interface Card { id: FeatureId; image: string; /** title and text, where the dictionaries have them already; else words.ts has them */ title?: Key; text?: Key; /** a game: its station gives both */ game?: string; /** the packed rooms it needs: while one of them is closed there is no card */ rooms?: readonly string[]; /** only with the hours of the day (sky/sun.ts) */ hours?: true; link?: { href: string; say: keyof Pick<PageWords['exp'], 'startFilm' | 'takeTour'> } }
+export interface Card { id: FeatureId; image: string; /** title and text, where the dictionaries have them already; else words.ts has them */ title?: Key; text?: Key; /** a game: its station gives both, in every language; `called` is its name in Sutradhar's lists */ game?: { id: string; called: string }; /** the packed rooms it needs: while one of them is closed there is no card */ rooms?: readonly string[]; /** only with the hours of the day (sky/sun.ts) */ hours?: true; link?: { href: string; say: keyof Pick<PageWords['exp'], 'startFilm' | 'takeTour'> } }
 export const FEATURE_GROUPS: readonly (readonly Card[])[] = [
   [
     { id: 'bell', image: 'f-bell', title: 'do.bell', text: 'do.bell.line', rooms: ['outside'] }, { id: 'sound', image: 'f-sound', title: 'do.sound', text: 'do.sound.line' },
@@ -29,7 +29,7 @@ export const FEATURE_GROUPS: readonly (readonly Card[])[] = [
   ],
   [
     { id: 'piece', image: 'f-piece' }, { id: 'closer', image: 'f-closer' }, { id: 'coins', image: 'f-coins', rooms: ['market'] }, { id: 'games', image: 'f-games', title: 'do.games', text: 'do.games.line', rooms: ['fire'] },
-    { id: 'pour', image: 'f-pour', game: 'game-pour', rooms: ['fire'] }, { id: 'raise', image: 'f-raise', game: 'game-raise', rooms: ['fire'] },
+    { id: 'pour', image: 'f-pour', game: { id: 'game-pour', called: 'Pour' }, rooms: ['fire'] }, { id: 'raise', image: 'f-raise', game: { id: 'game-raise', called: 'Raise' }, rooms: ['fire'] },
     { id: 'passport', image: 'f-passport', title: 'pass.title' },
   ],
   [{ id: 'night', image: 'f-night', title: 'do.night', text: 'do.night.line', hours: true }, { id: 'views', image: 'f-views', title: 'frame.title' }, { id: 'photo', image: 'f-photo' }],
