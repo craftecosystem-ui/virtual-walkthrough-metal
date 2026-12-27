@@ -26,8 +26,8 @@ The shaft of the House, Voice, Sky and Lamp, and the flights of the Sky and the 
 | field-up-east | `field-up-east-50ac3cb.zip` | `a2ff4fe91fa2` | 2026-12-27 15:58 |  |  |
 | field-up-west | `field-up-west-50ac3cb.zip` | `1c47d67c726b` | 2026-12-27 15:58 |  |  |
 | fire | `fire-caa2140.zip` | `99a956250c2e` | 2026-12-26 12:52 | 9 |  |
-| fire-up-east | `fire-up-east-50ac3cb.zip` | `1f2b0169b72d` | 2026-12-27 15:58 |  |  |
-| fire-up-west | `fire-up-west-50ac3cb.zip` | `96a1d3bb4fa7` | 2026-12-27 15:58 |  |  |
+| fire-up-east | `fire-up-east-ec5a07d.zip` | `0255932445c9` | 2026-12-27 17:17 |  |  |
+| fire-up-west | `fire-up-west-ec5a07d.zip` | `508a36b741f3` | 2026-12-27 17:17 |  |  |
 | gold | `gold-2f74940.zip` | `f2b96623b330` | 2026-12-27 08:19 | 11 |  |
 | gong | `gong-458734c.zip` | `32dee9f793a7` | 2026-12-27 13:36 |  |  |
 | house | `house-6e36c45-north2.zip` | `f8b41449ef65` | 2026-12-27 12:36 | 48 |  |
@@ -37,8 +37,8 @@ The shaft of the House, Voice, Sky and Lamp, and the flights of the Sky and the 
 | lip | `lip-cdc7819-set.zip` | `175472d88ef9` | 2026-12-27 16:56 | 26 | `lip-10`, `lip-12`, `lip-14`, `lip-16`, `lip-31`, `lip-32`, `lip-33`, `lip-34` |
 | market | `market-3661932-counters3.zip` | `1415fdacc187` | 2026-12-27 14:49 | 87 |  |
 | market, newer panoramas | `market-3661932-panoramas.zip` | `805fbccdce3c` | 2026-12-27 00:09 |  |  |
-| market-up-east | `market-up-east-50ac3cb.zip` | `6593223e4a8c` | 2026-12-27 15:58 |  |  |
-| market-up-west | `market-up-west-50ac3cb.zip` | `5d68416ee22a` | 2026-12-27 15:58 |  |  |
+| market-up-east | `market-up-east-ec5a07d.zip` | `e34ce3736ed7` | 2026-12-27 17:17 |  |  |
+| market-up-west | `market-up-west-ec5a07d.zip` | `fc9da6f1684b` | 2026-12-27 17:17 |  |  |
 | mouth-up-east | `mouth-up-east-6deb5ea.zip` | `ed8f4e552c3e` | 2026-12-27 14:52 |  |  |
 | mouth-up-west | `mouth-up-west-6deb5ea.zip` | `73a859d5df80` | 2026-12-27 14:52 |  |  |
 | outside | `outside-2-lip.zip` | `2fec19552d89` | 2026-12-27 13:54 |  |  |
