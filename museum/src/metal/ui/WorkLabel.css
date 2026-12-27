@@ -10,3 +10,5 @@ html.a11y-large .st-piece :is(.st-making, .st-said) h3 { font-size: 13px; } html
 html.a11y-large .st-piece .st-case li { font-size: 18px; }
 .st-piece :is(.ui-info__text, .st-text, .st-said p) { white-space: pre-line; }
 .st-rough .ui-btn { margin-inline-start: 6px; } .st-rough .ui-btn[aria-pressed='true'] { border-color: var(--lamp); color: var(--lamp); } .st-plain { display: contents; }
+/* a whole label in English on a page that runs from right to left: it stands at the left, in the lines of English */
+html[dir='rtl'] .st :is(.st-plain[lang|='en'], .st-plain [lang|='en']) { text-align: left; } html:is(:lang(ur), :lang(ks)) .st .st-plain .ui-info__text { line-height: 1.4; }
