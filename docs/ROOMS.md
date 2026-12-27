@@ -10,9 +10,9 @@ One line for each room of the plan. It is brought up to date with every room tha
 |---|---|---|---|
 | Gold | `gold-9a7034b` | 11 | none |
 | Copper | `copper-6ee3cbb` | 11 | none |
-| Brass | `brass-aa2724c` | 11 | none |
+| Brass | `brass-aa2724c`, with the panoramas `brass-aa2724c-panoramas` | 11 | none |
 | Thread | `thread-7bdfe11` | 15 | none |
-| Bidri | `bidri-abd9947` | 11 | none |
+| Bidri | `bidri-abd9947`, with the panoramas `bidri-abd9947-panoramas` | 11 | none |
 | Bronze | `bronze-017c8ee` | 13 | none |
 | Iron | `iron-2007665` | 12 | none |
 | Silver | `silver-d561fb5` | 10 | 1 (place 11, its bottle is on the way) |
@@ -23,10 +23,12 @@ One line for each room of the plan. It is brought up to date with every room tha
 | Crown | `crown-460a50e-sewn`, with the skins `crown-460a50e-skins` | 12 | 1 (the bo bell, held back) |
 | Sky | `sky-7b4d315` | 27, two of them on one stand | none |
 | Voice | `voice-8fb80bb-round`, with the skins `voice-8fb80bb-skins` | 42 | 1 (west 8, kept for a clock) |
-| Market | `market-3661932-round2`, with the skins `market-3661932-skins` | 39, on 21 stands | 7 (east 9 and 12, west 8, 9, 11 and 12, and the south hall) |
-| Field | `field-83907fb` | 49 | none |
+| Market | `market-3661932-round2`, with the skins `market-3661932-skins` and the panoramas `market-3661932-panoramas` | 39, on 21 stands | 7 (east 9 and 12, west 8, 9, 11 and 12, and the south hall) |
+| Field | `field-83907fb`, with the panoramas `field-83907fb-panoramas` | 49 | none |
 | Round | drawn | 0 | 6, and three more places waiting |
 | Lip | drawn | 0 | 8 |
+
+Archives of panoramas hold only the files `cap-*.npy`; they are laid over those of the bake, which showed some metal as white plaster.
 
 ## Light on the metal
 
