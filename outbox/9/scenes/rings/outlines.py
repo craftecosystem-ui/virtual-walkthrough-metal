@@ -1,6 +1,7 @@
 """Rounder outlines on the vessels of the Market in a finished bake: only what one sees as an edge from before a niche.
 
     python outlines.py <bake.zip> <new.zip> [most triangles]
+    python outlines.py <bake.zip> <new.zip> under <height> [sides]    every vessel whose middle hangs lower than that over the floor, to 40 sides or more (or as told); the others stay
 
 `rooms/tools/facets.py` halves the edges and carries both pictures over; here only the choice is another one. An edge counts by the angle at which its straight line lies beside
 the curve, seen from the places where one stands before the twelve niches, and only if it is an outline or a rim there and nothing hides it. A vessel is rounded whole or not
@@ -77,13 +78,13 @@ def vessels(P, I):
 
 
 def round_(P, N, I, of, bend):
-    """The vessel of each edge, and which edges run round it: its axis is the line that all normals meet."""
+    """The vessel of each edge, and how many degrees it runs round it (0 if it does not): the axis is the line that all normals meet."""
     P, N = P.astype(float), unit(N.astype(float))
     n = len(bend)
     ends = np.zeros((n, 2), np.int64)
     ends[of.reshape(-1)] = np.stack([I, np.roll(I, -1, 1)], 2).reshape(-1, 2)
     v = vessels(P, I)
-    out = np.zeros(n, bool)
+    out = np.zeros(n)
     for g in range(v.max() + 1):
         q = v == g
         o = P[q].mean(0)
@@ -98,13 +99,14 @@ def round_(P, N, I, of, bend):
         s, t = P[ends[e, 0]] - c, P[ends[e, 1]] - c
         s, t = s - (s @ a)[:, None] * a, t - (t @ a)[:, None] * a
         far = np.minimum(np.linalg.norm(s, axis=1), np.linalg.norm(t, axis=1))
-        out[e] = (far > size * .01) & (facets.angle(unit(s), unit(t)) > 4)
+        turn = facets.angle(unit(s), unit(t))
+        out[e] = np.where((far > size * .01) & (turn > 4), turn, 0)
     return v[ends[:, 0]], out
 
 
 def chooser(eyes, looks, plain):
-    def edges(P, N, I):
-        of, mid, bend, beside, apart, many = plain(P, N, I)
+    def edges(P, N, I, upright=False):
+        of, mid, bend, beside, apart, many = plain(P, N, I, upright)
         P = P.astype(float)
         T = P[I]
         G = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
@@ -130,21 +132,37 @@ def chooser(eyes, looks, plain):
             across = move[e] - (move[e] * u).sum(1)[:, None] * u
             best[e] = np.maximum(best[e], np.linalg.norm(across, axis=1) / far[e])
         v, around = round_(P, N, I, of, bend)
+        around = around > 0
         most = np.zeros(v.max() + 1)
         np.maximum.at(most, v[around], best[around])
         return of, mid, np.where(around, np.maximum(bend, 10), bend), np.where(around, most[v], 0), apart, many
     return edges
 
 
-def main(old, new, most=283000):
+def low(height, plain):
+    """All edges that run round a vessel hung lower than `height`: such a vessel is close to who stands before the wall."""
+    def edges(P, N, I, upright=False):
+        of, mid, bend, beside, apart, many = plain(P, N, I, upright)
+        v, around = round_(P, N, I, of, bend)
+        g = vessels(P, I)
+        y = np.array([P[g == k, 1].mean() for k in range(g.max() + 1)])
+        return of, mid, around, np.where((around > 0) & (y[v] < FLOOR + height), 1.0, 0), apart, many  # the angle itself, not the bend of the normals: these are beaten
+    return edges
+
+
+def main(old, new, most=283000, under=None, wanted=40):
     with zipfile.ZipFile(old) as z:
         files = [(i, z.read(i)) for i in z.infolist()]
     k = next(k for k, (i, _) in enumerate(files) if i.filename.endswith("/room.glb"))
     g, meshes = facets.read(files[k][1])
     T = np.concatenate([A["POSITION"].astype(float)[I] for _, A, I in meshes])
-    eyes = places()
-    facets.edges = chooser(eyes, [depth(e, f, T) for e, f in eyes], facets.edges)
-    out = facets.rounder(meshes, set(VESSELS), 40, LEAST, most, say=lambda t: print(t.replace("mm beside their curve", "thousandths of a radian beside their curve")))
+    sides = 40
+    if under:
+        facets.edges, most, sides = low(under, facets.edges), None, wanted
+    else:
+        eyes = places()
+        facets.edges = chooser(eyes, [depth(e, f, T) for e, f in eyes], facets.edges)
+    out = facets.rounder(meshes, set(VESSELS), sides, LEAST, most, say=lambda t: print(t.replace("mm beside their curve", "thousandths of a radian beside their curve")))
     print("room.glb:", len(T), "triangles before,", sum(len(m[2]) for m in out), "now")
     files[k] = (files[k][0], facets.write(g, out))
     with zipfile.ZipFile(new, "w") as z:
@@ -154,4 +172,7 @@ def main(old, new, most=283000):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 283000)
+    if sys.argv[3:4] == ["under"]:
+        main(sys.argv[1], sys.argv[2], under=float(sys.argv[4]), wanted=int(sys.argv[5]) if len(sys.argv) > 5 else 40)
+    else:
+        main(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 283000)
