@@ -44,6 +44,9 @@ async function hold(p) {
 }
 async function seek(p) {
   for (let step = 0; step < 30; step++) {
+    // the games' own marks for it; a button without one shows itself by being pressed
+    const own = await p.evaluate(() => { const e = document.querySelector('.gm-bench :is(.gk-blow, [data-hold="tap"]):not([disabled])'); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, e.textContent] })
+    if (own) { await p.mouse.move(own[0], own[1]); await p.mouse.down(); await wait(300); return own[2] }
     const spots = await p.evaluate(() => [...document.querySelectorAll('.gm-bench button[aria-pressed]:not([disabled])')].map((e, i) => { e.dataset.try = i; return i }))
     for (const i of spots) {
       const q = `.gm-bench button[data-try="${i}"]`, at = await p.evaluate((s) => { const e = document.querySelector(s); if (!e || e.getAttribute('aria-pressed') === 'true') return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, e.textContent] }, q); if (!at) continue
