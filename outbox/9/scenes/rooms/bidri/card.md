@@ -13,7 +13,7 @@ State on 27 December 2026. **Use `bidri-abd9947-round.zip`** in the release `met
 | Lights | 68 in `beams.json` in this folder; it takes the place of the list inside the bake |
 | Light picture | 2048 x 2048, 256 samples everywhere; one point is 2.1 cm in the middle, 5.3 cm for the coarsest tenth; the stands have finer points |
 | Room check | holds, with light and one panorama |
-| Joints | 319 T-joints (263 of them new, where a rounded edge meets a piece that kept its corners; none is open by more than 1 mm), 965 needle faces, 2,636 pairs in one plane |
+| Joints | 319 T-joints (263 of them new, where a rounded edge meets a piece that kept its corners; their width is not measured; the rounding moved an edge by up to 2.25 mm in its first pass and 0.94 mm in its second, and the drawing of one column shows no gap), 965 needle faces, 2,636 pairs in one plane |
 | Mirrors | the floor mirrors: `"polished": {"skins": ["floor"], "y": 0}`, reflection value 0.075; all metal shows the stored panorama `cap-1` |
 | Time on the graphics card | not timed yet |
 
