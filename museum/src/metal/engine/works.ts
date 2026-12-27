@@ -16,7 +16,7 @@ import type { Uniforms } from './glsl'
 import { gleamOf } from './gleam'
 import { sizeOf } from './keys/pose'
 import { roomOnly } from '../world/roomOnly'
-import { LAYER } from './polish'
+import { LAYER, SHARE } from './polish'
 import { isClear, isGlass, ownOf, shineOf, workGlass, alongV, workMaterial } from './metal'
 import { footMesh, footOf } from './foot'
 import { dress } from './rest'
@@ -138,14 +138,18 @@ export class Works {
 
   private pixel(q: Placed, metres: number) { return (Math.max(0.12, metres - q.radius * TALLEST) * 2000 * Math.tan((this.e.camera.fov * Math.PI) / 360)) / this.e.canvas.height }
   private apart(q: Placed) { const p = this.e.camera.position; return Math.hypot(q.slot.x - p.x, q.slot.y + q.tall / 2 - p.y, q.slot.z - p.z) }
-  wants(q: Placed, d = this.apart(q)): Lod {
-    const T = REACH[this.e.tier], px = this.pixel(q, d) * (this.e.tier === 'low' ? 1.1 : 1); if (this.e.held === q) return 'full'
-    return stepOf(q.fine, px, d - q.radius * TALLEST <= Math.min(T.full, table[plainId(q.piece.id)]?.close ?? T.full))
+  wants(q: Placed, d = this.apart(q)): Lod { return this.e.held === q ? 'full' : this.step(q, d, 1) }
+  /** `share`: how large the picture is beside the one on the screen. */
+  private step(q: Placed, d: number, share: number): Lod {
+    const T = REACH[this.e.tier], px = this.pixel(q, d) * (this.e.tier === 'low' ? 1.1 : 1)
+    return stepOf(q.fine, px / share, d - q.radius * TALLEST <= Math.min(T.full, table[plainId(q.piece.id)]?.close ?? T.full))
   }
   private present(q: Placed, want: Lod) {
     const order: Lod[] = want === 'far' ? ['far', 'near', 'full'] : want === 'near' ? ['near', 'full', 'far'] : ['full', 'near', 'far'], on = order.find((l) => q[l]) ?? null
     for (const l of LEVELS) if (q[l]) q[l]!.visible = l === on
   }
+  /** The mirror of a polished floor is a smaller picture: a point of it covers more, and each work is drawn into it in the file that is fine enough for such a point. `on`: before the mirror is drawn; without it every work is again as the eye wants it. */
+  mirrored(on: boolean) { const k = SHARE[this.e.tier]; if (k) for (const q of this.all) if (q.root.visible) this.present(q, on ? this.step(q, this.apart(q), k) : this.wants(q)) }
   /** Set while a picture is made to be shared: works that belong to their room only are not in it. */
   forShow = false
   show(sees: readonly P.ZoneId[], all = false) {

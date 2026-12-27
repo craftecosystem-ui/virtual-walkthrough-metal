@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { test } from 'node:test'
+import { SHARE } from '../../src/metal/engine/polish'
 import { stepOf } from '../../src/metal/engine/step'
 
 const point = (metres: number, lines = 1080, lens = 60) => (metres * 2000 * Math.tan((lens * Math.PI) / 360)) / lines
@@ -15,4 +16,12 @@ test('an enlargement asks for a finer file than the work beside it, and neither 
 })
 test('no work tells one grain for all its files: the coarse one would then stay for ever', () => {
   for (const [id, d] of Object.entries(dims)) { assert.ok(d.fine[0] > d.fine[2], `${id} ${d.fine}`); assert.ok(d.fine[1] >= d.fine[2], `${id} ${d.fine}`) }
+})
+test('the mirror of a polished floor takes the file that is fine enough for its own, larger points', () => {
+  const vessel = [3, 0.9683, 0.4841], dancer = [5.5903, 2.7951, 1.3976] // of the Crown: 265,394 and 93,999 triangles near by
+  for (const [fine, point] of [[vessel, 4], [dancer, 6]] as const) { assert.equal(stepOf(fine, point, false), 'near'); assert.equal(stepOf(fine, point / SHARE.high, false), 'far') }
+  assert.equal(stepOf(vessel, 2 / SHARE.high, false), 'near', 'close by the mirror shows the near file too'); assert.equal(stepOf(vessel, 0.4 / SHARE.high, true), 'full')
+})
+test('after the mirror every work is again as the eye wants it', () => {
+  const s = fs.readFileSync('src/metal/engine/engine.ts', 'utf8'); assert.match(s, /this\.works\.mirrored\(true\); this\.polish\.draw\([^;]+; this\.works\.mirrored\(false\);/)
 })
