@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { cellOf, choose, FROM, listsOf, metresOf, reach, besideIt } from '../../src/metal/engine/lists'
+import { cellOf, choose, FROM, laterOf, listsOf, metresOf, reach, besideIt, standing } from '../../src/metal/engine/lists'
 
 type Choose = typeof choose
 const STOREY = listsOf({ glb: 'room', distant: 'distant' }), BELL = listsOf({ glb: 'room', mid: 'mid', far: 'far' }), from = (l: { from: number }[]) => l.map((x) => x.from)
@@ -43,4 +43,9 @@ test('broken on purpose: a list taken too near is caught', () => { assert.ok(fau
 test('a flight of stairs shows its round edges only to whoever stands on it', () => {
   for (const far of [1, 1.6, 3]) for (const was of [-1, 0, 1, 2]) for (const away of [0, 0.2, 1, 5]) assert.equal(choose([0, 1, 30], besideIt([0, 1, 30], away, far), was, far), 1, `${far} ${was} ${away}`)
   assert.equal(choose([0, 1, 30], besideIt([0, 1, 30], 60), 1), 2); assert.equal(choose([0, 1, 30], 0, 1), 0); assert.equal(besideIt([0], 0.1), 0.1)
+})
+test('only a middle form between a near and a far one comes after the door has opened', () => {
+  const of = (r: Parameters<typeof listsOf>[0]) => laterOf(listsOf(r)); assert.equal(of({ glb: 'a', mid: 'b', far: 'c' }), 1); assert.equal(of({ glb: 'a', lists: { files: ['a', 'b', 'c'], cells: {} } }), 1)
+  for (const r of [{ glb: 'a' }, { glb: 'a', far: 'c' }, { glb: 'a', mid: 'b' }, { glb: 'a', distant: 'd' }, { glb: 'a', lists: { files: ['a', 'c'], cells: {} } }]) assert.equal(of(r), -1, JSON.stringify(r))
+  assert.deepEqual([0, 1, 2, -2].map((k) => standing(k, 1)), [0, 0, 2, -2]); assert.deepEqual([0, 1, 2].map((k) => standing(k, -1)), [0, 1, 2])
 })
