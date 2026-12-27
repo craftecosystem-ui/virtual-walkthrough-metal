@@ -6,6 +6,7 @@
  *   node scripts/deploy/gather.mjs works <to>       fetches the works that the collection names into <to>, says which are not in any archive, and writes works.json
  * A bake that was mended without being baked anew bears a word behind its name ("form": "sewn"); its skins, its lamps and its places stay those of the bake.
  * Its panoramas may have been taken once more ("panoramas"): that archive holds only such pictures and is laid over the bake last.
+ * Two rooms may share one archive of skins ("skinsOf": its name without -skins.zip); both name its digest, and it counts once.
  * No key is needed: the repository is public. What was fetched is unpacked only after its digest has been compared.
  * A bake that its own check left open and that is accepted all the same tells why ("open"). If it is not in the release, its entry also names the run it lies in
  * ("run"); such a file is there for a limited time, and fetching it needs GITHUB_TOKEN.
@@ -25,14 +26,16 @@ export const list = () => table(path.join(HERE, 'sources.json'))
 /** The works that may be served out of an archive for drawing: each was drawn by the engine, somebody looked at the picture, and its files are told by their sums (scripts/look/prove.mjs writes the lines). */
 export const provenList = () => table(path.join(HERE, 'proven.json'))
 
+/** An archive of skins that several rooms name together is one archive, as long as they all mean the same file. */
+const once = (all) => all.filter((a, i) => !a.shared || !all.slice(0, i).some((b) => b.shared && b.zip === a.zip && b.from === a.from && b.sha256 === a.sha256)).map(({ shared: _, ...a }) => a)
 /** Every archive of the list: the release it lies in, its name and its digest. */
-export const archives = (l) => [...Object.entries(l.rooms).flatMap(([id, r]) => { const from = r.run ? `run-${r.run}` : BAKED, name = `${id}-${r.bake}${r.open ? '-check-open' : ''}`; return [{ from, zip: `${id}-${r.bake}${r.form && r.open ? `-${r.form}-check-open` : r.open ? '-check-open' : r.form ? `-${r.form}` : ''}.zip`, sha256: r.zip }, ...(r.skins ? [{ from, zip: `${name}-skins.zip`, sha256: r.skins }] : []), ...(r.panoramas ? [{ from: BAKED, zip: `${id}-${r.bake}-panoramas.zip`, sha256: r.panoramas }] : [])] }), ...l.works]
+export const archives = (l) => once([...Object.entries(l.rooms).flatMap(([id, r]) => { const from = r.run ? `run-${r.run}` : BAKED, name = `${id}-${r.bake}${r.open ? '-check-open' : ''}`; return [{ from, zip: `${id}-${r.bake}${r.form && r.open ? `-${r.form}-check-open` : r.open ? '-check-open' : r.form ? `-${r.form}` : ''}.zip`, sha256: r.zip }, ...(r.skins ? [{ from, zip: `${r.skinsOf ?? name}-skins.zip`, sha256: r.skins, ...(r.skinsOf && { shared: true }) }] : []), ...(r.panoramas ? [{ from: BAKED, zip: `${id}-${r.bake}-panoramas.zip`, sha256: r.panoramas }] : [])] }), ...l.works])
 
 /** What is wrong with the list itself. */
 export function faults(l) {
   const out = [], seen = new Set()
-  for (const [id, r] of Object.entries(l.rooms)) if (!/^[a-z]+(-[a-z]+)?$/.test(id) || !/^([0-9a-f]{7}|\d{1,3})$/.test(r.bake)) out.push(`${id}: "${r.bake}" is no bake`); else if (typeof r.expose !== 'number' || !(Math.abs(r.expose) <= 4)) out.push(`${id}: its exposure is not told ("expose", in stops; 0 for a bake that is bright by itself)`); else if ((r.run !== undefined && !Number.isSafeInteger(r.run)) || ((r.run !== undefined || r.open !== undefined) && !(r.open?.length > 20))) out.push(`${id}: a bake whose check is open tells why it is taken ("open"), and its run by number if it is not in the release ("run")`)
-  for (const [id, r] of Object.entries(l.rooms)) if (r.form !== undefined && !/^[a-z0-9]{1,12}$/.test(r.form)) out.push(`${id}: "${r.form}" is no form of a bake`)
+  for (const [id, r] of Object.entries(l.rooms)) if (!/^[a-z]+(-[a-z]+){0,2}$/.test(id) || !/^([0-9a-f]{7}|\d{1,3})$/.test(r.bake)) out.push(`${id}: "${r.bake}" is no bake`); else if (typeof r.expose !== 'number' || !(Math.abs(r.expose) <= 4)) out.push(`${id}: its exposure is not told ("expose", in stops; 0 for a bake that is bright by itself)`); else if ((r.run !== undefined && !Number.isSafeInteger(r.run)) || ((r.run !== undefined || r.open !== undefined) && !(r.open?.length > 20))) out.push(`${id}: a bake whose check is open tells why it is taken ("open"), and its run by number if it is not in the release ("run")`)
+  for (const [id, r] of Object.entries(l.rooms)) if (r.form !== undefined && !/^[a-z0-9]{1,12}$/.test(r.form)) out.push(`${id}: "${r.form}" is no form of a bake`); else if (r.skinsOf !== undefined && (!r.skins || !/^[a-z]+(-[a-z]+){0,2}-[0-9a-f]{7}$/.test(r.skinsOf))) out.push(`${id}: "${r.skinsOf}" is no archive of skins`)
   for (const a of archives(l)) {
     const plain = a.zip.replace('-check-open', ''); if (Object.hasOwn(l.refused, plain)) out.push(`${a.zip} is REFUSED: ${l.refused[plain]}`)
     if (/-draw\.zip$/.test(a.zip)) out.push(`${a.zip} is REFUSED: an archive for drawing never goes into the museum`)
@@ -67,7 +70,7 @@ export function compared(l, there) {
   for (const [tag, files] of Object.entries(there)) if (!tag.startsWith('run-')) for (const g of files) {
     if (!g.name.endsWith('.zip') || own.has(g.name) || /-draw\.zip$/.test(g.name) || Object.hasOwn(l.refused, g.name)) continue
     if (tag !== BAKED) { notes.push(`${tag}/${g.name} (${g.updated_at}) is not entered`); continue }
-    const m = /^([a-z]+(?:-[a-z]+)?)-([0-9a-f]{7}|\d{1,3})\.zip$/.exec(g.name); if (!m) continue
+    const m = /^([a-z]+(?:-[a-z]+){0,2})-([0-9a-f]{7}|\d{1,3})\.zip$/.exec(g.name); if (!m) continue
     const mine = l.rooms[m[1]], was = mine && files.find((x) => x.name === `${m[1]}-${mine.bake}.zip`); if (!mine || !was || g.updated_at > was.updated_at) notes.push(`${m[1]}: bake ${m[2]} (${g.updated_at}) is ${mine ? 'newer than the one entered' : 'not entered'}`)
   }
   return { wrong, notes }
@@ -129,9 +132,9 @@ export async function fetched({ from, zip, sha256 }, to) {
   } finally { fs.rmSync(hold, { recursive: true, force: true }) }
 }
 
-/** Shared skins that lie beside the room in its archives, each in a folder with a skin.json, are put where the packer looks for them: rooms/<id> and skins/<name>. */
+/** Shared skins that lie beside the room in its archives, each in a folder with a skin.json, or together under skins/, are put where the packer looks for them: rooms/<id> and skins/<name>. */
 export function sorted(id, to) {
-  const shared = fs.readdirSync(to).filter((d) => d !== id && fs.existsSync(path.join(to, d, 'skin.json'))); if (!shared.length || !fs.existsSync(path.join(to, id))) return
+  const shared = fs.readdirSync(to).filter((d) => d !== id && fs.existsSync(path.join(to, d, 'skin.json'))); if (!(shared.length || fs.existsSync(path.join(to, 'skins'))) || !fs.existsSync(path.join(to, id))) return
   for (const d of ['rooms', 'skins']) fs.mkdirSync(path.join(to, d), { recursive: true }); for (const d of shared) fs.renameSync(path.join(to, d), path.join(to, 'skins', d)); fs.renameSync(path.join(to, id), path.join(to, 'rooms', id))
 }
 

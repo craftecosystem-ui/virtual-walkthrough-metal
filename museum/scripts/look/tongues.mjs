@@ -9,13 +9,13 @@ import pp from 'puppeteer-core'
 
 const [base = 'http://localhost:3000', out = 'out'] = process.argv.slice(2), wait = (ms) => new Promise((f) => setTimeout(f, ms)), PHONE = { width: 360, height: 740, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, WIDE = { width: 1280, height: 800, deviceScaleFactor: 1 }; let wrong = 0; fs.mkdirSync(out, { recursive: true })
 const LANGS = [...fs.readFileSync(new URL('../../src/metal/i18n/languages.ts', import.meta.url), 'utf8').matchAll(/\{ id: '([a-z]+)'/g)].map((m) => m[1])
-/** What reaches over a side of the window and is not cut off or scrolled by something round it, and words that do not fit their button. */
+/** What reaches over a side of the window and is not cut off or scrolled by something round it (words may be scrolled, never cut off), and words that do not fit their button. */
 const over = () => {
   const w = document.documentElement.clientWidth, out = [], name = (e) => `${e.tagName.toLowerCase()}.${String(e.className?.baseVal ?? e.className).split(' ')[0]} "${(e.textContent ?? '').trim().slice(0, 40)}"`
   for (const e of document.querySelectorAll('body *')) {
     const s = getComputedStyle(e), r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || s.visibility === 'hidden' || +s.opacity === 0 || e.closest('svg, canvas, [aria-hidden="true"]')) continue
     if (e.matches('button, a') && s.overflowX !== 'visible' && s.textOverflow !== 'ellipsis' && e.scrollWidth > e.clientWidth + 2) out.push(`cut: ${name(e)}`)
-    if (r.left > -2 && r.right < w + 2) continue; let q = e.parentElement, held = s.position === 'fixed' && r.right <= 0; while (q && q !== document.body && !held) { held = getComputedStyle(q).overflowX !== 'visible'; q = q.parentElement } if (!held) out.push(`${Math.round(r.left)} to ${Math.round(r.right)} of ${w}: ${name(e)}`)
+    if (r.left > -2 && r.right < w + 2) continue; let q = e.parentElement, held = s.position === 'fixed' && r.right <= 0; while (q && q !== document.body && !held) { const o = getComputedStyle(q).overflowX; held = o === 'auto' || o === 'scroll' || (o !== 'visible' && !e.matches('h1, h2, h3, p, li, a, button')); q = q.parentElement } if (!held) out.push(`${Math.round(r.left)} to ${Math.round(r.right)} of ${w}: ${name(e)}`)
   }
   return { out: [...new Set(out)].slice(0, 6), dir: document.documentElement.dir || getComputedStyle(document.body).direction, lang: document.documentElement.lang }
 }

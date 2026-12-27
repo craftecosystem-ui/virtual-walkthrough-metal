@@ -19,7 +19,7 @@ for (const v of all) for (const own of [false, true]) {
     await p.goto(`${base}/gallery?lang=en&noanalytics&nolive&quality=${tier}&autostart&noarrival&hour=day&gleam=${own ? 'own' : 'one'}&room=link`, { waitUntil: 'domcontentloaded', timeout: 120000 })
     await p.waitForFunction(() => window.__museum?.store.getState().phase === 'entered', { timeout: 420000, polling: 500 }); const entered = Date.now() - t0
     await p.evaluate((q, fov) => { const e = window.__museum.engine; e.teleport(q.x, q.z, q.yaw, q.pitch, q.y); e.fov = fov }, v, (2 * Math.atan(Math.tan((v.fov * Math.PI) / 360) / (W / H)) * 180) / Math.PI)
-    await wait(1500); await p.waitForFunction(() => { const e = window.__museum?.engine; return e?.house.idle && e.works.idle && e.whole && e.post.fade >= 1 && e.post.shut >= 1 }, { timeout: 300000, polling: 500 }); await wait(2500)
+    await wait(1500); await p.waitForFunction(() => { const e = window.__museum?.engine; return e?.settled && e.post.fade >= 1 && e.post.shut >= 1 }, { timeout: 300000, polling: 500 }); await wait(2500)
     for (const [way, set] of own ? WAYS.slice(1) : WAYS.slice(0, 1)) {
       const ms = await p.evaluate(async (set) => {
         const e = window.__museum.engine, g = e.gl.getContext(), one = new Uint8Array(4), list = new Set(); e.hold(true); e.scene.traverse((o) => { for (const m of [o.material].flat()) if (m?.uniforms?.uApart) list.add(m.uniforms.uApart) })

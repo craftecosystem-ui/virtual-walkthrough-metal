@@ -21,7 +21,7 @@ for (const how of ['with', 'without']) {
     await p.addStyleTag({ content: 'body *:not(:has(canvas)):not(canvas) { visibility: hidden !important }' })
     for (const v of PLACES) {
       await p.evaluate((q, fov) => { const e = window.__museum.engine; e.teleport(q.x, q.z, q.yaw, q.pitch, q.y); e.fov = fov }, v, (2 * Math.atan(Math.tan((v.fov * Math.PI) / 360) / (W / H)) * 180) / Math.PI); await wait(1500)
-      const rest = await p.waitForFunction((id) => { const e = window.__museum?.engine; return e?.house.suites.some((q) => q.id === id && q.state === 'here') && e.house.idle && e.works.idle && e.whole && e.post.fade >= 1 && e.post.shut >= 1 }, { timeout: 240000, polling: 500 }, v.room).then(() => true, () => false); if (!rest) say(`${v.name} ${how}: not at rest`); await wait(2500)
+      const rest = await p.waitForFunction((id) => { const e = window.__museum?.engine; return e?.house.suites.some((q) => q.id === id && q.state === 'here') && e.settled && e.post.fade >= 1 && e.post.shut >= 1 }, { timeout: 240000, polling: 500 }, v.room).then(() => true, () => false); if (!rest) say(`${v.name} ${how}: not at rest`); await wait(2500)
       for (const n of [1, 2]) { await p.screenshot({ path: path.join(out, `${v.name}-${how}-${n}.png`) }); await wait(1000) }
     }
     const lines = await p.evaluate(() => window.__lines); if (!lines) say(`${how}: no program has the line`); console.log(`${how}: the line is in ${lines} programs`)

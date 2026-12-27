@@ -155,6 +155,8 @@ export class Engine {
     if (this.film.playing || this.flight) return true
     const e = this.visitor.pos, sees = this.sees(P.zoneIn(e.x, e.y + 1, e.z)); return !this.works.bare(sees) && this.house.there(P.zoneIn(e.x, e.y + 1, e.z))
   }
+  /** Whether nothing that is seen from here is still to come: between two rooms that are brought one after the other the house rests for a moment and is not done. The pictures of the looks wait for it. */
+  get settled() { return this.house.idle && this.works.idle && this.whole && !this.house.bare(this.sees(get().zone), this.sight) }
   /** How much of the room around the visitor is here, 0 to 1. */
   get share() { const e = this.visitor.pos; return this.house.share(P.zoneIn(e.x, e.y + 1, e.z)) }
 
@@ -223,7 +225,7 @@ export class Engine {
     this.sight = P.SIGHT.look(c.position); const sees = this.sees(zone); if (step === undefined || this.eyes) { this.works.stream(sees, this.post.fade <= 0 ? 6 : 2); this.house.stream(sees, this.sight) }
     this.works.show(sees); this.house.show(sees, dt, this.sight); this.sky.show(this.house.sky, dt, BELLS.has(zone)); this.plain?.show(zone, sees, dt); this.signs?.show(sees); for (const f of this.onFrame) f(dt)
     const draw = (cam: THREE.PerspectiveCamera, to: THREE.WebGLRenderTarget | null) => { this.gl.setClearColor(0x020202, 1); this.gl.setRenderTarget(this.post.scene); this.gl.clear(); this.gl.render(this.scene, cam); this.post.lid = this.visitor.lid; this.post.run(to) }
-    const floor = this.eyes ? null : this.house.floorAt(zone); if (!floor) this.polish.rest(); else { if (floor.open) this.sky.mesh.layers.enable(LAYER); else this.sky.mesh.layers.disable(LAYER); this.sky.above.value = 1; this.polish.draw(this.scene, c, floor, this.post.scene.width, this.post.scene.height); this.sky.above.value = 0 }
+    const floor = this.eyes ? null : this.house.floorAt(zone); if (!floor) this.polish.rest(); else { if (floor.open) this.sky.mesh.layers.enable(LAYER); else this.sky.mesh.layers.disable(LAYER); this.sky.above.value = 1; this.works.mirrored(true); this.polish.draw(this.scene, c, floor, this.post.scene.width, this.post.scene.height); this.works.mirrored(false); this.sky.above.value = 0 }
     if (this.eyes) for (const e of this.eyes) draw(e.cam, e.to); else draw(c, null)
     this.stats = { calls: this.gl.info.render.calls, triangles: this.gl.info.render.triangles, programs: this.gl.info.programs?.length ?? 0, ms: performance.now() - t0, scale: this.scale }
     this.seenOnce = true; if (step === undefined && real > 0) this.pace(real * 1000)
@@ -232,6 +234,8 @@ export class Engine {
   private lens() { const q = this.last, c = this.camera; if (!q) return; const n = nearOf(q.tall, q.radius, c.position.distanceTo(new V(q.slot.x, q.slot.y + q.tall / 2, q.slot.z))); if (Math.abs(n - c.near) > 1e-5) { c.near = n; c.updateProjectionMatrix() } if (!this.inspect && n === NEAR) this.last = null }
   private step(dt: number) { if (this.inspect) this.inspectFrame(dt); else if (this.film.playing) this.film.update(dt); else if (this.rig) this.rig(dt); else this.visitor.update(dt); this.lens() }
 
+  /** One frame for a picture that is made to be shared. What a visitor photographs himself shows the room as it is. */
+  pictured() { this.works.forShow = true; try { this.frame(1e-4) } finally { this.works.forShow = false } }
   async photograph(o: { signal?: AbortSignal; type?: string; onProgress?: (k: number) => void } = {}): Promise<Blob> {
     o.onProgress?.(0.5); this.frame(1e-4); const b = await new Promise<Blob | null>((r) => this.canvas.toBlob(r, o.type ?? 'image/png')); if (o.signal?.aborted || !b) throw new Error('cancelled'); return b
   }

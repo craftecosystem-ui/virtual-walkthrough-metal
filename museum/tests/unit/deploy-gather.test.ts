@@ -99,9 +99,15 @@ test('a work whose file is called otherwise in its archive is served under the n
   assert.equal(called('si-c7c58ff8.far.glb', names), 'si-c7c58.far.glb'); assert.equal(called('6e008199-flower.glb', names), '6e008199-flower.glb'); assert.equal(called('pit-1987.33.1.full.glb', names), 'pit-1987.33.1.full.glb')
   for (const [from, to] of Object.entries(names ?? {})) assert.ok(ids.has(to) && !ids.has(from), `${from} -> ${to}`)
 })
+test('two rooms may share one archive of skins, if both mean the same file', () => {
+  const v = l() as unknown as Parameters<typeof faults>[0], two = (east: string) => ({ ...v, rooms: { 'mouth-up-east': { bake: 'aaaaaaa', expose: 0, zip: D, skins: east, skinsOf: 'mouth-up-ccccccc' }, 'mouth-up-west': { bake: 'bbbbbbb', expose: 0, zip: D, skins: D, skinsOf: 'mouth-up-ccccccc' } } })
+  assert.deepEqual(faults(two(D)), []); assert.deepEqual(archives(two(D)).slice(0, 3).map((a) => a.zip), ['mouth-up-east-aaaaaaa.zip', 'mouth-up-ccccccc-skins.zip', 'mouth-up-west-bbbbbbb.zip']); assert.match(faults(two('b'.repeat(64))).join(), /mouth-up-ccccccc-skins.zip is in the list twice/)
+  assert.match(faults({ ...v, rooms: { brass: { ...v.rooms.brass, skinsOf: '../x' } } }).join(), /no archive of skins/)
+})
 test('skins that lie beside a room in its archive go where the packer looks for them', () => {
   const at = fs.mkdtempSync(path.join(os.tmpdir(), 'sorted-')), put = (f: string) => { fs.mkdirSync(path.dirname(path.join(at, f)), { recursive: true }); fs.writeFileSync(path.join(at, f), '{}') }, is = (f: string) => fs.existsSync(path.join(at, f))
   try {
     put('iron/room.json'); sorted('iron', at); assert.ok(is('iron/room.json')); put('shaft-mouth/room.json'); put('shaft-bowl/skin.json'); sorted('shaft-mouth', at); assert.ok(is('rooms/shaft-mouth/room.json') && is('skins/shaft-bowl/skin.json') && is('iron/room.json') && !is('shaft-bowl'))
+    put('mouth-up-west/room.json'); put('skins/stair-iron/skin.json'); sorted('mouth-up-west', at); assert.ok(is('rooms/mouth-up-west/room.json') && is('skins/stair-iron/skin.json') && !is('mouth-up-west'), 'an archive may bring the folder skins itself')
   } finally { fs.rmSync(at, { recursive: true, force: true }) }
 })

@@ -35,7 +35,7 @@ export async function measure(file) {
 export const apart = (a, b) => a.coarse.reduce((s, v, i) => s + Math.abs(v - b.coarse[i]), 0) / a.coarse.length
 
 function chosen() {
-  const all = Object.entries(json('scripts/deploy/sources.json').rooms).filter(([id, r]) => /^[0-9a-f]{7,}$/.test(r.bake) && !['outside', 'crossings', 'shaft-mouth'].includes(id)).map(([id]) => id), asked = (process.env.ROOMS ?? '').split(/[ ,]+/).filter(Boolean), l = asked.length ? all.filter((r) => asked.includes(r)) : all, [k, n] = (process.env.PART || '1/1').split('/').map(Number)
+  const all = Object.entries(json('scripts/deploy/sources.json').rooms).filter(([id, r]) => /^[0-9a-f]{7,}$/.test(r.bake) && !['outside', 'crossings', 'shaft-mouth', 'mouth-up-east', 'mouth-up-west'].includes(id)).map(([id]) => id), asked = (process.env.ROOMS ?? '').split(/[ ,]+/).filter(Boolean), l = asked.length ? all.filter((r) => asked.includes(r)) : all, [k, n] = (process.env.PART || '1/1').split('/').map(Number)
   return l.filter((_, i) => i % n === k - 1)
 }
 /** The drawings of the entered bakes lie in the release of the bakes, each archive with its sum beside it: <room>/<shot>.png and <room>/cameras.json. */
@@ -50,7 +50,7 @@ async function fetchDrawn(to) {
 }
 
 /** Rooms whose bake came without the maker's pictures, each with the reason. A new bake brings them, and then they are laid beside like all others. */
-const NO_PICTURE = { gold: 'its new bake is still to come', round: 'its new bake is still to come' }
+const NO_PICTURE = { round: 'its new bake is still to come' }
 async function draw(base, drawn, out) {
   const pp = (await import('puppeteer-core')).default, index = json('public/rooms/index.json').rooms, rows = []; let wrong = 0; fs.mkdirSync(out, { recursive: true })
   for (const id of chosen()) {
@@ -67,7 +67,7 @@ async function draw(base, drawn, out) {
           if (id === 'crown') { const g = e.gong; g.at = g.to = g.stops.length; g.y = g.dock; g.v = g.dy = g.gate = 0; g.state = 'open' }
           e.rig = () => { const q = e.camera; /* Under a rig nobody passes the angle on to the camera: only the visitor does. */ if (q.fov !== up) { q.fov = up; q.updateProjectionMatrix() } q.position.set(...c.eye); q.up.set(0, 1, 0); q.lookAt(...c.at); q.updateMatrixWorld() }
         }, c, up, id); await wait(1500)
-        const rest = await p.waitForFunction((id) => { const e = window.__museum?.engine; return e?.house.suites.some((q) => q.id === id && q.state === 'here') && e.house.idle && e.works.idle && e.whole && e.post.fade >= 1 && e.post.shut >= 1 }, { timeout: 200000, polling: 500 }, id).then(() => true, () => false); await wait(2500)
+        const rest = await p.waitForFunction((id) => { const e = window.__museum?.engine; return e?.house.suites.some((q) => q.id === id && q.state === 'here') && e.settled && e.post.fade >= 1 && e.post.shut >= 1 }, { timeout: 200000, polling: 500 }, id).then(() => true, () => false); await wait(2500)
         const ours = path.join(out, `${id}-${s.name}.png`); await p.screenshot({ path: ours }); const a = await measure(path.join(drawn, id, `${s.name}.png`)), m = await measure(ours); if (!rest) wrong++
         rows.push({ id, name: s.name, drawn: path.join(drawn, id, `${s.name}.png`), ours, a, m, rest, off: apart(a, m), anew: fs.existsSync(new URL(`scripts/rooms/beams/${id}-${json('scripts/deploy/sources.json').rooms[id].bake}.json`, ROOT)) })
         console.log(rest ? 'ok   ' : 'WRONG', `${id}-${s.name}`, `median ${a.median} drawn, ${m.median} engine; burnt ${a.burnt.toFixed(1)} % drawn, ${m.burnt.toFixed(1)} % engine; ${apart(a, m).toFixed(0)} of 255 apart${rest ? '' : ' (not at rest)'}`)

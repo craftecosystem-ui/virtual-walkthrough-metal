@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { brush } from '../i18n/paint'
 import { SITE } from '../../site'
 import { get } from '../engine/state'
+import { roomOnly } from '../world/roomOnly'
 import { tr, useT } from '../i18n'
 import { usePage } from './Hud'
 import { SheetFrame } from './Frame'
@@ -12,13 +13,13 @@ import { copyLink, current, getPage, hereLink, save, setPage, toast } from './se
 const W = 1080, H = 1350, PIC = 1010
 export async function makeCard() {
   const e = current(); if (!e) return
-  const w = tr(), s = get(), q0 = s.open ? s.pieces.find((x) => x.id === s.open) : null, p = q0 && w.work(q0), link = hereLink(), cam = e.camera, view = cam.view ? { ...cam.view } : null
+  const w = tr(), s = get(), q0 = s.open && !roomOnly(s.open) ? s.pieces.find((x) => x.id === s.open) : null, p = q0 && w.work(q0), link = hereLink(), cam = e.camera, view = cam.view ? { ...cam.view } : null
   try {
     const css = getComputedStyle(document.querySelector('.st')!), cut = css.getPropertyValue('--cut'), readFace = css.getPropertyValue('--read'), title = p?.title ?? w.room(s.zone).name
     await Promise.all([document.fonts.load(`60px ${cut}`, title), document.fonts.load(`30px ${readFace}`, title)]).catch(() => {})
     const c = document.createElement('canvas'), g = c.getContext('2d')!; c.width = W; c.height = H; const b = brush(g, w.lang)
     if (view?.enabled) cam.clearViewOffset()
-    e.frame(1e-4); const q = e.canvas, k = Math.max(W / q.width, PIC / q.height), sw = W / k, sh = PIC / k
+    e.pictured(); const q = e.canvas, k = Math.max(W / q.width, PIC / q.height), sw = W / k, sh = PIC / k
     g.fillStyle = '#15120f'; g.fillRect(0, 0, W, H); g.imageSmoothingQuality = 'high'; g.drawImage(q, (q.width - sw) / 2, (q.height - sh) / 2, sw, sh, 0, 0, W, PIC)
     if (view?.enabled) cam.setViewOffset(view.fullWidth, view.fullHeight, view.offsetX, view.offsetY, view.width, view.height)
     g.fillStyle = 'rgb(255 240 220 / .22)'; g.fillRect(0, PIC, W, 2)
@@ -32,7 +33,7 @@ export async function makeCard() {
     }
     g.font = `400 34px ${cut}`; g.fillStyle = '#f2ac5c'; g.fillText(SITE.shortName, b.from(64, W), H - 44); g.font = `400 26px ${readFace}`; g.fillStyle = '#c9bca9'; g.textAlign = 'end'; g.fillText(location.host, b.from(W - 64, W), H - 44)
     const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, 'image/jpeg', 0.92)); if (!blob) throw new Error('no picture')
-    setPage({ sheet: null, card: { blob, url: URL.createObjectURL(blob), title, link, name: `${SITE.fileStem}-${s.open ?? s.zone}-card.jpg` } })
+    setPage({ sheet: null, card: { blob, url: URL.createObjectURL(blob), title, link, name: `${SITE.fileStem}-${p?.id ?? s.zone}-card.jpg` } })
   } catch (x) { console.warn('card', x); toast(w.t('card.failed')) }
 }
 const close = () => { const { card } = getPage(); if (card) URL.revokeObjectURL(card.url); setPage({ card: null }) }

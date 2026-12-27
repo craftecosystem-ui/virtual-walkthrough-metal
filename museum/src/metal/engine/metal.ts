@@ -92,9 +92,9 @@ vUv=uv;vL=uv1;gl_Position=projectionMatrix*viewMatrix*w;}`
 export const UNDER = `
 const vec3 LIT_HOLLOW=vec3(1.10,.41,.095),LIT_POST=vec3(.60,.25,.065);
 vec2 under(vec3 p,vec3 n,vec3 r,float s){
-  float rp=length(p.xz),edge=81.-1.3*min(p.y,34.),w=2.+30.*s,outer=step(0.,dot(n.xz,p.xz)),t=(14.5-p.y)/(abs(r.y)<1e-3?1e-3:r.y),wide=1.-smoothstep(58.-w,58.+w*.5,length(p.xz+r.xz*t)),a;
-  if(p.y>14.5&&p.y<47.&&rp<edge+1.&&(outer<.5||rp<=edge-5.)){a=r.y>0.?1.:1.-wide;a+=(1.-a)*smoothstep(-.3*s-.05,0.,r.y);}
-  else a=p.y<=14.5&&(outer<.5||rp<=56.)?wide*smoothstep(-.02,.04+s*.4,r.y):0.;
+  float rp=length(p.xz),edge=81.-1.3*min(p.y,34.),w=2.+30.*s,inward=1.-smoothstep(-.17,-.03,dot(n.xz,p.xz)/max(rp,1.)),t=(14.5-p.y)/(abs(r.y)<1e-3?1e-3:r.y),wide=1.-smoothstep(58.-w,58.+w*.5,length(p.xz+r.xz*t)),a;
+  if(p.y>14.5&&p.y<47.&&rp<edge+1.){a=r.y>0.?1.:1.-wide;a+=(1.-a)*smoothstep(-.3*s-.05,0.,r.y);a*=rp<=edge-5.?1.:inward;}
+  else a=p.y<=14.5?wide*smoothstep(-.02,.04+s*.4,r.y)*(rp<=56.?1.:inward):0.;
   float A=max(dot(r.xz,r.xz),1e-4),b=dot(p.xz,r.xz),d=b*b/A-rp*rp+686.44,h=p.y+(-b-sqrt(max(d,0.)))/A*r.y;
   float c=b<0.&&rp>26.6?smoothstep(-40.-600.*s,40.+600.*s,d)*smoothstep(-6.-20.*s,4.*s+1e-3,h)*(1.-smoothstep(16.-3.*s,24.+20.*s,h)):0.;
   return vec2(a*(1.-c),c);
@@ -287,7 +287,7 @@ void main(){
 #endif
   L*=mix(1.,clamp(here,0.,3.),rub);L+=disc(vP,r,rough*rough)*(1.-dull(rough));L*=mix(1.,open,.35+.65*rub)*low;
 #ifdef FEW
-  vec2 lamp=under(vP,n,r,re);L=L*(1.-lamp.x-lamp.y)+LIT_HOLLOW*lamp.x+LIT_POST*lamp.y;
+  vec2 lamp=under(vP,N,r,re);L=L*(1.-lamp.x-lamp.y)+LIT_HOLLOW*lamp.x+LIT_POST*lamp.y;
 #endif
 #endif
 #ifdef POLISHED

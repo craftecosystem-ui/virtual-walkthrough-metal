@@ -6,7 +6,7 @@ a room named in `scripts/rooms/waiting.json` is packed but not shown until someb
 
 State of 27 December 2026, in the night.
 
-**Rooms that open:** Lamp, Market, Sky, Silver, House, Bidri, Thread, Iron, Bronze, Brass, Copper, Fire, Voice, Crown, Body and Field, with the crossings and the outside in their bakes `2`. Gold, the Round and the landings follow when they are accepted. The shaft's mouth and the Lip, which has no scene yet, stay closed at the opening. `scripts/look/views.mjs` fails when plain walls that stand in for it, or for anything else not built, are drawn before a visitor.
+**Rooms that open:** Lamp, Market, Sky, Silver, House, Bidri, Thread, Iron, Bronze, Brass, Copper, Fire, Voice, Crown, Body, Field and Gold, with the crossings and the outside in their bakes `2`. The Round follows when it is accepted, the landings once their flights, the open-air stairs and the shut doors have been seen. The shaft's mouth and the Lip, which has no scene yet, stay closed at the opening. `scripts/look/views.mjs` fails when plain walls that stand in for it, or for anything else not built, are drawn before a visitor.
 
 **Works for drawing.** A work whose file lies in an archive for drawing (`-draw`) may be served only when `scripts/deploy/proven.json` names it: its archive with its sum, the sum of every file, the run of `proof of works` that drew it, and that somebody looked at the picture. `scripts/look/prove.mjs` writes that line, the packing checks each sum, and a test guards it.
 A stand whose work is not proven stays empty. A room with fewer than half of its works stays closed (`node scripts/deploy/rooms.mjs shown`). On 27 December, after the third run of `proof of works`, 159 works are proven.
@@ -28,7 +28,8 @@ A stand whose work is not proven stays empty. A room with fewer than half of its
 | Voice | bake `8fb80bb`, takes the place of the accepted `4c7f8e3`, with the lamps and places its maker listed after the bake; no longer waits | packed, its line in the index committed together with `finished: ["voice"]` in drawn.json |
 | Silver | bake `d561fb5`, ten works; its eleventh shelf is empty | a look; the bottle `8181fe0d` for the shelf |
 | Sky | bake `7b4d315` with the lamps its maker reckoned afterwards | a look at the strength of 40 lamps no picture was drawn with; its acceptance |
-| Gold | bake `3f206d1`; its room.json names its panoramas, mirrors and gleams itself | **held back**: more triangles than a room may have, a new archive comes; then a look at its bell from outside and at gold-3, 4 and 8 |
+| Gold | bake `2f74940`, accepted by its pictures; it names its 141 lamps itself (68 mirrored, four only for its works) and changes from near to far in parts | a look at its bell from outside, and at gold-3, 4 and 8 |
+| Landings to the Mouth | `mouth-up-west` bake `79eb221`, `mouth-up-east` bake `69b74d6`, accepted, with one archive of skins for both | closed until three things have been seen in the engine: both flights up to the House, the open-air stairs, and on foot the shut doors at the ends that are not built yet |
 | Market | bake `3661932`, accepted, in its second round archive | a look with its new panoramas; the proof of its five new works |
 | Field | bake `83907fb`, 49 stands; its walls are raised to museum heights by `hullFrom`, with the weaker lamp list | **held back** until engine and drawing agree; its new panoramas are in, a look |
 | Bidri | bake `abd9947` in its round archive, eleven works on eleven places, its own list of 68 lamps | a look, its rims from 1 m |
@@ -36,12 +37,12 @@ A stand whose work is not proven stays empty. A room with fewer than half of its
 | Body | bake `18a7c43`, 55 places, its own list of 253 lamps | a look: pale patches in the ceiling and strips at the foot of the wall, seen in the drawing |
 | Bronze | bake `017c8ee`, thirteen works | a look: the cloth from far away, the arcs on the floor |
 | Thread (Dhokra) | bake `7bdfe11` in its round archive, its check left open with its reasons | a look |
-| Lamp | bake `a85d468`; it names its 530 lamps itself, a place for each of its 37 stands | the proof of `9f109d60` and `98a093f6` on one column in the south hall, which is taken out until then (`without` in `scripts/rooms/added.json`); both halls look dark while the shaft behind their doors is not built |
+| Lamp | bake `a85d468`; it names its 530 lamps itself, a place for each of its 37 stands | both halls look dark while the shaft behind their doors is not built |
 | Crown | bake `460a50e` with its light picture sewn (`crown-460a50e-sewn2`), accepted; twelve works on twelve places, each turned to the walk | packed, a look; the proof of its twelve files; `fc83df98` (place 3) is out until its museum has answered |
 | The Fire, if it opens too | bake `974944d`; an earlier one was seen in a browser | a look with the gong's shaft hidden (patch 0022); one more bake with small mends at the tapping hole and the stream; its works in `collection.json` |
 | Closed doors | a shut door in the metal of the room one stands in, which tells its name; no door in the open air before a bell without a bake | a look |
 | `public/rooms/index.json`, `scripts/deploy/works.json`, `src/metal/content/cases.json` | made by the workflow `rooms`, artifact `kept` | committed together, when the rooms of the release are chosen |
-| Rooms that wait | `scripts/rooms/waiting.json`: Gold, the shaft's mouth | taken out when they are accepted |
+| Rooms that wait | `scripts/rooms/waiting.json`: the two landings, the shaft's mouth | taken out when they are accepted |
 
 ## The site
 

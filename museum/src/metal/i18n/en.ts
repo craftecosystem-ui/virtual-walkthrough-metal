@@ -523,7 +523,7 @@ export const en = {
   'tour.gong': 'Step on and look up. The shaft rises fifty-six metres above you. The post with its lamps begins in the fire below and ends under the dancer’s feet. Now the gong is struck.',
   'tour.ride.title': 'Rising',
   'tour.ride': 'One long note, and the gong rises. The gates you pass lead to the rings in between: house, market, field, voice, body and sky. They will open later.',
-  'tour.images': 'This is the highest ring, the ring of worship. Its only light is fire. Twenty-two sacred images stand here, raised, and nobody walks above them. They were made to be honoured. There is no game with them, and they are not for sale.',
+  'tour.images': 'This is the highest ring, the ring of worship. Its only light is fire. Sacred images stand here, raised. They were made to be honoured. There is no game with them, and they are not for sale.',
   'tour.steps': 'The gong goes no farther with people on it. The last part everybody goes on foot: seven times seven steps, with one lamp on each landing.',
   'tour.dancer': 'Shiva Nataraja, the Lord of the Dance, made in Tamil Nadu in the 1000s. The Cleveland Museum of Art keeps him. Here he stands at his true size, raised, so that your eyes meet his foot. Eight leaves of eight metals have opened above him.',
   'help.filmButton': 'More controls, then the film',
@@ -646,7 +646,7 @@ export const en = {
   'about.idea': 'Eight bells hang above its floor. Each shows one way of working metal: copper raised with the hammer, bronze cast, brass turned and polished, wax thread turned into metal, iron forged and riveted, bidri with silver let in, silver chased, gold in grains and wire. They say what metal is. Above them, seven rings say what it is for: house, market, field, music, adornment, sky and time, worship. One post joins them all. It begins in the fire and ends under the dancer’s feet.',
   'about.works': 'The works are three-dimensional copies of real things. Museums, universities and single people made them and share them openly. Each label says who keeps the work, who made the copy, and under which licence.',
   'about.unknown': 'Where a date, a place or a maker is not known, the label says so. Nothing was guessed.',
-  'about.sacred': 'Images that are honoured in worship stand in the highest ring and in the crown. They are raised, and nobody walks above them. There is no game with them, and they are not for sale.',
+  'about.sacred': 'Images that are honoured in worship stand raised. There is no game with them, and they are not for sale.',
   'about.sound': 'The bells you hear were made from real ones: from recordings of bells and sounding jewellery of the time between 800 BC and 800 AD, shared by the Natural History Museum Vienna. We made them deeper and longer, so that they sound as large as the bells here look.',
   'about.part': 'This is the first part of the museum: the chain, the gate, the eight bells, the Round with its gong, the ring of the lamps and the crown. The six rings in between, the lip and the fire will open later.',
   'about.by': 'The museum is presented by DC Handicrafts and the Indian Institute of Technology Kharagpur.',
@@ -733,7 +733,7 @@ export const ROOMS: Record<ZoneId, { line: string; about: string }> = {
   },
   images: {
     line: 'Sacred images, each in its niche',
-    about: 'The west half of the highest ring. Images of the Buddha, of Shiva, Vishnu, Krishna, Ganesha and others stand in raised niches on the inner side, and all of them face the visitor. Nobody walks above them.',
+    about: 'The west half of the highest ring. Images of the Buddha, of Shiva, Vishnu, Krishna, Ganesha and others stand in raised niches on the inner side, and all of them face the visitor.',
   },
   steps: {
     line: 'Seven times seven steps',
