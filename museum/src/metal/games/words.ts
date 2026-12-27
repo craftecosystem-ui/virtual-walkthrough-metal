@@ -7,7 +7,7 @@ export const GAME_WORDS = {
   'game.tools': 'Tools',
   'game.paused': 'Paused',
   'game.resting': 'Resting',
-  'game.untimed': 'Nothing here is timed. The iron waits just as it is.',
+  'game.untimed': 'Nothing here is timed.',
   'game.on': 'Carry on',
   'game.stopped': 'The picture stopped',
   'game.stopped.text': 'This browser let go of the 3D drawing. It usually comes back at once.',

@@ -2,11 +2,11 @@
 /** The frame a game is drawn in: the picture, the bench of tools beside it, a line on how to play, and a pause. After the games of the stone museum. */
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { still, type Stage } from './kit'
+import { keyIn, PRESS, type Keys } from './keys'
 import { useT, type Lang } from '../i18n'
 import { OTHERS, sayIn, type GameWords } from './words'
 
 export interface GameProps { onDone: () => void }
-export type Keys = (e: KeyboardEvent) => boolean | void
 
 /** The words of the games in the visitor's language, and the museum's own. */
 export function useWords() {
@@ -26,21 +26,16 @@ export function useScene<T extends { stage: Stage; dispose: () => void }>(make: 
   return { host, scene, trouble, again: useCallback(() => { setTrouble(false); setRound((n) => n + 1) }, []) }
 }
 
-/** Keys pressed in a game stay in the game. Caught at the window, before the museum hears them, because focus falls back to the page when a pressed button goes away. Escape is left to the dialog. */
+/** Keys pressed in a game stay in the game. Caught at the window, because focus falls back to the page when a pressed button goes away. Escape is left to the dialog. */
 export function useKeys(keys: Keys | undefined, off = false) {
   const on = useRef(keys); useEffect(() => { on.current = keys })
   useEffect(() => {
-    const f = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') return
-      e.stopPropagation(); const t = e.target instanceof HTMLElement ? e.target : document.body
-      if (e.metaKey || e.altKey || e.ctrlKey || /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName) || (/^(Enter| |Spacebar)$/.test(e.key) && t.closest('button, a, summary'))) return
-      if (!off && on.current?.(e)) e.preventDefault()
-    }
-    window.addEventListener('keydown', f, true); return () => window.removeEventListener('keydown', f, true)
+    const f = (e: KeyboardEvent) => keyIn(e, on.current, off), end = (e: KeyboardEvent) => { if (PRESS.test(e.key)) e.stopPropagation() } // the button has heard it; the visitor's own keys, at the window, do not
+    window.addEventListener('keydown', f, true); document.addEventListener('keydown', end); return () => { window.removeEventListener('keydown', f, true); document.removeEventListener('keydown', end) }
   }, [off])
 }
 
-export function Table({ host, scene, how, keys, bench, children, trouble, again, foot }: { host: RefObject<HTMLDivElement | null>; scene: { stage: Stage } | null; how: ReactNode; keys?: Keys; bench: ReactNode; children?: ReactNode; trouble?: boolean; again?: () => void; /** always visible at the foot of the bench */ foot?: ReactNode }) {
+export function Table({ host, scene, how, keys, bench, children, trouble, again, foot, untimed }: { host: RefObject<HTMLDivElement | null>; scene: { stage: Stage } | null; how: ReactNode; keys?: Keys; bench: ReactNode; children?: ReactNode; trouble?: boolean; again?: () => void; /** always visible at the foot of the bench */ foot?: ReactNode; /** what waits while the game rests, in the game's own words */ untimed?: ReactNode }) {
   const { w, g } = useWords(), side = useRef<HTMLElement>(null), [rest, setRest] = useState(false), go = useRef<HTMLButtonElement>(null)
   useKeys(keys, rest)
   useEffect(() => { scene?.stage.pause(rest); if (rest) go.current?.focus() }, [scene, rest])
@@ -57,7 +52,7 @@ export function Table({ host, scene, how, keys, bench, children, trouble, again,
         <div className="gm-bench__in"><p className="gm-how">{how}</p>{bench}</div>
         <div className="gm-foot">{foot}<button type="button" className="st-btn" lang={w.lang} onClick={() => setRest(true)}>{w.t('shared.pause')}</button></div>
       </aside>
-      {rest && <div className="gm-rest" role="group" aria-label={g('game.paused')}><div><h3>{g('game.resting')}</h3><p>{how}</p><p>{g('game.untimed')}</p><button ref={go} type="button" className="st-go" onClick={() => { setRest(false); scene?.stage.canvas.focus({ preventScroll: true }) }}>{g('game.on')}</button></div></div>}
+      {rest && <div className="gm-rest" role="group" aria-label={g('game.paused')}><div><h3>{g('game.resting')}</h3><p>{how}</p><p>{untimed ?? g('game.untimed')}</p><button ref={go} type="button" className="st-go" onClick={() => { setRest(false); scene?.stage.canvas.focus({ preventScroll: true }) }}>{g('game.on')}</button></div></div>}
       {trouble && <div className="gm-rest" role="alert"><div><h3>{g('game.stopped')}</h3><p>{g('game.stopped.text')}</p><button type="button" className="st-go" onClick={again}>{g('game.retry')}</button></div></div>}
     </div>
   )

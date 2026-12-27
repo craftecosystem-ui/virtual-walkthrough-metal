@@ -30,6 +30,7 @@ export const FEATURE_GROUPS: readonly (readonly Card[])[] = [
   [
     { id: 'piece', image: 'f-piece' }, { id: 'closer', image: 'f-closer' }, { id: 'coins', image: 'f-coins', rooms: ['market'] }, { id: 'games', image: 'f-games', title: 'do.games', text: 'do.games.line', rooms: ['fire'] },
     { id: 'pour', image: 'f-pour', game: { id: 'game-pour', called: 'Pour' }, rooms: ['fire'] }, { id: 'raise', image: 'f-raise', game: { id: 'game-raise', called: 'Raise' }, rooms: ['fire'] },
+    { id: 'bowl', image: 'f-thread', game: { id: 'game-thread', called: 'Lay the thread' }, rooms: ['fire'] }, { id: 'inlay', image: 'f-inlay', game: { id: 'game-inlay', called: 'Let in the silver' }, rooms: ['fire'] }, { id: 'wire', image: 'f-wire', game: { id: 'game-wire', called: 'Draw the wire' }, rooms: ['fire'] }, { id: 'coin', image: 'f-coin', game: { id: 'game-coin', called: 'Strike the coin' }, rooms: ['fire'] },
     { id: 'passport', image: 'f-passport', title: 'pass.title' },
   ],
   [{ id: 'night', image: 'f-night', title: 'do.night', text: 'do.night.line', hours: true }, { id: 'views', image: 'f-views', title: 'frame.title' }, { id: 'photo', image: 'f-photo' }],
