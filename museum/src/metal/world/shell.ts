@@ -20,6 +20,14 @@ export function parted(at: Points, index: ArrayLike<number>, hull: Hull, within 
   return { room, open }
 }
 
+/** The coarse shape of a bell for far away is a closed shell, and its long flat faces cut deeper into the wall than the true curve does: there the outside is looked for this deep. */
+const COARSE = 1.4, CLOSED = 0.25
+/** As `parted`, and for a closed shell so deep that none of its outer faces keeps the skin of the inside: those stood black at the edge of the bell. A shape for near by has next to no outer faces of its own, and what looks outward there belongs to the room. */
+export function outsideOf(at: Points, index: ArrayLike<number>, hull: Hull, within = WITHIN): { room: number[]; open: number[] } {
+  const area = (l: ArrayLike<number>) => { let s = 0; for (let i = 0; i < l.length; i += 3) { const [a, b, c] = [l[i], l[i + 1], l[i + 2]], ux = at.getX(b) - at.getX(a), uy = at.getY(b) - at.getY(a), uz = at.getZ(b) - at.getZ(a), vx = at.getX(c) - at.getX(a), vy = at.getY(c) - at.getY(a), vz = at.getZ(c) - at.getZ(a); s += Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) } return s }
+  const deep = parted(at, index, hull, Math.max(within, COARSE)); return area(deep.open) > CLOSED * area(index) ? deep : parted(at, index, hull, within)
+}
+
 /** Which skins of a bell are seen from the open air, and what each wears there. */
 export const wornBy = (o: Outer | undefined): [of: string, wears: string][] => o && 'of' in o ? [[o.of, o.wears], ...(o.walls?.of ?? []).map((n): [string, string] => [n, o.walls!.wears])] : []
 

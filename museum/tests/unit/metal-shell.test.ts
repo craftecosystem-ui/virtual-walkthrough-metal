@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { BufferAttribute } from 'three'
 import { PLAN } from '../../src/metal/world/plan'
 import { roomMaterial, type Cover } from '../../src/metal/engine/metal'
-import { aboveRim, beneath, parted, turnedOut, unfinished, wornBy, type Outer } from '../../src/metal/world/shell'
+import { aboveRim, beneath, outsideOf, parted, turnedOut, unfinished, wornBy, type Outer } from '../../src/metal/world/shell'
 
 const index = JSON.parse(readFileSync('public/rooms/index.json', 'utf8')) as { rooms: Record<string, { outer?: Outer; hull?: { axis: [number, number]; profile: [number, number][] }; skins: Record<string, string>; far?: string }> }
 const hull = { axis: [10, 20] as [number, number], profile: [[12, 0], [11, 2.2], [9, 8], [7, 13], [2, 16]] as [number, number][] }
@@ -65,4 +65,10 @@ test('above its rim a closed shell wears the skin of the wall', () => {
 test('a slit of a bell belongs to its outside as deep as the bell says', () => {
   const y = [5, 5, 6], x = [-0.5, 0.5, 0], at = { getX: (i: number) => x[i], getY: (i: number) => y[i], getZ: () => 9 }, hull = { axis: [0, 0] as [number, number], profile: [[10, 0], [10, 14]] as [number, number][] }
   assert.deepEqual(parted(at, [0, 1, 2], hull), { room: [0, 1, 2], open: [] }); assert.deepEqual(parted(at, [0, 1, 2], hull, 1.4), { room: [], open: [0, 1, 2] })
+})
+
+test('the closed far shape wears the outer skin also where a flat face cuts into the wall; a near shape keeps what stands in the room', () => {
+  const one = mesh(wall(10.6, 5, 1)), way = parted(one.at, one.i, hull).open.length ? 1 : -1, back = -way as 1 | -1, line = 11 + ((9 - 11) * (5.33 - 2.2)) / 5.8
+  const cut = wall(line - 0.5, 5, way), shell = mesh(cut, wall(10.6, 5, way), wall(9.4, 5, back)); assert.equal(parted(shell.at, shell.i, hull).open.length, 3, 'black before'); assert.deepEqual([...outsideOf(shell.at, shell.i, hull).open].sort((a, b) => a - b), [0, 1, 2, 3, 4, 5])
+  const near = mesh(cut, ...Array.from({ length: 12 }, () => wall(9.4, 5, back))); assert.equal(outsideOf(near.at, near.i, hull).open.length, 0)
 })

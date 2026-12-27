@@ -8,7 +8,7 @@ import { leaveBare } from '../world/bare'
 import * as P from '../world/plan'
 import { onTheWay, TUBE, type Seen } from '../world/sight'
 import type { Crowd } from '../world/crowd'
-import { aboveRim, beneath, parted, turnedOut, unfinished, wornBy, type Outer } from '../world/shell'
+import { aboveRim, beneath, outsideOf, turnedOut, unfinished, wornBy, type Outer } from '../world/shell'
 import { DRAWN, apartOf, calmOf, namesFrom, gridOf, lampsForWorks, lampsOf, lampsOnly, merged, nearOf, pairAt, shareAt, type Apart, type Beam, type Grid } from './beams'
 import { Embers } from './embers'
 import { Folk } from './folk'
@@ -295,7 +295,7 @@ export class House {
     o.traverse((n) => { if ((n as THREE.Mesh).isMesh && nameOf(n as THREE.Mesh) === outer.of) l.push(n as THREE.Mesh) })
     const skin = own(outer.walls?.wears, { ...outer, ...outer.walls }), apart = !!skin && outer.walls!.wears !== outer.wears
     for (const m of l) {
-      const g = m.geometry, from = g.getAttribute('position') as THREE.BufferAttribute, at = new THREE.BufferAttribute(new Float32Array(from.count * 3), 3), v = new THREE.Vector3(), ix = g.getIndex(); if (!ix) continue; for (let i = 0; i < from.count; i++) at.setXYZ(i, ...v.fromBufferAttribute(from, i).applyMatrix4(m.matrixWorld).toArray()); const { room, open } = parted(at, ix.array, hull, outer.within); if (!open.length) continue
+      const g = m.geometry, from = g.getAttribute('position') as THREE.BufferAttribute, at = new THREE.BufferAttribute(new Float32Array(from.count * 3), 3), v = new THREE.Vector3(), ix = g.getIndex(); if (!ix) continue; for (let i = 0; i < from.count; i++) at.setXYZ(i, ...v.fromBufferAttribute(from, i).applyMatrix4(m.matrixWorld).toArray()); const { room, open } = outsideOf(at, ix.array, hull, outer.within); if (!open.length) continue
       const cut = (list: number[]) => { const q = new THREE.BufferGeometry(); for (const k of Object.keys(g.attributes)) q.setAttribute(k, g.getAttribute(k)); q.setIndex(list); q.boundingBox = g.boundingBox; q.boundingSphere = g.boundingSphere; return q }
       const { rim, wall } = apart ? aboveRim(at, open) : { rim: open, wall: [] }; m.geometry = cut(room)
       for (const [list, wears] of [[rim, cover], [wall, skin]] as const) { if (!list.length || !wears) continue; const x = new THREE.Mesh(cut(list), this.skinOut(wears, hull.axis, true, outer.bands === false)); x.name = `outer ${m.name}`; x.matrixAutoUpdate = false; x.matrix.copy(m.matrix); x.renderOrder = 2; m.parent!.add(x) }
