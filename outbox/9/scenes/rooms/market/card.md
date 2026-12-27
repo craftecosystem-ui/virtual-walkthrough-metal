@@ -2,7 +2,7 @@
 
 Baked: `market-3661932.zip` (83.5 MB) and `market-3661932-skins.zip` (66.2 MB) in the release `metal-baked`; the room check holds. It replaces `market-b3d010b`.
 
-**Rounder vessels.** `market-3661932-round2.zip` (85.7 MB, SHA-256 069ad3bd46a9dc0bba8524fca2a0ac68378a0076002452ac6153e2dcdc2ee990) in the same release is the same bake with rounder vessels. Only `room.glb` and the two check texts differ; the skins stay `market-3661932-skins.zip`. 282,987 triangles near instead of 274,619; the room check holds. `python scenes/rings/outlines.py market-3661932.zip market-3661932-round2.zip` makes the shape: 138 vessels, those that look most angular from before the twelve niches, are rounded all the way round; the others stay as baked, some with visible corners. No new corner lies nearer to the axis than before by more than 0.9 mm, and the triangles are as even as in the bake. Seen in drawings of the bare shape, not yet in the page. The first one, `market-3661932-round.zip`, is not to be used: it halved only parts of rings, and the shading ran in a zigzag.
+**Rounder vessels.** `market-3661932-round3.zip` (87.0 MB, SHA-256 0ad13fa342cd63360eb156a26e073ad3715f1ac9d3e7d398554a7cecf8bff46a) in the same release is the same bake with rounder vessels. Only `room.glb` and the two check texts differ; the skins stay `market-3661932-skins.zip`. `python scenes/rings/outlines.py market-3661932.zip market-3661932-round3.zip under 2.1 30` makes the shape, without the check texts: every vessel in the walls whose middle hangs lower than 2.1 m over the floor has 48 sides instead of 24, and 32 instead of 16 in the lowest row. Those above stay as baked. 331,043 triangles near instead of 274,619, at most 106,853 in one of the counted views; the room check holds with the Market's limit of 360,000. Seen in drawings of the bare shape, not yet in the page. The earlier ones, `-round.zip` and `-round2.zip`, are not to be used any more.
 
 - 274,619 triangles near in 21 meshes, 20,646 far; light picture 4096 × 4096, one point of it 2.8 cm in the middle; three panoramas; exposure 0.
 - At the door half of the picture is brighter than 51 of 255, and 15 % is darker than 16.
@@ -29,5 +29,5 @@ Drawn by the path tracer from the bake 3661932, with the lamps as baked: `door`,
 ## The three weakest things left
 
 1. In the wide view two enlarged coins on the east side (`2d650f57`, `96fe1a40`) are still dull.
-2. Close by, some of the vessels in the walls show their corners.
+2. The vessels in the walls are round in outline now, but their profiles still have few rings: close by one sees the hard bends.
 3. The real coins stay tiny; the enlarged one carries them.
