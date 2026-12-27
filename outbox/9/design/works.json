@@ -33436,6 +33436,614 @@
      "turned"
     ]
    }
+  },
+  {
+   "id": "0e38f4e9",
+   "model": "0e38f4e9fecb4dd49f7e4aa00fcc121d",
+   "title": "Prayer bell with a handle",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "east-23",
+   "where": "as placed",
+   "stand": "voice-east-23",
+   "height": 0.17,
+   "width": 0.0763,
+   "depth": 0.0762,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: height 17 cm",
+   "sizeNote": "The page tells no size. The size is an estimate from like pieces.",
+   "sacred": true,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its rim",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 9.16 times its size at 0.6 m, 4.58 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Frank McMains",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/0e38f4e9fecb4dd49f7e4aa00fcc121d",
+   "record": null,
+   "date": null,
+   "place": "India",
+   "material": "Brass",
+   "unknown": [
+    "date",
+    "holder",
+    "number",
+    "size on the page"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/0e38f4e9.far.glb",
+     "triangles": 3000,
+     "bytes": 175004
+    },
+    "near": {
+     "file": "web/pieces/0e38f4e9.glb",
+     "triangles": 75000,
+     "bytes": 2146320
+    },
+    "full": {
+     "file": "web/pieces/0e38f4e9.full.glb",
+     "triangles": 75000,
+     "bytes": 5642656
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "ia4060290",
+   "model": null,
+   "title": "Bell with leaves and flowers",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "east-24",
+   "where": "as placed",
+   "stand": "voice-east-24",
+   "height": 0.18,
+   "width": 0.1607,
+   "depth": 0.0814,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: height 18 cm",
+   "sizeNote": "The page tells no size. The size is an estimate from like pieces.",
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "hangs by its ring, or stands on its rim",
+   "hold": "Hang it by the ring, or let it stand.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Freekhitman",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://archive.org/details/thingiverse-4060290",
+   "record": null,
+   "date": null,
+   "place": "India",
+   "material": null,
+   "unknown": [
+    "date",
+    "material",
+    "holder",
+    "number",
+    "size on the page"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/ia4060290.far.glb",
+     "triangles": 4698,
+     "bytes": 148484
+    },
+    "near": {
+     "file": "web/pieces/ia4060290.glb",
+     "triangles": 149998,
+     "bytes": 2297320
+    },
+    "full": {
+     "file": "web/pieces/ia4060290.full.glb",
+     "triangles": 290000,
+     "bytes": 4994752
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      -90
+     ]
+    ],
+    "scale": null,
+    "estimated": "the scan has no colour; the tone is ours",
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "1cbc8f99",
+   "model": "1cbc8f99bbed4e299924b08c5b99c51b",
+   "title": "Belt with bells for a horse or camel",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "east-25",
+   "where": "as placed",
+   "stand": "voice-east-25",
+   "height": 0.0234,
+   "width": 0.215,
+   "depth": 0.2171,
+   "sizeAsStated": "width 2.5 cm, length 96 cm",
+   "sizeFrom": "the measures of the 3D model as it came: the closed belt is 21.7 cm across",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "lies on its edge",
+   "hold": "It lies by itself, or hangs over a round neck of 15 cm.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 8.2 times its size at 0.6 m, 4.1 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Museum of Tarnów Land",
+   "number": "MT-E/3706",
+   "link": "https://sketchfab.com/3d-models/1cbc8f99bbed4e299924b08c5b99c51b",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1437",
+   "date": "About 2000",
+   "place": "India",
+   "material": "Leather, brass",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/1cbc8f99.far.glb",
+     "triangles": 4500,
+     "bytes": 248400
+    },
+    "near": {
+     "file": "web/pieces/1cbc8f99.glb",
+     "triangles": 31000,
+     "bytes": 2574768
+    },
+    "full": {
+     "file": "web/pieces/1cbc8f99.full.glb",
+     "triangles": 31724,
+     "bytes": 9235668
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "47ce3844",
+   "model": "47ce384467d943158dd6a7dec185e001",
+   "title": "Bells for the leg of a camel or horse",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "east-26",
+   "where": "as placed",
+   "stand": "voice-east-26",
+   "height": 0.2644,
+   "width": 0.1735,
+   "depth": 0.0506,
+   "sizeAsStated": "length 60 cm",
+   "sizeFrom": "the unit of the file, read as centimetres",
+   "sizeNote": "26.4 cm high as it hangs, with the free end of the string that stands up; 17.4 cm wide. The record gives only a length of 60 cm. We take it for the length of the opened band: the closed ring with its loose ends comes close to it. This reading is ours.",
+   "sacred": false,
+   "worship": false,
+   "game": true,
+   "weapon": false,
+   "rest": "does not stand by itself; it hangs",
+   "hold": "A plain hook of our own, not part of the work, and to be named so. It goes from front to back through the loop of the string at x 0.004, y 0.204 (metres in the file); a wire of 4 mm has room there. The back of the ornament must be close to a wall: the scan saw little of it, and beads and string have white patches there.",
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Museum of Tarnów Land",
+   "number": "MT-E/3710",
+   "link": "https://sketchfab.com/3d-models/47ce384467d943158dd6a7dec185e001",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1431",
+   "date": "About 2000",
+   "place": "Pushkar, India",
+   "material": "String, brass, clay",
+   "unknown": [],
+   "note": null,
+   "faults": "White patches on the back, where the scan saw nothing. A flat white strip hangs behind the string on the right; the record does not say what it is, and we left it.",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/47ce3844.far.glb",
+     "triangles": 4800,
+     "bytes": 215136
+    },
+    "near": {
+     "file": "web/pieces/47ce3844.glb",
+     "triangles": 60000,
+     "bytes": 1490636
+    },
+    "full": {
+     "file": "web/pieces/47ce3844.full.glb",
+     "triangles": 290000,
+     "bytes": 4060708
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "surface",
+     "shine"
+    ]
+   }
+  },
+  {
+   "id": "80f09dd8",
+   "model": "80f09dd8b3d34005b3625823091978af",
+   "title": "Singing bowl from Nepal",
+   "titleAsGiven": null,
+   "room": "voice",
+   "spot": "east-27",
+   "where": "as placed",
+   "stand": "voice-east-27",
+   "height": 0.0925,
+   "width": 0.18,
+   "depth": 0.1805,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: width 18 cm",
+   "sizeNote": "The page tells no size. The size is an estimate from like pieces.",
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its base",
+   "hold": "It stands by itself; from above one sees the pattern inside.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 4.11 times its size at 0.6 m, 2.05 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Anna Zuber",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/80f09dd8b3d34005b3625823091978af",
+   "record": null,
+   "date": null,
+   "place": "Nepal",
+   "material": "Material not told; looks like metal",
+   "unknown": [
+    "date",
+    "material",
+    "holder",
+    "number",
+    "size on the page"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/80f09dd8.far.glb",
+     "triangles": 3500,
+     "bytes": 102468
+    },
+    "near": {
+     "file": "web/pieces/80f09dd8.glb",
+     "triangles": 10700,
+     "bytes": 534564
+    },
+    "full": {
+     "file": "web/pieces/80f09dd8.full.glb",
+     "triangles": 10780,
+     "bytes": 3824440
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "c14ac110",
+   "model": "c14ac110e70147b9a2aacae95c71c5bf",
+   "title": "Hairpin with a wavy band",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "east-29",
+   "where": "as placed",
+   "stand": "body-east-29",
+   "height": 0.0036,
+   "width": 0.052,
+   "depth": 0.0087,
+   "sizeAsStated": "width 1 cm, length 5.2 cm",
+   "sizeFrom": "the museum: length 5.2 cm",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "lies flat",
+   "hold": "It lies by itself or on a small slope.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 48.3 times its size at 0.6 m, 24.15 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Museum of Tarnów Land",
+   "number": "MT-E/3685, MT-E/3686",
+   "link": "https://sketchfab.com/3d-models/c14ac110e70147b9a2aacae95c71c5bf",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1286",
+   "date": "About 2000",
+   "place": "Hampi, Karnataka, India",
+   "material": "Metal, not told which",
+   "unknown": [
+    "material"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/c14ac110.far.glb",
+     "triangles": 3000,
+     "bytes": 161540
+    },
+    "near": {
+     "file": "web/pieces/c14ac110.glb",
+     "triangles": 50000,
+     "bytes": 2006792
+    },
+    "full": {
+     "file": "web/pieces/c14ac110.full.glb",
+     "triangles": 63504,
+     "bytes": 8341964
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      90
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "3c3fe3bc",
+   "model": "3c3fe3bc98cd4750a309ebc501640d9b",
+   "title": "Hairpin with bosses",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "east-30",
+   "where": "as placed",
+   "stand": "body-east-30",
+   "height": 0.0106,
+   "width": 0.057,
+   "depth": 0.0088,
+   "sizeAsStated": "width 1.2 cm, length 5.7 cm",
+   "sizeFrom": "the museum: length 5.7 cm",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "lies flat",
+   "hold": "It lies by itself or on a small slope.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 40.16 times its size at 0.6 m, 20.08 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "Virtual Museums of Małopolska",
+   "holder": "Museum of Tarnów Land",
+   "number": "MT-E/3688",
+   "link": "https://sketchfab.com/3d-models/3c3fe3bc98cd4750a309ebc501640d9b",
+   "record": "https://muzea.malopolska.pl/en/objects-list/1292",
+   "date": "About 2000",
+   "place": "Hampi, Karnataka, India",
+   "material": "Metal, not told which",
+   "unknown": [
+    "material"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/3c3fe3bc.far.glb",
+     "triangles": 4000,
+     "bytes": 144588
+    },
+    "near": {
+     "file": "web/pieces/3c3fe3bc.glb",
+     "triangles": 80000,
+     "bytes": 1567144
+    },
+    "full": {
+     "file": "web/pieces/3c3fe3bc.full.glb",
+     "triangles": 160548,
+     "bytes": 3852664
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "z",
+      -90
+     ],
+     [
+      "y",
+      90
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "cba35793",
+   "model": "cba35793f55347b8b32a6778d52cd7e0",
+   "title": "Collar of many rows",
+   "titleAsGiven": null,
+   "room": "body",
+   "spot": "east-31",
+   "where": "as placed",
+   "stand": "body-east-31",
+   "height": 0.0701,
+   "width": 0.19,
+   "depth": 0.0927,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: width 19 cm",
+   "sizeNote": "The page tells no size. The size is an estimate from like pieces.",
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "needs a neck form",
+   "hold": "It needs a neck form or a holder inside the ring.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 1.94 times its size at 0.6 m, 0.97 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Perspectiv",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/cba35793f55347b8b32a6778d52cd7e0",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": "Material not told; gold in colour",
+   "unknown": [
+    "date",
+    "place",
+    "material",
+    "holder",
+    "number",
+    "size on the page"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/cba35793.far.glb",
+     "triangles": 4899,
+     "bytes": 150300
+    },
+    "near": {
+     "file": "web/pieces/cba35793.glb",
+     "triangles": 77999,
+     "bytes": 980876
+    },
+    "full": {
+     "file": "web/pieces/cba35793.full.glb",
+     "triangles": 83218,
+     "bytes": 1053880
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
   }
  ]
 }
