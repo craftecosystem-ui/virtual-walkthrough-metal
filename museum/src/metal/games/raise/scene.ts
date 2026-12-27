@@ -160,7 +160,7 @@ export class YardScene {
   private target(): Pose {
     if (this.place === 'fire') { const n = v(0.05, 1, 0.13).normalize(); return { q: face(v(1, 0, 0), UP, v(1, 0, 0), n), p: PIT.clone().add(v(0, 0.022, 0)) } }
     if (this.place === 'tub') { const n = v(0.3, 0.7, 0.5).normalize(), k = this.go < 1 ? 0 : clamp(this.wet / 0.35); return { q: face(v(1, 0, 0), UP, v(1, 0, 0), n), p: v(TUB.x - 0.01, 0.31 - 0.13 * ease(k), TUB.z - 0.02) } }
-    if (this.place === 'table') { const f = v(0.24, 0, 0.97).normalize(); if (this.step === 'clean') { const e = R.edgeOf(this.b, this.sheet.form); return { q: face(round(this.spin), UP, f, UP.clone().negate()), p: TABLE.clone().add(v(0, (e.high + 0.6) * MM, 0)) } } return { q: face(round(this.spin), UP, f, UP), p: TABLE.clone().add(v(0, 0.0003, 0)) } }
+    if (this.place === 'table') { const f = v(0.24, 0, 0.97).normalize(); if (this.step === 'clean') { const e = R.edgeOf(this.b, this.sheet.form); return { q: face(round(this.spin), UP, f, UP.clone().negate()), p: TABLE.clone().add(v(0, (e.high + 0.6) * MM, 0)) } } return { q: face(round(this.spin), UP, f, UP), p: TABLE.clone().add(v(0, 0.0012, 0)) /* above the shadow it lies in, or that shows through its foot */ } }
     const g = this.sheet.at(this.b, this.s, this.a), k = this.tilt(), N = v(0, Math.cos(k), Math.sin(k)), q = face(g.t, g.n, v(0, Math.sin(k), -Math.cos(k)), N); return { q, p: HEAD.clone().add(v(0, -S.BALL, 0)).addScaledVector(N, S.BALL + R.THICK * MM).sub(g.p.clone().applyQuaternion(q)) }
   }
   private look(now = false) {

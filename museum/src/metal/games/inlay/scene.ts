@@ -112,7 +112,7 @@ export class BenchScene {
   /* ---- where things are */
   private arrange() { const end = this.step === 'shut'; this.stage.scene.environment = this.airs[end || this.step === 'oil' ? 1 : 0]; this.bench.visible = !end; this.box.visible = end; this.vise.visible = LINE.has(this.step) || this.step === 'file'; if (end) this.sprungs.visible = false }
   view_(now = false) {
-    const s = this.stage, end = this.step === 'shut', card = end && s.inset.x ? Math.min(0.42, 190 / s.h) : 0, o = end ? SHOTS.end : SHOTS.bench, f = 2 * Math.tan((s.camera.fov * Math.PI) / 360), d = Math.max((o.wide / f) * (s.h / s.open.w), (o.tall / f / (1 - card)) * (s.h / s.open.h)), at = v(o.at[0], o.at[1] - (card / 2) * (o.tall / (1 - card)), o.at[2]), from = v(...o.from).normalize().multiplyScalar(d).add(at)
+    const s = this.stage, end = this.step === 'shut', card = end && s.inset.x ? Math.min(0.42, 190 / s.h) : 0, o = end ? SHOTS.end : SHOTS.bench, f = 2 * Math.tan((s.camera.fov * Math.PI) / 360), d = Math.max((o.wide / f) * (s.h / s.open.w), (o.tall / f / (1 - card)) * (s.h / s.open.h)), at = v(o.at[0], o.at[1] - (card / 2) * (o.tall / (1 - card)), o.at[2]), from = v(...o.from).normalize().multiplyScalar(end && !s.inset.x && !s.inset.y ? d * 1.12 : d) /* a little air round the picture that is kept */.add(at)
     if (now || this.go >= 1) { this.eye.from.copy(from); this.eye.at.copy(at) } else { const k = ease(this.go); this.eye.from.lerpVectors(this.was.from, from, k); this.eye.at.lerpVectors(this.was.at, at, k) } s.camera.position.copy(this.eye.from); s.camera.lookAt(this.eye.at)
   }
   private spot(x: number, y: number, up = 0) { return v(x * MM, (TALL + (Math.abs(x) < 51 && Math.abs(y) < 35 ? SWELL(x, y) : 0) + up) * MM, -y * MM) }
