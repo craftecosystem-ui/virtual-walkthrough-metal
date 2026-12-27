@@ -18,7 +18,7 @@ One line for each room of the plan. It is brought up to date with every room tha
 | Silver | `silver-d561fb5` | 10 | 1 (place 11, its bottle is on the way) |
 | Fire | `fire-caa2140` | 9 | none |
 | House | `house-6e36c45-north`: the bake with the north hall put in, for two lions and the brass of a household; with the skins `house-6e36c45-skins` | 45 | 3 (east 11 and 13, west 4) |
-| Body | `body-18a7c43-group`: the bake with a jeweller's bench put in, whose forms are modelled for the museum. 333,281 triangles near, at most 147,261 in one view | 59, on 58 stands | 3 (west 8, 10 and 12) |
+| Body | `body-18a7c43-group`: the bake with a jeweller's bench put in, whose forms are modelled for the museum. 333,281 triangles near, at most 147,261 in one view | 59, on 58 stands | none; the plan no longer has west 8, 10 and 12, for the room has no base there |
 | Lamp | `lamp-a85d468-round2`, with the skins `lamp-a85d468-skins` | 38, two of them on one stand | none |
 | Crown | `crown-460a50e-warm`: the bake with a floor that mirrors a little more warmth, with the skins `crown-460a50e-skins` | 12 | 1 (the bo bell, held back) |
 | Sky | `sky-bdaf7cb`, with the skins `sky-bdaf7cb-skins`; now with its south hall. 132,682 triangles near, at most 69,919 in one view | 31, two of them on one stand | none |
