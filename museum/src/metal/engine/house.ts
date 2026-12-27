@@ -27,7 +27,7 @@ import { builtAt, closet, dimmed, ends, inAir, leaves, LID, lid, plate, sized, u
 import { levelAt } from './foot'
 import { doorway, dusk, duskOf, dusky } from './dusk'
 import { OPEN_AIR } from './plain'
-import { LAYER, HIGH, RIDES, mirrors, type Polished } from './polish'
+import { LAYER, HIGH, RIDES, mirrors, reflected, type Polished } from './polish'
 import { between } from './storeys'
 import { paneSeen, panesOf, panesShown, wideOf } from './panes'
 import { Wake } from './wake'
@@ -349,8 +349,11 @@ export class House {
     s.ahead ??= merged(s.info.beams, floor.across); return { uFarAt: { value: s.ahead.map((l) => new THREE.Vector4(...l.at, l.wide)) }, uFarTone: { value: s.ahead.map((l) => new THREE.Vector3(...l.tone)) } }
   }
   /** The height of the polished floor the visitor is over, if there is one here. */
-  floorAt(zone: P.ZoneId): Polished | null { for (const s of this.suites) if (!s.of && mirrors(this.e.tier, s.info.polished) && s.state === 'here') for (const p of s.places) if (p.root.visible && p.zones.has(zone)) { const f = s.info.polished; this.onPlate = !!f.rides; return f.rides ? { ...f, y: f.y + P.THE_GONG.y, held: f.y } : f } this.onPlate = false; return null }
+  floorAt(zone: P.ZoneId): Polished | null { for (const s of this.suites) if (!s.of && mirrors(this.e.tier, s.info.polished) && s.state === 'here') for (const p of s.places) if (p.root.visible && p.zones.has(zone)) { const f = s.info.polished; this.onPlate = !!f.rides; this.onDeck = s.id === 'outside'; return f.rides ? { ...f, y: f.y + P.THE_GONG.y, held: f.y } : f } this.onPlate = this.onDeck = false; return null }
   private onPlate = false
+  private onDeck = false
+  /** Whether the floor under the visitor mirrors a work. The floor of the open air mirrors it only together with its room: else it would float there without its walls. What stands in the open air itself stays, and so does all in the floors of the rooms. */
+  reflects(slot: P.Slot) { if (!this.onDeck) return true; const p = this.bySpace.get(slot.room), s = p && this.suites.find((q) => q.places.includes(p)); return !s || s.id === 'outside' || reflected(this.e.tier, s.info.polished) }
   private lent: (() => void)[] = []
   private awake(s: Suite, p: Place, local: THREE.Vector3, zone: boolean, dt: number, calm: boolean) {
     const w = p.wake!, axis = s.info.hull?.axis ?? [0, 0], x = zone ? local.x - axis[0] : 1e3, z = zone ? local.z - axis[1] : 1e3, pace = dt > 0 ? Math.hypot(x - w.x, z - w.z) / dt : 0; w.x = x; w.z = z
@@ -417,8 +420,6 @@ export class House {
     const patience = new Patience(), here = (p: Picture) => usable(p) || without.has(p.url), waits = () => !this.dead && !under(s.info.above, this.e.camera.position.y) && !s.pictures.every(here) && !patience.ended(true, s.id, s.pictures.filter(here).length, lastByte(), performance.now()); if (!this.awaited.has(s.id) || !waits()) return
     this.count--; try { do { while (waits()) await new Promise((r) => setTimeout(r, 100)); while (this.count && !this.dead) await new Promise((r) => setTimeout(r, 25)) } while (waits()) } finally { this.count++ }
   }
-  /** So long a program may be waited for; after that it is made at the first picture that needs it. */
-  private card = { compileAsync: (...a: Parameters<THREE.WebGLRenderer['compileAsync']>) => within(30000, this.e.gl.compileAsync(...a), 'a program') }
   private async bring(s: Suite) {
     s.state = 'coming'; this.count++
     try {
@@ -447,7 +448,7 @@ export class House {
       for (const o of scenes) o.traverse((n) => { const m = n as THREE.Mesh; if (m.isMesh) (m.material as THREE.Material).dispose() })
       this.aim(); for (let i = 0; i < (s.info.door ? 4800 : 900) && !this.dead && s.pictures.some((p) => p.short && !p.failed); i++) { await new Promise((r) => setTimeout(r, 25)); this.pictures.stream(8) }
       await this.whole(s); if (this.dead) return
-      this.lend(); for (const p of s.places) await oneByOne(this.card, p.root, this.e.camera, this.e.scene, picture, () => this.dead, recipe); if (this.dead) return
+      this.lend(); for (const p of s.places) await oneByOne(patient(this.e.gl), p.root, this.e.camera, this.e.scene, picture, () => this.dead, recipe); if (this.dead) return
       for (const m of this.e.fresh(s.places.map((p) => p.root))) { this.e.drawOnce(m); await picture(); if (this.dead) return }
       s.state = 'here'; s.gave = false; came(s.id); s.freed = 0; s.seen = performance.now(); for (const p of s.places) this.stands(s, p, true); if (late > 0) void this.follow(s, lists[late].file, late, covers, all)
     } catch (x) { if (!this.dead) { console.warn('[metal] room not here', s.id, x); s.gave = fell(s.id, x) } this.clear(s); s.lost = performance.now() } finally { this.count-- }
@@ -462,7 +463,7 @@ export class House {
       for (const m of parts) if (!covers.has(nameOf(m))) covers.set(nameOf(m), this.cover(s, nameOf(m)).cover)
       s.solid += bytesOf(from); for (const p of s.places) { p.shapes[k].removeFromParent(); p.shapes[k] = this.dress(s, p, from, covers, all.get(p)!) }
       for (const m of parts) (m.material as THREE.Material).dispose()
-      for (const p of s.places) await oneByOne(this.card, p.shapes[k], this.e.camera, this.e.scene, picture, gone, recipe); if (gone()) return
+      for (const p of s.places) await oneByOne(patient(this.e.gl), p.shapes[k], this.e.camera, this.e.scene, picture, gone, recipe); if (gone()) return
       for (const m of this.e.fresh(s.places.map((p) => p.shapes[k]))) { this.e.drawOnce(m); await picture(); if (gone()) return }
       for (const p of s.places) this.join(s, p, k); s.late = -1; return
     }
@@ -602,6 +603,8 @@ const suiteOf = (id: string, info: PackedRoom): Suite => ({ id, info, places: []
 /** The rings as a room without a floor: their own shapes and their own small picture of light; the skins, the lamps, the panorama and the sky are those of the open air. */
 export const ringsOf = (o: PackedRoom, own: NonNullable<PackedRoom['rings']>): PackedRoom => ({ covers: [], hull: o.hull, captures: o.captures, sky: o.sky, beams: o.beams, bounds: o.bounds, expose: o.expose, gleams: o.gleams, skins: o.skins, ...(o.polished && { polished: { ...o.polished, skins: [] } }), ...own })
 const named = (o: THREE.Object3D | null) => (o ? ((o.userData as { name?: string }).name ?? o.name) : '')
+/** So long a program may be waited for; after that it is made at the first picture that needs it. */
+const patient = (gl: THREE.WebGLRenderer) => ({ compileAsync: (...a: Parameters<THREE.WebGLRenderer['compileAsync']>) => within(30000, gl.compileAsync(...a), 'a program') })
 const rest = () => new Promise((r) => setTimeout(r, 0))
 const picture = () => new Promise((r) => { const t = setTimeout(r, 120); requestAnimationFrame(() => { clearTimeout(t); r(0) }) })
 const partOf = (o: THREE.Object3D, part: string) => named(o) === part || (cellOf(named(o.parent)) || cellOf(named(o))) === part
