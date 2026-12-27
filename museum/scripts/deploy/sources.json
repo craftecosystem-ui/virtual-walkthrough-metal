@@ -10,6 +10,7 @@
     "shaft-market": { "bake": "458734c", "form": "3", "expose": 0, "zip": "2a03bc9e14ef3b2f85c19a4d43692cf86b15394d87288f8eb79e1d8aa7f9bcd2", "skins": "0a58c6511665b0da015d17a3c44c42e25d8eecd294008a9691786eb156e6aa82" },
     "shaft-body": { "bake": "458734c", "form": "3", "expose": 0, "zip": "0ba0de6b755f0e749cd6ecc4184e5b136c096d28dd99acc89eed51512a1692f4", "skins": "8ab80df8d0851a332ed5d528714f47bbe948deb25775950cfc55ad4fb670734c" },
     "shaft-field": { "bake": "458734c", "form": "3", "expose": 0, "zip": "593da0c4226f363d15f380fd5f33116932419f2fb04cc61bb1561de6a4ded91b", "skins": "cd3015b75227a953c20139e6ee8dffc6bcdfba9ced035d44c4b6df6f63958430" },
+    "shaft-fire": { "bake": "89f7573", "form": "2", "expose": 0, "zip": "031ee792f2e73f5a5ae9c90d15616d79daec808fbdb2c9f410d24568f5c26835", "skins": "e4780ab51195eb3d6573ca16ac8d80f596ed5fedef641249729d9108f5fe7b4a" },
     "outside": { "bake": "2", "form": "lip", "expose": 1.35, "zip": "2fec19552d8961946a469b7429977327a249ec05bac35332e3d759b6b1034ab2", "skins": "90b93f9e9ff5c183cf0e0b00b2bed47b9b236c39da3c6e1411827fa36314343b" },
     "lip": { "bake": "cdc7819", "form": "set", "expose": 0, "zip": "175472d88ef95fb916a3efa3c57f304ff6204b4608d6d970c5521dc3e0128c97", "skins": "cb719b55934d2b9ee8f0a667947a6447cdbe3a6de9a6acf9b8fd3800b9d51f98" },
     "crossings": { "bake": "2", "expose": 0.5, "zip": "938c9a617c02bde66e0ca4509e924141082e8edd4613fd0c90ca584d1dfa2533" },
