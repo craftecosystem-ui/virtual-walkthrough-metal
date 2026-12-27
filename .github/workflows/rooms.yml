@@ -11,6 +11,10 @@ on:
       only:
         description: 'only these rooms, with a space between them (empty: every room of the list)'
         default: ''
+      whole:
+        description: 'pack every room anew, also those that are the same as in an earlier run'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -32,6 +36,7 @@ jobs:
     outputs:
       rooms: ${{ steps.which.outputs.rooms }}
       shares: ${{ steps.fresh.outputs.shares }}
+      carried: ${{ steps.carry.outputs.carried }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -44,6 +49,15 @@ jobs:
           ONLY: ${{ inputs.only }}
         run: |
           node -e 'const all = Object.keys(require("./scripts/deploy/sources.json").rooms), only = process.env.ONLY.split(/\s+/).filter(Boolean), no = only.filter((r) => !all.includes(r)); if (no.length) throw new Error("not in the list: " + no); console.log("rooms=" + JSON.stringify(only.length ? only : all))' >> "$GITHUB_OUTPUT"
+
+      # a room of which nothing has changed is taken over from the earlier run that packed it, see scripts/deploy/carry.mjs
+      - id: carry
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ROOMS: ${{ steps.which.outputs.rooms }}
+          WHOLE: ${{ inputs.whole }}
+        run: |
+          if [ "$WHOLE" = true ]; then echo 'carried={}' >> "$GITHUB_OUTPUT"; else node scripts/deploy/carry.mjs "$ROOMS" >> "$GITHUB_OUTPUT"; fi
 
       # a room with a new bake has its pictures made by several machines at once, see scripts/deploy/fresh.mjs
       - id: fresh
@@ -78,7 +92,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           ROOM: ${{ matrix.of.room }}
         run: |
-          for r in $(for b in "$GITHUB_REF_NAME" site/pack-2 site/take-over; do gh run list -R "$GITHUB_REPOSITORY" -w rooms -b "$b" -L 15 --json databaseId --jq '.[].databaseId'; done); do
+          for r in $(for b in "$GITHUB_REF_NAME" site/pack-3 site/pack-2 site/take-over; do gh run list -R "$GITHUB_REPOSITORY" -w rooms -b "$b" -L 15 --json databaseId --jq '.[].databaseId'; done); do
             if gh run download "$r" -R "$GITHUB_REPOSITORY" -n "skins-$ROOM" -D node_modules/.cache/skins; then echo "pictures from run $r"; break; fi
           done
       - run: npx tsx scripts/deploy/rooms.mjs share "$ROOM" "$RUNNER_TEMP/share" "$SHARE"
@@ -109,33 +123,47 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           sparse-checkout: museum
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      # the same as in an earlier run: its packed room is taken from there, and nothing else is done here
+      - if: ${{ fromJSON(needs.list.outputs.carried)[matrix.room] }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ fromJSON(needs.list.outputs.carried)[matrix.room] }}
+        run: |
+          gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n "room-${{ matrix.room }}" -D "$RUNNER_TEMP/part"
+          test -f "$RUNNER_TEMP/part/part.json"
+          echo "${{ matrix.room }}: nothing has changed since run $RUN, taken over from there" | tee -a "$GITHUB_STEP_SUMMARY"
+      - if: ${{ !fromJSON(needs.list.outputs.carried)[matrix.room] }}
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: museum/package-lock.json
-      - run: npm ci
+      - if: ${{ !fromJSON(needs.list.outputs.carried)[matrix.room] }}
+        run: npm ci
       # pictures that were packed before are not packed again: the packer knows each by what it is made of. They come from the artifact of an earlier run and never go into the cache of the repository: its 10 GB belong to the bakes
-      - env:
+      - if: ${{ !fromJSON(needs.list.outputs.carried)[matrix.room] }}
+        env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for r in $(for b in "$GITHUB_REF_NAME" site/pack-2 site/take-over; do gh run list -R "$GITHUB_REPOSITORY" -w rooms -b "$b" -L 15 --json databaseId --jq '.[].databaseId'; done); do
+          for r in $(for b in "$GITHUB_REF_NAME" site/pack-3 site/pack-2 site/take-over; do gh run list -R "$GITHUB_REPOSITORY" -w rooms -b "$b" -L 15 --json databaseId --jq '.[].databaseId'; done); do
             if gh run download "$r" -R "$GITHUB_REPOSITORY" -n "skins-${{ matrix.room }}" -D node_modules/.cache/skins; then echo "pictures from run $r"; break; fi
           done
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - if: ${{ !fromJSON(needs.list.outputs.carried)[matrix.room] }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         continue-on-error: true
         with:
           pattern: share-${{ matrix.room }}-*
           merge-multiple: true
           path: museum/node_modules/.cache/skins
-      - run: npx tsx scripts/deploy/rooms.mjs one ${{ matrix.room }} "$RUNNER_TEMP/part"
+      - if: ${{ !fromJSON(needs.list.outputs.carried)[matrix.room] }}
+        run: npx tsx scripts/deploy/rooms.mjs one ${{ matrix.room }} "$RUNNER_TEMP/part"
         env:
           PACK_HANDS: 4
           # a bake that lies in a run and not in a release is given only to who shows a token
           GITHUB_TOKEN: ${{ github.token }}
           # kept with the pictures, so that it is fetched once and not for every run
           BASIS_DIR: ${{ github.workspace }}/museum/node_modules/.cache/skins/basis
-      - if: always()
+      - if: ${{ always() && !fromJSON(needs.list.outputs.carried)[matrix.room] }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: skins-${{ matrix.room }}
