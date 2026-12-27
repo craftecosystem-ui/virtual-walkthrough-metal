@@ -1,4 +1,6 @@
 [
+ { "from": "metal-works-2", "zip": "silver-4a-draw.zip", "sha256": "b16279c9766be2bac37542ae3f8d9144e890f77bf6288e4ce7409f899ebaf9fd" },
+ { "from": "metal-works-2", "zip": "sky-6-draw.zip", "sha256": "f5899c19e2b798623520ab27caf2988825bd7b893f9f6ea11f487e71efdb4aa2" },
  { "from": "metal-works-2", "zip": "lamp-3-draw.zip", "sha256": "c9dff7da7e8897bc233eddf2cb811e0c0b27c9d08124b1ab034e5d12804a39a1" },
  { "from": "metal-works-2", "zip": "lamp-3b-draw.zip", "sha256": "5fcd309d6dd33b0c712e65eafda53f5d86832de15e9975dc75dc37680fa907fd" },
  { "from": "metal-works-2", "zip": "lamp-4-draw.zip", "sha256": "20940cd0f0f25c160b5cd01d440c706f749b61bff2503e9a78ffc3a84ea760ef" },
@@ -50,11 +52,9 @@
  { "from": "metal-works-2", "zip": "lamp-2a-draw.zip", "sha256": "74b3e5ff2f0c6628e1d38f384eda07f66c8ebfb4ffb8af77d1172a27be4c0ed9" },
  { "from": "metal-works-2", "zip": "lamp-2b-draw.zip", "sha256": "77dccb133a7100c05c8c3317fc2f1409e7cdf6f8fe3796ea612ae87b10d3e400" },
  { "from": "metal-works-2", "zip": "lamp-2n-draw.zip", "sha256": "b03a37f7fb5061fce6e601674d7e8773428f9e2f431dcf5ba0041b6db138304d" },
- { "from": "metal-works-2", "zip": "silver-4a-draw.zip", "sha256": "b16279c9766be2bac37542ae3f8d9144e890f77bf6288e4ce7409f899ebaf9fd" },
  { "from": "metal-works-2", "zip": "silver-4c-draw.zip", "sha256": "5ed1e9df908450c8f3d2eba6b4586a636a78f95391c3eaa5a19ff36d61943828" },
  { "from": "metal-works-2", "zip": "silver-4d-draw.zip", "sha256": "26071ff7d890782626391a1944961915d93057943d23634345a818476e41afd8" },
  { "from": "metal-works-2", "zip": "silver-4e-draw.zip", "sha256": "ae2e48ff61b1e6e3174d18aab4a033e6d8e57e2218944fbd05e2502e11d23d6c" },
- { "from": "metal-works-2", "zip": "sky-6-draw.zip", "sha256": "f5899c19e2b798623520ab27caf2988825bd7b893f9f6ea11f487e71efdb4aa2" },
  { "from": "metal-works-2", "zip": "thread-9b-draw.zip", "sha256": "d974629538b1a43b0a7778cfe0400af3458bcef4dd44531d065d1ffee932f44d" },
  { "from": "metal-works-2", "zip": "field-hussar-draw.zip", "sha256": "f64e67bd52d5514ba8a7b33ae1960229b3c183a06e7cae29d1daf0a3cbe864b4" },
  { "from": "metal-works-2", "zip": "house-9-draw.zip", "sha256": "5b56e7cfae31089ec22a8301183503d45301295ad305bd3a79c1f5c8bf34b9d9" },
