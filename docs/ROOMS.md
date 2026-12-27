@@ -11,10 +11,10 @@ One line for each room of the plan. It is brought up to date with every room tha
 | Gold | `gold-2f74940`, with the skins `gold-2f74940-skins`. 235,638 triangles near, at most 145,498 in one view; 33,036 far, to be made fewer when its outside is next touched | 11 | none |
 | Copper | `copper-6ee3cbb-group`: the bake with a coppersmith's bank and a high bracket put in, whose vessels are modelled for the museum; with the skins `copper-6ee3cbb-skins`. 161,657 triangles near, 30,184 far | 14, 3 of them of the group | none |
 | Brass | `brass-aa2724c`, with the panoramas `brass-aa2724c-panoramas` | 11 | none |
-| Thread | `thread-7bdfe11-round-check-open`, with the skins `thread-7bdfe11-check-open-skins` | 15 | none |
+| Thread | `thread-7bdfe11-calm-check-open`: the bake with rounder parts and an even back wall; 154,900 triangles near, 22,344 far; with the skins `thread-7bdfe11-check-open-skins` | 15 | none |
 | Bidri | `bidri-abd9947-group`: the bake with a maker's table put in; with the skins `bidri-abd9947-skins`. 115,376 triangles near | 12 | none |
 | Bronze | `bronze-017c8ee-group`: the bake with a group of 22 stands on two flows of poured metal put in; with the skins `bronze-017c8ee-skins`. 98,627 triangles near | 35 | none |
-| Iron | `iron-2007665-arms`: the bake with a forged rest for two arms of India put in; with the skins `iron-2007665-skins`. 134,647 triangles near, 23,414 far | 13, and a tulwar that is a computer model | none |
+| Iron | `iron-2007665-blade`: the bake with a forged rest for two arms of India put in, a readable back of the blade, and the enlarged hammer head clear of it; with the skins `iron-2007665-skins`. 134,647 triangles near, 23,414 far | 13, and a tulwar that is a computer model | none |
 | Silver | `silver-d561fb5-group`: the bake with a low table in the shape of a new moon put in, for bowls, pieces and a plate. 127,137 triangles near, at most 93,358 in one view; 23,984 far | 22, 12 of them on the table | 1 (place 11, its bottle is on the way) |
 | Fire | `fire-caa2140` | 9 | none |
 | House | `house-6e36c45-north2`: the bake with the north hall put in, for two lions and the brass of a household; with the skins `house-6e36c45-skins` | 48 | none |
@@ -62,8 +62,8 @@ the light that the lamps themselves send to the metal of the room; light thrown 
 | Thread | 167 | 167 | 0 | 0 | 0 | |
 | Bidri | 77 | 66 | 0 | 39 % in the bake before the table | 0 | use the list `rooms/bidri/beams.json`: nine lamps more for the maker's table, and six that differ for the pandan, the guard and the Wade Cup; the table top does not mirror the lamps (`gleam` .03) |
 | Bronze | 58 | 48 | 0 | not reckoned anew (0 before the group) | 0 | use the list `rooms/bronze/beams.json`: eight lamps are weaker than in the bake, and the eleven at its end belong to the group; ten of them light only works |
-| Iron | 49 | 46 | 0 | 29 % in the bake, with the list not reckoned anew | 0 | use the list `rooms/iron/beams.json`: the 43 lamps of the archive, two of them at the rest of the two arms, and six more; the last one stands before the tulwar and the spear head and lights only these two, reckoned and still to be measured |
-| Silver | 89 | 58 | 23 | 64 % in the bake | 0 | use the list `rooms/silver/beams-d561fb5.json` (86 lamps): horn and tureen were too dark in the bake; the lamps of the table and one for the fluted bowl stand at its end |
+| Iron | 50 | 46 | 0 | 29 % in the bake, with the list not reckoned anew | 0 | use the list `rooms/iron/beams.json`: the 43 lamps of the archive, two of them at the rest of the two arms, and seven more; the last two light only works, the one the tulwar and the spear head, the other the enlarged hardy, both reckoned and still to be measured |
+| Silver | 89 | 58 | 23 | 64 % in the bake | 0 | use the list `rooms/silver/beams-d561fb5.json` (87 lamps): horn and tureen were too dark in the bake; the lamps of the table, one for the fluted bowl and one for the beaker stand at its end, the last two reckoned and still to be measured |
 | Fire | 101 | 68 | 0 | 48 % | 0 | |
 | House | 372 | 154 | 0 | 97 % in the bake | 0 | use the list `rooms/house/beams.json` (405 lamps): seventeen more for the works on east 6, 8, 18, 22, 23 and 24, seven for the north hall and nine for the works on east 11 and 13 and west 4, all of which came after the bake; not yet seen in the program |
 | Body | 289 | not reckoned anew (249 of 253 before the group) | 0 | 14 % in the bake, 0 with the list before the group | 0 | use the list `rooms/body/beams.json`, with the lamps of the bench at its end: 99 lamps have another strength than in the bake, set by reckoning after the drawings and not yet seen in the program |

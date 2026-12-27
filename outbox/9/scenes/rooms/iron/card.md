@@ -2,7 +2,9 @@
 
 State on 26 December 2026. The bake is `iron-2007665.zip` in the release `metal-baked` (SHA-256 27e6a4a14e78f36322251471817111b3d79b02854a5400fe7f7418f6adf74c6d), its skins are `iron-2007665-skins.zip` (acf7e21737efa68ee6d52630d4c72f7ffa52a06fa1ee8f949ad268eebb83756c). The two belong together; `iron-29e252b`, `iron-8a9852c` and every older bake of this room are out of date.
 
-**In use.** `iron-2007665-arms.zip` (SHA-256 41b0ec541b9b9b6c57ed88eebf1ed1a463e055f6ab42d6bfad7435632d3404b4) is the same bake with a forged rest beyond the helmet put in: a tulwar on two hooks (iron-12) and the head of a spear on two pegs (iron-13). 134,647 triangles near of 135,000, middle step 92,757, far 23,414. Its room.json holds 43 lamps; `beams.json` has 49. The table below tells of the bake before.
+**In use.** `iron-2007665-blade.zip` (SHA-256 f253bf53b19d2b7e0ae2fb72d8f4ffa0e8bb5ed8ac80abab6b99b2c3359d2d30): what the next lines say of `iron-2007665-arms`, with a back of the blade that can be read and the enlarged hammer head moved 2.7 cm forward and turned by 6 degrees, clear of the blade.
+
+**Before it.** `iron-2007665-arms.zip` (SHA-256 41b0ec541b9b9b6c57ed88eebf1ed1a463e055f6ab42d6bfad7435632d3404b4) is the same bake with a forged rest beyond the helmet put in: a tulwar on two hooks (iron-12) and the head of a spear on two pegs (iron-13). 134,647 triangles near of 135,000, middle step 92,757, far 23,414. Its room.json holds 43 lamps; `beams.json` has 49. The table below tells of the bake before.
 
 | | |
 |---|---|
