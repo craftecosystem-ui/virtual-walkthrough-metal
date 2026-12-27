@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { hallOf } from '../../src/metal/engine/until'
 import { PLAN, ringDone } from '../../src/metal/world/plan'
 
 type Done = typeof ringDone
@@ -28,5 +29,10 @@ test('the check sees a rule that is wrong', () => {
 
 test('the engine asks this rule for every piece that closes a gate', () => {
   const text = readFileSync(new URL('../../src/metal/engine/house.ts', import.meta.url), 'utf8')
-  assert.match(text, /how\.startsWith\('shut:'\)\) node\.visible = !P\.ringDone\(how\.slice\(5\)\)/)
+  assert.match(text, /how\.startsWith\('shut:'\)\) \{ const own = node; p\.shutters\.push\(\{ node, hall: P\.ringDone\(how\.slice\(5\)\) \? hallOf\(how\.slice\(5\), name\) : null/)
+})
+test('a gate stays closed until the hall behind it is here, so that nobody sees the sky through it', () => {
+  assert.equal(hallOf('market', 'shutter-north'), 'market-hall-north'); assert.equal(hallOf('lamp', 'wall-south'), 'lamp-hall-south'); assert.equal(hallOf('lamp', 'leaf'), null)
+  for (const s of STOREYS) if (ringDone(s)) for (const side of ['north', 'south']) assert.ok(PLAN.rooms.some((r) => r.id === hallOf(s, `meet-${side}`)), `${s} ${side}`)
+  const text = readFileSync(new URL('../../src/metal/engine/house.ts', import.meta.url), 'utf8'); assert.match(text, /standsIn\(u\.node, !!q && this\.suites\.some\(\(r\) => r\.state === 'here' && r\.places\.includes\(q\)\), u\.cell\)/)
 })
