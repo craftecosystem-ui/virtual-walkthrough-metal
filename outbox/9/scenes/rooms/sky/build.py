@@ -9,7 +9,9 @@ from scipy.interpolate import RegularGridInterpolator
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import form
+import gola
 import skins
+import yantra
 from ring import TAU, A0, A1, LOBBY, OUT, PICS, Room, plan, pt, r3, smooth, soften, unit
 from slab import slab
 from starplate import RIM, plate
@@ -250,10 +252,16 @@ def block(R, id_, high, r, sign, half):
     n = unit(np.array([x, 0, z])) * sign
     t = np.cross([0, 1.0, 0], n)
     rng = np.random.default_rng(sum(map(ord, id_)))
-    (w, d), side, b = half, rng.choice([-1, 1]), .007
+    (w, d), side = half, rng.choice([-1, 1])
     c = rng.uniform(.34, .56) * min(w, d)
     q = np.array([(w, d), (-w, d), (-w, -d + c), (-w + c * 1.4, -d), (w, -d)]) * [side, 1]      # the etched face first
     q = q if side > 0 else np.roll(q[::-1], -3, 0)
+    return sawn(R, at, t, n, q, high, min(w, d))
+
+
+def sawn(R, at, t, n, q, high, least):
+    """A block of etched iron over an outline of any corners, given along t and n round its middle: bevelled edges, a dark top, a foot drawn in."""
+    x, z, b = at[0], at[2], .007
     put = lambda p, y: at + p[..., :1] * t + p[..., 1:] * n + np.array([0, 1.0, 0]) * y
     m = len(q)
     e = unit(np.roll(q, -1, 0) - q)
@@ -274,7 +282,7 @@ def block(R, id_, high, r, sign, half):
             P = np.stack([put(np.stack([a, a2]), h), put(np.stack([a - out[n1] * b, a2 - out[n2] * b]), high)])
             N = np.stack([np.stack([M[n1], M[n2]]), np.stack([up, up])])
             R.add("top", P, N, np.array([[(0, 0), (g, 0)], [(0, .01), (g, .01)]]), look=N, dens=1.8)
-        s2 = 1 - .045 / min(w, d)
+        s2 = 1 - .045 / least
         P = np.stack([put(np.stack([q[k], q[j]]) * s2, 0), put(np.stack([q[k], q[j]]) * s2, low + .002)])
         R.add("top", P, np.broadcast_to(M[k], P.shape), np.array([[(0, 0), (long2, 0)], [(0, low), (long2, low)]]), look=M[k], dens=1.5)
     ring = np.concatenate([np.stack([A[k] - out[k] * b, B[k] - out[k] * b]) for k in range(m)])
@@ -349,10 +357,10 @@ def beam(R, at, to, power, colour, size=(.3, .3), spread=120, axis=None, gleam=T
     R.lamps.append(dict(at=[float(v) for v in at], to=[float(v) for v in to], power=power, colour=list(colour), size=list(size), spread=spread, kind="beam", **({} if gleam else {"dark": True}), **({"long": [float(v) for v in axis]} if axis is not None else {})))
 
 
-def for_work(R, top, high, power, sign=1, side=.8, wide=.1):
+def for_work(R, top, high, power, sign=1, side=.8, wide=.1, n=None):
     """Two narrow lamps, hardly wider than the work, so that its metal is the brightest thing round it from ten metres too: one from above, one lower along the walk, whose light the metal throws back to who comes from afar and which leaves no bright spot on the wall behind. sign: 1 when the visitor stands farther out than the work."""
     q = top + [0, high / 2, 0]
-    n = unit(np.array([q[0], 0, q[2]])) * sign
+    n = unit(np.array([q[0], 0, q[2]])) * sign if n is None else n
     t = np.cross([0, 1, 0], n)
     for off, share in ((n * 1.05 + t * side + [0, 2.1, 0], .75), (n * .75 - t * math.copysign(1.85, side) + [0, 1.05, 0], .55)):
         far = float(np.linalg.norm(off))
@@ -588,6 +596,8 @@ def room():
     halls(R)
     landing(R)
     after(R)
+    if JOB.get("group"):
+        group(R)
     faces(R)
     return R
 
@@ -605,6 +615,77 @@ def after(R):
         k = max(b["power"])
         beam(R, b["at"], b["to"], k, [v / k for v in b["power"]], b["size"], b["spread"])
     print("lamps after", JOB["beams"], len(mine), "and", len(want) - len(mine), "more")
+
+
+# the instrument maker's bench in the southern hall: one long piece of the iron, sawn in three, which one can walk round. On it stands what we model ourselves (yantra.py).
+# Of each piece: how far it reaches out from the shaft's axis, and its height. The cuts between them run aslant.
+SOUTH, FACE = 62, -58                               # so far are the great sundial and the drum turned, that one looks into the quadrants and onto a dial
+BENCH = dict(a=180 - LOBBY, back=1.62, deep=.74, cuts=(18.55, 19.84, 21.14, 22.05), high=(.62, .76, .88), slant=(-.16, .10, -.12, .20), gap=.012)
+# model, piece of the bench, metres along it from its middle, metres before its middle, turn against the front, height, width, lamp
+ON_BENCH = [("samrat", 0, -.31, 0, SOUTH, .36, .56, 13), ("jai_prakash", 0, .33, .06, 0, .18, .41, 9), ("rama", 1, -.30, .10, 0, .13, .54, 11), ("nadivalaya", 1, .30, -.06, FACE, .28, .30, 12), ("astrolabe", 2, 0, 0, 0, .28, .84, 15)]
+# two blocks by the way to the shaft and a low one by the gate. Each is kept for a work that comes as a scan; until it is there, one of our models stands on it, so that no place looks empty.
+# work, place in the house, height of its block, half its width and depth, place it looks to, lamp; then the model: name, height of the block, size against the bench, its height and width, lamp, half the width and depth of its block where they differ
+LATER = [("385fa9f0", (1.98, 12.30), .84, (.45, .22), (0, 12.68), 69, ("bhitti", .84, 1.15, .43, .70, 16)),
+         ("b57c5788", (-1.98, 12.27), .78, (.34, .34), (0, 12.65), 8, ("digamsa", .78, 1.75, .20, .56, 14)),
+         ("4b8e1759", (-3.52, 21.95), .42, (.34, .34), (0, 20.6), 70, ("altitude_ring", .30, 1, .62, .5, 44, (.40, .20))),
+         ("met450513", (-1.45, 21.35), .95, (.22, .22), (0, 24.5), 11, ("nadivalaya", .95, 1, .28, .30, 12))]      # the ewer with the signs of the zodiac: alone by the way in, seen from all sides
+
+
+def group(R):
+    """What fills the floor of the southern hall. The way through it stays free: from the gate to the shaft over two metres wide, and the two ways to the galleries."""
+    R.part = "south"
+    rows = {w["id"]: w for w in form.LISTED.get(ME, [])}
+    up = np.array([0, 1.0, 0])
+    c = gola.sphere(R, Y)
+    gola.night(R, Y, IN, LOBBY, vault, lambda x, d: 3.72 if d == 0 else 3.95 if abs(d + IN - DOORS["south"]) < DOOR["w"] + .25 else 2.9)
+    # one lamp from the vault, small, so that the rings draw themselves on the floor; one along the hall, so that they stand on the wall; two for the metal itself
+    beam(R, c + [.9, 5.4, -.5], c - [0, .5, 0], 76, SOFT, (.10, .10), 38)
+    beam(R, c + [2.35, .75, 2.5], c, 30, WARM, (.08, .08), 62)
+    beam(R, c + [-2.2, 2.6, 2.6], c, 30, SOFT, (.5, .2), 56)
+    beam(R, c + [.6, 2.4, -2.8], c, 24, COOL, (.5, .2), 58)
+    # the stars are caught by lamps close to the wall
+    beam(R, pt(12.9, 180, Y + 7.6), pt(IN, 180, Y + 5.0), 21.5, SOFT, (3.0, .12), 120, gleam=True)
+    for s in (-1, 1):
+        beam(R, pt(13.6, 180 + s * 4, Y + 7.0), pt(14.4, 180 + s * LOBBY, Y + 4.9), 6.3, SOFT, (1.4, .12), 120, pt(1, 180, 0))
+    q = BENCH
+    along = unit(pt(1, q["a"], 0))
+    n = unit(pt(1, q["a"] + 90, 0))                   # from the wall to the way
+    t = np.cross(up, n)
+    e = float(np.sign(t @ along))
+    mids = []
+    for k, high in enumerate(q["high"]):
+        r0, r1 = q["cuts"][k] + q["gap"] / 2, q["cuts"][k + 1] - q["gap"] / 2
+        s0, s1, d, h = q["slant"][k], q["slant"][k + 1], q["deep"] / 2, (r1 - r0) / 2
+        at = pt((r0 + r1) / 2, q["a"], Y) + n * (q["back"] + d)
+        c = np.array([(-h - s0 / 2, -d), (h - s1 / 2, -d), (h + s1 / 2, d), (-h + s0 / 2, d)]) * [e, 1]
+        sawn(R, at, t, n, c if e > 0 else c[::-1], high, min(h, d))
+        mids.append(at + up * high)
+    for i, (name, k, u, v, turn, high, wide, power) in enumerate(ON_BENCH):
+        top = mids[k] + along * u + n * v
+        getattr(yantra, name)(yantra.Seat(R, top + up * .0004, n, turn))
+        for_work(R, top, high, power, 1, .8 if i % 2 else -.8, wide, n)
+
+    def alone(x, z, to, high, half):
+        at = np.array([x, Y, z])
+        n = unit(np.array([to[0] - x, 0, to[1] - z]))
+        (a, b), c = half, .45 * min(half)
+        sawn(R, at, np.cross(up, n), n, np.array([(a, b), (-a, b), (-a, -b + c), (-a + c * 1.4, -b), (a, -b)]), high, min(a, b))
+        return at + up * high, n
+
+    for i, (w, at, high, half, to, power, own) in enumerate(LATER):
+        if w not in rows or form.BELLS.joinpath("works").exists() and not (form.BELLS / "works" / w / "info.json").exists():
+            name, high, k, tall, wide, power, *other = own
+            top, n = alone(*at, to, high, *(other or [half]))
+            getattr(yantra, name)(yantra.Seat(R, top + up * .0004, n, size=k))
+            for_work(R, top, tall, power, 1, .8, wide, n)
+            continue
+        top, n = alone(*at, to, high, half)
+        size, k = tuple(round(rows[w][k], 3) for k in ("width", "height", "depth")), f"sky-hall-{i + 1}"
+        R.stands[k] = {"top": high}
+        R.guests.append(dict(stand=k, work=w, at=[float(v) for v in top], size=size, turn=round(math.degrees(math.atan2(n[0], n[2])), 1)))
+        for_work(R, top, size[1], power, 1, .8, max(size[0], size[2]), n)
+        if w == "met450513":                          # its back is seen as much as its front
+            for_work(R, top, size[1], power * .5, 1, .8, max(size[0], size[2]), -n)
 
 
 def faces(R):
@@ -640,6 +721,8 @@ def table():
     skins.plain(ME, "steel", t, (.155, .150, .146), rough=.32, seed=22, n=512, wide=.8, metal=.6, cloud=.14, worn=.12)
     skins.plain(ME, "top", t, (.075, .073, .072), rough=.36, seed=24, n=512, wide=.8, metal=.75, cloud=.12, worn=.08)
     skins.plain(ME, "floor", t, (.108, .103, .098), rough=.22, seed=23, wide=4.8, n=2048, cloud=.30, metal=0.0, worn=.35)
+    if JOB.get("group"):
+        yantra.table(ME, t)
     return t
 
 

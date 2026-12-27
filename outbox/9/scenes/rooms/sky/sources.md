@@ -46,3 +46,36 @@ On the floor they lie as one sees them in the sky, looking up: Orion, the Plough
 - **Table clock from Gdańsk (west-8):** 8 cm high, as recorded. Its six window panes are rebuilt, and behind them the scan shows only part of the movement. [Record](https://muzea.malopolska.pl/en/objects-list/2737)
 - **Wind gauge (anemometer) (west-9):** 51.3 cm high, as recorded. The three blades are one rebuilt blade, set three times; the glass is rebuilt. [Record](https://muzea.malopolska.pl/en/objects-list/2776)
 - **Clock on lion’s paws (west-11):** scaled to the recorded height; the recorded depth of 18 cm does not fit the scan. [Record](https://muzea.malopolska.pl/en/objects-list/2744)
+
+## The bench in the southern hall: modelled for this museum
+
+Sign for all of it: **Modelled for this museum after everyday forms.** No piece is a copy of one instrument, and none may be labelled as a historic work. The forms are in `yantra.py`; pages read on 27 December 2026.
+
+| Model | What the form follows | From |
+|---|---|---|
+| Samrat | A triangular wall whose upper edge is parallel to the earth's axis, on each side a quadrant parallel to the plane of the equator; at Jaipur its face leans 27 degrees, the latitude of the town, and a small roofed seat stands on top. | [Samrat Yantra](https://jantarmantar.org/learn/observatories/instruments/samrat/index.html), [Jantar Mantar, Jaipur](https://en.wikipedia.org/wiki/Jantar_Mantar,_Jaipur) |
+| Jai Prakash | A bowl whose inside is divided into segments, with recessed steps between them; crossed wires at the rim hold a small metal plate. | [Jai Prakash](https://jantarmantar.org/learn/observatories/instruments/jaiPrakash/index.html) |
+| Rama | A pair of round buildings open to the sky, a post in the middle; post and wall are as high as the building's half width; twelve sectors at Jaipur, at chest height, with gaps between them. | [Rama Yantra](https://jantarmantar.org/learn/observatories/instruments/rama/index.html) |
+| Nadivalaya | Two round faces parallel to the plane of the equator, one to the south and one to the north, a metal rod towards the pole in the middle of each. | [Nadivalaya](https://jantarmantar.org/learn/observatories/instruments/nadivalaya/index.html) |
+| Digamsa | A post and two round walls about it; the inner wall is as high as the post, the outer one twice as high. | [Digamsa Yantra](https://jantarmantar.org/learn/observatories/instruments/digamsa/index.html) |
+| Dakshinottara Bhitti | A wall that runs north and south with a half circle on it and a metal rod in its middle; at noon the rod throws its shadow on the scale. | [Daksinottara Bhitti](https://jantarmantar.org/learn/observatories/instruments/daksinottaraBhitti/index.html) |
+| Unnatamsa | A metal ring divided in four by an upright and a level bar, with a hole in the middle; it shows how high a star stands. | [Jantar Mantar, Jaipur](https://en.wikipedia.org/wiki/Jantar_Mantar,_Jaipur) |
+| Parts of an astrolabe | The mater, a disc with a raised rim; flat plates engraved with circles of height and direction; the rete, a pierced net with the ecliptic and pointers for stars; the alidade on the back. An astrolabe of Lahore in Oxford is of brass, has its rim divided into degrees, a pierced throne with shackle and ring, six plates, and an alidade with two sights. | [Astrolabe](https://en.wikipedia.org/wiki/Astrolabe), [Oxford, astrolabe 152](https://www.mhs.ox.ac.uk/astrolabe/catalogue/browseReport/Astrolabe_ID=152.html) |
+
+The lines on the plate are reckoned for the latitude of 27 degrees; the tips of the net's pointers stand at the places of stars in `stars.json`.
+
+**Not to be said:** how such parts were cast, cut or filed in a workshop; no page read says it. Nor that the frame, the leaning board, the posts under the models and the sizes follow anything: they are ours.
+
+## The sphere of rings and the stars over the gate: modelled for this museum
+
+The same sign: **Modelled for this museum after everyday forms.** The forms are in `gola.py`; pages read on 27 December 2026.
+
+| Thing | What the form follows | From |
+|---|---|---|
+| The sphere, 2.6 m wide | A level horizon divided into 360 degrees; a meridian that stands in two notches of it; an axis through the poles; the equator divided into 360 degrees, the two tropics, the two colures and the leaning ecliptic; a ball in the middle for the earth. The Indian sphere, gola-yantra, was based on the equator. | [Armillary sphere](https://en.wikipedia.org/wiki/Armillary_sphere) |
+| 27 studs on the ecliptic | The nakshatras are 27, sometimes 28, parts of the ecliptic; each of the 27 is 13 degrees 20 minutes long. | [Nakshatra](https://en.wikipedia.org/wiki/Nakshatra) |
+| The stars on the wall | Right ascension, declination and brightness of each star down to magnitude 4.75; the pole in the middle, every degree from it 4.5 cm of wall; the brighter the star, the larger its stud. | `north.json`: one page for each of 25 constellations, such as [Ursa Major](https://en.wikipedia.org/wiki/List_of_stars_in_Ursa_Major) |
+
+The axis leans by 27 degrees, the latitude of Jaipur, and points north in the hall as the wall of stars does.
+
+**Not to be said:** that the sphere is a copy of one that stood in India or elsewhere, that the wires between the stars follow an old Indian picture (they join the stars of today's constellations, our own choice of lines), that the studs stand for named nakshatras, or that the sky looks so tonight. The legs, the base and all measures are ours.
