@@ -35,7 +35,7 @@ export default function Coin({ onDone }: GameProps) {
     return true
   }, [scene])
   const step = s?.step ?? 'trim', n = STEPS.indexOf(step), hold = (on: boolean) => scene?.work(on), [fact, ...pages] = FACTS[step]
-  const press = { onPointerDown: (e: Press<HTMLButtonElement>) => { e.currentTarget.setPointerCapture?.(e.pointerId); hold(true) }, onPointerUp: () => hold(false), onPointerCancel: () => hold(false), onKeyDown: (e: Stroke) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); hold(true) } }, onKeyUp: () => hold(false), onClick: (e: Click) => { if (e.detail === 0) { hold(true); setTimeout(() => hold(false), 1150) } } }
+  const press = { onPointerDown: (e: Press<HTMLButtonElement>) => { e.currentTarget.setPointerCapture?.(e.pointerId); hold(true) }, onPointerUp: () => hold(false), onPointerCancel: () => hold(false), onKeyDown: (e: Stroke) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); hold(true) } }, onKeyUp: (e: Stroke) => { if (e.key === ' ' || e.key === 'Enter') hold(false) }, onClick: (e: Click) => { if (e.detail === 0) { hold(true); setTimeout(() => hold(false), 1150) } } }
   const Hold = ({ k }: { k: string }) => <button type="button" className="st-btn st-btn--lit gk-blow" disabled={!s || s.busy || s.full} {...press}>{k}</button>
   const say = (glow: string, k: CoinKey, low = false) => <div role="status" className="gk-say" style={low ? { minHeight: 0 } : undefined} lang={t.lang}><p className="gk-heat" data-glow={glow}><i aria-hidden="true" />{t(k)}</p></div>
   return (
@@ -55,7 +55,7 @@ export default function Coin({ onDone }: GameProps) {
         <p className="gm-fact" lang={t.lang}>{t(fact)}{pages.map(([name, page]) => <span key={page}> <a href={page} target="_blank" rel="noreferrer"><span lang={g.lang}>{g('game.source')}</span>: <span lang="en">{name}</span></a></span>)}</p>
       </>}>
       {done && scene && s && <div className="gm-card gk-end" role="status" lang={t.lang}><h3>{t('coin.end')} <span className="gm-num">{g('strike.marks', { n: sum })}</span></h3><p>{found.map((f) => t(`coin.${f}`)).join(' ')}</p>{top !== undefined && top > sum && <p className="gm-soft">{g('strike.best', { n: top })}</p>}<p className="gm-soft gk-small">{t('coin.fact.look')}</p>
-        <div className="gm-row"><button type="button" className="st-btn st-btn--lit" onClick={() => scene.flip()}>{t('coin.flip')}</button><button type="button" className="st-btn" onClick={() => void scene.save()}>{g('game.save')}</button><button type="button" className="st-btn" onClick={() => scene.again()}>{g('strike.again')}</button></div></div>}
+        <div className="gm-row"><button type="button" className="st-btn" onClick={() => scene.flip()}>{t('coin.flip')}</button><button type="button" className="st-btn" onClick={() => void scene.save()}>{g('game.save')}</button><button type="button" className="st-btn st-btn--lit" onClick={() => scene.again()}>{g('strike.again')}</button></div></div>}
     </Table>
   )
 }
