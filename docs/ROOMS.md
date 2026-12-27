@@ -1,34 +1,49 @@
 # The rooms and where they stand
 
-One line for each room of the plan. It is brought up to date with every room that is taken in.
+One line for each room that is packed. It is brought up to date with every room that is taken in.
 
-## Works
+## What the next packing takes
 
-"In the bake" are works that stand in the finished files of the room. "Missing" are places of the plan that are still without one.
+The rooms as `museum/scripts/deploy/sources.json` names them. This table is written by `node scripts/deploy/table.mjs write` in `museum/`, and a test compares the two.
+"Works entered" have a place and a label; a visitor sees a work only when its files are proven as well (`museum/scripts/deploy/proven.json`).
+`gong`, `mouth-up-east`, `mouth-up-west` and `shaft-mouth` are packed but stay closed until their pictures are accepted (`museum/scripts/rooms/waiting.json`).
+The archives of the Lip, of the other storeys' shaft and of the flights of stairs are still being baked.
 
-| Room | Newest bake | Works in the bake | Missing |
-|---|---|---|---|
-| Gold | `gold-9a7034b` | 11 | none |
-| Copper | `copper-6ee3cbb` | 11 | none |
-| Brass | `brass-aa2724c` | 11 | none |
-| Thread | `thread-eb59a4a` | 15 | none |
-| Bidri | `bidri-db6333e` | 9 | none |
-| Bronze | `bronze-001209f` | 10 | 2 (places 11 and 12) |
-| Iron | `iron-8a9852c` | 11 | 1 (the anchor in the middle, for the next bake) |
-| Silver | `silver-7a00c0e` | 8 | 3 (places 9 to 11, for the next bake) |
-| Fire | `fire-974944d` | 8 | 1 (the fire engine, for a later bake) |
-| House | `house-6e36c45` | 37 | 10 |
-| Body | `body-df96af4` | 24 | 34 |
-| Lamp | `lamp-0c6c607` | 8 | 29 |
-| Crown | `crown-460a50e` | 12 | 1 (the bo bell, held back) |
-| Sky | `sky-8f84b51`, for trying | 6 | 20 (for the last bake, when their files are proven) |
-| Voice | `voice-4c7f8e3` | 35 | 8 (west 3, 5, 8, 11, 15, 20 and 22, and the south place of the hall) |
-| Market | not baked yet | 0 | 28 |
-| Field | not baked yet | 0 | 48, and one more place reserved |
-| Round | drawn | 0 | 6, and three more places waiting |
-| Lip | drawn | 0 | 8 |
+<!-- table of the packing: scripts/deploy/table.mjs -->
+| Room | Archive in `metal-baked` | Sum (first 12 signs) | Uploaded (UTC) | Works entered | Places without a work |
+|---|---|---|---|---|---|
+| bidri | `bidri-abd9947-group.zip` | `92efc7d568be` | 2026-12-27 11:50 | 12 |  |
+| body | `body-18a7c43-eased.zip` | `c0281f4f7cd0` | 2026-12-27 13:11 | 59 |  |
+| brass | `brass-aa2724c.zip` | `5cb7ad237113` | 2026-12-26 07:52 | 11 |  |
+| brass, newer panoramas | `brass-aa2724c-panoramas.zip` | `c2b127efeb30` | 2026-12-27 00:03 |  |  |
+| bronze | `bronze-017c8ee-group.zip` | `1a0a5c9e732d` | 2026-12-27 11:25 | 34 | `bronze-14` |
+| copper | `copper-6ee3cbb-group.zip` | `4c687097a85e` | 2026-12-27 12:49 | 14 |  |
+| crossings | `crossings-2.zip` | `938c9a617c02` | 2026-12-26 05:20 |  |  |
+| crown | `crown-460a50e-warm.zip` | `877696a8a5c5` | 2026-12-27 11:48 | 12 |  |
+| field | `field-83907fb.zip` | `d7d303c3eb97` | 2026-12-26 19:36 | 49 |  |
+| field, newer panoramas | `field-83907fb-panoramas.zip` | `2a4cb291c34e` | 2026-12-27 00:11 |  |  |
+| fire | `fire-caa2140.zip` | `99a956250c2e` | 2026-12-26 12:52 | 9 |  |
+| gold | `gold-2f74940.zip` | `f2b96623b330` | 2026-12-27 08:19 | 11 |  |
+| gong | `gong-458734c.zip` | `32dee9f793a7` | 2026-12-27 13:36 |  |  |
+| house | `house-6e36c45-north2.zip` | `f8b41449ef65` | 2026-12-27 12:36 | 48 |  |
+| iron | `iron-2007665.zip` | `27e6a4a14e78` | 2026-12-26 16:08 | 12 |  |
+| lamp | `lamp-a85d468-round2.zip` | `6569fc352a74` | 2026-12-26 20:16 | 38 |  |
+| market | `market-3661932-counters2.zip` | `ac6f6535892b` | 2026-12-27 12:36 | 84 | `market-west-8`, `market-west-9`, `market-west-11` |
+| market, newer panoramas | `market-3661932-panoramas.zip` | `805fbccdce3c` | 2026-12-27 00:09 |  |  |
+| mouth-up-east | `mouth-up-east-69b74d6-door.zip` | `9c8ec1492d8d` | 2026-12-27 08:19 |  |  |
+| mouth-up-west | `mouth-up-west-79eb221-door.zip` | `5b1e47241f5d` | 2026-12-27 08:19 |  |  |
+| outside | `outside-2.zip` | `7d628afe6695` | 2026-12-26 05:19 |  |  |
+| round | `round-d16d741.zip` | `7a4599152813` | 2026-12-26 23:18 | 9 |  |
+| shaft-mouth | `shaft-mouth-dd117a6-2.zip` | `771977e379e0` | 2026-12-26 23:36 |  |  |
+| silver | `silver-d561fb5-group.zip` | `eb1a08595e97` | 2026-12-27 13:26 | 22 | `silver-8` |
+| sky | `sky-bdaf7cb.zip` | `ee29dff880a0` | 2026-12-27 09:41 | 31 |  |
+| thread | `thread-7bdfe11-round-check-open.zip` | `d5071474382a` | 2026-12-27 00:16 | 15 |  |
+| voice | `voice-8fb80bb-group.zip` | `396c15b14011` | 2026-12-27 11:46 | 48 |  |
+<!-- end of the table -->
 
 ## Light on the metal
+
+Measured on 26 December 2026 on the bakes of that day; lists of lamps that came later are not in these figures.
 
 Metal shows only what it mirrors: the panoramas and the lamps in `beams` that are not marked `"gleam": false`. The table gives shares of
 the light that the lamps themselves send to the metal of the room; light thrown back by walls is not counted.
