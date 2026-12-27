@@ -359,7 +359,7 @@ export class House {
     }
   }
   private sort(s: Suite, p: Place, lists: { from: number }[]) {
-    const own = s.info.lists; if (!own) { p.cells = [{ from: lists.map((l) => l.from), lists: p.shapes.map((o) => [o]), box: null, at: -1, ring: null }]; return }
+    const own = s.info.lists; if (!own) { p.cells = [{ id: '', from: lists.map((l) => l.from), lists: p.shapes.map((o) => [o]), box: null, at: -1, ring: null }]; return }
     const cells = new Map<string, Cell>(), v = new THREE.Box3()
     for (const [k, o] of p.shapes.entries()) {
       o.visible = true; o.traverse((n) => { const m = n as THREE.Mesh; if (!m.isMesh) return; const id = cellOf(named(m.parent)) || cellOf(named(m)) || [named(m.parent), named(m)].find((n) => s.info.turns?.[n]) || ''; let c = cells.get(id); if (!c) cells.set(id, (c = { id: cellOf(id), from: metresOf(id, own), lists: p.shapes.map(() => []), box: new THREE.Box3(), at: -1, ring: null })); m.visible = false; c.lists[k].push(m); if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); c.box!.union(v.copy(m.geometry.boundingBox!).applyMatrix4(new THREE.Matrix4().copy(p.root.matrixWorld).invert().multiply(m.matrixWorld))) })
