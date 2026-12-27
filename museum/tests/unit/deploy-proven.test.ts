@@ -40,3 +40,8 @@ test('a stand without a proven work stays empty, and a room with fewer than half
   assert.equal(shownOnly(rooms, all, { 'a.glb': A }).rooms.iron.waits, true); assert.equal(shownOnly(one, all, Object.fromEntries(all.map((q) => [`${q.id}.glb`, A]))).rooms.lamp.stands!['lamp-1'].bare, undefined)
   assert.deepEqual(bareStands({ 'copper-2': { work: 'x', bare: true } } as never, ['copper'], [{ id: 'x', slot: 'copper-2' }]).includes('copper-2'), true)
 })
+
+test('the open air gives the walk of the Lip to the packed Lip, as soon as that one opens', () => {
+  const at = (waits: boolean) => (shownOnly({ outside: { covers: ['gate', 'lip-east'] }, lip: { covers: ['lip-east', 'lip-west'], waits: waits || undefined }, 'shaft-body': { covers: ['shaft'] }, 'shaft-field': { covers: ['shaft'] } } as never, [], {}).rooms as Record<string, { covers: string[] }>)
+  assert.deepEqual(at(false).outside.covers, ['gate']); assert.deepEqual(at(true).outside.covers, ['gate', 'lip-east']); assert.deepEqual(at(false)['shaft-body'].covers, ['shaft'])
+})

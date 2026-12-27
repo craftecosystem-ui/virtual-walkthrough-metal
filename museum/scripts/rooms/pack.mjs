@@ -23,7 +23,7 @@ import { capsOf } from '../../src/metal/engine/caps.ts'
 import { discsOf, isOutline } from './blocked.ts'
 import { plotOf } from './planted.ts'
 import { cellsFromSteps, cellsOf, widths } from './lists.mjs'
-import { casesOf, faultsOf, skinOf, worksOf, mirrored, panesIn, chosen, gleamsOf, halfPacked, renumbered } from './names.mjs'
+import { casesOf, faultsOf, skinOf, headOf, unskinned, worksOf, mirrored, panesIn, chosen, gleamsOf, halfPacked, renumbered } from './names.mjs'
 import { colourLevels, finer, reliefLevels } from './skins.mjs'
 import { finest, partOf, readPart } from './part.mjs'
 import { atLeast, litUnder } from './people.mjs'
@@ -58,6 +58,7 @@ if (typeof room.expose !== 'number') { console.error(`${id} is NOT packed: its e
 if (room.beams) { const before = room.beams, all = before.length; room.beams = mirrored(room.beams, chosen(room.dark, args.filter((a) => a.startsWith('--try=')).flatMap((a) => a.slice(6).split(',')))); room.skins = renumbered(room.skins, before.map((b) => room.beams.indexOf(b))); if (room.beams.length < all) say(`${all - room.beams.length} of ${all} lamps give light but no highlight`) }
 if (room.polished?.panes) room.polished = { ...room.polished, panes: panesIn(room.beams ?? [], room.polished.panes) }
 { const l = await numbersUnder(dir); if (l.length) throw new Error(`${id}: ${l.join('\n')}`) } // a corner that is nowhere
+const bareOf = fs.readdirSync(dir).filter((f) => f.endsWith('.glb')).flatMap((f) => unskinned(f, headOf(fs.readFileSync(path.join(dir, f))), room.skins)); if (bareOf.length) { console.log(`${id} is NOT packed:\n- ${bareOf.join('\n- ')}`); process.exit(1) }
 if (flag('told')) { say(`${id}: what its bake tells holds`); process.exit(0) } // the data alone, in a minute, before the long work begins
 await MeshoptEncoder.ready; await MeshoptDecoder.ready
 /** From which archive a room was packed: the first signs of its sum in the list. The tests hold only such rooms to the collection, and nothing is released while one is older than the list. */
