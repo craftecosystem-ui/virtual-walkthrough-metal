@@ -1,0 +1,19 @@
+# The bowl of threads: where each line was read
+
+| Line | Page | What it says there |
+|---|---|---|
+| Threads of wax, wound round a core of clay and rice husk; bells, animals; the casters of Odisha, West Bengal, Chhattisgarh | Abigail Burt, Lost-Wax Casting: The Revival of Skill of the Fading Artisans, Churchill Fellowship report, 2016, https://media.churchillfellowship.org/documents/Burt_A_Report_2016_Final.pdf | "The clay core is made from a combination of fine clay and rice husks"; "The wax threads are wound round the core, to create a complete form built from threads"; "every tribe we visited ... all made their sculptures from tiny wax threads" |
+| The press that makes the threads | the same | "a hand-held tool consisting of two pieces of wood, a metal cylinder and interchangeable metal discs with holes in, which squeezes some warm wax through the holes in continuous lengths" |
+| No flame to join them | the same | "No fire or heat is needed for welding wax to wax. The sticky wax, with the heat of the sun, bonds to itself simply by being pressed" |
+| Wax with resin, dark brown | Rajesh Kochhar, Dhokra: the Traditional Art of Metal Casting, Chitrolekha 1/2, 2011, http://www.chitrolekha.com/V1/n2/02_Dhokra_Bankura_Rajesh_kochhar.pdf | "Bees-wax is often mixed with dhuna, that is the resinous gum of the sal tree (Shorea robusta), and boiled in mustard oil" |
+| The first coat | the same | "coated with a very thin layer of very fine wet clay. All the fine details of the wax replica are now impressed upon clay ... further layers of clay added" |
+| Clay with rice husk over it | Burt, as above | "this layer is formed from 50 % clay and 50% rice husks" (the Kondh casters) |
+| The metal in a cup joined to the mould; the wax burns away; shaking; turning over | the same | "the crucibles are attached to the mould"; "The mould is then placed in the wood furnace, the crucible end down"; "The wax is able to burn away due to the porosity of the mould"; "After around 30-40 minutes, a mould is picked up ... slightly shaken to feel if the metal has melted ... the bellow is sped up ... for another 5 to 10 minutes. Once the metal is melted, the mould is lifted and turned upside-down" |
+| Scrap | the same | "The scrap metal is collected from the local market, usually a combination of various broken household appliances" |
+| Metal lost as smoke | Kochhar, as above | "the evaporation of metal which pushed up the input costs by as much as 20 percent" (of the open furnace) |
+| The mould is broken; each piece an original | Kochhar; Burt | "The clay mould is broken and the artifact taken out for cleaning and polishing"; "each sculpture is made as an original" |
+| Little finishing | Burt | "There is traditionally very little finishing for Dhokra craft ... the level of filing and polishing depends on the tribe" |
+| A bowl to measure rice | Penn Museum, object 189647, https://collections.penn.museum/collections/object/189647 | "Rice Measure"; "Round brass bowl"; "Cast, Cire Perdue, Lost Wax Casting, Dhokra"; "Gya, Bengal" (Gaya, today in Bihar; so the game says "eastern India"). Kochhar shows a "Kunke, traditional bowl, Bikna, 2002" |
+
+Ours, and not said to the visitor as something read: the shape of the bowl and its measures; that a gap between the threads becomes a hole (it follows from the metal taking the place of the wax) and that rice then runs out; that stiff metal leaves the rim short; that skin is rough where the fine clay is missing; the degrees behind the fire and how fast it heats; the points at the end. The patterns are the visitor's own. In the game the fire takes half a minute and not most of an hour.
+Left out: the channels by which the metal goes in and which are cut off afterwards, the core that is dug out of the finished piece, and the days of drying.

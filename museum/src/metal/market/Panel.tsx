@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Speaks, useWords } from './speak'
 import { PROMISE } from './types'
 import { stamp } from '../ui/passport'
+import { takeAsked } from './ask'
 import { visitPiece } from '../ui/session'
 import type { Station } from '../world/plan'
 import { Commission } from './Commission'
@@ -15,11 +16,11 @@ import type { PublicListing } from './types'
 import './market.css'
 
 export default function Panel(props: { station: Station; onClose: () => void }) {
-  const { t } = useWords().w
-  return <Speaks wait={<p className="st-station__wait" role="status">{t('station.loading')}</p>}><Shelves {...props} /></Speaks>
+  const { t } = useWords().w, [asked] = useState(takeAsked)
+  return <Speaks wait={<p className="st-station__wait" role="status">{t('station.loading')}</p>}><Shelves {...props} asked={asked} /></Speaks>
 }
-function Shelves({ station, onClose }: { station: Station; onClose: () => void }) {
-  const { w, g } = useWords(), ref = useRef<HTMLDialogElement>(null), body = useRef<HTMLDivElement>(null), [view, setView] = useState<View>({ at: 'browse' }), [listings, setListings] = useState<PublicListing[] | null>(null), [failed, setFailed] = useState(false), scroll = useRef(0), was = useRef<View>(view)
+function Shelves({ station, onClose, asked }: { station: Station; onClose: () => void; asked: string | null }) {
+  const { w, g } = useWords(), ref = useRef<HTMLDialogElement>(null), body = useRef<HTMLDivElement>(null), [view, setView] = useState<View>(asked ? { at: 'item', id: asked } : { at: 'browse' }), [listings, setListings] = useState<PublicListing[] | null>(null), [failed, setFailed] = useState(false), scroll = useRef(0), was = useRef<View>(view)
   useEffect(() => { const d = ref.current; if (d && !d.open) d.showModal(); return () => d?.close() }, [])
   const load = useCallback(() => { fetchListings().then((l) => { setFailed(false); setListings(l) }, () => setFailed(true)) }, [])
   useEffect(load, [load])
