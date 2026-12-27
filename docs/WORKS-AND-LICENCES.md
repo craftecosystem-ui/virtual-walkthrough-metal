@@ -21,7 +21,7 @@ not the scan of a real sword, and its title says so.
 |---|---:|---:|---:|---:|---:|
 | Copper Bell | 14 | 10 | 4 | 0 | 1 |
 | Bronze Bell | 35 | 22 | 13 | 0 | 17 |
-| Brass Bell | 11 | 6 | 5 | 0 | 0 |
+| Brass Bell | 14 | 9 | 5 | 0 | 1 |
 | Thread Bell | 15 | 5 | 10 | 0 | 5 |
 | Iron Bell | 13 | 8 | 5 | 0 | 0 |
 | Bidri Bell | 12 | 11 | 1 | 0 | 1 |
@@ -38,7 +38,7 @@ not the scan of a real sword, and its title says so.
 | Voice | 48 | 13 | 35 | 0 | 14 |
 | Round | 12 | 6 | 3 | 3 | 2 |
 | Lip | 26 | 16 | 9 | 1 | 4 |
-| **All** | **565** | **290** | **271** | **4** | **94** |
+| **All** | **568** | **293** | **271** | **4** | **95** |
 
 <!-- /works:count -->
 
