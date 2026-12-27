@@ -11,6 +11,9 @@ export const OURS: readonly { room: string; says: Key; x: number; z: number; r: 
   { room: 'lip-west', says: 'ours.forms', x: -26.4, z: 53.8, r: 0.9, y: 15.4, among: true },
   { room: 'lip-west', says: 'ours.forms', x: -29.65, z: 51.9, r: 0.9, y: 15.4, among: true },
   { room: 'lip-east', says: 'ours.forms', x: 44.37, z: -46.06, r: 0.5, y: 15.4, among: true },
+  { room: 'lip-east', says: 'ours.forms', x: 42.85, z: -47.47, r: 0.5, y: 15.4, among: true },
+  { room: 'lip-east', says: 'ours.forms', x: 45.84, z: -44.60, r: 0.5, y: 15.4, among: true },
+  { room: 'lip-east', says: 'ours.forms', x: 47.26, z: -43.09, r: 0.5, y: 15.4, among: true },
 ]
 const NEAR = 1.6
 
