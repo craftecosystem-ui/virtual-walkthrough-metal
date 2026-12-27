@@ -20,3 +20,8 @@ test('a flight comes with the landings at its ends, as the archives have it, and
   const l = [['voice-up-west', 'voice-south'], ['sky-up-east', 'sky-north', 'lamp-north'], ['mouth-up-east', 'mouth-north'], ['voice-east', 'voice-west'], ['house-east', 'house-north']]
   assert.deepEqual([...later(l.map((_, i) => i), (i) => l[i], (i) => i, () => false)], [2]); for (const c of l.flat()) assert.ok(PLAN.rooms.some((r) => r.id === c), c)
 })
+test('the clock waits for nothing that the house leaves for later: both ask with the same sight', () => {
+  const read = (f: string) => readFileSync(new URL(`../../src/metal/engine/${f}.ts`, import.meta.url), 'utf8'), house = read('house'), engine = read('engine')
+  assert.match(house, /private needed\(.*this\.seen\(s, p, \[zone\], sight\)/); assert.match(house, /there\(zone: P\.ZoneId, sight.*!this\.needed\(s, zone, sight\)/); assert.match(engine, /this\.house\.stream\(sees, this\.sight\)/)
+  assert.equal((engine.match(/house\.(there|share)\(/g) ?? []).length, (engine.match(/house\.(there|share)\([^;]*?this\.sightIn\(/g) ?? []).length)
+})
