@@ -17,10 +17,10 @@ The shaft of the House, Voice, Sky and Lamp, and the flights of the Sky and the 
 | body-up-east | `body-up-east-50ac3cb.zip` | `cf441e3975c5` | 2026-12-27 15:57 |  |  |
 | body-up-west | `body-up-west-50ac3cb.zip` | `983cb65ab279` | 2026-12-27 15:57 |  |  |
 | brass | `brass-aa2724c-group2.zip` | `63486078b50b` | 2026-12-27 16:52 | 14 |  |
-| bronze | `bronze-017c8ee-group.zip` | `1a0a5c9e732d` | 2026-12-27 11:25 | 35 |  |
+| bronze | `bronze-017c8ee-group3.zip` | `338ed8d869cf` | 2026-12-27 16:04 | 35 |  |
 | copper | `copper-6ee3cbb-group.zip` | `4c687097a85e` | 2026-12-27 12:49 | 14 |  |
 | crossings | `crossings-2.zip` | `938c9a617c02` | 2026-12-26 05:20 |  |  |
-| crown | `crown-460a50e-warm.zip` | `877696a8a5c5` | 2026-12-27 11:48 | 12 |  |
+| crown | `crown-460a50e-warm2.zip` | `8289a1d8c6e7` | 2026-12-27 16:04 | 12 |  |
 | field | `field-83907fb.zip` | `d7d303c3eb97` | 2026-12-26 19:36 | 49 |  |
 | field, newer panoramas | `field-83907fb-panoramas.zip` | `2a4cb291c34e` | 2026-12-27 00:11 |  |  |
 | field-up-east | `field-up-east-50ac3cb.zip` | `a2ff4fe91fa2` | 2026-12-27 15:58 |  |  |
