@@ -2,78 +2,26 @@
 import './Map.css'
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { get, useStone } from '../engine/state'
-import { useT, type Key, type Lang } from '../i18n'
-import { live, useLive } from '../live-visitors/live'
+import { useT, type Key } from '../i18n'
 import { setting } from '../sutradhar/lines'
-import { closed, machinesShown, roomsShown, shortOf, shutAt, stationsShown } from '../sutradhar/shown'
-import { NAMES, THE_GONG, type ZoneId } from '../world/plan'
-import { placesOf } from '../world/twins'
-import { onView } from './content'
+import { roomsShown, shortOf, stationsShown } from '../sutradhar/shown'
+import { THE_GONG, type ZoneId } from '../world/plan'
 import { SheetFrame } from './Frame'
 import { IconMap, IconMinus } from './icons'
+import { CONE, FAN, floorKey, isOpen, useCount, useFloorName, useFloors, useGo, useGongAt, useNames, useOthers, useShut, useWorks, visit, type Hot, type Kind, type Shown } from './mapParts'
+import { MAP_STYLE } from './mapStyle'
+import { ASPECT, Paper } from './Paper'
 import { BELLS, FLOOR, floorAt, frameOf, GROUND, LISTED, OPEN, PLACES, RIM, SECTION, type FloorId, type Frame, type Place } from './plan2d'
 import { fitRim, northOf } from './planNames'
 import { planShown, setPrefs, usePrefs } from './prefs'
-import { current, setPage, toast, visitMachine, visitPiece, visitRoom, visitSpot, visitStation } from './session'
+import { current, setPage, visitStation } from './session'
 import { useStamps } from './Todo'
-
-type Kind = 'whole' | 'round' | 'full'
-interface Hot { zone?: ZoneId; work?: string }
-interface Shown { id: string; key: string; title: string; lang: Lang; x: number; z: number; zone: ZoneId; floor: FloorId; /** a machine of ours: it has its place on the map, but is not counted among the works */ ours?: boolean }
-interface Other { id: string; x: number; y: number; z: number; docent: boolean }
 
 const TURN = 360 / RIM.length, INDEX = Object.fromEntries(RIM.map((f, i) => [f.id, i])) as Record<FloorId, number>
 const rad = (a: number) => (a * Math.PI) / 180, at = (r: number, a: number) => `${(r * Math.sin(rad(a))).toFixed(2)} ${(-r * Math.cos(rad(a))).toFixed(2)}`
 const sector = (r0: number, r1: number, a: number, half: number) => `M${at(r1, a - half)}A${r1} ${r1} 0 0 1 ${at(r1, a + half)}L${at(r0, a + half)}A${r0} ${r0} 0 0 0 ${at(r0, a - half)}Z`
 const LETTER = 6.6, low = (a: number) => a > 95 && a < 265
 const baseline = (a: number) => { const r = 91.25 + (low(a) ? 0.34 : -0.34) * LETTER, h = 15.8; return low(a) ? `M${at(r, a + h)}A${r} ${r} 0 0 0 ${at(r, a - h)}` : `M${at(r, a - h)}A${r} ${r} 0 0 1 ${at(r, a + h)}` }
-/** The visitor and what he looks at, in the units of the stone museum's map, where the drawing is 222 wide. */
-const CONE = 34, HALF = (32 * Math.PI) / 180, FAN = `M0 0L${(-Math.sin(HALF) * CONE).toFixed(2)} ${(-Math.cos(HALF) * CONE).toFixed(2)}A${CONE} ${CONE} 0 0 1 ${(Math.sin(HALF) * CONE).toFixed(2)} ${(-Math.cos(HALF) * CONE).toFixed(2)}Z`
-
-const floorKey = (id: FloorId) => `map.floor.${id}` as Key
-export function useNames() { const { room } = useT(); return (id: ZoneId) => room(id)?.name ?? NAMES[id] }
-/** Built, and not closed at present. */
-const isOpen = (p: Place) => p.open && !(p.pose ? shutAt(p.pose[0], p.pose[1], p.pose[4]) : closed(p.id))
-function useShut() { const { t } = useT(); return (p: Place, name: string) => (isOpen(p) ? t('map.goTo', { room: name }) : p.open ? t('room.closed', { room: name }) : t('map.shutAt', { room: name })) }
-const whereNow = (was?: FloorId) => { const p = current()?.visitor.pos; return p ? floorAt(p.x, p.z, p.y, was) : GROUND }
-
-function useFloors() {
-  const [here, setHere] = useState<FloorId>(whereNow), [other, setOther] = useState<{ from: FloorId; to: FloorId } | null>(null)
-  useEffect(() => { const k = setInterval(() => setHere(whereNow), 160); return () => clearInterval(k) }, [])
-  return { here, shown: other?.from === here ? other.to : here, choose: (f: FloorId) => setOther(f === here ? null : { from: here, to: f }) }
-}
-function useGongAt(): FloorId {
-  const [at, setAt] = useState<FloorId>(() => floorAt(0, 0, THE_GONG.y))
-  useEffect(() => { const k = setInterval(() => setAt((was) => floorAt(0, 0, THE_GONG.y, was)), 200); return () => clearInterval(k) }, [])
-  return at
-}
-const NOBODY: Other[] = []
-function useOthers(): Other[] {
-  const on = !!useLive(), [list, setList] = useState(NOBODY)
-  useEffect(() => {
-    if (!on) return
-    const k = setInterval(() => { const s = live(), next = s ? [...s.peers.values()].filter((p) => p.placed).map(({ id, x, y, z, docent }) => ({ id, x, y, z, docent })) : NOBODY; setList((was) => (was.length || next.length ? next : was)) }, 700)
-    return () => clearInterval(k)
-  }, [on])
-  return on ? list : NOBODY
-}
-function useWorks(): Shown[] {
-  const pieces = useStone((s) => s.pieces), { work, reads } = useT()
-  return useMemo(() => [...onView(pieces).flatMap((p) => placesOf(p, get().pieces).map((s) => ({ key: p.id + s.id, id: p.id, title: work(p).title, lang: reads(p.title), x: s.x, z: s.z, zone: s.zone, floor: floorAt(s.x, s.z, s.y) }))), ...machinesShown().map((m) => ({ key: m.id, id: m.id, title: work(m).title, lang: reads(m.title), x: m.x, z: m.z, zone: m.zone, floor: floorAt(m.x, m.z, m.y), ours: true }))], [pieces, work, reads])
-}
-const visit = (w: Shown) => (w.ours ? visitMachine(w.id) : visitPiece(w.id, true))
-/** “12 works · 8 reconstructions of ours” */
-function useCount() { const { t } = useT(); return (l: readonly Shown[]) => { const ours = l.filter((w) => w.ours).length, n = l.length - ours; return [...(n ? [n === 1 ? t('count.work') : t('count.works', { n })] : []), ...(ours ? [ours === 1 ? t('count.ours1') : t('count.ours', { n: ours })] : [])].join(' · ') } }
-type Went = 'gone' | 'shut' | 'busy'
-function goTo(p: Place): Went {
-  if (!isOpen(p)) return 'shut'
-  if (p.id === 'gong') { if (!THE_GONG.still || THE_GONG.aloft) return 'busy'; visitSpot(0, 7.4, 0, 0, THE_GONG.y) } else if (p.pose) visitSpot(...p.pose); else visitRoom(p.id)
-  return 'gone'
-}
-function useGo(after?: () => void) {
-  const { t } = useT(), nameOf = useNames(), say = useShut()
-  return (p: Place) => { const went = goTo(p); if (went === 'gone') after?.(); else toast(went === 'busy' ? t('gong.busy') : say(p, nameOf(p.id))) }
-}
 
 let fetched = false
 const fetchPlates = () => { if (fetched) return; fetched = true; for (const f of RIM) new Image().src = `/map/${f.id}.svg` }
@@ -84,7 +32,6 @@ const roving = (choose: (f: FloorId) => void) => (e: KeyboardEvent, id: FloorId)
   if (!next) return
   e.preventDefault(); e.stopPropagation(); choose(next); e.currentTarget.closest('[role="radiogroup"]')?.querySelector<SVGElement | HTMLElement>(`[data-floor="${next}"]`)?.focus()
 }
-function useFloorName() { const { t } = useT(); return (id: FloorId) => (OPEN[id] ? t(floorKey(id)) : t('map.shutAt', { room: t(floorKey(id)) })) }
 
 function Rim({ uid, here, shown, choose, quiet }: { uid: string; here: FloorId; shown: FloorId; choose: (f: FloorId) => void; quiet?: boolean }) {
   const { t } = useT(), said = useFloorName(), keys = roving(choose), [turn, setTurn] = useState({ to: here, deg: INDEX[here] * TURN })
@@ -158,20 +105,21 @@ function Astrolabe({ kind, here, shown, choose, works, hot, onHot, go }: { kind:
 
 export const narrow = () => innerWidth <= 720
 export { planShown }
-const DIAL = (202 / 240).toFixed(3)
+const PAPER = MAP_STYLE === 'paper', SHAPE = PAPER ? ASPECT : (202 / 240).toFixed(3)
 function Corner({ small }: { small: boolean }) {
   const { map } = usePrefs(), { t, lang } = useT(), { here, shown, choose } = useFloors(), works = useWorks(), nameOf = useNames(), zone = useStone((s) => s.zone), go = useGo(() => { if (small) setPrefs({ plan: false }) }), [hot, setHot] = useState<Hot | null>(null)
   const short = (id: ZoneId) => shortOf(id, lang) || nameOf(id), room = hot?.zone ? short(hot.zone) : shown === here ? short(zone) : null, shut = hot?.zone ? !PLACES[shown].some((p) => p.id === hot.zone && isOpen(p)) : shown !== here && !OPEN[shown]
   return (
-    <div className="ui-map__card ui-panel ui-interactive" style={{ '--map-aspect': DIAL } as CSSProperties}>
+    <div className="ui-map__card ui-panel ui-interactive" data-style={MAP_STYLE} style={{ '--map-aspect': SHAPE } as CSSProperties}>
       <div className="ui-map__head">
         <span className="ui-kicker">{t('map.button')}</span>
         <span className="st-mapseg" role="group" aria-label={t('map.kind')}>{(['whole', 'round'] as const).map((k) => <button key={k} type="button" data-map={k} aria-pressed={map === k} onClick={() => setPrefs({ map: k })}>{t(`map.${k}`)}</button>)}</span>
         <button type="button" className="ui-icon-btn" data-map="full" aria-label={t('map.full')} title={t('map.full')} aria-keyshortcuts="Shift+M" onClick={() => setPage({ sheet: 'map' })}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" /></svg></button>
         <button type="button" className="ui-icon-btn" aria-label={t('hud.mapHide')} title={t('hud.mapHide')} onClick={() => setPrefs({ plan: false })}><IconMinus /></button>
       </div>
-      <Astrolabe kind={map} here={here} shown={shown} choose={choose} works={works} hot={hot} onHot={setHot} go={go} />
-      <p className="mm-caption" aria-hidden="true"><b>{t(floorKey(shown))}</b>{room && <span>{room}</span>}{shut && <i>{t('map.shut')}</i>}</p>
+      {PAPER ? (map === 'round' ? <div className="st-round"><Paper kind="round" here={here} shown={shown} choose={choose} works={works} hot={hot} onHot={setHot} go={go} /><b aria-hidden="true">{t('map.north')}</b></div> : <Paper kind="whole" here={here} shown={shown} choose={choose} works={works} hot={hot} onHot={setHot} go={go} />)
+        : <><Astrolabe kind={map} here={here} shown={shown} choose={choose} works={works} hot={hot} onHot={setHot} go={go} />
+        <p className="mm-caption" aria-hidden="true"><b>{t(floorKey(shown))}</b>{room && <span>{room}</span>}{shut && <i>{t('map.shut')}</i>}</p></>}
     </div>
   )
 }
@@ -244,8 +192,8 @@ export function MapSheet() {
   const said = hot?.work ? works.find((w) => w.id === hot.work)?.title : hot?.zone ? nameOf(hot.zone) : null
   return (
     <SheetFrame title={t('plan.title')} kicker={t('map.button')} full>
-      <div className="st-map">
-        <div className="st-planbox--full mm-full" style={{ '--map-aspect': DIAL } as CSSProperties}><Astrolabe kind="full" here={here} shown={shown} choose={choose} works={works} hot={hot} onHot={setHot} go={go} /><p className="mm-caption" aria-hidden="true"><b>{t(floorKey(shown))}</b>{said && <span>{said}</span>}</p></div>
+      <div className="st-map" data-style={MAP_STYLE}>
+        {PAPER ? <Paper kind="full" here={here} shown={shown} choose={choose} works={works} hot={hot} onHot={setHot} go={go} /> : <div className="st-planbox--full mm-full" style={{ '--map-aspect': SHAPE } as CSSProperties}><Astrolabe kind="full" here={here} shown={shown} choose={choose} works={works} hot={hot} onHot={setHot} go={go} /><p className="mm-caption" aria-hidden="true"><b>{t(floorKey(shown))}</b>{said && <span>{said}</span>}</p></div>}
         <div className="st-map__side">
           <ul className="st-legend"><li><i className="st-key-me" />{t('plan.here')}</li><li><i className="st-key-work" />{t('bar.works')}</li><li><i className="st-key-do" />{t('bar.todo')}</li>{others.length > 0 && <li><i className="st-key-other" />{t('live.title')}</li>}</ul>
           <p className="st-hint">{t('plan.key')}</p>

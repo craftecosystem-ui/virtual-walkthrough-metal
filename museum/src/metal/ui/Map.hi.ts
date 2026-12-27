@@ -1,7 +1,7 @@
 import type { MapKey } from './Map.en'
 
 export const MAP_WORDS: Record<MapKey, string> = {
-  'map.round': 'पास',
+  'map.round': 'गोल',
   'map.group': 'इस मंज़िल का नक्शा। वहाँ जाने के लिए कोई जगह चुनें',
   'map.north': 'उ',
   'map.floor.crown': 'शिखर',
