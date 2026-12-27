@@ -156,6 +156,7 @@ export const SETTINGS = {
   } },
   map: { name: 'Map', heading: 'Map', fields: {
     open: one('Map at the start', 'wide', [['wide', 'Open on wide screens'], ['open', 'Open'], ['closed', 'Closed']]),
+    view: one('The map at first sight', 'dial', [['dial', 'The dial'], ['plan', 'The plan'], ['near', 'Only what is near']], 'Until a visitor chooses another view.'),
     letters: num('Size of the names on the map', 1, [0.7, 1.4, 0.05], { help: `A name that no longer fits is left out. ${TIMES}` }),
     label: words('Short name of a room on the map', 24, 'its own short name'),
     colours: bare('colour', 'Colour of the rooms on the map', 'as made'),
