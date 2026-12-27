@@ -39,7 +39,11 @@ const measure = (p) => p.evaluate(async (secs) => {
 }, SECS)
 /** The button that is held: the first that says it is pressed while the pointer is down. Until one is there, the lit button takes the game on. */
 async function hold(p) {
-  for (let step = 0; step < 14; step++) {
+  await p.evaluate(() => { const s = window.game().stage; window.real = s.paint; s.paint = () => {} }) // the way there need not be drawn
+  try { return await seek(p) } finally { await p.evaluate(() => { window.game().stage.paint = window.real }) }
+}
+async function seek(p) {
+  for (let step = 0; step < 30; step++) {
     const spots = await p.evaluate(() => [...document.querySelectorAll('.gm-bench button[aria-pressed]:not([disabled])')].map((e, i) => { e.dataset.try = i; return i }))
     for (const i of spots) {
       const q = `.gm-bench button[data-try="${i}"]`, at = await p.evaluate((s) => { const e = document.querySelector(s); if (!e || e.getAttribute('aria-pressed') === 'true') return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, e.textContent] }, q); if (!at) continue
