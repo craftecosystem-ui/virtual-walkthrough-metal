@@ -40,6 +40,8 @@ const leg = (from: string, side: string, a: number, b: number) => {
   return [[...part.map(([az, , r]) => polar(O, r + w, az)), ...[...part].reverse().map(([az, , r]) => polar(O, r - w, az))]]
 }
 
+/** What lies over what on the ground: the Hold hangs under the Lip, and the Lip lies under the landings. */
+const over = (r: { id: string; level: string }) => (/^hold-/.test(r.id) ? 0 : r.level === 'lip' ? 1 : 2)
 function places(id: FloorId): Place[] {
   const parts = new Map<string, Place>(), add = (zone: ZoneId, open: boolean, rings: Pt[][], pose?: Pose, d = rings.map(path).join('')) => { const key = `${zone}${open ? '' : '-shut'}`, was = parts.get(key); if (was) { was.d += d; was.rings.push(...rings) } else parts.set(key, { key, id: zone, d, rings: [...rings], open, ...(pose ? { pose } : {}) }) }
   const below = PLAN.order[PLAN.order.indexOf(id) - 1], foot = PLAN.legs.find((l) => l.from === id)?.line[0][2] ?? PLAN.legs.find((l) => l.to === id)!.line.at(-1)![2]
@@ -48,7 +50,7 @@ function places(id: FloorId): Place[] {
     const d = from && leg(from, side, a, b), room = PLAN.rooms.find((r) => r.id === `${from}-up-${side}`)
     if (d && room) add(zoneNamed(room.name), PART(room.id), d, landing(end))
   }
-  const rooms = PLAN.rooms.filter((r) => plateOf(r.level) === id && !r.ramp && r.id !== 'span-south').sort((a, b) => (a.level === 'lip' ? 0 : 1) - (b.level === 'lip' ? 0 : 1))
+  const rooms = PLAN.rooms.filter((r) => plateOf(r.level) === id && !r.ramp && r.id !== 'span-south').sort((a, b) => over(a) - over(b))
   for (const r of rooms) { const end = r.level !== 'lip' && r.way ? /-(north|south)$/.exec(r.id)?.[1] : undefined; add(zoneNamed(r.name), PART(r.id), holed(r.level === 'lip' ? r.p.filter((q) => !south(q)) : r.p, r.hole), end ? landing(end as 'north' | 'south') : undefined) }
   if (THE_GONG.stops.some((s) => s.id === id)) add('gong', true, [arc(O, GONG.edge, 0, 360, 120).slice(0, -1)], undefined, ringed(GONG.edge))
   return [...parts.values()]

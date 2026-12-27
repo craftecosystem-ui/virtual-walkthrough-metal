@@ -37,7 +37,7 @@ test('the number of works is that of the rooms one may enter, and of the cards t
 })
 test('with every room open the page no longer promises more, and every room of the plan with works has its card', () => {
   const plan = layoutOf(WHOLE, gongOf(WHOLE)), zones = new Map(plan.rooms.map((r) => [r.id, r.zone])), level = (id: string) => PLAN.rooms.find((r) => r.id === id)!.level, own = new Set(rooms.map((r) => r.room))
-  const full: Record<string, { covers: string[]; waits?: boolean }> = Object.fromEntries(rooms.map((c) => [c.room, { covers: PLAN.rooms.filter((r) => (own.has(r.id) ? r.id : own.has(level(r.id)) && r.id.startsWith(`${level(r.id)}-`) ? level(r.id) : r.id === 'chain' ? 'outside' : '') === c.room).map((r) => r.id) }]))
+  const full: Record<string, { covers: string[]; waits?: boolean }> = Object.fromEntries(rooms.map((c) => [c.room, { covers: PLAN.rooms.filter((r) => (own.has(r.id) ? r.id : r.id.startsWith('hold-') ? 'hold' : own.has(level(r.id)) && r.id.startsWith(`${level(r.id)}-`) ? level(r.id) : r.id === 'chain' ? 'outside' : '') === c.room).map((r) => r.id) }]))
   assert.equal(moreToCome(full, zones), false); assert.equal(moreToCome({ ...full, lip: { ...full.lip!, waits: true } }, zones), true); const { lip: _, ...without } = full; assert.equal(moreToCome(without, zones), true)
   assert.equal(moreToCome(full, new Map([...zones].filter(([id]) => !id.startsWith('lip')))), true) // packed, but its floor is not open
   const held = new Set(Object.values(full).flatMap((r) => r.covers)); assert.deepEqual([...new Set(PLAN.stands.map((s) => s.room))].filter((r) => !held.has(r)), [])

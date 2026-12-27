@@ -6,7 +6,7 @@ import type { FeatureId, PageWords } from './words'
 export interface RoomCard { room: string; name?: Key; line?: Key; /** its name in Sutradhar's lists */ called: string }
 /** Rooms, in the order one meets them. */
 export const ROOM_GROUPS: readonly (readonly RoomCard[])[] = [
-  [{ room: 'outside', called: 'The Chain' }, { room: 'lip', name: 'floor.lip', called: 'The Lip' }, { room: 'round', called: 'The Round' }, { room: 'fire', line: 'card.fire', called: 'The Fire' }],
+  [{ room: 'outside', called: 'The Chain' }, { room: 'lip', name: 'floor.lip', called: 'The Lip' }, { room: 'round', called: 'The Round' }, { room: 'fire', line: 'card.fire', called: 'The Fire' }, { room: 'hold', line: 'card.hold', called: 'The Hold' }],
   [
     { room: 'copper', line: 'card.copper', called: 'The Copper Bell' }, { room: 'bronze', line: 'card.bronze', called: 'The Bronze Bell' }, { room: 'brass', line: 'card.brass', called: 'The Brass Bell' }, { room: 'thread', line: 'card.thread', called: 'The Thread Bell' },
     { room: 'iron', line: 'card.iron', called: 'The Iron Bell' }, { room: 'bidri', line: 'card.bidri', called: 'The Bidri Bell' }, { room: 'silver', line: 'card.silver', called: 'The Silver Bell' }, { room: 'gold', line: 'card.gold', called: 'The Gold Bell' },
