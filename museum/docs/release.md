@@ -36,7 +36,7 @@ A stand whose work is not proven stays empty. A room with fewer than half of its
 | Body | bake `18a7c43`, 55 places, its own list of 253 lamps | a look: pale patches in the ceiling and strips at the foot of the wall, seen in the drawing |
 | Bronze | bake `017c8ee`, thirteen works | a look: the cloth from far away, the arcs on the floor |
 | Thread (Dhokra) | bake `7bdfe11` in its round archive, its check left open with its reasons | a look |
-| Lamp | bake `a85d468`; it names its 530 lamps itself, a place for each of its 37 stands | the proof of `9f109d60` and `98a093f6` on one column in the south hall, which is taken out until then (`without` in `scripts/rooms/added.json`); both halls look dark while the shaft behind their doors is not built |
+| Lamp | bake `a85d468`; it names its 530 lamps itself, a place for each of its 37 stands | both halls look dark while the shaft behind their doors is not built |
 | Crown | bake `460a50e` with its light picture sewn (`crown-460a50e-sewn2`), accepted; twelve works on twelve places, each turned to the walk | packed, a look; the proof of its twelve files; `fc83df98` (place 3) is out until its museum has answered |
 | The Fire, if it opens too | bake `974944d`; an earlier one was seen in a browser | a look with the gong's shaft hidden (patch 0022); one more bake with small mends at the tapping hole and the stream; its works in `collection.json` |
 | Closed doors | a shut door in the metal of the room one stands in, which tells its name; no door in the open air before a bell without a bake | a look |

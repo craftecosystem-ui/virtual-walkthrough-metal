@@ -51,7 +51,7 @@
     { "from": "metal-works-2", "zip": "voice-2.zip", "sha256": "4680568eedf10fade2e18130f9872ff54ec75ad518e81f6f94de3292d845c3d5" },
     { "from": "metal-works-2", "zip": "fire-2.zip", "sha256": "09df106e9462ef4d551aed5bf116b291cfb50c3721fbff8bd57d6ad48a0d8c3e" },
     { "from": "metal-works-2", "zip": "brass-6.zip", "sha256": "cb0975e9d4540196eaed78d353fc98e2242e7e92fb9e3966bb759c949e3f498a" },
-    { "from": "metal-works-2", "zip": "market-2.zip", "sha256": "e2a42732c0ca756b34a8ab21ea646d2632ea7537f9bf5f66237ac51c63aee940", "without": { "98a093f6.far.glb": "the lock and the lamp 9f109d60 of one house are shown together or not at all", "98a093f6.full.glb": "the lock and the lamp 9f109d60 of one house are shown together or not at all", "98a093f6.glb": "the lock and the lamp 9f109d60 of one house are shown together or not at all" } },
+    { "from": "metal-works-2", "zip": "market-2.zip", "sha256": "e2a42732c0ca756b34a8ab21ea646d2632ea7537f9bf5f66237ac51c63aee940", "without": { "98a093f6.far.glb": "lamp-9-draw.zip brings the lock with the pictures that were looked at", "98a093f6.full.glb": "lamp-9-draw.zip brings the lock with the pictures that were looked at", "98a093f6.glb": "lamp-9-draw.zip brings the lock with the pictures that were looked at" } },
     { "from": "metal-works-2", "zip": "sky-3.zip", "sha256": "20a59f0531d8f9f3354c7d9b372da4f1901d480ab47ced305f494c2cb6d70e5a" },
     { "from": "metal-works-2", "zip": "house-1.zip", "sha256": "f7f7d0d99ed195cd63aaefac7bf950b52588855a5dc797040c2da5b138617d77" },
     { "from": "metal-works-2", "zip": "iron-5-lock.zip", "sha256": "e37dfb05ecdf5af99603ff6a4d07ac95d4cb15d7b34c9b614167eff86bd17ccd" },
