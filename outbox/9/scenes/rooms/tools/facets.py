@@ -7,7 +7,7 @@
 
 --sides    an edge that bends more than a circle of so many sides is halved, up to three times; the new corner lies on the curve that the normals of its two ends describe,
            or, on a rim, on the curve of the rim. Old corners stay where they are. Both pictures (skin and light) are read between the old corners, so light.npy stays as it is.
---around   x,z,metres: what stands so near this upright axis was turned on a lathe round it. Whole rings are halved, each new corner on the true circle; the profile stays.
+--around   x,z,metres or x,z,metres,height (nothing above that height): what stands so near this upright axis was turned on a lathe round it. Whole rings are halved, each new corner on the true circle; the profile stays.
            For dishes, plates, rims that lie flat and stands, also where the normals look straight up. May be given several times; touches nothing else, unless --near does
 --least    leaves alone what lies less than so many metres beside the curve
 --most     the room's largest number of triangles: the coarsest places come first, until it is reached
@@ -136,10 +136,10 @@ def edges(P, N, I, upright=False, around=()):
         t[e] = unit(on / size(on) + off / size(off)) * (1 if end == 0 else -1)
     bend = angle(ta, tb)
     move = (ta - tb) * long[:, None] / 8
-    for x, z, m in around:                                             # turned on a lathe round this axis: the true circle, for whole rings alike
+    for x, z, m, *high in around:                                      # turned on a lathe round this axis: the true circle, for whole rings alike
         p, q = a - [x, 0, z], b - [x, 0, z]
         rp, rq = np.hypot(p[:, 0], p[:, 2]), np.hypot(q[:, 0], q[:, 2])
-        here = (rp < m) & (rq < m)
+        here = (rp < m) & (rq < m) & (np.maximum(a[:, 1], b[:, 1]) < (high[0] if high else 1e9))
         true = lambda n, p, r: np.abs(n[:, 0] * p[:, 2] - n[:, 2] * p[:, 0]) < .12 * np.maximum(r, 1e-9)
         step = np.arctan2(p[:, 0] * q[:, 2] - p[:, 2] * q[:, 0], p[:, 0] * q[:, 0] + p[:, 2] * q[:, 2])
         good = here & (np.minimum(rp, rq) > .004) & (np.abs(step) < 1.1) & true(na, p, rp) & true(nb, q, rq)
@@ -261,7 +261,7 @@ def close(P, I, near):
     if not near:
         return np.ones(len(I), bool)
     c = P[I].mean(1)
-    return np.any([np.hypot(c[:, 0] - x, c[:, 2] - z) < m for x, z, m in near], 0)
+    return np.any([(np.hypot(c[:, 0] - x, c[:, 2] - z) < m) & (c[:, 1] < (high[0] if high else 1e9)) for x, z, m, *high in near], 0)
 
 
 def rounder(meshes, chosen, sides, least=.0004, most=None, near=(), say=print, upright=False, around=()):
@@ -344,7 +344,7 @@ def test():
     out = lambda P: np.hypot(*P[:, [0, 2]].T)[(P[:, 1] > .099) & (np.hypot(*P[:, [0, 2]].T) > .1)].min()
     _, B, J = one(around=[(0, 0, .5)])
     assert out(B["POSITION"]) > .2999 and len(J) == 14 * 6 and open_(B["POSITION"], J) == 28, (out(B["POSITION"]), len(J))
-    assert len(rounder([("a", lying, I)], {"a"}, 28, say=quiet, around=[(5, 0, .5)])[0][2]) == len(I)
+    assert len(rounder([("a", lying, I)], {"a"}, 28, say=quiet, around=[(5, 0, .5)])[0][2]) == len(I) == len(one(around=[(0, 0, .5, .01)])[2])
     m = 15
     T = {**A, "NORMAL": A["NORMAL"].copy()}                            # a tall shaft with soft ends: they flare, so the normals look up below and down above
     T["POSITION"] = A["POSITION"] * np.array([1, 9, 1], "<f4")
