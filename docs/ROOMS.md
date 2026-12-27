@@ -8,7 +8,7 @@ One line for each room of the plan. It is brought up to date with every room tha
 
 | Room | Newest bake | Works in the bake | Missing |
 |---|---|---|---|
-| Gold | `gold-3f206d1`, with the skins `gold-3f206d1-skins`; opens after new pictures. 235,350 triangles near: 240,000 are allowed once no view draws more than 150,000, which is not proved yet; 32,892 far, 33,000 allowed until its outside is next touched | 11 | none |
+| Gold | `gold-3f206d1`, with the skins `gold-3f206d1-skins`; opens after new pictures. 235,350 triangles near: 240,000 are allowed only if no view draws more than 150,000, and here up to 175,822 are drawn (95 of 1,788 views are above), so an archive with steps by distance follows; 32,892 far, 33,000 allowed until its outside is next touched | 11 | none |
 | Copper | `copper-6ee3cbb` | 11 | none |
 | Brass | `brass-aa2724c`, with the panoramas `brass-aa2724c-panoramas` | 11 | none |
 | Thread | `thread-7bdfe11-round-check-open`, with the skins `thread-7bdfe11-check-open-skins` | 15 | none |
@@ -25,7 +25,7 @@ One line for each room of the plan. It is brought up to date with every room tha
 | Voice | `voice-8fb80bb-round`, with the skins `voice-8fb80bb-skins` | 42 | 1 (west 8, kept for a clock) |
 | Market | `market-3661932-round2`, with the skins `market-3661932-skins` and the panoramas `market-3661932-panoramas` | 39, on 21 stands | 7 (east 9 and 12, west 8, 9, 11 and 12, and the south hall) |
 | Field | `field-83907fb`, with the panoramas `field-83907fb-panoramas` | 49 | none |
-| Round | drawn | 0 | 6, and three more places waiting |
+| Round | `round-d16d741`, with the skins `round-d16d741-skins`; opens when its works are proved | 0 | 9 |
 | Lip | drawn | 0 | 8 |
 
 Archives of panoramas hold only the files `cap-*.npy`; they are laid over those of the bake, which showed some metal as white plaster.
