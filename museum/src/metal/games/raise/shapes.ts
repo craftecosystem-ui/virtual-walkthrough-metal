@@ -33,7 +33,7 @@ export function wad() {
   const g = new THREE.SphereGeometry(1, 36, 24), p = g.attributes.position, A = 0.02, B = 0.011, C = 0.0165, big = (x: number, y: number, z: number) => 1 + 0.07 * Math.sin(x * 2.3 + z * 1.7 + 1) + 0.05 * Math.sin(z * 3.1 - y * 2.2) + 0.03 * Math.sin(x * 5.3 + y * 4.1)
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = big(x, y, z); p.setXYZ(i, x * k * A, y * k * B, z * k * C) } g.computeVertexNormals()
   let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, threads: THREE.BufferGeometry[] = []
-  for (let i = 0; i < 90; i++) { const a = new THREE.Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).normalize(), b = new THREE.Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).cross(a).normalize(), long = 0.5 + rnd() * 1.1, l: V[] = []
-    for (let k = 0; k < 4; k++) { const t = (k / 3) * long, q = a.clone().multiplyScalar(Math.cos(t)).addScaledVector(b, Math.sin(t)), e = big(q.x, q.y, q.z) * (1.005 + 0.05 * Math.sin((k / 3) * Math.PI) + (k === 3 ? 0.12 * rnd() : 0)); l.push([q.x * e * A, q.y * e * B, q.z * e * C]) } threads.push(rod(l, 0.00022 + 0.00016 * rnd(), 4)) }
-  return join([g, ...threads])
+  for (let i = 0; i < 210; i++) { const a = new THREE.Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).normalize(), b = new THREE.Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).cross(a).normalize(), long = 0.5 + rnd() * 1.1, l: V[] = []
+    for (let k = 0; k < 4; k++) { const t = (k / 3) * long, q = a.clone().multiplyScalar(Math.cos(t)).addScaledVector(b, Math.sin(t)), e = big(q.x, q.y, q.z) * (0.99 + 0.07 * Math.sin((k / 3) * Math.PI) + (k === 3 ? 0.16 * rnd() : 0)); l.push([q.x * e * A, q.y * e * B, q.z * e * C]) } threads.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(l.map((q) => new THREE.Vector3(...q))), 5, 0.00016 + 0.00013 * rnd(), 3)) }
+  return { core: g, threads: join(threads) }
 }
