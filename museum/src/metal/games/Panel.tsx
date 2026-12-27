@@ -7,7 +7,7 @@ import type { PanelProps } from '../ui/StationPanel'
 import type { GameProps } from './ui'
 import './games.css'
 
-const GAMES: Record<string, ComponentType<GameProps>> = { 'game-strike': lazy(() => import('./strike/Strike')), 'game-pour': lazy(() => import('./pour/Pour')) }
+const GAMES: Record<string, ComponentType<GameProps>> = { 'game-strike': lazy(() => import('./strike/Strike')), 'game-pour': lazy(() => import('./pour/Pour')), 'game-raise': lazy(() => import('./raise/Raise')) }
 export default function Panel({ station }: PanelProps) {
   const { t } = useT(), Game = GAMES[station.id], done = useCallback(() => { stamp(station.id) }, [station.id])
   if (!Game) return null

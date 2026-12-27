@@ -5,6 +5,7 @@
 import { FEATURE_GROUPS, ROOM_GROUPS } from '../../../app/landing/cards'
 import { SAID } from '../../../app/landing/words'
 import { en } from '../i18n/en'
+import { EVERY_STATION } from '../world/plan'
 import * as walk from './lines'
 import type { Any, Field, Reach } from './lines'
 import type { Row } from './reach'
@@ -16,7 +17,7 @@ const text = (t: string): Field<string> => ({ kind: 'text', label: short(t), bui
 const said = (texts: readonly (readonly [string, string])[]): Record<string, Field<string>> => Object.fromEntries(texts.map(([k, t]) => [k, t ? text(t) : { ...text(t), label: `Empty as made (${k})`, says: 'nothing' }]))
 
 const pictures = (of: readonly (readonly [string, string])[]): Record<string, Field<string>> => Object.fromEntries(of.map(([k, name]) => [k, { kind: 'picture', label: `Picture: ${name}`, built: '', says: 'its own' } satisfies Field<string>]))
-const features = FEATURE_GROUPS.flat().map((f) => [`picture.${f.id}`, f.title ? en[f.title] : SAID.find(([k]) => k === `features.${f.id}.0`)![1]] as const)
+const features = FEATURE_GROUPS.flat().map((f) => [`picture.${f.id}`, f.game ? EVERY_STATION.find((s) => s.id === f.game)!.name : f.title ? en[f.title] : SAID.find(([k]) => k === `features.${f.id}.0`)![1]] as const)
 
 export const SETTINGS = {
   ...walk.SETTINGS,
