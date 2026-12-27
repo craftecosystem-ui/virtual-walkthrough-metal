@@ -18,10 +18,7 @@ import { StationPanel } from './src/metal/ui/StationPanel'
 import { set } from './src/metal/engine/state'
 import * as rules from './src/metal/games/wire/rules'
 import { bcp47, speakIn } from './src/metal/i18n'
-import { dirOf, ENGLISH, LANGS } from './src/metal/i18n/core'
-import { STATION_BY_ID } from './src/metal/world/plan'
-const line = 'Draw a rod of silver to a long thread and wind a small leaf from it.'
-Object.assign(STATION_BY_ID, { 'game-wire': { ...STATION_BY_ID['game-strike'], id: 'game-wire', name: 'Draw the wire', line } }); Object.assign(ENGLISH.stations, { 'game-wire': { name: 'Draw the wire', line } })
+import { dirOf, LANGS } from './src/metal/i18n/core'
 import { running } from './src/metal/games/wire/scene'
 set({ tier: '${tier}' } as never)
 Object.assign(window, { game: running, rules, langs: LANGS.map((l) => l.id), speak: async (l) => { await speakIn(l); document.documentElement.lang = bcp47(l); document.documentElement.dir = dirOf(l) } })
@@ -58,7 +55,7 @@ const holes = async (p, when) => {
       const r = await p.evaluate(() => { const foot = document.querySelector('.gm-foot').getBoundingClientRect().top, top = document.querySelector('.gm-bench__in').getBoundingClientRect().top, row = [...document.querySelectorAll('.gw-holes button')].map((b) => b.getBoundingClientRect()), first = row[0].top, all = [...document.querySelectorAll('.gw-do button')].map((b) => b.getBoundingClientRect().bottom); return { n: row.length, cut: Math.max(...row.map((b) => b.bottom)) - foot, high: top - first, tools: Math.max(...all) - first, share: foot && (innerHeight - top) / innerHeight } })
       if (r.n !== 12 || r.cut > 0 || r.high > 0) cut.push(`${l} ${r.cut.toFixed(1)}`); if (r.tools > 0.5) tools.push(`${l} ${r.tools.toFixed(0)}`); share.push(r.share)
     }
-    say(`the row of holes, ${when}, ${w} by ${h}, ${langs.length} languages: cut in ${cut.length ? cut.join(', ') : 'none'}; over the tools in ${tools.length ? tools.join(', ') : 'none'}; the bench takes ${Math.round(Math.min(...share) * 100)} to ${Math.round(Math.max(...share) * 100)} of 100`); if (cut.length) { bad++ }
+    say(`the row of holes, ${when}, ${w} by ${h}, ${langs.length} languages: cut in ${cut.length ? cut.join(', ') : 'none'}; over the tools in ${tools.length ? tools.join(', ') : 'none'}; the bench takes ${Math.round(Math.min(...share) * 100)} to ${Math.round(Math.max(...share) * 100)} of 100`); if (cut.length || tools.length) { bad++ }
   }
   await p.evaluate(() => speak('en')); await p.setViewport(SMALL); await wait(200); await p.evaluate(() => game().stage.pause(false))
 }
