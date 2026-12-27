@@ -13,7 +13,7 @@ The archives of the Lip, of the other storeys' shaft and of the flights of stair
 | Room | Archive in `metal-baked` | Sum (first 12 signs) | Uploaded (UTC) | Works entered | Places without a work |
 |---|---|---|---|---|---|
 | bidri | `bidri-abd9947-group.zip` | `92efc7d568be` | 2026-12-27 11:50 | 12 |  |
-| body | `body-18a7c43-eased.zip` | `c0281f4f7cd0` | 2026-12-27 13:11 | 59 |  |
+| body | `body-18a7c43-eased.zip` | `c0281f4f7cd0` | 2026-12-27 13:11 | 58 |  |
 | brass | `brass-aa2724c.zip` | `5cb7ad237113` | 2026-12-26 07:52 | 11 |  |
 | brass, newer panoramas | `brass-aa2724c-panoramas.zip` | `c2b127efeb30` | 2026-12-27 00:03 |  |  |
 | bronze | `bronze-017c8ee-group.zip` | `1a0a5c9e732d` | 2026-12-27 11:25 | 34 | `bronze-14` |
