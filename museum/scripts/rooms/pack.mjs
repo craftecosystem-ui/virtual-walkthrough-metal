@@ -15,6 +15,7 @@ import { ballsOf } from './balls.mjs'
 import { namesOfRoom } from './names-of.ts'
 import { lightLevels } from './light.mjs'
 import { blurred, faceOf, light, pyramid, toCube } from './capture.mjs'
+import { numbersUnder } from '../pieces/numbers.mjs'
 import { heldFaults } from '../pieces/rests.mjs'
 import { lampsOnly } from '../../src/metal/engine/beams.ts'
 import { capsOf } from '../../src/metal/engine/caps.ts'
@@ -55,6 +56,7 @@ const lamps = room.lights ?? room.beams ?? [], through = () => Object.entries(ro
 if (typeof room.expose !== 'number') { console.error(`${id} is NOT packed: its exposure is not told ("expose" in room.json, in stops; 0 for a bake that is bright by itself). Without it the museum would take 0.5.`); process.exit(1) }
 if (room.beams) { const before = room.beams, all = before.length; room.beams = mirrored(room.beams, chosen(room.dark, args.filter((a) => a.startsWith('--try=')).flatMap((a) => a.slice(6).split(',')))); room.skins = renumbered(room.skins, before.map((b) => room.beams.indexOf(b))); if (room.beams.length < all) say(`${all - room.beams.length} of ${all} lamps give light but no highlight`) }
 if (room.polished?.panes) room.polished = { ...room.polished, panes: panesIn(room.beams ?? [], room.polished.panes) }
+{ const l = await numbersUnder(dir); if (l.length) throw new Error(`${id}: ${l.join('\n')}`) } // a corner that is nowhere
 if (flag('told')) { say(`${id}: what its bake tells holds`); process.exit(0) } // the data alone, in a minute, before the long work begins
 await MeshoptEncoder.ready; await MeshoptDecoder.ready
 /** From which archive a room was packed: the first signs of its sum in the list. The tests hold only such rooms to the collection, and nothing is released while one is older than the list. */
