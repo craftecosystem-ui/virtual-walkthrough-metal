@@ -4,6 +4,7 @@ import { FLOORS, PLAN, SLOTS, THE_GONG, type Vec3, type ZoneId } from '../world/
 import { CARILLON, middleOf, OCTAVE, VOICES } from '../world/carillon'
 import { AIR, ECHOES, echoOf, hear, HEARTHS, LOW, roomAt, trace, type EchoId, type RoomId } from './rooms'
 import { Shelf, type Name, type Take } from './recorded'
+import { sounding } from './things'
 import { breath, impulse, LOOPS, rest, slices } from './synth'
 import { answers, centreOf, isBell, noteAt, RISE, SA, type BellId } from './tuning'
 
@@ -56,6 +57,7 @@ export class Soundscape {
   private clock = 0
   private next = { link: 3, small: 5, one: 14, far: -1 }
   private due = 0
+  private things = new Map<Name, number>()
   private zone: ZoneId | null = null
   private ride = { y: THE_GONG.y, state: THE_GONG.state as string }
   private vol = 0.8
@@ -176,6 +178,7 @@ export class Soundscape {
       if (room === 'hollow' || (room === 'open' && l.z < 122) || echo === 'bell' || echo === 'pierced') { const az = Math.atan2(l.x, -l.z) + (R() - 0.5) * 1.5, many = 2 + Math.floor(R() * 4 * (0.5 + this.gust)); let after = 0; for (let i = 0; i < many; i++) { const a = az + (R() - 0.5) * 0.35; this.any('small', { at: [66 * Math.sin(a), 16.8, -66 * Math.cos(a)], home: 'hollow', gain: (0.3 + 0.35 * R()) * small, wide: 16, wet: 0.5, rate: R() < 0.4 ? 0.5 : 1, after }); after += 0.09 + R() * 0.4 } }
     }
     if (t > n.one) { n.one = t + 22 + R() * 26; if (room === 'lamps' || room === 'images' || room === 'steps') this.any('ghanta', { at: [0, FLOORS.lamp + 3, l.z > 0 ? -17 : 17], home: 'lamps', gain: 4.6 * small, wide: 9, wet: 0.8 }) }
+    for (const s of sounding(l.zone, [l.x, l.y, l.z], t, this.things)) if (!this.any(s.name, { ...s, gain: s.gain * own.own })) void this.take([s.name])
   }
 
   private place(p: PannerNode, at: Vec3, l: Listener, tau: number) {
