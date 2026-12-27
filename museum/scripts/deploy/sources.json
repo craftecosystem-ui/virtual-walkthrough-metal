@@ -7,6 +7,7 @@
     "bronze": { "bake": "017c8ee", "form": "group3", "expose": 0, "zip": "338ed8d869cf3e5f21a240f08d49fddd9432feb2465ea23c70bb4296c0b67d9c", "skins": "541d723223d3afb78246e1271556412a51e5b41f3d474a5cd2c381dc15326a20" },
     "copper": { "bake": "6ee3cbb", "form": "group", "expose": 0, "zip": "4c687097a85e286d123f04eac46d8360bdbd7ba497b4db24ae5dbdef055da750", "skins": "12fb3a32235dbff76d6df18d5b7f9654b52e149deb577f82e02f8b593997d156" },
     "shaft-mouth": { "bake": "dd117a6", "form": "3", "expose": 0, "zip": "5cc84aa32b8a02197d5ce4425524c92ebe24a67f5973291c4aaa6384f4051d73", "skins": "f10ac5721be88deecdeff2ceeb5e84a6c19863034c9e999ea9349d831f4eefe7" },
+    "shaft-house": { "bake": "458734c", "form": "2", "expose": 0, "zip": "13726b95551c4d6b3b607ab778183be6aec6e9d85910873570d255c1c120f48c", "skins": "75a23ec95dab906f7b54df9e8bd5ab6b5cc7c8f4e87f796041d13c2617095e51" },
     "shaft-market": { "bake": "458734c", "form": "3", "expose": 0, "zip": "2a03bc9e14ef3b2f85c19a4d43692cf86b15394d87288f8eb79e1d8aa7f9bcd2", "skins": "0a58c6511665b0da015d17a3c44c42e25d8eecd294008a9691786eb156e6aa82" },
     "shaft-body": { "bake": "458734c", "form": "3", "expose": 0, "zip": "0ba0de6b755f0e749cd6ecc4184e5b136c096d28dd99acc89eed51512a1692f4", "skins": "8ab80df8d0851a332ed5d528714f47bbe948deb25775950cfc55ad4fb670734c" },
     "shaft-field": { "bake": "458734c", "form": "3", "expose": 0, "zip": "593da0c4226f363d15f380fd5f33116932419f2fb04cc61bb1561de6a4ded91b", "skins": "cd3015b75227a953c20139e6ee8dffc6bcdfba9ced035d44c4b6df6f63958430" },
@@ -116,7 +117,9 @@
     { "from": "metal-works-2", "zip": "far-mended-5.zip", "sha256": "19601819547ccce8471d0f8a613b67957e2c117f1b82a3b1a2fdbeb30d3f0797" },
     { "from": "metal-works-2", "zip": "thread-4.zip", "sha256": "98150823cec517dcff0897fe74a12f99ef579d53797690207b65bf65979175bc" },
     { "from": "metal-works-2", "zip": "round.zip", "sha256": "5d697f73fed76375a446868aacfa38c9c14d999f7f64cde7c52a1b35e054b43f" },
-    { "from": "metal-works-2", "zip": "round-2.zip", "sha256": "d3301a64ab6ea8391a0d0ec3024b1f3f5e8058922f1262c183fd202514fb41a4", "without": { "a84c35cb.far.glb": "the drum is held, it is not to be shown" } }
+    { "from": "metal-works-2", "zip": "round-2.zip", "sha256": "d3301a64ab6ea8391a0d0ec3024b1f3f5e8058922f1262c183fd202514fb41a4", "without": { "a84c35cb.far.glb": "the drum is held, it is not to be shown" } },
+    { "from": "metal-works-2", "zip": "near-1.zip", "sha256": "a209aa3cd69b47a9060efa49cad33be40adadf619408baf106069d58f648d944" },
+    { "from": "metal-works-2", "zip": "finest-05ba93c6.zip", "sha256": "545b76fe2ce0ec08ef3dd794b31e7e8738856b753b2b4aca56fec091ca1afc68" }
   ],
   "names": { "si-c7c58ff8": "si-c7c58" },
   "far": { "most": 5000, "named": { "zen20371912-env21": 6000, "si-c7c58": 10000, "d9b3c2dd": 10000, "55a10e60": 10000, "9f109d60": 10000, "12875262": 10000, "a8255220": 10000, "57d0d360": 16000, "88c18407": 9000, "ec83c593": 8000, "d0948991": 8000, "c6cbf2bb": 10000, "b607847a": 10000, "ca42e593": 7000, "b9766d88": 10000, "de8310ea": 9000, "8dec5f5b": 7000 } },
