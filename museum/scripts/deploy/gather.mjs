@@ -19,6 +19,7 @@ import path from 'node:path'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import { fileURLToPath } from 'node:url'
+import { misplaced, namesAt } from './layout.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), META = path.join(HERE, '../../src/metal'), REPO = 'craftecosystem-ui/virtual-walkthrough-metal', BAKED = 'metal-baked', DIGEST = /^[0-9a-f]{64}$/
 const table = (f) => JSON.parse(fs.readFileSync(f, 'utf8'))
@@ -147,6 +148,13 @@ export async function room(id, to) {
   return at
 }
 
+/** Reads in every room's archives where the files lie. What lies in a run cannot be read in part and is not looked at here. */
+async function laid(l, there) {
+  const all = Object.entries(l.rooms).filter(([, r]) => !r.run).flatMap(([id, r]) => archives({ rooms: { [id]: r }, works: [] }).map((a) => ({ id, ...a }))).filter((a) => there[a.from]?.some((g) => g.name === a.zip)), out = []
+  const one = async () => { for (let a; (a = all.pop());) try { let names; for (let k = 0; ; k++) try { names = await namesAt(`https://github.com/${REPO}/releases/download/${a.from}/${a.zip}`, there[a.from].find((g) => g.name === a.zip).size); break } catch (x) { if (k > 1) throw x; await new Promise((ok) => setTimeout(ok, 3000)) } const no = misplaced(a.id, a.zip, names); if (no) out.push(no) } catch (x) { out.push(`${a.zip}: ${x.message}`) } }
+  await Promise.all([one(), one(), one(), one()]); return out.sort()
+}
+
 export async function works(to) {
   const l = list(), bad = faults(l); if (bad.length) throw new Error(bad.join('\n')); if (fs.existsSync(to)) throw new Error(`${to} is there already`)
   const hold = fs.mkdtempSync(path.join(os.tmpdir(), 'works-')), last = new Map()
@@ -166,7 +174,7 @@ export async function works(to) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [what, a, b] = process.argv.slice(2)
   if (what === 'check') {
-    const l = list(), there = Object.fromEntries(await Promise.all([...new Set([BAKED, ...archives(l).map((w) => w.from)])].map(async (t) => [t, await assets(t)]))), { wrong, notes } = compared(l, there), all = archives(l), size = all.reduce((n, x) => n + ((x.from.startsWith('run-') ? (x.zip.endsWith('-skins.zip') ? null : there[x.from]?.find((g) => g.name === 'baked')?.size_in_bytes) : there[x.from]?.find((g) => g.name === x.zip)?.size) ?? 0), 0)
+    const l = list(), there = Object.fromEntries(await Promise.all([...new Set([BAKED, ...archives(l).map((w) => w.from)])].map(async (t) => [t, await assets(t)]))), { wrong, notes } = compared(l, there), all = archives(l); wrong.push(...(await laid(l, there))); const size = all.reduce((n, x) => n + ((x.from.startsWith('run-') ? (x.zip.endsWith('-skins.zip') ? null : there[x.from]?.find((g) => g.name === 'baked')?.size_in_bytes) : there[x.from]?.find((g) => g.name === x.zip)?.size) ?? 0), 0)
     console.log(`${Object.keys(l.rooms).length} rooms and ${l.works.length} archives of works are entered, ${(size / 1e9).toFixed(2)} GB in ${all.length} files; refused by name: ${Object.keys(l.refused).join(', ')}`)
     for (const n of notes) console.log(`note: ${n}`); for (const w of wrong) console.log(`WRONG: ${w}`); if (wrong.length) process.exitCode = 1; else console.log('every archive is there with the digest that is entered')
   } else if (what === 'room' && a && b) await room(a, b)
