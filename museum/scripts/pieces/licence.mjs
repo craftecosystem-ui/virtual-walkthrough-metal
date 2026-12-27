@@ -5,13 +5,24 @@ const KNOWN = {
   'CC BY 4.0': ['CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'],
   'Public domain': ['Public domain', 'https://creativecommons.org/publicdomain/mark/1.0/'],
 }
-export const licenceOf = (name) => (Object.hasOwn(KNOWN, name ?? '') ? KNOWN[name][0] : undefined)
+/** Works without an open licence whose owner allowed this museum, and nobody else, to show them. No licence page belongs to them, nothing of them is offered to take away, and their holder is always named. The same list stands in world/collection.ts. */
+export const PERMITTED = 'Shown by permission of the owner', BY_PERMISSION = ['02ec408b']
+export const licenceOf = (name) => (name === PERMITTED ? PERMITTED : Object.hasOwn(KNOWN, name ?? '') ? KNOWN[name][0] : undefined)
 /** The museum without its town. */
 const house = (holder) => (holder ?? '').split(',')[0].trim()
 
 /** Why the facts of a label do not allow the work to be taken; empty when they do. The mark “Public domain” counts only from the museum that holds the work, and its credit says so. */
 export function licenceFaults(id, f) {
   const out = [], own = licenceOf(f.licence); if (!own) return [`${id}: the licence “${f.licence}” is not one that may be shown`]
+  if (own === PERMITTED) {
+    if (!BY_PERMISSION.includes(id)) out.push(`${id}: no permission of its owner is known`)
+    if (f.licenceLink) out.push(`${id}: shown by permission, and yet it names the page of a licence`)
+    if (!f.holder?.trim() || !f.credit?.includes(f.holder)) out.push(`${id}: shown by permission, but its credit does not name who allowed it`)
+    if (!f.credit?.includes(PERMITTED)) out.push(`${id}: its credit does not say “${PERMITTED}”`)
+    if (!/^https:\/\//.test(f.link ?? '')) out.push(`${id}: shown by permission, but without a link to its page`)
+    return out
+  }
+  if (BY_PERMISSION.includes(id)) out.push(`${id}: its owner gave a permission to this museum alone, not ${f.licence}`)
   if (f.licenceLink?.replace(/^http:/, 'https:') !== KNOWN[f.licence][1]) out.push(`${id}: the link of its licence is not that of ${f.licence}`)
   if (own !== 'Public domain') return out
   const by = house(f.holder), line = `Public domain, ${by}`
