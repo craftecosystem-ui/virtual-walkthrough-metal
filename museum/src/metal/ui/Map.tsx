@@ -11,7 +11,7 @@ import { placesOf } from '../world/twins'
 import { onView } from './content'
 import { SheetFrame } from './Frame'
 import { IconMap, IconMinus } from './icons'
-import { BELLS, FLOOR, floorAt, frameOf, GROUND, LISTED, OPEN, PLACES, RIM, type FloorId, type Frame, type Place } from './plan2d'
+import { BELLS, FLOOR, floorAt, frameOf, GROUND, LISTED, OPEN, PLACES, RIM, SECTION, type FloorId, type Frame, type Place } from './plan2d'
 import { fitRim, northOf } from './planNames'
 import { planShown, setPrefs, usePrefs } from './prefs'
 import { current, setPage, toast, visitMachine, visitPiece, visitRoom, visitSpot, visitStation } from './session'
@@ -185,7 +185,31 @@ export function MapCard({ yields }: { yields: boolean }) {
   )
 }
 
-function Rooms({ here, shown, choose, works, hot, onHot, go }: { here: FloorId; shown: FloorId; choose: (f: FloorId) => void; works: Shown[]; hot: Hot | null; onHot: (h: Hot | null) => void; go: (p: Place) => void }) {
+/** The bell cut through the middle: how the floors lie over each other, which one is shown, where the visitor and the gong are. The names stand in the list beside it, which is also the way for the keyboard. */
+function Bell({ here, shown, choose, over, onOver }: { here: FloorId; shown: FloorId; choose: (f: FloorId) => void; over: FloorId | null; onOver: (f: FloorId | null) => void }) {
+  const said = useFloorName(), gong = useRef<SVGGElement>(null), me = useRef<SVGGElement>(null), uid = useId().replace(/[^a-zA-Z0-9]/g, '')
+  useEffect(() => {
+    let raf = 0, a = NaN, b = ''
+    const tick = () => {
+      raf = requestAnimationFrame(tick); if (THE_GONG.y !== a) { a = THE_GONG.y; gong.current?.setAttribute('transform', `translate(0 ${(-a).toFixed(2)})`) }
+      const p = current()?.visitor.pos; if (!p) return
+      const r = Math.hypot(p.x, p.z), x = r > 61 ? 61 : p.x < 0 ? -r : r, next = `translate(${x.toFixed(1)} ${(-p.y - 1.4).toFixed(1)})`; if (next !== b) { b = next; me.current?.setAttribute('transform', next) }
+    }
+    tick(); return () => cancelAnimationFrame(raf)
+  }, [])
+  return (
+    <svg className="mm-bell" viewBox="-66 -100 132 119" aria-hidden="true">
+      <defs><pattern id={`${uid}-rock`} width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><rect width="3" height="3" fill="#d9cbb6" /><path d="M0 0H3" stroke="#a8917a" strokeWidth=".8" /></pattern></defs>
+      <image href="/map/section.svg" x="-66" y="-100" width="132" height="119" /><path className="mm-axis" d="M0 14.4V-64.8" />
+      {RIM.map((f) => <path key={f.id} className={OPEN[f.id] ? 'ui-map__floor' : 'mm-closed'} style={OPEN[f.id] ? undefined : { fill: `url(#${uid}-rock)` }} d={SECTION[f.id].d} />)}
+      {RIM.map((f) => <path key={f.id} className="ui-map__zone" data-floor={f.id} data-shown={shown === f.id || undefined} data-here={here === f.id || undefined} data-hot={over === f.id || undefined} d={SECTION[f.id].d} onClick={() => choose(f.id)} onPointerEnter={() => onOver(f.id)} onPointerLeave={() => onOver(null)}><title>{said(f.id)}</title></path>)}
+      <g ref={gong} className="mm-disc"><path d="M-10 .9Q0 -1.2 10 .9L9.2 2.2H-9.2Z" /></g>
+      <g ref={me} className="st-me"><circle className="ui-map__dot" r="3" /></g>
+    </svg>
+  )
+}
+
+function Rooms({ here, shown, choose, works, hot, onHot, go, over, onOver }: { here: FloorId; shown: FloorId; choose: (f: FloorId) => void; works: Shown[]; hot: Hot | null; onHot: (h: Hot | null) => void; go: (p: Place) => void; over: FloorId | null; onOver: (f: FloorId | null) => void }) {
   const zone = useStone((s) => s.zone), { t, room } = useT(), nameOf = useNames(), say = useShut(), count = useCount(), uid = useId(), order = roomsShown().map((z) => z.id), rank = (p: Place) => { const i = order.indexOf(p.id); return i < 0 ? order.length : i }, listed = setting('rooms', 'order').length ? [...LISTED[shown]].sort((a, b) => rank(a) - rank(b)) : LISTED[shown], [unfolded, unfold] = useState<ReadonlySet<ZoneId>>(() => new Set())
   const by = useMemo(() => { const m = new Map<ZoneId, Shown[]>(); for (const w of works) if (w.floor === shown) m.set(w.zone, [...(m.get(w.zone) ?? []), w]); return m }, [works, shown])
   const toggle = (z: ZoneId) => unfold((was) => { const next = new Set(was); if (!next.delete(z)) next.add(z); return next })
@@ -207,7 +231,7 @@ function Rooms({ here, shown, choose, works, hot, onHot, go }: { here: FloorId; 
     <ul className="mm-floors" aria-label={t('map.floors')}>
       {RIM.map((f) => {
         const mine = shown === f.id, n = count(works.filter((w) => w.floor === f.id))
-        return <li key={f.id}><button type="button" className="mm-floor" data-floor={f.id} data-shut={!OPEN[f.id] || undefined} aria-expanded={mine} onClick={() => choose(f.id)}><span className="ui-kicker">{t(floorKey(f.id))}</span><small>{here === f.id ? t('plan.here') : OPEN[f.id] ? n || t('map.noWorks') : t('map.shut')}</small></button>
+        return <li key={f.id}><button type="button" className="mm-floor" data-floor={f.id} data-shut={!OPEN[f.id] || undefined} data-hot={over === f.id || undefined} aria-expanded={mine} onClick={() => choose(f.id)} onPointerEnter={() => onOver(f.id)} onPointerLeave={() => onOver(null)}><span className="ui-kicker">{t(floorKey(f.id))}</span><small>{here === f.id ? t('plan.here') : OPEN[f.id] ? n || t('map.noWorks') : t('map.shut')}</small></button>
           {mine && <>{!OPEN[f.id] && f.id !== 'crown' && <p className="st-hint">{t('map.ways')}</p>}{rooms}</>}</li>
       })}
     </ul>
@@ -216,7 +240,7 @@ function Rooms({ here, shown, choose, works, hot, onHot, go }: { here: FloorId; 
 
 /** The whole plan over the screen, with a list of the floors and their rooms beside it. */
 export function MapSheet() {
-  const { t } = useT(), { here, shown, choose } = useFloors(), works = useWorks(), others = useOthers(), nameOf = useNames(), go = useGo(), [hot, setHot] = useState<Hot | null>(null)
+  const { t } = useT(), { here, shown, choose } = useFloors(), works = useWorks(), others = useOthers(), nameOf = useNames(), go = useGo(), [hot, setHot] = useState<Hot | null>(null), [over, setOver] = useState<FloorId | null>(null)
   const said = hot?.work ? works.find((w) => w.id === hot.work)?.title : hot?.zone ? nameOf(hot.zone) : null
   return (
     <SheetFrame title={t('plan.title')} kicker={t('map.button')} full>
@@ -225,7 +249,7 @@ export function MapSheet() {
         <div className="st-map__side">
           <ul className="st-legend"><li><i className="st-key-me" />{t('plan.here')}</li><li><i className="st-key-work" />{t('bar.works')}</li><li><i className="st-key-do" />{t('bar.todo')}</li>{others.length > 0 && <li><i className="st-key-other" />{t('live.title')}</li>}</ul>
           <p className="st-hint">{t('plan.key')}</p>
-          <Rooms key={shown} here={here} shown={shown} choose={choose} works={works} hot={hot} onHot={setHot} go={go} />
+          <div className="mm-beside"><Bell here={here} shown={shown} choose={choose} over={over} onOver={setOver} /><Rooms key={shown} here={here} shown={shown} choose={choose} works={works} hot={hot} onHot={setHot} go={go} over={over} onOver={setOver} /></div>
         </div>
       </div>
     </SheetFrame>
