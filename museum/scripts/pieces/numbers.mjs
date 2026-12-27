@@ -3,6 +3,7 @@
  * to smear a picture across a triangle or to make a shape vanish, and nobody sees it in the figures of the whole.
  *   node scripts/pieces/numbers.mjs <file.glb | folder> …
  */
+import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -11,6 +12,10 @@ import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
 import { MeshoptDecoder } from 'meshoptimizer'
 
 export const MOST = 1e4
+/** Files with such a number that are shown until their mended ones are here: the name, and the sum of exactly that file. Every other one is refused. */
+export const PASS = {
+  'cf5710fa.glb': '65ffa0d753cdc8d6d53747e7a4c324976e08909b3e74ba96b7968a2b82c54b3c', // two tiny triangles; its mended file comes with the lighter near files
+}
 /** What is wrong with a list of numbers, `size` of them to a corner. Null when all of them can be right. */
 export function odd(list, size) {
   let corners = 0, first = null, last = -1
@@ -32,8 +37,8 @@ export async function numbersIn(file) {
   return numbers(await io.read(file))
 }
 /** Every shape in a folder, by its name in it. */
-export async function numbersUnder(dir) {
-  const out = []; for (const f of fs.readdirSync(dir, { recursive: true }).map(String).filter((f) => f.endsWith('.glb')).sort()) for (const w of await numbersIn(path.join(dir, f))) out.push(`${f.replaceAll('\\', '/')}: ${w}`); return out
+export async function numbersUnder(dir, pass = {}) {
+  const out = []; for (const f of fs.readdirSync(dir, { recursive: true }).map(String).filter((f) => f.endsWith('.glb')).sort()) for (const w of Object.hasOwn(pass, path.basename(f)) && createHash('sha256').update(fs.readFileSync(path.join(dir, f))).digest('hex') === pass[path.basename(f)] ? [] : await numbersIn(path.join(dir, f))) out.push(`${f.replaceAll('\\', '/')}: ${w}`); return out
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

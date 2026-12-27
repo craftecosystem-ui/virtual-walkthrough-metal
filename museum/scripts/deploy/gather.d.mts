@@ -17,7 +17,10 @@ export function wanted(pieces: readonly { id: string; title: string; slot: strin
 export function room(id: string, to: string): Promise<string>
 export function works(to: string): Promise<{ files: string[]; missing: Missing[]; odd: string[]; heavy: { id: string; triangles: number; most: number }[] }>
 export function sorted(id: string, to: string): void
-export interface Proven { id: string; stand: string; from: string; zip: string; sha256: string; files: Record<string, string>; run: number; looked: true }
+export interface Proven { id: string; stand: string; from: string; zip: string; sha256: string; files: Record<string, string>; run: number; looked: true; later?: Later[] }
+/** Files of a proven work that were mended or made lighter since it was drawn, with the reason. */
+export interface Later { from: string; zip: string; sha256: string; files: Record<string, string>; why: string }
+export function partsOf(proven: readonly Proven[]): Pick<Proven, 'id' | 'from' | 'zip' | 'sha256' | 'files'>[]
 export function provenList(): Proven[]
 export function unproven(proven: readonly Proven[], pieces: readonly { id: string; slot: string }[], held?: readonly string[]): string[]
-export function drawn(p: Proven, there: Record<string, string>): [string, string][]
+export function drawn(p: Pick<Proven, 'zip' | 'files'>, there: Record<string, string>): [string, string][]

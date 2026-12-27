@@ -55,10 +55,15 @@ export function unproven(proven, pieces, held = []) {
     if (seen.has(p.id)) no('it is in the list twice'); seen.add(p.id); if (held.includes(p.id)) no('it is not to be shown'); if (!own) no('the collection does not name it'); else if (own.slot !== p.stand) no(`it was drawn on ${p.stand}, the collection has it on ${own.slot}`)
     if (!/^[a-z0-9-]+\.zip$/.test(p.zip) || !/^metal-works-\d+$/.test(p.from) || !DIGEST.test(p.sha256)) no('its archive is not named with a digest'); else if (sums.has(p.zip) && sums.get(p.zip) !== p.sha256) no('its archive has two digests'); sums.set(p.zip, p.sha256)
     if (!Number.isSafeInteger(p.run) || p.run <= 0) no('the run that drew it is not told'); if (p.looked !== true) no('nobody has looked at its picture')
-    const names = Object.keys(p.files ?? {}); if (!names.includes(`${p.id}.glb`)) no('its near file has no sum'); for (const n of names) if (![`${p.id}.far.glb`, `${p.id}.glb`, `${p.id}.full.glb`].includes(n) || !DIGEST.test(p.files[n])) no(`${n} is no file of it, or has no sum`)
+    const first = Object.keys(p.files ?? {}), more = (p.later ?? []).flatMap((q) => Object.keys(q.files ?? {})), names = [...first, ...more]; if (!names.includes(`${p.id}.glb`)) no('its near file has no sum')
+    for (const q of p.later ?? []) { if (!/^[a-z0-9-]+\.zip$/.test(q.zip) || !/^metal-works-\d+$/.test(q.from) || !DIGEST.test(q.sha256)) no(`${q.zip}: its archive is not named with a digest`); else if (sums.has(q.zip) && sums.get(q.zip) !== q.sha256) no(`${q.zip} has two digests`); sums.set(q.zip, q.sha256); if (!(q.why?.length > 20)) no(`${q.zip}: nobody tells why the file was changed`); if (!Object.keys(q.files ?? {}).length) no(`${q.zip} brings nothing`) }
+    for (const n of names.filter((n, i) => names.indexOf(n) !== i)) no(`${n} comes twice`); const files = Object.assign({}, p.files, ...(p.later ?? []).map((q) => q.files))
+    for (const n of names) if (![`${p.id}.far.glb`, `${p.id}.glb`, `${p.id}.full.glb`].includes(n) || !DIGEST.test(files[n])) no(`${n} is no file of it, or has no sum`)
   }
   return out
 }
+/** Every archive a proven work takes files from: the one it was drawn from, and under `later` those with a file that was mended or made lighter since then. */
+export const partsOf = (proven) => proven.flatMap((p) => [p, ...(p.later ?? []).map((q) => ({ ...q, id: p.id }))])
 /** The files of one work out of its unpacked archive, `there`: { name: path }. One that is another file than the one that was drawn stops everything. */
 export function drawn(p, there) {
   return Object.entries(p.files).map(([n, sum]) => { const at = there[n]; if (!at) throw new Error(`${p.zip} holds no ${n}`); const is = createHash('sha256').update(fs.readFileSync(at)).digest('hex'); if (is !== sum) throw new Error(`${n} of ${p.zip} is another file than the one that was proven`); return [n, at] })
@@ -161,13 +166,14 @@ export async function works(to) {
   try {
     for (const [k, a] of l.works.entries()) { const at = path.join(hold, String(k)); await fetched(a, at); for (const f of kept(a, fs.readdirSync(at, { recursive: true }).map(String).filter((f) => f.endsWith('.glb')))) last.set(called(path.basename(f), l.names), path.join(at, f)) }
     const pieces = table(path.join(META, 'world/collection.json')), proven = provenList(), no = unproven(proven, pieces, table(path.join(HERE, '../pieces/refused.json'))); if (no.length) throw new Error(no.join('\n'))
-    for (const [k, a] of [...new Map(proven.map((p) => [p.zip, p])).values()].entries()) { const at = path.join(hold, `proven-${k}`); await fetched(a, at); const there = Object.fromEntries(fs.readdirSync(at, { recursive: true }).map(String).filter((f) => f.endsWith('.glb')).map((f) => [path.basename(f), path.join(at, f)])); for (const p of proven.filter((q) => q.zip === a.zip)) { for (const k of ['.far.glb', '.glb', '.full.glb', '.rest.glb']) last.delete(p.id + k); for (const [n, file] of drawn(p, there)) last.set(n, file) } }
+    const parts = partsOf(proven); for (const p of proven) for (const k of ['.far.glb', '.glb', '.full.glb', '.rest.glb']) last.delete(p.id + k)
+    for (const [k, a] of [...new Map(parts.map((p) => [p.zip, p])).values()].entries()) { const at = path.join(hold, `proven-${k}`); await fetched(a, at); const there = Object.fromEntries(fs.readdirSync(at, { recursive: true }).map(String).filter((f) => f.endsWith('.glb')).map((f) => [path.basename(f), path.join(at, f)])); for (const p of parts.filter((q) => q.zip === a.zip)) { for (const [n, file] of drawn(p, there)) last.set(n, file) } }
     const dims = table(path.join(META, 'content/dims.json'))
     // a work that came without a file for far away is given one here; the archives stay as they are
     for (const p of pieces) { const id = p.model.replace(/^\/pieces\//, ''); if (!dims[p.id]?.alone || last.has(`${id}.far.glb`) || !last.has(`${id}.glb`)) continue; const { lightOf } = await import('../pieces/light.mjs'), at = path.join(hold, `${id}.far.glb`); fs.writeFileSync(at, await lightOf(new Uint8Array(fs.readFileSync(last.get(`${id}.glb`))))); last.set(`${id}.far.glb`, at) }
     const { files, missing } = wanted(pieces, dims, last)
     fs.mkdirSync(to, { recursive: true }); for (const f of files) fs.copyFileSync(last.get(f), path.join(to, f))
-    const { numbersUnder } = await import('../pieces/numbers.mjs'), odd = await numbersUnder(to)
+    const { numbersUnder, PASS } = await import('../pieces/numbers.mjs'), odd = await numbersUnder(to, PASS)
     return { files, missing, odd, stale: stale(pieces, dims, Object.fromEntries(files.map((f) => [f, fs.statSync(path.join(to, f)).size]))), heavy: heavyFar(Object.fromEntries(files.filter((f) => f.endsWith('.far.glb')).map((f) => [f.slice(0, -8), trianglesOf(fs.readFileSync(path.join(to, f)))])), l.far) }
   } finally { fs.rmSync(hold, { recursive: true, force: true }) }
 }

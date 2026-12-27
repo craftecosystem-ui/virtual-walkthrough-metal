@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
-import { drawn, faults, list, provenList, unproven, type Proven } from '../../scripts/deploy/gather.mjs'
+import { drawn, faults, list, partsOf, provenList, unproven, type Proven } from '../../scripts/deploy/gather.mjs'
 import { shownOnly } from '../../scripts/deploy/rooms.mjs'
 import { entered } from '../../scripts/look/prove.mjs'
 import { bareStands } from '../../src/metal/world/bare'
@@ -17,6 +17,11 @@ test('a line without a look, a run, a sum, its stand or its archive counts for n
   assert.deepEqual(unproven([line], pieces), []); const no = (v: object, why: RegExp) => assert.match(unproven([{ ...line, ...v } as Proven], pieces).join(), why)
   no({ looked: false }, /nobody has looked/); no({ run: 0 }, /run/); no({ files: { 'one.far.glb': A } }, /near file/); no({ files: { 'one.glb': 'x' } }, /no sum/); no({ files: { 'one.glb': A, 'two.glb': A } }, /two\.glb/); no({ stand: 'iron-2' }, /iron-1/); no({ id: 'two', files: { 'two.glb': A } }, /does not name/); no({ sha256: '' }, /digest/); no({ zip: '../a.zip' }, /archive/)
   assert.match(unproven([line], pieces, ['one']).join(), /not to be shown/); assert.match(unproven([line, line], pieces).join(), /twice/)
+})
+test('a file that was mended later comes from its own archive, with a reason, and never beside the old one', () => {
+  const later = { from: 'metal-works-2', zip: 'finest-one.zip', sha256: B, files: { 'one.full.glb': B }, why: 'two broken triangles were mended' }, p = { ...line, later: [later] }; assert.deepEqual(unproven([p], pieces), [])
+  assert.deepEqual(partsOf([p]).map((q) => [q.id, q.zip, Object.keys(q.files)]), [['one', 'iron-1-draw.zip', ['one.glb', 'one.far.glb']], ['one', 'finest-one.zip', ['one.full.glb']]])
+  const no = (v: object, why: RegExp) => assert.match(unproven([{ ...line, later: [{ ...later, ...v }] }], pieces).join(), why); no({ why: '' }, /why/); no({ sha256: '' }, /digest/); no({ files: {} }, /brings nothing/); no({ files: { 'one.glb': B } }, /comes twice/); no({ files: { 'two.glb': B } }, /two\.glb/); no({ zip: 'iron-1-draw.zip' }, /two digests/)
 })
 test('the list of whole archives still takes none for drawing', () => { const l = list(); assert.match(faults({ ...l, works: [...l.works, { from: 'metal-works-2', zip: 'iron-1-draw.zip', sha256: A }] }).join(), /for drawing never goes/) })
 test('a file that is not the one that was drawn stops everything', () => {
