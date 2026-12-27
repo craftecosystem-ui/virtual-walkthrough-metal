@@ -100,7 +100,16 @@ const SURVEYS = new Map<FloorId, ReturnType<typeof survey>>()
 const surveyed = (id: FloorId) => { if (!SURVEYS.has(id)) SURVEYS.set(id, survey(FRAME, wallsOn(id))); return SURVEYS.get(id)! }
 const named = (id: FloorId, name: (z: ZoneId) => string): Wanted[] => wanted(id).map((w) => ({ ...w, name: name(w.id) }))
 /** The names of the small map: one without a place stays out until the plan is opened large. */
-export const fewNamesOn = (size: number, name: (z: ZoneId) => string, id: FloorId): Name[] => stepAside(named(id, name), size, FRAME, surveyed(id), [ARROW])
+export function fewNamesOn(size: number, name: (z: ZoneId) => string, id: FloorId): Name[] {
+  const list = named(id, name), done = stepAside(list, size, FRAME, surveyed(id), [ARROW]); if (id !== GROUND) return done
+  // the bells are what one looks for: in a script with broad letters their names may reach over their own wall, but not to another bell
+  const bells = PLAN.bells.map((b) => ({ id: b.id as ZoneId, at: on(GROUND_LAY, b.centre[0], b.centre[1]) })), r = 11.6 * GROUND_LAY.k
+  for (const b of bells) if (!done.some((n) => n.id === b.id)) {
+    const free = (n: Name) => !done.some((o) => (o.parts ?? [o.box]).some((q) => meet(q, n.box, 1))) && !bells.some((o) => o.id !== b.id && Math.hypot(Math.max(n.box.x0 - o.at[0], 0, o.at[0] - n.box.x1), Math.max(n.box.z0 - o.at[1], 0, o.at[1] - n.box.z1)) < r), word = list.find((w) => w.id === b.id)!.name
+    const found = [0, 4, -4, 8, -8, 12, -12, 16, -16].flatMap((dx) => [[word], two(word)].map((l) => put(b.id, l, b.at[0] + dx, b.at[1], size))).find(free); if (found) done.push(found)
+  }
+  return done
+}
 /** Every name of a floor, for the large plan: first those with a free place, then the others as near to their room as they lie on no other name, though it be across a wall. */
 export function namesOn(size: number, name: (z: ZoneId) => string, id: FloorId): Name[] {
   const done = fewNamesOn(size, name, id), taken = (n: Name) => meet(n.box, ARROW) || n.box.x0 < 2 || n.box.x1 > WIDE - 2 || n.box.z0 < 2 || n.box.z1 > HIGH - 2 || done.some((o) => (o.parts ?? [o.box]).some((q) => meet(q, n.box, 0.8)))

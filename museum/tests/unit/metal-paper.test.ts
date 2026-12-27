@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { LANGS, load } from '../../src/metal/i18n/core'
-import { ENGLISH } from '../../src/metal/i18n/core'
+import { en } from '../../src/metal/i18n/en'
 import { MAP_STYLE } from '../../src/metal/ui/mapStyle'
 import { ARROW, beneath, fewNamesOn, HIGH, layOf, namesOn, near, on, PAPER, wallsOn, WIDE } from '../../src/metal/ui/paper2d'
 import { GROUND, PLACES, RIM } from '../../src/metal/ui/plan2d'
@@ -35,18 +35,19 @@ test('on the large plan every room of a floor has its name, inside the sheet and
   } }
   assert.deepEqual(wrong, [])
 })
-test('on the small map a name lies on no other and across no wall, and the halls and bells keep theirs', async () => {
+test('on the small map a name lies on no other and across no wall but its own, and every bell has its name in every language', async () => {
   const wrong: string[] = []
-  for (const { id: lang } of LANGS) { const v = await load(lang), short = (z: ZoneId) => (`map.short.${z}` in ENGLISH ? v.t(`map.short.${z}` as never) : (v.room(z)?.name ?? NAMES[z]).replace(/^The /, '')); for (const size of [8.6, 4.6]) for (const floor of FLOORS) {
+  for (const { id: lang } of LANGS) { const v = await load(lang), short = (z: ZoneId) => (`map.short.${z}` in en ? v.t(`map.short.${z}` as never) : (v.room(z)?.name ?? NAMES[z]).replace(/^The /, '')); for (const size of [8.6, 4.6]) for (const floor of FLOORS) {
     const all = fewNamesOn(size, short, floor), walls = wallsOn(floor)
-    if (lang === 'en') { const must = floor === GROUND ? PLAN.bells.map((b) => b.id) : PLACES[floor].filter((p) => !['treasury', 'drawers', 'steps', 'gong'].includes(p.id)).map((p) => p.id); const out = must.filter((z) => !all.some((n) => n.id === z)); if (out.length) wrong.push(`${size} ${floor}: ${out} stay out`) }
+    if (lang === 'en' || floor === GROUND) { const must = floor === GROUND ? PLAN.bells.map((b) => b.id) : PLACES[floor].filter((p) => !['treasury', 'drawers', 'steps', 'gong'].includes(p.id)).map((p) => p.id); const out = must.filter((z) => !all.some((n) => n.id === z)); if (out.length) wrong.push(`${lang} ${size} ${floor}: ${out} stay out`) }
     all.forEach((a, i) => {
       if (!inFrame(a.box) || meet(a.box, ARROW)) wrong.push(`${lang} ${floor}: ${a.id} leaves the sheet`)
       for (const b of all.slice(i + 1)) if ((a.parts ?? [a.box]).some((p) => (b.parts ?? [b.box]).some((q) => meet(p, q)))) wrong.push(`${lang} ${size} ${floor}: ${a.id} on ${b.id}`)
       if (a.curve) return
       const at: Record<string, number> = {}; let n = 0; a.lines.forEach((l, k) => { const w = widthOf(l, size) / 2, z = a.box.z0 + (k + 0.5) * LEAD * size; for (let x = a.x - w + 0.8; x <= a.x + w - 0.8; x++) for (const dz of [-0.3, 0, 0.3]) { const ids = walls.filter((q) => q.out.holds(x, z + dz * size)).map((q) => q.id); n++; const on = ids.includes(a.id) ? 'own' : ids[0] ?? 'rock'; at[on] = (at[on] ?? 0) + 1 } })
       // between a landing and its flight there is a joint of a few centimetres
-      if (Math.max(at.own ?? 0, at.rock ?? 0) < n * 0.9) wrong.push(`${lang} ${size} ${floor}: ${a.id} lies on ${JSON.stringify(at)}`)
+      const bell = floor === GROUND && PLAN.bells.some((b) => b.id === a.id), own = at.own ?? 0, rock = at.rock ?? 0
+      if (bell ? (own < n * 0.3 && rock < n * 0.9) || Object.keys(at).some((z) => z !== a.id && PLAN.bells.some((b) => b.id === z)) : Math.max(own, rock) < n * 0.9) wrong.push(`${lang} ${size} ${floor}: ${a.id} lies on ${JSON.stringify(at)}`)
     })
   } }
   assert.deepEqual(wrong, [])
