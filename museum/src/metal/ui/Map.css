@@ -20,7 +20,7 @@
 /* the marks are those of every map; only their edges are told in pixels, because each floor is drawn to its own scale */
 .mm :is(.st-dot, .st-do, .st-other) { vector-effect: non-scaling-stroke; } .mm .st-dot { stroke-width: .8px; } .mm .st-do { stroke-width: 1.5px; } .mm .st-other { stroke-width: 1.1px; } .mm .st-dot[data-hot] { fill: var(--accent); stroke-width: 1.6px; }
 .mm[data-kind='full'] :is(.st-dot, .st-do) { pointer-events: all; cursor: pointer; } .mm[data-kind='full'] :is(.st-dot, .st-do):hover { stroke: var(--ink); }
-.mm .mm-name { dominant-baseline: central; stroke-width: .28em; transition: opacity .3s; } .mm-slab[data-far] .mm-name { opacity: 0; }
+.mm .mm-name { dominant-baseline: central; stroke: #fdf9f1; stroke-width: .42em; transition: opacity .3s; } .mm-slab[data-far] .mm-name { opacity: 0; }
 .mm-me > svg { position: absolute; left: 0; top: 0; width: 30.6cqw; height: 30.6cqw; translate: -50% -50%; overflow: visible; } .mm[data-kind='full'] .mm-me > svg { width: 21.4cqw; height: 21.4cqw; }
 .mm-north { position: absolute; left: 0; top: 0; width: 11.7%; pointer-events: none; }
 .mm-shut { position: absolute; left: 50%; bottom: 13%; translate: -50% 0; margin: 0; padding: .28em .9em .32em; max-width: 78%; border-radius: 999px; background: var(--niello); color: #f6dfa6; box-shadow: 0 0 0 1px #d9ae58, 0 2px 8px rgb(0 0 0 / .4); font: 600 clamp(10.5px, 3.3cqw, 15px)/1.25 var(--font-ui); text-align: center; white-space: nowrap; pointer-events: none; }
