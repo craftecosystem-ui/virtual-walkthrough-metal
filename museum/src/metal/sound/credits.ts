@@ -1,4 +1,5 @@
 import type { Key } from '../i18n/en'
+import { HOURS_OPEN } from '../sky/sun'
 import type { ZoneId } from '../world/base'
 
 const DOI = 'https://doi.org/10.57756/', BEATE = 'Beate Pomberger'
@@ -19,4 +20,4 @@ export const SOUND_CREDITS: SoundCredit[] = [
   { title: 'Sound recordings of original Avar pellet bells from the Rippl-Rónai Museum Kaposvár', by: BEATE, year: 2025, url: DOI + 'hkqxxz', parts: [{ of: 'Pellet bells from Kaposvár 33, graves 18 and 43', as: word('heard.small') }] },
   { title: 'Sound recordings of Roman bells and Early Middle Age pellet bells and bells kept in the Savaria Museum Szombathely', by: BEATE, year: 2024, url: DOI + 'jgyabs', parts: [{ of: 'Bells RK 5438013 and RK 543806', as: word('heard.small') }] },
 ]
-export const MADE_HERE: Key[] = ['heard.wind', 'sound.flames', 'sound.steps']
+export const MADE_HERE: Key[] = ['heard.wind', 'sound.flames', 'sound.steps', ...(HOURS_OPEN ? (['heard.crickets'] as Key[]) : [])]
