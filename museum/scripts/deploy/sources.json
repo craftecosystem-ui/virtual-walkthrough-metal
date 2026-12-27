@@ -21,7 +21,7 @@
     "crown": { "bake": "460a50e", "form": "warm2", "expose": 0, "zip": "8289a1d8c6e7d65d6ec69bbd1e7bfcb290a78776ae6acaf724553233d51bedc8", "skins": "98f1d350976201c3e7b329ce1d7becdc406d1613bc13e95d9d08e48d30b0a1a2" },
     "fire": { "bake": "caa2140", "expose": 0, "zip": "99a956250c2e211b1c857218a6c46a4f494a233bed02a7d6c8156c2c3f0e67ed", "skins": "26a9ff8092f6890775b33fcf8ef394be8c0e37a66fe51317db4a7135e03cf12e" },
     "gong": { "bake": "458734c", "expose": 0, "zip": "32dee9f793a79dee778819e94b5bc4b842785c5ccbd43f74a08292d4d90de2f4" },
-    "gold": { "bake": "2f74940", "expose": 0, "zip": "f2b96623b3307b5429b30176633f029562f4c8a0f13c049b76c1b35ecb5d3e41", "skins": "b58e22f4cb3059471345da59d1cbc6b7076d3a399e451d035e0f06bfe9dc6cb1" },
+    "gold": { "bake": "2f74940", "form": "porch2", "expose": 0, "zip": "973055123758aacee37cdbc961120fc0d2c452eada91ae63ad3ee160a998c19e", "skins": "b58e22f4cb3059471345da59d1cbc6b7076d3a399e451d035e0f06bfe9dc6cb1" },
     "mouth-up-east": { "bake": "6deb5ea", "expose": 0, "zip": "ed8f4e552c3e6cfd55111453e3166d8a9bb13fd4372717100afca71d03700175", "skinsOf": "mouth-up-9dfc062", "skins": "c261a682c21eeacb00e9dd0eeb80591be35bfc1eea241d14239541f728de2a24" },
     "mouth-up-west": { "bake": "6deb5ea", "expose": 0, "zip": "73a859d5df80532c7fa2769aa8d9ec8a557aef5f363d3dd880c43c9bc6a57c76", "skinsOf": "mouth-up-9dfc062", "skins": "c261a682c21eeacb00e9dd0eeb80591be35bfc1eea241d14239541f728de2a24" },
     "body-up-east": { "bake": "b41f90d", "expose": 0, "zip": "187d39c08f045364a61d87a5c8e2897953e0411d187ae8788f7426c22fc4c191", "skinsOf": "flights-50ac3cb", "skins": "cf9988584bafe9681126149cc780175164877402dd807d2fa2cb9ee81710de89" },
