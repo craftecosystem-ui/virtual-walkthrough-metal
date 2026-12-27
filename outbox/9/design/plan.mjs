@@ -214,6 +214,10 @@ const FLOWS = [[14, -34.7638, 19.7502, 0.09], [15, -34.7745, 19.3867, 0.1], [16,
 FLOWS.forEach(([n, x, z, r]) => { const left = n < 23 || n > 31; stand('mouth', 'bronze', `bronze-${n}`, [x, z], r, { on: `bronze-flow-${left ? 'left' : 'right'}`, ...(left && n !== 34 && n !== 35 && { sacred: true }) }) })
 // Bidri 12: the old huqqa base on the maker's table; scenes/rooms/add/bidri.py puts it into the finished bell
 stand('mouth', 'bidri', 'bidri-12', [27.5552, -14.735], 0.12, { on: 'bidri-table' })
+// Copper 13 and 14 on the coppersmith's bank, the left one coming in, and 15 on a bracket high on the wall; scenes/rooms/copper/group.py builds them, scenes/rooms/add/copper.py puts them into the finished bell
+stand('mouth', 'copper', 'copper-13', [-6.1874, 35.1889], 0.21, { on: 'copper-bank' })
+stand('mouth', 'copper', 'copper-14', [-7.4722, 35.2551], 0.25, { on: 'copper-bank' })
+stand('mouth', 'copper', 'copper-15', [-19.1448, 44.1755], 0.24, { sacred: true }) // its foot at 4.75 m
 // Silver 12 to 23: bowls, pieces and a plate on one table, the new moon laid down; scenes/rooms/add/silver.py puts it into the finished bell
 for (const [n, x, z, r] of [[12, 29.5473, 11.0402, 0.08], [13, 29.4599, 11.3667, 0.08], [14, 29.9721, 10.9264, 0.09], [15, 29.8308, 11.2486, 0.09], [16, 31.3227, 11.606, 0.08], [17, 30.8845, 11.2478, 0.095], [18, 31.1252, 11.4089, 0.09], [19, 31.465, 11.7886, 0.035], [20, 31.5551, 11.9328, 0.03], [21, 29.1426, 11.2766, 0.06], [22, 29.0351, 11.4775, 0.09], [23, 30.4078, 11.1159, 0.11]]) stand('mouth', 'silver', `silver-${n}`, [x, z], r, { on: 'silver-table' })
 for (let k = 0; k < 6; k++) stand('mouth', 'round', `round-${k + 1}`, at(O, 17.2, 30 + k * 60), 0.8)

@@ -9,7 +9,7 @@ One line for each room of the plan. It is brought up to date with every room tha
 | Room | Newest bake | Works in the bake | Missing |
 |---|---|---|---|
 | Gold | `gold-2f74940`, with the skins `gold-2f74940-skins`. 235,638 triangles near, at most 145,498 in one view; 33,036 far, to be made fewer when its outside is next touched | 11 | none |
-| Copper | `copper-6ee3cbb` | 11 | none |
+| Copper | `copper-6ee3cbb-group`: the bake with a coppersmith's bank and a high bracket put in, whose vessels are modelled for the museum; with the skins `copper-6ee3cbb-skins`. 161,657 triangles near, 30,184 far | 11, and 3 of the group | none |
 | Brass | `brass-aa2724c`, with the panoramas `brass-aa2724c-panoramas` | 11 | none |
 | Thread | `thread-7bdfe11-round-check-open`, with the skins `thread-7bdfe11-check-open-skins` | 15 | none |
 | Bidri | `bidri-abd9947-group`: the bake with a maker's table put in; with the skins `bidri-abd9947-skins`. 115,376 triangles near | 12 | none |
@@ -54,7 +54,7 @@ the light that the lamps themselves send to the metal of the room; light thrown 
 | Room | Lamps | In `beams`, mirrored | In the panoramas | Kept out | Lost | Lost lamps |
 |---|---|---|---|---|---|---|
 | Gold | 141 in the list | 68 | not reckoned | not reckoned | not reckoned | the list is in the bake's own `room.json`; four lamps more (132, 133, 137, 138) light only works that were too dark |
-| Copper | 198 | 151 | 18 | 79 % | 0 | use the list `rooms/copper/beams-6ee3cbb.json` (183 lamps): the last three light only three dark works, reckoned and still to be seen in near pictures |
+| Copper | 198 | 151 | 18 | 79 % | 0 | use the list `rooms/copper/beams-6ee3cbb.json` (202 lamps): three light only three dark works, reckoned and still to be seen in near pictures; the lamps of the group stand at its end |
 | Brass | 88 | 76 | 0 | 0.2 % | 0 | use the list `rooms/brass/beams-aa2724c.json`: six lamps on three pale works are weaker; not yet seen in the program |
 | Thread | 167 | 167 | 0 | 0 | 0 | |
 | Bidri | 77 | 66 | 0 | 39 % in the bake before the table | 0 | use the list `rooms/bidri/beams.json`: nine lamps more for the maker's table, and six that differ for the pandan, the guard and the Wade Cup; the table top does not mirror the lamps (`gleam` .03) |
