@@ -40700,6 +40700,82 @@
      "turned"
     ]
    }
+  },
+  {
+   "id": "7d84c5a0",
+   "model": "7d84c5a0e4d04eba904d49a4c55a978f",
+   "title": "Golden ox at rest",
+   "titleAsGiven": null,
+   "room": "lip",
+   "spot": 3,
+   "where": "as placed",
+   "stand": "lip-3",
+   "height": 0.5396,
+   "width": 0.4969,
+   "depth": 1.1,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: length 1.10 m",
+   "sizeNote": "The page tells no size. The size is an estimate from like pieces.",
+   "sacred": true,
+   "worship": true,
+   "game": false,
+   "weapon": false,
+   "rest": "lies on its own base",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 0.7 times its size at 0.6 m, 0.35 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "3Dystopia",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/7d84c5a0e4d04eba904d49a4c55a978f",
+   "record": null,
+   "date": null,
+   "place": "Nepal",
+   "material": null,
+   "unknown": [
+    "date",
+    "material",
+    "holder",
+    "number",
+    "size on the page"
+   ],
+   "note": "The page of the 3D model does not tell whether it is Nandi, the bull of Shiva. So it is treated as an image made for worship, and nobody walks above it.",
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/7d84c5a0.far.glb",
+     "triangles": 9794,
+     "bytes": 297504
+    },
+    "near": {
+     "file": "web/pieces/7d84c5a0.glb",
+     "triangles": 110000,
+     "bytes": 2274216
+    },
+    "full": {
+     "file": "web/pieces/7d84c5a0.full.glb",
+     "triangles": 150586,
+     "bytes": 5061308
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
   }
  ]
 }
