@@ -759,7 +759,7 @@
 {"level":"fire","room":"fire-east","id":"making-5","x":10.062,"z":7.909,"r":0.5,"floor":-9,"on":"tree-2"},
 {"level":"fire","room":"fire-east","id":"making-6","x":8.628,"z":8.817,"r":0.5,"floor":-9,"on":"tree-2"},
 {"level":"fire","room":"fire-east","id":"making-7","x":10.421,"z":-11.444,"r":0.12,"floor":-9,"on":"tree-1"},
-{"level":"fire","room":"fire-east","id":"field-smithy","x":4.892,"z":-18.119,"r":0.42,"floor":-9},
+{"level":"fire","room":"fire-east","id":"field-smithy","x":4.892,"z":-18.119,"r":0.42,"floor":-9},{"level":"field","room":"field-hall-north","id":"field-hall-west-1","x":-2.95,"z":-18.4,"r":0.5,"floor":20.8},
 {"level":"fire","room":"fire-hall-north","id":"fire-engine","x":-2.1,"z":-18.2,"r":1.29,"floor":-9,"long":3.23,"turn":90},
 {"level":"lip","room":"lip-east","id":"lip-1","x":24.262,"z":-58.574,"r":0.6,"floor":15.4},
 {"level":"lip","room":"lip-east","id":"lip-2","x":58.574,"z":-24.262,"r":0.6,"floor":15.4},
