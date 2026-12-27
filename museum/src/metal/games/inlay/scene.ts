@@ -22,7 +22,7 @@ const SHOTS = { bench: { from: [0, 1, 0.6] as V, at: [0, BED + 0.006, 0] as V, w
 function bright(r: THREE.WebGLRenderer): THREE.Texture {
   const s = new THREE.Scene(), g = new THREE.BoxGeometry(), made: THREE.Material[] = [], pane = (c: string, k: number, p: V, z: V) => { const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); made.push(m.material); m.position.set(...p); m.scale.set(...z); s.add(m) }
   // a dim room with tall windows, bright and narrow, with dark wall between: silver that leans or turns goes from one into the other
-  pane('#2c2622', 0.62, [0, 0, 0], [22, 14, 22]); pane('#d9c8ac', 0.75, [0, -6.7, 0], [19, 0.2, 19]); for (const [x, k] of [[-7.4, 3], [-3.7, 4.2], [0.2, 2.6], [4, 3.8], [7.6, 2.2]]) pane(x > 2 ? '#e6ecff' : '#fff0dc', k, [x, 5.2, -9], [1.5, 5.6, 0.2]); for (const x of [-5, 0.5, 5.5]) pane('#fff0dc', 2.2, [x, 6.7, -2], [1.5, 0.2, 7]); for (const x of [-6, -1.5, 4]) pane('#ffe6c8', 2.6, [x, 2.8, 9.5], [1.7, 4.4, 0.2]); for (const z of [-4, 0.5, 5]) { pane('#ffdcb0', 3.4, [-9.7, 3.2, z], [0.2, 5, 1.6]); pane('#c4d4ff', 2.6, [9.7, 3.2, z], [0.2, 5, 1.6]) }
+  pane('#2c2622', 0.62, [0, 0, 0], [22, 14, 22]); pane('#d9c8ac', 0.75, [0, -6.7, 0], [19, 0.2, 19]); for (const [x, k] of [[-7.4, 3], [-3.7, 4.2], [0.2, 2.6], [4, 3.8], [7.6, 2.2]]) pane(x > 2 ? '#e6ecff' : '#fff0dc', k, [x, 5.2, -9], [1.5, 5.6, 0.2]); for (const x of [-5.4, -2.7, 0.2, 2.9, 5.6]) pane('#fff0dc', 2.1, [x, 6.7, -2.4], [1.25, 0.2, 7.6]); for (const x of [-6, -1.5, 4]) pane('#ffe6c8', 2.6, [x, 2.8, 9.5], [1.7, 4.4, 0.2]); for (const z of [-4, 0.5, 5]) { pane('#ffdcb0', 3.4, [-9.7, 3.2, z], [0.2, 5, 1.6]); pane('#c4d4ff', 2.6, [9.7, 3.2, z], [0.2, 5, 1.6]) }
   const p = new THREE.PMREMGenerator(r), t = p.fromScene(s, 0.02).texture; p.dispose(); g.dispose(); made.forEach((m) => m.dispose()); return t
 }
 let latest: BenchScene | null = null
@@ -110,7 +110,7 @@ export class BenchScene {
   private feed() { this.look_.feed(this.wash, this.filed, this.paste, this.black) }
 
   /* ---- where things are */
-  private arrange() { const end = this.step === 'shut'; this.stage.scene.environment = this.airs[end ? 1 : 0]; this.bench.visible = !end; this.box.visible = end; this.vise.visible = LINE.has(this.step) || this.step === 'file'; if (end) this.sprungs.visible = false }
+  private arrange() { const end = this.step === 'shut'; this.stage.scene.environment = this.airs[end || this.step === 'oil' ? 1 : 0]; this.bench.visible = !end; this.box.visible = end; this.vise.visible = LINE.has(this.step) || this.step === 'file'; if (end) this.sprungs.visible = false }
   view_(now = false) {
     const s = this.stage, end = this.step === 'shut', card = end && s.inset.x ? Math.min(0.42, 190 / s.h) : 0, o = end ? SHOTS.end : SHOTS.bench, f = 2 * Math.tan((s.camera.fov * Math.PI) / 360), d = Math.max((o.wide / f) * (s.h / s.open.w), (o.tall / f / (1 - card)) * (s.h / s.open.h)), at = v(o.at[0], o.at[1] - (card / 2) * (o.tall / (1 - card)), o.at[2]), from = v(...o.from).normalize().multiplyScalar(d).add(at)
     if (now || this.go >= 1) { this.eye.from.copy(from); this.eye.at.copy(at) } else { const k = ease(this.go); this.eye.from.lerpVectors(this.was.from, from, k); this.eye.at.lerpVectors(this.was.at, at, k) } s.camera.position.copy(this.eye.from); s.camera.lookAt(this.eye.at)
