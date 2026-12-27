@@ -1,9 +1,9 @@
-import { polar, type Pt } from '../world/outline'
+import { arc, polar, type Pt } from '../world/outline'
 import { FLOORS, GONG, NAMES, PART, PLAN, zoneNamed, THE_GONG, type ZoneId } from '../world/plan'
 
 export type FloorId = 'crown' | 'lamp' | 'sky' | 'body' | 'voice' | 'field' | 'market' | 'house' | 'mouth' | 'fire'
 export type Pose = [x: number, z: number, yaw: number, pitch: number, y: number]
-export interface Place { key: string; id: ZoneId; d: string; open: boolean; pose?: Pose }
+export interface Place { key: string; id: ZoneId; d: string; /** its outlines in metres: every room of it, and the holes in them */ rings: Pt[][]; open: boolean; pose?: Pose }
 export interface Frame { x: number; z: number; r: number }
 export interface Sheet { x: number; z: number; w: number; h: number }
 
@@ -15,7 +15,7 @@ export const RIM: readonly { id: FloorId; reach: number; near: number; sheet: Sh
 export const GROUND: FloorId = 'mouth'
 export const FLOOR = Object.fromEntries(RIM.map((f) => [f.id, f])) as Record<FloorId, (typeof RIM)[number]>
 const O: Pt = [0, 0], LEVELS = PLAN.order.map((id) => ({ id: id as FloorId, y: FLOORS[id] }))
-const plateOf = (level: string): FloorId => (level === 'lip' ? 'mouth' : (level as FloorId))
+export const plateOf = (level: string): FloorId => (level === 'lip' ? 'mouth' : (level as FloorId))
 const edge = Object.fromEntries(LEVELS.map(({ id }) => [id, Math.max(...PLAN.rooms.filter((r) => r.level === id).flatMap((r) => r.p.map(([x, z]) => Math.hypot(x, z))))])) as Record<FloorId, number>
 
 const south = ([x, z]: Pt) => z > 0 && Math.abs(Math.atan2(x, z)) < 0.148
@@ -32,16 +32,16 @@ export function frameOf(id: FloorId, near: boolean, at: { x: number; z: number }
 const n1 = (n: number) => Math.round(n * 10) / 10
 const path = (p: readonly Pt[]) => `M${p.map(([x, z]) => `${n1(x)} ${n1(z)}`).join('L')}Z`
 const turn = (p: readonly Pt[]) => p.reduce((s, [x, z], i) => { const [a, b] = p[(i + 1) % p.length]; return s + x * b - a * z }, 0)
-const holed = (p: readonly Pt[], hole?: readonly Pt[]) => path(p) + (hole ? path(turn(p) * turn(hole) > 0 ? [...hole].reverse() : hole) : '')
+const holed = (p: readonly Pt[], hole?: readonly Pt[]): Pt[][] => [[...p], ...(hole ? [turn(p) * turn(hole) > 0 ? [...hole].reverse() : [...hole]] : [])]
 const ringed = (r: number) => `M${-r} 0a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`
 const leg = (from: string, side: string, a: number, b: number) => {
   const l = PLAN.legs.find((q) => q.from === from && q.side === side); if (!l) return null
   const n = l.line.length - 1, part = l.line.slice(Math.round(a * n), Math.round(b * n) + 1), w = l.wide / 2 + 0.3
-  return path([...part.map(([az, , r]) => polar(O, r + w, az)), ...[...part].reverse().map(([az, , r]) => polar(O, r - w, az))])
+  return [[...part.map(([az, , r]) => polar(O, r + w, az)), ...[...part].reverse().map(([az, , r]) => polar(O, r - w, az))]]
 }
 
 function places(id: FloorId): Place[] {
-  const parts = new Map<string, Place>(), add = (zone: ZoneId, open: boolean, d: string, pose?: Pose) => { const key = `${zone}${open ? '' : '-shut'}`, was = parts.get(key); if (was) was.d += d; else parts.set(key, { key, id: zone, d, open, ...(pose ? { pose } : {}) }) }
+  const parts = new Map<string, Place>(), add = (zone: ZoneId, open: boolean, rings: Pt[][], pose?: Pose, d = rings.map(path).join('')) => { const key = `${zone}${open ? '' : '-shut'}`, was = parts.get(key); if (was) { was.d += d; was.rings.push(...rings) } else parts.set(key, { key, id: zone, d, rings: [...rings], open, ...(pose ? { pose } : {}) }) }
   const below = PLAN.order[PLAN.order.indexOf(id) - 1], foot = PLAN.legs.find((l) => l.from === id)?.line[0][2] ?? PLAN.legs.find((l) => l.to === id)!.line.at(-1)![2]
   const landing = (end: 'north' | 'south'): Pose | undefined => { if (id === GROUND) return undefined; const [x, z] = polar(O, foot, end === 'south' ? 181.5 : 1.5); return [n1(x), n1(z), end === 'south' ? 270 : 90, 0, FLOORS[id]] }
   for (const side of ['west', 'east'] as const) for (const [from, a, b, end] of [[id, 0.03, 0.47, side === 'west' ? 'south' : 'north'], [below, 0.53, 0.97, side === 'west' ? 'north' : 'south']] as const) {
@@ -50,7 +50,7 @@ function places(id: FloorId): Place[] {
   }
   const rooms = PLAN.rooms.filter((r) => plateOf(r.level) === id && !r.ramp && r.id !== 'span-south').sort((a, b) => (a.level === 'lip' ? 0 : 1) - (b.level === 'lip' ? 0 : 1))
   for (const r of rooms) { const end = r.level !== 'lip' && r.way ? /-(north|south)$/.exec(r.id)?.[1] : undefined; add(zoneNamed(r.name), PART(r.id), holed(r.level === 'lip' ? r.p.filter((q) => !south(q)) : r.p, r.hole), end ? landing(end as 'north' | 'south') : undefined) }
-  if (THE_GONG.stops.some((s) => s.id === id)) add('gong', true, ringed(GONG.edge))
+  if (THE_GONG.stops.some((s) => s.id === id)) add('gong', true, [arc(O, GONG.edge, 0, 360, 120).slice(0, -1)], undefined, ringed(GONG.edge))
   return [...parts.values()]
 }
 export const PLACES = Object.fromEntries(RIM.map((f) => [f.id, places(f.id)])) as Record<FloorId, Place[]>

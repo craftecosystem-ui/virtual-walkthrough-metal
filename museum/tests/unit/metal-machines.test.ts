@@ -40,7 +40,7 @@ test('while the Fire waits, or where its bed is bare, no prompt, click, list, ma
   assert.equal(machinesShown().length, 8); const m = MACHINES[0], slot = SLOT_BY_ID[m.id]
   try { notBuilt([m.zone]); assert.ok(closed(m.zone)); assert.deepEqual(machinesShown(), []); assert.ok(!thingShown(m.id)); assert.deepEqual(stopsOf([m.id], PIECES, round), []) } finally { notBuilt([]) }
   try { slot.bare = true; assert.ok(!thingShown(m.id)); assert.equal(machinesShown().length, 7) } finally { delete slot.bare }
-  for (const f of ['engine/walkto.ts', 'ui/session.ts', 'ui/Sheets.tsx', 'ui/Map.tsx', 'tour/stops.ts']) assert.match(src(f), /machinesShown\(\)/, f)
+  for (const f of ['engine/walkto.ts', 'ui/session.ts', 'ui/Sheets.tsx', 'ui/mapParts.ts', 'tour/stops.ts']) assert.match(src(f), /machinesShown\(\)/, f)
   assert.match(src('ui/session.ts'), /out\.station && !thingShown\(out\.station\)/)
 })
 test('a walk of the curators can stop at a machine, and tells its words whole in one language', () => {
