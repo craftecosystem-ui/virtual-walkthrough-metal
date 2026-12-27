@@ -22,7 +22,9 @@ export function ringDue(at = now()): number | null { const r = rings.find((q) =>
 
 /** Seen by no camera. */
 const NOWHERE = new THREE.Layers(); NOWHERE.disableAll()
-interface Part { m: THREE.Mesh; rest: THREE.Material; moved: THREE.RawShaderMaterial }
+/** No leaf leaves its place by more metres. */
+const AWAY = 0.8
+interface Part { m: THREE.Mesh; rest: THREE.Material; moved: THREE.RawShaderMaterial; /** Around the shape at rest, and around all places a leaf swings to. */ round: THREE.Sphere; wide: THREE.Sphere }
 /** Swaps the skins of leaves and horns for their moving twins while a wave runs, and back. At rest nothing of this is drawn: the room has the programs and the picture it had. */
 export class Waves {
   readonly u = { uWave: { value: Array.from({ length: MANY }, () => new THREE.Vector4(-1, 0, 0, 0)) } }
@@ -40,10 +42,11 @@ export class Waves {
       moved = raw(rest.vertexShader, rest.fragmentShader, { ...(rest.uniforms as Uniforms), ...this.u, uAnswer: { value: k } }, { defines: { ...rest.defines, WAVES: '' }, side: rest.side, alphaToCoverage: rest.alphaToCoverage }); moved.userData = { ...rest.userData }
       this.twins.set(rest, moved); const e = new THREE.Mesh(m.geometry, moved); e.visible = false; e.raycast = () => {}; this.early.add(e)
     }
-    this.parts.push({ m, rest, moved }); if (this.on) this.put(this.parts[this.parts.length - 1], true)
+    const g = m.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); const known = this.parts.find((p) => p.m.geometry === g), round = known?.round ?? g.boundingSphere!, wide = known?.wide ?? new THREE.Sphere(round.center.clone(), round.radius + AWAY)
+    this.parts.push({ m, rest, moved, round, wide }); if (this.on) this.put(this.parts[this.parts.length - 1], true)
   }
   private put(p: Part, on: boolean) {
-    p.m.material = on ? p.moved : p.rest; p.m.frustumCulled = !on
+    p.m.material = on ? p.moved : p.rest; p.m.geometry.boundingSphere = on ? p.wide : p.round
     for (const c of p.m.children) if (c.name === DEEP) { if (on && c.layers !== NOWHERE) { c.userData.layers = c.layers; c.layers = NOWHERE } else if (!on && c.userData.layers) { c.layers = c.userData.layers as THREE.Layers; delete c.userData.layers } } // a depth drawn beforehand would stand where the leaf hung; the copy of a cut-out skin shares its layers with the skin, so they are changed for others and never emptied
   }
   step(at = now()) {
