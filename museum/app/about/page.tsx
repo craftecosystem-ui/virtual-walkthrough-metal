@@ -7,7 +7,7 @@ import { Foot, Head } from '../Frame'
 
 export const metadata: Metadata = { title: 'About this museum', description: 'What the great bell is, what stands in it, who shared the works, and what is not known.', alternates: { languages: { en: '/about', hi: '/about?lang=hi', bn: '/about?lang=bn' } } }
 
-const PARTS: Key[] = ['about.idea', 'about.works', 'about.unknown', 'about.sacred', 'about.sound', 'about.part']
+const PARTS: Key[] = ['about.idea', 'about.works', 'about.unknown', 'about.sacred', 'about.sound']
 
 export default async function AboutPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { lang: q } = await searchParams, lang = isLang(q) ? q : 'en', rows = await pageValues(), marks = marksFor(rows), w = await load(lang, rows), { t } = w

@@ -5,7 +5,7 @@ name: proof of works
 on:
   push:
     branches: ['proof/**']
-    paths: ['.github/workflows/proof.yml', 'museum/scripts/look/proof.mjs', 'museum/scripts/look/proof.json']
+    paths: ['.github/workflows/proof.yml', 'museum/scripts/look/proof.mjs', 'museum/scripts/look/proof.json', 'museum/scripts/look/again.json']
   workflow_dispatch:
 
 permissions:
@@ -18,7 +18,6 @@ concurrency:
 
 env:
   NEXT_TELEMETRY_DISABLED: 1
-  ROOMS: '' # nothing: all that are there
 
 defaults:
   run:
@@ -60,11 +59,15 @@ jobs:
 
   proof:
     needs: lay
-    name: the works that are not proven yet, ${{ matrix.part }}
+    name: the works that are not proven yet, ${{ matrix.of.part }}
     strategy:
       fail-fast: false
       matrix:
-        part: ['1-5', '2-5', '3-5', '4-5', '5-5'] # the works, shared out
+        of: # each room whole on one machine; a machine that failed is started again alone
+          - { part: one, rooms: 'round silver thread', tier: medium }
+          - { part: two, rooms: 'lamp sky', tier: medium }
+          - { part: three, rooms: 'house field voice', tier: medium }
+          - { part: four, rooms: 'round lamp', tier: high }
     runs-on: macos-15
     timeout-minutes: 170
     steps:
@@ -101,16 +104,16 @@ jobs:
           nohup npm run start -- -p 3000 > start.log 2>&1 &
           for i in $(seq 1 60); do curl -fsS -o /dev/null http://localhost:3000/ && exit 0; sleep 2; done
           cat start.log; exit 1
-      - run: node scripts/look/proof.mjs draw http://localhost:3000 "$RUNNER_TEMP/out"
+      - run: node scripts/look/proof.mjs draw http://localhost:3000 "$RUNNER_TEMP/out" ${{ matrix.of.tier }}
         env:
-          PART: ${{ matrix.part }}
+          ROOMS: ${{ matrix.of.rooms }}
           CHROME_PATH: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
       - if: always()
         run: tail -n 30 start.log
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: proof-${{ matrix.part }}
+          name: proof-${{ matrix.of.part }}
           path: ${{ runner.temp }}/out
           if-no-files-found: ignore
           retention-days: 14

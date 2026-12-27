@@ -25,7 +25,7 @@ test('a file that is not the one that was drawn stops everything', () => {
 })
 test('a work is entered with its sums and measures, and only out of a run that drew it', () => {
   const dims = { w: 1, h: 2, d: 3, triangles: 9, bytes: 8, fine: [1, 1, 1] }, { id, stand, from, zip, sha256, files } = line, told = [{ id, stand, from, zip, sha256, files, dims }], rows = [{ id: 'one', slot: 'iron-1', height: 1, real: 1 }], was = { ...dims, bytes: 4, points: [1] }
-  const now = entered({ proven: [], dims: { one: was }, pieces: rows }, told, 5, ['one']); assert.deepEqual(now.proven, [line]); assert.deepEqual(now.dims.one, dims, 'points of the older file go'); assert.equal(now.pieces[0].height, 2)
+  const lists = { proven: [], dims: { one: was }, pieces: rows }, now = entered(lists, told, 5, ['one'], { one: [2] }); assert.deepEqual(now.proven, [line]); assert.deepEqual(now.dims.one, { ...dims, points: [2] }); assert.throws(() => entered(lists, told, 5, ['one']), /seated by its points/, 'points of an older file are never lost in silence'); assert.equal(now.pieces[0].height, 2)
   assert.equal(entered({ ...now }, told, 6, ['one']).proven.length, 1); assert.throws(() => entered({ proven: [], dims: {}, pieces: rows }, told, 5, ['two']), /not drawn/)
 })
 test('a stand without a proven work stays empty, and a room with fewer than half of its works stays closed', () => {

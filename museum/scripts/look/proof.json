@@ -69,5 +69,6 @@
  { "from": "metal-works-2", "zip": "round-23-draw.zip", "sha256": "0315baf786ccda8887c085124fe3ded0aae7eb9ec267493580f112bffbb3bf07" },
  { "from": "metal-works-2", "zip": "market-21-draw.zip", "sha256": "93cfcd0daf2bdfba8cacc50bcc11d32d342c41370123e3f7f20878a296669933" },
  { "from": "metal-works-2", "zip": "lip-22-draw.zip", "sha256": "880872573ad35682232e7f06549e34b5146838c8e56073ffbbc0dce827f69eff" },
- { "from": "metal-works-2", "zip": "thread-22-draw.zip", "sha256": "8d11cfe9c6e16416b8639e2ecd52148b32174009ad00398f02437087c2f8ae78" }
+ { "from": "metal-works-2", "zip": "thread-22-draw.zip", "sha256": "8d11cfe9c6e16416b8639e2ecd52148b32174009ad00398f02437087c2f8ae78" },
+ { "from": "metal-works-2", "zip": "silver-4b-draw.zip", "sha256": "d4c17e294364a77f93cd6326a22237bdd62895203c5689c5f0e7fe66843983cf" }
 ]

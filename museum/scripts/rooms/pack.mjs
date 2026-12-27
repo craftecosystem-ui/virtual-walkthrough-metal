@@ -42,7 +42,7 @@ const has = (f) => fs.existsSync(path.join(dir, f)), change = {}, sizes = {}, ur
 const META = path.join(here, '../../src/metal'), table = (f) => JSON.parse(fs.readFileSync(path.join(META, f), 'utf8')), choice = JSON.parse(fs.readFileSync(path.join(here, 'captures.json'), 'utf8'))[id], faults = faultsOf(dir, room, want('skins'), worksOf(table('world/collection.json'), table('content/dims.json')), choice, table('world/beside.json')); faults.push(...heldFaults(room.stands ?? {}, table('world/rests.json'))); if (faults.length) { console.log(`${id} is NOT packed:\n- ${faults.join('\n- ')}`); process.exit(1) }
 if (room.captures) room.captures = capsOf(room, choice)
 if (has('people.json')) room.skins[JSON.parse(fs.readFileSync(path.join(dir, 'people.json'), 'utf8')).skin] ??= {}
-for (const [k, v] of Object.entries(JSON.parse(fs.readFileSync(path.join(here, 'added.json'), 'utf8'))[id] ?? {})) room[k] = k === 'polished' && room[k] ? { ...v, ...room[k] } : room[k] ?? v
+for (const [k, v] of Object.entries(JSON.parse(fs.readFileSync(path.join(here, 'added.json'), 'utf8'))[id] ?? {})) room[k] = room[k] && (k === 'polished' || (k === 'outer' && room[k].of === v.of)) ? { ...v, ...room[k] } : room[k] ?? v
 if (room.radial) { room.stands = radial(room.stands, room.radial, table('world/drawn.json').stands); delete room.radial }
 room.stands = poised(room.stands, room.enlarged); delete room.enlarged
 room.apart = isApart(room)

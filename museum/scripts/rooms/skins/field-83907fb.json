@@ -1,0 +1,23 @@
+{
+ "field-bold": {
+  "gleam": 0.01
+ },
+ "field-ear": {
+  "gleam": 0.01
+ },
+ "field-sheaf": {
+  "gleam": 0.05
+ },
+ "field-grain": {
+  "gleam": 0.08
+ },
+ "field-stem": {
+  "gleam": 0.1
+ },
+ "field-iron": {
+  "gleam": 0.15
+ },
+ "field-temper": {
+  "gleam": 0.55
+ }
+}

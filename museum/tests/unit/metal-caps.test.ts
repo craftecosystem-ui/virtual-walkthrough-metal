@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict'
-import fs from 'node:fs'
 import { test } from 'node:test'
 import { capFaults, capOf, capsOf, pairOf, thirdOf, type Cap } from '../../src/metal/engine/caps'
 import { LOOK } from '../../src/metal/engine/metal'
@@ -8,7 +7,7 @@ type V3 = [number, number, number]
 const axis: [number, number] = [14.6185, 35.2922], RAD = Math.PI / 180
 const from = (az: number, r: number, y: number): V3 => [axis[0] + r * Math.sin(az * RAD), y, axis[1] - r * Math.cos(az * RAD)]
 const one = { file: 'cap-1.npy', at: [axis[0], 3, axis[1]] as V3 }, two = { file: 'cap-2.npy', at: from(45, 7.6, 3.4) }
-const gold = (JSON.parse(fs.readFileSync(new URL('../../scripts/rooms/captures.json', import.meta.url), 'utf8')) as Record<string, Record<string, { parts?: string[]; turns?: boolean }>>).gold
+const gold = { 'cap-2.npy': { parts: ['hem', 'night', 'dome', 'panel'], turns: true } }
 const room = { hull: { axis }, skins: { hem: {}, night: {}, dome: {}, panel: {}, drops: {}, floor: {} }, captures: [one, two] }
 
 test('one panorama serves every skin, and nothing is mixed', () => { for (const caps of [[], [one]]) { assert.equal(capOf(caps, 'night'), 0); assert.equal(pairOf(caps), -1) } })

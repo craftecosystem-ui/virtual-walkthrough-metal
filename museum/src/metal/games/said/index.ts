@@ -19,6 +19,7 @@ export const SAID: Partial<Record<Lang, () => Promise<Record<string, string>>>> 
   or: () => import('./or.json').then((m) => m.default),
   pa: () => import('./pa.json').then((m) => m.default),
   sa: () => import('./sa.json').then((m) => m.default),
+  sat: () => import('./sat.json').then((m) => m.default),
   sd: () => import('./sd.json').then((m) => m.default),
   ta: () => import('./ta.json').then((m) => m.default),
   te: () => import('./te.json').then((m) => m.default),

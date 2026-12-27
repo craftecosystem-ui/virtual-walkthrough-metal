@@ -19,6 +19,7 @@ export const MORE: Partial<Record<AltLang, () => Promise<Given>>> = {
   or: () => import('./or.json').then((m) => m.default as Given),
   pa: () => import('./pa.json').then((m) => m.default as Given),
   sa: () => import('./sa.json').then((m) => m.default as Given),
+  sat: () => import('./sat.json').then((m) => m.default as Given),
   sd: () => import('./sd.json').then((m) => m.default as Given),
   ta: () => import('./ta.json').then((m) => m.default as Given),
   te: () => import('./te.json').then((m) => m.default as Given),
