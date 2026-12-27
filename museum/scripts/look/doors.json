@@ -30,6 +30,17 @@
   "fov": 84
  },
  {
+  "room": "crossings",
+  "name": "iron-coming",
+  "x": -0.8,
+  "z": -28.4,
+  "y": 0,
+  "yaw": 66,
+  "pitch": 2,
+  "fov": 84,
+  "coming": "iron"
+ },
+ {
   "room": "lamp",
   "name": "landing",
   "x": 0,

@@ -22,7 +22,7 @@ import type { Files } from './helpers'
 import { Glass } from './glass'
 import { later, mayFetch } from './hold'
 import { BEYOND, faceNear, lightNear, panels, triangles } from './beyond'
-import { BEHIND, bronze, doorOf } from './door'
+import { BEHIND, bronze, doorOf, face, faced } from './door'
 import { builtAt, closet, dimmed, ends, inAir, leaves, LID, lid, plate, sized, unbuilt } from './shut'
 import { levelAt } from './foot'
 import { doorway, dusk, duskOf, dusky } from './dusk'
@@ -288,7 +288,7 @@ export class House {
     }
     const own = new Set(p.covers); for (const way of ends(P.LAYOUT.doors, own, (id) => own.has(id) || !this.built(id) || s.places.some((r) => r.covers.includes(id)), (id, x, z) => !!ROOM.get(id)?.holds(x, z))) {
       if (!dusky(way.from, way.to, (id) => OPEN_AIR.includes(ROOM.get(id)?.zone ?? 'link') || id.startsWith('cross-'))) continue; const c = doorway(way, ROOM.get(way.from)?.floor(...way.at) ?? 0, each); if (!c) continue
-      const m = duskOf(c, way.to, p.turn.clone().invert(), s.info.dusk); p.steps.push(m); p.root.add(m); m.updateMatrixWorld(true)
+      const m = faced(duskOf(c, way.to, p.turn.clone().invert(), s.info.dusk), way, ROOM.get(way.from)?.floor(...way.at) ?? 0, p.turn, this.given(p).uExpo as { value: number }, s.info.expose ?? 0.5); p.steps.push(m); p.root.add(m); m.updateMatrixWorld(true)
     }
     const { pit, sees } = s.info; if (pit !== undefined && sees?.length && !sees.some((id) => this.built(id))) { const r = P.SHAFT.r + P.SHAFT.wall; put(lid(r, pit), faceNear(walls, [r + 1, pit, 0], [0, -1, 0]), 'closed opening above', LID) }
   }
@@ -502,7 +502,7 @@ export class House {
     for (const s of this.suites) for (const p of s.places) {
       const on = s.state === 'here' && this.seen(s, p, sees, sight); const was = p.hid; p.hid = on && this.behind(s, eye); p.root.visible = on && !p.hid; if (on) s.seen = now; if (!on) { p.air.rest(); continue } if (p.root.visible && p.deep && this.turnWord % 10 === 0) sparing(p.deep, eye)
       this.swing(p, dt); this.pick(s, p, was && !p.hid); if (p.outer.length && s.info.hull) { local.copy(eye).applyMatrix4(p.light.uFrame.value as THREE.Matrix4); const n = beneath(s.info.hull, local.x, local.y, local.z) ? 0 : Infinity; for (const m of p.outer) m.geometry.setDrawRange(0, n) } if (p.folk) { const c = this.e.camera; this.view.setFromProjectionMatrix(this.seenBy.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)); p.folk.step(local.copy(eye), reach(this.e.post.scene.height || 720, c.fov), this.aloft(s) ? NOBODY : this.view) } if (!calm) p.motion?.tick(this.e.u.uTime.value as number); for (const c of p.coals) c.glow.copy(c.own).multiplyScalar(calm ? 1 : glowOf(c.by, this.e.u.uTime.value as number)); if (p.shake) { local.copy(eye).applyMatrix4(p.light.uFrame.value as THREE.Matrix4); if (calm) p.air.rest(); else { p.air.step(local.x, local.y, local.z, dt); p.shake.uTime.value += dt } p.air.write(p.shake.uVisitor.value, local.x, local.y, local.z) } if (p.sparks) p.sparks.visible = !calm; if (p.flames) { p.flames.visible = !this.aloft(s); if (s.id === 'outside') for (const f of p.flames.children) f.visible = !this.inside } p.glass?.step(this.e.held?.slot.id ?? null, dt); for (const t of p.tray) t.visible = docked && !own
-      for (const m of p.steps) if (m.userData.beyond) m.visible = this.halls; else if (m.userData.dusk) { const k = (m.material as THREE.RawShaderMaterial).uniforms.uDusk; k.value = dusk(k.value as number, this.suites.some((q) => q.state === 'here' && q.places.some((r) => r.covers.includes(m.userData.dusk as string))), dt, calm); m.visible = k.value > 0 }
+      for (const m of p.steps) if (m.userData.beyond) m.visible = this.halls; else if (m.userData.dusk) { const k = (m.material as THREE.RawShaderMaterial).uniforms.uDusk; k.value = dusk(k.value as number, this.suites.some((q) => q.state === 'here' && q.places.some((r) => r.covers.includes(m.userData.dusk as string))), dt, calm); m.visible = k.value > 0; const f = (m.material as THREE.RawShaderMaterial).uniforms.uFace; f.value = face(f.value as number, gong.state === 'moving', dt, calm) }
       if (p.wake) this.awake(s, p, local.copy(eye).applyMatrix4(p.light.uFrame.value as THREE.Matrix4), p.zones.has(get().zone), dt, calm)
       for (const g of p.gates) { const k = g.id ? gong.gateAt(g.id) : gong.state === 'moving' ? 0 : gong.gate; if (k === g.sunk) continue; g.sunk = k; g.node.visible = k < 0.985; g.node.matrix.copy(g.base).premultiply(new THREE.Matrix4().makeTranslation(0, -SUNK * k, 0)); g.node.updateMatrixWorld(true) }
       if (p.hinges.some((h) => !h.door)) { p.called = docked && hall ? p.called + dt : 0; const open = p.called > LEAVES_WAIT; if (open !== p.open) { p.open = open; tell({ k: 'leaves', open }) } }
