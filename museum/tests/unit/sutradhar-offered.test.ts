@@ -22,16 +22,18 @@ import { arrival } from '../../src/metal/world/before'
 import { PIECES } from '../../src/metal/world/collection'
 import { FRAMES } from '../../src/metal/world/frames'
 import { MOMENTS } from '../../src/metal/world/moments'
-import { SEES, STATIONS, ZONES } from '../../src/metal/world/plan'
+import { EVERY_STATION, SEES, STATIONS, ZONES } from '../../src/metal/world/plan'
 
 const row = (key: string, json: unknown, scope = 'museum') => ({ scope, key, json })
 const options = (g: keyof typeof SETTINGS, f: string) => ((SETTINGS[g].fields as unknown as Record<string, { options: [string, string][] }>)[f].options.map(([id]) => id))
+/** Joined, but its floor is not open yet. */
+const SHUT = new Set(EVERY_STATION.filter((s) => !STATIONS.includes(s)).map((s) => s.id))
 const ids = (l: readonly { id: string }[]) => l.map((x) => x.id)
 afterEach(() => { hold(undefined); stand({ room: undefined, lang: undefined, quality: undefined, exhibition: undefined }) })
 
 it('offers what the museum has, by its own names', () => {
   const same = (a: readonly string[], b: readonly string[], what: string) => assert.deepEqual([...a].sort(), [...b].sort(), what)
-  same(options('games', 'stamps'), ids(SEALS), 'seals'); same(options('walks', 'moments'), ids(MOMENTS), 'moments'); same(options('walks', 'photoPlaces'), ids(FRAMES), 'views'); same(options('rooms', 'order'), ids(ZONES), 'rooms'); same(options('languages', 'list'), ids(LANGUAGES), 'languages')
+  same(options('games', 'stamps').filter((k) => !SHUT.has(k)), ids(SEALS), 'seals'); same(options('games', 'stamps').filter((k) => EVERY_STATION.some((s) => s.id === k)), ids(EVERY_STATION.filter((s) => !s.waits)), 'places to play'); same(options('walks', 'moments'), ids(MOMENTS), 'moments'); same(options('walks', 'photoPlaces'), ids(FRAMES), 'views'); same(options('rooms', 'order'), ids(ZONES), 'rooms'); same(options('languages', 'list'), ids(LANGUAGES), 'languages')
   same(options('home', 'tips'), [...fs.readFileSync('src/metal/ui/Threshold.tsx', 'utf8').match(/const TIPS = (.*)/)![1].matchAll(/'(\w+)'/g)].map((m) => m[1]), 'tips')
   same(options('bazaar', 'categories'), ids(CATEGORIES), 'goods'); same(options('bazaar', 'orders'), ids(KINDS), 'orders'); same(options('bazaar', 'stones'), ids(STONES), 'materials'); same(options('bazaar', 'finishes'), ids(FINISHES), 'surfaces')
   same(options('home', 'cards'), ROOM_GROUPS.flat().map((r) => r.room), 'cards of rooms'); same(options('home', 'features'), ids(FEATURE_GROUPS.flat()), 'cards of features')

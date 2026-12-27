@@ -15,13 +15,14 @@ import { en } from '../../src/metal/i18n/en'
 import { LANGUAGES } from '../../src/metal/i18n/languages'
 import { NAMES } from '../../src/metal/world/base'
 import { PIECES } from '../../src/metal/world/collection'
-import { gongOf, layoutOf, PLAN, SLOT_BY_ID, WHOLE } from '../../src/metal/world/plan'
+import { EVERY_STATION, gongOf, layoutOf, PLAN, SLOT_BY_ID, WHOLE } from '../../src/metal/world/plan'
 import index from '../../public/rooms/index.json'
 import { NEAREST } from '../../src/metal/closer/scale'
 
 const cards = FEATURE_GROUPS.flat(), rooms = ROOM_GROUPS.flat(), taken = [...SHOTS, ...PANELS].map((s: { name: string }) => s.name), all = new Set(Object.keys(NAMES))
 const PACKED = { copper: { covers: ['copper'] }, bronze: { covers: ['bronze'], waits: true }, lamp: { covers: ['lamp-hall-south', 'lamp-west'] }, crown: { covers: ['crown'] }, outside: { covers: ['chain'] } }
 
+test('every joined game has its card on the home page', () => { for (const s of EVERY_STATION) if (s.kind === 'game' && s.id !== 'game-strike') assert.equal(cards.some((f) => f.game?.id === s.id), !s.waits, s.id) })
 test('there is a card only for a room a visitor may enter: packed, looked at and not closed', () => {
   const open = new Set(all), of = () => openRooms(PACKED, open).flat().map((c) => [c.room, c.zone, c.named])
   assert.deepEqual(of(), [['outside', 'chain', 'chain'], ['copper', 'copper', 'copper'], ['lamp', 'lamps', 'lamps'], ['crown', 'dancer', 'dancer']])
@@ -50,7 +51,7 @@ test('every row of cards is full from two cards on, however many rooms are open'
 })
 test('every card has a name and a line, and every line a card', () => {
   for (const r of rooms) { assert.ok(r.name || r.room in NAMES || r.room === 'outside', r.room); assert.ok(r.line ? en[r.line] : r.room in ENGLISH_PAGE.rooms, r.room) }
-  for (const f of cards) { const own = (ENGLISH_PAGE.features as Record<string, unknown>)[f.id]; assert.ok(Array.isArray(own) ? !f.title && !f.text : f.title && !!f.text !== (typeof own === 'string'), f.id) }
+  for (const f of cards) { if (f.game) { assert.ok(EVERY_STATION.some((s) => s.id === f.game!.id && s.name === f.game!.called && !s.waits), f.id); assert.ok(!f.title && !f.text); continue } const own = (ENGLISH_PAGE.features as Record<string, unknown>)[f.id]; assert.ok(Array.isArray(own) ? !f.title && !f.text : f.title && !!f.text !== (typeof own === 'string'), f.id) }
   assert.deepEqual(Object.keys(ENGLISH_PAGE.features).filter((k) => !cards.some((f) => f.id === k)), []); assert.deepEqual(Object.keys(ENGLISH_PAGE.rooms).filter((k) => !rooms.some((r) => r.room === k)), [])
   assert.equal(new Set([...rooms.map((r) => r.room), ...cards.map((f) => f.image)]).size, rooms.length + cards.length)
   assert.equal(new Set([...rooms.map((r) => r.room), ...cards.map((f) => f.id)]).size, rooms.length + cards.length, 'the curators choose the picture of a card by its name: a room and a feature may not share one')

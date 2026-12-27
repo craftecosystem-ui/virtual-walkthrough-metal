@@ -51,7 +51,7 @@ function Head({ num, eyebrow, title, lede, id }: { num: string; eyebrow: string;
 export default async function LandingPage({ searchParams }: Props) {
   const q = await searchParams // the diagnostics and old links open "/" with the museum's own switches
   if ('autostart' in q || 'object' in q || 'zone' in q || 'guided' in q || 'tour' in q) redirect(`/gallery?${new URLSearchParams(Object.entries(q).flatMap(([k, v]) => (Array.isArray(v) ? v.map((x): [string, string] => [k, x]) : [[k, v ?? ''] as [string, string]])))}`)
-  const { rows, langs, lang, tongue } = await spoken(q.lang), { t, room } = tongue, w = relaid(await pageWords(lang), frontWords(rows, lang)), marks = marksFor(rows)
+  const { rows, langs, lang, tongue } = await spoken(q.lang), { t, room, station } = tongue, w = relaid(await pageWords(lang), frontWords(rows, lang)), marks = marksFor(rows)
   const say = (s: string, v?: Vars) => fill(s, v, lang), num = (n: number, two = false) => new Intl.NumberFormat(bcp47(lang), { numberingSystem: languageOf(lang).digits, useGrouping: false, minimumIntegerDigits: two ? 2 : 1 }).format(n)
   const to = (path: string) => { const [at, more] = path.split('?'), all = [lang === 'en' ? '' : `lang=${lang}`, more].filter(Boolean).join('&'); return all ? `${at}?${all}` : at }
   const open = new Set<string>(roomsFor(rows).map((z) => z.id)), places = openRooms(ROOMS, open), home = homeFor(rows, lang, places, openFeatures(ROOMS, open, (n) => shot(n) !== null)), count = home.rooms.reduce((n, g) => n + g.of.length, 0)
@@ -60,7 +60,7 @@ export default async function LandingPage({ searchParams }: Props) {
   const ours = lang === 'en' ? texts : undefined, sub = ours?.subtitle && ours.subtitle !== SITE.defaultExhibitionSubtitle ? ours.subtitle : t('door.line'), title = ours?.title || t('entry.name'), film = home.film && HAVE.has('hero.webm') ? '/brand/landing/hero' : null, closing = home.own('crown') || (wayInto(ROOMS, open, 'crown') ? shot('crown') : HERO), first = home.sections.find((k) => NUMBERED.includes(k)), bazaar = home.bazaar && (await goods())
   const nameOf = (r: { name?: Parameters<typeof t>[0]; named: Parameters<typeof room>[0] }) => (r.name ? t(r.name) : room(r.named).name)
   const groupName = [w.spaces.groups[0], t('floor.mouth.line'), w.spaces.groups[1], w.spaces.groups[2]]
-  const saidOf = (f: Card): readonly [string, string] => { const own = (w.features as Record<string, string | readonly [string, string] | undefined>)[f.id]; return own && typeof own !== 'string' ? own : [f.title ? t(f.title) : '', f.text ? t(f.text) : (own ?? '')] }
+  const saidOf = (f: Card): readonly [string, string] => { if (f.game) { const s = station(f.game.id); return [s.name, s.line] } const own = (w.features as Record<string, string | readonly [string, string] | undefined>)[f.id]; return own && typeof own !== 'string' ? own : [f.title ? t(f.title) : '', f.text ? t(f.text) : (own ?? '')] }
   const over = {
     kicker: <p className="lp-hero__kicker">{t('entry.kicker')}</p>,
     text: <p className="lp-hero__sub">{sub}</p>,
