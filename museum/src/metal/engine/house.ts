@@ -19,7 +19,7 @@ import { Flames, smallFlames } from './flames'
 import type { Uniforms } from './glsl'
 import type { Files } from './helpers'
 import { Glass } from './glass'
-import { mayFetch } from './hold'
+import { later, mayFetch } from './hold'
 import { BEYOND, faceNear, lightNear, panels, triangles } from './beyond'
 import { builtAt, closet, DARK, dimmed, ends, inAir, keepsOf, leaves, LID, lid, plate, sized, unbuilt } from './shut'
 import { levelAt } from './foot'
@@ -469,7 +469,8 @@ export class House {
   stream(sees: readonly P.ZoneId[], sight: Seen | null = null) {
     const now = performance.now(), here = get().zone; this.pictures.stream(this.e.post.fade <= 0 ? 10 : 6); if (this.count && (this.calls++ % 30 || spares())) return
     const most = HOLD[this.e.tier] * MB, held = this.held, ahead = (s: Suite) => s.places.every((p) => !p.zones.has(here) && !this.seen(s, p, sees, sight))
-    const due = this.suites.filter((s) => s.state === 'away' && now - s.lost > 15000 && mayFetch(s.freed, ahead(s), held, most)).map((s) => ({ s, k: Math.min(...s.places.map((p) => this.rank(s, p, sees, sight, here))) })).filter((x) => x.k < 1030).sort((a, b) => a.k - b.k), next = standFirst(due, this.awaited)
+    const wait = later(this.suites, (s) => s.places.flatMap((p) => p.covers), (s) => Math.min(...s.places.map((p) => this.away(s, p))), (s) => s.places.some((p) => this.seen(s, p, sees, sight)))
+    const due = this.suites.filter((s) => s.state === 'away' && !wait.has(s) && now - s.lost > 15000 && mayFetch(s.freed, ahead(s), held, most)).map((s) => ({ s, k: Math.min(...s.places.map((p) => this.rank(s, p, sees, sight, here))) })).filter((x) => x.k < 1030).sort((a, b) => a.k - b.k), next = standFirst(due, this.awaited)
     if (this.count) { this.next.want((next ? [next, ...due.filter((x) => x !== next)] : due).flatMap(({ s }) => [...listsOf(s.info).map((l) => l.file), ...(s.info.crowd ? [s.info.crowd.file] : [])])); return } if (next) { void this.bring(next.s); return }
     this.next.want([])
     if (held < most) return

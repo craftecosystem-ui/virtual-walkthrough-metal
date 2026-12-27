@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { FLIGHTS, later } from '../../src/metal/engine/hold'
+import { PLAN } from '../../src/metal/world/plan'
+
+interface Part { id: string; covers: string[]; at: [number, number, number] }
+const flights = PLAN.rooms.filter((r) => r.ramp), middle = (r: (typeof flights)[number]): [number, number, number] => { const n = r.p.length, from = PLAN.floors[r.ramp!.from as keyof typeof PLAN.floors], to = PLAN.floors[r.ramp!.to as keyof typeof PLAN.floors]; return [r.p.reduce((s, q) => s + q[0], 0) / n, (from + to) / 2, r.p.reduce((s, q) => s + q[1], 0) / n] }
+const parts: Part[] = flights.map((r) => ({ id: r.id, covers: [r.id], at: middle(r) })), halls: Part[] = PLAN.rooms.filter((r) => !r.ramp).map((r) => ({ id: r.id, covers: [r.id], at: [r.p[0][0], 0, r.p[0][1]] }))
+const all = [...parts, ...halls], away = (eye: readonly number[]) => (q: Part) => Math.hypot(q.at[0] - eye[0], q.at[1] - eye[1], q.at[2] - eye[2]), covers = (q: Part) => q.covers
+
+test('wherever one stands, two flights come ahead of time, the nearest, and no hall waits', () => {
+  assert.ok(parts.length >= 16)
+  for (const f of parts) { const eye = [f.at[0], f.at[1] + 1, f.at[2]], l = later(all, covers, away(eye), () => false), come = parts.filter((q) => !l.has(q)); assert.equal(come.length, FLIGHTS); assert.ok(come.includes(f), f.id); assert.ok(halls.every((q) => !l.has(q))) }
+})
+test('a flight that can be seen is never left out', () => { const l = later(all, covers, away([0, 30, 0]), (q) => q.id.startsWith('voice-')); assert.ok(parts.filter((q) => q.id.startsWith('voice-')).every((q) => !l.has(q))); assert.equal(later(all, covers, away([0, 30, 0]), () => true).size, 0) })
+test('an archive that holds a hall as well as its stairs is no flight', () => assert.equal(later([1, 2, 3, 4], () => ['house-east', 'house-up-east'], (q) => q, () => false).size, 0))
+test('the house asks this before it fetches a room', () => assert.match(readFileSync('src/metal/engine/house.ts', 'utf8'), /!wait\.has\(s\) && now - s\.lost > 15000 && mayFetch\(/))
