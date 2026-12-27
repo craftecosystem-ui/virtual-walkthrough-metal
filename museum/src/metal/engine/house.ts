@@ -72,7 +72,7 @@ interface Suite { paned?: Uint8Array | null; apart?: Apart; shades?: Record<stri
 
 const RAD = Math.PI / 180, FACE: ((s: number, t: number) => V3)[] = [(s, t) => [1, -t, -s], (s, t) => [-1, -t, s], (s, t) => [s, 1, t], (s, t) => [s, -1, -t], (s, t) => [s, -t, 1], (s, t) => [-s, -t, -1]]
 const SHARP: Record<Tier, number> = { low: 4, medium: 8, high: 8 }
-export const OUT_OF_DOORS: readonly P.ZoneId[] = ['link', 'chain', 'cymbals']
+export const OUT_OF_DOORS: readonly P.ZoneId[] = ['link', 'chain', 'cymbals', 'carillon', 'bazaar']
 
 function painted(colour: (d: V3, rough: number) => V3, size = 32) {
   const level = (n: number, rough: number) => FACE.map((f) => {
