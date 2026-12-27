@@ -16,7 +16,7 @@ import { WORK_FS } from '../../src/metal/engine/metal'
 import { FILM } from '../../src/metal/engine/post'
 
 /** Groups with a line for every text there is. */
-const TEXTS = ['words']
+const TEXTS = ['words', 'front']
 const root = path.resolve(import.meta.dirname, '../..')
 const groups = Object.entries(SETTINGS) as unknown as [keyof typeof SETTINGS, { fields: Record<string, { built: unknown; kind: string }> }][]
 const files = (d: string): string[] => fs.readdirSync(path.join(root, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(`${d}/${e.name}`) : /\.tsx?$/.test(e.name) ? [`${d}/${e.name}`] : []))

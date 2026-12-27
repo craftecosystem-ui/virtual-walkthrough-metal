@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { test } from 'node:test'
-import { DOING } from '../../app/landing/cards'
+import { FEATURE_GROUPS } from '../../app/landing/cards'
 import { FILM_STOPS } from '../../src/metal/content/film'
 import { STOPS, placesFor, stopsOf } from '../../src/metal/tour/stops'
 import { PIECES } from '../../src/metal/world/collection'
@@ -21,6 +21,6 @@ test('no picture that is made to be shared, and no film, draws it; the photograp
   assert.match(src('scripts/look/home.mjs'), /works\.forShow = true/); const at = P.SLOT_BY_ID['silver-11']; for (const k of FILM_STOPS) assert.ok(Math.hypot(k.p[0] - at.x, k.p[2] - at.z) > 40, `the film passes at ${k.t} s`)
 })
 test('neither the home page nor a game names it', () => {
-  assert.ok(DOING.every((d) => !ROOM_ONLY.some((id) => JSON.stringify(d).includes(id)))); const l = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? l(`${d}/${f.name}`) : [`${d}/${f.name}`]))
+  assert.ok(FEATURE_GROUPS.flat().every((d) => !ROOM_ONLY.some((id) => JSON.stringify(d).includes(id)))); const l = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? l(`${d}/${f.name}`) : [`${d}/${f.name}`]))
   for (const f of l('src/metal/games').filter((f) => /\.tsx?$/.test(f))) { assert.doesNotMatch(src(f), /world\/collection|\/pieces\//, `${f}: a game that takes works of the collection has to leave out ROOM_ONLY`); for (const id of ROOM_ONLY) assert.ok(!src(f).includes(id), f) }
 })

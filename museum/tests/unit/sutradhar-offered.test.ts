@@ -5,12 +5,14 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { afterEach, it } from 'node:test'
+import { FEATURE_GROUPS, ROOM_GROUPS } from '../../app/landing/cards'
+import { ENGLISH_PAGE, relaid as pageRelaid, SAID } from '../../app/landing/words'
 import { ENGLISH, langsOffered, LANGS, relaid } from '../../src/metal/i18n/core'
 import { LANGUAGES } from '../../src/metal/i18n/languages'
 import { ALL, fitting, offerOf } from '../../src/metal/market/offer'
 import { CATEGORIES, FINISHES, KINDS, STONES, TALL } from '../../src/metal/market/types'
 import { hold, setting, SETTINGS, stand } from '../../src/metal/sutradhar/settings'
-import { bazaarAsks, bazaarOpen, homeFor, roomsFor, stationsFor, worksFor } from '../../src/metal/sutradhar/pages'
+import { bazaarAsks, bazaarOpen, frontWords, homeFor, roomsFor, stationsFor, worksFor } from '../../src/metal/sutradhar/pages'
 import { arriveAt, closed, inOpenRooms, inOrder, offered, onDays, roomsShown, stationsShown } from '../../src/metal/sutradhar/shown'
 import { placesFor, recordingAt, STOPS, stopsOf, wordsAt } from '../../src/metal/tour/stops'
 import { SEALS, sealsShown, stamp } from '../../src/metal/ui/passport'
@@ -32,6 +34,7 @@ it('offers what the museum has, by its own names', () => {
   same(options('games', 'stamps'), ids(SEALS), 'seals'); same(options('walks', 'moments'), ids(MOMENTS), 'moments'); same(options('walks', 'photoPlaces'), ids(FRAMES), 'views'); same(options('rooms', 'order'), ids(ZONES), 'rooms'); same(options('languages', 'list'), ids(LANGUAGES), 'languages')
   same(options('home', 'tips'), [...fs.readFileSync('src/metal/ui/Threshold.tsx', 'utf8').match(/const TIPS = (.*)/)![1].matchAll(/'(\w+)'/g)].map((m) => m[1]), 'tips')
   same(options('bazaar', 'categories'), ids(CATEGORIES), 'goods'); same(options('bazaar', 'orders'), ids(KINDS), 'orders'); same(options('bazaar', 'stones'), ids(STONES), 'materials'); same(options('bazaar', 'finishes'), ids(FINISHES), 'surfaces')
+  same(options('home', 'cards'), ROOM_GROUPS.flat().map((r) => r.room), 'cards of rooms'); same(options('home', 'features'), ids(FEATURE_GROUPS.flat()), 'cards of features')
   const panel = fs.readFileSync('src/metal/ui/Panel.tsx', 'utf8'), from = panel.indexOf('export const ENTRIES'), entries = [...panel.slice(from, panel.indexOf('\n]', from)).matchAll(/^ {2}\{ id: '(\w+)'/gm)].map((m) => m[1])
   // light and lamp are offered once the hours are open (sky/sun.ts)
   same(options('map', 'menu'), entries.filter((e) => !['tour', 'staff', 'help', 'light', 'lamp'].includes(e)), 'entries of the panel')
@@ -40,7 +43,7 @@ it('is the very same museum while nothing is set', () => {
   assert.equal(stationsShown(), STATIONS); assert.equal(sealsShown(), SEALS); assert.equal(onDays(PIECES), PIECES); assert.equal(inOrder(PIECES), PIECES); assert.equal(inOpenRooms(PIECES), PIECES); assert.equal(worksFor(PIECES, []), PIECES); assert.equal(stationsFor(STATIONS, []), STATIONS)
   assert.deepEqual(roomsShown(), ZONES); assert.deepEqual(roomsFor([]), ZONES); for (const z of ZONES) { assert.equal(closed(z.id), false); assert.deepEqual(arriveAt(z.id), arrival(z.id)) }
   assert.deepEqual(walksOffered('en'), []); assert.equal(relaid(ENGLISH, [], 'en'), ENGLISH); assert.equal(langsOffered([]), LANGS)
-  assert.deepEqual(homeFor([], 'en'), { news: null, picture: '', parts: ['kicker', 'text', 'go', 'facts'], walk: true }); assert.ok(bazaarOpen([]) && bazaarAsks([]))
+  { const { number, own, rooms, features, ...home } = homeFor([], 'en', ROOM_GROUPS, FEATURE_GROUPS); assert.deepEqual(home, { news: null, picture: '', film: true, parts: ['kicker', 'text', 'go', 'facts'], sections: ['about', 'spaces', 'experience', 'visit', 'access', 'partners', 'closing'], watch: true, walk: true, bazaar: true }); assert.deepEqual([rooms.map((g) => g.of), features.map((g) => g.of), own('copper'), number('access')], [ROOM_GROUPS, FEATURE_GROUPS, '', 5]) } assert.ok(bazaarOpen([]) && bazaarAsks([]))
   assert.deepEqual(offerOf({ categories: [], orders: [], stones: [], finishes: [], tallest: setting('bazaar', 'tallest'), promise: '', asks: true }), ALL); assert.equal(ALL.tallest, TALL.max)
 })
 it('closes a room with all that is in it, and what lies behind it', () => {
@@ -77,15 +80,27 @@ it('makes a walk of the curators from rooms, stops and works, and tells of each'
 it('has no button, key or seal for what is not offered', () => {
   hold([row('walks.on', false), row('walks.film', false), row('visitors.photo', false), row('visitors.comments', false), row('games.passport', false)])
   for (const e of ['guide', 'film', 'photo', 'book', 'passport']) assert.equal(offered(e), false, e); assert.ok(offered('works') && offered('todo')); assert.equal(stamp('iron'), false)
-  assert.equal(homeFor([row('walks.on', false)], 'en').walk, false); assert.deepEqual(homeFor([row('home.sections', ['facts', 'text'])], 'en').parts, ['facts', 'text']); assert.equal(bazaarAsks([row('bazaar.on', false)]), false)
+  assert.equal(homeFor([row('walks.on', false)], 'en', [], []).walk, false); assert.deepEqual(homeFor([row('home.sections', ['facts', 'text'])], 'en', [], []).parts, ['facts', 'text']); assert.equal(bazaarAsks([row('bazaar.on', false)]), false)
+})
+it('leaves parts, cards and buttons of the home page out, or puts them in another order', () => {
+  const rows = [row('walks.film', false), row('games.passport', false), row('bazaar.on', false), row('home.cards', ['gold', 'outside']), row('home.page', ['visit', 'about']), row('home.features', ['photo', 'film', 'bell'])], home = homeFor(rows, 'en', ROOM_GROUPS, FEATURE_GROUPS)
+  assert.deepEqual(home.rooms.map((g) => [g.key, g.of.map((r) => r.room)]), [[null, ['gold', 'outside']]]); assert.deepEqual(home.features.map((g) => ids(g.of)), [['photo', 'bell']])
+  assert.deepEqual([home.sections, home.watch, home.bazaar, home.number('about')], [['visit', 'about'], false, false, 2]); assert.ok(!ids(homeFor(rows.slice(1, 2), 'en', [], FEATURE_GROUPS).features.flatMap((g) => g.of)).includes('passport'))
+  assert.deepEqual([homeFor([row('home.picture', '/media/a.webp')], 'en', [], []).film, homeFor([row('home.film', false)], 'en', [], []).film], [false, false])
+  const bell = [ROOM_GROUPS[1].slice(0, 1)]; assert.deepEqual(homeFor([], 'en', bell, []).rooms.map((g) => g.key), [0]); assert.deepEqual(homeFor([row('home.cards', ['gold'])], 'en', bell, []).rooms, [], 'a room that is not open has no card')
 })
 it('puts up a notice from its first day to its last', () => {
-  const rows = [row('home.news', 'Open till ten'), row('home.newsFrom', '2027-01-10'), row('home.newsUntil', '2027-01-12')], on = (d: string) => !!homeFor(rows, 'en', d).news
+  const rows = [row('home.news', 'Open till ten'), row('home.newsFrom', '2027-01-10'), row('home.newsUntil', '2027-01-12')], on = (d: string) => !!homeFor(rows, 'en', [], [], d).news
   assert.deepEqual(['2027-01-09', '2027-01-10', '2027-01-12', '2027-01-13'].map(on), [false, true, true, false])
 })
 it('lays the curators’ words over the museum’s and leaves the rest', () => {
   const now = relaid(ENGLISH, [row('words.door.enter', 'Come in', 'museum;lang:en'), row('rooms.name', 'Iron', 'room:iron')], 'en')
   assert.equal(now.text['door.enter'], 'Come in'); assert.equal(now.text['walk.title'], ENGLISH.text['walk.title']); assert.equal(now.rooms.iron!.name, 'Iron'); assert.equal(now.rooms.iron!.line, ENGLISH.rooms.iron.line)
+})
+it('lays the curators’ words over the home page and leaves the rest', () => {
+  const rows = [row('front.about.title', 'Another title', 'museum;lang:en'), row('front.picture.copper', '/media/a.webp')]
+  assert.equal(pageRelaid(ENGLISH_PAGE, frontWords([], 'en')), ENGLISH_PAGE); const now = pageRelaid(ENGLISH_PAGE, frontWords(rows, 'en')); assert.equal(now.about.title, 'Another title'); assert.equal(now.about.body, ENGLISH_PAGE.about.body); assert.deepEqual(frontWords(rows, 'hi'), {})
+  assert.equal(homeFor(rows, 'hi', ROOM_GROUPS, FEATURE_GROUPS).own('copper'), '/media/a.webp'); assert.ok(SAID.length > 80)
 })
 it('takes no order for what is not offered', () => {
   const o = offerOf({ categories: ['gift'], orders: ['vessel'], stones: ['silver', 'brass'], finishes: [], tallest: 100, promise: 'Ask us.', asks: true })

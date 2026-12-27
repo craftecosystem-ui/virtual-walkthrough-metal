@@ -1,25 +1,38 @@
-/** The rooms and the things to do on the opening page, in the order one meets them. Words: the `card.` and `do.` lines of the dictionaries. Pictures: public/brand/landing. */
-import type { Key } from '../../src/metal/i18n/core'
-import type { ZoneId } from '../../src/metal/world/base'
-import { LAYOUT } from '../../src/metal/world/plan'
+/** What the home page shows and in what order: its rooms and its features, group by group. Which rooms are open, ./rooms.ts says. Pictures: public/brand/landing, taken by scripts/look/home.mjs. Sutradhar reads this file without the engine. */
+import type { Key } from '../../src/metal/i18n/en'
+import type { FeatureId, PageWords } from './words'
 
-/** `room`: the packed room it shows (public/rooms/index.json). A wide one takes two columns. */
-export interface Card { room: string; line: Key; /** Where the packed room holds several of the plan's rooms: its name for all of them. */ name?: Key; wide?: boolean }
-export const CARDS: readonly Card[] = [
-  { room: 'copper', line: 'card.copper', wide: true }, { room: 'bronze', line: 'card.bronze' }, { room: 'brass', line: 'card.brass' }, { room: 'thread', line: 'card.thread', wide: true },
-  { room: 'iron', line: 'card.iron' }, { room: 'bidri', line: 'card.bidri' }, { room: 'silver', line: 'card.silver' }, { room: 'gold', line: 'card.gold', wide: true }, { room: 'fire', line: 'card.fire' },
-  { room: 'house', line: 'card.house' }, { room: 'market', line: 'card.market', name: 'floor.market' }, { room: 'voice', line: 'card.voice', name: 'floor.voice' }, { room: 'body', line: 'card.body', name: 'card.name.body' }, { room: 'sky', line: 'card.sky', name: 'floor.sky' }, { room: 'lamp', line: 'card.lamp', name: 'card.name.lamp' }, { room: 'crown', line: 'card.crown', name: 'floor.crown' },
+/** A card for each packed room (public/rooms/index.json). `name`: where the packed room holds several of the plan's rooms, its name for all of them. `line`: a text of the dictionaries; those without one have it in words.ts. */
+export interface RoomCard { room: string; name?: Key; line?: Key; /** its name in Sutradhar's lists */ called: string }
+/** Rooms, in the order one meets them. */
+export const ROOM_GROUPS: readonly (readonly RoomCard[])[] = [
+  [{ room: 'outside', called: 'The Chain' }, { room: 'round', called: 'The Round' }, { room: 'fire', line: 'card.fire', called: 'The Fire' }],
+  [
+    { room: 'copper', line: 'card.copper', called: 'The Copper Bell' }, { room: 'bronze', line: 'card.bronze', called: 'The Bronze Bell' }, { room: 'brass', line: 'card.brass', called: 'The Brass Bell' }, { room: 'thread', line: 'card.thread', called: 'The Thread Bell' },
+    { room: 'iron', line: 'card.iron', called: 'The Iron Bell' }, { room: 'bidri', line: 'card.bidri', called: 'The Bidri Bell' }, { room: 'silver', line: 'card.silver', called: 'The Silver Bell' }, { room: 'gold', line: 'card.gold', called: 'The Gold Bell' },
+  ],
+  [
+    { room: 'house', line: 'card.house', called: 'The House' }, { room: 'market', line: 'card.market', name: 'floor.market', called: 'Market' }, { room: 'field', line: 'card.field', name: 'floor.field', called: 'Field' }, { room: 'voice', line: 'card.voice', name: 'floor.voice', called: 'Voice' },
+    { room: 'body', line: 'card.body', name: 'card.name.body', called: 'The Body' }, { room: 'sky', line: 'card.sky', name: 'floor.sky', called: 'Sky' },
+  ],
+  [{ room: 'lamp', line: 'card.lamp', name: 'card.name.lamp', called: 'The Lamp' }, { room: 'crown', line: 'card.crown', name: 'floor.crown', called: 'The Dancer' }],
 ]
-/** Taken from the running museum. One whose picture is not `taken` yet is left out, and one that belongs to a `zone` while that is closed. */
-export const DOING: readonly { id: string; name: Key; line: Key; taken?: boolean; zone?: ZoneId }[] = [
-  { id: 'f-bell', name: 'do.bell', line: 'do.bell.line', taken: true }, { id: 'f-sound', name: 'do.sound', line: 'do.sound.line', taken: true }, { id: 'f-games', name: 'do.games', line: 'do.games.line', taken: true, zone: 'fire' },
-  { id: 'f-map', name: 'do.map', line: 'do.map.line' }, { id: 'f-languages', name: 'do.languages', line: 'do.languages.line', taken: true }, { id: 'f-night', name: 'do.night', line: 'do.night.line' },
+export interface Card { id: FeatureId; image: string; /** title and text, where the dictionaries have them already; else words.ts has them */ title?: Key; text?: Key; /** the packed rooms it needs: while one of them is closed there is no card */ rooms?: readonly string[]; /** only with the hours of the day (sky/sun.ts) */ hours?: true; link?: { href: string; say: keyof Pick<PageWords['exp'], 'startFilm' | 'takeTour'> } }
+export const FEATURE_GROUPS: readonly (readonly Card[])[] = [
+  [
+    { id: 'bell', image: 'f-bell', title: 'do.bell', text: 'do.bell.line', rooms: ['outside'] }, { id: 'sound', image: 'f-sound', title: 'do.sound', text: 'do.sound.line' },
+    { id: 'india', image: 'f-india', title: 'panel.india', rooms: ['outside'] }, { id: 'gong', image: 'f-gong', title: 'gong.title', rooms: ['round', 'lamp'] },
+  ],
+  [
+    { id: 'film', image: 'f-film', link: { href: '/gallery?autostart&tour', say: 'startFilm' } }, { id: 'guide', image: 'f-guide', link: { href: '/gallery?autostart&guided', say: 'takeTour' } },
+    { id: 'map', image: 'f-map', title: 'do.map', text: 'do.map.line' }, { id: 'headset', image: 'f-headset' },
+  ],
+  [
+    { id: 'piece', image: 'f-piece' }, { id: 'closer', image: 'f-closer' }, { id: 'games', image: 'f-games', title: 'do.games', text: 'do.games.line', rooms: ['fire'] },
+    { id: 'passport', image: 'f-passport', title: 'pass.title' },
+  ],
+  [{ id: 'night', image: 'f-night', title: 'do.night', text: 'do.night.line', hours: true }, { id: 'views', image: 'f-views', title: 'frame.title' }, { id: 'photo', image: 'f-photo' }],
 ]
-export const doingFor = (open: ReadonlySet<string>) => DOING.filter((d) => d.taken && (!d.zone || open.has(d.zone)))
-/** A packed room names the rooms of the plan it covers; a visitor goes to their zones. */
-const ZONE_OF: ReadonlyMap<string, ZoneId> = new Map(LAYOUT.rooms.map((r) => [r.id, r.zone]))
-interface Packed { covers?: string[]; waits?: boolean }
-/** The cards of the rooms a visitor may enter in this version, each with the first room of the plan one can go to there. One that waits for its first look has no card, nor one the curators have closed. */
-export function cardsFor(rooms: Readonly<Record<string, Packed>>, open: ReadonlySet<string>): (Card & { zone: ZoneId })[] {
-  return CARDS.flatMap((c) => { const r = rooms[c.room]; if (!r || r.waits) return []; const zone = (r.covers ?? []).map((id) => ZONE_OF.get(id)).find((z) => z !== undefined && open.has(z)); return zone ? [{ ...c, zone }] : [] })
-}
+/** How many of a row's cards are broader, so that every row is full: rooms stand four to a row and a broad one takes two places; features three to a row, and two broad ones fill one. The first are the broad ones. */
+export const broadRooms = (n: number) => Math.min(n, (4 - (n % 4)) % 4)
+export const broadFeatures = (n: number) => Math.min(n, [0, 4, 2][n % 3]!)

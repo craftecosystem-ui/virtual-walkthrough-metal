@@ -110,7 +110,7 @@ async function rowsOf(db: Db): Promise<Row[]> {
   return rows.flatMap((r) => (LINES.has(r.key) ? [{ scope: r.scope, key: r.key, json: parsed(db, r.json) }] : []))
 }
 /** Lines that only the server needs; the walk is not sent them. */
-const INWARD = /^(search\.|home\.(?!tips$)|bazaar\.order$|visitors\.(countingDays|commentsHeld)$)/
+const INWARD = /^(search\.|front\.|home\.(?!tips$)|bazaar\.order$|visitors\.(countingDays|commentsHeld)$)/
 const forWalk = (rows: Row[] | undefined) => rows?.filter((r) => !INWARD.test(r.key))
 /** What the curators have set, for the walk. undefined: the switch is off, or Sutradhar's tables did not answer, and the museum is as it was made. */
 export async function valuesFor(db: Db, env: Record<string, string | undefined> = process.env): Promise<Row[] | undefined> {

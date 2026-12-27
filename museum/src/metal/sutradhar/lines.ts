@@ -170,8 +170,12 @@ export const SETTINGS = {
     newsFrom: bare('date', 'Notice from', 'at once', 'The first day, in India.'),
     newsUntil: bare('date', 'Notice until', 'it is taken away', 'The last day, in India.'),
     newsLink: bare('link', 'The notice leads to', 'nowhere'),
-    picture: picture('Picture of the home page', 'the great bell at dusk'),
-    sections: list('What stands on the page, and in what order', [['kicker', 'The line under the name'], ['text', 'The text'], ['go', 'The two buttons'], ['facts', 'The three facts']], 'all, as made', 'The name of the museum and the way in always stay.'),
+    picture: picture('Picture at the top', 'the great bell at dusk'),
+    film: yes('Film at the top', true, 'Another picture at the top stands there without the film.'),
+    sections: list('What stands over the picture, and in what order', [['kicker', 'The small line'], ['text', 'The text'], ['go', 'The two buttons'], ['facts', 'The three facts']], 'all, as made', 'The name of the museum and the way in always stay.'),
+    page: list('Sections, and their order', [['about', 'About'], ['spaces', 'Rooms'], ['experience', 'What one can do'], ['visit', 'How to visit'], ['access', 'For everyone'], ['partners', 'Partners'], ['closing', 'The end']], 'all, as made'),
+    cards: list('Cards of rooms, and their order', [['outside', 'The Chain'], ['round', 'The Round'], ['fire', 'The Fire'], ['copper', 'The Copper Bell'], ['bronze', 'The Bronze Bell'], ['brass', 'The Brass Bell'], ['thread', 'The Thread Bell'], ['iron', 'The Iron Bell'], ['bidri', 'The Bidri Bell'], ['silver', 'The Silver Bell'], ['gold', 'The Gold Bell'], ['house', 'The House'], ['market', 'Market'], ['field', 'Field'], ['voice', 'Voice'], ['body', 'The Body'], ['sky', 'Sky'], ['lamp', 'The Lamp'], ['crown', 'The Dancer']], 'all, in their groups', 'A room that is not open has no card.'),
+    features: list('Cards of what one can do, and their order', [['bell', 'The great bell'], ['sound', 'Striking a bell'], ['india', 'Map of India'], ['gong', 'The gong'], ['film', 'The film'], ['guide', 'The guided tour'], ['map', 'The map'], ['headset', 'Headset'], ['piece', 'One work'], ['closer', 'Very near'], ['games', 'Games'], ['passport', 'Passport'], ['night', 'The night'], ['views', 'Good views'], ['photo', 'Photographs']], 'all, in their groups'),
     tips: list('Tips while the museum loads', [['1', 'Strike a bell with B'], ['2', 'Look up from the gong'], ['3', 'Press H for every key'], ['4', 'The gong rises in 24 seconds'], ['5', 'Click the floor to walk'], ['6', 'Two ways up inside the wall'], ['7', 'Any work opens near by'], ['8', 'The short tour']], 'all'),
   } },
   bazaar: { name: 'Bazaar', heading: 'Bazaar', fields: {
@@ -225,6 +229,7 @@ export const SETTINGS = {
   } },
   /** Every text of the walk and of the pages, the home page with them, by its key; what they say as made is in settings.ts, which the museum's page does not load. */
   words: { name: 'Words of buttons, menus and hints', heading: 'Words of buttons, menus and hints', fields: {} as Record<string, Field<string>> },
+  front: { name: 'Words and pictures of the home page', heading: 'Words and pictures of the home page', fields: {} as Record<string, Field<string>> },
 }
 
 type All = typeof SETTINGS
@@ -242,7 +247,7 @@ export const REACH: Partial<Record<Name, readonly Reach[]>> = {
   'works.spoken': ['work', 'lang'], 'works.lamp': ['work'], 'works.lampStrength': ['work'], 'works.lampWarmth': ['work'], 'works.finish': ['work'], 'works.tint': ['work'], 'works.press': ['work'], 'works.from': ['work'], 'works.until': ['work'], 'works.order': ['work'], 'works.related': ['work'], 'works.sale': ['work'],
   'walks.firstName': ['lang'], 'walks.secondName': ['lang'], 'walks.thirdName': ['lang'],
   'map.label': ['room', 'lang'],
-  'home.news': ['lang'], 'bazaar.order': ['work'],
+  'home.news': ['lang'], 'home.newsFrom': ['lang'], 'home.newsUntil': ['lang'], 'home.newsLink': ['lang'], 'home.sections': ['lang'], 'home.page': ['lang'], 'home.picture': ['lang'], 'home.film': ['lang'], 'home.cards': ['lang'], 'home.features': ['lang'], 'bazaar.order': ['work'],
   'languages.state': ['lang'],
   'search.title': ['lang'], 'search.description': ['lang'],
   // each level is made up once, when the museum opens, so these are read for it
@@ -256,10 +261,10 @@ export const ONLY: ReadonlySet<string> = new Set<Name>(['rooms.name', 'rooms.lin
 /** Every line by its key. */
 export const LINES: ReadonlyMap<string, Any> = new Map(Object.entries(SETTINGS).flatMap(([g, { fields }]) => Object.entries(fields as unknown as Record<string, Any>).map(([f, x]) => [`${g}.${f}`, x] as const)))
 
-/** A text of the words, whatever it is called. */
+/** A text of the words or of the home page, whatever it is called. */
 const WORD = words('Text', 4000, 'as made', true)
 const LANG: readonly Reach[] = ['lang']
-const TEXT = /^words\.\S+$/
+const TEXT = /^(words|front)\.\S+$/
 export const lineOf = (key: string): Any | undefined => LINES.get(key) ?? (TEXT.test(key) ? WORD : undefined)
 
 /** What is wrong with a value, in a sentence for the curator; null: nothing. */
@@ -318,7 +323,7 @@ export const settingsTurn = () => turn
  * Texts and recordings of which the museum has a translation or a voice in every language: set without a language they are the English
  * ones, and the others keep their own. Not so what has none beside it: the notice, and the names of walks that were added.
  */
-const ENGLISH = /^(words\.|(rooms\.(name|line|about|spoken)|works\.spoken|map\.label|search\.(title|description))$)/
+const ENGLISH = /^(words\.|front\.(?!picture\.)|(rooms\.(name|line|about|spoken)|works\.spoken|map\.label|search\.(title|description))$)/
 const near = (from: readonly Row[], key: string, at: At) => nearest(at.lang && at.lang !== 'en' && ENGLISH.test(key) ? from.filter((r) => r.key === key && readScope(r.scope)?.lang) : from, key, at)
 /** The same from rows of one's own, for the server: everything about the place is said. */
 export function settingIn<G extends Group, F extends keyof Fields<G> & string>(from: readonly Row[], group: G, field: F, at: At): Of<Fields<G>[F]> {
