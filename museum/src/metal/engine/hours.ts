@@ -10,6 +10,8 @@ import type { Hour, Tier } from './state'
 const at = (az: number, el: number) => { const a = (az * Math.PI) / 180, e = (el * Math.PI) / 180; return [Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)] as const }
 /** Where the moon stands: left of the great bell and above it, for whoever comes over the bridge. */
 export const MOON_AT = at(332, 27)
+/** Where the sun stands by day: behind the right shoulder of whoever comes over the bridge, so that the great bell is lit and the rings throw their shadows on it. */
+export const DAY_AT = at(140, 42)
 /** Its width in degrees. The real one is half a degree wide. */
 export const MOON_WIDE = 13.5
 /** Seconds in which the eye closes before another hour, and opens after it. */
@@ -21,7 +23,7 @@ const n = (x: number) => { const s = String(+x.toFixed(6)); return /[.e]/.test(s
 /** x: how much it is night; y: how much it is day. */
 export const HOURS = 'uniform vec2 uHours;\n'
 /** The colour of the air far away by night, toward the side of the moon and away from it. */
-export const AIR = `vec3 airAt(vec3 a,vec2 to){if(uHours.x>0.)a=mix(a,mix(vec3(.011,.018,.036),vec3(.024,.033,.055),smoothstep(-.6,1.,dot(to,vec2(${n(MOON_AT[0] / flat)},${n(MOON_AT[2] / flat)})))),uHours.x);return a;}\n`
+export const AIR = `vec3 airAt(vec3 a,vec2 to){if(uHours.x>0.)a=mix(a,mix(vec3(.011,.018,.036),vec3(.024,.033,.055),smoothstep(-.6,1.,dot(to,vec2(${n(MOON_AT[0] / flat)},${n(MOON_AT[2] / flat)})))),uHours.x);if(uHours.y>0.)a=mix(a,vec3(.25,.36,.52),uHours.y);return a;}\n`
 
 export const NIGHT = `
 uniform sampler2D uMoon;uniform float uMoonOn;uniform mat4 viewMatrix;
@@ -40,6 +42,17 @@ vec3 nightAt(vec3 d,float picture){
     if(uMoonOn>0.&&m>.98)c=moonFace(c,d,m);}
   else{float r=picture>0.?mix(1.,pow(billow(d),1.5),picture):1.,h=exp(min(e+.25,0.)/1.3);c=mix((vec3(.0101,.0143,.026)+s*s*vec3(.0294,.0344,.0441))*r,vec3(.0013,.0026,.0074)+low,h);}
   return c;}
+`
+
+/** The day: the clouds are the evening's own, both the sea below and the thin ones above, told by how much brighter they are than what lies round them. */
+export const DAY = `
+const vec3 NOON=vec3(${DAY_AT.map(n).join(',')});
+float wisp(vec3 d){float l=log2(float(textureSize(uSky,0).x)/48.);vec3 a=normalize(cross(d,vec3(0.,1.,0.))+1e-5),b=cross(a,d);float s=0.;for(int i=0;i<6;i++){float t=float(i)*1.0472;vec3 q=normalize(d+(a*cos(t)+b*sin(t))*.16);q.y=max(q.y,.02);s+=dot(textureLod(uSky,q,l).rgb,vec3(.2126,.7152,.0722));}return dot(textureLod(uSky,d,0.).rgb,vec3(.2126,.7152,.0722))*6./max(s,1e-4);}
+vec3 dayAt(vec3 d,float picture){
+  float e=degrees(asin(clamp(d.y,-1.,1.)));vec3 low=vec3(.25,.36,.52),deep=vec3(.022,.072,.24);
+  if(e>0.){float a=degrees(acos(clamp(dot(d,NOON),-1.,1.)));vec3 c=deep+(low-deep)*exp(-e/13.)+vec3(.40,.37,.31)*exp(-a/5.)+vec3(.10,.11,.12)*exp(-a/24.)+vec3(12.,11.4,10.3)*(1.-smoothstep(.9,1.15,a));
+    return picture>0.?mix(c,vec3(.50,.53,.58),smoothstep(1.,1.75,wisp(d))*smoothstep(1.5,8.,e)*.8*picture):c;}
+  float r=picture>0.?mix(1.,pow(billow(d),2.2),picture):1.;return mix(vec3(.27,.305,.365)*clamp(r,.3,1.9),low,exp(min(e+.25,0.)/2.2));}
 `
 
 /** What the house has to do when the hour changes. */
