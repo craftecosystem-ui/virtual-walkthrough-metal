@@ -31,6 +31,9 @@ One line for each room of the plan. It is brought up to date with every room tha
 The two landings between the Round and the first storey are `mouth-up-west-6deb5ea` and `mouth-up-east-6deb5ea`, with round ribs, both with the skins `mouth-up-9dfc062-skins`.
 Their floors are accepted and they may open; they do not wait for the Lip. The last walk before the museum opens goes over both on foot and looks at their ends while the next room is still coming.
 
+The last steps, the eastern way from the Lamp to the south door of the Crown, are `last-steps-39b0b10-walls`, with round ribs and gold scales, with the skins `last-steps-39b0b10-ribs-skins`. 32,402 triangles near, 2,640 far; no works.
+The walls of its mirror reach over the whole height of the way, from 56 to 67.87 m; the last walk looks at them once more from the middle landing.
+
 Archives of panoramas hold only the files `cap-*.npy`; they are laid over those of the bake, which showed some metal as white plaster.
 
 ## Decided for coming bakes
