@@ -20,7 +20,7 @@ not the scan of a real sword, and its title says so.
 | Room | Works | CC0 1.0 | CC BY 4.0 | Public domain | Sacred |
 |---|---:|---:|---:|---:|---:|
 | Copper Bell | 14 | 10 | 4 | 0 | 1 |
-| Bronze Bell | 34 | 22 | 12 | 0 | 16 |
+| Bronze Bell | 35 | 22 | 13 | 0 | 17 |
 | Brass Bell | 11 | 6 | 5 | 0 | 0 |
 | Thread Bell | 15 | 5 | 10 | 0 | 5 |
 | Iron Bell | 13 | 8 | 5 | 0 | 0 |
@@ -33,12 +33,12 @@ not the scan of a real sword, and its title says so.
 | Market | 87 | 17 | 70 | 0 | 3 |
 | Field | 49 | 26 | 23 | 0 | 0 |
 | Fire | 9 | 6 | 3 | 0 | 0 |
-| Body | 58 | 25 | 33 | 0 | 0 |
+| Body | 60 | 26 | 34 | 0 | 0 |
 | Sky | 31 | 22 | 9 | 0 | 0 |
 | Voice | 48 | 13 | 35 | 0 | 14 |
-| Round | 9 | 4 | 3 | 2 | 2 |
-| Lip | 7 | 2 | 3 | 2 | 1 |
-| **All** | **529** | **271** | **254** | **4** | **81** |
+| Round | 11 | 6 | 3 | 2 | 2 |
+| Lip | 26 | 16 | 8 | 2 | 3 |
+| **All** | **553** | **288** | **261** | **4** | **84** |
 
 <!-- /works:count -->
 
@@ -307,6 +307,13 @@ Name the author, link the licence, say what was changed. These are the works und
 | Market | [Padlock that somebody tried to open](https://sketchfab.com/3d-models/bdbad12e9bab41c6ae4507456fbab40d) | Virtual Museums of Małopolska | Marcin Mikuła Locksmithing Museum in Świątniki Górne |
 | Market | [Oval coin from a castle moat](https://sketchfab.com/3d-models/647621c6736549569f7ae6b52578242e) | 福岡市埋蔵文化財センター【公式】 | Fukuoka City Archaeological Center |
 | Iron Bell | [Head of a spear from India](https://sketchfab.com/3d-models/1afd3db8c5f5480791cd4b9894a4a50d) | tyrkir4 | Owner not named |
+| Lip | [Chinese bowl in silver mounts](https://sketchfab.com/3d-models/76660da5c6c74d2e912b1321528acbcc) | The Hunt Museum | The Hunt Museum, Limerick |
+| Lip | [Belt buckle with an eagle](https://sketchfab.com/3d-models/beef5eda714045bbb745dce318c2ac09) | Wojciech Szczekan, Virtual Museums of Małopolska | Ignacy Łukasiewicz Regional Museum in Gorlice |
+| Lip | [Seal of Caius Valerius Avitus](https://sketchfab.com/3d-models/9a057a84379b4a95836adf6aec7ff75f) | Museu Nacional Arqueològic de Tarragona (optimised by M. Mercè Grau Salvat from a model by Global Digital Heritage) | Museu Nacional Arqueològic de Tarragona |
+| Lip | [Mortar with two lions](https://sketchfab.com/3d-models/df7742522d204d518ecf15d3b1a6fd14) | Giravolt (model: NovaScan, text: Àlex Rebollo) | Biblioteca Museu Víctor Balaguer, Vilanova i la Geltrú |
+| Lip | [Silver drachm, perhaps of King Hermaios](https://sketchfab.com/3d-models/668496a41ff1465395fc69d430ecc055) | Frank McMains | Owner not named |
+| Body | [The Aranäs helmet](https://zenodo.org/records/18860514) | National Historical Museums, Thomas Eriksson | Swedish History Museum, Stockholm |
+| Bronze Bell | [Horus as a falcon](https://zenodo.org/records/18949215) | The Hunt Museum | The Hunt Museum, Limerick |
 
 <!-- /works:by -->
 

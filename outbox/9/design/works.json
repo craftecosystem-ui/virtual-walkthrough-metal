@@ -31,23 +31,23 @@
  },
  "totals": {
   "far": {
-   "works": 501,
-   "triangles": 2064433,
-   "bytes": 93412568,
+   "works": 525,
+   "triangles": 2174967,
+   "bytes": 97808440,
    "pictureMemoryMB": 415.2,
    "pictureMemoryOf": 136
   },
   "near": {
-   "works": 529,
-   "triangles": 42448849,
-   "bytes": 1193507844,
+   "works": 553,
+   "triangles": 44144486,
+   "bytes": 1239912404,
    "pictureMemoryMB": 6426.5,
    "pictureMemoryOf": 136
   },
   "full": {
-   "works": 529,
-   "triangles": 136970212,
-   "bytes": 3714877648,
+   "works": 553,
+   "triangles": 140618656,
+   "bytes": 3853471780,
    "pictureMemoryMB": 24743.4,
    "pictureMemoryOf": 136
   }
@@ -41162,81 +41162,6 @@
       -7.35
      ]
     ],
-    "scale": null,
-    "estimated": null,
-    "normals": null,
-    "notes": [
-     "lighter",
-     "size",
-     "turned"
-    ]
-   }
-  },
-  {
-   "id": "5374b8d0",
-   "model": "5374b8d044b34bf6b9bdc2f3d70e8820",
-   "title": "Bird-headed guardian with a prayer wheel",
-   "titleAsGiven": null,
-   "room": "round",
-   "spot": 10,
-   "where": "as placed",
-   "stand": "round-10",
-   "height": 0.9,
-   "width": 0.5006,
-   "depth": 0.6159,
-   "sizeAsStated": null,
-   "sizeFrom": "estimated: height 90 cm",
-   "sizeNote": "The page tells no size. The size is an estimate from like pieces.",
-   "sacred": true,
-   "worship": false,
-   "game": false,
-   "weapon": false,
-   "rest": "stands on its own slab",
-   "hold": "It stands by itself.",
-   "below": 0,
-   "enlarged": "the colour of the full file stays sharp up to 1.17 times its size at 0.6 m, 0.58 times at 0.3 m",
-   "licence": "CC BY 4.0",
-   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
-   "licenceRead": "the model's own record",
-   "author": "3Dystopia",
-   "holder": "Owner not named",
-   "number": null,
-   "link": "https://sketchfab.com/3d-models/5374b8d044b34bf6b9bdc2f3d70e8820",
-   "record": null,
-   "date": null,
-   "place": "Nepal; the page calls it a Tibetan prayer wheel",
-   "material": null,
-   "unknown": [
-    "date",
-    "holder",
-    "number",
-    "size on the page"
-   ],
-   "note": null,
-   "faults": null,
-   "mark": null,
-   "source": null,
-   "onDisk": null,
-   "sourceTriangles": null,
-   "files": {
-    "far": {
-     "file": "web/pieces/5374b8d0.far.glb",
-     "triangles": 9797,
-     "bytes": 358056
-    },
-    "near": {
-     "file": "web/pieces/5374b8d0.glb",
-     "triangles": 33999,
-     "bytes": 2969236
-    },
-    "full": {
-     "file": "web/pieces/5374b8d0.full.glb",
-     "triangles": 34949,
-     "bytes": 8264088
-    }
-   },
-   "made": {
-    "turn": [],
     "scale": null,
     "estimated": null,
     "normals": null,

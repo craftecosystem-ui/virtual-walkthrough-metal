@@ -171,6 +171,8 @@ const HORNS = { east: [[8.23, 12.34, 5], [9.4, -13.96, 1], [14.47, -0.1, 3], [7.
 for (const [side, s] of [['east', 1], ['west', -1]]) HORNS[side].forEach((q, k) => { if (!q) return; const [x, z, sheaf, high] = q; stand('voice', `voice-${side}`, `voice-${side}-${k + 1}`, [s * x, z], high ? 0.12 : 0.25, { on: `voice-${side}-sheaf-${sheaf}` }) })
 // a hairpin and a collar on the bench of the jeweller, whose other pieces are the museum's own work. scenes/rings-high/groups.py builds it, scenes/rooms/add/body.py puts it into the finished room
 for (const [k, x, z, r] of [[30, 12.056, -9.295, 0.08], [31, 11.572, -8.841, 0.16]]) stand('body', 'body-east', `body-east-${k}`, [x, z], r, { on: 'body-east-bench' })
+// two bases for helmets on the floor of the west half
+for (const [k, x, z, r] of [[29, -19.2, -6.2, 0.3], [30, -19.4, -3.1, 0.37]]) stand('body', 'body-west', `body-west-${k}`, [x, z], r)
 // 23, 24 and 26 belong to the horns by the door, whose bells and gongs are the museum's own work; 25 and 27 lie on low drums before the great gong, seen from above. scenes/rings-high/groups.py builds them, scenes/rooms/add/voice.py puts them into the finished room
 for (const [k, x, z, r, on] of [[23, 7.239, -19.797, 0.16, true], [24, 7.967, -19.212, 0.12, true], [25, 13.245, -16.711, 0.17], [26, 9.304, -18.187, 0.12, true], [27, 14.997, -15.748, 0.16]]) stand('voice', 'voice-east', `voice-east-${k}`, [x, z], r, on ? { on: 'voice-east-by-the-door' } : {})
 // in the east the pallasite window fills the wall from 126 to 163 degrees: no work stands before it
@@ -225,6 +227,8 @@ for (const [n, x, z, r] of [[12, 29.5473, 11.0402, 0.08], [13, 29.4599, 11.3667,
 for (let k = 0; k < 6; k++) stand('mouth', 'round', `round-${k + 1}`, at(O, 17.2, 30 + k * 60), 0.8)
 // three more places of the Round, built in the bake round-d16d741. round-7 is 2.95 m long and 1.05 m deep and lies along the wall
 for (const [id, p, r, more] of [['round-7', [-15.588, -9], 1.475, { long: 2.95, deep: 1.05, top: 0.3, turn: 60 }], ['round-8', [16.368, -9.45], 0.5, { top: 0.5, turn: 332.5 }], ['round-9', [-16.368, 9.45], 0.35, { top: 1, turn: 152.5 }]]) stand('mouth', 'round', id, p, r, more)
+// round-10 to round-12 stand on the two beds of feeders inside the south door, among vessels, bells and lamps modelled for the museum; scenes/rooms/add/round.py puts them into the finished room. No sacred work on round-10: the doorways from the south halls of House and Field to the west pass above it
+for (const [id, p, r, more] of [['round-10', [-3.157, 14.63], 0.31, { on: 'round-bed-west' }], ['round-11', [-4.111, 14.65], 0.11, { on: 'round-bed-west' }], ['round-12', [4.626, 15.229], 0.17, { on: 'round-bed-east' }]]) stand('mouth', 'round', id, p, r, more)
 const MACHINES = [['trip hammer', 203, 18.7, 2.3], ['mumbling hammer', 222, 18.9, 2.1], ['Lancashire hearth', 241, 18.9, 2.2], ['steam hammer', 260, 18.9, 2.2], ['blowing engine', 280, 18.7, 2.4], ['rolling mill', 300, 18.7, 2.5], ['heavy rolling mill', 320, 18.7, 2.5], ['shear', 338, 18.9, 1.8]]
 MACHINES.forEach(([n, a, r, size]) => stand('fire', 'fire-west', n, at(O, r, a), size))
 export const PLAY = ['strike', 'pour', 'raise', 'chase', 'lay the thread', 'let in the silver', 'draw the wire', 'strike the coin'].map((name, k) => ({ name, level: 'fire', p: name === 'pour' ? at(O, 13.85, 90) : at(O, 18.6, 20 + k * 20) })) // the pour stands between the two casting trees, at the bell

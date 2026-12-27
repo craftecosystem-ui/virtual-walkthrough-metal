@@ -18,14 +18,14 @@ One line for each room of the plan. It is brought up to date with every room tha
 | Silver | `silver-d561fb5-group`: the bake with a low table in the shape of a new moon put in, for bowls, pieces and a plate. 127,137 triangles near, at most 93,358 in one view; 23,984 far | 22, 12 of them on the table | 1 (place 11, its bottle is on the way) |
 | Fire | `fire-caa2140` | 9 | none |
 | House | `house-6e36c45-north2`: the bake with the north hall put in, for two lions and the brass of a household; with the skins `house-6e36c45-skins` | 48 | none |
-| Body | `body-18a7c43-eased`: the bake with a jeweller's bench put in, whose forms are modelled for the museum, and without the line of light on the east floor; with the skins `body-18a7c43-skins`. 333,281 triangles near, at most 147,261 in one view | 58, on 57 stands | none; the plan no longer has west 8, 10 and 12, for the room has no base there, nor east 29, whose hairpin was a double of the two on east 1 and 6. Its holder gets two modelled ear rings |
+| Body | `body-18a7c43-eased`: the bake with a jeweller's bench put in, whose forms are modelled for the museum, and without the line of light on the east floor; with the skins `body-18a7c43-skins`. 333,281 triangles near, at most 147,261 in one view | 58, on 57 stands | 2 helmets (west 29 and 30, whose bases are being put in); the plan no longer has west 8, 10 and 12, for the room has no base there, nor east 29, whose hairpin was a double of the two on east 1 and 6. Its holder gets two modelled ear rings |
 | Lamp | `lamp-a85d468-round2`, with the skins `lamp-a85d468-skins` | 38, two of them on one stand | none |
 | Crown | `crown-460a50e-warm`: the bake with a floor that mirrors a little more warmth, with the skins `crown-460a50e-skins` | 12 | 1 (the bo bell, held back) |
 | Sky | `sky-bdaf7cb`, with the skins `sky-bdaf7cb-skins`; now with its south hall. 132,682 triangles near, at most 69,919 in one view | 31, two of them on one stand | none |
 | Voice | `voice-8fb80bb-group`: the bake with horns, bells and gongs by the east door put in, modelled for the museum; with the skins `voice-8fb80bb-skins`. 318,061 triangles near, at most 138,797 in one view; 41,344 far | 48 | none |
 | Market | `market-3661932-counters3`: the bake with hollow vessels, and nine counters with coins, their copies and vessels put in; a Tenpo coin with its copy and holders for two padlocks at west 8, 9 and 11; with the skins `market-3661932-skins` and the panoramas `market-3661932-panoramas`. 389,531 triangles near, 25,544 far; the sheet `check.txt` in the archive still tells of the room before the counters | 87: 47 on 28 stands, 40 small ones on the counters | none |
 | Field | `field-83907fb`, with the panoramas `field-83907fb-panoramas` | 49 | none |
-| Round | `round-d16d741`, with the skins `round-d16d741-skins`; opens when its works are proved | 0 | 9 |
+| Round | `round-d16d741`, with the skins `round-d16d741-skins`; opens when its works are proved | 0 | 12, three of them on two beds that are put in next |
 | Lip | drawn | 0 | 34 |
 
 The two landings between the Round and the first storey are `mouth-up-west-6deb5ea` and `mouth-up-east-6deb5ea`, with round ribs, both with the skins `mouth-up-9dfc062-skins`.
