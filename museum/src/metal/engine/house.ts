@@ -22,7 +22,8 @@ import type { Files } from './helpers'
 import { Glass } from './glass'
 import { later, mayFetch } from './hold'
 import { BEYOND, faceNear, lightNear, panels, triangles } from './beyond'
-import { builtAt, closet, DARK, dimmed, ends, inAir, keepsOf, leaves, LID, lid, plate, sized, unbuilt } from './shut'
+import { BEHIND, bronze, doorOf } from './door'
+import { builtAt, closet, dimmed, ends, inAir, leaves, LID, lid, plate, sized, unbuilt } from './shut'
 import { levelAt } from './foot'
 import { doorway, dusk, duskOf, dusky } from './dusk'
 import { OPEN_AIR } from './plain'
@@ -270,11 +271,11 @@ export class House {
       const m = new THREE.Mesh(g, roomMaterial(this.given(p), this.lit(s, p, q.skin), s.light?.held ?? { value: this.pictures.blank.light }, cover, s.light?.mask ?? { value: this.pictures.whole })); m.name = 'hall behind the door'; m.userData.beyond = true; m.renderOrder = 2; p.steps.push(m); p.root.add(m); m.updateMatrixWorld(true)
     }
   }
-  /** Where the room leads to one that nobody has built, the way ends at a closed door in the skin beside the opening. */
+  /** Where the room leads to one that nobody has built, the way ends at a closed door of bronze; before a pit at a plate in the skin beside the gap. */
   private close(s: Suite, p: Place, covers: Map<string, Cover>) {
     if (s.id === 'outside') return; const from = p.shapes[Math.max(0, listsOf(s.info).findIndex((l) => l.file === s.info.glb))], walls: THREE.Mesh[] = [], stand: THREE.Mesh[] = []
     from?.traverse((n) => { const m = n as THREE.Mesh, c = m.isMesh ? covers.get(nameOf(m)) : undefined; if (c && !c.adds) stand.push(m); if (c && !c.cut && !c.adds && !c.glow && !c.glowAll && !c.twoSided) walls.push(m) })
-    const put = (b: ReturnType<typeof closet>, near: ReturnType<typeof faceNear>, name: string, keeps: number) => {
+    const put = (b: ReturnType<typeof plate>, near: ReturnType<typeof faceNear>, name: string, keeps: number) => {
       const cover = near && covers.get(nameOf(near.mesh)); if (!near || !cover) { console.warn('[metal] no wall for the', name, 'in', s.id); return }
       const g = new THREE.BufferGeometry(), a = (v: number[], n: number) => new THREE.BufferAttribute(new Float32Array(v), n); g.setAttribute('position', a(b.position, 3)); g.setAttribute('normal', a(b.normal, 3)); g.setAttribute('uv', a(b.uv, 2)); g.setAttribute('uv1', a(b.normal.flatMap((_, i) => (i % 3 ? [] : near.light)), 2)); g.setIndex(b.index); g.applyMatrix4(p.turn.clone().invert()); g.computeBoundingSphere()
       const u = this.given(p), m = new THREE.Mesh(g, roomMaterial({ ...u, uExpo: dimmed(u.uExpo as { value: number }, keeps) }, this.lit(s, p, nameOf(near.mesh)), s.light?.held ?? { value: this.pictures.blank.light }, cover, s.light?.mask ?? { value: this.pictures.whole })); m.name = name; m.renderOrder = 2; p.steps.push(m); p.root.add(m); m.updateMatrixWorld(true)
@@ -282,8 +283,8 @@ export class House {
     const each = triangles(stand)
     for (const way of this.ways(new Set(p.covers))) {
       const q = way.pit ? way : sized(way, way.floor, each); if (!q) continue
-      const by = q.wide / 2 + (q.pit ? 0.8 : 0.4), near = faceNear(walls, [q.at[0] + q.out[1] * by, q.floor + (q.pit ? 0.3 : 1.8), q.at[1] - q.out[0] * by], [-q.out[0], 0, -q.out[1]])
-      if (q.pit) put(plate(q, q.floor), near, `closed gap before ${q.to}`, 1); else { put(closet(q, q.floor), near, `closed way to ${q.to}`, DARK); put(leaves(q, q.floor), near, `closed door to ${q.to}`, keepsOf(s.id, s.info.expose ?? 0.5)) }
+      if (q.pit) { put(plate(q, q.floor), faceNear(walls, [q.at[0] + q.out[1] * (q.wide / 2 + 0.8), q.floor + 0.3, q.at[1] - q.out[0] * (q.wide / 2 + 0.8)], [-q.out[0], 0, -q.out[1]]), `closed gap before ${q.to}`, 1); continue }
+      const expo = this.given(p).uExpo as { value: number }, back = p.turn.clone().invert(); for (const [sheet, keep, name] of [[closet(q, q.floor), BEHIND, 'way'], [leaves(q, q.floor), 1, 'door']] as const) { const m = doorOf(sheet, back, bronze(q, q.floor, expo, s.info.expose ?? 0.5, keep), `closed ${name} to ${q.to}`); p.steps.push(m); p.root.add(m); m.updateMatrixWorld(true) }
     }
     const own = new Set(p.covers); for (const way of ends(P.LAYOUT.doors, own, (id) => own.has(id) || !this.built(id) || s.places.some((r) => r.covers.includes(id)), (id, x, z) => !!ROOM.get(id)?.holds(x, z))) {
       if (!dusky(way.from, way.to, (id) => OPEN_AIR.includes(ROOM.get(id)?.zone ?? 'link') || id.startsWith('cross-'))) continue; const c = doorway(way, ROOM.get(way.from)?.floor(...way.at) ?? 0, each); if (!c) continue

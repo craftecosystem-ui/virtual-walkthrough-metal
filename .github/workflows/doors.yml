@@ -1,0 +1,56 @@
+# The closed doors of the museum on a Linux machine, drawn by its processor: slow, but the same shaders. The rooms are those of a run in which the landings still wait, so that the doors before them are shut.
+name: closed doors
+on:
+  push:
+    branches: ['shut-*']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: doors-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  NEXT_TELEMETRY_DISABLED: 1
+  LAID: '52111356765'
+defaults:
+  run: { working-directory: museum, shell: bash }
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc; df -h / | tail -1
+        working-directory: /
+      - uses: actions/checkout@v7
+        with: { sparse-checkout: museum }
+      - uses: actions/setup-node@v7
+        with: { node-version: 26, cache: npm, cache-dependency-path: museum/package-lock.json }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+        id: tests
+        continue-on-error: true
+      - uses: actions/download-artifact@v8
+        with: { name: kept, run-id: '${{ env.LAID }}', github-token: '${{ github.token }}', path: '${{ runner.temp }}/kept' }
+      - uses: actions/download-artifact@v8
+        with: { name: delivery, run-id: '${{ env.LAID }}', github-token: '${{ github.token }}', path: '${{ runner.temp }}/delivery' }
+      - run: |
+          cp "$RUNNER_TEMP/kept/index.json" public/rooms/index.json
+          cp "$RUNNER_TEMP/kept/works.json" scripts/deploy/works.json
+          cp "$RUNNER_TEMP/kept/cases.json" src/metal/content/cases.json
+          node -e 'const f = "src/metal/world/drawn.json", fs = require("fs"), v = JSON.parse(fs.readFileSync(f)); v.finished = [...new Set([...(v.finished ?? []), "fire", "house", "voice", "body", "lamp", "market", "sky", "field"])]; fs.writeFileSync(f, JSON.stringify(v))'
+          nohup node scripts/look/store.mjs "$RUNNER_TEMP/delivery" 4100 > store.log 2>&1 &
+          sleep 3; cat store.log
+          npm run vercel-build
+          node -e 'const f = "public/rooms/index.json", fs = require("fs"), v = JSON.parse(fs.readFileSync(f)); for (const [k, r] of Object.entries(v.rooms)) if (!/^(shaft-mouth|mouth-up-)/.test(k)) delete r.waits; fs.writeFileSync(f, JSON.stringify(v))'
+          nohup npm run start -- -p 3000 > start.log 2>&1 &
+          for i in $(seq 1 60); do curl -fsS -o /dev/null http://localhost:3000/ && break; sleep 2; done
+          VIEWS=scripts/look/doors.json SHARP=1 node scripts/look/views.mjs http://localhost:3000 "$RUNNER_TEMP/out" low || true
+          tail -5 start.log
+        env:
+          S3_PUBLIC_BASE_URL: http://localhost:4100
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: doors, path: '${{ runner.temp }}/out', if-no-files-found: ignore, retention-days: 14 }
+      - if: steps.tests.outcome == 'failure'
+        run: echo "the tests fail"; exit 1

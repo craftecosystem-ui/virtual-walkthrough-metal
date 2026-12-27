@@ -13,7 +13,7 @@ import { MOST, tooMany } from './heavy.mjs'
 const [base = 'http://localhost:3000', out = 'out', tier = 'medium', only = '', gleam = ''] = process.argv.slice(2), W = 1280, H = 800, wait = (ms) => new Promise((f) => setTimeout(f, ms))
 // the shaft comes in pieces, one for each storey: a piece that is not packed yet has no picture
 const packed = new Set(Object.keys(JSON.parse(fs.readFileSync('public/rooms/index.json', 'utf8')).rooms))
-const all = JSON.parse(fs.readFileSync(new URL('./views.json', import.meta.url), 'utf8')).filter((v) => !only || only.split(',').includes(v.room)).filter((v) => !v.room.startsWith('shaft-') || packed.has(v.room)), rooms = [...new Set(all.map((v) => v.room))]; let wrong = 0
+const all = JSON.parse(fs.readFileSync(process.env.VIEWS ?? new URL('./views.json', import.meta.url), 'utf8')).filter((v) => !only || only.split(',').includes(v.room)).filter((v) => !v.room.startsWith('shaft-') || packed.has(v.room)), rooms = [...new Set(all.map((v) => v.room))]; let wrong = 0
 const NAMED = JSON.parse(fs.readFileSync(new URL('./heavy.json', import.meta.url), 'utf8'))
 fs.mkdirSync(out, { recursive: true })
 /** What the polished floor was given to mirror, brought into the range of a screen; what is empty there is green. */
@@ -48,7 +48,7 @@ const plain = () => {
 }
 for (const room of rooms) {
   // a browser for each room: a hosted Mac has little memory for pictures, and one room that is lost shall not cost the others
-  const b = await pp.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, protocolTimeout: 600000, defaultViewport: { width: W, height: H, deviceScaleFactor: 2 }, args: ['--mute-audio', '--no-sandbox', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', `--use-angle=${process.platform === 'darwin' ? 'metal' : 'default'}`] })
+  const b = await pp.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, protocolTimeout: 600000, defaultViewport: { width: W, height: H, deviceScaleFactor: +(process.env.SHARP ?? 2) }, args: ['--mute-audio', '--no-sandbox', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', ...(process.platform === 'darwin' ? ['--use-angle=metal'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'])] })
   try {
     const p = await b.newPage(), first = all.find((v) => v.room === room); p.on('pageerror', (e) => { wrong++; console.log(`WRONG ${room}: ${String(e.message ?? e).slice(0, 300)}`) })
     await p.goto(`${base}/gallery?lang=en&noanalytics&nolive&quality=${tier}&autostart&noarrival&hour=day${gleam ? `&gleam=${gleam}` : ''}&room=${['house', 'voice', 'body', 'lamp', 'crown', 'sky', 'market', 'crossings', 'outside'].includes(room) || first.gong ? 'link' : room}`, { waitUntil: 'domcontentloaded', timeout: 120000 })
