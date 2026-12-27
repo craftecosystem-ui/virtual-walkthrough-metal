@@ -7,7 +7,7 @@ and asks for every corner and every middle of a face of the FINISHED room whethe
   python places.py keep <room.web or room.glb as baked> <places.npy>      beside light.npy, before the bake: three corners of each face, x y z u v
   python places.py check <finished room.glb> <places.npy, room.web or room.glb as baked> [more of them ...]
                                                                           ends with 1 where a corner lies wrong; a face whose light none of them has drawn is told apart
-  options: --lent <mesh>:<faces> so many faces of that mesh take the light of another piece on purpose
+  options: --lent <mesh>:<faces>[,<mesh>:<faces>] so many faces of that mesh take the light of another piece on purpose
            --size 2048 points of the picture; --move .03 metres a corner may have been moved on purpose (rounder ribs, a bed lifted); --new ok where faces without a baked shape are expected
 """
 import json
@@ -33,10 +33,11 @@ def faces(path):
         def read(i):
             a = g["accessors"][i]
             v = g["bufferViews"][a["bufferView"]]
-            if a.get("normalized") or "byteStride" in v or "extensions" in v:
+            if a.get("normalized") or "extensions" in v:
                 raise SystemExit(f"{path}: a packed file; give the one of the bake")
             k = {"VEC3": 3, "VEC2": 2, "SCALAR": 1}[a["type"]]
-            return np.frombuffer(blob, {5126: "<f4", 5125: "<u4", 5123: "<u2"}[a["componentType"]], a["count"] * k, v.get("byteOffset", 0) + a.get("byteOffset", 0)).reshape(-1, k)
+            kind, start = np.dtype({5126: "<f4", 5125: "<u4", 5123: "<u2"}[a["componentType"]]), v.get("byteOffset", 0) + a.get("byteOffset", 0)
+            return np.ndarray((a["count"], k), kind, blob, start, (v.get("byteStride", kind.itemsize * k), kind.itemsize))      # also where a corner's values lie side by side
         for m in g["meshes"]:
             for p in m["primitives"]:
                 a = p["attributes"]
@@ -145,7 +146,7 @@ def main(argv):
         if bad[k].any() or none[k].any():
             far = d[k][bad[k]]
             print(f"  {m}: {int(bad[k].sum())} of {d[k].size} wrong" + (f", up to {far.max():.2f} m, middle {np.median(far):.2f} m" if len(far) else "") + (f"; {int(none[k].sum())} without light" if none[k].any() else ""))
-    lent = dict([opt["--lent"].split(":")]) if "--lent" in opt else {}
+    lent = dict(v.rsplit(":", 1) for v in opt["--lent"].split(",")) if "--lent" in opt else {}
     for m, most in lent.items():
         k = (name == m) & (bad | none).any(1)
         if k.sum() <= int(most):
