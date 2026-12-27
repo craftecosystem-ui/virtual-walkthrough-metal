@@ -34,10 +34,11 @@ Archives of panoramas hold only the files `cap-*.npy`; they are laid over those 
 
 - **Outside, at its next bake:** the ring floor `lipfloor-0` to `lipfloor-7` lies 6 cm lower than now. It is not left out. An upright at radius 64.600, from y 15.340 to 15.400, closes the step (`outer.py`, line 638 when this was decided).
 - **Lip:** its plate stands in the scene when the Outside is baked, so that the ring floor takes its light and shadow with it.
+- **Groups in finished rooms:** a group of furniture may be put into a finished room without baking the room again (`scenes/rooms/add/graft.py`, on trial in Bronze and not in this branch yet). One group per room, each only after its pictures are accepted.
 
 ## Light on the metal
 
-Metal shows only what it mirrors: the panoramas and the lamps in `beams` that are not marked `"gleam": false`. The table gives shares of
+Metal shows only what it mirrors: the panoramas and the lamps in `beams` that are not marked `"gleam": false`. A lamp marked `"gleam": false` and `"works": true` lights the works and nothing else. The table gives shares of
 the light that the lamps themselves send to the metal of the room; light thrown back by walls is not counted.
 
 - **Lost** is light that the drawing lets the metal mirror and the finished room does not. Above a tenth it is a fault.
@@ -47,7 +48,7 @@ the light that the lamps themselves send to the metal of the room; light thrown 
 | Room | Lamps | In `beams`, mirrored | In the panoramas | Kept out | Lost | Lost lamps |
 |---|---|---|---|---|---|---|
 | Gold | 141 in the list | 47 | not reckoned | not reckoned | not reckoned | |
-| Copper | 198 | 151 | 18 | 79 % | 0 | |
+| Copper | 198 | 151 | 18 | 79 % | 0 | use the list `rooms/copper/beams-6ee3cbb.json` (183 lamps): the last three light only three dark works, reckoned and still to be seen in near pictures |
 | Brass | 88 | 76 | 0 | 0.2 % | 0 | use the list `rooms/brass/beams-aa2724c.json`: six lamps on three pale works are weaker; not yet seen in the program |
 | Thread | 167 | 167 | 0 | 0 | 0 | |
 | Bidri | 68 | 57 | 0 | 39 % in the bake | 0 | use the list `rooms/bidri/beams.json`: six lamps differ, for the pandan, the guard and the Wade Cup; not yet seen in the program |
