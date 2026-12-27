@@ -37,7 +37,7 @@ import { depthFirst } from './deep'
 import { jointOf } from './joint'
 import { cellOf, choose, listsOf, metresOf, reach, type ListInfo } from './lists'
 import { BESIDE } from '../world/beside'
-import { Barred, inBar } from '../world/barred'
+import { Barred, behindBar, inBar } from '../world/barred'
 import { notBuilt } from '../sutradhar/shown'
 import { outline } from '../world/outline'
 import { blocksOf, stepOf } from '../world/cases'
@@ -147,7 +147,7 @@ export class House {
       for (const p of info.planted?.length ? suite.places : []) for (const b of info.planted!) { const at = (x: number, z: number) => new THREE.Vector3(x, 0, z).applyMatrix4(p.turn), v = at(b.x, b.z); this.furniture.push({ ...b, x: v.x, z: v.z, poly: b.poly!.map(([x, z]) => { const q = at(x, z); return [q.x, q.z] as const }) }) }
       this.suites.push(suite); if (covers.includes('shaft') && info.captures?.[0]) this.storeys.push({ y: info.captures[0].at[1], s: suite, p: suite.places[0] })
     }
-    this.storeys.sort((a, b) => a.y - b.y); this.barred.touched = (to) => tell({ k: 'shut', zone: ROOM.get(to)?.zone ?? P.zoneOfRoom(to) ?? 'round' }); this.barred.bars = this.ways(new Set(this.suites.flatMap((s) => s.places.flatMap((p) => p.covers)))); this.lacking = [...ROOM.keys(), TUBE].filter((id) => !this.built(id)); notBuilt(unbuilt(P.ZONES, [...ROOM.values()], (id) => this.built(id)), P.PLAN.bells.map((b) => b.id).filter((id) => !this.built(id)), this.suites.length && this.lacking.length ? (x, z, y) => builtAt(ROOM.values(), (id) => this.built(id), x, z, y) : undefined)
+    this.storeys.sort((a, b) => a.y - b.y); this.barred.touched = (to) => tell({ k: 'shut', zone: ROOM.get(to)?.zone ?? P.zoneOfRoom(to) ?? 'round' }); this.barred.bars = this.ways(new Set(this.suites.flatMap((s) => s.places.flatMap((p) => p.covers)))); this.lacking = [...ROOM.keys(), TUBE].filter((id) => !this.built(id)); notBuilt(unbuilt(P.ZONES, [...ROOM.values()], (id) => this.built(id)), P.PLAN.bells.map((b) => b.id).filter((id) => !this.built(id)), this.suites.length && this.lacking.length ? (x, z, y) => (behindBar(this.barred.bars, x, y, z, (u, v, w) => this.floored(u, v, w)) ? false : builtAt(ROOM.values(), (id) => this.built(id), x, z, y)) : undefined)
   }
   /** The closed ways to rooms that are not built: they stop the feet. */
   readonly barred = new Barred()
@@ -159,6 +159,8 @@ export class House {
     return this.suites.some((s) => s.state === 'here' && s.places.some((p) => p.covers.includes(this.home))) ? [...this.lacking, ...onTheWay(this.suites.map((s) => ({ here: s.state === 'here', covers: s.places.flatMap((p) => p.covers) })))] : NOTHING
   }
   private lacking: readonly string[] = []
+  /** Whether a room that is built has its floor there. */
+  private floored(x: number, y: number, z: number) { for (const r of ROOM.values()) if (r.holds(x, z) && Math.abs(r.floor(x, z) - y) < 0.7 && this.built(r.id)) return true; return false }
   private ways(own: ReadonlySet<string>) { return ends([...P.LAYOUT.doors, ...P.BEYOND], own, (id) => ROOM.has(id) && this.built(id), (id, x, z) => !!ROOM.get(id)?.holds(x, z)).filter((q) => ROOM.has(q.from)).map((q) => ({ ...q, floor: ROOM.get(q.from)?.floor(...q.at) ?? 0, early: !ROOM.has(q.to), pit: inAir(q.to) || (q.to === GONG && this.suites.some((s) => s.info.pit !== undefined && s.places.some((p) => p.covers.includes(q.from)))) })) }
   /** Whether the true room is shown here, and not only plain walls. */
   shows(space: string) { return this.bySpace.has(space) }
