@@ -246,7 +246,7 @@ jobs:
           path: ${{ runner.temp }}/kept
       # the plan leaves out the stands of storeys that are not open yet: here all are asked
       - run: |
-          node -e 'const f = "src/metal/world/drawn.json", fs = require("fs"), v = JSON.parse(fs.readFileSync(f)); v.finished = [...new Set([...(v.finished ?? []), "fire", "house", "voice", "body", "lamp", "market", "sky", "field"])]; fs.writeFileSync(f, JSON.stringify(v))'
+          node -e 'const f = "src/metal/world/drawn.json", fs = require("fs"), v = JSON.parse(fs.readFileSync(f)); v.finished = [...new Set([...(v.finished ?? []), "fire", "house", "voice", "body", "lamp", "market", "sky", "field", "lip"])]; fs.writeFileSync(f, JSON.stringify(v))'
           node_modules/.bin/tsx scripts/deploy/standing.ts "$RUNNER_TEMP/kept/index.json"
 
   look:
