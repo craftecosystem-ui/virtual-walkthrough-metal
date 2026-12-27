@@ -37,6 +37,9 @@ Archives of panoramas hold only the files `cap-*.npy`; they are laid over those 
 
 - **Outside, at its next bake:** the ring floor `lipfloor-0` to `lipfloor-7` lies 6 cm lower than now. It is not left out. An upright at radius 64.600, from y 15.340 to 15.400, closes the step (`outer.py`, line 638 when this was decided).
 - **Lip:** its plate stands in the scene when the Outside is baked, so that the ring floor takes its light and shadow with it.
+- **Two images move, so that nobody walks above them.** The list of works already has the new places; the finished rooms still show the old ones until both swaps are made. Both are made before the museum opens.
+  - Krishna as a child (`00263509`) goes from `voice-east-2` to `lamp-east-6`, and St Fillan's bell (`11c7bd3d`) from there to `voice-east-2`.
+  - The Naga-Enthroned Buddha (`de8310ea`) goes from `lamp-west-13` to `lamp-west-14`, on a base that brings its face to about 1.7 m, with the light it has now. The ding censer (`1034cd8e`) goes to `lamp-west-13`.
 - **Groups in finished rooms:** a group of furniture may be put into a finished room without baking the room again (`scenes/rooms/add/graft.py`, on trial in Bronze and not in this branch yet). One group per room, each only after its pictures are accepted.
 
 ## Light on the metal

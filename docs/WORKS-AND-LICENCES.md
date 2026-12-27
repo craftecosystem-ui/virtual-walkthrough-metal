@@ -77,7 +77,7 @@ Name the author, link the licence, say what was changed. These are the works und
 | Gold Bell | [Snuff Box (Tabatière)](https://sketchfab.com/3d-models/3864c01474c24d2cbb5ad5e62fe37677) | Cleveland Museum of Art | Cleveland Museum of Art |
 | Gold Bell | [Badge of a navigator](https://sketchfab.com/3d-models/f694a5ea765c44dca8bdbd60cd0d803e) | Virtual Museums of Małopolska | Polish Aviation Museum |
 | Gold Bell | [Rector's ring of the university in Kraków](https://sketchfab.com/3d-models/12ae155953274f87b905054120722d24) | Virtual Museums of Małopolska | Jagiellonian University Museum, Collegium Maius |
-| Lamp | [Hand-bell from the church of Saint Fillan](https://sketchfab.com/3d-models/11c7bd3d777c4406a63054a529fe89c2) | Open Virtual Worlds | Perth Museum & Art Gallery |
+| Voice | [Hand-bell from the church of Saint Fillan](https://sketchfab.com/3d-models/11c7bd3d777c4406a63054a529fe89c2) | Open Virtual Worlds | Perth Museum & Art Gallery |
 | Lamp | [Gau, amulet box](https://sketchfab.com/3d-models/a1bda431e4e741f7a87ad75ec8ecc6fd) | Museo de Zaragoza | Museo de Zaragoza |
 | Lamp | [Tree of Heaven hanging oil lamp](https://sketchfab.com/3d-models/fcf2c29732344185be88e08dfff0a3cc) | Princeton University Art Museum | Princeton University Art Museum |
 | Lamp | [Lamp with a sword bearer](https://sketchfab.com/3d-models/eaf19353cd904f28851d10a481ebbfb4) | Princeton University Art Museum | Princeton University Art Museum |
@@ -108,7 +108,7 @@ Name the author, link the licence, say what was changed. These are the works und
 | Body | [Round ornament (kinga) with engraving, cut-outs and gilding](https://zenodo.org/records/4560326) | Catherine Anne Cassidy, Skúli Gunnarsson, Alan Miller, Iain Oliver | National Museum of Iceland |
 | Sky | [Hemispherical Sundial](https://sketchfab.com/3d-models/b7cc6215915443c6a40cf7b4b0c0c86f) | KOREA HERITAGE SERVICE [KHS] | National Palace Museum of Korea, Seoul |
 | Voice | [Hemispherical Bell](https://sketchfab.com/3d-models/84c1d0285e974953bb5f7c7bdf07b447) | Harvard Art Museums | Harvard Art Museums |
-| Voice | [Krishna as a child, dancing](https://sketchfab.com/3d-models/002635095eb14f929d74333806ab47d2) | Giravolt | Museu Etnològic i de Cultures del Món, Barcelona |
+| Lamp | [Krishna as a child, dancing](https://sketchfab.com/3d-models/002635095eb14f929d74333806ab47d2) | Giravolt | Museu Etnològic i de Cultures del Món, Barcelona |
 | Voice | [Bell with an inscription](https://sketchfab.com/3d-models/21a87af89c6f47b8b77fb4db3e3b1312) | Museu Nacional Arqueològic de Tarragona (optimised by M. Mercè Grau Salvat from a model by Global Digital Heritage) | Museu Nacional Arqueològic de Tarragona |
 | Voice | [The Bell of Badoney](https://zenodo.org/records/18946620) | The Hunt Museum | The Hunt Museum, Limerick |
 | Voice | [Bronze bell, four-sided](https://zenodo.org/records/18949370) | The Hunt Museum | The Hunt Museum, Limerick |
@@ -213,7 +213,7 @@ and brought to their stated size. Where a file did not say how its surface shine
 - Only what the holder's record or another opened page says. A guess is called one.
 - What is not known is named: maker, date, place, number.
 - An enlargement says how many times; it is never passed off as the work.
-- Sacred works stand raised, take part in no game and are not for sale. Nobody walks above them.
+- Sacred works stand raised, take part in no game and are not for sale. Nobody is to walk above them; two images still have to move for this, see [the rooms](ROOMS.md).
 - Objects the museum made itself to explain a step of the craft say so on their label.
 
 ## The rest of this repository

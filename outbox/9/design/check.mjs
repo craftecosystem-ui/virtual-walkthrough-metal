@@ -30,8 +30,8 @@ for (const w of P.WORKS) { if (w.held || w.part_of) continue
   if (w.sacred || NAMES.test(w.title)) ok(typeof w.worship === 'boolean', `works.json: ${w.id} (${w.title}) has to say whether it is an image made for worship, "worship": true or false`)
   ok(!w.worship || w.sacred, `works.json: ${w.id} (${w.title}) is an image made for worship and not marked as sacred`) }
 
-// Found on 27 December 2026 and still to be moved. Nothing may be added here; a line goes out when its work has moved
-const TO_MOVE = { 'voice-east-2': '00263509', 'lamp-west-13': 'de8310ea' }
+// Works known to stand wrongly and still to be moved, stand: work. Empty, and it stays empty: a new work gets another stand
+const TO_MOVE = {}
 const guarded = stands.filter((q) => q.sacred || q.worship), over = (s) => { const out = [], r = Math.hypot(s.x, s.z), az = ((Math.atan2(s.x, -s.z) * 180) / Math.PI + 360) % 360
   for (const v of voids) if (!v.ramp && !v.stair && v.floor > s.floor + 1 && (within(v, s.x, s.z) || K.edge(v.poly, [s.x, s.z]) < s.r)) out.push(v.id)
   for (const d of doors) { const v = voids.find((q) => q.id === d.a); if (v && !v.ramp && v.floor > s.floor + 1 && segment([s.x, s.z], d.p, d.q) < d.w / 2 + s.r) out.push(`the door from ${d.a} to ${d.b}`) }

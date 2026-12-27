@@ -172,6 +172,8 @@ State of 24 December 2026, 10:12 UTC. The lists of the brass and the gold bell a
 | 35 | Candelabrum | c. 1750; France | Cleveland Museum of Art, 1946.81 | CC0 1.0 | Cleveland Museum of Art | [model](https://sketchfab.com/3d-models/c6cbf2bb14d840a9b7d444a54f5307a2), [record](https://clevelandart.org/art/1946.81) | 72.3 × 47.9 × 39.1 | – |
 | 36 | Candle holder in the shape of a stag | 1100 to 1200; found at Hamm, Germany | LWL-Museum für Archäologie, Herne | CC0 1.0 | LWL-Archaeologie | [model](https://sketchfab.com/3d-models/1c7cbe001b414b69a9f182257fc04314) | 12.4 × 4.8 × 11.2 | inventory number, place of making, only the find place is told |
 
+Two swaps are decided, so that nobody walks above an image: St Fillan's bell (8) goes to the Voice, `voice-east-2`, and Krishna as a child (`00263509`, Museu Etnològic i de Cultures del Món, Barcelona, CC BY 4.0) takes its niche, `lamp-east-6`; the Naga-Enthroned Buddha (14) and the ding censer (29) change places, to `lamp-west-14` and `lamp-west-13`.
+
 ## Crown
 
 | Place | Title | Made when and where | Holder and number | Licence | Author of the model | Link | Size in cm | Not known |
