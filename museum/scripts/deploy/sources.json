@@ -13,6 +13,7 @@
     "shaft-field": { "bake": "458734c", "form": "3", "expose": 0, "zip": "593da0c4226f363d15f380fd5f33116932419f2fb04cc61bb1561de6a4ded91b", "skins": "cd3015b75227a953c20139e6ee8dffc6bcdfba9ced035d44c4b6df6f63958430" },
     "shaft-fire": { "bake": "89f7573", "form": "2", "expose": 0, "zip": "031ee792f2e73f5a5ae9c90d15616d79daec808fbdb2c9f410d24568f5c26835", "skins": "e4780ab51195eb3d6573ca16ac8d80f596ed5fedef641249729d9108f5fe7b4a" },
     "shaft-sky": { "bake": "458734c", "form": "2", "expose": 0, "zip": "df6bd4373f4259990408d5ba2dd0ff52ad161cae040e9429faf4378bc4cf7a1f", "skins": "2ec260c7b026a6c1700357af6fbca454b7d57458b3356dbdaaef24a562cb4973" },
+    "shaft-voice": { "bake": "458734c", "form": "2", "expose": 0, "zip": "f23aafb926c84a87369762a9702cd619a50103537e4499de308ebc5b3b65a1ba", "skins": "fa33ce969f554d85cb35e5129a5682f23b650679b2560eb6766c6283cdb4b701" },
     "outside": { "bake": "2", "form": "lip", "expose": 1.35, "zip": "2fec19552d8961946a469b7429977327a249ec05bac35332e3d759b6b1034ab2", "skins": "90b93f9e9ff5c183cf0e0b00b2bed47b9b236c39da3c6e1411827fa36314343b" },
     "lip": { "bake": "cdc7819", "form": "ledge", "expose": 0, "zip": "0803c615a17532e3dd79cfaf6a1e44fceed4edc29004eb788ba554117f7bc222", "skins": "cb719b55934d2b9ee8f0a667947a6447cdbe3a6de9a6acf9b8fd3800b9d51f98" },
     "crossings": { "bake": "2", "expose": 0.5, "zip": "938c9a617c02bde66e0ca4509e924141082e8edd4613fd0c90ca584d1dfa2533" },
