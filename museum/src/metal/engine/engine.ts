@@ -234,10 +234,10 @@ export class Engine {
   private lens() { const q = this.last, c = this.camera; if (!q) return; const n = nearOf(q.tall, q.radius, c.position.distanceTo(new V(q.slot.x, q.slot.y + q.tall / 2, q.slot.z))); if (Math.abs(n - c.near) > 1e-5) { c.near = n; c.updateProjectionMatrix() } if (!this.inspect && n === NEAR) this.last = null }
   private step(dt: number) { if (this.inspect) this.inspectFrame(dt); else if (this.film.playing) this.film.update(dt); else if (this.rig) this.rig(dt); else this.visitor.update(dt); this.lens() }
 
-  /** One frame for a picture that leaves the museum. */
+  /** One frame for a picture that is made to be shared. What a visitor photographs himself shows the room as it is. */
   pictured() { this.works.forShow = true; try { this.frame(1e-4) } finally { this.works.forShow = false } }
   async photograph(o: { signal?: AbortSignal; type?: string; onProgress?: (k: number) => void } = {}): Promise<Blob> {
-    o.onProgress?.(0.5); this.pictured(); const b = await new Promise<Blob | null>((r) => this.canvas.toBlob(r, o.type ?? 'image/png')); if (o.signal?.aborted || !b) throw new Error('cancelled'); return b
+    o.onProgress?.(0.5); this.frame(1e-4); const b = await new Promise<Blob | null>((r) => this.canvas.toBlob(r, o.type ?? 'image/png')); if (o.signal?.aborted || !b) throw new Error('cancelled'); return b
   }
   async settle(near = true) {
     for (let k = 0; k < 600; k++) { const sees = this.sees(get().zone); this.works.stream(sees, 6); if (k % 10 === 0) { this.frame(1e-4); this.house.aim() } this.house.stream(sees, this.sight); const todo = this.works.bare(sees) || this.house.bare(sees, this.sight) || !this.house.idle || (near && [...this.placed.values()].some((q) => q.root.visible && this.works.wants(q) !== 'far' && !q[this.works.wants(q)] && performance.now() - q.lost > 15000)); if (!todo && this.works.idle) break; await new Promise((r) => setTimeout(r, 30)) }

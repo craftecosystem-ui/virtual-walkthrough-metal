@@ -146,7 +146,7 @@ export class Works {
     const order: Lod[] = want === 'far' ? ['far', 'near', 'full'] : want === 'near' ? ['near', 'full', 'far'] : ['full', 'near', 'far'], on = order.find((l) => q[l]) ?? null
     for (const l of LEVELS) if (q[l]) q[l]!.visible = l === on
   }
-  /** Set while a picture is made that leaves the museum: works that belong to their room alone are not in it. */
+  /** Set while a picture is made to be shared: works that belong to their room alone are not in it. */
   forShow = false
   show(sees: readonly P.ZoneId[], all = false) {
     const p = this.e.camera.position, away = this.forShow || this.e.film.playing

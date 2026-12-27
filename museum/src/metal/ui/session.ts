@@ -222,7 +222,7 @@ export function facing(): string | null {
 export const save = (b: Blob, name: string) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000) }
 export function saveView(sign?: (c: HTMLCanvasElement) => Promise<HTMLCanvasElement>) {
   const e = engine; if (!e || page.photo) return
-  const m = e.visitor.marks; if (m) { m.veiled = true; m.update(0) } e.pictured(); const s = get(), done = (b: Blob | null) => { if (b) { save(b, `${SITE.fileStem}-${s.open ?? s.zone}.jpg`); toast(tr().t('photo.saved')) } else toast(tr().t('photo.unsaved')) }, blob = (c: HTMLCanvasElement) => c.toBlob(done, 'image/jpeg', 0.94)
+  const m = e.visitor.marks; if (m) { m.veiled = true; m.update(0) } e.frame(1e-4); const s = get(), done = (b: Blob | null) => { if (b) { save(b, `${SITE.fileStem}-${s.open ?? s.zone}.jpg`); toast(tr().t('photo.saved')) } else toast(tr().t('photo.unsaved')) }, blob = (c: HTMLCanvasElement) => c.toBlob(done, 'image/jpeg', 0.94)
   if (sign) void sign(e.canvas).then(blob, () => done(null)); else blob(e.canvas)
   dispatchEvent(new Event('stone-shot')); if (m) m.veiled = false
 }
