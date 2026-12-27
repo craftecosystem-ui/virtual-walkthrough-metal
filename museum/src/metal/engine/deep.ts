@@ -23,10 +23,10 @@ export function isSolid(m: THREE.Mesh): boolean {
   return (m.layers.mask & 1) === 1 && !Array.isArray(m.material) && !s.transparent && s.depthWrite && s.depthTest && s.colorWrite && !s.alphaToCoverage && !MOVES.some((k) => s.defines && k in s.defines) && !(m as THREE.InstancedMesh).isInstancedMesh && !g.isInstancedBufferGeometry && !!g.getAttribute('position')
 }
 
-/** A cut-out skin whose sheets have a back of their own, such as a field of corn: many of them stand one behind the other. */
+/** A cut-out skin that stands where its file says: a field of corn, a fence, a lattice. Many of its sheets stand one behind the other, or before something else that is lit. */
 export function isCut(m: THREE.Mesh): boolean {
   const s = m.material as THREE.ShaderMaterial
-  return !Array.isArray(m.material) && !!s.defines && 'CUT' in s.defines && s.side === THREE.FrontSide && !s.transparent && !MOVES.some((k) => k !== 'CUT' && k in s.defines!) && !(m as THREE.InstancedMesh).isInstancedMesh && !(m.geometry as THREE.InstancedBufferGeometry).isInstancedBufferGeometry && !!m.geometry.getAttribute('uv')
+  return !Array.isArray(m.material) && !!s.defines && 'CUT' in s.defines && !s.transparent && !MOVES.some((k) => k !== 'CUT' && k in s.defines!) && !(m as THREE.InstancedMesh).isInstancedMesh && !(m.geometry as THREE.InstancedBufferGeometry).isInstancedBufferGeometry && !!m.geometry.getAttribute('uv')
 }
 const outlines = new WeakMap<THREE.Material, THREE.RawShaderMaterial>()
 /** The outline of a cut-out skin is settled by its copy: point for point as it was before, and no farther than it is. The skin itself is then lit only where nothing stands before it, and has no hole of its own to look for. */
