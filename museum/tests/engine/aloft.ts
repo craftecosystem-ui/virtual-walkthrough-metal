@@ -5,7 +5,7 @@ import { House, ringsOf } from '../../src/metal/engine/house'
 import { set } from '../../src/metal/engine/state'
 import type { ZoneId } from '../../src/metal/world/plan'
 
-interface Inside { raw: Set<string>; suites: object[]; seen(s: object, p: object, sees: string[], sight: object | null): boolean; aim(): void; round: number }
+interface Inside { raw: Set<string>; suites: object[]; seen(s: object, p: object, sees: string[], sight: object | null): boolean; aim(): void; round: number; rank(s: object, p: object, sees: string[], sight: object | null, here: string): number }
 const air = { covers: ['chain'], zones: new Set(['chain']) }, outside = { id: 'outside', info: {}, places: [air] }, round = { covers: [] as string[], zones: air.zones }, rings = { id: 'outside-rings', info: {}, of: outside, places: [round] }, sight = (...rooms: string[]) => ({ rooms: new Set(rooms), zones: [], low: 0, high: 0 })
 const house = () => { const h = Object.create(House.prototype) as Inside; Object.assign(h, { raw: new Set(['gold']), suites: [outside, rings], round: 1 }); return h }
 
@@ -13,6 +13,11 @@ test('who stands in the crown sees the great rings pass over it, and nothing els
   const h = house(); Object.defineProperty(h, 'outdoors', { value: false }); set({ zone: 'dancer' as ZoneId })
   assert.ok(h.seen(rings, round, ['dancer'], sight('crown'))); assert.ok(!h.seen(outside, air, ['dancer'], sight('crown')), 'the open air itself is not fetched for the crown')
   set({ zone: 'steps' as ZoneId }); assert.ok(h.seen(rings, round, ['dancer'], null), 'whoever is on the way to the crown waits for them'); assert.ok(!h.seen(rings, round, ['steps'], sight('mouth-south')))
+})
+test('in the crown the open air is not fetched in advance, its rings are', () => {
+  const h = house(); Object.assign(h, { away: () => 0 }); Object.defineProperty(h, 'outdoors', { value: false }); set({ zone: 'dancer' as ZoneId })
+  assert.equal(h.rank(outside, air, ['dancer'], sight('crown'), 'dancer'), Infinity); assert.ok(h.rank(rings, round, ['dancer'], sight('crown'), 'dancer') < 1); assert.ok(h.rank(outside, air, ['dancer', 'chain'], sight('crown', 'chain'), 'dancer') < 1, 'should it be seen after all, it comes')
+  set({ zone: 'link' as ZoneId }); assert.ok(h.rank(outside, air, [], sight('round'), 'link') < 1030, 'elsewhere it comes as before')
 })
 test('everywhere else the rings come and go with the open air', () => {
   for (const out of [true, false]) { const h = house(); Object.defineProperty(h, 'outdoors', { value: out }); set({ zone: 'chain' as ZoneId }); for (const l of [sight('chain'), sight('round')]) assert.equal(h.seen(rings, round, [], l), h.seen(outside, air, [], l)); assert.ok(h.seen(rings, round, [], sight('chain'))) }
