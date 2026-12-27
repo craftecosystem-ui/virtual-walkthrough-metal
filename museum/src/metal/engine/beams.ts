@@ -131,6 +131,8 @@ export function nearOf(list: Float32Array, reach = 1.6, cell = 0.25): Grid & { t
 const block = (data: Uint16Array | Uint32Array | Uint8Array | Float32Array, X: number, Y: number, Z: number, type: THREE.TextureDataType) => { const t = new THREE.Data3DTexture(data as never, X, Y, Z); t.type = type; t.format = THREE.RGBAFormat; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = t.wrapR = THREE.ClampToEdgeWrapping; t.unpackAlignment = 4; t.needsUpdate = true; return t }
 export const beamsAt = (beams: readonly Beam[], x: number, y: number, z: number) => gather(sparksOf(beams), x, y, z)
 
+/** The lamps that light the works of a room: those its metal mirrors, and those marked for the works alone (`forWorks`), which nothing else may read. */
+export const lampsForWorks = (i: { beams?: readonly Beam[]; forWorks?: readonly Beam[] }): readonly Beam[] => (i.forWorks?.length ? [...(i.beams ?? []), ...i.forWorks] : (i.beams ?? []))
 const APART = Math.cos(35 * RAD)
 /** The two lights that a room throws on a work standing at a place: the strongest lamp and the strongest from another side, each with what comes from near its own direction. */
 export function pairAt(beams: readonly Beam[], x: number, y: number, z: number): { from: V3; light: V3 }[] {

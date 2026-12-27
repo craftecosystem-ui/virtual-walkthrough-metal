@@ -9,7 +9,7 @@ import * as P from '../world/plan'
 import { TUBE, type Seen } from '../world/sight'
 import type { Crowd } from '../world/crowd'
 import { aboveRim, beneath, parted, turnedOut, unfinished, wornBy, type Outer } from '../world/shell'
-import { DRAWN, apartOf, namesFrom, gridOf, lampsOf, lampsOnly, merged, nearOf, pairAt, shareAt, type Apart, type Beam, type Grid } from './beams'
+import { DRAWN, apartOf, namesFrom, gridOf, lampsForWorks, lampsOf, lampsOnly, merged, nearOf, pairAt, shareAt, type Apart, type Beam, type Grid } from './beams'
 import { Embers } from './embers'
 import { Folk } from './folk'
 import { atStand, capOf, heightsOf, pairOf, thirdOf, type Cap } from './caps'
@@ -55,7 +55,7 @@ type Move = string | { at: V3; axis: V3; degrees: number; waits?: string }
 interface Turned { covers: string | string[]; az: number; centre: [number, number] }
 interface PackedRoom {
   waits?: boolean; outer?: Outer; polished?: Polished; wakes?: { glints: string[] }; aims?: boolean; disc?: { at: V3; r: number; tone: V3 }; crowd?: Crowd; covers: string[]; glb: string; mid?: string; distant?: string; far?: string; from?: ListInfo['from']; lists?: ListInfo['lists']; turns?: Record<string, Ring>; motion?: Moves; blocked?: Post[]; /** Beds of grain and reeds, held by their own outlines. */ planted?: Post[]; sees?: string[]; sky?: { file: string; size: number }; light?: string; captures?: Cap[]; hull?: { axis: [number, number]; profile: [number, number][] } | null
-  gleams?: Record<string, number>; lamps?: Lamp[]; flames?: { file: string; count: number }; door?: Record<string, number | null>; lightParts?: { from: V3[]; file: string }[]; moves?: Record<string, Move>; turned?: Turned[]; stands?: Record<string, { top: number; at?: [number, number]; turn?: number; tilt?: P.Tilt; pose?: number[][]; shift?: number[]; case?: number[]; open?: boolean; second?: P.Second; large?: P.Large }>; skins: Record<string, string>; bounds?: { min: V3; max: V3 }; expose?: number; above?: number; pit?: number; beams?: Beam[]; apart?: boolean; named?: string; /** Of a skin: how much of each of four lamps arrives, over a box of the light picture. */ shades?: Record<string, { file: string; size: number; /** Its height, where the picture is not square. */ tall?: number; layers: number; box: [number, number, number, number]; beams: number[] }>
+  gleams?: Record<string, number>; lamps?: Lamp[]; flames?: { file: string; count: number }; door?: Record<string, number | null>; lightParts?: { from: V3[]; file: string }[]; moves?: Record<string, Move>; turned?: Turned[]; stands?: Record<string, { top: number; at?: [number, number]; turn?: number; tilt?: P.Tilt; pose?: number[][]; shift?: number[]; case?: number[]; open?: boolean; second?: P.Second; large?: P.Large }>; skins: Record<string, string>; bounds?: { min: V3; max: V3 }; expose?: number; above?: number; pit?: number; beams?: Beam[]; /** Lamps that light its works and nothing else. */ forWorks?: Beam[]; apart?: boolean; named?: string; /** Of a skin: how much of each of four lamps arrives, over a box of the light picture. */ shades?: Record<string, { file: string; size: number; /** Its height, where the picture is not square. */ tall?: number; layers: number; box: [number, number, number, number]; beams: number[] }>
 }
 interface Index { rooms: Record<string, PackedRoom>; skins: Record<string, PackedSkin> }
 interface Points { colour: Picture[]; metres: [number, number]; at: Float32Array; door: number }
@@ -194,9 +194,9 @@ export class House {
   }
   /** The lamps of a room as they reach a work at its place in the museum, without what may stand between: null where a room tells of none, or says `aims: false`, and the work keeps the two lamps of the engine. `half`: how far the work reaches up and down from there; `gets` then says how much of each lamp reaches its foot, its lower and its upper quarter and its top. */
   lampsOn(slot: P.Slot, y: number, half = 0): { from: THREE.Vector3; light: V3; gets: number[] }[] | null {
-    const p = this.bySpace.get(slot.room), s = p && this.suites.find((q) => q.places.includes(p)); if (!p || !s?.info.beams?.length || s.info.aims === false || lampsOnly(s.info.beams)) return null
-    const back = p.turn.clone().invert(), at = new THREE.Vector3(slot.x, y, slot.z).applyMatrix4(back), l = pairAt(s.info.beams, at.x, at.y, at.z); if (!l.length) return null
-    const [here, ...parts] = half ? [0, -half, -half / 2, half / 2, half].map((d) => shareAt(s.info.beams!, at.x, at.y + d, at.z, l.map((q) => q.from))) : []
+    const p = this.bySpace.get(slot.room), s = p && this.suites.find((q) => q.places.includes(p)); if (!p || !s || s.info.aims === false || lampsOnly(s.info.beams)) return null; const lamps = lampsForWorks(s.info); if (!lamps.length) return null
+    const back = p.turn.clone().invert(), at = new THREE.Vector3(slot.x, y, slot.z).applyMatrix4(back), l = pairAt(lamps, at.x, at.y, at.z); if (!l.length) return null
+    const [here, ...parts] = half ? [0, -half, -half / 2, half / 2, half].map((d) => shareAt(lamps, at.x, at.y + d, at.z, l.map((q) => q.from))) : []
     return l.map((q, i) => ({ from: new THREE.Vector3(...q.from).transformDirection(p.turn), light: q.light, gets: here?.[i] ? parts.map((e) => Math.min(2, e[i] / here[i])) : [1, 1, 1, 1] }))
   }
   /** Whether the true room round a stand is here. */

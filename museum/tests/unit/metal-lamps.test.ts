@@ -36,7 +36,7 @@ test('a work has the lamps that its room aims at it, from where they hang', () =
 })
 test('every room that tells of its lamps lights its works with them, one that says no does not', () => {
   const h = readFileSync('src/metal/engine/house.ts', 'utf8'), added = JSON.parse(readFileSync('scripts/rooms/added.json', 'utf8'))
-  assert.match(h, /!s\?\.info\.beams\?\.length \|\| s\.info\.aims === false \|\| lampsOnly\(s\.info\.beams\)\) return null/); assert.deepEqual(Object.keys(added).filter((k) => added[k].aims === false), [], 'no room keeps its lamps from its works')
+  assert.match(h, /\|\| !s \|\| s\.info\.aims === false \|\| lampsOnly\(s\.info\.beams\)\) return null; const lamps = lampsForWorks\(s\.info\); if \(!lamps\.length\) return null/); assert.deepEqual(Object.keys(added).filter((k) => added[k].aims === false), [], 'no room keeps its lamps from its works')
 })
 test('the strongest lamps have a highlight of their own, six on high and three on medium, on every maker of card', () => {
   assert.deepEqual(ownGleam('high'), [6, 2, 2]); assert.deepEqual(ownGleam('medium'), [3, 1, 1]); assert.equal(ownGleam('low'), null); assert.deepEqual(ownGleam('low', 'own'), [6, 2, 2]); assert.equal(ownGleam('high', 'one'), null)

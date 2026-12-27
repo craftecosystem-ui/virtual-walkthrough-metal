@@ -51,7 +51,10 @@ async function lightMetres(file) {
   return Math.sqrt(area / Math.max(flat, 1e-6))
 }
 /** The lamps of a bake, or, in their place, as its maker listed them later (scripts/rooms/beams/<room>-<bake>.json). `gleam: false` lights the room but is never mirrored; `dark` there only says that the lamp itself is not seen. */
-export const mirroredOnly = (beams) => beams.filter((b) => b.gleam !== false).map((b) => Object.fromEntries(Object.entries(b).filter(([k]) => !['name', 'dark', 'gleam'].includes(k))))
+const bare = (b) => Object.fromEntries(Object.entries(b).filter(([k]) => !['name', 'dark', 'gleam', 'works'].includes(k)))
+export const mirroredOnly = (beams) => beams.filter((b) => b.gleam !== false).map(bare)
+/** The lamps with `gleam: false` and `works: true`: no surface of the room mirrors them, but they light the works that stand in it. Undefined where no lamp is marked so. */
+export const worksOnly = (beams) => { const l = beams.filter((b) => b.gleam === false && b.works === true).map(bare); return l.length ? l : undefined }
 /** `hullFrom` in the list: the height of the floor from which a bake told the heights of its walls. In the engine they are heights of the museum. */
 export const raised = (room, from = 0) => (from && room.hull?.profile ? { ...room, hull: { ...room.hull, profile: room.hull.profile.map(([r, y]) => [r, +(y + from).toFixed(3)]) } } : room)
 /** The exposure stands in the list, beside the bake it was found for: a new bake needs a new one. */
@@ -62,11 +65,16 @@ function exposed(id, file) {
 /** A room with the lamps that metal mirrors, out of `all`, and the shadow maps of its skins with their new numbers. `shadows`: shadow.json of the bake, which holds over what the room itself says. `lights`: every lamp that gives light, for the packer alone: their shadows lie in the stored light, mirrored or not. */
 export function lampsIn(room, all, shadows = {}) {
   let n = 0; const place = all.map((b) => (b.gleam === false ? -1 : n++))
-  return { ...room, beams: mirroredOnly(all), lights: all, skins: renumbered(Object.fromEntries(Object.entries(room.skins ?? {}).map(([k, s]) => [k, shadows[k] ? { ...s, ...shadows[k] } : s])), place) }
+  const own = worksOnly(all); return { ...room, beams: mirroredOnly(all), ...(own && { forWorks: own }), lights: all, skins: renumbered(Object.fromEntries(Object.entries(room.skins ?? {}).map(([k, s]) => [k, shadows[k] ? { ...s, ...shadows[k] } : s])), place) }
+}
+/** The lamps that a shadow map of the bake names and that stand elsewhere in the later list: their shadows would lie on another lamp. The numbers are places in the bake's list, so a later list keeps its order. */
+export function astray(room, all, shadows = {}) {
+  const was = room.beams ?? [], far = (a, b) => !a || !b || Math.hypot(...a.at.map((v, i) => v - b.at[i])) > 0.05
+  return Object.entries(room.skins ?? {}).flatMap(([k, s]) => { const l = ((shadows[k]?.shadow ?? s.shadow)?.beams ?? []).filter((n) => n >= 0 && far(was[n], all[n])); return l.length ? [`${k}: ${l.join(', ')}`] : [] })
 }
 function lit(id, file) {
   const at = path.join(ROOT, 'scripts/rooms/beams', `${id}-${list().rooms[id].bake}.json`), room = read(file), all = fs.existsSync(at) ? read(at) : room.beams; if (!all?.length) return
-  const was = room.beams?.length ?? 0, shadows = path.join(path.dirname(file), 'shadow.json'), now = lampsIn(room, all, fs.existsSync(shadows) ? read(shadows) : {}); fs.writeFileSync(file, JSON.stringify(now)); console.log(`${id}: ${now.beams.length} lamps are mirrored, ${was} in the bake; ${all.length - now.beams.length} only give light`)
+  const was = room.beams?.length ?? 0, shadows = path.join(path.dirname(file), 'shadow.json'), told = fs.existsSync(shadows) ? read(shadows) : {}, now = lampsIn(room, all, told), lost = was ? astray(room, all, told) : []; if (lost.length) console.log(`LOOK ${id}: shadows whose lamp stands elsewhere in the later list: ${lost.join('; ')}`); fs.writeFileSync(file, JSON.stringify(now)); console.log(`${id}: ${now.beams.length} lamps are mirrored, ${was} in the bake; ${all.length - now.beams.length} only give light${now.forWorks ? `, ${now.forWorks.length} of them to the works too` : ''}`)
 }
 const head = (f) => { const b = Buffer.alloc(1024), h = fs.openSync(f, 'r'); fs.readSync(h, b, 0, 1024, 0); fs.closeSync(h); return b }
 
