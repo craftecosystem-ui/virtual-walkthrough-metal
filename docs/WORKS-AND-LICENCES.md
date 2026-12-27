@@ -25,14 +25,14 @@ Counted from `works.json` by `node docs/tools/works.mjs`. Enlargements are no wo
 | Gold Bell | 11 | 5 | 6 | 0 |
 | Lamp | 38 | 29 | 9 | 24 |
 | The Dancer, crown | 12 | 12 | 0 | 6 |
-| House | 45 | 26 | 19 | 8 |
-| Market | 11 | 8 | 3 | 0 |
+| House | 48 | 26 | 22 | 8 |
+| Market | 79 | 13 | 66 | 3 |
 | Field | 49 | 26 | 23 | 0 |
 | Fire | 9 | 6 | 3 | 0 |
 | Body | 59 | 26 | 33 | 0 |
 | Sky | 31 | 22 | 9 | 0 |
 | Voice | 47 | 13 | 34 | 14 |
-| **All** | **417** | **242** | **175** | **74** |
+| **All** | **488** | **247** | **241** | **77** |
 
 <!-- /works:count -->
 
@@ -146,8 +146,32 @@ Name the author, link the licence, say what was changed. These are the works und
 | House | [Hand warmer](https://sketchfab.com/3d-models/81318f954b8945cc969ed7601bbf8ecb) | The Hunt Museum | The Hunt Museum, Limerick |
 | House | [Vase with two handles](https://sketchfab.com/3d-models/00cf0e30ea9340c1807ca37b41daae98) | The Hunt Museum | The Hunt Museum, Limerick |
 | House | [Tobacco box from a shipwreck](https://sketchfab.com/3d-models/28bb33a1fad64adb84efc191704371f2) | Ernie de Jonge, Stichting Maritieme Archeologie | Museum Batavialand, Lelystad |
+| Market | [Kuparikolikko, copper coin RKHY1862-26:29](https://sketchfab.com/3d-models/c5188bbb6ac040288e8314611ff7b760) | Finnish Heritage Agency | National Museum of Finland |
+| Market | [Kuparisekoitekolikko, potin coin RKHY1862-26:52](https://sketchfab.com/3d-models/433e3bac738e426b90b4af6e126afc13) | Finnish Heritage Agency | National Museum of Finland |
+| Market | [Kuparisekoitekolikko, billon coin RKHY1862-26:97](https://sketchfab.com/3d-models/cbe043d4393d4951a5921f1c33adf437) | Finnish Heritage Agency | National Museum of Finland |
+| Market | [Kuparikolikko, billon coin RKHY1862-26:130](https://sketchfab.com/3d-models/6a4d88e294d14b46851e2a97158e12d7) | Finnish Heritage Agency | National Museum of Finland |
+| Market | [Denarius of Julius Caesar](https://sketchfab.com/3d-models/2d650f570cc345309760f466d99c7610) | Kelsey Museum of Archaeology | Kelsey Museum of Archaeology |
+| Market | [Denarius of Marcus Junius Brutus](https://sketchfab.com/3d-models/c740ee17e951401fb4dcd0264770d0c5) | Kelsey Museum of Archaeology | Kelsey Museum of Archaeology |
+| Market | [Quinarius of Cato the Younger](https://sketchfab.com/3d-models/eac9af23b54f4773be3e2199c426fb1a) | Kelsey Museum of Archaeology | Kelsey Museum of Archaeology |
+| Market | [Key](https://sketchfab.com/3d-models/5a07dc520e954c2bb3582c399d4e012f) | The Hunt Museum | The Hunt Museum, Limerick |
+| Market | [Gold Stater of Philip II](https://sketchfab.com/3d-models/046730292d5545c3bed986226c78c243) | Kelsey Museum of Archaeology | Kelsey Museum of Archaeology |
+| Market | [Silver Tetradrachm of Ptolemy I](https://sketchfab.com/3d-models/96fe1a4092ff448fb86813a5aea40c7b) | Kelsey Museum of Archaeology | Kelsey Museum of Archaeology |
+| Market | [Silver Tetradrachm](https://sketchfab.com/3d-models/cd34ca28cbc24ded9f1ad38860b68a0b) | Harvard Museum of the Ancient Near East | Harvard Museum of the Ancient Near East |
+| Market | [Sinete Municipal](https://sketchfab.com/3d-models/3a7146f18c8a415daf376a2ccb1c4f41) | Museu Municipal de Vila Franca do Campo | Museu Municipal de Vila Franca do Campo |
 | Market | [Counterweight (aequipondium) of a large public balance](https://sketchfab.com/3d-models/501973340f474d82b456721e4fb7f00d) | Museu Nacional Arqueològic de Tarragona (optimised by M. Mercè Grau Salvat from a model by Global Digital Heritage) | Museu Nacional Arqueològic de Tarragona |
 | Market | [Wawel padlock](https://sketchfab.com/3d-models/bd1e90530ce9466eac232534cdaa05f8) | Virtual Museums of Małopolska | Marcin Mikuła Locksmithing Museum in Świątniki Górne |
+| Market | [Coin](https://sketchfab.com/3d-models/4b69df68eb2f455da7eccfad4699a515) | Global Digital Heritage and GDH-Afrika | “Princely Court” National Museum Complex in Târgoviște |
+| Market | [Bronze coin](https://sketchfab.com/3d-models/a4c208f7938248d3a5683290a43d20e7) | Global Digital Heritage and GDH-Afrika | “Princely Court” National Museum Complex in Târgoviște |
+| Market | [Bronze coin](https://sketchfab.com/3d-models/f6b149ea2eb84d9f90221aaa5a920289) | Global Digital Heritage and GDH-Afrika | “Princely Court” National Museum Complex in Târgoviște |
+| Market | [Hopeakolikko, silver coin RKHY01RR:164](https://sketchfab.com/3d-models/fe57fcbfa3454b7c9b13f04352752f91) | Finnish Heritage Agency | National Museum of Finland |
+| Market | [Hopeakolikko, silver coin RKHY01RR:256](https://sketchfab.com/3d-models/94f1e2c5e07e49e49d6757b669f721ad) | Finnish Heritage Agency | National Museum of Finland |
+| Market | [Hopeakolikko, silver coin RKHY01RR:243](https://sketchfab.com/3d-models/b55094470ca34dc7a6e22ef3dc717ea3) | Finnish Heritage Agency | National Museum of Finland |
+| Market | [Hopeakolikko, silver coin RKHY01RR:233](https://sketchfab.com/3d-models/b56901cbb77e4cb09680a657dc4a7863) | Finnish Heritage Agency | National Museum of Finland |
+| Market | [Hopeakolikko, silver coin RKHY01RR:94](https://sketchfab.com/3d-models/d93269013cab473e9b1fab434e0710ce) | Finnish Heritage Agency | National Museum of Finland |
+| Market | [Env No.9: representative solidus of Valens](https://zenodo.org/records/20371912) | Baker, May, Cizmeli Ogun, Zeynep, Aslan, Sinem | Erimtan Archaeology and Arts Museum |
+| Market | [Env No.20: solidus of Gratian](https://zenodo.org/records/20371912) | Baker, May, Cizmeli Ogun, Zeynep, Aslan, Sinem | Erimtan Archaeology and Arts Museum |
+| Market | [Env No.21: solidus of Valentinian II](https://zenodo.org/records/20371912) | Baker, May, Cizmeli Ogun, Zeynep, Aslan, Sinem | Erimtan Archaeology and Arts Museum |
+| Market | [Thaler coin](https://sketchfab.com/3d-models/e764aaf5a74443b1aceae692d69b2062) | Global Digital Heritage and GDH-Afrika | “Princely Court” National Museum Complex in Târgoviște |
 | Market | [Arithmometer, a calculating machine](https://sketchfab.com/3d-models/b20242a4d2e7445dbf3e6b03f59d554c) | Regional Digitalisation Lab, Małopolska Institute of Culture in Kraków, Virtual Museums of Małopolska project | Jagiellonian University Museum, Collegium Maius |
 | Field | [Saw for cutting metal](https://sketchfab.com/3d-models/b30df99f3f5a4e608672da5e2ca7b49f) | Virtual Museums of Małopolska | Marcin Mikuła Locksmithing Museum in Świątniki Górne |
 | Field | [Spur of a rider](https://sketchfab.com/3d-models/e35f1b04326e480fbe3568d64362b4ce) | LWL-Archaeologie | Gustav-Lübcke-Museum, Hamm |
@@ -223,6 +247,48 @@ Name the author, link the licence, say what was changed. These are the works und
 | Voice | [Bell with leaves and flowers](https://archive.org/details/thingiverse-4060290) | Freekhitman | Owner not named |
 | Voice | [Singing bowl from Nepal](https://sketchfab.com/3d-models/80f09dd8b3d34005b3625823091978af) | Anna Zuber | Owner not named |
 | Body | [Collar of many rows](https://sketchfab.com/3d-models/cba35793f55347b8b32a6778d52cd7e0) | Perspectiv | Owner not named |
+| Market | [Square silver coin with punched signs](https://sketchfab.com/3d-models/928b298099a2411a89d4a5946c197b34) | Frank McMains | Owner not named |
+| Market | [Round silver coin with three punched signs](https://sketchfab.com/3d-models/9de10f1e17e5432189f265e4ced3115b) | Frank McMains | Owner not named |
+| Market | [Silver karshapana with a rayed sun](https://sketchfab.com/3d-models/217c559f70424a648fe775caca9ffd11) | Frank McMains | Owner not named |
+| Market | [Silver karshapana with blue crust](https://sketchfab.com/3d-models/f8d2a0e6278646bf9fd929d7437d25f1) | Frank McMains | Owner not named |
+| Market | [Silver karshapana, almost square](https://sketchfab.com/3d-models/3a6930213e044f99ad588d15d1510a30) | Frank McMains | Owner not named |
+| Market | [Silver karshapana in the shape of a bar](https://sketchfab.com/3d-models/4d45e7544aaa475ca659041d07257092) | Frank McMains | Owner not named |
+| Market | [Tetradrachm of Diodotos I](https://sketchfab.com/3d-models/115438f9e80e43d9abc8963953040ef3) | Frank McMains | Owner not named |
+| Market | [Drachm of Eukratides I](https://sketchfab.com/3d-models/b571a7de7090452fbf009cbb75587e09) | Frank McMains | Owner not named |
+| Market | [Tetradrachm of Eucratides I](https://sketchfab.com/3d-models/960e53553ffc46e9bec2f1fc39885c7b) | Frank McMains | Owner not named |
+| Market | [Obol of Eucratides](https://sketchfab.com/3d-models/1f5a0ce9c43d46ba8c501d7169bf6a0f) | Frank McMains | Owner not named |
+| Market | [Square coin of King Eucratides](https://sketchfab.com/3d-models/45ba53efa28b4dcea4ce01901b0362bc) | Frank McMains | Owner not named |
+| Market | [Tetradrachm of Heliocles I](https://sketchfab.com/3d-models/f0b54bc9234c4b27941df3e9e68e898a) | Frank McMains | Owner not named |
+| Market | [Drachm of Antimachos II](https://sketchfab.com/3d-models/c8ff980227e44c18beae7a4a91525c8d) | Frank McMains | Owner not named |
+| Market | [Drachm of Menander with helmet](https://sketchfab.com/3d-models/68835cdfa57847b880573a3ffcae54f2) | Frank McMains | Owner not named |
+| Market | [Drachm of Menander with spear](https://sketchfab.com/3d-models/a2a132c8d98b493380a38984f01e6045) | Frank McMains | Owner not named |
+| Market | [Drachm of Antialcidas](https://sketchfab.com/3d-models/038f133995e940adb5ccf020e6e4a917) | Frank McMains | Owner not named |
+| Market | [Coin of king Maues](https://sketchfab.com/3d-models/f1adf4d2f3eb430a9428a5e504124cbd) | Frank McMains | Owner not named |
+| Market | [Tetradrachm of Azes](https://sketchfab.com/3d-models/27aa6420ec29419584fbf9663879d0c7) | Frank McMains | Owner not named |
+| Market | [Coin of Soter Megas](https://sketchfab.com/3d-models/fd9525a7c83b4e8d93bc57adc8a77f33) | Frank McMains | Owner not named |
+| Market | [Square coin of King Antialcidas](https://sketchfab.com/3d-models/9b6d081187094200a8a5b2ebe377e006) | Frank McMains | Owner not named |
+| Market | [Drachm of Apollodotus II](https://sketchfab.com/3d-models/8887c793edda4aef872c76b91707de35) | Frank McMains | Owner not named |
+| Market | [Drachm of Hermaeus](https://sketchfab.com/3d-models/15355f835a814a0d91147f508cd3bf5f) | Frank McMains | Owner not named |
+| Market | [Drachm, perhaps of Strato II](https://sketchfab.com/3d-models/28bed12eb95245aab5e26bea588e1879) | Frank McMains | Owner not named |
+| Market | [Drachm of Zoilos II](https://sketchfab.com/3d-models/cd67a534a3f24e8b8c59d18ddfd7dbf9) | Frank McMains | Owner not named |
+| Market | [Tetradrachm of Kanishka I with Shiva](https://sketchfab.com/3d-models/9fc934738e8f4aacb7aa1f008bbd8556) | Frank McMains | Owner not named |
+| Market | [Tetradrachm of Vima Kadphises with Shiva and Nandi](https://sketchfab.com/3d-models/d6166dc7d8424ccdbd84eed9093f6a65) | Frank McMains | Owner not named |
+| Market | [Tetradrachm of Kanishka I with Nana](https://sketchfab.com/3d-models/38bde23c62064908a3a29fa56598dd15) | Frank McMains | Owner not named |
+| Market | [Tetradrachm of Kanishka I with Mithras](https://sketchfab.com/3d-models/520789aa1dab44dc81c8a51a568e4d1f) | Frank McMains | Owner not named |
+| Market | [Tetradrachm of Kanishka I with the wind god](https://sketchfab.com/3d-models/b6b1ea06d0094796bb5d93c1503257c8) | Frank McMains | Owner not named |
+| Market | [Rupee of Muhammad Shah](https://sketchfab.com/3d-models/e99f78a9f69843c6b9681f81ec91e045) | Frank McMains | Owner not named |
+| Market | [Rupee of Alamgir II](https://sketchfab.com/3d-models/d9cda5e37d3141d58247e3c94263e49e) | Frank McMains | Owner not named |
+| Market | [Rupee of Shah Alam II](https://sketchfab.com/3d-models/19d374beda1f4e88a34f8e829f3c6e45) | Frank McMains | Owner not named |
+| Market | [Die for striking mohurs](https://sketchfab.com/3d-models/27e6eca9a96848e4b8e5a530fb66cc04) | Frank McMains | Owner not named |
+| Market | [Drachm of Vijayasena](https://sketchfab.com/3d-models/a32756211575479da9f03781525589c8) | Frank McMains | Owner not named |
+| Market | [Coin of the Western Satraps](https://sketchfab.com/3d-models/1613773e667e43958f9e3bdc671d22ab) | Frank McMains | Owner not named |
+| Market | [Drachm of Rudrasena III](https://sketchfab.com/3d-models/6526d00a253e42bbab32d7c8fcc7a4c5) | Frank McMains | Owner not named |
+| Market | [Coin with bull and horseman](https://sketchfab.com/3d-models/52029dd76a614e7487189762912ada61) | Frank McMains | Owner not named |
+| Market | [Gadhaiya paisa](https://sketchfab.com/3d-models/7b5baf487d2140378eabb5d203ddb294) | Frank McMains | Owner not named |
+| Market | [Ashtray in the shape of a shoe](https://sketchfab.com/3d-models/247a63b2af2842beacd5a3826303765d) | German Maritime Museum | German Maritime Museum |
+| House | [Brass box for jewels and cosmetics](https://sketchfab.com/3d-models/1fc19c7f32f64da9a8c7df61b8f17bf6) | jazgoa | Owner not named |
+| House | [Incense burner with a lion](https://sketchfab.com/3d-models/0e9a98a3f7e24ee08d88e08bc174f2d7) | Frank.Postma | Owner not named |
+| House | [Tobacco box with the story of Abraham](https://sketchfab.com/3d-models/14a7a1ef181441fcb1832b2bdd6eea64) | Museum Batavialand | Museum Batavialand, Lelystad |
 
 <!-- /works:by -->
 

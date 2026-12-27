@@ -52,9 +52,9 @@ The number of lamps is not limited: the museum melts all of them into one grid w
 
 | Shape of a work | Triangles on average | All works together |
 |---|---:|---:|
-| From afar | 3,981 | 79 MB |
-| From near | 79,243 | 949 MB |
-| Right before the eyes | 256,563 | 2,984 MB |
+| From afar | 4,014 | 85 MB |
+| From near | 78,515 | 1,096 MB |
+| Right before the eyes | 263,028 | 3,453 MB |
 
 <!-- /works:weight -->
 
