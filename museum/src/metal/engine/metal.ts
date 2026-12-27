@@ -106,8 +106,9 @@ const vec3 HOLLOW=vec3(.90,.46,.17),CORE=vec3(1.0,.52,.21);
 float hollow(vec3 p,vec3 r,float s){if(r.y<=0.)return 0.;float t=(16.5-p.y)/max(r.y,1e-3);return (1.-smoothstep(60.-30.*s,66.+30.*s,length(p.xz+r.xz*t)))*smoothstep(0.,.04+s*.5,r.y);}
 float core(vec3 p,vec3 r,float s){float a=max(dot(r.xz,r.xz),1e-4),b=dot(p.xz,r.xz),d=(b*b/a-dot(p.xz,p.xz))+676.;return b<0.?smoothstep(-40.-600.*s,40.+600.*s,d):0.;}
 vec3 around(vec3 p,vec3 n,vec3 sky){float back=.5-.5*dot(n.xz,normalize(p.xz)),up=.5+.5*n.y,a=up*(.3+.5*back),c=.35*back;return sky*max(1.-a-c,0.)+HOLLOW*a+CORE*c;}
+// a groove begins to show once it covers two points of the screen: thinner, it broke up into dashes
 vec2 girdles(float y){float w=fwidth(y),s=0.,shade=1.;const vec2 G[7]=vec2[7](vec2(2.50,.16),vec2(3.30,.07),vec2(3.62,.12),vec2(6.90,.07),vec2(7.25,.15),vec2(7.60,.07),vec2(12.4,.14));
-  for(int i=0;i<7;i++){float k=(y-G[i].x)/G[i].y,on=clamp(G[i].y/max(w,1e-4)-.4,0.,1.);if(abs(k)<1.)s+=on*k/sqrt(max(1.-k*k,.12));shade*=1.-on*.45*exp(-pow((abs(k)-1.12)*5.,2.));}return vec2(s,shade);}
+  for(int i=0;i<7;i++){float k=(y-G[i].x)/G[i].y,on=clamp(G[i].y/max(w,1e-4)-1.,0.,1.);if(abs(k)<1.)s+=on*k/sqrt(max(1.-k*k,.12));shade*=1.-on*.45*exp(-pow((abs(k)-1.12)*5.,2.));}return vec2(s,shade);}
 `
 /** A lit ball is brightest in its middle and grows darker and warmer to its edge: what each colour keeps there. Its mean over the disc stays what it was. */
 export const EDGE = [0.55, 0.35, 0.2] as const
