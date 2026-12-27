@@ -155,6 +155,8 @@ export class Engine {
     if (this.film.playing || this.flight) return true
     const e = this.visitor.pos, sees = this.sees(P.zoneIn(e.x, e.y + 1, e.z)); return !this.works.bare(sees) && this.house.there(P.zoneIn(e.x, e.y + 1, e.z))
   }
+  /** Whether nothing that is seen from here is still to come: between two rooms that are brought one after the other the house rests for a moment and is not done. The pictures of the looks wait for it. */
+  get settled() { return this.house.idle && this.works.idle && this.whole && !this.house.bare(this.sees(get().zone), this.sight) }
   /** How much of the room around the visitor is here, 0 to 1. */
   get share() { const e = this.visitor.pos; return this.house.share(P.zoneIn(e.x, e.y + 1, e.z)) }
 
