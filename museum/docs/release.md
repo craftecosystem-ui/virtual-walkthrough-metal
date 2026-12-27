@@ -6,7 +6,7 @@ a room named in `scripts/rooms/waiting.json` is packed but not shown until someb
 
 State of 27 December 2026, in the night.
 
-**Rooms that open:** Lamp, Market, Sky, Silver, House, Bidri, Thread, Iron, Bronze, Brass, Copper, Fire, Voice, Crown, Body, Field and Gold, with the crossings and the outside in their bakes `2`. The Round follows when it is accepted, the landings with the Lip. The shaft's mouth and the Lip, which has no scene yet, stay closed at the opening. `scripts/look/views.mjs` fails when plain walls that stand in for it, or for anything else not built, are drawn before a visitor.
+**Rooms that open:** Lamp, Market, Sky, Silver, House, Bidri, Thread, Iron, Bronze, Brass, Copper, Fire, Voice, Crown, Body, Field and Gold, with the crossings and the outside in their bakes `2`. The Round follows when it is accepted, the landings once their flights, the open-air stairs and the shut doors have been seen. The shaft's mouth and the Lip, which has no scene yet, stay closed at the opening. `scripts/look/views.mjs` fails when plain walls that stand in for it, or for anything else not built, are drawn before a visitor.
 
 **Works for drawing.** A work whose file lies in an archive for drawing (`-draw`) may be served only when `scripts/deploy/proven.json` names it: its archive with its sum, the sum of every file, the run of `proof of works` that drew it, and that somebody looked at the picture. `scripts/look/prove.mjs` writes that line, the packing checks each sum, and a test guards it.
 A stand whose work is not proven stays empty. A room with fewer than half of its works stays closed (`node scripts/deploy/rooms.mjs shown`). On 27 December, after the third run of `proof of works`, 159 works are proven.
@@ -29,7 +29,7 @@ A stand whose work is not proven stays empty. A room with fewer than half of its
 | Silver | bake `d561fb5`, ten works; its eleventh shelf is empty | a look; the bottle `8181fe0d` for the shelf |
 | Sky | bake `7b4d315` with the lamps its maker reckoned afterwards | a look at the strength of 40 lamps no picture was drawn with; its acceptance |
 | Gold | bake `2f74940`, accepted by its pictures; it names its 141 lamps itself (68 mirrored, four only for its works) and changes from near to far in parts | a look at its bell from outside, and at gold-3, 4 and 8 |
-| Landings to the Mouth | `mouth-up-west` bake `79eb221`, `mouth-up-east` bake `69b74d6`, accepted, with one archive of skins for both | they open together with the Lip, once their upper flights have been seen |
+| Landings to the Mouth | `mouth-up-west` bake `79eb221`, `mouth-up-east` bake `69b74d6`, accepted, with one archive of skins for both | closed until three things have been seen in the engine: both flights up to the House, the open-air stairs, and on foot the shut doors at the ends that are not built yet |
 | Market | bake `3661932`, accepted, in its second round archive | a look with its new panoramas; the proof of its five new works |
 | Field | bake `83907fb`, 49 stands; its walls are raised to museum heights by `hullFrom`, with the weaker lamp list | **held back** until engine and drawing agree; its new panoramas are in, a look |
 | Bidri | bake `abd9947` in its round archive, eleven works on eleven places, its own list of 68 lamps | a look, its rims from 1 m |
