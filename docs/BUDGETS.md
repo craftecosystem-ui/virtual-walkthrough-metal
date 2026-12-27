@@ -20,7 +20,8 @@ With the works of 26 December one worst view is still over the last limit: 727,0
 close before the eyes. The chain and gate, where 66 works are counted from afar, came down to 573,000.
 
 These are the design's figures. `room-check.mjs` turns red when a bell has more than 132,000 triangles or its far shapes
-more than 33,000 (the aim stays 24,000). Copper and Brass may have 150,000 near by, and no single view may draw more than that. For rooms made of several halves it has wider limits, written in the file. The Field and the Body
+more than 33,000 (the aim stays 24,000). Copper and Brass may have 150,000 near by, and no single view may draw more than that.
+With their groups Silver may have 131,000 and Sky 130,000, and no single view there may draw more than 120,000. For rooms made of several halves it has wider limits, written in the file. The Field and the Body
 may have 300,000 near by, both halves together, as long as no view draws more than 150,000 of them at once. The Market may have
 283,000, for its rounder vessels.
 
