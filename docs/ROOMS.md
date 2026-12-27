@@ -50,14 +50,14 @@ the light that the lamps themselves send to the metal of the room; light thrown 
 | Iron | 46 | 44 | 0 | 29 % in the bake, with the list not reckoned anew | 0 | use the list `rooms/iron/beams.json`: five lamps more than in the bake |
 | Silver | 89 | 58 | 23 | 64 % in the bake | 0 | use the list `rooms/silver/beams-d561fb5.json` (66 lamps): horn, tureen and goblet were too dark in the bake |
 | Fire | 101 | 68 | 0 | 48 % | 0 | |
-| House | 372 | 154 | 0 | 97 % | 0 | |
+| House | 372 | 154 | 0 | 97 % in the bake | 0 | use the list `rooms/house/beams.json` (380 lamps): eight more for the works on east 22, 23 and 24, which came after the bake; not yet seen in the program |
 | Body | 253 | 249 | 0 | 14 % in the bake, 0 with the list | 0 | use the list `rooms/body/beams.json`: 99 lamps have another strength than in the bake, set by reckoning after the drawings and not yet seen in the program |
 | Sky | 214 | 151 | 4 | 9 % in the bake | 0 | use the list `rooms/sky/beams-7b4d315.json` (210 lamps): the works were too dark in the bake |
 | Market | 364 | 170 | 0 | 83 % in the bake | 0 | use the list `rooms/market/beams.json`: weaker lamps on two pale works |
 | Lamp | 530 | 526 | 0 | 9 % | 0 | use the list `rooms/lamp/beams.json`: three lamps on two works are mended |
 | Voice | 524 | 508 | 0 | about 23 % in the bake, 0 with the list | 0 | the list `rooms/voice/beams.json` lets the 16 hall lamps gleam as well and is quieter on the iron bell of Celle |
 | Crown | 52 | 52 | 0 | 0 | 0 | |
-| Field | 329 | 105 | 0 | 99 % | 0 | use the list `rooms/field/beams.json`: 41 pairs of lamps differ from the bake, set by reckoning; not final, pictures of the program are being measured |
+| Field | 329 | 105 | 0 | 99 % | 0 | use the list `rooms/field/beams.json`: 86 lamps have another strength than in the bake, set by reckoning; not final, it is measured again in the program |
 
 A lost lamp needs no new bake: the light stored on the walls already holds it, and only the list of lamps is written anew.
 Every new run reckons these figures itself and writes them at the end of `check.txt`.

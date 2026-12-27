@@ -19,6 +19,7 @@ Baked: `house-6e36c45.zip` (133.0 MB) and `house-6e36c45-skins.zip` (164.7 MB) i
 
 - `polished`: the skins of the lac floor and its strips, with the floor's height.
 - `panoramas`: eight places, both halls and, on each side, the swing by the north door, the great fire and the swing by the south door.
+- `beams.json` beside this card: the lamps the page lights the works by, written by `scenes/rings/aim.py`. It is the list of the bake with eight more, for the three works on east 22, 23 and 24 that came after it; the baked light stays. Reckoned, not yet drawn by the page.
 - `shaded`: the 22 lamps under bowls, with their radius.
 - `blocked`: the outlines of the swings, so that nobody walks through a board.
 - `motion.json` and `swing.ts`: the empty swing. Its shadow is a soft patch that moves with it, not a baked one.
