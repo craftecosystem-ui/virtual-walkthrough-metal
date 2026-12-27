@@ -36,7 +36,7 @@ import { levelled, poised, radial, unnamed } from './stands.mjs'
 const here = path.dirname(fileURLToPath(import.meta.url)), PUBLIC = path.join(here, '../../public')
 const args = process.argv.slice(2), flag = (n) => args.includes(`--${n}`), from = args.find((a) => !a.startsWith('--'))
 if (from && fs.existsSync(path.join(from, 'hold'))) { console.log(`${path.basename(path.resolve(from))}: held back by its maker (file "hold")`); process.exit(0) }
-if (!from) { console.log('node scripts/rooms/pack.mjs <folder of a room> [--shape] [--light] [--captures] [--skins] [--flames] [--parts] [--beams] [--try=<word>] [--quick] [--again] [--as-baked]'); process.exit(1) }
+if (!from) { console.log('node scripts/rooms/pack.mjs <folder of a room> [--shape] [--light] [--captures] [--skins] [--flames] [--parts] [--beams] [--try=<word>] [--quick] [--again] [--as-baked] [--told]'); process.exit(1) }
 const dir = path.resolve(from), room = ((r) => ({ ...r, stands: unnamed(levelled(r.stands, Object.fromEntries(JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '../../src/metal/world/drawn.json'), 'utf8')).stands.map((s) => [s.id, s.floor]))), JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '../pieces/refused.json'), 'utf8'))) }))(JSON.parse(fs.readFileSync(path.join(dir, 'room.json'), 'utf8'))), id = room.id, some = ['shape', 'light', 'captures', 'skins', 'flames', 'parts', 'beams'].some(flag), want = (n) => !some || flag(n)
 const ROOMS = path.join(PUBLIC, 'rooms'), OUT = path.join(ROOMS, id), SKINS = path.join(PUBLIC, 'skins'), mb = (n) => `${(n / 1048576).toFixed(1)} MB`, t0 = Date.now(), say = (...a) => console.log(`${((Date.now() - t0) / 1000).toFixed(0).padStart(4)} s `, ...a)
 const has = (f) => fs.existsSync(path.join(dir, f)), change = {}, sizes = {}, url = (folder, file) => `/${folder}/${file}`, weigh = (f) => fs.statSync(f).size
@@ -55,6 +55,7 @@ const lamps = room.lights ?? room.beams ?? [], through = () => Object.entries(ro
 if (typeof room.expose !== 'number') { console.error(`${id} is NOT packed: its exposure is not told ("expose" in room.json, in stops; 0 for a bake that is bright by itself). Without it the museum would take 0.5.`); process.exit(1) }
 if (room.beams) { const before = room.beams, all = before.length; room.beams = mirrored(room.beams, chosen(room.dark, args.filter((a) => a.startsWith('--try=')).flatMap((a) => a.slice(6).split(',')))); room.skins = renumbered(room.skins, before.map((b) => room.beams.indexOf(b))); if (room.beams.length < all) say(`${all - room.beams.length} of ${all} lamps give light but no highlight`) }
 if (room.polished?.panes) room.polished = { ...room.polished, panes: panesIn(room.beams ?? [], room.polished.panes) }
+if (flag('told')) { say(`${id}: what its bake tells holds`); process.exit(0) } // the data alone, in a minute, before the long work begins
 await MeshoptEncoder.ready; await MeshoptDecoder.ready
 /** From which archive a room was packed: the first signs of its sum in the list. The tests hold only such rooms to the collection, and nothing is released while one is older than the list. */
 const archiveOf = (room) => JSON.parse(fs.readFileSync(path.join(here, '../deploy/sources.json'), 'utf8')).rooms[room]?.zip?.slice(0, 12)

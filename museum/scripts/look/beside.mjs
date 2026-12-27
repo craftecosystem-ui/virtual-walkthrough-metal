@@ -35,7 +35,7 @@ export async function measure(file) {
 export const apart = (a, b) => a.coarse.reduce((s, v, i) => s + Math.abs(v - b.coarse[i]), 0) / a.coarse.length
 
 function chosen() {
-  const all = Object.entries(json('scripts/deploy/sources.json').rooms).filter(([id, r]) => /^[0-9a-f]{7,}$/.test(r.bake) && !['outside', 'crossings', 'shaft-mouth', 'mouth-up-east', 'mouth-up-west'].includes(id)).map(([id]) => id), asked = (process.env.ROOMS ?? '').split(/[ ,]+/).filter(Boolean), l = asked.length ? all.filter((r) => asked.includes(r)) : all, [k, n] = (process.env.PART || '1/1').split('/').map(Number)
+  const all = Object.entries(json('scripts/deploy/sources.json').rooms).filter(([id, r]) => /^[0-9a-f]{7,}$/.test(r.bake) && !/^(outside|crossings|last-steps|shaft-.*|.*-up-.*)$/.test(id)).map(([id]) => id), asked = (process.env.ROOMS ?? '').split(/[ ,]+/).filter(Boolean), l = asked.length ? all.filter((r) => asked.includes(r)) : all, [k, n] = (process.env.PART || '1/1').split('/').map(Number)
   return l.filter((_, i) => i % n === k - 1)
 }
 /** The drawings of the entered bakes lie in the release of the bakes, each archive with its sum beside it: <room>/<shot>.png and <room>/cameras.json. */
