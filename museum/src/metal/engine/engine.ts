@@ -4,7 +4,7 @@ import type { Light } from '../sky/sun'
 import { Body } from '../world/body'
 import type { Piece } from '../world/collection'
 import { pointed, type Spot3 } from '../world/cases'
-import { beside, NEAR, nearOf, viewOf, type View } from '../world/near'
+import { beside, faceOf, NEAR, nearOf, viewOf, type View } from '../world/near'
 import * as P from '../world/plan'
 import { colliderOf } from '../world/rough'
 import type { Seen } from '../world/sight'
@@ -161,7 +161,7 @@ export class Engine {
   openPiece(id: string) {
     const q = this.stood(id); if (!q) return
     if (this.scale < 1 && !this.eyes) { this.scale = 1; this.times.length = this.span = 0; this.fit() }
-    const v = this.visitor, view = viewOf(q.tall, q.radius, this.fov, this.camera.aspect); this.last = q; this.inspect = { piece: q, view, yaw: ((q.slot.yaw + (q.piece.turn ?? 0)) * Math.PI) / 180, pitch: view.pitch, spin: 0, to: 0, on: 0, more: 0, dist: view.dist, lamp: new THREE.Vector2(-0.62, 0.42), back: { p: v.pos.clone(), yaw: v.yaw, pitch: v.pitch } }
+    const v = this.visitor, view = viewOf(q.tall, q.radius, this.fov, this.camera.aspect, q.dims && faceOf([q.dims.w, q.dims.h, q.dims.d], q.slot.pose)); this.last = q; this.inspect = { piece: q, view, yaw: ((q.slot.yaw + (q.piece.turn ?? 0)) * Math.PI) / 180, pitch: view.pitch, spin: 0, to: 0, on: 0, more: 0, dist: view.dist, lamp: new THREE.Vector2(-0.62, 0.42), back: { p: v.pos.clone(), yaw: v.yaw, pitch: v.pitch } }
     q.used = performance.now(); set({ open: plainId(id), phase: 'inspect' })
   }
   closePiece() {

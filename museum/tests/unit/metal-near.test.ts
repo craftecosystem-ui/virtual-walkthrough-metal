@@ -5,7 +5,7 @@ import type { Engine } from '../../src/metal/engine/engine'
 import { aimAt } from '../../src/metal/engine/walkto'
 import { beforeWork } from '../../src/metal/world/before'
 import { layOut, pointed } from '../../src/metal/world/cases'
-import { beside, NEAR, nearOf, SMALL, viewOf } from '../../src/metal/world/near'
+import { beside, faceOf, NEAR, nearOf, SMALL, viewOf } from '../../src/metal/world/near'
 import { SLOT_BY_ID, type Slot } from '../../src/metal/world/plan'
 import { pointedAt } from '../../src/metal/xr/aim'
 
@@ -55,4 +55,10 @@ test('one is led nearer to a small work than to a large one', () => {
 test('in the headset the hand means the work it points at, also among neighbours', () => {
   const from = front(), list = works.map((q) => ({ id: q.piece.id, slot: home.id, height: q.tall, radius: q.radius, x: q.slot.x, z: q.slot.z })), at = (q: (typeof works)[number], l = list) => pointedAt(from.toArray(), mid(q).sub(from).normalize().toArray(), l)
   for (const q of works) { assert.equal(at(q), q.piece.id); assert.equal(at(q, [...list].reverse()), q.piece.id) }
+})
+test('a coin that lies tipped towards the visitor is looked at straight in the face', () => {
+  const lean = (a: number) => { const c = Math.cos((a * Math.PI) / 180), n = Math.sin((a * Math.PI) / 180); return [[1, 0, 0], [0, c, -n], [0, n, c]] }, coin = [0.0152, 0.0152, 0.002], deg = (r?: number) => Math.round((r! * 180) / Math.PI) + 0
+  assert.equal(deg(faceOf(coin, lean(-68))), 68); assert.equal(deg(faceOf(coin, lean(112))), 68, 'the other face up'); assert.equal(deg(faceOf(coin, lean(0))), 0)
+  assert.equal(faceOf(coin), undefined, 'without a pose'); assert.equal(faceOf([0.02, 0.02, 0.015], lean(-68)), undefined, 'not thin')
+  assert.equal(deg(viewOf(0.0075, 0.0076, 60, 1.78, faceOf(coin, lean(-68))).pitch), 68); assert.equal(viewOf(0.0152, 0.0076, 60, 1.78, 0).pitch, 0.3, 'one that stands is seen from a little above, as before'); assert.equal(viewOf(0.0152, 0.0076, 60, 1.78).pitch, 0.3); assert.equal(viewOf(1.2, 0.4, 60, 1.78, 1.2).pitch, 0.06, 'a large work as before')
 })

@@ -2,11 +2,16 @@
 export interface View { small: boolean; dist: number; least: number; most: number; pitch: number; high: number; lift: number }
 export const SMALL = 0.25, NEAR = 0.12
 const round = (tall: number, radius: number) => Math.hypot(radius, tall / 2)
-export function viewOf(tall: number, radius: number, fov: number, aspect: number): View {
+/** From how high one looks straight at the face of a thin work, such as a coin, that lies tipped on its stand: `size` is its width, height and depth in its file, `pose` how the stand holds it, with z towards the visitor. Undefined for a work that is not thin or has no pose. */
+export function faceOf(size: readonly number[], pose?: readonly (readonly number[])[]): number | undefined {
+  const [a, b] = [...size].sort((p, q) => p - q); if (!pose || !(a < b * 0.35)) return undefined
+  const k = size.indexOf(a), up = pose[1][k] < 0 ? -1 : 1; return Math.atan2(pose[1][k] * up, pose[2][k] * up)
+}
+export function viewOf(tall: number, radius: number, fov: number, aspect: number, face?: number): View {
   const size = Math.max(tall, radius * 2), base = Math.max(tall, radius * 1.5) * 1.32, most = tall * 3.2 + 1
   if (size >= SMALL) return { small: false, dist: base + 0.3, least: tall * 0.4 + 0.1, most, pitch: 0.06, high: 1.1, lift: 0 }
   const across = (radius * 2.24) / (2 * Math.tan((fov * Math.PI) / 360) * Math.max(0.2, aspect)), dist = Math.max(base + 0.3 * (size / SMALL) ** 2, across, round(tall, radius) + 0.012)
-  return { small: true, dist, least: Math.min(dist, round(tall, radius) + 0.01), most, pitch: tall < radius ? 1 : 0.3, high: 1.45, lift: Math.max(0.006, dist * 0.15) }
+  return { small: true, dist, least: Math.min(dist, round(tall, radius) + 0.01), most, pitch: face !== undefined ? Math.min(1.45, Math.max(0.3, face)) : tall < radius ? 1 : 0.3, high: 1.45, lift: Math.max(0.006, dist * 0.15) }
 }
 /** Where the picture begins, for an eye `away` from the middle of the work. */
 export const nearOf = (tall: number, radius: number, away: number) => (Math.max(tall, radius * 2) >= SMALL ? NEAR : Math.min(NEAR, Math.max(0.004, (away - round(tall, radius)) * 0.5)))
