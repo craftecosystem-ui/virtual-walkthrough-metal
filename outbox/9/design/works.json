@@ -42998,6 +42998,879 @@
      "turned"
     ]
    }
+  },
+  {
+   "id": "988a93d0",
+   "model": "988a93d085f34f2eae98b97968dfccc5",
+   "title": "Lamp with a rim of petals",
+   "titleAsGiven": null,
+   "room": "lamp",
+   "spot": "east-18",
+   "where": "as placed",
+   "stand": "lamp-east-18",
+   "height": 0.0685,
+   "width": 0.1,
+   "depth": 0.1006,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: width 10 cm",
+   "sizeNote": "The page tells no size. The size is an estimate from like pieces.",
+   "sacred": true,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its foot",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 5.61 times its size at 0.6 m, 2.8 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "NirmAtR",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/988a93d085f34f2eae98b97968dfccc5",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": "Material not told; looks like metal",
+   "unknown": [
+    "date",
+    "place",
+    "holder",
+    "number",
+    "size on the page"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/988a93d0.far.glb",
+     "triangles": 4687,
+     "bytes": 216340
+    },
+    "near": {
+     "file": "web/pieces/988a93d0.glb",
+     "triangles": 109997,
+     "bytes": 1995572
+    },
+    "full": {
+     "file": "web/pieces/988a93d0.full.glb",
+     "triangles": 289999,
+     "bytes": 4827648
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "a4525afe",
+   "model": "a4525afe88d54fa2a2609d0161c9065c",
+   "title": "Oil lamp with a picture plate",
+   "titleAsGiven": null,
+   "room": "lamp",
+   "spot": "east-19",
+   "where": "as placed",
+   "stand": "lamp-east-19",
+   "height": 0.15,
+   "width": 0.0929,
+   "depth": 0.1121,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: height 15 cm",
+   "sizeNote": "The page tells no size. The size is an estimate from like pieces.",
+   "sacred": true,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its foot",
+   "hold": "It stands by itself, with its back to a wall or a dark panel.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 4.31 times its size at 0.6 m, 2.15 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Perspectiv",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/a4525afe88d54fa2a2609d0161c9065c",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": null,
+   "unknown": [
+    "date",
+    "place",
+    "holder",
+    "number",
+    "size on the page"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/a4525afe.far.glb",
+     "triangles": 4497,
+     "bytes": 208136
+    },
+    "near": {
+     "file": "web/pieces/a4525afe.glb",
+     "triangles": 110053,
+     "bytes": 2103160
+    },
+    "full": {
+     "file": "web/pieces/a4525afe.full.glb",
+     "triangles": 290039,
+     "bytes": 5012596
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      -6.65
+     ],
+     [
+      "z",
+      1.1
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "c1036dba",
+   "model": "c1036dba53e04db18d3406a825d958e2",
+   "title": "Lamp shrine with Ganesha",
+   "titleAsGiven": null,
+   "room": "lamp",
+   "spot": "east-20",
+   "where": "as placed",
+   "stand": "lamp-east-20",
+   "height": 0.3,
+   "width": 0.2227,
+   "depth": 0.1473,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: height 30 cm",
+   "sizeNote": "The page tells no size. The size is an estimate from like pieces.",
+   "sacred": true,
+   "worship": true,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its foot",
+   "hold": "It stands by itself.",
+   "below": 0.005,
+   "enlarged": "the colour of the full file stays sharp up to 3.53 times its size at 0.6 m, 1.77 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Perspectiv",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/c1036dba53e04db18d3406a825d958e2",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": null,
+   "unknown": [
+    "date",
+    "place",
+    "holder",
+    "number",
+    "size on the page"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/c1036dba.far.glb",
+     "triangles": 4892,
+     "bytes": 278560
+    },
+    "near": {
+     "file": "web/pieces/c1036dba.glb",
+     "triangles": 139976,
+     "bytes": 3444380
+    },
+    "full": {
+     "file": "web/pieces/c1036dba.full.glb",
+     "triangles": 289991,
+     "bytes": 13481928
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      135
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "met448240",
+   "model": null,
+   "title": "Lamp stand with a zigzag pattern",
+   "titleAsGiven": null,
+   "room": "lamp",
+   "spot": "east-21",
+   "where": "as placed",
+   "stand": "lamp-east-21",
+   "height": 0.337,
+   "width": 0.1748,
+   "depth": 0.1749,
+   "sizeAsStated": "H. 13 1/4 in. (33.7 cm); Diam. (base): 6 5/8 in. (16.8 cm)",
+   "sizeFrom": "the museum: H. 13 1/4 in. (33.7 cm); Diam. (base): 6 5/8 in. (16.8 cm)",
+   "sizeNote": null,
+   "sacred": false,
+   "worship": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands on its foot",
+   "hold": "Stands on its foot.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 3.12 times its size at 0.6 m, 1.56 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Metropolitan Museum of Art",
+   "holder": "The Metropolitan Museum of Art, New York",
+   "number": "29.53",
+   "link": "https://www.metmuseum.org/art/collection/search/448240",
+   "record": "https://collectionapi.metmuseum.org/public/collection/v1/objects/448240",
+   "date": "1578 or 1579",
+   "place": "Iran",
+   "material": "Brass, black and red pigment",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/met448240.far.glb",
+     "triangles": 4835,
+     "bytes": 181900
+    },
+    "near": {
+     "file": "web/pieces/met448240.glb",
+     "triangles": 109987,
+     "bytes": 2759308
+    },
+    "full": {
+     "file": "web/pieces/met448240.full.glb",
+     "triangles": 289865,
+     "bytes": 7413476
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size"
+    ]
+   }
+  },
+  {
+   "id": "met444585",
+   "model": null,
+   "title": "Candlestick with great letters",
+   "titleAsGiven": null,
+   "room": "lamp",
+   "spot": "east-22",
+   "where": "as placed",
+   "stand": "lamp-east-22",
+   "height": 0.27,
+   "width": 0.2824,
+   "depth": 0.2833,
+   "sizeAsStated": "H. 10 5/8 in. (27 cm); Max. Diam. 11 3/16 in. (28.4 cm)",
+   "sizeFrom": "the museum: H. 10 5/8 in. (27 cm); Max. Diam. 11 3/16 in. (28.4 cm)",
+   "sizeNote": "The scan leans by 6 degrees; the tilt was taken out.",
+   "sacred": false,
+   "worship": false,
+   "game": true,
+   "weapon": false,
+   "rest": "stands on its foot",
+   "hold": "Stands on its foot.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 2.58 times its size at 0.6 m, 1.29 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Metropolitan Museum of Art",
+   "holder": "The Metropolitan Museum of Art, New York",
+   "number": "91.1.585",
+   "link": "https://www.metmuseum.org/art/collection/search/444585",
+   "record": "https://collectionapi.metmuseum.org/public/collection/v1/objects/444585",
+   "date": "First half of the 14th century",
+   "place": "Egypt or Syria",
+   "material": "Brass, silver",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/met444585.far.glb",
+     "triangles": 4498,
+     "bytes": 158948
+    },
+    "near": {
+     "file": "web/pieces/met444585.glb",
+     "triangles": 79999,
+     "bytes": 2008280
+    },
+    "full": {
+     "file": "web/pieces/met444585.full.glb",
+     "triangles": 99999,
+     "bytes": 4610796
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "z",
+      0.52
+     ],
+     [
+      "x",
+      -6.25
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "c32f146c",
+   "model": "c32f146cbeee475c9b8239a864f080ef",
+   "title": "Devi",
+   "titleAsGiven": null,
+   "room": "lamp",
+   "spot": "east-23",
+   "where": "as placed",
+   "stand": "lamp-east-23",
+   "height": 0.3,
+   "width": 0.1028,
+   "depth": 0.0782,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: height 30 cm",
+   "sizeNote": "The page tells no size. The size is an estimate from like pieces.",
+   "sacred": true,
+   "worship": true,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its own base",
+   "hold": "It stands by itself, with its back to a wall: the back of the scan is very dark.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 3.38 times its size at 0.6 m, 1.69 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "anhdung19792019",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/c32f146cbeee475c9b8239a864f080ef",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": "Material not told; looks like metal",
+   "unknown": [
+    "date",
+    "place",
+    "holder",
+    "number",
+    "size on the page"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/c32f146c.far.glb",
+     "triangles": 4800,
+     "bytes": 154072
+    },
+    "near": {
+     "file": "web/pieces/c32f146c.glb",
+     "triangles": 20000,
+     "bytes": 643432
+    },
+    "full": {
+     "file": "web/pieces/c32f146c.full.glb",
+     "triangles": 20286,
+     "bytes": 564540
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      -67
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "7d4b9b9b",
+   "model": "7d4b9b9b0cf646c69b79f6b697067014",
+   "title": "Shiva and Parvati",
+   "titleAsGiven": null,
+   "room": "lamp",
+   "spot": "east-24",
+   "where": "as placed",
+   "stand": "lamp-east-24",
+   "height": 0.3,
+   "width": 0.1508,
+   "depth": 0.1154,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: height 30 cm",
+   "sizeNote": "The page tells no size. The size is an estimate from like pieces.",
+   "sacred": true,
+   "worship": true,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its own base",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 1.94 times its size at 0.6 m, 0.97 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "Premananda",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/7d4b9b9b0cf646c69b79f6b697067014",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": "Material not told; looks like metal",
+   "unknown": [
+    "date",
+    "place",
+    "holder",
+    "number",
+    "size on the page"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/7d4b9b9b.far.glb",
+     "triangles": 4900,
+     "bytes": 189476
+    },
+    "near": {
+     "file": "web/pieces/7d4b9b9b.glb",
+     "triangles": 85002,
+     "bytes": 1681120
+    },
+    "full": {
+     "file": "web/pieces/7d4b9b9b.full.glb",
+     "triangles": 96536,
+     "bytes": 1683136
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "dd7ed6c2",
+   "model": "dd7ed6c26728404d89f8f9a44eee6b0f",
+   "title": "Chenrezig",
+   "titleAsGiven": null,
+   "room": "lamp",
+   "spot": "east-25",
+   "where": "as placed",
+   "stand": "lamp-east-25",
+   "height": 0.2,
+   "width": 0.1696,
+   "depth": 0.1008,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: height 20 cm",
+   "sizeNote": "The page tells no size. The size is an estimate from like pieces.",
+   "sacred": true,
+   "worship": true,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its own base",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 5.29 times its size at 0.6 m, 2.64 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "episch3096",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/dd7ed6c26728404d89f8f9a44eee6b0f",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": "Material not told; looks like gilded metal",
+   "unknown": [
+    "date",
+    "place",
+    "holder",
+    "number",
+    "size on the page"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/dd7ed6c2.far.glb",
+     "triangles": 4900,
+     "bytes": 302640
+    },
+    "near": {
+     "file": "web/pieces/dd7ed6c2.glb",
+     "triangles": 205870,
+     "bytes": 7795400
+    },
+    "full": {
+     "file": "web/pieces/dd7ed6c2.full.glb",
+     "triangles": 289980,
+     "bytes": 15757100
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      210
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "d329a941",
+   "model": "d329a9419c9047679762b032d00e0ec3",
+   "title": "Guru Rinpoche",
+   "titleAsGiven": null,
+   "room": "lamp",
+   "spot": "east-26",
+   "where": "as placed",
+   "stand": "lamp-east-26",
+   "height": 0.22,
+   "width": 0.1493,
+   "depth": 0.0973,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: height 22 cm",
+   "sizeNote": "The page tells no size. The size is an estimate from like pieces.",
+   "sacred": true,
+   "worship": true,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its own base",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 5.15 times its size at 0.6 m, 2.58 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "episch3096",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/d329a9419c9047679762b032d00e0ec3",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": "Material not told; looks like gilded metal",
+   "unknown": [
+    "date",
+    "place",
+    "holder",
+    "number",
+    "size on the page"
+   ],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/d329a941.far.glb",
+     "triangles": 4899,
+     "bytes": 281412
+    },
+    "near": {
+     "file": "web/pieces/d329a941.glb",
+     "triangles": 188294,
+     "bytes": 6832280
+    },
+    "full": {
+     "file": "web/pieces/d329a941.full.glb",
+     "triangles": 289995,
+     "bytes": 13932632
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "x",
+      1.251
+     ],
+     [
+      "z",
+      -0.988
+     ],
+     [
+      "y",
+      54
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "c697cf99",
+   "model": "c697cf99fd7a4d779991c3c12915fa4d",
+   "title": "Manjushri with the sword",
+   "titleAsGiven": null,
+   "room": "lamp",
+   "spot": "east-27",
+   "where": "as placed",
+   "stand": "lamp-east-27",
+   "height": 0.2,
+   "width": 0.1813,
+   "depth": 0.1032,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated: height 20 cm",
+   "sizeNote": "The page tells no size. The size is an estimate from like pieces.",
+   "sacred": true,
+   "worship": true,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its own base",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 2.52 times its size at 0.6 m, 1.26 times at 0.3 m",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "episch3096",
+   "holder": "Owner not named",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/c697cf99fd7a4d779991c3c12915fa4d",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": "Material not told; looks like gilded metal",
+   "unknown": [
+    "date",
+    "place",
+    "holder",
+    "number",
+    "size on the page"
+   ],
+   "note": null,
+   "faults": "the blade does not touch the hilt: a gap of the scan",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/c697cf99.far.glb",
+     "triangles": 4800,
+     "bytes": 230452
+    },
+    "near": {
+     "file": "web/pieces/c697cf99.glb",
+     "triangles": 80000,
+     "bytes": 1946944
+    },
+    "full": {
+     "file": "web/pieces/c697cf99.full.glb",
+     "triangles": 88326,
+     "bytes": 2715252
+    }
+   },
+   "made": {
+    "turn": [
+     [
+      "y",
+      12
+     ]
+    ],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
+  },
+  {
+   "id": "967d3399",
+   "model": "967d3399cbe1492e998a6e6bb4f1467d",
+   "title": "Bhairava",
+   "titleAsGiven": null,
+   "room": "lamp",
+   "spot": "east-28",
+   "where": "as placed",
+   "stand": "lamp-east-28",
+   "height": 1.1,
+   "width": 0.8348,
+   "depth": 0.537,
+   "sizeAsStated": null,
+   "sizeFrom": "estimated, scaled: height 110 cm",
+   "sizeNote": "Size estimated: the page gives none. The height was judged from the label plate that lay before the figure on its board; it may be between 90 and 130 cm. Width 83.5 cm and depth 53.7 cm follow from the form.",
+   "sacred": true,
+   "worship": true,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on two pegs under the feet and on the foot of the plate of flames",
+   "hold": null,
+   "below": 0,
+   "enlarged": null,
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "licenceRead": "the model's own record",
+   "author": "robert.jackisch",
+   "holder": "National Museum of Nepal, Kathmandu",
+   "number": null,
+   "link": "https://sketchfab.com/3d-models/967d3399cbe1492e998a6e6bb4f1467d",
+   "record": null,
+   "date": null,
+   "place": null,
+   "material": "Bronze",
+   "unknown": [
+    "date",
+    "place",
+    "size on the page"
+   ],
+   "note": null,
+   "faults": "Between the left leg and the plate the scan closed a small gap; an orange patch there is light from the wooden board.",
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/967d3399.far.glb",
+     "triangles": 8997,
+     "bytes": 316068
+    },
+    "near": {
+     "file": "web/pieces/967d3399.glb",
+     "triangles": 109997,
+     "bytes": 4586624
+    },
+    "full": {
+     "file": "web/pieces/967d3399.full.glb",
+     "triangles": 290000,
+     "bytes": 5908488
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned",
+     "clean"
+    ]
+   }
   }
  ]
 }
