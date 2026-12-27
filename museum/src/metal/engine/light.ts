@@ -4,7 +4,7 @@ import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js'
 import { bytes, part } from './again'
 import { chipOf, cubesByBuffer, giveByBuffer } from './cubes'
 import { Helpers, stepsOf, type Files } from './helpers'
-import { wrapOf } from './sharp'
+import { upwards, wrapOf } from './sharp'
 
 export type Kind = 'light' | 'cap' | 'skin'
 export type Source = string | Files
@@ -69,6 +69,8 @@ export class Picture {
   readonly url: string
   readonly files: Files | null
   readonly steps: number[]
+  /** Its picture does not repeat upwards. */
+  once = false
   constructor(source: Source, readonly kind: Kind, readonly empty: THREE.Texture) { this.held = { value: empty }; this.files = typeof source === 'string' ? null : source; this.steps = this.files ? stepsOf(this.files).map(([k]) => k) : []; this.url = typeof source === 'string' ? source : stepsOf(source)[0][1]; if (this.files) { this.w = this.files.w; this.h = this.files.h } }
   get known() { return this.files !== null || this.levels.length > 0 }
   get rest() { return this.aim(Math.max(0, Math.ceil(Math.log2(Math.max(this.w, this.h) / 512)))) }
@@ -136,7 +138,7 @@ export class Pictures {
     p.busy = true; this.busy++
     try {
       const got = await (p.files ? this.made(p, lower) : this.unpacked(p, lower)); if (!got) return; const { t, k } = got, mask = (got as { mask?: Mask }).mask; if (this.dead || !p.users) { t.dispose(); return }
-      t.wrapS = t.wrapT = wrapOf(p.kind); t.anisotropy = p.kind === 'skin' ? this.sharp : 1; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter
+      t.wrapS = wrapOf(p.kind); t.wrapT = upwards(p.kind, p.once); t.anisotropy = p.kind === 'skin' ? this.sharp : 1; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter
       await (this.line = this.line.then(next)); if (this.dead || !p.users) { t.dispose(); return }
       this.gl.initTexture(t); this.lighten(t); const old = p.held.value, was = p.top, cut = p.cut; p.held.value = t; p.top = k; if (mask || cut) this.unmask(p, mask ? masked(mask) : WHOLE); if (old && old !== p.empty) old.dispose(); if (was < 90 && k < was && !cut && !mask) { p.open = was - k; this.soften(p) } p.loose = 0
       p.failed = 0

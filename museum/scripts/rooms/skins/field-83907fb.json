@@ -1,5 +1,6 @@
 {
  "field-bold": {
+  "once": true,
   "gleam": 0.01
  },
  "field-ear": {
@@ -9,6 +10,7 @@
   "gleam": 0.05
  },
  "field-grain": {
+  "once": true,
   "gleam": 0.08
  },
  "field-stem": {

@@ -46,7 +46,7 @@ import { get, type Tier } from './state'
 type V3 = [number, number, number]
 /** Of how many lamps a point is lit one by one, into how many points a wide one is parted at most, along and across, and how much of a cell a lamp takes to fade. */
 export const APART = { value: new THREE.Vector4(DRAWN, 2, 2, 0.15) }
-interface PackedSkin { metres: [number, number]; normalScale?: number; colour?: string; colourFactor?: V3; normal?: string; orm?: string; files?: { colour?: Files; normal?: Files; rm?: Files }; roughFactor?: number; metalFactor?: number; f0?: number; ball?: boolean; cut?: number; glowColour?: V3; glowFactor?: V3; twoSided?: boolean; blend?: string }
+interface PackedSkin { metres: [number, number]; normalScale?: number; colour?: string; colourFactor?: V3; normal?: string; orm?: string; files?: { colour?: Files; normal?: Files; rm?: Files }; roughFactor?: number; metalFactor?: number; f0?: number; ball?: boolean; cut?: number; glowColour?: V3; glowFactor?: V3; twoSided?: boolean; blend?: string; once?: boolean }
 interface Moves { parts?: Moving[]; sparks?: Sparks[]; embers?: { skin: string } }
 interface Fanned { by: Moving; glow: THREE.Vector3; own: THREE.Vector3 }
 interface Shake extends Uniforms { uTime: THREE.IUniform<number>; uHang: THREE.IUniform<THREE.Vector3>; uVisitor: THREE.IUniform<THREE.Vector4> }
@@ -233,7 +233,7 @@ export class House {
 
   private picture(s: Suite, source: Source, kind: 'light' | 'cap' | 'skin') { const p = this.pictures.take(source, kind); s.pictures.push(p); return p }
   private cover(s: Suite, name: string): { cover: Cover; own: Picture[] } {
-    const k: PackedSkin = this.index.skins[s.info.skins[name]] ?? { metres: [1, 1] }, own: Picture[] = [], f = this.pictures.helped ? k.files : undefined, pic = (source?: Source) => { if (!source) return null; const p = this.picture(s, source, 'skin'); own.push(p); return p.held }
+    const k: PackedSkin = this.index.skins[s.info.skins[name]] ?? { metres: [1, 1] }, own: Picture[] = [], f = this.pictures.helped ? k.files : undefined, pic = (source?: Source) => { if (!source) return null; const p = this.picture(s, source, 'skin'); p.once = !!k.once; own.push(p); return p.held }
     return { own, cover: { colour: pic(f?.colour ?? k.colour), normal: pic(f?.normal ?? k.normal), orm: pic(f?.rm ?? k.orm), rm: !!f?.rm, metres: k.metres, normalScale: k.normalScale ?? 1, tint: k.colourFactor ?? [0.4, 0.36, 0.3], rough: k.roughFactor ?? 0.5, metal: k.metalFactor ?? 0, f0: k.f0 ?? 0.04, cut: k.cut ?? 0, glow: k.glowColour ?? null, glowAll: k.glowFactor ?? null, twoSided: !!k.twoSided || !!k.cut, adds: k.blend === 'add', ball: !!k.ball, breathes: s.info.motion?.embers?.skin === name, gleam: s.info.gleams?.[name] ?? 1 } }
   }
   /** The low steps in the cases of a place, in a skin of the room. Each takes the baked light of the felt it stands on, point for point. */

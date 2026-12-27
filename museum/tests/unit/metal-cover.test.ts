@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import { test } from 'node:test'
 import { ClampToEdgeWrapping, RepeatWrapping } from 'three'
 import { onlyFarther, shareOf } from '../../src/metal/engine/until'
-import { smaller, wrapOf } from '../../src/metal/engine/sharp'
+import { smaller, upwards, wrapOf } from '../../src/metal/engine/sharp'
 import { coverOf, percent, SLOW } from '../../src/metal/engine/cover'
 import { ENGLISH, wordsOf } from '../../src/metal/i18n/core'
 
@@ -23,8 +23,8 @@ test('a skin that stands only in a farther step is measured there, once, and no 
   assert.deepEqual(onlyFarther([near, middle, far], 0, of), ['grid:1', 'grid:2', 'flames:3']); assert.deepEqual(onlyFarther([near], 0, of), []); assert.deepEqual(onlyFarther([far, near], 1, of), far)
 })
 test('every skin repeats, whose coordinates may leave 0 to 1, and no light or panorama does', () => {
-  assert.equal(wrapOf('skin'), RepeatWrapping); assert.equal(wrapOf('light'), ClampToEdgeWrapping); assert.equal(wrapOf('cap'), ClampToEdgeWrapping)
-  assert.match(fs.readFileSync('src/metal/engine/light.ts', 'utf8'), /t\.wrapS = t\.wrapT = wrapOf\(p\.kind\)/, 'both ways a picture comes go through this one line')
+  assert.equal(wrapOf('skin'), RepeatWrapping); assert.equal(wrapOf('light'), ClampToEdgeWrapping); assert.equal(wrapOf('cap'), ClampToEdgeWrapping); assert.equal(upwards('skin', false), RepeatWrapping); assert.equal(upwards('skin', true), ClampToEdgeWrapping); assert.equal(upwards('light', false), ClampToEdgeWrapping)
+  assert.match(fs.readFileSync('src/metal/engine/light.ts', 'utf8'), /t\.wrapS = wrapOf\(p\.kind\); t\.wrapT = upwards\(p\.kind, p\.once\)/, 'both ways a picture comes go through this one line')
 })
 test('only a machine that cannot take the small files gets the next smaller step, and only on Low and Medium', () => {
   for (const tier of ['low', 'medium']) { assert.equal(smaller(tier, false), 1); assert.equal(smaller(tier, true), 0) }

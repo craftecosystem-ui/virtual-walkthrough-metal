@@ -196,7 +196,7 @@ const skinsOnce = async () => { for (const [name, s] of Object.entries(room.skin
   if (!flat) await one('colour', finger('colour', { cut: own.cut, ...(lit && !own.cut && !deep && { wide: await finer(at(own.colour), lit) }) }, [at(own.colour), lit, hollow, deep]), paint, true); else out.colourFactor = own.colour ?? [0.5, 0.5, 0.5]
   if (lit) out.glowColour = own.glowColour ?? [1, 1, 1]; else if (Array.isArray(own.glow)) out.glowFactor = own.glow
   if ((out.glowColour || out.glowFactor) && (own.ball ?? (await balls()).includes(name))) out.ball = true
-  for (const k of ['cut', 'thick', 'reach', 'f0', 'tint', 'blend']) if (own[k] !== undefined) out[k] = own[k]
+  for (const k of ['cut', 'once', 'thick', 'reach', 'f0', 'tint', 'blend']) if (own[k] !== undefined) out[k] = own[k]
   if (relief) {
     if (typeof own.normal === 'string') await one('normal', finger('normal', {}, [four.normal]), async () => (await press()).normals, false)
     await one('orm', finger('orm', { normalScale: out.normalScale }, [four.normal, four.rough, four.metal, four.hollow]), async () => (await press()).orm, false, 'rm')
