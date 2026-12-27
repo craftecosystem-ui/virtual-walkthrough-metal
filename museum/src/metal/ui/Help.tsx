@@ -5,7 +5,7 @@ import { useState, useSyncExternalStore, type ReactNode } from 'react'
 import { canBuzz } from '../engine/buzz'
 import { useT, type Key } from '../i18n'
 import { setting } from '../sutradhar/lines'
-import { offered } from '../sutradhar/shown'
+import { closed, offered } from '../sutradhar/shown'
 import { makeCard } from './Card'
 import { SheetFrame } from './Frame'
 import { coarse } from './Hud'
@@ -36,9 +36,9 @@ const there = (a: Key) => WITH[a]?.() ?? true, left = (a: Key, k: string[]) => k
 type Flag = 'still' | 'contrast' | 'large' | 'captions' | 'heard' | 'labels' | 'buzz' | 'sound'
 
 export function Help({ live }: { live?: ReactNode }) {
-  const p = usePrefs(), { t, lang } = useT(), voice = useSyncExternalStore(onVoices, () => hasVoice(lang), () => false), [touch] = useState(coarse), shut = () => setPage({ sheet: null }), staff = isStaff(useDesk().user?.role), expos = useExhibitions().length > 1
+  const p = usePrefs(), { t, lang, room } = useT(), voice = useSyncExternalStore(onVoices, () => hasVoice(lang), () => false), [touch] = useState(coarse), shut = () => setPage({ sheet: null }), staff = isStaff(useDesk().user?.role), expos = useExhibitions().length > 1
   const flag = (f: Flag, name: Key, note?: Key) => <Toggle id={f} on={p[f]} set={(v) => setPrefs({ [f]: v } as Partial<Prefs>)} name={t(name)} note={note && t(note)} />
-  const desk = <section key="d" className={`ui-help__col${touch ? ' ui-help__col--secondary' : ''}`}><h3 className="ui-kicker">{t('help.desk')}</h3><ul className="ui-help__list">{[...DESK, ...(expos ? [EXPOS] : []), ...(staff ? [STAFF] : [])].filter(([a, g, k]) => there(a) && (g || left(a, k).length > 0)).map(([a, g, k0]) => [a, g, left(a, k0)] as const).map(([a, g, k]) => <li key={a}><span>{t(a)}</span><span className="ui-help__keys">{g && <span className="ui-help__gesture">{t(g)}</span>}{k.map((x) => <kbd className="ui-kbd" key={x}>{x}</kbd>)}</span></li>)}</ul></section>
+  const desk = <section key="d" className={`ui-help__col${touch ? ' ui-help__col--secondary' : ''}`}><h3 className="ui-kicker">{t('help.desk')}</h3><ul className="ui-help__list">{[...DESK, ...(expos ? [EXPOS] : []), ...(staff ? [STAFF] : [])].filter(([a, g, k]) => there(a) && (g || left(a, k).length > 0)).map(([a, g, k0]) => [a, g, left(a, k0)] as const).map(([a, g, k]) => <li key={a}><span>{t(a)}</span><span className="ui-help__keys">{g && <span className="ui-help__gesture">{t(g)}</span>}{k.map((x) => <kbd className="ui-kbd" key={x}>{x}</kbd>)}</span></li>)}{!closed('carillon') && <li><span>{room('carillon').name}</span><span className="ui-help__keys"><kbd className="ui-kbd">1</kbd><span aria-hidden="true">–</span><kbd className="ui-kbd">8</kbd></span></li>}</ul></section>
   const thumbs = <section key="t" className={`ui-help__col${touch ? '' : ' ui-help__col--secondary'}`}><h3 className="ui-kicker">{t('help.touch')}</h3><ul className="ui-help__list">{TOUCH.filter(([a]) => (a === 'keys.walk' ? setting('walking', 'touch') : there(a))).map(([a, g]) => <li key={a}><span>{t(a)}</span><span className="ui-help__keys"><span className="ui-help__gesture">{t(g)}</span></span></li>)}</ul></section>
   return (
     <SheetFrame title={t('help.title')} kicker={t('help.kicker')}>
