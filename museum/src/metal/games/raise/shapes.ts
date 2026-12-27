@@ -35,7 +35,7 @@ export function wad() {
   let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, dark: THREE.BufferGeometry[] = [], light: THREE.BufferGeometry[] = []
   for (let i = 0; i < 760; i++) { // each runs along the pad, hugs it, and stands off where it passes the end
     const free = rnd() < 0.3, from = free ? (rnd() < 0.5 ? -1 : 1) * (0.55 + 0.3 * rnd()) : -0.95 + 1.3 * rnd(), way = free ? Math.sign(from) : 1, long = free ? 0.35 + 0.4 * rnd() : 0.5 + 0.7 * rnd(), f = rnd() * Math.PI * 2, drift = (rnd() - 0.5) * (rnd() < 0.15 ? 2.6 : 0.9), off = 0.97 + 0.07 * rnd(), curl = (rnd() - 0.5) * 0.3, l: THREE.Vector3[] = []
-    for (let k = 0; k < 4; k++) { const t = k / 3, u = from + way * long * t, a = f + drift * t + 0.08 * Math.sin(u * 7 + i), r = Math.max(0.3, Math.sqrt(Math.max(0, 1 - u * u))), y = Math.cos(a) * r, z = Math.sin(a) * r, e = big(u, y, z) * (off + (free ? 0.12 * t * t : 0)); l.push(new THREE.Vector3(u * A * 0.94, y * e * B + (free ? curl * t * t * B : 0), z * e * C)) }
+    for (let k = 0; k < 4; k++) { const t = k / 3, u = from + way * long * t, a = f + drift * t + 0.08 * Math.sin(u * 7 + i), r = Math.max(0.62, Math.sqrt(Math.max(0, 1 - u * u))), y = Math.cos(a) * r, z = Math.sin(a) * r, e = big(u, y, z) * (off + (free ? 0.12 * t * t : 0)); l.push(new THREE.Vector3(u * A * 0.94, y * e * B + (free ? curl * t * t * B : 0), z * e * C)) }
     ;(rnd() < 0.55 ? dark : light).push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(l), 4, 0.00013 + 0.00015 * rnd() ** 2, 3)) }
   return { core: g, dark: join(dark), light: join(light) }
 }
