@@ -30,6 +30,11 @@ One line for each room of the plan. It is brought up to date with every room tha
 
 Archives of panoramas hold only the files `cap-*.npy`; they are laid over those of the bake, which showed some metal as white plaster.
 
+## Decided for coming bakes
+
+- **Outside, at its next bake:** the ring floor `lipfloor-0` to `lipfloor-7` lies 6 cm lower than now. It is not left out. An upright at radius 64.600, from y 15.340 to 15.400, closes the step (`outer.py`, line 638 when this was decided).
+- **Lip:** its plate stands in the scene when the Outside is baked, so that the ring floor takes its light and shadow with it.
+
 ## Light on the metal
 
 Metal shows only what it mirrors: the panoramas and the lamps in `beams` that are not marked `"gleam": false`. The table gives shares of
