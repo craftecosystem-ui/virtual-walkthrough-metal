@@ -8,6 +8,8 @@ const V = THREE.Vector3
 export const TALL = 1.78, WIDE = 0.27, STEP = 0.46
 const G = 11.5, JUMP = 5.0, FLOAT = EYE - 0.13, STRIDE = 0.78
 export const HARD = 17.5
+/** Nobody falls further than this: whoever has no floor under them within it, or has dropped so far below the last one, stands at once where they last stood well. */
+export const NET = 3
 
 export interface Ask { x: number; z: number; run: boolean; jump: boolean; down: boolean; pitch: number }
 export const REST: Ask = { x: 0, z: 0, run: false, jump: false, down: false, pitch: 0 }
@@ -29,6 +31,8 @@ export class Body {
   wind = new V()
   tell: (m: Moment) => void = () => {}
   surface: (x: number, y: number, z: number) => Surface = () => 'plate'
+  /** Whether a place lies on a floor of the plan that is built: only such a place is kept to go back to. */
+  stands: (x: number, y: number, z: number) => boolean = () => true
   private from = new V()
   private to = new V()
   private air = 0
@@ -40,6 +44,7 @@ export class Body {
   private stroke = 0
   private safe = new V()
   private calm = 0
+  private ground = 0
   private jam = 0
   private t: Touch[] = []
   private n = new V()
@@ -48,7 +53,7 @@ export class Body {
   constructor(public c: Collider) {}
 
   place(x: number, y: number, z: number) {
-    const f = this.c.floor(x, y + 1.2, z, 6); this.p.set(x, f > -Infinity ? f : y, z); this.v.set(0, 0, 0); this.climb = -1; this.fell = 0; this.air = 0; this.calm = 0; this.jam = 0; this.onFloor = f > -Infinity; this.wind.set(0, 0, 0); this.safe.copy(this.p); this.water()
+    const f = this.c.floor(x, y + 1.2, z, 6); this.p.set(x, f > -Infinity ? f : y, z); this.v.set(0, 0, 0); this.climb = -1; this.fell = 0; this.air = 0; this.calm = 0; this.jam = 0; this.onFloor = f > -Infinity; this.wind.set(0, 0, 0); this.safe.copy(this.p); this.ground = this.p.y; this.water()
   }
   recover() { this.lost++; this.lostAt.copy(this.p); this.place(this.safe.x, this.safe.y, this.safe.z) }
   get safePlace(): Readonly<THREE.Vector3> { return this.safe }
@@ -103,7 +108,9 @@ export class Body {
     } else { this.onFloor = false; this.air = swim ? 0 : this.air + h }
     this.hung = !swim && !this.onFloor && Math.abs(p.y - this.lastY) < 0.4 * h ? this.hung + h : 0; this.lastY = p.y; if (this.hung > 0.3) { this.onFloor = true; this.air = 0; v.y = Math.max(0, v.y) }
     this.water()
-    if (wall && len > 0.2 && (swim || !this.onFloor || this.ask > 0)) this.reach(a.x / len, a.z / len, swim)
+    if (this.onFloor) this.ground = p.y
+    // only out of the water: who could climb a rail would stand on it and drop off outside
+    if (wall && len > 0.2 && swim) this.reach(a.x / len, a.z / len)
     const moved = Math.hypot(p.x - x0, p.z - z0); if (this.onFloor && !swim) { const b = Math.floor(this.walked / STRIDE); this.walked += moved; if (Math.floor(this.walked / STRIDE) !== b) { this.foot = this.foot ? 0 : 1; this.tell({ k: 'step', surface: this.surface(p.x, p.y, p.z), speed: moved / h, depth: this.depth, foot: this.foot }) } }
     this.jam = len > 0.5 && moved < h * 0.15 ? this.jam + h : Math.max(0, this.jam - h * 3)
   }
@@ -119,21 +126,30 @@ export class Body {
     this.stroke += h * (0.35 + v.length()); if (this.stroke > 1.55 && len > 0.1) { this.stroke = 0; this.tell({ k: 'stroke', under, speed: v.length() }) }
   }
 
-  private reach(dx: number, dz: number, swim: boolean) {
-    const { p, c } = this, top = swim ? 2.35 : 2.45, x = p.x + dx * (WIDE + 0.32), z = p.z + dz * (WIDE + 0.32)
+  private reach(dx: number, dz: number) {
+    const { p, c } = this, top = 2.35, x = p.x + dx * (WIDE + 0.32), z = p.z + dz * (WIDE + 0.32)
     this.d.set(0, -1, 0); this.o.set(x, p.y + top, z); const q = c.cast(this.o, this.d, top - STEP * 0.6, this.n); if (q === Infinity || this.n.y < 0.72) return
-    const y = p.y + top - q; if (y - p.y < (swim ? 0.05 : STEP * 0.6)) return
+    const y = p.y + top - q; if (y - p.y < 0.05) return
     if (!c.free(x, y, z, 0.12, TALL, WIDE * 0.95)) return
     this.d.set(0, 1, 0); this.o.set(p.x, p.y + 1.2, p.z); if (c.cast(this.o, this.d, y - p.y + TALL - 1.2) !== Infinity) return
     for (const up of [0.25, 1.0, TALL - 0.2]) { this.d.set(dx, 0, dz); this.o.set(p.x, y + up, p.z); if (c.cast(this.o, this.d, WIDE + 0.32) !== Infinity) return }
     this.from.copy(p); this.to.set(x, y, z); this.climb = 0; this.ask = 0; this.onFloor = false; this.tell({ k: 'climb', height: y - p.y })
   }
 
+  /** Coming down with nothing under any part of the feet. A jump over a gap is no fall, and neither is one on the gong. */
+  private falls() {
+    const { p, v, c } = this; if (this.onFloor || this.climb >= 0 || this.wet !== 'dry' || v.y >= 0 || this.aloft()) return false
+    if (p.y < this.ground - NET) return true
+    for (const [a, b] of [[0, 0], [WIDE, 0], [-WIDE, 0], [0, WIDE], [0, -WIDE]]) if (c.floor(p.x + a, p.y + STEP, p.z + b, STEP + NET) > -Infinity) return false
+    return true
+  }
+
   private guard(dt: number) {
     const { p, v } = this
     for (const [k, lo, hi] of [['x', -COUNTRY.x, COUNTRY.x], ['z', COUNTRY.z0, COUNTRY.z1]] as const) { if (p[k] < lo) { p[k] = lo; v[k] = Math.max(0, v[k]) } if (p[k] > hi) { p[k] = hi; v[k] = Math.min(0, v[k]) } }
     if (!Number.isFinite(p.x + p.y + p.z) || p.y < -24 || p.y > 120) return this.recover()
-    if (this.onFloor && this.wet === 'dry' && Math.abs(v.y) < 0.1) { this.calm += dt; if (this.calm > 0.4 && this.c.free(p.x, p.y, p.z, STEP, TALL, WIDE)) { this.safe.copy(p); this.calm = 0 } } else this.calm = 0
+    if (this.falls()) return this.recover()
+    if (this.onFloor && !this.ride && this.wet === 'dry' && Math.abs(v.y) < 0.1) { this.calm += dt; if (this.calm > 0.4 && this.stands(p.x, p.y, p.z) && this.c.free(p.x, p.y, p.z, STEP, TALL, WIDE)) { this.safe.copy(p); this.calm = 0 } } else this.calm = 0
     if (this.air > 9) this.recover()
   }
 }
