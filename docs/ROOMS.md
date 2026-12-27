@@ -26,7 +26,7 @@ One line for each room of the plan. It is brought up to date with every room tha
 | Market | `market-3661932-counters2`: the bake with hollow vessels, and nine counters with coins, their copies and vessels put in; with the skins `market-3661932-skins` and the panoramas `market-3661932-panoramas`. 389,835 triangles near, 25,618 far; the sheet `check.txt` in the archive still tells of the room before the counters | 79: 39 on 21 stands, 40 small ones on the counters | 7 (east 9 and 12, west 8, 9, 11 and 12, and the south hall) |
 | Field | `field-83907fb`, with the panoramas `field-83907fb-panoramas` | 49 | none |
 | Round | `round-d16d741`, with the skins `round-d16d741-skins`; opens when its works are proved | 0 | 9 |
-| Lip | drawn | 0 | 8 |
+| Lip | drawn | 0 | 34 |
 
 The two landings between the Round and the first storey are `mouth-up-west-79eb221-door` and `mouth-up-east-69b74d6-door`, both with the skins `mouth-up-9dfc062-skins`.
 Their floors are accepted and they may open; they do not wait for the Lip. The last walk before the museum opens goes over both on foot and looks at their ends while the next room is still coming.

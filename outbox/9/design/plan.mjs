@@ -31,10 +31,12 @@ export const LAY = {
   voice: { edge: 25.9, ramp: 28.2 }, body: { edge: 25.2, ramp: 28 }, sky: { edge: 23.5, ramp: 27.3 }, lamp: { edge: 22.6, ramp: 25.4 }, crown: { edge: 12.35, ramp: 14.8 },
 }
 export const WIDE = 2.8
+/** The level share at each end of a flight. Three storeys rise so high that their treads begin earlier, or they would be steeper than one in eight. As built. */
+const LEVEL = { fire: 0.0205, voice: 0.0179, sky: 0.0187 }
 export const leg = (from, side) => {
   const i = ORDER.indexOf(from), to = ORDER[i + 1], a0 = side === 'west' ? 180 : 0, y0 = FLOORS[from], y1 = FLOORS[to], r0 = LAY[from].ramp, r1 = LAY[to].ramp
-  const last = to === 'crown'
-  return (t) => ({ az: a0 + 180 * t, y: y0 + (y1 - y0) * Math.max(0, Math.min(1, (t - 1 / 30) / (28 / 30))), r: r0 + (r1 - r0) * (last ? smooth((t - 0.42) / 0.56) : from === 'market' ? smooth(t / 0.42) : smooth(t)) })
+  const last = to === 'crown', flat = LEVEL[from] ?? 1 / 30
+  return (t) => ({ az: a0 + 180 * t, y: y0 + (y1 - y0) * Math.max(0, Math.min(1, (t - flat) / (1 - 2 * flat))), r: r0 + (r1 - r0) * (last ? smooth((t - 0.42) / 0.56) : from === 'market' ? smooth(t / 0.42) : smooth(t)) })
 }
 export const RINGS = [
   { id: 'house', name: 'House', east: 'The Table', west: 'The House', note: 'Sa', shape: 'scalloped crescent', high: 5.9 },
@@ -233,6 +235,8 @@ stand('fire', 'fire-east', 'field-smithy', [4.8923, -18.1195], 0.42)
 // kept free until its work is there. The wagon stands along the way in; its handles reach to 3.23 m, more than the circle says
 stand('fire', 'fire-hall-north', 'fire-engine', [-2.1, -18.2], 1.29, { long: 3.23, turn: 90 })
 for (let k = 0; k < 8; k++) stand('lip', k < 4 ? 'lip-east' : 'lip-west', `lip-${k + 1}`, at(O, 63.4, 22.5 + k * 45), 0.6)
+// Lip 9 to 34: vessels on three stalls and a long table in the bazaar, six works that hang by the carillon. `up` is the height of a step of the stall over the floor, `high` the room kept for the vessel on it: the bell leans inwards behind the stalls, so the upper steps reach in over the edge of the floor
+for (const [n, x, z, r, on, up] of [[9, -26.812, 54.368, 0.16, 'lip-stall-1', 0.42], [10, -26.099, 54.093, 0.16, 'lip-stall-1', 0.82], [11, -27.027, 53.635, 0.16, 'lip-stall-1', 0.82], [12, -26.298, 53.328, 0.16, 'lip-stall-1', 1.22], [13, -30.31, 52.498, 0.16, 'lip-stall-2', 0.42], [14, -29.58, 52.27, 0.16, 'lip-stall-2', 0.82], [15, -30.477, 51.753, 0.16, 'lip-stall-2', 0.82], [16, -29.73, 51.494, 0.16, 'lip-stall-2', 1.22], [17, -33.679, 50.404, 0.16, 'lip-stall-3', 0.42], [18, -32.936, 50.224, 0.16, 'lip-stall-3', 0.82], [19, -33.797, 49.649, 0.16, 'lip-stall-3', 0.82], [20, -33.034, 49.439, 0.16, 'lip-stall-3', 1.22], [21, -43.16, -47.081, 0.12, 'lip-table'], [22, -42.567, -47.618, 0.12, 'lip-table'], [23, -41.967, -48.147, 0.12, 'lip-table'], [24, -41.36, -48.669, 0.12, 'lip-table'], [25, -40.748, -49.183, 0.12, 'lip-table'], [26, -40.128, -49.69, 0.12, 'lip-table'], [27, -39.503, -50.189, 0.12, 'lip-table'], [28, -38.871, -50.679, 0.12, 'lip-table'], [29, 39.685, -50.147, 0.1], [30, 41.289, -48.834, 0.1], [31, 42.85, -47.471, 0.1], [32, 44.366, -46.057, 0.1], [33, 45.835, -44.595, 0.1], [34, 47.256, -43.086, 0.1]]) stand('lip', x > 0 ? 'lip-east' : 'lip-west', `lip-${n}`, [x, z], r, { ...(on && { on }), ...(up && { up, high: 0.35 }), ...((n === 30 || n === 31) && { sacred: true }) })
 JSON.parse(fs.readFileSync(new URL('./crown.json', import.meta.url), 'utf8')).forEach((w) => stand('crown', 'crown', `crown-${w.key}`, [w.x, w.z], w.r, { sacred: true, image: !!w.image }))
 export const STALLS = [...Array(9)].map((_, k) => at(O, 63.2, 236 + k * 8.5))
 
@@ -285,5 +289,6 @@ export const plan = {
   name: 'The Bell', entrance: 'start', levels: 11, rules: { wall: 0.4 }, also: ['The Gong'], works: stands.filter((s) => !s.waiting).length,
   voids: voids.map((v) => ({ ...v, poly: v.poly.map((p) => move(v.level, p)), hole: v.hole?.map((p) => move(v.level, p)) })),
   doors: doors.map((d) => ({ ...d, p: move(d.level, d.p), q: move(d.level, d.q) })), links,
-  solids: solids.map((s) => s.poly.map((p) => move(s.level, p))), stands: stands.map((s) => { const p = move(s.level, [s.x, s.z]); return { id: s.id, room: s.room, r: s.r, x: p[0], z: p[1] } }),
+  solids: solids.map((s) => s.poly.map((p) => move(s.level, p))), /* a stand that is held up before the great bell is measured against the leaning wall there, not against the edge of the floor */
+  stands: stands.map((s) => { const p = move(s.level, [s.x, s.z]); return { id: s.id, room: s.room, r: s.r, x: p[0], z: p[1], ...(s.up && { beside: Math.min(...[0, 0.25, 0.5, 0.75, 1].map((t) => Math.hypot(s.x, s.z) - s.r - outside(s.floor + s.up + t * s.high))) }) } }),
 }
