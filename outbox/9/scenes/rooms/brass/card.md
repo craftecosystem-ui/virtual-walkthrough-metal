@@ -10,7 +10,7 @@ State on 26 December 2026. The bake is `brass-aa2724c.zip` in the release `metal
 | Triangles | near 126,895 (more than 120,000 is agreed for this room); middle step 107,049; far 23,972 of 24,000 |
 | Meshes | 27 near |
 | Seen from the door | 100,236 triangles, 26 draws |
-| Lights | 88 in the list `beams` of the bake, 12 of them without a gleam |
+| Lights | 88 in `beams-aa2724c.json` in this folder, which takes the place of the list inside the bake; 12 of them without a gleam |
 | Light picture | 2048 x 2048; one point is 2.2 cm in the middle, 5.3 cm for the coarsest tenth |
 | Room check | holds, with light and one panorama |
 | Joints | 16 T-joints, 3 needle faces, 240 pairs in one plane, mostly inlaid lines and the way |
@@ -43,7 +43,8 @@ All eleven show this bake: `door`, `middle`, `heaven`, `sound`, `hand`, `globe`,
 
 ## Small faults
 
-- The cloth-printing block is pale: 1.9 to 2.1 times as light as its own picture. Its pattern stays clear; an engine that shows it too white may take a fifth off its two lamps.
+- With the lamps inside the bake three works are too pale beside their own pictures: the sheet with peacocks (4.4 times), the nested weights (3.4, their enlargement 4.6) and the cloth-printing block (1.9 to 2.1). `beams-aa2724c.json` gives their own two lamps 0.32, 0.34 and 0.8 of the light. Reckoned, they then stand at 1.4 to 1.9 times. Not yet seen in a drawing or in the program; the light on the discs behind them stays as baked.
+- **Panorama:** take `brass-aa2724c-panoramas.zip` over the one in the bake, which showed the floor as white plaster.
 - The gold of the two peacocks is pale on the enlarged plate as well. Its label must say "Enlarged picture made by us from the scan, gold and engraved lines strengthened".
 - The green plates behind the theodolite and the weights are lighter than the others, and the small works before them look dark.
 - 240 pairs of faces lie closer than 5 mm to each other. If lines flicker from far away, look there first.
