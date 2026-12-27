@@ -1,3 +1,4 @@
+import { roomOnly } from '../world/roomOnly'
 import type { Key, Lang, Tongue } from '../i18n/core'
 import type { Pose } from '../world/before'
 import type { Piece } from '../world/collection'
@@ -28,13 +29,13 @@ export const STOPS: Stop[] = [
   { id: 'dancer', zone: 'dancer', at: [0, 3.1, CROWN], text: 'tour.dancer', piece: '6862a3c6', gaze: 4, looks: [{ at: 0, yaw: 0, pitch: 4 }] },
 ]
 /** The stops of a walk, without rooms that are closed at present. */
-export const placesFor = (pieces: readonly Piece[], stops: readonly Stop[] = STOPS): Place[] => stops.filter((s) => ZONES.some((z) => z.id === s.zone) && !closed(s.zone)).map((s) => ({ stop: s, zone: s.zone, pose: [s.at[0], s.at[1], s.looks[0].yaw, s.looks[0].pitch, s.at[2]], ...(s.piece && pieces.some((p) => p.id === s.piece && !p.held) ? { piece: s.piece } : {}) }))
+export const placesFor = (pieces: readonly Piece[], stops: readonly Stop[] = STOPS): Place[] => stops.filter((s) => ZONES.some((z) => z.id === s.zone) && !closed(s.zone)).map((s) => ({ stop: s, zone: s.zone, pose: [s.at[0], s.at[1], s.looks[0].yaw, s.looks[0].pitch, s.at[2]], ...(s.piece && !roomOnly(s.piece) && pieces.some((p) => p.id === s.piece && !p.held) ? { piece: s.piece } : {}) }))
 /** Stops for a walk of the curators': a line is one of the museum's own stops, a room, a work or a machine of ours. What is none of these is put away, and is passed over. */
 export function stopsOf(lines: readonly string[], pieces: readonly Piece[], obs: Round): Stop[] {
   return lines.flatMap((id): Stop[] => {
     const own = STOPS.find((s) => s.id === id); if (own) return [own]
     const m = machinesShown().find((q) => q.id === id); if (m) { const at = beforeStation(obs, id); return at ? [{ id, zone: m.zone, at: [at[0], at[1], at[4]], looks: [{ at: 0, yaw: at[2], pitch: at[3] }], machine: id }] : [] }
-    const room = ZONES.find((z) => z.id === id), p = pieces.find((q) => q.id === id && !q.held), slot = p && placesOf(p, pieces).find((s) => !closed(s.zone)), pose = room ? arriveAt(room.id, obs) : slot && beforeWork(obs, slot, p.height)
+    const room = ZONES.find((z) => z.id === id), p = pieces.find((q) => q.id === id && !q.held && !roomOnly(q.id)), slot = p && placesOf(p, pieces).find((s) => !closed(s.zone)), pose = room ? arriveAt(room.id, obs) : slot && beforeWork(obs, slot, p.height)
     return pose ? [{ id, zone: room?.id ?? slot!.zone, at: [pose[0], pose[1], pose[4]], looks: [{ at: 0, yaw: pose[2], pitch: pose[3] }], ...(room ? { about: true } : { piece: id, work: true }) }] : []
   })
 }

@@ -7,6 +7,7 @@ import { get, useStone } from '../engine/state'
 import { useT, type Key } from '../i18n'
 import { closed, offered, relatedTo, saleOf, spokenWork } from '../sutradhar/shown'
 import { SLOT_BY_ID } from '../world/plan'
+import { roomOnly } from '../world/roomOnly'
 import { makeCard } from './Card'
 import { creditParts, licenceUrl, sourceLink } from './content'
 import { keep, useDesk } from './desk'
@@ -51,7 +52,7 @@ export function Inspect() {
       <div className="ui-info__body st-piece__body">
         <WorkLabel key={p.id} piece={p} />
         {heard && <audio key={heard} className="st-heard" controls preload="none" src={heard} lang={w.reads(p.title)} aria-label={own.title} />}
-        <p className="st-row"><button ref={lens} type="button" className="st-btn st-btn--icon" aria-keyshortcuts="C" onClick={() => setPage({ closer: true })}><IconLens />{t('closer.open')}</button>{offered('card') && <button type="button" className="st-btn" onClick={() => void makeCard()}>{t('work.share')}</button>}{sale && <a className="st-btn" href={sale} {...(sale.startsWith('/') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}>{w.station('market-desk').name}</a>}</p>
+        <p className="st-row"><button ref={lens} type="button" className="st-btn st-btn--icon" aria-keyshortcuts="C" onClick={() => setPage({ closer: true })}><IconLens />{t('closer.open')}</button>{offered('card') && !roomOnly(p.id) && <button type="button" className="st-btn" onClick={() => void makeCard()}>{t('work.share')}</button>}{sale && <a className="st-btn" href={sale} {...(sale.startsWith('/') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}>{w.station('market-desk').name}</a>}</p>
         {kin.length > 0 && <section aria-labelledby="st-kin-h"><h3 id="st-kin-h" className="ui-kicker">{t('bar.works')}</h3><ul className="ui-favs">{kin.map((q) => <li key={q.id} className="ui-favs__item"><button type="button" className="ui-favs__main st-work" onClick={() => visitPiece(q.id, true)}><span className="ui-favs__text"><span className="ui-favs__label">{w.room(SLOT_BY_ID[q.slot].zone).name}</span><span className="ui-favs__title" lang={w.reads(q.title)}>{w.work(q).title}</span></span></button></li>)}</ul></section>}
         <InRoom key={p.id} piece={p} />
         {!p.confirmed && <p className="st-hint">{t('work.unconfirmed')}</p>}

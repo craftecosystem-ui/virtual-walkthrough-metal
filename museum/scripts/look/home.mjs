@@ -19,7 +19,7 @@ for (const s of SHOTS) {
   try {
     const p = await b.newPage(); await p.goto(`${base}/gallery?lang=en&noanalytics&nolive&quality=${tier}&autostart&noarrival&room=${s.room}`, { waitUntil: 'domcontentloaded', timeout: 120000 })
     await p.waitForFunction(() => window.__museum?.store.getState().phase === 'entered', { timeout: 420000, polling: 500 })
-    await p.evaluate((at, fov) => { const e = window.__museum.engine; e.teleport(...at); e.fov = fov }, s.at, s.fov); if (s.hide) await p.addStyleTag({ content: bare }); await wait(1500)
+    await p.evaluate((at, fov) => { const e = window.__museum.engine; e.works.forShow = true; e.teleport(...at); e.fov = fov }, s.at, s.fov); if (s.hide) await p.addStyleTag({ content: bare }); await wait(1500)
     const rest = await p.waitForFunction(() => { const e = window.__museum?.engine; return e?.settled && e.post.fade >= 1 && e.post.shut >= 1 }, { timeout: 240000, polling: 500 }).then(() => true, () => false)
     await wait(12000) // what the program says on arrival has gone by then
     if (s.act) await s.act(p); const there = !s.needs || (await p.$(s.needs)) !== null, ok = rest && there; if (!ok) wrong++
