@@ -17,7 +17,7 @@ The shaft of the House, Voice, Sky and Lamp, and the flights of the Sky and the 
 | body-up-east | `body-up-east-b41f90d.zip` | `187d39c08f04` | 2026-12-27 18:42 |  |  |
 | body-up-west | `body-up-west-b41f90d.zip` | `e68731cc9aff` | 2026-12-27 18:42 |  |  |
 | brass | `brass-aa2724c-group2.zip` | `63486078b50b` | 2026-12-27 16:52 | 14 |  |
-| bronze | `bronze-017c8ee-group3.zip` | `338ed8d869cf` | 2026-12-27 16:04 | 35 |  |
+| bronze | `bronze-017c8ee-group4.zip` | `2a6ebb829e66` | 2026-12-27 19:11 | 35 |  |
 | copper | `copper-6ee3cbb-group.zip` | `4c687097a85e` | 2026-12-27 12:49 | 14 |  |
 | crossings | `crossings-2.zip` | `938c9a617c02` | 2026-12-26 05:20 |  |  |
 | crown | `crown-460a50e-warm2.zip` | `8289a1d8c6e7` | 2026-12-27 16:04 | 12 |  |
