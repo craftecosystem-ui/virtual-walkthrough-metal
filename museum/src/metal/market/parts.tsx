@@ -1,6 +1,6 @@
 'use client'
 /** The bazaar's pieces of page, shared by the panel in the museum (Panel.tsx) and by /bazaar. Neither the engine nor three.js is imported here. */
-import { createContext, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useWords } from './speak'
 import type { Next } from './checkout'
 import { normalizeEnquiry, type FieldError } from './form'
@@ -45,9 +45,9 @@ const OUTLINE: Record<Category, string> = {
 }
 /** A photograph, or the piece's still, or an outline when there is neither (or it does not load). */
 export function Picture({ l, photo, eager }: { l: PublicListing; photo?: PublicListing['photos'][number]; eager?: boolean }) {
-  const { g } = useWords(), [bad, setBad] = useState(false), p = photo ?? l.photos[0], still = stillOf(l)
-  if (!bad && p) return <img className="mk-photo" src={p.src} alt={p.alt} loading={eager ? 'eager' : 'lazy'} decoding="async" onError={() => setBad(true)} />
-  if (!bad && still) return <img className="mk-still" src={still.src} width={still.width} height={still.height} alt={g('market.front', { title: l.title })} loading={eager ? 'eager' : 'lazy'} decoding="async" onError={() => setBad(true)} />
+  const { g } = useWords(), [bad, setBad] = useState(false), /* one that failed before the page came to life says nothing more */ look = useCallback((e: HTMLImageElement | null) => { if (e?.complete && !e.naturalWidth) setBad(true) }, []), p = photo ?? l.photos[0], still = stillOf(l)
+  if (!bad && p) return <img ref={look} className="mk-photo" src={p.src} alt={p.alt} loading={eager ? 'eager' : 'lazy'} decoding="async" onError={() => setBad(true)} />
+  if (!bad && still) return <img ref={look} className="mk-still" src={still.src} width={still.width} height={still.height} alt={g('market.front', { title: l.title })} loading={eager ? 'eager' : 'lazy'} decoding="async" onError={() => setBad(true)} />
   return <svg className="mk-outline" viewBox="0 0 100 100" role="img" aria-label={g('market.nopicture')}><path d={OUTLINE[l.category]} fillRule="evenodd" /></svg>
 }
 

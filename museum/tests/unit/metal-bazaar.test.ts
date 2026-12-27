@@ -32,3 +32,6 @@ test('no word of the bazaar is missing in any language, and none has lost what i
 test('a ware is told in the language of the visitor until a curator writes it anew', async () => {
   const hi = sayIn('hi', await SAID.hi!()), l = seedListings()[0] as PublicListing; assert.equal(listingIn(hi, l).title, hi(`ware.${WARE_IDS[0]}`)); assert.equal(listingIn(hi, { ...l, title: 'New' }).title, 'New')
 })
+test('in a line from right to left a price is one piece, the sign before the number', async () => {
+  for (const id of ['ur', 'ks', 'sd'] as const) assert.match(priceIn(sayIn(id, await SAID[id]!()), { minor: 450000, currency: 'INR' }, true), /\u2066₹\s?4,500\u2069/, id)
+})

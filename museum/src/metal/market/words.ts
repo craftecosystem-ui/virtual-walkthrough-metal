@@ -1,6 +1,7 @@
 /** The bazaar's words outside a component, and prices, sizes and wishes in the visitor's language. English first; a language that lacks a line shows the English one. */
 import { fill, numberIn, type Lang, type Vars } from '../i18n/core'
 import { market } from './said/en'
+import { languageOf } from '../i18n/languages'
 import { minorDigits, type Price, type PublicListing, type Wish } from './types'
 import { wareOf, WARE_IDS } from './wares'
 
@@ -21,8 +22,8 @@ export const toldIn = (g: Say, { message, key, vars }: Told): string => (isMarke
 export function priceIn(g: Say, p?: Price, guide?: boolean): string {
   if (!p) return g('market.price.none')
   if (guide) return g('market.price.about', { price: priceIn(g, p) })
-  const d = minorDigits(p.currency), v = p.minor / 10 ** d
-  return numberIn(g.lang, v, { style: 'currency', currency: p.currency, minimumFractionDigits: Number.isInteger(v) ? 0 : d })
+  const d = minorDigits(p.currency), v = p.minor / 10 ** d, /* sign and number are one piece from left to right, also in a line from right to left */ piece = (s: string) => (languageOf(g.lang).dir === 'rtl' ? `\u2066${s}\u2069` : s)
+  return piece(numberIn(g.lang, v, { style: 'currency', currency: p.currency, minimumFractionDigits: Number.isInteger(v) ? 0 : d }))
 }
 export const tallIn = (g: Say, cm: number) => (cm < 100 ? `${numberIn(g.lang, cm)} cm` : `${numberIn(g.lang, cm / 100, { maximumFractionDigits: 2 })} m`)
 export function wishIn(g: Say, x: Wish): string {
