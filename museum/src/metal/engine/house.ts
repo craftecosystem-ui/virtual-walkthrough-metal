@@ -387,8 +387,9 @@ export class House {
   /** `fresh`: the core of the great bell stood before the place until now. */
   private pick(s: Suite, p: Place, fresh = false) {
     const far = reach(this.e.post.scene.height || 720, this.e.camera.fov), eye = this.e.camera.position.clone().applyMatrix4(p.light.uFrame.value as THREE.Matrix4), q = new THREE.Vector3()
-    const over = (s.info.above !== undefined && eye.y > s.info.above) || (get().zone === GONG && s.info.covers.includes('shaft') && s.box.max.y < P.THE_GONG.y + UNDER) /* whoever stands on the gong sees of the storeys under it no more than the slit round its edge */
-    for (const c of p.cells) { const k = c.id === 'fire' && this.inside ? -2 : over || p.hid ? c.from.length - 1 : choose(c.from, c.ring ? nearestOf(c.ring.along, q.copy(eye).applyMatrix4(c.ring.back)) : c.box ? c.box.distanceToPoint(eye) : s.info.alone && !p.covers.includes(this.home) ? besideIt(c.from, this.away(s, p), far) : this.away(s, p), fresh ? -1 : Math.max(-1, c.at), far); if (k === c.at) continue; c.at = k; c.lists.forEach((l, i) => l.forEach((o) => { o.visible = i === k })) }
+    const low = get().zone === GONG && s.info.covers.includes('shaft') && s.box.max.y < P.THE_GONG.y + UNDER /* whoever stands on the gong sees of the storeys under it no more than the slit round its edge */
+    const over = s.info.above !== undefined && eye.y > s.info.above
+    for (const c of p.cells) { const k = c.id === 'fire' && this.inside ? -2 : over || low || p.hid ? c.from.length - 1 : choose(c.from, c.ring ? nearestOf(c.ring.along, q.copy(eye).applyMatrix4(c.ring.back)) : c.box ? c.box.distanceToPoint(eye) : s.info.alone && !p.covers.includes(this.home) ? besideIt(c.from, this.away(s, p), far) : this.away(s, p), fresh ? -1 : Math.max(-1, c.at), far); if (k === c.at) continue; c.at = k; c.lists.forEach((l, i) => l.forEach((o) => { o.visible = i === k })) }
   }
 
   private awaited: ReadonlyMap<string, ReadonlySet<string>> = new Map()
