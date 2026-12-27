@@ -8,6 +8,8 @@ export const SKIES: readonly Weather[] = ['clear']
 export const HOURS_OPEN = OPEN.length > 1 || SKIES.length > 1
 /** The hour itself where it is open, and the evening in its place where it is not. */
 export const openHour = (h: Hour, open = OPEN): Hour => (open.includes(h) ? h : 'gold')
+/** Every visit begins in the evening. Only a link that names an hour begins at that hour; day and night are a choice in the settings. */
+export const opensAt = (link?: Hour | null): Hour => link ?? 'gold'
 export const openSky = (w: Weather, open = SKIES): Weather => (open.includes(w) ? w : w === 'storm' && open.includes('rain') ? 'rain' : 'clear')
 export const hourAt = (el: number, open = OPEN): Hour => openHour(el > 21 ? 'day' : el > -5 ? 'gold' : 'night', open)
 export const lightAt = (el: number): Light => ({ height: el })

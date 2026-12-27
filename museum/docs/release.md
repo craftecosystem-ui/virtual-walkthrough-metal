@@ -116,6 +116,7 @@ A visitor never stands still for a file. Each one is asked for three times; then
 
 ## The order on the day
 
+0. Look what the published content says: does anything of metal stand there at all, and is its `opening` still `local`? It does not change the start any more (every visit begins in the evening), but it must not surprise the curators in the Sutradhar.
 1. `rooms` and `look` are green, the pictures have been looked at, and what lies in `kept` is committed with the opening (`final-open`) on `site/release`.
 2. `store`, by hand, on `site/release`, with the number of the run of `rooms`. It looks into every file (`dry`) before it sends one, and refuses while works of the collection have no file, unless `incomplete` is ticked. Then the works that lie in no archive, with `pieces.mjs own`.
 3. The list of what nobody can see from the open ways is made on these very files and committed as a file of its own. It holds only for them; without it everything is drawn.

@@ -6,6 +6,7 @@ import { AIR, Hours, MOON_AT, NIGHT, type Turning } from '../../src/metal/engine
 import { HAZE } from '../../src/metal/engine/glsl'
 import { FS } from '../../src/metal/engine/sky'
 import type { Uniforms } from '../../src/metal/engine/glsl'
+import { opensAt } from '../../src/metal/sky/sun'
 
 const house = (o: Partial<Turning> & { asked: string[] }): Turning => ({ begun: true, ready: true, turn: (h) => { o.asked.push(h) }, turned: () => { o.asked.push('shown') }, ...o })
 
@@ -27,4 +28,8 @@ test('a file that never comes does not hold the hour for ever, and one may turn 
 })
 test('the lamp in the hand is reckoned only while it is carried', () => {
   const s = readFileSync('src/metal/engine/metal.ts', 'utf8'); assert.equal(s.split('uTorch.w>0.').length, 3); assert.equal(s.split('uTorch').length - 1, s.split('if(uTorch.w>0.)').length - 1 + 5)
+})
+test('every visit begins in the evening, unless a link names its hour', () => {
+  assert.equal(opensAt(), 'gold'); assert.equal(opensAt(null), 'gold'); assert.equal(opensAt('night'), 'night')
+  assert.match(readFileSync('src/metal/ui/StoneApp.tsx', 'utf8'), /openDaylight\(e, back \? 'keep' : opensAt\(readLink\(\)\.hour\)\)/)
 })
