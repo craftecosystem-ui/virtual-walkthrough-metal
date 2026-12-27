@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as R from '../../src/metal/games/strike/rules'
+import { PIECES } from '../../src/metal/world/collection'
 import { before } from '../../src/metal/world/before'
 import { lay } from '../../src/metal/world/layout'
 import * as P from '../../src/metal/world/plan'
@@ -67,9 +68,12 @@ test('the anvil can be walked to, and has a station, words and a source for each
 })
 test('every place to play stands clear of the others, can be walked to, and is hidden until its game is joined', async () => {
   const part = P.openOf({ rooms: P.PLAN.rooms, finished: ['fire'] }), plan = lay(P.layoutOf(part, P.gongOf(part))), all = P.EVERY_STATION.filter((q) => q.kind === 'game'), joined = readFileSync('src/metal/games/Panel.tsx', 'utf8')
+  const rooms = JSON.parse(readFileSync('public/rooms/index.json', 'utf8')), things = (rooms.rooms ?? rooms).fire.blocked, facts = JSON.parse(readFileSync('src/metal/i18n/labels/facts.json', 'utf8')), works = P.PLAN.stands.filter((q) => q.level === 'fire'); assert.ok(things.length > 100)
   assert.equal(all.length, 8)
   for (const s of all) {
-    assert.equal(plan.zoneAt(s.x, s.z, s.y), s.zone, s.id); const p = before([], s, s.r + 1.2, 1.1, plan); assert.ok(p && p[4] === s.y && Math.hypot(p[0] - s.x, p[1] - s.z) < s.r + 2.05, `${s.id} ${p}`)
+    assert.equal(plan.zoneAt(s.x, s.z, s.y), s.zone, s.id); const p = before(things, s, s.r + 1.2, 1.1, plan); assert.ok(p && p[4] === s.y && Math.hypot(p[0] - s.x, p[1] - s.z) < s.r + 1.25, `${s.id} ${p}`)
+    for (let k = 0; k < 12; k++) assert.ok(plan.walkable(p[0] + 0.5 * Math.sin((k * Math.PI) / 6), p[1] + 0.5 * Math.cos((k * Math.PI) / 6), s.y, things), `${s.id}: somebody must be able to pass`)
+    for (const q of works) assert.ok(Math.hypot(q.x - s.x, q.z - s.z) > 1.5 && !q.sacred && !facts[PIECES.find((w) => w.slot === q.id)?.id ?? '']?.sacred, `${s.id} ${q.id}`)
     assert.equal(!s.waits, joined.includes(`'${s.id}': lazy(`), `${s.id}: joined in Panel.tsx and shown, or neither`); if (s.waits) assert.ok(!P.STATIONS.includes(s))
     for (const o of all) if (o !== s) assert.ok(Math.hypot(o.x - s.x, o.z - s.z) > o.r + s.r + 1.5, `${s.id} ${o.id}`)
   }
