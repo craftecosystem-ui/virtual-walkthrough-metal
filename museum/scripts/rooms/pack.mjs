@@ -137,7 +137,7 @@ if (want('captures') && room.captures?.length) {
   for (const [k, c] of room.captures.entries()) {
     if (!has(c.file)) { say(`${c.file} is missing`); continue }
     let pan = npy(path.join(dir, c.file)); if (room.disc) { const r = unlamped(pan, c.at, room.disc); pan = r.pan; if (r.tone && !change.disc) change.disc = { ...room.disc, tone: r.tone.map((x) => +x.toFixed(3)) }; say(`${c.file}: its round lamp taken out, ${(100 * r.share).toFixed(1)} % of the light`) }
-    if (room.globe) { const r = shaded(pan, c.at, room.globe); pan = r.pan; say(`${c.file}: the globe under its shade taken out, ${(100 * r.share).toFixed(1)} % of the light`) }
+    const globe = c.globe ?? room.globe; if (globe) { const r = shaded(pan, c.at, globe); pan = r.pan; say(`${c.file}: the globe under its shade taken out, ${(100 * r.share).toFixed(1)} % of the light`) }
     if (far && !c.parts) { const r = rimmed(pan, c.at, room.hull, room.rim, far(room.rim.eye)); pan = r.pan; say(`${c.file}: ${(100 * r.share).toFixed(2)} % of it is the open rim, seen level from the works`) }
     const size = c.size ?? (pan.w >= 4096 ? 1024 : 512), base = toCube(pan, size), all = blurred(base, size), packed = join(await Promise.all(all.map((l) => Promise.all(l.faces.map((f) => hdr(f, l.size, l.size, 2))))), size, size, 6), e = await near(packed, 0, 0, base[0], size, size)
     const seen = (d) => { const [f, s, t] = faceOf(...d), n = size, x = Math.min(n - 1, Math.floor(((s + 1) / 2) * n)), y = Math.min(n - 1, Math.floor(((t + 1) / 2) * n)); let m = 0; for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) m = Math.max(m, light(base[f], (Math.min(n - 1, Math.max(0, y + j)) * n + Math.min(n - 1, Math.max(0, x + i))) * 3)); return m }

@@ -32,7 +32,7 @@ A stand whose work is not proven stays empty. A room with fewer than half of its
 | Market | bake `3661932`, accepted, in its second round archive | packed, a look with its walls raised by `hullFrom`; whether its panoramas have the Field's white iron; the proof of its open works |
 | Field | bake `83907fb`, 49 stands; its walls are raised to museum heights by `hullFrom`, with the weaker lamp list | **held back** until engine and drawing agree: its panoramas show iron and edges as white plaster and are being drawn again; then packed, a look |
 | Bidri | bake `abd9947`, eleven works on eleven places | a look |
-| Body | bake `df96af4`, 24 works at the places its maker gives | a look: pale patches in the ceiling and strips at the foot of the wall, seen in the drawing |
+| Body | bake `18a7c43`, 55 places, its own list of 253 lamps | a look: pale patches in the ceiling and strips at the foot of the wall, seen in the drawing |
 | Bronze | bake `017c8ee`, thirteen works | a look: the cloth from far away, the arcs on the floor; the proof of the owl `ca77ae13` |
 | Thread (Dhokra) | bake `7bdfe11`, its check left open with its reasons | a look |
 | Lamp | bake `a85d468`; it names its 530 lamps itself, a place for each of its 37 stands | the proof of `9f109d60` and `98a093f6` on one column in the south hall, which is taken out until then (`without` in `scripts/rooms/added.json`); both halls look dark while the shaft behind their doors is not built |

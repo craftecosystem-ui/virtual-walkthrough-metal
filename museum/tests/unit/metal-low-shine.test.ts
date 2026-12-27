@@ -24,4 +24,4 @@ const now = (r: number) => 0.1 + 0.9 * step(0.2, 0.45, r)
 test('a polished table on Low is nearer to its lamps than with one wide haze', () => {
   for (const room of ['crown-460a50e', 'silver-d561fb5', 'market-3661932']) { const wide = off(room, 0.12, () => 1), narrow = off(room, 0.12, now); assert.ok(narrow < wide * 0.85, `${room}: ${narrow.toFixed(3)} against ${wide.toFixed(3)}`) }
 })
-test('rough metal keeps the width that its lamps give it', () => { assert.equal(now(0.45), 1); assert.ok(ROOM_FS.includes('.35*beam.w*(.1+.9*dull(rough))')); assert.match(ROOM_FS, /float dull\(float r\)\{return smoothstep\(\.2,\.45,r\);\}/) })
+test('rough metal keeps the width that its lamps give it', () => { assert.equal(now(0.45), 1); assert.ok(ROOM_FS.includes('.35*beam.w*(.1+.9*smoothstep(.2,.45,rough))'), 'written out: dull() is nothing in a room without a round lamp') })

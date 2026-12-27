@@ -63,7 +63,7 @@ async function draw(base, drawn, out) {
         await p.evaluate((c, up, id) => {
           const e = window.__museum.engine, yaw = (Math.atan2(c.at[0] - c.eye[0], c.eye[2] - c.at[2]) * 180) / Math.PI; e.rig = null; e.teleport(c.eye[0], c.eye[2], yaw, 0, c.eye[1] - 1.62); e.fov = up
           if (id === 'crown') { const g = e.gong; g.at = g.to = g.stops.length; g.y = g.dock; g.v = g.dy = g.gate = 0; g.state = 'open' }
-          e.rig = () => { const q = e.camera; q.position.set(...c.eye); q.up.set(0, 1, 0); q.lookAt(...c.at); q.updateMatrixWorld() }
+          e.rig = () => { const q = e.camera; /* Under a rig nobody passes the angle on to the camera: only the visitor does. */ if (q.fov !== up) { q.fov = up; q.updateProjectionMatrix() } q.position.set(...c.eye); q.up.set(0, 1, 0); q.lookAt(...c.at); q.updateMatrixWorld() }
         }, c, up, id); await wait(1500)
         const rest = await p.waitForFunction((id) => { const e = window.__museum?.engine; return e?.house.suites.some((q) => q.id === id && q.state === 'here') && e.house.idle && e.works.idle && e.whole && e.post.fade >= 1 && e.post.shut >= 1 }, { timeout: 200000, polling: 500 }, id).then(() => true, () => false); await wait(2500)
         const ours = path.join(out, `${id}-${s.name}.png`); await p.screenshot({ path: ours }); const a = await measure(path.join(drawn, id, `${s.name}.png`)), m = await measure(ours); if (!rest) wrong++

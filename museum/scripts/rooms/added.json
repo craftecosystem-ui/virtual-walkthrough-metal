@@ -35,11 +35,11 @@
   "thread": { "outer": { "of": "body", "wears": "body" } },
   "gold": { "outer": { "of": "deep", "wears": "sheet" }, "polished": { "skins": ["floor", "isle"], "y": 0 }, "wakes": { "glints": ["grains"] }, "disc": { "at": [14.6185, 5.2, 35.2922], "r": 0.75 }, "globe": { "at": [14.6185, 6.17, 35.2922], "r": 0.5 }, "rim": { "low": 1.05, "high": 2.15, "eye": [14.6185, 1.35, 35.2922] } },
   "copper": { "polished": { "skins": ["floor", "isle"], "y": 0 }, "outer": { "of": "ring", "wears": "stand" } },
-  "silver": { "aims": false, "outer": { "of": "sheet", "wears": "sheet" } },
+  "silver": { "outer": { "of": "sheet", "wears": "sheet" } },
   "iron": { "outer": { "of": "scale", "wears": "scale" } },
   "brass": { "expose": 0, "polished": { "skins": ["floor"], "y": 0, "open": [-35.292, -14.618, 12.2], "panes": { "count": 8, "size": [3.4, 0.7] } }, "seams": { "worn": 26 },
     "calm": [{ "reach": 0.25, "skins": ["bright", "cut", "degree", "degrees", "hold", "horizon", "inlay", "patina", "pierced", "stand", "ticks", "worn"] }, { "reach": 0.3, "wild": 1000, "told": 1.4, "skins": ["peacocks"] }], "outer": { "of": "cast", "wears": "cast" } },
-  "body": { "polished": { "skins": ["b-floor"], "y": 40.4 }, "unbuilt": { "bake": "df96af4", "stands": ["body-east-11", "body-east-23", "body-east-25", "body-east-26", "body-east-27", "body-east-28", "body-west-6", "body-west-7", "body-west-14", "body-west-16", "body-west-17", "body-west-18", "body-west-19", "body-west-20", "body-west-21", "body-west-22"] } },
+  "body": { "polished": { "skins": ["b-floor"], "y": 40.4 } },
   "lamp": { "polished": { "skins": ["l-floor"], "y": 56, "high": 9, "lamps": true } },
   "bidri": { "outer": { "of": "black", "wears": "black" } }
 }

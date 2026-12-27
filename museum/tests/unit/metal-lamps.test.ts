@@ -35,8 +35,8 @@ test('a work has the lamps that its room aims at it, from where they hang', () =
   assert.equal(l.length, 2); assert.ok(Math.abs(l[0].light[0] - 2.5) < 1e-6 && l[0].from[1] > 0.999); assert.ok(l[1].from[0] > 0.99 && Math.abs(l[1].light[1] - 1.25) < 0.01); assert.deepEqual(pairAt([], 0, 0, 0), [])
 })
 test('every room that tells of its lamps lights its works with them, one that says no does not', () => {
-  const h = readFileSync('src/metal/engine/house.ts', 'utf8'), rooms = JSON.parse(readFileSync('public/rooms/index.json', 'utf8')).rooms as Record<string, { aims?: boolean; beams?: Beam[] }>, added = JSON.parse(readFileSync('scripts/rooms/added.json', 'utf8'))
-  assert.match(h, /!s\?\.info\.beams\?\.length \|\| s\.info\.aims === false \|\| lampsOnly\(s\.info\.beams\)\) return null/); assert.deepEqual(Object.keys(rooms).filter((k) => rooms[k].aims === false), ['silver']); assert.equal(added.silver.aims, false)
+  const h = readFileSync('src/metal/engine/house.ts', 'utf8'), added = JSON.parse(readFileSync('scripts/rooms/added.json', 'utf8'))
+  assert.match(h, /!s\?\.info\.beams\?\.length \|\| s\.info\.aims === false \|\| lampsOnly\(s\.info\.beams\)\) return null/); assert.deepEqual(Object.keys(added).filter((k) => added[k].aims === false), [], 'no room keeps its lamps from its works')
 })
 test('the strongest lamps have a highlight of their own, six on high and three on medium, on every maker of card', () => {
   assert.deepEqual(ownGleam('high'), [6, 2, 2]); assert.deepEqual(ownGleam('medium'), [3, 1, 1]); assert.equal(ownGleam('low'), null); assert.deepEqual(ownGleam('low', 'own'), [6, 2, 2]); assert.equal(ownGleam('high', 'one'), null)

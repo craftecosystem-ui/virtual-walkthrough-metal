@@ -1,6 +1,6 @@
 type V3 = [number, number, number]
 /** A panorama of a room. Without `parts` it serves the whole room; with them only the skins named there. `turns` is the axis (x, z) of a round room: a point then sees the panorama as if it stood at the bearing where the panorama was taken. */
-export interface Cap { /** Packed for later, not used. */ spare?: boolean; file: string; at: V3; size?: number; turns?: [number, number]; parts?: string[]; /** The stands whose works mirror it: taken at the work, with the work itself left out. */ works?: string[] }
+export interface Cap { /** Packed for later, not used. */ spare?: boolean; globe?: { at: V3; r: number }; file: string; at: V3; size?: number; turns?: [number, number]; parts?: string[]; /** The stands whose works mirror it: taken at the work, with the work itself left out. */ works?: string[] }
 
 /** Which panorama a skin mirrors: the one that names it, else the first. */
 export const capOf = (caps: readonly Cap[], skin: string) => Math.max(0, caps.findIndex((c) => c.parts?.includes(skin)))
@@ -13,12 +13,12 @@ export const atStand = (caps: readonly Cap[], stand: string) => caps.findIndex((
 
 interface Told { hull?: { axis: [number, number] } | null; skins?: object; captures?: (Omit<Cap, 'turns'> & { turns?: [number, number] | boolean; /** The skins it was taken for, in the words of a room's maker. */ for?: string[] })[] }
 /** `pair` names the two that serve the whole room, one for each half of it, or three, one for each region, where a room brings more of them by place; the others are packed and kept as `more`, and nobody loads them. */
-type Choice = { [file: string]: { parts?: string[]; turns?: [number, number] | boolean } } & { pair?: never }
+type Choice = { [file: string]: { parts?: string[]; turns?: [number, number] | boolean; /** A lamp close by that was drawn as a ball: it is taken out, or a mirror would see it as wide as a wall. */ globe?: { at: V3; r: number } } } & { pair?: never }
 interface Pair { pair: [string, string] | [string, string, string] }
 /** The panoramas of a room.json. What the room says itself counts; a room that says nothing takes the choice kept for it here. `turns: true` means the axis of the room. */
 export function capsOf(room: Told, choice: Choice | Pair = {}) {
   const all = room.captures ?? [], two = choice.pair, caps = all; if (two) return [...(two as string[]).flatMap((f) => all.filter((c) => c.file === f)), ...all.filter((c) => !(two as string[]).includes(c.file)).map((c) => ({ ...c, spare: true }))] as Cap[]
-  const silent = !caps.some((c) => c.parts || c.turns), own = silent && !Object.keys(choice).length
+  const silent = !caps.some((c) => c.parts || c.turns), own = silent && !Object.values(choice as Choice).some((c) => c.parts || c.turns)
   /* the first one serves whatever no other names; a skin of the room's drawing that the room does not have is passed over */
   const meant = (c: { for?: string[] }, i: number) => { const l = own && i ? (c.for ?? []).filter((p) => p in (room.skins ?? {})) : []; return l.length ? { parts: l } : undefined }
   return caps.map(({ for: f, ...c }, i) => { const { turns, ...more } = { ...c, ...meant({ for: f }, i), ...(silent ? (choice as Choice)[c.file] : undefined) }, axis = turns === true ? room.hull?.axis : turns || undefined; return { ...more, ...(axis && { turns: axis }) } as Cap })

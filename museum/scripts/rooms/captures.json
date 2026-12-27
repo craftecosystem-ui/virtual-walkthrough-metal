@@ -14,5 +14,6 @@
     "cap-6.npy": { "parts": ["pot"] },
     "cap-7.npy": { "parts": ["wall", "cap", "standb", "standc"] }, "cap-8.npy": { "parts": ["low", "floor", "isle"] }
   },
+  "silver": { "cap-5.npy": { "globe": { "at": [31.23, 5.35, 12.95], "r": 1.16 } } },
   "gold": { "cap-2.npy": { "parts": ["hem", "night", "dome", "panel"], "turns": true } }
 }
