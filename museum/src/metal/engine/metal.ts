@@ -11,6 +11,7 @@ import { TREMBLE } from './keys/tremble'
 
 /** One round lamp in the middle of a room that shines only down, mirrored where it is and not where a panorama saw it. The packer takes it out of the panoramas. */
 export const DISC = `
+uniform vec4 uTorch;
 float ggx(float a,float nh){float a2=a*a,d=nh*nh*(a2-1.)+1.;return a2/max(3.14159*d*d,1e-5);}
 float seen(float a,float nl,float nv){float k=a*.5+.0005;return .25/((nl*(1.-k)+k)*(nv*(1.-k)+k));}
 #ifdef DISC
@@ -339,6 +340,8 @@ void main(){
   o3+=(1.-metal)*uGleam*paned(vP,n,v,nv,rough,uFlat.w);
 #endif
   }
+  if(uTorch.w>0.){vec3 to=(uFrame*vec4(uTorch.xyz,1.)).xyz-vP;float q=dot(to,to);vec3 D=to/sqrt(q),H=normalize(D+v),lamp=vec3(1.,.80,.56)*(uTorch.w/(1.+q)*max(dot(n,D),0.)*smoothstep(0.,.08,dot(N,D)));float al=clamp(rough*rough,.03,1.);
+    o3+=lamp*((1.-metal)*base+mix(vec3(uFlat.w),base,metal)*ggx(al,max(dot(n,H),0.))*seen(al,max(dot(n,D),1e-3),nv));}
   vec3 own=uGlow*(uCut.y>.5?max(1.016-c.a*1.032,0.):1.);
 #ifdef BALL
   own*=${ROUND};
@@ -377,6 +380,7 @@ void main(){
   c+=lit(uKey*gets.x*(uDull<1.?vC.r:vC.g),uKeyDir,v,n,nv,base,f0,f9,metal,a,more)+lit(uRim*gets.y*(uDull<1.?vC.r:vC.b),uRimDir,v,n,nv,base,f0,f9,metal,a,more);
   c+=discSpread(p,M,mat3(uFrame)*v,nv,rough)*f0*more*so;
   if(uLampOn>0.){vec3 l=uLampP-vW;float d2=dot(l,l);c+=lit(vec3(1.,.82,.6)*uLampOn/(1.+d2),l/sqrt(d2),v,n,nv,base,f0,f9,metal,a,more);}
+  if(uTorch.w>0.){vec3 l=uTorch.xyz-vW;float d2=dot(l,l);c+=lit(vec3(1.,.80,.56)*uTorch.w/(1.+d2),l/sqrt(d2),v,n,nv,base,f0,f9,metal,a,more);}
   o=give(c);
 }`
 

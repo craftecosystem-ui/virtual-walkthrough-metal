@@ -66,18 +66,23 @@ export class Picture {
   loose = 0
   round = 0
   gateRound = 0
-  readonly url: string
+  /** The file of the hour it shows; `base` is the evening's, by which it is known. */
+  url: string
+  readonly base: string
+  /** Another hour's file is on its way: what was there is shown until all of them are here. */
+  turning = false
+  next: { t: THREE.Texture; k: number } | null = null
   readonly files: Files | null
   readonly steps: number[]
   /** Its picture does not repeat upwards. */
   once = false
-  constructor(source: Source, readonly kind: Kind, readonly empty: THREE.Texture) { this.held = { value: empty }; this.files = typeof source === 'string' ? null : source; this.steps = this.files ? stepsOf(this.files).map(([k]) => k) : []; this.url = typeof source === 'string' ? source : stepsOf(source)[0][1]; if (this.files) { this.w = this.files.w; this.h = this.files.h } }
+  constructor(source: Source, readonly kind: Kind, readonly empty: THREE.Texture) { this.held = { value: empty }; this.files = typeof source === 'string' ? null : source; this.steps = this.files ? stepsOf(this.files).map(([k]) => k) : []; this.url = this.base = typeof source === 'string' ? source : stepsOf(source)[0][1]; if (this.files) { this.w = this.files.w; this.h = this.files.h } }
   get known() { return this.files !== null || this.levels.length > 0 }
   get rest() { return this.aim(Math.max(0, Math.ceil(Math.log2(Math.max(this.w, this.h) / 512)))) }
   fits(k: number) { return ((this.w >> k) % 4 === 0 && (this.h >> k) % 4 === 0) || k === 0 }
   aim(k: number) { if (this.files) return this.steps.find((s) => s <= k) ?? 0; let l = Math.max(0, Math.min(k, this.levels.length - 1)); while (l > 0 && !this.fits(l)) l--; return l }
   get short() { return this.top > 90 || this.top > this.aim(this.gate) }
-  get lacks() { return !this.known || this.aim(this.want) < this.top }
+  get lacks() { return this.turning ? !this.next : !this.known || this.aim(this.want) < this.top }
   get cut() { return this.mask.value !== WHOLE }
   get bytes() { const top = this.cut ? 0 : this.top; return top > 90 ? 0 : (4 / 3) * (this.w >> top) * (this.h >> top) * (this.kind === 'cap' ? 6 : 1) }
 }
@@ -107,11 +112,23 @@ export class Pictures {
   get helped() { return this.helpers !== null }
 
   take(source: Source, kind: Kind): Picture {
-    const p = new Picture(source, kind, this.empty[kind]), had = this.all.get(p.url); if (had) { had.users++; return had }
-    this.all.set(p.url, p); return p
+    const p = new Picture(source, kind, this.empty[kind]), had = this.all.get(p.base); if (had) { had.users++; return had }
+    p.url = this.hourly(p.base); this.all.set(p.base, p); return p
   }
-  give(p: Picture) { if (--p.users > 0) return; this.all.delete(p.url); this.free(p); p.got = null }
-  private free(p: Picture) { if (p.held.value && p.held.value !== p.empty) p.held.value.dispose(); p.held.value = p.empty; p.top = 99; this.unmask(p, WHOLE) }
+  give(p: Picture) { if (--p.users > 0) return; this.all.delete(p.base); this.free(p); p.got = null }
+  private free(p: Picture) { if (p.held.value && p.held.value !== p.empty) p.held.value.dispose(); p.held.value = p.empty; p.top = 99; p.next?.t.dispose(); p.next = null; p.turning = false; this.unmask(p, WHOLE) }
+  /** The file that shows a picture at the hour the museum is turned to. A picture without another hour is the same at all of them. */
+  hourly: (base: string) => string = (base) => base
+  /** Asks for the files of the hour. Those that are not shown yet begin with the right one; the others keep what they show until `turned`. */
+  turn() {
+    for (const p of this.all.values()) { const to = this.hourly(p.base); if (to === p.url) continue; p.url = to; p.levels = []; p.got = null; p.failed = 0; p.next?.t.dispose(); p.next = null; p.turning = p.top < 90 }
+  }
+  /** Whether the hour's files are here for all that is looked at. */
+  get turnable() { return [...this.all.values()].every((p) => !p.turning || p.next || p.want > 90) }
+  /** Shows them, all in the same picture. What nobody looks at is given back and comes again when it is wanted. */
+  turned() {
+    for (const p of this.all.values()) { if (!p.turning) continue; const old = p.held.value, n = p.next; p.turning = false; p.next = null; p.open = 0; this.unmask(p, WHOLE); p.held.value = n?.t ?? p.empty; p.top = n?.k ?? 99; if (old && old !== p.empty) old.dispose() }
+  }
   private unmask(p: Picture, to: THREE.Texture) { const old = p.mask.value; p.mask.value = to; if (old !== WHOLE) old.dispose() }
 
   private async part(url: string, from: number, to: number): Promise<{ from: number; b: Uint8Array }> {
@@ -129,18 +146,19 @@ export class Pictures {
   }
   private async unpacked(p: Picture, lower?: number): Promise<{ t: THREE.Texture; k: number; mask?: Mask } | null> {
     if (!p.known) { await this.reach(p, FIRST[p.kind]); const l = levelsOf(p.got!); p.w = l.w; p.h = l.h; p.levels = l.levels }
-    const have = p.got?.length ?? 0, here = p.levels.findIndex((l) => l.at + l.size <= have), gate = p.gate < 90 ? p.aim(p.gate) : 0, want = p.top > gate ? Math.max(gate, p.aim(p.want)) : p.aim(p.want), first = here >= 0 && p.top > 90 ? p.aim(here) : 99, k = lower ?? (first < 90 && first > want && p.levels[first].at + p.levels[first].size <= have ? first : want); if (lower === undefined && k >= p.top) return null
-    const last = p.levels[k], read = (b: ArrayBuffer) => new Promise<THREE.Texture>((ok, no) => this.ktx.parse(b, ok as (t: THREE.CompressedTexture) => void, no)), part = lower === undefined && k === 1 && k === gate && p.part ? this.whole_(p.part) : null; await this.reach(p, last.at + last.size); if (this.dead || !p.users) return null
+    const have = p.got?.length ?? 0, here = p.levels.findIndex((l) => l.at + l.size <= have), gate = p.gate < 90 ? p.aim(p.gate) : 0, want = p.turning ? p.aim(Math.min(p.want, p.top)) : p.top > gate ? Math.max(gate, p.aim(p.want)) : p.aim(p.want), first = here >= 0 && p.top > 90 ? p.aim(here) : 99, k = lower ?? (first < 90 && first > want && p.levels[first].at + p.levels[first].size <= have ? first : want); if (lower === undefined && !p.turning && k >= p.top) return null
+    const last = p.levels[k], read = (b: ArrayBuffer) => new Promise<THREE.Texture>((ok, no) => this.ktx.parse(b, ok as (t: THREE.CompressedTexture) => void, no)), part = lower === undefined && k === 1 && k === gate && p.part && !p.turning && p.url === p.base ? this.whole_(p.part) : null; await this.reach(p, last.at + last.size); if (this.dead || !p.users) return null
     if (part) try { const { file, mask } = await withPart(p.got!, await part); if (this.dead || !p.users) return null; return { t: await read(file), k, mask } } catch (x) { console.warn('[metal] part of the light not here', p.part, x) }
     const t = await read(fromLevel(p.got!, k)); if (k === 0) p.got = null; return { t, k }
   }
   private async bring(p: Picture, lower?: number) {
-    p.busy = true; this.busy++
+    p.busy = true; this.busy++; const { url, turning } = p
     try {
       const got = await (p.files ? this.made(p, lower) : this.unpacked(p, lower)); if (!got) return; const { t, k } = got, mask = (got as { mask?: Mask }).mask; if (this.dead || !p.users) { t.dispose(); return }
       t.wrapS = wrapOf(p.kind); t.wrapT = upwards(p.kind, p.once); t.anisotropy = p.kind === 'skin' ? this.sharp : 1; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter
       await (this.line = this.line.then(next)); if (this.dead || !p.users) { t.dispose(); return }
-      this.gl.initTexture(t); this.lighten(t); const old = p.held.value, was = p.top, cut = p.cut; p.held.value = t; p.top = k; if (mask || cut) this.unmask(p, mask ? masked(mask) : WHOLE); if (old && old !== p.empty) old.dispose(); if (was < 90 && k < was && !cut && !mask) { p.open = was - k; this.soften(p) } p.loose = 0
+      if (p.url !== url || p.turning !== turning) { t.dispose(); return }
+      this.gl.initTexture(t); this.lighten(t); p.failed = 0; if (turning) { p.next = { t, k }; return } const old = p.held.value, was = p.top, cut = p.cut; p.held.value = t; p.top = k; if (mask || cut) this.unmask(p, mask ? masked(mask) : WHOLE); if (old && old !== p.empty) old.dispose(); if (was < 90 && k < was && !cut && !mask) { p.open = was - k; this.soften(p) } p.loose = 0
       p.failed = 0
     } catch (x) { p.failed = performance.now(); if (!this.dead) console.warn('[metal] picture not here', p.url, x) } finally { p.busy = false; this.busy-- }
   }

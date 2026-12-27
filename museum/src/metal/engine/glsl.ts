@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { AIR, HOURS } from './hours'
 
 export type Uniforms = Record<string, THREE.IUniform>
 export const HEAD = 'precision highp float;precision highp int;precision highp sampler2D;precision highp samplerCube;precision highp sampler2DArray;precision highp sampler3D;\n'
@@ -8,7 +9,7 @@ export const GIVE = 'uniform float uExpo;\nvec3 squeeze(vec3 c){return c/(1.+max
 export const ONLY = 'vec4 only(vec4 l){return vec4(l.rgb,min(1.25*sqrt(max(l.r,max(l.g,l.b))),1.));}\n'
 /** The evening air over the open bridge: thicker toward the valley, warm toward the sun and blue away from it. `e` is the eye. */
 export const HAZE = `
-vec3 hazed(vec3 c,vec3 p,vec3 e){vec3 d=p-e;float l=length(d),x=max(d.y/24.,-2.2),m=abs(x)<.02?1.:(1.-exp(-x))/x,k=1.-exp(-min(l,2500.)*(.00045+.0013*exp(-(e.y+22.)/24.)*m)),s=smoothstep(-.6,1.,dot(d.xz/max(l,1e-3),vec2(-.9272,-.3746)));return mix(c,mix(vec3(.105,.118,.178),vec3(.50,.285,.185),s),k);}
+${HOURS}${AIR}vec3 hazed(vec3 c,vec3 p,vec3 e){vec3 d=p-e;float l=length(d),x=max(d.y/24.,-2.2),m=abs(x)<.02?1.:(1.-exp(-x))/x,k=1.-exp(-min(l,2500.)*(.00045+.0013*exp(-(e.y+22.)/24.)*m)),s=smoothstep(-.6,1.,dot(d.xz/max(l,1e-3),vec2(-.9272,-.3746)));return mix(c,airAt(mix(vec3(.105,.118,.178),vec3(.50,.285,.185),s),d.xz/max(l,1e-3)),k);}
 `
 export const raw = (vertexShader: string, fragmentShader: string, uniforms: Uniforms, o: THREE.ShaderMaterialParameters = {}) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader, fragmentShader, uniforms, ...o })
 export function firstCorner(gl: THREE.WebGLRenderer) {

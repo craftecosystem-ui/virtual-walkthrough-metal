@@ -7,7 +7,7 @@ export const TWEAKED = {
   /** Round the sun, whether the sky is reckoned or is the picture a room brings (engine/sky.ts, FS): the last line before `give`. */
   sun: { at: '\no=give(c);}', put: (k: number) => `\n{float a=max(dot(d,uSun),0.);c*=mix(1.,${num(k)},pow(a,64.));}\no=give(c);}` },
   /** The glow of the evening on the side of the sun, above the horizon. */
-  glow: { at: '\no=give(c);}', put: (k: number) => `\nc*=mix(1.,${num(k)},skySide(d)*smoothstep(-.05,.02,d.y));\no=give(c);}` },
+  glow: { at: '\no=give(c);}', put: (k: number) => `\nc*=mix(1.,${num(k)},(1.-uHours.x)*skySide(d)*smoothstep(-.05,.02,d.y));\no=give(c);}` },
   /** Cloud over the sky, after sun and stars, so that it hides them. It thins out towards the horizon, where the sky keeps its colours. */
   veil: { at: '\no=give(c);}', put: (k: number) => `\nif(d.y>.0){float v=skyCloud(d.xz/(d.y+.18)*2.3+uTime*.0006),w=smoothstep(.75-.6*${num(k)},1.05-.6*${num(k)},v)*smoothstep(.0,.16,d.y)*min(1.,${num(k)}*1.6);c=mix(c,skyAt(normalize(vec3(d.x,.06,d.z)))*(.5+.5*v),w*.92);}\no=give(c);}` },
   /** The clouds below. */
