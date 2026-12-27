@@ -502,6 +502,8 @@ export const hi: Words = {
     'shared.error': 'कुछ गड़बड़ हुई। कृपया फिर कोशिश करें।',
     'walk.title': 'मार्गदर्शित भ्रमण',
     'walk.start': 'छोटा भ्रमण शुरू करें',
+    'walk.long': 'लंबी सैर',
+    'walk.minutes': 'लगभग {n} मिनट',
     'walk.end': 'भ्रमण समाप्त करें',
     'walk.stop': 'पड़ाव {i}, कुल {n}',
     'walk.going': 'रास्ते में: {place}',

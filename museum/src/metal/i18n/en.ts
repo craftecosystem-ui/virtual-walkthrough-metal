@@ -507,6 +507,8 @@ export const en = {
   'shared.error': 'Something went wrong. Please try again.',
   'walk.title': 'Guided tour',
   'walk.start': 'Take the short tour',
+  'walk.long': 'The long tour',
+  'walk.minutes': 'about {n} minutes',
   'walk.end': 'End the tour',
   'walk.stop': 'Stop {i} of {n}',
   'walk.going': 'On the way: {place}',

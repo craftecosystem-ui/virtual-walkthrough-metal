@@ -547,6 +547,8 @@
   "shared.error": "ꯀꯔꯤꯒꯨꯝꯕ ꯑꯃ ꯁꯣꯏꯈ꯭ꯔꯦ꯫ ꯑꯃꯨꯛ ꯍꯟꯅ ꯍꯣꯠꯅꯕꯤꯌꯨ꯫",
   "walk.title": "ꯂꯝꯖꯤꯡ ꯈꯣꯡꯆꯠ",
   "walk.start": "ꯑꯇꯦꯟꯕ ꯈꯣꯡꯆꯠ ꯆꯠꯄ",
+  "walk.long": "ꯑꯁꯥꯡꯕ ꯈꯣꯡꯆꯠ",
+  "walk.minutes": "ꯃꯤꯅꯤꯠ {n} ꯔꯣꯝ",
   "walk.end": "ꯈꯣꯡꯆꯠ ꯂꯣꯢꯁꯤꯟꯕ",
   "walk.stop": "{n} ꯒꯤ ꯂꯦꯞꯐꯝ {i}",
   "walk.going": "ꯂꯝꯕꯤꯗ ꯂꯩꯔꯤ: {place}",

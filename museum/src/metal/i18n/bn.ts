@@ -502,6 +502,8 @@ export const bn: Words = {
     'shared.error': 'কিছু একটা গোলমাল হয়েছে। দয়া করে আবার চেষ্টা করুন।',
     'walk.title': 'পথপ্রদর্শিত ভ্রমণ',
     'walk.start': 'ছোট ভ্রমণ শুরু করুন',
+    'walk.long': 'দীর্ঘ ভ্রমণ',
+    'walk.minutes': 'প্রায় {n} মিনিট',
     'walk.end': 'ভ্রমণ শেষ করুন',
     'walk.stop': 'গন্তব্য {i}, মোট {n}',
     'walk.going': 'পথে: {place}',

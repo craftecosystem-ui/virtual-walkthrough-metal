@@ -547,6 +547,8 @@
   "shared.error": "किश गड़बड़ होई गेई। कृपा करियै परतियै कोशश करो।",
   "walk.title": "गाइड कन्नै सैर",
   "walk.start": "निक्की सैर करो",
+  "walk.long": "लम्मी सैर",
+  "walk.minutes": "लगभग {n} मिंट",
   "walk.end": "सैर मुकाओ",
   "walk.stop": "पड़ाऽ {i}, कुल {n}",
   "walk.going": "रस्ते च: {place}",

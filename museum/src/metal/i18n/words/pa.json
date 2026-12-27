@@ -547,6 +547,8 @@
   "shared.error": "ਕੁਝ ਗਲਤ ਹੋ ਗਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
   "walk.title": "ਗਾਈਡ ਨਾਲ ਸੈਰ",
   "walk.start": "ਛੋਟੀ ਸੈਰ ਕਰੋ",
+  "walk.long": "ਲੰਮੀ ਸੈਰ",
+  "walk.minutes": "ਲਗਭਗ {n} ਮਿੰਟ",
   "walk.end": "ਸੈਰ ਖਤਮ ਕਰੋ",
   "walk.stop": "{n} ਵਿੱਚੋਂ ਪੜਾਅ {i}",
   "walk.going": "ਰਾਹ ਵਿੱਚ: {place}",

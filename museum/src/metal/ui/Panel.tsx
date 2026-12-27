@@ -1,5 +1,5 @@
 'use client'
-import type { ComponentType, ReactNode } from 'react'
+import { useMemo, type ComponentType, type ReactNode } from 'react'
 import { useStone } from '../engine/state'
 import { HOURS_OPEN } from '../sky/sun'
 import { useT, type Key } from '../i18n'
@@ -7,6 +7,7 @@ import { LiveSection, LiveTour } from '../live-visitors/Panels'
 import { useLive } from '../live-visitors/live'
 import { chosen, offered, roomsShown } from '../sutradhar/shown'
 import { setting } from '../sutradhar/lines'
+import { LONG, longStops, minutesOf } from '../tour/long'
 import { walksOffered } from '../tour/walks'
 import { MOMENTS } from '../world/moments'
 import { enterHeadset } from '../xr/Headset'
@@ -78,8 +79,9 @@ export function MenuDrawer({ company }: { company: boolean }) {
   const now: Now = { online: !!online, user: !!user, company, touring: touring(v), kept: kept.size, seals: earned(useStamps()), near, staff: isStaff(user?.role), expos: useExhibitions().length > 1 }
   const parts = new Map<Key, Entry[]>(); for (const e of entries()) if (!e.when || e.when(now)) parts.set(e.in, [...(parts.get(e.in) ?? []), e])
   const rooms = <section key="rooms" className="st-part" aria-labelledby="st-p-rooms"><h3 id="st-p-rooms" className="ui-kicker">{t('pass.rooms')}</h3><ul className="ui-favs">{roomsShown().map((z, i) => <Row key={z.id} id={`room-${z.id}`} mark={num(i + 1, { minimumIntegerDigits: 2 })} title={room(z.id).name} current={zone === z.id} label={zone === z.id ? t('plan.here') : undefined} onClick={() => visitRoom(z.id)} />)}</ul></section>
-  /** The curators' own walks stand under the museum's. */
-  const row = (e: Entry) => [<Row key={e.id} id={e.id} icon={e.icon} title={t(e.name)} note={e.note ? figures(String(e.note(now))) : e.key && e.key.split(' ').map((q) => <kbd key={q} className="ui-kbd">{q}</kbd>)} onClick={e.go!} />, ...(e.id === 'guide' ? walksOffered(lang).map((w) => <Row key={w.id} id={`walk-${w.id}`} icon={IconTour} title={w.name} note={num(w.lines.length)} onClick={away(() => startGuide(0, w.lines))} />) : [])]
+  const pieces = useStone((q) => q.pieces), longTakes = useMemo(() => minutesOf(longStops(pieces)), [pieces])
+  /** The long tour and the curators' own walks stand under the museum's. */
+  const row = (e: Entry) => [<Row key={e.id} id={e.id} icon={e.icon} title={t(e.name)} note={e.note ? figures(String(e.note(now))) : e.key && e.key.split(' ').map((q) => <kbd key={q} className="ui-kbd">{q}</kbd>)} onClick={e.go!} />, ...(e.id === 'guide' ? [<Row key="long" id="walk-long" icon={IconTour} title={t('walk.long')} note={t('walk.minutes', { n: longTakes })} onClick={away(() => startGuide(0, LONG))} />, ...walksOffered(lang).map((w) => <Row key={w.id} id={`walk-${w.id}`} icon={IconTour} title={w.name} note={num(w.lines.length)} onClick={away(() => startGuide(0, w.lines))} />)] : [])]
   return (
     <Drawer title={t('panel.title')} kicker={t('panel.kicker')} back={false}>
       {!parts.has('panel.see') && rooms}

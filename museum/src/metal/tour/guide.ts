@@ -15,7 +15,7 @@ export interface Guide { i: number; n: number; stage: 'walk' | 'look' | 'done'; 
 const THINK = 4, EVERY = 0.12, THERE = 0.3, DRIFT = 0.6, ARRIVED = 2.2, GROUND = 'mouth'
 const around = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)), RAD = Math.PI / 180
 
-let places: Place[] = [], /** the walk one is on, or was on last; null: the museum's own */ walk: readonly string[] | null = null, raf = 0, last = 0, way: Way | null = null, search: Generator<void, Route | null> | null = null, lead: Lead | null = null, asked = 0, stuck = 0, tries = 0, seen: Spot = { x: 0, y: 0, z: 0 }
+let places: Place[] = [], /** the walk one is on, or was on last; null: the museum's own */ walk: readonly string[] | null = null, raf = 0, last = 0, way: Way | null = null, search: Generator<void, Route | null> | null = null, lead: Lead | null = null, /** the way to the next stop, looked for while one stands at this one */ ahead: { i: number; from: Spot; run: Generator<void, Route | null>; route?: Route | null } | null = null, asked = 0, stuck = 0, tries = 0, seen: Spot = { x: 0, y: 0, z: 0 }
 let jumping = false, goal: Spot | null = null, turned = false, spent = 0, up = 0, dealt = false, hush: (() => void) | null = null, talking = false, said = -1, off: (() => void) | null = null, stood = { x: 0, z: 0 }
 
 const put = (g: Partial<Guide>) => { const was = getPage().guide; if (was) setPage({ guide: { ...was, ...g } }) }
@@ -30,7 +30,7 @@ export const againGuide = () => startGuide(0, walk)
 export function startGuide(from = 0, lines: readonly string[] | null = null) {
   const e = current(); if (!e?.visitor.body) return
   stopGuide(); walk = lines; places = placesFor(get().pieces, lines ? stopsOf(lines, get().pieces, e.obstacles()) : undefined); if (!places.length) return
-  way = new Way(e.visitor.body.c)
+  way = new Way(e.visitor.body.c); ahead = null
   const i = Math.max(0, Math.min(places.length - 1, from)), begin = () => {
     setPage({ sheet: null, station: null, guide: { i, n: places.length, stage: 'walk', held: null, place: places[i], stay: 9, hush: false } })
     const c = e.canvas, touch = () => { turned = true }, move = (ev: PointerEvent) => { if (get().held && Math.hypot(ev.movementX, ev.movementY) > 3) turned = true }, key = (ev: KeyboardEvent) => { if (/^Arrow(Left|Right)$/.test(ev.code)) turned = true }
@@ -57,7 +57,16 @@ function barred(from: Spot, path: readonly Spot[]): boolean {
   if (!anyClosed()) return false
   return path.some((b, i) => { const a = i ? path[i - 1] : from, n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.5) || 1; for (let k = 1; k <= n; k++) if (shutAt(a.x + ((b.x - a.x) * k) / n, a.z + ((b.z - a.z) * k) / n, a.y + ((b.y - a.y) * k) / n)) return true; return false })
 }
-function look(e: Engine, p: Place) { const b = e.visitor.body!.p; seen = { x: b.x, y: b.y, z: b.z }; search = way!.search(seen, foot(p)) }
+function look(e: Engine, p: Place) {
+  const b = e.visitor.body!.p, a = ahead; seen = { x: b.x, y: b.y, z: b.z }; ahead = null
+  search = a && places[a.i] === p && by(seen, a.from, THERE, MUSEUM) ? (a.route !== undefined ? known(a.route) : a.run) : way!.search(seen, foot(p))
+}
+function* known(route: Route | null): Generator<void, Route | null> { return route }
+function foresee(e: Engine, g: Guide) {
+  const p = places[g.i + 1]; if (!p || p.stop.ride || get().still) return
+  if (ahead?.i !== g.i + 1) { const b = e.visitor.body!.p, from = { x: b.x, y: b.y, z: b.z }; ahead = { i: g.i + 1, from, run: way!.search(from, foot(p)) } }
+  if (ahead!.route === undefined) ahead!.route = think(ahead!.run, THINK)
+}
 function jump(p: Place) { drop(); jumping = true; cut(() => { if (getPage().guide?.place !== p) return; current()?.teleport(...p.pose); jumping = false; arrive() }) }
 function arrive() {
   const g = getPage().guide, e = current(); if (!g || !e) return
@@ -122,6 +131,6 @@ function tick(t: number) {
   }
   if (!by(at, foot(p), DRIFT, MUSEUM) && !e.flight) return stray()
   turn(e, p, dt); if (e.post.fade < 0.6) return
-  speak(g, p); spent += dt; deal(p); if (!talking && spent >= g.stay) forth()
+  foresee(e, g); speak(g, p); spent += dt; deal(p); if (!talking && spent >= g.stay) forth()
 }
 export function heed() { if (!getPrefs().voice || !getPrefs().sound) quiet(); else said = -1 }
