@@ -43,7 +43,9 @@ The archives of the Lip, of the other storeys' shaft and of the flights of stair
 | mouth-up-west | `mouth-up-west-6deb5ea.zip` | `73a859d5df80` | 2026-12-27 14:52 |  |  |
 | outside | `outside-2-lip.zip` | `2fec19552d89` | 2026-12-27 13:54 |  |  |
 | round | `round-d16d741.zip` | `7a4599152813` | 2026-12-26 23:18 | 9 |  |
-| shaft-mouth | `shaft-mouth-dd117a6-2.zip` | `771977e379e0` | 2026-12-26 23:36 |  |  |
+| shaft-body | `shaft-body-458734c-2.zip` | `5fbfef4cd7ba` | 2026-12-27 15:54 |  |  |
+| shaft-market | `shaft-market-458734c-2.zip` | `b4d8c71a0e5b` | 2026-12-27 14:45 |  |  |
+| shaft-mouth | `shaft-mouth-dd117a6-3.zip` | `5cc84aa32b8a` | 2026-12-27 14:45 |  |  |
 | silver | `silver-d561fb5-group.zip` | `eb1a08595e97` | 2026-12-27 13:26 | 23 |  |
 | sky | `sky-bdaf7cb.zip` | `ee29dff880a0` | 2026-12-27 09:41 | 31 |  |
 | thread | `thread-7bdfe11-round-check-open.zip` | `d5071474382a` | 2026-12-27 00:16 | 15 |  |

@@ -30,6 +30,7 @@
       {"what":"counter stall-8","floor":15.4,"high":1.2,"poly":[[-51.0416,-36.3821],[-52.8534,-33.696],[-53.7405,-34.2943],[-51.9287,-36.9804]]}
     ]
   },
+  "gong": { "polished": { "skins": ["sand"], "y": 1.05, "rides": true } },
   "voice": { "polished": { "skins": ["v-floor"], "y": 29.8 } },
   "market": { "radial": "market-(?:east|west)-[1-7]" },
   "bronze": { "outer": { "accepted": true, "of": "wall", "wears": "lip", "walls": { "of": ["wall"], "wears": "lip" }, "tone": [0.12, 0.1, 0.08] } },

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { BEYOND } from '../../src/metal/engine/beyond'
-import { MOST, Storeys } from '../../src/metal/engine/storeys'
+import { between, MOST, Storeys } from '../../src/metal/engine/storeys'
 import { FLOORS, LAYOUT } from '../../src/metal/world/plan'
 
 /* The eight rooms of the shaft, as high as each reaches. */
@@ -26,4 +26,10 @@ test('a room on the waiting list is closed in what a visitor gets', () => {
 test('while the lamplit halls stand in the doors of the core, the plain rooms behind them are out of the picture', () => {
   const ids = LAYOUT.rooms.map((r) => r.id); for (const c of BEYOND.until) assert.ok(ids.includes(c), c)
   const h = readFileSync('src/metal/engine/house.ts', 'utf8'); assert.match(h, /BEYOND\.level && this\.halls\) for \(const c of INNER\) veiled\.add\(c\)/); assert.match(h, /m\.visible = this\.halls/)
+})
+test('the gong mirrors the storey it is at, and on the way only the two it is between', () => {
+  const l = [{ y: 15.4 }, { y: 0 }, { y: 8.6 }, { y: 20.8 }]
+  for (const s of l) for (const off of [-0.01, 0, 0.01]) assert.deepEqual(between(l, s.y + off), [s, s, 0])
+  const [a, b, k] = between(l, 18.1); assert.equal(a.y, 15.4); assert.equal(b.y, 20.8); assert.ok(Math.abs(k - 0.5) < 1e-9)
+  assert.deepEqual(between(l, 30), [l[3], l[3], 0]); assert.deepEqual(between(l, -4), [l[1], l[1], 0])
 })
