@@ -27,7 +27,7 @@ A stand whose work is not proven stays empty. A room with fewer than half of its
 | House, a later floor | bake `6e36c45` | a look with its walls raised by `hullFrom`; whether its panoramas have the Field's white iron; its works and labels; `1817e17` is refused, its lamps make the works white |
 | Voice | bake `8fb80bb`, takes the place of the accepted `4c7f8e3`, with the lamps and places its maker listed after the bake; no longer waits | packed, its line in the index committed together with `finished: ["voice"]` in drawn.json |
 | Silver | bake `d561fb5`, ten works; its eleventh shelf is empty | a look; the bottle `8181fe0d` for the shelf |
-| Sky | bake `7b4d315` with the lamps its maker reckoned afterwards | a look at the strength of 40 lamps no picture was drawn with; its acceptance |
+| Sky | bake `bdaf7cb`, accepted, with its southern hall and the lamps its maker reckoned afterwards | the four works of the southern hall: their rows in the plan, entries and proofs |
 | Gold | bake `2f74940`, accepted by its pictures; it names its 141 lamps itself (68 mirrored, four only for its works) and changes from near to far in parts | a look at its bell from outside, and at gold-3, 4 and 8 |
 | Landings to the Mouth | `mouth-up-west` bake `79eb221`, `mouth-up-east` bake `69b74d6`, accepted, with one archive of skins for both | closed until three things have been seen in the engine: both flights up to the House, the open-air stairs, and on foot the shut doors at the ends that are not built yet |
 | Market | bake `3661932`, accepted, in its second round archive | a look with its new panoramas; the proof of its five new works |

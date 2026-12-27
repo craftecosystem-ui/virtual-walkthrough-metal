@@ -21,7 +21,7 @@
     "market": { "bake": "3661932", "form": "round3", "expose": 0, "hullFrom": 15.4, "zip": "0ad13fa342cd63360eb156a26e073ad3715f1ac9d3e7d398554a7cecf8bff46a", "skins": "15695d284fc41bf68b37e8ee0825c80cd3fe406140e76646fd43ff6ff354933e", "panoramas": "805fbccdce3c4e9ce9566d0704bcf0d59449d0828b65ccf9020d2e08f57b8a00" },
     "round": { "bake": "d16d741", "expose": 0, "hullTo": 4, "zip": "7a4599152813985f298fc71b620a4af337e4855153114cd64b7b528b00eb8e9f", "skins": "29878d48416794cb8a5016af3abe874093ed25ea9cd3cb3cf7210206bc295c37" },
     "silver": { "bake": "d561fb5", "expose": 0, "zip": "da3627e148c0d20b2cb8cf25265851a46862467b2118c8cf113fcfac2e512005", "skins": "99559924511ea2ba529af6c57e483f54e3c36271a65981156c579e5414a6d434" },
-    "sky": { "bake": "7b4d315", "expose": 0, "zip": "105605c4411c4273b78fe02931cd6f57453c13851a44fade32797270087f77a8", "skins": "c2fbde6fe1269272a28c7052d22170654fbff3e01d341cdeb2745408d1508fbe" },
+    "sky": { "bake": "bdaf7cb", "expose": 0, "zip": "ee29dff880a0ce829f7dc5a3dde3677e24c14068a35e099042ef1947befdc855", "skins": "de709dd11c873d992c836dad8af90d9cc1ced3ddf8f97026ce9b66ece3b307fb" },
     "thread": { "bake": "7bdfe11", "form": "round", "expose": 0, "open": "154,900 triangles where the check asks for fewer, and the light on the rings of the stands still jumps; no line shows in the pictures", "zip": "d5071474382aeeb242376e3939d015f43dcdd537be65fb71b3d6f153980cb595", "skins": "5145ce25ff34e23ac6a8de7bbde2c92d46fa9aab2b28ff3f4bf5913dd1525edc" },
     "voice": { "bake": "8fb80bb", "form": "round", "expose": 0, "zip": "fa96099647380aa2165e49172b8fe6c415226edc23912a08ada38b540c4fedbf", "skins": "b25f0c3d1ce7d826796e32770579eb67041f78c0b2f57ea98d6a7c027df85404" }
   },
